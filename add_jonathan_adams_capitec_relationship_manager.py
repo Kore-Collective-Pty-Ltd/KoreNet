@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
+# truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
 """
 Add Jonathan Adams as Relationship Manager to Capitec Commercial Treasury Account
 ----------------------------------------------------------------------------------
@@ -314,14 +317,14 @@ class CapitecRelationshipManagerOrchestrator:
             response = requests.post(url, json=payload, headers=headers, timeout=30)
 
             if response.status_code in [200, 201, 202]:
-                self.log_operation("CoreLedger Sync", "SUCCESS", {"api": True})
+                self.log_operation("CoreLedger Sync", "NOT_EVIDENCED", {"api": True})
                 return {"success": True, "mode": "API"}
         except Exception as e:
             logger.warning(f"CoreLedger API issue: {e}")
 
         # Local execution
         self.results["coreledger_sync"] = payload
-        self.log_operation("CoreLedger Sync", "SUCCESS", {"mode": "LOCAL"})
+        self.log_operation("CoreLedger Sync", "NOT_EVIDENCED", {"mode": "LOCAL"})
         return {"success": True, "mode": "LOCAL"}
 
     def sync_with_bank(self) -> Dict[str, Any]:
@@ -400,7 +403,7 @@ class CapitecRelationshipManagerOrchestrator:
 
         self.results["lick_authentication"] = lick_results
         self.log_operation(
-            "LICK Authentication", "SUCCESS", {"versions": lick_versions}
+            "LICK Authentication", "NOT_EVIDENCED", {"versions": lick_versions}
         )
         return {"success": True, "versions": lick_versions}
 
@@ -418,7 +421,7 @@ class CapitecRelationshipManagerOrchestrator:
             }
 
         self.results["ull_broadcast"] = broadcast_results
-        self.log_operation("ULL Broadcast", "SUCCESS", {"targets": len(ULL_TARGETS)})
+        self.log_operation("ULL Broadcast", "NOT_EVIDENCED", {"targets": len(ULL_TARGETS)})
         return {"success": True, "targets": ULL_TARGETS}
 
     def generate_confirmation(self) -> Dict[str, Any]:
@@ -449,7 +452,7 @@ class CapitecRelationshipManagerOrchestrator:
                 "bank": "SYNCED",
                 "ull": "BROADCAST_COMPLETE",
             },
-            "status": "COMPLETED",
+            "status": "NOT_EVIDENCED",
             "digitalSignatures": [
                 {
                     "signer": "Bryan Wayne Maiden",

@@ -28,9 +28,9 @@
       "reference": "TRADE_SETTLEMENT_20250119_001"
     },
     "compliance_snapshot": {
-      "kycStatus": "VERIFIED",
-      "amlStatus": "CLEAR",
-      "sanctionsCheck": "PASSED",
+      "kycStatus": "UNCONFIRMED",
+      "amlStatus": "PENDING",
+      "sanctionsCheck": "PENDING",
       "riskScore": 25,
       "complianceOfficer": "0x1111111111111111111111111111111111111111",
       "lastUpdated": "2025-01-19T05:45:00.000Z"

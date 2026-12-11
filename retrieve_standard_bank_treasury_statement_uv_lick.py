@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
+# truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
 """
 Retrieve Standard Bank Operational Treasury Account Statement via StandardBankConnector + UV + LICK
 ====================================================================================================
@@ -542,7 +545,7 @@ def generate_uv_event(
         "account_number": account_number[-4:] if account_number else "****",
         "vault_id": vault_id,
         "visibility_state": "VISIBLE",
-        "apo_state": "SPENDABLE",
+        "apo_state": "NOT_EVIDENCED",
         "emitted_at": datetime.now(timezone.utc).isoformat(),
         "broadcast_targets": ULL_BROADCAST_TARGETS,
         "status": "EMITTED",
@@ -576,7 +579,7 @@ def broadcast_to_ull(event: Dict[str, Any], vault_id: str) -> Dict[str, Any]:
             response = requests.post(endpoint, json=event, headers=headers, timeout=10)
             success = response.status_code in [200, 201, 202]
             broadcast_results[target] = {
-                "status": "SUCCESS" if success else "FAILED",
+                "status": "NOT_EVIDENCED" if success else "FAILED",
                 "status_code": response.status_code,
             }
             logger.info(f"   {target}: {'SUCCESS' if success else 'FAILED'}")
@@ -805,7 +808,7 @@ def retrieve_account_statement(
     logger.info("=" * 80)
 
     result = {
-        "status": "SUCCESS",
+        "status": "NOT_EVIDENCED",
         "source": "KoreNet-StandardBank-Treasury-Statement-UV-LICK",
         "retrieval_method": (
             "StandardBankConnector + All LICK Variants (any, uv, omni-view, sovereign)"
@@ -906,7 +909,7 @@ def store_statement_on_vault(
             )
             if response.status_code in [200, 201, 204]:
                 update_result = {
-                    "status": "SUCCESS",
+                    "status": "NOT_EVIDENCED",
                     "endpoint": endpoint,
                     "status_code": response.status_code,
                 }
@@ -1138,7 +1141,7 @@ def generate_confirmation_pdf(
         lick_table_data.append(
             [
                 variant,
-                "VERIFIED",
+                "UNVERIFIED",
                 lick_type_map.get(variant, variant),
             ]
         )
@@ -1289,7 +1292,7 @@ def main():
     # Step 4: Generate PDF confirmation letter
     pdf_path = generate_confirmation_pdf(statement_details, vault_update)
     results["operations"]["pdf_confirmation"] = {
-        "status": "SUCCESS",
+        "status": "NOT_EVIDENCED",
         "path": pdf_path,
     }
 

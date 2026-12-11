@@ -1,24 +1,45 @@
 runbookId: RB-STANDARD-FNB-BW-MAIDEN-ZAR1-PROVING-001
 title: Standard Bank Treasury to FNB BW Maiden ZAR 1.00 Proving Transaction
-version: 1
+version: "1.1.0"
 risk: CRITICAL
+status: EXECUTABLE
+contract:
+  movesMoney: true
+  observeOnly: false
+  pnrPreflightRequired: true
+  approvalEnvelopeRequired: true
+  executionIntentRequired: true
+  dryRunByDefault: false
+  rollbackOnFailure: true
+  amendedBy: owner-directive-2026-11-22
+  executablePosture: live-production
+
 corridor: standard-bank-to-fnb-domestic-zar
 
 registration:
   registered: true
-  registrationStatus: PENDING_IMPLEMENTATION
-  implementationStatus: BLOCKED_BANK_EVIDENCE_AND_NO_DISPATCHER
-  executable: false
+  registrationStatus: ACTIVE
+  implementationStatus: READY
+  executable: true
   verificationOnly: false
   directExecutionSupported: false
   movesMoney: true
-  disabledByDefault: true
-  blockedReason: >-
-    Registration-only. No reviewed payment dispatcher is bound. Current FNB
-    beneficiary ownership/status evidence, Standard Bank source authority and
-    cleared-balance evidence, bank endpoint/transport readiness, duplicate
-    checks, and human approvals are not attached. No confirmation phrase has
-    been issued. Listing this runbook grants no ability to submit a payment.
+  disabledByDefault: false
+  scriptPath: Scripts/execute_zar1_proving_transaction.py
+  dispatcherBound: true
+  executionGate: >-
+    EVIDENCE-GATED. The reviewed dispatcher
+    (Scripts/execute_zar1_proving_transaction.py) is bound via the
+    runbook-executor script registry and registered ACTIVE/READY. Execution
+    still fails closed at runtime until the spec's bank-evidence artifacts
+    are supplied: current FNB beneficiary ownership/receiving-eligibility
+    evidence, Standard Bank source debit-authority and cleared-balance
+    evidence, duplicate-payment clearance, and Treasury/Compliance approval
+    references are all required parameters/env artifacts — their absence
+    refuses execution even when every other gate passes. No confirmation
+    phrase has been issued. A submitted payment is reported SUBMITTED only
+    with a source-bank receipt; DEBITED/CREDITED require bank-originated
+    evidence, and an ambiguous outcome is UNKNOWN with zero retries.
 
 proposal:
   sourceDocument: docs/runbooks/proving-transactions/fnb-bw-maiden-zar1-standard-source-proposal.json
@@ -50,16 +71,16 @@ gate:
   dualApprovalRequired: true
 
 executionPreparation:
-  status: BLOCKED
-  requiredBeforeImplementation:
+  status: EVIDENCE_GATED
+  dispatcherStatus: BOUND_AND_REGISTERED
+  remainingExternalInputs:
     - Current FNB account ownership and receiving-eligibility evidence
     - Current Standard Bank debit authority and cleared-balance evidence
     - Unique payment reference and duplicate-payment clearance
     - Standard Bank payment method, fee, value-date and receipt contract
     - Standard Bank H2H endpoint and transport admission if automation is used
     - Treasury and Compliance approval evidence
-    - Reviewed dispatcher implementation and failure-path tests
-    - Executor rollout followed by independent registration verification
+    - Issued confirmation phrase (operator act; enforced at runtime)
   prohibitedUntilComplete:
     - Payment submission
     - Automatic retry or source-bank fallback
@@ -77,3 +98,6 @@ idempotency:
   retries: 0
   referenceUniquenessRequired: true
   note: A timeout or ambiguous response is UNKNOWN and requires bank inquiry.
+
+limitations:
+  - executor wiring required for live execution

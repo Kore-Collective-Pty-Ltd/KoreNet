@@ -1,0 +1,26 @@
+{
+  "agentSlug": "omegafinal-training-director",
+  "botId": "c6e7beab-471b-4b6f-b45f-4026b1521d57",
+  "displayName": "OMEGAFINAL Training Director",
+  "correlationId": "5c8917ce-0c95-4453-bbd6-b8ebce438cf9",
+  "provisionedAt": "2026-11-24T23:27:49.986855+00:00",
+  "lickSignerId": "omegafinal-training-director",
+  "lickHmacKeyRef": "agents/omegafinal-training-director/lick-hmac-key",
+  "jwtAudience": "korenet-fleet",
+  "mtlsCommonName": "KoreNet-SuperAdmin-Universal-omegafinal-training-director",
+  "mtlsFingerprintSha256": "85E9EBDAD72520F745C4E3CAFCF099B37D876F972E00C95D51F7F43FB4FEB146",
+  "mtlsIssuer": "CN=KoreNet Issuing CA G1 (korenet-issuing-ca-g1, koreconfigsa)",
+  "status": "provisioned",
+  "channels": {
+    "githubCopilot": true,
+    "teamsAgents365": true,
+    "azureBotService": true
+  },
+  "errorTopics": [
+    "korenet-infrastructure-errors"
+  ],
+  "domainTopics": [
+    "training.assessment.recorded",
+    "training.recertification.due"
+  ]
+}

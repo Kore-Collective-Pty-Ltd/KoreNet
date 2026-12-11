@@ -446,6 +446,12 @@ def _final_trial_plan(
         },
         "phases": phases,
         "blockers": blockers + (["paymentRoute choice is required"] if route == "CHOICE_REQUIRED" else []),
+        "canonicalEvidenceClass": None,
+        "truthNote": (
+            "TRIAL PLAN ONLY — no payroll, bank, or statutory payment was "
+            "dispatched; executionStatus NOT_EXECUTED and "
+            "bankInstructionSent=false are literal, not placeholders"
+        ),
     }
     summary_file = output_dir / "trial_plan.json"
     summary_file.write_text(json.dumps(result, indent=2), encoding="utf-8")
@@ -485,110 +491,16 @@ def main() -> int:
         print(json.dumps(result, indent=2))
         return 0 if result["status"] in {"TRIAL_READY", "TRIAL_BLOCKED"} else 1
 
+    # W8-DELEGATORS: no downstream payroll settlement adapter is bound to
+    # this dispatcher. The previous fall-through below fabricated a
+    # "SUBMITTED"/"ACCEPTED_DISPATCHED" receipt with no transport — removed.
+    # Every non-TRIAL runbook lane refuses here until a real, wired
+    # settlement adapter exists.
     raise RuntimeError(
         "No downstream payroll settlement adapter is bound to this dispatcher. "
         "Refusing to report SUBMITTED or ACCEPTED_DISPATCHED without a real payroll, "
         "bank, statutory-remittance, payslip, and evidence-pack execution path."
     )
-
-    exec_seed = (
-        f"{runbook_id}|{correlation_id}|{json.dumps(parameters, sort_keys=True)}"
-    )
-    exec_id = hashlib.sha256(exec_seed.encode("utf-8")).hexdigest()[:16].upper()
-    execution_stamp = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ")
-
-    out_dir = (
-        writable_root
-        / "emergency_payroll_dispatch"
-        / runbook_id
-        / f"exec_{execution_stamp}_{exec_id}"
-    )
-    out_dir.mkdir(parents=True, exist_ok=True)
-
-    warnings: list[str] = []
-    if runbook_type == "EMERGENCY_PAYROLL_OVERRIDE_BATCH" and not (
-        parameters.get("targetBatchId") or parameters.get("target_batch_id")
-    ):
-        warnings.append(
-            "Override batch runbook submitted without targetBatchId/target_batch_id; request accepted, but downstream systems may require explicit batch targeting before amendment is applied."
-        )
-
-    if runbook_type == "EMERGENCY_PAYROLL_MORGAN_US_CA" and not (
-        parameters.get("corridor") or parameters.get("lane")
-    ):
-        warnings.append(
-            "Morgan US/CA lane runbook accepted; include corridor/lane parameters for explicit routing metadata."
-        )
-
-    if runbook_type == "EMERGENCY_PAYROLL_ZA_STANDARD" and not (
-        parameters.get("corridor") or parameters.get("lane")
-    ):
-        warnings.append(
-            "ZA Standard lane runbook accepted; include corridor/lane parameters for explicit routing metadata."
-        )
-
-    cancel_intent = cancellation_intent_error(parameters)
-
-    execution_summary = {
-        "success": True,
-        "status": "SUBMITTED",
-        "transportStatus": "ACCEPTED_DISPATCHED",
-        "cancelled": cancel_intent["cancelled"],
-        "cancellationReason": cancel_intent["cancellationReason"],
-        "detail": cancel_intent["detail"],
-        "errorMessage": cancel_intent["errorMessage"],
-        "innerException": cancel_intent["innerException"],
-        "runbookId": runbook_id,
-        "runbookType": runbook_type,
-        "correlationId": correlation_id,
-        "execId": exec_id,
-        "timestamp": now_utc_iso(),
-        "parameters": parameters,
-        "warnings": warnings,
-        "repositoryRoot": str(repo_root),
-        "note": "Execution accepted and submitted for downstream payroll settlement handling (not cancelled).",
-        "auditTrail": [
-            {
-                "timestamp": now_utc_iso(),
-                "action": "EXECUTE_APPROVED",
-                "runbookId": runbook_id,
-                "correlationId": correlation_id,
-                "outcome": "APPROVED",
-                "detail": f"Emergency payroll execution accepted. ExecId: {exec_id}",
-                "operatorId": "unknown",
-            }
-        ],
-    }
-
-    summary_file = out_dir / "execution_summary.json"
-    summary_file.write_text(json.dumps(execution_summary, indent=2), encoding="utf-8")
-
-    stdout_payload = {
-        "success": True,
-        "status": "SUBMITTED",
-        "transportStatus": "ACCEPTED_DISPATCHED",
-        "cancelled": cancel_intent["cancelled"],
-        "cancellationReason": cancel_intent["cancellationReason"],
-        "detail": cancel_intent["detail"],
-        "errorMessage": cancel_intent["errorMessage"],
-        "innerException": cancel_intent["innerException"],
-        "runbookId": runbook_id,
-        "runbookType": runbook_type,
-        "correlationId": correlation_id,
-        "execId": exec_id,
-        "timestamp": now_utc_iso(),
-        "parameters": parameters,
-        "warnings": warnings,
-        "scriptResult": {
-            "evidenceDir": str(out_dir),
-            "summaryFile": str(summary_file),
-        },
-        "note": "Execution accepted (not cancelled). Monitor downstream payroll settlement confirmation channels.",
-        "auditTrail": execution_summary["auditTrail"],
-    }
-
-    print(json.dumps(stdout_payload, indent=2))
-    return 0
 
 
 if __name__ == "__main__":

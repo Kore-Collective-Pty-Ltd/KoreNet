@@ -69,6 +69,16 @@ def test_prepare_contexts_excludes_build_outputs_and_unrelated_files(tmp_path):
     (edge / "EdgeNode.Service.csproj").write_text("<Project />", encoding="utf-8")
     (edge / "Services/service.cs").write_text("source", encoding="utf-8")
     (edge / "bin/output.dll").write_bytes(b"compiled")
+    # EdgeNode.Service project-references these siblings; the build context
+    # requires each to be present (see _copy_edge_context).
+    for project in (
+        "Common.Fabric",
+        "KoreNet.Common",
+        "Fabric.Data",
+        "RailSync.Contracts",
+        "KoreNet.Sentinel.Contracts",
+    ):
+        (repo / project).mkdir(parents=True)
     (bank / "src").mkdir(parents=True)
     (bank / "node_modules").mkdir()
     for name in ("Dockerfile", "package.json", "package-lock.json", "tsconfig.json"):

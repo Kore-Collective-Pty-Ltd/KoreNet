@@ -22,7 +22,7 @@ accounts:
     corridorVaultId: CITIUS33_CORRIDOR
     edgeNodeId: edge-citibank-ny-eastus
     koreId: "KORE-CITI-TREASURY-USD-001"
-    visibilityState: "SPENDABLE"
+    visibilityState: "NOT_EVIDENCED"
     syncTargets: ["ULL", "UBL", "CoreLedger", "KoreLedger", "TreasuryLedger", "USComplianceLedger"]
 
   - accountId: "CITIUS33-SETTLEMENT"
@@ -122,7 +122,7 @@ ledgerSyncTargets:
   - "USComplianceLedger"
 
 complianceStatus:
-  kycStatus: "VERIFIED"
-  amlStatus: "CLEARED"
-  sanctionsScreening: "CLEARED"
+  kycStatus: "PENDING"
+  amlStatus: "PENDING"
+  sanctionsScreening: "PENDING"
   lastReviewDate: "2026-05-21"

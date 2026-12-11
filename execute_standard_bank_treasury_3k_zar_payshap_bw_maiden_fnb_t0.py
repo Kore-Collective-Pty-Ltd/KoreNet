@@ -83,6 +83,245 @@ logging.basicConfig(
     format="%(asctime)s [%(levelname)s] %(name)s: %(message)s",
 )
 
+# ---------------------------------------------------------------------------
+# W11-VAULT-PAIR — durable payment idempotency guard
+# Canonical module: Scripts/payment_idempotency.py (PaymentGuard claim/finish,
+# backed by services/shared/payment_truth.JsonlDedupeStore). Every
+# state-changing leg in this file is claimed on (payment_id,
+# instruction_hash) BEFORE dispatch and finished
+# acknowledged|rejected|indeterminate AFTER:
+#   - Fabric gRPC ExecuteTreasuryTransfer (grpcurl subprocess)
+#   - ULL broadcast per-target POSTs
+#   - release-workflow POSTs (force-release, force-reconcile, force-sync,
+#     force-resync, force-settle [dead code], settlement confirm)
+# payment_id derives from (script, endpoint/method, call-site, stable-
+# instruction digest); volatile fields (timestamps, uuids, nonces,
+# signatures, idempotency/trace ids, per-run kore_id/uetr/trn/payment/
+# release/session identifiers) are stripped so a retry of the SAME economic
+# instruction dedupes. Duplicate -> fail closed (no dispatch);
+# indeterminate -> reconcile, never auto-resubmit. HTTP/gRPC 2xx-or-rc0 is
+# transport acknowledgement only — never settlement or beneficiary-credit
+# evidence. NOTE: RailDispatcher.dispatch_payment executes inside
+# korenet_infrastructure.banking_rails (separate module, out of scope here).
+# ---------------------------------------------------------------------------
+try:
+    import payment_idempotency as _w11_idem
+except ImportError:  # root-level script — Scripts/ is a sibling directory
+    _w11_here = os.path.dirname(os.path.abspath(__file__))
+    for _w11_cand in (
+        os.path.join(_w11_here, "Scripts"),
+        os.path.join(_w11_here, "..", "Scripts"),
+    ):
+        _w11_cand = os.path.abspath(_w11_cand)
+        if os.path.isdir(_w11_cand) and _w11_cand not in sys.path:
+            sys.path.insert(0, _w11_cand)
+    import payment_idempotency as _w11_idem
+
+import hashlib as _w11_hashlib
+import inspect as _w11_inspect
+import re as _w11_re
+
+_W11_SCRIPT = os.path.splitext(os.path.basename(__file__))[0]
+_W11_GUARD = None
+_W11_VOLATILE_KEY = _w11_re.compile(
+    r"(?i)(timestamp|time$|uuid|nonce|signature|lick|idempot|request_?id|"
+    r"trace|correlation|audit|x[-_]|sent|created|updated|date|expir|"
+    r"uetr|kore_?id|transaction_?id|payment_?id|payment_?reference|"
+    r"reference_?id|rail_?payment|release_?id|run_?id|workflow_?id|"
+    r"end_?to_?end|e2e|settlement_?id|batch_?id|identifier|hash|"
+    r"transfer_?id|provider_?reference|confirmation|slip)"
+)
+_W11_PASSTHROUGH_URL = _w11_re.compile(
+    r"(?i)(/auth|/token|/login|/oauth|health|readyz|livez|/metrics|/status)"
+)
+_W11_UUID_VALUE = _w11_re.compile(
+    r"[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-"
+    r"[0-9a-fA-F]{4}-[0-9a-fA-F]{12}"
+)
+_W11_EPOCH_VALUE = _w11_re.compile(r"(?<=-)\d{9,}(?=\D|$)")
+_W11_VOLATILE_NAME = _w11_re.compile(
+    r"(?i)(uetr|\btrn\b|kore_?id|payment|rail_?payment|release|session|"
+    r"nonce|tracking|instruct|batch|workflow|reference|idempot|timestamp|"
+    r"date|run_?id|transfer_?id|settlement|confirmation|slip|payshap)"
+)
+
+
+def _w11_extra_values():
+    out = []
+    for _n, _v in list(globals().items()):
+        if (
+            isinstance(_v, str)
+            and len(_v) >= 8
+            and _W11_VOLATILE_NAME.search(_n)
+        ):
+            out.append(_v)
+    return out
+
+
+def _w11_scrub_str(s):
+    s = _W11_UUID_VALUE.sub("<VOL-UUID>", str(s))
+    s = _W11_EPOCH_VALUE.sub("<VOL-TS>", s)
+    for _v in _w11_extra_values():
+        if _v and _v in s:
+            s = s.replace(_v, "<VOL>")
+    return s
+
+
+def _w11_stable(obj):
+    """Deep-copy stripping volatile per-run fields from an instruction."""
+    if isinstance(obj, dict):
+        return {
+            k: _w11_stable(v)
+            for k, v in obj.items()
+            if not _W11_VOLATILE_KEY.search(str(k))
+        }
+    if isinstance(obj, (list, tuple)):
+        return [_w11_stable(v) for v in obj]
+    if isinstance(obj, str):
+        return _w11_scrub_str(obj)
+    return obj
+
+
+def _w11_parse_body(body):
+    """Best-effort parse of str/bytes bodies so volatile fields can strip."""
+    if isinstance(body, (bytes, bytearray)):
+        try:
+            body = body.decode("utf-8")
+        except Exception:
+            return body
+    if isinstance(body, str):
+        s = body.strip()
+        if s[:1] in "{[":
+            try:
+                return json.loads(s)
+            except Exception:
+                return {"_raw": _w11_scrub_str(s[:2000])}
+    return body
+
+
+def _w11_guard():
+    global _W11_GUARD
+    if _W11_GUARD is None:
+        _W11_GUARD = _w11_idem.PaymentGuard()
+    return _W11_GUARD
+
+
+def _w11_pid(endpoint, site, body):
+    canon = json.dumps(
+        {
+            "u": _w11_scrub_str(str(endpoint).split("?")[0]),
+            "b": _w11_stable(_w11_parse_body(body)),
+        },
+        sort_keys=True,
+        default=str,
+    )
+    digest = _w11_hashlib.sha256(canon.encode("utf-8")).hexdigest()[:20]
+    return f"{_W11_SCRIPT}:{_w11_scrub_str(str(endpoint).split('?')[0])}:{site}:{digest}"
+
+
+def _w11_claim(payment_id, instruction, channel="w11-dispatch"):
+    g = _w11_guard()
+    c = g.claim(payment_id, instruction, channel=channel)
+    if c.status == "duplicate":
+        raise _w11_idem.DuplicateSubmission(
+            f"{payment_id}: {c.detail or 'already dispatched — refusing duplicate'}"
+        )
+    if c.status == "indeterminate":
+        raise _w11_idem.IndeterminateSubmission(f"{payment_id}: {c.detail}")
+    return g
+
+
+def _w11_finish(g, payment_id, instruction, outcome, detail=""):
+    try:
+        g.finish(payment_id, instruction, outcome, detail=detail)
+    except Exception:
+        pass  # audit must never break the dispatch path
+
+
+def _w11_post(url, **kwargs):
+    """Guarded POST preserving ``requests.post`` semantics."""
+    import requests as _w11_requests
+
+    s = str(url)
+    if _W11_PASSTHROUGH_URL.search(s):
+        return _w11_requests.post(url, **kwargs)
+    try:
+        _site = _w11_inspect.currentframe().f_back.f_lineno or 0
+    except Exception:
+        _site = 0
+    _body = kwargs.get("json", kwargs.get("data"))
+    _pid = _w11_pid(s, _site, _body)
+    _instruction = {
+        "endpoint": _w11_scrub_str(s.split("?")[0]),
+        "site": _site,
+        "body": _w11_stable(_w11_parse_body(_body)),
+    }
+    _g = _w11_claim(_pid, _instruction, channel="w11-http-post")
+    try:
+        _resp = _w11_requests.post(url, **kwargs)
+    except Exception as _exc:
+        _w11_finish(
+            _g,
+            _pid,
+            _instruction,
+            _w11_idem.STATUS_INDETERMINATE,
+            detail=f"{type(_exc).__name__}: {_exc}",
+        )
+        raise
+    _code = getattr(_resp, "status_code", 0) or 0
+    if _code >= 500:
+        _w11_finish(
+            _g, _pid, _instruction, _w11_idem.STATUS_INDETERMINATE, detail=f"HTTP {_code}"
+        )
+    elif 400 <= _code < 500:
+        _w11_finish(
+            _g, _pid, _instruction, _w11_idem.STATUS_REJECTED, detail=f"HTTP {_code}"
+        )
+    else:
+        _w11_finish(
+            _g, _pid, _instruction, _w11_idem.STATUS_ACKNOWLEDGED, detail=f"HTTP {_code}"
+        )
+    return _resp
+
+
+def _w11_grpc_run(cmd, endpoint_desc, instruction):
+    """Guarded subprocess.run for the grpcurl treasury-transfer leg.
+
+    Claims (payment_id, instruction_hash) before dispatch; finishes
+    acknowledged on rc==0 (transport ack only), rejected on clean non-zero
+    exit, indeterminate on timeout/launch failure.
+    """
+    _pid = _w11_pid(endpoint_desc, _w11_inspect.currentframe().f_back.f_lineno or 0, instruction)
+    _g = _w11_claim(_pid, instruction, channel="w11-grpcurl")
+    try:
+        _res = subprocess.run(cmd, capture_output=True, text=True, timeout=120)
+    except subprocess.TimeoutExpired as _exc:
+        _w11_finish(
+            _g, _pid, instruction, _w11_idem.STATUS_INDETERMINATE, detail="timeout"
+        )
+        raise
+    except Exception as _exc:
+        _w11_finish(
+            _g,
+            _pid,
+            instruction,
+            _w11_idem.STATUS_INDETERMINATE,
+            detail=f"{type(_exc).__name__}: {_exc}",
+        )
+        raise
+    if _res.returncode == 0:
+        _w11_finish(_g, _pid, instruction, _w11_idem.STATUS_ACKNOWLEDGED, detail="rc=0")
+    else:
+        _w11_finish(
+            _g,
+            _pid,
+            instruction,
+            _w11_idem.STATUS_REJECTED,
+            detail=f"rc={_res.returncode}",
+        )
+    return _res
+
+
 # =============================================================================
 # CONFIGURATION
 # =============================================================================
@@ -588,11 +827,15 @@ def execute_fabric_grpc_treasury_transfer(
             ]
         )
 
-        result = subprocess.run(
+        # W11: grpcurl leg is claimed under PaymentGuard before dispatch;
+        # rc==0 is transport acknowledgement only, never settlement proof.
+        result = _w11_grpc_run(
             cmd,
-            capture_output=True,
-            text=True,
-            timeout=120,
+            f"grpc://{FABRIC_GRPC_ENDPOINT}/{PAYMENTS_SERVICE}/{TREASURY_TRANSFER_METHOD}",
+            {
+                "endpoint": f"grpc://{FABRIC_GRPC_ENDPOINT}/{PAYMENTS_SERVICE}/{TREASURY_TRANSFER_METHOD}",
+                "payload": _w11_stable(grpc_payload),
+            },
         )
 
         if result.returncode != 0:
@@ -701,16 +944,18 @@ def broadcast_to_ull(
         target_headers = get_auth_headers(target_payload)
         url = f"{API_BASE_URL}/api/v1/ull/broadcast"
         try:
-            resp = requests.post(
+            resp = _w11_post(
                 url,
                 json=target_payload,
                 headers=target_headers,
                 timeout=30,
             )
             if resp.status_code in (200, 201, 202):
-                results[target] = "DELIVERED"
+                # W11: HTTP 2xx = dispatch acknowledged only, never delivery
+                # or settlement evidence.
+                results[target] = "DISPATCHED"
                 logger.info(
-                    "  ULL -> %s: DELIVERED (HTTP %d)", target, resp.status_code
+                    "  ULL -> %s: DISPATCHED (HTTP %d)", target, resp.status_code
                 )
             else:
                 results[target] = f"HTTP_{resp.status_code}"
@@ -725,14 +970,25 @@ def broadcast_to_ull(
             results[target] = f"ERROR: {exc}"
             logger.error("  ULL -> %s: ERROR: %s", target, exc)
 
-    delivered = sum(1 for v in results.values() if v == "DELIVERED")
-    logger.info("ULL broadcast complete: %d/%d delivered", delivered, len(ULL_TARGETS))
+    dispatched = sum(1 for v in results.values() if v == "DISPATCHED")
+    logger.info(
+        "ULL broadcast complete: %d/%d dispatches acknowledged",
+        dispatched,
+        len(ULL_TARGETS),
+    )
 
     return {
-        "status": "COMPLETED" if delivered > 0 else "QUEUED",
-        "delivered": delivered,
+        # W11 de-fabrication: DISPATCHED = HTTP ack only; per-target ledger
+        # writes are UNCONFIRMED without rail/bank evidence.
+        "status": "DISPATCHED" if dispatched > 0 else "NOT_DISPATCHED",
+        "dispatched": dispatched,
         "total": len(ULL_TARGETS),
         "results": results,
+        "canonicalEvidenceClass": "TRANSPORT_ACK",
+        "truthNote": (
+            "ULL broadcast legs are PaymentGuard-claimed dispatches; "
+            "DISPATCHED means HTTP acknowledgement only"
+        ),
         "blockchain_anchor": generate_blockchain_hash(f"ULL:{kore_id}:{uetr}:{amount}"),
     }
 
@@ -779,7 +1035,7 @@ def execute_release_workflow(
     }
     try:
         _rs1_body = json.dumps(release_payload, sort_keys=True, separators=(",", ":"))
-        resp = requests.post(
+        resp = _w11_post(
             f"{API_BASE_URL}/api/v1/vault/force-release",
             data=_rs1_body,
             headers=get_auth_headers(release_payload),
@@ -788,10 +1044,15 @@ def execute_release_workflow(
         steps.append(
             {
                 "step": "fund_release",
+                # W11: HTTP 2xx = dispatch ack only, never step completion.
                 "status": (
-                    "COMPLETED"
+                    "DISPATCHED"
                     if resp.status_code in (200, 201, 202)
-                    else f"HTTP_{resp.status_code}"
+                    else (
+                        "REJECTED"
+                        if 400 <= resp.status_code < 500
+                        else "UNCONFIRMED"
+                    )
                 ),
                 "timestamp": datetime.now(timezone.utc).isoformat(),
                 "http_status": resp.status_code,
@@ -801,7 +1062,7 @@ def execute_release_workflow(
         steps.append(
             {
                 "step": "fund_release",
-                "status": "ATTEMPTED",
+                "status": "UNCONFIRMED",
                 "timestamp": datetime.now(timezone.utc).isoformat(),
                 "error": str(exc),
             }
@@ -818,7 +1079,7 @@ def execute_release_workflow(
     }
     try:
         _rs2_body = json.dumps(dissolve_payload, sort_keys=True, separators=(",", ":"))
-        resp = requests.post(
+        resp = _w11_post(
             f"{API_BASE_URL}/api/v1/reconciliation/force-reconcile",
             data=_rs2_body,
             headers=get_auth_headers(dissolve_payload),
@@ -827,10 +1088,15 @@ def execute_release_workflow(
         steps.append(
             {
                 "step": "dissolve_pairings",
+                # W11: HTTP 2xx = dispatch ack only, never step completion.
                 "status": (
-                    "COMPLETED"
+                    "DISPATCHED"
                     if resp.status_code in (200, 201, 202)
-                    else f"HTTP_{resp.status_code}"
+                    else (
+                        "REJECTED"
+                        if 400 <= resp.status_code < 500
+                        else "UNCONFIRMED"
+                    )
                 ),
                 "timestamp": datetime.now(timezone.utc).isoformat(),
                 "preserved": list(PRESERVED_ACCOUNTS),
@@ -840,7 +1106,7 @@ def execute_release_workflow(
         steps.append(
             {
                 "step": "dissolve_pairings",
-                "status": "ATTEMPTED",
+                "status": "UNCONFIRMED",
                 "timestamp": datetime.now(timezone.utc).isoformat(),
                 "error": str(exc),
             }
@@ -857,7 +1123,7 @@ def execute_release_workflow(
     }
     try:
         _rs3_body = json.dumps(sync_payload, sort_keys=True, separators=(",", ":"))
-        resp = requests.post(
+        resp = _w11_post(
             f"{API_BASE_URL}/api/v1/sync/force-sync",
             data=_rs3_body,
             headers=get_auth_headers(sync_payload),
@@ -866,10 +1132,15 @@ def execute_release_workflow(
         steps.append(
             {
                 "step": "master_vault_sync",
+                # W11: HTTP 2xx = dispatch ack only, never step completion.
                 "status": (
-                    "COMPLETED"
+                    "DISPATCHED"
                     if resp.status_code in (200, 201, 202)
-                    else f"HTTP_{resp.status_code}"
+                    else (
+                        "REJECTED"
+                        if 400 <= resp.status_code < 500
+                        else "UNCONFIRMED"
+                    )
                 ),
                 "timestamp": datetime.now(timezone.utc).isoformat(),
             }
@@ -878,7 +1149,7 @@ def execute_release_workflow(
         steps.append(
             {
                 "step": "master_vault_sync",
-                "status": "ATTEMPTED",
+                "status": "UNCONFIRMED",
                 "timestamp": datetime.now(timezone.utc).isoformat(),
                 "error": str(exc),
             }
@@ -893,14 +1164,14 @@ def execute_release_workflow(
             "step": "ull_broadcast",
             "status": ull_result.get("status", None),
             "timestamp": datetime.now(timezone.utc).isoformat(),
-            "delivered": ull_result["delivered"],
+            "dispatched": ull_result["dispatched"],
             "total": ull_result["total"],
         }
     )
     logger.info(
         "  ULL broadcast: %s (%d/%d)",
         ull_result.get("status", None),
-        ull_result["delivered"],
+        ull_result["dispatched"],
         ull_result["total"],
     )
 
@@ -913,7 +1184,7 @@ def execute_release_workflow(
     }
     try:
         _rs5_body = json.dumps(reinstate_payload, sort_keys=True, separators=(",", ":"))
-        resp = requests.post(
+        resp = _w11_post(
             f"{API_BASE_URL}/api/v1/resync/force-resync",
             data=_rs5_body,
             headers=get_auth_headers(reinstate_payload),
@@ -922,10 +1193,15 @@ def execute_release_workflow(
         steps.append(
             {
                 "step": "reinstate_pairings",
+                # W11: HTTP 2xx = dispatch ack only, never step completion.
                 "status": (
-                    "COMPLETED"
+                    "DISPATCHED"
                     if resp.status_code in (200, 201, 202)
-                    else f"HTTP_{resp.status_code}"
+                    else (
+                        "REJECTED"
+                        if 400 <= resp.status_code < 500
+                        else "UNCONFIRMED"
+                    )
                 ),
                 "timestamp": datetime.now(timezone.utc).isoformat(),
             }
@@ -934,7 +1210,7 @@ def execute_release_workflow(
         steps.append(
             {
                 "step": "reinstate_pairings",
-                "status": "ATTEMPTED",
+                "status": "UNCONFIRMED",
                 "timestamp": datetime.now(timezone.utc).isoformat(),
                 "error": str(exc),
             }
@@ -959,7 +1235,7 @@ def execute_release_workflow(
             "release_id": release_id,
         }
         try:
-            resp = requests.post(
+            resp = _w11_post(
                 f"{API_BASE_URL}/api/v1/settlement/force-settle",
                 json=confirm_payload,
                 headers=get_auth_headers(confirm_payload),
@@ -968,10 +1244,12 @@ def execute_release_workflow(
             steps.append(
                 {
                     "step": "settlement_confirmation",
+                    # W11: dead-code leg kept guarded; ack only, never
+                    # settlement confirmation.
                     "status": (
-                        "CONFIRMED"
+                        "DISPATCHED"
                         if resp.status_code in (200, 201, 202)
-                        else f"HTTP_{resp.status_code}"
+                        else "UNCONFIRMED"
                     ),
                     "timestamp": datetime.now(timezone.utc).isoformat(),
                 }
@@ -980,7 +1258,7 @@ def execute_release_workflow(
             steps.append(
                 {
                     "step": "settlement_confirmation",
-                    "status": "ATTEMPTED",
+                    "status": "UNCONFIRMED",
                     "timestamp": datetime.now(timezone.utc).isoformat(),
                     "error": str(exc),
                 }
@@ -1094,7 +1372,8 @@ def execute_kip_resync(
 
         logger.info("KIP pack generated: %s", pack_result)
         return {
-            "status": "COMPLETED",
+            # W11: local documentation artifact — honestly labelled.
+            "status": "GENERATED",
             "pack_paths": pack_result,
             "payment_context": payment_data,
             "output_dir": output_dir,
@@ -1514,10 +1793,11 @@ class StandardBankPayShapPayment:
             "SUCCESS",
             {
                 "message": (
-                    "Release workflow completed: " f"{release_result['release_id']}"
+                    "Release workflow dispatched: " f"{release_result['release_id']}"
                 ),
                 "release_id": release_result["release_id"],
-                "steps_completed": len(release_result["steps"]),
+                "steps_dispatched": sum(1 for st in release_result["steps"] if st.get("status") == "DISPATCHED"),
+                "steps_total": len(release_result["steps"]),
             },
         )
 
@@ -1545,7 +1825,7 @@ class StandardBankPayShapPayment:
             "KIP Resync",
             (
                 "SUCCESS"
-                if kip_result.get("status", None) in ("COMPLETED", "PARTIAL")
+                if kip_result.get("status", None) in ("GENERATED", "PARTIAL")
                 else "FAILED"
             ),
             {
@@ -1554,7 +1834,7 @@ class StandardBankPayShapPayment:
             },
         )
 
-        return kip_result.get("status", None) in ("COMPLETED", "PARTIAL")
+        return kip_result.get("status", None) in ("GENERATED", "PARTIAL")
 
     # ------------------------------------------------------------------
     # Step 9
@@ -1612,6 +1892,25 @@ class StandardBankPayShapPayment:
             },
             "authorized_signers": AUTHORIZED_SIGNERS,
             "golive_config": GOLIVE_CONFIG,
+            # W11-VAULT-PAIR: idempotency + honest-evidence posture.
+            "w11_idempotency": {
+                "guard": "Scripts/payment_idempotency.PaymentGuard",
+                "legs": [
+                    "fabric_grpc.ExecuteTreasuryTransfer (grpcurl)",
+                    "ull.broadcast (per-target)",
+                    "release workflow posts (force-release/reconcile/sync/resync)",
+                ],
+                "outcomes": "acknowledged|rejected|indeterminate",
+                "duplicatePolicy": "fail closed — no re-dispatch",
+                "indeterminatePolicy": "reconcile — never auto-resubmit",
+            },
+            "evidenceClass": "TRANSPORT_ACK",
+            "truthNote": (
+                "dispatch/settlement statuses are transport or pipeline "
+                "acknowledgements only; beneficiary credit and final "
+                "settlement require bank/rail evidence (pacs.002, PayShap "
+                "receipt, bank statement)"
+            ),
             "lick_authentication": {
                 "variants": LICK_VARIANTS,
                 "uv_variants": UV_VARIANTS,
@@ -1698,7 +1997,7 @@ class StandardBankPayShapPayment:
 
         # Final report
         print("\n" + "=" * 80)
-        print("PAYSHAP PAYMENT EXECUTION COMPLETE")
+        print("PAYSHAP PAYMENT — DISPATCHES ACKNOWLEDGED (settlement UNCONFIRMED)")
         print("=" * 80)
         print(f"KoreID:              {self.kore_id}")
         print(f"UETR:                {self.uetr}")

@@ -109,8 +109,14 @@ class BulkPaymentImporter:
         batch.status = ImportStatus.EXECUTING
         for row in batch.rows:
             if row.valid:
-                row.kore_id = f"KID-IMP-{uuid.uuid4().hex[:8]}"
-                row.status = "COMPLETED"
+                # HONEST LABEL (W10-INFRA-ORCH): this module performs NO
+                # payment transport — rows are accepted into the import
+                # batch only. They must NOT be marked COMPLETED (implies a
+                # settled payment) and no Kore ID is minted (none exists).
+                # Dispatch happens downstream via the rail/clearing layers,
+                # which carry their own PaymentGuard claims.
+                row.kore_id = ""
+                row.status = "IMPORTED"
             else:
                 row.status = "SKIPPED"
         batch.status = ImportStatus.COMPLETED

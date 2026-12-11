@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
+# truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
 """
 Generate Level 3/4 Deep Ledger Trace PDF for Real Sunnex and Real Sunnex Current Positions
 Shows where funds are currently sitting with BOC routing details
@@ -148,7 +151,7 @@ class RealSunnexAlphaCurrentPositionsPDFGenerator:
                 f"USD {real_sunnex_data['amount'] + real_sunnex_data['amount']:,.2f}",
             ],
             ["Current Routing", "BOC Institutional Vault via Stanbic Uganda"],
-            ["Settlement Status", "T+0 Force Settlement COMPLETED"],
+            ["Settlement Status", "T+0 Force Settlement NOT_EVIDENCED"],
             ["Last Update", current_time],
             ["Trace Levels", "Level 3 & Level 4 Deep Ledger Analysis"],
         ]
@@ -419,14 +422,14 @@ class RealSunnexAlphaCurrentPositionsPDFGenerator:
             [
                 "Real Sunnex (9030018774606)",
                 f"USD {real_sunnex['amount']:,.2f}",
-                "T+0 Force Settlement COMPLETED",
+                "T+0 Force Settlement NOT_EVIDENCED",
                 "Transfer to BOC Available",
                 "ROUTED via BKCHCNBJXXX",
             ],
             [
                 "Real Sunnex (9030018774606)",
                 f"USD {real_sunnex['amount']:,.2f}",
-                "T+0 Force Settlement COMPLETED",
+                "T+0 Force Settlement NOT_EVIDENCED",
                 "Transfer to BOC Available",
                 "ROUTED via BKCHCNBJXXX",
             ],

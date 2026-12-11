@@ -1,12 +1,25 @@
 phase: backend
 backend:
+  replicaCount: 2
+  pdbMinAvailable: 1
   image: ''
   serviceAccountName: ''
   secrets:
-    postgres: {name: '', key: ''}
-    jwt: {name: '', key: ''}
-    serviceBus: {name: '', key: ''}
-    encryption: {name: '', key: ''}
+    sql:
+      name: ''
+      key: ''
+    jwt:
+      name: ''
+      key: ''
+    serviceBus:
+      name: ''
+      key: ''
+    encryption:
+      name: ''
+      key: ''
 mcp:
+  replicaCount: 2
   image: ''
-  bearerSecret: {name: '', key: ''}
+  bearerSecret:
+    name: ''
+    key: ''

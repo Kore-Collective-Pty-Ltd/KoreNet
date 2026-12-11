@@ -3,7 +3,7 @@ using System.Text;
 using System.Text.Json;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
-using Sentinel.LedgerFinality.Data;
+using Fabric.Data.Data;
 using Sentinel.LedgerFinality.Entities;
 using Sentinel.LedgerFinality.Enums;
 using Sentinel.LedgerFinality.Models;
@@ -27,13 +27,13 @@ public interface ISpendabilityAssertionService
 
 public class SpendabilityAssertionService : ISpendabilityAssertionService
 {
-    private readonly LedgerFinalityDbContext _dbContext;
+    private readonly FabricDbContext _dbContext;
     private readonly ILickSignatureService _lickService;
     private readonly ILedgerStateMachineService _stateMachineService;
     private readonly ILogger<SpendabilityAssertionService> _logger;
 
     public SpendabilityAssertionService(
-        LedgerFinalityDbContext dbContext,
+        FabricDbContext dbContext,
         ILickSignatureService lickService,
         ILedgerStateMachineService stateMachineService,
         ILogger<SpendabilityAssertionService> logger)
@@ -46,7 +46,7 @@ public class SpendabilityAssertionService : ISpendabilityAssertionService
 
     public async Task<IEnumerable<SpendabilityTest>> RunSpendabilityTestsAsync(Guid transactionId)
     {
-        var transaction = await _dbContext.Transactions.FindAsync(transactionId);
+        var transaction = await _dbContext.LedgerFinalityTransactions.FindAsync(transactionId);
         if (transaction == null)
         {
             throw new ArgumentException($"Transaction {transactionId} not found");
@@ -81,7 +81,7 @@ public class SpendabilityAssertionService : ISpendabilityAssertionService
 
     public async Task<SpendabilityTest> RunSingleTestAsync(Guid transactionId, SpendabilityTestType testType)
     {
-        var transaction = await _dbContext.Transactions.FindAsync(transactionId);
+        var transaction = await _dbContext.LedgerFinalityTransactions.FindAsync(transactionId);
         if (transaction == null)
         {
             throw new ArgumentException($"Transaction {transactionId} not found");
@@ -100,7 +100,7 @@ public class SpendabilityAssertionService : ISpendabilityAssertionService
 
     public async Task<SpendabilityTest> RecordTestResultAsync(Guid testId, SpendabilityTestResultInput result)
     {
-        var test = await _dbContext.SpendabilityTests
+        var test = await _dbContext.LedgerFinalitySpendabilityTests
             .Include(t => t.Transaction)
             .FirstOrDefaultAsync(t => t.Id == testId);
 
@@ -142,7 +142,7 @@ public class SpendabilityAssertionService : ISpendabilityAssertionService
 
     public async Task<IEnumerable<SpendabilityTest>> GetTestsForTransactionAsync(Guid transactionId)
     {
-        return await _dbContext.SpendabilityTests
+        return await _dbContext.LedgerFinalitySpendabilityTests
             .Where(t => t.TransactionId == transactionId)
             .OrderBy(t => t.InitiatedAt)
             .ToListAsync();
@@ -167,7 +167,7 @@ public class SpendabilityAssertionService : ISpendabilityAssertionService
     public async Task ProcessPendingTestsAsync()
     {
         var now = DateTime.UtcNow;
-        var pendingTests = await _dbContext.SpendabilityTests
+        var pendingTests = await _dbContext.LedgerFinalitySpendabilityTests
             .Where(t => t.Result == SpendabilityTestResult.PENDING && t.TimeoutDeadline < now)
             .Include(t => t.Transaction)
             .ToListAsync();
@@ -205,7 +205,7 @@ public class SpendabilityAssertionService : ISpendabilityAssertionService
         test.LickSignature = await _lickService.GenerateSignatureAsync(
             $"{test.Id}|{test.TestType}|{test.InitiatedAt:O}");
 
-        _dbContext.SpendabilityTests.Add(test);
+        _dbContext.LedgerFinalitySpendabilityTests.Add(test);
 
         _logger.LogInformation(
             "Created spendability test {TestType} for transaction {TransactionId}. Reference: {Reference}",
@@ -256,7 +256,7 @@ public class SpendabilityAssertionService : ISpendabilityAssertionService
         violation.LickSignature = await _lickService.GenerateSignatureAsync(
             $"{violation.Id}|{violation.ViolationCode}|{violation.DetectedAt:O}");
 
-        _dbContext.ViolationEvents.Add(violation);
+        _dbContext.LedgerFinalityViolationEvents.Add(violation);
 
         // Update transaction violation status
         if (test.Transaction != null)

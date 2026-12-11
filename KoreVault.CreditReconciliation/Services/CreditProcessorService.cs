@@ -1,6 +1,6 @@
 using Microsoft.EntityFrameworkCore;
-using KoreVault.CreditReconciliation.Models;
-using KoreVault.CreditReconciliation.Infrastructure;
+using Fabric.Data.Data.Models;
+using Fabric.Data.Data;
 using System.Diagnostics;
 
 namespace KoreVault.CreditReconciliation.Services;
@@ -47,12 +47,12 @@ public class CreditProcessorService : BackgroundService
     private async Task ProcessPendingCreditsAsync(CancellationToken cancellationToken)
     {
         using var scope = _serviceProvider.CreateScope();
-        var dbContext = scope.ServiceProvider.GetRequiredService<CreditReconciliationDbContext>();
+        var dbContext = scope.ServiceProvider.GetRequiredService<FabricDbContext>();
         var auditService = scope.ServiceProvider.GetRequiredService<AuditTrailService>();
         var koreIdService = scope.ServiceProvider.GetRequiredService<KoreIDIntegrationService>();
         var vaultService = scope.ServiceProvider.GetRequiredService<VaultManagementService>();
 
-        var pendingTransactions = await dbContext.BlockchainTransactions
+        var pendingTransactions = await dbContext.CreditReconBlockchainTransactions
             .Where(t => !t.IsCredited && t.Status == "CONFIRMED")
             .OrderBy(t => t.DetectedAt)
             .Take(100)
@@ -171,11 +171,11 @@ public class CreditProcessorService : BackgroundService
     }
 
     private async Task<bool> IsDuplicateCreditAsync(
-        CreditReconciliationDbContext dbContext, 
-        BlockchainTransaction transaction, 
+        FabricDbContext dbContext, 
+        CreditReconBlockchainTransaction transaction, 
         CancellationToken cancellationToken)
     {
-        return await dbContext.BlockchainTransactions
+        return await dbContext.CreditReconBlockchainTransactions
             .AnyAsync(t => t.Id != transaction.Id && 
                           t.TxHash == transaction.TxHash && 
                           t.IsCredited, 
@@ -183,14 +183,14 @@ public class CreditProcessorService : BackgroundService
     }
 
     private async Task<bool> ExecuteCreditAsync(
-        CreditReconciliationDbContext dbContext,
-        BlockchainTransaction transaction,
-        VaultBalance vault,
+        FabricDbContext dbContext,
+        CreditReconBlockchainTransaction transaction,
+        CreditReconVaultBalance vault,
         CancellationToken cancellationToken)
     {
         try
         {
-            var currentVault = await dbContext.VaultBalances
+            var currentVault = await dbContext.CreditReconVaultBalances
                 .FirstOrDefaultAsync(v => v.Id == vault.Id && v.Version == vault.Version, cancellationToken);
 
             if (currentVault == null)
@@ -219,7 +219,7 @@ public class CreditProcessorService : BackgroundService
         return await Task.FromResult("ACTIVE");
     }
 
-    private async Task SendKoreNowNotificationAsync(BlockchainTransaction transaction, dynamic userInfo)
+    private async Task SendKoreNowNotificationAsync(CreditReconBlockchainTransaction transaction, dynamic userInfo)
     {
         var notification = new
         {
@@ -235,7 +235,7 @@ public class CreditProcessorService : BackgroundService
         _logger.LogInformation("KoreNow notification sent for transaction {TxHash}", transaction.TxHash);
     }
 
-    private async Task SendAlertAsync(string alertType, BlockchainTransaction transaction)
+    private async Task SendAlertAsync(string alertType, CreditReconBlockchainTransaction transaction)
     {
         var alert = new
         {

@@ -92,7 +92,7 @@ def _readiness_issues(settings: Settings) -> List[str]:
             settings.pending_source_url or settings.pg_connection_string
         ):
             issues.append(
-                "ACTIVE reconcile loop requires PENDING_SOURCE_URL or a PostgreSQL connection"
+                "ACTIVE reconcile loop requires PENDING_SOURCE_URL or a SQL Server connection"
             )
     return issues
 

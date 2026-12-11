@@ -23,6 +23,21 @@ from typing import Any, Dict, Optional
 
 sys.path.insert(0, os.path.dirname(__file__))
 
+# Canonical payment-truth controls (services/shared), optional import: the
+# propose-margin-call/propose-settlement transitions are internal outcomes
+# that advance workflow — each is preceded by a durable
+# InternalOutcomeDecision. These services NEVER hold settlement evidence:
+# payment-adjacent responses carry canonicalEvidenceClass=None.
+_shared_dir = os.path.abspath(
+    os.path.join(os.path.dirname(__file__), "..", "shared")
+)
+if _shared_dir not in sys.path:
+    sys.path.insert(0, _shared_dir)
+try:
+    import truth_wiring as _tw
+except ImportError:  # pragma: no cover - shared not shipped in image
+    _tw = None
+
 from fastapi import FastAPI, Header, HTTPException, Request  # noqa: E402
 from fastapi.responses import JSONResponse  # noqa: E402
 from pydantic import BaseModel  # noqa: E402
@@ -54,6 +69,42 @@ _publisher = EventPublisher()
 _agreements = Repository(_store, _publisher, CollateralAgreement.rehydrate)
 _positions = Repository(_store, _publisher, CollateralPosition.rehydrate)
 _calls = Repository(_store, _publisher, MarginCall.rehydrate)
+
+# Durable internal-outcome decisions (KORECOLLATERAL_DECISION_LOG_PATH;
+# in-memory only when unset/unavailable). Internal opinions — never
+# settlement evidence.
+_DECISIONS = (
+    _tw.DecisionRecorder(
+        SERVICE,
+        log_path=os.environ.get("KORECOLLATERAL_DECISION_LOG_PATH", "").strip()
+        or None,
+        decider="korenet:korecollateral",
+    )
+    if _tw is not None
+    else None
+)
+
+
+def _record_decision(
+    scope: str,
+    decision: str,
+    rule_id: str,
+    evidence_ref: str,
+    next_action: str,
+) -> None:
+    """Audit-only decision record; never blocks the domain transition."""
+    if _DECISIONS is None:
+        return
+    try:
+        _DECISIONS.record(
+            scope=scope,
+            decision=decision,
+            rule_id=rule_id,
+            evidence_ref=evidence_ref,
+            next_authorised_action=next_action,
+        )
+    except Exception:  # noqa: BLE001 - audit must not break the API
+        pass
 
 
 def _cid(x: Optional[str]) -> str:
@@ -341,6 +392,17 @@ def propose_margin_call(
     snap = _mutate_position(
         position_id, "propose_margin_call", cid, runbook_id=MARGIN_CALL_RUNBOOK
     )
+    _record_decision(
+        scope=f"korecollateral:position:{position_id}",
+        decision="accept_for_purpose",
+        rule_id="collateral.propose-margin-call",
+        evidence_ref=MARGIN_CALL_RUNBOOK,
+        next_action="gated runbook-executor confirms runbook before collateral movement",
+    )
+    snap["canonicalEvidenceClass"] = None
+    snap["truthNote"] = (
+        "internal proposal only — no settlement evidence class is asserted"
+    )
     snap["gatedExecution"] = _gate(
         MARGIN_CALL_RUNBOOK,
         "Margin call is not settled here — confirm the runbook to move collateral.",
@@ -425,6 +487,17 @@ def propose_call_settlement(
     cid = _cid(x_correlation_id)
     snap = _mutate_call(
         call_id, "propose_settlement", cid, runbook_id=CALL_SETTLE_RUNBOOK
+    )
+    _record_decision(
+        scope=f"korecollateral:margin-call:{call_id}",
+        decision="accept_for_purpose",
+        rule_id="collateral.propose-settlement",
+        evidence_ref=CALL_SETTLE_RUNBOOK,
+        next_action="gated runbook-executor confirms runbook before collateral movement",
+    )
+    snap["canonicalEvidenceClass"] = None
+    snap["truthNote"] = (
+        "internal proposal only — no settlement evidence class is asserted"
     )
     snap["gatedExecution"] = _gate(
         CALL_SETTLE_RUNBOOK,

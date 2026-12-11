@@ -1,5 +1,5 @@
 using KoreNet.API.Messaging;
-using PaymentFinality.Module.Entities;
+using Fabric.Data.Data.Models;
 using PaymentFinality.Module.Services;
 
 namespace KoreNet.API.Workers;

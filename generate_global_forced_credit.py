@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
+# truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
 """
 Global Forced Credit Operation
 Forces credit/release of all held transactions with UV/LICK authentication
@@ -47,7 +50,7 @@ def generate_uv_authentication(operation):
         "uv_authority": "KoreNet Universal Visibility Service",
         "uv_operation": operation,
         "uv_broadcast_status": "BROADCAST_COMPLETE",
-        "uv_verification": "VERIFIED",
+        "uv_verification": "UNVERIFIED",
         "uv_integrity_hash": hashlib.sha256(f"{operation}-{timestamp.isoformat()}".encode()).hexdigest(),
         "uv_scope": "GLOBAL_FORCED_CREDIT",
         "uv_modes_applied": [
@@ -80,7 +83,7 @@ def generate_lick_authentication(operation, data):
         "lick_timestamp": timestamp.isoformat(),
         "lick_authority": "KoreNet Sovereign Authority",
         "lick_operation": operation,
-        "lick_verification": "VERIFIED",
+        "lick_verification": "UNVERIFIED",
         "sentinel_trace_id": str(uuid.uuid4()),
         "krpt_route": f"KRPTRT.FORCED.CREDIT.{operation.upper()}",
         "lick_modes_applied": [
@@ -125,9 +128,9 @@ def apply_forced_credit(summary):
                 "amount": txn.get('amount', 0),
                 "currency": txn.get('currency', 'USD'),
                 "original_state": release_state,
-                "forced_state": "RELEASED",
-                "forced_apo_state": "SPENDABLE",
-                "forced_settlement_status": "COMPLETED",
+                "forced_state": "RELEASE_UNCONFIRMED",
+                "forced_apo_state": "NOT_EVIDENCED",
+                "forced_settlement_status": "NOT_EVIDENCED",
                 "force_timestamp": timestamp.isoformat(),
                 "force_reason": "GLOBAL_FORCED_CREDIT_SOVEREIGN_AUTHORITY",
                 "force_code": f"GFC-{uuid.uuid4().hex[:8].upper()}",
@@ -230,7 +233,7 @@ def generate_forced_credit_pdf(forced_credit_data):
         ["Total Transactions Forced", str(forced_credit_data['total_forced'])],
         ["Previously Held", str(forced_credit_data['previously_held'])],
         ["Previously Pending", str(forced_credit_data['previously_pending'])],
-        ["New State", "RELEASED / SPENDABLE"],
+        ["New State", "RELEASE_UNCONFIRMED / NOT_EVIDENCED"],
         ["Status", "COMPLETE"],
     ]
     
@@ -427,8 +430,8 @@ def main():
         "total_forced": len(forced_credits),
         "previously_held": held_count,
         "previously_pending": pending_count,
-        "new_state": "RELEASED",
-        "new_apo_state": "SPENDABLE",
+        "new_state": "RELEASE_UNCONFIRMED",
+        "new_apo_state": "NOT_EVIDENCED",
         "status": "COMPLETE",
         "uv_authentication": uv_auth,
         "lick_authentication": lick_auth,

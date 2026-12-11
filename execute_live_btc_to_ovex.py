@@ -122,7 +122,7 @@ except Exception as e:
     btc_rpc = {
         "url": "http://bitcoin-core-1-879465876-zcpmn.blockchain.svc.cluster.local:8332",
         "user": "korenet",
-        "password": os.getenv("BITCOIN_RPC_PASSWORD", "kore_secure_rpc_2024"),
+        "password": os.environ["BITCOIN_RPC_PASSWORD"],
     }
 
     # Create raw transaction using Bitcoin Core

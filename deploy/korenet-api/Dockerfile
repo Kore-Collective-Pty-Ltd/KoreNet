@@ -14,7 +14,7 @@ WORKDIR /app
 # (KoreNetSqlDatabase / pyodbc).
 RUN apt-get update && \
     apt-get install -y --no-install-recommends \
-        libpq-dev gcc curl gnupg unixodbc-dev && \
+        gcc curl gnupg unixodbc-dev && \
     curl -fsSL https://packages.microsoft.com/keys/microsoft.asc | gpg --dearmor -o /usr/share/keyrings/microsoft-prod.gpg && \
     echo "deb [arch=amd64 signed-by=/usr/share/keyrings/microsoft-prod.gpg] https://packages.microsoft.com/debian/12/prod bookworm main" > /etc/apt/sources.list.d/mssql-release.list && \
     apt-get update && \
@@ -35,7 +35,6 @@ COPY --from=deps /usr/local/bin /usr/local/bin
 
 # Copy application code
 COPY korenet_infrastructure/ /app/korenet_infrastructure/
-COPY Scripts/pay_pack_v7_7_7_locked_template.py /app/Scripts/pay_pack_v7_7_7_locked_template.py
 # Portal ecosystem omega777 shared libs imported by
 # korenet_infrastructure/services/portal_ecosystem_orchestrator.py via the
 # <root>/services/shared sys.path entry (portal_ecosystem_orchestrator.py,
@@ -43,6 +42,9 @@ COPY Scripts/pay_pack_v7_7_7_locked_template.py /app/Scripts/pay_pack_v7_7_7_loc
 # ModuleNotFoundError at create_app() and the pod crash-loops.
 COPY services/shared/ /app/services/shared/
 COPY assets/ /app/assets/
+COPY config/releases/ /app/config/releases/
+COPY config/evidence/ /app/config/evidence/
+COPY config/fleet/ /app/config/fleet/
 COPY pyproject.toml /app/pyproject.toml
 
 # Create non-root user

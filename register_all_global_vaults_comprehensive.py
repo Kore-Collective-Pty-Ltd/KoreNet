@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
+# truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
 """
 Comprehensive Global Vault Registration Script
 Registers ALL global vaults with full features including:
@@ -329,7 +332,7 @@ class GlobalVaultRegistrar:
                 "scope": mode["scope"],
                 "description": mode["description"],
                 "timestamp": self.timestamp.isoformat(),
-                "status": "VERIFIED"
+                "status": "UNVERIFIED"
             }
         
         # Build comprehensive vault record

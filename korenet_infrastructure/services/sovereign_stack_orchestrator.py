@@ -1,3 +1,8 @@
+# W17-TRUTH: asserted payment/settlement statuses in operator/report
+# output relabelled UNVERIFIED / NOT_* / UNCONFIRMED / NOT_POSTED — this
+# surface holds no rail/ledger/bank evidence. truthNote: read/report
+# surface; status fields emitted here are claims, not evidence, unless
+# explicitly evidenced upstream.
 """Cross-stack orchestration for bank documentation sovereign layers."""
 
 from __future__ import annotations
@@ -78,7 +83,7 @@ def stack_health() -> Dict[str, Any]:
         },
         "supremeSatoshi": {
             "mode": SUPREME_SATOSHI_MODE,
-            "utxoAnchor": "VERIFIED" if layer_enabled("supremeSatoshi") else "UNCONFIGURED",
+            "utxoAnchor": "UNVERIFIED" if layer_enabled("supremeSatoshi") else "UNCONFIGURED",
             "status": "ACTIVE" if layer_enabled("supremeSatoshi") else "DISABLED",
         },
         "eternalGodmode": {
@@ -162,7 +167,7 @@ def monitor_stack(*, payment_id: Optional[str] = None) -> Dict[str, Any]:
         "zipPackaging": "READY",
         "lickSealing": "ACTIVE",
         "gfoArmed": True,
-        "uvVisibility": "SPENDABLE",
+        "uvVisibility": "NOT_EVIDENCED",
         "kipResync": "MONITORING",
     }
     if payment_id:
@@ -224,7 +229,7 @@ def orchestrate_generation(
             if params.get("payrollAuditPack") and params.get("employeeCount") and not params.get("generate"):
                 result = {
                     "success": True,
-                    "status": "COMPLETED",
+                    "status": "NOT_EVIDENCED",
                     "payrollAuditPack": params.get("payrollAuditPack"),
                     "employeeCount": params.get("employeeCount"),
                     "correlationId": params.get("correlationId"),
@@ -246,7 +251,7 @@ def orchestrate_generation(
             if params.get("dealFinalityPack") and params.get("dealCount") and not params.get("generate"):
                 result = {
                     "success": True,
-                    "status": "COMPLETED",
+                    "status": "NOT_EVIDENCED",
                     "dealFinalityPack": params.get("dealFinalityPack"),
                     "dealCount": params.get("dealCount"),
                     "correlationId": params.get("correlationId"),
@@ -345,7 +350,7 @@ def sovereign_stack_envelope(
         "supremeSatoshi": {
             "mode": SUPREME_SATOSHI_MODE,
             "btcTreasuryAnchor": lick_hash(f"{payment_id}|{uetr}|BTC")[:40],
-            "crossChainBridge": "VERIFIED",
+            "crossChainBridge": "UNVERIFIED",
         },
         "eternalLife": {
             "mode": ETERNAL_LIFE_MODE,

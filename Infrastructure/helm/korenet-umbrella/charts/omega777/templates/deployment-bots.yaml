@@ -1,0 +1,53 @@
+{{- range $name, $bot := .Values.bots }}
+{{- if $bot.enabled }}
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ include "omega777.fullname" $ }}-{{ $name }}-bot
+  namespace: {{ $.Values.namespace | default $.Release.Namespace }}
+  labels:
+    {{- include "omega777.labels" $ | nindent 4 }}
+    app.kubernetes.io/component: bot-{{ $name }}
+    component: sovereign-monetary
+spec:
+  replicas: {{ $bot.replicas }}
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: {{ include "omega777.name" $ }}
+      app.kubernetes.io/instance: {{ $.Release.Name }}
+      app.kubernetes.io/component: bot-{{ $name }}
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: {{ include "omega777.name" $ }}
+        app.kubernetes.io/instance: {{ $.Release.Name }}
+        app.kubernetes.io/component: bot-{{ $name }}
+        component: sovereign-monetary
+    spec:
+      serviceAccountName: {{ $.Values.serviceAccount.name }}
+      securityContext:
+        {{- toYaml $.Values.podSecurityContext | nindent 8 }}
+      containers:
+        - name: {{ $name }}-bot
+          image: "{{ $.Values.image.repository }}:{{ $.Values.image.tag }}"
+          imagePullPolicy: {{ $.Values.image.pullPolicy }}
+          command: ["python", "-m", "{{ $bot.module }}"]
+          env:
+            - name: BOT_INTERVAL_S
+              value: {{ $bot.intervalSeconds | quote }}
+            {{- range $bot.extraEnv }}
+            - name: {{ .name }}
+              value: {{ .value | quote }}
+            {{- end }}
+          resources:
+            requests:
+              cpu: 250m
+              memory: 256Mi
+            limits:
+              cpu: "1"
+              memory: 1Gi
+          securityContext:
+            {{- toYaml $.Values.containerSecurityContext | nindent 12 }}
+{{- end }}
+{{- end }}

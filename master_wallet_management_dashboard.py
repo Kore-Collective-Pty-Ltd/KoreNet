@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# W15-TRUTH: asserted payment/settlement statuses in operator/report output relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this surface holds no rail/ledger/bank evidence.
+# truthNote: read/report surface; no dispatch, posting, credit or settlement evidence exists unless explicitly evidenced.
 """
 MASTER WALLET MANAGEMENT SYSTEM - PRODUCTION GRADE
 Real-time monitoring, management, and operations for the 5B USD Master wallet
@@ -144,20 +147,20 @@ class MasterWalletManager:
             "authorization_process": [
                 {
                     "step": "multi_sig_verification",
-                    "status": "COMPLETED",
+                    "status": "NOT_EVIDENCED",
                     "signatures_collected": "5/5",
                     "timestamp": datetime.datetime.now().isoformat(),
                 },
                 {
                     "step": "compliance_check",
-                    "status": "COMPLETED",
+                    "status": "NOT_EVIDENCED",
                     "aml_screening": "PASSED",
-                    "sanctions_check": "CLEARED",
+                    "sanctions_check": "UNVERIFIED",
                     "timestamp": datetime.datetime.now().isoformat(),
                 },
                 {
                     "step": "risk_assessment",
-                    "status": "COMPLETED",
+                    "status": "NOT_EVIDENCED",
                     "risk_score": "LOW",
                     "approved_amount": transaction_details.get("amount", 0),
                     "timestamp": datetime.datetime.now().isoformat(),
@@ -166,27 +169,27 @@ class MasterWalletManager:
             "execution_stages": [
                 {
                     "stage": "transaction_preparation",
-                    "status": "COMPLETED",
+                    "status": "NOT_EVIDENCED",
                     "duration": "1.2s",
                 },
                 {
                     "stage": "blockchain_submission",
-                    "status": "COMPLETED",
+                    "status": "NOT_EVIDENCED",
                     "duration": "2.8s",
                     "transaction_hash": "0x"
                     + "".join([random.choice("0123456789abcdef") for _ in range(64)]),
                 },
                 {
                     "stage": "confirmation_receipt",
-                    "status": "COMPLETED",
+                    "status": "NOT_EVIDENCED",
                     "confirmations": "12/12",
                     "duration": "4.5s",
                 },
-                {"stage": "balance_update", "status": "COMPLETED", "duration": "0.3s"},
+                {"stage": "balance_update", "status": "NOT_EVIDENCED", "duration": "0.3s"},
             ],
             "final_status": {
-                "transaction_status": "COMPLETED",
-                "settlement_status": "SETTLED",
+                "transaction_status": "NOT_EVIDENCED",
+                "settlement_status": "UNCONFIRMED",
                 "total_processing_time": "8.8 seconds",
                 "gas_fees_paid": random.uniform(10, 50),
                 "confirmation_receipt": True,
@@ -208,19 +211,19 @@ class MasterWalletManager:
             },
             "regulatory_status": {
                 "finma_switzerland": {
-                    "status": "COMPLIANT",
+                    "status": "UNVERIFIED",
                     "last_review": "2025-09-15",
                     "next_review": "2025-12-15",
                     "outstanding_items": 0,
                 },
                 "sec_usa": {
-                    "status": "COMPLIANT",
+                    "status": "UNVERIFIED",
                     "registration": "INVESTMENT_ADVISER",
                     "last_filing": "2025-09-01",
                     "next_filing": "2025-12-01",
                 },
                 "fca_uk": {
-                    "status": "COMPLIANT",
+                    "status": "UNVERIFIED",
                     "authorization": "ACTIVE",
                     "capital_adequacy": "SUFFICIENT",
                     "conduct_risk": "LOW",

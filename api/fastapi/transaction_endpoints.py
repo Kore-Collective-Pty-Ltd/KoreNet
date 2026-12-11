@@ -1,3 +1,9 @@
+# W21-COMPLIANCE truthNote: unconditional compliance/evidence claim
+# literals (sanctions/AML/PEP/KYC screening, *_verified/*_confirmed/*_notified
+# booleans, VERIFIED/PASSED/CLEARED/CONFIRMED/APPROVED/COMPLETED-class status
+# strings) relabelled to fail-safe values (False / UNVERIFIED /
+# NOT_EVIDENCED / NOT_ASSESSED / COMPLETED_LOCAL) per W20-BOOL-TAIL residual
+# and W18-BOOL-CLAIMS; no rail/bank/check evidence exists in-file.
 """
 KoreNet Transaction Management API Endpoints
 Implements transaction, orchestration, and ULL broadcast endpoints
@@ -656,10 +662,10 @@ async def get_settlement(kore_id: str):
         return {
             "koreId": kore_id,
             "settlementType": "T+0",
-            "status": "COMPLETED",
+            "status": tx.get("status", "NOT_EVIDENCED"),
             "amount": tx.get("amount"),
             "currency": tx.get("currency"),
-            "settledAt": datetime.now(timezone.utc).isoformat(),
+            "settledAt": tx.get("settledAt"),
         }
 
     raise HTTPException(

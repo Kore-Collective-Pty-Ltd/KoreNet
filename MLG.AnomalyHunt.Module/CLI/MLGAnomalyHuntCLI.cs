@@ -15,7 +15,7 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
 using MLG.AnomalyHunt.Module.Configuration;
-using MLG.AnomalyHunt.Module.Data;
+using Fabric.Data.Data;
 using MLG.AnomalyHunt.Module.Detectors;
 using MLG.AnomalyHunt.Module.Entities;
 using MLG.AnomalyHunt.Module.Evidence;
@@ -157,7 +157,7 @@ namespace MLG.AnomalyHunt.Module.CLI
             _logger.LogInformation("Starting ingestion: bank={Bank}, path={Path}, sourceType={SourceType}", bank, path, sourceType);
 
             using var scope = _serviceProvider.CreateScope();
-            var dbContext = scope.ServiceProvider.GetRequiredService<MLGAnomalyHuntDbContext>();
+            var dbContext = scope.ServiceProvider.GetRequiredService<FabricDbContext>();
 
             IIngestionAdapter? adapter = sourceType.ToUpperInvariant() switch
             {
@@ -289,11 +289,11 @@ namespace MLG.AnomalyHunt.Module.CLI
             _logger.LogInformation("Building case packs: caseId={CaseId}, force={Force}", caseId, force);
 
             using var scope = _serviceProvider.CreateScope();
-            var dbContext = scope.ServiceProvider.GetRequiredService<MLGAnomalyHuntDbContext>();
+            var dbContext = scope.ServiceProvider.GetRequiredService<FabricDbContext>();
             var evidencePackGenerator = scope.ServiceProvider.GetRequiredService<IEvidencePackGenerator>();
             var sentinelPublisher = scope.ServiceProvider.GetRequiredService<ISentinelEventPublisher>();
 
-            IQueryable<MLGCaseEntity> query = dbContext.Cases;
+            IQueryable<MLGCaseEntity> query = dbContext.MlgCases;
 
             if (!string.IsNullOrEmpty(caseId))
             {
@@ -347,9 +347,9 @@ namespace MLG.AnomalyHunt.Module.CLI
             _logger.LogInformation("Exporting case index: output={Output}", output);
 
             using var scope = _serviceProvider.CreateScope();
-            var dbContext = scope.ServiceProvider.GetRequiredService<MLGAnomalyHuntDbContext>();
+            var dbContext = scope.ServiceProvider.GetRequiredService<FabricDbContext>();
 
-            IQueryable<MLGCaseEntity> query = dbContext.Cases.AsNoTracking();
+            IQueryable<MLGCaseEntity> query = dbContext.MlgCases.AsNoTracking();
 
             if (windowStart.HasValue)
                 query = query.Where(c => c.DetectedAt >= windowStart.Value);
@@ -422,7 +422,7 @@ namespace MLG.AnomalyHunt.Module.CLI
             Console.WriteLine("================================================");
 
             using var scope = _serviceProvider.CreateScope();
-            var dbContext = scope.ServiceProvider.GetRequiredService<MLGAnomalyHuntDbContext>();
+            var dbContext = scope.ServiceProvider.GetRequiredService<FabricDbContext>();
 
             // Ensure database is created
             await dbContext.Database.EnsureCreatedAsync();
@@ -497,7 +497,7 @@ namespace MLG.AnomalyHunt.Module.CLI
                 }
             };
 
-            dbContext.Accounts.AddRange(accounts);
+            dbContext.MlgAccounts.AddRange(accounts);
             await dbContext.SaveChangesAsync();
             Console.WriteLine($"  Created {accounts.Count} accounts");
 
@@ -633,7 +633,7 @@ namespace MLG.AnomalyHunt.Module.CLI
                 CreatedAt = baseDate.AddDays(100)
             });
 
-            dbContext.Transactions.AddRange(transactions);
+            dbContext.MlgTransactions.AddRange(transactions);
             await dbContext.SaveChangesAsync();
             Console.WriteLine($"  Created {transactions.Count} transactions");
 
@@ -642,7 +642,7 @@ namespace MLG.AnomalyHunt.Module.CLI
             // Create status events
             foreach (var txn in transactions)
             {
-                dbContext.StatusEvents.Add(new MLGStatusEventEntity
+                dbContext.MlgStatusEvents.Add(new MLGStatusEventEntity
                 {
                     TransactionId = txn.Id,
                     Source = txn.BankCode,
@@ -654,7 +654,7 @@ namespace MLG.AnomalyHunt.Module.CLI
 
                 if (txn.TransactionId.Contains("LIMBO"))
                 {
-                    dbContext.StatusEvents.Add(new MLGStatusEventEntity
+                    dbContext.MlgStatusEvents.Add(new MLGStatusEventEntity
                     {
                         TransactionId = txn.Id,
                         Source = txn.BankCode,
@@ -664,7 +664,7 @@ namespace MLG.AnomalyHunt.Module.CLI
                         RawPayloadLocation = $"s3://mlg-evidence/{txn.BankCode}/{txn.TransactionId}/hold.json"
                     });
 
-                    dbContext.StatusEvents.Add(new MLGStatusEventEntity
+                    dbContext.MlgStatusEvents.Add(new MLGStatusEventEntity
                     {
                         TransactionId = txn.Id,
                         Source = txn.BankCode,
@@ -674,7 +674,7 @@ namespace MLG.AnomalyHunt.Module.CLI
                         RawPayloadLocation = $"s3://mlg-evidence/{txn.BankCode}/{txn.TransactionId}/pending.json"
                     });
 
-                    dbContext.Credits.Add(new MLGCreditEntity
+                    dbContext.MlgCredits.Add(new MLGCreditEntity
                     {
                         TransactionId = txn.Id,
                         CreditTimeUtc = txn.CreatedAt.AddHours(1),
@@ -686,7 +686,7 @@ namespace MLG.AnomalyHunt.Module.CLI
 
                 if (txn.TransactionId.Contains("SILENT"))
                 {
-                    dbContext.StatusEvents.Add(new MLGStatusEventEntity
+                    dbContext.MlgStatusEvents.Add(new MLGStatusEventEntity
                     {
                         TransactionId = txn.Id,
                         Source = txn.BankCode,
@@ -696,7 +696,7 @@ namespace MLG.AnomalyHunt.Module.CLI
                         RawPayloadLocation = $"s3://mlg-evidence/{txn.BankCode}/{txn.TransactionId}/credited.json"
                     });
 
-                    dbContext.StatusEvents.Add(new MLGStatusEventEntity
+                    dbContext.MlgStatusEvents.Add(new MLGStatusEventEntity
                     {
                         TransactionId = txn.Id,
                         Source = txn.BankCode,
@@ -706,7 +706,7 @@ namespace MLG.AnomalyHunt.Module.CLI
                         RawPayloadLocation = $"s3://mlg-evidence/{txn.BankCode}/{txn.TransactionId}/rejected.json"
                     });
 
-                    dbContext.Credits.Add(new MLGCreditEntity
+                    dbContext.MlgCredits.Add(new MLGCreditEntity
                     {
                         TransactionId = txn.Id,
                         CreditTimeUtc = txn.CreatedAt.AddHours(1),
@@ -723,7 +723,7 @@ namespace MLG.AnomalyHunt.Module.CLI
                         _ => "R99"
                     };
 
-                    dbContext.Rejections.Add(new MLGRejectionEntity
+                    dbContext.MlgRejections.Add(new MLGRejectionEntity
                     {
                         TransactionId = txn.Id,
                         RejectTimeUtc = txn.CreatedAt.AddHours(72),
@@ -736,7 +736,7 @@ namespace MLG.AnomalyHunt.Module.CLI
 
                 if (txn.TransactionId.Contains("NORMAL"))
                 {
-                    dbContext.StatusEvents.Add(new MLGStatusEventEntity
+                    dbContext.MlgStatusEvents.Add(new MLGStatusEventEntity
                     {
                         TransactionId = txn.Id,
                         Source = txn.BankCode,
@@ -746,7 +746,7 @@ namespace MLG.AnomalyHunt.Module.CLI
                         RawPayloadLocation = $"s3://mlg-evidence/{txn.BankCode}/{txn.TransactionId}/credited.json"
                     });
 
-                    dbContext.StatusEvents.Add(new MLGStatusEventEntity
+                    dbContext.MlgStatusEvents.Add(new MLGStatusEventEntity
                     {
                         TransactionId = txn.Id,
                         Source = txn.BankCode,
@@ -756,7 +756,7 @@ namespace MLG.AnomalyHunt.Module.CLI
                         RawPayloadLocation = $"s3://mlg-evidence/{txn.BankCode}/{txn.TransactionId}/posted.json"
                     });
 
-                    dbContext.Credits.Add(new MLGCreditEntity
+                    dbContext.MlgCredits.Add(new MLGCreditEntity
                     {
                         TransactionId = txn.Id,
                         CreditTimeUtc = txn.CreatedAt.AddHours(1),
@@ -765,7 +765,7 @@ namespace MLG.AnomalyHunt.Module.CLI
                         RawPayloadHash = ComputeHash($"CREDIT-POST-{txn.TransactionId}")
                     });
 
-                    dbContext.Notifications.Add(new MLGNotificationEntity
+                    dbContext.MlgNotifications.Add(new MLGNotificationEntity
                     {
                         TransactionId = txn.Id,
                         AccountId = txn.AccountId,
