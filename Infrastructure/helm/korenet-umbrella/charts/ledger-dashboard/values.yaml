@@ -98,18 +98,8 @@ env:
       secretKeyRef:
         name: korenet-secrets
         key: storage-connection-string
-  - name: AZURE_TENANT_ID
-    valueFrom:
-      secretKeyRef:
-        name: korenet-secrets
-        key: azure-tenant-id
   - name: AZURE_CLIENT_ID
     value: 6e421e10-a0d3-4dc0-9cf1-77a3f56bef55
-  - name: AZURE_CLIENT_SECRET
-    valueFrom:
-      secretKeyRef:
-        name: korenet-secrets
-        key: MicrosoftGraph__ClientSecret
   - name: MicrosoftGraph__TenantId
     valueFrom:
       secretKeyRef:
