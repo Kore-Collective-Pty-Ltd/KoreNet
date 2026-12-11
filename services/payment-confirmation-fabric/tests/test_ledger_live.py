@@ -1,3 +1,8 @@
+# W17-TRUTH: asserted payment/settlement statuses in operator/report
+# output relabelled UNVERIFIED / NOT_* / UNCONFIRMED / NOT_POSTED — this
+# surface holds no rail/ledger/bank evidence. truthNote: read/report
+# surface; status fields emitted here are claims, not evidence, unless
+# explicitly evidenced upstream.
 """Ledger Live Bridge — authority, truth, reconciliation, nostro, events, API.
 
 Scenario coverage (§27): successful payment, rejected payment, delayed
@@ -1309,6 +1314,7 @@ def test_readiness_checks_sql_and_sanitizes_failure(
         },
     )
     monkeypatch.setattr(app_mod.source_factory, "has_dsn", lambda: True)
+    monkeypatch.setenv("PCF_SQL_READYZ_TIMEOUT_S", "2")
 
     class Database:
         closed = False

@@ -12,7 +12,7 @@ PerpetualAccountSyncWorker then got a 401 from Fabric. The container exits 0 - a
 unhandled BackgroundService exception stops the .NET host - so it never appears in
 a CrashLoopBackOff count.
 
-charts/korenet-api already models the correct pattern: the binding lives in the
+charts/omega-engine already models the correct pattern: the binding lives in the
 {{- else }} arm of {{- if .Values.workloadIdentity.enabled }}, so it renders only
 when workload identity is off.
 
@@ -30,7 +30,11 @@ CHARTS = "Infrastructure/helm/korenet-umbrella/charts"
 BASELINE = REPO / "config" / "provenance" / "azure-client-secret-baseline.txt"
 
 BINDING = re.compile(r"-\s*name:\s*AZURE_CLIENT_SECRET\b")
-GUARD_OPEN = re.compile(r"\{\{-?\s*if\s+\.Values\.workloadIdentity\.enabled\s*-?\}\}")
+# Accepts both `.Values.workloadIdentity.enabled` and the nil-safe form
+# `(.Values.workloadIdentity | default dict).enabled`; both gate the same flag.
+GUARD_OPEN = re.compile(
+    r"\{\{-?\s*if\s+(?:\(\s*\.Values\.workloadIdentity\s*\|\s*default\s+dict\s*\)|\.Values\.workloadIdentity)\.enabled\s*-?\}\}"
+)
 GUARD_ELSE = re.compile(r"\{\{-?\s*else\s*-?\}\}")
 GUARD_END = re.compile(r"\{\{-?\s*end\s*-?\}\}")
 # An entry with no value (or value: "") clears an envFrom-supplied secret, which
@@ -98,19 +102,19 @@ def test_scanner_still_finds_bindings():
 
 def test_korenet_api_models_the_guarded_pattern():
     """The positive fixture. If this regresses, the guard itself is meaningless."""
-    path = f"{CHARTS}/korenet-api/templates/deployment.yaml"
+    path = f"{CHARTS}/omega-engine/templates/deployment.yaml"
     blob = _blob(path)
     assert blob, f"missing {path}"
     matches = list(BINDING.finditer(blob))
     assert (
         matches
-    ), "korenet-api no longer binds AZURE_CLIENT_SECRET; re-point this fixture"
+    ), "omega-engine no longer binds AZURE_CLIENT_SECRET; re-point this fixture"
     assert all(
         _is_guarded(blob, m.start()) for m in matches
-    ), "korenet-api's AZURE_CLIENT_SECRET left the workloadIdentity.enabled else-arm"
+    ), "omega-engine's AZURE_CLIENT_SECRET left the workloadIdentity.enabled else-arm"
     assert (
-        "korenet-api" not in unguarded_subcharts()
-    ), "korenet-api must stay the worked example of the guarded pattern"
+        "omega-engine" not in unguarded_subcharts()
+    ), "omega-engine must stay the worked example of the guarded pattern"
 
 
 def test_clearing_entry_is_not_a_binding():

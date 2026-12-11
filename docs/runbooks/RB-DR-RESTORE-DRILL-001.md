@@ -3,6 +3,9 @@
 > **Status:** OPERATOR RUNBOOK (human-executed). Not registered with the runbook executor
 > and not agent-executable. The drill reads production data and writes a copy of it into a
 > separate database; that is an owner decision, not an engineering one.
+> *(mandatory: production-data copy is an owner-authorised action — role:
+> authorized operator; resume automation: only if registered with the executor
+> under its own envelope + PNR; until then human-executed.)*
 >
 > **Current state: NOT EXERCISED.** No restore and no failover has been performed. Nothing
 > in this runbook may be read as evidence that recovery works. It is the procedure by which

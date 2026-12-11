@@ -87,12 +87,33 @@ namespace OmniView.Ingestion
             }
         }
 
+        // OmniViewConfiguration pre-populates adapter catalogues with empty
+        // placeholders. The configuration binder appends real entries after those
+        // defaults, so group by adapter name and prefer the entry that carries the
+        // endpoint/connection key field. This mirrors the EthereumChainAdapter
+        // selection rule and prevents a placeholder and a real adapter with the
+        // same name from both registering.
+        private static IEnumerable<T> PreferConfiguredEntries<T>(
+            IEnumerable<T> entries,
+            Func<T, string> nameSelector,
+            Func<T, string> keyFieldSelector)
+        {
+            return entries
+                .GroupBy(entry => nameSelector(entry), StringComparer.OrdinalIgnoreCase)
+                .Select(group => group
+                    .OrderByDescending(entry => !string.IsNullOrWhiteSpace(keyFieldSelector(entry)))
+                    .First());
+        }
+
         private static void RegisterBankAdapters(IServiceCollection services, IConfiguration configuration)
         {
             var config = configuration.GetSection("OmniView").Get<OmniViewConfiguration>();
             if (config == null || !config.BankSide.BankCoreApisEnabled) return;
 
-            foreach (var bankConfig in config.BankSide.BankCoreSystems)
+            foreach (var bankConfig in PreferConfiguredEntries(
+                         config.BankSide.BankCoreSystems,
+                         bank => bank.Name,
+                         bank => bank.BaseUrl))
             {
                 if (bankConfig.Enabled)
                 {
@@ -112,7 +133,10 @@ namespace OmniView.Ingestion
             var config = configuration.GetSection("OmniView").Get<OmniViewConfiguration>();
             if (config == null || !config.CardProcessors.Enabled) return;
 
-            foreach (var processorConfig in config.CardProcessors.Processors)
+            foreach (var processorConfig in PreferConfiguredEntries(
+                         config.CardProcessors.Processors,
+                         processor => processor.Name,
+                         processor => processor.StatementDbConnection))
             {
                 if (processorConfig.Enabled)
                 {

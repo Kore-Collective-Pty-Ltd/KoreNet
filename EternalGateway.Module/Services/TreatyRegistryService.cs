@@ -1,4 +1,5 @@
 using Azure.Messaging.ServiceBus;
+using Common.Fabric.Messaging;
 using Fabric.Data.Data;
 using Fabric.Data.Data.Models;
 using Microsoft.EntityFrameworkCore;
@@ -169,7 +170,7 @@ public sealed class TreatyRegistryService : ITreatyRegistryService
     {
         try
         {
-            var payload = JsonSerializer.Serialize(new
+            var payload = new
             {
                 EventType = eventType,
                 treaty.TreatyId,
@@ -178,12 +179,14 @@ public sealed class TreatyRegistryService : ITreatyRegistryService
                 treaty.Status,
                 CorrelationId = correlationId,
                 Timestamp = DateTimeOffset.UtcNow
-            });
-            await _sender.SendMessageAsync(new ServiceBusMessage(payload)
+            };
+            var message = new ServiceBusMessage(JsonSerializer.Serialize(payload))
             {
                 CorrelationId = correlationId.ToString(),
                 Subject = eventType
-            });
+            };
+            EventEnvelopeStamping.Apply(message, payload, "service:eternal-gateway-module"); // PUB-05
+            await _sender.SendMessageAsync(message);
         }
         catch (Exception ex)
         {

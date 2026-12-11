@@ -1,5 +1,7 @@
 using Common.Fabric.Audit;
 using Common.Fabric.Security;
+using Common.Fabric.SettlementTruth;
+using CoreBanking.Connectors.Module.Services;
 using Microsoft.Extensions.Logging;
 
 namespace CoreBanking.Connectors.Module.Abstractions;
@@ -173,6 +175,62 @@ public abstract class CoreBankingConnectorBase : ICoreBankingConnector
                 "LICK signature verification failed", "INVALID_LICK_SIGNATURE");
         }
 
+        // ── Payment-identity binding + duplicate-execution guard (W6) ──
+        // Every posting must be bound to (paymentId, instructionHash) so it can
+        // be correlated back to the payment instruction, and the same identity +
+        // instruction must never post twice. Identity is resolved AFTER the LICK
+        // check; a payment id reused with a different instruction fails closed.
+        var identity = CoreBankingTruthGuards.ResolvePostingIdentity(request);
+        if (!CoreBankingTruthGuards.TryBindPaymentIdentity(identity, out var identityConflict))
+        {
+            _logger.LogError("[{Connector}] POSTING REJECTED: {Conflict}", ConnectorId, identityConflict);
+            await _auditTrail.LogSecurityEventAsync("PostingPaymentIdentityConflict", request.AuthorizedBy, new
+            {
+                ConnectorId,
+                identity.PaymentId,
+                identity.InstructionHash,
+                request.AccountId,
+                request.Amount,
+                request.Currency
+            });
+            return new PostingExecutionResult(false, null, PostingStates.REJECTED, null,
+                identityConflict, "PAYMENT_IDENTITY_CONFLICT");
+        }
+
+        var executionId = !string.IsNullOrWhiteSpace(identity.ExecutionId)
+            ? identity.ExecutionId.Trim()
+            : $"CBEXEC-{Guid.NewGuid():N}";
+
+        var execGate = await CoreBankingTruthGuards.DuplicateExecutions.TryBeginAsync(
+            new PaymentExecutionIdentity(identity.PaymentId, identity.InstructionHash),
+            executionId, $"connector:{ConnectorId}", ct);
+        if (!execGate.Granted)
+        {
+            _logger.LogWarning("[{Connector}] POSTING BLOCKED by duplicate-execution guard: {Code} — {Detail}",
+                ConnectorId, execGate.Code, execGate.Detail);
+            await _auditTrail.LogAsync("ConnectorPostingBlockedDuplicate", new
+            {
+                ConnectorId,
+                identity.PaymentId,
+                identity.InstructionHash,
+                executionId,
+                guardCode = execGate.Code,
+                guardDetail = execGate.Detail
+            });
+            return new PostingExecutionResult(false, null, PostingStates.REJECTED, null,
+                $"Posting blocked by duplicate-execution guard: {execGate.Code} — {execGate.Detail}",
+                execGate.Code);
+        }
+
+        // Normalise the request so concrete connectors forward the resolved
+        // payment identity (paymentId/instructionHash/executionId) upstream.
+        request = request with
+        {
+            PaymentId = identity.PaymentId,
+            InstructionHash = identity.InstructionHash,
+            ExecutionId = executionId
+        };
+
         await _auditTrail.LogAsync("ConnectorPostingExecution", new
         {
             ConnectorId,
@@ -180,9 +238,57 @@ public abstract class CoreBankingConnectorBase : ICoreBankingConnector
             request.Amount,
             request.Currency,
             request.Reference,
-            request.AuthorizedBy
+            request.AuthorizedBy,
+            request.PaymentId,
+            request.InstructionHash,
+            executionId
         });
-        return await ExecutePostingCoreAsync(request, ct);
+
+        PostingExecutionResult result;
+        try
+        {
+            result = await ExecutePostingCoreAsync(request, ct);
+        }
+        catch (OperationCanceledException) when (ct.IsCancellationRequested)
+        {
+            // Cancellation mid-post is ambiguous — the instruction may have
+            // reached the core banking system. Mark indeterminate (blocks
+            // resubmission until resolved with evidence) and propagate.
+            await MarkPostingIndeterminateAsync(executionId);
+            throw;
+        }
+        catch (Exception)
+        {
+            // Unexpected failure around the posting call is ambiguous for the
+            // same reason; fail closed as indeterminate rather than risk a
+            // double submit on retry.
+            await MarkPostingIndeterminateAsync(executionId);
+            throw;
+        }
+
+        if (result.Success)
+        {
+            await CoreBankingTruthGuards.DuplicateExecutions.MarkCompletedAsync(
+                executionId, result.TransactionId ?? identity.PaymentId, CancellationToken.None);
+        }
+        else
+        {
+            await CoreBankingTruthGuards.DuplicateExecutions.MarkFailedAsync(executionId, CancellationToken.None);
+        }
+
+        return result;
+    }
+
+    private static async Task MarkPostingIndeterminateAsync(string executionId)
+    {
+        try
+        {
+            await CoreBankingTruthGuards.DuplicateExecutions.MarkIndeterminateAsync(executionId, CancellationToken.None);
+        }
+        catch
+        {
+            // Guard bookkeeping must never mask the original posting failure.
+        }
     }
 
     public async Task<NostroQueryResult> QueryNostroAsync(

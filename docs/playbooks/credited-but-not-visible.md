@@ -30,7 +30,7 @@ A transaction shows as POSTED on the core ledger, but the UV visibility state is
 | Evidence missing | Trigger re-evaluation via the instruction processor. HELD status expected until evidence arrives. |
 | Orchestrator step token missing | Verify orchestrator health. If unreachable, execution is blocked per fail-closed policy. |
 | Dead-lettered message | Inspect the message body for malformed data. Fix and re-enqueue. |
-| UV transition failed (illegal state) | Check `TransitionHistory` for the last valid state. Manually advance if evidence supports it. |
+| UV transition failed (illegal state) | Check `TransitionHistory` for the last valid state. Advance only through the governed correction path (signed request + evidence record bound to the transition), never ad-hoc state writes. *(mandatory: ledger-state transition requires evidence + authority — the evidence review is the human part; role: settlement ops with governed-write access; resume automation: none — an auto-advance would be an unevidenced state mutation.)* |
 
 ## Escalation
 If the issue persists after re-enqueueing, escalate to Tier 2 via the escalation dispatcher (korenet-escalations queue). If the transaction involves a regulatory hold, escalate directly to Tier 4.

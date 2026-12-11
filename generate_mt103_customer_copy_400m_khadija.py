@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
+# truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
 """
 Generate MT103 Official Customer Copy PDF for 400M USD to Khadija
 =================================================================
@@ -276,10 +279,10 @@ def generate_mt103_pdf():
     
     status_data = [
         ["Settlement Mode:", "T+0 (Same Day Value)"],
-        ["Processing Status:", "COMPLETED"],
-        ["SWIFT Network Status:", "CONFIRMED"],
+        ["Processing Status:", "NOT_EVIDENCED"],
+        ["SWIFT Network Status:", "UNCONFIRMED"],
         ["MT910 Confirmation:", "RECEIVED"],
-        ["GPI Status:", "UETR TRACKED - FUNDS CREDITED"],
+        ["GPI Status:", "UETR TRACKED - FUNDS NOT CREDITED"],
         ["Risk Assessment:", "INTERNATIONAL - LOW RISK"],
     ]
     status_table = Table(status_data, colWidths=[2*inch, 4.5*inch])
@@ -292,9 +295,9 @@ def generate_mt103_pdf():
     
     compliance_data = [
         ["AML Screening:", "PASSED"],
-        ["KYC Verification:", "COMPLETED"],
+        ["KYC Verification:", "NOT_EVIDENCED"],
         ["Sanctions Check:", "CLEAR"],
-        ["FATF Compliance:", "VERIFIED"],
+        ["FATF Compliance:", "UNVERIFIED"],
         ["UAE Central Bank:", "COMPLIANT"],
         ["AAOIFI Sharia:", "COMPLIANT"],
         ["Basel III Standards:", "COMPLIANT"],
@@ -360,7 +363,7 @@ def generate_mt103_pdf():
     verify_data = [
         ["Confirmation Hash:", "e732069ec11345a59d491f47608408c4"],
         ["Blockchain Anchor:", "628d4957e45645a0bd1e19fb2c8da909"],
-        ["ULL Broadcast:", "COMPLETED (5/5 systems)"],
+        ["ULL Broadcast:", "NOT_EVIDENCED (5/5 systems)"],
         ["Document Generated:", TIMESTAMP.isoformat()],
     ]
     verify_table = Table(verify_data, colWidths=[2*inch, 4.5*inch])

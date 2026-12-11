@@ -2,7 +2,7 @@
 
 Thin stdlib-only client for the ``mcp-sovereign-signing`` MCP Streamable-HTTP
 gate (``korenet.tools/sovereign_signing``, fleet port 9124). It performs the
-same initialize/session handshake as ``benjii_outbound.PostgresMcpReader`` and
+same initialize/session handshake as ``benjii_outbound.SqlMcpReader`` and
 issues ``tools/call`` requests.
 
 Env-gated and fail-open by contract: when ``SIGNING_MCP_URL`` is unset the

@@ -100,3 +100,85 @@ def test_no_fabrication_when_pending_but_unconfirmed():
     )
     assert outcome.status == ConfirmationStatus.UNCONFIRMED
     assert outcome.bank_reference is None
+
+
+def test_same_bank_gl_posted_is_confirmed_by_internal_posting():
+    # Owner-approved rule (2026-12-06): same-bank book transfers are confirmed
+    # by the internal ledger posting — no external rail evidence exists for them.
+    payment = PendingPayment(
+        uetr="SB1",
+        age_minutes=90,
+        sender_bic="ABNANL2A",
+        beneficiary_bic="abnanl2a",  # case-insensitive match
+        gl_posted=True,
+        posted_at="2026-12-06T00:00:00Z",
+        settlement_reference="STTL-1",
+    )
+    assert (
+        classify(payment, None, escalate_after_minutes=30) == ConfirmationStatus.CONFIRMED
+    )
+
+
+def test_same_bank_not_yet_posted_is_not_confirmed():
+    payment = PendingPayment(
+        uetr="SB2",
+        age_minutes=90,
+        sender_bic="ABNANL2A",
+        beneficiary_bic="ABNANL2A",
+        gl_posted=False,
+    )
+    assert (
+        classify(payment, None, escalate_after_minutes=30)
+        == ConfirmationStatus.UNCONFIRMED
+    )
+
+
+def test_cross_bank_gl_posted_alone_is_not_confirmed():
+    # The internal-posting rule must never leak into cross-bank routes: an
+    # interbank payment still requires genuine external evidence.
+    payment = PendingPayment(
+        uetr="XB1",
+        age_minutes=90,
+        sender_bic="ABNANL2A",
+        beneficiary_bic="FTSBDEFA",
+        gl_posted=True,
+    )
+    assert (
+        classify(payment, None, escalate_after_minutes=30)
+        == ConfirmationStatus.UNCONFIRMED
+    )
+
+
+def test_same_bank_missing_bic_is_not_confirmed():
+    payment = PendingPayment(
+        uetr="SB3", age_minutes=90, sender_bic=None, beneficiary_bic="ABNANL2A",
+        gl_posted=True,
+    )
+    assert (
+        classify(payment, None, escalate_after_minutes=30)
+        == ConfirmationStatus.UNCONFIRMED
+    )
+
+
+def test_same_bank_outcome_is_honestly_labelled():
+    from pcr.reconciler import build_outcome
+    payment = PendingPayment(
+        uetr="SB4",
+        age_minutes=90,
+        sender_bic="ABNANL2A",
+        beneficiary_bic="ABNANL2A",
+        gl_posted=True,
+        settlement_reference="STTL-9",
+    )
+    outcome = build_outcome(
+        payment,
+        ConfirmationStatus.CONFIRMED,
+        correlation_id="c-1",
+        evidence=None,
+        lick_key=None,
+    )
+    # Never masquerades as bank evidence: no fabricated bank reference, and the
+    # source/class are honestly internal.
+    assert outcome.bank_reference is None
+    assert outcome.evidence_source == "INTERNAL_LEDGER_POSTING"
+    assert outcome.canonical_evidence_class == "destination_posting"

@@ -14,7 +14,10 @@ import urllib3
 urllib3.disable_warnings()
 
 JWT_SECRET = os.environ["JWT_SECRET"]
-LICK_KEY_B64 = os.environ.get("KORE_LICK_HMAC_KEY", "Tm90TXlDaXJjdSRfTm90TXlNb25rZXkk")
+# W26: LICK key from env / Key Vault only — no literal fallback.
+LICK_KEY_B64 = os.environ.get("KORE_LICK_HMAC_KEY") or os.environ.get("UNIVERSAL_LICK_HMAC_KEY")
+if not LICK_KEY_B64:
+    raise RuntimeError("KORE_LICK_HMAC_KEY (or UNIVERSAL_LICK_HMAC_KEY) env var is required (W26)")
 API_BASE = "https://api.korenet.cloud"
 
 # Generate JWT

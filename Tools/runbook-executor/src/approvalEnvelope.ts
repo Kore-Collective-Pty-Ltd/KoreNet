@@ -45,6 +45,9 @@ export type TrustedAuthority = {
   // Absent means automated: an authority must declare itself human to escape
   // the bounds placed on automated holders of a treasury role.
   automated?: boolean;
+  // A checker-only authority can be the second signature in a maker/checker
+  // pair and nothing else: never a maker, never a sole approver.
+  checkerOnly?: boolean;
 };
 
 export function loadTrustedAuthoritiesFromEnv(
@@ -67,7 +70,8 @@ export function loadTrustedAuthoritiesFromEnv(
       !Array.isArray((candidate as TrustedAuthority).algorithms) ||
       !(candidate as TrustedAuthority).algorithms.every((algorithm) => algorithm === 'RS256') ||
       typeof (candidate as TrustedAuthority).publicKeyPem !== 'string' ||
-      !['boolean', 'undefined'].includes(typeof (candidate as TrustedAuthority).automated)
+      !['boolean', 'undefined'].includes(typeof (candidate as TrustedAuthority).automated) ||
+      !['boolean', 'undefined'].includes(typeof (candidate as TrustedAuthority).checkerOnly)
     ) {
       throw new Error(`Trusted authority registry entry ${index} is invalid`);
     }
@@ -156,6 +160,8 @@ export type ApprovalVerificationOptions = {
   // or a malformed checker approval burns the maker's and blocks the correct
   // pair from ever being presented.
   consumeNonce?: boolean;
+  // Defaults to 'sole'. Only verifyDualApproval verifies an envelope as the checker.
+  position?: 'sole' | 'maker' | 'checker';
 };
 
 export async function verifyApprovalEnvelope(
@@ -200,6 +206,13 @@ export async function verifyApprovalEnvelope(
     envelope.sourceChannel.toLowerCase() === 'pandora'
   ) {
     return { allowed: false, reason: 'APPROVAL_AUTHORITY_UNTRUSTED', detail: 'Approval authority or role is not enabled in the trusted registry' };
+  }
+  if (authority.checkerOnly === true && options?.position !== 'checker') {
+    return {
+      allowed: false,
+      reason: 'APPROVAL_AUTHORITY_CHECKER_ONLY',
+      detail: `${authority.authorityId} may only approve as the checker of a maker/checker pair`,
+    };
   }
 
   try {

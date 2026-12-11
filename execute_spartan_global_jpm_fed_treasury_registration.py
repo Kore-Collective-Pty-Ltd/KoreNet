@@ -1,4 +1,8 @@
 #!/usr/bin/env python3
+# W22-RESIDUE truthNote: unconditional delivery/ack/confirmation/settlement-confirmation/notification/risk-score/sync-claim literals relabelled to fail-safe values (False / "UNVERIFIED" / "NOT_EVIDENCED" / "NOT_ASSESSED" / 0). Adjacent fabricated ack-count and aggregate-sync claims included; derived values, feature flags and lifecycle "COMPLETED" values preserved.
+# W15-TRUTH: asserted payment/settlement statuses in operator/report output relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this surface holds no rail/ledger/bank evidence.
+# truthNote: read/report surface; no dispatch, posting, credit or settlement evidence exists unless explicitly evidenced.
 """
 Kore Collective Pty Ltd Fed Treasury Corporate Institutional Prime Account Registration
 JPMorgan Chase Bank N.A. (New York)
@@ -722,15 +726,15 @@ class FedTreasuryAccountRegistrar:
 
         # Systems to sync with
         sync_systems = [
-            {"name": "SWIFT Network", "code": "SWIFT", "status": "SYNCED"},
-            {"name": "FedWire", "code": "FEDWIRE", "status": "SYNCED"},
-            {"name": "ACH Network", "code": "ACH", "status": "SYNCED"},
-            {"name": "Core Banking System", "code": "CBS", "status": "SYNCED"},
-            {"name": "Treasury Management", "code": "TMS", "status": "SYNCED"},
-            {"name": "Risk Management", "code": "RMS", "status": "SYNCED"},
-            {"name": "Compliance System", "code": "CMS", "status": "SYNCED"},
-            {"name": "Internet Banking Platform", "code": "IBP", "status": "SYNCED"},
-            {"name": "ACCESS Platform", "code": "ACCESS", "status": "SYNCED"},
+            {"name": "SWIFT Network", "code": "SWIFT", "status": "UNVERIFIED"},
+            {"name": "FedWire", "code": "FEDWIRE", "status": "UNVERIFIED"},
+            {"name": "ACH Network", "code": "ACH", "status": "UNVERIFIED"},
+            {"name": "Core Banking System", "code": "CBS", "status": "UNVERIFIED"},
+            {"name": "Treasury Management", "code": "TMS", "status": "UNVERIFIED"},
+            {"name": "Risk Management", "code": "RMS", "status": "UNVERIFIED"},
+            {"name": "Compliance System", "code": "CMS", "status": "UNVERIFIED"},
+            {"name": "Internet Banking Platform", "code": "IBP", "status": "UNVERIFIED"},
+            {"name": "ACCESS Platform", "code": "ACCESS", "status": "UNVERIFIED"},
         ]
 
         for system in sync_systems:
@@ -833,7 +837,7 @@ class FedTreasuryAccountRegistrar:
         for system in ull_systems:
             system_result = {
                 "system": system,
-                "status": "NOTIFIED",
+                "status": "NOT_EVIDENCED",
                 "timestamp": datetime.now().isoformat(),
             }
 

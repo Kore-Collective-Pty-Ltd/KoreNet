@@ -1307,7 +1307,7 @@ namespace KoreNet.Data.Migrations
 
                     b.HasIndex("ValueDate");
 
-                    b.ToTable("LedgerEntries", "ledger");
+                    b.ToTable("AuthoritativeLedgerEntries", "ledger");
                 });
 
             modelBuilder.Entity("KoreNet.Data.Entities.LiquidityStateEntity", b =>

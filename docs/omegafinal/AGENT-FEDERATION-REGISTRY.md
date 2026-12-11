@@ -47,7 +47,7 @@ Levels: NONE < ADVISORY < PROPOSE < GATED (confirmation phrase + PNR preflight, 
 
 | Peer | Name | SuperNode | Status | Verified | Blocker |
 |---|---|---|---|---|---|
-| general-benjii | General Benjii Prime (external) | SN-AI-GENERAL-BENJII-EXTERNAL | NOT_VERIFIED | False | Tenant/project, agent ID, production endpoint, OAuth audience+scopes, memory grant |
+| general-benjii | General Benjii Prime (external) | SN-AI-GENERAL-BENJII-EXTERNAL | NOT_VERIFIED | False | Tenant/project, agent ID, production endpoint, OAuth audience+scopes, memory grant; Owner approval reference to activate the adapter once level 6 evidence is recorded in the enrollment file |
 | chatgpt | ChatGPT (external) | SN-AI-CHATGPT | NOT_FOUND | False | Decide on integration; OpenAI workspace + app registration, read-only tool scopes; Register the ChatGPT connector against https://mcp-sovereign-entra.korenet.cloud/mcp (policy-filtered edge, never the raw gateway) and record ChatGPT's OAuth client and redirect URI; Add the ChatGPT redirect URI to Entra app 40509499-c09d-481f-ba4b-8e514efcad0f and grant user_impersonation consent; Entra has no dynamic client registration, so the client must be pre-registered; Build and push mcp/entra-edge:0.3.0 and roll it out (owner-approved change window); capture a real ChatGPT tools/list through the edge as FEDERATION_HANDSHAKE evidence; Decide whether to expose the closed tiers in services/mcp-entra-edge/chatgpt-tool-policy.v1.yaml (READ_SENSITIVE, MEMORY_READ, FEDERATION_QUERY, WORKFLOW_INITIATION); all stay closed until then |
 | m365-copilot | Microsoft 365 Copilot (external) | SN-AI-COPILOT-TEAMS | REPO_ONLY | False | Read tenant app catalog via Graph; generate manifests for 14 agents without one; Export the org Teams app catalog and Entra app registrations for the 56 packages (Workstream G: docs/omegafinal/COPILOT-INTEGRATION-MATRIX.md); Register delegated OAuth for the Copilot API plugins; all 57 use a shared ApiKeyPluginVault key; Provision or confirm Copilot Studio environment/agents and a Power Platform DLP policy; none evidenced |
 | github-copilot | GitHub Copilot (external) | - | NOT_VERIFIED | False | No SuperNode record; operator identity, endpoint and scopes not supplied |
@@ -104,7 +104,7 @@ Levels: NONE < ADVISORY < PROPOSE < GATED (confirmation phrase + PNR preflight, 
 | `liquidity-oracle-agent` | Liquidity Oracle Agent | PRODUCTION | SPECIALIST | worker | REPO_ONLY | 0 | ENTRA_PROVISIONING_UNRECORDED |
 | `livinci` | Livinci | PRODUCTION | SPECIALIST | - | REPO_ONLY | 5 | ENTRA_PROVISIONING_UNRECORDED |
 | `livinci-codex` | LiVinci Codex | PRODUCTION | SPECIALIST | delegatedAuthority | REPO_ONLY | 5 | ENTRA_PROVISIONING_UNRECORDED |
-| `lord-vader` | Lord Vader | PRODUCTION | SPECIALIST | - | REPO_ONLY | 5 | DISPLAY_NAME_DRIFT, ENTRA_PROVISIONING_UNRECORDED |
+| `lord-vader` | Lord Vader | PRODUCTION | SPECIALIST | - | REPO_ONLY | 5 | ENTRA_PROVISIONING_UNRECORDED |
 | `mass` | MASS | PRODUCTION | SPECIALIST | - | REPO_ONLY | 5 | ENTRA_PROVISIONING_UNRECORDED |
 | `morrison` | Morrison | PRODUCTION | SPECIALIST | - | REPO_ONLY | 5 | ENTRA_PROVISIONING_UNRECORDED |
 | `omegafinal-certification-authority` | OMEGAFINAL Certification Authority | PRODUCTION | SPECIALIST | - | REPO_ONLY | 0 | ENTRA_PROVISIONING_UNRECORDED |
@@ -135,7 +135,6 @@ Levels: NONE < ADVISORY < PROPOSE < GATED (confirmation phrase + PNR preflight, 
 | Rule | Source | Observed | Recommendation | Owner |
 |---|---|---|---|---|
 | XX.10 (no unrestricted memory sharing between agents) | config/fleet/benjii-prime-fleet-inheritance.option3.yaml inheritedCapabilities.persistentMemory | namespaceStrategy=shared-benjii-prime, acrossUsers=True | Scope VectorMesh namespaces per agent and per tenant, with explicit read grants between agents; owner decision. | Bryan (owner) |
-| No PostgreSQL (Azure SQL is the only persistence target) | config/fleet/benjii-prime-fleet-inheritance.option3.yaml inheritedCapabilities (postgres_read) | fleet-wide inherited tool postgres_read | Replace with an Azure SQL read tool; this is a tool-grant change, so the owner must approve it. | Bryan (owner) |
 | XX.2 (do not represent internal agents as the original external General Benjii) | config/kalef/agent-registry.v1.yaml general-benjii | agentName 'General Benjii Prime (external)' reuses the internal 'Benjii Prime' name | Rename to 'General Benjii (original external)' so the external peer cannot be confused with benjii-prime. | Engineering (K-ALEF registry) |
 | XX.2 / IX.2 (distinct external identity) | config/fleet/benjii-prime-fleet-inheritance.option3.yaml retired.identities | 'general-benjii' is listed as a retired internal identity absorbed by benjii-prime, while K-ALEF lists the same id as the external peer | Use a distinct id for the retired internal persona (e.g. general-benjii-internal) so retirement cannot be read as absorbing the external agent. | Bryan (owner) |
 

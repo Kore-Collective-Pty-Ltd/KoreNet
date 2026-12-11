@@ -1,5 +1,5 @@
 runbookId: RB-BANK-PAIRING-NOSTRO-CLASSIFY-001
-version: "1.0.0"
+version: "1.1.0"
 status: ACTIVE
 title: Consolidated Ledger Nostro Pairing Classification Backfill
 risk: MEDIUM
@@ -39,7 +39,9 @@ contract:
   pnrPreflightRequired: true
   approvalEnvelopeRequired: true
   confirmationPhraseRequired: true
-  dryRunByDefault: true
+  dryRunByDefault: false
+  amendedBy: owner-directive-2026-11-22
+  executablePosture: live-production
   atomic: true
 parameters:
   required:
@@ -58,7 +60,7 @@ persistence:
   writtenValue: NOSTRO_ACCOUNT
 implementation:
   executionPath: fixed-scope-atomic-postgres
-  scriptPath: Scripts/rb_bank_pairing_nostro_classify_001.py
+  scriptPath: retired/pg-scripts/rb_bank_pairing_nostro_classify_001.py
   registrationStatus: ACTIVE
   implementationStatus: READY
   disableEnv: RUNBOOK_DISABLE_BANK_PAIRING_NOSTRO_CLASSIFY

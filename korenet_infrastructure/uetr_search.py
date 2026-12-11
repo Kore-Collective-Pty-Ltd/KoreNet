@@ -235,8 +235,7 @@ async def search_by_uetr(uetr: str, source: str = "engines_router") -> UetrSearc
                           bank_swift AS beneficiary_bic
                    FROM fabric.settlement_transactions
                    WHERE (CAST(uetr AS NVARCHAR(64)) IN ({placeholders})
-                      OR LOWER(REPLACE(CAST(uetr AS NVARCHAR(64)), '-', '')) = ?)
-                     AND status IN ('POSTED','SETTLED','SETTLED_CONFIRMED','FINAL_SETTLED')""",
+                      OR LOWER(REPLACE(CAST(uetr AS NVARCHAR(64)), '-', '')) = ?)""",
                 *forms,
                 uetr.replace("-", "").lower(),
             )
@@ -266,7 +265,7 @@ async def search_by_uetr(uetr: str, source: str = "engines_router") -> UetrSearc
                     data = resp.json()
                     kore_id = data.get("koreId")
                     core_status = data.get("status") or data.get("gpiStatus")
-                    kore_status = data.get("apoState") or "POSTED"
+                    kore_status = data.get("apoState") or "UNKNOWN"
                     amount = float(data["amount"]) if data.get("amount") is not None else None
                     currency = data.get("currency")
                     beneficiary_name = data.get("beneficiaryName")
@@ -452,8 +451,22 @@ async def get_ledger_sync_status(service_name: str) -> dict:
                 service_name,
             )
             if row:
-                drift = float(row["drift_score"] or 0)
-                unreconciled = row["unreconciled_count"] or 0
+                # W19-MICRO truthNote: NULL drift_score/unreconciled_count
+                # means "never measured" (_seed_sync_tables.py writes NULL,
+                # not fabricated 0/0). Previously `or 0` coerced NULL into a
+                # SYNCED verdict — fail closed instead.
+                drift_raw = row["drift_score"]
+                unrec_raw = row["unreconciled_count"]
+                if drift_raw is None or unrec_raw is None:
+                    return {
+                        "serviceName": service_name,
+                        "isSynced": False,
+                        "driftScore": None,
+                        "unreconciledCount": None,
+                        "status": "UNMEASURED",
+                    }
+                drift = float(drift_raw)
+                unreconciled = unrec_raw
                 return {
                     "serviceName": service_name,
                     "isSynced": drift == 0 and unreconciled == 0,
@@ -545,8 +558,8 @@ async def persist_uetr_uv_bundle(
     uetr: str,
     kore_id: str,
     service_name: str = "korenet-api",
-    uv_state: str = "SPENDABLE",
-    core_status: str = "SETTLED",
+    uv_state: str = "PENDING",
+    core_status: str = "RECORDED",
     kore_status: str = "SYNCED",
     correlation_id: str = "",
     amount: Optional[float] = None,

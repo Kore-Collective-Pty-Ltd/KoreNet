@@ -324,7 +324,10 @@ def build(gates_path: Path = GATES_FILE) -> dict:
     }
     return {
         "schema": "korenet.bank-federation-readiness/v1",
-        "generatedFrom": [str(gates_path.relative_to(ROOT)), gates_cfg["registry"]],
+        "generatedFrom": [
+            gates_path.relative_to(ROOT).as_posix(),
+            gates_cfg["registry"],
+        ],
         "summary": summary,
         "banks": banks,
     }

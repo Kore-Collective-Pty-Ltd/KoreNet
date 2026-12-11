@@ -12,6 +12,7 @@ type CliArgs = {
   severity: 'LOW' | 'MEDIUM' | 'HIGH' | 'CRITICAL';
   parameters: Record<string, unknown>;
   approvalEnvelope: ApprovalEnvelope;
+  checkerApprovalEnvelope?: ApprovalEnvelope;
 };
 
 type InvokeSuccess = {
@@ -197,6 +198,21 @@ function parseArgs(argv: string[]): CliArgs {
   if (approvalEnvelope.correlationId !== correlationId) {
     throw new Error('approval envelope correlationId does not match --correlation-id');
   }
+
+  const checkerEnvelopeFile = args.get('checker-approval-envelope-file');
+  let checkerApprovalEnvelope: ApprovalEnvelope | undefined;
+  if (checkerEnvelopeFile) {
+    checkerApprovalEnvelope = loadApprovalEnvelopeFile(checkerEnvelopeFile);
+    if (checkerApprovalEnvelope.runbookId !== runbookId) {
+      throw new Error('checker approval envelope runbookId does not match --runbook-id');
+    }
+    if (checkerApprovalEnvelope.correlationId !== correlationId) {
+      throw new Error('checker approval envelope correlationId does not match --correlation-id');
+    }
+    if (checkerApprovalEnvelope.authorityId === approvalEnvelope.authorityId) {
+      throw new Error('checker approval envelope must be signed by a different authority than the maker envelope');
+    }
+  }
   const confirmationPhrase = args.get('confirmation-phrase') ?? positionals[2] ??
     `CONFIRM RUNBOOK EXECUTION: ${runbookId}`;
   const severityArg = (args.get('severity') ?? positionals[5] ?? 'HIGH').toUpperCase();
@@ -222,6 +238,7 @@ function parseArgs(argv: string[]): CliArgs {
     severity: severityArg as CliArgs['severity'],
     parameters: parsedParameters as Record<string, unknown>,
     approvalEnvelope,
+    checkerApprovalEnvelope,
   };
 }
 
@@ -243,6 +260,7 @@ async function invokeRunbookOnce(cli: CliArgs, endpoint: string): Promise<Invoke
         correlationId: cli.correlationId,
         severity: cli.severity,
         approvalEnvelope: cli.approvalEnvelope,
+        ...(cli.checkerApprovalEnvelope ? { checkerApprovalEnvelope: cli.checkerApprovalEnvelope } : {}),
       },
     });
     throwIfRunbookToolError(result);

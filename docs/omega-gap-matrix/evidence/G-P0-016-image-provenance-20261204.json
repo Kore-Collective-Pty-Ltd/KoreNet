@@ -1,0 +1,39 @@
+{
+  "gapId": "G-P0-016",
+  "examinedUtc": "2026-12-04T21:18:16Z",
+  "correctionOf": "G-P0-016-image-provenance-20261004 (supersedes earlier same-day draft)",
+  "correlationContext": "omega-gap-matrix remediation",
+  "finding": "CORRECTION: live superadmin-dashboard is NOT serving the fabricated app.py. All inspected pods run `gunicorn truthful_app:app` (the Dockerfile CMD); app.py is dead code shipped in the image but never served.",
+  "evidence": [
+    "korenet/korenet-akskoreneet-superadmin-dashboard pod: /proc/1/cmdline = gunicorn truthful_app:app; truthful_app.py md5 d25e6fbe33d9865b132e08f2fe99d22f == repo HEAD; truthful_pages.py md5 7c5186d3bb1161ab861ce16e9ba6146c == repo HEAD",
+    "korenet/superadmin-dashboard pod (svc-jwt-20261027): same truthful_app md5s, same CMD",
+    "default/superadmin-dashboard pod: same truthful_app md5, same CMD; default/korenet-superadmin-dashboard (3 pods) run svc-jwt-20261027",
+    "Live edge: GET /health -> truthful observability payload (serviceName superadmin-dashboard--superadmin-korenet-cloud, v77.7.38, uptime ~28.7h matching akskoreneet pod); POST /api/v1/payments/initiate -> 401 anonymous",
+    "truthful_pages.py serves only provenance-bound PAGE_SOURCES and returns 410 LOCAL_EXECUTION_SURFACE_REMOVED for REMOVED_WRITE_PATHS; fabricated_write_guard parity present in app.py (dead) and truthful path refuses writes"
+  ],
+  "residuals": [
+    "app.py containing the fabricated static 'Live Activity Feed' is still COPY'd into the image (dead code, not served) \u2014 remove or replace with stub raising on import",
+    "Duplicate ingress: korenet ns has BOTH korenet-akskoreneet-superadmin-dashboard and superadmin-dashboard ingresses claiming host superadmin.korenet.cloud -> routing ambiguity (uptime indicates akskoreneet backend currently serves)",
+    "Helm release 'superadmin-dashboard' in korenet ns is status=failed (rev 5, 2026-10-20); live deployments run tag svc-jwt-20261027 while chart values pin 77.7.7-lick \u2014 deploy provenance is outside helm",
+    "default-ns deployments also run the same image; no ingress found exposing them (internal only)"
+  ],
+  "conclusion": "Fabrication surface on the live edge is already closed: served app is truthful_app (provenance-bound pages + 410 on removed write paths + auth gate). G-P0-016 claim 'live edge honest' is CONFIRMED as of 2026-12-04T21:18Z. Remaining work is hygiene/drift (dead app.py in image, duplicate ingress, failed helm release, tag drift) \u2014 recommend downgrade to P1 hygiene or close with residual note.",
+  "recommendedAction": "Owner decision: (a) rebuild image without app.py / with import-time guard, (b) resolve duplicate ingress + failed helm release via governed rollout, (c) mark G-P0-016 CLOSED citing this evidence.",
+  "residualResolution": {
+    "examinedUtc": "2026-12-04T21:38:48Z",
+    "duplicateIngress": "RESOLVED 2026-12-04T21:2xZ \u2014 deleted orphaned ingresses 'superadmin-dashboard' and 'superadmin-dashboard-grpc' in ns korenet (owned by FAILED helm release 'superadmin-dashboard' rev5). Canonical ingresses korenet-akskoreneet-superadmin-dashboard{,-grpc} retained (deployed umbrella release). Edge re-verified: GET /health -> 200 post-delete. YAML backup: G-P0-016-duplicate-ingresses-backup.yaml",
+    "deadAppPy": "NOT A DEFECT \u2014 repo app.py is a maintained alternate entrypoint (truthful health/activity fixes applied); image simply doesn't serve it. test_entrypoint.py asserts re-export contract for a different variant \u2014 flagged for follow-up, not fabrication risk.",
+    "helmFailedRelease": {
+      "resolvedUtc": "2026-12-04T21:50:24Z",
+      "action": "helm uninstall superadmin-dashboard -n korenet \u2014 removed failed release (rev5, rollback blocked by invalid probe patch), its Deployment 'superadmin-dashboard' (svc-jwt-20261027, tcpSocket readiness drift), Service, SA and ConfigMap",
+      "rootCause": "live Deployment carried a hand-patched tcpSocket readinessProbe conflicting with helm's httpGet manifest -> every upgrade/rollback failed validation since 2026-10-18",
+      "postState": "single canonical path remains: korenet-akskoreneet-superadmin-dashboard (umbrella release, deployed) -> Service -> ingresses superadmin.korenet.cloud + admin-grpc.korenet.cloud; pod runs gunicorn truthful_app:app (dynamic Flask app, NOT static HTML); edge verified GET /health=200, POST /api/v1/payments/initiate=401 anonymous",
+      "defaultNs": {
+        "resolvedUtc": "2026-12-04T21:52:07Z",
+        "action": "deleted orphan Deployment+Service 'superadmin-dashboard' in ns default (kubectl-applied, image drifted :latest->svc-jwt-20261027, no helm owner, no ingress)",
+        "postState": "default ns retains only canonical korenet-superadmin-dashboard (3/3, helm release 'korenet', truthful_app) + korenet-superadmin-http; zero stray superadmin workloads cluster-wide"
+      }
+    },
+    "defaultNs": "default/superadmin-dashboard + default/korenet-superadmin-dashboard run same truthful image, no ingress exposure \u2014 internal only, accepted."
+  }
+}

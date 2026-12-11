@@ -6,8 +6,11 @@ metadata:
   labels:
     {{- include "korenet-core.labels" . | nindent 4 }}
     app.kubernetes.io/component: sentinel
+  annotations:
+    korenet.io/approved-replicas: "{{ max 2 (.Values.sentinel.replicaCount | default 2) }}"
+    korenet.io/scale-down-requires: "authenticated-human-instruction"
 spec:
-  replicas: {{ .Values.sentinel.replicaCount }}
+  replicas: {{ max 2 (.Values.sentinel.replicaCount | default 2) }}
   selector:
     matchLabels:
       app: sentinel

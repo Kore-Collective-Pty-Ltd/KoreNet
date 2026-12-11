@@ -46,7 +46,7 @@ COPY Tools/runbook-executor/runtime-payload-manifest.txt /payload-manifest.txt
 COPY config/blockchain/genesis-monetary-layers.v2.json /payload/config/blockchain/genesis-monetary-layers.v2.json
 COPY Scripts/rb_globalpipelines_image_build_001.py /payload/Scripts/rb_globalpipelines_image_build_001.py
 COPY Scripts/rb_globalpipelines_rollout_001.py /payload/Scripts/rb_globalpipelines_rollout_001.py
-RUN mkdir -p /payload && while IFS='|' read -r src dst; do if [ -f "/context/$src" ]; then d=$(dirname "$dst"); mkdir -p "/payload/$d" && cp "/context/$src" "/payload/$dst"; fi; done < /payload-manifest.txt
+RUN mkdir -p /payload && tr -d '\r' < /payload-manifest.txt > /payload-manifest.lf && while IFS='|' read -r src dst; do if [ -f "/context/$src" ]; then d=$(dirname "$dst"); mkdir -p "/payload/$d" && cp "/context/$src" "/payload/$dst"; fi; done < /payload-manifest.lf
 
 # --- payload manifest mirror (assembled by payload-assembler from
 #     runtime-payload-manifest.txt; these COPYs are NOT executed directly) ---
@@ -2858,8 +2858,6 @@ RUN mkdir -p /payload && while IFS='|' read -r src dst; do if [ -f "/context/$sr
 # COPY Scripts/_scan_noncanonical_urls.py ./Scripts/_scan_noncanonical_urls.py
 # COPY Scripts/_scan_remaining.py ./Scripts/_scan_remaining.py
 # COPY Scripts/rb_omegafinal_vault_pair_backfill_001.py ./Scripts/rb_omegafinal_vault_pair_backfill_001.py
-COPY docs/runbooks/RB-OMEGAFINAL-VAULT-PAIR-BACKFILL-001.yaml ./docs/runbooks/RB-OMEGAFINAL-VAULT-PAIR-BACKFILL-001.yaml
-COPY Scripts/_sql_env.py ./Scripts/_sql_env.py
 # COPY Scripts/_tmp_crm_emp_count.py ./Scripts/_tmp_crm_emp_count.py
 # COPY Scripts/_tmp_fix_absa_canvas.py ./Scripts/_tmp_fix_absa_canvas.py
 # COPY Scripts/_tmp_fnb_h2h_retry.py ./Scripts/_tmp_fnb_h2h_retry.py
@@ -3704,7 +3702,6 @@ COPY Scripts/_sql_env.py ./Scripts/_sql_env.py
 # COPY Scripts/rb_corridor_rescore_001.py ./Scripts/rb_corridor_rescore_001.py
 # COPY Scripts/rb_crm_benjii_search_rollout_001.py ./Scripts/rb_crm_benjii_search_rollout_001.py
 # COPY Scripts/rb_crm_payroll_koreid_backfill_001.py ./Scripts/rb_crm_payroll_koreid_backfill_001.py
-# COPY Scripts/rb_crm_sql_cutover_resync_001.py ./Scripts/rb_crm_sql_cutover_resync_001.py
 # COPY Scripts/rb_crm_sql_schema_align_001.py ./Scripts/rb_crm_sql_schema_align_001.py
 # COPY Scripts/rb_cronjob_suspend_duplicate_001.py ./Scripts/rb_cronjob_suspend_duplicate_001.py
 # COPY Scripts/rb_crypto_browser_rollout_001.py ./Scripts/rb_crypto_browser_rollout_001.py
@@ -3886,9 +3883,8 @@ COPY Scripts/_sql_env.py ./Scripts/_sql_env.py
 # COPY Scripts/rb_ttouch_tenant_onboard_001.py ./Scripts/rb_ttouch_tenant_onboard_001.py
 # COPY Scripts/rb_tyganpay_tenant_onboard_001.py ./Scripts/rb_tyganpay_tenant_onboard_001.py
 # COPY Scripts/rb_tygenpay_tenant_onboard_001.py ./Scripts/rb_tygenpay_tenant_onboard_001.py
+# COPY Scripts/rb_unified_orch_live_enable_001.py ./Scripts/rb_unified_orch_live_enable_001.py
 # COPY Scripts/rb_unified_memory_brain_convergence_001.py ./Scripts/rb_unified_memory_brain_convergence_001.py
-# COPY Scripts/rb_unified_orch_live_enable_001.py ./Scripts/rb_unified_orch_live_enable_001.py
-# COPY Scripts/rb_unified_orch_live_enable_001.py ./Scripts/rb_unified_orch_live_enable_001.py
 # COPY Scripts/rb_vault_attribute_confirmed_credit_001.py ./Scripts/rb_vault_attribute_confirmed_credit_001.py
 # COPY Scripts/rb_vault_attribute_confirmed_credit_001.py ./Scripts/rb_vault_attribute_confirmed_credit_001.py
 # COPY Scripts/rb_vault_canonical_import_001.py ./Scripts/rb_vault_canonical_import_001.py
@@ -4270,7 +4266,6 @@ COPY Scripts/_sql_env.py ./Scripts/_sql_env.py
 # COPY config/runbooks/RB-CRM-BENJII-SEARCH-ROLLOUT-001.yaml ./config/runbooks/RB-CRM-BENJII-SEARCH-ROLLOUT-001.yaml
 # COPY config/runbooks/RB-CRM-MAIL-SENDER-PROVISION-001.yaml ./config/runbooks/RB-CRM-MAIL-SENDER-PROVISION-001.yaml
 # COPY config/runbooks/RB-CRM-PAYROLL-KOREID-BACKFILL-001.yaml ./config/runbooks/RB-CRM-PAYROLL-KOREID-BACKFILL-001.yaml
-# COPY config/runbooks/RB-CRM-SQL-CUTOVER-RESYNC-001.yaml ./config/runbooks/RB-CRM-SQL-CUTOVER-RESYNC-001.yaml
 # COPY config/runbooks/RB-CRM-SQL-SCHEMA-ALIGN-001.yaml ./config/runbooks/RB-CRM-SQL-SCHEMA-ALIGN-001.yaml
 # COPY config/runbooks/RB-CRONJOB-SUSPEND-DUPLICATE-001.yaml ./config/runbooks/RB-CRONJOB-SUSPEND-DUPLICATE-001.yaml
 # COPY config/runbooks/RB-CRYPTO-BROWSER-ROLLOUT-001.yaml ./config/runbooks/RB-CRYPTO-BROWSER-ROLLOUT-001.yaml
@@ -4390,7 +4385,6 @@ COPY Scripts/_sql_env.py ./Scripts/_sql_env.py
 # COPY config/runbooks/RB-LEDGER-FREEZE-ISSUER-KEY-PROVISION-001.yaml ./config/runbooks/RB-LEDGER-FREEZE-ISSUER-KEY-PROVISION-001.yaml
 # COPY config/runbooks/RB-LEDGER-FREEZE-SCHEMA-MIGRATE-001.yaml ./config/runbooks/RB-LEDGER-FREEZE-SCHEMA-MIGRATE-001.yaml
 # COPY config/runbooks/RB-LEDGERGRAPH-MSSQL-001.yaml ./config/runbooks/RB-LEDGERGRAPH-MSSQL-001.yaml
-# COPY config/runbooks/RB-LEDGERGRAPH-POSTGRES-001.yaml ./config/runbooks/RB-LEDGERGRAPH-POSTGRES-001.yaml
 # COPY config/runbooks/RB-LLOYDS-TENANT-DEPLOY-001.yaml ./config/runbooks/RB-LLOYDS-TENANT-DEPLOY-001.yaml
 # COPY config/runbooks/RB-MANNY-WALLET-KEYGEN-001.yaml ./config/runbooks/RB-MANNY-WALLET-KEYGEN-001.yaml
 # COPY config/runbooks/RB-MASTER-VAULT-SYNC-001.yaml ./config/runbooks/RB-MASTER-VAULT-SYNC-001.yaml
@@ -4919,17 +4913,41 @@ COPY Scripts/_sql_env.py ./Scripts/_sql_env.py
 # COPY services/fnb-edge/k8s.yaml ./services/fnb-edge/k8s.yaml
 # COPY services/fnb-qa-harness/k8s.yaml ./services/fnb-qa-harness/k8s.yaml
 # COPY services/korekyc-register-sync/k8s.yaml ./services/korekyc-register-sync/k8s.yaml
+# COPY services/korenet-prime/keyvault.proposal.yaml ./services/korenet-prime/keyvault.proposal.yaml
+# COPY services/korenet-prime/production-config.proposal.yaml ./services/korenet-prime/production-config.proposal.yaml
 # COPY services/koreone-chip/schema/V001__chip_events.sql ./services/koreone-chip/schema/V001__chip_events.sql
 # COPY services/koreone-chip/schema/V002__chip_event_deliveries.sql ./services/koreone-chip/schema/V002__chip_event_deliveries.sql
 # COPY services/korepipeline/ingress.yaml ./services/korepipeline/ingress.yaml
 # COPY services/korepipeline/k8s.yaml ./services/korepipeline/k8s.yaml
 # COPY services/koretreasury/k8s.yaml ./services/koretreasury/k8s.yaml
+# COPY services/omegaprime/eventbus.proposal.yaml ./services/omegaprime/eventbus.proposal.yaml
 # COPY services/payment-confirmation-fabric/k8s.yaml ./services/payment-confirmation-fabric/k8s.yaml
 # COPY services/payment-confirmation-fabric/pcf/migrations/20261012_operational_state_v1.sql ./services/payment-confirmation-fabric/pcf/migrations/20261012_operational_state_v1.sql
 # COPY services/search-events/searchevents/pipeline-project-discovery-catalog.json ./services/search-events/searchevents/pipeline-project-discovery-catalog.json
 # COPY services/shared/omegafinal_product_fabric.v1.json ./services/shared/omegafinal_product_fabric.v1.json
 # COPY services/swift-gpi-oracle/k8s.yaml ./services/swift-gpi-oracle/k8s.yaml
 # COPY symbolic/core/koreid_display_service.py ./symbolic/core/koreid_display_service.py
+# COPY config/runbooks/RB-K777-DEPLOY-CARD-CONTROL.yaml ./config/runbooks/RB-K777-DEPLOY-CARD-CONTROL.yaml
+# COPY config/runbooks/RB-K777-DEPLOY-CRM-CONTROL-CENTRE.yaml ./config/runbooks/RB-K777-DEPLOY-CRM-CONTROL-CENTRE.yaml
+# COPY config/runbooks/RB-K777-DEPLOY-FOUNDATION-SHARED-CONTRACTS.yaml ./config/runbooks/RB-K777-DEPLOY-FOUNDATION-SHARED-CONTRACTS.yaml
+# COPY config/runbooks/RB-K777-DEPLOY-KCM1.yaml ./config/runbooks/RB-K777-DEPLOY-KCM1.yaml
+# COPY config/runbooks/RB-K777-DEPLOY-KCM2.yaml ./config/runbooks/RB-K777-DEPLOY-KCM2.yaml
+# COPY config/runbooks/RB-K777-DEPLOY-NCD.yaml ./config/runbooks/RB-K777-DEPLOY-NCD.yaml
+# COPY config/runbooks/RB-K777-DEPLOY-PAYROLL-WORKFLOW.yaml ./config/runbooks/RB-K777-DEPLOY-PAYROLL-WORKFLOW.yaml
+# COPY config/runbooks/RB-K777-DEPLOY-TREASURY-WORKFLOW.yaml ./config/runbooks/RB-K777-DEPLOY-TREASURY-WORKFLOW.yaml
+# COPY config/runbooks/RB-K777-ENABLE-ONLY-VERIFIED-TRAFFIC.yaml ./config/runbooks/RB-K777-ENABLE-ONLY-VERIFIED-TRAFFIC.yaml
+# COPY config/runbooks/RB-K777-LIVE-AZURE-MAPPING-VALIDATION-AFTER-APPROVAL.yaml ./config/runbooks/RB-K777-LIVE-AZURE-MAPPING-VALIDATION-AFTER-APPROVAL.yaml
+# COPY config/runbooks/RB-K777-PAYROLL-RELEASE.yaml ./config/runbooks/RB-K777-PAYROLL-RELEASE.yaml
+# COPY config/runbooks/RB-K777-PAYROLL-RESERVE.yaml ./config/runbooks/RB-K777-PAYROLL-RESERVE.yaml
+# COPY config/runbooks/RB-K777-PUBLISH-MULTI-SITE-GO-LIVE-RECEIPT.yaml ./config/runbooks/RB-K777-PUBLISH-MULTI-SITE-GO-LIVE-RECEIPT.yaml
+# COPY config/runbooks/RB-K777-ROLLBACK.yaml ./config/runbooks/RB-K777-ROLLBACK.yaml
+# COPY config/runbooks/RB-K777-TREASURY-INSTRUCT.yaml ./config/runbooks/RB-K777-TREASURY-INSTRUCT.yaml
+# COPY config/runbooks/RB-K777-TREASURY-RESERVE.yaml ./config/runbooks/RB-K777-TREASURY-RESERVE.yaml
+# COPY release/korenet-777/manifest.json ./release/korenet-777/manifest.json
+# COPY release/korenet-777/approval-policy.json ./release/korenet-777/approval-policy.json
+# COPY release/korenet-777/deploy-targets.json ./release/korenet-777/deploy-targets.json
+# COPY release/korenet-777/artifacts/treasury-777-workflow.json ./release/korenet-777/artifacts/treasury-777-workflow.json
+# COPY release/korenet-777/artifacts/payroll-777-workflow.json ./release/korenet-777/artifacts/payroll-777-workflow.json
 
 FROM node:20-bookworm-slim AS runtime
 ARG SOURCE_SHA

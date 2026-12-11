@@ -1,5 +1,13 @@
-import urllib.request, json, sys
-JWT = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJhdWQiOiJhcGkua29yZW5ldC5jbG91ZCIsImV4cCI6MTgxMDY4ODQ3NywiaWF0IjoxNzc5MTUyNDc3LCJpc3MiOiJrb3JlbmV0LmNsb3VkIiwibmFtZSI6ImtvcmVuZXQtc3VwZXJhZG1pbiIsIm5iZiI6MTc3OTE1MjQ0NywicGVybWlzc2lvbiI6InNlbnRpbmVsLmFkbWluIiwicGVybWlzc2lvbnMiOlsic2VudGluZWwuYWRtaW4iLCJzdXBlcmFkbWluIiwicG5yLmV4ZWN1dGUiXSwicm9sZSI6InN1cGVyYWRtaW4iLCJzdWIiOiJrb3JlbmV0LXN1cGVyYWRtaW4ifQ.Ua1KihiQKhpe9KEm6zYNvZI9ro6nnFA9cfPb4RoX1Rk"
+import urllib.request, json, os, sys
+# W26 credential scrub: the previously embedded superadmin JWT (valid to
+# 2027-05, grants pnr.execute+superadmin) is removed. Supply a freshly minted
+# token via env — never commit bearer tokens. Fail closed when unset.
+JWT = os.environ.get("KORENET_SUPERADMIN_JWT") or os.environ.get("KORENET_PNR_ARM_JWT")
+if not JWT:
+    raise RuntimeError(
+        "KORENET_SUPERADMIN_JWT (or KORENET_PNR_ARM_JWT) env var is required — "
+        "no embedded bearer token fallback permitted (W26)."
+    )
 BASE = "http://korenet-akskoreneet-koreops.korenet.svc.cluster.local:80"
 H = {"Authorization": f"Bearer {JWT}", "Content-Type": "application/json"}
 

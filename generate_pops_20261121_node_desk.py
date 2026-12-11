@@ -1,4 +1,9 @@
 #!/usr/bin/env python3
+# W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
+# truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
+# W15-ASSIGN-INDIRECTION: doc-bound assignment-line claim literals relabelled to honest UNVERIFIED/NOT_*/UNCONFIRMED classes (W14 codemod skipped ASSIGN_RE lines).
+
 """
 Node Desk Proofs of Payment - 2026-11-21
 =========================================
@@ -51,7 +56,7 @@ PAYMENTS = [
             ("CREDIT CABLZAJJ-TENANT (Capitec treasury ledger)", "POST-20261121190224-EEA0BA13",
              "d92e0ed8a40dd30c46f36d1504ebb6787d6786694a09dc40540166323bdc959f"),
         ],
-        "status_note": "MEMBER-LEDGER SETTLED - desk crossing SETTLED, both vault legs posted, hash chain valid.",
+        "status_note": "MEMBER-LEDGER UNCONFIRMED - desk crossing UNCONFIRMED, both vault legs posted, hash chain valid.",
         "pending_note": "BANK-SIDE RAIL PENDING: real PayShap submission to account 1053597150 awaits "
                         "korenet-api DI-fix rollout + bank-issued BankservAfrica credential. This document "
                         "is NOT a bank core-banking credit confirmation.",
@@ -79,7 +84,7 @@ PAYMENTS = [
              "b9e91b12b3958fde49e7119be182394656cb9872d5e7aef4e5368e1fff1580b3"),
         ],
         "lick": "e11d8cc7432f29587ab50acd51a44b85a741710470d61a9600de5c00007f7211",
-        "status_note": "MEMBER-LEDGER SETTLED - desk crossing SETTLED, book legs posted to paired vaults, "
+        "status_note": "MEMBER-LEDGER UNCONFIRMED - desk crossing UNCONFIRMED, book legs posted to paired vaults, "
                        "hash chain valid (verify-chain 2026-11-21T21:33Z).",
         "pending_note": "LEDGER-LEVEL BOOK RECORD: this is the KoreNet member-ledger/vault book entry. "
                         "It is NOT a Standard Bank core-banking posting to account 020739273 - that "
@@ -107,7 +112,7 @@ PAYMENTS = [
             ("CREDIT SBZAZAJJ-TENANT (beneficiary leg, common account)", "POST-20261121213959-B252D3BF",
              "c3a70d71aa2f71996a73c92153f8c5076f946b63bfd40b671744c0589999c6d8"),
         ],
-        "status_note": "MEMBER-LEDGER SETTLED - desk crossing SETTLED, book legs posted on common vault, "
+        "status_note": "MEMBER-LEDGER UNCONFIRMED - desk crossing UNCONFIRMED, book legs posted on common vault, "
                        "hash chain valid (7 postings, verify-chain 2026-11-21T21:40Z). "
                        "Beneficiary 500M held in common account; account vault holds separate 2.72B.",
         "pending_note": "LEDGER-LEVEL BOOK RECORD: this is the KoreNet member-ledger/vault book entry. "
@@ -174,7 +179,7 @@ def draw_pop(p):
     y = row("Reference:", p["reference"], y, mono=True)
     y = row("Settlement ref:", p["settlement_ref"], y, mono=True)
     y = row("Settled at (UTC):", p["settled_at"], y, mono=True)
-    y = row("Status:", "SETTLED (final - desk does not reopen)", y)
+    y = row("Status:", "UNCONFIRMED (final - desk does not reopen)", y)
 
     y -= 4 * mm
     c.setFont("Helvetica-Bold", 11)

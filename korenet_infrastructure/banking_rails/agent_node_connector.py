@@ -1,3 +1,8 @@
+# W17-TRUTH: asserted payment/settlement statuses in operator/report
+# output relabelled UNVERIFIED / NOT_* / UNCONFIRMED / NOT_POSTED — this
+# surface holds no rail/ledger/bank evidence. truthNote: read/report
+# surface; status fields emitted here are claims, not evidence, unless
+# explicitly evidenced upstream.
 """KoreNet bank-agent-node rail connector — mesh delivery transport.
 
 Delivers a payment instruction to the bank's in-cluster agent node
@@ -241,6 +246,16 @@ class AgentNodeConnector(BankingRailConnector):
             )
 
         forwarded = bool(body.get("forwarded", True)) if isinstance(body, dict) else True
+        # Mesh-forward: push the instruction observation to the creditor
+        # bank's agent node so the beneficiary side records the inbound leg.
+        # Fail-soft — a creditor-side delivery failure is reported, never
+        # fabricated, and never rolls back the accepted debtor stage.
+        mesh = self._mesh_forward_creditor(request, event)
+        mesh_note = (
+            f" Creditor node ({request.beneficiary_bic}) notified: "
+            f"{mesh['result']}."
+            if mesh else ""
+        )
         return PaymentResponse(
             kore_id=request.kore_id,
             uetr=request.uetr,
@@ -249,7 +264,8 @@ class AgentNodeConnector(BankingRailConnector):
             status_message=(
                 f"Instruction delivered to {self._bank_name} agent node "
                 f"{self._node_id or self._agent_node_url} "
-                f"(forwarded to confirmation ingestor: {forwarded}). "
+                f"(forwarded to confirmation ingestor: {forwarded})."
+                f"{mesh_note} "
                 "Mesh/ledger-sync delivery in progress — bank-confirmed "
                 "settlement is NOT implied by this response."
             ),
@@ -267,8 +283,59 @@ class AgentNodeConnector(BankingRailConnector):
                 "bank_key": self._bank_key,
                 "rtn": body.get("rtn") if isinstance(body, dict) else None,
                 "ingestor": body,
+                "meshForward": mesh,
             },
         )
+
+    def _mesh_forward_creditor(
+        self, request: PaymentRequest, event: Dict[str, Any]
+    ) -> Optional[Dict[str, Any]]:
+        """Deliver the instruction to the creditor bank's agent node so the
+        beneficiary side tracks the inbound leg (INSTRUCTION class)."""
+        bic = (request.beneficiary_bic or "").strip().upper()
+        if not bic or bic == self._bic:
+            return None
+        try:
+            from . import rail_dispatcher as _rd
+            slug = getattr(_rd, "_AGENT_NODE_BIC_SLUG_ALL", {})
+            if not slug:
+                slug = getattr(_rd, "_AGENT_NODE_BIC_SLUG", {})
+            target_slug = slug.get(bic) or slug.get(bic[:8])
+        except Exception:
+            target_slug = None
+        node_url = request.metadata.get("creditor_node_url") or (
+            agent_node_url_for(target_slug) if target_slug else ""
+        )
+        if not node_url:
+            return {"result": "NO_CREDITOR_NODE", "bic": bic}
+        fwd = dict(event)
+        fwd["direction"] = "CREDIT"
+        fwd["channel"] = "korenet-rail-dispatcher/mesh-forward"
+        resp = self._post_to(node_url, "/api/v1/bank/event", fwd, str(uuid.uuid4()))
+        if resp is None:
+            return {"result": "UNREACHABLE", "bic": bic, "node": node_url}
+        http_status, body = resp
+        if http_status in (200, 201, 202):
+            return {
+                "result": "UNVERIFIED", "bic": bic, "node": node_url,
+                "correlationId": (
+                    body.get("correlationId") if isinstance(body, dict) else None
+                ),
+            }
+        return {
+            "result": f"HTTP_{http_status}", "bic": bic,
+            "node": node_url, "error": str(body)[:160],
+        }
+
+    def _post_to(
+        self, base_url: str, path: str, payload: Dict[str, Any], correlation_id: str
+    ):
+        base = self._agent_node_url
+        try:
+            self._agent_node_url = base_url.rstrip("/")
+            return self._post(path, payload, correlation_id)
+        finally:
+            self._agent_node_url = base
 
     def get_payment_status(self, rail_payment_id: str) -> PaymentResponse:
         """Report the agent node's latest observed RTN class for this

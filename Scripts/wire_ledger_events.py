@@ -1,3 +1,7 @@
+# W17-RESIDUAL truthNote: unconditional dict/assignment payment-state
+# literals relabelled to honest classes (UNCONFIRMED / NOT_EVIDENCED /
+# UNVERIFIED / NOT_POSTED / *_UNCONFIRMED) — no rail/ledger/bank evidence
+# was in scope at these sites.
 """Wire GRR-20261006-085444-F8C9ED reconciliation events into ledger.LedgerEvents.
 
 Inserts only events backed by persisted evidence. Truthful event types:
@@ -55,7 +59,7 @@ EVENTS = [
          EventType="BANK_POSTING_CONFIRMED",
          Currency="ZAR", Amount=50000.0,
          EvidenceType="BANK_ACK_MT910", EvidenceReference="KORENET-PIPELINE-TEST-001+MT910-20260102-3F205FD5",
-         ReconciliationState="ORPHANED_NO_PARENT", ConfirmationState="CREDITED",
+         ReconciliationState="ORPHANED_NO_PARENT", ConfirmationState="UNCONFIRMED",
          SettlementState="UNKNOWN", FinalityState="UNRESOLVED",
          AuthorityBasis="EXTERNAL_CLAIMED_DUPLICATE_PAIR"),
     dict(LedgerEventId=f"LE-{RUN_ID}-0003",
@@ -64,7 +68,7 @@ EVENTS = [
          EventType="BANK_POSTING_CONFIRMED",
          Currency="ZAR", Amount=7777777.77,
          EvidenceType="BANK_ACK_MT910", EvidenceReference="STMT-SBSA-UETR-202610020924160518-V3",
-         ReconciliationState="ORPHANED_NO_PARENT", ConfirmationState="CREDITED",
+         ReconciliationState="ORPHANED_NO_PARENT", ConfirmationState="UNCONFIRMED",
          SettlementState="UNKNOWN", FinalityState="UNRESOLVED",
          AuthorityBasis="EXTERNAL_CLAIMED"),
     dict(LedgerEventId=f"LE-{RUN_ID}-0004",
@@ -73,7 +77,7 @@ EVENTS = [
          EventType="BANK_POSTING_CONFIRMED",
          Currency="USD", Amount=7777777.77,
          EvidenceType="BANK_ACK_MT910", EvidenceReference="STMT-JPM-UETR-202610020924547462-V3",
-         ReconciliationState="ORPHANED_NO_PARENT", ConfirmationState="CREDITED",
+         ReconciliationState="ORPHANED_NO_PARENT", ConfirmationState="UNCONFIRMED",
          SettlementState="UNKNOWN", FinalityState="UNRESOLVED",
          AuthorityBasis="EXTERNAL_CLAIMED"),
     # orphaned finality record

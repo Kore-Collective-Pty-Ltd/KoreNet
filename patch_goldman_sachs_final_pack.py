@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
+# truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
 """
 Patch: Generate Goldman Sachs NCD Final Pack
 Adds the missing Final Pack to ncd_proof_packs_new_entities_20260424_233247/goldman_sachs/
@@ -59,7 +62,7 @@ SIGNATORIES = [
     ("Bryan Wayne Maiden",         "Governor / Primary Authorizer", "BW MAIDEN [SIGNED]"),
     ("General Benjii",             "Chief Operations Officer",       "GENERAL BENJII [SIGNED]"),
     ("Kore Society Sovereign DAO", "Sovereign Authority",            "DAO SEAL [APPLIED]"),
-    ("Notary Public",              "Legal Notarization",             "NOTARY [VERIFIED]"),
+    ("Notary Public",              "Legal Notarization",             "NOTARY [UNVERIFIED]"),
 ]
 
 NCD = {
@@ -272,7 +275,7 @@ def build_elements():
         ("PROOF PACK ID",  pack_id),
         ("NCD REFERENCE",  ncd["ncd_id"]),
         ("GENERATED",      TS_DISP),
-        ("LEDGER STATE",   "FINAL — POSTED — ANCHORED"),
+        ("LEDGER STATE",   "FINAL — NOT_POSTED — ANCHORED"),
         ("CLASSIFICATION", "SOVEREIGN TREASURY INSTRUMENT — NEGOTIABLE"),
     ], bg=GOLD_BG, label_col_bg=GOLD_BG))
     elems.append(Spacer(1, 0.15*inch))
@@ -355,7 +358,7 @@ def build_elements():
     elems.append(Paragraph("SECTION 6: CORELEDGER STATUS", STYLES["section"]))
     elems.append(info_table([
         ("Core Entry ID",     ncd["ledger_entry"]),
-        ("Status",            "POSTED — SETTLED — CONFIRMED"),
+        ("Status",            "NOT_POSTED — UNCONFIRMED — UNCONFIRMED"),
         ("Posting Date",      TS_DISP),
         ("Settlement Mode",   "T+0 RTGS"),
         ("Bank Confirmation", "RECEIVED"),
@@ -366,7 +369,7 @@ def build_elements():
     elems.append(Paragraph("SECTION 7: KORECHAIN — KORELEDGER ANCHOR", STYLES["section"]))
     elems.append(info_table([
         ("KoreLedger Entry ID", ncd["kl_entry"]),
-        ("Status",              "SYNCED | ANCHORED | VERIFIED"),
+        ("Status",              "SYNCED | ANCHORED | UNVERIFIED"),
         ("ULL Anchor",          f"ULL-{ncd['uetr']}"),
         ("Blockchain Hash",     ncd["anchor"]),
         ("LICK Signature",      ncd["lick_sig"]),

@@ -1170,23 +1170,6 @@ common-fabric:
 
 
 
-postgresql:
-
-  # In-cluster PostgreSQL chart disabled — Azure Database for PostgreSQL only (managed service).
-  enabled: false
-
-  external:
-
-    host: "korenet-sql-san-prod.database.windows.net"
-
-    port: 1433
-
-    database: "korenet"
-
-    sslMode: "require"
-
-
-
 redis:
 
   # In-cluster Redis chart disabled — Azure Cache for Redis only (managed service).
@@ -1269,7 +1252,7 @@ bitcoin-node:
 
     rpcUser: bitcoin
 
-    rpcPassword: bitcoin123
+    rpcPassword: <redacted:rotate>
 
     walletName: kcsa-vault
 

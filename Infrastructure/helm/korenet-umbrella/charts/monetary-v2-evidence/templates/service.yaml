@@ -1,0 +1,13 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: {{ include "monetary-v2-evidence.fullname" . }}
+  labels: {{ include "monetary-v2-evidence.labels" . | nindent 4 }}
+spec:
+  type: {{ .Values.service.type }}
+  ports:
+  - port: {{ .Values.service.http.port }}
+    targetPort: http
+    protocol: TCP
+    name: http
+  selector: {{ include "monetary-v2-evidence.selectorLabels" . | nindent 4 }}

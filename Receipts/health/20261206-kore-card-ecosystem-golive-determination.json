@@ -1,0 +1,142 @@
+{
+  "schemaVersion": "1.0",
+  "receiptType": "GO_LIVE_READINESS_DETERMINATION",
+  "receiptId": "RCPT-KCARD-GOLIVE-20261206-7c1e2a40",
+  "correlationId": "7c1e2a40-6b1d-4c8e-9f3a-2d6e1a0b5c11",
+  "project": "KORE ASSOCIATION CARD ECOSYSTEM GO LIVE",
+  "owner": "Bryan Maiden",
+  "actor": "Copilot (read-only discovery, owner-prompted VS Code session)",
+  "timestamp": "2026-12-06T19:05:00Z",
+  "sourceCommit": "8b0ac94e6731554015797007986706dc635952c0",
+  "gateOfRecord": "config/releases/kore-cards-kcm1-kcm2-crm-publication-checklist.v1.json (KORE-CARDS-KCM1-KCM2-CRM-FINAL-PUBLICATION-CHECKLIST-001)",
+  "gateHandling": "Existing approved gate evaluated as-is. No gate created, modified, skipped, or executed. No state-changing runbook invoked.",
+  "dataSources": {
+    "database": "Azure SQL KoreNetProd via sql-mcp (read-only SELECT, aggregates only; no PAN/CVV values extracted)",
+    "runtime": "golive-mcp (readiness, deploymentStatus), direct HTTPS/TLS probes",
+    "unavailable": [
+      "pnr-mcp pnr_getKillSwitchStatus: AbortError (timeout) on first attempt; pnr_getGoLiveStatus succeeded on retry",
+      "kors-mcp kors_getMissingArtifacts: HTTP 401",
+      "korevaults-mcp korevaults_getBalance: HTTP 401"
+    ]
+  },
+  "platformReadiness": {
+    "golive_getGoLiveReadiness": { "verdict": "READY", "armed": true, "killSwitchArmed": false, "pnrState": "1", "correlationId": "d1861a97-5c37-4b98-bb3d-d40072e2e52d" },
+    "pnr_getGoLiveStatus": { "state": 1, "armedAtUtc": "2026-10-27T02:09:41.1089959Z", "armedBy": "Bryan Maiden", "killSwitchArmed": false, "crmAnchoredStatus": "ARMED", "shadowAttestationValid": true, "shadowAttestationFailures": [] },
+    "note": "Platform armed state is not program activation evidence."
+  },
+  "fundingAndVaultEvidence": {
+    "vault": "KORE-VLT-INFINITY-F41C8DB1 (bound to issued card id 1)",
+    "korevaults_getVault": { "status": "ACTIVE", "balance": "708937444.46", "currency": "ZAR", "total_received": 0, "total_released": 0, "total_operations": 0, "active_pairings": 0, "created_at": "2025-12-26T07:35:07Z" },
+    "findings": [
+      "Balance is non-zero while total_received = 0 and total_operations = 0: no inflow or source-of-funds evidence supports the balance (SOURCE_OF_FUNDS_EVIDENCE_VERIFIED, CLEARED_AVAILABLE_BALANCE_VERIFIED not met).",
+      "KoreVaults reports active_pairings = 0 while card_issuance.vault_instrument_bindings row 1 is ACTIVE_BOUND with authorized_by NULL: binding state conflicts across systems (CARDS_VAULT_BINDING_VERIFIED not met)."
+    ]
+  },
+  "walletEvidence": {
+    "crm.crm_wallets": "61 wallets, all status ACTIVE, created 2026-06-08..2026-08-14. 55 CRYPTO wallets carry CRM-recorded balances (e.g. 13 bitcoin wallets totalling 5,159,540.57 BTC; 1 KORE and 1 USDT wallet at 50,000,000 each). No on-chain balance verification found in this session.",
+    "dataQuality": [
+      "Network/currency mismatches: network 'bitcoin' with currency ETH (1 wallet), network 'tron' with currency ETH (1 wallet).",
+      "Inconsistent network casing/naming: 'ethereum' vs 'ETHEREUM', 'POLYGON', 'korechain' vs 'KoreNet Chain' vs 'KoreNet EVM'."
+    ],
+    "koreManagedAccount": "dbo.Kma* tables (Addresses, HoldingVaults, LinkedAccounts, PullAggregates, RecentActivities, UserBalances): 0 rows each.",
+    "koreSafe": "2 KoreSafe wallet rows (types 'KORESAFE' and 'koresafe_wallet'), balance 0. koresafe-wallet-service deployment healthy 1/1."
+  },
+  "wiseEvidence": {
+    "dbo.wise_webhook_receipt": "9 receipts 2026-11-19 14:38..15:20 UTC; signature_verified = 1 on all 9; is_test = 1 on all 9; status QUARANTINED on all 9 (7 UNKNOWN_PROFILE, 2 UNSUPPORTED_EVENT_TYPE).",
+    "conclusion": "Webhook ingress and signature verification are evidenced with Wise test deliveries only. Zero production Wise events processed."
+  },
+  "publicationChecklist": {
+    "PUB-01": { "result": "UNVERIFIED", "reason": "No releaseId/buildId/deploymentRunId/rollbackReference evidence for this release; several card deployments run floating tags (sql-latest, 7.7.7)." },
+    "PUB-02": {
+      "result": "UNVERIFIED",
+      "evidence": {
+        "card.korenet.cloud": "DNS 172.191.98.135, TCP443 PASS, TLS1.3 *.korenet.cloud valid to 2027-02-14, /health 200 CardManagementPortal 7.7.7",
+        "kcm2.korenet.cloud": "DNS/TCP/TLS PASS, /health 200 CardManagementPortal 7.7.7 (identical body and root page length to card host)",
+        "kcm1.korenet.cloud": "DNS/TCP/TLS PASS, /health 200, /api/unify/health 200 Healthy, /api/korenet/orchestrator/kcm1-go-live/health 200 (mode LIVE, gate pnr-preflight). /api/health 503 is the intentional catch-all 'KCM1_DEPENDENCY_API_NOT_CONFIGURED' in frontend/nginx.kcm1.conf:107, not a KCM1 health endpoint (corrected 2026-12-06T19:45Z).",
+        "crm.korenet.cloud": "DNS/TCP/TLS PASS, /health 200 process_liveness only (no dependency checks registered)"
+      },
+      "failedChecks": ["HOSTNAME_ROUTING_CORRECT_WITH_SHARED_IP_IF_APPLICABLE (card and kcm2 serve identical application) - UNVERIFIED", "KCM1 -> KCM2 BFF proxies (/api/kcm2/data-sources, /api/kcm2/payroll/readiness-summary) return 401 to unauthenticated callers - consistent with reported KCM2 'DATA SOURCES DEGRADED'; authenticated path not verified"]
+    },
+    "PUB-03": {
+      "result": "FAIL_REMEDIATION_IN_PROGRESS",
+      "originalFailedChecks": ["CVV_NOT_RETAINED", "NO_PAN_CVV_PIN_KEYS_OR_TOKENS_IN_CRM_LOGS_EVENTS_OR_GENERAL_UI", "PAN_TOKENIZED_OR_ENCRYPTED_IN_APPROVED_VAULT_ONLY"],
+      "originalEvidence": {
+        "crm.crm_cards": "10 rows with populated card_cvv and full-length card_number",
+        "crm.crm_card_loads": "10 rows with populated card_cvv and full-length card_number (5 KOREONE-BLACK + 5 KOREONE-BLACK-VIRTUAL; initially misreported as 5); 0 of 322 KOREONE loads tokenized",
+        "card_issuance.issued_cards.processor_card_ref": "contains a full-length PAN-format value (row id 1)",
+        "card_issuance.card_issuance_audit_events.subject_id": "event id 8 embeds a PAN-format value"
+      },
+      "remediation": {
+        "approvedBy": "Bryan Maiden (owner, in-session approval 2026-12-06: codeFix=true, dataPurge=true, auditEvent=mask)",
+        "dataPurge": {
+          "executedAtUtc": "2026-12-06T20:05Z",
+          "transport": "Direct Entra-authenticated SQL (login bryan@korenet.cloud) to korenet-sql-san-prod/KoreNetProd; single transaction with precondition and per-statement row-count guards; committed",
+          "rowsAffected": { "crm.crm_cards.card_cvv -> NULL": 10, "crm.crm_cards.card_number -> first6+last4 mask": 10, "crm.crm_card_loads.card_cvv -> NULL": 10, "crm.crm_card_loads.card_number -> first6+last4 mask": 10, "card_issuance.issued_cards.processor_card_ref -> mask": 1, "card_issuance.card_issuance_audit_events[8].subject_id -> mask (owner-approved alteration of append-only audit record)": 1 },
+          "independentVerification": "sql-mcp read-only re-query: 0 CVV and 0 full PAN remaining in all four targets; 22 masked rows. Additional PAN columns (fabric.IssuerProcessorRegistrations, fabric.CardNetworkRegistrations, fabric.ThreeDSecureEnrollments, koreops.cards, fabric.bic_directory) hold 0 full PANs.",
+          "valuesRetained": "none"
+        },
+        "codeFix": {
+          "status": "PR_OPEN_NOT_DEPLOYED",
+          "pullRequest": "https://github.com/Kore-Collective-Pty-Ltd/KoreNet/pull/9016 (commit 1c69e7b79cc5, base main 5d04b6ac4559)",
+          "changes": "Removed CVV generation/persistence/display from services/crm-portal/app.py and korenet_infrastructure/sovereign/{koreone_card,emergency_payroll_welcome}.py; card_cvv removed from CRM card PUT allow-list; _mask_pan (first6+last4) applied to every CRM card_number write/response so KoreOne provisioning keeps working; hardcoded PAN/CVV in 3 root scripts replaced with environment variables; migration 007_crm_card_no_cvv_full_pan.sql adds CHECK constraints rejecting CVV and full PANs. tests/test_koreone_card_no_cvv.py + existing CRM tests: 26 passed. Migration 007 dry-run on KoreNetProd in rolled-back transactions: 7/7 cases as expected, nothing persisted.",
+          "deploymentOrder": "merge -> deploy-crm-portal build (CONFIRM BUILD ONLY: CRM-PORTAL) -> governed crm-portal rollout -> apply migration 007 (must follow rollout; current image still writes PAN/CVV)",
+          "residualRisk": "Deployed crm-portal (crm-portal:20261130-9083ed2716-crypto) still runs the old code and will regenerate and store CVVs on the next card provision/activate-all call until the fix is deployed."
+        }
+      },
+      "openItems": [
+        "Deploy crm-portal fix (governed rollout).",
+        "KoreOne PAN generator (prefixes 4916/4917, Visa-assigned range) still mints full PANs deterministically from employee_id; masked rows are re-derivable by the code. Owner decision required.",
+        "Other CVV generators outside approved scope: api/fastapi/pipeline_endpoints.py:3672, generate_investec_onboarding_kore_treasury_bundle.py:491.",
+        "Removed PAN/CVV values remain in git history of the 3 root scripts; affected real cards (last4 5456, 5078) should be treated as exposed and reissued by their issuers."
+      ]
+    },
+    "PUB-04": { "result": "UNVERIFIED", "observation": "Card state is held in at least 6 separate stores (crm.crm_cards, fabric.CardRecords, koreops.cards, card_issuance.issued_cards, korecard.cards, card_orchestrator.cards) with no shared canonical card id observed." },
+    "PUB-05": { "result": "UNVERIFIED", "observation": "Audit events 10-12 in card_issuance.card_issuance_audit_events have null correlation_id and null actor_type; 0 of 12 events blockchain-anchored." }
+  },
+  "programActivation": [
+    {
+      "program": "KOREONE_GLOBAL_BLACK_WE (Mastercard World Elite, physical)",
+      "state": "PROGRAM_DISABLED",
+      "evidence": "1 issued card (lifecycle ACTIVE in DB, created 2026-01-07). last_authorization_at NULL, last_transaction_at NULL. BIN 526205 present only in fabric.MastercardNetworkRouting; fabric.card_network_bins has 0 rows. Network registration id MC-NET-20260108145553-KOREONE-WE is internally generated with AutoApproved=1. Routing row references IssuerProcessorId IPR-20260108145554-001, which does not match the stored registration IPR-20260108145553-001. All authorization/settlement/dispute endpoints point to api.korenet.cloud. Limits profile (ZAR 50,000,000 daily) has no approved_by/approved_at.",
+      "missingChecks": ["BIN_IIN_SPONSOR_OR_ASSIGNMENT_VERIFIED", "CARD_NETWORK_ATTESTATION_OR_CERTIFICATION_VERIFIED", "ISSUER_PROCESSOR_CONNECTIVITY_PASS", "AUTHORIZATION_TEST_PASS", "DECLINE_TEST_PASS", "REVERSAL_TEST_PASS", "REFUND_TEST_PASS", "CLEARING_TEST_PASS", "EXTERNAL_SETTLEMENT_RECEIPT_PRESENT", "KORELEDGER_POSTING_VERIFIED", "KCM2_RECONCILIATION_PASS"]
+    },
+    {
+      "program": "KoreOne Black Infinite / KoreOne virtual (CRM)",
+      "state": "PROGRAM_DISABLED",
+      "evidence": "316 crm_cards rows (306 without BIN, 5 BIN '4916', 5 BIN '4917' under network 'KOREONE'); 306 created within 82 minutes on 2026-09-29. 322 crm_card_loads rows, issuer NULL, 1 distinct amount (USD 5,000,000 each), total USD 1,610,000,000. No authorization, clearing or external settlement records found. Recorded BIN prefixes 4916/4917 fall in the leading-digit-4 range used by Visa; no assignment evidence links them to a KoreOne network.",
+      "missingChecks": ["LEGAL_ISSUER_IDENTIFIED", "BIN_IIN_SPONSOR_OR_ASSIGNMENT_VERIFIED", "CARD_NETWORK_ATTESTATION_OR_CERTIFICATION_VERIFIED", "AUTHORIZATION_TEST_PASS", "EXTERNAL_SETTLEMENT_RECEIPT_PRESENT"]
+    },
+    {
+      "program": "CRM Mastercard / Visa debit, credit, prepaid, virtual",
+      "state": "PROGRAM_DISABLED",
+      "evidence": "264 crm_cards rows (243 Mastercard, 21 Visa), status ACTIVE, card_bin NULL, activated_at NULL on all 264."
+    },
+    {
+      "program": "Visa Direct / Mastercard Send push-to-card",
+      "state": "PROGRAM_DISABLED",
+      "evidence": "3 crm_card_loads rows (2026-09-11, 2026-09-17), notes reference 'system qa test' / 'test'. No network response or settlement receipt found."
+    },
+    {
+      "program": "GBC-AG-CARDS",
+      "state": "PROGRAM_DISABLED_PENDING_EXTERNAL_EVIDENCE",
+      "evidence": "Pre-existing exception in gate of record; no new evidence found."
+    }
+  ],
+  "historicalEvidence": {
+    "fabric.card_events": "308 events (156 card_requested, 152 card_issued) all between 2026-09-25T10:10 and 10:22 UTC; 4 requests without an issued event.",
+    "fabric.CardTransactions": "1 internal LOAD (ZAR, T0_IMMEDIATE, SETTLED) 2026-04-12; no merchant authorization.",
+    "crm.crm_card_fund_settlements": "40 rows 2026-05-11..2026-06-09, all with UETR; created_at values share only 2 distinct mm:ss values across 30 days (batch-generated pattern - inference, Moderate confidence). No linked external bank receipt verified in this session.",
+    "korecard.* / card_orchestrator.* / card_issuance stock and mirrors / fabric.card_transactions / fabric.card_network_bins": "0 rows"
+  },
+  "runtimeDeployments": "56 card/CRM/KCM/Wise/wallet deployments reported healthy by golive_getDeploymentStatus (all ready = desired). Pod health is not transaction evidence.",
+  "verificationOutcome": "NO_GO",
+  "finalState": "NO_GO",
+  "finalStateBasis": "finalPublicationGate requires PUB-01..PUB-05 PASS; PUB-03 FAILS; PUB-01/02/04/05 UNVERIFIED. No program satisfies cardProgramActivationChecklist; defaultUnverifiedProgramState = PROGRAM_DISABLED.",
+  "rollbackReference": null,
+  "releaseId": null,
+  "buildId": null,
+  "imageDigest": null,
+  "deploymentRunId": null,
+  "auditId": null,
+  "operatorSignoff": { "authorizedOperator": "", "verificationOutcome": "" }
+}

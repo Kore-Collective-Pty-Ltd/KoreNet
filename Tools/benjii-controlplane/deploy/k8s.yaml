@@ -36,6 +36,12 @@ data:
   # — never inline. RS256/JWKS remains supported; HS256 is explicitly enabled here.
   JWT_ALGORITHMS: "HS256"
   JWT_HMAC_SECRET_NAME: "JWT-SECRET-KEY"
+  # Entra ID leg — interactive users authenticated via the connected M365/Entra
+  # login. RS256 verified against the issuer JWKS (no secret material). The
+  # Entra `scp`/`roles` claims carry the caller's access level. Audience is the
+  # KoreNet gateway app registration (custom scopes KoreNet.Read/KoreNet.Write).
+  JWT_ENTRA_ISSUER: "https://login.microsoftonline.com/c44685be-fd01-4433-a3b6-c46d3e11b82c/v2.0"
+  JWT_ENTRA_AUDIENCE: "b145aae8-d696-45db-b2f3-edb06cf75c32"
   SERVICE_BUS_NAMESPACE_FQDN: "REPLACE_SERVICEBUS_FQDN"
   KEY_VAULT_URL: "REPLACE_KEY_VAULT_URL"
   FABRIC_PROXY_URL: "http://127.0.0.1:9101/mcp"

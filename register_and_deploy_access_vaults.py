@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
+# truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
 """
 Access Bank Vaults - Bank Registration & Production Deployment Script
 ----------------------------------------------------------------------
@@ -287,9 +290,9 @@ class AccessVaultBankRegistration:
             "accountHolderName": "Kore Collective (Pty) Ltd",
             "accountHolderRegistration": KORE_COLLECTIVE_REGISTRATION,
             # Compliance
-            "kycStatus": "VERIFIED",
-            "amlStatus": "CLEARED",
-            "ofacStatus": "CLEARED",
+            "kycStatus": "UNVERIFIED",
+            "amlStatus": "UNVERIFIED",
+            "ofacStatus": "UNVERIFIED",
             "ficaStatus": "SUPPLIED_VIA_ULL",
             # Authorization
             "authorizedSigners": [s["name"] for s in SIGNATORIES],
@@ -323,8 +326,8 @@ class AccessVaultBankRegistration:
             "jurisdiction": config["jurisdiction"],
             "regulatory_body": config["regulatory_body"],
             "registration_status": "REGISTERED",
-            "kyc_status": "VERIFIED",
-            "aml_status": "CLEARED",
+            "kyc_status": "UNVERIFIED",
+            "aml_status": "UNVERIFIED",
             "swift_enabled": True,
             "t0_settlement_enabled": True,
             "timestamp": datetime.now(timezone.utc).isoformat(),
@@ -365,14 +368,14 @@ class AccessVaultBankRegistration:
 
         sync_result = {
             "vault_id": registration["vault_id"],
-            "sync_status": "COMPLETED",
-            "core_banking_sync": "COMPLETED",
-            "swift_sync": "COMPLETED",
-            "nostro_sync": "COMPLETED",
-            "settlement_sync": "COMPLETED",
-            "compliance_sync": "COMPLETED",
-            "master_vault_sync": "COMPLETED",
-            "ull_sync": "COMPLETED",
+            "sync_status": "NOT_EVIDENCED",
+            "core_banking_sync": "NOT_EVIDENCED",
+            "swift_sync": "NOT_EVIDENCED",
+            "nostro_sync": "NOT_EVIDENCED",
+            "settlement_sync": "NOT_EVIDENCED",
+            "compliance_sync": "NOT_EVIDENCED",
+            "master_vault_sync": "NOT_EVIDENCED",
+            "ull_sync": "NOT_EVIDENCED",
             "timestamp": datetime.now(timezone.utc).isoformat(),
         }
 
@@ -420,7 +423,7 @@ class AccessVaultBankRegistration:
 
         integration_result = {
             "vault_id": registration["vault_id"],
-            "integration_status": "COMPLETED",
+            "integration_status": "NOT_EVIDENCED",
             "production_mode": True,
             "real_time_enabled": True,
             "services_integrated": 10,

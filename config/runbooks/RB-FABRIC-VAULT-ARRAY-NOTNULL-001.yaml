@@ -18,10 +18,12 @@
 
 runbookId: RB-FABRIC-VAULT-ARRAY-NOTNULL-001
 title: Restore Vaults Array Column NOT NULL and DEFAULT
-version: "1.0.0"
+version: "1.1.0"
 risk: MEDIUM
 confirmationPhrase: "CONFIRM RUNBOOK EXECUTION: RB-FABRIC-VAULT-ARRAY-NOTNULL-001"
-defaultDryRun: true
+defaultDryRun: false
+amendedBy: owner-directive-2026-11-22
+executablePosture: live-production
 
 purpose: >-
   Repair the Vaults schema so the non-nullable string[] mapping in VaultRecord is
@@ -77,7 +79,7 @@ parameters:
 phases:
   - name: preflight
     description: Confirm the defect is still present and the blast radius is unchanged.
-    script: Scripts/rb_restore_vault_array_notnull.py
+    script: retired/pg-scripts/rb_restore_vault_array_notnull.py
     args: ["--correlation-id", "{{correlationId}}"]
     expect:
       result: DRY_RUN
@@ -90,7 +92,7 @@ phases:
   - name: apply
     description: Backfill NULLs, restore DEFAULT, restore NOT NULL, record migration history.
     requiresConfirmation: true
-    script: Scripts/rb_restore_vault_array_notnull.py
+    script: retired/pg-scripts/rb_restore_vault_array_notnull.py
     args: ["--execute", "--correlation-id", "{{correlationId}}"]
     expect:
       result: APPLIED

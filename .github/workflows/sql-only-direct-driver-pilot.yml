@@ -2,7 +2,7 @@ name: SQL-only direct driver pilot
 
 on:
   pull_request:
-    branches: [fix/omega777-node-desk-finality-integrity]
+    branches: [main]
     paths:
       - 'KoreIdBankSettlement.Module/**'
       - 'KoreNet.Topology/**'

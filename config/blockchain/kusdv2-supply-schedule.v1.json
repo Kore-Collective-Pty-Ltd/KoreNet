@@ -11,7 +11,7 @@
   "totalIssuanceTokens": 5000000000000000,
   "issuanceNote": "CONFIRMED: 5Q traditional M1 = 2Q locked reserve + 0.5Q Big Game float + 500T Africa (CSRB) + 2Q bank-vault seeding. Owner-confirmed shape.",
   "authorities": {
-    "ownerSigner": "Bryan Maiden (owner) - key ref PENDING",
+    "ownerSigner": "Bryan Maiden (owner) - 0x93a3391480E96F229AFa27204d69ad6D00207316",
     "coSigners": [
       "Bryan Maiden (KoreSociety)",
       "Zaheer Sheikh"
@@ -21,20 +21,20 @@
       "Bryan Maiden",
       "Guy"
     ],
-    "signerKeyPolicy": "create NEW addresses for each signer, keys held in Key Vault - PENDING key generation step",
+    "signerKeyPolicy": "keys generated 2026-11-10; private keys stored in Key Vault koreconfigsa under KUSDV2-*; addresses recorded in this schedule",
     "note": "co-signer set expanded per owner instruction - verify module currently supports owner+co-signer; confirm whether 3-party seal required"
   },
   "entries": [
     {
       "role": "LOCKED_SOVEREIGN_RESERVE",
-      "beneficiary": "PENDING: on-chain KoreTimelock-controlled lock address (token side); reserve backing held in Royal Dragon Vaults (DC side)",
+      "beneficiary": "0x259d16C10e36A8357F4DEC05738Fb37d09e26D5D",
       "amountBaseUnits": "2000000000000000000000",
       "amountTokens": 2000000000000000,
       "notes": "2Q locked reserve. Token leg on-chain under KoreTimelock; fiat/DC reserve backing sits in Royal Dragon Vaults per owner direction. Recoverable via governance path only - NOT the 0x...0007 precompile."
     },
     {
       "role": "ECONOMY_FLOAT",
-      "beneficiary": "PENDING: pair-formation/ops address (historical analog 0x5b73c48d...)",
+      "beneficiary": "0xF3c323ACc269AA0f06ee591A1F45CF07A3A8fCaD",
       "amountBaseUnits": "500000000000000000000",
       "amountTokens": 500000000000000,
       "notes": "0.5Q Big Game float. Stages into PrivateKoreLiquidityPair contracts; feeds treasury and circulating operationally."
@@ -85,7 +85,8 @@
       "beneficiary": "MULTI: distributed by m00 liqroot to bank vaults - see vaultSeeding below",
       "amountBaseUnits": "2000000000000000000000",
       "amountTokens": 2000000000000000,
-      "notes": "Remaining 2Q of traditional M1 funds - initial payments to bank vaults activating double-entry ledger."
+      "notes": "Remaining 2Q of traditional M1 funds - initial payments to bank vaults activating double-entry ledger.",
+      "seedingAddress": "0x74E59bFAf81d83C15cda7b2894992212F1afB11f"
     }
   ],
   "vaultSeeding": {

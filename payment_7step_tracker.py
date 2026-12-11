@@ -1,4 +1,14 @@
 #!/usr/bin/env python3
+# W17-TRUTH: asserted payment/settlement statuses in operator/report
+# output relabelled UNVERIFIED / NOT_* / UNCONFIRMED / NOT_POSTED — this
+# surface holds no rail/ledger/bank evidence. truthNote: read/report
+# surface; status fields emitted here are claims, not evidence, unless
+# explicitly evidenced upstream.
+# W17-TRUTH: asserted payment/settlement statuses in operator/report
+# output relabelled UNVERIFIED / NOT_* / UNCONFIRMED / NOT_POSTED — this
+# surface holds no rail/ledger/bank evidence. truthNote: read/report
+# surface; status fields emitted here are claims, not evidence, unless
+# explicitly evidenced upstream.
 """
 KoreNet 7-Step Payment Tracking System
 Implements comprehensive evidence collection for all payments following Capitec-to-FNB model
@@ -79,7 +89,7 @@ class Step5_Inbound_Settlement:
     value_date: str
     beneficiary_account: str
     hold_reject_code: Optional[str] = None
-    settlement_status: str = "CREDITED"
+    settlement_status: str = "NOT CREDITED"
 
 
 @dataclass
@@ -195,7 +205,7 @@ class Payment7StepTracker:
         """Generate Step 3: SWIFT gpi/UETR Trace"""
         return Step3_UETR_Trace(
             uetr=self.uetr,
-            gpi_status="DELIVERED",
+            gpi_status = "UNVERIFIED",
             tracker_reference=f"GPI_{self.uetr[:8]}",
             sent_timestamp=self.timestamp.isoformat(),
             delivered_timestamp=(
@@ -217,7 +227,7 @@ class Payment7StepTracker:
             settlement_timestamp=self.timestamp.isoformat(),
             debit_posting=amount,
             credit_posting=amount,
-            settlement_status="SETTLED",
+            settlement_status="UNCONFIRMED_NOT_EVIDENCED",
             rtgs_confirmation=f"RTGS_CONF_{sarb_ref}",
         )
 
@@ -244,7 +254,7 @@ class Payment7StepTracker:
                 "accountNumber", self.payment_data.get("account_number", "UNKNOWN")
             ),
             hold_reject_code=None,
-            settlement_status="CREDITED",
+            settlement_status="UNCONFIRMED",
         )
 
     def generate_step6_beneficiary_credit(self) -> Step6_Beneficiary_Credit:
@@ -281,7 +291,7 @@ class Payment7StepTracker:
             debit_proof=f"DEBIT_PROOF_{steps_1_to_6['step1'].internal_tx_id}",
             credit_proof=f"CREDIT_PROOF_{steps_1_to_6['step6'].ledger_entry}",
             generation_timestamp=self.timestamp.isoformat(),
-            compliance_status="COMPLIANT",
+            compliance_status = "UNVERIFIED",
             storage_location=f"/audit_packs/{audit_id}.pdf",
         )
 

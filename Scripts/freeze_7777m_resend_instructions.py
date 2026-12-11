@@ -29,6 +29,13 @@ RUN_ID = "FRZ-7777M-20261102"
 CONFIRM_PHRASE = "FREEZE 7777M RESEND INSTRUCTIONS"
 FROZEN = "FROZEN"
 FREEZABLE = frozenset({"SPENDABLE"})
+# Defensive guard: this script may ONLY transition instructions to FROZEN.
+# Freezing is a safety action (NO_RECREDIT); it must never set a terminal
+# credit status such as SETTLED/CREDITED, which would assert funds moved.
+TERMINAL_CREDIT_STATUSES = frozenset(
+    {"SETTLED", "CREDITED", "SETTLED_CREDITED", "PAID", "COMPLETED"}
+)
+assert FROZEN not in TERMINAL_CREDIT_STATUSES
 REGISTER = "config/omegafinal/no-recredit-register.v1.yaml"
 
 TARGETS: List[Dict[str, Any]] = [
@@ -52,7 +59,7 @@ TARGETS: List[Dict[str, Any]] = [
 
 
 def build_event(t: Dict[str, Any], i: int, prior_status: str) -> Dict[str, Any]:
-    return dict(
+    ev = dict(
         LedgerEventId=f"LE-{RUN_ID}-{i:04d}",
         CorrelationId=f"{RUN_ID}-{t['instruction_pk']}",
         UETR=t["uetr"],
@@ -73,6 +80,11 @@ def build_event(t: Dict[str, Any], i: int, prior_status: str) -> Dict[str, Any]:
         PriorStatus=prior_status,
         NewStatus=FROZEN,
     )
+    # Audit guard: the ledger event must record the FROZEN transition only —
+    # never a terminal credit status.
+    assert ev["NewStatus"] == FROZEN
+    assert ev["NewStatus"] not in TERMINAL_CREDIT_STATUSES
+    return ev
 
 
 def check_row(t: Dict[str, Any], row: Any) -> str:
@@ -166,6 +178,14 @@ def apply() -> int:
                 if status == FROZEN:
                     print(f"skip {pk}: already {FROZEN}")
                     continue
+                # Governed write path: the UPDATE is pinned to the exact
+                # expected UETR and prior status (optimistic concurrency),
+                # runs inside the same transaction as the autonomy-latch
+                # check, and is always accompanied by an INSTRUCTION_FROZEN
+                # ledger audit event below. Status-only: no amount, balance,
+                # ledger posting or bank message. It can only write FROZEN —
+                # never a terminal credit status (see TERMINAL_CREDIT_STATUSES).
+                assert FROZEN not in TERMINAL_CREDIT_STATUSES
                 n = cur.execute(
                     "UPDATE payments.payment_instructions SET status=? "
                     "WHERE instruction_pk=? AND uetr=? AND status=?",

@@ -1,5 +1,6 @@
 using System.Text.Json;
 using Fabric.Data.Data;
+using Fabric.Data.Data.Models;
 using Microsoft.EntityFrameworkCore;
 using PaymentFinality.Module.Services;
 
@@ -119,7 +120,7 @@ public sealed class FinalityAnchorResyncWorker : BackgroundService
         await using var scope = _scopeFactory.CreateAsyncScope();
         var fabric = scope.ServiceProvider.GetRequiredService<FabricDbContext>();
         var finalityDb = scope.ServiceProvider
-            .GetRequiredService<PaymentFinalityDbContext>();
+            .GetRequiredService<FabricDbContext>();
         var projection = scope.ServiceProvider
             .GetRequiredService<IRtnFinalityProjectionService>();
 
@@ -175,6 +176,14 @@ public sealed class FinalityAnchorResyncWorker : BackgroundService
                 : StateRank["INTERBANK_SETTLED"];
             if (stateByKoreId.TryGetValue(koreId, out var current)
                 && Rank(current) >= warrantedRank)
+            {
+                skipped++;
+                continue;
+            }
+
+            // Terminal rows are the honest record of non-settlement — never
+            // resurrected by resync, no matter what the anchor warrants.
+            if (current is not null && PaymentFinalityStates.IsTerminalState(current))
             {
                 skipped++;
                 continue;
@@ -263,6 +272,14 @@ public sealed class FinalityAnchorResyncWorker : BackgroundService
             if (uetr.HasValue && stateByUetr.TryGetValue(uetr.Value, out var byUetr)) current = byUetr;
             else if (stateByTransferKoreId.TryGetValue(koreId, out var byKore)) current = byKore;
             if (Rank(current) >= warrantedRank)
+            {
+                skipped++;
+                continue;
+            }
+
+            // Terminal rows are never resurrected — the canonical transfer state
+            // cannot outrun a payment that was honestly recorded as non-settled.
+            if (current is not null && PaymentFinalityStates.IsTerminalState(current))
             {
                 skipped++;
                 continue;
