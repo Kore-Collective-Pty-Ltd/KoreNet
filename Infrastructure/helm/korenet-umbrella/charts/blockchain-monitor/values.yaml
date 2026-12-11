@@ -3,7 +3,7 @@ replicaCount: 1
 image:
   repository: korenetsacr.azurecr.io/korenet-api
   pullPolicy: Always
-  tag: "20261210-oraclefix1"
+  tag: "20261210-oraclefix2"
 imagePullSecrets:
 - name: korenetsacr-secret
 service:

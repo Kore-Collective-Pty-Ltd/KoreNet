@@ -2,7 +2,7 @@ replicaCount: 1
 image:
   repository: korenetsacr.azurecr.io/korenet-api
   pullPolicy: Always
-  tag: "20261210-oraclefix1"
+  tag: "20261210-oraclefix2"
 imagePullSecrets: []
 nameOverride: ''
 fullnameOverride: ''
@@ -798,7 +798,7 @@ databaseMigration:
   enabled: true
   image:
     repository: korenetsacr.azurecr.io/korenet-api
-    tag: "20261210-oraclefix1"
+    tag: "20261210-oraclefix2"
   resources:
     limits:
       cpu: 1000m
