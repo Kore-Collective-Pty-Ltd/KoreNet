@@ -301,7 +301,9 @@ def _kutg_topology() -> dict:
             "sourcePresent": _source_present(SETTLEMENT_MODEL_PATH) and _source_present(SETTLEMENT_SERVICE_PATH),
             "states": settlement_states,
             "stateCount": len(settlement_states),
-            "terminalStates": [s for s in settlement_states if s in ("Settled", "Failed")],
+            "terminalStates": [
+                s for s in settlement_states if s in ("Settled", "Failed")
+            ],
             "emitsSettlementCreated": "settlement.created" in service_text,
             "emitsSettlementStateChanged": "settlement.state.changed" in service_text,
             "invalidTransitionRejected": "Invalid transition" in service_text,
