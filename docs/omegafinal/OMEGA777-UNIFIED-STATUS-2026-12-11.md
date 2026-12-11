@@ -2,8 +2,8 @@
 
 Date: 2026-12-11
 Operator request: Bryan Maiden
-Branch at time of validation: `devin/fix-umbrella-image-tags` (dirty working tree)
-Authority posture: read-only engineering evidence. No payment, settlement, ledger, vault, mint, burn, withdrawal, or bank-side instruction was executed.
+Branch at time of validation: `devin/fix-umbrella-image-tags` (published; local working tree still contains unrelated dirty files)
+Authority posture: read-only engineering evidence. No payment, settlement, ledger, vault, mint, burn, withdrawal, bank-side instruction, AKS rollout, or production mutation was executed.
 
 ## 1. Non-claims
 
@@ -140,9 +140,32 @@ No migration was executed. No CRM or card record was changed. CRM↔SQL cutover 
    build completed with 33 registry nodes
    ```
 
+5. Quant adapter local test receipt after adding the missing lightweight test-project references:
+
+   ```text
+   dotnet test KoreNet.TransactionGate/tests/KoreNet.TransactionGate.Tests/KoreNet.TransactionGate.Tests.csproj --configuration Release
+   Passed! - Failed: 0, Passed: 5, Skipped: 0, Total: 5
+   ```
+
+6. GitHub Actions receipts:
+
+   ```text
+   Transaction Gate Quant Adapter Tests
+   run 48840852149, commit 9d586ed3 -> completed success
+
+   Sentinel OmniView Console Build Only
+   run 48829512963, commit 81b3acd3
+   snapshot generation -> success
+   restore             -> success
+   build               -> success, 0 errors
+   tests               -> success
+   Azure OIDC login    -> failed, no federated identity record for refs/heads/devin/fix-umbrella-image-tags
+   image build/push    -> skipped because Azure login failed
+   ```
+
 ### Blocked or incomplete in this validation window
 
-- `dotnet test KoreNet.TransactionGate/tests/KoreNet.TransactionGate.Tests/KoreNet.TransactionGate.Tests.csproj -c Release --no-restore` did not complete within the available validation window because dependency compilation remained in progress on the workstation. A retry with the shared compiler server disabled also did not finish before it had to be stopped to avoid leaving runaway build processes. No compiler error was observed; the Quant adapter tests are therefore **not claimed as passed** in this report.
+- Sentinel OmniView container image publication is blocked by Azure federated-identity coverage for the `devin/fix-umbrella-image-tags` branch. This is an identity/security configuration boundary, not a code-build failure; no credential scope was widened.
 - A fresh `kubectl get deploy -n korenet` re-query did not complete within the validation window. No new cluster-wide rollout claim is made.
 
 ## 6. Runtime evidence
@@ -178,9 +201,9 @@ ACR metadata resolves that digest to tag `77.7.7`, created `2026-09-23T11:13:54Z
 
 ## 7. Deployment and rollback position
 
-- At the time this report was first written, the working-tree implementation had not been committed, pushed, or deployed. Commit/push state is recorded in git history, not asserted by this report.
-- Nothing from this working tree has been deployed.
-- The Sentinel OmniView CI workflow builds/tests and publishes immutable images; it does not perform AKS rollout.
+- The intended Omega/Quant/Topology file set was published to `devin/fix-umbrella-image-tags` in two commits: `81b3acd3` (implementation) and `9d586ed3` (Quant test-project fix). Unrelated dirty working-tree files were not included.
+- Nothing from this implementation has been deployed to AKS.
+- The Sentinel OmniView CI workflow builds/tests and can publish immutable images; it does not perform AKS rollout. In the current branch run it did not publish an image because Azure OIDC federation rejected the branch subject.
 - Production rollout is a separate owner-gated deployment decision.
 - Rollback for a Sentinel OmniView rollout is to keep or restore the previous immutable image/digest. Rollout readiness must verify the deployed digest and rendered/API content because missing routes can still return the Blazor shell with HTTP 200.
 - Quant rollback is simple and safe by design: leave it disabled or set `SettlementConnectors:Quant:Enabled=false`. No data migration or financial-state reversal is required because the adapter cannot execute.
@@ -199,25 +222,29 @@ ACR metadata resolves that digest to tag `77.7.7`, created `2026-09-23T11:13:54Z
 ### TESTED
 
 - Python snapshot tests: 16/16 passed.
-- Sentinel OmniView Console tests: 25/25 passed earlier in this working session.
+- Sentinel OmniView Console tests: 25/25 passed earlier in this working session; CI rerun also reached a successful build/test step with 0 build errors.
+- Quant adapter tests: 5/5 passed locally.
+- Quant adapter CI: GitHub Actions run `48840852149` completed successfully on commit `9d586ed3`.
+- Sentinel OmniView CI: GitHub Actions run `48829512963` completed snapshot generation, restore, build, and tests successfully on commit `81b3acd3` before failing only at Azure OIDC login.
 - Local `/health`, `/api/supernodes/topology`, and `/topology` smoke checks passed.
 - Settlement state-machine tests were previously passing in this session's validation work, but were not rerun in the final validation window.
 
 ### DEPLOYED
 
-- No new implementation was deployed.
-- No new image was built or pushed from this working tree.
+- No new implementation was deployed to AKS or any production runtime.
+- No new container image was published: the Sentinel workflow reached Azure login but failed federated-identity authentication before the image build/push step.
 
 ### VERIFIED
 
+- Remote branch publication was verified through the GitHub API: `devin/fix-umbrella-image-tags` was first published at `81b3acd3` and then fast-forwarded to `9d586ed3` for the Quant test-project fix. A subsequent documentation commit may move the tip again; the git ref is authoritative.
 - Source and generated snapshot evidence for 33 registry nodes, 33 Node Desk rows, 75 USETTL members, 21 canonical aliases, 18 finality states, 7 settlement states, and 17 bank-install examples.
 - Production negative verification: Sentinel OmniView is healthy, but `/topology` and `/api/supernodes/topology` do not return the new topology evidence in production; missing routes currently return only the Blazor shell. The separate old `omniview` service returns 404 for `/topology`.
 
 ### BLOCKED
 
+- Container-image publication: Azure OIDC federation has no matching federated identity record for subject `repo:Kore-Collective-Pty-Ltd/KoreNet:ref:refs/heads/devin/fix-umbrella-image-tags` (AADSTS700213). Widening that identity scope is security-sensitive and was not performed.
 - Production deployment/verification: owner-gated; the implementation is absent from the deployed image even though the Sentinel OmniView infrastructure health endpoint is now ready.
 - SuperNode certification/federation verification: registry evidence is not sufficient to certify nodes or verify SUPER01/02/03 as real control planes.
-- Quant adapter automated test execution: incomplete because .NET compilation/restore did not finish in the validation window.
 - Fresh cluster rollout inventory: `kubectl` re-query did not complete in the validation window.
 - CRM migration execution: intentionally not run; governed production migration/cutover process required.
 
@@ -237,9 +264,9 @@ ACR metadata resolves that digest to tag `77.7.7`, created `2026-09-23T11:13:54Z
 ## 9. Required next actions before production claims
 
 1. Preserve the recovered `sentinel-omniview` health state and do not mistake Blazor-shell HTTP 200 responses for topology implementation evidence.
-2. Commit only the intended Omega/Quant/Topology files; do not sweep unrelated dirty files into the commit.
-3. Complete the Quant adapter `dotnet test` run or fix any compile errors it reveals.
-4. Run the Sentinel OmniView CI workflow to produce an immutable image receipt.
+2. Review the published branch diff and open or update a pull request for human review.
+3. Decide whether Azure federated identity may legitimately cover the required branch/environment for image publication. Do not widen credential scope merely to make CI green.
+4. Produce an immutable image receipt through the authorized CI path after identity scope is explicitly approved or after merge to a covered branch.
 5. Make a separate owner-gated rollout decision using the existing authorized deployment path.
 6. After rollout, verify digest, pod readiness, `/health`, `/api/supernodes/topology`, and `/topology` from runtime evidence.
 7. Preserve the previous image digest for rollback.
