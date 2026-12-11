@@ -46,7 +46,7 @@ COPY Tools/runbook-executor/runtime-payload-manifest.txt /payload-manifest.txt
 COPY config/blockchain/genesis-monetary-layers.v2.json /payload/config/blockchain/genesis-monetary-layers.v2.json
 COPY Scripts/rb_globalpipelines_image_build_001.py /payload/Scripts/rb_globalpipelines_image_build_001.py
 COPY Scripts/rb_globalpipelines_rollout_001.py /payload/Scripts/rb_globalpipelines_rollout_001.py
-RUN mkdir -p /payload && while IFS='|' read -r src dst; do if [ -f "/context/$src" ]; then d=$(dirname "$dst"); mkdir -p "/payload/$d" && cp "/context/$src" "/payload/$dst"; fi; done < /payload-manifest.txt
+RUN mkdir -p /payload && tr -d '\r' < /payload-manifest.txt > /payload-manifest.lf && while IFS='|' read -r src dst; do if [ -f "/context/$src" ]; then d=$(dirname "$dst"); mkdir -p "/payload/$d" && cp "/context/$src" "/payload/$dst"; fi; done < /payload-manifest.lf
 
 # --- payload manifest mirror (assembled by payload-assembler from
 #     runtime-payload-manifest.txt; these COPYs are NOT executed directly) ---
@@ -3883,6 +3883,7 @@ RUN mkdir -p /payload && while IFS='|' read -r src dst; do if [ -f "/context/$sr
 # COPY Scripts/rb_ttouch_tenant_onboard_001.py ./Scripts/rb_ttouch_tenant_onboard_001.py
 # COPY Scripts/rb_tyganpay_tenant_onboard_001.py ./Scripts/rb_tyganpay_tenant_onboard_001.py
 # COPY Scripts/rb_tygenpay_tenant_onboard_001.py ./Scripts/rb_tygenpay_tenant_onboard_001.py
+# COPY Scripts/rb_unified_orch_live_enable_001.py ./Scripts/rb_unified_orch_live_enable_001.py
 # COPY Scripts/rb_unified_memory_brain_convergence_001.py ./Scripts/rb_unified_memory_brain_convergence_001.py
 # COPY Scripts/rb_vault_attribute_confirmed_credit_001.py ./Scripts/rb_vault_attribute_confirmed_credit_001.py
 # COPY Scripts/rb_vault_attribute_confirmed_credit_001.py ./Scripts/rb_vault_attribute_confirmed_credit_001.py
@@ -4912,11 +4913,14 @@ RUN mkdir -p /payload && while IFS='|' read -r src dst; do if [ -f "/context/$sr
 # COPY services/fnb-edge/k8s.yaml ./services/fnb-edge/k8s.yaml
 # COPY services/fnb-qa-harness/k8s.yaml ./services/fnb-qa-harness/k8s.yaml
 # COPY services/korekyc-register-sync/k8s.yaml ./services/korekyc-register-sync/k8s.yaml
+# COPY services/korenet-prime/keyvault.proposal.yaml ./services/korenet-prime/keyvault.proposal.yaml
+# COPY services/korenet-prime/production-config.proposal.yaml ./services/korenet-prime/production-config.proposal.yaml
 # COPY services/koreone-chip/schema/V001__chip_events.sql ./services/koreone-chip/schema/V001__chip_events.sql
 # COPY services/koreone-chip/schema/V002__chip_event_deliveries.sql ./services/koreone-chip/schema/V002__chip_event_deliveries.sql
 # COPY services/korepipeline/ingress.yaml ./services/korepipeline/ingress.yaml
 # COPY services/korepipeline/k8s.yaml ./services/korepipeline/k8s.yaml
 # COPY services/koretreasury/k8s.yaml ./services/koretreasury/k8s.yaml
+# COPY services/omegaprime/eventbus.proposal.yaml ./services/omegaprime/eventbus.proposal.yaml
 # COPY services/payment-confirmation-fabric/k8s.yaml ./services/payment-confirmation-fabric/k8s.yaml
 # COPY services/payment-confirmation-fabric/pcf/migrations/20261012_operational_state_v1.sql ./services/payment-confirmation-fabric/pcf/migrations/20261012_operational_state_v1.sql
 # COPY services/search-events/searchevents/pipeline-project-discovery-catalog.json ./services/search-events/searchevents/pipeline-project-discovery-catalog.json
@@ -4942,6 +4946,8 @@ RUN mkdir -p /payload && while IFS='|' read -r src dst; do if [ -f "/context/$sr
 # COPY release/korenet-777/manifest.json ./release/korenet-777/manifest.json
 # COPY release/korenet-777/approval-policy.json ./release/korenet-777/approval-policy.json
 # COPY release/korenet-777/deploy-targets.json ./release/korenet-777/deploy-targets.json
+# COPY release/korenet-777/artifacts/treasury-777-workflow.json ./release/korenet-777/artifacts/treasury-777-workflow.json
+# COPY release/korenet-777/artifacts/payroll-777-workflow.json ./release/korenet-777/artifacts/payroll-777-workflow.json
 
 FROM node:20-bookworm-slim AS runtime
 ARG SOURCE_SHA
@@ -4967,7 +4973,7 @@ RUN apt-get -o Acquire::Retries=5 update \
 # Azure SDK for the corridor.scored publish path (RB-CORRIDOR-RESCORE-001).
 # Binary wheels exist for cryptography/azure-identity so no build toolchain is
 # required. --break-system-packages is needed on PEP 668 Debian Python.
-RUN pip3 install --no-cache-dir --break-system-packages --quiet --progress-bar off azure-servicebus azure-identity azure-storage-blob==12.30.1 cryptography pyyaml eth-account==0.13.7 PyJWT reportlab pyodbc defusedxml==0.7.1 asyncpg==0.30.0
+RUN pip3 install --no-cache-dir --break-system-packages --quiet --progress-bar off azure-servicebus azure-identity azure-storage-blob==12.30.1 cryptography pyyaml eth-account==0.13.7 PyJWT reportlab pyodbc defusedxml==0.7.1
 
 # Microsoft ODBC Driver for SQL Server — required by Scripts/korenet_mssql.py
 # (post-cutover Azure SQL lane used by CSRB funding and the eternal seal).

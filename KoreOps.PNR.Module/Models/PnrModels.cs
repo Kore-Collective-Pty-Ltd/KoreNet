@@ -84,6 +84,15 @@ public sealed class PnrShadowAttestationResult
 {
     public bool IsValid { get; init; }
     public IReadOnlyList<string> Failures { get; init; } = Array.Empty<string>();
+
+    /// <summary>Set when validity came from the quorum-gated drill bypass.</summary>
+    public bool DrillBypassApproved { get; init; }
+
+    /// <summary>Path of the verified SHADOW_RUN_EVIDENCE artifact, when used.</summary>
+    public string? EvidenceArtifactPath { get; init; }
+
+    /// <summary>runUtc of the verified evidence artifact, when used.</summary>
+    public string? EvidenceRunUtc { get; init; }
 }
 
 public sealed class PnrExecutionGateResult
