@@ -1,14 +1,14 @@
 runbookId: RB-KORENET-OMEGAFINAL-MIGRATION-001
 title: OmegaFinal Ledger Structure Migration
 version: "1.0.0"
-status: IMPLEMENTED
+status: BLOCKED
 risk: HIGH
 registration:
   registered: true
   executable: true
   disabledForExecution: false
   directExecutionSupported: true
-  implementationStatus: READY_IN_SOURCE
+  implementationStatus: BLOCKED_RETIRED_POSTGRES
   preparationApproved: true
   executionApproved: false
   blockedReason: >-

@@ -27,7 +27,7 @@ Account statements (multi-entry; no per-message UETR)::
 SWIFT network system messages (correlate by MIR/MUR)::
 
     POST /api/v1/inward/mt012      delivery notification
-    POST /api/v1/inward/mt019      abort notification (NAK â€” NOT delivered)
+    POST /api/v1/inward/mt019      abort notification (NAK — NOT delivered)
 
 Reads::
 

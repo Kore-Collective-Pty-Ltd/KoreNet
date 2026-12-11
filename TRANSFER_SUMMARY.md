@@ -22,7 +22,7 @@ Transfer 10 ETH from crypto vault to address `0x549eb9AA5A732AafA8f434A33fE8ca21
 - **Lines**: 324 lines of code
 
 ### Network Configuration
-- **RPC Endpoint**: `https://mainnet.infura.io/v3/207a63ba328247f28dc1183d2ee8f927`
+- **RPC Endpoint**: `https://mainnet.infura.io/v3/REDACTED_ROTATE`
 - **Network**: Ethereum Mainnet
 - **Chain ID**: 1 (0x1)
 

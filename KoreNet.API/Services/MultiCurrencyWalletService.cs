@@ -7,6 +7,8 @@ using System.Threading.Tasks;
 using Microsoft.Extensions.Logging;
 using global::Common.Fabric.Audit;
 using global::Common.Fabric.Services;
+using KoreNet.API.Controllers;
+using KoreNet.API.Handlers;
 
 namespace KoreNet.API.Services
 {
@@ -21,7 +23,7 @@ namespace KoreNet.API.Services
         private readonly ILogger<MultiCurrencyWalletService> _logger;
         private readonly IKoreIdService _koreIdService;
         private readonly IAuditTrail _auditTrail;
-        private readonly IVaultIntegrationService _vaultService;
+        private readonly IVaultHandler _vaultHandler;
 
         private static readonly string[] SupportedCurrencies = new[]
         {
@@ -32,12 +34,12 @@ namespace KoreNet.API.Services
             ILogger<MultiCurrencyWalletService> logger,
             IKoreIdService koreIdService,
             IAuditTrail auditTrail,
-            IVaultIntegrationService vaultService)
+            IVaultHandler vaultHandler)
         {
             _logger = logger;
             _koreIdService = koreIdService;
             _auditTrail = auditTrail;
-            _vaultService = vaultService;
+            _vaultHandler = vaultHandler;
         }
 
         [SuppressMessage("Security", "CA2254:Template should be a static expression", Justification = "Using structured logging with parameterized values prevents log injection")]
@@ -71,19 +73,34 @@ namespace KoreNet.API.Services
             {
                 foreach (var currency in validCurrencies)
                 {
-                    var vaultType = GetVaultType(currency);
-                    var initialBalance = GetInitialBalance(currency);
-
-                    var vaultKoreId = _koreIdService.GenerateVaultKoreId();
+                    var vaultName = $"{walletId}-{currency}";
+                    var (vaultId, alreadyExisted) = await _vaultHandler.CreateVaultAsync(
+                        new CreateVaultGenericRequest
+                        {
+                            VaultName = vaultName,
+                            Currency = currency,
+                            VaultType = "Operational",
+                            Capacity = 0,
+                            AuthorizedSigners = new[] { userId },
+                            EscrowEnabled = false,
+                            LedgerSyncEnabled = true,
+                            ProductionMode = true
+                        },
+                        userId);
 
                     createdVaults.Add(new CurrencyVault
                     {
                         Currency = currency,
-                        VaultId = vaultKoreId,
-                        VaultKoreId = vaultKoreId,
-                        Balance = initialBalance,
-                        VaultType = vaultType
+                        VaultId = vaultId,
+                        VaultKoreId = vaultId,
+                        Balance = 0m,
+                        VaultType = "Operational"
                     });
+
+                    if (alreadyExisted)
+                    {
+                        _logger.LogInformation("Reused existing vault {VaultId} for wallet {WalletId} currency {Currency}", vaultId, walletId, currency);
+                    }
                 }
 
                 await _auditTrail.LogAsync("MULTI_CURRENCY_WALLET_CREATED", new
@@ -123,17 +140,9 @@ namespace KoreNet.API.Services
             {
                 try
                 {
-                    var vaultKoreId = $"{walletId}:{currency}";
-                    var opResult = await _vaultService.ExecuteVaultOperationAsync(vaultKoreId, new VaultOperation
-                    {
-                        OperationType = "GET_BALANCE",
-                        Parameters = new Dictionary<string, object> { ["currency"] = currency },
-                        RequiredSecurityLevel = SecurityLevel.Basic
-                    });
-
-                    if (opResult.Success && opResult.Results.TryGetValue("balance", out var bal)
-                        && decimal.TryParse(bal?.ToString(), out var amount))
-                        balances[currency] = amount;
+                    var vaultName = $"{walletId}-{currency}";
+                    var balance = await _vaultHandler.GetBalanceAsync(vaultName);
+                    balances[currency] = Convert.ToDecimal(balance);
                 }
                 catch
                 {
@@ -149,30 +158,6 @@ namespace KoreNet.API.Services
             };
         }
 
-        private string GetVaultType(string currency)
-        {
-            return currency switch
-            {
-                "EUR" or "USD" or "ZAR" => "fiat_production",
-                "USDT" or "USDC" => "stablecoin_production",
-                "BTC" or "ETH" or "BNB" or "SOL" => "crypto_production",
-                _ => "production_user"
-            };
-        }
-
-        private decimal GetInitialBalance(string currency)
-        {
-            return currency switch
-            {
-                "EUR" or "USD" => 100.00m,
-                "ZAR" => 2000.00m,
-                "USDT" or "USDC" => 50.00m,
-                "BTC" => 0.001m,
-                "ETH" => 0.01m,
-                "BNB" or "SOL" => 0.1m,
-                _ => 0.00m
-            };
-        }
     }
 
     public class WalletCreationResult

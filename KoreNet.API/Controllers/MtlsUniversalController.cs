@@ -10,7 +10,11 @@ namespace KoreNet.API.Controllers
 {
     [ApiController]
     [Route("api/v1/auth")]
-    [AllowAnonymous]
+    // This endpoint asserts authenticated=true / superadmin permissions from
+    // caller-supplied claims without performing any verification — it must never
+    // be reachable anonymously. TODO(owner): replace with real mTLS/cert
+    // validation or remove the stub.
+    [Authorize]
     public class MtlsUniversalController : ControllerBase
     {
         private readonly ILogger<MtlsUniversalController> _logger;

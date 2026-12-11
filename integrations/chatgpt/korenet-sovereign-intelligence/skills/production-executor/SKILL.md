@@ -4,7 +4,7 @@ description: Use live KoreNet production executor readiness, exact-scope authori
 ---
 
 # Production executor
-This plugin targets production, not a simulated development environment. Authentication to the Entra edge is distinct from permission to mutate production resources. Call executor.requirements and executor.readiness first. The latter connects to the actual Bob mTLS ingress and requests bob_getOperationsReadiness only. Its response proves at most Bob-reported transport and executable registry readiness; it does not establish the caller's execution entitlement, PNR approval, or independent certification.
+This plugin targets production, not a simulated development environment. Authentication to the Entra-protected Sovereign Gateway is distinct from permission to mutate production resources. Call executor.requirements and executor.readiness first. The latter connects to the actual Bob mTLS ingress and requests bob_getOperationsReadiness only. Its response proves at most Bob-reported transport and executable registry readiness; it does not establish the caller's execution entitlement, PNR approval, or independent certification.
 
 ## Dedicated provisioning
 The authorized platform operator must provision a distinct gateway-owned client certificate/key and trusted server CA via approved custody and restrict its access to the readiness interface before enabling KORENET_BOB_READ_ENABLED=true. Configure KORENET_BOB_READ_CERT_FILE, KORENET_BOB_READ_KEY_FILE and KORENET_BOB_READ_CA_FILE as file references. Never send their contents to ChatGPT, include in archives, borrow Bob's downstream identity or bypass mTLS with an internal HTTP endpoint. No credentials or live grants are supplied by this skill.
