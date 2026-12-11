@@ -4,7 +4,7 @@ image:
   pullPolicy: Always
   # 7.7.7 is a stale/broken korenet-api build; 20260429-live1 is the verified-good
   # tag the healthy korenet-api siblings (treasury-sa) run.
-  tag: "20261210-oraclefix1"
+  tag: "20261210-oraclefix2"
 nameOverride: ''
 fullnameOverride: ''
 serviceAccount:

@@ -1,7 +1,7 @@
 replicaCount: 1
 image:
   repository: korenetsacr.azurecr.io/korenet-api
-  tag: "20261210-oraclefix1"
+  tag: "20261210-oraclefix2"
   pullPolicy: Always
 serviceAccount:
   create: false
