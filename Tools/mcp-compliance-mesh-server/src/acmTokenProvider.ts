@@ -1,17 +1,29 @@
+import { readFile } from 'node:fs/promises';
+
 export type AcmTokenProviderOptions = {
   explicitBearer?: string;
   issuanceUrl: string;
   subject: string;
   audience: string;
   timeoutMs: number;
+  /** Projected ServiceAccount token (audience jwt-issuance) proving this caller to the issuer. */
+  callerTokenFile: string;
 };
 
 export async function getAcmBearerToken(options: AcmTokenProviderOptions): Promise<string> {
   if (options.explicitBearer) return options.explicitBearer;
 
+  let callerToken: string;
+  try {
+    callerToken = (await readFile(options.callerTokenFile, 'utf8')).trim();
+  } catch (err) {
+    throw new Error(`JWT issuance caller token unreadable at ${options.callerTokenFile}: ${err instanceof Error ? err.message : String(err)}`);
+  }
+  if (!callerToken) throw new Error(`JWT issuance caller token empty at ${options.callerTokenFile}`);
+
   const response = await fetch(`${options.issuanceUrl.replace(/\/+$/, '')}/auth/token`, {
     method: 'POST',
-    headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+    headers: { 'Content-Type': 'application/json', Accept: 'application/json', Authorization: `Bearer ${callerToken}` },
     body: JSON.stringify({
       subject: options.subject,
       role: 'assist',

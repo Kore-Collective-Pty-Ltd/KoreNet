@@ -1,0 +1,77 @@
+{
+  "correlationId": "11f42ce6-0eb7-4cec-9e95-dc03e1203a0f",
+  "phase": "phase-0-preflight",
+  "recordedUtc": "2026-12-04T20:58:57Z",
+  "pnr": {
+    "endpoint": "https://pnr.korenet.cloud/api/v1/pnr/go-live/status",
+    "state": 1,
+    "stateMeaning": "Armed",
+    "killSwitchArmed": false,
+    "shadowAttestationValid": true,
+    "reachable": true
+  },
+  "killSwitch": {
+    "liveStateFile": "korenet/koreops-pnr golive-state.json",
+    "GoLiveArmed": true,
+    "KillSwitchArmed": false,
+    "clusterEnvScan": "7532 pods, no KILL_SWITCH=true; koreops-pnr PNR_KILL_SWITCH_ARMED=true is a stale env default overridden by state file"
+  },
+  "inventory": {
+    "path": "config/fleet/shadow-mode-inventory-20261203.yaml",
+    "manifestsTotal": 71,
+    "classA": 42,
+    "classB": 21,
+    "drift": "none \u2014 disk set == inventory set"
+  },
+  "classBManifestHashes": {
+    ".github/agents/ananzi.agent.md": "56928c7ff36e3b49bddd24edc4f299067b8d8b648130e6f48943c7fa902c4a03",
+    ".github/agents/autonomous-operator.agent.md": "d922946219805ca0c662480058ab6d99cc66f2b226bbc0df225197cea9c579b5",
+    ".github/agents/benjii-prime.agent.md": "6511a8b8ec0b0432a5682390f59631875d7d525736b268b68977b6e68c8986f6",
+    ".github/agents/bob-the-builder.agent.md": "512c9704829bc350c89d610e5fe2cdb4c0ddbe65c4b02afe1c6650d6b10dd090",
+    ".github/agents/bryan-fury.agent.md": "da757985b1254586800ef07110ab12a55fdf07080b06e6b9cad9a225f0168f8a",
+    ".github/agents/builder-agent.agent.md": "15be35a4a4729d396e04a4c6a5149ede7d891e6ba415c4b3f2c9abf4e2960b0d",
+    ".github/agents/captain-benton.agent.md": "f840a237a3eb9bb8a2610e4e137318e5617cef511dca139e808bd65be9040cd7",
+    ".github/agents/copilot-prime.agent.md": "fb9dcbc672553ec99e1e1fb2e0a02a43ff8ebcf5a9aadea7f5bc492bafad98b3",
+    ".github/agents/deployer-agent.agent.md": "4ea141d0ee16483467310ef3ee46d4c675927df0158c43548658a337bb1e0068",
+    ".github/agents/hardkore-team.agent.md": "439476d1cc84b3247c7b72299bf668f7a14f8620083ad9933abf18cbb920d974",
+    ".github/agents/hydration-agent.agent.md": "029db484aeabb3434927172bfa0841ab00b320e1988d1106140d40d7b68a593b",
+    ".github/agents/invisible-force.agent.md": "94120761fc9203bbb47c967053be7db55ef7defe5eda092cd5d5840c8378cb70",
+    ".github/agents/korehq.agent.md": "ea25e967b202a99f43fce2ba40219b0b186cd223e214d76b06b2685f363c8955",
+    ".github/agents/koremesh.agent.md": "a200029b07fb554e4bd294cac8874bfbfb93af010788d550f36b714ca7750d1d",
+    ".github/agents/livinci-codex.agent.md": "612face38b4ecf412b5da1106f97bceadd9024b1a685d0a880cd609b602ad1f0",
+    ".github/agents/orchestrator.agent.md": "45be08d303a628a4ae0a95e4b49124f70d102e2e95d03f5950fa017766bebe8f",
+    ".github/agents/quantum-satellite-mesh.agent.md": "5be13ff41b6511df1d75ede9a16541c238169a53bb937e98db5236e210623ade",
+    ".github/agents/sentinel.agent.md": "5fe6a0709ad8326733f716929eda4545903b2d82e6c19a5be1358f89873cc4d4",
+    ".github/agents/sovereign-cloud.agent.md": "7ef9e6879155fb6bcc559073dfb4285780560039ede23682ad5acd58d50f5448",
+    ".github/agents/the-dominatrix.agent.md": "419732dafd38f78c7760843bdfc39f71332adab8ed7fb79fb4d3cc74d3634943",
+    ".github/agents/worker-swarm.agent.md": "fac92873810a75d6c58406bb2dd622aa89a7e47c0352209d6e11eccef3100803"
+  },
+  "configSurfaces": {
+    "orchestration-agents.option3.yaml": "ecbcb776e952e470e3423a35b32a0ce1e12e4b8c8a647e6202e03899c3689444",
+    "agent-runtime-contract.v1.yaml": "601a7f09b12aaa128b06c4c2965764ba6a1a850b1a1bbcbe5bb3a46fde32dad9",
+    "benjii-prime-fleet-inheritance.option3.yaml": "bec1de465f8e60f811188a029412925ce47478687962bd6da1eeabb241416eb9"
+  },
+  "lickSurfaces": {
+    "Tools/mcp-sovereign-gateway-server": true,
+    "Tools/mcp-treasury-ops-server": true,
+    "Tools/mcp-sovereign-signing-server": true,
+    "Tools/mcp-korevaults-server": true,
+    "Tools/mcp-koreoracle-server": true,
+    "Tools/mcp-golive-server": true,
+    "Tools/mcp-graph-server": true,
+    "Tools/kalef-mcp-lick-bridge": true
+  },
+  "quorum": {
+    "requestId": "QUORUM-RB-FLEET-AUTONOMOUS-ARMING-001",
+    "signatures": [
+      "zaheer",
+      "millicent",
+      "buddy"
+    ],
+    "status": "QUORUM_REACHED",
+    "authorityRecord": "docs/runbooks/registration/QUORUM_REQUEST_RB-FLEET-AUTONOMOUS-ARMING-001.json"
+  },
+  "confirmationPhrase": "CONFIRM RUNBOOK EXECUTION: RB-FLEET-AUTONOMOUS-ARMING-001",
+  "shadowEvidence": "docs/runbooks/evidence/SHADOW_RUN_EVIDENCE_RB-MASTER-SOVEREIGN-ARMED-V1_20261203T112633Z.json",
+  "gateDecision": "ALLOWED"
+}

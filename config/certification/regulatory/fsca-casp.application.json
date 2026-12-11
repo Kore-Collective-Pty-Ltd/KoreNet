@@ -1,0 +1,22 @@
+{
+  "schema": "korenet.regulatory-application-evidence/v1",
+  "applicationId": "FSCA-CASP-LICENCE-KORE-COLLECTIVE",
+  "authority": "FINANCIAL_SECTOR_CONDUCT_AUTHORITY",
+  "instrument": "FAIS_CASP_LICENCE",
+  "entity": "Kore Collective Pty Ltd",
+  "country": "ZA",
+  "governingManifest": "config/payments/manifests/kore-za-samos-iso20022-dlt-prod-003.json",
+  "document": "docs/bank-onboarding/fsca-casp-licence-application-za.md",
+  "feedsGates": ["GATE-DLT-NETWORK-ALLOWLIST-FINALITY"],
+  "manifestSections": ["dlt", "customerDueDiligencePolicy", "securityAndCompliance"],
+  "state": "PREPARED_NOT_SUBMITTED",
+  "preparedAt": "2026-11-21",
+  "submittedAt": null,
+  "authorityReference": null,
+  "licenceNumber": null,
+  "required": false,
+  "requiredWhen": "DLT_OR_CUSTODY_SERVICES_OFFERED_TO_CLIENTS",
+  "blockingEnablement": false,
+  "blockingCondition": "REQUIRED_BEFORE_CLIENT_FACING_DLT_SERVICES",
+  "secretsInRecordProhibited": true
+}

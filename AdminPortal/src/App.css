@@ -1163,3 +1163,28 @@
     text-align: left;
   }
 }
+
+
+.portal-menu { display: flex; flex: 1; flex-direction: column; min-height: 0; }
+.nav-mobile-toggle { display: none; }
+.portal-skip-link { position: absolute; top: .5rem; left: .5rem; z-index: 1000; transform: translateY(-200%); padding: .6rem .9rem; background: #fff; color: #10203c; border-radius: .4rem; }
+.portal-skip-link:focus { transform: none; }
+.admin-navigation :focus-visible { outline: 2px solid #f7ce69; outline-offset: 2px; }
+@media (max-width: 768px) {
+  .admin-navigation:not(.nav-expanded) .portal-menu { display: none; }
+  .nav-mobile-toggle { display: inline-block; margin-left: auto; padding: .55rem .8rem; border: 1px solid #55657a; border-radius: .4rem; background: #151d32; color: #fff; }
+  .admin-main-content { min-width: 0; padding: 1rem; }
+}
+
+.metric-card-link { color: inherit; text-decoration: none; }
+.metric-card-link:hover, .grid-detail-card:focus-within { outline: 1px solid #8cc8ff; }
+.grid-detail-card { position: relative; }
+.grid-detail-trigger { border: 0; background: transparent; color: inherit; padding: 0; font: inherit; font-weight: 700; text-align: left; cursor: pointer; text-decoration: underline; text-underline-offset: 3px; }
+.grid-detail-trigger::after { content: ""; position: absolute; inset: 0; }
+.grid-detail-dialog { width: min(32rem, calc(100% - 2rem)); max-height: 85vh; margin: auto; padding: 1.25rem; border: 1px solid #4a6080; border-radius: .75rem; background: #111c30; color: #edf3ff; }
+.grid-detail-dialog::backdrop { background: #080c18bb; }
+.grid-detail-dialog header { display: flex; align-items: flex-start; justify-content: space-between; gap: 1rem; }
+.grid-detail-dialog button { color: #d2e9ff; background: #243651; border: 1px solid #5275a6; border-radius: .4rem; padding: .5rem .75rem; cursor: pointer; }
+.grid-detail-dialog dl > div { display: grid; grid-template-columns: minmax(6rem, 1fr) 2fr; padding: .6rem 0; gap: .75rem; border-bottom: 1px solid #374863; }
+.grid-detail-dialog dt { color: #adbed9; }
+.grid-detail-dialog dd { margin: 0; overflow-wrap: anywhere; }

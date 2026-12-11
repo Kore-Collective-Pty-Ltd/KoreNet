@@ -58,6 +58,13 @@ public interface IEndStateService
     /// <summary>What backs the evidence store (e.g. "mssql:omega_endstate", "memory-session").</summary>
     string PersistenceMode { get; }
 
+    /// <summary>
+    /// Provenance of the most recent runtime-integration measurements
+    /// (api/events/permissions/deployment per criterion) for operational
+    /// diagnosis. Empty until the first collection.
+    /// </summary>
+    IReadOnlyDictionary<string, string> LastIntegrationSources { get; }
+
     IReadOnlyList<OmegaCatalogueEntry> GetCatalogue();
     Task<OmegaConvergenceReport> GetConvergenceAsync(CancellationToken cancellationToken = default);
     Task<IReadOnlyList<OmegaRemediationItem>> GetRemediationQueueAsync(CancellationToken cancellationToken = default);

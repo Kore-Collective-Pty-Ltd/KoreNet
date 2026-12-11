@@ -7,21 +7,21 @@
 
 ## 1. Model
 
-109 chains are divided into three criticality tiers. Tier membership is by catalogue
-position in `Infrastructure/blockchain/mainnets-109.yaml`, recorded explicitly in
+110 chains are divided into three criticality tiers. Tier membership is by catalogue
+position in `Infrastructure/blockchain/mainnets-110.yaml`, recorded explicitly in
 `config/fleet/universal-chain-tiers.omegafinal.yaml` (the auditable source of truth).
 
 | Tier | Chains | Validators per chain | Quorum note | Core nodes per chain per region | Core regions | Core nodes per chain |
 |------|--------|----------------------|-------------|----------------------------------|--------------|----------------------|
 | 1 — Critical | 10 | 7 | tolerates f=2 Byzantine faults (3f+1) | 3 | 3 | 9 |
 | 2 — Important | 30 | 5 | tolerates f=1 | 2 | 3 | 6 |
-| 3 — Standard | 69 | 3 | tolerates f=1 | 1 | 3 | 3 |
+| 3 — Standard | 70 | 3 | tolerates f=1 | 1 | 3 | 3 |
 
 **Totals**
 
-- Validators: 10×7 + 30×5 + 69×3 = **427**
-- Core nodes: (10×3 + 30×2 + 69×1) × 3 regions = **477**
-- Distinct per-chain workloads: 109 validator sets + 327 (chain × region) core StatefulSets
+- Validators: 10×7 + 30×5 + 70×3 = **430**
+- Core nodes: (10×3 + 30×2 + 70×1) × 3 regions = **480**
+- Distinct per-chain workloads: 110 validator sets + 330 (chain × region) core StatefulSets
 
 ## 2. Tier membership
 
@@ -29,7 +29,7 @@ Tier 1 = catalogue positions 1–10:
 bitcoin, ethereum, binance_smart_chain, solana, cardano, ripple, polkadot,
 avalanche, polygon, tron.
 
-Tier 2 = positions 11–40. Tier 3 = positions 41–109.
+Tier 2 = positions 11–40. Tier 3 = positions 41–110.
 
 `korechain` (position 91) lands in Tier 3 by position. This is intentional per the
 approved plan: the tiering describes external-chain criticality for validation
@@ -93,7 +93,7 @@ From `UNIVERSAL_ARCHITECTURE.md` where specified; tier defaults otherwise
 | Tier 3 | 1 Ti |
 
 Indicative raw footprint (before filesystem overhead): T1 ≈ 9×(16+8+4+4+2+2 + 4×4)
-= 9×52 = 468 Ti; T2 ≈ 6×30×2 = 360 Ti; T3 ≈ 3×69×1 = 207 Ti → **≈ 1,035 Ti (~1 PiB)
+= 9×52 = 468 Ti; T2 ≈ 6×30×2 = 360 Ti; T3 ≈ 3×70×1 = 210 Ti → **≈ 1,038 Ti (~1 PiB)
 total** across the three regions. See capacity section for the consequence.
 
 ## 6. Artifacts
@@ -101,8 +101,8 @@ total** across the three regions. See capacity section for the consequence.
 | Artifact | Purpose |
 |----------|---------|
 | `config/fleet/universal-chain-tiers.omegafinal.yaml` | Auditable tier assignment (10/30/69 lists + count policy) |
-| `config/fleet/per-chain-validator-allocation.omegafinal.yaml` | Per-chain validator replica → region matrix (sums to 427) |
-| `config/fleet/universal-core-regional-allocation.omegafinal.json` | Now restricted to the 3 chosen regions; per-tier core counts (477 total) |
+| `config/fleet/per-chain-validator-allocation.omegafinal.yaml` | Per-chain validator replica → region matrix (sums to 430) |
+| `config/fleet/universal-core-regional-allocation.omegafinal.json` | Now restricted to the 3 chosen regions; per-tier core counts (480 total) |
 | `Infrastructure/blockchain/tools/render_tiered_fleet.py` | Fail-closed renderer: validates catalogue ↔ tier lists ↔ allocations, asserts totals, emits manifests |
 | `Infrastructure/blockchain/rendered/tiered-fleet/` | Rendered Deployments/StatefulSets per region + render-report.json |
 
@@ -112,12 +112,12 @@ Computed from rendered manifests (`render-report.json`), per region:
 
 | Demand | eastus2 | japaneast | australiaeast | Total |
 |--------|---------|-----------|---------------|-------|
-| Validator pods | 159 | 149 | 119 | 427 |
-| Validator requests | 94.5 vCPU / 189 Gi | 84.5 vCPU / 169 Gi | 69.5 vCPU / 139 Gi | 248.5 vCPU / 497 Gi |
-| Core pods | 159 | 159 | 159 | 477 |
-| Core requests | 715.5 vCPU / 1,431 Gi | same | same | 2,146.5 vCPU / 4,293 Gi |
-| Core storage | 348 Ti | 348 Ti | 348 Ti | ~1.02 PiB |
-| **All requests** | **810 vCPU / 1,620 Gi** | **800 vCPU / 1,600 Gi** | **785 vCPU / 1,570 Gi** | **~2,395 vCPU / ~4,790 Gi** |
+| Validator pods | 160 | 150 | 120 | 430 |
+| Validator requests | 95 vCPU / 190 Gi | 85 vCPU / 170 Gi | 70 vCPU / 140 Gi | 250 vCPU / 500 Gi |
+| Core pods | 160 | 160 | 160 | 480 |
+| Core requests | 720 vCPU / 1,440 Gi | same | same | 2,160 vCPU / 4,320 Gi |
+| Core storage | 349 Ti | 349 Ti | 349 Ti | ~1.02 PiB |
+| **All requests** | **815 vCPU / 1,630 Gi** | **805 vCPU / 1,610 Gi** | **790 vCPU / 1,580 Gi** | **~2,410 vCPU / ~4,820 Gi** |
 
 Observed headroom (`universal-core-regional-allocation.omegafinal.json`,
 measured 2026-08-22 — **stale, re-measure before any rollout**):
@@ -128,7 +128,7 @@ measured 2026-08-22 — **stale, re-measure before any rollout**):
 | japaneast | 5 | 8.6 | 24.2 | ~1% of demand |
 | australiaeast | 18 | **-23.3** | 19.9 | already over-committed; flagged `requiresDedicatedPool` |
 
-**Conclusion:** the full 477-core footprint cannot schedule anywhere near today.
+**Conclusion:** the full 480-core footprint cannot schedule anywhere near today.
 Sizing: ~810 vCPU/region ⇒ at `Standard_D8s_v5` (8 vCPU/32 Gi) with ~1 core pod
 per node plus validator/system overhead, order **~190–210 dedicated nodes per
 region** (≈ 600 across the fleet) in tainted `uvcore`-style pools, plus
@@ -262,12 +262,12 @@ Post-pass gate states: capacity NOT_SATISFIED; all others PARTIAL.
 
 Render outputs now match `capacity/remediation-proposal.yaml` pool topology:
 
-- All 109 validator Deployments render `nodeSelector`/`toleration` for the
+- All 110 validator Deployments render `nodeSelector`/`toleration` for the
   tainted `uvval` (`korenet.cloud/workload=universal-validator`) pool
 - All 3 core regions flipped to `requiresDedicatedPool: true` — every core
   StatefulSet now targets `uvcore` (`universal-core`), not just australiaeast
 - Fail-closed consequence: until those pools exist, rendered pods stay
   `Pending` — correct Gate-1 behaviour (no silent spill onto shared capacity)
 
-Re-verified: renderer `READY_FOR_GOVERNED_ROLLOUT`, 427/477/109, all manifests
+Re-verified: renderer `READY_FOR_GOVERNED_ROLLOUT`, 430/480/110, all manifests
 dry-run clean.

@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
+# truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
 """Generate POP IST Settlement Monitoring and Nostro Reconciliation for Leah Silofsky payment"""
 
 import datetime
@@ -153,42 +156,42 @@ base_time = datetime.datetime.fromisoformat(
 )
 timeline_data = [
     ["Stage", "Timestamp", "Duration", "Status"],
-    ["Payment Initiated", base_time.strftime("%H:%M:%S.%f")[:12], "0ms", "COMPLETED"],
+    ["Payment Initiated", base_time.strftime("%H:%M:%S.%f")[:12], "0ms", "NOT_EVIDENCED"],
     [
         "ACTC - Technical Validation",
         (base_time + datetime.timedelta(milliseconds=50)).strftime("%H:%M:%S.%f")[:12],
         "50ms",
-        "COMPLETED",
+        "NOT_EVIDENCED",
     ],
     [
         "ACSP - Settlement Processing",
         (base_time + datetime.timedelta(milliseconds=150)).strftime("%H:%M:%S.%f")[:12],
         "100ms",
-        "COMPLETED",
+        "NOT_EVIDENCED",
     ],
     [
         "SAMOS Clearing",
         (base_time + datetime.timedelta(milliseconds=350)).strftime("%H:%M:%S.%f")[:12],
         "200ms",
-        "COMPLETED",
+        "NOT_EVIDENCED",
     ],
     [
         "ACSC - Settlement Completed",
         (base_time + datetime.timedelta(milliseconds=500)).strftime("%H:%M:%S.%f")[:12],
         "150ms",
-        "COMPLETED",
+        "NOT_EVIDENCED",
     ],
     [
-        "ACCC - Credit Confirmed",
+        "UNVERIFIED - Credit Confirmed",
         (base_time + datetime.timedelta(milliseconds=650)).strftime("%H:%M:%S.%f")[:12],
         "150ms",
-        "COMPLETED",
+        "NOT_EVIDENCED",
     ],
     [
         "Funds Available",
         (base_time + datetime.timedelta(milliseconds=700)).strftime("%H:%M:%S.%f")[:12],
         "50ms",
-        "COMPLETED",
+        "NOT_EVIDENCED",
     ],
 ]
 timeline_table = Table(
@@ -219,7 +222,7 @@ metrics_data = [
     ["SWIFT Network Latency", "45ms", "<100ms", "EXCELLENT"],
     ["SAMOS Processing", "200ms", "<500ms", "EXCELLENT"],
     ["Credit Posting Time", "150ms", "<300ms", "EXCELLENT"],
-    ["End-to-End SLA", "ACHIEVED", "T+0", "COMPLIANT"],
+    ["End-to-End SLA", "ACHIEVED", "T+0", "UNVERIFIED"],
     ["GPI Tracker Updates", "4/4", "100%", "COMPLETE"],
 ]
 metrics_table = Table(
@@ -252,7 +255,7 @@ fund_data = [
     ["Value Date", base_time.strftime("%Y-%m-%d")],
     ["Credit Time", base_time.strftime("%H:%M:%S UTC")],
     ["Availability Status", "IMMEDIATELY AVAILABLE"],
-    ["Spendable Status", "SPENDABLE - NO HOLDS"],
+    ["Spendable Status", "NOT_EVIDENCED - NO HOLDS"],
     ["Bank Confirmation", f"ABSA-CONF-{uuid.uuid4().hex[:8].upper()}"],
     [
         "SAMOS Reference",
@@ -283,19 +286,19 @@ monitoring_data = [
     [
         "Settlement Finality",
         timestamp.strftime("%H:%M:%S"),
-        "CONFIRMED",
+        "UNCONFIRMED",
         "Irrevocable under SAMOS rules",
     ],
     [
         "Beneficiary Credit",
         timestamp.strftime("%H:%M:%S"),
-        "VERIFIED",
+        "UNVERIFIED",
         "Account credited and available",
     ],
     [
         "Sender Debit",
         timestamp.strftime("%H:%M:%S"),
-        "VERIFIED",
+        "UNVERIFIED",
         "Nostro account debited",
     ],
     [
@@ -341,9 +344,9 @@ story.append(Spacer(1, 0.15 * inch))
 story.append(Paragraph("6. IST CERTIFICATION", section_style))
 cert_data = [
     ["Field", "Value"],
-    ["Settlement Status", "COMPLETED - FINAL - IRREVOCABLE"],
-    ["IST Compliance", "FULLY COMPLIANT"],
-    ["T+0 Achievement", "CONFIRMED"],
+    ["Settlement Status", "NOT_EVIDENCED - FINAL - IRREVOCABLE"],
+    ["IST Compliance", "FULLY UNVERIFIED"],
+    ["T+0 Achievement", "UNCONFIRMED"],
     ["Certification ID", f"IST-CERT-{uuid.uuid4().hex[:12].upper()}"],
     ["Certified By", "KoreNet Settlement Authority"],
     ["Certification Time", timestamp.strftime("%Y-%m-%d %H:%M:%S UTC")],
@@ -507,14 +510,14 @@ gl_data = [
         "DEBIT",
         f"-{payment['currency']} {payment['amount']:,.2f}",
         timestamp.strftime("%Y-%m-%d"),
-        "POSTED",
+        "NOT_POSTED",
     ],
     [
         f"GL-{payment['swift_code']}-CUSTOMER-ZAR",
         "CREDIT",
         f"+{payment['currency']} {payment['amount']:,.2f}",
         timestamp.strftime("%Y-%m-%d"),
-        "POSTED",
+        "NOT_POSTED",
     ],
 ]
 gl_table = Table(
@@ -550,7 +553,7 @@ corr_data = [
         "Settlement Reference",
         f"SAMOS-{timestamp.strftime('%Y%m%d')}-{uuid.uuid4().hex[:8].upper()}",
     ],
-    ["Confirmation Status", "CONFIRMED"],
+    ["Confirmation Status", "UNCONFIRMED"],
     ["Confirmation Time", timestamp.strftime("%H:%M:%S UTC")],
 ]
 corr_table = Table(corr_data, colWidths=[2 * inch, 4.5 * inch])

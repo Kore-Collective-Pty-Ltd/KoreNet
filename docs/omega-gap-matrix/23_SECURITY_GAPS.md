@@ -2,7 +2,7 @@
 
 Authorization, secrets, key management, PKI, zero trust and post-quantum
 
-**Generated:** 2026-09-13T02:35:05Z  
+**Generated:** 2026-12-06T05:36:30Z  
 **Method:** brownfield assessment. Every statement below is traceable to a repository path or a measured value recorded in `Scripts/omega_gap_matrix/`.  
 **Runtime verification:** not performed by this assessment. `deployable` means a deployment artifact exists, never that a service is running correctly.
 
@@ -72,14 +72,14 @@ host a CA key.
 |---|---|---|---|---|---|
 | G-P0-014 — Tenant welcome packs with credentials were downloadable without authentication | **P0** | PARTIAL | 0 | REPAIR | HUMAN |
 | G-P0-001 — Class-level [AllowAnonymous] on 79 API controllers, including bank, ledger and credit surfaces | **P0** | PARTIAL | 1 | REPAIR | ENGINEERING |
-| G-P0-002 — Production JWT signing secret carried as plaintext env on live workloads | **P0** | OPEN | 1 | REPAIR | OPERATOR |
+| G-P0-002 — Production JWT signing secret carried as plaintext env on live workloads | **P0** | PARTIAL | 1 | REPAIR | OPERATOR |
 | G-P0-011 — No reachable issuing CA — the SuperAdmin Universal CA private key is not in the estate | **P0** | PARTIAL | 1 | EXTEND | HUMAN |
-| G-P0-012 — Key Vault audit logging absent on all 21 vaults | **P0** | OPEN | 1 | CREATE | OPERATOR |
+| G-P0-012 — Key Vault audit logging absent on all 21 vaults | **P0** | CLOSED | 1 | CREATE | OPERATOR |
 | G-P0-013 — Leaked ops token still live under three unrotated key names | **P0** | OPEN | 1 | REPAIR | OPERATOR |
 | G-P0-015 — Committed private keys and credential material remain compromised in pushed history | **P0** | PARTIAL | 1 | REPAIR | HUMAN |
-| G-P1-017 — Kubernetes secret projection rides an over-privileged shared identity | **P1** | OPEN | 1 | REPAIR | OPERATOR |
+| G-P1-017 — Kubernetes secret projection rides an over-privileged shared identity | **P1** | PARTIAL | 1 | REPAIR | OPERATOR |
 | G-P1-010 — HSM signing path is provisioned as IaC but never applied or wired | **P1** | OPEN | 3 | EXTEND | OPERATOR |
-| G-P2-001 — 17 families have no owning component directory | **P2** | OPEN | 3 | REFACTOR | ENGINEERING |
+| G-P2-001 — 15 families have no owning component directory (17 assessed; F28 and F57 gained owners since) | **P2** | PARTIAL | 3 | REFACTOR | ENGINEERING |
 | G-P2-008 — Drift detectors implemented; continuous operation remains unverified | **P2** | PARTIAL | 6 | CREATE | ENGINEERING |
 
 ## Detail
@@ -98,13 +98,14 @@ host a CA key.
 | Complexity | MEDIUM |
 | Closable by | HUMAN |
 
-**Claim.** GET /packs/{tenant_id}/download had no auth check and served a ZIP containing client_id, client_secret, an HS256 JWT secret, a minted bearer and a PFX passphrase. Log Analytics shows 74 successful downloads from 73 distinct external IPs in a 7-day window across 10 tenants including a live partner and a central bank. A session-scoped fix exists locally; it is not deployed.
+**Claim.** GET /packs/{tenant_id}/download had no auth check and served a ZIP containing client_id, client_secret, an HS256 JWT secret, a minted bearer and a PFX passphrase. Log Analytics shows 74 successful downloads from 73 distinct external IPs in a 7-day window across 10 tenants including a live partner and a central bank. Session-scoped fix deployed and verified 2026-12-03 (anonymous download → 404); credential rotation and counterparty notification remain.
 
 **Evidence.**
 
 - Recorded finding: portal-packs-unauth-credential-exposure (2026-08-11)
 - `korenet_portal/app/main.py`
 - The referenced exposure evidence directory is NOT present in this working tree — `evidence/` exists but contains no pack-download-exposure folder. The Log Analytics query is the reproducible source; the exported evidence must be re-located or re-exported before it can be relied on for the counterparty notification.
+- Verified deployed 2026-12-03: korenet-portal:77.7.64-m365 carries _require_pack_session (PR #6378); anonymous GET /packs/{absa,investec,sarb}/download → 404 and / → 200 on the korenet.cloud edge
 
 **Impact.** A leaked pack grants a full portal session as that tenant, reaching vault pairing, NCD issuance, settlements and secret rotation. An attacker could rotate the tenant's own secrets.
 
@@ -138,6 +139,9 @@ host a CA key.
 - KoreNet.API/Controllers/ApiCompatibilityController.cs, ApoController.cs, BankConnectorController.cs, BankOfAmericaController.cs, BankProxyController.cs, BofaTreasuryJournalStubController.cs, BondPortalController.cs, CoreLedgerDepositController.cs (class-level, sampled)
 - KoreNet.API/Controllers/SettlementReportingController.cs — previously anonymous, now [Authorize]
 - KoreNet.API/Controllers/InvestecOpenBankingController.cs — /auth + /payments previously anonymous
+- 2025-12-03 re-scan (ccf081fc7e): claim stale — only 8 class-level [AllowAnonymous] remained of 485 controller files; 5 remediated to Bearer/AgentApiKey (+VectorZulu tenant scheme); 3 retained as intentional self-authenticating webhooks (Linear HMAC, KoreBridge bearer, BounceBack LICK). Key mechanism: ZeroTrustMiddleware skips ALL validation on IAllowAnonymous endpoints. ANONYMOUS-ENDPOINT-POSTURE.md committed (validation item 2).
+- 2026-12-05: validation item 1 implemented — config/audit/class-level-anonymous-allowlist.json is now the machine-readable allow-list (3 self-authenticating receivers); FinancialControllerAuthorizationGuardTests.ClassLevelAllowAnonymousOnlyOnReviewedAllowList scans ALL controllers (not just financial names) and fails on any class-level [AllowAnonymous] outside the list; dedicated workflow controller-authz-guard.yml runs the guard on every PR/push touching Controllers. security_drift.py now strips // comments before attribute matching (BondPortalController/TransferExecutionController baseline entries were comment-induced false positives, removed).
+- Residual: live 401 probes pending next korenet-api deploy; MtlsUniversalController still a fabrication stub needing real mTLS or deletion (owner-flagged in code); OmegaVisibility vs Visibility are duplicate controllers on identical route (owner decision); method-level [AllowAnonymous] backlog ratcheted at 475 on financial controllers.
 
 **Impact.** An unauthenticated caller reaching a bank-connector or ledger-deposit surface is an uncontrolled financial execution path. The same shape already produced a chained anonymous-auth -> anonymous-payment defect on the Investec controller.
 
@@ -154,7 +158,7 @@ host a CA key.
 | | |
 |---|---|
 | Severity | **P0** |
-| State | OPEN |
+| State | PARTIAL |
 | Families | F11 KOREAUTH, F70 SECURITY, F72 KEY MANAGEMENT |
 | Brownfield mode | REPAIR |
 | Wave | 1 |
@@ -163,13 +167,15 @@ host a CA key.
 | Complexity | HIGH |
 | Closable by | OPERATOR |
 
-**Claim.** A single JWT signing literal is exposed as a plaintext env value on 15 workloads and duplicated across 36 Secret keys in 10+ namespaces. Reading a pod spec is sufficient to mint valid tokens for the production API.
+**Claim.** Live pod-spec exposure eliminated 2026-12-02: full-cluster sweep of deployments/statefulsets/daemonsets found zero plaintext JWT/signing-secret env literals; the only two residual literals (Sentinel__LickMasterSecret on sync-fleet-manifests initContainers of default/korenet-korenet-api + default/korenet-fastapi — dead env on a file-shuffle init, never consumed) were removed and both deployments rolled out clean. The documented default/korenet-api KORENET_JWT_SECRET drift is already gone (all secret envs now valueFrom). Remaining: credential ROTATION never executed — RB-KRN-JWT-SECRET-ROTATION-001 and RB-KRN-FLEET-SECRET-ROTATION-002 exist as gated runbooks with no evidence dir; previously-exposed values remain valid until rotation runs. 36 duplicated Secret keys across namespaces also unconsolidated.
 
 **Evidence.**
 
 - Recorded finding: CRITICAL-jwt-signing-secret-plaintext-and-duplicate-crons (measured 2026-08-14)
-- default/korenet-api carries KORENET_JWT_SECRET as plaintext env AND via korenet-secrets refs
+- Live sweep 2026-12-02 (kubectl get deploy/sts/ds -A -o json, env literal scan): 0 credential literals cluster-wide after initContainer rebind
 - korenet_infrastructure/api/app.py — KORENET_JWT_SECRET is the signing var
+- config/runbooks/RB-KRN-JWT-SECRET-ROTATION-001.yaml + RB-KRN-FLEET-SECRET-ROTATION-002.yaml — gated rotation runbooks, unexecuted (no deployments/sovereign_evidence/fleet_secret_rotation/)
+- Repo-side residual: prod-deploy.yaml/prod-statefulset.yaml checked-in exports still contain real AUTH_SESSION_SECRET literals (stale exports — no longer live); dev-compose files carry insecure defaults; drift-baseline security.txt ratchets all of them
 
 **Impact.** Authentication bypass for the production API. Secret-store indirection provides no protection while the same value is in the pod spec.
 
@@ -218,7 +224,7 @@ host a CA key.
 | | |
 |---|---|
 | Severity | **P0** |
-| State | OPEN |
+| State | CLOSED |
 | Families | F70 SECURITY, F72 KEY MANAGEMENT, F95 REPORTING, F13 KORECOMPLIANCE |
 | Brownfield mode | CREATE |
 | Wave | 1 |
@@ -227,11 +233,14 @@ host a CA key.
 | Complexity | LOW |
 | Closable by | OPERATOR |
 
-**Claim.** az monitor diagnostic-settings list returns [] for all 21 Key Vaults in the subscription, including koreconfigsa (746 secrets, bank credentials) and the six per-bank edge vaults. 55 Log Analytics workspaces exist; nothing was ever wired to them.
+**Claim.** RESOLVED 2026-12-03: the 2026-08-02 finding was stale — 21 of 27 vault/HSM resources already had korenet-keyvault-audit -> AzureDiagnostics -> workspace korenet-kv. The 7 genuinely uncovered resources (korenet-genesis-hsm, kv-cattle-prod, kv-nomfc-sdsbszmb, kv-nomfc-sbswszmb, kore-sovereign-seal + Managed HSMs mhsm-korenet-prod/mhsm-staging) now have AuditEvent diagnostic settings (HSMs reject AzurePolicyEvaluationDetails — AuditEvent only). Verified end-to-end: a SecretGet on korehubvault appears in AzureDiagnostics, and Scripts/verify_kv_audit_logging.py passes all 27 resources.
 
 **Evidence.**
 
 - Recorded finding: keyvault-audit-logging-absent (measured 2026-08-02)
+- infra/bicep/keyvault-diagnostics.bicep + modules — IaC declaration of the fleet convention (korenet-keyvault-audit -> korenet-kv workspace), idempotent upsert
+- Scripts/verify_kv_audit_logging.py — read-only gap checker, PASS 27/27 on 2026-12-03
+- Workspace query: AuditEvent SecretGet korehubvault 2026-12-03T01:31:44Z ResultSignature=OK; koreconfigsa emitting ~159k AuditEvents/hr
 
 **Impact.** The question 'which principal read this bank credential, and when' cannot be answered. Data-plane secret reads are not in the Activity Log. This blocks any evidence-based decision to narrow a vault role assignment and contradicts the estate's own auditability doctrine.
 
@@ -256,11 +265,13 @@ host a CA key.
 | Complexity | LOW |
 | Closable by | OPERATOR |
 
-**Claim.** The 64-char ops token that SENTINEL_BEARER was rotated away from was reused verbatim for JWT_BEARER (korenet-copilot), PnrEmergencyPayroll__ApiBearer (x3) and CRM_API_KEY (x2). SENTINEL_BEARER itself was rotated; the siblings were not.
+**Claim.** Re-verified live 2026-12-03 (hash comparison, values never printed): the leaked 64-char ops token (sha256 prefix f7b1286f5a16) is STILL LIVE in 10 locations — all four keys of pnr-ops-auth in korenet-copilot, plus PnrEmergencyPayroll__ApiBearer/CRM_API_KEY/SENTINEL_BEARER in default and korenet pnr-ops-auth, and korenet/koreconfigsa SENTINEL-BEARER. The recorded claim that SENTINEL_BEARER 'was rotated' is not borne out — what rotated was the differently-named sentinel-bearer-token keys in korenet-secrets. korenet-copilot/pnr-ops-auth/JWT_BEARER is still the opaque leaked token, NOT a JWT (default/ and korenet/ copies ARE valid HS256 JWTs iss=korenet.cloud aud=api.korenet.cloud). No existing rotation runbook covers pnr-ops-auth — RB-KRN-JWT-SECRET-ROTATION-001 and RB-KRN-FLEET-SECRET-ROTATION-002 keyPlans exclude these keys; no execution evidence exists.
 
 **Evidence.**
 
 - Recorded finding: pnr-ops-auth-leaked-token-shared-keys (verified by hash comparison 2026-08-02)
+- Live re-verification 2026-12-03: sha256-prefix matrix across pnr-ops-auth (x3 ns), koreconfigsa, jwt-bearer-token, korenet-secrets copies — f7b1286f5a16 in 10 locations
+- Consumers: KoreOps.PNR.Module PnrEmergencyPayrollPaymentRailExecutor.cs:70-74, PnrEmergencyPayrollCrmClient.cs:40-41, Security/PnrSentinelAuthAttribute.cs:19-23; 22 deployments consume pnr-ops-auth across default/korenet/korenet-copilot
 - _run_sovereign_stack.py — source literal scrubbed; value remains in git history
 
 **Impact.** The compromised token remains valid on the PNR/Sentinel ops auth path. Rotating one key name did not scrub the value.
@@ -269,8 +280,9 @@ host a CA key.
 
 **Done when.**
 
-- No two logical secrets share a value (hash comparison, values never printed)
-- Old token rejected on the PNR endpoint
+- No two logical secrets share a value (hash comparison, values never printed) — currently FAILS: f7b1286f5a16 shared across 10 live locations
+- Old token rejected on the PNR endpoint — unverified (read-only scope)
+- pnr-ops-auth covered by a rotation runbook keyPlan — currently FAILS: no runbook includes it
 
 ### G-P0-015 — Committed private keys and credential material remain compromised in pushed history
 
@@ -309,7 +321,7 @@ host a CA key.
 | | |
 |---|---|
 | Severity | **P1** |
-| State | OPEN |
+| State | PARTIAL |
 | Families | F70 SECURITY, F72 KEY MANAGEMENT, F11 KOREAUTH |
 | Brownfield mode | REPAIR |
 | Wave | 1 |
@@ -323,6 +335,8 @@ host a CA key.
 **Evidence.**
 
 - Recorded finding: standard-bank-rails-credential-state, 'Vault-access blast radius' (2026-08-02)
+- 2025-12-03 live re-verification: SP 19dc8c12-c0f4-4c8c-ba62-8e8f14e0d0f1 (korenet-deploy workload identity) still holds Secrets User bd5ea597-… AND Secrets Officer 056d7e9a-… at vault scope on koreconfigsa; the Officer grant is out-of-band (no IaC grants it). CSI projection identity azurekeyvaultsecretsprovider-akskoreneet holds read-only Secrets User only (correct role, vault-wide scope). 74 SecretProviderClasses / ~50 workloads share it; omega10/20/30/40 per-purpose MI pattern is the target.
+- Runbook RB-KORENET-KV-SHARED-IDENTITY-NARROW-001 committed (cca8a31713) with exact az rest deletion steps for the Officer assignment — execution is OPERATOR-gated.
 
 **Impact.** A shared authentication identity carries write access to the platform secret store. Because Key Vault audit logging is absent (G-P0-012), it cannot be proven whether it has ever been used.
 
@@ -364,12 +378,12 @@ host a CA key.
 - Dedicated signing identity, not a shared app registration
 - Dual-verify rollout completed before any sign-side flip
 
-### G-P2-001 — 17 families have no owning component directory
+### G-P2-001 — 15 families have no owning component directory (17 assessed; F28 and F57 gained owners since)
 
 | | |
 |---|---|
 | Severity | **P2** |
-| State | OPEN |
+| State | PARTIAL |
 | Families | F16 KOREREPOSITORY, F17 KOREDEPOSITORY, F22 DQS, F28 KOREUP, F29 GETBACK, F30 KORE TAXI, F40 LEGACY-MONETARY TRANSITION, F43 BURN / RETIREMENT, F45 PRIVATE MARKETS, F49 ARBITRAGE, F53 LEDGER HYDRATION, F54 LEDGER MERGE, F57 UETR, F68 ASSET REGISTRY, F73 HSM, F75 ZERO TRUST, F97 LICENSING / AUTHORITY REGISTRY |
 | Brownfield mode | REFACTOR |
 | Wave | 3 |
@@ -378,12 +392,14 @@ host a CA key.
 | Complexity | HIGH |
 | Closable by | ENGINEERING |
 
-**Claim.** These families are referenced by source code but no component directory owns them. The capability probe found source-file mentions for every one of them, so none is absent — each is un-owned. UETR (4,047 mentions), LICENSING (2,511), LEDGER HYDRATION (1,625) and ASSET REGISTRY (1,471) are substantial capabilities with no home.
+**Claim.** Of the 17 families originally assessed, F28 KOREUP (services/koreup) and F57 UETR (services/uetr-event-reader) now have owning component directories, leaving 15 with componentCount=0. Every one of the 17 now carries a recorded ownership decision in gap_catalog.FAMILY_OWNERSHIP, surfaced through discovery.json (families.*.ownershipDecision) and the family register: 4 ASSIGN_OWNER (F17, F49, F68, F73 — de-facto implementing component named), 11 STAYS_EMBEDDED (capability intentionally distributed; hosts named), 2 OWNED (F28, F57). UETR (4,047 mentions), LICENSING (2,511), LEDGER HYDRATION (1,625) and ASSET REGISTRY (1,471) remain the largest un-owned capabilities; note services/uetr-event-reader is a delivery observer only and does NOT resolve the six-divergent-stores consolidation.
 
 **Evidence.**
 
 - Scripts/omega_gap_matrix/capability_probe.json (generated 2026-09-05, 21,729 source files scanned)
-- Scripts/omega_gap_matrix/discovery.json — componentCount=0 for each of the 17
+- Scripts/omega_gap_matrix/discovery.json — componentCount=0 for 15 families; ownershipDecision recorded for all 17
+- Scripts/omega_gap_matrix/gap_catalog.py FAMILY_OWNERSHIP — curated per-family ownership matrix (decision, implementing components, rationale, evidence paths)
+- services/koreup (F28 owner), services/uetr-event-reader (F57 nominal owner, observer only)
 
 **Impact.** Un-owned capability cannot be versioned, tested, deployed or held to an SLA independently. This is why UETR handling is spread across six divergent stores.
 

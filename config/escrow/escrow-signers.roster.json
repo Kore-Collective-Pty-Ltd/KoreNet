@@ -1,21 +1,86 @@
 {
-  "version": 1,
-  "description": "Owner-set escrow signers (2026-09-24). One person, one signer id, one non-exportable key.",
-  "signers": [
-    { "signerId": "bryan@korenet.cloud", "keyName": "escrow-signing-bryan-maiden", "entraObjectId": "b4847d85-c1dd-47b0-8dd3-926d0b1b2038" },
-    { "signerId": "buddyf@korenet.cloud", "keyName": "escrow-signing-buddy-ford", "entraObjectId": "9ee1fc79-8493-4c43-b5f8-2098a8aa0014" },
-    { "signerId": "lara@korenet.cloud", "keyName": "escrow-signing-lara-lavi", "entraObjectId": "2c51d303-fd86-4d83-a6a5-25d4139031c5" },
-    { "signerId": "luke@korenet.cloud", "keyName": "escrow-signing-luke-lee", "entraObjectId": "ebc4a742-af77-4bbe-baf4-b52832e5db03" },
-    { "signerId": "guy@korenet.cloud", "keyName": "escrow-signing-guy-vandal", "entraObjectId": "69b0f065-3a97-4fe7-b644-bbfbe25d466e" },
-    { "signerId": "millicent@korenet.cloud", "keyName": "escrow-signing-millicent-bozeman", "entraObjectId": "933009a9-bfb6-4fc2-9d99-dacb7e8d0128" },
-    { "signerId": "zaheer@korenet.cloud", "keyName": "escrow-signing-zaheer-sheikh", "entraObjectId": "b612bcc7-33af-45ed-b3c0-3a636d7ef2a6" },
-    { "signerId": "brett@korenet.cloud", "keyName": "escrow-signing-brett-riley", "entraObjectId": "297c382b-a26c-4cf9-8f92-e234ef8e5eba" },
-    { "signerId": "francis@korenet.cloud", "keyName": "escrow-signing-francis-van-heerden", "entraObjectId": "ba2788b5-2878-4188-93d0-e72b7fbeeb5c" },
-    { "signerId": "sarah@korenet.cloud", "keyName": "escrow-signing-sarah-thompson", "entraObjectId": "6ae01eee-5f6e-4f8b-9986-dfe5cdd5a1f3" },
-    { "signerId": "kris@korenet.cloud", "keyName": "escrow-signing-kris-barrett", "entraObjectId": "3f90ceea-9672-456f-8b06-796d31d55ade" },
-    { "signerId": "michael@korenet.cloud", "keyName": "escrow-signing-michael-iuliucci", "entraObjectId": "ed0c2e29-80c2-41be-8618-5f7119a59daa" },
-    { "signerId": "corne@korenet.cloud", "keyName": "escrow-signing-corne-kotze", "entraObjectId": "d4c59522-f04b-427d-b43b-8b9cf7f06ceb" },
-    { "signerId": "shaun@korenet.cloud", "keyName": "escrow-signing-shaun-johannes", "entraObjectId": "b9dc654e-f458-4aae-b20d-9bbe919e11ff" },
-    { "signerId": "thabiso.mokoena@korenet.cloud", "keyName": "escrow-signing-thabiso-mokoena", "entraObjectId": "6c94c699-56d5-4ecb-9f60-e5e84a26edb7" }
-  ]
+ "version": 1,
+ "description": "Owner-set escrow signers (2026-09-24). One person, one signer id, one non-exportable key. Owner designations 2026-09-29: treasury Zaheer primary / Buddy support; legal Guy primary / Bryan alternate. Owner designation 2026-09-30: Brett added to the treasury group as support.",
+ "signers": [
+  {
+   "signerId": "bryan@korenet.cloud",
+   "keyName": "escrow-signing-bryan-maiden",
+   "entraObjectId": "b4847d85-c1dd-47b0-8dd3-926d0b1b2038",
+   "role": "legal_alternate"
+  },
+  {
+   "signerId": "buddyf@korenet.cloud",
+   "keyName": "escrow-signing-buddy-ford",
+   "entraObjectId": "9ee1fc79-8493-4c43-b5f8-2098a8aa0014",
+   "role": "treasury_support"
+  },
+  {
+   "signerId": "lara@korenet.cloud",
+   "keyName": "escrow-signing-lara-lavi",
+   "entraObjectId": "2c51d303-fd86-4d83-a6a5-25d4139031c5"
+  },
+  {
+   "signerId": "luke@korenet.cloud",
+   "keyName": "escrow-signing-luke-lee",
+   "entraObjectId": "ebc4a742-af77-4bbe-baf4-b52832e5db03"
+  },
+  {
+   "signerId": "guy@korenet.cloud",
+   "keyName": "escrow-signing-guy-vandal",
+   "entraObjectId": "69b0f065-3a97-4fe7-b644-bbfbe25d466e",
+   "role": "legal_primary"
+  },
+  {
+   "signerId": "millicent@korenet.cloud",
+   "keyName": "escrow-signing-millicent-bozeman",
+   "entraObjectId": "933009a9-bfb6-4fc2-9d99-dacb7e8d0128"
+  },
+  {
+   "signerId": "zaheer@korenet.cloud",
+   "keyName": "escrow-signing-zaheer-sheikh",
+   "entraObjectId": "b612bcc7-33af-45ed-b3c0-3a636d7ef2a6",
+   "role": "treasury_primary"
+  },
+  {
+   "signerId": "brett@korenet.cloud",
+   "keyName": "escrow-signing-brett-riley",
+   "entraObjectId": "297c382b-a26c-4cf9-8f92-e234ef8e5eba",
+   "role": "treasury_support"
+  },
+  {
+   "signerId": "francis@korenet.cloud",
+   "keyName": "escrow-signing-francis-van-heerden",
+   "entraObjectId": "ba2788b5-2878-4188-93d0-e72b7fbeeb5c"
+  },
+  {
+   "signerId": "sarah@korenet.cloud",
+   "keyName": "escrow-signing-sarah-thompson",
+   "entraObjectId": "6ae01eee-5f6e-4f8b-9986-dfe5cdd5a1f3"
+  },
+  {
+   "signerId": "kris@korenet.cloud",
+   "keyName": "escrow-signing-kris-barrett",
+   "entraObjectId": "3f90ceea-9672-456f-8b06-796d31d55ade"
+  },
+  {
+   "signerId": "michael@korenet.cloud",
+   "keyName": "escrow-signing-michael-iuliucci",
+   "entraObjectId": "ed0c2e29-80c2-41be-8618-5f7119a59daa"
+  },
+  {
+   "signerId": "corne@korenet.cloud",
+   "keyName": "escrow-signing-corne-kotze",
+   "entraObjectId": "d4c59522-f04b-427d-b43b-8b9cf7f06ceb"
+  },
+  {
+   "signerId": "shaun@korenet.cloud",
+   "keyName": "escrow-signing-shaun-johannes",
+   "entraObjectId": "b9dc654e-f458-4aae-b20d-9bbe919e11ff"
+  },
+  {
+   "signerId": "thabiso.mokoena@korenet.cloud",
+   "keyName": "escrow-signing-thabiso-mokoena",
+   "entraObjectId": "6c94c699-56d5-4ecb-9f60-e5e84a26edb7"
+  }
+ ]
 }

@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
+# truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
 """Generate evidence-safe KoreNation vault certificates from the GBC tenant contract."""
 
 from __future__ import annotations
@@ -313,7 +316,7 @@ def build_pdf(
             [
                 ("Proposed source vault", PROPOSED_SOURCE_VAULT_ID),
                 ("Source verification", PROPOSED_SOURCE_STATUS),
-                ("Transfer state", "PROPOSED — NOT SUBMITTED OR EXECUTED"),
+                ("Transfer state", "PROPOSED — NOT SUBMITTED OR UNVERIFIED"),
             ],
             styles,
         ),

@@ -30,10 +30,10 @@ from typing import Dict, List, Optional, Tuple, Any
 class CapitecCardVaultDissolutionSystem:
     def __init__(self):
         self.base_url = os.getenv("KORENET_API_URL", "https://api.korenet.cloud")
-        self.lick_secret = os.getenv(
-            "LICK_HMAC_SECRET",
-            "S29yZU5ldC1MSUNLLUhNQUMtU2VjcmV0LTIwMjQtUHJvZHVjdGlvbi1HcmFkZQ==",
-        )
+        # W26: no hardcoded fallback — fail closed.
+        self.lick_secret = os.getenv("LICK_HMAC_SECRET") or os.getenv("KORE_LICK_HMAC_KEY")
+        if not self.lick_secret:
+            raise RuntimeError("LICK_HMAC_SECRET / KORE_LICK_HMAC_KEY env var is required (W26)")
         self.card_last_four = "8353"
         self.vault_id = "1560706447"
         self.bank_code = "CAPITEC"

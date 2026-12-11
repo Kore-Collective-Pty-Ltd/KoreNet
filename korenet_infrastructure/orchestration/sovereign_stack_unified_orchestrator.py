@@ -47,7 +47,7 @@ from typing import Any
 
 from korenet_infrastructure.persistence.sync_ledger_schema import (
     UndefinedTableError,
-    asyncpg_connect,
+    sql_connect,
     resolve_sql_connection_string,
 )
 
@@ -169,7 +169,7 @@ class SovereignStackUnifiedOrchestrator:
             os.environ.get("SOVEREIGN_ORCHESTRATOR_LIVE_EFFECT", "") == "true"
         )
         raw_key = os.environ.get("LICK_HMAC_KEY", "")
-        self._lick_key = raw_key.encode() if raw_key else b"dev-lick-key"
+        self._lick_key = raw_key.encode() if raw_key else os.environ["KORE_LICK_HMAC_KEY"].encode()
         self._running = False
         self._cycle_count = 0
         self._last_results: dict[str, CycleResult] = {}
@@ -447,7 +447,7 @@ class SovereignStackUnifiedOrchestrator:
                     )
                     result.seal(self._lick_key)
                     return result
-                conn = await asyncpg_connect(self._sql_dsn)
+                conn = await sql_connect(self._sql_dsn)
                 try:
                     rows = await conn.fetch(
                         "SELECT DISTINCT TOP (?) uetr FROM dbo.transactions "
@@ -532,7 +532,7 @@ class SovereignStackUnifiedOrchestrator:
                 result.errors.append("No PG DSN")
                 result.seal(self._lick_key)
                 return result
-            conn = await asyncpg_connect(self._sql_dsn)
+            conn = await sql_connect(self._sql_dsn)
             try:
                 if not self._live_effect:
                     return self._sealed_shadow(
@@ -595,7 +595,7 @@ class SovereignStackUnifiedOrchestrator:
             if canonical_rows:
                 from korenet_infrastructure.uetr import canonical_uetr
 
-                sconn = await asyncpg_connect(self._sql_dsn)
+                sconn = await sql_connect(self._sql_dsn)
                 try:
                     existing = {
                         r["uetr"]
@@ -841,7 +841,7 @@ class SovereignStackUnifiedOrchestrator:
                 result.status = "SKIPPED"
                 result.seal(self._lick_key)
                 return result
-            conn = await asyncpg_connect(self._sql_dsn)
+            conn = await sql_connect(self._sql_dsn)
             try:
                 legacy_accounts = await conn.fetchval(
                     "SELECT CASE WHEN OBJECT_ID(N'dbo.Accounts') IS NOT NULL THEN 1 ELSE 0 END"
@@ -944,7 +944,7 @@ class SovereignStackUnifiedOrchestrator:
                 result.status = "SKIPPED"
                 result.seal(self._lick_key)
                 return result
-            conn = await asyncpg_connect(self._sql_dsn)
+            conn = await sql_connect(self._sql_dsn)
             try:
                 if not self._live_effect:
                     return self._sealed_shadow(
@@ -1061,7 +1061,7 @@ class SovereignStackUnifiedOrchestrator:
                 result.status = "SKIPPED"
                 result.seal(self._lick_key)
                 return result
-            conn = await asyncpg_connect(self._sql_dsn)
+            conn = await sql_connect(self._sql_dsn)
             try:
                 if not self._live_effect:
                     return self._sealed_shadow(
@@ -1122,7 +1122,7 @@ class SovereignStackUnifiedOrchestrator:
                 result.status = "SKIPPED"
                 result.seal(self._lick_key)
                 return result
-            conn = await asyncpg_connect(self._sql_dsn)
+            conn = await sql_connect(self._sql_dsn)
             try:
                 if not self._live_effect:
                     return self._sealed_shadow(
@@ -1199,7 +1199,7 @@ class SovereignStackUnifiedOrchestrator:
                 result.status = "SKIPPED"
                 result.seal(self._lick_key)
                 return result
-            conn = await asyncpg_connect(self._sql_dsn)
+            conn = await sql_connect(self._sql_dsn)
             try:
                 if not self._live_effect:
                     return self._sealed_shadow(

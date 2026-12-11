@@ -7,6 +7,7 @@ using Microsoft.Extensions.Logging;
 using Common.Fabric.Audit;
 using Common.Fabric.Security;
 using Common.Fabric.Services;
+using Common.Fabric.SettlementTruth;
 
 namespace KoreSettlement.Module.Services
 {
@@ -144,21 +145,25 @@ namespace KoreSettlement.Module.Services
                 CbdcSupport = request.CbdcSupport,
                 SwiftBic = request.SwiftBic,
                 ApiEndpoint = request.ApiEndpoint,
-                Status = "CONNECTED",
+                // REGISTERED — connectivity to the central bank is not verified here.
+                Status = "REGISTERED",
                 ConnectedTimestamp = DateTime.UtcNow,
                 LastHeartbeat = DateTime.UtcNow
             };
 
             _centralBankConnections[request.CentralBankKoreId] = connectionInfo;
 
+            // TRUTH CONTROL: this registers the connection profile locally — no
+            // connectivity to the central bank was verified. Previously it claimed
+            // "CONNECTED"; the honest state is REGISTERED.
             return new CentralBankIntegrationResponse
             {
                 ConnectionKoreId = connectionKoreId,
                 CentralBankKoreId = request.CentralBankKoreId,
                 Success = true,
-                ConnectionStatus = "CONNECTED",
+                ConnectionStatus = "REGISTERED",
                 SupportedCbdcs = GetSupportedCbdcs(request.Jurisdiction),
-                StatusMessage = "Central bank connection established successfully"
+                StatusMessage = "Central bank connection registered; live connectivity not verified"
             };
         }
 
@@ -327,7 +332,29 @@ namespace KoreSettlement.Module.Services
                 ?? throw new InvalidOperationException("CBDC_GATEWAY_ENDPOINT environment variable is required for CBDC transfers"); // Production: operation guard
             var cbdcApiKey = Environment.GetEnvironmentVariable("CBDC_GATEWAY_API_KEY") 
                 ?? throw new InvalidOperationException("CBDC_GATEWAY_API_KEY environment variable is required for CBDC transfers"); // Production: operation guard
-            
+
+            // TRUTH CONTROL: payment-identity dedupe — the same CBDC
+            // transfer instruction (type + amount + accounts + central
+            // bank) can never execute twice across retries, concurrent
+            // callers or failover. The payment id is derived from the
+            // instruction itself because bridgeKoreId is generated fresh
+            // per call and cannot dedupe retries.
+            var instructionHash = SettlementTruthGuards.InstructionHash(
+                $"cbdc-transfer|{request.CbdcType}|{request.Amount}|{request.SourceAccountKoreId}|{request.TargetAccountKoreId}|{request.CentralBankKoreId}");
+            var paymentId = $"KS-CBDC-{instructionHash[..16]}";
+            var executionId = $"KS-CBDC-EXEC-{Guid.NewGuid():N}";
+            var execGate = await SettlementTruthGuards.DuplicateExecutions.TryBeginAsync(
+                new PaymentExecutionIdentity(paymentId, instructionHash),
+                executionId, "KORESETTLEMENT-CBDC", CancellationToken.None);
+            if (!execGate.Granted)
+            {
+                return new CbdcTransferExecution
+                {
+                    Success = false,
+                    StatusMessage = $"CBDC transfer blocked by duplicate-execution guard: {execGate.Code} — {execGate.Detail}"
+                };
+            }
+
             var startTime = DateTime.UtcNow;
             
             var transferPayload = new
@@ -345,18 +372,56 @@ namespace KoreSettlement.Module.Services
             client.DefaultRequestHeaders.Add("Authorization", $"Bearer {cbdcApiKey}");
             client.DefaultRequestHeaders.Add("X-KoreNet-BridgeId", bridgeKoreId);
             
-            var response = await client.PostAsJsonAsync($"{cbdcEndpoint}/v1/cbdc/transfer", transferPayload);
-            response.EnsureSuccessStatusCode();
-            
-            var cbdcResponse = await response.Content.ReadFromJsonAsync<CbdcApiResponse>();
+            CbdcApiResponse? cbdcResponse;
+            try
+            {
+                var response = await client.PostAsJsonAsync($"{cbdcEndpoint}/v1/cbdc/transfer", transferPayload);
+                response.EnsureSuccessStatusCode();
+                cbdcResponse = await response.Content.ReadFromJsonAsync<CbdcApiResponse>();
+            }
+            catch
+            {
+                // TRUTH CONTROL: the gateway call may have executed
+                // server-side — an ambiguous outcome must block automatic
+                // resubmission until resolved with evidence.
+                await SettlementTruthGuards.DuplicateExecutions.MarkIndeterminateAsync(
+                    executionId, CancellationToken.None);
+                throw;
+            }
+
             var processingTime = (DateTime.UtcNow - startTime).TotalMilliseconds;
-            
+            var cbdcCurrency = request.CbdcType.Split('_')[0];
+
+            // TRUTH CONTROL: a gateway-confirmed CBDC transfer is recorded
+            // as RailSettlement evidence (the CBDC rail executed the
+            // transfer). Beneficiary credit and end-to-end completion are
+            // never minted — no authenticated beneficiary-credit channel
+            // exists here.
+            if (cbdcResponse?.Success == true)
+            {
+                await SettlementTruthGuards.RecordEvidenceAsync(
+                    SettlementEvidenceClass.RailSettlement, paymentId,
+                    (decimal)request.Amount, cbdcCurrency,
+                    "CBDC-GATEWAY",
+                    cbdcResponse.TransactionHash ?? executionId,
+                    executionId, CancellationToken.None);
+                await SettlementTruthGuards.DuplicateExecutions.MarkCompletedAsync(
+                    executionId, cbdcResponse.TransactionHash, CancellationToken.None);
+            }
+            else
+            {
+                await SettlementTruthGuards.DuplicateExecutions.MarkFailedAsync(
+                    executionId, CancellationToken.None);
+            }
+
             return new CbdcTransferExecution
             {
                 Success = cbdcResponse?.Success ?? false,
                 TransactionHash = cbdcResponse?.TransactionHash ?? "",
                 CentralBankReference = cbdcResponse?.CentralBankReference ?? "",
-                StatusMessage = cbdcResponse?.Message ?? "CBDC transfer completed",
+                // TRUTH CONTROL: do not claim "completed" when the gateway carried no message.
+                StatusMessage = cbdcResponse?.Message
+                    ?? (cbdcResponse?.Success == true ? "CBDC transfer reported successful (no detail)" : "CBDC transfer not confirmed by gateway"),
                 ProcessingTimeMs = processingTime
             };
         }
@@ -389,18 +454,80 @@ namespace KoreSettlement.Module.Services
             client.DefaultRequestHeaders.Add("Authorization", $"Bearer {clearingApiKey}");
             client.DefaultRequestHeaders.Add("X-KoreNet-TransactionId", transactionKoreId);
             
-            var response = await client.PostAsJsonAsync($"{clearingEndpoint}/v1/clearing/process", clearingPayload);
-            response.EnsureSuccessStatusCode();
-            
-            var clearingResponse = await response.Content.ReadFromJsonAsync<ClearingApiResponse>();
-            
+            var clearingStart = DateTime.UtcNow;
+
+            // TRUTH CONTROL: payment-identity dedupe — the same clearing
+            // instruction (transaction + channel) can never execute twice
+            // across retries, concurrent callers, delayed callbacks or
+            // failover.
+            var clearingInstructionHash = SettlementTruthGuards.InstructionHash(
+                $"clearing-process|{transactionKoreId}|{clearingChannelKoreId}");
+            var executionId = $"KS-CLR-EXEC-{Guid.NewGuid():N}";
+            var execGate = await SettlementTruthGuards.DuplicateExecutions.TryBeginAsync(
+                new PaymentExecutionIdentity(transactionKoreId, clearingInstructionHash),
+                executionId, "KORESETTLEMENT-CLEARING", CancellationToken.None);
+            if (!execGate.Granted)
+            {
+                return new ClearingResult
+                {
+                    TransactionKoreId = transactionKoreId,
+                    ClearingChannelKoreId = clearingChannelKoreId,
+                    Status = "BLOCKED",
+                    ClearingReference = string.Empty,
+                    ProcessingTimeMs = (DateTime.UtcNow - clearingStart).TotalMilliseconds
+                };
+            }
+
+            ClearingApiResponse? clearingResponse;
+            try
+            {
+                var response = await client.PostAsJsonAsync($"{clearingEndpoint}/v1/clearing/process", clearingPayload);
+                response.EnsureSuccessStatusCode();
+                clearingResponse = await response.Content.ReadFromJsonAsync<ClearingApiResponse>();
+            }
+            catch
+            {
+                // TRUTH CONTROL: the clearing call may have executed
+                // server-side — an ambiguous outcome must block automatic
+                // resubmission until resolved with evidence.
+                await SettlementTruthGuards.DuplicateExecutions.MarkIndeterminateAsync(
+                    executionId, CancellationToken.None);
+                throw;
+            }
+
+            // TRUTH CONTROL: prefer the rail-reported status; fall back to the success
+            // flag only when the rail carried no status of its own.
+            var status = !string.IsNullOrWhiteSpace(clearingResponse?.Status)
+                ? clearingResponse!.Status
+                : (clearingResponse?.Success == true ? "CLEARED" : "FAILED");
+
+            // TRUTH CONTROL: a rail-confirmed CLEARED status is recorded as
+            // RailSettlement evidence. Beneficiary credit and end-to-end
+            // completion are never minted here.
+            if (status.Equals("CLEARED", StringComparison.OrdinalIgnoreCase))
+            {
+                await SettlementTruthGuards.RecordEvidenceAsync(
+                    SettlementEvidenceClass.RailSettlement, transactionKoreId,
+                    0m, string.Empty,
+                    "CLEARING-HOUSE",
+                    clearingResponse?.ClearingReference ?? executionId,
+                    executionId, CancellationToken.None);
+                await SettlementTruthGuards.DuplicateExecutions.MarkCompletedAsync(
+                    executionId, clearingResponse?.ClearingReference, CancellationToken.None);
+            }
+            else
+            {
+                await SettlementTruthGuards.DuplicateExecutions.MarkFailedAsync(
+                    executionId, CancellationToken.None);
+            }
+
             return new ClearingResult
             {
                 TransactionKoreId = transactionKoreId,
                 ClearingChannelKoreId = clearingChannelKoreId,
                 ClearingReference = clearingResponse?.ClearingReference ?? "",
-                Status = clearingResponse?.Success == true ? "CLEARED" : "FAILED",
-                ProcessingTimeMs = (DateTime.UtcNow - DateTime.UtcNow).TotalMilliseconds
+                Status = status,
+                ProcessingTimeMs = (DateTime.UtcNow - clearingStart).TotalMilliseconds
             };
         }
         

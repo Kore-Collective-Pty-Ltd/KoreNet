@@ -164,21 +164,74 @@ def main() -> int:
         print(json.dumps(result, indent=1))
         return 0
 
+    # W7-SCRIPTS-SWEEP: durable claim before the SAMOS dispatch. The payment
+    # identity is the sealed allocation — a fresh uetr/correlationId per run
+    # must not turn a rerun into a second 1.1T ZAR settlement.
+    sys.path.insert(0, str(Path(__file__).resolve().parent))
+    from payment_idempotency import PaymentGuard, record_script_decision
+
+    guard = PaymentGuard()
+    payment_id = f"{RUNBOOK_ID}:ALLOC-193"
+    instruction = {
+        k: v for k, v in payload.items()
+        if k not in ("uetr", "correlationId", "reference")
+    }
+    try:
+        claim = guard.claim(payment_id, instruction, channel="samos-submit")
+    except Exception as exc:  # PaymentConflict etc. — fail closed
+        raise Gate(f"IDEMPOTENCY_GUARD {type(exc).__name__}: {exc}") from exc
+    if claim.status == "duplicate":
+        result["status"] = "ALREADY_DISPATCHED"
+        result["dedupeSkipped"] = True
+        result["note"] = ("identical ALLOC-193 instruction already dispatched "
+                          "and acknowledged — not resubmitted")
+        result["completedAt"] = datetime.now(timezone.utc).isoformat()
+        EVIDENCE_DIR.mkdir(parents=True, exist_ok=True)
+        out = EVIDENCE_DIR / f"alloc193-ibutho-samos-{corr}.json"
+        out.write_text(json.dumps(result, indent=1))
+        print(json.dumps(result, indent=1))
+        return 0
+    if claim.status == "indeterminate":
+        raise Gate("IDEMPOTENCY_GUARD IndeterminateSubmission: prior attempt "
+                   "outcome unknown — reconcile, never auto-resubmit")
+
     import requests
-    resp = requests.post(f"{API_BASE}{ALLOC['endpoint']}", json=payload,
-                         headers={"Content-Type": "application/json",
-                                  "Authorization": f"Bearer {jwt()}",
-                                  "X-Runbook-Id": RUNBOOK_ID}, timeout=120)
+    try:
+        resp = requests.post(f"{API_BASE}{ALLOC['endpoint']}", json=payload,
+                             headers={"Content-Type": "application/json",
+                                      "Authorization": f"Bearer {jwt()}",
+                                      "X-Runbook-Id": RUNBOOK_ID}, timeout=120)
+    except Exception:
+        guard.finish(payment_id, instruction, "indeterminate",
+                     detail="transport exception — outcome unknown")
+        raise
     try:
         body = resp.json()
     except Exception:
         body = {"raw": resp.text[:800]}
+    guard.finish(
+        payment_id, instruction,
+        "acknowledged" if (resp.ok and body.get("success"))
+        else "rejected" if 400 <= resp.status_code < 500 else "indeterminate",
+        detail=f"HTTP {resp.status_code}",
+    )
     result["railResponse"] = {"statusCode": resp.status_code, "body": body}
     if resp.ok and body.get("success"):
         result["status"] = "DISPATCHED"
         result["paymentId"] = body.get("paymentId")
         result["bankAck"] = body.get("bankAck")
         result["sarbReference"] = body.get("sarbReference")
+        record_script_decision(
+            scope=f"{RUNBOOK_ID}:ALLOC-193",
+            decision="accept_for_purpose",
+            rule_id="SAMOS_RTGS_SUBMISSION",
+            evidence_ref=f"samos-submit:{corr}",
+            next_authorised_action=(
+                "verify SARB/SAMOS settlement confirmation before treating "
+                "ALLOC-193 as settled — dispatch ack is transport evidence only"
+            ),
+            service=RUNBOOK_ID,
+        )
     else:
         result["status"] = "REJECTED"
     result["completedAt"] = datetime.now(timezone.utc).isoformat()

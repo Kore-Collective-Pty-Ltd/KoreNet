@@ -5,6 +5,7 @@ from __future__ import annotations
 import json
 import socket
 import sys
+from decimal import Decimal
 from pathlib import Path
 from unittest.mock import Mock
 
@@ -87,11 +88,21 @@ def spec_dict() -> dict:
         },
         "smartContracts": {
             "type": "Quantum-Resistant",
-            "features": ["AUTO_SETTLEMENT", "MULTISIG_ESCROW", "GOLD_BACKED_REDEMPTION", "CROSS_BORDER_COMPLIANCE"],
+            "features": [
+                "AUTO_SETTLEMENT",
+                "MULTISIG_ESCROW",
+                "GOLD_BACKED_REDEMPTION",
+                "CROSS_BORDER_COMPLIANCE",
+            ],
             "security": "ZK-SNARKS_PROOF",
         },
         "dashboard": {
-            "features": ["REAL_TIME_LIQUIDITY_MAP", "INSURANCE_COVERAGE_TRACKER", "MULTI_ASSET_CONVERTER", "SETTLEMENT_SLIP_GENERATOR"],
+            "features": [
+                "REAL_TIME_LIQUIDITY_MAP",
+                "INSURANCE_COVERAGE_TRACKER",
+                "MULTI_ASSET_CONVERTER",
+                "SETTLEMENT_SLIP_GENERATOR",
+            ],
             "access": ["WEB", "MOBILE", "API", "BANK_INTEGRATION"],
         },
         "deployment": {
@@ -126,6 +137,7 @@ def module(spec_path, scaffold_dir) -> QuestHyperledgerQuantum:
 
 
 # ─── Spec loading — fail closed ────────────────────────────────────────────
+
 
 def test_load_spec_happy_path(spec_path):
     spec = load_spec(spec_path)
@@ -175,6 +187,7 @@ def test_load_spec_rejects_missing_coverage_key(tmp_path, spec_dict):
 
 # ─── Registry accessors ────────────────────────────────────────────────────
 
+
 def test_liquidity_map_returns_declared_values(module):
     m = module.liquidity_map()
     assert "KORE" in m["pools"]["crypto"]
@@ -202,11 +215,12 @@ def test_insurance_compliance_deployment(module):
 
 # ─── Multi-asset converter ─────────────────────────────────────────────────
 
+
 def test_convert_same_asset_is_identity(module):
     q = module.convert(100.0, "USD", "USD")
     assert q["status"] == "QUOTED"
-    assert q["rate"] == 1.0
-    assert q["converted"] == 100.0
+    assert Decimal(q["rate"]) == Decimal("1")
+    assert Decimal(q["converted"]) == Decimal("100")
 
 
 def test_convert_rejects_non_positive(module):
@@ -224,17 +238,29 @@ def test_convert_uses_declared_feed(module, monkeypatch):
     monkeypatch.setenv("QUEST_FX_RATES_JSON", json.dumps({"USD/EUR": 0.9}))
     q = module.convert(100.0, "USD", "EUR")
     assert q["status"] == "QUOTED"
-    assert q["converted"] == pytest.approx(90.0)
+    assert Decimal(q["converted"]) == Decimal("90")
 
 
 def test_convert_uses_inverse_declared_feed(module, monkeypatch):
     monkeypatch.setenv("QUEST_FX_RATES_JSON", json.dumps({"EUR/USD": 1.1}))
     q = module.convert(110.0, "USD", "EUR")
     assert q["status"] == "QUOTED"
-    assert q["converted"] == pytest.approx(100.0)
+    assert Decimal(q["converted"]) == Decimal("100")
+
+
+@pytest.mark.parametrize("bad", ["NaN", "Infinity", "-Infinity", 0, -1.1, "abc"])
+def test_convert_refuses_broken_fx_feed(module, monkeypatch, bad):
+    monkeypatch.setenv("QUEST_FX_RATES_JSON", json.dumps({"USD/EUR": bad}))
+    with pytest.raises(QuestSpecError, match="FX rate"):
+        module.convert(100.0, "USD", "EUR")
+
+
+def test_convert_rejects_non_finite_amount(module):
+    assert module.convert(float("nan"), "USD", "USD")["status"] == "REJECTED"
 
 
 # ─── Settlement slips ──────────────────────────────────────────────────────
+
 
 def test_settlement_slip_records_sealed_intent(module):
     slip = module.generate_settlement_slip(
@@ -254,7 +280,11 @@ def test_settlement_slip_records_sealed_intent(module):
 def test_settlement_slip_rejects_undeclared_rail(module):
     with pytest.raises(QuestSpecError, match="not declared"):
         module.generate_settlement_slip(
-            originator="A", beneficiary="B", amount=1.0, currency="USD", rail="FAKE-RAIL"
+            originator="A",
+            beneficiary="B",
+            amount=1.0,
+            currency="USD",
+            rail="FAKE-RAIL",
         )
 
 
@@ -270,6 +300,7 @@ def test_settlement_slip_rejects_invalid_input(module):
 
 
 # ─── Diagnostics ───────────────────────────────────────────────────────────
+
 
 def test_diagnostics_pass_on_valid_spec(module):
     report = module.run_diagnostics()
@@ -298,9 +329,10 @@ def test_diagnostics_fail_with_recommended_actions(module):
 
 # ─── Router surface ────────────────────────────────────────────────────────
 
+
 def test_router_endpoints(spec_path, scaffold_dir):
-    from fastapi.testclient import TestClient
     from fastapi import FastAPI
+    from fastapi.testclient import TestClient
 
     from korenet_infrastructure.api.quest_hyperledger_router import router
 
@@ -309,10 +341,18 @@ def test_router_endpoints(spec_path, scaffold_dir):
     client = TestClient(app)
 
     assert client.get("/api/v1/quest-hyperledger/spec").status_code == 200
-    assert client.get("/api/v1/quest-hyperledger/liquidity-map").json()["declaredDepth"] == "$1.2T_TVL"
-    assert client.get("/api/v1/quest-hyperledger/diagnostics").json()["overall"] == "PASS"
+    assert (
+        client.get("/api/v1/quest-hyperledger/liquidity-map").json()["declaredDepth"]
+        == "$1.2T_TVL"
+    )
+    assert (
+        client.get("/api/v1/quest-hyperledger/diagnostics").json()["overall"] == "PASS"
+    )
 
-    r = client.post("/api/v1/quest-hyperledger/convert", json={"from": "USD", "to": "EUR", "amount": 100})
+    r = client.post(
+        "/api/v1/quest-hyperledger/convert",
+        json={"from": "USD", "to": "EUR", "amount": 100},
+    )
     assert r.status_code == 503
     assert r.json()["detail"]["status"] == "RATE_FEED_UNAVAILABLE"
 
@@ -321,8 +361,8 @@ def test_router_fails_closed_on_missing_spec(tmp_path, monkeypatch):
     monkeypatch.setenv("QUEST_HYPERLEDGER_SPEC_PATH", str(tmp_path / "nope.json"))
     get_quest_hyperledger_quantum.cache_clear()
 
-    from fastapi.testclient import TestClient
     from fastapi import FastAPI
+    from fastapi.testclient import TestClient
 
     from korenet_infrastructure.api.quest_hyperledger_router import router
 

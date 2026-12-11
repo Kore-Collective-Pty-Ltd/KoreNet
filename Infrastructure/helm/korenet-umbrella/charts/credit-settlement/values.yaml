@@ -3,7 +3,7 @@ fullnameOverride: credit-settlement
 replicaCount: 1
 image:
   repository: korenetsacr.azurecr.io/korenet-api
-  tag: "77.7.7"
+  tag: "20261210-oraclefix1"
   pullPolicy: Always
 serviceAccount:
   create: true
@@ -43,7 +43,7 @@ cronJob:
   command:
   - /bin/sh
   - -c
-  - "curl -sf http://credit-settlement.korenet.svc.cluster.local:80/api/v1/health -o /dev/null\n"
+  - "curl -sf http://credit-settlement.korenet.svc.cluster.local:80/health/ready -o /dev/null\n"
   resources:
     limits:
       cpu: 2000m
@@ -269,17 +269,21 @@ env:
   - name: KORELEDGER_ENDPOINT
     value: http://koreledger.korenet.svc:80
   - name: KORECHAIN_ENDPOINT
-    value: http://korechain-api.korenet.svc:80
+    value: http://korechain-api.korenet.svc:8080
   - name: VALE_ENDPOINT
     value: http://vale.korenet.svc:80
   - name: CRYPTOHOST_ENDPOINT
+    value: http://cryptohostservice.korenet.svc:80
+  - name: CRYPTOWITHDRAWAL_ENDPOINT
     value: http://cryptohostservice.korenet.svc:80
   - name: KOREDEX_ENDPOINT
     value: http://koredex.korenet.svc:80
   - name: KOREEXCHANGE_ENDPOINT
     value: http://koreexchange.korenet.svc:80
   - name: GBCC_ENDPOINT
-    value: http://gbcc.korenet.svc:80
+    value: http://gbcc.korenet.svc:8080
+  - name: BITCOIN_SERVICE_URL
+    value: http://bitcoinservice.korenet.svc:80
   - name: QUANTUM_HANDSHAKE_ENDPOINT
     value: http://quantum-handshake.korenet.svc:80
   - name: GLOBALPASSPORT_ENDPOINT
@@ -308,17 +312,26 @@ env:
     valueFrom:
       secretKeyRef:
         name: korenet-secrets
-        key: ConnectionStrings__FabricDb
+        key: database-connection-string
   - name: ConnectionStrings__KoreNetDb
     valueFrom:
       secretKeyRef:
         name: korenet-secrets
-        key: ConnectionStrings__FabricDb
-  - name: POSTGRES_CONNECTION_STRING
+        key: database-connection-string
+  - name: ConnectionStrings__FabricSqlDb
     valueFrom:
       secretKeyRef:
         name: korenet-secrets
-        key: postgres-connection-string
+        key: database-connection-string
+  - name: KORENET_SQL_CONNECTION_STRING
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: database-connection-string
+  - name: KORE_DB_PROVIDER
+    value: sqlserver
+  - name: FABRIC_DB_PROVIDER
+    value: sqlserver
 creditSettlement:
   enabled: true
   finalPosting: true
@@ -634,6 +647,6 @@ enhancedCrossIntegration:
     endpoint: http://koreoracle.korenet.svc:80
 autoscaling:
   enabled: false
-  minReplicas: 1
+  minReplicas: 2
   maxReplicas: 10
   targetCPUUtilizationPercentage: 80

@@ -1,3 +1,6 @@
+# W20-BOOL truthNote: STAMPED_SEALED/STAMPED_AND_SEALED/STAMPED & SEALED
+# literals renamed to SELF_SEALED / SELF-SEALED (LOCAL) - the seal is a
+# locally computed synthetic hash, not bank/authority stamp evidence.
 """
 4ONE7 BankBridge - live API retrieval (fail-closed).
 
@@ -110,7 +113,7 @@ def _local_authority_seal(kore_id: str, uetr: str) -> Dict[str, Any]:
         "seal_id": seal_id,
         "authority": "KoreNet Sovereign Authority",
         "entity": "Kore Collective Pty Ltd",
-        "status": "STAMPED_AND_SEALED",
+        "status": "SELF_SEALED",
         "seal_hash": seal_hash,
         "timestamp": _utc_now(),
         "lickVersion": "V6",
@@ -287,7 +290,7 @@ def retrieve_core_documents_explicit(
             "lickVersion": "V6",
             "quantumHandshake": "QU.E.S.T-v1.0.0",
             "authority": "KoreNet Sovereign Authority",
-            "status": "STAMPED_AND_SEALED",
+            "status": "SELF_SEALED",
         },
         "senderBank": sides["senderBank"],
         "receiverBank": sides["receiverBank"],
@@ -451,7 +454,7 @@ def format_bank_document_txt(doc_type: str, data: Dict[str, Any], local_seal: Di
     )
     lines = [
         "=" * 78,
-        f"{doc_type.upper()} - BANK BRIDGE (BRANDED STAMPED SEALED)",
+        f"{doc_type.upper()} - BANK BRIDGE (BRANDED SELF-SEALED LOCAL)",
         "=" * 78,
         f"Document ID   : {data.get('documentId', '')}",
         f"Message Type  : {data.get('messageType', '')}",
@@ -488,7 +491,7 @@ def format_bank_document_txt(doc_type: str, data: Dict[str, Any], local_seal: Di
     lines.extend(
         [
             "-" * 78,
-            "SOVEREIGN STACK - STAMPED AND SEALED",
+            "SOVEREIGN STACK - SELF-SEALED (LOCAL)",
             f"Local Seal ID : {local_seal.get('seal_id', '')}",
             f"API Seal      : {api_seal}",
             "=" * 78,
@@ -546,7 +549,7 @@ def persist_unified_bilateral_pack(
                 .replace("Status", "_status")
             )
             json_name = f"{folder}_{slug}_{ts}.json"
-            txt_name = f"{folder}_{slug}_STAMPED_SEALED_{ts}.txt"
+            txt_name = f"{folder}_{slug}_SELF_SEALED_{ts}.txt"
             title = doc.get("documentType", doc_key)
             txt_content = format_bank_document_txt(title, doc, local_seal)
             (side_dir / json_name).write_text(json.dumps(doc, indent=2), encoding="utf-8")

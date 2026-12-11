@@ -9,6 +9,12 @@ namespace PayBlockX.Module.Services;
 public interface IPayBlockXService
 {
     // ── Payment Initiation ────────────────────────────────────────────────────
+    /// <summary>
+    /// TRUTH-ADOPT: implementations MUST pass this call through
+    /// <see cref="PayBlockXTruthGuards.GateAsync"/> (internal-outcome decision +
+    /// payment-identity dedupe) before any chain submission and fail closed on
+    /// denial; rail acceptance is TransportAck evidence only.
+    /// </summary>
     Task<PayBlockXResultDto> InitiatePaymentAsync(PayBlockXPaymentRequestDto request, CancellationToken ct = default);
     Task<PayBlockXResultDto> InitiateCrossChainPaymentAsync(CrossChainPaymentRequestDto request, CancellationToken ct = default);
     Task<PayBlockXResultDto> InitiateAtomicPaymentAsync(AtomicPaymentRequestDto request, CancellationToken ct = default);
@@ -22,6 +28,13 @@ public interface IPayBlockXService
     Task<IEnumerable<EscrowInfoDto>> GetActiveEscrowsAsync(CancellationToken ct = default);
 
     // ── Settlement ────────────────────────────────────────────────────────────
+    /// <summary>
+    /// TRUTH-ADOPT: implementations MUST pass this call through
+    /// <see cref="PayBlockXTruthGuards.GateAsync"/> with scope
+    /// "PayBlockX.Settlement" and fail closed on denial; a settle/finality
+    /// claim requires authenticated settlement evidence — chain acceptance
+    /// alone is TransportAck only.
+    /// </summary>
     Task<PayBlockXResultDto> SettlePaymentAsync(string paymentId, string lickSignature, CancellationToken ct = default);
     Task<PayBlockXResultDto> ConfirmFinalityAsync(string paymentId, string txHash, CancellationToken ct = default);
     Task<PayBlockXResultDto> ReversePaymentAsync(string paymentId, string lickSignature, string reason, CancellationToken ct = default);

@@ -14,6 +14,22 @@ from eth_account.messages import encode_defunct
 from web3 import Web3
 from web3.middleware import ExtraDataToPOAMiddleware
 
+# W6-PY-EXEC: durable dedupe on the KoreBridge cross-chain release POST —
+# keyed on the lock tx hash so a rerun cannot release the same lock twice.
+from payment_idempotency import (  # noqa: E402
+    PaymentGuard,
+    record_script_decision,
+)
+
+_PAYMENT_GUARD = None
+
+
+def _get_payment_guard():
+    global _PAYMENT_GUARD
+    if _PAYMENT_GUARD is None:
+        _PAYMENT_GUARD = PaymentGuard()
+    return _PAYMENT_GUARD
+
 KORECHAIN_ID = int(os.environ.get("KORECHAIN_ID", "7777"))
 ARTIFACT_DIR = Path(os.environ.get("ARTIFACT_DIR", "/artifacts"))
 
@@ -141,16 +157,64 @@ def korebridge_eth_release(bridge_url, lock_hash, from_addr, to_addr, amount_eth
         "enableUniversalLick": True,
         "personaIds": ["koresafe", "korebridge"],
     }
+    _payment_id = f"KOREBRIDGE-ETH-RELEASE:{lock_hash}:{to_addr}:{amount_eth}"
+    _instruction = {
+        "koreId": payload["koreId"], "sourceChain": "korechain",
+        "destinationChain": "ethereum", "fromAddress": from_addr,
+        "toAddress": to_addr, "amount": amount_eth, "currency": "ETH",
+        "source_tx_hash": lock_hash,
+    }
+    try:
+        _claim = _get_payment_guard().claim(
+            _payment_id, _instruction, channel="CrossChain/transfer")
+    except Exception as _gexc:
+        raise RuntimeError(
+            f"IDEMPOTENCY_GUARD {type(_gexc).__name__}: {_gexc}") from _gexc
+    if _claim.status == "duplicate":
+        print("korebridge SKIP: lock already released and acknowledged")
+        return {"status": "ALREADY_DISPATCHED", "dedupeSkipped": True}
+    if _claim.status == "indeterminate":
+        raise RuntimeError(
+            "IDEMPOTENCY_GUARD IndeterminateSubmission: prior release "
+            "outcome unknown — reconcile, never auto-resubmit")
+
     req = urllib.request.Request(
         f"{bridge_url.rstrip('/')}/api/CrossChain/transfer",
         data=json.dumps(payload).encode(),
         headers={"Content-Type": "application/json"},
         method="POST",
     )
-    with urllib.request.urlopen(req, timeout=300) as resp:
-        body = resp.read().decode()
-        print("korebridge", body[:2500])
-        return json.loads(body)
+    try:
+        with urllib.request.urlopen(req, timeout=300) as resp:
+            body = resp.read().decode()
+            print("korebridge", body[:2500])
+            _code = resp.status
+            try:
+                _get_payment_guard().finish(
+                    _payment_id, _instruction, "acknowledged",
+                    detail=f"HTTP {_code}")
+            except Exception:
+                pass
+            record_script_decision(
+                scope=f"korebridge-release:{lock_hash}",
+                decision="accept_for_purpose",
+                rule_id="CROSSCHAIN_ETH_RELEASE",
+                evidence_ref=f"api:{payload['koreId']}",
+                next_authorised_action=(
+                    "verify destination-chain credit (native ETH or kETH) "
+                    "before treating the release as settled"),
+                service="fund_mainnet_gas_from_korechain",
+            )
+            return json.loads(body)
+    except urllib.error.HTTPError as _he:
+        try:
+            _get_payment_guard().finish(
+                _payment_id, _instruction,
+                "rejected" if 400 <= _he.code < 500 else "indeterminate",
+                detail=f"HTTP {_he.code}")
+        except Exception:
+            pass
+        raise
 
 
 def lock_native_eth_to_dest():

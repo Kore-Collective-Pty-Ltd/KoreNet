@@ -60,6 +60,30 @@ env:
     value: "Production"
   - name: DOTNET_RUNNING_IN_CONTAINER
     value: "true"
+  # EthereumChainAdapter (ETH_INDEXER = ChainIndexers index 1 in the default
+  # indexer list) is the platform's EVM adapter: it must validate the RPC
+  # chain identity against ExpectedChainId or every ingestion cycle throws
+  # "ExpectedChainId must be explicitly configured as a positive decimal
+  # chain ID". The EVM rail it reads is KoreChain (EVM-compatible), chain id
+  # 7777 — same value as KoreChain__ChainId in k8s/korenet-api-configmap.yaml
+  # — served by the korechain-rpc endpoint below (mirrors
+  # KoreChain__EvmRpcEndpoint). If this adapter is ever repointed at public
+  # Ethereum mainnet, ExpectedChainId must change to "1" with the RpcUrl.
+  # NOTE: the .NET config binder APPENDS configured array entries after the
+  # pre-populated code defaults instead of merging by index — entries must be
+  # contiguous from index 0 and carry their Name or the adapters' Find() misses.
+  - name: OmniView__KoreNetSources__KoreChain__ChainIndexers__0__Name
+    value: "BTC_INDEXER"
+  - name: OmniView__KoreNetSources__KoreChain__ChainIndexers__0__Enabled
+    value: "true"
+  - name: OmniView__KoreNetSources__KoreChain__ChainIndexers__1__Name
+    value: "ETH_INDEXER"
+  - name: OmniView__KoreNetSources__KoreChain__ChainIndexers__1__Enabled
+    value: "true"
+  - name: OmniView__KoreNetSources__KoreChain__ChainIndexers__1__RpcUrl
+    value: "http://korechain-rpc.korechain-mainnet.svc:8545"
+  - name: OmniView__KoreNetSources__KoreChain__ChainIndexers__1__ExpectedChainId
+    value: "7777"
 
 envFrom:
   - secretRef:

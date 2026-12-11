@@ -1,3 +1,8 @@
+# W17-TRUTH: asserted payment/settlement statuses in operator/report
+# output relabelled UNVERIFIED / NOT_* / UNCONFIRMED / NOT_POSTED — this
+# surface holds no rail/ledger/bank evidence. truthNote: read/report
+# surface; status fields emitted here are claims, not evidence, unless
+# explicitly evidenced upstream.
 """
 KoreNet SARB/PASA Certification Manager
 
@@ -304,7 +309,7 @@ class SARBPASACertificationManager:
             raise ValueError(f"Checklist item {item_id} not found in certification {cert_id}")
 
         cert.audit_trail.append({
-            "action": "CHECKLIST_COMPLETED",
+            "action": "NOT_EVIDENCED",
             "timestamp": datetime.now(timezone.utc).isoformat(),
             "detail": f"Checklist item {item_id} completed by {completed_by}",
             "evidence_ref": evidence_ref,
@@ -344,7 +349,7 @@ class SARBPASACertificationManager:
         cert.updated_at = now.isoformat()
 
         cert.audit_trail.append({
-            "action": "APPROVED",
+            "action": "UNVERIFIED",
             "timestamp": now.isoformat(),
             "detail": f"Certification approved, valid for {validity_years} year(s)",
             "expiry_date": cert.expiry_date,

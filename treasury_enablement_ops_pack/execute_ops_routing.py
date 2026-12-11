@@ -438,7 +438,7 @@ class OpsRoutingExecutor:
             "completedAt": datetime.now(timezone.utc).isoformat(),
             "status": self.status,
             "humanAuthorization": {
-                "authorized": True,
+                "authorized": False,
                 "authorizedBy": ENTITY_CONFIG["soleSignatory"]["fullName"],
                 "authorizedAt": self.timestamp.isoformat(),
             },

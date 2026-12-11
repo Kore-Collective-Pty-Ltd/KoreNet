@@ -12,6 +12,7 @@ using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.IdentityModel.Tokens;
 using Common.Fabric;
+using Common.Fabric.Auth;
 using Common.Fabric.Middleware;
 using Common.Fabric.Services;
 using Common.Fabric.Security;
@@ -21,6 +22,7 @@ using System.Net;
 using KoreCardGateway.Module;
 using KoreNet.Common.Extensions;
 using KoreNet.Common.Interfaces;
+using KoreNet.Common.Services;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -33,6 +35,25 @@ builder.Services.AddFabricData(builder.Configuration);
 
 builder.Services.AddGrpc();
 builder.Services.AddGrpcReflection();
+
+// PaymentsGrpcService requires an authenticated caller. With no signing key the
+// bearer scheme has nothing to validate against, so every call is refused (fail closed)
+// while the anonymous read services keep serving.
+InvalidOperationException? paymentsAuthUnavailable = null;
+try
+{
+    builder.Services.AddKoreNetJwtAuthentication(builder.Configuration);
+}
+catch (InvalidOperationException ex)
+{
+    paymentsAuthUnavailable = ex;
+    builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
+        .AddJwtBearer(o => o.TokenValidationParameters = new TokenValidationParameters
+        {
+            IssuerSigningKeyResolver = (_, _, _, _) => Array.Empty<SecurityKey>(),
+        });
+}
+builder.Services.AddAuthorization();
 
 // Sovereign Error Event Bus - All errors logged, shown, and sent on Azure Service Bus - no exceptions
 builder.Services.AddSovereignErrorEventBus(builder.Configuration);
@@ -92,31 +113,77 @@ builder.Services.ValidateCommonFabricMessaging();
 
 var app = builder.Build();
 
-// Apply pending migrations on startup
-try
+// Startup migration convoy fix (mirrors KoreNet.API): schema application is
+// owned out-of-band by the additive, idempotent SQL runner. Startup does NOT
+// migrate by default; the gate exists only for deliberately controlled,
+// one-instance migration runs (e.g. a fresh database).
+var startupMigrationsEnabled = string.Equals(
+    Environment.GetEnvironmentVariable("KORENET_STARTUP_MIGRATIONS"),
+    "true",
+    StringComparison.OrdinalIgnoreCase);
+if (startupMigrationsEnabled)
 {
-    using var scope = app.Services.CreateScope();
-    var dbContext = scope.ServiceProvider.GetRequiredService<Fabric.Data.Data.FabricDbContext>();
-    await dbContext.Database.MigrateAsync();
-    var startupLogger = scope.ServiceProvider.GetRequiredService<ILogger<Program>>();
-    startupLogger.LogInformation("Database migrations applied successfully");
-}
-catch (Exception ex)
-{
-    var startupLogger = app.Services.GetRequiredService<ILogger<Program>>();
-    startupLogger.LogError(ex, "Error applying database migrations");
-    // Publish migration error to Azure Service Bus event bus
-    var errorBus = app.Services.GetService<IErrorEventBus>();
-    if (errorBus != null)
+    try
     {
-        await errorBus.PublishErrorAsync(ex, "Fabric.Data", "DatabaseMigration");
+        using var scope = app.Services.CreateScope();
+        var dbContext = scope.ServiceProvider.GetRequiredService<Fabric.Data.Data.FabricDbContext>();
+        await dbContext.Database.MigrateAsync();
+        app.Logger.LogInformation("Startup EF migrations applied (KORENET_STARTUP_MIGRATIONS=true).");
     }
+    catch (Exception migrationEx)
+    {
+        app.Logger.LogError(migrationEx,
+            "Startup EF migration failed; schema is owned out-of-band by the idempotent SQL runner.");
+        // Publish migration error to Azure Service Bus event bus
+        var errorBus = app.Services.GetService<IErrorEventBus>();
+        if (errorBus != null)
+        {
+            await errorBus.PublishErrorAsync(migrationEx, "Fabric.Data", "DatabaseMigration");
+        }
+    }
+}
+else
+{
+    app.Logger.LogInformation(
+        "Startup EF migrations skipped. Set KORENET_STARTUP_MIGRATIONS=true on one controlled instance to run them.");
+}
+
+if (paymentsAuthUnavailable != null)
+{
+    // Auth outages route to the vault/auth topic as Critical, not the generic error topic.
+    var authCorrelationId = Guid.NewGuid().ToString("N");
+    var authLogger = app.Services.GetRequiredService<ILogger<Program>>();
+    using (authLogger.BeginScope(new Dictionary<string, object> { ["correlationId"] = authCorrelationId }))
+    {
+        authLogger.LogCritical(paymentsAuthUnavailable,
+            "JWT signing key unavailable; PaymentsGrpcService will refuse all calls. correlationId={CorrelationId}",
+            authCorrelationId);
+    }
+    var serviceBusConnection = builder.Configuration["AzureServiceBus:ConnectionString"]
+        ?? builder.Configuration["ConnectionStrings:AzureServiceBus"]
+        ?? Environment.GetEnvironmentVariable("AZURE_SERVICEBUS_CONNECTION_STRING")
+        ?? Environment.GetEnvironmentVariable("KORENET_SERVICEBUS_CONNECTION_STRING")
+        ?? Environment.GetEnvironmentVariable("SERVICEBUS_CONNECTION_STRING");
+    if (string.IsNullOrWhiteSpace(serviceBusConnection) || serviceBusConnection.Contains("${"))
+    {
+        serviceBusConnection = null;
+    }
+    await using var vaultErrorBus = new AzureServiceBusErrorEventBus(
+        app.Services.GetRequiredService<ILogger<AzureServiceBusErrorEventBus>>(),
+        serviceBusConnection,
+        "korenet-vault-errors");
+    var authError = ErrorEvent.FromException(paymentsAuthUnavailable, "Fabric.Data", "PaymentsGrpcAuthentication");
+    authError.CorrelationId = authCorrelationId;
+    authError.Metadata["category"] = "auth";
+    await vaultErrorBus.PublishCriticalErrorAsync(authError);
 }
 
 app.UseRouting();
+app.UseAuthentication();
+app.UseAuthorization();
 
 app.MapGrpcService<VaultGrpcService>().AllowAnonymous();
-app.MapGrpcService<PaymentsGrpcService>().AllowAnonymous();
+app.MapGrpcService<PaymentsGrpcService>().RequireAuthorization();
 app.MapGrpcService<CardOperationsGrpcService>().AllowAnonymous();
 // DatabaseService is served by the azure-sql data host (src/KoreNet.AzureSql), not Fabric.
 app.MapGrpcService<OpsControlPlaneGrpcService>().AllowAnonymous();

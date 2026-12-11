@@ -12,12 +12,14 @@ services:
     - avalanche
     - arbitrum
     - korechain
+    - amitis
   
   endpoints:
     bitcoin:
       rpc_url: http://bitcoin-validator:8332
       rpc_user: validator
-      rpc_password: S!exy123!@#
+      # W26: inject via env/secret — no hardcoded credential.
+      rpc_password: "${BITCOIN_RPC_PASSWORD}"
     
     ethereum:
       rpc_url: http://ethereum-validator:8545
@@ -46,6 +48,10 @@ services:
       rpc_url: http://korechain-validator:8550
       ws_url: ws://korechain-validator:8551
       grpc_url: http://korechain-validator:50052
+    
+    amitis:
+      rpc_url: https://rpc.amitis.network
+      rest_url: https://rest.amitis.network
   
   features:
     transaction_broadcast: true

@@ -34,6 +34,9 @@ All actions are auditable; state-changing steps follow the confirmation-phrase +
 ### Escalation
 
 - Sev-1 with financial impact: notify treasury-ops + settlement-reconciliation owners
+  *(automation-gap: Sev-1 financial auto-notification — blocked on incident
+  severity→owner routing in the escalation dispatcher; until then the incident
+  commander triggers the notify. Escalates only the affected incident.)*
 - Any money movement remediation: gated; never executed inside the incident bridge
 - >60 min Sev-0: executive notification
 

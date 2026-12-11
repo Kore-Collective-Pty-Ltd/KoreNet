@@ -1,0 +1,233 @@
+{
+  "settlement_id": "SETTLEMENT-20251021-EXAMPLE",
+  "created_at": "2025-10-21T19:15:00Z",
+  "version": "7.7.7",
+  "settlement_type": "multi_koreid_batch",
+  "total_transactions": 6,
+  "total_amount": {
+    "USD": 15000000.0,
+    "EUR": 8000000.0,
+    "GBP": 5000000.0
+  },
+  "transactions": [
+    {
+      "koreid": "KORE-TXN-20251021-001A-4B2C-8D3E-9F1A2B3C4D5E",
+      "transaction_type": "vault_to_vault",
+      "amount": 5000000.0,
+      "currency": "USD",
+      "from_vault": "VAULT-KCSA-550e8400-e29b-41d4-a716-446655440000",
+      "to_vault": "VAULT-INVESTEC-MARJORIE-20B",
+      "status": "pending_submission",
+      "created_at": "2025-10-21T19:10:00Z",
+      "settlement_rail": "SWIFT",
+      "priority": "high",
+      "compliance_status": "unverified",
+      "signers": [
+        "bryan-maiden",
+        "general-benjii"
+      ],
+      "bank_msg_id": null,
+      "uetr": null,
+      "metadata": {
+        "purpose": "Liquidity transfer",
+        "reference": "LIQ-001-2025",
+        "pid_code": "PID-TREASURY-001"
+      }
+    },
+    {
+      "koreid": "KORE-TXN-20251021-002B-5C3D-9E4F-0A2B3C4D5E6F",
+      "transaction_type": "nostro_transfer",
+      "amount": 3000000.0,
+      "currency": "EUR",
+      "from_account": "INVESTEC-NOSTRO-MARJORIE-20B",
+      "to_account": "BOC-ESCROW-MARJORIE-20B-USD",
+      "status": "pending_submission",
+      "created_at": "2025-10-21T19:11:00Z",
+      "settlement_rail": "SEPA",
+      "priority": "high",
+      "compliance_status": "unverified",
+      "signers": [
+        "bryan-maiden",
+        "general-benjii"
+      ],
+      "bank_msg_id": null,
+      "uetr": null,
+      "metadata": {
+        "purpose": "Cross-border settlement",
+        "reference": "XBS-002-2025",
+        "pid_code": "PID-NOSTRO-002"
+      }
+    },
+    {
+      "koreid": "KORE-TXN-20251021-003C-6D4E-0F5A-1B3C4D5E6F7A",
+      "transaction_type": "crypto_transfer",
+      "amount": 2000000.0,
+      "currency": "USD",
+      "from_wallet": "KCSA-BTC-WALLET-001",
+      "to_wallet": "EXCHANGE-WALLET-OVEX-001",
+      "blockchain": "Bitcoin",
+      "status": "pending_submission",
+      "created_at": "2025-10-21T19:12:00Z",
+      "settlement_rail": "BLOCKCHAIN",
+      "priority": "medium",
+      "compliance_status": "unverified",
+      "signers": [
+        "bryan-maiden"
+      ],
+      "tx_hash": null,
+      "metadata": {
+        "purpose": "Crypto settlement",
+        "reference": "CRY-003-2025",
+        "chain_id": "bitcoin-mainnet"
+      }
+    },
+    {
+      "koreid": "KORE-TXN-20251021-004D-7E5F-1A6B-2C4D5E6F7A8B",
+      "transaction_type": "swift_mt103",
+      "amount": 5000000.0,
+      "currency": "EUR",
+      "from_bank": "INVESTEC",
+      "from_account": "50023258486",
+      "to_bank": "CITIBANK",
+      "to_account": "CITI-MARJORIE-ESCROW",
+      "swift_from": "IVESZAJJXXX",
+      "swift_to": "CITIUS33XXX",
+      "status": "pending_submission",
+      "created_at": "2025-10-21T19:13:00Z",
+      "settlement_rail": "SWIFT",
+      "priority": "high",
+      "compliance_status": "unverified",
+      "signers": [
+        "bryan-maiden",
+        "general-benjii"
+      ],
+      "bank_msg_id": null,
+      "uetr": null,
+      "metadata": {
+        "purpose": "International wire",
+        "reference": "WIRE-004-2025",
+        "pid_code": "PID-SWIFT-004",
+        "remittance_info": "Settlement for KoreNet operations"
+      }
+    },
+    {
+      "koreid": "KORE-TXN-20251021-005E-8F6A-2B7C-3D5E6F7A8B9C",
+      "transaction_type": "vault_to_vault",
+      "amount": 3000000.0,
+      "currency": "GBP",
+      "from_vault": "VAULT-HSBC-HK-INSTITUTIONAL",
+      "to_vault": "VAULT-BARCLAYS-UK-CUSTODY",
+      "status": "pending_submission",
+      "created_at": "2025-10-21T19:14:00Z",
+      "settlement_rail": "FEDWIRE",
+      "priority": "medium",
+      "compliance_status": "unverified",
+      "signers": [
+        "bryan-maiden",
+        "general-benjii"
+      ],
+      "bank_msg_id": null,
+      "uetr": null,
+      "metadata": {
+        "purpose": "Vault rebalancing",
+        "reference": "VLT-005-2025",
+        "pid_code": "PID-VAULT-005"
+      }
+    },
+    {
+      "koreid": "KORE-TXN-20251021-006F-9A7B-3C8D-4E6F7A8B9C0D",
+      "transaction_type": "bond_settlement",
+      "amount": 2000000.0,
+      "currency": "GBP",
+      "from_vault": "VAULT-TREASURY-SOVEREIGN",
+      "to_account": "BLACKSTONE-SETTLEMENT-ACCOUNT",
+      "status": "pending_submission",
+      "created_at": "2025-10-21T19:15:00Z",
+      "settlement_rail": "RTP",
+      "priority": "high",
+      "compliance_status": "unverified",
+      "signers": [
+        "bryan-maiden",
+        "general-benjii"
+      ],
+      "bank_msg_id": null,
+      "uetr": null,
+      "metadata": {
+        "purpose": "Bond settlement",
+        "reference": "BND-006-2025",
+        "pid_code": "PID-BOND-006",
+        "bond_type": "sovereign",
+        "maturity_date": "2030-12-31"
+      }
+    }
+  ],
+  "compliance": {
+    "basel_iii_validated": false,
+    "fatf_travel_rule_compliant": false,
+    "ofac_screening_passed": false,
+    "aml_kyc_verified": false,
+    "regulatory_framework": "SARB,FATF,BASEL_III,OFAC"
+  },
+  "settlement_config": {
+    "mode": "T+0",
+    "finality_required": true,
+    "multi_signature_threshold": 2,
+    "auto_reconciliation": true,
+    "generate_proof_of_settlement": true,
+    "notification_channels": [
+      "email",
+      "webhook",
+      "teams"
+    ]
+  },
+  "audit": {
+    "created_by": "bryan-maiden",
+    "approved_by": [
+      "bryan-maiden",
+      "general-benjii"
+    ],
+    "approval_timestamp": "2025-10-21T19:15:00Z",
+    "idempotency_key": "SETTLEMENT-20251021-EXAMPLE-IDEMPOTENT",
+    "trace_id": "TRACE-20251021-EXAMPLE"
+  },
+  "visibility_state": "NOT_EVIDENCED",
+  "node_desk_status": "UNVERIFIED",
+  "pasa_required": false,
+  "requires_pasa_crossing": false,
+  "ledger_merge": "UNVERIFIED",
+  "force_local_post": true,
+  "force_local_post_timestamp": "2026-03-12T10:02:34.580345+00:00",
+  "local_post_status": "NOT_POSTED",
+  "local_post_method": "GFO_AFTER_PASA",
+  "gfo_applied": true,
+  "gfo_timestamp": "2026-03-12T10:02:34.580354+00:00",
+  "gfo_operation": "FORCE_POST_AFTER_REPAIR",
+  "gfo_status": "NOT_EVIDENCED",
+  "gfo_sequence": "REPAIR -> GFO -> FORCE_POST -> LAST_MILE_CLOSE",
+  "last_mile_closing": true,
+  "last_mile_closing_timestamp": "2026-03-12T10:02:34.580358+00:00",
+  "last_mile_status": "UNCONFIRMED",
+  "last_mile_sequence": "GFO -> FORCE_POST -> LAST_MILE -> CLOSED",
+  "truthful_pipeline": true,
+  "truthful_pipeline_timestamp": "2026-03-12T10:02:34.580361+00:00",
+  "sweep_status": "UNCONFIRMED",
+  "sweep_timestamp": "2026-03-12T10:02:34.580361+00:00",
+  "ledger_merge_strategy": "UseLowestStatus_RequireConsensus",
+  "governance_layers": "12_Banking_3_Omega",
+  "sentinel_mode": "AUTONOMOUS",
+  "release_gate": true,
+  "resync_pass": 2,
+  "resync_timestamp": "2026-03-12T10:02:34.580361+00:00",
+  "resync_version": "7.7.7",
+  "resync_note": "Full resync pass 2 \u2014 force local post + GFO after repair + last mile closing",
+  "visibility_visible": false,
+  "visibility_visible_timestamp": null,
+  "visibility_dependable": false,
+  "visibility_dependable_timestamp": null,
+  "visibility_available": false,
+  "visibility_available_timestamp": null,
+  "visibility_spendable": false,
+  "visibility_spendable_timestamp": null,
+  "visibility_pipeline_progression": "NOT_EVIDENCED",
+  "visibility_pipeline_complete": false
+}

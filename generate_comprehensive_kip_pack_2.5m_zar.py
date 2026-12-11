@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
+# truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
 """
 Generate Comprehensive KIP Report Pack for R2,500,000 ZAR Payment to Dr Li Strydom at ABSA
 Includes all required documentation per user notes:
@@ -142,7 +145,7 @@ def create_title_page(story, styles):
         ["Execution Date:", TIMESTAMP.split("T")[0]],
         ["Settlement Type:", "T+0 Universal Flash Settlement"],
         ["Priority:", "URGENT"],
-        ["Status:", "COMPLETED"],
+        ["Status:", "NOT_EVIDENCED"],
         ["Blockchain Hash:", BLOCKCHAIN_HASH],
     ]
 

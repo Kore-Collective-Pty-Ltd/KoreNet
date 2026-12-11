@@ -1,5 +1,0 @@
-<?xml version="1.0" encoding="utf-8"?>
-<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">
-  <Relationship Type="http://schemas.microsoft.com/packaging/2010/07/manifest" Target="/Microsoft.SqlServer.TransactSql.ScriptDom.nuspec" Id="RAD5A10200498A57F" />
-  <Relationship Type="http://schemas.openxmlformats.org/package/2006/relationships/metadata/core-properties" Target="/package/services/metadata/core-properties/af0101e9585f4d09b729a3cc4737d5e6.psmdcp" Id="R46121C8779AF51E8" />
-</Relationships>

@@ -1,0 +1,212 @@
+{
+  "schemaVersion": "1.0.0",
+  "documentId": "KORENET-SZ-UNIFIED-TASK-INPUT-20261122",
+  "country": "SZ",
+  "currency": [
+    "SZL",
+    "ZAR"
+  ],
+  "posture": "OFFLINE_TASK_INPUT_ONLY",
+  "sourcePullRequest": 8459,
+  "productionActivationAuthorized": false,
+  "taskExecutionAuthorized": false,
+  "tasksAreNotSubmitted": true,
+  "createdDate": "2026-11-22",
+  "jurisdictionNotes": "Candidate inventory is not an official regulatory register. Check institution identities, current licences and legal names with competent authorities. KoreNet-owned endpoints are not bank endpoints.",
+  "institutionInventory": [
+    {
+      "id": "SZ-CBE-SWAZSZMB",
+      "name": "Central Bank of Eswatini",
+      "role": "MONETARY_AUTHORITY",
+      "bic": "SWAZSZMB",
+      "profile": "config/banks/cbe-eswatini.yaml",
+      "runbook": "RB-CBE-ESWATINI-EDGE-OBSERVER-ROLLOUT-001",
+      "scope": "OBSERVER_AND_REGULATORY_PILOT_ONLY",
+      "baseStatus": "ONBOARDING_REPO_ONLY"
+    },
+    {
+      "id": "SZ-STANDARD-SBICSZMX",
+      "name": "Standard Bank Eswatini Limited",
+      "role": "COMMERCIAL_BANK",
+      "bic": "SBICSZMX",
+      "profile": "config/banks/standard-bank-eswatini.yaml",
+      "runbook": "RB-ONBOARD-SBICSZMX-001",
+      "scope": "SHADOW_ONBOARDING_ONLY",
+      "baseStatus": "PENDING_IMPLEMENTATION"
+    },
+    {
+      "id": "SZ-SBS-SBSWSZMB",
+      "name": "SBS Bank Eswatini",
+      "role": "BANK_CANDIDATE",
+      "bic": "SBSWSZMB",
+      "profile": "config/banks/sbs-eswatini.yaml",
+      "runbook": "RB-ACTIVATE-SBSWSZMB-001",
+      "scope": "SHADOW_ONBOARDING_ONLY",
+      "baseStatus": "PENDING_IMPLEMENTATION",
+      "notes": "Licence and operating authority must be independently verified"
+    },
+    {
+      "id": "SZ-SWAZIBANK-SDSBSZMB",
+      "name": "Eswatini Development and Savings Bank (Swazi Bank)",
+      "role": "COMMERCIAL_BANK",
+      "bic": "SDSBSZMB",
+      "profile": "config/banks/sdsbszmb-swazi-bank.yaml",
+      "runbook": "RB-ONBOARD-SDSBSZMB-001",
+      "scope": "SHADOW_ONBOARDING_ONLY",
+      "baseStatus": "PENDING_IMPLEMENTATION"
+    },
+    {
+      "id": "SZ-FNB-PENDING",
+      "name": "First National Bank Eswatini",
+      "role": "BANK_CANDIDATE",
+      "bic": null,
+      "profile": null,
+      "runbook": null,
+      "scope": "DISCOVERY_ONLY",
+      "baseStatus": "INSTITUTION_VERIFICATION_REQUIRED"
+    },
+    {
+      "id": "SZ-NEDBANK-PENDING",
+      "name": "Nedbank Eswatini",
+      "role": "BANK_CANDIDATE",
+      "bic": null,
+      "profile": null,
+      "runbook": null,
+      "scope": "DISCOVERY_ONLY",
+      "baseStatus": "INSTITUTION_VERIFICATION_REQUIRED"
+    }
+  ],
+  "taskPhases": [
+    {
+      "id": "IDENTITY",
+      "ownerRole": "BANK_LEGAL_AND_KORENET_ONBOARDING",
+      "requiredEvidence": [
+        "licenceAndLegalEntity",
+        "institutionOwner",
+        "regulatorScope",
+        "canonicalRegistryId"
+      ],
+      "acceptance": "Entity, licence, branch, role, bank owner and permitted access scope independently verified"
+    },
+    {
+      "id": "PAIRING",
+      "ownerRole": "BANK_SECURITY_AND_KORENET_IDENTITY",
+      "requiredEvidence": [
+        "signedPairingManifest",
+        "bankApprovedScopes",
+        "mtlsCertificateRef",
+        "keyCustodyAndRevocation"
+      ],
+      "acceptance": "Manifest hashed and signed by authorized institution, scopes least privilege, revocation tested"
+    },
+    {
+      "id": "NODES",
+      "ownerRole": "KORENET_PLATFORM_AND_BANK_TECHNICAL_OWNER",
+      "requiredEvidence": [
+        "nodeDeskRow",
+        "bankMemberNodeReadiness",
+        "superNodeHostingAndOperator",
+        "edgeGatewayHealth",
+        "workloadIdentity"
+      ],
+      "acceptance": "Node Desk, bank workload/member node, edge, SuperNode hosting and operator match one canonical identity"
+    },
+    {
+      "id": "DG_OBSERVERS",
+      "ownerRole": "DATA_GOVERNANCE_AND_COMPLIANCE",
+      "requiredEvidence": [
+        "dgWorkloadReadiness",
+        "observerReadiness",
+        "consentAndRetentionPolicy",
+        "sqlEntraPermissions"
+      ],
+      "acceptance": "DG and read-only observer are isolated and least privilege; no bank-origin claims from internal replicas"
+    },
+    {
+      "id": "MESH_FABRIC",
+      "ownerRole": "KORENET_INTEGRATION",
+      "requiredEvidence": [
+        "serviceBusSubscription",
+        "meshRouteReadiness",
+        "fabricEvidenceIngestion",
+        "ledgerTruthReconciliation",
+        "nostroEvidencePath"
+      ],
+      "acceptance": "Authorized routes and independently sourced ledger, nostro and settlement evidence correlated without asserting posting"
+    },
+    {
+      "id": "USETTL",
+      "ownerRole": "SETTLEMENT_RISK_AND_BANK_OPERATIONS",
+      "requiredEvidence": [
+        "selectedRouteApproval",
+        "routePreflightResult",
+        "duplicatePreventionTest",
+        "bankBookingEvidencePath",
+        "ambiguousOutcomeHandling"
+      ],
+      "acceptance": "Broadcast, native DLT or approved API/H2H is individually assessed; route failover never duplicates a payment"
+    },
+    {
+      "id": "KUSDV2",
+      "ownerRole": "TOKEN_ISSUER_COMPLIANCE_AND_BANK_OPERATIONS",
+      "requiredEvidence": [
+        "issuerAndContractVerification",
+        "permittedAssetAndNetwork",
+        "reserveAndLiabilityEvidence",
+        "enforceableRedemptionTerms",
+        "fiatBankPayoutAuthority"
+      ],
+      "acceptance": "Optional token route only; no fiat issuance, reserve assertions, redemption or customer funds claims without independent authorization"
+    },
+    {
+      "id": "MQSGA",
+      "ownerRole": "RISK_ASSURANCE",
+      "requiredEvidence": [
+        "amlKycSanctionsReview",
+        "auditTrailAndApprovals",
+        "negativeScopeTests",
+        "rollbackEvidence",
+        "disasterRecoveryResults"
+      ],
+      "acceptance": "Independent MQSGA/Sentinel evidence reviews and denial, revocation, replay, idempotency and rollback tests"
+    },
+    {
+      "id": "ACCEPTANCE",
+      "ownerRole": "INSTITUTION_AUTHORIZED_SIGNATORY_AND_RELEASE_OWNER",
+      "requiredEvidence": [
+        "signedInstitutionAcceptance",
+        "productionChangeApproval",
+        "bankOriginatedEvidence",
+        "productionRollbackOwner",
+        "customerVisibilityTest"
+      ],
+      "acceptance": "Explicit bank acceptance and production release; bank credit and available funds separately confirmed"
+    }
+  ],
+  "settlementRouteRunbooks": [
+    "RB-USETTL-DLT-BROADCAST-PREFLIGHT-001",
+    "RB-USETTL-DLT-NATIVE-PREFLIGHT-001",
+    "RB-USETTL-BANK-H2H-PREFLIGHT-001",
+    "RB-USETTL-KUSDV2-DLT-PREFLIGHT-001"
+  ],
+  "mandatoryControls": [
+    "PER_INSTITUTION_SCOPE",
+    "ONE_CANONICAL_ID",
+    "BANK_SIGNED_PAIRING",
+    "PRODUCTION_ENABLED_FALSE_UNTIL_ACCEPTANCE",
+    "NO_DIRECT_SQL_WRITES",
+    "NO_CREDENTIALS_IN_TASK_INPUT",
+    "NO_SETTLEMENT_OR_BANK_INSTRUCTIONS",
+    "NO_FAKE_BANK_RECEIPT",
+    "NO_TOKEN_EQUALS_FIAT_ASSUMPTION",
+    "NO_DUPLICATE_PAYMENT_FAILOVER"
+  ],
+  "regulatorObserverNotes": "Central Bank scope is an observer/interoperability proposal only. It is not a bank-operated production integration or approval to issue money.",
+  "deliveryRequires": [
+    "verified licence and authorised bank owner",
+    "institution-signed manifest",
+    "approved production endpoints/credentials",
+    "bank-accepted pilot and bank-origin evidence",
+    "approved production governance and controls"
+  ]
+}

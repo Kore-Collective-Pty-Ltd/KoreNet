@@ -9,7 +9,9 @@ spec:
   risk: HIGH
   movesMoney: false
   setsCustomerVisible: false
-  dryRunDefault: true
+  dryRunDefault: false
+  amendedBy: owner-directive-2026-11-22
+  executablePosture: live-production
   confirmationPhrase: "CONFIRM RUNBOOK EXECUTION: RB-RTGS-PRIVATE-EGRESS-001"
   approvalEnvelopeRequired: true
   pnrPreflightRequired: true

@@ -220,6 +220,12 @@ namespace Common.Fabric.SettlementTruth
         public ProofCorrelation? Correlation { get; set; }
         public SettlementStatus SettlementStatus { get; set; }
         public bool SettlementProven { get; set; }
+        /// <summary>
+        /// Settlement-truth decision record authorising (or refusing) the proven claim.
+        /// Populated whenever <see cref="SettlementProven"/> is asserted; absent means
+        /// the claim was never authorised and must be treated as fail-closed downstream.
+        /// </summary>
+        public PaymentTruthDecisionRecord? CompletionDecision { get; set; }
         public DateTime EvaluatedAt { get; set; } = DateTime.UtcNow;
         public List<string> ValidationMessages { get; set; } = new();
         public string LickSignature { get; set; } = string.Empty;

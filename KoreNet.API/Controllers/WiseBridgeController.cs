@@ -1,4 +1,5 @@
-﻿using Microsoft.AspNetCore.Mvc;
+﻿using KoreNet.API.Services.Wise;
+using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Authorization;
 using global::Common.Fabric.Audit;
 using global::Common.Fabric.Services;
@@ -6,9 +7,7 @@ using KoreNet.API.Services;
 using System.Text.Json;
 using System.Security.Cryptography;
 using System.Text;
-
 namespace KoreNet.API.Controllers;
-
 [ApiController]
 [Route("api/bridge/wise")]
 [Authorize]
@@ -22,7 +21,6 @@ public class WiseBridgeController : ControllerBase
     private readonly IWiseBusinessService _wiseBusinessService;
     private readonly IUniversalWiseService _universalWiseService;
     private readonly IConfiguration _configuration;
-
     public WiseBridgeController(
         ILogger<WiseBridgeController> logger,
         IAuditTrail auditTrail,
@@ -50,9 +48,7 @@ public class WiseBridgeController : ControllerBase
         {
             _logger.LogInformation("Wise bridge crypto transfer initiated: {Amount} {Currency} to {ToAddress}",
                 request.AmountBTC, request.Currency, request.ToAddress);
-
             var koreId = _koreIdService.GenerateKoreId(KoreIdType.Transaction);
-
             await _auditTrail.LogAsync("WiseBridgeCryptoTransferInitiated", new
             {
                 KoreId = koreId,
@@ -64,23 +60,18 @@ public class WiseBridgeController : ControllerBase
                 Priority = request.Priority,
                 Timestamp = DateTime.UtcNow
             });
-
             var bridgeResult = await _wiseBridgeService.RouteThroughWiseBridgeAsync(
                 request.FromVaultId,
                 request.AmountBTC,
                 request.Currency);
-
             if (!bridgeResult.Success)
                 return BadRequest(new { error = bridgeResult.Error, koreId });
-
             var transferResult = await _bitcoinTransferService.ExecuteT0TransferWithReleaseWorkflowAsync(
                 request.ToAddress,
                 request.AmountBTC,
                 request.FromVaultId);
-
             if (!transferResult.Success)
                 return BadRequest(new { error = transferResult.Error, koreId });
-
             await _auditTrail.LogAsync("WiseBridgeCryptoTransferCompleted", new
             {
                 KoreId = koreId,
@@ -90,7 +81,6 @@ public class WiseBridgeController : ControllerBase
                 Status = "completed",
                 Timestamp = DateTime.UtcNow
             });
-
             return Ok(new
             {
                 success = true,
@@ -120,9 +110,7 @@ public class WiseBridgeController : ControllerBase
         {
             _logger.LogInformation("Wise bridge fiat-to-crypto: {FiatAmount} {FiatCurrency} to {CryptoAmount} {CryptoCurrency}",
                 request.FiatAmount, request.FiatCurrency, request.CryptoAmount, request.CryptoCurrency);
-
             var koreId = _koreIdService.GenerateKoreId(KoreIdType.Transaction);
-
             await _auditTrail.LogAsync("WiseBridgeFiatToCryptoInitiated", new
             {
                 KoreId = koreId,
@@ -133,24 +121,19 @@ public class WiseBridgeController : ControllerBase
                 ToAddress = request.ToAddress,
                 Timestamp = DateTime.UtcNow
             });
-
             var conversionResult = await _wiseBridgeService.ConvertFiatToCryptoAsync(
                 request.FiatAmount,
                 request.FiatCurrency,
                 request.CryptoAmount,
                 request.CryptoCurrency);
-
             if (!conversionResult.Success)
                 return BadRequest(new { error = conversionResult.Error, koreId });
-
             var transferResult = await _bitcoinTransferService.ExecuteT0TransferWithReleaseWorkflowAsync(
                 request.ToAddress,
                 request.CryptoAmount,
                 conversionResult.VaultId);
-
             if (!transferResult.Success)
                 return BadRequest(new { error = transferResult.Error, koreId });
-
             await _auditTrail.LogAsync("WiseBridgeFiatToCryptoCompleted", new
             {
                 KoreId = koreId,
@@ -161,7 +144,6 @@ public class WiseBridgeController : ControllerBase
                 Status = "completed",
                 Timestamp = DateTime.UtcNow
             });
-
             return Ok(new
             {
                 success = true,
@@ -241,14 +223,11 @@ public class WiseBridgeController : ControllerBase
             "institutional","treasury","central-bank","reserve","omnivision","sentinel","guardian",
             "fortress","nexus","horizon","meridian","zenith","pinnacle"
         };
-
         var lickTs = Request.Headers["X-LICK-TS"].FirstOrDefault();
         var lickSig = Request.Headers["X-LICK-SIG"].FirstOrDefault();
         var traceId = Request.Headers["X-Sentinel-Trace"].FirstOrDefault()
                       ?? $"TRACE-{Guid.NewGuid().ToString("N").ToUpper()[..16]}";
-
         var hasHeaders = !string.IsNullOrWhiteSpace(lickTs) && !string.IsNullOrWhiteSpace(lickSig);
-
         await _auditTrail.LogAsync("WiseBridgeLickAuthenticate", new
         {
             HasLickHeaders = hasHeaders,
@@ -257,9 +236,7 @@ public class WiseBridgeController : ControllerBase
             Variants = Variants.Length,
             Timestamp = DateTime.UtcNow
         });
-
         var health = await _universalWiseService.CheckHealthAsync();
-
         return Ok(new
         {
             authenticated = hasHeaders,
@@ -285,10 +262,8 @@ public class WiseBridgeController : ControllerBase
             "infinity","world-expert","primeval-grandmaster","celestial","omega-prime","passport",
             "symbolic","ultra-global","full-spectrum","audit"
         };
-
         var traceId = Request.Headers["X-Sentinel-Trace"].FirstOrDefault()
                       ?? $"TRACE-{Guid.NewGuid().ToString("N").ToUpper()[..16]}";
-
         WiseAccountBalance? balance = null;
         var balanceSuccess = false;
         try
@@ -300,9 +275,7 @@ public class WiseBridgeController : ControllerBase
         {
             _logger.LogWarning(ex, "UV visibility balance check failed");
         }
-
-        var apoState = balanceSuccess && balance!.Amount > 0 ? "SPENDABLE" : "PENDING";
-
+        var apoState = WiseFundsVisibility.ApoState(balanceSuccess, balance?.Amount ?? 0m, SettlementFinalityEvidence.None);
         await _auditTrail.LogAsync("WiseBridgeUvVisibility", new
         {
             Modes = Modes.Length,
@@ -311,7 +284,6 @@ public class WiseBridgeController : ControllerBase
             TraceId = traceId,
             Timestamp = DateTime.UtcNow
         });
-
         return Ok(new
         {
             visible = balanceSuccess,
@@ -319,7 +291,15 @@ public class WiseBridgeController : ControllerBase
             modeCount = Modes.Length,
             apoState,
             eurBalance = balance?.Amount ?? 0m,
-            pipeline = "VISIBLE->DEPENDABLE->AVAILABLE->SPENDABLE",
+            pipeline = apoState == "SPENDABLE" ? "VISIBLE->DEPENDABLE->AVAILABLE->SPENDABLE" : "UNVERIFIED",
+            finality = new
+            {
+                externalFinalityVerified = false,
+                ledgerPostingVerified = false,
+                reconciliationVariance = (decimal?)null,
+                isFinal = false,
+                basis = "BALANCE_ONLY_IS_NOT_SETTLEMENT_EVIDENCE",
+            },
             traceId,
             service = "WiseBridge",
             timestamp = DateTime.UtcNow
@@ -340,11 +320,8 @@ public class WiseBridgeController : ControllerBase
             "FORCED_WEBHOOK_REPLAY","FORCED_NOTIFICATION_PUSH","FORCED_AUDIT_SEAL",
             "FORCED_RECONCILIATION","FORCED_INDEX_RESET","FORCED_NODE_RECALIBRATE","FORCED_FINALIZE"
         };
-
         var gfoRef = $"GFO-{Guid.NewGuid().ToString("N").ToUpper()[..12]}-{DateTimeOffset.UtcNow.ToUnixTimeMilliseconds()}";
-
         var health = await _universalWiseService.CheckHealthAsync();
-
         await _auditTrail.LogAsync("WiseBridgeGfoExecute", new
         {
             GfoRef = gfoRef,
@@ -352,7 +329,6 @@ public class WiseBridgeController : ControllerBase
             WiseHealthy = health.IsHealthy,
             Timestamp = DateTime.UtcNow
         });
-
         return Ok(new
         {
             executed = true,
@@ -372,12 +348,10 @@ public class WiseBridgeController : ControllerBase
     {
         var syncRef = $"SYNC-{Guid.NewGuid().ToString("N").ToUpper()[..12]}-{DateTimeOffset.UtcNow.ToUnixTimeMilliseconds()}";
         var health = await _universalWiseService.CheckHealthAsync();
-
         var targets = new[]
         {
             "KoreNetwork","KorePulse","KoreGuard","KoreRouter","KoreSettlement","ULL","MasterVault"
         };
-
         await _auditTrail.LogAsync("WiseBridgeCrossIntegrationSync", new
         {
             SyncRef = syncRef,
@@ -385,7 +359,6 @@ public class WiseBridgeController : ControllerBase
             WiseHealthy = health.IsHealthy,
             Timestamp = DateTime.UtcNow
         });
-
         return Ok(new
         {
             synced = health.IsHealthy,
@@ -406,11 +379,9 @@ public class WiseBridgeController : ControllerBase
     {
         var orchRef = $"ORCH-{Guid.NewGuid().ToString("N").ToUpper()[..12]}-{DateTimeOffset.UtcNow.ToUnixTimeMilliseconds()}";
         var health = await _universalWiseService.CheckHealthAsync();
-
         WiseAccountBalance? balance = null;
         try { balance = await _wiseBusinessService.GetEuroAccountBalanceAsync(); }
         catch (Exception ex) { _logger.LogWarning(ex, "Orchestrator balance check failed"); }
-
         await _auditTrail.LogAsync("WiseBridgeOrchestratorExecute", new
         {
             OrchRef = orchRef,
@@ -418,7 +389,6 @@ public class WiseBridgeController : ControllerBase
             EurBalance = balance?.Amount,
             Timestamp = DateTime.UtcNow
         });
-
         return Ok(new
         {
             executed = health.IsHealthy,
@@ -433,7 +403,6 @@ public class WiseBridgeController : ControllerBase
         });
     }
 }
-
 public class WiseCryptoTransferRequest
 {
     public string FromVaultId { get; set; } = string.Empty;
@@ -443,7 +412,6 @@ public class WiseCryptoTransferRequest
     public string Bridge { get; set; } = "wise";
     public string Priority { get; set; } = "high";
 }
-
 public class WiseFiatToCryptoRequest
 {
     public decimal FiatAmount { get; set; }

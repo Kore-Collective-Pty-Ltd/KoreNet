@@ -25,6 +25,82 @@ REPO_ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(REPO_ROOT / "Scripts"))
 from korenet_lick_client import try_load_production_lick_key  # noqa: E402
 
+# W7-SCRIPTS-SWEEP: durable idempotency on the money-moving POSTs
+# (vault-to-vault transfer + kraken cross-sync). Claim on stable
+# (correlation_id, path, body-minus-volatile) identity before dispatch;
+# fail closed on duplicate/indeterminate.
+try:
+    from payment_idempotency import PaymentGuard, record_script_decision
+except ImportError:  # pragma: no cover - shared module absent
+    PaymentGuard = None
+    record_script_decision = None
+
+_PAYMENT_GUARD = None
+
+
+def _get_payment_guard():
+    global _PAYMENT_GUARD
+    if _PAYMENT_GUARD is None and PaymentGuard is not None:
+        _PAYMENT_GUARD = PaymentGuard()
+    return _PAYMENT_GUARD
+
+
+_VOLATILE = frozenset({
+    "timestamp", "generatedAt", "tracerId", "nonce", "requestId",
+    "traceId", "correlationId",
+})
+
+
+def _strip_volatile(value):
+    if isinstance(value, dict):
+        return {k: _strip_volatile(v) for k, v in value.items()
+                if str(k) not in _VOLATILE}
+    if isinstance(value, list):
+        return [_strip_volatile(v) for v in value]
+    return value
+
+
+def _guarded_api(method, path, correlation_id, token, body=None,
+                 timeout=30):
+    """PaymentGuard-claimed wrapper around _api for POST dispatch."""
+    guard = _get_payment_guard()
+    if guard is None or method.upper() != "POST":
+        return _api(method, path, correlation_id, token, body=body,
+                    timeout=timeout)
+    pid = f"KRAKEN-GRANT:{correlation_id}:{path}"
+    instruction = {"path": path, "body": _strip_volatile(body or {})}
+    try:
+        claim = guard.claim(pid, instruction, channel=path.rsplit("/", 1)[-1])
+    except Exception as exc:
+        return {"path": path, "method": method, "status_code": 0,
+                "ok": False,
+                "error": f"IDEMPOTENCY_GUARD {type(exc).__name__}:{exc}"}
+    if claim.status == "duplicate":
+        return {"path": path, "method": method, "status_code": 200,
+                "ok": True, "dedupeSkipped": True,
+                "body": {"dedupe": "already_acknowledged",
+                         "canonicalEvidenceClass": None,
+                         "truthNote": "identical instruction already "
+                                      "acknowledged on a prior run — "
+                                      "not resubmitted"}}
+    if claim.status == "indeterminate":
+        return {"path": path, "method": method, "status_code": 0,
+                "ok": False,
+                "error": ("IDEMPOTENCY_GUARD IndeterminateSubmission: "
+                          "prior attempt outcome unknown — reconcile, "
+                          "never auto-resubmit")}
+    resp = _api(method, path, correlation_id, token, body=body,
+                timeout=timeout)
+    code = resp.get("status_code") or 0
+    outcome = ("acknowledged" if 200 <= code < 300
+               else "rejected" if 400 <= code < 500
+               else "indeterminate")
+    try:
+        guard.finish(pid, instruction, outcome, detail=f"HTTP {code}")
+    except Exception:
+        pass
+    return resp
+
 def _lick_key_usable() -> Optional[bytes]:
     key = try_load_production_lick_key(REPO_ROOT)
     if not key:
@@ -333,7 +409,7 @@ def run_execute(
         "runbookId": RUNBOOK_ID,
         "idempotencyKey": f"{correlation_id}:{RUNBOOK_ID}:{int(amount)}:USD",
     }
-    summary["steps"]["vaultToVault"] = _api(
+    summary["steps"]["vaultToVault"] = _guarded_api(
         "POST",
         "/api/Transfer/vault-to-vault",
         correlation_id,
@@ -385,14 +461,28 @@ def run_execute(
         correlation_id,
         token,
     )
-    summary["steps"]["krakenCrossSync"] = _api(
+    summary["steps"]["krakenCrossSync"] = _guarded_api(
         "POST",
         "/api/v1/exchange/kraken/cross-integration/sync",
         correlation_id,
         token,
-        body={"correlationId": correlation_id, "targets": ["MasterVault", "KoreSettlement"]},
+        body={"targets": ["MasterVault", "KoreSettlement"]},
     )
 
+    if record_script_decision is not None and summary.get("success") \
+            and transfer_id:
+        record_script_decision(
+            scope=f"{RUNBOOK_ID}:{correlation_id}",
+            decision="accept_for_purpose",
+            rule_id="VAULT_TO_VAULT_TRANSFER",
+            evidence_ref=f"transfer:{transfer_id}",
+            next_authorised_action=(
+                "verify destination vault balance credit and Kraken "
+                "wallet receipt before treating the grant as complete — "
+                "transfer ack is ledger evidence, not wallet-credit "
+                "evidence"),
+            service=RUNBOOK_ID,
+        )
     summary["success"] = True
     summary["krakenCredited"] = summary["steps"]["krakenBalancePost"].get("ok", False)
     summary["koreId"] = str(uuid.uuid4())

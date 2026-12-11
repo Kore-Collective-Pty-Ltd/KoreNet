@@ -30,7 +30,7 @@ spec:
               optional: true
         readinessProbe:
           httpGet:
-            path: /health
+            path: /readyz
             port: 8080
           initialDelaySeconds: 5
           periodSeconds: 15

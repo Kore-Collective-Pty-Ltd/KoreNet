@@ -57,6 +57,25 @@ public sealed class OmegaProbeEvidenceFeed
                 [], [], [])
             { Source = source, Verification = OmegaEvidenceVerification.Verified };
         }
+
+        // §3 dependencies_satisfied is measured, not assumed: an entry's
+        // declared catalogue dependencies are satisfied only when each one's
+        // own measured evidence reaches a complete implementation. A missing
+        // or incomplete dependency leaves the criterion unmet.
+        foreach (var entry in catalogue)
+        {
+            if (!evidence.TryGetValue(entry.CatalogueId, out var ev)
+                || ev.Implementation != OmegaImplementationStatus.Complete)
+                continue;
+            var satisfied = entry.Dependencies.All(d =>
+                evidence.TryGetValue(d, out var dep)
+                && dep.Implementation == OmegaImplementationStatus.Complete);
+            if (satisfied)
+                evidence[entry.CatalogueId] = ev with
+                {
+                    Acceptance = ev.Acceptance with { DependenciesSatisfied = true },
+                };
+        }
         return evidence;
     }
 }
