@@ -28,11 +28,12 @@ public static class ManifestPairingEvaluator
 
     public static string State(PairingManifest? manifest, bool manifestInvalid, DateTimeOffset now)
         => manifest is null ? (manifestInvalid ? "invalid" : "unconfigured")
-           : manifest.ExpiresAt <= now ? "expired"
+           : string.Equals(manifest.RevocationState, "Revoked", StringComparison.OrdinalIgnoreCase) ? "revoked"
+           : string.Equals(manifest.RevocationState, "Expired", StringComparison.OrdinalIgnoreCase) || manifest.ExpiresAt <= now ? "expired"
            : "active";
 
     public static bool IsActive(PairingManifest? manifest, DateTimeOffset now)
-        => manifest is not null && manifest.ExpiresAt > now;
+        => State(manifest, manifestInvalid: false, now) == "active";
 
     /// <summary>
     /// Evaluate a claim. <paramref name="manifestInvalid"/> is true when a manifest

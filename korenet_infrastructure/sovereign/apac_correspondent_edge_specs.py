@@ -53,6 +53,28 @@ def build_apac_correspondent_edge_specs() -> Dict[str, Dict[str, Any]]:
         if bank.topology_region not in ("apac", "canada", "middle_east"):
             continue
         specs[f"apac_{bank.key}"] = _spec_from_bank(bank, idx)
+    specs["apac_boj"] = {
+        "edge_id": "edge-boj-japaneast",
+        "display_name": "Bank of Japan Sovereign Edge",
+        "azure_region": "japaneast",
+        "cluster_name": "akskoreneet",
+        "mesh_id": "mesh-apac-boj",
+        "local_port": 18137,
+        "production_host": "api.korenet.cloud",
+        "currency": "JPY",
+        "currencies": ["JPY", "USD"],
+        "jurisdictionLabel": "JP",
+        "rtgs": "BOJ-RTGS",
+        "routing_priority": 69,
+        "topology_region": "apac",
+        "bank_key": "BOJ",
+        "bank_slug": "boj",
+        "corridor_bank": "Bank of Japan",
+        "bic": "BOJPJPJT",
+        "account_ref": "NOSTRO-BOJ-JPY-001",
+        "vault_id": "BOJPJPJT_JPY_CORRIDOR",
+        "multi_currency_vault_ids": ["BOJPJPJT_JPY_CORRIDOR", "BOJPJPJT_USD_CORRIDOR"],
+    }
     return specs
 
 

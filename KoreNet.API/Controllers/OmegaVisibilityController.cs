@@ -15,7 +15,11 @@ namespace KoreNet.API.Controllers
     /// </summary>
     [ApiController]
     [Route("api/v1/visibility")]
-    [AllowAnonymous]
+    // Financial observability surface (escrow/settlement/payment metrics, per-record
+    // lookups, compliance) — authenticated. Same scheme pair as the other financial
+    // read surfaces (SettlementReporting, VaultBalance, NostroAccount, FnbIso20022).
+    // Only the health probes below stay anonymous.
+    [Authorize(AuthenticationSchemes = "Bearer,AgentApiKey")]
     public class OmegaVisibilityController : ControllerBase
     {
         private readonly FabricDbContext _db;
@@ -141,6 +145,7 @@ namespace KoreNet.API.Controllers
         }
 
         [HttpGet("health")]
+        [AllowAnonymous]
         public async Task<IActionResult> GetVisibilityHealth(CancellationToken ct)
         {
             var report = await _healthChecks.CheckHealthAsync(ct);
@@ -169,6 +174,7 @@ namespace KoreNet.API.Controllers
         }
 
         [HttpGet("modules/health")]
+        [AllowAnonymous]
         public async Task<IActionResult> GetModulesHealth(CancellationToken ct)
         {
             var report = await _healthChecks.CheckHealthAsync(ct);
@@ -192,6 +198,47 @@ namespace KoreNet.API.Controllers
             // Alert persistence is not yet centralised; surface an empty but valid
             // feed so consumers distinguish "no alerts" from "surface missing".
             return Ok(new object[0]);
+        }
+
+        [HttpGet("records")]
+        public async Task<IActionResult> GetVisibilityRecords([FromQuery] int take, CancellationToken ct)
+        {
+            // Data contract consumed by the OmegaOmega portal Global Visibility Matrix
+            // desk (OmegaOmega.KoreNet.PortalModule VisibilityRecord). Status is emitted
+            // as the portal VisibilityStatus enum ordinal because the portal deserializes
+            // with default System.Text.Json options: Initiated=0, Posted=1,
+            // VisibleToCustomer=2, SyncPending=3, Exception=4, InternalOnly=5.
+            try
+            {
+                var limit = Math.Clamp(take <= 0 ? 200 : take, 1, 500);
+                var rows = await _db.SettlementTransactions.AsNoTracking()
+                    .OrderByDescending(t => t.CreatedAt)
+                    .Take(limit)
+                    .ToListAsync(ct);
+                var records = rows.Select(t => new
+                {
+                    bankName = t.BankName ?? t.BankSwift ?? string.Empty,
+                    railName = string.IsNullOrEmpty(t.Uetr) ? "KoreNet" : "SWIFT",
+                    channel = "settlement",
+                    amount = t.Amount,
+                    currency = t.Currency,
+                    status = !string.IsNullOrEmpty(t.LastError) ? 4
+                        : (t.Status ?? string.Empty).StartsWith("Settled", StringComparison.OrdinalIgnoreCase) ? 2
+                        : t.GlPosted || t.PostedAt != null ? 1
+                        : (t.Status ?? string.Empty).Contains("Pending", StringComparison.OrdinalIgnoreCase) ? 3
+                        : 0,
+                    initiatedAt = new DateTimeOffset(DateTime.SpecifyKind(t.CreatedAt, DateTimeKind.Utc)),
+                    postedAt = t.PostedAt != null ? (DateTimeOffset?)new DateTimeOffset(DateTime.SpecifyKind(t.PostedAt.Value, DateTimeKind.Utc)) : null,
+                    visibleToCustomerAt = t.SettledAt != null ? (DateTimeOffset?)new DateTimeOffset(DateTime.SpecifyKind(t.SettledAt.Value, DateTimeKind.Utc)) : null,
+                    exceptionSummary = t.LastError
+                });
+                return Ok(records);
+            }
+            catch (Exception ex)
+            {
+                _logger.LogWarning(ex, "Visibility: records unavailable");
+                return Ok(new object[0]);
+            }
         }
 
         [HttpGet("compliance")]

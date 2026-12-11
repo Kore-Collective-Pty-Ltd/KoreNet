@@ -9,19 +9,31 @@ import hashlib
 import hmac
 import json
 import os
+import re
 import sys
 import time
 import urllib.error
 import urllib.request
 import uuid
+from contextlib import closing
 from pathlib import Path
 
-import psycopg2
+_SCRIPTS_DIR = os.path.dirname(os.path.abspath(__file__))
+if _SCRIPTS_DIR not in sys.path:
+    sys.path.insert(0, _SCRIPTS_DIR)
+
+from _sql_env import connect as _sql_connect  # noqa: E402
+from _sql_env import try_sql_connection_string as _sql_connstr_opt  # noqa: E402
 
 RUNBOOK_ID = "RB-ALL-ACCOUNT-UNIFICATION-ORCHESTRATOR-001"
 ACTION = "RUN_ALL_ACCOUNT_UNIFICATION_ORCHESTRATOR"
 API_BASE_URL = "http://korenet-api.default.svc.cluster.local"
 SIGNING_KEY_FILE = Path("/mnt/runbook-executor-kv/KORENET_TENANT_PROVISIONING_SIGNING_KEY")
+
+# Azure SQL (PostgreSQL is retired). The catalogue is pinned so a connection
+# string naming any other database cannot silently redirect the count.
+SQL_ENV_VAR = "KORENET_SQL_CONNECTION_STRING"
+DATABASE = "KoreNetProd"
 
 
 def fail(message: str) -> None:
@@ -29,31 +41,19 @@ def fail(message: str) -> None:
     raise SystemExit(2)
 
 
-def parse_connection_string(raw: str) -> dict[str, str]:
-    values = {}
-    for item in raw.split(";"):
-        if "=" not in item:
-            continue
-        key, value = item.split("=", 1)
-        values[key.strip().lower().replace(" ", "")] = value.strip()
-    result = {
-        "host": values.get("host") or values.get("server"),
-        "port": values.get("port", "5432"),
-        "dbname": values.get("database"),
-        "user": values.get("username") or values.get("userid") or values.get("user"),
-        "password": values.get("password"),
-        "sslmode": "require",
-    }
-    parsed = {key: value for key, value in result.items() if value}
-    if not all(parsed.get(key) for key in ("host", "dbname", "user")):
-        fail("Npgsql connection string is missing host, database, or user")
-    return parsed
+def resolve_connection_string() -> str:
+    """Resolve the Azure SQL connection string, fail closed. Never printed."""
+    raw = _sql_connstr_opt(SQL_ENV_VAR)
+    if not raw:
+        fail(f"{SQL_ENV_VAR} is not configured")
+    if re.match(r"(?i)^\s*postgres(ql)?://", raw):
+        fail("connection string is not an Azure SQL connection string; PostgreSQL is retired")
+    return raw
 
 
-def connect_postgres(raw: str):
-    if raw.startswith(("postgres://", "postgresql://")) or ";" not in raw:
-        return psycopg2.connect(raw)
-    return psycopg2.connect(**parse_connection_string(raw))
+def connect_sql(raw: str):
+    """Open an Azure SQL connection (autocommit off; the read is rolled back)."""
+    return _sql_connect(raw, autocommit=False, timeout=30, database=DATABASE)
 
 
 def b64url(value: bytes) -> str:
@@ -87,19 +87,23 @@ def mint_service_token(signing_key: bytes) -> str:
 
 def count_onboarded_accounts(connection_string: str) -> int:
     query = """
-        SELECT count(*)
-        FROM public.linked_bank_accounts
+        SELECT COUNT(*)
+        FROM fabric.linked_bank_accounts
         WHERE linked_at IS NOT NULL
-          AND nullif(trim(id), '') IS NOT NULL
-          AND nullif(trim(vault_id), '') IS NOT NULL
-          AND nullif(trim(kore_id), '') IS NOT NULL
-          AND nullif(trim(account_number), '') IS NOT NULL
+          AND NULLIF(TRIM(id), N'') IS NOT NULL
+          AND NULLIF(TRIM(vault_id), N'') IS NOT NULL
+          AND NULLIF(TRIM(kore_id), N'') IS NOT NULL
+          AND NULLIF(TRIM(account_number), N'') IS NOT NULL
     """
-    with connect_postgres(connection_string) as connection:
-        connection.set_session(readonly=True, autocommit=True)
-        with connection.cursor() as cursor:
-            cursor.execute(query)
-            return int(cursor.fetchone()[0])
+    # SQL Server has no session read-only mode: the count runs inside a
+    # transaction that is always rolled back, so nothing can persist.
+    with closing(connect_sql(connection_string)) as connection:
+        try:
+            with connection.cursor() as cursor:
+                cursor.execute(query)
+                return int(cursor.fetchone()[0])
+        finally:
+            connection.rollback()
 
 
 def run_orchestrator(token: str, correlation_id: str, timeout_seconds: int) -> dict:
@@ -147,9 +151,7 @@ def main() -> None:
         print(json.dumps({"status": "DRY_RUN", "runbookId": RUNBOOK_ID}))
         return
 
-    connection_string = os.environ.get("KORENET_PG_CONNECTION_STRING", "").strip()
-    if not connection_string:
-        fail("KORENET_PG_CONNECTION_STRING is not configured")
+    connection_string = resolve_connection_string()
     try:
         signing_key = SIGNING_KEY_FILE.read_text(encoding="utf-8").strip().encode("utf-8")
     except OSError:

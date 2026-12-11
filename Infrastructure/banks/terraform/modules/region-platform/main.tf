@@ -51,25 +51,6 @@ resource "azurerm_subnet" "aks" {
   address_prefixes     = var.subnet_prefixes.aks
 }
 
-resource "azurerm_subnet" "pg" {
-  name                 = "subnet-pg-delegated"
-  resource_group_name  = azurerm_resource_group.this.name
-  virtual_network_name = azurerm_virtual_network.this.name
-  address_prefixes     = var.subnet_prefixes.pg_delegated
-
-  service_endpoints = ["Microsoft.Storage"]
-
-  delegation {
-    name = "pg-flexible-server-delegation"
-    service_delegation {
-      name = "Microsoft.DBforPostgreSQL/flexibleServers"
-      actions = [
-        "Microsoft.Network/virtualNetworks/subnets/join/action",
-      ]
-    }
-  }
-}
-
 resource "azurerm_subnet" "kv_pe" {
   name                              = "subnet-kv-pe"
   resource_group_name               = azurerm_resource_group.this.name
@@ -89,20 +70,6 @@ resource "azurerm_subnet" "acr_pe" {
 # ---------------------------------------------------------------------------
 # Private DNS Zones for PG + Key Vault
 # ---------------------------------------------------------------------------
-
-resource "azurerm_private_dns_zone" "pg" {
-  name                = "${local.prefix}.private.postgres.database.azure.com"
-  resource_group_name = azurerm_resource_group.this.name
-  tags                = local.tags
-}
-
-resource "azurerm_private_dns_zone_virtual_network_link" "pg" {
-  name                  = "link-${local.prefix}-pg"
-  resource_group_name   = azurerm_resource_group.this.name
-  private_dns_zone_name = azurerm_private_dns_zone.pg.name
-  virtual_network_id    = azurerm_virtual_network.this.id
-  tags                  = local.tags
-}
 
 resource "azurerm_private_dns_zone" "kv" {
   name                = "privatelink.vaultcore.azure.net"
@@ -183,85 +150,6 @@ resource "azurerm_role_assignment" "kv_admin_self" {
   scope                = azurerm_key_vault.this.id
   role_definition_name = "Key Vault Administrator"
   principal_id         = data.azurerm_client_config.current.object_id
-}
-
-# ---------------------------------------------------------------------------
-# PostgreSQL Flexible Server
-# ---------------------------------------------------------------------------
-
-resource "random_password" "pg_admin" {
-  length           = 32
-  special          = true
-  min_special      = 4
-  min_upper        = 4
-  min_lower        = 4
-  min_numeric      = 4
-  override_special = "!@#$%^&*()-_=+"
-}
-
-resource "azurerm_postgresql_flexible_server" "this" {
-  name                          = "psql-${local.prefix}"
-  resource_group_name           = azurerm_resource_group.this.name
-  location                      = azurerm_resource_group.this.location
-  version                       = var.postgresql.version
-  delegated_subnet_id           = azurerm_subnet.pg.id
-  private_dns_zone_id           = azurerm_private_dns_zone.pg.id
-  administrator_login           = var.postgresql.administrator_login
-  administrator_password        = random_password.pg_admin.result
-  # When var.postgresql.zone is "" we omit the zone entirely and let Azure
-  # place the server in whichever AZ is currently available for the
-  # subscription (works around Sponsorship-sub zone unavailability).
-  zone                          = var.postgresql.zone == "" ? null : var.postgresql.zone
-  storage_mb                    = var.postgresql.storage_mb
-  storage_tier                  = var.postgresql.storage_tier
-  sku_name                      = var.postgresql.sku_name
-  backup_retention_days         = var.postgresql.backup_retention_days
-  geo_redundant_backup_enabled  = var.postgresql.geo_redundant_backup_enabled
-  # PG flex with delegated_subnet_id is VNet-injected and rejects
-  # public_network_access_enabled=true (
-  # ConflictingPublicNetworkAccessAndVirtualNetworkConfiguration). Always
-  # use the tfvars value, which is false by default. bank-tenants-root
-  # reaches this server from the in-VNet jumpbox provisioned below.
-  public_network_access_enabled = var.postgresql.public_network_access_enabled
-
-  dynamic "high_availability" {
-    for_each = var.postgresql.high_availability_mode == "Disabled" ? [] : [1]
-    content {
-      mode                      = var.postgresql.high_availability_mode
-      standby_availability_zone = var.postgresql.standby_zone == "" ? null : var.postgresql.standby_zone
-    }
-  }
-
-  authentication {
-    active_directory_auth_enabled = true
-    password_auth_enabled         = true
-    tenant_id                     = data.azurerm_client_config.current.tenant_id
-  }
-
-  tags = local.tags
-
-  depends_on = [azurerm_private_dns_zone_virtual_network_link.pg]
-}
-
-# Allow-list the PG extensions the per-bank ledger schema needs. Azure
-# Database for PostgreSQL Flexible Server gates CREATE EXTENSION behind
-# the `azure.extensions` server parameter — without this, applying
-# Scripts/ledger-schema.sql fails with "extension is not allow-listed".
-# pgcrypto provides digest() / sha256 for the journal hash chain.
-resource "azurerm_postgresql_flexible_server_configuration" "azure_extensions" {
-  name      = "azure.extensions"
-  server_id = azurerm_postgresql_flexible_server.this.id
-  value     = "PGCRYPTO"
-}
-
-# Persist the PG admin password into Key Vault so operators can rotate or
-# retrieve it without touching Terraform state.
-resource "azurerm_key_vault_secret" "pg_admin_password" {
-  name         = "psql-${local.prefix}-admin-password"
-  value        = random_password.pg_admin.result
-  key_vault_id = azurerm_key_vault.this.id
-
-  depends_on = [azurerm_role_assignment.kv_admin_self]
 }
 
 # ---------------------------------------------------------------------------

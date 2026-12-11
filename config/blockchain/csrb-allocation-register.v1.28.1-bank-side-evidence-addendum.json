@@ -1,0 +1,70 @@
+{
+  "addendumVersion": "1.28.1-evidence-classification",
+  "amends": "v1.28.0",
+  "amendedRegisterPath": "config/blockchain/csrb-allocation-register.v1.28-amendments.json",
+  "amendedRegisterFileSha256": "2a9ee941a98b6a63c27eaa64c13cd338ed6b31a8213df1d0173f78eba1e2592b",
+  "createdAtUtc": "2026-12-04T15:55:04.323633+00:00",
+  "ownerDirective": "bank involvement is bank-side; member means KoreNet-side",
+  "effect": "Corrects estate terminology for the completed escrow delivery evidence. It does not rewrite the sealed v1.28 allocation authorization, does not authorize release/payout, and does not assert beneficiary credit.",
+  "supersededWordingForCompletedEscrowEvidence": [
+    "KoreNet-side subledger visibility evidence only",
+    "internal ledger visibility",
+    "not external SMBC core-bank credit evidence"
+  ],
+  "correctedEvidenceClassification": "SMBC_BANK_SIDE_JOINT_ESCROW_ACCEPTED_ACTIVE",
+  "evidenceOverlayRef": "artifacts/csrv-smbc-joint-escrow-20261204/bank_side_escrow_acceptance_classification_overlay.json",
+  "paypackBundleRef": "artifacts/csrv-smbc-joint-escrow-20261204/SMBC_JOINT_ESCROW_RTN_TRN_PAYPACK_BUNDLE.zip",
+  "records": [
+    {
+      "allocationId": "ALLOC-212",
+      "classification": "SMBC_BANK_SIDE_JOINT_ESCROW_ACCEPTED_ACTIVE",
+      "basis": [
+        "BANK_DELEGATED pairing is active and trusted",
+        "escrow block is ACTIVE on the SMBC subledger",
+        "bank.api destination_posting evidence is captured in the inward-confirmation estate",
+        "evidenceForwarded=true on the live bank-node readback"
+      ],
+      "trnPaymentReference": "CSRB-ALLOC-212-JOINT-ESCROW-SMBC-KOICHI",
+      "rtnRailEvidenceReference": "SMBC-20261204-FUNDS_BLOCK-reference:CSRB-SMBC-ESCROW-ALLOC-212:c692199c2735",
+      "rtnEvidenceRef": "bank.api:SMBC:SUBLEDGER-SMBCJPJT-KOICHI-ALLOC-212-USD:SMBC-20261204-FUNDS_BLOCK-reference:CSRB-SMBC-ESCROW-ALLOC-212:c692199c2735",
+      "scopeNotAsserted": [
+        "beneficiary payout",
+        "escrow release",
+        "nostro/FFC movement",
+        "SWIFT/BOJ-NET payment completion"
+      ]
+    },
+    {
+      "allocationId": "ALLOC-213",
+      "classification": "SMBC_BANK_SIDE_JOINT_ESCROW_ACCEPTED_ACTIVE",
+      "basis": [
+        "BANK_DELEGATED pairing is active and trusted",
+        "escrow block is ACTIVE on the SMBC subledger",
+        "bank.api destination_posting evidence is captured in the inward-confirmation estate",
+        "evidenceForwarded=true on the live bank-node readback"
+      ],
+      "trnPaymentReference": "CSRB-ALLOC-213-JOINT-ESCROW-SMBC-KOICHI",
+      "rtnRailEvidenceReference": "SMBC-20261204-FUNDS_BLOCK-reference:CSRB-SMBC-ESCROW-ALLOC-213:71f4a2dc5b6b",
+      "rtnEvidenceRef": "bank.api:SMBC:SUBLEDGER-SMBCJPJT-KOICHI-ALLOC-213-USD:SMBC-20261204-FUNDS_BLOCK-reference:CSRB-SMBC-ESCROW-ALLOC-213:71f4a2dc5b6b",
+      "scopeNotAsserted": [
+        "beneficiary payout",
+        "escrow release",
+        "nostro/FFC movement",
+        "SWIFT/BOJ-NET payment completion"
+      ]
+    }
+  ],
+  "scopeNotAsserted": [
+    "beneficiary payout",
+    "escrow release",
+    "nostro/FFC movement",
+    "SWIFT/BOJ-NET payment completion",
+    "spendability"
+  ],
+  "seal": {
+    "status": "SEALED_EVIDENCE_ADDENDUM",
+    "sha256": "6ce5c844c275eee3d2ce95c5dcf1d42dc52702372bcaffa8a96f37f1952111c5",
+    "sealedBy": "devin-cli owner-directed estate healing",
+    "sealedAtUtc": "2026-12-04T15:55:04.323709+00:00"
+  }
+}
