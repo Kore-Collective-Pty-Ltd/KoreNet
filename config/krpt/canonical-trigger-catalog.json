@@ -3692,6 +3692,226 @@
           "notes": "Canonical replacement for the undeclared literal 'KRPT.SOVEREIGN.VISIBILITY.12MONTH.GODMODE'. That literal has ZERO handlers in C#/TS - it appears only in omniview_godmode_12month/*.json, its Python generator, and bank_officer_emails.txt. Registered here at INTERNAL_TRUTH deliberately: the generated artifacts assert authority=SOVEREIGN, authorization=ALL_OPERATIONS and status=SYNCHRONIZED, none of which is externally verified. Boundary MUST NOT be widened to EXTERNAL_VERIFIED_FACT without counterparty evidence (section 66/67)."
         }
       ]
+    },
+    {
+      "id": "LIBRARY",
+      "specSection": 60,
+      "description": "OMEGAFINAL Library Factory control plane: item lifecycle, drift, gap, impact, competency and recertification events. Index/validate/govern only — never an operational-truth duplicate.",
+      "defaults": {
+        "kind": "EVENT",
+        "risk": "LOW",
+        "authorization": "SERVICE",
+        "mode": "OBSERVE",
+        "auditClassification": "OPERATIONAL",
+        "dataClassification": "INTERNAL"
+      },
+      "triggers": [
+        {
+          "id": "KRPT.LIBRARY.ITEM_CHANGED"
+        },
+        {
+          "id": "KRPT.LIBRARY.IMPACT_ASSESSMENT"
+        },
+        {
+          "id": "KRPT.LIBRARY.RECONCILE",
+          "kind": "COMMAND",
+          "authorization": "SERVICE",
+          "mode": "CONTROLLED_EXECUTION"
+        },
+        {
+          "id": "KRPT.LIBRARY.DEPRECATE",
+          "kind": "COMMAND",
+          "risk": "MEDIUM",
+          "authorization": "OPERATOR",
+          "mode": "CONTROLLED_EXECUTION"
+        },
+        {
+          "id": "KRPT.LIBRARY.ARCHIVE",
+          "kind": "COMMAND",
+          "risk": "MEDIUM",
+          "authorization": "OPERATOR",
+          "mode": "CONTROLLED_EXECUTION"
+        },
+        {
+          "id": "KRPT.LIBRARY.EMERGENCY_OVERRIDE",
+          "kind": "COMMAND",
+          "risk": "HIGH",
+          "authorization": "MAKER_CHECKER",
+          "mode": "APPROVAL_REQUIRED"
+        },
+        {
+          "id": "KRPT.TRAINING.GAP_DETECTED",
+          "kind": "ALERT",
+          "risk": "MEDIUM"
+        },
+        {
+          "id": "KRPT.TRAINING.EXPIRING",
+          "kind": "ALERT"
+        },
+        {
+          "id": "KRPT.AGENT.PERMISSION_DRIFT",
+          "kind": "ALERT",
+          "risk": "HIGH"
+        },
+        {
+          "id": "KRPT.AGENT.RECERTIFICATION_REQUIRED",
+          "kind": "ALERT",
+          "risk": "MEDIUM"
+        },
+        {
+          "id": "KRPT.TRIGGER.ORPHANED",
+          "kind": "ALERT"
+        },
+        {
+          "id": "KRPT.FUNCTION.ORPHANED",
+          "kind": "ALERT"
+        },
+        {
+          "id": "KRPT.LOGICAPP.UNMONITORED",
+          "kind": "ALERT",
+          "risk": "MEDIUM"
+        },
+        {
+          "id": "KRPT.CONTRACT.CHANGED",
+          "kind": "ALERT",
+          "risk": "HIGH"
+        },
+        {
+          "id": "KRPT.CONTRACT.AUDIT_REQUIRED",
+          "kind": "ALERT",
+          "risk": "MEDIUM"
+        }
+      ]
+    },
+    {
+      "id": "AI",
+      "specSection": 61,
+      "description": "Continuous AI/ML learning fabric â€” learning signals, evaluations, training, model governance and knowledge lifecycle for the OMEGAFINAL cognitive mesh.",
+      "defaults": {
+        "kind": "EVENT",
+        "risk": "LOW",
+        "authorization": "SERVICE",
+        "mode": "OBSERVE",
+        "auditClassification": "OPERATIONAL",
+        "dataClassification": "INTERNAL"
+      },
+      "triggers": [
+        {
+          "id": "KRPT.AI.LEARNING_SIGNAL"
+        },
+        {
+          "id": "KRPT.AI.LEARNING_VALIDATED"
+        },
+        {
+          "id": "KRPT.AI.LEARNING_REJECTED"
+        },
+        {
+          "id": "KRPT.AI.TRAINING_GAP",
+          "kind": "ALERT",
+          "risk": "MEDIUM"
+        },
+        {
+          "id": "KRPT.AI.TRAINING_CREATED"
+        },
+        {
+          "id": "KRPT.AI.EVALUATION_FAILED",
+          "kind": "ALERT",
+          "risk": "MEDIUM"
+        },
+        {
+          "id": "KRPT.AI.EVALUATION_PASSED"
+        },
+        {
+          "id": "KRPT.AI.MODEL_DRIFT",
+          "kind": "ALERT",
+          "risk": "MEDIUM"
+        },
+        {
+          "id": "KRPT.AI.MODEL_CHANGED",
+          "kind": "WORKFLOW",
+          "risk": "HIGH",
+          "authorization": "MAKER_CHECKER",
+          "mode": "APPROVAL_REQUIRED"
+        },
+        {
+          "id": "KRPT.AI.PROMPT_CHANGED",
+          "kind": "WORKFLOW",
+          "risk": "MEDIUM",
+          "authorization": "OPERATOR",
+          "mode": "APPROVAL_REQUIRED"
+        },
+        {
+          "id": "KRPT.AI.KNOWLEDGE_CHANGED"
+        }
+      ]
+    },
+    {
+      "id": "CHAT",
+      "specSection": 62,
+      "description": "chat.korenet.cloud conversational surface â€” Entra login outcomes, sessions and channel health.",
+      "defaults": {
+        "kind": "EVENT",
+        "risk": "LOW",
+        "authorization": "SERVICE",
+        "mode": "OBSERVE",
+        "auditClassification": "OPERATIONAL",
+        "dataClassification": "INTERNAL"
+      },
+      "triggers": [
+        {
+          "id": "KRPT.CHAT.LOGIN_SUCCESS"
+        },
+        {
+          "id": "KRPT.CHAT.SESSION_ERROR",
+          "kind": "ALERT"
+        }
+      ]
+    },
+    {
+      "id": "VOICE",
+      "specSection": 63,
+      "description": "KoreVoice realtime audio modality â€” session lifecycle. Voice carries interaction only; it is never an authority channel.",
+      "defaults": {
+        "kind": "EVENT",
+        "risk": "LOW",
+        "authorization": "SERVICE",
+        "mode": "OBSERVE",
+        "auditClassification": "OPERATIONAL",
+        "dataClassification": "INTERNAL"
+      },
+      "triggers": [
+        {
+          "id": "KRPT.VOICE.SESSION_STARTED"
+        },
+        {
+          "id": "KRPT.VOICE.SESSION_FAILED",
+          "kind": "ALERT",
+          "risk": "MEDIUM"
+        }
+      ]
+    },
+    {
+      "id": "RAG",
+      "specSection": 64,
+      "description": "Retrieval fabric â€” index updates and retrieval-quality degradation signals for the knowledge mesh.",
+      "defaults": {
+        "kind": "EVENT",
+        "risk": "LOW",
+        "authorization": "SERVICE",
+        "mode": "OBSERVE",
+        "auditClassification": "OPERATIONAL",
+        "dataClassification": "INTERNAL"
+      },
+      "triggers": [
+        {
+          "id": "KRPT.RAG.QUALITY_DEGRADED",
+          "kind": "ALERT",
+          "risk": "MEDIUM"
+        },
+        {
+          "id": "KRPT.RAG.INDEX_UPDATED"
+        }
+      ]
     }
   ]
 }

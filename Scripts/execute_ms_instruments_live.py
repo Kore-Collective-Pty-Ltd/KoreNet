@@ -16,6 +16,12 @@ import urllib.request
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
+
+# W8-HSBC-ELAINE: durable idempotency + outcome decisions for the money-adjacent
+# dispatches in this script (runbooks.execute gate, bonds/promissory API).
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from payment_idempotency import PaymentGuard, record_script_decision  # noqa: E402
+
 REPO = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(REPO / "services" / "ncd-portal"))
 CORRELATION_ID = os.environ.get("CORRELATION_ID", "SOV-MS-INSTRUMENTS-20260521")
@@ -75,6 +81,16 @@ COMMON = {
     "originating_bank_branch": "New York",
     "cis_ref": f"MSNYUS33-NAM-{CORRELATION_ID}",
 }
+_PAYMENT_GUARD = None
+
+
+def _get_payment_guard() -> PaymentGuard:
+    global _PAYMENT_GUARD
+    if _PAYMENT_GUARD is None:
+        _PAYMENT_GUARD = PaymentGuard()
+    return _PAYMENT_GUARD
+
+
 def _log(level: str, event: str, **fields: Any) -> None:
     print(
         json.dumps(
@@ -176,19 +192,119 @@ def _treasury_validate(amount: int, purpose: str) -> dict:
     )
 def _bond_api_1b_probe() -> dict:
     """Document API 100M cap; 1B must use NCD portal path."""
-    return _api_post(
-        "/api/v1/bonds/promissory",
-        {
-            "BeneficiaryName": "Kore Collective (Pty) Ltd",
-            "CounterpartyName": "Morgan Stanley Bank, N.A.",
-            "BondAmount": 1_000_000_000,
-            "Currency": "USD",
-            "Purpose": f"MS promissory bond {CORRELATION_ID}",
-            "EnableLloydsInsurance": True,
-            "MaturityDate": datetime.now(timezone.utc).isoformat(),
-        },
-        "bond_api_1b_probe",
+    body = {
+        "BeneficiaryName": "Kore Collective (Pty) Ltd",
+        "CounterpartyName": "Morgan Stanley Bank, N.A.",
+        "BondAmount": 1_000_000_000,
+        "Currency": "USD",
+        "Purpose": f"MS promissory bond {CORRELATION_ID}",
+        "EnableLloydsInsurance": True,
+        "MaturityDate": datetime.now(timezone.utc).isoformat(),
+    }
+    # W8-HSBC-ELAINE: this POST can create a real instrument — guard on a
+    # stable identity. Purpose embeds CORRELATION_ID and MaturityDate is
+    # volatile; both are excluded from the dedupe instruction so reruns dedupe
+    # on the same economic instruction.
+    payment_id = "MS-INSTRUMENTS:BOND-PROMISSORY-API:USD:1000000000"
+    instruction = {
+        "endpoint": "/api/v1/bonds/promissory",
+        "beneficiary": body["BeneficiaryName"],
+        "counterparty": body["CounterpartyName"],
+        "amount": body["BondAmount"],
+        "currency": body["Currency"],
+        "enableLloydsInsurance": body["EnableLloydsInsurance"],
+    }
+    try:
+        claim = _get_payment_guard().claim(payment_id, instruction, channel="bond-api")
+    except Exception as exc:  # PaymentConflict etc. — fail closed
+        return {
+            "label": "bond_api_1b_probe",
+            "statusCode": None,
+            "ok": False,
+            "guard_blocked": "error",
+            "body": {"error": f"IDEMPOTENCY_GUARD {type(exc).__name__}: {exc}"},
+        }
+    if claim.status == "duplicate":
+        record_script_decision(
+            scope=payment_id,
+            decision="fail_closed",
+            rule_id="PRIOR_BOND_API_DISPATCH",
+            next_authorised_action=(
+                "reconcile the original bond API dispatch in the durable "
+                "idempotency store before any resubmission"
+            ),
+            service="execute_ms_instruments_live",
+        )
+        return {
+            "label": "bond_api_1b_probe",
+            "statusCode": None,
+            "ok": False,
+            "guard_blocked": "duplicate",
+            "body": {
+                "detail": claim.detail
+                or "already dispatched and acknowledged — not resubmitted"
+            },
+        }
+    if claim.status == "indeterminate":
+        record_script_decision(
+            scope=payment_id,
+            decision="fail_closed",
+            rule_id="PRIOR_BOND_API_INDETERMINATE",
+            next_authorised_action=(
+                "reconcile the original bond API attempt before any resubmission"
+            ),
+            service="execute_ms_instruments_live",
+        )
+        return {
+            "label": "bond_api_1b_probe",
+            "statusCode": None,
+            "ok": False,
+            "guard_blocked": "indeterminate",
+            "body": {"detail": claim.detail},
+        }
+    result = _api_post("/api/v1/bonds/promissory", body, "bond_api_1b_probe")
+    code = result.get("statusCode")
+    if result.get("endpointUnavailable") or (
+        isinstance(code, int) and code >= 500
+    ):
+        outcome = "indeterminate"
+    elif result.get("ok"):
+        outcome = "acknowledged"
+    else:
+        outcome = "rejected"
+    _get_payment_guard().finish(
+        payment_id,
+        instruction,
+        outcome,
+        detail=(
+            f"HTTP {code}"
+            if code is not None
+            else str(result.get("error") or "transport error")[:200]
+        ),
     )
+    if outcome == "acknowledged":
+        record_script_decision(
+            scope=payment_id,
+            decision="accept_for_purpose",
+            rule_id="BOND_API_ACCEPTED",
+            evidence_ref=f"api:POST /api/v1/bonds/promissory:{code}",
+            next_authorised_action=(
+                "verify the instrument record before treating the 1B bond as "
+                "issued — API acceptance is transport evidence only"
+            ),
+            service="execute_ms_instruments_live",
+        )
+    else:
+        record_script_decision(
+            scope=payment_id,
+            decision="fail_closed",
+            rule_id=f"BOND_API_{outcome.upper()}",
+            next_authorised_action=(
+                "reconcile the bond API outcome before any resubmission"
+            ),
+            service="execute_ms_instruments_live",
+        )
+    return result
 def _publish_audit(runbook_id: str, phase: str, status: str, detail: dict) -> dict:
     topic = "korenet-settlement-errors" if status == "FAILED" else "korenet-infrastructure-audit"
     payload = {
@@ -313,24 +429,91 @@ def _run_runbook(
     evidence_dir = EVIDENCE_ROOT / instrument_key
     evidence_dir.mkdir(parents=True, exist_ok=True)
     phases: dict[str, Any] = {}
-    phases["runbook_gate"] = {
-        "status": "SUBMITTED",
-        "result": _mcp_call(
-            "runbooks.execute",
-            {
-                "runbookId": runbook_id,
-                "confirmationPhrase": confirmation_phrase,
-                "correlationId": CORRELATION_ID,
-                "operatorId": "sovereign_operator",
-                "parameters": {
-                    "dryRun": False,
-                    "approvedExecution": True,
-                    "correlationId": CORRELATION_ID,
-                    "instrument": instrument_key,
-                },
-            },
-        ),
+    # W8-HSBC-ELAINE: durable claim before the runbooks.execute dispatch.
+    # Stable identity — correlationId is a per-run tracing value and is
+    # excluded from the dedupe instruction.
+    gate_payment_id = f"MS-INSTRUMENTS:{runbook_id}:{instrument_key}"
+    gate_instruction = {
+        "runbookId": runbook_id,
+        "instrument": instrument_key,
+        "dryRun": False,
+        "approvedExecution": True,
     }
+    gate_result: dict[str, Any] | None = None
+    try:
+        gate_claim = _get_payment_guard().claim(
+            gate_payment_id, gate_instruction, channel="runbook-mcp"
+        )
+    except Exception as exc:  # PaymentConflict etc. — fail closed
+        phases["runbook_gate"] = {
+            "status": "FAILED",
+            "result": {
+                "success": False,
+                "guard_blocked": "error",
+                "error": f"IDEMPOTENCY_GUARD {type(exc).__name__}: {exc}",
+            },
+        }
+    else:
+        if gate_claim.status == "duplicate":
+            phases["runbook_gate"] = {
+                "status": "FAILED",
+                "result": {
+                    "success": False,
+                    "guard_blocked": "duplicate",
+                    "error": gate_claim.detail
+                    or "already dispatched and acknowledged — not resubmitted",
+                },
+            }
+        elif gate_claim.status == "indeterminate":
+            phases["runbook_gate"] = {
+                "status": "FAILED",
+                "result": {
+                    "success": False,
+                    "guard_blocked": "indeterminate",
+                    "error": gate_claim.detail,
+                },
+            }
+        else:
+            gate_result = _mcp_call(
+                "runbooks.execute",
+                {
+                    "runbookId": runbook_id,
+                    "confirmationPhrase": confirmation_phrase,
+                    "correlationId": CORRELATION_ID,
+                    "operatorId": "sovereign_operator",
+                    "parameters": {
+                        "dryRun": False,
+                        "approvedExecution": True,
+                        "correlationId": CORRELATION_ID,
+                        "instrument": instrument_key,
+                    },
+                },
+            )
+            # Finish by the REAL transport outcome only.
+            if gate_result.get("serverUnavailable"):
+                _get_payment_guard().finish(
+                    gate_payment_id,
+                    gate_instruction,
+                    "indeterminate",
+                    detail=str(gate_result.get("error"))[:300],
+                )
+            elif gate_result.get("success") is True:
+                _get_payment_guard().finish(
+                    gate_payment_id,
+                    gate_instruction,
+                    "acknowledged",
+                    detail="runbooks.execute accepted",
+                )
+            else:
+                _get_payment_guard().finish(
+                    gate_payment_id,
+                    gate_instruction,
+                    "rejected",
+                    detail=str(
+                        gate_result.get("error") or gate_result
+                    )[:300],
+                )
+            phases["runbook_gate"] = {"status": "SUBMITTED", "result": gate_result}
     gate_ok = phases["runbook_gate"]["result"].get("success") is True
     phases["runbook_gate"]["status"] = "COMPLETED" if gate_ok else "FAILED"
     phases["document_pack"] = {"status": "SUBMITTED"}
@@ -379,6 +562,20 @@ def _run_runbook(
         "status": "COMPLETED" if audit.get("ok") else "FAILED",
         "result": audit,
     }
+    # W8-HSBC-ELAINE: outcome decision only on a REAL runbook-gate ack;
+    # gate failures/blocks fail closed. Never settlement/credit evidence.
+    record_script_decision(
+        scope=f"MS-INSTRUMENTS:{runbook_id}:{instrument_key}",
+        decision="accept_for_purpose" if gate_ok else "fail_closed",
+        rule_id="RUNBOOK_LIVE_EXECUTION",
+        evidence_ref=f"mcp:runbooks.execute:{runbook_id}" if gate_ok else "",
+        next_authorised_action=(
+            "proceed to dependent runbook legs"
+            if gate_ok
+            else "reconcile runbook gate failure before any retry"
+        ),
+        service="execute_ms_instruments_live",
+    )
     blockers: list[str] = []
     if not gate_ok:
         blockers.append("runbook_mcp_gate_failed")

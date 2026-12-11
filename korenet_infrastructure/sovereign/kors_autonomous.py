@@ -110,13 +110,13 @@ class ComplianceVerdict:
     verdict_id: str = field(default_factory=lambda: f"KORS-VRD-{uuid.uuid4().hex[:12].upper()}")
     country_iso2: str = ""
     country_name: str = ""
-    compliant: bool = True
-    vault_sealed: bool = True
-    ncds_locked: bool = True
+    compliant: bool = False
+    vault_sealed: bool = False
+    ncds_locked: bool = False
     uetrs_frozen: bool = False
-    ledger_finalized: bool = True
-    settlement_final: bool = True
-    regulatory_clear: bool = True
+    ledger_finalized: bool = False
+    settlement_final: bool = False
+    regulatory_clear: bool = False
     timestamp: str = field(default_factory=lambda: datetime.now(timezone.utc).isoformat())
     seal_hash: str = ""
 

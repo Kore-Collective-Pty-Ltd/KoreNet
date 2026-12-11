@@ -13,6 +13,8 @@ COPY korebank-ledger/requirements.txt .
 RUN pip install --no-cache-dir -r requirements.txt
 COPY korebank-ledger/sql_event_store.py /app/sql_event_store.py
 ARG CACHEBUST=0
+# Canonical payment-truth contract (single source of truth in services/shared).
+COPY shared/koreid.py shared/payment_truth.py /app/
 COPY korebank-ledger/money.py korebank-ledger/iso20022.py korebank-ledger/domain.py \
      korebank-ledger/store.py korebank-ledger/app.py /app/
 RUN useradd -m -u 1000 appuser

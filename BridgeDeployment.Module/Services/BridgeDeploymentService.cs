@@ -158,7 +158,7 @@ public class BridgeDeploymentService : IBridgeDeploymentService, IDisposable
     }
 
     // Health reflects process liveness only; no chain or downstream dependency is probed.
-    public Task<bool> GetHealthAsync() => Task.FromResult(true);
+    public Task<bool> GetHealthAsync() => global::Common.Fabric.Health.FabricDataReadinessProbe.ProbeAsync(_httpClient, _fabricApiEndpoint, _logger);
 
     private static string? NullIfBlank(string? value) => string.IsNullOrWhiteSpace(value) ? null : value;
 

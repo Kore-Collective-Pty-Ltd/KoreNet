@@ -26,6 +26,43 @@ from korenet_infrastructure.sovereign.emergency_payroll_paypack import (
 
 logger = logging.getLogger("KoreNet.Sovereign.EmergencyPayrollWaypoints")
 
+# ---------------------------------------------------------------------------
+# W16-CLASSA-MIXED — durable payment idempotency on money-dispatch legs
+#
+# Three waypoint API steps move money: PASA node-desk submit
+# (``/api/v1/pasa/nodedesk/submit``), SAMOS RTGS (``/api/v1/rails/rtgs``)
+# and IBAN/AMD transfer (``/api/Transfer/iban-transfer``). Each now claims
+# a durable (payment_id, instruction_hash) record BEFORE transport via the
+# shared in-package guard ``korenet_infrastructure.payment.idempotency``
+# (canonical ``services/shared/payment_idempotency.py::PaymentGuard``) and
+# records acknowledged|rejected|indeterminate AFTER. payment_id is the
+# stable economic leg identity (payroll message/reference + beneficiary —
+# never timestamps or correlation ids). Guard unavailability, a duplicate,
+# or an indeterminate prior claim refuses the dispatch — an unguarded
+# payroll transfer is never sent. Verification / message-generation /
+# reconcile steps (vault-pairing-verify, ack-chain-validate, mt199,
+# pacs008 generate, kip reconcile, korechain anchor) are non-money and
+# stay unguarded.
+# ---------------------------------------------------------------------------
+_IDEM = None
+_IDEM_LOADED = False
+
+
+def _payment_idempotency():
+    """Lazily load the shared in-package idempotency helpers (W10 pattern)."""
+    global _IDEM, _IDEM_LOADED
+    if _IDEM_LOADED:
+        return _IDEM
+    _IDEM_LOADED = True
+    try:
+        from korenet_infrastructure.payment import idempotency as _idem_mod
+
+        _IDEM = _idem_mod
+    except Exception as exc:  # noqa: BLE001
+        logger.warning("payment idempotency helpers unavailable: %s", exc)
+        _IDEM = None
+    return _IDEM
+
 
 @dataclass
 class WaypointResult:
@@ -195,10 +232,61 @@ class EmergencyPayrollWaypointRunner:
                     return False, data, raw
                 return True, data, "API_OK"
         except urllib.error.HTTPError as exc:
-            err_body = exc.read().decode() if exc.fp else str(exc)
-            return False, {}, err_body
+            try:
+                err_body = exc.read().decode() if exc.fp else str(exc)
+            except Exception:  # noqa: BLE001
+                err_body = str(exc)
+            # W9: surface the HTTP status so callers can distinguish a
+            # definitive 4xx refusal (safe retry) from ambiguous 5xx.
+            return False, {}, f"HTTP {exc.code}: {err_body}"
         except Exception as exc:
             return False, {}, str(exc)
+
+    def _guarded_leg_post(
+        self,
+        path: str,
+        body: Dict[str, Any],
+        *,
+        payment_id: str,
+        timeout: int = 30,
+    ) -> tuple[bool, Dict[str, Any], str]:
+        """Claim→dispatch→finish around ``_http_post`` for money legs.
+
+        Returns the ``_http_post`` triple on a completed exchange; on guard
+        unavailability or a refused claim returns a failure triple WITHOUT
+        dispatching (fail-closed).
+        """
+        idem = _payment_idempotency()
+        guard = idem.new_payment_guard() if idem is not None else None
+        if guard is None:
+            return (
+                False,
+                {"error": "IDEMPOTENCY_GUARD_UNAVAILABLE"},
+                "IDEMPOTENCY_GUARD_UNAVAILABLE: durable payment idempotency "
+                "guard unavailable; refusing dispatch",
+            )
+        url = path if path.startswith("http") else f"{self._api_base}/{path.lstrip('/')}"
+        instruction = {"url": url, "body": body}
+        claim, claim_err = idem.claim_or_none(
+            guard, payment_id, instruction, channel="emergency-payroll"
+        )
+        cstatus = getattr(claim, "status", None) if claim is not None else None
+        if claim is None or cstatus != "proceed":
+            cdetail = (
+                (getattr(claim, "detail", "") or claim_err or "")
+                if claim is not None
+                else (claim_err or "")
+            )
+            err = f"IDEMPOTENT_{str(cstatus or 'error').upper()}"
+            return False, {"error": err}, f"{err}: leg {payment_id} not dispatched: {cdetail}"
+        ok, data, detail = self._http_post(path, body, timeout=timeout)
+        outcome = (
+            idem.STATUS_ACKNOWLEDGED if ok else idem.leg_failure_outcome(detail)
+        )
+        idem.finish_leg(
+            guard, payment_id, instruction, outcome, detail=str(detail)[:500]
+        )
+        return ok, data, detail
 
     def _api_vault_pairing_verify(
         self, payload: Dict[str, Any], require_api: bool
@@ -326,7 +414,12 @@ class EmergencyPayrollWaypointRunner:
         self, payload: Dict[str, Any], require_api: bool
     ) -> tuple[bool, Dict[str, Any], str]:
         body = self._pasa_body_from_payload(payload)
-        ok, data, detail = self._http_post("/api/v1/pasa/nodedesk/submit", body)
+        # W16-CLASSA-MIXED: durable claim→dispatch→finish (money leg).
+        ok, data, detail = self._guarded_leg_post(
+            "/api/v1/pasa/nodedesk/submit",
+            body,
+            payment_id=f"EPR-PASA:{body['messageId']}",
+        )
         if ok:
             inner = data.get("data") if isinstance(data.get("data"), dict) else data
             ref = str(
@@ -384,7 +477,15 @@ class EmergencyPayrollWaypointRunner:
             "reference": rtgs_payload.get("recipientReference") or rtgs_payload.get("ownReference", ""),
             "lickSignature": rtgs_payload.get("lickSignature", "SOVEREIGN_PAYROLL"),
         }
-        ok, data, detail = self._http_post("/api/v1/rails/rtgs", body)
+        # W16-CLASSA-MIXED: durable claim→dispatch→finish (money leg).
+        ok, data, detail = self._guarded_leg_post(
+            "/api/v1/rails/rtgs",
+            body,
+            payment_id=(
+                f"EPR-RTGS:{body.get('reference') or ''}:"
+                f"{body.get('destinationAccountId') or ''}"
+            ),
+        )
         if ok:
             ref = str(data.get("paymentId") or data.get("uetr") or "")
             ack = str(data.get("bankAck") or data.get("ackReference") or "").strip()
@@ -462,7 +563,15 @@ class EmergencyPayrollWaypointRunner:
             "deliveryChannel": "IBAN_AMD",
             "senderAccountNumber": iban_payload.get("senderAccountNumber"),
         }
-        ok, data, detail = self._http_post("/api/Transfer/iban-transfer", transfer_body)
+        # W16-CLASSA-MIXED: durable claim→dispatch→finish (money leg).
+        ok, data, detail = self._guarded_leg_post(
+            "/api/Transfer/iban-transfer",
+            transfer_body,
+            payment_id=(
+                f"EPR-IBANAMD:{transfer_body.get('Reference') or ''}:"
+                f"{transfer_body.get('BeneficiaryIban') or ''}"
+            ),
+        )
         if ok:
             bank_ack = str(
                 data.get("bankAck")

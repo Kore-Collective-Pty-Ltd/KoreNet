@@ -34,7 +34,7 @@ public class BankConnectorService : IBankConnectorService
         _httpClient = httpClientFactory.CreateClient("BankConnector");
 
         var keyVaultUri = configuration["Azure:VaultUri"] ?? "https://koreconfigsa.vault.azure.net";
-        _secretClient = new SecretClient(new Uri(keyVaultUri), new DefaultAzureCredential());
+        _secretClient = new SecretClient(new Uri(keyVaultUri), global::Common.Fabric.Security.AzureCredentialFactory.Create());
     }
 
     public async Task<BankConnectorCredentials> GetCredentialsAsync(string bankName, CancellationToken cancellationToken = default)

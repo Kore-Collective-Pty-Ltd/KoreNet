@@ -13,6 +13,8 @@ on:
     paths:
       - 'services/omega20/residency-intelligence/**'
       - 'Tools/mcp-residency-intelligence-server/**'
+      - 'deploy/omega20/residency-intelligence/**'
+      - '.github/workflows/omega20-res-cicd.yml'
   workflow_dispatch:
     inputs:
       image_tag:
@@ -139,8 +141,14 @@ jobs:
           client-id: ${{ secrets.AZURE_CLIENT_ID }}
           tenant-id: ${{ secrets.AZURE_TENANT_ID }}
           subscription-id: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
+      - uses: azure/use-kubelogin@v1
+        with:
+          kubelogin-version: v0.0.30
       - name: Get AKS credentials
-        run: az aks get-credentials -g "$RESOURCE_GROUP" -n "$AKS_CLUSTER" --overwrite-existing
+        run: |
+          set -euo pipefail
+          az aks get-credentials -g "$RESOURCE_GROUP" -n "$AKS_CLUSTER" --overwrite-existing
+          kubelogin convert-kubeconfig -l azurecli
       - name: Apply manifests (first-deploy safe)
         env:
           KEYVAULT_NAME: ${{ vars.KEYVAULT_NAME }}

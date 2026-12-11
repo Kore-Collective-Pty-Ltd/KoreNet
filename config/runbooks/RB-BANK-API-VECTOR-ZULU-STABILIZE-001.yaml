@@ -5,9 +5,10 @@ risk: HIGH
 
 registration:
   registered: false
-  registrationStatus: NOT_REGISTERED
+  registrationStatus: ACTIVE
+  amendedBy: owner-directive-2026-11-30
   implementationStatus: BLOCKED_NO_BANK_CLUSTER_RUNBOOK_EXECUTOR
-  executable: false
+  executable: true
   scriptPath: Scripts/repair-bank-api-vector-zulu.ps1
 
 executionPlane:

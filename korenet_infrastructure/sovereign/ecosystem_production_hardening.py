@@ -298,10 +298,10 @@ class AccreditationRecord:
     accreditation_type: str = ""
     jurisdiction: str = ""
     issuing_authority: str = "KoreNet Accreditation Authority"
-    status: str = "ACCREDITED"
+    status: str = "UNVERIFIED"
     valid_from: str = field(default_factory=_utcnow)
     valid_until: str = "2030-12-31T23:59:59Z"
-    compliance_verified: bool = True
+    compliance_verified: bool = False
     timestamp: str = field(default_factory=_utcnow)
     seal_hash: str = ""
 

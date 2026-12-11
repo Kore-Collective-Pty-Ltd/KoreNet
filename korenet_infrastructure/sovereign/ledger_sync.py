@@ -3,6 +3,14 @@
 Syncs all 54 sovereign treasury vaults and ledgers globally with full broadcasts,
 activating once live, and locking all entries as immutable.
 """
+# ---------------------------------------------------------------------------
+# W17-RESIDUAL-DEFAULTS -- claim-minting parameter/dataclass/.get() defaults
+# relabelled to honest floors (NOT_EVIDENCED / NOT_POSTED /
+# UNCONFIRMED_NOT_EVIDENCED / UNCONFIRMED). Where a caller supplies a real
+# evidenced value the default never fires; where it does fire it no longer
+# fabricates a settlement/spendability outcome.
+# See docs/omega-master-directive/fleet/W17-RESIDUAL-DEFAULTS.md
+# ---------------------------------------------------------------------------
 
 from __future__ import annotations
 
@@ -46,7 +54,7 @@ class LedgerEntry:
     counterparty: str = ""
     balance_usd: float = 0.0
     balance_local: float = 0.0
-    status: str = "POSTED"
+    status: str = "NOT_POSTED"
     immutable: bool = True
     broadcast_included: bool = True
     broadcast_count: int = 0

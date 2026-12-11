@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
+# truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
 """
 Generate Investec Deutsche nostro slip document
 """
@@ -114,7 +117,7 @@ def generate_investec_deutsche_nostro_slip():
         ["Account Holder:", "Investec Bank Limited"],
         ["Branch Code:", "DEUTDEFF"],
         ["Account Type:", "Nostro Correspondent"],
-        ["Settlement Status:", "COMPLETED"],
+        ["Settlement Status:", "NOT_EVIDENCED"],
     ]
 
     account_table = Table(account_data, colWidths=[2 * inch, 4 * inch])

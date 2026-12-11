@@ -67,7 +67,7 @@ spec:
           objectName: surv-lick-key
           objectType: secret
         - |
-          objectName: korenet-pg-connection-string
+          objectName: korenet-sql-connection-string
           objectType: secret
         - |
           objectName: teams-webhook-url
@@ -82,14 +82,17 @@ spec:
           key: KORENET_JWT_PUBLIC_KEY
         - objectName: surv-lick-key
           key: SURV_LICK_KEY
-        - objectName: korenet-pg-connection-string
-          key: KORENET_PG_CONNECTION_STRING
+        - objectName: korenet-sql-connection-string
+          key: KORENET_SQL_CONNECTION_STRING
         - objectName: teams-webhook-url
           key: TEAMS_WEBHOOK_URL
 ---
 apiVersion: apps/v1
 kind: Deployment
 metadata:
+  annotations:
+    korenet.io/approved-replicas: "2"
+    korenet.io/scale-down-requires: "human-instruction"
   name: omega30-surveillance-intelligence
   namespace: default
   labels:
@@ -198,6 +201,9 @@ spec:
 apiVersion: apps/v1
 kind: Deployment
 metadata:
+  annotations:
+    korenet.io/approved-replicas: "2"
+    korenet.io/scale-down-requires: "human-instruction"
   name: mcp-surveillance-intelligence
   namespace: default
   labels:
@@ -205,7 +211,7 @@ metadata:
     version: "1.0.0"
     tier: mcp
 spec:
-  replicas: 1
+  replicas: 2
   selector:
     matchLabels:
       app: mcp-surveillance-intelligence
@@ -313,3 +319,17 @@ spec:
         target:
           type: Utilization
           averageUtilization: 70
+
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: mcp-surveillance-intelligence-pdb
+  namespace: default
+  annotations:
+    korenet.io/scale-down-requires: "human-instruction"
+spec:
+  minAvailable: 1
+  selector:
+    matchLabels:
+      app: mcp-surveillance-intelligence

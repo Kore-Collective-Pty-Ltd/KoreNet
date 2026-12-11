@@ -146,6 +146,34 @@ async function handleMcpHttpRequest(sessions: Map<string, StatefulMcpSession>, r
 const app = express();
 app.get(['/health', '/healthz'], (_req, res) => res.status(200).json({ status: 'healthy', service: SERVICE_NAME, apiBase: API_BASE, timestamp: new Date().toISOString() }));
 app.get('/readyz', (_req, res) => res.status(200).json({ status: 'ready', service: SERVICE_NAME }));
+app.get('/api/v1/pnr/go-live/status', async (req, res) => {
+  const correlationId = req.header('x-correlation-id') ?? uuidv4();
+  try {
+    const result = await httpGet('/api/v1/pnr/go-live/status', correlationId);
+    res.status(result.status).json(result.body);
+  } catch (err: unknown) {
+    await routeError(correlationId, 'PNR_GO_LIVE_STATUS_FAILED', err instanceof Error ? err.message : String(err));
+    res.status(502).json({
+      error: 'PNR_GO_LIVE_STATUS_UNAVAILABLE',
+      correlationId,
+      failClosed: true,
+    });
+  }
+});
+app.get('/api/v1/pnr/kill/status', async (req, res) => {
+  const correlationId = req.header('x-correlation-id') ?? uuidv4();
+  try {
+    const result = await httpGet('/api/v1/pnr/kill/status', correlationId);
+    res.status(result.status).json(result.body);
+  } catch (err: unknown) {
+    await routeError(correlationId, 'PNR_KILL_SWITCH_STATUS_FAILED', err instanceof Error ? err.message : String(err));
+    res.status(502).json({
+      error: 'PNR_KILL_SWITCH_STATUS_UNAVAILABLE',
+      correlationId,
+      failClosed: true,
+    });
+  }
+});
 
 async function main(): Promise<void> {
   const httpEnabled = process.env['MCP_HTTP_ENABLED'] === 'true';

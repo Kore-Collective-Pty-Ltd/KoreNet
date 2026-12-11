@@ -4,15 +4,19 @@ set -e
 echo "Creating cryptohost-service-secrets for USDT TRC20 transfers..."
 
 # Create secrets for Cryptohost service
+# W26 credential scrub: secrets must come from env / Azure Key Vault —
+# never literals. Fail closed when unset.
+: "${KORENET_JWT_SECRET:?KORENET_JWT_SECRET env var is required (W26 - no hardcoded fallback)}"
+: "${KORE_LICK_HMAC_KEY:?KORE_LICK_HMAC_KEY env var is required (W26 - no hardcoded fallback)}"
 kubectl create secret generic cryptohost-service-secrets -n korenet \
   --from-literal=TRON_NETWORK=mainnet \
-  --from-literal=TRON_GRID_API_KEY=default-tron-grid-key \
+  --from-literal=TRON_GRID_API_KEY="${TRON_GRID_API_KEY:?TRON_GRID_API_KEY env var is required (W26)}" \
   --from-literal=USDT_TRC20_CONTRACT=TR7NHqjeKQxGTCi8q8ZY4pL8otSzgjLj6t \
   --from-literal=PRODUCTION_MODE=true \
   --from-literal=BLOCKCHAIN_MODE=PRODUCTION \
   --from-literal=FORCE_TRON_PRODUCTION=true \
-  --from-literal=JWT_SECRET=KoreNet-Enterprise-JWT-Secret-Key-2024-Production-Grade \
-  --from-literal=LICK_HMAC_KEY=KoreNet-LICK-HMAC-Production-Secret-2024 \
+  --from-literal=JWT_SECRET="$KORENET_JWT_SECRET" \
+  --from-literal=LICK_HMAC_KEY="$KORE_LICK_HMAC_KEY" \
   --dry-run=client -o yaml | kubectl apply -f -
 
 echo "✅ cryptohost-service-secrets created"

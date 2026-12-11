@@ -8,6 +8,7 @@ metadata:
   annotations:
     argocd.argoproj.io/sync-options: Replace=true
 spec:
+  revisionHistoryLimit: {{ .Values.revisionHistoryLimit | default 2 }}
   {{- if not .Values.autoscaling.enabled }}
   replicas: {{ .Values.replicaCount }}
   {{- end }}
@@ -16,10 +17,11 @@ spec:
   template:
     metadata:
       labels: {{ include "approvals.selectorLabels" . | nindent 8 }}
+        azure.workload.identity/use: "true"
         orchestration: military
     spec:
       serviceAccountName: {{ .Values.serviceAccount.name | default (include "approvals.fullname" . ) }}
-      {{- if .Values.secretProvider.enabled }}
+      {{- if (.Values.secretProvider | default dict).enabled }}
       volumes:
       - name: krpt-config
         configMap:
@@ -43,7 +45,12 @@ spec:
           containerPort: {{ .Values.service.port | default 8080 }}
           protocol: TCP
         env:
-          {{- toYaml .Values.env | nindent 10 }}
+{{- $reservedEnv := dict "AZURE_CLIENT_ID" true "AZURE_CLIENT_SECRET" true "AZURE_SERVICEBUS_CONNECTION_STRING" true "AZURE_TENANT_ID" true "AzureServiceBus__ConnectionString" true "ConnectionStrings__FabricDb" true "ConnectionStrings__FabricSqlDb" true "ConnectionStrings__Redis" true "ConnectionStrings__ServiceBus" true "DATABASE_CONNECTION_STRING" true "ENCRYPTION_KEY" true "FABRIC_DB_PROVIDER" true "HMAC_KEY" true "JWT__SecretKey" true "KORE_DB_PROVIDER" true "MicrosoftGraph__ClientId" true "MicrosoftGraph__ClientSecret" true "MicrosoftGraph__TenantId" true "REDIS_CONNECTION_STRING" true "Redis__ConnectionString" true "SERVICEBUS_CONNECTION_STRING" true "VECTOR_ZULU_JWT_SECRET" true "VECTOR_ZULU_LICK_KEY" true}}
+            {{- range $item := .Values.env }}
+            {{- if not (hasKey $reservedEnv $item.name) }}
+            {{- toYaml (list $item) | nindent 10 }}
+            {{- end }}
+            {{- end }}
           - name: VECTOR_ZULU_JWT_SECRET
             valueFrom:
               secretKeyRef:
@@ -54,11 +61,15 @@ spec:
               secretKeyRef:
                 name: korenet-api-vector-zulu-credentials
                 key: VECTOR_ZULU_LICK_KEY
-          - name: ConnectionStrings__PostgresConnection
+          - name: ConnectionStrings__FabricSqlDb
             valueFrom:
               secretKeyRef:
                 name: korenet-secrets
-                key: postgres-connection-string
+                key: database-connection-string
+          - name: KORE_DB_PROVIDER
+            value: sqlserver
+          - name: FABRIC_DB_PROVIDER
+            value: sqlserver
           - name: SERVICEBUS_CONNECTION_STRING
             valueFrom:
               secretKeyRef:
@@ -69,21 +80,6 @@ spec:
               secretKeyRef:
                 name: korenet-secrets
                 key: SERVICEBUS_CONNECTION_STRING
-          - name: AZURE_TENANT_ID
-            valueFrom:
-              secretKeyRef:
-                name: korenet-secrets
-                key: azure-tenant-id
-          - name: AZURE_CLIENT_ID
-            valueFrom:
-              secretKeyRef:
-                name: korenet-secrets
-                key: azure-client-id
-          - name: AZURE_CLIENT_SECRET
-            valueFrom:
-              secretKeyRef:
-                name: korenet-secrets
-                key: MicrosoftGraph__ClientSecret
           - name: ConnectionStrings__ServiceBus
             valueFrom:
               secretKeyRef:
@@ -104,11 +100,13 @@ spec:
               secretKeyRef:
                 name: korenet-secrets
                 key: database-connection-string
-          - name: POSTGRES_CONNECTION_STRING
+          - name: KORENET_SQL_CONNECTION_STRING
             valueFrom:
               secretKeyRef:
-                name: korenet-secrets
-                key: postgres-connection-string
+                name: korenet-sql-connection
+                key: KORENET_SQL_CONNECTION_STRING
+          - name: SentinelLedgerFinality__WorkersEnabled
+            value: "false"
           - name: ENCRYPTION_KEY
             valueFrom:
               secretKeyRef:
@@ -155,7 +153,7 @@ spec:
                 name: korenet-secrets
                 key: REDIS_CONNECTION_STRING
         envFrom:
-        {{- if .Values.secretProvider.enabled }}
+        {{- if (.Values.secretProvider | default dict).enabled }}
           - secretRef:
               name: {{ include "approvals.fullname" . }}-env
               optional: true
@@ -164,7 +162,7 @@ spec:
               name: korenet-topology-hydration
           - configMapRef:
               name: korenet-uv-hydration
-        {{- if .Values.secretProvider.enabled }}
+        {{- if (.Values.secretProvider | default dict).enabled }}
         volumeMounts:
           - name: krpt-config
             mountPath: /config/krpt

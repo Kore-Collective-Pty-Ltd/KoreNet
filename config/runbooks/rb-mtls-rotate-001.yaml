@@ -12,10 +12,12 @@
 
 runbookId: RB-MTLS-ROTATE-001
 title: Sovereign mTLS Certificate Credential Rotation and Reissuance
-version: "1.0.0"
+version: "1.1.0"
 risk: HIGH
 confirmationPhrase: "CONFIRM RUNBOOK EXECUTION: RB-MTLS-ROTATE-001"
-defaultDryRun: true
+defaultDryRun: false
+amendedBy: owner-directive-2026-11-22
+executablePosture: live-production
 
 purpose: >-
   Rotate the sovereign mTLS .p12 bundle password away from the previously

@@ -40,6 +40,9 @@ metadata:
 apiVersion: apps/v1
 kind: Deployment
 metadata:
+  annotations:
+    korenet.io/approved-replicas: "2"
+    korenet.io/scale-down-requires: "human-instruction"
   name: korerouter
   namespace: bank-sdsbszmb
   labels:
@@ -51,7 +54,7 @@ metadata:
     korenet.io/edge-tier: "true"
     korenet.io/bic: "SDSBSZMB"
 spec:
-  replicas: 1
+  replicas: 2
   selector:
     matchLabels:
       app: korerouter
@@ -187,6 +190,9 @@ metadata:
 apiVersion: apps/v1
 kind: Deployment
 metadata:
+  annotations:
+    korenet.io/approved-replicas: "2"
+    korenet.io/scale-down-requires: "human-instruction"
   name: koreorchestrator
   namespace: bank-sdsbszmb
   labels:
@@ -198,7 +204,7 @@ metadata:
     korenet.io/edge-tier: "true"
     korenet.io/bic: "SDSBSZMB"
 spec:
-  replicas: 1
+  replicas: 2
   selector:
     matchLabels:
       app: koreorchestrator
@@ -334,6 +340,9 @@ metadata:
 apiVersion: apps/v1
 kind: Deployment
 metadata:
+  annotations:
+    korenet.io/approved-replicas: "2"
+    korenet.io/scale-down-requires: "human-instruction"
   name: koreoracle
   namespace: bank-sdsbszmb
   labels:
@@ -345,7 +354,7 @@ metadata:
     korenet.io/edge-tier: "true"
     korenet.io/bic: "SDSBSZMB"
 spec:
-  replicas: 1
+  replicas: 2
   selector:
     matchLabels:
       app: koreoracle
@@ -483,6 +492,9 @@ metadata:
 apiVersion: apps/v1
 kind: Deployment
 metadata:
+  annotations:
+    korenet.io/approved-replicas: "2"
+    korenet.io/scale-down-requires: "human-instruction"
   name: koreid
   namespace: bank-sdsbszmb
   labels:
@@ -494,7 +506,7 @@ metadata:
     korenet.io/edge-tier: "true"
     korenet.io/bic: "SDSBSZMB"
 spec:
-  replicas: 1
+  replicas: 2
   selector:
     matchLabels:
       app: koreid
@@ -630,6 +642,9 @@ metadata:
 apiVersion: apps/v1
 kind: Deployment
 metadata:
+  annotations:
+    korenet.io/approved-replicas: "2"
+    korenet.io/scale-down-requires: "human-instruction"
   name: korepassport
   namespace: bank-sdsbszmb
   labels:
@@ -641,7 +656,7 @@ metadata:
     korenet.io/edge-tier: "true"
     korenet.io/bic: "SDSBSZMB"
 spec:
-  replicas: 1
+  replicas: 2
   selector:
     matchLabels:
       app: korepassport
@@ -759,3 +774,69 @@ spec:
       targetPort: 8080
       protocol: TCP
   type: ClusterIP
+
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: korerouter-pdb
+  namespace: bank-sdsbszmb
+  annotations:
+    korenet.io/scale-down-requires: "human-instruction"
+spec:
+  minAvailable: 1
+  selector:
+    matchLabels:
+      app: korerouter
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: koreorchestrator-pdb
+  namespace: bank-sdsbszmb
+  annotations:
+    korenet.io/scale-down-requires: "human-instruction"
+spec:
+  minAvailable: 1
+  selector:
+    matchLabels:
+      app: koreorchestrator
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: koreoracle-pdb
+  namespace: bank-sdsbszmb
+  annotations:
+    korenet.io/scale-down-requires: "human-instruction"
+spec:
+  minAvailable: 1
+  selector:
+    matchLabels:
+      app: koreoracle
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: koreid-pdb
+  namespace: bank-sdsbszmb
+  annotations:
+    korenet.io/scale-down-requires: "human-instruction"
+spec:
+  minAvailable: 1
+  selector:
+    matchLabels:
+      app: koreid
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: korepassport-pdb
+  namespace: bank-sdsbszmb
+  annotations:
+    korenet.io/scale-down-requires: "human-instruction"
+spec:
+  minAvailable: 1
+  selector:
+    matchLabels:
+      app: korepassport

@@ -51,6 +51,15 @@ families:
     owner: crypto
     currencies: [BTC, ETH, USDT, USDC, BNB, SOL, XRP, ADA, DOT, AVAX, MATIC, LINK]
 
+  royal_vault_amitis:
+    configRef: config/vaults/royal-vault-amitis-kusdtv2.yaml
+    fleetAgent: eternal-dragon-kingdom
+    type: sovereign_custody
+    chain: amitis-network
+    asset: KUSDTv2
+    bridge: vale
+    status: PENDING-KEYGEN
+
 crossIntegrationTargets:
   - KoreChain
   - KoreBridge

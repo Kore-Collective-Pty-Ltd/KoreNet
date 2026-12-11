@@ -1,4 +1,3 @@
----
 apiVersion: v1
 kind: Namespace
 metadata:
@@ -153,6 +152,9 @@ data:
 apiVersion: apps/v1
 kind: Deployment
 metadata:
+  annotations:
+    korenet.io/approved-replicas: "3"
+    korenet.io/scale-down-requires: "human-instruction"
   name: korepulse
   namespace: korepulse
   labels:
@@ -228,11 +230,6 @@ spec:
           value: "korenet-redis.redis.cache.windows.net:6380"
         - name: SERVICEBUS_ENDPOINT
           value: "korenet-servicebus.servicebus.windows.net"
-        - name: POSTGRESQL_CONNECTION_STRING
-          valueFrom:
-            secretKeyRef:
-              name: korepulse-db-credentials
-              key: connection-string
         - name: AZURE_KEY_VAULT_URI
           value: "https://wildcardcloudcert.vault.azure.net/"
         - name: TLS_CERT_SECRET_NAME
@@ -289,11 +286,6 @@ spec:
           value: "Production"
         - name: ANALYTICS_MODE
           value: "REAL_TIME"
-        - name: TIMESERIES_DB_ENDPOINT
-          valueFrom:
-            secretKeyRef:
-              name: korepulse-db-credentials
-              key: connection-string
         - name: AI_MODEL_ENDPOINT
           value: "http://nvidia-ai-foundry.nvidia-ai-foundry:8000"
         - name: ENABLE_PREDICTIVE_MODELS
@@ -388,15 +380,6 @@ spec:
             port:
               number: 8080
 ---
-apiVersion: v1
-kind: Secret
-metadata:
-  name: korepulse-db-credentials
-  namespace: korepulse
-type: Opaque
-stringData:
-  connection-string: "Host=korenetprog.postgres.database.azure.com;Database=korepulse;Username=korepulse;Password=PLACEHOLDER_PASSWORD"
----
 apiVersion: monitoring.coreos.com/v1
 kind: ServiceMonitor
 metadata:
@@ -438,3 +421,16 @@ spec:
       target:
         type: Utilization
         averageUtilization: 80
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: korepulse-pdb
+  namespace: korepulse
+  annotations:
+    korenet.io/scale-down-requires: "human-instruction"
+spec:
+  minAvailable: 1
+  selector:
+    matchLabels:
+      app: korepulse

@@ -3,7 +3,7 @@ using System.Threading;
 using System.Threading.Tasks;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
-using Sentinel.Inbound.Module.Data;
+using Fabric.Data.Data;
 using Sentinel.Inbound.Module.Data.Entities;
 
 namespace Sentinel.Inbound.Module.Services.ShadowMode;
@@ -25,12 +25,12 @@ public interface IExitCriteriaDetector
 public class ExitCriteriaDetector : IExitCriteriaDetector
 {
     private readonly ILogger<ExitCriteriaDetector> _logger;
-    private readonly SentinelInboundDbContext _dbContext;
+    private readonly FabricDbContext _dbContext;
     private readonly IShadowModeService _shadowModeService;
 
     public ExitCriteriaDetector(
         ILogger<ExitCriteriaDetector> logger,
-        SentinelInboundDbContext dbContext,
+        FabricDbContext dbContext,
         IShadowModeService shadowModeService)
     {
         _logger = logger;
@@ -40,7 +40,7 @@ public class ExitCriteriaDetector : IExitCriteriaDetector
 
     public async Task<ExitCriteriaDetectionResult> DetectFromIncidentAsync(long incidentId, CancellationToken ct = default)
     {
-        var incident = await _dbContext.Incidents.FindAsync(new object[] { incidentId }, ct);
+        var incident = await _dbContext.SentinelInboundIncidents.FindAsync(new object[] { incidentId }, ct);
         if (incident == null)
         {
             return new ExitCriteriaDetectionResult
@@ -127,7 +127,7 @@ public class ExitCriteriaDetector : IExitCriteriaDetector
 
         _logger.LogInformation("Starting Shadow Mode exit criteria scan for all active incidents");
 
-        var activeIncidents = await _dbContext.Incidents
+        var activeIncidents = await _dbContext.SentinelInboundIncidents
             .Where(i => i.IsArmed && !i.IsViolation && i.Status != IncidentStatus.ResolvedPosted)
             .ToListAsync(ct);
 

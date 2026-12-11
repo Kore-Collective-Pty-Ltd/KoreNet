@@ -1,5 +1,5 @@
 runbookId: RB-BOB-EXECUTOR-KEYVAULT-MOUNT-001
-version: "1.0.1"
+version: "1.1.0"
 title: Existing Bob executor Key Vault CSI credential mount
 status: SOURCE_READY_LIVE_REGISTRATION_NOT_VERIFIED
 implementationStatus: READY
@@ -10,7 +10,9 @@ contract:
   approvalEnvelopeRequired: true
   pnrPreflightRequired: true
   durableNonceRequired: true
-  dryRunByDefault: true
+  dryRunByDefault: false
+  amendedBy: owner-directive-2026-11-22
+  executablePosture: live-production
   executionIntentRequired: true
   movesMoney: false
   setsCustomerVisible: false

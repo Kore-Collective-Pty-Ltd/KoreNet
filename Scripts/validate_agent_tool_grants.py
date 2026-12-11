@@ -145,8 +145,46 @@ GATED_SURFACES = (
 UNGOVERNED_GATED_SERVERS = ("runbook-mcp",)
 
 NON_GATED_EXPLICIT_TOOLS = {
+    "kalef-mcp": frozenset(
+        {
+            "omega50_get_programme_status",
+            "omega50_get_blockers",
+            "omega50_get_certification_status",
+            "kpaef_get_worker_health",
+        }
+    ),
+    "mqsga-mcp": frozenset(
+        {"mqsga_get_audit_status", "mqsga_get_certification_evidence"}
+    ),
     "eventbus-mcp": frozenset({"eventbus_peek", "eventbus_publish"}),
     "graph-mcp": frozenset({"msgraph_listSubscriptions", "msgraph_postTeamsMessage"}),
+    # Read-only operational-intelligence tools documented in AGENTS.md. Session
+    # creation/mutation and issue comments remain in GATED_SURFACES above.
+    "devin-mcp": frozenset(
+        {
+            # READ: autonomous-session status/inspection.
+            "devin_getSession",
+        }
+    ),
+    "github-mcp": frozenset(
+        {
+            # READ: repository, issue, pull-request and workflow-run metadata.
+            "github_getRepo",
+            "github_listIssues",
+            "github_listPullRequests",
+            "github_listWorkflowRuns",
+        }
+    ),
+    "korenet-mcp": frozenset(
+        {
+            # READ: settlement, reconciliation, exception and SLA observability.
+            "korenet_getExceptionSummary",
+            "korenet_getPendingSettlements",
+            "korenet_getReconciliationSummary",
+            "korenet_getSettlementTotals",
+            "korenet_getSlaStatus",
+        }
+    ),
 }
 
 # Pre-existing drift, recorded 2026-09-13. RATCHET: entries may be removed as
@@ -167,7 +205,6 @@ DRIFT_BASELINE: dict[str, frozenset[str]] = {
             "captain-benton",
             "chain-index-agent",
             "corridor-agent",
-            "deployer-agent",
             "emperor-satoshi",
             "eternal-dragon-kingdom",
             "frontliners",
@@ -213,13 +250,11 @@ DRIFT_BASELINE: dict[str, frozenset[str]] = {
             "benjii-prime",
             "bob-the-builder",
             "bryan-fury",
-            "builder-agent",
             "bunny",
             "captain-balto",
             "captain-benton",
             "chain-index-agent",
             "corridor-agent",
-            "deployer-agent",
             "emperor-satoshi",
             "eternal-dragon-kingdom",
             "frontliners",
@@ -252,7 +287,6 @@ DRIFT_BASELINE: dict[str, frozenset[str]] = {
             "the-tart",
             "tokoloshe",
             "topology-agent",
-            "worker-swarm",
         }
     ),
     "golive-propose": frozenset(),
@@ -264,7 +298,6 @@ DRIFT_BASELINE: dict[str, frozenset[str]] = {
             "autonomous-operator",
             "bob-the-builder",
             "bryan-fury",
-            "builder-agent",
             "bunny",
             "captain-balto",
             "captain-benton",
@@ -299,7 +332,6 @@ DRIFT_BASELINE: dict[str, frozenset[str]] = {
             "the-oracle",
             "the-tart",
             "tokoloshe",
-            "worker-swarm",
         }
     ),
     "devin-sessions": frozenset(
@@ -346,7 +378,8 @@ DRIFT_BASELINE: dict[str, frozenset[str]] = {
 
 # Holder census for the gated servers AGENTS.md publishes no list for. RATCHET:
 # may only shrink.
-UNGOVERNED_HOLDER_BASELINE: dict[str, int] = {"runbook-mcp": 53}
+# 54: K-ALEF runbook-mcp grant authorised by the owner on 2026-11-17.
+UNGOVERNED_HOLDER_BASELINE: dict[str, int] = {"runbook-mcp": 54}
 
 
 def parse_tools(text: str) -> list[str] | None:

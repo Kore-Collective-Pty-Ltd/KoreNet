@@ -135,7 +135,7 @@ kubectl logs -n universal-bridges -l app=universal-blockchain-bridge -f
 ### Check Transfer Status in Database
 ```bash
 kubectl exec -n korenet postgresql-0 -- \
-  env PGPASSWORD=korenet-postgres-password-2024 \
+  env PGPASSWORD=REDACTED_ROTATE \
   psql -U korenet -d FabricDb -c \
   "SELECT * FROM \"StagedTransactions\" WHERE \"TransactionData\"::text LIKE '%OKX%';"
 ```

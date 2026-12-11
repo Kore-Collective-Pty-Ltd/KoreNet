@@ -1,0 +1,35 @@
+{
+  "document": "KoreBond founding series certificate (DRAFT)",
+  "status": "DRAFT_PENDING_CHAIN_ISSUANCE",
+  "tenant": {
+    "applicationId": "TENANT-EIB",
+    "slug": "eib",
+    "institution": "Emirates Islamic Bank PJSC",
+    "koreId": "11112605/05540001-3484-0a1b-03e8-00005000050a"
+  },
+  "instrument": {
+    "contract": "0xceF0e24DB18Cdf4C2B46a24bdA9AfDA41041bB25",
+    "chainId": 7777,
+    "settlementToken": "0x7AC4eD71F628501C596eeC7fC7Cc367bbe2a6df9",
+    "issuerAddress": "0x97eae5eab9c8c364672a239f5ca5d45616c4d943",
+    "issuerKeyRef": "keyvault://korenet-genesis-hsm/keys/korechain-korebond-issuer (P-256K, in-vault sign)",
+    "driver": "Scripts/korebond_issue_series.py",
+    "runbook": "RB-KORECHAIN-KOREBOND-SERIES",
+    "series": [
+      {
+        "bond_id": "KBOND-EIB-FOUNDING-2026",
+        "isin": "PROVISIONAL-AE-EIB-FND-001",
+        "issuer": "Emirates Islamic Bank PJSC",
+        "instrument_class": "NEGOTIABLE_INSTRUMENT",
+        "face_value": 1000000,
+        "currency": "AED",
+        "coupon_rate_pct": 0.0,
+        "tenor_to": "2099-12-31T00:00:00Z",
+        "status": "DRAFT_PENDING_CHAIN_ISSUANCE",
+        "note": "Founding-member KoreBond series. Face value is a sponsor proposal; ISIN is provisional and replaced by the bank's ISIN before the governed runbook executes."
+      }
+    ]
+  },
+  "execution": "Scripts/korebond_issue_series.py issue --bond-address <KOREBOND> --source kbond/kbond_series_source.json --execute (governed runbook only)",
+  "disclaimer": "This certificate asserts no issued series. On-chain SeriesIssued evidence under deployments/sovereign_evidence/stage10 is the only proof of issuance."
+}

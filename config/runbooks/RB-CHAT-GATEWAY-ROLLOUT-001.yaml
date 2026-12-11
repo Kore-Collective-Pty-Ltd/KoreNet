@@ -1,5 +1,5 @@
 runbookId: RB-CHAT-GATEWAY-ROLLOUT-001
-version: "1.0.0"
+version: "1.1.0"
 status: CANDIDATE
 title: Fixed-target Chat gateway audit web application rollout
 risk: HIGH
@@ -9,7 +9,9 @@ contract:
   executable: false
   movesMoney: false
   setsCustomerVisible: true
-  dryRunByDefault: true
+  dryRunByDefault: false
+  amendedBy: owner-directive-2026-11-22
+  executablePosture: live-production
   immutableImageRequired: true
   rollbackOnFailure: true
   pnrPreflightRequired: true

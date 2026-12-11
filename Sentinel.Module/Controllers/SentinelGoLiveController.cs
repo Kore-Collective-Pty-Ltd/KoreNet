@@ -1,7 +1,7 @@
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Common.Fabric.Security;
-using Sentinel.Module.Data;
+using Fabric.Data.Data;
 using Sentinel.Module.Enums;
 using System.Security.Cryptography;
 using System.Text;
@@ -22,7 +22,7 @@ namespace Sentinel.Module.Controllers;
 [Authorize]
 public class SentinelGoLiveController : ControllerBase
 {
-    private readonly SentinelDbContext _dbContext;
+    private readonly FabricDbContext _dbContext;
     private readonly ILogger<SentinelGoLiveController> _logger;
     private readonly ILickSigner _lickSigner;
 
@@ -35,7 +35,7 @@ public class SentinelGoLiveController : ControllerBase
     private static readonly ConcurrentDictionary<string, MonitoringLoopStateDto> MonitoringLoops = new();
 
     public SentinelGoLiveController(
-        SentinelDbContext dbContext,
+        FabricDbContext dbContext,
         ILogger<SentinelGoLiveController> logger,
         ILickSigner lickSigner)
     {

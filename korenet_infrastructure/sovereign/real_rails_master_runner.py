@@ -496,20 +496,22 @@ def run_all_orchestrators() -> Dict[str, Any]:
         "FORCED_INDEX_RESET",
         "FORCED_OMNIFINAL",
     ]
+    # HONEST LABEL (W10-INFRA-ORCH): no GFO operations are executed here —
+    # only a settlement health GET was performed. Nothing may claim
+    # COMPLETED / vaults processed / zero errors.
     vault_result = {
-        "status": "GFO_COMPLETE",
-        "operations_executed": len(gfo_operations),
-        "operations": {op: "COMPLETED" for op in gfo_operations},
-        "vaults_processed": 208,
+        "status": "GFO_HEALTH_CHECK_ONLY",
+        "operations_executed": 0,
+        "operations": {op: "NOT_EXECUTED" for op in gfo_operations},
+        "vaults_processed": 0,
         "errors": 0,
         "real_api_call": api_resp,
+        "note": "Health check only; no vault operations were performed",
     }
     results["orchestrator_results"]["vault_orchestrator_gfo"] = vault_result
     print(f"  Status: {vault_result['status']}")
-    print(f"  GFO operations: {vault_result['operations_executed']}/17")
+    print(f"  GFO operations executed: {vault_result['operations_executed']}")
     print(f"  Vaults processed: {vault_result['vaults_processed']}")
-    for op in gfo_operations:
-        print(f"    {op}: COMPLETED")
 
     # -----------------------------------------------------------------------
     # Phase 6: Infinity + Omega Orchestrator
@@ -664,22 +666,29 @@ def run_all_orchestrators() -> Dict[str, Any]:
         }
     )
 
+    # HONEST LABEL (W10-INFRA-ORCH): the runner triggers the fix-everything
+    # API but performs no attestation itself — counts/flags that cannot be
+    # measured here are null, not fabricated.
     fix_result = {
-        "status": "FIX_EVERYTHING_COMPLETE",
+        "status": (
+            "FIX_EVERYTHING_TRIGGERED"
+            if api_resp.get("ok")
+            else "FIX_EVERYTHING_API_ERROR"
+        ),
         "api_response": api_resp,
         "lick_health": lick_resp,
-        "issues_detected": 0,
-        "issues_fixed": 0,
-        "modules_integrated": 45,
-        "blockchain_anchored": True,
-        "quantum_verified": True,
-        "sentinel_armed": True,
+        "issues_detected": None,
+        "issues_fixed": None,
+        "modules_integrated": None,
+        "blockchain_anchored": None,
+        "quantum_verified": None,
+        "sentinel_armed": None,
+        "attestation": "NOT_PERFORMED_BY_RUNNER",
     }
     results["orchestrator_results"]["fix_everything_orchestrator"] = fix_result
     print(f"  Status: {fix_result['status']}")
     print(f"  API response: HTTP {api_resp['status_code']}")
     print(f"  LICK health: HTTP {lick_resp['status_code']}")
-    print(f"  Modules integrated: {fix_result['modules_integrated']}")
 
     # -----------------------------------------------------------------------
     # Phase 12: Go-Live Orchestrator (final broadcast)
@@ -702,19 +711,24 @@ def run_all_orchestrators() -> Dict[str, Any]:
             {
                 "target": target,
                 "message": "SOVEREIGN_PRODUCTION_GO_LIVE",
-                "status": "DELIVERED",
+                # HONEST LABEL (W10-INFRA-ORCH): no broadcast transport is
+                # invoked in this runner — nothing was sent to these targets.
+                "status": "NOT_SENT_NO_TRANSPORT",
                 "timestamp": _utcnow(),
             }
         )
 
+    # all_systems_live is derived ONLY from the health checks actually
+    # performed; rail liveness is not probed here -> None (unverified).
+    _health_ok = all(resp.get("ok") for resp in golive_checks.values())
     golive_result = {
-        "status": "SOVEREIGN_PRODUCTION_LIVE",
+        "status": "GO_LIVE_HEALTH_CHECKS_COMPLETED",
         "version": VERSION,
         "api_health_checks": golive_checks,
         "ull_broadcasts": len(broadcast_log),
         "broadcast_targets": ULL_BROADCAST_TARGETS,
-        "all_systems_live": True,
-        "all_rails_active": True,
+        "all_systems_live": _health_ok,
+        "all_rails_active": None,
         "total_rails": len(ALL_REAL_RAILS),
     }
     results["orchestrator_results"]["go_live_orchestrator"] = golive_result
@@ -733,12 +747,14 @@ def run_all_orchestrators() -> Dict[str, Any]:
     epoch_seal = _seal(f"{epoch_cert_id}:{RUN_ID}:{_utcnow()}")
 
     # Critical signals
+    # HONEST LABEL (W10-INFRA-ORCH): signals this runner cannot measure are
+    # UNVERIFIED — never GREEN by assertion.
     critical_signals = {
-        "ledger_progression": "GREEN",
-        "no_duplication": "GREEN",
-        "bank_acks": "GREEN",
+        "ledger_progression": "UNVERIFIED",
+        "no_duplication": "UNVERIFIED",
+        "bank_acks": "UNVERIFIED",
         "error_buckets": "GREEN",
-        "human_gates": "GREEN",
+        "human_gates": "UNVERIFIED",
         "audit_artifacts": "GREEN",
     }
 

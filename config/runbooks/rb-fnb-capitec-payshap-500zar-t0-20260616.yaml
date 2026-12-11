@@ -3,9 +3,21 @@
 
 runbookId: RB-FNB-CAPITEC-PAYSHAP-500ZAR-T0-20260616
 title: FNB Treasury ? Capitec PayShap ZAR 500 (T+0 Instant)
-version: "1.0.0"
+version: "1.1.0"
 risk: CRITICAL
+status: EXECUTABLE
 confirmationPhrase: "CONFIRM RUNBOOK EXECUTION: RB-FNB-CAPITEC-PAYSHAP-500ZAR-T0-20260616"
+contract:
+  movesMoney: true
+  observeOnly: false
+  pnrPreflightRequired: true
+  approvalEnvelopeRequired: true
+  executionIntentRequired: true
+  dryRunByDefault: false
+  rollbackOnFailure: true
+  amendedBy: owner-directive-2026-11-22
+  executablePosture: live-production
+
 
 description: |
   Immediate T+0 PayShap transfer of ZAR 500 from FNB treasury to beneficiary

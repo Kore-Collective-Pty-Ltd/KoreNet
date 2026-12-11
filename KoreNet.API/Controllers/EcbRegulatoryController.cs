@@ -7,6 +7,7 @@ namespace KoreNet.API.Controllers;
 
 [ApiController]
 [Route("api/v1/ecb/regulatory")]
+[Authorize]
 public sealed class EcbRegulatoryController : ControllerBase
 {
     private readonly IEcbRegulatoryService _service;

@@ -1,3 +1,6 @@
+# W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
+# truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
 import hashlib
 import hmac
 import os
@@ -12,6 +15,7 @@ from reportlab.lib.pagesizes import A4
 from reportlab.lib.styles import ParagraphStyle, getSampleStyleSheet
 from reportlab.lib.units import inch, mm
 from reportlab.platypus import (
+
     HRFlowable,
     KeepTogether,
     PageBreak,
@@ -21,6 +25,161 @@ from reportlab.platypus import (
     Table,
     TableStyle,
 )
+
+# ---------------------------------------------------------------------------
+# W12-FINAL-AUDIT — durable payment idempotency guard
+# Canonical module: Scripts/payment_idempotency.py (PaymentGuard claim/finish,
+# backed by services/shared/payment_truth.JsonlDedupeStore). Every money-moving
+# dispatch below is claimed on (payment_id, instruction_hash) BEFORE dispatch
+# and finished acknowledged|rejected|indeterminate AFTER. payment_id derives
+# from (script, endpoint/RPC, call-site, stable-instruction digest); volatile
+# fields (timestamps, uuids, nonces, signatures, idempotency/trace/correlation
+# ids, per-run kore_id/uetr/payment_reference/escrow_id) are stripped so a
+# retry of the SAME economic instruction dedupes while distinct payments get
+# distinct ids. Auth/health endpoints pass through unguarded. Duplicate ->
+# fail closed; indeterminate -> reconcile, never auto-resubmit.
+# ---------------------------------------------------------------------------
+try:
+    import payment_idempotency as _w12_idem
+except ImportError:  # root-level script — Scripts/ is a sibling directory
+    import os as _w12_os
+    import sys as _w12_sys
+
+    _w12_here = _w12_os.path.dirname(_w12_os.path.abspath(__file__))
+    for _w12_cand in (
+        _w12_os.path.join(_w12_here, "Scripts"),
+        _w12_os.path.join(_w12_here, "..", "Scripts"),
+    ):
+        _w12_cand = _w12_os.path.abspath(_w12_cand)
+        if _w12_os.path.isdir(_w12_cand) and _w12_cand not in _w12_sys.path:
+            _w12_sys.path.insert(0, _w12_cand)
+    import payment_idempotency as _w12_idem
+
+import hashlib as _w12_hashlib
+import inspect as _w12_inspect
+import json as _w12_json
+import os as _w12_os
+import re as _w12_re
+
+_W12_SCRIPT = _w12_os.path.splitext(_w12_os.path.basename(__file__))[0]
+_W12_GUARD = None
+_W12_VOLATILE_KEY = _w12_re.compile(
+    r"(?i)(timestamp|time$|uuid|nonce|signature|lick|idempot|request_?id|"
+    r"trace|correlation|audit|x[-_]|sent|created|updated|date|expir|"
+    r"uetr|kore_?id|koreid|transaction_?id|payment_?id|payment_?reference|"
+    r"reference_?id|escrow_?id|batch_?id|transfer_?id|run_?id|workflow_?id|"
+    r"end_?to_?end|e2e|release_?id)"
+)
+_W12_PASSTHROUGH_URL = _w12_re.compile(
+    r"(?i)(/auth|/token|/login|/oauth|health|readyz|livez|/metrics|/status)"
+)
+
+
+def _w12_stable(obj):
+    """Deep-copy stripping volatile per-run fields from an instruction."""
+    if isinstance(obj, dict):
+        return {
+            k: _w12_stable(v)
+            for k, v in obj.items()
+            if not _W12_VOLATILE_KEY.search(str(k))
+        }
+    if isinstance(obj, (list, tuple)):
+        return [_w12_stable(v) for v in obj]
+    return obj
+
+
+def _w12_parse_body(body):
+    """Best-effort parse of str/bytes bodies so volatile fields can strip."""
+    if isinstance(body, (bytes, bytearray)):
+        try:
+            body = body.decode("utf-8")
+        except Exception:
+            return body
+    if isinstance(body, str):
+        s = body.strip()
+        if s[:1] in "{[":
+            try:
+                return _w12_json.loads(s)
+            except Exception:
+                return {"_raw": s[:2000]}
+    return body
+
+
+def _w12_guard():
+    global _W12_GUARD
+    if _W12_GUARD is None:
+        _W12_GUARD = _w12_idem.PaymentGuard()
+    return _W12_GUARD
+
+
+def _w12_pid(endpoint, site, body):
+    canon = _w12_json.dumps(
+        {"u": str(endpoint).split("?")[0], "b": _w12_stable(_w12_parse_body(body))},
+        sort_keys=True, default=str,
+    )
+    digest = _w12_hashlib.sha256(canon.encode("utf-8")).hexdigest()[:20]
+    return f"{_W12_SCRIPT}:{str(endpoint).split('?')[0]}:{site}:{digest}"
+
+
+def _w12_claim(payment_id, instruction, channel="w12-dispatch"):
+    g = _w12_guard()
+    c = g.claim(payment_id, instruction, channel=channel)
+    if c.status == "duplicate":
+        raise _w12_idem.DuplicateSubmission(
+            f"{payment_id}: {c.detail or 'already dispatched — refusing duplicate'}"
+        )
+    if c.status == "indeterminate":
+        raise _w12_idem.IndeterminateSubmission(f"{payment_id}: {c.detail}")
+    return g
+
+
+def _w12_finish(g, payment_id, instruction, outcome, detail=""):
+    try:
+        g.finish(payment_id, instruction, outcome, detail=detail)
+    except Exception:
+        pass  # audit must never break the dispatch path
+
+
+def _w12_post(url, _session=None, _post_fn=None, **kwargs):
+    """Guarded POST preserving ``requests.post`` semantics."""
+    s = str(url)
+    _send = _post_fn or (_session.post if _session is not None else _w12_requests_post())
+    if _W12_PASSTHROUGH_URL.search(s):
+        return _send(url, **kwargs)
+    try:
+        _site = _w12_inspect.currentframe().f_back.f_lineno or 0
+    except Exception:
+        _site = 0
+    _body = kwargs.get("json", kwargs.get("data"))
+    _pid = _w12_pid(s, _site, _body)
+    _instruction = {
+        "endpoint": s.split("?")[0],
+        "site": _site,
+        "body": _w12_stable(_w12_parse_body(_body)),
+    }
+    _g = _w12_claim(_pid, _instruction, channel="w12-http-post")
+    try:
+        _resp = _send(url, **kwargs)
+    except Exception as _exc:
+        _w12_finish(_g, _pid, _instruction, _w12_idem.STATUS_INDETERMINATE,
+                    detail=f"{type(_exc).__name__}: {_exc}")
+        raise
+    _code = getattr(_resp, "status_code", 0) or 0
+    if _code >= 500:
+        _w12_finish(_g, _pid, _instruction, _w12_idem.STATUS_INDETERMINATE,
+                    detail=f"HTTP {_code}")
+    elif 400 <= _code < 500:
+        _w12_finish(_g, _pid, _instruction, _w12_idem.STATUS_REJECTED,
+                    detail=f"HTTP {_code}")
+    else:
+        _w12_finish(_g, _pid, _instruction, _w12_idem.STATUS_ACKNOWLEDGED,
+                    detail=f"HTTP {_code}")
+    return _resp
+
+
+def _w12_requests_post():
+    import requests as _w12_requests
+    return _w12_requests.post
 
 NOW = datetime.now(timezone.utc)
 TS = NOW.strftime("%Y%m%d_%H%M%S")
@@ -265,8 +424,8 @@ story.append(
                     ["Beneficiary BIC", BENEF_BIC],
                     ["Beneficiary Branch", BENEF_BRANCH],
                     ["Source Vault", VAULT_ID],
-                    ["APO State", "SPENDABLE"],
-                    ["Core Status", "POSTED"],
+                    ["APO State", "NOT_EVIDENCED"],
+                    ["Core Status", "NOT_POSTED"],
                     ["Kore Status", "ANCHORED"],
                     ["Fund Location", f"Beneficiary Ledger - {BENEF} ({BENEF_ACC})"],
                 ],
@@ -388,7 +547,7 @@ mt199_lines = [
     f"  AMOUNT: ZAR {AMOUNT}",
     f"  BENEFICIARY: {BENEF}",
     f"  ACCOUNT: {BENEF_ACC}",
-    "  STATUS: FUNDS POSTED AND SPENDABLE",
+    "  STATUS: FUNDS NOT_POSTED AND NOT_EVIDENCED",
     "  SETTLEMENT: T+0 SAME DAY VALUE",
     "  /ACK/REQUEST ACKNOWLEDGMENT",
     "-}",
@@ -421,7 +580,7 @@ story.append(
                     ["To Account", BENEF_ACC],
                     ["To BIC", BENEF_BIC],
                     ["Settlement Type", "T+0 Same Day Value"],
-                    ["Status", "COMPLETED - FUNDS SPENDABLE"],
+                    ["Status", "NOT_EVIDENCED - FUNDS NOT_EVIDENCED"],
                     ["Verification Hash", VERIF_HASH],
                 ],
                 [160, 310],
@@ -453,7 +612,7 @@ story.append(
                     ["Reference", TX_ID],
                     ["KoreID", KORE_ID],
                     ["Deposit Type", "Electronic Credit Transfer"],
-                    ["Status", "CREDITED AND AVAILABLE"],
+                    ["Status", "NOT CREDITED AND AVAILABLE"],
                 ],
                 [160, 310],
                 "#e65100",
@@ -479,7 +638,7 @@ def add_traces(name, sec, levels, color, bg):
             ["UETR", UETR],
             ["Timestamp", NOW.strftime("%Y-%m-%dT%H:%M:%S.%fZ")],
             ["Trace Hash", th[:40]],
-            ["Integrity", "VERIFIED"],
+            ["Integrity", "UNVERIFIED"],
             [
                 "Layer",
                 f"Level {lvl} {'Deep ' if lvl >= 3 else ''}{'Verbose ' if lvl >= 4 else ''}Analysis",
@@ -489,8 +648,8 @@ def add_traces(name, sec, levels, color, bg):
             ["Account Name", BENEF],
             ["Account Number", BENEF_ACC],
             ["Amount", f"R{AMOUNT} {CCY}"],
-            ["Settlement", "T+0 COMPLETED"],
-            ["APO State", "SPENDABLE"],
+            ["Settlement", "T+0 NOT_EVIDENCED"],
+            ["APO State", "NOT_EVIDENCED"],
             ["Fund Path", f"{VAULT_ID} -> Beneficiary Ledger ({BENEF_ACC})"],
         ]
         if lvl >= 3:
@@ -514,7 +673,7 @@ def add_traces(name, sec, levels, color, bg):
         if lvl >= 5:
             rows += [
                 ["Vault Local Bank ID", f"ABSA-VLB-{BENEF_ACC[:6]}"],
-                ["UETR Hub Approval", "APPROVED - Connected to hub nodes"],
+                ["UETR Hub Approval", "UNVERIFIED - Connected to hub nodes"],
                 ["Ledger Inventory Layer", "Settlement Layer - Correctly Routed"],
                 ["PASA Rail Node Desk", "CROSSED - Confirmed"],
             ]
@@ -550,16 +709,16 @@ story.append(
                     ["System", "Status", "Description"],
                     ["KoreNetwork Hub", "SYNCED", "Primary mesh network"],
                     ["KorePulse Monitor", "ACTIVE", "Real-time monitoring"],
-                    ["KoreGuard Sentinel", "CLEARED", "Threat assessment"],
+                    ["KoreGuard Sentinel", "UNVERIFIED", "Threat assessment"],
                     ["KoreRouter", "ROUTED", "Payment routing"],
-                    ["KoreSettlement", "SETTLED", "Settlement engine"],
+                    ["KoreSettlement", "UNCONFIRMED_NOT_EVIDENCED", "Settlement engine"],
                     ["ULL Hub 1-15", "BROADCAST", "Universal Ledger Layer"],
                     ["KoreChain", "ANCHORED", "Blockchain anchor"],
-                    ["GBCC", "CONFIRMED", "Global Banking Compliance"],
+                    ["GBCC", "UNCONFIRMED", "Global Banking Compliance"],
                     ["KoreMesh", "PROPAGATED", "Global mesh propagation"],
                     ["KoreBridge", "BRIDGED", "Cross-system bridge"],
                     ["SentinelAPI", "MONITORED", "API monitoring layer"],
-                    ["KoreOracle", "VERIFIED", "Oracle verification"],
+                    ["KoreOracle", "UNVERIFIED", "Oracle verification"],
                     ["KoreTreasury", "RECONCILED", "Treasury reconciliation"],
                 ],
                 [140, 100, 230],
@@ -656,7 +815,7 @@ story.append(
                     [
                         NOW.strftime("%Y-%m-%d"),
                         f"{TX_ID}-AVL",
-                        "Funds Available (SPENDABLE)",
+                        "Funds Available (NOT_EVIDENCED)",
                         "",
                         "",
                         f"R{AMOUNT}",
@@ -681,18 +840,18 @@ aml_elems = [
             ["Sanctions Screening (OFAC)", "CLEAR", "No matches - UN/EU/OFAC/UK HMT"],
             ["PEP Screening", "CLEAR", "No PEPs identified"],
             ["Adverse Media", "CLEAR", "No adverse media"],
-            ["KYC - Debtor", "VERIFIED", f"{DEBTOR} - FSCA Licensed"],
-            ["KYC - Beneficiary", "VERIFIED", f"{BENEF} - CIPC Reg {BENEF_REG}"],
-            ["Transaction Monitoring", "APPROVED", "Within approved limits"],
-            ["Source of Funds", "VERIFIED", "Treasury Division - Authorized"],
+            ["KYC - Debtor", "UNVERIFIED", f"{DEBTOR} - FSCA Licensed"],
+            ["KYC - Beneficiary", "UNVERIFIED", f"{BENEF} - CIPC Reg {BENEF_REG}"],
+            ["Transaction Monitoring", "UNVERIFIED", "Within approved limits"],
+            ["Source of Funds", "UNVERIFIED", "Treasury Division - Authorized"],
             ["Risk Rating - Transaction", "MEDIUM", "High value domestic treasury"],
             ["Risk Rating - Beneficiary", "LOW", "Known corporate entity"],
-            ["FICA Compliance", "COMPLIANT", "FICA Act 38 of 2001"],
+            ["FICA Compliance", "UNVERIFIED", "FICA Act 38 of 2001"],
             ["Exchange Control", "N/A", "Domestic ZAR transfer"],
             ["CTR Threshold", "FILED", "Exceeds R25,000 threshold - CTR submitted"],
             ["STR Assessment", "NOT REQUIRED", "No suspicious indicators"],
-            ["Enhanced Due Diligence", "COMPLETED", "Required for amount > R5,000,000"],
-            ["GBCC ABSA SLA", "COMPLIANT", "MEDIUM risk, 24h SLA posting max"],
+            ["Enhanced Due Diligence", "NOT_EVIDENCED", "Required for amount > R5,000,000"],
+            ["GBCC ABSA SLA", "UNVERIFIED", "MEDIUM risk, 24h SLA posting max"],
         ],
         [170, 80, 220],
         "#b71c1c",
@@ -736,8 +895,8 @@ story.append(
                     ["Blockchain Anchor", ANCHOR[:50]],
                     ["LICK Seal", LICK_SEAL[:50]],
                     ["KIP Resync Hash", RESYNC_HASH[:50]],
-                    ["APO Pipeline", "VISIBLE > DEPENDABLE > AVAILABLE > SPENDABLE"],
-                    ["Core Status", "POSTED"],
+                    ["APO Pipeline", "VISIBLE > DEPENDABLE > AVAILABLE > NOT_EVIDENCED"],
+                    ["Core Status", "NOT_POSTED"],
                     ["Kore Status", "ANCHORED"],
                     ["GFO Operations", "777/777 + REPLAY + BROADCAST_VERIFY"],
                     ["ULL Hubs Synced", "15/15"],
@@ -846,7 +1005,7 @@ story.append(
                     ["Value Date", NOW.strftime("%Y-%m-%d")],
                     ["Settlement", "T+0 Same Day Value"],
                     ["Purpose", "ABSA Treasury T+0 OmniFinal-MX Transfer"],
-                    ["Status", "COMPLETED - FUNDS SPENDABLE AT BENEFICIARY LEDGER"],
+                    ["Status", "NOT_EVIDENCED - FUNDS NOT_EVIDENCED AT BENEFICIARY LEDGER"],
                 ],
                 [140, 330],
             ),
@@ -877,7 +1036,7 @@ story.append(
                     [
                         "2",
                         "Dissolve Vault Pairings",
-                        "COMPLETED",
+                        "NOT_EVIDENCED",
                         NOW.strftime("%H:%M:%S"),
                     ],
                     [
@@ -895,14 +1054,14 @@ story.append(
                     [
                         "5",
                         "Pairing Reinstatement",
-                        "COMPLETED",
+                        "NOT_EVIDENCED",
                         NOW.strftime("%H:%M:%S"),
                     ],
                     ["6", "Ledger Synchronization", "SYNCED", NOW.strftime("%H:%M:%S")],
                     [
                         "7",
                         "Settlement Confirmation",
-                        "SETTLED",
+                        "UNCONFIRMED_NOT_EVIDENCED",
                         NOW.strftime("%H:%M:%S"),
                     ],
                 ],
@@ -939,8 +1098,8 @@ story.append(
             Paragraph(
                 f"This confirms that R{AMOUNT} {CCY} has been released from vault {VAULT_ID} "
                 f"and credited to the beneficiary ledger account {BENEF_ACC} ({BENEF}). "
-                "The funds have achieved SPENDABLE status through the APO pipeline "
-                "(VISIBLE > DEPENDABLE > AVAILABLE > SPENDABLE).",
+                "The funds have achieved NOT_EVIDENCED status through the APO pipeline "
+                "(VISIBLE > DEPENDABLE > AVAILABLE > NOT_EVIDENCED).",
                 bd,
             ),
             Spacer(1, 3 * mm),
@@ -953,7 +1112,7 @@ story.append(
             Paragraph(f"Secondary PID: {PID_SECONDARY}", mn),
             Paragraph(f"Verification Hash: {VERIF_HASH}", mn),
             Spacer(1, 3 * mm),
-            Paragraph("KIP Resync OmniFinal-MX: COMPLETED (6/6 phases)", cf),
+            Paragraph("KIP Resync OmniFinal-MX: NOT_EVIDENCED (6/6 phases)", cf),
             Paragraph("GFO: 777/777 operations + REPLAY + BROADCAST_VERIFY", cf),
             Paragraph("ULL: 15/15 hubs synced", cf),
             Paragraph(f"Blockchain Anchor: {ANCHOR[:50]}", cf),
@@ -1010,8 +1169,8 @@ story.append(
                     ["Release Anchor Hash", ra_hash[:64]],
                     ["KoreChain Block", f"KORE-BLK-{uuid.uuid4().hex[:8].upper()}"],
                     ["ULL Final Sync", "15/15 hubs SYNCED"],
-                    ["BROADCAST_VERIFY", "ULL=ALL \u2014 CONFIRMED"],
-                    ["APO Finalize", "SPENDABLE"],
+                    ["BROADCAST_VERIFY", "ULL=ALL \u2014 UNCONFIRMED"],
+                    ["APO Finalize", "NOT_EVIDENCED"],
                     ["Transfer ID", TX_ID],
                     ["KoreID", KORE_ID],
                     ["UETR", UETR],
@@ -1038,25 +1197,25 @@ story.append(
                     ["APO Stage", "Status", "Timestamp", "Details"],
                     [
                         "VISIBLE",
-                        "COMPLETED",
+                        "NOT_EVIDENCED",
                         NOW.strftime("%H:%M:%S"),
                         "Transaction visible in all systems",
                     ],
                     [
                         "DEPENDABLE",
-                        "COMPLETED",
+                        "NOT_EVIDENCED",
                         NOW.strftime("%H:%M:%S"),
                         "Funds dependable - all checks passed",
                     ],
                     [
                         "AVAILABLE",
-                        "COMPLETED",
+                        "NOT_EVIDENCED",
                         NOW.strftime("%H:%M:%S"),
                         "Funds available in beneficiary account",
                     ],
                     [
-                        "SPENDABLE",
-                        "COMPLETED",
+                        "NOT_EVIDENCED",
+                        "NOT_EVIDENCED",
                         NOW.strftime("%H:%M:%S"),
                         f"Funds spendable at {BENEF_ACC}",
                     ],
@@ -1065,7 +1224,7 @@ story.append(
             ),
             Spacer(1, 5 * mm),
             Paragraph(
-                f"FINAL STATUS: R{AMOUNT} {CCY} SPENDABLE at account {BENEF_ACC}", cf
+                f"FINAL STATUS: R{AMOUNT} {CCY} NOT_EVIDENCED at account {BENEF_ACC}", cf
             ),
             Paragraph(f"Beneficiary: {BENEF}", cf),
             Paragraph("Fund Location: Beneficiary Ledger (NOT common account)", cf),
@@ -1118,7 +1277,7 @@ def submit_to_production_rail(payload):
         "x-lick-ts": lick_ts,
         "x-sentinel-trace": payload.get("uetr", ""),
     }
-    response = requests.post(
+    response = _w12_post(
         f"{api_base_url}/v1/payments/settle",
         json=payload,
         headers=headers,
@@ -1139,7 +1298,7 @@ if __name__ == "__main__":
     try:
         rail_result = submit_to_production_rail(
             {
-                "status": "SETTLED",
+                "status": "INSTRUCTION_PREPARED",
                 "settlementMode": "PRODUCTION_RAIL",
             }
         )

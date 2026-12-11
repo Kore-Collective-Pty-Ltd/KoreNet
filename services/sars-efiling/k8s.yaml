@@ -43,7 +43,7 @@ spec:
           whenUnsatisfiable: ScheduleAnyway
       containers:
         - name: api
-          image: korenetsacr.azurecr.io/sars-efiling:latest
+          image: korenetsacr.azurecr.io/sars-efiling@sha256:e5013fd7fff5621985c842ca1d7fd944584baa447b5a37f76f78e4e7c1f3663a
           imagePullPolicy: Always
           ports:
             - name: http

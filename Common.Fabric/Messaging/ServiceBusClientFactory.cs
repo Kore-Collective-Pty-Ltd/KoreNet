@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using Azure.Core;
 using Azure.Identity;
 using Azure.Messaging.ServiceBus;
 using Common.Fabric.Configuration;
@@ -118,8 +119,8 @@ namespace Common.Fabric.Messaging
             {
                 return TryConstruct(
                     () => options.ClientOptions is null
-                        ? new ServiceBusClient(fqdn, new DefaultAzureCredential())
-                        : new ServiceBusClient(fqdn, new DefaultAzureCredential(), options.ClientOptions),
+                        ? new ServiceBusClient(fqdn, CreateTokenCredential())
+                        : new ServiceBusClient(fqdn, CreateTokenCredential(), options.ClientOptions),
                     logger,
                     options.ClientLabel,
                     mode: "Workload Identity",
@@ -177,8 +178,8 @@ namespace Common.Fabric.Messaging
             {
                 return TryConstruct(
                     () => clientOptions is null
-                        ? new ServiceBusClient(namespaceFqdn, new DefaultAzureCredential())
-                        : new ServiceBusClient(namespaceFqdn, new DefaultAzureCredential(), clientOptions),
+                        ? new ServiceBusClient(namespaceFqdn, CreateTokenCredential())
+                        : new ServiceBusClient(namespaceFqdn, CreateTokenCredential(), clientOptions),
                     logger,
                     clientLabel,
                     mode: "Workload Identity",
@@ -203,6 +204,11 @@ namespace Common.Fabric.Messaging
                 "connection string supplied; client disabled",
                 clientLabel);
             return null;
+        }
+
+        private static TokenCredential CreateTokenCredential()
+        {
+            return global::Common.Fabric.Security.AzureCredentialFactory.Create();
         }
 
         private static ServiceBusClient? TryConstruct(
@@ -238,6 +244,21 @@ namespace Common.Fabric.Messaging
             }
         }
 
+        // appsettings/envsubst-style placeholders ("${VAR}", "#{VAR}#") mean the value was
+        // never substituted. Treating them as real values shadows env-var fallbacks and
+        // produces endpoints the managed-endpoint policy must reject — skip them instead.
+        internal static bool IsUnresolvedPlaceholder(string? value)
+        {
+            if (string.IsNullOrWhiteSpace(value))
+            {
+                return false;
+            }
+
+            var trimmed = value.Trim();
+            return trimmed.StartsWith("${", StringComparison.Ordinal)
+                || trimmed.StartsWith("#{", StringComparison.Ordinal);
+        }
+
         private static string? ResolveFqdn(IConfiguration configuration, ServiceBusClientFactoryOptions options)
         {
             if (!string.IsNullOrWhiteSpace(options.ConfigurationSection))
@@ -246,7 +267,7 @@ namespace Common.Fabric.Messaging
                 foreach (var key in options.FqdnSectionKeys)
                 {
                     var value = section[key];
-                    if (!string.IsNullOrWhiteSpace(value))
+                    if (!string.IsNullOrWhiteSpace(value) && !IsUnresolvedPlaceholder(value))
                     {
                         return value.Trim();
                     }
@@ -256,7 +277,7 @@ namespace Common.Fabric.Messaging
             foreach (var envVar in options.FqdnEnvVars)
             {
                 var value = Environment.GetEnvironmentVariable(envVar);
-                if (!string.IsNullOrWhiteSpace(value))
+                if (!string.IsNullOrWhiteSpace(value) && !IsUnresolvedPlaceholder(value))
                 {
                     return value.Trim();
                 }
@@ -275,7 +296,7 @@ namespace Common.Fabric.Messaging
                 foreach (var key in options.ConnectionStringSectionKeys)
                 {
                     var value = section[key];
-                    if (!string.IsNullOrWhiteSpace(value))
+                    if (!string.IsNullOrWhiteSpace(value) && !IsUnresolvedPlaceholder(value))
                     {
                         return value;
                     }
@@ -289,7 +310,7 @@ namespace Common.Fabric.Messaging
             foreach (var key in options.AdditionalConnectionStringConfigKeys)
             {
                 var value = configuration[key];
-                if (!string.IsNullOrWhiteSpace(value))
+                if (!string.IsNullOrWhiteSpace(value) && !IsUnresolvedPlaceholder(value))
                 {
                     return value;
                 }
@@ -298,7 +319,7 @@ namespace Common.Fabric.Messaging
             foreach (var envVar in options.ConnectionStringEnvVars)
             {
                 var value = Environment.GetEnvironmentVariable(envVar);
-                if (!string.IsNullOrWhiteSpace(value))
+                if (!string.IsNullOrWhiteSpace(value) && !IsUnresolvedPlaceholder(value))
                 {
                     return value;
                 }

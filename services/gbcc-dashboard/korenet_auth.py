@@ -45,11 +45,11 @@ Configuration (environment variables):
 from __future__ import annotations
 
 import base64
+import glob
 import hashlib
 import hmac
 import json
 import logging
-import glob
 import os
 import re
 import secrets
@@ -163,6 +163,7 @@ def _superadmin_emails_from_env() -> set[str]:
     return _parse_email_set(
         os.environ.get("AUTH_SUPERADMIN_EMAILS", "")
     ) | _parse_email_set(os.environ.get("AUTH_SUPERADMIN_EXTRA_EMAILS", ""))
+
 
 def _grant_superadmin_roles(email: str, roles: list, *, m365: bool = False) -> list:
     em = (email or "").lower().strip()
@@ -398,6 +399,8 @@ def _validate_korenet_jwt(token: str, secret: str) -> Optional[Dict]:
             token,
             secret,
             algorithms=["HS256"],
+            audience=os.environ.get("KORENET_JWT_AUDIENCE"),
+            issuer=os.environ.get("KORENET_JWT_ISSUER"),
             options={"verify_exp": True},
         )
         return claims
@@ -610,9 +613,7 @@ def register_auth(app: Flask, service_name: str = "KoreNet Portal") -> None:
         _session_hours = 8
     if _session_hours <= 0:
         _session_hours = 8
-    app.config.setdefault(
-        "PERMANENT_SESSION_LIFETIME", timedelta(hours=_session_hours)
-    )
+    app.config.setdefault("PERMANENT_SESSION_LIFETIME", timedelta(hours=_session_hours))
     # Slide the expiry forward on every authenticated request so active users
     # are not logged out mid-session.
     app.config["SESSION_REFRESH_EACH_REQUEST"] = True
@@ -635,9 +636,7 @@ def register_auth(app: Flask, service_name: str = "KoreNet Portal") -> None:
         )
         roles = sorted(
             set(
-                _grant_superadmin_roles(
-                    email, list(claims.get("roles", [])), m365=True
-                )
+                _grant_superadmin_roles(email, list(claims.get("roles", [])), m365=True)
             )
             | set(_M365_USER_ROLES)
         )
@@ -697,7 +696,7 @@ def register_auth(app: Flask, service_name: str = "KoreNet Portal") -> None:
             flow = msal_app.initiate_auth_code_flow(
                 scopes=_get_m365_scopes(),
                 redirect_uri=callback_url,
-                prompt="select_account",
+                prompt="select_account" if request.args.get("switch") == "1" else None,
             )
             # Persist the OAuth state cookie through the round-trip to
             # login.microsoftonline.com; a non-permanent cookie here is the
@@ -742,13 +741,52 @@ def register_auth(app: Flask, service_name: str = "KoreNet Portal") -> None:
 
         msal_app = _build_msal_app(tenant_id, client_id, client_secret)
         try:
-            result = msal_app.acquire_token_by_auth_code_flow(flow, request.args)
-        except ValueError as exc:
-            log.warning("OAuth callback validation failed: %s", exc)
+            result = None
+            last_exc: Optional[Exception] = None
+            # The token endpoint occasionally returns an empty/non-JSON body
+            # (observed: json.decoder.JSONDecodeError "Expecting value" from
+            # inside acquire_token_by_auth_code_flow). That is transient
+            # transport noise, not a CSRF failure — retry once before
+            # reporting it. Genuine state/nonce validation failures are
+            # ValueError raised by MSAL and are never retried.
+            for attempt in range(2):
+                try:
+                    result = msal_app.acquire_token_by_auth_code_flow(flow, request.args)
+                    break
+                except json.JSONDecodeError as exc:
+                    last_exc = exc
+                    log.warning(
+                        "OAuth token endpoint returned non-JSON response (attempt %d): %s",
+                        attempt + 1, exc,
+                    )
+                    if attempt == 0:
+                        time.sleep(1.5)
+                    continue
+            if result is None:
+                raise last_exc if last_exc is not None else RuntimeError("token exchange produced no result")
+        except json.JSONDecodeError as exc:
+            log.warning("OAuth token endpoint returned non-JSON response after retry: %s", exc)
             return redirect(
                 url_for(
                     "korenet_auth.login_page",
-                    error="State mismatch — possible CSRF",
+                    error="Sign-in provider returned an invalid response — please try again",
+                )
+            )
+        except ValueError as exc:
+            msg = str(exc).lower()
+            if "state" in msg or "nonce" in msg:
+                log.warning("OAuth callback validation failed: %s", exc)
+                return redirect(
+                    url_for(
+                        "korenet_auth.login_page",
+                        error="State mismatch — possible CSRF",
+                    )
+                )
+            log.warning("OAuth callback validation failed (non-state): %s", exc)
+            return redirect(
+                url_for(
+                    "korenet_auth.login_page",
+                    error="Sign-in failed validation — please try again",
                 )
             )
         except Exception as exc:
@@ -850,7 +888,9 @@ def register_auth(app: Flask, service_name: str = "KoreNet Portal") -> None:
                 if required_domain and not upn.lower().endswith(
                     f"@{required_domain.lower()}"
                 ):
-                    return redirect(f"/auth/login?next={next_url}&error=Domain+restricted")
+                    return redirect(
+                        f"/auth/login?next={next_url}&error=Domain+restricted"
+                    )
                 identity = _jwt_identity(claims, "aad_jwt")
 
         if identity is None and jwt_secret:
@@ -1039,6 +1079,24 @@ def register_auth(app: Flask, service_name: str = "KoreNet Portal") -> None:
             return (
                 jsonify({"error": "unauthorized", "detail": "Authentication required"}),
                 401,
+            )
+
+        # Browser navigation reuses the existing Entra session when permitted.
+        if (
+            request.method == "GET"
+            and tenant_id
+            and client_id
+            and client_secret
+            and request.headers.get("Sec-Fetch-Dest", "document") == "document"
+            and "text/html" in request.headers.get("Accept", "")
+        ):
+            return redirect(
+                url_for(
+                    "korenet_auth.login_m365",
+                    next=_safe_ui_next_url(
+                        request.full_path if request.query_string else path
+                    ),
+                )
             )
 
         return redirect(f"/auth/login?next={path}")

@@ -164,6 +164,13 @@ def cluster(monkeypatch):
             if "--dry-run=server" in args:
                 preview = copy.deepcopy(state[name])
                 preview["spec"] = copy.deepcopy(patch[3]["value"])
+                # The API server drops empty-string env values on write; mirror
+                # that normalization so the preview comparison sees what a real
+                # admission review would return.
+                for container in preview["spec"]["template"]["spec"]["containers"]:
+                    for env in container.get("env", []):
+                        if env.get("value") == "" and "valueFrom" not in env:
+                            env.pop("value")
                 return json.dumps(preview)
             state[name]["spec"] = copy.deepcopy(patch[3]["value"])
             state[name]["metadata"]["resourceVersion"] = str(
@@ -242,7 +249,9 @@ def test_success_preserves_unrelated_state_and_scopes_grants_to_two_audit_topics
     assert omega["serviceAccountName"] == "azuresql-host-sa"
     env = {row["name"]: row for row in prime["containers"][0]["env"]}
     assert env["PRESERVE_SETTING"]["value"] == "existing"
-    assert env["REDIS_URL"] == {"name": "REDIS_URL", "value": ""}
+    # The API server drops empty-string env values on admission, so the stored
+    # spec carries the name with no value key at all.
+    assert env["REDIS_URL"] == {"name": "REDIS_URL"}
     assert "KORENET_SIGNING_KEY" not in env
     puts = [(path, body) for method, path, body in cluster[2] if method == "PUT"]
     assert len(puts) == 2

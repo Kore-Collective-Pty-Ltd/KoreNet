@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
+# truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
 """
 PAY PACK PDF GENERATOR v7.7.7 — SZL Eswatini Settlements (FINAL / LOCKED TEMPLATE)
 
@@ -437,8 +440,8 @@ def create_pay_pack_pdf(payment):
                     "GL Posted:",
                     f"{payment['posted_at']} — glPosted={1 if payment.get('posted_at') else 0}",
                 ],
-                ["Status:", "POSTED"],
-                ["APO State:", "SPENDABLE (internal system of record)"],
+                ["Status:", "NOT_POSTED"],
+                ["APO State:", "NOT_EVIDENCED (internal system of record)"],
             ]
         )
     )
@@ -484,8 +487,8 @@ def create_pay_pack_pdf(payment):
     elements.append(Paragraph(verify_link, styles["Code777"]))
     elements.append(
         Paragraph(
-            "Query returns the system-of-record JSON: status POSTED, glPosted flag, "
-            "apoState SPENDABLE, settledAt/postedAt timestamps, UETR and TRN.",
+            "Query returns the system-of-record JSON: status NOT_POSTED, glPosted flag, "
+            "apoState NOT_EVIDENCED, settledAt/postedAt timestamps, UETR and TRN.",
             styles["Body777"],
         )
     )
@@ -513,7 +516,7 @@ def create_pay_pack_pdf(payment):
             "the account is not yet credited."
         )
     locate_steps.append(
-        str(len(locate_steps) + 1) + ". KoreNet-side proof: POSTED + glPosted in "
+        str(len(locate_steps) + 1) + ". KoreNet-side proof: NOT_POSTED + glPosted in "
         "fabric.settlement_transactions and the ACK_POSTING_ACCEPTED QGM anchor (see pages 4-5)."
     )
     for i, s in enumerate(locate_steps, 1):
@@ -522,7 +525,7 @@ def create_pay_pack_pdf(payment):
     elements.append(Paragraph(payment["bank_contact"], styles["Body777"]))
     elements.append(
         Paragraph(
-            "NOTE: POSTED/SPENDABLE is KoreNet's internal system of record. Final proof of "
+            "NOTE: NOT_POSTED/NOT_EVIDENCED is KoreNet's internal system of record. Final proof of "
             "beneficiary credit requires bank-side evidence (MT910/camt.054/statement) — see "
             "ACK workflow status on page 4.",
             styles["Warn777"],
@@ -535,8 +538,8 @@ def create_pay_pack_pdf(payment):
     elements.append(Paragraph("AUDIT TRAIL", styles["Title777"]))
     audit = [
         ["2026-10-02T13:32Z", "Payment instruction issued (INSTR pack + manifest)"],
-        ["2026-10-02T16:34Z", "settlement_transactions row created — status POSTED"],
-        ["2026-10-02T16:34Z", "GL posted (glPosted set); APO state SPENDABLE"],
+        ["2026-10-02T16:34Z", "settlement_transactions row created — status NOT_POSTED"],
+        ["2026-10-02T16:34Z", "GL posted (glPosted set); APO state NOT_EVIDENCED"],
         [
             "2026-10-08",
             "Backfill: beneficiary/vault fields + PAYMENT anchor (KoreNetProd)",
@@ -594,7 +597,7 @@ def create_pay_pack_pdf(payment):
                 ["Stage 2 — FINAL ACK:", "ACK_BENEFICIARY_CREDITED"],
                 ["Status:", "PENDING — not recorded"],
                 ["Requires:", "MT910 / camt.054 / core-ledger / statement evidence"],
-                ["Effect:", "Sets BankCreditConfirmed + SETTLED on escrow settlement"],
+                ["Effect:", "Sets BankCreditConfirmed + UNCONFIRMED on escrow settlement"],
             ],
             w1=45 * mm,
             w2=125 * mm,
@@ -819,7 +822,7 @@ def create_pay_pack_pdf(payment):
                 (f"uetr   {uetr}", G),
                 (f"trn    {trn}", G),
                 (f"txn    {payment['txn_id']}", W),
-                ("status POSTED    glPosted set    apoState=SPENDABLE", G),
+                ("status NOT_POSTED    glPosted set    apoState=NOT_EVIDENCED", G),
                 ("anchors  PAYMENT + ACK_POSTING_ACCEPTED  (kore_id_anchors)", G),
                 ("ull    broadcast complete — per-system messageIds issued", G),
                 ("korechain  LOCAL_HASH_CHAIN tamper-lock anchored", G),
@@ -874,7 +877,7 @@ def create_pay_pack_pdf(payment):
                     f"{payment['bank']}  {payment['swift']}  branch {payment['branch']}",
                 ],
                 ["AMOUNT:", amount_disp],
-                ["Status:", "POSTED / SPENDABLE (KoreNet record)"],
+                ["Status:", "NOT_POSTED / NOT_EVIDENCED (KoreNet record)"],
             ]
         )
     )
@@ -889,7 +892,7 @@ def create_pay_pack_pdf(payment):
                 ["Debit:", f"-{amount_disp}"],
                 ["UETR:", uetr],
                 ["KoreID:", kore_id],
-                ["Status:", "POSTED | GL POSTED"],
+                ["Status:", "NOT_POSTED | GL NOT_POSTED"],
             ]
         )
     )
@@ -906,7 +909,7 @@ def create_pay_pack_pdf(payment):
                 ["Beneficiary:", payment["beneficiary"]],
                 ["Credit:", f"+{amount_disp}"],
                 ["UETR:", uetr],
-                ["Status:", "INTERNAL CREDIT POSTED — bank-side evidence pending"],
+                ["Status:", "INTERNAL CREDIT NOT_POSTED — bank-side evidence pending"],
             ]
         )
     )
@@ -948,7 +951,7 @@ def create_pay_pack_pdf(payment):
                 ],
                 [
                     "Evidence note:",
-                    "POSTED/SPENDABLE = KoreNet system of record. "
+                    "NOT_POSTED/NOT_EVIDENCED = KoreNet system of record. "
                     "Beneficiary credit pending ACK_BENEFICIARY_CREDITED.",
                 ],
             ],

@@ -1,0 +1,23 @@
+# KoreNet Worker — chart values.
+#
+# HELM-SCALE policy: scaled up by default, human-only scale-down.
+# Approved floor for this stateless worker: replicaCount >= 2.
+# The deployment template clamps `replicas` to that floor and carries
+# korenet.io/approved-replicas / korenet.io/scale-down-requires annotations.
+replicaCount: 2
+
+image:
+  repository: korenet
+  tag: "77.7.7"
+  pullPolicy: IfNotPresent
+
+env:
+  BUS__FULLYQUALIFIEDNAMESPACE: ""
+  BUS__TOPICEVENTS: korenet.events
+  KEYVAULT__VAULTURI: ""
+  EXECUTION__ENABLED: true
+
+# PodDisruptionBudget — keeps minAvailable pods during drains/rollouts.
+pdb:
+  enabled: true
+  minAvailable: 1

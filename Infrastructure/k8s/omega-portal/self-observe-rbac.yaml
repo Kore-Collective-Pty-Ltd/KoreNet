@@ -1,0 +1,31 @@
+# Read-only self-observability for the Omega portal's deployment-evidence
+# probe: lets the pod resolve its own pod -> ReplicaSet -> Deployment chain
+# and read readyReplicas/observedGeneration. No write verbs, no secrets.
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: omegaomega-korenet-portal
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: omegaomega-korenet-portal-self-observe
+rules:
+- apiGroups: [""]
+  resources: ["pods"]
+  verbs: ["get", "list"]
+- apiGroups: ["apps"]
+  resources: ["replicasets", "deployments"]
+  verbs: ["get", "list"]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: omegaomega-korenet-portal-self-observe
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: Role
+  name: omegaomega-korenet-portal-self-observe
+subjects:
+- kind: ServiceAccount
+  name: omegaomega-korenet-portal

@@ -13,6 +13,7 @@ using Microsoft.Extensions.Logging;
 namespace KoreNet.API.Controllers
 {
     using KoreNet.API.Services.Gateway;
+    using PaymentFinality.Module.Services;
 
     /// <summary>
     /// Shared helpers for the sovereign gateway controllers: correlationId
@@ -243,7 +244,7 @@ namespace KoreNet.API.Controllers
             var correlationId = GatewayHttp.CorrelationId(Request);
             var body = await GatewayHttp.ReadBodyAsync(Request, ct);
             _logger.LogInformation("{CorrelationId} memory.retrieve", correlationId);
-            var result = await _gateway.PostAsync("vectormesh", "/api/memory/retrieve", body, correlationId, ct);
+            var result = await _gateway.PostAsync("vectormesh", "/api/memory/retrieve", body, correlationId, ct, SovereignSurfaceKind.Memory);
             return result.ToResponse(correlationId);
         }
 
@@ -254,7 +255,7 @@ namespace KoreNet.API.Controllers
             var correlationId = GatewayHttp.CorrelationId(Request);
             var body = await GatewayHttp.ReadBodyAsync(Request, ct);
             _logger.LogInformation("{CorrelationId} memory.write", correlationId);
-            var result = await _gateway.PostAsync("vectormesh", "/api/memory/write", body, correlationId, ct);
+            var result = await _gateway.PostAsync("vectormesh", "/api/memory/write", body, correlationId, ct, SovereignSurfaceKind.Memory);
             return result.ToResponse(correlationId);
         }
     }
@@ -281,14 +282,17 @@ namespace KoreNet.API.Controllers
             return Ok(new { correlationId, mcpServers = items, timestamp = DateTime.UtcNow });
         }
 
-        /// <summary>Forward a JSON-RPC request to a named MCP server (deny-by-default).</summary>
+        /// <summary>Forward a JSON-RPC request to a named MCP server (deny-by-default).
+        /// Kind-gated: only registry entries of kind <see cref="SovereignSurfaceKind.Mcp"/>
+        /// may be invoked — ControlPlane/Mesh/Memory keys get a 403 naming the kind
+        /// restriction, so a ControlPlane upstream can never receive a tool-call POST.</summary>
         [HttpPost("{server}/invoke")]
         public async Task<IActionResult> Invoke(string server, CancellationToken ct)
         {
             var correlationId = GatewayHttp.CorrelationId(Request);
             var body = await GatewayHttp.ReadBodyAsync(Request, ct);
             _logger.LogInformation("{CorrelationId} mcp.invoke server={Server}", correlationId, server);
-            var result = await _gateway.PostAsync(server, string.Empty, body, correlationId, ct);
+            var result = await _gateway.PostAsync(server, string.Empty, body, correlationId, ct, SovereignSurfaceKind.Mcp);
             return result.ToResponse(correlationId);
         }
     }
@@ -300,6 +304,75 @@ namespace KoreNet.API.Controllers
     /// internal/transaction-store/query, so an M365/Teams caller gets a real
     /// answer without an extra network hop back into this same API.
     /// </summary>
+    [ApiController]
+    [Route("api/v1/finality")]
+    [Authorize(AuthenticationSchemes = "Bearer,AgentApiKey")]
+    public sealed class FinalityGatewayController : ControllerBase
+    {
+        private readonly IPaymentFinalityService _paymentFinalityService;
+        private readonly ILogger<FinalityGatewayController> _logger;
+
+        public FinalityGatewayController(
+            IPaymentFinalityService paymentFinalityService,
+            ILogger<FinalityGatewayController> logger)
+        {
+            _paymentFinalityService = paymentFinalityService;
+            _logger = logger;
+        }
+
+        [HttpGet("uetr/{uetr}")]
+        [ProducesResponseType(StatusCodes.Status200OK)]
+        [ProducesResponseType(StatusCodes.Status400BadRequest)]
+        [ProducesResponseType(StatusCodes.Status404NotFound)]
+        public async Task<IActionResult> GetByUetr(
+            string uetr,
+            CancellationToken cancellationToken)
+        {
+            var corrId = GatewayHttp.CorrelationId(Request);
+            if (string.IsNullOrWhiteSpace(uetr) ||
+                !Guid.TryParse(uetr.Trim(), out var parsedUetr))
+            {
+                return BadRequest(new
+                {
+                    correlationId = corrId,
+                    error = "uetr must be a valid UUID"
+                });
+            }
+
+            try
+            {
+                var status = await _paymentFinalityService.GetFinalityStatusByUetrAsync(
+                    parsedUetr,
+                    cancellationToken);
+
+                _logger.LogInformation(
+                    "{CorrelationId} finality.query uetr={Uetr} state={State}",
+                    corrId,
+                    parsedUetr,
+                    status.CurrentState);
+
+                return Ok(new
+                {
+                    correlationId = corrId,
+                    timestamp = DateTime.UtcNow,
+                    uetr = parsedUetr,
+                    source = "PaymentFinality.Module",
+                    finality = status
+                });
+            }
+            catch (KeyNotFoundException)
+            {
+                return NotFound(new
+                {
+                    correlationId = corrId,
+                    uetr = parsedUetr,
+                    source = "PaymentFinality.Module",
+                    found = false
+                });
+            }
+        }
+    }
+
     [ApiController]
     [Route("api/v1/fabric")]
     [Authorize(AuthenticationSchemes = "Bearer,AgentApiKey")]

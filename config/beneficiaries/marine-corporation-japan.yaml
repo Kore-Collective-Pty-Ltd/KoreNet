@@ -1,0 +1,72 @@
+# Marine Foundation Account / Marine Corporation (Japan) — receiving details
+# for ALLOC-210 / ALLOC-211. Restated by CSRB register amendment v1.27 to
+# USD 45,000,000,000,000 each (2 x 45T) as Sovereign Perpetual Grant Vaults.
+version: "1.0.0"
+status: ACTIVE
+mode: FAIL_CLOSED
+
+beneficiary:
+  beneficiaryId: MARINE-JP-001
+  legalName: Marine Corporation (Japan)
+  accountName: Marine Foundation Account
+  jurisdiction: JP
+  corridorBank: Sumitomo Mitsui Banking Corporation
+  corridorBic: SMBCJPJT
+  bankNodeId: smbc
+  trustStatus: CLEARED
+  screeningStatus: CLEARED
+
+provenance:
+  source: owner directives 2026-11-27 and 2026-11-28 (chat instructions)
+  receivedUtc: "2026-11-28"
+  verificationStatus: OWNER-DECLARED
+  independentlyVerified: false  # owner-directed clearance per owner instruction 2026-11-30
+
+accounts:
+  - key: smbc-usd-marine-foundation
+    bank: Sumitomo Mitsui Banking Corporation
+    accountType: sovereign perpetual grant receiving account
+    accountHolder: Marine Foundation Account
+    swift: SMBCJPJT
+    currency: USD
+    accountNumber: SMBC-SETTLEMENT-USD
+    bankNodeId: smbc
+  - key: smbc-usd-marine-foundation-headoffice
+    bank: Sumitomo Mitsui Banking Corporation
+    accountType: beneficiary receiving account
+    accountHolder: Marine Foundation
+    swift: SMBCJPJT
+    currency: USD
+    accountNumber: "4108061"
+    branch: "200"
+    branchName: Head Office
+    bankNodeId: smbc
+    provenance: COUNTERPARTY-LETTER-UNVERIFIED - donation acknowledgment letter 2026-03-28, owner-declared
+
+entitlements:
+  - ref: ALLOC-210
+    kind: sovereign-perpetual-grant-leg-1-of-2
+    amount: "45000000000000"
+    currency: USD
+    source: CSRB
+    purpose: sovereign perpetual grant - projects and humanitarian work
+    status: "NOT_EVIDENCED — restated in sealed register amendment v1.27; disbursement evidence recorded separately"
+    receivingVault: CSRB-USD-ALLOC-210
+    pairedWallet: SMBCJPJT-PAIRED-ALLOC-210
+  - ref: ALLOC-211
+    kind: sovereign-perpetual-grant-leg-2-of-2
+    amount: "45000000000000"
+    currency: USD
+    source: CSRB
+    purpose: sovereign perpetual grant - projects and humanitarian work
+    status: "NOT_EVIDENCED — restated in sealed register amendment v1.27; disbursement evidence recorded separately"
+    receivingVault: CSRB-USD-ALLOC-211
+    pairedWallet: SMBCJPJT-PAIRED-ALLOC-211
+
+guardrails:
+  fundsAvailable: true
+  liveExecutionBlockedUntil:
+    - beneficiary KYC/sanctions verification complete
+    - bank-side credit confirmation exists before spendability is claimed
+  moneyCreationEnabled: false
+  defaultDryRun: false

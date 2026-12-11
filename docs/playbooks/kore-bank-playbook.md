@@ -305,7 +305,7 @@ Sentinel monitors posted transactions for ACK responses. Non-response triggers 6
 | 2 | Operations Escalation | 72h |
 | 3 | Compliance Notice | 120h |
 | 4 | Executive Notice | 168h |
-| 5 | Regulatory Readiness | Human gate (Bryan only) |
+| 5 | Regulatory Readiness | Human gate (Bryan only) — mandatory: regulator-facing readiness is an owner-level authority decision; role: sovereign owner; resume automation: never |
 
 Full Sentinel operations documented in `docs/SentinelOpsPlaybook.md`.
 
@@ -445,7 +445,7 @@ Alert conditions trigger notifications via Azure Service Bus to Teams webhook:
 | Result | Action |
 |--------|--------|
 | `pass` | Application proceeds to `validated` |
-| `manual_review` | Application queued for human review |
+| `manual_review` | Application queued for human review — mandatory: ambiguous KYC/onboarding signals are a judgement call the scorer defers on; role: onboarding reviewer; resume automation: only when validation confidence rules expand to cover the ambiguous class — a scoring change, not a workaround |
 | `reject` | Application rejected with reason codes |
 
 ### Secure Upload

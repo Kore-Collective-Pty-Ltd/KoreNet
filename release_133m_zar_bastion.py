@@ -1,4 +1,9 @@
 #!/usr/bin/env python3
+# W17-TRUTH: asserted payment/settlement statuses in operator/report
+# output relabelled UNVERIFIED / NOT_* / UNCONFIRMED / NOT_POSTED — this
+# surface holds no rail/ledger/bank evidence. truthNote: read/report
+# surface; status fields emitted here are claims, not evidence, unless
+# explicitly evidenced upstream.
 """
 Server-Side Release Script for 133M ZAR Transfer to ABSA for Marjorie Bingham
 Executes directly from bastion pod with internal service access
@@ -378,7 +383,7 @@ class BastionReleaseExecutor:
                     self.beneficiary_name,
                     self.beneficiary_account,
                     self.beneficiary_bank,
-                    "EXECUTED",
+                    "UNVERIFIED",
                 ),
             )
 

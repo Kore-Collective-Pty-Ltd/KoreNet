@@ -83,6 +83,12 @@ from bank_agent import app as app_module  # noqa: E402
 from bank_agent import config  # noqa: E402
 from bank_agent import pairing  # noqa: E402
 
+# The temporary FastAPI stubs above are only needed while importing the
+# service modules. Remove them from sys.modules immediately afterwards so
+# other tests in a combined pytest process resolve the real fastapi package.
+sys.modules.pop("fastapi", None)
+sys.modules.pop("fastapi.responses", None)
+
 
 def _trusted_guard():
     """A PairingGuard holding an active manifest — provenance trusted."""
@@ -91,7 +97,7 @@ def _trusted_guard():
         edge_node_id="edge-fnb", bank_tenant_id="t", kore_tenant_id="k",
         trust_anchor_id="ta", mandate_id="m", delegation_id="d",
         pairing_certificate="c",
-        allowed_operations={"payment_receive", "ledger_observation"},
+        allowed_operations={"PAYMENT_INSTRUCTION", "LEDGER_SYNC"},
         allowed_message_types=set(), allowed_ledger_scopes=set(),
         allowed_settlement_scopes=set(), allowed_communication_scopes=set(),
         jurisdiction="ZA", issued_at="2025-01-01T00:00:00+00:00",

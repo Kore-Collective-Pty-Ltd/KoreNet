@@ -1,9 +1,11 @@
-import asyncio, asyncpg, os
+import sys
+from pathlib import Path
 
-BASE = os.environ['KORENET_PG_CONNECTION_STRING'].rsplit('/', 1)[0]
+sys.path.insert(0, str(Path(__file__).resolve().parent / "Scripts"))
+from _sql_env import connect  # noqa: E402
 
 TABLES = [
-    # (db, schema, table)
+    # (former PG db, schema, table) -- resolved to the Azure SQL schema by _sql_schema()
     ('korenet_fabric', 'public', 'bic_directory'),
     ('korenet_fabric', 'public', 'mirror_nostro_sync'),
     ('korenet_fabric', 'public', 'nostro_accounts'),
@@ -34,29 +36,42 @@ TABLES = [
     ('postgres', 'genesis_audit', 'genesis_audit_entries'),
 ]
 
-async def main():
-    conns = {}
-    for db, schema, tbl in TABLES:
-        if db not in conns:
-            conns[db] = await asyncpg.connect(BASE + f'/{db}?sslmode=require')
-        conn = conns[db]
-        try:
-            cols = await conn.fetch(
-                "SELECT column_name, data_type FROM information_schema.columns "
-                "WHERE table_schema=$1 AND table_name=$2 ORDER BY ordinal_position",
-                schema, tbl
-            )
-            cnt = await conn.fetchval(f'SELECT COUNT(*) FROM "{schema}"."{tbl}"')
-            print(f'\n=== {db}.{schema}.{tbl} ({cnt} rows) ===')
-            for c in cols:
-                print(f'  {c["column_name"]}  {c["data_type"]}')
-            # Sample 1 row
-            row = await conn.fetchrow(f'SELECT * FROM "{schema}"."{tbl}" LIMIT 1')
-            if row:
-                print(f'  SAMPLE: {dict(row)}')
-        except Exception as e:
-            print(f'\n=== {db}.{schema}.{tbl} ERROR: {e} ===')
-    for c in conns.values():
-        await c.close()
 
-asyncio.run(main())
+def _sql_schema(db, schema):
+    """Former PG (db, schema) -> Azure SQL schema (db/azure-sql/010-012):
+    a database's `public` schema becomes the db-derived schema
+    (korenet_<x> -> <x>; korenet, postgres verbatim); named schemas are kept."""
+    if schema != 'public':
+        return schema
+    return db[len('korenet_'):] if db.startswith('korenet_') else db
+
+
+def _q(name):
+    return "[" + str(name).replace("]", "]]") + "]"
+
+
+def main():
+    conn = connect()
+    try:
+        for db, schema, tbl in TABLES:
+            sc = _sql_schema(db, schema)
+            try:
+                cols = conn.fetch(
+                    "SELECT COLUMN_NAME AS column_name, DATA_TYPE AS data_type FROM INFORMATION_SCHEMA.COLUMNS "
+                    "WHERE TABLE_SCHEMA=? AND TABLE_NAME=? ORDER BY ORDINAL_POSITION",
+                    sc, tbl
+                )
+                cnt = conn.fetchval(f'SELECT COUNT_BIG(*) FROM {_q(sc)}.{_q(tbl)}')
+                print(f'\n=== {db}.{schema}.{tbl} -> {sc}.{tbl} ({cnt} rows) ===')
+                for c in cols:
+                    print(f'  {c["column_name"]}  {c["data_type"]}')
+                # Sample 1 row
+                row = conn.fetchrow(f'SELECT TOP (1) * FROM {_q(sc)}.{_q(tbl)}')
+                if row:
+                    print(f'  SAMPLE: {dict(row)}')
+            except Exception as e:
+                print(f'\n=== {db}.{schema}.{tbl} -> {sc}.{tbl} ERROR: {e} ===')
+    finally:
+        conn.close()
+
+main()

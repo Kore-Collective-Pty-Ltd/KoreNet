@@ -1,4 +1,9 @@
 #!/usr/bin/env python3
+# W17-TRUTH: asserted payment/settlement statuses in operator/report
+# output relabelled UNVERIFIED / NOT_* / UNCONFIRMED / NOT_POSTED — this
+# surface holds no rail/ledger/bank evidence. truthNote: read/report
+# surface; status fields emitted here are claims, not evidence, unless
+# explicitly evidenced upstream.
 """
 🔍 FNB 4B Rand BW Maiden Transaction Forensic Analyzer - Simplified Version
 ==========================================================================
@@ -329,7 +334,7 @@ class FNB4BForensicAnalyzerSimple:
                 "report_classification": "CONFIDENTIAL",
             },
             "executive_summary": {
-                "investigation_status": "COMPLETED",
+                "investigation_status": "NOT_EVIDENCED",
                 "overall_risk_level": "PENDING_CALCULATION",
                 "fraud_likelihood": "PENDING_CALCULATION",
                 "recommendation": "PENDING_ANALYSIS",
@@ -359,8 +364,8 @@ class FNB4BForensicAnalyzerSimple:
                     "documentation_status": "VALID",
                 },
                 "aml_cft_screening": {
-                    "sanctions_screening": "COMPLETED",
-                    "pep_screening": "COMPLETED",
+                    "sanctions_screening": "NOT_EVIDENCED",
+                    "pep_screening": "NOT_EVIDENCED",
                     "adverse_media_screening": "REQUIRES_REVIEW",
                     "transaction_monitoring": "ONGOING",
                 },

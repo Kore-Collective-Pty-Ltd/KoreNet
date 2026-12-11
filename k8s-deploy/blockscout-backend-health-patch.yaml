@@ -60,9 +60,17 @@ spec:
             - name: DISPLAY_TOKEN_ICONS
               value: "true"
             - name: KORENET_SQL_CONNECTION_STRING
-              value: Server=tcp:korenet-sql-san-prod.database.windows.net,1433;Encrypt=True;TrustServerCertificate=False
+              valueFrom:
+                secretKeyRef:
+                  name: korenet-secrets
+                  key: sqlConnectionString
+                  optional: false
             - name: ACCOUNT_DATABASE_URL
-              value: Server=tcp:korenet-sql-san-prod.database.windows.net,1433;Encrypt=True;TrustServerCertificate=False
+              valueFrom:
+                secretKeyRef:
+                  name: korenet-secrets
+                  key: sqlConnectionString
+                  optional: false
           ports:
             - containerPort: 4000
               name: http

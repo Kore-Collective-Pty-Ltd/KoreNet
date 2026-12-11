@@ -178,8 +178,8 @@ primaryCorridors:
   bank: Bank of America, N.A.
   vault_id: BOFAUS3N_CORRIDOR
   currency: USD
-  account_ref: '138135116634'
-  treasury_account_id: SOV-BOFAUS3N-138135116634
+  account_ref: '4881349780280985'
+  treasury_account_id: SOV-BOFAUS3N-4881349780280985
   liquidity_pool_id: POOL-BOFAUS3N
   bank_pairing_id: PAIR-BOFAUS3N
   state: ACTIVE
@@ -203,8 +203,8 @@ primaryCorridors:
   bank: First National Bank
   vault_id: FIRNZAJJ_CORRIDOR
   currency: ZAR
-  account_ref: '62890547123'
-  treasury_account_id: SOV-FIRNZAJJ-62890547123
+  account_ref: '62792142095'
+  treasury_account_id: SOV-FIRNZAJJ-62792142095
   ssi_ref: KORE-FNB-TREASURY-ZAR-001
   nostro_ref: NOSTRO-FNB-ZAR-001
   liquidity_pool_id: POOL-FIRNZAJJ
@@ -698,7 +698,7 @@ nostroCorridors:
 - swift: FIRNZAJJ
   vault_id: FIRNZAJJ_CORRIDOR
   currency: ZAR
-  account_ref: '62890547123'
+  account_ref: '62792142095'
   kore_id: KORE-NOSTRO-FIRNZAJJ-ZAR
   nostro_ref: NOSTRO-FNB-ZAR-001
   ssi_ref: KORE-FNB-TREASURY-ZAR-001
@@ -771,15 +771,15 @@ nostroCorridors:
   ssi_ref: KORE-TYMEBANK-SETTLEMENT-ZAR-001
   liquidity_pool_id: POOL-CBZAZAJJ
   bank_pairing_id: PAIR-CBZAZAJJ
-- swift: LOYDZA2X
-  vault_id: LOYDZA2X_CORRIDOR
+- swift: DISCZAJJ
+  vault_id: DISCZAJJ_CORRIDOR
   currency: ZAR
   account_ref: ''
-  kore_id: KORE-NOSTRO-LOYDZA2X-ZAR
+  kore_id: KORE-NOSTRO-DISCZAJJ-ZAR
   nostro_ref: NOSTRO-DISC-ZAR-001
   ssi_ref: KORE-DISCOVERY-SETTLEMENT-ZAR-001
-  liquidity_pool_id: POOL-LOYDZA2X
-  bank_pairing_id: PAIR-LOYDZA2X
+  liquidity_pool_id: POOL-DISCZAJJ
+  bank_pairing_id: PAIR-DISCZAJJ
 - swift: BIDVZAJJ
   vault_id: BIDVZAJJ_CORRIDOR
   currency: ZAR
@@ -810,7 +810,7 @@ nostroCorridors:
 - swift: LISAZAJJ
   vault_id: LISAZAJJ_CORRIDOR
   currency: ZAR
-  account_ref: ''
+  account_ref: '77777777'
   kore_id: KORE-NOSTRO-LISAZAJJ-ZAR
   nostro_ref: NOSTRO-MERCANTILE-ZAR-001
   ssi_ref: KORE-MERCANTILE-SETTLEMENT-ZAR-001
@@ -1010,11 +1010,11 @@ hubToCorridors:
   receiver_bic: CBZAZAJJ
 - pairing_id: SOVEREIGN-ACTIVATED-CORRIDOR-VAULT-001
   from_vault_id: FNB_ZAR_NOMFC_PRIMARY
-  to_vault_id: LOYDZA2X_CORRIDOR
+  to_vault_id: DISCZAJJ_CORRIDOR
   direction: HUB_TO_CORRIDOR
   settlement_mode: T+0
   sender_bic: FIRNZAJJ
-  receiver_bic: LOYDZA2X
+  receiver_bic: DISCZAJJ
 - pairing_id: SOVEREIGN-ACTIVATED-CORRIDOR-VAULT-001
   from_vault_id: FNB_ZAR_NOMFC_PRIMARY
   to_vault_id: BIDVZAJJ_CORRIDOR

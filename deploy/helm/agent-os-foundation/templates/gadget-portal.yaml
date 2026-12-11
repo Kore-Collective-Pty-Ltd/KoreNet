@@ -7,8 +7,11 @@ metadata:
   labels:
     app: gadget-portal
     {{- include "aof.labels" . | nindent 4 }}
+  annotations:
+    korenet.io/approved-replicas: "{{ max 2 (.Values.gadgetPortal.replicas | default 2) }}"
+    korenet.io/scale-down-requires: "human-instruction"
 spec:
-  replicas: {{ .Values.gadgetPortal.replicas }}
+  replicas: {{ max 2 (.Values.gadgetPortal.replicas | default 2) }}
   selector:
     matchLabels:
       app: gadget-portal

@@ -2,13 +2,13 @@ replicaCount: 1
 image:
   repository: korenetsacr.azurecr.io/korenet-api
   pullPolicy: Always
-  tag: "77.7.7"
+  tag: "20261210-oraclefix1"
 nameOverride: ''
 fullnameOverride: ''
 serviceAccount:
   create: false
   annotations: {}
-  name: 'Korenet-deploy'
+  name: 'korenet-deploy'
 podAnnotations: {}
 podSecurityContext:
   fsGroup: 2000
@@ -23,7 +23,7 @@ service:
   type: ClusterIP
   http:
     port: 80
-    targetPort: 80
+    targetPort: 8080
   grpc:
     port: 50051
     targetPort: 50051
@@ -53,6 +53,16 @@ ingress:
       port:
         number: 8080
 env:
+  - name: ConnectionStrings__FabricSqlDb
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: ConnectionStrings__FabricSqlDb
+  - name: KORENET_SQL_CONNECTION_STRING
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: database-connection-string
   - name: LICK__HmacKey
     valueFrom:
       secretKeyRef:

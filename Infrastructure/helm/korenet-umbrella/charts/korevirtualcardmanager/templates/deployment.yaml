@@ -4,6 +4,7 @@ metadata:
   name: {{ include "korevirtualcardmanager.fullname" . }}
   labels: {{ include "korevirtualcardmanager.labels" . | nindent 4 }}
 spec:
+  revisionHistoryLimit: {{ .Values.revisionHistoryLimit | default 2 }}
   {{- if not .Values.autoscaling.enabled }}
   replicas: {{ .Values.replicaCount }}
   {{- end }}
@@ -25,7 +26,7 @@ spec:
           containerPort: 50051
           protocol: TCP
         env:
-          {{- $graphEnv := dict "MicrosoftGraph__TenantId" true "MicrosoftGraph__ClientId" true "MicrosoftGraph__ClientSecret" true }}
+          {{- $graphEnv := dict "AZURE_CLIENT_ID" true "AZURE_CLIENT_SECRET" true "AZURE_TENANT_ID" true "ConnectionStrings__KoreNetDb" true "FABRIC_DB_PROVIDER" true "HMAC_KEY" true "KORE_DB_PROVIDER" true "MicrosoftGraph__ClientId" true "MicrosoftGraph__ClientSecret" true "MicrosoftGraph__TenantId" true "SERVICEBUS_CONNECTION_STRING" true "VECTOR_ZULU_JWT_SECRET" true "VECTOR_ZULU_LICK_KEY" true }}
           {{- range $item := .Values.env }}
           {{- if not (hasKey $graphEnv $item.name) }}
           {{- toYaml (list $item) | nindent 10 }}
@@ -67,15 +68,30 @@ spec:
           - name: JWT__SecretKey
             valueFrom:
               secretKeyRef: { name: korenet-secrets, key: jwt-secret }
-          - name: ConnectionStrings__PostgresConnection
+          - name: ConnectionStrings__FabricSqlDb
             valueFrom:
-              secretKeyRef: { name: korenet-secrets, key: postgres-connection-string }
-          - name: POSTGRES_CONNECTION_STRING
+              secretKeyRef:
+                name: korenet-secrets
+                key: database-connection-string
+          - name: KORENET_SQL_CONNECTION_STRING
             valueFrom:
-              secretKeyRef: { name: korenet-secrets, key: postgres-connection-string }
+              secretKeyRef:
+                name: korenet-secrets
+                key: database-connection-string
+          - name: ConnectionStrings__KoreNetDb
+            valueFrom:
+              secretKeyRef:
+                name: korenet-secrets
+                key: database-connection-string
+          - name: KORE_DB_PROVIDER
+            value: sqlserver
+          - name: FABRIC_DB_PROVIDER
+            value: sqlserver
           - name: ConnectionStrings__FabricDb
             valueFrom:
               secretKeyRef: { name: korenet-secrets, key: database-connection-string }
+          - name: SentinelLedgerFinality__WorkersEnabled
+            value: "false"
           - name: HMAC_KEY
             valueFrom:
               secretKeyRef: { name: korenet-secrets, key: UNIVERSAL_LICK_HMAC_KEY }

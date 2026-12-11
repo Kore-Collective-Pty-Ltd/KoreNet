@@ -88,7 +88,7 @@ def main() -> int:
     apply = args.apply
     if args.audit_only:
         txs = dict(t.split("=", 1) for t in args.tx)
-        audit(after=txs, verified=True)
+        audit(after=txs, verified=False)
         return 0
 
     from web3 import Web3

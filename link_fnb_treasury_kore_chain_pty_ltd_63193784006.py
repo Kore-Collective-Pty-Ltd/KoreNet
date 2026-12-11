@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
+# truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
 """
 Link FNB Treasury Account - Kore Chain Pty Ltd
 Account Number: 63193784006
@@ -529,36 +532,36 @@ def step_7_generate_orchestration_report(registration_id, vault_id, pairing_id, 
             "entity_name": KORE_CHAIN_CONFIG["entity_name"],
             "account_number": KORE_CHAIN_CONFIG["account_number"],
             "orchestration_date": datetime.now(timezone.utc).isoformat(),
-            "status": "COMPLETED",
+            "status": "NOT_EVIDENCED",
             "orchestration_id": f"ORCH-{str(uuid.uuid4())[:8].upper()}"
         },
         "steps_completed": {
             "step_1_registration": {
-                "status": "COMPLETED",
+                "status": "NOT_EVIDENCED",
                 "registration_id": registration_id,
                 "timestamp": datetime.now(timezone.utc).isoformat()
             },
             "step_2_vault_integration": {
-                "status": "COMPLETED",
+                "status": "NOT_EVIDENCED",
                 "vault_id": vault_id,
                 "timestamp": datetime.now(timezone.utc).isoformat()
             },
             "step_3_account_pairing": {
-                "status": "COMPLETED",
+                "status": "NOT_EVIDENCED",
                 "pairing_id": pairing_id,
                 "timestamp": datetime.now(timezone.utc).isoformat()
             },
             "step_4_digital_banking": {
-                "status": "COMPLETED",
+                "status": "NOT_EVIDENCED",
                 "timestamp": datetime.now(timezone.utc).isoformat()
             },
             "step_5_ledger_sync": {
-                "status": "COMPLETED",
+                "status": "NOT_EVIDENCED",
                 "sync_id": sync_id,
                 "timestamp": datetime.now(timezone.utc).isoformat()
             },
             "step_6_api_config": {
-                "status": "COMPLETED",
+                "status": "NOT_EVIDENCED",
                 "timestamp": datetime.now(timezone.utc).isoformat()
             }
         },

@@ -43,11 +43,11 @@ mtls:
   client_fullchain:   certificates/abn-amro-client.fullchain.pem
   pfx_passphrase:     "REDACTED_PROVIDED_AT_BUILD_FROM_KEY_VAULT"
   issuing_ca:         certificates/korenet-issuing-ca.crt
-  sha256_fingerprint: "7F:82:4F:88:C5:82:7D:05:01:9E:6E:4B:B2:C9:72:F3:C3:00:2D:74:7D:67:98:57:3D:6A:E1:FC:DE:02:A9:C7"
-  sha1_fingerprint:   "42:55:7A:85:6C:75:8E:1F:88:4D:A0:47:FC:77:69:2C:5D:93:C0:83"
+  sha256_fingerprint: "FC:E6:07:BF:EE:15:6F:00:4F:04:EC:2D:9E:7A:0C:04:5D:19:4A:E2:8B:26:0A:5B:5F:74:D2:DD:BA:D6:C9:14"
+  sha1_fingerprint:   "B4:DA:BD:E7:E4:FA:3D:E3:F7:55:5E:9C:9B:DF:0B:85:6E:87:D4:21"
   subject_dn:         "US, ST = New York, L = New York, O = KoreNet Rails, OU = ABN AMRO Bank N.V., CN = abn-amro.korenet.cloud, emailAddress = ops@abn-amro.korenet.cloud"
-  valid_from:         "May 27, 2026"
-  valid_until:        "May 27, 2027"
+  valid_from:         "December 3, 2026"
+  valid_until:        "December 3, 2027"
 
 security:
   jwt_algorithm: HS256

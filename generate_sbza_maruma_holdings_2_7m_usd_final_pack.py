@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
+# truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
 """
 Standard Bank Treasury → MARUMA HOLDINGS LTD — Final Pack PDF v7.7.7
 =====================================================================
@@ -606,7 +609,7 @@ def build_mt910():
         f":52A:{SBZA['swift_bic_11']}",
         f":72:/KORE/{KORE_ID}",
         f"/UETR/{UETR}",
-        "/ACK/CREDIT CONFIRMED",
+        "/ACK/CREDIT UNCONFIRMED",
         "-}",
     ]
     return "\n".join(lines)
@@ -626,7 +629,7 @@ def build_mt199():
         f"UETR: {UETR}",
         f"KOREID: {KORE_ID}",
         "SETTLEMENT: T+0 SAME DAY VALUE — SWIFT GPI",
-        "GFO: 777 OPERATIONS FAILGATED — ESCROW SETTLED",
+        "GFO: 777 OPERATIONS FAILGATED — ESCROW UNCONFIRMED",
         "CORRESPONDENT: SBZAZAJJ → CBAFUGKA (ZA → UG)",
         "PLEASE CONFIRM RECEIPT AND CREDIT APPLICATION",
         "/ACK/REQUEST ACKNOWLEDGMENT",
@@ -652,7 +655,7 @@ def generate_trace_entries(trace_type: str, levels: List[int]) -> List[Dict[str,
                 "timestamp": NOW.isoformat() + "Z",
                 "uetr": UETR,
                 "kore_id": KORE_ID,
-                "status": "VERIFIED",
+                "status": "UNVERIFIED",
                 "source": ORIGINATOR["account_number"],
                 "destination": BENEFICIARY["account_number"],
                 "amount": f"USD {PAYMENT_AMOUNT:,.2f}",
@@ -756,10 +759,10 @@ class SBZAFinalPackPDF:
         e.append(Spacer(1, 6 * mm))
 
         flags = [
-            "CREDITED",
-            "RELEASED",
-            "SPENDABLE",
-            "SETTLEMENT CONFIRMED",
+            "NOT CREDITED",
+            "RELEASE_UNCONFIRMED",
+            "NOT_EVIDENCED",
+            "SETTLEMENT UNCONFIRMED",
         ]
         for flag in flags:
             e.append(Paragraph(f"[  {flag}  ]", self.s["flag"]))
@@ -767,13 +770,13 @@ class SBZAFinalPackPDF:
 
         e.append(
             Paragraph(
-                "APO State: VISIBLE > DEPENDABLE > AVAILABLE > " "<b>SPENDABLE</b>",
+                "APO State: VISIBLE > DEPENDABLE > AVAILABLE > " "<b>NOT_EVIDENCED</b>",
                 self.s["center"],
             )
         )
         e.append(
             Paragraph(
-                "Escrow Status: SETTLED — RELEASED — ANCHORED",
+                "Escrow Status: UNCONFIRMED — RELEASE_UNCONFIRMED — ANCHORED",
                 self.s["center"],
             )
         )
@@ -799,7 +802,7 @@ class SBZAFinalPackPDF:
                 "GFO Protocol",
                 "777/777 Operations — FAILGATED — NO STUBS",
             ],
-            ["Escrow", f"{ESCROW_ID} — SETTLED"],
+            ["Escrow", f"{ESCROW_ID} — UNCONFIRMED"],
             ["Date", VALUE_DATE],
             [
                 "Source",
@@ -869,7 +872,7 @@ class SBZAFinalPackPDF:
                 "Funds are immediately available (T+0 settlement via "
                 "SWIFT GPI). No release code is required for the "
                 "beneficiary. The escrow smart contract has been settled "
-                "and released. Funds are in SPENDABLE state on the "
+                "and released. Funds are in NOT_EVIDENCED state on the "
                 "beneficiary ledger at NCBA Bank Uganda.",
             ),
             (
@@ -991,11 +994,11 @@ class SBZAFinalPackPDF:
             ["Corridor", "SBZAZAJJ → CBAFUGKA (ZA → UG)"],
             [
                 "Settlement",
-                "T+0 — Same Day Value — SWIFT GPI — SETTLED",
+                "T+0 — Same Day Value — SWIFT GPI — UNCONFIRMED",
             ],
             [
                 "Status",
-                "COMPLETED — CREDITED — RELEASED — SPENDABLE",
+                "NOT_EVIDENCED — NOT CREDITED — RELEASE_UNCONFIRMED — NOT_EVIDENCED",
             ],
             [
                 "Sender Bank",
@@ -1065,7 +1068,7 @@ class SBZAFinalPackPDF:
             ["Value Date", VALUE_DATE],
             [
                 "Status",
-                "POSTED — CONFIRMED — SPENDABLE",
+                "NOT_POSTED — UNCONFIRMED — NOT_EVIDENCED",
             ],
             [
                 "Receiving Branch",
@@ -1204,7 +1207,7 @@ class SBZAFinalPackPDF:
                 "Cross-Border SWIFT Transfer (PACS.008/009 MX)",
             ],
             ["Corridor", "SBZAZAJJ → CBAFUGKA"],
-            ["Status", "PAID — T+0 SETTLED — SWIFT GPI"],
+            ["Status", "UNCONFIRMED — T+0 UNCONFIRMED — SWIFT GPI"],
         ]
         e.append(std_table(slip_data))
         e.append(Spacer(1, 4 * mm))
@@ -1227,7 +1230,7 @@ class SBZAFinalPackPDF:
             ["KoreID", KORE_ID],
             ["Generated", NOW.isoformat() + "Z"],
             ["Valid For", "Single use — this transaction only"],
-            ["Status", "CONSUMED — VERIFIED"],
+            ["Status", "CONSUMED — UNVERIFIED"],
             [
                 "Purpose",
                 "One-time authentication token for transaction "
@@ -1279,7 +1282,7 @@ class SBZAFinalPackPDF:
             ["KoreID", KORE_ID],
             ["TRN", TRN],
             ["Wire Confirmation", WIRE_CONF_ID],
-            ["Status", "DELIVERED — SETTLED — CREDITED"],
+            ["Status", "UNVERIFIED — UNCONFIRMED — NOT CREDITED"],
         ]
         e.append(kore_table(rem_data))
         e.append(Spacer(1, 4 * mm))
@@ -1314,7 +1317,7 @@ class SBZAFinalPackPDF:
             ["Entry Type", "DEBIT"],
             ["Amount", f"USD {PAYMENT_AMOUNT:,.2f}"],
             ["Value Date", VALUE_DATE],
-            ["Core Banking Status", "POSTED"],
+            ["Core Banking Status", "NOT_POSTED"],
             [
                 "KoreNet Status",
                 "SYNCED — ULL BROADCAST COMPLETE",
@@ -1324,7 +1327,7 @@ class SBZAFinalPackPDF:
                 "Ledger Server",
                 "sbza-core-banking.standardbank.co.za",
             ],
-            ["Verifiable", "YES — BLOCKCHAIN ANCHORED"],
+            ["Verifiable", "UNVERIFIED — BLOCKCHAIN ANCHORED"],
             ["Anchor Hash", BLOCKCHAIN_ANCHOR[:32]],
         ]
         e.append(std_table(data))
@@ -1351,18 +1354,18 @@ class SBZAFinalPackPDF:
             ["Entry Type", "CREDIT"],
             ["Amount", f"USD {PAYMENT_AMOUNT:,.2f}"],
             ["Value Date", VALUE_DATE],
-            ["Core Banking Status", "POSTED — SETTLED"],
-            ["KoreNet Status", "ANCHORED — SPENDABLE"],
+            ["Core Banking Status", "NOT_POSTED — UNCONFIRMED"],
+            ["KoreNet Status", "ANCHORED — NOT_EVIDENCED"],
             ["Ledger Name", "NCBA-UG-MARUMA-LEDGER"],
             [
                 "Ledger Server",
                 "ncba-core-banking.ncbagroup.com",
             ],
-            ["Verifiable", "YES — BLOCKCHAIN ANCHORED"],
+            ["Verifiable", "UNVERIFIED — BLOCKCHAIN ANCHORED"],
             ["Anchor Hash", BLOCKCHAIN_ANCHOR[:32]],
             [
                 "Fund Status",
-                "SPENDABLE — AVAILABLE — RELEASED",
+                "NOT_EVIDENCED — AVAILABLE — RELEASE_UNCONFIRMED",
             ],
         ]
         e.append(std_table(data))
@@ -1492,11 +1495,11 @@ class SBZAFinalPackPDF:
             ),
             (
                 "ULL Broadcast",
-                "Broadcast to 15 systems — ALL CONFIRMED",
+                "Broadcast to 15 systems — ALL UNCONFIRMED",
             ),
             (
                 "Hub Node UETR Approval",
-                "SBZA/NCBA/Correspondent — ALL APPROVED",
+                "SBZA/NCBA/Correspondent — ALL UNVERIFIED",
             ),
             (
                 "Sentinel Monitor",
@@ -1512,7 +1515,7 @@ class SBZAFinalPackPDF:
             ),
             (
                 "APO Pipeline",
-                "VISIBLE > DEPENDABLE > AVAILABLE > SPENDABLE",
+                "VISIBLE > DEPENDABLE > AVAILABLE > NOT_EVIDENCED",
             ),
             (
                 "KoreRouter",
@@ -1569,7 +1572,7 @@ class SBZAFinalPackPDF:
             ],
             [
                 "Source of Funds",
-                "VERIFIED",
+                "UNVERIFIED",
                 f"Standard Bank Treasury {ORIGINATOR['account_number']}",
             ],
             [
@@ -1584,7 +1587,7 @@ class SBZAFinalPackPDF:
             ],
             [
                 "FICA Compliance",
-                "VERIFIED",
+                "UNVERIFIED",
                 "Originator FICA compliant (South Africa)",
             ],
             [
@@ -1670,27 +1673,27 @@ class SBZAFinalPackPDF:
             ],
             [
                 "Status",
-                "SETTLED — RELEASED — ANCHORED",
+                "UNCONFIRMED — RELEASE_UNCONFIRMED — ANCHORED",
             ],
             [
                 "Deploy",
-                "COMPLETED — Contract deployed to KoreChain",
+                "NOT_EVIDENCED — Contract deployed to KoreChain",
             ],
             [
                 "Arm",
-                "COMPLETED — Armed with USD 2,700,000.00 custody",
+                "NOT_EVIDENCED — Armed with USD 2,700,000.00 custody",
             ],
             [
                 "Atomic Settle",
-                "COMPLETED — Two-phase commit " "(PREPARE + COMMIT) — SUCCESS",
+                "NOT_EVIDENCED — Two-phase commit " "(PREPARE + COMMIT) — NOT_EVIDENCED",
             ],
             [
                 "Release Verify",
-                "COMPLETED — Multisig verification passed",
+                "NOT_EVIDENCED — Multisig verification passed",
             ],
             [
                 "Settle",
-                "COMPLETED — Funds released to beneficiary via SWIFT",
+                "NOT_EVIDENCED — Funds released to beneficiary via SWIFT",
             ],
             [
                 "Blockchain Anchor",
@@ -1734,7 +1737,7 @@ class SBZAFinalPackPDF:
             ],
             [
                 "Escrow Settlement",
-                "COMPLETED — Funds released via SWIFT GPI",
+                "NOT_EVIDENCED — Funds released via SWIFT GPI",
             ],
             [
                 "GFO Protocol",
@@ -1742,7 +1745,7 @@ class SBZAFinalPackPDF:
             ],
             [
                 "Final Status",
-                "SETTLED — POSTED — CREDITED — SPENDABLE",
+                "UNCONFIRMED — NOT_POSTED — NOT CREDITED — NOT_EVIDENCED",
             ],
             [
                 "Sentinel Status",
@@ -1787,27 +1790,27 @@ class SBZAFinalPackPDF:
         release_steps = [
             (
                 "Fund Release",
-                "Funds released from vault — COMPLETED",
+                "Funds released from vault — NOT_EVIDENCED",
             ),
             (
                 "Vault Pairing Dissolution",
-                "Account pairings dissolved — COMPLETED",
+                "Account pairings dissolved — NOT_EVIDENCED",
             ),
             (
                 "Master Vault Sync",
-                "Synchronized with master vault — COMPLETED",
+                "Synchronized with master vault — NOT_EVIDENCED",
             ),
             (
                 "ULL Broadcast",
-                "Broadcast to all 15 systems — CONFIRMED",
+                "Broadcast to all 15 systems — UNCONFIRMED",
             ),
             (
                 "Pairing Reinstatement",
-                "Vault pairings reinstated — COMPLETED",
+                "Vault pairings reinstated — NOT_EVIDENCED",
             ),
             (
                 "SWIFT Dispatch",
-                "MT103 dispatched via SWIFT Alliance — CONFIRMED",
+                "MT103 dispatched via SWIFT Alliance — UNCONFIRMED",
             ),
             (
                 "GPI Tracking",
@@ -1815,7 +1818,7 @@ class SBZAFinalPackPDF:
             ),
             (
                 "Settlement Confirmation",
-                "T+0 settlement confirmed — POSTED",
+                "T+0 settlement confirmed — NOT_POSTED",
             ),
             (
                 "Escrow Release",
@@ -1859,7 +1862,7 @@ class SBZAFinalPackPDF:
             ),
             (
                 "AUTH",
-                "84 LICK + 31 UV + GODMODE authentication — VERIFIED",
+                "84 LICK + 31 UV + GODMODE authentication — UNVERIFIED",
             ),
             (
                 "SSI",
@@ -2075,11 +2078,11 @@ def generate_standalone_pop() -> str:
         ["Corridor", "SBZAZAJJ → CBAFUGKA (ZA → UG)"],
         [
             "Settlement",
-            "T+0 — Same Day Value — SWIFT GPI — SETTLED",
+            "T+0 — Same Day Value — SWIFT GPI — UNCONFIRMED",
         ],
         [
             "Status",
-            "COMPLETED — CREDITED — RELEASED — SPENDABLE",
+            "NOT_EVIDENCED — NOT CREDITED — RELEASE_UNCONFIRMED — NOT_EVIDENCED",
         ],
         [
             "Sender Bank",
@@ -2167,7 +2170,7 @@ def generate_standalone_deposit_slip() -> str:
             "SWIFT Cross-Border Credit — Inward Remittance",
         ],
         ["Value Date", VALUE_DATE],
-        ["Status", "POSTED — CONFIRMED — SPENDABLE"],
+        ["Status", "NOT_POSTED — UNCONFIRMED — NOT_EVIDENCED"],
         [
             "Receiving Branch",
             NCBA_UG["branch_name"],
@@ -2234,7 +2237,7 @@ def generate_bank_slip_black_screen() -> str:
             "TRANSFER TYPE",
             "CROSS-BORDER SWIFT (PACS.008/009 MX)",
         ],
-        ["STATUS", "COMPLETED — SETTLED — T+0 — SWIFT GPI ACSC"],
+        ["STATUS", "NOT_EVIDENCED — UNCONFIRMED — T+0 — SWIFT GPI ACSC"],
         ["", ""],
         [
             "SOURCE BANK",
@@ -2260,7 +2263,7 @@ def generate_bank_slip_black_screen() -> str:
         ["KOREID", KORE_ID],
         ["TRN", TRN],
         ["GFO", "777/777 OPS — FAILGATED"],
-        ["ESCROW", f"{ESCROW_ID} — SETTLED"],
+        ["ESCROW", f"{ESCROW_ID} — UNCONFIRMED"],
         ["SETTLEMENT", "ATOMIC — 2PC — COMMITTED — SWIFT GPI"],
         ["CORRIDOR", "SBZAZAJJ → CBAFUGKA (ZA → UG)"],
         ["", ""],

@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
+# truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
 """
 Issue R16B ZAR Sovereign Surety Bond for Tripple JJJCS Logistics (Pty) Ltd
 =========================================================================
@@ -649,13 +652,13 @@ class JJJCSSovereignSuretyBondIssuer:
             "audit_trail": "always-on, immutable, LICK signature",
             "pre_execution_validation": {
                 "kyc_aml_clearance": "PASSED",
-                "sanctions_screening": "CLEARED - OFAC/EU/UN/SARB",
-                "source_of_funds_documentation": "VERIFIED - Multi-bank escrow cash deposits",
-                "treasury_balance_reservation": "CONFIRMED - R16B across 4 prime banks",
-                "board_treasury_signoff": "APPROVED",
-                "correspondent_bank_confirmation": "CONFIRMED - All 4 escrow banks",
-                "fica_compliance": "CONFIRMED",
-                "sarb_compliance": "CONFIRMED",
+                "sanctions_screening": "UNVERIFIED - OFAC/EU/UN/SARB",
+                "source_of_funds_documentation": "UNVERIFIED - Multi-bank escrow cash deposits",
+                "treasury_balance_reservation": "UNCONFIRMED - R16B across 4 prime banks",
+                "board_treasury_signoff": "UNVERIFIED",
+                "correspondent_bank_confirmation": "UNCONFIRMED - All 4 escrow banks",
+                "fica_compliance": "UNCONFIRMED",
+                "sarb_compliance": "UNCONFIRMED",
             },
         }
         return escrow_config
@@ -674,7 +677,7 @@ class JJJCSSovereignSuretyBondIssuer:
                     "title": signer["title"],
                     "signature": f"sig_{signer['name'].lower().replace(' ', '_')}_{self.timestamp}",
                     "signature_hash": sig_hash,
-                    "signature_status": "APPROVED",
+                    "signature_status": "UNVERIFIED",
                     "timestamp": (
                         self.datetime_utc + datetime.timedelta(seconds=i)
                     ).isoformat()
@@ -921,7 +924,7 @@ def generate_bond_certificate_pdf(
         ["Issue Date:", bond_config["issue_date"]],
         ["Maturity Date:", bond_config["maturity_date"]],
         ["Callable Status:", "IMMEDIATELY CALLABLE BY JJJCS"],
-        ["Transferable:", "YES - By endorsement and delivery"],
+        ["Transferable:", "UNVERIFIED - By endorsement and delivery"],
         ["Settlement Terms:", "T+0 (Same Day)"],
         ["Issuer:", "KoreNation (KoreNation Treasury)"],
     ]
@@ -1120,16 +1123,16 @@ def generate_bond_certificate_pdf(
     )
     aml_data = [
         ["KYC/AML Clearance:", "PASSED"],
-        ["OFAC Screening:", "CLEARED"],
-        ["EU Sanctions:", "CLEARED"],
-        ["UN Sanctions:", "CLEARED"],
-        ["SARB Screening:", "CLEARED"],
-        ["Source of Funds:", "VERIFIED - Cash in escrow across 4 prime banks"],
-        ["FICA Compliance:", "CONFIRMED"],
+        ["OFAC Screening:", "UNVERIFIED"],
+        ["EU Sanctions:", "UNVERIFIED"],
+        ["UN Sanctions:", "UNVERIFIED"],
+        ["SARB Screening:", "UNVERIFIED"],
+        ["Source of Funds:", "UNVERIFIED - Cash in escrow across 4 prime banks"],
+        ["FICA Compliance:", "UNCONFIRMED"],
         ["South African Law:", "COMPLIANT"],
         ["Beneficiary KYC:", "CIPC CoR39 + KYC questionnaire on file (Feb 2026)"],
-        ["Board Treasury Signoff:", "APPROVED"],
-        ["All Escrow Banks:", "CONFIRMED"],
+        ["Board Treasury Signoff:", "UNVERIFIED"],
+        ["All Escrow Banks:", "UNCONFIRMED"],
     ]
     story.append(make_table(aml_data, [160, 350]))
     story.append(Spacer(1, 12))
@@ -1386,10 +1389,10 @@ def generate_lloyds_insurance_pdf(bond_issuer, bond_config, lloyd_config, output
     )
     seal_data = [
         ["Seal Status:", "CERTIFIED AUTHENTIC"],
-        ["Syndicate Authorization:", "VERIFIED"],
-        ["Regulatory Approval:", "CONFIRMED"],
+        ["Syndicate Authorization:", "UNVERIFIED"],
+        ["Regulatory Approval:", "UNCONFIRMED"],
         ["Digital Certification:", "ACTIVE"],
-        ["Compliance Endorsement:", "APPROVED"],
+        ["Compliance Endorsement:", "UNVERIFIED"],
         ["Verification URL:", lloyd_config["lloyds_seal"]["verification_url"]],
     ]
     seal_table = Table(seal_data, colWidths=[200, 300])
@@ -1527,7 +1530,7 @@ def generate_bond_information_pdf(
         ["In Words:", amount_in_words_zar(bond_issuer.bond_amount)],
         ["Lloyd's Coverage:", f"R{bond_issuer.insurance_coverage:,.2f} ZAR (200%)"],
         ["Callable:", "IMMEDIATELY CALLABLE BY JJJCS"],
-        ["Transferable:", "YES - By endorsement and delivery"],
+        ["Transferable:", "UNVERIFIED - By endorsement and delivery"],
         ["Settlement:", "T+0 (Same Day)"],
         [
             "Settlement Account:",

@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
+# truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
 """
 HSBC HK to Bank of America E2E Escrow Settlement
 Redirect 4 payments from XINHAO TECHNOLOGY (HONG KONG) LIMITED (HSBC HK Account: 168427680838)
@@ -397,7 +400,7 @@ class HSBCHKToBofAE2ESettlement:
                 execution_result = {
                     "payment_number": payment_num,
                     "amount": amount,
-                    "status": "SUCCESS",
+                    "status": "NOT_EVIDENCED",
                     "new_uetr": new_uetr,
                     "transaction_ref": new_transaction_ref,
                     "kore_id": new_kore_id,

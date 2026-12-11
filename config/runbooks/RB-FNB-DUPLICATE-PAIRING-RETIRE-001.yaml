@@ -1,5 +1,5 @@
 runbookId: RB-FNB-DUPLICATE-PAIRING-RETIRE-001
-version: "1.0.0"
+version: "1.1.0"
 status: ACTIVE
 title: FNB Duplicate Bank Account Pairing Retirement
 risk: HIGH
@@ -17,7 +17,9 @@ contract:
   pnrPreflightRequired: true
   approvalEnvelopeRequired: true
   confirmationPhraseRequired: true
-  dryRunByDefault: true
+  dryRunByDefault: false
+  amendedBy: owner-directive-2026-11-22
+  executablePosture: live-production
   atomic: true
   fixedScope: true
 target:
@@ -40,7 +42,7 @@ persistence:
   rowsDeleted: 0
 implementation:
   executionPath: fixed-scope-atomic-postgres
-  scriptPath: Scripts/rb_fnb_duplicate_pairing_retire_001.py
+  scriptPath: retired/pg-scripts/rb_fnb_duplicate_pairing_retire_001.py
   registrationStatus: ACTIVE
   implementationStatus: READY
   disableEnv: RUNBOOK_DISABLE_FNB_DUPLICATE_PAIRING_RETIRE

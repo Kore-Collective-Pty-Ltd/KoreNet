@@ -1,0 +1,369 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: sylvester-gateway-config
+  namespace: default
+  labels:
+    app.kubernetes.io/name: sylvester-gateway
+    app.kubernetes.io/part-of: korenet-tenant-platform
+    korenet.cloud/tenant: sylvester
+data:
+  nginx.conf: |
+    pid /tmp/nginx.pid;
+    events { worker_connections 256; }
+    http {
+      log_format tenant_noquery '$remote_addr [$time_iso8601] "$request_method $uri $server_protocol" $status $body_bytes_sent $request_time';
+      access_log /dev/stdout tenant_noquery;
+      error_log /dev/stderr warn;
+      server_tokens off;
+      proxy_http_version 1.1;
+      proxy_connect_timeout 5s;
+      proxy_read_timeout 30s;
+      proxy_send_timeout 30s;
+      map $http_x_correlation_id $upstream_correlation_id {
+        default $http_x_correlation_id;
+        "" $request_id;
+      }
+
+      server {
+        listen 8080;
+
+        location = /health {
+          default_type application/json;
+          return 200 '{"status":"healthy","tenant":"sylvester","movesMoney":false}';
+        }
+
+        location /api/banking/ {
+          if ($http_authorization = "") { return 401; }
+          proxy_set_header Authorization $http_authorization;
+          proxy_set_header X-Correlation-ID $upstream_correlation_id;
+          proxy_set_header X-Tenant-ID sylvester;
+          proxy_pass http://korenet-api.default.svc.cluster.local:8080/api/bankconnector/;
+        }
+
+        location /api/rails/ {
+          if ($http_authorization = "") { return 401; }
+          proxy_set_header Authorization $http_authorization;
+          proxy_set_header X-Correlation-ID $upstream_correlation_id;
+          proxy_set_header X-Tenant-ID sylvester;
+          proxy_pass http://korenet-api.default.svc.cluster.local:8080/api/rails/;
+        }
+
+        location /api/settlement/ {
+          if ($http_authorization = "") { return 401; }
+          proxy_set_header Authorization $http_authorization;
+          proxy_set_header X-Correlation-ID $upstream_correlation_id;
+          proxy_set_header X-Tenant-ID sylvester;
+          proxy_pass http://korenet-api.default.svc.cluster.local:8080/api/settlement/;
+        }
+
+        location /api/vector-zulu/ {
+          if ($http_authorization = "") { return 401; }
+          proxy_set_header Authorization $http_authorization;
+          proxy_set_header X-Correlation-ID $upstream_correlation_id;
+          proxy_set_header X-Tenant-ID sylvester;
+          proxy_pass http://korenet-api.default.svc.cluster.local:8080/api/v1/vector-zulu/;
+        }
+
+        # Fail-closed until the joint rail activation ceremony replaces this block.
+        location /api/payments/payshap/ {
+          if ($http_authorization = "") { return 401; }
+          default_type application/json;
+          return 503 '{"error":"RAIL_NOT_ACTIVATED","tenant":"sylvester","rail":"SYLVESTER-ZA-PAYSHAP"}';
+        }
+
+        location /api/tenant/ {
+          if ($http_authorization = "") { return 401; }
+          proxy_set_header Authorization $http_authorization;
+          proxy_set_header X-Correlation-ID $upstream_correlation_id;
+          proxy_set_header X-Tenant-ID sylvester;
+          proxy_pass http://tenant-platform.default.svc.cluster.local/;
+        }
+
+        location /api/settlement-control/ {
+          if ($http_authorization = "") { return 401; }
+          proxy_set_header Authorization $http_authorization;
+          proxy_set_header X-Correlation-ID $upstream_correlation_id;
+          proxy_set_header X-Tenant-ID sylvester;
+          proxy_pass http://koreid-bank-settlement-control.default.svc.cluster.local:8080/;
+        }
+      }
+    }
+---
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: sylvester-gateway
+  namespace: default
+  labels:
+    app.kubernetes.io/name: sylvester-gateway
+    azure.workload.identity/use: "true"
+    korenet.cloud/tenant: sylvester
+  annotations:
+    azure.workload.identity/client-id: "__SYLVESTER_WORKLOAD_IDENTITY_CLIENT_ID__"
+automountServiceAccountToken: true
+---
+apiVersion: secrets-store.csi.x-k8s.io/v1
+kind: SecretProviderClass
+metadata:
+  name: sylvester-gateway-identity
+  namespace: default
+  labels:
+    app.kubernetes.io/name: sylvester-gateway
+    korenet.cloud/tenant: sylvester
+spec:
+  provider: azure
+  parameters:
+    usePodIdentity: "false"
+    clientID: "__SYLVESTER_WORKLOAD_IDENTITY_CLIENT_ID__"
+    keyvaultName: koreconfigsa
+    tenantId: c44685be-fd01-4433-a3b6-c46d3e11b82c
+    objects: |
+      array:
+        - |
+          objectName: sylvester-mtls-client-cert
+          objectAlias: tls.crt
+          objectType: secret
+        - |
+          objectName: sylvester-mtls-client-key
+          objectAlias: tls.key
+          objectType: secret
+        - |
+          objectName: sylvester-mtls-client-ca
+          objectAlias: ca.crt
+          objectType: secret
+  secretObjects:
+    - secretName: sylvester-client-identity
+      type: kubernetes.io/tls
+      data:
+        - objectName: tls.crt
+          key: tls.crt
+        - objectName: tls.key
+          key: tls.key
+    - secretName: sylvester-mtls-client-ca
+      type: Opaque
+      data:
+        - objectName: ca.crt
+          key: ca.crt
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  annotations:
+    korenet.io/approved-replicas: "2"
+    korenet.io/scale-down-requires: "authenticated-human-instruction"
+  name: sylvester-gateway
+  namespace: default
+  labels:
+    app.kubernetes.io/name: sylvester-gateway
+    app.kubernetes.io/part-of: korenet-tenant-platform
+    korenet.cloud/tenant: sylvester
+spec:
+  replicas: 2
+  revisionHistoryLimit: 2
+  strategy:
+    type: RollingUpdate
+    rollingUpdate:
+      maxUnavailable: 0
+      maxSurge: 1
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: sylvester-gateway
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: sylvester-gateway
+        app.kubernetes.io/part-of: korenet-tenant-platform
+        azure.workload.identity/use: "true"
+        korenet.cloud/tenant: sylvester
+    spec:
+      serviceAccountName: sylvester-gateway
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 101
+        runAsGroup: 101
+        fsGroup: 101
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: gateway
+          image: nginx@sha256:65645c7bb6a0661892a8b03b89d0743208a18dd2f3f17a54ef4b76fb8e2f2a10
+          imagePullPolicy: IfNotPresent
+          command: ["nginx"]
+          args: ["-c", "/etc/nginx/nginx.conf", "-g", "daemon off;"]
+          ports:
+            - name: http
+              containerPort: 8080
+              protocol: TCP
+          readinessProbe:
+            httpGet:
+              path: /health
+              port: http
+            initialDelaySeconds: 3
+            periodSeconds: 10
+            timeoutSeconds: 2
+            failureThreshold: 3
+          livenessProbe:
+            httpGet:
+              path: /health
+              port: http
+            initialDelaySeconds: 10
+            periodSeconds: 20
+            timeoutSeconds: 2
+            failureThreshold: 3
+          resources:
+            requests:
+              cpu: 50m
+              memory: 64Mi
+            limits:
+              cpu: 250m
+              memory: 256Mi
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: ["ALL"]
+          volumeMounts:
+            - name: config
+              mountPath: /etc/nginx/nginx.conf
+              subPath: nginx.conf
+              readOnly: true
+            - name: identity
+              mountPath: /mnt/sylvester-identity
+              readOnly: true
+            - name: cache
+              mountPath: /var/cache/nginx
+            - name: run
+              mountPath: /var/run
+            - name: tmp
+              mountPath: /tmp
+      volumes:
+        - name: config
+          configMap:
+            name: sylvester-gateway-config
+        - name: identity
+          csi:
+            driver: secrets-store.csi.k8s.io
+            readOnly: true
+            volumeAttributes:
+              secretProviderClass: sylvester-gateway-identity
+        - name: cache
+          emptyDir: {}
+        - name: run
+          emptyDir: {}
+        - name: tmp
+          emptyDir: {}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: sylvester-gateway
+  namespace: default
+  labels:
+    app.kubernetes.io/name: sylvester-gateway
+    korenet.cloud/tenant: sylvester
+spec:
+  type: ClusterIP
+  selector:
+    app.kubernetes.io/name: sylvester-gateway
+  ports:
+    - name: http
+      port: 80
+      targetPort: http
+---
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: sylvester-gateway
+  namespace: default
+  labels:
+    app.kubernetes.io/name: sylvester-gateway
+    korenet.cloud/tenant: sylvester
+  annotations:
+    korenet.cloud/deploy-state: "pending-onboarding"
+    korenet.cloud/pending-deployment: "true"
+    external-dns.alpha.kubernetes.io/hostname: sylvester.korenet.cloud
+    nginx.ingress.kubernetes.io/backend-protocol: HTTP
+    nginx.ingress.kubernetes.io/force-ssl-redirect: "true"
+    nginx.ingress.kubernetes.io/ssl-redirect: "true"
+    nginx.ingress.kubernetes.io/auth-tls-secret: default/sylvester-mtls-client-ca
+    nginx.ingress.kubernetes.io/auth-tls-verify-client: "on"
+    nginx.ingress.kubernetes.io/auth-tls-verify-depth: "2"
+    nginx.ingress.kubernetes.io/ssl-protocols: "TLSv1.3"
+spec:
+  ingressClassName: nginx
+  tls:
+    - hosts:
+        - sylvester.korenet.cloud
+      secretName: wildcardcloudcert-fullchain
+  rules:
+    - host: sylvester.korenet.cloud
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: sylvester-gateway
+                port:
+                  number: 80
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: sylvester-gateway
+  namespace: default
+  labels:
+    app.kubernetes.io/name: sylvester-gateway
+    korenet.cloud/tenant: sylvester
+spec:
+  podSelector:
+    matchLabels:
+      app.kubernetes.io/name: sylvester-gateway
+  policyTypes: ["Ingress", "Egress"]
+  ingress:
+    - from:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: ingress-nginx
+      ports:
+        - protocol: TCP
+          port: 8080
+  egress:
+    - to:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: kube-system
+      ports:
+        - protocol: UDP
+          port: 53
+        - protocol: TCP
+          port: 53
+    - to:
+        - podSelector:
+            matchExpressions:
+              - key: app
+                operator: In
+                values:
+                  - korenet-api
+                  - tenant-platform
+                  - koreid-bank-settlement-control
+      ports:
+        - protocol: TCP
+          port: 8080
+        - protocol: TCP
+          port: 80
+
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: sylvester-gateway-pdb
+  namespace: default
+  annotations:
+    korenet.io/scale-down-requires: "authenticated-human-instruction"
+spec:
+  minAvailable: 1
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: sylvester-gateway

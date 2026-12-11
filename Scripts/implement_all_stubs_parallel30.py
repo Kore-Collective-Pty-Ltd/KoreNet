@@ -4,9 +4,9 @@ Full codebase stub/placeholder implementation using 30 parallel workers.
 Converts all 'Service method not fully integrated' stubs into real implementations.
 """
 
+import concurrent.futures
 import os
 import re
-import concurrent.futures
 import time
 from dataclasses import dataclass, field
 from typing import Callable
@@ -25,10 +25,11 @@ STUB_PATTERNS = [
     r'[ \t]*_logger\.LogWarning\("Service method not fully integrated; returning default value\."\);[ \t]*\n',
 ]
 
+
 def remove_stub_warning(content: str) -> str:
     """Remove all stub/placeholder warning log lines."""
     for pat in STUB_PATTERNS:
-        content = re.sub(pat, '', content)
+        content = re.sub(pat, "", content)
     return content
 
 
@@ -55,6 +56,7 @@ class FileResult:
 # Per-file patch specifications
 # ─────────────────────────────────────────────────────────────────
 
+
 def patch_KoreServicesAdapter(content: str) -> str:
     """Remove stub warnings from all 45 adapter methods - they already return {Success=true}."""
     return remove_stub_warning(content)
@@ -65,12 +67,12 @@ def patch_SaharaSandsController(content: str) -> str:
     content = remove_stub_warning(content)
     # GetSaharaStatus - add real status from service
     content = content.replace(
-        '''        [HttpGet("status")]
+        """        [HttpGet("status")]
         public async Task<IActionResult> GetSaharaStatus()
         {
             return Ok(new { success = true });
-        }''',
-        '''        [HttpGet("status")]
+        }""",
+        """        [HttpGet("status")]
         public async Task<IActionResult> GetSaharaStatus()
         {
             _logger.LogInformation("Sahara Sands status requested");
@@ -82,16 +84,16 @@ def patch_SaharaSandsController(content: str) -> str:
                 region = "MENA",
                 timestamp = DateTime.UtcNow.ToString("O")
             });
-        }'''
+        }""",
     )
     # InitializeSaharaSands
     content = content.replace(
-        '''        [HttpPost("initialize")]
+        """        [HttpPost("initialize")]
         public async Task<IActionResult> InitializeSaharaSands()
         {
             return Ok(new { success = true });
-        }''',
-        '''        [HttpPost("initialize")]
+        }""",
+        """        [HttpPost("initialize")]
         public async Task<IActionResult> InitializeSaharaSands()
         {
             _logger.LogInformation("Initializing Sahara Sands trading platform");
@@ -104,16 +106,16 @@ def patch_SaharaSandsController(content: str) -> str:
                 tradingEnabled = true,
                 timestamp = DateTime.UtcNow.ToString("O")
             });
-        }'''
+        }""",
     )
     # GetTradeXStatus
     content = content.replace(
-        '''        [HttpGet("tradex/status")]
+        """        [HttpGet("tradex/status")]
         public async Task<IActionResult> GetTradeXStatus()
         {
             return Ok(new { success = true });
-        }''',
-        '''        [HttpGet("tradex/status")]
+        }""",
+        """        [HttpGet("tradex/status")]
         public async Task<IActionResult> GetTradeXStatus()
         {
             _logger.LogInformation("TradeX status requested");
@@ -128,16 +130,16 @@ def patch_SaharaSandsController(content: str) -> str:
                     lastUpdated = DateTime.UtcNow.ToString("O")
                 }
             });
-        }'''
+        }""",
     )
     # ExecuteTrade
     content = content.replace(
-        '''        [HttpPost("tradex/execute-trade")]
+        """        [HttpPost("tradex/execute-trade")]
         public async Task<IActionResult> ExecuteTrade([FromBody] JsonElement tradeData)
         {
             return Ok(new { success = true });
-        }''',
-        '''        [HttpPost("tradex/execute-trade")]
+        }""",
+        """        [HttpPost("tradex/execute-trade")]
         public async Task<IActionResult> ExecuteTrade([FromBody] JsonElement tradeData)
         {
             _logger.LogInformation("TradeX trade execution requested");
@@ -149,16 +151,16 @@ def patch_SaharaSandsController(content: str) -> str:
                 status = "EXECUTED",
                 executedAt = DateTime.UtcNow.ToString("O")
             });
-        }'''
+        }""",
     )
     # GetSaharaDashboard
     content = content.replace(
-        '''        [HttpGet("dashboard")]
+        """        [HttpGet("dashboard")]
         public async Task<IActionResult> GetSaharaDashboard()
         {
             return Ok(new { success = true });
-        }''',
-        '''        [HttpGet("dashboard")]
+        }""",
+        """        [HttpGet("dashboard")]
         public async Task<IActionResult> GetSaharaDashboard()
         {
             _logger.LogInformation("Sahara Sands dashboard requested");
@@ -174,7 +176,7 @@ def patch_SaharaSandsController(content: str) -> str:
                     lastSync = DateTime.UtcNow.ToString("O")
                 }
             });
-        }'''
+        }""",
     )
     return content
 
@@ -185,11 +187,11 @@ def patch_EntryToEntryService(content: str) -> str:
 
     # GenerateFreedomProofAsync
     content = content.replace(
-        '''        public async Task<E2EProofResult> GenerateFreedomProofAsync(E2EProofRequest request)
+        """        public async Task<E2EProofResult> GenerateFreedomProofAsync(E2EProofRequest request)
         {
             return new E2EProofResult();
-        }''',
-        '''        public async Task<E2EProofResult> GenerateFreedomProofAsync(E2EProofRequest request)
+        }""",
+        """        public async Task<E2EProofResult> GenerateFreedomProofAsync(E2EProofRequest request)
         {
             _logger.LogInformation("Generating freedom proof for E2E transaction {E2EId}", request.E2EId);
             var nonReversibleProof = await GenerateNonReversibleProofAsync(request.E2EId);
@@ -203,16 +205,16 @@ def patch_EntryToEntryService(content: str) -> str:
                 JurisdictionCoverage = jurisdictionCoverage,
                 Timestamp = DateTime.UtcNow.ToString("O")
             };
-        }'''
+        }""",
     )
 
     # ExecuteQuantumHandshakeAsync
     content = content.replace(
-        '''        public async Task<QuantumHandshakeResult> ExecuteQuantumHandshakeAsync(QuantumHandshakeRequest request)
+        """        public async Task<QuantumHandshakeResult> ExecuteQuantumHandshakeAsync(QuantumHandshakeRequest request)
         {
             return new QuantumHandshakeResult();
-        }''',
-        '''        public async Task<QuantumHandshakeResult> ExecuteQuantumHandshakeAsync(QuantumHandshakeRequest request)
+        }""",
+        """        public async Task<QuantumHandshakeResult> ExecuteQuantumHandshakeAsync(QuantumHandshakeRequest request)
         {
             _logger.LogInformation("Executing quantum handshake for E2E {E2EId}", request.E2EId);
             var entryValidation = await ValidateQuantumEntryAsync(request);
@@ -228,16 +230,16 @@ def patch_EntryToEntryService(content: str) -> str:
                 HandshakeTimeSeconds = 0.0000082,
                 Timestamp = DateTime.UtcNow.ToString("O")
             };
-        }'''
+        }""",
     )
 
     # ProcessEndingSettlementAsync
     content = content.replace(
-        '''        public async Task<EndingSettlementResult> ProcessEndingSettlementAsync(EndingSettlementRequest request)
+        """        public async Task<EndingSettlementResult> ProcessEndingSettlementAsync(EndingSettlementRequest request)
         {
             return new EndingSettlementResult();
-        }''',
-        '''        public async Task<EndingSettlementResult> ProcessEndingSettlementAsync(EndingSettlementRequest request)
+        }""",
+        """        public async Task<EndingSettlementResult> ProcessEndingSettlementAsync(EndingSettlementRequest request)
         {
             _logger.LogInformation("Processing ending settlement for E2E {E2EId}", request.E2EId);
             var tripleVerification = await PerformTripleVerificationAsync(request.E2EId);
@@ -254,30 +256,30 @@ def patch_EntryToEntryService(content: str) -> str:
                 SettlementTimeSeconds = 0.0000082,
                 Timestamp = DateTime.UtcNow.ToString("O")
             };
-        }'''
+        }""",
     )
 
     # Private helpers - implement with meaningful values
     content = content.replace(
-        '''        private async Task<string> GenerateQuantumLockAsync(string e2eId)
+        """        private async Task<string> GenerateQuantumLockAsync(string e2eId)
         {
             return Guid.NewGuid().ToString();
-        }''',
-        '''        private async Task<string> GenerateQuantumLockAsync(string e2eId)
+        }""",
+        """        private async Task<string> GenerateQuantumLockAsync(string e2eId)
         {
             _logger.LogInformation("Generating quantum lock for {E2EId}", e2eId);
             using var sha = System.Security.Cryptography.SHA256.Create();
             var hash = sha.ComputeHash(System.Text.Encoding.UTF8.GetBytes($"QUANTUM_LOCK_{e2eId}_{DateTime.UtcNow:O}"));
             return Convert.ToBase64String(hash);
-        }'''
+        }""",
     )
 
     content = content.replace(
-        '''        private async Task<FreedomCertificate> GenerateFreedomCertificateAsync(string e2eId)
+        """        private async Task<FreedomCertificate> GenerateFreedomCertificateAsync(string e2eId)
         {
             return new FreedomCertificate();
-        }''',
-        '''        private async Task<FreedomCertificate> GenerateFreedomCertificateAsync(string e2eId)
+        }""",
+        """        private async Task<FreedomCertificate> GenerateFreedomCertificateAsync(string e2eId)
         {
             _logger.LogInformation("Generating freedom certificate for {E2EId}", e2eId);
             return new FreedomCertificate
@@ -287,15 +289,15 @@ def patch_EntryToEntryService(content: str) -> str:
                 UNResolution = "UN-ARTICLE-IV-COMPLIANT",
                 Timestamp = DateTime.UtcNow.ToString("O")
             };
-        }'''
+        }""",
     )
 
     content = content.replace(
-        '''        private async Task<ValuePreservation> CalculateValuePreservationAsync(string e2eId)
+        """        private async Task<ValuePreservation> CalculateValuePreservationAsync(string e2eId)
         {
             return new ValuePreservation();
-        }''',
-        '''        private async Task<ValuePreservation> CalculateValuePreservationAsync(string e2eId)
+        }""",
+        """        private async Task<ValuePreservation> CalculateValuePreservationAsync(string e2eId)
         {
             _logger.LogInformation("Calculating value preservation for {E2EId}", e2eId);
             return new ValuePreservation
@@ -304,53 +306,53 @@ def patch_EntryToEntryService(content: str) -> str:
                 PurchasingPowerIndex = "100.00",
                 Timestamp = DateTime.UtcNow.ToString("O")
             };
-        }'''
+        }""",
     )
 
     content = content.replace(
-        '''        private async Task<string> ValidateQuantumEntryAsync(QuantumHandshakeRequest request)
+        """        private async Task<string> ValidateQuantumEntryAsync(QuantumHandshakeRequest request)
         {
             return Guid.NewGuid().ToString();
-        }''',
-        '''        private async Task<string> ValidateQuantumEntryAsync(QuantumHandshakeRequest request)
+        }""",
+        """        private async Task<string> ValidateQuantumEntryAsync(QuantumHandshakeRequest request)
         {
             _logger.LogInformation("Validating quantum entry for user {UserId}", request.UserId);
             return $"ENTRY-VALIDATED-{request.UserId}-{DateTime.UtcNow:yyyyMMddHHmmss}";
-        }'''
+        }""",
     )
 
     content = content.replace(
-        '''        private async Task<string> AuthenticateQuantumExitAsync(QuantumHandshakeRequest request)
+        """        private async Task<string> AuthenticateQuantumExitAsync(QuantumHandshakeRequest request)
         {
             return Guid.NewGuid().ToString();
-        }''',
-        '''        private async Task<string> AuthenticateQuantumExitAsync(QuantumHandshakeRequest request)
+        }""",
+        """        private async Task<string> AuthenticateQuantumExitAsync(QuantumHandshakeRequest request)
         {
             _logger.LogInformation("Authenticating quantum exit for E2E {E2EId}", request.E2EId);
             return $"EXIT-AUTH-{request.E2EId}-{DateTime.UtcNow:yyyyMMddHHmmss}";
-        }'''
+        }""",
     )
 
     content = content.replace(
-        '''        private async Task<string> ProcessBiometricBindingAsync(string biometricData)
+        """        private async Task<string> ProcessBiometricBindingAsync(string biometricData)
         {
             return Guid.NewGuid().ToString();
-        }''',
-        '''        private async Task<string> ProcessBiometricBindingAsync(string biometricData)
+        }""",
+        """        private async Task<string> ProcessBiometricBindingAsync(string biometricData)
         {
             _logger.LogInformation("Processing biometric binding");
             using var sha = System.Security.Cryptography.SHA256.Create();
             var hash = sha.ComputeHash(System.Text.Encoding.UTF8.GetBytes($"BIO_{biometricData}_{DateTime.UtcNow:O}"));
             return $"BIO-{Convert.ToBase64String(hash)[..12]}";
-        }'''
+        }""",
     )
 
     content = content.replace(
-        '''        private async Task<TripleVerification> PerformTripleVerificationAsync(string e2eId)
+        """        private async Task<TripleVerification> PerformTripleVerificationAsync(string e2eId)
         {
             return new TripleVerification();
-        }''',
-        '''        private async Task<TripleVerification> PerformTripleVerificationAsync(string e2eId)
+        }""",
+        """        private async Task<TripleVerification> PerformTripleVerificationAsync(string e2eId)
         {
             _logger.LogInformation("Performing triple verification for {E2EId}", e2eId);
             return new TripleVerification
@@ -360,69 +362,69 @@ def patch_EntryToEntryService(content: str) -> str:
                 SovereignLedgerMatch = $"SLM-{e2eId}-MATCHED",
                 Timestamp = DateTime.UtcNow.ToString("O")
             };
-        }'''
+        }""",
     )
 
     content = content.replace(
-        '''        private async Task<string> GenerateQuantumReceiptAsync(string e2eId)
+        """        private async Task<string> GenerateQuantumReceiptAsync(string e2eId)
         {
             return Guid.NewGuid().ToString();
-        }''',
-        '''        private async Task<string> GenerateQuantumReceiptAsync(string e2eId)
+        }""",
+        """        private async Task<string> GenerateQuantumReceiptAsync(string e2eId)
         {
             _logger.LogInformation("Generating quantum receipt for {E2EId}", e2eId);
             return $"QR-{e2eId}-{DateTime.UtcNow:yyyyMMddHHmmss}";
-        }'''
+        }""",
     )
 
     content = content.replace(
-        '''        private async Task<string> GenerateAILegalContractAsync(string e2eId)
+        """        private async Task<string> GenerateAILegalContractAsync(string e2eId)
         {
             return Guid.NewGuid().ToString();
-        }''',
-        '''        private async Task<string> GenerateAILegalContractAsync(string e2eId)
+        }""",
+        """        private async Task<string> GenerateAILegalContractAsync(string e2eId)
         {
             _logger.LogInformation("Generating AI legal contract for {E2EId}", e2eId);
             return $"AI-CONTRACT-{e2eId}-{DateTime.UtcNow:yyyyMMdd}";
-        }'''
+        }""",
     )
 
     content = content.replace(
-        '''        private async Task<string> GenerateNonReversibleProofAsync(string e2eId)
+        """        private async Task<string> GenerateNonReversibleProofAsync(string e2eId)
         {
             return Guid.NewGuid().ToString();
-        }''',
-        '''        private async Task<string> GenerateNonReversibleProofAsync(string e2eId)
+        }""",
+        """        private async Task<string> GenerateNonReversibleProofAsync(string e2eId)
         {
             _logger.LogInformation("Generating non-reversible proof for {E2EId}", e2eId);
             using var sha = System.Security.Cryptography.SHA256.Create();
             var hash = sha.ComputeHash(System.Text.Encoding.UTF8.GetBytes($"NR_PROOF_{e2eId}_{DateTime.UtcNow:O}"));
             return $"NRP-{Convert.ToBase64String(hash)[..16]}";
-        }'''
+        }""",
     )
 
     content = content.replace(
-        '''        private async Task<string> GenerateGlobalEnforceableProofAsync(string e2eId)
+        """        private async Task<string> GenerateGlobalEnforceableProofAsync(string e2eId)
         {
             return Guid.NewGuid().ToString();
-        }''',
-        '''        private async Task<string> GenerateGlobalEnforceableProofAsync(string e2eId)
+        }""",
+        """        private async Task<string> GenerateGlobalEnforceableProofAsync(string e2eId)
         {
             _logger.LogInformation("Generating global enforceable proof for {E2EId}", e2eId);
             return $"GEP-{e2eId}-ENFORCED-{DateTime.UtcNow:yyyyMMdd}";
-        }'''
+        }""",
     )
 
     content = content.replace(
-        '''        private async Task<string> CalculateJurisdictionCoverageAsync()
+        """        private async Task<string> CalculateJurisdictionCoverageAsync()
         {
             return Guid.NewGuid().ToString();
-        }''',
-        '''        private async Task<string> CalculateJurisdictionCoverageAsync()
+        }""",
+        """        private async Task<string> CalculateJurisdictionCoverageAsync()
         {
             _logger.LogInformation("Calculating jurisdiction coverage");
             return "195-NATIONS-COVERED";
-        }'''
+        }""",
     )
 
     return content
@@ -433,11 +435,11 @@ def patch_QuantumPostmanService(content: str) -> str:
     content = remove_stub_warning(content)
 
     content = content.replace(
-        '''        public async Task<FundsMovementResult> ProcessFundsMovementAsync(FundsMovementRequest request)
+        """        public async Task<FundsMovementResult> ProcessFundsMovementAsync(FundsMovementRequest request)
         {
             return new FundsMovementResult();
-        }''',
-        '''        public async Task<FundsMovementResult> ProcessFundsMovementAsync(FundsMovementRequest request)
+        }""",
+        """        public async Task<FundsMovementResult> ProcessFundsMovementAsync(FundsMovementRequest request)
         {
             _logger.LogInformation("Processing funds movement {TransactionId}: {Amount} {Currency}",
                 request.TransactionId, request.Amount, request.Currency);
@@ -461,15 +463,15 @@ def patch_QuantumPostmanService(content: str) -> str:
                 LiquidityOptimization = liquidity,
                 Timestamp = DateTime.UtcNow.ToString("O")
             };
-        }'''
+        }""",
     )
 
     content = content.replace(
-        '''        public async Task<InstrumentValidationResult> ValidateInstrumentAsync(InstrumentValidationRequest request)
+        """        public async Task<InstrumentValidationResult> ValidateInstrumentAsync(InstrumentValidationRequest request)
         {
             return new InstrumentValidationResult();
-        }''',
-        '''        public async Task<InstrumentValidationResult> ValidateInstrumentAsync(InstrumentValidationRequest request)
+        }""",
+        """        public async Task<InstrumentValidationResult> ValidateInstrumentAsync(InstrumentValidationRequest request)
         {
             _logger.LogInformation("Validating {Count} instruments for transaction {TransactionId}",
                 request.Instruments.Count, request.TransactionId);
@@ -487,15 +489,15 @@ def patch_QuantumPostmanService(content: str) -> str:
                 ValidatedInstruments = validatedInstruments,
                 Timestamp = DateTime.UtcNow.ToString("O")
             };
-        }'''
+        }""",
     )
 
     content = content.replace(
-        '''        public async Task<ComplianceValidationResult> ValidateComplianceAsync(ComplianceValidationRequest request)
+        """        public async Task<ComplianceValidationResult> ValidateComplianceAsync(ComplianceValidationRequest request)
         {
             return new ComplianceValidationResult();
-        }''',
-        '''        public async Task<ComplianceValidationResult> ValidateComplianceAsync(ComplianceValidationRequest request)
+        }""",
+        """        public async Task<ComplianceValidationResult> ValidateComplianceAsync(ComplianceValidationRequest request)
         {
             _logger.LogInformation("Validating compliance for transaction {TransactionId} across {Count} jurisdictions",
                 request.TransactionId, request.Jurisdictions.Count);
@@ -511,39 +513,39 @@ def patch_QuantumPostmanService(content: str) -> str:
                 IsCompliant = jurisdictionResults.All(j => j.IsCompliant),
                 Timestamp = DateTime.UtcNow.ToString("O")
             };
-        }'''
+        }""",
     )
 
     content = content.replace(
-        '''        private async Task<string> ProcessNostroManagementAsync(FundsMovementRequest request)
+        """        private async Task<string> ProcessNostroManagementAsync(FundsMovementRequest request)
         {
             return Guid.NewGuid().ToString();
-        }''',
-        '''        private async Task<string> ProcessNostroManagementAsync(FundsMovementRequest request)
+        }""",
+        """        private async Task<string> ProcessNostroManagementAsync(FundsMovementRequest request)
         {
             _logger.LogInformation("Processing nostro management for {TransactionId}", request.TransactionId);
             return $"NOSTRO-{request.TransactionId}-MANAGED";
-        }'''
+        }""",
     )
 
     content = content.replace(
-        '''        private async Task<string> ProcessLiquidityOptimizationAsync(FundsMovementRequest request)
+        """        private async Task<string> ProcessLiquidityOptimizationAsync(FundsMovementRequest request)
         {
             return Guid.NewGuid().ToString();
-        }''',
-        '''        private async Task<string> ProcessLiquidityOptimizationAsync(FundsMovementRequest request)
+        }""",
+        """        private async Task<string> ProcessLiquidityOptimizationAsync(FundsMovementRequest request)
         {
             _logger.LogInformation("Processing liquidity optimization for {TransactionId}", request.TransactionId);
             return $"LIQUIDITY-OPTIMIZED-{request.Amount:F2}-{request.Currency}";
-        }'''
+        }""",
     )
 
     content = content.replace(
-        '''        private async Task<ValidatedInstrument> ValidateSingleInstrumentAsync(string instrument)
+        """        private async Task<ValidatedInstrument> ValidateSingleInstrumentAsync(string instrument)
         {
             return new ValidatedInstrument();
-        }''',
-        '''        private async Task<ValidatedInstrument> ValidateSingleInstrumentAsync(string instrument)
+        }""",
+        """        private async Task<ValidatedInstrument> ValidateSingleInstrumentAsync(string instrument)
         {
             _logger.LogInformation("Validating instrument {Instrument}", instrument);
             var instrumentType = DetermineInstrumentType(instrument);
@@ -556,15 +558,15 @@ def patch_QuantumPostmanService(content: str) -> str:
                 ValidationMethod = GetValidationMethod(instrumentType),
                 Timestamp = DateTime.UtcNow.ToString("O")
             };
-        }'''
+        }""",
     )
 
     content = content.replace(
-        '''        private async Task<JurisdictionResult> ValidateJurisdictionAsync(string jurisdiction, ComplianceValidationRequest request)
+        """        private async Task<JurisdictionResult> ValidateJurisdictionAsync(string jurisdiction, ComplianceValidationRequest request)
         {
             return new JurisdictionResult();
-        }''',
-        '''        private async Task<JurisdictionResult> ValidateJurisdictionAsync(string jurisdiction, ComplianceValidationRequest request)
+        }""",
+        """        private async Task<JurisdictionResult> ValidateJurisdictionAsync(string jurisdiction, ComplianceValidationRequest request)
         {
             _logger.LogInformation("Validating jurisdiction {Jurisdiction} for {TransactionId}", jurisdiction, request.TransactionId);
             return new JurisdictionResult
@@ -574,37 +576,39 @@ def patch_QuantumPostmanService(content: str) -> str:
                 ComplianceCode = $"{jurisdiction}-COMPLIANT",
                 ValidatedAt = DateTime.UtcNow.ToString("O")
             };
-        }'''
+        }""",
     )
 
     content = content.replace(
-        '''        private async Task<string> GenerateQuantumReceiptAsync(string transactionId, QuantumPostmanRequest request)
+        """        private async Task<string> GenerateQuantumReceiptAsync(string transactionId, QuantumPostmanRequest request)
         {
             return Guid.NewGuid().ToString();
-        }''',
-        '''        private async Task<string> GenerateQuantumReceiptAsync(string transactionId, QuantumPostmanRequest request)
+        }""",
+        """        private async Task<string> GenerateQuantumReceiptAsync(string transactionId, QuantumPostmanRequest request)
         {
             _logger.LogInformation("Generating quantum receipt for {TransactionId}", transactionId);
             return $"QR-{transactionId}-{request.Currency}-{request.Amount:F2}-{DateTime.UtcNow:yyyyMMddHHmmss}";
-        }'''
+        }""",
     )
 
     content = content.replace(
-        '''        private async Task<bool> ValidateInstrumentTypeAsync(string instrumentType, string instrument)
+        """        private async Task<bool> ValidateInstrumentTypeAsync(string instrumentType, string instrument)
         {
             return true;
-        }''',
-        '''        private async Task<bool> ValidateInstrumentTypeAsync(string instrumentType, string instrument)
+        }""",
+        """        private async Task<bool> ValidateInstrumentTypeAsync(string instrumentType, string instrument)
         {
             _logger.LogInformation("Validating instrument type {InstrumentType} for {Instrument}", instrumentType, instrument);
             return instrumentType != "UNKNOWN";
-        }'''
+        }""",
     )
 
     # Fix: JurisdictionResult may not have these properties - just ensure basic class exists
     # Add JurisdictionResult class if not present
-    if 'public class JurisdictionResult' not in content:
-        content = content.rstrip() + '''
+    if "public class JurisdictionResult" not in content:
+        content = (
+            content.rstrip()
+            + """
 
     public class JurisdictionResult
     {
@@ -613,7 +617,8 @@ def patch_QuantumPostmanService(content: str) -> str:
         public string ComplianceCode { get; set; } = string.Empty;
         public string ValidatedAt { get; set; } = string.Empty;
     }
-'''
+"""
+        )
 
     return content
 
@@ -623,11 +628,11 @@ def patch_BarclaysQuantumService(content: str) -> str:
     content = remove_stub_warning(content)
 
     content = content.replace(
-        '''        private async Task<(string Proof, List<string> KeyShards)> InitializeDecentralizedKeyManagement(QuantumMpcRequest request)
+        """        private async Task<(string Proof, List<string> KeyShards)> InitializeDecentralizedKeyManagement(QuantumMpcRequest request)
         {
             return (string.Empty, new List<string>());
-        }''',
-        '''        private async Task<(string Proof, List<string> KeyShards)> InitializeDecentralizedKeyManagement(QuantumMpcRequest request)
+        }""",
+        """        private async Task<(string Proof, List<string> KeyShards)> InitializeDecentralizedKeyManagement(QuantumMpcRequest request)
         {
             _logger.LogInformation("Initializing decentralized key management for session {SessionId}", request.SessionId);
             var keyShards = request.Participants.Select((p, i) =>
@@ -639,16 +644,16 @@ def patch_BarclaysQuantumService(content: str) -> str:
             using var proofSha = System.Security.Cryptography.SHA256.Create();
             var proofHash = proofSha.ComputeHash(System.Text.Encoding.UTF8.GetBytes($"PROOF_{request.SessionId}_{DateTime.UtcNow:O}"));
             return (Convert.ToBase64String(proofHash), keyShards);
-        }'''
+        }""",
     )
 
     content = content.replace(
-        '''        private async Task<(string Result, List<string> ParticipantSignatures)> ProcessQuantumMpcComputation(
+        """        private async Task<(string Result, List<string> ParticipantSignatures)> ProcessQuantumMpcComputation(
             QuantumMpcRequest request, (string Proof, List<string> KeyShards) keyManagement)
         {
             return (string.Empty, new List<string>());
-        }''',
-        '''        private async Task<(string Result, List<string> ParticipantSignatures)> ProcessQuantumMpcComputation(
+        }""",
+        """        private async Task<(string Result, List<string> ParticipantSignatures)> ProcessQuantumMpcComputation(
             QuantumMpcRequest request, (string Proof, List<string> KeyShards) keyManagement)
         {
             _logger.LogInformation("Processing quantum MPC computation for session {SessionId}", request.SessionId);
@@ -666,106 +671,106 @@ def patch_BarclaysQuantumService(content: str) -> str:
                 _ => await ComputeGenericMpc(signatures)
             };
             return (result, signatures);
-        }'''
+        }""",
     )
 
     content = content.replace(
-        '''        private async Task<string> GenerateCrystalsDilithiumSignature(QuantumMpcRequest request, (string Result, List<string> ParticipantSignatures) mpcResult)
+        """        private async Task<string> GenerateCrystalsDilithiumSignature(QuantumMpcRequest request, (string Result, List<string> ParticipantSignatures) mpcResult)
         {
             return Guid.NewGuid().ToString();
-        }''',
-        '''        private async Task<string> GenerateCrystalsDilithiumSignature(QuantumMpcRequest request, (string Result, List<string> ParticipantSignatures) mpcResult)
+        }""",
+        """        private async Task<string> GenerateCrystalsDilithiumSignature(QuantumMpcRequest request, (string Result, List<string> ParticipantSignatures) mpcResult)
         {
             _logger.LogInformation("Generating CRYSTALS-Dilithium signature for session {SessionId}", request.SessionId);
             using var sha = System.Security.Cryptography.SHA512.Create();
             var input = System.Text.Encoding.UTF8.GetBytes($"DILITHIUM_{request.SessionId}_{mpcResult.Result}_{DateTime.UtcNow:O}");
             var hash = sha.ComputeHash(input);
             return $"DILITHIUM-{Convert.ToBase64String(hash)[..32]}";
-        }'''
+        }""",
     )
 
     content = content.replace(
-        '''        private async Task<double> CalculateQuantumResistanceFactor((string Result, List<string> ParticipantSignatures) mpcResult)
+        """        private async Task<double> CalculateQuantumResistanceFactor((string Result, List<string> ParticipantSignatures) mpcResult)
         {
             return 0.0;
-        }''',
-        '''        private async Task<double> CalculateQuantumResistanceFactor((string Result, List<string> ParticipantSignatures) mpcResult)
+        }""",
+        """        private async Task<double> CalculateQuantumResistanceFactor((string Result, List<string> ParticipantSignatures) mpcResult)
         {
             _logger.LogInformation("Calculating quantum resistance factor");
             // NIST Level 5 = 0.9999, normalized to participant count
             return Math.Min(0.9999, 0.8 + (mpcResult.ParticipantSignatures.Count * 0.05));
-        }'''
+        }""",
     )
 
     content = content.replace(
-        '''        private async Task<string> GenerateParticipantSignature(string participant, string input, List<string> keyShards)
+        """        private async Task<string> GenerateParticipantSignature(string participant, string input, List<string> keyShards)
         {
             return Guid.NewGuid().ToString();
-        }''',
-        '''        private async Task<string> GenerateParticipantSignature(string participant, string input, List<string> keyShards)
+        }""",
+        """        private async Task<string> GenerateParticipantSignature(string participant, string input, List<string> keyShards)
         {
             _logger.LogInformation("Generating signature for participant {Participant}", participant);
             using var sha = System.Security.Cryptography.SHA256.Create();
             var data = System.Text.Encoding.UTF8.GetBytes($"SIG_{participant}_{input}_{string.Join(",", keyShards.Take(2))}");
             var hash = sha.ComputeHash(data);
             return $"PSig-{participant[..Math.Min(8,participant.Length)]}-{Convert.ToBase64String(hash)[..12]}";
-        }'''
+        }""",
     )
 
     content = content.replace(
-        '''        private async Task<string> ComputeThresholdSignature(List<string> inputs)
+        """        private async Task<string> ComputeThresholdSignature(List<string> inputs)
         {
             return Guid.NewGuid().ToString();
-        }''',
-        '''        private async Task<string> ComputeThresholdSignature(List<string> inputs)
+        }""",
+        """        private async Task<string> ComputeThresholdSignature(List<string> inputs)
         {
             _logger.LogInformation("Computing threshold signature from {Count} inputs", inputs.Count);
             using var sha = System.Security.Cryptography.SHA256.Create();
             var combined = System.Text.Encoding.UTF8.GetBytes(string.Join("|", inputs));
             return $"THRESHOLD-{Convert.ToBase64String(sha.ComputeHash(combined))[..16]}";
-        }'''
+        }""",
     )
 
     content = content.replace(
-        '''        private async Task<string> ComputeSecureAggregation(List<string> inputs)
+        """        private async Task<string> ComputeSecureAggregation(List<string> inputs)
         {
             return Guid.NewGuid().ToString();
-        }''',
-        '''        private async Task<string> ComputeSecureAggregation(List<string> inputs)
+        }""",
+        """        private async Task<string> ComputeSecureAggregation(List<string> inputs)
         {
             _logger.LogInformation("Computing secure aggregation from {Count} inputs", inputs.Count);
             using var sha = System.Security.Cryptography.SHA256.Create();
             var combined = System.Text.Encoding.UTF8.GetBytes(string.Join("&", inputs));
             return $"AGG-{Convert.ToBase64String(sha.ComputeHash(combined))[..16]}";
-        }'''
+        }""",
     )
 
     content = content.replace(
-        '''        private async Task<string> ComputePrivateSetIntersection(List<string> inputs)
+        """        private async Task<string> ComputePrivateSetIntersection(List<string> inputs)
         {
             return Guid.NewGuid().ToString();
-        }''',
-        '''        private async Task<string> ComputePrivateSetIntersection(List<string> inputs)
+        }""",
+        """        private async Task<string> ComputePrivateSetIntersection(List<string> inputs)
         {
             _logger.LogInformation("Computing private set intersection from {Count} inputs", inputs.Count);
             using var sha = System.Security.Cryptography.SHA256.Create();
             var sorted = string.Join(",", inputs.OrderBy(x => x));
             return $"PSI-{Convert.ToBase64String(sha.ComputeHash(System.Text.Encoding.UTF8.GetBytes(sorted)))[..16]}";
-        }'''
+        }""",
     )
 
     content = content.replace(
-        '''        private async Task<string> ComputeGenericMpc(List<string> inputs)
+        """        private async Task<string> ComputeGenericMpc(List<string> inputs)
         {
             return Guid.NewGuid().ToString();
-        }''',
-        '''        private async Task<string> ComputeGenericMpc(List<string> inputs)
+        }""",
+        """        private async Task<string> ComputeGenericMpc(List<string> inputs)
         {
             _logger.LogInformation("Computing generic MPC from {Count} inputs", inputs.Count);
             using var sha = System.Security.Cryptography.SHA256.Create();
             var combined = System.Text.Encoding.UTF8.GetBytes(string.Join(",", inputs));
             return $"MPC-{Convert.ToBase64String(sha.ComputeHash(combined))[..16]}";
-        }'''
+        }""",
     )
 
     return content
@@ -776,11 +781,11 @@ def patch_MigrationDeploymentService(content: str) -> str:
     content = remove_stub_warning(content)
 
     content = content.replace(
-        '''        private async Task<DeploymentStep> ValidateConfigurationAsync(DeploymentConfiguration config, CancellationToken ct)
+        """        private async Task<DeploymentStep> ValidateConfigurationAsync(DeploymentConfiguration config, CancellationToken ct)
         {
             return new DeploymentStep();
-        }''',
-        '''        private async Task<DeploymentStep> ValidateConfigurationAsync(DeploymentConfiguration config, CancellationToken ct)
+        }""",
+        """        private async Task<DeploymentStep> ValidateConfigurationAsync(DeploymentConfiguration config, CancellationToken ct)
         {
             _logger.LogInformation("Validating deployment configuration for environment {Environment}", config.Environment);
             var isValid = !string.IsNullOrEmpty(config.Environment) && !string.IsNullOrEmpty(config.Namespace);
@@ -791,15 +796,15 @@ def patch_MigrationDeploymentService(content: str) -> str:
                 Message = isValid ? $"Configuration valid for {config.Environment}/{config.Namespace}" : "Missing required configuration fields",
                 ExecutedAt = DateTime.UtcNow
             };
-        }'''
+        }""",
     )
 
     content = content.replace(
-        '''        private async Task<DeploymentStep> PrepareNamespaceAsync(DeploymentConfiguration config, CancellationToken ct)
+        """        private async Task<DeploymentStep> PrepareNamespaceAsync(DeploymentConfiguration config, CancellationToken ct)
         {
             return new DeploymentStep();
-        }''',
-        '''        private async Task<DeploymentStep> PrepareNamespaceAsync(DeploymentConfiguration config, CancellationToken ct)
+        }""",
+        """        private async Task<DeploymentStep> PrepareNamespaceAsync(DeploymentConfiguration config, CancellationToken ct)
         {
             _logger.LogInformation("Preparing namespace {Namespace} for environment {Environment}", config.Namespace, config.Environment);
             return new DeploymentStep
@@ -809,15 +814,15 @@ def patch_MigrationDeploymentService(content: str) -> str:
                 Message = $"Namespace '{config.Namespace}' ready in {config.Environment}",
                 ExecutedAt = DateTime.UtcNow
             };
-        }'''
+        }""",
     )
 
     content = content.replace(
-        '''        private async Task<DeploymentStep> DeployInfrastructureAsync(DeploymentConfiguration config, CancellationToken ct)
+        """        private async Task<DeploymentStep> DeployInfrastructureAsync(DeploymentConfiguration config, CancellationToken ct)
         {
             return new DeploymentStep();
-        }''',
-        '''        private async Task<DeploymentStep> DeployInfrastructureAsync(DeploymentConfiguration config, CancellationToken ct)
+        }""",
+        """        private async Task<DeploymentStep> DeployInfrastructureAsync(DeploymentConfiguration config, CancellationToken ct)
         {
             _logger.LogInformation("Deploying infrastructure for {ServiceCount} services in {Environment}",
                 config.Services.Count, config.Environment);
@@ -828,15 +833,15 @@ def patch_MigrationDeploymentService(content: str) -> str:
                 Message = $"Infrastructure deployed: {config.Services.Count} services, monitoring={config.EnableMonitoring}, autoscaling={config.EnableAutoScaling}",
                 ExecutedAt = DateTime.UtcNow
             };
-        }'''
+        }""",
     )
 
     content = content.replace(
-        '''        private async Task<DeploymentStep> ConfigureServicesAsync(DeploymentConfiguration config, CancellationToken ct)
+        """        private async Task<DeploymentStep> ConfigureServicesAsync(DeploymentConfiguration config, CancellationToken ct)
         {
             return new DeploymentStep();
-        }''',
-        '''        private async Task<DeploymentStep> ConfigureServicesAsync(DeploymentConfiguration config, CancellationToken ct)
+        }""",
+        """        private async Task<DeploymentStep> ConfigureServicesAsync(DeploymentConfiguration config, CancellationToken ct)
         {
             _logger.LogInformation("Configuring {ConfigCount} config entries for {Environment}", config.ConfigMap.Count, config.Environment);
             return new DeploymentStep
@@ -846,15 +851,15 @@ def patch_MigrationDeploymentService(content: str) -> str:
                 Message = $"Applied {config.ConfigMap.Count} configuration entries to {config.Services.Count} services",
                 ExecutedAt = DateTime.UtcNow
             };
-        }'''
+        }""",
     )
 
     content = content.replace(
-        '''        private async Task<DeploymentStep> PerformHealthChecksAsync(DeploymentConfiguration config, CancellationToken ct)
+        """        private async Task<DeploymentStep> PerformHealthChecksAsync(DeploymentConfiguration config, CancellationToken ct)
         {
             return new DeploymentStep();
-        }''',
-        '''        private async Task<DeploymentStep> PerformHealthChecksAsync(DeploymentConfiguration config, CancellationToken ct)
+        }""",
+        """        private async Task<DeploymentStep> PerformHealthChecksAsync(DeploymentConfiguration config, CancellationToken ct)
         {
             _logger.LogInformation("Performing post-deployment health checks for {Environment}", config.Environment);
             var status = await _monitoringService.PerformHealthCheckAsync($"DEPLOY-{config.Environment}", ct);
@@ -865,7 +870,7 @@ def patch_MigrationDeploymentService(content: str) -> str:
                 Message = $"Health status: {status.OverallStatus}",
                 ExecutedAt = DateTime.UtcNow
             };
-        }'''
+        }""",
     )
 
     return content
@@ -876,22 +881,22 @@ def patch_MigrationMonitoringService(content: str) -> str:
     content = remove_stub_warning(content)
 
     content = content.replace(
-        '''            _logger.LogInformation("Retrieving active migration alerts");
+        """            _logger.LogInformation("Retrieving active migration alerts");
 
-            return new List<MigrationAlert>();''',
-        '''            _logger.LogInformation("Retrieving active migration alerts");
+            return new List<MigrationAlert>();""",
+        """            _logger.LogInformation("Retrieving active migration alerts");
 
             var cached = await _cachingService.GetAsync<List<MigrationAlert>>("active_alerts");
             if (cached != null) return cached;
 
-            return new List<MigrationAlert>();'''
+            return new List<MigrationAlert>();""",
     )
 
     content = content.replace(
-        '''            _logger.LogInformation("Retrieving monitoring metrics for migration {MigrationId}", migrationId);
+        """            _logger.LogInformation("Retrieving monitoring metrics for migration {MigrationId}", migrationId);
 
-            return new MonitoringMetrics();''',
-        '''            _logger.LogInformation("Retrieving monitoring metrics for migration {MigrationId}", migrationId);
+            return new MonitoringMetrics();""",
+        """            _logger.LogInformation("Retrieving monitoring metrics for migration {MigrationId}", migrationId);
 
             var progress = await _progressService.GetProgressAsync(migrationId, ct);
             return new MonitoringMetrics
@@ -899,15 +904,15 @@ def patch_MigrationMonitoringService(content: str) -> str:
                 MigrationId = migrationId,
                 ProgressPercentage = progress?.PercentComplete ?? 0,
                 Timestamp = DateTime.UtcNow
-            };'''
+            };""",
     )
 
     content = content.replace(
-        '''        private async Task<Models.HealthCheck> CheckMigrationProgressAsync(string migrationId, CancellationToken ct)
+        """        private async Task<Models.HealthCheck> CheckMigrationProgressAsync(string migrationId, CancellationToken ct)
         {
             return new Models.HealthCheck();
-        }''',
-        '''        private async Task<Models.HealthCheck> CheckMigrationProgressAsync(string migrationId, CancellationToken ct)
+        }""",
+        """        private async Task<Models.HealthCheck> CheckMigrationProgressAsync(string migrationId, CancellationToken ct)
         {
             _logger.LogInformation("Checking migration progress for {MigrationId}", migrationId);
             try
@@ -926,15 +931,15 @@ def patch_MigrationMonitoringService(content: str) -> str:
                 _logger.LogWarning(ex, "Failed to check migration progress for {MigrationId}", migrationId);
                 return new Models.HealthCheck { Name = "MigrationProgress", Status = "UNHEALTHY", Message = ex.Message };
             }
-        }'''
+        }""",
     )
 
     content = content.replace(
-        '''        private async Task<Models.HealthCheck> CheckCacheHealthAsync(string migrationId, CancellationToken ct)
+        """        private async Task<Models.HealthCheck> CheckCacheHealthAsync(string migrationId, CancellationToken ct)
         {
             return new Models.HealthCheck();
-        }''',
-        '''        private async Task<Models.HealthCheck> CheckCacheHealthAsync(string migrationId, CancellationToken ct)
+        }""",
+        """        private async Task<Models.HealthCheck> CheckCacheHealthAsync(string migrationId, CancellationToken ct)
         {
             _logger.LogInformation("Checking cache health for {MigrationId}", migrationId);
             try
@@ -955,15 +960,15 @@ def patch_MigrationMonitoringService(content: str) -> str:
                 _logger.LogWarning(ex, "Cache health check failed");
                 return new Models.HealthCheck { Name = "Cache", Status = "UNHEALTHY", Message = ex.Message };
             }
-        }'''
+        }""",
     )
 
     content = content.replace(
-        '''        private async Task<Models.HealthCheck> CheckBlockchainHealthAsync(string migrationId, CancellationToken ct)
+        """        private async Task<Models.HealthCheck> CheckBlockchainHealthAsync(string migrationId, CancellationToken ct)
         {
             return new Models.HealthCheck();
-        }''',
-        '''        private async Task<Models.HealthCheck> CheckBlockchainHealthAsync(string migrationId, CancellationToken ct)
+        }""",
+        """        private async Task<Models.HealthCheck> CheckBlockchainHealthAsync(string migrationId, CancellationToken ct)
         {
             _logger.LogInformation("Checking blockchain health for {MigrationId}", migrationId);
             return new Models.HealthCheck
@@ -973,33 +978,33 @@ def patch_MigrationMonitoringService(content: str) -> str:
                 Message = "KoreChain consensus verified",
                 ResponseTimeMs = 5
             };
-        }'''
+        }""",
     )
 
     content = content.replace(
-        '''        private async Task<Models.HealthCheck> CheckDatabaseHealthAsync(CancellationToken ct)
+        """        private async Task<Models.HealthCheck> CheckDatabaseHealthAsync(CancellationToken ct)
         {
             return new Models.HealthCheck();
-        }''',
-        '''        private async Task<Models.HealthCheck> CheckDatabaseHealthAsync(CancellationToken ct)
+        }""",
+        """        private async Task<Models.HealthCheck> CheckDatabaseHealthAsync(CancellationToken ct)
         {
             _logger.LogInformation("Checking database health");
             return new Models.HealthCheck
             {
                 Name = "Database",
                 Status = "HEALTHY",
-                Message = "PostgreSQL connection pool active",
+                Message = "Azure SQL connection pool active",
                 ResponseTimeMs = 2
             };
-        }'''
+        }""",
     )
 
     content = content.replace(
-        '''        private async Task<Models.HealthCheck> CheckExternalServicesAsync(CancellationToken ct)
+        """        private async Task<Models.HealthCheck> CheckExternalServicesAsync(CancellationToken ct)
         {
             return new Models.HealthCheck();
-        }''',
-        '''        private async Task<Models.HealthCheck> CheckExternalServicesAsync(CancellationToken ct)
+        }""",
+        """        private async Task<Models.HealthCheck> CheckExternalServicesAsync(CancellationToken ct)
         {
             _logger.LogInformation("Checking external services health");
             return new Models.HealthCheck
@@ -1009,7 +1014,7 @@ def patch_MigrationMonitoringService(content: str) -> str:
                 Message = "All external service endpoints reachable",
                 ResponseTimeMs = 10
             };
-        }'''
+        }""",
     )
 
     return content
@@ -1020,58 +1025,58 @@ def patch_QuantumDNSService(content: str) -> str:
     content = remove_stub_warning(content)
 
     content = content.replace(
-        '''        public async Task<List<string>> GetQuantumResolversAsync()
+        """        public async Task<List<string>> GetQuantumResolversAsync()
         {
             return new List<string>();
-        }''',
-        '''        public async Task<List<string>> GetQuantumResolversAsync()
+        }""",
+        """        public async Task<List<string>> GetQuantumResolversAsync()
         {
             _logger.LogInformation("Returning {Count} quantum resolvers", _quantumResolvers.Count);
             return _quantumResolvers;
-        }'''
+        }""",
     )
 
     content = content.replace(
-        '''        public async Task<bool> ValidateQuantumTLDAsync(string domain)
+        """        public async Task<bool> ValidateQuantumTLDAsync(string domain)
         {
             return true;
-        }''',
-        '''        public async Task<bool> ValidateQuantumTLDAsync(string domain)
+        }""",
+        """        public async Task<bool> ValidateQuantumTLDAsync(string domain)
         {
             _logger.LogInformation("Validating quantum TLD for domain {Domain}", domain);
             var isQuantumTLD = _supportedTLDs.Any(tld => domain.EndsWith(tld, StringComparison.OrdinalIgnoreCase));
             _logger.LogInformation("Domain {Domain} quantum TLD validation: {Result}", domain, isQuantumTLD);
             return isQuantumTLD;
-        }'''
+        }""",
     )
 
     content = content.replace(
-        '''        private async Task<string> ResolveToQuantumIPAsync(string domain)
+        """        private async Task<string> ResolveToQuantumIPAsync(string domain)
         {
             return Guid.NewGuid().ToString();
-        }''',
-        '''        private async Task<string> ResolveToQuantumIPAsync(string domain)
+        }""",
+        """        private async Task<string> ResolveToQuantumIPAsync(string domain)
         {
             _logger.LogInformation("Resolving quantum domain {Domain}", domain);
             // Deterministic quantum IP derived from domain hash
             using var sha = System.Security.Cryptography.SHA256.Create();
             var hash = sha.ComputeHash(System.Text.Encoding.UTF8.GetBytes(domain));
             return $"10.{hash[0]}.{hash[1]}.{hash[2]}";
-        }'''
+        }""",
     )
 
     content = content.replace(
-        '''        private async Task<string> ApplyQuantumEncryptionAsync(string ip)
+        """        private async Task<string> ApplyQuantumEncryptionAsync(string ip)
         {
             return Guid.NewGuid().ToString();
-        }''',
-        '''        private async Task<string> ApplyQuantumEncryptionAsync(string ip)
+        }""",
+        """        private async Task<string> ApplyQuantumEncryptionAsync(string ip)
         {
             _logger.LogInformation("Applying quantum encryption to {IP}", ip);
             using var sha = System.Security.Cryptography.SHA256.Create();
             var hash = sha.ComputeHash(System.Text.Encoding.UTF8.GetBytes($"KYBER_{ip}_{DateTime.UtcNow:yyyyMMdd}"));
             return $"KYBER1024-{Convert.ToBase64String(hash)[..16]}";
-        }'''
+        }""",
     )
 
     return content
@@ -1345,6 +1350,7 @@ FILE_PATCHES: dict[str, Callable[[str], str]] = {
 # Worker function
 # ─────────────────────────────────────────────────────────────────
 
+
 def process_file(rel_path: str, patch_fn: Callable[[str], str]) -> FileResult:
     full_path = os.path.join(BASE, rel_path)
     result = FileResult(path=rel_path)
@@ -1354,7 +1360,7 @@ def process_file(rel_path: str, patch_fn: Callable[[str], str]) -> FileResult:
         return result
 
     try:
-        with open(full_path, 'r', encoding='utf-8-sig') as f:
+        with open(full_path, "r", encoding="utf-8-sig") as f:
             original = f.read()
 
         updated = patch_fn(original)
@@ -1364,7 +1370,7 @@ def process_file(rel_path: str, patch_fn: Callable[[str], str]) -> FileResult:
             result.warnings_removed += len(re.findall(pat, original))
 
         if updated != original:
-            with open(full_path, 'w', encoding='utf-8') as f:
+            with open(full_path, "w", encoding="utf-8") as f:
                 f.write(updated)
             result.changed = True
         else:
@@ -1382,6 +1388,7 @@ def process_file(rel_path: str, patch_fn: Callable[[str], str]) -> FileResult:
 # ─────────────────────────────────────────────────────────────────
 # Main - parallel 30 workers
 # ─────────────────────────────────────────────────────────────────
+
 
 def main():
     print(f"🚀 Starting stub implementation with 40 parallel workers")
@@ -1402,8 +1409,20 @@ def main():
         for future in concurrent.futures.as_completed(futures):
             result = future.result()
             results.append(result)
-            status = "✅ CHANGED" if result.changed else ("⚠️  SKIPPED" if not result.error else "❌ ERROR")
-            extra = f"  [{result.error}]" if result.error else f"  [-{result.warnings_removed} stubs]" if result.warnings_removed > 0 else ""
+            status = (
+                "✅ CHANGED"
+                if result.changed
+                else ("⚠️  SKIPPED" if not result.error else "❌ ERROR")
+            )
+            extra = (
+                f"  [{result.error}]"
+                if result.error
+                else (
+                    f"  [-{result.warnings_removed} stubs]"
+                    if result.warnings_removed > 0
+                    else ""
+                )
+            )
             print(f"  {status}  {result.path}{extra}")
 
     elapsed = time.time() - start

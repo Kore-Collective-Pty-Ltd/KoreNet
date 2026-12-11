@@ -1,3 +1,6 @@
+# W20-BOOL truthNote: STAMPED_SEALED/STAMPED_AND_SEALED/STAMPED & SEALED
+# literals renamed to SELF_SEALED / SELF-SEALED (LOCAL) - the seal is a
+# locally computed synthetic hash, not bank/authority stamp evidence.
 # -*- coding: utf-8 -*-
 #!/usr/bin/env python3
 """
@@ -114,7 +117,7 @@ def sovereign_authority_seal(account_masked: str, kore_id: str) -> Dict[str, Any
         "threshold": "2-of-2",
         "seal_hash": seal_hash,
         "timestamp": ts,
-        "status": "STAMPED_AND_SEALED",
+        "status": "SELF_SEALED",
         "lickVersion": "V6",
         "quantumHandshake": "QU.E.S.T-v1.0.0",
     }
@@ -139,7 +142,7 @@ def format_pop_txt(data: Dict[str, Any], seal: Dict[str, Any]) -> str:
         f"Bank Stamp    : {data.get('bankStamp', '')}",
         f"Issued At     : {data.get('issuedAt', '')}",
         "-" * 78,
-        "SOVEREIGN STACK - STAMPED AND SEALED",
+        "SOVEREIGN STACK - SELF-SEALED (LOCAL)",
         f"Seal ID       : {seal.get('seal_id', '')}",
         f"Seal Hash     : {seal.get('seal_hash', '')[:64]}...",
         f"API Seal      : {api_seal}",
@@ -170,7 +173,7 @@ def format_statement_txt(data: Dict[str, Any], seal: Dict[str, Any]) -> str:
         f"KoreID        : {data.get('koreId', '')}",
         f"UETR          : {data.get('uetr', '')}",
         "-" * 78,
-        "SOVEREIGN STACK - STAMPED AND SEALED",
+        "SOVEREIGN STACK - SELF-SEALED (LOCAL)",
         f"Seal ID       : {seal.get('seal_id', '')}",
         f"Seal Hash     : {seal.get('seal_hash', '')[:64]}...",
         f"API Seal      : {api_seal}",
@@ -228,8 +231,8 @@ def persist_evidence(
 
     pop_json_name = f"FNB_POP_BANKBRIDGE_{ts_slug}.json"
     stx_json_name = f"FNB_STATEMENT_BANKBRIDGE_{ts_slug}.json"
-    pop_txt_name = f"FNB_POP_STAMPED_SEALED_{ts_slug}.txt"
-    stx_txt_name = f"FNB_STATEMENT_STAMPED_SEALED_{ts_slug}.txt"
+    pop_txt_name = f"FNB_POP_SELF_SEALED_{ts_slug}.txt"
+    stx_txt_name = f"FNB_STATEMENT_SELF_SEALED_{ts_slug}.txt"
     seal_name = f"SOVEREIGN_AUTHORITY_SEAL_{ts_slug}.json"
     summary_name = f"BANK_RETRIEVAL_SUMMARY_{ts_slug}.json"
 
