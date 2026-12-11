@@ -1,3 +1,4 @@
+import { fleetMcpUrls } from './fleetBindings';
 /**
  * KoreNet Sovereign Intelligence — MCP gateway (ChatGPT plugin surface)
  *
@@ -437,16 +438,6 @@ function questConfigured(): boolean {
 // driven directly at their cluster-local /mcp endpoints — initialize, send
 // notifications/initialized, call, done. One short-lived session per call.
 // ---------------------------------------------------------------------------
-
-function fleetMcpUrls(server: string): string[] {
-  const envKey = `FLEET_MCP_${server.toUpperCase().replace(/-/g, '_')}_URL`;
-  const urls = [
-    process.env[envKey],
-    `http://mcp-${server}.korenet-copilot.svc.cluster.local:8080/mcp`,
-    `http://mcp-${server}.default.svc.cluster.local:8080/mcp`,
-  ];
-  return urls.filter((u): u is string => Boolean(u)).map(u => u.replace(/\/+$/, ''));
-}
 
 function fleetMcpUrl(server: string): string {
   return fleetMcpUrls(server)[0];
