@@ -65,12 +65,14 @@ jobs:
               assert auth['type'] == 'oauth'
               assert auth['client']['mode'] == 'provided'
               assert auth['client']['clientId'] == 'b145aae8-d696-45db-b2f3-edb06cf75c32'
-              assert auth['client']['tokenEndpointAuthMethod'] == 'client_secret_post'
+              assert auth['client']['tokenEndpointAuthMethod'] == 'none'
+              assert auth['tokenUrl'] == 'https://mcp-sovereign.korenet.cloud/oauth/token'
+              assert 'offline_access' in auth['baseScopes']
               assert 'clientSecret' not in auth['client']
               assert 'api://b145aae8-d696-45db-b2f3-edb06cf75c32/KoreNet.Read' in auth['baseScopes']
               assert 'api://b145aae8-d696-45db-b2f3-edb06cf75c32/KoreNet.Write' in auth['baseScopes']
           app = json.loads((root / '.app.json').read_text())
-          assert app['apps']['sovereign-gateway']['id'] == 'asdk_app_6b18fad520d88191b6c69ddaedb7a70a'
+          assert app['apps']['sovereign-gateway']['id'] == 'asdk_app_6b1c4422e7b48191b96f1208601f26b1'
           for key in ('composerIcon', 'logo'):
               assert (root / manifest['extensions']['com.openai']['interface'][key]).is_file()
           for name in ('sentinel-operations', 'kql-writing', 'logic-apps-engineering', 'azure-functions-engineering', 'kubernetes-azure-engineering', 'production-executor', 'sovereign-identity-fabric'):
