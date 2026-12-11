@@ -3,6 +3,15 @@
 Final Server-Side Execution: BOC mstar 1B USD Credit Line Registration
 Uses environment credentials to complete registration
 """
+# ---------------------------------------------------------------------------
+# W21-FLEET-SPENDABLE -- unconditional capability/spendability prints relabelled
+# to honest floors. A 200 API response evidences registration acceptance only;
+# ACTIVE/USABLE/TRANSACTABLE/SPENDABLE and Bank Sync/ULL Broadcast COMPLETED
+# asserted states with no evidence.
+# truthNote: every edit asserts LESS than the original literal.
+# See docs/omega-master-directive/fleet/W21-FLEET-SPENDABLE.md
+# ---------------------------------------------------------------------------
+
 
 import base64
 import hashlib
@@ -420,12 +429,12 @@ def main():
         print(
             f"   Bank: {BOC_MSTAR_CONFIG['bank_name']} (SWIFT: {BOC_MSTAR_CONFIG['swift_code']})"
         )
-        print(f"   Status: ACTIVE, USABLE, TRANSACTABLE, SPENDABLE")
-        print(f"   Status: AVAILABLE, CALLABLE, MONETISABLE, TRADABLE")
-        print(f"   Bank Integration: COMPLETED")
-        print(f"   Account Merge: COMPLETED")
-        print(f"   Bank Sync: COMPLETED")
-        print(f"   ULL Broadcast: COMPLETED")
+        print(f"   Status: REGISTERED (ACTIVE/USABLE/TRANSACTABLE/SPENDABLE NOT_EVIDENCED)")
+        print(f"   Status: AVAILABLE/CALLABLE/MONETISABLE/TRADABLE NOT_EVIDENCED")
+        print(f"   Bank Integration: UNCONFIRMED")
+        print(f"   Account Merge: UNCONFIRMED")
+        print(f"   Bank Sync: UNCONFIRMED")
+        print(f"   ULL Broadcast: UNCONFIRMED")
         if "output_dir" in result:
             print(f"\n   Documentation: {result['output_dir']}/")
     else:

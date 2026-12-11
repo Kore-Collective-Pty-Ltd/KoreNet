@@ -16,6 +16,7 @@ import sys as _sys
 _shared = _os.path.join(_os.path.dirname(__file__), "..", "shared")
 if _shared not in _sys.path:
     _sys.path.insert(0, _shared)
+import truth_panel  # noqa: E402
 from ai_chat_popout import register as register_ai_chat_popout  # noqa: E402
 
 from korenet_auth import register_auth  # noqa: E402
@@ -172,25 +173,35 @@ tr:hover td{background:#0a0f1a}
   <a href="https://bank.korenet.cloud" target="_blank">Bank Rails</a>
 </div>
 <div class="main">
-<div style="background:linear-gradient(90deg,#ff6b35,#ffd700,#a78bfa,#00d4ff,#00ff88,#ff6b35);height:3px;border-radius:2px;margin-bottom:16px;animation:pulse 3s ease-in-out infinite"></div>
-<div class="stats-row">
-<div class="stat-card"><div class="label">Total Facilities</div><div class="value orange" id="od-total-facilities">&mdash;</div><div class="sub" id="od-active-facilities">live</div></div>
-<div class="stat-card"><div class="label">Total Exposure</div><div class="value gold" id="od-total-exposure">&mdash;</div><div class="sub">Approved limits</div></div>
-<div class="stat-card"><div class="label">Drawn Amount</div><div class="value orange" id="od-drawn">&mdash;</div><div class="sub">Currently utilised</div></div>
-<div class="stat-card"><div class="label">Available</div><div class="value green" id="od-available">&mdash;</div><div class="sub">Undrawn headroom</div></div>
-<div class="stat-card"><div class="label">Utilization Rate</div><div class="value gold" id="od-util">&mdash;</div><div class="sub">Drawn / limit</div></div>
-<div class="stat-card"><div class="label">Pending Drawdowns</div><div class="value orange" id="od-pending">&mdash;</div><div class="sub">Awaiting release</div></div>
-<div class="stat-card"><div class="label">Governor Holds</div><div class="value cyan" id="od-holds">&mdash;</div><div class="sub">Pending governor auth</div></div>
-<div class="stat-card"><div class="label">Provisions</div><div class="value orange" id="od-provisions">&mdash;</div><div class="sub">Credit-loss provisions</div></div>
+
+<div style="max-width:960px;margin:0 auto">
+  <div style="display:flex;align-items:center;gap:10px;margin-bottom:16px">
+    <h1 style="margin:0;font-size:22px;color:#e6edf3">overdraft-dashboard — dashboard</h1>
+    <span style="display:inline-block;padding:2px 10px;border-radius:10px;font-size:11px;font-weight:700;letter-spacing:.06em;background:rgba(217,119,6,.15);color:#d97706;border:1px solid #d9770655">UNVERIFIED</span>
+  </div>
+  <div style="background:#141b2d;border:1px solid #2a3550;border-left:4px solid #d97706;
+              border-radius:8px;padding:16px 18px;color:#cbd5e1;font-size:13px;line-height:1.6">
+    <p style="margin:0 0 8px 0"><strong style="color:#fbbf24">State: unverified
+    — blocked: wired telemetry source.</strong></p>
+    <p style="margin:0">No wired telemetry source is wired to this view. Nothing on this page asserts live operational state. Any previously displayed metrics, uptime figures, status badges, volumes, or connectivity indicators were static placeholders and have been removed as non-evidential.</p>
+  </div>
+  <div style="margin-top:18px"><h2 style="font-size:14px;color:#e6edf3">Real endpoints exposed by this service</h2><table style="width:100%;border-collapse:collapse;margin-top:12px"><thead><tr><th style="text-align:left;font-size:11px;color:#6b7280;padding:4px 6px;border-bottom:1px solid #273045">Endpoint</th><th style="text-align:left;font-size:11px;color:#6b7280;padding:4px 6px;border-bottom:1px solid #273045">Description</th></tr></thead><tbody><tr><td style="font-family:monospace;font-size:11px;color:#8ab4f8">/api/overdraft/overview</td><td style="font-size:11px;color:#9aa4b2">live service endpoint</td></tr>
+<tr><td style="font-family:monospace;font-size:11px;color:#8ab4f8">/api/overdraft/facilities</td><td style="font-size:11px;color:#9aa4b2">live service endpoint</td></tr>
+<tr><td style="font-family:monospace;font-size:11px;color:#8ab4f8">/api/overdraft/drawdowns</td><td style="font-size:11px;color:#9aa4b2">live service endpoint</td></tr>
+<tr><td style="font-family:monospace;font-size:11px;color:#8ab4f8">/api/overdraft/releases</td><td style="font-size:11px;color:#9aa4b2">live service endpoint</td></tr>
+<tr><td style="font-family:monospace;font-size:11px;color:#8ab4f8">/api/overdraft/extensions</td><td style="font-size:11px;color:#9aa4b2">live service endpoint</td></tr>
+<tr><td style="font-family:monospace;font-size:11px;color:#8ab4f8">/api/overdraft/courtesy</td><td style="font-size:11px;color:#9aa4b2">live service endpoint</td></tr>
+<tr><td style="font-family:monospace;font-size:11px;color:#8ab4f8">/api/overdraft/limits</td><td style="font-size:11px;color:#9aa4b2">live service endpoint</td></tr>
+<tr><td style="font-family:monospace;font-size:11px;color:#8ab4f8">/api/overdraft/credit-risk</td><td style="font-size:11px;color:#9aa4b2">live service endpoint</td></tr>
+<tr><td style="font-family:monospace;font-size:11px;color:#8ab4f8">/api/overdraft/utilization</td><td style="font-size:11px;color:#9aa4b2">live service endpoint</td></tr>
+<tr><td style="font-family:monospace;font-size:11px;color:#8ab4f8">/api/overdraft/provisions</td><td style="font-size:11px;color:#9aa4b2">live service endpoint</td></tr>
+<tr><td style="font-family:monospace;font-size:11px;color:#8ab4f8">/api/overdraft/audit</td><td style="font-size:11px;color:#9aa4b2">live service endpoint</td></tr>
+<tr><td style="font-family:monospace;font-size:11px;color:#8ab4f8">/health</td><td style="font-size:11px;color:#9aa4b2">live service endpoint</td></tr>
+<tr><td style="font-family:monospace;font-size:11px;color:#8ab4f8">/health/ready</td><td style="font-size:11px;color:#9aa4b2">live service endpoint</td></tr></tbody></table></div>
+  <div style="margin-top:18px;font-size:11px;color:#6b7280">
+    Service: overdraft-dashboard · Rendered 2026-11-22 17:37:30 UTC
+  </div>
 </div>
-<div class="grid"><div class="card" style="grid-column:1/-1">
-<h2>Overdraft Facilities <span class="badge badge-live" id="od-source">Live</span></h2>
-<div id="od-facilities-body" style="overflow-x:auto">Loading live facilities&hellip;</div>
-</div></div>
-<div class="grid"><div class="card" style="grid-column:1/-1">
-<h2>Data Integrity</h2>
-<div style="font-size:12px;color:#8b949e;line-height:1.7">All overdraft figures on this hub are read live (read-only) from the KoreNet overdraft store (PostgreSQL, shared with the CRM schema). Where no live source is connected, fields show an em-dash and an explicit &quot;no live data source&quot; note &mdash; fabricated figures are never shown. Empty tables mean no records have been created yet.</div>
-</div></div>
 </div>
 </div>
 
@@ -590,19 +601,12 @@ def od_page_audit():
 
 @app.route("/health")
 def health():
-    return jsonify(
-        {
-            "status": "healthy",
-            "service": "overdraft-dashboard",
-            "version": "7.7.8",
-            "tier": "sovereign-production",
-        }
-    )
+    return jsonify(truth_panel.process_health('overdraft-dashboard'))
 
 
 @app.route("/health/ready")
 def ready():
-    return jsonify({"status": "ready", "service": "overdraft-dashboard"})
+    return jsonify({"status": "ready", "service": 'overdraft-dashboard', "scope": "process_only", "checks": {}, "blocked": None})
 
 
 @app.before_request

@@ -1,0 +1,52 @@
+replicaCount: 2
+image:
+  digest: sha256:b6c6c07dc6b51df6882c7f3af04cf3f48b3eb40fcd4ff7edf96d390e7333a3a1
+bank:
+  slug: eml-mutual
+  code: EMLG
+  name: EML Mutual Bank
+  swiftBic: EMLMZAJJ
+  sarbLicense: SARB/PA/BL/2026/043394F77434
+  tier: standard
+shadowMode:
+  enabled: true
+auth:
+  authority: https://login.microsoftonline.com/c44685be-fd01-4433-a3b6-c46d3e11b82c/v2.0
+  audience: api://korenet-edge
+serviceAccount:
+  annotations:
+    azure.workload.identity/client-id: 25c6c87e-eda8-409f-b08a-94c05760d0ee
+bankServer:
+  replicas: 2
+  workloadIdentityClientId: 88112004-9fd0-4350-add7-3f4f54256eea
+  image:
+    digest: sha256:bc8b8cc4efbd9300b98463cee7adef82577e2fddad169b6a9ed228b23049830b
+  apiTokenSecret: eml-mutual-bank-api-token
+  serviceBusNamespaceFqdn: korenet-servicebus.servicebus.windows.net
+bankAgent:
+  replicas: 2
+  image:
+    digest: sha256:d57cd75b61e3a8a470c20a90e28b9a45deb17124968b4b512de05172690c7f8d
+  ingestorSecret: edge-gateway-secrets
+  ingestorSecretKey: webhook-secret
+  serviceBusConnectionSecret: edge-gateway-secrets
+  serviceBusConnectionSecretKey: serviceBusConnection
+gateway:
+  replicas: 2
+  serviceType: ClusterIP
+  image:
+    digest: sha256:f71ac4f113fca1a96597e774865b604ec37b02fff9d86afc7399148f577698b7
+database:
+  host: sql-sa-bank-observers-prod.database.windows.net
+  port: 1433
+  name: edge_ledger_eml_mutual
+  username: edge-eml-mutual-observer
+  encrypt: 'true'
+ingress:
+  enabled: false
+  mtls:
+    clientCaSecret: eml-mutual-client-ca
+  tls:
+  - secretName: eml-mutual-edge-tls
+    hosts:
+    - emlmutual.edge.korenet.cloud

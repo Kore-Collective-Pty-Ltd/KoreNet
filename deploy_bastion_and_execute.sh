@@ -48,6 +48,17 @@ echo "Step 2: Copying transfer execution script to bastion pod..."
 # Get bryan-maiden LICK key
 BRYAN_LICK_KEY=$(az keyvault secret show --vault-name koreconfigsa --name bryan-maiden-lick-key --query value -o tsv)
 
+# W26 credential scrub: JWT signing secret comes from Key Vault / env —
+# never a literal. Fail closed when unavailable.
+JWT_SECRET="${KORENET_JWT_SECRET:-}"
+if [ -z "$JWT_SECRET" ]; then
+  JWT_SECRET=$(az keyvault secret show --vault-name koreconfigsa --name jwt-secret --query value -o tsv 2>/dev/null || true)
+fi
+if [ -z "$JWT_SECRET" ]; then
+  echo "ERROR: jwt-secret not found in Azure Key Vault and KORENET_JWT_SECRET env var unset. No literal fallback permitted (W26)." >&2
+  exit 1
+fi
+
 # Create execution script
 cat > execute_transfers_internal.py << PYTHON_EOF
 #!/usr/bin/env python3
@@ -61,7 +72,7 @@ from datetime import datetime, timedelta, timezone
 import jwt
 
 BRYAN_LICK_KEY = "${BRYAN_LICK_KEY}"
-JWT_SECRET = "KoreNet-Enterprise-JWT-Secret-Key-2024-Production-Grade"
+JWT_SECRET = "${JWT_SECRET}"
 
 def generate_jwt():
     payload = {

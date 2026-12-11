@@ -357,13 +357,17 @@ def _mock_requests_post(
             )
 
         if "/posting/force-local" in url_str:
+            # W22-CAPABILITY: honest defaults — the fixture must not fabricate
+            # rail/ledger evidence. Mirrors the remediated endpoint posture
+            # (local completion only, no posting/spendable confirmation).
             return _MockHTTPResponse(
                 {
                     "posting_id": f"PST-{uuid.uuid4().hex[:8].upper()}",
-                    "status": "POSTED",
-                    "apo_state": "SPENDABLE",
-                    "debit_confirmed": True,
-                    "credit_confirmed": True,
+                    "status": "COMPLETED_LOCAL",
+                    "postingStatus": "NOT_EVIDENCED",
+                    "apo_state": "UNCONFIRMED",
+                    "debit_confirmed": False,
+                    "credit_confirmed": False,
                 }
             )
 

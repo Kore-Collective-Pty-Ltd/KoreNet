@@ -4,7 +4,7 @@ using System.Threading;
 using System.Threading.Tasks;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
-using Sentinel.Inbound.Module.Data;
+using Fabric.Data.Data;
 using Sentinel.Inbound.Module.Data.Entities;
 using System.Security.Cryptography;
 
@@ -68,13 +68,13 @@ public class EnforcementDecision
 public class LiveFireEnforcementService : ILiveFireEnforcementService
 {
     private readonly ILogger<LiveFireEnforcementService> _logger;
-    private readonly SentinelInboundDbContext _dbContext;
+    private readonly FabricDbContext _dbContext;
     private LiveFireState _state;
     private readonly object _lock = new();
 
     public LiveFireEnforcementService(
         ILogger<LiveFireEnforcementService> logger,
-        SentinelInboundDbContext dbContext)
+        FabricDbContext dbContext)
     {
         _logger = logger;
         _dbContext = dbContext;
@@ -193,7 +193,7 @@ public class LiveFireEnforcementService : ILiveFireEnforcementService
             CreatedAtUtc = DateTime.UtcNow
         };
 
-        _dbContext.LiveFireActions.Add(entity);
+        _dbContext.SentinelLiveFireActions.Add(entity);
         await _dbContext.SaveChangesAsync(ct);
 
         var logLevel = wasEnforced ? LogLevel.Warning : LogLevel.Information;
@@ -207,8 +207,8 @@ public class LiveFireEnforcementService : ILiveFireEnforcementService
     {
         try
         {
-            var total = await _dbContext.LiveFireActions.CountAsync(ct);
-            var enforced = await _dbContext.LiveFireActions.CountAsync(a => a.WasEnforced, ct);
+            var total = await _dbContext.SentinelLiveFireActions.CountAsync(ct);
+            var enforced = await _dbContext.SentinelLiveFireActions.CountAsync(a => a.WasEnforced, ct);
             return (total, enforced, total - enforced);
         }
         catch
@@ -251,7 +251,7 @@ public class LiveFireEnforcementService : ILiveFireEnforcementService
                 UpdatedAtUtc = DateTime.UtcNow
             };
 
-            var existing = await _dbContext.LiveFireStates.FindAsync(new object[] { 1L }, ct);
+            var existing = await _dbContext.SentinelLiveFireStates.FindAsync(new object[] { 1L }, ct);
             if (existing != null)
             {
                 existing.StateJson = entity.StateJson;
@@ -259,7 +259,7 @@ public class LiveFireEnforcementService : ILiveFireEnforcementService
             }
             else
             {
-                _dbContext.LiveFireStates.Add(entity);
+                _dbContext.SentinelLiveFireStates.Add(entity);
             }
 
             await _dbContext.SaveChangesAsync(ct);

@@ -1,16 +1,17 @@
 FROM mcr.microsoft.com/dotnet/sdk:10.0 AS build
 WORKDIR /src
 
-COPY ["OmniView.Core/OmniView.Core.csproj", "OmniView.Core/"]
-COPY ["OmniView.Ingestion/OmniView.Ingestion.csproj", "OmniView.Ingestion/"]
-COPY ["OmniView.Reporting/OmniView.Reporting.csproj", "OmniView.Reporting/"]
-COPY ["OmniView.Service/OmniView.Service.csproj", "OmniView.Service/"]
+COPY ["OmniView/OmniView.Core/OmniView.Core.csproj", "OmniView/OmniView.Core/"]
+COPY ["OmniView/OmniView.Ingestion/OmniView.Ingestion.csproj", "OmniView/OmniView.Ingestion/"]
+COPY ["OmniView/OmniView.Reporting/OmniView.Reporting.csproj", "OmniView/OmniView.Reporting/"]
+COPY ["OmniView/OmniView.Service/OmniView.Service.csproj", "OmniView/OmniView.Service/"]
+COPY ["KoreNet.Common/KoreNet.Common.csproj", "KoreNet.Common/"]
 
-RUN dotnet restore "OmniView.Service/OmniView.Service.csproj"
+RUN dotnet restore "OmniView/OmniView.Service/OmniView.Service.csproj"
 
 COPY . .
 
-WORKDIR "/src/OmniView.Service"
+WORKDIR "/src/OmniView/OmniView.Service"
 RUN dotnet build "OmniView.Service.csproj" -c Release -o /app/build
 
 FROM build AS publish
@@ -28,10 +29,10 @@ RUN apt-get update && apt-get install -y \
 RUN python3 -m venv /opt/venv
 ENV PATH="/opt/venv/bin:$PATH"
 
-COPY python_helpers/requirements.txt /app/python_helpers/
+COPY OmniView/python_helpers/requirements.txt /app/python_helpers/
 RUN pip install --no-cache-dir -r /app/python_helpers/requirements.txt
 
-COPY python_helpers/ /app/python_helpers/
+COPY OmniView/python_helpers/ /app/python_helpers/
 
 RUN mkdir -p /data/omniview/reports /data/omniview/exports /data/omniview/logs
 

@@ -79,6 +79,9 @@ the full quorum + escrow path is required.
       (`POF-CERT-INV-4ONE7-NPO-FOUNDATION-001-20260406`) and the "Infinity
       Sovereign Collateral" classification — confirm directly with Investec,
       not from the PDF alone.
+      *(mandatory: independent counterparty verification at this amount band —
+      no automated check can substitute for bank-direct confirmation; role:
+      treasury operator; resume automation: none below the escrow path.)*
 - [ ] KYC/AML clearance + sanctions screening on source and destination.
 - [ ] Treasury balance reservation on the source vault ("Escrow-Pending").
 - [ ] Board / treasury sign-off recorded.
@@ -147,8 +150,11 @@ runbooks_execute({
 
 - If the bank rejects or there is no posting within 24h: cancel the escrow
   release, unreserve source funds, raise an incident, notify Compliance +
-  Executive. Do **not** mark funds visible/spendable until both bank credit
-  confirmation **and** multisig release complete.
+  Executive. *(automation-gap: monitor-timeout auto-incident + Teams routing —
+  blocked on wiring the bank-credit monitor's timeout event to the incident
+  workflow; until then the operator raises the incident. Escalates only this
+  transfer, not the corridor.)* Do **not** mark funds visible/spendable until
+  both bank credit confirmation **and** multisig release complete.
 
 ## 11. Constraint note
 

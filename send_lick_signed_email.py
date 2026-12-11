@@ -17,7 +17,7 @@ import glob
 from datetime import datetime
 
 # LICK HMAC Key (from notes - general auth key)
-LICK_HMAC_KEY = "GENERAL_BENJII_LICK_AUTH_2025"
+LICK_HMAC_KEY = os.environ["KORE_LICK_HMAC_KEY"]
 
 print("=" * 80)
 print("LICK-SIGNED EMAIL TRANSMISSION")
@@ -55,7 +55,7 @@ lick_signature = hmac.new(
 print(f"\n🔐 LICK Authentication:")
 print(f"   Timestamp: {timestamp}")
 print(f"   Signature: {lick_signature[:32]}...")
-print(f"   Auth Key: GENERAL_BENJII_LICK_AUTH_2025")
+print(f"   Auth Key: ${KORE_LICK_HMAC_KEY}")
 
 # Create email message
 msg = MIMEMultipart()
@@ -65,7 +65,7 @@ msg["Cc"] = ", ".join(email_content["cc"])
 msg["Subject"] = email_content["subject"]
 msg["X-LICK-Timestamp"] = str(timestamp)
 msg["X-LICK-Signature"] = lick_signature
-msg["X-LICK-Auth"] = "GENERAL_BENJII_LICK_AUTH_2025"
+msg["X-LICK-Auth"] = os.environ["KORE_LICK_HMAC_KEY"]
 msg["Message-ID"] = f"<LICK-{lick_signature[:16]}@investec.com>"
 
 # Add body

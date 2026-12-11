@@ -59,6 +59,12 @@ The operator or runbook system should capture fresh live state immediately befor
 ## Expected Live Fix Shape
 
 The operator should remove only the drifted env entries that are not present in the current intended manifest:
+*(mandatory: production env mutation on live deployment — governed
+state-change requiring the satisfied confirmation gate; role: approved
+operator via `runbooks_execute`; resume automation: this handoff is
+itself a gap — automation-gap: execute via the runbook executor path
+when `runbooks_execute` is available in the session — blocked on
+tool availability per §Session Limitation.)*
 
 - extra `KORENET_ADMIN_PASSWORD` from secret `korenet-secrets`
 - extra duplicate `KORENET_SIGNING_KEY` from secret `kore-security-secrets`, key `ENCRYPTION_KEY`

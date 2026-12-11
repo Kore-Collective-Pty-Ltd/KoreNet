@@ -1,0 +1,37 @@
+{
+  "envelope": {
+    "version": 1,
+    "algorithm": "RS256",
+    "authorityId": "bryan-maiden",
+    "authorityRole": "sovereign-signer",
+    "sourceChannel": "sovereign-quorum-approvals",
+    "runbookId": "RB-MODHUMOTI-OBU-KORE-FC-ONBOARD-001",
+    "correlationId": "09c5d9a6-d5ce-4245-abaf-6452dda51bbf",
+    "parametersSha256": "f9d2356dfbd507afa64d436795430b44fcc750713f183d385b654e3a11764ed2",
+    "nonce": "iive8FErH9fOvdzrRqoMUePK7tqAxbu0",
+    "issuedAt": "2026-11-09T20:52:55.591Z",
+    "expiresAt": "2026-11-09T20:57:35.591Z",
+    "signature": "EpSWxXxp6sX5tX/1t9SjxQKapz3woq413fRw/dqCjAoc5pETdNMkywBTIn/s1DpyytsXn2ZLScoqPr3AJ6dw8pLBXtW1MJBMhaLUvWvr70ZSdISGf+khLv6rSQvHKPDrA0R7sEQwtyDfQ4IvV3dAkx3xEKNmC3vTG12AY9DUHvbldGJnElQbPkEnB5UGxowKYRMLvJyKCLbTET9rNafsvFR5/d1JW1GUR55Fh1neC1DxRE8eX1cyg8d0KXEB0tei31zDHBfpK72h+J3HAFeycMPDc2eN4flSsC50fQYLSf91q9Kqp+EvToFHHcZRlTSxwmay284YAmNlMCgd9k8aS/kXjCWXJ9mowEOP0ivqGZiwxde+9VwhsL6nPhW+nDfo1XBWz7xIuC8SUbw5QAnr2FlrVmqjvN4x9xsPGTAFdM9Tg/1wwU6Qo4H7iWN9eJwtcoZkAGj18LPRfcCFWgVQQh9x9A4bNFZjTdkMWUkDfvtWGsa6Vpf/KsqT+sRr3Cp+"
+  },
+  "parameters": {
+    "beneficiaryId": "MODHBDDH-BENEFICIARY-KORE-FC-001",
+    "accountNumber": "101-11200000003",
+    "legalName": "Kore Collective (Pty) Ltd",
+    "registrationNumber": "2020/118214/07",
+    "bankName": "Modhumoti Bank PLC",
+    "swiftCode": "MODHBDDH",
+    "currency": "USD",
+    "jurisdiction": "BD",
+    "role": "BENEFICIARY",
+    "vaultId": "MODHBDDH-USD-VAULT-KORE-FC-001",
+    "vaultName": "Modhumoti OBU Kore Collective FC USD",
+    "ownerId": "KORE-COLLECTIVE-PTY-LTD",
+    "koreId": "KORE-COLLECTIVE-PTY-LTD",
+    "pairingId": "BAP-MODHBDDH-KORE-FC-USD-001",
+    "linkId": "LBA-MODHBDDH-KORE-FC-USD-001",
+    "bankConfirmationSha256": "9e3098a9f9cd1f4df871639a717c4a3ffcc0417ed7ce1c0adf55d82d2af4af5c",
+    "execute": true
+  },
+  "correlationId": "09c5d9a6-d5ce-4245-abaf-6452dda51bbf",
+  "confirmationPhrase": "CONFIRM RUNBOOK EXECUTION: RB-MODHUMOTI-OBU-KORE-FC-ONBOARD-001"
+}

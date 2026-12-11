@@ -2,9 +2,10 @@
 # ZAR 1,000,000,000 (CSRB register amendment v1.25).
 #
 # Owner directive 2026-10-20: add the 1b allocation for Phemelo, linked to the
-# employee record and seeded pair with vault; disbursement settled to the
-# receiving vault under RB-CSRB-DISBURSEMENT-001 (SETTLED, is_spendable=1).
-# Disbursement is terminal in-vault — no bank-rail leg is dispatched.
+# employee record and seeded pair with vault; claimed disbursement to the
+# receiving vault under RB-CSRB-DISBURSEMENT-001 — W24: claimed settlement is
+# UNVERIFIED (was SETTLED, is_spendable=1); relabelled NOT_EVIDENCED pending
+# owner re-attestation. No bank-rail leg is dispatched.
 version: "1.0.0"
 status: ACTIVE
 mode: FAIL_CLOSED
@@ -51,7 +52,7 @@ entitlements:
     amount: "1000000000"
     currency: ZAR
     source: CSRB
-    status: DISBURSED — settled to receiving vault 2026-10-20 (SETTLED, is_spendable=1); disbursement is terminal in-vault, no bank-rail leg dispatched
+    status: "NOT_EVIDENCED — W24: claimed disbursement settled to receiving vault 2026-10-20 is UNVERIFIED (was SETTLED, is_spendable=1); no authenticated settlement evidence in-repo, pending owner re-attestation; no bank-rail leg dispatched"
     vaultCredit:
       correlationId: CSRB-DISBURSE-ALLOC209-20261020:ALLOC-209
       uetr: b47fe447-abcd-5a01-8f97-b57f577e4c9d

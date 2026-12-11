@@ -1,4 +1,4 @@
-{{- if .Values.fleetIdentity.enabled }}
+{{- if (.Values.fleetIdentity | default dict).enabled }}
 # Fleet identity key material (AGENTS.md uniform posture): RS256 verification
 # key + LICK HMAC key projected from Key Vault into env via the CSI driver.
 apiVersion: secrets-store.csi.x-k8s.io/v1

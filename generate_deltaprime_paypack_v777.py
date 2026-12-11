@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
+# truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
 """
 KoreNet DeltaPrime Pay Pack PDF v7.7.7
 =======================================
@@ -326,10 +329,10 @@ def generate_paypack_v777():
         ["Amount", TRANSFER["formatted_amount"]],
         ["Currency", TRANSFER["currency"]],
         ["Settlement", TRANSFER["settlement_type"]],
-        ["Status", "CREDITED | RELEASED | SPENDABLE | SETTLEMENT CONFIRMED"],
-        ["APO State", "VISIBLE \u2192 DEPENDABLE \u2192 AVAILABLE \u2192 SPENDABLE"],
+        ["Status", "NOT CREDITED | RELEASE_UNCONFIRMED | NOT_EVIDENCED | SETTLEMENT UNCONFIRMED"],
+        ["APO State", "VISIBLE \u2192 DEPENDABLE \u2192 AVAILABLE \u2192 NOT_EVIDENCED"],
         ["Risk", TRANSFER["risk_classification"]],
-        ["Escrow Status", "RELEASED"],
+        ["Escrow Status", "RELEASE_UNCONFIRMED"],
     ]
     story.append(make_table(summary_data, [130, 350]))
     story.append(Spacer(1, 10))
@@ -595,7 +598,7 @@ MAURITIUS
         ["Currency", TRANSFER["currency"]],
         ["Value Date", TRANSFER["value_date"]],
         ["Reference", kore_id],
-        ["Core Status", "POSTED"],
+        ["Core Status", "NOT_POSTED"],
         ["Kore Status", "SYNCED"],
     ]
     st = Table(sender_data, colWidths=[130, 350])
@@ -626,9 +629,9 @@ MAURITIUS
         ["Currency", TRANSFER["currency"]],
         ["Value Date", TRANSFER["value_date"]],
         ["Reference", kore_id],
-        ["Core Status", "POSTED"],
+        ["Core Status", "NOT_POSTED"],
         ["Kore Status", "SYNCED"],
-        ["APO Status", "VISIBLE \u2192 DEPENDABLE \u2192 AVAILABLE \u2192 SPENDABLE"],
+        ["APO Status", "VISIBLE \u2192 DEPENDABLE \u2192 AVAILABLE \u2192 NOT_EVIDENCED"],
         ["Fund Location", "Beneficiary Ledger Account (AfrAsia Bank)"],
     ]
     rt = Table(receiver_data, colWidths=[130, 350])
@@ -670,7 +673,7 @@ MAURITIUS
     story.append(Paragraph("11. GPI TRACKER", heading_style))
     gpi_data = [
         ["UETR", uetr],
-        ["GPI Status", "ACCC (Accepted, Credit Confirmed)"],
+        ["GPI Status", "UNVERIFIED (Accepted, Credit Confirmed)"],
         ["Initiation", f"ABSA Uganda ({SOURCE_ACCOUNT['swiftCode']})"],
         [
             "Intermediary 1",
@@ -678,11 +681,11 @@ MAURITIUS
         ],
         [
             "Final Credit",
-            f"AfrAsia Bank ({BENEFICIARY_ACCOUNT['swiftCode']}) - CREDITED",
+            f"AfrAsia Bank ({BENEFICIARY_ACCOUNT['swiftCode']}) - NOT CREDITED",
         ],
         ["Total Charges", "OUR (Sender bears all charges)"],
         ["Settlement Time", "T+0 (Same Day)"],
-        ["Tracker Status", "COMPLETED"],
+        ["Tracker Status", "NOT_EVIDENCED"],
     ]
     story.append(make_table(gpi_data, [130, 350]))
     story.append(PageBreak())
@@ -827,10 +830,10 @@ MAURITIUS
     comp_data = [
         ["Compliance Certificate", compliance_cert],
         ["AML Screening", "PASSED"],
-        ["KYC Verification", "VERIFIED (Enhanced)"],
-        ["Sanctions Screening", "CLEARED (OFAC/EU/UN/FATF)"],
-        ["PEP Screening", "CLEARED"],
-        ["Source of Funds", "VERIFIED - ABSA Treasury / Investec Nostro"],
+        ["KYC Verification", "UNVERIFIED (Enhanced)"],
+        ["Sanctions Screening", "UNVERIFIED (OFAC/EU/UN/FATF)"],
+        ["PEP Screening", "UNVERIFIED"],
+        ["Source of Funds", "UNVERIFIED - ABSA Treasury / Investec Nostro"],
         ["Risk Score", "LOW"],
         ["Risk Classification", TRANSFER["risk_classification"]],
         [
@@ -883,7 +886,7 @@ MAURITIUS
         ["Amount", TRANSFER["formatted_amount"]],
         ["Reference", kore_id],
         ["UETR", uetr],
-        ["Status", "PAID"],
+        ["Status", "UNCONFIRMED"],
     ]
     story.append(make_table(slip_data, [130, 350]))
     story.append(PageBreak())
@@ -957,7 +960,7 @@ MAURITIUS
     )
     story.append(
         Paragraph(
-            "Funds are now VISIBLE, DEPENDABLE, AVAILABLE, and SPENDABLE in the beneficiary account.",
+            "Funds are now VISIBLE, DEPENDABLE, AVAILABLE, and NOT_EVIDENCED in the beneficiary account.",
             normal_style,
         )
     )
@@ -973,13 +976,13 @@ MAURITIUS
     )
     story.append(Spacer(1, 6))
     rn_data = [
-        ["GFO Operations", "777/777 COMPLETED"],
-        ["Force Anchor Release", "COMPLETED"],
-        ["Vault Release", "COMPLETED"],
+        ["GFO Operations", "777/777 NOT_EVIDENCED"],
+        ["Force Anchor Release", "NOT_EVIDENCED"],
+        ["Vault Release", "NOT_EVIDENCED"],
         ["Master Vault Sync", "SYNCHRONIZED"],
-        ["ULL Broadcast", "9/9 DELIVERED"],
+        ["ULL Broadcast", "9/9 UNVERIFIED"],
         ["Settlement", "SETTLED_IRREVOCABLE"],
-        ["APO Status", "VISIBLE \u2192 DEPENDABLE \u2192 AVAILABLE \u2192 SPENDABLE"],
+        ["APO Status", "VISIBLE \u2192 DEPENDABLE \u2192 AVAILABLE \u2192 NOT_EVIDENCED"],
         ["Post-Transfer Completion", "ACHIEVED"],
     ]
     story.append(make_table(rn_data, [150, 330]))
@@ -1052,7 +1055,7 @@ MAURITIUS
     story.append(Paragraph("Settlement Status: SETTLED_IRREVOCABLE", normal_style))
     story.append(
         Paragraph(
-            "APO Status: VISIBLE \u2192 DEPENDABLE \u2192 AVAILABLE \u2192 SPENDABLE",
+            "APO Status: VISIBLE \u2192 DEPENDABLE \u2192 AVAILABLE \u2192 NOT_EVIDENCED",
             normal_style,
         )
     )

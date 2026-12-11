@@ -53,6 +53,66 @@ logger = logging.getLogger("KoreNet.BusinessSuite.Integration")
 
 SUITE_SOURCE = "korenet-business-suite"
 
+# ---------------------------------------------------------------------------
+# W16-CLASSA-MIXED — durable payment idempotency on FastPass settlement submit
+#
+# ``fastpass_submit`` POSTs ``/api/v1/settlements/submit`` — a money-moving
+# settlement dispatch. It now claims a durable (payment_id,
+# instruction_hash) record BEFORE transport via the shared in-package guard
+# ``korenet_infrastructure.payment.idempotency`` (canonical
+# ``services/shared/payment_idempotency.py::PaymentGuard``) and records
+# acknowledged|rejected|indeterminate AFTER. payment_id is the stable
+# economic leg identity (settlement id/reference when supplied, else a
+# digest of amount+currency+legs — never timestamps or correlation ids);
+# the full settlement payload is claimed as the instruction so any
+# mutation raises PaymentConflict (fail-closed). Guard unavailability or a
+# duplicate/indeterminate claim refuses the dispatch — an unguarded
+# settlement submit is never sent. ``eternal_gateway_authorized`` and the
+# health probes are read-only and stay unguarded.
+# ---------------------------------------------------------------------------
+_IDEM = None
+_IDEM_LOADED = False
+
+
+def _payment_idempotency():
+    """Lazily load the shared in-package idempotency helpers (W10 pattern)."""
+    global _IDEM, _IDEM_LOADED
+    if _IDEM_LOADED:
+        return _IDEM
+    _IDEM_LOADED = True
+    try:
+        from korenet_infrastructure.payment import idempotency as _idem_mod
+
+        _IDEM = _idem_mod
+    except Exception as exc:  # noqa: BLE001
+        logger.warning("payment idempotency helpers unavailable: %s", exc)
+        _IDEM = None
+    return _IDEM
+
+
+def _fastpass_leg_id(settlement: Dict[str, Any]) -> str:
+    """Stable economic identity for a FastPass settlement leg."""
+    explicit = (
+        settlement.get("settlement_id")
+        or settlement.get("settlementId")
+        or settlement.get("id")
+        or settlement.get("uetr")
+        or settlement.get("reference")
+    )
+    if explicit:
+        return f"FASTPASS-SETTLE:{explicit}"
+    import hashlib
+
+    econ = {
+        "amount": settlement.get("amount"),
+        "currency": settlement.get("currency"),
+        "legs": settlement.get("legs") or settlement.get("payments"),
+    }
+    digest = hashlib.sha256(
+        json.dumps(econ, sort_keys=True, default=str).encode("utf-8")
+    ).hexdigest()[:24]
+    return f"FASTPASS-SETTLE:{digest}"
+
 
 def _env(*names: str, default: str = "") -> str:
     for name in names:
@@ -440,6 +500,31 @@ def fastpass_submit(
         return {"accepted": False, "reachable": False, "reason": "unconfigured",
                 "correlationId": cid}
     url = f"{base}/api/v1/settlements/submit"
+    # W16-CLASSA-MIXED: durable claim→dispatch→finish (money leg).
+    idem = _payment_idempotency()
+    guard = idem.new_payment_guard() if idem is not None else None
+    if guard is None:
+        return {"accepted": False, "reachable": False,
+                "reason": "IDEMPOTENCY_GUARD_UNAVAILABLE",
+                "detail": "Durable payment idempotency guard unavailable; refusing dispatch",
+                "correlationId": cid}
+    leg_id = _fastpass_leg_id(settlement)
+    instruction = {"url": url, "settlement": settlement}
+    claim, claim_err = idem.claim_or_none(
+        guard, leg_id, instruction, channel="business-suite-fastpass"
+    )
+    cstatus = getattr(claim, "status", None) if claim is not None else None
+    if claim is None or cstatus != "proceed":
+        cdetail = (
+            (getattr(claim, "detail", "") or claim_err or "")
+            if claim is not None
+            else (claim_err or "")
+        )
+        return {"accepted": False, "reachable": False,
+                "reason": f"IDEMPOTENT_{str(cstatus or 'error').upper()}",
+                "detail": f"FastPass settlement leg {leg_id} not dispatched: {cdetail}",
+                "correlationId": cid}
+    http_status = 0
     try:
         body = json.dumps({**settlement, "correlationId": cid}, default=str).encode("utf-8")
         req = urllib.request.Request(
@@ -447,10 +532,31 @@ def fastpass_submit(
             headers={"Content-Type": "application/json",
                      "Accept": "application/json", "X-Correlation-Id": cid})
         with urllib.request.urlopen(req, timeout=timeout) as resp:
+            http_status = resp.status
             payload = json.loads(resp.read().decode()) if resp.length != 0 else {}
+            outcome = idem.http_status_outcome(http_status)
+            idem.finish_leg(
+                guard, leg_id, instruction, outcome,
+                detail=f"http={http_status}",
+            )
             return {"accepted": resp.status in (200, 201, 202), "reachable": True,
                     "status": resp.status, "detail": payload, "correlationId": cid}
+    except urllib.error.HTTPError as exc:
+        # HTTPError is a completed exchange — classify by status.
+        http_status = exc.code
+        outcome = idem.http_status_outcome(http_status)
+        idem.finish_leg(
+            guard, leg_id, instruction, outcome, detail=f"http={http_status}"
+        )
+        logger.info("fastpass submit failed: %s", exc)
+        return {"accepted": False, "reachable": True,
+                "status": exc.code, "reason": str(exc)[:160],
+                "correlationId": cid}
     except Exception as exc:  # noqa: BLE001
+        idem.finish_leg(
+            guard, leg_id, instruction, idem.STATUS_INDETERMINATE,
+            detail=f"{type(exc).__name__}: {exc}",
+        )
         logger.info("fastpass submit failed: %s", exc)
         return {"accepted": False, "reachable": False,
                 "reason": str(exc)[:160], "correlationId": cid}

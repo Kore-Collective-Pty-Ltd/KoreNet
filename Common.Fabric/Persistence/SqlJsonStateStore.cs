@@ -23,7 +23,8 @@ internal sealed class SqlJsonStateStore
     {
         ArgumentNullException.ThrowIfNull(configuration);
 
-        var connectionString = configuration.GetConnectionString("FabricDb");
+        var connectionString = configuration.GetConnectionString("FabricSqlDb")
+            ?? configuration.GetConnectionString("FabricDb");
         if (string.IsNullOrWhiteSpace(connectionString) || connectionString.StartsWith("${", StringComparison.Ordinal) || connectionString.StartsWith("#{", StringComparison.Ordinal))
         {
             connectionString = Environment.GetEnvironmentVariable("FABRIC_DB_CONNECTION_STRING")

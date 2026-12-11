@@ -684,6 +684,9 @@ data:
 apiVersion: apps/v1
 kind: Deployment
 metadata:
+  annotations:
+    korenet.io/approved-replicas: "2"
+    korenet.io/scale-down-requires: "human-instruction"
   name: edge-citibank-ny-eastus
   namespace: korenet
   labels:
@@ -691,7 +694,7 @@ metadata:
     region: usa
     bank: citibank-ny
 spec:
-  replicas: 1
+  replicas: 2
   selector:
     matchLabels:
       app: regional-edge
@@ -791,6 +794,9 @@ spec:
 apiVersion: apps/v1
 kind: Deployment
 metadata:
+  annotations:
+    korenet.io/approved-replicas: "2"
+    korenet.io/scale-down-requires: "human-instruction"
   name: edge-bank-of-america-eastus
   namespace: korenet
   labels:
@@ -798,7 +804,7 @@ metadata:
     region: usa
     bank: bank-of-america
 spec:
-  replicas: 1
+  replicas: 2
   selector:
     matchLabels:
       app: regional-edge
@@ -898,6 +904,9 @@ spec:
 apiVersion: apps/v1
 kind: Deployment
 metadata:
+  annotations:
+    korenet.io/approved-replicas: "2"
+    korenet.io/scale-down-requires: "human-instruction"
   name: edge-jpmorgan-eastus
   namespace: korenet
   labels:
@@ -905,7 +914,7 @@ metadata:
     region: usa
     bank: jpmorgan
 spec:
-  replicas: 1
+  replicas: 2
   selector:
     matchLabels:
       app: regional-edge
@@ -1005,6 +1014,9 @@ spec:
 apiVersion: apps/v1
 kind: Deployment
 metadata:
+  annotations:
+    korenet.io/approved-replicas: "2"
+    korenet.io/scale-down-requires: "human-instruction"
   name: edge-truist-eastus
   namespace: korenet
   labels:
@@ -1012,7 +1024,7 @@ metadata:
     region: usa
     bank: truist
 spec:
-  replicas: 1
+  replicas: 2
   selector:
     matchLabels:
       app: regional-edge
@@ -1112,6 +1124,9 @@ spec:
 apiVersion: apps/v1
 kind: Deployment
 metadata:
+  annotations:
+    korenet.io/approved-replicas: "2"
+    korenet.io/scale-down-requires: "human-instruction"
   name: edge-bny-mellon-eastus
   namespace: korenet
   labels:
@@ -1119,7 +1134,7 @@ metadata:
     region: usa
     bank: bny-mellon
 spec:
-  replicas: 1
+  replicas: 2
   selector:
     matchLabels:
       app: regional-edge
@@ -1219,6 +1234,9 @@ spec:
 apiVersion: apps/v1
 kind: Deployment
 metadata:
+  annotations:
+    korenet.io/approved-replicas: "2"
+    korenet.io/scale-down-requires: "human-instruction"
   name: edge-wells-fargo-eastus
   namespace: korenet
   labels:
@@ -1226,7 +1244,7 @@ metadata:
     region: usa
     bank: wells-fargo
 spec:
-  replicas: 1
+  replicas: 2
   selector:
     matchLabels:
       app: regional-edge
@@ -1326,6 +1344,9 @@ spec:
 apiVersion: apps/v1
 kind: Deployment
 metadata:
+  annotations:
+    korenet.io/approved-replicas: "2"
+    korenet.io/scale-down-requires: "human-instruction"
   name: edge-us-bancorp-eastus
   namespace: korenet
   labels:
@@ -1333,7 +1354,7 @@ metadata:
     region: usa
     bank: us-bancorp
 spec:
-  replicas: 1
+  replicas: 2
   selector:
     matchLabels:
       app: regional-edge
@@ -1429,3 +1450,109 @@ spec:
     - port: 80
       targetPort: 8080
       name: http
+
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: edge-citibank-ny-eastus-pdb
+  namespace: korenet
+  annotations:
+    korenet.io/scale-down-requires: "human-instruction"
+spec:
+  minAvailable: 1
+  selector:
+    matchLabels:
+      app: regional-edge
+      region: usa
+      bank: citibank-ny
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: edge-bank-of-america-eastus-pdb
+  namespace: korenet
+  annotations:
+    korenet.io/scale-down-requires: "human-instruction"
+spec:
+  minAvailable: 1
+  selector:
+    matchLabels:
+      app: regional-edge
+      region: usa
+      bank: bank-of-america
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: edge-jpmorgan-eastus-pdb
+  namespace: korenet
+  annotations:
+    korenet.io/scale-down-requires: "human-instruction"
+spec:
+  minAvailable: 1
+  selector:
+    matchLabels:
+      app: regional-edge
+      region: usa
+      bank: jpmorgan
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: edge-truist-eastus-pdb
+  namespace: korenet
+  annotations:
+    korenet.io/scale-down-requires: "human-instruction"
+spec:
+  minAvailable: 1
+  selector:
+    matchLabels:
+      app: regional-edge
+      region: usa
+      bank: truist
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: edge-bny-mellon-eastus-pdb
+  namespace: korenet
+  annotations:
+    korenet.io/scale-down-requires: "human-instruction"
+spec:
+  minAvailable: 1
+  selector:
+    matchLabels:
+      app: regional-edge
+      region: usa
+      bank: bny-mellon
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: edge-wells-fargo-eastus-pdb
+  namespace: korenet
+  annotations:
+    korenet.io/scale-down-requires: "human-instruction"
+spec:
+  minAvailable: 1
+  selector:
+    matchLabels:
+      app: regional-edge
+      region: usa
+      bank: wells-fargo
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: edge-us-bancorp-eastus-pdb
+  namespace: korenet
+  annotations:
+    korenet.io/scale-down-requires: "human-instruction"
+spec:
+  minAvailable: 1
+  selector:
+    matchLabels:
+      app: regional-edge
+      region: usa
+      bank: us-bancorp

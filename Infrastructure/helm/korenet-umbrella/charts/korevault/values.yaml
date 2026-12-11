@@ -4,11 +4,11 @@ api:
   image:
     repository: korenetsacr.azurecr.io/korenet-api
     pullPolicy: Always
-    tag: "77.7.7"
+    tag: "20261210-oraclefix1"
   service:
     type: ClusterIP
     port: 80
-    targetPort: 5021
+    targetPort: 8080
   resources:
     limits:
       cpu: 500m
@@ -22,7 +22,7 @@ worker:
   image:
     repository: korenetsacr.azurecr.io/korenet-api
     pullPolicy: Always
-    tag: "77.7.7"
+    tag: "20261210-oraclefix1"
   service:
     type: ClusterIP
     port: 80
@@ -30,16 +30,16 @@ worker:
   resources:
     limits:
       cpu: 300m
-      memory: 384Mi
+      memory: 1Gi
     requests:
       cpu: 150m
-      memory: 192Mi
+      memory: 512Mi
 migration:
   enabled: true
   image:
     repository: korenetsacr.azurecr.io/korenet-api
     pullPolicy: Always
-    tag: "77.7.7"
+    tag: "20261210-oraclefix1"
 # Pre-provisioned Secret (created by deploy_korevault_full_scale.sh from
 # Azure Key Vault). Secret values never pass through Helm values.
 existingSecret: korevault-signing
@@ -95,12 +95,17 @@ ingress:
         number: 8080
 autoscaling:
   enabled: true
-  minReplicas: 1
+  minReplicas: 2
   maxReplicas: 10
   targetCPUUtilizationPercentage: 80
 nodeSelector: {}
 tolerations: []
 affinity: {}
+# Secrets injected via envFrom on api/worker/migration pods (Service Bus,
+# Redis, storage, DB conn strings — same shared secrets the rest of the
+# fleet consumes). secretKeyRef values are never templated.
+envFromSecrets:
+  - korenet-secrets
 env:
   - name: LICK__HmacKey
     valueFrom:
@@ -116,8 +121,8 @@ env:
   - name: ConnectionStrings__FabricDb
     valueFrom:
       secretKeyRef:
-        name: korevault-signing
-        key: db_dsn
+        name: korenet-secrets
+        key: database-connection-string
   - name: NO_MOCKS
     value: 'true'
   - name: NO_STUBS
@@ -311,7 +316,7 @@ livenessProbe: {}
 readinessProbe:
   httpGet:
     path: /health/live
-    port: 5021
+    port: 8080
   initialDelaySeconds: 30
   periodSeconds: 10
   failureThreshold: 3

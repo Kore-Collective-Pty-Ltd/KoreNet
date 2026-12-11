@@ -36,6 +36,48 @@ from . import muntaha_deposit_rail_pb2_grpc as pb2_grpc
 logger = logging.getLogger(__name__)
 
 
+# ---------------------------------------------------------------------------
+# Fail-closed settlement gate (BYPASS remediation)
+#
+# VerifyReceipt / PostReceipt / CompleteReceipt / ExecuteFullDeposit drive an
+# EXTERNAL ledger through its settlement lifecycle — post updates the balance,
+# complete is final settlement. Previously any caller that could reach this
+# gRPC endpoint could run a deposit end-to-end to COMPLETED with no KoreNet
+# governance at all, and the direct REST client silently bypassed the
+# Fabric-audited vale bridge.
+#
+# Now, for every settlement-stage RPC:
+#   * MUNTAHA_SETTLEMENT_MUTATIONS_ENABLED must be "true" — the platform must
+#     explicitly arm settlement mutation on this surface (default: blocked).
+#   * The caller must present ``x-kore-decision-ref`` metadata naming the
+#     durable governed decision (runbook-executor approval / durable outcome
+#     decision) that authorises the mutation. The ref is logged on every call
+#     for the audit trail.
+# For balance-affecting and terminal stages (post, complete, full lifecycle)
+# the Fabric-audited vale bridge is REQUIRED; the unaudited direct REST path
+# is refused unless MUNTAHA_ALLOW_UNAUDITED_DIRECT_RAIL=true is set
+# explicitly (loud operator opt-in, logged as such).
+# ---------------------------------------------------------------------------
+
+_SETTLEMENT_MUTATION_ENABLED = (
+    os.getenv("MUNTAHA_SETTLEMENT_MUTATIONS_ENABLED", "").strip().lower() == "true"
+)
+_ALLOW_UNAUDITED_DIRECT = (
+    os.getenv("MUNTAHA_ALLOW_UNAUDITED_DIRECT_RAIL", "").strip().lower() == "true"
+)
+_DECISION_REF_METADATA = "x-kore-decision-ref"
+
+
+def _metadata_value(context: Any, key: str) -> Optional[str]:
+    try:
+        for k, v in context.invocation_metadata():
+            if k.lower() == key:
+                return v
+    except Exception:
+        return None
+    return None
+
+
 class MuntahaDepositRailServicer(pb2_grpc.MuntahaDepositRailServicer):
     """
     gRPC servicer for the Muntaha System M1 Deposit Rail.
@@ -54,12 +96,76 @@ class MuntahaDepositRailServicer(pb2_grpc.MuntahaDepositRailServicer):
         self.direct_client = direct_client or MuntahaDepositRailClient()
         self.logger = logging.getLogger(__name__)
 
+    # ─── Settlement gate ──────────────────────────────────────────────
+
+    def _settlement_gate_failure(
+        self, context, capability: str, *, requires_audit: bool
+    ) -> Optional[str]:
+        """Return a block reason string, or None when the call may proceed.
+
+        Sets the gRPC status code/details on ``context`` when blocked so the
+        caller receives an explicit governance refusal, never a silent
+        fallthrough.
+        """
+        if not _SETTLEMENT_MUTATION_ENABLED:
+            reason = (
+                f"{capability} blocked: MUNTAHA_SETTLEMENT_MUTATIONS_ENABLED "
+                "is not 'true' — settlement mutation on this rail requires "
+                "explicit platform arming."
+            )
+            context.set_code(grpc.StatusCode.FAILED_PRECONDITION)
+            context.set_details(reason)
+            self.logger.warning("muntaha gate block: %s", reason)
+            return reason
+
+        decision_ref = (_metadata_value(context, _DECISION_REF_METADATA) or "").strip()
+        if not decision_ref:
+            reason = (
+                f"{capability} blocked: gRPC metadata "
+                f"'{_DECISION_REF_METADATA}' is required and must name the "
+                "durable governed decision (runbook-executor approval / "
+                "outcome-decision record) authorising this settlement stage."
+            )
+            context.set_code(grpc.StatusCode.PERMISSION_DENIED)
+            context.set_details(reason)
+            self.logger.warning("muntaha gate block: %s", reason)
+            return reason
+
+        if requires_audit and self.vale_bridge is None and not _ALLOW_UNAUDITED_DIRECT:
+            reason = (
+                f"{capability} blocked: no Fabric-audited vale bridge is "
+                "bound, and the unaudited direct rail path is refused for "
+                "balance-affecting/terminal stages. Dependency: a configured "
+                "fabric_channel_manager, or explicit "
+                "MUNTAHA_ALLOW_UNAUDITED_DIRECT_RAIL=true (operator opt-in)."
+            )
+            context.set_code(grpc.StatusCode.UNAVAILABLE)
+            context.set_details(reason)
+            self.logger.warning("muntaha gate block: %s", reason)
+            return reason
+
+        self.logger.info(
+            "muntaha gate pass: capability=%s decisionRef=%s audited=%s",
+            capability,
+            decision_ref,
+            self.vale_bridge is not None,
+        )
+        return None
+
     async def ExecuteFullDeposit(self, request, context):
         """Execute the full deposit lifecycle (Record -> Verify -> Post -> Complete)."""
         uetr = request.uetr
         amount = request.amount
         currency = request.currency or "EUR"
         to_account_number = request.to_account_number or "VAULT_EUR"
+
+        blocked = self._settlement_gate_failure(
+            context, "ExecuteFullDeposit", requires_audit=True
+        )
+        if blocked:
+            return self._build_full_deposit_response(
+                {"success": False, "error": blocked, "blocked": True}, uetr
+            )
 
         self.logger.info(
             "gRPC ExecuteFullDeposit: uetr=%s, amount=%s %s",
@@ -151,6 +257,11 @@ class MuntahaDepositRailServicer(pb2_grpc.MuntahaDepositRailServicer):
         """Complete a receipt (final settlement state)."""
         return await self._execute_stage("complete", request.uetr, context)
 
+    # Stages that mutate settlement state. ``post`` updates the ledger balance
+    # and ``complete`` is final settlement — both additionally require the
+    # Fabric-audited vale bridge (unaudited direct rail refused).
+    _STAGE_REQUIRES_AUDIT = {"post": True, "complete": True, "verify": False}
+
     async def CheckBalance(self, request, context):
         """Check the posted fund balance."""
         self.logger.info("gRPC CheckBalance called")
@@ -214,6 +325,20 @@ class MuntahaDepositRailServicer(pb2_grpc.MuntahaDepositRailServicer):
 
     async def _execute_stage(self, stage: str, uetr: str, context):
         """Execute an individual stage operation via the bridge or direct client."""
+        blocked = self._settlement_gate_failure(
+            context,
+            f"{stage.title()}Receipt",
+            requires_audit=self._STAGE_REQUIRES_AUDIT.get(stage, True),
+        )
+        if blocked:
+            return pb2.MuntahaStageResponse(
+                success=False,
+                operation=stage,
+                uetr=uetr,
+                error=blocked,
+                timestamp=datetime.now(timezone.utc).isoformat(),
+            )
+
         self.logger.info("gRPC %s: uetr=%s", stage, uetr)
 
         try:

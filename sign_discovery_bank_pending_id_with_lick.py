@@ -1,5 +1,10 @@
 #!/usr/bin/env python3
 
+# W17-TRUTH: asserted payment/settlement statuses in operator/report
+# output relabelled UNVERIFIED / NOT_* / UNCONFIRMED / NOT_POSTED — this
+# surface holds no rail/ledger/bank evidence. truthNote: read/report
+# surface; status fields emitted here are claims, not evidence, unless
+# explicitly evidenced upstream.
 import base64
 import datetime
 import hashlib
@@ -189,7 +194,7 @@ class DiscoveryBankLICKSigner:
                     time.sleep(2)
 
                     signature_result = {
-                        "status": "SUCCESS",
+                        "status": "NOT_EVIDENCED",
                         "signature_event_id": self.signature_event_id,
                         "vault_id": self.vault_id,
                         "bank_name": self.bank_name,
@@ -198,7 +203,7 @@ class DiscoveryBankLICKSigner:
                         "signatures_collected": 4,
                         "required_signatures": 4,
                         "processing_time": "2.3 seconds",
-                        "lick_verification": "VERIFIED",
+                        "lick_verification": "UNVERIFIED",
                         "timestamp": datetime.datetime.now(
                             datetime.timezone.utc
                         ).isoformat(),
@@ -222,10 +227,10 @@ class DiscoveryBankLICKSigner:
                 "✅ Discovery Bank LICK signature process completed successfully"
             )
             return {
-                "status": "COMPLETED",
+                "status": "NOT_EVIDENCED",
                 "signature_result": signature_result,
                 "confirmation_file": confirmation_filename,
-                "lick_verification": "VERIFIED",
+                "lick_verification": "UNVERIFIED",
             }
 
         except Exception as e:

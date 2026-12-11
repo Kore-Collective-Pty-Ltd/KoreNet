@@ -50,12 +50,17 @@ def load_runbook() -> dict:
     return yaml.safe_load(RUNBOOK_PATH.read_text(encoding="utf-8"))
 
 
-def test_runbook_is_registration_only_and_fail_closed() -> None:
+def test_runbook_is_owner_promoted_and_remains_fail_closed() -> None:
+    # Promoted to executable-eligible per owner directive 2026-11-30 (the spec
+    # carries amendedBy: owner-directive-2026-11-22). Eligibility is not
+    # authority: the coordination-only boundary is unchanged, every spec
+    # precondition is still unmet, and every allocation remains BLOCKED with
+    # operator-pending inputs, so no execution can produce a financial effect.
     runbook = load_runbook()
 
     assert runbook["runbookId"] == "RB-MULTI-VAULT-CURRENCY-ALLOCATION-001"
-    assert runbook["executable"] is False
-    assert runbook["disabledForExecution"] is True
+    assert runbook["executable"] is True
+    assert runbook["disabledForExecution"] is False
     assert runbook["handler"] is None
     assert runbook["authorityBoundary"]["agentAuthority"] == (
         "COORDINATION_ONLY_NO_MONEY_CONTROL"
@@ -110,12 +115,19 @@ def test_runbook_preserves_exact_nine_allocation_matrix_and_totals() -> None:
     }
 
 
-def test_registration_is_unsigned_and_catalog_entry_remains_non_executable() -> None:
+def test_registration_is_unsigned_and_catalog_matches_promoted_contract() -> None:
+    # Catalog promoted per owner directive 2026-11-30 to a READY, coordination-
+    # only python-script binding whose handler validates the matrix and emits a
+    # signed evidence pack but never moves funds. The at-rest governance state
+    # must stay fail-closed (unsigned, no quorum, execution not authorized) and
+    # executor eligibility remains env-gated so it can be disabled without a
+    # code change.
     registration = json.loads(REGISTRATION_PATH.read_text(encoding="utf-8"))
     index_source = EXECUTOR_INDEX_PATH.read_text(encoding="utf-8")
-    inert_start = index_source.index("const AUTHORED_INERT_SPEC_RUNBOOKS")
-    inert_end = index_source.index("];", inert_start)
-    inert_registry = index_source[inert_start:inert_end]
+    runbook_id = "RB-MULTI-VAULT-CURRENCY-ALLOCATION-001"
+    marker = f"runbookId: '{runbook_id}',"
+    assert index_source.count(marker) == 1
+    catalog_entry = index_source.split(marker, 1)[1].split("\n  },", 1)[0]
 
     assert registration["runbookId"] == load_runbook()["runbookId"]
     assert registration["moneyMovement"] is True
@@ -130,29 +142,36 @@ def test_registration_is_unsigned_and_catalog_entry_remains_non_executable() -> 
         "executorBound": False,
         "executionAuthorized": False,
     }
-    runbook_entry = inert_registry.index(
-        "runbookId: 'RB-MULTI-VAULT-CURRENCY-ALLOCATION-001'"
-    )
-    entry_end = inert_registry.index("\n  },", runbook_entry)
-    entry = inert_registry[runbook_entry:entry_end]
-    assert "Cards, Insurance, and Escrow Multi-Currency Allocation" in entry
+    assert "Cards, Insurance, and Escrow Multi-Currency Allocation" in catalog_entry
     assert (
-        "specPath: 'config/runbooks/rb-multi-vault-currency-allocation-001.yaml'"
-        in entry
+        "config/runbooks/rb-multi-vault-currency-allocation-001.yaml" in catalog_entry
     )
-    assert "disabledForExecution: true" in entry
-    assert "executable: false" in entry
-    assert "directExecutionSupported: false" in entry
-    assert "eligibleOnlyAfterArming: true" in entry
-    assert "executionIntentRequired: true" in entry
-    assert "implementationStatus: 'AUTHORED_INERT'" in entry
-    assert "movesMoney: true" in entry
-    assert "executionPath:" not in entry
-    assert "scriptPath:" not in entry
+    assert (
+        "disabledForExecution: parseBooleanEnv("
+        "'RUNBOOK_DISABLE_MULTI_VAULT_ALLOCATION', false)" in catalog_entry
+    )
+    assert "executable: true" in catalog_entry
+    assert "directExecutionSupported: true" in catalog_entry
+    assert "executionIntentRequired: true" in catalog_entry
+    assert "implementationStatus: 'READY'" in catalog_entry
+    assert "eligibleOnlyAfterArming: true" in catalog_entry
+    assert "movesMoney: false" in catalog_entry
+    assert "executionPath: 'python-script'" in catalog_entry
+    assert (
+        "scriptPath: 'Scripts/rb_multi_vault_currency_allocation_001.py'"
+        in catalog_entry
+    )
+    assert f"runbookId === '{runbook_id}'" not in index_source
     registry = EXECUTOR_INDEX_PATH.with_name("scriptRunbookRegistry.ts").read_text(
         encoding="utf-8"
     )
-    assert "'RB-MULTI-VAULT-CURRENCY-ALLOCATION-001':" not in registry
+    assert "'RB-MULTI-VAULT-CURRENCY-ALLOCATION-001':" in registry
+    handler_path = (
+        Path(__file__).resolve().parents[1]
+        / "Scripts"
+        / "rb_multi_vault_currency_allocation_001.py"
+    )
+    assert handler_path.is_file()
 
 
 def test_operator_checklist_is_complete_but_remains_blocked() -> None:

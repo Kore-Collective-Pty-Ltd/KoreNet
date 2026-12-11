@@ -29,7 +29,7 @@ namespace KoreNet.API.Controllers;
 /// </summary>
 [ApiController]
 [Route("api/v1/sovereign/stack")]
-[AllowAnonymous]
+[Authorize]
 public partial class SovereignGlobalStackController : ControllerBase
 {
     private static readonly string[] DualApprovers = { "bryan.maiden@korenet.vip", "general.benjii@korenet.vip" };

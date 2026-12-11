@@ -1,0 +1,47 @@
+---
+# More-specific path rules for alie.korenet.cloud: the umbrella ingress in
+# namespace korenet sends all '/' traffic to the KoreNet.API gateway
+# (korenet-akskoreneet-alie), which has no ALIE v1 routes. nginx longest-prefix
+# matching routes only /api/v1/objectives* and /api/v1/telemetry* here to the
+# real alie module service; every other path still hits the gateway.
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: alie-objectives-v1
+  namespace: default
+  labels:
+    app: alie
+    app.kubernetes.io/name: alie
+    app.kubernetes.io/part-of: korenet
+  annotations:
+    nginx.ingress.kubernetes.io/backend-protocol: "HTTP"
+    nginx.ingress.kubernetes.io/enable-http2: "true"
+    nginx.ingress.kubernetes.io/force-ssl-redirect: "true"
+    nginx.ingress.kubernetes.io/proxy-body-size: "50m"
+    nginx.ingress.kubernetes.io/proxy-read-timeout: "300"
+    nginx.ingress.kubernetes.io/proxy-send-timeout: "300"
+    nginx.ingress.kubernetes.io/ssl-redirect: "true"
+spec:
+  ingressClassName: nginx
+  tls:
+    - hosts:
+        - alie.korenet.cloud
+      secretName: wildcardcloudcert-fullchain
+  rules:
+    - host: alie.korenet.cloud
+      http:
+        paths:
+          - path: /api/v1/objectives
+            pathType: Prefix
+            backend:
+              service:
+                name: alie
+                port:
+                  number: 80
+          - path: /api/v1/telemetry
+            pathType: Prefix
+            backend:
+              service:
+                name: alie
+                port:
+                  number: 80

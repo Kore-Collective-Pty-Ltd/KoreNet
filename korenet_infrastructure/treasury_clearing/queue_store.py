@@ -287,8 +287,6 @@ class SqlQueueStore:
             pass  # per-operation connections; nothing pooled to close
 
 
-# Backwards-compatible alias (PostgreSQL-era public name).
-PostgresQueueStore = SqlQueueStore
 
 
 def build_queue_store():
@@ -303,7 +301,9 @@ def build_queue_store():
 
     if override == "memory":
         return InMemoryQueueStore()
-    if override in ("postgres", "mssql", "sql", "sqlserver") or (conn and _pyodbc_available()):
+    if override in ("postgres", "postgresql"):
+        raise QueueBackendUnavailable("PostgreSQL treasury backends are retired; use sqlserver")
+    if override in ("mssql", "sql", "sqlserver") or (conn and _pyodbc_available()):
         try:
             return SqlQueueStore(conn)
         except Exception as exc:  # fail closed in production

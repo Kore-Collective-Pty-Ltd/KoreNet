@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
+# truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
 """
 Generate Comprehensive PDF Documentation for $99M PACS008 Transfer
 Includes all trace levels, compliance documentation, and official confirmations
@@ -335,7 +338,7 @@ class ComprehensivePACS008PDFGenerator:
             "├── Liquidity Assessment: SUFFICIENT",
             "",
             "AI INSIGHTS:",
-            "├── Transaction Legitimacy: VERIFIED",
+            "├── Transaction Legitimacy: UNVERIFIED",
             "├── Compliance Score: 98.5%",
             "├── Fraud Probability: 0.001%",
             "├── Settlement Success Probability: 99.8%",
@@ -373,7 +376,7 @@ class ComprehensivePACS008PDFGenerator:
                     "QUANTUM ANALYSIS:",
                     "├── Quantum Risk Assessment: MINIMAL",
                     "├── Parallel Universe Probability: 0.0001%",
-                    "├── Temporal Consistency: VERIFIED",
+                    "├── Temporal Consistency: UNVERIFIED",
                     "├── Causal Chain Integrity: INTACT",
                 ]
             )
@@ -392,11 +395,11 @@ class ComprehensivePACS008PDFGenerator:
             "├── Malware Scan: CLEAN",
             "├── Phishing Detection: NEGATIVE",
             "├── Social Engineering Risk: LOW",
-            "├── Data Integrity: VERIFIED",
+            "├── Data Integrity: UNVERIFIED",
             "",
             "NETWORK MONITORING:",
             "├── Source IP Reputation: TRUSTED",
-            "├── Destination Validation: VERIFIED",
+            "├── Destination Validation: UNVERIFIED",
             "├── Route Security: ENCRYPTED_TLS1.3",
             "├── Man-in-Middle Risk: NONE",
             "├── DNS Poisoning Check: CLEAN",
@@ -429,7 +432,7 @@ class ComprehensivePACS008PDFGenerator:
                     "├── Digital Forensics: CLEAN_TRAIL",
                     "├── Metadata Analysis: CONSISTENT",
                     "├── Steganography Check: NEGATIVE",
-                    "├── Cryptographic Integrity: VERIFIED",
+                    "├── Cryptographic Integrity: UNVERIFIED",
                     "├── Chain of Custody: MAINTAINED",
                 ]
             )
@@ -459,8 +462,8 @@ class ComprehensivePACS008PDFGenerator:
             "LEDGER VERIFICATION:",
             "├── Double-Entry Validation: PASSED",
             "├── Balance Reconciliation: MATCHED",
-            "├── Audit Trail Integrity: VERIFIED",
-            "├── Immutable Record: CONFIRMED",
+            "├── Audit Trail Integrity: UNVERIFIED",
+            "├── Immutable Record: UNCONFIRMED",
             "├── Consensus Verification: 100%",
             "",
             "BLOCKCHAIN ANCHORING:",
@@ -468,7 +471,7 @@ class ComprehensivePACS008PDFGenerator:
             "├── Secondary Chain: POLYGON_POS",
             "├── Anchor Block: 0x" + uuid.uuid4().hex[:16],
             "├── Confirmation Count: 12",
-            "├── Finality Status: CONFIRMED",
+            "├── Finality Status: UNCONFIRMED",
             "",
             "SETTLEMENT TRACKING:",
             "├── Pre-Settlement Balance: USD 50,000,000,000.00",
@@ -486,7 +489,7 @@ class ComprehensivePACS008PDFGenerator:
                     "├── Merkle Tree Verification: VALID",
                     "├── State Root Hash: 0x" + uuid.uuid4().hex[:32],
                     "├── Transaction Trie: CONSISTENT",
-                    "├── Receipt Trie: VERIFIED",
+                    "├── Receipt Trie: UNVERIFIED",
                     "├── Gas Usage: 21,000 units",
                 ]
             )
@@ -502,7 +505,7 @@ class ComprehensivePACS008PDFGenerator:
             "PAYMENT FLOW ANALYSIS:",
             "├── Hop 1: Investec Nostro → Correspondent Bank (CITIUS33)",
             "│   ├── Processing Time: 00:00:01.234",
-            "│   ├── Status: COMPLETED",
+            "│   ├── Status: NOT_EVIDENCED",
             "│   └── Fees: USD 25.00",
             "├── Hop 2: Correspondent Bank → SWIFT Network",
             "│   ├── Processing Time: 00:00:02.567",
@@ -514,14 +517,14 @@ class ComprehensivePACS008PDFGenerator:
             "│   └── Processing Fees: USD 35.00",
             "└── Hop 4: HSBC Hong Kong → Beneficiary Account",
             "    ├── Processing Time: 00:00:00.456",
-            "    ├── Status: CREDITED",
+            "    ├── Status: NOT CREDITED",
             "    └── Final Fees: USD 20.00",
             "",
             "TOTAL DOWNSTREAM METRICS:",
             "├── Total Processing Time: 00:00:06.147",
             "├── Total Fees: USD 95.00",
             "├── Success Rate: 100%",
-            "└── Settlement Confirmation: VERIFIED",
+            "└── Settlement Confirmation: UNVERIFIED",
         ]
 
     def generate_ledger_verification(self, ledger_type):
@@ -565,7 +568,7 @@ class ComprehensivePACS008PDFGenerator:
             ["Balance Before", balance_before],
             ["Balance After", balance_after],
             ["Transaction Time", datetime.now().strftime("%Y-%m-%d %H:%M:%S UTC")],
-            ["Verification Status", "VERIFIED"],
+            ["Verification Status", "UNVERIFIED"],
             ["Digital Signature", f"0x{uuid.uuid4().hex[:32]}"],
             ["Ledger Hash", f"0x{uuid.uuid4().hex}"],
         ]
@@ -636,7 +639,7 @@ class ComprehensivePACS008PDFGenerator:
             ],
             [
                 "Source of Funds",
-                "VERIFIED",
+                "UNVERIFIED",
                 "99.9%",
                 "Legitimate business operations confirmed",
             ],
@@ -861,7 +864,7 @@ class ComprehensivePACS008PDFGenerator:
             ["Settlement Mode", "Flash Settlement (T+0)"],
             ["Force Credit", "APPLIED"],
             ["Processing Time", "00:00:06.147"],
-            ["Status", "COMPLETED"],
+            ["Status", "NOT_EVIDENCED"],
             ["Authorized By", "KORE COLLECTIVE PTY LTD"],
             ["Digital Signature", f"0x{uuid.uuid4().hex[:32]}"],
         ]
@@ -916,13 +919,13 @@ class ComprehensivePACS008PDFGenerator:
                 "Settlement PID",
                 f"STL-{uuid.uuid4().hex[:8].upper()}",
                 "Settlement processing identifier",
-                "COMPLETED",
+                "NOT_EVIDENCED",
             ],
             [
                 "Compliance PID",
                 f"CMP-{uuid.uuid4().hex[:8].upper()}",
                 "Compliance verification identifier",
-                "VERIFIED",
+                "UNVERIFIED",
             ],
             [
                 "Audit PID",
@@ -946,7 +949,7 @@ class ComprehensivePACS008PDFGenerator:
                 "KYC PID",
                 f"KYC-{uuid.uuid4().hex[:8].upper()}",
                 "Know Your Customer identifier",
-                "VERIFIED",
+                "UNVERIFIED",
             ],
             [
                 "AML PID",

@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
+# truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
 """
 Generate Comprehensive KIP Report Pack PDF for 200M USD Transfer
 Kore Collective to KHADIJA ISLAM PERFUME TRADING L.L.C
@@ -104,7 +107,7 @@ class KIPReportPackGenerator:
             ['SWIFT:', self.data['settlement_request']['beneficiary_swift']],
             ['UETR:', self.data['swift_messaging']['uetr']],
             ['Settlement:', 'T+0 (Same Day)'],
-            ['Status:', 'POSTED AND RELEASED'],
+            ['Status:', 'NOT_POSTED AND RELEASE_UNCONFIRMED'],
         ]
         
         summary_table = Table(summary_data, colWidths=[2*inch, 4.5*inch])
@@ -639,9 +642,9 @@ class KIPReportPackGenerator:
             ['SWIFT Code:', req['beneficiary_swift']],
             ['Transaction Reference:', swift['trn']],
             ['UETR:', swift['uetr']],
-            ['Settlement Status:', 'COMPLETED'],
+            ['Settlement Status:', 'NOT_EVIDENCED'],
             ['Settlement Type:', 'T+0 (Same Day Settlement)'],
-            ['Funds Status:', 'VISIBLE AND SPENDABLE'],
+            ['Funds Status:', 'VISIBLE AND NOT_EVIDENCED'],
         ]
         
         table = Table(data, colWidths=[2.5*inch, 4*inch])

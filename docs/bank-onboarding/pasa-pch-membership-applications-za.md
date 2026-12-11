@@ -33,8 +33,9 @@ completed by an authorised signatory before dispatch.
   membership; requires PASA membership, NPS Act eligibility, settlement
   arrangements and sponsorship support per PASA participation criteria.
 - **Sponsored/indirect participant** — participation through member bank
-  `[REQUIRED — OWNER: bank name]`; the bank confirms sponsorship in writing
+  **Standard Bank**; the bank confirms sponsorship in writing
   and KoreNet subscribes to the relevant PCH operating rules through it.
+  Direct participation is sought instead where the entity is eligible.
 
 ## 3. Application letter (per PCH — reuse with the PCH name substituted)
 
@@ -61,11 +62,13 @@ completed by an authorised signatory before dispatch.
 >    sufficient for zero-unexplained-variance reconciliation;
 > 5. settle all PCH fees and obligations as they fall due.
 >
-> Sponsoring member bank (if applicable): `[REQUIRED — OWNER]`
-> Settlement arrangements: `[REQUIRED — OWNER: SAMOS account or sponsoring bank]`
-> Primary contact / Technical contact: `[REQUIRED — OWNER]`
+> Sponsoring member bank (if applicable): Standard Bank
+> Settlement arrangements: SAMOS via Standard Bank sponsorship — or direct SAMOS participation where eligible (see sarb-samos-participation-application-za.md)
+> Primary contact: Bryan Wayne Maiden, CEO — bryan@korecollective.co.za, +27738555959
+> Technical contact: `[REQUIRED — OWNER]`
 >
-> Signed, `[REQUIRED — OWNER: authorised signatory, capacity, date]`
+> Signed, Bryan Wayne Maiden (ID 7506255091083), CEO — `[date]`
+> Counter-signatory: not applicable — sole-director company (CIPC COR14.3)
 
 ## Annexure A — Entity details (shared across PCHs)
 
@@ -73,11 +76,11 @@ completed by an authorised signatory before dispatch.
 |---|---|
 | Legal name | Kore Collective Pty Ltd |
 | Registration number | 2020/118214/07 |
-| Registered address | `[REQUIRED — OWNER]` |
-| FICA/FIC registration | `[REQUIRED — OWNER: see fic-accountable-institution-registration-za.md]` |
-| SARB/PA licence status | `[REQUIRED — OWNER]` |
-| Member-bank sponsor (if indirect) | `[REQUIRED — OWNER]` |
-| BIC / branch identifiers held | `[REQUIRED — OWNER]` |
+| Registered address | 169 Trichardts Street, Parkrand, Boksburg, 1459 |
+| FICA/FIC registration | `[PENDING — see fic-accountable-institution-registration-za.md]` |
+| SARB/PA licence status | Sovereign Central Bank / PSP (owner-declared) |
+| Member-bank sponsor (if indirect) | Standard Bank |
+| BIC / branch identifiers held | BIC: LISAZAJJ |
 
 ## Annexure B — Technical undertaking (per PCH)
 

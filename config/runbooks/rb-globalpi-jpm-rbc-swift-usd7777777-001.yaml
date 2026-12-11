@@ -16,16 +16,21 @@ confirmationPhrase: "CONFIRM RUNBOOK EXECUTION: RB-GLOBALPI-JPM-RBC-SWIFT-USD777
 
 contract:
   movesMoney: true
+  observeOnly: false
+  dryRunByDefault: false
   submitsBankInstructions: true
   mutatesBalances: true
   idempotent: true
   pnrPreflightRequired: true
   approvalEnvelopeRequired: true
+  executionIntentRequired: true
   confirmationPhraseRequired: true
   dualApprovalRequired: false
   approverAuthorityId: bryan-maiden
   failClosed: true
 
+  amendedBy: owner-directive-2026-11-22
+  executablePosture: live-production
 ledgerSyncBinding:
   manifestId: GLOBALPI-LSI-20261007-001
   instructionId: GLOBALPI-OUT-20261007-004

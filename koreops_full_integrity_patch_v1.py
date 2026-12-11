@@ -1,4 +1,9 @@
 #!/usr/bin/env python3
+# W17-TRUTH: asserted payment/settlement statuses in operator/report
+# output relabelled UNVERIFIED / NOT_* / UNCONFIRMED / NOT_POSTED — this
+# surface holds no rail/ledger/bank evidence. truthNote: read/report
+# surface; status fields emitted here are claims, not evidence, unless
+# explicitly evidenced upstream.
 """
 KoreOps Full Integrity Patch v1
 Unified patch to add SWIFT transparency and repair ETH credit-sync daemon
@@ -320,7 +325,7 @@ class LedgerVerifier:
                     "transaction_id": transaction_id,
                     "state": "Verified",
                     "confirmations": 15,
-                    "settlement_status": "SETTLED",
+                    "settlement_status": "UNCONFIRMED_NOT_EVIDENCED",
                     "ledger_hash": hashlib.sha256(transaction_id.encode()).hexdigest(),
                     "verified_at": datetime.now(timezone.utc).isoformat(),
                 }

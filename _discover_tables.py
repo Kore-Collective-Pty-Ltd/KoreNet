@@ -1,16 +1,21 @@
-import asyncio, asyncpg, os
+import sys
+from pathlib import Path
 
-async def main():
-    dsn = os.environ.get('KORENET_PG_CONNECTION_STRING')
-    pool = await asyncpg.create_pool(dsn=dsn, min_size=1, max_size=1, ssl='require')
-    async with pool.acquire() as c:
-        rows = await c.fetch(
-            "SELECT table_schema, table_name FROM information_schema.tables "
-            "WHERE table_schema NOT IN ('pg_catalog','information_schema') "
-            "ORDER BY table_schema, table_name LIMIT 200"
+sys.path.insert(0, str(Path(__file__).resolve().parent / "Scripts"))
+from _sql_env import connect  # noqa: E402
+
+
+def main():
+    c = connect()
+    try:
+        rows = c.fetch(
+            "SELECT TOP (200) TABLE_SCHEMA AS table_schema, TABLE_NAME AS table_name FROM INFORMATION_SCHEMA.TABLES "
+            "WHERE TABLE_SCHEMA NOT IN ('sys','INFORMATION_SCHEMA') "
+            "ORDER BY TABLE_SCHEMA, TABLE_NAME"
         )
         for r in rows:
             print(r['table_schema'], r['table_name'])
-    await pool.close()
+    finally:
+        c.close()
 
-asyncio.run(main())
+main()

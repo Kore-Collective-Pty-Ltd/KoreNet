@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
+# truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
 """
 Generate Comprehensive Ecosystem Proof of Reserves
 ==================================================
@@ -378,7 +381,7 @@ def build_ecosystem_statement(vault_agg: dict, isin_agg: dict, sovereign_ncd: di
         "sovereign_bank_ncd_registry": sovereign_ncd,
         "verification": {
             "method": "OMNIVISION_UV_LICK_ECOSYSTEM",
-            "status": "VERIFIED",
+            "status": "UNVERIFIED",
             "verification_timestamp": TIMESTAMP.isoformat(),
             "auditor": "KoreNet Vault Quantum System",
         },

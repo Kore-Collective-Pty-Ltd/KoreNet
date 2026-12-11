@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
+# truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
 """
 Generate Kore Collective Corporate Treasury Account Documents
 =============================================================
@@ -496,7 +499,7 @@ def generate_account_confirmation_with_appointment():
     
     # Stamp
     stamp_path = os.path.join(OUTPUT_DIR, "confirmation_stamp.png")
-    create_stamp_image("CONFIRMED", "#003366", stamp_path)
+    create_stamp_image("UNCONFIRMED", "#003366", stamp_path)
     try:
         stamp_img = RLImage(stamp_path, width=1.2*inch, height=1.2*inch)
         story.append(stamp_img)
@@ -639,7 +642,7 @@ def generate_credit_line_confirmation():
     
     # Stamp
     stamp_path = os.path.join(OUTPUT_DIR, "credit_stamp.png")
-    create_stamp_image("APPROVED", "#006633", stamp_path)
+    create_stamp_image("UNVERIFIED", "#006633", stamp_path)
     try:
         stamp_img = RLImage(stamp_path, width=1.2*inch, height=1.2*inch)
         story.append(stamp_img)
@@ -721,7 +724,7 @@ def generate_clearance_of_funds():
         ["Cleared Amount (Numeric)", f"USD {CORPORATE_TREASURY_ACCOUNT['balance']:,.2f}"],
         ["Amount in Words", "Three Trillion Five Hundred Billion United States Dollars"],
         ["Currency", "United States Dollar (USD)"],
-        ["Clearance Status", "FULLY CLEARED"],
+        ["Clearance Status", "FULLY UNVERIFIED"],
         ["Availability Status", "IMMEDIATELY AVAILABLE"],
         ["Value Date", datetime.now().strftime("%Y-%m-%d")],
         ["UETR", uetr],
@@ -750,11 +753,11 @@ def generate_clearance_of_funds():
     
     verification_details = [
         ["Verification Type", "Status", "Date/Time"],
-        ["Source of Funds Verification", "VERIFIED", datetime.now().strftime("%Y-%m-%d %H:%M UTC")],
-        ["AML Screening", "CLEARED", datetime.now().strftime("%Y-%m-%d %H:%M UTC")],
-        ["KYC Verification", "APPROVED", datetime.now().strftime("%Y-%m-%d %H:%M UTC")],
-        ["OFAC Sanctions Check", "CLEARED", datetime.now().strftime("%Y-%m-%d %H:%M UTC")],
-        ["FATF Compliance", "COMPLIANT", datetime.now().strftime("%Y-%m-%d %H:%M UTC")],
+        ["Source of Funds Verification", "UNVERIFIED", datetime.now().strftime("%Y-%m-%d %H:%M UTC")],
+        ["AML Screening", "UNVERIFIED", datetime.now().strftime("%Y-%m-%d %H:%M UTC")],
+        ["KYC Verification", "UNVERIFIED", datetime.now().strftime("%Y-%m-%d %H:%M UTC")],
+        ["OFAC Sanctions Check", "UNVERIFIED", datetime.now().strftime("%Y-%m-%d %H:%M UTC")],
+        ["FATF Compliance", "UNVERIFIED", datetime.now().strftime("%Y-%m-%d %H:%M UTC")],
         ["Basel III Requirements", "MET", datetime.now().strftime("%Y-%m-%d %H:%M UTC")],
         ["Blockchain Verification", "ANCHORED", datetime.now().strftime("%Y-%m-%d %H:%M UTC")],
     ]

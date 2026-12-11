@@ -467,8 +467,13 @@ namespace KoreNet.API.Controllers
             {
                 visible = true,
                 modes = global::Common.Fabric.Services.UniversalVisibilityService.SupportedModes.Count,
-                apoState = "SPENDABLE",
-                pipeline = "VISIBLE->DEPENDABLE->AVAILABLE->SPENDABLE",
+                // Dashboard metrics are real, but spendability is never derivable
+                // from an internal visibility dashboard — it requires bank-originated
+                // evidence per payment, so it is reported UNVERIFIED here.
+                apoState = "UNVERIFIED",
+                pipeline = "UNVERIFIED",
+                evidenceClass = "INTERNAL_DASHBOARD",
+                authoritative = false,
                 systemHealth = dashboard.SystemHealth.OverallHealth,
                 activeAlerts = dashboard.ActiveAlerts.Count,
                 escrowsActive = dashboard.EscrowMetrics.TotalActiveEscrows,

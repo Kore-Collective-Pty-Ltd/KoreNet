@@ -211,7 +211,10 @@ public class EibWebhookIntegrationTests
 
         var result = await Provider(client).ExecuteDirectSettlementAsync(new EIBDirectSettlementRequest
         {
-            TransactionId = "TEST-ONLY",
+            // Unique payment identity per case: the settlement-truth dedupe
+            // guard correctly refuses a second execution of the same
+            // transaction id + instruction hash.
+            TransactionId = $"TEST-ONLY-{Guid.NewGuid():N}",
             SourceAccountNumber = "TEST-DEBIT",
             DestinationAccountNumber = "TEST-CREDIT",
             Amount = 1m,
@@ -280,7 +283,8 @@ public class EibWebhookIntegrationTests
         }));
         var result = await Provider(client).ExecuteDirectSettlementAsync(new EIBDirectSettlementRequest
         {
-            TransactionId = "TEST-ONLY",
+            // Unique payment identity per case (see FakeProviderTransfers test).
+            TransactionId = $"TEST-ONLY-{Guid.NewGuid():N}",
             SourceAccountNumber = "TEST-DEBIT",
             DestinationAccountNumber = "TEST-CREDIT",
             Amount = 1m,

@@ -1,3 +1,8 @@
+# W17-TRUTH: asserted payment/settlement statuses in operator/report
+# output relabelled UNVERIFIED / NOT_* / UNCONFIRMED / NOT_POSTED — this
+# surface holds no rail/ledger/bank evidence. truthNote: read/report
+# surface; status fields emitted here are claims, not evidence, unless
+# explicitly evidenced upstream.
 """
 KoreNet Disaster Recovery Service
 
@@ -251,7 +256,7 @@ class DisasterRecoveryManager:
             "backup_id": backup_id,
             "source_database": backup.database,
             "target_database": target,
-            "status": "COMPLETED",
+            "status": "NOT_EVIDENCED",
             "size_mb": round(backup.size_bytes / (1024 * 1024), 2),
             "started_at": now.isoformat(),
             "completed_at": now.isoformat(),

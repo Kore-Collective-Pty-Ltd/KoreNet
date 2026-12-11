@@ -87,6 +87,33 @@ app.MapGet("/readyz", async (FabricDbContext db, FabricReadiness readiness, Canc
 app.MapFabricApi();
 app.MapDesignerApi();
 
+// Startup migration convoy fix (mirrors KoreNet.API): schema application is
+// owned out-of-band by the additive, idempotent SQL runner. Startup does NOT
+// migrate by default; the gate exists only for deliberately controlled,
+// one-instance migration runs (e.g. a fresh database).
+var startupMigrationsEnabled = string.Equals(
+    Environment.GetEnvironmentVariable("KORENET_STARTUP_MIGRATIONS"),
+    "true",
+    StringComparison.OrdinalIgnoreCase);
+if (startupMigrationsEnabled)
+{
+    try
+    {
+        await RegistrySync.MigrateAsync(app.Services, app.Lifetime.ApplicationStopping);
+        app.Logger.LogInformation("Startup EF migrations applied (KORENET_STARTUP_MIGRATIONS=true).");
+    }
+    catch (Exception migrationEx)
+    {
+        app.Logger.LogError(migrationEx,
+            "Startup EF migration failed; schema is owned out-of-band by the idempotent SQL runner.");
+    }
+}
+else
+{
+    app.Logger.LogInformation(
+        "Startup EF migrations skipped. Set KORENET_STARTUP_MIGRATIONS=true on one controlled instance to run them.");
+}
+
 await RegistrySync.InitialiseAsync(app.Services, app.Lifetime.ApplicationStopping);
 await app.RunAsync();
 
