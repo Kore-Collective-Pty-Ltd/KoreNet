@@ -122,7 +122,9 @@ class CommandCenterSnapshotTests(TestCase):
             self.assertEqual(cc.main(["--registry", str(bad), "--out", str(out)]), 1)
             self.assertFalse(out.exists())
 
-    def test_omega_topology_covers_every_supernode_without_inventing_control_planes(self):
+    def test_omega_topology_covers_every_supernode_without_inventing_control_planes(
+        self,
+    ):
         snap = _build()
         topology = snap["omegaTopology"]
         self.assertEqual(topology["schema"], "korenet.omega-topology/v1")
@@ -132,7 +134,9 @@ class CommandCenterSnapshotTests(TestCase):
         planes = {p["id"]: p for p in topology["superPlanes"]}
         self.assertEqual({"SUPER01", "SUPER02", "SUPER03"}, set(planes))
         self.assertNotIn("UNMAPPED", planes)
-        self.assertEqual(sum(p["nodeCount"] for p in planes.values()), len(snap["nodes"]))
+        self.assertEqual(
+            sum(p["nodeCount"] for p in planes.values()), len(snap["nodes"])
+        )
         for plane in planes.values():
             self.assertIn("DERIVED_PRESENTATION", plane["evidenceState"])
             self.assertIn("NOT_A_REGISTERED_CONTROL_PLANE", plane["evidenceState"])
@@ -178,18 +182,22 @@ class CommandCenterSnapshotTests(TestCase):
             "NOT_AVAILABLE", connectors["rails"]["tokenizedDeposits"]["evidenceState"]
         )
         self.assertIn(
-            "NOT_AVAILABLE", connectors["rails"]["eligibleDigitalAssets"]["evidenceState"]
+            "NOT_AVAILABLE",
+            connectors["rails"]["eligibleDigitalAssets"]["evidenceState"],
         )
         self.assertTrue(
             all(
-                c["verificationState"] == "DECLARED_CONFIG_UNVERIFIED_NOT_LIVE_CONNECTIVITY"
+                c["verificationState"]
+                == "DECLARED_CONFIG_UNVERIFIED_NOT_LIVE_CONNECTIVITY"
                 for c in connectors["bankInstallExamples"]["connectors"]
             )
         )
 
     def test_genesis_topology_is_declared_authority_not_runtime_proof(self):
         genesis = _build()["omegaTopology"]["genesisBlock07"]
-        self.assertEqual(genesis["evidenceState"], "DECLARED_AUTHORITY_NOT_RUNTIME_PROOF")
+        self.assertEqual(
+            genesis["evidenceState"], "DECLARED_AUTHORITY_NOT_RUNTIME_PROOF"
+        )
         self.assertEqual(genesis["executionStage"], "DECLARATION_ONLY")
         self.assertTrue(genesis["moduleSourcePresent"])
         self.assertTrue(genesis["genesis"]["canFinalise"])

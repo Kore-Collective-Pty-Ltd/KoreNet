@@ -70,24 +70,46 @@ APPROVAL_PATH = (
 # Additional evidence inputs for the unified Omega topology view. These are
 # read-only declarations/source artifacts. The build-time snapshot deliberately
 # does not query a cluster, a bank, a ledger, or a payment rail.
-SETTLEMENT_AUTHORITY_PATH = ROOT / "config" / "settlement" / "settlement-authority.v1.yaml"
-UNIVERSAL_SETTLEMENT_PATH = ROOT / "config" / "settlement" / "universal-settlement-config.yaml"
-BANK_INSTALL_EXAMPLES_PATH = ROOT / "config" / "settlement" / "bank-install-package" / "examples"
-QUANT_CONNECTOR_PATH = ROOT / "config" / "settlement" / "connectors" / "quant-adapter.v1.yaml"
+SETTLEMENT_AUTHORITY_PATH = (
+    ROOT / "config" / "settlement" / "settlement-authority.v1.yaml"
+)
+UNIVERSAL_SETTLEMENT_PATH = (
+    ROOT / "config" / "settlement" / "universal-settlement-config.yaml"
+)
+BANK_INSTALL_EXAMPLES_PATH = (
+    ROOT / "config" / "settlement" / "bank-install-package" / "examples"
+)
+QUANT_CONNECTOR_PATH = (
+    ROOT / "config" / "settlement" / "connectors" / "quant-adapter.v1.yaml"
+)
 NODE_DESK_RUNBOOK_PATH = ROOT / "config" / "runbooks" / "RB-RTN-GLOBAL-DESKS-001.yaml"
 USETTL_MEMBERS_PATH = ROOT / "config" / "usettl" / "member-bank-roots.json"
 USETTL_PAIRING_MANIFESTS_PATH = ROOT / "config" / "usettl" / "pairing-manifests"
-SETTLEMENT_MODEL_PATH = ROOT / "src" / "Settlement.StateMachine" / "Models" / "Settlement.cs"
-SETTLEMENT_SERVICE_PATH = ROOT / "src" / "Settlement.StateMachine" / "Services" / "SettlementStateMachineService.cs"
+SETTLEMENT_MODEL_PATH = (
+    ROOT / "src" / "Settlement.StateMachine" / "Models" / "Settlement.cs"
+)
+SETTLEMENT_SERVICE_PATH = (
+    ROOT
+    / "src"
+    / "Settlement.StateMachine"
+    / "Services"
+    / "SettlementStateMachineService.cs"
+)
 FINALITY_MODEL_PATH = ROOT / "src" / "KoreNet.Ksscp" / "Domain" / "Finality.cs"
-CANONICAL_IDENTITY_PATH = ROOT / "src" / "KoreNet.Ksscp" / "Domain" / "CanonicalIdentity.cs"
-NODE_DESK_VERIFICATION_PATH = ROOT / "Common.Fabric" / "SettlementTruth" / "NodeDeskVerificationService.cs"
+CANONICAL_IDENTITY_PATH = (
+    ROOT / "src" / "KoreNet.Ksscp" / "Domain" / "CanonicalIdentity.cs"
+)
+NODE_DESK_VERIFICATION_PATH = (
+    ROOT / "Common.Fabric" / "SettlementTruth" / "NodeDeskVerificationService.cs"
+)
 ISO20022_PATHS = (
     ROOT / "KoreISO20022.Module",
     ROOT / "src" / "Kore.ISO20022",
 )
 BLOCK07_PATH = ROOT / "Block07.Module"
-QUANT_ADAPTER_SOURCE_PATH = ROOT / "KoreNet.TransactionGate" / "Connectors" / "QuantConnectorAdapter.cs"
+QUANT_ADAPTER_SOURCE_PATH = (
+    ROOT / "KoreNet.TransactionGate" / "Connectors" / "QuantConnectorAdapter.cs"
+)
 
 SUPER_PLANES = {
     "SUPER01": {
@@ -96,7 +118,14 @@ SUPER_PLANES = {
     },
     "SUPER02": {
         "displayName": "Institutional settlement, treasury and rails plane",
-        "categories": ["INSTITUTIONAL", "SETTLEMENT", "TREASURY", "BLOCKCHAIN", "REGIONAL", "COUNTRY"],
+        "categories": [
+            "INSTITUTIONAL",
+            "SETTLEMENT",
+            "TREASURY",
+            "BLOCKCHAIN",
+            "REGIONAL",
+            "COUNTRY",
+        ],
     },
     "SUPER03": {
         "displayName": "AI federation and ecosystem plane",
@@ -198,9 +227,15 @@ def _super_planes(nodes: list[dict]) -> list[dict]:
                 "nodeCount": len(unmapped),
                 "nodes": unmapped,
                 "byStatus": _count(n["status"] for n in nodes if n["id"] in unmapped),
-                "byCertification": _count(n["certification"] for n in nodes if n["id"] in unmapped),
-                "blockedNodes": sum(1 for n in nodes if n["id"] in unmapped and n["statusBlocked"]),
-                "openBlockers": sum(len(n["blockers"]) for n in nodes if n["id"] in unmapped),
+                "byCertification": _count(
+                    n["certification"] for n in nodes if n["id"] in unmapped
+                ),
+                "blockedNodes": sum(
+                    1 for n in nodes if n["id"] in unmapped and n["statusBlocked"]
+                ),
+                "openBlockers": sum(
+                    len(n["blockers"]) for n in nodes if n["id"] in unmapped
+                ),
             }
         )
     return planes
@@ -246,10 +281,14 @@ def _node_desk_topology() -> dict:
         "desks": rows,
         "usettl": {
             "memberCount": len(members),
-            "memberSource": _rel(USETTL_MEMBERS_PATH) if USETTL_MEMBERS_PATH.exists() else None,
-            "pairingManifestCount": len(list(USETTL_PAIRING_MANIFESTS_PATH.glob("*.json")))
-            if USETTL_PAIRING_MANIFESTS_PATH.exists()
-            else 0,
+            "memberSource": (
+                _rel(USETTL_MEMBERS_PATH) if USETTL_MEMBERS_PATH.exists() else None
+            ),
+            "pairingManifestCount": (
+                len(list(USETTL_PAIRING_MANIFESTS_PATH.glob("*.json")))
+                if USETTL_PAIRING_MANIFESTS_PATH.exists()
+                else 0
+            ),
         },
         "contract": {
             "movesMoney": contract.get("movesMoney"),
@@ -290,15 +329,21 @@ def _kutg_topology() -> dict:
             "sourcePresent": _source_present(FINALITY_MODEL_PATH),
             "states": finality_states,
             "stateCount": len(finality_states),
-            "terminalState": "IrrevocablyFinal" if "IrrevocablyFinal" in finality_states else None,
+            "terminalState": (
+                "IrrevocablyFinal" if "IrrevocablyFinal" in finality_states else None
+            ),
             "evidenceClasses": evidence_classes,
-            "externalEvidenceClasses": [c for c in evidence_classes if c in list("ABCDEF")],
-            "internalEvidenceNeverFinal": "internal evidence — corroborating only" in finality_text,
+            "externalEvidenceClasses": [
+                c for c in evidence_classes if c in list("ABCDEF")
+            ],
+            "internalEvidenceNeverFinal": "internal evidence — corroborating only"
+            in finality_text,
         },
         "settlementStateMachine": {
             "modelSource": _rel(SETTLEMENT_MODEL_PATH),
             "serviceSource": _rel(SETTLEMENT_SERVICE_PATH),
-            "sourcePresent": _source_present(SETTLEMENT_MODEL_PATH) and _source_present(SETTLEMENT_SERVICE_PATH),
+            "sourcePresent": _source_present(SETTLEMENT_MODEL_PATH)
+            and _source_present(SETTLEMENT_SERVICE_PATH),
             "states": settlement_states,
             "stateCount": len(settlement_states),
             "terminalStates": [
@@ -337,7 +382,9 @@ def _settlement_connector_topology() -> dict:
                     "country": path.parent.name.upper(),
                     "postingMode": data.get("postingMode", "UNSPECIFIED"),
                     "settlementType": data.get("settlementType", "UNSPECIFIED"),
-                    "capabilities": sorted(k for k, v in capabilities.items() if v is True),
+                    "capabilities": sorted(
+                        k for k, v in capabilities.items() if v is True
+                    ),
                     "source": _rel(path),
                     "verificationState": "DECLARED_CONFIG_UNVERIFIED_NOT_LIVE_CONNECTIVITY",
                 }
@@ -364,10 +411,16 @@ def _settlement_connector_topology() -> dict:
             "authorityId": authority.get("authorityId"),
             "executionStage": authority.get("executionStage", "NOT_AVAILABLE"),
             "mode": authority.get("mode"),
-            "defaultBankLegacyAuthority": (authority.get("bankLegacySystemAuthority") or {}).get("defaultRule"),
+            "defaultBankLegacyAuthority": (
+                authority.get("bankLegacySystemAuthority") or {}
+            ).get("defaultRule"),
             "evidencedBankCount": len(banks_authority.get("evidenced") or []),
             "declaredBankCount": len(banks_authority.get("declared") or []),
-            "canFinalise": bool((authority.get("sourceOfTruth") or {}).get("universalSettlement", {}).get("canFinalise")),
+            "canFinalise": bool(
+                (authority.get("sourceOfTruth") or {})
+                .get("universalSettlement", {})
+                .get("canFinalise")
+            ),
         },
         "bankInstallExamples": {
             "count": len(examples),
@@ -384,8 +437,16 @@ def _settlement_connector_topology() -> dict:
         },
         "rails": {
             "quant": {
-                "source": _rel(QUANT_CONNECTOR_PATH) if QUANT_CONNECTOR_PATH.exists() else None,
-                "adapterSource": _rel(QUANT_ADAPTER_SOURCE_PATH) if QUANT_ADAPTER_SOURCE_PATH.exists() else None,
+                "source": (
+                    _rel(QUANT_CONNECTOR_PATH)
+                    if QUANT_CONNECTOR_PATH.exists()
+                    else None
+                ),
+                "adapterSource": (
+                    _rel(QUANT_ADAPTER_SOURCE_PATH)
+                    if QUANT_ADAPTER_SOURCE_PATH.exists()
+                    else None
+                ),
                 "status": quant.get("status", "NOT_AVAILABLE"),
                 "enabled": quant.get("enabled") is True,
                 "executionAuthority": quant.get("executionAuthority", "NONE"),
@@ -397,8 +458,12 @@ def _settlement_connector_topology() -> dict:
                 "memberCountEvidence": "nodeDesk.usettl",
                 "evidenceState": "SIGNED_MANIFEST_REGISTRY_ONLY_NOT_SETTLEMENT_PROOF",
             },
-            "tokenizedDeposits": {"evidenceState": "NOT_AVAILABLE_NO_VERIFIED_CONNECTOR_REGISTRY"},
-            "eligibleDigitalAssets": {"evidenceState": "NOT_AVAILABLE_NO_VERIFIED_CONNECTOR_REGISTRY"},
+            "tokenizedDeposits": {
+                "evidenceState": "NOT_AVAILABLE_NO_VERIFIED_CONNECTOR_REGISTRY"
+            },
+            "eligibleDigitalAssets": {
+                "evidenceState": "NOT_AVAILABLE_NO_VERIFIED_CONNECTOR_REGISTRY"
+            },
         },
     }
 
