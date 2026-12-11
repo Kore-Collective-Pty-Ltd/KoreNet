@@ -55,29 +55,14 @@ spec:
               secretKeyRef:
                 name: korenet-secrets
                 key: azure-servicebus-connection-string
-          - name: AZURE_TENANT_ID
-            valueFrom:
-              secretKeyRef:
-                name: korenet-secrets
-                key: azure-tenant-id
           {{- if (.Values.workloadIdentity | default dict).enabled }}
           - name: AZURE_CLIENT_ID
             value: {{ .Values.workloadIdentity.clientId | quote }}
           {{- else }}
-          - name: AZURE_CLIENT_ID
-            valueFrom:
-              secretKeyRef:
-                name: korenet-secrets
-                key: azure-client-id
           {{- end }}
           {{- if (.Values.workloadIdentity | default dict).enabled }}
           # Workload identity: DefaultAzureCredential must not see a client secret.
           {{- else }}
-          - name: AZURE_CLIENT_SECRET
-            valueFrom:
-              secretKeyRef:
-                name: korenet-secrets
-                key: azure-client-secret
           {{- end }}
           - name: MicrosoftGraph__TenantId
             valueFrom:
