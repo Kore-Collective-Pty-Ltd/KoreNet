@@ -5,6 +5,7 @@ on:
     paths:
       - 'Tools/mcp-sovereign-gateway-server/**'
       - 'services/mcp-entra-edge/**'
+      - 'services/inward-confirmation-ingestor/**'
       - 'Scripts/identity/**'
       - 'tests/test_mcp_entra_edge_chatgpt_policy.py'
       - 'integrations/chatgpt/korenet-sovereign-intelligence/**'
@@ -33,7 +34,7 @@ jobs:
         run: npm run build
       - name: Test Omega and MQSGA contracts
         working-directory: Tools/mcp-sovereign-gateway-server
-        run: node --test tests/omegaRead.test.cjs tests/managementRead.test.cjs tests/executorRead.test.cjs
+        run: node --test tests/omegaRead.test.cjs tests/managementRead.test.cjs tests/executorRead.test.cjs tests/finalityRead.test.cjs
       - name: Test durable Node Desk records
         working-directory: Tools/mcp-sovereign-gateway-server
         run: node --test -r ts-node/register tests/nodeDeskCrossingStore.test.cjs
@@ -113,4 +114,20 @@ jobs:
             artifacts/sovereign-intelligence/SHA256SUMS
             artifacts/sovereign-intelligence/edge-image-id.txt
           if-no-files-found: error
+  scoped-evidence:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install inward evidence test dependencies
+        run: python -m pip install -r services/inward-confirmation-ingestor/requirements.txt pytest pytest-asyncio httpx
+      - name: Test tenant and bank evidence boundaries
+        working-directory: services/inward-confirmation-ingestor
+        env:
+          ICI_ALLOW_IN_MEMORY: 'true'
+          PYTHONPATH: '.'
+        run: python -m pytest -q tests/test_scoped_evidence.py
 # Package creation only; no environment mutation, plugin publication, or deploy.
