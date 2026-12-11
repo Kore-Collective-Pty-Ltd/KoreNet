@@ -16,6 +16,11 @@ on:
         required: false
         type: boolean
         default: false
+      installReviewedIngressVerificationGrants:
+        description: Install reviewed ingress-nginx rollout grants (patch ingress-nginx-controller; pod/ReplicaSet read; pod log/proxy GET); does not enable the ingress rollout runbook
+        required: false
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -220,6 +225,44 @@ jobs:
           EXECUTOR_IDENTITY=system:serviceaccount:korenet-copilot:mcp-runbook-executor-sa
           test "$(kubectl auth can-i get namespace/kube-system --as="${EXECUTOR_IDENTITY}")" = yes
           test "$(kubectl -n default auth can-i get service/korenet-api:8080 --subresource=proxy --as="${EXECUTOR_IDENTITY}")" = yes
+
+      - name: Install reviewed shared-ingress verification grants
+        if: ${{ inputs.installReviewedIngressVerificationGrants == true }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          MANIFEST=deploy/k8s/mcp-runbook-executor/rbac-ingress-atomic-verification.yaml
+          EXECUTOR_IDENTITY=system:serviceaccount:korenet-copilot:mcp-runbook-executor-sa
+          # Refuse to adopt a same-named Role/RoleBinding this artifact does not own.
+          # artifact-status=source-only-not-applied is the pre-2026-12-02 marker of the same objects.
+          for kind in role rolebinding; do
+            if kubectl -n ingress-nginx get "${kind}" ingress-atomic-verification >/dev/null 2>&1; then
+              OWNER="$(kubectl -n ingress-nginx get "${kind}" ingress-atomic-verification \
+                -o jsonpath='{.metadata.annotations.korenet\.cloud/managed-by}|{.metadata.annotations.korenet\.cloud/artifact-status}')"
+              case "${OWNER}" in
+                runbook-executor-bootstrap-rollout\|*|\|source-only-not-applied) ;;
+                *) echo "::error::${kind}/ingress-atomic-verification exists but is not owned by this workflow"; exit 1 ;;
+              esac
+            fi
+          done
+          kubectl apply --dry-run=server -f "${MANIFEST}"
+          kubectl apply -f "${MANIFEST}"
+          # Subresources need --subresource; a TYPE/NAME argument checks a pod by name instead.
+          for check in "get deployments.apps/ingress-nginx-controller" \
+            "watch deployments.apps/ingress-nginx-controller" \
+            "patch deployments.apps/ingress-nginx-controller" \
+            "list replicasets.apps" "list pods" "get pods" \
+            "get pods --subresource=log" "get pods --subresource=proxy"; do
+            # shellcheck disable=SC2086
+            test "$(kubectl -n ingress-nginx auth can-i ${check} --as="${EXECUTOR_IDENTITY}")" = yes
+          done
+          for check in "create pods --subresource=exec" "create pods --subresource=attach" \
+            "create pods --subresource=portforward" "get secrets" "list secrets" \
+            "patch deployments.apps/ingress-atomic-scope-sentinel" "create deployments.apps" \
+            "delete deployments.apps/ingress-nginx-controller" "update pods"; do
+            # shellcheck disable=SC2086
+            test "$(kubectl -n ingress-nginx auth can-i ${check} --as="${EXECUTOR_IDENTITY}")" = no
+          done
 
       - name: Repair writable evidence path without masking bundled plans
         shell: bash
@@ -427,7 +470,6 @@ jobs:
           kubectl apply -f deploy/k8s/mcp-runbook-executor/rbac-argo-appset-release.yaml
           kubectl apply -f deploy/k8s/mcp-runbook-executor/rbac-health-restart.yaml
           kubectl apply -f deploy/k8s/mcp-runbook-executor/rbac-korebank-payroll-release.yaml
-          kubectl apply -f deploy/k8s/mcp-runbook-executor/rbac-microsoftfabric-postgres-rollout.yaml
           kubectl apply -f deploy/k8s/mcp-runbook-executor/rbac-mcp-catalog-sync.yaml
           kubectl apply -f deploy/k8s/mcp-runbook-executor/rbac-mcp-catalog-port-repair.yaml
           kubectl apply -f deploy/k8s/mcp-runbook-executor/rbac-kcm1-frontend-rollout.yaml
@@ -440,6 +482,21 @@ jobs:
           kubectl apply -f deploy/k8s/mcp-runbook-executor/rbac-koreoracle-repair.yaml
           kubectl apply -f deploy/k8s/mcp-runbook-executor/rbac-kors-routing-repair.yaml
           kubectl apply -f deploy/k8s/mcp-runbook-executor/rbac-card-manager-graph-repair.yaml
+          kubectl apply -f deploy/k8s/mcp-runbook-executor/rbac-default-app-korenet-api-rollout.yaml
+          kubectl apply -f deploy/k8s/mcp-runbook-executor/rbac-treasury-control-plane-rollout.yaml
+          kubectl apply -f deploy/k8s/mcp-runbook-executor/rbac-k777-release-rollout.yaml
+          for check in "create deployments" "create services" "patch services/crm-portal" "patch services/cardportal" \
+            "delete deployments/crm-portal-k777" "delete services/kcm1-frontend-k777-candidate" "list pods" \
+            "list replicasets" "get statefulsets/ncd-portal"; do
+            # shellcheck disable=SC2086
+            test "$(kubectl auth can-i ${check} --as=system:serviceaccount:${NAMESPACE}:mcp-runbook-executor-sa -n default)" = "yes"
+          done
+          test "$(kubectl auth can-i get deployment/korenet-api --as=system:serviceaccount:${NAMESPACE}:mcp-runbook-executor-sa -n default)" = "yes"
+          test "$(kubectl auth can-i patch deployment/korenet-api --as=system:serviceaccount:${NAMESPACE}:mcp-runbook-executor-sa -n default)" = "yes"
+          test "$(kubectl auth can-i watch deployment/korenet-api --as=system:serviceaccount:${NAMESPACE}:mcp-runbook-executor-sa -n default)" = "yes"
+          test "$(kubectl auth can-i get deployment/treasury-token-control-plane --as=system:serviceaccount:${NAMESPACE}:mcp-runbook-executor-sa -n default)" = "yes"
+          test "$(kubectl auth can-i patch deployment/treasury-token-control-plane --as=system:serviceaccount:${NAMESPACE}:mcp-runbook-executor-sa -n default)" = "yes"
+          test "$(kubectl auth can-i watch deployment/treasury-token-control-plane --as=system:serviceaccount:${NAMESPACE}:mcp-runbook-executor-sa -n default)" = "yes"
           for verb in get watch patch; do
             test "$(kubectl auth can-i "${verb}" deployments.apps/korenet-akskoreneet-korevirtualcardmanager \
               --as=system:serviceaccount:${NAMESPACE}:mcp-runbook-executor-sa -n korenet)" = "yes"
@@ -1128,8 +1185,8 @@ jobs:
               }
               const requiredSaBankRunbooks = [
                 'RB-SA-BANK-EDGE-IMAGES-BUILD-001',
-                'RB-SA-BANK-EDGE-POSTGRES-INFRA-001',
-                'RB-SA-BANK-EDGE-POSTGRES-BOOTSTRAP-001',
+                'RB-SA-BANK-EDGE-MSSQL-INFRA-001',
+                'RB-SA-BANK-EDGE-MSSQL-BOOTSTRAP-001',
                 'RB-SA-BANK-EDGE-OBSERVERS-ROLLOUT-001',
               ];
               for (const runbookId of requiredSaBankRunbooks) {

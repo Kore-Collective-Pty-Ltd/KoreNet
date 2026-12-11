@@ -10,6 +10,8 @@ using Microsoft.EntityFrameworkCore;
 
 using Common.Fabric.Security;
 using Common.Fabric.Audit;
+using Common.Fabric.Auth;
+using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Mvc;
 using KoreNet.Common.Persistence;
 var builder = WebApplication.CreateBuilder(args);
@@ -35,6 +37,17 @@ builder.Services.AddScoped<IUniversalCardOrchestrator, UniversalCardOrchestrator
 builder.Services.AddScoped<IPairedCardProductionOrchestrator, PairedCardProductionOrchestrator>();
 
 builder.Services.AddControllers();
+
+builder.Services.Configure<JwtValidationOptions>(builder.Configuration.GetSection("JwtValidation"));
+builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
+    .AddJwtBearer(options =>
+    {
+        var jwtOpts = builder.Configuration.GetSection("JwtValidation").Get<JwtValidationOptions>() ?? new JwtValidationOptions();
+        options.RequireHttpsMetadata = false;
+        options.SaveToken = true;
+        options.TokenValidationParameters = JwtValidationOptions.CreateTokenValidationParameters(jwtOpts);
+    });
+builder.Services.AddAuthorization();
 
 builder.Services.AddHealthChecks();
 
@@ -97,6 +110,8 @@ else
 }
 
 app.UseRouting();
+app.UseAuthentication();
+app.UseAuthorization();
 app.MapGrpcReflectionService();
 app.MapGrpcService<UniversalCardOrchestrator>();
 app.MapControllers();

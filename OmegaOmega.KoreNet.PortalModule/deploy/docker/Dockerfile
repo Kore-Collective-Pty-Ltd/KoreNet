@@ -15,6 +15,7 @@ COPY ./KoreNet.Governance/KoreNet.Governance.csproj ./KoreNet.Governance/
 COPY ./RailSync.Contracts/RailSync.Contracts.csproj ./RailSync.Contracts/
 COPY ./Fabric.Data/Fabric.Data.csproj ./Fabric.Data/
 COPY ./Common.Fabric/Common.Fabric.csproj ./Common.Fabric/
+COPY ./KoreNet.Sentinel.Contracts/KoreNet.Sentinel.Contracts.csproj ./KoreNet.Sentinel.Contracts/
 COPY ./KoreNet.OmegaEngine/KoreNet.OmegaEngine.csproj ./KoreNet.OmegaEngine/
 
 # Copy OmegaOmega portal projects
@@ -35,6 +36,7 @@ COPY ./KoreNet.Governance/ ./KoreNet.Governance/
 COPY ./RailSync.Contracts/ ./RailSync.Contracts/
 COPY ./Fabric.Data/ ./Fabric.Data/
 COPY ./Common.Fabric/ ./Common.Fabric/
+COPY ./KoreNet.Sentinel.Contracts/ ./KoreNet.Sentinel.Contracts/
 COPY ./KoreNet.OmegaEngine/ ./KoreNet.OmegaEngine/
 COPY ./src/ ./src/
 COPY ./OmegaOmega.KoreNet.PortalModule/ ./OmegaOmega.KoreNet.PortalModule/

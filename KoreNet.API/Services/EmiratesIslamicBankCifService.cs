@@ -43,7 +43,7 @@ namespace KoreNet.API.Services
             try
             {
                 var keyVaultUrl = "https://koreconfigsa.vault.azure.net/";
-                var client = new SecretClient(new Uri(keyVaultUrl), new DefaultAzureCredential());
+                var client = new SecretClient(new Uri(keyVaultUrl), global::Common.Fabric.Security.AzureCredentialFactory.Create());
 
                 // Load CIF API configuration
                 try

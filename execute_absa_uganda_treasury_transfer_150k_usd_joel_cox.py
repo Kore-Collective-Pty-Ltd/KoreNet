@@ -623,10 +623,10 @@ def execute_forced_ack():
 
     return {
         "ack_id": ack_id,
-        "ack_type": "FORCED_POSITIVE",
+        "ack_type": "UNVERIFIED",
         "ack_status": "UNVERIFIED",
         "ack_timestamp": base_time.isoformat(),
-        "ack_source": "KORENET_FORCED_ACK_ENGINE",
+        "ack_source": "LOCAL_GENERATED_UNVERIFIED_RECORD",
         "ack_details": {
             "swift_ack": "UNVERIFIED",
             "bank_ack": "UNVERIFIED",

@@ -8,12 +8,18 @@ import json
 import os
 import re
 import sys
+from contextlib import nullcontext
+from decimal import ROUND_HALF_UP, Decimal
 from pathlib import Path
 
 REPO = Path(__file__).resolve().parents[1]
 CRM_PORTAL = REPO / "services" / "crm-portal"
 sys.path.insert(0, str(REPO))
 sys.path.insert(0, str(CRM_PORTAL))
+sys.path.insert(0, str(REPO / "Scripts"))
+
+from _sql_env import connect as sql_connect  # noqa: E402
+from _sql_env import try_sql_connection_string  # noqa: E402
 
 
 def _load_dotenv() -> None:
@@ -31,18 +37,18 @@ def _load_dotenv() -> None:
             os.environ[key] = val
 
 
-def _database_url() -> str:
-    for key in (
-        "CRM_DATABASE_URL",
-        "KORENET_CRM_PG_CONNECTION_STRING",
-        "DATABASE_URL",
-        "KORENET_CRM_DATABASE_URL",
-        "POSTGRES_URL",
-    ):
-        val = os.environ.get(key, "").strip()
-        if val:
-            return val
-    raise SystemExit("Set CRM_DATABASE_URL or DATABASE_URL.")
+def _sql_connection_string() -> str:
+    """Resolve the Azure SQL (crm schema) connection string; never printed."""
+    val = os.environ.get("KORENET_CRM_SQL_CONNECTION_STRING", "").strip()
+    if val:
+        return val
+    val = try_sql_connection_string()
+    if val:
+        return val
+    raise SystemExit(
+        "Set KORENET_SQL_CONNECTION_STRING (or KORENET_CRM_SQL_CONNECTION_STRING) "
+        "to the Azure SQL connection string (crm schema)."
+    )
 
 
 def _employee_pdf_basename(full_name: str, employee_id: str, used: set[str]) -> str:
@@ -57,33 +63,35 @@ def _employee_pdf_basename(full_name: str, employee_id: str, used: set[str]) -> 
 
 
 async def _build_profile(conn, employee_id: str) -> dict | None:
-    emp = await conn.fetchrow(
-        "SELECT * FROM crm_payroll_employees WHERE employee_id=$1", employee_id
+    # Azure SQL (crm schema) via Scripts/_sql_env.py compat connection: the
+    # fetch/fetchrow (row-dict) helpers translate $n -> ? and return dict
+    # rows; DECIMAL columns arrive as decimal.Decimal (exact).
+    emp = conn.fetchrow(
+        "SELECT * FROM crm.crm_payroll_employees WHERE employee_id=$1", employee_id
     )
     if not emp:
         return None
     emp_dict = dict(emp)
-    ben_rows = await conn.fetch(
+    ben_rows = conn.fetch(
         """SELECT eb.*, bs.name, bs.category, bs.value_type,
                   COALESCE(eb.override_value, bs.value_usd) AS effective_value_usd
-           FROM crm_employee_benefits eb
-           JOIN crm_benefit_schemes bs ON bs.scheme_code = eb.scheme_code
+           FROM crm.crm_employee_benefits eb
+           JOIN crm.crm_benefit_schemes bs ON bs.scheme_code = eb.scheme_code
            WHERE eb.employee_id = $1 AND eb.status = 'ACTIVE'""",
         employee_id,
     )
-    salary = float(emp_dict.get("salary_usd") or 0)
+    salary = Decimal(str(emp_dict.get("salary_usd") or 0))
     benefits = [dict(r) for r in ben_rows]
     for r in benefits:
         if r.get("value_type") == "PCT_SALARY":
-            r["effective_value_usd"] = round(
-                salary * float(r.get("pct_salary") or 0) / 100, 2
-            )
+            r["effective_value_usd"] = (
+                salary * Decimal(str(r.get("pct_salary") or 0)) / Decimal(100)
+            ).quantize(Decimal("0.01"), rounding=ROUND_HALF_UP)
     return {"employee": emp_dict, "benefits": benefits}
 
 
 async def _run(period: str, output_dir: Path) -> dict:
     _load_dotenv()
-    import asyncpg
     from kore_collective_payslip import build_payslip_context, sync_bundled_payslip_template
     from payroll_sovereign_policy import compute_payslip_statutory_deductions
 
@@ -103,14 +111,14 @@ async def _run(period: str, output_dir: Path) -> dict:
             "KORENET_PAYROLL_EMPLOYER_OF_RECORD", "KORE COLLECTIVE (PTY) LTD"
         ),
     }
-    pool = await asyncpg.create_pool(_database_url(), min_size=1, max_size=4)
+    sql_conn = sql_connect(_sql_connection_string(), timeout=30)
     used: set[str] = set()
     generated = []
     errors = []
     try:
-        async with pool.acquire() as conn:
-            rows = await conn.fetch(
-                """SELECT employee_id, full_name FROM crm_payroll_employees
+        with nullcontext(sql_conn) as conn:
+            rows = conn.fetch(
+                """SELECT employee_id, full_name FROM crm.crm_payroll_employees
                    WHERE status='ACTIVE' ORDER BY employee_id"""
             )
             for row in rows:
@@ -152,7 +160,7 @@ async def _run(period: str, output_dir: Path) -> dict:
                     }
                 )
     finally:
-        await pool.close()
+        sql_conn.close()
 
     summary = {
         "period_label": period,

@@ -1,0 +1,331 @@
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  annotations:
+    kubectl.kubernetes.io/last-applied-configuration: '{"apiVersion":"networking.k8s.io/v1","kind":"Ingress","metadata":{"annotations":{"nginx.ingress.kubernetes.io/affinity":"cookie","nginx.ingress.kubernetes.io/affinity-mode":"persistent","nginx.ingress.kubernetes.io/configuration-snippet":"add_header
+      X-KoreNet-Sovereign-Stack \"primeval-grandmaster-omega-ultra-apex\" always;\nadd_header
+      X-KoreNet-Omnivision \"enabled\" always;\n","nginx.ingress.kubernetes.io/force-ssl-redirect":"true","nginx.ingress.kubernetes.io/proxy-body-size":"100m","nginx.ingress.kubernetes.io/proxy-read-timeout":"300","nginx.ingress.kubernetes.io/proxy-send-timeout":"300","nginx.ingress.kubernetes.io/session-cookie-expires":"28800","nginx.ingress.kubernetes.io/session-cookie-max-age":"28800","nginx.ingress.kubernetes.io/session-cookie-name":"KORENET_AFFINITY","nginx.ingress.kubernetes.io/session-cookie-path":"/","nginx.ingress.kubernetes.io/session-cookie-samesite":"Lax","nginx.ingress.kubernetes.io/ssl-redirect":"true"},"labels":{"app.kubernetes.io/part-of":"korenet-fleet","korenet.cloud/rollout":"option3"},"name":"fleet-portals-canonical","namespace":"default"},"spec":{"ingressClassName":"nginx","rules":[{"host":"verify.korenet.cloud","http":{"paths":[{"backend":{"service":{"name":"verification-portal","port":{"number":8080}}},"path":"/","pathType":"Prefix"}]}},{"host":"dex.korenet.cloud","http":{"paths":[{"backend":{"service":{"name":"dex-dashboard","port":{"number":80}}},"path":"/","pathType":"Prefix"}]}}],"tls":[{"hosts":["portal.korenet.cloud","verify.korenet.cloud","admin.korenet.cloud","superadmin.korenet.cloud","exchange.korenet.cloud","dex.korenet.cloud"],"secretName":"wildcardcloudcert-fullchain"}]},"status":{"loadBalancer":{"ingress":[{"ip":"172.191.98.135"}]}}}
+
+      '
+    nginx.ingress.kubernetes.io/affinity: cookie
+    nginx.ingress.kubernetes.io/affinity-mode: persistent
+    nginx.ingress.kubernetes.io/configuration-snippet: 'add_header X-KoreNet-Sovereign-Stack
+      "primeval-grandmaster-omega-ultra-apex" always;
+
+      add_header X-KoreNet-Omnivision "enabled" always;
+
+      '
+    nginx.ingress.kubernetes.io/force-ssl-redirect: 'true'
+    nginx.ingress.kubernetes.io/proxy-body-size: 100m
+    nginx.ingress.kubernetes.io/proxy-read-timeout: '300'
+    nginx.ingress.kubernetes.io/proxy-send-timeout: '300'
+    nginx.ingress.kubernetes.io/session-cookie-expires: '28800'
+    nginx.ingress.kubernetes.io/session-cookie-max-age: '28800'
+    nginx.ingress.kubernetes.io/session-cookie-name: KORENET_AFFINITY
+    nginx.ingress.kubernetes.io/session-cookie-path: /
+    nginx.ingress.kubernetes.io/session-cookie-samesite: Lax
+    nginx.ingress.kubernetes.io/ssl-redirect: 'true'
+  creationTimestamp: '2026-06-14T00:05:40Z'
+  generation: 6
+  labels:
+    app.kubernetes.io/part-of: korenet-fleet
+    korenet.cloud/rollout: option3
+  name: fleet-portals-canonical
+  namespace: default
+  resourceVersion: '1317272740'
+  uid: 16996952-1d99-4eef-a07b-f253419ba033
+spec:
+  ingressClassName: nginx
+  rules:
+  - host: verify.korenet.cloud
+    http:
+      paths:
+      - backend:
+          service:
+            name: verification-portal
+            port:
+              number: 8080
+        path: /
+        pathType: Prefix
+  - host: dex.korenet.cloud
+    http:
+      paths:
+      - backend:
+          service:
+            name: dex-dashboard
+            port:
+              number: 80
+        path: /
+        pathType: Prefix
+  - host: admin.korenet.cloud
+    http:
+      paths:
+      - backend:
+          service:
+            name: admin-portal
+            port:
+              number: 8080
+        path: /auth
+        pathType: Prefix
+      - backend:
+          service:
+            name: admin-portal
+            port:
+              number: 8080
+        path: /api
+        pathType: Prefix
+      - backend:
+          service:
+            name: korenet-admin-portal
+            port:
+              number: 80
+        path: /
+        pathType: Prefix
+  - host: adminportal.korenet.cloud
+    http:
+      paths:
+      - backend:
+          service:
+            name: admin-portal
+            port:
+              number: 8080
+        path: /auth
+        pathType: Prefix
+      - backend:
+          service:
+            name: admin-portal
+            port:
+              number: 8080
+        path: /api
+        pathType: Prefix
+      - backend:
+          service:
+            name: korenet-admin-portal
+            port:
+              number: 80
+        path: /
+        pathType: Prefix
+  - host: unify.korenet.cloud
+    http:
+      paths:
+      - backend:
+          service:
+            name: admin-portal
+            port:
+              number: 8080
+        path: /auth
+        pathType: Prefix
+      - backend:
+          service:
+            name: command-dashboard
+            port:
+              number: 8080
+        path: /api
+        pathType: Prefix
+      - backend:
+          service:
+            name: korenet-admin-portal
+            port:
+              number: 80
+        path: /
+        pathType: Prefix
+  tls:
+  - hosts:
+    - portal.korenet.cloud
+    - verify.korenet.cloud
+    - admin.korenet.cloud
+    - superadmin.korenet.cloud
+    - exchange.korenet.cloud
+    - dex.korenet.cloud
+    - adminportal.korenet.cloud
+    - unify.korenet.cloud
+    secretName: wildcardcloudcert-fullchain
+status:
+  loadBalancer:
+    ingress:
+    - ip: 172.191.98.135
+---
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  annotations:
+    korenet.cloud/zero-trust: enabled
+    kubectl.kubernetes.io/last-applied-configuration: '{"apiVersion":"networking.k8s.io/v1","kind":"Ingress","metadata":{"annotations":{"nginx.ingress.kubernetes.io/auth-tls-pass-certificate-to-upstream":"true","nginx.ingress.kubernetes.io/auth-tls-secret":"korenet/korenet-client-mtls","nginx.ingress.kubernetes.io/auth-tls-verify-client":"on","nginx.ingress.kubernetes.io/auth-tls-verify-depth":"2","nginx.ingress.kubernetes.io/backend-protocol":"HTTP","nginx.ingress.kubernetes.io/configuration-snippet":"set
+      $corr_id $http_x_correlation_id;\nif ($corr_id = \"\") { set $corr_id $request_id;
+      }\nmore_set_headers \"X-Correlation-Id: $corr_id\";\nmore_set_headers \"Strict-Transport-Security:
+      max-age=63072000; includeSubDomains; preload\";\nmore_set_headers \"X-Frame-Options:
+      DENY\";\nmore_set_headers \"X-Content-Type-Options: nosniff\";\nmore_set_headers
+      \"Referrer-Policy: no-referrer\";\nmore_set_headers \"X-XSS-Protection: 1; mode=block\";\nmore_set_headers
+      \"Content-Security-Policy: default-src ''self''; frame-ancestors ''none''\";\nmore_set_headers
+      \"Permissions-Policy: geolocation=(), microphone=(), camera=()\";\nmore_set_headers
+      \"X-Zero-Trust-Gateway: korenet-nginx\";\n","nginx.ingress.kubernetes.io/enable-modsecurity":"true","nginx.ingress.kubernetes.io/force-ssl-redirect":"true","nginx.ingress.kubernetes.io/limit-connections":"50","nginx.ingress.kubernetes.io/limit-rps":"100","nginx.ingress.kubernetes.io/modsecurity-snippet":"SecRuleEngine
+      On\nSecRequestBodyAccess On\nSecResponseBodyAccess Off\nSecAuditEngine RelevantOnly\n","nginx.ingress.kubernetes.io/proxy-body-size":"50m","nginx.ingress.kubernetes.io/proxy-connect-timeout":"60","nginx.ingress.kubernetes.io/proxy-read-timeout":"300","nginx.ingress.kubernetes.io/proxy-send-timeout":"300","nginx.ingress.kubernetes.io/ssl-redirect":"true"},"labels":{"app":"korenet","component":"wildcard-ingress","korenet.cloud/zero-trust":"enabled"},"name":"korenet-cloud-wildcard","namespace":"korenet"},"spec":{"ingressClassName":"nginx","rules":[{"host":"*.korenet.cloud","http":{"paths":[{"backend":{"service":{"name":"korenet-akskoreneet-korenet-api","port":{"number":8080}}},"path":"/api","pathType":"Prefix"},{"backend":{"service":{"name":"korenet-akskoreneet-korenet-api","port":{"number":8080}}},"path":"/health","pathType":"Prefix"},{"backend":{"service":{"name":"korenet-akskoreneet-korenet-api","port":{"number":8080}}},"path":"/swagger","pathType":"Prefix"},{"backend":{"service":{"name":"korenet-akskoreneet-korenet-api","port":{"number":8080}}},"path":"/internal","pathType":"Prefix"}]}}],"tls":[{"hosts":["*.korenet.cloud"],"secretName":"wildcardcloudcert-fullchain"}]}}
+
+      '
+    nginx.ingress.kubernetes.io/affinity: cookie
+    nginx.ingress.kubernetes.io/affinity-mode: persistent
+    nginx.ingress.kubernetes.io/auth-tls-pass-certificate-to-upstream: 'true'
+    nginx.ingress.kubernetes.io/auth-tls-secret: korenet/korenet-client-mtls
+    nginx.ingress.kubernetes.io/auth-tls-verify-client: 'on'
+    nginx.ingress.kubernetes.io/auth-tls-verify-depth: '2'
+    nginx.ingress.kubernetes.io/backend-protocol: HTTP
+    nginx.ingress.kubernetes.io/configuration-snippet: 'set $corr_id $http_x_correlation_id;
+
+      if ($corr_id = "") { set $corr_id $request_id; }
+
+      more_set_headers "X-Correlation-Id: $corr_id";
+
+      more_set_headers "Strict-Transport-Security: max-age=63072000; includeSubDomains;
+      preload";
+
+      more_set_headers "X-Frame-Options: DENY";
+
+      more_set_headers "X-Content-Type-Options: nosniff";
+
+      more_set_headers "Referrer-Policy: no-referrer";
+
+      more_set_headers "X-XSS-Protection: 1; mode=block";
+
+      more_set_headers "Content-Security-Policy: default-src ''self''; frame-ancestors
+      ''none''";
+
+      more_set_headers "Permissions-Policy: geolocation=(), microphone=(), camera=()";
+
+      more_set_headers "X-Zero-Trust-Gateway: korenet-nginx";
+
+      '
+    nginx.ingress.kubernetes.io/enable-modsecurity: 'true'
+    nginx.ingress.kubernetes.io/force-ssl-redirect: 'true'
+    nginx.ingress.kubernetes.io/limit-connections: '50'
+    nginx.ingress.kubernetes.io/limit-rps: '100'
+    nginx.ingress.kubernetes.io/modsecurity-snippet: 'SecRuleEngine On
+
+      SecRequestBodyAccess On
+
+      SecResponseBodyAccess Off
+
+      SecAuditEngine RelevantOnly
+
+      '
+    nginx.ingress.kubernetes.io/proxy-body-size: 50m
+    nginx.ingress.kubernetes.io/proxy-connect-timeout: '60'
+    nginx.ingress.kubernetes.io/proxy-read-timeout: '300'
+    nginx.ingress.kubernetes.io/proxy-send-timeout: '300'
+    nginx.ingress.kubernetes.io/session-cookie-expires: '28800'
+    nginx.ingress.kubernetes.io/session-cookie-max-age: '28800'
+    nginx.ingress.kubernetes.io/session-cookie-name: KORENET_AFFINITY
+    nginx.ingress.kubernetes.io/session-cookie-path: /
+    nginx.ingress.kubernetes.io/session-cookie-samesite: Lax
+    nginx.ingress.kubernetes.io/ssl-redirect: 'true'
+  creationTimestamp: '2026-04-26T22:57:38Z'
+  generation: 15
+  labels:
+    app: korenet
+    component: wildcard-ingress
+    korenet.cloud/zero-trust: enabled
+  name: korenet-cloud-wildcard
+  namespace: korenet
+  resourceVersion: '1435248935'
+  uid: 11663fea-4574-42af-9fab-52bbbe0bd68d
+spec:
+  ingressClassName: nginx
+  rules:
+  - host: '*.korenet.cloud'
+    http:
+      paths:
+      - backend:
+          service:
+            name: korenet-akskoreneet-korenet-api
+            port:
+              number: 8080
+        path: /api
+        pathType: Prefix
+      - backend:
+          service:
+            name: korenet-akskoreneet-korenet-api
+            port:
+              number: 8080
+        path: /health
+        pathType: Prefix
+      - backend:
+          service:
+            name: korenet-akskoreneet-korenet-api
+            port:
+              number: 8080
+        path: /swagger
+        pathType: Prefix
+      - backend:
+          service:
+            name: korenet-akskoreneet-korenet-api
+            port:
+              number: 8080
+        path: /internal
+        pathType: Prefix
+  tls:
+  - hosts:
+    - '*.korenet.cloud'
+    secretName: wildcardcloudcert-fullchain
+status:
+  loadBalancer:
+    ingress:
+    - ip: 172.191.98.135
+---
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  annotations:
+    kubectl.kubernetes.io/last-applied-configuration: '{"apiVersion":"networking.k8s.io/v1","kind":"Ingress","metadata":{"annotations":{"kubernetes.io/ingress.class":"nginx","nginx.ingress.kubernetes.io/auth-tls-verify-client":"off","nginx.ingress.kubernetes.io/backend-protocol":"HTTP","nginx.ingress.kubernetes.io/configuration-snippet":"modsecurity
+      off;\n","nginx.ingress.kubernetes.io/enable-modsecurity":"false","nginx.ingress.kubernetes.io/force-ssl-redirect":"true","nginx.ingress.kubernetes.io/proxy-connect-timeout":"60","nginx.ingress.kubernetes.io/proxy-read-timeout":"600","nginx.ingress.kubernetes.io/proxy-send-timeout":"600","nginx.ingress.kubernetes.io/ssl-redirect":"true"},"labels":{"korenet.cloud/ingress-tier":"tenants-api","korenet.cloud/zero-trust":"exempt"},"name":"korenet-tenants-api","namespace":"korenet"},"spec":{"ingressClassName":"nginx","rules":[{"host":"tenants.korenet.cloud","http":{"paths":[{"backend":{"service":{"name":"korenet-akskoreneet-korenet-api","port":{"number":8080}}},"path":"/api","pathType":"Prefix"}]}},{"host":"vector.korenet.cloud","http":{"paths":[{"backend":{"service":{"name":"korenet-akskoreneet-korenet-api","port":{"number":8080}}},"path":"/api","pathType":"Prefix"}]}},{"host":"fnb.korenet.cloud","http":{"paths":[{"backend":{"service":{"name":"korenet-akskoreneet-korenet-api","port":{"number":8080}}},"path":"/api","pathType":"Prefix"}]}}],"tls":[{"hosts":["tenants.korenet.cloud","vector.korenet.cloud","fnb.korenet.cloud"],"secretName":"wildcardcloudcert-fullchain"}]}}
+
+      '
+    kubernetes.io/ingress.class: nginx
+    nginx.ingress.kubernetes.io/affinity: cookie
+    nginx.ingress.kubernetes.io/affinity-mode: persistent
+    nginx.ingress.kubernetes.io/auth-tls-verify-client: 'off'
+    nginx.ingress.kubernetes.io/backend-protocol: HTTP
+    nginx.ingress.kubernetes.io/configuration-snippet: 'modsecurity off;
+
+      '
+    nginx.ingress.kubernetes.io/enable-modsecurity: 'false'
+    nginx.ingress.kubernetes.io/force-ssl-redirect: 'true'
+    nginx.ingress.kubernetes.io/proxy-connect-timeout: '60'
+    nginx.ingress.kubernetes.io/proxy-read-timeout: '600'
+    nginx.ingress.kubernetes.io/proxy-send-timeout: '600'
+    nginx.ingress.kubernetes.io/session-cookie-expires: '28800'
+    nginx.ingress.kubernetes.io/session-cookie-max-age: '28800'
+    nginx.ingress.kubernetes.io/session-cookie-name: KORENET_AFFINITY
+    nginx.ingress.kubernetes.io/session-cookie-path: /
+    nginx.ingress.kubernetes.io/session-cookie-samesite: Lax
+    nginx.ingress.kubernetes.io/ssl-redirect: 'true'
+  creationTimestamp: '2026-06-13T15:00:00Z'
+  generation: 3
+  labels:
+    korenet.cloud/ingress-tier: tenants-api
+    korenet.cloud/zero-trust: exempt
+  name: korenet-tenants-api
+  namespace: korenet
+  resourceVersion: '1030094084'
+  uid: 43c64714-202a-42e1-bdcf-2ce740aff03e
+spec:
+  ingressClassName: nginx
+  rules:
+  - host: fnb.korenet.cloud
+    http:
+      paths:
+      - backend:
+          service:
+            name: korenet-akskoreneet-korenet-api
+            port:
+              number: 8080
+        path: /api
+        pathType: Prefix
+  tls:
+  - hosts:
+    - tenants.korenet.cloud
+    - vector.korenet.cloud
+    - fnb.korenet.cloud
+    secretName: wildcardcloudcert-fullchain
+status:
+  loadBalancer:
+    ingress:
+    - ip: 172.191.98.135

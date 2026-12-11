@@ -21,6 +21,7 @@ const config: GlobalPiOutboundConfig = {
   allowedHosts: ['korenet-api.default.svc.cluster.local'],
   timeoutMs: 60000,
   jwtSigningKeyFile: '/nonexistent',
+  tenantId: 'vector-zulu',
 };
 
 const SPEC = GLOBALPI_OUTBOUND_SPECS[1]; // JPM → BofA Fedwire, Delta Energis
