@@ -17818,21 +17818,6 @@ function createMcpServer(): McpServer {
         });
         throw new Error(`[RUNBOOK] ${runbookId} failed; inspect SQL schema, source-history readiness and observed image before retry.`);
       }
-    } else if (runbookId === PCF_STATE_SCHEMA_PREPARE_RUNBOOK_ID) {
-      const dispatched = await dispatchSimplePythonRunbookAsync(
-        path.join('Scripts', 'rb_pcf_state_schema_prepare_001.py'), corrId,
-        confirmationPhrase, runbookId, parameters
-      );
-      log(corrId, dispatched.status === 'COMPLETED' ? 'LOW' : 'HIGH', 'PCF schema handler outcome', {
-        runbookId, status: dispatched.status, exitCode: dispatched.exitCode,
-        diagnostic: sanitizedPcfSchemaDiagnostic(dispatched.stdoutTail, corrId),
-      });
-      result = { status: dispatched.status, message: buildRunbookExecutionMessage(runbookId, dispatched), runbookId, correlationId: corrId, executedAt: new Date().toISOString(), script: dispatched };
-      if (dispatched.status !== 'COMPLETED') {
-        await retainPcfFailureDiagnostic(executionStore, executionTenant, corrId, dispatched);
-        await publishAuditEvent(corrId, severity, 'korenet-infrastructure-errors', { event: 'RUNBOOK_EXECUTION_FAILED', runbookId, severity, status: dispatched.status, script: dispatched });
-        throw new Error(`[RUNBOOK] ${runbookId} failed. Inspect correlated schema-preparation diagnostics before retrying.`);
-      }
     } else if (runbookId === PCF_AUTHORITY_CUTOVER_RUNBOOK_ID) {
       const dispatched = await dispatchSimplePythonRunbookAsync(
         path.join('Scripts', 'rb_pcf_authority_cutover_001.py'), corrId,
