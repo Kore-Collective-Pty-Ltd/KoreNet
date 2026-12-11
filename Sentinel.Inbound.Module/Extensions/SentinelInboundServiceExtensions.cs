@@ -32,16 +32,16 @@ public static class SentinelInboundServiceExtensions
         {
             services.AddDbContext<SentinelInboundDbContext>(options =>
             {
-                options.UseKoreDb(connectionString, configuration, "SentinelDb", sqlserver: npgsqlOptions =>
+                options.UseKoreDb(connectionString, configuration, "SentinelDb", sqlserver: sqlServerOptions =>
                 {
-                    npgsqlOptions.EnableRetryOnFailure(
+                    sqlServerOptions.EnableRetryOnFailure(
                         maxRetryCount: 5,
                         maxRetryDelay: TimeSpan.FromSeconds(30),
                         errorNumbersToAdd: null);
-                    npgsqlOptions.CommandTimeout(60);
+                    sqlServerOptions.CommandTimeout(60);
                 });
 
-                // Npgsql store-type annotations remapped by KoreDb's
+                // Legacy PostgreSQL-era store types remapped by KoreDb's
                 // PgLegacyTypeMapModelCustomizer trigger PendingModelChangesWarning;
                 // SqlServerBaseline is the authoritative schema.
                 options.ConfigureWarnings(w => w.Ignore(
@@ -126,7 +126,7 @@ public static class SentinelInboundServiceExtensions
     /// <summary>
     /// Ensures the Sentinel Inbound schema exists and EF Core migrations are applied.
     /// Call during application startup. Mirrors the Sentinel.LedgerFinality pattern:
-    /// pre-SqlServerBaseline migrations were scaffolded against Npgsql and cannot
+    /// pre-SqlServerBaseline migrations were scaffolded against PostgreSQL and cannot
     /// execute on SQL Server, so they are recorded as applied without running them.
     /// </summary>
     public static async Task EnsureSentinelInboundDatabaseAsync(this IServiceProvider serviceProvider)
@@ -144,7 +144,7 @@ public static class SentinelInboundServiceExtensions
     }
 
     /// <summary>
-    /// The pre-2026-10-06 migrations were scaffolded against Npgsql (Postgres DDL)
+    /// The pre-2026-10-06 migrations were scaffolded against PostgreSQL (Postgres DDL)
     /// and cannot execute on SQL Server. The 20261006005907_SqlServerBaseline
     /// migration recreates the full schema, so the legacy migrations are recorded
     /// as applied without running them.

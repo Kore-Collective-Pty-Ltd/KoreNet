@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Build + roll out the 5 MCP fleet servers added in PR #5149:
-#   postgres, redis, fabric-proxy, devin, foundry-toolkit
+#   sql, redis, fabric-proxy, devin, foundry-toolkit
 #
 # Per AGENTS.md, production rollout is operator-driven (NOT a GitHub Actions
 # deploy). Run this from an authenticated shell (`az login` + `az acr login`
@@ -19,14 +19,14 @@
 #   REGISTRY   ACR name           (default: korenetsacr)
 #   TAG        image tag          (default: 1.0.0)
 #   NAMESPACE  k8s namespace      (default: korenet-copilot)
-#   SERVERS    space-separated    (default: postgres redis fabric-proxy devin foundry-toolkit)
+#   SERVERS    space-separated    (default: sql redis fabric-proxy devin foundry-toolkit)
 set -euo pipefail
 
 REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 REGISTRY="${REGISTRY:-korenetsacr}"
 TAG="${TAG:-1.0.0}"
 NAMESPACE="${NAMESPACE:-korenet-copilot}"
-SERVERS="${SERVERS:-postgres redis fabric-proxy devin foundry-toolkit}"
+SERVERS="${SERVERS:-sql redis fabric-proxy devin foundry-toolkit}"
 SKIP_BUILD="${SKIP_BUILD:-false}"
 SKIP_APPLY="${SKIP_APPLY:-false}"
 

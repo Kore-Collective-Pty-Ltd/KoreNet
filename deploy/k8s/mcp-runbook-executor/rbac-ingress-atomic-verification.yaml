@@ -4,12 +4,21 @@ metadata:
   name: ingress-atomic-verification
   namespace: ingress-nginx
   annotations:
-    korenet.cloud/artifact-status: source-only-not-applied
+    korenet.cloud/managed-by: runbook-executor-bootstrap-rollout
     korenet.cloud/purpose: fixed-target-ingress-atomic-rollout-verification
 rules:
+  # The only write: an image-only JSON patch on the named shared controller.
+  - apiGroups: [apps]
+    resources: [deployments]
+    resourceNames: [ingress-nginx-controller]
+    verbs: [get, watch, patch]
   - apiGroups: [apps]
     resources: [replicasets]
     verbs: [list]
+  # Owned replicas are renamed on every rollout, so pods cannot be name-scoped.
+  - apiGroups: [""]
+    resources: [pods]
+    verbs: [get, list]
   - apiGroups: [""]
     resources: [pods/log]
     verbs: [get]
@@ -23,7 +32,7 @@ metadata:
   name: ingress-atomic-verification
   namespace: ingress-nginx
   annotations:
-    korenet.cloud/artifact-status: source-only-not-applied
+    korenet.cloud/managed-by: runbook-executor-bootstrap-rollout
 roleRef:
   apiGroup: rbac.authorization.k8s.io
   kind: Role

@@ -168,7 +168,9 @@ def test_managed_secret_sync_script_exports_canonical_aliases():
     script = Path(__file__).resolve().parents[1] / "Scripts" / "sync_korenet_managed_service_secrets.sh"
     text = script.read_text(encoding="utf-8")
     for key in (
-        "KORENET_PG_CONNECTION_STRING",
+        "KORENET_SQL_CONNECTION_STRING",
+        "ConnectionStrings__FabricDb",
+        "DATABASE_CONNECTION_STRING",
         "REDIS_CONNECTION_STRING",
         "KORENET_REDIS_URL",
         "SERVICE_BUS_CONNECTION_STRING",
@@ -181,6 +183,12 @@ def test_managed_secret_sync_script_exports_canonical_aliases():
         "merge-korenet-secret.sh",
     ):
         assert key in text
+
+
+def test_managed_secret_sync_does_not_export_retired_database_alias():
+    script = Path(__file__).resolve().parents[1] / "Scripts" / "sync_korenet_managed_service_secrets.sh"
+    text = script.read_text(encoding="utf-8")
+    assert "KORENET_" + "PG_CONNECTION_STRING" not in text
 
 
 def test_merge_korenet_secret_script_exists():

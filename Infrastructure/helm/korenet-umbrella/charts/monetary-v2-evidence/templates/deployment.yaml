@@ -7,6 +7,7 @@ metadata:
   annotations:
     argocd.argoproj.io/sync-options: Replace=true
 spec:
+  revisionHistoryLimit: {{ .Values.revisionHistoryLimit | default 2 }}
   {{- if not .Values.autoscaling.enabled }}
   replicas: {{ .Values.replicaCount }}
   {{- end }}
@@ -15,6 +16,9 @@ spec:
   template:
     metadata:
       labels: {{ include "monetary-v2-evidence.selectorLabels" . | nindent 8 }}
+        {{- if (.Values.workloadIdentity | default dict).enabled }}
+        azure.workload.identity/use: "true"
+        {{- end }}
     spec:
       serviceAccountName: {{ include "monetary-v2-evidence.serviceAccountName" . }}
       securityContext:
@@ -56,11 +60,16 @@ spec:
               secretKeyRef:
                 name: korenet-secrets
                 key: azure-tenant-id
+          {{- if (.Values.workloadIdentity | default dict).enabled }}
+          - name: AZURE_CLIENT_ID
+            value: {{ .Values.workloadIdentity.clientId | quote }}
+          {{- else }}
           - name: AZURE_CLIENT_ID
             valueFrom:
               secretKeyRef:
                 name: korenet-secrets
                 key: azure-client-id
+          {{- end }}
           {{- if (.Values.workloadIdentity | default dict).enabled }}
           # Workload identity: DefaultAzureCredential must not see a client secret.
           {{- else }}
@@ -95,11 +104,6 @@ spec:
               secretKeyRef:
                 name: korenet-secrets
                 key: database-connection-string
-          - name: POSTGRES_CONNECTION_STRING
-            valueFrom:
-              secretKeyRef:
-                name: korenet-secrets
-                key: postgres-connection-string
           - name: ENCRYPTION_KEY
             valueFrom:
               secretKeyRef:

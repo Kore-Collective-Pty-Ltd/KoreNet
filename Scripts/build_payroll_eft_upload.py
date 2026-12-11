@@ -5,12 +5,12 @@ Branch codes absent in CRM are filled from the SA universal branch code table.
 """
 import csv
 import os
-import re
-import subprocess
+import sys
 from collections import defaultdict
 from decimal import Decimal
 
-import psycopg2
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from _sql_env import connect as sql_connect  # noqa: E402
 
 # SA universal branch codes - used where CRM branch_code is blank.
 UNIVERSAL_BRANCH = {
@@ -41,23 +41,13 @@ def resolve_branch(bank_name: str, existing: str) -> str:
 
 
 def main() -> None:
-    cs = subprocess.run(
-        ["az", "keyvault", "secret", "show", "--vault-name", "koreconfigsa",
-         "--name", "FabricDb-ConnectionString", "--query", "value", "-o", "tsv"],
-        capture_output=True, text=True, shell=True,
-    ).stdout
-    pw = re.search(r"Password=([^;]+)", cs).group(1)
-    pg_user = re.search(r"Username=([^;]+)", cs)
-
-    conn = psycopg2.connect(
-        host="korenetprog.postgres.database.azure.com", dbname="korenet_crm",
-        user=(pg_user.group(1) if pg_user else os.environ["KORENET_PG_USER"]), password=pw, sslmode="require", connect_timeout=30,
-    )
+    # Azure SQL (crm schema); connection string from KORENET_SQL_CONNECTION_STRING.
+    conn = sql_connect(timeout=30)
     cur = conn.cursor()
     cur.execute(
         """SELECT employee_id, full_name, account_number, branch_code, bank_name,
                   swift_bic, iban, currency, salary_usd, email, department, status
-           FROM public.crm_payroll_employees
+           FROM crm.crm_payroll_employees
            WHERE status = 'ACTIVE'
            ORDER BY currency, full_name"""
     )

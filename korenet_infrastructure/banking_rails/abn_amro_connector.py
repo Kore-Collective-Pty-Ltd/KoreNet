@@ -442,7 +442,17 @@ class ABNAmroConnector(InternationalConnector):
         fragment = fragment.replace("<Document", "<BkToCstmrStmt", 1).replace(
             "</Document>", "</BkToCstmrStmt>", 1
         )
-        return parse_camt053(fragment)
+        import dataclasses
+        import hashlib
+
+        stmt = parse_camt053(fragment)
+        # Provenance: the EBICS camt.053 payload text is the evidence.
+        return dataclasses.replace(
+            stmt,
+            source_channel="abn-amro-ebics",
+            source_format="camt053",
+            source_sha256=hashlib.sha256(text.encode("utf-8")).hexdigest(),
+        )
 
     # -- REST statement path --------------------------------------------------
 
@@ -518,7 +528,13 @@ class ABNAmroConnector(InternationalConnector):
             parsed = json.loads(body) if isinstance(body, str) else body
         except json.JSONDecodeError as exc:
             raise ConnectionError("ABN AMRO statement body not JSON") from exc
-        return statement_from_api(account, parsed, default_currency="EUR")
+        return statement_from_api(
+            account,
+            parsed,
+            default_currency="EUR",
+            source_channel="abn-amro-business-account-api",
+            source_format="open-banking-json",
+        )
 
     # ------------------------------------------------------------------
     # Payment dispatch

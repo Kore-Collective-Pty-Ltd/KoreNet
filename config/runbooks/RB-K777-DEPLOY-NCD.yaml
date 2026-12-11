@@ -64,24 +64,25 @@ preconditions:
 - DEPLOY_FOUNDATION_SHARED_CONTRACTS is COMPLETE
 steps:
 - id: 1
-  name: resolve_slots
-  tier: tier1_read
-  action: Read the Service selector; the slot it does not select becomes the candidate (<workload> or
-    <workload>-k777).
+  name: release_via_governed_runbook
+  tier: tier2_human_gated
+  action: 'Release the commit-addressed image with RB-NCD-PORTAL-STATEFULSET-ROLLOUT-001 (its own approval,
+    PNR and confirmation phrase): in-place StatefulSet update, volumes stay attached, health/readiness
+    verified, automatic rollback.'
 - id: 2
-  name: apply_candidate
-  tier: tier2_human_gated
-  action: kubectl apply the candidate Deployment cloned from live with only the container image replaced
-    by the digest-pinned image; a tag-only or foreign-repository image is refused.
+  name: verify_governed_rollout
+  tier: tier1_read
+  action: The RB-NCD-PORTAL-STATEFULSET-ROLLOUT-001 run (rolloutCorrelationId) must be COMPLETED, not
+    a dry run, and have released exactly this image.
 - id: 3
-  name: candidate_service
-  tier: tier2_human_gated
-  action: Apply <service>-k777-candidate selecting the candidate slot only; the live Service is untouched.
+  name: verify_live_statefulset
+  tier: tier1_read
+  action: Template image, settled generation and revision, and every owned pod ready on that revision
+    running the image.
 - id: 4
-  name: health_gate
-  tier: tier2_human_gated
-  action: rollout status, then at least one ready pod running the exact digest, then the readiness path
-    via the candidate Service; any failure deletes or undoes the candidate (auto-rollback).
+  name: verify_readiness
+  tier: tier1_read
+  action: Probe /ready through the live Service.
 - id: 5
   name: record_receipts
   tier: tier1_write_evidence
@@ -95,19 +96,19 @@ evidenceProduced:
   stage: DEPLOY_NCD
 evidenceIngest: python -m korenet_infrastructure.release777 ingest --store <store> --request <receipt-request.json>
 enablementPending:
-- redeploy_mcp_runbook_executor_with_k777_handlers
-- apply_rbac_k777_release_rollout_yaml
-- 'NCD: approve_stateful_release_strategy_for_ncd (fails closed STRATEGY_UNSUPPORTED)'
+- redeploy_mcp_runbook_executor_from_main_via_bootstrap_rollout
 implementation:
   handler: Tools/runbook-executor/src/k777Runbooks.ts
   approvalGate: Tools/runbook-executor/src/k777ApprovalBands.ts
   registeredIn: Tools/runbook-executor/src/index.ts (EMERGENCY_PAYROLL_RUNBOOKS)
-  executionPath: k777-blue-green-candidate
+  executionPath: k777-stateful-rollout-adoption
   requiredParams:
+  - tenantId
   - image
+  - rolloutCorrelationId
   - executionIntentObject
-  optionalParams:
-  - replaceSharedCandidate
+  optionalParams: []
+  adoptedRunbook: RB-NCD-PORTAL-STATEFULSET-ROLLOUT-001
   target:
     host: ncd.korenet.cloud
     namespace: default
@@ -116,10 +117,14 @@ implementation:
     container: ncd-portal
     service: ncd-portal
     servicePort: 8080
-    readinessPath: null
+    readinessPath: /ready
     imageRepository: korenetsacr.azurecr.io/korenet/ncd-portal
-    note: 'StatefulSet with volume claims: a blue/green candidate would fork its persistent volumes. Requires
-      a separately approved stateful strategy.'
+    note: StatefulSet (2 replicas, OrderedReady, one RWO volume per pod). Released in place by its own
+      governed runbook RB-NCD-PORTAL-STATEFULSET-ROLLOUT-001 (volumes stay attached, health/readiness
+      verified, automatic rollback); RB-K777-DEPLOY-NCD adopts a COMPLETED run of it and re-verifies live.
+      Readiness /ready:8080 from the StatefulSet's own probe.
+    strategy: ADOPT_GOVERNED_ROLLOUT
+    rolloutRunbookId: RB-NCD-PORTAL-STATEFULSET-ROLLOUT-001
   killSwitchEnv:
   - RUNBOOK_DISABLE_K777
   - RUNBOOK_DISABLE_K777_DEPLOY_NCD

@@ -20,7 +20,6 @@ data:
   PYTHONUNBUFFERED: "1"
   UVICORN_WORKERS: "2"
   # In-memory mode markers — no external persistence in staging.
-  KORENET_SKIP_PG_SCHEMA_ON_BOOT: "true"
   # JWT audience/issuer scoped to the staging host so staging tokens are not
   # valid against production and vice versa.
   JWT__Issuer: "staging.korenet.cloud"
