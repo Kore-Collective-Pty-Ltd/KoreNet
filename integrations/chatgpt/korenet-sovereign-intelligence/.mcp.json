@@ -11,21 +11,23 @@
             "client": {
               "mode": "provided",
               "clientId": "b145aae8-d696-45db-b2f3-edb06cf75c32",
-              "tokenEndpointAuthMethod": "client_secret_post"
+              "tokenEndpointAuthMethod": "none"
             },
             "authorizationUrl": "https://login.microsoftonline.com/c44685be-fd01-4433-a3b6-c46d3e11b82c/oauth2/v2.0/authorize",
-            "tokenUrl": "https://login.microsoftonline.com/c44685be-fd01-4433-a3b6-c46d3e11b82c/oauth2/v2.0/token",
+            "tokenUrl": "https://mcp-sovereign.korenet.cloud/oauth/token",
             "baseScopes": [
               "openid",
               "profile",
               "api://b145aae8-d696-45db-b2f3-edb06cf75c32/KoreNet.Read",
-              "api://b145aae8-d696-45db-b2f3-edb06cf75c32/KoreNet.Write"
+              "api://b145aae8-d696-45db-b2f3-edb06cf75c32/KoreNet.Write",
+              "offline_access"
             ],
             "defaultScopes": [
               "openid",
               "profile",
               "api://b145aae8-d696-45db-b2f3-edb06cf75c32/KoreNet.Read",
-              "api://b145aae8-d696-45db-b2f3-edb06cf75c32/KoreNet.Write"
+              "api://b145aae8-d696-45db-b2f3-edb06cf75c32/KoreNet.Write",
+              "offline_access"
             ],
             "oidcEnabled": true,
             "oidcScopesSupported": [
@@ -47,21 +49,23 @@
             "client": {
               "mode": "provided",
               "clientId": "b145aae8-d696-45db-b2f3-edb06cf75c32",
-              "tokenEndpointAuthMethod": "client_secret_post"
+              "tokenEndpointAuthMethod": "none"
             },
             "authorizationUrl": "https://login.microsoftonline.com/c44685be-fd01-4433-a3b6-c46d3e11b82c/oauth2/v2.0/authorize",
-            "tokenUrl": "https://login.microsoftonline.com/c44685be-fd01-4433-a3b6-c46d3e11b82c/oauth2/v2.0/token",
+            "tokenUrl": "https://mcp-sovereign.korenet.cloud/oauth/token",
             "baseScopes": [
               "openid",
               "profile",
               "api://b145aae8-d696-45db-b2f3-edb06cf75c32/KoreNet.Read",
-              "api://b145aae8-d696-45db-b2f3-edb06cf75c32/KoreNet.Write"
+              "api://b145aae8-d696-45db-b2f3-edb06cf75c32/KoreNet.Write",
+              "offline_access"
             ],
             "defaultScopes": [
               "openid",
               "profile",
               "api://b145aae8-d696-45db-b2f3-edb06cf75c32/KoreNet.Read",
-              "api://b145aae8-d696-45db-b2f3-edb06cf75c32/KoreNet.Write"
+              "api://b145aae8-d696-45db-b2f3-edb06cf75c32/KoreNet.Write",
+              "offline_access"
             ],
             "oidcEnabled": true,
             "oidcScopesSupported": [
@@ -83,21 +87,23 @@
             "client": {
               "mode": "provided",
               "clientId": "b145aae8-d696-45db-b2f3-edb06cf75c32",
-              "tokenEndpointAuthMethod": "client_secret_post"
+              "tokenEndpointAuthMethod": "none"
             },
             "authorizationUrl": "https://login.microsoftonline.com/c44685be-fd01-4433-a3b6-c46d3e11b82c/oauth2/v2.0/authorize",
-            "tokenUrl": "https://login.microsoftonline.com/c44685be-fd01-4433-a3b6-c46d3e11b82c/oauth2/v2.0/token",
+            "tokenUrl": "https://mcp-sovereign.korenet.cloud/oauth/token",
             "baseScopes": [
               "openid",
               "profile",
               "api://b145aae8-d696-45db-b2f3-edb06cf75c32/KoreNet.Read",
-              "api://b145aae8-d696-45db-b2f3-edb06cf75c32/KoreNet.Write"
+              "api://b145aae8-d696-45db-b2f3-edb06cf75c32/KoreNet.Write",
+              "offline_access"
             ],
             "defaultScopes": [
               "openid",
               "profile",
               "api://b145aae8-d696-45db-b2f3-edb06cf75c32/KoreNet.Read",
-              "api://b145aae8-d696-45db-b2f3-edb06cf75c32/KoreNet.Write"
+              "api://b145aae8-d696-45db-b2f3-edb06cf75c32/KoreNet.Write",
+              "offline_access"
             ],
             "oidcEnabled": true,
             "oidcScopesSupported": [
@@ -119,21 +125,23 @@
             "client": {
               "mode": "provided",
               "clientId": "b145aae8-d696-45db-b2f3-edb06cf75c32",
-              "tokenEndpointAuthMethod": "client_secret_post"
+              "tokenEndpointAuthMethod": "none"
             },
             "authorizationUrl": "https://login.microsoftonline.com/c44685be-fd01-4433-a3b6-c46d3e11b82c/oauth2/v2.0/authorize",
-            "tokenUrl": "https://login.microsoftonline.com/c44685be-fd01-4433-a3b6-c46d3e11b82c/oauth2/v2.0/token",
+            "tokenUrl": "https://mcp-sovereign.korenet.cloud/oauth/token",
             "baseScopes": [
               "openid",
               "profile",
               "api://b145aae8-d696-45db-b2f3-edb06cf75c32/KoreNet.Read",
-              "api://b145aae8-d696-45db-b2f3-edb06cf75c32/KoreNet.Write"
+              "api://b145aae8-d696-45db-b2f3-edb06cf75c32/KoreNet.Write",
+              "offline_access"
             ],
             "defaultScopes": [
               "openid",
               "profile",
               "api://b145aae8-d696-45db-b2f3-edb06cf75c32/KoreNet.Read",
-              "api://b145aae8-d696-45db-b2f3-edb06cf75c32/KoreNet.Write"
+              "api://b145aae8-d696-45db-b2f3-edb06cf75c32/KoreNet.Write",
+              "offline_access"
             ],
             "oidcEnabled": true,
             "oidcScopesSupported": [
@@ -155,21 +163,23 @@
             "client": {
               "mode": "provided",
               "clientId": "b145aae8-d696-45db-b2f3-edb06cf75c32",
-              "tokenEndpointAuthMethod": "client_secret_post"
+              "tokenEndpointAuthMethod": "none"
             },
             "authorizationUrl": "https://login.microsoftonline.com/c44685be-fd01-4433-a3b6-c46d3e11b82c/oauth2/v2.0/authorize",
-            "tokenUrl": "https://login.microsoftonline.com/c44685be-fd01-4433-a3b6-c46d3e11b82c/oauth2/v2.0/token",
+            "tokenUrl": "https://mcp-sovereign.korenet.cloud/oauth/token",
             "baseScopes": [
               "openid",
               "profile",
               "api://b145aae8-d696-45db-b2f3-edb06cf75c32/KoreNet.Read",
-              "api://b145aae8-d696-45db-b2f3-edb06cf75c32/KoreNet.Write"
+              "api://b145aae8-d696-45db-b2f3-edb06cf75c32/KoreNet.Write",
+              "offline_access"
             ],
             "defaultScopes": [
               "openid",
               "profile",
               "api://b145aae8-d696-45db-b2f3-edb06cf75c32/KoreNet.Read",
-              "api://b145aae8-d696-45db-b2f3-edb06cf75c32/KoreNet.Write"
+              "api://b145aae8-d696-45db-b2f3-edb06cf75c32/KoreNet.Write",
+              "offline_access"
             ],
             "oidcEnabled": true,
             "oidcScopesSupported": [
