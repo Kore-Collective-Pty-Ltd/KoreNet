@@ -18,14 +18,14 @@
             "baseScopes": [
               "openid",
               "profile",
-              "https://mcp-sovereign.korenet.cloud/KoreNet.Read",
-              "https://mcp-sovereign.korenet.cloud/KoreNet.Write"
+              "api://b145aae8-d696-45db-b2f3-edb06cf75c32/KoreNet.Read",
+              "api://b145aae8-d696-45db-b2f3-edb06cf75c32/KoreNet.Write"
             ],
             "defaultScopes": [
               "openid",
               "profile",
-              "https://mcp-sovereign.korenet.cloud/KoreNet.Read",
-              "https://mcp-sovereign.korenet.cloud/KoreNet.Write"
+              "api://b145aae8-d696-45db-b2f3-edb06cf75c32/KoreNet.Read",
+              "api://b145aae8-d696-45db-b2f3-edb06cf75c32/KoreNet.Write"
             ],
             "oidcEnabled": true,
             "oidcScopesSupported": [
@@ -54,14 +54,14 @@
             "baseScopes": [
               "openid",
               "profile",
-              "https://mcp-sovereign.korenet.cloud/KoreNet.Read",
-              "https://mcp-sovereign.korenet.cloud/KoreNet.Write"
+              "api://b145aae8-d696-45db-b2f3-edb06cf75c32/KoreNet.Read",
+              "api://b145aae8-d696-45db-b2f3-edb06cf75c32/KoreNet.Write"
             ],
             "defaultScopes": [
               "openid",
               "profile",
-              "https://mcp-sovereign.korenet.cloud/KoreNet.Read",
-              "https://mcp-sovereign.korenet.cloud/KoreNet.Write"
+              "api://b145aae8-d696-45db-b2f3-edb06cf75c32/KoreNet.Read",
+              "api://b145aae8-d696-45db-b2f3-edb06cf75c32/KoreNet.Write"
             ],
             "oidcEnabled": true,
             "oidcScopesSupported": [
@@ -90,14 +90,14 @@
             "baseScopes": [
               "openid",
               "profile",
-              "https://mcp-sovereign.korenet.cloud/KoreNet.Read",
-              "https://mcp-sovereign.korenet.cloud/KoreNet.Write"
+              "api://b145aae8-d696-45db-b2f3-edb06cf75c32/KoreNet.Read",
+              "api://b145aae8-d696-45db-b2f3-edb06cf75c32/KoreNet.Write"
             ],
             "defaultScopes": [
               "openid",
               "profile",
-              "https://mcp-sovereign.korenet.cloud/KoreNet.Read",
-              "https://mcp-sovereign.korenet.cloud/KoreNet.Write"
+              "api://b145aae8-d696-45db-b2f3-edb06cf75c32/KoreNet.Read",
+              "api://b145aae8-d696-45db-b2f3-edb06cf75c32/KoreNet.Write"
             ],
             "oidcEnabled": true,
             "oidcScopesSupported": [
@@ -126,14 +126,14 @@
             "baseScopes": [
               "openid",
               "profile",
-              "https://mcp-sovereign.korenet.cloud/KoreNet.Read",
-              "https://mcp-sovereign.korenet.cloud/KoreNet.Write"
+              "api://b145aae8-d696-45db-b2f3-edb06cf75c32/KoreNet.Read",
+              "api://b145aae8-d696-45db-b2f3-edb06cf75c32/KoreNet.Write"
             ],
             "defaultScopes": [
               "openid",
               "profile",
-              "https://mcp-sovereign.korenet.cloud/KoreNet.Read",
-              "https://mcp-sovereign.korenet.cloud/KoreNet.Write"
+              "api://b145aae8-d696-45db-b2f3-edb06cf75c32/KoreNet.Read",
+              "api://b145aae8-d696-45db-b2f3-edb06cf75c32/KoreNet.Write"
             ],
             "oidcEnabled": true,
             "oidcScopesSupported": [
@@ -162,14 +162,14 @@
             "baseScopes": [
               "openid",
               "profile",
-              "https://mcp-sovereign.korenet.cloud/KoreNet.Read",
-              "https://mcp-sovereign.korenet.cloud/KoreNet.Write"
+              "api://b145aae8-d696-45db-b2f3-edb06cf75c32/KoreNet.Read",
+              "api://b145aae8-d696-45db-b2f3-edb06cf75c32/KoreNet.Write"
             ],
             "defaultScopes": [
               "openid",
               "profile",
-              "https://mcp-sovereign.korenet.cloud/KoreNet.Read",
-              "https://mcp-sovereign.korenet.cloud/KoreNet.Write"
+              "api://b145aae8-d696-45db-b2f3-edb06cf75c32/KoreNet.Read",
+              "api://b145aae8-d696-45db-b2f3-edb06cf75c32/KoreNet.Write"
             ],
             "oidcEnabled": true,
             "oidcScopesSupported": [
