@@ -130,3 +130,33 @@ test('callback allowlist rejects non-HTTPS, credentials and wildcard interpretat
   for (const raw of ['{}', '["https://*.example.com/cb"]', '["http://example.com/cb"]', '["https://user:password@example.com/cb"]', '["https://example.com/cb#fragment"]']) assert.throws(() => parseRedirectUris(raw));
   assert.deepEqual(parseRedirectUris('["https://example.com/callback"]'), ['https://example.com/callback']);
 });
+
+
+
+test('discovery uses the gateway issuer and only registered Entra scope URIs', async t => {
+  const f = await fixture(t);
+  const metadata = await (await fetch(f.origin + '/.well-known/oauth-authorization-server')).json();
+  assert.equal(metadata.issuer, 'https://mcp-sovereign.korenet.cloud');
+  assert.equal(metadata.registration_endpoint, undefined);
+  assert.ok(metadata.scopes_supported.includes(`api://${clientId}/KoreNet.Read`));
+  assert.ok(metadata.scopes_supported.includes(`api://${clientId}/KoreNet.Write`));
+  assert.ok(!metadata.scopes_supported.some(s => s.startsWith('https://mcp-sovereign.korenet.cloud/KoreNet.')));
+  const resource = await (await fetch(f.origin + '/.well-known/oauth-protected-resource/mcp')).json();
+  assert.deepEqual(resource.authorization_servers, [metadata.issuer]);
+  assert.deepEqual(resource.scopes_supported, [`api://${clientId}/KoreNet.Read`, `api://${clientId}/KoreNet.Write`]);
+});
+
+test('legacy scope aliases are normalized before authorization and token redemption', async t => {
+  const f = await fixture(t);
+  const legacy = 'openid https://mcp-sovereign.korenet.cloud/KoreNet.Read';
+  const q = new URLSearchParams({ client_id: clientId, response_type: 'code', redirect_uri: redirect, state: 'client-state', code_challenge_method: 'S256', code_challenge: 'c'.repeat(43), scope: legacy });
+  const auth = await fetch(f.origin + '/oauth/authorize?' + q, { redirect: 'manual' });
+  assert.equal(auth.status, 302);
+  assert.equal(new URL(auth.headers.get('location')).searchParams.get('scope'), `openid api://${clientId}/KoreNet.Read`);
+  assert.equal((await f.post('/oauth/token', { ...f.code, scope: legacy })).status, 200);
+  assert.equal(f.calls[0].params.get('scope'), `openid api://${clientId}/KoreNet.Read`);
+  const start = await fetch(f.origin + '/auth/login', { redirect: 'manual' });
+  const scope = new URL(start.headers.get('location')).searchParams.get('scope');
+  assert.ok(scope.includes(`api://${clientId}/KoreNet.Read`));
+  assert.ok(!scope.includes('https://mcp-sovereign.korenet.cloud/KoreNet.'));
+});
