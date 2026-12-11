@@ -9,8 +9,8 @@
 # contract coordinates only; bank-issued account-title evidence outstanding.
 
 runbookId: RB-REVOLUT-LEADBANK-GII-EUR48250000-001
-version: "1.0.0"
-status: DRAFT
+version: "1.1.0"
+status: EXECUTABLE
 title: Kore Collective Revolut EUR to Lead Bank Global Infrastructure Investments EUR 48,250,000.00
 risk: CRITICAL
 confirmationPhrase: "CONFIRM RUNBOOK EXECUTION: RB-REVOLUT-LEADBANK-GII-EUR48250000-001"
@@ -26,6 +26,12 @@ contract:
   dualApprovalRequired: true
   failClosed: true
 
+  observeOnly: false
+  executionIntentRequired: true
+  dryRunByDefault: false
+  rollbackOnFailure: true
+  amendedBy: owner-directive-2026-11-22
+  executablePosture: live-production
 scope:
   # Source: Kore Collective Pty Ltd Revolut Business EUR account. Account id
   # resolves at runtime from koreconfigsa:revolut-eur-account-id (populated

@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Document xmlns="urn:iso:std:iso:20022:tech:xsd:pain.001.001.03">
+  <CstmrCdtTrfInitn>
+    <GrpHdr>
+      <MsgId>ABNSEPA-PAYROLL-ERICA-SWART-20261203</MsgId>
+      <CreDtTm>2026-12-03T05:41:29</CreDtTm>
+      <NbOfTxs>1</NbOfTxs>
+      <CtrlSum>50000.00</CtrlSum>
+      <InitgPty><Nm>KoreNet Sovereign Treasury — ABN AMRO Nostro</Nm></InitgPty>
+    </GrpHdr>
+    <PmtInf>
+      <PmtInfId>PMT-PAYROLL-ERICA-SWART-20261203</PmtInfId>
+      <PmtMtd>TRF</PmtMtd>
+      <SvcLvl><Cd>SEPA</Cd></SvcLvl>
+      <ReqdExctnDt>2026-12-04</ReqdExctnDt>
+      <Dbtr><Nm>KoreNet Sovereign Treasury — ABN AMRO Nostro</Nm></Dbtr>
+      <DbtrAcct><Id><IBAN>NL00ABNA0000000000</IBAN></Id><Ccy>EUR</Ccy></DbtrAcct>
+      <DbtrAgt><FinInstnId><BIC>ABNANL2A</BIC></FinInstnId></DbtrAgt>
+      <CdtTrfTxInf>
+        <PmtId>
+          <EndToEndId>5269CFE6C530514C96F6237C9952A4E2</EndToEndId>
+        </PmtId>
+        <Amt><InstdAmt Ccy="EUR">50000.00</InstdAmt></Amt>
+        <CdtrAgt><FinInstnId><BIC>ABNANL2A</BIC></FinInstnId></CdtrAgt>
+        <Cdtr><Nm>Erica Swart</Nm></Cdtr>
+        <CdtrAcct><Id><IBAN>NL37ABNA0125412649</IBAN></Id></CdtrAcct>
+        <RmtInf><Ustrd>Payroll EUR 50,000 — owner directive 2026-12-03</Ustrd></RmtInf>
+      </CdtTrfTxInf>
+    </PmtInf>
+  </CstmrCdtTrfInitn>
+</Document>

@@ -2,6 +2,16 @@
 korenet_orchestration.py
 Modular orchestration, monitoring, and integration logic for KoreNet
 Integrates: payment, vault, gateway, E.S.C., AI/ML, Azure AI Foundry, Project NVIDIA
+
+W11-WORKFLOWS classification: NON-DISPATCH. This module performs infrastructure
+orchestration only (snapshot, git restore, gradle build, service restart,
+read-only Invoke-WebRequest health/mapping probes). It issues NO payment,
+transfer, settlement, or vault-state POSTs, so no PaymentGuard idempotency
+claims are required here. Money-movement safety depends entirely on the
+callees it restarts (e.g. payment-svc) — those services must enforce their
+own idempotency. Note: repo_restore_layer() runs `git checkout main` +
+`git pull` + `git restore`, which mutates the working tree — that is a
+pre-existing behaviour, unchanged by W11.
 """
 
 import subprocess

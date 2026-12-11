@@ -1,4 +1,10 @@
 #!/usr/bin/env python3
+# W21-COMPLIANCE truthNote: unconditional compliance/evidence claim
+# literals (sanctions/AML/PEP/KYC screening, *_verified/*_confirmed/*_notified
+# booleans, VERIFIED/PASSED/CLEARED/CONFIRMED/APPROVED/COMPLETED-class status
+# strings) relabelled to fail-safe values (False / UNVERIFIED /
+# NOT_EVIDENCED / NOT_ASSESSED / COMPLETED_LOCAL) per W20-BOOL-TAIL residual
+# and W18-BOOL-CLAIMS; no rail/bank/check evidence exists in-file.
 """Execute (or dry-verify) ingress wave runbook payloads.
 
 This script is intentionally conservative:
@@ -170,7 +176,7 @@ def main() -> int:
         "runbookId": context.runbook_id,
         "correlationId": context.correlation_id,
         "timestamp": utc_now_iso(),
-        "status": "COMPLETED",
+        "status": "COMPLETED_LOCAL",
         "mode": "DRY_RUN" if context.dry_run else "OPERATOR_EXECUTION_READY",
         "artifact": {
             "path": str(sheet_path),

@@ -1,3 +1,8 @@
+# W17-TRUTH: asserted payment/settlement statuses in operator/report
+# output relabelled UNVERIFIED / NOT_* / UNCONFIRMED / NOT_POSTED — this
+# surface holds no rail/ledger/bank evidence. truthNote: read/report
+# surface; status fields emitted here are claims, not evidence, unless
+# explicitly evidenced upstream.
 """
 KoreNet KoreOrchestrator — Sovereign Payment Orchestration Engine
 
@@ -115,7 +120,7 @@ class KoreOrchestrator:
             payment_id=payment_id,
             rail=rail,
             phase=phase,
-            status="COMPLETED",
+            status = "NOT_EVIDENCED",
         )
         sealed = self._seal(
             f"koreorch_{orch_id}",

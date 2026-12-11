@@ -1,4 +1,9 @@
 #!/usr/bin/env python3
+# W17-TRUTH: asserted payment/settlement statuses in operator/report
+# output relabelled UNVERIFIED / NOT_* / UNCONFIRMED / NOT_POSTED — this
+# surface holds no rail/ledger/bank evidence. truthNote: read/report
+# surface; status fields emitted here are claims, not evidence, unless
+# explicitly evidenced upstream.
 """LifeBridge VALE_EXCHANGE: KUSD on KoreChain -> ETH delivered to a fixed
 Ethereum destination address (e.g. an exchange deposit address).
 
@@ -110,7 +115,7 @@ def main() -> int:
         return 0
 
     receipt = orch.execute(request)
-    result["phase"] = "EXECUTED"
+    result["phase"] = "UNVERIFIED"
     result["receipt"] = receipt.to_dict()
     result["success"] = receipt.status == "SETTLED"
     print(json.dumps(result, indent=2, default=str))

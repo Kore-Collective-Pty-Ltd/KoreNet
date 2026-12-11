@@ -24,6 +24,48 @@ from pathlib import Path
 
 REPO = Path(__file__).resolve().parents[1]
 RUNBOOK_ID = "EPR-RB-20260607211128-BCB3D24B"
+
+# Canonical settlement-truth controls (BYPASS remediation H4): internal
+# KoreNet settlement is NEVER equated to beneficiary bank credit. Every
+# customer-layer promotion is routed through a KoreID-chained
+# InternalOutcomeDecision; employees without authenticated beneficiary-credit
+# evidence are marked NOT_EVIDENCED and their spendable balance is never
+# posted (fail closed).
+_SHARED = REPO / "services" / "shared"
+if str(_SHARED) not in sys.path:
+    sys.path.insert(0, str(_SHARED))
+# Scripts dir for the canonical payment idempotency / durable decision helpers.
+_SCRIPTS = Path(__file__).resolve().parent
+if str(_SCRIPTS) not in sys.path:
+    sys.path.insert(0, str(_SCRIPTS))
+try:
+    import payment_truth as _pt
+except ImportError:  # pragma: no cover - fail closed at runtime
+    _pt = None
+
+# W7-FAB: (a) outcome decisions are DURABLE — record_script_decision appends
+# the KoreID-chained InternalOutcomeDecision to the JSONL decision log, not
+# just in-process memory; (b) each customer-layer balance post is claimed
+# under a durable (payment_id, instruction_hash) idempotency guard keyed on
+# the settlement koreId so a rerun cannot double-post.
+try:
+    from payment_idempotency import (  # noqa: E402
+        PaymentGuard,
+        record_script_decision,
+    )
+except ImportError:  # pragma: no cover - fail closed at runtime
+    PaymentGuard = None  # type: ignore[assignment]
+    record_script_decision = None  # type: ignore[assignment]
+
+_DECIDER = "script:promote_emergency_payroll_customer_layer_omega777"
+_PAYMENT_GUARD = None
+
+
+def _get_payment_guard():
+    global _PAYMENT_GUARD
+    if _PAYMENT_GUARD is None:
+        _PAYMENT_GUARD = PaymentGuard()
+    return _PAYMENT_GUARD
 SOVEREIGN_PROFILE = "OMEGA ULTRA omega777 godmode eternal life genesis satoshi"
 VISIBILITY_REGISTRY_PATHS = [
     REPO / "korenet_portal" / "visibility_settlements.json",
@@ -102,15 +144,25 @@ def _build_reconciliation(
         evidence = str(override.get("evidence") or "operator_reported")
         notes = str(override.get("notes") or "Partial beneficiary bank credit recorded.")
     else:
-        bank_credit = settled_d
-        status = "FULL_BANK_CREDIT"
-        source = "ASSUMED_FULL_BANK_CREDIT"
-        evidence = "korenet_settlement_equals_beneficiary_credit"
-        notes = "No partial beneficiary bank credit recorded; M1 equals settled amount."
+        # FAIL CLOSED (BYPASS H4): no partial bank credit recorded means NO
+        # authenticated beneficiary-credit evidence exists. Internal KoreNet
+        # settlement is never equated to beneficiary bank credit — the
+        # promotion is blocked and available_m1 is 0.
+        bank_credit = Decimal("0.00")
+        status = "NOT_EVIDENCED"
+        source = "NO_BENEFICIARY_CREDIT_EVIDENCE"
+        evidence = "none"
+        notes = (
+            "No authenticated beneficiary bank credit evidence; customer-layer "
+            "spendable promotion blocked (fail-closed)."
+        )
 
     outstanding = (settled_d - bank_credit).quantize(Decimal("0.01"), rounding=ROUND_HALF_UP)
     m1_reduced = bank_credit if status == "PARTIAL_BANK_CREDIT" else Decimal("0.00")
-    available_m1 = outstanding if status == "PARTIAL_BANK_CREDIT" else settled_d
+    if status == "NOT_EVIDENCED":
+        available_m1 = Decimal("0.00")
+    else:
+        available_m1 = outstanding if status == "PARTIAL_BANK_CREDIT" else settled_d
 
     return {
         "status": status,
@@ -148,25 +200,37 @@ def _enrich_epr_settlement(
         uetr=entry.get("uetr"),
     )
     spendable = recon["available_m1"]
+    evidenced = recon.get("status") != "NOT_EVIDENCED"
+    # Fail closed: unevidenced settlements are visible as PENDING_EVIDENCE,
+    # never SPENDABLE, and carry a zero spendable amount.
+    visibility_state = "NOT_EVIDENCED" if evidenced else "PENDING_EVIDENCE"
+    apo_state = "NOT_EVIDENCED" if evidenced else "PENDING_EVIDENCE"
+    customer_layer = (
+        ("PROMOTED" if customer_layer_posted else "PENDING")
+        if evidenced
+        else "BLOCKED"
+    )
     enriched = dict(entry)
     enriched.update(
         {
             "customerId": emp_id,
             "customerEmail": employee.get("email"),
             "customerAccount": employee.get("account_number"),
-            "visibilityState": "SPENDABLE",
-            "portalVisibility": "FULLY_VISIBLE",
-            "status": "SPENDABLE",
-            "spendableAmount": spendable,
-            "customerVisible": True,
-            "customerLayerPosted": customer_layer_posted,
+            "visibilityState": visibility_state,
+            "portalVisibility": "FULLY_VISIBLE" if evidenced else "LIMITED",
+            "status": "NOT_EVIDENCED" if evidenced else "PENDING_EVIDENCE",
+            "spendableAmount": spendable if evidenced else 0.0,
+            "customerVisible": bool(evidenced),
+            "customerLayerPosted": customer_layer_posted and evidenced,
             "visibilityLift": {
                 "profile": SOVEREIGN_PROFILE,
                 "mode": "OMEGA777_GODMODE_ETERNAL",
-                "apoState": "SPENDABLE",
-                "pipeline": "VISIBLE->DEPENDABLE->AVAILABLE->SPENDABLE",
+                "apoState": apo_state,
+                # W24: fail-safe endpoint — no SPENDABLE claim without
+                # authenticated beneficiary-credit evidence.
+                "pipeline": "VISIBLE->DEPENDABLE->AVAILABLE->NOT_EVIDENCED",
                 "liftedAt": datetime.now(timezone.utc).isoformat(),
-                "customerLayer": "PROMOTED" if customer_layer_posted else "PENDING",
+                "customerLayer": customer_layer,
             },
             "reconciliation": recon,
         }
@@ -220,8 +284,9 @@ def refresh_visibility_registry(*, dry_run: bool) -> dict:
             "currency": row.get("currency"),
             "beneficiary": employee.get("full_name") or emp_id,
             "bank": row.get("rail", "Treasury"),
-            "status": "SPENDABLE",
-            "portalVisibility": "FULLY_VISIBLE",
+            "status": "NOT_EVIDENCED",
+            # W24: unevidenced default must not claim FULLY_VISIBLE.
+            "portalVisibility": "LIMITED",
             "settlement_time": "2026-06-08T16:15:45Z",
         }
         enriched_payroll.append(_enrich_epr_settlement(base, employee, credits))
@@ -252,11 +317,17 @@ def refresh_visibility_registry(*, dry_run: bool) -> dict:
         for s in enriched_payroll
         if (s.get("reconciliation") or {}).get("status") == "PARTIAL_BANK_CREDIT"
     )
+    not_evidenced = sum(
+        1
+        for s in enriched_payroll
+        if (s.get("reconciliation") or {}).get("status") == "NOT_EVIDENCED"
+    )
     return {
         "registryPath": str(VISIBILITY_REGISTRY_PATHS[0]),
         "totalSettlements": registry["count"],
         "payrollEmployees": len(enriched_payroll),
         "partialBankCreditCount": partial,
+        "notEvidencedCount": not_evidenced,
         "withCustomerId": sum(1 for s in enriched_payroll if s.get("customerId")),
     }
 
@@ -316,17 +387,54 @@ def post_customer_layer(
 ) -> dict:
     posted = 0
     failed = 0
+    blocked = 0
+    duplicates = 0
+    indeterminate = 0
+    guard_refused = 0
     samples: list[dict] = []
     targets = settlements[:limit] if limit else settlements
     api_roots = [api_base.rstrip("/")]
     if internal_api_base:
         api_roots.append(internal_api_base.rstrip("/"))
 
+    if not dry_run and PaymentGuard is None:
+        # Fail closed: without the durable idempotency guard a rerun could
+        # double-post customer-layer balances — refuse to post at all.
+        return {
+            "posted": 0,
+            "failed": 0,
+            "blocked": 0,
+            "duplicates": 0,
+            "indeterminate": 0,
+            "guardRefused": len(targets),
+            "attempted": len(targets),
+            "samples": [
+                {
+                    "error": "payment_idempotency unavailable — "
+                    "customer-layer posts refused (fail-closed)"
+                }
+            ],
+        }
+
     for item in targets:
         emp_id = str(item.get("customerId") or "")
         if not emp_id.startswith("EMP-"):
             continue
         recon = item.get("reconciliation") or {}
+        # FAIL CLOSED (BYPASS H4): never post a spendable balance for a
+        # settlement without authenticated beneficiary-credit evidence.
+        if recon.get("status") == "NOT_EVIDENCED":
+            blocked += 1
+            item["customerLayerPosted"] = False
+            if len(samples) < 8:
+                samples.append(
+                    {
+                        "employeeId": emp_id,
+                        "blocked": "NOT_EVIDENCED",
+                        "reason": "no authenticated beneficiary bank credit evidence",
+                    }
+                )
+            continue
         amount = recon.get("available_m1") or item.get("spendableAmount") or item.get("amount")
         account = item.get("customerAccount") or recon.get("beneficiary_account") or emp_id
         body = {
@@ -338,9 +446,64 @@ def post_customer_layer(
                 "account": str(account),
                 "amount": float(amount or 0),
                 "currency": str(item.get("currency") or "USD").upper(),
-                "status": "AVAILABLE_SPENDABLE",
+                "status": "NOT_EVIDENCED",
             },
         }
+        # W7-FAB: durable idempotency claim BEFORE any balance post.
+        # payment_id is stable per (runbook, employee, settlement koreId);
+        # the instruction hash covers the full update body, so a replay is a
+        # DUPLICATE and a mutated body is a PaymentConflict — both fail closed.
+        guard_payment_id = (
+            f"{RUNBOOK_ID}:client-layer:{emp_id}:"
+            f"{item.get('koreId') or item.get('reference') or 'unkeyed'}"
+        )
+        guard_claim = None
+        if not dry_run:
+            try:
+                guard_claim = _get_payment_guard().claim(
+                    guard_payment_id, body, channel="client-apps/update")
+            except Exception as exc:
+                guard_claim = {"_claim_error": f"{type(exc).__name__}: {exc}"}
+            if isinstance(guard_claim, dict):
+                # claim() raised (e.g. PaymentConflict) — fail closed, no post.
+                guard_refused += 1
+                item["customerLayerPosted"] = False
+                if len(samples) < 8:
+                    samples.append(
+                        {
+                            "employeeId": emp_id,
+                            "guardRefused": guard_claim["_claim_error"],
+                        }
+                    )
+                continue
+            if guard_claim.status == "duplicate":
+                duplicates += 1
+                item["customerLayerPosted"] = True
+                item["customerLayerDuplicate"] = True
+                if len(samples) < 8:
+                    samples.append(
+                        {
+                            "employeeId": emp_id,
+                            "duplicate": True,
+                            "detail": guard_claim.detail,
+                        }
+                    )
+                continue
+            if guard_claim.status == "indeterminate":
+                # Prior attempt outcome unknown — NEVER auto-resubmit.
+                indeterminate += 1
+                item["customerLayerPosted"] = False
+                item["customerLayerIndeterminate"] = True
+                if len(samples) < 8:
+                    samples.append(
+                        {
+                            "employeeId": emp_id,
+                            "indeterminate": True,
+                            "detail": guard_claim.detail,
+                        }
+                    )
+                continue
+
         success = False
         last_code = 0
         last_resp: object = None
@@ -375,7 +538,31 @@ def post_customer_layer(
                     {"employeeId": emp_id, "httpStatus": last_code, "error": last_resp}
                 )
 
-    return {"posted": posted, "failed": failed, "attempted": len(targets), "samples": samples}
+        # Close out the idempotency claim with the dispatch outcome.
+        if guard_claim is not None:
+            if success:
+                _outcome = "acknowledged"
+            elif 400 <= last_code < 500:
+                _outcome = "rejected"  # definitive refusal — safe to retry
+            else:
+                _outcome = "indeterminate"  # timeout/5xx/conn-error — never resubmit
+            try:
+                _get_payment_guard().finish(
+                    guard_payment_id, body, _outcome, detail=f"HTTP {last_code}"
+                )
+            except Exception:
+                pass
+
+    return {
+        "posted": posted,
+        "failed": failed,
+        "blocked": blocked,
+        "duplicates": duplicates,
+        "indeterminate": indeterminate,
+        "guardRefused": guard_refused,
+        "attempted": len(targets),
+        "samples": samples,
+    }
 
 
 def apply_configmap(registry_path: Path, *, dry_run: bool) -> dict:
@@ -452,11 +639,79 @@ def main() -> int:
         if str(s.get("customerId", "")).startswith("EMP-")
     ]
 
+    # Route every customer-layer promotion through a KoreID-chained,
+    # JSONL-durable InternalOutcomeDecision (BYPASS H4 + W7-FAB durability).
+    # Unevidenced employees get a fail_closed decision; evidenced ones get
+    # accept_for_purpose citing the recorded beneficiary-credit evidence.
+    # Without payment_truth the script cannot govern promotions — fail closed.
+    outcome_decisions: list[dict] = []
+    if _pt is None or record_script_decision is None:
+        if not args.dry_run:
+            print(
+                "BLOCKED: services/shared/payment_truth.py or "
+                "Scripts/payment_idempotency.py unavailable — cannot record "
+                "durable outcome decisions (fail-closed)"
+            )
+            return 1
+    else:
+        for item in payroll_settlements:
+            emp_id = str(item.get("customerId") or "")
+            recon = item.get("reconciliation") or {}
+            scope = f"customer_layer_promotion:{emp_id}"
+            if recon.get("status") == "NOT_EVIDENCED":
+                rec = record_script_decision(
+                    scope=scope,
+                    decision="fail_closed",
+                    rule_id="KORENET.REQUIRE_BENEFICIARY_CREDIT_EVIDENCE",
+                    rule_version="1",
+                    decider=_DECIDER,
+                    next_authorised_action="attach authenticated "
+                    "beneficiary bank credit evidence (MT910/camt.054/ICI) "
+                    "then re-run",
+                    service="promote_emergency_payroll_customer_layer_omega777",
+                )
+            else:
+                rec = record_script_decision(
+                    scope=scope,
+                    decision="accept_for_purpose",
+                    rule_id="KORENET.BENEFICIARY_CREDIT_EVIDENCED",
+                    rule_version="1",
+                    decider=_DECIDER,
+                    next_authorised_action="none - evidenced promotion",
+                    evidence_ref=str(
+                        recon.get("evidence")
+                        or item.get("uetr")
+                        or item.get("reference")
+                        or "config/portal/beneficiary_bank_credits.json"
+                    ),
+                    service="promote_emergency_payroll_customer_layer_omega777",
+                )
+            outcome_decisions.append(
+                rec
+                if rec is not None
+                else {
+                    "scope": scope,
+                    "decision": (
+                        "fail_closed"
+                        if recon.get("status") == "NOT_EVIDENCED"
+                        else "accept_for_purpose"
+                    ),
+                    "durable": False,
+                    "note": "payment_truth unavailable — decision NOT recorded",
+                }
+            )
+
     report: dict[str, object] = {
         "runbookId": RUNBOOK_ID,
         "sovereignProfile": SOVEREIGN_PROFILE,
         "registry": registry_summary,
         "timestamp": datetime.now(timezone.utc).isoformat(),
+        "outcomeDecisions": outcome_decisions,
+        "beneficiaryCreditPromotion": (
+            "BLOCKED_NO_AUTHENTICATED_EVIDENCE"
+            if any(d.get("decision") == "fail_closed" for d in outcome_decisions)
+            else ("EVIDENCED" if outcome_decisions else "NOT_ATTEMPTED")
+        ),
     }
 
     if not args.skip_api:

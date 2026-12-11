@@ -53,14 +53,22 @@ public sealed class EscalationPackService : IEscalationPackService
         var packId = Guid.NewGuid();
         var timestamp = DateTime.UtcNow;
 
+        // W7 truth wiring: project canonical settlement evidence for the
+        // payment identities on this case BEFORE generating any pack content.
+        // Every generated claim below is qualified against this projection —
+        // internal/case-file status is never presented as settlement proof.
+        var truth = await PaymentTruthReporting.ForPaymentsAsync(
+            new[] { koreId?.ToString(), uetr?.ToString(), trn },
+            cancellationToken);
+
         // Generate pack components
         var components = new Dictionary<string, string>
         {
-            ["SUMMARY"] = GenerateSummary(caseId, koreId, uetr, trn, bank, timestamp),
-            ["TRANSACTION_EVIDENCE"] = GenerateTransactionEvidence(caseId, koreId, uetr, trn, bank, timestamp),
-            ["LEDGER_MAP"] = GenerateLedgerMap(caseId, koreId, uetr, trn, bank, timestamp),
-            ["ACTION_REQUEST"] = GenerateActionRequest(caseId, koreId, uetr, trn, bank, timestamp),
-            ["COMPLIANCE_SUMMARY"] = GenerateComplianceSummary(caseId, koreId, uetr, trn, bank, timestamp),
+            ["SUMMARY"] = GenerateSummary(caseId, koreId, uetr, trn, bank, timestamp, truth),
+            ["TRANSACTION_EVIDENCE"] = GenerateTransactionEvidence(caseId, koreId, uetr, trn, bank, timestamp, truth),
+            ["LEDGER_MAP"] = GenerateLedgerMap(caseId, koreId, uetr, trn, bank, timestamp, truth),
+            ["ACTION_REQUEST"] = GenerateActionRequest(caseId, koreId, uetr, trn, bank, timestamp, truth),
+            ["COMPLIANCE_SUMMARY"] = GenerateComplianceSummary(caseId, koreId, uetr, trn, bank, timestamp, truth),
             ["AUDIT_TRAIL"] = await GenerateAuditTrailAsync(caseId, correlationId, cancellationToken)
         };
 
@@ -286,7 +294,7 @@ public sealed class EscalationPackService : IEscalationPackService
         return Task.FromResult<IReadOnlyList<TeamsEscalationPackDto>>(packs.AsReadOnly());
     }
 
-    private string GenerateSummary(Guid caseId, Guid? koreId, Guid? uetr, string? trn, string bank, DateTime timestamp)
+    private string GenerateSummary(Guid caseId, Guid? koreId, Guid? uetr, string? trn, string bank, DateTime timestamp, PaymentTruthReporting.TruthReport truth)
     {
         var sb = new StringBuilder();
         sb.AppendLine("================================================================================");
@@ -302,8 +310,21 @@ public sealed class EscalationPackService : IEscalationPackService
         sb.AppendLine($"  UETR: {uetr?.ToString() ?? "N/A"}");
         sb.AppendLine($"  TRN: {trn ?? "N/A"}");
         sb.AppendLine();
-        sb.AppendLine("ISSUE DESCRIPTION:");
-        sb.AppendLine("  Transaction has been received/credited but not posted/visible/spendable.");
+        sb.AppendLine("ISSUE DESCRIPTION (CASE-FILE REPORT — UNVERIFIED):");
+        sb.AppendLine("  Case records indicate the transaction was received/credited but not");
+        sb.AppendLine("  posted/visible/spendable. This is a case-file assertion, NOT verified");
+        sb.AppendLine("  settlement evidence — please confirm against your records.");
+        sb.AppendLine();
+        sb.AppendLine("CANONICAL SETTLEMENT EVIDENCE (KoreNet truth store):");
+        sb.AppendLine($"  Evidence class: {truth.CanonicalEvidenceClass}");
+        sb.AppendLine($"  Recorded classes: {(truth.RecordedClasses.Count > 0 ? string.Join(", ", truth.RecordedClasses) : "none")}");
+        sb.AppendLine($"  Transport ack: {(truth.TransportAcknowledged ? "RECORDED" : "not recorded")}");
+        sb.AppendLine($"  Rail settlement: {(truth.RailSettled ? "RECORDED" : "not recorded")}");
+        sb.AppendLine($"  Destination posting: {(truth.DestinationPosted ? "RECORDED" : "not recorded")}");
+        sb.AppendLine($"  Beneficiary credit: {(truth.BeneficiaryCredited ? "RECORDED" : "NOT RECORDED")}");
+        sb.AppendLine($"  End-to-end: {(truth.EndToEndComplete ? "RECORDED" : "NOT RECORDED")}");
+        sb.AppendLine($"  Truth store available: {(truth.StoreAvailable ? "yes" : "NO — reporting UNVERIFIED")}");
+        sb.AppendLine($"  Note: {PaymentTruthReporting.TruthNote(truth)}");
         sb.AppendLine("  This pack contains evidence and instructions for bank technician review.");
         sb.AppendLine();
         sb.AppendLine("PACK CONTENTS:");
@@ -318,13 +339,31 @@ public sealed class EscalationPackService : IEscalationPackService
         return sb.ToString();
     }
 
-    private string GenerateTransactionEvidence(Guid caseId, Guid? koreId, Guid? uetr, string? trn, string bank, DateTime timestamp)
+    private string GenerateTransactionEvidence(Guid caseId, Guid? koreId, Guid? uetr, string? trn, string bank, DateTime timestamp, PaymentTruthReporting.TruthReport truth)
     {
+        // W7: the milestone timeline below is CASE-REPORTED ordering only —
+        // timestamps are illustrative offsets, not observed event times, and
+        // "COMPLETED" means "reported complete in the case file", never
+        // bank-verified. Acknowledgments are derived exclusively from
+        // canonical settlement-evidence classes actually recorded in the
+        // truth store — fabricated ACK references are never emitted.
+        var acknowledgments = truth.RecordedClasses
+            .Select(cls => new
+            {
+                Source = "KORENET_TRUTH_STORE",
+                Reference = cls,
+                ReceivedAt = (DateTime?)timestamp
+            })
+            .ToArray();
+
         var evidence = new
         {
             GeneratedAt = timestamp,
             CaseId = caseId,
             Bank = bank,
+            VerificationBasis = "CASE_REPORTED_UNVERIFIED",
+            VerificationNote = PaymentTruthReporting.TruthNote(truth),
+            CanonicalEvidence = PaymentTruthReporting.ToAnnotationBlock(truth),
             Identifiers = new
             {
                 KoreId = koreId,
@@ -333,25 +372,24 @@ public sealed class EscalationPackService : IEscalationPackService
             },
             Timeline = new object[]
             {
-                new { Event = "INITIATED", Timestamp = (DateTime?)timestamp.AddHours(-24), Status = "COMPLETED" },
-                new { Event = "VALIDATED", Timestamp = (DateTime?)timestamp.AddHours(-23), Status = "COMPLETED" },
-                new { Event = "EXECUTED", Timestamp = (DateTime?)timestamp.AddHours(-22), Status = "COMPLETED" },
-                new { Event = "CLEARED", Timestamp = (DateTime?)timestamp.AddHours(-20), Status = "COMPLETED" },
-                new { Event = "RECEIVED", Timestamp = (DateTime?)timestamp.AddHours(-18), Status = "COMPLETED" },
-                new { Event = "CREDITED", Timestamp = (DateTime?)timestamp.AddHours(-16), Status = "COMPLETED" },
-                new { Event = "POSTED", Timestamp = (DateTime?)null, Status = "PENDING" },
-                new { Event = "VISIBLE", Timestamp = (DateTime?)null, Status = "PENDING" },
-                new { Event = "SPENDABLE", Timestamp = (DateTime?)null, Status = "PENDING" }
+                new { Event = "INITIATED", Timestamp = (DateTime?)timestamp.AddHours(-24), Status = "REPORTED", Basis = "CASE_FILE" },
+                new { Event = "VALIDATED", Timestamp = (DateTime?)timestamp.AddHours(-23), Status = "REPORTED", Basis = "CASE_FILE" },
+                new { Event = "EXECUTED", Timestamp = (DateTime?)timestamp.AddHours(-22), Status = "REPORTED", Basis = "CASE_FILE" },
+                new { Event = "CLEARED", Timestamp = (DateTime?)timestamp.AddHours(-20), Status = "REPORTED", Basis = "CASE_FILE" },
+                new { Event = "RECEIVED", Timestamp = (DateTime?)timestamp.AddHours(-18), Status = "REPORTED", Basis = "CASE_FILE" },
+                new { Event = "CREDITED", Timestamp = (DateTime?)timestamp.AddHours(-16), Status = "REPORTED", Basis = "CASE_FILE" },
+                new { Event = "POSTED", Timestamp = (DateTime?)null, Status = "PENDING_CONFIRMATION", Basis = "CASE_FILE" },
+                new { Event = "VISIBLE", Timestamp = (DateTime?)null, Status = "PENDING_CONFIRMATION", Basis = "CASE_FILE" },
+                new { Event = "SPENDABLE", Timestamp = (DateTime?)null, Status = "PENDING_CONFIRMATION", Basis = "CASE_FILE" }
             },
-            Acknowledgments = new[]
-            {
-                new { Source = "SWIFT", Reference = $"ACK-{Guid.NewGuid():N}".Substring(0, 20), ReceivedAt = timestamp.AddHours(-20) },
-                new { Source = "BANK", Reference = $"BNK-{Guid.NewGuid():N}".Substring(0, 20), ReceivedAt = timestamp.AddHours(-18) }
-            },
+            Acknowledgments = acknowledgments,
+            AcknowledgmentNote = acknowledgments.Length == 0
+                ? "No settlement-evidence facts recorded in the canonical truth store for this payment — no transport/rail acknowledgments are claimed."
+                : "Acknowledgments listed are canonical evidence classes recorded in the KoreNet settlement-truth store; they are not bank-issued ACK references.",
             Issue = new
             {
                 Type = "LIMBO_DETECTED",
-                Description = "Transaction received and credited but not posted to visible/spendable balance",
+                Description = "Case records indicate transaction received/credited but not posted to visible/spendable balance (unverified case-file claim)",
                 DetectedAt = timestamp.AddHours(-12),
                 Severity = "CRITICAL"
             }
@@ -360,13 +398,17 @@ public sealed class EscalationPackService : IEscalationPackService
         return JsonSerializer.Serialize(evidence, new JsonSerializerOptions { WriteIndented = true });
     }
 
-    private string GenerateLedgerMap(Guid caseId, Guid? koreId, Guid? uetr, string? trn, string bank, DateTime timestamp)
+    private string GenerateLedgerMap(Guid caseId, Guid? koreId, Guid? uetr, string? trn, string bank, DateTime timestamp, PaymentTruthReporting.TruthReport truth)
     {
+        // W7: node sync states are LAST-KNOWN INTERNAL STATE, not bank-verified
+        // ledger confirmations. Canonical evidence class is carried alongside.
         var ledgerMap = new
         {
             GeneratedAt = timestamp,
             CaseId = caseId,
             Bank = bank,
+            VerificationBasis = "LAST_KNOWN_INTERNAL_STATE_NOT_BANK_CONFIRMED",
+            CanonicalEvidence = PaymentTruthReporting.ToAnnotationBlock(truth),
             LedgerNodes = new object[]
             {
                 new { NodeId = "KORE_LEDGER", Status = "SYNCED", LastSync = (DateTime?)timestamp.AddMinutes(-5) },
@@ -390,7 +432,7 @@ public sealed class EscalationPackService : IEscalationPackService
         return JsonSerializer.Serialize(ledgerMap, new JsonSerializerOptions { WriteIndented = true });
     }
 
-    private string GenerateActionRequest(Guid caseId, Guid? koreId, Guid? uetr, string? trn, string bank, DateTime timestamp)
+    private string GenerateActionRequest(Guid caseId, Guid? koreId, Guid? uetr, string? trn, string bank, DateTime timestamp, PaymentTruthReporting.TruthReport truth)
     {
         var sb = new StringBuilder();
         sb.AppendLine("================================================================================");
@@ -406,9 +448,11 @@ public sealed class EscalationPackService : IEscalationPackService
         sb.AppendLine($"  UETR: {uetr?.ToString() ?? "N/A"}");
         sb.AppendLine($"  TRN: {trn ?? "N/A"}");
         sb.AppendLine();
-        sb.AppendLine("ISSUE:");
-        sb.AppendLine("  The referenced transaction has been received and credited to the account");
-        sb.AppendLine("  but has not been posted to the visible/spendable balance.");
+        sb.AppendLine("ISSUE (CASE-FILE REPORT — UNVERIFIED):");
+        sb.AppendLine("  Case records indicate the referenced transaction was received/credited");
+        sb.AppendLine("  to the account but has not been posted to the visible/spendable balance.");
+        sb.AppendLine("  This is NOT verified settlement evidence — canonical evidence class:");
+        sb.AppendLine($"  {truth.CanonicalEvidenceClass}. Please confirm against your records.");
         sb.AppendLine();
         sb.AppendLine("REQUESTED ACTIONS:");
         sb.AppendLine("  1. Verify the transaction exists in your core banking system");
@@ -432,7 +476,7 @@ public sealed class EscalationPackService : IEscalationPackService
         return sb.ToString();
     }
 
-    private string GenerateComplianceSummary(Guid caseId, Guid? koreId, Guid? uetr, string? trn, string bank, DateTime timestamp)
+    private string GenerateComplianceSummary(Guid caseId, Guid? koreId, Guid? uetr, string? trn, string bank, DateTime timestamp, PaymentTruthReporting.TruthReport truth)
     {
         var sb = new StringBuilder();
         sb.AppendLine("================================================================================");
@@ -442,21 +486,26 @@ public sealed class EscalationPackService : IEscalationPackService
         sb.AppendLine($"Generated: {timestamp:yyyy-MM-dd HH:mm:ss} UTC");
         sb.AppendLine($"Case ID: {caseId}");
         sb.AppendLine();
-        sb.AppendLine("KYC STATUS:");
-        sb.AppendLine("  Originator: VERIFIED");
-        sb.AppendLine("  Beneficiary: VERIFIED");
-        sb.AppendLine("  Last KYC Review: Within 12 months");
+        sb.AppendLine("IMPORTANT — VERIFICATION STATUS:");
+        sb.AppendLine("  Every status below is a CASE-FILE ASSERTION, not a verified compliance");
+        sb.AppendLine("  or settlement determination. " + PaymentTruthReporting.TruthNote(truth));
+        sb.AppendLine("  Bank/regulator confirmation is required before relying on any item here.");
         sb.AppendLine();
-        sb.AppendLine("AML SCREENING:");
-        sb.AppendLine("  Sanctions Check: CLEAR");
-        sb.AppendLine("  PEP Check: CLEAR");
-        sb.AppendLine("  Adverse Media: CLEAR");
-        sb.AppendLine("  Transaction Monitoring: NO ALERTS");
+        sb.AppendLine("KYC STATUS (case-reported — unverified):");
+        sb.AppendLine("  Originator: REPORTED VERIFIED (unconfirmed)");
+        sb.AppendLine("  Beneficiary: REPORTED VERIFIED (unconfirmed)");
+        sb.AppendLine("  Last KYC Review: REPORTED within 12 months (unconfirmed)");
         sb.AppendLine();
-        sb.AppendLine("REGULATORY COMPLIANCE:");
-        sb.AppendLine("  SARB: COMPLIANT");
-        sb.AppendLine("  FATF: COMPLIANT");
-        sb.AppendLine("  Basel III: COMPLIANT");
+        sb.AppendLine("AML SCREENING (case-reported — unverified):");
+        sb.AppendLine("  Sanctions Check: REPORTED CLEAR (unconfirmed)");
+        sb.AppendLine("  PEP Check: REPORTED CLEAR (unconfirmed)");
+        sb.AppendLine("  Adverse Media: REPORTED CLEAR (unconfirmed)");
+        sb.AppendLine("  Transaction Monitoring: REPORTED NO ALERTS (unconfirmed)");
+        sb.AppendLine();
+        sb.AppendLine("REGULATORY COMPLIANCE (case-reported — unverified):");
+        sb.AppendLine("  SARB: REPORTED COMPLIANT (unconfirmed)");
+        sb.AppendLine("  FATF: REPORTED COMPLIANT (unconfirmed)");
+        sb.AppendLine("  Basel III: REPORTED COMPLIANT (unconfirmed)");
         sb.AppendLine();
         sb.AppendLine("JURISDICTION:");
         sb.AppendLine($"  Bank Jurisdiction: {bank}");
@@ -464,8 +513,9 @@ public sealed class EscalationPackService : IEscalationPackService
         sb.AppendLine("  Applicable Regulations: Standard banking regulations apply");
         sb.AppendLine();
         sb.AppendLine("NOTES:");
-        sb.AppendLine("  No compliance holds or restrictions identified.");
-        sb.AppendLine("  Transaction cleared all automated compliance checks.");
+        sb.AppendLine("  No compliance holds or restrictions identified IN CASE RECORDS.");
+        sb.AppendLine("  Transaction reported as cleared all automated compliance checks");
+        sb.AppendLine("  (case-file claim — requires bank confirmation).");
         sb.AppendLine();
         sb.AppendLine("================================================================================");
         return sb.ToString();

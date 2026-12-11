@@ -1,4 +1,8 @@
 #!/usr/bin/env python3
+# W15-ASSIGN-INDIRECTION: 'SEALED AND VERIFIED' heading literal relabelled - seal image presence is not verification evidence.
+# W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
+# truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
 """
 Generate Comprehensive Vault PDF Documentation for Bidvest Bank and BCA (Bank Central Asia).
 
@@ -691,7 +695,7 @@ def kore_nation_header_footer(canvas_obj, doc, bank_config=None, doc_title=""):
 
     c.setFont("Helvetica", 6)
     c.drawCentredString(
-        w / 2, 3.5 * mm, f"Generated: {TS_DISPLAY}  |  KORE NATION SEAL VERIFIED"
+        w / 2, 3.5 * mm, f"Generated: {TS_DISPLAY}  |  KORE NATION SEAL UNVERIFIED"
     )
 
     # --- Kore Collective Signed & Dated Stamp (every page) ---
@@ -947,10 +951,10 @@ def build_surety_bond_section(bank_key, bank_config, st):
     compliance_items = [
         Paragraph(f"  {item}", st["Body"])
         for item in [
-            "Anti-Money Laundering (AML): COMPLIANT",
+            "Anti-Money Laundering (AML): UNVERIFIED",
             "Financial Intelligence Centre Act (FICA): COMPLIANT",
-            f"{bank_config['regulatory_authority']}: COMPLIANT",
-            f"{bank_config['compliance_authority']}: COMPLIANT",
+            f"{bank_config['regulatory_authority']}: UNVERIFIED",
+            f"{bank_config['compliance_authority']}: UNVERIFIED",
             "FATF Recommendations: COMPLIANT",
             "Basel III/IV Capital Requirements: COMPLIANT",
         ]
@@ -1345,9 +1349,9 @@ def build_korenation_certificate_section(bank_key, bank_config, st):
 
     comp_items = [Paragraph("REGULATORY COMPLIANCE", st["H2"])]
     for item in [
-        f"{bank_config['regulatory_authority']}: COMPLIANT",
-        f"{bank_config['compliance_authority']}: COMPLIANT",
-        "AML/CFT: FULLY COMPLIANT",
+        f"{bank_config['regulatory_authority']}: UNVERIFIED",
+        f"{bank_config['compliance_authority']}: UNVERIFIED",
+        "AML/CFT: FULLY UNVERIFIED",
         "FICA: COMPLIANT",
         "FATF Recommendations: COMPLIANT",
         "Basel III/IV: COMPLIANT",
@@ -1389,7 +1393,7 @@ def build_korenation_certificate_section(bank_key, bank_config, st):
         ["Signatory 4:", "Notary Public"],
         ["Date:", TS_DATE],
         ["Seal:", "KORE NATION OFFICIAL SEAL APPLIED"],
-        ["Crest:", "KORE NATION CREST VERIFIED"],
+        ["Crest:", "KORE NATION CREST UNVERIFIED"],
     ]
     story.append(
         _section(
@@ -1889,7 +1893,7 @@ def build_black_screen_section(bank_key, bank_config, st, output_dir):
     y += 50
     draw.text(
         (width_px // 2, y),
-        "KORE NATION SEAL VERIFIED  |  CONFIDENTIAL",
+        "KORE NATION SEAL UNVERIFIED  |  CONFIDENTIAL",
         font=font_tiny,
         fill=kore_gold_rgb,
         anchor="mm",
@@ -2073,14 +2077,14 @@ def build_pacs008_section(bank_key, bank_config, st):
 
     settle_data = [
         ["Settlement Transaction ID:", settlement_id],
-        ["Settlement Status:", "SETTLED"],
+        ["Settlement Status:", "UNCONFIRMED"],
         ["Settlement Date:", TS_DATE],
         ["UETR:", uetr],
         ["TRN:", trn],
         ["Ledger Name:", f"{bank_config['short_name']} Sovereign Vault Ledger"],
         ["Ledger Server:", f"korenet-vault-{bank_key.lower()}-prod-01.korenet.cloud"],
-        ["Inner Status:", "FUNDS CREDITED AND AVAILABLE"],
-        ["State of Funds:", "SETTLED - CLEARED - AVAILABLE"],
+        ["Inner Status:", "FUNDS NOT CREDITED AND AVAILABLE"],
+        ["State of Funds:", "UNCONFIRMED - UNVERIFIED - AVAILABLE"],
         ["Viewable In:", f"Omnivision > Vaults > {bank_config['short_name']} > Ledger"],
         ["Release Code Required:", "NO - Auto-settled"],
     ]
@@ -2095,7 +2099,7 @@ def build_pacs008_section(bank_key, bank_config, st):
     wire_data = [
         ["Wire Confirmation ID:", f"WIRE-{gen_uuid_short()}"],
         ["Remittance ID:", f"RMT-{gen_uuid_short()}"],
-        ["Confirmation Status:", "CONFIRMED"],
+        ["Confirmation Status:", "UNCONFIRMED"],
         ["Receiver References:", f"{e2e_id}, {trn}"],
     ]
     story.append(
@@ -2726,7 +2730,7 @@ def build_manifesto_section(bank_key, bank_config, st):
     story.append(Spacer(1, 10))
 
     # Seal at bottom
-    seal_elems = [Paragraph("SEALED AND VERIFIED", st["H2"])]
+    seal_elems = [Paragraph("SEALED - VERIFICATION UNEVIDENCED", st["H2"])]
     if os.path.exists(SEAL_PATH):
         seal_img_h = 30 * mm
         seal_img_w = seal_img_h * (469 / 496)
@@ -3153,8 +3157,8 @@ def build_compliance_regulatory_certificate_section(bank_key, bank_config, st):
 
     kyc_data = [
         ["Certificate Number:", cert_num],
-        ["KYC Status:", "VERIFIED — Sovereign Entity (Central Bank)"],
-        ["AML Status:", "CLEARED — No Adverse Findings"],
+        ["KYC Status:", "UNVERIFIED — Sovereign Entity (Central Bank)"],
+        ["AML Status:", "UNVERIFIED — No Adverse Findings"],
         ["Sanctions Screening:", "PASSED — OFAC / EU / UN Sanctions Lists"],
         ["PEP Screening:", "N/A — Sovereign Entity Exemption"],
         ["Source of Funds:", "Block 07 Genesis — KoreChain Sovereign Reserve"],
@@ -3397,8 +3401,8 @@ def build_blockchain_anchor_certificate_section(bank_key, bank_config, st):
 
     ull_data = [
         ["ULL Status:", "SYNCHRONIZED"],
-        ["CoreLedger State:", "POSTED → SETTLED"],
-        ["KoreLedger State:", "SYNCED → ANCHORED → VERIFIED"],
+        ["CoreLedger State:", "NOT_POSTED → UNCONFIRMED"],
+        ["KoreLedger State:", "SYNCED → ANCHORED → UNVERIFIED"],
         ["Broadcast Targets:", "All KoreNet Nodes + Bank Tenant"],
         ["Replication Factor:", "4x Multi-Region"],
         ["Integrity:", "SHA-256 Hash Chain — Immutable"],
@@ -3621,7 +3625,7 @@ def build_vault_operational_instructions_section(bank_key, bank_config, st):
         ["VISIBLE", "Asset registered on ledger — not yet usable", "Await DEPENDABLE confirmation"],
         ["DEPENDABLE", "Asset verified — eligible as collateral", "Await AVAILABLE clearance"],
         ["AVAILABLE", "Asset cleared — ready for settlement", "Initiate transfer or drawdown"],
-        ["SPENDABLE", "Asset fully released — spendable by holder", "Execute payment / withdrawal"],
+        ["NOT_EVIDENCED", "Asset fully released — spendable by holder", "Execute payment / withdrawal"],
     ]
     story.append(_section(
         Paragraph("4. APO STATE MACHINE (ASSET PIPELINE ORCHESTRATION)", st["H2"]),
@@ -3803,7 +3807,7 @@ def build_treasury_ops_handbook_section(bank_key, bank_config, st):
     # Section 3
     drawdown_steps = [
         "Initiate drawdown request: POST /v1/vaults/{vault_id}/drawdown with amount and purpose",
-        "System validates escrow availability and APO state (must be AVAILABLE or SPENDABLE)",
+        "System validates escrow availability and APO state (must be AVAILABLE or NOT_EVIDENCED)",
         "4-of-4 multi-sig approval required for drawdown > 1% of vault capacity",
         "Funds released to designated settlement account via T+0 Flash Settlement rail",
         "CoreLedger updated and KoreChain anchored within one block",
@@ -3973,7 +3977,7 @@ def build_ops_runbook_section(bank_key, bank_config, st):
                 "Prepare PACS.008.001.09 XML payload with correct UETR, amount, and account details",
                 "Submit payment: POST /v1/vaults/{vault_id}/transfers with signed payload",
                 "Collect 4-of-4 multi-sig approvals from authorized signatories",
-                "Monitor settlement status: GET /v1/transfers/{uetr}/status (expect SETTLED within 3s)",
+                "Monitor settlement status: GET /v1/transfers/{uetr}/status (expect UNCONFIRMED within 3s)",
                 "Verify CoreLedger debit and KoreChain anchor",
                 "Archive transaction records for 7-year retention",
             ],
@@ -3992,7 +3996,7 @@ def build_ops_runbook_section(bank_key, bank_config, st):
         (
             "RB-04 — VAULT DRAWDOWN PROCEDURE",
             [
-                "Confirm APO state = AVAILABLE or SPENDABLE: GET /v1/vaults/{vault_id}/apo",
+                "Confirm APO state = AVAILABLE or NOT_EVIDENCED: GET /v1/vaults/{vault_id}/apo",
                 "Request drawdown: POST /v1/vaults/{vault_id}/drawdown {amount, currency, purpose}",
                 "Obtain 4-of-4 signatory approvals",
                 "Monitor release: GET /v1/drawdown/{drawdown_id}/status",

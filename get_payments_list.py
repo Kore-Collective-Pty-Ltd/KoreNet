@@ -1,4 +1,9 @@
 #!/usr/bin/env python3
+# W17-TRUTH: asserted payment/settlement statuses in operator/report
+# output relabelled UNVERIFIED / NOT_* / UNCONFIRMED / NOT_POSTED — this
+# surface holds no rail/ledger/bank evidence. truthNote: read/report
+# surface; status fields emitted here are claims, not evidence, unless
+# explicitly evidenced upstream.
 import asyncio
 import sys
 import os
@@ -62,8 +67,8 @@ async def get_comprehensive_payments_list():
 
     print("⏳ PAYMENT APPROVALS STATUS")
     print("-" * 30)
-    print("pay-001: $1,500.00 USD - Vendor payment for services (APPROVED ✅)")
-    print("pay-002: €750.50 EUR - Token minting operation (APPROVED ✅)")
+    print("pay-001: $1,500.00 USD - Vendor payment for services (UNVERIFIED ✅)")
+    print("pay-002: €750.50 EUR - Token minting operation (UNVERIFIED ✅)")
     print("Approved by: bryan.maiden@korenet.vip")
     print(f"Approval timestamp: {asyncio.get_event_loop().time()}")
     print()

@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
+# truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
 """
 ABSA Trade KYC Document Generator
 =================================
@@ -158,7 +161,7 @@ LEDGER_TRANSACTIONS = [
         "debit": 0,
         "credit": 500_000_000.00,
         "balance": 500_000_000.00,
-        "status": "SETTLED",
+        "status": "UNCONFIRMED",
         "uetr": str(uuid.uuid4()),
     },
     {
@@ -168,7 +171,7 @@ LEDGER_TRANSACTIONS = [
         "debit": 0,
         "credit": 250_000_000.00,
         "balance": 750_000_000.00,
-        "status": "SETTLED",
+        "status": "UNCONFIRMED",
         "uetr": str(uuid.uuid4()),
     },
     {
@@ -178,7 +181,7 @@ LEDGER_TRANSACTIONS = [
         "debit": 0,
         "credit": 250_000_000.00,
         "balance": 1_000_000_000.00,
-        "status": "SETTLED",
+        "status": "UNCONFIRMED",
         "uetr": str(uuid.uuid4()),
     },
 ]
@@ -963,10 +966,10 @@ def create_trade_kyc_pdf():
     verification_data = [
         ["Verification", "Status"],
         ["Ledger Hash", ledger_hash],
-        ["CoreLedger Status", "POSTED -> SETTLED"],
-        ["KoreLedger Status", "SYNCED -> ANCHORED -> VERIFIED"],
+        ["CoreLedger Status", "NOT_POSTED -> UNCONFIRMED"],
+        ["KoreLedger Status", "SYNCED -> ANCHORED -> UNVERIFIED"],
         ["Blockchain Anchor", f"ETH-{ledger_hash[:16]}"],
-        ["Verification Status", "VERIFIED"],
+        ["Verification Status", "UNVERIFIED"],
     ]
     
     verification_table = Table(verification_data, colWidths=[2*inch, 4*inch])
@@ -1040,19 +1043,19 @@ def create_trade_kyc_pdf():
     content.append(Paragraph("KYC/AML Clearance", subsection_style))
     kyc_data = [
         ["Check", "Status", "Reference"],
-        ["Identity Verification", "VERIFIED", f"IDV-{TIMESTAMP.strftime('%Y%m%d')}-001"],
-        ["Address Verification", "VERIFIED", f"ADV-{TIMESTAMP.strftime('%Y%m%d')}-001"],
+        ["Identity Verification", "UNVERIFIED", f"IDV-{TIMESTAMP.strftime('%Y%m%d')}-001"],
+        ["Address Verification", "UNVERIFIED", f"ADV-{TIMESTAMP.strftime('%Y%m%d')}-001"],
         ["Sanctions Screening (OFAC)", "CLEAR", f"OFAC-{TIMESTAMP.strftime('%Y%m%d')}-001"],
         ["Sanctions Screening (UN)", "CLEAR", f"UN-{TIMESTAMP.strftime('%Y%m%d')}-001"],
         ["Sanctions Screening (EU)", "CLEAR", f"EU-{TIMESTAMP.strftime('%Y%m%d')}-001"],
         ["PEP Screening", "CLEAR", f"PEP-{TIMESTAMP.strftime('%Y%m%d')}-001"],
         ["Adverse Media Check", "CLEAR", f"AMC-{TIMESTAMP.strftime('%Y%m%d')}-001"],
-        ["Source of Funds", "VERIFIED", f"SOF-{TIMESTAMP.strftime('%Y%m%d')}-001"],
-        ["Source of Wealth", "VERIFIED", f"SOW-{TIMESTAMP.strftime('%Y%m%d')}-001"],
-        ["Business Activity Verification", "VERIFIED", f"BAV-{TIMESTAMP.strftime('%Y%m%d')}-001"],
-        ["Ultimate Beneficial Owner", "VERIFIED", f"UBO-{TIMESTAMP.strftime('%Y%m%d')}-001"],
-        ["FICA Compliance", "COMPLIANT", f"FICA-{TIMESTAMP.strftime('%Y%m%d')}-001"],
-        ["SARB Approval", "APPROVED", f"SARB-{TIMESTAMP.strftime('%Y%m%d')}-001"],
+        ["Source of Funds", "UNVERIFIED", f"SOF-{TIMESTAMP.strftime('%Y%m%d')}-001"],
+        ["Source of Wealth", "UNVERIFIED", f"SOW-{TIMESTAMP.strftime('%Y%m%d')}-001"],
+        ["Business Activity Verification", "UNVERIFIED", f"BAV-{TIMESTAMP.strftime('%Y%m%d')}-001"],
+        ["Ultimate Beneficial Owner", "UNVERIFIED", f"UBO-{TIMESTAMP.strftime('%Y%m%d')}-001"],
+        ["FICA Compliance", "UNVERIFIED", f"FICA-{TIMESTAMP.strftime('%Y%m%d')}-001"],
+        ["SARB Approval", "UNVERIFIED", f"SARB-{TIMESTAMP.strftime('%Y%m%d')}-001"],
     ]
     
     kyc_table = Table(kyc_data, colWidths=[2.2*inch, 1.2*inch, 3.1*inch])

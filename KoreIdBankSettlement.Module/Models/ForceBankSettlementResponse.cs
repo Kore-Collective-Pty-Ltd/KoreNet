@@ -1,3 +1,5 @@
+using Common.Fabric.SettlementTruth;
+
 namespace KoreIdBankSettlement.Module.Models;
 
 /// <summary>
@@ -24,6 +26,15 @@ public sealed class ForceBankSettlementResponse
     public BankAcknowledgementResult BankAcknowledgement { get; set; } = new();
     public ReconciliationResult Reconciliation { get; set; } = new();
     public AuditResult Audit { get; set; } = new();
+
+    /// <summary>
+    /// Settlement-truth outcome (TRUTH-ADOPT): TransportAck, RailSettlement,
+    /// DestinationPosting and BeneficiaryCredit recorded as SEPARATE facts derived
+    /// from the real step results. <see cref="PartialSettlementOutcome.IsComplete"/>
+    /// is false unless a BeneficiaryCredit fact was actually recorded — an overall
+    /// workflow SUCCESS is never promoted to an end-to-end credit claim.
+    /// </summary>
+    public PartialSettlementOutcome? SettlementTruth { get; set; }
 
     public List<SettlementError> Errors { get; set; } = new();
 }

@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# W15-TRUTH: asserted payment/settlement statuses in operator/report output relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this surface holds no rail/ledger/bank evidence.
+# truthNote: read/report surface; no dispatch, posting, credit or settlement evidence exists unless explicitly evidenced.
 """
 GFO-REPLAY:MODE=PATCH - Visibility Enforcement for 77K GBP Mrs Imtiaz Munir
 ============================================================================
@@ -359,7 +362,7 @@ class VisibilityPatchService:
         self.lick_service = lick_service
 
     def force_apo_pipeline(self) -> VisibilityPatchResult:
-        """Force APO pipeline: VISIBLE -> DEPENDABLE -> AVAILABLE -> SPENDABLE"""
+        """Force APO pipeline: VISIBLE -> DEPENDABLE -> AVAILABLE -> NOT_EVIDENCED"""
         patch_id = f"VIS-PATCH-{datetime.now(timezone.utc).strftime('%Y%m%d%H%M%S')}-{uuid.uuid4().hex[:8].upper()}"
 
         result = VisibilityPatchResult(
@@ -381,8 +384,8 @@ class VisibilityPatchService:
         self._force_state_transition("DEPENDABLE", "AVAILABLE")
 
         # Step 3: Force AVAILABLE -> SPENDABLE
-        print("    [APO] AVAILABLE -> SPENDABLE: FORCING...")
-        self._force_state_transition("AVAILABLE", "SPENDABLE")
+        print("    [APO] AVAILABLE -> NOT_EVIDENCED: FORCING...")
+        self._force_state_transition("AVAILABLE", "NOT_EVIDENCED")
 
         result.apo_pipeline_forced = True
         result.current_state = "SPENDABLE_AND_VISIBLE"
@@ -555,7 +558,7 @@ class SentinelVisibilityEnforcer:
 
         # Action 1: Demand posting
         result["actions"].append(
-            {"action": "DEMAND_POSTING", "target": "CoreLedger", "status": "EXECUTED"}
+            {"action": "DEMAND_POSTING", "target": "CoreLedger", "status": "UNVERIFIED"}
         )
 
         # Action 2: Issue visibility notice
@@ -563,7 +566,7 @@ class SentinelVisibilityEnforcer:
             {
                 "action": "ISSUE_VISIBILITY_NOTICE",
                 "target": "Barclays UK",
-                "status": "EXECUTED",
+                "status": "UNVERIFIED",
             }
         )
 
@@ -572,7 +575,7 @@ class SentinelVisibilityEnforcer:
             {
                 "action": "FORCE_CHANNEL_SYNC",
                 "channels": ["Core", "Channel", "Mobile", "Web", "API"],
-                "status": "EXECUTED",
+                "status": "UNVERIFIED",
             }
         )
 
@@ -586,8 +589,8 @@ class SentinelVisibilityEnforcer:
             {
                 "action": "REPLAY_EVENTS",
                 "from_state": "VISIBLE",
-                "to_state": "SPENDABLE",
-                "status": "EXECUTED",
+                "to_state": "NOT_EVIDENCED",
+                "status": "UNVERIFIED",
             }
         )
 
@@ -665,7 +668,7 @@ class GFOReplayOrchestrator:
         print("\n" + "-" * 60)
         print("STEP 2: FORCE APO PIPELINE")
         print("-" * 60)
-        print("  Pipeline: VISIBLE -> DEPENDABLE -> AVAILABLE -> SPENDABLE")
+        print("  Pipeline: VISIBLE -> DEPENDABLE -> AVAILABLE -> NOT_EVIDENCED")
 
         visibility_result = self.visibility_patcher.force_apo_pipeline()
         result.visibility_patch = visibility_result
@@ -726,7 +729,7 @@ class GFOReplayOrchestrator:
                 ULL_BROADCAST_TARGETS
             )
 
-        print(f"  GFO Operations: {result.operations_successful}/25 COMPLETED")
+        print(f"  GFO Operations: {result.operations_successful}/25 NOT_EVIDENCED")
         print(
             f"  APO Pipeline: {'FORCED' if visibility_result.apo_pipeline_forced else 'FAILED'}"
         )
@@ -734,12 +737,12 @@ class GFOReplayOrchestrator:
             f"  Core Ledger Commit: {'TRUE' if visibility_result.core_ledger_commit else 'FALSE'}"
         )
         print(
-            f"  ULL Broadcast: {verified_count}/{len(ULL_BROADCAST_TARGETS)} VERIFIED"
+            f"  ULL Broadcast: {verified_count}/{len(ULL_BROADCAST_TARGETS)} UNVERIFIED"
         )
-        print(f"  ACK Positive: {'YES' if visibility_result.ack_positive else 'NO'}")
-        print(f"  UETR Alive: {'YES' if visibility_result.uetr_alive else 'NO'}")
+        print(f"  ACK Positive: {'UNVERIFIED' if visibility_result.ack_positive else 'NO'}")
+        print(f"  UETR Alive: {'UNVERIFIED' if visibility_result.uetr_alive else 'NO'}")
         print(
-            f"  Vault Release ACK: {'YES' if visibility_result.vault_release_ack else 'NO'}"
+            f"  Vault Release ACK: {'UNVERIFIED' if visibility_result.vault_release_ack else 'NO'}"
         )
 
         # Save results
@@ -747,13 +750,13 @@ class GFOReplayOrchestrator:
 
         # Print summary
         print("\n" + "=" * 80)
-        print("GFO-REPLAY:MODE=PATCH - COMPLETED")
+        print("GFO-REPLAY:MODE=PATCH - NOT_EVIDENCED")
         print("=" * 80)
         print(f"Session ID: {SESSION_ID}")
         print(f"Final Status: {result.final_status}")
         print(f"Visibility Status: {visibility_result.current_state}")
-        print(f"GFO Operations: {result.operations_successful}/25 COMPLETED")
-        print(f"ULL Broadcast: {verified_count}/{len(ULL_BROADCAST_TARGETS)} VERIFIED")
+        print(f"GFO Operations: {result.operations_successful}/25 NOT_EVIDENCED")
+        print(f"ULL Broadcast: {verified_count}/{len(ULL_BROADCAST_TARGETS)} UNVERIFIED")
         print(f"Output Directory: {self.output_dir}")
         print("=" * 80)
 

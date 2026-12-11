@@ -14,6 +14,7 @@ import { getArgoStatus, prepareFleetPromotion } from './operationsRuntime';
 import { executionSchema, executeOperations, operationsReadiness } from './executorClient';
 import { writeAudit } from './repositoryAudit';
 import { auditIngress } from './ingressAudit';
+import { createEntraAuth, entraAuthEnabled } from './entraAuth';
 
 type ToolDefinition = {
   key: string;
@@ -178,7 +179,7 @@ const hubBackings: Record<string, { type: 'MCP_HUB' | 'OPENAPI'; server: string;
   'pipeline.queryfleet': { type: 'OPENAPI', server: 'api.korenet.cloud', tools: ['queryFleet'], access: 'READ' },
   'pipeline.getagentstatus': { type: 'OPENAPI', server: 'api.korenet.cloud', tools: ['getAgentStatus'], access: 'READ' },
   'pipeline.routetoagent': { type: 'OPENAPI', server: 'api.korenet.cloud', tools: ['routeToAgent'], access: 'GATED_WRITE' },
-  'pipeline.fabric-proxy-mcp': { type: 'MCP_HUB', server: 'fabric-proxy-mcp', tools: ['fabric_query', 'fabric_execute', 'fabric_confirmRoute', 'fabric_postgresExecute'], access: 'MIXED' },
+  'pipeline.fabric-proxy-mcp': { type: 'MCP_HUB', server: 'fabric-proxy-mcp', tools: ['fabric_query', 'fabric_execute', 'fabric_confirmRoute', 'fabric_sqlExecute'], access: 'MIXED' },
   'pipeline.runbook-executor': { type: 'MCP_HUB', server: 'runbook-mcp', tools: ['runbooks_listRegistered', 'runbooks_execute'], access: 'MIXED' },
   'pipeline.eventbus': { type: 'MCP_HUB', server: 'eventbus-mcp', tools: ['eventbus_peek', 'eventbus_receive', 'eventbus_complete', 'eventbus_abandon', 'eventbus_deadletter', 'eventbus_publish'], access: 'MIXED' },
   'pipeline.receipt-audit-correlation-tracking-tools': { type: 'MCP_HUB', server: 'verification-mcp', tools: ['verify_getReceipt', 'verify_run'], access: 'READ' },
@@ -492,6 +493,12 @@ async function main(): Promise<void> {
   if (process.env['MCP_HTTP_ENABLED'] === 'true') {
     app.use(express.json());
     const sessions = new Map<string, StatefulMcpSession>();
+    if (entraAuthEnabled()) {
+      app.use('/mcp', createEntraAuth());
+      log('startup', 'LOW', 'Entra bearer auth enabled on /mcp', { tenantId: TENANT_ID });
+    } else {
+      log('startup', 'HIGH', 'Entra bearer auth NOT enabled on /mcp — set ENTRA_TENANT_ID + ENTRA_AUDIENCE', { tenantId: TENANT_ID });
+    }
     app.all('/mcp', async (req, res, next) => {
       try { await handleMcpHttpRequest(sessions, req, res); } catch (error: unknown) { next(error); }
     });

@@ -296,6 +296,35 @@ class TestEngineFlow(unittest.TestCase):
         self.assertFalse(ok)
         self.assertIn("invalidated", reason)
 
+    def test_bound_field_changes_invalidate_authorization(self):
+        """NETWORK/ASSET/WALLET_CHANGE_INVALIDATES_AUTHORIZATION and peers."""
+        mutations = {
+            "rail": lambda ins: setattr(ins, "dlt_network_id", "ETH-ALT"),
+            "amount": lambda ins: setattr(ins, "expected_amount", "999.00"),
+            "currency": lambda ins: setattr(ins, "expected_currency_or_asset", "EUR"),
+            "asset": lambda ins: setattr(ins, "dlt_asset_id", "USDT"),
+            "network": lambda ins: setattr(ins, "dlt_network_id", "POLYGON"),
+            "beneficiary": lambda ins: setattr(ins.parties.settlement_beneficiary, "name", "Other Corp"),
+            "beneficiary_account": lambda ins: setattr(ins.parties.settlement_account, "account_id", "TOKENIZED-ACC-99"),
+            "wallet": lambda ins: setattr(ins, "wallet_address", "0xdeadbeef"),
+            "smart_contract": lambda ins: setattr(ins, "dlt_contract_address", "0xother"),
+        }
+        for field, mutate in mutations.items():
+            with self.subTest(field=field):
+                engine = _engine()
+                ins = _ingest(engine)
+                engine.verify_beneficiary(ins.payment_id)
+                engine.approve_compliance(ins.payment_id)
+                engine.select_route(ins.payment_id)
+                engine.request_authorization(ins.payment_id, maker="m1", checker="c1")
+                auth_id = engine._pending_auth_get(ins.payment_id)
+                mutate(engine.instructions[ins.payment_id])
+                ok, reason = engine.authorizations.validate(
+                    auth_id, engine._auth_fields(engine.instructions[ins.payment_id])
+                )
+                self.assertFalse(ok)
+                self.assertIn("invalidated", reason)
+
     def test_failed_route_does_not_switch_rails(self):
         """FAILED_ROUTE_DOES_NOT_AUTOMATICALLY_SWITCH_RAILS."""
         engine = _engine()
@@ -310,6 +339,26 @@ class TestEngineFlow(unittest.TestCase):
         self.assertEqual(res.state, "REVIEW")
         # route stays unchanged — no automatic fallback
         self.assertEqual(engine.routes[ins.payment_id].route_type, "SWIFT")
+
+    def test_failed_dlt_route_does_not_switch_networks(self):
+        """FAILED_DLT_ROUTE_DOES_NOT_AUTOMATICALLY_SWITCH_NETWORKS."""
+        engine = _engine()
+        ins = SettlementInstruction(
+            origin="DLT", dlt_network_id="ETH-MAINNET",
+            dlt_transaction_hash="0xdeadbeef", dlt_asset_id="USDC",
+            dlt_amount="100", dlt_source_address="0xsrc",
+            dlt_destination_address="0xdst")
+        engine.ingest(ins)
+        engine.verify_beneficiary(ins.payment_id)
+        engine.approve_compliance(ins.payment_id)
+        engine.select_route(ins.payment_id)
+        engine.request_authorization(ins.payment_id, maker="m", checker="c")
+        engine.dlt_gateway = type("G", (), {"broadcast": lambda self, r, i: {
+            "transaction_hash": "", "network_id": "", "accepted": False}})()
+        res = engine.submit(ins.payment_id)
+        self.assertEqual(res.state, "REVIEW")
+        self.assertEqual(engine.routes[ins.payment_id].route_type, "DLT_NATIVE")
+        self.assertEqual(engine.instructions[ins.payment_id].dlt_network_id, "ETH-MAINNET")
 
     def test_tx_hash_alone_not_settled(self):
         """TRANSACTION_HASH_ALONE_DOES_NOT_CREATE_SETTLED_STATUS."""
@@ -761,6 +810,102 @@ class TestLiveFireActivation(unittest.TestCase):
         self.assertEqual(res.state, "REVIEW")
         self.assertTrue(any(e.error_code == "PRESUBMISSION_AUTHORIZATION_VALID"
                             for e in engine.error_router.emitted))
+
+
+class TestProductionWiring(unittest.TestCase):
+    def test_coreledger_sync_requires_live_fire_actor(self):
+        from fastapi import HTTPException
+        from korenet_infrastructure.api.unified_settlement_router import (
+            ActorRequest, coreledger_sync)
+
+        with self.assertRaises(HTTPException) as ctx:
+            coreledger_sync(ActorRequest(actor="OPS_USER"))
+        self.assertEqual(ctx.exception.status_code, 403)
+
+    def test_coreledger_sync_uses_engine_ledger_and_persists_gate(self):
+        from types import SimpleNamespace
+        from unittest.mock import patch
+        from korenet_infrastructure.api import unified_settlement_router as router
+
+        engine = SimpleNamespace(ledger=SimpleNamespace(record_entry=lambda e: None))
+        connector = SimpleNamespace(durable=True, sync=lambda retry_blocked=False: {
+            "durable": True, "retry_blocked": retry_blocked})
+        old_connector = router._connector
+        try:
+            router._connector = None
+            with patch.object(router, "_engine_instance", return_value=engine), \
+                    patch("unified_settlement.korenet_wiring.CoreLedgerBankConnector") as factory:
+                factory.return_value = connector
+                self.assertIs(router._coreledger_connector(), connector)
+                factory.assert_called_once_with(ledger=engine.ledger, gateway=None)
+                out = router.coreledger_sync(
+                    router.ActorRequest(actor="BENJII_PRIME"), retry_blocked=True,
+                    x_kore_actor=None)
+            self.assertEqual(out, {"durable": True, "retry_blocked": True})
+        finally:
+            router._connector = old_connector
+
+    def test_dlt_hash_adoption_rejects_third_party_transaction(self):
+        from types import SimpleNamespace
+        from unittest.mock import patch
+        from unified_settlement.korenet_wiring import KoreChainDLTGateway
+        from unified_settlement.routing import RouteCandidate
+
+        dest = "0x000000000000000000000000000000000000dEaD"
+        sender = "0x000000000000000000000000000000000000c0De"
+        attacker = "0x000000000000000000000000000000000000bAd"
+
+        class Eth:
+            chain_id = 7777
+
+            @staticmethod
+            def get_transaction_receipt(tx_hash):
+                return {"status": 1}
+
+            @staticmethod
+            def get_transaction(tx_hash):
+                return {"from": attacker, "to": dest,
+                        "value": 10 ** 18, "input": "0x"}
+
+        gateway = KoreChainDLTGateway()
+        gateway._w3 = SimpleNamespace(eth=Eth())
+        gateway._resolve_account = lambda: SimpleNamespace(
+            address=sender,
+            sign_transaction=lambda tx: self.fail("must not broadcast a duplicate"))
+        instruction = SettlementInstruction(
+            origin="DLT", payment_id="DLT-PAY-1",
+            dlt_destination_address=dest,
+            dlt_amount="1", dlt_transaction_hash="0xabc")
+        with patch.dict("os.environ", {"KORECHAIN_SETTLEMENT_TOKEN": ""}):
+            result = gateway.broadcast(
+                RouteCandidate(route_type="DLT_NATIVE"), instruction)
+
+        self.assertFalse(result["accepted"])
+        self.assertEqual(result["transaction_hash"], "0xabc")
+        self.assertIn("DLT_TX_ADOPTION_FAILED", result["error"])
+
+    def test_rail_dispatcher_rejects_synthetic_dispatch(self):
+        from korenet_infrastructure.banking_rails.base import (
+            PaymentResponse, PaymentStatus)
+        from unified_settlement.korenet_wiring import RailDispatcherBankGateway
+        from unified_settlement.routing import RouteCandidate
+
+        class Dispatcher:
+            def dispatch_payment(self, request):
+                return PaymentResponse(
+                    status=PaymentStatus.DISPATCHED,
+                    rail_reference="SYNTHETIC-RAIL-1",
+                    raw_response={"synthetic": True})
+
+        result = RailDispatcherBankGateway(dispatcher=Dispatcher()).submit(
+            RouteCandidate(route_type="SEPA", root_reference="ABNANL2AXXX"),
+            SettlementInstruction(
+                origin="ISO20022", payment_id="BANK-PAY-1",
+                expected_amount="10.00",
+                expected_currency_or_asset="EUR"))
+        self.assertFalse(result["accepted"])
+        self.assertIn("SYNTHETIC_DISPATCH_REJECTED", result["error"])
+
 
 
 if __name__ == "__main__":

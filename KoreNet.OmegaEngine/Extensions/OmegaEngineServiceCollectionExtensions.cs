@@ -42,7 +42,9 @@ public static class OmegaEngineServiceCollectionExtensions
     }
 
     /// <summary>
-    /// All twenty certifiable Omega capability services (Ω01–Ω20).
+    /// All seventy-seven certifiable Omega capability services — the Ω01–Ω20
+    /// canonical register, the Tier-20 functional requirements, Tiers Ω21–Ω50
+    /// and the Advanced register ΩA01–ΩA17.
     /// Each probes itself deterministically; capabilities wired to the live
     /// registry (Nexus, Singularity, Resonance, Omniscience) resolve their view
     /// from the registered set.
@@ -158,7 +160,12 @@ public static class OmegaEngineServiceCollectionExtensions
         // services AddCommonFabric registers (FinancialTruthCascadeHandler).
         services.AddSingleton(new Cascades.CascadeDefinitionRegistry(Cascades.CascadeDefinitions.All()));
         services.AddSingleton<Cascades.DomainCascadeHandler>();
-        services.AddSingleton<Cascades.ICascadeStageHandler>(sp => sp.GetRequiredService<Cascades.DomainCascadeHandler>());
+        // FinancialTruthCascadeHandler owns the stages that assert posted /
+        // settled / reconciled / available money and answers them through the
+        // scoped FTE services; every other stage falls through to
+        // DomainCascadeHandler, which fails closed on unimplemented stages.
+        services.AddSingleton<Cascades.FinancialTruthCascadeHandler>();
+        services.AddSingleton<Cascades.ICascadeStageHandler>(sp => sp.GetRequiredService<Cascades.FinancialTruthCascadeHandler>());
 
         // The engine resolves ICascadeStore at activation — fail closed if the
         // host never wired durable persistence rather than silently run on memory.
@@ -175,6 +182,11 @@ public static class OmegaEngineServiceCollectionExtensions
         // declared-feed converter and sealed settlement-slip artifacts.
         // Fail-closed on a missing/invalid spec; no fabricated registries.
         services.AddSingleton<Services.QuestHyperledgerQuantumService>();
+
+        // DSM subsystem — concrete singleton, deliberately outside the
+        // IOmegaCapabilityService enumerable (registry stays exactly Ω01–Ω20)
+        // but injected by the desired-state endpoints and live-feed worker.
+        services.AddSingleton<DesiredState.DesiredStateEvaluator>();
 
         return services;
     }

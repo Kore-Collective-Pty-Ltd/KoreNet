@@ -377,7 +377,8 @@ public class KoreQuantumService : IKoreQuantumService
         var key = _configuration["HMAC_MASTER_KEY"]
             ?? _configuration["KoreNet_HmacMasterKey"]
             ?? Environment.GetEnvironmentVariable("HMAC_MASTER_KEY")
-            ?? "KoreNet-HMAC-Master-Key-2024-Production-Universal";
+            ?? Environment.GetEnvironmentVariable("KORENET_HMAC_MASTER_KEY")
+            ?? throw new InvalidOperationException("HMAC_MASTER_KEY / KORENET_HMAC_MASTER_KEY env var is required (W26 — no hardcoded fallback)");
         var keyBytes = Encoding.UTF8.GetBytes(key);
         using var hmac = new HMACSHA256(keyBytes);
         return Convert.ToBase64String(hmac.ComputeHash(Encoding.UTF8.GetBytes(payload)));

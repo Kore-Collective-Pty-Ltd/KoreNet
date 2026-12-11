@@ -11,7 +11,7 @@ namespace KoreNet.API.Controllers
 {
     [ApiController]
     [Route("api/v1/orchestrator/gfo777")]
-    [AllowAnonymous]
+    [Authorize(Policy = "MachineOrUser")]
     public class OrchestratorGfo777Controller : ControllerBase
     {
         private readonly IAuditTrail _auditTrail;

@@ -4,7 +4,7 @@ using System.Text.Json;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
-using Sentinel.LedgerFinality.Data;
+using Fabric.Data.Data;
 using Sentinel.LedgerFinality.Entities;
 using Sentinel.LedgerFinality.Enums;
 using Sentinel.LedgerFinality.Models;
@@ -23,7 +23,7 @@ public interface IEnforcementSwitchService
 
 public class EnforcementSwitchService : IEnforcementSwitchService
 {
-    private readonly LedgerFinalityDbContext _dbContext;
+    private readonly FabricDbContext _dbContext;
     private readonly ILickSignatureService _lickService;
     private readonly ISentinelAutoExecutionService _autoExecutionService;
     private readonly IRegulatorBundleService _regulatorBundleService;
@@ -32,7 +32,7 @@ public class EnforcementSwitchService : IEnforcementSwitchService
     private readonly ILogger<EnforcementSwitchService> _logger;
 
     public EnforcementSwitchService(
-        LedgerFinalityDbContext dbContext,
+        FabricDbContext dbContext,
         ILickSignatureService lickService,
         ISentinelAutoExecutionService autoExecutionService,
         IRegulatorBundleService regulatorBundleService,
@@ -68,7 +68,7 @@ public class EnforcementSwitchService : IEnforcementSwitchService
         var config = opts.GetPostedNotSpendableNoHoldConfig();
         var slaDeadline = DateTime.UtcNow.AddMinutes(-config.SlaMinutes);
 
-        var candidates = await _dbContext.Transactions
+        var candidates = await _dbContext.LedgerFinalityTransactions
             .Where(t =>
                 t.CurrentState == LedgerState.POSTED &&
                 t.SpendableAt == null &&
@@ -110,7 +110,7 @@ public class EnforcementSwitchService : IEnforcementSwitchService
         var config = opts.GetDestinationNotCreditedConfig();
         var slaDeadline = DateTime.UtcNow.AddMinutes(-config.SlaMinutes);
 
-        var candidates = await _dbContext.Transactions
+        var candidates = await _dbContext.LedgerFinalityTransactions
             .Where(t =>
                 (t.CurrentState == LedgerState.ACKNOWLEDGED || t.CurrentState == LedgerState.POSTED) &&
                 t.AvailableAt == null &&
@@ -208,7 +208,7 @@ public class EnforcementSwitchService : IEnforcementSwitchService
         violation.LickSignature = await _lickService.GenerateSignatureAsync(
             $"{violation.Id}|{violation.ViolationCode}|{violation.DetectedAt:O}");
 
-        _dbContext.ViolationEvents.Add(violation);
+        _dbContext.LedgerFinalityViolationEvents.Add(violation);
 
         transaction.IsInViolation = true;
         transaction.ViolationType = LedgerViolationType.POSTED_NOT_SPENDABLE_NO_HOLD;
@@ -275,7 +275,7 @@ public class EnforcementSwitchService : IEnforcementSwitchService
         violation.LickSignature = await _lickService.GenerateSignatureAsync(
             $"{violation.Id}|{violation.ViolationCode}|{violation.DetectedAt:O}");
 
-        _dbContext.ViolationEvents.Add(violation);
+        _dbContext.LedgerFinalityViolationEvents.Add(violation);
 
         transaction.IsInViolation = true;
         transaction.ViolationType = LedgerViolationType.DESTINATION_NOT_CREDITED;
@@ -412,7 +412,7 @@ public class EnforcementSwitchService : IEnforcementSwitchService
         actionLog.LickSignature = await _lickService.GenerateSignatureAsync(
             $"{actionLog.Id}|{actionLog.ActionCode}|{actionLog.InitiatedAt:O}");
 
-        _dbContext.AutoActionLogs.Add(actionLog);
+        _dbContext.LedgerFinalityAutoActionLogs.Add(actionLog);
         await _dbContext.SaveChangesAsync();
 
         _logger.LogWarning(
@@ -470,7 +470,7 @@ public class EnforcementSwitchService : IEnforcementSwitchService
         actionLog.LickSignature = await _lickService.GenerateSignatureAsync(
             $"{actionLog.Id}|{actionLog.ActionCode}|{actionLog.InitiatedAt:O}");
 
-        _dbContext.AutoActionLogs.Add(actionLog);
+        _dbContext.LedgerFinalityAutoActionLogs.Add(actionLog);
         await _dbContext.SaveChangesAsync();
 
         // Publish AFTER audit log is persisted to guarantee audit trail exists before external event
@@ -511,7 +511,7 @@ public class EnforcementSwitchService : IEnforcementSwitchService
         actionLog.LickSignature = await _lickService.GenerateSignatureAsync(
             $"{actionLog.Id}|{actionLog.ActionCode}|{actionLog.InitiatedAt:O}");
 
-        _dbContext.AutoActionLogs.Add(actionLog);
+        _dbContext.LedgerFinalityAutoActionLogs.Add(actionLog);
         await _dbContext.SaveChangesAsync();
 
         _logger.LogInformation(

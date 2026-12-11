@@ -420,6 +420,48 @@ def get_agent(agent_id: str) -> Dict[str, Any]:
     return _call(_registry.get_agent, agent_id)
 
 
+# ---------------------------------------------------------- fleet control
+
+
+@app.get("/api/v1/fleet/overview")
+def fleet_overview(staleSeconds: int = 90) -> Dict[str, Any]:
+    """Wave 003: universal agent fleet control-plane snapshot — agents,
+    kernel workers (heartbeat staleness), work items, dead letters,
+    missions and the approval backlog. Read-only."""
+    return _call(_registry.fleet_overview, staleSeconds)
+
+
+@app.get("/api/v1/fleet/agents/{agent_id}")
+def fleet_agent_detail(agent_id: str) -> Dict[str, Any]:
+    return _call(_registry.fleet_agent_detail, agent_id)
+
+
+# ------------------------------------------------- intelligence fleet (W012)
+
+
+@app.get("/api/v1/intel/fleet")
+def intel_fleet_overview(timeout: float = Query(default=3.0, le=10.0)) -> Dict[str, Any]:
+    """Wave 012: financial + sovereign/jurisdictional intelligence fleet —
+    live /health probes across the omega30 financial fleet and the
+    sovereign identity anchors. Read-only."""
+    import intel_fleet
+
+    return intel_fleet.fleet_overview(timeout)
+
+
+@app.get("/api/v1/intel/fleet/{service_id}")
+def intel_fleet_detail(service_id: str,
+                       timeout: float = Query(default=3.0, le=10.0)
+                       ) -> Dict[str, Any]:
+    import intel_fleet
+
+    detail = intel_fleet.fleet_detail(service_id, timeout)
+    if detail is None:
+        raise HTTPException(status_code=404,
+                            detail=f"unknown intelligence service: {service_id}")
+    return detail
+
+
 # ----------------------------------------------------- approval inbox
 
 

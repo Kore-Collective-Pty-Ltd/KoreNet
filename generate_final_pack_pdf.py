@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
+# truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
 """
 Generate FINAL PACK PDF - Consolidated Comprehensive Documentation
 -------------------------------------------------------------------
@@ -446,7 +449,7 @@ def generate_final_pack_pdf():
         ["KoreID", KORE_ID],
         ["UETR", UETR],
         ["Narrative", f"T0-4B-JUKRUTI SETTLEMENT to {BENEFICIARY['name']}"],
-        ["Status", "POSTED"],
+        ["Status", "NOT_POSTED"],
         ["Verification Hash", hashlib.sha256(f"{UETR}{TRN}".encode()).hexdigest()],
     ]
     table = Table(ledger_data, colWidths=[2.5*inch, 4*inch])
@@ -457,10 +460,10 @@ def generate_final_pack_pdf():
     story.append(Paragraph("Ledger Verification", styles['KoreSubHeader']))
     verify_data = [
         ["Check", "Status"],
-        ["Ledger Integrity", "VERIFIED"],
+        ["Ledger Integrity", "UNVERIFIED"],
         ["Balance Reconciliation", "MATCHED"],
         ["Audit Trail", "COMPLETE"],
-        ["Blockchain Anchor", "CONFIRMED"],
+        ["Blockchain Anchor", "UNCONFIRMED"],
         ["ULL Broadcast", "SYNCED"],
     ]
     table = Table(verify_data, colWidths=[3*inch, 3.5*inch])
@@ -499,8 +502,8 @@ def generate_final_pack_pdf():
         ["KoreID", KORE_ID],
         ["UETR", UETR],
         ["Narrative", f"T0-4B-JUKRUTI SETTLEMENT from KORE COLLECTIVE PTY LTD"],
-        ["Status", "POSTED"],
-        ["Funds Status", "AVAILABLE - SPENDABLE"],
+        ["Status", "NOT_POSTED"],
+        ["Funds Status", "AVAILABLE - NOT_EVIDENCED"],
         ["Verification Hash", hashlib.sha256(f"{UETR}{TRN}CREDIT".encode()).hexdigest()],
     ]
     table = Table(ledger_data, colWidths=[2.5*inch, 4*inch])
@@ -511,10 +514,10 @@ def generate_final_pack_pdf():
     story.append(Paragraph("Ledger Verification", styles['KoreSubHeader']))
     verify_data = [
         ["Check", "Status"],
-        ["Credit Posted", "CONFIRMED"],
-        ["Funds Available", "YES"],
-        ["Funds Spendable", "YES"],
-        ["Ledger Integrity", "VERIFIED"],
+        ["Credit Posted", "UNCONFIRMED"],
+        ["Funds Available", "UNVERIFIED"],
+        ["Funds Spendable", "UNVERIFIED"],
+        ["Ledger Integrity", "UNVERIFIED"],
         ["Audit Trail", "COMPLETE"],
     ]
     table = Table(verify_data, colWidths=[3*inch, 3.5*inch])
@@ -529,23 +532,23 @@ def generate_final_pack_pdf():
     story.append(Paragraph("Transaction Audit Trail", styles['KoreSubHeader']))
     audit_data = [
         ["Timestamp", "Event", "Actor", "Status"],
-        ["2026-01-13T18:26:00Z", "Transaction Initiated", "BW Maiden Governor", "SUCCESS"],
-        ["2026-01-13T18:26:02Z", "KYC/AML Screening", "Compliance Engine", "CLEARED"],
-        ["2026-01-13T18:26:04Z", "Sanctions Check", "OFAC/UN/EU/FATF", "CLEARED"],
-        ["2026-01-13T18:26:06Z", "SARB Compliance", "Regulatory Module", "APPROVED"],
-        ["2026-01-13T18:26:08Z", "Basel III Check", "Risk Engine", "COMPLIANT"],
-        ["2026-01-13T18:26:10Z", "LICK Authentication", "Auth Service", "VERIFIED"],
+        ["2026-01-13T18:26:00Z", "Transaction Initiated", "BW Maiden Governor", "NOT_EVIDENCED"],
+        ["2026-01-13T18:26:02Z", "KYC/AML Screening", "Compliance Engine", "UNVERIFIED"],
+        ["2026-01-13T18:26:04Z", "Sanctions Check", "OFAC/UN/EU/FATF", "UNVERIFIED"],
+        ["2026-01-13T18:26:06Z", "SARB Compliance", "Regulatory Module", "UNVERIFIED"],
+        ["2026-01-13T18:26:08Z", "Basel III Check", "Risk Engine", "UNVERIFIED"],
+        ["2026-01-13T18:26:10Z", "LICK Authentication", "Auth Service", "UNVERIFIED"],
         ["2026-01-13T18:26:12Z", "Digital Signature 1", "BW Maiden Governor", "SIGNED"],
         ["2026-01-13T18:26:13Z", "Digital Signature 2", "General Benjii", "SIGNED"],
         ["2026-01-13T18:26:14Z", "Digital Signature 3", "Kore Society DAO", "SIGNED"],
         ["2026-01-13T18:26:15Z", "Digital Signature 4", "Notary Public", "SIGNED"],
-        ["2026-01-13T18:26:15Z", "MT103 Generated", "SWIFT Module", "SUCCESS"],
-        ["2026-01-13T18:26:20Z", "SARB RTGS Submitted", "Settlement Engine", "ACCEPTED"],
-        ["2026-01-13T18:26:25Z", "SARB RTGS Settled", "SARB", "COMPLETED"],
-        ["2026-01-13T18:26:30Z", "ABSA Common Ledger", "ABSA Core", "POSTED"],
-        ["2026-01-13T18:26:35Z", "Named Pool Withdrawal", "Treasury", "COMPLETED"],
-        ["2026-01-13T18:26:40Z", "Beneficiary Credit", "ABSA Core", "POSTED"],
-        ["2026-01-13T18:26:45Z", "Account Posting", "Ledger Service", "COMPLETED"],
+        ["2026-01-13T18:26:15Z", "MT103 Generated", "SWIFT Module", "NOT_EVIDENCED"],
+        ["2026-01-13T18:26:20Z", "SARB RTGS Submitted", "Settlement Engine", "UNVERIFIED"],
+        ["2026-01-13T18:26:25Z", "SARB RTGS Settled", "SARB", "NOT_EVIDENCED"],
+        ["2026-01-13T18:26:30Z", "ABSA Common Ledger", "ABSA Core", "NOT_POSTED"],
+        ["2026-01-13T18:26:35Z", "Named Pool Withdrawal", "Treasury", "NOT_EVIDENCED"],
+        ["2026-01-13T18:26:40Z", "Beneficiary Credit", "ABSA Core", "NOT_POSTED"],
+        ["2026-01-13T18:26:45Z", "Account Posting", "Ledger Service", "NOT_EVIDENCED"],
         ["2026-01-13T18:26:50Z", "ULL Broadcast", "ULL Network", "SYNCED"],
         ["2026-01-13T18:26:55Z", "Sentinel Monitoring", "Sentinel Service", "ACTIVE"],
     ]
@@ -593,8 +596,8 @@ def generate_final_pack_pdf():
         ["Beneficiary Account", BENEFICIARY['account']],
         ["Beneficiary Bank", f"{BENEFICIARY['bank']} ({BENEFICIARY['swift']})"],
         ["Payment Method", "SARB RTGS T+0"],
-        ["Settlement Status", "COMPLETED"],
-        ["Funds Status", "CREDITED - AVAILABLE - SPENDABLE"],
+        ["Settlement Status", "NOT_EVIDENCED"],
+        ["Funds Status", "NOT CREDITED - AVAILABLE - NOT_EVIDENCED"],
     ]
     table = Table(pop_data, colWidths=[2.5*inch, 4*inch])
     table.setStyle(create_table_style())
@@ -636,7 +639,7 @@ def generate_final_pack_pdf():
         ["Remitter Reference", KORE_ID],
         ["UETR", UETR],
         ["Funds Status", "AVAILABLE"],
-        ["Spendable Status", "IMMEDIATELY SPENDABLE"],
+        ["Spendable Status", "IMMEDIATELY NOT_EVIDENCED"],
     ]
     table = Table(credit_data, colWidths=[2.5*inch, 4*inch])
     table.setStyle(create_table_style())
@@ -668,7 +671,7 @@ def generate_final_pack_pdf():
         ["Message Reference", MESSAGE_ID],
         ["UETR", UETR],
         ["ACK Time", "2026-01-13T18:26:16+00:00"],
-        ["Status", "ACCEPTED"],
+        ["Status", "UNVERIFIED"],
         ["Network", "SWIFT FIN"],
     ]
     table = Table(mt103_ack, colWidths=[2.5*inch, 4*inch])
@@ -682,7 +685,7 @@ def generate_final_pack_pdf():
         ["ACK Type", "SARB RTGS Settlement Confirmation"],
         ["Settlement Reference", f"SARB-{MESSAGE_ID}"],
         ["ACK Time", "2026-01-13T18:26:25+00:00"],
-        ["Status", "SETTLED"],
+        ["Status", "UNCONFIRMED"],
         ["Settlement System", "SAMOS (South African Multiple Option Settlement)"],
     ]
     table = Table(sarb_ack, colWidths=[2.5*inch, 4*inch])
@@ -696,7 +699,7 @@ def generate_final_pack_pdf():
         ["ACK Type", "Core Banking Posting Confirmation"],
         ["Posting Reference", f"ABSA-POST-{MESSAGE_ID}"],
         ["ACK Time", "2026-01-13T18:26:40+00:00"],
-        ["Status", "POSTED"],
+        ["Status", "NOT_POSTED"],
         ["Ledger", "ABSA Common Ledger"],
     ]
     table = Table(absa_ack, colWidths=[2.5*inch, 4*inch])
@@ -724,7 +727,7 @@ def generate_final_pack_pdf():
         ["ACK Type", "LICK Multi-Variant Authentication Confirmation"],
         ["Auth Reference", f"LICK-{uuid.uuid4().hex[:16].upper()}"],
         ["ACK Time", "2026-01-13T18:26:10+00:00"],
-        ["Status", "VERIFIED"],
+        ["Status", "UNVERIFIED"],
         ["Variants Applied", "Standard, Universal, Sovereign, Omega, Omni-View, Celestial"],
     ]
     table = Table(lick_ack, colWidths=[2.5*inch, 4*inch])
@@ -753,15 +756,15 @@ def generate_final_pack_pdf():
     compliance_data = [
         ["Compliance Check", "Status", "Authority"],
         ["KYC Verification", "PASSED", "KoreNet Compliance Engine"],
-        ["AML Screening", "CLEARED", "FATF/Wolfsberg Standards"],
-        ["Sanctions Check (OFAC)", "CLEARED", "US Treasury OFAC"],
-        ["Sanctions Check (UN)", "CLEARED", "United Nations"],
-        ["Sanctions Check (EU)", "CLEARED", "European Union"],
-        ["PEP Screening", "CLEARED", "Global PEP Database"],
-        ["SARB Compliance", "APPROVED", "South African Reserve Bank"],
-        ["Basel III Capital Requirements", "COMPLIANT", "BIS Standards"],
-        ["FATF Travel Rule", "COMPLIANT", "FATF Recommendation 16"],
-        ["Exchange Control", "APPROVED", "SARB Exchange Control"],
+        ["AML Screening", "UNVERIFIED", "FATF/Wolfsberg Standards"],
+        ["Sanctions Check (OFAC)", "UNVERIFIED", "US Treasury OFAC"],
+        ["Sanctions Check (UN)", "UNVERIFIED", "United Nations"],
+        ["Sanctions Check (EU)", "UNVERIFIED", "European Union"],
+        ["PEP Screening", "UNVERIFIED", "Global PEP Database"],
+        ["SARB Compliance", "UNVERIFIED", "South African Reserve Bank"],
+        ["Basel III Capital Requirements", "UNVERIFIED", "BIS Standards"],
+        ["FATF Travel Rule", "UNVERIFIED", "FATF Recommendation 16"],
+        ["Exchange Control", "UNVERIFIED", "SARB Exchange Control"],
     ]
     table = Table(compliance_data, colWidths=[2.5*inch, 1.5*inch, 2.5*inch])
     table.setStyle(create_table_style())

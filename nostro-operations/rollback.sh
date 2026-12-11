@@ -43,6 +43,11 @@ if [ "$CONFIRM" != "RESTORE ${SNAP}" ]; then
 fi
 
 # Suspend CronJobs first so no reconcile/write traffic races the restore.
+# Scale-control gate (owner directive): suspending scheduled workloads is a
+# scale-down path — it must cite an authenticated human instruction artifact
+# at config/scale-control/instructions/<KORENET_SCALE_INSTRUCTION_ID>.json.
+: "${KORENET_SCALE_INSTRUCTION_ID:?set KORENET_SCALE_INSTRUCTION_ID to a valid sdi instruction id}"
+python3 "$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)/Scripts/scale_instruction_gate.py" "$KORENET_SCALE_INSTRUCTION_ID" >/dev/null
 kubectl patch cronjob nostro-reconcile-za -n "$NAMESPACE" -p '{"spec":{"suspend":true}}' || true
 kubectl patch cronjob fx-auto-release-za -n "$NAMESPACE" -p '{"spec":{"suspend":true}}' || true
 kubectl patch cronjob nostro-stuck-retry -n "$NAMESPACE" -p '{"spec":{"suspend":true}}' || true

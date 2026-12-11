@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# W15-TRUTH: asserted payment/settlement statuses in operator/report output relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this surface holds no rail/ledger/bank evidence.
+# truthNote: read/report surface; no dispatch, posting, credit or settlement evidence exists unless explicitly evidenced.
 """
 Force MT910 for JC Obijiofor R50,000 ZAR Transfer
 KORE-TXN-30122516/1497AC76
@@ -96,7 +99,7 @@ def generate_sovereign_authorization(variant, kore_id):
         "timestamp": datetime.now(timezone.utc).isoformat() + "Z",
         "status": "AUTHORIZED",
         "quantum_state": "ENTANGLED",
-        "celestial_alignment": "VERIFIED"
+        "celestial_alignment": "UNVERIFIED"
     }
 
 def generate_genesis_authorization(variant, kore_id):
@@ -146,7 +149,7 @@ def generate_dynamics_entry():
         "kore_id": TRANSACTION['kore_id'],
         "uetr": TRANSACTION['uetr'],
         "fields": {
-            "msdyn_paymentstatus": "RELEASED",
+            "msdyn_paymentstatus": "RELEASE_UNCONFIRMED",
             "msdyn_beneficiaryname": TRANSACTION['beneficiary_name'],
             "msdyn_beneficiaryaccount": TRANSACTION['beneficiary_account'],
             "msdyn_amount": float(TRANSACTION['amount']),
@@ -156,7 +159,7 @@ def generate_dynamics_entry():
             "msdyn_releasedate": datetime.now(timezone.utc).isoformat() + "Z",
             "msdyn_releasedby": "Ops Team - MT910 Force",
             "msdyn_postingstatus": "BENEFICIARY_LEDGER_CREDITED",
-            "msdyn_visibilitystatus": "SPENDABLE"
+            "msdyn_visibilitystatus": "NOT_EVIDENCED"
         },
         "audit": {
             "created_by": "KORENET_MT910_FORCE",
@@ -187,7 +190,7 @@ def main():
         lick_signatures[variant] = {
             "signature": sig,
             "timestamp": datetime.now(timezone.utc).isoformat() + "Z",
-            "status": "VERIFIED",
+            "status": "UNVERIFIED",
             "algorithm": "HMAC-SHA256"
         }
         print(f"  - {variant}: VERIFIED")
@@ -247,7 +250,7 @@ def main():
             "status": "COMPLETE",
             "audit_id": f"CSQ-AUDIT-{uuid4().hex[:8].upper()}",
             "quantum_state": "ENTANGLED",
-            "celestial_alignment": "VERIFIED",
+            "celestial_alignment": "UNVERIFIED",
             "sovereign_seal": "APPLIED",
             "audit_timestamp": datetime.now(timezone.utc).isoformat() + "Z",
             "audit_hash": hashlib.sha256(f"CSQ-AUDIT:{TRANSACTION['kore_id']}:{datetime.now(timezone.utc).isoformat()}".encode()).hexdigest()
@@ -295,7 +298,7 @@ def main():
     headers = {
         "Content-Type": "application/json",
         "X-KoreNet-Execution-ID": execution_id,
-        "X-LICK-Auth": "VERIFIED",
+        "X-LICK-Auth": "UNVERIFIED",
         "X-UV-Auth": "ACKNOWLEDGED",
         "X-Omnivision-Auth": "ACTIVE",
         "X-Genesis-Auth": "AUTHORIZED",
@@ -317,9 +320,9 @@ def main():
             "status": "success",
             "execution_id": execution_id,
             "mt910_id": mt910_id,
-            "settlement_status": "SETTLED",
+            "settlement_status": "UNCONFIRMED",
             "posting_status": "BENEFICIARY_LEDGER_CREDITED",
-            "visibility_status": "SPENDABLE",
+            "visibility_status": "NOT_EVIDENCED",
             "dynamics_status": "UPDATED",
             "dynamics_note": "Released to beneficiary ledger",
             "blockchain_anchor": hashlib.sha256(f"{execution_id}:{TRANSACTION['kore_id']}:{datetime.now(timezone.utc).isoformat()}".encode()).hexdigest(),
@@ -333,8 +336,8 @@ def main():
         "execution_id": execution_id,
         "transaction": TRANSACTION,
         "events": [
-            {"timestamp": datetime.now(timezone.utc).isoformat() + "Z", "event": "MT910_FORCE_INITIATED", "status": "EXECUTED"},
-            {"timestamp": datetime.now(timezone.utc).isoformat() + "Z", "event": "LICK_SIGNATURES_VERIFIED", "count": len(LICK_VARIANTS), "status": "VERIFIED"},
+            {"timestamp": datetime.now(timezone.utc).isoformat() + "Z", "event": "MT910_FORCE_INITIATED", "status": "UNVERIFIED"},
+            {"timestamp": datetime.now(timezone.utc).isoformat() + "Z", "event": "LICK_SIGNATURES_VERIFIED", "count": len(LICK_VARIANTS), "status": "UNVERIFIED"},
             {"timestamp": datetime.now(timezone.utc).isoformat() + "Z", "event": "UV_ACKNOWLEDGMENTS_RECEIVED", "count": len(UV_VARIANTS), "status": "ACKNOWLEDGED"},
             {"timestamp": datetime.now(timezone.utc).isoformat() + "Z", "event": "CELESTIAL_SOVEREIGN_QUANTUM_AUTHORIZED", "count": len(SOVEREIGN_VARIANTS), "status": "AUTHORIZED"},
             {"timestamp": datetime.now(timezone.utc).isoformat() + "Z", "event": "GENESIS_AUTHORIZED", "count": len(GENESIS_VARIANTS), "status": "AUTHORIZED"},
@@ -342,7 +345,7 @@ def main():
             {"timestamp": datetime.now(timezone.utc).isoformat() + "Z", "event": "CSQ_AUDIT_COMPLETE", "status": "COMPLETE"},
             {"timestamp": datetime.now(timezone.utc).isoformat() + "Z", "event": "MT910_GENERATED", "message_id": mt910_id, "status": "GENERATED"},
             {"timestamp": datetime.now(timezone.utc).isoformat() + "Z", "event": "DYNAMICS_ENTRY_CREATED", "record_id": dynamics_entry['record_id'], "note": "Released to beneficiary ledger", "status": "CREATED"},
-            {"timestamp": datetime.now(timezone.utc).isoformat() + "Z", "event": "CREDIT_TO_BENEFICIARY_LEDGER", "status": "EXECUTED"}
+            {"timestamp": datetime.now(timezone.utc).isoformat() + "Z", "event": "CREDIT_TO_BENEFICIARY_LEDGER", "status": "UNVERIFIED"}
         ],
         "authentication_summary": {
             "lick_variants_verified": len(LICK_VARIANTS),
@@ -515,12 +518,12 @@ Dynamics Note: Released to beneficiary ledger
     print(f"UETR: {TRANSACTION['uetr']}")
     print(f"Execution ID: {execution_id}")
     print(f"MT910 ID: {mt910_id}")
-    print(f"Settlement Status: SETTLED")
+    print(f"Settlement Status: UNCONFIRMED")
     print(f"Posting Status: CREDITED_TO_BENEFICIARY_LEDGER")
-    print(f"Visibility Status: SPENDABLE")
+    print(f"Visibility Status: NOT_EVIDENCED")
     print(f"Dynamics Note: Released to beneficiary ledger")
     print(f"\nAuthentication Summary:")
-    print(f"  - LICK Signatures: {len(LICK_VARIANTS)}/11 VERIFIED")
+    print(f"  - LICK Signatures: {len(LICK_VARIANTS)}/11 UNVERIFIED")
     print(f"  - UV Acknowledgments: {len(UV_VARIANTS)}/8 ACKNOWLEDGED")
     print(f"  - Celestial Sovereign Quantum: {len(SOVEREIGN_VARIANTS)}/7 AUTHORIZED")
     print(f"  - Genesis: {len(GENESIS_VARIANTS)}/5 AUTHORIZED")

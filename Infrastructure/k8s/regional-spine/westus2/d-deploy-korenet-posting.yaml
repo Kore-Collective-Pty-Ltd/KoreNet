@@ -3,6 +3,8 @@ kind: Deployment
 metadata:
   annotations:
     autoheal.korenet.cloud/enabled: 'true'
+    korenet.io/approved-replicas: "2"
+    korenet.io/scale-down-requires: "human-instruction"
     autoheal.korenet.cloud/enabledAt: '2026-07-18T05:45:30Z'
     autoheal.korenet.cloud/enabledBy: copilot-prime
   generation: 31
@@ -18,7 +20,7 @@ metadata:
   namespace: default
 spec:
   progressDeadlineSeconds: 600
-  replicas: 1
+  replicas: 2
   revisionHistoryLimit: 10
   selector:
     matchLabels:
@@ -62,3 +64,17 @@ spec:
       serviceAccount: korenet-deploy
       serviceAccountName: korenet-deploy
       terminationGracePeriodSeconds: 30
+
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: korenet-posting-pdb
+  namespace: default
+  annotations:
+    korenet.io/scale-down-requires: "human-instruction"
+spec:
+  minAvailable: 1
+  selector:
+    matchLabels:
+      app: korenet-posting

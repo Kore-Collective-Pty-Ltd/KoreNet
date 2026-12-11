@@ -2,7 +2,7 @@ enabled: true
 replicaCount: 1
 image:
   repository: korenetsacr.azurecr.io/korenet/microsoftfabric-integration
-  tag: "77.7.7"
+  tag: "sql-latest"
   digest: sha256:7c521f669610847fa02a57a08e597addd27fa10ae13ab757c786fc256020305e
   pullPolicy: Always
 serviceAccount:

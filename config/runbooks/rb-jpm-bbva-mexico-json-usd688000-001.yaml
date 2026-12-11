@@ -1,0 +1,55 @@
+# Transaction-specific proposal only. This file does not register a handler,
+# authorize a transfer, reserve funds, or post to a bank core.
+runbookId: RB-JPM-BBVA-MEXICO-JSON-USD688000-001
+version: "1.0.0"
+title: JPMorgan to BBVA Mexico USD 688,000 customer credit transfer
+risk: CRITICAL
+status: DRAFT_NOT_REGISTERED_NOT_EXECUTABLE
+
+registration:
+  registered: false
+  executable: false
+  directExecutionSupported: false
+  implementationStatus: UNVERIFIED
+
+intent:
+  mode: LIVE_PRODUCTION
+  amount: "688000.00"
+  currency: USD
+  sourceBank: JPMorgan Chase
+  sourceAccount: JPMorgan nostro, to be resolved from an approved reference
+  destinationBank: BBVA Mexico
+  destinationBicFromCustomerImage: BCMRMXMMXXX
+  beneficiaryDetails: Verify independently through an approved secure channel
+  requestedRouting: Correspondent crossing at JPMorgan (book transfer); JPMorgan is the only USETTL member involved
+  requestedChannel: JPMorgan JSON payment order, rail BOOK_TRANSFER
+  bookTransfer:
+    debitAccount: JPMorgan USD nostro (CHASUS33_CORRIDOR), resolved from an approved vault reference
+    creditAccount: BBVA Mexico USD correspondent account at JPMorgan (UNRESOLVED - obtain from BBVA standard settlement instructions)
+    forFurtherCredit: AGRONEGOCIOS LAAD SA DE CV SOFOM ENR, BBVA Mexico account ending 3754
+
+requiredBeforeRegistration:
+  - Independently verify beneficiary identity, account details and receiving-bank instructions.
+  - Confirm from BBVA that JPMorgan holds its USD correspondent account, and obtain that account number.
+  - Resolve the authorized source account and confirm available cleared funds.
+  - Verify the JPMorgan production channel, entitlement and approved JSON payment-order contract.
+  - Confirm the exact approved route, charges, value date and remittance details.
+  - Identify and validate an approved reservation, dispatch and reconciliation implementation.
+  - Verify any customer bank-core posting authority and approved posting path separately.
+  - Complete applicable compliance screening and approvals.
+
+executionRequirements:
+  - Use the approved runbook executor with the exact operator confirmation phrase.
+  - Require a valid signed approval envelope, execution intent and passing PNR preflight.
+  - Honor the kill switch, applicable maker-checker controls and all approval scope limits.
+  - Reserve source funds before dispatch; stop if reservation fails.
+  - Use a durable unique payment reference and idempotency key.
+  - Do not substitute another route or bank message without approval.
+  - On ambiguous submission, mark UNKNOWN and investigate with the bank; do not resend automatically.
+
+reconciliationRequirements:
+  - Match authenticated bank-issued debit and beneficiary credit evidence to the instruction.
+  - Settle only after authenticated evidence and reconciliation satisfy the applicable finality controls.
+  - Post to a customer bank core only through a separately authorized and gated posting path.
+  - Never treat a crossing, message submission or acknowledgement as proof of beneficiary credit.
+  - Route mismatches and errors to the appropriate audit, EventBus and Teams workflows.

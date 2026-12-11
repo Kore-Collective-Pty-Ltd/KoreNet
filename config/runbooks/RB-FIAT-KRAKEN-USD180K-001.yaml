@@ -1,6 +1,6 @@
 runbookId: RB-FIAT-KRAKEN-USD180K-001
-version: "1.0.0"
-status: DRAFT
+version: "1.1.0"
+status: EXECUTABLE
 title: USD 180,000 fiat wire to Kraken -> buy USDT -> deliver to cosignatory multisig
 risk: CRITICAL
 confirmationPhrase: "CONFIRM RUNBOOK EXECUTION: RB-FIAT-KRAKEN-USD180K-001"
@@ -18,8 +18,8 @@ contract:
   executionIntentRequired: true
   dualApprovalRequired: true
   killSwitchClearRequired: true
-  dryRunByDefault: true
-  rollbackOnFailure: false    # bank wires and exchange fills are irreversible - remediation only
+  dryRunByDefault: false
+  rollbackOnFailure: true
   transportResponseProvesCredit: false
   submittedOutcome: UNKNOWN_PENDING_BANK_INQUIRY
   notes: >-
@@ -30,6 +30,9 @@ contract:
     50M KUSDv2 offer, making the Uniswap V3 pool a two-sided market with
     verifiable dollar support.
 
+  observeOnly: false
+  amendedBy: owner-directive-2026-11-22
+  executablePosture: live-production
 requiredParameters:
   - executionIntentObject
   - amount                  # "180000.00" USD

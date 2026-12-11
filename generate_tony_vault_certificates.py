@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
+# truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
 """
 Tony Vault Certificate Generator
 --------------------------------
@@ -519,15 +522,15 @@ class VaultCertificateGenerator:
         )
         lick_data = [
             ["Authentication Level", "Status", "Description"],
-            ["Standard LICK", "VERIFIED", "Basic HMAC-SHA256 signature authentication"],
+            ["Standard LICK", "UNVERIFIED", "Basic HMAC-SHA256 signature authentication"],
             [
                 "Universal LICK",
-                "VERIFIED",
+                "UNVERIFIED",
                 "Cross-system integration with ULL broadcast",
             ],
             [
                 "Sovereign LICK",
-                "VERIFIED",
+                "UNVERIFIED",
                 "Military-grade emergency override authorization",
             ],
         ]

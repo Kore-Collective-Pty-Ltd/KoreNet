@@ -18,7 +18,13 @@ metadata:
     app: koresettle
     version: "1.0.0"
 spec:
-  replicas: 2
+  # requires: single-active-leader — SettlementEngine state is in-process
+  # memory (services/shared/settlement_modernization.py has no persistence).
+  # At 2 replicas each pod kept a divergent settlement table and a restart
+  # lost all in-flight settlements: unsafe HA. Pinned to 1 until the engine
+  # gains a durable store (SQL ledger) or a leader-lease + snapshot restore.
+  # See docs/omega-master-directive/fleet/IDEMP.md.
+  replicas: 1
   strategy:
     type: RollingUpdate
     rollingUpdate:

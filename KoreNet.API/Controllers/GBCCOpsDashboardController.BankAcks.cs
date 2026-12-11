@@ -10,7 +10,6 @@ namespace KoreNet.API.Controllers;
 public partial class GBCCOpsDashboardController
 {
     [HttpGet("bank-acks/pending")]
-    [AllowAnonymous]
     public IActionResult GetPendingBankAcks()
     {
         var moduleEndpoint = ResolveGbccModuleEndpoint();

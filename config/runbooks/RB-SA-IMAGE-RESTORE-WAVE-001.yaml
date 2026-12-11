@@ -1,5 +1,5 @@
 runbookId: RB-SA-IMAGE-RESTORE-WAVE-001
-version: "1.0.0"
+version: "1.1.0"
 title: SA Wave-1 Image Restore — lickcli, cryptohostservice-module, microsoftfabric-integration
 status: LOCAL_ACTIVATED_NOT_DEPLOYED
 risk: HIGH
@@ -52,7 +52,9 @@ governance:
   durableNonceRequired: true
   changeFreezeApplies: true
   executionIntentRequired: true
-  dryRunByDefault: true
+  dryRunByDefault: false
+  amendedBy: owner-directive-2026-11-22
+  executablePosture: live-production
 connection:
   implementation: Tools/runbook-executor/src/clusterWorkloadRepairRunbook.ts
   credentialMode: Existing federated workload identity; no administrator credential requests

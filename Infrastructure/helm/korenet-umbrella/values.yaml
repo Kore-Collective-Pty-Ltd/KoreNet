@@ -481,6 +481,13 @@ inspectorgadget:
     enabled: false
 koretunnel:
   enabled: true
+korevault:
+  # The migration hook Job runs the full korenet-api image, which never exits
+  # (DbMigratorHostedService migrates at startup, then hosts continue). A Job
+  # pod that never completes blocks the ArgoCD sync indefinitely. Migrations
+  # already run inside the api/worker pods at startup.
+  migration:
+    enabled: false
 korevault-master:
   enabled: true
   service:
@@ -498,6 +505,8 @@ korevault-master:
 korenet:
   enabled: true
 liquiditycard:
+  enabled: true
+monetary-v2-evidence:
   enabled: true
 koresettlement:
   enabled: true
@@ -527,7 +536,7 @@ lickcli:
   # (ImagePullBackOff: not found). Override with a known-good published tag.
   # (SOV-FIX-IMGTAG-20260624)
   image:
-    repository: korenetsacr.azurecr.io/lickcli
+    repository: korenetsacr.azurecr.io/korenet-lick
     tag: "77.7.7"
 onofframp:
   enabled: true
@@ -539,7 +548,7 @@ ull:
   # API is managed by the kip-ull ArgoCD app. The umbrella copy never applied
   # (immutable selector conflict) and only kept the app OutOfSync.
   enabled: false
-  replicaCount: 1
+  replicaCount: 2
   fullnameOverride: ull
   image:
     repository: korenetsacr.azurecr.io/ull-module
@@ -547,7 +556,7 @@ ull:
     pullPolicy: Always
   autoscaling:
     enabled: true
-    minReplicas: 1
+    minReplicas: 2
     maxReplicas: 10
 ufg:
   enabled: true
@@ -816,7 +825,7 @@ superadmin-dashboard:
   replicaCount: 1
   image:
     repository: korenetsacr.azurecr.io/superadmin-dashboard
-    tag: "77.7.7-lick"
+    tag: "svc-jwt-20261027"
   autoscaling:
     enabled: false
   service:
@@ -1243,8 +1252,8 @@ koreglobal:
   enabled: true
   replicaCount: 1
   image:
-    repository: korenetsacr.azurecr.io/koreglobal
-    tag: "77.7.7"
+    repository: korenetsacr.azurecr.io/korenet-api
+    tag: "20261210-oraclefix1"
   service:
     type: ClusterIP
     http:
@@ -1849,7 +1858,7 @@ international-receptors:
   replicaCount: 1
   image:
     repository: korenetsacr.azurecr.io/international-receptors
-    tag: "77.7.7"
+    tag: "sql-latest"
     pullPolicy: IfNotPresent
   service:
     type: ClusterIP
@@ -2692,6 +2701,29 @@ bank-onboarding:
     denyProductionRails: true
     denyInternalTenants: true
 
+# Tier-1 central platform families. These are enabled by default to preserve
+# existing umbrella behavior; regional edge overlays may set them to false.
+tenant-provisioning:
+  enabled: true
+
+tenant-identity:
+  enabled: true
+
+module-registry:
+  enabled: true
+
+reporting-platform:
+  enabled: true
+
+sentinel-chat:
+  enabled: true
+
+teams-integration:
+  enabled: true
+
+sre-monitoring:
+  enabled: true
+
 security-enforcement:
   enabled: true
   replicaCount: 1
@@ -2893,6 +2925,9 @@ ethereum-node:
 
 balkc-ledger:
   enabled: true
+  # G-P1-013: no dedicated implementation; public hostname decommissioned
+  ingress:
+    enabled: false
   replicaCount: 1
   image:
     repository: korenetsacr.azurecr.io/balkc-ledger
@@ -2946,8 +2981,21 @@ migration-runner:
     enabled: false
   command: ["sh", "-c", "echo one-shot workload parked-idle; exec sleep infinity"]
   image:
-    repository: korenetsacr.azurecr.io/migration-runner
+    repository: korenetsacr.azurecr.io/korenet/migration-runner
     tag: "77.7.7"
+
+# Nightly migration CronJob + its config ConfigMap — previously applied
+# manually (kubectl) and untracked by GitOps. Templates live at
+# templates/migration-runner-{cronjob,config}.yaml and replicate the live
+# spec exactly (schedule 0 2 * * *, envFrom migration-runner-config).
+# Set enabled: false to stop managing.
+migrationRunnerCron:
+  enabled: true
+  suspend: false
+  schedule: "0 2 * * *"
+  image:
+    repository: korenetsacr.azurecr.io/korenet/migration-runner
+    tag: "20261205-eb87091b2b-sqlserver"
 
 workflow-job:
   enabled: true
@@ -3075,6 +3123,9 @@ iot-rfid-tracking:
 # Environmental
 carbon-credits:
   enabled: true
+  # G-P1-013: no dedicated implementation; public hostname decommissioned
+  ingress:
+    enabled: false
   replicaCount: 1
   image:
     repository: korenetsacr.azurecr.io/carbon-credits
@@ -3096,6 +3147,9 @@ green-bonds:
 
 bullion-backed-carbon:
   enabled: true
+  # G-P1-013: no dedicated implementation; public hostname decommissioned
+  ingress:
+    enabled: false
   replicaCount: 1
   image:
     repository: korenetsacr.azurecr.io/bullion-backed-carbon
@@ -3203,7 +3257,7 @@ network-token-service:
     - name: ALLOW_MOCKS
       value: "false"
     - name: DATABASE_PROVIDER
-      value: "AzurePostgreSQL"
+      value: "AzureSql"
     - name: MESSAGING_PROVIDER
       value: "AzureServiceBus"
     - name: CACHE_PROVIDER
@@ -3535,7 +3589,7 @@ teams-approval-integration:
     repository: korenetsacr.azurecr.io/korenet/approvals-host
     # ACR build df88f, tag 7.7.8-actor-fix (approver-actor fix).
     digest: "sha256:47d4598fe51871154bdfa7c1519dd2ebaf4c912c8f08232c15132a03a3ae3b5a"
-    tag: "77.7.7"
+    tag: "9ccc3f589e95f527a12015664fd9cd19074893d9"
     pullPolicy: Always
   serviceAccount:
     create: false
@@ -3686,9 +3740,11 @@ omegaomega-korenet-portal:
   ingress:
     enabled: false
 onboarding-portal:
+  enabled: true
   ingress:
     enabled: false
 orchestration:
+  enabled: true
   ingress:
     enabled: false
 payment-reconciliation:
@@ -3715,6 +3771,11 @@ alie:
       - alie.korenet.cloud
       secretName: wildcardcloudcert-fullchain
 korenet-api:
+  pnrStatePersistence:
+    enabled: true
+    # Matches the live-provisioned PVC korenet-akskoreneet-korenet-api-pnr-state
+    # (RWX azurefile, 1Gi). Also equals "{{ korenet-api.fullname }}-pnr-state".
+    claimName: korenet-akskoreneet-korenet-api-pnr-state
   ingress:
     hosts:
     - host: api-origin.korenet.cloud
@@ -3772,6 +3833,11 @@ korenet-api:
       - openbanking.korenet.cloud
       - fnb.korenet.cloud
       - boa.korenet.cloud
+    # *.korenet.cloud cannot cover second-level names; ingress-nginx would serve
+    # the default certificate for these hosts. cert-manager issues this secret
+    # (deploy/k8s/tls/bank-hosts-tls-anchor.yaml).
+    - secretName: bank-wildcard-korenet-cloud-tls
+      hosts:
       - dstar.bank.korenet.cloud
       - nvc.bank.korenet.cloud
       - bhb.bank.korenet.cloud
@@ -3788,6 +3854,13 @@ whitepapers:
 
 # Omega engine host — off until its Key Vault seal secrets and image are provisioned.
 omega-engine:
+  enabled: false
+
+# OMEGA777 sovereign-monetary orchestration (korenet-omega777 Python service).
+# Disabled until the standalone deploy/k8s-omega777.yaml workload is retired
+# or namespace-aligned — enabling alongside it would duplicate the
+# omega777.korenet.cloud ingress.
+omega777:
   enabled: false
 
 # USETTL Master Control Plane: disabled until governed internal release.

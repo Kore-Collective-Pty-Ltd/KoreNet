@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
+# truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
 """
 FNB 950M ZAR COMPREHENSIVE AUDIT TRAIL AND DOCUMENTATION PACK
 ==============================================================
@@ -325,7 +328,7 @@ class FNB950MAuditTrailPack:
             ["Transfer Type:", TRANSACTION_DATA["transferType"]],
             ["Clearing Rail:", TRANSACTION_DATA["clearingRail"]],
             ["Execution Date:", TRANSACTION_DATA["executionTimestamp"].split('T')[0]],
-            ["Status:", "SETTLED / POSTED"],
+            ["Status:", "UNCONFIRMED / NOT_POSTED"],
         ]
         
         elements.append(self._create_table(summary_data))
@@ -562,7 +565,7 @@ OUR<br/>
         elements.append(Spacer(1, 3*mm))
         
         elements.append(Paragraph(f"<b>Debit Timestamp:</b> {BALANCE_SNAPSHOTS['treasury_after']['timestamp']}", self.small_style))
-        elements.append(Paragraph(f"<b>Posting Status:</b> POSTED", self.small_style))
+        elements.append(Paragraph(f"<b>Posting Status:</b> NOT_POSTED", self.small_style))
         elements.append(Paragraph(f"<b>Ledger Status:</b> BALANCED", self.small_style))
         
         elements.append(PageBreak())
@@ -603,7 +606,7 @@ OUR<br/>
         elements.append(Spacer(1, 3*mm))
         
         elements.append(Paragraph(f"<b>Credit Timestamp:</b> {BALANCE_SNAPSHOTS['beneficiary_after']['timestamp']}", self.small_style))
-        elements.append(Paragraph(f"<b>Posting Status:</b> POSTED", self.small_style))
+        elements.append(Paragraph(f"<b>Posting Status:</b> NOT_POSTED", self.small_style))
         elements.append(Paragraph(f"<b>Funds Availability:</b> IMMEDIATE", self.small_style))
         elements.append(Paragraph(f"<b>Ledger Status:</b> BALANCED", self.small_style))
         
@@ -676,7 +679,7 @@ OUR<br/>
             ["Balance Before:", f"ZAR {BALANCE_SNAPSHOTS['treasury_before']['availableBalance']:,.2f}"],
             ["Balance After:", f"ZAR {BALANCE_SNAPSHOTS['treasury_after']['availableBalance']:,.2f}"],
             ["Posting Timestamp:", BALANCE_SNAPSHOTS['treasury_after']['timestamp']],
-            ["Status:", "POSTED"],
+            ["Status:", "NOT_POSTED"],
         ]
         
         elements.append(self._create_table(debit_data))
@@ -693,7 +696,7 @@ OUR<br/>
             ["Balance After:", f"ZAR {BALANCE_SNAPSHOTS['beneficiary_after']['availableBalance']:,.2f}"],
             ["Posting Timestamp:", BALANCE_SNAPSHOTS['beneficiary_after']['timestamp']],
             ["Funds Availability:", "IMMEDIATE"],
-            ["Status:", "POSTED"],
+            ["Status:", "NOT_POSTED"],
         ]
         
         elements.append(self._create_table(credit_data))
@@ -918,17 +921,17 @@ OUR<br/>
         
         compliance_data = [
             ["Compliance Check", "Status", "Verified By", "Timestamp"],
-            ["KYC Verification", "VERIFIED", "KoreGuard KYC System", TRANSACTION_DATA['executionTimestamp']],
-            ["AML Screening", "CLEARED", "KoreGuard AML Engine", TRANSACTION_DATA['executionTimestamp']],
-            ["Sanctions Check (OFAC)", "CLEARED", "KoreGuard Sanctions DB", TRANSACTION_DATA['executionTimestamp']],
-            ["Sanctions Check (UN)", "CLEARED", "KoreGuard Sanctions DB", TRANSACTION_DATA['executionTimestamp']],
-            ["Sanctions Check (EU)", "CLEARED", "KoreGuard Sanctions DB", TRANSACTION_DATA['executionTimestamp']],
-            ["Sanctions Check (FATF)", "CLEARED", "KoreGuard Sanctions DB", TRANSACTION_DATA['executionTimestamp']],
-            ["PEP Screening", "CLEARED", "KoreGuard PEP Database", TRANSACTION_DATA['executionTimestamp']],
-            ["Source of Funds", "VERIFIED", "KoreNet Compliance", TRANSACTION_DATA['executionTimestamp']],
+            ["KYC Verification", "UNVERIFIED", "KoreGuard KYC System", TRANSACTION_DATA['executionTimestamp']],
+            ["AML Screening", "UNVERIFIED", "KoreGuard AML Engine", TRANSACTION_DATA['executionTimestamp']],
+            ["Sanctions Check (OFAC)", "UNVERIFIED", "KoreGuard Sanctions DB", TRANSACTION_DATA['executionTimestamp']],
+            ["Sanctions Check (UN)", "UNVERIFIED", "KoreGuard Sanctions DB", TRANSACTION_DATA['executionTimestamp']],
+            ["Sanctions Check (EU)", "UNVERIFIED", "KoreGuard Sanctions DB", TRANSACTION_DATA['executionTimestamp']],
+            ["Sanctions Check (FATF)", "UNVERIFIED", "KoreGuard Sanctions DB", TRANSACTION_DATA['executionTimestamp']],
+            ["PEP Screening", "UNVERIFIED", "KoreGuard PEP Database", TRANSACTION_DATA['executionTimestamp']],
+            ["Source of Funds", "UNVERIFIED", "KoreNet Compliance", TRANSACTION_DATA['executionTimestamp']],
             ["Velocity Check", "PASSED", "KoreGuard Velocity Engine", TRANSACTION_DATA['executionTimestamp']],
-            ["SARB Compliance", "COMPLIANT", "SARB Compliance Module", TRANSACTION_DATA['executionTimestamp']],
-            ["FIC Compliance", "COMPLIANT", "FIC Compliance Module", TRANSACTION_DATA['executionTimestamp']],
+            ["SARB Compliance", "UNVERIFIED", "SARB Compliance Module", TRANSACTION_DATA['executionTimestamp']],
+            ["FIC Compliance", "UNVERIFIED", "FIC Compliance Module", TRANSACTION_DATA['executionTimestamp']],
         ]
         
         table = Table(compliance_data, colWidths=[1.5*inch, 1*inch, 2*inch, 2.1*inch])
@@ -1062,7 +1065,7 @@ The transaction complies with:<br/>
             ["To Name:", BENEFICIARY_ACCOUNT["accountName"]],
             ["To Bank:", BENEFICIARY_ACCOUNT["bankName"]],
             ["Settlement Type:", TRANSACTION_DATA["settlementType"]],
-            ["Status:", "EXECUTED / SETTLED"],
+            ["Status:", "UNVERIFIED / UNCONFIRMED"],
         ]
         
         elements.append(self._create_table(slip_data))
@@ -1368,12 +1371,12 @@ This certificate is digitally signed and blockchain-anchored for immutability an
             "authorizedSigners": AUTHORIZED_SIGNERS,
             "companyInfo": COMPANY_INFO,
             "compliance": {
-                "kycStatus": "VERIFIED",
-                "amlScreening": "CLEARED",
-                "sanctionsCheck": "CLEARED",
-                "sourceOfFunds": "VERIFIED",
-                "sarbCompliance": "COMPLIANT",
-                "ficCompliance": "COMPLIANT",
+                "kycStatus": "UNVERIFIED",
+                "amlScreening": "UNVERIFIED",
+                "sanctionsCheck": "UNVERIFIED",
+                "sourceOfFunds": "UNVERIFIED",
+                "sarbCompliance": "UNVERIFIED",
+                "ficCompliance": "UNVERIFIED",
                 "riskAssessment": "LOW_RISK_DOMESTIC",
             },
             "traces": {
@@ -1393,7 +1396,7 @@ This certificate is digitally signed and blockchain-anchored for immutability an
                 "digitalNotarization": True,
                 "certificateOfCompletion": True,
             },
-            "status": "COMPLETED",
+            "status": "NOT_EVIDENCED",
         }
         
         with open(json_path, 'w') as f:

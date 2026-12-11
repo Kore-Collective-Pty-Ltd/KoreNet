@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
+# truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
 """
 Undo Rollback of All NCDs with All LICK Variants and UV Authentication
 
@@ -535,7 +538,7 @@ def create_ncd_restoration_certificate_pdf(
     gfo_data = [
         ['Total GFO Operations:', str(gfo_results['total_operations'])],
         ['Successful Operations:', str(gfo_results['successful_operations'])],
-        ['Operations Status:', 'ALL OPERATIONS EXECUTED' if gfo_results['success'] else 'PARTIAL'],
+        ['Operations Status:', 'ALL OPERATIONS UNVERIFIED' if gfo_results['success'] else 'PARTIAL'],
     ]
     gfo_table = Table(gfo_data, colWidths=[55*mm, 115*mm])
     gfo_table.setStyle(TableStyle([

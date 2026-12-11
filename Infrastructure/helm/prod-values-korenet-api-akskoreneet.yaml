@@ -45,3 +45,9 @@ env:
       secretKeyRef:
         name: korenet-secrets
         key: OVEX_JWT_TOKEN
+  # FabricDb resolves to Azure SQL via database-connection-string.
+  - name: ConnectionStrings__FabricDb
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: database-connection-string

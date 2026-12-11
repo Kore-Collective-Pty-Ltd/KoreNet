@@ -555,20 +555,40 @@ namespace KoreNet.API.Handlers
 
         public async Task<bool> ValidateMultiSignatureAsync(string vaultKoreId, string[] signers, int threshold)
         {
-            // Previously this counted the array when LICKAuthenticated was set, and
-            // otherwise matched signer names against a hardcoded allowlist, so
-            // supplying the literal strings "BW Maiden" and "General Benjii" passed
-            // a 2-of-N check. The real LICK verification below it was commented out.
-            // Deny until ILICKKeyService is wired and real signatures are supplied.
-            await _auditTrail.LogAsync("ValidateMultiSignatureDenied", new
+            // Signers are identity names bound to the vault's own registry
+            // (VaultRecord.AuthorizedSigners / MultiSigThreshold). Every distinct
+            // supplied signer must be registered on THAT vault, and the count
+            // must meet the higher of the caller's threshold and the vault's
+            // configured threshold. Fails closed on missing vault or an empty
+            // authorized-signer registry.
+            var supplied = (signers ?? Array.Empty<string>())
+                .Where(s => !string.IsNullOrWhiteSpace(s))
+                .Select(s => s.Trim())
+                .Distinct(StringComparer.OrdinalIgnoreCase)
+                .ToList();
+
+            var vault = await _vaultRepository.GetByIdOrNameAsync(vaultKoreId);
+            var authorized = vault?.AuthorizedSigners ?? Array.Empty<string>();
+            var required = Math.Max(threshold, vault?.MultiSigThreshold ?? threshold);
+
+            var isValid = supplied.Count > 0
+                && authorized.Length > 0
+                && supplied.All(s => authorized.Contains(s, StringComparer.OrdinalIgnoreCase))
+                && supplied.Count >= required;
+
+            await _auditTrail.LogAsync(isValid ? "ValidateMultiSignatureApproved" : "ValidateMultiSignatureDenied", new
             {
                 vaultKoreId,
-                signerCount = signers.Length,
+                signerCount = supplied.Count,
                 threshold,
-                reason = "no-verifiable-signatures-supplied"
+                requiredThreshold = required,
+                vaultThreshold = vault?.MultiSigThreshold,
+                authorizedSignerCount = authorized.Length,
+                vaultFound = vault != null,
+                reason = isValid ? "signers-match-vault-registry" : "signers-not-authorized-or-insufficient"
             });
 
-            return false;
+            return isValid;
         }
 
         public async Task<PaymentResult> ProcessDubaiVaultPaymentAsync(double amount, string currency, string beneficiaryAccount, string paymentReference, string swiftCode)

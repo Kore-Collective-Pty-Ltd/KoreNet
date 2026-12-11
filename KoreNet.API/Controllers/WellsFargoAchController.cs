@@ -485,9 +485,10 @@ namespace KoreNet.API.Controllers
 
 
 
-                var webhookSecret = _configuration["WellsFargoApi:WebhookSecret"]
-
-                    ?? Environment.GetEnvironmentVariable("WELLSFARGO_WEBHOOK_SECRET");
+                // env -> config -> Key Vault WELLSFARGO-WEBHOOK-SECRET.
+                var webhookSecret = await KoreNet.API.Auth.WebhookSecretResolver.ResolveAsync(
+                    "WELLSFARGO_WEBHOOK_SECRET", "WellsFargoApi:WebhookSecret",
+                    "WELLSFARGO-WEBHOOK-SECRET", _configuration, _logger);
 
                 if (string.IsNullOrEmpty(webhookSecret))
 
@@ -687,9 +688,9 @@ namespace KoreNet.API.Controllers
 
                 modes = global::Common.Fabric.Services.UniversalVisibilityService.SupportedModes.Count,
 
-                apoState = "SPENDABLE",
+                apoState = "UNVERIFIED",
 
-                pipeline = "VISIBLE->DEPENDABLE->AVAILABLE->SPENDABLE",
+                pipeline = "UNVERIFIED",
 
                 systemHealth = dashboard.SystemHealth.OverallHealth,
 
@@ -918,7 +919,7 @@ namespace KoreNet.API.Controllers
 
                 return BadRequest(new { success = false, error = $"Unsupported bank code: {request.BankCode}" });
 
-            return Ok(new { success = true, accountNumber = request.AccountNumber.Length > 4 ? request.AccountNumber[..4] + "****" : "****", bankCode = request.BankCode, bank = validationResult.bank, swift = validationResult.swift, routing = validationResult.routing, country = validationResult.country, accountValid = true, apoState = "SPENDABLE", pipeline = "VISIBLE->DEPENDABLE->AVAILABLE->SPENDABLE", service = "WellsFargoAch", validatedAt = DateTime.UtcNow.ToString("O") });
+            return Ok(new { success = true, accountNumber = request.AccountNumber.Length > 4 ? request.AccountNumber[..4] + "****" : "****", bankCode = request.BankCode, bank = validationResult.bank, swift = validationResult.swift, routing = validationResult.routing, country = validationResult.country, accountValid = true, apoState = "UNVERIFIED", pipeline = "UNVERIFIED", service = "WellsFargoAch", validatedAt = DateTime.UtcNow.ToString("O") });
 
         }
 
@@ -1034,7 +1035,7 @@ namespace KoreNet.API.Controllers
 
                     return BadRequest(new { success = false, error = "Invalid Wells Fargo routing number. Expected: 121000248" });
 
-                return Ok(new { success = true, accountNumber = request.AccountNumber[..4] + "****", routingNumber = request.RoutingNumber, bank = "Wells Fargo Bank, N.A.", swift = "WFBIUS6SXXX", accountValid = true, apoState = "SPENDABLE", validatedAt = DateTime.UtcNow.ToString("O") });
+                return Ok(new { success = true, accountNumber = request.AccountNumber[..4] + "****", routingNumber = request.RoutingNumber, bank = "Wells Fargo Bank, N.A.", swift = "WFBIUS6SXXX", accountValid = true, apoState = "UNVERIFIED", validatedAt = DateTime.UtcNow.ToString("O") });
 
             }
 

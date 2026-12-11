@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
+# truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
 """
 Investec Core Banking System Report Generator
 ==============================================
@@ -1131,7 +1134,7 @@ class InvestecCoreBankingPDF:
                 ["SWIFT Code", self.data["bank"]["swiftBic"]],
                 ["Currency", acc["currency"]],
                 ["Product", acc["productName"]],
-                ["Status", "ACTIVE — VERIFIED VIA OPEN BANKING API"],
+                ["Status", "ACTIVE — UNVERIFIED VIA OPEN BANKING API"],
                 [
                     "Verification Method",
                     f"LICK x{len(LICK_VARIANTS)} + UV + mTLS + Quantum",
@@ -1354,7 +1357,7 @@ class InvestecCoreBankingPDF:
         sec_rows = [
             ["Security Layer", "Configuration", "Status"],
             ["mTLS Universal", "korenet-root-ca certificate chain", "ESTABLISHED"],
-            ["Quantum Handshake", "Kyber-1024 key exchange", "COMPLETED"],
+            ["Quantum Handshake", "Kyber-1024 key exchange", "NOT_EVIDENCED"],
             ["Quantum Entropy", "256-bit CSPRNG", "INJECTED"],
         ]
         story.append(

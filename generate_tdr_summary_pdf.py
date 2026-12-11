@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
+# truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
 """
 Generate Treasury Deposit Receipt (TDR) Document with Summary
 USD 2,700,000,000.00 to Emirates Islamic Bank
@@ -376,16 +379,16 @@ def generate_tdr_summary_pdf(settlement_data):
     
     workflow_data = [
         ["Step", "Status"],
-        ["1. TDR Escrow Smart Contract Initialized", "SUCCESS"],
-        ["2. TDR Instruments Validated", "SUCCESS"],
-        ["3. Kore Router - SWIFT Treasury Direct", "SUCCESS"],
-        ["4. T+0 Treasury Settlement Executed", "SUCCESS"],
-        ["5. Vault Funds Released", "SUCCESS"],
-        ["6. Pairings Dissolved (5 dissolved, 4 preserved)", "SUCCESS"],
-        ["7. Master Vault Synchronized", "SUCCESS"],
-        ["8. ULL Broadcast to 10 Systems", "SUCCESS"],
-        ["9. Pairings Reinstated", "SUCCESS"],
-        ["10. Documentation Generated", "SUCCESS"],
+        ["1. TDR Escrow Smart Contract Initialized", "NOT_EVIDENCED"],
+        ["2. TDR Instruments Validated", "NOT_EVIDENCED"],
+        ["3. Kore Router - SWIFT Treasury Direct", "NOT_EVIDENCED"],
+        ["4. T+0 Treasury Settlement Executed", "NOT_EVIDENCED"],
+        ["5. Vault Funds Released", "NOT_EVIDENCED"],
+        ["6. Pairings Dissolved (5 dissolved, 4 preserved)", "NOT_EVIDENCED"],
+        ["7. Master Vault Synchronized", "NOT_EVIDENCED"],
+        ["8. ULL Broadcast to 10 Systems", "NOT_EVIDENCED"],
+        ["9. Pairings Reinstated", "NOT_EVIDENCED"],
+        ["10. Documentation Generated", "NOT_EVIDENCED"],
     ]
 
     workflow_table = Table(workflow_data, colWidths=[4.5 * inch, 1.5 * inch])
