@@ -157,7 +157,7 @@ public class CorridorManagementService : ICorridorManagementService, IDisposable
         return results.Select(MapToEntity).ToList();
     }
 
-    public Task<bool> GetHealthAsync() => Task.FromResult(true);
+    public Task<bool> GetHealthAsync() => global::Common.Fabric.Health.FabricDataReadinessProbe.ProbeAsync(_httpClient, _fabricApiEndpoint, _logger);
 
     private CorridorEntity MapToEntity(Dictionary<string, object> d) => new(
         d.GetValueOrDefault("corridor_id")?.ToString() ?? "", d.GetValueOrDefault("name")?.ToString() ?? "",

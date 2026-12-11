@@ -6,7 +6,9 @@ const directory = resolve(__dirname, '../../../deploy/k8s/mcp-runbook-executor')
 const providers = parseAllDocuments(readFileSync(resolve(directory, 'secretproviderclass.yaml'), 'utf8'));
 
 test.each(['deployment.yaml', 'deployment.deferred.yaml'])('%s requires durable Azure SQL with an independent CSI mount', file => {
-  const deployment = parse(readFileSync(resolve(directory, file), 'utf8'));
+  const deployment = parseAllDocuments(readFileSync(resolve(directory, file), 'utf8'))
+    .map(document => document.toJS())
+    .find((document: { kind: string }) => document.kind === 'Deployment');
   const spec = deployment.spec.template.spec;
   const container = spec.containers.find((item: { name: string }) => item.name === 'mcp-runbook-executor');
   const connection = container.env.find((item: { name: string }) => item.name === 'EXECUTOR_SQL_CONNECTION_STRING');

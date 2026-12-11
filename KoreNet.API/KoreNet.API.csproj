@@ -109,6 +109,7 @@
     <ProjectReference Include="../PayLocksX.Module/PayLocksX.Module.csproj" />
     <ProjectReference Include="../KoreVault.Master/KoreVault.Master.csproj" />
     <ProjectReference Include="../KoreRouter.Module/KoreRouter.Module.csproj" />
+    <ProjectReference Include="../KoreNation.Module/KoreNation.Module.csproj" />
     <ProjectReference Include="../KoreLedger.Module/KoreLedger.Module.csproj" />
     <ProjectReference Include="../UCC.Module/UCC.Module.csproj" />
     <ProjectReference Include="../ULL.Module/ULL.Module.csproj" />

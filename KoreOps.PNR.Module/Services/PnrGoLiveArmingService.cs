@@ -77,8 +77,17 @@ public sealed class PnrGoLiveArmingService : IPnrGoLiveArmingService
             return Fail("KILL-SWITCH ARMED - revoke kill-switch before GO-LIVE arming", halted: true);
 
         var shadow = await _shadowValidator.ValidateAsync(ct);
-        if (!shadow.IsValid && !request.ConfirmShadowAttestation)
+        // G-P1-005: ConfirmShadowAttestation is NOT an override. Arming
+        // requires the validator itself to pass — either measured
+        // SHADOW_RUN_EVIDENCE or the quorum-gated drill bypass recorded in
+        // shadow.DrillBypassApproved. A bare request flag cannot substitute
+        // for a real rehearsal.
+        if (!shadow.IsValid)
         {
+            if (request.ConfirmShadowAttestation)
+                _logger.LogWarning(
+                    "ConfirmShadowAttestation ignored — validator still failed: {Failures}",
+                    string.Join("; ", shadow.Failures));
             return Fail(
                 $"SHADOW ATTESTATION FAILED - arming invalid: {string.Join("; ", shadow.Failures)}",
                 halted: true);
@@ -103,7 +112,9 @@ public sealed class PnrGoLiveArmingService : IPnrGoLiveArmingService
                 SignedByRole = request.SignedByRole,
                 SignedDate = request.SignedDate,
                 Domains = new[] { "Support", "Dev", "Payment", "Release" },
-                ShadowAttestationConfirmed = request.ConfirmShadowAttestation || shadow.IsValid,
+                ShadowAttestationConfirmed = shadow.IsValid,
+                ShadowAttestationBypassed = shadow.DrillBypassApproved,
+                ShadowAttestationEvidence = shadow.EvidenceArtifactPath,
                 ShadowFailures = shadow.Failures
             }
         };

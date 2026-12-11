@@ -65,6 +65,7 @@ public sealed class ServiceBusInfrastructureErrorPublisher : IInfrastructureErro
         message.ApplicationProperties["errorCode"] = errorEvent.ErrorCode;
         message.ApplicationProperties["source"] = errorEvent.Source;
         message.ApplicationProperties["schemaVersion"] = "1.0";
+        EventEnvelopeStamping.Apply(message, errorEvent, "service:koretradex-module"); // PUB-05
         await _sender.SendMessageAsync(message, cancellationToken);
     }
 
