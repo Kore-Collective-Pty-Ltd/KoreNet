@@ -163,6 +163,14 @@ No migration was executed. No CRM or card record was changed. CRM↔SQL cutover 
    image build/push    -> skipped because Azure login failed
    ```
 
+7. SuperNode production-validation harness after generating the missing 2026-12-10 evidence pack:
+
+   ```text
+   py -3.12 -m unittest tests.test_supernode_production_validation -v
+   Ran 18 tests
+   OK
+   ```
+
 ### Blocked or incomplete in this validation window
 
 - Sentinel OmniView container image publication is blocked by Azure federated-identity coverage for the `devin/fix-umbrella-image-tags` branch. This is an identity/security configuration boundary, not a code-build failure; no credential scope was widened.
@@ -201,7 +209,8 @@ ACR metadata resolves that digest to tag `77.7.7`, created `2026-09-23T11:13:54Z
 
 ## 7. Deployment and rollback position
 
-- The intended Omega/Quant/Topology file set was published to `devin/fix-umbrella-image-tags` in two commits: `81b3acd3` (implementation) and `9d586ed3` (Quant test-project fix). Unrelated dirty working-tree files were not included.
+- The intended Omega/Quant/Topology file set was published to `devin/fix-umbrella-image-tags` in implementation, Quant test-fix, and documentation commits. Unrelated dirty working-tree files were not included.
+- Pull request `#9117` was opened for human review: `https://github.com/Kore-Collective-Pty-Ltd/KoreNet/pull/9117`.
 - Nothing from this implementation has been deployed to AKS.
 - The Sentinel OmniView CI workflow builds/tests and can publish immutable images; it does not perform AKS rollout. In the current branch run it did not publish an image because Azure OIDC federation rejected the branch subject.
 - Production rollout is a separate owner-gated deployment decision.
@@ -225,7 +234,8 @@ ACR metadata resolves that digest to tag `77.7.7`, created `2026-09-23T11:13:54Z
 - Sentinel OmniView Console tests: 25/25 passed earlier in this working session; CI rerun also reached a successful build/test step with 0 build errors.
 - Quant adapter tests: 5/5 passed locally.
 - Quant adapter CI: GitHub Actions run `48840852149` completed successfully on commit `9d586ed3`.
-- Sentinel OmniView CI: GitHub Actions run `48829512963` completed snapshot generation, restore, build, and tests successfully on commit `81b3acd3` before failing only at Azure OIDC login.
+- Sentinel OmniView CI: GitHub Actions run `48829512963` completed snapshot generation, restore, build, and tests successfully on commit `81b3acd3` before failing only at Azure OIDC login; PR run `48849061573` completed successfully including the PR container-build validation.
+- SuperNode production-validation harness: 18/18 unittest tests passed locally after generating `PRODUCTION-VALIDATION-2026-12-10.md` and `evidence-pack-2026-12-10.json`.
 - Local `/health`, `/api/supernodes/topology`, and `/topology` smoke checks passed.
 - Settlement state-machine tests were previously passing in this session's validation work, but were not rerun in the final validation window.
 
@@ -264,7 +274,7 @@ ACR metadata resolves that digest to tag `77.7.7`, created `2026-09-23T11:13:54Z
 ## 9. Required next actions before production claims
 
 1. Preserve the recovered `sentinel-omniview` health state and do not mistake Blazor-shell HTTP 200 responses for topology implementation evidence.
-2. Review the published branch diff and open or update a pull request for human review.
+2. Review pull request `#9117` and the published branch diff before any merge or deployment decision.
 3. Decide whether Azure federated identity may legitimately cover the required branch/environment for image publication. Do not widen credential scope merely to make CI green.
 4. Produce an immutable image receipt through the authorized CI path after identity scope is explicitly approved or after merge to a covered branch.
 5. Make a separate owner-gated rollout decision using the existing authorized deployment path.
