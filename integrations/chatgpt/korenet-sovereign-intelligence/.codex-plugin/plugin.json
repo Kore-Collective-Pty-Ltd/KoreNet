@@ -22,7 +22,7 @@
   },
   "apps": "./.app.json",
   "name": "korenet-sovereign-intelligence",
-  "version": "0.20.0",
+  "version": "0.20.1",
   "description": "KoreNet fleet collaboration, shared memory, knowledge and governed workflow execution.",
   "author": {
     "name": "Bryan Maiden",
