@@ -7722,7 +7722,7 @@ energy-credits:
       cpu: 100m
       memory: 256Mi
 ethereum-node:
-  # Real Geth execution client â€” renamed to ethereum-geth so its rendered
+  # Real Geth execution client — renamed to ethereum-geth so its rendered
   # fullname never collides with ethereum-node-api's
   # (korenet-akskoreneet-ethereum-node) or the ethereum-node.korenet.cloud host.
   enabled: false
@@ -15012,7 +15012,7 @@ korecrm:
     value: 'false'
   image:
     repository: korenetsacr.azurecr.io/korenet-api
-    tag: pattern-hotfix-7.9.35
+    tag: 20261210-oraclefix2
   livenessProbe:
     failureThreshold: 10
     httpGet:
