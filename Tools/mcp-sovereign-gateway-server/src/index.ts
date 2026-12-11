@@ -2372,7 +2372,7 @@ function createMcpServer(): McpServer {
  * never surfaces the M365 sign-in prompt. */
 function oauthChallenge(res: ExpressResponse): void {
   res.set('WWW-Authenticate',
-    `Bearer realm="${PUBLIC_BASE_URL}", resource_metadata="${PUBLIC_BASE_URL}/.well-known/oauth-protected-resource", scope="${PUBLIC_BASE_URL}/KoreNet.Read ${PUBLIC_BASE_URL}/KoreNet.Write"`);
+    `Bearer realm="${PUBLIC_BASE_URL}", resource_metadata="${PUBLIC_BASE_URL}/.well-known/oauth-protected-resource", scope="api://${ENTRA_CLIENT_ID}/KoreNet.Read api://${ENTRA_CLIENT_ID}/KoreNet.Write"`);
 }
 
 function unauthorizedJsonRpc(res: ExpressResponse): void {
@@ -3115,13 +3115,13 @@ function openApiDoc() {
               authorizationUrl: `${PUBLIC_BASE_URL}/oauth/authorize`,
               tokenUrl: `${PUBLIC_BASE_URL}/oauth/token`,
               refreshUrl: `${PUBLIC_BASE_URL}/oauth/token`,
-              scopes: { [`${PUBLIC_BASE_URL}/KoreNet.Read`]: 'Read the KoreNet sovereign fleet surface', [`${PUBLIC_BASE_URL}/KoreNet.Write`]: 'Execute delegated KoreNet sovereign operations' },
+              scopes: { [`api://${ENTRA_CLIENT_ID}/KoreNet.Read`]: 'Read the KoreNet sovereign fleet surface', [`api://${ENTRA_CLIENT_ID}/KoreNet.Write`]: 'Execute delegated KoreNet sovereign operations' },
             },
           },
         } : { type: 'http', scheme: 'bearer' },
       },
     },
-    security: [{ bearerAuth: [] }, { entraOAuth: [`${PUBLIC_BASE_URL}/KoreNet.Read`, `${PUBLIC_BASE_URL}/KoreNet.Write`] }],
+    security: [{ bearerAuth: [] }, { entraOAuth: [`api://${ENTRA_CLIENT_ID}/KoreNet.Read`, `api://${ENTRA_CLIENT_ID}/KoreNet.Write`] }],
   };
 }
 
@@ -3180,7 +3180,7 @@ app.get('/.well-known/ai-plugin.json', (_req, res) => res.json({
   auth: {
     type: 'oauth',
     client_url: 'https://mcp-sovereign.korenet.cloud/oauth/register',
-    scope: 'openid profile email offline_access https://mcp-sovereign.korenet.cloud/KoreNet.Read https://mcp-sovereign.korenet.cloud/KoreNet.Write',
+    scope: 'openid profile email offline_access api://b145aae8-d696-45db-b2f3-edb06cf75c32/KoreNet.Read api://b145aae8-d696-45db-b2f3-edb06cf75c32/KoreNet.Write',
     authorization_url: 'https://mcp-sovereign.korenet.cloud/oauth/authorize',
     authorization_content_type: 'application/json',
   },
@@ -3252,3 +3252,4 @@ main().catch((err: unknown) => {
   log('startup', 'CRITICAL', `Fatal startup error: ${err instanceof Error ? err.message : String(err)}`);
   process.exit(1);
 });
+
