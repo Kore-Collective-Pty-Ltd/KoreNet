@@ -33,6 +33,10 @@ def test_decode_lick_key_accepts_hex_bootstrap_shape():
     assert decode_lick_key("0x0102ff") == b"\x01\x02\xff"
 
 
+def test_decode_lick_key_accepts_plain_hex_key_vault_shape():
+    assert decode_lick_key("00" * 32) == b"\x00" * 32
+
+
 def test_environment_config_uses_agent_identity_without_secret_exposure():
     key = base64.b64encode(b"k" * 32).decode()
     cfg = AgentHeartbeatConfig.from_environment(
