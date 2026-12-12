@@ -433,30 +433,42 @@ GAPS: list[dict] = [
     },
     {
         "id": "G-P0-012",
-        "title": "Key Vault audit logging absent on all 21 vaults",
+        "title": "Key Vault audit logging absent on all vaults",
         "families": ["F70", "F72", "F95", "F13"],
         "severity": "P0",
-        "state": "OPEN",
-        "claim": "az monitor diagnostic-settings list returns [] for all 21 Key Vaults in the subscription, "
-        "including koreconfigsa (746 secrets, bank credentials) and the six per-bank edge vaults. "
-        "55 Log Analytics workspaces exist; nothing was ever wired to them.",
+        "state": "PARTIAL",
+        "claim": "Remediated at the control plane 2026-12-12: every Key Vault in the subscription (28, including "
+                 "the six per-bank edge vaults, koreconfigsa and both managed HSMs) now carries the AuditEvent "
+                 "diagnostic setting 'korenet-tenant-audit' streaming to law-korenet-tenant-audit (korenetprod, "
+                 "365-day retention) in resource-specific mode, and the wiring is declared as idempotent IaC in "
+                 "Infrastructure/keyvault-audit/enable-keyvault-audit.sh. Two caveats recorded honestly: 25 vaults "
+                 "additionally carry a legacy 'korenet-keyvault-audit' setting pointing at workspace korenet-kv of "
+                 "unknown provenance (left in place; the double ingestion cost is the owner's sizing decision), and "
+                 "the original zero-coverage measurement was partially stale since that legacy wiring predates this "
+                 "change. The remaining validation step is ingestion-side: the first-time AKVAudit table lags "
+                 "30-90 minutes behind the wiring, so the test-read confirmation is pending.",
         "evidence": [
-            "Recorded finding: keyvault-audit-logging-absent (measured 2026-08-02)",
+            "docs/omega-gap-matrix/evidence/G-P0-012-keyvault-audit-wiring-20261212.json",
+            "Infrastructure/keyvault-audit/enable-keyvault-audit.sh — idempotent apply + --verify mode",
         ],
-        "impact": "The question 'which principal read this bank credential, and when' cannot be answered. "
-        "Data-plane secret reads are not in the Activity Log. This blocks any evidence-based decision "
-        "to narrow a vault role assignment and contradicts the estate's own auditability doctrine.",
+        "impact": "The question 'which principal read this bank credential, and when' becomes answerable. "
+                  "Data-plane secret reads now flow to a 365-day audit workspace.",
         "tierCap": 4,
         "mode": "CREATE",
         "wave": 1,
         "blockedBy": [],
         "complexity": "LOW",
-        "risk": "Log ingestion cost across 21 vaults should be sized before enabling.",
+        "risk": "Log ingestion cost across the vaults should be sized before enabling; the legacy duplicate "
+                "korenet-keyvault-audit wiring doubles ingestion until the owner picks one canonical stream.",
         "validation": [
             "AuditEvent diagnostic setting present on every vault, declared as IaC in-repo",
             "A test secret read appears in the workspace",
         ],
         "owner": "OPERATOR",
+        "remaining": [
+            "Confirm a test secret read lands in law-korenet-tenant-audit once first-time ingestion catches up",
+            "Owner decision: canonicalise on korenet-tenant-audit and retire legacy korenet-keyvault-audit, or vice versa",
+        ],
     },
     {
         "id": "G-P0-013",
