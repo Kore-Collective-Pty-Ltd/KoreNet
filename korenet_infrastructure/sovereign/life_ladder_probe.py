@@ -537,6 +537,36 @@ def _probe_finality(env: Dict[str, str]) -> LifeRungResult:
         if active == 0 and len(agents) > 0:
             findings.append(f"All {len(agents)} fleet agents inactive (no heartbeats)")
 
+        # Dual-plane liveness contract: the governance dry-run must carry both
+        # communication-plane health and fresh agent self-report evidence. The
+        # self-report ratio excludes roster-swept/proxied and unverified records;
+        # those prove observer activity, never agent liveness.
+        metrics["communication_plane_status"] = health.get("overallStatus")
+        metrics["communication_plane_fail_closed"] = health.get("failClosed")
+        liveness = body.get("liveness")
+        if isinstance(liveness, dict):
+            ratio = float(liveness.get("agentSelfReportRatio") or 0.0)
+            required = float(liveness.get("minimumSelfReportRatio") or 0.8)
+            fresh = int(liveness.get("freshAgentSelfReports") or 0)
+            registered = int(liveness.get("registeredAgentCount") or len(agents))
+            metrics["agent_self_report_ratio"] = ratio
+            metrics["agent_self_report_ratio_required"] = required
+            metrics["fleet_fresh_agent_self_reports"] = fresh
+            metrics["fleet_registered_agents"] = registered
+            metrics["fleet_roster_swept_heartbeats"] = liveness.get("rosterSweptCount")
+            metrics["fleet_unverified_heartbeats"] = liveness.get("unverifiedCount")
+            metrics["fleet_missing_heartbeats"] = liveness.get("missingHeartbeatCount")
+            if not liveness.get("selfReportRatioHealthy"):
+                findings.append(
+                    f"Fresh agent self-report ratio {ratio:.0%} below required {required:.0%}"
+                )
+        else:
+            metrics["agent_self_report_ratio"] = 0.0
+            metrics["agent_self_report_ratio_required"] = 0.8
+            metrics["dual_plane_liveness_evidence_present"] = False
+            findings.append("Dual-plane agent self-report evidence missing from governance dry-run")
+        metrics.setdefault("dual_plane_liveness_evidence_present", isinstance(liveness, dict))
+
     evidence_root = Path(evidence_dir(env))
     payroll_root = evidence_root / "emergency_payroll"
     last_run_env = (env.get("LIFE_LAST_PAYROLL_SUMMARY", "") or "").strip()
