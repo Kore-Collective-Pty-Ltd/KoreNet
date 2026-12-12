@@ -133,10 +133,26 @@ def deployment_name_for(namespace: str, service: str) -> str:
     return service
 
 
+def validate_intent(runbook_id: str, parameters: dict[str, Any]) -> None:
+    intent = parameters.get("executionIntentObject")
+    if not isinstance(intent, dict):
+        raise RunbookError("executionIntentObject must be an object")
+    if intent.get("runbookId") != runbook_id:
+        raise RunbookError("executionIntentObject.runbookId mismatch")
+    if intent.get("movesMoney") is not False:
+        raise RunbookError("executionIntentObject.movesMoney must be false")
+    if intent.get("setsCustomerVisible") is not True:
+        raise RunbookError("executionIntentObject.setsCustomerVisible must be true")
+    action = intent.get("requestedAction")
+    if not isinstance(action, str) or not action.startswith("ROLLOUT_"):
+        raise RunbookError("executionIntentObject.requestedAction must be a ROLLOUT_* action")
+
+
 def main() -> int:
     try:
         runbook_id, parameters = load_context()
         service, namespace, container, image, health_timeout, auto_rollback = validate_targets(parameters)
+        validate_intent(runbook_id, parameters)
     except RunbookError as error:
         return fail_out(str(error))
 
