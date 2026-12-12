@@ -3589,6 +3589,34 @@ app.Use(async (context, next) =>
             return;
         }
     }
+    // Fleet heartbeat ingress uses per-agent LICK keys verified by the
+    // LickAuthenticationHandler. The legacy universal-LICK middleware only
+    // knows the fleet-wide key and must not pre-reject those requests before
+    // authentication runs.
+    var heartbeatPathParts = (context.Request.Path.Value ?? string.Empty).Split('/', StringSplitOptions.RemoveEmptyEntries);
+    var isFleetHeartbeatAuthenticationPath =
+        heartbeatPathParts.Length == 5 &&
+        string.Equals(heartbeatPathParts[0], "api", StringComparison.OrdinalIgnoreCase) &&
+        string.Equals(heartbeatPathParts[1], "v1", StringComparison.OrdinalIgnoreCase) &&
+        string.Equals(heartbeatPathParts[2], "fleet", StringComparison.OrdinalIgnoreCase) &&
+        string.Equals(heartbeatPathParts[3], "agents", StringComparison.OrdinalIgnoreCase) &&
+        string.Equals(heartbeatPathParts[4], "heartbeats", StringComparison.OrdinalIgnoreCase) &&
+        HttpMethods.IsGet(context.Request.Method);
+    var isFleetHeartbeatPostPath =
+        heartbeatPathParts.Length == 6 &&
+        string.Equals(heartbeatPathParts[0], "api", StringComparison.OrdinalIgnoreCase) &&
+        string.Equals(heartbeatPathParts[1], "v1", StringComparison.OrdinalIgnoreCase) &&
+        string.Equals(heartbeatPathParts[2], "fleet", StringComparison.OrdinalIgnoreCase) &&
+        string.Equals(heartbeatPathParts[3], "agents", StringComparison.OrdinalIgnoreCase) &&
+        string.Equals(heartbeatPathParts[5], "heartbeat", StringComparison.OrdinalIgnoreCase) &&
+        HttpMethods.IsPost(context.Request.Method);
+    if (!string.IsNullOrEmpty(lickTs) && !string.IsNullOrEmpty(lickSig) &&
+        (isFleetHeartbeatAuthenticationPath || isFleetHeartbeatPostPath))
+    {
+        await next();
+        return;
+    }
+
     if (!string.IsNullOrEmpty(lickTs) && !string.IsNullOrEmpty(lickSig))
     {
         try
