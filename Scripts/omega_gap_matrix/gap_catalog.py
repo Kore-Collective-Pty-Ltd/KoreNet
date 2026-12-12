@@ -436,39 +436,39 @@ GAPS: list[dict] = [
         "title": "Key Vault audit logging absent on all vaults",
         "families": ["F70", "F72", "F95", "F13"],
         "severity": "P0",
-        "state": "PARTIAL",
-        "claim": "Remediated at the control plane 2026-12-12: every Key Vault in the subscription (28, including "
-                 "the six per-bank edge vaults, koreconfigsa and both managed HSMs) now carries the AuditEvent "
-                 "diagnostic setting 'korenet-tenant-audit' streaming to law-korenet-tenant-audit (korenetprod, "
-                 "365-day retention) in resource-specific mode, and the wiring is declared as idempotent IaC in "
-                 "Infrastructure/keyvault-audit/enable-keyvault-audit.sh. Two caveats recorded honestly: 25 vaults "
-                 "additionally carry a legacy 'korenet-keyvault-audit' setting pointing at workspace korenet-kv of "
-                 "unknown provenance (left in place; the double ingestion cost is the owner's sizing decision), and "
-                 "the original zero-coverage measurement was partially stale since that legacy wiring predates this "
-                 "change. The remaining validation step is ingestion-side: the first-time AKVAudit table lags "
-                 "30-90 minutes behind the wiring, so the test-read confirmation is pending.",
+        "state": "CLOSED",
+        "claim": "Closed 2026-12-12. All 28 Key Vaults (including the six per-bank edge vaults, koreconfigsa and "
+                 "both managed HSMs) carry the single canonical AuditEvent diagnostic setting "
+                 "'korenet-tenant-audit' streaming into the korenet-kv Log Analytics workspace, whose retention "
+                 "was raised from 30 to 365 days. Duplicate legacy streams (korenet-keyvault-audit on 27 vaults, "
+                 "KeyVaultLogging on 2) are retired. Ingestion is validated end-to-end: test secret reads appear "
+                 "in the workspace within minutes and the live stream carries ~67k SecretGet events per 15 minutes. "
+                 "The remediation surfaced two corrections to the original finding: a pre-existing audit pipeline "
+                 "into korenet-kv was live and near-real-time all along (the zero-coverage measurement was wrong "
+                 "because data-plane reads DO reach that workspace), and the purpose-built law-korenet-tenant-audit "
+                 "workspace in southafricanorth silently never ingested a single Key Vault event in six hours in "
+                 "either destination mode, so the canonical stream uses the proven workspace instead. Per owner "
+                 "instruction the AppServiceCertificateLock CanNotDelete locks on koreconfigsa and korenet-kv "
+                 "were removed to permit the fix; their configuration is preserved in the evidence file.",
         "evidence": [
-            "docs/omega-gap-matrix/evidence/G-P0-012-keyvault-audit-wiring-20261212.json",
+            "docs/omega-gap-matrix/evidence/G-P0-012-keyvault-audit-final-20261212.json",
             "Infrastructure/keyvault-audit/enable-keyvault-audit.sh — idempotent apply + --verify mode",
         ],
-        "impact": "The question 'which principal read this bank credential, and when' becomes answerable. "
-                  "Data-plane secret reads now flow to a 365-day audit workspace.",
+        "impact": "The question 'which principal read this bank credential, and when' is now answerable with "
+                  "365-day retention. The audit data immediately showed five distinct principals reading "
+                  "koreconfigsa secrets 85k-230k times each per 3-hour window.",
         "tierCap": 4,
         "mode": "CREATE",
         "wave": 1,
         "blockedBy": [],
         "complexity": "LOW",
-        "risk": "Log ingestion cost across the vaults should be sized before enabling; the legacy duplicate "
-                "korenet-keyvault-audit wiring doubles ingestion until the owner picks one canonical stream.",
+        "risk": "Ingestion volume is high (~7M events/day); cost accrues in the korenet-kv workspace and should "
+                "be reviewed by the owner. The two vault locks remain removed per the owner instruction.",
         "validation": [
             "AuditEvent diagnostic setting present on every vault, declared as IaC in-repo",
             "A test secret read appears in the workspace",
         ],
         "owner": "OPERATOR",
-        "remaining": [
-            "Confirm a test secret read lands in law-korenet-tenant-audit once first-time ingestion catches up",
-            "Owner decision: canonicalise on korenet-tenant-audit and retire legacy korenet-keyvault-audit, or vice versa",
-        ],
     },
     {
         "id": "G-P0-013",
