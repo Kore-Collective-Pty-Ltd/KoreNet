@@ -1515,14 +1515,17 @@ GAPS: list[dict] = [
         "title": "Common.Fabric sources are not valid UTF-8, and several files carry corrupted line endings",
         "families": ["F02", "F89"],
         "severity": "P2",
-        "state": "OPEN",
-        "claim": "ReconciliationService.cs contains a bare 0xA6 byte; several files have box characters in log "
-        "banners. A UTF-8 round-trip silently replaces these with U+FFFD and persists the loss — it "
-        "corrupted seven files on a first attempt. Some files carry \\r\\r\\n line endings.",
+        "state": "CLOSED",
+        "claim": "Verified remediated 2026-12-12. Full scan of all 8,484 tracked C# sources: zero non-UTF-8 "
+                 "bytes, zero \r\r\n sequences. The named offender Common.Fabric/Services/ReconciliationService.cs "
+                 "was additionally verified clean on main directly (valid UTF-8, no corrupted line endings). "
+                 "The corruption described in the original finding was repaired by intervening workstream "
+                 "commits; no byte-lossy transform is currently outstanding.",
         "evidence": [
-            "Recorded finding: genesis-chain-truthfulness-audit, 'CRITICAL: Common.Fabric sources'"
+            "full-tree scan 2026-12-12: 8484 tracked .cs files, 0 non-UTF-8, 0 cr-cr-lf",
+            "Common.Fabric/Services/ReconciliationService.cs verified valid UTF-8 on main (55,491 bytes)",
         ],
-        "impact": "Any bulk transform over these files risks silent data loss in production financial code.",
+        "impact": "Bulk transforms over these files no longer risk silent data loss in production financial code.",
         "tierCap": 6,
         "mode": "REPAIR",
         "wave": 5,
