@@ -2,7 +2,7 @@
 
 Shortest defensible path from the current state to OMEGA FINAL
 
-**Generated:** 2026-12-06T05:36:30Z  
+**Generated:** 2026-12-12T19:37:33Z  
 **Method:** brownfield assessment. Every statement below is traceable to a repository path or a measured value recorded in `Scripts/omega_gap_matrix/`.  
 **Runtime verification:** not performed by this assessment. `deployable` means a deployment artifact exists, never that a service is running correctly.
 
@@ -109,18 +109,15 @@ The shortest ordering that respects the blocking dependencies in
 | 16 | G-P0-010 — Bank rail credentials are placeholders — only Standard Bank H2H is provisioned | P0 | 3 | caps affected families at TIER 3 INTEGRATED |
 | 17 | G-P1-008 — Genesis chain cannot run end to end and has produced zero runs | P1 | 3 | caps affected families at TIER 5 SOVEREIGN |
 | 18 | G-P1-010 — HSM signing path is provisioned as IaC but never applied or wired | P1 | 3 | caps affected families at TIER 5 SOVEREIGN |
-| 19 | G-P1-013 — Three services have zero implementation behind live public hostnames | P1 | 3 | caps affected families at TIER 5 SOVEREIGN |
-| 20 | G-P1-002 — 27 CronJobs duplicated across default/korenet/korenetprod, defeating an operator disable | P1 | 4 | caps affected families at TIER 4 PRODUCTION |
-| 21 | G-P1-003 — Deployment topology is split-brain: ~103 stray Helm releases shadow the ArgoCD umbrella | P1 | 4 | caps affected families at TIER 4 PRODUCTION |
-| 22 | G-P1-006 — Ingress hostname ownership is contested — oldest claimant wins, silently | P1 | 4 | caps affected families at TIER 4 PRODUCTION |
-| 23 | G-P1-009 — Microsoft Fabric substrate exists but carries no pipelines, warehouses or dataflows | P1 | 4 | caps affected families at TIER 6 OMEGA |
-| 24 | G-P1-011 — Only 205 of 730 components carry tests; 425 are referenced in CI | P1 | 4 | caps affected families at TIER 4 PRODUCTION |
-| 25 | G-P1-012 — Duplicate component identities across the tree (8 name-collision groups) | P1 | 4 | caps affected families at TIER 5 SOVEREIGN |
-| 26 | G-P1-014 — Disaster recovery is undeclared and untested for critical financial systems | P1 | 4 | caps affected families at TIER 4 PRODUCTION |
-| 27 | G-P0-021 — Agents assert governance and verification they cannot support | P0 | 5 | caps affected families at TIER 3 INTEGRATED |
-| 28 | G-P1-004 — Runbook registration does not imply an executable handler | P1 | 5 | caps affected families at TIER 5 SOVEREIGN |
-| 29 | G-P1-005 — Shadow-mode rehearsal evidence is not measured — arming can proceed on a config override | P1 | 5 | caps affected families at TIER 5 SOVEREIGN |
-| 30 | G-P1-015 — Event replay and idempotency are not demonstrated on the settlement event path | P1 | 6 | caps affected families at TIER 6 OMEGA |
+| 19 | G-P1-002 — 27 CronJobs duplicated across default/korenet/korenetprod, defeating an operator disable | P1 | 4 | caps affected families at TIER 4 PRODUCTION |
+| 20 | G-P1-003 — Deployment topology is split-brain: ~103 stray Helm releases shadow the ArgoCD umbrella | P1 | 4 | caps affected families at TIER 4 PRODUCTION |
+| 21 | G-P1-009 — Microsoft Fabric substrate exists but carries no pipelines, warehouses or dataflows | P1 | 4 | caps affected families at TIER 6 OMEGA |
+| 22 | G-P1-011 — Only 205 of 730 components carry tests; 425 are referenced in CI | P1 | 4 | caps affected families at TIER 4 PRODUCTION |
+| 23 | G-P1-012 — Duplicate component identities across the tree (8 name-collision groups) | P1 | 4 | caps affected families at TIER 5 SOVEREIGN |
+| 24 | G-P1-014 — Disaster recovery is undeclared and untested for critical financial systems | P1 | 4 | caps affected families at TIER 4 PRODUCTION |
+| 25 | G-P0-021 — Agents assert governance and verification they cannot support | P0 | 5 | caps affected families at TIER 3 INTEGRATED |
+| 26 | G-P1-004 — Runbook registration does not imply an executable handler | P1 | 5 | caps affected families at TIER 5 SOVEREIGN |
+| 27 | G-P1-015 — Event replay and idempotency are not demonstrated on the settlement event path | P1 | 6 | caps affected families at TIER 6 OMEGA |
 
 ## Honest note on duration
 

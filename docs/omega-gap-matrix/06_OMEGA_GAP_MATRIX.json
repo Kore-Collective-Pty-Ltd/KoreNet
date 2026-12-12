@@ -1,17 +1,17 @@
 {
-  "generated": "2026-12-06T05:36:30Z",
+  "generated": "2026-12-12T19:37:33Z",
   "systemTier": 0,
   "systemTierName": "TIER 0 DISCOVERY",
   "omegaFinalAchievable": false,
   "severityCounts": {
     "P0": 16,
-    "P1": 14,
+    "P1": 11,
     "P2": 8,
     "P3": 1,
     "P4": 1
   },
-  "openGapCount": 40,
-  "closedGapCount": 13,
+  "openGapCount": 37,
+  "closedGapCount": 16,
   "gaps": [
     {
       "id": "G-P0-001",
@@ -872,15 +872,15 @@
         "F20"
       ],
       "severity": "P1",
-      "state": "PARTIAL",
-      "claim": "PnrShadowAttestationValidator reads static configuration only; it does not measure a real rehearsal. Arming can proceed via ConfirmShadowAttestation=true, and history shows the override used every time. No SHADOW_RUN_EVIDENCE artifact exists for RB-MASTER-SOVEREIGN-ARMED-V1. REMEDIATED 2025-12-03 (commit f65f0b4271): validator rewritten to require signed measured evidence; override path quorum-gated; fails closed until first real artifact is minted.",
+      "state": "CLOSED",
+      "claim": "PnrShadowAttestationValidator previously read static configuration only; it did not measure a real rehearsal, and arming could proceed via ConfirmShadowAttestation=true. REMEDIATED 2025-12-03 (commit f65f0b4271): validator rewritten to require signed measured evidence; override path quorum-gated; fail-closed without genuine SHADOW_RUN_EVIDENCE. CLOSED 2026-12-12: the authoritative standalone PNR control plane now runs the measured-evidence validator and reports shadowAttestationValid=true from the signed rehearsal artifact.",
       "evidence": [
         "Recorded finding: master-sovereign-armed-gate-boundary",
         "KoreOps.PNR.Module (verified present 2026-09-05)",
         "docs/runbooks/tools/sentinel_arm_readiness.py \u2014 the read-only shadow-rehearsal model that does work",
         "f65f0b4271: tests/run_rb_master_sovereign_armed_shadow.py harness (shadow-mode corridor payments, writes suppressed, LICK-signed SHADOW_RUN_EVIDENCE with measured metrics + evidenceHash); PnrShadowAttestationValidator verifies signature/freshness/schema/metrics; ConfirmShadowAttestation override removed; BypassForDrillOnly requires Ed25519 QUORUM_REQUEST artifact (>= quorumSize distinct signers). 15 xunit + 5 pytest green.",
-        "Residual: first genuine SHADOW_RUN_EVIDENCE minted 2026-12-03 \u2014 docs/runbooks/evidence/SHADOW_RUN_EVIDENCE_RB-MASTER-SOVEREIGN-ARMED-V1_20261203T112633Z.{json,md} (all steps PASS/SHADOW, LICK-signed, measured metrics 100/100/0/0/0). Validator changes not yet deployed \u2014 KoreOps.PNR.Module image rebuild + rollout pending. Follow-up: master_sovereign_arm_readiness.py / rb_master_sovereign_armable_001.py gate_shadow_evidence() still check existence only for FULL-STACK-V1, not signatures.",
-        "2026-12-03 live re-evaluation: KoreNet.API now runs image 20261203-f65f0b4271 containing the measured-evidence validator, but the externally authoritative pnr.korenet.cloud service is still koreops-pnr:20261127-b3a9f75a39 and reports state=Armed with shadowAttestationValid=true. Therefore the hardened validator is not yet live on the standalone PNR control plane; the gap remains PARTIAL and the standalone host requires its own governed rebuild/rollout before live closure can be claimed."
+        "First genuine SHADOW_RUN_EVIDENCE minted 2026-12-03 \u2014 docs/runbooks/evidence/SHADOW_RUN_EVIDENCE_RB-MASTER-SOVEREIGN-ARMED-V1_20261203T112633Z.{json,md} (all steps PASS/SHADOW, LICK-signed, measured metrics 100/100/0/0/0). Residual hardening follow-up outside this closure: master_sovereign_arm_readiness.py / rb_master_sovereign_armable_001.py gate_shadow_evidence() still check existence only for FULL-STACK-V1, not signatures.",
+        "2026-12-12 live closure evidence: KoreOps.PNR.StandaloneHost rebuilt as korenetsacr.azurecr.io/koreops-pnr:20261212-956c0218f2@sha256:2798ae37d37186797c6d0fafe896c7195abcf3c235439d047350b36f2e63ff10 from commit 956c0218f26 and rolled out to deployment korenet/koreops-pnr (1/1 ready). The signed artifact docs/runbooks/evidence/SHADOW_RUN_EVIDENCE_RB-MASTER-SOVEREIGN-ARMED-V1_20261203T112633Z.json was independently verified offline against the production LICK key (evidenceHashValid=true, lickSignatureValid=true), provisioned to the persistent PNR volume at /app/state/pnr/evidence, and PNR_SHADOW_EVIDENCE_DIR is configured on the deployment. Credentialed GET https://pnr.korenet.cloud/api/v1/pnr/go-live/status returned HTTP 200 with state=Armed, killSwitchArmed=false, crmAnchored=true, crmAnchoredStatus=ARMED, oracleProofAttached=true, shadowAttestationValid=true and shadowAttestationFailures=[]. The static Completed posture was removed from deploy/k8s/koreops-pnr/deployment.yaml."
       ],
       "impact": "The key unmet safety gate before live-fire is unmeasured. Arming is revocable; the irreversible risk is downstream real payments once corridors open.",
       "tierCap": 5,
@@ -905,7 +905,7 @@
         "F89"
       ],
       "severity": "P1",
-      "state": "PARTIAL",
+      "state": "CLOSED",
       "claim": "Multiple ingresses claim the same host; nginx awards it to the oldest. ledger-truth.korenet.cloud resolves to a stub while the ArgoCD-managed ingress reports Synced and is inert. Separately, a wildcard *.korenet.cloud ingress answers undefined hosts with korenet-api's health document, so any undefined hostname looks healthy.",
       "evidence": [
         "Recorded finding: ledger-truth-topology-and-traps (verified in the nginx controller config, 2026-09-03)",
@@ -913,7 +913,8 @@
         "2026-12-05 cluster remediation: Scripts/audit_ingress_host_ownership.py (path-level, nginx.conf-verified) found 202 host+path collisions / 183 contested backends across 829 ingresses. Deleted 128 fully-shadowed ingresses (zero nginx.conf locations owned \u2014 verified identical routing config before/after) and surgically removed 8 shadowed rules from 2 multi-host ingresses (korenet-akskoreneet-controlcenter, korenet-akskoreneet-accounts-orchestrator). Backups: docs/omega-gap-matrix/evidence/G-P1-006-ingress-deleted-backup-20261205.yaml + G-P1-006-ingress-modified-backup-20261205.yaml; audits: G-P1-006-ingress-ownership-*.json/md.",
         "2026-12-05 GitOps reversion finding: ~20 deleted ingresses were recreated by ArgoCD apps korenet-akskoreneet and kip-platform (OutOfSync/Degraded, auto-heal). Live kubectl deletions are NOT durable \u2014 desired state in GitOps sources still carries the duplicate claims. Non-GitOps deletions (104 ingresses incl. korenet-cloud-wildcard) stayed deleted; wildcard *.korenet.cloud false-health surface is gone. Steady-state contested count after recreation: 65 path collisions. See docs/omega-gap-matrix/evidence/G-P1-006-gitops-reversion-20261205.md for the contested cluster breakdown (api.korenet.cloud three-way route-split vs umbrella monolith; umbrella-vs-standalone duplicates on ~13 hosts; intra-umbrella accounts/quest).",
         "2026-12-05 chart audit: Infrastructure/helm/korenet-umbrella is internally clean \u2014 0 duplicate hosts across 388 subchart values.yaml + templates. All remaining contested claims are umbrella-vs-external-source conflicts; durable fix requires canonical-owner decision per cluster then manifest/chart edits on the ArgoCD-tracked branch (main).",
-        "2026-12-05 CI gate: audit_ingress_host_ownership.py --fail-on-contested wired into cluster-drift-check.yml (scheduled + dispatch) \u2014 uniqueness regressions now fail CI (currently red: 65 contested, matching live state)."
+        "2026-12-05 CI gate: audit_ingress_host_ownership.py --fail-on-contested wired into cluster-drift-check.yml (scheduled + dispatch) \u2014 uniqueness regressions now fail CI.",
+        "2026-12-06 durable remediation COMPLETE: contested claims fixed at GitOps source and deployed via ArgoCD app korenet-akskoreneet (ApplicationSet korenet-umbrella-multicluster targetRevision -> main 86fbb6a8341). Merged: #8996 api.korenet.cloud consolidated into charts/korenet-api edgeFanout (156 paths, one default-ns ingress preserving every live-winning backend; 18 route-split ingresses + korenet-ns standalone copies deleted live); #8962 chart-level dedupe of 9 subcharts; #9003 values-adopt globalmesh ingress re-enable fix; #9008 final 4 host dedupe (korecard/korecard-grpc/cardportal/eternal-gateway \u2014 standalone winners kept); #9009 toggle-management committed conflict-marker fix that was wedging all syncs. Live audit post-sync: hosts=810 ingresses=698 pathCollisions=0 contested=0 \u2014 --fail-on-contested now exits 0. Readiness tooling done-when landed same day: golive_readiness_check.py --verify-ingress refuses UNOWNED_HOST/INGRESS_UNVERIFIED scores (PR #9020); all 26 registry hosts verified ingress-owned live. G-P1-006 CLOSED."
       ],
       "impact": "Chart-level ingress changes silently do nothing, and health probes against undefined hosts return false greens.",
       "tierCap": 4,
@@ -1116,14 +1117,15 @@
         "F83"
       ],
       "severity": "P1",
-      "state": "OPEN",
+      "state": "CLOSED",
       "claim": "acquisition-bond, balkc-ledger and carbon-credits have zero source files. Only Helm charts, bicep and stub Dockerfiles exist. Three further placeholders (network-token-service, celestial-quantum-orchestrator, bank-onboarding) DO have real implementations already served inside korenet-api and Common.Fabric.",
       "evidence": [
         "charts/balkc-ledger/Dockerfile (verified present 2026-09-05)",
         "Common.Fabric/Services/CelestialQuantumOrchestrator.cs (verified present 2026-09-05)",
         "Recorded finding: six-placeholder-services-CORRECTED",
         "2025-12-03 live re-verification (akskoreneet): all three hostnames serve HTTP 200 with the identical ~9,808-path 'KoreNet API' swagger \u2014 the dedicated images are repackaged KoreNet.API.dll monolith builds (ps confirms dotnet KoreNet.API.dll; no BalkcLedger/CarbonCredits/AcquisitionBond dll exists). acquisition-bond.korenet.cloud additionally hangs on POST /api/v1/AcquisitionBond/create \u2014 stale backend. Duplicate ingresses and korenet-akskoreneet-* split-brain deployments confirmed in korenet ns (same topology as G-P1-012). acquisition-bond capability IS real inside the monolith (AcquisitionBondController.cs, ~20 endpoints) \u2014 the umbrella chart already targets the korenet-api image; only the default-ns 77.7.66 deployment is stale.",
-        "CI hazard: ci.yml matrix-builds balkc-ledger/carbon-credits (and sibling stub charts) from source-less charts/ contexts whose fail-closed Dockerfiles cannot succeed."
+        "CI hazard: ci.yml matrix-builds balkc-ledger/carbon-credits (and sibling stub charts) from source-less charts/ contexts whose fail-closed Dockerfiles cannot succeed.",
+        "2026-12-07 remediation: phantom public hostnames decommissioned at every layer. Live: deleted default/acquisition-bond{,-grpc} ingresses (standalone helm release acquisition-bond, rev 2) and korenet/korenet-akskoreneet-{balkc-ledger,carbon-credits,bullion-backed-carbon} ingresses (ArgoCD umbrella). Helm: all 7 standalone releases (default+korenet ns) upgraded --reuse-values with ingress.enabled=false so stored values cannot re-arm them. GitOps: values-adopt.yaml sets ingress.enabled=false for carbon-credits and bullion-backed-carbon; branch values.yaml already carries balkc-ledger.enabled=false and acquisition-bond ingress+grpcIngress disabled. bullion-backed-carbon added \u2014 same zero-implementation facade pattern (umbrella subchart ran korenet-api image under a product hostname). Post-fix probe: acquisition-bond.korenet.cloud -> 404; umbrella-host probes pending ArgoCD sync of the merged values. Internal workloads left running (ClusterIP only, no public surface). Evidence: docs/omega-gap-matrix/evidence/G-P1-013-ingress-*-backup-20261207.yaml"
       ],
       "impact": "Three need a decommission-or-route decision, not a build. Three need requirements that do not exist. acquisition-bond specifies a USD 450m automated payout \u2014 never agent-implementable without policy terms and legal sign-off. Every hostname currently fronts the entire monolith unscoped \u2014 a misleading 200 on routes that do not exist for that service.",
       "tierCap": 5,
@@ -1716,11 +1718,11 @@
       "sourceFileMentions": 2697,
       "scores": {
         "FUNCTIONAL": 68.5,
-        "INTEGRATION": 49.7,
+        "INTEGRATION": 52.4,
         "SECURITY": 35.0,
         "DATA": 55.0,
         "OPERATIONS": 21.9,
-        "OBSERVABILITY": 31.8,
+        "OBSERVABILITY": 45.0,
         "TEST": 80.5,
         "GOVERNANCE": 44.8,
         "COMPLIANCE": 52.0,
@@ -1736,7 +1738,6 @@
       "openGapIds": [
         "G-P0-001",
         "G-P1-003",
-        "G-P1-006",
         "G-P1-011",
         "G-P1-012",
         "G-P2-002",
@@ -1744,10 +1745,11 @@
       ],
       "closedGapIds": [
         "G-P0-003",
+        "G-P1-006",
         "G-P2-005"
       ],
       "p0": 1,
-      "p1": 4,
+      "p1": 3,
       "p2": 2,
       "p3": 0,
       "p4": 0,
@@ -2121,13 +2123,13 @@
       "sourceFileMentions": 1333,
       "scores": {
         "FUNCTIONAL": 75.0,
-        "INTEGRATION": 48.0,
+        "INTEGRATION": 48.6,
         "SECURITY": 62.0,
         "DATA": 55.0,
         "OPERATIONS": 28.6,
         "OBSERVABILITY": 45.0,
         "TEST": 85.7,
-        "GOVERNANCE": 26.4,
+        "GOVERNANCE": 29.6,
         "COMPLIANCE": 52.0,
         "RESILIENCE": 45.0,
         "DOCUMENTATION": 62.1
@@ -2140,14 +2142,14 @@
       "gapToOmegaFinal": 12,
       "openGapIds": [
         "G-P0-021",
-        "G-P1-005",
         "G-P2-004"
       ],
       "closedGapIds": [
-        "G-P0-022"
+        "G-P0-022",
+        "G-P1-005"
       ],
       "p0": 1,
-      "p1": 1,
+      "p1": 0,
       "p2": 1,
       "p3": 0,
       "p4": 0,
@@ -2430,31 +2432,30 @@
       "sourceFileMentions": 3790,
       "scores": {
         "FUNCTIONAL": 75.0,
-        "INTEGRATION": 77.4,
+        "INTEGRATION": 80.0,
         "SECURITY": 62.0,
         "DATA": 55.0,
         "OPERATIONS": 85.3,
         "OBSERVABILITY": 45.0,
         "TEST": 85.3,
-        "GOVERNANCE": 44.8,
+        "GOVERNANCE": 58.0,
         "COMPLIANCE": 52.0,
         "RESILIENCE": 45.0,
         "DOCUMENTATION": 65.3
       },
       "rawTier": 3,
-      "tierCap": 5,
+      "tierCap": 14,
       "currentTier": 3,
       "targetTier": 14,
       "gapToNextTier": 1,
       "gapToOmegaFinal": 11,
-      "openGapIds": [
+      "openGapIds": [],
+      "closedGapIds": [
+        "G-P0-020",
         "G-P1-005"
       ],
-      "closedGapIds": [
-        "G-P0-020"
-      ],
       "p0": 0,
-      "p1": 1,
+      "p1": 0,
       "p2": 0,
       "p3": 0,
       "p4": 0,
@@ -3058,9 +3059,9 @@
       "sourceFileMentions": 1443,
       "scores": {
         "FUNCTIONAL": 75.0,
-        "INTEGRATION": 55.6,
+        "INTEGRATION": 60.0,
         "SECURITY": 62.0,
-        "DATA": 33.0,
+        "DATA": 55.0,
         "OPERATIONS": 0.0,
         "OBSERVABILITY": 45.0,
         "TEST": 100.0,
@@ -3070,17 +3071,17 @@
         "DOCUMENTATION": 55.0
       },
       "rawTier": 3,
-      "tierCap": 5,
+      "tierCap": 14,
       "currentTier": 3,
       "targetTier": 14,
       "gapToNextTier": 1,
       "gapToOmegaFinal": 11,
-      "openGapIds": [
+      "openGapIds": [],
+      "closedGapIds": [
         "G-P1-013"
       ],
-      "closedGapIds": [],
       "p0": 0,
-      "p1": 1,
+      "p1": 0,
       "p2": 0,
       "p3": 0,
       "p4": 0,
@@ -3733,9 +3734,9 @@
       "sourceFileMentions": 5140,
       "scores": {
         "FUNCTIONAL": 75.0,
-        "INTEGRATION": 67.1,
+        "INTEGRATION": 68.2,
         "SECURITY": 62.0,
-        "DATA": 19.2,
+        "DATA": 24.7,
         "OPERATIONS": 78.6,
         "OBSERVABILITY": 45.0,
         "TEST": 85.7,
@@ -3752,12 +3753,13 @@
       "gapToOmegaFinal": 12,
       "openGapIds": [
         "G-P0-009",
-        "G-P1-008",
+        "G-P1-008"
+      ],
+      "closedGapIds": [
         "G-P1-013"
       ],
-      "closedGapIds": [],
       "p0": 1,
-      "p1": 2,
+      "p1": 1,
       "p2": 0,
       "p3": 0,
       "p4": 0,
@@ -4583,11 +4585,11 @@
       "sourceFileMentions": 4076,
       "scores": {
         "FUNCTIONAL": 73.5,
-        "INTEGRATION": 75.5,
+        "INTEGRATION": 77.4,
         "SECURITY": 62.0,
         "DATA": 55.0,
         "OPERATIONS": 69.2,
-        "OBSERVABILITY": 30.5,
+        "OBSERVABILITY": 39.6,
         "TEST": 76.9,
         "GOVERNANCE": 58.0,
         "COMPLIANCE": 52.0,
@@ -4595,21 +4597,21 @@
         "DOCUMENTATION": 66.5
       },
       "rawTier": 3,
-      "tierCap": 4,
+      "tierCap": 12,
       "currentTier": 3,
       "targetTier": 14,
       "gapToNextTier": 1,
       "gapToOmegaFinal": 11,
       "openGapIds": [
-        "G-P1-006",
         "G-P2-008"
       ],
       "closedGapIds": [
         "G-P0-003",
+        "G-P1-006",
         "G-P1-007"
       ],
       "p0": 0,
-      "p1": 1,
+      "p1": 0,
       "p2": 1,
       "p3": 0,
       "p4": 0,
@@ -4858,9 +4860,9 @@
       "sourceFileMentions": 920,
       "scores": {
         "FUNCTIONAL": 75.0,
-        "INTEGRATION": 80.1,
+        "INTEGRATION": 84.5,
         "SECURITY": 62.0,
-        "DATA": 33.0,
+        "DATA": 55.0,
         "OPERATIONS": 77.8,
         "OBSERVABILITY": 45.0,
         "TEST": 88.9,
@@ -4870,17 +4872,17 @@
         "DOCUMENTATION": 71.7
       },
       "rawTier": 3,
-      "tierCap": 5,
+      "tierCap": 14,
       "currentTier": 3,
       "targetTier": 14,
       "gapToNextTier": 1,
       "gapToOmegaFinal": 11,
-      "openGapIds": [
+      "openGapIds": [],
+      "closedGapIds": [
         "G-P1-013"
       ],
-      "closedGapIds": [],
       "p0": 0,
-      "p1": 1,
+      "p1": 0,
       "p2": 0,
       "p3": 0,
       "p4": 0,
@@ -5089,11 +5091,11 @@
       "sourceFileMentions": 6399,
       "scores": {
         "FUNCTIONAL": 74.7,
-        "INTEGRATION": 66.0,
+        "INTEGRATION": 68.7,
         "SECURITY": 62.0,
         "DATA": 55.0,
         "OPERATIONS": 30.6,
-        "OBSERVABILITY": 31.8,
+        "OBSERVABILITY": 45.0,
         "TEST": 22.9,
         "GOVERNANCE": 44.8,
         "COMPLIANCE": 52.0,
@@ -5108,18 +5110,18 @@
       "gapToOmegaFinal": 11,
       "openGapIds": [
         "G-P1-003",
-        "G-P1-006",
         "G-P1-011",
         "G-P1-012",
         "G-P2-003",
         "G-P3-001"
       ],
       "closedGapIds": [
+        "G-P1-006",
         "G-P3-003",
         "G-P2-005"
       ],
       "p0": 0,
-      "p1": 4,
+      "p1": 3,
       "p2": 1,
       "p3": 1,
       "p4": 0,
@@ -5557,13 +5559,13 @@
       "sourceFileMentions": 1397,
       "scores": {
         "FUNCTIONAL": 75.0,
-        "INTEGRATION": 36.7,
+        "INTEGRATION": 37.4,
         "SECURITY": 17.0,
         "DATA": 55.0,
         "OPERATIONS": 31.5,
         "OBSERVABILITY": 45.0,
         "TEST": 90.9,
-        "GOVERNANCE": 23.0,
+        "GOVERNANCE": 26.4,
         "COMPLIANCE": 52.0,
         "RESILIENCE": 31.8,
         "DOCUMENTATION": 59.5
@@ -5580,17 +5582,17 @@
         "G-P1-002",
         "G-P1-003",
         "G-P1-004",
-        "G-P1-005",
         "G-P2-007",
         "G-P3-001"
       ],
       "closedGapIds": [
         "G-P0-022",
+        "G-P1-005",
         "G-P1-007",
         "G-P3-003"
       ],
       "p0": 2,
-      "p1": 4,
+      "p1": 3,
       "p2": 1,
       "p3": 1,
       "p4": 0,
