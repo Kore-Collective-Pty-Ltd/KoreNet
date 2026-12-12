@@ -10,7 +10,7 @@ RUN npm run build
 FROM node:20-alpine AS runtime
 LABEL org.opencontainers.image.source="https://github.com/korenet/korenet"
 LABEL org.opencontainers.image.description="KoreNet MCP Sovereign Signing Server (quantum-resistant hybrid signing)"
-RUN addgroup -S mcpgroup && adduser -S mcpuser -G mcpgroup
+RUN apk add --no-cache openssl && addgroup -S mcpgroup && adduser -S mcpuser -G mcpgroup
 WORKDIR /app
 COPY package*.json ./
 RUN npm install --omit=dev --ignore-scripts && npm cache clean --force
