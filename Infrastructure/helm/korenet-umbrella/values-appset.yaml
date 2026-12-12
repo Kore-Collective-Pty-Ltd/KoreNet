@@ -4376,7 +4376,6 @@ credit-reconciler:
         key: KORENET_SQL_CONNECTION_STRING
   - name: AZURE_CLIENT_ID
     value: "6b76befb-f4aa-40b8-bf1a-b457d3dbb7f1"
-    valueFrom: *id004
 frontend-server:
   image:
     repository: korenetsacr.azurecr.io/korenet-api
@@ -8679,10 +8678,6 @@ ledger-dashboard:
     valueFrom: *id006
   - name: AZURE_CLIENT_ID
     value: "6e421e10-a0d3-4dc0-9cf1-77a3f56bef55"
-    valueFrom:
-      secretKeyRef:
-        name: korenet-secrets
-        key: MicrosoftGraph__TenantId
   - name: MicrosoftGraph__ClientId
     valueFrom:
       secretKeyRef:
