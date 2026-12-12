@@ -126,6 +126,20 @@ def sweep(pub: EventPublisher) -> int:
                 continue
             h = _hash(rep)
             if _last.get(key) != h:
+                try:
+                    import json as _json
+
+                    from . import blobsink
+
+                    sink = blobsink.shared_sink()
+                    if sink is not None:
+                        safe = "".join(c if c.isalnum() or c in "-_" else "_" for c in key)
+                        sink.append(
+                            f"evidence-vault/{safe}.jsonl",
+                            _json.dumps({"payment": payment, "evidence": ev}, default=str),
+                        )
+                except Exception:  # noqa: BLE001 — vaulting never blocks the sweep
+                    pass
                 prev_nostro = _last_nostro.get(key)
                 fv = _finality_vector(payment, ev, rep, key)
                 if pub.emit_transition(
