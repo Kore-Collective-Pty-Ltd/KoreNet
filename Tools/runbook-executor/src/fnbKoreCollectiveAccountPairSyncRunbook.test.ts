@@ -34,14 +34,14 @@ describe('FNB Kore Collective account pair sync runbook', () => {
     expect(result.exitCode).toBe(2);
   });
 
-  it('is retired fail-closed pending a reviewed KoreNetProd port', () => {
+  it('is a reviewed KoreNetProd (Azure SQL) port that fails closed', () => {
     const script = fs.readFileSync(
       path.resolve(process.cwd(), '../../Scripts/rb_fnb_kore_collective_account_pair_sync_001.py'),
       'utf8',
     );
-    expect(script).toContain('raise RuntimeError(');
-    expect(script).toContain('RETIRED: PostgreSQL-era tool');
-    expect(script).toContain('KoreNetProd (Azure SQL) is authoritative');
+    expect(script).toContain('from _sql_env import connect as _sql_connect');
+    expect(script).toContain('PostgreSQL is retired');
+    expect(script).toContain('def fail(');
     expect(script).toContain(`RUNBOOK_ID = "${FNB_KORE_COLLECTIVE_ACCOUNT_PAIR_SYNC_RUNBOOK_ID}"`);
     expect(script).toContain('PAIRING_ID = "PAIR-FNB-KC-63193789155"');
     expect(script).not.toContain('psycopg2');
