@@ -61,6 +61,10 @@ modules:
     enabled: true
     name: emperor-satoshi
     image: emperor-satoshi
+    dropEnv:
+      - FABRIC_DB_PROVIDER
+      - KORE_DB_PROVIDER
+    fabricDbKey: fabric-pg-connection-string
     digest: sha256:38d3a11c9508f61ab425fffa6977a27e80a0054d86cc6f91d052e4dcf62ac331
     port: 8080
     ingressHost: emperor-satoshi.korenet.cloud
