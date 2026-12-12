@@ -29,7 +29,7 @@ spec:
         fsGroup: 1000
       containers:
         - name: stp-module
-          image: korenetsacr.azurecr.io/stp-module:8.2.1@sha256:da5652fdbd080860b89b39f7c30a6c4ccd55dd57132d502b20cdfffe1a7963c4
+          image: korenetsacr.azurecr.io/stp-module:8.4.3@sha256:08193ce4aa149d4da5d779ad5151d09ad43492f7eb66a8b600b545773af07b45
           imagePullPolicy: Always
           ports:
             - containerPort: 8080
@@ -86,7 +86,7 @@ spec:
               valueFrom:
                 secretKeyRef:
                   name: korenet-secrets
-                  key: UNIVERSAL_LICK_HMAC_KEY
+                  key: KORE_LICK_HMAC_KEY
             # Fleet service JWT — scoped-endpoint auth to the korenet-api
             # monolith (compliance engine, vault, treasury). HS256 minted
             # in-pod, 300s lifetime, never persisted.

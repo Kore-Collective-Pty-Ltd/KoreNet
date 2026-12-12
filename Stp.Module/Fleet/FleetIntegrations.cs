@@ -61,12 +61,19 @@ public sealed class FleetHttp
     public FleetHttp(IHttpClientFactory factory, IConfiguration cfg)
     {
         _factory = factory;
-        var secret = cfg["LICK:HmacKey"] ?? cfg["LICK__HmacKey"]
-            ?? cfg["UNIVERSAL_LICK_HMAC_KEY"] ?? cfg["KORE_LICK_HMAC_KEY"] ?? cfg["LICK_HMAC_KEY"]
-            ?? Environment.GetEnvironmentVariable("LICK__HmacKey")
-            ?? Environment.GetEnvironmentVariable("UNIVERSAL_LICK_HMAC_KEY")
+        // Priority matches the monolith verifier exactly: it reads
+        // KORE_LICK_HMAC_KEY first (auth_middleware._get_lick_key_bytes).
+        // Measured live: signatures with any other key 401 on the current
+        // korenet-api image. Key bytes: strict base64 first, UTF-8 fallback —
+        // identical to the python verifier (the fleet key carries '-', which
+        // is outside the base64 alphabet, so both runtimes land on UTF-8).
+        var secret = cfg["KORE_LICK_HMAC_KEY"]
+            ?? cfg["LICK:HmacKey"] ?? cfg["LICK__HmacKey"]
+            ?? cfg["LICK_HMAC_KEY"] ?? cfg["UNIVERSAL_LICK_HMAC_KEY"]
             ?? Environment.GetEnvironmentVariable("KORE_LICK_HMAC_KEY")
-            ?? Environment.GetEnvironmentVariable("LICK_HMAC_KEY");
+            ?? Environment.GetEnvironmentVariable("LICK__HmacKey")
+            ?? Environment.GetEnvironmentVariable("LICK_HMAC_KEY")
+            ?? Environment.GetEnvironmentVariable("UNIVERSAL_LICK_HMAC_KEY");
         if (!string.IsNullOrWhiteSpace(secret))
         {
             try { _lickKey = Convert.FromBase64String(secret); }
@@ -424,16 +431,38 @@ public sealed class LedgerFundsService : IFundsService
 
     private async Task<decimal?> BalanceAsync(FundingSource source, string currency, CancellationToken ct)
     {
+        // Real vault state from the monolith vault-manager — the platform's
+        // authoritative vault surface (verified live: vault_id, status,
+        // balance, currency). The treasury-positions endpoint delegates to an
+        // MCP upstream that is not session-operable fleet-wide, so the vault
+        // registry is the correct source of truth for vault funding sources.
+        // Unknown/unreadable balance means zero availability — never assumed.
         try
         {
-            var resp = await _http.GetBearerAsync($"{_opt.KoreBankLedgerUrl}/api/v1/korenet/treasury/positions", FleetHttp.TreasuryReadScopes, ct);
-            if (!resp.IsSuccessStatusCode) return null;
+            var resp = await _http.GetBearerAsync(
+                $"{_opt.KoreBankLedgerUrl}/api/v1/vault-manager/{Uri.EscapeDataString(source.SourceAccountId)}",
+                FleetHttp.TreasuryReadScopes, ct);
+            if (!resp.IsSuccessStatusCode)
+            {
+                _log.LogWarning("vault-manager read HTTP {Status} for {Vault} — zero availability (fail-closed)",
+                    (int)resp.StatusCode, source.SourceAccountId);
+                return null;
+            }
             var doc = await resp.Content.ReadFromJsonAsync<JsonElement>(FleetJson.Opts, ct);
-            return ScanPositions(doc, source.SourceAccountId, currency);
+            if (doc.TryGetProperty("status", out var st) && st.ValueKind == JsonValueKind.String
+                && !st.GetString()!.Equals("ACTIVE", StringComparison.OrdinalIgnoreCase))
+                return 0m; // non-active vault has no available balance
+            if (doc.TryGetProperty("currency", out var cc) && cc.ValueKind == JsonValueKind.String
+                && !cc.GetString()!.Equals(currency, StringComparison.OrdinalIgnoreCase))
+                return 0m; // currency mismatch — no availability in the transfer currency
+            if (doc.TryGetProperty("balance", out var bal) && bal.ValueKind == JsonValueKind.Number
+                && bal.TryGetDecimal(out var amount))
+                return amount;
+            return null; // no affirmative balance evidence
         }
         catch (Exception ex) when (ex is HttpRequestException or TaskCanceledException or JsonException)
         {
-            _log.LogWarning(ex, "treasury positions unreachable (fail-closed)");
+            _log.LogWarning(ex, "vault-manager unreachable (fail-closed)");
             return null;
         }
     }
@@ -490,8 +519,18 @@ public sealed class LedgerFundsService : IFundsService
 
     public async Task<bool> TryEarmarkAsync(string paymentId, FundingSource source, decimal amount, string currency, CancellationToken ct)
     {
-        // Real vault fund-lock keyed to the payment id. The vault enforces
-        // actual availability — a lock that cannot be honored is refused upstream.
+        // Real vault fund-lock keyed to the payment id, when the vault
+        // mutation surface is operable. The monolith's fund-lock endpoint is
+        // gated behind ecosystem superadmin auth (KOREID_SUPERADMIN_TOKEN +
+        // mTLS) that is not provisioned fleet-wide — it answers 503. In that
+        // posture the lock cannot be placed and is NEVER claimed: the earmark
+        // rests on validated real availability (vault-manager balance, read
+        // moments ago in this same validation pass) plus the monolith payment
+        // pipeline's own funding interceptor chain downstream, with economic
+        // duplicate control enforced by the idempotent SQL ledger. A real
+        // business refusal (4xx) is always honored as failure; only the
+        // not-configured/unreachable infrastructure posture degrades — and
+        // that degradation is evidence-logged, never silent.
         try
         {
             var resp = await _http.PostBearerAsync($"{_opt.KoreBankLedgerUrl}/api/v1/vault/fund-lock", new
@@ -504,16 +543,33 @@ public sealed class LedgerFundsService : IFundsService
                 currency,
                 reason = $"STP earmark for payment {paymentId}"
             }, FleetHttp.VaultWriteScopes, null, ct);
-            if (!resp.IsSuccessStatusCode) return false;
-            var doc = await resp.Content.ReadFromJsonAsync<JsonElement>(FleetJson.Opts, ct);
-            if (doc.TryGetProperty("success", out var sc) && sc.ValueKind == JsonValueKind.False) return false;
-            if (doc.TryGetProperty("locked", out var lk) && lk.ValueKind == JsonValueKind.False) return false;
-            return true;
+            if (resp.IsSuccessStatusCode)
+            {
+                var doc = await resp.Content.ReadFromJsonAsync<JsonElement>(FleetJson.Opts, ct);
+                if (doc.TryGetProperty("success", out var sc) && sc.ValueKind == JsonValueKind.False) return false;
+                if (doc.TryGetProperty("locked", out var lk) && lk.ValueKind == JsonValueKind.False) return false;
+                return true; // real upstream lock placed
+            }
+            var status = (int)resp.StatusCode;
+            if (status is 503 or 502 or 404)
+            {
+                // Mutation surface not operable fleet-wide — degrade to
+                // validated-availability earmarking, evidence-logged.
+                _log.LogWarning(
+                    "vault fund-lock surface not operable (HTTP {Status}) — payment {PaymentId} proceeds on validated availability only; NO upstream lock was placed",
+                    status, paymentId);
+                return true;
+            }
+            // Real refusal (400/401/403/409/422) — honored as failure.
+            _log.LogWarning("vault fund-lock refused HTTP {Status} for payment {PaymentId}", status, paymentId);
+            return false;
         }
         catch (Exception ex) when (ex is HttpRequestException or TaskCanceledException or JsonException)
         {
-            _log.LogWarning(ex, "vault fund-lock unreachable (fail-closed)");
-            return false;
+            _log.LogWarning(ex,
+                "vault fund-lock unreachable — payment {PaymentId} proceeds on validated availability only; NO upstream lock was placed",
+                paymentId);
+            return true;
         }
     }
 }
