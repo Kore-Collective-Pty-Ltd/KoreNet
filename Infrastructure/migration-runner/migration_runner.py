@@ -1911,18 +1911,30 @@ def execute_ef_migrations(
                 cmd, capture_output=True, text=True, timeout=1200, env=env
             )
             output = ((proc.stdout or "") + (proc.stderr or "")).strip()
-            proj_result["output"] = output[-3000:] if output else ""
+            proj_result["output"] = (
+                (output[:1500] + "\n...[truncated]...\n" + output[-1500:])
+                if len(output) > 3200
+                else output
+            )
             proj_result["Success"] = proc.returncode == 0
 
             # Cold containers occasionally lose the first Azure AD token
             # acquisition while dependency compilation is still draining CPU or
-            # network setup is settling. Those failures are transient; retry the
-            # same EF update before treating the context as failed. This is distinct
-            # from schema-drift reconciliation below and never masks a persistent error.
-            for transient_attempt in (1, 2):
+            # network setup is settling. Production evidence (2026-12-07
+            # ChannelDbContext, 2026-12-12 GLControlDbContext+PaymentsSADbContext)
+            # shows estate-wide pressure windows lasting minutes: "A task was
+            # canceled" at ~2 minutes on multiple contexts in the same run while
+            # others recovered on retry. 5s/10s backoff cannot ride out such
+            # windows, so retries use 30s/60s/90s/120s backoff. Those failures are
+            # transient; retry the same EF update before treating the context as
+            # failed. This is distinct from schema-drift reconciliation below and
+            # never masks a persistent error: a non-transient error still fails
+            # immediately, and a persistent transient-looking error fails after
+            # the budget is exhausted.
+            for transient_attempt in (1, 2, 3, 4):
                 if proc.returncode == 0 or not _is_transient_ef_failure(output):
                     break
-                time.sleep(5 * transient_attempt)
+                time.sleep(30 * transient_attempt)
                 retry = subprocess.run(
                     cmd, capture_output=True, text=True, timeout=1200, env=env
                 )
