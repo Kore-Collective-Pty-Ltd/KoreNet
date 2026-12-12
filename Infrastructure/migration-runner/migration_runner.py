@@ -343,6 +343,10 @@ SQL_SOURCES_DEFERRED: Dict[str, str] = {
     "services/payment-confirmation-fabric/pcf/migrations": "T-SQL service schema (pcf.StateRecords/StateHistory) owned by payment-confirmation-fabric deployment",
     "services/tier-one-trading/migrations": "T-SQL (001_workspace_sqlserver.sql) - SQL Server service schema owned by tier-one-trading deployment",
     "src/KoreNet.Ksscp/Persistence/Migrations": "T-SQL service schema (ksscp.Registry/RegistryHistory, Latin1_General_100_BIN2 collation) owned by KoreNet.Ksscp",
+    # Retired PostgreSQL deployment trees are evidence/history only. They are
+    # not live SQL Server schema sources and must not fail the coverage gate.
+    "retired/pg-deploy-db-migrations/migrations": "retired PostgreSQL deployment migrations retained for provenance only; excluded from SQL Server bulk execution",
+    "retired/pg-deploy-db-postgres/postgres/migrations": "retired PostgreSQL deployment migrations retained for provenance only; excluded from SQL Server bulk execution",
 }
 
 
