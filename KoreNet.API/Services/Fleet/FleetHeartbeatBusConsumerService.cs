@@ -4,6 +4,8 @@ using System.Threading;
 using System.Threading.Tasks;
 using Azure.Identity;
 using Azure.Messaging.ServiceBus;
+using Common.Fabric.Security;
+using KoreNet.API.Auth;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
 
@@ -34,6 +36,7 @@ namespace KoreNet.API.Services.Fleet
         private readonly FleetHeartbeatBusConsumerOptions _options;
         private readonly IFleetRegistry _registry;
         private readonly IFleetHeartbeatStore _store;
+        private readonly IFleetAgentLickKeyProvider _agentLickKeys;
         private readonly ILogger<FleetHeartbeatBusConsumerService> _logger;
 
         private ServiceBusClient? _client;
@@ -43,11 +46,13 @@ namespace KoreNet.API.Services.Fleet
             FleetHeartbeatBusConsumerOptions options,
             IFleetRegistry registry,
             IFleetHeartbeatStore store,
+            IFleetAgentLickKeyProvider agentLickKeys,
             ILogger<FleetHeartbeatBusConsumerService> logger)
         {
             _options  = options;
             _registry = registry;
             _store    = store;
+            _agentLickKeys = agentLickKeys;
             _logger   = logger;
         }
 
@@ -209,6 +214,23 @@ namespace KoreNet.API.Services.Fleet
                 }
             }
 
+            // Non-synthetic bus heartbeats count as agent-reported liveness, so
+            // they must carry the same per-agent LICK attestation as the HTTP
+            // ingress path. Synthetic roster sweeps remain explicitly accepted
+            // for contrast/activity, but can never be promoted to self-reports.
+            if (envelope.Synthetic is not { Length: > 0 })
+            {
+                var validSignature = await VerifyBusLickSignatureAsync(envelope, canonicalAgentId, args.CancellationToken);
+                if (!validSignature)
+                {
+                    _logger.LogWarning(
+                        "Fleet heartbeat bus consumer: dropping unsigned or invalidly signed self-report agentId={AgentId} MessageId={MessageId}",
+                        envelope.AgentId, args.Message.MessageId);
+                    await args.CompleteMessageAsync(args.Message, args.CancellationToken);
+                    return;
+                }
+            }
+
             try
             {
                 // Always record under the canonical registry AgentId (UUID) so the heartbeat
@@ -240,6 +262,36 @@ namespace KoreNet.API.Services.Fleet
                     canonicalAgentId);
                 await args.AbandonMessageAsync(args.Message, cancellationToken: args.CancellationToken);
             }
+        }
+
+
+        private async Task<bool> VerifyBusLickSignatureAsync(
+            FleetHeartbeatEnvelope envelope,
+            string canonicalAgentId,
+            CancellationToken ct)
+        {
+            if (string.IsNullOrWhiteSpace(envelope.LickSignature) ||
+                string.IsNullOrWhiteSpace(envelope.LickTimestamp) ||
+                string.IsNullOrWhiteSpace(envelope.LickAgent) ||
+                !string.Equals(envelope.LickAgent, envelope.AgentId, StringComparison.OrdinalIgnoreCase) ||
+                !long.TryParse(envelope.LickTimestamp, out var ts))
+            {
+                return false;
+            }
+
+            var skewSeconds = 120;
+            var delta = Math.Abs(DateTimeOffset.UtcNow.ToUnixTimeSeconds() - ts);
+            if (delta > skewSeconds)
+                return false;
+
+            var key = await _agentLickKeys.TryGetKeyAsync(canonicalAgentId, ct);
+            if (key is null)
+                return false;
+
+            // Bus envelopes sign the registry identity as the canonical input;
+            // LickHmac appends the timestamp separator exactly as on HTTP.
+            var expected = LickHmac.ComputeHexHmac(envelope.AgentId, envelope.LickTimestamp, key);
+            return LickHmac.EqualsSig(expected, envelope.LickSignature);
         }
 
         /// <summary>

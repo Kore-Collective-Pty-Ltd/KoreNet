@@ -1631,6 +1631,7 @@ builder.Services.AddHttpClient("github", client =>
     client.Timeout = TimeSpan.FromSeconds(30);
 });
 builder.Services.AddSingleton<KoreNet.API.Services.Fleet.IFleetRegistry, KoreNet.API.Services.Fleet.JsonFleetRegistry>();
+builder.Services.AddSingleton<KoreNet.API.Auth.IFleetAgentLickKeyProvider, KoreNet.API.Auth.FleetAgentLickKeyProvider>();
 // Fleet heartbeat store is config-selectable. Redis is the production default
 // because heartbeat POSTs are connection-pinned per pod and an in-memory store
 // diverges between replicas; in-memory remains available only as an explicit
