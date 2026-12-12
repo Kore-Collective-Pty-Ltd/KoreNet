@@ -109,4 +109,33 @@ internal static class EscrowTruthGuards
 
         return await DecisionLedger.AuthorizeAdvancementAsync(paymentId, scope, action, ct);
     }
+
+    /// <summary>
+    /// Durable internal-outcome decision + advancement check before the
+    /// escrow may advance to REFUNDED. Mirrors <see cref="AuthorizeReleaseAsync"/>
+    /// under the EscrowRefund scope — the refund credit back to the payer is
+    /// an internal credit, never beneficiary-credit evidence.
+    /// </summary>
+    public static async Task<AdvancementVerdict> AuthorizeRefundAsync(
+        string paymentId,
+        string evidenceRef,
+        string refunderId,
+        CancellationToken ct)
+    {
+        var scope = "EscrowRefund";
+        var action = "MARK_REFUNDED";
+
+        await DecisionLedger.DecideAsync(new InternalOutcomeDecisionRequest(
+            PaymentId: paymentId,
+            Scope: scope,
+            ProposedOutcome: ProposedInternalOutcome.InternallyCredited,
+            CandidateAuthorities: new[] { "ESCROW-MODULE" },
+            RuleId: PaymentTruthControls.RuleId,
+            RuleVersion: PaymentTruthControls.RuleVersion,
+            EvidenceRef: evidenceRef,
+            Decider: "Escrow.Module.EscrowService",
+            NextAuthorisedAction: action), ct);
+
+        return await DecisionLedger.AuthorizeAdvancementAsync(paymentId, scope, action, ct);
+    }
 }
