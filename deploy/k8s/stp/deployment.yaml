@@ -29,7 +29,7 @@ spec:
         fsGroup: 1000
       containers:
         - name: stp-module
-          image: korenetsacr.azurecr.io/stp-module:8.4.3@sha256:f84077feb27d01e4c78b663cc60fe8121a5257898f97f9597f815af124ad23d6
+          image: korenetsacr.azurecr.io/stp-module:8.4.4@sha256:718b1dbb9628af9c4fd7ba3ec5277d235229b7b4506a6ac56b5aba981968f7cc
           imagePullPolicy: Always
           ports:
             - containerPort: 8080
