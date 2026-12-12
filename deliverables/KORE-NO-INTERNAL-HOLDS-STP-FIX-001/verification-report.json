@@ -50,8 +50,8 @@
     "DLT_UNKNOWN_OUTCOME": "PASS (unit — resolves via tx-hash query)",
     "RECONCILIATION_MISMATCH": "PASS (unit)",
     "EVENTBUS_REPLAY": "PASS (unit — replay does not re-execute)",
-    "ROYAL_VAULT_FUNDING_EVIDENCE": "PENDING_OPERATOR_INPUT (RB-ROYAL-VAULT-CARD-FUNDING-001)",
-    "CARDS_VAULT_CURRENCY_DECISION": "PENDING_OPERATOR_INPUT (RB-KORE-ID-CARDS-VAULT-MINT-001)",
+    "ROYAL_VAULT_FUNDING_EVIDENCE": "INPUTS_RECORDED_20261212 — 10B USD, source GENESIS_CERTIFICATE_X3 (verification at runbook execution; RB-ROYAL-VAULT-CARD-FUNDING-001)",
+    "CARDS_VAULT_CURRENCY_DECISION": "PASS_RECORDED_20261212 — USD (RB-KORE-ID-CARDS-VAULT-MINT-001)",
     "CARD_EXTERNAL_EVIDENCE": "PENDING_EXTERNAL_DOCUMENTS (RB-CARD-EXTERNAL-EVIDENCE-INTAKE-001)",
     "AKS_RUNTIME_READONLY_PIM": "PENDING_PIM_APPROVER (RB-AKS-RUNTIME-READONLY-PIM-001; interim read-only kubectl observation used)"
   },
@@ -75,9 +75,9 @@
     "duplicateEconomicTransfers": { "value": 0, "verified": true, "method": "concurrency test + live idempotent replay" },
     "unexplainedReconciliationVariance": { "value": 0, "verified": true, "method": "reconciliation engine enforces zero before FINAL" },
     "blindRetriesAfterUnknownOutcome": { "value": 0, "verified": true, "method": "RECONCILING resolves via evidence queries only" },
-    "externalPrerequisitesSatisfied": { "value": false, "verified": false, "method": "operator inputs outstanding — NOT claimed" },
-    "royalVaultFundingEvidencePass": { "value": false, "verified": false },
-    "cardsVaultCurrencyDecisionPass": { "value": false, "verified": false },
+    "externalPrerequisitesSatisfied": { "value": false, "verified": false, "method": "partial — currency decision + funding amounts recorded; SoF verification, card external docs, PIM approver outstanding" },
+    "royalVaultFundingEvidencePass": { "value": false, "verified": false, "note": "amounts+SoF recorded; SoF verification requires runbook execution" },
+    "cardsVaultCurrencyDecisionPass": { "value": true, "verified": true, "method": "operator decision USD recorded 2026-12-12 in operator-inputs-20261212.json + proposal yaml" },
     "cardExternalEvidencePass": { "value": false, "verified": false },
     "aksReadOnlyPimPass": { "value": false, "verified": false },
     "finalRequiresMeasuredFinalityEvidence": { "value": true, "verified": true },
@@ -88,8 +88,8 @@
   },
 
   "outstandingOwnerActions": [
-    "RB-ROYAL-VAULT-CARD-FUNDING-001: supply OPERATOR_FUNDING_AMOUNTS + SOURCE_OF_FUNDS_EVIDENCE",
-    "RB-KORE-ID-CARDS-VAULT-MINT-001: supply OPERATOR_CURRENCY_DECISION",
+    "RB-ROYAL-VAULT-CARD-FUNDING-001: EXECUTION REMAINING — amounts (10B USD) + SoF (genesis cert x3) recorded; requires vaultId verification, balance verification, release authorization, cardProgramBinding, confirmation phrase + PNR preflight + human cross",
+    "RB-KORE-ID-CARDS-VAULT-MINT-001: EXECUTION REMAINING — currency USD recorded; mint itself is Tier-2 gated (confirmation phrase + PNR preflight + KoreID gate)",
     "RB-CARD-EXTERNAL-EVIDENCE-INTAKE-001: supply BIN/IIN sponsor agreement, network certification, processor connectivity pack, bank acceptance letter",
     "RB-AKS-RUNTIME-READONLY-PIM-001: nominate PIM_ELIGIBLE_APPROVER and approve read-only access"
   ],
