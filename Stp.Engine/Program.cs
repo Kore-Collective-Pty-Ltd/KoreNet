@@ -12,6 +12,8 @@ var builder = WebApplication.CreateBuilder(args);
 // ─── module composition ────────────────────────────────────────────────────
 builder.Services.AddHealthChecks();
 builder.Services.AddHttpClient();
+// Registered before AddStpModule so TryAddSingleton keeps the durable store.
+builder.Services.AddSingleton<IStpStore, SqlStpStore>();
 builder.Services.AddStpModule(builder.Configuration);
 
 // Ports — real durable implementations, no in-memory fallbacks.
