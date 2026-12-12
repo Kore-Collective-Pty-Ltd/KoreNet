@@ -1,5 +1,5 @@
 """uBank Limited - Infinity Engine service for SA domestic payments.
-Production-grade, fully integrated with KoreNet infrastructure.
+Formal scaffold placeholder — not bank readiness evidence.
 """
 from __future__ import annotations
 from korenet_infrastructure.services.scaffold_persistence import ScaffoldPersistedDict, ScaffoldPersistedRecords
@@ -20,11 +20,11 @@ def _seal(data: str) -> str:
 
 @dataclass
 class PaymentInfinityUbankEngineR301Record:
-    """Record for uBank Limited Infinity Engine."""
+    """Formal scaffold placeholder for Record for uBank Limited Infinity readiness — not operational readiness evidence."""
     record_id: str = field(default_factory=lambda: f"REC-{uuid.uuid4().hex[:12].upper()}")
     bank_name: str = "uBank Limited"
     service_type: str = "Infinity Engine"
-    status: str = "ACTIVE"
+    status: str = "SCAFFOLD_PLACEHOLDER"
     data: Dict[str, Any] = field(default_factory=dict)
     created_at: str = field(default_factory=_utcnow)
 
@@ -40,7 +40,10 @@ class PaymentInfinityUbankEngineR301Record:
 
 
 class PaymentInfinityUbankEngineR301:
-    """Production Infinity Engine for uBank Limited."""
+    """Formal scaffold placeholder for uBank Limited Infinity readiness — not operational readiness evidence."""
+
+    implementation_class = "scaffold-placeholder"
+    readiness_authority = "none"
 
     def __init__(self) -> None:
         self._records = ScaffoldPersistedRecords('payment_infinity_ubank_engine_r301', PaymentInfinityUbankEngineR301Record, id_field='record_id')
@@ -50,6 +53,15 @@ class PaymentInfinityUbankEngineR301:
 
     def _initialize(self) -> None:
         self._initialized = True
+
+    def validate_readiness(self, **_kwargs: Any) -> Dict[str, Any]:
+        return {
+            "ready": False,
+            "status": "INFINITY_BLOCKED",
+            "classification": "scaffold-placeholder",
+            "verification_pass_eligible": False,
+            "reason": "per-bank Infinity engine is a generated shell without bank-specific readiness wiring",
+        }
 
     def create(self, **kwargs: Any) -> PaymentInfinityUbankEngineR301Record:
         record = PaymentInfinityUbankEngineR301Record(data=kwargs)
@@ -66,12 +78,12 @@ class PaymentInfinityUbankEngineR301:
         return self._records.list_all()
 
     def get_dashboard(self) -> Dict[str, Any]:
-        return {
+        return {"implementation_class": self.implementation_class, "verification_pass_eligible": False, "readiness_authority": "none", 
             "service": "PaymentInfinityUbankEngineR301",
             "service_id": self._service_id,
             "bank": "uBank Limited",
             "service_type": "Infinity Engine",
             "initialized": self._initialized,
             "total_records": len(self._records),
-            "status": "ACTIVE",
+            "status": "SCAFFOLD_PLACEHOLDER",
         }
