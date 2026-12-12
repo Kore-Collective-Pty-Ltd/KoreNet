@@ -22,7 +22,7 @@ namespace KoreNet.API.Services
         private readonly bool _isConfigured;
 
         // Azure Service Bus configuration
-        private const string ServiceBusNamespace = "korenet-servicebus.servicebus.windows.net";
+        private const string ServiceBusNamespace = "korenet-sbus-alias.servicebus.windows.net";
         private const string QueueName = "pdf-generation";
 
         public ServiceBusPdfJobQueue(ILogger<ServiceBusPdfJobQueue>? logger = null)
