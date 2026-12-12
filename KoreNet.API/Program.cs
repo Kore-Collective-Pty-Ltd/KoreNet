@@ -1631,7 +1631,36 @@ builder.Services.AddHttpClient("github", client =>
     client.Timeout = TimeSpan.FromSeconds(30);
 });
 builder.Services.AddSingleton<KoreNet.API.Services.Fleet.IFleetRegistry, KoreNet.API.Services.Fleet.JsonFleetRegistry>();
-builder.Services.AddSingleton<KoreNet.API.Services.Fleet.IFleetHeartbeatStore, KoreNet.API.Services.Fleet.FleetHeartbeatStore>();
+// Fleet heartbeat store is config-selectable. Redis is the production default
+// because heartbeat POSTs are connection-pinned per pod and an in-memory store
+// diverges between replicas; in-memory remains available only as an explicit
+// non-production/test override. Unknown values fail closed at startup.
+var heartbeatStoreProvider = builder.Configuration["Fleet:HeartbeatStore:Provider"] ?? "redis";
+if (string.Equals(heartbeatStoreProvider, "in-memory", StringComparison.OrdinalIgnoreCase))
+{
+    builder.Services.AddSingleton<KoreNet.API.Services.Fleet.IFleetHeartbeatStore, KoreNet.API.Services.Fleet.FleetHeartbeatStore>();
+}
+else if (string.Equals(heartbeatStoreProvider, "redis", StringComparison.OrdinalIgnoreCase)
+    || string.Equals(heartbeatStoreProvider, "auto", StringComparison.OrdinalIgnoreCase))
+{
+    if (string.IsNullOrWhiteSpace(redisCs))
+    {
+        if (string.Equals(heartbeatStoreProvider, "redis", StringComparison.OrdinalIgnoreCase))
+            throw new InvalidOperationException("Fleet:HeartbeatStore:Provider=redis requires a managed Redis connection.");
+        builder.Services.AddSingleton<KoreNet.API.Services.Fleet.IFleetHeartbeatStore, KoreNet.API.Services.Fleet.FleetHeartbeatStore>();
+    }
+    else
+    {
+        builder.Services.AddSingleton<StackExchange.Redis.IConnectionMultiplexer>(
+            _ => StackExchange.Redis.ConnectionMultiplexer.Connect(redisCs));
+        builder.Services.AddSingleton<KoreNet.API.Services.Fleet.IFleetHeartbeatStore, KoreNet.API.Services.Fleet.RedisFleetHeartbeatStore>();
+    }
+}
+else
+{
+    throw new InvalidOperationException(
+        $"Unsupported Fleet:HeartbeatStore:Provider '{heartbeatStoreProvider}'. Use 'redis', 'auto', or 'in-memory'.");
+}
 builder.Services.AddSingleton<KoreNet.API.Services.Fleet.IFabricFleetRouteStore, KoreNet.API.Services.Fleet.FabricFleetRouteStore>();
 builder.Services.AddSingleton<KoreNet.API.Services.Gateway.IFabricTransactionStoreQueryService, KoreNet.API.Services.Gateway.FabricTransactionStoreQueryService>();
 builder.Services.AddSingleton<KoreNet.API.Services.Fleet.IFleetCommunicationHealthService, KoreNet.API.Services.Fleet.FleetCommunicationHealthService>();
