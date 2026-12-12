@@ -63,3 +63,24 @@ def test_config_fails_closed_without_agent_identity_or_auth():
         assert "AGENT_ID" in str(exc)
     else:
         raise AssertionError("missing agent identity must fail closed")
+
+
+def test_environment_prefers_dedicated_and_bond_heartbeat_bus_wiring():
+    cfg = AgentHeartbeatConfig.from_environment(
+        {
+            "FLEET_AGENT_ID": "agent-test",
+            "FLEET_HEARTBEAT_SERVICEBUS_CONNECTION_STRING": "Endpoint=sb://dedicated.example/;SharedAccessKeyName=x;SharedAccessKey=y",
+            "AZURE_SERVICEBUS_BOND_CONNECTION_STRING": "Endpoint=sb://bond.example/;SharedAccessKeyName=x;SharedAccessKey=y",
+            "SERVICEBUS_CONNECTION_STRING": "Endpoint=sb://legacy.example/;SharedAccessKeyName=x;SharedAccessKey=y",
+        }
+    )
+    assert "dedicated.example" in cfg.servicebus_connection_string
+
+    cfg = AgentHeartbeatConfig.from_environment(
+        {
+            "FLEET_AGENT_ID": "agent-test",
+            "AZURE_SERVICEBUS_BOND_CONNECTION_STRING": "Endpoint=sb://bond.example/;SharedAccessKeyName=x;SharedAccessKey=y",
+            "SERVICEBUS_CONNECTION_STRING": "Endpoint=sb://legacy.example/;SharedAccessKeyName=x;SharedAccessKey=y",
+        }
+    )
+    assert "bond.example" in cfg.servicebus_connection_string
