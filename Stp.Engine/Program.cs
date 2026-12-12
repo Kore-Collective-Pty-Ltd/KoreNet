@@ -12,24 +12,15 @@ var builder = WebApplication.CreateBuilder(args);
 // ─── module composition ────────────────────────────────────────────────────
 builder.Services.AddHealthChecks();
 builder.Services.AddHttpClient();
-// Registered before AddStpModule so TryAddSingleton keeps the durable store.
-builder.Services.AddSingleton<IStpStore, SqlStpStore>();
-builder.Services.AddStpModule(builder.Configuration);
+// Fleet engine — SQL persistence (durable across restarts), certified real
+// rail clients in the adapter dispatch seam, real KoreID/ledger/watchlist
+// host integrations. No reference implementations, no stubs.
+builder.Services.AddStpFleetEngine(builder.Configuration);
 
-// Ports — real durable implementations, no in-memory fallbacks.
-builder.Services.AddSingleton<SqlKoreLedger>();
-builder.Services.AddSingleton<IKoreLedger>(sp => sp.GetRequiredService<SqlKoreLedger>());
-builder.Services.AddSingleton<IKoreLedgerWriter>(sp => sp.GetRequiredService<SqlKoreLedger>());
-builder.Services.AddSingleton<IFundsService, SqlFundsService>();
-builder.Services.AddSingleton<IBeneficiaryRegistry, SqlBeneficiaryRegistry>();
-builder.Services.AddSingleton<IComplianceScreener, SqlComplianceScreener>();
-
-// Mandatory controls — pass or deterministic refuse, never a hold.
-builder.Services.AddSingleton<IStpControl, CanonicalShapeControl>();
-builder.Services.AddSingleton<IStpControl, BeneficiaryControl>();
-builder.Services.AddSingleton<IStpControl, DestinationControl>();
-builder.Services.AddSingleton<IStpControl, FundsControl>();
-builder.Services.AddSingleton<IStpControl, ComplianceControl>();
+// Admin-surface concrete stores — the /api/v1/admin upserts write through
+// these; the fleet interfaces above stay bound to the Fleet* implementations.
+builder.Services.AddSingleton<SqlBeneficiaryRegistry>();
+builder.Services.AddSingleton<SqlComplianceScreener>();
 
 // Event publishing — real Azure Service Bus.
 builder.Services.AddSingleton<IMessageSerializer, JsonMessageSerializer>();
