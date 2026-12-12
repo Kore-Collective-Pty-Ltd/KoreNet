@@ -105,11 +105,14 @@ namespace MSTeamsNotification.Module.Services
             var fleetFolders = LoadFleetFolders();
             var multiBotAuth = _botAuthentication as MultiBotAuthentication;
             var eligibleBots = 0;
+            var distinctAppIds = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
 
             foreach (var bot in bots)
             {
                 var appId = bot["AppId"];
                 if (string.IsNullOrWhiteSpace(appId))
+                    continue;
+                if (!distinctAppIds.Add(appId))
                     continue;
 
                 // The multi-bot Teams host is the actual runtime for these
@@ -195,7 +198,7 @@ namespace MSTeamsNotification.Module.Services
 
             _logger.LogInformation(
                 "Fleet self-heartbeats reported by multi-bot runtime: http={HttpReported}/{Total} bus={BusReported}/{Total} configured={Configured}",
-                httpReported, eligibleBots, busReported, eligibleBots, bots.Count);
+                httpReported, eligibleBots, busReported, eligibleBots, distinctAppIds.Count);
         }
 
         private IReadOnlyDictionary<string, string> LoadFleetFolders()
