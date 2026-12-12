@@ -573,6 +573,11 @@ korenation:
     tag: "77.7.7"
 banking:
   enabled: true
+banking-module:
+  # Rendered exclusively by fleet-persona-modules (where live state and all
+  # other persona modules reside); the dedicated subchart double-renders the
+  # same Deployment/Service and poisons every ArgoCD sync assessment.
+  enabled: false
 koreiso20022-module:
   enabled: true
   image:
