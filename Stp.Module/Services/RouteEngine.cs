@@ -91,6 +91,10 @@ public sealed class RouteEngine
 
             attempted = true;
             await recordRouteAttempt(route.Rail, route.Provider);
+            // In-memory attempt evidence — the persistence callback above
+            // records to SQL but does not touch the transfer object; the
+            // engine owns the in-memory mirror used for outcome annotation.
+            transfer.RouteAttempts.Add(new RouteAttempt { Rail = route.Rail, Provider = route.Provider });
 
             AdapterSubmissionResult submission;
             try
