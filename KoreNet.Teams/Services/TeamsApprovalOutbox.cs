@@ -1,4 +1,5 @@
 using System.Text.Json;
+using Fabric.Data.Data;
 using Fabric.Data.Entities.Teams;
 using Azure.Identity;
 using Azure.Messaging.ServiceBus;
@@ -26,12 +27,17 @@ public sealed class TeamsApprovalNotificationSink : ITeamsApprovalNotificationSi
 
     public TeamsApprovalNotificationSink(IConfiguration configuration, IHttpClientFactory http)
     {
-        var connectionString = configuration["Teams:ApprovalNotifications:ConnectionString"]
-            ?? configuration["MessageBus:ServiceBusConnectionString"]
-            ?? configuration["SERVICEBUS_CONNECTION_STRING"];
-        var namespaceFqdn = configuration["Teams:ApprovalNotifications:ServiceBusNamespace"]
-            ?? configuration["SERVICE_BUS_NAMESPACE_FQDN"]
-            ?? configuration["MessageBus:Namespace"];
+        var connectionString = FirstConfiguredValue(configuration,
+            "Teams:ApprovalNotifications:ConnectionString",
+            "MessageBus:ServiceBusConnectionString",
+            "SERVICEBUS_CONNECTION_STRING",
+            "AZURE_SERVICEBUS_CONNECTION_STRING",
+            "SERVICE_BUS_CONNECTION_STRING");
+        var namespaceFqdn = FirstConfiguredValue(configuration,
+            "Teams:ApprovalNotifications:ServiceBusNamespace",
+            "SERVICE_BUS_NAMESPACE_FQDN",
+            "MessageBus:NamespaceFqdn",
+            "MessageBus:Namespace");
         var webhook = configuration["Teams:ApprovalNotifications:WebhookUrl"] ?? configuration["TEAMS_WEBHOOK_URL"];
         var options = new ServiceBusClientOptions
         {
@@ -50,6 +56,25 @@ public sealed class TeamsApprovalNotificationSink : ITeamsApprovalNotificationSi
         _http = http;
         _sender = _bus.CreateSender("korenet-infrastructure-events");
         _errors = _bus.CreateSender("korenet-infrastructure-errors");
+    }
+
+    private static string? FirstConfiguredValue(IConfiguration configuration, params string[] keys)
+    {
+        foreach (var key in keys)
+        {
+            var value = configuration[key];
+            if (!string.IsNullOrWhiteSpace(value) && !IsUnresolvedPlaceholder(value))
+                return value;
+        }
+
+        return null;
+    }
+
+    private static bool IsUnresolvedPlaceholder(string value)
+    {
+        var trimmed = value.Trim();
+        return trimmed.StartsWith("${", StringComparison.Ordinal)
+            || trimmed.StartsWith("#{", StringComparison.Ordinal);
     }
 
     public Task SendBusAsync(TeamsApprovalOutboxEntry entry, CancellationToken cancellationToken) =>
@@ -83,7 +108,7 @@ public sealed class TeamsApprovalNotificationSink : ITeamsApprovalNotificationSi
     }
 }
 
-public sealed class TeamsApprovalOutboxDispatcher(TeamsApprovalDbContext database,
+public sealed class TeamsApprovalOutboxDispatcher(FabricDbContext database,
     ITeamsApprovalNotificationSink sink, ILogger<TeamsApprovalOutboxDispatcher> logger)
 {
     public async Task<bool> DispatchOneAsync(CancellationToken cancellationToken)
@@ -94,7 +119,7 @@ public sealed class TeamsApprovalOutboxDispatcher(TeamsApprovalDbContext databas
         // SQL Server cannot use a filtered index for an OR predicate, so each pending flag
         // is seeked separately (IX_teams_approval_outbox_{bus,teams}_pending) without update
         // locks; only the earliest due row of the two is then claimed with UPDLOCK.
-        var entries = await database.Outbox.FromSqlRaw(isSqlServer ? """
+        var entries = await database.TeamsApprovalOutbox.FromSqlRaw(isSqlServer ? """
             WITH pick AS (
                 SELECT TOP 1 id FROM (
                     SELECT * FROM (
