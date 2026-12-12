@@ -90,6 +90,8 @@ namespace KoreNet.API.Auth
                 try { return Convert.FromHexString(value[2..]); }
                 catch { /* fall through to other encodings */ }
             }
+            if (value.Length == 64 && value.All(Uri.IsHexDigit))
+                return Convert.FromHexString(value);
             try
             {
                 var decoded = Convert.FromBase64String(value);
