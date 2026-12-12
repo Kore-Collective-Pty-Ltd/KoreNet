@@ -61,6 +61,8 @@ class AgentHeartbeatConfig:
     verify_tls: bool = True
     client_cert: str = ""
     client_key: str = ""
+    lick_key_vault_secret_name: str = ""
+    key_vault_url: str = ""
 
     @classmethod
     def from_environment(
@@ -99,6 +101,8 @@ class AgentHeartbeatConfig:
             verify_tls=first_env(e, "FLEET_HEARTBEAT_VERIFY_TLS", default="true").strip().lower() not in {"0", "false", "no"},
             client_cert=first_env(e, "FLEET_HEARTBEAT_CLIENT_CERT").strip(),
             client_key=first_env(e, "FLEET_HEARTBEAT_CLIENT_KEY").strip(),
+            lick_key_vault_secret_name=first_env(e, "FLEET_LICK_KEYVAULT_SECRET_NAME", "LICK_KEYVAULT_SECRET_NAME").strip(),
+            key_vault_url=first_env(e, "AZURE_KEYVAULT_URL", "AZURE_KEYVAULT_URI", default="https://koreconfigsa.vault.azure.net/").strip(),
         )
 
     def validate(self) -> None:
@@ -106,9 +110,9 @@ class AgentHeartbeatConfig:
             raise HeartbeatConfigurationError(
                 "FLEET_AGENT_ID/KORENET_AGENT_ID/AGENT_ID is required for agent self-heartbeats"
             )
-        if not self.lick_key and not self.servicebus_connection_string:
+        if not self.lick_key and not self.lick_key_vault_secret_name and not self.servicebus_connection_string:
             raise HeartbeatConfigurationError(
-                "agent self-heartbeat requires a LICK HMAC key for HTTP or a Service Bus connection for bus emission"
+                "agent self-heartbeat requires a LICK HMAC key (or Key Vault secret reference) for HTTP or a Service Bus connection for bus emission"
             )
         if self.interval_seconds < 15:
             raise HeartbeatConfigurationError("heartbeat interval must be at least 15 seconds")
@@ -200,8 +204,36 @@ def _ssl_context(config: AgentHeartbeatConfig) -> Optional[ssl.SSLContext]:
     return context
 
 
+_KEYVAULT_LICK_CACHE: Dict[str, tuple[float, str]] = {}
+
+
+def resolve_lick_key(config: AgentHeartbeatConfig) -> str:
+    """Resolve direct or Key Vault-referenced LICK material without logging it."""
+    # An explicit per-agent vault reference wins over the legacy fleet-wide
+    # inline environment key. If vault resolution fails, do not silently
+    # downgrade to the legacy key: fail closed and suppress the heartbeat.
+    secret_name = config.lick_key_vault_secret_name
+    if secret_name:
+        cache_key = f"{config.key_vault_url}|{secret_name}"
+        now = time.time()
+        cached = _KEYVAULT_LICK_CACHE.get(cache_key)
+        if cached and cached[0] > now:
+            return cached[1]
+        try:
+            from azure.identity import DefaultAzureCredential
+            from azure.keyvault.secrets import SecretClient
+        except ImportError as exc:
+            raise HeartbeatConfigurationError("azure-identity and azure-keyvault-secrets are required for Key Vault LICK resolution") from exc
+        client = SecretClient(config.key_vault_url.rstrip("/") + "/", DefaultAzureCredential())
+        value = client.get_secret(secret_name).value
+        _KEYVAULT_LICK_CACHE[cache_key] = (now + 300, value)
+        return value
+    if config.lick_key:
+        return config.lick_key
+    return ""
 def post_http_heartbeat(config: AgentHeartbeatConfig, correlation_id: str) -> int:
-    if not config.lick_key:
+    lick_key = resolve_lick_key(config)
+    if not lick_key:
         raise HeartbeatConfigurationError("LICK HMAC key is required for HTTP heartbeat emission")
 
     agent_segment = urllib.parse.quote(config.agent_id, safe="")
@@ -211,7 +243,7 @@ def post_http_heartbeat(config: AgentHeartbeatConfig, correlation_id: str) -> in
         "X-Heartbeat-Source": f"agent-self:{config.agent_id}",
         "X-Agent-Error-Count": str(config.error_count),
         "User-Agent": "korenet-agent-self-heartbeat/1.0",
-        **lick_headers_for_empty_body(config.lick_key, config.agent_id),
+        **lick_headers_for_empty_body(lick_key, config.agent_id),
     }
     request = urllib.request.Request(url, method="POST", headers=headers)
     try:
@@ -235,6 +267,19 @@ def publish_bus_heartbeat(config: AgentHeartbeatConfig, correlation_id: str) -> 
         raise RuntimeError("azure-servicebus package is not installed") from exc
 
     envelope = heartbeat_envelope(config, correlation_id)
+    key_material = resolve_lick_key(config)
+    if not key_material:
+        raise HeartbeatConfigurationError("LICK HMAC key is required for signed bus heartbeat emission")
+    lick_ts = str(int(time.time()))
+    lick_key = decode_lick_key(key_material)
+    lick_sig = hmac.new(
+        lick_key,
+        f"{config.agent_id}\n{lick_ts}".encode("utf-8"),
+        hashlib.sha256,
+    ).hexdigest()
+    envelope["lickAgent"] = config.agent_id
+    envelope["lickTs"] = lick_ts
+    envelope["lickSig"] = lick_sig
     message = ServiceBusMessage(
         json.dumps(envelope, separators=(",", ":")),
         subject="agent.heartbeat",
@@ -259,7 +304,7 @@ def emit_once(config: AgentHeartbeatConfig, *, correlation_id: str = "") -> Hear
     corr = correlation_id or str(uuid.uuid4())
     result = HeartbeatEmitResult(correlation_id=corr, agent_id=config.agent_id)
 
-    if config.lick_key:
+    if config.lick_key or config.lick_key_vault_secret_name:
         try:
             result.http_status = post_http_heartbeat(config, corr)
         except Exception as exc:  # transport failure is evidence, not agent death
