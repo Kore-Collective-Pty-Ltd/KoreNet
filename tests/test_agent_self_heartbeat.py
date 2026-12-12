@@ -84,3 +84,15 @@ def test_environment_prefers_dedicated_and_bond_heartbeat_bus_wiring():
         }
     )
     assert "bond.example" in cfg.servicebus_connection_string
+
+
+def test_keyvault_reference_satisfies_http_auth_configuration():
+    cfg = AgentHeartbeatConfig.from_environment(
+        {
+            "FLEET_AGENT_ID": "agent-test",
+            "FLEET_LICK_KEYVAULT_SECRET_NAME": "fleet-agent-test-lick-hmac-key",
+            "AZURE_KEYVAULT_URL": "https://example.vault.azure.net/",
+        }
+    )
+    assert cfg.lick_key_vault_secret_name == "fleet-agent-test-lick-hmac-key"
+    cfg.validate()
