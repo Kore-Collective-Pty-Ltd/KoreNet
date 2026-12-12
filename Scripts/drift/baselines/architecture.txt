@@ -45,7 +45,6 @@ COMPONENT_LOST_CI_REFERENCE|KoreConsensus.Module|koreconsensus.module#0
 COMPONENT_LOST_CI_REFERENCE|KoreDex.Module|koredex.module#0
 COMPONENT_LOST_CI_REFERENCE|KoreDiplomat.Module|korediplomat.module#0
 COMPONENT_LOST_CI_REFERENCE|KoreEcoSystem/repos/KoreLedger/src/KoreLedger.Service|koreledger.service#0
-COMPONENT_LOST_CI_REFERENCE|KoreIdBankSettlement.Module|koreidbanksettlement.module#0
 COMPONENT_LOST_CI_REFERENCE|KoreNation.Genesis.Module|korenation.genesis.module#0
 COMPONENT_LOST_CI_REFERENCE|KoreNet.API.BounceHarness|korenet.api.bounceharness#0
 COMPONENT_LOST_CI_REFERENCE|KoreNet.API.HealthProbe|korenet.api.healthprobe#0
@@ -92,7 +91,6 @@ COMPONENT_LOST_CI_REFERENCE|Tools/mcp-blockchainmonitor-server|mcp-blockchainmon
 COMPONENT_LOST_CI_REFERENCE|Tools/mcp-churn-intelligence-server|mcp-churn-intelligence-server#0
 COMPONENT_LOST_CI_REFERENCE|Tools/mcp-control-plane-server|mcp-control-plane-server#0
 COMPONENT_LOST_CI_REFERENCE|Tools/mcp-cx-intelligence-server|mcp-cx-intelligence-server#0
-COMPONENT_LOST_CI_REFERENCE|Tools/mcp-delivery-intelligence-server|mcp-delivery-intelligence-server#0
 COMPONENT_LOST_CI_REFERENCE|Tools/mcp-devin-server|mcp-devin-server#0
 COMPONENT_LOST_CI_REFERENCE|Tools/mcp-enterprise-operations-server|mcp-enterprise-operations-server#0
 COMPONENT_LOST_CI_REFERENCE|Tools/mcp-eventbus-server|mcp-eventbus-server#0
@@ -141,7 +139,6 @@ COMPONENT_LOST_CI_REFERENCE|src/KoreNet.Ksscp.Functions|korenet.ksscp.functions#
 COMPONENT_LOST_CI_REFERENCE|src/KoreNet.Ksscp.Sidecar|korenet.ksscp.sidecar#0
 COMPONENT_LOST_CI_REFERENCE|src/Liquidity.Oracle|korenet.liquidity.oracle#0
 COMPONENT_LOST_CI_REFERENCE|src/Liquidity.Reservations|korenet.liquidity.reservations#0
-COMPONENT_LOST_CI_REFERENCE|src/Monetary.V2.Evidence|korenet.monetary.v2.evidence#0
 COMPONENT_LOST_CI_REFERENCE|src/Reconciliation.Engine|korenet.reconciliation.engine#0
 COMPONENT_LOST_CI_REFERENCE|src/Settlement.RoutePlanner|korenet.settlement.routeplanner#0
 COMPONENT_LOST_CI_REFERENCE|src/Settlement.StateMachine|korenet.settlement.statemachine#0
@@ -202,7 +199,6 @@ DUPLICATE_COMPONENT_IDENTITY|SentinelCLI|sentinel#0
 DUPLICATE_COMPONENT_IDENTITY|SentinelDesktop|sentineldesktop#0
 DUPLICATE_COMPONENT_IDENTITY|SentinelWebApi|sentinelwebapi#0
 DUPLICATE_COMPONENT_IDENTITY|SentinelWebApp|sentinelwebapp#0
-DUPLICATE_COMPONENT_IDENTITY|charts/api-gateway|api-gateway#0
 DUPLICATE_COMPONENT_IDENTITY|charts/korenet-umbrella|korenet-umbrella#0
 DUPLICATE_COMPONENT_IDENTITY|charts/monitoring|monitoring#0
 DUPLICATE_COMPONENT_IDENTITY|charts/prometheus/src|prometheus#0
