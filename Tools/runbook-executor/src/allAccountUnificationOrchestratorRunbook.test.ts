@@ -24,10 +24,10 @@ describe('all-account unification orchestrator runbook', () => {
     expect(details).toContain('directExecutionSupported: true');
   });
 
-  it('is retired fail-closed pending a reviewed KoreNetProd port', () => {
-    expect(script).toContain('raise RuntimeError(');
-    expect(script).toContain('RETIRED: PostgreSQL-era tool');
-    expect(script).toContain('KoreNetProd (Azure SQL) is authoritative');
+  it('is a reviewed KoreNetProd (Azure SQL) port that fails closed', () => {
+    expect(script).toContain('from _sql_env import connect as _sql_connect');
+    expect(script).toContain('PostgreSQL is retired');
+    expect(script).toContain('def fail(');
     expect(script).toContain(`RUNBOOK_ID = "${runbookId}"`);
     expect(script).not.toContain('psycopg2');
     expect(dockerfile).toContain('Scripts/rb_all_account_unification_orchestrator_001.py');
