@@ -155,6 +155,8 @@ def decode_lick_key(secret: str) -> bytes:
             return bytes.fromhex(value[2:])
         except ValueError as exc:
             raise HeartbeatConfigurationError("hex-encoded LICK HMAC key is invalid") from exc
+    if len(value) == 64 and all(c in "0123456789abcdefABCDEF" for c in value):
+        return bytes.fromhex(value)
     try:
         decoded = base64.b64decode(value, validate=True)
         if decoded:
@@ -220,11 +222,11 @@ def resolve_lick_key(config: AgentHeartbeatConfig) -> str:
         if cached and cached[0] > now:
             return cached[1]
         try:
-            from azure.identity import DefaultAzureCredential
+            from azure.identity import WorkloadIdentityCredential
             from azure.keyvault.secrets import SecretClient
         except ImportError as exc:
             raise HeartbeatConfigurationError("azure-identity and azure-keyvault-secrets are required for Key Vault LICK resolution") from exc
-        client = SecretClient(config.key_vault_url.rstrip("/") + "/", DefaultAzureCredential())
+        client = SecretClient(config.key_vault_url.rstrip("/") + "/", WorkloadIdentityCredential())
         value = client.get_secret(secret_name).value
         _KEYVAULT_LICK_CACHE[cache_key] = (now + 300, value)
         return value
