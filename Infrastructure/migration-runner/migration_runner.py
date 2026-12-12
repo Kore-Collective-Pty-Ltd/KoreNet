@@ -1892,6 +1892,21 @@ def execute_ef_migrations(
                 aggregate["Projects"].append(proj_result)
                 continue
 
+            # dotnet build leaves MSBuild/Roslyn build-server processes alive
+            # (node reuse + shared compilation). Under the pod CPU limit those
+            # daemons keep draining CPU while the token-sensitive ef update stage
+            # runs, starving Azure AD token acquisition until SqlClient cancels
+            # with 'A task was canceled' (~2 minutes, mid-run pressure windows:
+            # 2026-12-07 ChannelDbContext, 2026-12-12 GLControl+PaymentsSA).
+            # Best-effort: a shutdown failure never blocks the update.
+            subprocess.run(
+                ["dotnet", "build-server", "shutdown"],
+                capture_output=True,
+                text=True,
+                timeout=60,
+                env=env,
+            )
+
             cmd = [
                 "dotnet",
                 "ef",
