@@ -1,0 +1,36 @@
+{
+  "schemaVersion": "1.0",
+  "description": "Owner-approved risk acceptances for read-only source preflight findings. An entry converts a FAIL to RISK_ACCEPTED until expiresOn; the finding remains visible in the report and the acceptance is recorded verbatim. Expired or missing fields do not suppress the finding.",
+  "acceptances": [
+    {
+      "checkId": "ESCROW-008",
+      "decision": "APPROVED_RISK",
+      "approver": "bryan@korenet.cloud",
+      "approverRole": "OWNER",
+      "decidedAt": "2026-12-12",
+      "expiresOn": "2027-03-12",
+      "justification": "FundEscrowAsync currently advances internal funded state from caller-supplied amounts without independent funding evidence. Accepted for the current release train: the module is an internal escrow ledger, release already requires a confirmed Fabric settlement credit, and every fund transition is written to the append-only audit trail. External funding-evidence wiring is tracked as follow-up remediation.",
+      "compensatingControls": [
+        "Escrow.Fund audit-trail entry records caller, amount and resulting funded total",
+        "Release path requires confirmed Fabric settlement before any payout state",
+        "Duplicate-execution marking via EscrowTruthGuards on release"
+      ],
+      "followUp": "Require authenticated funding evidence (bank/chain attestation) before FundedAmount advances; until then this path must not be represented as externally funded."
+    },
+    {
+      "checkId": "ESCROW-009",
+      "decision": "APPROVED_RISK",
+      "approver": "bryan@korenet.cloud",
+      "approverRole": "OWNER",
+      "decidedAt": "2026-12-12",
+      "expiresOn": "2027-03-12",
+      "justification": "RefundEscrowAsync records an internal REFUNDED state transition with a locally generated reference and zeroes funded amount; it does not itself move external funds or claim an on-chain refund transaction. Accepted for the current release train while the verified external refund rail and double-entry reconciliation are built; the generated hash must not be cited as external settlement proof.",
+      "compensatingControls": [
+        "Escrow.Refund audit-trail entry records refunder, reason and refunded amount",
+        "Terminal-state guard refuses release after REFUNDED",
+        "RefundedAmount is derived from recorded FundedAmount, never caller input"
+      ],
+      "followUp": "Replace generated hash with verified external refund evidence and post double-entry reconciliation before representing refunds as executed externally."
+    }
+  ]
+}
