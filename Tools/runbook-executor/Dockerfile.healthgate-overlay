@@ -1,0 +1,18 @@
+# Health-gate repair overlay: compile the reviewed TypeScript source in a small
+# context, then replace only the executor runtime over the pinned live base.
+ARG EXECUTOR_BASE_IMAGE=korenetsacr.azurecr.io/mcp/runbook-executor@sha256:035a90bcca7fad43f583747c120869eb9ccffc54c0e3c86f1b467bba0c758800
+
+FROM node:20-alpine AS builder
+WORKDIR /app
+ENV NODE_OPTIONS=--max-old-space-size=4096
+COPY package*.json ./
+RUN npm ci --ignore-scripts
+COPY tsconfig.json ./
+COPY src/ ./src/
+RUN npm run build
+
+FROM ${EXECUTOR_BASE_IMAGE}
+USER root
+COPY --from=builder --chown=mcpuser:mcpgroup /app/dist /app/dist
+RUN node -e "const fs=require('node:fs'); for (const f of ['defaultKoreNetApiRolloutRunbook','defaultAppKoreNetApiRolloutRunbook','apiDeploymentRolloutRunbook']) { const s=fs.readFileSync('/app/dist/'+f+'.js','utf8'); if (!s.includes('https://api.korenet.cloud/health')) throw new Error(f+' missing canonical public health probe'); if (s.includes('https://api.korenet.cloud/api/health')) throw new Error(f+' retains split-brain health probe'); }"
+USER mcpuser
