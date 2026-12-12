@@ -3,7 +3,7 @@
 #
 # Wires an AuditEvent diagnostic setting named "korenet-tenant-audit" on every
 # Key Vault in the subscription to the central audit workspace
-# law-korenet-tenant-audit (korenetprod, 365-day retention). Idempotent: a vault
+# korenet-kv (korenetprod, 365-day retention; proven ingestion pipeline). Idempotent: a vault
 # already carrying the setting is skipped. Re-run after any new vault is created.
 #
 # Usage:  ./enable-keyvault-audit.sh [--subscription <id>]
@@ -20,7 +20,7 @@ while [[ $# -gt 0 ]]; do
 done
 [[ -n "$SUBSCRIPTION" ]] && az account set --subscription "$SUBSCRIPTION"
 
-WS_NAME="law-korenet-tenant-audit"
+WS_NAME="korenet-kv"
 WS_RG="korenetprod"
 SETTING_NAME="korenet-tenant-audit"
 WS_ID="$(az monitor log-analytics workspace show -g "$WS_RG" -n "$WS_NAME" --query id -o tsv)"
@@ -40,7 +40,7 @@ for VAULT_ID in $(az keyvault list --query '[].id' -o tsv); do
     --resource "$VAULT_ID" \
     --workspace "$WS_ID" \
     --logs '[{"category":"AuditEvent","enabled":true}]' \
-    --export-to-resource-specific true -o none \
+    -o none \
     && echo "WIRED    $VAULT_NAME" \
     || echo "FAILED   $VAULT_NAME" >&2
 done
