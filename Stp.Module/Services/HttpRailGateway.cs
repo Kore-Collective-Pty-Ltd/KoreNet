@@ -30,8 +30,10 @@ public sealed class HttpRailGateway : IRailGateway
     private readonly ILogger? _logger;
     private readonly Func<HttpRequestMessage, Task>? _signRequest;
 
+    /// <param name="http">HTTP client used for all rail calls.</param>
     /// <param name="railName">Rail key reported in logs and forwarded as X-Kore-Rail.</param>
     /// <param name="gatewayBaseUrl">Certified rail gateway base URL — required; an empty value fails closed.</param>
+    /// <param name="logger">Optional logger for dispatch/response diagnostics.</param>
     /// <param name="signRequest">
     /// Optional signing hook (e.g. LICK envelope sealing) applied to every outbound call.
     /// Injected as a delegate so this module carries no Common.Fabric dependency.

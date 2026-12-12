@@ -116,6 +116,21 @@ public sealed class SqlComplianceScreener : IComplianceScreener
         await cmd.ExecuteNonQueryAsync(ct);
     }
 
+    public async Task RemoveEntryAsync(string listName, string entryName, CancellationToken ct)
+    {
+        await EnsureSchemaAsync(ct);
+        await using var conn = new SqlConnection(_connectionString);
+        await conn.OpenAsync(ct);
+        await using var cmd = conn.CreateCommand();
+        cmd.CommandText = """
+            UPDATE stp_screening_entries SET Active = 0
+            WHERE ListName = @ListName AND EntryName = @EntryName;
+            """;
+        cmd.Parameters.AddWithValue("@ListName", listName);
+        cmd.Parameters.AddWithValue("@EntryName", entryName);
+        await cmd.ExecuteNonQueryAsync(ct);
+    }
+
     private async Task EnsureSchemaAsync(CancellationToken ct)
     {
         if (_schemaReady) return;
