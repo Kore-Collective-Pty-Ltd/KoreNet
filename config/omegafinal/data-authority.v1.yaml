@@ -60,15 +60,15 @@ domains:
   # Specialist workloads — approved architecture keeps these off SQL (A6)
   - domain: EVIDENCE_VAULT
     dataClass: EVIDENCE
-    currentAuthority: "IN_PROCESS:pcf"        # hash-chained vault; durable store
+    currentAuthority: "BLOB_IMMUTABLE" # cutover 2026-12-12: append-only blob backing implemented (pcf/blobsink.py, korenetattest/pcf-evidence, 7y immutability)
     targetAuthority: "BLOB_IMMUTABLE"          # pending — append-only evidence store
-    migrationRequired: true
+    migrationRequired: false
     owner: OWNER_REQUIRED
   - domain: FLIGHT_RECORDER
     dataClass: AUDIT
-    currentAuthority: "IN_PROCESS:pcf"        # JSONL recorder; durable persist pending
+    currentAuthority: "BLOB_IMMUTABLE" # cutover 2026-12-12: append-only blob backing implemented (pcf/blobsink.py, korenetattest/pcf-evidence, 7y immutability)
     targetAuthority: "BLOB_IMMUTABLE"
-    migrationRequired: true
+    migrationRequired: false
     owner: OWNER_REQUIRED
   - domain: EVENT_HISTORY
     dataClass: EVENT_HISTORY
@@ -78,7 +78,7 @@ domains:
     owner: OWNER_REQUIRED
   - domain: AUDIT_TRAIL
     dataClass: AUDIT
-    currentAuthority: "IN_PROCESS:pcf"
+    currentAuthority: "APPEND_ONLY_AUDIT_STORE" # cutover 2026-12-12: append-only blob backing implemented (pcf/blobsink.py, korenetattest/pcf-evidence, 7y immutability)
     targetAuthority: "APPEND_ONLY_AUDIT_STORE"
-    migrationRequired: true
+    migrationRequired: false
     owner: OWNER_REQUIRED
