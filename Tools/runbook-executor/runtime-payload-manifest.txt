@@ -4820,3 +4820,4 @@ retired/pg-scripts/rb_settlement_identity_repair_001.py|retired/pg-scripts/rb_se
 retired/pg-scripts/rb_settlement_supersession_001.py|retired/pg-scripts/rb_settlement_supersession_001.py
 Scripts/rb_gab_cyrus_usd_9500000_settlement_001.py|Scripts/rb_gab_cyrus_usd_9500000_settlement_001.py
 Scripts/rb_gab_cyrus_zar_4000000_001.py|Scripts/rb_gab_cyrus_zar_4000000_001.py
+Scripts/rb_golive_rollout.py|Scripts/rb_golive_rollout.py
