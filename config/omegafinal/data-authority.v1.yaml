@@ -35,9 +35,9 @@ domains:
     owner: OWNER_REQUIRED
   - domain: TRANSACTION_TWIN
     dataClass: AUTHORITATIVE_TRANSACTIONAL
-    currentAuthority: "IN_PROCESS:pcf"        # twin reconstructed from recorder
+    currentAuthority: "SQL:korenet-sql"       # cutover evidenced 2026-12-12: state_mssql.py is Mssql-only, no in-process fallback in prod path
     targetAuthority: "SQL:korenet-sql"
-    migrationRequired: true
+    migrationRequired: false
     owner: OWNER_REQUIRED
   - domain: RECONCILIATION_STATE
     dataClass: AUTHORITATIVE_TRANSACTIONAL
@@ -47,9 +47,9 @@ domains:
     owner: OWNER_REQUIRED
   - domain: CASE_STATE
     dataClass: OPERATIONAL
-    currentAuthority: "IN_PROCESS:pcf"        # opsmessaging case register
+    currentAuthority: "SQL:korenet-sql"       # cutover evidenced 2026-12-12: MssqlCaseRegister/MssqlOpsCaseRegister, no in-process fallback in prod path
     targetAuthority: "SQL:korenet-sql"
-    migrationRequired: true
+    migrationRequired: false
     owner: OWNER_REQUIRED
   - domain: KSSCP_REGISTRY
     dataClass: CONFIGURATION
