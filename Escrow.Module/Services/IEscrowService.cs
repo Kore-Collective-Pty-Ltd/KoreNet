@@ -42,7 +42,7 @@ public record HealthCheckResult(bool IsHealthy, string Version, DateTime Timesta
 public record CreateEscrowRequest(string EscrowType, string PayerId, string PayeeId, decimal Amount, string Currency, int RequiredSignatures, List<string> Signers, string Description, DateTime? ExpiryDate);
 public record CreateEscrowResult(bool Success, string EscrowId, string EscrowAddress, string? TransactionHash, string? AnchorHash, DateTime CreatedAt, string? ErrorMessage);
 
-public record FundEscrowRequest(string EscrowId, decimal Amount, string FunderId);
+public record FundEscrowRequest(string EscrowId, decimal Amount, string FunderId, string? FundingReference = null);
 public record FundEscrowResult(bool Success, string EscrowId, string? TransactionHash, decimal FundedAmount, decimal TotalFunded, string Status, DateTime FundedAt, string? ErrorMessage);
 
 public record ReleaseEscrowRequest(string EscrowId, string ReleaserId);

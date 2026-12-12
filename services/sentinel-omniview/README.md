@@ -31,6 +31,7 @@ The console is a Blazor Server application that communicates with the OmniView A
 | Repair Plan | `/repair-plan` | View repair actions |
 | SSI Mapping | `/ssi` | Settlement instruction lookup |
 | KRPT Stream | `/krpt-stream` | Real-time KRPT event stream |
+| Omega Unified Topology | `/topology` | Genesis Block 07, derived SUPER01/02/03 lanes, Node Desk, KUTG, connector and audit evidence |
 | SuperNode Command Center | `/supernodes` | Registry inventory, federation groups, certification and blocker summary |
 | SuperNode detail | `/supernodes/{id}` | Identity, capabilities, evidence, blockers and Part XXI cells for one node |
 | Certification Matrix | `/supernodes/certification` | Part XXI nodes × dimensions grid and per-dimension coverage |
@@ -57,7 +58,29 @@ python Scripts/build_supernode_command_center.py   # from the repo root, before 
   `PRODUCTION_ACCEPTANCE` evidence in a reviewed registry PR.
 - `GET /api/supernodes/command-center` and `GET /api/supernodes/nodes/{id}`
   return the same snapshot and echo or mint `X-Correlation-Id`.
+- `GET /api/supernodes/topology` returns only the additive
+  `korenet.omega-topology/v1` section, or 503 when that evidence is absent.
 - `SuperNodes:SnapshotPath` overrides the snapshot location.
+
+## Omega Unified Topology
+
+The `/topology` page extends the same read-only snapshot. It is an evidence
+map, not a live financial-state claim:
+
+- Genesis Block 07 authority comes from `config/settlement/settlement-authority.v1.yaml`
+  and remains `DECLARATION_ONLY` in the snapshot.
+- SUPER01/SUPER02/SUPER03 are labelled as derived presentation lanes. They are
+  computed from registry categories; the snapshot does not invent three hidden
+  registered control planes.
+- Node Desk rows come from `config/runbooks/RB-RTN-GLOBAL-DESKS-001.yaml` and
+  are marked `RUNBOOK_DECLARED_NOT_RUNTIME_PROBED`.
+- KUTG identity aliases and state lists are extracted from the canonical source
+  files under `src/KoreNet.Ksscp` and `src/Settlement.StateMachine`.
+- Settlement connectors are declarative examples/configurations only. Quant is
+  feature-flagged disabled by `config/settlement/connectors/quant-adapter.v1.yaml`
+  and the fail-closed shell in `KoreNet.TransactionGate/Connectors/QuantConnectorAdapter.cs`.
+- The page never displays balances and never marks a transaction settled. Live
+  KRPT events remain on the existing KRPT pages.
 
 ## Local Development
 
@@ -94,14 +117,16 @@ python Scripts/build_supernode_command_center.py   # from the repo root, before 
 ### Building the Docker Image
 
 ```bash
-cd services/sentinel-omniview
-docker build -t sentinel-omniview:local .
+# from the repository root; the Dockerfile requires repo-root build context
+python Scripts/build_supernode_command_center.py --source-revision local
+docker build -f services/sentinel-omniview/Dockerfile -t sentinel-omniview:local .
 docker run -p 8080:8080 -e OmniView__BaseUrl=http://host.docker.internal:5000 sentinel-omniview:local
 ```
 
 ## CI/CD
 
-The service uses GitHub Actions for continuous integration and deployment.
+The service uses GitHub Actions for build validation and immutable image publication.
+Production rollout is intentionally separate from image build.
 
 ### Workflow: `.github/workflows/sentinel-omniview-console-ci.yml`
 
@@ -110,18 +135,25 @@ The service uses GitHub Actions for continuous integration and deployment.
 - Push to `devin/**` branches
 - Manual workflow dispatch
 
-**Pipeline Steps:**
+**Pipeline steps:**
 1. Checkout repository
-2. Setup .NET 9.0
-3. Restore and build solution
-4. Run tests
-5. Login to Azure Container Registry
-6. Build and push Docker image
-7. Deploy to AKS (main branch only)
+2. Setup Python 3.13 and validate/generate the command-center snapshot
+3. Setup .NET 10
+4. Restore and build solution
+5. Run tests
+6. Validate the container build on pull requests
+7. On non-pull-request runs, login to Azure Container Registry, build and push
+   `korenetsacr.azurecr.io/sentinel-omniview:<git-sha>`
+8. Upload an immutable build receipt with `deploymentPerformed:false`
+
+This workflow does **not** deploy to AKS. The older estate-wide CI workflow
+contains live `kubectl set image` logic, but its push trigger is deliberately
+disabled because automatic production deployment is an owner deployment-policy
+decision. A green image build is therefore not rollout evidence.
 
 ### Container Registry
 
-Images are pushed to: `korenetsacr.azurecr.io/sentinel-omniview:7.7.7`
+Images are pushed to: `korenetsacr.azurecr.io/sentinel-omniview:<git-sha>`
 
 ## Configuration
 
@@ -207,18 +239,50 @@ Events are stored in-memory with a maximum of 1000 events. Oldest events are aut
 
 ## Kubernetes Deployment
 
-### Helm Chart
+### Production posture
 
-The service is deployed via the KoreNet umbrella Helm chart:
+The public ingress `sentinel-omniview.korenet.cloud` routes to the
+`sentinel-omniview` Service in the `korenet` namespace. The live deployment uses
+the `app.kubernetes.io/name=sentinel-omniview` label family and exposes health
+at `/health`, `/health/live`, and `/health/ready`.
 
-```bash
-helm upgrade --install sentinel-omniview \
-  Infrastructure/helm/korenet-umbrella/charts/sentinel-omniview \
-  --namespace default \
-  --set image.tag=7.7.7 \
-  --set env[0].name=OmniView__BaseUrl \
-  --set env[0].value=https://omniview.korenet.cloud
-```
+`services/sentinel-omniview/k8s.yaml` is a legacy example manifest, not proof
+of the live desired state: it targets the `default` namespace and a different
+label/port shape. Do not use it as a rollback source without comparing the live
+deployment first.
+
+### Governed rollout and rollback record
+
+Rollout must use an owner-approved deployment path and immutable image digest.
+A safe evidence sequence is:
+
+1. Build and test through `.github/workflows/sentinel-omniview-console-ci.yml`.
+2. Record the exact image digest and source SHA from the workflow receipt.
+3. Capture rollback evidence before changing anything:
+   ```bash
+   kubectl -n korenet get deployment sentinel-omniview -o yaml > sentinel-omniview-pre-rollout.yaml
+   kubectl -n korenet get deployment sentinel-omniview -o jsonpath='{.spec.template.spec.containers[*].image}'
+   ```
+4. Apply the digest through the approved runbook/Helm path for the release.
+5. Verify rollout and evidence endpoints:
+   ```bash
+   kubectl -n korenet rollout status deployment/sentinel-omniview --timeout=180s
+   kubectl -n korenet get pods -l app.kubernetes.io/name=sentinel-omniview -o wide
+   curl -fsS https://sentinel-omniview.korenet.cloud/health/ready
+   curl -fsS -H 'Accept: application/json' https://sentinel-omniview.korenet.cloud/api/supernodes/topology
+   ```
+   HTTP 200 alone is not sufficient for UI routes because the Blazor host returns
+   its shell for unknown paths; verification must inspect the JSON API or the
+   rendered content.
+6. If the health gate fails, roll back with the approved path. Kubernetes also
+   retains rollout history for the deployment:
+   ```bash
+   kubectl -n korenet rollout undo deployment/sentinel-omniview
+   kubectl -n korenet rollout status deployment/sentinel-omniview --timeout=180s
+   ```
+   Use the captured pre-rollout manifest when the rollback must restore more
+   than the image. Do not roll back into a configuration whose secrets or RBAC
+   are no longer valid.
 
 ### Ingress
 
@@ -272,9 +336,9 @@ The console connects to OmniView API using the `OmniViewClient` service. The bas
 
 In Kubernetes, view logs with:
 ```bash
-kubectl logs -l app.kubernetes.io/name=sentinel-omniview -n default
+kubectl logs -l app.kubernetes.io/name=sentinel-omniview -n korenet
 ```
 
 ### Health Checks
 
-The console exposes health at the root path `/`. A successful page load indicates the service is healthy.
+The console exposes health at `/health`, `/health/live`, and `/health/ready`. A successful page load is not sufficient health evidence because unknown routes can still return the Blazor shell.
