@@ -248,4 +248,13 @@ export const SCRIPT_RUNBOOK_SCRIPTS: Record<string, string> = {
   'RB-TRUELAYER-PAYMENT-INITIATE-001': 'Scripts/rb_truelayer_payment_initiate_001.py',
   'RB-ABNAMRO-SWIFT-INITIATE-001': 'Scripts/rb_abnamro_swift_initiate_001.py',
   'RB-CUSTOMER-VISIBLE-FULL-STACK-GO-LIVE-V1': 'Scripts/execute_customer_visible_full_stack_go_live_v1.py',
+  // Fixed-target health-gated rollout dispatchers for namespace-default/korenet services,
+  // minted by mcp-golive-server proposeRolloutRunbook as RB-GOLIVE-ROLLOUT-<SERVICE>.
+  // One shared fail-closed handler (Scripts/rb_golive_rollout.py): dry-run by default,
+  // namespace + korenetsacr image allowlists, auto-rollback on verification failure.
+  // NOTE: artifacts/library_scan/registered_runbooks.json regeneration must re-add these.
+  'RB-GOLIVE-ROLLOUT-BANK-PROXY': 'Scripts/rb_golive_rollout.py',
+  'RB-GOLIVE-ROLLOUT-FINALISATION-ORCHESTRATOR': 'Scripts/rb_golive_rollout.py',
+  'RB-GOLIVE-ROLLOUT-PAYMENT-CONFIRMATION-RECONCILER': 'Scripts/rb_golive_rollout.py',
+  'RB-GOLIVE-ROLLOUT-PAYMENT-CONFIRMATION-LEDGER-BRIDGE': 'Scripts/rb_golive_rollout.py',
 };
