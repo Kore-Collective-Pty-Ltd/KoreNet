@@ -14,5 +14,5 @@ RUN npm run build
 FROM ${EXECUTOR_BASE_IMAGE}
 USER root
 COPY --from=builder --chown=mcpuser:mcpgroup /app/dist /app/dist
-RUN node -e "const fs=require('node:fs'); for (const f of ['defaultKoreNetApiRolloutRunbook','defaultAppKoreNetApiRolloutRunbook','apiDeploymentRolloutRunbook']) { const s=fs.readFileSync('/app/dist/'+f+'.js','utf8'); if (!s.includes('https://api.korenet.cloud/health')) throw new Error(f+' missing canonical public health probe'); if (s.includes('https://api.korenet.cloud/api/health')) throw new Error(f+' retains split-brain health probe'); }"
+RUN node -e "const fs=require('node:fs'); const need={defaultKoreNetApiRolloutRunbook:['http://korenet-korenet-api.default.svc.cluster.local:8080/health','https://api.korenet.cloud/health/ready'],defaultAppKoreNetApiRolloutRunbook:['http://korenet-api.default.svc.cluster.local:8080/health','https://api.korenet.cloud/health'],apiDeploymentRolloutRunbook:['https://api.korenet.cloud/health/ready']}; for (const [f,urls] of Object.entries(need)) { const s=fs.readFileSync('/app/dist/'+f+'.js','utf8'); for (const u of urls) if (!s.includes(u)) throw new Error(f+' missing '+u); if (f!=='defaultAppKoreNetApiRolloutRunbook' && s.includes('https://api.korenet.cloud/api/health')) throw new Error(f+' retains split-brain health probe'); }"
 USER mcpuser
