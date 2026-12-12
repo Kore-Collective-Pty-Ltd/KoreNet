@@ -1,6 +1,7 @@
 using KoreNet.Messaging;
 using KoreNet.Messaging.Abstractions;
 using KoreNet.Messaging.ServiceBus;
+using Microsoft.AspNetCore.Mvc;
 using Stp.Engine.Services;
 using Stp.Module;
 using Stp.Module.Models;
@@ -41,7 +42,7 @@ var app = builder.Build();
 
 // ─── endpoints ─────────────────────────────────────────────────────────────
 app.MapHealthChecks("/health");
-app.MapGet("/healthz", (IConfiguration config) => Results.Ok(new
+app.MapGet("/healthz", ([FromServices] IConfiguration config) => Results.Ok(new
 {
     status = "ok",
     service = "stp-engine",
@@ -51,8 +52,8 @@ app.MapGet("/healthz", (IConfiguration config) => Results.Ok(new
 }));
 
 app.MapPost("/api/v1/transfers", async (
-    CanonicalTransfer transfer,
-    StpOrchestrator orchestrator,
+    [FromBody] CanonicalTransfer transfer,
+    [FromServices] StpOrchestrator orchestrator,
     CancellationToken ct) =>
 {
     try
@@ -69,14 +70,14 @@ app.MapPost("/api/v1/transfers", async (
 });
 
 app.MapGet("/api/v1/transfers/{paymentId}", async (
-    string paymentId, IStpStore store, CancellationToken ct) =>
+    string paymentId, [FromServices] IStpStore store, CancellationToken ct) =>
 {
     var record = await store.GetByPaymentIdAsync(paymentId, ct);
     return record is null ? Results.NotFound() : Results.Ok(record);
 });
 
 app.MapPost("/api/v1/transfers/{paymentId}/resolve", async (
-    string paymentId, StpOrchestrator orchestrator, CancellationToken ct) =>
+    string paymentId, [FromServices] StpOrchestrator orchestrator, CancellationToken ct) =>
 {
     try
     {
@@ -93,8 +94,8 @@ app.MapPost("/api/v1/transfers/{paymentId}/resolve", async (
 
 app.MapPost("/api/v1/transfers/{paymentId}/finality", async (
     string paymentId,
-    FinalityEvidenceRequest request,
-    StpOrchestrator orchestrator,
+    [FromBody] FinalityEvidenceRequest request,
+    [FromServices] StpOrchestrator orchestrator,
     CancellationToken ct) =>
 {
     var result = await orchestrator.CompleteExternalFinalityAsync(
@@ -104,8 +105,8 @@ app.MapPost("/api/v1/transfers/{paymentId}/finality", async (
 
 // USETTLE settlement-event ingest — the rail-side finality entry point.
 app.MapPost("/api/v1/usettle/events", async (
-    NormalizedSettlementEvent evt,
-    USettleFinalityController usettle,
+    [FromBody] NormalizedSettlementEvent evt,
+    [FromServices] USettleFinalityController usettle,
     CancellationToken ct) =>
 {
     try
@@ -125,7 +126,7 @@ app.MapPost("/api/v1/usettle/events", async (
 var admin = app.MapGroup("/api/v1/admin");
 
 admin.MapPut("/beneficiaries", async (
-    BeneficiaryUpsert req, SqlBeneficiaryRegistry registry, CancellationToken ct) =>
+    [FromBody] BeneficiaryUpsert req, [FromServices] SqlBeneficiaryRegistry registry, CancellationToken ct) =>
 {
     await registry.UpsertBeneficiaryAsync(
         req.BeneficiaryId, req.KoreId, req.LegalName, req.Verified, ct);
@@ -133,7 +134,7 @@ admin.MapPut("/beneficiaries", async (
 });
 
 admin.MapPut("/destinations", async (
-    DestinationUpsert req, SqlBeneficiaryRegistry registry, CancellationToken ct) =>
+    [FromBody] DestinationUpsert req, [FromServices] SqlBeneficiaryRegistry registry, CancellationToken ct) =>
 {
     await registry.UpsertDestinationAsync(
         req.BeneficiaryId, req.Kind, req.Address, req.Approved, ct);
@@ -141,7 +142,7 @@ admin.MapPut("/destinations", async (
 });
 
 admin.MapPut("/screening", async (
-    ScreeningEntryUpsert req, SqlComplianceScreener screener, CancellationToken ct) =>
+    [FromBody] ScreeningEntryUpsert req, [FromServices] SqlComplianceScreener screener, CancellationToken ct) =>
 {
     await screener.AddEntryAsync(req.ListName, req.EntryName, ct);
     return Results.Ok(new { req.ListName, req.EntryName });
@@ -149,7 +150,7 @@ admin.MapPut("/screening", async (
 
 admin.MapPut("/accounts/{accountId}/{currency}/balance", async (
     string accountId, string currency, decimal amount,
-    IConfiguration config, CancellationToken ct) =>
+    [FromServices] IConfiguration config, CancellationToken ct) =>
 {
     await using var conn = new Microsoft.Data.SqlClient.SqlConnection(
         config.GetConnectionString("FabricSqlDb") ?? config["DATABASE_CONNECTION_STRING"]!);
