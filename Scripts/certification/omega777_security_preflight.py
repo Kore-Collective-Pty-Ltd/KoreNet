@@ -17,6 +17,21 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 
+def load_risk_acceptances(root: Path) -> dict[str, dict]:
+    path = root / "config/certification/risk-acceptances.v1.json"
+    try:
+        data = json.loads(path.read_text(encoding="utf-8-sig"))
+    except (OSError, UnicodeError, json.JSONDecodeError):
+        return {}
+    return {
+        a["checkId"]: a
+        for a in data.get("acceptances", [])
+        if isinstance(a, dict)
+        and a.get("decision") == "APPROVED_RISK"
+        and a.get("checkId")
+    }
+
+
 def assess(root: Path) -> dict:
     checks: list[dict] = []
 
@@ -335,6 +350,24 @@ def assess(root: Path) -> dict:
     for cid, role, severity, why, paths in externals:
         result(cid, role, severity, None, why, paths)
 
+    acceptances = load_risk_acceptances(root)
+    today = datetime.now(timezone.utc).date().isoformat()
+    for finding in checks:
+        approval = acceptances.get(finding["id"])
+        if (
+            approval
+            and finding["state"] == "FAIL"
+            and approval.get("expiresOn", "") >= today
+        ):
+            finding["state"] = "RISK_ACCEPTED"
+            finding["riskAcceptance"] = {
+                "approver": approval.get("approver"),
+                "approverRole": approval.get("approverRole"),
+                "decidedAt": approval.get("decidedAt"),
+                "expiresOn": approval.get("expiresOn"),
+                "justification": approval.get("justification"),
+            }
+
     failures = sum(x["state"] == "FAIL" for x in checks)
     unverified = sum(x["state"] == "UNVERIFIED" for x in checks)
     return dict(
@@ -353,6 +386,7 @@ def assess(root: Path) -> dict:
             "pass": sum(x["state"] == "PASS" for x in checks),
             "fail": failures,
             "unverified": unverified,
+            "risk_accepted": sum(x["state"] == "RISK_ACCEPTED" for x in checks),
         },
         checks=checks,
     )
