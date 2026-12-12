@@ -1262,26 +1262,33 @@ GAPS: list[dict] = [
     },
     {
         "id": "G-P1-016",
-        "title": "Six unremediated forced-acknowledgement scripts remain",
+        "title": "Forced-acknowledgement scripts remediated to zero",
         "families": ["F64", "F13"],
         "severity": "P1",
-        "state": "OPEN",
-        "claim": "Six scripts still assert a counterparty outcome without a verified acknowledgement: "
-        "absa_treasury_mj_laas_100m/30m_gfo, absa_uganda_150k_usd_joel_cox, "
-        "comprehensive_forced_operations, hamilton_150m_kip_resync, "
-        "wells_fargo_cottonwood_title_500m_gfo. All currently fail to compile.",
+        "state": "CLOSED",
+        "claim": "All remaining scripts that asserted a counterparty outcome without a verified acknowledgement "
+                 "have been remediated. The final five offenders "
+                 "(execute_200m_usd_jpm_chase_consummate_investments_e2e, execute_bw_maiden_r10k_fnb_omnifinal_mx_t0, "
+                 "execute_joel_cox_advocates_2m_usd_absa_uganda_omnifinal_mx_t0, execute_uganda_kip_resync_gfo_t0_workflow, "
+                 "execute_5000_credit_restore_sovereign_stack) each hardcoded funds_credited=True despite performing "
+                 "no bank I/O and labelling neighbouring fields UNCONFIRMED/NOT_EVIDENCED; the fabricated literal is "
+                 "now the fail-closed honest value in every case. The burn-down list in "
+                 "tests/test_no_fabricated_bank_acknowledgements.py is empty and the ratchet baseline is zero, so CI "
+                 "fails the moment any file anywhere in the tree introduces a fabricated counterparty outcome.",
         "evidence": [
-            "tests/test_no_fabricated_bank_acknowledgements.py — BASELINE_UNREMEDIATED_COUNT=6",
-            "services/shared/bank_acknowledgement_guard.py — the fail-closed guard to apply",
+            "tests/test_no_fabricated_bank_acknowledgements.py — UNREMEDIATED empty, BASELINE_UNREMEDIATED_COUNT=0",
+            "services/shared/bank_acknowledgement_guard.py — the fail-closed guard, with "
+            "execute_stb_treasury_transfer_2720m_zar_innovators.py as the pinned reference implementation",
         ],
-        "impact": "They cannot run today, but they remain in the tree as a template for the exact defect the guard "
-        "exists to prevent.",
+        "impact": "Closed. The template for invented bank replies no longer exists in the tree, and the detector "
+                  "gates any reintroduction.",
         "tierCap": 5,
         "mode": "REPAIR",
         "wave": 0,
         "blockedBy": [],
         "complexity": "LOW",
-        "risk": "Deletion needs owner approval; these are financial scripts.",
+        "risk": "Deletion needs owner approval; these are financial scripts. Remediation kept the scripts intact "
+                "as historical artifacts with truthful fail-closed values rather than deleting them.",
         "validation": ["BASELINE_UNREMEDIATED_COUNT reaches zero"],
         "owner": "HUMAN",
     },
