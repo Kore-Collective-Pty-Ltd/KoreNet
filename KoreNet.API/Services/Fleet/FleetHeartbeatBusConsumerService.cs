@@ -249,15 +249,29 @@ namespace KoreNet.API.Services.Fleet
         /// </summary>
         private string? TryResolveCanonicalAgentId(string envelopeAgentId)
         {
+            var normalizedEnvelope = NormalizeAgentIdentity(envelopeAgentId);
             foreach (var agent in _registry.Agents)
             {
                 if (string.Equals(agent.AgentId, envelopeAgentId, StringComparison.OrdinalIgnoreCase) ||
-                    string.Equals(agent.ShortName, envelopeAgentId, StringComparison.OrdinalIgnoreCase))
+                    string.Equals(agent.ShortName, envelopeAgentId, StringComparison.OrdinalIgnoreCase) ||
+                    string.Equals(agent.DisplayName, envelopeAgentId, StringComparison.OrdinalIgnoreCase) ||
+                    normalizedEnvelope == NormalizeAgentIdentity(agent.ShortName) ||
+                    normalizedEnvelope == NormalizeAgentIdentity(agent.DisplayName))
                 {
                     return agent.AgentId;
                 }
             }
             return null;
+        }
+
+        private static string NormalizeAgentIdentity(string? value)
+        {
+            if (string.IsNullOrWhiteSpace(value))
+                return string.Empty;
+            var chars = value.Trim().ToLowerInvariant()
+                .Where(char.IsLetterOrDigit)
+                .ToArray();
+            return new string(chars);
         }
 
         private async Task DeadLetterAsync(ProcessMessageEventArgs args, string reason, string description)
