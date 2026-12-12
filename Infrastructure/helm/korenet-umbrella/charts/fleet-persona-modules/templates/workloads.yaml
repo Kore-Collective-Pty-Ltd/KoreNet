@@ -91,12 +91,12 @@ spec:
               valueFrom:
                 secretKeyRef:
                   name: korenet-secrets
-                  key: database-connection-string
+                  key: fabric-pg-connection-string
             - name: ConnectionStrings__FabricSqlDb
               valueFrom:
                 secretKeyRef:
                   name: korenet-secrets
-                  key: database-connection-string
+                  key: fabric-pg-connection-string
             {{- else }}
             - name: DATABASE_CONNECTION_STRING
               valueFrom:
