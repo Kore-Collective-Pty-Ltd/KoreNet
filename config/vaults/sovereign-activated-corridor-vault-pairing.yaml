@@ -384,13 +384,13 @@ primaryCorridors:
   multi_currency_config: config/vaults/barclays-uk-multi-currency-corridors.yaml
   edge_node_id: edge-barclays-uk-westeurope
 - swift: BKCHCNBJ
-  vault_id: BKCHCNBJ_CORRIDOR
+  vault_id: BKCHCNBJ_CNY_CORRIDOR
   currency: CNY
   account_ref: '1560706447'
   nostro_ref: NOSTRO-BOC-CNY-001
   ssi_ref: KORE-BOC-CNY-CORRIDOR-001
-  liquidity_pool_id: POOL-BKCHCNBJ
-  bank_pairing_id: PAIR-BKCHCNBJ
+  liquidity_pool_id: POOL-BKCHCNBJ-CNY
+  bank_pairing_id: PAIR-BKCHCNBJ-CNY
   sovereign_seal: true
   sovereign_override: true
   state: ACTIVE
@@ -659,14 +659,14 @@ nostroCorridors:
   liquidity_pool_id: POOL-BARCGB22
   bank_pairing_id: PAIR-BARCGB22
 - swift: BKCHCNBJ
-  vault_id: BKCHCNBJ_CORRIDOR
+  vault_id: BKCHCNBJ_CNY_CORRIDOR
   currency: CNY
   account_ref: '1560706447'
   kore_id: KORE-NOSTRO-BKCHCNBJ-CNY
   nostro_ref: NOSTRO-BOC-CNY-001
   ssi_ref: KORE-BOC-CNY-CORRIDOR-001
-  liquidity_pool_id: POOL-BKCHCNBJ
-  bank_pairing_id: PAIR-BKCHCNBJ
+  liquidity_pool_id: POOL-BKCHCNBJ-CNY
+  bank_pairing_id: PAIR-BKCHCNBJ-CNY
 - swift: IVESZAJJ
   vault_id: IVESZAJJ_CORRIDOR
   currency: ZAR
@@ -954,7 +954,7 @@ hubToCorridors:
   receiver_bic: BARCGB22
 - pairing_id: SOVEREIGN-ACTIVATED-CORRIDOR-VAULT-001
   from_vault_id: FNB_ZAR_NOMFC_PRIMARY
-  to_vault_id: BKCHCNBJ_CORRIDOR
+  to_vault_id: BKCHCNBJ_CNY_CORRIDOR
   direction: HUB_TO_CORRIDOR
   settlement_mode: T+0
   sender_bic: FIRNZAJJ
