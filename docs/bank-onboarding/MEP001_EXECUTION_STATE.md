@@ -175,3 +175,26 @@ MEP001:a15e605a-5d0f-4974-b6a2-7f5bb45a84df (safe — never dispatched).
 STATE: unchanged in essence — KoreNet-side engineering complete and proven;
 the unlock is bank-side: CF Access exemption/service token or IP admission
 for 4.221.183.36 (the locked static IP). MEP001 re-present is one command.
+
+## 2026-12-12 update — relay DEPLOYED and chained; bank sees 102.202.205.16
+
+1. Owner supplied non-Azure server: root@102.202.205.16 (Ubuntu 26.04, AS329723
+   Digital Parks SA, Pretoria — static, owner-controlled, NOT hyperscaler).
+2. squid 7.7 deployed per deploy/bank-egress-relay posture: CONNECT-only, 443-only,
+   per-bank dstdomain allowlist, src ACL = fleet egress IPs + 4.221.183.36.
+   Verified live: CONNECT tunnel through it returns discovery 200.
+3. sb-edge deployment patched: HTTPS_PROXY/HTTP_PROXY=http://102.202.205.16:3128.
+   Chain now: korenet-api -> sbh2h.edge.korenet.cloud -> squid relay -> bank.
+   VERIFIED END-TO-END: Cloudflare denial self-reports ip_address 102.202.205.16
+   — traffic arrives at the bank edge from the relay IP.
+4. EGRESS-PROXY secrets wired into koreconfigsa + korenet-kv for python connectors
+   (SBZAZAJJ/STANDARD-BANK/KORENET-BANK variants).
+5. CF Access wall UNCHANGED (403) — now definitively characterized as a uniform
+   identity policy (no ASN selectivity observed): only bank action opens it
+   (IP-bypass admission of 102.202.205.16 or issued CF service token).
+6. ExpressRoute checked: NONE exists in any of the three subscriptions.
+7. Final addendum drafted: docs/correspondence/2026-12-12-standard-bank-egress-final-relay-ip.md
+   — asks the bank to admit the single static relay IP. Owner to send.
+
+INFRASTRUCTURE COMPLETE. Everything now stands behind one permanent IP the bank
+can admit. MEP001 remains one command away, same idempotency key.
