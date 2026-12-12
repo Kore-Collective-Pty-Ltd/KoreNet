@@ -170,6 +170,14 @@ admin.MapPut("/screening", async (
     return Results.Ok(new { req.ListName, req.EntryName });
 });
 
+admin.MapDelete("/screening/{listName}/{entryName}", async (
+    string listName, string entryName,
+    [FromServices] SqlComplianceScreener screener, CancellationToken ct) =>
+{
+    await screener.RemoveEntryAsync(listName, entryName, ct);
+    return Results.Ok(new { listName, entryName, active = false });
+});
+
 admin.MapPut("/accounts/{accountId}/{currency}/balance", async (
     string accountId, string currency, decimal amount,
     [FromServices] IConfiguration config, CancellationToken ct) =>
