@@ -30,7 +30,7 @@ jobs:
         run: |
           npm ci --ignore-scripts --no-audit --no-fund
           npm run build
-          node --test tests/secretlessOAuth.test.cjs tests/hubToolPalette.test.cjs
+          node --test tests/secretlessOAuth.test.cjs tests/hubToolPalette.test.cjs tests/fleetBindings.test.cjs
       - name: Azure login using existing deployment federation
         uses: azure/login@v2
         with:
