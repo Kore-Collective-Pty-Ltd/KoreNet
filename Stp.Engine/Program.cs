@@ -1,3 +1,5 @@
+using System.Security.Cryptography;
+using System.Text;
 using KoreNet.Messaging;
 using KoreNet.Messaging.Abstractions;
 using KoreNet.Messaging.ServiceBus;
@@ -21,8 +23,10 @@ builder.Services.AddSingleton<SqlKoreLedger>();
 builder.Services.AddSingleton<IKoreLedger>(sp => sp.GetRequiredService<SqlKoreLedger>());
 builder.Services.AddSingleton<IKoreLedgerWriter>(sp => sp.GetRequiredService<SqlKoreLedger>());
 builder.Services.AddSingleton<IFundsService, SqlFundsService>();
-builder.Services.AddSingleton<IBeneficiaryRegistry, SqlBeneficiaryRegistry>();
-builder.Services.AddSingleton<IComplianceScreener, SqlComplianceScreener>();
+builder.Services.AddSingleton<SqlBeneficiaryRegistry>();
+builder.Services.AddSingleton<IBeneficiaryRegistry>(sp => sp.GetRequiredService<SqlBeneficiaryRegistry>());
+builder.Services.AddSingleton<SqlComplianceScreener>();
+builder.Services.AddSingleton<IComplianceScreener>(sp => sp.GetRequiredService<SqlComplianceScreener>());
 
 // Mandatory controls — pass or deterministic refuse, never a hold.
 builder.Services.AddSingleton<IStpControl, CanonicalShapeControl>();
@@ -125,7 +129,23 @@ app.MapPost("/api/v1/usettle/events", async (
 });
 
 // ─── admin surface — registry/accounts/screening data the controls read ─────
-var admin = app.MapGroup("/api/v1/admin");
+// Gated on X-Admin-Key. Fails closed when STP_ADMIN_KEY is not configured.
+var admin = app.MapGroup("/api/v1/admin").AddEndpointFilter(async (ctx, next) =>
+{
+    var config = ctx.HttpContext.RequestServices.GetRequiredService<IConfiguration>();
+    var expected = config["STP_ADMIN_KEY"];
+    if (string.IsNullOrWhiteSpace(expected))
+        return Results.Json(new
+        {
+            error = "ADMIN_DISABLED",
+            message = "Admin surface is disabled: STP_ADMIN_KEY is not configured."
+        }, statusCode: 503);
+    var provided = ctx.HttpContext.Request.Headers["X-Admin-Key"].FirstOrDefault();
+    if (provided is null || !CryptographicOperations.FixedTimeEquals(
+            Encoding.UTF8.GetBytes(provided), Encoding.UTF8.GetBytes(expected)))
+        return Results.Json(new { error = "UNAUTHORIZED" }, statusCode: 401);
+    return await next(ctx);
+});
 
 admin.MapPut("/beneficiaries", async (
     [FromBody] BeneficiaryUpsert req, [FromServices] SqlBeneficiaryRegistry registry, CancellationToken ct) =>
