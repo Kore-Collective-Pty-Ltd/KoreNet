@@ -191,12 +191,15 @@ def assess(root: Path) -> dict:
         "ESCROW-008",
         "Inspector Gadget",
         "CRITICAL",
-        not (
+        "FundingReference" in escrow
+        and "ReconcileSettlementAsync" in escrow
+        and not (
             "newFunded = escrow.FundedAmount + request.Amount" in escrow
             and "escrow.Status = status;" in escrow
         ),
-        "Escrow funding currently appears to advance internal funded state using only "
-        "caller-supplied values; require independent authenticated funding evidence.",
+        "Escrow funding must require a settlement reference verified against the "
+        "Fabric settlement layer before funded state advances; caller-supplied "
+        "values alone must never move funded state.",
         ["Escrow.Module/Services/EscrowService.cs"],
     )
 
@@ -205,10 +208,14 @@ def assess(root: Path) -> dict:
         "Inspector Gadget",
         "CRITICAL",
         not (
-            'escrow.Status = "REFUNDED"' in escrow and "GenerateSecureId(64)" in escrow
-        ),
-        "Escrow refunds must never be recorded as executed using a generated transaction "
-        "hash without a verified external refund and double-entry reconciliation.",
+            'escrow.Status = "REFUNDED"' in escrow
+            and "GenerateSecureId(64)" in escrow
+            and "ReconcileSettlementAsync" not in escrow
+        )
+        and "CreditAccountAsync" in escrow,
+        "Escrow refunds must only be recorded as executed after a verified Fabric "
+        "refund credit and double-entry reconciliation; the recorded reference must "
+        "be the real settlement transaction id, never a generated hash.",
         ["Escrow.Module/Services/EscrowService.cs"],
     )
 
