@@ -35,6 +35,7 @@ import type { Request, Response } from 'express';
 import { v4 as uuidv4 } from 'uuid';
 import { z } from 'zod';
 import { createToolFailureResult } from './toolFailureResult.js';
+import { pkiGetIssuerIdentity, pkiIssueClientCertificate } from './pki-issuer.js';
 import {
   canonicalize,
   signingBase,
@@ -277,6 +278,39 @@ function createMcpServer(): McpServer {
         const ok = allValid && !replay;
         if (!ok) await routeError(corrId, 'HYBRID_VERIFY_FAILED', `Hybrid verification failed`, { results, replay });
         return { correlationId: corrId, perAlgorithm: results, allValid, replayDetected: replay, verified: ok };
+      });
+    }
+  );
+
+  // -- pki_getIssuerIdentity + pki_issueClientCertificate (X.509 CA signing) -
+  tool(
+    'pki_getIssuerIdentity',
+    'Return the configured X.509 issuing-CA identity: subject, issuer, SHA-256 fingerprint, Subject Key Identifier, expiry, and whether the expected-SKI guard matches. READ-ONLY — never returns key material.',
+    { correlationId: z.string().uuid().optional() },
+    async ({ correlationId }: { correlationId?: string }) => {
+      const corrId = correlationId ?? uuidv4();
+      return sTool('pki_getIssuerIdentity', corrId, async () => {
+        const identity = await pkiGetIssuerIdentity();
+        return { correlationId: corrId, ...identity };
+      });
+    }
+  );
+
+  tool(
+    'pki_issueClientCertificate',
+    'Sign a supplied PEM CSR into a leaf client certificate off the configured issuing CA. DRY-RUN by default (validates the CSR and reports the plan); pass dryRun=false to sign. Requires PKI_ISSUER_ENABLED=true, CA cert+key file paths, and a matching PKI_ISSUER_EXPECTED_CA_SKI guard. Returns the public certificate PEM + SHA-256 only — never private-key material. SECURITY/INFRASTRUCTURE only; no financial execution.',
+    {
+      csrPem: z.string().min(1),
+      days: z.number().int().min(1).max(4000).optional(),
+      dryRun: z.boolean().default(true),
+      correlationId: z.string().uuid().optional(),
+    },
+    async ({ csrPem, days, dryRun, correlationId }: { csrPem: string; days?: number; dryRun: boolean; correlationId?: string }) => {
+      const corrId = correlationId ?? uuidv4();
+      return sTool('pki_issueClientCertificate', corrId, async () => {
+        const result = await pkiIssueClientCertificate(csrPem, { days, dryRun });
+        await publishSignEvent({ eventType: dryRun ? 'PKI_CSR_VALIDATED' : 'PKI_CERT_ISSUED', correlationId: corrId, keyId: 'pki-issuer', detail: { subject: result.csrSubject, sha256: result.issued?.sha256 } });
+        return { correlationId: corrId, ...result };
       });
     }
   );
