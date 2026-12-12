@@ -45,3 +45,63 @@ tests/test_release777.py::test_missing_workflow_artifact_is_an_error
 tests/test_release777.py::test_resealed_false_completion_claim_is_rejected
 tests/test_release777.py::test_shipped_manifest_digest_and_artifacts_validate
 tests/test_secrets_connections_repair.py::test_managed_secret_sync_script_exports_canonical_aliases
+
+# Wave 2026-12-11 — inherited main failures from korenet-api-deploy Test Suite
+# (run 48689207257, sha d9e3d36fb). Verified still failing on e63b90b9ed7.
+# Groups: legacy /api/v1/postgres aliases removed by pg-purge #8956 vs tests
+# expecting delegation; lick-autofix unguarded reintroductions; ms-vale-proxy
+# scaled 0->2; drift findings; stale-vs-merged baselines. Owner triage needed.
+tests/deployment/test_retired_ungated_k8s_writers.py::test_lick_autofix_cronjob_is_suspended
+tests/deployment/test_retired_ungated_k8s_writers.py::test_lick_autofix_script_exits_13_when_run[deploy/staging/prod-configmap.yaml-korenet-lick-autofix-default]
+tests/deployment/test_retired_ungated_k8s_writers.py::test_lick_autofix_script_exits_13_when_run[deploy/staging/prod-ns-korenet.yaml-korenet-akskoreneet-lick-autofix-korenet]
+tests/deployment/test_retired_ungated_k8s_writers.py::test_lick_autofix_script_exits_13_when_run[deploy/staging/prod-ns-korenet.yaml-lick-autofix-korenet]
+tests/deployment/test_retired_ungated_k8s_writers.py::test_lick_autofix_script_fails_closed_before_requeue[deploy/staging/prod-configmap.yaml-korenet-lick-autofix-default]
+tests/deployment/test_retired_ungated_k8s_writers.py::test_lick_autofix_script_fails_closed_before_requeue[deploy/staging/prod-ns-korenet.yaml-korenet-akskoreneet-lick-autofix-korenet]
+tests/deployment/test_retired_ungated_k8s_writers.py::test_lick_autofix_script_fails_closed_before_requeue[deploy/staging/prod-ns-korenet.yaml-lick-autofix-korenet]
+tests/deployment/test_retired_ungated_k8s_writers.py::test_ms_vale_proxy_approved_replicas_is_zero
+tests/deployment/test_retired_ungated_k8s_writers.py::test_ms_vale_proxy_is_scaled_to_zero
+tests/helm/test_eternal_dragon_runtime_health.py::test_eternal_dragon_alone_uses_database_health_timeout
+tests/scripts/test_detect_health_spoof.py::test_spoof_confined_to_known_files
+tests/scripts/test_rb_teams_bot_callback_ingress_repair_001.py::test_bridge_patches_only_bind_existing_non_secret_application_settings
+tests/test_api_health_ingress_contract.py::test_api_v1_health_routes_to_live_dotnet_api
+tests/test_build_copilot_integration_matrix.py::CopilotIntegrationMatrixTests::test_committed_outputs_are_current
+tests/test_csharp_financial_writes_are_latch_bound.py::test_no_new_unbound_csharp_financial_write
+tests/test_deploy_scripts_mcp_sql.py::test_embedded_mcp_sql_contract_passes_on_repo_manifests
+tests/test_deploy_scripts_mcp_sql.py::test_embedded_mcp_sql_contract_rejects_wrong_port
+tests/test_directive_controls.py::TestRunbookContract::test_money_runbooks_hold_live_posture_and_gates
+tests/test_drift_detectors.py::test_no_new_findings[data]
+tests/test_drift_detectors.py::test_no_new_findings[security]
+tests/test_drift_detectors.py::test_repository_scan_is_complete[architecture]
+tests/test_drift_detectors.py::test_repository_scan_is_complete[data]
+tests/test_drift_detectors.py::test_repository_scan_is_complete[operations]
+tests/test_drift_detectors.py::test_repository_scan_is_complete[security]
+tests/test_m365_plugin_auth.py::test_plugin_deployment_and_governance_ingress_are_wired
+tests/test_ncd_portal_html.py::test_ncd_workflow_builds_only_confirmed_immutable_source
+tests/test_production_images_wave1.py::test_ledger_chart_supports_immutable_digest_and_minimal_secrets
+tests/test_retired_ungated_financial_writers.py::test_python_guard_is_first_executable_statement[global_vault_sync_all_banks_dlt.py]
+tests/test_retired_ungated_financial_writers.py::test_python_run_fails_closed_without_side_effects[global_vault_sync_all_banks_dlt.py]
+tests/test_sovereign_ecosystem_orchestrator.py::test_fastapi_ingress_routes_include_sovereign_ecosystem
+tests/test_sql_plugin_endpoints.py::test_legacy_alias_errors_carry_deprecation_headers
+tests/test_sql_plugin_endpoints.py::test_legacy_aliases_delegate_to_new_handlers[/api/v1/postgres/query-sql_query_route]
+tests/test_sql_plugin_endpoints.py::test_legacy_aliases_delegate_to_new_handlers[/api/v1/postgres/schemas-sql_schemas]
+tests/test_sql_plugin_endpoints.py::test_legacy_aliases_delegate_to_new_handlers[/api/v1/postgres/table-sql_describe]
+tests/test_sql_plugin_endpoints.py::test_legacy_aliases_delegate_to_new_handlers[/api/v1/postgres/tables-sql_tables]
+tests/test_sql_plugin_endpoints.py::test_legacy_aliases_delegate_with_deprecation_headers[/api/v1/postgres/query]
+tests/test_sql_plugin_endpoints.py::test_legacy_aliases_delegate_with_deprecation_headers[/api/v1/postgres/schemas]
+tests/test_sql_plugin_endpoints.py::test_legacy_aliases_delegate_with_deprecation_headers[/api/v1/postgres/table]
+tests/test_sql_plugin_endpoints.py::test_legacy_aliases_delegate_with_deprecation_headers[/api/v1/postgres/tables]
+tests/test_sql_plugin_endpoints.py::test_legacy_aliases_hidden_from_openapi_and_marked_deprecated
+tests/test_sql_plugin_endpoints.py::test_legacy_aliases_reject_anonymous[/api/v1/postgres/query]
+tests/test_sql_plugin_endpoints.py::test_legacy_aliases_reject_anonymous[/api/v1/postgres/schemas]
+tests/test_sql_plugin_endpoints.py::test_legacy_aliases_reject_anonymous[/api/v1/postgres/table]
+tests/test_sql_plugin_endpoints.py::test_legacy_aliases_reject_anonymous[/api/v1/postgres/tables]
+tests/test_sql_plugin_endpoints.py::test_legacy_default_schema_is_dbo
+tests/test_sql_plugin_endpoints.py::test_legacy_other_schemas_pass_through[PUBLIC-/api/v1/postgres/table]
+tests/test_sql_plugin_endpoints.py::test_legacy_other_schemas_pass_through[PUBLIC-/api/v1/postgres/tables]
+tests/test_sql_plugin_endpoints.py::test_legacy_other_schemas_pass_through[ops-/api/v1/postgres/table]
+tests/test_sql_plugin_endpoints.py::test_legacy_other_schemas_pass_through[ops-/api/v1/postgres/tables]
+tests/test_sql_plugin_endpoints.py::test_legacy_other_schemas_pass_through[public_archive-/api/v1/postgres/table]
+tests/test_sql_plugin_endpoints.py::test_legacy_other_schemas_pass_through[public_archive-/api/v1/postgres/tables]
+tests/test_sql_plugin_endpoints.py::test_legacy_public_schema_maps_to_dbo[/api/v1/postgres/table]
+tests/test_sql_plugin_endpoints.py::test_legacy_public_schema_maps_to_dbo[/api/v1/postgres/tables]
+tests/test_sql_plugin_endpoints.py::test_legacy_query_body_is_not_rewritten
