@@ -499,9 +499,11 @@ public sealed class FleetDltAdapter : DltAdapter
 }
 
 /// <summary>
-/// BANK BOOK TRANSFER — real korebank-ledger payment flow:
-/// draft → validate → propose. The payment id binds to the STP payment id;
-/// downstream evidence comes from the payment status surface.
+/// BANK BOOK TRANSFER — the real monolith payment execution pipeline:
+/// POST /api/v1/payments passes through the platform's own 15
+/// interceptors (Kore ID, UETR, compliance, routing, orchestration, escrow,
+/// settlement, ledger). LICK-signed. Response carries kore_id, uetr, state,
+/// is_settled — real measured evidence, never fabricated.
 /// </summary>
 public sealed class FleetBookTransferAdapter : BankBookTransferAdapter
 {
@@ -516,80 +518,103 @@ public sealed class FleetBookTransferAdapter : BankBookTransferAdapter
     {
         try
         {
-            var client = _http.Create();
-            var draft = new
+            var resp = await _http.PostSignedAsync($"{_opt.KoreBankLedgerUrl}/api/v1/payments", new
             {
                 amount = t.Amount,
                 currency = t.Currency,
-                debtor_iban = t.Funding.SourceAccountId,
-                debtor_agent_bic = t.RoutingAttributes.GetValueOrDefault("debtorAgentBic") ?? "KOREZAZA",
-                creditor_name = t.Beneficiary.LegalName,
-                creditor_iban = t.Destination.Address,
-                creditor_agent_bic = t.RoutingAttributes.GetValueOrDefault("creditorAgentBic") ?? "",
-                remittance_info = t.PaymentId,
-                idempotency_key = t.IdempotencyKey
-            };
-            var draftMsg = new HttpRequestMessage(HttpMethod.Post, $"{_opt.KoreBankLedgerUrl}/api/v1/payments")
-            { Content = JsonContent.Create(draft) };
-            FleetHttp.AddCorrelationHeaders(draftMsg, t);
-            var draftResp = await client.SendAsync(draftMsg, ct);
-            if (!draftResp.IsSuccessStatusCode)
+                sender_name = t.BeneficialHolderKoreId,
+                sender_bic = t.RoutingAttributes.GetValueOrDefault("debtorAgentBic") ?? "KOREZAZA",
+                sender_account = t.Funding.SourceAccountId,
+                sender_branch = t.RoutingAttributes.GetValueOrDefault("branchCode") ?? "",
+                beneficiary_name = t.Beneficiary.LegalName,
+                beneficiary_account = t.Destination.Address
+            }, t, ct);
+            var body = await resp.Content.ReadAsStringAsync(ct);
+            if (!resp.IsSuccessStatusCode)
             {
-                var errBody = await draftResp.Content.ReadAsStringAsync(ct);
-                if ((int)draftResp.StatusCode is >= 400 and < 500)
-                    return AdapterSubmissionResult.Rejected($"book draft refused: {errBody[..Math.Min(200, errBody.Length)]}");
-                return AdapterSubmissionResult.Unknown(error: $"draft HTTP {(int)draftResp.StatusCode}");
+                if ((int)resp.StatusCode is >= 400 and < 500)
+                    return AdapterSubmissionResult.Rejected($"payments pipeline refused: HTTP {(int)resp.StatusCode} {Trunc(body)}");
+                return AdapterSubmissionResult.Unknown(error: $"HTTP {(int)resp.StatusCode} {Trunc(body)}");
             }
-            var doc = await draftResp.Content.ReadFromJsonAsync<JsonElement>(FleetJson.Opts, ct);
-            string? paymentId = null;
-            if (doc.TryGetProperty("payment", out var p) &&
-                (p.TryGetProperty("aggregateId", out var aid) || p.TryGetProperty("aggregate_id", out aid) || p.TryGetProperty("paymentId", out aid)))
-                paymentId = aid.GetString();
-            if (string.IsNullOrWhiteSpace(paymentId))
-                return AdapterSubmissionResult.Unknown(error: "book draft returned no payment id");
-
-            // validate then propose — both must succeed for acceptance.
-            foreach (var step in new[] { "validate", "propose" })
+            var doc = JsonSerializer.Deserialize<JsonElement>(body, FleetJson.Opts);
+            var uetr = doc.TryGetProperty("uetr", out var u) ? u.GetString() : null;
+            var koreId = doc.TryGetProperty("kore_id", out var k) ? k.GetString() : null;
+            var state = doc.TryGetProperty("state", out var st) ? st.GetString() : null;
+            var isSettled = doc.TryGetProperty("is_settled", out var isl) && isl.ValueKind == JsonValueKind.True;
+            // Evidence honesty: the pipeline answers kore_id+uetr even for
+            // FAILED payments. A reference is NOT acceptance — only an
+            // affirmatively non-failed state may carry the submission forward.
+            // FAILED/REJECTED is a measured external outcome with real reason
+            // evidence (escrow cancel_reason / rail_dispatch status_message),
+            // never silently accepted, never unknown.
+            string? failReason = null;
+            if (doc.TryGetProperty("escrow", out var esc) && esc.ValueKind == JsonValueKind.Object
+                && esc.TryGetProperty("cancel_reason", out var cr) && cr.ValueKind == JsonValueKind.String)
+                failReason = cr.GetString();
+            if (failReason is null
+                && doc.TryGetProperty("rail_dispatch", out var rd) && rd.ValueKind == JsonValueKind.Object
+                && rd.TryGetProperty("status_message", out var sm) && sm.ValueKind == JsonValueKind.String)
+                failReason = sm.GetString();
+            // Execution evidence decides failover safety. A payment the
+            // pipeline NEVER executed (escrow cancelled before release, no
+            // rail payment id) is a measured pre-execution refusal — failover
+            // to an equivalent route cannot duplicate value. A payment with
+            // ANY execution evidence that nevertheless reports failure is
+            // genuinely uncertain — RECONCILING, never blind-failover, because
+            // resubmission elsewhere could duplicate the economic transfer.
+            var railPaymentId = doc.TryGetProperty("rail_dispatch", out var rd2) && rd2.ValueKind == JsonValueKind.Object
+                && rd2.TryGetProperty("rail_payment_id", out var rpid) && rpid.ValueKind == JsonValueKind.String
+                ? rpid.GetString() : null;
+            var escrowReleased = doc.TryGetProperty("escrow", out var esc2) && esc2.ValueKind == JsonValueKind.Object
+                && esc2.TryGetProperty("released_at", out var rel) && rel.ValueKind == JsonValueKind.String
+                && !string.IsNullOrWhiteSpace(rel.GetString());
+            var hasExecutionEvidence = !string.IsNullOrWhiteSpace(railPaymentId) || escrowReleased;
+            if (state is not null && (state.Contains("reject", StringComparison.OrdinalIgnoreCase)
+                || state.Contains("fail", StringComparison.OrdinalIgnoreCase)
+                || state.Contains("cancel", StringComparison.OrdinalIgnoreCase)))
             {
-                var stepMsg = new HttpRequestMessage(HttpMethod.Post,
-                    $"{_opt.KoreBankLedgerUrl}/api/v1/payments/{Uri.EscapeDataString(paymentId)}/{step}");
-                FleetHttp.AddCorrelationHeaders(stepMsg, t);
-                var stepResp = await client.SendAsync(stepMsg, ct);
-                if (!stepResp.IsSuccessStatusCode)
-                {
-                    if ((int)stepResp.StatusCode is >= 400 and < 500)
-                        return AdapterSubmissionResult.Rejected($"book {step} refused: HTTP {(int)stepResp.StatusCode}");
-                    return AdapterSubmissionResult.Unknown(partialRef: paymentId, error: $"{step} HTTP {(int)stepResp.StatusCode}");
-                }
+                var detail = $"pipeline state {state}: {failReason ?? "no reason evidence"} (kore_id {koreId ?? "n/a"}, uetr {uetr ?? "n/a"})";
+                return hasExecutionEvidence
+                    ? AdapterSubmissionResult.Unknown(error: $"{detail} — execution evidence present, outcome uncertain")
+                    : AdapterSubmissionResult.Rejected(detail);
             }
-            return AdapterSubmissionResult.Accepted(paymentId, "PROVIDER_REF");
+            if (!isSettled && state is not null
+                && !state.Contains("settle", StringComparison.OrdinalIgnoreCase)
+                && !state.Contains("accept", StringComparison.OrdinalIgnoreCase)
+                && !state.Contains("process", StringComparison.OrdinalIgnoreCase)
+                && !state.Contains("complete", StringComparison.OrdinalIgnoreCase))
+                return AdapterSubmissionResult.Unknown(error: $"pipeline state '{state}' — no affirmative acceptance evidence");
+            if (string.IsNullOrWhiteSpace(uetr) && string.IsNullOrWhiteSpace(koreId))
+                return AdapterSubmissionResult.Unknown(error: "pipeline returned no reference evidence");
+            return AdapterSubmissionResult.Accepted(uetr ?? koreId!, uetr is not null ? "UETR" : "PROVIDER_REF");
         }
         catch (Exception ex) when (ex is HttpRequestException or TaskCanceledException or JsonException)
         {
-            _log.LogWarning(ex, "korebank-ledger transport failure — outcome unknown");
+            _log.LogWarning(ex, "payments pipeline transport failure — outcome unknown");
             return AdapterSubmissionResult.Unknown(error: $"transport: {ex.Message}");
         }
     }
 
     protected override async Task<OutcomeQueryResult> QueryExternalOutcomeAsync(CanonicalTransfer t, CancellationToken ct)
     {
+        // Downstream evidence: the monolith UETR search surface. Absence of
+        // authenticated evidence is still-unknown — never fabricated.
+        var extRef = t.ExternalReference;
+        if (string.IsNullOrWhiteSpace(extRef)) return OutcomeQueryResult.StillUnknown;
         try
         {
-            var extRef = t.ExternalReference;
-            if (string.IsNullOrWhiteSpace(extRef)) return OutcomeQueryResult.StillUnknown;
-            var resp = await _http.Create().GetAsync(
-                $"{_opt.KoreBankLedgerUrl}/api/v1/payments/{Uri.EscapeDataString(extRef)}", ct);
+            var resp = await _http.GetSignedAsync(
+                $"{_opt.KoreBankLedgerUrl}/api/v1/uetr/search/aggregated/{Uri.EscapeDataString(extRef)}", ct);
             if (!resp.IsSuccessStatusCode) return OutcomeQueryResult.StillUnknown;
             var doc = await resp.Content.ReadFromJsonAsync<JsonElement>(FleetJson.Opts, ct);
-            var paymentDoc = doc.TryGetProperty("payment", out var p) ? p : doc;
-            var status = paymentDoc.TryGetProperty("status", out var s) ? s.GetString()
-                       : paymentDoc.TryGetProperty("state", out var s2) ? s2.GetString() : null;
+            var status = doc.TryGetProperty("status", out var s) ? s.GetString()
+                       : doc.TryGetProperty("state", out var s2) ? s2.GetString() : null;
             return status?.ToUpperInvariant() switch
             {
-                "PROPOSED" or "SETTLED" or "EXECUTED" or "COMPLETED" =>
-                    OutcomeQueryResult.SettledResult(extRef, "PROVIDER_REF"),
-                "REJECTED" or "FAILED" or "CANCELLED" =>
-                    OutcomeQueryResult.FailedResult($"book payment status {status}"),
+                "SETTLED" or "COMPLETED" or "ACCEPTED" or "CREDITED" =>
+                    OutcomeQueryResult.SettledResult(extRef, "UETR"),
+                "REJECTED" or "FAILED" or "RETURNED" =>
+                    OutcomeQueryResult.FailedResult($"uetr status {status}"),
                 _ => OutcomeQueryResult.StillUnknown
             };
         }
@@ -598,6 +623,8 @@ public sealed class FleetBookTransferAdapter : BankBookTransferAdapter
             return OutcomeQueryResult.StillUnknown;
         }
     }
+
+    private static string Trunc(string s) => s.Length <= 200 ? s : s[..200];
 }
 
 /// <summary>
