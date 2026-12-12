@@ -58,6 +58,18 @@ public sealed class MessagingRailDispatch
     public MessagingRailDispatch(FleetHttp http, string baseUrl, string railKey, ILogger log)
     { _http = http; _baseUrl = baseUrl.TrimEnd('/'); _railKey = railKey; _log = log; }
 
+    // The funding source is the debtor account in the rail-native settlement model;
+    // merge it into the routing evidence unless the caller supplied an explicit one.
+    private static IReadOnlyDictionary<string, string> MergedRouting(CanonicalTransfer t)
+    {
+        if (t.RoutingAttributes.ContainsKey("debtorAccount"))
+            return t.RoutingAttributes;
+        var merged = new Dictionary<string, string>(t.RoutingAttributes);
+        if (!string.IsNullOrWhiteSpace(t.Funding.SourceAccountId))
+            merged["debtorAccount"] = t.Funding.SourceAccountId;
+        return merged;
+    }
+
     private string GatewayBase => $"{_baseUrl}/api/v1/gateway/messaging-rail/{_railKey}";
 
     public async Task<AdapterSubmissionResult> IngestAsync(
@@ -82,7 +94,7 @@ public sealed class MessagingRailDispatch
                 beneficiary = t.Beneficiary.LegalName,
                 destination = t.Destination.Address,
                 t.Amount, t.Currency,
-                routing = t.RoutingAttributes
+                routing = MergedRouting(t)
             })
         });
 
