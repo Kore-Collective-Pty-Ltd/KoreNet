@@ -1,4 +1,4 @@
-"""PaymentInfinityBidvestEngineR224 - Production-grade service."""
+"""PaymentInfinityBidvestEngineR224 - Formal scaffold placeholder — not bank readiness evidence."""
 from __future__ import annotations
 from korenet_infrastructure.services.scaffold_persistence import ScaffoldPersistedDict, ScaffoldPersistedRecords
 import uuid
@@ -11,10 +11,10 @@ class PaymentInfinityBidvestEngineR224Item:
     item_id: str = field(default_factory=lambda: f"PAY-{uuid.uuid4().hex[:10]}")
     name: str = ""
     category: str = ""
-    description: str = "Infinity pre-settlement engine wired to Bidvest with real-time validation"
+    description: str = "Generated scaffold placeholder for Bidvest Infinity readiness — not operational readiness evidence"
     value: float = 0.0
     priority: int = 1
-    status: str = "ACTIVE"
+    status: str = "SCAFFOLD_PLACEHOLDER"
     metadata: Dict[str, Any] = field(default_factory=dict)
     created_at: str = field(default_factory=lambda: datetime.now(timezone.utc).isoformat())
     updated_at: str = field(default_factory=lambda: datetime.now(timezone.utc).isoformat())
@@ -22,7 +22,10 @@ class PaymentInfinityBidvestEngineR224Item:
         return {"item_id": self.item_id, "name": self.name, "category": self.category, "description": self.description, "value": self.value, "priority": self.priority, "status": self.status, "metadata": self.metadata, "created_at": self.created_at, "updated_at": self.updated_at}
 
 class PaymentInfinityBidvestEngineR224:
-    """Infinity pre-settlement engine wired to Bidvest with real-time validation"""
+    """Generated scaffold placeholder for Bidvest Infinity readiness — not operational readiness evidence"""
+    implementation_class = "scaffold-placeholder"
+    readiness_authority = "none"
+
     def __init__(self) -> None:
         self._items = ScaffoldPersistedDict('payment_infinity_bidvest_engine_r224', PaymentInfinityBidvestEngineR224Item, id_field='item_id')
         self._initialized_at = datetime.now(timezone.utc).isoformat()
@@ -37,10 +40,19 @@ class PaymentInfinityBidvestEngineR224:
         return self._items.get(item_id)
     def list_all(self) -> List[PaymentInfinityBidvestEngineR224Item]:
         return list(self._items.values())
+    def validate_readiness(self, **_kwargs: Any) -> Dict[str, Any]:
+        return {
+            "ready": False,
+            "status": "INFINITY_BLOCKED",
+            "classification": "scaffold-placeholder",
+            "verification_pass_eligible": False,
+            "reason": "per-bank Infinity engine is a generated shell without bank-specific readiness wiring",
+        }
+
     def get_dashboard(self) -> Dict[str, Any]:
         items = list(self._items.values())
         status_breakdown = {}
         for i in items:
             s = i.status
             status_breakdown[s] = status_breakdown.get(s, 0) + 1
-        return {"service": "PaymentInfinityBidvestEngineR224", "total": len(items), "operation_count": self._operation_count, "initialized_at": self._initialized_at, "items": [i.to_dict() for i in items], "status_breakdown": status_breakdown}
+        return {"implementation_class": self.implementation_class, "verification_pass_eligible": False, "readiness_authority": "none", "service": "PaymentInfinityBidvestEngineR224", "total": len(items), "operation_count": self._operation_count, "initialized_at": self._initialized_at, "items": [i.to_dict() for i in items], "status_breakdown": status_breakdown}
