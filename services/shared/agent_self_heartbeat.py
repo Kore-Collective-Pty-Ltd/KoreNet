@@ -317,3 +317,46 @@ def schedule_from_environment(*, agent_id: str = "") -> Optional[asyncio.Task[No
         return None
     config = AgentHeartbeatConfig.from_environment(agent_id=agent_id)
     return start_heartbeat_task(config)
+
+
+def install_fastapi_agent_self_heartbeat(app: Any, *, event_sink: Any = None) -> None:
+    """Install the shared self-heartbeat loop on a FastAPI application.
+
+    The emitter fails closed for liveness (no anonymous/proxied heartbeat is
+    emitted) but must not take the host service down when local development
+    configuration is absent. Startup therefore records an explicit event and
+    continues without a heartbeat task when configuration is missing.
+    """
+    state: Dict[str, Optional[asyncio.Task[None]]] = {"task": None}
+
+    def _emit(event_type: str, **fields: Any) -> None:
+        if callable(event_sink):
+            try:
+                event_sink({"eventType": event_type, **fields})
+                return
+            except Exception:
+                pass
+        log = logging.getLogger("KoreNet.AgentSelfHeartbeat")
+        log.info(json.dumps({"eventType": event_type, **fields}, default=str))
+
+    @app.on_event("startup")
+    async def _start_agent_self_heartbeat() -> None:
+        try:
+            task = schedule_from_environment()
+        except Exception as exc:
+            _emit("fleet.self_heartbeat.disabled", reason=str(exc))
+            return
+        state["task"] = task
+        if task is not None:
+            _emit("fleet.self_heartbeat.enabled", task=task.get_name())
+
+    @app.on_event("shutdown")
+    async def _stop_agent_self_heartbeat() -> None:
+        task = state.get("task")
+        if task is None:
+            return
+        task.cancel()
+        try:
+            await task
+        except asyncio.CancelledError:
+            pass
