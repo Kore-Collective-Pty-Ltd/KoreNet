@@ -178,8 +178,14 @@ namespace MSTeamsNotification.Module.Services
                 ?? Environment.GetEnvironmentVariable("SERVICE_BUS_NAMESPACE_FQDN")
                 ?? Environment.GetEnvironmentVariable("AZURE_SERVICEBUS_FQDN");
 
-            var conn = _configuration["Fleet:ServiceBusConnectionString"]
+            var conn = _configuration["Fleet:HeartbeatServiceBusConnectionString"]
+                ?? _configuration["Fleet:ServiceBusConnectionString"]
                 ?? _configuration["ServiceBus:ConnectionString"]
+                // The API heartbeat consumer is bound to the bond namespace.
+                // Prefer the bond secret before legacy generic aliases so the
+                // roster sweep and consumer stay on the same sentinel-events topic.
+                ?? Environment.GetEnvironmentVariable("FLEET_HEARTBEAT_SERVICEBUS_CONNECTION_STRING")
+                ?? Environment.GetEnvironmentVariable("AZURE_SERVICEBUS_BOND_CONNECTION_STRING")
                 ?? Environment.GetEnvironmentVariable("AZURE_SERVICEBUS_CONNECTION_STRING")
                 ?? Environment.GetEnvironmentVariable("AZURE_SERVICE_BUS_CONNECTION_STRING")
                 ?? Environment.GetEnvironmentVariable("SERVICEBUS_CONNECTION_STRING");

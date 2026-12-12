@@ -82,6 +82,12 @@ class AgentHeartbeatConfig:
             lick_key=first_env(e, *_LICK_ENV_ALIASES).strip(),
             servicebus_connection_string=first_env(
                 e,
+                # Dedicated heartbeat wiring wins. In production the API consumer is
+                # deliberately bound to the bond namespace; prefer that secret over
+                # the legacy generic Service Bus aliases so emitters and consumers
+                # remain on the same sentinel-events topic.
+                "FLEET_HEARTBEAT_SERVICEBUS_CONNECTION_STRING",
+                "AZURE_SERVICEBUS_BOND_CONNECTION_STRING",
                 "SERVICEBUS_CONNECTION_STRING",
                 "AZURE_SERVICEBUS_CONNECTION_STRING",
                 "AZURE_SERVICE_BUS_CONNECTION_STRING",
