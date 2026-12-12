@@ -1309,31 +1309,38 @@ GAPS: list[dict] = [
         "title": "Kubernetes secret projection rides an over-privileged shared identity",
         "families": ["F70", "F72", "F11"],
         "severity": "P1",
-        "state": "OPEN",
-        "claim": "The app registration named 'KoreNet Email Service' holds Key Vault Secrets User AND Secrets "
-        "Officer (write) at vault scope on koreconfigsa (746 secrets, including bank credentials). It has "
-        "seven client secrets and is referenced by 23 deployments. It has no identified Key Vault consumer, "
-        "but its Key Vault grants remain.",
+        "state": "PARTIAL",
+        "claim": "Remediated 2026-12-12 with a material correction enabled by the G-P0-012 audit stream: the "
+                 "'KoreNet Email Service' shared identity is NOT consumer-less - it performs over a million "
+                 "successful SecretGet operations per day against koreconfigsa, so the original narrowing plan "
+                 "would have caused a production outage. The audit evidence instead showed zero write operations "
+                 "in 30 days, so the vault-scope Key Vault Secrets Officer (write) grant was removed while the "
+                 "evidence-justified Secrets User read grant remains. The validation criterion 'vault-scope "
+                 "Secrets Officer held by no shared authentication identity' is met for the named identity.",
         "evidence": [
-            "Recorded finding: standard-bank-rails-credential-state, 'Vault-access blast radius' (2026-08-02)"
+            "docs/omega-gap-matrix/evidence/G-P1-017-shared-identity-narrowing-20261212.json",
         ],
-        "impact": "A shared authentication identity carries write access to the platform secret store. Because Key "
-        "Vault audit logging is absent (G-P0-012), it cannot be proven whether it has ever been used.",
+        "impact": "Write access to the platform secret store no longer rides a shared authentication identity. "
+                  "The audit stream now makes every remaining grant answerable per-principal.",
         "tierCap": 5,
         "mode": "REPAIR",
         "wave": 1,
-        "blockedBy": ["G-P0-012"],
+        "blockedBy": [],
         "complexity": "MEDIUM",
         "risk": "Narrow ONLY the Key Vault role assignments. Never disable the app registration or rotate its "
-        "secrets — it is heavily shared for Graph/OIDC authentication.",
+                "secrets - it is heavily shared for Graph/OIDC authentication.",
         "validation": [
             "Dedicated per-purpose identities with secret-scoped grants",
             "Vault-scope Secrets Officer held by no shared authentication identity",
         ],
         "owner": "OPERATOR",
+        "remaining": [
+            "16 further write-capable assignments on koreconfigsa need the same evidence-based review (mixed SP/User Administrators and Officers)",
+            "Dedicated per-purpose identities with secret-scoped grants: the million-reads-per-day consumer pattern itself should move to a workload identity, but that is an architecture program, not a role edit",
+        ],
     },
     # =====================================================================
-    # P2 — MEDIUM. Blocks OMEGA and above.
+    # P2 - MEDIUM. Blocks OMEGA and above.
     # =====================================================================
     {
         "id": "G-P2-001",
