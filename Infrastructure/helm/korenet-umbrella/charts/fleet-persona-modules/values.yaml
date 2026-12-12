@@ -65,11 +65,11 @@ modules:
       - FABRIC_DB_PROVIDER
       - KORE_DB_PROVIDER
     fabricDbKey: fabric-pg-connection-string
-    digest: sha256:38d3a11c9508f61ab425fffa6977a27e80a0054d86cc6f91d052e4dcf62ac331
+    digest: sha256:1a6b2b3feb02f8d108bd0823ad0824894772ed42d809b94cd00d2afb77269025
     port: 8080
     ingressHost: emperor-satoshi.korenet.cloud
     replicas: 2
-    probeTimeoutSeconds: 5
+    probeTimeoutSeconds: 20
   fastpass:
     enabled: true
     name: fastpass
