@@ -73,6 +73,10 @@ try:
     import truth_wiring as _tw
 except ImportError:  # pragma: no cover - shared not shipped in image
     _tw = None
+try:
+    import agent_self_heartbeat as fleet_self_heartbeat
+except ImportError:  # pragma: no cover - shared not shipped in image
+    fleet_self_heartbeat = None
 
 VERSION = "1.2.0"
 SERVICE = "korenet-prime"
@@ -438,6 +442,8 @@ class CorrelationRequest(BaseModel):
 
 # ---------------------------------------------------------------- app
 app = FastAPI(title="KoreNet Prime — Agent OS", version=VERSION)
+if fleet_self_heartbeat is not None:
+    fleet_self_heartbeat.install_fastapi_agent_self_heartbeat(app)
 _audit_heartbeat: Optional[asyncio.Task] = None
 
 
