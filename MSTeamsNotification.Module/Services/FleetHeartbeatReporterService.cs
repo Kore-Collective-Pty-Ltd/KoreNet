@@ -60,7 +60,7 @@ namespace MSTeamsNotification.Module.Services
                     ?? Environment.GetEnvironmentVariable("AZURE_KEYVAULT_URL")
                     ?? Environment.GetEnvironmentVariable("AZURE_KEYVAULT_URI")
                     ?? "https://koreconfigsa.vault.azure.net/";
-                return new SecretClient(new Uri(vault), new DefaultAzureCredential());
+                return new SecretClient(new Uri(vault), new WorkloadIdentityCredential());
             });
         }
 
