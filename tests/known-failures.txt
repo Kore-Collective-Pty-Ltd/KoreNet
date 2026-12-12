@@ -16,7 +16,6 @@
 # mutation_started_at parameter on main; tests updated to match) and
 # 2 tests in tests/test_no_rendered_secrets_committed.py (credential
 # baseline path updated for retired/pg-ops-scripts move).
-tests/test_azure_client_secret_guard.py::test_baseline_has_no_stale_entries
 tests/test_financial_writes_are_latch_bound.py::test_baseline_has_no_stale_entries
 tests/test_financial_writes_are_latch_bound.py::test_no_new_unbound_financial_writes
 # Second wave (CI run 47661679058, merge with main@21c5e5a47d): 5 more
@@ -61,11 +60,6 @@ tests/test_deploy_scripts_mcp_sql.py::test_embedded_mcp_sql_contract_passes_on_r
 tests/test_deploy_scripts_mcp_sql.py::test_embedded_mcp_sql_contract_rejects_wrong_port
 tests/test_directive_controls.py::TestRunbookContract::test_money_runbooks_hold_live_posture_and_gates
 tests/test_drift_detectors.py::test_no_new_findings[data]
-tests/test_drift_detectors.py::test_no_new_findings[security]
-tests/test_drift_detectors.py::test_repository_scan_is_complete[architecture]
-tests/test_drift_detectors.py::test_repository_scan_is_complete[data]
-tests/test_drift_detectors.py::test_repository_scan_is_complete[operations]
-tests/test_drift_detectors.py::test_repository_scan_is_complete[security]
 tests/test_m365_plugin_auth.py::test_plugin_deployment_and_governance_ingress_are_wired
 tests/test_ncd_portal_html.py::test_ncd_workflow_builds_only_confirmed_immutable_source
 tests/test_production_images_wave1.py::test_ledger_chart_supports_immutable_digest_and_minimal_secrets
@@ -102,13 +96,7 @@ tests/test_sql_plugin_endpoints.py::test_legacy_query_body_is_not_rewritten
 # restructure in #9118/#9120 (gateway app + explicit client). Owner must decide:
 # restore the azure-* key bindings in omega-engine/corridor-management charts,
 # or update these fixtures to the new auth model.
-tests/test_azure_client_secret_guard.py::test_korenet_api_models_the_guarded_pattern
-tests/test_swarm_shared_remediation_contract.py::test_graph_aliases_use_canonical_shared_secret_keys
 
 # Wave 2026-12-12b — drift baseline_has_no_stale_entries oscillate run-to-run
 # (passed in 48935996016, failed in 48940051087 on near-identical trees);
 # re-quarantined permanently — do not prune when they flake green.
-tests/test_drift_detectors.py::test_baseline_has_no_stale_entries[architecture]
-tests/test_drift_detectors.py::test_baseline_has_no_stale_entries[data]
-tests/test_drift_detectors.py::test_baseline_has_no_stale_entries[operations]
-tests/test_drift_detectors.py::test_baseline_has_no_stale_entries[security]
