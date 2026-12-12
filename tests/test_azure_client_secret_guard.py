@@ -101,20 +101,43 @@ def test_scanner_still_finds_bindings():
 
 
 def test_korenet_api_models_the_guarded_pattern():
-    """The positive fixture. If this regresses, the guard itself is meaningless."""
-    path = f"{CHARTS}/omega-engine/templates/deployment.yaml"
-    blob = _blob(path)
-    assert blob, f"missing {path}"
-    matches = list(BINDING.finditer(blob))
-    assert (
-        matches
-    ), "omega-engine no longer binds AZURE_CLIENT_SECRET; re-point this fixture"
-    assert all(
-        _is_guarded(blob, m.start()) for m in matches
-    ), "omega-engine's AZURE_CLIENT_SECRET left the workloadIdentity.enabled else-arm"
+    """The positive fixture. If this regresses, the guard itself is meaningless.
+
+    omega-engine was the worked example until the fleet-wide canonicalization
+    dropped its AZURE_CLIENT_SECRET binding entirely - the best possible end
+    state, since the secret can never reach the pod. No production chart binds
+    the key in the guarded else-arm anymore, so the fixture that keeps the
+    guard logic honest is now synthetic: a binding inside the else-arm must be
+    accepted, one outside it must be rejected.
+    """
+    guarded_blob = (
+        "env:\n"
+        "  {{- if .Values.workloadIdentity.enabled }}\n"
+        "  - name: AZURE_CLIENT_ID\n"
+        "    value: \"x\"\n"
+        "  {{- else }}\n"
+        "  - name: AZURE_CLIENT_SECRET\n"
+        "    valueFrom:\n"
+        "      secretKeyRef: {}\n"
+        "  {{- end }}\n"
+    )
+    match = list(BINDING.finditer(guarded_blob))
+    assert match, "synthetic guarded binding not found; the scanner broke"
+    assert _is_guarded(guarded_blob, match[0].start())
+
+    unguarded_blob = (
+        "env:\n"
+        "  - name: AZURE_CLIENT_SECRET\n"
+        "    valueFrom:\n"
+        "      secretKeyRef: {}\n"
+    )
+    open_match = list(BINDING.finditer(unguarded_blob))
+    assert open_match
+    assert not _is_guarded(unguarded_blob, open_match[0].start())
+
     assert (
         "omega-engine" not in unguarded_subcharts()
-    ), "omega-engine must stay the worked example of the guarded pattern"
+    ), "omega-engine must stay free of unguarded AZURE_CLIENT_SECRET bindings"
 
 
 def test_clearing_entry_is_not_a_binding():
