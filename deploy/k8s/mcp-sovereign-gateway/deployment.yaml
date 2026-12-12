@@ -46,6 +46,9 @@ spec:
             # Enable only after the ingress has verified session affinity.
             - name: MCP_HUB_DYNAMIC_ENABLED
               value: "false"
+            # Canonical runbook Service differs from its public registry key.
+            - name: FLEET_MCP_RUNBOOK_URL
+              value: "http://mcp-runbook-executor.korenet-copilot.svc.cluster.local:8080/mcp"
             - name: SOVEREIGN_GATEWAY_URL
               value: "http://korenet-api.default.svc.cluster.local"
             # SOVEREIGN_GATEWAY_API_KEY / SOVEREIGN_GATEWAY_TOKEN and

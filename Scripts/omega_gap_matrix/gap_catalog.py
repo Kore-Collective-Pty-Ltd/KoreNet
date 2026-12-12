@@ -1126,38 +1126,44 @@ GAPS: list[dict] = [
     },
     {
         "id": "G-P1-012",
-        "title": "Duplicate component identities across the tree (8 name-collision groups)",
+        "title": "Duplicate component identities across the tree (name-collision groups)",
         "families": ["F02", "F89"],
         "severity": "P1",
-        "state": "OPEN",
-        "claim": "Discovery found 8 groups where the same canonical component name resolves to more than one "
-        "directory carrying source, affecting 16 components. The original count of 20 included 12 "
-        "source-less directories holding only a Dockerfile, named after the module they package; those "
-        "are packaging, not a rival implementation, and no longer register as a competing identity. "
-        "In six of the eight the shadow copy is measurably dead: src/infrastructure, src/core, "
-        "src/KoreNet.Data, src/KoreNet.Config, src/KoreNet.Persistence.Postgres and src/services each "
-        "carry zero .csproj references and have not changed since 2026-07-17, while their live "
-        "counterparts carry up to 109 references and are still being modified. src/KoreNet.Config and "
-        "src/KoreNet.Persistence.Postgres are in KoreNet.Solution.sln yet referenced by nothing, so "
-        "they build and can silently diverge from the copy actually in use.",
+        "state": "PARTIAL",
+        "claim": "The original 8-group claim was partially inverted on inspection. Root KoreNet.Data was dead as a "
+                 "build input: no .csproj or .sln consumer referenced it, KoreNet.Data.Migrator.Tests references "
+                 "src\KoreNet.Data (the live shared data-access library), and neither live korenet-data Deployment "
+                 "(default: fabric-data:vaultfix-11.0.2, korenet ns: korenet-api image) runs an image built from the "
+                 "root copy's Dockerfile. The root copy has been deleted along with the unused root Dockerfile.korenet, "
+                 "its solution entry and the CI matrix leg that built it. KoreNet.Config is a different case: the root "
+                 "copy is actively referenced by multiple projects and Dockerfiles, and the pair is materially "
+                 "different, so it was not deleted. src/KoreNet.Persistence.Postgres was already removed in the "
+                 "Postgres purge. src/infrastructure, src/core and src/services contain source and are not measurably "
+                 "dead; the TypeScript collision pairs hold distinct implementations rather than copies.",
         "evidence": [
-            "Scripts/omega_gap_matrix/discovery.json — duplicateNameGroups=8 (regenerated after the fix)",
+            "Scripts/omega_gap_matrix/discovery.json — duplicateNameGroups (regenerated after the fix)",
             "Scripts/omega_gap_matrix/discover.py — only source-bearing directories compete for an identity",
+            "live cluster 2026-12-12: default/korenet-data runs fabric-data:vaultfix-11.0.2-73d497c; "
+            "korenet/korenet-data runs korenet-api:20261210-oraclefix2 (itself a mislabeled deployment, tracked "
+            "under topology drift); neither uses the deleted root source",
         ],
         "impact": "Ambiguous ownership. A fix applied to one copy silently leaves the other in place, which is the "
-        "same mechanism that produced the split-brain deployment topology.",
+                  "same mechanism that produced the split-brain deployment topology.",
         "tierCap": 5,
         "mode": "MIGRATE",
         "wave": 4,
         "blockedBy": [],
         "complexity": "MEDIUM",
         "risk": "Never duplicate KoreID, Sentinel, KoreChain, KoreVault or KoreRouter to work around an incomplete "
-        "implementation; extend the existing one. Removing a shadow copy deletes tracked content, so "
-        "confirm the reference counts per pair before acting rather than trusting the direction here.",
-        "validation": [
-            "Each canonical component name resolves to exactly one owning directory"
-        ],
+                "implementation; extend the existing one. Removing a shadow copy deletes tracked content, so "
+                "confirm the reference counts per pair before acting rather than trusting the direction here.",
+        "validation": ["Each canonical component name resolves to exactly one owning directory"],
         "owner": "ENGINEERING",
+        "remaining": [
+            "KoreNet.Config root/src pair: both live, materially different; needs a consolidation decision, not deletion",
+            "TypeScript collision pairs with distinct implementations: rename or consolidate per owning team",
+            "korenet/korenet-data Deployment runs the korenet-api image: mislabeled workload, separate topology item",
+        ],
     },
     {
         "id": "G-P1-013",
@@ -1256,26 +1262,33 @@ GAPS: list[dict] = [
     },
     {
         "id": "G-P1-016",
-        "title": "Six unremediated forced-acknowledgement scripts remain",
+        "title": "Forced-acknowledgement scripts remediated to zero",
         "families": ["F64", "F13"],
         "severity": "P1",
-        "state": "OPEN",
-        "claim": "Six scripts still assert a counterparty outcome without a verified acknowledgement: "
-        "absa_treasury_mj_laas_100m/30m_gfo, absa_uganda_150k_usd_joel_cox, "
-        "comprehensive_forced_operations, hamilton_150m_kip_resync, "
-        "wells_fargo_cottonwood_title_500m_gfo. All currently fail to compile.",
+        "state": "CLOSED",
+        "claim": "All remaining scripts that asserted a counterparty outcome without a verified acknowledgement "
+                 "have been remediated. The final five offenders "
+                 "(execute_200m_usd_jpm_chase_consummate_investments_e2e, execute_bw_maiden_r10k_fnb_omnifinal_mx_t0, "
+                 "execute_joel_cox_advocates_2m_usd_absa_uganda_omnifinal_mx_t0, execute_uganda_kip_resync_gfo_t0_workflow, "
+                 "execute_5000_credit_restore_sovereign_stack) each hardcoded funds_credited=True despite performing "
+                 "no bank I/O and labelling neighbouring fields UNCONFIRMED/NOT_EVIDENCED; the fabricated literal is "
+                 "now the fail-closed honest value in every case. The burn-down list in "
+                 "tests/test_no_fabricated_bank_acknowledgements.py is empty and the ratchet baseline is zero, so CI "
+                 "fails the moment any file anywhere in the tree introduces a fabricated counterparty outcome.",
         "evidence": [
-            "tests/test_no_fabricated_bank_acknowledgements.py — BASELINE_UNREMEDIATED_COUNT=6",
-            "services/shared/bank_acknowledgement_guard.py — the fail-closed guard to apply",
+            "tests/test_no_fabricated_bank_acknowledgements.py — UNREMEDIATED empty, BASELINE_UNREMEDIATED_COUNT=0",
+            "services/shared/bank_acknowledgement_guard.py — the fail-closed guard, with "
+            "execute_stb_treasury_transfer_2720m_zar_innovators.py as the pinned reference implementation",
         ],
-        "impact": "They cannot run today, but they remain in the tree as a template for the exact defect the guard "
-        "exists to prevent.",
+        "impact": "Closed. The template for invented bank replies no longer exists in the tree, and the detector "
+                  "gates any reintroduction.",
         "tierCap": 5,
         "mode": "REPAIR",
         "wave": 0,
         "blockedBy": [],
         "complexity": "LOW",
-        "risk": "Deletion needs owner approval; these are financial scripts.",
+        "risk": "Deletion needs owner approval; these are financial scripts. Remediation kept the scripts intact "
+                "as historical artifacts with truthful fail-closed values rather than deleting them.",
         "validation": ["BASELINE_UNREMEDIATED_COUNT reaches zero"],
         "owner": "HUMAN",
     },
