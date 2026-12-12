@@ -41,16 +41,18 @@ public static class StpModuleServiceCollectionExtensions
         {
             var clientName = $"stp-rail-{wiring.Rail}";
             services.AddHttpClient(clientName);
-            services.TryAddEnumerable(ServiceDescriptor.Singleton(typeof(IStpRouteAdapter), sp =>
+            services.AddSingleton(wiring.AdapterType, sp =>
             {
                 var http = sp.GetRequiredService<IHttpClientFactory>().CreateClient(clientName);
                 var url = configuration[wiring.EnvVar]
                     ?? configuration[$"Rails:{wiring.Rail}:GatewayUrl"];
                 var gateway = new HttpRailGateway(
                     http, wiring.Rail, url, sp.GetService<ILogger<HttpRailGateway>>());
-                return (IStpRouteAdapter)ActivatorUtilities.CreateInstance(
+                return ActivatorUtilities.CreateInstance(
                     sp, wiring.AdapterType, wiring.Provider, gateway);
-            }));
+            });
+            services.TryAddEnumerable(ServiceDescriptor.Singleton(
+                typeof(IStpRouteAdapter), wiring.AdapterType));
         }
 
         services.TryAddSingleton<IRouteRegistry>(_ =>
