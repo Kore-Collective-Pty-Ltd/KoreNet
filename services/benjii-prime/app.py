@@ -105,7 +105,10 @@ def _init_bus() -> None:
         _sb_sender = None
 
 
-_init_bus()
+# Workload Identity token acquisition can be transiently throttled by Entra.
+# Bus startup must never block uvicorn or the self-liveness emitter; connect in
+# a daemon thread and let _event_sink pick up the sender when it becomes ready.
+threading.Thread(target=_init_bus, name="benjii-bus-init", daemon=True).start()
 
 
 def _event_sink(event: Dict[str, Any]) -> None:
