@@ -137,6 +137,34 @@ def test_african_bank_stub_corridor_blocks_readiness():
     assert "corridor_readiness" in r["blocking"]
 
 
+def test_disable_flag_bypasses_gate_honestly(monkeypatch):
+    monkeypatch.setenv("INFINITY_CORRIDORS_DISABLED", "true")
+    module = _load_module(SERVICE_DIR / "payment_infinity_fnb_engine_r221.py")
+    cls = _engine_class(module)
+    engine = cls()
+    r = engine.validate_readiness({}, live_signals={"service_bus_connected": True})
+    assert r["status"] == "INFINITY_BYPASSED"
+    assert r["rails_operational"] is True
+    assert r["ready"] is False
+    assert r["verification_pass_eligible"] is False
+    assert r["readiness_authority"] == "bypassed-by-owner-flag"
+    # bypass applies to every bank engine
+    for fname in list(R22X_REAL)[:3]:
+        mod = _load_module(SERVICE_DIR / fname)
+        eng = _engine_class(mod)()
+        assert eng.validate_readiness()["status"] == "INFINITY_BYPASSED"
+
+
+def test_gate_reengages_when_flag_cleared(monkeypatch):
+    monkeypatch.delenv("INFINITY_CORRIDORS_DISABLED", raising=False)
+    module = _load_module(SERVICE_DIR / "payment_infinity_fnb_engine_r221.py")
+    cls = _engine_class(module)
+    engine = cls()
+    r = engine.validate_readiness()
+    assert r["status"] != "INFINITY_BYPASSED"
+    assert "prefunding_status" in r["blocking"]
+
+
 def test_confirmed_prefund_with_live_rail_yields_ready(tmp_path):
     import yaml
 
