@@ -3325,13 +3325,18 @@ GAPS: list[dict] = [
 
         "severity": "P4",
 
-        "state": "OPEN",
+        "state": "CLOSED",
 
-        "claim": "Capacity korenetfabric01 (F2) bills hourly and is pausable.",
+        "claim": "Capacity korenetfabric01 (F2) bills hourly and is pausable. REMEDIATED 2026-12-13: "
+        "capacity suspended live (ARM-verified state Paused) and the documented pause/resume "
+        "procedure tied to workload scheduling shipped as "
+        "Infrastructure/fabric/capacity-pause-resume.md.",
 
         "evidence": [
 
-            "Recorded finding: active-governance-model, 2026-08-06 REPAIRED section"
+            "Recorded finding: active-governance-model, 2026-08-06 REPAIRED section",
+
+            "Live state verified Paused 2026-12-13 via ARM; resume/suspend commands in Infrastructure/fabric/capacity-pause-resume.md"
 
         ],
 
