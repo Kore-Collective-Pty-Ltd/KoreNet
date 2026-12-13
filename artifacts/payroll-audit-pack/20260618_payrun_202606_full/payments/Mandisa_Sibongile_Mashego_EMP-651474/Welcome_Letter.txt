@@ -17,15 +17,15 @@ EMPLOYMENT
   Recovery Email: mandisa@themillholdings.co.za
 
 KOREONE BLACK - PHYSICAL CARD (FULL PAN)
-  Card Number:    4916 0164 6507 9508
-  CVV:            972
+  Card Number:    491601XXXXXX9508
+  CVV:            ***
   Expiry:         07/32 (MM/YY)
   Scheme:         KOREONE-BLACK
   Credit Line:    $5,000,000.00 USD
 
 KOREONE BLACK - VIRTUAL CARD (linked to physical card above)
-  Card Number:    4917 6595 8221 5825
-  CVV:            224
+  Card Number:    491765XXXXXX5825
+  CVV:            ***
   Expiry:         07/32 (MM/YY)
   Scheme:         KOREONE-BLACK-VIRTUAL
   Credit Line:    $5,000,000.00 USD

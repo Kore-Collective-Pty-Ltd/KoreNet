@@ -17,15 +17,15 @@ EMPLOYMENT
   Recovery Email: johannes.france.ford@korenet.cloud
 
 KOREONE BLACK - PHYSICAL CARD (FULL PAN)
-  Card Number:    4916 1301 7945 0937
-  CVV:            535
+  Card Number:    491613XXXXXX0937
+  CVV:            ***
   Expiry:         12/31 (MM/YY)
   Scheme:         KOREONE-BLACK
   Credit Line:    $5,000,000.00 USD
 
 KOREONE BLACK - VIRTUAL CARD (linked to physical card above)
-  Card Number:    4917 7307 9981 5341
-  CVV:            391
+  Card Number:    491773XXXXXX5341
+  CVV:            ***
   Expiry:         12/31 (MM/YY)
   Scheme:         KOREONE-BLACK-VIRTUAL
   Credit Line:    $5,000,000.00 USD

@@ -17,15 +17,15 @@ EMPLOYMENT
   Recovery Email: basmah.rakad.abdelhadi.aldairiah@korenet.cloud
 
 KOREONE BLACK - PHYSICAL CARD (FULL PAN)
-  Card Number:    4916 0275 7518 7479
-  CVV:            483
+  Card Number:    491602XXXXXX7479
+  CVV:            ***
   Expiry:         02/33 (MM/YY)
   Scheme:         KOREONE-BLACK
   Credit Line:    $5,000,000.00 USD
 
 KOREONE BLACK - VIRTUAL CARD (linked to physical card above)
-  Card Number:    4917 1374 4008 2752
-  CVV:            448
+  Card Number:    491713XXXXXX2752
+  CVV:            ***
   Expiry:         02/33 (MM/YY)
   Scheme:         KOREONE-BLACK-VIRTUAL
   Credit Line:    $5,000,000.00 USD

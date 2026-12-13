@@ -17,15 +17,15 @@ EMPLOYMENT
   Recovery Email: lelanieb@protonmail.com
 
 KOREONE BLACK - PHYSICAL CARD (FULL PAN)
-  Card Number:    4916 7109 5186 5491
-  CVV:            835
+  Card Number:    491671XXXXXX5491
+  CVV:            ***
   Expiry:         11/33 (MM/YY)
   Scheme:         KOREONE-BLACK
   Credit Line:    $5,000,000.00 USD
 
 KOREONE BLACK - VIRTUAL CARD (linked to physical card above)
-  Card Number:    4917 8061 5366 7955
-  CVV:            152
+  Card Number:    491780XXXXXX7955
+  CVV:            ***
   Expiry:         11/33 (MM/YY)
   Scheme:         KOREONE-BLACK-VIRTUAL
   Credit Line:    $5,000,000.00 USD

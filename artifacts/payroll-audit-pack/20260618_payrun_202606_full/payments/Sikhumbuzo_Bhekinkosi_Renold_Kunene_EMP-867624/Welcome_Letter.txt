@@ -17,15 +17,15 @@ EMPLOYMENT
   Recovery Email: sikhumbuzo.bhekinkosi.renold.kunene@korenet.cloud
 
 KOREONE BLACK - PHYSICAL CARD (FULL PAN)
-  Card Number:    4916 0945 7930 2736
-  CVV:            701
+  Card Number:    491609XXXXXX2736
+  CVV:            ***
   Expiry:         12/30 (MM/YY)
   Scheme:         KOREONE-BLACK
   Credit Line:    $5,000,000.00 USD
 
 KOREONE BLACK - VIRTUAL CARD (linked to physical card above)
-  Card Number:    4917 3390 3751 6453
-  CVV:            142
+  Card Number:    491733XXXXXX6453
+  CVV:            ***
   Expiry:         12/30 (MM/YY)
   Scheme:         KOREONE-BLACK-VIRTUAL
   Credit Line:    $5,000,000.00 USD

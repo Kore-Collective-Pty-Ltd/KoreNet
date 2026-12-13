@@ -17,15 +17,15 @@ EMPLOYMENT
   Recovery Email: talitha.durand@gmail.com
 
 KOREONE BLACK - PHYSICAL CARD (FULL PAN)
-  Card Number:    4916 7368 5009 4123
-  CVV:            984
+  Card Number:    491673XXXXXX4123
+  CVV:            ***
   Expiry:         03/32 (MM/YY)
   Scheme:         KOREONE-BLACK
   Credit Line:    $5,000,000.00 USD
 
 KOREONE BLACK - VIRTUAL CARD (linked to physical card above)
-  Card Number:    4917 7539 8292 9117
-  CVV:            381
+  Card Number:    491775XXXXXX9117
+  CVV:            ***
   Expiry:         03/32 (MM/YY)
   Scheme:         KOREONE-BLACK-VIRTUAL
   Credit Line:    $5,000,000.00 USD

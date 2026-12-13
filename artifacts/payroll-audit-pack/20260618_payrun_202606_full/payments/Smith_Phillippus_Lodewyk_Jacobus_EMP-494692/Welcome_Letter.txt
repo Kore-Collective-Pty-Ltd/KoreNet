@@ -17,15 +17,15 @@ EMPLOYMENT
   Recovery Email: smith.phillippus.lodewyk.jacobus@korenet.cloud
 
 KOREONE BLACK - PHYSICAL CARD (FULL PAN)
-  Card Number:    4916 5695 9867 0965
-  CVV:            479
+  Card Number:    491656XXXXXX0965
+  CVV:            ***
   Expiry:         07/32 (MM/YY)
   Scheme:         KOREONE-BLACK
   Credit Line:    $5,000,000.00 USD
 
 KOREONE BLACK - VIRTUAL CARD (linked to physical card above)
-  Card Number:    4917 1011 2793 3331
-  CVV:            429
+  Card Number:    491710XXXXXX3331
+  CVV:            ***
   Expiry:         07/32 (MM/YY)
   Scheme:         KOREONE-BLACK-VIRTUAL
   Credit Line:    $5,000,000.00 USD

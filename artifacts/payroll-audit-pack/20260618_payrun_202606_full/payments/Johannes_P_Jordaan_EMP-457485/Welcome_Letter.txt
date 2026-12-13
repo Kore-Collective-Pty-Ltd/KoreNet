@@ -17,15 +17,15 @@ EMPLOYMENT
   Recovery Email: hannes@jpjattorneys.com
 
 KOREONE BLACK - PHYSICAL CARD (FULL PAN)
-  Card Number:    4916 3100 7738 3956
-  CVV:            851
+  Card Number:    491631XXXXXX3956
+  CVV:            ***
   Expiry:         01/31 (MM/YY)
   Scheme:         KOREONE-BLACK
   Credit Line:    $5,000,000.00 USD
 
 KOREONE BLACK - VIRTUAL CARD (linked to physical card above)
-  Card Number:    4917 9442 9782 3588
-  CVV:            881
+  Card Number:    491794XXXXXX3588
+  CVV:            ***
   Expiry:         01/31 (MM/YY)
   Scheme:         KOREONE-BLACK-VIRTUAL
   Credit Line:    $5,000,000.00 USD

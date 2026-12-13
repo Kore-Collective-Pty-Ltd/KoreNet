@@ -17,15 +17,15 @@ EMPLOYMENT
   Recovery Email: richard.rudolf.ruijtenbeek@korenet.cloud
 
 KOREONE BLACK - PHYSICAL CARD (FULL PAN)
-  Card Number:    4916 7446 1253 7108
-  CVV:            987
+  Card Number:    491674XXXXXX7108
+  CVV:            ***
   Expiry:         11/30 (MM/YY)
   Scheme:         KOREONE-BLACK
   Credit Line:    $5,000,000.00 USD
 
 KOREONE BLACK - VIRTUAL CARD (linked to physical card above)
-  Card Number:    4917 2737 5056 8237
-  CVV:            475
+  Card Number:    491727XXXXXX8237
+  CVV:            ***
   Expiry:         11/30 (MM/YY)
   Scheme:         KOREONE-BLACK-VIRTUAL
   Credit Line:    $5,000,000.00 USD

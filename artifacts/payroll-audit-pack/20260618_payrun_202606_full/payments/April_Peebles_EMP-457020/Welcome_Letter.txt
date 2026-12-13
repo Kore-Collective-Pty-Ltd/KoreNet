@@ -17,15 +17,15 @@ EMPLOYMENT
   Recovery Email: april.peebles@korenet.cloud
 
 KOREONE BLACK - PHYSICAL CARD (FULL PAN)
-  Card Number:    4916 1392 9507 0453
-  CVV:            303
+  Card Number:    491613XXXXXX0453
+  CVV:            ***
   Expiry:         05/33 (MM/YY)
   Scheme:         KOREONE-BLACK
   Credit Line:    $5,000,000.00 USD
 
 KOREONE BLACK - VIRTUAL CARD (linked to physical card above)
-  Card Number:    4917 1096 1280 8785
-  CVV:            868
+  Card Number:    491710XXXXXX8785
+  CVV:            ***
   Expiry:         05/33 (MM/YY)
   Scheme:         KOREONE-BLACK-VIRTUAL
   Credit Line:    $5,000,000.00 USD

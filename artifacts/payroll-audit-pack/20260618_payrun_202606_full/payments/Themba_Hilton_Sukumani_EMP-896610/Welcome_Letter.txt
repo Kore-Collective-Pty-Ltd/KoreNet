@@ -17,15 +17,15 @@ EMPLOYMENT
   Recovery Email: themba.hilton.sukumani@korenet.cloud
 
 KOREONE BLACK - PHYSICAL CARD (FULL PAN)
-  Card Number:    4916 1195 8117 7089
-  CVV:            725
+  Card Number:    491611XXXXXX7089
+  CVV:            ***
   Expiry:         04/30 (MM/YY)
   Scheme:         KOREONE-BLACK
   Credit Line:    $5,000,000.00 USD
 
 KOREONE BLACK - VIRTUAL CARD (linked to physical card above)
-  Card Number:    4917 6040 7954 4295
-  CVV:            223
+  Card Number:    491760XXXXXX4295
+  CVV:            ***
   Expiry:         04/30 (MM/YY)
   Scheme:         KOREONE-BLACK-VIRTUAL
   Credit Line:    $5,000,000.00 USD

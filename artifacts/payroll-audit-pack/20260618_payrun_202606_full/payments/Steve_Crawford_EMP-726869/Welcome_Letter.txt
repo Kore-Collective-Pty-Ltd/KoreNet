@@ -17,15 +17,15 @@ EMPLOYMENT
   Recovery Email: steve.crawford@korenet.cloud
 
 KOREONE BLACK - PHYSICAL CARD (FULL PAN)
-  Card Number:    4916 0439 2550 1855
-  CVV:            423
+  Card Number:    491604XXXXXX1855
+  CVV:            ***
   Expiry:         02/30 (MM/YY)
   Scheme:         KOREONE-BLACK
   Credit Line:    $5,000,000.00 USD
 
 KOREONE BLACK - VIRTUAL CARD (linked to physical card above)
-  Card Number:    4917 4364 1818 5138
-  CVV:            198
+  Card Number:    491743XXXXXX5138
+  CVV:            ***
   Expiry:         02/30 (MM/YY)
   Scheme:         KOREONE-BLACK-VIRTUAL
   Credit Line:    $5,000,000.00 USD

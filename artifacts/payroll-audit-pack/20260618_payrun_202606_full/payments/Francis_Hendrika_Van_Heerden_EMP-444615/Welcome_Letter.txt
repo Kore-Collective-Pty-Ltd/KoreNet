@@ -17,15 +17,15 @@ EMPLOYMENT
   Recovery Email: francis.hendrika.can.heerden@korenet.cloud
 
 KOREONE BLACK - PHYSICAL CARD (FULL PAN)
-  Card Number:    4916 9054 8776 3372
-  CVV:            894
+  Card Number:    491690XXXXXX3372
+  CVV:            ***
   Expiry:         07/31 (MM/YY)
   Scheme:         KOREONE-BLACK
   Credit Line:    $5,000,000.00 USD
 
 KOREONE BLACK - VIRTUAL CARD (linked to physical card above)
-  Card Number:    4917 4738 6987 5669
-  CVV:            832
+  Card Number:    491747XXXXXX5669
+  CVV:            ***
   Expiry:         07/31 (MM/YY)
   Scheme:         KOREONE-BLACK-VIRTUAL
   Credit Line:    $5,000,000.00 USD

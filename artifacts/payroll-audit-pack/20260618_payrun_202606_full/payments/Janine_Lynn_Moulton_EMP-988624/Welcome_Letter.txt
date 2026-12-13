@@ -17,15 +17,15 @@ EMPLOYMENT
   Recovery Email: janine.lynn.moulton@korenet.cloud
 
 KOREONE BLACK - PHYSICAL CARD (FULL PAN)
-  Card Number:    4916 7360 7396 8533
-  CVV:            620
+  Card Number:    491673XXXXXX8533
+  CVV:            ***
   Expiry:         06/30 (MM/YY)
   Scheme:         KOREONE-BLACK
   Credit Line:    $5,000,000.00 USD
 
 KOREONE BLACK - VIRTUAL CARD (linked to physical card above)
-  Card Number:    4917 5298 5609 0206
-  CVV:            472
+  Card Number:    491752XXXXXX0206
+  CVV:            ***
   Expiry:         06/30 (MM/YY)
   Scheme:         KOREONE-BLACK-VIRTUAL
   Credit Line:    $5,000,000.00 USD

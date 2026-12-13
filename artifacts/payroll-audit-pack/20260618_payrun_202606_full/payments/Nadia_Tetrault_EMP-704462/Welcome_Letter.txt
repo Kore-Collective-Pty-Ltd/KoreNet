@@ -17,15 +17,15 @@ EMPLOYMENT
   Recovery Email: nadia.tetrault@korenet.cloud
 
 KOREONE BLACK - PHYSICAL CARD (FULL PAN)
-  Card Number:    4916 1377 2970 2386
-  CVV:            101
+  Card Number:    491613XXXXXX2386
+  CVV:            ***
   Expiry:         11/34 (MM/YY)
   Scheme:         KOREONE-BLACK
   Credit Line:    $5,000,000.00 USD
 
 KOREONE BLACK - VIRTUAL CARD (linked to physical card above)
-  Card Number:    4917 9934 3951 8119
-  CVV:            314
+  Card Number:    491799XXXXXX8119
+  CVV:            ***
   Expiry:         11/34 (MM/YY)
   Scheme:         KOREONE-BLACK-VIRTUAL
   Credit Line:    $5,000,000.00 USD

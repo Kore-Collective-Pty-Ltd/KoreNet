@@ -17,15 +17,15 @@ EMPLOYMENT
   Recovery Email: duduzile.e.mnqayi@korenet.cloud
 
 KOREONE BLACK - PHYSICAL CARD (FULL PAN)
-  Card Number:    4916 4920 5410 4207
-  CVV:            725
+  Card Number:    491649XXXXXX4207
+  CVV:            ***
   Expiry:         04/31 (MM/YY)
   Scheme:         KOREONE-BLACK
   Credit Line:    $5,000,000.00 USD
 
 KOREONE BLACK - VIRTUAL CARD (linked to physical card above)
-  Card Number:    4917 4082 3044 6055
-  CVV:            833
+  Card Number:    491740XXXXXX6055
+  CVV:            ***
   Expiry:         04/31 (MM/YY)
   Scheme:         KOREONE-BLACK-VIRTUAL
   Credit Line:    $5,000,000.00 USD

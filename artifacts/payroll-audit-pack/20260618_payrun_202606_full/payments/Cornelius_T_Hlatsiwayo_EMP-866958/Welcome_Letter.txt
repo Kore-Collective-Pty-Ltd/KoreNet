@@ -17,15 +17,15 @@ EMPLOYMENT
   Recovery Email: corneliushlatshwayo@gmail.com
 
 KOREONE BLACK - PHYSICAL CARD (FULL PAN)
-  Card Number:    4916 6478 4838 4544
-  CVV:            522
+  Card Number:    491664XXXXXX4544
+  CVV:            ***
   Expiry:         10/33 (MM/YY)
   Scheme:         KOREONE-BLACK
   Credit Line:    $5,000,000.00 USD
 
 KOREONE BLACK - VIRTUAL CARD (linked to physical card above)
-  Card Number:    4917 2184 0037 0708
-  CVV:            551
+  Card Number:    491721XXXXXX0708
+  CVV:            ***
   Expiry:         10/33 (MM/YY)
   Scheme:         KOREONE-BLACK-VIRTUAL
   Credit Line:    $5,000,000.00 USD

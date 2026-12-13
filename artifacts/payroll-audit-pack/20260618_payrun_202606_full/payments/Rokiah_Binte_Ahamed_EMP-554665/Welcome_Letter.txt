@@ -17,15 +17,15 @@ EMPLOYMENT
   Recovery Email: rokiah.binte.ahamed@korenet.cloud
 
 KOREONE BLACK - PHYSICAL CARD (FULL PAN)
-  Card Number:    4916 7652 0922 9155
-  CVV:            905
+  Card Number:    491676XXXXXX9155
+  CVV:            ***
   Expiry:         03/33 (MM/YY)
   Scheme:         KOREONE-BLACK
   Credit Line:    $5,000,000.00 USD
 
 KOREONE BLACK - VIRTUAL CARD (linked to physical card above)
-  Card Number:    4917 8186 5442 1774
-  CVV:            170
+  Card Number:    491781XXXXXX1774
+  CVV:            ***
   Expiry:         03/33 (MM/YY)
   Scheme:         KOREONE-BLACK-VIRTUAL
   Credit Line:    $5,000,000.00 USD

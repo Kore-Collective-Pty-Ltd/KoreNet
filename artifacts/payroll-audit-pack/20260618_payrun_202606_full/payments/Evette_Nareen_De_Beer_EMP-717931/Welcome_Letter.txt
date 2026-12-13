@@ -17,15 +17,15 @@ EMPLOYMENT
   Recovery Email: evette.nareen.de.beer@korenet.cloud
 
 KOREONE BLACK - PHYSICAL CARD (FULL PAN)
-  Card Number:    4916 7739 2652 1011
-  CVV:            934
+  Card Number:    491677XXXXXX1011
+  CVV:            ***
   Expiry:         12/35 (MM/YY)
   Scheme:         KOREONE-BLACK
   Credit Line:    $5,000,000.00 USD
 
 KOREONE BLACK - VIRTUAL CARD (linked to physical card above)
-  Card Number:    4917 5357 6962 5749
-  CVV:            594
+  Card Number:    491753XXXXXX5749
+  CVV:            ***
   Expiry:         12/35 (MM/YY)
   Scheme:         KOREONE-BLACK-VIRTUAL
   Credit Line:    $5,000,000.00 USD

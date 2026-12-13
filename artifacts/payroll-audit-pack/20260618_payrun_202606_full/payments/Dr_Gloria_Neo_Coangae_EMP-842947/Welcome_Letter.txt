@@ -17,15 +17,15 @@ EMPLOYMENT
   Recovery Email: neo.coangae@gmail.com
 
 KOREONE BLACK - PHYSICAL CARD (FULL PAN)
-  Card Number:    4916 6831 6250 9044
-  CVV:            701
+  Card Number:    491668XXXXXX9044
+  CVV:            ***
   Expiry:         07/31 (MM/YY)
   Scheme:         KOREONE-BLACK
   Credit Line:    $5,000,000.00 USD
 
 KOREONE BLACK - VIRTUAL CARD (linked to physical card above)
-  Card Number:    4917 7024 6104 1233
-  CVV:            955
+  Card Number:    491770XXXXXX1233
+  CVV:            ***
   Expiry:         07/31 (MM/YY)
   Scheme:         KOREONE-BLACK-VIRTUAL
   Credit Line:    $5,000,000.00 USD

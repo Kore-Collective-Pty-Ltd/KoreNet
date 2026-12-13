@@ -17,15 +17,15 @@ EMPLOYMENT
   Recovery Email: tina.sutcliffe@korenet.cloud
 
 KOREONE BLACK - PHYSICAL CARD (FULL PAN)
-  Card Number:    4916 7435 1865 3563
-  CVV:            607
+  Card Number:    491674XXXXXX3563
+  CVV:            ***
   Expiry:         11/33 (MM/YY)
   Scheme:         KOREONE-BLACK
   Credit Line:    $5,000,000.00 USD
 
 KOREONE BLACK - VIRTUAL CARD (linked to physical card above)
-  Card Number:    4917 3372 1651 0172
-  CVV:            987
+  Card Number:    491733XXXXXX0172
+  CVV:            ***
   Expiry:         11/33 (MM/YY)
   Scheme:         KOREONE-BLACK-VIRTUAL
   Credit Line:    $5,000,000.00 USD

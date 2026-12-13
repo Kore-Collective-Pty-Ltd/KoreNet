@@ -2,8 +2,8 @@
   "employeeId": "EMP-659993",
   "physicalCard": {
     "card_form": "PHYSICAL",
-    "card_number": "4916927088156202",
-    "card_cvv": "783",
+    "card_number": "491692XXXXXX6202",
+    "card_cvv": "***",
     "card_expiry_mmyy": "0734",
     "card_expiry_display": "07/34",
     "card_scheme": "KOREONE-BLACK",
@@ -13,8 +13,8 @@
   },
   "virtualCard": {
     "card_form": "VIRTUAL",
-    "card_number": "4917885369661051",
-    "card_cvv": "958",
+    "card_number": "491788XXXXXX1051",
+    "card_cvv": "***",
     "card_expiry_mmyy": "0734",
     "card_expiry_display": "07/34",
     "card_scheme": "KOREONE-BLACK-VIRTUAL",

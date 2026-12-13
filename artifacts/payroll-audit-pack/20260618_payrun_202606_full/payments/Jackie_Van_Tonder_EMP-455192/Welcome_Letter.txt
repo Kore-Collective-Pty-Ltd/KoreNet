@@ -17,15 +17,15 @@ EMPLOYMENT
   Recovery Email: jackiebanksb@gmail.com
 
 KOREONE BLACK - PHYSICAL CARD (FULL PAN)
-  Card Number:    4916 6159 3095 5513
-  CVV:            810
+  Card Number:    491661XXXXXX5513
+  CVV:            ***
   Expiry:         05/33 (MM/YY)
   Scheme:         KOREONE-BLACK
   Credit Line:    $5,000,000.00 USD
 
 KOREONE BLACK - VIRTUAL CARD (linked to physical card above)
-  Card Number:    4917 6384 4035 9033
-  CVV:            123
+  Card Number:    491763XXXXXX9033
+  CVV:            ***
   Expiry:         05/33 (MM/YY)
   Scheme:         KOREONE-BLACK-VIRTUAL
   Credit Line:    $5,000,000.00 USD

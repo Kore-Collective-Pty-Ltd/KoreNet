@@ -17,15 +17,15 @@ EMPLOYMENT
   Recovery Email: willem.adriaan.bezuidenhout@korenet.cloud
 
 KOREONE BLACK - PHYSICAL CARD (FULL PAN)
-  Card Number:    4916 4403 9133 3278
-  CVV:            309
+  Card Number:    491644XXXXXX3278
+  CVV:            ***
   Expiry:         11/31 (MM/YY)
   Scheme:         KOREONE-BLACK
   Credit Line:    $5,000,000.00 USD
 
 KOREONE BLACK - VIRTUAL CARD (linked to physical card above)
-  Card Number:    4917 5133 9198 3612
-  CVV:            588
+  Card Number:    491751XXXXXX3612
+  CVV:            ***
   Expiry:         11/31 (MM/YY)
   Scheme:         KOREONE-BLACK-VIRTUAL
   Credit Line:    $5,000,000.00 USD

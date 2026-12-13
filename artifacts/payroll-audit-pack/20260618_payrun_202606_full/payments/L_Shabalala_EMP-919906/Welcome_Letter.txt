@@ -17,15 +17,15 @@ EMPLOYMENT
   Recovery Email: lynxshaba@gmail.com
 
 KOREONE BLACK - PHYSICAL CARD (FULL PAN)
-  Card Number:    4916 9404 8306 3188
-  CVV:            403
+  Card Number:    491694XXXXXX3188
+  CVV:            ***
   Expiry:         09/35 (MM/YY)
   Scheme:         KOREONE-BLACK
   Credit Line:    $5,000,000.00 USD
 
 KOREONE BLACK - VIRTUAL CARD (linked to physical card above)
-  Card Number:    4917 9869 7607 5410
-  CVV:            565
+  Card Number:    491798XXXXXX5410
+  CVV:            ***
   Expiry:         09/35 (MM/YY)
   Scheme:         KOREONE-BLACK-VIRTUAL
   Credit Line:    $5,000,000.00 USD

@@ -17,15 +17,15 @@ EMPLOYMENT
   Recovery Email: antonia.maria.van.den.bedem.lois@korenet.cloud
 
 KOREONE BLACK - PHYSICAL CARD (FULL PAN)
-  Card Number:    4916 7824 1839 2500
-  CVV:            180
+  Card Number:    491678XXXXXX2500
+  CVV:            ***
   Expiry:         05/32 (MM/YY)
   Scheme:         KOREONE-BLACK
   Credit Line:    $5,000,000.00 USD
 
 KOREONE BLACK - VIRTUAL CARD (linked to physical card above)
-  Card Number:    4917 9451 2150 6109
-  CVV:            468
+  Card Number:    491794XXXXXX6109
+  CVV:            ***
   Expiry:         05/32 (MM/YY)
   Scheme:         KOREONE-BLACK-VIRTUAL
   Credit Line:    $5,000,000.00 USD

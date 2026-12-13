@@ -17,15 +17,15 @@ EMPLOYMENT
   Recovery Email: leslie.loggenberg@korenet.cloud
 
 KOREONE BLACK - PHYSICAL CARD (FULL PAN)
-  Card Number:    4916 1131 2455 1876
-  CVV:            969
+  Card Number:    491611XXXXXX1876
+  CVV:            ***
   Expiry:         03/30 (MM/YY)
   Scheme:         KOREONE-BLACK
   Credit Line:    $5,000,000.00 USD
 
 KOREONE BLACK - VIRTUAL CARD (linked to physical card above)
-  Card Number:    4917 6249 0259 7468
-  CVV:            470
+  Card Number:    491762XXXXXX7468
+  CVV:            ***
   Expiry:         03/30 (MM/YY)
   Scheme:         KOREONE-BLACK-VIRTUAL
   Credit Line:    $5,000,000.00 USD

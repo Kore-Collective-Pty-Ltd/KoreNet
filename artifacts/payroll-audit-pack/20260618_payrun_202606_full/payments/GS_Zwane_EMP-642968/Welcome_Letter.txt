@@ -17,15 +17,15 @@ EMPLOYMENT
   Recovery Email: glen@gszwaneholdings.com
 
 KOREONE BLACK - PHYSICAL CARD (FULL PAN)
-  Card Number:    4916 9550 1053 5771
-  CVV:            708
+  Card Number:    491695XXXXXX5771
+  CVV:            ***
   Expiry:         08/35 (MM/YY)
   Scheme:         KOREONE-BLACK
   Credit Line:    $5,000,000.00 USD
 
 KOREONE BLACK - VIRTUAL CARD (linked to physical card above)
-  Card Number:    4917 3179 2101 5915
-  CVV:            256
+  Card Number:    491731XXXXXX5915
+  CVV:            ***
   Expiry:         08/35 (MM/YY)
   Scheme:         KOREONE-BLACK-VIRTUAL
   Credit Line:    $5,000,000.00 USD

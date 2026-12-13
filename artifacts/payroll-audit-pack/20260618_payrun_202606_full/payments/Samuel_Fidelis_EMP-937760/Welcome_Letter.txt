@@ -17,15 +17,15 @@ EMPLOYMENT
   Recovery Email: samuel.fidelis@korenet.cloud
 
 KOREONE BLACK - PHYSICAL CARD (FULL PAN)
-  Card Number:    4916 6251 5528 0208
-  CVV:            443
+  Card Number:    491662XXXXXX0208
+  CVV:            ***
   Expiry:         01/33 (MM/YY)
   Scheme:         KOREONE-BLACK
   Credit Line:    $5,000,000.00 USD
 
 KOREONE BLACK - VIRTUAL CARD (linked to physical card above)
-  Card Number:    4917 7148 5482 8407
-  CVV:            848
+  Card Number:    491771XXXXXX8407
+  CVV:            ***
   Expiry:         01/33 (MM/YY)
   Scheme:         KOREONE-BLACK-VIRTUAL
   Credit Line:    $5,000,000.00 USD
