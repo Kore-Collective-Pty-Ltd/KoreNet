@@ -371,7 +371,10 @@ def _review(store, count=7, **overrides):
         payload="Review both escrow legs",
         created_by={"email": "issuer@example.org"},
         signers=[{"email": f"r{i}@example.org"} for i in range(count)],
-        treasury_review={"legalName": "Legal Reviewer", "legalEmail": "legal@example.org"},
+        treasury_review={
+            "legalName": "Legal Reviewer",
+            "legalEmail": "legal@example.org",
+        },
     )
     return store.create_envelope(**{**args, **overrides})
 
@@ -379,10 +382,15 @@ def _review(store, count=7, **overrides):
 def _vote(client, env, i, subject=None):
     _login(client, f"r{i}@example.org")
     with client.session_transaction() as session:
-        session["user"] = dict(session["user"], tenant="tenant-a", sub=subject or f"user-{i}")
+        session["user"] = dict(
+            session["user"], tenant="tenant-a", sub=subject or f"user-{i}"
+        )
     return client.post(
         f"/envelope/{env['id']}/sign",
-        data={"payload_sha256": env["payloadSha256"], "typed_signature": f"Reviewer {i}"},
+        data={
+            "payload_sha256": env["payloadSha256"],
+            "typed_signature": f"Reviewer {i}",
+        },
         follow_redirects=True,
     )
 
@@ -417,7 +425,9 @@ def test_review_legal_visibility_and_no_vote(client):
     assert b"Legal review history" in client.get("/").data
     page = client.get(url).data
     assert b"Legal Reviewer" in page and b"signform" not in page
-    assert client.post(url + "/sign", data={"typed_signature": "Legal"}).status_code == 403
+    assert (
+        client.post(url + "/sign", data={"typed_signature": "Legal"}).status_code == 403
+    )
     assert not app.STORE.outstanding_for("legal@example.org")
     _login(client, "outside@example.org")
     assert client.get(url).status_code == 403
@@ -431,7 +441,10 @@ def test_review_issuance_fails_closed(store):
         with pytest.raises(StoreError):
             _review(store, count=n)
     with pytest.raises(StoreError):
-        _review(store, treasury_review={"legalName": "Legal", "legalEmail": "R1@example.org"})
+        _review(
+            store,
+            treasury_review={"legalName": "Legal", "legalEmail": "R1@example.org"},
+        )
     with pytest.raises(StoreError):
         _review(store, payload='{"kind":"QUORUM_REQUEST_PROJECTION"}')
     with pytest.raises(StoreError):
