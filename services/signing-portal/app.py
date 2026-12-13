@@ -112,6 +112,8 @@ def _current_user() -> dict:
         "email": (user.get("email") or "").strip().lower(),
         "name": user.get("name") or user.get("email") or "",
         "sub": user.get("sub", ""),
+        "tenant": user.get("tenant"),
+        "auth_method": user.get("auth_method"),
         "roles": user.get("roles", []),
     }
 
@@ -128,6 +130,10 @@ def _actor_ip() -> str:
     )
 
 
+def _legal_observer(env: dict, email: str) -> bool:
+    return bool(email and (env.get("treasuryReview") or {}).get("legalEmail") == email)
+
+
 def _is_signer_pending(env: dict, email: str) -> bool:
     return any(
         s["email"].lower() == email and s["status"] == "pending"
@@ -141,7 +147,7 @@ def _quorum_context(env: dict, user: dict) -> Optional[dict]:
         payload_obj = json.loads(env.get("payload") or "{}")
     except (ValueError, TypeError):
         return None
-    if payload_obj.get("kind") != "QUORUM_REQUEST_PROJECTION":
+    if not isinstance(payload_obj, dict) or payload_obj.get("kind") != "QUORUM_REQUEST_PROJECTION":
         return None
     request_doc = payload_obj.get("request") or {}
     request_id = request_doc.get("requestId") or ""
@@ -390,7 +396,7 @@ _DASHBOARD_BODY = """
             <td><a class="env-link" href="{{ url_for('envelope_detail', envelope_id=e.id) }}">{{ e.subject }}</a></td>
             <td>{{ e.createdBy.name or e.createdBy.email }}</td>
             <td>{{ e.createdAt[:19].replace('T',' ') }} UTC</td>
-            <td>{{ e.signers | selectattr('status','equalto','signed') | list | length }}/{{ e.signers|length }} signed</td>
+            <td>{{ e.signers | selectattr('status','equalto','signed') | list | length }}/{{ e.treasuryReview.required if e.treasuryReview else e.signers|length }} signed</td>
             <td><a class="btn primary small" href="{{ url_for('envelope_detail', envelope_id=e.id) }}">Review &amp; Sign</a></td>
         </tr>
         {% endfor %}
@@ -409,7 +415,7 @@ _DASHBOARD_BODY = """
         <tr>
             <td><a class="env-link" href="{{ url_for('envelope_detail', envelope_id=e.id) }}">{{ e.subject }}</a></td>
             <td>{{ pill(e.status) }}</td>
-            <td>{{ e.signers | selectattr('status','equalto','signed') | list | length }}/{{ e.signers|length }}</td>
+            <td>{{ e.signers | selectattr('status','equalto','signed') | list | length }}/{{ e.treasuryReview.required if e.treasuryReview else e.signers|length }}</td>
             <td>{{ e.createdAt[:19].replace('T',' ') }} UTC</td>
             <td><a class="btn small" href="{{ url_for('envelope_detail', envelope_id=e.id) }}">Open</a></td>
         </tr>
@@ -421,6 +427,13 @@ _DASHBOARD_BODY = """
 </div>
 
 <div class="card">
+    {% if observed %}
+    <h2>Legal review history</h2>
+    {% for e in observed %}
+    <p><a class="env-link" href="{{ url_for('envelope_detail', envelope_id=e.id) }}">{{ e.subject }}</a>
+    — {{ e.status }} (read only)</p>
+    {% endfor %}
+    {% endif %}
     <h2>Recently completed</h2>
     {% if done %}
     <table>
@@ -456,6 +469,17 @@ _ENVELOPE_BODY = """
 </div>
 
 <div class="card">
+    {% if env.treasuryReview %}
+    <h2>Treasury portal review</h2>
+    <p>{{ env.signers | selectattr('status','equalto','signed') | list | length }} of
+    {{ env.treasuryReview.required }} required from {{ env.signers|length }} reviewers.</p>
+    <p>Legal contact — {{ env.treasuryReview.legalName }} (read only).
+    Verify Legal and Treasury signatures separately for each escrow in the escrow service.
+    Portal completion does not release funds.</p>
+    {% if can_sign and not review_auth_ok %}
+    <p>Sign in with Microsoft 365 to record your review.</p>
+    {% endif %}
+    {% endif %}
     <h2>Signers</h2>
     <table>
         <tr><th>#</th><th>Signer</th><th>Status</th><th>Signature</th></tr>
@@ -543,7 +567,7 @@ _ENVELOPE_BODY = """
 </div>
 {% endif %}
 
-{% if can_sign %}
+{% if can_sign and (not env.treasuryReview or review_auth_ok) %}
 <div class="card">
     <h2>Sign this envelope</h2>
     <form method="post" action="{{ url_for('sign_envelope', envelope_id=env.id) }}" id="signform">
@@ -670,13 +694,19 @@ def dashboard():
     outstanding = STORE.outstanding_for(user["email"])
     sent = STORE.created_by(user["email"])
     all_envs = STORE.list_envelopes()
-    done = [e for e in all_envs if e.get("status") == "completed"][:10]
+    observed = [e for e in all_envs if _legal_observer(e, user["email"])]
+    done = [
+        e for e in all_envs if e.get("status") == "completed"
+        and (e["createdBy"]["email"] == user["email"]
+             or any(s["email"] == user["email"] for s in e["signers"]))
+    ][:10]
     return _page(
         "Dashboard",
         _DASHBOARD_BODY,
         outstanding=outstanding,
         sent=sent,
         done=done,
+        observed=observed,
         mine_open=len([e for e in sent if e.get("status") == "sent"]),
         completed=len([e for e in all_envs if e.get("status") == "completed"]),
         total=len(all_envs),
@@ -743,7 +773,7 @@ def envelope_detail(envelope_id: str):
     if env is None:
         abort(404)
     is_creator = (env.get("createdBy") or {}).get("email", "").lower() == user["email"]
-    is_party = is_creator or any(
+    is_party = is_creator or _legal_observer(env, user["email"]) or any(
         s["email"].lower() == user["email"] for s in env.get("signers", [])
     )
     if not is_party:
@@ -762,6 +792,7 @@ def envelope_detail(envelope_id: str):
         chain=chain,
         quorum=quorum,
         can_sign=env.get("status") == "sent" and _is_signer_pending(env, user["email"]),
+        review_auth_ok=bool(user["auth_method"] == "m365" and user["tenant"] and user["sub"]),
         is_creator=is_creator,
     )
 
@@ -850,6 +881,14 @@ def sign_envelope(envelope_id: str):
     if env is None:
         abort(404)
 
+    if env.get("treasuryReview"):
+        if not _is_signer_pending(env, user["email"]) or env["status"] != "sent":
+            abort(403)
+        if user["auth_method"] != "m365" or not user["tenant"] or not user["sub"]:
+            abort(403)
+        if request.form.get("payload_sha256") != env["payloadSha256"]:
+            abort(400)
+
     drawn = (request.form.get("drawn_signature") or "").strip()
     typed = (request.form.get("typed_signature") or "").strip()
     if drawn:
@@ -873,6 +912,10 @@ def sign_envelope(envelope_id: str):
         return redirect(url_for("envelope_detail", envelope_id=envelope_id))
 
     signature = _build_signature(envelope=env, user=user, method=method, value=value)
+    if env.get("treasuryReview"):
+        signature["reviewIdentity"] = payload_digest(
+            json.dumps([env["id"], user["tenant"], user["sub"]])
+        )
     try:
         env = STORE.record_signature(
             envelope_id=envelope_id,
@@ -884,7 +927,12 @@ def sign_envelope(envelope_id: str):
         flash(str(exc), "err")
         return redirect(url_for("envelope_detail", envelope_id=envelope_id))
 
-    if env["status"] == "completed":
+    if env.get("treasuryReview"):
+        signed = sum(s["status"] == "signed" for s in env["signers"])
+        remaining = env["treasuryReview"]["required"] - signed
+        flash(f"Review recorded. {remaining} more required." if remaining else
+              "Treasury portal review complete. Escrow sign-off is separate.", "ok")
+    elif env["status"] == "completed":
         flash("Envelope fully signed — all signatures collected.", "ok")
     else:
         remaining = sum(1 for s in env["signers"] if s["status"] == "pending")
@@ -940,7 +988,9 @@ def api_envelopes():
         # "mine" = created by me OR addressed to me
         mine = {e["id"]: e for e in STORE.created_by(user["email"])}
         for e in STORE.list_envelopes():
-            if any(s["email"].lower() == user["email"] for s in e.get("signers", [])):
+            if _legal_observer(e, user["email"]) or any(
+                s["email"].lower() == user["email"] for s in e.get("signers", [])
+            ):
                 mine[e["id"]] = e
         envs = sorted(mine.values(), key=lambda e: e.get("createdAt", ""), reverse=True)
     return jsonify({"envelopes": envs, "count": len(envs)})
@@ -952,7 +1002,7 @@ def api_envelope(envelope_id: str):
     env = STORE.get(envelope_id)
     if env is None:
         abort(404)
-    is_party = (env.get("createdBy") or {}).get("email", "").lower() == user[
+    is_party = _legal_observer(env, user["email"]) or (env.get("createdBy") or {}).get("email", "").lower() == user[
         "email"
     ] or any(s["email"].lower() == user["email"] for s in env.get("signers", []))
     if not is_party:
