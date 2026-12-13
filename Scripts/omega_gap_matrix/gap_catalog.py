@@ -1934,6 +1934,19 @@ GAPS: list[dict] = [
 
             "Recorded finding: ingress-winner-audit-and-stranded-namespace-2026-09-05",
 
+            "2026-12-13 regression reversal: drift check correctly fired on contested=54. Root cause "
+            "chain: standalone korenet-api helm release (rev 25) still renders public ingresses; "
+            "unmanaged duplicate ingresses (korenet-governance/kip/lick/sentinel/settlements, "
+            "korenet-api-sovereign-routes, korenet-api-visibility-routes) created 2026-12-08/09. "
+            "All losers deleted with backups (Infrastructure/ingress-evidence/contested-20261213/) "
+            "after verifying winners serve traffic; contested back to 0, all hosts unchanged "
+            "(api/api-origin 200). RESIDUAL: any future helm upgrade or rollback of the standalone "
+            "korenet-api release re-creates edge-fanout/vector-zulu/sovereign-external/main ingresses; "
+            "durable fix requires upgrading that release with ingress.mainEnabled=false and "
+            "ingress.sovereignExternal.enabled=false, blocked because live Deployment carries 436 "
+            "env vars (deployment revision 265) vs chart-rendered set - upgrade risks stripping "
+            "hand-patched config; needs a deliberate reconciliation window",
+
         ],
 
         "impact": "Chart-level ingress changes silently do nothing, and health probes against undefined hosts "
