@@ -102,7 +102,7 @@
                                     },
                                     {
                                         "name": "KORENET_CANONICAL_SB_NAMESPACE",
-                                        "value": "korenet-servicebus.servicebus.windows.net"
+                                        "value": "korenet-sbus-alias.servicebus.windows.net"
                                     },
                                     {
                                         "name": "CHAT_GATEWAY_CRON_NAMESPACE",
@@ -110,7 +110,7 @@
                                     },
                                     {
                                         "name": "SERVICE_BUS_NAMESPACE_FQDN",
-                                        "value": "korenet-servicebus.servicebus.windows.net"
+                                        "value": "korenet-sbus-alias.servicebus.windows.net"
                                     },
                                     {
                                         "name": "CHAT_GATEWAY_EVENTBUS_SUBSCRIPTION",
@@ -400,7 +400,7 @@
                                     },
                                     {
                                         "name": "KORENET_CANONICAL_SB_NAMESPACE",
-                                        "value": "korenet-servicebus.servicebus.windows.net"
+                                        "value": "korenet-sbus-alias.servicebus.windows.net"
                                     },
                                     {
                                         "name": "CHAT_GATEWAY_CRON_NAMESPACE",
@@ -408,7 +408,7 @@
                                     },
                                     {
                                         "name": "SERVICE_BUS_NAMESPACE_FQDN",
-                                        "value": "korenet-servicebus.servicebus.windows.net"
+                                        "value": "korenet-sbus-alias.servicebus.windows.net"
                                     },
                                     {
                                         "name": "CHAT_GATEWAY_EVENTBUS_SUBSCRIPTION",
@@ -699,7 +699,7 @@
                                     },
                                     {
                                         "name": "KORENET_CANONICAL_SB_NAMESPACE",
-                                        "value": "korenet-servicebus.servicebus.windows.net"
+                                        "value": "korenet-sbus-alias.servicebus.windows.net"
                                     },
                                     {
                                         "name": "CHAT_GATEWAY_CRON_NAMESPACE",
@@ -707,7 +707,7 @@
                                     },
                                     {
                                         "name": "SERVICE_BUS_NAMESPACE_FQDN",
-                                        "value": "korenet-servicebus.servicebus.windows.net"
+                                        "value": "korenet-sbus-alias.servicebus.windows.net"
                                     },
                                     {
                                         "name": "CHAT_GATEWAY_EVENTBUS_SUBSCRIPTION",
@@ -997,7 +997,7 @@
                                     },
                                     {
                                         "name": "KORENET_CANONICAL_SB_NAMESPACE",
-                                        "value": "korenet-servicebus.servicebus.windows.net"
+                                        "value": "korenet-sbus-alias.servicebus.windows.net"
                                     },
                                     {
                                         "name": "CHAT_GATEWAY_CRON_NAMESPACE",
@@ -1005,7 +1005,7 @@
                                     },
                                     {
                                         "name": "SERVICE_BUS_NAMESPACE_FQDN",
-                                        "value": "korenet-servicebus.servicebus.windows.net"
+                                        "value": "korenet-sbus-alias.servicebus.windows.net"
                                     },
                                     {
                                         "name": "CHAT_GATEWAY_EVENTBUS_SUBSCRIPTION",
@@ -1295,7 +1295,7 @@
                                     },
                                     {
                                         "name": "KORENET_CANONICAL_SB_NAMESPACE",
-                                        "value": "korenet-servicebus.servicebus.windows.net"
+                                        "value": "korenet-sbus-alias.servicebus.windows.net"
                                     },
                                     {
                                         "name": "CHAT_GATEWAY_CRON_NAMESPACE",
@@ -1303,7 +1303,7 @@
                                     },
                                     {
                                         "name": "SERVICE_BUS_NAMESPACE_FQDN",
-                                        "value": "korenet-servicebus.servicebus.windows.net"
+                                        "value": "korenet-sbus-alias.servicebus.windows.net"
                                     },
                                     {
                                         "name": "CHAT_GATEWAY_EVENTBUS_SUBSCRIPTION",
@@ -1593,7 +1593,7 @@
                                     },
                                     {
                                         "name": "KORENET_CANONICAL_SB_NAMESPACE",
-                                        "value": "korenet-servicebus.servicebus.windows.net"
+                                        "value": "korenet-sbus-alias.servicebus.windows.net"
                                     },
                                     {
                                         "name": "CHAT_GATEWAY_CRON_NAMESPACE",
@@ -1601,7 +1601,7 @@
                                     },
                                     {
                                         "name": "SERVICE_BUS_NAMESPACE_FQDN",
-                                        "value": "korenet-servicebus.servicebus.windows.net"
+                                        "value": "korenet-sbus-alias.servicebus.windows.net"
                                     },
                                     {
                                         "name": "CHAT_GATEWAY_EVENTBUS_SUBSCRIPTION",
@@ -1891,7 +1891,7 @@
                                     },
                                     {
                                         "name": "KORENET_CANONICAL_SB_NAMESPACE",
-                                        "value": "korenet-servicebus.servicebus.windows.net"
+                                        "value": "korenet-sbus-alias.servicebus.windows.net"
                                     },
                                     {
                                         "name": "CHAT_GATEWAY_CRON_NAMESPACE",
@@ -1899,7 +1899,7 @@
                                     },
                                     {
                                         "name": "SERVICE_BUS_NAMESPACE_FQDN",
-                                        "value": "korenet-servicebus.servicebus.windows.net"
+                                        "value": "korenet-sbus-alias.servicebus.windows.net"
                                     },
                                     {
                                         "name": "CHAT_GATEWAY_EVENTBUS_SUBSCRIPTION",
@@ -2189,7 +2189,7 @@
                                     },
                                     {
                                         "name": "KORENET_CANONICAL_SB_NAMESPACE",
-                                        "value": "korenet-servicebus.servicebus.windows.net"
+                                        "value": "korenet-sbus-alias.servicebus.windows.net"
                                     },
                                     {
                                         "name": "CHAT_GATEWAY_CRON_NAMESPACE",
@@ -2197,7 +2197,7 @@
                                     },
                                     {
                                         "name": "SERVICE_BUS_NAMESPACE_FQDN",
-                                        "value": "korenet-servicebus.servicebus.windows.net"
+                                        "value": "korenet-sbus-alias.servicebus.windows.net"
                                     },
                                     {
                                         "name": "CHAT_GATEWAY_EVENTBUS_SUBSCRIPTION",
@@ -2487,7 +2487,7 @@
                                     },
                                     {
                                         "name": "KORENET_CANONICAL_SB_NAMESPACE",
-                                        "value": "korenet-servicebus.servicebus.windows.net"
+                                        "value": "korenet-sbus-alias.servicebus.windows.net"
                                     },
                                     {
                                         "name": "CHAT_GATEWAY_CRON_NAMESPACE",
@@ -2495,7 +2495,7 @@
                                     },
                                     {
                                         "name": "SERVICE_BUS_NAMESPACE_FQDN",
-                                        "value": "korenet-servicebus.servicebus.windows.net"
+                                        "value": "korenet-sbus-alias.servicebus.windows.net"
                                     },
                                     {
                                         "name": "CHAT_GATEWAY_EVENTBUS_SUBSCRIPTION",
@@ -2785,7 +2785,7 @@
                                     },
                                     {
                                         "name": "KORENET_CANONICAL_SB_NAMESPACE",
-                                        "value": "korenet-servicebus.servicebus.windows.net"
+                                        "value": "korenet-sbus-alias.servicebus.windows.net"
                                     },
                                     {
                                         "name": "CHAT_GATEWAY_CRON_NAMESPACE",
@@ -2793,7 +2793,7 @@
                                     },
                                     {
                                         "name": "SERVICE_BUS_NAMESPACE_FQDN",
-                                        "value": "korenet-servicebus.servicebus.windows.net"
+                                        "value": "korenet-sbus-alias.servicebus.windows.net"
                                     },
                                     {
                                         "name": "CHAT_GATEWAY_EVENTBUS_SUBSCRIPTION",
@@ -3086,7 +3086,7 @@
                                     },
                                     {
                                         "name": "KORENET_CANONICAL_SB_NAMESPACE",
-                                        "value": "korenet-servicebus.servicebus.windows.net"
+                                        "value": "korenet-sbus-alias.servicebus.windows.net"
                                     },
                                     {
                                         "name": "CHAT_GATEWAY_CRON_NAMESPACE",
@@ -3094,7 +3094,7 @@
                                     },
                                     {
                                         "name": "SERVICE_BUS_NAMESPACE_FQDN",
-                                        "value": "korenet-servicebus.servicebus.windows.net"
+                                        "value": "korenet-sbus-alias.servicebus.windows.net"
                                     },
                                     {
                                         "name": "CHAT_GATEWAY_EVENTBUS_SUBSCRIPTION",
@@ -3346,7 +3346,7 @@
                                     },
                                     {
                                         "name": "SERVICE_BUS_NAMESPACE_FQDN",
-                                        "value": "korenet-servicebus.servicebus.windows.net"
+                                        "value": "korenet-sbus-alias.servicebus.windows.net"
                                     },
                                     {
                                         "name": "LICK_HMAC_KEY",
@@ -3579,7 +3579,7 @@
                                     },
                                     {
                                         "name": "SERVICE_BUS_NAMESPACE_FQDN",
-                                        "value": "korenet-servicebus.servicebus.windows.net"
+                                        "value": "korenet-sbus-alias.servicebus.windows.net"
                                     },
                                     {
                                         "name": "LICK_HMAC_KEY",
@@ -3812,7 +3812,7 @@
                                     },
                                     {
                                         "name": "SERVICE_BUS_NAMESPACE_FQDN",
-                                        "value": "korenet-servicebus.servicebus.windows.net"
+                                        "value": "korenet-sbus-alias.servicebus.windows.net"
                                     },
                                     {
                                         "name": "LICK_HMAC_KEY",
@@ -4053,7 +4053,7 @@
                                     },
                                     {
                                         "name": "SERVICE_BUS_NAMESPACE_FQDN",
-                                        "value": "korenet-servicebus.servicebus.windows.net"
+                                        "value": "korenet-sbus-alias.servicebus.windows.net"
                                     },
                                     {
                                         "name": "LICK_HMAC_KEY",
@@ -4282,7 +4282,7 @@
                                     },
                                     {
                                         "name": "SERVICE_BUS_NAMESPACE_FQDN",
-                                        "value": "korenet-servicebus.servicebus.windows.net"
+                                        "value": "korenet-sbus-alias.servicebus.windows.net"
                                     },
                                     {
                                         "name": "LICK_HMAC_KEY",
@@ -4515,7 +4515,7 @@
                                     },
                                     {
                                         "name": "SERVICE_BUS_NAMESPACE_FQDN",
-                                        "value": "korenet-servicebus.servicebus.windows.net"
+                                        "value": "korenet-sbus-alias.servicebus.windows.net"
                                     },
                                     {
                                         "name": "LICK_HMAC_KEY",
@@ -4749,7 +4749,7 @@
                                     },
                                     {
                                         "name": "SERVICE_BUS_NAMESPACE_FQDN",
-                                        "value": "korenet-servicebus.servicebus.windows.net"
+                                        "value": "korenet-sbus-alias.servicebus.windows.net"
                                     },
                                     {
                                         "name": "LICK_HMAC_KEY",
@@ -4990,7 +4990,7 @@
                                     },
                                     {
                                         "name": "SERVICE_BUS_NAMESPACE_FQDN",
-                                        "value": "korenet-servicebus.servicebus.windows.net"
+                                        "value": "korenet-sbus-alias.servicebus.windows.net"
                                     },
                                     {
                                         "name": "LICK_HMAC_KEY",
@@ -5220,7 +5220,7 @@
                                     },
                                     {
                                         "name": "SERVICE_BUS_NAMESPACE_FQDN",
-                                        "value": "korenet-servicebus.servicebus.windows.net"
+                                        "value": "korenet-sbus-alias.servicebus.windows.net"
                                     },
                                     {
                                         "name": "LICK_HMAC_KEY",
@@ -5449,7 +5449,7 @@
                                     },
                                     {
                                         "name": "SERVICE_BUS_NAMESPACE_FQDN",
-                                        "value": "korenet-servicebus.servicebus.windows.net"
+                                        "value": "korenet-sbus-alias.servicebus.windows.net"
                                     },
                                     {
                                         "name": "LICK_HMAC_KEY",
@@ -5682,7 +5682,7 @@
                                     },
                                     {
                                         "name": "SERVICE_BUS_NAMESPACE_FQDN",
-                                        "value": "korenet-servicebus.servicebus.windows.net"
+                                        "value": "korenet-sbus-alias.servicebus.windows.net"
                                     },
                                     {
                                         "name": "LICK_HMAC_KEY",
@@ -43065,7 +43065,7 @@
                                     },
                                     {
                                         "name": "SERVICE_BUS_NAMESPACE_FQDN",
-                                        "value": "korenet-servicebus.servicebus.windows.net"
+                                        "value": "korenet-sbus-alias.servicebus.windows.net"
                                     }
                                 ],
                                 "image": "korenetsacr.azurecr.io/mcp/logicapps:1.0.0",
@@ -56555,7 +56555,7 @@
                                     },
                                     {
                                         "name": "SERVICE_BUS_NAMESPACE_FQDN",
-                                        "value": "korenet-servicebus.servicebus.windows.net"
+                                        "value": "korenet-sbus-alias.servicebus.windows.net"
                                     }
                                 ],
                                 "image": "korenetsacr.azurecr.io/mcp/skills:1.0.0",
@@ -56727,7 +56727,7 @@
                                     },
                                     {
                                         "name": "SERVICE_BUS_NAMESPACE_FQDN",
-                                        "value": "korenet-servicebus.servicebus.windows.net"
+                                        "value": "korenet-sbus-alias.servicebus.windows.net"
                                     },
                                     {
                                         "name": "LICK_HMAC_KEY",
@@ -56921,7 +56921,7 @@
                                     },
                                     {
                                         "name": "SERVICE_BUS_NAMESPACE_FQDN",
-                                        "value": "korenet-servicebus.servicebus.windows.net"
+                                        "value": "korenet-sbus-alias.servicebus.windows.net"
                                     },
                                     {
                                         "name": "LICK_HMAC_KEY",
@@ -57115,7 +57115,7 @@
                                     },
                                     {
                                         "name": "SERVICE_BUS_NAMESPACE_FQDN",
-                                        "value": "korenet-servicebus.servicebus.windows.net"
+                                        "value": "korenet-sbus-alias.servicebus.windows.net"
                                     },
                                     {
                                         "name": "LICK_HMAC_KEY",
@@ -57784,7 +57784,7 @@
                                     },
                                     {
                                         "name": "SERVICE_BUS_NAMESPACE_FQDN",
-                                        "value": "korenet-servicebus.servicebus.windows.net"
+                                        "value": "korenet-sbus-alias.servicebus.windows.net"
                                     }
                                 ],
                                 "image": "korenetsacr.azurecr.io/mcp/testing:1.0.0",
@@ -62179,7 +62179,7 @@
                                     },
                                     {
                                         "name": "SERVICE_BUS_NAMESPACE_FQDN",
-                                        "value": "korenet-servicebus.servicebus.windows.net"
+                                        "value": "korenet-sbus-alias.servicebus.windows.net"
                                     }
                                 ],
                                 "image": "korenetsacr.azurecr.io/mcp/verification:1.0.0",
