@@ -55,7 +55,7 @@ redis:
 azureServiceBus:
   enabled: true
   namespace: korenet-servicebus
-  fqdn: korenet-servicebus.servicebus.windows.net
+  fqdn: korenet-sbus-alias.servicebus.windows.net
   topicName: korenet-events
   subscriptionName: korevault-credit-recon
 env:

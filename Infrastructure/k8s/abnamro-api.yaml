@@ -36,6 +36,20 @@ spec:
               value: ba42ea46-b325-423a-81c2-86312933808a
             - name: AbnAmroCredentials__ManagedIdentityClientId
               value: ba42ea46-b325-423a-81c2-86312933808a
+            - name: MessageBus__NamespaceFqdn
+              value: korenet-sbus-alias.servicebus.windows.net
+            - name: MessageBus__ServiceBusConnectionString
+              valueFrom:
+                secretKeyRef:
+                  name: korenet-secrets
+                  key: SERVICEBUS_CONNECTION_STRING
+                  optional: true
+            - name: MessageBus__ConnectionString
+              valueFrom:
+                secretKeyRef:
+                  name: korenet-secrets
+                  key: SERVICEBUS_CONNECTION_STRING
+                  optional: true
             - name: ABN_AMRO_PORTAL_CREDENTIALS_UPLOAD_TOKEN
               valueFrom:
                 secretKeyRef:

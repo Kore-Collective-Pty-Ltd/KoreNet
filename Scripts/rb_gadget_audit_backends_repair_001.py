@@ -596,7 +596,7 @@ def validate(parameters, root):
             )
         container = pod["containers"][0]
         literals = {
-            "SERVICE_BUS_NAMESPACE_FQDN": "korenet-servicebus.servicebus.windows.net",
+            "SERVICE_BUS_NAMESPACE_FQDN": "korenet-sbus-alias.servicebus.windows.net",
             "OMEGAPRIME_EVENT_TOPIC": "korenet-audit-events",
         }
         refs = {}
@@ -629,7 +629,7 @@ def validate(parameters, root):
                     "Repair cannot introduce other mounts or pod capabilities"
                 )
             literals = {
-                "SERVICE_BUS_NAMESPACE_FQDN": "korenet-servicebus.servicebus.windows.net",
+                "SERVICE_BUS_NAMESPACE_FQDN": "korenet-sbus-alias.servicebus.windows.net",
                 "KORENET_PRIME_EVENT_TOPIC": "korenet-audit-events",
                 "KORENET_MEMORY_BACKEND_MODE": "sqlserver",
                 "KORENET_MEMORY_REQUIRE_DURABLE": "true",

@@ -546,7 +546,7 @@ crossModuleIntegration:
   messageBus:
     enabled: true
     azureServiceBus: true
-    endpoint: korenet-servicebus.servicebus.windows.net
+    endpoint: korenet-sbus-alias.servicebus.windows.net
   dataSync:
     enabled: true
     realTime: true

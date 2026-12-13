@@ -1,5 +1,5 @@
 enabled: true
 connectionString: ${SERVICEBUS_CONNECTION_STRING}
-namespace: korenet-servicebus.servicebus.windows.net
+namespace: korenet-sbus-alias.servicebus.windows.net
 helmInstance: korenet-akskoreneet
 fullnameOverride: korenet-akskoreneet-servicebus
