@@ -1,4 +1,4 @@
-# PKI issuer CA projection proposal — NOT APPLIED.
+# PKI issuer CA projection — applied 2026-12-13 (image sha256:b7d49d73).
 #
 # Projects the KoreNet mTLS CA G3 certificate + private key from koreconfigsa
 # into the mcp-sovereign-signing pod so the pki_issueClientCertificate tool can
@@ -16,7 +16,7 @@ metadata:
   name: mcp-sovereign-signing-pki-issuer
   namespace: korenet-copilot
   annotations:
-    korenet.cloud/review-status: proposal-not-applied
+    korenet.cloud/review-status: applied-2026-12-13
 spec:
   provider: azure
   parameters:
