@@ -1335,7 +1335,7 @@ GAPS: list[dict] = [
         ],
         "owner": "OPERATOR",
         "remaining": [
-            "16 further write-capable assignments on koreconfigsa need the same evidence-based review (mixed SP/User Administrators and Officers)",
+            "16 write-capable assignments on koreconfigsa reviewed against 30d audit evidence 2026-12-12: id-korenet-api-kv-2 narrowed Officer->User (377k reads, zero writes, verified live); uami-mcp-eventbus/id-korenet-api-kv/Bryan Maiden keep write (active writers); deployer identities + Devin Integration + Shaun Johannes flagged for owner decision (episodic/zero use); akskoreneet-agentpool is infra-managed",
             "Dedicated per-purpose identities with secret-scoped grants: the million-reads-per-day consumer pattern itself should move to a workload identity, but that is an architecture program, not a role edit",
         ],
     },
