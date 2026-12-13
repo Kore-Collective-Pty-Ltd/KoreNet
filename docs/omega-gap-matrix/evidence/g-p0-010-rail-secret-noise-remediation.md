@@ -43,3 +43,19 @@
 ## Validation queries
 - Noise rate: AzureDiagnostics | where OperationName=='SecretGet' | summarize count() by ResultSignature
   (workspace 681e1dc6-7869-4342-a217-1efa8dca53c8)
+
+
+## Follow-up — residual Forbidden + CSI rotation interval (2026-12-13 late)
+
+- Residual Forbidden identified as SecretGet on the `/secrets` LIST endpoint: per-secret
+  Secrets-User grants cover GET but not enumeration. All 10 callers resolved to the
+  `korenet-fleet-wi-*` family (wus2-01..04, australiaeast-01/02, australiasoutheast-01,
+  northcentralus-01, wi-09, wi-13).
+- Granted vault-scope **Key Vault Reader** (metadata/list only — never secret values) to the 10
+  observed identities plus wi-10 and koreacentral-01 (12 assignments, deterministic ids, via ARM
+  REST; az CLI role-assignment create is broken for these scopes — MissingSubscription bug).
+- CSI root cause of fleet-wide secret traffic confirmed: `aks-secrets-store-csi-driver` rotation
+  loop. Only akskoreneet-westus2 had rotation enabled — set `rotationPollInterval=30m` (owner
+  instruction; ARM-verified). Other 58 fleet clusters run rotation-disabled and are unaffected.
+- Post-change trajectory (10-min windows): NotFound ~2/min (solved); Forbidden ~590/min and
+  falling as RBAC propagates and cached tokens expire (~1h token lifetime).
