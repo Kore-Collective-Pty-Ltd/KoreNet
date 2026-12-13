@@ -2919,7 +2919,11 @@ var vectorZuluJwtTvp = new TokenValidationParameters
 };
 // The handler exists but was never added to the pipeline, so every
 // [Authorize(AuthenticationSchemes = "Bearer,AgentApiKey")] silently fell back to JWT only.
+builder.Services.AddSingleton<KoreNet.API.Auth.ISovereignHealthProbeKeySource, KoreNet.API.Auth.SovereignHealthProbeKeySource>();
 builder.Services.AddAuthentication()
+    .AddScheme<Microsoft.AspNetCore.Authentication.AuthenticationSchemeOptions, KoreNet.API.Auth.SovereignHealthProbeAuthenticationHandler>(
+        KoreNet.API.Auth.SovereignHealthProbeAuthenticationHandler.SchemeName,
+        _ => { })
     .AddScheme<Microsoft.AspNetCore.Authentication.AuthenticationSchemeOptions, KoreNet.API.Auth.AgentApiKeyAuthenticationHandler>(
         KoreNet.API.Auth.AgentApiKeyAuthenticationHandler.SchemeName,
         _ => { })
