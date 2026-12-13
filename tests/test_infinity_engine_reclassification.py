@@ -39,26 +39,62 @@ def _load_module(path: Path):
 
 
 def _engine_class(module):
-    for name, obj in inspect.getmembers(module, inspect.isclass):
-        if name.startswith("PaymentInfinity") and not (name.endswith("Item") or name.endswith("Record")):
+    candidates = [
+        obj
+        for name, obj in inspect.getmembers(module, inspect.isclass)
+        if name.startswith("PaymentInfinity") and not (name.endswith("Item") or name.endswith("Record"))
+    ]
+    for obj in candidates:
+        if obj.__module__ == module.__name__:
             return obj
+    if candidates:
+        return candidates[0]
     raise AssertionError(f"no engine class in {module.__name__}")
 
 
-def test_r30x_infinity_engines_remain_scaffold_placeholders():
+R30X_REAL = {
+    "payment_infinity_grindrod_engine_r301.py": "GRIDZAJJ",
+    "payment_infinity_sasfin_engine_r301.py": "SASFZAJJ",
+    "payment_infinity_mercantile_engine_r301.py": "LISAZAJJ",
+    "payment_infinity_ubank_engine_r301.py": "UBANZAJJ",
+    "payment_infinity_eml_engine_r302.py": "EMLMZAJJ",
+    "payment_infinity_ithala_engine_r302.py": "ITHLZAJJ",
+    "payment_infinity_stanlib_engine_r302.py": "SLIBZAJJ",
+    "payment_infinity_rmb_engine_r302.py": "FIRNZAJJ",
+}
+
+R30X_ALIASES = {
+    "payment_infinity_nedbank_engine_r302.py": "PaymentInfinityNedbankEngineR222",
+    "payment_infinity_tyme_engine_r302.py": "PaymentInfinityTymeBankEngineR223",
+}
+
+
+def test_r30x_infinity_engines_are_real_or_honest_aliases():
     files = sorted(SERVICE_DIR.glob("payment_infinity_*_engine_r3*.py"))
     assert len(files) == 10
     for path in files:
         module = _load_module(path)
         cls = _engine_class(module)
-        assert cls.implementation_class == "scaffold-placeholder"
-        assert cls.readiness_authority == "none"
-        instance = cls.__new__(cls)
-        readiness = cls.validate_readiness(instance)
-        assert readiness["ready"] is False
-        assert readiness["status"] == "INFINITY_BLOCKED"
-        assert readiness["classification"] == "scaffold-placeholder"
+        assert cls.implementation_class == "bank-infinity-engine"
+        if path.name in R30X_ALIASES:
+            assert cls.alias_of == R30X_ALIASES[path.name]
+        else:
+            assert cls.profile.bic == R30X_REAL[path.name]
+        engine = cls()
+        readiness = engine.validate_readiness()
+        # DECLARED prefund + no live rail must never pass
+        assert readiness["status"] != "INFINITY_READY"
         assert readiness["verification_pass_eligible"] is False
+
+
+def test_rmb_engine_resolves_rmb_corridor_not_fnb():
+    module = _load_module(SERVICE_DIR / "payment_infinity_rmb_engine_r302.py")
+    cls = _engine_class(module)
+    engine = cls()
+    r = engine.validate_readiness()
+    corridor_check = next(c for c in r["checks"] if c["check_name"] == "corridor_readiness")
+    assert corridor_check["passed"] is True
+    assert "RMB_ZAR_CORRIDOR" in corridor_check["detail"]
 
 
 def test_r22x_infinity_engines_are_real_readiness_wiring():
