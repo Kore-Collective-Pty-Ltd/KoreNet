@@ -1,5 +1,7 @@
 using KoreNet.API.Models;
 using KoreNet.API.Models.ISO20022;
+using KoreNet.API.Services.Omega777;
+using KoreNet.OmegaEngine.Omega777;
 
 namespace KoreNet.API.Services;
 
@@ -12,6 +14,7 @@ public class CapitecIso20022OrchestrationService : ICapitecIso20022Orchestration
     private readonly IISO20022OrchestratorService _isoOrchestrator;
     private readonly Capitec.ICapitecBankAckPersister _ackPersister;
     private readonly ITreasuryReservationService _reservations;
+    private readonly Omega777BankBoundary _boundary;
     private readonly IConfiguration _configuration;
     private readonly ILogger<CapitecIso20022OrchestrationService> _logger;
 
@@ -21,6 +24,7 @@ public class CapitecIso20022OrchestrationService : ICapitecIso20022Orchestration
         IISO20022OrchestratorService isoOrchestrator,
         Capitec.ICapitecBankAckPersister ackPersister,
         ITreasuryReservationService reservations,
+        Omega777BankBoundary boundary,
         IConfiguration configuration,
         ILogger<CapitecIso20022OrchestrationService> logger)
     {
@@ -30,6 +34,7 @@ public class CapitecIso20022OrchestrationService : ICapitecIso20022Orchestration
         _ackPersister = ackPersister;
         _reservations = reservations;
         _configuration = configuration;
+        _boundary = boundary;
         _logger = logger;
     }
 
@@ -56,9 +61,15 @@ public class CapitecIso20022OrchestrationService : ICapitecIso20022Orchestration
         }
     }
 
-    public async Task<CapitecIso20022InitiationResult> SubmitPain001Async(
+    public Task<CapitecIso20022InitiationResult> SubmitPain001Async(
         CapitecIso20022InitiationRequest request,
-        CancellationToken ct = default)
+        CancellationToken ct = default) =>
+        SubmitPain001Async(request, ExecutionPath.Api, ct);
+
+    private async Task<CapitecIso20022InitiationResult> SubmitPain001Async(
+        CapitecIso20022InitiationRequest request,
+        ExecutionPath path,
+        CancellationToken ct)
     {
         if (string.IsNullOrWhiteSpace(request.Pain001Xml)
             && request.Amount.GetValueOrDefault() > 0
@@ -106,26 +117,67 @@ public class CapitecIso20022OrchestrationService : ICapitecIso20022Orchestration
             };
         }
 
-        CapitecIso20022InitiationResult result;
+        CapitecIso20022InitiationResult? bankResult = null;
+        var transportInvoked = false;
+        DispatchResult dispatch;
         try
         {
-            result = await _capitecH2HApi.SubmitH2HPain001Async(request, CapitecRail.H2H, ct);
+            dispatch = await _boundary.DispatchAsync(
+                _boundary.Build(Omega777BankBoundary.CapitecRoute, request.Uetr, request.CorrelationId,
+                    request.Amount, request.Currency, request.BeneficiaryAccount, path),
+                async token =>
+                {
+                    transportInvoked = true;
+                    bankResult = await _capitecH2HApi.SubmitH2HPain001Async(request, CapitecRail.H2H, token);
+                    return bankResult.Success
+                        ? BankTransmissionResult.Accept(bankResult.CapitecPaymentId)
+                        : BankTransmissionResult.Reject(bankResult.Error ?? "Capitec refused the instruction");
+                },
+                ct);
         }
         catch
         {
-            await ReleaseAsync(reservationId, request.Uetr, ct);
+            if (!transportInvoked)
+            {
+                await ReleaseAsync(reservationId, request.Uetr, ct);
+            }
+            else
+            {
+                // The bank may hold the instruction: keep the reservation until reconciliation decides.
+                _logger.LogError(
+                    "HIGH Capitec transport outcome unknown for UETR {Uetr}; reservation {ReservationId} held pending "
+                    + "reconciliation errorTopic={ErrorTopic}",
+                    request.Uetr, reservationId, "korenet-payment-errors");
+            }
             throw;
         }
 
-        if (result.Success)
-        {
-            _ackStore.RegisterInitiation(request.Uetr, request.RunbookId, result.CapitecPaymentId, reservationId);
-        }
-        else
+        if (Omega777BankBoundary.MayReleaseReservation(dispatch))
         {
             await ReleaseAsync(reservationId, request.Uetr, ct);
         }
-        return result;
+
+        if (dispatch.Outcome != DispatchOutcome.Transmitted || bankResult is null)
+        {
+            return bankResult ?? NotTransmitted(request, dispatch);
+        }
+
+        _ackStore.RegisterInitiation(request.Uetr, request.RunbookId, bankResult.CapitecPaymentId, reservationId);
+        return bankResult;
+    }
+
+    private static CapitecIso20022InitiationResult NotTransmitted(CapitecIso20022InitiationRequest request, DispatchResult dispatch)
+    {
+        var alreadyAtBank = dispatch.Outcome == DispatchOutcome.AlreadyHandled
+            && dispatch.Entry.State is InstructionState.Transmitted or InstructionState.Reconciled;
+        return new CapitecIso20022InitiationResult
+        {
+            Success = alreadyAtBank,
+            Uetr = request.Uetr,
+            KoreId = request.KoreId,
+            CapitecPaymentId = dispatch.Entry.BankReference,
+            Error = alreadyAtBank ? null : Omega777BankBoundary.Describe(dispatch),
+        };
     }
 
     public async Task<FourOne7CapitecDispatchResult> DispatchFourOne7Async(
@@ -153,7 +205,7 @@ public class CapitecIso20022OrchestrationService : ICapitecIso20022Orchestration
             SourceVaultId = request.SourceVaultId,
             Amount = request.Amount,
             Currency = string.IsNullOrWhiteSpace(request.Currency) ? "ZAR" : request.Currency,
-        }, ct);
+        }, ExecutionPath.Operator, ct);
 
         if (!initiation.Success)
         {
@@ -283,7 +335,7 @@ public class CapitecIso20022OrchestrationService : ICapitecIso20022Orchestration
                 Currency = leg.Currency,
                 Channel = "HOST_TO_HOST",
                 PaymentType = "INTRA",
-            }, ct);
+            }, ExecutionPath.Operator, ct);
 
             if (!initiation.Success)
             {
