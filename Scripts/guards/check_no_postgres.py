@@ -139,8 +139,39 @@ def is_scanned(path: str) -> bool:
     return base == "dockerfile" or base.startswith("dockerfile.")
 
 
+EXACT_NON_PERSISTENCE_LINES = {
+    (
+        "Scripts/dr_readiness_snapshot.py",
+        '        f"/subscriptions/{subscription}/providers/Microsoft.DBforPostgreSQL"',
+    ),
+    (
+        "Tools/runbook-executor/Dockerfile.merged",
+        "    && python -m pip uninstall -y --break-system-packages psycopg psycopg-binary psycopg2-binary \\",
+    ),
+    (
+        "Tools/runbook-executor/Dockerfile.merged",
+        "    && node -e \"for (const p of ['pg','psycopg']) { try { require.resolve(p); throw new Error('Legacy driver remains: '+p); } catch(e) { if(e.code!=='MODULE_NOT_FOUND') throw e; } } require('mssql');\" \\",
+    ),
+}
+
+# Exact retirement-only statements; never exempt an entire workload or file.
+RETIREMENT_ONLY_LINES = {
+    "Scripts/dr_readiness_snapshot.py": [
+        'f"/subscriptions/{subscription}/providers/Microsoft.DBforPostgreSQL"'
+    ],
+    "Tools/runbook-executor/Dockerfile.merged": [
+        "&& python -m pip uninstall -y --break-system-packages psycopg psycopg-binary psycopg2-binary \\",
+        "&& node -e \"for (const p of ['pg','psycopg']) { try { require.resolve(p); throw new Error('Legacy driver remains: '+p); } catch(e) { if(e.code!=='MODULE_NOT_FOUND') throw e; } } require('mssql');\" \\",
+    ],
+}
+
+
 def allowed(path: str, line: str) -> bool:
     p = path.replace("\\", "/")
+    if (p, line.rstrip("\r\n")) in EXACT_NON_PERSISTENCE_LINES:
+        return True
+    if line.strip() in RETIREMENT_ONLY_LINES.get(p, ()):
+        return True
     if any(p.startswith(a) or a in p for a in ALLOWED_PREFIXES):
         return True
     if any(m in line for m in ALLOWED_CONTENT_MARKERS):
@@ -148,8 +179,6 @@ def allowed(path: str, line: str) -> bool:
     lowered = line.lower()
     if (
         ("find_spec" in line and ("is none" in lowered or "not in" in lowered))
-        or ("require.resolve" in line and "legacy driver remains" in lowered)
-        or ("pip uninstall" in lowered and "psycopg" in line)
         or ("blocked=" in line or "blocked =" in line or "blocked {" in lowered)
         or ("prohibited" in lowered and ("assert" in lowered or "fail" in lowered))
     ):
