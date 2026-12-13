@@ -1,0 +1,286 @@
+@page "/topology"
+@inject ISuperNodeCommandCenterService CommandCenter
+
+<PageTitle>Omega Unified Topology</PageTitle>
+<h1>Omega Unified Topology</h1>
+<SnapshotStatus Result="_result" />
+
+@if (_snapshot?.OmegaTopology is null && _result?.Available == true)
+{
+    <div class="alert alert-fail" role="alert">
+        <strong>Unified topology evidence missing.</strong>
+        <p>The command-center snapshot loaded, but it does not contain the korenet.omega-topology/v1 evidence section. Nothing is rendered in its place.</p>
+    </div>
+}
+
+@if (_topology is not null)
+{
+    <div class="alert alert-info" role="note">
+        <strong>Evidence boundary:</strong> @_topology.RuntimeAssertion
+        <p>All topology facts are derived from committed registry, runbook, configuration, and source files at image build time. Live health, balances, settlement finality, and certificate validity are not asserted here.</p>
+    </div>
+
+    <section class="cards" aria-label="Unified estate summary">
+        <div class="card"><h3>Genesis Block 07</h3><p class="metric small-metric">@_topology.GenesisBlock07.ExecutionStage</p><p class="hint">@_topology.GenesisBlock07.Mode · finalise=@_topology.GenesisBlock07.Genesis.CanFinalise</p></div>
+        <div class="card"><h3>SuperNodes</h3><p class="metric">@_snapshot!.Summary.Nodes</p><p class="hint">@Count(_snapshot.Summary.ByCertification, "CERTIFIED") certified · @_snapshot.Summary.OpenBlockers blockers</p></div>
+        <div class="card"><h3>Node desks</h3><p class="metric">@_topology.NodeDesk.DeskCount</p><p class="hint">@_topology.NodeDesk.ClusterCount clusters · @_topology.NodeDesk.RegionCount regions</p></div>
+        <div class="card"><h3>KUTG states</h3><p class="metric">@_topology.Kutg.SettlementStateMachine.StateCount</p><p class="hint">@_topology.Kutg.Finality.StateCount finality states</p></div>
+        <div class="card"><h3>Bank connectors</h3><p class="metric">@_topology.SettlementConnectors.BankInstallExamples.Count</p><p class="hint">declared examples, not live proof</p></div>
+        <div class="card card-pass"><h3>Quant rail</h3><p class="metric small-metric">@(_topology.SettlementConnectors.Rails.Quant.Enabled ? "ENABLED" : "DISABLED")</p><p class="hint">@_topology.SettlementConnectors.Rails.Quant.ExecutionAuthority authority</p></div>
+    </section>
+
+    <section class="panel" aria-label="Visual architecture topology">
+        <h2>Visual architecture</h2>
+        <div class="topology-map">
+            <div class="topology-node genesis-node">
+                <span class="topology-kicker">01 · Genesis</span>
+                <h3>Block 07 governance</h3>
+                <p>@_topology.GenesisBlock07.Genesis.Role</p>
+                <dl class="facts">
+                    <dt>Authority</dt><dd>@_topology.GenesisBlock07.Genesis.Authority</dd>
+                    <dt>Module source</dt><dd>@YesNo(_topology.GenesisBlock07.ModuleSourcePresent) · <code>@_topology.GenesisBlock07.ModuleSource</code></dd>
+                    <dt>Gates</dt><dd>@_topology.GenesisBlock07.UniversalSettlement.FinalisationGateCount finalisation gates declared</dd>
+                </dl>
+            </div>
+            <div class="topology-arrow" aria-hidden="true">→</div>
+            <div class="topology-lanes">
+                @foreach (var plane in _topology.SuperPlanes)
+                {
+                    <div class="topology-node plane-node @(plane.BlockedNodes > 0 ? "plane-warn" : "plane-ok")">
+                        <span class="topology-kicker">@plane.Id · derived presentation</span>
+                        <h3>@plane.DisplayName</h3>
+                        <p class="hint">@plane.EvidenceState</p>
+                        <div class="plane-metrics">
+                            <span>@plane.NodeCount nodes</span>
+                            <span>@plane.BlockedNodes blocked</span>
+                            <span>@plane.OpenBlockers blockers</span>
+                            <span>@Count(plane.ByCertification, "CERTIFIED") certified</span>
+                        </div>
+                        <div class="node-chip-list">
+                            @foreach (var nodeId in plane.Nodes.Take(10))
+                            {
+                                <a class="node-chip" href="@SuperNodeUi.NodeHref(nodeId)">@nodeId</a>
+                            }
+                            @if (plane.Nodes.Count > 10)
+                            {
+                                <span class="node-chip node-chip-more">+@(plane.Nodes.Count - 10) more</span>
+                            }
+                        </div>
+                    </div>
+                }
+            </div>
+            <div class="topology-arrow" aria-hidden="true">→</div>
+            <div class="topology-node kutg-node">
+                <span class="topology-kicker">04 · KUTG</span>
+                <h3>Transaction gateway</h3>
+                <dl class="facts">
+                    <dt>Canonical aliases</dt><dd>@_topology.Kutg.CanonicalIdentity.AliasCount</dd>
+                    <dt>ISO 20022 modules</dt><dd>@_topology.Kutg.Iso20022.ModulePathCount</dd>
+                    <dt>Desk verification</dt><dd>@YesNo(_topology.Kutg.NodeDeskVerification.SourcePresent)</dd>
+                    <dt>Duplicate aliases</dt><dd>@_topology.Kutg.CanonicalIdentity.DuplicateAliasPolicy</dd>
+                </dl>
+                <div class="flow-chain" aria-label="Settlement state machine">
+                    @foreach (var state in _topology.Kutg.SettlementStateMachine.States)
+                    {
+                        <span class="flow-state">@state</span>
+                    }
+                </div>
+            </div>
+            <div class="topology-arrow" aria-hidden="true">→</div>
+            <div class="topology-node connectors-node">
+                <span class="topology-kicker">06 · Connectors</span>
+                <h3>Settlement rails</h3>
+                <dl class="facts">
+                    <dt>Authority stage</dt><dd>@_topology.SettlementConnectors.Authority.ExecutionStage</dd>
+                    <dt>Bank examples</dt><dd>@_topology.SettlementConnectors.BankInstallExamples.Count</dd>
+                    <dt>USETTL members</dt><dd>@_topology.NodeDesk.Usettl.MemberCount</dd>
+                    <dt>Quant</dt><dd>@_topology.SettlementConnectors.Rails.Quant.Status</dd>
+                </dl>
+                <p class="hint">@_topology.SettlementConnectors.EvidenceState</p>
+            </div>
+        </div>
+    </section>
+
+    <section class="grid-2">
+        <div class="panel" aria-label="Node Desk evidence">
+            <h2>Node Desk and institutional nodes</h2>
+            <dl class="facts">
+                <dt>Runbook</dt><dd><code>@_topology.NodeDesk.RunbookId</code> · @_topology.NodeDesk.DeclaredStatus</dd>
+                <dt>Evidence</dt><dd>@_topology.NodeDesk.EvidenceState</dd>
+                <dt>Desks</dt><dd>@_topology.NodeDesk.DeskCount across @_topology.NodeDesk.ClusterCount clusters</dd>
+                <dt>USETTL</dt><dd>@_topology.NodeDesk.Usettl.MemberCount members · @_topology.NodeDesk.Usettl.PairingManifestCount pairing manifests</dd>
+                <dt>Money movement</dt><dd>@ContractBool(_topology.NodeDesk.Contract.MovesMoney)</dd>
+                <dt>Bank instructions</dt><dd>@ContractBool(_topology.NodeDesk.Contract.SubmitsBankInstructions)</dd>
+                <dt>Fail closed</dt><dd>@ContractBool(_topology.NodeDesk.Contract.FailClosed)</dd>
+            </dl>
+            <div class="chips region-chips">
+                @foreach (var (region, count) in _topology.NodeDesk.ByRegion)
+                {
+                    <span class="chip">@region <span class="chip-count">@count</span></span>
+                }
+            </div>
+        </div>
+
+        <div class="panel" aria-label="Node health and certificate evidence">
+            <h2>Node health and certificate status</h2>
+            <dl class="facts">
+                <dt>Live HTTP</dt><dd>@Count(_snapshot.Summary.ByStatus, "LIVE_HTTP") nodes</dd>
+                <dt>Repo only</dt><dd>@Count(_snapshot.Summary.ByStatus, "REPO_ONLY") nodes</dd>
+                <dt>Blocked status</dt><dd>@_snapshot.Summary.StatusBlockedNodes nodes</dd>
+                <dt>Certified</dt><dd>@Count(_snapshot.Summary.ByCertification, "CERTIFIED") / @_snapshot.Summary.Nodes</dd>
+                <dt>External identity</dt><dd>@_snapshot.Summary.ExternalIdentitiesVerified / @_snapshot.Summary.ExternalIdentitiesDeclared verified</dd>
+            </dl>
+            <p class="hint">Certificate and certification cells are evidence-derived in the <a href="supernodes/certification">certification matrix</a>; this page does not infer validity from deployment alone.</p>
+        </div>
+    </section>
+
+    <section class="panel" aria-label="KUTG transaction lifecycle and reconciliation">
+        <h2>KUTG transaction lifecycle, finality and reconciliation</h2>
+        <div class="grid-2">
+            <div>
+                <h3 class="subhead">Settlement states</h3>
+                <div class="flow-chain vertical-flow">
+                    @foreach (var state in _topology.Kutg.SettlementStateMachine.States)
+                    {
+                        <span class="flow-state">@state</span>
+                    }
+                </div>
+                <dl class="facts">
+                    <dt>Created event</dt><dd>@YesNo(_topology.Kutg.SettlementStateMachine.EmitsSettlementCreated)</dd>
+                    <dt>State-change event</dt><dd>@YesNo(_topology.Kutg.SettlementStateMachine.EmitsSettlementStateChanged)</dd>
+                    <dt>Invalid transitions</dt><dd>@(_topology.Kutg.SettlementStateMachine.InvalidTransitionRejected ? "rejected in source" : "not evidenced")</dd>
+                </dl>
+            </div>
+            <div>
+                <h3 class="subhead">Omega finality evidence chain</h3>
+                <div class="finality-grid">
+                    @foreach (var state in _topology.Kutg.Finality.States)
+                    {
+                        <span class="finality-state">@state</span>
+                    }
+                </div>
+                <p class="hint">Terminal state: <strong>@_topology.Kutg.Finality.TerminalState</strong>. External evidence classes: @string.Join(", ", _topology.Kutg.Finality.ExternalEvidenceClasses). Internal class H is corroborating only.</p>
+            </div>
+        </div>
+        <h3 class="subhead">Canonical transaction identity aliases</h3>
+        <div class="alias-grid">
+            @foreach (var alias in _topology.Kutg.CanonicalIdentity.AliasFields)
+            {
+                <code>@alias</code>
+            }
+        </div>
+    </section>
+
+    <section class="panel" aria-label="Settlement connector registry">
+        <h2>Settlement connector registry</h2>
+        <div class="grid-2">
+            <div>
+                <h3 class="subhead">Authority and rails</h3>
+                <dl class="facts">
+                    <dt>Authority</dt><dd>@_topology.SettlementConnectors.Authority.AuthorityId</dd>
+                    <dt>Stage</dt><dd>@_topology.SettlementConnectors.Authority.ExecutionStage</dd>
+                    <dt>Legacy bank authority</dt><dd>@_topology.SettlementConnectors.Authority.DefaultBankLegacyAuthority</dd>
+                    <dt>Evidenced banks</dt><dd>@_topology.SettlementConnectors.Authority.EvidencedBankCount</dd>
+                    <dt>Declared banks</dt><dd>@_topology.SettlementConnectors.Authority.DeclaredBankCount</dd>
+                    <dt>Quant flag</dt><dd><code>@_topology.SettlementConnectors.Rails.Quant.FeatureFlag</code></dd>
+                    <dt>Quant evidence</dt><dd>@_topology.SettlementConnectors.Rails.Quant.EvidenceState</dd>
+                    <dt>Tokenized deposits</dt><dd>@_topology.SettlementConnectors.Rails.TokenizedDeposits.EvidenceState</dd>
+                    <dt>Digital assets</dt><dd>@_topology.SettlementConnectors.Rails.EligibleDigitalAssets.EvidenceState</dd>
+                </dl>
+            </div>
+            <div>
+                <h3 class="subhead">Declared posting modes</h3>
+                <div class="chips">
+                    @foreach (var (mode, count) in _topology.SettlementConnectors.UniversalSettlementConfig.ByPostingMode)
+                    {
+                        <span class="chip">@mode <span class="chip-count">@count</span></span>
+                    }
+                </div>
+                <p class="hint">These are desired/configured posting modes. They are not evidence that a bank rail is connected or that automated posting is safe.</p>
+            </div>
+        </div>
+        <div class="table-wrap">
+            <table class="table">
+                <thead><tr><th scope="col">Bank</th><th scope="col">BIC</th><th scope="col">Country</th><th scope="col">Declared mode</th><th scope="col">Capabilities</th><th scope="col">Verification</th></tr></thead>
+                <tbody>
+                    @foreach (var connector in _topology.SettlementConnectors.BankInstallExamples.Connectors)
+                    {
+                        <tr>
+                            <td><strong>@connector.BankCode</strong><br />@connector.BankName</td>
+                            <td><code>@connector.SwiftCode</code></td>
+                            <td>@connector.Country</td>
+                            <td>@connector.PostingMode<br /><span class="hint">@connector.SettlementType</span></td>
+                            <td>@string.Join(", ", connector.Capabilities)</td>
+                            <td><span class="badge badge-neutral">@connector.VerificationState</span></td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </section>
+
+    <section class="grid-2">
+        <div class="panel" aria-label="Exceptions and blockers">
+            <h2>Exceptions, alerts and blockers</h2>
+            <dl class="facts">
+                <dt>Open blockers</dt><dd>@_snapshot.Summary.OpenBlockers</dd>
+                <dt>Blocker owners</dt><dd>@_snapshot.Summary.BlockerOwners</dd>
+                <dt>Ready for review</dt><dd>@Count(_snapshot.Summary.ByApprovalState, "READY_FOR_HUMAN_REVIEW")</dd>
+                <dt>Blocked upstream</dt><dd>@Count(_snapshot.Summary.ByApprovalState, "BLOCKED_UPSTREAM")</dd>
+            </dl>
+            <p><a href="supernodes/blockers">Open blocker register</a> · <a href="gaps">Gaps and KRPT stream</a></p>
+            <p class="hint">This topology panel surfaces registry exceptions. It does not fabricate operational alerts; live KRPT events remain on the existing KRPT pages.</p>
+        </div>
+        <div class="panel" aria-label="Audit receipts and provenance">
+            <h2>Audit receipts and provenance</h2>
+            <dl class="facts">
+                <dt>Snapshot schema</dt><dd><code>@_snapshot.Schema</code></dd>
+                <dt>Topology schema</dt><dd><code>@_topology.Schema</code></dd>
+                <dt>Registry digest</dt><dd><code>@_snapshot.Source.RegistrySha256</code></dd>
+                <dt>Source revision</dt><dd><code>@(_snapshot.Source.SourceRevision ?? "not recorded")</code></dd>
+                <dt>Write gate</dt><dd><code>@_snapshot.Controls.WriteGate</code></dd>
+                <dt>Kill switch</dt><dd>@_snapshot.Controls.KillSwitch</dd>
+            </dl>
+            <p class="hint">No mutating controls are exposed. Approval is only registry evidence through a reviewed change; settlement finality requires external evidence and the governed ceremony.</p>
+        </div>
+    </section>
+
+    <section class="panel" aria-label="Node Desk deployment rows">
+        <h2>Declared Node Desk rows</h2>
+        <div class="table-wrap">
+            <table class="table">
+                <thead><tr><th scope="col">BIC</th><th scope="col">Bank</th><th scope="col">Deployment</th><th scope="col">Cluster</th><th scope="col">Region</th><th scope="col">Evidence</th></tr></thead>
+                <tbody>
+                    @foreach (var desk in _topology.NodeDesk.Desks)
+                    {
+                        <tr>
+                            <td><code>@desk.Bic</code></td>
+                            <td>@desk.BankSlug</td>
+                            <td><code>@desk.Deployment</code><br /><span class="hint">@desk.Namespace</span></td>
+                            <td>@desk.Cluster</td>
+                            <td>@desk.Region</td>
+                            <td><span class="badge badge-neutral">@desk.EvidenceState</span></td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </section>
+}
+
+@code {
+    private SuperNodeSnapshotResult? _result;
+    private SuperNodeCommandCenterSnapshot? _snapshot;
+    private OmegaTopology? _topology;
+
+    protected override void OnInitialized()
+    {
+        _result = CommandCenter.Load();
+        _snapshot = _result.Snapshot;
+        _topology = _snapshot?.OmegaTopology;
+    }
+
+    private static int Count(Dictionary<string, int> counts, string key) => counts.TryGetValue(key, out var value) ? value : 0;
+    private static string YesNo(bool value) => value ? "present" : "not evidenced";
+    private static string ContractBool(bool? value) => value is null ? "not declared" : value.Value ? "true — review required" : "false";
+}

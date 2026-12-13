@@ -68,6 +68,49 @@ def test_sql_mode_never_contacts_or_substitutes_memory_mcp(monkeypatch):
     opener.assert_not_called()
 
 
+def test_workload_identity_reuses_credential_and_packs_token(monkeypatch):
+    import struct
+    import azure.identity
+
+    credential = Mock()
+    credential.get_token.return_value = types.SimpleNamespace(token="test-token")
+    factory = Mock(return_value=credential)
+    monkeypatch.setenv("AZURE_FEDERATED_TOKEN_FILE", "projected-token")
+    monkeypatch.setattr(db, "_credential", None)
+    monkeypatch.setattr(azure.identity, "WorkloadIdentityCredential", factory)
+    encoded = "test-token".encode("utf-16-le")
+    expected = struct.pack("<i", len(encoded)) + encoded
+    assert db._workload_identity_token() == expected
+    assert db._workload_identity_token() == expected
+    factory.assert_called_once_with()
+    assert credential.get_token.call_count == 2
+    credential.get_token.assert_called_with("https://database.windows.net/.default")
+
+
+def test_workload_identity_connect_strips_conflicting_auth(monkeypatch):
+    driver = types.SimpleNamespace(connect=Mock())
+    monkeypatch.setitem(__import__("sys").modules, "pyodbc", driver)
+    monkeypatch.setattr(db, "_workload_identity_token", Mock(return_value=b"packed"))
+    db._connect("Driver={ODBC Driver 18 for SQL Server};Server=approved;Database=approved;"
+                "Authentication=ActiveDirectoryServicePrincipal; UID=old;PWD=old;"
+                "User ID=old;Password=old;Encrypt=yes;")
+    driver.connect.assert_called_once_with(
+        "Driver={ODBC Driver 18 for SQL Server};Server=approved;Database=approved;Encrypt=yes",
+        autocommit=True,
+        timeout=db._CONNECT_TIMEOUT,
+        attrs_before={1256: b"packed"},
+    )
+
+
+def test_workload_identity_failure_never_falls_back_to_dsn_auth(monkeypatch):
+    driver = types.SimpleNamespace(connect=Mock())
+    monkeypatch.setitem(__import__("sys").modules, "pyodbc", driver)
+    monkeypatch.setattr(db, "_workload_identity_token", Mock(side_effect=RuntimeError("unavailable")))
+    with pytest.raises(RuntimeError, match="unavailable"):
+        db._connect("Authentication=ActiveDirectoryServicePrincipal;UID=old;PWD=old")
+    driver.connect.assert_not_called()
+
+
 def test_sql_failure_reports_only_safe_state_never_driver_message(monkeypatch):
     class DriverError(Exception):
         pass

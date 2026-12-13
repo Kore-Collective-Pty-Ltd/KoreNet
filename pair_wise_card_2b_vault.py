@@ -187,9 +187,9 @@ def get_auth_headers():
     return {"Authorization": f"Bearer {token}", "Content-Type": "application/json"}
 
 CARD_DETAILS = {
-    "cardNumber": "4596610082220722",
+    "cardNumber": "459661XXXXXX0722",
     "expiryDate": "06/29",
-    "cvv": "586",
+    "cvv": "***",
     "cardholderName": "ZAHEER SHEIKH",
     "billingAddress": "30 Shenley Avenue, Ruislip, HA4 6BX, United Kingdom",
 }

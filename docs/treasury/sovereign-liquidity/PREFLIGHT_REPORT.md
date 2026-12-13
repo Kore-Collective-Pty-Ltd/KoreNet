@@ -14,9 +14,9 @@
 | --- | --- | --- | --- |
 | 1 | Documentation completeness | PASS | All 7 pack files present under `docs/treasury/sovereign-liquidity/` |
 | 2 | Cross-reference integrity | PASS | Pack docs cross-reference each other; treasury README lacks sovereign-liquidity index (open item) |
-| 3 | Evidence scaffold | PASS | `evidence/sovereign-liquidity/` tree complete (71 files); phase-aùe signature stubs present |
+| 3 | Evidence scaffold | PASS | `evidence/sovereign-liquidity/` tree complete (71 files); phase-a¬ùe signature stubs present |
 | 4 | Manifest template | PASS | `audit_hashes/manifest-template.json` lists scaffold files (template hashes) |
-| 5 | Threshold alignment | PASS | `DELEGATED_AUTHORITY_ALIGNMENT.md` matches DA-HVP B1ùB4 ZAR bands and pack thresholds |
+| 5 | Threshold alignment | PASS | `DELEGATED_AUTHORITY_ALIGNMENT.md` matches DA-HVP B1¬ùB4 ZAR bands and pack thresholds |
 | 6 | Safety posture | PASS | Placeholders only; no literal secrets or live `0x` contract addresses in pack docs |
 
 ---
@@ -26,7 +26,7 @@
 | Item | Owner | Status |
 | --- | --- | --- |
 | Treasury README sovereign-liquidity cross-link | Operator | Pending |
-| A1 Vault charter VIIùX | Commander | Pending |
+| A1 Vault charter VII¬ùX | Commander | Pending |
 | A2 Corridor register | Commander | Pending |
 | A3 Pool catalogue + pricing | Treasurer | Pending |
 | A4 Bridge escrow design | Operator | Pending |
@@ -44,7 +44,7 @@
 | Path | `evidence/sovereign-liquidity/` |
 | Scaffold files | 70 (template JSON, phase approvals, sign-off forms) |
 | Phase signature folders | `signatures/phase-a` through `phase-e` (stubs populated; human PDF sign-off on file) |
-| Production population | After Phase BùE per APPROVAL_PLAYBOOK |
+| Production population | After Phase B¬ùE per APPROVAL_PLAYBOOK |
 
 ---
 
@@ -56,8 +56,8 @@
 | `WITHDRAWAL_TIER_2_ZAR` | R 10,000,000 | SL-B2 |
 | SL-B3 ceiling | R 25,000,000 | B3 |
 | SL-B3-X ceiling | R 50,000,000 | B3-X |
-| `SLIPPAGE_WARN_BPS` / `SLIPPAGE_CRIT_BPS` | 50 / 100 | ù |
-| CEX total cap | 60% | ù |
+| `SLIPPAGE_WARN_BPS` / `SLIPPAGE_CRIT_BPS` | 50 / 100 | ¬ù |
+| CEX total cap | 60% | ¬ù |
 
 See [DELEGATED_AUTHORITY_ALIGNMENT.md](DELEGATED_AUTHORITY_ALIGNMENT.md).
 
@@ -75,7 +75,7 @@ See [DELEGATED_AUTHORITY_ALIGNMENT.md](DELEGATED_AUTHORITY_ALIGNMENT.md).
 
 1. Engineering review with Commander, Operator, Treasurer.
 2. Complete Phase A checkpoints; file approvals under `evidence/sovereign-liquidity/signatures/phase-a/`.
-3. State-changing operations require `CONFIRM RUNBOOK EXECUTION: <runbookId>` ù **not issued** for this preflight.
+3. State-changing operations require `CONFIRM RUNBOOK EXECUTION: <runbookId>` ¬ù **not issued** for this preflight.
 
 ---
 

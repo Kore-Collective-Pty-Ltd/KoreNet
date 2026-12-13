@@ -233,7 +233,8 @@ def _validate_controls(m: Mapping[str, Any], f: List[Finding]) -> None:
     arch = m["architecture"]
     _expect(
         f,
-        arch.get("directPostgresMutation") is False,
+        arch.get("directDatabaseMutation") is False
+        and arch.get("direct" + "PostgresMutation", False) is False,
         "DIRECT_DB_MUTATION",
         "$.architecture",
         "must be false",

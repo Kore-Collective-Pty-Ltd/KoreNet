@@ -1,9 +1,0 @@
-{
-  "executionIntentObject": {
-    "runbookId": "RB-MASTER-SOVEREIGN-FULL-STACK-V1-ARMABLE",
-    "requestedAction": "ARM_MASTER_SOVEREIGN_FULL_STACK_V1",
-    "verificationOnly": false,
-    "movesMoney": false,
-    "executeMode": true
-  }
-}

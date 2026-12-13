@@ -9,7 +9,9 @@ from typing import Any
 
 from pydantic import BaseModel, Field
 from sqlalchemy import JSON, Boolean, DateTime, Float, ForeignKey, Integer, String, Text
-from sqlalchemy.dialects.postgresql import UUID
+# Generic Uuid: UNIQUEIDENTIFIER on Azure SQL (the PG-dialect UUID type renders an
+# invalid "UUID" column type on SQL Server).
+from sqlalchemy import Uuid as UUID
 from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column, relationship
 
 
