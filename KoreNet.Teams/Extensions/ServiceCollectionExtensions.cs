@@ -1,7 +1,6 @@
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
-using Fabric.Data.Data;
 using KoreNet.Config.Options;
 using KoreNet.Shared.Teams.Interfaces;
 using Microsoft.EntityFrameworkCore;
@@ -29,7 +28,6 @@ public static class ServiceCollectionExtensions
         services.Configure<TeamsRbacOptions>(configuration.GetSection(TeamsRbacOptions.SectionName));
 
         AddApprovalPersistence(services, configuration);
-        services.AddScoped<FabricDbContext>(provider => provider.GetRequiredService<TeamsApprovalDbContext>());
         // Register HTTP clients
         services.AddHttpClient("GraphTeams", client =>
         {
@@ -111,13 +109,30 @@ public static class ServiceCollectionExtensions
     // while still letting the outbox drain wherever Service Bus is reachable.
     internal static bool ApprovalNotificationSinkIsConfigured(IConfiguration configuration)
     {
-        var connectionString = configuration["Teams:ApprovalNotifications:ConnectionString"]
-            ?? configuration["MessageBus:ServiceBusConnectionString"]
-            ?? configuration["SERVICEBUS_CONNECTION_STRING"];
-        var namespaceFqdn = configuration["Teams:ApprovalNotifications:ServiceBusNamespace"]
-            ?? configuration["SERVICE_BUS_NAMESPACE_FQDN"];
-        return (!string.IsNullOrWhiteSpace(connectionString) && !IsUnresolvedPlaceholder(connectionString))
-            || (!string.IsNullOrWhiteSpace(namespaceFqdn) && !IsUnresolvedPlaceholder(namespaceFqdn));
+        var connectionString = FirstConfiguredValue(configuration,
+            "Teams:ApprovalNotifications:ConnectionString",
+            "MessageBus:ServiceBusConnectionString",
+            "SERVICEBUS_CONNECTION_STRING",
+            "AZURE_SERVICEBUS_CONNECTION_STRING",
+            "SERVICE_BUS_CONNECTION_STRING");
+        var namespaceFqdn = FirstConfiguredValue(configuration,
+            "Teams:ApprovalNotifications:ServiceBusNamespace",
+            "SERVICE_BUS_NAMESPACE_FQDN",
+            "MessageBus:NamespaceFqdn",
+            "MessageBus:Namespace");
+        return !string.IsNullOrWhiteSpace(connectionString) || !string.IsNullOrWhiteSpace(namespaceFqdn);
+    }
+
+    private static string? FirstConfiguredValue(IConfiguration configuration, params string[] keys)
+    {
+        foreach (var key in keys)
+        {
+            var value = configuration[key];
+            if (!string.IsNullOrWhiteSpace(value) && !IsUnresolvedPlaceholder(value))
+                return value;
+        }
+
+        return null;
     }
 
     private static bool IsUnresolvedPlaceholder(string? value)
@@ -139,7 +154,7 @@ public static class ServiceCollectionExtensions
         {
             services.AddHttpClient("TeamsApprovalNotifications", client => client.Timeout = TimeSpan.FromSeconds(10))
                 .ConfigurePrimaryHttpMessageHandler(() => new HttpClientHandler { AllowAutoRedirect = false });
-            services.AddScoped<ITeamsApprovalNotificationSink, TeamsApprovalNotificationSink>();
+            services.AddSingleton<ITeamsApprovalNotificationSink, TeamsApprovalNotificationSink>();
             services.AddScoped<TeamsApprovalOutboxDispatcher>();
             services.AddHostedService<TeamsApprovalOutboxWorker>();
         }
@@ -171,7 +186,6 @@ public static class ServiceCollectionExtensions
         services.Configure<TeamsRbacOptions>(_ => { });
         services.AddDbContext<TeamsApprovalDbContext>((provider, options) =>
             ConfigureApprovalDatabase(options, provider.GetRequiredService<IConfiguration>()));
-        services.AddScoped<FabricDbContext>(provider => provider.GetRequiredService<TeamsApprovalDbContext>());
         // This overload carries no configuration to inspect, so keep the stricter gate.
         // Approval notifications stay off: the sink cannot prove a webhook exists here.
         AddApprovalNotifications(services, persistenceConfigured: true, configuration: null);

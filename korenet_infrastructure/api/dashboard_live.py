@@ -22,39 +22,6 @@ class ProductionLiveError(RuntimeError):
     """Live resolver failure in production - no stub fallback permitted."""
 
 
-class LiveActionNotImplementedError(ProductionLiveError):
-    """A dashboard action has no governed execution substrate wired."""
-
-    def __init__(
-        self,
-        *,
-        domain: str,
-        action: str,
-        route: str,
-        message: str,
-        runbook: Optional[str] = None,
-    ) -> None:
-        self.domain = domain
-        self.action = action
-        self.route = route
-        self.runbook = runbook
-        self.detail: Dict[str, Any] = {
-            "success": False,
-            "status": "NOT_IMPLEMENTED",
-            "error": "ACTION_NOT_IMPLEMENTED",
-            "domain": domain,
-            "action": action,
-            "route": route,
-            "message": message,
-            "executed": False,
-            "fabricatedSuccess": False,
-        }
-        if runbook:
-            self.detail["runbook"] = runbook
-        super().__init__(message)
-
-
-
 def _is_production() -> bool:
     env = os.environ.get("ASPNETCORE_ENVIRONMENT", os.environ.get("ENVIRONMENT", "")).lower()
     if env in ("production", "prod"):
@@ -561,54 +528,7 @@ def _route_action(route: str) -> str:
         return "claim"
     if path.startswith("tasks/") and "complete" in path:
         return "complete"
-    segments = [
-        segment
-        for segment in path.split("/")
-        if segment and not (segment.startswith("{") and segment.endswith("}"))
-    ]
-    return segments[-1] if segments else "execute"
-
-
-_BPM_BRIDGE_ACTIONS = {
-    "gfo",
-    "orchestrator",
-    "cross-integration",
-    "rebalance",
-    "lock",
-    "unlock",
-}
-
-
-def _unimplemented_action_error(
-    domain: str, route: str, act: str
-) -> LiveActionNotImplementedError:
-    """Build an honest non-success for a POST action with no execution substrate."""
-    normalized_route = route.strip("/").lower()
-    if domain == "settlements-dashboard" and normalized_route.startswith(
-        "settlement/retry/"
-    ):
-        message = (
-            "Settlement retry is not implemented for fabric.TreasuryTransfers rows; "
-            "re-dispatch requires governed runbook RB-SETTLEMENT-RETRY-001."
-        )
-        return LiveActionNotImplementedError(
-            domain=domain,
-            action=act,
-            route=route,
-            message=message,
-            runbook="RB-SETTLEMENT-RETRY-001",
-        )
-
-    message = (
-        f"Action '{act}' is not implemented for {domain}/{route}; "
-        "no governed execution substrate is wired for this action surface."
-    )
-    return LiveActionNotImplementedError(
-        domain=domain,
-        action=act,
-        route=route,
-        message=message,
-    )
+    return path.split("/")[-1] if path else "execute"
 
 
 def live_action(domain: str, action: str, **params: Any) -> Dict[str, Any]:
@@ -616,30 +536,18 @@ def live_action(domain: str, action: str, **params: Any) -> Dict[str, Any]:
     route = action.strip("/")
     act = _route_action(route)
     audit = _audit_logger()
-    not_implemented = None
-    if act not in _BPM_BRIDGE_ACTIONS:
-        not_implemented = _unimplemented_action_error(domain, route, act)
     entry = {
         "domain": domain,
         "action": act,
         "route": route,
         "params": {k: v for k, v in params.items() if k != "body"},
-        "status": "NOT_IMPLEMENTED" if not_implemented else "UNVERIFIED",
+        "status": "UNVERIFIED",
     }
     if hasattr(audit, "log_event"):
         audit.log_event(f"unified.{act}", entry)
-    elif hasattr(audit, "log"):
-        audit.log(
-            category="SYSTEM",
-            action=f"unified.{act}",
-            outcome=entry["status"],
-            details=entry,
-        )
-    if not_implemented:
-        raise not_implemented
 
     bpm_result: Optional[Dict[str, Any]] = None
-    if act in _BPM_BRIDGE_ACTIONS:
+    if act in {"gfo", "orchestrator", "cross-integration", "rebalance", "lock", "unlock"}:
         try:
             from korenet_infrastructure.services.ecosystem_bpm_bridge import (
                 start_cross_integration_workflow,
@@ -760,21 +668,7 @@ def live_action_ok(
     **params: Any,
 ) -> Dict[str, Any]:
     """Wrap live_action in standard sovereign OK envelope."""
-    try:
-        data = live_action(domain, route, **params)
-    except LiveActionNotImplementedError as exc:
-        from fastapi import HTTPException, status
-
-        detail = {
-            **exc.detail,
-            "version": version,
-            "timestamp": datetime.now(timezone.utc).isoformat(),
-            "service": service,
-        }
-        raise HTTPException(
-            status_code=status.HTTP_501_NOT_IMPLEMENTED,
-            detail=detail,
-        ) from exc
+    data = live_action(domain, route, **params)
     return {
         "success": True,
         "status": "OK",

@@ -110,7 +110,7 @@ def sweep(pub: EventPublisher) -> int:
             "no %s DSN — sweep skipped (fail closed)", source_factory.provider()
         )
         return 0
-    conn = source_factory.connect(timeout_s=int(os.environ.get("PCF_SQL_CONNECT_TIMEOUT_S", "45")))
+    conn = source_factory.connect(timeout_s=20)
     emitted = 0
     seen = 0
     try:
@@ -126,20 +126,6 @@ def sweep(pub: EventPublisher) -> int:
                 continue
             h = _hash(rep)
             if _last.get(key) != h:
-                try:
-                    import json as _json
-
-                    from . import blobsink
-
-                    sink = blobsink.shared_sink()
-                    if sink is not None:
-                        safe = "".join(c if c.isalnum() or c in "-_" else "_" for c in key)
-                        sink.append(
-                            f"evidence-vault/{safe}.jsonl",
-                            _json.dumps({"payment": payment, "evidence": ev}, default=str),
-                        )
-                except Exception:  # noqa: BLE001 — vaulting never blocks the sweep
-                    pass
                 prev_nostro = _last_nostro.get(key)
                 fv = _finality_vector(payment, ev, rep, key)
                 if pub.emit_transition(

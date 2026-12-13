@@ -274,15 +274,14 @@ $results.Add((Invoke-Safe -Area "kubernetes" -Name "workload-health" -Script {
   }
 }))
 
-# Fabric/Redis/AzureSQL signal checks from local configuration
-# (PostgreSQL retired; the database surface is Azure SQL / FabricDb.)
-$results.Add((Invoke-Safe -Area "data-plane" -Name "fabric-redis-sql-artifacts" -Script {
+# Fabric/Redis/Postgres signal checks from local configuration
+$results.Add((Invoke-Safe -Area "data-plane" -Name "fabric-redis-postgres-artifacts" -Script {
   $targets = @(
     "Infrastructure/helm/releases/fabric-data.yaml",
     "Infrastructure/helm/releases/redis.yaml",
-    "Infrastructure/kubernetes/azuresql/azure-sql-secret.yaml",
-    "Infrastructure/kubernetes/azuresql/external-secret.yaml",
-    "k8s/storage/redis-pvc.yaml"
+    "Infrastructure/kubernetes/postgresql/azure-postgresql-secret.yaml",
+    "k8s/storage/redis-pvc.yaml",
+    "k8s/storage/postgresql-pvc.yaml"
   )
 
   $missing = @()
@@ -293,7 +292,7 @@ $results.Add((Invoke-Safe -Area "data-plane" -Name "fabric-redis-sql-artifacts" 
   }
 
   $status = if ($missing.Count -eq 0) { "PASS" } elseif ($missing.Count -lt $targets.Count) { "WARN" } else { "FAIL" }
-  New-CheckResult -Area "data-plane" -Name "fabric-redis-sql-artifacts" -Status $status -Detail "Targets=$($targets.Count) Missing=$($missing.Count)" -Data @{ missing = $missing }
+  New-CheckResult -Area "data-plane" -Name "fabric-redis-postgres-artifacts" -Status $status -Detail "Targets=$($targets.Count) Missing=$($missing.Count)" -Data @{ missing = $missing }
 }))
 
 # Event fabric checks

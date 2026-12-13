@@ -13,18 +13,18 @@ Features:
 - Real-time integration validation
 """
 
-import asyncio
-import json
-import logging
 import os
-import subprocess
 import sys
+import json
 import time
-from concurrent.futures import ThreadPoolExecutor, as_completed
-from dataclasses import asdict, dataclass
+import asyncio
+import subprocess
+import logging
 from datetime import datetime, timedelta, timezone
+from typing import Dict, List, Optional, Any, Tuple
+from concurrent.futures import ThreadPoolExecutor, as_completed
+from dataclasses import dataclass, asdict
 from enum import Enum
-from typing import Any, Dict, List, Optional, Tuple
 
 logging.basicConfig(
     level=logging.INFO, format="%(asctime)s | %(levelname)s | %(name)s | %(message)s"
@@ -423,7 +423,7 @@ class AdvancedCrossModuleOrchestrator:
                 "phase": "infrastructure_validation",
                 "status": "completed",
                 "checks": [
-                    "Azure SQL connectivity",
+                    "PostgreSQL connectivity",
                     "RabbitMQ availability",
                     "Redis cluster health",
                     "Fabric.Data gRPC endpoint",

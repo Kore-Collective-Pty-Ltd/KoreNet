@@ -95,8 +95,9 @@ evidenceProduced:
   stage: DEPLOY_KCM2
 evidenceIngest: python -m korenet_infrastructure.release777 ingest --store <store> --request <receipt-request.json>
 enablementPending:
-- redeploy_mcp_runbook_executor_from_main_via_bootstrap_rollout
-- apply_rbac_k777_release_rollout_yaml_via_runbook_executor_bootstrap_rollout
+- redeploy_mcp_runbook_executor_with_k777_handlers
+- apply_rbac_k777_release_rollout_yaml
+- 'KCM2: confirm_cardportal_readiness_path (fails closed READINESS_PATH_NOT_MAPPED)'
 implementation:
   handler: Tools/runbook-executor/src/k777Runbooks.ts
   approvalGate: Tools/runbook-executor/src/k777ApprovalBands.ts
@@ -115,12 +116,12 @@ implementation:
     container: cardportal
     service: cardportal
     servicePort: 8080
-    readinessPath: /health/live
-    imageRepository: korenetsacr.azurecr.io/korenet/kcm2-portal
+    readinessPath: null
+    imageRepository: korenetsacr.azurecr.io/korenet/cardportal
     sharedWith:
     - CARD
     note: kcm2.korenet.cloud is served by the same cardportal Service as card.korenet.cloud; the two sites
-      deploy and switch traffic together. Readiness /health/live confirmed 2026-12-06.
+      deploy and switch traffic together.
   killSwitchEnv:
   - RUNBOOK_DISABLE_K777
   - RUNBOOK_DISABLE_K777_DEPLOY_KCM2

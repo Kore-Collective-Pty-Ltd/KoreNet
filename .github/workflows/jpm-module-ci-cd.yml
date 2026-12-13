@@ -105,22 +105,9 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
         with:
-          # The full monorepo checkout is ~9.5 GB; on a 14 GB runner it leaves
-          # no room for base images and image layers - the docker job died
-          # mid-build on every push with the runner killed before it could
-          # even upload logs. This job only needs the project closure.
           sparse-checkout: |
-            /JPM.Module/
-            /Common.Fabric/
-            /Fabric.Data/
-            /KoreNet.Common/
-            /KoreNet.Sentinel.Contracts/
-            /RailSync.Contracts/
-            /Directory.Build.props
-            /Directory.Build.targets
-            /Directory.Packages.props
-            /NuGet.config
-            /global.json
+            /*
+            !/global_sovereign_binder_output/
           sparse-checkout-cone-mode: false
 
       - name: Set up Docker Buildx
@@ -146,23 +133,11 @@ jobs:
             type=ref,event=branch
             type=ref,event=pr
 
-      - name: Stage minimal build context
-        # The monorepo checkout is 100k+ files; a repo-root docker context
-        # takes 35+ minutes just to transfer into buildkit and fills the
-        # runner disk mid-build. The image only needs the project closure
-        # plus root build props - stage exactly that.
-        run: |
-          mkdir -p .docker-ctx
-          cp -r JPM.Module Common.Fabric Fabric.Data KoreNet.Common KoreNet.Sentinel.Contracts RailSync.Contracts .docker-ctx/
-          for f in Directory.Build.props Directory.Build.targets Directory.Packages.props NuGet.config global.json; do
-            [ -f "$f" ] && cp "$f" .docker-ctx/ || true
-          done
-
       - name: Build and push Docker image
         uses: docker/build-push-action@v6
         with:
-          context: .docker-ctx
-          file: ./.docker-ctx/JPM.Module/Dockerfile
+          context: .
+          file: ./JPM.Module/Dockerfile
           push: true
           tags: ${{ steps.meta.outputs.tags }}
           labels: ${{ steps.meta.outputs.labels }}

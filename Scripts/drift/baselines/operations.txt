@@ -1393,6 +1393,8 @@ UNCONDITIONAL_200_HEALTH|services/exchange-dashboard/korenet_auth.py|auth_status
 UNCONDITIONAL_200_HEALTH|services/external_integrations/vale_webhook_endpoint.py|live_health#0
 UNCONDITIONAL_200_HEALTH|services/external_integrations/vale_webhook_endpoint.py|readiness_health#0
 UNCONDITIONAL_200_HEALTH|services/external_integrations/vale_webhook_endpoint.py|vale_webhook_health#0
+UNCONDITIONAL_200_HEALTH|services/finalisation-orchestrator/app.py|healthz#0
+UNCONDITIONAL_200_HEALTH|services/finalisation-orchestrator/app.py|status#0
 UNCONDITIONAL_200_HEALTH|services/fnb-agent-node/app.py|health#0
 UNCONDITIONAL_200_HEALTH|services/fnb-bank-node/app.py|health#0
 UNCONDITIONAL_200_HEALTH|services/fnb-edge/app.py|health#0

@@ -1,7 +1,6 @@
 import { spawnSync } from 'node:child_process';
 import { existsSync, readFileSync } from 'node:fs';
-import { tmpdir } from 'node:os';
-import { join, resolve } from 'node:path';
+import { resolve } from 'node:path';
 import { parse } from 'yaml';
 
 const ROOT = resolve(__dirname, '..', '..', '..');
@@ -178,8 +177,7 @@ describe('ABN AMRO SWIFT initiation runbook binding', () => {
       KORENET_RUNBOOK_ID: RUNBOOK_ID,
       KORENET_CONFIRMATION_PHRASE: `CONFIRM RUNBOOK EXECUTION: ${RUNBOOK_ID}`,
       KORENET_CORRELATION_ID: 'test-correlation',
-      KORENET_RUNBOOK_PARAMETERS: JSON.stringify({ ...JSON.parse(FULL_PARAMS), dryRun: true }),
-      KORENET_PAYMENT_IDEMPOTENCY_PATH: join(tmpdir(), `idem-${RUNBOOK_ID}-test.jsonl`),
+      KORENET_RUNBOOK_PARAMETERS: FULL_PARAMS,
     };
     const res = spawnSync('python', [resolve(ROOT, SCRIPT)], { env, encoding: 'utf8' });
     expect(res.status).toBe(0);

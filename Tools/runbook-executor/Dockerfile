@@ -4914,14 +4914,11 @@ RUN mkdir -p /payload && tr -d '\r' < /payload-manifest.txt > /payload-manifest.
 # COPY services/fnb-edge/k8s.yaml ./services/fnb-edge/k8s.yaml
 # COPY services/fnb-qa-harness/k8s.yaml ./services/fnb-qa-harness/k8s.yaml
 # COPY services/korekyc-register-sync/k8s.yaml ./services/korekyc-register-sync/k8s.yaml
-# COPY services/korenet-prime/keyvault.proposal.yaml ./services/korenet-prime/keyvault.proposal.yaml
-# COPY services/korenet-prime/production-config.proposal.yaml ./services/korenet-prime/production-config.proposal.yaml
 # COPY services/koreone-chip/schema/V001__chip_events.sql ./services/koreone-chip/schema/V001__chip_events.sql
 # COPY services/koreone-chip/schema/V002__chip_event_deliveries.sql ./services/koreone-chip/schema/V002__chip_event_deliveries.sql
 # COPY services/korepipeline/ingress.yaml ./services/korepipeline/ingress.yaml
 # COPY services/korepipeline/k8s.yaml ./services/korepipeline/k8s.yaml
 # COPY services/koretreasury/k8s.yaml ./services/koretreasury/k8s.yaml
-# COPY services/omegaprime/eventbus.proposal.yaml ./services/omegaprime/eventbus.proposal.yaml
 # COPY services/payment-confirmation-fabric/k8s.yaml ./services/payment-confirmation-fabric/k8s.yaml
 # COPY services/payment-confirmation-fabric/pcf/migrations/20261012_operational_state_v1.sql ./services/payment-confirmation-fabric/pcf/migrations/20261012_operational_state_v1.sql
 # COPY services/search-events/searchevents/pipeline-project-discovery-catalog.json ./services/search-events/searchevents/pipeline-project-discovery-catalog.json
@@ -4947,8 +4944,6 @@ RUN mkdir -p /payload && tr -d '\r' < /payload-manifest.txt > /payload-manifest.
 # COPY release/korenet-777/manifest.json ./release/korenet-777/manifest.json
 # COPY release/korenet-777/approval-policy.json ./release/korenet-777/approval-policy.json
 # COPY release/korenet-777/deploy-targets.json ./release/korenet-777/deploy-targets.json
-# COPY release/korenet-777/artifacts/treasury-777-workflow.json ./release/korenet-777/artifacts/treasury-777-workflow.json
-# COPY release/korenet-777/artifacts/payroll-777-workflow.json ./release/korenet-777/artifacts/payroll-777-workflow.json
 
 FROM node:20-bookworm-slim AS runtime
 ARG SOURCE_SHA
