@@ -758,6 +758,19 @@ GAPS: list[dict] = [
 
         "evidence": [
 
+            "evidence": [
+
+            "QUANTIFIED LIVE 2026-12-13 via the G-P0-012 audit stream (24h, koreconfigsa): 6.9M vault "
+            "reads, of which only 1.9M (28%) succeed - 3.79M are 403 and 1.2M are 404. "
+            "WELLSFARGO-ACH-API-KEY does not exist yet is requested 670k times/day (404 hot-loop by "
+            "korenet-fleet-wi-10); CAPITEC-CLIENT-ID/SECRET/API-KEY/API-BASE-URL/SANDBOX-CLIENT-ID are "
+            "requested ~166k times/day EACH by regional fleet identities "
+            "(korenet-fleet-wi-australiaeast-01 891k, wus2-02 797k, wus2-01 693k, wi-13 565k, "
+            "koreacentral-01 235k) and every one is 403 - the secrets the fleet hydrates either do not "
+            "exist or the identities lack RBAC, so edge nodes retry-loop hydration continuously. "
+            "The placeholder-credential finding is therefore not only a provisioning gap but an "
+            "active cost/throttling noise source on the vault plane",
+
             "Recorded finding: fnb-rail-credentials-are-placeholders (verified 2026-09-04, hash comparison only)",
 
             "Recorded finding: standard-bank-rails-credential-state",
