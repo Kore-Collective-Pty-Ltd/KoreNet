@@ -181,6 +181,8 @@ namespace Common.Fabric.SettlementTruth
             }
         };
 
+        private readonly CrossingEscrowGate? _escrowGate;
+
         public PasaRailExecutionService(
             ILogger<PasaRailExecutionService> logger,
             IAuditTrail auditTrail,
@@ -192,8 +194,10 @@ namespace Common.Fabric.SettlementTruth
             HttpClient httpClient,
             IKoreDoctorGatewayResolver gatewayResolver,
             IConfiguration configuration,
-            FabricDbContext db)
+            FabricDbContext db,
+            CrossingEscrowGate? escrowGate = null)
         {
+            _escrowGate = escrowGate;
             _logger = logger;
             _auditTrail = auditTrail;
             _lickSigner = lickSigner;
@@ -329,6 +333,24 @@ namespace Common.Fabric.SettlementTruth
                 };
             }
             _logger.LogInformation("Step 4: Submitting to {Gateway} at {Url}", gateway.GatewayName, gateway.GatewayUrl);
+            // ESCROW: no rail submission without a verified AtomicSettlement escrow lock.
+            var escrow = _escrowGate is null
+                ? EscrowGateDecision.Deny("No crossing escrow gate is wired for this host")
+                : await _escrowGate.LockBeforeSubmissionAsync(new CrossingEscrowRequest(
+                    request.KoreId, request.Amount, request.Currency,
+                    request.SourceAccount, request.BeneficiaryAccount, crossingState.CrossingId), ct);
+            if (!escrow.Allowed)
+            {
+                _logger.LogError("FAIL-CLOSED PASA crossing {KoreId}: {Error}", request.KoreId, escrow.Error);
+                crossingState.Status = PasaRailCrossingStatusEnum.FAILED;
+                await StoreCrossingStateAsync(crossingState, ct);
+                return new PasaRailCrossingResult
+                {
+                    Success = false,
+                    ErrorMessage = $"Escrow lock required before rail submission: {escrow.Error}"
+                };
+            }
+
             crossingState.Status = PasaRailCrossingStatusEnum.SUBMITTED_TO_RAIL;
             
             var railSubmissionResult = await SubmitToRailGatewayAsync(
@@ -347,6 +369,7 @@ namespace Common.Fabric.SettlementTruth
 
             if (!railSubmissionResult.Success)
             {
+                await _escrowGate!.AbortAsync(request.KoreId, "rail submission failed", crossingState.CrossingId, CancellationToken.None);
                 crossingState.Status = PasaRailCrossingStatusEnum.FAILED;
                 await StoreCrossingStateAsync(crossingState, ct);
                 return new PasaRailCrossingResult
@@ -362,108 +385,28 @@ namespace Common.Fabric.SettlementTruth
             
             // For real-time rails, we get immediate acknowledgment
             // For batch rails (EFT), we wait for callback
+            // Real-time rails acknowledge synchronously. Clearing, settlement and the
+            // node-desk crossing are NOT inferred from that acknowledgement: they advance
+            // only through rail callbacks, and SETTLED/NODE_DESK_CROSSED/COMPLETED
+            // additionally require escrow lock + release evidence (CrossingEscrowGate).
             if (gateway.IsRealTime)
             {
                 crossingState.Steps.Add(new PasaRailCrossingStep
                 {
                     StepNumber = 5,
                     StepName = "RAIL_ACKNOWLEDGMENT",
-                    Description = $"Acknowledgment received from {gateway.GatewayName}",
+                    Description = $"Acknowledgment received from {gateway.GatewayName}; awaiting settlement callback",
                     Status = "COMPLETED",
                     Timestamp = DateTime.UtcNow,
                     RailReference = railSubmissionResult.RailReference
                 });
                 crossingState.Status = PasaRailCrossingStatusEnum.ACKNOWLEDGED;
 
-                // Update node desk status to RECEIVED
                 await _nodeDeskVerification.UpdateNodeDeskStatusAsync(
                     request.KoreId,
                     NodeDeskStatus.RECEIVED_PENDING_VERIFICATION,
                     railSubmissionResult.RailReference ?? "",
                     null, ct);
-
-                // Step 6: Clearing process
-                _logger.LogInformation("Step 6: Clearing process");
-                crossingState.Status = PasaRailCrossingStatusEnum.CLEARING;
-                crossingState.Steps.Add(new PasaRailCrossingStep
-                {
-                    StepNumber = 6,
-                    StepName = "CLEARING",
-                    Description = gateway.IsRealTime ? "Real-time clearing" : "Batch clearing queued",
-                    Status = "COMPLETED",
-                    Timestamp = DateTime.UtcNow
-                });
-
-                // Update node desk status to VERIFIED
-                await _nodeDeskVerification.UpdateNodeDeskStatusAsync(
-                    request.KoreId,
-                    NodeDeskStatus.VERIFIED,
-                    railSubmissionResult.RailReference ?? "",
-                    $"CLR-{GenerateRandomHex(12)}", ct);
-
-                // Step 7: Settlement
-                _logger.LogInformation("Step 7: Settlement");
-                crossingState.Status = PasaRailCrossingStatusEnum.SETTLING;
-                crossingState.Steps.Add(new PasaRailCrossingStep
-                {
-                    StepNumber = 7,
-                    StepName = "SETTLEMENT",
-                    Description = $"Settlement via {gateway.Operator}",
-                    Status = "COMPLETED",
-                    Timestamp = DateTime.UtcNow
-                });
-
-                // Update node desk status to SETTLED
-                await _nodeDeskVerification.UpdateNodeDeskStatusAsync(
-                    request.KoreId,
-                    NodeDeskStatus.SETTLED,
-                    railSubmissionResult.RailReference ?? "",
-                    $"STL-{GenerateRandomHex(12)}", ct);
-
-                // Step 8: Node desk crossing confirmed
-                _logger.LogInformation("Step 8: Node desk crossing confirmed");
-                crossingState.Status = PasaRailCrossingStatusEnum.NODE_DESK_CROSSED;
-                crossingState.NodeDeskCrossedAt = DateTime.UtcNow;
-                crossingState.Steps.Add(new PasaRailCrossingStep
-                {
-                    StepNumber = 8,
-                    StepName = "NODE_DESK_CROSSING",
-                    Description = "PASA rail has CROSSED the node desk - CREDITED/POSTED now allowed",
-                    Status = "COMPLETED",
-                    Timestamp = DateTime.UtcNow
-                });
-
-                // Update node desk status to FINAL
-                await _nodeDeskVerification.UpdateNodeDeskStatusAsync(
-                    request.KoreId,
-                    NodeDeskStatus.FINAL,
-                    railSubmissionResult.RailReference ?? "",
-                    $"FNL-{GenerateRandomHex(12)}", ct);
-
-                // Step 9: Broadcast to ULL hub nodes
-                _logger.LogInformation("Step 9: Broadcasting to ULL hub nodes");
-                var hubBroadcast = await _hubNodeCommunication.BroadcastUetrApprovalAsync(
-                    new UetrApprovalRequest
-                    {
-                        Uetr = request.Uetr,
-                        KoreId = request.KoreId,
-                        Amount = request.Amount,
-                        Currency = request.Currency,
-                        BeneficiaryBank = request.BeneficiaryBank
-                    },
-                    ct);
-
-                crossingState.Steps.Add(new PasaRailCrossingStep
-                {
-                    StepNumber = 9,
-                    StepName = "HUB_NODE_BROADCAST",
-                    Description = $"Broadcast to {hubBroadcast.HubResults.Count(r => r.Value.Success)}/{hubBroadcast.HubResults.Count} ULL hub nodes",
-                    Status = hubBroadcast.AllHubsSuccessful ? "COMPLETED" : "PARTIAL",
-                    Timestamp = DateTime.UtcNow
-                });
-
-                crossingState.Status = PasaRailCrossingStatusEnum.COMPLETED;
-                crossingState.CompletedAt = DateTime.UtcNow;
             }
             else
             {
@@ -594,6 +537,27 @@ namespace Common.Fabric.SettlementTruth
             var stateData = JsonSerializer.Deserialize<PasaRailCrossingStateJson>(entity.StateJson)
                             ?? new PasaRailCrossingStateJson();
             var steps = stateData.Steps ?? new List<PasaRailCrossingStep>();
+            var escrowDenial = _escrowGate is null
+                ? (callback.CallbackType is PasaRailCallbackType.SETTLED or PasaRailCallbackType.NODE_DESK_CROSSED
+                    or PasaRailCallbackType.COMPLETED
+                    ? new PasaRailCallbackResult
+                    {
+                        Success = false,
+                        KoreId = callback.KoreId,
+                        NewStatus = (PasaRailCrossingStatusEnum)entity.Status,
+                        ErrorMessage = "No crossing escrow gate is wired for this host"
+                    }
+                    : null)
+                : await PasaCrossingEscrowPolicy.ApplyCallbackAsync(_escrowGate, callback, ct);
+            if (escrowDenial is not null)
+            {
+                _logger.LogError("FAIL-CLOSED PASA callback {Type} for {KoreId}: {Error}",
+                    callback.CallbackType, callback.KoreId, escrowDenial.ErrorMessage);
+                escrowDenial.NewStatus = (PasaRailCrossingStatusEnum)entity.Status;
+                escrowDenial.NodeDeskCrossed = entity.NodeDeskCrossedAt != null;
+                return escrowDenial;
+            }
+
             var currentStatus = (PasaRailCrossingStatusEnum)entity.Status;
             DateTime? nodeDeskCrossedAt = entity.NodeDeskCrossedAt;
 
@@ -759,21 +723,23 @@ namespace Common.Fabric.SettlementTruth
                 var response = await _httpClient.SendAsync(request, timeoutCts.Token);
                 var responseBody = await response.Content.ReadAsStringAsync(timeoutCts.Token);
 
-                string railReference;
+                // No rail reference is minted locally: an acknowledgement without one
+                // carries a null RailReference and cannot be released into settlement.
+                string? railReference = null;
                 if (response.IsSuccessStatusCode)
                 {
                     try
                     {
                         using var doc = JsonDocument.Parse(responseBody);
                         railReference = doc.RootElement.TryGetProperty("railReference", out var refProp)
-                            ? refProp.GetString() ?? $"{gateway.Rail}-{DateTime.UtcNow:yyyyMMddHHmmss}-{GenerateRandomHex(8)}"
+                            ? refProp.GetString()
                             : doc.RootElement.TryGetProperty("reference", out var refProp2)
-                                ? refProp2.GetString() ?? $"{gateway.Rail}-{DateTime.UtcNow:yyyyMMddHHmmss}-{GenerateRandomHex(8)}"
-                                : $"{gateway.Rail}-{DateTime.UtcNow:yyyyMMddHHmmss}-{GenerateRandomHex(8)}";
+                                ? refProp2.GetString()
+                                : null;
                     }
                     catch (JsonException)
                     {
-                        railReference = $"{gateway.Rail}-{DateTime.UtcNow:yyyyMMddHHmmss}-{GenerateRandomHex(8)}";
+                        railReference = null;
                     }
                 }
                 else
@@ -858,15 +824,6 @@ namespace Common.Fabric.SettlementTruth
             return Common.Fabric.Services.KoreIdService.OperationalKoreId(prefix);
         }
 
-        private static string GenerateRandomHex(int length)
-        {
-            var bytes = new byte[(length + 1) / 2];
-            using (var rng = RandomNumberGenerator.Create())
-            {
-                rng.GetBytes(bytes);
-            }
-            return BitConverter.ToString(bytes).Replace("-", "")[..length].ToUpper();
-        }
     }
 
     #region Enums

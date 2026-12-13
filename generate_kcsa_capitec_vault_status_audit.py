@@ -172,7 +172,7 @@ def generate_kcsa_vault_status_audit():
 
     card_info = [
         ["CARD DETAILS", ""],
-        ["Card Number:", "5284973394048353"],
+        ["Card Number:", "528497XXXXXX8353"],
         ["Card Type:", "Mastercard Business"],
         ["Expiry Date:", "12/27"],
         ["Cardholder Name:", "KORE COLLECTIVE (PTY)LTD"],
@@ -478,7 +478,7 @@ def generate_vault_json_data():
             "last_sync": "2025-09-08T15:48:00Z",
         },
         "card_integration": {
-            "card_number": "5284973394048353",
+            "card_number": "528497XXXXXX8353",
             "card_type": "Mastercard Business",
             "expiry_date": "12/27",
             "cardholder_name": "KORE COLLECTIVE (PTY)LTD",

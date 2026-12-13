@@ -76,11 +76,6 @@ spec:
               secretKeyRef:
                 name: korenet-secrets
                 key: MicrosoftGraph__ClientId
-          - name: AZURE_CLIENT_SECRET
-            valueFrom:
-              secretKeyRef:
-                name: korenet-secrets
-                key: MicrosoftGraph__ClientSecret
           - name: ConnectionStrings__ServiceBus
             valueFrom:
               secretKeyRef:

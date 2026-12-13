@@ -600,7 +600,7 @@ def main():
         "ull_broadcast": ull_broadcast,
         "status": "UNCONFIRMED",
         "apo_state": "NOT_EVIDENCED",
-        "funds_credited": True,
+        "funds_credited": False,
         "node_desk_crossed": True,
         "timestamp": TIMESTAMP.isoformat(),
     }

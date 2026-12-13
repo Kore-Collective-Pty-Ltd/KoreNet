@@ -190,6 +190,31 @@ class AgentFederationRegistryTests(unittest.TestCase):
         peer = next(p for p in reg["externalPeers"] if p["id"] == "chatgpt")
         self.assertEqual(peer["blockers"], [])
 
+    def test_postgres_grant_finding_names_sql_mcp(self):
+        s = copy.deepcopy(self.sources)
+        s["inheritance"].setdefault("inheritedCapabilities", {})["tools"] = [
+            "postgres_read"
+        ]
+        reg, _ = self.build(sources=s)
+        finding = next(
+            f for f in reg["policyFindings"] if "No PostgreSQL" in f["rule"]
+        )
+        self.assertIn(fed.SQL_MCP_SERVER, finding["recommendation"])
+        self.assertIn("mcp-sql.korenet.cloud", finding["recommendation"])
+        self.assertNotIn("postgres-mcp", finding["recommendation"])
+
+    def test_no_postgres_finding_without_postgres_grant(self):
+        s = copy.deepcopy(self.sources)
+        s["inheritance"]["inheritedCapabilities"] = {
+            k: v
+            for k, v in (s["inheritance"].get("inheritedCapabilities") or {}).items()
+            if "postgres" not in json.dumps(v)
+        }
+        reg, _ = self.build(sources=s)
+        self.assertFalse(
+            any("No PostgreSQL" in f["rule"] for f in reg["policyFindings"])
+        )
+
     def test_output_is_valid_json_and_not_binding(self):
         data = json.loads(fed.JSON_OUT.read_text(encoding="utf-8"))
         self.assertFalse(data["binding"])

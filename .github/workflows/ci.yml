@@ -297,10 +297,10 @@ jobs:
           # - and a killed run emits fewer FAILED lines, which would otherwise
           # look like an improvement.
           #
-          # 45m: the suite takes 16-32m depending on how many of the three
-          # matrix jobs share a runner.
+          # 60m: the suite takes 16-45m depending on how many of the three
+          # matrix jobs share a runner; merged main keeps adding tests.
           set +e
-          timeout 45m pytest -rfE -o faulthandler_timeout=300 > pytest-report.txt 2>&1
+          timeout 60m pytest -rfE -o faulthandler_timeout=300 > pytest-report.txt 2>&1
           pytest_status=$?
           set -e
           printf '\nPYTEST_EXIT=%s\n' "${pytest_status}" >> pytest-report.txt
@@ -548,10 +548,6 @@ jobs:
             context: .
             dockerfile: Integrations.Module/Dockerfile
             image: integrations
-          - service: korenet-data
-            context: .
-            dockerfile: KoreNet.Data/Dockerfile
-            image: korenet-data
           - service: korerecognition
             context: .
             dockerfile: KoreRecognition.Module/Dockerfile
@@ -883,54 +879,14 @@ jobs:
             context: .
             dockerfile: BlockchainMonitor.Module/Dockerfile
             image: blockchainmonitor
-          - service: grafana-dashboard
-            context: charts/grafana-dashboard
-            dockerfile: charts/grafana-dashboard/Dockerfile
-            image: grafana-dashboard
           - service: prometheus
             context: charts/prometheus
             dockerfile: charts/prometheus/Dockerfile
             image: prometheus
-          - service: autoheal-monitoring
-            context: charts/autoheal-monitoring
-            dockerfile: charts/autoheal-monitoring/Dockerfile
-            image: autoheal-monitoring
-          - service: bridge-eth-btc
-            context: charts/bridge-eth-btc
-            dockerfile: charts/bridge-eth-btc/Dockerfile
-            image: bridge-eth-btc
-          - service: bridge-tron-eth
-            context: charts/bridge-tron-eth
-            dockerfile: charts/bridge-tron-eth/Dockerfile
-            image: bridge-tron-eth
-          - service: bridge-bsc-polygon
-            context: charts/bridge-bsc-polygon
-            dockerfile: charts/bridge-bsc-polygon/Dockerfile
-            image: bridge-bsc-polygon
-          - service: ethereum-node
-            context: charts/ethereum-node
-            dockerfile: charts/ethereum-node/Dockerfile
-            image: ethereum-node
-          - service: balkc-ledger
-            context: charts/balkc-ledger
-            dockerfile: charts/balkc-ledger/Dockerfile
-            image: balkc-ledger
-          - service: physical-storage-network
-            context: charts/physical-storage-network
-            dockerfile: charts/physical-storage-network/Dockerfile
-            image: physical-storage-network
-          - service: shadow-balancing
-            context: charts/shadow-balancing
-            dockerfile: charts/shadow-balancing/Dockerfile
-            image: shadow-balancing
           - service: africa-dashboard
             context: charts/africa-dashboard
             dockerfile: charts/africa-dashboard/Dockerfile
             image: africa-dashboard
-          - service: spot-commodity-exchange
-            context: charts/spot-commodity-exchange
-            dockerfile: charts/spot-commodity-exchange/Dockerfile
-            image: spot-commodity-exchange
           - service: gold-tourism
             context: charts/gold-tourism
             dockerfile: charts/gold-tourism/Dockerfile
@@ -939,86 +895,6 @@ jobs:
             context: charts/sustainable-gold
             dockerfile: charts/sustainable-gold/Dockerfile
             image: sustainable-gold
-          - service: vale
-            context: charts/vale
-            dockerfile: charts/vale/Dockerfile
-            image: vale
-          - service: fux-token
-            context: charts/fux-token
-            dockerfile: charts/fux-token/Dockerfile
-            image: fux-token
-          - service: help-token
-            context: charts/help-token
-            dockerfile: charts/help-token/Dockerfile
-            image: help-token
-          - service: afri-token
-            context: charts/afri-token
-            dockerfile: charts/afri-token/Dockerfile
-            image: afri-token
-          - service: nomfc-community
-            context: charts/nomfc-community
-            dockerfile: charts/nomfc-community/Dockerfile
-            image: nomfc-community
-          - service: afri-commodity-nexus
-            context: charts/afri-commodity-nexus
-            dockerfile: charts/afri-commodity-nexus/Dockerfile
-            image: afri-commodity-nexus
-          - service: satellite-verification
-            context: charts/satellite-verification
-            dockerfile: charts/satellite-verification/Dockerfile
-            image: satellite-verification
-          - service: diamond-certification
-            context: charts/diamond-certification
-            dockerfile: charts/diamond-certification/Dockerfile
-            image: diamond-certification
-          - service: form-43-101
-            context: charts/form-43-101
-            dockerfile: charts/form-43-101/Dockerfile
-            image: form-43-101
-          - service: skr-issuance
-            context: charts/skr-issuance
-            dockerfile: charts/skr-issuance/Dockerfile
-            image: skr-issuance
-          - service: iot-rfid-tracking
-            context: charts/iot-rfid-tracking
-            dockerfile: charts/iot-rfid-tracking/Dockerfile
-            image: iot-rfid-tracking
-          - service: carbon-credits
-            context: charts/carbon-credits
-            dockerfile: charts/carbon-credits/Dockerfile
-            image: carbon-credits
-          - service: energy-credits
-            context: charts/energy-credits
-            dockerfile: charts/energy-credits/Dockerfile
-            image: energy-credits
-          - service: green-bonds
-            context: charts/green-bonds
-            dockerfile: charts/green-bonds/Dockerfile
-            image: green-bonds
-          - service: bullion-backed-carbon
-            context: charts/bullion-backed-carbon
-            dockerfile: charts/bullion-backed-carbon/Dockerfile
-            image: bullion-backed-carbon
-          - service: community-projects-tax
-            context: charts/community-projects-tax
-            dockerfile: charts/community-projects-tax/Dockerfile
-            image: community-projects-tax
-          - service: gfv-tokens
-            context: charts/gfv-tokens
-            dockerfile: charts/gfv-tokens/Dockerfile
-            image: gfv-tokens
-          - service: migration-runner
-            context: charts/migration-runner
-            dockerfile: charts/migration-runner/Dockerfile
-            image: migration-runner
-          - service: workflow-job
-            context: charts/workflow-job
-            dockerfile: charts/workflow-job/Dockerfile
-            image: workflow-job
-          - service: deploy-job
-            context: charts/deploy-job
-            dockerfile: charts/deploy-job/Dockerfile
-            image: deploy-job
           - service: kors-golive
             context: .
             dockerfile: KORS.GoLive.Module/Dockerfile
@@ -1734,40 +1610,10 @@ jobs:
             watchdog
             bitcoinservice
             blockchainmonitor
-            grafana-dashboard
             prometheus
-            autoheal-monitoring
-            bridge-eth-btc
-            bridge-tron-eth
-            bridge-bsc-polygon
-            ethereum-node
-            balkc-ledger
-            physical-storage-network
-            shadow-balancing
             africa-dashboard
-            spot-commodity-exchange
             gold-tourism
             sustainable-gold
-            vale
-            fux-token
-            help-token
-            afri-token
-            nomfc-community
-            afri-commodity-nexus
-            satellite-verification
-            diamond-certification
-            form-43-101
-            skr-issuance
-            iot-rfid-tracking
-            carbon-credits
-            energy-credits
-            green-bonds
-            bullion-backed-carbon
-            community-projects-tax
-            gfv-tokens
-            migration-runner
-            workflow-job
-            deploy-job
             kors-golive
             atomicswap
             azureaifoundry
