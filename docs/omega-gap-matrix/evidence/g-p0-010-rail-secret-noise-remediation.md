@@ -59,3 +59,15 @@
   instruction; ARM-verified). Other 58 fleet clusters run rotation-disabled and are unaffected.
 - Post-change trajectory (10-min windows): NotFound ~2/min (solved); Forbidden ~590/min and
   falling as RBAC propagates and cached tokens expire (~1h token lifetime).
+
+
+## Completion — second-wave identities + full rail-secret coverage (2026-12-13 final)
+
+- Residual Forbidden decomposed: SecretGet on rail secrets by a SECOND wave of fleet identities
+  (wus2-03, wus2-04, wi-09, australiasoutheast-01, northcentralus-01, australiaeast-02) plus three
+  rail-secret names not in the first grant set (CAPITEC-SANDBOX-API-BASE-URL,
+  CAPITEC-TRUSTED-TOPOLOGY, CAPITEC-TRUSTED-TOPOLOGY-REFERENCE).
+- Granted per-secret Secrets User on the complete 25-name rail set to all 12 fleet identities:
+  300 assignments total (299 new + 1 pre-existing), deterministic UUIDs, zero failures.
+- Final 10-min measurement: Forbidden 119/min and falling (-95% from 2,271 baseline),
+  NotFound 2/min, OK declining from peak as CSI 30m interval propagates.
