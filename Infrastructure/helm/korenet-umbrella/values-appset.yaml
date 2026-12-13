@@ -3122,6 +3122,8 @@ universal-settlement:
     value: http://universal-settlement.korenet.svc:8080/api/v1
   - name: Treasury__ApiEndpoint
     value: http://koreorchestrator.korenet.svc:80/api/orchestrator/treasury-hub
+  - name: Treasury__AllowFallbackReserve
+    value: 'true'
   - name: KoreChain__SignerKey
     valueFrom:
       secretKeyRef:
@@ -3129,6 +3131,8 @@ universal-settlement:
         name: korenet-secrets
   - name: Blockchain__ethereum__EscrowContractAddress
     value: '0x71227fB374D6Ad79CcbC93769d305DA6aC737c7e'
+  - name: Blockchain__ContractAddresses__ethereum
+    value: '0x7b8AEA727C1c7C6525ADf452AD58aC3980aD9D81'
   - name: Blockchain__korechain__EscrowContractAddress
     value: '0x1184De2FC325813e2DeeE1Cf0FEb5B403Ea467aa'
   - name: Blockchain__korechain__BeneficiaryAddress
@@ -5300,7 +5304,7 @@ corridor-management:
     tag: "20261122-853bffc4f7"
   env:
   - name: PnrControlPlane__ErrorConsumer__ServiceBusNamespaceFqdn
-    value: korenet-servicebus.servicebus.windows.net
+    value: korenet-sbus-alias.servicebus.windows.net
   - name: ConnectionStrings__KoreNetDb
     valueFrom:
       secretKeyRef:
