@@ -76,6 +76,7 @@ public static class StpServiceCollectionExtensions
         services.AddSingleton<UnknownOutcomeResolver>();
         services.AddSingleton<RouteEngine>();
         services.AddSingleton<StpOrchestrator>();
+        services.AddHostedService<ReconciliationMonitor>();
 
         // Certified real rail clients bound into the adapter dispatch seam.
         services.AddSingleton<IRouteAdapter, USettleAdapter>(); // intra-Kore finality rail — settlement IS internal

@@ -70,6 +70,23 @@ public sealed class MessagingRailDispatch
         return merged;
     }
 
+    /// <summary>
+    /// Deterministic per-payment UETR. The connector ledger is keyed by UETR, so the
+    /// resolution path must be able to re-derive the exact identifier used at ingest
+    /// time — random per-attempt UETRs would make downstream correlation impossible.
+    /// Derivation is stable for a given payment+rail pair, which also means a failover
+    /// retry onto the same rail reuses the identity the truth guard dedupes on.
+    /// </summary>
+    internal static string DeterministicUetr(string paymentId, string railKey)
+    {
+        var hash = System.Security.Cryptography.SHA256.HashData(
+            System.Text.Encoding.UTF8.GetBytes($"usetl-uetr:{railKey}:{paymentId}"));
+        var bytes = hash[..16].ToArray();
+        bytes[6] = (byte)((bytes[6] & 0x0F) | 0x40); // version 4 shape
+        bytes[8] = (byte)((bytes[8] & 0x3F) | 0x80); // variant bits
+        return new Guid(bytes).ToString();
+    }
+
     private string GatewayBase => $"{_baseUrl}/api/v1/gateway/messaging-rail/{_railKey}";
 
     public async Task<AdapterSubmissionResult> IngestAsync(
@@ -80,7 +97,7 @@ public sealed class MessagingRailDispatch
             messageId = t.PaymentId,
             messageType = "pacs.008",
             direction = "OUTBOUND",
-            uetr = uetr ?? Guid.NewGuid().ToString(),
+            uetr = uetr ?? DeterministicUetr(t.PaymentId, _railKey),
             senderBic = t.RoutingAttributes.GetValueOrDefault("debtorAgentBic"),
             receiverBic = t.RoutingAttributes.GetValueOrDefault("creditorAgentBic")
                           ?? t.RoutingAttributes.GetValueOrDefault("settlementBankBic"),
@@ -156,25 +173,34 @@ public sealed class MessagingRailDispatch
     {
         try
         {
+            var uetr = DeterministicUetr(t.PaymentId, _railKey);
             var resp = await _http.Create().GetAsync(
-                $"{GatewayBase}/api/v1/messages/{Uri.EscapeDataString(t.PaymentId)}/settlement", ct);
+                $"{GatewayBase}/api/v1/correlation/uetr/{Uri.EscapeDataString(uetr)}", ct);
             if (resp.StatusCode == System.Net.HttpStatusCode.NotFound)
                 return OutcomeQueryResult.StillUnknown;
             if (!resp.IsSuccessStatusCode) return OutcomeQueryResult.StillUnknown;
 
             var doc = await resp.Content.ReadFromJsonAsync<JsonElement>(FleetJson.Opts, ct);
-            var settled = doc.TryGetProperty("isSettled", out var s) && s.GetBoolean()
-                       || doc.TryGetProperty("is_settled", out var s2) && s2.GetBoolean();
-            if (!settled)
-            {
-                var err = doc.TryGetProperty("errorMessage", out var em) ? em.GetString() : null;
-                if (!string.IsNullOrWhiteSpace(err) && err.Contains("reject", StringComparison.OrdinalIgnoreCase))
-                    return OutcomeQueryResult.FailedResult($"{_railKey} rejection evidence: {err}");
+            // UETR-correlation shape: { found, uetr, messages: [{ status, ... }] }.
+            // APO semantics: SPENDABLE = independently verified beneficiary credit (true
+            // finality); FAILED = determinate rejection; anything else is genuinely unresolved.
+            if (!doc.TryGetProperty("found", out var f) || !f.GetBoolean())
                 return OutcomeQueryResult.StillUnknown;
+            string? status = null;
+            if (doc.TryGetProperty("messages", out var msgs) && msgs.ValueKind == JsonValueKind.Array)
+                foreach (var m in msgs.EnumerateArray())
+                    if (m.TryGetProperty("status", out var st) && st.ValueKind == JsonValueKind.String)
+                    { status = st.GetString(); break; }
+            switch (status)
+            {
+                case "SPENDABLE":
+                    return OutcomeQueryResult.SettledResult(uetr, "UETR");
+                case "FAILED":
+                    return OutcomeQueryResult.FailedResult($"{_railKey} rejection evidence: connector APO state FAILED (uetr {uetr})");
+                default:
+                    // VISIBLE/DEPENDABLE/AVAILABLE/UNKNOWN/absent — no measured beneficiary credit yet.
+                    return OutcomeQueryResult.StillUnknown;
             }
-            var refOut = doc.TryGetProperty("settlementReference", out var sr) ? sr.GetString()
-                       : doc.TryGetProperty("settlement_reference", out var sr2) ? sr2.GetString() : null;
-            return OutcomeQueryResult.SettledResult(refOut ?? $"{_railKey}-{t.PaymentId}", "PROVIDER_REF");
         }
         catch (Exception ex) when (ex is HttpRequestException or TaskCanceledException or JsonException)
         {
