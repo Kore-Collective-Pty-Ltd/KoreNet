@@ -154,7 +154,7 @@ public static class ServiceCollectionExtensions
         {
             services.AddHttpClient("TeamsApprovalNotifications", client => client.Timeout = TimeSpan.FromSeconds(10))
                 .ConfigurePrimaryHttpMessageHandler(() => new HttpClientHandler { AllowAutoRedirect = false });
-            services.AddScoped<ITeamsApprovalNotificationSink, TeamsApprovalNotificationSink>();
+            services.AddSingleton<ITeamsApprovalNotificationSink, TeamsApprovalNotificationSink>();
             services.AddScoped<TeamsApprovalOutboxDispatcher>();
             services.AddHostedService<TeamsApprovalOutboxWorker>();
         }
