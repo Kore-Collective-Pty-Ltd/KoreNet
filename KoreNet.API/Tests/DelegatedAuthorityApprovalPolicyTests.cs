@@ -228,7 +228,7 @@ public sealed class DelegatedAuthorityApprovalPolicyTests
     {
         var assessment = DelegatedAuthorityApprovalPolicy.AssessGbpProposal(200_000_001m);
 
-        Assert.Equal(new[] { "Guy", "Millicent", "Bryan", "Buddy", "Zaheer" }, assessment.ProposedCheckerNames);
+        Assert.Equal(new[] { "Bryan", "Buddy", "Zaheer" }, assessment.ProposedCheckerNames);
         Assert.Null(DelegatedAuthorityApprovalPolicy.MatchRequiredRole(
             [DelegatedAuthorityApprovalPolicy.CheckerRole], assessment.ProposedCheckerNames));
         Assert.Equal(4, DelegatedAuthorityApprovalPolicy.Resolve(200_000_000m).RequiredApprovalCount);
