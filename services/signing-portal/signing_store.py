@@ -75,7 +75,9 @@ def _interprocess_lock(lock_path: Path):
             fh.close()
 
 ENVELOPE_STATUSES = ("sent", "completed", "declined", "voided")
-SIGNER_STATUSES = ("pending", "signed", "declined")
+SIGNER_STATUSES = ("pending", "signed", "declined", "not_required")
+TREASURY_REVIEW_MIN = 4
+TREASURY_REVIEW_SIZE = 7
 
 
 def _now_iso() -> str:
@@ -234,6 +236,7 @@ class EnvelopeStore:
         signers: List[Dict[str, str]],
         message: str = "",
         creator_signature: Optional[Dict[str, Any]] = None,
+        treasury_review: Optional[Dict[str, str]] = None,
     ) -> Dict[str, Any]:
         subject = (subject or "").strip()
         if not subject:
@@ -264,6 +267,35 @@ class EnvelopeStore:
             )
         norm_signers.sort(key=lambda s: s["order"])
 
+        # Trusted issuer only. Never infer policy from subject, payload, number of
+        # recipients or a browser field. Bind the policy to the signed document.
+        review = None
+        if treasury_review is not None:
+            legal = _normalise_email(treasury_review.get("legalEmail"))
+            name = (treasury_review.get("legalName") or "").strip()
+            if len(seen) != TREASURY_REVIEW_SIZE:
+                raise StoreError("Treasury review requires seven distinct reviewers")
+            if not _valid_email(legal) or not name or legal in seen:
+                raise StoreError("A separate Legal contact is required")
+            try:
+                parsed = json.loads(payload)
+            except ValueError:
+                parsed = None
+            if isinstance(parsed, dict) and parsed.get("kind") == "QUORUM_REQUEST_PROJECTION":
+                raise StoreError("Sovereign quorum requests have their own policy")
+            if creator_signature:
+                raise StoreError("Issue Treasury reviews unsigned")
+            review = {
+                "kind": "TREASURY_PORTAL_REVIEW_V1",
+                "required": TREASURY_REVIEW_MIN,
+                "reviewers": sorted(seen),
+                "legalEmail": legal,
+                "legalName": name,
+            }
+            payload = json.dumps(
+                {"review": review, "document": payload}, indent=2, sort_keys=True
+            )
+
         envelope = {
             "id": _new_id(),
             "subject": subject,
@@ -279,6 +311,8 @@ class EnvelopeStore:
             "signers": norm_signers,
             "audit": [],
         }
+        if review:
+            envelope["treasuryReview"] = review
         actor = envelope["createdBy"]["email"] or "unknown"
         self._audit(
             envelope,
@@ -288,6 +322,8 @@ class EnvelopeStore:
             payloadSha256=envelope["payloadSha256"],
             signers=[s["email"] for s in norm_signers],
         )
+        if review:
+            self._audit(envelope, actor, "treasury.review_requested", **review)
         if creator_signature:
             envelope["creatorSignature"] = creator_signature
             self._audit(
@@ -339,8 +375,7 @@ class EnvelopeStore:
         signature: Dict[str, Any],
         actor_ip: str = "",
     ) -> Dict[str, Any]:
-        """Apply a signer's adopted signature. Completes the envelope when all
-        signers have signed. Rejects duplicate / out-of-state signatures."""
+        """Apply a signature and evaluate the issued policy under the store lock."""
 
         def _apply(envelope: Dict[str, Any]) -> None:
             if envelope.get("status") != "sent":
@@ -356,6 +391,28 @@ class EnvelopeStore:
             if signature.get("payloadSha256") != envelope.get("payloadSha256"):
                 raise StoreError("signature does not match current payload hash")
 
+            review = envelope.get("treasuryReview")
+            if review is not None:
+                roster = sorted(s["email"] for s in envelope["signers"])
+                if (
+                    len(set(roster)) != TREASURY_REVIEW_SIZE
+                    or review.get("reviewers") != roster
+                    or review.get("required") != TREASURY_REVIEW_MIN
+                    or review.get("kind") != "TREASURY_PORTAL_REVIEW_V1"
+                    or payload_digest(envelope["payload"]) != envelope["payloadSha256"]
+                    or json.loads(envelope["payload"]).get("review") != review
+                ):
+                    raise StoreError("Treasury review policy mismatch")
+                identity = signature.get("reviewIdentity")
+                if (
+                    not identity
+                    or signature.get("method") not in ("typed", "drawn")
+                    or signature.get("signer", {}).get("email") != signer["email"]
+                    or any((s.get("signature") or {}).get("reviewIdentity") == identity
+                           for s in envelope["signers"])
+                ):
+                    raise StoreError("A distinct authenticated reviewer is required")
+
             signer["status"] = "signed"
             signer["signedAt"] = signature.get("signedAt") or _now_iso()
             signer["signature"] = signature
@@ -367,14 +424,20 @@ class EnvelopeStore:
                 method=signature.get("method"),
                 ip=actor_ip,
             )
-            if all(s["status"] == "signed" for s in envelope["signers"]):
+            signed = [s["email"] for s in envelope["signers"] if s["status"] == "signed"]
+            required = TREASURY_REVIEW_MIN if review else len(envelope["signers"])
+            if len(signed) >= required:
+                for row in envelope["signers"]:
+                    if row["status"] == "pending":
+                        row["status"] = "not_required"
                 envelope["status"] = "completed"
                 envelope["completedAt"] = _now_iso()
                 self._audit(
                     envelope,
                     signer["email"],
                     "envelope.completed",
-                    signers=[s["email"] for s in envelope["signers"]],
+                    signers=signed,
+                    required=required,
                 )
 
         env = self._mutate(envelope_id, _apply)
