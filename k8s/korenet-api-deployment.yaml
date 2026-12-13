@@ -38,7 +38,7 @@ spec:
       terminationGracePeriodSeconds: 60
       containers:
         - name: korenet-api
-          image: korenetsacr.azurecr.io/korenet/api:7.7.7
+          image: korenetsacr.azurecr.io/korenet-api@sha256:535044d3dc151ff837af78915ed32724623dfb09c4b7590ae7f2e03876c5c3f0
           imagePullPolicy: Always
           ports:
             - name: http
