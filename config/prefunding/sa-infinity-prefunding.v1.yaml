@@ -136,3 +136,92 @@ entries:
     status: DECLARED
     owner_declared: true
     bank_confirmed: false
+  - prefund_id: PREFUND-ZAR-GRINDROD-001
+    bank: Grindrod Bank Limited
+    bic: GRIDZAJJ
+    currency: ZAR
+    corridor_vault_id: GRIDZAJJ_CORRIDOR
+    ssi_ref: KORE-GRINDROD-SETTLEMENT-ZAR-001
+    nostro_ref: NOSTRO-GRINDROD-ZAR-001
+    rail_subscription: grindrod-ledger-sync
+    status: DECLARED
+    owner_declared: true
+    bank_confirmed: false
+  - prefund_id: PREFUND-ZAR-SASFIN-001
+    bank: Sasfin Bank Limited
+    bic: SASFZAJJ
+    currency: ZAR
+    corridor_vault_id: SASFZAJJ_CORRIDOR
+    ssi_ref: KORE-SASFIN-SETTLEMENT-ZAR-001
+    nostro_ref: NOSTRO-SASFIN-ZAR-001
+    rail_subscription: sasfin-ledger-sync
+    status: DECLARED
+    owner_declared: true
+    bank_confirmed: false
+  - prefund_id: PREFUND-ZAR-MERCANTILE-001
+    bank: Mercantile Bank Limited
+    bic: LISAZAJJ
+    currency: ZAR
+    corridor_vault_id: LISAZAJJ_CORRIDOR
+    ssi_ref: KORE-MERCANTILE-SETTLEMENT-ZAR-001
+    nostro_ref: NOSTRO-MERCANTILE-ZAR-001
+    rail_subscription: mercantile-ledger-sync
+    status: DECLARED
+    owner_declared: true
+    bank_confirmed: false
+  - prefund_id: PREFUND-ZAR-UBANK-001
+    bank: Ubank Limited
+    bic: UBANZAJJ
+    currency: ZAR
+    corridor_vault_id: UBANZAJJ_CORRIDOR
+    ssi_ref: KORE-UBANK-SETTLEMENT-ZAR-001
+    nostro_ref: NOSTRO-UBANK-ZAR-001
+    rail_subscription: ubank-ledger-sync
+    status: DECLARED
+    owner_declared: true
+    bank_confirmed: false
+  - prefund_id: PREFUND-ZAR-EML-001
+    bank: Ithala SOC Ltd (EML Mutual)
+    bic: EMLMZAJJ
+    currency: ZAR
+    corridor_vault_id: EMLMZAJJ_CORRIDOR
+    ssi_ref: KORE-EML-MUTUAL-SETTLEMENT-ZAR-001
+    nostro_ref: NOSTRO-EML-ZAR-001
+    rail_subscription: eml-mutual-ledger-sync
+    status: DECLARED
+    owner_declared: true
+    bank_confirmed: false
+  - prefund_id: PREFUND-ZAR-ITHALA-001
+    bank: Ithala Development Finance Corporation
+    bic: ITHLZAJJ
+    currency: ZAR
+    corridor_vault_id: ITHLZAJJ_CORRIDOR
+    ssi_ref: KORE-ITHALA-SETTLEMENT-ZAR-001
+    nostro_ref: NOSTRO-ITHALA-ZAR-001
+    rail_subscription: ithala-ledger-sync
+    status: DECLARED
+    owner_declared: true
+    bank_confirmed: false
+  - prefund_id: PREFUND-ZAR-STANLIB-001
+    bank: STANLIB
+    bic: SLIBZAJJ
+    currency: ZAR
+    corridor_vault_id: SLIBZAJJ_CORRIDOR
+    ssi_ref: KORE-STANLIB-SETTLEMENT-ZAR-001
+    nostro_ref: NOSTRO-STANLIB-ZAR-001
+    rail_subscription: stanlib-ledger-sync
+    status: DECLARED
+    owner_declared: true
+    bank_confirmed: false
+  - prefund_id: PREFUND-ZAR-RMB-001
+    bank: Rand Merchant Bank
+    bic: FIRNZAJJ
+    currency: ZAR
+    corridor_vault_id: RMB_ZAR_CORRIDOR
+    ssi_ref: KORE-RMB-SETTLEMENT-ZAR-001
+    nostro_ref: NOSTRO-RMB-ZAR-001
+    rail_subscription: rmb-ledger-sync
+    status: DECLARED
+    owner_declared: true
+    bank_confirmed: false
+    routing_note: RMB edge uses FIRNZAJJ per regional-edge-routes.json

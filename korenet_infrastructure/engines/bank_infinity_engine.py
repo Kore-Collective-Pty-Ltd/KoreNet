@@ -68,9 +68,14 @@ def _load_yaml(path: Path) -> Dict[str, Any]:
         return yaml.safe_load(fh) or {}
 
 
-def _corridor_entries(path: Path = DEFAULT_PAIRING_CONFIG) -> Dict[str, Dict[str, Any]]:
+def _corridor_entries(
+    path: Path = DEFAULT_PAIRING_CONFIG,
+) -> tuple[Dict[str, Dict[str, Any]], Dict[str, Dict[str, Any]]]:
+    """Index corridor entries by BIC (first wins) and by vault id (all)."""
     data = _load_yaml(path)
-    entries: Dict[str, Dict[str, Any]] = {}
+    by_bic: Dict[str, Dict[str, Any]] = {}
+    by_vault: Dict[str, Dict[str, Any]] = {}
+    all_items: List[Dict[str, Any]] = []
     for key in (
         "corridorVaults",
         "corridors",
@@ -80,17 +85,22 @@ def _corridor_entries(path: Path = DEFAULT_PAIRING_CONFIG) -> Dict[str, Dict[str
         "hubToCorridors",
     ):
         for item in data.get(key) or []:
-            swift = (item.get("swift") or item.get("bic") or "").upper()
-            if swift and swift not in entries:
-                entries[swift] = item
-    # flat scan fallback: any top-level list containing dicts with 'swift'
-    if not entries:
+            if isinstance(item, dict):
+                all_items.append(item)
+    if not all_items:
         for value in data.values():
             if isinstance(value, list):
                 for item in value:
                     if isinstance(item, dict) and item.get("swift"):
-                        entries.setdefault(item["swift"].upper(), item)
-    return entries
+                        all_items.append(item)
+    for item in all_items:
+        swift = (item.get("swift") or item.get("bic") or "").upper()
+        vault = item.get("vault_id") or ""
+        if swift:
+            by_bic.setdefault(swift, item)
+        if vault:
+            by_vault.setdefault(vault, item)
+    return by_bic, by_vault
 
 
 def _prefund_entries(path: Path = DEFAULT_PREFUND_REGISTRY) -> Dict[str, Dict[str, Any]]:
@@ -120,7 +130,7 @@ class BankInfinityEngine:
         prefund_registry: Optional[Path] = None,
     ) -> None:
         self._engine = InfinityEngine()
-        self._corridors = _corridor_entries(corridor_config or DEFAULT_PAIRING_CONFIG)
+        self._corridors, self._corridors_by_vault = _corridor_entries(corridor_config or DEFAULT_PAIRING_CONFIG)
         self._prefunds = _prefund_entries(prefund_registry or DEFAULT_PREFUND_REGISTRY)
         self._evaluations: List[Dict[str, Any]] = []
 
@@ -151,6 +161,9 @@ class BankInfinityEngine:
         live = live_signals or {}
         profile = self.profile
         corridor = self._corridors.get(profile.bic.upper())
+        if corridor and profile.corridor_vault_id and corridor.get("vault_id") != profile.corridor_vault_id:
+            # BIC collision (e.g. RMB shares FIRNZAJJ routing) — re-resolve by vault id.
+            corridor = self._corridors_by_vault.get(profile.corridor_vault_id)
         prefund = self._prefunds.get(profile.prefund_id)
         checks: List[Dict[str, Any]] = []
 
