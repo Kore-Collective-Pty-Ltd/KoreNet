@@ -198,7 +198,7 @@ env:
     # workload identity holds "Azure Service Bus Data Sender". Pointing this at
     # korenet-bond-servicebus caused every Workload-Identity publish to fail
     # (bus=0/43) so no events ever reached the Teams bridge.
-    value: "korenet-servicebus.servicebus.windows.net"
+    value: "korenet-sbus-alias.servicebus.windows.net"
   - name: REDIS_CONNECTION_STRING
     valueFrom:
       secretKeyRef:

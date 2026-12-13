@@ -60,7 +60,7 @@ DRY_RUN: "false"               # Dry-run mode (test without executing)
 ENABLE_EF_MIGRATIONS: "true"   # Run dotnet ef orchestration before SQL/Python scripts
 EF_MIGRATION_NAME: ""          # Optional migration name for `dotnet ef migrations add` (empty skips add)
 # Azure Service Bus - replaces RabbitMQ
-AZURE_SERVICEBUS_NAMESPACE: "korenet-servicebus.servicebus.windows.net"
+AZURE_SERVICEBUS_NAMESPACE: "korenet-sbus-alias.servicebus.windows.net"
 AZURE_SERVICEBUS_PORT: "5671"
 # Azure Cache for Redis
 REDIS_HOST: "korenet-redis.redis.cache.windows.net"
