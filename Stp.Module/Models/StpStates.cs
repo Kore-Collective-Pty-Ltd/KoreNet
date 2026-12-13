@@ -44,7 +44,10 @@ public static class StpStates
     public static bool CanTransition(string from, string to)
     {
         if (StpExceptionStates.IsException(to))
-            return from != FINAL && !StpExceptionStates.IsException(from);
+            // Terminal exceptions never move — except RECONCILING, which is explicitly
+            // non-terminal: evidence resolution must be able to close it out into a
+            // terminal exception disposition (FAILED_EXTERNAL / REJECT_*).
+            return from != FINAL && (!StpExceptionStates.IsException(from) || from == StpExceptionStates.RECONCILING);
         if (from == StpExceptionStates.RECONCILING)
             return StateOrder.ContainsKey(to) && to != RECEIVED;
         if (!StateOrder.TryGetValue(from, out var f) || !StateOrder.TryGetValue(to, out var t))
