@@ -14,7 +14,7 @@ Payment Details:
   Rail          : PayShap (BankservAfrica Rapid Payments Programme)
   Amount        : R3,000.00 ZAR
   Source        : Capitec Business — Kore Collective Operational Treasury
-  Source Account: 4700101203143202 (branch 470010)
+  Source Account: 470010XXXXXX3202 (branch 470010)
   Beneficiary   : BW MAIDEN
   Proxy         : 0607430003@FNB
   Settlement    : T+0 Instant
@@ -387,7 +387,7 @@ SOURCE = {
     "bank": "Capitec Bank Limited",
     "swift": "CABLZAJJ",
     "branch": "470010",
-    "account": "4700101203143202",
+    "account": "470010XXXXXX3202",
     "entity": "Kore Collective Pty Ltd",
     "reg": "2020/118214/07",
 }
@@ -658,7 +658,7 @@ def build_payshap_request(kore_id: str, uetr: str) -> dict:
         "Amount": float(PAYMENT_AMOUNT),
         "Currency": CURRENCY,
         "SourceBank": SOURCE["swift"],  # CABLZAJJ
-        "SourceAccount": SOURCE["account"],  # 4700101203143202
+        "SourceAccount": SOURCE["account"],  # 470010XXXXXX3202
         "BeneficiaryBank": BENEFICIARY["swift"],  # FIRNZAJJ
         "BeneficiaryAccount": BENEFICIARY["proxy"],  # 0607430003@FNB
         "BeneficiaryName": BENEFICIARY["name"],  # BW MAIDEN
