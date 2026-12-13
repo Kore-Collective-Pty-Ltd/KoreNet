@@ -1,0 +1,22 @@
+# Apex Totality Passport — committed topology reference
+# Regenerated 2026-12-13 (original lost with deleted worktree).
+# Records the committed convergence topology at declaration level.
+version: "7.7.7"
+status: REGENERATED_AUTHORITATIVE
+passportId: APEX-TOTALITY-PASSPORT-777
+
+topology:
+  institutions: 97
+  entities: 4
+  manifests: "20+"
+  surfaces:
+    - bridges
+    - gateways
+    - planes
+    - meshes
+    - fabrics
+
+truthContract:
+  declarationLayer: committed topology manifest only
+  noBankConfirmationImplied: true
+  noSettlementAssertion: true
