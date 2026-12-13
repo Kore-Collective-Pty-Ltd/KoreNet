@@ -89,6 +89,61 @@ class SqlConnectionError(RuntimeError):
         super().__init__(f"SQL connection unavailable (SQLSTATE={self.sqlstate})")
 
 
+_SQL_COPT_SS_ACCESS_TOKEN = 1256
+_TOKEN_SCOPE = "https://database.windows.net/.default"
+_AUTH_DSN_KEYS = {"authentication", "uid", "user id", "pwd", "password"}
+
+_credential: Optional[Any] = None
+
+
+def _workload_identity_token() -> Optional[bytes]:
+    """Return a packed access-token buffer when Workload Identity is present.
+
+    The credential fetches the token from the projected service-account file and
+    caches it, so connects avoid a per-connection ESTS round-trip through the
+    driver. Driver-side auth fetches proved flaky in-cluster: the ESTS hostname
+    resolves to IPv6 addresses first, IPv6 egress is unreachable, and the shared
+    NAT IP hits intermittent 429 throttling bursts — surfacing as HYT00 login
+    timeouts. Falls back to ``None`` outside AKS so the DSN's own auth applies.
+    """
+    global _credential
+    if not os.getenv("AZURE_FEDERATED_TOKEN_FILE"):
+        return None
+    import struct
+
+    from azure.identity import WorkloadIdentityCredential
+
+    if _credential is None:
+        _credential = WorkloadIdentityCredential()
+    encoded = _credential.get_token(_TOKEN_SCOPE).token.encode("utf-16-le")
+    return struct.pack("<i", len(encoded)) + encoded
+
+
+def _connect(dsn: str):
+    """Open a pyodbc connection, preferring a Workload Identity access token.
+
+    An access token cannot be combined with Authentication/UID/PWD attributes in
+    the DSN, so those keys are stripped on the token path.
+    """
+    import pyodbc
+
+    token = _workload_identity_token()
+    if token is None:
+        return pyodbc.connect(dsn, autocommit=True, timeout=_CONNECT_TIMEOUT)
+    dsn_noauth = ";".join(
+        part
+        for part in dsn.split(";")
+        if part.strip()
+        and part.split("=", 1)[0].strip().lower() not in _AUTH_DSN_KEYS
+    )
+    return pyodbc.connect(
+        dsn_noauth,
+        autocommit=True,
+        timeout=_CONNECT_TIMEOUT,
+        attrs_before={_SQL_COPT_SS_ACCESS_TOKEN: token},
+    )
+
+
 class _Pool:
     """Minimal connection-pool surface (``pool.connection()``) over pyodbc.
 
@@ -104,7 +159,7 @@ class _Pool:
         import pyodbc
 
         try:
-            conn = pyodbc.connect(self._dsn, autocommit=True, timeout=_CONNECT_TIMEOUT)
+            conn = _connect(self._dsn)
         except pyodbc.Error as error:
             raise SqlConnectionError(error) from None
         try:
@@ -135,7 +190,7 @@ def check_connection() -> bool:
         return False
     import pyodbc
 
-    conn = pyodbc.connect(_SQL_CONN, autocommit=True, timeout=_CONNECT_TIMEOUT)
+    conn = _connect(_SQL_CONN)
     try:
         return conn.execute("SELECT DB_NAME()").fetchone()[0] == expected
     finally:

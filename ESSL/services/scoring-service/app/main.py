@@ -55,7 +55,7 @@ async def health_check() -> HealthResponse:
     neo4j_ok = await check_neo4j_health()
     redis_ok = await check_redis_health()
     deps = {
-        "postgres": "ok" if db_ok else "degraded",
+        "sql": "ok" if db_ok else "degraded",
         "neo4j": "ok" if neo4j_ok else "degraded",
         "redis": "ok" if redis_ok else "degraded",
     }

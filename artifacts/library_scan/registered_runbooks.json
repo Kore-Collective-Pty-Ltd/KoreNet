@@ -6080,17 +6080,17 @@
    "runbookId": "RB-EMP001-JAN-PAYROLL-STDBANK-TREASURY-001",
    "title": "EMP-001 January Payroll Standard Bank Treasury",
    "registered": true,
-   "disabledForExecution": false,
+   "disabledForExecution": true,
    "eligibleOnlyAfterArming": true,
    "executionIntentRequired": true,
-   "executable": true,
-   "directExecutionSupported": true,
+   "executable": false,
+   "directExecutionSupported": false,
    "risk": "CRITICAL",
    "specPath": "config/runbooks/rb-emp001-january-payroll-stdbank-treasury-001.yaml",
    "registrationStatus": "ACTIVE",
-   "implementationStatus": "READY",
-   "note": "Bound to Scripts/execute_emp001_january_payroll_stdbank_treasury.py. dryRun defaults TRUE; execute leg posts to POST /api/v1/bank/transfer behind a maker-bound approvalRequestId + Idempotency-Key=uetr; PAYE leg requires payeApprovalTicket; visibility decision emitted only on independent Standard Bank credit confirmation. Generic script dispatch wired via SCRIPT_RUNBOOK_SCRIPTS; handler in image.",
-   "executionPath": "python-script",
+   "implementationStatus": "BLOCKED_IMPLEMENTATION_NOT_BUILT",
+   "note": "BLOCKED (spec status: BLOCKED, executablePosture: blocked-retired-bound-script). Bound script Scripts/execute_emp001_january_payroll_stdbank_treasury.py is RETIRED \u2014 it raises RuntimeError at import (PostgreSQL-era tool; KoreNetProd Azure SQL is authoritative). No dispatcher bound; verification-only sibling RB-EMP001-JAN-PAYROLL-VERIFY-001 remains wired and executable.",
+   "executionPath": "registration-only",
    "scriptPath": "Scripts/execute_emp001_january_payroll_stdbank_treasury.py",
    "movesMoney": true,
    "setsCustomerVisible": true
@@ -10948,7 +10948,32 @@
    "registrationStatus": "ACTIVE",
    "implementationStatus": "READY",
    "note": "Phased cutover via dc10CutoverCoordinator; per-phase PASS evidence binding; terminal on ambiguity."
+  },
+  {
+   "runbookId": "RB-CSRB-SMBC-JOINT-ESCROW-DELIVERY-001",
+   "title": "CSRB Imperial Japan SMBC Joint Escrow Delivery \u2014 ALLOC-212 and ALLOC-213",
+   "registered": true,
+   "disabledForExecution": false,
+   "eligibleOnlyAfterArming": true,
+   "executionIntentRequired": true,
+   "executable": true,
+   "executionPath": "python-script",
+   "requiredParams": [
+    "executionIntentObject"
+   ],
+   "optionalParams": [
+    "execute",
+    "correlationId"
+   ],
+   "movesMoney": true,
+   "setsCustomerVisible": false,
+   "directExecutionSupported": true,
+   "risk": "CRITICAL",
+   "specPath": "config/runbooks/rb-csrb-smbc-joint-escrow-delivery-001.yaml",
+   "registrationStatus": "ACTIVE",
+   "implementationStatus": "READY",
+   "note": "Delivers two distinct Imperial Family in Japan / Koichi Tsuda SMBC joint-escrow holds (ALLOC-212 and ALLOC-213, USD 100T each) to the SMBC bank-agent-node subledger. No beneficiary payout, escrow release, external rail dispatch, or external SMBC core-credit assertion. Fixed by sealed v1.28; conflicting existing holds fail closed."
   }
  ],
- "count": 431
+ "count": 434
 }

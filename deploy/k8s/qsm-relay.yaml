@@ -30,13 +30,15 @@ spec:
       serviceAccountName: korenet-deploy
       containers:
         - name: qsm-relay
-          image: korenetsacr.azurecr.io/qsm-relay:1.0.1
+          image: korenetsacr.azurecr.io/qsm-relay:1.1.0
           imagePullPolicy: IfNotPresent
           env:
             # peer candidates in try-order: in-cluster service first, then
             # the public mTLS ingress for cross-cluster bank edges
             - name: EDGE_PEER_PATTERNS
               value: "http://{slug}-agent-node.korenet.svc.cluster.local:8080;https://{slug}.edge.korenet.cloud"
+            - name: QSM_HANDOFF_MATRIX_PATH
+              value: /app/qsm_relay/global_bank_handoff_matrix.json
             - name: ICI_WEBHOOK_SECRET
               valueFrom:
                 secretKeyRef:

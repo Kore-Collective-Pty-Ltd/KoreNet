@@ -129,7 +129,7 @@ def generate_kip_report():
 
     core_data = [
         ["Operation Type", "Card Repair & Vault Pairing"],
-        ["Card Number", "4016000013075456 (Visa)"],
+        ["Card Number", "401600XXXXXX5456 (Visa)"],
         ["Card Last 4", "5456"],
         ["Operation Date", datetime.now().strftime("%Y-%m-%d")],
         ["Operation Time", datetime.now().strftime("%H:%M:%S UTC")],
@@ -165,7 +165,7 @@ def generate_kip_report():
 
     card_data = [
         ["Card Network", "Visa"],
-        ["Card Number", "4016000013075456"],
+        ["Card Number", "401600XXXXXX5456"],
         ["Card Last 4", "5456"],
         ["Card Type", "Debit"],
         ["Issuer", "Visa International"],

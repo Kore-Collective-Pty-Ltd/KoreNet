@@ -161,7 +161,7 @@ if ($parts.Count -eq 3) {
 
 $payment = @{
     senderBic       = "CABORAJJ"
-    senderAccount   = "4700101203143202"     # Capitec Business Treasury Operational
+    senderAccount   = "470010XXXXXX3202"     # Capitec Business Treasury Operational
     senderProxy     = $null
     receiverBic     = "FIRNZAJJ"
     receiverAccount = ""                     # resolved via proxy registry

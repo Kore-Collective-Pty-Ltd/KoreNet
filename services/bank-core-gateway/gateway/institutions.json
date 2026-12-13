@@ -1548,5 +1548,110 @@
         "accountType": "NOSTRO"
       }
     }
+  },
+  "dbs": {
+    "tenantVaultId": "DBSSSGSG-TENANT-MASTER",
+    "accounts": {
+      "KORENET-NOSTRO-SGD": {
+        "vaultId": "DBSSSGSG-TENANT-ACC-KORENET-NOSTRO-SGD",
+        "accountName": "KoreNet nostro - SGD nostro opened by KoreNet for DBS Bank Limited",
+        "accountType": "OPERATING"
+      }
+    }
+  },
+  "wise": {
+    "tenantVaultId": "TRWIGB22-TENANT-MASTER",
+    "accounts": {
+      "KORENET-NOSTRO-GBP": {
+        "vaultId": "TRWIGB22-TENANT-ACC-KORENET-NOSTRO-GBP",
+        "accountName": "KoreNet nostro - GBP nostro opened by KoreNet for Wise Payments Limited",
+        "accountType": "OPERATING"
+      }
+    }
+  },
+  "us-bank": {
+    "tenantVaultId": "USBKUS44-TENANT-MASTER",
+    "accounts": {
+      "KORENET-NOSTRO-USD": {
+        "vaultId": "USBKUS44-TENANT-ACC-KORENET-NOSTRO-USD",
+        "accountName": "KoreNet nostro - USD nostro opened by KoreNet for U.S. Bank N.A.",
+        "accountType": "OPERATING",
+        "mirrorOf": "us-bancorp:KORE-SOVEREIGN-NOSTRO-USD",
+        "sovereignMirror": true,
+        "regulatory": {
+          "jurisdiction": "US",
+          "regimes": [
+            "OFAC-SDN",
+            "FinCEN-BSA-AML",
+            "FFIEC"
+          ],
+          "screening": "pre-posting mandatory"
+        }
+      },
+      "USBKUS44-VOSTRO-USD": {
+        "vaultId": "USBKUS44-TENANT-ACC-USBKUS44-VOSTRO-USD",
+        "accountName": "U.S. Bank N.A. vostro settlement at LISAZAJJ - mirror operating leg",
+        "accountType": "VOSTRO",
+        "mirrorOf": "us-bancorp:USBANCORP-SETTLEMENT-USD",
+        "regulatory": {
+          "jurisdiction": "US",
+          "regimes": [
+            "OFAC-SDN",
+            "FinCEN-BSA-AML"
+          ],
+          "screening": "pre-posting mandatory"
+        }
+      }
+    }
+  },
+  "dubai-islamic": {
+    "tenantVaultId": "DUIBAEAD-TENANT-MASTER",
+    "accounts": {
+      "KORENET-NOSTRO-AED": {
+        "vaultId": "DUIBAEAD-TENANT-ACC-KORENET-NOSTRO-AED",
+        "accountName": "KoreNet nostro - AED nostro opened by KoreNet for Dubai Islamic Bank",
+        "accountType": "OPERATING"
+      }
+    }
+  },
+  "eswatini-central-bank": {
+    "tenantVaultId": "SWAZSDMB-TENANT-MASTER",
+    "accounts": {
+      "KORENET-NOSTRO-SZL": {
+        "vaultId": "SWAZSDMB-TENANT-ACC-KORENET-NOSTRO-SZL",
+        "accountName": "KoreNet nostro - SZL nostro opened by KoreNet for Central Bank of Eswatini",
+        "accountType": "OPERATING"
+      }
+    }
+  },
+  "eswatini-bank": {
+    "tenantVaultId": "ESWASDMA-TENANT-MASTER",
+    "accounts": {
+      "KORENET-NOSTRO-SZL": {
+        "vaultId": "ESWASDMA-TENANT-ACC-KORENET-NOSTRO-SZL",
+        "accountName": "KoreNet nostro - SZL nostro opened by KoreNet for Eswatini Bank",
+        "accountType": "OPERATING"
+      }
+    }
+  },
+  "bank-of-england": {
+    "tenantVaultId": "BKENGB33-TENANT-MASTER",
+    "accounts": {
+      "KORENET-NOSTRO-GBP": {
+        "vaultId": "BKENGB33-TENANT-ACC-KORENET-NOSTRO-GBP",
+        "accountName": "KoreNet nostro - GBP nostro opened by KoreNet for Bank of England",
+        "accountType": "OPERATING"
+      }
+    }
+  },
+  "mashreq": {
+    "tenantVaultId": "BOMLAEAD-TENANT-MASTER",
+    "accounts": {
+      "KORENET-NOSTRO-USD": {
+        "vaultId": "BOMLAEAD-TENANT-ACC-KORENET-NOSTRO-USD",
+        "accountName": "KoreNet nostro - USD nostro at Mashreq Bank (BOMLAEAD)",
+        "accountType": "OPERATING"
+      }
+    }
   }
 }
