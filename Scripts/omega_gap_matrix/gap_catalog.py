@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 
-"""OMEGA GAP MATRIX — curated, evidence-linked gap catalogue.
+"""OMEGA GAP MATRIX â€” curated, evidence-linked gap catalogue.
 
 
 
@@ -62,7 +62,7 @@ GAPS: list[dict] = [
 
     # =====================================================================
 
-    # P0 — CRITICAL. Each of these alone prevents OMEGA FINAL.
+    # P0 â€” CRITICAL. Each of these alone prevents OMEGA FINAL.
 
     # =====================================================================
 
@@ -94,9 +94,9 @@ GAPS: list[dict] = [
 
             "BondPortalController.cs, CoreLedgerDepositController.cs (class-level, sampled)",
 
-            "KoreNet.API/Controllers/SettlementReportingController.cs — previously anonymous, now [Authorize]",
+            "KoreNet.API/Controllers/SettlementReportingController.cs â€” previously anonymous, now [Authorize]",
 
-            "KoreNet.API/Controllers/InvestecOpenBankingController.cs — /auth + /payments previously anonymous",
+            "KoreNet.API/Controllers/InvestecOpenBankingController.cs â€” /auth + /payments previously anonymous",
 
         ],
 
@@ -158,7 +158,7 @@ GAPS: list[dict] = [
 
             "default/korenet-api carries KORENET_JWT_SECRET as plaintext env AND via korenet-secrets refs",
 
-            "korenet_infrastructure/api/app.py — KORENET_JWT_SECRET is the signing var",
+            "korenet_infrastructure/api/app.py â€” KORENET_JWT_SECRET is the signing var",
 
         ],
 
@@ -218,7 +218,7 @@ GAPS: list[dict] = [
 
             "_scan_health_spoof.py, _health_spoof_report.json, _spoof_blast_radius.py (repo root)",
 
-            "charts/balkc-ledger/Dockerfile, charts/carbon-credits/Dockerfile — `|| true` stub-image factory",
+            "charts/balkc-ledger/Dockerfile, charts/carbon-credits/Dockerfile â€” `|| true` stub-image factory",
 
             "Remediated example: korenet-ledgertruth now serves 48 real routes (2026-09-03)",
 
@@ -266,9 +266,9 @@ GAPS: list[dict] = [
 
         "state": "OPEN",
 
-        "claim": 'The originally recorded defect — a fake responder returning 200 {"status":"ok"} on every path '
+        "claim": 'The originally recorded defect â€” a fake responder returning 200 {"status":"ok"} on every path '
 
-        "while discarding the body — is no longer present. default/kore-jpm-callback-unifier runs the real "
+        "while discarding the body â€” is no longer present. default/kore-jpm-callback-unifier runs the real "
 
         "ASP.NET Core service (image jwt-failclosed-20260731-1551, 3/3 ready) behind a zero-trust ingress "
 
@@ -288,15 +288,15 @@ GAPS: list[dict] = [
 
         "evidence": [
 
-            "KoreNet.JPM.Totality/kore-jpm-callback-unifier — no Controllers directory; no MapPost or HttpPost anywhere in the project",
+            "KoreNet.JPM.Totality/kore-jpm-callback-unifier â€” no Controllers directory; no MapPost or HttpPost anywhere in the project",
 
-            "kore-jpm-callback-unifier/Services/CallbackUnifierService.cs:258-261 — StringSetAsync with a 30-day TTL is the only persistence",
+            "kore-jpm-callback-unifier/Services/CallbackUnifierService.cs:258-261 â€” StringSetAsync with a 30-day TTL is the only persistence",
 
             "Live ns=default: image jwt-failclosed-20260731-1551, ASP.NET Core request logs, ingress auth-url to korenet-api zero-trust validate; GET / and GET /health both return nginx 401",
 
             "Duplicate ingress on the same public host in ns=korenet declares backend-protocol=HTTP but targets port 50051 (gRPC), which can serve neither protocol correctly",
 
-            "KoreNet.JPM.Totality/helm/kore-jpm-callback-unifier/values.yaml — the chart's own ingress sets backend-protocol GRPC on grpcPort 50051, matching neither live ingress",
+            "KoreNet.JPM.Totality/helm/kore-jpm-callback-unifier/values.yaml â€” the chart's own ingress sets backend-protocol GRPC on grpcPort 50051, matching neither live ingress",
 
         ],
 
@@ -352,7 +352,7 @@ GAPS: list[dict] = [
 
         "id": "G-P0-005",
 
-        "title": "settlement.payment and settlement.bank_ack have no producer — zero rows ever written",
+        "title": "settlement.payment and settlement.bank_ack have no producer â€” zero rows ever written",
 
         "families": ["F64", "F65", "F91"],
 
@@ -370,7 +370,7 @@ GAPS: list[dict] = [
 
             "FnbIso20022LedgerAckStore (writes settlement.payment + bank_ack)",
 
-            "StandardBankIso20022AckStore — still ConcurrentDictionary",
+            "StandardBankIso20022AckStore â€” still ConcurrentDictionary",
 
         ],
 
@@ -440,9 +440,9 @@ GAPS: list[dict] = [
 
             "Recorded finding: nostro-balances-are-seeded-placeholders (verified live 2026-09-05, korenet_fabric)",
 
-            "Tools/seed_nostro_and_payments.py — the seeding source",
+            "Tools/seed_nostro_and_payments.py â€” the seeding source",
 
-            "config/accounts/_bank_accounts_*.yaml — 6 files carry `treasury_stub: confirm account with bank ops` "
+            "config/accounts/_bank_accounts_*.yaml â€” 6 files carry `treasury_stub: confirm account with bank ops` "
 
             "(verified present 2026-09-05)",
 
@@ -526,7 +526,7 @@ GAPS: list[dict] = [
 
             "Recorded finding: vault-balances-are-not-bank-funds (verified live 2026-09-04)",
 
-            "korenet_infrastructure/banking_rails/bank_ledger_ingestion.py — ingestion is faithful but has no "
+            "korenet_infrastructure/banking_rails/bank_ledger_ingestion.py â€” ingestion is faithful but has no "
 
             "live source feeding it",
 
@@ -618,7 +618,7 @@ GAPS: list[dict] = [
 
             "deliverables/bank-onboarding/2026-08-26/SAMPLE_BANK_PERMISSION_VAULT_COMMON_ACCOUNT_SUBLEDGER_20260826.md "
 
-            "§3-§9 — the estate's own document states a subledger must not establish an independent "
+            "Â§3-Â§9 â€” the estate's own document states a subledger must not establish an independent "
 
             "balance and confers no payment authority",
 
@@ -700,9 +700,9 @@ GAPS: list[dict] = [
 
             "Recorded finding: payments-source-of-truth-fragmentation (verified live 2026-07-20)",
 
-            "korenet_infrastructure/reconciliation/payments_convergence.py — reporter only, no write-back",
+            "korenet_infrastructure/reconciliation/payments_convergence.py â€” reporter only, no write-back",
 
-            "korenet_infrastructure/services/ledger_fabric.py — in-memory dict, float money",
+            "korenet_infrastructure/services/ledger_fabric.py â€” in-memory dict, float money",
 
         ],
 
@@ -740,7 +740,7 @@ GAPS: list[dict] = [
 
         "id": "G-P0-010",
 
-        "title": "Bank rail credentials are placeholders — only Standard Bank H2H is provisioned",
+        "title": "Bank rail credentials are placeholders â€” only Standard Bank H2H is provisioned",
 
         "families": ["F59", "F60", "F86"],
 
@@ -756,9 +756,8 @@ GAPS: list[dict] = [
 
         "credentials (35 / 64 / 22).",
 
-        "evidence": [
 
-            "evidence": [
+        "evidence": [
 
             "QUANTIFIED LIVE 2026-12-13 via the G-P0-012 audit stream (24h, koreconfigsa): 6.9M vault "
             "reads, of which only 1.9M (28%) succeed - 3.79M are 403 and 1.2M are 404. "
@@ -775,9 +774,9 @@ GAPS: list[dict] = [
 
             "Recorded finding: standard-bank-rails-credential-state",
 
-            "services/fnb-edge — returns 503 transportConfigured:false, which is correct fail-closed behaviour",
+            "services/fnb-edge â€” returns 503 transportConfigured:false, which is correct fail-closed behaviour",
 
-            "korenet_infrastructure/banking_rails/ — connectors fail-gate rather than fabricate",
+            "korenet_infrastructure/banking_rails/ â€” connectors fail-gate rather than fabricate",
 
         ],
 
@@ -821,7 +820,7 @@ GAPS: list[dict] = [
 
         "id": "G-P0-011",
 
-        "title": "No reachable issuing CA — the SuperAdmin Universal CA private key is not in the estate",
+        "title": "No reachable issuing CA â€” the SuperAdmin Universal CA private key is not in the estate",
 
         "families": ["F72", "F70", "F75", "F73"],
 
@@ -839,7 +838,7 @@ GAPS: list[dict] = [
 
             "Recorded finding: korenet-pki-no-reachable-issuing-ca (measured 2026-08-02)",
 
-            "Infrastructure/k8s/pki/ — G3 bootstrap + CA clusterissuer, applied and Ready",
+            "Infrastructure/k8s/pki/ â€” G3 bootstrap + CA clusterissuer, applied and Ready",
 
             "39 ingresses enforce auth-tls-verify-client:on against korenet-client-mtls",
 
@@ -861,7 +860,7 @@ GAPS: list[dict] = [
 
         "risk": "Appending G3 to the trust bundle grants any G3-issued certificate access to all 39 mTLS ingresses "
 
-        "simultaneously — an authority grant, not a technical step.",
+        "simultaneously â€” an authority grant, not a technical step.",
 
         "validation": [
 
@@ -899,7 +898,7 @@ GAPS: list[dict] = [
                  "were removed to permit the fix; their configuration is preserved in the evidence file.",
         "evidence": [
             "docs/omega-gap-matrix/evidence/G-P0-012-keyvault-audit-final-20261212.json",
-            "Infrastructure/keyvault-audit/enable-keyvault-audit.sh — idempotent apply + --verify mode",
+            "Infrastructure/keyvault-audit/enable-keyvault-audit.sh â€” idempotent apply + --verify mode",
         ],
         "impact": "The question 'which principal read this bank credential, and when' is now answerable with "
                   "365-day retention. The audit data immediately showed five distinct principals reading "
@@ -938,7 +937,7 @@ GAPS: list[dict] = [
 
             "Recorded finding: pnr-ops-auth-leaked-token-shared-keys (verified by hash comparison 2026-08-02)",
 
-            "_run_sovereign_stack.py — source literal scrubbed; value remains in git history",
+            "_run_sovereign_stack.py â€” source literal scrubbed; value remains in git history",
 
         ],
 
@@ -998,7 +997,7 @@ GAPS: list[dict] = [
 
             "korenet_portal/app/main.py",
 
-            "The referenced exposure evidence directory is NOT present in this working tree — `evidence/` "
+            "The referenced exposure evidence directory is NOT present in this working tree â€” `evidence/` "
 
             "exists but contains no pack-download-exposure folder. The Log Analytics query is the "
 
@@ -1062,7 +1061,7 @@ GAPS: list[dict] = [
 
             "Recorded finding: private-keys-committed-rotation-required",
 
-            "korenet_portal/packs_meta/*/CREDENTIALS.txt — client_secret + HS256 JWT secret committed",
+            "korenet_portal/packs_meta/*/CREDENTIALS.txt â€” client_secret + HS256 JWT secret committed",
 
             "Detector: git ls-files '*.b64'",
 
@@ -1135,11 +1134,11 @@ GAPS: list[dict] = [
 
             "Scripts/audit_fabricated_write_endpoints.py (read-only, AST-based; verified present 2026-09-05)",
 
-            "services/superadmin-dashboard/app.py — /api/v1/payments/initiate, /api/v1/cards/issue, /api/v1/crypto/trade",
+            "services/superadmin-dashboard/app.py â€” /api/v1/payments/initiate, /api/v1/cards/issue, /api/v1/crypto/trade",
 
-            "services/verification-portal/app.py — unsupported orchestration and verification actions refuse success",
+            "services/verification-portal/app.py â€” unsupported orchestration and verification actions refuse success",
 
-            "tests/test_no_fabricated_write_endpoints.py — isolated handler regression tests",
+            "tests/test_no_fabricated_write_endpoints.py â€” isolated handler regression tests",
 
         ],
 
@@ -1161,7 +1160,7 @@ GAPS: list[dict] = [
 
         "REPO source returns fabricated success. Deploying repo to live would be a regression. The running "
 
-        "console is unsourced — it exists in no repository clone.",
+        "console is unsourced â€” it exists in no repository clone.",
 
         "validation": [
 
@@ -1199,11 +1198,11 @@ GAPS: list[dict] = [
 
         "evidence": [
 
-            "black_screen_capture_service.py — now raises FabricationProhibitedError (verified present 2026-09-05)",
+            "black_screen_capture_service.py â€” now raises FabricationProhibitedError (verified present 2026-09-05)",
 
             "services/shared/custody_registration_guard.py, services/shared/bank_acknowledgement_guard.py",
 
-            "tests/test_no_fabricated_bank_acknowledgements.py — repo-wide regression, baseline only shrinks",
+            "tests/test_no_fabricated_bank_acknowledgements.py â€” repo-wide regression, baseline only shrinks",
 
         ],
 
@@ -1263,9 +1262,9 @@ GAPS: list[dict] = [
 
             "issue_card_issuing_licenses.py, issue_ap_numbers_and_swift_bic.py (repo root)",
 
-            "_full_ncd_registry.json — sovereign_certified:true x960, a self-asserted boolean",
+            "_full_ncd_registry.json â€” sovereign_certified:true x960, a self-asserted boolean",
 
-            "apollo_ndiritu_bank_officer_appointment_*.json — sanctions_screening CLEARED with no provider called",
+            "apollo_ndiritu_bank_officer_appointment_*.json â€” sanctions_screening CLEARED with no provider called",
 
         ],
 
@@ -1321,9 +1320,9 @@ GAPS: list[dict] = [
 
             "Recorded finding: fabricated-abor-bic-family (2026-09-05)",
 
-            "Common.Fabric/SettlementTruth/GlobalUetrSyncService.cs — source of truth for AE bank BICs",
+            "Common.Fabric/SettlementTruth/GlobalUetrSyncService.cs â€” source of truth for AE bank BICs",
 
-            "Tools/seed_nostro_and_payments.py — root cause of the seeded rows",
+            "Tools/seed_nostro_and_payments.py â€” root cause of the seeded rows",
 
         ],
 
@@ -1341,7 +1340,7 @@ GAPS: list[dict] = [
 
         "complexity": "LOW",
 
-        "risk": "None outstanding. Historical payment artifacts deliberately left unmodified — rewriting them "
+        "risk": "None outstanding. Historical payment artifacts deliberately left unmodified â€” rewriting them "
 
         "would falsify evidence.",
 
@@ -1355,7 +1354,7 @@ GAPS: list[dict] = [
 
         "id": "G-P0-020",
 
-        "title": "KRPT trigger registry is empty in production — the repository config is correct, the live deployment drifted",
+        "title": "KRPT trigger registry is empty in production â€” the repository config is correct, the live deployment drifted",
 
         "families": ["F21", "F20", "F98"],
 
@@ -1365,9 +1364,9 @@ GAPS: list[dict] = [
 
         "claim": "The live status endpoint reports tiersConfigured:0, triggersConfigured:0, and krpt_triggers holds "
 
-        "0 rows with no sync path from any YAML registry. The recorded cause — that the mount path and "
+        "0 rows with no sync path from any YAML registry. The recorded cause â€” that the mount path and "
 
-        "SENTINEL_CONFIG_PATH disagree — is NOT true of this repository and was re-verified as false on "
+        "SENTINEL_CONFIG_PATH disagree â€” is NOT true of this repository and was re-verified as false on "
 
         "2026-09-13. Every repo-side path is consistent: the Helm chart mounts korenet-krpt-yaml at "
 
@@ -1381,27 +1380,27 @@ GAPS: list[dict] = [
 
         "load the triggers. The defect is therefore live-cluster drift from the repository, not a "
 
-        "repository defect — so the remediation is a governed redeploy, not a code change.",
+        "repository defect â€” so the remediation is a governed redeploy, not a code change.",
 
         "evidence": [
 
             "Recorded finding: krpt-triggers-inventory-and-activation-defect (live symptom, 2026-09-05)",
 
-            "config/krpt/triggers.yaml — 8 escalation triggers, flat format",
+            "config/krpt/triggers.yaml â€” 8 escalation triggers, flat format",
 
-            "Infrastructure/helm/korenet-umbrella/charts/sentinel-krpt-api/templates/deployment.yaml — volumeMounts "
+            "Infrastructure/helm/korenet-umbrella/charts/sentinel-krpt-api/templates/deployment.yaml â€” volumeMounts "
 
             "/config/krpt + /config/sentinel; volumes bind korenet-krpt-yaml and korenet-sentinel-yaml",
 
-            "Infrastructure/helm/korenet-umbrella/charts/sentinel-krpt-api/values.yaml — SENTINEL_CONFIG_PATH=/config/sentinel",
+            "Infrastructure/helm/korenet-umbrella/charts/sentinel-krpt-api/values.yaml â€” SENTINEL_CONFIG_PATH=/config/sentinel",
 
-            "services/sentinel-krpt-api/k8s.yaml — same env value and the same two mounts",
+            "services/sentinel-krpt-api/k8s.yaml â€” same env value and the same two mounts",
 
-            "services/sentinel-krpt-api/src/Sentinel.Krpt.Api/Config/SentinelConfigLoader.cs — the KRPT path is "
+            "services/sentinel-krpt-api/src/Sentinel.Krpt.Api/Config/SentinelConfigLoader.cs â€” the KRPT path is "
 
             "derived from the sentinel config path's parent, so /config/sentinel resolves to /config/krpt",
 
-            "config/banks/*.yaml — 13 distinct krptTriggers across 39 files with no runtime consumer",
+            "config/banks/*.yaml â€” 13 distinct krptTriggers across 39 files with no runtime consumer",
 
             "VERIFIED REMEDIATED 2026-12-13: live GET /sentinel/config/v1/status on sentinel-krpt-api "
             "(kubectl port-forward, prod) returns mode=LIVE, tiersConfigured=6, triggersConfigured=8, "
@@ -1434,7 +1433,7 @@ GAPS: list[dict] = [
 
         "risk": "Two traps. The live deployment must be diffed against the repository manifest before anything is "
 
-        "changed — the drift may be a hand-patched spec, a stale image, or a stray Helm release of the "
+        "changed â€” the drift may be a hand-patched spec, a stale image, or a stray Helm release of the "
 
         "kind catalogued in G-P1-003, and each has a different fix. Separately, registering Omega-family "
 
@@ -1486,7 +1485,7 @@ GAPS: list[dict] = [
 
             "Recorded finding: TOP-nonconformance-agents-asserting-false-governance (2026-08-01)",
 
-            "docs/runbooks/tools/golive_readiness_check.py — the independent-verifier model to replicate",
+            "docs/runbooks/tools/golive_readiness_check.py â€” the independent-verifier model to replicate",
 
             "docs/governance/agent-authority-tiers.md (verified present 2026-09-05)",
 
@@ -1550,7 +1549,7 @@ GAPS: list[dict] = [
 
             "Recorded finding: active-governance-model, section 2026-08-01",
 
-            "AGENTS.md — references docs/runbooks/registration/korenet_agent_staff_file_location_and_boundary_packet.json",
+            "AGENTS.md â€” references docs/runbooks/registration/korenet_agent_staff_file_location_and_boundary_packet.json",
 
         
             "VERIFIED TRACKED 2026-12-13: docs/runbooks/registration/ now holds 46 tracked files on main "
@@ -1590,7 +1589,7 @@ GAPS: list[dict] = [
 
     # =====================================================================
 
-    # P1 — HIGH. Blocks PRODUCTION / SOVEREIGN tiers.
+    # P1 â€” HIGH. Blocks PRODUCTION / SOVEREIGN tiers.
 
     # =====================================================================
 
@@ -1618,7 +1617,7 @@ GAPS: list[dict] = [
 
             "KoreNet.API/Services/TreasuryReservationService.cs",
 
-            "KoreNet.API/Services/SettlementRelayService.cs:193-194 — PrepareReservationAsync + CommitReservationAsync",
+            "KoreNet.API/Services/SettlementRelayService.cs:193-194 â€” PrepareReservationAsync + CommitReservationAsync",
 
             "Measured 2026-09-05 by Scripts/omega_gap_matrix/verify_p0_claims.py",
 
@@ -1674,7 +1673,7 @@ GAPS: list[dict] = [
 
         "in `|| true`, so the Job reports success regardless of the result. 27 CronJobs are duplicated, "
 
-        "all unsuspended, firing at identical timestamps — including credit settlement, credit reconciler "
+        "all unsuspended, firing at identical timestamps â€” including credit settlement, credit reconciler "
 
         "and ledger monitor.",
 
@@ -1778,7 +1777,7 @@ GAPS: list[dict] = [
 
             "Recorded finding: stub-image-7.7.7-crashloopers, STRAY UNINSTALL ANALYSIS 2026-07-16",
 
-            ".github/workflows/ — 171 workflow files (measured 2026-09-05)",
+            ".github/workflows/ â€” 171 workflow files (measured 2026-09-05)",
 
             "_stray_cleanup_owner_approval.ps1 (repo root scratch)",
 
@@ -1878,7 +1877,7 @@ GAPS: list[dict] = [
 
         "id": "G-P1-005",
 
-        "title": "Shadow-mode rehearsal evidence is not measured — arming can proceed on a config override",
+        "title": "Shadow-mode rehearsal evidence is not measured â€” arming can proceed on a config override",
 
         "families": ["F100", "F12", "F20"],
 
@@ -1898,7 +1897,7 @@ GAPS: list[dict] = [
 
             "KoreOps.PNR.Module (verified present 2026-09-05)",
 
-            "docs/runbooks/tools/sentinel_arm_readiness.py — the read-only shadow-rehearsal model that does work",
+            "docs/runbooks/tools/sentinel_arm_readiness.py â€” the read-only shadow-rehearsal model that does work",
 
         ],
 
@@ -1938,7 +1937,7 @@ GAPS: list[dict] = [
 
         "id": "G-P1-006",
 
-        "title": "Ingress hostname ownership is contested — oldest claimant wins, silently",
+        "title": "Ingress hostname ownership is contested â€” oldest claimant wins, silently",
 
         "families": ["F02", "F76", "F89"],
 
@@ -2087,7 +2086,7 @@ GAPS: list[dict] = [
 
             "src/modules/KoreNet.GenesisFinalization/.../Executors/S13,S14,S15 (verified 2026-09-05)",
 
-            "GenesisBlock07.Module/Services/GenesisBlock07Service.cs — anchor acknowledgement now required",
+            "GenesisBlock07.Module/Services/GenesisBlock07Service.cs â€” anchor acknowledgement now required",
 
             "readiness_core.readiness_runs = 230,996 by contrast",
 
@@ -2195,7 +2194,7 @@ GAPS: list[dict] = [
 
         "evidence": [
 
-            "korenet_infrastructure/sovereign_crypto_core/hsm_backend.py — the legitimate digest-in/sig-out path",
+            "korenet_infrastructure/sovereign_crypto_core/hsm_backend.py â€” the legitimate digest-in/sig-out path",
 
             "Recorded finding: hsm-signing-gateway-not-deployable (2026-07-16)",
 
@@ -2319,9 +2318,9 @@ GAPS: list[dict] = [
 
         "evidence": [
 
-            "Scripts/omega_gap_matrix/discovery.json — duplicateNameGroups (regenerated after the fix)",
+            "Scripts/omega_gap_matrix/discovery.json â€” duplicateNameGroups (regenerated after the fix)",
 
-            "Scripts/omega_gap_matrix/discover.py — only source-bearing directories compete for an identity",
+            "Scripts/omega_gap_matrix/discover.py â€” only source-bearing directories compete for an identity",
 
             "live cluster 2026-12-12: default/korenet-data runs fabric-data:vaultfix-11.0.2-73d497c; "
 
@@ -2417,7 +2416,7 @@ GAPS: list[dict] = [
 
         "impact": "Three need a decommission-or-route decision, not a build. Three need requirements that do not "
 
-        "exist. acquisition-bond specifies a USD 450m automated payout — never agent-implementable "
+        "exist. acquisition-bond specifies a USD 450m automated payout â€” never agent-implementable "
 
         "without policy terms and legal sign-off.",
 
@@ -2465,7 +2464,7 @@ GAPS: list[dict] = [
 
         "evidence": [
 
-            "Scripts/omega_gap_matrix/discovery.json — F78 has no owning component directory",
+            "Scripts/omega_gap_matrix/discovery.json â€” F78 has no owning component directory",
 
             "Capability probe: disaster-recovery keywords appear in source but no owning component exists",
 
@@ -2523,7 +2522,7 @@ GAPS: list[dict] = [
 
         "evidence": [
 
-            "AGENTS.md — Peek-Lock Receive Discipline section",
+            "AGENTS.md â€” Peek-Lock Receive Discipline section",
 
             "ControlPlaneEvents/ (verified present as a component directory)",
 
@@ -2574,8 +2573,8 @@ GAPS: list[dict] = [
                  "tests/test_no_fabricated_bank_acknowledgements.py is empty and the ratchet baseline is zero, so CI "
                  "fails the moment any file anywhere in the tree introduces a fabricated counterparty outcome.",
         "evidence": [
-            "tests/test_no_fabricated_bank_acknowledgements.py — UNREMEDIATED empty, BASELINE_UNREMEDIATED_COUNT=0",
-            "services/shared/bank_acknowledgement_guard.py — the fail-closed guard, with "
+            "tests/test_no_fabricated_bank_acknowledgements.py â€” UNREMEDIATED empty, BASELINE_UNREMEDIATED_COUNT=0",
+            "services/shared/bank_acknowledgement_guard.py â€” the fail-closed guard, with "
             "execute_stb_treasury_transfer_2720m_zar_innovators.py as the pinned reference implementation",
         ],
         "impact": "Closed. The template for invented bank replies no longer exists in the tree, and the detector "
@@ -2677,7 +2676,7 @@ GAPS: list[dict] = [
 
         "claim": "These families are referenced by source code but no component directory owns them. The capability "
 
-        "probe found source-file mentions for every one of them, so none is absent — each is un-owned. "
+        "probe found source-file mentions for every one of them, so none is absent â€” each is un-owned. "
 
         "UETR (4,047 mentions), LICENSING (2,511), LEDGER HYDRATION (1,625) and ASSET REGISTRY (1,471) "
 
@@ -2687,7 +2686,7 @@ GAPS: list[dict] = [
 
             "Scripts/omega_gap_matrix/capability_probe.json (generated 2026-09-05, 21,729 source files scanned)",
 
-            "Scripts/omega_gap_matrix/discovery.json — componentCount=0 for each of the 17",
+            "Scripts/omega_gap_matrix/discovery.json â€” componentCount=0 for each of the 17",
 
         ],
 
@@ -2753,13 +2752,13 @@ GAPS: list[dict] = [
 
         "evidence": [
 
-            "Scripts/omega_gap_matrix/discovery.json — status counts after the fix: PACKAGING 60, UNKNOWN 3",
+            "Scripts/omega_gap_matrix/discovery.json â€” status counts after the fix: PACKAGING 60, UNKNOWN 3",
 
-            "Scripts/omega_gap_matrix/discover.py — packaging is classified on helm/k8s/dockerfile evidence "
+            "Scripts/omega_gap_matrix/discover.py â€” packaging is classified on helm/k8s/dockerfile evidence "
 
             "or a charts/ path rather than being folded into UNKNOWN",
 
-            "Scripts/omega_gap_matrix/generate.py — PACKAGING is excluded from the family maturity denominator, "
+            "Scripts/omega_gap_matrix/generate.py â€” PACKAGING is excluded from the family maturity denominator, "
 
             "so a family is neither rewarded nor penalised for how many charts it owns",
 
@@ -2819,7 +2818,7 @@ GAPS: list[dict] = [
 
         "/app/config/sentinel. No template in the entire Helm tree reads .Values.configMaps, so the block "
 
-        "was inert — while the deployment template actually mounts at /config/sentinel and the chart sets "
+        "was inert â€” while the deployment template actually mounts at /config/sentinel and the chart sets "
 
         "SENTINEL_CONFIG_PATH=/config/sentinel. A reader checking values.yaml would conclude the mount "
 
@@ -2827,7 +2826,7 @@ GAPS: list[dict] = [
 
         "G-P0-020. The live korenet-namespace deployment was separately recorded as carrying "
 
-        "SENTINEL_CONFIG_PATH=/app/config/sentinel — byte-identical to the dead block — so this block is "
+        "SENTINEL_CONFIG_PATH=/app/config/sentinel â€” byte-identical to the dead block â€” so this block is "
 
         "the probable origin of the live drift, not merely of the misreading. Removed 2026-09-13 after "
 
@@ -2835,9 +2834,9 @@ GAPS: list[dict] = [
 
         "evidence": [
 
-            "Infrastructure/helm/korenet-umbrella/charts/sentinel-krpt-api/values.yaml — block removed",
+            "Infrastructure/helm/korenet-umbrella/charts/sentinel-krpt-api/values.yaml â€” block removed",
 
-            "Infrastructure/helm/korenet-umbrella/charts/sentinel-krpt-api/templates/deployment.yaml — mounts are "
+            "Infrastructure/helm/korenet-umbrella/charts/sentinel-krpt-api/templates/deployment.yaml â€” mounts are "
 
             "hardcoded to /config/krpt and /config/sentinel and never consult .Values.configMaps",
 
@@ -2951,7 +2950,7 @@ GAPS: list[dict] = [
 
         "complexity": "HIGH",
 
-        "risk": "Not mechanically uniform — each file needs its own shape check; do not bulk-transform.",
+        "risk": "Not mechanically uniform â€” each file needs its own shape check; do not bulk-transform.",
 
         "validation": [
 
@@ -3022,7 +3021,7 @@ GAPS: list[dict] = [
 
         "complexity": "LOW",
 
-        "risk": "None — this is a correct constraint that must be respected, not removed.",
+        "risk": "None â€” this is a correct constraint that must be respected, not removed.",
 
         "validation": ["Rail selection logic rejects PayShap above the declared limit"],
 
@@ -3054,7 +3053,7 @@ GAPS: list[dict] = [
 
             "config/fleet/quantum-sovereign-mesh-topology.option3.yaml (verified present 2026-09-05)",
 
-            "AGENTS.md — MCP Hub Load On Demand section",
+            "AGENTS.md â€” MCP Hub Load On Demand section",
 
             "Recorded finding: mcp-hub-grant-vs-registry-drift",
 
@@ -3120,9 +3119,9 @@ GAPS: list[dict] = [
 
             "Scripts/drift/data_drift.py; Scripts/drift/operations_drift.py",
 
-            "Scripts/drift/baselines/ — initial observed debt, not evidence of remediation",
+            "Scripts/drift/baselines/ â€” initial observed debt, not evidence of remediation",
 
-            "tests/test_drift_detectors.py — planted findings and baseline ratchet checks",
+            "tests/test_drift_detectors.py â€” planted findings and baseline ratchet checks",
 
         ],
 
@@ -3140,7 +3139,7 @@ GAPS: list[dict] = [
 
         "complexity": "HIGH",
 
-        "risk": "A detector with a wrong baseline creates false confidence — the same failure mode as the health spoof.",
+        "risk": "A detector with a wrong baseline creates false confidence â€” the same failure mode as the health spoof.",
 
         "validation": [
 
@@ -3174,7 +3173,7 @@ GAPS: list[dict] = [
 
         "evidence": [
 
-            "AGENTS.md — KoreOracle MCP tool contract",
+            "AGENTS.md â€” KoreOracle MCP tool contract",
 
             "KoreOracle.Module, KoreBridge.Module, UniversalBridges.Module (present as components)",
 
@@ -3228,7 +3227,7 @@ GAPS: list[dict] = [
 
             "Recorded finding: payments-source-of-truth-fragmentation",
 
-            "services/crm-portal/app.py (~L6932) — the single push linkage",
+            "services/crm-portal/app.py (~L6932) â€” the single push linkage",
 
         ],
 
@@ -3508,7 +3507,7 @@ EXTERNAL_DEPENDENCIES: list[dict] = [
 
         "status": "NOT_IMPLEMENTED",
 
-        "evidence": "All three production credentials identical, length 15, no digits — placeholder set.",
+        "evidence": "All three production credentials identical, length 15, no digits â€” placeholder set.",
 
         "blocks": ["G-P0-010"],
 
@@ -3644,7 +3643,7 @@ EXTERNAL_DEPENDENCIES: list[dict] = [
 
         "blocks": ["G-P0-011", "G-P1-010"],
 
-        "note": "Azure Trusted Signing (korenet-signing) exists but is public-trust code signing — it signs "
+        "note": "Azure Trusted Signing (korenet-signing) exists but is public-trust code signing â€” it signs "
 
         "artifacts, not certificates, and cannot host a CA key.",
 
@@ -3664,7 +3663,7 @@ EXTERNAL_DEPENDENCIES: list[dict] = [
 
         "evidence": "auth/kubernetes/login returns 403 for role 'lick' even with a valid TokenRequest. The root "
 
-        "token is not retrievable from any accessible store — correct posture, but it means recovery "
+        "token is not retrievable from any accessible store â€” correct posture, but it means recovery "
 
         "requires a human-held recovery-key quorum.",
 
@@ -3916,9 +3915,9 @@ FAMILY_OWNERSHIP: dict[str, dict] = {
 
         "rationale": (
 
-            "DQS is the data-quality domain of the KRPT trigger framework — 'ingest, "
+            "DQS is the data-quality domain of the KRPT trigger framework â€” 'ingest, "
 
-            "validate, deduplicate, reconcile, alert, correct, seal' — implemented as "
+            "validate, deduplicate, reconcile, alert, correct, seal' â€” implemented as "
 
             "KrptDqsHandler/KrptDqsRegistration/KrptDqsTriggerHandlers in KoreNet.Common/Krpt "
 
@@ -4054,7 +4053,7 @@ FAMILY_OWNERSHIP: dict[str, dict] = {
 
             "The KORE TAXI capability exists only as settlement-operations scripts (ABSA/Zola "
 
-            "taxi treasury transfers) — every source mention is a one-off execute_*/generate_* "
+            "taxi treasury transfers) â€” every source mention is a one-off execute_*/generate_* "
 
             "script or test fixture, not a platform component. Recorded decision: no owning "
 
@@ -4324,9 +4323,9 @@ FAMILY_OWNERSHIP: dict[str, dict] = {
 
             "and corridor hydration across 14 ledgers). korenet_infrastructure carries the "
 
-            "gate side — hydration_validator.py plus hydration checks embedded through the "
+            "gate side â€” hydration_validator.py plus hydration checks embedded through the "
 
-            "generated payment_* service estate — and KoreNet.API exposes the KRPT "
+            "generated payment_* service estate â€” and KoreNet.API exposes the KRPT "
 
             "LedgerHydration audit surface. The fleet Hydration Agent "
 
@@ -4450,7 +4449,7 @@ FAMILY_OWNERSHIP: dict[str, dict] = {
 
             "Discovery maps services/uetr-event-reader as the owning component, but that "
 
-            "service is a Service-Bus observer only — it records UETR event delivery and "
+            "service is a Service-Bus observer only â€” it records UETR event delivery and "
 
             "explicitly disclaims settlement evidence. The UETR capability itself remains "
 
@@ -4462,7 +4461,7 @@ FAMILY_OWNERSHIP: dict[str, dict] = {
 
             "finality, PaymentFinality.Module, src/modules and the KoreEcoSystem "
 
-            "UetrAnchorService) — the 'six divergent stores' the gap impact names. Recorded "
+            "UetrAnchorService) â€” the 'six divergent stores' the gap impact names. Recorded "
 
             "decision: nominally OWNED by services/uetr-event-reader for discovery "
 
@@ -4478,11 +4477,11 @@ FAMILY_OWNERSHIP: dict[str, dict] = {
 
             "DISCLAIMER: not settlement evidence)",
 
-            "KoreNet.API/{Controllers,Services,Models,Workers} — 298 UETR-mentioning files",
+            "KoreNet.API/{Controllers,Services,Models,Workers} â€” 298 UETR-mentioning files",
 
             "Common.Fabric/{SettlementTruth,Finality,PaymentConfirmation,KoreChain/"
 
-            "BeneficiaryAck,GAPA} — 233 files",
+            "BeneficiaryAck,GAPA} â€” 233 files",
 
             "KoreEcoSystem/repos/UetrAnchorService",
 
@@ -4654,7 +4653,7 @@ FAMILY_OWNERSHIP: dict[str, dict] = {
 
             "AGENTS.md, and the .github/workflows zero-trust/mTLS workflows provision it. "
 
-            "Recorded decision: stays embedded in Common.Fabric/Security — extracting it "
+            "Recorded decision: stays embedded in Common.Fabric/Security â€” extracting it "
 
             "would convert a shared library into a deployment dependency every service "
 
