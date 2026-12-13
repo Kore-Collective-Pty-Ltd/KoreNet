@@ -96,7 +96,7 @@ describe('artifact pinning', () => {
 
   test('refuses an artifact with the precision guard stripped', () => {
     const stripped = Buffer.from(artifact.toString('utf8')
-      .replace(/DECLARE @imprecise[\s\S]*?^END\r?\n\r?\n/m, ''));
+      .replace(/DECLARE @imprecise[\s\S]*?THROW 55000[^;]*;\r?\n\r?\n/, ''));
     expect(stripped.length).toBeLessThan(artifact.length);
     // The pinned digest refuses it before the guard check is reached; that ordering is the point.
     expect(() => fabricAmountMigrationBody(stripped, hash(stripped))).toThrow('independently pinned version');

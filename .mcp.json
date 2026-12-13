@@ -372,17 +372,6 @@
 				"*"
 			]
 		},
-		"kubernetes": {
-			"type": "local",
-			"command": "C:\\Program Files\\nodejs\\npx.cmd",
-			"args": [
-				"-y",
-				"mcp-server-kubernetes"
-			],
-			"tools": [
-				"*"
-			]
-		},
 		"kore-library": {
 			"type": "local",
 			"command": "node",

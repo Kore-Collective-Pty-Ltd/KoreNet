@@ -25,9 +25,7 @@ test('Teams approvals messaging repair is fixed-target, registered, and packaged
   expect(spec).toContain('namespace: korenet-servicebus');
   expect(spec).toContain('topic: korenet-graph-events');
   expect(spec).toContain('subscription: teams-approval-integration');
-  expect(spec).toContain('dryRunByDefault: false');
-    expect(spec).toContain('amendedBy: owner-directive-2026-11-22');
-    expect(spec).toContain('executablePosture: live-production');
+  expect(spec).toContain('dryRunByDefault: true');
   expect(script).toContain('if set(parameters) - {"executionIntentObject", "execute"}');
   expect(script).toContain('DefaultAzureCredential');
   expect(script).toContain('SUBSCRIPTION_URL');

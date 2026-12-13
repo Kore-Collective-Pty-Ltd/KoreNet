@@ -3,7 +3,7 @@ replicaCount: 1
 image:
   repository: korenetsacr.azurecr.io/korenet-api
   pullPolicy: Always
-  tag: "20261210-oraclefix2"
+  tag: "77.7.7"
 nameOverride: ''
 fullnameOverride: ''
 serviceAccount:
@@ -105,7 +105,7 @@ env:
   - name: MessageBus__Type
     value: AzureServiceBus
   - name: MessageBus__Namespace
-    value: korenet-sbus-alias.servicebus.windows.net
+    value: korenet-servicebus.servicebus.windows.net
   - name: MessageBus__ConnectionString
     valueFrom:
       secretKeyRef:
@@ -397,7 +397,7 @@ azureKeyVault:
     secretName: wildcardvipcert
 azureServiceBus:
   enabled: true
-  namespace: korenet-sbus-alias.servicebus.windows.net
+  namespace: korenet-servicebus.servicebus.windows.net
   topics:
   - name: ledger-layer-postings
     subscriptions:

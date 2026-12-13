@@ -1,38 +1,26 @@
-import os
-import sys
+import os, asyncio
+import asyncpg
 
-sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from _sql_env import connect, try_sql_connection_string  # noqa: E402
-
-
-def main():
-    # Azure SQL (crm schema). Connection string from KORENET_CRM_SQL_CONNECTION_STRING,
-    # else the shared _sql_env resolution (KORENET_SQL_CONNECTION_STRING ...).
-    url = (
-        os.environ.get("KORENET_CRM_SQL_CONNECTION_STRING", "").strip()
-        or try_sql_connection_string()
-    )
+async def main():
+    url = os.environ.get("DATABASE_URL") or os.environ.get("CRM_DATABASE_URL")
     if not url:
-        # List candidate variable NAMES only - never values (they may hold credentials).
         for k in sorted(os.environ):
-            if any(x in k for x in ("DB", "SQL", "CRM")):
-                print(k)
+            if any(x in k for x in ("PG", "DB", "SQL", "POST", "CRM")):
+                v = os.environ[k]
+                print(k, "=", (v[:30] + "...") if len(v) > 30 else v)
         return
-    conn = connect(url, timeout=30)
-    try:
-        n = conn.fetchval("SELECT COUNT(*) FROM crm.crm_payroll_employees")
-        active = conn.fetchval(
-            "SELECT COUNT(*) FROM crm.crm_payroll_employees WHERE status='ACTIVE'"
-        )
-        sample = conn.fetch(
-            "SELECT TOP (5) employee_id, full_name, status FROM crm.crm_payroll_employees ORDER BY employee_id"
-        )
-        print("employee_count", n)
-        print("active_count", active)
-        for r in sample:
-            print("sample", r["employee_id"], r["full_name"], r["status"])
-    finally:
-        conn.close()
+    conn = await asyncpg.connect(url)
+    n = await conn.fetchval("SELECT COUNT(*) FROM crm_payroll_employees")
+    active = await conn.fetchval(
+        "SELECT COUNT(*) FROM crm_payroll_employees WHERE status='ACTIVE'"
+    )
+    sample = await conn.fetch(
+        "SELECT employee_id, full_name, status FROM crm_payroll_employees ORDER BY employee_id LIMIT 5"
+    )
+    print("employee_count", n)
+    print("active_count", active)
+    for r in sample:
+        print("sample", r["employee_id"], r["full_name"], r["status"])
+    await conn.close()
 
-
-main()
+asyncio.run(main())

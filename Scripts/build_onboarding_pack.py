@@ -5,11 +5,10 @@ Read-only against CRM; writes letters + a provisioning CSV. Sends nothing.
 import csv
 import os
 import re
-import sys
+import subprocess
 from datetime import date
 
-sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from _sql_env import connect as sql_connect  # noqa: E402
+import psycopg2
 
 OUT = os.path.join("artifacts", "onboarding")
 LETTERS = os.path.join(OUT, "welcome_letters")
@@ -66,17 +65,27 @@ COMPANY = "The 4one7 Movement"
 
 
 def main() -> None:
-    # Azure SQL (crm schema); connection string from KORENET_SQL_CONNECTION_STRING.
-    conn = sql_connect(timeout=30)
+    cs = subprocess.run(
+        ["az", "keyvault", "secret", "show", "--vault-name", "koreconfigsa",
+         "--name", "FabricDb-ConnectionString", "--query", "value", "-o", "tsv"],
+        capture_output=True, text=True, shell=True,
+    ).stdout
+    pw = re.search(r"Password=([^;]+)", cs).group(1)
+    pg_user = re.search(r"Username=([^;]+)", cs)
+
+    conn = psycopg2.connect(
+        host="korenetprog.postgres.database.azure.com", dbname="korenet_crm",
+        user=(pg_user.group(1) if pg_user else os.environ["KORENET_PG_USER"]), password=pw, sslmode="require", connect_timeout=30,
+    )
     cur = conn.cursor()
     cur.execute(
         """SELECT e.employee_id, e.full_name, e.position, e.department, e.email,
                   e.username, e.start_date, e.bank_name, e.account_number,
                   e.m365_object_id, e.welcome_sent_at,
-                  (SELECT TOP (1) u.m365_user_id FROM crm.crm_m365_users u
-                    WHERE LOWER(u.email) = LOWER(e.email)
-                      AND u.m365_user_id NOT LIKE 'local-%')
-           FROM crm.crm_payroll_employees e
+                  (SELECT u.m365_user_id FROM public.crm_m365_users u
+                    WHERE lower(u.email) = lower(e.email)
+                      AND u.m365_user_id NOT LIKE 'local-%' LIMIT 1)
+           FROM public.crm_payroll_employees e
            WHERE e.status = 'ACTIVE'
            ORDER BY e.full_name"""
     )

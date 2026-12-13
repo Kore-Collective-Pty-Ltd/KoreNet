@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Repoint Azure SQL contract/registry references after a KoreChain reset.
+"""Repoint Postgres contract/registry references after a KoreChain reset.
 
 RB-KORECHAIN-CONTRACT-REGISTRY-001 — compare-and-swap updates to the registry
 tables that bind records to on-chain artifacts (contract addresses, chain ids,
@@ -10,21 +10,17 @@ re-measure, never partially repoint.
 Dry-run by default: reports what each registration would change. `execute`
 applies all registrations in one transaction and emits a before/after evidence
 document under KORENET_EVIDENCE_DIR.
-
-Persistence: Azure SQL (KoreNetProd) through Scripts/_sql_env.py. PostgreSQL is
-retired (epic #7978); every allowlisted registry table lives in the [fabric]
-schema (db/azure-sql/010_consolidated.sql).
 """
 import hashlib
 import json
 import os
 import re
 import sys
-from contextlib import closing
 from datetime import datetime, timezone
 from pathlib import Path
 
-sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import psycopg2
+import psycopg2.extras
 
 RUNBOOK_ID = "RB-KORECHAIN-CONTRACT-REGISTRY-001"
 REQUESTED_ACTION = "REPOINT_CONTRACT_REGISTRY"
@@ -78,67 +74,33 @@ ALLOWED_TABLES = {
 }
 _IDENTIFIER = re.compile(r"^[A-Za-z_][A-Za-z0-9_]*$")
 
-# Azure SQL (PostgreSQL is retired). The database is pinned so a connection
-# string that names any other catalogue cannot silently redirect the write.
-DATABASE = "KoreNetProd"
-SQL_ENV_VAR = "KORENET_SQL_CONNECTION_STRING"
-# Every allowlisted table lives in [fabric] on Azure SQL. The approved
-# parameter schema still defaults to the legacy PostgreSQL "public" schema,
-# which is the same table set, so it resolves to [fabric].
-SQL_SCHEMA = "fabric"
-_LEGACY_SCHEMA_ALIASES = {"public": SQL_SCHEMA}
-# PostgreSQL text equality is case- and padding-exact; the Azure SQL default
-# collation is case-insensitive. A binary collation keeps the compare-and-swap
-# match predicate exactly as strict as it was.
-_BIN = "COLLATE Latin1_General_100_BIN2"
-_TEXT_TYPES = {"char", "nchar", "varchar", "nvarchar", "text", "ntext"}
-
 
 def fail(message: str) -> None:
     print(json.dumps({"status": "FAILED", "error": message}), file=sys.stderr)
     raise SystemExit(2)
 
 
-def _connection_string() -> str:
-    """Resolve the Azure SQL connection string, fail closed. Never printed."""
-    from _sql_env import try_sql_connection_string
-
-    raw = try_sql_connection_string(SQL_ENV_VAR)
-    if not raw:
-        fail(f"{SQL_ENV_VAR} is not configured")
-    if re.match(r"(?i)^\s*postgres(ql)?://", raw):
-        fail(
-            "resolved connection string is not an Azure SQL connection string; "
-            "PostgreSQL is retired"
-        )
-    return raw
-
-
-def connect_sql(raw: str):
-    """Open a transactional (autocommit off) Azure SQL connection."""
-    from _sql_env import connect
-
-    return connect(raw, autocommit=False, timeout=30, database=DATABASE)
-
-
-def _column_types(cursor, reg: dict) -> dict:
-    cursor.execute(
-        "SELECT COLUMN_NAME, DATA_TYPE FROM INFORMATION_SCHEMA.COLUMNS "
-        "WHERE TABLE_SCHEMA = ? AND TABLE_NAME = ?",
-        (reg["schema"], reg["table"]),
-    )
-    return {row[0]: str(row[1]).lower() for row in cursor.fetchall()}
-
-
-def _predicate(column: str, types: dict) -> str:
-    if types.get(column) in _TEXT_TYPES:
-        return f"[{column}] {_BIN} = ?"
-    return f"[{column}] = ?"
-
-
-def _rows(cursor) -> list:
-    columns = [c[0] for c in cursor.description]
-    return [dict(zip(columns, row)) for row in cursor.fetchall()]
+def connect_postgres(raw: str):
+    if raw.startswith(("postgres://", "postgresql://")) or ";" not in raw:
+        return psycopg2.connect(raw)
+    values = {}
+    for item in raw.split(";"):
+        if "=" not in item:
+            continue
+        key, value = item.split("=", 1)
+        values[key.strip().lower().replace(" ", "")] = value.strip()
+    params = {
+        "host": values.get("host") or values.get("server"),
+        "port": values.get("port", "5432"),
+        "dbname": values.get("database"),
+        "user": values.get("username") or values.get("userid") or values.get("user"),
+        "password": values.get("password"),
+        "sslmode": "require",
+    }
+    parsed = {key: value for key, value in params.items() if value}
+    if not all(parsed.get(key) for key in ("host", "dbname", "user")):
+        fail("connection string is missing host, database, or user")
+    return psycopg2.connect(**parsed)
 
 
 def _validate_registration(index: int, reg) -> dict:
@@ -146,12 +108,9 @@ def _validate_registration(index: int, reg) -> dict:
         fail(f"registrations[{index}] must be an object")
     table = reg.get("table")
     schema = reg.get("schema", "public")
-    if isinstance(schema, str):
-        schema = _LEGACY_SCHEMA_ALIASES.get(schema, schema)
     if (
         not isinstance(table, str)
         or table not in ALLOWED_TABLES
-        or not isinstance(schema, str)
         or not _IDENTIFIER.fullmatch(schema)
     ):
         fail(f"registrations[{index}].table is not in the allowlist")
@@ -172,7 +131,7 @@ def _validate_registration(index: int, reg) -> dict:
     return {
         "schema": schema,
         "table": table,
-        "qualified": f"[{schema}].[{table}]",
+        "qualified": f'"{schema}"."{table}"',
         "match": match,
         "set": updates,
         "expectedRows": expected,
@@ -198,7 +157,9 @@ def main() -> None:
         fail("registrations must be a nonempty list")
     regs = [_validate_registration(i, r) for i, r in enumerate(registrations)]
 
-    raw_connection = _connection_string()
+    raw_connection = os.environ.get("KORENET_PG_CONNECTION_STRING", "").strip()
+    if not raw_connection:
+        fail("KORENET_PG_CONNECTION_STRING is not configured")
 
     execute = parameters.get("execute") is True
     evidence_dir = parameters.get("evidenceDir") or os.environ.get(
@@ -211,31 +172,19 @@ def main() -> None:
         "registrations": [],
     }
 
-    connection = connect_sql(raw_connection)
+    connection = connect_postgres(raw_connection)
+    connection.autocommit = False
     try:
-        with closing(connection.cursor()) as cursor:
+        with connection.cursor(cursor_factory=psycopg2.extras.RealDictCursor) as cursor:
             for reg in regs:
-                types = _column_types(cursor, reg)
-                absent = sorted(
-                    col for col in list(reg["match"]) + list(reg["set"])
-                    if col not in types
-                )
-                if absent:
-                    fail(
-                        f"{reg['qualified']}: column(s) {absent} do not exist on "
-                        "Azure SQL — re-measure before approving"
-                    )
                 where = " AND ".join(
-                    _predicate(col, types) for col in reg["match"]
+                    f'"{col}" = %s' for col in reg["match"]
                 )
-                # UPDLOCK + HOLDLOCK is the T-SQL equivalent of FOR UPDATE: the
-                # matched rows (and the key range) stay locked until commit.
                 cursor.execute(
-                    f'SELECT * FROM {reg["qualified"]} WITH (UPDLOCK, HOLDLOCK) '
-                    f"WHERE {where}",
+                    f'SELECT * FROM {reg["qualified"]} WHERE {where} FOR UPDATE',
                     list(reg["match"].values()),
                 )
-                before = _rows(cursor)
+                before = [dict(row) for row in cursor.fetchall()]
                 entry = {
                     "table": reg["qualified"],
                     "expectedRows": reg["expectedRows"],
@@ -250,7 +199,7 @@ def main() -> None:
                     )
                 if execute:
                     set_clause = ", ".join(
-                        f"[{col}] = ?" for col in reg["set"]
+                        f'"{col}" = %s' for col in reg["set"]
                     )
                     cursor.execute(
                         f'UPDATE {reg["qualified"]} SET {set_clause} WHERE {where}',
@@ -265,7 +214,7 @@ def main() -> None:
                         f'SELECT * FROM {reg["qualified"]} WHERE {where}',
                         list(reg["match"].values()),
                     )
-                    entry["after"] = _rows(cursor)
+                    entry["after"] = [dict(row) for row in cursor.fetchall()]
                 report["registrations"].append(entry)
         if execute:
             connection.commit()

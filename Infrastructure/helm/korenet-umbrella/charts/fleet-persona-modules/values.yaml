@@ -84,7 +84,7 @@ modules:
     image: eternal-gateway
     digest: sha256:7746c860aa0ea989570ca1016da5052037095b53c8f9a92023a5001a1e54e42e
     port: 8080
-    ingressHost: ""
+    ingressHost: gateway.korenet.cloud
     replicas: 2
   banking-module:
     enabled: true

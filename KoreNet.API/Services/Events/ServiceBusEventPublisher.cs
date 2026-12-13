@@ -227,9 +227,6 @@ namespace KoreNet.API.Messaging
             "correlationId",
             "causationId",
             "schemaVersion",
-            "actorId",
-            "auditId",
-            "receiptId",
         };
 
         /// <summary>
@@ -279,9 +276,35 @@ namespace KoreNet.API.Messaging
 
         private static void ApplyEnvelopeProperties(ServiceBusMessage message, object payload)
         {
-            // Delegated to the shared implementation so every publish path in the fleet
-            // stamps the same PUB-05 audit envelope (correlationId/actorId/auditId/receiptId).
-            EventEnvelopeStamping.Apply(message, payload, "service:korenet-api");
+            string? correlationId = null;
+            string? causationId = null;
+
+            try
+            {
+                var element = payload is JsonElement je
+                    ? je
+                    : JsonSerializer.SerializeToElement(payload);
+
+                if (element.ValueKind == JsonValueKind.Object)
+                {
+                    if (element.TryGetProperty("correlationId", out var c) && c.ValueKind == JsonValueKind.String)
+                        correlationId = c.GetString();
+                    if (element.TryGetProperty("causationId", out var ca) && ca.ValueKind == JsonValueKind.String)
+                        causationId = ca.GetString();
+                }
+            }
+            catch
+            {
+                // fail open on envelope parse — still publish with generated correlationId
+            }
+
+            correlationId ??= Guid.NewGuid().ToString();
+            message.CorrelationId = correlationId;
+            message.ApplicationProperties["correlationId"] = correlationId;
+            message.ApplicationProperties["schemaVersion"] = "1.0";
+
+            if (!string.IsNullOrEmpty(causationId))
+                message.ApplicationProperties["causationId"] = causationId;
         }
 
         private static string NormalizeQueueName(string topic, string defaultQueueName)

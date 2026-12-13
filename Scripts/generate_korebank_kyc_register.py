@@ -2,10 +2,8 @@
 """Generate the KoreBank pre-spend KYC decision register from CRM screening data
 and, when supplied, certified KYC provider evidence.
 
-Read-only against CRM payroll (Azure SQL ``crm.crm_payroll_employees``): it
-issues a single SELECT inside a transaction that is always rolled back, never
-committed, and writes nothing back. The output feeds the banking-portal
-fail-closed pre-spend KYC
+Read-only against CRM payroll: it opens a READ ONLY transaction and writes
+nothing back. The output feeds the banking-portal fail-closed pre-spend KYC
 gate (services/banking-portal/employee_kyc.py) via the ``korebank-kyc-register``
 secret mounted at ``KOREBANK_KYC_REGISTER``.
 
@@ -43,6 +41,7 @@ import argparse
 import base64
 import json
 import os
+import re
 import subprocess
 import sys
 import uuid
@@ -50,11 +49,8 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(REPO_ROOT / "Scripts"))
 sys.path.insert(0, str(REPO_ROOT / "services" / "banking-portal"))
 
-from _sql_env import connect as sql_connect  # noqa: E402
-from _sql_env import try_sql_connection_string  # noqa: E402
 from employee_kyc import (  # noqa: E402
     ACCEPTED_IDENTITY_DOCUMENTS,
     KYC_STATES,
@@ -65,83 +61,49 @@ from employee_kyc import (  # noqa: E402
 PORTAL_EMAIL_DOMAIN = "@korenet.cloud"
 PENDING = "PENDING"
 
-# Fallback secret when no KORENET_SQL_CONNECTION_STRING (or sibling) is set.
-SQL_SECRET_NAMESPACE = "default"
-SQL_SECRET_NAME = "korenet-secrets"
-SQL_SECRET_KEY = "sql-connection-string"
-
 EMPLOYEE_QUERY = """
-    SELECT employee_id, full_name, LOWER(TRIM(email)) AS email, status,
+    SELECT employee_id, full_name, lower(btrim(email)) AS email, status,
            kyc_status, sanctions_status, pep_status, risk_rating,
            screened_at, screened_by,
-           CAST(CASE WHEN physical_address IS NOT NULL
-                          AND TRIM(physical_address) <> N''
-                     THEN 1 ELSE 0 END AS bit) AS has_residential_address,
+           (physical_address IS NOT NULL AND btrim(physical_address) <> '') AS has_residential_address,
            kore_id
-    FROM [crm].[crm_payroll_employees]
-    WHERE email IS NOT NULL AND LOWER(email) LIKE ?
+    FROM public.crm_payroll_employees
+    WHERE email IS NOT NULL AND lower(email) LIKE %s
 """
 
 
-def connection_string() -> str:
-    """Resolve the Azure SQL connection string without printing it."""
-    explicit = try_sql_connection_string()
+def connection_string(database: str) -> str:
+    """Resolve the Postgres connection string without printing it."""
+    explicit = (
+        os.getenv("KORENET_CRM_PG_CONNECTION_STRING", "").strip()
+        or os.getenv("CRM_DATABASE_URL", "").strip()
+        or os.getenv("KORENET_PG_CONNECTION_STRING", "").strip()
+    )
     if explicit:
-        return explicit
-    raw = subprocess.run(
-        [
-            "kubectl",
-            "--context",
-            os.getenv("KORENET_KUBE_CONTEXT", "akskoreneet"),
-            "-n",
-            SQL_SECRET_NAMESPACE,
-            "get",
-            "secret",
-            SQL_SECRET_NAME,
-            "-o",
-            f"jsonpath={{.data.{SQL_SECRET_KEY}}}",
-            "--request-timeout=60s",
-        ],
-        stdout=subprocess.PIPE,
-        check=True,
-    ).stdout.decode()
-    source = base64.b64decode(raw).decode().strip()
-    if not source:
-        raise RuntimeError(
-            f"FAIL-CLOSED: {SQL_SECRET_NAMESPACE}/{SQL_SECRET_NAME} has no "
-            f"{SQL_SECRET_KEY}; set KORENET_SQL_CONNECTION_STRING"
-        )
-    return source
+        source = explicit
+    else:
+        raw = subprocess.run(
+            ["kubectl", "--context", os.getenv("KORENET_KUBE_CONTEXT", "akskoreneet"),
+             "-n", "korenet-copilot", "get", "secret", "mcp-postgres-db",
+             "-o", "jsonpath={.data.POSTGRES_CONNECTION_STRING}", "--request-timeout=60s"],
+            stdout=subprocess.PIPE, check=True,
+        ).stdout.decode()
+        source = base64.b64decode(raw).decode()
+    return re.sub(r"/([A-Za-z0-9_\-]+)(\?|$)", f"/{database}\\2", source, count=1)
 
 
-def _as_utc(value):
-    """datetime2 columns hold UTC (were TIMESTAMPTZ); restore the offset."""
-    if isinstance(value, datetime) and value.tzinfo is None:
-        return value.replace(tzinfo=timezone.utc)
-    return value
+def fetch_employees(database: str) -> list[dict]:
+    import psycopg2  # deferred: script is importable without the driver
 
-
-def fetch_employees(database: str | None = None) -> list[dict]:
-    """Read portal-domain payroll rows. The transaction is never committed."""
-    conn = sql_connect(connection_string(), timeout=30, database=database)
+    conn = psycopg2.connect(connection_string(database))
     try:
-        cur = conn.cursor()
-        try:
+        conn.set_session(readonly=True)
+        with conn.cursor() as cur:
             cur.execute(EMPLOYEE_QUERY, (f"%{PORTAL_EMAIL_DOMAIN}",))
-            cols = [d[0] for d in cur.description]
-            return [
-                {col: _as_utc(value) for col, value in zip(cols, row)}
-                for row in cur.fetchall()
-            ]
-        finally:
-            cur.close()
+            cols = [d.name for d in cur.description]
+            return [dict(zip(cols, row)) for row in cur.fetchall()]
     finally:
-        try:
-            # READ ONLY: SQL Server has no session read-only mode, so the
-            # guarantee is a SELECT-only query plus rollback.
-            conn.rollback()
-        finally:
-            conn.close()
+        conn.close()
 
 
 def load_provider_evidence(path: Path) -> dict[str, dict]:
@@ -149,9 +111,7 @@ def load_provider_evidence(path: Path) -> dict[str, dict]:
     document = json.loads(path.read_text(encoding="utf-8"))
     entries = document.get("employees") if isinstance(document, dict) else None
     if not isinstance(entries, dict):
-        raise SystemExit(
-            "provider evidence must be a JSON object with an 'employees' map"
-        )
+        raise SystemExit("provider evidence must be a JSON object with an 'employees' map")
     out: dict[str, dict] = {}
     for key, value in entries.items():
         if isinstance(key, str) and isinstance(value, dict):
@@ -169,23 +129,12 @@ def _screening_checks(row: dict) -> list[dict]:
     separately from provider evidence only.
     """
     checks = [
-        {
-            "name": "sanctions_screening",
-            "required": True,
-            "result": (
-                "PASS" if row.get("sanctions_status") == "CLEAR" else "NOT_CHECKED"
-            ),
-        },
-        {
-            "name": "pep_screening",
-            "required": True,
-            "result": "PASS" if row.get("pep_status") == "CLEAR" else "NOT_CHECKED",
-        },
-        {
-            "name": "workforce_screening",
-            "required": True,
-            "result": "PASS" if row.get("kyc_status") == "VERIFIED" else "NOT_CHECKED",
-        },
+        {"name": "sanctions_screening", "required": True,
+         "result": "PASS" if row.get("sanctions_status") == "CLEAR" else "NOT_CHECKED"},
+        {"name": "pep_screening", "required": True,
+         "result": "PASS" if row.get("pep_status") == "CLEAR" else "NOT_CHECKED"},
+        {"name": "workforce_screening", "required": True,
+         "result": "PASS" if row.get("kyc_status") == "VERIFIED" else "NOT_CHECKED"},
     ]
     return checks
 
@@ -202,9 +151,7 @@ def build_record(row: dict, provider: dict | None, run_id: str) -> dict:
             "sanctionsStatus": row.get("sanctions_status"),
             "pepStatus": row.get("pep_status"),
             "riskRating": row.get("risk_rating"),
-            "screenedAt": (
-                row["screened_at"].isoformat() if row.get("screened_at") else None
-            ),
+            "screenedAt": row["screened_at"].isoformat() if row.get("screened_at") else None,
             "screenedBy": row.get("screened_by"),
             "residentialAddressOnFile": bool(row.get("has_residential_address")),
             "note": "Workforce screening context only; not a KYC provider decision.",
@@ -230,12 +177,8 @@ def _merge_provider_evidence(record: dict, evidence: dict) -> None:
     state = evidence.get("state")
     if isinstance(state, str) and state in KYC_STATES:
         record["state"] = state
-    for field in (
-        "kycVerificationId",
-        "verificationProvider",
-        "verificationReceipt",
-        "verifiedAtUtc",
-    ):
+    for field in ("kycVerificationId", "verificationProvider",
+                  "verificationReceipt", "verifiedAtUtc"):
         value = evidence.get(field)
         if isinstance(value, str) and value.strip():
             record[field] = value.strip()
@@ -261,35 +204,25 @@ def _merge_provider_evidence(record: dict, evidence: dict) -> None:
     if isinstance(checks, list):
         for item in checks:
             if isinstance(item, dict) and isinstance(item.get("name"), str):
-                record["additionalChecks"].append(
-                    {
-                        "name": item["name"].strip(),
-                        "required": bool(item.get("required", True)),
-                        "result": str(item.get("result", "NOT_CHECKED")),
-                    }
-                )
+                record["additionalChecks"].append({
+                    "name": item["name"].strip(),
+                    "required": bool(item.get("required", True)),
+                    "result": str(item.get("result", "NOT_CHECKED")),
+                })
 
 
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    parser.add_argument(
-        "--database",
-        default=None,
-        help="Override the connection string's database (default: as resolved).",
-    )
+    parser.add_argument("--database", default="korenet_crm")
     parser.add_argument("--output", required=True)
     parser.add_argument("--provider-evidence", default="")
-    parser.add_argument(
-        "--approved-by",
-        required=True,
-        help="Operator generating the register (audited).",
-    )
+    parser.add_argument("--approved-by", required=True,
+                        help="Operator generating the register (audited).")
     args = parser.parse_args()
 
     provider = (
         load_provider_evidence(Path(args.provider_evidence))
-        if args.provider_evidence
-        else {}
+        if args.provider_evidence else {}
     )
     run_id = str(uuid.uuid4())
     rows = fetch_employees(args.database)

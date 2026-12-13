@@ -175,7 +175,7 @@ if ($azOk) {
 Write-Head "D19 · KeyVaultSecretReadiness"
 
 $requiredSecrets = @(
-    'korenet-sql-connection','KORENET-JWT-SECRET','LICK-SIGNING-KEY-ID',
+    'KORENET-POSTGRES-URL','KORENET-JWT-SECRET','LICK-SIGNING-KEY-ID',
     'ServiceBusConnectionString','Azure-Blob-ConnectionString','ApplicationInsights-ConnectionString',
     'Redis-ConnectionString','MicrosoftGraph-ClientSecret','WISE-API-TOKEN','SWIFT-ABSA-API-KEY',
     'KORE-LICK-HMAC-KEY','JWT-API-KEY','FabricDb-ConnectionString','SENTINEL-BEARER'
@@ -331,29 +331,28 @@ if ($kOk) {
     Write-Skip "AKS deployment checks skipped (no kubectl)"
 }
 
-# ─── DOMAIN 17 — Azure SQL Readiness (via kubectl secrets probe) ──────────────
-# PostgreSQL is retired; the persistence surface is Azure SQL (FabricDb).
-Write-Head "D17 · AzureSqlReadiness"
+# ─── DOMAIN 17 — PostgreSQL Readiness (via kubectl secrets probe) ─────────────
+Write-Head "D17 · PostgreSqlReadiness"
 
 if ($kOk) {
-    $sqlSecret = kubectl get secret korenet-api-secrets -n $Namespace --ignore-not-found 2>&1
-    if ($LASTEXITCODE -eq 0 -and $sqlSecret -notmatch 'not found') {
-        # Verify SQL connection string key exists
-        $sqlKeys = kubectl get secret korenet-api-secrets -n $Namespace -o jsonpath="{.data}" 2>&1
-        if ($sqlKeys -match 'ConnectionStrings__FabricDb|FabricDb|KORENET_SQL|FabricSqlDb') {
-            Write-Pass "Azure SQL connection string key present in k8s secret"
-            Add-Check 'AzureSqlReadiness' 'sql_connection_string_in_secret' 'PASS' 'key present' $true
+    $pgSecret = kubectl get secret korenet-api-secrets -n $Namespace --ignore-not-found 2>&1
+    if ($LASTEXITCODE -eq 0 -and $pgSecret -notmatch 'not found') {
+        # Verify connection string key exists
+        $pgKeys = kubectl get secret korenet-api-secrets -n $Namespace -o jsonpath="{.data}" 2>&1
+        if ($pgKeys -match 'ConnectionStrings__FabricDb|FabricDb|postgres') {
+            Write-Pass "PostgreSQL connection string key present in k8s secret"
+            Add-Check 'PostgreSqlReadiness' 'pg_connection_string_in_secret' 'PASS' 'key present' $true
         } else {
-            Write-Warn "Azure SQL connection string key not found in korenet-api-secrets data"
-            Add-Check 'AzureSqlReadiness' 'sql_connection_string_in_secret' 'WARN' 'key not detected in secret data' $true
+            Write-Warn "PostgreSQL connection string key not found in korenet-api-secrets data"
+            Add-Check 'PostgreSqlReadiness' 'pg_connection_string_in_secret' 'WARN' 'key not detected in secret data' $true
         }
     } else {
         Write-Warn "k8s secret 'korenet-api-secrets' not found in ns $Namespace"
-        Add-Check 'AzureSqlReadiness' 'sql_secret_present' 'WARN' 'korenet-api-secrets not found' $true
+        Add-Check 'PostgreSqlReadiness' 'pg_secret_present' 'WARN' 'korenet-api-secrets not found' $true
     }
 } else {
-    Add-Check 'AzureSqlReadiness' 'all_sql_checks' 'SKIP' 'kubectl not available' $false
-    Write-Skip "Azure SQL checks skipped"
+    Add-Check 'PostgreSqlReadiness' 'all_pg_checks' 'SKIP' 'kubectl not available' $false
+    Write-Skip "PostgreSQL checks skipped"
 }
 
 # ─── DOMAIN 20 — Telemetry / Observability ────────────────────────────────────

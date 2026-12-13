@@ -54,7 +54,7 @@ namespace KoreNet.API.Services
             _welcomePackGenerator = welcomePackGenerator;
 
             var keyVaultUrl = "https://koreconfigsa.vault.azure.net/";
-            _secretClient = new SecretClient(new Uri(keyVaultUrl), global::Common.Fabric.Security.AzureCredentialFactory.Create());
+            _secretClient = new SecretClient(new Uri(keyVaultUrl), new DefaultAzureCredential());
         }
 
         public async Task<BofAVaultCreationResult> CreateBankOfAmericaVaultAsync(BofAVaultCreationRequest request)
