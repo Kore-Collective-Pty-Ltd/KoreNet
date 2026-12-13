@@ -1,0 +1,1242 @@
+{
+  "probe": "sa-infinity-readiness-v1",
+  "startedAt": "2026-12-13T08:43:35.779929+00:00",
+  "finishedAt": "2026-12-13T08:46:51.229154+00:00",
+  "namespace": "korenet",
+  "statusCounts": {
+    "INFINITY_READY": 0,
+    "INFINITY_DEGRADED": 18,
+    "INFINITY_BLOCKED": 0
+  },
+  "banksReady": 0,
+  "banksTotal": 18,
+  "evidenceNote": "serviceBusConnected signals are live-read from agent-node /readyz. Banks without an agent-node deployment have honestly unverified rail. All prefunding entries are owner-DECLARED until bank attestation.",
+  "results": [
+    {
+      "slug": "fnb",
+      "bic": "FIRNZAJJ",
+      "probe": {
+        "agent_node_deployment": "sn-bank-za-fnb",
+        "rail_probe": {
+          "signal": true,
+          "pod": "sn-bank-za-fnb-7bb7ccc78d-fg47q",
+          "source": "sn-bank-za-fnb /readyz live"
+        }
+      },
+      "evaluation": {
+        "status": "INFINITY_DEGRADED",
+        "ready": false,
+        "bank": "First National Bank",
+        "bic": "FIRNZAJJ",
+        "currency": "ZAR",
+        "engine": "PaymentInfinityFNBEngineR221",
+        "classification": "bank-infinity-engine",
+        "readiness_authority": "config-declared+live-verified",
+        "verification_pass_eligible": false,
+        "kore_id": "KORE-SA-INFINITY-PROBE-FNB",
+        "uetr": "",
+        "checks": [
+          {
+            "check_name": "liquidity_availability",
+            "passed": true,
+            "detail": "Liquidity pool declared: POOL-FIRNZAJJ (not live-verified)",
+            "timestamp": "2026-12-13T08:44:00.312359+00:00",
+            "evidence_class": "config-declared"
+          },
+          {
+            "check_name": "corridor_readiness",
+            "passed": true,
+            "detail": "Corridor pairing active: FIRNZAJJ_CORRIDOR",
+            "timestamp": "2026-12-13T08:44:00.312389+00:00",
+            "evidence_class": "config-declared"
+          },
+          {
+            "check_name": "rail_availability",
+            "passed": true,
+            "detail": "Agent-node connected on subscription fnb-ledger-sync",
+            "timestamp": "2026-12-13T08:44:00.312397+00:00",
+            "evidence_class": "live-verified"
+          },
+          {
+            "check_name": "nostro_sufficiency",
+            "passed": true,
+            "detail": "Nostro declared: NOSTRO-FNB-ZAR-001 (balance not live-verified)",
+            "timestamp": "2026-12-13T08:44:00.312403+00:00",
+            "evidence_class": "config-declared"
+          },
+          {
+            "check_name": "prefunding_status",
+            "passed": false,
+            "detail": "Prefunding DECLARED: PREFUND-ZAR-FNB-001 (bank-confirmed required)",
+            "timestamp": "2026-12-13T08:44:00.312409+00:00",
+            "evidence_class": "config-declared"
+          }
+        ],
+        "passed_count": 4,
+        "total_checks": 5,
+        "blocking": [
+          "prefunding_status"
+        ],
+        "timestamp": "2026-12-13T08:44:00.312432+00:00"
+      }
+    },
+    {
+      "slug": "standardbank",
+      "bic": "SBZAZAJJ",
+      "probe": {
+        "agent_node_deployment": "sn-bank-za-standardbank",
+        "rail_probe": {
+          "signal": true,
+          "pod": "sn-bank-za-standardbank-67fc97f6f4-prt64",
+          "source": "sn-bank-za-standardbank /readyz live"
+        }
+      },
+      "evaluation": {
+        "status": "INFINITY_DEGRADED",
+        "ready": false,
+        "bank": "Standard Bank of South Africa",
+        "bic": "SBZAZAJJ",
+        "currency": "ZAR",
+        "engine": "PaymentInfinityStandardBankEngineR221",
+        "classification": "bank-infinity-engine",
+        "readiness_authority": "config-declared+live-verified",
+        "verification_pass_eligible": false,
+        "kore_id": "KORE-SA-INFINITY-PROBE-STANDARDBANK",
+        "uetr": "",
+        "checks": [
+          {
+            "check_name": "liquidity_availability",
+            "passed": true,
+            "detail": "Liquidity pool declared: POOL-SBZAZAJJ (not live-verified)",
+            "timestamp": "2026-12-13T08:44:12.023553+00:00",
+            "evidence_class": "config-declared"
+          },
+          {
+            "check_name": "corridor_readiness",
+            "passed": true,
+            "detail": "Corridor pairing active: STANDBANK_ZAR_CORRIDOR",
+            "timestamp": "2026-12-13T08:44:12.023570+00:00",
+            "evidence_class": "config-declared"
+          },
+          {
+            "check_name": "rail_availability",
+            "passed": true,
+            "detail": "Agent-node connected on subscription standard-bank-ledger-sync",
+            "timestamp": "2026-12-13T08:44:12.023574+00:00",
+            "evidence_class": "live-verified"
+          },
+          {
+            "check_name": "nostro_sufficiency",
+            "passed": true,
+            "detail": "Nostro declared: NOSTRO-STD-ZAR-001 (balance not live-verified)",
+            "timestamp": "2026-12-13T08:44:12.023577+00:00",
+            "evidence_class": "config-declared"
+          },
+          {
+            "check_name": "prefunding_status",
+            "passed": false,
+            "detail": "Prefunding DECLARED: PREFUND-ZAR-STANDARD-001 (bank-confirmed required)",
+            "timestamp": "2026-12-13T08:44:12.023581+00:00",
+            "evidence_class": "config-declared"
+          }
+        ],
+        "passed_count": 4,
+        "total_checks": 5,
+        "blocking": [
+          "prefunding_status"
+        ],
+        "timestamp": "2026-12-13T08:44:12.023599+00:00"
+      }
+    },
+    {
+      "slug": "absa",
+      "bic": "ABSAZAJJ",
+      "probe": {
+        "agent_node_deployment": "sn-bank-za-absa",
+        "rail_probe": {
+          "signal": true,
+          "pod": "sn-bank-za-absa-75d9fbf666-jfkmq",
+          "source": "sn-bank-za-absa /readyz live"
+        }
+      },
+      "evaluation": {
+        "status": "INFINITY_DEGRADED",
+        "ready": false,
+        "bank": "Absa Bank Limited",
+        "bic": "ABSAZAJJ",
+        "currency": "ZAR",
+        "engine": "PaymentInfinityAbsaEngineR221",
+        "classification": "bank-infinity-engine",
+        "readiness_authority": "config-declared+live-verified",
+        "verification_pass_eligible": false,
+        "kore_id": "KORE-SA-INFINITY-PROBE-ABSA",
+        "uetr": "",
+        "checks": [
+          {
+            "check_name": "liquidity_availability",
+            "passed": true,
+            "detail": "Liquidity pool declared: POOL-ABSAZAJJ (not live-verified)",
+            "timestamp": "2026-12-13T08:44:21.991025+00:00",
+            "evidence_class": "config-declared"
+          },
+          {
+            "check_name": "corridor_readiness",
+            "passed": true,
+            "detail": "Corridor pairing active: ABSAZAJJ_CORRIDOR",
+            "timestamp": "2026-12-13T08:44:21.991053+00:00",
+            "evidence_class": "config-declared"
+          },
+          {
+            "check_name": "rail_availability",
+            "passed": true,
+            "detail": "Agent-node connected on subscription absa-ledger-sync",
+            "timestamp": "2026-12-13T08:44:21.991058+00:00",
+            "evidence_class": "live-verified"
+          },
+          {
+            "check_name": "nostro_sufficiency",
+            "passed": true,
+            "detail": "Nostro declared: NOSTRO-ABSA-ZAR-001 (balance not live-verified)",
+            "timestamp": "2026-12-13T08:44:21.991064+00:00",
+            "evidence_class": "config-declared"
+          },
+          {
+            "check_name": "prefunding_status",
+            "passed": false,
+            "detail": "Prefunding DECLARED: PREFUND-ZAR-ABSA-001 (bank-confirmed required)",
+            "timestamp": "2026-12-13T08:44:21.991069+00:00",
+            "evidence_class": "config-declared"
+          }
+        ],
+        "passed_count": 4,
+        "total_checks": 5,
+        "blocking": [
+          "prefunding_status"
+        ],
+        "timestamp": "2026-12-13T08:44:21.991090+00:00"
+      }
+    },
+    {
+      "slug": "nedbank",
+      "bic": "NEDSZAJJ",
+      "probe": {
+        "agent_node_deployment": "sn-bank-za-nedbank",
+        "rail_probe": {
+          "signal": true,
+          "pod": "sn-bank-za-nedbank-7f4766d49-gscdl",
+          "source": "sn-bank-za-nedbank /readyz live"
+        }
+      },
+      "evaluation": {
+        "status": "INFINITY_DEGRADED",
+        "ready": false,
+        "bank": "Nedbank Limited",
+        "bic": "NEDSZAJJ",
+        "currency": "ZAR",
+        "engine": "PaymentInfinityNedbankEngineR222",
+        "classification": "bank-infinity-engine",
+        "readiness_authority": "config-declared+live-verified",
+        "verification_pass_eligible": false,
+        "kore_id": "KORE-SA-INFINITY-PROBE-NEDBANK",
+        "uetr": "",
+        "checks": [
+          {
+            "check_name": "liquidity_availability",
+            "passed": true,
+            "detail": "Liquidity pool declared: POOL-NEDSZAJJ (not live-verified)",
+            "timestamp": "2026-12-13T08:44:35.434048+00:00",
+            "evidence_class": "config-declared"
+          },
+          {
+            "check_name": "corridor_readiness",
+            "passed": true,
+            "detail": "Corridor pairing active: NEDSZAJJ_CORRIDOR",
+            "timestamp": "2026-12-13T08:44:35.434073+00:00",
+            "evidence_class": "config-declared"
+          },
+          {
+            "check_name": "rail_availability",
+            "passed": true,
+            "detail": "Agent-node connected on subscription nedbank-ledger-sync",
+            "timestamp": "2026-12-13T08:44:35.434078+00:00",
+            "evidence_class": "live-verified"
+          },
+          {
+            "check_name": "nostro_sufficiency",
+            "passed": true,
+            "detail": "Nostro declared: NOSTRO-NED-ZAR-001 (balance not live-verified)",
+            "timestamp": "2026-12-13T08:44:35.434083+00:00",
+            "evidence_class": "config-declared"
+          },
+          {
+            "check_name": "prefunding_status",
+            "passed": false,
+            "detail": "Prefunding DECLARED: PREFUND-ZAR-NEDBANK-001 (bank-confirmed required)",
+            "timestamp": "2026-12-13T08:44:35.434089+00:00",
+            "evidence_class": "config-declared"
+          }
+        ],
+        "passed_count": 4,
+        "total_checks": 5,
+        "blocking": [
+          "prefunding_status"
+        ],
+        "timestamp": "2026-12-13T08:44:35.434108+00:00"
+      }
+    },
+    {
+      "slug": "investec",
+      "bic": "IVESZAJJ",
+      "probe": {
+        "agent_node_deployment": "sn-bank-za-investec",
+        "rail_probe": {
+          "signal": true,
+          "pod": "sn-bank-za-investec-59c865b5c4-kz2l4",
+          "source": "sn-bank-za-investec /readyz live"
+        }
+      },
+      "evaluation": {
+        "status": "INFINITY_DEGRADED",
+        "ready": false,
+        "bank": "Investec Bank Limited",
+        "bic": "IVESZAJJ",
+        "currency": "ZAR",
+        "engine": "PaymentInfinityInvestecEngineR222",
+        "classification": "bank-infinity-engine",
+        "readiness_authority": "config-declared+live-verified",
+        "verification_pass_eligible": false,
+        "kore_id": "KORE-SA-INFINITY-PROBE-INVESTEC",
+        "uetr": "",
+        "checks": [
+          {
+            "check_name": "liquidity_availability",
+            "passed": true,
+            "detail": "Liquidity pool declared: POOL-IVESZAJJ (not live-verified)",
+            "timestamp": "2026-12-13T08:44:45.380134+00:00",
+            "evidence_class": "config-declared"
+          },
+          {
+            "check_name": "corridor_readiness",
+            "passed": true,
+            "detail": "Corridor pairing active: IVESZAJJ_CORRIDOR",
+            "timestamp": "2026-12-13T08:44:45.380152+00:00",
+            "evidence_class": "config-declared"
+          },
+          {
+            "check_name": "rail_availability",
+            "passed": true,
+            "detail": "Agent-node connected on subscription investec-ledger-sync",
+            "timestamp": "2026-12-13T08:44:45.380156+00:00",
+            "evidence_class": "live-verified"
+          },
+          {
+            "check_name": "nostro_sufficiency",
+            "passed": true,
+            "detail": "Nostro declared: NOSTRO-INV-ZAR-001 (balance not live-verified)",
+            "timestamp": "2026-12-13T08:44:45.380159+00:00",
+            "evidence_class": "config-declared"
+          },
+          {
+            "check_name": "prefunding_status",
+            "passed": false,
+            "detail": "Prefunding DECLARED: PREFUND-ZAR-INVESTEC-001 (bank-confirmed required)",
+            "timestamp": "2026-12-13T08:44:45.380163+00:00",
+            "evidence_class": "config-declared"
+          }
+        ],
+        "passed_count": 4,
+        "total_checks": 5,
+        "blocking": [
+          "prefunding_status"
+        ],
+        "timestamp": "2026-12-13T08:44:45.380207+00:00"
+      }
+    },
+    {
+      "slug": "capitec",
+      "bic": "CABLZAJJ",
+      "probe": {
+        "agent_node_deployment": "sn-bank-za-capitec",
+        "rail_probe": {
+          "signal": true,
+          "pod": "sn-bank-za-capitec-646d8ffbfd-5msgt",
+          "source": "sn-bank-za-capitec /readyz live"
+        }
+      },
+      "evaluation": {
+        "status": "INFINITY_DEGRADED",
+        "ready": false,
+        "bank": "Capitec Bank Limited",
+        "bic": "CABLZAJJ",
+        "currency": "ZAR",
+        "engine": "PaymentInfinityCapitecEngineR222",
+        "classification": "bank-infinity-engine",
+        "readiness_authority": "config-declared+live-verified",
+        "verification_pass_eligible": false,
+        "kore_id": "KORE-SA-INFINITY-PROBE-CAPITEC",
+        "uetr": "",
+        "checks": [
+          {
+            "check_name": "liquidity_availability",
+            "passed": true,
+            "detail": "Liquidity pool declared: POOL-CAPITEC-RETAIL (not live-verified)",
+            "timestamp": "2026-12-13T08:45:03.192858+00:00",
+            "evidence_class": "config-declared"
+          },
+          {
+            "check_name": "corridor_readiness",
+            "passed": true,
+            "detail": "Corridor pairing active: CAPITEC_RETAIL_CORRIDOR",
+            "timestamp": "2026-12-13T08:45:03.192876+00:00",
+            "evidence_class": "config-declared"
+          },
+          {
+            "check_name": "rail_availability",
+            "passed": true,
+            "detail": "Agent-node connected on subscription capitec-ledger-sync",
+            "timestamp": "2026-12-13T08:45:03.192880+00:00",
+            "evidence_class": "live-verified"
+          },
+          {
+            "check_name": "nostro_sufficiency",
+            "passed": true,
+            "detail": "Nostro declared: NOSTRO-CAP-RETAIL-ZAR-001 (balance not live-verified)",
+            "timestamp": "2026-12-13T08:45:03.192883+00:00",
+            "evidence_class": "config-declared"
+          },
+          {
+            "check_name": "prefunding_status",
+            "passed": false,
+            "detail": "Prefunding DECLARED: PREFUND-ZAR-CAPITEC-001 (bank-confirmed required)",
+            "timestamp": "2026-12-13T08:45:03.192886+00:00",
+            "evidence_class": "config-declared"
+          }
+        ],
+        "passed_count": 4,
+        "total_checks": 5,
+        "blocking": [
+          "prefunding_status"
+        ],
+        "timestamp": "2026-12-13T08:45:03.192901+00:00"
+      }
+    },
+    {
+      "slug": "africanbank",
+      "bic": "AFRCZAJJ",
+      "probe": {
+        "agent_node_deployment": "sn-bank-za-africanbank",
+        "rail_probe": {
+          "signal": false,
+          "pod": "sn-bank-za-africanbank-64896857bc-b24zx",
+          "source": "sn-bank-za-africanbank /readyz live"
+        }
+      },
+      "evaluation": {
+        "status": "INFINITY_DEGRADED",
+        "ready": false,
+        "bank": "African Bank Limited",
+        "bic": "AFRCZAJJ",
+        "currency": "ZAR",
+        "engine": "PaymentInfinityAfricanBankEngineR224",
+        "classification": "bank-infinity-engine",
+        "readiness_authority": "config-declared+live-verified",
+        "verification_pass_eligible": false,
+        "kore_id": "KORE-SA-INFINITY-PROBE-AFRICANBANK",
+        "uetr": "",
+        "checks": [
+          {
+            "check_name": "liquidity_availability",
+            "passed": true,
+            "detail": "Liquidity pool declared: POOL-AFRCZAJJ (not live-verified)",
+            "timestamp": "2026-12-13T08:45:20.905415+00:00",
+            "evidence_class": "config-declared"
+          },
+          {
+            "check_name": "corridor_readiness",
+            "passed": false,
+            "detail": "Corridor entry is a stub pending onboarding",
+            "timestamp": "2026-12-13T08:45:20.905439+00:00",
+            "evidence_class": "config-declared"
+          },
+          {
+            "check_name": "rail_availability",
+            "passed": false,
+            "detail": "Agent-node reports serviceBusConnected:false",
+            "timestamp": "2026-12-13T08:45:20.905445+00:00",
+            "evidence_class": "live-verified"
+          },
+          {
+            "check_name": "nostro_sufficiency",
+            "passed": true,
+            "detail": "Nostro declared: NOSTRO-AFR-ZAR-001 (balance not live-verified)",
+            "timestamp": "2026-12-13T08:45:20.905451+00:00",
+            "evidence_class": "config-declared"
+          },
+          {
+            "check_name": "prefunding_status",
+            "passed": false,
+            "detail": "Prefunding DECLARED: PREFUND-ZAR-AFRICAN-001 (bank-confirmed required)",
+            "timestamp": "2026-12-13T08:45:20.905456+00:00",
+            "evidence_class": "config-declared"
+          }
+        ],
+        "passed_count": 2,
+        "total_checks": 5,
+        "blocking": [
+          "corridor_readiness",
+          "rail_availability",
+          "prefunding_status"
+        ],
+        "timestamp": "2026-12-13T08:45:20.905476+00:00"
+      }
+    },
+    {
+      "slug": "tymebank",
+      "bic": "CBZAZAJJ",
+      "probe": {
+        "agent_node_deployment": "sn-bank-za-tymebank",
+        "rail_probe": {
+          "signal": true,
+          "pod": "sn-bank-za-tymebank-555c494f9d-vcmmr",
+          "source": "sn-bank-za-tymebank /readyz live"
+        }
+      },
+      "evaluation": {
+        "status": "INFINITY_DEGRADED",
+        "ready": false,
+        "bank": "TymeBank Limited",
+        "bic": "CBZAZAJJ",
+        "currency": "ZAR",
+        "engine": "PaymentInfinityTymeBankEngineR223",
+        "classification": "bank-infinity-engine",
+        "readiness_authority": "config-declared+live-verified",
+        "verification_pass_eligible": false,
+        "kore_id": "KORE-SA-INFINITY-PROBE-TYMEBANK",
+        "uetr": "",
+        "checks": [
+          {
+            "check_name": "liquidity_availability",
+            "passed": true,
+            "detail": "Liquidity pool declared: POOL-CBZAZAJJ (not live-verified)",
+            "timestamp": "2026-12-13T08:45:32.652402+00:00",
+            "evidence_class": "config-declared"
+          },
+          {
+            "check_name": "corridor_readiness",
+            "passed": true,
+            "detail": "Corridor pairing active: CBZAZAJJ_CORRIDOR",
+            "timestamp": "2026-12-13T08:45:32.652421+00:00",
+            "evidence_class": "config-declared"
+          },
+          {
+            "check_name": "rail_availability",
+            "passed": true,
+            "detail": "Agent-node connected on subscription tymebank-ledger-sync",
+            "timestamp": "2026-12-13T08:45:32.652425+00:00",
+            "evidence_class": "live-verified"
+          },
+          {
+            "check_name": "nostro_sufficiency",
+            "passed": true,
+            "detail": "Nostro declared: NOSTRO-TYME-ZAR-001 (balance not live-verified)",
+            "timestamp": "2026-12-13T08:45:32.652429+00:00",
+            "evidence_class": "config-declared"
+          },
+          {
+            "check_name": "prefunding_status",
+            "passed": false,
+            "detail": "Prefunding DECLARED: PREFUND-ZAR-TYME-001 (bank-confirmed required)",
+            "timestamp": "2026-12-13T08:45:32.652432+00:00",
+            "evidence_class": "config-declared"
+          }
+        ],
+        "passed_count": 4,
+        "total_checks": 5,
+        "blocking": [
+          "prefunding_status"
+        ],
+        "timestamp": "2026-12-13T08:45:32.652447+00:00"
+      }
+    },
+    {
+      "slug": "discovery",
+      "bic": "DISCZAJJ",
+      "probe": {
+        "agent_node_deployment": null,
+        "rail_probe": {
+          "signal": null,
+          "reason": "no agent-node deployment for this bank; rail unverified"
+        }
+      },
+      "evaluation": {
+        "status": "INFINITY_DEGRADED",
+        "ready": false,
+        "bank": "Discovery Bank Limited",
+        "bic": "DISCZAJJ",
+        "currency": "ZAR",
+        "engine": "PaymentInfinityDiscoveryEngineR223",
+        "classification": "bank-infinity-engine",
+        "readiness_authority": "config-declared+live-verified",
+        "verification_pass_eligible": false,
+        "kore_id": "KORE-SA-INFINITY-PROBE-DISCOVERY",
+        "uetr": "",
+        "checks": [
+          {
+            "check_name": "liquidity_availability",
+            "passed": true,
+            "detail": "Liquidity pool declared: POOL-DISCZAJJ (not live-verified)",
+            "timestamp": "2026-12-13T08:45:32.744675+00:00",
+            "evidence_class": "config-declared"
+          },
+          {
+            "check_name": "corridor_readiness",
+            "passed": true,
+            "detail": "Corridor pairing active: DISCZAJJ_CORRIDOR",
+            "timestamp": "2026-12-13T08:45:32.744698+00:00",
+            "evidence_class": "config-declared"
+          },
+          {
+            "check_name": "rail_availability",
+            "passed": false,
+            "detail": "No live rail signal (subscription discovery-ledger-sync declared only)",
+            "timestamp": "2026-12-13T08:45:32.744705+00:00",
+            "evidence_class": "unverified"
+          },
+          {
+            "check_name": "nostro_sufficiency",
+            "passed": true,
+            "detail": "Nostro declared: NOSTRO-DISC-ZAR-001 (balance not live-verified)",
+            "timestamp": "2026-12-13T08:45:32.744710+00:00",
+            "evidence_class": "config-declared"
+          },
+          {
+            "check_name": "prefunding_status",
+            "passed": false,
+            "detail": "Prefunding DECLARED: PREFUND-ZAR-DISCOVERY-001 (bank-confirmed required)",
+            "timestamp": "2026-12-13T08:45:32.744716+00:00",
+            "evidence_class": "config-declared"
+          }
+        ],
+        "passed_count": 3,
+        "total_checks": 5,
+        "blocking": [
+          "rail_availability",
+          "prefunding_status"
+        ],
+        "timestamp": "2026-12-13T08:45:32.744736+00:00"
+      }
+    },
+    {
+      "slug": "bidvest",
+      "bic": "BIDVZAJJ",
+      "probe": {
+        "agent_node_deployment": "sn-bank-za-bidvest",
+        "rail_probe": {
+          "signal": true,
+          "pod": "sn-bank-za-bidvest-7bd66c669c-bd9tv",
+          "source": "sn-bank-za-bidvest /readyz live"
+        }
+      },
+      "evaluation": {
+        "status": "INFINITY_DEGRADED",
+        "ready": false,
+        "bank": "Bidvest Bank Limited",
+        "bic": "BIDVZAJJ",
+        "currency": "ZAR",
+        "engine": "PaymentInfinityBidvestEngineR224",
+        "classification": "bank-infinity-engine",
+        "readiness_authority": "config-declared+live-verified",
+        "verification_pass_eligible": false,
+        "kore_id": "KORE-SA-INFINITY-PROBE-BIDVEST",
+        "uetr": "",
+        "checks": [
+          {
+            "check_name": "liquidity_availability",
+            "passed": true,
+            "detail": "Liquidity pool declared: POOL-BIDVZAJJ (not live-verified)",
+            "timestamp": "2026-12-13T08:45:53.501835+00:00",
+            "evidence_class": "config-declared"
+          },
+          {
+            "check_name": "corridor_readiness",
+            "passed": true,
+            "detail": "Corridor pairing active: BIDVZAJJ_CORRIDOR",
+            "timestamp": "2026-12-13T08:45:53.501853+00:00",
+            "evidence_class": "config-declared"
+          },
+          {
+            "check_name": "rail_availability",
+            "passed": true,
+            "detail": "Agent-node connected on subscription bidvest-ledger-sync",
+            "timestamp": "2026-12-13T08:45:53.501856+00:00",
+            "evidence_class": "live-verified"
+          },
+          {
+            "check_name": "nostro_sufficiency",
+            "passed": true,
+            "detail": "Nostro declared: NOSTRO-BIDVEST-ZAR-001 (balance not live-verified)",
+            "timestamp": "2026-12-13T08:45:53.501860+00:00",
+            "evidence_class": "config-declared"
+          },
+          {
+            "check_name": "prefunding_status",
+            "passed": false,
+            "detail": "Prefunding DECLARED: PREFUND-ZAR-BIDVEST-001 (bank-confirmed required)",
+            "timestamp": "2026-12-13T08:45:53.501864+00:00",
+            "evidence_class": "config-declared"
+          }
+        ],
+        "passed_count": 4,
+        "total_checks": 5,
+        "blocking": [
+          "prefunding_status"
+        ],
+        "timestamp": "2026-12-13T08:45:53.501878+00:00"
+      }
+    },
+    {
+      "slug": "grindrod",
+      "bic": "GRIDZAJJ",
+      "probe": {
+        "agent_node_deployment": null,
+        "rail_probe": {
+          "signal": null,
+          "reason": "no agent-node deployment for this bank; rail unverified"
+        }
+      },
+      "evaluation": {
+        "status": "INFINITY_DEGRADED",
+        "ready": false,
+        "bank": "Grindrod Bank Limited",
+        "bic": "GRIDZAJJ",
+        "currency": "ZAR",
+        "engine": "PaymentInfinityGrindrodEngineR301",
+        "classification": "bank-infinity-engine",
+        "readiness_authority": "config-declared+live-verified",
+        "verification_pass_eligible": false,
+        "kore_id": "KORE-SA-INFINITY-PROBE-GRINDROD",
+        "uetr": "",
+        "checks": [
+          {
+            "check_name": "liquidity_availability",
+            "passed": true,
+            "detail": "Liquidity pool declared: POOL-GRIDZAJJ (not live-verified)",
+            "timestamp": "2026-12-13T08:45:53.591412+00:00",
+            "evidence_class": "config-declared"
+          },
+          {
+            "check_name": "corridor_readiness",
+            "passed": true,
+            "detail": "Corridor pairing active: GRIDZAJJ_CORRIDOR",
+            "timestamp": "2026-12-13T08:45:53.591430+00:00",
+            "evidence_class": "config-declared"
+          },
+          {
+            "check_name": "rail_availability",
+            "passed": false,
+            "detail": "No live rail signal (subscription grindrod-ledger-sync declared only)",
+            "timestamp": "2026-12-13T08:45:53.591434+00:00",
+            "evidence_class": "unverified"
+          },
+          {
+            "check_name": "nostro_sufficiency",
+            "passed": true,
+            "detail": "Nostro declared: NOSTRO-GRINDROD-ZAR-001 (balance not live-verified)",
+            "timestamp": "2026-12-13T08:45:53.591438+00:00",
+            "evidence_class": "config-declared"
+          },
+          {
+            "check_name": "prefunding_status",
+            "passed": false,
+            "detail": "Prefunding DECLARED: PREFUND-ZAR-GRINDROD-001 (bank-confirmed required)",
+            "timestamp": "2026-12-13T08:45:53.591442+00:00",
+            "evidence_class": "config-declared"
+          }
+        ],
+        "passed_count": 3,
+        "total_checks": 5,
+        "blocking": [
+          "rail_availability",
+          "prefunding_status"
+        ],
+        "timestamp": "2026-12-13T08:45:53.591457+00:00"
+      }
+    },
+    {
+      "slug": "sasfin",
+      "bic": "SASFZAJJ",
+      "probe": {
+        "agent_node_deployment": null,
+        "rail_probe": {
+          "signal": null,
+          "reason": "no agent-node deployment for this bank; rail unverified"
+        }
+      },
+      "evaluation": {
+        "status": "INFINITY_DEGRADED",
+        "ready": false,
+        "bank": "Sasfin Bank Limited",
+        "bic": "SASFZAJJ",
+        "currency": "ZAR",
+        "engine": "PaymentInfinitySasfinEngineR301",
+        "classification": "bank-infinity-engine",
+        "readiness_authority": "config-declared+live-verified",
+        "verification_pass_eligible": false,
+        "kore_id": "KORE-SA-INFINITY-PROBE-SASFIN",
+        "uetr": "",
+        "checks": [
+          {
+            "check_name": "liquidity_availability",
+            "passed": true,
+            "detail": "Liquidity pool declared: POOL-SASFZAJJ (not live-verified)",
+            "timestamp": "2026-12-13T08:45:53.687867+00:00",
+            "evidence_class": "config-declared"
+          },
+          {
+            "check_name": "corridor_readiness",
+            "passed": true,
+            "detail": "Corridor pairing active: SASFZAJJ_CORRIDOR",
+            "timestamp": "2026-12-13T08:45:53.687886+00:00",
+            "evidence_class": "config-declared"
+          },
+          {
+            "check_name": "rail_availability",
+            "passed": false,
+            "detail": "No live rail signal (subscription sasfin-ledger-sync declared only)",
+            "timestamp": "2026-12-13T08:45:53.687890+00:00",
+            "evidence_class": "unverified"
+          },
+          {
+            "check_name": "nostro_sufficiency",
+            "passed": true,
+            "detail": "Nostro declared: NOSTRO-SASFIN-ZAR-001 (balance not live-verified)",
+            "timestamp": "2026-12-13T08:45:53.687893+00:00",
+            "evidence_class": "config-declared"
+          },
+          {
+            "check_name": "prefunding_status",
+            "passed": false,
+            "detail": "Prefunding DECLARED: PREFUND-ZAR-SASFIN-001 (bank-confirmed required)",
+            "timestamp": "2026-12-13T08:45:53.687897+00:00",
+            "evidence_class": "config-declared"
+          }
+        ],
+        "passed_count": 3,
+        "total_checks": 5,
+        "blocking": [
+          "rail_availability",
+          "prefunding_status"
+        ],
+        "timestamp": "2026-12-13T08:45:53.687911+00:00"
+      }
+    },
+    {
+      "slug": "mercantile",
+      "bic": "LISAZAJJ",
+      "probe": {
+        "agent_node_deployment": "sn-bank-za-mercantile",
+        "rail_probe": {
+          "signal": true,
+          "pod": "sn-bank-za-mercantile-7b8b6d9f9-j5xh8",
+          "source": "sn-bank-za-mercantile /readyz live"
+        }
+      },
+      "evaluation": {
+        "status": "INFINITY_DEGRADED",
+        "ready": false,
+        "bank": "Mercantile Bank Limited",
+        "bic": "LISAZAJJ",
+        "currency": "ZAR",
+        "engine": "PaymentInfinityMercantileEngineR301",
+        "classification": "bank-infinity-engine",
+        "readiness_authority": "config-declared+live-verified",
+        "verification_pass_eligible": false,
+        "kore_id": "KORE-SA-INFINITY-PROBE-MERCANTILE",
+        "uetr": "",
+        "checks": [
+          {
+            "check_name": "liquidity_availability",
+            "passed": true,
+            "detail": "Liquidity pool declared: POOL-LISAZAJJ (not live-verified)",
+            "timestamp": "2026-12-13T08:46:05.986125+00:00",
+            "evidence_class": "config-declared"
+          },
+          {
+            "check_name": "corridor_readiness",
+            "passed": true,
+            "detail": "Corridor pairing active: LISAZAJJ_CORRIDOR",
+            "timestamp": "2026-12-13T08:46:05.986143+00:00",
+            "evidence_class": "config-declared"
+          },
+          {
+            "check_name": "rail_availability",
+            "passed": true,
+            "detail": "Agent-node connected on subscription mercantile-ledger-sync",
+            "timestamp": "2026-12-13T08:46:05.986147+00:00",
+            "evidence_class": "live-verified"
+          },
+          {
+            "check_name": "nostro_sufficiency",
+            "passed": true,
+            "detail": "Nostro declared: NOSTRO-MERCANTILE-ZAR-001 (balance not live-verified)",
+            "timestamp": "2026-12-13T08:46:05.986150+00:00",
+            "evidence_class": "config-declared"
+          },
+          {
+            "check_name": "prefunding_status",
+            "passed": false,
+            "detail": "Prefunding DECLARED: PREFUND-ZAR-MERCANTILE-001 (bank-confirmed required)",
+            "timestamp": "2026-12-13T08:46:05.986153+00:00",
+            "evidence_class": "config-declared"
+          }
+        ],
+        "passed_count": 4,
+        "total_checks": 5,
+        "blocking": [
+          "prefunding_status"
+        ],
+        "timestamp": "2026-12-13T08:46:05.986168+00:00"
+      }
+    },
+    {
+      "slug": "ubank",
+      "bic": "UBANZAJJ",
+      "probe": {
+        "agent_node_deployment": null,
+        "rail_probe": {
+          "signal": null,
+          "reason": "no agent-node deployment for this bank; rail unverified"
+        }
+      },
+      "evaluation": {
+        "status": "INFINITY_DEGRADED",
+        "ready": false,
+        "bank": "Ubank Limited",
+        "bic": "UBANZAJJ",
+        "currency": "ZAR",
+        "engine": "PaymentInfinityUbankEngineR301",
+        "classification": "bank-infinity-engine",
+        "readiness_authority": "config-declared+live-verified",
+        "verification_pass_eligible": false,
+        "kore_id": "KORE-SA-INFINITY-PROBE-UBANK",
+        "uetr": "",
+        "checks": [
+          {
+            "check_name": "liquidity_availability",
+            "passed": true,
+            "detail": "Liquidity pool declared: POOL-UBANZAJJ (not live-verified)",
+            "timestamp": "2026-12-13T08:46:06.085389+00:00",
+            "evidence_class": "config-declared"
+          },
+          {
+            "check_name": "corridor_readiness",
+            "passed": true,
+            "detail": "Corridor pairing active: UBANZAJJ_CORRIDOR",
+            "timestamp": "2026-12-13T08:46:06.085413+00:00",
+            "evidence_class": "config-declared"
+          },
+          {
+            "check_name": "rail_availability",
+            "passed": false,
+            "detail": "No live rail signal (subscription ubank-ledger-sync declared only)",
+            "timestamp": "2026-12-13T08:46:06.085418+00:00",
+            "evidence_class": "unverified"
+          },
+          {
+            "check_name": "nostro_sufficiency",
+            "passed": true,
+            "detail": "Nostro declared: NOSTRO-UBANK-ZAR-001 (balance not live-verified)",
+            "timestamp": "2026-12-13T08:46:06.085424+00:00",
+            "evidence_class": "config-declared"
+          },
+          {
+            "check_name": "prefunding_status",
+            "passed": false,
+            "detail": "Prefunding DECLARED: PREFUND-ZAR-UBANK-001 (bank-confirmed required)",
+            "timestamp": "2026-12-13T08:46:06.085429+00:00",
+            "evidence_class": "config-declared"
+          }
+        ],
+        "passed_count": 3,
+        "total_checks": 5,
+        "blocking": [
+          "rail_availability",
+          "prefunding_status"
+        ],
+        "timestamp": "2026-12-13T08:46:06.085449+00:00"
+      }
+    },
+    {
+      "slug": "eml-mutual",
+      "bic": "EMLMZAJJ",
+      "probe": {
+        "agent_node_deployment": null,
+        "rail_probe": {
+          "signal": null,
+          "reason": "no agent-node deployment for this bank; rail unverified"
+        }
+      },
+      "evaluation": {
+        "status": "INFINITY_DEGRADED",
+        "ready": false,
+        "bank": "Ithala SOC Ltd (EML Mutual)",
+        "bic": "EMLMZAJJ",
+        "currency": "ZAR",
+        "engine": "PaymentInfinityEMLEngineR302",
+        "classification": "bank-infinity-engine",
+        "readiness_authority": "config-declared+live-verified",
+        "verification_pass_eligible": false,
+        "kore_id": "KORE-SA-INFINITY-PROBE-EML-MUTUAL",
+        "uetr": "",
+        "checks": [
+          {
+            "check_name": "liquidity_availability",
+            "passed": true,
+            "detail": "Liquidity pool declared: POOL-EMLMZAJJ (not live-verified)",
+            "timestamp": "2026-12-13T08:46:06.194044+00:00",
+            "evidence_class": "config-declared"
+          },
+          {
+            "check_name": "corridor_readiness",
+            "passed": true,
+            "detail": "Corridor pairing active: EMLMZAJJ_CORRIDOR",
+            "timestamp": "2026-12-13T08:46:06.194069+00:00",
+            "evidence_class": "config-declared"
+          },
+          {
+            "check_name": "rail_availability",
+            "passed": false,
+            "detail": "No live rail signal (subscription eml-mutual-ledger-sync declared only)",
+            "timestamp": "2026-12-13T08:46:06.194075+00:00",
+            "evidence_class": "unverified"
+          },
+          {
+            "check_name": "nostro_sufficiency",
+            "passed": true,
+            "detail": "Nostro declared: NOSTRO-EML-ZAR-001 (balance not live-verified)",
+            "timestamp": "2026-12-13T08:46:06.194080+00:00",
+            "evidence_class": "config-declared"
+          },
+          {
+            "check_name": "prefunding_status",
+            "passed": false,
+            "detail": "Prefunding DECLARED: PREFUND-ZAR-EML-001 (bank-confirmed required)",
+            "timestamp": "2026-12-13T08:46:06.194085+00:00",
+            "evidence_class": "config-declared"
+          }
+        ],
+        "passed_count": 3,
+        "total_checks": 5,
+        "blocking": [
+          "rail_availability",
+          "prefunding_status"
+        ],
+        "timestamp": "2026-12-13T08:46:06.194105+00:00"
+      }
+    },
+    {
+      "slug": "ithala",
+      "bic": "ITHLZAJJ",
+      "probe": {
+        "agent_node_deployment": "sn-bank-za-ithala",
+        "rail_probe": {
+          "signal": true,
+          "pod": "sn-bank-za-ithala-d689668d4-2ljgs",
+          "source": "sn-bank-za-ithala /readyz live"
+        }
+      },
+      "evaluation": {
+        "status": "INFINITY_DEGRADED",
+        "ready": false,
+        "bank": "Ithala Development Finance Corporation",
+        "bic": "ITHLZAJJ",
+        "currency": "ZAR",
+        "engine": "PaymentInfinityIthalaEngineR302",
+        "classification": "bank-infinity-engine",
+        "readiness_authority": "config-declared+live-verified",
+        "verification_pass_eligible": false,
+        "kore_id": "KORE-SA-INFINITY-PROBE-ITHALA",
+        "uetr": "",
+        "checks": [
+          {
+            "check_name": "liquidity_availability",
+            "passed": true,
+            "detail": "Liquidity pool declared: POOL-ITHLZAJJ (not live-verified)",
+            "timestamp": "2026-12-13T08:46:16.669094+00:00",
+            "evidence_class": "config-declared"
+          },
+          {
+            "check_name": "corridor_readiness",
+            "passed": true,
+            "detail": "Corridor pairing active: ITHLZAJJ_CORRIDOR",
+            "timestamp": "2026-12-13T08:46:16.669119+00:00",
+            "evidence_class": "config-declared"
+          },
+          {
+            "check_name": "rail_availability",
+            "passed": true,
+            "detail": "Agent-node connected on subscription ithala-ledger-sync",
+            "timestamp": "2026-12-13T08:46:16.669124+00:00",
+            "evidence_class": "live-verified"
+          },
+          {
+            "check_name": "nostro_sufficiency",
+            "passed": true,
+            "detail": "Nostro declared: NOSTRO-ITHALA-ZAR-001 (balance not live-verified)",
+            "timestamp": "2026-12-13T08:46:16.669130+00:00",
+            "evidence_class": "config-declared"
+          },
+          {
+            "check_name": "prefunding_status",
+            "passed": false,
+            "detail": "Prefunding DECLARED: PREFUND-ZAR-ITHALA-001 (bank-confirmed required)",
+            "timestamp": "2026-12-13T08:46:16.669135+00:00",
+            "evidence_class": "config-declared"
+          }
+        ],
+        "passed_count": 4,
+        "total_checks": 5,
+        "blocking": [
+          "prefunding_status"
+        ],
+        "timestamp": "2026-12-13T08:46:16.669155+00:00"
+      }
+    },
+    {
+      "slug": "stanlib",
+      "bic": "SLIBZAJJ",
+      "probe": {
+        "agent_node_deployment": null,
+        "rail_probe": {
+          "signal": null,
+          "reason": "no agent-node deployment for this bank; rail unverified"
+        }
+      },
+      "evaluation": {
+        "status": "INFINITY_DEGRADED",
+        "ready": false,
+        "bank": "STANLIB",
+        "bic": "SLIBZAJJ",
+        "currency": "ZAR",
+        "engine": "PaymentInfinityStanlibEngineR302",
+        "classification": "bank-infinity-engine",
+        "readiness_authority": "config-declared+live-verified",
+        "verification_pass_eligible": false,
+        "kore_id": "KORE-SA-INFINITY-PROBE-STANLIB",
+        "uetr": "",
+        "checks": [
+          {
+            "check_name": "liquidity_availability",
+            "passed": true,
+            "detail": "Liquidity pool declared: POOL-SLIBZAJJ (not live-verified)",
+            "timestamp": "2026-12-13T08:46:16.777583+00:00",
+            "evidence_class": "config-declared"
+          },
+          {
+            "check_name": "corridor_readiness",
+            "passed": true,
+            "detail": "Corridor pairing active: SLIBZAJJ_CORRIDOR",
+            "timestamp": "2026-12-13T08:46:16.777607+00:00",
+            "evidence_class": "config-declared"
+          },
+          {
+            "check_name": "rail_availability",
+            "passed": false,
+            "detail": "No live rail signal (subscription stanlib-ledger-sync declared only)",
+            "timestamp": "2026-12-13T08:46:16.777613+00:00",
+            "evidence_class": "unverified"
+          },
+          {
+            "check_name": "nostro_sufficiency",
+            "passed": true,
+            "detail": "Nostro declared: NOSTRO-STANLIB-ZAR-001 (balance not live-verified)",
+            "timestamp": "2026-12-13T08:46:16.777619+00:00",
+            "evidence_class": "config-declared"
+          },
+          {
+            "check_name": "prefunding_status",
+            "passed": false,
+            "detail": "Prefunding DECLARED: PREFUND-ZAR-STANLIB-001 (bank-confirmed required)",
+            "timestamp": "2026-12-13T08:46:16.777624+00:00",
+            "evidence_class": "config-declared"
+          }
+        ],
+        "passed_count": 3,
+        "total_checks": 5,
+        "blocking": [
+          "rail_availability",
+          "prefunding_status"
+        ],
+        "timestamp": "2026-12-13T08:46:16.777644+00:00"
+      }
+    },
+    {
+      "slug": "rmb",
+      "bic": "FIRNZAJJ",
+      "probe": {
+        "agent_node_deployment": "sn-bank-za-rmb",
+        "rail_probe": {
+          "signal": true,
+          "pod": "sn-bank-za-rmb-6bbb8d4486-v8fl7",
+          "source": "sn-bank-za-rmb /readyz live"
+        }
+      },
+      "evaluation": {
+        "status": "INFINITY_DEGRADED",
+        "ready": false,
+        "bank": "Rand Merchant Bank",
+        "bic": "FIRNZAJJ",
+        "currency": "ZAR",
+        "engine": "PaymentInfinityRMBEngineR302",
+        "classification": "bank-infinity-engine",
+        "readiness_authority": "config-declared+live-verified",
+        "verification_pass_eligible": false,
+        "kore_id": "KORE-SA-INFINITY-PROBE-RMB",
+        "uetr": "",
+        "checks": [
+          {
+            "check_name": "liquidity_availability",
+            "passed": true,
+            "detail": "Liquidity pool declared: POOL-RMB-ZAR (not live-verified)",
+            "timestamp": "2026-12-13T08:46:51.228923+00:00",
+            "evidence_class": "config-declared"
+          },
+          {
+            "check_name": "corridor_readiness",
+            "passed": true,
+            "detail": "Corridor pairing active: RMB_ZAR_CORRIDOR",
+            "timestamp": "2026-12-13T08:46:51.228947+00:00",
+            "evidence_class": "config-declared"
+          },
+          {
+            "check_name": "rail_availability",
+            "passed": true,
+            "detail": "Agent-node connected on subscription rmb-ledger-sync",
+            "timestamp": "2026-12-13T08:46:51.228953+00:00",
+            "evidence_class": "live-verified"
+          },
+          {
+            "check_name": "nostro_sufficiency",
+            "passed": true,
+            "detail": "Nostro declared: NOSTRO-RMB-ZAR-001 (balance not live-verified)",
+            "timestamp": "2026-12-13T08:46:51.228959+00:00",
+            "evidence_class": "config-declared"
+          },
+          {
+            "check_name": "prefunding_status",
+            "passed": false,
+            "detail": "Prefunding DECLARED: PREFUND-ZAR-RMB-001 (bank-confirmed required)",
+            "timestamp": "2026-12-13T08:46:51.228964+00:00",
+            "evidence_class": "config-declared"
+          }
+        ],
+        "passed_count": 4,
+        "total_checks": 5,
+        "blocking": [
+          "prefunding_status"
+        ],
+        "timestamp": "2026-12-13T08:46:51.228985+00:00"
+      }
+    }
+  ]
+}
