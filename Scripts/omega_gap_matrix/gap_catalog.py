@@ -1525,7 +1525,7 @@ GAPS: list[dict] = [
 
         "severity": "P0",
 
-        "state": "OPEN",
+        "state": "PARTIAL",
 
         "claim": "17 of 25 files in docs/runbooks/registration/ are untracked, including the canonical boundary "
 
@@ -1539,7 +1539,13 @@ GAPS: list[dict] = [
 
             "AGENTS.md — references docs/runbooks/registration/korenet_agent_staff_file_location_and_boundary_packet.json",
 
-        ],
+        
+            "VERIFIED TRACKED 2026-12-13: docs/runbooks/registration/ now holds 46 tracked files on main "
+            "including the canonical boundary packet (7,480 bytes) plus QUORUM_REQUEST_*, "
+            "ATTESTATION_SIGN_REQUEST_* and registration records - the untracked claim is stale. "
+            "Remaining validation: runtime fail-closed behavior when governance cannot be resolved "
+            "(design property, not yet independently verified)",
+],
 
         "impact": "The evidence chain for authority decisions exists on one workstation. A fresh clone cannot see it, "
 
