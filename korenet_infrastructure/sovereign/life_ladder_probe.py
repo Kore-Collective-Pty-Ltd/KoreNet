@@ -13,11 +13,14 @@ LIFE_ALLOW_AMBER=true (audit-only mode).
 
 from __future__ import annotations
 
+import hashlib
+import hmac
 import json
 import logging
 import os
 import ssl
 import subprocess
+import time
 import urllib.error
 import urllib.request
 from dataclasses import asdict, dataclass, field
@@ -502,15 +505,34 @@ def _probe_finality(env: Dict[str, str]) -> LifeRungResult:
     if tls_meta.get("mtls_error"):
         findings.append(f"Governance mTLS: {tls_meta['mtls_error']}")
 
+    dry_run_body = b"{}"
+    dry_run_headers = {
+        "Content-Type": "application/json",
+        "X-Governance-Probe": probe_key,
+        "X-Correlation-Id": corr,
+    }
+    # The governance endpoint sits behind the ServiceCaller policy (LICK or
+    # ServiceAuth only — JWT/API keys are refused). Sign the dry-run body with
+    # the fleet LICK key so the probe is an authenticated service caller.
+    try:
+        lick_key = load_hmac_key_from_env(env)
+        lick_ts = str(int(time.time()))
+        canonical = "{}\n" + lick_ts
+        dry_run_headers["x-lick-agent"] = env.get("LIFE_LICK_AGENT", "life-ladder-probe")
+        dry_run_headers["x-lick-ts"] = lick_ts
+        dry_run_headers["x-lick-sig"] = hmac.new(
+            lick_key, canonical.encode("utf-8"), hashlib.sha256
+        ).hexdigest()
+        metrics["governance_lick_signed"] = True
+    except Exception as exc:
+        metrics["governance_lick_signed"] = False
+        findings.append(f"Governance LICK signing unavailable: {exc}")
+
     code, body, detail = _http_json(
         url,
         method="POST",
-        headers={
-            "Content-Type": "application/json",
-            "X-Governance-Probe": probe_key,
-            "X-Correlation-Id": corr,
-        },
-        body=b"{}",
+        headers=dry_run_headers,
+        body=dry_run_body,
         ssl_context=tls_ctx,
     )
     metrics["governance_http_code"] = code
