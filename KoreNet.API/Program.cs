@@ -232,8 +232,13 @@ static bool ShouldProxyBankDocumentationToFastApi(PathString path)
         || value.StartsWith("/api/bank-docs", StringComparison.OrdinalIgnoreCase)
         || (value.StartsWith("/api/payments/v1", StringComparison.OrdinalIgnoreCase)
             && !value.Contains("/initiate", StringComparison.OrdinalIgnoreCase))
-        || value.StartsWith("/api/swift/v1/messages", StringComparison.OrdinalIgnoreCase)
-        || value.StartsWith("/api/accounts/v1", StringComparison.OrdinalIgnoreCase);
+        || value.StartsWith("/api/swift/v1/messages", StringComparison.OrdinalIgnoreCase);
+    // NOTE: /api/accounts/v1 is deliberately NOT proxied here. This middleware runs
+    // before endpoint routing, so listing it shadowed every action on
+    // AccountDocumentationController (statement-extract, health) — the upstream
+    // FastAPI returned its own 404/401 and the .NET controller never executed.
+    // The controller now owns its routes; any /api/accounts/v1 path it does not
+    // implement still falls through to FastAPI via the YARP catch-all.
 }
 static async Task ForwardHttpToFastApiAsync(HttpContext context, string fastApiUpstream)
 {
