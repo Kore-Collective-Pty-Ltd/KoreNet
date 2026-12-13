@@ -1,6 +1,4 @@
 {
-  "manifestVersion": "1.0",
-  "revocationState": "Active",
   "pairingId": "BAP-SARBZAJP-KORE-ZA-001",
   "bankNodeId": "sarb",
   "edgeNodeId": "agent-sarb",

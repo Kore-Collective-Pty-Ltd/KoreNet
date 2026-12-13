@@ -7,7 +7,6 @@ metadata:
   annotations:
     argocd.argoproj.io/sync-options: Replace=true
 spec:
-  revisionHistoryLimit: {{ .Values.revisionHistoryLimit | default 2 }}
   {{- if not .Values.autoscaling.enabled }}
   replicas: {{ .Values.replicaCount }}
   {{- end }}
@@ -16,9 +15,6 @@ spec:
   template:
     metadata:
       labels: {{ include "monetary-v2-evidence.selectorLabels" . | nindent 8 }}
-        {{- if (.Values.workloadIdentity | default dict).enabled }}
-        azure.workload.identity/use: "true"
-        {{- end }}
     spec:
       serviceAccountName: {{ include "monetary-v2-evidence.serviceAccountName" . }}
       securityContext:
@@ -55,15 +51,21 @@ spec:
               secretKeyRef:
                 name: korenet-secrets
                 key: azure-servicebus-connection-string
-          {{- if (.Values.workloadIdentity | default dict).enabled }}
+          - name: AZURE_TENANT_ID
+            valueFrom:
+              secretKeyRef:
+                name: korenet-secrets
+                key: azure-tenant-id
           - name: AZURE_CLIENT_ID
-            value: {{ .Values.workloadIdentity.clientId | quote }}
-          {{- else }}
-          {{- end }}
-          {{- if (.Values.workloadIdentity | default dict).enabled }}
-          # Workload identity: DefaultAzureCredential must not see a client secret.
-          {{- else }}
-          {{- end }}
+            valueFrom:
+              secretKeyRef:
+                name: korenet-secrets
+                key: azure-client-id
+          - name: AZURE_CLIENT_SECRET
+            valueFrom:
+              secretKeyRef:
+                name: korenet-secrets
+                key: azure-client-secret
           - name: MicrosoftGraph__TenantId
             valueFrom:
               secretKeyRef:
@@ -89,6 +91,11 @@ spec:
               secretKeyRef:
                 name: korenet-secrets
                 key: database-connection-string
+          - name: POSTGRES_CONNECTION_STRING
+            valueFrom:
+              secretKeyRef:
+                name: korenet-secrets
+                key: postgres-connection-string
           - name: ENCRYPTION_KEY
             valueFrom:
               secretKeyRef:

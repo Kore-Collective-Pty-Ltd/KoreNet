@@ -29,6 +29,8 @@ public interface IStpStore
     Task RecordExternalReferenceAsync(string paymentId, string externalRef, CancellationToken ct);
 
     /// <summary>Settlement records written for a payment — used to prove single execution.</summary>
+    /// <summary>List paymentIds currently in a given state (reconciliation scan).</summary>
+    Task<IReadOnlyList<string>> ListByStateAsync(string state, int maxResults, CancellationToken ct);
     Task<IReadOnlyList<string>> GetSettlementRecordIdsAsync(string paymentId, CancellationToken ct);
     Task AddSettlementRecordIdAsync(string paymentId, string recordId, CancellationToken ct);
 }
@@ -125,6 +127,17 @@ public sealed class InMemoryStpStore : IStpStore
             r.UpdatedAtUtc = DateTimeOffset.UtcNow;
         }
         return Task.CompletedTask;
+    }
+
+    public Task<IReadOnlyList<string>> ListByStateAsync(string state, int maxResults, CancellationToken ct)
+    {
+        var ids = _byPaymentId.Values
+            .Where(r => string.Equals(r.State, state, StringComparison.Ordinal))
+            .OrderBy(r => r.UpdatedAtUtc)
+            .Take(maxResults)
+            .Select(r => r.Transfer.PaymentId)
+            .ToList();
+        return Task.FromResult<IReadOnlyList<string>>(ids);
     }
 
     public Task<IReadOnlyList<string>> GetSettlementRecordIdsAsync(string paymentId, CancellationToken ct)

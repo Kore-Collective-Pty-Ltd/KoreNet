@@ -10,9 +10,7 @@ from the individual checks: canonical only when every check is PASS.
 When every check passes and `anchorOnCanonical` + `execute` are set, the pack
 is recorded in `ledger.genesis_anchors` — the durable evidence registry. The
 insert is a compare-and-bind: it writes only fields the table actually has,
-parameterized, in a single transaction, and refuses (before the INSERT) when
-the table has a NOT NULL column with no default that the runbook has no
-evidenced value for.
+parameterized, in a single transaction.
 """
 import hashlib
 import json
@@ -30,22 +28,10 @@ REQUESTED_ACTION = "VERIFY_BLOCK07_CANONICAL"
 DISABLE_ENV = "RUNBOOK_DISABLE_BLOCK07_VERIFY"
 _HEX_HASH = re.compile(r"^0x[0-9a-fA-F]{64}$")
 
-# Azure SQL (PostgreSQL is retired). The catalogue is pinned so a connection
-# string naming any other database cannot silently redirect the anchor write.
-SQL_ENV_VAR = "KORENET_SQL_CONNECTION_STRING"
-DATABASE = "KoreNetProd"
-
 
 def fail(message: str) -> None:
     print(json.dumps({"status": "FAILED", "error": message}), file=sys.stderr)
     raise SystemExit(2)
-
-
-def connect_sql(raw: str):
-    """Open a transactional (autocommit off) Azure SQL connection."""
-    from Scripts._sql_env import connect
-
-    return connect(raw, autocommit=False, timeout=30, database=DATABASE)
 
 
 def _authority(value, label: str):
@@ -180,23 +166,15 @@ def main() -> None:
 
 
 def _write_anchor(parameters, envelope, result, target: Path):
-    from contextlib import closing
+    import psycopg2
 
-    from Scripts._sql_env import try_sql_connection_string
-
-    raw_connection = try_sql_connection_string(SQL_ENV_VAR)
+    raw_connection = os.environ.get("KORENET_PG_CONNECTION_STRING", "").strip()
     if not raw_connection:
-        fail(f"anchorOnCanonical requires {SQL_ENV_VAR}")
-    if re.match(r"(?i)^\s*postgres(ql)?://", raw_connection):
-        fail("connection string is not an Azure SQL connection string; PostgreSQL is retired")
+        fail("anchorOnCanonical requires KORENET_PG_CONNECTION_STRING")
 
     payload = envelope.get("evidence") or {}
     burn = payload.get("m1_burn") or {}
     fields = {
-        # Row key: a fresh UUID, exactly as the table's other writer binds it
-        # (Scripts/rb_eternal_seal_001.py _persist_seal). The column is a
-        # uniqueidentifier PK with no evidenced default.
-        "id": str(uuid.uuid4()),
         "anchor_id": str(uuid.uuid4()),
         "anchor_type": "block07-genesis",
         "anchor_hash": result.commitment,
@@ -205,12 +183,6 @@ def _write_anchor(parameters, envelope, result, target: Path):
         "blockchain_network": "korechain",
         "blockchain_block_number": payload.get("anchor_block"),
         "blockchain_tx_hash": burn.get("tx_hash"),
-        # The pack's LICK seal: HMAC-SHA256 that check B07-16 has verified (an
-        # anchor is only written when every check, B07-16 included, is PASS).
-        # The label is the one the table's other writer records for a LICK
-        # HMAC-SHA256 signature (rb_eternal_seal_001.py _persist_seal).
-        "signature": envelope.get("lick_signature_hex"),
-        "signature_algorithm": "LICK-HMAC-SHA256",
         "signer_public_key_hash": hashlib.sha256(
             json.dumps(
                 {
@@ -220,45 +192,37 @@ def _write_anchor(parameters, envelope, result, target: Path):
                 sort_keys=True,
             ).encode("utf-8")
         ).hexdigest(),
-        # datetime2 has no offset: bind the UTC instant as a naive UTC value.
-        "created_at": datetime.now(timezone.utc).replace(tzinfo=None),
+        "created_at": datetime.now(timezone.utc).isoformat(),
     }
 
-    # closing() releases the connection; the inner ``with connection`` commits on
-    # a clean exit and rolls back on any exception (single transaction).
-    with closing(connect_sql(raw_connection)) as connection, connection:
+    if raw_connection.startswith(("postgres://", "postgresql://")):
+        connection = psycopg2.connect(raw_connection)
+    else:
+        values = {}
+        for item in raw_connection.split(";"):
+            if "=" in item:
+                key, value = item.split("=", 1)
+                values[key.strip().lower().replace(" ", "")] = value.strip()
+        connection = psycopg2.connect(
+            host=values.get("host") or values.get("server"),
+            port=values.get("port", "5432"),
+            dbname=values.get("database"),
+            user=values.get("username") or values.get("userid") or values.get("user"),
+            password=values.get("password"),
+            sslmode="require",
+        )
+    with connection:
         with connection.cursor() as cursor:
             cursor.execute(
-                "SELECT COLUMN_NAME, IS_NULLABLE, "
-                "CASE WHEN COLUMN_DEFAULT IS NULL "
-                "AND COLUMNPROPERTY(OBJECT_ID(N'ledger.genesis_anchors'), COLUMN_NAME, 'IsIdentity') = 0 "
-                "AND COLUMNPROPERTY(OBJECT_ID(N'ledger.genesis_anchors'), COLUMN_NAME, 'IsComputed') = 0 "
-                "THEN 0 ELSE 1 END "
-                "FROM INFORMATION_SCHEMA.COLUMNS "
-                "WHERE TABLE_SCHEMA = 'ledger' AND TABLE_NAME = 'genesis_anchors'"
+                "SELECT column_name FROM information_schema.columns "
+                "WHERE table_schema = 'ledger' AND table_name = 'genesis_anchors'"
             )
-            catalogue = [tuple(row) for row in cursor.fetchall()]
-            available = {row[0] for row in catalogue}
+            available = {row[0] for row in cursor.fetchall()}
             bound = {k: v for k, v in fields.items() if k in available and v is not None}
             if not bound:
                 fail("ledger.genesis_anchors exposes none of the expected columns")
-            # NOT NULL columns the database cannot fill itself (no default,
-            # not identity/computed) and this runbook has no evidenced value
-            # for. Refuse before the INSERT rather than invent one or let the
-            # driver surface a raw constraint violation.
-            unbound_required = sorted(
-                name
-                for name, is_nullable, generated in catalogue
-                if str(is_nullable).upper() == "NO" and not generated and name not in bound
-            )
-            if unbound_required:
-                fail(
-                    "ledger.genesis_anchors requires values this runbook has no "
-                    "evidenced source for: " + ", ".join(unbound_required)
-                )
-            # Column names come only from the fixed ``fields`` keys above.
-            columns = ", ".join(f"[{c}]" for c in bound)
-            placeholders = ", ".join(["?"] * len(bound))
+            columns = ", ".join(f'"{c}"' for c in bound)
+            placeholders = ", ".join(["%s"] * len(bound))
             cursor.execute(
                 f'INSERT INTO ledger.genesis_anchors ({columns}) VALUES ({placeholders})',
                 list(bound.values()),

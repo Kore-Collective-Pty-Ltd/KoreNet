@@ -4,7 +4,6 @@ metadata:
   name: {{ include "cardcorrespondence.fullname" . }}
   labels: {{ include "cardcorrespondence.labels" . | nindent 4 }}
 spec:
-  revisionHistoryLimit: {{ .Values.revisionHistoryLimit | default 2 }}
   {{- if not .Values.autoscaling.enabled }}
   replicas: {{ .Values.replicaCount }}
   {{- end }}
@@ -26,7 +25,7 @@ spec:
           containerPort: 50051
           protocol: TCP
         env:
-          {{- $reservedEnv := dict "AZURE_CLIENT_ID" true "AZURE_CLIENT_SECRET" true "AZURE_TENANT_ID" true "AzureServiceBus__ConnectionString" true "ConnectionStrings__FabricDb" true "ConnectionStrings__FabricSqlDb" true "ConnectionStrings__KoreNetDb" true "KORENET_SQL_CONNECTION_STRING" true "ConnectionStrings__Redis" true "ConnectionStrings__ServiceBus" true "FABRIC_DB_PROVIDER" true "HMAC_KEY" true "JWT__SecretKey" true "KORE_DB_PROVIDER" true "SERVICEBUS_CONNECTION_STRING" true "VECTOR_ZULU_JWT_SECRET" true "VECTOR_ZULU_LICK_KEY" true}}
+          {{- $reservedEnv := dict "AZURE_CLIENT_ID" true "AZURE_CLIENT_SECRET" true "AZURE_TENANT_ID" true "AzureServiceBus__ConnectionString" true "ConnectionStrings__FabricDb" true "ConnectionStrings__FabricSqlDb" true "ConnectionStrings__KoreNetDb" true "KORENET_SQL_CONNECTION_STRING" true "ConnectionStrings__PostgresConnection" true "ConnectionStrings__Redis" true "ConnectionStrings__ServiceBus" true "FABRIC_DB_PROVIDER" true "HMAC_KEY" true "JWT__SecretKey" true "KORE_DB_PROVIDER" true "POSTGRES_CONNECTION_STRING" true "SERVICEBUS_CONNECTION_STRING" true "VECTOR_ZULU_JWT_SECRET" true "VECTOR_ZULU_LICK_KEY" true}}
           {{- range $item := .Values.env }}
           {{- if not (hasKey $reservedEnv $item.name) }}
           {{- toYaml (list $item) | nindent 10 }}
@@ -50,6 +49,9 @@ spec:
           - name: JWT__SecretKey
             valueFrom:
               secretKeyRef: { name: korenet-secrets, key: jwt-secret }
+          - name: ConnectionStrings__PostgresConnection
+            valueFrom:
+              secretKeyRef: { name: korenet-secrets, key: database-connection-string }
           - name: ConnectionStrings__FabricSqlDb
             valueFrom:
               secretKeyRef:
@@ -69,9 +71,15 @@ spec:
             value: sqlserver
           - name: FABRIC_DB_PROVIDER
             value: sqlserver
-          - name: ConnectionStrings__FabricDb
+          - name: POSTGRES_CONNECTION_STRING
             valueFrom:
               secretKeyRef: { name: korenet-secrets, key: database-connection-string }
+          - name: ConnectionStrings__FabricDb
+            valueFrom:
+              secretKeyRef: { name: korenet-postgres-conn, key: ConnectionStrings__FabricDb }
+          - name: KORENET_SQL_CONNECTION_STRING
+            valueFrom:
+              secretKeyRef: { name: korenet-sql-connection, key: KORENET_SQL_CONNECTION_STRING }
           - name: SentinelLedgerFinality__WorkersEnabled
             value: "false"
           - name: HMAC_KEY

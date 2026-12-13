@@ -162,7 +162,7 @@ describe('default app KoreNet API rollout adapter', () => {
     expect(source).toContain("'--dry-run=server'");
     expect(source).toContain('rollbackImage is not attested by a Ready target deployment pod');
     expect(source).toContain('http://korenet-api.default.svc.cluster.local:8080/health');
-    expect(source).toContain('https://api.korenet.cloud/api/health');
+    expect(source).toContain('https://api.korenet.cloud/health');
     expect(index).toContain('runbookId: DEFAULT_APP_KORENET_API_ROLLOUT_RUNBOOK_ID');
     expect(index).toContain('dispatchDefaultAppKoreNetApiRolloutRunbook');
   });

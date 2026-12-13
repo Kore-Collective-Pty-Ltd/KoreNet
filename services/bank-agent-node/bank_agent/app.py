@@ -87,10 +87,6 @@ class _State:
         self.rtn_early_acks_failed = 0
         # instructionId/endToEndId -> latest observed RTN class
         self.instructions: Dict[str, Dict[str, str]] = {}
-        # instruction keys already registered at universal-settlement
-        # (/rtn/transfers) this process lifetime — registration is
-        # idempotent server-side; the guard only avoids chatter
-        self.rtn_registered: set = set()
         # outbound blocking calls currently holding a worker thread
         self.forwards_in_flight = 0
         # holdId -> hold record. Node-side claims only; each is forwarded to
@@ -187,34 +183,6 @@ def _emit_rtn_evidence(
     if rtn.envelope_already_delivered(envelope):
         outcome["callback"] = "DUPLICATE"
         return outcome
-    # Registration-first: universal-settlement correlates evidence against
-    # its transfer store and fails closed on unknown transfers. Register the
-    # crossing idempotently before emitting evidence; a registration failure
-    # never blocks the evidence itself, but is surfaced in the outcome.
-    if instruction_key and instruction_key not in _state.rtn_registered:
-        registration = rtn.build_registration_payload(
-            envelope, cfg.bank_key, cfg.node_id, cid,
-            counterparty_bic="",
-        )
-        if registration is not None:
-            try:
-                reg_result = rtn.register_rtn_transfer(
-                    cfg.universal_settlement_url,
-                    cfg.rtn_registration_path,
-                    registration,
-                )
-                if reg_result["httpStatus"] in (200, 201, 202):
-                    _state.rtn_registered.add(instruction_key)
-                    outcome["registration"] = "REGISTERED"
-                else:
-                    outcome["registration"] = "REJECTED"
-                    outcome["registrationHttpStatus"] = reg_result["httpStatus"]
-            except Exception as exc:
-                outcome["registration"] = "FAILED"
-                outcome["registrationError"] = str(exc)[:200]
-                logger.warning(
-                    "rtn transfer registration failed cid=%s err=%s", cid, exc
-                )
     try:
         result = rtn.post_rtn_evidence(
             cfg.universal_settlement_url, cfg.rtn_evidence_path, envelope

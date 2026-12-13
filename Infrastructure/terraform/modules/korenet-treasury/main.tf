@@ -36,16 +36,16 @@ variable "aks_cluster_name" {
   default     = "akskoreneet"
 }
 
-variable "sql_server" {
-  description = "Azure SQL server host (PostgreSQL retired). Credentials come from korenet-secrets key sql-connection-string, never this ConfigMap."
+variable "postgres_host" {
+  description = "PostgreSQL server host"
   type        = string
-  default     = "korenet-sql-san-prod.database.windows.net"
+  default     = "korenetprog.postgres.database.azure.com"
 }
 
-variable "sql_database" {
-  description = "Azure SQL database name"
+variable "postgres_database" {
+  description = "PostgreSQL database name"
   type        = string
-  default     = "KoreNetProd"
+  default     = "korenet_fabric"
 }
 
 variable "cosmos_account_name" {
@@ -169,10 +169,10 @@ resource "kubernetes_config_map" "treasury_config" {
 
   data = {
     "ASPNETCORE_ENVIRONMENT"     = "Production"
-    "SQL_SERVER"                 = var.sql_server
-    "SQL_DATABASE"               = var.sql_database
-    "SQL_PORT"                   = "1433"
-    "SQL_ENCRYPT"                = "True"
+    "POSTGRES_HOST"              = var.postgres_host
+    "POSTGRES_DATABASE"          = var.postgres_database
+    "POSTGRES_PORT"              = "5432"
+    "POSTGRES_SSL_MODE"          = "Require"
     "REDIS_HOST"                 = var.redis_host
     "REDIS_PORT"                 = "6380"
     "REDIS_SSL"                  = "true"

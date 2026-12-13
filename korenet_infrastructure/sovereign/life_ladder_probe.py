@@ -13,11 +13,14 @@ LIFE_ALLOW_AMBER=true (audit-only mode).
 
 from __future__ import annotations
 
+import hashlib
+import hmac
 import json
 import logging
 import os
 import ssl
 import subprocess
+import time
 import urllib.error
 import urllib.request
 from dataclasses import asdict, dataclass, field
@@ -502,15 +505,34 @@ def _probe_finality(env: Dict[str, str]) -> LifeRungResult:
     if tls_meta.get("mtls_error"):
         findings.append(f"Governance mTLS: {tls_meta['mtls_error']}")
 
+    dry_run_body = b"{}"
+    dry_run_headers = {
+        "Content-Type": "application/json",
+        "X-Governance-Probe": probe_key,
+        "X-Correlation-Id": corr,
+    }
+    # The governance endpoint sits behind the ServiceCaller policy (LICK or
+    # ServiceAuth only — JWT/API keys are refused). Sign the dry-run body with
+    # the fleet LICK key so the probe is an authenticated service caller.
+    try:
+        lick_key = load_hmac_key_from_env(env)
+        lick_ts = str(int(time.time()))
+        canonical = "{}\n" + lick_ts
+        dry_run_headers["x-lick-agent"] = env.get("LIFE_LICK_AGENT", "life-ladder-probe")
+        dry_run_headers["x-lick-ts"] = lick_ts
+        dry_run_headers["x-lick-sig"] = hmac.new(
+            lick_key, canonical.encode("utf-8"), hashlib.sha256
+        ).hexdigest()
+        metrics["governance_lick_signed"] = True
+    except Exception as exc:
+        metrics["governance_lick_signed"] = False
+        findings.append(f"Governance LICK signing unavailable: {exc}")
+
     code, body, detail = _http_json(
         url,
         method="POST",
-        headers={
-            "Content-Type": "application/json",
-            "X-Governance-Probe": probe_key,
-            "X-Correlation-Id": corr,
-        },
-        body=b"{}",
+        headers=dry_run_headers,
+        body=dry_run_body,
         ssl_context=tls_ctx,
     )
     metrics["governance_http_code"] = code
@@ -536,6 +558,36 @@ def _probe_finality(env: Dict[str, str]) -> LifeRungResult:
                 governance_soft_fail = True
         if active == 0 and len(agents) > 0:
             findings.append(f"All {len(agents)} fleet agents inactive (no heartbeats)")
+
+        # Dual-plane liveness contract: the governance dry-run must carry both
+        # communication-plane health and fresh agent self-report evidence. The
+        # self-report ratio excludes roster-swept/proxied and unverified records;
+        # those prove observer activity, never agent liveness.
+        metrics["communication_plane_status"] = health.get("overallStatus")
+        metrics["communication_plane_fail_closed"] = health.get("failClosed")
+        liveness = body.get("liveness")
+        if isinstance(liveness, dict):
+            ratio = float(liveness.get("agentSelfReportRatio") or 0.0)
+            required = float(liveness.get("minimumSelfReportRatio") or 0.8)
+            fresh = int(liveness.get("freshAgentSelfReports") or 0)
+            registered = int(liveness.get("registeredAgentCount") or len(agents))
+            metrics["agent_self_report_ratio"] = ratio
+            metrics["agent_self_report_ratio_required"] = required
+            metrics["fleet_fresh_agent_self_reports"] = fresh
+            metrics["fleet_registered_agents"] = registered
+            metrics["fleet_roster_swept_heartbeats"] = liveness.get("rosterSweptCount")
+            metrics["fleet_unverified_heartbeats"] = liveness.get("unverifiedCount")
+            metrics["fleet_missing_heartbeats"] = liveness.get("missingHeartbeatCount")
+            if not liveness.get("selfReportRatioHealthy"):
+                findings.append(
+                    f"Fresh agent self-report ratio {ratio:.0%} below required {required:.0%}"
+                )
+        else:
+            metrics["agent_self_report_ratio"] = 0.0
+            metrics["agent_self_report_ratio_required"] = 0.8
+            metrics["dual_plane_liveness_evidence_present"] = False
+            findings.append("Dual-plane agent self-report evidence missing from governance dry-run")
+        metrics.setdefault("dual_plane_liveness_evidence_present", isinstance(liveness, dict))
 
     evidence_root = Path(evidence_dir(env))
     payroll_root = evidence_root / "emergency_payroll"
