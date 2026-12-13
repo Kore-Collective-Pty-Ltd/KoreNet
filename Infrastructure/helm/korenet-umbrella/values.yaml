@@ -145,7 +145,7 @@ deployment-orchestrator:
     fabricData: fabric-data.default.svc.cluster.local
     korenetApi: korenet-api.default.svc.cluster.local
     # Azure Service Bus - no in-cluster RabbitMQ
-    azureServiceBus: korenet-servicebus.servicebus.windows.net
+    azureServiceBus: korenet-sbus-alias.servicebus.windows.net
     # Azure Cache for Redis
     redisMaster: redis-korenet-cjyr25pvnbxgm.redis.cache.windows.net
     # Azure SQL
@@ -310,9 +310,9 @@ deployment-orchestrator:
     hooks: hooks.korenet.cloud
     elite: elite.korenet.cloud
   messageBus:
-    # Azure Service Bus - korenet-servicebus.servicebus.windows.net
+    # Azure Service Bus - korenet-sbus-alias.servicebus.windows.net
     type: azureServiceBus
-    connectionString: "Endpoint=sb://korenet-servicebus.servicebus.windows.net/;SharedAccessKeyName=RootManageSharedAccessKey"
+    connectionString: "Endpoint=sb://korenet-sbus-alias.servicebus.windows.net/;SharedAccessKeyName=RootManageSharedAccessKey"
     # Connection string sourced from Azure Key Vault: koreconfigsa/ServiceBus-ConnectionString
     namespace: korenet-servicebus
     # Legacy RabbitMQ disabled - using Azure Service Bus
@@ -1003,7 +1003,7 @@ azureSql:
   # Do not enable an in-cluster database release in this umbrella chart.
   enabled: false
 azureServiceBus:
-  # Azure Service Bus - korenet-servicebus.servicebus.windows.net
+  # Azure Service Bus - korenet-sbus-alias.servicebus.windows.net
   # Connection string sourced from Azure Key Vault: koreconfigsa/ServiceBus-ConnectionString
   enabled: true
   namespace: korenet-servicebus
@@ -1622,7 +1622,7 @@ sentinel-worker:
     httpPort: 8080
   sentinel:
     serviceBus:
-      namespace: "korenet-servicebus.servicebus.windows.net"
+      namespace: "korenet-sbus-alias.servicebus.windows.net"
       topicName: "sentinel-events"
       subscriptionName: "sentinel-worker"
     fabricGrpc:
@@ -1658,7 +1658,7 @@ sentinel-inbound-worker:
     httpPort: 8080
   sentinel:
     serviceBus:
-      namespace: "korenet-servicebus.servicebus.windows.net"
+      namespace: "korenet-sbus-alias.servicebus.windows.net"
       bankSignalsTopic: "bank.signals"
       txnTraceTopic: "korenet.txn.trace"
       subscriptionName: "sentinel.worker"
@@ -1802,7 +1802,7 @@ kma:
 
 # RabbitMQ disabled - migrated to Azure Service Bus
 # Connection string sourced from Azure Key Vault: koreconfigsa/ServiceBus-ConnectionString
-# Namespace: korenet-servicebus.servicebus.windows.net
+# Namespace: korenet-sbus-alias.servicebus.windows.net
 rabbitmq:
   enabled: false
 
@@ -1971,7 +1971,7 @@ international-receptors:
     webhookReceiverEnabled: true
     webhookReceiverPort: 8448
   serviceBus:
-    namespace: "korenet-servicebus.servicebus.windows.net"
+    namespace: "korenet-sbus-alias.servicebus.windows.net"
   fabricGrpc:
     endpoint: "fabric-data.korenet.svc:50051"
   ssi:
@@ -2292,7 +2292,7 @@ messaging:
   serviceBus:
     enabled: true
     namespace: korenet-servicebus
-    fqdn: korenet-servicebus.servicebus.windows.net
+    fqdn: korenet-sbus-alias.servicebus.windows.net
     topics:
       - ledger-events
       - sentinel-alerts
