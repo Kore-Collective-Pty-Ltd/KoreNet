@@ -19,7 +19,7 @@ PHYSICAL CARD DETAILS
 ================================================================================
 Card Type:      Visa Infinity Black - KoreOne Global Black Card World Elite
 Card Number:    4571526524425294
-CVV:            252
+CVV:            ***
 Expiry Date:    11/30
 Cardholder:     BRYAN WAYNE MAIDEN
 Status:         Ready for Collection
@@ -34,8 +34,8 @@ COLLECTION DETAILS:
 VIRTUAL CARD DETAILS
 ================================================================================
 Card Type:      Visa Infinity Black - KoreOne Global Black Card World Elite (Virtual)
-Card Number:    4571446253508705
-CVV:            542
+Card Number:    457144XXXXXX8705
+CVV:            ***
 Expiry Date:    11/30
 Cardholder:     BRYAN WAYNE MAIDEN
 Status:         Active

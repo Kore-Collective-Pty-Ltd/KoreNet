@@ -20,26 +20,64 @@ import sys
 from collections import Counter, defaultdict
 from pathlib import Path, PurePosixPath
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from gap_catalog import FAMILY_OWNERSHIP  # noqa: E402
+
 REPO = Path(__file__).resolve().parents[2]
 OUT = Path(__file__).resolve().parent / "discovery.json"
 
 # Directories that hold build output, evidence artifacts or vendored code rather
 # than first-party components.
 SKIP_DIR_NAMES = {
-    ".git", ".vs", ".vscode", ".idea", "node_modules", "__pycache__", "bin", "obj",
-    "dist", "build", "out", "venv", ".venv", "site-packages", ".pytest_cache",
-    "__blobstorage__", ".artifacts", "artifacts", "evidence", "evidence_archive",
-    "audit_packs", "deliverables", "Deliverables_Final", "Deliverables_Real",
-    "documentation_output", "forensic_packages", "kip_reports", "payment_pdfs",
-    "output_pdfs", "welcome-packs", "signed_transactions", "transfer_artifacts",
-    "payment_artifacts", "runbook_artifacts", "_publish", "_rollback", "_manifests",
-    "Quarantine", "archive", "kn-purge", ".tmp-nf", ".tmp_az_shim", ".az-utf8-shim",
+    ".git",
+    ".vs",
+    ".vscode",
+    ".idea",
+    "node_modules",
+    "__pycache__",
+    "bin",
+    "obj",
+    "dist",
+    "build",
+    "out",
+    "venv",
+    ".venv",
+    "site-packages",
+    ".pytest_cache",
+    "__blobstorage__",
+    ".artifacts",
+    "artifacts",
+    "evidence",
+    "evidence_archive",
+    "audit_packs",
+    "deliverables",
+    "Deliverables_Final",
+    "Deliverables_Real",
+    "documentation_output",
+    "forensic_packages",
+    "kip_reports",
+    "payment_pdfs",
+    "output_pdfs",
+    "welcome-packs",
+    "signed_transactions",
+    "transfer_artifacts",
+    "payment_artifacts",
+    "runbook_artifacts",
+    "_publish",
+    "_rollback",
+    "_manifests",
+    "Quarantine",
+    "archive",
+    "kn-purge",
+    ".tmp-nf",
+    ".tmp_az_shim",
+    ".az-utf8-shim",
 }
 
 SKIP_DIR_PATTERNS = [
-    re.compile(r"^_?\d{2,}[a-z_]*_\d{6,}$"),          # 100m_usdt_..._20251226
-    re.compile(r"_\d{8}_\d{6}$"),                      # foo_20260102_140138
-    re.compile(r"_\d{10}$"),                           # foo_1764769745
+    re.compile(r"^_?\d{2,}[a-z_]*_\d{6,}$"),  # 100m_usdt_..._20251226
+    re.compile(r"_\d{8}_\d{6}$"),  # foo_20260102_140138
+    re.compile(r"_\d{10}$"),  # foo_1764769745
     re.compile(r"^\.tmp"),
 ]
 
@@ -55,10 +93,20 @@ BUILD_MANIFESTS = {
 }
 
 SOURCE_EXT = {
-    ".cs": "csharp", ".ts": "typescript", ".tsx": "typescript", ".js": "javascript",
-    ".jsx": "javascript", ".py": "python", ".go": "go", ".java": "java",
-    ".kt": "kotlin", ".rs": "rust", ".sql": "sql", ".razor": "csharp",
-    ".sol": "solidity", ".proto": "protobuf",
+    ".cs": "csharp",
+    ".ts": "typescript",
+    ".tsx": "typescript",
+    ".js": "javascript",
+    ".jsx": "javascript",
+    ".py": "python",
+    ".go": "go",
+    ".java": "java",
+    ".kt": "kotlin",
+    ".rs": "rust",
+    ".sql": "sql",
+    ".razor": "csharp",
+    ".sol": "solidity",
+    ".proto": "protobuf",
 }
 
 TEST_HINTS = re.compile(r"(^|[._-])(tests?|spec)([._-]|$)", re.IGNORECASE)
@@ -70,24 +118,76 @@ TEST_HINTS = re.compile(r"(^|[._-])(tests?|spec)([._-]|$)", re.IGNORECASE)
 # --------------------------------------------------------------------------
 FAMILIES: list[tuple[str, str, list[str]]] = [
     ("F01", "KORE NATION CORE", ["korenation", "kore-nation", "korenation.genesis"]),
-    ("F02", "KORENET", ["korenet.api", "korenet.common", "korenet.platform", "korenet.shared", "korenet.connectivity", "korenet.topology", "korenet.config", "korenet.data"]),
-    ("F03", "KORECHAIN", ["korechain", "chaindeployment", "blockchainmonitor", "korechain.validators"]),
+    (
+        "F02",
+        "KORENET",
+        [
+            "korenet.api",
+            "korenet.common",
+            "korenet.platform",
+            "korenet.shared",
+            "korenet.connectivity",
+            "korenet.topology",
+            "korenet.config",
+            "korenet.data",
+        ],
+    ),
+    (
+        "F03",
+        "KORECHAIN",
+        ["korechain", "chaindeployment", "blockchainmonitor", "korechain.validators"],
+    ),
     ("F04", "KOREID", ["koreid", "koreid-portal", "koreidbanksettlement"]),
     ("F05", "KOREVAULT", ["korevault", "korevaultdao", "cardtokenvault", "vault"]),
     ("F06", "KOREROUTER", ["korerouter", "railsync", "messagingrail", "rails.module"]),
     ("F07", "KOREORACLE", ["koreoracle"]),
     ("F08", "KOREPULSE", ["korepulse"]),
     ("F09", "KOREVALUES", ["korevalues"]),
-    ("F10", "KOREPAY", ["korepay", "korepayx", "payblockx", "paylocksx", "paylockx", "korepaymentmirror"]),
-    ("F11", "KOREAUTH", ["korenet.auth", "quantumhandshake", "credentiallifecycle", "symbolic-login"]),
-    ("F12", "KOREGOVERNANCE", ["korenet.governance", "governancedashboard", "governance"]),
+    (
+        "F10",
+        "KOREPAY",
+        [
+            "korepay",
+            "korepayx",
+            "payblockx",
+            "paylocksx",
+            "paylockx",
+            "korepaymentmirror",
+        ],
+    ),
+    (
+        "F11",
+        "KOREAUTH",
+        ["korenet.auth", "quantumhandshake", "credentiallifecycle", "symbolic-login"],
+    ),
+    (
+        "F12",
+        "KOREGOVERNANCE",
+        ["korenet.governance", "governancedashboard", "governance"],
+    ),
     ("F13", "KORECOMPLIANCE", ["korecompliance", "compliance"]),
     ("F14", "KORESTANDARDS", ["koreiso20022", "koreiso", "iso20022"]),
     ("F15", "KOREPOLICY", ["policy", "toggle"]),
     ("F16", "KOREREPOSITORY", ["korerepository", "registries"]),
     ("F17", "KOREDEPOSITORY", ["koredepository", "depository"]),
-    ("F18", "KOREORCHESTRATOR", ["koreorchestrator", "koreorch", "deploymentorchestrator", "enterprise.orchestration", "celestialquantumorchestrator", "lifeorchestrator", "life.orchestrator"]),
-    ("F19", "KOREAI", ["koreai", "africanai", "azureaifoundry", "nvidiaaifoundry", "devinai"]),
+    (
+        "F18",
+        "KOREORCHESTRATOR",
+        [
+            "koreorchestrator",
+            "koreorch",
+            "deploymentorchestrator",
+            "enterprise.orchestration",
+            "celestialquantumorchestrator",
+            "lifeorchestrator",
+            "life.orchestrator",
+        ],
+    ),
+    (
+        "F19",
+        "KOREAI",
+        ["koreai", "africanai", "azureaifoundry", "nvidiaaifoundry", "devinai"],
+    ),
     ("F20", "SENTINEL", ["sentinel"]),
     ("F21", "KRPT", ["krpt"]),
     ("F22", "DQS", ["dqs"]),
@@ -112,63 +212,188 @@ FAMILIES: list[tuple[str, str, list[str]]] = [
     ("F41", "TOKENIZATION", ["tokenization", "tokenlaunch", "nft"]),
     ("F42", "MINTING", ["flashmint", "mint"]),
     ("F43", "BURN / RETIREMENT", ["burn", "retirement"]),
-    ("F44", "LIQUIDITY", ["liquidity", "exchangeliquidity", "liquiditycard", "flashloan"]),
+    (
+        "F44",
+        "LIQUIDITY",
+        ["liquidity", "exchangeliquidity", "liquiditycard", "flashloan"],
+    ),
     ("F45", "PRIVATE MARKETS", ["privatemarkets"]),
     ("F46", "PUBLIC MARKETS", ["publicmarkets", "koreexchange", "koredex"]),
     ("F47", "TRADING PAIRS", ["tradingpairs", "koretradex"]),
     ("F48", "SWAPPING", ["atomicswap", "swap"]),
     ("F49", "ARBITRAGE", ["arbitrage"]),
     ("F50", "ORACLES", ["oracle"]),
-    ("F51", "CROSS-CHAIN BRIDGES", ["korebridge", "universalbridges", "bridgedeployment", "bridge"]),
+    (
+        "F51",
+        "CROSS-CHAIN BRIDGES",
+        ["korebridge", "universalbridges", "bridgedeployment", "bridge"],
+    ),
     ("F52", "BLOCK07", ["block07", "genesisblock07", "genesis"]),
     ("F53", "LEDGER HYDRATION", ["hydration"]),
     ("F54", "LEDGER MERGE", ["ledgermerge", "ledger-merge"]),
-    ("F55", "LEDGER SYNCHRONIZATION", ["koreledger", "ledger.core", "ledgertruth", "ledger-truth", "ledger"]),
+    (
+        "F55",
+        "LEDGER SYNCHRONIZATION",
+        ["koreledger", "ledger.core", "ledgertruth", "ledger-truth", "ledger"],
+    ),
     ("F56", "RAILSYNC", ["railsync"]),
     ("F57", "UETR", ["uetr"]),
     ("F58", "UV VERIFICATION", ["verify.service", "verification"]),
-    ("F59", "BANK INTEGRATION", ["banking", "bankonboarding", "banks.module", "corebanking", "emiratesislamicbank", "jpm", "internationalreceptors", "bank"]),
-    ("F60", "PAYMENT RAILS", ["rtgsconnector", "swiftgateway", "koreswiftnet", "fastpass", "onofframp", "payment"]),
+    (
+        "F59",
+        "BANK INTEGRATION",
+        [
+            "banking",
+            "bankonboarding",
+            "banks.module",
+            "corebanking",
+            "emiratesislamicbank",
+            "jpm",
+            "internationalreceptors",
+            "bank",
+        ],
+    ),
+    (
+        "F60",
+        "PAYMENT RAILS",
+        [
+            "rtgsconnector",
+            "swiftgateway",
+            "koreswiftnet",
+            "fastpass",
+            "onofframp",
+            "payment",
+        ],
+    ),
     ("F61", "ISO 20022", ["iso20022", "koreiso20022"]),
     ("F62", "SWIFT CONNECTIVITY", ["swift", "koreswiftnet"]),
     ("F63", "CLEARING", ["settlementclearing", "clearing", "treasury_clearing"]),
-    ("F64", "SETTLEMENT", ["koresettlement", "settlement", "atomicsettlement", "sovereignescrow", "escrow", "paymentfinality"]),
+    (
+        "F64",
+        "SETTLEMENT",
+        [
+            "koresettlement",
+            "settlement",
+            "atomicsettlement",
+            "sovereignescrow",
+            "escrow",
+            "paymentfinality",
+        ],
+    ),
     ("F65", "RECONCILIATION", ["korereconcile", "reconcil", "paymentreconciliation"]),
     ("F66", "RESERVE MANAGEMENT", ["reserve", "nostromanagement"]),
     ("F67", "COLLATERAL", ["collateral"]),
     ("F68", "ASSET REGISTRY", ["assetregistry", "asset"]),
     ("F69", "SSI / VERIFIABLE CREDENTIALS", ["ssi", "verifiablecredential"]),
-    ("F70", "SECURITY", ["security", "koreguard", "koreaegis", "korequantum", "invisible"]),
+    (
+        "F70",
+        "SECURITY",
+        ["security", "koreguard", "koreaegis", "korequantum", "invisible"],
+    ),
     ("F71", "IDENTITY SECURITY", ["identity", "koreveritas", "korerecognition"]),
-    ("F72", "KEY MANAGEMENT", ["keyvault", "lick", "licksovereign", "sovereignenvelope", "koresafe"]),
+    (
+        "F72",
+        "KEY MANAGEMENT",
+        ["keyvault", "lick", "licksovereign", "sovereignenvelope", "koresafe"],
+    ),
     ("F73", "HSM", ["hsm", "signing-gateway"]),
-    ("F74", "POST-QUANTUM SECURITY", ["quantum", "korequantum", "satellitemesh", "quantumsovereign"]),
+    (
+        "F74",
+        "POST-QUANTUM SECURITY",
+        ["quantum", "korequantum", "satellitemesh", "quantumsovereign", "qsm"],
+    ),
     ("F75", "ZERO TRUST", ["zerotrust", "zero-trust", "mtls"]),
-    ("F76", "OBSERVABILITY", ["monitoring", "observability", "omniview", "prometheus", "metrics", "koreperformance"]),
+    (
+        "F76",
+        "OBSERVABILITY",
+        [
+            "monitoring",
+            "observability",
+            "omniview",
+            "prometheus",
+            "metrics",
+            "koreperformance",
+        ],
+    ),
     ("F77", "SRE", ["watchdog", "koredoctor", "autoheal", "selfheal", "hachiko"]),
     ("F78", "DISASTER RECOVERY", ["disaster", "backup", "deadmanswitch", "recovery"]),
     ("F79", "AI GOVERNANCE", ["agent", "agents", "personatraining", "copilot"]),
     ("F80", "B.R.Y.A.N.", ["bryan.module", "bryan"]),
     ("F81", "L.A.U.R.A.", ["laura", "alie.module"]),
     ("F82", "L.I.F.E.", ["life.orchestrator", "life", "genesys"]),
-    ("F83", "CIVILIZATION SERVICES", ["civilization", "koreone", "korenow", "korenext", "koremesh", "globalmesh"]),
-    ("F84", "GOVERNMENT / SOVEREIGN SERVICES", ["sovereign", "sovereignglobal", "gssc", "kcsa"]),
+    (
+        "F83",
+        "CIVILIZATION SERVICES",
+        ["civilization", "koreone", "korenow", "korenext", "koremesh", "globalmesh"],
+    ),
+    (
+        "F84",
+        "GOVERNMENT / SOVEREIGN SERVICES",
+        ["sovereign", "sovereignglobal", "gssc", "kcsa"],
+    ),
     ("F85", "INTERNATIONAL RELATIONS", ["international", "usa.module", "sahara"]),
     ("F86", "BANKING PARTNERS", ["binance", "okx", "kraken", "partner"]),
-    ("F87", "CENTRAL-BANK INTERFACES", ["centralbank", "sarb", "regulatorygateway", "gbcc"]),
+    (
+        "F87",
+        "CENTRAL-BANK INTERFACES",
+        ["centralbank", "sarb", "regulatorygateway", "gbcc"],
+    ),
     ("F88", "INSTITUTIONAL PARTNERS", ["institutional", "kesf"]),
-    ("F89", "DEVELOPER PLATFORM", ["sdk", "clients", "fleettoolsclient", "cli", "tools"]),
+    (
+        "F89",
+        "DEVELOPER PLATFORM",
+        ["sdk", "clients", "fleettoolsclient", "cli", "tools"],
+    ),
     ("F90", "API / SDK", ["api", "swagger", "openapi", "protos"]),
-    ("F91", "DATA PLATFORM", ["fabric", "microsoftfabric", "persistence", "vectormesh", "data"]),
-    ("F92", "EVENT PLATFORM", ["eventgrid", "eventbus", "servicebus", "signalr", "kafka", "controlplaneevents"]),
-    ("F93", "WORKFLOW PLATFORM", ["workflow", "logicapps", "bpm", "runbook", "koreapprovals"]),
-    ("F94", "ADMINISTRATION", ["adminportal", "admin", "portal", "dashboard", "user-portal"]),
+    (
+        "F91",
+        "DATA PLATFORM",
+        ["fabric", "microsoftfabric", "persistence", "vectormesh", "data"],
+    ),
+    (
+        "F92",
+        "EVENT PLATFORM",
+        [
+            "eventgrid",
+            "eventbus",
+            "servicebus",
+            "signalr",
+            "kafka",
+            "controlplaneevents",
+        ],
+    ),
+    (
+        "F93",
+        "WORKFLOW PLATFORM",
+        ["workflow", "logicapps", "bpm", "runbook", "koreapprovals"],
+    ),
+    (
+        "F94",
+        "ADMINISTRATION",
+        ["adminportal", "admin", "portal", "dashboard", "user-portal"],
+    ),
     ("F95", "REPORTING", ["reporting", "report", "kip", "koreaudit"]),
-    ("F96", "LEGAL / CONTRACT MANAGEMENT", ["legal", "contract", "smartcontract", "ucc", "jurist"]),
-    ("F97", "LICENSING / AUTHORITY REGISTRY", ["licens", "authority", "trusted-authorit"]),
+    (
+        "F96",
+        "LEGAL / CONTRACT MANAGEMENT",
+        ["legal", "contract", "smartcontract", "ucc", "jurist"],
+    ),
+    (
+        "F97",
+        "LICENSING / AUTHORITY REGISTRY",
+        ["licens", "authority", "trusted-authorit"],
+    ),
     ("F98", "RISK MANAGEMENT", ["risk", "quest", "inspectorgadget"]),
-    ("F99", "AML / CFT / SANCTIONS", ["aml", "sanctions", "kyc", "screening", "sniffsniff"]),
-    ("F100", "PROGRAMME GOVERNANCE", ["programme", "pmo", "kors", "koreops", "gbcc.transactionflow"]),
+    (
+        "F99",
+        "AML / CFT / SANCTIONS",
+        ["aml", "sanctions", "kyc", "screening", "sniffsniff"],
+    ),
+    (
+        "F100",
+        "PROGRAMME GOVERNANCE",
+        ["programme", "pmo", "kors", "koreops", "gbcc.transactionflow"],
+    ),
 ]
 
 FAMILY_NAME = {fid: name for fid, name, _ in FAMILIES}
@@ -220,7 +445,14 @@ def scan_component(root: Path) -> dict | None:
                 manifests["Chart.yaml"] += 1
             elif ext == ".csproj":
                 manifests["csproj"] += 1
-            elif fn in ("package.json", "pyproject.toml", "requirements.txt", "go.mod", "pom.xml", "build.gradle"):
+            elif fn in (
+                "package.json",
+                "pyproject.toml",
+                "requirements.txt",
+                "go.mod",
+                "pom.xml",
+                "build.gradle",
+            ):
                 manifests[fn] += 1
             elif low in ("readme.md", "readme.rst", "readme.txt"):
                 readme = True
@@ -229,7 +461,11 @@ def scan_component(root: Path) -> dict | None:
                 langs[SOURCE_EXT[ext]] += 1
                 if TEST_HINTS.search(fn) or "test" in Path(dirpath).name.lower():
                     test_files += 1
-            if ext in (".yaml", ".yml") and ("k8s" in dirpath.lower() or "kubernetes" in dirpath.lower() or "deploy" in dirpath.lower()):
+            if ext in (".yaml", ".yml") and (
+                "k8s" in dirpath.lower()
+                or "kubernetes" in dirpath.lower()
+                or "deploy" in dirpath.lower()
+            ):
                 k8s_yaml += 1
 
     if not manifests and dockerfiles == 0 and src_files < 3:
@@ -257,7 +493,8 @@ def tracked_dirs() -> set[str]:
     """
     out = subprocess.run(
         ["git", "-C", str(REPO), "ls-files", "-z"],
-        capture_output=True, check=True,
+        capture_output=True,
+        check=True,
     ).stdout.decode("utf-8", errors="replace")
 
     dirs: set[str] = set()
@@ -279,10 +516,25 @@ def candidate_dirs() -> list[Path]:
 
     roots: list[Path] = []
     for entry in sorted(REPO.iterdir()):
-        if entry.is_dir() and not should_skip(entry.name) and not entry.name.startswith("."):
+        if (
+            entry.is_dir()
+            and not should_skip(entry.name)
+            and not entry.name.startswith(".")
+        ):
             if is_tracked(entry):
                 roots.append(entry)
-    for container in ("services", "Tools", "tools", "apps", "portals", "src", "modules", "charts", "clients", "cmd"):
+    for container in (
+        "services",
+        "Tools",
+        "tools",
+        "apps",
+        "portals",
+        "src",
+        "modules",
+        "charts",
+        "clients",
+        "cmd",
+    ):
         base = REPO / container
         if not base.is_dir():
             continue
@@ -308,16 +560,26 @@ def load_text(path: Path) -> str:
 
 def build_reference_index() -> tuple[str, str, str]:
     """Concatenated CI, Helm and k8s text used for reference lookups."""
+
     def concat(paths: list[Path]) -> str:
         return "\n".join(load_text(p) for p in paths)
 
-    wf = list((REPO / ".github" / "workflows").glob("*.y*ml")) if (REPO / ".github" / "workflows").is_dir() else []
+    wf = (
+        list((REPO / ".github" / "workflows").glob("*.y*ml"))
+        if (REPO / ".github" / "workflows").is_dir()
+        else []
+    )
     helm: list[Path] = []
     for base in (REPO / "helm", REPO / "Infrastructure" / "helm", REPO / "charts"):
         if base.is_dir():
             helm.extend(p for p in base.rglob("*.y*ml") if p.stat().st_size < 400_000)
     k8s: list[Path] = []
-    for base in (REPO / "k8s", REPO / "Infrastructure" / "k8s", REPO / "deploy", REPO / "manifests"):
+    for base in (
+        REPO / "k8s",
+        REPO / "Infrastructure" / "k8s",
+        REPO / "deploy",
+        REPO / "manifests",
+    ):
         if base.is_dir():
             k8s.extend(p for p in base.rglob("*.y*ml") if p.stat().st_size < 400_000)
     return concat(wf).lower(), concat(helm).lower(), concat(k8s).lower()
@@ -354,11 +616,23 @@ def main() -> int:
         if not fams:
             fams = ["F02"]  # unclassified first-party code sits with the KORENET core
 
-        primary_lang = max(ev["languages"], key=ev["languages"].get) if ev["languages"] else "none"
+        primary_lang = (
+            max(ev["languages"], key=ev["languages"].get) if ev["languages"] else "none"
+        )
         is_test_project = bool(TEST_HINTS.search(root.name)) and ev["sourceFiles"] > 0
 
-        has_tests = ev["testFiles"] > 0 or (REPO / f"{root.name}.Tests").is_dir() or (root / "tests").is_dir()
-        deployable = ev["dockerfiles"] > 0 or ev["helmChart"] or in_helm or in_k8s or ev["k8sManifests"] > 0
+        has_tests = (
+            ev["testFiles"] > 0
+            or (REPO / f"{root.name}.Tests").is_dir()
+            or (root / "tests").is_dir()
+        )
+        deployable = (
+            ev["dockerfiles"] > 0
+            or ev["helmChart"]
+            or in_helm
+            or in_k8s
+            or ev["k8sManifests"] > 0
+        )
 
         if is_test_project:
             status = "TEST_ONLY"
@@ -407,8 +681,10 @@ def main() -> int:
         # Only a component that carries source can compete for an identity. A
         # source-less directory holding just a Dockerfile or a chart is the
         # packaging for a module, named after it deliberately, not a rival
-        # implementation of it.
-        if ev["sourceFiles"] > 0:
+        # implementation of it. A directory whose only source files are tests
+        # (e.g. charts/*/tests/test_*_smoke.py) is likewise packaging evidence,
+        # not an implementation — it must not mint a competing identity.
+        if ev["sourceFiles"] > ev["testFiles"]:
             name_index[canonical].append(rel)
 
     components.sort(key=lambda c: (c["primaryFamily"], c["componentName"].lower()))
@@ -420,13 +696,17 @@ def main() -> int:
     dup_paths = {p for paths in dupes.values() for p in paths}
     for c in components:
         if c["path"] in dup_paths and c["status"] != "TEST_ONLY":
-            c["duplicateOf"] = sorted(p for p in dupes[re.sub(r"[^a-z0-9]+", "", c["componentName"].lower())] if p != c["path"])
+            c["duplicateOf"] = sorted(
+                p
+                for p in dupes[re.sub(r"[^a-z0-9]+", "", c["componentName"].lower())]
+                if p != c["path"]
+            )
             c["status"] = "DUPLICATE"
 
     family_rollup: dict[str, dict] = {}
     for fid, fname, _ in FAMILIES:
         members = [c for c in components if fid in c["families"]]
-        family_rollup[fid] = {
+        rollup = {
             "familyId": fid,
             "familyName": fname,
             "componentCount": len(members),
@@ -437,6 +717,20 @@ def main() -> int:
             "sourceFiles": sum(c["sourceFiles"] for c in members),
             "statusCounts": dict(Counter(c["status"] for c in members)),
         }
+        # Curated ownership decisions (G-P2-001): for families the path-keyword
+        # rule cannot see, gap_catalog.FAMILY_OWNERSHIP records whether the capability
+        # has a de-facto owner or intentionally stays embedded. This is a
+        # decision record only — it does not change componentCount.
+        decision = FAMILY_OWNERSHIP.get(fid)
+        if decision:
+            rollup["ownershipDecision"] = {
+                "decision": decision["decision"],
+                "implementingComponents": decision["implementingComponents"],
+                "rationale": decision["rationale"],
+                "evidence": decision["evidence"],
+                "gap": decision["gap"],
+            }
+        family_rollup[fid] = rollup
 
     payload = {
         "repository": REPO.name,

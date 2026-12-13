@@ -4,7 +4,7 @@ metadata:
   name: korevault-integration-config
   namespace: korenet-umbrella
 data:
-  ETH_PROVIDER: "https://mainnet.infura.io/v3/9aa3d95b3bc440fa88ea12eaa4456161"
+  ETH_PROVIDER: "https://mainnet.infura.io/v3/<redacted:rotate>"
   BNB_PROVIDER: "https://bsc-dataseed1.binance.org/"
   BTC_PROVIDER: "https://blockstream.info/api"
 
@@ -34,7 +34,7 @@ metadata:
   namespace: korenet-umbrella
 type: Opaque
 stringData:
-  INFURA_PROJECT_ID: "9aa3d95b3bc440fa88ea12eaa4456161"
+  INFURA_PROJECT_ID: "<redacted:rotate>"
   INFURA_PROJECT_SECRET: ""
 
   AZURE_EVENTGRID_KEY: ""

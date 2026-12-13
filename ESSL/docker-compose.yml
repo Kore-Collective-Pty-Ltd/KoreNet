@@ -7,11 +7,9 @@ x-common-env: &common-env
   JWT_SECRET: ${JWT_SECRET}
   JWT_ALGORITHM: HS256
   JWT_EXPIRY_MINUTES: "60"
-  POSTGRES_HOST: postgres
-  POSTGRES_PORT: "5432"
-  POSTGRES_USER: ${POSTGRES_USER:-essl}
-  POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
-  POSTGRES_DB: ${POSTGRES_DB:-essl}
+  # Azure SQL (PostgreSQL is retired). Required (services fail closed when unset) - set in .env (see .env.example);
+  # for local dev point it at the sqlserver service below.
+  KORENET_SQL_CONNECTION_STRING: ${KORENET_SQL_CONNECTION_STRING}
   NEO4J_URI: bolt://neo4j:7687
   NEO4J_USER: ${NEO4J_USER:-neo4j}
   NEO4J_PASSWORD: ${NEO4J_PASSWORD}
@@ -39,8 +37,8 @@ x-python-service: &python-service
     context: .
     dockerfile: services/api-gateway/Dockerfile
   depends_on:
-    postgres:
-      condition: service_healthy
+    sqlserver-init:
+      condition: service_completed_successfully
     redis:
       condition: service_healthy
     neo4j:
@@ -50,21 +48,38 @@ x-python-service: &python-service
 
 services:
   # --- Infrastructure ---
-  postgres:
-    image: postgres:16-alpine
+  # Local-dev stand-in for Azure SQL (PostgreSQL is retired).
+  sqlserver:
+    image: mcr.microsoft.com/mssql/server:2022-latest
     environment:
-      POSTGRES_USER: ${POSTGRES_USER:-essl}
-      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
-      POSTGRES_DB: ${POSTGRES_DB:-essl}
+      ACCEPT_EULA: "Y"
+      MSSQL_SA_PASSWORD: ${MSSQL_SA_PASSWORD}
     ports:
-      - "5432:5432"
+      - "1433:1433"
     volumes:
-      - pgdata:/var/lib/postgresql/data
+      - mssqldata:/var/opt/mssql
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U essl"]
-      interval: 5s
+      test:
+        - CMD-SHELL
+        - /opt/mssql-tools18/bin/sqlcmd -S localhost -U sa -P "$$MSSQL_SA_PASSWORD" -C -Q "SELECT 1" || exit 1
+      interval: 10s
       timeout: 5s
-      retries: 5
+      retries: 10
+      start_period: 20s
+
+  # One-shot: create the essl database (idempotent) once SQL Server is healthy.
+  sqlserver-init:
+    image: mcr.microsoft.com/mssql/server:2022-latest
+    environment:
+      MSSQL_SA_PASSWORD: ${MSSQL_SA_PASSWORD}
+    entrypoint:
+      - /bin/sh
+      - -c
+      - /opt/mssql-tools18/bin/sqlcmd -S sqlserver -U sa -P "$$MSSQL_SA_PASSWORD" -C -b -Q "IF DB_ID(N'essl') IS NULL CREATE DATABASE [essl];"
+    depends_on:
+      sqlserver:
+        condition: service_healthy
+    restart: "no"
 
   neo4j:
     image: neo4j:5-community
@@ -144,8 +159,8 @@ services:
     ports:
       - "8000:8000"
     depends_on:
-      postgres:
-        condition: service_healthy
+      sqlserver-init:
+        condition: service_completed_successfully
       redis:
         condition: service_healthy
       neo4j:
@@ -180,8 +195,8 @@ services:
     ports:
       - "8002:8002"
     depends_on:
-      postgres:
-        condition: service_healthy
+      sqlserver-init:
+        condition: service_completed_successfully
       redpanda:
         condition: service_healthy
       redis:
@@ -198,8 +213,8 @@ services:
     ports:
       - "8003:8003"
     depends_on:
-      postgres:
-        condition: service_healthy
+      sqlserver-init:
+        condition: service_completed_successfully
       redis:
         condition: service_healthy
       neo4j:
@@ -216,8 +231,8 @@ services:
       <<: *common-env
       OTEL_SERVICE_NAME: simulation-worker
     depends_on:
-      postgres:
-        condition: service_healthy
+      sqlserver-init:
+        condition: service_completed_successfully
       redis:
         condition: service_healthy
       neo4j:
@@ -234,8 +249,8 @@ services:
     ports:
       - "8004:8004"
     depends_on:
-      postgres:
-        condition: service_healthy
+      sqlserver-init:
+        condition: service_completed_successfully
       redis:
         condition: service_healthy
       neo4j:
@@ -250,8 +265,8 @@ services:
       <<: *common-env
       OTEL_SERVICE_NAME: scoring-worker
     depends_on:
-      postgres:
-        condition: service_healthy
+      sqlserver-init:
+        condition: service_completed_successfully
       redis:
         condition: service_healthy
       neo4j:
@@ -269,6 +284,6 @@ services:
       - api-gateway
 
 volumes:
-  pgdata:
+  mssqldata:
   neo4jdata:
   miniodata:

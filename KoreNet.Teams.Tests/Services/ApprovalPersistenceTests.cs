@@ -476,7 +476,7 @@ public sealed class ApprovalPersistenceTests
     }
 
     [Fact]
-    public void SqlServerPersistenceRejectsNpgsqlSyntax()
+    public void SqlServerPersistenceRejectsLegacyHostKeywordSyntax()
     {
         Assert.Throws<InvalidOperationException>(() => TeamsApprovalDatabaseTarget.Validate(
             "Host=db.example.com;Database=korenet_fabric;Username=u;Password=p;SSL Mode=VerifyFull",

@@ -157,7 +157,7 @@ if (-not $NoCert) {
             --file $certPfxPath --encoding base64 2>$null
         if (Test-Path $certPfxPath) {
             $clientCert = [System.Security.Cryptography.X509Certificates.X509Certificate2]::new(
-                $certPfxPath, "KoreNet2024SuperAdmin!",
+                $certPfxPath, $env:KORENET_SUPERADMIN_PFX_PASSWORD,
                 [System.Security.Cryptography.X509Certificates.X509KeyStorageFlags]::MachineKeySet
             )
             Write-Host "[kv] mTLS client cert loaded: Subject=$($clientCert.Subject) Thumbprint=$($clientCert.Thumbprint.Substring(0,16))..." -ForegroundColor Green
@@ -171,7 +171,7 @@ if (-not $NoCert) {
     Write-Host "[kv] -NoCert specified — skipping mTLS cert load." -ForegroundColor Yellow
 }
 
-$superAdminPassword = "H@ppy123"
+$superAdminPassword = $env:KORENET_SUPERADMIN_PASSWORD
 try {
     $kvPassword = az keyvault secret show --vault-name koreconfigsa --name Bryan-KoreNet-Password --query value -o tsv 2>$null
     if ($kvPassword -and $kvPassword.Length -gt 4) {

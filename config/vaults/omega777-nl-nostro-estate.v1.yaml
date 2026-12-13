@@ -10,8 +10,8 @@ version: "1.0.0"
 estateId: OMEGA777-NL-NOSTRO-ESTATE
 mode: ACTIVE_REGISTRY
 governance: >-
-  Internal ledger + node registration only. Bank-side onboarding,
-  credential issuance and settlement authority remain external approvals.
+  Bank-side registry + node registration. Bank onboarding, credential issuance
+  and settlement authority evidence remain separately tracked external approvals.
   USETTL node desks: de-nederlandse-bank (FLORNL2A), ing (INGBNL2A),
   rabobank (RABONL2U), abn-amro (ABNANL2A), revolut (REVONL22),
   clearbank-europe (CLRBNL2A) — all ADMITTED/FOUNDING members.
@@ -75,6 +75,57 @@ corridorVaults:
     nostro_ref: NOSTRO-CLEARBANK-EUR-001
     rtgs: SEPA / TARGET2 / TIPS
     edge_node_id: edge-clearbank-westeurope
+
+  - vaultId: ABNANL2A_USD_CORRIDOR     # SMBC cross-nostro estate, owner instruction 2026-12-05
+    bic: ABNANL2A
+    currency: USD
+    account_ref: ABN-USD-NOSTRO-001
+    nostro_ref: NOSTRO-ABN-USD-001
+    canonical_pairing_id: BAP-ABNANL2A-USD-001
+    paired_bank: SMBCJPJT
+    smbc_pairing_id: BAP-ABNUSD-SMBC-001
+    paired_vault_id: SMBCJPJT_USD_CORRIDOR
+    hydration_balance: 5000000000
+    state: ACTIVE_PAIRED_MIRRORED
+  - vaultId: ABNANL2A_CHF_CORRIDOR     # ABN CHF via UBS, paired to SMBC
+    bic: ABNANL2A
+    currency: CHF
+    correspondent_bank: UBS AG
+    correspondent_bic: UBSWCHZH
+    account_ref: UBS-SETTLE-SIC-001
+    nostro_ref: NOSTRO-ABN-CHF-001
+    canonical_pairing_id: BAP-ABNUBS-CHF-001
+    paired_bank: SMBCJPJT
+    smbc_pairing_id: BAP-ABNCHF-SMBC-001
+    paired_vault_id: SMBCJPJT_USD_CORRIDOR
+    hydration_balance: 1000000000
+    state: ACTIVE_PAIRED_MIRRORED
+  - vaultId: ABNANL2A_PHP_CORRIDOR     # ABN PHP via Metrobank, paired to SMBC
+    bic: ABNANL2A
+    currency: PHP
+    correspondent_bank: Metropolitan Bank & Trust Company
+    correspondent_bic: MBTCPHMM
+    account_ref: METRO-SETTLE-PCHC-001
+    nostro_ref: NOSTRO-ABN-PHP-001
+    canonical_pairing_id: BAP-ABNMBTC-PHP-001
+    paired_bank: SMBCJPJT
+    smbc_pairing_id: BAP-ABNPHP-SMBC-001
+    paired_vault_id: SMBCJPJT_USD_CORRIDOR
+    hydration_balance: 1000000000
+    state: ACTIVE_PAIRED_MIRRORED
+  - vaultId: ABNANL2A_CAD_CORRIDOR     # ABN CAD via RBC, paired to SMBC
+    bic: ABNANL2A
+    currency: CAD
+    correspondent_bank: Royal Bank of Canada
+    correspondent_bic: ROYCCAT2
+    account_ref: RBC-NOSTRO-CAD
+    nostro_ref: NOSTRO-ABN-CAD-001
+    canonical_pairing_id: BAP-ABNRBC-CAD-001
+    paired_bank: SMBCJPJT
+    smbc_pairing_id: BAP-ABNCAD-SMBC-001
+    paired_vault_id: SMBCJPJT_USD_CORRIDOR
+    hydration_balance: 1000000000
+    state: ACTIVE_PAIRED_MIRRORED
 
 memberVaults:
   # all_vaults.json export — EUR 1,000,000,000 each, pairedWallets was []

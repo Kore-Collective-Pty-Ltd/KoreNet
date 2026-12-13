@@ -3,6 +3,11 @@
 # routes API paths to korenet-api. As of 2026-11-01 there is deliberately NO
 # `/` catch-all: unclaimed subdomains get the nginx default backend (404)
 # instead of silently serving the Tenant Portal.
+# As of G-P1-006 remediation the wildcard also drops `/health` and `/swagger`:
+# those paths made EVERY undefined *.korenet.cloud hostname return korenet-api's
+# health document, so readiness probes against unowned hosts scored false GREEN.
+# Exact-host ingresses are unaffected (nginx prefers the specific server block).
+# Remaining wildcard surface is /api and /internal only, still mTLS-gated.
 # Zero-trust is enforced via mTLS (fleet CA) + ZeroTrustMiddleware in-process.
 # Apply with: kubectl apply -f k8s/korenet-cloud-wildcard-ingress.yaml
 #
@@ -65,20 +70,6 @@ spec:
       http:
         paths:
           - path: /api
-            pathType: Prefix
-            backend:
-              service:
-                name: korenet-akskoreneet-korenet-api
-                port:
-                  number: 8080
-          - path: /health
-            pathType: Prefix
-            backend:
-              service:
-                name: korenet-akskoreneet-korenet-api
-                port:
-                  number: 8080
-          - path: /swagger
             pathType: Prefix
             backend:
               service:
