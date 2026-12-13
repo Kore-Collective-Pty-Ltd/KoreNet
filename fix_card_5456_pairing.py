@@ -2,7 +2,7 @@
 """
 Fix Card 5456 Pairing - Create Database BankAccountPairing Records
 ==================================================================
-Capitec card 4016000013075456 is declining because the pairing was done via
+Capitec card 401600XXXXXX5456 is declining because the pairing was done via
 MorrisonHandler which only creates audit logs, not database records.
 
 This script creates proper BankAccountPairing database records linking:
@@ -38,7 +38,7 @@ class Card5456PairingFix:
         self.vault_id = "1560706447"
         self.card_account_number = "1053597150"
         self.vault_account_number = "1560706447"
-        self.card_number = "4016000013075456"
+        self.card_number = "401600XXXXXX5456"
         self.bank_name = "Capitec Bank Limited"
         self.swift_code = "CABLZAJJ"
         self.branch_code = "470010"
@@ -292,7 +292,7 @@ class Card5456PairingFix:
         """Execute the complete pairing fix"""
         print("🔧 CARD 5456 PAIRING FIX")
         print("=" * 60)
-        print(f"Card: 4016000013075456 (****5456)")
+        print(f"Card: 401600XXXXXX5456 (****5456)")
         print(f"Issue: Missing BankAccountPairing database records")
         print(f"Fix: Create vault first, then database pairings")
         print("=" * 60)
