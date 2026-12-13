@@ -30,9 +30,9 @@ spec:
           objectName: mtls-ca-g3-cert
           objectType: secret
           objectAlias: ca.crt
-          filePermission: "0440"
+          filePermission: "0444"
         - |
           objectName: mtls-ca-g3-key
           objectType: secret
           objectAlias: ca.key
-          filePermission: "0440"
+          filePermission: "0444"
