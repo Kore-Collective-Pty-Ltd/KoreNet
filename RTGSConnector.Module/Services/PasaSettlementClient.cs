@@ -79,7 +79,7 @@ public sealed class PasaSettlementClient : IPasaSettlementClient
         // pre-submission non-execution (compensation path records FAILED and releases
         // the execution gate), never a submission to a placeholder address.
         if (string.IsNullOrWhiteSpace(_submitEndpoint))
-            throw new InvalidOperationException("PASA_SUBMIT_ENDPOINT is not configured; refusing to dispatch payment instructions to an unprovisioned rail endpoint.");
+            throw new RailNotProvisionedException("PASA_SUBMIT_ENDPOINT is not configured; refusing to dispatch payment instructions to an unprovisioned rail endpoint.");
 
         // GUARD — payment-identity dedupe: UETR + instruction hash may never settle
         // twice across retries, concurrent callers, delayed callbacks or failover.
