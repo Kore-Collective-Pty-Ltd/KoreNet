@@ -6,6 +6,7 @@
 from __future__ import annotations
 
 import json
+import re
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -51,3 +52,11 @@ def test_deploy_targets_keep_bindings_adoption_and_live_repositories():
             targets[unit]["imageRepository"]
             == "korenetsacr.azurecr.io/korenet/kcm2-portal"
         )
+
+
+def test_every_k777_runbook_can_be_minted():
+    allowlist = set(_read("config/runbooks/approval-mint-allowlist.txt").split())
+    source = _read("Tools/runbook-executor/src/k777Runbooks.ts")
+    k777_ids = set(re.findall(r"'(RB-K777-[A-Z0-9-]+)'", source))
+    assert len(k777_ids) == 16
+    assert k777_ids <= allowlist, sorted(k777_ids - allowlist)
