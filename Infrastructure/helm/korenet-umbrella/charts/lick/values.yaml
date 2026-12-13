@@ -303,7 +303,7 @@ autoRecovery:
     secretName: korenet-secrets
     ssl: true
   servicebus:
-    namespace: korenet-servicebus.servicebus.windows.net
+    namespace: korenet-sbus-alias.servicebus.windows.net
     secretName: lick-azure-secrets
     queues:
       settlements: settlements
