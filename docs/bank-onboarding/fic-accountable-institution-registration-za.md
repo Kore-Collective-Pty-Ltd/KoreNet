@@ -64,7 +64,7 @@ FIC's goAML portal by an authorised signatory. Fields marked
 
 | Role | Name / Reference |
 |---|---|
-| Compliance officer (MLCO) | Thabiso Morrison Mokoena — ID/passport as per attached certified copy; thabso@korenet.cloud; phone per application documents |
+| Compliance officer (MLCO) | Thabiso Morrison Mokoena — ID/passport as per attached certified copy; thabiso@korenet.cloud; phone per application documents |
 | Alternate compliance officer | Francis van Heerden (ID 8202060151085) — francis@korecollective.co.za, +27 607430003 |
 | Senior management approver (RMCP) | Bryan Wayne Maiden, CEO |
 | Director(s) — certified ID copies required | Bryan Wayne Maiden (ID 7506255091083, CEO) — sole director per CIPC COR14.3 |
