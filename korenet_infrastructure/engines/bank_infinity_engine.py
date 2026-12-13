@@ -27,12 +27,21 @@ A check passes only when its evidence supports it:
 from __future__ import annotations
 
 import logging
+import os
 from dataclasses import dataclass, field
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any, Dict, List, Optional
 
 import yaml
+
+# Owner-instructed escape hatch: when INFINITY_CORRIDORS_DISABLED is truthy,
+# the Infinity corridor/prefund gate is bypassed so rails keep operating
+# without it. A bypassed evaluation is honestly labelled INFINITY_BYPASSED —
+# it restores rail flow but is never readiness evidence and never counts as
+# verification-passed.
+INFINITY_DISABLE_ENV = "INFINITY_CORRIDORS_DISABLED"
+INFINITY_BYPASSED = "INFINITY_BYPASSED"
 
 from korenet_infrastructure.engines.infinity_engine import (
     InfinityCheckResult,
@@ -160,6 +169,41 @@ class BankInfinityEngine:
         transaction = transaction or {}
         live = live_signals or {}
         profile = self.profile
+
+        if (os.getenv(INFINITY_DISABLE_ENV) or "").strip().lower() in ("1", "true", "yes"):
+            result = {
+                "status": INFINITY_BYPASSED,
+                "ready": False,
+                "rails_operational": True,
+                "bank": profile.bank_name,
+                "bic": profile.bic,
+                "currency": profile.currency,
+                "engine": type(self).__name__,
+                "classification": self.implementation_class,
+                "readiness_authority": "bypassed-by-owner-flag",
+                "verification_pass_eligible": False,
+                "kore_id": transaction.get("kore_id", ""),
+                "uetr": transaction.get("uetr", ""),
+                "checks": [],
+                "passed_count": 0,
+                "total_checks": 0,
+                "blocking": [],
+                "bypass": {
+                    "flag": INFINITY_DISABLE_ENV,
+                    "effect": "Infinity corridor/prefund gate disabled — rails restored without Infinity checks",
+                    "honesty": "bypass is not readiness evidence",
+                    "timestamp": datetime.now(timezone.utc).isoformat(),
+                },
+                "timestamp": datetime.now(timezone.utc).isoformat(),
+            }
+            logger.warning(
+                "%s: Infinity gate bypassed for %s via %s — rails operating without corridor/prefund checks",
+                type(self).__name__,
+                profile.bic,
+                INFINITY_DISABLE_ENV,
+            )
+            return result
+
         corridor = self._corridors.get(profile.bic.upper())
         if corridor and profile.corridor_vault_id and corridor.get("vault_id") != profile.corridor_vault_id:
             # BIC collision (e.g. RMB shares FIRNZAJJ routing) — re-resolve by vault id.
