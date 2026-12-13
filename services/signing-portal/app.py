@@ -48,8 +48,6 @@ _shared = os.path.join(os.path.dirname(__file__), "..", "shared")
 if _shared not in sys.path:
     sys.path.insert(0, _shared)
 
-from korenet_auth import register_auth  # noqa: E402
-
 import quorum_sign  # noqa: E402
 import signing_mcp  # noqa: E402
 from signing_store import (  # noqa: E402
@@ -58,6 +56,8 @@ from signing_store import (  # noqa: E402
     payload_digest,
     signature_digest,
 )
+
+from korenet_auth import register_auth  # noqa: E402
 
 logging.basicConfig(
     format="%(asctime)s %(levelname)s %(message)s",
