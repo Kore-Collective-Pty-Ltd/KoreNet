@@ -164,6 +164,58 @@ def test_sign_and_complete(store):
     assert "envelope.completed" in events
 
 
+def test_one_of_three_quorum_completes_on_first_signature(store):
+    import signing_store
+
+    env = store.create_envelope(
+        subject="EMP001 approval",
+        payload="approval-payload",
+        created_by={"email": "creator@korenet.cloud"},
+        signers=[
+            {"email": "zaheer@korenet.cloud"},
+            {"email": "buddyf@korenet.cloud"},
+            {"email": "bryan@korenet.cloud"},
+        ],
+        quorum_size=1,
+    )
+    assert env["quorumSize"] == 1
+
+    sig = {
+        "method": "typed",
+        "value": "Bryan Wayne Maiden",
+        "payloadSha256": env["payloadSha256"],
+        "signedAt": "2026-12-13T21:00:00+00:00",
+        "signatureDigest": signing_store.signature_digest(
+            payload_sha256=env["payloadSha256"],
+            signer_email="bryan@korenet.cloud",
+            method="typed",
+            value="Bryan Wayne Maiden",
+            ts="2026-12-13T21:00:00+00:00",
+        ),
+    }
+    env = store.record_signature(
+        envelope_id=env["id"], signer_email="bryan@korenet.cloud", signature=sig
+    )
+    assert env["status"] == "completed"
+    completed = [a for a in env["audit"] if a["event"] == "envelope.completed"][-1]
+    assert completed["detail"]["quorumSize"] == 1
+    assert completed["detail"]["signedCount"] == 1
+    assert store.verify_audit_chain(env["id"])["ok"] is True
+
+
+def test_create_envelope_rejects_invalid_quorum(store):
+    import signing_store
+
+    with pytest.raises(signing_store.StoreError):
+        store.create_envelope(
+            subject="bad quorum",
+            payload="x",
+            created_by={"email": "creator@korenet.cloud"},
+            signers=[{"email": "a@korenet.cloud"}],
+            quorum_size=2,
+        )
+
+
 def test_wrong_payload_hash_rejected(store):
     import signing_store
 
@@ -274,6 +326,26 @@ def test_dashboard_shows_outstanding(client):
     assert resp.status_code == 200
     assert b"Needs a signature" in resp.data
     assert b"Awaiting my signature" in resp.data
+
+
+def test_new_envelope_http_accepts_one_signature_quorum(client):
+    _login(client)
+    resp = client.post(
+        "/envelope/new",
+        data={
+            "subject": "EMP001 approval",
+            "payload": "approval body",
+            "signers": "zaheer@korenet.cloud,buddyf@korenet.cloud,bryan@korenet.cloud",
+            "quorum_size": "1",
+        },
+    )
+    assert resp.status_code == 302
+    env = client.get("/api/envelopes").get_json()["envelopes"][0]
+    assert env["quorumSize"] == 1
+    assert len(env["signers"]) == 3
+
+    detail = client.get(f"/envelope/{env['id']}")
+    assert b"Approval quorum: 1 of 3 valid signature(s) required." in detail.data
 
 
 def test_sign_flow_via_http(client):
