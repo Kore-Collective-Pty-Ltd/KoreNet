@@ -64,6 +64,14 @@ public sealed class PasaSettlementClient : IPasaSettlementClient
     {
         Validate(req);
 
+        // Settlement execution is deliberately decoupled from the HTTP request lifetime:
+        // once validation passes and the instruction is accepted, the pipeline must run
+        // to its evidenced terminal state even if the caller disconnects or its deadline
+        // expires. The SQL ledger — not the HTTP response — is the authoritative outcome
+        // channel; downstream reconciliation resolves from it. Cancelling mid-flight
+        // would strand every execution in fabricated ambiguity.
+        ct = CancellationToken.None;
+
         // GUARD — payment-identity dedupe: UETR + instruction hash may never settle
         // twice across retries, concurrent callers, delayed callbacks or failover.
         // The hash binds debtor/creditor BICs, creditor account, amount, currency,
