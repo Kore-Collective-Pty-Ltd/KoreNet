@@ -1,0 +1,103 @@
+# GO LIVE DIRECTIVE — OMEGA 7.7.7
+# Regenerated 2026-12-13: the original committed file was lost with the deleted
+# korenet-kalef-mission-wt worktree. Reconstructed from the owner's directive
+# text verbatim. Status: REGENERATED_AUTHORITATIVE (owner text reproduced).
+version: "7.7.7"
+status: REGENERATED_AUTHORITATIVE
+regeneratedAt: "2026-12-13"
+directiveId: GO-LIVE-DIRECTIVE-OMEGA-777
+
+owner:
+  name: Bryan Wayne Maiden
+  authority: >-
+    Valid corporate delegations through the authenticated publisher.
+    Money movement, settlement, ledger and vault state changes remain
+    owner-gated — propose, never execute financial releases unilaterally.
+
+scope: >-
+  Discover, repair, synchronize, integrate, activate, deploy and verify all
+  authorized KoreNet systems, agents, Nodes, SuperNodes, banking, Treasury,
+  KoreLedger, Royal Vaults and settlement infrastructure.
+
+rules:
+  - Resolve technical blockers without bypassing security.
+  - Accept Bryan-designated corporate evidence; preserve originals;
+    independently verify applicable claims.
+  - Automatically generate genuine production receipts; update the evidence
+    register; execute all 12 GO LIVE verification gates.
+  - Support global banking and institutional convergence through authorized
+    interfaces only.
+  - Preserve human control over financial releases.
+  - Automatically conclude GO LIVE only when every mandatory release gate
+    passes; a gate that cannot pass is an exception, never silently waived.
+
+hardRules:
+  kubectlContext: akskoreneet
+  lickKeySource: key-vault-reference-only
+  secretsPolicy: NEVER commit credentials JSON, .env, or secrets-pattern files
+  staging: re-stage with scoped pathspecs before every commit (never git add -A)
+  evidenceDiscipline: >-
+    owner-declared entries stay owner-declared; nothing is bank-confirmed that
+    a bank did not confirm; no play-acted financial transactions, ever.
+
+# The 12 mandatory GO LIVE verification gates.
+# Every gate requires genuine production evidence; a gate that cannot pass is
+# recorded as an exception in the register, never waived silently.
+verificationGates:
+  - id: G01-PNR-KILLSWITCH
+    name: PNR armed + kill-switch clear
+    evidence: golive.getGoLiveReadiness verdict=READY
+    mandatory: true
+  - id: G02-API-HEALTH
+    name: Canonical API readiness healthy
+    evidence: https://api.korenet.cloud/health/ready = 200 Healthy incl. teams-approval-persistence
+    mandatory: true
+  - id: G03-DEPLOYMENT-DIGEST
+    name: Deployed images digest-pinned and verified
+    evidence: korenet-api + korenet-korenet-api on verified digest, 2/2 replicas
+    mandatory: true
+  - id: G04-FLEET-LIVENESS
+    name: >=80% fresh agent self-reported heartbeats
+    evidence: GET /api/v1/fleet/agents/heartbeats agent-reported ratio via LICK
+    threshold: 0.80
+    mandatory: true
+  - id: G05-LIFE-LADDER
+    name: LIFE ladder all rungs GREEN (Liquidity, Identity, Finality, Evidence)
+    evidence: Scripts/probe_life_ladder_phase0.py sealed probe result
+    mandatory: true
+  - id: G06-HEARTBEAT-STORE
+    name: Heartbeat store + bus consumer live on bond namespace
+    evidence: bus-path heartbeats persisted; consumer no dead-letter growth
+    mandatory: true
+  - id: G07-OUTBOX-DRAIN
+    name: Teams approval outbox drained, persistence healthy
+    evidence: teams.teams_approval_outbox pending = 0
+    mandatory: true
+  - id: G08-RUNBOOK-GOVERNANCE
+    name: Governed runbook executor receipts for all state changes
+    evidence: executor logs correlationId + parametersSha256 + exit 0
+    mandatory: true
+  - id: G09-SETTLEMENT-FINALITY
+    name: Recent settled payment evidence present
+    evidence: LIFE F-rung recent_settled_count >= 1 with korechain anchor
+    mandatory: true
+  - id: G10-MANIFEST-HEALTH
+    name: Fleet manifest health — expected agent manifests healthy
+    evidence: LIFE E-rung manifest evaluation
+    mandatory: true
+  - id: G11-ZERO-TRUST-IDENTITY
+    name: Workload identity + zero-trust posture on API services
+    evidence: LIFE I-rung workload identity SA count and zero-trust flags
+    mandatory: true
+  - id: G12-EVIDENCE-REGISTER
+    name: Evidence register updated; exceptions recorded verbatim
+    evidence: deployments/sovereign_evidence + register entries
+    mandatory: true
+
+returnContract:
+  - deployment ID
+  - runtime receipts
+  - verified systems
+  - exceptions
+  - reconciliation report
+  - GO LIVE certificate (only when all mandatory gates pass)
