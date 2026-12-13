@@ -363,3 +363,100 @@ def test_api_scopes(client):
     assert sent["count"] == 1
     mine = client.get("/api/envelopes").get_json()
     assert mine["count"] == 1
+
+
+def _review(store, count=7, **overrides):
+    args = dict(
+        subject="Treasury review",
+        payload="Review both escrow legs",
+        created_by={"email": "issuer@example.org"},
+        signers=[{"email": f"r{i}@example.org"} for i in range(count)],
+        treasury_review={"legalName": "Legal Reviewer", "legalEmail": "legal@example.org"},
+    )
+    return store.create_envelope(**{**args, **overrides})
+
+
+def _vote(client, env, i, subject=None):
+    _login(client, f"r{i}@example.org")
+    with client.session_transaction() as session:
+        session["user"] = dict(session["user"], tenant="tenant-a", sub=subject or f"user-{i}")
+    return client.post(
+        f"/envelope/{env['id']}/sign",
+        data={"payload_sha256": env["payloadSha256"], "typed_signature": f"Reviewer {i}"},
+        follow_redirects=True,
+    )
+
+
+def test_treasury_four_distinct_reviewers(client):
+    import app
+
+    env = _review(app.STORE)
+    for i in range(3):
+        assert _vote(client, env, i).status_code == 200
+    assert _vote(client, env, 0).status_code == 403
+    assert b"distinct authenticated reviewer" in _vote(client, env, 3, "user-0").data
+    assert app.STORE.get(env["id"])["status"] == "sent"
+    assert b"portal review complete" in _vote(client, env, 6).data
+    done = app.STORE.get(env["id"])
+    assert done["status"] == "completed"
+    assert [s["status"] for s in done["signers"]].count("not_required") == 3
+    assert done["audit"][-1]["detail"]["signers"] == [
+        f"r{i}@example.org" for i in (0, 1, 2, 6)
+    ]
+    assert app.STORE.verify_audit_chain(env["id"])["ok"]
+    assert not app.STORE.outstanding_for("r4@example.org")
+    assert _vote(client, env, 4).status_code == 403
+
+
+def test_review_legal_visibility_and_no_vote(client):
+    import app
+
+    env = _review(app.STORE)
+    url = f"/envelope/{env['id']}"
+    _login(client, "legal@example.org")
+    assert b"Legal review history" in client.get("/").data
+    page = client.get(url).data
+    assert b"Legal Reviewer" in page and b"signform" not in page
+    assert client.post(url + "/sign", data={"typed_signature": "Legal"}).status_code == 403
+    assert not app.STORE.outstanding_for("legal@example.org")
+    _login(client, "outside@example.org")
+    assert client.get(url).status_code == 403
+    assert b"Legal review history" not in client.get("/").data
+
+
+def test_review_issuance_fails_closed(store):
+    from signing_store import StoreError
+
+    for n in [4, 6, 8]:
+        with pytest.raises(StoreError):
+            _review(store, count=n)
+    with pytest.raises(StoreError):
+        _review(store, treasury_review={"legalName": "Legal", "legalEmail": "R1@example.org"})
+    with pytest.raises(StoreError):
+        _review(store, payload='{"kind":"QUORUM_REQUEST_PROJECTION"}')
+    with pytest.raises(StoreError):
+        _review(store, signers=[{"email": "a@example.org"}] * 7)
+
+
+def test_review_needs_authenticated_subject_and_hash(client):
+    import app
+
+    env = _review(app.STORE)
+    _login(client, "r0@example.org")
+    url = f"/envelope/{env['id']}/sign"
+    assert client.post(url, data={"typed_signature": "Test"}).status_code == 403
+    with client.session_transaction() as session:
+        session["user"] = dict(session["user"], tenant="tenant-a")
+    assert client.post(url, data={"typed_signature": "Test"}).status_code == 400
+    assert app.STORE.get(env["id"])["status"] == "sent"
+
+
+def test_ordinary_seven_still_requires_everyone(client):
+    import app
+
+    env = _review(app.STORE, treasury_review=None, payload='{"required":4}')
+    for i in range(6):
+        assert _vote(client, env, i).status_code == 200
+    assert app.STORE.get(env["id"])["status"] == "sent"
+    assert _vote(client, env, 6).status_code == 200
+    assert app.STORE.get(env["id"])["status"] == "completed"
