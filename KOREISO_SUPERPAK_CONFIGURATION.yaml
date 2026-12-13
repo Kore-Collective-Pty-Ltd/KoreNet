@@ -546,7 +546,7 @@ database:
   
   messageBus:
     type: azureServiceBus
-    namespace: korenet-servicebus.servicebus.windows.net
+    namespace: korenet-sbus-alias.servicebus.windows.net
     port: 443
 
 external_integrations:

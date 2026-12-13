@@ -78,7 +78,7 @@ TEAMS_WEBHOOK_URL = os.getenv("TEAMS_WEBHOOK_URL")
 # Azure Service Bus configuration (replaces RabbitMQ)
 AZURE_SERVICEBUS_CONNECTION_STRING = os.getenv("AZURE_SERVICEBUS_CONNECTION_STRING")
 AZURE_SERVICEBUS_NAMESPACE = os.getenv(
-    "AZURE_SERVICEBUS_NAMESPACE", "korenet-servicebus.servicebus.windows.net"
+    "AZURE_SERVICEBUS_NAMESPACE", "korenet-sbus-alias.servicebus.windows.net"
 )
 # Legacy RabbitMQ configuration (deprecated - use Azure Service Bus)
 RABBITMQ_HOST = os.getenv("RABBITMQ_HOST")
