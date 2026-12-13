@@ -1233,6 +1233,18 @@ builder.Services.AddBankingLayers();
 // + OmegaMonitoringService background service + SentinelEscalationHandler
 var serviceBusAuthentication = KoreNet.Messaging.ServiceBus.ServiceBusAuthenticationConfiguration.Resolve(builder.Configuration);
 builder.Services.AddOmegaEngine(serviceBusAuthentication.ConnectionString, serviceBusAuthentication.NamespaceFqdn);
+// Omega777 final outbound execution boundary (OmegaSupreme route scope, OmegaAssurance
+// route conditions, OmegaSovereign mandate, OmegaEternal journal). Fail-closed defaults:
+// an unset release digest, no release trust and no mandate source block every transmission.
+builder.Services.AddOmega777ExecutionControls(o =>
+{
+    o.ReleaseDigest = builder.Configuration["Omega777:ReleaseDigest"]
+        ?? Environment.GetEnvironmentVariable("KORENET_RELEASE_DIGEST");
+    o.Environment = builder.Configuration["Omega777:Environment"]
+        ?? Environment.GetEnvironmentVariable("KORENET_ENVIRONMENT");
+});
+builder.Services.AddScoped<KoreNet.API.Services.Omega777.IOutboundInstructionContext, KoreNet.API.Services.Omega777.HttpOutboundInstructionContext>();
+builder.Services.AddScoped<KoreNet.API.Services.Omega777.Omega777BankBoundary>();
 // Transaction gate (SettlementReleaseGate + TransactionContextBuilder)
 builder.Services.AddTransactionGate();
 // KORE-TRANSFER-HOLD-MANAGEMENT-V2 — transfer hold management.
