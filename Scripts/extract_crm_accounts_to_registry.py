@@ -1,18 +1,16 @@
 """Extract CRM bank accounts -> bank-ledger registry config.
 
-Reads the CRM ``crm.crm_accounts`` table on Azure SQL (joined with beneficiaries
-and bank entities) and emits a JSON array suitable for the puller's
+Reads the CRM PostgreSQL ``crm_accounts`` table (joined with beneficiaries and
+bank entities) and emits a JSON array suitable for the puller's
 ``CRM_ACCOUNTS_JSON`` ConfigMap entry, which the account registry merges in.
 
-The connection string is taken from ``--dsn`` or the
-``KORENET_CRM_SQL_CONNECTION_STRING`` env var, else the shared
-``Scripts/_sql_env.py`` resolution (``KORENET_SQL_CONNECTION_STRING`` ...;
-sourced from Key Vault in production). **No credential is hardcoded here.** The query is
+DSN is taken from ``--dsn`` or the ``KORENET_CRM_CONNECTION`` env var (sourced
+from Key Vault in production). **No credential is hardcoded here.** The query is
 strictly read-only (a single SELECT); this script never writes to the CRM.
 
 Usage
 -----
-    export KORENET_SQL_CONNECTION_STRING="Server=tcp:<server>.database.windows.net,1433;Database=<db>;Authentication=Active Directory Default;Encrypt=yes"
+    export KORENET_CRM_CONNECTION="postgresql://user:pass@host:5432/korenet_crm?sslmode=require"
     python Scripts/extract_crm_accounts_to_registry.py            # -> stdout JSON
     python Scripts/extract_crm_accounts_to_registry.py -o crm_accounts.json
     python Scripts/extract_crm_accounts_to_registry.py --status ACTIVE --min-len 6
@@ -31,10 +29,6 @@ import json
 import os
 import re
 import sys
-
-sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from _sql_env import connect as sql_connect  # noqa: E402
-from _sql_env import try_sql_connection_string  # noqa: E402
 
 # A real account number / IBAN looks like digits (optionally with a country IBAN
 # prefix). Used only to flag likely-synthetic or empty rows in the summary; the
@@ -55,23 +49,17 @@ SELECT
     be.name          AS bank_name,
     be.swift_bic     AS bank_bic,
     be.country       AS bank_country
-FROM crm.crm_accounts a
-LEFT JOIN crm.crm_beneficiaries b  ON a.beneficiary_id = b.id
-LEFT JOIN crm.crm_bank_entities be ON a.bank_entity_id = be.id
+FROM crm_accounts a
+LEFT JOIN crm_beneficiaries b  ON a.beneficiary_id = b.id
+LEFT JOIN crm_bank_entities be ON a.bank_entity_id = be.id
 """
 
 
 def _dsn(arg_dsn: str | None) -> str:
-    dsn = (
-        arg_dsn
-        or os.environ.get("KORENET_CRM_SQL_CONNECTION_STRING")
-        or try_sql_connection_string()
-        or ""
-    ).strip()
+    dsn = (arg_dsn or os.environ.get("KORENET_CRM_CONNECTION") or "").strip()
     if not dsn:
         raise SystemExit(
-            "CRM connection string required: pass --dsn or set "
-            "KORENET_CRM_SQL_CONNECTION_STRING / KORENET_SQL_CONNECTION_STRING "
+            "CRM DSN required: pass --dsn or set KORENET_CRM_CONNECTION "
             "(sourced from Key Vault). No credential is hardcoded."
         )
     return dsn
@@ -98,27 +86,25 @@ def _row_to_entry(row: dict) -> dict:
 
 
 async def _extract(dsn: str, status: str | None) -> list[dict]:
-    conn = sql_connect(dsn, timeout=30)
+    import asyncpg  # lazy import
+
+    conn = await asyncpg.connect(dsn=dsn)
     try:
         sql = _QUERY
         args: list = []
         if status:
-            sql += " WHERE a.status = ?"
+            sql += " WHERE a.status = $1"
             args.append(status)
-        # Sort NULL names after non-NULL names (T-SQL sorts NULL first by default).
-        sql += (
-            " ORDER BY CASE WHEN be.name IS NULL THEN 1 ELSE 0 END, be.name,"
-            " CASE WHEN b.name IS NULL THEN 1 ELSE 0 END, b.name"
-        )
-        rows = conn.fetch(sql, *args)
+        sql += " ORDER BY be.name NULLS LAST, b.name NULLS LAST"
+        rows = await conn.fetch(sql, *args)
     finally:
-        conn.close()
+        await conn.close()
     return [_row_to_entry(dict(r)) for r in rows]
 
 
 def main() -> int:
     ap = argparse.ArgumentParser(description="Extract CRM accounts -> ledger registry JSON")
-    ap.add_argument("--dsn", default=None, help="CRM Azure SQL connection string (else KORENET_CRM_SQL_CONNECTION_STRING / KORENET_SQL_CONNECTION_STRING)")
+    ap.add_argument("--dsn", default=None, help="CRM Postgres DSN (else KORENET_CRM_CONNECTION)")
     ap.add_argument("--status", default="ACTIVE", help="filter crm_accounts.status (default ACTIVE; '' for all)")
     ap.add_argument("--min-len", type=int, default=4, help="drop accounts whose id is shorter than this")
     ap.add_argument("-o", "--output", default=None, help="write JSON array to file (else stdout)")

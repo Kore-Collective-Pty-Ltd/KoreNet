@@ -88,76 +88,6 @@ public sealed class StpOrchestrator
         }
     }
 
-    /// <summary>Advance a RECONCILING transfer by resolving its original outcome.</summary>
-    public async Task<StpResult> ResolveReconcilingAsync(string paymentId, CancellationToken ct = default)
-    {
-        var record = await _store.GetByPaymentIdAsync(paymentId, ct)
-            ?? throw new InvalidOperationException($"transfer '{paymentId}' not found");
-        if (record.State != StpExceptionStates.RECONCILING)
-            return new StpResult { PaymentId = paymentId, State = record.State, Executed = false };
-
-        var resolution = await _resolver.ResolveAsync(record.Transfer, ct);
-        if (resolution == "SETTLED")
-        {
-            // Original landed — continue forward with the resolved route evidence.
-            var t = record.Transfer;
-            var execution = new RouteExecution
-            {
-                Rail = record.SelectedRail ?? t.SelectedRail ?? "UNKNOWN",
-                Provider = record.SelectedProvider ?? t.SelectedProvider ?? "UNKNOWN",
-                Submission = new AdapterSubmissionResult
-                {
-                    Outcome = AdapterOutcome.Accepted,
-                    ExternalReference = record.ExternalReference ?? t.ExternalReference,
-                    ExternalReferenceKind =
-                        string.Equals(record.SelectedRail, StpRails.DLT, StringComparison.OrdinalIgnoreCase)
-                            ? "TX_HASH" : "PROVIDER_REF"
-                }
-            };
-            return await SettleReconcileFinalizeAsync(t, execution, ct);
-        }
-        if (resolution == "FAILED")
-            throw StpException.ExternalRejected(
-                "external outcome resolved FAILED after evidence resolution");
-
-        return new StpResult
-        {
-            Executed = false, PaymentId = paymentId,
-            CorrelationId = record.Transfer.CorrelationId,
-            State = StpExceptionStates.RECONCILING,
-            SelectedRail = record.SelectedRail, SelectedProvider = record.SelectedProvider,
-            ExternalReference = record.ExternalReference,
-            ExceptionCode = StpExceptionStates.RECONCILING,
-            ExceptionDetail = "outcome unresolved — evidence inconclusive; monitored for resolution"
-        };
-    }
-
-    /// <summary>
-    /// Evaluate authenticated external finality evidence for a transfer. The
-    /// forward machine already reaches FINAL with measured finality during
-    /// settlement; this endpoint reports the evaluated level for evidence that
-    /// arrives after the fact.
-    /// </summary>
-    public async Task<StpResult> CompleteExternalFinalityAsync(
-        string paymentId,
-        BankFinalityEvidence? bankEvidence = null,
-        DltFinalityEvidence? dltEvidence = null,
-        CancellationToken ct = default)
-    {
-        var record = await _store.GetByPaymentIdAsync(paymentId, ct)
-            ?? throw new InvalidOperationException($"transfer '{paymentId}' not found");
-
-        var level = _usettle.EvaluateExternalFinality(paymentId, bankEvidence, dltEvidence);
-        return new StpResult
-        {
-            Executed = true, PaymentId = paymentId,
-            CorrelationId = record.Transfer.CorrelationId,
-            State = record.State, FinalityLevel = level,
-            SelectedRail = record.SelectedRail, SelectedProvider = record.SelectedProvider,
-            ExternalReference = record.ExternalReference
-        };
-    }
-
     private async Task<StpResult> ExecuteFreshAsync(CanonicalTransfer t, CancellationToken ct)
     {
         // VALIDATING — every mandatory control passes or throws deterministically.
@@ -232,6 +162,52 @@ public sealed class StpOrchestrator
                     ExceptionCode = StpExceptionStates.RECONCILING,
                     ExceptionDetail = "outcome unresolved — evidence inconclusive; monitored for resolution"
                 };
+        }
+    }
+
+    /// <summary>
+    /// Resume a transfer sitting in RECONCILING: re-query the evidence chain and, when
+    /// the external outcome has since become determinate, drive the machine to its
+    /// terminal disposition. Never resubmits — SETTLED continues the forward machine
+    /// with the resolution evidence, FAILED exits deterministically. Inconclusive
+    /// evidence leaves the state untouched for the next monitor pass.
+    /// </summary>
+    public async Task ResumeReconcilingAsync(string paymentId, CancellationToken ct = default)
+    {
+        var record = await _store.GetByPaymentIdAsync(paymentId, ct);
+        if (record is null || record.State != StpExceptionStates.RECONCILING)
+            return; // nothing to resume — already terminal or never existed
+
+        var t = record.Transfer;
+        t.SelectedRail ??= record.SelectedRail;
+        t.SelectedProvider ??= record.SelectedProvider;
+        t.ExternalReference ??= record.ExternalReference;
+
+        var resolution = await _resolver.ResolveAsync(t, ct);
+        if (!string.IsNullOrWhiteSpace(t.ExternalReference) &&
+            !string.Equals(t.ExternalReference, record.ExternalReference, StringComparison.Ordinal))
+            await _store.RecordExternalReferenceAsync(t.PaymentId, t.ExternalReference, ct);
+
+        switch (resolution)
+        {
+            case "SETTLED":
+            {
+                var execution = new RouteExecution
+                {
+                    Rail = t.SelectedRail ?? record.SelectedRail ?? "UNKNOWN",
+                    Provider = t.SelectedProvider ?? record.SelectedProvider ?? "UNKNOWN",
+                    Submission = AdapterSubmissionResult.Accepted(
+                        t.ExternalReference ?? $"{t.SelectedRail}-{t.PaymentId}",
+                        t.ExternalReference is not null && Guid.TryParse(t.ExternalReference, out _) ? "UETR" : "PROVIDER_REF")
+                };
+                await SettleReconcileFinalizeAsync(t, execution, ct);
+                return;
+            }
+            case "FAILED":
+                await FailAsync(t, StpExceptionStates.FAILED_EXTERNAL, ct);
+                return;
+            default:
+                return; // still inconclusive — next monitor pass
         }
     }
 

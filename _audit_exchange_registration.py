@@ -2,36 +2,29 @@
 Full audit: are all instruments correctly registered on the exchange
 and properly flagged in crm_instruments?
 """
-import sys
-from pathlib import Path
+import asyncio, os
+import asyncpg
 
-sys.path.insert(0, str(Path(__file__).resolve().parent / "Scripts"))
-from _sql_env import connect  # noqa: E402
-
-# Azure SQL: CRM tables live in the [crm] schema (db/azure-sql/010_consolidated.sql).
-# PG `COUNT(*) FILTER (WHERE p)` -> `SUM(CASE WHEN p THEN 1 ELSE 0 END)`;
-# booleans are BIT (= 1); array_agg -> STRING_AGG.
-
-
-def main():
-    conn = connect()
+async def main():
+    dsn = os.environ["KORENET_CRM_PG_CONNECTION_STRING"]
+    conn = await asyncpg.connect(dsn)
 
     print("=== INSTRUMENT REGISTRATION AUDIT ===\n")
 
     # 1. Overall counts by type
-    rows = conn.fetch("""
+    rows = await conn.fetch("""
         SELECT instrument_type, COUNT(*) AS n,
-               SUM(CASE WHEN isin IS NOT NULL AND isin != '' THEN 1 ELSE 0 END) AS has_isin,
-               SUM(CASE WHEN cusip IS NOT NULL AND cusip != '' THEN 1 ELSE 0 END) AS has_cusip,
-               SUM(CASE WHEN cins IS NOT NULL AND cins != '' THEN 1 ELSE 0 END) AS has_cins,
-               SUM(CASE WHEN okx_trading_symbol IS NOT NULL THEN 1 ELSE 0 END) AS on_okx,
-               SUM(CASE WHEN euroclear_isin IS NOT NULL THEN 1 ELSE 0 END) AS on_euroclear,
-               SUM(CASE WHEN clearstream_isin IS NOT NULL THEN 1 ELSE 0 END) AS on_clearstream,
-               SUM(CASE WHEN bloomberg_ticker IS NOT NULL THEN 1 ELSE 0 END) AS on_bloomberg,
-               SUM(CASE WHEN smart_contract_address IS NOT NULL THEN 1 ELSE 0 END) AS has_contract,
-               SUM(CASE WHEN is_tokenised = 1 THEN 1 ELSE 0 END) AS is_tokenised,
-               SUM(CASE WHEN beneficiary_id IS NOT NULL THEN 1 ELSE 0 END) AS linked
-        FROM [crm].[crm_instruments]
+               COUNT(*) FILTER (WHERE isin IS NOT NULL AND isin != '') AS has_isin,
+               COUNT(*) FILTER (WHERE cusip IS NOT NULL AND cusip != '') AS has_cusip,
+               COUNT(*) FILTER (WHERE cins IS NOT NULL AND cins != '') AS has_cins,
+               COUNT(*) FILTER (WHERE okx_trading_symbol IS NOT NULL) AS on_okx,
+               COUNT(*) FILTER (WHERE euroclear_isin IS NOT NULL) AS on_euroclear,
+               COUNT(*) FILTER (WHERE clearstream_isin IS NOT NULL) AS on_clearstream,
+               COUNT(*) FILTER (WHERE bloomberg_ticker IS NOT NULL) AS on_bloomberg,
+               COUNT(*) FILTER (WHERE smart_contract_address IS NOT NULL) AS has_contract,
+               COUNT(*) FILTER (WHERE is_tokenised = TRUE) AS is_tokenised,
+               COUNT(*) FILTER (WHERE beneficiary_id IS NOT NULL) AS linked
+        FROM crm_instruments
         GROUP BY instrument_type
         ORDER BY n DESC
     """)
@@ -42,12 +35,12 @@ def main():
 
     # 2. Bonds specifically — full exchange check
     print("\n\n=== BOND EXCHANGE REGISTRATIONS (35 expected) ===\n")
-    bonds = conn.fetch("""
+    bonds = await conn.fetch("""
         SELECT instrument_id, instrument_type, isin, cusip, cins,
                okx_trading_symbol, euroclear_isin, clearstream_isin,
                bloomberg_ticker, bloomberg_id, smart_contract_address,
                is_tokenised, status
-        FROM [crm].[crm_instruments]
+        FROM crm_instruments
         WHERE isin IS NOT NULL AND isin != ''
         ORDER BY instrument_type, instrument_id
     """)
@@ -64,16 +57,17 @@ def main():
 
     # 3. Vault instrument type breakdown
     print("\n\n=== VAULT INSTRUMENT BREAKDOWN ===\n")
-    vrows = conn.fetch("""
-        SELECT TOP (30) instrument_type, currency, COUNT(*) AS n,
-               SUM(CASE WHEN status='ACTIVE' THEN 1 ELSE 0 END) AS active,
-               SUM(CASE WHEN status='LOCKED' THEN 1 ELSE 0 END) AS locked,
-               SUM(CASE WHEN beneficiary_id IS NOT NULL THEN 1 ELSE 0 END) AS linked,
-               SUM(face_value) AS total_value
-        FROM [crm].[crm_instruments]
+    vrows = await conn.fetch("""
+        SELECT instrument_type, currency, COUNT(*) AS n,
+               COUNT(*) FILTER (WHERE status='ACTIVE') AS active,
+               COUNT(*) FILTER (WHERE status='LOCKED') AS locked,
+               COUNT(*) FILTER (WHERE beneficiary_id IS NOT NULL) AS linked,
+               ROUND(SUM(face_value)::NUMERIC, 2) AS total_value
+        FROM crm_instruments
         WHERE instrument_id LIKE 'VAULT-%'
         GROUP BY instrument_type, currency
         ORDER BY n DESC
+        LIMIT 30
     """)
     print(f"{'TYPE':<25} {'CCY':<6} {'COUNT':>6} {'ACTIVE':>7} {'LOCKED':>7} {'LINKED':>7} {'TOTAL VALUE':>20}")
     print("-" * 85)
@@ -83,46 +77,41 @@ def main():
 
     # 4b. Status breakdown — catch any non-standard statuses
     print("\n\n=== STATUS BREAKDOWN ===\n")
-    sstatus = conn.fetch("""
-        SELECT COALESCE(i.status, 'NULL') AS status, COUNT(*) AS n,
-               (SELECT STRING_AGG(CAST(x.instrument_type AS NVARCHAR(MAX)), '|')
-                       WITHIN GROUP (ORDER BY x.instrument_type)
-                FROM (SELECT DISTINCT i2.instrument_type FROM [crm].[crm_instruments] i2
-                      WHERE (i2.status = i.status OR (i2.status IS NULL AND i.status IS NULL))
-                        AND i2.instrument_type IS NOT NULL) x) AS types
-        FROM [crm].[crm_instruments] i
-        GROUP BY i.status
+    sstatus = await conn.fetch("""
+        SELECT COALESCE(status, 'NULL') AS status, COUNT(*) AS n,
+               array_agg(DISTINCT instrument_type ORDER BY instrument_type) AS types
+        FROM crm_instruments
+        GROUP BY status
         ORDER BY n DESC
     """)
     print(f"{'STATUS':<20} {'COUNT':>6}  TYPES")
     print("-" * 80)
     for r in sstatus:
-        types = r['types'].split('|') if r['types'] else []
-        types_str = ", ".join(types[:5])
-        if len(types) > 5:
-            types_str += f"  +{len(types)-5} more"
+        types_str = ", ".join(r['types'][:5])
+        if len(r['types']) > 5:
+            types_str += f"  +{len(r['types'])-5} more"
         print(f"{r['status']:<20} {r['n']:>6}  {types_str}")
 
     # 4. Grand summary
     print("\n\n=== GRAND SUMMARY ===\n")
-    s = conn.fetchrow("""
+    s = await conn.fetchrow("""
         SELECT
             COUNT(*) AS total,
-            SUM(CASE WHEN beneficiary_id IS NOT NULL THEN 1 ELSE 0 END) AS linked,
-            SUM(CASE WHEN isin IS NOT NULL AND isin != '' THEN 1 ELSE 0 END) AS has_isin,
-            SUM(CASE WHEN cusip IS NOT NULL AND cusip != '' THEN 1 ELSE 0 END) AS has_cusip,
-            SUM(CASE WHEN cins IS NOT NULL AND cins != '' THEN 1 ELSE 0 END) AS has_cins,
-            SUM(CASE WHEN okx_trading_symbol IS NOT NULL THEN 1 ELSE 0 END) AS on_okx,
-            SUM(CASE WHEN euroclear_isin IS NOT NULL THEN 1 ELSE 0 END) AS on_euroclear,
-            SUM(CASE WHEN clearstream_isin IS NOT NULL THEN 1 ELSE 0 END) AS on_clearstream,
-            SUM(CASE WHEN bloomberg_ticker IS NOT NULL THEN 1 ELSE 0 END) AS on_bloomberg,
-            SUM(CASE WHEN smart_contract_address IS NOT NULL THEN 1 ELSE 0 END) AS has_contract,
-            SUM(CASE WHEN is_tokenised = 1 THEN 1 ELSE 0 END) AS is_tokenised,
-            SUM(CASE WHEN is_globally_searchable = 1 THEN 1 ELSE 0 END) AS globally_searchable,
-            SUM(CASE WHEN status = 'ACTIVE' THEN 1 ELSE 0 END) AS active,
-            SUM(CASE WHEN status = 'LOCKED' THEN 1 ELSE 0 END) AS locked,
-            SUM(CASE WHEN status = 'MATURED' THEN 1 ELSE 0 END) AS matured
-        FROM [crm].[crm_instruments]
+            COUNT(*) FILTER (WHERE beneficiary_id IS NOT NULL) AS linked,
+            COUNT(*) FILTER (WHERE isin IS NOT NULL AND isin != '') AS has_isin,
+            COUNT(*) FILTER (WHERE cusip IS NOT NULL AND cusip != '') AS has_cusip,
+            COUNT(*) FILTER (WHERE cins IS NOT NULL AND cins != '') AS has_cins,
+            COUNT(*) FILTER (WHERE okx_trading_symbol IS NOT NULL) AS on_okx,
+            COUNT(*) FILTER (WHERE euroclear_isin IS NOT NULL) AS on_euroclear,
+            COUNT(*) FILTER (WHERE clearstream_isin IS NOT NULL) AS on_clearstream,
+            COUNT(*) FILTER (WHERE bloomberg_ticker IS NOT NULL) AS on_bloomberg,
+            COUNT(*) FILTER (WHERE smart_contract_address IS NOT NULL) AS has_contract,
+            COUNT(*) FILTER (WHERE is_tokenised = TRUE) AS is_tokenised,
+            COUNT(*) FILTER (WHERE is_globally_searchable = TRUE) AS globally_searchable,
+            COUNT(*) FILTER (WHERE status = 'ACTIVE') AS active,
+            COUNT(*) FILTER (WHERE status = 'LOCKED') AS locked,
+            COUNT(*) FILTER (WHERE status = 'MATURED') AS matured
+        FROM crm_instruments
     """)
     print(f"Total instruments         : {s['total']}")
     print(f"Linked to beneficiary     : {s['linked']}")
@@ -140,6 +129,6 @@ def main():
     print(f"Status LOCKED             : {s['locked']}")
     print(f"Status MATURED            : {s['matured']}")
 
-    conn.close()
+    await conn.close()
 
-main()
+asyncio.run(main())

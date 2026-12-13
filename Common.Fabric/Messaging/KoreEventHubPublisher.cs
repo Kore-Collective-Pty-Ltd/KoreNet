@@ -204,7 +204,7 @@ namespace Common.Fabric.Messaging
             // Managed identity path — used in AKS with Workload Identity when the
             // pod's federated identity is granted the 'Azure Event Hubs Data Sender'
             // role on the namespace.
-            return new EventHubProducerClient(_fqdn!, eventHubName, global::Common.Fabric.Security.AzureCredentialFactory.Create());
+            return new EventHubProducerClient(_fqdn!, eventHubName, new DefaultAzureCredential());
         }
 
         public async ValueTask DisposeAsync()

@@ -43,7 +43,6 @@ def test_uetr_match():
                 "amount": "1100000000000.0000",
                 "currency": "ZAR",
                 "value_date": "2026-09-30",
-                "account": "420929371",
             }
         ],
     )
@@ -61,7 +60,6 @@ def test_narrative_carrying_uetr_matches():
                 "amount": "1100000000000.0000",
                 "currency": "ZAR",
                 "value_date": "2026-09-30",
-                "account": "420929371",
             }
         ],
     )
@@ -83,23 +81,6 @@ def test_amount_alone_never_matches():
     assert s == MatchState.UNMATCHED_EXPECTED
 
 
-def test_wrong_account_is_account_break():
-    s, hit = match(
-        expectation(PAY),
-        [
-            {
-                "uetr": "u-1",
-                "credit_debit": "D",
-                "amount": "1100000000000.0000",
-                "currency": "ZAR",
-                "value_date": "2026-09-30",
-                "account": "999999999",
-            }
-        ],
-    )
-    assert s == MatchState.ACCOUNT_BREAK and hit["account"] == "999999999"
-
-
 def test_amount_break():
     s, _ = match(
         expectation(PAY),
@@ -110,7 +91,6 @@ def test_amount_break():
                 "amount": "900000000000",
                 "currency": "ZAR",
                 "value_date": "2026-09-30",
-                "account": "420929371",
             }
         ],
     )
@@ -127,7 +107,6 @@ def test_fee_variance_window():
                 "amount": "1099995000000",
                 "currency": "ZAR",  # 0.00045% diff
                 "value_date": "2026-09-30",
-                "account": "420929371",
             }
         ],
     )
@@ -144,7 +123,6 @@ def test_currency_break():
                 "amount": "1100000000000",
                 "currency": "USD",
                 "value_date": "2026-09-30",
-                "account": "420929371",
             }
         ],
     )

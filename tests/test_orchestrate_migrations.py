@@ -76,9 +76,7 @@ def test_fabric_registry_accounts_for_sql_without_enabling_reviewed_deferrals():
     plan = module.migration_plan()
     assert "20260918000002_ShadowLedgerAmountNumeric" in plan["deferredMigrations"]
     assert "20260918000001_AddBankRailSequenceOrdering" in plan["deferredMigrations"]
-    assert (
-        "20260910000100_KoreIdDurableEntanglements.mssql" in plan["deferredMigrations"]
-    )
+    assert "20260910000100_KoreIdDurableEntanglements.mssql" in plan["deferredMigrations"]
     assert "20260910000200_KoreIdEntanglementOutbox.mssql" in plan["deferredMigrations"]
     assert set(plan["migrations"]).isdisjoint(plan["deferredMigrations"])
 
@@ -326,14 +324,16 @@ def test_orchestrator_dry_run_subprocess():
         assert r["status"] == "PLANNED"
 
 
-def test_postgres_migration_dir_is_retired():
-    """db/postgres/migrations held PG-dialect files; the SQL Server applier uses
-    db/azure-sql + Fabric.Data/Migrations. Guard against reintroduction."""
+def test_sql_files_exist_and_align_with_python_migrations():
     sql_dir = REPO_ROOT / "db" / "postgres" / "migrations"
-    assert not sql_dir.exists(), (
-        "db/postgres/migrations reappeared - PostgreSQL artifacts belong in "
-        "retired/pg-deploy-db-postgres/, not the live tree"
-    )
+    expected = {
+        "20260523000001_AddEntitiesSchema.sql",
+        "20260523000002_AddCitibankNySovereignOverrideBackfill.sql",
+        "20260524000000_FixCreditLinesPrecision.sql",
+    }
+    actual = {p.name for p in sql_dir.glob("2026052*.sql")}
+    missing = expected - actual
+    assert not missing, f"missing PostgreSQL migration files: {missing}"
 
 
 def test_every_structural_backfill_has_a_sql_file():

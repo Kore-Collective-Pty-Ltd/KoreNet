@@ -3,7 +3,7 @@ image:
   repository: korenetsacr.azurecr.io/korenet/approvals-host
   # ACR build df88f, tag 7.7.8-actor-fix (approver-actor fix).
   digest: "sha256:47d4598fe51871154bdfa7c1519dd2ebaf4c912c8f08232c15132a03a3ae3b5a"
-  tag: "9ccc3f589e95f527a12015664fd9cd19074893d9"
+  tag: "77.7.7"
   pullPolicy: Always
 serviceAccount:
   create: false

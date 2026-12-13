@@ -12,15 +12,14 @@ const SPEC_PATH = 'config/runbooks/rb-emp001-january-payroll-stdbank-treasury-00
 const SCRIPT = 'Scripts/execute_emp001_january_payroll_stdbank_treasury.py';
 
 describe('EMP-001 Standard Bank treasury runbook binding', () => {
-  test('is registered but blocked — bound script is retired', () => {
+  test('is fully registered (not registration-only pending)', () => {
     const registration = index.slice(index.indexOf(`runbookId: '${RUNBOOK_ID}'`));
     expect(registration).not.toBe(index);
     const block = registration.slice(0, 2_800);
     expect(block).toContain(`specPath: '${SPEC_PATH}'`);
-    expect(block).toContain("executionPath: 'registration-only'");
-    expect(block).toContain('executable: false');
-    expect(block).toContain('disabledForExecution: true');
-    expect(block).toContain('directExecutionSupported: false');
+    expect(block).toContain(`scriptPath: '${SCRIPT}'`);
+    expect(block).toContain("executionPath: 'python-script'");
+    expect(block).toContain('executable: true');
     expect(block).toContain('movesMoney: true');
     expect(block).toContain('setsCustomerVisible: true');
     expect(block).toContain('pnrPreflightRequired: true');
@@ -28,10 +27,9 @@ describe('EMP-001 Standard Bank treasury runbook binding', () => {
     expect(block).toContain('idempotent: true');
     expect(block).toContain("risk: 'CRITICAL'");
     expect(block).toContain("registrationStatus: 'ACTIVE'");
-    expect(block).toContain("implementationStatus: 'BLOCKED_IMPLEMENTATION_NOT_BUILT'");
-    expect(block).not.toContain(`scriptPath: '${SCRIPT}'`);
-    // retired script must not stay dispatchable through the script registry
-    expect(registry).not.toContain(`'${RUNBOOK_ID}': '${SCRIPT}'`);
+    expect(block).toContain("implementationStatus: 'READY'");
+    expect(block).toContain('RUNBOOK_DISABLE_EMP001_STDBANK_TREASURY');
+    expect(registry).toContain(`'${RUNBOOK_ID}': '${SCRIPT}'`);
     // no longer a PENDING_SPEC shadow
     const pending = index.slice(index.indexOf('const PENDING_SPEC_RUNBOOKS'));
     const pendingBlock = pending.slice(0, pending.indexOf(']).map('));
@@ -40,29 +38,34 @@ describe('EMP-001 Standard Bank treasury runbook binding', () => {
     expect(existsSync(resolve(ROOT, SCRIPT))).toBe(true);
   });
 
-  test('spec binds the blocked retired-script contract', () => {
+  test('spec binds the gated treasury contract', () => {
     const spec = parse(readFileSync(resolve(ROOT, SPEC_PATH), 'utf8')) as Record<string, any>;
     expect(spec.runbookId).toBe(RUNBOOK_ID);
-    expect(spec.status).toBe('BLOCKED');
     expect(spec.confirmationPhrase).toBe(`CONFIRM RUNBOOK EXECUTION: ${RUNBOOK_ID}`);
-    expect(spec.contract.executablePosture).toBe('blocked-retired-bound-script');
-    expect(spec.contract.movesMoney).toBe(true);
-    expect(spec.contract.pnrPreflightRequired).toBe(true);
-    expect(spec.contract.approvalEnvelopeRequired).toBe(true);
-    expect(spec.contract.executionIntentRequired).toBe(true);
-    expect(spec.phases.preflight.forbids).toEqual(
-      expect.arrayContaining([
-        expect.stringMatching(/kmirror_derived_fiat_visibility/i),
-        expect.stringMatching(/assumed_full_bank_credit/i),
-      ]),
+    expect(spec.scriptPath).toBe(SCRIPT);
+    expect(spec.parameters.required).toEqual(
+      expect.arrayContaining(['approvalTicket', 'koreId', 'uetr', 'amount', 'currency', 'payPeriod']),
+    );
+    expect(spec.guardrails.prohibited).toEqual(
+      expect.arrayContaining([expect.stringMatching(/ASSUMED_FULL_BANK_CREDIT/i)]),
     );
   });
 
-  test('handler is a retired stub — fails before any live contract applies', () => {
+  test('handler enforces dry-run default and independent-bank-confirmation visibility gate', () => {
     const src = readFileSync(resolve(ROOT, SCRIPT), 'utf8');
-    expect(src).toContain('RETIRED: PostgreSQL-era tool');
-    expect(src).toContain('KoreNetProd (Azure SQL) is authoritative');
-    expect(src.indexOf('RETIRED: PostgreSQL-era tool')).toBeLessThan(src.indexOf('def main'));
+    expect(src).toContain(`RUNBOOK_ID = "${RUNBOOK_ID}"`);
+    expect(src).toContain('dryRun defaults TRUE');
+    expect(src).toContain('/api/v1/bank/transfer');
+    expect(src).toContain('Idempotency-Key');
+    expect(src).toContain('KORENET_STDBANK_CREDIT_CONFIRMATION');
+    expect(src).toContain('payeApprovalTicket');
+    // never self-asserts credit from internal state
+    expect(src).toContain('ASSUMED_FULL_BANK_CREDIT');
+    expect(src).toContain('KMIRROR');
+    // full variant signature surface
+    for (const variant of ['omegafinal', 'omegafull', 'omega777', 'omnivision', 'korechain', 'escrow-smart-contract']) {
+      expect(src).toContain(`"${variant}"`);
+    }
   });
 
   const python = spawnSync('python', ['--version'], { encoding: 'utf8' });

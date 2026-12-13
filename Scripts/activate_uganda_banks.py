@@ -276,10 +276,8 @@ def build_edge_node_config(spec: Dict[str, Any]) -> Dict[str, Any]:
             ],
         },
         "database": {
-            # Azure SQL (PostgreSQL retired) — matches the committed
-            # Infrastructure/edge-nodes/configs/uganda_*.yaml outputs.
-            "host": "korenet-sql-san-prod.database.windows.net",
-            "name": "KoreNetProd",
+            "host": f"pg-korenet-edge-{bank_slug}.postgres.database.azure.com",
+            "name": f"db-edge-ledger-{bank_slug}",
         },
         "resources": {
             "limits": {

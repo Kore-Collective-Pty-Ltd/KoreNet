@@ -17,7 +17,7 @@ namespace Common.Fabric.Security
         {
             _eventHub = eventHub;
             var keyVaultUrl = Environment.GetEnvironmentVariable("AZURE_KEYVAULT_URL") ?? "https://koreconfigsa.vault.azure.net/";
-            _secretClient = new SecretClient(new Uri(keyVaultUrl), global::Common.Fabric.Security.AzureCredentialFactory.Create());
+            _secretClient = new SecretClient(new Uri(keyVaultUrl), new DefaultAzureCredential());
         }
 
         public async Task<string> GetLickKeyAsync(string signerId, CancellationToken ct = default)

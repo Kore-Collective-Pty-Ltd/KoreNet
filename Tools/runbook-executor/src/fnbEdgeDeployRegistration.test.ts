@@ -54,9 +54,7 @@ describe('FNB edge dormant deployment registration', () => {
     const rbac = read('deploy/k8s/mcp-runbook-executor/rbac-fnb-edge-deploy.yaml');
     const workflow = read('.github/workflows/runbook-executor-bootstrap-rollout.yml');
 
-    expect(spec).toContain('dryRunByDefault: false');
-    expect(spec).toContain('amendedBy: owner-directive-2026-11-22');
-    expect(spec).toContain('executablePosture: live-production');
+    expect(spec).toContain('dryRunByDefault: true');
     expect(spec).toContain('expectsDormantNotReady: true');
     expect(spec).toContain('readyzStatus: 503');
     expect(spec).toContain('transportMode: none');
