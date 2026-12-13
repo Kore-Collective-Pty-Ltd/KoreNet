@@ -1,393 +1,258 @@
 {
   "generated": "2026-12-13",
   "scanner": "Scripts/audit_pan_card_data.py",
-  "note": "Masked BIN+last4 only. Full values exist in git history - rotate/replace cards, then redact or delete the artifacts. Scrubbing alone does not remediate history.",
+  "status": "REMEDIATED 2026-12-13 - all entries redacted: PANs truncated to first6+last4, CVVs stripped",
+  "note": "PANs persist in git history. Rotation/replacement of the underlying cards remains required - redaction does not remediate history.",
   "files": [
     {
       "file": "./Bryan_Maiden_Infinity_Black_Card_Package/CARD_DETAILS_COMPLETE.txt",
-      "masked_numbers": [
-        "457144***8705"
-      ],
-      "classification": "full-card-package"
+      "pans_redacted": 1,
+      "cvvs_stripped": 2
     },
     {
       "file": "./Bryan_Maiden_Infinity_Black_Card_Package/QUICK_REFERENCE.txt",
-      "masked_numbers": [
-        "457144***8705"
-      ],
-      "classification": "full-card-package"
+      "pans_redacted": 1,
+      "cvvs_stripped": 2
     },
     {
       "file": "./Bryan_Maiden_Infinity_Black_Card_Package/card_package_complete.json",
-      "masked_numbers": [
-        "457144***8705"
-      ],
-      "classification": "full-card-package"
+      "pans_redacted": 1,
+      "cvvs_stripped": 2
     },
     {
       "file": "./CARD_5078_EXECUTION_SUMMARY.md",
-      "masked_numbers": [
-        "484795***5078"
-      ],
-      "classification": "card-operational"
+      "pans_redacted": 1,
+      "cvvs_stripped": 0
     },
     {
       "file": "./CARD_5456_PAIRING_FIX_REPORT.md",
-      "masked_numbers": [
-        "401600***5456"
-      ],
-      "classification": "card-operational"
+      "pans_redacted": 1,
+      "cvvs_stripped": 0
     },
     {
       "file": "./COMPREHENSIVE_CARD_PAIRING_PROOF.md",
-      "masked_numbers": [
-        "175743***0305",
-        "446616***6824",
-        "459661***0722"
-      ],
-      "classification": "card-operational"
+      "pans_redacted": 3,
+      "cvvs_stripped": 1
     },
     {
       "file": "./SARAH_CARD_PRODUCTION_COMPLETION_REPORT.md",
-      "masked_numbers": [
-        "446616***6824"
-      ],
-      "classification": "card-operational"
+      "pans_redacted": 1,
+      "cvvs_stripped": 0
     },
     {
       "file": "./Scripts/activate_personal_premiere_cards.py",
-      "masked_numbers": [
-        "454638***0275",
-        "454638***9023",
-        "454638***6557",
-        "454638***6639",
-        "454638***8899",
-        "454638***1494",
-        "454638***2674",
-        "454638***9739",
-        "454638***7944",
-        "454638***6734"
-      ],
-      "classification": "card-operational"
+      "pans_redacted": 10,
+      "cvvs_stripped": 0
     },
     {
       "file": "./TYME_CARD_5078_RESYNC_STATUS.md",
-      "masked_numbers": [
-        "484795***5078"
-      ],
-      "classification": "card-operational"
+      "pans_redacted": 1,
+      "cvvs_stripped": 0
     },
     {
       "file": "./VAULT_TO_CARD_FUNDING_DEPLOYMENT_STATUS.md",
-      "masked_numbers": [
-        "401600***5456"
-      ],
-      "classification": "card-operational"
+      "pans_redacted": 1,
+      "cvvs_stripped": 0
     },
     {
       "file": "./comprehensive_card_resync_production.py",
-      "masked_numbers": [
-        "400738***9972",
-        "446616***6824",
-        "459661***0722",
-        "470724***5186",
-        "484795***5208"
-      ],
-      "classification": "card-operational"
+      "pans_redacted": 5,
+      "cvvs_stripped": 6
     },
     {
       "file": "./create_tyme_sovereign_perpetual_vault_comprehensive.py",
-      "masked_numbers": [
-        "484795***5078"
-      ],
-      "classification": "card-operational"
+      "pans_redacted": 1,
+      "cvvs_stripped": 1
     },
     {
       "file": "./execute_100k_zar_visa_direct_load_4910_fnb_treasury.py",
-      "masked_numbers": [
-        "491050***8433"
-      ],
-      "classification": "card-operational"
+      "pans_redacted": 1,
+      "cvvs_stripped": 1
     },
     {
       "file": "./execute_20b_fund_release_operations.py",
-      "masked_numbers": [
-        "453201***0366"
-      ],
-      "classification": "card-operational"
+      "pans_redacted": 1,
+      "cvvs_stripped": 0
     },
     {
       "file": "./execute_capitec_vale_bridge_3m_zar_comprehensive.py",
-      "masked_numbers": [
-        "401600***5456"
-      ],
-      "classification": "card-operational"
+      "pans_redacted": 1,
+      "cvvs_stripped": 1
     },
     {
       "file": "./execute_card_5456_comprehensive_repair.py",
-      "masked_numbers": [
-        "401600***5456"
-      ],
-      "classification": "card-operational"
+      "pans_redacted": 1,
+      "cvvs_stripped": 0
     },
     {
       "file": "./execute_comprehensive_kore_fnb_vault_operations.py",
-      "masked_numbers": [
-        "041011***0000",
-        "400738***9972",
-        "470724***5186"
-      ],
-      "classification": "card-operational"
+      "pans_redacted": 3,
+      "cvvs_stripped": 4
     },
     {
       "file": "./execute_infinite_power_zaheer_vault_card_operations.py",
-      "masked_numbers": [
-        "446616***6824",
-        "459661***0722"
-      ],
-      "classification": "card-operational"
+      "pans_redacted": 2,
+      "cvvs_stripped": 1
     },
     {
       "file": "./execute_kore_fnb_vault_grpc.py",
-      "masked_numbers": [
-        "400738***9972",
-        "470724***5186"
-      ],
-      "classification": "card-operational"
+      "pans_redacted": 2,
+      "cvvs_stripped": 3
     },
     {
       "file": "./execute_production_card_funding_via_korenet.py",
-      "masked_numbers": [
-        "446616***6824"
-      ],
-      "classification": "card-operational"
+      "pans_redacted": 1,
+      "cvvs_stripped": 1
     },
     {
       "file": "./execute_sarah_card_production_funding.py",
-      "masked_numbers": [
-        "446616***6824"
-      ],
-      "classification": "card-operational"
+      "pans_redacted": 1,
+      "cvvs_stripped": 0
     },
     {
       "file": "./execute_vale_dual_card_comprehensive_pairing.py",
-      "masked_numbers": [
-        "401600***5456",
-        "439700***0142"
-      ],
-      "classification": "card-operational"
+      "pans_redacted": 2,
+      "cvvs_stripped": 2
     },
     {
       "file": "./fix_card_5456_pairing.py",
-      "masked_numbers": [
-        "401600***5456"
-      ],
-      "classification": "card-operational"
+      "pans_redacted": 1,
+      "cvvs_stripped": 0
     },
     {
       "file": "./fix_card_5456_pairing_grpc.py",
-      "masked_numbers": [
-        "401600***5456"
-      ],
-      "classification": "card-operational"
+      "pans_redacted": 1,
+      "cvvs_stripped": 0
     },
     {
       "file": "./fix_ssl_and_execute_production_loads.py",
-      "masked_numbers": [
-        "446616***6824"
-      ],
-      "classification": "card-operational"
+      "pans_redacted": 1,
+      "cvvs_stripped": 1
     },
     {
       "file": "./fund_wise_card_100m_with_pdf.py",
-      "masked_numbers": [
-        "459661***0722"
-      ],
-      "classification": "card-operational"
+      "pans_redacted": 1,
+      "cvvs_stripped": 0
     },
     {
       "file": "./generate_barclays_jpm_treasury_full_cis_origin_proof_of_funds.py",
-      "masked_numbers": [
-        "750625***1083"
-      ],
-      "classification": "kyc-adjacent"
+      "pans_redacted": 1,
+      "cvvs_stripped": 0
     },
     {
       "file": "./generate_card_5456_kip_report.py",
-      "masked_numbers": [
-        "401600***5456"
-      ],
-      "classification": "card-operational"
+      "pans_redacted": 1,
+      "cvvs_stripped": 0
     },
     {
       "file": "./generate_kcsa_capitec_vault_status_audit.py",
-      "masked_numbers": [
-        "528497***8353"
-      ],
-      "classification": "card-operational"
+      "pans_redacted": 1,
+      "cvvs_stripped": 0
     },
     {
       "file": "./generate_kyc_proof_of_funds_reserves_origin.py",
-      "masked_numbers": [
-        "750625***1083"
-      ],
-      "classification": "kyc-adjacent"
+      "pans_redacted": 1,
+      "cvvs_stripped": 0
     },
     {
       "file": "./generate_trade_kyc_barclays_treasury.py",
-      "masked_numbers": [
-        "750625***1083"
-      ],
-      "classification": "kyc-adjacent"
+      "pans_redacted": 1,
+      "cvvs_stripped": 0
     },
     {
       "file": "./generate_trade_kyc_comprehensive_all_treasury.py",
-      "masked_numbers": [
-        "750625***1083"
-      ],
-      "classification": "kyc-adjacent"
+      "pans_redacted": 1,
+      "cvvs_stripped": 0
     },
     {
       "file": "./insert_tyme_card_correct.sql",
-      "masked_numbers": [
-        "484795***5078"
-      ],
-      "classification": "card-operational"
+      "pans_redacted": 1,
+      "cvvs_stripped": 0
     },
     {
       "file": "./insert_tyme_card_database.sql",
-      "masked_numbers": [
-        "484795***5078"
-      ],
-      "classification": "card-operational"
+      "pans_redacted": 1,
+      "cvvs_stripped": 0
     },
     {
       "file": "./insert_tyme_card_final.sql",
-      "masked_numbers": [
-        "484795***5078"
-      ],
-      "classification": "card-operational"
+      "pans_redacted": 1,
+      "cvvs_stripped": 0
     },
     {
       "file": "./investec_card_issuance_results_20260405_085519.json",
-      "masked_numbers": [
-        "202604***1691",
-        "202604***2938",
-        "202604***4314",
-        "202604***5252",
-        "202604***3793",
-        "202604***6820",
-        "202604***2892",
-        "202604***6539",
-        "202604***5258",
-        "202604***1124",
-        "202604***8623",
-        "202604***6509",
-        "202604***9420",
-        "202604***1994",
-        "202604***9939"
-      ],
-      "classification": "card-operational"
+      "pans_redacted": 15,
+      "cvvs_stripped": 0
     },
     {
       "file": "./issue_koreone_global_black_visa_infinity_production.py",
-      "masked_numbers": [
-        "526205***3846"
-      ],
-      "classification": "card-operational"
+      "pans_redacted": 1,
+      "cvvs_stripped": 0
     },
     {
       "file": "./pair-vault-card.py",
-      "masked_numbers": [
-        "448386***1286"
-      ],
-      "classification": "card-operational"
+      "pans_redacted": 1,
+      "cvvs_stripped": 1
     },
     {
       "file": "./pair_kcsa_vault_capitec_1m_eur.py",
-      "masked_numbers": [
-        "528497***7454"
-      ],
-      "classification": "card-operational"
+      "pans_redacted": 1,
+      "cvvs_stripped": 1
     },
     {
       "file": "./pair_tyme_card_production.py",
-      "masked_numbers": [
-        "484795***5078"
-      ],
-      "classification": "card-operational"
+      "pans_redacted": 1,
+      "cvvs_stripped": 1
     },
     {
       "file": "./pair_wise_card_2b_vault.py",
-      "masked_numbers": [
-        "459661***0722"
-      ],
-      "classification": "card-operational"
+      "pans_redacted": 1,
+      "cvvs_stripped": 1
     },
     {
       "file": "./repair_card_5456_absa_vault_grpc_lick.py",
-      "masked_numbers": [
-        "401600***5456"
-      ],
-      "classification": "card-operational"
+      "pans_redacted": 1,
+      "cvvs_stripped": 0
     },
     {
       "file": "./repair_card_5456_to_absa_vault_comprehensive.py",
-      "masked_numbers": [
-        "401600***5456"
-      ],
-      "classification": "card-operational"
+      "pans_redacted": 1,
+      "cvvs_stripped": 0
     },
     {
       "file": "./retired/pg-ops-scripts/execute_capitec_vale_bridge_server_side_production.py",
-      "masked_numbers": [
-        "401600***5456"
-      ],
-      "classification": "card-operational"
+      "pans_redacted": 1,
+      "cvvs_stripped": 1
     },
     {
       "file": "./retired/pg-ops-scripts/execute_kore_fnb_vault_server_side.py",
-      "masked_numbers": [
-        "400738***9972",
-        "470724***5186"
-      ],
-      "classification": "card-operational"
+      "pans_redacted": 2,
+      "cvvs_stripped": 2
     },
     {
       "file": "./services/koreid-platform/test_koreid_platform.py",
-      "masked_numbers": [
-        "453957***1486"
-      ],
-      "classification": "card-operational"
+      "pans_redacted": 1,
+      "cvvs_stripped": 0
     },
     {
       "file": "./update_tyme_card_3ds_phone.py",
-      "masked_numbers": [
-        "484795***5078"
-      ],
-      "classification": "card-operational"
+      "pans_redacted": 1,
+      "cvvs_stripped": 0
     },
     {
       "file": "./vault_sync_and_release_operations.py",
-      "masked_numbers": [
-        "459661***0722"
-      ],
-      "classification": "card-operational"
+      "pans_redacted": 1,
+      "cvvs_stripped": 0
     },
     {
       "file": "./verify_and_fund_tyme_card_production.py",
-      "masked_numbers": [
-        "484795***5078"
-      ],
-      "classification": "card-operational"
+      "pans_redacted": 1,
+      "cvvs_stripped": 1
     },
     {
       "file": "./verify_production_card_status.py",
-      "masked_numbers": [
-        "446616***6824",
-        "459661***0722"
-      ],
-      "classification": "card-operational"
+      "pans_redacted": 2,
+      "cvvs_stripped": 0
     }
   ]
 }

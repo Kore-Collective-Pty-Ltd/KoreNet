@@ -200,7 +200,7 @@ MASTER_VAULT_CONFIG = {
 }
 
 WISE_CARD_EXCLUSION = {
-    "cardNumber": "4596610082220722",
+    "cardNumber": "459661XXXXXX0722",
     "cardholderName": "ZAHEER SHEIKH",
     "vaultId": "ZS-WISE-2B-10364a72",
     "cardId": "WISE-CARD-44e545d8",
