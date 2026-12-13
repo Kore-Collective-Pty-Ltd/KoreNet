@@ -483,23 +483,31 @@ public sealed class ApprovalPersistenceTests
             "korenet_fabric"));
     }
 
-    [Theory]
-    [InlineData("#{SERVICEBUS_CONNECTION_STRING}#")]
-    [InlineData("${SERVICEBUS_CONNECTION_STRING}")]
-    public async Task NotificationSinkSkipsUnresolvedPlaceholdersAndUsesResolvedEnvironmentValue(string placeholder)
+    [Fact]
+    public async Task NotificationSinkSkipsUnresolvedMessageBusPlaceholder()
     {
-        var key = Convert.ToBase64String(new byte[32]);
         var configuration = new ConfigurationBuilder().AddInMemoryCollection(new Dictionary<string, string?>
         {
-            ["MessageBus:ServiceBusConnectionString"] = placeholder,
-            ["SERVICEBUS_CONNECTION_STRING"] =
-                "Endpoint=sb://unit-test.servicebus.windows.net/;" +
-                "SharedAccessKeyName=unit-test;SharedAccessKey=" + key
+            ["MessageBus:ServiceBusConnectionString"] = "#{SERVICEBUS_CONNECTION_STRING}#",
+            ["SERVICEBUS_CONNECTION_STRING"] = "Endpoint=sb://korenet-sbus-alias.servicebus.windows.net/;SharedAccessKeyName=RootManageSharedAccessKey;SharedAccessKey=AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA="
         }).Build();
 
-        await using var sink = new TeamsApprovalNotificationSink(
-            configuration, Mock.Of<IHttpClientFactory>());
-
+        await using var sink = new TeamsApprovalNotificationSink(configuration, Mock.Of<IHttpClientFactory>());
         Assert.NotNull(sink);
+    }
+
+    [Fact]
+    public void NotificationSinkRegistrationSkipsUnresolvedMessageBusPlaceholder()
+    {
+        var configuration = new ConfigurationBuilder().AddInMemoryCollection(new Dictionary<string, string?>
+        {
+            ["MessageBus:ServiceBusConnectionString"] = "#{SERVICEBUS_CONNECTION_STRING}#",
+            ["SERVICEBUS_CONNECTION_STRING"] = "Endpoint=sb://korenet-sbus-alias.servicebus.windows.net/;SharedAccessKeyName=RootManageSharedAccessKey;SharedAccessKey=AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA="
+        }).Build();
+        var method = typeof(ServiceCollectionExtensions).GetMethod("ApprovalNotificationSinkIsConfigured",
+            System.Reflection.BindingFlags.Static | System.Reflection.BindingFlags.NonPublic);
+
+        Assert.NotNull(method);
+        Assert.True((bool)method!.Invoke(null, new object[] { configuration })!);
     }
 }

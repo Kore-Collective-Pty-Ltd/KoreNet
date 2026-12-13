@@ -58,10 +58,7 @@ IF OBJECT_ID(N'dbo.sniffsniff_alert', 'U') IS NULL
         message NVARCHAR(2000) NOT NULL,
         status NVARCHAR(40) NOT NULL,
         created_at DATETIME2(7) NOT NULL,
-        context_json NVARCHAR(MAX) NULL,
         INDEX ix_sniffsniff_alert_status (status, created_at));
-IF OBJECT_ID(N'dbo.sniffsniff_alert', 'U') IS NOT NULL AND COL_LENGTH(N'dbo.sniffsniff_alert', N'context_json') IS NULL
-    ALTER TABLE dbo.sniffsniff_alert ADD context_json NVARCHAR(MAX) NULL;
 IF OBJECT_ID(N'dbo.sniffsniff_trace_receipt', 'U') IS NULL
     CREATE TABLE dbo.sniffsniff_trace_receipt (
         seq BIGINT NOT NULL PRIMARY KEY,
@@ -155,20 +152,6 @@ IF OBJECT_ID(N'dbo.sniffsniff_trace_receipt', 'U') IS NULL
             WHERE (@svc IS NULL OR service_name = @svc) AND (@op IS NULL OR operation_name = @op)
             ORDER BY start_time DESC",
             ("@limit", limit), ("@svc", NullIfEmpty(serviceName)), ("@op", NullIfEmpty(operationName)));
-        var list = new List<TraceRecord>();
-        await using var r = await cmd.ExecuteReaderAsync(ct);
-        while (await r.ReadAsync(ct)) list.Add(ReadTrace(r));
-        return list;
-    }
-
-    public async Task<IReadOnlyList<TraceRecord>> QueryTracesSinceAsync(DateTime sinceUtc, int limit, CancellationToken ct)
-    {
-        await using var conn = await OpenAsync(ct);
-        await using var cmd = Command(conn, null, @"SELECT TOP (@limit) trace_id, service_name, operation_name, status, start_time, end_time
-            FROM dbo.sniffsniff_trace
-            WHERE start_time >= @since
-            ORDER BY start_time DESC",
-            ("@limit", limit), ("@since", sinceUtc));
         var list = new List<TraceRecord>();
         await using var r = await cmd.ExecuteReaderAsync(ct);
         while (await r.ReadAsync(ct)) list.Add(ReadTrace(r));
@@ -282,24 +265,23 @@ IF OBJECT_ID(N'dbo.sniffsniff_trace_receipt', 'U') IS NULL
         await WriteAsync(async (conn, tx) =>
         {
             await ExecAsync(conn, tx, ct, @"INSERT INTO dbo.sniffsniff_alert
-                (alert_id, alert_name, severity, message, status, created_at, context_json)
-                VALUES (@id, @name, @sev, @msg, @status, @created, @context)",
+                (alert_id, alert_name, severity, message, status, created_at)
+                VALUES (@id, @name, @sev, @msg, @status, @created)",
                 ("@id", a.AlertId), ("@name", a.AlertName), ("@sev", a.Severity), ("@msg", a.Message),
-                ("@status", a.Status), ("@created", a.CreatedAt),
-                ("@context", a.Context is null ? null : JsonSerializer.Serialize(a.Context)));
+                ("@status", a.Status), ("@created", a.CreatedAt));
             return await AppendReceiptAsync(conn, tx, "ALERT", a.AlertId, a.AlertId, "CREATE", a, ct);
         }, ct) ?? throw new InvalidOperationException("Trace receipt was not recorded");
 
     public async Task<IReadOnlyList<AlertRecord>> GetActiveAlertsAsync(string? severity, CancellationToken ct)
     {
         await using var conn = await OpenAsync(ct);
-        await using var cmd = Command(conn, null, @"SELECT TOP (500) alert_id, alert_name, severity, message, status, created_at, context_json
+        await using var cmd = Command(conn, null, @"SELECT TOP (500) alert_id, alert_name, severity, message, status, created_at
             FROM dbo.sniffsniff_alert WHERE status = 'ACTIVE' AND (@sev IS NULL OR severity = @sev)
             ORDER BY created_at DESC", ("@sev", NullIfEmpty(severity)));
         var list = new List<AlertRecord>();
         await using var r = await cmd.ExecuteReaderAsync(ct);
         while (await r.ReadAsync(ct))
-            list.Add(ReadAlert(r));
+            list.Add(new AlertRecord(r.GetString(0), r.GetString(1), r.GetString(2), r.GetString(3), r.GetString(4), Utc(r.GetDateTime(5))));
         return list;
     }
 
@@ -403,10 +385,10 @@ IF OBJECT_ID(N'dbo.sniffsniff_trace_receipt', 'U') IS NULL
                     Utc(r.GetDateTime(5)), JsonSerializer.Deserialize<List<string>>(r.GetString(6)) ?? new List<string>());
                 return (rt.RouteId, rt);
             });
-        await Load("SELECT alert_id, alert_name, severity, message, status, created_at, context_json FROM dbo.sniffsniff_alert",
+        await Load("SELECT alert_id, alert_name, severity, message, status, created_at FROM dbo.sniffsniff_alert",
             "ALERT", r =>
             {
-                var a = ReadAlert(r);
+                var a = new AlertRecord(r.GetString(0), r.GetString(1), r.GetString(2), r.GetString(3), r.GetString(4), Utc(r.GetDateTime(5)));
                 return (a.AlertId, a);
             });
 
@@ -579,14 +561,6 @@ IF OBJECT_ID(N'dbo.sniffsniff_trace_receipt', 'U') IS NULL
     private static SpanRecord ReadSpan(SqlDataReader r) =>
         new(r.GetString(0).Trim(), r.GetString(1).Trim(), r.IsDBNull(2) ? null : r.GetString(2).Trim(),
             r.GetString(3), r.GetString(4), Utc(r.GetDateTime(5)), r.IsDBNull(6) ? null : Utc(r.GetDateTime(6)));
-
-    private static AlertRecord ReadAlert(SqlDataReader r)
-    {
-        Dictionary<string, string>? context = null;
-        if (!r.IsDBNull(6))
-            context = JsonSerializer.Deserialize<Dictionary<string, string>>(r.GetString(6));
-        return new AlertRecord(r.GetString(0), r.GetString(1), r.GetString(2), r.GetString(3), r.GetString(4), Utc(r.GetDateTime(5)), context);
-    }
 
     private static TraceRecord ReadTrace(SqlDataReader r) =>
         new(r.GetString(0).Trim(), r.GetString(1), r.GetString(2), r.GetString(3), Utc(r.GetDateTime(4)),

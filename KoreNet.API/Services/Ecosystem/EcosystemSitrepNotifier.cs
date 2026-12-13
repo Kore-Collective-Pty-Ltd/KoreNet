@@ -52,7 +52,7 @@ public sealed class EcosystemSitrepNotifier : IEcosystemSitrepNotifier
 
         try
         {
-            var graph = new GraphServiceClient(global::Common.Fabric.Security.AzureCredentialFactory.Create(), new[] { "https://graph.microsoft.com/.default" });
+            var graph = new GraphServiceClient(new DefaultAzureCredential(), new[] { "https://graph.microsoft.com/.default" });
             var msg = await graph.Teams[teamId].Channels[channelId].Messages.PostAsync(
                 new GChatMessage
                 {

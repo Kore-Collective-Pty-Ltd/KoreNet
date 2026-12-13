@@ -1,0 +1,2187 @@
+[
+ {
+  "file": "AbnAmroAccountInformationController.cs",
+  "path": "/api/v1/abnamro/account-information/health",
+  "status": "404"
+ },
+ {
+  "file": "AbnAmroIso20022Controller.cs",
+  "path": "/api/v1/abnamro/iso20022/health",
+  "status": "404"
+ },
+ {
+  "file": "AccountController.cs",
+  "path": "/api/Account/probe",
+  "status": "403"
+ },
+ {
+  "file": "AccountDocumentationController.cs",
+  "path": "/api/accounts/v1/health",
+  "status": "404"
+ },
+ {
+  "file": "AccountOrchestrationController.cs",
+  "path": "/api/v1/account-orchestration/health",
+  "status": "404"
+ },
+ {
+  "file": "AcquisitionBondController.cs",
+  "path": "/api/v1/AcquisitionBond/probe/status",
+  "status": "404"
+ },
+ {
+  "file": "AdminConsoleController.cs",
+  "path": "/api/v1/admin/console",
+  "status": "200"
+ },
+ {
+  "file": "AdminVaultController.cs",
+  "path": "/api/admin/health",
+  "status": "403"
+ },
+ {
+  "file": "AgentPostureController.cs",
+  "path": "/api/v1/agents/posture/lick-superadmin",
+  "status": "403"
+ },
+ {
+  "file": "ApexSovereignController.cs",
+  "path": "/api/ApexSovereign/treasury/status",
+  "status": "403"
+ },
+ {
+  "file": "ApiCompatibilityController.cs",
+  "path": "/api/treasury/transfers",
+  "status": "403"
+ },
+ {
+  "file": "ApoController.cs",
+  "path": "/api/apo/status/probe",
+  "status": "403"
+ },
+ {
+  "file": "ApprovalController.cs",
+  "path": "/api/Approval/requests/probe",
+  "status": "403"
+ },
+ {
+  "file": "ApprovalsV1Controller.cs",
+  "path": "/api/v1/approvals/console",
+  "status": "200"
+ },
+ {
+  "file": "ArchitecturalWorkflowController.cs",
+  "path": "/api/ArchitecturalWorkflow/workflow-status",
+  "status": "403"
+ },
+ {
+  "file": "AssetLifecycleController.cs",
+  "path": "/api/AssetLifecycle/dissolutions/probe",
+  "status": "403"
+ },
+ {
+  "file": "AtomicSettlementController.cs",
+  "path": "/api/AtomicSettlement/documents/settlement/probe",
+  "status": "403"
+ },
+ {
+  "file": "AtomicSwapController.cs",
+  "path": "/api/AtomicSwap/probe",
+  "status": "403"
+ },
+ {
+  "file": "AuthController.M365.cs",
+  "path": "/login/m365",
+  "status": "403"
+ },
+ {
+  "file": "AuthController.cs",
+  "path": "/api/Auth/health",
+  "status": "ERR:TimeoutError"
+ },
+ {
+  "file": "AutoApprovalController.cs",
+  "path": "/api/AutoApproval/pending-summary",
+  "status": "200"
+ },
+ {
+  "file": "AzureController.cs",
+  "path": "/api/v1/azure/resources",
+  "status": "403"
+ },
+ {
+  "file": "BankBridgeController.cs",
+  "path": "/api/v1/BankBridge/confirmation/probe",
+  "status": "401"
+ },
+ {
+  "file": "BankConnectorController.cs",
+  "path": "/api/bankconnector/health",
+  "status": "200"
+ },
+ {
+  "file": "BankDocumentController.cs",
+  "path": "/api/v1/bank-documents/banks",
+  "status": "404"
+ },
+ {
+  "file": "BankDocumentationController.cs",
+  "path": "/api/bank-documentation/health",
+  "status": "200"
+ },
+ {
+  "file": "BankLetterheadController.cs",
+  "path": "/api/v1/bank-letterhead/health",
+  "status": "404"
+ },
+ {
+  "file": "BankOfAmericaController.cs",
+  "path": "/api/bank-of-america/health",
+  "status": "500"
+ },
+ {
+  "file": "BankOnboardingAdminController.cs",
+  "path": "/api/bank-onboarding-admin/applications",
+  "status": "403"
+ },
+ {
+  "file": "BankOnboardingController.cs",
+  "path": "/api/onboard/status/probe",
+  "status": "401"
+ },
+ {
+  "file": "BankOnboardingEnhancedController.cs",
+  "path": "/api/onboard/enhanced/lick/signatures/probe",
+  "status": "200"
+ },
+ {
+  "file": "BankRegistrationController.cs",
+  "path": "/api/BankRegistration/health",
+  "status": "ERR:TimeoutError"
+ },
+ {
+  "file": "BankStatementController.cs",
+  "path": "/api/open-banking/statement/variants",
+  "status": "200"
+ },
+ {
+  "file": "BankingDocumentationUnifiedController.cs",
+  "path": "/api/open-banking/account-doc/balance",
+  "status": "401"
+ },
+ {
+  "file": "BarclaysBankController.cs",
+  "path": "/api/bank/health",
+  "status": "500"
+ },
+ {
+  "file": "BeneficiaryAckController.cs",
+  "path": "/api/BeneficiaryAck/tx/probe/status",
+  "status": "403"
+ },
+ {
+  "file": "BhbBankController.cs",
+  "path": "/api/bank/health",
+  "status": "500"
+ },
+ {
+  "file": "BinanceExchangeController.cs",
+  "path": "/api/v1/exchange/binance/price/probe",
+  "status": "404"
+ },
+ {
+  "file": "BitcoinController.cs",
+  "path": "/btc/node/status",
+  "status": "200"
+ },
+ {
+  "file": "BitcoinSwiftBridgeController.cs",
+  "path": "/api/BitcoinSwiftBridge/pending-reconciliations",
+  "status": "403"
+ },
+ {
+  "file": "BitcoinWalletController.cs",
+  "path": "/api/bitcoin-wallet/balance/probe",
+  "status": "401"
+ },
+ {
+  "file": "BlockchainController.cs",
+  "path": "/api/Blockchain/health",
+  "status": "ERR:TimeoutError"
+ },
+ {
+  "file": "BondController.cs",
+  "path": "/api/v1/Bond/probe/certificate/pdf",
+  "status": "404"
+ },
+ {
+  "file": "BondManagementController.cs",
+  "path": "/api/v1/BondManagement/search",
+  "status": "404"
+ },
+ {
+  "file": "BondPortalController.cs",
+  "path": "/api/v1/bond-portal/bonds/search",
+  "status": "404"
+ },
+ {
+  "file": "BondsExtendedController.cs",
+  "path": "/api/bonds/probe",
+  "status": "403"
+ },
+ {
+  "file": "BounceBackController.cs",
+  "path": "/api/v1/bounce-back/audit/probe",
+  "status": "404"
+ },
+ {
+  "file": "BunkerVaultController.cs",
+  "path": "/api/BunkerVault/status",
+  "status": "403"
+ },
+ {
+  "file": "CISController.cs",
+  "path": "/api/CIS/verify-kyc/probe",
+  "status": "403"
+ },
+ {
+  "file": "CapitecIso20022Controller.cs",
+  "path": "/api/v1/capitec/iso20022/acks/probe",
+  "status": "404"
+ },
+ {
+  "file": "CapitecRailsController.cs",
+  "path": "/api/v1/capitec/rails",
+  "status": "404"
+ },
+ {
+  "file": "CardTokenVaultController.cs",
+  "path": "/api/CardTokenVault/token/probe",
+  "status": "403"
+ },
+ {
+  "file": "CardsController.cs",
+  "path": "/api/cards/probe/status",
+  "status": "403"
+ },
+ {
+  "file": "CelestialController.cs",
+  "path": "/api/Celestial/status",
+  "status": "200"
+ },
+ {
+  "file": "CentralOrchestrationController.cs",
+  "path": "/api/central-orchestration/workflows/probe/events",
+  "status": "403"
+ },
+ {
+  "file": "ChatController.cs",
+  "path": "/api/Chat/history/probe",
+  "status": "403"
+ },
+ {
+  "file": "ClaimImageAnalysisController.cs",
+  "path": "/api/ClaimImageAnalysis/health",
+  "status": "500"
+ },
+ {
+  "file": "ClaimProcessingController.cs",
+  "path": "/api/ClaimProcessing/health",
+  "status": "500"
+ },
+ {
+  "file": "ClearingResolutionController.cs",
+  "path": "/api/clearing-resolution/report/probe",
+  "status": "403"
+ },
+ {
+  "file": "ClearstreamController.cs",
+  "path": "/api/v1/clearstream/isin/probe",
+  "status": "404"
+ },
+ {
+  "file": "ClientAppsController.cs",
+  "path": "/api/v1/client-apps/health",
+  "status": "ERR:TimeoutError"
+ },
+ {
+  "file": "ClusterController.cs",
+  "path": "/api/v1/cluster/runtime-access",
+  "status": "401"
+ },
+ {
+  "file": "CoinbaseController.cs",
+  "path": "/api/v1/exchange/coinbase/accounts",
+  "status": "404"
+ },
+ {
+  "file": "ComplianceController.cs",
+  "path": "/api/Compliance/health",
+  "status": "500"
+ },
+ {
+  "file": "ComplianceDigestController.cs",
+  "path": "/api/ComplianceDigest/generate",
+  "status": "403"
+ },
+ {
+  "file": "CompliancePolicyController.cs",
+  "path": "/api/compliance/policies/probe",
+  "status": "403"
+ },
+ {
+  "file": "ComplianceScreeningController.cs",
+  "path": "/api/v1/compliance/visibility/summary",
+  "status": "200"
+ },
+ {
+  "file": "ComprehensiveTraceController.cs",
+  "path": "/api/v1/trace/health",
+  "status": "404"
+ },
+ {
+  "file": "CoreLedgerAccountsController.BankingBff.cs",
+  "path": "/banking/health",
+  "status": "200"
+ },
+ {
+  "file": "CoreLedgerAccountsController.cs",
+  "path": "/api/v1/open-banking/accounts",
+  "status": "200"
+ },
+ {
+  "file": "CoreLedgerController.cs",
+  "path": "/api/CoreLedger/instruments/probe",
+  "status": "403"
+ },
+ {
+  "file": "CoreLedgerDepositController.cs",
+  "path": "/api/v1/coreledger/deposit/probe",
+  "status": "404"
+ },
+ {
+  "file": "CredentialLifecycleController.cs",
+  "path": "/api/credential-lifecycle/entries",
+  "status": "403"
+ },
+ {
+  "file": "CreditController.cs",
+  "path": "/api/Credit/allocation/probe",
+  "status": "403"
+ },
+ {
+  "file": "CreditFacilitiesController.cs",
+  "path": "/api/credit-facilities/health",
+  "status": "ERR:TimeoutError"
+ },
+ {
+  "file": "CreditLineActivationController.cs",
+  "path": "/api/CreditLineActivation/status",
+  "status": "403"
+ },
+ {
+  "file": "CreditSettlementStatusController.cs",
+  "path": "/api/v1/credit-settlement/status",
+  "status": "404"
+ },
+ {
+  "file": "CrossChainController.cs",
+  "path": "/api/CrossChain/transfer/probe",
+  "status": "403"
+ },
+ {
+  "file": "CrossModuleIntegrationController.cs",
+  "path": "/api/v1/integration/cross-module/health/probe",
+  "status": "403"
+ },
+ {
+  "file": "CryptoController.cs",
+  "path": "/api/Crypto/balance/probe",
+  "status": "403"
+ },
+ {
+  "file": "CryptoWithdrawalController.cs",
+  "path": "/api/v1/crypto/withdrawal/probe/status",
+  "status": "403"
+ },
+ {
+  "file": "CustomerLayerSettlementsController.cs",
+  "path": "/api/v1/settlements",
+  "status": "403"
+ },
+ {
+  "file": "DashboardController.cs",
+  "path": "/api/Dashboard/compliance",
+  "status": "403"
+ },
+ {
+  "file": "DeployController.cs",
+  "path": "/api/Deploy/health",
+  "status": "ERR:TimeoutError"
+ },
+ {
+  "file": "DeploymentConfigController.cs",
+  "path": "/api/DeploymentConfig/probe",
+  "status": "403"
+ },
+ {
+  "file": "DstarBankOfAmericaController.cs",
+  "path": "/api/bank-of-america/health",
+  "status": "500"
+ },
+ {
+  "file": "EcbRegulatoryController.cs",
+  "path": "/api/v1/ecb/regulatory/health",
+  "status": "404"
+ },
+ {
+  "file": "EcosystemApexController.cs",
+  "path": "/api/v1/ecosystem/registry",
+  "status": "404"
+ },
+ {
+  "file": "ElectronicSovereignCloudsController.cs",
+  "path": "/api/ElectronicSovereignClouds/sovereign-clouds",
+  "status": "403"
+ },
+ {
+  "file": "EmergencyPayrollSovereignController.cs",
+  "path": "/api/v1/sovereign/emergency-payroll/corridor/status",
+  "status": "401"
+ },
+ {
+  "file": "EmiratesIslamicBankController.cs",
+  "path": "/api/v1/banks/emirates-islamic/cif/probe",
+  "status": "404"
+ },
+ {
+  "file": "EnterpriseController.cs",
+  "path": "/api/Enterprise/health",
+  "status": "500"
+ },
+ {
+  "file": "EnterpriseMasterController.cs",
+  "path": "/api/v1/enterprise/status",
+  "status": "404"
+ },
+ {
+  "file": "EntitiesController.cs",
+  "path": "/api/v1/entities/probe",
+  "status": "404"
+ },
+ {
+  "file": "EntityAdminController.cs",
+  "path": "/api/entity/admin/applications",
+  "status": "403"
+ },
+ {
+  "file": "EntityOnboardingController.cs",
+  "path": "/api/entity/status/probe",
+  "status": "403"
+ },
+ {
+  "file": "EntraController.cs",
+  "path": "/api/v1/entra/agents365-access",
+  "status": "403"
+ },
+ {
+  "file": "EntryToEntryController.cs",
+  "path": "/e2e/v1/health",
+  "status": "ERR:TimeoutError"
+ },
+ {
+  "file": "EscrowController.cs",
+  "path": "/api/Escrow/probe",
+  "status": "403"
+ },
+ {
+  "file": "EscrowSettlementController.cs",
+  "path": "/api/escrow/ops/settlement/monitor/probe",
+  "status": "ERR:TimeoutError"
+ },
+ {
+  "file": "EscrowStatusController.cs",
+  "path": "/api/escrow-db/settlement/status",
+  "status": "400"
+ },
+ {
+  "file": "EventsController.cs",
+  "path": "/api/v1/events/receive",
+  "status": "403"
+ },
+ {
+  "file": "EvidencePackOpsController.cs",
+  "path": "/api/v1/ops/evidence/health",
+  "status": "404"
+ },
+ {
+  "file": "ExpertModeController.cs",
+  "path": "/api/expert/orchestration/status/probe",
+  "status": "403"
+ },
+ {
+  "file": "FXController.cs",
+  "path": "/api/FX/rates",
+  "status": "403"
+ },
+ {
+  "file": "FabricGatewayAccountsController.cs",
+  "path": "/api/accounts/entities",
+  "status": "403"
+ },
+ {
+  "file": "FinancialTruthController.cs",
+  "path": "/api/v1/financial-truth/apo/state/probe",
+  "status": "404"
+ },
+ {
+  "file": "FlashLoanController.cs",
+  "path": "/api/flashloan/probe",
+  "status": "403"
+ },
+ {
+  "file": "FlashMintController.cs",
+  "path": "/api/v1/flashmint/probe",
+  "status": "404"
+ },
+ {
+  "file": "FleetController.cs",
+  "path": "/api/v1/fleet/agents",
+  "status": "403"
+ },
+ {
+  "file": "FleetGovernanceController.cs",
+  "path": "/api/v1/fleet/governance/api/v1/fleet/health",
+  "status": "404"
+ },
+ {
+  "file": "FleetHeartbeatController.cs",
+  "path": "/api/v1/fleet/agents/heartbeats",
+  "status": "401"
+ },
+ {
+  "file": "FleetSovereignStackController.cs",
+  "path": "/api/v1/fleet/sovereign/monitor",
+  "status": "ERR:TimeoutError"
+ },
+ {
+  "file": "FnbEWalletController.cs",
+  "path": "/api/FnbEWallet/status/probe",
+  "status": "403"
+ },
+ {
+  "file": "FnbIso20022Controller.cs",
+  "path": "/api/v1/fnb/iso20022/acks/probe",
+  "status": "403"
+ },
+ {
+  "file": "FnbPaymentsController.cs",
+  "path": "/api/v1/fnb/payments/status/probe",
+  "status": "403"
+ },
+ {
+  "file": "FnbRailsPortalController.cs",
+  "path": "/api/v1/fnb/portal/integration",
+  "status": "200"
+ },
+ {
+  "file": "ForcedCreditController.cs",
+  "path": "/api/v1/forced-credit/status",
+  "status": "404"
+ },
+ {
+  "file": "ForensicsController.cs",
+  "path": "/api/Forensics/evidence/probe",
+  "status": "200"
+ },
+ {
+  "file": "ForumPayController.cs",
+  "path": "/api/v1/payments/forumpay/currencies",
+  "status": "500"
+ },
+ {
+  "file": "FrontlinersController.cs",
+  "path": "/api/Frontliners/disaster-recovery/probe",
+  "status": "403"
+ },
+ {
+  "file": "GBCCComplianceEnforcementController.cs",
+  "path": "/api/v1/gbcc/compliance/decisions/probe",
+  "status": "404"
+ },
+ {
+  "file": "GBCCController.cs",
+  "path": "/api/GBCC/status",
+  "status": "403"
+ },
+ {
+  "file": "GBCCFinalHandoverController.cs",
+  "path": "/api/v1/gbcc/handover/state",
+  "status": "404"
+ },
+ {
+  "file": "GBCCOperationalAuthorityController.cs",
+  "path": "/api/gbcc/authority/status",
+  "status": "200"
+ },
+ {
+  "file": "GBCCOpsDashboardController.BankAcks.cs",
+  "path": "/bank-acks/pending",
+  "status": "403"
+ },
+ {
+  "file": "GBCCOpsDashboardController.cs",
+  "path": "/api/gbcc/ops/tile",
+  "status": "200"
+ },
+ {
+  "file": "GBCCPerBankAutomationController.cs",
+  "path": "/api/v1/gbcc/automation/profile/probe",
+  "status": "404"
+ },
+ {
+  "file": "GbccAuthorityController.cs",
+  "path": "/api/v1/gbcc/health",
+  "status": "404"
+ },
+ {
+  "file": "GenesisCelestialPortalController.cs",
+  "path": "/api/portal/status/unified",
+  "status": "403"
+ },
+ {
+  "file": "GenesisController.cs",
+  "path": "/api/Genesis/probe",
+  "status": "403"
+ },
+ {
+  "file": "GfoController.cs",
+  "path": "/api/v1/gfo/health",
+  "status": "500"
+ },
+ {
+  "file": "GfoForcedOperationsController.cs",
+  "path": "/api/v1/gfo-ops/api/v1/payments/pending",
+  "status": "404"
+ },
+ {
+  "file": "GfoProtocolController.cs",
+  "path": "/api/v1/gfo/health",
+  "status": "500"
+ },
+ {
+  "file": "GitHubController.cs",
+  "path": "/api/v1/github/repository-access",
+  "status": "403"
+ },
+ {
+  "file": "GlobalBankLedgerSyncController.cs",
+  "path": "/api/global-bank-ledger-sync/verify-connectivity",
+  "status": "200"
+ },
+ {
+  "file": "GlobalClearingResolutionController.cs",
+  "path": "/api/global-clearing-resolution/visibility-report",
+  "status": "403"
+ },
+ {
+  "file": "GlobalCompletePostTransferController.cs",
+  "path": "/api/GlobalCompletePostTransfer/verify-pasa-rail",
+  "status": "403"
+ },
+ {
+  "file": "GlobalForceReleaseController.cs",
+  "path": "/api/v1/global-force-release/status/probe",
+  "status": "404"
+ },
+ {
+  "file": "GlobalKIPResetEscrowOmnifinalController.cs",
+  "path": "/api/GlobalKIPResetEscrowOmnifinal/info",
+  "status": "500"
+ },
+ {
+  "file": "GlobalLastMileClosingController.cs",
+  "path": "/api/global-last-mile-closing/visibility-report",
+  "status": "403"
+ },
+ {
+  "file": "GlobalMeshController.cs",
+  "path": "/api/GlobalMesh/dashboard",
+  "status": "403"
+ },
+ {
+  "file": "GlobalPaymentEscrowOpsController.cs",
+  "path": "/api/global-payment-escrow/verify/probe",
+  "status": "200"
+ },
+ {
+  "file": "GlobalReleaseController.cs",
+  "path": "/api/global-release/health",
+  "status": "ERR:TimeoutError"
+ },
+ {
+  "file": "GlobalRestrictionImportController.cs",
+  "path": "/api/restrictions/sources",
+  "status": "200"
+ },
+ {
+  "file": "GlobalRestrictionRemovalController.cs",
+  "path": "/api/v1/global-restriction-removal/active",
+  "status": "404"
+ },
+ {
+  "file": "GlobalRestrictionRevocationController.cs",
+  "path": "/api/v1/global-restriction-revocation/status/probe",
+  "status": "404"
+ },
+ {
+  "file": "GodmodeOrchestratorController.cs",
+  "path": "/api/v1/godmode/health",
+  "status": "404"
+ },
+ {
+  "file": "GovernanceAuditController.cs",
+  "path": "/api/governance/logs",
+  "status": "403"
+ },
+ {
+  "file": "GovernanceController.cs",
+  "path": "/api/Governance/proposal/probe",
+  "status": "403"
+ },
+ {
+  "file": "GraphController.cs",
+  "path": "/api/v1/graph/channel-context",
+  "status": "401"
+ },
+ {
+  "file": "GraphSubscriptionsController.cs",
+  "path": "/api/v1/graph/subscriptions",
+  "status": "404"
+ },
+ {
+  "file": "GuardController.cs",
+  "path": "/api/v1/Guard/status/probe",
+  "status": "404"
+ },
+ {
+  "file": "HSBCIntegrationController.cs",
+  "path": "/api/hsbc/account/probe",
+  "status": "403"
+ },
+ {
+  "file": "HealthController.cs",
+  "path": "/api/Health",
+  "status": "200"
+ },
+ {
+  "file": "HistoricalOpsController.cs",
+  "path": "/api/HistoricalOps/transactions",
+  "status": "200"
+ },
+ {
+  "file": "HummingbirdController.cs",
+  "path": "/api/Hummingbird/trace/probe",
+  "status": "403"
+ },
+ {
+  "file": "ISDOController.cs",
+  "path": "/api/ISDO/probe",
+  "status": "403"
+ },
+ {
+  "file": "IdentityController.cs",
+  "path": "/api/Identity/probe",
+  "status": "403"
+ },
+ {
+  "file": "InfinityAccountController.cs",
+  "path": "/api/infinity-account/health",
+  "status": "ERR:TimeoutError"
+ },
+ {
+  "file": "InstitutionMeshController.cs",
+  "path": "/api/v1/institution-mesh/health",
+  "status": "404"
+ },
+ {
+  "file": "InstitutionalVaultController.cs",
+  "path": "/api/InstitutionalVault/health",
+  "status": "ERR:TimeoutError"
+ },
+ {
+  "file": "InsuranceWrapController.cs",
+  "path": "/api/InsuranceWrap/health",
+  "status": "500"
+ },
+ {
+  "file": "IntelligenceSnapshotController.cs",
+  "path": "/api/v1/sanc/snapshot",
+  "status": "401"
+ },
+ {
+  "file": "InternationalRailsController.cs",
+  "path": "/api/v1/wise/health",
+  "status": "404"
+ },
+ {
+  "file": "InvestecEnhancedController.cs",
+  "path": "/api/v1/kcsa/investec-nostro-operations/health",
+  "status": "404"
+ },
+ {
+  "file": "InvestecFundRecallController.cs",
+  "path": "/api/investec-fund-recall/health",
+  "status": "ERR:TimeoutError"
+ },
+ {
+  "file": "InvestecOnboardingController.cs",
+  "path": "/api/investec/InvestecOnboarding/health",
+  "status": "403"
+ },
+ {
+  "file": "InvestecOpenBankingController.cs",
+  "path": "/api/investec/openbanking/accounts",
+  "status": "403"
+ },
+ {
+  "file": "IoTBillingControllers.cs",
+  "path": "/api/v1/esim/iot/devices/probe",
+  "status": "404"
+ },
+ {
+  "file": "Iso20022Controller.cs",
+  "path": "/api/Iso20022/messages/probe",
+  "status": "403"
+ },
+ {
+  "file": "JpmBankController.cs",
+  "path": "/api/bank/health",
+  "status": "500"
+ },
+ {
+  "file": "JpmorganTreasuryController.cs",
+  "path": "/api/jpmorgan-treasury/health",
+  "status": "ERR:TimeoutError"
+ },
+ {
+  "file": "KRPTCleanupController.cs",
+  "path": "/api/KRPTCleanup/krpt/stale-triggers",
+  "status": "403"
+ },
+ {
+  "file": "KipController.cs",
+  "path": "/api/Kip/health",
+  "status": "500"
+ },
+ {
+  "file": "KipPaymentController.cs",
+  "path": "/api/kip/payment-status/probe",
+  "status": "403"
+ },
+ {
+  "file": "KipReportDocxController.cs",
+  "path": "/api/v1/kip-report/health",
+  "status": "404"
+ },
+ {
+  "file": "KmaController.cs",
+  "path": "/api/Kma/probe",
+  "status": "403"
+ },
+ {
+  "file": "KoreAIController.cs",
+  "path": "/api/KoreAI/models",
+  "status": "403"
+ },
+ {
+  "file": "KoreBridgeController.cs",
+  "path": "/api/KoreBridge/bridges",
+  "status": "403"
+ },
+ {
+  "file": "KoreBridgeRelayController.cs",
+  "path": "/api/KoreBridgeRelay/status",
+  "status": "403"
+ },
+ {
+  "file": "KoreChainController.cs",
+  "path": "/api/korechain/block/probe",
+  "status": "403"
+ },
+ {
+  "file": "KoreDoctorController.cs",
+  "path": "/api/KoreDoctor/report",
+  "status": "403"
+ },
+ {
+  "file": "KoreGuardController.cs",
+  "path": "/api/KoreGuard/rules",
+  "status": "403"
+ },
+ {
+  "file": "KoreHQController.cs",
+  "path": "/api/KoreHQ/dashboard",
+  "status": "403"
+ },
+ {
+  "file": "KoreIdController.cs",
+  "path": "/api/KoreId/generate",
+  "status": "403"
+ },
+ {
+  "file": "KoreLedgerController.cs",
+  "path": "/api/KoreLedger/entry/probe",
+  "status": "403"
+ },
+ {
+  "file": "KoreMeshController.cs",
+  "path": "/api/KoreMesh/node/probe",
+  "status": "403"
+ },
+ {
+  "file": "KoreNationController.cs",
+  "path": "/api/KoreNation/status",
+  "status": "403"
+ },
+ {
+  "file": "KoreNationGoLiveController.cs",
+  "path": "/api/KoreNationGoLive/status",
+  "status": "ERR:TimeoutError"
+ },
+ {
+  "file": "KoreNationGovernanceController.cs",
+  "path": "/api/KoreNationGovernance/compliance/probe",
+  "status": "403"
+ },
+ {
+  "file": "KoreNationMasterPromptController.cs",
+  "path": "/api/KoreNationMasterPrompt/phase4/check-triggers",
+  "status": "403"
+ },
+ {
+  "file": "KoreNetToolsController.cs",
+  "path": "/api/v1/korenet/settlement/totals",
+  "status": "403"
+ },
+ {
+  "file": "KoreNowController.cs",
+  "path": "/api/KoreNow/bank-of-commonwealth/config",
+  "status": "403"
+ },
+ {
+  "file": "KoreOracleController.cs",
+  "path": "/api/koreoracle/price/probe",
+  "status": "200"
+ },
+ {
+  "file": "KorePayController.cs",
+  "path": "/api/KorePay/probe",
+  "status": "403"
+ },
+ {
+  "file": "KorePayXController.cs",
+  "path": "/api/korepayx-service/payment-rail/probe/status",
+  "status": "403"
+ },
+ {
+  "file": "KorePulseController.cs",
+  "path": "/api/KorePulse/status",
+  "status": "403"
+ },
+ {
+  "file": "KoreRouterController.cs",
+  "path": "/api/korerouter/routes",
+  "status": "403"
+ },
+ {
+  "file": "KoreSettlementController.cs",
+  "path": "/api/kore-settlement/probe",
+  "status": "403"
+ },
+ {
+  "file": "KoreSovereignCrmController.cs",
+  "path": "/api/v1/crm/contacts/probe",
+  "status": "404"
+ },
+ {
+  "file": "KoreTradexQFSController.cs",
+  "path": "/api/KoreTradexQFS/system-metrics",
+  "status": "403"
+ },
+ {
+  "file": "KoreTransferController.cs",
+  "path": "/api/v1/transfer/probe",
+  "status": "404"
+ },
+ {
+  "file": "KoreTunnelController.cs",
+  "path": "/api/KoreTunnel/payment-channel-status",
+  "status": "403"
+ },
+ {
+  "file": "KoreVaultDAOController.cs",
+  "path": "/api/KoreVaultDAO/vault/probe",
+  "status": "403"
+ },
+ {
+  "file": "KrakenController.cs",
+  "path": "/api/v1/exchange/kraken/ticker/probe",
+  "status": "404"
+ },
+ {
+  "file": "KycReferenceController.cs",
+  "path": "/api/kyc-reference/institutions",
+  "status": "403"
+ },
+ {
+  "file": "LastMileClosingController.cs",
+  "path": "/api/last-mile-closing/eod-position-report/probe",
+  "status": "403"
+ },
+ {
+  "file": "LedgerController.cs",
+  "path": "/api/v1/Ledger/transactions",
+  "status": "404"
+ },
+ {
+  "file": "LedgerFinalityController.cs",
+  "path": "/api/LedgerFinality/status",
+  "status": "200"
+ },
+ {
+  "file": "LedgerMonitoringController.cs",
+  "path": "/api/v1/ledger/monitoring",
+  "status": "200"
+ },
+ {
+  "file": "LedgerSyncOrchestratorController.cs",
+  "path": "/api/v1/ledger-sync/health",
+  "status": "404"
+ },
+ {
+  "file": "LickApiController.cs",
+  "path": "/api/lick/health",
+  "status": "500"
+ },
+ {
+  "file": "LickAuthController.cs",
+  "path": "/api/lick/variants",
+  "status": "500"
+ },
+ {
+  "file": "LickDissolutionController.cs",
+  "path": "/api/LickDissolution/health",
+  "status": "ERR:TimeoutError"
+ },
+ {
+  "file": "LickOrchestrationController.cs",
+  "path": "/api/v1/lick/orchestration/expert/insights/probe",
+  "status": "404"
+ },
+ {
+  "file": "LickSealController.cs",
+  "path": "/api/lick/health",
+  "status": "500"
+ },
+ {
+  "file": "LickUniversalOrchestratorController.cs",
+  "path": "/api/lick/universal/korepulse/probe",
+  "status": "403"
+ },
+ {
+  "file": "LifeBridgeController.cs",
+  "path": "/api/v1/LifeBridge/health",
+  "status": "200"
+ },
+ {
+  "file": "LiquidityCardController.cs",
+  "path": "/api/LiquidityCard/card/probe",
+  "status": "403"
+ },
+ {
+  "file": "M1ReservesController.cs",
+  "path": "/api/m1/reserves",
+  "status": "403"
+ },
+ {
+  "file": "MT199NudgeController.cs",
+  "path": "/api/v1/payment/health",
+  "status": "500"
+ },
+ {
+  "file": "MetricsController.cs",
+  "path": "/api/Metrics",
+  "status": "403"
+ },
+ {
+  "file": "MigrationDeploymentController.cs",
+  "path": "/api/v1/migration/deployment/status/probe",
+  "status": "404"
+ },
+ {
+  "file": "MigrationMonitoringController.cs",
+  "path": "/api/v1/migration/monitoring/health/probe",
+  "status": "404"
+ },
+ {
+  "file": "MigrationOrchestrationController.cs",
+  "path": "/api/v1/migration/orchestration/status/probe",
+  "status": "403"
+ },
+ {
+  "file": "MigrationValidationController.cs",
+  "path": "/api/v1/migration/validation/rules",
+  "status": "404"
+ },
+ {
+  "file": "MilitarySovereignController.cs",
+  "path": "/api/military/bridges",
+  "status": "200"
+ },
+ {
+  "file": "MobileAppController.cs",
+  "path": "/api/MobileApp/health",
+  "status": "ERR:TimeoutError"
+ },
+ {
+  "file": "MobileOrchestrationController.cs",
+  "path": "/api/mobile/orchestration/status/probe",
+  "status": "403"
+ },
+ {
+  "file": "ModulesController.cs",
+  "path": "/api/modules/probe",
+  "status": "403"
+ },
+ {
+  "file": "MonitoringController.cs",
+  "path": "/api/monitoring/slo/probe",
+  "status": "403"
+ },
+ {
+  "file": "MorrisonController.cs",
+  "path": "/api/Morrison/probe/cards",
+  "status": "403"
+ },
+ {
+  "file": "MuntahaDepositController.cs",
+  "path": "/api/muntaha/balance",
+  "status": "403"
+ },
+ {
+  "file": "NostroAccountController.cs",
+  "path": "/api/institutional/vaults/probe/nostro/status",
+  "status": "403"
+ },
+ {
+  "file": "NostroController.cs",
+  "path": "/api/Nostro/probe/balance",
+  "status": "403"
+ },
+ {
+  "file": "NvcTrustBankController.cs",
+  "path": "/api/bank/health",
+  "status": "500"
+ },
+ {
+  "file": "OfacScreeningApiController.cs",
+  "path": "/api/v1/compliance/ofac/health",
+  "status": "200"
+ },
+ {
+  "file": "OkxController.cs",
+  "path": "/api/v1/exchange/okx/ticker/probe",
+  "status": "404"
+ },
+ {
+  "file": "OmegaCelestialController.cs",
+  "path": "/api/OmegaCelestial/quantum-secured/status",
+  "status": "403"
+ },
+ {
+  "file": "OmegaEscrowController.cs",
+  "path": "/api/omega-escrow/status/probe",
+  "status": "500"
+ },
+ {
+  "file": "OmegaUltraController.cs",
+  "path": "/api/omega-ultra/dashboard",
+  "status": "200"
+ },
+ {
+  "file": "OmegaVisibilityController.cs",
+  "path": "/api/v1/visibility/metrics/escrows",
+  "status": "500"
+ },
+ {
+  "file": "OmniViewApiController.cs",
+  "path": "/api/omniview/trace",
+  "status": "403"
+ },
+ {
+  "file": "OmniversalIntegrationController.cs",
+  "path": "/api/v1/omniversal/tiers",
+  "status": "404"
+ },
+ {
+  "file": "OmniversalSettlementController.cs",
+  "path": "/api/settlement/layers",
+  "status": "200"
+ },
+ {
+  "file": "OmniviewController.cs",
+  "path": "/api/Omniview/dashboard",
+  "status": "403"
+ },
+ {
+  "file": "OnOffRampController.cs",
+  "path": "/api/OnOffRamp/rates",
+  "status": "403"
+ },
+ {
+  "file": "OnboardingController.cs",
+  "path": "/api/Onboarding/cross-integration/status",
+  "status": "200"
+ },
+ {
+  "file": "OneKoreNetController.cs",
+  "path": "/api/OneKoreNet/status",
+  "status": "403"
+ },
+ {
+  "file": "OpenBankingController.cs",
+  "path": "/api/open-banking/payment-initiation/payments/probe/status",
+  "status": "401"
+ },
+ {
+  "file": "OpenBankingTransferController.cs",
+  "path": "/api/v1/openbanking/accounts",
+  "status": "404"
+ },
+ {
+  "file": "OperatorConsoleController.cs",
+  "path": "/api/v1/operator-console/overview",
+  "status": "404"
+ },
+ {
+  "file": "OpsController.cs",
+  "path": "/ops/state/probe",
+  "status": "403"
+ },
+ {
+  "file": "OptimizationController.cs",
+  "path": "/api/optimization/recommendations",
+  "status": "403"
+ },
+ {
+  "file": "OrchestrationController.cs",
+  "path": "/api/orchestration/status/probe",
+  "status": "403"
+ },
+ {
+  "file": "OrchestratorController.cs",
+  "path": "/api/Orchestrator/workflow/probe/status",
+  "status": "403"
+ },
+ {
+  "file": "OvexController.cs",
+  "path": "/api/v1/exchange/ovex/price/btczar",
+  "status": "404"
+ },
+ {
+  "file": "PacsController.cs",
+  "path": "/api/pacs/health",
+  "status": "ERR:TimeoutError"
+ },
+ {
+  "file": "Parallel10ExecutionController.cs",
+  "path": "/api/parallel10/health",
+  "status": "ERR:TimeoutError"
+ },
+ {
+  "file": "Parallel30ExecutionController.cs",
+  "path": "/api/parallel/health",
+  "status": "ERR:TimeoutError"
+ },
+ {
+  "file": "Parallel40ExecutionController.cs",
+  "path": "/api/parallel40/health",
+  "status": "200"
+ },
+ {
+  "file": "PartnerAdminController.cs",
+  "path": "/api/partner-admin/applications",
+  "status": "403"
+ },
+ {
+  "file": "PartnerOnboardingController.cs",
+  "path": "/api/partner/status/probe",
+  "status": "403"
+ },
+ {
+  "file": "PartnerPortalController.cs",
+  "path": "/api/partner-portal/probe/dashboard",
+  "status": "403"
+ },
+ {
+  "file": "PasaBridgeController.cs",
+  "path": "/api/PasaBridge/status/probe",
+  "status": "403"
+ },
+ {
+  "file": "PasaInfrastructureController.cs",
+  "path": "/api/v1/pasa/health",
+  "status": "404"
+ },
+ {
+  "file": "PayBlockXController.cs",
+  "path": "/api/PayBlockX/payment/probe",
+  "status": "403"
+ },
+ {
+  "file": "PayLockXController.cs",
+  "path": "/api/PayLockX/lock/probe",
+  "status": "403"
+ },
+ {
+  "file": "PayShapController.cs",
+  "path": "/api/v1/payments/payshap/proxy/resolve",
+  "status": "403"
+ },
+ {
+  "file": "PayShapSubmissionController.cs",
+  "path": "/api/v1/payshap/health",
+  "status": "404"
+ },
+ {
+  "file": "PaymentController.cs",
+  "path": "/api/Payment/cards",
+  "status": "403"
+ },
+ {
+  "file": "PaymentDocumentationController.cs",
+  "path": "/api/payments/v1/health",
+  "status": "200"
+ },
+ {
+  "file": "PaymentExecutionController.cs",
+  "path": "/api/v1/payment/status",
+  "status": "403"
+ },
+ {
+  "file": "PaymentGatewayController.cs",
+  "path": "/api/gateway/health",
+  "status": "200"
+ },
+ {
+  "file": "PaymentOpsController.cs",
+  "path": "/readiness",
+  "status": "403"
+ },
+ {
+  "file": "PaymentRecoveryController.cs",
+  "path": "/api/v1/payment-recovery/stuck-payments",
+  "status": "404"
+ },
+ {
+  "file": "PaymentsController.cs",
+  "path": "/api/Payments/health",
+  "status": "500"
+ },
+ {
+  "file": "PaystackController.cs",
+  "path": "/api/v1/payments/paystack/transaction/verify/probe",
+  "status": "403"
+ },
+ {
+  "file": "PlaybookController.cs",
+  "path": "/api/playbook",
+  "status": "403"
+ },
+ {
+  "file": "PostCertificateExecutionController.cs",
+  "path": "/api/pcel/validate/probe",
+  "status": "403"
+ },
+ {
+  "file": "PostPaymentReportController.cs",
+  "path": "/api/postpaymentreport/health",
+  "status": "200"
+ },
+ {
+  "file": "PostSettlementController.cs",
+  "path": "/api/payments/probe/status",
+  "status": "400"
+ },
+ {
+  "file": "PostingController.cs",
+  "path": "/api/Posting/history/probe",
+  "status": "403"
+ },
+ {
+  "file": "PriorityServiceController.cs",
+  "path": "/api/priority/services",
+  "status": "200"
+ },
+ {
+  "file": "ProductionCryptoController.cs",
+  "path": "/api/production/health",
+  "status": "200"
+ },
+ {
+  "file": "PrologisBankOfAmericaController.cs",
+  "path": "/api/bank-of-america/health",
+  "status": "500"
+ },
+ {
+  "file": "PrologisBofAController.cs",
+  "path": "/api/prologis-bofa/health",
+  "status": "200"
+ },
+ {
+  "file": "PrologisTenantController.cs",
+  "path": "/api/v1/prologis/integration",
+  "status": "404"
+ },
+ {
+  "file": "QuantumDNSController.cs",
+  "path": "/api/quantum-dns/resolvers",
+  "status": "403"
+ },
+ {
+  "file": "QuantumHandshakeController.cs",
+  "path": "/api/v1/quantum/status",
+  "status": "404"
+ },
+ {
+  "file": "QuantumHandshakeSovereignController.cs",
+  "path": "/api/quantumhandshake/status",
+  "status": "403"
+ },
+ {
+  "file": "QuantumInfiniteController.cs",
+  "path": "/api/quantum/dimensions",
+  "status": "200"
+ },
+ {
+  "file": "QuantumPostmanController.cs",
+  "path": "/qpm/v3/health",
+  "status": "200"
+ },
+ {
+  "file": "QuantumSovereignSystemController.cs",
+  "path": "/api/QuantumSovereignSystem/state",
+  "status": "403"
+ },
+ {
+  "file": "QuestController.cs",
+  "path": "/api/Quest/probe",
+  "status": "403"
+ },
+ {
+  "file": "RailMaturityController.cs",
+  "path": "/api/rail-maturity/score/probe",
+  "status": "403"
+ },
+ {
+  "file": "RailsController.cs",
+  "path": "/api/rails/probe",
+  "status": "401"
+ },
+ {
+  "file": "RailsyncCanonicalPaymentController.cs",
+  "path": "/api/v1/railsync/canonical-payments/probe",
+  "status": "404"
+ },
+ {
+  "file": "RecognitionController.cs",
+  "path": "/api/Recognition/pack/probe",
+  "status": "403"
+ },
+ {
+  "file": "ReconcileController.cs",
+  "path": "/api/reconcile/transactions/probe",
+  "status": "403"
+ },
+ {
+  "file": "ReliabilityController.cs",
+  "path": "/api/reliability/events/probe",
+  "status": "403"
+ },
+ {
+  "file": "RemyAlchemyController.cs",
+  "path": "/api/bridge/remy-alchemy/balance/erc20/probe",
+  "status": "403"
+ },
+ {
+  "file": "ReportingController.cs",
+  "path": "/api/reporting/subscriptions/probe",
+  "status": "403"
+ },
+ {
+  "file": "RevolutController.cs",
+  "path": "/api/v1/revolut/accounts",
+  "status": "404"
+ },
+ {
+  "file": "RiskEngineController.cs",
+  "path": "/api/risk-engine/assessments/probe",
+  "status": "403"
+ },
+ {
+  "file": "SAPaymentsReconciliationController.cs",
+  "path": "/api/sa-reconciliation/metrics",
+  "status": "403"
+ },
+ {
+  "file": "SaharaSandsController.cs",
+  "path": "/api/v1/SaharaSands/status",
+  "status": "404"
+ },
+ {
+  "file": "SecurityEnforcementController.cs",
+  "path": "/api/security-enforcement/policies/probe",
+  "status": "403"
+ },
+ {
+  "file": "SecurityModuleController.cs",
+  "path": "/api/security/posture",
+  "status": "403"
+ },
+ {
+  "file": "SentinelAdaptiveThresholdController.cs",
+  "path": "/api/v1/sentinel/ai/threshold/current",
+  "status": "403"
+ },
+ {
+  "file": "SentinelAnomalyDetectionController.cs",
+  "path": "/api/v1/sentinel/ai/anomaly/threshold",
+  "status": "403"
+ },
+ {
+  "file": "SentinelApiController.cs",
+  "path": "/api/sentinel/observations",
+  "status": "403"
+ },
+ {
+  "file": "SentinelBehavioralAnalyticsController.cs",
+  "path": "/api/v1/sentinel/ai/behavior/profile/probe",
+  "status": "403"
+ },
+ {
+  "file": "SentinelChatController.cs",
+  "path": "/api/sentinel-chat/conversations/probe",
+  "status": "403"
+ },
+ {
+  "file": "SentinelController.cs",
+  "path": "/api/Sentinel/events",
+  "status": "403"
+ },
+ {
+  "file": "SentinelForceLocalPostingController.cs",
+  "path": "/api/sentinel/force-local-posting/validate/probe",
+  "status": "403"
+ },
+ {
+  "file": "SentinelFraudIntelligenceController.cs",
+  "path": "/api/v1/sentinel/ai/fraud/patterns",
+  "status": "403"
+ },
+ {
+  "file": "SentinelGraphIntelligenceController.cs",
+  "path": "/api/v1/sentinel/ai/graph/entity/probe/connections",
+  "status": "403"
+ },
+ {
+  "file": "SentinelNaturalLanguageController.cs",
+  "path": "/api/v1/sentinel/ai/nlp/stats",
+  "status": "403"
+ },
+ {
+  "file": "SentinelPatternRecognitionController.cs",
+  "path": "/api/v1/sentinel/ai/patterns/catalog",
+  "status": "403"
+ },
+ {
+  "file": "SentinelPredictiveComplianceController.cs",
+  "path": "/api/v1/sentinel/ai/compliance/rules",
+  "status": "403"
+ },
+ {
+  "file": "SentinelPredictiveEscalationController.cs",
+  "path": "/api/v1/sentinel/ai/escalation/queue",
+  "status": "403"
+ },
+ {
+  "file": "SentinelRiskScoringController.cs",
+  "path": "/api/v1/sentinel/ai/risk/profile/probe",
+  "status": "403"
+ },
+ {
+  "file": "SentinelTransactionClassifierController.cs",
+  "path": "/api/v1/sentinel/ai/classify/taxonomy",
+  "status": "403"
+ },
+ {
+  "file": "SessionOrchestratorsController.cs",
+  "path": "/api/session-orchestrators/korenation-golive/status",
+  "status": "403"
+ },
+ {
+  "file": "SettlementAuthorityController.cs",
+  "path": "/api/settlement-authority/dpe/pending-postings",
+  "status": "403"
+ },
+ {
+  "file": "SettlementCallbacksController.cs",
+  "path": "/api/settlement/callback/health",
+  "status": "200"
+ },
+ {
+  "file": "SettlementConfigController.cs",
+  "path": "/api/settlement/config/probe",
+  "status": "403"
+ },
+ {
+  "file": "SettlementController.cs",
+  "path": "/v1/settlement/pending_for_post",
+  "status": "403"
+ },
+ {
+  "file": "SettlementMxUllOmniFinalController.cs",
+  "path": "/api/v1/settlement/health",
+  "status": "200"
+ },
+ {
+  "file": "SettlementReportingController.cs",
+  "path": "/api/settlement/totals",
+  "status": "403"
+ },
+ {
+  "file": "SmartContractController.cs",
+  "path": "/api/smart-contracts/probe",
+  "status": "403"
+ },
+ {
+  "file": "SniffSniffController.cs",
+  "path": "/api/SniffSniff/scan/probe",
+  "status": "403"
+ },
+ {
+  "file": "SovereignAgentController.cs",
+  "path": "/api/v1/agent/probe",
+  "status": "404"
+ },
+ {
+  "file": "SovereignBankBridgeOmegaUltraController.cs",
+  "path": "/api/v1/sovereign/bankbridge/omega-ultra/health",
+  "status": "200"
+ },
+ {
+  "file": "SovereignEcosystemController.cs",
+  "path": "/api/v1/sovereign/ecosystem/health",
+  "status": "200"
+ },
+ {
+  "file": "SovereignGatewayControllers.cs",
+  "path": "/api/v1/controlplane",
+  "status": "403"
+ },
+ {
+  "file": "SovereignGlobalOrchestratorController.cs",
+  "path": "/api/v1/orchestrator/global/sovereign-override/status",
+  "status": "404"
+ },
+ {
+  "file": "SovereignGlobalStackController.cs",
+  "path": "/api/v1/sovereign/stack/health",
+  "status": "401"
+ },
+ {
+  "file": "SovereignGovernanceStatusController.cs",
+  "path": "/api/v1/governance/sovereign/status",
+  "status": "404"
+ },
+ {
+  "file": "SovereignIntegrationCertificateController.cs",
+  "path": "/api/v1/sovereign/integration/probe/certificate",
+  "status": "401"
+ },
+ {
+  "file": "SovereignPersonaController.cs",
+  "path": "/api/v1/persona/probe",
+  "status": "404"
+ },
+ {
+  "file": "SovereignProfileController.cs",
+  "path": "/api/v1/sovereign/profile",
+  "status": "200"
+ },
+ {
+  "file": "SovereignSignoffOverrideController.cs",
+  "path": "/api/v1/sovereign/signoff/status",
+  "status": "401"
+ },
+ {
+  "file": "SovereignStackController.cs",
+  "path": "/api/v1/sovereign-stack/status",
+  "status": "404"
+ },
+ {
+  "file": "SovereigntyFleetGenesisController.cs",
+  "path": "/api/v1/sovereignty/health",
+  "status": "404"
+ },
+ {
+  "file": "SpectraCoinController.cs",
+  "path": "/api/v1/exchange/spectracoin/accounts",
+  "status": "404"
+ },
+ {
+  "file": "SsoAuthController.cs",
+  "path": "/api/SsoAuth/login",
+  "status": "200"
+ },
+ {
+  "file": "StablecoinApiController.cs",
+  "path": "/api/stablecoin/supply/probe",
+  "status": "403"
+ },
+ {
+  "file": "StandardBankH2HController.cs",
+  "path": "/api/v1/standardbank/h2h/integration",
+  "status": "404"
+ },
+ {
+  "file": "StandardBankIso20022Controller.cs",
+  "path": "/api/v1/standardbank/iso20022/acks/probe",
+  "status": "401"
+ },
+ {
+  "file": "StandardBankRailsController.cs",
+  "path": "/api/v1/standardbank/rails",
+  "status": "404"
+ },
+ {
+  "file": "StripeWebhookController.cs",
+  "path": "/api/v1/webhooks/stripehook/health",
+  "status": "404"
+ },
+ {
+  "file": "SurvivableFinancialOSController.cs",
+  "path": "/api/SurvivableFinancialOS/state",
+  "status": "403"
+ },
+ {
+  "file": "SwiftComplianceController.cs",
+  "path": "/api/v1/swift/compliance/csp-attestation/probe",
+  "status": "401"
+ },
+ {
+  "file": "SwiftController.cs",
+  "path": "/api/v1/swift/iso20022/track/probe",
+  "status": "401"
+ },
+ {
+  "file": "SwiftDocumentationController.cs",
+  "path": "/api/swift/v1/messages/health",
+  "status": "404"
+ },
+ {
+  "file": "SwiftGpiTrackerController.cs",
+  "path": "/api/v1/swift/trackers",
+  "status": "401"
+ },
+ {
+  "file": "SwiftPacsRealtimeController.cs",
+  "path": "/api/v1/swift-pacs/health",
+  "status": "404"
+ },
+ {
+  "file": "TeamsIntegrationController.cs",
+  "path": "/integrations/teams/packs/probe",
+  "status": "403"
+ },
+ {
+  "file": "TenantIdentityController.cs",
+  "path": "/api/identity/credentials/probe",
+  "status": "403"
+ },
+ {
+  "file": "TenantProvisioningController.cs",
+  "path": "/api/tenants/probe",
+  "status": "404"
+ },
+ {
+  "file": "ThreatDefenseController.cs",
+  "path": "/api/threat-defense/threats",
+  "status": "403"
+ },
+ {
+  "file": "TokenController.cs",
+  "path": "/api/Token/probe",
+  "status": "403"
+ },
+ {
+  "file": "TransactionCaseDashboardController.cs",
+  "path": "/api/transaction-case-dashboard/summary",
+  "status": "403"
+ },
+ {
+  "file": "TransactionDisplayController.cs",
+  "path": "/api/TransactionDisplay/probe",
+  "status": "403"
+ },
+ {
+  "file": "TransactionLookupController.cs",
+  "path": "/api/v1/transactions/by-uetr/probe",
+  "status": "404"
+ },
+ {
+  "file": "TransactionProcessorController.cs",
+  "path": "/api/TransactionProcessor/status/probe",
+  "status": "403"
+ },
+ {
+  "file": "TranscendentUniversalController.cs",
+  "path": "/api/transcendent/liquidity/dimensions",
+  "status": "403"
+ },
+ {
+  "file": "TransferController.cs",
+  "path": "/api/Transfer/status/probe",
+  "status": "403"
+ },
+ {
+  "file": "TransferExecutionController.cs",
+  "path": "/api/v1/transfers/status",
+  "status": "400"
+ },
+ {
+  "file": "TransferHoldsController.cs",
+  "path": "/api/holds",
+  "status": "403"
+ },
+ {
+  "file": "TreasuryBookingController.cs",
+  "path": "/api/treasury/booking/probe",
+  "status": "403"
+ },
+ {
+  "file": "TreasuryBypassController.cs",
+  "path": "/api/treasury/bypass/active",
+  "status": "403"
+ },
+ {
+  "file": "TreasuryCryptoController.cs",
+  "path": "/api/v1/treasury/crypto/probe",
+  "status": "401"
+ },
+ {
+  "file": "TreasuryCryptoPurchaseController.cs",
+  "path": "/treasury/crypto/probe",
+  "status": "403"
+ },
+ {
+  "file": "TreasuryExtendedController.cs",
+  "path": "/api/treasury/reserves",
+  "status": "403"
+ },
+ {
+  "file": "TreasuryIntegrationCredentialsController.cs",
+  "path": "/api/v1/treasury/credentials/tiers",
+  "status": "200"
+ },
+ {
+  "file": "TreasuryOpsContactController.cs",
+  "path": "/api/treasury-ops/contact/probe",
+  "status": "401"
+ },
+ {
+  "file": "TreasuryRecipientsController.cs",
+  "path": "/api/v1/treasury/recipients",
+  "status": "401"
+ },
+ {
+  "file": "TreasuryReservationsController.cs",
+  "path": "/api/v1/treasury/reservations/probe",
+  "status": "401"
+ },
+ {
+  "file": "TreasuryTransferOrchestratorController.cs",
+  "path": "/api/treasury/transfer/probe/status",
+  "status": "403"
+ },
+ {
+  "file": "TreasuryTransfersController.cs",
+  "path": "/api/v1/treasury/transfers",
+  "status": "401"
+ },
+ {
+  "file": "TreasuryWebhookController.cs",
+  "path": "/api/treasury/ipn/cross-integration/status",
+  "status": "200"
+ },
+ {
+  "file": "TrueLayerPaymentsController.cs",
+  "path": "/api/v1/truelayer/payments/probe",
+  "status": "404"
+ },
+ {
+  "file": "TwoPhaseTransactionsController.cs",
+  "path": "/api/v1/vaults/probe/transactions/health",
+  "status": "200"
+ },
+ {
+  "file": "UCCController.cs",
+  "path": "/api/UCC/filing/probe",
+  "status": "403"
+ },
+ {
+  "file": "UFGController.cs",
+  "path": "/api/UFG/guarantee/probe",
+  "status": "403"
+ },
+ {
+  "file": "ULLBroadcastController.cs",
+  "path": "/api/v1/ull/health",
+  "status": "404"
+ },
+ {
+  "file": "ULLComplianceBroadcastController.cs",
+  "path": "/api/v1/ull/compliance/broadcast/probe/latest",
+  "status": "404"
+ },
+ {
+  "file": "UMAController.cs",
+  "path": "/api/UMA/resolve/probe",
+  "status": "404"
+ },
+ {
+  "file": "UetrMonitoringController.cs",
+  "path": "/api/v1/uetr/monitoring",
+  "status": "200"
+ },
+ {
+  "file": "UetrSearchController.cs",
+  "path": "/api/v1/uetr/search/probe",
+  "status": "200"
+ },
+ {
+  "file": "UllController.cs",
+  "path": "/api/Ull/health",
+  "status": "200"
+ },
+ {
+  "file": "UllHubBroadcastController.cs",
+  "path": "/api/v1/ull-broadcast/health",
+  "status": "404"
+ },
+ {
+  "file": "UllUpstreamFacadeController.cs",
+  "path": "/api/v1/fabric/banking/connection-status",
+  "status": "404"
+ },
+ {
+  "file": "UnifiedAccountsController.cs",
+  "path": "/api/UnifiedAccounts/probe/balance",
+  "status": "403"
+ },
+ {
+  "file": "UnifyController.SovereignOperations.cs",
+  "path": "/cross-integration/events/probe",
+  "status": "403"
+ },
+ {
+  "file": "UnifyController.cs",
+  "path": "/api/Unify/view/probe",
+  "status": "403"
+ },
+ {
+  "file": "UniversalAbstractionLayerController.cs",
+  "path": "/api/UniversalAbstractionLayer/payments/probe/status",
+  "status": "200"
+ },
+ {
+  "file": "UniversalAccountsController.cs",
+  "path": "/api/open-banking/accounts",
+  "status": "200"
+ },
+ {
+  "file": "UniversalBlockchainLedgerBridgeController.cs",
+  "path": "/api/v1/universal-ledger/blockchain-bridge/health",
+  "status": "200"
+ },
+ {
+  "file": "UniversalLiquidityLedgerController.cs",
+  "path": "/api/UniversalLiquidityLedger/status",
+  "status": "403"
+ },
+ {
+  "file": "UniversalSettlementController.cs",
+  "path": "/api/universal/health",
+  "status": "200"
+ },
+ {
+  "file": "UniversalVisibilityController.cs",
+  "path": "/api/uv/transaction/probe",
+  "status": "403"
+ },
+ {
+  "file": "UserManagementController.cs",
+  "path": "/api/v1/usermanagement/users",
+  "status": "404"
+ },
+ {
+  "file": "UserMigrationController.cs",
+  "path": "/api/UserMigration/queue/status/probe",
+  "status": "403"
+ },
+ {
+  "file": "V1CompatibilityController.Treasury.cs",
+  "path": "/bank/documents",
+  "status": "403"
+ },
+ {
+  "file": "V1CompatibilityController.cs",
+  "path": "/api/v1/health",
+  "status": "200"
+ },
+ {
+  "file": "V1OperationalSummaryController.cs",
+  "path": "/api/v1/payments/summary",
+  "status": "403"
+ },
+ {
+  "file": "V1UniversalRoutesController.cs",
+  "path": "/api/v1/accounts",
+  "status": "404"
+ },
+ {
+  "file": "ValeBridgeController.cs",
+  "path": "/api/bridge/vale/status/probe",
+  "status": "403"
+ },
+ {
+  "file": "ValidationController.cs",
+  "path": "/api/Validation/health",
+  "status": "200"
+ },
+ {
+  "file": "ValidationGateController.cs",
+  "path": "/api/validation-gate/results/probe",
+  "status": "403"
+ },
+ {
+  "file": "ValidatorController.cs",
+  "path": "/api/Validator/health",
+  "status": "200"
+ },
+ {
+  "file": "VaultBalanceController.cs",
+  "path": "/api/v1/vaults/probe/balance",
+  "status": "403"
+ },
+ {
+  "file": "VaultController.cs",
+  "path": "/api/Vault/balance",
+  "status": "400"
+ },
+ {
+  "file": "VaultEcosystemController.cs",
+  "path": "/api/v1/vault-ecosystem/health",
+  "status": "200"
+ },
+ {
+  "file": "VaultListController.cs",
+  "path": "/api/v1/vaults",
+  "status": "500"
+ },
+ {
+  "file": "VaultPairingInitializationController.cs",
+  "path": "/api/VaultPairing/health",
+  "status": "200"
+ },
+ {
+  "file": "VectorZuluFlowCompatibilityController.cs",
+  "path": "/api/ull/status/probe",
+  "status": "401"
+ },
+ {
+  "file": "VerifyController.cs",
+  "path": "/api/Verify/blackscreen/probe",
+  "status": "403"
+ },
+ {
+  "file": "VisaDirectCardFundingController.cs",
+  "path": "/api/health",
+  "status": "404"
+ },
+ {
+  "file": "VisibilityController.cs",
+  "path": "/api/visibility/health",
+  "status": "403"
+ },
+ {
+  "file": "VisibilityMetricsApiController.cs",
+  "path": "/visibility-metrics/metrics/escrow",
+  "status": "401"
+ },
+ {
+  "file": "VoiceDataVPNControllers.cs",
+  "path": "/api/v1/esim/voice/calls/probe",
+  "status": "404"
+ },
+ {
+  "file": "WalletController.cs",
+  "path": "/wallets",
+  "status": "403"
+ },
+ {
+  "file": "WatchdogController.cs",
+  "path": "/api/Watchdog/status",
+  "status": "200"
+ },
+ {
+  "file": "WellsFargoAchController.cs",
+  "path": "/api/wells-fargo-ach/health",
+  "status": "200"
+ },
+ {
+  "file": "WiseBridgeController.cs",
+  "path": "/api/bridge/wise/status/probe",
+  "status": "403"
+ },
+ {
+  "file": "WisePortalController.cs",
+  "path": "/api/wise/portal/info",
+  "status": "403"
+ },
+ {
+  "file": "WiseWebhookController.cs",
+  "path": "/api/v1/webhooks/wise/health",
+  "status": "404"
+ },
+ {
+  "file": "WorldExpertController.cs",
+  "path": "/api/v1/world-expert/expertise-metrics",
+  "status": "404"
+ },
+ {
+  "file": "ZeroTrustController.cs",
+  "path": "/api/v1/zero-trust/allowed-ips",
+  "status": "403"
+ },
+ {
+  "file": "ZimbabweNostroController.cs",
+  "path": "/api/v1/zimbabwe/status",
+  "status": "404"
+ },
+ {
+  "file": "eSIMController.cs",
+  "path": "/api/v1/esim/profiles/probe",
+  "status": "404"
+ }
+]

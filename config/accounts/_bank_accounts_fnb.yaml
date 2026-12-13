@@ -13,14 +13,14 @@ liquidityPool:
   poolName: "First National Bank Limited Sovereign Pool"
   currency: ZAR
   vaultId: FIRNZAJJ_CORRIDOR
-  treasuryAccountId: SOV-FIRNZAJJ-62792142095
-  treasuryAccountNumber: "62792142095"
+  treasuryAccountId: SOV-FIRNZAJJ-62890547123
+  treasuryAccountNumber: "62890547123"
   status: ACTIVE
   edgeNodeId: edge-fnb-southafricanorth
 
 creditLines:
-  - accountNumber: "62792142095"
-    accountId: SOV-FIRNZAJJ-62792142095
+  - accountNumber: "62890547123"
+    accountId: SOV-FIRNZAJJ-62890547123
     currency: ZAR
     creditLineType: OVERDRAFT
     creditLineAmount: 500000000
@@ -30,8 +30,8 @@ creditLines:
     status: ACTIVE
 
 accounts:
-  - accountNumber: "62792142095"
-    accountId: SOV-FIRNZAJJ-62792142095
+  - accountNumber: "62890547123"
+    accountId: SOV-FIRNZAJJ-62890547123
     role: sovereign_treasury
     accountClass: TREASURY
     vaultId: FIRNZAJJ_CORRIDOR
@@ -51,22 +51,22 @@ accounts:
     role: queue
     accountClass: OPERATING
     vaultId: FIRNZAJJ_CORRIDOR
-  - accountNumber: "62792142095"
+  - accountNumber: "62890547123"
     accountId: SOV-FIRNZAJJ-NOSTRO-ZAR
     role: nostro
     accountClass: OPERATING
     vaultId: FIRNZAJJ_CORRIDOR
-  - accountNumber: "62792142095"
+  - accountNumber: "62890547123"
     accountId: SOV-FIRNZAJJ-VOSTRO-ZAR
     role: vostro
     accountClass: OPERATING
     vaultId: FIRNZAJJ_CORRIDOR
-  - accountNumber: "62792142095"
+  - accountNumber: "62890547123"
     accountId: SOV-FIRNZAJJ-SUSPENSE-ZAR
     role: suspense
     accountClass: SUSPENSE
     vaultId: FIRNZAJJ_CORRIDOR
-  - accountNumber: "62792142095"
+  - accountNumber: "62890547123"
     accountId: SOV-FIRNZAJJ-CORRESPONDING-ZAR
     role: corresponding
     accountClass: CUSTODY

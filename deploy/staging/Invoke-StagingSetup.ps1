@@ -113,14 +113,12 @@ Write-Ok "ACR pull secrets created in key namespaces"
 # ── Step 8: Apply Production Manifests (Kustomize Overlay) ──────────────────
 Write-Step "8/9 Apply Staging Manifests"
 if (-not $SkipManifestApply) {
-    Write-Host "  Applying direct staging manifests (replica=1, cronjobs suspended)..."
-    foreach ($manifest in @("prod-deploy.yaml","prod-service.yaml","prod-statefulset.yaml","prod-cronjob.yaml","prod-configmap.yaml")) {
-        kubectl --context $StagingCluster apply -f "deploy/staging/$manifest" `
-            --server-side --force-conflicts --timeout=15m 2>&1 | Select-Object -Last 3
-    }
+    Write-Host "  Applying kustomize overlay (staging replica=1, cronjobs suspended)..."
+    kubectl --context $StagingCluster apply -k deploy/staging/overlays/ `
+        --server-side --force-conflicts --timeout=15m 2>&1 | Select-Object -Last 5
     Write-Ok "Manifests applied"
 } else {
-    Write-Warn "Skipped manifest apply (use: kubectl --context $StagingCluster apply -f deploy/staging/prod-deploy.yaml)"
+    Write-Warn "Skipped manifest apply (use: kubectl --context $StagingCluster apply -k deploy/staging/overlays/)"
 }
 
 # ── Step 9: Install NGINX Ingress ────────────────────────────────────────────

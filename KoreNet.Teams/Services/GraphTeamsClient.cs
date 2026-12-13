@@ -63,7 +63,7 @@ public sealed class GraphTeamsClient : ITeamsClient
         }
 
         _logger.LogInformation("Using default Azure credential chain");
-        return global::Common.Fabric.Security.AzureCredentialFactory.Create();
+        return new DefaultAzureCredential();
     }
 
     /// <inheritdoc />

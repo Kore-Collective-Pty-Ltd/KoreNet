@@ -14,20 +14,20 @@ Ultimate AI-Driven Orchestration System featuring:
 - Real-time threat detection
 """
 
-import asyncio
-import hashlib
-import json
-import logging
 import os
-import random
-import subprocess
 import sys
+import json
 import time
-from collections import defaultdict
-from dataclasses import asdict, dataclass
+import asyncio
+import subprocess
+import logging
+import random
+import hashlib
 from datetime import datetime, timedelta, timezone
+from typing import Dict, List, Optional, Any, Tuple
+from dataclasses import dataclass, asdict
 from enum import Enum
-from typing import Any, Dict, List, Optional, Tuple
+from collections import defaultdict
 
 logging.basicConfig(
     level=logging.INFO, format="%(asctime)s | %(levelname)s | %(message)s"
@@ -209,12 +209,12 @@ class WorldExpertAutonomousSystem:
                 current_state={
                     "rabbitmq_pool": 50,
                     "redis_pool": 30,
-                    "sql_pool": 20,
+                    "postgres_pool": 20,
                 },
                 optimal_state={
                     "rabbitmq_pool": 150,
                     "redis_pool": 75,
-                    "sql_pool": 45,
+                    "postgres_pool": 45,
                 },
                 efficiency_gain=34.2,
                 cost_reduction=5.8,
@@ -280,9 +280,7 @@ class WorldExpertAutonomousSystem:
                 "failure_type": "disk_exhaustion",
                 "affected_service": "korevault-master",
                 "probability": 0.87,
-                "predicted_time": (
-                    datetime.now(timezone.utc) + timedelta(hours=48)
-                ).isoformat(),
+                "predicted_time": (datetime.now(timezone.utc) + timedelta(hours=48)).isoformat(),
                 "severity": "critical",
                 "root_cause": "Transaction log growth rate 850MB/day, current free space: 42GB",
                 "prevented": True,
@@ -326,9 +324,7 @@ class WorldExpertAutonomousSystem:
                 "failure_type": "pod_eviction",
                 "affected_service": "korevault-worker",
                 "probability": 0.73,
-                "predicted_time": (
-                    datetime.now(timezone.utc) + timedelta(hours=12)
-                ).isoformat(),
+                "predicted_time": (datetime.now(timezone.utc) + timedelta(hours=12)).isoformat(),
                 "severity": "high",
                 "root_cause": "Memory usage at 88% of limit, trending upward 2% per hour",
                 "prevented": True,
@@ -495,9 +491,9 @@ class WorldExpertAutonomousSystem:
                 forecast.append(
                     {
                         "day": day,
-                        "date": (
-                            datetime.now(timezone.utc) + timedelta(days=day)
-                        ).strftime("%Y-%m-%d"),
+                        "date": (datetime.now(timezone.utc) + timedelta(days=day)).strftime(
+                            "%Y-%m-%d"
+                        ),
                         "predicted_cpu_usage": round(predicted_load, 1),
                         "recommended_replicas": max(2, int(predicted_load / 20)),
                         "confidence": 0.85 + random.uniform(-0.05, 0.05),

@@ -71,13 +71,17 @@ startupProbe:
   failureThreshold: 12
   timeoutSeconds: 5
 ingress:
-  enabled: false
+  enabled: true
   className: nginx
   annotations: {}
   tls:
     - hosts:
         - quest.korenet.cloud
   hosts:
+    - host: quest.korenet.cloud
+      paths:
+        - path: /
+          pathType: Prefix
 metrics:
   enabled: false
   path: /metrics

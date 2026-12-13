@@ -24,12 +24,16 @@ describe('all-account unification orchestrator runbook', () => {
     expect(details).toContain('directExecutionSupported: true');
   });
 
-  it('is a reviewed KoreNetProd (Azure SQL) port that fails closed', () => {
-    expect(script).toContain('from _sql_env import connect as _sql_connect');
-    expect(script).toContain('PostgreSQL is retired');
-    expect(script).toContain('def fail(');
-    expect(script).toContain(`RUNBOOK_ID = "${runbookId}"`);
+  it('uses one global API call and fail-closes on incomplete account coverage', () => {
+    expect(script).toContain('/api/Unify/orchestrator/execute');
+    expect(script).toContain('FROM dbo.linked_bank_accounts');
+    expect(script).toContain('from korenet_mssql import connect as connect_mssql');
     expect(script).not.toContain('psycopg2');
+    expect(script).toContain('failed_entities != 0');
+    expect(script).toContain('accounts_synced < onboarded_count');
+    expect(script).toContain('timeout=timeout_seconds');
+    expect(script).toContain('"movesMoney": False');
+    expect(script).toContain('"mutatesBalances": False');
     expect(dockerfile).toContain('Scripts/rb_all_account_unification_orchestrator_001.py');
   });
 

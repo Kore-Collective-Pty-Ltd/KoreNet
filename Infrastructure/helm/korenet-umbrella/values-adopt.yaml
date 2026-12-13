@@ -275,7 +275,7 @@ afri-commodity-nexus:
         name: korenet-secrets
   image:
     repository: korenetsacr.azurecr.io/korenet-api
-    tag: "20261210-oraclefix2"
+    tag: "20261121-6da4594dbf"
   replicaCount: 1
   resources:
     limits:
@@ -555,7 +555,7 @@ afri-token:
         name: korenet-secrets
   image:
     repository: korenetsacr.azurecr.io/korenet-api
-    tag: "20261210-oraclefix2"
+    tag: "20261121-6da4594dbf"
   replicaCount: 1
   resources:
     limits:
@@ -1128,7 +1128,7 @@ alie:
         name: korenet-secrets
   image:
     repository: korenetsacr.azurecr.io/korenet-api
-    tag: "20261210-oraclefix2"
+    tag: "20261121-6da4594dbf"
   resources:
     limits:
       cpu: '2'
@@ -1513,19 +1513,19 @@ banking-module:
   - name: MessageBus__Type
     value: AzureServiceBus
   - name: MessageBus__Namespace
-    value: korenet-sbus-alias.servicebus.windows.net
+    value: korenet-servicebus.servicebus.windows.net
   - name: MessageBus__Port
     value: '5671'
   - name: DATABASE_CONNECTION_STRING
     valueFrom:
       secretKeyRef:
-        key: database-connection-string
+        key: postgres-connection-string
         name: korenet-secrets
   - name: ConnectionStrings__FabricDb
     valueFrom:
       secretKeyRef:
         key: ConnectionStrings__FabricDb
-        name: korenet-secrets
+        name: korenet-postgres-conn
   - name: BRYAN_DB_CONNECTION_STRING
     valueFrom:
       secretKeyRef:
@@ -1729,7 +1729,7 @@ benjii-allocation:
     value: 6b76befb-f4aa-40b8-bf1a-b457d3dbb7f1
   image:
     repository: korenetsacr.azurecr.io/korenet-api
-    tag: "20261210-oraclefix2"
+    tag: "20261121-6da4594dbf"
 benjii-commandcenter:
   enabled: true
   env:
@@ -1856,7 +1856,7 @@ benjii-commandcenter:
     value: 6b76befb-f4aa-40b8-bf1a-b457d3dbb7f1
   image:
     repository: korenetsacr.azurecr.io/korenet-api
-    tag: "20261210-oraclefix2"
+    tag: "20261121-6da4594dbf"
 benjii-dashboard:
   enabled: true
   env:
@@ -2304,7 +2304,7 @@ binance:
     value: 6b76befb-f4aa-40b8-bf1a-b457d3dbb7f1
   image:
     repository: korenetsacr.azurecr.io/korenet-api
-    tag: "20261210-oraclefix2"
+    tag: "20261121-6da4594dbf"
 bitcoin-service:
   enabled: true
 bitcoinservice:
@@ -2588,7 +2588,7 @@ bitcoinservice:
         name: korenet-secrets
   image:
     repository: korenetsacr.azurecr.io/korenet-api
-    tag: "20261210-oraclefix2"
+    tag: "20261121-6da4594dbf"
   resources:
     limits:
       cpu: '2'
@@ -2873,7 +2873,7 @@ bonds:
         name: korenet-secrets
   image:
     repository: korenetsacr.azurecr.io/korenet-api
-    tag: "20261210-oraclefix2"
+    tag: "20261121-6da4594dbf"
   resources:
     limits:
       cpu: '1'
@@ -3275,7 +3275,7 @@ bridge-deployment:
     value: 6b76befb-f4aa-40b8-bf1a-b457d3dbb7f1
   image:
     repository: korenetsacr.azurecr.io/korenet-api
-    tag: "20261210-oraclefix2"
+    tag: "20261121-6da4594dbf"
 bridge-eth-btc:
   enabled: true
   env:
@@ -3547,7 +3547,7 @@ bridge-eth-btc:
         name: korenet-secrets
   image:
     repository: korenetsacr.azurecr.io/korenet-api
-    tag: "20261210-oraclefix2"
+    tag: "20261121-6da4594dbf"
   replicaCount: 1
   resources:
     limits:
@@ -3827,7 +3827,7 @@ bridge-tron-eth:
         name: korenet-secrets
   image:
     repository: korenetsacr.azurecr.io/korenet-api
-    tag: "20261210-oraclefix2"
+    tag: "20261121-6da4594dbf"
   replicaCount: 1
   resources:
     limits:
@@ -3838,8 +3838,6 @@ bridge-tron-eth:
       memory: 256Mi
 bullion-backed-carbon:
   enabled: true
-  ingress:
-    enabled: false
   env:
   - name: Teams__ApprovalPersistence__ExpectedDatabase
     value: KoreNetProd
@@ -4109,7 +4107,7 @@ bullion-backed-carbon:
         name: korenet-secrets
   image:
     repository: korenetsacr.azurecr.io/korenet-api
-    tag: "20261210-oraclefix2"
+    tag: "20261121-6da4594dbf"
   replicaCount: 1
   resources:
     limits:
@@ -4120,8 +4118,6 @@ bullion-backed-carbon:
       memory: 256Mi
 carbon-credits:
   enabled: true
-  ingress:
-    enabled: false
   env:
   - name: Teams__ApprovalPersistence__ExpectedDatabase
     value: KoreNetProd
@@ -4391,7 +4387,7 @@ carbon-credits:
         name: korenet-secrets
   image:
     repository: korenetsacr.azurecr.io/korenet-api
-    tag: "20261210-oraclefix2"
+    tag: "20261121-6da4594dbf"
   replicaCount: 1
   resources:
     limits:
@@ -4656,7 +4652,7 @@ cardcorrespondence:
         name: korenet-secrets
   image:
     repository: korenetsacr.azurecr.io/korenet-api
-    tag: "20261210-oraclefix2"
+    tag: "20261121-6da4594dbf"
   replicaCount: 1
 cardprocessor:
   enabled: true
@@ -4933,7 +4929,7 @@ cardprocessor:
         name: korenet-secrets
   image:
     repository: korenetsacr.azurecr.io/korenet-api
-    tag: "20261210-oraclefix2"
+    tag: "20261121-6da4594dbf"
   replicaCount: 10
   resources:
     limits:
@@ -5217,7 +5213,7 @@ cardtokenvault:
         name: korenet-secrets
   image:
     repository: korenetsacr.azurecr.io/korenet-api
-    tag: "20261210-oraclefix2"
+    tag: "20261121-6da4594dbf"
   replicaCount: 10
   resources:
     limits:
@@ -5503,7 +5499,7 @@ certifications:
         name: korenet-secrets
   image:
     repository: korenetsacr.azurecr.io/korenet-api
-    tag: "20261210-oraclefix2"
+    tag: "20261121-6da4594dbf"
   resources:
     limits:
       cpu: '1'
@@ -5637,7 +5633,7 @@ chain-deployment:
     value: 6b76befb-f4aa-40b8-bf1a-b457d3dbb7f1
   image:
     repository: korenetsacr.azurecr.io/korenet-api
-    tag: "20261210-oraclefix2"
+    tag: "20261121-6da4594dbf"
 command-dashboard:
   enabled: true
   env:
@@ -6180,7 +6176,7 @@ community-projects-tax:
         name: korenet-secrets
   image:
     repository: korenetsacr.azurecr.io/korenet-api
-    tag: "20261210-oraclefix2"
+    tag: "20261121-6da4594dbf"
   replicaCount: 1
   resources:
     limits:
@@ -6460,7 +6456,7 @@ deploy-job:
         name: korenet-secrets
   image:
     repository: korenetsacr.azurecr.io/korenet-api
-    tag: "20261210-oraclefix2"
+    tag: "20261121-6da4594dbf"
   replicaCount: 1
   resources:
     limits:
@@ -6871,7 +6867,7 @@ diamond-certification:
         name: korenet-secrets
   image:
     repository: korenetsacr.azurecr.io/korenet-api
-    tag: "20261210-oraclefix2"
+    tag: "20261121-6da4594dbf"
   replicaCount: 1
   resources:
     limits:
@@ -7157,7 +7153,7 @@ digitalbridge:
         name: korenet-secrets
   image:
     repository: korenetsacr.azurecr.io/korenet-api
-    tag: "20261210-oraclefix2"
+    tag: "20261121-6da4594dbf"
   resources:
     limits:
       cpu: '1'
@@ -7441,7 +7437,7 @@ emirates-islamic-bank-module:
         name: korenet-secrets
   image:
     repository: korenetsacr.azurecr.io/korenet-api
-    tag: "20261210-oraclefix2"
+    tag: "20261121-6da4594dbf"
 energy-credits:
   enabled: true
   env:
@@ -7712,7 +7708,7 @@ energy-credits:
         name: korenet-secrets
   image:
     repository: korenetsacr.azurecr.io/korenet-api
-    tag: "20261210-oraclefix2"
+    tag: "20261121-6da4594dbf"
   replicaCount: 1
   resources:
     limits:
@@ -7731,8 +7727,6 @@ ethereum-node:
 ethereum-node-api:
   enabled: true
   env:
-  - name: Teams__ApprovalPersistence__ExpectedDatabase
-    value: KoreNetProd
   - name: ConnectionStrings__FabricSqlDb
     valueFrom:
       secretKeyRef:
@@ -8021,7 +8015,7 @@ ethereum-node-api:
   fullnameOverride: korenet-akskoreneet-ethereum-node
   image:
     repository: korenetsacr.azurecr.io/korenet-api
-    tag: "20261210-oraclefix2"
+    tag: "20261121-6da4594dbf"
   ingress:
     backendProtocol: HTTP
     enabled: true
@@ -8418,13 +8412,11 @@ flashloan-service:
     value: 6b76befb-f4aa-40b8-bf1a-b457d3dbb7f1
   image:
     repository: korenetsacr.azurecr.io/korenet-api
-    tag: "20261210-oraclefix2"
+    tag: "20261121-6da4594dbf"
   replicaCount: 0
 flashmint:
   enabled: true
   env:
-  - name: Teams__ApprovalPersistence__ExpectedDatabase
-    value: KoreNetProd
   - name: ConnectionStrings__KoreNetDb
     valueFrom:
       secretKeyRef:
@@ -8674,7 +8666,7 @@ flashmint:
         name: korenet-secrets
   image:
     repository: korenetsacr.azurecr.io/korenet-api
-    tag: "20261210-oraclefix2"
+    tag: "20261121-6da4594dbf"
   service:
     http:
       targetPort: 80
@@ -8950,7 +8942,7 @@ form-43-101:
         name: korenet-secrets
   image:
     repository: korenetsacr.azurecr.io/korenet-api
-    tag: "20261210-oraclefix2"
+    tag: "20261121-6da4594dbf"
   replicaCount: 1
   resources:
     limits:
@@ -9236,7 +9228,7 @@ frontliners:
         name: korenet-secrets
   image:
     repository: korenetsacr.azurecr.io/korenet-api
-    tag: "20261210-oraclefix2"
+    tag: "20261121-6da4594dbf"
   resources:
     limits:
       cpu: '1'
@@ -9515,7 +9507,7 @@ fux-token:
         name: korenet-secrets
   image:
     repository: korenetsacr.azurecr.io/korenet-api
-    tag: "20261210-oraclefix2"
+    tag: "20261121-6da4594dbf"
   replicaCount: 1
   resources:
     limits:
@@ -9799,7 +9791,7 @@ gfv-tokens:
         name: korenet-secrets
   image:
     repository: korenetsacr.azurecr.io/korenet-api
-    tag: "20261210-oraclefix2"
+    tag: "20261121-6da4594dbf"
   replicaCount: 1
   resources:
     limits:
@@ -9811,12 +9803,10 @@ gfv-tokens:
 globalmesh:
   enabled: true
   ingress:
-    enabled: false
+    enabled: true
 globalmesh-dashboard:
   enabled: true
   env:
-  - name: Teams__ApprovalPersistence__ExpectedDatabase
-    value: KoreNetProd
   - name: ConnectionStrings__KoreNetDb
     valueFrom:
       secretKeyRef:
@@ -10060,7 +10050,7 @@ globalmesh-dashboard:
         name: korenet-secrets
   image:
     repository: korenetsacr.azurecr.io/korenet-api
-    tag: "20261210-oraclefix2"
+    tag: "20261121-6da4594dbf"
   resources:
     limits:
       cpu: '1'
@@ -10345,7 +10335,7 @@ globalpassport:
         name: korenet-secrets
   image:
     repository: korenetsacr.azurecr.io/korenet-api
-    tag: "20261210-oraclefix2"
+    tag: "20261121-6da4594dbf"
   resources:
     limits:
       cpu: '1'
@@ -10624,7 +10614,7 @@ gold-tourism:
         name: korenet-secrets
   image:
     repository: korenetsacr.azurecr.io/korenet-api
-    tag: "20261210-oraclefix2"
+    tag: "20261121-6da4594dbf"
   replicaCount: 1
   resources:
     limits:
@@ -10744,7 +10734,7 @@ governance-dashboard:
     value: 6b76befb-f4aa-40b8-bf1a-b457d3dbb7f1
   image:
     repository: korenetsacr.azurecr.io/korenet-api
-    tag: "20261210-oraclefix2"
+    tag: "20261121-6da4594dbf"
 grafana-dashboard:
   enabled: true
   env:
@@ -11016,7 +11006,7 @@ grafana-dashboard:
         name: korenet-secrets
   image:
     repository: korenetsacr.azurecr.io/korenet-api
-    tag: "20261210-oraclefix2"
+    tag: "20261121-6da4594dbf"
   replicaCount: 1
   resources:
     limits:
@@ -11317,7 +11307,7 @@ green-bonds:
         name: korenet-secrets
   image:
     repository: korenetsacr.azurecr.io/korenet-api
-    tag: "20261210-oraclefix2"
+    tag: "20261121-6da4594dbf"
   replicaCount: 1
   resources:
     limits:
@@ -11700,7 +11690,7 @@ help-token:
         name: korenet-secrets
   image:
     repository: korenetsacr.azurecr.io/korenet-api
-    tag: "20261210-oraclefix2"
+    tag: "20261121-6da4594dbf"
   replicaCount: 1
   resources:
     limits:
@@ -11997,7 +11987,7 @@ inspectorgadget:
   - name: Azure__KeyVault__VaultUri
     value: https://koreconfigsa.vault.azure.net/
   - name: AzureServiceBus__Namespace
-    value: korenet-sbus-alias.servicebus.windows.net
+    value: korenet-servicebus.servicebus.windows.net
   - name: AzureServiceBus__Port
     value: '5671'
   - name: Redis__ConnectionString
@@ -12510,7 +12500,7 @@ iot-rfid-tracking:
         name: korenet-secrets
   image:
     repository: korenetsacr.azurecr.io/korenet-api
-    tag: "20261210-oraclefix2"
+    tag: "20261121-6da4594dbf"
   replicaCount: 1
   resources:
     limits:
@@ -12796,7 +12786,7 @@ itt:
         name: korenet-secrets
   image:
     repository: korenetsacr.azurecr.io/korenet-api
-    tag: "20261210-oraclefix2"
+    tag: "20261121-6da4594dbf"
   resources:
     limits:
       cpu: '1'
@@ -13358,7 +13348,7 @@ jurist:
         name: korenet-secrets
   image:
     repository: korenetsacr.azurecr.io/korenet-api
-    tag: "20261210-oraclefix2"
+    tag: "20261121-6da4594dbf"
   resources:
     limits:
       cpu: '1'
@@ -13661,7 +13651,7 @@ kcsa:
         name: korenet-secrets
   image:
     repository: korenetsacr.azurecr.io/korenet-api
-    tag: "20261210-oraclefix2"
+    tag: "20261121-6da4594dbf"
   replicaCount: 10
   resources:
     limits:
@@ -14190,7 +14180,7 @@ kip:
         name: korenet-secrets
   image:
     repository: korenetsacr.azurecr.io/korenet-api
-    tag: "20261210-oraclefix2"
+    tag: "20261121-6da4594dbf"
   resources:
     limits:
       cpu: '1'
@@ -14350,8 +14340,6 @@ kore-jpm-simulator-multiverse:
   # pinned to the live string to avoid a cosmetic OutOfSync restart).
   enabled: true
   env:
-  - name: Teams__ApprovalPersistence__ExpectedDatabase
-    value: KoreNetProd
   - name: ConnectionStrings__SqlServerConnection
     valueFrom:
       secretKeyRef:
@@ -14773,7 +14761,7 @@ korecardgateway:
         name: korenet-secrets
   image:
     repository: korenetsacr.azurecr.io/korenet-api
-    tag: "20261210-oraclefix2"
+    tag: "20261121-6da4594dbf"
   replicaCount: 1
   resources:
     limits:
@@ -14796,18 +14784,16 @@ korechain-besu:
 korecrm:
   enabled: true
   env:
-  - name: Teams__ApprovalPersistence__ExpectedDatabase
-    value: KoreNetProd
   - name: ConnectionStrings__FabricSqlDb
     valueFrom:
       secretKeyRef:
         name: korenet-secrets
-        key: aad-sql-connection-string
+        key: ConnectionStrings__FabricSqlDb
   - name: ConnectionStrings__SqlServerConnection
     valueFrom:
       secretKeyRef:
         name: korenet-secrets
-        key: aad-sql-connection-string
+        key: sql-connection-string
   - name: ALPHAOMEGA_ENABLED
     value: 'true'
   - name: APEX_SOVEREIGN_MODE
@@ -14849,8 +14835,9 @@ korecrm:
   - name: ConnectionStrings__SentinelDb
     valueFrom:
       secretKeyRef:
-        key: aad-sql-connection-string
+        key: ConnectionStrings__SentinelDb
         name: korenet-secrets
+        optional: true
   - name: LICK__HmacKey
     valueFrom:
       secretKeyRef:
@@ -14941,12 +14928,12 @@ korecrm:
   - name: ConnectionStrings__FabricDb
     valueFrom:
       secretKeyRef:
-        key: fabric-pg-connection-string
-        name: korenet-secrets
+        key: ConnectionStrings__FabricDb
+        name: korenet-postgres-conn
   - name: ConnectionStrings__KoreNetDb
     valueFrom:
       secretKeyRef:
-        key: aad-sql-connection-string
+        key: postgres-connection-string
         name: korenet-secrets
   - name: Azure__Storage__ConnectionString
     valueFrom:
@@ -14980,8 +14967,9 @@ korecrm:
   - name: CONNECTIONSTRINGS__FABRICSQLDB
     valueFrom:
       secretKeyRef:
-        key: aad-sql-connection-string
-        name: korenet-secrets
+        key: ConnectionStrings__FabricSqlDb
+        name: korenet-sql-connection
+        optional: true
   - name: VECTOR_ZULU_JWT_SECRET
     valueFrom:
       secretKeyRef:
@@ -15002,17 +14990,14 @@ korecrm:
   - name: KORENET_SQL_CONNECTION_STRING
     valueFrom:
       secretKeyRef:
-        key: sql-connection-string
-        name: korenet-secrets
+        key: KORENET_SQL_CONNECTION_STRING
+        name: korenet-sql-connection
+        optional: true
   - name: AZURE_CLIENT_ID
     value: 3341be5d-c099-4d9d-8649-019164ec667f
-  - name: Sentinel__ConfigBasePath
-    value: /korenet-cfg
-  - name: SweepWorkers__Enabled
-    value: 'false'
   image:
     repository: korenetsacr.azurecr.io/korenet-api
-    tag: 20261210-oraclefix2
+    tag: pattern-hotfix-7.9.35
   livenessProbe:
     failureThreshold: 10
     httpGet:
@@ -15321,7 +15306,7 @@ koredex:
         name: korenet-secrets
   image:
     repository: korenetsacr.azurecr.io/korenet-api
-    tag: "20261210-oraclefix2"
+    tag: "20261121-6da4594dbf"
   resources:
     limits:
       cpu: '1'
@@ -15606,7 +15591,7 @@ koreexchange:
         name: korenet-secrets
   image:
     repository: korenetsacr.azurecr.io/korenet-api
-    tag: "20261210-oraclefix2"
+    tag: "20261121-6da4594dbf"
   resources:
     limits:
       cpu: '1'
@@ -15891,7 +15876,7 @@ korefleet:
         name: korenet-secrets
   image:
     repository: korenetsacr.azurecr.io/korenet-api
-    tag: "20261210-oraclefix2"
+    tag: "20261121-6da4594dbf"
   resources:
     limits:
       cpu: '1'
@@ -15902,17 +15887,7 @@ korefleet:
 korepaymentmirror:
   enabled: true
   env:
-  - name: ConnectionStrings__MirrorDb
-    valueFrom:
-      secretKeyRef:
-        name: korenet-secrets
-        key: sql-connection-string
   - name: ConnectionStrings__SqlServerConnection
-    valueFrom:
-      secretKeyRef:
-        name: korenet-secrets
-        key: sql-connection-string
-  - name: KORENET_SQL_CONNECTION_STRING
     valueFrom:
       secretKeyRef:
         name: korenet-secrets
@@ -16157,8 +16132,8 @@ korepaymentmirror:
         key: storage-connection-string
         name: korenet-secrets
   image:
+    digest: sha256:cacd60a8682a041f6b60978f6be72b7ddb53628ebf56a03662e367a9069f63fd
     repository: korenetsacr.azurecr.io/korepaymentmirror
-    tag: "sql-latest"
 korevirtualcardmanager:
   enabled: true
   env:
@@ -16415,7 +16390,7 @@ korevirtualcardmanager:
         name: korenet-secrets
   image:
     repository: korenetsacr.azurecr.io/korenet-api
-    tag: "20261210-oraclefix2"
+    tag: "20261121-6da4594dbf"
   replicaCount: 1
 kraken:
   enabled: true
@@ -16543,7 +16518,7 @@ kraken:
     value: 6b76befb-f4aa-40b8-bf1a-b457d3dbb7f1
   image:
     repository: korenetsacr.azurecr.io/korenet-api
-    tag: "20261210-oraclefix2"
+    tag: "20261121-6da4594dbf"
 morrison:
   enabled: true
   env:
@@ -16815,7 +16790,7 @@ morrison:
         name: korenet-secrets
   image:
     repository: korenetsacr.azurecr.io/korenet-api
-    tag: "20261210-oraclefix2"
+    tag: "20261121-6da4594dbf"
   replicaCount: 1
   resources:
     limits:
@@ -17096,7 +17071,7 @@ nft:
     value: 6b76befb-f4aa-40b8-bf1a-b457d3dbb7f1
   image:
     repository: korenetsacr.azurecr.io/korenet-api
-    tag: "20261210-oraclefix2"
+    tag: "20261121-6da4594dbf"
 nomfc-community:
   enabled: true
   env:
@@ -17367,7 +17342,7 @@ nomfc-community:
         name: korenet-secrets
   image:
     repository: korenetsacr.azurecr.io/korenet-api
-    tag: "20261210-oraclefix2"
+    tag: "20261121-6da4594dbf"
   replicaCount: 1
   resources:
     limits:
@@ -17656,7 +17631,7 @@ nvidiaaifoundry-integration:
         name: korenet-secrets
   image:
     repository: korenetsacr.azurecr.io/korenet-api
-    tag: "20261210-oraclefix2"
+    tag: "20261121-6da4594dbf"
   resources:
     limits:
       cpu: '1'
@@ -17789,7 +17764,7 @@ okx:
     value: 6b76befb-f4aa-40b8-bf1a-b457d3dbb7f1
   image:
     repository: korenetsacr.azurecr.io/korenet-api
-    tag: "20261210-oraclefix2"
+    tag: "20261121-6da4594dbf"
 onofframp:
   enabled: true
   env:
@@ -18330,7 +18305,7 @@ payblockx:
         name: korenet-secrets
   image:
     repository: korenetsacr.azurecr.io/korenet-api
-    tag: "20261210-oraclefix2"
+    tag: "20261121-6da4594dbf"
   resources:
     limits:
       cpu: '1'
@@ -18853,7 +18828,7 @@ paystack:
         name: korenet-secrets
   image:
     repository: korenetsacr.azurecr.io/korenet-api
-    tag: "20261210-oraclefix2"
+    tag: "20261121-6da4594dbf"
   resources:
     limits:
       cpu: '1'
@@ -19132,7 +19107,7 @@ physical-storage-network:
         name: korenet-secrets
   image:
     repository: korenetsacr.azurecr.io/korenet-api
-    tag: "20261210-oraclefix2"
+    tag: "20261121-6da4594dbf"
   replicaCount: 1
   resources:
     limits:
@@ -19418,7 +19393,7 @@ rememberme:
         name: korenet-secrets
   image:
     repository: korenetsacr.azurecr.io/korenet-api
-    tag: "20261210-oraclefix2"
+    tag: "20261121-6da4594dbf"
   resources:
     limits:
       cpu: '1'
@@ -19703,7 +19678,7 @@ revolut:
         name: korenet-secrets
   image:
     repository: korenetsacr.azurecr.io/korenet-api
-    tag: "20261210-oraclefix2"
+    tag: "20261121-6da4594dbf"
   resources:
     limits:
       cpu: '1'
@@ -19999,7 +19974,7 @@ rrr:
         name: korenet-secrets
   image:
     repository: korenetsacr.azurecr.io/korenet-api
-    tag: "20261210-oraclefix2"
+    tag: "20261121-6da4594dbf"
   resources:
     limits:
       cpu: '1'
@@ -20284,7 +20259,7 @@ sahara:
         name: korenet-secrets
   image:
     repository: korenetsacr.azurecr.io/korenet-api
-    tag: "20261210-oraclefix2"
+    tag: "20261121-6da4594dbf"
   resources:
     limits:
       cpu: '1'
@@ -20562,7 +20537,7 @@ skr-issuance:
         name: korenet-secrets
   image:
     repository: korenetsacr.azurecr.io/korenet-api
-    tag: "20261210-oraclefix2"
+    tag: "20261121-6da4594dbf"
   replicaCount: 1
   resources:
     limits:
@@ -20847,7 +20822,7 @@ smartcity:
         name: korenet-secrets
   image:
     repository: korenetsacr.azurecr.io/korenet-api
-    tag: "20261210-oraclefix2"
+    tag: "20261121-6da4594dbf"
   resources:
     limits:
       cpu: '1'
@@ -21126,7 +21101,7 @@ spot-commodity-exchange:
         name: korenet-secrets
   image:
     repository: korenetsacr.azurecr.io/korenet-api
-    tag: "20261210-oraclefix2"
+    tag: "20261121-6da4594dbf"
   replicaCount: 1
   resources:
     limits:
@@ -21414,7 +21389,7 @@ stablecoin:
         name: korenet-secrets
   image:
     repository: korenetsacr.azurecr.io/korenet-api
-    tag: "20261210-oraclefix2"
+    tag: "20261121-6da4594dbf"
   replicaCount: 1
   resources:
     limits:
@@ -21698,7 +21673,7 @@ sustainable-gold:
         name: korenet-secrets
   image:
     repository: korenetsacr.azurecr.io/korenet-api
-    tag: "20261210-oraclefix2"
+    tag: "20261121-6da4594dbf"
   replicaCount: 1
   resources:
     limits:
@@ -21710,8 +21685,6 @@ sustainable-gold:
 toggle-management:
   enabled: true
   env:
-  - name: Teams__ApprovalPersistence__ExpectedDatabase
-    value: KoreNetProd
   - name: ConnectionStrings__KoreNetDb
     valueFrom:
       secretKeyRef:
@@ -21806,7 +21779,7 @@ toggle-management:
         name: korenet-secrets
   image:
     repository: korenetsacr.azurecr.io/korenet-api
-    tag: "20261210-oraclefix2"
+    tag: "20261121-6da4594dbf"
 token-launch:
   enabled: true
   env:
@@ -21933,7 +21906,7 @@ token-launch:
     value: 6b76befb-f4aa-40b8-bf1a-b457d3dbb7f1
   image:
     repository: korenetsacr.azurecr.io/korenet-api
-    tag: "20261210-oraclefix2"
+    tag: "20261121-6da4594dbf"
 tokenization:
   enabled: true
   env:
@@ -22215,7 +22188,7 @@ tokenization:
         name: korenet-secrets
   image:
     repository: korenetsacr.azurecr.io/korenet-api
-    tag: "20261210-oraclefix2"
+    tag: "20261121-6da4594dbf"
   replicaCount: 10
   resources:
     limits:
@@ -22617,7 +22590,7 @@ ucc:
         name: korenet-secrets
   image:
     repository: korenetsacr.azurecr.io/korenet-api
-    tag: "20261210-oraclefix2"
+    tag: "20261121-6da4594dbf"
   replicaCount: 10
   resources:
     limits:
@@ -22907,7 +22880,7 @@ ufg:
         name: korenet-secrets
   image:
     repository: korenetsacr.azurecr.io/korenet-api
-    tag: "20261210-oraclefix2"
+    tag: "20261121-6da4594dbf"
   replicaCount: 10
   resources:
     limits:
@@ -23042,7 +23015,7 @@ usa:
     value: 6b76befb-f4aa-40b8-bf1a-b457d3dbb7f1
   image:
     repository: korenetsacr.azurecr.io/korenet-api
-    tag: "20261210-oraclefix2"
+    tag: "20261121-6da4594dbf"
 vale:
   enabled: true
   env:
@@ -23392,8 +23365,6 @@ vale:
       memory: 256Mi
 vip-portal:
   env:
-    - name: Teams__ApprovalPersistence__ExpectedDatabase
-      value: KoreNetProd
     - name: ConnectionStrings__KoreNetDb
       valueFrom:
         secretKeyRef:
@@ -23748,7 +23719,7 @@ koreops:
     failureThreshold: 6
 quest-dashboard:
   image:
-    tag: "questrestore-e55764745e@sha256:791f50028f5a9459a47124d39facb5b3f38fab5bfe215d9988ec75cbfb913f8f"
+    tag: "817f4a243a"
   serviceAccount:
     create: false
     name: default

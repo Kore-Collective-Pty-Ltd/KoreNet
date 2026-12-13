@@ -3,7 +3,7 @@
   "status": "REQUIRED_NOT_PROVISIONED",
   "note": "Catalog of Azure resources mandated by the OMEGAFINAL Library Control Plane add-on. Provisioning is a governed deployment step — this spec is the declaration of record; do not mark provisioned without deployment evidence.",
   "azureFunctions": [
-    { "name": "fn-library-discover", "trigger": "timer+eventgrid", "duty": "Scheduled/event-driven inventory across GitHub, Azure Resource Graph, AKS, Logic Apps, Functions, APIM, Service Bus, Event Grid, Event Hubs, Key Vault metadata, SQL schemas, Foundry, Copilot Studio, Teams apps, M365 agents, MCP servers, contract/token deployments, pipelines, docs, agent registry, KORS, KRPT" },
+    { "name": "fn-library-discover", "trigger": "timer+eventgrid", "duty": "Scheduled/event-driven inventory across GitHub, Azure Resource Graph, AKS, Logic Apps, Functions, APIM, Service Bus, Event Grid, Event Hubs, Key Vault metadata, PostgreSQL schemas, Foundry, Copilot Studio, Teams apps, M365 agents, MCP servers, contract/token deployments, pipelines, docs, agent registry, KORS, KRPT" },
     { "name": "fn-library-reconcile", "trigger": "timer", "duty": "Declared vs actual reconciliation; emits KRPT.LIBRARY.ITEM_*" },
     { "name": "fn-library-index", "trigger": "queue", "duty": "Rebuild catalog index after scan" },
     { "name": "fn-library-gap-detect", "trigger": "timer", "duty": "OMEGAFINAL_GAP_ENGINE — missing runbook/owner/test/evidence/etc" },

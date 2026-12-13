@@ -303,6 +303,8 @@ class SqlInstructionStore:
             pass  # per-operation connections; nothing pooled to close
 
 
+# Backwards-compatible alias (PostgreSQL-era public name).
+PostgresInstructionStore = SqlInstructionStore
 
 
 def build_instruction_store():
@@ -319,9 +321,7 @@ def build_instruction_store():
 
     if override == "memory":
         return InMemoryInstructionStore()
-    if override in ("postgres", "postgresql"):
-        raise InstructionBackendUnavailable("PostgreSQL treasury backends are retired; use sqlserver")
-    if override in ("mssql", "sql", "sqlserver") or (conn and _pyodbc_available()):
+    if override in ("postgres", "mssql", "sql", "sqlserver") or (conn and _pyodbc_available()):
         try:
             return SqlInstructionStore(conn)
         except Exception as exc:  # fail closed in production

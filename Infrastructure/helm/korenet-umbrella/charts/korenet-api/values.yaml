@@ -41,10 +41,10 @@ trueLayerCredentials:
   signingPrivateKeyKey: ''
   signingKeyIdKey: ''
 image:
-  repository: korenetsacr.azurecr.io/korenet-api
+  repository: korenetsacr.azurecr.io/korenet/api
   pullPolicy: Always
-  tag: "20261205-de60d1b42d-full"
-  digest: ''
+  tag: "77.7.61-endpoints"
+  digest: sha256:077df4acf411b19798fbc54f40183b3d1e16891b79219b3669680d9f725e64e4
   type: ClusterIP
 imagePullSecrets: []
 nameOverride: ''
@@ -78,7 +78,6 @@ service:
     targetPort: 8080
 ingress:
   enabled: true
-  mainEnabled: true
   sovereignExternal:
     enabled: true
     annotations: {}
@@ -95,6 +94,8 @@ ingress:
         pathType: Prefix
       - path: /api/v1/payment-mirror/mint
         pathType: Exact
+      - path: /api/v1/payment-mirror/
+        pathType: Prefix
       - path: /api/v1/oracle
         pathType: Prefix
       - path: /api/v1/oracle/sanctions-screen
@@ -140,10 +141,6 @@ ingress:
       - path: /api/v1/blockchain
         pathType: Prefix
       - path: /api/v1/standardbank/iso20022
-        pathType: Prefix
-      - path: /api/universal
-        pathType: Prefix
-      - path: /api/escrow/ops
         pathType: Prefix
       - path: /api/v1/universal-ledger
         pathType: Prefix
@@ -231,9 +228,6 @@ ingress:
     - openbanking.korenet.cloud
     - fnb.korenet.cloud
     - boa.korenet.cloud
-  # *.korenet.cloud cannot cover second-level names; see umbrella values.yaml.
-  - secretName: bank-wildcard-korenet-cloud-tls
-    hosts:
     - dstar.bank.korenet.cloud
     - nvc.bank.korenet.cloud
     - bhb.bank.korenet.cloud

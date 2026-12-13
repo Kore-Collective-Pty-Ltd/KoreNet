@@ -1303,8 +1303,8 @@ namespace Fabric.Data.Migrations
             modelBuilder.Entity("Fabric.Data.Data.Models.TreasuryTransfer", b =>
                 {
                     b.Property<string>("TransferId")
-                        .HasMaxLength(50)
-                        .HasColumnType("nvarchar(50)");
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
 
                     b.Property<decimal>("Amount")
                         .HasColumnType("decimal(18,2)");
@@ -30506,8 +30506,8 @@ namespace Fabric.Data.Migrations
 
                     b.Property<string>("TransferId")
                         .IsRequired()
-                        .HasMaxLength(50)
-                        .HasColumnType("nvarchar(50)");
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
 
                     b.HasKey("Id");
 
@@ -30558,8 +30558,8 @@ namespace Fabric.Data.Migrations
 
                     b.Property<string>("TransferId")
                         .IsRequired()
-                        .HasMaxLength(50)
-                        .HasColumnType("nvarchar(50)");
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
 
                     b.HasKey("Id");
 
@@ -30738,8 +30738,8 @@ namespace Fabric.Data.Migrations
 
                     b.Property<string>("TransferId")
                         .IsRequired()
-                        .HasMaxLength(50)
-                        .HasColumnType("nvarchar(50)");
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
 
                     b.Property<string>("UETR")
                         .HasMaxLength(50)

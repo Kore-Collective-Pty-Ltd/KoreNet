@@ -2,7 +2,7 @@ replicaCount: 1
 image:
   repository: korenetsacr.azurecr.io/korenet-api
   pullPolicy: Always
-  tag: "20261210-oraclefix2"
+  tag: "77.7.7"
 imagePullSecrets:
 - name: acr-secret
 nameOverride: ''
@@ -202,9 +202,9 @@ env:
   - name: OMEGA_ULTRA_SOVEREIGN_ENABLED
     value: 'true'
   - name: JWT__Issuer
-    value: https://auth.korenet.cloud
+    value: korenet.cloud
   - name: JWT__Audience
-    value: korenet-fleet
+    value: settlement.korenet.cloud
   - name: BLOCKCHAIN_MODE
     value: PRODUCTION
   - name: NO_MOCKS
@@ -399,8 +399,8 @@ env:
   - name: ConnectionStrings__FabricDb
     valueFrom:
       secretKeyRef:
-        name: korenet-secrets
-        key: database-connection-string
+        name: korenet-postgres-conn
+        key: ConnectionStrings__FabricDb
   - name: KORENET_SQL_CONNECTION_STRING
     valueFrom:
       secretKeyRef:
