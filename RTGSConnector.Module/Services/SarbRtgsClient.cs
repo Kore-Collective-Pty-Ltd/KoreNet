@@ -67,7 +67,7 @@ public sealed class SarbRtgsClient : ISarbRtgsClient
         ct = CancellationToken.None;
 
         if (string.IsNullOrWhiteSpace(_endpoint))
-            throw new InvalidOperationException("SARB_RTGS_ENDPOINT is not configured; refusing to dispatch payment instructions to an unprovisioned rail endpoint.");
+            throw new RailNotProvisionedException("SARB_RTGS_ENDPOINT is not configured; refusing to dispatch payment instructions to an unprovisioned rail endpoint.");
 
         // GUARD — payment-identity dedupe: UETR + instruction hash may never submit
         // twice across retries, concurrent callers, delayed callbacks or failover.
