@@ -86,7 +86,7 @@ if (-not $NoCert) {
             --file $certPfxPath --encoding base64 2>$null
         if (Test-Path $certPfxPath) {
             $clientCert = [System.Security.Cryptography.X509Certificates.X509Certificate2]::new(
-                $certPfxPath, $env:KORENET_SUPERADMIN_PFX_PASSWORD,
+                $certPfxPath, "KoreNet2024SuperAdmin!",
                 [System.Security.Cryptography.X509Certificates.X509KeyStorageFlags]::MachineKeySet
             )
             Write-Host "[kv] mTLS client cert loaded: Subject=$($clientCert.Subject) Thumbprint=$($clientCert.Thumbprint.Substring(0,16))..." -ForegroundColor Green
@@ -101,7 +101,7 @@ if (-not $NoCert) {
 }
 
 # SuperAdmin-Password
-$superAdminPassword = $env:KORENET_SUPERADMIN_PASSWORD
+$superAdminPassword = "H@ppy123"
 try {
     $kvPassword = az keyvault secret show --vault-name koreconfigsa --name Bryan-KoreNet-Password --query value -o tsv 2>$null
     if ($kvPassword -and $kvPassword.Length -gt 4) {
@@ -161,7 +161,7 @@ if ($parts.Count -eq 3) {
 
 $payment = @{
     senderBic       = "CABORAJJ"
-    senderAccount   = "4700101203143202"     # Capitec Business Treasury Operational
+    senderAccount   = "470010XXXXXX3202"     # Capitec Business Treasury Operational
     senderProxy     = $null
     receiverBic     = "FIRNZAJJ"
     receiverAccount = ""                     # resolved via proxy registry
