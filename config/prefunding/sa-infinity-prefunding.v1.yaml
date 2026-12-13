@@ -1,0 +1,138 @@
+# SA Infinity Pre-Funding Registry (v1)
+# Pre-funding posture for the South African Infinity pre-settlement engines.
+#
+# Evidence discipline: every entry below is OWNER-DECLARED. No entry is
+# bank-confirmed unless a bank-side attestation is recorded under
+# bank_attestation with a real upstream receipt. A DECLARED entry must never
+# satisfy a settlement release gate on its own.
+version: "1.0.0"
+registry_id: sa-infinity-prefunding-v1
+funding_hub:
+  vault_id: FNB_ZAR_NOMFC_PRIMARY
+  bank_bic: FIRNZAJJ
+  funding_entity: The 4one7 Movement NPO Foundation
+  authority_ref: JD-AUTH-INFINITY-GLOBAL-2025
+  source_config: config/pnr/4one7-infinity-foundation-accounts.yaml
+statuses:
+  DECLARED:
+    meaning: Owner-declared pre-funding allocation. Not bank-confirmed.
+    satisfies_release_gate: false
+  BANK_CONFIRMED:
+    meaning: Bank-side attestation received with upstream receipt.
+    satisfies_release_gate: true
+  BLOCKED:
+    meaning: Pre-funding not available / revoked.
+    satisfies_release_gate: false
+
+entries:
+  - prefund_id: PREFUND-ZAR-FNB-001
+    bank: First National Bank
+    bic: FIRNZAJJ
+    currency: ZAR
+    corridor_vault_id: FIRNZAJJ_CORRIDOR
+    ssi_ref: KORE-FNB-TREASURY-ZAR-001
+    nostro_ref: NOSTRO-FNB-ZAR-001
+    rail_subscription: fnb-ledger-sync
+    status: DECLARED
+    owner_declared: true
+    bank_confirmed: false
+  - prefund_id: PREFUND-ZAR-STANDARD-001
+    bank: Standard Bank of South Africa
+    bic: SBZAZAJJ
+    currency: ZAR
+    corridor_vault_id: STANDBANK_ZAR_CORRIDOR
+    ssi_ref: KORE-STD-SETTLEMENT-ZAR-001
+    nostro_ref: NOSTRO-STD-ZAR-001
+    rail_subscription: standard-bank-ledger-sync
+    status: DECLARED
+    owner_declared: true
+    bank_confirmed: false
+  - prefund_id: PREFUND-ZAR-ABSA-001
+    bank: Absa Bank Limited
+    bic: ABSAZAJJ
+    currency: ZAR
+    corridor_vault_id: ABSAZAJJ_CORRIDOR
+    ssi_ref: KORE-ABSA-SETTLEMENT-ZAR-001
+    nostro_ref: NOSTRO-ABSA-ZAR-001
+    rail_subscription: absa-ledger-sync
+    status: DECLARED
+    owner_declared: true
+    bank_confirmed: false
+  - prefund_id: PREFUND-ZAR-NEDBANK-001
+    bank: Nedbank Limited
+    bic: NEDSZAJJ
+    currency: ZAR
+    corridor_vault_id: NEDSZAJJ_CORRIDOR
+    ssi_ref: KORE-NEDBANK-SETTLEMENT-ZAR-001
+    nostro_ref: NOSTRO-NED-ZAR-001
+    rail_subscription: nedbank-ledger-sync
+    status: DECLARED
+    owner_declared: true
+    bank_confirmed: false
+  - prefund_id: PREFUND-ZAR-INVESTEC-001
+    bank: Investec Bank Limited
+    bic: IVESZAJJ
+    currency: ZAR
+    corridor_vault_id: IVESZAJJ_CORRIDOR
+    ssi_ref: KORE-INV-SETTLEMENT-ZAR-001
+    nostro_ref: NOSTRO-INV-ZAR-001
+    rail_subscription: investec-ledger-sync
+    status: DECLARED
+    owner_declared: true
+    bank_confirmed: false
+  - prefund_id: PREFUND-ZAR-CAPITEC-001
+    bank: Capitec Bank Limited
+    bic: CABLZAJJ
+    currency: ZAR
+    corridor_vault_id: CAPITEC_RETAIL_CORRIDOR
+    ssi_ref: KORE-CAPITEC-RETAIL-ZAR-001
+    nostro_ref: NOSTRO-CAP-RETAIL-ZAR-001
+    rail_subscription: capitec-ledger-sync
+    status: DECLARED
+    owner_declared: true
+    bank_confirmed: false
+  - prefund_id: PREFUND-ZAR-AFRICAN-001
+    bank: African Bank Limited
+    bic: AFRCZAJJ
+    currency: ZAR
+    corridor_vault_id: AFRCZAJJ_CORRIDOR
+    ssi_ref: KORE-AFRICAN-BANK-SETTLEMENT-ZAR-001
+    nostro_ref: NOSTRO-AFR-ZAR-001
+    rail_subscription: african-bank-ledger-sync
+    status: DECLARED
+    owner_declared: true
+    bank_confirmed: false
+    stub_status: PENDING_ONBOARDING
+  - prefund_id: PREFUND-ZAR-TYME-001
+    bank: TymeBank Limited
+    bic: CBZAZAJJ
+    currency: ZAR
+    corridor_vault_id: CBZAZAJJ_CORRIDOR
+    ssi_ref: KORE-TYMEBANK-SETTLEMENT-ZAR-001
+    nostro_ref: NOSTRO-TYME-ZAR-001
+    rail_subscription: tymebank-ledger-sync
+    status: DECLARED
+    owner_declared: true
+    bank_confirmed: false
+  - prefund_id: PREFUND-ZAR-DISCOVERY-001
+    bank: Discovery Bank Limited
+    bic: DISCZAJJ
+    currency: ZAR
+    corridor_vault_id: DISCZAJJ_CORRIDOR
+    ssi_ref: KORE-DISCOVERY-SETTLEMENT-ZAR-001
+    nostro_ref: NOSTRO-DISC-ZAR-001
+    rail_subscription: discovery-ledger-sync
+    status: DECLARED
+    owner_declared: true
+    bank_confirmed: false
+  - prefund_id: PREFUND-ZAR-BIDVEST-001
+    bank: Bidvest Bank Limited
+    bic: BIDVZAJJ
+    currency: ZAR
+    corridor_vault_id: BIDVZAJJ_CORRIDOR
+    ssi_ref: KORE-BIDVEST-SETTLEMENT-ZAR-001
+    nostro_ref: NOSTRO-BIDVEST-ZAR-001
+    rail_subscription: bidvest-ledger-sync
+    status: DECLARED
+    owner_declared: true
+    bank_confirmed: false
