@@ -8,6 +8,7 @@ on:
       - "deploy/k8s/qsm-relay.yaml"
       - "Infrastructure/edge-nodes/helm/korenet-edge/**"
       - ".github/workflows/qsm-relay-ci.yml"
+      - "Scripts/omega_gap_matrix/**"
   push:
     branches: [main]
     paths:
@@ -16,6 +17,7 @@ on:
       - "deploy/k8s/qsm-relay.yaml"
       - "Infrastructure/edge-nodes/helm/korenet-edge/**"
       - ".github/workflows/qsm-relay-ci.yml"
+      - "Scripts/omega_gap_matrix/**"
   workflow_dispatch:
     inputs:
       sourceSha:
@@ -49,6 +51,7 @@ jobs:
             /services/qsm-relay/
             /tests/test_qsm_relay_handoff_matrix.py
             /Infrastructure/edge-nodes/helm/korenet-edge/
+            /Scripts/omega_gap_matrix/
           sparse-checkout-cone-mode: false
 
       - uses: actions/setup-python@v5
