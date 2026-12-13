@@ -3277,9 +3277,12 @@ GAPS: list[dict] = [
 
         "severity": "P3",
 
-        "state": "OPEN",
+        "state": "CLOSED",
 
-        "claim": "universal-validator-0 has been Pending for roughly 257 days on capacity grounds. "
+        "claim": "VERIFIED REMEDIATED 2026-12-13: universal-validator-0 Running 12d, bitcoin-supersonic-0 "
+        "Running 12d, zero Pending pods cluster-wide (kubectl field-selector status.phase=Pending "
+        "returned empty). Original claim was stale - intervening capacity/scheduling work resolved both "
+        "named workloads. Original text: universal-validator-0 has been Pending for roughly 257 days on capacity grounds. "
 
         "bitcoin-supersonic cannot be scheduled because its dedicated tainted node is smaller than its "
 
@@ -3287,7 +3290,9 @@ GAPS: list[dict] = [
 
         "evidence": [
 
-            "Recorded finding: go-live-infra-blockers, 'Persistent capacity-bound (Pending) workloads'"
+            "Recorded finding: go-live-infra-blockers, 'Persistent capacity-bound (Pending) workloads'",
+
+            "Live verification 2026-12-13: validators/universal-validator-0 Running 12d; bitcoin-supersonic/bitcoin-supersonic-0 Running 12d; kubectl get pods -A --field-selector=status.phase=Pending returns zero rows"
 
         ],
 
