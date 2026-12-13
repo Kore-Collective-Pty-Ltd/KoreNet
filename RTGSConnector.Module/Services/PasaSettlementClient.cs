@@ -48,12 +48,15 @@ public sealed class PasaSettlementClient : IPasaSettlementClient
         _ledger = ledger;
         _events = events;
         _log = log;
+        // No placeholder default: a guessed public URL would receive live payment
+        // instructions it cannot understand — leaking payment data and fabricating
+        // meaningless transport outcomes. Unconfigured rail access must fail closed.
         _submitEndpoint = cfg["PASA_SUBMIT_ENDPOINT"]
                        ?? Environment.GetEnvironmentVariable("PASA_SUBMIT_ENDPOINT")
-                       ?? "https://pasa.co.za/universal/pacs008";
+                       ?? "";
         _nodeDeskEndpoint = cfg["PASA_NODEDESK_ENDPOINT"]
                        ?? Environment.GetEnvironmentVariable("PASA_NODEDESK_ENDPOINT")
-                       ?? "https://pasa.co.za/universal/nodedesk";
+                       ?? "";
         _nodeDeskTimeoutSec = int.TryParse(cfg["PASA_NODEDESK_TIMEOUT_SEC"], out var t) ? t : 90;
         _nodeDeskPollMs     = int.TryParse(cfg["PASA_NODEDESK_POLL_MS"],     out var p) ? p : 2000;
         _clientId = cfg["PASA_CLIENT_ID"]
@@ -71,6 +74,12 @@ public sealed class PasaSettlementClient : IPasaSettlementClient
         // channel; downstream reconciliation resolves from it. Cancelling mid-flight
         // would strand every execution in fabricated ambiguity.
         ct = CancellationToken.None;
+
+        // Fail closed when no real rail endpoint is configured — a deterministic
+        // pre-submission non-execution (compensation path records FAILED and releases
+        // the execution gate), never a submission to a placeholder address.
+        if (string.IsNullOrWhiteSpace(_submitEndpoint))
+            throw new InvalidOperationException("PASA_SUBMIT_ENDPOINT is not configured; refusing to dispatch payment instructions to an unprovisioned rail endpoint.");
 
         // GUARD — payment-identity dedupe: UETR + instruction hash may never settle
         // twice across retries, concurrent callers, delayed callbacks or failover.
