@@ -214,7 +214,7 @@ spec:
         - name: REDIS_ENDPOINT
           value: "korenet-redis.redis.cache.windows.net:6380"
         - name: SERVICEBUS_ENDPOINT
-          value: "korenet-servicebus.servicebus.windows.net"
+          value: "korenet-sbus-alias.servicebus.windows.net"
         - name: AZURE_KEY_VAULT_URI
           value: "https://wildcardcloudcert.vault.azure.net/"
         - name: LICK_HMAC_SECRET

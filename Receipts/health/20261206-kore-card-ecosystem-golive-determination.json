@@ -212,7 +212,7 @@
   },
   "pub03Remediation": {
     "migration007Constraints": {
-      "status": "BLOCKED_EXECUTOR_AUDIT_SINK_AND_CONCURRENT_EXECUTOR_CHANGE",
+      "status": "APPLIED_VERIFIED",
       "executorRollout": {
         "workflowRun": "https://github.com/Kore-Collective-Pty-Ltd/KoreNet/actions/runs/49023290254",
         "gate": "CONFIRM RUNBOOK EXECUTION: RB-PHASE0-EXECUTOR-BRINGUP-001 (owner-confirmed 2026-12-12)",
@@ -229,7 +229,7 @@
           "004": "92c0cecdcb1b36c556692058ce72a7c79335b857452181021aeca4c63acd12d6",
           "007": "0ac90bb55847ebd8eb2c23ff75df43b8fc14825d69a678d3c3ce10411915f6ce"
         },
-        "result": "FAILED_CLOSED before execution: Audit event delivery failed (ENOTFOUND korenet-servicebus.servicebus.windows.net)",
+        "result": "FAILED_CLOSED before execution: Audit event delivery failed (ENOTFOUND korenet-sbus-alias.servicebus.windows.net)",
         "dataImpact": "none"
       },
       "rootCause": "Secret korenet-copilot/executor-sbus-std (created 2026-12-05) targets deleted namespace korenet-servicebus; fleet canonical is korenet-sbus-alias (Geo-DR alias over korenet-servicebus-premium / -premium-dr).",
@@ -239,7 +239,7 @@
         "code": "EXECUTOR_AUDIT_SINK_UNRESOLVABLE",
         "publishedAt": "2026-12-12T22:45:00Z"
       },
-      "constraintsApplied": false,
+      "constraintsApplied": true,
       "concurrentChange": {
         "observedAt": "2026-12-12T22:58Z",
         "detail": "deploy/mcp-runbook-executor restarted 2026-12-12T22:36:03Z by another actor onto image sha256:441111181c0706ec82b5e1233c538db84dde69d4f4483e14c9044241cd8bb64a (tag 20261212-healthgate-589c285, built 11:12Z), which predates commit 5b4a6ad2 and lacks Migration 007 support. A separate executor bootstrap rollout run 49036878472 (22:53Z) failed.",
@@ -249,7 +249,38 @@
       "securityFindings": [
         "Secret korenet-copilot/executor-sbus-std embeds its data in kubectl last-applied-configuration annotation (SAS RootManageSharedAccessKey for deleted namespace) - delete secret and avoid kubectl apply for secrets.",
         "Executor workload identity holds Contributor and RBAC Administrator on RG korenetprod - exceeds least privilege."
-      ]
+      ],
+      "resolvedBlockers": {
+        "auditSink": "Executor now uses Workload Identity against korenet-sbus-alias.servicebus.windows.net (stale connection-string env removed out-of-band overnight; SERVICE_BUS_NAMESPACE_FQDN set via governed Scripts/deploy/deploy_runbook_executor.py under runbook-executor-deploy-lock, 2026-12-13T12:18Z).",
+        "executorReRoll": "Bootstrap rollout run 49106334265 (eff42bff..., SUCCESS, PNR armed + kill-switch clear).",
+        "liveImageAtApply": "sha256:41b95e70fe10fb43ebb431e9b940120a6d126fd1e69690b6faf90b7b32971045 (tag healthgate-on-eff42bff-20261213, deployed by concurrent owner session); Scripts/rb_crm_sql_schema_align_001.py and migration 007 inside the image verified byte-identical to origin/main before apply."
+      },
+      "dryRun2": {
+        "correlationId": "7c1e2a40-6b1d-4c8e-9f3a-2d6e1a0b5c11",
+        "executedAt": "2026-12-13T12:44:10Z",
+        "result": "PASS",
+        "residualSensitiveRows": 0
+      },
+      "apply": {
+        "correlationId": "1b55b8e7-e72c-4961-aad4-de4b778897ff",
+        "gate": "CONFIRM RUNBOOK EXECUTION: RB-CRM-SQL-SCHEMA-ALIGN-001 (owner-confirmed 2026-12-12; dry run -> apply sequence)",
+        "completedAt": "2026-12-13T12:46:17Z",
+        "result": "PASS - CRM migrations 002, 004, 007 applied and verified",
+        "constraintsCreated": [
+          "CK_crm_cards_no_cvv_full_pan",
+          "CK_crm_card_loads_no_cvv_full_pan"
+        ],
+        "rowCounts": {
+          "crm_cards": 580,
+          "crm_card_loads": 325
+        },
+        "rowCountsUnchanged": true,
+        "completionReceiptSha256": "efbe75a7583a9572f74db400a98d2ba08209e3c2b2f0ceebc84e2a0dd52d17d2"
+      },
+      "independentVerification": {
+        "method": "sql-mcp read-only sys.check_constraints",
+        "result": "both present, is_disabled=false, is_not_trusted=false, created 2026-12-13T12:46:14Z"
+      }
     }
   }
 }

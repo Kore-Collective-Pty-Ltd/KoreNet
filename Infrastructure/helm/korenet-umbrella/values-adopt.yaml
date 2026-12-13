@@ -1513,7 +1513,7 @@ banking-module:
   - name: MessageBus__Type
     value: AzureServiceBus
   - name: MessageBus__Namespace
-    value: korenet-servicebus.servicebus.windows.net
+    value: korenet-sbus-alias.servicebus.windows.net
   - name: MessageBus__Port
     value: '5671'
   - name: DATABASE_CONNECTION_STRING
@@ -11991,7 +11991,7 @@ inspectorgadget:
   - name: Azure__KeyVault__VaultUri
     value: https://koreconfigsa.vault.azure.net/
   - name: AzureServiceBus__Namespace
-    value: korenet-servicebus.servicebus.windows.net
+    value: korenet-sbus-alias.servicebus.windows.net
   - name: AzureServiceBus__Port
     value: '5671'
   - name: Redis__ConnectionString
