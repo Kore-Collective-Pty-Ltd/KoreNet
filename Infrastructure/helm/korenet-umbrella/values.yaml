@@ -3762,6 +3762,10 @@ alie:
       - alie.korenet.cloud
       secretName: wildcardcloudcert-fullchain
 korenet-api:
+  image:
+    repository: korenetsacr.azurecr.io/korenet-api
+    tag: "20261213-healthprobe-f5d25645aeb"
+    digest: "sha256:535044d3dc151ff837af78915ed32724623dfb09c4b7590ae7f2e03876c5c3f0"
   pnrStatePersistence:
     enabled: true
     # Matches the live-provisioned PVC korenet-akskoreneet-korenet-api-pnr-state
