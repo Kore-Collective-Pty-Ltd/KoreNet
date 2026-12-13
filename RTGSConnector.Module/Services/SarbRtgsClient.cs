@@ -45,9 +45,11 @@ public sealed class SarbRtgsClient : ISarbRtgsClient
         _ledger = ledger;
         _events = events;
         _log = log;
+        // No placeholder default — unconfigured rail access fails closed rather than
+        // dispatching payment instructions to a guessed public address.
         _endpoint = cfg["SARB_RTGS_ENDPOINT"]
                  ?? Environment.GetEnvironmentVariable("SARB_RTGS_ENDPOINT")
-                 ?? "https://samos.resbank.co.za/rtgs/pacs008";
+                 ?? "";
         _clientId = cfg["SARB_RTGS_CLIENT_ID"]
                  ?? Environment.GetEnvironmentVariable("SARB_RTGS_CLIENT_ID");
     }
@@ -63,6 +65,9 @@ public sealed class SarbRtgsClient : ISarbRtgsClient
         // channel; downstream reconciliation resolves from it. Cancelling mid-flight
         // would strand every execution in fabricated ambiguity.
         ct = CancellationToken.None;
+
+        if (string.IsNullOrWhiteSpace(_endpoint))
+            throw new InvalidOperationException("SARB_RTGS_ENDPOINT is not configured; refusing to dispatch payment instructions to an unprovisioned rail endpoint.");
 
         // GUARD — payment-identity dedupe: UETR + instruction hash may never submit
         // twice across retries, concurrent callers, delayed callbacks or failover.
