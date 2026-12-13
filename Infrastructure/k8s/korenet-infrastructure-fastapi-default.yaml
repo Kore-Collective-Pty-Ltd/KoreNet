@@ -132,7 +132,7 @@ spec:
           readOnly: true
       containers:
       - name: korenet-infrastructure-fastapi
-        image: korenetsacr.azurecr.io/korenet-infrastructure-fastapi@sha256:67a11e24b3da72119223966da8b89e0af3d819470bdbae1c414bf5f6b9923da8
+        image: korenetsacr.azurecr.io/korenet/korenet-infrastructure-fastapi@sha256:baf310a478975699c6fba96d85790043bb33736808bd12f5ac8bd4a542168ba8
         imagePullPolicy: IfNotPresent
         ports:
         - containerPort: 8000
@@ -657,10 +657,6 @@ spec:
               name: omegafinal-read-token
               key: token
               optional: true
-        - name: OMEGAFINAL_SQL_SERVER
-          value: koresql0001.database.windows.net
-        - name: OMEGAFINAL_SQL_DATABASE
-          value: KoreNetLedgerDb
         - name: TRUELAYER_CLIENT_ID
           valueFrom:
             secretKeyRef:

@@ -24,6 +24,7 @@ COPY ["Common.Fabric/Common.Fabric.csproj", "Common.Fabric/"]
 COPY ["KoreNet.Common/KoreNet.Common.csproj", "KoreNet.Common/"]
 COPY ["Fabric.Data/Fabric.Data.csproj", "Fabric.Data/"]
 COPY ["RailSync.Contracts/RailSync.Contracts.csproj", "RailSync.Contracts/"]
+COPY ["KoreNet.Sentinel.Contracts/KoreNet.Sentinel.Contracts.csproj", "KoreNet.Sentinel.Contracts/"]
 COPY ["RailSync.Module/RailSync.Module.csproj", "RailSync.Module/"]
 COPY ["src/KoreNet.Messaging/KoreNet.Messaging.csproj", "src/KoreNet.Messaging/"]
 

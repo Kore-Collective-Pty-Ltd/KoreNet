@@ -51,6 +51,9 @@ class KoreNetIntegrationOrchestrator:
         """Check status of core infrastructure services"""
         logger.info("🔍 Checking infrastructure services...")
 
+        # The relational store is Azure SQL (managed, reached through the
+        # KORENET_SQL_CONNECTION_STRING env from secret korenet-secrets /
+        # sql-connection-string); it has no in-cluster Service to probe.
         services = {
             "postgresql": {"service": "korenet-postgresql", "port": 5432},
             "rabbitmq": {"service": "korenet-rabbitmq", "port": 5672},

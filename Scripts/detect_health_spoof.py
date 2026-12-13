@@ -48,6 +48,9 @@ SPOOF_B64_PREFIXES = (
     "dXNlIElPOjpTb2NrZXQ",  # "use IO::Socket"
 )
 FABRICATED_STATUS_LINE = "HTTP/1.1 200 OK"
+# responders have been observed emitting "HTTP/1.1 200" with no reason phrase,
+# "HTTP/1.0 200", or CRLF line endings — match the status code, not the phrase
+_FAKE_200_LINE = re.compile(r"HTTP/1\.[01]\s+200(?!\d)", re.IGNORECASE)
 # a responder is only a responder if it also binds/listens on a socket
 SOCKET_TOKENS = ("socket", "IO::Socket", "nc -l", "nc -lk", "bind(", "listen(", "SO_REUSEADDR")
 
@@ -96,7 +99,7 @@ def candidate_manifests(root: Path) -> list[str]:
     """
     pathspec = [f"*{suffix}" for suffix in MANIFEST_SUFFIXES]
     markers: list[str] = []
-    for marker in (*SPOOF_B64_PREFIXES, FABRICATED_STATUS_LINE):
+    for marker in (*SPOOF_B64_PREFIXES, "HTTP/1.1 200", "HTTP/1.0 200"):
         markers += ["-e", marker]
     result = subprocess.run(
         ["git", "grep", "-l", "-I", "-F", *markers, "--", *pathspec],
@@ -217,7 +220,8 @@ def scan_manifest(relative_path: str, text: str) -> list[Finding]:
                 )
         candidates = [region, *_decoded_blobs(region)]
         for candidate in candidates:
-            if FABRICATED_STATUS_LINE not in candidate:
+            match = _FAKE_200_LINE.search(candidate)
+            if not match:
                 continue
             if not any(token in candidate for token in SOCKET_TOKENS):
                 continue
@@ -226,8 +230,8 @@ def scan_manifest(relative_path: str, text: str) -> list[Finding]:
                     "spoof-manifest",
                     relative_path,
                     locator,
-                    "raw-socket responder emitting HTTP/1.1 200 OK",
-                    _excerpt(candidate, FABRICATED_STATUS_LINE),
+                    "raw-socket responder emitting HTTP/1.x 200",
+                    _excerpt(candidate, match.group(0)),
                 )
             )
             break

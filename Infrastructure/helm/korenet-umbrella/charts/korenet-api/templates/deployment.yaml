@@ -542,6 +542,12 @@ spec:
                   name: {{ $psCredSecret }}
                   key: {{ $psApiSecretKey }}
                   optional: {{ .Values.payshapBankCredentials.optional }}
+            {{- if .Values.payshapBankCredentials.bankBic }}
+            - name: PAYSHAP_BANK_BIC
+              value: {{ .Values.payshapBankCredentials.bankBic | quote }}
+            - name: PayShap__BankBic
+              value: {{ .Values.payshapBankCredentials.bankBic | quote }}
+            {{- else }}
             - name: PAYSHAP_BANK_BIC
               valueFrom:
                 secretKeyRef:
@@ -554,6 +560,7 @@ spec:
                   name: {{ $psCredSecret }}
                   key: {{ $psBankBicKey }}
                   optional: {{ .Values.payshapBankCredentials.optional }}
+            {{- end }}
             {{- if and .Values.payshapBankCredentials.useKeyVaultCsi .Values.payshapBankCredentials.baseUrlKey }}
             - name: PAYSHAP_API_BASE_URL
               valueFrom:

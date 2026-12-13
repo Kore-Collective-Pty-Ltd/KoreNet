@@ -1,0 +1,86 @@
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  annotations:
+    kubectl.kubernetes.io/last-applied-configuration: |
+      {"apiVersion":"networking.k8s.io/v1","kind":"Ingress","metadata":{"annotations":{"kubernetes.io/ingress.class":"nginx","nginx.ingress.kubernetes.io/auth-tls-verify-client":"off","nginx.ingress.kubernetes.io/backend-protocol":"HTTP","nginx.ingress.kubernetes.io/enable-modsecurity":"false","nginx.ingress.kubernetes.io/force-ssl-redirect":"true","nginx.ingress.kubernetes.io/proxy-connect-timeout":"60","nginx.ingress.kubernetes.io/proxy-read-timeout":"300","nginx.ingress.kubernetes.io/proxy-send-timeout":"300","nginx.ingress.kubernetes.io/ssl-redirect":"true"},"labels":{"korenet.cloud/ingress-tier":"visibility"},"name":"korenet-api-visibility-routes","namespace":"default"},"spec":{"ingressClassName":"nginx","rules":[{"host":"api.korenet.cloud","http":{"paths":[{"backend":{"service":{"name":"korenet-korenet-api","port":{"number":8080}}},"path":"/api/v1/BankBridge","pathType":"Prefix"},{"backend":{"service":{"name":"korenet-korenet-api","port":{"number":8080}}},"path":"/api/v1/visibility","pathType":"Prefix"},{"backend":{"service":{"name":"korenet-korenet-api","port":{"number":8080}}},"path":"/api/v1/client-apps","pathType":"Prefix"},{"backend":{"service":{"name":"korenet-korenet-api","port":{"number":8080}}},"path":"/api/v1/settlements","pathType":"Prefix"},{"backend":{"service":{"name":"korenet-korenet-api","port":{"number":8080}}},"path":"/health","pathType":"Prefix"},{"backend":{"service":{"name":"korenet-korenet-api","port":{"number":8080}}},"path":"/health/live","pathType":"Prefix"},{"backend":{"service":{"name":"korenet-korenet-api","port":{"number":8080}}},"path":"/health/ready","pathType":"Prefix"}]}}],"tls":[{"hosts":["api.korenet.cloud"],"secretName":"wildcardcloudcert-fullchain"}]}}
+    kubernetes.io/ingress.class: nginx
+    nginx.ingress.kubernetes.io/auth-tls-verify-client: "off"
+    nginx.ingress.kubernetes.io/backend-protocol: HTTP
+    nginx.ingress.kubernetes.io/enable-modsecurity: "false"
+    nginx.ingress.kubernetes.io/force-ssl-redirect: "true"
+    nginx.ingress.kubernetes.io/proxy-connect-timeout: "60"
+    nginx.ingress.kubernetes.io/proxy-read-timeout: "300"
+    nginx.ingress.kubernetes.io/proxy-send-timeout: "300"
+    nginx.ingress.kubernetes.io/ssl-redirect: "true"
+  creationTimestamp: "2026-12-09T23:24:35Z"
+  generation: 1
+  labels:
+    korenet.cloud/ingress-tier: visibility
+  name: korenet-api-visibility-routes
+  namespace: default
+  resourceVersion: "1597556801"
+  uid: a5a72f28-575f-4003-a9ac-eb06e7103b92
+spec:
+  ingressClassName: nginx
+  rules:
+  - host: api.korenet.cloud
+    http:
+      paths:
+      - backend:
+          service:
+            name: korenet-korenet-api
+            port:
+              number: 8080
+        path: /api/v1/BankBridge
+        pathType: Prefix
+      - backend:
+          service:
+            name: korenet-korenet-api
+            port:
+              number: 8080
+        path: /api/v1/visibility
+        pathType: Prefix
+      - backend:
+          service:
+            name: korenet-korenet-api
+            port:
+              number: 8080
+        path: /api/v1/client-apps
+        pathType: Prefix
+      - backend:
+          service:
+            name: korenet-korenet-api
+            port:
+              number: 8080
+        path: /api/v1/settlements
+        pathType: Prefix
+      - backend:
+          service:
+            name: korenet-korenet-api
+            port:
+              number: 8080
+        path: /health
+        pathType: Prefix
+      - backend:
+          service:
+            name: korenet-korenet-api
+            port:
+              number: 8080
+        path: /health/live
+        pathType: Prefix
+      - backend:
+          service:
+            name: korenet-korenet-api
+            port:
+              number: 8080
+        path: /health/ready
+        pathType: Prefix
+  tls:
+  - hosts:
+    - api.korenet.cloud
+    secretName: wildcardcloudcert-fullchain
+status:
+  loadBalancer:
+    ingress:
+    - ip: 172.191.98.135

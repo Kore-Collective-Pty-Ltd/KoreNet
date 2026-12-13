@@ -88,7 +88,7 @@ rabbitmq:
   enabled: false
   auth:
     username: "korenet"
-    password: "korenet-prod-rabbitmq"
+    password: "REDACTED_ROTATE"
   resources:
     requests:
       memory: "512Mi"

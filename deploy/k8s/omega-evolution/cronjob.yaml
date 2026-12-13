@@ -1,0 +1,85 @@
+# Continuous evolution activation (OmegaPrime W016).
+#
+# Recomputes the OMEGA program register and the mission-registry convergence
+# verdict on a schedule, persisting artifacts to the shared RWX Azure Files
+# PVC (benjii-install-artifacts) so the measured position of OMEGAFULL /
+# OMEGAPRIME / OMEGAFINAL is always current — not a point-in-time claim.
+#
+# Each run:
+#   1. python Scripts/omega_orchestrate.py
+#        -> regenerates config/omega/program-state.v1.json,
+#           config/orchestration/workorders/WO-OMEGA-WAVE<n>-<date>.yaml and
+#           docs/omega-gap-matrix/MASTER_GLOBAL_AUDIT-<date>.md
+#   2. python Scripts/omega_convergence.py --api http://omegaprime
+#        -> reconciles the live OMEGAPRIME mission registry (W001..W016)
+#           against the three tracks; emits config/omega/convergence.v1.json
+#           and docs/omega-gap-matrix/OMEGAFINAL_CONVERGENCE-<date>.md
+#
+# Read-only posture: the scripts mutate no service, ledger, cluster or git
+# state. Writes land only on the mounted artifact PVC. An unreachable
+# registry records registryReachable=false and NOT-CONVERGED — honest,
+# fail-closed, never a silent pass.
+#
+# Image: korenetsacr.azurecr.io/omega-evolution:<tag>
+# Build: see services/omega-evolution/Dockerfile (context = repo root or a
+# staged Scripts/-only context).
+
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: omega-evolution
+  namespace: default
+  labels:
+    app: omega-evolution
+    program: omegaprime
+    wave: "W016"
+spec:
+  # Every 6 hours at :07 — off-peak, staggered from the cqo-* fleet.
+  schedule: "7 */6 * * *"
+  concurrencyPolicy: Forbid
+  successfulJobsHistoryLimit: 3
+  failedJobsHistoryLimit: 3
+  jobTemplate:
+    spec:
+      backoffLimit: 1
+      activeDeadlineSeconds: 900
+      ttlSecondsAfterFinished: 86400
+      template:
+        metadata:
+          labels:
+            app: omega-evolution
+        spec:
+          restartPolicy: Never
+          containers:
+            - name: omega-evolution
+              image: korenetsacr.azurecr.io/omega-evolution:w016-evolution-20261202
+              imagePullPolicy: IfNotPresent
+              command: ["sh", "-c"]
+              args:
+                - >-
+                  python Scripts/omega_orchestrate.py
+                  && python Scripts/omega_convergence.py --api http://omegaprime
+              resources:
+                requests:
+                  cpu: 100m
+                  memory: 256Mi
+                limits:
+                  cpu: "1"
+                  memory: 1Gi
+              volumeMounts:
+                # Program register + convergence register (shared, durable).
+                - name: artifacts
+                  mountPath: /repo/config/omega
+                  subPath: omega-program
+                # Generated wave work orders.
+                - name: artifacts
+                  mountPath: /repo/config/orchestration/workorders
+                  subPath: omega-workorders
+                # Master audit + convergence narrative artifacts.
+                - name: artifacts
+                  mountPath: /repo/docs/omega-gap-matrix
+                  subPath: omega-gap-matrix-docs
+          volumes:
+            - name: artifacts
+              persistentVolumeClaim:
+                claimName: benjii-install-artifacts

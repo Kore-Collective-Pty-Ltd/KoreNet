@@ -29,7 +29,7 @@
     "runtimeConnectivityVerified": false,
     "live": false,
     "blockedReasons": [
-      "NO_PAIRING_MANIFEST_ON_DISK",
+      "PAIRING_MANIFEST_HAS_NO_BANK_SIGNATURE",
       "BANK_RUNTIME_CONNECTIVITY_NOT_VERIFIED"
     ],
     "agentNode": "mercantile-agent-node"
@@ -49,7 +49,13 @@
       "registryEvidenceLabel": "signed-manifest"
     },
     "pairingManifest": {
-      "present": false
+      "present": true,
+      "ref": "config/usettl/pairing-manifests/mercantile.json",
+      "pairingId": "BAP-LISAZAJJ-KORE-ZA-001",
+      "issuedAt": "2026-11-15T00:00:00Z",
+      "expiresAt": "2027-11-15T00:00:00Z",
+      "bankSignaturePresent": false,
+      "bankSignatureVerification": "ABSENT"
     },
     "agentNodeDesk": {
       "declared": true,
@@ -66,6 +72,11 @@
       "sha256": "e94af6deda749c6e533f11c182fea6c8cfb683e927e7e427d31450e12dadbb8e",
       "kind": "usettl-member-registry",
       "pointer": "/members/48"
+    },
+    {
+      "ref": "config/usettl/pairing-manifests/mercantile.json",
+      "sha256": "f2fa208a6ab68301fdd6080d91356aeac1932b40b5f412fba92ed637f52d7d90",
+      "kind": "ksscp-pairing-manifest"
     },
     {
       "ref": "config/desired-state/cluster-sa-southafricanorth.banks.json",
@@ -90,9 +101,9 @@
     "publishState": "PUBLISHABLE",
     "topicNote": "Provisioned by infra/bicep/usettl-member-servicebus.bicep; publish receipts are recorded under artifacts/usettl/member-envelope-publish."
   },
-  "eventId": "7b63261a-1ef8-5177-a10c-731250c5a180",
-  "eventTimeUtc": "2026-11-29T13:07:38Z",
-  "correlationId": "19515f35-59be-5d33-aa7c-3fd7dedcc56d",
-  "runId": "feaaaa15-ef37-5aaf-84ee-6c146e53671a",
-  "idempotencyKey": "4cad79453f2e96df26956e70b5cd94a3ed14faf4f0c42c3b9937f1fd0f910e20"
+  "eventId": "c8128c3c-f0df-5747-8c96-ce6c27d360d6",
+  "eventTimeUtc": "2026-12-08T05:23:33Z",
+  "correlationId": "128116e7-a6da-59c6-afb0-a5ae0bdb1b1f",
+  "runId": "a7341bcc-fb69-58aa-b475-85d96c427ef1",
+  "idempotencyKey": "30b506fcfd1d9de984af1111ea173d8ea51fd4a28f7d477c03c67720450c122b"
 }
