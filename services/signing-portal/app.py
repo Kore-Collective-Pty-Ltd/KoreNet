@@ -48,16 +48,16 @@ _shared = os.path.join(os.path.dirname(__file__), "..", "shared")
 if _shared not in sys.path:
     sys.path.insert(0, _shared)
 
-import signing_mcp  # noqa: E402
+from korenet_auth import register_auth  # noqa: E402
+
 import quorum_sign  # noqa: E402
+import signing_mcp  # noqa: E402
 from signing_store import (  # noqa: E402
     EnvelopeStore,
     StoreError,
     payload_digest,
     signature_digest,
 )
-
-from korenet_auth import register_auth  # noqa: E402
 
 logging.basicConfig(
     format="%(asctime)s %(levelname)s %(message)s",
@@ -147,7 +147,10 @@ def _quorum_context(env: dict, user: dict) -> Optional[dict]:
         payload_obj = json.loads(env.get("payload") or "{}")
     except (ValueError, TypeError):
         return None
-    if not isinstance(payload_obj, dict) or payload_obj.get("kind") != "QUORUM_REQUEST_PROJECTION":
+    if (
+        not isinstance(payload_obj, dict)
+        or payload_obj.get("kind") != "QUORUM_REQUEST_PROJECTION"
+    ):
         return None
     request_doc = payload_obj.get("request") or {}
     request_id = request_doc.get("requestId") or ""
@@ -155,10 +158,7 @@ def _quorum_context(env: dict, user: dict) -> Optional[dict]:
         return None
 
     signer_id = quorum_sign.EMAIL_TO_SIGNER.get(user["email"])
-    authorized = {
-        s.get("signerId")
-        for s in request_doc.get("authorizedSigners", [])
-    }
+    authorized = {s.get("signerId") for s in request_doc.get("authorizedSigners", [])}
     registry = quorum_sign.registry_read(request_id)
     portal_voted = {s.get("signerId") for s in registry.get("signatures", [])}
     # Merge signatures already committed in the request file itself.
@@ -203,9 +203,7 @@ def _quorum_context(env: dict, user: dict) -> Optional[dict]:
         "mySignature": latest,
         "signerRows": signer_rows,
         "canVote": bool(
-            signer_id
-            and signer_id in authorized
-            and signer_id not in voted
+            signer_id and signer_id in authorized and signer_id not in voted
         ),
     }
 
@@ -696,9 +694,13 @@ def dashboard():
     all_envs = STORE.list_envelopes()
     observed = [e for e in all_envs if _legal_observer(e, user["email"])]
     done = [
-        e for e in all_envs if e.get("status") == "completed"
-        and (e["createdBy"]["email"] == user["email"]
-             or any(s["email"] == user["email"] for s in e["signers"]))
+        e
+        for e in all_envs
+        if e.get("status") == "completed"
+        and (
+            e["createdBy"]["email"] == user["email"]
+            or any(s["email"] == user["email"] for s in e["signers"])
+        )
     ][:10]
     return _page(
         "Dashboard",
@@ -773,8 +775,10 @@ def envelope_detail(envelope_id: str):
     if env is None:
         abort(404)
     is_creator = (env.get("createdBy") or {}).get("email", "").lower() == user["email"]
-    is_party = is_creator or _legal_observer(env, user["email"]) or any(
-        s["email"].lower() == user["email"] for s in env.get("signers", [])
+    is_party = (
+        is_creator
+        or _legal_observer(env, user["email"])
+        or any(s["email"].lower() == user["email"] for s in env.get("signers", []))
     )
     if not is_party:
         abort(403)
@@ -792,7 +796,9 @@ def envelope_detail(envelope_id: str):
         chain=chain,
         quorum=quorum,
         can_sign=env.get("status") == "sent" and _is_signer_pending(env, user["email"]),
-        review_auth_ok=bool(user["auth_method"] == "m365" and user["tenant"] and user["sub"]),
+        review_auth_ok=bool(
+            user["auth_method"] == "m365" and user["tenant"] and user["sub"]
+        ),
         is_creator=is_creator,
     )
 
@@ -822,7 +828,9 @@ def quorum_sign_envelope(envelope_id: str):
         request_doc = payload_obj["request"]
         signature = quorum_sign.sign_quorum_request(request_doc, quorum["mySignerId"])
     except quorum_sign.QuorumSignError as exc:
-        log.warning("quorum sign failed env=%s signer=%s: %s", envelope_id, user["email"], exc)
+        log.warning(
+            "quorum sign failed env=%s signer=%s: %s", envelope_id, user["email"], exc
+        )
         flash(f"Quorum signing failed (fail-closed): {exc}", "err")
         return redirect(url_for("envelope_detail", envelope_id=envelope_id))
     except Exception as exc:  # noqa: BLE001
@@ -868,7 +876,11 @@ def quorum_sign_envelope(envelope_id: str):
     flash(
         f"Quorum signature cast as {quorum['mySignerId']} "
         f"(signatureB64 recorded in portal registry). "
-        + ("QUORUM REACHED in portal registry." if obtained else "Waiting on remaining signers."),
+        + (
+            "QUORUM REACHED in portal registry."
+            if obtained
+            else "Waiting on remaining signers."
+        ),
         "ok",
     )
     return redirect(url_for("envelope_detail", envelope_id=envelope_id))
@@ -930,8 +942,14 @@ def sign_envelope(envelope_id: str):
     if env.get("treasuryReview"):
         signed = sum(s["status"] == "signed" for s in env["signers"])
         remaining = env["treasuryReview"]["required"] - signed
-        flash(f"Review recorded. {remaining} more required." if remaining else
-              "Treasury portal review complete. Escrow sign-off is separate.", "ok")
+        flash(
+            (
+                f"Review recorded. {remaining} more required."
+                if remaining
+                else "Treasury portal review complete. Escrow sign-off is separate."
+            ),
+            "ok",
+        )
     elif env["status"] == "completed":
         flash("Envelope fully signed — all signatures collected.", "ok")
     else:
@@ -1002,9 +1020,11 @@ def api_envelope(envelope_id: str):
     env = STORE.get(envelope_id)
     if env is None:
         abort(404)
-    is_party = _legal_observer(env, user["email"]) or (env.get("createdBy") or {}).get("email", "").lower() == user[
-        "email"
-    ] or any(s["email"].lower() == user["email"] for s in env.get("signers", []))
+    is_party = (
+        _legal_observer(env, user["email"])
+        or (env.get("createdBy") or {}).get("email", "").lower() == user["email"]
+        or any(s["email"].lower() == user["email"] for s in env.get("signers", []))
+    )
     if not is_party:
         abort(403)
     return jsonify(env)
