@@ -305,7 +305,7 @@ namespace KoreNet.API.Services
             try
             {
                 var keyVaultUrl = "https://koreconfigsa.vault.azure.net/";
-                var credential = global::Common.Fabric.Security.AzureCredentialFactory.Create();
+                var credential = new DefaultAzureCredential();
                 var client = new SecretClient(new Uri(keyVaultUrl), credential);
 
                 // Fetch Barclays Bank account details from Azure Key Vault

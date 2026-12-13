@@ -8,6 +8,8 @@
     "region": "EU",
     "primary_currency": "EUR",
     "azure_region": "westeurope",
+    "pg_database_name": "bank_ingbnl2a",
+    "pg_role_name": "r_bank_ingbnl2a",
     "kv_key_name": "bank-ingbnl2a-signing-key",
     "k8s_namespace": "bank-ingbnl2a",
     "corridors": [
@@ -29,12 +31,14 @@
   "RABONL2U": {
     "index": 1,
     "institution_id": "RABONL2U",
-    "institution_name": "Co\u00c3\u00b6peratieve Rabobank U.A.",
+    "institution_name": "Coöperatieve Rabobank U.A.",
     "swift_bic": "RABONL2U",
     "country": "NL",
     "region": "EU",
     "primary_currency": "EUR",
     "azure_region": "westeurope",
+    "pg_database_name": "bank_rabonl2u",
+    "pg_role_name": "r_bank_rabonl2u",
     "kv_key_name": "bank-rabonl2u-signing-key",
     "k8s_namespace": "bank-rabonl2u",
     "corridors": [
@@ -62,6 +66,8 @@
     "region": "EU",
     "primary_currency": "EUR",
     "azure_region": "westeurope",
+    "pg_database_name": "bank_abnanl2a",
+    "pg_role_name": "r_bank_abnanl2a",
     "kv_key_name": "bank-abnanl2a-signing-key",
     "k8s_namespace": "bank-abnanl2a",
     "corridors": [
@@ -89,6 +95,8 @@
     "region": "EU",
     "primary_currency": "EUR",
     "azure_region": "westeurope",
+    "pg_database_name": "bank_snsbnl2a",
+    "pg_role_name": "r_bank_snsbnl2a",
     "kv_key_name": "bank-snsbnl2a-signing-key",
     "k8s_namespace": "bank-snsbnl2a",
     "corridors": [
@@ -116,6 +124,8 @@
     "region": "EU",
     "primary_currency": "EUR",
     "azure_region": "westeurope",
+    "pg_database_name": "bank_trionl2u",
+    "pg_role_name": "r_bank_trionl2u",
     "kv_key_name": "bank-trionl2u-signing-key",
     "k8s_namespace": "bank-trionl2u",
     "corridors": [
@@ -143,6 +153,8 @@
     "region": "EU",
     "primary_currency": "EUR",
     "azure_region": "westeurope",
+    "pg_database_name": "bank_bunqnl2a",
+    "pg_role_name": "r_bank_bunqnl2a",
     "kv_key_name": "bank-bunqnl2a-signing-key",
     "k8s_namespace": "bank-bunqnl2a",
     "corridors": [
@@ -170,6 +182,8 @@
     "region": "EU",
     "primary_currency": "EUR",
     "azure_region": "westeurope",
+    "pg_database_name": "bank_fvlbnl22",
+    "pg_role_name": "r_bank_fvlbnl22",
     "kv_key_name": "bank-fvlbnl22-signing-key",
     "k8s_namespace": "bank-fvlbnl22",
     "corridors": [
@@ -197,6 +211,8 @@
     "region": "EU",
     "primary_currency": "EUR",
     "azure_region": "westeurope",
+    "pg_database_name": "bank_bnghnl2g",
+    "pg_role_name": "r_bank_bnghnl2g",
     "kv_key_name": "bank-bnghnl2g-signing-key",
     "k8s_namespace": "bank-bnghnl2g",
     "corridors": [
@@ -222,6 +238,8 @@
     "region": "EU",
     "primary_currency": "EUR",
     "azure_region": "westeurope",
+    "pg_database_name": "bank_nwabnl2g",
+    "pg_role_name": "r_bank_nwabnl2g",
     "kv_key_name": "bank-nwabnl2g-signing-key",
     "k8s_namespace": "bank-nwabnl2g",
     "corridors": [
@@ -247,6 +265,8 @@
     "region": "EU",
     "primary_currency": "EUR",
     "azure_region": "westeurope",
+    "pg_database_name": "bank_flornl2a",
+    "pg_role_name": "r_bank_flornl2a",
     "kv_key_name": "bank-flornl2a-signing-key",
     "k8s_namespace": "bank-flornl2a",
     "corridors": [

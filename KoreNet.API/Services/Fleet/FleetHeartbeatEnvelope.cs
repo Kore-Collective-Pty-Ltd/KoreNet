@@ -24,7 +24,10 @@ namespace KoreNet.API.Services.Fleet
         /// <summary>Non-empty when the producer declares the heartbeat synthetic
         /// (e.g. <c>roster-sweep</c>) — emitted on the agent's behalf, never
         /// self-reported liveness.</summary>
-        string? Synthetic);
+        string? Synthetic,
+        string? LickAgent,
+        string? LickTimestamp,
+        string? LickSignature);
 
     /// <summary>
     /// Pure parser for heartbeat envelopes.  No I/O, no DI — safe to unit-test
@@ -70,6 +73,9 @@ namespace KoreNet.API.Services.Fleet
             var eventsProcessed = ReadNullableInt(root, "eventsProcessed", "EventsProcessed");
             var reportedAt    = ReadDateTime(root, "reportedAt", "ReportedAt", "timestamp", "Timestamp", "lastHeartbeat");
             var synthetic     = ReadString(root, "synthetic", "Synthetic", "heartbeatMode");
+            var lickAgent     = ReadString(root, "lickAgent", "lick_agent", "x-lick-agent");
+            var lickTs        = ReadString(root, "lickTs", "lick_ts", "x-lick-ts");
+            var lickSig       = ReadString(root, "lickSig", "lick_sig", "x-lick-sig");
 
             return new FleetHeartbeatEnvelope(
                 AgentId: agentId!,
@@ -79,7 +85,10 @@ namespace KoreNet.API.Services.Fleet
                 EventsProcessed: eventsProcessed,
                 ReportedAt: reportedAt,
                 CorrelationId: string.IsNullOrWhiteSpace(correlationId) ? null : correlationId,
-                Synthetic: string.IsNullOrWhiteSpace(synthetic) ? null : synthetic);
+                Synthetic: string.IsNullOrWhiteSpace(synthetic) ? null : synthetic,
+                LickAgent: string.IsNullOrWhiteSpace(lickAgent) ? null : lickAgent,
+                LickTimestamp: string.IsNullOrWhiteSpace(lickTs) ? null : lickTs,
+                LickSignature: string.IsNullOrWhiteSpace(lickSig) ? null : lickSig);
         }
 
         private static string? ReadString(JsonElement root, params string[] names)

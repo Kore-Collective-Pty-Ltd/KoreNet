@@ -167,19 +167,19 @@
   "ubs": {
     "tenantVaultId": "ubs",
     "accounts": {
-      "230012XXX6701": {
-        "vaultId": "ubs-ACC-230012XXX6701",
-        "accountName": "UBS Group AG Treasury 230012XXX6701",
+      "2300123456701": {
+        "vaultId": "ubs-ACC-2300123456701",
+        "accountName": "UBS Group AG Treasury 2300123456701",
         "accountType": "TREASURY"
       },
-      "230012XXX670101": {
-        "vaultId": "ubs-ACC-230012XXX670101",
-        "accountName": "UBS Group AG Settlement 230012XXX670101",
+      "230012345670101": {
+        "vaultId": "ubs-ACC-230012345670101",
+        "accountName": "UBS Group AG Settlement 230012345670101",
         "accountType": "NOSTRO"
       },
-      "230012XXX670102": {
-        "vaultId": "ubs-ACC-230012XXX670102",
-        "accountName": "UBS Group AG Operating 230012XXX670102",
+      "230012345670102": {
+        "vaultId": "ubs-ACC-230012345670102",
+        "accountName": "UBS Group AG Operating 230012345670102",
         "accountType": "OPERATING"
       }
     }
@@ -377,7 +377,7 @@
         "accountName": "Kore Chain (Pty) Ltd",
         "accountType": "PLATINUM BUSINESS ACCOUNT"
       },
-      "6250012345": {
+      "62890547123": {
         "vaultId": "OMEGA777-NOSTRO-FIRNZAJJ-ZAR",
         "accountName": "FNB ZAR Nostro (Omega777)",
         "accountType": "NOSTRO"
@@ -421,27 +421,6 @@
         "vaultId": "FIRNZAJJ-TENANT-ACC-KORE-FUNDING-EUR",
         "accountName": "KoreNet Settlement Funding EUR",
         "accountType": "TREASURY"
-      }
-    },
-    "vaultLinkages": {
-      "OMEGA777-NOSTRO-FIRNZAJJ-ZAR": {
-        "linkageSemantics": "EVIDENCE_UNITY_ONLY",
-        "metadataOnly": true,
-        "postingRouteAuthority": "accounts[accountRef].vaultId",
-        "linkedAccounts": [
-          {
-            "accountRef": "6250012345",
-            "linkageRole": "PRIMARY_NOSTRO",
-            "pairingId": "PAIR-OMG777-FNB-NOSTRO-001",
-            "postingRouteVaultId": "OMEGA777-NOSTRO-FIRNZAJJ-ZAR"
-          },
-          {
-            "accountRef": "62792142095",
-            "linkageRole": "TREASURY_EVIDENCE",
-            "pairingId": "PAIR-OMG777-FNB-TREASURY-001",
-            "postingRouteVaultId": "FIRNZAJJ-TENANT-ACC-62792142095"
-          }
-        ]
       }
     }
   },
@@ -798,8 +777,8 @@
         "accountName": "Media Law Group IOLTA",
         "accountType": "CUSTOMER"
       },
-      "488134XXXXXX0985": {
-        "vaultId": "BOFAUS3N-TENANT-ACC-488134XXXXXX0985",
+      "4881349780280985": {
+        "vaultId": "BOFAUS3N-TENANT-ACC-4881349780280985",
         "accountName": "Bank of America USD Settlement Account (KoreNet)",
         "accountType": "OPERATING"
       },
@@ -1008,9 +987,9 @@
         "accountName": "Zuercher Kantonalbank Treasury 700012345678",
         "accountType": "TREASURY"
       },
-      "700012XXXX7801": {
-        "vaultId": "ZKBKCHZZ-TENANT-ACC-700012XXXX7801",
-        "accountName": "Zuercher Kantonalbank Settlement 700012XXXX7801",
+      "70001234567801": {
+        "vaultId": "ZKBKCHZZ-TENANT-ACC-70001234567801",
+        "accountName": "Zuercher Kantonalbank Settlement 70001234567801",
         "accountType": "NOSTRO"
       },
       "70001234567802": {

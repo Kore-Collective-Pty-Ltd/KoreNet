@@ -1,37 +1,50 @@
-import os
-import sys
+import os, asyncio, asyncpg, urllib.parse as up
 
-sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "Scripts"))
-from _sql_env import connect  # noqa: E402
+raw = (
+    os.environ.get("KORENET_CRM_PG_CONNECTION_STRING")
+    or os.environ.get("CRM_PG_CONNECTION_STRING")
+    or os.environ.get("KORENET_PG_CONNECTION_STRING")
+    or ""
+)
 
-# Azure SQL (crm schema): one database carries every schema, so no per-db URL rewrite
-# is needed. KORENET_CRM_SQL_CONNECTION_STRING else the shared _sql_env resolution.
-raw = os.environ.get("KORENET_CRM_SQL_CONNECTION_STRING", "").strip()
+
+def to_url(r):
+    r = r.strip()
+    if r.startswith("postgres://") or r.startswith("postgresql://"):
+        # force db name korenet_crm
+        base = r.split("?")[0]
+        parts = base.rsplit("/", 1)
+        return parts[0] + "/korenet_crm"
+    d = {}
+    for part in r.split(";"):
+        if "=" in part:
+            k, val = part.split("=", 1)
+            d[k.strip().lower()] = val.strip()
+    user = d.get("username") or d.get("user") or d.get("uid")
+    pw = d.get("password") or d.get("pwd")
+    host = d.get("host") or d.get("server")
+    port = d.get("port", "5432")
+    return "postgresql://%s:REDACTED_ROTATE@%s:%s/korenet_crm" % (up.quote(user), up.quote(pw), host, port)
 
 
-def main():
-    try:
-        c = connect(raw or None, timeout=12)
-    except RuntimeError as e:
-        print("no CRM connection string env found:", str(e)[:160])
+async def main():
+    if not raw:
+        print("no CRM connection string env found")
         return
-    except Exception as e:
-        print("err:", str(e)[:160])
-        return
     try:
-        db = c.fetchval("SELECT DB_NAME()")
+        c = await asyncpg.connect(to_url(raw), timeout=12, ssl="require")
+        db = await c.fetchval("SELECT current_database()")
         print("connected db:", db)
         for t in ("crm_cases", "crm_case_events", "crm_contacts"):
-            reg = c.fetchval("SELECT OBJECT_ID($1, 'U')", "crm." + t)
+            reg = await c.fetchval("SELECT to_regclass('public." + t + "')")
             print(t, "->", "EXISTS" if reg else "MISSING")
         try:
-            print("crm_cases rows:", c.fetchval("SELECT COUNT(*) FROM crm.crm_cases"))
+            print("crm_cases rows:", await c.fetchval("SELECT COUNT(*) FROM crm_cases"))
         except Exception as e:
             print("count err:", str(e)[:80])
+        await c.close()
     except Exception as e:
         print("err:", str(e)[:160])
-    finally:
-        c.close()
 
 
-main()
+asyncio.run(main())

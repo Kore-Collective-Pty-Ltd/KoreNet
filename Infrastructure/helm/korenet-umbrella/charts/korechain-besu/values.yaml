@@ -87,11 +87,6 @@ p2p:
   hostAllowlist: ["*"]
   # Boot nodes (enodes). Populate after first signer is up.
   bootnodes: []
-  # Static peers (enodes) for federation peering - codified from manual in-cluster config 2026-11-30.
-  staticNodes:
-    - "enode://1ba108b62a6284173bb2c03f536c218cbb6357aef1da8edc602e72dd06072ae329c9fe258dc280b7a50effb0f8c72759ef91a442cfb75583b338ec2621a6910c@10.0.200.10:30303"
-    - "enode://91193f9579d7920544efcd37abb679049284c543b40304c80b5884e231b3c850f90b11820c99f61d2c3c6f4df34ff05013fea70411ca747a7590903bff451bca@10.0.200.11:30303"
-    - "enode://8b0fe99c2beb9820465aeba56ee6300ba48a490c6c7a77f5c47e4ece56c1476b579542fbaa18d45478180ec9a886f2edfccc4d5f0118242703fd1b506c294d3c@10.0.200.12:30303"
 
 # Key Vault integration (Azure Key Vault CSI driver) ----------------------------------
 keyVault:
@@ -177,7 +172,7 @@ resources:
     cpu: 100m
     memory: 2Gi
   limits:
-    cpu: "8"
+    cpu: 8
     memory: 16Gi
 
 nodeSelector:

@@ -1,0 +1,71 @@
+# Omniversal Bridge Container - "Stargate"
+# Simultaneous multi-chain bridging between ANY blockchain networks
+# Supports: Bitcoin, Ethereum, BSC, Polygon, Tron, Avalanche, Arbitrum, KoreChain
+FROM ubuntu:22.04
+
+ENV DEBIAN_FRONTEND=noninteractive
+
+# Install base dependencies
+RUN apt-get update && apt-get install -y \
+    wget \
+    curl \
+    ca-certificates \
+    gnupg \
+    jq \
+    python3 \
+    python3-pip \
+    redis-tools \
+    postgresql-client \
+    && rm -rf /var/lib/apt/lists/*
+
+# Install Python blockchain and bridge libraries
+RUN pip3 install \
+    web3==6.11.3 \
+    bitcoinlib==0.6.14 \
+    tronpy==0.4.0 \
+    eth-account==0.10.0 \
+    requests==2.31.0 \
+    fastapi==0.104.1 \
+    uvicorn==0.24.0 \
+    pydantic==2.5.0 \
+    redis==5.0.1 \
+    asyncio==3.4.3 \
+    aiohttp==3.9.1 \
+    psycopg2-binary==2.9.9
+
+# Create bridge user
+RUN useradd -r -m -s /bin/bash bridge
+
+# Create directories
+RUN mkdir -p \
+    /etc/bridge \
+    /var/lib/bridge/state \
+    /var/log/bridge \
+    && chown -R bridge:bridge /etc/bridge /var/lib/bridge /var/log/bridge
+
+# Copy bridge files
+COPY omniversal-bridge-config.yaml /etc/bridge/config.yaml
+COPY omniversal-bridge-router.py /usr/local/bin/bridge-router.py
+COPY omniversal-bridge-entrypoint.sh /usr/local/bin/entrypoint.sh
+
+RUN chmod +x /usr/local/bin/entrypoint.sh /usr/local/bin/bridge-router.py
+
+# Expose ports
+# Bridge API: 8082
+# Metrics: 9092
+# WebSocket: 8083
+EXPOSE 8082 8083 9092
+
+# Set working directory
+WORKDIR /etc/bridge
+
+# Switch to bridge user
+USER bridge
+
+# Health check
+HEALTHCHECK --interval=30s --timeout=10s --start-period=120s --retries=3 \
+    CMD curl -f http://localhost:8082/health || exit 1
+
+# Start omniversal bridge
+ENTRYPOINT ["/usr/local/bin/entrypoint.sh"]
+CMD ["start"]

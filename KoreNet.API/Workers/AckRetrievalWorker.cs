@@ -165,39 +165,8 @@ public sealed class AckRetrievalWorker : BackgroundService
                     continue;
                 }
 
-                // Same-bank book transfers never appear on SWIFT gpi: both legs
-                // book inside one institution, so no network message exists to
-                // retrieve. Per the owner-approved rule (2026-12-06) their
-                // confirmation is the internal ledger posting, evaluated by the
-                // reconciler — burn no external retrieval budget here.
-                var senderBic = txn.SenderBic?.Trim().ToUpperInvariant();
-                var beneficiaryBic = txn.BeneficiaryBic?.Trim().ToUpperInvariant();
-                if (!string.IsNullOrEmpty(senderBic) && senderBic == beneficiaryBic)
-                {
-                    continue;
-                }
-
-                // 2) Durable, bounded retry state in row metadata. Exhaustion is
-                // only meaningful when the rail was genuinely asked and did not
-                // answer. In the defective era attempts were burned without the
-                // tracker ever being reached, so an exhausted row with no recorded
-                // rail status was never genuinely investigated: void the state
-                // exactly once and re-open retrieval with a fresh budget.
+                // 2) Durable, bounded retry state in row metadata.
                 var retrieval = ReadRetrievalState(txn.Metadata);
-                if (retrieval.Exhausted &&
-                    retrieval.LastGpiStatus is null &&
-                    retrieval.ReopenedCount == 0)
-                {
-                    retrieval.Exhausted = false;
-                    retrieval.Attempts = 0;
-                    retrieval.LastError = null;
-                    retrieval.ReopenedCount++;
-                    WriteRetrievalState(txn, retrieval);
-                    await db.SaveChangesAsync(ct);
-                    _logger.LogWarning(
-                        "Re-opening ack retrieval for uetr={Uetr}: prior exhaustion recorded no rail status, so the payment was never genuinely investigated",
-                        txn.Uetr);
-                }
                 if (retrieval.Exhausted || retrieval.Attempts >= maxAttempts)
                 {
                     if (!retrieval.Exhausted)
@@ -219,13 +188,10 @@ public sealed class AckRetrievalWorker : BackgroundService
                     continue;
                 }
 
-                // 3) Active retrieval: ask the rail what it knows. The attempt
-                // budget is consumed only when the tracker was genuinely asked —
-                // a configuration outage (missing key, unreachable tracker) must
-                // not burn retries, because exhaustion caused by our own wiring
-                // defect would permanently abandon payments the rail may have
-                // already answered.
+                // 3) Active retrieval: ask the rail what it knows.
                 attempted++;
+                retrieval.Attempts++;
+                retrieval.LastAttemptAtUtc = DateTime.UtcNow;
 
                 GpiStatusProbe? probe = null;
                 if (!gpiUnavailable)
@@ -233,8 +199,6 @@ public sealed class AckRetrievalWorker : BackgroundService
                     try
                     {
                         var info = await gpi.TrackPaymentAsync(txn.Uetr!);
-                        retrieval.Attempts++;
-                        retrieval.LastAttemptAtUtc = DateTime.UtcNow;
                         if (info is not null && !string.IsNullOrWhiteSpace(info.Status))
                         {
                             probe = new GpiStatusProbe(
@@ -368,8 +332,6 @@ public sealed class AckRetrievalWorker : BackgroundService
                         ? e.GetString() : null,
                     Exhausted = el.TryGetProperty("exhausted", out var x)
                         && x.ValueKind is JsonValueKind.True,
-                    ReopenedCount = el.TryGetProperty("reopenedCount", out var r)
-                        ? r.GetInt32() : 0,
                 };
             }
         }
@@ -401,7 +363,6 @@ public sealed class AckRetrievalWorker : BackgroundService
             lastPcfAccepted = state.LastPcfAccepted,
             lastError = state.LastError,
             exhausted = state.Exhausted,
-            reopenedCount = state.ReopenedCount,
         });
 
         txn.Metadata = JsonSerializer.Serialize(merged);
@@ -435,6 +396,5 @@ public sealed class AckRetrievalWorker : BackgroundService
         public bool LastPcfAccepted { get; set; }
         public string? LastError { get; set; }
         public bool Exhausted { get; set; }
-        public int ReopenedCount { get; set; }
     }
 }

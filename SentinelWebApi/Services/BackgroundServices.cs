@@ -1,4 +1,3 @@
-using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
 using Sentinel.Core.Services;
@@ -11,28 +10,19 @@ public class SniffSniffBackgroundScanner : BackgroundService
     private readonly ISniffSniffDetector _detector;
     private readonly ILogger<SniffSniffBackgroundScanner> _logger;
     private readonly IServiceProvider _serviceProvider;
-    private readonly bool _enabled;
 
     public SniffSniffBackgroundScanner(
         ISniffSniffDetector detector,
         ILogger<SniffSniffBackgroundScanner> logger,
-        IServiceProvider serviceProvider,
-        IConfiguration configuration)
+        IServiceProvider serviceProvider)
     {
         _detector = detector;
         _logger = logger;
         _serviceProvider = serviceProvider;
-        _enabled = configuration.GetValue<bool?>("Sentinel:SniffSniffBackgroundScanEnabled") ?? true;
     }
 
     protected override async Task ExecuteAsync(CancellationToken stoppingToken)
     {
-        if (!_enabled)
-        {
-            _logger.LogWarning("SniffSniff background scanner disabled because no deployed scan-telemetry contract is verified");
-            return;
-        }
-
         _logger.LogInformation("SniffSniff background scanner started");
 
         while (!stoppingToken.IsCancellationRequested)

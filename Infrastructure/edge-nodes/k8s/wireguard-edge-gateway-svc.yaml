@@ -1,19 +1,30 @@
-# Declarative source for the WireGuard UDP edge gateway Service. Mirrors the
-# applied spec (kubectl.kubernetes.io/last-applied-configuration); cluster-
-# assigned fields (clusterIP, nodePort, status, finalizers) are omitted.
 apiVersion: v1
 kind: Service
 metadata:
+  annotations:
+    kubectl.kubernetes.io/last-applied-configuration: |
+      {"apiVersion":"v1","kind":"Service","metadata":{"annotations":{"service.beta.kubernetes.io/azure-load-balancer-internal":"false"},"name":"wireguard-edge-gateway-udp","namespace":"bank-sbzazajj"},"spec":{"ports":[{"name":"wireguard","port":51820,"protocol":"UDP","targetPort":51820}],"selector":{"app":"wireguard-edge-gateway"},"type":"LoadBalancer"}}
+    service.beta.kubernetes.io/azure-load-balancer-internal: "false"
+  finalizers:
+  - service.kubernetes.io/load-balancer-cleanup
   name: wireguard-edge-gateway-udp
   namespace: bank-sbzazajj
-  annotations:
-    service.beta.kubernetes.io/azure-load-balancer-internal: "false"
 spec:
-  type: LoadBalancer
+  allocateLoadBalancerNodePorts: true
+  - 10.0.24.205
+  externalTrafficPolicy: Cluster
+  - IPv4
+  ports:
+  - name: wireguard
+    nodePort: 32222
+    port: 51820
+    protocol: UDP
+    targetPort: 51820
   selector:
     app: wireguard-edge-gateway
-  ports:
-    - name: wireguard
-      port: 51820
-      protocol: UDP
-      targetPort: 51820
+  type: LoadBalancer
+status:
+  loadBalancer:
+    ingress:
+    - ip: 20.87.241.0
+      ipMode: VIP

@@ -35,11 +35,7 @@ spec:
             - name: http
               containerPort: {{ $mod.port | default 8080 }}
           env:
-            {{- range $item := $.Values.productionEnv }}
-            {{- if not (has $item.name ($mod.dropEnv | default (list))) }}
-            {{- toYaml (list $item) | nindent 12 }}
-            {{- end }}
-            {{- end }}
+            {{- toYaml $.Values.productionEnv | nindent 12 }}
             - name: SERVICEBUS_CONNECTION_STRING
               valueFrom:
                 secretKeyRef:
@@ -82,7 +78,7 @@ spec:
             - name: MessageBus__Type
               value: AzureServiceBus
             - name: MessageBus__Namespace
-              value: korenet-sbus-alias.servicebus.windows.net
+              value: korenet-servicebus.servicebus.windows.net
             - name: MessageBus__Port
               value: "5671"
             - name: DATABASE_CONNECTION_STRING
@@ -93,8 +89,8 @@ spec:
             - name: ConnectionStrings__FabricDb
               valueFrom:
                 secretKeyRef:
-                  name: korenet-secrets
-                  key: {{ $mod.fabricDbKey | default "database-connection-string" }}
+                  name: korenet-postgres-conn
+                  key: ConnectionStrings__FabricDb
             - name: BRYAN_DB_CONNECTION_STRING
               valueFrom:
                 secretKeyRef:

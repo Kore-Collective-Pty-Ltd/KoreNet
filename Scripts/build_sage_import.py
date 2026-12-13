@@ -6,11 +6,10 @@ blank for collection. Sage rejects rows without those, so they are the gating fi
 import csv
 import os
 import re
-import sys
+import subprocess
 from decimal import ROUND_HALF_UP, Decimal
 
-sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from _sql_env import connect as sql_connect  # noqa: E402
+import psycopg2
 
 OUT = os.path.join("artifacts", "sage_import")
 
@@ -62,13 +61,23 @@ def branch_for(bank: str, existing: str) -> str:
 
 
 def main() -> None:
-    # Azure SQL (crm schema); connection string from KORENET_SQL_CONNECTION_STRING.
-    conn = sql_connect(timeout=30)
+    cs = subprocess.run(
+        ["az", "keyvault", "secret", "show", "--vault-name", "koreconfigsa",
+         "--name", "FabricDb-ConnectionString", "--query", "value", "-o", "tsv"],
+        capture_output=True, text=True, shell=True,
+    ).stdout
+    pw = re.search(r"Password=([^;]+)", cs).group(1)
+    pg_user = re.search(r"Username=([^;]+)", cs)
+
+    conn = psycopg2.connect(
+        host="korenetprog.postgres.database.azure.com", dbname="korenet_crm",
+        user=(pg_user.group(1) if pg_user else os.environ["KORENET_PG_USER"]), password=pw, sslmode="require", connect_timeout=30,
+    )
     cur = conn.cursor()
     cur.execute(
         """SELECT employee_id, full_name, position, department, salary_usd, currency,
                   email, start_date, bank_name, branch_code, account_number
-           FROM crm.crm_payroll_employees
+           FROM public.crm_payroll_employees
            WHERE status = 'ACTIVE' ORDER BY full_name"""
     )
     rows = cur.fetchall()

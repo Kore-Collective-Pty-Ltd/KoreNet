@@ -31,49 +31,12 @@ public sealed class MessagingRailObApiGatewayService : IMessagingRailObApiGatewa
         {
             ["PASA"] = "PASA",
             ["PASA_SETTLEMENT"] = "PASA",
-            ["PASA_EFT"] = "PASA",
-            ["PASA_EFT_SAMEDAY"] = "PASA",
             ["RTGS"] = "RTGS",
             ["SARB_RTGS"] = "RTGS",
-            ["SAMOS_RTGS"] = "RTGS",
-            ["RTC"] = "RTC",
-            ["DEBICHECK"] = "DEBICHECK",
-            ["PAYSHAP"] = "PayShap",
             ["ACH"] = "ACH",
-            ["FEDWIRE"] = "Fedwire",
-            ["FEDNOW"] = "FEDNOW",
-            ["CHIPS"] = "CHIPS",
-            ["CHAPS"] = "CHAPS",
-            ["BACS"] = "BACS",
-            ["FPS"] = "FPS",
-            ["LYNX"] = "LYNX",
-            ["ACSS"] = "ACSS",
-            ["INTERAC"] = "INTERAC",
-            ["SEPA"] = "SEPA",
-            ["SEPA_SCT"] = "SEPA",
-            ["SEPA_INST"] = "SEPA_INST",
-            ["TARGET2"] = "TARGET2",
-            ["UAEFTS"] = "UAEFTS",
-            ["IPP"] = "IPP",
-            ["SWIFT"] = "SWIFT",
-            ["SWIFT_GPI"] = "SWIFT",
-            ["SWIFT_MT103"] = "SWIFT",
-            ["SWIFT_PACS008"] = "SWIFT",
-            ["AKOPAY"] = "AKOPAY",
-            ["OMNIBRIDGE"] = "OMNIBRIDGE",
-            ["OPEN_BANKING_SA"] = "OPEN_BANKING_SA",
-            ["OPEN_BANKING_PSD2"] = "OPEN_BANKING_PSD2",
             ["FIX"] = "FIX",
             ["FPML"] = "FpML",
-            ["CARD_SETTLEMENT"] = "CardSettlement",
-            ["BTC_ONCHAIN"] = "BTC_ONCHAIN",
-            ["ETH_ONCHAIN"] = "ETH_ONCHAIN",
-            ["USDT_TRC20"] = "USDT_TRC20",
-            ["USDT_ERC20"] = "USDT_ERC20",
-            ["USDC_ERC20"] = "USDC_ERC20",
-            ["BNB_BSC"] = "BNB_BSC",
-            ["SOL_ONCHAIN"] = "SOL_ONCHAIN",
-            ["DLT"] = "BTC_ONCHAIN"
+            ["CARD_SETTLEMENT"] = "CardSettlement"
         };
 
     private readonly IHttpClientFactory _httpClientFactory;
@@ -149,7 +112,187 @@ public sealed class MessagingRailObApiGatewayService : IMessagingRailObApiGatewa
             }
         }
 
+                var translated = await TryInstitutionalIngestTranslationAsync(railKey, relativePath, jsonBody, ct);
+        if (translated is not null) return translated.Value;
+
         return (HttpStatusCode.BadGateway, "{\"success\":false,\"error\":\"upstream_unavailable\"}", "application/json");
+    }
+
+    /// <summary>
+    /// Vendor-neutral ingest -> rail-native translation for the institutional rails.
+    /// The RTGS connector upstream speaks rail-native settlement contracts
+    /// (/api/pasa/universal/settle, /api/sarb/rtgs/settle), not the vendor-neutral
+    /// ingest surface. This seam performs the translation with evidence fidelity:
+    ///   - missing/invalid instruction fields  -> determinate REJECTED, nothing was submitted
+    ///   - connector responses carrying a real APO state are mapped honestly, even when the
+    ///     connector returns 5xx for a business-level FAILED settlement (evidence preserved)
+    ///   - unparseable/absent evidence          -> null (caller falls through to 502 unknown)
+    /// </summary>
+    private async Task<(HttpStatusCode StatusCode, string Body, string ContentType)?> TryInstitutionalIngestTranslationAsync(
+        string railKey, string relativePath, string? jsonBody, CancellationToken ct)
+    {
+        if (!RailConfigKeys.TryGetValue(railKey, out var configKey) || configKey is not ("PASA" or "RTGS"))
+            return null;
+        if (!relativePath.Trim('/').Equals("api/v1/messages/ingest", StringComparison.OrdinalIgnoreCase))
+            return null;
+        if (string.IsNullOrWhiteSpace(jsonBody))
+            return null;
+
+        static string Reject(string rail, string reason) => JsonSerializer.Serialize(new
+        {
+            success = false, ingestionState = "REJECTED", errorMessage = reason, rail,
+            evidence = "gateway_translation_validation", timestampUtc = DateTime.UtcNow
+        }, JsonOptions);
+
+        JsonElement root;
+        try { root = JsonSerializer.Deserialize<JsonElement>(jsonBody, JsonOptions); }
+        catch (JsonException) { return (HttpStatusCode.OK, Reject(railKey, "unparseable ingest payload"), "application/json"); }
+
+        static string? Str(JsonElement el, string name) =>
+            el.ValueKind == JsonValueKind.Object && el.TryGetProperty(name, out var v) && v.ValueKind == JsonValueKind.String
+                ? v.GetString() : null;
+
+        var messageId = Str(root, "messageId");
+        var uetr = Str(root, "uetr");
+        var senderBic = Str(root, "senderBic");
+        var receiverBic = Str(root, "receiverBic");
+        var reference = Str(root, "reference");
+        decimal? amount = root.ValueKind == JsonValueKind.Object && root.TryGetProperty("amount", out var a) && a.ValueKind == JsonValueKind.Number
+            ? a.GetDecimal() : null;
+        var currency = Str(root, "currency");
+
+        string? beneficiary = null, destination = null, debtorAccount = null, branchCode = null;
+        if (Str(root, "rawContent") is { } raw && !string.IsNullOrWhiteSpace(raw))
+        {
+            try
+            {
+                var inner = JsonSerializer.Deserialize<JsonElement>(raw, JsonOptions);
+                beneficiary = Str(inner, "beneficiary");
+                destination = Str(inner, "destination");
+                if (inner.ValueKind == JsonValueKind.Object && inner.TryGetProperty("routing", out var routing) && routing.ValueKind == JsonValueKind.Object)
+                {
+                    string? Rt(params string[] keys)
+                    {
+                        foreach (var key in keys)
+                            if (routing.TryGetProperty(key, out var v) && v.ValueKind == JsonValueKind.String && !string.IsNullOrWhiteSpace(v.GetString()))
+                                return v.GetString();
+                        return null;
+                    }
+                    debtorAccount = Rt("debtorAccount", "senderAccount", "fundingAccount", "debtorAccountNumber");
+                    branchCode = Rt("branchCode", "branch", "universalBranchCode");
+                    destination ??= Rt("accountNumber", "creditorAccount", "beneficiaryAccount");
+                }
+            }
+            catch (JsonException) { /* rawContent not JSON — fields stay absent, validation below rejects honestly */ }
+        }
+
+        var missing = new List<string>();
+        if (!Guid.TryParse(uetr, out _)) missing.Add("uetr (valid UUID)");
+        if (string.IsNullOrWhiteSpace(senderBic)) missing.Add("senderBic");
+        if (string.IsNullOrWhiteSpace(receiverBic)) missing.Add("receiverBic");
+        if (string.IsNullOrWhiteSpace(beneficiary)) missing.Add("beneficiary (rawContent)");
+        if (string.IsNullOrWhiteSpace(destination)) missing.Add("destination/accountNumber");
+        if (string.IsNullOrWhiteSpace(debtorAccount)) missing.Add("routing.debtorAccount");
+        if (string.IsNullOrWhiteSpace(branchCode)) missing.Add("routing.branchCode");
+        if (amount is null or <= 0) missing.Add("amount");
+        if (string.IsNullOrWhiteSpace(currency)) missing.Add("currency");
+        if (missing.Count > 0)
+        {
+            _logger.LogWarning("Ingest translation validation failed for {RailKey}: {Missing}", railKey, string.Join(", ", missing));
+            return (HttpStatusCode.OK, Reject(railKey, $"instruction untranslatable, missing: {string.Join(", ", missing)}"), "application/json");
+        }
+
+        var rtgsBase = _configuration["MessagingRails:InstitutionalRouting:RtgsConnectorBaseUrl"]
+            ?? "http://rtgs-connector.default.svc.cluster.local:8080";
+        if (!Uri.TryCreate(rtgsBase, UriKind.Absolute, out var baseUri) || baseUri.Scheme is not ("http" or "https") ||
+            !string.IsNullOrEmpty(baseUri.UserInfo) || IsSelfGatewayLoop(rtgsBase))
+            return null;
+
+        var isPasa = configKey == "PASA";
+        object nativeRequest;
+        if (isPasa)
+        {
+            var nodeDeskId = _configuration["MessagingRails:PASA:NodeDeskId"]
+                ?? Environment.GetEnvironmentVariable("PASA_NODE_DESK_ID") ?? "USETTL-NODEDESK";
+            nativeRequest = new
+            {
+                uetr, debtorName = senderBic, debtorBic = senderBic, debtorAccount,
+                creditorName = beneficiary, creditorBic = receiverBic, creditorAccount = destination,
+                branchCode, amount = amount!.Value, currency, nodeDeskId,
+                remittanceInformation = reference ?? messageId, requestingIdentity = "stp-module"
+            };
+        }
+        else
+        {
+            nativeRequest = new
+            {
+                uetr, debtorName = senderBic, debtorBic = senderBic, debtorAccount,
+                creditorName = beneficiary, creditorBic = receiverBic, creditorAccount = destination,
+                branchCode, amount = amount!.Value, currency, purpose = "TREA",
+                remittanceInformation = reference ?? messageId, requestingIdentity = "stp-module"
+            };
+        }
+
+        var url = $"{rtgsBase.TrimEnd('/')}/{(isPasa ? "api/pasa/universal/settle" : "api/sarb/rtgs/settle")}";
+        var correlationId = Guid.NewGuid().ToString();
+        using var deadline = CancellationTokenSource.CreateLinkedTokenSource(ct);
+        deadline.CancelAfter(TimeSpan.FromSeconds(30));
+        try
+        {
+            var client = _httpClientFactory.CreateClient(nameof(MessagingRailObApiGatewayService));
+            using var request = new HttpRequestMessage(HttpMethod.Post, url)
+            { Content = new StringContent(JsonSerializer.Serialize(nativeRequest, JsonOptions), System.Text.Encoding.UTF8, "application/json") };
+            request.Headers.TryAddWithoutValidation("X-Correlation-ID", correlationId);
+            using var response = await client.SendAsync(request, deadline.Token);
+            var nativeBody = await response.Content.ReadAsStringAsync(deadline.Token);
+
+            // The connector returns 502 even for business-level FAILED settlements — the APO
+            // state in the body is the evidence, not the HTTP status. Parse regardless.
+            JsonElement native;
+            try { native = JsonSerializer.Deserialize<JsonElement>(nativeBody, JsonOptions); }
+            catch (JsonException)
+            {
+                _logger.LogWarning("Connector returned unparseable body ({Status}) for {RailKey} {CorrelationId}", (int)response.StatusCode, railKey, correlationId);
+                return null;
+            }
+            var state = Str(native, "state");
+            if (state is null)
+                return null; // No APO evidence at all — true unknown, fall through to 502.
+
+            var railRef = Str(native, "pasaReference") ?? Str(native, "samosReference");
+            var rejectReason = Str(native, "rejectReason");
+            if (state is "VISIBLE" or "DEPENDABLE" or "AVAILABLE" or "SPENDABLE")
+            {
+                var accepted = JsonSerializer.Serialize(new
+                {
+                    success = true, ingestionState = "ACCEPTED", messageId, correlatedUetr = uetr,
+                    railReference = railRef, apoState = state, rail = railKey,
+                    evidence = "rtgs_connector_apo", correlationId, timestampUtc = DateTime.UtcNow
+                }, JsonOptions);
+                return (HttpStatusCode.OK, accepted, "application/json");
+            }
+            if (state == "FAILED")
+            {
+                var failed = JsonSerializer.Serialize(new
+                {
+                    success = false, ingestionState = "FAILED", messageId, correlatedUetr = uetr,
+                    errorMessage = rejectReason ?? "rail settlement failed", railReference = railRef,
+                    rail = railKey, evidence = "rtgs_connector_apo", correlationId, timestampUtc = DateTime.UtcNow
+                }, JsonOptions);
+                return (HttpStatusCode.OK, failed, "application/json");
+            }
+            return null; // UNKNOWN or unrecognised — true unknown, fall through to 502.
+        }
+        catch (OperationCanceledException) when (!ct.IsCancellationRequested)
+        {
+            _logger.LogWarning("Connector translation timed out for {RailKey} {CorrelationId}", railKey, correlationId);
+            return null;
+        }
+        catch (HttpRequestException ex)
+        {
+            _logger.LogWarning(ex, "Connector translation transport failure for {RailKey} {CorrelationId}", railKey, correlationId);
+            return null;
+        }
     }
 
     private string? ResolveUpstreamBaseUrl(string railKey)

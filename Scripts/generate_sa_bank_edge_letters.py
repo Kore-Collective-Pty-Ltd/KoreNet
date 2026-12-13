@@ -12,9 +12,7 @@ from docx.shared import Inches, Pt
 ROOT = Path(__file__).resolve().parents[1]
 OUTPUT = ROOT / "docs" / "reports" / "sa-bank-edge-responsible-entity-pack-2026-08-09"
 LETTERHEAD = ROOT / "assets" / "Kore_Collective_Template_Unprotected.docx"
-PAYSLIP = (
-    ROOT / "services" / "crm-portal" / "assets" / "templates" / "Payslip_Template.docx"
-)
+PAYSLIP = ROOT / "services" / "crm-portal" / "assets" / "templates" / "Payslip_Template.docx"
 REPORT_DATE = "9 August 2026"
 REPLY_DATE = "within 24 hours of receipt"
 REGISTRATION = "2020/118214/07"
@@ -218,9 +216,7 @@ def add_salary_non_retaliation(document: Document) -> None:
 def add_signature_controls(document: Document) -> None:
     for section in document.sections:
         footer = section.footer
-        paragraph = (
-            footer.paragraphs[0] if footer.paragraphs else footer.add_paragraph()
-        )
+        paragraph = footer.paragraphs[0] if footer.paragraphs else footer.add_paragraph()
         paragraph.alignment = WD_ALIGN_PARAGRAPH.RIGHT
         paragraph.text = "Initials: ____________________"
         paragraph.runs[0].font.size = Pt(8)
@@ -247,18 +243,10 @@ def add_signature_controls(document: Document) -> None:
 
 def bank_letter(name: str, data: dict[str, str]) -> Document:
     document = prepare(LETTERHEAD)
-    title(
-        document,
-        "BANK-EDGE ONBOARDING AND EVIDENCE REQUEST",
-        "Fail-closed production-readiness notice",
-    )
-    add_metadata(
-        document,
-        f"Authorized owner, {name}",
-        f"KoreNet read-only bank-edge onboarding — {data['bic']}",
-    )
+    title(document, "BANK-EDGE ONBOARDING AND EVIDENCE REQUEST", "Fail-closed production-readiness notice")
+    add_metadata(document, f"Authorized owner, {name}", f"KoreNet read-only bank-edge onboarding — {data['bic']}")
     document.add_paragraph(
-        f"KoreNet has completed the private Azure SQL and immutable-image foundation for {name}, but has not "
+        f"KoreNet has completed the private PostgreSQL and immutable-image foundation for {name}, but has not "
         "deployed the bank-edge workloads. The route remains fail-closed until the bank and KoreNet complete the "
         "evidence, credential, certificate and UAT requirements below. No payment or bank instruction is created by this letter."
     )
@@ -296,16 +284,8 @@ def bank_letter(name: str, data: dict[str, str]) -> Document:
 
 def standard_bank_annex() -> Document:
     document = prepare(PAYSLIP)
-    title(
-        document,
-        "STANDARD BANK H2H, SFTP AND SALARY OPERATIONS ANNEX",
-        "Non-value onboarding instructions — not a payment instruction",
-    )
-    add_metadata(
-        document,
-        "Standard Bank authorized business, H2H, payroll and technical onboarding owners",
-        "Required H2H/SFTP, funds-ACK and salary channel information",
-    )
+    title(document, "STANDARD BANK H2H, SFTP AND SALARY OPERATIONS ANNEX", "Non-value onboarding instructions — not a payment instruction")
+    add_metadata(document, "Standard Bank authorized business, H2H, payroll and technical onboarding owners", "Required H2H/SFTP, funds-ACK and salary channel information")
     heading(document, "Critical status")
     document.add_paragraph(
         "The Standard Bank route is software-prepared but not bank-authorized. Production OAuth/API credentials, an "
@@ -335,9 +315,7 @@ def standard_bank_annex() -> Document:
         "Unknown-outcome and no-resend rules, DR endpoint and reconciliation process.",
     ]:
         numbered(document, item)
-    heading(
-        document, "Salary and bulk-payroll instructions required from Standard Bank"
-    )
+    heading(document, "Salary and bulk-payroll instructions required from Standard Bank")
     for item in [
         "Confirm the legal entity, customer/CIF and exact debit account enrolled for payroll; provide only masked account identifiers in ordinary correspondence.",
         "Confirm bulk-payroll product/channel entitlement, preparer/releaser roles, dual or multi-authorization and bank-side limits.",
@@ -366,11 +344,7 @@ def standard_bank_annex() -> Document:
 def regulator_letter() -> Document:
     document = prepare(LETTERHEAD)
     title(document, "REGULATORY EVIDENCE AND SCOPE CLARIFICATION REQUEST")
-    add_metadata(
-        document,
-        "Authorized SARB / Prudential Authority liaison",
-        "Seven-bank read-only observer and mTLS gateway evidence requirements",
-    )
+    add_metadata(document, "Authorized SARB / Prudential Authority liaison", "Seven-bank read-only observer and mTLS gateway evidence requirements")
     document.add_paragraph(
         "KoreNet requests written clarification of the applicable regulatory/participation references for a read-only "
         "observability estate serving seven South African banks. No payment, settlement or bank instruction is authorized by this request."
@@ -396,15 +370,11 @@ def regulator_letter() -> Document:
 def internal_letter() -> Document:
     document = prepare(LETTERHEAD)
     title(document, "KORENET INTERNAL OPERATIONS ACTION NOTICE")
-    add_metadata(
-        document,
-        "KoreNet Security, PKI, Bank Onboarding, Compliance and Operations",
-        "Credential provisioning and rollout hold",
-    )
+    add_metadata(document, "KoreNet Security, PKI, Bank Onboarding, Compliance and Operations", "Credential provisioning and rollout hold")
     heading(document, "Verified completed foundation")
     for item in [
         "Three immutable runtime images built and digest-verified.",
-        "Private Azure SQL connectivity, seven Entra principals and append-only schemas verified.",
+        "Private PostgreSQL connectivity, seven Entra principals and append-only schemas verified.",
         "All seven roles have SELECT/INSERT only; UPDATE/DELETE denied and mutation trigger present.",
         "No bank workloads deployed and no rollout confirmation consumed.",
     ]:
@@ -427,11 +397,7 @@ def internal_letter() -> Document:
 def master_report() -> Document:
     document = prepare(LETTERHEAD)
     title(document, "SA BANK-EDGE FAIL-CLOSED STATUS AND RESPONSIBLE-ENTITY REPORT")
-    add_metadata(
-        document,
-        "Government, regulators, participating banks and KoreNet accountable owners",
-        "Current limitations, implications, evidence requests and response window",
-    )
+    add_metadata(document, "Government, regulators, participating banks and KoreNet accountable owners", "Current limitations, implications, evidence requests and response window")
     heading(document, "Current status")
     document.add_paragraph(
         "The engineering, immutable image, private network and database foundation is complete. Seven Entra principals "
@@ -477,9 +443,7 @@ def save(document: Document, name: str) -> Path:
 def main() -> None:
     OUTPUT.mkdir(parents=True, exist_ok=True)
     files = [save(master_report(), "00_Master_Status_and_Implications_Report.docx")]
-    files.append(
-        save(standard_bank_annex(), "01_Standard_Bank_H2H_SFTP_and_Salary_Annex.docx")
-    )
+    files.append(save(standard_bank_annex(), "01_Standard_Bank_H2H_SFTP_and_Salary_Annex.docx"))
     for index, (name, data) in enumerate(BANKS.items(), start=2):
         filename = f"{index:02d}_{data['slug'].replace('-', '_')}_responsible_entity_letter.docx"
         files.append(save(bank_letter(name, data), filename))

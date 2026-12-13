@@ -44,30 +44,12 @@ namespace KoreNet.API.Controllers
         /// it. A lookup failure throws rather than returning false, so an unreachable
         /// evidence store refuses too.
         /// </summary>
-        private async Task<bool> HasPostingEvidenceAsync(SettlementTransactionEntity txn, CancellationToken ct)
-        {
-            // Owner-approved same-bank evidence rule: for an intra-institution transfer
-            // (sender BIC == beneficiary BIC) both legs are internal book entries of the
-            // same institution, so the internal posting itself is the authoritative
-            // evidence; no external MT910/camt.054/gpi message can ever exist.
-            if (!string.IsNullOrWhiteSpace(txn.SenderBic)
-                && !string.IsNullOrWhiteSpace(txn.BeneficiaryBic)
-                && string.Equals(txn.SenderBic, txn.BeneficiaryBic, StringComparison.OrdinalIgnoreCase))
-            {
-                _logger.LogInformation(
-                    "[SETTLEMENT-EVIDENCE] same-bank internal transfer settlement={SettlementId} uetr={Uetr} bic={Bic}: internal posting is the evidence",
-                    txn.Id, txn.Uetr, txn.SenderBic);
-                return true;
-            }
-            return await _bankConfirmations.HasConfirmationAsync(txn.Uetr, txn.Amount, txn.Currency, ct);
-        }
-
         private async Task<IActionResult?> RefuseWithoutBankConfirmationAsync(
             SettlementTransactionEntity txn,
             string operation,
             CancellationToken ct)
         {
-            if (await HasPostingEvidenceAsync(txn, ct))
+            if (await _bankConfirmations.HasConfirmationAsync(txn.Uetr, txn.Amount, txn.Currency, ct))
                 return null;
 
             _logger.LogWarning(
@@ -141,7 +123,7 @@ namespace KoreNet.API.Controllers
                     })
                 };
 
-                var confirmedByBank = await HasPostingEvidenceAsync(txn, ct);
+                var confirmedByBank = await _bankConfirmations.HasConfirmationAsync(txn.Uetr, txn.Amount, txn.Currency, ct);
                 if (!confirmedByBank)
                     return StatusCode(409, new { error = "BANK_CONFIRMATION_REQUIRED", success = false, glPosted = false });
                 txn.GlPosted = confirmedByBank;
@@ -202,7 +184,7 @@ namespace KoreNet.API.Controllers
                 if (txn == null)
                     return NotFound(new { error = "Transaction not found", uetr, koreId, trn });
 
-                var bankConfirmed = await HasPostingEvidenceAsync(txn, ct);
+                var bankConfirmed = await _bankConfirmations.HasConfirmationAsync(txn.Uetr, txn.Amount, txn.Currency, ct);
                 // Spendable is only claimable on bank-originated evidence (inward
                 // confirmation for this UETR) AND a recorded settlement timestamp.
                 // The internal GlPosted flag alone never promotes to SPENDABLE.
@@ -284,7 +266,7 @@ namespace KoreNet.API.Controllers
                     return BadRequest(new { error = "Settlement already posted to GL", settlementId = txn.Id, glPosted = txn.GlPosted });
                 }
 
-                var confirmedByBank = await HasPostingEvidenceAsync(txn, ct);
+                var confirmedByBank = await _bankConfirmations.HasConfirmationAsync(txn.Uetr, txn.Amount, txn.Currency, ct);
                 if (!confirmedByBank)
                     return StatusCode(409, new { error = "BANK_CONFIRMATION_REQUIRED", settlementId = txn.Id, glPosted = false });
 
@@ -352,7 +334,7 @@ namespace KoreNet.API.Controllers
                 if (txn == null)
                     return NotFound(new { error = "Transaction not found" });
 
-                var confirmedByBank = await HasPostingEvidenceAsync(txn, ct);
+                var confirmedByBank = await _bankConfirmations.HasConfirmationAsync(txn.Uetr, txn.Amount, txn.Currency, ct);
                 if (!confirmedByBank)
                     return StatusCode(409, new { error = "BANK_CONFIRMATION_REQUIRED", settlementId = txn.Id, glPosted = false });
 
@@ -402,7 +384,7 @@ namespace KoreNet.API.Controllers
                 if (txn == null)
                     return NotFound(new { error = "Transaction not found" });
 
-                var bankConfirmed = await HasPostingEvidenceAsync(txn, ct);
+                var bankConfirmed = await _bankConfirmations.HasConfirmationAsync(txn.Uetr, txn.Amount, txn.Currency, ct);
 
                 return Ok(new
                 {
