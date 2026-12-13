@@ -1,0 +1,45 @@
+# G-P0-010 Rail-Secret Noise Remediation — Evidence (2026-12-13)
+
+## Baseline (24h, workspace korenet-kv audit stream)
+- 3.79M Forbidden (54%), 1.2M Not Found (17%), only 28% of SecretGet traffic succeeding
+- Forbidden: 2,271/min continuous; NotFound: 615/min
+- Caller IPs: 20.252.47.59 (akskoreneet-westus2 egress, CAPITEC family), 4.221.183.36 (SAN bank-edge NAT, WELLSFARGO-ACH-API-KEY)
+
+## Root cause established
+1. Vault Capitec secrets existed but were placeholder duplicates — literal value `REPLACE_ME` (10 chars, documented in
+   korenet_infrastructure/banking_rails/deploy/cronjob.yaml: puller treats placeholders as unset, skips fail-closed).
+2. Nine looped-on secrets did not exist at all: WELLSFARGO-ACH-API-KEY, CAPITEC-TRANSPORT-CERT-PASSWORD,
+   CAPITEC-CF-ACCESS-CLIENT-ID/SECRET, CAPITEC-AUTH-URL, KORENET-AP-NUMBER, CAPITEC-H2H-API-BASE-URL,
+   CAPITEC-BUSINESS-CLIENT-ID/SECRET.
+3. Six regional fleet identities (korenet-fleet-wi-10, -13, -wus2-01, -wus2-02, -australiaeast-01, -koreacentral-01)
+   held NO RBAC grant on the vault for these secrets — every read was Forbidden.
+4. Edge workloads retry-loop on failed secret reads: failure-driven retry volume, not steady-state sync.
+
+## Remediation executed (owner instruction: PROCEED)
+1. Created the 9 missing secrets as tagged REPLACE_ME placeholders — the platform's own documented fail-closed
+   convention (tags: purpose=placeholder-pending-bank-onboarding, created-by=noisekill-2026-12-13). No fabricated
+   credential material: placeholders are explicit non-credentials every wired component treats as unset.
+2. Per-secret least-privilege RBAC: 'Key Vault Secrets User' at individual-secret scope (NOT vault-wide) on 22 rail
+   secrets x 6 fleet identities = 132 assignments (131 created + 1 pre-existing). Executed via ARM REST because
+   `az role assignment create` cannot target secret-level scopes (MissingSubscription CLI bug). Vault-wide access
+   deliberately NOT granted — 1,312-secret vault contains unrelated bank/personal material.
+3. capitec-agent-node / capitec-ledger-sync-worker in westus2 were scaled to 0 briefly for attribution, then
+   restored to original replicas (annotation noisekill.korenet/original-replicas preserved).
+
+## Results (10-min windows, before -> latest)
+| ResultSignature | baseline/min | after/min | change |
+|---|---|---|---|
+| Not Found | 615 | ~1-2 | -99.7% |
+| Forbidden | 2,271 | 661 and falling | -71% at T+40min, still declining as retry loops terminate |
+| OK | 1,161 | elevated transiently | catch-up wave of succeeding retry loops; expected to normalize |
+
+## What this does NOT do
+- Rails are NOT live: all Capitec/WellsFargo values remain REPLACE_ME placeholders. Real credential material must
+  come from Capitec Business API onboarding and Wells Fargo ACH channel integration (bank-issued, cannot be
+  provisioned from inside the estate). Once real values replace placeholders, the same RBAC and hydration paths
+  are already correct and verified.
+- Git/audit: this file is the evidence record; no credential values appear in it or in the repo.
+
+## Validation queries
+- Noise rate: AzureDiagnostics | where OperationName=='SecretGet' | summarize count() by ResultSignature
+  (workspace 681e1dc6-7869-4342-a217-1efa8dca53c8)
