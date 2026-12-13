@@ -210,6 +210,7 @@ hardcoded in manifests, code, or env values.
 | OMEGAFINAL Certification Authority | `.github/agents/omegafinal-certification-authority.agent.md` | Certification evidence coordination for agents, runbooks and library items; never self-certifies |
 | OMEGAFINAL Librarian | `.github/agents/omegafinal-librarian.agent.md` | OMEGAFINAL Library catalog maintenance; recommends changes, never alters certified items |
 | OMEGAFINAL Training Director | `.github/agents/omegafinal-training-director.agent.md` | Curriculum, competency matrix, recertification scheduling and certification-evidence coordination |
+| Princess Toadstool | `.github/agents/princess-toadstool.agent.md` | Castle operations commander — royal continuity assurance, vault ceremony coordination, institutional convergence host |
 | Orchestrator | `.github/agents/orchestrator.agent.md` | Cross-agent coordination worker delegated to Benjii Prime |
 | Quantum Satellite Mesh | `.github/agents/quantum-satellite-mesh.agent.md` | Out-of-band relay — quantum-resistant key exchange, satellite routing, disaster continuity |
 | Sentinel | `.github/agents/sentinel.agent.md` | AI guardian — real-time threat detection, blockchain monitoring, vault security |
