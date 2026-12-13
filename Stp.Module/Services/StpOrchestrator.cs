@@ -165,6 +165,52 @@ public sealed class StpOrchestrator
         }
     }
 
+    /// <summary>
+    /// Resume a transfer sitting in RECONCILING: re-query the evidence chain and, when
+    /// the external outcome has since become determinate, drive the machine to its
+    /// terminal disposition. Never resubmits — SETTLED continues the forward machine
+    /// with the resolution evidence, FAILED exits deterministically. Inconclusive
+    /// evidence leaves the state untouched for the next monitor pass.
+    /// </summary>
+    public async Task ResumeReconcilingAsync(string paymentId, CancellationToken ct = default)
+    {
+        var record = await _store.GetByPaymentIdAsync(paymentId, ct);
+        if (record is null || record.State != StpExceptionStates.RECONCILING)
+            return; // nothing to resume — already terminal or never existed
+
+        var t = record.Transfer;
+        t.SelectedRail ??= record.SelectedRail;
+        t.SelectedProvider ??= record.SelectedProvider;
+        t.ExternalReference ??= record.ExternalReference;
+
+        var resolution = await _resolver.ResolveAsync(t, ct);
+        if (!string.IsNullOrWhiteSpace(t.ExternalReference) &&
+            !string.Equals(t.ExternalReference, record.ExternalReference, StringComparison.Ordinal))
+            await _store.RecordExternalReferenceAsync(t.PaymentId, t.ExternalReference, ct);
+
+        switch (resolution)
+        {
+            case "SETTLED":
+            {
+                var execution = new RouteExecution
+                {
+                    Rail = t.SelectedRail ?? record.SelectedRail ?? "UNKNOWN",
+                    Provider = t.SelectedProvider ?? record.SelectedProvider ?? "UNKNOWN",
+                    Submission = AdapterSubmissionResult.Accepted(
+                        t.ExternalReference ?? $"{t.SelectedRail}-{t.PaymentId}",
+                        t.ExternalReference is not null && Guid.TryParse(t.ExternalReference, out _) ? "UETR" : "PROVIDER_REF")
+                };
+                await SettleReconcileFinalizeAsync(t, execution, ct);
+                return;
+            }
+            case "FAILED":
+                await FailAsync(t, StpExceptionStates.FAILED_EXTERNAL, ct);
+                return;
+            default:
+                return; // still inconclusive — next monitor pass
+        }
+    }
+
     private async Task<StpResult> SettleReconcileFinalizeAsync(
         CanonicalTransfer t, RouteExecution execution, CancellationToken ct)
     {
