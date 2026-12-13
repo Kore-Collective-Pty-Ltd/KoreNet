@@ -74,6 +74,12 @@ public sealed class SarbRtgsClient : ISarbRtgsClient
                 null, DateTime.UtcNow, gate.Detail);
         }
 
+        // Compensation discipline (mirrors PasaSettlementClient): pre-dispatch failures are
+        // deterministic non-executions — ledger FAILED + gate released as failed, never a
+        // phantom in-flight execution. Post-dispatch only indeterminate semantics apply.
+        var submitted = false;
+        try
+        {
         var messageId = $"SAMOS-{DateTime.UtcNow:yyyyMMddHHmmss}-{req.Uetr[..8]}";
         var pacs008   = Pacs008Builder.BuildSarbRtgs(req, messageId, DateTime.UtcNow);
 
@@ -88,10 +94,10 @@ public sealed class SarbRtgsClient : ISarbRtgsClient
             ApoState.VISIBLE, null, created, created,
             System.Text.Json.JsonSerializer.Serialize(req)));
 
-        await _events.PublishAsync("rtgs-events", "sarb.rtgs.submitted", new
+        await PublishSafeAsync("rtgs-events", "sarb.rtgs.submitted", new
         {
             uetr = req.Uetr, messageId, state = ApoState.VISIBLE.ToString(), lick
-        });
+        }, req.Uetr);
 
         var client = _http.CreateClient("sarb");
         using var httpReq = new HttpRequestMessage(HttpMethod.Post, _endpoint)
@@ -111,6 +117,7 @@ public sealed class SarbRtgsClient : ISarbRtgsClient
         HttpResponseMessage resp;
         try
         {
+            submitted = true; // point of no return — beyond here only indeterminate semantics
             resp = await client.SendAsync(httpReq, ct);
         }
         catch (Exception ex)
@@ -149,12 +156,12 @@ public sealed class SarbRtgsClient : ISarbRtgsClient
             await _ledger.UpdateStateAsync(req.Uetr, ApoState.UNKNOWN);
             // Ambiguous acknowledgement outcome — resubmission stays blocked until resolved with evidence.
             await RtgsTruthGuards.DuplicateExecutions.MarkIndeterminateAsync(executionId, ct);
-            await _events.PublishAsync("korenet-settlement-errors", "sarb.rtgs.acknowledgement.unknown", new
+            await PublishSafeAsync("korenet-settlement-errors", "sarb.rtgs.acknowledgement.unknown", new
             {
                 correlationId = req.Uetr, causationId = req.Uetr, timestampUtc = DateTime.UtcNow,
                 eventType = "sarb.rtgs.acknowledgement.unknown", severity = "HIGH",
                 source = "rtgs-connector", outcome = "UNKNOWN", retryAllowed = false
-            });
+            }, req.Uetr);
             throw new InvalidOperationException("SARB RTGS acknowledgement invalid; outcome UNKNOWN; do not retry.", ex);
         }
 
@@ -162,10 +169,10 @@ public sealed class SarbRtgsClient : ISarbRtgsClient
         {
             await _ledger.UpdateStateAsync(req.Uetr, ApoState.FAILED, samosRef);
             await RtgsTruthGuards.DuplicateExecutions.MarkFailedAsync(executionId, ct);
-            await _events.PublishAsync("rtgs-events", "sarb.rtgs.rejected", new
+            await PublishSafeAsync("rtgs-events", "sarb.rtgs.rejected", new
             {
                 uetr = req.Uetr, samosRef, statusCode, rejectReason
-            });
+            }, req.Uetr);
             return new SarbRtgsResponse(req.Uetr, samosRef, ApoState.FAILED,
                 statusCode, DateTime.UtcNow, rejectReason ?? $"HTTP {(int)resp.StatusCode}");
         }
@@ -204,24 +211,36 @@ public sealed class SarbRtgsClient : ISarbRtgsClient
                 _log.LogWarning("SARB RTGS promotion to AVAILABLE denied for UETR {uetr}: {Code} {Detail}",
                     req.Uetr, verdict.Code, verdict.Detail);
                 await _ledger.UpdateStateAsync(req.Uetr, ApoState.DEPENDABLE, samosRef);
-                await _events.PublishAsync("korenet-settlement-errors", "sarb.rtgs.promotion.denied", new
+                await PublishSafeAsync("korenet-settlement-errors", "sarb.rtgs.promotion.denied", new
                 {
                     uetr = req.Uetr, samosRef, code = verdict.Code, detail = verdict.Detail,
                     timestampUtc = DateTime.UtcNow, retryAllowed = false
-                });
+                }, req.Uetr);
                 return new SarbRtgsResponse(req.Uetr, samosRef, ApoState.DEPENDABLE,
                     statusCode, DateTime.UtcNow, $"Promotion to AVAILABLE denied by settlement-truth decision: {verdict.Detail}");
             }
         }
 
         await _ledger.UpdateStateAsync(req.Uetr, newState, samosRef);
-        await _events.PublishAsync("rtgs-events", "sarb.rtgs.settled", new
+        await PublishSafeAsync("rtgs-events", "sarb.rtgs.settled", new
         {
             uetr = req.Uetr, samosRef, statusCode, state = newState.ToString()
-        });
+        }, req.Uetr);
 
         return new SarbRtgsResponse(req.Uetr, samosRef, newState,
             statusCode, DateTime.UtcNow);
+        }
+        catch (Exception) when (!submitted)
+        {
+            // Pre-dispatch failure: nothing was ever sent to the rail. Record the
+            // deterministic non-execution honestly and release the execution gate as
+            // failed so a retry is safe — never leave a phantom in-flight execution.
+            try { await _ledger.UpdateStateAsync(req.Uetr, ApoState.FAILED); }
+            catch (Exception lex) { _log.LogError(lex, "compensation ledger write failed for {uetr}", req.Uetr); }
+            try { await RtgsTruthGuards.DuplicateExecutions.MarkFailedAsync(executionId, CancellationToken.None); }
+            catch (Exception gex) { _log.LogError(gex, "compensation gate release failed for {uetr}", req.Uetr); }
+            throw;
+        }
     }
 
     private static void Validate(SarbRtgsRequest r)
@@ -239,4 +258,22 @@ public sealed class SarbRtgsClient : ISarbRtgsClient
         if (string.IsNullOrWhiteSpace(r.BranchCode) || r.BranchCode.Length != 6)
             throw new ArgumentException("BranchCode must be 6-digit SA branch (fail-closed).");
     }
+    /// <summary>
+    /// Event publication is operational evidence downstream of the authoritative SQL
+    /// ledger — a Service Bus transport failure must never abort settlement execution
+    /// or corrupt ledger/guard state. Failures are error-logged with the UETR so the
+    /// missing emission is itself observable.
+    /// </summary>
+    private async Task PublishSafeAsync(string topic, string subject, object payload, string uetr)
+    {
+        try
+        {
+            await _events.PublishAsync(topic, subject, payload);
+        }
+        catch (Exception ex)
+        {
+            _log.LogError(ex, "event publication failed ({Subject}) for UETR {uetr} — ledger remains authoritative", subject, uetr);
+        }
+    }
+
 }
