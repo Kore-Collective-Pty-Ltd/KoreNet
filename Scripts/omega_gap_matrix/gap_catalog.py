@@ -3032,6 +3032,12 @@ GAPS: list[dict] = [
 
             "Recorded finding: mcp-hub-grant-vs-registry-drift",
 
+            "2026-12-13: Scripts/audit_agent_tool_grants.py + agent-tool-grant-guard.yml CI gate live. "
+            "First scan quantified the drift exactly: 64 of 71 manifests grant at least one gated write "
+            "family without AGENTS.md authorization (wildcard server/* grants include write ops). "
+            "config/audit/agent-tool-grant-baseline.json burn-downs the current violations; CI fails "
+            "on any NEW unauthorized grant",
+
         ],
 
         "impact": "Drift between the declared grant and the served catalogue would widen agent authority silently, "
