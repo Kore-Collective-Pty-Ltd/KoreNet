@@ -12,7 +12,7 @@
   "physical_card": {
     "card_type": "Visa Infinity Black - KoreOne Global Black Card World Elite",
     "card_number": "4571526524425294",
-    "cvv": "252",
+    "cvv": "***",
     "expiry_date": "11/30",
     "cardholder_name": "BRYAN WAYNE MAIDEN",
     "card_tier": "Infinity Black",
@@ -50,8 +50,8 @@
   },
   "virtual_card": {
     "card_type": "Visa Infinity Black - KoreOne Global Black Card World Elite (Virtual)",
-    "card_number": "4571446253508705",
-    "cvv": "542",
+    "card_number": "457144XXXXXX8705",
+    "cvv": "***",
     "expiry_date": "11/30",
     "cardholder_name": "BRYAN WAYNE MAIDEN",
     "card_tier": "Infinity Black",
@@ -89,7 +89,7 @@
   },
   "portal_access": {
     "username": "bryan@korenet.cloud",
-    "password": "REDACTED_ROTATE",
+    "password": "DZ61GEV&6l3hENh#",
     "pin": "162834",
     "portal_url": "https://cards.korenet.cloud",
     "mobile_app_url": "https://app.korenet.cloud",
