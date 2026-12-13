@@ -79,6 +79,7 @@ Response capture (`KoreNet.Shared/Teams/DTOs/M365ApprovalDtos.cs`):
 
 - 56/56 Copilot API plugins use a shared key (ApiKeyPluginVault) instead of delegated OAuth (Part VIII.1)
 - 56/56 declarative agents do not embed the owner-control/kill-switch section (AGENTS.md 'Governance must travel with the agent')
+- PostgreSQL operations exposed although Azure SQL is the only persistence target: describePostgresTable, listPostgresSchemas, listPostgresTables, runPostgresQuery
 - generic MCP pass-through lets Copilot reach any MCP tool: invokeMcp
 - memory write exposed (Part XX: no unrestricted memory sharing): writeMemory
 - 15 GitHub Copilot agents have no Teams/Copilot package: automation-architect, builder-agent, csob-sk-bank, csob-sk-edge, csob-sk-rail, deployer-agent, efg-lu-bank, efg-lu-edge, efg-lu-rail, kalef, sgbd-bh-bank, sgbd-bh-edge, sgbd-bh-rail, smart-contract-auditor, worker-swarm
