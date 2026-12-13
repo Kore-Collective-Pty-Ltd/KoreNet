@@ -63,7 +63,7 @@ env:
   - name: Azure__KeyVault__VaultUri
     value: https://koreconfigsa.vault.azure.net/
   - name: AzureServiceBus__Namespace
-    value: korenet-servicebus.servicebus.windows.net
+    value: korenet-sbus-alias.servicebus.windows.net
   - name: AzureServiceBus__Port
     value: '5671'
   - name: Redis__ConnectionString

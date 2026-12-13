@@ -105,7 +105,7 @@ env:
   - name: MessageBus__Type
     value: AzureServiceBus
   - name: MessageBus__Namespace
-    value: korenet-servicebus.servicebus.windows.net
+    value: korenet-sbus-alias.servicebus.windows.net
   - name: MessageBus__ConnectionString
     valueFrom:
       secretKeyRef:
@@ -397,7 +397,7 @@ azureKeyVault:
     secretName: wildcardvipcert
 azureServiceBus:
   enabled: true
-  namespace: korenet-servicebus.servicebus.windows.net
+  namespace: korenet-sbus-alias.servicebus.windows.net
   topics:
   - name: ledger-layer-postings
     subscriptions:
