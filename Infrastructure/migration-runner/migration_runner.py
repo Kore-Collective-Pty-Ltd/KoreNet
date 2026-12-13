@@ -1902,14 +1902,24 @@ def execute_ef_migrations(
             # runs, starving Azure AD token acquisition until SqlClient cancels
             # with 'A task was canceled' (~2 minutes, mid-run pressure windows:
             # 2026-12-07 ChannelDbContext, 2026-12-12 GLControl+PaymentsSA).
-            # Best-effort: a shutdown failure never blocks the update.
-            subprocess.run(
-                ["dotnet", "build-server", "shutdown"],
-                capture_output=True,
-                text=True,
-                timeout=60,
-                env=env,
-            )
+            # Best-effort: a shutdown failure never blocks the update. The
+            # TimeoutExpired case must be swallowed here explicitly - the outer
+            # handler would otherwise record a spurious per-context timeout
+            # failure even though the EF update never ran.
+            try:
+                subprocess.run(
+                    ["dotnet", "build-server", "shutdown"],
+                    capture_output=True,
+                    text=True,
+                    timeout=60,
+                    env=env,
+                )
+            except (OSError, subprocess.TimeoutExpired) as shutdown_error:
+                logger.warning(
+                    "[EF] %s build-server shutdown skipped: %s",
+                    context,
+                    shutdown_error,
+                )
 
             cmd = [
                 "dotnet",
