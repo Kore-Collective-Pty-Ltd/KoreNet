@@ -23748,7 +23748,7 @@ koreops:
     failureThreshold: 6
 quest-dashboard:
   image:
-    tag: "817f4a243a"
+    tag: "questrestore-e55764745e@sha256:791f50028f5a9459a47124d39facb5b3f38fab5bfe215d9988ec75cbfb913f8f"
   serviceAccount:
     create: false
     name: default
