@@ -177,7 +177,7 @@ SOURCE_ACCOUNT: Dict[str, Any] = {
     "swift": "BOFAUS3N",
     "routing": "026009593",
     "aba": "026009593",
-    "account": "4881349780280985",
+    "account": "488134XXXXXX0985",
     "account_display": "CHECKING ....0985",
     "account_type": "Treasury Corporate Institutional",
     "address": "100 North Tryon Street, Charlotte, NC 28255, United States",

@@ -167,19 +167,19 @@
   "ubs": {
     "tenantVaultId": "ubs",
     "accounts": {
-      "2300123456701": {
-        "vaultId": "ubs-ACC-2300123456701",
-        "accountName": "UBS Group AG Treasury 2300123456701",
+      "230012XXX6701": {
+        "vaultId": "ubs-ACC-230012XXX6701",
+        "accountName": "UBS Group AG Treasury 230012XXX6701",
         "accountType": "TREASURY"
       },
-      "230012345670101": {
-        "vaultId": "ubs-ACC-230012345670101",
-        "accountName": "UBS Group AG Settlement 230012345670101",
+      "230012XXX670101": {
+        "vaultId": "ubs-ACC-230012XXX670101",
+        "accountName": "UBS Group AG Settlement 230012XXX670101",
         "accountType": "NOSTRO"
       },
-      "230012345670102": {
-        "vaultId": "ubs-ACC-230012345670102",
-        "accountName": "UBS Group AG Operating 230012345670102",
+      "230012XXX670102": {
+        "vaultId": "ubs-ACC-230012XXX670102",
+        "accountName": "UBS Group AG Operating 230012XXX670102",
         "accountType": "OPERATING"
       }
     }
@@ -798,8 +798,8 @@
         "accountName": "Media Law Group IOLTA",
         "accountType": "CUSTOMER"
       },
-      "4881349780280985": {
-        "vaultId": "BOFAUS3N-TENANT-ACC-4881349780280985",
+      "488134XXXXXX0985": {
+        "vaultId": "BOFAUS3N-TENANT-ACC-488134XXXXXX0985",
         "accountName": "Bank of America USD Settlement Account (KoreNet)",
         "accountType": "OPERATING"
       },
@@ -1008,9 +1008,9 @@
         "accountName": "Zuercher Kantonalbank Treasury 700012345678",
         "accountType": "TREASURY"
       },
-      "70001234567801": {
-        "vaultId": "ZKBKCHZZ-TENANT-ACC-70001234567801",
-        "accountName": "Zuercher Kantonalbank Settlement 70001234567801",
+      "700012XXXX7801": {
+        "vaultId": "ZKBKCHZZ-TENANT-ACC-700012XXXX7801",
+        "accountName": "Zuercher Kantonalbank Settlement 700012XXXX7801",
         "accountType": "NOSTRO"
       },
       "70001234567802": {
