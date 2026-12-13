@@ -12,8 +12,72 @@ from __future__ import annotations
 
 import json
 import os
+from decimal import ROUND_HALF_EVEN, Decimal, Inexact, InvalidOperation, localcontext
 from pathlib import Path
 from typing import Any
+
+# ---------------------------------------------------------------------------
+# Exact-decimal money (KoreNet doctrine: never IEEE float for money; never
+# silently round). Money values are parsed exactly and kept as Decimal.
+# Scalar money results are Decimal; summary/meta dicts carry exact decimal
+# strings so they stay JSON-serialisable for evidence/index writers.
+# ---------------------------------------------------------------------------
+_CENT = Decimal("0.01")
+
+
+def payroll_money(value: Any) -> Decimal:
+    """Exact Decimal for a CRM / roster / payment-record money value.
+
+    Decimal inputs are used as-is; int/str convert exactly; a float converts via
+    its shortest round-trip repr (no binary arithmetic). Booleans, non-numeric
+    and non-finite values raise ValueError (fail closed - ``float()`` used to
+    accept ``nan``/``inf``)."""
+    if isinstance(value, bool):
+        raise ValueError(f"money value {value!r} is a boolean")
+    if isinstance(value, Decimal):
+        d = value
+    else:
+        try:
+            d = Decimal(str(value).strip())
+        except (InvalidOperation, ValueError) as exc:
+            raise ValueError(f"money value {value!r} is not a decimal number") from exc
+    if not d.is_finite():
+        raise ValueError(f"money value {value!r} is not finite")
+    return d
+
+
+def money_str(value: Any) -> str:
+    """Exact fixed-point string (no exponent, no rounding) for summary dicts."""
+    return format(payroll_money(value), "f")
+
+
+def pct_salary_benefit_amount(salary: Any, pct_salary: Any) -> Decimal:
+    """PCT_SALARY benefit value: ``salary * pct / 100`` rounded to cents.
+
+    Same rule as the legacy ``round(salary * pct / 100, 2)`` (owner decision -
+    behaviour unchanged): percentage of the CRM ``salary_usd`` figure, rounded
+    per benefit to 0.01 with Python's round-half-even. The product is computed
+    exactly; only the explicit cent quantize rounds (the legacy binary-float
+    form mis-rounded exact half-cent ties such as 2.675 -> 2.67)."""
+    with localcontext() as ctx:
+        ctx.prec = 60
+        ctx.traps[Inexact] = True
+        exact = payroll_money(salary) * payroll_money(pct_salary) / Decimal(100)
+    return exact.quantize(_CENT, rounding=ROUND_HALF_EVEN)
+
+
+def to_payroll_currency(fx: Any, amount: Decimal, ccy: str) -> Decimal:
+    """Run the display FX normaliser without letting its float round-trip alter money.
+
+    ``amount_to_payroll_currency`` returns ``(amount, None)`` when no conversion
+    applies (amounts already in payroll currency); the exact Decimal is kept
+    then. When a quote is returned the converted value is display-only FX
+    output and is parsed exactly from the helper's result."""
+    local, quote = fx(amount, ccy)
+    if quote is None:
+        return amount
+    return payroll_money(local)
+
 
 # Immutable locked policy (env may only tighten, not override locks)
 
@@ -170,7 +234,7 @@ def build_payroll_payment_context(
     emp: dict[str, Any],
     *,
     funding: dict[str, Any] | None = None,
-    amount: float | None = None,
+    amount: Decimal | float | str | None = None,
     period_label: str | None = None,
 ) -> dict[str, Any]:
     """Canonical per-payment context for DB rows, SWIFT narrative, and payslips."""
@@ -180,7 +244,7 @@ def build_payroll_payment_context(
         to_account = resolve_payroll_destination_account(emp)
     from_account, from_label = resolve_payroll_from_account(funding)
     # salary_usd is net pay (disbursement amount), not pre-tax gross.
-    salary = float(amount if amount is not None else emp.get("salary_usd") or 0)
+    salary = payroll_money(amount if amount is not None else emp.get("salary_usd") or 0)
     return {
         "purpose_code": SOVEREIGN_SALARY_PURPOSE_CODE,
         "payslip_template": PAYSLIP_TEMPLATE_FILENAME,
@@ -258,11 +322,11 @@ def assert_payroll_config_locked(body: dict[str, Any]) -> None:
             )
 
 
-def _parse_employee_tax_overrides(emp: dict[str, Any]) -> dict[str, float]:
+def _parse_employee_tax_overrides(emp: dict[str, Any]) -> dict[str, Decimal]:
     """Per-employee statutory overrides from tax_overrides field or JSON in notes."""
     raw = emp.get("tax_overrides") or emp.get("statutory_overrides")
     if isinstance(raw, dict):
-        return {str(k).upper(): float(v) for k, v in raw.items()}
+        return {str(k).upper(): payroll_money(v) for k, v in raw.items()}
     notes = str(emp.get("notes") or "").strip()
     if notes.startswith("{"):
         try:
@@ -272,7 +336,7 @@ def _parse_employee_tax_overrides(emp: dict[str, Any]) -> dict[str, float]:
             if isinstance(parsed, dict):
                 nested = parsed.get("tax_overrides") or parsed.get("statutory_overrides")
                 if isinstance(nested, dict):
-                    return {str(k).upper(): float(v) for k, v in nested.items()}
+                    return {str(k).upper(): payroll_money(v) for k, v in nested.items()}
         except (json.JSONDecodeError, TypeError, ValueError):
             pass
     return {}
@@ -296,7 +360,7 @@ def payslip_disbursement_local(
     emp: dict[str, Any],
     *,
     amount_to_payroll_currency: Any | None = None,
-) -> float:
+) -> Decimal:
     """Net cash paid (CRM ``salary_usd`` in payroll currency; matches roster ``amount``)."""
     return resolve_payslip_disbursement_local(
         emp, amount_to_payroll_currency=amount_to_payroll_currency
@@ -309,7 +373,7 @@ def load_emergency_payment_disbursed_amount(
     repo_root: Path | None = None,
     runbook_id: str | None = None,
     currency: str | None = None,
-) -> float | None:
+) -> Decimal | None:
     """
     Read the latest emergency-payroll ``payment_record.json`` amount for an employee.
 
@@ -336,7 +400,7 @@ def load_emergency_payment_disbursed_amount(
             key=lambda p: p.stat().st_mtime,
             reverse=True,
         )
-    best: tuple[float, float] | None = None
+    best: tuple[float, Decimal] | None = None
     for run_dir in run_dirs:
         payments = run_dir / "payments"
         if not payments.is_dir():
@@ -362,7 +426,7 @@ def load_emergency_payment_disbursed_amount(
             rec_ccy = str(rec.get("currency") or (rec.get("crmSnapshot") or {}).get("currency") or "").upper()
             if want_ccy and rec_ccy and rec_ccy != want_ccy:
                 continue
-            value = float(amt)
+            value = payroll_money(amt)
             mtime = rec_path.stat().st_mtime
             if best is None or mtime > best[0]:
                 best = (mtime, value)
@@ -376,7 +440,7 @@ def resolve_payslip_disbursement_local(
     amount_to_payroll_currency: Any | None = None,
     repo_root: Path | None = None,
     runbook_id: str | None = None,
-) -> float:
+) -> Decimal:
     """
     Cash paid to the employee for payslip net (and gross when not withholding at source).
 
@@ -384,10 +448,10 @@ def resolve_payslip_disbursement_local(
     ``payment_record.json`` → CRM ``salary_usd`` in payroll currency.
     """
     if pay_run and pay_run.get("disbursed_amount") is not None:
-        return float(pay_run["disbursed_amount"])
+        return payroll_money(pay_run["disbursed_amount"])
     for key in ("disbursed_amount", "paid_amount", "net_disbursement", "disbursement_amount"):
         if emp.get(key) is not None:
-            return float(emp[key])
+            return payroll_money(emp[key])
     eid = str(emp.get("employee_id") or "")
     ccy = str(emp.get("currency") or "USD").strip().upper()
     paid = load_emergency_payment_disbursed_amount(
@@ -400,17 +464,16 @@ def resolve_payslip_disbursement_local(
     )
 
     fx = amount_to_payroll_currency or _fx
-    salary_raw = float(emp.get("salary_usd") or 0)
-    local, _ = fx(salary_raw, ccy)
-    return float(local)
+    salary_raw = payroll_money(emp.get("salary_usd") or 0)
+    return to_payroll_currency(fx, salary_raw, ccy)
 
 
 def compute_payslip_gross_from_net(
-    net_local: float,
+    net_local: Decimal | float | str,
     tax_jurisdiction: str,
     *,
-    employee_overrides: dict[str, float] | None = None,
-) -> tuple[float, list[dict[str, str]], dict[str, Any]]:
+    employee_overrides: dict[str, Any] | None = None,
+) -> tuple[Decimal, list[dict[str, str]], dict[str, Any]]:
     """
     Disbursement-mode payslip gross from net cash paid.
 
@@ -419,7 +482,6 @@ def compute_payslip_gross_from_net(
     ``gross = net + sum(tax)``. This is not traditional gross-minus-PAYE=net.
     """
     import sys
-    from decimal import Decimal
     from pathlib import Path
 
     repo = _kore_repo_root()
@@ -431,13 +493,17 @@ def compute_payslip_gross_from_net(
         get_effective_tax_rate,
     )
 
-    net_d = Decimal(str(net_local)).quantize(Decimal("0.01"))
+    net_d = payroll_money(net_local).quantize(_CENT)
     if net_d <= 0:
-        return 0.0, [], {"applied_withholding_rates": {}, "total_tax_added_local": 0.0}
+        return (
+            Decimal("0.00"),
+            [],
+            {"applied_withholding_rates": {}, "total_tax_added_local": money_str(Decimal("0.00"))},
+        )
 
     jur = (tax_jurisdiction or "").strip().upper()
     registry = JURISDICTION_TAX_REGISTRY.get(jur) or {}
-    overrides = {str(k).upper(): float(v) for k, v in (employee_overrides or {}).items()}
+    overrides = {str(k).upper(): payroll_money(v) for k, v in (employee_overrides or {}).items()}
     rows: list[dict[str, str]] = []
     applied_rates: dict[str, float] = {}
     total_tax = Decimal("0")
@@ -445,13 +511,13 @@ def compute_payslip_gross_from_net(
     for tax_type in registry.get("employee_withholdings", ()):
         tax_key = str(tax_type).upper()
         if tax_key in overrides:
-            amt = Decimal(str(overrides[tax_key])).quantize(Decimal("0.01"))
+            amt = overrides[tax_key].quantize(_CENT)
             rate_used = None
         else:
             rate = get_effective_tax_rate(jur, tax_key)
             if rate <= 0:
                 continue
-            amt = (net_d * Decimal(str(rate))).quantize(Decimal("0.01"))
+            amt = (net_d * Decimal(str(rate))).quantize(_CENT)
             rate_used = float(rate)
         if amt <= 0:
             continue
@@ -475,27 +541,25 @@ def compute_payslip_gross_from_net(
     gross_d = net_d + total_tax
     meta = {
         "applied_withholding_rates": applied_rates,
-        "total_tax_added_local": float(total_tax),
+        "total_tax_added_local": money_str(total_tax),
         "gross_additive": True,
     }
-    return float(gross_d), rows, meta
+    return gross_d, rows, meta
 
 
 def _payslip_taxable_gross_payroll(
     emp: dict[str, Any], benefits: list[dict[str, Any]] | None
-) -> float:
+) -> Decimal:
     """Taxable gross for withhold-at-source mode only (salary + cash benefits)."""
-    salary = float(emp.get("salary_usd") or 0)
-    cash_benefits = 0.0
+    salary = payroll_money(emp.get("salary_usd") or 0)
+    cash_benefits = Decimal("0")
     for b in benefits or []:
         if b.get("value_type") in ("SERVICE", "TOKEN_GRANT"):
             continue
         if b.get("value_type") == "PCT_SALARY":
-            cash_benefits += round(
-                salary * float(b.get("pct_salary") or 0) / 100, 2
-            )
+            cash_benefits += pct_salary_benefit_amount(salary, b.get("pct_salary") or 0)
         else:
-            cash_benefits += float(
+            cash_benefits += payroll_money(
                 b.get("effective_value_usd") or b.get("value_usd") or 0
             )
     return salary + cash_benefits
@@ -506,16 +570,16 @@ def _payslip_non_card_benefits_local(
     benefits: list[dict[str, Any]] | None,
     *,
     amount_to_payroll_currency: Any,
-) -> float:
+) -> Decimal:
     """
     Sum cash benefit value in payroll currency, excluding card-related benefits.
 
     Card exclusion is based on benefit ``name`` / ``category`` / ``description``
     containing the token ``card`` (case-insensitive).
     """
-    salary = float(emp.get("salary_usd") or 0)
+    salary = payroll_money(emp.get("salary_usd") or 0)
     ccy = str(emp.get("currency") or "USD").strip().upper()
-    total_usd = 0.0
+    total_usd = Decimal("0")
     for b in benefits or []:
         value_type = str(b.get("value_type") or "").upper()
         if value_type in ("SERVICE", "TOKEN_GRANT"):
@@ -530,11 +594,10 @@ def _payslip_non_card_benefits_local(
         if "card" in text_blob:
             continue
         if value_type == "PCT_SALARY":
-            total_usd += round(salary * float(b.get("pct_salary") or 0) / 100, 2)
+            total_usd += pct_salary_benefit_amount(salary, b.get("pct_salary") or 0)
         else:
-            total_usd += float(b.get("effective_value_usd") or b.get("value_usd") or 0)
-    total_local, _ = amount_to_payroll_currency(total_usd, ccy)
-    return float(total_local)
+            total_usd += payroll_money(b.get("effective_value_usd") or b.get("value_usd") or 0)
+    return to_payroll_currency(amount_to_payroll_currency, total_usd, ccy)
 
 
 def compute_payslip_statutory_deductions(
@@ -548,7 +611,6 @@ def compute_payslip_statutory_deductions(
     Returns (deduction_rows for display, summary with gross/net in local currency).
     """
     import sys
-    from decimal import Decimal
     from pathlib import Path
 
     repo = _kore_repo_root()
@@ -572,7 +634,7 @@ def compute_payslip_statutory_deductions(
     )
     if payslip_withhold_at_source():
         gross_payroll = _payslip_taxable_gross_payroll(emp, benefits)
-        gross_local, _ = amount_to_payroll_currency(gross_payroll, ccy)
+        gross_local = to_payroll_currency(amount_to_payroll_currency, gross_payroll, ccy)
     else:
         gross_local = disbursement_local
 
@@ -596,7 +658,7 @@ def compute_payslip_statutory_deductions(
     rows: list[dict[str, str]] = []
     withheld = Decimal("0")
     tax_added = Decimal("0")
-    benefits_ex_card_local = 0.0
+    benefits_ex_card_local = Decimal("0")
     applied_rates: dict[str, float] = {}
     gross_additive = False
     if payslip_withhold_at_source():
@@ -609,7 +671,7 @@ def compute_payslip_statutory_deductions(
         line = EmployeePayrollLine(
             employee_id=str(emp.get("employee_id") or ""),
             full_name=str(emp.get("full_name") or ""),
-            gross_earnings=Decimal(str(gross_local)),
+            gross_earnings=gross_local,
             currency=ccy,
             tax_overrides=overrides,
         )
@@ -639,7 +701,7 @@ def compute_payslip_statutory_deductions(
                     row["label"] = f"{row['label']} ({pct_str}%)"
         except Exception:
             pass
-        net_local = float(Decimal(str(gross_local)) - withheld)
+        net_local = gross_local - withheld
     else:
         # Disbursement mode payroll rule:
         # gross = captured/disbursed amount + (eligible non-card benefits * 2)
@@ -650,18 +712,19 @@ def compute_payslip_statutory_deductions(
             amount_to_payroll_currency=amount_to_payroll_currency,
         )
         net_local = disbursement_local
-        gross_local = float(Decimal(str(net_local + (benefits_ex_card_local * 2))).quantize(Decimal("0.01")))
+        gross_local = (net_local + (benefits_ex_card_local * 2)).quantize(_CENT)
         rows = []
         tax_added = Decimal("0")
         applied_rates = {}
         gross_additive = False
     summary = {
-        "gross_local": gross_local,
-        "disbursement_local": disbursement_local,
-        "net_local": max(0.0, net_local),
-        "total_withheld_local": float(withheld),
-        "total_tax_added_local": float(tax_added),
-        "benefits_ex_card_local": float(benefits_ex_card_local),
+        # exact decimal strings (were floats) - JSON-safe for evidence indexes
+        "gross_local": money_str(gross_local),
+        "disbursement_local": money_str(disbursement_local),
+        "net_local": money_str(max(Decimal("0"), net_local)),
+        "total_withheld_local": money_str(withheld),
+        "total_tax_added_local": money_str(tax_added),
+        "benefits_ex_card_local": money_str(benefits_ex_card_local),
         "gross_additive": gross_additive,
         "tax_jurisdiction": tax_jurisdiction,
         "applied_withholding_rates": {k: float(v) for k, v in applied_rates.items()},
@@ -711,7 +774,7 @@ def build_compliance_settlement_for_run(
         emp201 = Emp201Reference(prn=emp201_prn.strip(), period=period_label)
     lines = []
     for emp in employees:
-        gross = float(emp.get("salary_usd") or emp.get("gross_earnings") or 0)
+        gross = payroll_money(emp.get("salary_usd") or emp.get("gross_earnings") or 0)
         overrides = emp.get("tax_overrides") or emp.get("statutory_overrides") or {}
         lines.append(
             {

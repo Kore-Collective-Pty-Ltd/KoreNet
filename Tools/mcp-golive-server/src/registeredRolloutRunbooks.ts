@@ -25,6 +25,22 @@ export const REGISTERED_ROLLOUT_RUNBOOKS: Readonly<Record<string, RegisteredRoll
     runbookId: 'RB-API-DEPLOYMENT-ROLLOUT-KORENET-API-2026-06-03',
     requestedAction: 'DEPLOY_KORENET_API',
   },
+  'default/bank-proxy': {
+    runbookId: 'RB-GOLIVE-ROLLOUT-BANK-PROXY',
+    requestedAction: 'ROLLOUT_BANK_PROXY_IMAGE',
+  },
+  'default/finalisation-orchestrator': {
+    runbookId: 'RB-GOLIVE-ROLLOUT-FINALISATION-ORCHESTRATOR',
+    requestedAction: 'ROLLOUT_FINALISATION_ORCHESTRATOR_IMAGE',
+  },
+  'default/payment-confirmation-reconciler': {
+    runbookId: 'RB-GOLIVE-ROLLOUT-PAYMENT-CONFIRMATION-RECONCILER',
+    requestedAction: 'ROLLOUT_PAYMENT_CONFIRMATION_RECONCILER_IMAGE',
+  },
+  'default/payment-confirmation-ledger-bridge': {
+    runbookId: 'RB-GOLIVE-ROLLOUT-PAYMENT-CONFIRMATION-LEDGER-BRIDGE',
+    requestedAction: 'ROLLOUT_PAYMENT_CONFIRMATION_LEDGER_BRIDGE_IMAGE',
+  },
   'default/koreone-chip': {
     runbookId: 'RB-KOREONE-CHIP-ROLLOUT-001',
     requestedAction: 'DEPLOY_KOREONE_CHIP_SQL_ONLY',

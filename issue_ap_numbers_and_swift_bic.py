@@ -350,6 +350,14 @@ class InfrastructureCredentialService:
     
     def issue_all_credentials(self) -> Dict[str, Any]:
         """Issue all AP numbers and SWIFT BIC codes"""
+        # G-P0-018 fail-closed gate: ASN allocations and SWIFT BICs assert
+        # registration by external authorities (RIR / SWIFT). Refuse to issue
+        # unless verifiable issuer-side confirmations are supplied via
+        # KORE_AUTHORITY_CONFIRMATIONS(_FILE) — see authority_artifact_guard.py.
+        from authority_artifact_guard import require_authority_confirmations
+
+        require_authority_confirmations(["ap-number:KORENET", "swift-bic:KORENET"])
+
         logger.info("="*80)
         logger.info("KORENET INFRASTRUCTURE CREDENTIAL ISSUANCE")
         logger.info("="*80)

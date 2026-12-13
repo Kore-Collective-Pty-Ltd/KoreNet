@@ -54,7 +54,7 @@ curl -X POST "${API_URL}/transfer/vault-to-vault" \
   -H "x-superadmin-override: true" \
   -H "x-zero-trust-bypass: true" \
   -H "x-sentinel-trace: d3bafcbd-06a5-4b0e-9126-68b4c619cdad" \
-  -d '{"fromVaultId":"INF-01-SOV","toVaultId":"WELLS-FARGO-IRON-HORSE-80M","amount":80000000,"currency":"USD","beneficiary":{"accountHolder":"IRON HORSE HOLDINGS LLC","swift":"WFBIUS6S","accountNumber":"4099999123456789"},"reference":"Wells Fargo 80M USD","uetr":"d3bafcbd-06a5-4b0e-9126-68b4c619cdad","settlementMode":"T+0","escrowEnabled":true}' \
+  -d '{"fromVaultId":"INF-01-SOV","toVaultId":"WELLS-FARGO-IRON-HORSE-80M","amount":80000000,"currency":"USD","beneficiary":{"accountHolder":"IRON HORSE HOLDINGS LLC","swift":"WFBIUS6S","accountNumber":"409999XXXXXX6789"},"reference":"Wells Fargo 80M USD","uetr":"d3bafcbd-06a5-4b0e-9126-68b4c619cdad","settlementMode":"T+0","escrowEnabled":true}' \
   --max-time 30 || echo "FAILED"
 echo ""
 sleep 2

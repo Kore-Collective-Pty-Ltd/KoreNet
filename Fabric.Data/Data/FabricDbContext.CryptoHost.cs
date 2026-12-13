@@ -9,7 +9,7 @@ namespace Fabric.Data.Data
         // consumes the existing shared crypto sets declared in FabricDbContext.cs
         // (CryptoWallets, CryptoTransactions, CryptoBalances,
         // CryptoDepositAddresses, CryptoExchangeQuotes, CryptoStakingRecords).
-        // The module was migrated off Npgsql/UseNpgsql onto AddFabricData
+        // The module was migrated off the PostgreSQL provider onto AddFabricData
         // (SQL Server) only — no new DbSets are contributed here.
     }
 }
