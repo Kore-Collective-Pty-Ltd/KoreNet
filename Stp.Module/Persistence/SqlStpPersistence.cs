@@ -212,6 +212,20 @@ VALUES (@pid, @idem, @corr, @state, @json);";
         return rec;
     }
 
+    public async Task<IReadOnlyList<string>> ListByStateAsync(string state, int maxResults, CancellationToken ct)
+    {
+        await using var c = await OpenAsync();
+        await using var cmd = Db.Cmd(c,
+            "SELECT TOP (@n) payment_id FROM dbo.stp_transfer WHERE state=@state ORDER BY updated_at ASC;");
+        Db.Add(cmd, "n", maxResults);
+        Db.Add(cmd, "state", state);
+        var ids = new List<string>();
+        await using var rd = await cmd.ExecuteReaderAsync(ct);
+        while (await rd.ReadAsync(ct))
+            ids.Add(rd.GetString(0));
+        return ids;
+    }
+
     private async Task LoadSettlementRefsAsync(TransferRecord rec, CancellationToken ct)
     {
         foreach (var id in await GetSettlementRecordIdsAsync(rec.Transfer.PaymentId, ct))
