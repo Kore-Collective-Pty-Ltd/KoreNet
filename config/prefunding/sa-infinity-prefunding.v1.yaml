@@ -43,7 +43,7 @@ entries:
     corridor_vault_id: STANDBANK_ZAR_CORRIDOR
     ssi_ref: KORE-STD-SETTLEMENT-ZAR-001
     nostro_ref: NOSTRO-STD-ZAR-001
-    rail_subscription: standard-bank-ledger-sync
+    rail_subscription: standardbank-ledger-sync
     status: DECLARED
     owner_declared: true
     bank_confirmed: false
