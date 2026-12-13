@@ -193,6 +193,33 @@ def test_queued_acquire_cannot_open_after_pool_close(monkeypatch):
     assert len(opens) == 1
 
 
+def test_pool_reuses_connection_after_successful_checkout(monkeypatch):
+    raw = Mock()
+    cursor = raw.cursor.return_value
+    cursor.rowcount = 1
+    cursor.description = None
+    cursor.nextset.return_value = False
+    opens = []
+    monkeypatch.setattr(
+        sqlserver_store.pyodbc,
+        "connect",
+        lambda *args, **kwargs: opens.append(args) or raw,
+    )
+
+    async def exercise():
+        pool = sqlserver_store.Pool("test-only")
+        for _ in range(2):
+            async with pool.acquire() as connection:
+                await connection.fetch("SELECT 1")
+        assert len(opens) == 1
+        raw.close.assert_not_called()
+        await pool.close()
+
+    asyncio.run(exercise())
+    assert len(opens) == 1
+    raw.close.assert_called_once()
+
+
 def test_bind_map_only_reorders_values_and_json_encodes_arrays():
     amount = Decimal("9999999999999999.99")
     assert sqlserver_store.bind_values((amount, ["A", "B"]), (1, 0, 0), (1,)) == (
