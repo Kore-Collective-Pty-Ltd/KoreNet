@@ -6022,6 +6022,7 @@ koreguard:
     repository: korenetsacr.azurecr.io/korenet-api
     tag: "20261122-853bffc4f7"
 koreops:
+  serviceAccountName: korenet-deploy
   image:
     repository: korenetsacr.azurecr.io/korenet-api
     tag: "20261122-853bffc4f7"
@@ -6876,6 +6877,7 @@ ledger-layers:
     repository: korenetsacr.azurecr.io/korenet-api
     tag: "20261122-853bffc4f7"
 node-management:
+  serviceAccountName: korenet-deploy
   image:
     repository: korenetsacr.azurecr.io/korenet-api
     tag: "20261122-853bffc4f7"
@@ -6977,6 +6979,7 @@ omnibridge:
     repository: korenetsacr.azurecr.io/korenet-api
     tag: "20261122-853bffc4f7"
 omnifinal-mx:
+  serviceAccountName: korenet-deploy
   env:
   - name: Teams__ApprovalPersistence__ExpectedDatabase
     value: KoreNetProd
@@ -7165,6 +7168,7 @@ playbook-service:
     repository: korenetsacr.azurecr.io/korenet-api
     tag: "20261122-853bffc4f7"
 quest:
+  serviceAccountName: korenet-deploy
   env:
   - name: Teams__ApprovalPersistence__ExpectedDatabase
     value: KoreNetProd
@@ -7202,6 +7206,7 @@ quest:
     repository: korenetsacr.azurecr.io/korenet-api
     tag: "20261122-853bffc4f7"
 rails:
+  serviceAccountName: korenet-deploy
   image:
     repository: korenetsacr.azurecr.io/korenet-api
     tag: "20261122-853bffc4f7"
@@ -7377,6 +7382,7 @@ satellite-feed:
     repository: korenetsacr.azurecr.io/korenet-api
     tag: "20261122-853bffc4f7"
 security:
+  serviceAccountName: korenet-deploy
   image:
     repository: korenetsacr.azurecr.io/korenet-api
     tag: "20261122-853bffc4f7"
@@ -8020,6 +8026,7 @@ signalr-integration:
     repository: korenetsacr.azurecr.io/korenet-api
     tag: "20261122-853bffc4f7"
 smartcontract:
+  serviceAccountName: korenet-deploy
   image:
     repository: korenetsacr.azurecr.io/korenet-api
     tag: "20261122-853bffc4f7"
@@ -10887,6 +10894,7 @@ microsoftfabric-integration:
     tag: "sql-latest"
     digest: "sha256:4ba6376fb2989ede7354f04744a157043ab7bfd83acab51b6a88604aed4ee2df"
 banks:
+  serviceAccountName: korenet-deploy
   image:
     repository: korenetsacr.azurecr.io/korenet-api
     tag: "20261122-853bffc4f7"
@@ -11452,6 +11460,7 @@ koretunnel:
   - name: ConnectionStrings__FabricSqlDb
     valueFrom: *id007
 nostro-management:
+  serviceAccountName: korenet-deploy
   image:
     repository: korenetsacr.azurecr.io/korenet-api
     tag: "20261210-oraclefix2"
@@ -12306,6 +12315,7 @@ threat-defense:
   - name: ConnectionStrings__FabricSqlDb
     valueFrom: *id007
 unified-account-view:
+  serviceAccountName: korenet-deploy
   image:
     repository: korenetsacr.azurecr.io/korenet-api
     tag: "20261122-853bffc4f7"
