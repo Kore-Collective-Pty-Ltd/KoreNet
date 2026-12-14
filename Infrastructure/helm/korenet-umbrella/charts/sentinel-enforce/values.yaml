@@ -89,7 +89,7 @@ env:
         name: korenet-secrets
         key: redis-connection-string
   - name: SERVICE_BUS_NAMESPACE
-    value: korenet-servicebus
+    value: korenet-servicebus-premium
   - name: KEY_VAULT_URI
     value: https://koreconfigsa.vault.azure.net
   - name: LICK_VARIANT

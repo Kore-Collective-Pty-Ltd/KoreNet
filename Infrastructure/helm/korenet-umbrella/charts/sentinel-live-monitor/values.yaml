@@ -138,7 +138,7 @@ env:
   - name: FABRIC_DATA_GRPC_URL
     value: http://fabric-data:50051
   - name: AZURE_SERVICEBUS_NAMESPACE
-    value: korenet-servicebus
+    value: korenet-servicebus-premium
   - name: AZURE_SERVICEBUS_PORT
     value: '5671'
   - name: REDIS_HOST
