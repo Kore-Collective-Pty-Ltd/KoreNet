@@ -229,6 +229,8 @@ class Pool:
         self.naive_datetime_utc = naive_datetime_utc
         self._closed = False
         self._slots = asyncio.Semaphore(max_size)
+        self._idle: list[tuple[Any, float]] = []
+        self._idle_validate_after_seconds = 30.0
         # Azure SQL without an explicit auth mode or password -> Entra token auth
         # (Workload Identity in-cluster, az login locally). Never a password path.
         low = dsn.lower()
@@ -242,25 +244,69 @@ class Pool:
             kwargs["attrs_before"] = _entra_token_attrs()
         return pyodbc.connect(self.dsn, **kwargs)
 
+    async def _open(self):
+        opening = asyncio.create_task(asyncio.to_thread(self._connect))
+        try:
+            return await asyncio.shield(opening)
+        except asyncio.CancelledError:
+            raw = await _finish_worker(opening)
+            await _offload(raw.close)
+            raise
+
+    async def _close_raw(self, raw):
+        await _offload(raw.close)
+
+    async def _validate(self, raw) -> bool:
+        def probe():
+            cursor = raw.cursor()
+            try:
+                cursor.execute("SELECT 1")
+                cursor.fetchone()
+            finally:
+                cursor.close()
+
+        try:
+            await _offload(probe)
+            return True
+        except Exception:
+            try:
+                await self._close_raw(raw)
+            finally:
+                return False
+
+    async def _checkout(self):
+        while self._idle:
+            raw, returned_at = self._idle.pop()
+            if time.monotonic() - returned_at < self._idle_validate_after_seconds:
+                return raw
+            if await self._validate(raw):
+                return raw
+        return await self._open()
+
     @asynccontextmanager
     async def acquire(self):
         if self._closed:
             raise RuntimeError("SQL Server pool is closed")
-        async with self._slots:
+        await self._slots.acquire()
+        try:
             if self._closed:
                 raise RuntimeError("SQL Server pool is closed")
-            opening = asyncio.create_task(asyncio.to_thread(self._connect))
-            try:
-                raw = await asyncio.shield(opening)
-            except asyncio.CancelledError:
-                raw = await _finish_worker(opening)
-                await _offload(raw.close)
-                raise
+            raw = await self._checkout()
             try:
                 raw.timeout = 30
                 yield Connection(raw, self.allowed_queries, self.naive_datetime_utc)
-            finally:
-                await _offload(raw.close)
+            except BaseException:
+                await self._close_raw(raw)
+                raise
+            if self._closed:
+                await self._close_raw(raw)
+            else:
+                self._idle.append((raw, time.monotonic()))
+        finally:
+            self._slots.release()
 
     async def close(self):
         self._closed = True
+        idle, self._idle = self._idle, []
+        for raw, _returned_at in idle:
+            await self._close_raw(raw)
