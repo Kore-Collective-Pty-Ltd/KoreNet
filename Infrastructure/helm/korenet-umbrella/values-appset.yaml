@@ -11447,6 +11447,14 @@ nostro-management:
     value: korenet-sbus-alias.servicebus.windows.net
   - name: AZURE_SERVICEBUS_FQDN
     value: korenet-sbus-alias.servicebus.windows.net
+  - name: MessageBus__NamespaceFqdn
+    value: korenet-sbus-alias.servicebus.windows.net
+  - name: Messaging__ServiceBus__NamespaceFqdn
+    value: korenet-sbus-alias.servicebus.windows.net
+  - name: ServiceBus__NamespaceFqdn
+    value: korenet-sbus-alias.servicebus.windows.net
+  - name: Fleet__ServiceBusNamespaceFqdn
+    value: korenet-sbus-alias.servicebus.windows.net
   - name: PnrControlPlane__ErrorConsumer__ServiceBusNamespaceFqdn
     value: korenet-sbus-alias.servicebus.windows.net
   - name: PnrControlPlane__ExecutionAgent__ServiceBusNamespaceFqdn
