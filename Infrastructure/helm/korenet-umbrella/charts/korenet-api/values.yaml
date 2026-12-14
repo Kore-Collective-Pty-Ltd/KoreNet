@@ -810,8 +810,6 @@ env:
     value: '0xF20C7A7EC13B326736DD34AeB036D4978f17FFc4'
   - name: Treasury__AllowFallbackReserve
     value: 'true'
-  - name: ESCROW_ENDPOINT
-    value: http://korenet-umbrella-escrow.korenet.svc:80
   - name: VALE_ENDPOINT
     value: http://vale.korenet.svc:80
   - name: CRYPTOHOST_ENDPOINT
