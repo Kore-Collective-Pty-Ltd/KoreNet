@@ -98,8 +98,6 @@ env:
       secretKeyRef:
         name: korenet-secrets
         key: UNIVERSAL_LICK_HMAC_KEY
-  - name: ASPNETCORE_ENVIRONMENT
-    value: Production
   - name: MessageBus__Type
     value: AzureServiceBus
   - name: MessageBus__Namespace
