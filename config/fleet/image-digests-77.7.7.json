@@ -301,7 +301,7 @@
       "resolvedFrom": "existing-77.7.7"
     },
     "compliance-dashboard": {
-      "digest": "sha256:dd537801c796a71ca15184c8560b9661fd800fb1f12ac44fa18c51496c0fda26",
+      "digest": "sha256:38d78e74ac0a8df4908741519b41f5001f55166adcd42e83894868fa297cb502",
       "tag": "77.7.7",
       "resolvedFrom": "existing-77.7.7"
     },
@@ -756,7 +756,7 @@
       "resolvedFrom": "existing-77.7.7"
     },
     "kore-jpm-ledger-oracle": {
-      "digest": "sha256:13f9b7a7f0561b38744a088446f7462c2c43eb8fadbf640ffbde9cc6290525f9",
+      "digest": "sha256:e4a49ee108bfe7a3b493bf939cb8d99792a23635836f5fd8c14878e85daf3f10",
       "tag": "77.7.7",
       "resolvedFrom": "existing-77.7.7"
     },
@@ -1281,7 +1281,7 @@
       "resolvedFrom": "existing-77.7.7"
     },
     "korenet/clearing-sa": {
-      "digest": "sha256:4746c32c5a514488236a8f1c5f2db89dbd7c22caec488a2bd0e99cdecdfa40c9",
+      "digest": "sha256:38d78e74ac0a8df4908741519b41f5001f55166adcd42e83894868fa297cb502",
       "tag": "77.7.7",
       "resolvedFrom": "existing-77.7.7"
     },
@@ -1366,7 +1366,7 @@
       "resolvedFrom": "existing-77.7.7"
     },
     "korenet/escrow": {
-      "digest": "sha256:def82077300d8c7d99d1e91075a3cb929d5cedad6d306ca1bb354b824f4c17ea",
+      "digest": "sha256:618ff11308ea5ae9a5e12e21470b53ad62568938feedf18a299f856b76ea1da0",
       "tag": "77.7.7",
       "resolvedFrom": "real-20260805-1723"
     },
@@ -1791,12 +1791,12 @@
       "resolvedFrom": "existing-77.7.7"
     },
     "korenet/sentinel-inbound-worker": {
-      "digest": "sha256:d28e2aa1f785f4a91580fe253d1c5bff05d50bb9840bd8a8c6c5105645048843",
+      "digest": "sha256:b8f71dd64fdd5c8535639f35d2da2f9c80cb782124c9fd73a158d1cf4a8f965a",
       "tag": "77.7.7",
       "resolvedFrom": "7.7.7"
     },
     "korenet/sentinel-persona": {
-      "digest": "sha256:4c7ca0cb813f2ac85cabb287fbb6b7b10cd7aff22e3235651af9d80127f2dc1a",
+      "digest": "sha256:38d78e74ac0a8df4908741519b41f5001f55166adcd42e83894868fa297cb502",
       "tag": "77.7.7",
       "resolvedFrom": "existing-77.7.7"
     },
@@ -2241,7 +2241,7 @@
       "resolvedFrom": "7.7.8-c303bad0b741"
     },
     "mcp/blockchainmonitor": {
-      "digest": "sha256:5ced9f2a8db4172407aea0e4018e8906e6c2703a417fae7852766b4c3470f411",
+      "digest": "sha256:02303cb3d81a9744a2ad01f57ebb399b290e7fd366f20fe4deb226590d5c98d0",
       "tag": "77.7.7",
       "resolvedFrom": "latest"
     },
@@ -2326,7 +2326,7 @@
       "resolvedFrom": "e286b73b1e2fab089ab6c3251d775e9372257e4d"
     },
     "mcp/koretradex": {
-      "digest": "sha256:e36f4d878e17c07dc1fd4342f415c512a3b1376f1442bcbed026703f747636af",
+      "digest": "sha256:d492ac109b4f70e338d2da816f2589d2f2bb56dac51628d36a94aaff926af595",
       "tag": "77.7.7",
       "resolvedFrom": "latest"
     },
@@ -2546,7 +2546,7 @@
       "resolvedFrom": "existing-77.7.7"
     },
     "one-dashboard": {
-      "digest": "sha256:d1e772d131325af13a1d4eb8636848729cfe064add8ffbb5311edfa54bd2bbc5",
+      "digest": "sha256:38d78e74ac0a8df4908741519b41f5001f55166adcd42e83894868fa297cb502",
       "tag": "77.7.7",
       "resolvedFrom": "existing-77.7.7"
     },
@@ -3256,7 +3256,7 @@
       "resolvedFrom": "existing-77.7.7"
     },
     "korenet/sentinel-dashboard": {
-      "digest": "sha256:97f29e8413d08d1a79c67f6a9fc17771a9607e6627db01816d2cca2ae75922cb",
+      "digest": "sha256:38d78e74ac0a8df4908741519b41f5001f55166adcd42e83894868fa297cb502",
       "tag": "77.7.7",
       "resolvedFrom": "existing-77.7.7"
     },
@@ -3266,7 +3266,7 @@
       "resolvedFrom": "existing-77.7.7"
     },
     "korenet/settlements-dashboard": {
-      "digest": "sha256:4c9a8e1d0e341dd37a37c9763216a36f350b4722ac8209b20d3c3ff351763a17",
+      "digest": "sha256:38d78e74ac0a8df4908741519b41f5001f55166adcd42e83894868fa297cb502",
       "tag": "77.7.7",
       "resolvedFrom": "existing-77.7.7"
     },
