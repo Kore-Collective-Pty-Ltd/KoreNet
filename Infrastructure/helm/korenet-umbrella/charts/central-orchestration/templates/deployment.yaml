@@ -19,6 +19,7 @@ spec:
         app: central-orchestration
         version: {{ .Chart.AppVersion }}
     spec:
+      serviceAccountName: korenet-deploy
       containers:
         - name: central-orchestration
           image: "{{ .Values.image.repository }}:{{ .Values.image.tag }}"
