@@ -9850,8 +9850,8 @@ kore-jpm-ledger-oracle:
   - name: ConnectionStrings__LedgerDb
     valueFrom:
       secretKeyRef:
-        name: korenet-secrets
-        key: database-connection-string
+        name: jpm-ledger-pg-connection
+        key: connectionString
   - name: Redis__ConnectionString
     valueFrom:
       secretKeyRef:
