@@ -15,6 +15,7 @@ spec:
   template:
     metadata:
       labels:
+        azure.workload.identity/use: "true"
         app: central-orchestration
         version: {{ .Chart.AppVersion }}
     spec:
