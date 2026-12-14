@@ -20,6 +20,7 @@ spec:
         orchestration: military
         personas: enabled
     spec:
+      serviceAccountName: korenet-deploy
       containers:
       - name: {{ .Chart.Name }}
         image: "{{ .Values.image.repository }}:{{ .Values.image.tag }}"
