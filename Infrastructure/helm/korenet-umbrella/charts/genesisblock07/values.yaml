@@ -81,8 +81,6 @@ env:
       secretKeyRef:
         name: korenet-secrets
         key: UNIVERSAL_LICK_HMAC_KEY
-  - name: Teams__ApprovalPersistence__ExpectedDatabase
-    value: KoreNetProd
   - name: ASPNETCORE_ENVIRONMENT
     value: Production
   - name: ASPNETCORE_URLS
