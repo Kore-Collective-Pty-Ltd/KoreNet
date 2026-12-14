@@ -1349,6 +1349,36 @@
         "vaultId": "DEUTDEFF-ACC-BOJPJPJT-NOSTRO-USD",
         "accountName": "Bank of Japan (BOJPJPJT) USD nostro held at Deutsche Bank - vostro hold, FFC Marine Foundation at SMBC",
         "accountType": "NOSTRO"
+      },
+      "SMBCJPJT-NOSTRO-USD": {
+        "vaultId": "DEUTDEFF-ACC-SMBCJPJT-NOSTRO-USD",
+        "accountName": "SMBC USD nostro held at Deutsche Bank",
+        "accountType": "NOSTRO"
+      },
+      "SMBCJPJT-VOSTRO-USD": {
+        "vaultId": "DEUTDEFF-ACC-SMBCJPJT-VOSTRO-USD",
+        "accountName": "SMBC USD vostro held at Deutsche Bank",
+        "accountType": "VOSTRO"
+      },
+      "BOJPJPJT-NOSTRO-USD": {
+        "vaultId": "DEUTDEFF-ACC-BOJPJPJT-NOSTRO-USD",
+        "accountName": "Bank of Japan USD nostro held at Deutsche Bank",
+        "accountType": "NOSTRO"
+      },
+      "BOJPJPJT-VOSTRO-USD": {
+        "vaultId": "DEUTDEFF-ACC-BOJPJPJT-VOSTRO-USD",
+        "accountName": "Bank of Japan USD vostro held at Deutsche Bank",
+        "accountType": "VOSTRO"
+      },
+      "MARKDEFF-NOSTRO-USD": {
+        "vaultId": "DEUTDEFF-ACC-MARKDEFF-NOSTRO-USD",
+        "accountName": "Deutsche Bundesbank USD nostro held at Deutsche Bank",
+        "accountType": "NOSTRO"
+      },
+      "MARKDEFF-VOSTRO-USD": {
+        "vaultId": "DEUTDEFF-ACC-MARKDEFF-VOSTRO-USD",
+        "accountName": "Deutsche Bundesbank USD vostro held at Deutsche Bank",
+        "accountType": "VOSTRO"
       }
     }
   },
@@ -1759,6 +1789,11 @@
         "vaultId": "BOJ-ACC-CSRB-SOVEREIGN-PERPETUAL-GRANT",
         "accountName": "CSRB Sovereign Perpetual Grant — master pool (unallocated backing, owner-declared)",
         "accountType": "CENTRAL_BANK_MASTER_VAULT"
+      },
+      "DEUTDEFF-VOSTRO-USD": {
+        "vaultId": "BOJPJPJT-ACC-DEUTDEFF-VOSTRO-USD",
+        "accountName": "Deutsche Bank USD vostro held at Bank of Japan",
+        "accountType": "VOSTRO"
       }
     }
   },
@@ -1774,6 +1809,16 @@
         "vaultId": "BUNDESBANK-ACC-BUNDESBANK-SETTLEMENT-EUR",
         "accountName": "Bundesbank Settlement EUR Account",
         "accountType": "NOSTRO"
+      },
+      "GENODEF1MIB-NOSTRO-EUR": {
+        "vaultId": "MARKDEFF-ACC-GENODEF1MIB-NOSTRO-EUR",
+        "accountName": "Raiffeisenbank EUR nostro held at Bundesbank",
+        "accountType": "NOSTRO"
+      },
+      "GENODEF1MIB-VOSTRO-EUR": {
+        "vaultId": "MARKDEFF-ACC-GENODEF1MIB-VOSTRO-EUR",
+        "accountName": "Raiffeisenbank EUR vostro held at Bundesbank",
+        "accountType": "VOSTRO"
       }
     }
   },
@@ -2025,6 +2070,11 @@
         "vaultId": "SMBCJPJT-TENANT-ACC-226-5267429",
         "accountName": "Koichi Tsuda",
         "accountType": "CUSTOMER"
+      },
+      "DEUTDEFF-VOSTRO-USD": {
+        "vaultId": "SMBCJPJT-ACC-DEUTDEFF-VOSTRO-USD",
+        "accountName": "Deutsche Bank USD vostro held at SMBC",
+        "accountType": "VOSTRO"
       }
     }
   },
