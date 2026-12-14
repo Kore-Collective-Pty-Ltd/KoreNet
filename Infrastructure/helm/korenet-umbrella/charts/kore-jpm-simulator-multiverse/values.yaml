@@ -103,8 +103,6 @@ readinessProbe:
   timeoutSeconds: 3
   failureThreshold: 3
 env:
-  - name: Teams__ApprovalPersistence__ExpectedDatabase
-    value: "KoreNetProd"
   - name: LICK__HmacKey
     valueFrom:
       secretKeyRef:
