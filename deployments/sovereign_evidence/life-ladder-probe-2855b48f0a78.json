@@ -1,0 +1,103 @@
+{
+  "canonical_sha256": "2855b48f0a78990362e00b6b601b1d6602c9a4f43561be0f362112c919c080fb",
+  "evidence": {
+    "allGreen": false,
+    "armedForCutover": false,
+    "blockingFindings": [
+      "I (Identity): azure-servicebus-bond-connection-string missing in korenet-secrets",
+      "I (Identity): Fleet WI labels: 0/4 service accounts",
+      "I (Identity): Primary API deployment korenet-api ZeroTrust__Enabled is not true",
+      "F (Finality) AMBER: Fleet governance dry-run success=false",
+      "F (Finality) AMBER: Dual-plane agent self-report evidence missing from governance dry-run"
+    ],
+    "correlationId": "e2e-golive-20261213c",
+    "evidencePath": "",
+    "lifeLadder": {
+      "E": "GREEN",
+      "F": "AMBER",
+      "I": "RED",
+      "L": "GREEN"
+    },
+    "rungs": [
+      {
+        "findings": [],
+        "healthy": true,
+        "metrics": {
+          "account_attestation_present": true,
+          "halted_reason": null,
+          "kip_session_id": "KIP-STD-20261213-28899604",
+          "kip_success": true,
+          "ledger_drift_detected": false
+        },
+        "name": "Liquidity",
+        "rung": "L",
+        "status": "GREEN"
+      },
+      {
+        "findings": [
+          "azure-servicebus-bond-connection-string missing in korenet-secrets",
+          "Fleet WI labels: 0/4 service accounts",
+          "Primary API deployment korenet-api ZeroTrust__Enabled is not true"
+        ],
+        "healthy": false,
+        "metrics": {
+          "bond_secret_present": false,
+          "fleet_workload_identity_sa_count": 0,
+          "fleet_workload_identity_sa_required": 4,
+          "zero_trust_korenet-api": null,
+          "zero_trust_korenet-korenet-api": null
+        },
+        "name": "Identity",
+        "rung": "I",
+        "status": "RED"
+      },
+      {
+        "findings": [
+          "Fleet governance dry-run success=false",
+          "Dual-plane agent self-report evidence missing from governance dry-run"
+        ],
+        "healthy": false,
+        "metrics": {
+          "agent_self_report_ratio": 0.0,
+          "agent_self_report_ratio_required": 0.8,
+          "communication_plane_fail_closed": false,
+          "communication_plane_status": "HEALTHY",
+          "dual_plane_liveness_evidence_present": false,
+          "fleet_agents_active": 55,
+          "fleet_agents_total": 56,
+          "governance_detail": "{\"correlationId\":\"e2e-golive-20261213c\",\"causationId\":\"e2e-golive-20261213c\",\"dryRun\":true,\"success\":false,\"failClosed\":true,\"auditTopic\":\"quest-decision-log\",\"auditSubscription\":\"audit-consumer\",\"serviceBusNamespace\":\"korenet-servicebus\",\"health\":{\"correlationId\":\"e2e-golive-20261213c\",\"overallStatus\":\"HEALTHY\",\"failClosed\":false,\"probes\":[{\"name\":\"teams-bot\",\"healthy\":true,\"detail\":\"GET http://msteams-notification.default.svc.cluster.local:8080/health ? 200\"},{\"name\":\"korenet-api\",\"healthy\":tr",
+          "governance_fail_closed": true,
+          "governance_http_code": 200,
+          "governance_lick_signed": true,
+          "governance_overall_status": "HEALTHY",
+          "governance_success": false,
+          "korechain_anchor_present": true,
+          "last_runbook_id": "EPR-RB-20260607211128-BCB3D24B",
+          "life_bridge_http_code": 200,
+          "life_bridge_module": "LifeBridge",
+          "life_bridge_status": "ok",
+          "mtls_configured": false,
+          "recent_settled_count": 232
+        },
+        "name": "Finality",
+        "rung": "F",
+        "status": "AMBER"
+      },
+      {
+        "findings": [],
+        "healthy": true,
+        "metrics": {
+          "copilot_manifest_dirs": 57,
+          "genesis_block_07_hash_configured": false,
+          "lick_hmac_key": "present",
+          "manifest_root": "C:\\Users\\BryanMaiden\\KoreNet-main\\MSTeamsNotification.Module\\TeamsAgentManifests"
+        },
+        "name": "Evidence",
+        "rung": "E",
+        "status": "GREEN"
+      }
+    ],
+    "timestampUtc": "2026-12-13T03:01:55Z"
+  },
+  "lick_signature_hex": "ecc864ac495450f0c6103a78d4ca2baa912b08a99558b84ee753b7b0c43e839d"
+}

@@ -1,0 +1,96 @@
+{
+  "canonical_sha256": "a4c1b9fbe10cb64ab06432bed5c5924a7717e10793f971e50ee830535aa91d0b",
+  "evidence": {
+    "allGreen": false,
+    "armedForCutover": false,
+    "blockingFindings": [
+      "F (Finality): Dual-plane agent self-report evidence missing from governance dry-run",
+      "F (Finality): Governance dry-run HTTP 403"
+    ],
+    "correlationId": "omega777-gates-1797206631",
+    "evidencePath": "",
+    "lifeLadder": {
+      "E": "GREEN",
+      "F": "RED",
+      "I": "GREEN",
+      "L": "GREEN"
+    },
+    "rungs": [
+      {
+        "findings": [],
+        "healthy": true,
+        "metrics": {
+          "account_attestation_present": true,
+          "halted_reason": null,
+          "kip_session_id": "KIP-STD-20261214-95A8A79C",
+          "kip_success": true,
+          "ledger_drift_detected": false
+        },
+        "name": "Liquidity",
+        "rung": "L",
+        "status": "GREEN"
+      },
+      {
+        "findings": [],
+        "healthy": true,
+        "metrics": {
+          "bond_secret_present": true,
+          "fleet_workload_identity_sa_count": 4,
+          "fleet_workload_identity_sa_required": 4,
+          "zero_trust_korenet-api": "true",
+          "zero_trust_korenet-korenet-api": "true"
+        },
+        "name": "Identity",
+        "rung": "I",
+        "status": "GREEN"
+      },
+      {
+        "findings": [
+          "Dual-plane agent self-report evidence missing from governance dry-run",
+          "Governance dry-run HTTP 403"
+        ],
+        "healthy": false,
+        "metrics": {
+          "agent_self_report_ratio": 0.0,
+          "agent_self_report_ratio_required": 0.8,
+          "communication_plane_fail_closed": null,
+          "communication_plane_status": null,
+          "dual_plane_liveness_evidence_present": false,
+          "fleet_agents_active": 0,
+          "fleet_agents_total": 0,
+          "governance_detail": "{\"error\":\"Governance probe header required\",\"header\":\"X-Governance-Probe\",\"hint\":\"Set Fleet:GovernanceProbeKey in configuration and pass matching X-Governance-Probe header\"}",
+          "governance_fail_closed": null,
+          "governance_http_code": 403,
+          "governance_lick_signed": true,
+          "governance_overall_status": null,
+          "governance_success": null,
+          "korechain_anchor_present": true,
+          "last_runbook_id": "EPR-RB-20260607211128-BCB3D24B",
+          "life_bridge_http_code": 200,
+          "life_bridge_module": "life_bridge",
+          "life_bridge_status": "ok",
+          "mtls_configured": false,
+          "recent_settled_count": 232
+        },
+        "name": "Finality",
+        "rung": "F",
+        "status": "RED"
+      },
+      {
+        "findings": [],
+        "healthy": true,
+        "metrics": {
+          "copilot_manifest_dirs": 57,
+          "genesis_block_07_hash_configured": false,
+          "lick_hmac_key": "present",
+          "manifest_root": "C:\\Users\\BryanMaiden\\KoreNet-main\\MSTeamsNotification.Module\\TeamsAgentManifests"
+        },
+        "name": "Evidence",
+        "rung": "E",
+        "status": "GREEN"
+      }
+    ],
+    "timestampUtc": "2026-12-14T00:04:04Z"
+  },
+  "lick_signature_hex": "3ae4ba131712b80b322412c60043d31de40abdf26678dc81998967f0320ffe8c"
+}
