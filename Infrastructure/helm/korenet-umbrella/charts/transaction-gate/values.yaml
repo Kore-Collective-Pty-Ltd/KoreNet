@@ -32,6 +32,11 @@ ingress:
         - transaction-gate.korenet.cloud
 
 env:
+  - name: KORENET_SQL_CONNECTION_STRING
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: sql-connection-string
   - name: ConnectionStrings__KoreNetDb
     valueFrom:
       secretKeyRef:
@@ -116,3 +121,6 @@ autoscaling:
   minReplicas: 1
   maxReplicas: 10
   targetCPUUtilizationPercentage: 80
+serviceAccount:
+  create: false
+  name: korenet-deploy

@@ -8,7 +8,7 @@ fullnameOverride: ''
 serviceAccount:
   create: false
   annotations: {}
-  name: 'korenet-deploy'
+  name: korenet-deploy
 podAnnotations: {}
 podSecurityContext:
   fsGroup: 2000
@@ -53,6 +53,16 @@ ingress:
       port:
         number: 8080
 env:
+  - name: VECTOR_ZULU_JWT_SECRET
+    valueFrom:
+      secretKeyRef:
+        name: korenet-api-vector-zulu-credentials
+        key: VECTOR_ZULU_JWT_SECRET
+  - name: VECTOR_ZULU_LICK_KEY
+    valueFrom:
+      secretKeyRef:
+        name: korenet-api-vector-zulu-credentials
+        key: VECTOR_ZULU_LICK_KEY
   - name: ConnectionStrings__FabricSqlDb
     valueFrom:
       secretKeyRef:
