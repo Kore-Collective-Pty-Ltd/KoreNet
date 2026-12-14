@@ -11,6 +11,6 @@ def test_korenet_api_digest_matches_live_deployed_manifest():
 
     entry = manifest["images"]["korenet-api"]
 
-    assert entry["digest"] == "sha256:38d78e74ac0a8df4908741519b41f5001f55166adcd42e83894868fa297cb502"
+    assert entry["digest"] == "sha256:500a5cd463150922cc661fd39f44c02139c5bd9925153754f8f026562688bc92"
     assert entry["tag"] == "77.7.7"
-    assert "20261206-0c728fa94e" in entry["resolvedFrom"]
+    assert "20261214-golive-4a6885" in entry["resolvedFrom"]
