@@ -5284,7 +5284,7 @@ corridor-management:
     tag: "20261122-853bffc4f7"
   env:
   - name: PnrControlPlane__ErrorConsumer__ServiceBusNamespaceFqdn
-    value: korenet-servicebus.servicebus.windows.net
+    value: korenet-servicebus-premium.servicebus.windows.net
   - name: ConnectionStrings__KoreNetDb
     valueFrom:
       secretKeyRef:
@@ -9116,7 +9116,7 @@ orchestration:
         name: korenet-secrets
         key: KORE-LICK-HMAC-KEY
   - name: AZURE_SERVICEBUS_NAMESPACE
-    value: korenet-servicebus
+    value: korenet-servicebus-premium
   - name: REDIS_HOST
     value: redis-korenet-cjyr25pvnbxgm.redis.cache.windows.net
   - name: REDIS_PORT
