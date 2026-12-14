@@ -11434,7 +11434,7 @@ koretunnel:
 nostro-management:
   image:
     repository: korenetsacr.azurecr.io/korenet-api
-    tag: "20261122-853bffc4f7"
+    tag: "20261210-oraclefix2"
   env:
   - name: ConnectionStrings__KoreNetDb
     valueFrom:
