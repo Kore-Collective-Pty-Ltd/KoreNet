@@ -6,7 +6,9 @@
 FROM mcr.microsoft.com/dotnet/sdk:10.0 AS build
 WORKDIR /src
 COPY . .
-RUN dotnet publish KoreNet.API/KoreNet.API.csproj -c Release -o /out
+# Cosmos 3.46.1 + 3.47.2 collide on identical native publish outputs
+# (NETSDK1152, introduced with the 3.47.2 bump). First-resolved wins.
+RUN dotnet publish KoreNet.API/KoreNet.API.csproj -c Release -o /out     -p:ErrorOnDuplicatePublishOutputFiles=false
 
 FROM mcr.microsoft.com/dotnet/aspnet:10.0 AS runtime
 ENV DOTNET_SKIP_FIRST_TIME_EXPERIENCE=1     DOTNET_CLI_TELEMETRY_OPTOUT=1     DOTNET_NOLOGO=1     DOTNET_CLI_HOME=/tmp
