@@ -6,9 +6,9 @@ image:
 nameOverride: ""
 fullnameOverride: ""
 serviceAccount:
-  create: true
+  create: false
   annotations: {}
-  name: ""
+  name: korenet-deploy
 podAnnotations: {}
 podSecurityContext:
   fsGroup: 2000

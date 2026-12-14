@@ -33,6 +33,16 @@ resources:
     cpu: 500m
     memory: 4Gi
 env:
+  - name: KORENET_PG_CONNECTION_STRING
+    valueFrom:
+      secretKeyRef:
+        name: fabric-pg-connection
+        key: connectionString
+  - name: AZURE_POSTGRESQL_CONNECTION_STRING
+    valueFrom:
+      secretKeyRef:
+        name: fabric-pg-connection
+        key: connectionString
   - name: LICK__HmacKey
     valueFrom:
       secretKeyRef:
@@ -232,6 +242,7 @@ env:
         name: korenet-secrets
         key: storage-connection-string
 serviceAccount:
+  create: false
   name: korenet-deploy
 nodeSelector: {}
 tolerations: []

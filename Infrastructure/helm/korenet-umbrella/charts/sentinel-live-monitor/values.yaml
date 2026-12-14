@@ -8,9 +8,9 @@ imagePullSecrets:
 nameOverride: ''
 fullnameOverride: sentinel-live-monitor
 serviceAccount:
-  create: true
+  create: false
   annotations: {}
-  name: sentinel-live-monitor-sa
+  name: korenet-deploy
 podAnnotations:
   prometheus.io/scrape: 'true'
   prometheus.io/port: '8080'
