@@ -1794,6 +1794,16 @@
         "vaultId": "BOJPJPJT-ACC-DEUTDEFF-VOSTRO-USD",
         "accountName": "Deutsche Bank USD vostro held at Bank of Japan",
         "accountType": "VOSTRO"
+      },
+      "BOJPJPJT-VOSTRO-USD": {
+        "vaultId": "BOJPJPJT-ACC-BOJPJPJT-VOSTRO-USD",
+        "accountName": "BOJ USD vostro held at Bank of Japan",
+        "accountType": "VOSTRO"
+      },
+      "SMBCJPJT-NOSTRO-USD": {
+        "vaultId": "BOJPJPJT-ACC-SMBCJPJT-NOSTRO-USD",
+        "accountName": "SMBC USD nostro held at Bank of Japan",
+        "accountType": "NOSTRO"
       }
     }
   },
@@ -2075,6 +2085,16 @@
         "vaultId": "SMBCJPJT-ACC-DEUTDEFF-VOSTRO-USD",
         "accountName": "Deutsche Bank USD vostro held at SMBC",
         "accountType": "VOSTRO"
+      },
+      "MARKDEFF-VOSTRO-USD": {
+        "vaultId": "SMBCJPJT-ACC-MARKDEFF-VOSTRO-USD",
+        "accountName": "Deutsche Bundesbank USD vostro held at SMBC",
+        "accountType": "VOSTRO"
+      },
+      "GENODEF1MIB-NOSTRO-EUR": {
+        "vaultId": "SMBCJPJT-ACC-GENODEF1MIB-NOSTRO-EUR",
+        "accountName": "Raiffeisenbank EUR nostro held at SMBC",
+        "accountType": "NOSTRO"
       }
     }
   },
