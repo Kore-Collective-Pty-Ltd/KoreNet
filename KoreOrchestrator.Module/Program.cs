@@ -152,7 +152,7 @@ builder.Services.AddSingleton<ServiceBusClient>(sp =>
         Log.Warning("SERVICEBUS_CONNECTION_STRING not configured — Service Bus client will use offline fallback");
         // Return a client with a valid-format connection string that will fail on actual send
         // This prevents DI activation failures while allowing the orchestrator to start
-        connectionString = "Endpoint=sb://korenet-servicebus.servicebus.windows.net/;SharedAccessKeyName=offline;SharedAccessKey=b2ZmbGluZQ==";
+        connectionString = "Endpoint=sb://korenet-servicebus-premium.servicebus.windows.net/;SharedAccessKeyName=offline;SharedAccessKey=b2ZmbGluZQ==";
     }
     return new ServiceBusClient(connectionString);
 });
