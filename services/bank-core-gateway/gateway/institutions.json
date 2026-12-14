@@ -1344,6 +1344,11 @@
         "vaultId": "DEUTDEFF-ACC-SMBCJPJT-NOSTRO-USD",
         "accountName": "SMBC (SMBCJPJT) USD nostro held at Deutsche Bank - FFC settlement account",
         "accountType": "NOSTRO"
+      },
+      "BOJPJPJT-NOSTRO-DEUTDEFF-USD": {
+        "vaultId": "DEUTDEFF-ACC-BOJPJPJT-NOSTRO-USD",
+        "accountName": "Bank of Japan (BOJPJPJT) USD nostro held at Deutsche Bank - vostro hold, FFC Marine Foundation at SMBC",
+        "accountType": "NOSTRO"
       }
     }
   },
