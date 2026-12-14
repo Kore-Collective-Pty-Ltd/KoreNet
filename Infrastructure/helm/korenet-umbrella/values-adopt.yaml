@@ -1729,7 +1729,7 @@ benjii-allocation:
     value: 6b76befb-f4aa-40b8-bf1a-b457d3dbb7f1
   image:
     repository: korenetsacr.azurecr.io/korenet-api
-    tag: "20261121-6da4594dbf"
+    tag: "20261214-degradedfix6"
 benjii-commandcenter:
   enabled: true
   env:
@@ -10335,7 +10335,7 @@ globalpassport:
         name: korenet-secrets
   image:
     repository: korenetsacr.azurecr.io/korenet-api
-    tag: "20261121-6da4594dbf"
+    tag: "20261214-degradedfix6"
   resources:
     limits:
       cpu: '1'
@@ -13348,7 +13348,7 @@ jurist:
         name: korenet-secrets
   image:
     repository: korenetsacr.azurecr.io/korenet-api
-    tag: "20261121-6da4594dbf"
+    tag: "20261214-degradedfix6"
   resources:
     limits:
       cpu: '1'
@@ -16791,7 +16791,7 @@ morrison:
         name: korenet-secrets
   image:
     repository: korenetsacr.azurecr.io/korenet-api
-    tag: "20261121-6da4594dbf"
+    tag: "20261214-degradedfix6"
   replicaCount: 1
   resources:
     limits:

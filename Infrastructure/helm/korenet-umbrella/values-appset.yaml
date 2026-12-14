@@ -10858,42 +10858,6 @@ treasury-sa:
         name: korenet-secrets
         key: sql-connection-string
 microsoftfabric-integration:
-  env:
-  - name: MicrosoftFabricLedger__ConnectionString
-    valueFrom:
-      secretKeyRef:
-        name: fabric-pg-connection
-        key: connectionString
-  - name: Azure__Storage__ConnectionString
-    valueFrom:
-      secretKeyRef:
-        name: korenet-secrets
-        key: Azure__Storage__ConnectionString
-  - name: Events__Redis__ConnectionString
-    valueFrom:
-      secretKeyRef:
-        name: korenet-secrets
-        key: ConnectionStrings__Redis
-  - name: ConnectionStrings__SentinelDb
-    valueFrom:
-      secretKeyRef:
-        name: korenet-secrets
-        key: ConnectionStrings__SentinelDb
-  - name: ConnectionStrings__PostgresConnection
-    valueFrom:
-      secretKeyRef:
-        name: korenet-secrets
-        key: ConnectionStrings__PostgresConnection
-  - name: ConnectionStrings__Redis
-    valueFrom:
-      secretKeyRef:
-        name: korenet-secrets
-        key: ConnectionStrings__Redis
-  - name: ConnectionStrings__GenesisDb
-    valueFrom:
-      secretKeyRef:
-        name: korenet-secrets
-        key: ConnectionStrings__GenesisDb
   image:
     repository: korenetsacr.azurecr.io/korenet/microsoftfabric-integration
     tag: "sql-latest"
