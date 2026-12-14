@@ -8,7 +8,7 @@ global:
   messageBus:
     type: azureServiceBus
     connectionString: "Endpoint=sb://korenet-sbus-alias.servicebus.windows.net/;SharedAccessKeyName=RootManageSharedAccessKey"
-    namespace: korenet-servicebus
+    namespace: korenet-servicebus-premium
   redis:
     host: korenet-redis.redis.cache.windows.net
     port: 6380
