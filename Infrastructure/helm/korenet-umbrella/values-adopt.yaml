@@ -16151,11 +16151,6 @@ korevirtualcardmanager:
   env:
   - name: Teams__ApprovalPersistence__ExpectedDatabase
     value: KoreNetProd
-  - name: ConnectionStrings__KoreNetDb
-    valueFrom:
-      secretKeyRef:
-        name: korenet-secrets
-        key: database-connection-string
   - name: ConnectionStrings__SqlServerConnection
     valueFrom:
       secretKeyRef:
@@ -16387,10 +16382,6 @@ korevirtualcardmanager:
       secretKeyRef:
         key: storage-connection-string
         name: korenet-secrets
-  - name: KORE_DB_PROVIDER
-    value: sqlserver
-  - name: FABRIC_DB_PROVIDER
-    value: sqlserver
   - name: KORENET_DB_PROVIDER
     value: sqlserver
   - name: DB_PROVIDER
