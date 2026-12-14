@@ -44,9 +44,9 @@ namespace Fabric.Data.Entities.Ops
         [MaxLength(100)]
         public string TriggerEventType { get; set; } = string.Empty;
 
-        [Required]
         [Column("trigger_event_id")]
-        public Guid TriggerEventId { get; set; }
+        [MaxLength(200)]
+        public string? TriggerEventId { get; set; }
 
         [Required]
         [Column("transition_at")]
