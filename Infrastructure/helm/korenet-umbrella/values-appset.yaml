@@ -1003,7 +1003,7 @@ escrow:
   - *id002
   - *id003
   image:
-    tag: "77.7.7@sha256:def82077300d8c7d99d1e91075a3cb929d5cedad6d306ca1bb354b824f4c17ea"
+    tag: "77.7.7"
     repository: korenetsacr.azurecr.io/escrow
     digest: ''
 flashloan-service:
@@ -2173,7 +2173,7 @@ koretradex:
   - *id002
   - *id003
   image:
-    tag: "77.7.7@sha256:e36f4d878e17c07dc1fd4342f415c512a3b1376f1442bcbed026703f747636af"
+    tag: "77.7.7"
 kraken:
   env:
   - name: Azure__Storage__ConnectionString
@@ -3451,7 +3451,7 @@ blockchainmonitor:
         key: ConnectionStrings__GenesisDb
   image:
     repository: korenetsacr.azurecr.io/blockchainmonitor
-    tag: "77.7.7@sha256:5ced9f2a8db4172407aea0e4018e8906e6c2703a417fae7852766b4c3470f411"
+    tag: "77.7.7"
 central-orchestration:
   env:
   - name: Azure__Storage__ConnectionString
@@ -3521,7 +3521,7 @@ koreoracle:
         key: ConnectionStrings__GenesisDb
   image:
     repository: korenetsacr.azurecr.io/koreoracle
-    tag: "77.7.7@sha256:4f62d6058bedd8f6d8f9de3f3fe6ea410bfc55cb18c9ea04ead86f0a6e13e2ca"
+    tag: "77.7.7"
 korequantum:
   env:
   - name: Azure__Storage__ConnectionString
@@ -10627,7 +10627,7 @@ sentinel-inbound-worker:
     valueFrom: *id004
   image:
     repository: korenetsacr.azurecr.io/sentinel-inbound-worker
-    tag: "77.7.7@sha256:d28e2aa1f785f4a91580fe253d1c5bff05d50bb9840bd8a8c6c5105645048843"
+    tag: "77.7.7"
     digest: ''
 treasury-sa:
   image:
