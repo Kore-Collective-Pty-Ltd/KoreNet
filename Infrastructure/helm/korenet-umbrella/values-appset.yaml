@@ -11520,6 +11520,16 @@ nostro-management:
   - name: ConnectionStrings__FabricSqlDb
     valueFrom: *id007
 quantum-handshake:
+  startupProbe:
+    httpGet:
+      path: /health/ready
+      port: http
+      scheme: HTTP
+    initialDelaySeconds: 30
+    periodSeconds: 15
+    timeoutSeconds: 5
+    successThreshold: 1
+    failureThreshold: 60
   image:
     repository: korenetsacr.azurecr.io/korenet-api
     tag: "20261214-degradedfix6"
