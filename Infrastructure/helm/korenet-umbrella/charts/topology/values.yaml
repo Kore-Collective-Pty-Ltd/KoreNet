@@ -38,8 +38,6 @@ env:
       secretKeyRef:
         name: korenet-secrets
         key: ConnectionStrings__Redis
-  - name: Teams__ApprovalPersistence__ExpectedDatabase
-    value: KoreNetProd
   - name: ConnectionStrings__SqlServerConnection
     valueFrom:
       secretKeyRef:
