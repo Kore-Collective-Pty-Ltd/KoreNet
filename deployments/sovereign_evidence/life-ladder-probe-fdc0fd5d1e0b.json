@@ -1,0 +1,88 @@
+{
+  "canonical_sha256": "fdc0fd5d1e0b9398358f34488864226aea0db8ebd27797856cb68fdd09dafb8a",
+  "evidence": {
+    "allGreen": false,
+    "armedForCutover": false,
+    "blockingFindings": [
+      "F (Finality) AMBER: Fleet governance dry-run success=false"
+    ],
+    "correlationId": "LIFE-VERIFY-20261115-FINAL",
+    "evidencePath": "",
+    "lifeLadder": {
+      "E": "GREEN",
+      "F": "AMBER",
+      "I": "GREEN",
+      "L": "GREEN"
+    },
+    "rungs": [
+      {
+        "findings": [],
+        "healthy": true,
+        "metrics": {
+          "account_attestation_present": true,
+          "halted_reason": null,
+          "kip_session_id": "KIP-STD-20261115-B4D52029",
+          "kip_success": true,
+          "ledger_drift_detected": false
+        },
+        "name": "Liquidity",
+        "rung": "L",
+        "status": "GREEN"
+      },
+      {
+        "findings": [],
+        "healthy": true,
+        "metrics": {
+          "bond_secret_present": true,
+          "fleet_workload_identity_sa_count": 4,
+          "fleet_workload_identity_sa_required": 4,
+          "zero_trust_korenet-api": "true",
+          "zero_trust_korenet-korenet-api": "true"
+        },
+        "name": "Identity",
+        "rung": "I",
+        "status": "GREEN"
+      },
+      {
+        "findings": [
+          "Fleet governance dry-run success=false"
+        ],
+        "healthy": false,
+        "metrics": {
+          "fleet_agents_active": 1,
+          "fleet_agents_total": 56,
+          "governance_detail": "{\"correlationId\":\"LIFE-VERIFY-20261115-FINAL\",\"causationId\":\"LIFE-VERIFY-20261115-FINAL\",\"dryRun\":true,\"success\":false,\"failClosed\":true,\"auditTopic\":\"quest-decision-log\",\"auditSubscription\":\"audit-consumer\",\"serviceBusNamespace\":\"korenet-servicebus\",\"health\":{\"correlationId\":\"LIFE-VERIFY-20261115-FINAL\",\"overallStatus\":\"HEALTHY\",\"failClosed\":false,\"probes\":[{\"name\":\"teams-bot\",\"healthy\":true,\"detail\":\"GET http://msteams-notification.default.svc.cluster.local:8080/health ? 200\"},{\"name\":\"korenet",
+          "governance_fail_closed": true,
+          "governance_http_code": 200,
+          "governance_overall_status": "HEALTHY",
+          "governance_success": false,
+          "korechain_anchor_present": true,
+          "last_runbook_id": "EPR-RB-20260607211128-BCB3D24B",
+          "life_bridge_http_code": 200,
+          "life_bridge_module": "LifeBridge",
+          "life_bridge_status": "ok",
+          "mtls_configured": false,
+          "recent_settled_count": 232
+        },
+        "name": "Finality",
+        "rung": "F",
+        "status": "AMBER"
+      },
+      {
+        "findings": [],
+        "healthy": true,
+        "metrics": {
+          "copilot_manifest_dirs": 57,
+          "genesis_block_07_hash_configured": false,
+          "lick_hmac_key": "present",
+          "manifest_root": "C:\\Users\\BryanMaiden\\KoreNet-main\\MSTeamsNotification.Module\\TeamsAgentManifests"
+        },
+        "name": "Evidence",
+        "rung": "E",
+        "status": "GREEN"
+      }
+    ],
+    "timestampUtc": "2026-11-15T13:15:28Z"
+  },
+  "lick_signature_hex": "e95fbe4190f322ae2858630aca330049773bf427555424b3b10c6a3f2bdbeaa4"
+}
