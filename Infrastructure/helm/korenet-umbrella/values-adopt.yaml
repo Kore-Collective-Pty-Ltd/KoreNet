@@ -14784,6 +14784,16 @@ korechain-besu:
 korecrm:
   enabled: true
   env:
+  - name: Teams__ApprovalPersistence__ExpectedDatabase
+    value: KoreNetProd
+  - name: SERVICE_BUS_NAMESPACE_FQDN
+    value: korenet-sbus-alias.servicebus.windows.net
+  - name: AZURE_SERVICEBUS_FQDN
+    value: korenet-sbus-alias.servicebus.windows.net
+  - name: PnrControlPlane__ErrorConsumer__ServiceBusNamespaceFqdn
+    value: korenet-sbus-alias.servicebus.windows.net
+  - name: PnrControlPlane__ExecutionAgent__ServiceBusNamespaceFqdn
+    value: korenet-sbus-alias.servicebus.windows.net
   - name: ConnectionStrings__FabricSqlDb
     valueFrom:
       secretKeyRef:
@@ -14997,7 +15007,7 @@ korecrm:
     value: 3341be5d-c099-4d9d-8649-019164ec667f
   image:
     repository: korenetsacr.azurecr.io/korenet-api
-    tag: pattern-hotfix-7.9.35
+    tag: "20261210-oraclefix2"
   livenessProbe:
     failureThreshold: 10
     httpGet:
