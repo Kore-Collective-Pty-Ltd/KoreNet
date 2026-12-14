@@ -28,7 +28,7 @@ metadata:
     app.kubernetes.io/part-of: korenet
     component: eventbus
 data:
-  namespaceFqdn: "korenet-servicebus.servicebus.windows.net"
+  namespaceFqdn: "korenet-servicebus-premium.servicebus.windows.net"
 
   # Canonical topic names, so services stop hardcoding them independently.
   topicFleetEvents: "korenet-fleet-events"
