@@ -15,6 +15,7 @@ spec:
   template:
     metadata:
       labels:
+        azure.workload.identity/use: "true"
         app: optimization-engine
         version: {{ .Chart.AppVersion }}
     spec:
