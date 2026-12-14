@@ -16,6 +16,7 @@ spec:
   template:
     metadata:
       labels: {{ include "korerouter.selectorLabels" . | nindent 8 }}
+        azure.workload.identity/use: "true"
         orchestration: military
         personas: enabled
     spec:
