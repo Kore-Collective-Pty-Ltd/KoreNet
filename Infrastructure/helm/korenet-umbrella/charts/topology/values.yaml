@@ -33,6 +33,11 @@ ingress:
         - topology.korenet.cloud
 
 env:
+  - name: ConnectionStrings__Redis
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: ConnectionStrings__Redis
   - name: Teams__ApprovalPersistence__ExpectedDatabase
     value: KoreNetProd
   - name: ConnectionStrings__SqlServerConnection
