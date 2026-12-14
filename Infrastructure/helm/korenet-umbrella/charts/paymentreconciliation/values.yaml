@@ -527,3 +527,6 @@ autoscaling:
   targetCPUUtilizationPercentage: 80
 workloadIdentity:
   enabled: false
+serviceAccount:
+  create: false
+  name: korenet-deploy
