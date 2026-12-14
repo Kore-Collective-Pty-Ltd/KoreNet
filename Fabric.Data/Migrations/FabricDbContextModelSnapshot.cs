@@ -35678,9 +35678,8 @@ namespace Fabric.Data.Migrations
                         .HasColumnType("bigint")
                         .HasColumnName("transition_duration_ms");
 
-                    b.Property<string>("TriggerEventId")
-                        .HasMaxLength(200)
-                        .HasColumnType("nvarchar(200)")
+                    b.Property<Guid>("TriggerEventId")
+                        .HasColumnType("uniqueidentifier")
                         .HasColumnName("trigger_event_id");
 
                     b.Property<string>("TriggerEventType")
