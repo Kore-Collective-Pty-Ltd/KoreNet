@@ -32,6 +32,44 @@ ingress:
         - transaction-gate.korenet.cloud
 
 env:
+  - name: Teams__ApprovalPersistence__ExpectedDatabase
+    value: KoreNetProd
+  - name: MessageBus__NamespaceFqdn
+    value: korenet-sbus-alias.servicebus.windows.net
+  - name: Messaging__ServiceBus__NamespaceFqdn
+    value: korenet-sbus-alias.servicebus.windows.net
+  - name: ServiceBus__NamespaceFqdn
+    value: korenet-sbus-alias.servicebus.windows.net
+  - name: Fleet__ServiceBusNamespaceFqdn
+    value: korenet-sbus-alias.servicebus.windows.net
+  - name: SERVICE_BUS_NAMESPACE_FQDN
+    value: korenet-sbus-alias.servicebus.windows.net
+  - name: AZURE_SERVICEBUS_FQDN
+    value: korenet-sbus-alias.servicebus.windows.net
+  - name: PnrControlPlane__ErrorConsumer__ServiceBusNamespaceFqdn
+    value: korenet-sbus-alias.servicebus.windows.net
+  - name: PnrControlPlane__ExecutionAgent__ServiceBusNamespaceFqdn
+    value: korenet-sbus-alias.servicebus.windows.net
+  - name: Events__Redis__ConnectionString
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: ConnectionStrings__Redis
+  - name: ConnectionStrings__Redis
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: REDIS_CONNECTION_STRING
+  - name: VECTOR_ZULU_JWT_SECRET
+    valueFrom:
+      secretKeyRef:
+        name: korenet-api-vector-zulu-credentials
+        key: VECTOR_ZULU_JWT_SECRET
+  - name: VECTOR_ZULU_LICK_KEY
+    valueFrom:
+      secretKeyRef:
+        name: korenet-api-vector-zulu-credentials
+        key: VECTOR_ZULU_LICK_KEY
   - name: ASPNETCORE_ENVIRONMENT
     value: Production
   - name: ASPNETCORE_URLS
