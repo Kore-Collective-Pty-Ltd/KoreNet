@@ -6979,7 +6979,9 @@ omnibridge:
     repository: korenetsacr.azurecr.io/korenet-api
     tag: "20261122-853bffc4f7"
 omnifinal-mx:
-  serviceAccountName: korenet-deploy
+  serviceAccount:
+    create: false
+    name: korenet-deploy
   env:
   - name: Teams__ApprovalPersistence__ExpectedDatabase
     value: KoreNetProd
@@ -7168,7 +7170,9 @@ playbook-service:
     repository: korenetsacr.azurecr.io/korenet-api
     tag: "20261122-853bffc4f7"
 quest:
-  serviceAccountName: korenet-deploy
+  serviceAccount:
+    create: false
+    name: korenet-deploy
   env:
   - name: Teams__ApprovalPersistence__ExpectedDatabase
     value: KoreNetProd
@@ -7382,7 +7386,9 @@ satellite-feed:
     repository: korenetsacr.azurecr.io/korenet-api
     tag: "20261122-853bffc4f7"
 security:
-  serviceAccountName: korenet-deploy
+  serviceAccount:
+    create: false
+    name: korenet-deploy
   image:
     repository: korenetsacr.azurecr.io/korenet-api
     tag: "20261122-853bffc4f7"
@@ -8026,7 +8032,9 @@ signalr-integration:
     repository: korenetsacr.azurecr.io/korenet-api
     tag: "20261122-853bffc4f7"
 smartcontract:
-  serviceAccountName: korenet-deploy
+  serviceAccount:
+    create: false
+    name: korenet-deploy
   image:
     repository: korenetsacr.azurecr.io/korenet-api
     tag: "20261122-853bffc4f7"
