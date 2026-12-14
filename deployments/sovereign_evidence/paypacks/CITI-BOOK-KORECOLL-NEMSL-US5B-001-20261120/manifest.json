@@ -1,0 +1,10 @@
+{
+  "type": "INSTRUCTION_STATUS_PACK",
+  "runbookId": "RB-CITI-BOOK-KORECOLL-NEMSL-US5B-001",
+  "canonicalPaymentId": "2768C42A-5D6B-4ADE-A8D2-DD2C8856287E",
+  "uetr": "cb3591cc-dfea-47d7-9793-438e8d1b49d6",
+  "note": "Status pack only; settlement packs withheld until Citi debit/credit advice evidence.",
+  "files": [
+    "INSTRUCTION_STATUS_PACK_CITI_BOOK_KORECOLL_TO_NEMSL_USD5B.pdf"
+  ]
+}

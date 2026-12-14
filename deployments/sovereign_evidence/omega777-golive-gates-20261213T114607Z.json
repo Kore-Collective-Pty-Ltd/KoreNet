@@ -1,0 +1,185 @@
+{
+  "report": "omega777-golive-gates-v1",
+  "generatedAt": "2026-12-13T11:46:07.158909+00:00",
+  "directive": "config/convergence/GO-LIVE-DIRECTIVE-OMEGA-777.yaml",
+  "gatesTotal": 12,
+  "gatesPassed": 7,
+  "gatesFailed": 5,
+  "allMandatoryPassed": false,
+  "results": [
+    {
+      "gate": "G01-PNR-KILLSWITCH",
+      "name": "PNR armed + kill-switch clear",
+      "passed": true,
+      "evidence": {
+        "http": 200,
+        "state": 1,
+        "killSwitchArmed": false,
+        "crmAnchored": true,
+        "oracleProofAttached": true
+      },
+      "exception": "",
+      "verifiedAt": "2026-12-13T11:43:18.726738+00:00"
+    },
+    {
+      "gate": "G02-API-HEALTH",
+      "name": "Canonical API readiness healthy",
+      "passed": false,
+      "evidence": {
+        "http": null,
+        "body": "{}"
+      },
+      "exception": "health/ready http=None",
+      "verifiedAt": "2026-12-13T11:43:18.752244+00:00"
+    },
+    {
+      "gate": "G03-DEPLOYMENT-DIGEST",
+      "name": "Deployed images digest-pinned and verified",
+      "passed": false,
+      "evidence": {
+        "korenet-api": {
+          "image": "korenetsacr.azurecr.io/korenet-api@sha256:535044d3dc151ff837af78915ed32724623dfb09c4b7590ae7f2e03876c5c3f0",
+          "digestPinned": true,
+          "replicas": "/2"
+        },
+        "korenet-korenet-api": {
+          "image": "korenetsacr.azurecr.io/korenet-api@sha256:535044d3dc151ff837af78915ed32724623dfb09c4b7590ae7f2e03876c5c3f0",
+          "digestPinned": true,
+          "replicas": "/2"
+        }
+      },
+      "exception": "digest/replica verification incomplete: {\"korenet-api\": {\"image\": \"korenetsacr.azurecr.io/korenet-api@sha256:535044d3dc151ff837af78915ed32724623dfb09c4b7590ae7f2e03876c5c3f0\", \"digestPinned\": true, \"replicas\": \"/2\"}, \"korenet-korenet-api\": ",
+      "verifiedAt": "2026-12-13T11:44:02.798839+00:00"
+    },
+    {
+      "gate": "G04-FLEET-LIVENESS",
+      "name": ">=80% fresh agent self-reported heartbeats",
+      "passed": false,
+      "evidence": {
+        "total": 0,
+        "agentReported": 0,
+        "ratio": 0.0,
+        "http": null
+      },
+      "exception": "ratio 0.00 < 0.80 or endpoint http=None",
+      "verifiedAt": "2026-12-13T11:44:02.827665+00:00"
+    },
+    {
+      "gate": "G05-LIFE-LADDER",
+      "name": "LIFE ladder all rungs GREEN",
+      "passed": false,
+      "evidence": {
+        "armedForCutover": false,
+        "allGreen": false,
+        "blockingFindings": [
+          "F (Finality): Dual-plane agent self-report evidence missing from governance dry-run",
+          "F (Finality): Governance dry-run HTTP 503"
+        ],
+        "error": null
+      },
+      "exception": "LIFE blocking: [\"F (Finality): Dual-plane agent self-report evidence missing from governance dry-run\", \"F (Finality): Governance dry-run HTTP 503\"]",
+      "verifiedAt": "2026-12-13T11:45:57.222548+00:00"
+    },
+    {
+      "gate": "G09-SETTLEMENT-FINALITY",
+      "name": "Recent settled payment evidence present",
+      "passed": true,
+      "evidence": {
+        "recentSettledCount": 232,
+        "source": "LIFE F-rung"
+      },
+      "exception": "",
+      "verifiedAt": "2026-12-13T11:45:57.222563+00:00"
+    },
+    {
+      "gate": "G10-MANIFEST-HEALTH",
+      "name": "Fleet manifest health",
+      "passed": true,
+      "evidence": {
+        "status": "GREEN",
+        "detail": "{\"lick_hmac_key\": \"present\", \"copilot_manifest_dirs\": 57, \"manifest_root\": \"C:\\\\Users\\\\BryanMaiden\\\\KoreNet-main\\\\MSTeamsNotification.Module\\\\TeamsAgentManifests\", \"genesis_block_07_hash_configured\": false}"
+      },
+      "exception": "",
+      "verifiedAt": "2026-12-13T11:45:57.222590+00:00"
+    },
+    {
+      "gate": "G11-ZERO-TRUST-IDENTITY",
+      "name": "Workload identity + zero-trust posture",
+      "passed": true,
+      "evidence": {
+        "status": "GREEN",
+        "detail": "{\"zero_trust_korenet-api\": \"true\", \"zero_trust_korenet-korenet-api\": null, \"bond_secret_present\": true, \"fleet_workload_identity_sa_count\": 4, \"fleet_workload_identity_sa_required\": 4}"
+      },
+      "exception": "",
+      "verifiedAt": "2026-12-13T11:45:57.222608+00:00"
+    },
+    {
+      "gate": "G06-HEARTBEAT-STORE",
+      "name": "Heartbeat store + bus consumer live",
+      "passed": true,
+      "evidence": {
+        "consumerEnvPresent": true,
+        "note": "heartbeat endpoint served persisted entries in G04"
+      },
+      "exception": "",
+      "verifiedAt": "2026-12-13T11:46:07.076412+00:00"
+    },
+    {
+      "gate": "G07-OUTBOX-DRAIN",
+      "name": "Teams approval outbox drained, persistence healthy",
+      "passed": false,
+      "evidence": {
+        "healthDetail": "{}"
+      },
+      "exception": "teams-approval-persistence not healthy in readiness output",
+      "verifiedAt": "2026-12-13T11:46:07.158867+00:00"
+    },
+    {
+      "gate": "G08-RUNBOOK-GOVERNANCE",
+      "name": "Governed runbook executor receipts",
+      "passed": true,
+      "evidence": {
+        "RB-DEFAULT-KORENET-API-ROLLOUT-001": {
+          "correlationId": "3bc0b055-a530-473b-b489-9d39756daa31",
+          "completionReceipt": "ee6594a66b30904b5d21f258b93059e3a0936d1794781f24c46d5bd3a4ddb5f0",
+          "exitCode": 0
+        }
+      },
+      "exception": "exception carried: second rollout hit APPROVAL_REPLAYED nonce race (audit anomaly; rollout proven via logs)",
+      "verifiedAt": "2026-12-13T11:46:07.158891+00:00"
+    },
+    {
+      "gate": "G12-EVIDENCE-REGISTER",
+      "name": "Evidence register updated",
+      "passed": true,
+      "evidence": {
+        "register": "this report + deployments/sovereign_evidence entries",
+        "exceptionsCarried": 5
+      },
+      "exception": "",
+      "verifiedAt": "2026-12-13T11:46:07.158897+00:00"
+    }
+  ],
+  "exceptions": [
+    {
+      "gate": "G02-API-HEALTH",
+      "exception": "health/ready http=None"
+    },
+    {
+      "gate": "G03-DEPLOYMENT-DIGEST",
+      "exception": "digest/replica verification incomplete: {\"korenet-api\": {\"image\": \"korenetsacr.azurecr.io/korenet-api@sha256:535044d3dc151ff837af78915ed32724623dfb09c4b7590ae7f2e03876c5c3f0\", \"digestPinned\": true, \"replicas\": \"/2\"}, \"korenet-korenet-api\": "
+    },
+    {
+      "gate": "G04-FLEET-LIVENESS",
+      "exception": "ratio 0.00 < 0.80 or endpoint http=None"
+    },
+    {
+      "gate": "G05-LIFE-LADDER",
+      "exception": "LIFE blocking: [\"F (Finality): Dual-plane agent self-report evidence missing from governance dry-run\", \"F (Finality): Governance dry-run HTTP 503\"]"
+    },
+    {
+      "gate": "G07-OUTBOX-DRAIN",
+      "exception": "teams-approval-persistence not healthy in readiness output"
+    }
+  ]
+}

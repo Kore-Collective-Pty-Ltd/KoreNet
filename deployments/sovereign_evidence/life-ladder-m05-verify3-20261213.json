@@ -1,0 +1,91 @@
+{
+  "correlationId": "life-m05-20261213-verify3",
+  "timestampUtc": "2026-12-13T01:18:37Z",
+  "allGreen": true,
+  "armedForCutover": true,
+  "lifeLadder": {
+    "L": "GREEN",
+    "I": "GREEN",
+    "F": "GREEN",
+    "E": "GREEN"
+  },
+  "rungs": [
+    {
+      "rung": "L",
+      "name": "Liquidity",
+      "status": "GREEN",
+      "healthy": true,
+      "findings": [],
+      "metrics": {
+        "kip_session_id": "KIP-STD-20261213-BBCE3F01",
+        "kip_success": true,
+        "account_attestation_present": true,
+        "ledger_drift_detected": false,
+        "halted_reason": null
+      }
+    },
+    {
+      "rung": "I",
+      "name": "Identity",
+      "status": "GREEN",
+      "healthy": true,
+      "findings": [],
+      "metrics": {
+        "zero_trust_korenet-api": "true",
+        "zero_trust_korenet-korenet-api": "true",
+        "bond_secret_present": true,
+        "fleet_workload_identity_sa_count": 4,
+        "fleet_workload_identity_sa_required": 4
+      }
+    },
+    {
+      "rung": "F",
+      "name": "Finality",
+      "status": "GREEN",
+      "healthy": true,
+      "findings": [],
+      "metrics": {
+        "mtls_configured": false,
+        "governance_lick_signed": true,
+        "governance_http_code": 200,
+        "governance_detail": "{\"correlationId\":\"life-m05-20261213-verify3\",\"causationId\":\"life-m05-20261213-verify3\",\"dryRun\":true,\"success\":true,\"failClosed\":false,\"auditTopic\":\"quest-decision-log\",\"auditSubscription\":\"audit-consumer\",\"serviceBusNamespace\":\"korenet-servicebus\",\"health\":{\"correlationId\":\"life-m05-20261213-verify3\",\"overallStatus\":\"HEALTHY\",\"failClosed\":false,\"probes\":[{\"name\":\"teams-bot\",\"healthy\":true,\"detail\":\"GET http://msteams-notification.default.svc.cluster.local:8080/health ? 200\"},{\"name\":\"korenet-ap",
+        "governance_success": true,
+        "governance_fail_closed": false,
+        "governance_overall_status": "HEALTHY",
+        "fleet_agents_total": 56,
+        "fleet_agents_active": 56,
+        "communication_plane_status": "HEALTHY",
+        "communication_plane_fail_closed": false,
+        "agent_self_report_ratio": 1.0,
+        "agent_self_report_ratio_required": 0.8,
+        "fleet_fresh_agent_self_reports": 56,
+        "fleet_registered_agents": 56,
+        "fleet_roster_swept_heartbeats": 0,
+        "fleet_unverified_heartbeats": 0,
+        "fleet_missing_heartbeats": 0,
+        "dual_plane_liveness_evidence_present": true,
+        "last_runbook_id": "EPR-RB-20260607211128-BCB3D24B",
+        "recent_settled_count": 232,
+        "korechain_anchor_present": true,
+        "life_bridge_http_code": 200,
+        "life_bridge_status": "ok",
+        "life_bridge_module": "LifeBridge"
+      }
+    },
+    {
+      "rung": "E",
+      "name": "Evidence",
+      "status": "GREEN",
+      "healthy": true,
+      "findings": [],
+      "metrics": {
+        "lick_hmac_key": "present",
+        "copilot_manifest_dirs": 57,
+        "manifest_root": "C:\\Users\\BryanMaiden\\KoreNet-main\\MSTeamsNotification.Module\\TeamsAgentManifests",
+        "genesis_block_07_hash_configured": false
+      }
+    }
+  ],
+  "blockingFindings": [],
+  "evidencePath": "C:\\Users\\BryanMaiden\\KoreNet-main\\deployments\\sovereign_evidence\\life-ladder-probe-76c6e0f02350.json"
+}
