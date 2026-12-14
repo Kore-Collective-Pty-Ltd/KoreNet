@@ -54,6 +54,8 @@ ingress:
       port:
         number: 8080
 env:
+  - name: Teams__ApprovalPersistence__ExpectedDatabase
+    value: KoreNetProd
   - name: VECTOR_ZULU_JWT_SECRET
     valueFrom:
       secretKeyRef:
