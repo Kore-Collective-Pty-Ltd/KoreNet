@@ -106,6 +106,10 @@ spec:
               value: sqlserver
             - name: FABRIC_DB_PROVIDER
               value: sqlserver
+            - name: KoreDb__Provider
+              value: sqlserver
+            - name: FabricDb__Provider
+              value: sqlserver
             - name: POSTGRES_CONNECTION_STRING
               valueFrom:
                 secretKeyRef:
