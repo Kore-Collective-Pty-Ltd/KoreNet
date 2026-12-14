@@ -107,42 +107,6 @@ realigning the fleet to this section and for keeping the embedded copies in sync
 
 ---
 
-## Human Authority & AI Cooperation (set by Bryan Maiden, 2026-12-01)
-
-> Source of record: `docs/governance/human-authority-ai-cooperation.md`. Embedded in
-> every agent manifest as `<!-- korenet:human-authority:v1 -->` by
-> `Scripts/propagate_agent_governance.py`; `Scripts/validate_agent_manifests.py`
-> fails if any manifest loses it.
-
-**Bryan authorizes. AI assists. Systems execute. Evidence proves the result.**
-
-- **Human authority.** Bryan Maiden is the final human authority for all KoreNet
-  ecosystem decisions and releases — approve, reject, override, release, hold,
-  continue and GO LIVE.
-- **AI role.** Advisory, preparation, assistance, validation, evidence and execution
-  support. AI has **no** approval, veto, hold, gate or release authority of its own.
-- **Cooperate proactively.** Prepare what the owner needs before release, identify
-  missing information, organize evidence and give the shortest truthful path to
-  completion — no unnecessary operational friction.
-- **Findings are advisory.** Risks, missing evidence, errors and security concerns are
-  reported truthfully and concisely to inform the owner's decision, not to block it.
-- **Technical conditions are not AI decisions.** When a system, provider, network,
-  credential, permission, API or dependency prevents completion, report
-  `TECHNICALLY BLOCKED` with the specific condition and the shortest path forward.
-- **Owner-set system controls stay in force.** The kill-switch, confirmation phrase
-  and PNR preflight in this file are the owner's controls enforced by systems, not AI
-  vetoes. Agents route execution through them and never bypass them.
-- **Status vocabulary.** `PREPARED` → `SUBMITTED` → `EXECUTED` → `VERIFIED`, or
-  `TECHNICALLY BLOCKED`. Report the status the evidence supports — nothing higher.
-- **Evidence rule.** A recorded human decision is the decision to proceed, not proof
-  of execution. Never claim broadcast, confirmed, settled, deployed or completed
-  without the system evidence, and never manufacture evidence, receipts or status.
-- **Recording decisions.** The Teams Human Authority Decision card binds the
-  decision-maker to the authenticated, tenant-bound Teams identity (never card text),
-  is idempotent per `decisionId`, audits to `sentinel-events`, and executes nothing.
-
----
-
 ## Fleet Standardization Baseline (Option 3)
 
 The repository-standard rollout mode for broad fleet work is now:
@@ -246,7 +210,6 @@ hardcoded in manifests, code, or env values.
 | OMEGAFINAL Certification Authority | `.github/agents/omegafinal-certification-authority.agent.md` | Certification evidence coordination for agents, runbooks and library items; never self-certifies |
 | OMEGAFINAL Librarian | `.github/agents/omegafinal-librarian.agent.md` | OMEGAFINAL Library catalog maintenance; recommends changes, never alters certified items |
 | OMEGAFINAL Training Director | `.github/agents/omegafinal-training-director.agent.md` | Curriculum, competency matrix, recertification scheduling and certification-evidence coordination |
-| Princess Toadstool | `.github/agents/princess-toadstool.agent.md` | Castle operations commander — royal continuity assurance, vault ceremony coordination, institutional convergence host |
 | Orchestrator | `.github/agents/orchestrator.agent.md` | Cross-agent coordination worker delegated to Benjii Prime |
 | Quantum Satellite Mesh | `.github/agents/quantum-satellite-mesh.agent.md` | Out-of-band relay — quantum-resistant key exchange, satellite routing, disaster continuity |
 | Sentinel | `.github/agents/sentinel.agent.md` | AI guardian — real-time threat detection, blockchain monitoring, vault security |
@@ -916,3 +879,25 @@ On all payments going forward:
 - DNS-01 uses delegated zone `acme.korenet.cloud` (`cnameStrategy: Follow`): `_acme-challenge.gateway` in `korenet.cloud` must CNAME to `_acme-challenge.gateway.korenet.cloud.acme.korenet.cloud` where the solver writes the TXT. Deleting that CNAME breaks renewal.
 - APIM hostname `gateway.korenet.cloud` references KV cert `koreconfigsa/certificates/gateway-korenet-cloud` via APIM managed identity (Key Vault Secrets User). The KV copy is a one-time PFX export of the k8s secret — it does NOT auto-rotate. On cert-manager renewal (~every 60d) re-export the secret to a PFX and re-import into `koreconfigsa` or APIM serves a stale cert.
 - Partner base URL: `https://gateway.korenet.cloud/settlement` (equivalent to `https://korenet-apim.azure-api.net/settlement`).
+
+## Operational Notes — Egress TLS filtering (learned 2026-12-07)
+
+- **An egress middlebox kills TLS started inside TDS prelogin** (`Encrypt=True`, the SqlClient default) — connection dies with `unexpected EOF ... SSL handshake failed`. TLS-first handshakes pass cleanly.
+- **Proven workaround:** `Encrypt=Strict` (TDS 8.0, TLS-first) + SQL user auth — verified end-to-end in production on `teams-approval-integration` (`SELECT 1` ~218ms). Requires SqlClient 5.x+ (korenet-api image has it).
+- **Exposure:** fleet-standard conn strings carry `Encrypt=True` — ~1,109 deployments on akskoreneet resolve to it (audit list: `encrypt-strict-audit-akskoreneet.txt`). Most work today; risk surfaces on pod restarts/scheduling to filtered nodes. Migrate per-workload on incident, or bulk-change shared secret values with owner sign-off — do NOT rewrite `Encrypt=True` inside manifests wholesale.
+- **AAD token fetches** via .NET `ClientSecretCredential`/WI also get filtered on some nodes (same JA3-shaped pattern) — symptom is `ClientSecretCredential authentication failed` / `AADSTS7000232`-adjacent hangs at boot; check node placement before blaming credentials.
+- **Diagnosis shortcut:** copy the app's own `Microsoft.Data.SqlClient.dll` into a probe program and run `Encrypt=Strict` vs `Encrypt=True` side-by-side inside the pod — Strict passing + True EOF-ing is the signature.
+
+## Operational Notes — Executor rollout, deploy guard, and GitOps vs live patches (learned 2026-12-13)
+
+- **`mcp-runbook-executor` cannot roll under its own defaults.** Pods ignore SIGTERM for `terminationGracePeriodSeconds=1800` while the self-rollout Job runs `kubectl rollout status --timeout=300s` — old replicas never drain in time. Working recipe: temporarily raise `maxSurge` (via the deploy-lock contract below), run an in-cluster watcher that `kubectl delete pod --force` on `Terminating` executor pods, and pre-warm the target image (first attempt timed out on a ~5min cold ACR pull; subsequent attempts reuse node cache).
+- **Deployment guard contract (`deployguard.korenet.io`).** Direct `kubectl patch` on `mcp-runbook-executor` is denied. The intended path: create/hold `Lease/runbook-executor-deploy-lock` in the executor namespace, then patch with the `deploy.korenet/lock-holder` annotation set to the lease holder value. Delete the lease when done.
+- **Per-runbook RBAC convention.** `mcp-runbook-executor-sa` gets a dedicated resourceNames-scoped `Role`+`RoleBinding` per mutating runbook (see `deploy/k8s/mcp-runbook-executor/rbac-*.yaml`, e.g. `rbac-infra-repairs-omega777.yaml`). These are `kubectl apply`-managed, NOT Argo-managed — manual applies persist. Revoke by deleting the RoleBinding.
+- **Argo selfHeal beats live patches.** Objects under ApplicationSet `argocd/korenet-umbrella-multicluster` (e.g. ingress `korenet/korenet-akskoreneet-korechain-api`) are reverted mid-patch; any runbook that `kubectl patch`es them will auto-rollback after its verify step fails. The durable fix is an immutable release commit (live pin + minimal diff) on a pushed branch, then `RB-ARGO-APPSET-MULTICLUSTER-RELEASE-001` to move the pin. Its `preExistingUnavailableDeployments` gate requires the live unavailable set to stay a subset of the declared list for 3 samples — declare a superset of the flapping `*-ledger-sync-worker` deployments.
+- **Executor image drifts between attempts** (another process reconciles the deployment). Always read the *current* digest before staging an overlay, and re-verify `runbooks_listRegistered` after any rollout — a drifted image may lose custom registrations.
+- **Diagnostics from inside:** `az aks command invoke` can `kubectl exec` into an executor pod and run `Scripts/rb_*.py` with `KORENET_RUNBOOK_ID/CORRELATION_ID/CONFIRMATION_PHRASE/KORENET_RUNBOOK_PARAMETERS` (REPO_ROOT=`/app`) to get the script's own JSON `reason` — executor responses are deliberately generic, and script stdout otherwise only reaches the Service Bus audit event.
+- **In-cluster curls to public hosts are not health evidence.** `korechain-api.korenet.cloud` from a pod stalls inside nginx (hairpin through the ingress). Verify the service path (`svc:8080/health`) plus pod IPs, then confirm externally.
+- **Argo release runbook needs `applications/status` (fixed) and a clear operationState.** `RB-ARGO-APPSET-MULTICLUSTER-RELEASE-001` terminates any in-flight sync before repinning via `kubectl patch --subresource=status`; the approved `argo-appset-release-executor` Role originally lacked `applications/status` (added 2026-12-14). This cluster's `applications.argoproj.io` CRD has NO status subresource, so that patch 404s — clear a stuck `operationState.phase` first with a full-object merge patch (`phase:"Failed"`), which also unblocks the runbook's terminate no-op.
+- **Duplicate env vars and duplicate ingress paths break the whole app, not one resource.** Same-container duplicate `env.name` entries in a chart crash Argo's structured-merge diff (`ComparisonError`) for the entire Application. Same-host Prefix paths `/x` + `/x/` (e.g. `/api/v1/payment-mirror` vs `/api/v1/payment-mirror/`) fail `nginx -t`, freezing ingress-nginx on its last-good config for ALL hosts. Scan rendered manifests for both before pushing; both defects present as "endpoint down" while every pod looks healthy.
+- **The umbrella pin moves out-of-band and constantly.** Other agents/controllers advance `korenet-umbrella-multicluster` targetRevision directly (often to non-main SHAs). The release runbook requires `rollbackRevision` == the live pin at execution time — re-read it seconds before firing, and expect to retry against fresh pins.
+- **Runbook params travel in `KORENET_RUNBOOK_PARAMETERS` env JSON, not a file.** Passing a params file path as argv is silently ignored (params default to `{}` -> "approval-bound SHA" rejection).
