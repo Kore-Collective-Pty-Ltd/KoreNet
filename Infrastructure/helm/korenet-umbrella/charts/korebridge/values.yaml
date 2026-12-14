@@ -72,7 +72,10 @@ env:
   - name: MessageBus__ServiceBus__TopicName
     value: korenet-events
   - name: Redis__ConnectionString
-    value: korenet-redis.redis.cache.windows.net:6380,ssl=true,abortConnect=false
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: Redis__ConnectionString
   - name: BLOCKCHAIN_MODE
     value: PRODUCTION
   - name: BRIDGE_MODE
