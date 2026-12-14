@@ -945,6 +945,14 @@ paymentTruth:
   accessMode: ReadWriteMany
   storageClass: azurefile-csi
   storageSize: 1Gi
+# ServiceAuth__VaultUri activates the Key Vault tier of WebhookSecretResolver
+# and ServiceAuth key lookup (SERVICE-KEY-* secrets live in koreconfigsa).
+serviceAuth:
+  vaultUri: "https://koreconfigsa.vault.azure.net/"
+# BondPortal__AllowedOrigins activates the CSRF/origin check in
+# BondPortalSessionAuthenticationHandler for mutating verbs.
+bondPortal:
+  allowedOrigins: "https://bonds.korenet.cloud,https://green-bonds.korenet.cloud"
 sentinel:
   enabled: true
   useEmptyDir: true
