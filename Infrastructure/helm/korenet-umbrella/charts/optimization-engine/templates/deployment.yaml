@@ -19,6 +19,7 @@ spec:
         app: optimization-engine
         version: {{ .Chart.AppVersion }}
     spec:
+      serviceAccountName: korenet-deploy
       containers:
         - name: optimization-engine
           image: "{{ .Values.image.repository }}:{{ .Values.image.tag }}"
