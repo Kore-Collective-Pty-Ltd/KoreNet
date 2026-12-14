@@ -79,7 +79,7 @@ global:
   messageBus:
     type: azureServiceBus
     connectionString: "Endpoint=sb://korenet-sbus-alias.servicebus.windows.net/;SharedAccessKeyName=RootManageSharedAccessKey"
-    namespace: korenet-servicebus
+    namespace: korenet-servicebus-premium
     rabbitmqEnabled: false
   
   redis:

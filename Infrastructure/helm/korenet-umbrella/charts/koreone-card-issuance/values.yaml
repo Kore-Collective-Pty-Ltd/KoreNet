@@ -72,7 +72,7 @@ env:
   DAMPENING_WINDOW_HOURS: "24"
   BLOCKCHAIN_MODE: "anchored"
 serviceBus:
-  namespace: "korenet-servicebus.servicebus.windows.net"
+  namespace: "korenet-servicebus-premium.servicebus.windows.net"
   topicName: "korenet-events"
   subscriptionName: "koreone-card-issuance"
 cosmosDb:
