@@ -33,6 +33,16 @@ ingress:
         - topology.korenet.cloud
 
 env:
+  - name: ConnectionStrings__SqlServerConnection
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: sql-connection-string
+  - name: KORENET_SQL_CONNECTION_STRING
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: sql-connection-string
   - name: ASPNETCORE_ENVIRONMENT
     value: Production
   - name: ASPNETCORE_URLS
@@ -71,3 +81,6 @@ autoscaling:
   minReplicas: 1
   maxReplicas: 10
   targetCPUUtilizationPercentage: 80
+serviceAccount:
+  create: false
+  name: korenet-deploy
