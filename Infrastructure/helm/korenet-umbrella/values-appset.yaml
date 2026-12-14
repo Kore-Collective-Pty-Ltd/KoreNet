@@ -7657,7 +7657,8 @@ security-enforcement:
 sentinel:
   image:
     repository: korenetsacr.azurecr.io/korenet/sentinel
-    tag: "77.7.7"
+    tag: "sql-latest"
+    digest: "sha256:9e35c87f6e5a8c1a0f7d1dd33650ad5ec9fefba0644fccdda21905984520291c"
   env:
   - name: ConnectionStrings__SqlServerConnection
     valueFrom:
@@ -10899,8 +10900,8 @@ microsoftfabric-integration:
         key: ConnectionStrings__GenesisDb
   image:
     repository: korenetsacr.azurecr.io/korenet/microsoftfabric-integration
-    tag: "77.7.7"
-    digest: ''
+    tag: "sql-latest"
+    digest: "sha256:4ba6376fb2989ede7354f04744a157043ab7bfd83acab51b6a88604aed4ee2df"
 banks:
   image:
     repository: korenetsacr.azurecr.io/korenet-api
