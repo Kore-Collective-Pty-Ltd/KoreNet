@@ -16,6 +16,7 @@ spec:
         {{- toYaml . | nindent 8 }}
         {{- end }}
       labels: {{ include "hummingbird.labels" . | nindent 8 }}
+        azure.workload.identity/use: "true"
         {{- with .Values.podLabels }}
         {{- toYaml . | nindent 8 }}
         {{- end }}
