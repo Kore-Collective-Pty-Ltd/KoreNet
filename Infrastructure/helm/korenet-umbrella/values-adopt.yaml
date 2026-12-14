@@ -14784,6 +14784,8 @@ korechain-besu:
 korecrm:
   enabled: true
   env:
+  - name: Teams__ApprovalPersistence__ExpectedDatabase
+    value: KoreNetProd
   - name: SERVICE_BUS_NAMESPACE_FQDN
     value: korenet-sbus-alias.servicebus.windows.net
   - name: AZURE_SERVICEBUS_FQDN
