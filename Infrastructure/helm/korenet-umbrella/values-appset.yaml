@@ -5027,7 +5027,7 @@ compliance-policy:
 compliance-sa:
   image:
     repository: korenetsacr.azurecr.io/korenet-api
-    tag: "20261213-degradedfix2"
+    tag: "20261214-degradedfix6"
   env:
   - name: Teams__ApprovalPersistence__ExpectedDatabase
     value: KoreNetProd
@@ -8573,9 +8573,11 @@ koreswiftnet:
 ledger-dashboard:
   image:
     repository: korenetsacr.azurecr.io/korenet-api
-    tag: "20261213-degradedfix2"
+    tag: "20261214-degradedfix6"
     digest: ''
   env:
+  - name: Sentinel__ConfigBasePath
+    value: /config
   - name: ConnectionStrings__SqlServerConnection
     valueFrom:
       secretKeyRef:
