@@ -93,8 +93,8 @@ spec:
             - name: ConnectionStrings__FabricDb
               valueFrom:
                 secretKeyRef:
-                  name: korenet-postgres-conn
-                  key: ConnectionStrings__FabricDb
+                  name: fabric-pg-connection
+                  key: connectionString
             - name: ConnectionStrings__PostgresConnection
               valueFrom:
                 secretKeyRef:
