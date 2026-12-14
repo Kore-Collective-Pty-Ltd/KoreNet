@@ -3457,8 +3457,8 @@ central-orchestration:
   - name: ConnectionStrings__SentinelDb
     valueFrom:
       secretKeyRef:
-        name: korenet-secrets
-        key: ConnectionStrings__SentinelDb
+        name: sentinel-pg-connection
+        key: connectionString
   - name: ConnectionStrings__GenesisDb
     valueFrom:
       secretKeyRef:
@@ -3767,8 +3767,8 @@ bank-onboarding-enhanced:
   - name: ConnectionStrings__SentinelDb
     valueFrom:
       secretKeyRef:
-        name: korenet-secrets
-        key: ConnectionStrings__SentinelDb
+        name: sentinel-pg-connection
+        key: connectionString
   - name: ConnectionStrings__GenesisDb
     valueFrom:
       secretKeyRef:
@@ -9835,8 +9835,8 @@ kore-jpm-ledger-oracle:
   - name: ConnectionStrings__SentinelDb
     valueFrom:
       secretKeyRef:
-        name: korenet-secrets
-        key: ConnectionStrings__SentinelDb
+        name: sentinel-pg-connection
+        key: connectionString
   - name: ConnectionStrings__Redis
     valueFrom:
       secretKeyRef:
