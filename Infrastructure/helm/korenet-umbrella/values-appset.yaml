@@ -7072,6 +7072,9 @@ paymentreconciliation:
       secretKeyRef:
         name: korenet-secrets
         key: ConnectionStrings__GenesisDb
+  serviceAccountName: korenet-akskoreneet-korenet-api
+  workloadIdentity:
+    enabled: true
   image:
     repository: korenetsacr.azurecr.io/korenet-api
     tag: "20261122-853bffc4f7"
@@ -13049,13 +13052,6 @@ korenet-api-client:
     repository: korenetsacr.azurecr.io/korenet-api
     tag: "20261122-853bffc4f7"
 korevault-credit-reconciliation:
-  image:
-    repository: korenetsacr.azurecr.io/korenet-api
-    tag: "20261122-853bffc4f7"
-paymentreconciliation:
-  serviceAccountName: korenet-akskoreneet-korenet-api
-  workloadIdentity:
-    enabled: true
   image:
     repository: korenetsacr.azurecr.io/korenet-api
     tag: "20261122-853bffc4f7"
