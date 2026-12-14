@@ -16,7 +16,9 @@ spec:
         {{- toYaml . | nindent 8 }}
         {{- end }}
       labels: {{ include "benjii-allocation.labels" . | nindent 8 }}
+        azure.workload.identity/use: "true"
     spec:
+      serviceAccountName: {{ .Values.serviceAccountName | default "korenet-deploy" }}
       {{- with .Values.imagePullSecrets }}
       imagePullSecrets:
         {{- toYaml . | nindent 8 }}
