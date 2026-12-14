@@ -88,8 +88,8 @@ env:
   - name: MicrosoftFabricLedger__ConnectionString
     valueFrom:
       secretKeyRef:
-        name: fabric-ledger-pg-connection
-        key: connectionString
+        name: korenet-secrets
+        key: sql-connection-string
   - name: IntegrationDependencies__Payments__wise__Endpoint
     value: http://wise.default.svc.cluster.local
   - name: IntegrationDependencies__Payments__okx__Endpoint
