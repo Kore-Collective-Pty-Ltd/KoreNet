@@ -11522,7 +11522,7 @@ nostro-management:
 quantum-handshake:
   image:
     repository: korenetsacr.azurecr.io/korenet-api
-    tag: "20261122-853bffc4f7"
+    tag: "20261214-degradedfix6"
   env:
   - name: Teams__ApprovalPersistence__ExpectedDatabase
     value: KoreNetProd
