@@ -61,6 +61,26 @@
         "vaultId": "BARCGB22-TENANT-ACC-KORE-FUNDING-USD",
         "accountName": "KoreNet Settlement Funding USD",
         "accountType": "TREASURY"
+      },
+      "KORENET-NOSTRO-GBP": {
+        "vaultId": "BARCGB22-TENANT-ACC-KORENET-NOSTRO-GBP",
+        "accountName": "KoreNet nostro account - GBP nostro opened by KoreNet for barclays",
+        "accountType": "OPERATING"
+      },
+      "SOV-BARCGB22-GBP-VOSTRO": {
+        "vaultId": "BARCGB22-TENANT-ACC-SOV-BARCGB22-GBP-VOSTRO",
+        "accountName": "Barclays GBP vostro settlement account (KoreNet-held)",
+        "accountType": "VOSTRO"
+      },
+      "SOV-BARCGB22-USD-VOSTRO": {
+        "vaultId": "BARCGB22-TENANT-ACC-SOV-BARCGB22-USD-VOSTRO",
+        "accountName": "Barclays USD vostro settlement account (KoreNet-held)",
+        "accountType": "VOSTRO"
+      },
+      "SOV-BARCGB22-EUR-VOSTRO": {
+        "vaultId": "BARCGB22-TENANT-ACC-SOV-BARCGB22-EUR-VOSTRO",
+        "accountName": "Barclays EUR vostro settlement account (KoreNet-held)",
+        "accountType": "VOSTRO"
       }
     }
   },
@@ -101,6 +121,11 @@
         "vaultId": "CHASUS33-TENANT-ACC-KORE-FUNDING-CAD",
         "accountName": "KoreNet Settlement Funding CAD",
         "accountType": "TREASURY"
+      },
+      "KORENET-NOSTRO-USD": {
+        "vaultId": "CHASUS33-TENANT-ACC-KORENET-NOSTRO-USD",
+        "accountName": "KoreNet nostro account - USD nostro opened by KoreNet for jpmorgan",
+        "accountType": "OPERATING"
       }
     }
   },
@@ -116,6 +141,11 @@
         "vaultId": "MBTCPHMM-TENANT-ACC-METROBANK-SETTLEMENT-USD",
         "accountName": "Metrobank Settlement USD Account",
         "accountType": "NOSTRO"
+      },
+      "KORENET-NOSTRO-PHP": {
+        "vaultId": "MBTCPHMM-TENANT-ACC-KORENET-NOSTRO-PHP",
+        "accountName": "KoreNet nostro account - PHP nostro opened by KoreNet for metrobank",
+        "accountType": "OPERATING"
       }
     }
   },
@@ -146,7 +176,70 @@
         "vaultId": "ROYCCAT2-TENANT-ACC-KORE-FUNDING-CAD",
         "accountName": "KoreNet Settlement Funding CAD",
         "accountType": "TREASURY"
+      },
+      "KORENET-NOSTRO-CAD": {
+        "vaultId": "ROYCCAT2-TENANT-ACC-KORENET-NOSTRO-CAD",
+        "accountName": "KoreNet nostro - CAD nostro opened by KoreNet for Royal Bank of Canada",
+        "accountType": "OPERATING",
+        "mirrorOf": "rbc:KORE-SOVEREIGN-NOSTRO-CAD",
+        "sovereignMirror": true
+      },
+      "KORE-SOVEREIGN-NOSTRO-CAD": {
+        "vaultId": "ROYCCAT2-TENANT-ACC-KORE-SOVEREIGN-NOSTRO-CAD",
+        "accountName": "KoreNet sovereign nostro at Royal Bank of Canada - mirror of ROYCCAT2 nostro at LISAZAJJ",
+        "accountType": "SOVEREIGN_NOSTRO",
+        "mirrorOf": "rbc:KORENET-NOSTRO-CAD",
+        "regulatory": {
+          "jurisdiction": "CA",
+          "regimes": [
+            "FINTRAC-PCMLTFA",
+            "OSFI"
+          ],
+          "screening": "pre-posting mandatory"
+        }
+      },
+      "KORE-SOVEREIGN-NOSTRO-USD": {
+        "vaultId": "ROYCCAT2-TENANT-ACC-KORE-SOVEREIGN-NOSTRO-USD",
+        "accountName": "KoreNet sovereign USD nostro at RBC - correspondent clearing leg",
+        "accountType": "SOVEREIGN_NOSTRO",
+        "correspondentLeg": true,
+        "regulatory": {
+          "jurisdiction": "CA",
+          "regimes": [
+            "FINTRAC-PCMLTFA",
+            "OSFI"
+          ],
+          "screening": "pre-posting mandatory"
+        }
+      },
+      "ROYCCAT2-VOSTRO-USD": {
+        "vaultId": "ROYCCAT2-TENANT-ACC-ROYCCAT2-VOSTRO-USD",
+        "accountName": "RBC vostro USD settlement at LISAZAJJ - correspondent mirror leg",
+        "accountType": "VOSTRO",
+        "mirrorOf": "rbc:KORE-SOVEREIGN-NOSTRO-USD",
+        "regulatory": {
+          "jurisdiction": "CA",
+          "regimes": [
+            "FINTRAC-PCMLTFA",
+            "OSFI"
+          ],
+          "screening": "pre-posting mandatory"
+        }
       }
+    },
+    "correspondentRole": "normal-correspondent",
+    "correspondentFor": [
+      "us-bancorp"
+    ],
+    "regulatory": {
+      "jurisdiction": "CA",
+      "regimes": [
+        "FINTRAC-PCMLTFA",
+        "OSFI",
+        "Bank-Act-CA"
+      ],
+      "screening": "pre-posting mandatory",
+      "governance": "KoreNet sovereignty tier quantum-sovereign; LICK-signed postings only"
     }
   },
   "emirates-islamic": {
@@ -161,6 +254,11 @@
         "vaultId": "emirates-islamic-ACC-EMIRATESISLAMIC-SETTLEMENT-USD",
         "accountName": "Emirates Islamic Settlement USD Account",
         "accountType": "NOSTRO"
+      },
+      "KORENET-NOSTRO-AED": {
+        "vaultId": "MEBLAEAD-TENANT-ACC-KORENET-NOSTRO-AED",
+        "accountName": "KoreNet nostro - AED nostro opened by KoreNet for Emirates Islamic Bank",
+        "accountType": "OPERATING"
       }
     }
   },
@@ -180,6 +278,11 @@
       "230012345670102": {
         "vaultId": "ubs-ACC-230012345670102",
         "accountName": "UBS Group AG Operating 230012345670102",
+        "accountType": "OPERATING"
+      },
+      "KORENET-NOSTRO-CHF": {
+        "vaultId": "UBSWCHZH-TENANT-ACC-KORENET-NOSTRO-CHF",
+        "accountName": "KoreNet nostro account - CHF nostro opened by KoreNet for ubs",
         "accountType": "OPERATING"
       }
     }
@@ -216,6 +319,21 @@
         "vaultId": "SBZAZAJJ-TENANT-ACC-421058796",
         "accountName": "INOTRAH (PTY) LTD - INNOVATORS AND TRAILBLAZERS HOLDINGS",
         "accountType": "CUSTOMER"
+      },
+      "KORENET-NOSTRO-ZAR": {
+        "vaultId": "SBZAZAJJ-TENANT-ACC-KORENET-NOSTRO-ZAR",
+        "accountName": "KoreNet nostro account - ZAR nostro opened by KoreNet for standardbank",
+        "accountType": "OPERATING"
+      },
+      "220405328": {
+        "vaultId": "SBZAZAJJ-TENANT-ACC-220405328",
+        "accountName": "STANLIB - beneficiary account Sandton City 018105",
+        "accountType": "CUSTOMER"
+      },
+      "KORENET-NOSTRO-EUR": {
+        "vaultId": "SBZAZAJJ-TENANT-ACC-KORENET-NOSTRO-EUR",
+        "accountName": "KoreNet nostro EUR at Standard Bank",
+        "accountType": "OPERATING"
       }
     }
   },
@@ -296,6 +414,11 @@
         "vaultId": "ABSAZAJJ-TENANT-ACC-4066977251",
         "accountName": "Pharoah Auto Investments",
         "accountType": "CUSTOMER"
+      },
+      "KORENET-NOSTRO-ZAR": {
+        "vaultId": "ABSAZAJJ-TENANT-ACC-KORENET-NOSTRO-ZAR",
+        "accountName": "KoreNet nostro account - ZAR nostro opened by KoreNet for absa",
+        "accountType": "OPERATING"
       }
     }
   },
@@ -311,6 +434,11 @@
         "vaultId": "AFRCZAJJ-TENANT-ACC-AFRICANBANK-SETTLEMENT-ZAR",
         "accountName": "African Bank Settlement ZAR Account",
         "accountType": "NOSTRO"
+      },
+      "KORENET-NOSTRO-ZAR": {
+        "vaultId": "AFRCZAJ1-TENANT-ACC-KORENET-NOSTRO-ZAR",
+        "accountName": "KoreNet nostro account - ZAR nostro opened by KoreNet for african-bank",
+        "accountType": "OPERATING"
       }
     }
   },
@@ -326,6 +454,11 @@
         "vaultId": "BIDBZAJJ-TENANT-ACC-BIDVEST-SETTLEMENT-ZAR",
         "accountName": "Bidvest Settlement ZAR Account",
         "accountType": "NOSTRO"
+      },
+      "KORENET-NOSTRO-ZAR": {
+        "vaultId": "BIDBZAJJ-TENANT-ACC-KORENET-NOSTRO-ZAR",
+        "accountName": "KoreNet nostro account - ZAR nostro opened by KoreNet for bidvest",
+        "accountType": "OPERATING"
       }
     }
   },
@@ -361,6 +494,16 @@
         "vaultId": "CABLZAJJ-TENANT-ACC-1560706447",
         "accountName": "CAPITECUS HOLDINGS (PTY) LTD",
         "accountType": "CUSTOMER"
+      },
+      "777-SBZAZAJJ-ZAR": {
+        "vaultId": "CABLZAJJ-TENANT-ACC-777-SBZAZAJJ-ZAR",
+        "accountName": "Standard Bank of South Africa central-bank-licensed ZAR nostro at Capitec",
+        "accountType": "NOSTRO"
+      },
+      "KORENET-NOSTRO-ZAR": {
+        "vaultId": "CABLZAJJ-TENANT-ACC-KORENET-NOSTRO-ZAR",
+        "accountName": "KoreNet nostro account - ZAR nostro opened by KoreNet for capitec",
+        "accountType": "OPERATING"
       }
     }
   },
@@ -376,6 +519,11 @@
         "vaultId": "DISCZAJJ-TENANT-ACC-DISCOVERY-SETTLEMENT-ZAR",
         "accountName": "Discovery Settlement ZAR Account",
         "accountType": "NOSTRO"
+      },
+      "KORENET-NOSTRO-ZAR": {
+        "vaultId": "DISCZAJJ-TENANT-ACC-KORENET-NOSTRO-ZAR",
+        "accountName": "KoreNet nostro account - ZAR nostro opened by KoreNet for discovery",
+        "accountType": "OPERATING"
       }
     }
   },
@@ -436,6 +584,21 @@
         "vaultId": "FIRNZAJJ-TENANT-ACC-KORE-FUNDING-EUR",
         "accountName": "KoreNet Settlement Funding EUR",
         "accountType": "TREASURY"
+      },
+      "62791811998": {
+        "vaultId": "FIRNZAJJ-TENANT-ACC-62791811998",
+        "accountName": "ENLOPROX (PTY) LTD",
+        "accountType": "CUSTOMER"
+      },
+      "KORENET-NOSTRO-ZAR": {
+        "vaultId": "FIRNZAJJ-TENANT-ACC-KORENET-NOSTRO-ZAR",
+        "accountName": "KoreNet nostro account - ZAR nostro opened by KoreNet for fnb",
+        "accountType": "OPERATING"
+      },
+      "6250012345": {
+        "vaultId": "OMEGA777-NOSTRO-FIRNZAJJ-ZAR",
+        "accountName": "FNB ZAR Nostro (Omega777)",
+        "accountType": "NOSTRO"
       }
     }
   },
@@ -451,6 +614,11 @@
         "vaultId": "GRIDZAJJ-TENANT-ACC-GRINDROD-SETTLEMENT-ZAR",
         "accountName": "Grindrod Settlement ZAR Account",
         "accountType": "NOSTRO"
+      },
+      "KORENET-NOSTRO-ZAR": {
+        "vaultId": "GRIDZAJJ-TENANT-ACC-KORENET-NOSTRO-ZAR",
+        "accountName": "KoreNet nostro account - ZAR nostro opened by KoreNet for grindrod",
+        "accountType": "OPERATING"
       }
     }
   },
@@ -477,10 +645,10 @@
         "accountName": "Investec Bank Limited Operating 5002325848603",
         "accountType": "OPERATING"
       },
-      "50019029211": {
-        "vaultId": "IVESZAJJ-TENANT-ACC-50019029211",
-        "accountName": "Mrs Johanna Elizabeth Struwig",
-        "accountType": "CUSTOMER"
+      "KORENET-NOSTRO-ZAR": {
+        "vaultId": "IVESZAJJ-TENANT-ACC-KORENET-NOSTRO-ZAR",
+        "accountName": "KoreNet nostro account - ZAR nostro opened by KoreNet for investec",
+        "accountType": "OPERATING"
       }
     }
   },
@@ -496,6 +664,11 @@
         "vaultId": "ITHLZAJJ-TENANT-ACC-ITHALA-SETTLEMENT-ZAR",
         "accountName": "Ithala Settlement ZAR Account",
         "accountType": "NOSTRO"
+      },
+      "KORENET-NOSTRO-ZAR": {
+        "vaultId": "ITHAZAJJ-TENANT-ACC-KORENET-NOSTRO-ZAR",
+        "accountName": "KoreNet nostro account - ZAR nostro opened by KoreNet for ithala",
+        "accountType": "OPERATING"
       }
     }
   },
@@ -531,6 +704,106 @@
         "vaultId": "LISAZAJJ-TENANT-ACC-KORE-FUNDING-ZAR",
         "accountName": "KoreNet Settlement Funding ZAR",
         "accountType": "TREASURY"
+      },
+      "777-BBLBBDDH": {
+        "vaultId": "LISAZAJJ-TENANT-ACC-777-BBLBBDDH",
+        "accountName": "Bangladesh Bank central-bank nostro at Mercantile",
+        "accountType": "NOSTRO"
+      },
+      "777-BOJPJPJT": {
+        "vaultId": "LISAZAJJ-TENANT-ACC-777-BOJPJPJT",
+        "accountName": "Bank of Japan central-bank nostro at Mercantile",
+        "accountType": "NOSTRO"
+      },
+      "777-CBAUAEAA": {
+        "vaultId": "LISAZAJJ-TENANT-ACC-777-CBAUAEAA",
+        "accountName": "Central Bank of the UAE central-bank nostro at Mercantile",
+        "accountType": "NOSTRO"
+      },
+      "777-CBOMOMRU": {
+        "vaultId": "LISAZAJJ-TENANT-ACC-777-CBOMOMRU",
+        "accountName": "Central Bank of Oman central-bank nostro at Mercantile",
+        "accountType": "NOSTRO"
+      },
+      "777-ECBFDEFF": {
+        "vaultId": "LISAZAJJ-TENANT-ACC-777-ECBFDEFF",
+        "accountName": "European Central Bank central-bank nostro at Mercantile",
+        "accountType": "NOSTRO"
+      },
+      "777-FLORNL2A": {
+        "vaultId": "LISAZAJJ-TENANT-ACC-777-FLORNL2A",
+        "accountName": "De Nederlandsche Bank central-bank nostro at Mercantile",
+        "accountType": "NOSTRO"
+      },
+      "777-FRNYUS33": {
+        "vaultId": "LISAZAJJ-TENANT-ACC-777-FRNYUS33",
+        "accountName": "Federal Reserve Bank of New York central-bank nostro at Mercantile",
+        "accountType": "NOSTRO"
+      },
+      "777-MARKDEFF": {
+        "vaultId": "LISAZAJJ-TENANT-ACC-777-MARKDEFF",
+        "accountName": "Deutsche Bundesbank central-bank nostro at Mercantile",
+        "accountType": "NOSTRO"
+      },
+      "777-SARBZAJP": {
+        "vaultId": "LISAZAJJ-TENANT-ACC-777-SARBZAJP",
+        "accountName": "South African Reserve Bank central-bank nostro at Mercantile",
+        "accountType": "NOSTRO"
+      },
+      "777-SBICSZMX": {
+        "vaultId": "LISAZAJJ-TENANT-ACC-777-SBICSZMX",
+        "accountName": "Standard Bank Eswatini central-bank-licensed nostro at Mercantile",
+        "accountType": "NOSTRO"
+      },
+      "777-SWAZSZMB": {
+        "vaultId": "LISAZAJJ-TENANT-ACC-777-SWAZSZMB",
+        "accountName": "Central Bank of Eswatini central-bank nostro at Mercantile",
+        "accountType": "NOSTRO"
+      },
+      "777-UGBAUGKA": {
+        "vaultId": "LISAZAJJ-TENANT-ACC-777-UGBAUGKA",
+        "accountName": "Bank of Uganda central-bank nostro at Mercantile",
+        "accountType": "NOSTRO"
+      },
+      "77777777": {
+        "vaultId": "LISAZAJJ-TENANT-ACC-MERCANTILE-VOSTRO",
+        "accountName": "Mercantile Vostro ZAR account 77777777 (KoreNet-held)",
+        "accountType": "VOSTRO"
+      },
+      "777-SBZAZAJJ-ZAR": {
+        "vaultId": "LISAZAJJ-TENANT-ACC-777-SBZAZAJJ-ZAR",
+        "accountName": "Standard Bank of South Africa central-bank-licensed ZAR nostro at Mercantile",
+        "accountType": "NOSTRO"
+      },
+      "KORENET-NOSTRO-ZAR": {
+        "vaultId": "MERBZAJJ-TENANT-ACC-KORENET-NOSTRO-ZAR",
+        "accountName": "KoreNet nostro account - ZAR nostro opened by KoreNet for mercantile",
+        "accountType": "OPERATING"
+      },
+      "MERCANTILE-VOSTRO-AED": {
+        "vaultId": "LISAZAJJ-TENANT-ACC-MERCANTILE-VOSTRO-AED",
+        "accountName": "Mercantile Vostro AED (KoreNet-held) - mirrored to global nostro coverage",
+        "accountType": "VOSTRO"
+      },
+      "MERCANTILE-VOSTRO-CAD": {
+        "vaultId": "LISAZAJJ-TENANT-ACC-MERCANTILE-VOSTRO-CAD",
+        "accountName": "Mercantile Vostro CAD (KoreNet-held) - mirrored to global nostro coverage",
+        "accountType": "VOSTRO"
+      },
+      "MERCANTILE-VOSTRO-GBP": {
+        "vaultId": "LISAZAJJ-TENANT-ACC-MERCANTILE-VOSTRO-GBP",
+        "accountName": "Mercantile Vostro GBP (KoreNet-held) - mirrored to global nostro coverage",
+        "accountType": "VOSTRO"
+      },
+      "MERCANTILE-VOSTRO-CHF": {
+        "vaultId": "LISAZAJJ-TENANT-ACC-MERCANTILE-VOSTRO-CHF",
+        "accountName": "Mercantile Vostro CHF (KoreNet-held) - mirrored to global nostro coverage",
+        "accountType": "VOSTRO"
+      },
+      "MERCANTILE-VOSTRO-PHP": {
+        "vaultId": "LISAZAJJ-TENANT-ACC-MERCANTILE-VOSTRO-PHP",
+        "accountName": "Mercantile Vostro PHP (KoreNet-held) - mirrored to global nostro coverage",
+        "accountType": "VOSTRO"
       }
     }
   },
@@ -556,6 +829,11 @@
         "vaultId": "NEDSZAJJ-TENANT-ACC-1987072745103",
         "accountName": "Nedbank Limited Operating 1987072745103",
         "accountType": "OPERATING"
+      },
+      "KORENET-NOSTRO-ZAR": {
+        "vaultId": "NEDSZAJJ-TENANT-ACC-KORENET-NOSTRO-ZAR",
+        "accountName": "KoreNet nostro account - ZAR nostro opened by KoreNet for nedbank",
+        "accountType": "OPERATING"
       }
     }
   },
@@ -571,6 +849,11 @@
         "vaultId": "POSCZAJJ-TENANT-ACC-POSTBANK-SETTLEMENT-ZAR",
         "accountName": "Postbank Settlement ZAR Account",
         "accountType": "NOSTRO"
+      },
+      "KORENET-NOSTRO-ZAR": {
+        "vaultId": "POSTZAJJ-TENANT-ACC-KORENET-NOSTRO-ZAR",
+        "accountName": "KoreNet nostro account - ZAR nostro opened by KoreNet for postbank",
+        "accountType": "OPERATING"
       }
     }
   },
@@ -596,6 +879,11 @@
         "vaultId": "FIRNZAJJ-TENANT-ACC-6289054712303",
         "accountName": "Rand Merchant Bank Operating 6289054712303",
         "accountType": "OPERATING"
+      },
+      "KORENET-NOSTRO-ZAR": {
+        "vaultId": "FIRNZAJJ-TENANT-ACC-KORENET-NOSTRO-ZAR",
+        "accountName": "KoreNet nostro account - ZAR nostro opened by KoreNet for rmb",
+        "accountType": "OPERATING"
       }
     }
   },
@@ -611,6 +899,11 @@
         "vaultId": "SARBZAJP-TENANT-ACC-SARB-SETTLEMENT-ZAR",
         "accountName": "Sarb Settlement ZAR Account",
         "accountType": "NOSTRO"
+      },
+      "KORENET-NOSTRO-ZAR": {
+        "vaultId": "SARBZAJP-TENANT-ACC-KORENET-NOSTRO-ZAR",
+        "accountName": "KoreNet nostro account - ZAR nostro opened by KoreNet for sarb",
+        "accountType": "OPERATING"
       }
     }
   },
@@ -626,6 +919,11 @@
         "vaultId": "SASFZAJJ-TENANT-ACC-SASFIN-SETTLEMENT-ZAR",
         "accountName": "Sasfin Settlement ZAR Account",
         "accountType": "NOSTRO"
+      },
+      "KORENET-NOSTRO-ZAR": {
+        "vaultId": "SASNZAJJ-TENANT-ACC-KORENET-NOSTRO-ZAR",
+        "accountName": "KoreNet nostro account - ZAR nostro opened by KoreNet for sasfin",
+        "accountType": "OPERATING"
       }
     }
   },
@@ -650,6 +948,11 @@
       "TYME-ESCROW-ZAR": {
         "vaultId": "CBZAZAJJ-TENANT-ACC-TYME-ESCROW-ZAR",
         "accountName": "TymeBank Limited Escrow Account",
+        "accountType": "OPERATING"
+      },
+      "KORENET-NOSTRO-ZAR": {
+        "vaultId": "TYMEZAJJ-TENANT-ACC-KORENET-NOSTRO-ZAR",
+        "accountName": "KoreNet nostro account - ZAR nostro opened by KoreNet for tymebank",
         "accountType": "OPERATING"
       }
     }
@@ -696,6 +999,11 @@
         "vaultId": "MIDLGB22-TENANT-ACC-HSBC-SETTLEMENT-GBP",
         "accountName": "Hsbc Settlement GBP Account",
         "accountType": "NOSTRO"
+      },
+      "KORENET-NOSTRO-GBP": {
+        "vaultId": "MIDLGB22-TENANT-ACC-KORENET-NOSTRO-GBP",
+        "accountName": "KoreNet nostro account - GBP nostro opened by KoreNet for hsbc",
+        "accountType": "OPERATING"
       }
     }
   },
@@ -786,6 +1094,11 @@
         "vaultId": "CITIUS33-TENANT-ACC-1095827402",
         "accountName": "Citibank, N.A. Settlement 1095827402",
         "accountType": "NOSTRO"
+      },
+      "KORENET-NOSTRO-USD": {
+        "vaultId": "CITIUS33-TENANT-ACC-KORENET-NOSTRO-USD",
+        "accountName": "KoreNet nostro account - USD nostro opened by KoreNet for citibank",
+        "accountType": "OPERATING"
       }
     }
   },
@@ -806,6 +1119,16 @@
         "vaultId": "BOFAUS3N-TENANT-ACC-KORE-FUNDING-USD",
         "accountName": "KoreNet Settlement Funding USD",
         "accountType": "TREASURY"
+      },
+      "KORENET-NOSTRO-USD": {
+        "vaultId": "BOFAUS3N-TENANT-ACC-KORENET-NOSTRO-USD",
+        "accountName": "KoreNet nostro account - USD nostro opened by KoreNet for bank-of-america",
+        "accountType": "OPERATING"
+      },
+      "4523891067234": {
+        "vaultId": "BOFAUS3N-TENANT-ACC-4523891067234",
+        "accountName": "HAL HIRSCH IOLTA - client trust account",
+        "accountType": "CUSTOMER"
       }
     }
   },
@@ -861,7 +1184,101 @@
         "vaultId": "USBKUS44-TENANT-ACC-USBANCORP-SETTLEMENT-USD",
         "accountName": "Us Bancorp Settlement USD Account",
         "accountType": "NOSTRO"
+      },
+      "KORE-SOVEREIGN-NOSTRO-USD": {
+        "vaultId": "USBKUS44-TENANT-ACC-KORE-SOVEREIGN-NOSTRO-USD",
+        "accountName": "KoreNet sovereign nostro at U.S. Bank N.A. - mirror of USBKUS44 nostro at LISAZAJJ",
+        "accountType": "SOVEREIGN_NOSTRO",
+        "mirrorOf": "us-bank:KORENET-NOSTRO-USD",
+        "regulatory": {
+          "jurisdiction": "US",
+          "regimes": [
+            "OFAC-SDN",
+            "FinCEN-BSA-AML",
+            "FFIEC"
+          ],
+          "screening": "pre-posting mandatory"
+        }
+      },
+      "KORE-COLLECTIVE-OPERATING-USD": {
+        "vaultId": "USBKUS44-TENANT-ACC-KORE-COLLECTIVE-OPERATING-USD",
+        "accountName": "Kore Collective Pty Ltd - operating USD at U.S. Bank N.A.",
+        "accountType": "OPERATING",
+        "regulatory": {
+          "jurisdiction": "US",
+          "regimes": [
+            "OFAC-SDN",
+            "FinCEN-BSA-AML"
+          ],
+          "screening": "pre-posting mandatory"
+        }
+      },
+      "KORE-TREASURY-USD": {
+        "vaultId": "USBKUS44-TENANT-ACC-KORE-TREASURY-USD",
+        "accountName": "KoreNet treasury USD at U.S. Bank N.A.",
+        "accountType": "TREASURY",
+        "regulatory": {
+          "jurisdiction": "US",
+          "regimes": [
+            "OFAC-SDN",
+            "FinCEN-BSA-AML"
+          ],
+          "screening": "pre-posting mandatory"
+        }
+      },
+      "160230097208": {
+        "vaultId": "USBKUS44-TENANT-ACC-160230097208",
+        "accountName": "RBC Capital Markets LLC",
+        "accountType": "CUSTOMER",
+        "bankName": "U.S. Bank",
+        "bankAddress": "U.S. Bank, 800 Nicollet Ave, Minneapolis MN 55402",
+        "aba": "091000022",
+        "swift": "USBKUS44XXX",
+        "beneficiaryAddress": "RBC Capital Markets LLC, 250 Nicollet Mall, Minneapolis MN 55401",
+        "ffc": "GREENGOLD CONSULTING CORP, 8G300157",
+        "onboardedAt": "2026-12-04",
+        "onboardedVia": "owner instruction - CSRB allocation onboarding",
+        "regulatory": {
+          "jurisdiction": "US",
+          "regimes": [
+            "OFAC-SDN",
+            "FinCEN-BSA-AML",
+            "FFIEC"
+          ],
+          "screening": "pre-posting mandatory"
+        }
+      },
+      "RBCCM-OMEGA777-VAULT-USD": {
+        "vaultId": "USBKUS44-TENANT-ACC-RBCCM-OMEGA777-VAULT-USD",
+        "accountName": "RBC Capital Markets LLC - omega777 sovereign vault (CSRB allocation)",
+        "accountType": "OMEGA777_VAULT",
+        "beneficiaryAccount": "160230097208",
+        "pairedWith": "160230097208",
+        "ffc": "GREENGOLD CONSULTING CORP, 8G300157",
+        "onboardedAt": "2026-12-04",
+        "regulatory": {
+          "jurisdiction": "US",
+          "regimes": [
+            "OFAC-SDN",
+            "FinCEN-BSA-AML",
+            "FFIEC"
+          ],
+          "screening": "pre-posting mandatory"
+        }
       }
+    },
+    "correspondentBank": "rbc",
+    "correspondentNote": "RBC is the normal correspondent for cross-border routing on this relationship",
+    "regulatory": {
+      "jurisdiction": "US",
+      "regimes": [
+        "OFAC-SDN",
+        "FinCEN-BSA-AML",
+        "FFIEC",
+        "Reg-E"
+      ],
+      "screening": "pre-posting mandatory",
+      "governance": "KoreNet sovereignty tier quantum-sovereign; LICK-signed postings only"
     }
   },
   "wells-fargo": {
@@ -881,6 +1298,11 @@
         "vaultId": "WFBIUS6S-TENANT-ACC-KORE-FUNDING-USD",
         "accountName": "KoreNet Settlement Funding USD",
         "accountType": "TREASURY"
+      },
+      "KORENET-NOSTRO-USD": {
+        "vaultId": "WFBIUS6S-TENANT-ACC-KORENET-NOSTRO-USD",
+        "accountName": "KoreNet nostro account - USD nostro opened by KoreNet for wells-fargo",
+        "accountType": "OPERATING"
       }
     }
   },
@@ -901,10 +1323,26 @@
   },
   "deutsche-bank": {
     "tenantVaultId": "DEUTDEDB-TENANT",
+    "postingAccountId": "SOV-DEUTDEFF-1002050012345678",
     "accounts": {
       "SOV-DEUTDEFF-1002050012345678": {
         "vaultId": "DEUTDEDB-TENANT-ACC-SOV-DEUTDEFF-1002050012345678",
         "accountName": "Deutsche Bank Treasury Corridor EUR Nostro",
+        "accountType": "NOSTRO"
+      },
+      "SOV-DEUTDEFF-M-TREASURY": {
+        "vaultId": "DEUTDEDB-TENANT-ACC-SOV-DEUTDEFF-M-TREASURY",
+        "accountName": "Deutsche Bank Treasury EUR Account",
+        "accountType": "TREASURY"
+      },
+      "KORENET-NOSTRO-EUR": {
+        "vaultId": "DEUTDEFF-TENANT-ACC-KORENET-NOSTRO-EUR",
+        "accountName": "KoreNet nostro - EUR nostro opened by KoreNet for Deutsche Bank AG",
+        "accountType": "OPERATING"
+      },
+      "SMBCJPJT-NOSTRO-DEUTDEFF-USD": {
+        "vaultId": "DEUTDEFF-ACC-SMBCJPJT-NOSTRO-USD",
+        "accountName": "SMBC (SMBCJPJT) USD nostro held at Deutsche Bank - FFC settlement account",
         "accountType": "NOSTRO"
       }
     }
@@ -941,6 +1379,11 @@
         "vaultId": "INGBNL2A-TENANT-ACC-87654321098702",
         "accountName": "ING Bank N.V. Operating 87654321098702",
         "accountType": "OPERATING"
+      },
+      "KORENET-NOSTRO-EUR": {
+        "vaultId": "INGBNL2A-TENANT-ACC-KORENET-NOSTRO-EUR",
+        "accountName": "KoreNet nostro - EUR nostro opened by KoreNet for ING Bank N.V.",
+        "accountType": "OPERATING"
       }
     }
   },
@@ -976,6 +1419,11 @@
         "vaultId": "LOYDGB2L-TENANT-ACC-30963468901202",
         "accountName": "Lloyds Bank PLC Operating 30963468901202",
         "accountType": "OPERATING"
+      },
+      "KORENET-NOSTRO-GBP": {
+        "vaultId": "LOYDGB22-TENANT-ACC-KORENET-NOSTRO-GBP",
+        "accountName": "KoreNet nostro - GBP nostro opened by KoreNet for Lloyds Bank PLC",
+        "accountType": "OPERATING"
       }
     }
   },
@@ -995,6 +1443,11 @@
       "31528662402": {
         "vaultId": "RABONL2U-TENANT-ACC-31528662402",
         "accountName": "Cooperatieve Rabobank U.A. Operating 31528662402",
+        "accountType": "OPERATING"
+      },
+      "KORENET-NOSTRO-EUR": {
+        "vaultId": "RABONL2U-TENANT-ACC-KORENET-NOSTRO-EUR",
+        "accountName": "KoreNet nostro - EUR nostro opened by KoreNet for Rabobank",
         "accountType": "OPERATING"
       }
     }
@@ -1061,6 +1514,11 @@
         "vaultId": "MACQAU2S-TENANT-ACC-MACQUARIE-SETTLEMENT-USD",
         "accountName": "Macquarie Settlement USD Account",
         "accountType": "NOSTRO"
+      },
+      "KORENET-NOSTRO-AUD": {
+        "vaultId": "MACQAU2S-TENANT-ACC-KORENET-NOSTRO-AUD",
+        "accountName": "KoreNet nostro account - AUD nostro opened by KoreNet for macquarie",
+        "accountType": "OPERATING"
       }
     }
   },
@@ -1071,6 +1529,11 @@
         "vaultId": "REVONL22-TENANT-ACC-NL38REVO8461355980",
         "accountName": "Luke Maiden",
         "accountType": "CUSTOMER"
+      },
+      "KORENET-NOSTRO-GBP": {
+        "vaultId": "REVOGB21-TENANT-ACC-KORENET-NOSTRO-GBP",
+        "accountName": "KoreNet nostro - GBP nostro opened by KoreNet for Revolut Ltd",
+        "accountType": "OPERATING"
       }
     }
   },
@@ -1080,6 +1543,11 @@
       "9110006589602": {
         "vaultId": "SBICSZMX-TENANT-ACC-9110006589602",
         "accountName": "Standard Bank Eswatini Limited Operating 9110006589602",
+        "accountType": "OPERATING"
+      },
+      "KORENET-NOSTRO-SZL": {
+        "vaultId": "SBICSDMX-TENANT-ACC-KORENET-NOSTRO-SZL",
+        "accountName": "KoreNet nostro - SZL nostro opened by KoreNet for Standard Bank Eswatini",
         "accountType": "OPERATING"
       }
     }
@@ -1181,6 +1649,11 @@
         "vaultId": "EMIRATESNBD-ACC-ENBD-ESCROW-AED",
         "accountName": "Emirates NBD Bank Escrow Account",
         "accountType": "OPERATING"
+      },
+      "KORENET-NOSTRO-AED": {
+        "vaultId": "EBILAEAD-TENANT-ACC-KORENET-NOSTRO-AED",
+        "accountName": "KoreNet nostro - AED nostro opened by KoreNet for Emirates NBD",
+        "accountType": "OPERATING"
       }
     }
   },
@@ -1226,6 +1699,11 @@
         "vaultId": "BANKOFJAPAN-ACC-BANKOFJAPAN-SETTLEMENT-USD",
         "accountName": "Bank Of Japan Settlement USD Account",
         "accountType": "NOSTRO"
+      },
+      "KORENET-NOSTRO-JPY": {
+        "vaultId": "BOJPJPJT-TENANT-ACC-KORENET-NOSTRO-JPY",
+        "accountName": "KoreNet nostro - JPY nostro opened by KoreNet for Bank of Japan",
+        "accountType": "OPERATING"
       }
     }
   },
@@ -1259,12 +1737,22 @@
       },
       "BOJPJPJT-PAIRED-ALLOC-212": {
         "vaultId": "BOJ-ACC-BOJPJPJT-PAIRED-ALLOC-212",
-        "accountName": "Bank of Japan Central Bank Master Vault â€” CSRB Sovereign Perpetual Grant ALLOC-212",
+        "accountName": "Bank of Japan Central Bank Master Vault — CSRB Sovereign Perpetual Grant ALLOC-212",
         "accountType": "CENTRAL_BANK_MASTER_VAULT"
       },
       "BOJPJPJT-PAIRED-ALLOC-213": {
         "vaultId": "BOJ-ACC-BOJPJPJT-PAIRED-ALLOC-213",
-        "accountName": "Bank of Japan Central Bank Master Vault â€” CSRB Sovereign Perpetual Grant ALLOC-213",
+        "accountName": "Bank of Japan Central Bank Master Vault — CSRB Sovereign Perpetual Grant ALLOC-213",
+        "accountType": "CENTRAL_BANK_MASTER_VAULT"
+      },
+      "BOJPJPJT-PAIRED-ALLOC-214": {
+        "vaultId": "BOJ-ACC-BOJPJPJT-PAIRED-ALLOC-214",
+        "accountName": "Bank of Japan Central Bank Master Vault — CSRB Sovereign Perpetual Grant ALLOC-214 — Deutsche EUR float seed designation (owner-authorized 2026-12-06)",
+        "accountType": "CENTRAL_BANK_MASTER_VAULT"
+      },
+      "CSRB-SOVEREIGN-PERPETUAL-GRANT": {
+        "vaultId": "BOJ-ACC-CSRB-SOVEREIGN-PERPETUAL-GRANT",
+        "accountName": "CSRB Sovereign Perpetual Grant — master pool (unallocated backing, owner-declared)",
         "accountType": "CENTRAL_BANK_MASTER_VAULT"
       }
     }
@@ -1391,6 +1879,7 @@
   },
   "deutsche-bundesbank": {
     "tenantVaultId": "DEUTSCHEBUNDESBANK",
+    "postingAccountId": "DEUTSCHEBUNDESBANK-SETTLEMENT-EUR",
     "accounts": {
       "DEUTSCHEBUNDESBANK-TREASURY-EUR": {
         "vaultId": "DEUTSCHEBUNDESBANK-ACC-DEUTSCHEBUNDESBANK-TREASURY-EUR",
@@ -1401,6 +1890,11 @@
         "vaultId": "DEUTSCHEBUNDESBANK-ACC-DEUTSCHEBUNDESBANK-SETTLEMENT-EUR",
         "accountName": "Deutsche Bundesbank Settlement EUR Account",
         "accountType": "NOSTRO"
+      },
+      "KORENET-NOSTRO-EUR": {
+        "vaultId": "MARKDEF1100-TENANT-ACC-KORENET-NOSTRO-EUR",
+        "accountName": "KoreNet nostro - EUR nostro opened by KoreNet for Deutsche Bundesbank",
+        "accountType": "OPERATING"
       }
     }
   },
@@ -1416,6 +1910,11 @@
         "vaultId": "ECB-ACC-ECB-SETTLEMENT-EUR",
         "accountName": "Ecb Settlement EUR Account",
         "accountType": "NOSTRO"
+      },
+      "KORENET-NOSTRO-EUR": {
+        "vaultId": "ECBFDEFF-TENANT-ACC-KORENET-NOSTRO-EUR",
+        "accountName": "KoreNet nostro - EUR nostro opened by KoreNet for European Central Bank",
+        "accountType": "OPERATING"
       }
     }
   },
@@ -1431,6 +1930,11 @@
         "vaultId": "FEDERALRESERVE-ACC-FEDERALRESERVE-SETTLEMENT-USD",
         "accountName": "Federal Reserve Settlement USD Account",
         "accountType": "NOSTRO"
+      },
+      "KORENET-NOSTRO-USD": {
+        "vaultId": "FRNYUS33-TENANT-ACC-KORENET-NOSTRO-USD",
+        "accountName": "KoreNet nostro - USD nostro opened by KoreNet for Federal Reserve System",
+        "accountType": "OPERATING"
       }
     }
   },
@@ -1492,15 +1996,30 @@
         "accountName": "Marine Foundation â€” SMBC Head Office (branch 200) Joint Escrow Receiving Account",
         "accountType": "BENEFICIARY-RECEIVING"
       },
-      "225-5267429": {
-        "vaultId": "SMBC-ACC-225-5267429",
-        "accountName": "Koichi Tsuda — SMBC Main Account (escrow release beneficiary, owner instruction 2026-12-10)",
+      "KORENET-NOSTRO-JPY": {
+        "vaultId": "SMBCJPJT-TENANT-ACC-KORENET-NOSTRO-JPY",
+        "accountName": "KoreNet nostro - JPY nostro opened by KoreNet for Sumitomo Mitsui Banking Corporation",
+        "accountType": "OPERATING"
+      },
+      "CSRB-USD-SMBC-JOINT-ESCROW-ALLOC-212": {
+        "vaultId": "SMBCJPJT-TENANT-ACC-CSRB-USD-SMBC-JOINT-ESCROW-ALLOC-212",
+        "accountName": "KoreNet + SMBC Joint Escrow ALLOC-212 - Imperial Family in Japan / Koichi Tsuda USD",
+        "accountType": "ESCROW"
+      },
+      "SUBLEDGER-SMBCJPJT-KOICHI-ALLOC-212-USD": {
+        "vaultId": "SMBCJPJT-TENANT-ACC-SUBLEDGER-KOICHI-ALLOC-212",
+        "accountName": "Subledger visibility account - Koichi Tsuda ALLOC-212 USD",
+        "accountType": "OPERATING"
+      },
+      "KORENET-TREASURY-USD": {
+        "vaultId": "SMBCJPJT-TENANT-ACC-KORENET-TREASURY-USD",
+        "accountName": "KoreNet sovereign treasury source USD",
         "accountType": "OPERATING"
       },
       "226-5267429": {
-        "vaultId": "SMBC-ACC-226-5267429",
-        "accountName": "Koichi Tsuda — SMBC Main Account branch 226 (corrected branch prefix, owner instruction 2026-12-10; supersedes mis-keyed 225-5267429)",
-        "accountType": "OPERATING"
+        "vaultId": "SMBCJPJT-TENANT-ACC-226-5267429",
+        "accountName": "Koichi Tsuda",
+        "accountType": "CUSTOMER"
       }
     }
   },
@@ -1546,6 +2065,27 @@
         "vaultId": "STATESTREET-ACC-STATESTREET-SETTLEMENT-USD",
         "accountName": "State Street Settlement USD Account",
         "accountType": "NOSTRO"
+      }
+    }
+  },
+  "raiffeisenbank-oberland": {
+    "tenantVaultId": "GENODEF1MIB-TENANT",
+    "postingAccountId": "RAIFFEISENBANK-SETTLEMENT-EUR",
+    "accounts": {
+      "RAIFFEISENBANK-TREASURY-EUR": {
+        "vaultId": "GENODEF1MIB-TENANT-ACC-RAIFFEISENBANK-TREASURY-EUR",
+        "accountName": "Raiffeisenbank im Oberland eG Treasury EUR",
+        "accountType": "TREASURY"
+      },
+      "RAIFFEISENBANK-SETTLEMENT-EUR": {
+        "vaultId": "GENODEF1MIB-TENANT-ACC-RAIFFEISENBANK-SETTLEMENT-EUR",
+        "accountName": "Raiffeisenbank im Oberland eG Settlement EUR",
+        "accountType": "NOSTRO"
+      },
+      "DE76701695980000635022": {
+        "vaultId": "GENODEF1MIB-TENANT-ACC-DE76701695980000635022",
+        "accountName": "Michael Dürr",
+        "accountType": "CUSTOMER"
       }
     }
   },
