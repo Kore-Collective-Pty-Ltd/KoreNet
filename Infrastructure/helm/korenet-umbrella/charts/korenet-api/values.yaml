@@ -41,23 +41,18 @@ trueLayerCredentials:
   signingPrivateKeyKey: ''
   signingKeyIdKey: ''
 image:
-  repository: korenetsacr.azurecr.io/korenet/api
+  repository: korenetsacr.azurecr.io/korenet-api
   pullPolicy: Always
-  tag: "77.7.61-endpoints"
-  digest: sha256:077df4acf411b19798fbc54f40183b3d1e16891b79219b3669680d9f725e64e4
+  tag: "20261213-healthprobe-f5d25645aeb"
+  digest: 'sha256:535044d3dc151ff837af78915ed32724623dfb09c4b7590ae7f2e03876c5c3f0'
   type: ClusterIP
 imagePullSecrets: []
 nameOverride: ''
 fullnameOverride: ''
 serviceAccount:
-  # Reuse the fleet workload-identity service account managed by the ArgoCD
-  # korenet-akskoreneet release. It carries the azure.workload.identity/client-id
-  # annotation and the federated credential binding for Service Bus / Key Vault.
-  # Creating a separate SA here left pods without a usable WorkloadIdentityCredential
-  # and readiness never passed (progress deadline exceeded on upgrade).
-  create: false
+  create: true
   annotations: {}
-  name: korenet-akskoreneet-korenet-api
+  name: ''
 podAnnotations: {}
 podSecurityContext:
   fsGroup: 2000
@@ -139,6 +134,10 @@ ingress:
       - path: /api/v1/blockchain
         pathType: Prefix
       - path: /api/v1/standardbank/iso20022
+        pathType: Prefix
+      - path: /api/universal
+        pathType: Prefix
+      - path: /api/escrow/ops
         pathType: Prefix
       - path: /api/v1/universal-ledger
         pathType: Prefix
@@ -226,6 +225,9 @@ ingress:
     - openbanking.korenet.cloud
     - fnb.korenet.cloud
     - boa.korenet.cloud
+  # *.korenet.cloud cannot cover second-level names; see umbrella values.yaml.
+  - secretName: bank-wildcard-korenet-cloud-tls
+    hosts:
     - dstar.bank.korenet.cloud
     - nvc.bank.korenet.cloud
     - bhb.bank.korenet.cloud
@@ -270,6 +272,8 @@ pnrStatePersistence:
   mountPath: /app/state/pnr
   stateFileName: golive-state.json
 env:
+  - name: SweepWorkers__AckRetrieval__Enabled
+    value: "false"
   - name: Teams__ApprovalPersistence__ExpectedDatabase
     value: KoreNetProd
   - name: StandardBankAckEvidence__ConnectionString
@@ -791,7 +795,23 @@ env:
   - name: KORECHAIN_ENDPOINT
     value: http://korechain-api.korenet.svc:80
   - name: KoreChain__Endpoint
-    value: http://korechain-api.korenet.svc:80
+    value: http://korechain-api.korenet.svc:8080/api
+  - name: KoreChain__ApiEndpoint
+    value: http://localhost:8080/api/v1/korechain
+  - name: Blockchain__ethereum__EscrowContractAddress
+    value: '0x71227fB374D6Ad79CcbC93769d305DA6aC737c7e'
+  - name: Blockchain__ContractAddresses__ethereum
+    value: '0x7b8AEA727C1c7C6525ADf452AD58aC3980aD9D81'
+  - name: Blockchain__korechain__EscrowContractAddress
+    value: '0x1184De2FC325813e2DeeE1Cf0FEb5B403Ea467aa'
+  - name: Blockchain__korechain__BeneficiaryAddress
+    value: '0xAe8c8B9010f9937F1EEcf0270453092b7d4c76B0'
+  - name: Blockchain__korechain__ArbiterAddress
+    value: '0xF20C7A7EC13B326736DD34AeB036D4978f17FFc4'
+  - name: Treasury__AllowFallbackReserve
+    value: 'true'
+  - name: ESCROW_ENDPOINT
+    value: http://korenet-umbrella-escrow.korenet.svc:80
   - name: VALE_ENDPOINT
     value: http://vale.korenet.svc:80
   - name: CRYPTOHOST_ENDPOINT
@@ -908,7 +928,6 @@ payshapBankCredentials:
   fallbackApiKeyKey: PAYSHAP_API_KEY
   fallbackApiSecretKey: PAYSHAP_API_SECRET
   fallbackBankBicKey: PAYSHAP_BANK_BIC
-  bankBic: LISAZAJJ
   fallbackBaseUrlKey: PAYSHAP_API_BASE_URL
 regionalEdgeRouting:
   enabled: true
@@ -945,14 +964,6 @@ paymentTruth:
   accessMode: ReadWriteMany
   storageClass: azurefile-csi
   storageSize: 1Gi
-# ServiceAuth__VaultUri activates the Key Vault tier of WebhookSecretResolver
-# and ServiceAuth key lookup (SERVICE-KEY-* secrets live in koreconfigsa).
-serviceAuth:
-  vaultUri: "https://koreconfigsa.vault.azure.net/"
-# BondPortal__AllowedOrigins activates the CSRF/origin check in
-# BondPortalSessionAuthenticationHandler for mutating verbs.
-bondPortal:
-  allowedOrigins: "https://bonds.korenet.cloud,https://green-bonds.korenet.cloud"
 sentinel:
   enabled: true
   useEmptyDir: true
