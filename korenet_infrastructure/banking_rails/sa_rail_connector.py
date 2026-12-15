@@ -615,21 +615,14 @@ class SARailConnector(BankingRailConnector):
 
         try:
             resp_data = _json.loads(api_result["body"])
-            rail_payment_id = (
-                resp_data.get("payment_id") or resp_data.get("id") or rail_payment_id
-            )
-            settlement_ref = (
-                resp_data.get("settlement_reference")
-                or resp_data.get("ref")
-                or settlement_ref
-            )
-            sarb_ref = (
-                resp_data.get("sarb_reference") or resp_data.get("rtgs_ref") or sarb_ref
-            )
-            confirmation_number = (
-                resp_data.get("confirmation_number")
-                or resp_data.get("confirmation")
-                or confirmation_number
+            (
+                rail_payment_id,
+                settlement_ref,
+                sarb_ref,
+                confirmation_number,
+            ) = self._extract_submission_ids(
+                resp_data, rail_payment_id, settlement_ref, sarb_ref,
+                confirmation_number,
             )
         except Exception:
             pass  # retain locally-generated IDs
@@ -676,6 +669,32 @@ class SARailConnector(BankingRailConnector):
         )
 
         return response
+
+    def _extract_submission_ids(
+        self,
+        resp_data: Dict[str, Any],
+        rail_payment_id: str,
+        settlement_ref: str,
+        sarb_ref: str,
+        confirmation_number: str,
+    ) -> tuple:
+        """Map a rail API response body onto bank-assigned identifiers.
+
+        Subclasses override this when the upstream API nests its references
+        (e.g. KoreNet API returns ``data.railReference`` / ``data.submissionId``).
+        """
+        return (
+            resp_data.get("payment_id") or resp_data.get("id") or rail_payment_id,
+            resp_data.get("settlement_reference")
+            or resp_data.get("ref")
+            or settlement_ref,
+            resp_data.get("sarb_reference")
+            or resp_data.get("rtgs_ref")
+            or sarb_ref,
+            resp_data.get("confirmation_number")
+            or resp_data.get("confirmation")
+            or confirmation_number,
+        )
 
     def get_payment_status(self, rail_payment_id: str) -> PaymentResponse:
         """
@@ -905,6 +924,7 @@ class SARailConnector(BankingRailConnector):
         fee_schedule = {
             BankingRailType.PASA_EFT: 3.50,
             BankingRailType.PASA_EFT_SAMEDAY: 7.50,
+            BankingRailType.RTC: 3.50,
             BankingRailType.PAYSHAP: 1.50,
             BankingRailType.SAMOS_RTGS: 25.00 + (amount * 0.0001),  # R25 + 1bp
         }
