@@ -234,6 +234,7 @@ SA_BANK_ENV_PREFIX: Dict[str, str] = {
     "CBZAZAJJ": "TYME_BANK",
     "ZERMZAJJ": "BANK_ZERO",
     "SANLZAJJ": "STANLIB",
+    "KORENETZAXXX": "KORENET_SA",
 }
 
 
