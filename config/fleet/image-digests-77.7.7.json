@@ -2650,6 +2650,11 @@
       "tag": "77.7.7",
       "resolvedFrom": "7.7.7"
     },
+    "qsm-relay": {
+      "digest": "sha256:ccdde73f693610082b24a69c9c614d3c10f9c447467296bdecf51e41e774ba8d",
+      "tag": "1.2.0",
+      "resolvedFrom": "workflow_dispatch:49795829810"
+    },
     "quantum-handshake": {
       "digest": "sha256:37fc8bac47a6319e4f38b65cf25d4d26704cdfa7477b30a2e861309223003aed",
       "tag": "77.7.7",
