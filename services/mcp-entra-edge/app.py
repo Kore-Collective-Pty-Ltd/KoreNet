@@ -127,7 +127,9 @@ def readyz():
     if POLICY is None:
         return _json(503, {"status": "not ready", "reason": POLICY_ERROR})
     if os.environ.get("ENTRA_OBO_CLIENT_SECRET_FILE") and not obo_secret():
-        return _json(503, {"status": "not ready", "reason": "OBO credential unavailable"})
+        return _json(
+            503, {"status": "not ready", "reason": "OBO credential unavailable"}
+        )
     return {"status": "ready", "policyVersion": POLICY.version}
 
 
@@ -199,7 +201,10 @@ def ai_plugin_manifest():
         "auth": {
             "type": "oauth",
             "client_url": f"https://login.microsoftonline.com/{TENANT_ID}/oauth2/v2.0/authorize",
-            "scope": ("openid profile email offline_access " f"{CONNECTOR_SCOPE}"),
+            "scope": (
+                "openid profile email offline_access "
+                f"{CONNECTOR_SCOPE}"
+            ),
             "authorization_url": f"https://login.microsoftonline.com/{TENANT_ID}/oauth2/v2.0/authorize",
             "authorization_content_type": "application/json",
         },
