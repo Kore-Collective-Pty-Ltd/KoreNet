@@ -89,3 +89,33 @@ test('live catalogue independently observes fixed API profile without token forw
   assert.equal(partial.matches,true);
   assert.equal(partial.sovereignProfile.status,'UNAVAILABLE');
 });
+
+test('OMEGA81 proposal stays outside the 77 IDs; Supreme plan uses validated OmegaOmega findings', () => {
+  const campaign=omegaCatalogue().proposedCampaign;
+  assert.equal(campaign.target,81);
+  assert.equal(campaign.canonical,77);
+  assert.equal(campaign.classification,'PROPOSED_NOT_CANONICAL');
+  assert.deepEqual(campaign.proposed.map(x=>x.name),['OmegaSupreme','OmegaCredit','OmegaCollateral','OmegaExposure']);
+  assert.equal(omegaCatalogue().entries.some(e=>e.name==='OmegaSupreme'),false);
+  const row=(id,state,findings={})=>({...upstream.find(e=>e.catalogueId===id),state,verification:'Verified',
+    unmetCriteria:[],externalBlockers:[],complianceFindings:[],failureFindings:[],...findings});
+  const r=summarizeEndstate({entries:[
+    row('OMEGA-04','Operational'),row('OMEGA-A16','Failed',{failureFindings:['failure']}),
+    row('OMEGA-A17','Operational'),row('OMEGA-A10','Operational',{unmetCriteria:['recovery_verified']}),
+    row('OMEGASETTLEMENT','ExternalDependencyBlocked',{externalBlockers:['institution']})
+  ],totalCount:5,certifiedCount:0,converged:false});
+  const plan=r.supremePlan, items=plan.workItems;
+  const source=fs.readFileSync(path.join(root,'KoreNet.OmegaEngine/EndState/OmegaCapabilityCatalogue.cs'),'utf8');
+  const deps=source.match(/E\("OMEGA-A17",[\s\S]*?dependencies:\s*\[([^\]]+)\]/)[1].match(/"([^"]+)"/g).map(x=>JSON.parse(x));
+  const infinity=items.find(x=>x.id==='OMEGA-A17');
+  assert.deepEqual(infinity.dependencies.map(x=>x.id),deps);
+  assert.ok(infinity.dependencies.every(x=>x.unresolved));
+  assert.equal(infinity.action,'RECONCILE_DECLARED_PREREQUISITES');
+  assert.equal(items.find(x=>x.id==='OMEGA-A16').action,'TRIAGE_FAILURE');
+  assert.equal(items.find(x=>x.id==='OMEGA-A10').action,'REMEDIATE_UNMET_ACCEPTANCE_AND_EVIDENCE');
+  assert.equal(items.find(x=>x.id==='OMEGASETTLEMENT').action,'RESOLVE_EXTERNAL_DEPENDENCY_WITH_OWNER');
+  assert.equal(items.find(x=>x.id==='OMEGA-01').action,'DISCOVER_MISSING_DEPLOYMENT_AND_EVIDENCE');
+  assert.equal(items.length,77);
+  assert.equal(plan.dependencyDiscoveryComplete,false);
+  assert.equal(plan.releaseDecision,'NOT_ASSESSED');
+});
