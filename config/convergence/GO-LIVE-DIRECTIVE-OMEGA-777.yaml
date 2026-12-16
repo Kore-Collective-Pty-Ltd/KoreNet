@@ -57,7 +57,7 @@ verificationGates:
     evidence: korenet-api + korenet-korenet-api on verified digest, 2/2 replicas
     mandatory: true
   - id: G04-FLEET-LIVENESS
-    name: >=80% fresh agent self-reported heartbeats
+    name: ">=80% fresh agent self-reported heartbeats"
     evidence: GET /api/v1/fleet/agents/heartbeats agent-reported ratio via LICK
     threshold: 0.80
     mandatory: true
