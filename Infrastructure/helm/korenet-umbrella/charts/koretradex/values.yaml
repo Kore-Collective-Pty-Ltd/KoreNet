@@ -3,6 +3,9 @@ image:
   repository: korenetsacr.azurecr.io/koretradex
   pullPolicy: Always
   tag: "77.7.7"
+  # Digest of the image the estate runs today (zero runtime change);
+  # digest wins over tag when set - the estate immutable-pin pattern.
+  digest: "sha256:d492ac109b4f70e338d2da816f2589d2f2bb56dac51628d36a94aaff926af595"
 nameOverride: ''
 fullnameOverride: ''
 serviceAccount:
@@ -11,7 +14,7 @@ serviceAccount:
   annotations: {}
   name: koretradex
 serviceBus:
-  namespaceFqdn: korenet-sbus-alias.servicebus.windows.net
+  namespaceFqdn: korenet-servicebus.servicebus.windows.net
 podAnnotations:
   kore.korenet.cloud/mtls-policy: "strict"
 podSecurityContext:

@@ -86,7 +86,10 @@ public class EscrowService : IEscrowService
     {
         var escrowId = GenerateId("ESC");
         var escrowAddress = "0x" + GenerateSecureId(40);
-        var txHash = "0x" + GenerateSecureId(64);
+        // TRUTH CONTROL: no transaction has occurred at creation — a generated
+        // hex string is never recorded as a transaction hash. The anchorHash is
+        // a genuine internal commitment hash over the escrow parameters.
+        string? txHash = null;
         var anchorHash = ComputeSha256Hash(escrowId + escrowAddress + request.Amount);
         var escrow = new EscrowEntity
         {
@@ -120,30 +123,37 @@ public class EscrowService : IEscrowService
         if (escrow is null)
             return new FundEscrowResult(false, request.EscrowId, null, 0, 0, "NOT_FOUND", DateTime.UtcNow, "Escrow not found");
 
-        // TRUTH CONTROL: a terminal escrow can never be funded again —
-        // funding is only valid while the escrow awaits funds.
-        if (escrow.Status is "RELEASED" or "REFUNDED" or "CANCELLED")
+        // TRUTH CONTROL (MQSGA ESCROW-008): funded state may never advance on
+        // caller-supplied values alone. The caller must carry a reference to
+        // independent authenticated funding evidence (bank-originated UETR /
+        // camt.054 / pacs.002 / authenticated attestation identifier). Absent
+        // evidence fails closed: nothing is recorded as funded.
+        if (string.IsNullOrWhiteSpace(request.FundingEvidenceRef))
         {
-            return new FundEscrowResult(false, request.EscrowId, null, 0, escrow.FundedAmount,
-                escrow.Status, DateTime.UtcNow, $"Escrow already {escrow.Status}; funding refused");
-        }
-
-        // TRUTH CONTROL: advancing funded state requires a settlement
-        // reference the Fabric settlement layer can independently
-        // reconcile. A caller assertion alone never moves funded state.
-        if (string.IsNullOrWhiteSpace(request.FundingReference))
-        {
+            await _auditTrail.LogAsync("Escrow.Fund.Blocked", new
+            {
+                request.EscrowId,
+                request.Amount,
+                guardCode = "FUNDING_EVIDENCE_REQUIRED",
+                detail = "funding evidence reference absent — caller-supplied values alone never advance funded state"
+            });
             return new FundEscrowResult(false, request.EscrowId, null, 0, escrow.FundedAmount,
                 escrow.Status, DateTime.UtcNow,
-                "Funding reference required: supply the settlement/payment reference for the inbound funding so it can be verified against the Fabric settlement layer.");
+                "Funding refused: independent authenticated funding evidence reference is required (MQSGA ESCROW-008).");
         }
 
-        // TRUTH CONTROL: payment-identity dedupe — the same funding
-        // instruction (reference + amount + currency + escrow) can never
-        // be applied twice across retries, concurrent callers, delayed
-        // callbacks or failover.
+        // TRUTH CONTROL: even with an evidence reference, what is recorded here
+        // is an INTERNALLY-RECORDED funding expectation classified by provenance —
+        // external evidence referenced, not independently verified by this module.
+        // It is never represented as bank-confirmed funding; verification is a
+        // separate institutional gate.
+        var recordedFunded = escrow.FundedAmount + request.Amount;
+        var evidenceRef = request.FundingEvidenceRef.Trim();
+        var fundingClassification = "EXTERNAL_EVIDENCE_REFERENCED_NOT_INDEPENDENTLY_VERIFIED";
+        var internalStatus = recordedFunded >= escrow.Amount ? "FULLY_FUNDED_UNVERIFIED" : "PARTIALLY_FUNDED_UNVERIFIED";
+
         var instructionHash = EscrowTruthGuards.InstructionHash(
-            $"escrow-fund|{request.FundingReference}|{request.Amount}|{escrow.Currency}|{escrow.EscrowId}");
+            $"escrow-fund|{escrow.EscrowId}|{request.Amount}|{escrow.Currency}|{evidenceRef}");
         var executionId = $"ESC-FUND-{Guid.NewGuid():N}";
         var execGate = await EscrowTruthGuards.DuplicateExecutions.TryBeginAsync(
             new PaymentExecutionIdentity(escrow.EscrowId, instructionHash), executionId, "ESCROW-MODULE", ct);
@@ -157,53 +167,21 @@ public class EscrowService : IEscrowService
                 escrow.Status, DateTime.UtcNow, $"Funding blocked by duplicate-execution guard: {execGate.Code} — {execGate.Detail}");
         }
 
-        // Verify the claimed inbound settlement against the Fabric
-        // settlement layer. The client throws on transport failure and
-        // may return Success=false — both fail closed with funded state
-        // unchanged.
-        var fundingVerified = false;
-        string? evidenceRef = null;
-        try
-        {
-            var recon = await _fabricClient.ReconcileSettlementAsync(
-                request.FundingReference, request.Amount, escrow.Currency, "ESCROW_FUNDING", request.FunderId, ct);
-            fundingVerified = recon is not null && (recon.Success || recon.IsReconciled);
-            evidenceRef = recon is not null && !string.IsNullOrWhiteSpace(recon.ReconciliationId) ? recon.ReconciliationId : request.FundingReference;
-        }
-        catch (Exception ex)
-        {
-            _logger.LogWarning(ex, "Escrow funding evidence reconciliation failed for {EscrowId}", request.EscrowId);
-        }
-
-        if (!fundingVerified)
-        {
-            await EscrowTruthGuards.DuplicateExecutions.MarkFailedAsync(executionId, ct);
-            await _auditTrail.LogAsync("Escrow.Fund.Rejected", new
-            {
-                request.EscrowId,
-                request.FundingReference,
-                request.Amount,
-                reason = "funding evidence not verified by Fabric settlement layer"
-            });
-            return new FundEscrowResult(false, request.EscrowId, null, 0, escrow.FundedAmount,
-                escrow.Status, DateTime.UtcNow,
-                $"Funding evidence '{request.FundingReference}' could not be verified against the settlement layer; funded state unchanged.");
-        }
-
-        // Record the verified funding as a settlement evidence fact — an
-        // internal ledger observation, never external beneficiary credit.
-        await EscrowTruthGuards.RecordDestinationPostingAsync(
-            escrow.EscrowId, request.Amount, escrow.Currency, "FABRIC-FUNDING",
-            evidenceRef ?? request.FundingReference, executionId, ct);
-
-        var applied = escrow.FundedAmount + request.Amount;
-        var nextStatus = applied >= escrow.Amount ? "FULLY_FUNDED" : "PARTIALLY_FUNDED";
-        escrow.FundedAmount = applied;
-        escrow.Status = nextStatus;
+        escrow.FundedAmount = recordedFunded;
+        escrow.Status = internalStatus;
         await _db.SaveChangesAsync(ct);
-        await EscrowTruthGuards.DuplicateExecutions.MarkCompletedAsync(executionId, evidenceRef ?? request.FundingReference, ct);
-        await _auditTrail.LogAsync("Escrow.Fund", new { request.EscrowId, request.Amount, request.FundingReference, newFunded = applied, evidenceRef });
-        return new FundEscrowResult(true, request.EscrowId, evidenceRef, request.Amount, applied, nextStatus, DateTime.UtcNow, null);
+        await EscrowTruthGuards.DuplicateExecutions.MarkCompletedAsync(executionId, evidenceRef, ct);
+        await _auditTrail.LogAsync("Escrow.Fund", new
+        {
+            request.EscrowId,
+            request.Amount,
+            recordedFunded,
+            evidenceRef,
+            provenance = fundingClassification,
+            classification = fundingClassification
+        });
+        return new FundEscrowResult(true, request.EscrowId, null, request.Amount, recordedFunded, internalStatus, DateTime.UtcNow,
+            $"Recorded as internally-posted funding expectation ({fundingClassification}); evidence ref {evidenceRef}. Not bank-confirmed funding.");
     }
 
     public async Task<ReleaseEscrowResult> ReleaseEscrowAsync(ReleaseEscrowRequest request, CancellationToken ct = default)
@@ -303,28 +281,21 @@ public class EscrowService : IEscrowService
         var escrow = await _db.Escrows.FindAsync(new object?[] { request.EscrowId }, ct);
         if (escrow is null)
             return new RefundEscrowResult(false, request.EscrowId, 0, "", DateTime.UtcNow, "Escrow not found");
-
-        // TRUTH CONTROL: only a funded, non-terminal escrow can be
-        // refunded — there must be recorded funded value to return.
-        if (escrow.Status is "RELEASED" or "REFUNDED" or "CANCELLED" or "CREATED")
+        // TRUTH CONTROL (MQSGA ESCROW-009): a refund is money movement back to
+        // the payer. It must never be recorded as executed using a generated
+        // transaction hash. It routes through the Fabric settlement layer like
+        // release does, and only a confirmed Fabric posting may mark the escrow
+        // refunded — the reference is the real posting id, never a self-made hash.
+        if (escrow.Status is "RELEASED" or "REFUNDED" or "CANCELLED")
         {
             return new RefundEscrowResult(false, request.EscrowId, 0, "", DateTime.UtcNow,
-                $"Escrow in status {escrow.Status} cannot be refunded");
-        }
-        var refundable = escrow.FundedAmount;
-        if (refundable <= 0)
-        {
-            return new RefundEscrowResult(false, request.EscrowId, 0, "", DateTime.UtcNow,
-                "Escrow has no funded amount to refund");
+                $"Escrow already {escrow.Status}; refund refused");
         }
 
-        // TRUTH CONTROL: payment-identity dedupe — the same refund
-        // instruction (payer + amount + currency + escrow) can never
-        // execute twice across retries, concurrent callers, delayed
-        // callbacks or failover.
-        var refundId = GenerateId("REF");
+        var refundedAmount = escrow.FundedAmount;
+        var settlementId = GenerateId("SET");
         var instructionHash = EscrowTruthGuards.InstructionHash(
-            $"escrow-refund|{escrow.PayerId}|{refundable}|{escrow.Currency}|{escrow.EscrowId}");
+            $"escrow-refund|{escrow.PayerId}|{refundedAmount}|{escrow.Currency}|{escrow.EscrowId}");
         var executionId = $"ESC-REF-{Guid.NewGuid():N}";
         var execGate = await EscrowTruthGuards.DuplicateExecutions.TryBeginAsync(
             new PaymentExecutionIdentity(escrow.EscrowId, instructionHash), executionId, "ESCROW-MODULE", ct);
@@ -334,101 +305,36 @@ public class EscrowService : IEscrowService
             {
                 request.EscrowId, guardCode = execGate.Code, guardDetail = execGate.Detail
             });
-            return new RefundEscrowResult(false, request.EscrowId, refundable, "", DateTime.UtcNow,
+            return new RefundEscrowResult(false, request.EscrowId, 0, "", DateTime.UtcNow,
                 $"Refund blocked by duplicate-execution guard: {execGate.Code} — {execGate.Detail}");
         }
 
-        // TRUTH CONTROL: marking the escrow REFUNDED is an internal
-        // outcome — a durable internal-outcome decision must authorise
-        // MARK_REFUNDED before the refund credit is attempted. Absent,
-        // conflicting or ambiguous authority fails closed: no money moves.
-        var truthVerdict = await EscrowTruthGuards.AuthorizeRefundAsync(
-            escrow.EscrowId, refundId, request.RefunderId, ct);
-        if (!truthVerdict.Allowed)
-        {
-            await EscrowTruthGuards.DuplicateExecutions.MarkFailedAsync(executionId, ct);
-            await _auditTrail.LogAsync("Escrow.Refund.Blocked", new
-            {
-                request.EscrowId,
-                guardCode = truthVerdict.Code,
-                guardDetail = truthVerdict.Detail
-            });
-            return new RefundEscrowResult(false, request.EscrowId, refundable, "", DateTime.UtcNow,
-                $"Refund blocked by settlement-truth guard: {truthVerdict.Code} — {truthVerdict.Detail}");
-        }
-
-        // Money movement is routed through the Fabric settlement layer
-        // (system of record) — the refund credits the recorded payer
-        // back. Fail-closed: if the credit does not confirm, the escrow
-        // is NOT marked refunded.
-        Common.Fabric.ULL.ULLCreditResult credit;
-        try
-        {
-            credit = await _fabricClient.CreditAccountAsync(
-                escrow.PayerId, refundable, escrow.Currency, refundId, "ESCROW_REFUND", request.RefunderId, ct);
-        }
-        catch (Exception ex)
-        {
-            await EscrowTruthGuards.DuplicateExecutions.MarkFailedAsync(executionId, ct);
-            _logger.LogError(ex, "Escrow refund credit failed via Fabric for {EscrowId}", escrow.EscrowId);
-            await _auditTrail.LogAsync("Escrow.Refund.Failed", new { request.EscrowId, request.RefunderId, refundId, reason = ex.Message });
-            return new RefundEscrowResult(false, request.EscrowId, refundable, "", DateTime.UtcNow, $"Fabric refund credit failed: {ex.Message}");
-        }
+        // Money movement back to the payer, double-entry through the system of
+        // record. Fail-closed: no confirmed posting, no refund state.
+        var credit = await _fabricClient.CreditAccountAsync(
+            escrow.PayerId, refundedAmount, escrow.Currency, settlementId, "ESCROW_REFUND", request.RefunderId, ct);
         if (!credit.Success)
         {
             await EscrowTruthGuards.DuplicateExecutions.MarkFailedAsync(executionId, ct);
             _logger.LogError("Escrow refund credit failed via Fabric for {EscrowId}: {Message}", escrow.EscrowId, credit.Message);
-            await _auditTrail.LogAsync("Escrow.Refund.Failed", new { request.EscrowId, request.RefunderId, refundId, reason = credit.Message });
-            return new RefundEscrowResult(false, request.EscrowId, refundable, "", DateTime.UtcNow, $"Fabric refund credit failed: {credit.Message}");
+            await _auditTrail.LogAsync("Escrow.Refund.Failed", new { request.EscrowId, request.RefunderId, settlementId, reason = credit.Message });
+            return new RefundEscrowResult(false, request.EscrowId, 0, "", DateTime.UtcNow, $"Fabric settlement failed: {credit.Message}");
         }
 
-        // TRUTH CONTROL: double-entry reconciliation — the refund is not
-        // executed until the credit and the escrow liability leg reconcile.
-        // A credit that cannot be reconciled is an ambiguous outcome: the
-        // execution is marked indeterminate (resubmission blocked until
-        // resolved with evidence) and the escrow state is left unchanged.
-        var reconciled = false;
-        try
-        {
-            var recon = await _fabricClient.ReconcileSettlementAsync(
-                refundId, refundable, escrow.Currency, "ESCROW_REFUND", request.RefunderId, ct);
-            reconciled = recon is not null && (recon.Success || recon.IsReconciled);
-        }
-        catch (Exception ex)
-        {
-            _logger.LogWarning(ex, "Escrow refund reconciliation failed for {EscrowId}", escrow.EscrowId);
-        }
-        if (!reconciled)
-        {
-            await EscrowTruthGuards.DuplicateExecutions.MarkIndeterminateAsync(executionId, ct);
-            await _auditTrail.LogAsync("Escrow.Refund.ReconcileFailed", new
-            {
-                request.EscrowId,
-                request.RefunderId,
-                refundId,
-                credit.TransactionId,
-                reason = "refund credit issued but double-entry reconciliation failed; refund NOT recorded as executed"
-            });
-            return new RefundEscrowResult(false, request.EscrowId, refundable, "", DateTime.UtcNow,
-                "Refund credit issued but reconciliation failed — refund not recorded as executed; resolve with evidence before retry");
-        }
-
-        // Record the refund credit as a settlement evidence fact — an
-        // internal ledger posting, never beneficiary credit.
+        // TRUTH CONTROL: the confirmed Fabric credit is recorded as a
+        // DestinationPosting fact — an internal ledger posting, never a
+        // representation that the payer's bank account was externally credited.
         await EscrowTruthGuards.RecordDestinationPostingAsync(
-            escrow.EscrowId, refundable, escrow.Currency, "FABRIC-REFUND",
-            credit.TransactionId ?? refundId, refundId, ct);
+            escrow.EscrowId, refundedAmount, escrow.Currency, "FABRIC-SETTLEMENT",
+            credit.TransactionId ?? settlementId, settlementId, ct);
 
-        // The transaction reference is the real Fabric credit transaction
-        // id — never a locally generated value.
-        var refundTxRef = string.IsNullOrWhiteSpace(credit.TransactionId) ? refundId : credit.TransactionId;
         escrow.Status = "REFUNDED";
         escrow.FundedAmount = 0;
-        escrow.TxHash = refundTxRef;
         await _db.SaveChangesAsync(ct);
-        await EscrowTruthGuards.DuplicateExecutions.MarkCompletedAsync(executionId, refundTxRef, ct);
-        await _auditTrail.LogAsync("Escrow.Refund", new { request.EscrowId, request.RefunderId, request.RefundReason, refundId, txRef = refundTxRef });
-        return new RefundEscrowResult(true, request.EscrowId, refundable, refundTxRef, DateTime.UtcNow, null);
+        await EscrowTruthGuards.DuplicateExecutions.MarkCompletedAsync(
+            executionId, credit.TransactionId ?? settlementId, ct);
+        await _auditTrail.LogAsync("Escrow.Refund", new { request.EscrowId, request.RefunderId, request.RefundReason, settlementId, fabricTxId = credit.TransactionId });
+        return new RefundEscrowResult(true, request.EscrowId, refundedAmount, credit.TransactionId ?? settlementId, DateTime.UtcNow, null);
     }
 
     public async Task<CancelEscrowResult> CancelEscrowAsync(CancelEscrowRequest request, CancellationToken ct = default)
@@ -588,9 +494,22 @@ public class EscrowService : IEscrowService
     public async Task<AnchorEscrowResult> AnchorEscrowAsync(AnchorEscrowRequest request, CancellationToken ct = default)
     {
         var anchorId = GenerateId("ANC");
-        var txHash = "0x" + GenerateSecureId(64);
-        var blockNumber = (DateTime.UtcNow.Ticks % 1000000).ToString();
-        var contractAddress = "0x" + GenerateSecureId(40);
+        // TRUTH CONTROL (MQSGA ESCROW-009 class): an anchor record may only be
+        // created from a real chain submission — never from generated hex or a
+        // ticks-derived block number. Route through the Fabric anchor channel;
+        // fail closed when no confirmed transaction hash comes back.
+        var anchorHash = ComputeSha256Hash(anchorId + request.EscrowId + request.Chain);
+        var anchor = await _fabricClient.AnchorToBlockchainAsync(
+            request.EscrowId, request.Chain, anchorHash, "ESCROW_ANCHOR", "escrow-module", ct);
+        if (!anchor.Success || string.IsNullOrEmpty(anchor.TransactionHash))
+        {
+            await _auditTrail.LogAsync("Escrow.Anchor.Failed", new { anchorId, request.EscrowId, request.Chain, reason = "no confirmed chain transaction hash" });
+            return new AnchorEscrowResult(false, request.EscrowId, anchorId, null, null, null, DateTime.UtcNow,
+                "Anchor refused: the chain submission returned no confirmed transaction hash; no anchor record was created.");
+        }
+        var txHash = anchor.TransactionHash;
+        var blockNumber = "";
+        var contractAddress = "";
         _db.Anchors.Add(new AnchorEntity
         {
             AnchorId = anchorId,

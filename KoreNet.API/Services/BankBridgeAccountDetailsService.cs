@@ -12,7 +12,6 @@ public sealed class BankBridgeAccountDetailsService
 {
     public static readonly HashSet<string> SovereignProbeKeys = new(StringComparer.OrdinalIgnoreCase)
     {
-        "421058796",
         "4110296083",
         "62890547123",
         "SOVEREIGN_GLOBAL",
@@ -46,8 +45,7 @@ public sealed class BankBridgeAccountDetailsService
         var key = accountNumber.Trim();
         var overrideArmed = SovereignStackOverridePolicy.HasOverrideHeaders(httpContext)
             || SovereignStackOverridePolicy.HasOverrideEnvironment();
-        var isProbe = SovereignProbeKeys.Contains(key)
-            || key.Contains("421058796", StringComparison.OrdinalIgnoreCase);
+        var isProbe = SovereignProbeKeys.Contains(key);
 
         var sources = new List<string>();
         CoreLedgerAccount? primary = _catalog.FindAccount(key)
@@ -150,7 +148,7 @@ public sealed class BankBridgeAccountDetailsService
 
     private static string ResolveEntityId(string key, CoreLedgerAccount primary)
     {
-        if (SovereignProbeKeys.Contains(key) || key == "421058796")
+        if (SovereignProbeKeys.Contains(key))
             return "SOVEREIGN_GLOBAL";
         if (primary.AccountId.Contains("SOVEREIGN", StringComparison.OrdinalIgnoreCase))
             return "SOVEREIGN_GLOBAL";

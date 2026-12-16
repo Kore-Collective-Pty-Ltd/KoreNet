@@ -1,0 +1,71 @@
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: korechain-ingress-http-repair-executor
+  namespace: korenet
+  labels:
+    app.kubernetes.io/name: mcp-runbook-executor
+    app.kubernetes.io/part-of: korenet-mcp
+rules:
+  - apiGroups: ["networking.k8s.io"]
+    resources: ["ingresses"]
+    resourceNames: ["korenet-akskoreneet-korechain-api"]
+    verbs: ["get", "update", "patch"]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: korechain-ingress-http-repair-executor
+  namespace: korenet
+  labels:
+    app.kubernetes.io/name: mcp-runbook-executor
+    app.kubernetes.io/part-of: korenet-mcp
+subjects:
+  - kind: ServiceAccount
+    name: mcp-runbook-executor-sa
+    namespace: korenet-copilot
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: Role
+  name: korechain-ingress-http-repair-executor
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: workload-identity-env-realign-executor
+  namespace: korenet
+  labels:
+    app.kubernetes.io/name: mcp-runbook-executor
+    app.kubernetes.io/part-of: korenet-mcp
+rules:
+  - apiGroups: ["apps"]
+    resources: ["deployments"]
+    resourceNames:
+      - korenet-akskoreneet-banks
+      - korenet-akskoreneet-korerouter
+      - korenet-akskoreneet-koreone-card-issuance
+    verbs: ["get", "list", "watch", "update", "patch"]
+  - apiGroups: [""]
+    resources: ["serviceaccounts"]
+    resourceNames: ["default", "koreone-card-issuance"]
+    verbs: ["get"]
+  - apiGroups: [""]
+    resources: ["pods"]
+    verbs: ["get", "list"]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: workload-identity-env-realign-executor
+  namespace: korenet
+  labels:
+    app.kubernetes.io/name: mcp-runbook-executor
+    app.kubernetes.io/part-of: korenet-mcp
+subjects:
+  - kind: ServiceAccount
+    name: mcp-runbook-executor-sa
+    namespace: korenet-copilot
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: Role
+  name: workload-identity-env-realign-executor

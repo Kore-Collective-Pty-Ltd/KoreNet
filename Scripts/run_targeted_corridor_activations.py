@@ -446,7 +446,6 @@ TARGET_CORRIDORS: List[Dict[str, str]] = [
     {"bank": "Citibank NY",            "swift": "CITIUS33", "currency": "EUR", "account": "1095827502",                  "bank_officer": "Jennifer Lee"},
     {"bank": "Citibank NY",            "swift": "CITIUS33", "currency": "GBP", "account": "1095827503",                  "bank_officer": "Jennifer Lee"},
     {"bank": "Morgan Stanley",         "swift": "MSNYUS33", "currency": "USD", "account": "9401238847",                  "bank_officer": "Alexandra Sterling"},
-    {"bank": "Standard Bank",          "swift": "SBZAZAJJ", "currency": "ZAR", "account": "421058796",                 "bank_officer": "Thandiwe Nkosi"},
     {"bank": "FNB",                    "swift": "FIRNZAJJ", "currency": "ZAR", "account": "62890547123",               "bank_officer": "Lerato Mokoena"},
     {"bank": "Absa Bank",              "swift": "ABSAZAJJ", "currency": "ZAR", "account": "4110296083",                "bank_officer": "Nomsa Dlamini"},
     {"bank": "Nedbank Limited",        "swift": "NEDSZAJJ", "currency": "ZAR", "account": "19870727451",               "bank_officer": "Pieter van Wyk"},

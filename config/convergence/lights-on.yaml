@@ -1,0 +1,11 @@
+generatedAt: '2026-12-11T16:09:09+00:00'
+generatedBy: world-convergence-fanout-layer — owner-directed 2026-12-11
+plane: LIGHTS_ON
+monitoring:
+  dashboards:
+  - korehq executive command
+  - dex dashboard
+  - fleet portals
+  - omnivision observability
+  governance: fleet governance status-check dry-run + LIFE ladder continuous evaluation
+  state: LIGHTS_ON_REGISTRY_LEVEL

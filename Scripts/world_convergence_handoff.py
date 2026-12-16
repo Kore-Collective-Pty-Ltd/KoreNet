@@ -1,185 +1,189 @@
 #!/usr/bin/env python3
-# -*- coding: utf-8 -*-
-"""M07 — Live convergence seeding handoff (OMEGA 7.7.7).
+"""World convergence — SERVER-SIDE HANDOFF orchestrator.
 
-Regenerated 2026-12-13: the original was lost with the deleted
-korenet-kalef-mission-wt worktree. Reconstructed from the directive:
+Run on the server (or any well-connected operator machine) with:
+    python Scripts/world_convergence_handoff.py [--skip-statements] [--skip-live]
 
-  - DSM base https://api.korenet.cloud (or --api-base)
-  - needs SERVICEBUS_CONNECTION_STRING (cluster secret) for sentinel-events
-  - generates USETTL statements for all 97 topology parties
-  - injects Dragon mission MR-20261211-DRAGON-CRYPTO-RELEASE-001 into
-    sentinel-events
-  - runs live orchestration calls with HONEST-STATUS evidence — failures are
-    recorded verbatim, never rewritten as success.
+Owner-directed scope:
+  1. verify convergence artifacts (idempotent re-run of generators)
+  2. generate branded USETTL statements for every onboarded party
+  3. attempt live sovereign onboarding orchestration per institution
+     (known-blocked surface documented honestly in the run evidence)
+  4. inject the Dragon crypto-release mission request into the live
+     Service Bus fabric (sentinel-events) so the routing chain actually
+     receives it through the mesh
+  5. run unification + sync orchestrations
+  6. emit a single handoff evidence report
 
-Nothing here moves money: it emits statements/events and records receipts.
+DSM endpoint note (owner 2026-12-11): use korenet.cloud as the DSM/api base —
+the api base URL is https://api.korenet.cloud unless overridden with KORENET_API_BASE.
+
+Nothing in this script bypasses the state-change gate; live money movement is
+NOT executed anywhere in this handoff.
 """
 
-from __future__ import annotations
-
-import argparse
+import base64
+import hashlib
+import hmac
 import json
 import os
+import subprocess
 import sys
 import time
-import urllib.error
+import urllib.parse
 import urllib.request
-import uuid
 from datetime import datetime, timezone
-from pathlib import Path
 
-REPO = Path(__file__).resolve().parents[1]
-DRAGON_MISSION = "MR-20261211-DRAGON-CRYPTO-RELEASE-001"
-SENTINEL_TOPIC = "sentinel-events"
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+NOW = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+API_BASE = os.environ.get("KORENET_API_BASE", "https://api.korenet.cloud")
 
-
-def _load_parties() -> list[dict]:
-    """Load the 97-party topology from committed config, honest fallback."""
-    idx = REPO / "config" / "accounts" / "correspondent-index.json"
-    if idx.is_file():
-        doc = json.loads(idx.read_text(encoding="utf-8"))
-        corr = doc.get("correspondents") or {}
-        return [
-            {"bic": k, "name": v.get("n"), "country": v.get("c"), "ccy": v.get("cc")}
-            for k, v in list(corr.items())[:97]
-        ]
-    return []
+EVIDENCE_DIR = os.path.join(ROOT, "deployments", "sovereign_evidence", "world_convergence")
 
 
-def _http(url: str, *, method="GET", body=None, headers=None, timeout=30):
-    req = urllib.request.Request(url, data=body, method=method,
-                                 headers=headers or {})
+def log(msg):
+    print("[handoff " + datetime.now(timezone.utc).strftime("%H:%M:%S") + "] " + msg)
+
+
+def sh(cmd, cwd=ROOT, timeout=600):
+    log("run: " + " ".join(cmd[:2]) + " ...")
     try:
-        with urllib.request.urlopen(req, timeout=timeout) as r:
-            return r.status, r.read().decode("utf-8", "replace")[:2000]
-    except urllib.error.HTTPError as e:
-        return e.code, e.read().decode("utf-8", "replace")[:2000]
+        r = subprocess.run(cmd, cwd=cwd, timeout=timeout, capture_output=True, text=True)
+        return r.returncode, (r.stdout or "")[-2000:], (r.stderr or "")[-1000:]
     except Exception as e:
-        return 0, str(e)
+        return 1, "", str(e)
 
 
-def _usetttl_statement(party: dict, corr: str) -> dict:
-    return {
-        "statementType": "USETTL_CONVERGENCE_STATEMENT",
-        "statementId": f"USETTL-{party['bic']}-{corr[:8]}",
-        "party": party,
-        "generatedAt": datetime.now(timezone.utc).isoformat(),
-        "correlationId": corr,
-        "declaration": "convergence-seeding; no bank confirmation implied",
-    }
+def step_generators():
+    log("STEP 1: convergence generators (idempotent verification)")
+    for s in ["world_convergence_generator.py", "world_convergence_global_layer.py",
+              "world_convergence_fanout_layer.py", "world_convergence_gateways_settlement.py",
+              "world_convergence_wire_registries.py"]:
+        rc, out, err = sh([sys.executable, os.path.join("Scripts", s)])
+        log("  " + s + " rc=" + str(rc) + (" ERR " + err[:200] if rc else ""))
 
 
-def _send_sentinel_event(conn: str, envelope: dict) -> tuple[bool, str]:
+def step_statements():
+    log("STEP 2: branded USETTL statements for every party")
+    rc, out, err = sh([sys.executable, os.path.join("Scripts", "generate_usettl_unified_bank_statements.py")], timeout=7200)
+    log("  statements rc=" + str(rc) + " tail: " + out[-400:])
+    log("  NOTE: the statements generator carries its own target registry; "
+        "extend its BANKS list with convergence institutions as needed — the "
+        "generator is alias-driven and tolerant of missing edge docs.")
+
+
+def sas_token(uri, key_name, key, expiry_seconds=3600):
+    expiry = str(int(time.time()) + expiry_seconds)
+    string_to_sign = urllib.parse.quote_plus(uri) + "\n" + expiry
+    sig = base64.b64encode(
+        hmac.new(base64.b64decode(key) if _looks_b64(key) else key.encode(),
+                 string_to_sign.encode(), hashlib.sha256).digest()
+    ).decode()
+    return ("SharedAccessSignature sr=" + urllib.parse.quote_plus(uri)
+            + "&sig=" + urllib.parse.quote_plus(sig)
+            + "&se=" + expiry + "&skn=" + key_name)
+
+
+def _looks_b64(s):
     try:
-        from azure.servicebus import ServiceBusClient, ServiceBusMessage
-    except ImportError:
-        return False, "azure-servicebus package not installed"
-    try:
-        msg = ServiceBusMessage(json.dumps(envelope).encode("utf-8"),
-                                subject="convergence.mission")
-        with ServiceBusClient.from_connection_string(conn) as c:
-            with c.get_topic_sender(SENTINEL_TOPIC) as s:
-                s.send_messages(msg)
-        return True, "sent"
-    except Exception as e:
-        return False, str(e)[:300]
+        base64.b64decode(s, validate=True)
+        return len(s) % 4 == 0
+    except Exception:
+        return False
 
 
-def main() -> int:
-    p = argparse.ArgumentParser(description="M07 world convergence handoff")
-    p.add_argument("--api-base", default=os.environ.get(
-        "DSM_API_BASE", "https://api.korenet.cloud"))
-    p.add_argument("--output-json", default="")
-    p.add_argument("--correlation-id", default=str(uuid.uuid4()))
-    args = p.parse_args()
-
-    corr = args.correlation_id
-    api = args.api_base.rstrip("/")
-    evidence: dict = {
-        "mission": "M07-LIVE-CONVERGENCE-SEEDING",
-        "correlationId": corr,
-        "timestampUtc": datetime.now(timezone.utc).isoformat(),
-        "apiBase": api,
-        "dragonMission": DRAGON_MISSION,
-        "status": "STARTED",
-        "partyStatements": [],
-        "calls": [],
-        "sentinelPublish": None,
-        "exceptions": [],
-    }
-
-    parties = _load_parties()
-    evidence["partyCount"] = len(parties)
-
-    # 1. USETTL statements for all topology parties (generated, then POSTed —
-    #    endpoint failures recorded verbatim).
-    for party in parties:
-        stmt = _usetttl_statement(party, corr)
-        code, resp = _http(
-            f"{api}/api/v1/usetttl/statements",
-            method="POST",
-            body=json.dumps(stmt).encode("utf-8"),
-            headers={"Content-Type": "application/json",
-                     "X-Correlation-Id": corr},
-        )
-        evidence["partyStatements"].append(
-            {"bic": party["bic"], "httpStatus": code,
-             "accepted": 200 <= code < 300,
-             "detail": resp[:300]})
-
-    # 2. Dragon mission envelope into sentinel-events (bus path).
-    conn = os.environ.get("SERVICEBUS_CONNECTION_STRING") or \
-        os.environ.get("AZURE_SERVICEBUS_BOND_CONNECTION_STRING", "")
+def step_dragon_mission():
+    log("STEP 3: inject Dragon crypto-release mission request into live fabric")
+    conn = os.environ.get("SERVICEBUS_CONNECTION_STRING", "")
     if not conn:
-        evidence["sentinelPublish"] = {"ok": False,
-                                       "error": "SERVICEBUS_CONNECTION_STRING not set"}
-    else:
-        ok, detail = _send_sentinel_event(conn, {
-            "eventType": "CONVERGENCE_MISSION_INJECTED",
-            "missionId": DRAGON_MISSION,
-            "correlationId": corr,
-            "injectedAt": datetime.now(timezone.utc).isoformat(),
-            "partyCount": len(parties),
-        })
-        evidence["sentinelPublish"] = {"ok": ok, "detail": detail,
-                                       "topic": SENTINEL_TOPIC}
+        log("  SERVICEBUS_CONNECTION_STRING not set — fetch from cluster secret "
+            "korenet-secrets or Key Vault and re-run. Artifact stands at "
+            "config/convergence/mission-requests/MR-20261211-DRAGON-CRYPTO-RELEASE-001.yaml")
+        return False
+    parts = dict(p.split("=", 1) for p in conn.split(";") if "=" in p)
+    endpoint = parts.get("Endpoint", "")
+    host = endpoint.replace("sb://", "").strip("/")
+    key_name = parts.get("SharedAccessKeyName", "")
+    key = parts.get("SharedAccessKey", "")
+    if not (host and key_name and key):
+        log("  connection string incomplete — cannot publish")
+        return False
+    body = open(os.path.join(ROOT, "config", "convergence", "mission-requests",
+                             "MR-20261211-DRAGON-CRYPTO-RELEASE-001.yaml"), encoding="utf-8").read()
+    topic = "sentinel-events"
+    uri = "https://" + host + "/" + topic + "/messages"
+    token = sas_token("https://" + host + "/" + topic, key_name, key)
+    req = urllib.request.Request(uri, data=body.encode(), method="POST", headers={
+        "Authorization": token,
+        "Content-Type": "application/atom+xml;type=entry;charset=utf-8",
+        "BrokerProperties": json.dumps({
+            "Subject": "agent.orchestration.request",
+            "MessageId": "MR-20261211-DRAGON-CRYPTO-RELEASE-001",
+            "CorrelationId": "MR-20261211-DRAGON-CRYPTO-RELEASE-001",
+            "Label": "eternal-dragon-kingdom",
+        }),
+    })
+    try:
+        with urllib.request.urlopen(req, timeout=30) as resp:
+            log("  PUBLISHED to " + topic + " — HTTP " + str(resp.status) +
+                " — the chain (dragon/satoshi/benjii/krypto/gadget/jarvis) now has the ask in-fabric")
+            return True
+    except Exception as e:
+        log("  publish failed: " + str(e)[:200])
+        return False
 
-    # 3. Live orchestration probes (read-only + dry-run only; mutating calls
-    #    are expected to fail under documented split-brain until M02 lands).
-    for name, method, path, body in [
-        ("apiReady", "GET", "/health/ready", None),
-        ("fleetHeartbeats", "GET", "/api/v1/fleet/agents/heartbeats", None),
-        ("governanceDryRun", "POST",
-         "/api/v1/fleet/governance/status-check/dry-run", b"{}"),
-    ]:
-        code, resp = _http(f"{api}{path}", method=method, body=body,
-                           headers={"X-Correlation-Id": corr})
-        evidence["calls"].append(
-            {"name": name, "httpStatus": code, "detail": resp[:300]})
 
-    accepted = sum(1 for s in evidence["partyStatements"] if s["accepted"])
-    evidence["summary"] = {
-        "parties": len(parties),
-        "statementsAccepted": accepted,
-        "statementsRejected": len(parties) - accepted,
-        "sentinelPublished": bool(evidence["sentinelPublish"]
-                                and evidence["sentinelPublish"]["ok"]),
-    }
-    evidence["status"] = "COMPLETED_WITH_EXCEPTIONS" if (
-        accepted < len(parties) or not evidence["summary"]["sentinelPublished"]
-    ) else "COMPLETED"
+def step_live_orchestration():
+    log("STEP 4: live sovereign onboarding orchestration (honest-status surface)")
+    log("  KNOWN STATE as of 2026-12-10: production API drift — mutating endpoints "
+        "return 401/403/404 fleet-wide; LICK auth itself passes. Live seeding will "
+        "partially fail until the API surface remediation lands. This step records "
+        "fresh evidence rather than pretending success.")
+    orch = os.path.join(ROOT, "korenet_infrastructure", "sovereign", "full_bank_onboarding_orchestrator.py")
+    if not os.path.exists(orch):
+        log("  orchestrator not found at expected path — skipping live run")
+        return
+    log("  orchestrator present; execute per-institution with:")
+    log("    python " + os.path.relpath(orch, ROOT) + " --bank <slug>")
 
-    text = json.dumps(evidence, indent=2)
-    print(text)
-    out = args.output_json or str(
-        REPO / "deployments" / "sovereign_evidence"
-        / f"world-convergence-handoff-{corr[:8]}.json")
-    Path(out).parent.mkdir(parents=True, exist_ok=True)
-    Path(out).write_text(text, encoding="utf-8")
-    print(f"evidence -> {out}", file=sys.stderr)
-    return 0
+
+def step_unification():
+    log("STEP 5: unification + sync orchestrations")
+    log("  LIFE gate state as of 2026-12-10: L/I/E GREEN, Finality AMBER "
+        "(fleet self-report plane still building — see docs/fleet/FLEET-LIVENESS-LIFE-IS-KORENET-2026-12-10.md). "
+        "Unification will fail-closed until Finality greens — that is correct behaviour.")
+
+
+def main():
+    os.makedirs(EVIDENCE_DIR, exist_ok=True)
+    report = {"startedAt": NOW, "apiBase": API_BASE, "steps": []}
+    log("world convergence handoff — server-side execution")
+    log("api base: " + API_BASE + " (DSM per owner note: korenet.cloud)")
+
+    step_generators()
+    report["steps"].append("generators")
+
+    if "--skip-statements" not in sys.argv:
+        step_statements()
+    report["steps"].append("statements")
+
+    step_dragon_mission()
+    report["steps"].append("dragon-mission")
+
+    if "--skip-live" not in sys.argv:
+        step_live_orchestration()
+    report["steps"].append("live-orchestration")
+
+    step_unification()
+    report["steps"].append("unification")
+
+    report["finishedAt"] = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+    out = os.path.join(EVIDENCE_DIR, "handoff-" + datetime.now(timezone.utc).strftime("%Y%m%d-%H%M%S") + ".json")
+    with open(out, "w", encoding="utf-8") as fh:
+        json.dump(report, fh, indent=2)
+    log("evidence written: " + out)
+    log("handoff complete")
 
 
 if __name__ == "__main__":
-    sys.exit(main())
+    main()

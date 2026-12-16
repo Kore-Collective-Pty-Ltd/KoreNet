@@ -1,5 +1,5 @@
 FROM mcr.microsoft.com/dotnet/aspnet:10.0 AS base
-LABEL version="8.0.1"
+LABEL version="7.7.7"
 WORKDIR /app
 EXPOSE 8080
 
@@ -8,11 +8,9 @@ WORKDIR /src
 COPY Directory.Build.props Directory.Build.targets ./
 COPY ["Stp.Module/Stp.Module.csproj", "Stp.Module/"]
 COPY ["src/KoreNet.Messaging/KoreNet.Messaging.csproj", "src/KoreNet.Messaging/"]
-COPY ["KoreNet.Common/KoreNet.Common.csproj", "KoreNet.Common/"]
 RUN dotnet restore "Stp.Module/Stp.Module.csproj"
 COPY Stp.Module/ Stp.Module/
 COPY src/KoreNet.Messaging/ src/KoreNet.Messaging/
-COPY KoreNet.Common/ KoreNet.Common/
 WORKDIR "/src/Stp.Module"
 RUN dotnet build "Stp.Module.csproj" -c Release -o /app/build
 

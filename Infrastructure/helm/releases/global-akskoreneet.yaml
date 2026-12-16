@@ -18,8 +18,8 @@ global:
   imagePullSecrets:
   - name: korenetsacr-secret
   messageBus:
-    host: korenet-servicebus.servicebus.windows.net
-    namespace: korenet-servicebus
+    host: korenet-servicebus-premium.servicebus.windows.net
+    namespace: korenet-servicebus-premium
     rabbitmqEnabled: false
     type: azureServiceBus
   namespace: korenet

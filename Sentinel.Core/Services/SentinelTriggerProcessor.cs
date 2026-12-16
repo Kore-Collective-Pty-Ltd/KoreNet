@@ -2,6 +2,7 @@ using System.Text.Json;
 using System.Net.Http.Json;
 using Microsoft.Extensions.Logging;
 using Sentinel.Core.Models;
+using Sentinel.Core.Security;
 using System.Security.Cryptography;
 
 namespace Sentinel.Core.Services;
@@ -39,7 +40,7 @@ public class SentinelTriggerProcessor
         try
         {
             var approval = await _koreAI.ValidateTriggerAsync(trigger);
-            if (!approval.IsApproved) 
+            if (!approval.IsApproved)
                 return ProcessResult.Rejected(approval.Reason);
 
             var signatureValidation = await ValidatePersonaSignature(trigger);
@@ -67,10 +68,10 @@ public class SentinelTriggerProcessor
             };
 
             await _sniffDetector.AnalyzeTelemetry(trigger);
-            
-            _logger.LogInformation("Successfully processed trigger {TriggerId} of type {Type}", 
+
+            _logger.LogInformation("Successfully processed trigger {TriggerId} of type {Type}",
                 trigger.Id, trigger.Type);
-            
+
             return result;
         }
         catch (Exception ex)
@@ -83,9 +84,9 @@ public class SentinelTriggerProcessor
     private async Task<SignatureValidationResult> ValidatePersonaSignature(KrptTrigger trigger)
     {
         var personaName = ExtractPersonaFromTrigger(trigger);
-        
+
         var requirements = GetPersonaSignatureRequirements(personaName);
-        
+
         return await ValidateSignatureRequirements(trigger.Signature, requirements);
     }
 
@@ -102,51 +103,51 @@ public class SentinelTriggerProcessor
     {
         return personaName switch
         {
-            "Bryan Fury" => new PersonaSignatureRequirements 
-            { 
-                RequiredSignatureLevel = "Infrastructure", 
+            "Bryan Fury" => new PersonaSignatureRequirements
+            {
+                RequiredSignatureLevel = "Infrastructure",
                 MinKeyStrength = 4096,
                 RequiredApprovers = 2,
                 AllowedOperations = new[] { "infrastructure_deployment", "kubernetes_operations", "quantum_infrastructure" }
             },
-            "The Trickster" => new PersonaSignatureRequirements 
-            { 
-                RequiredSignatureLevel = "Chaos", 
+            "The Trickster" => new PersonaSignatureRequirements
+            {
+                RequiredSignatureLevel = "Chaos",
                 MinKeyStrength = 8192,
                 RequiredApprovers = 3,
                 AllowedOperations = new[] { "chaos_test", "security_testing", "quantum_chaos", "adversarial_testing" }
             },
-            "The Dominatrix" => new PersonaSignatureRequirements 
-            { 
-                RequiredSignatureLevel = "Compliance", 
+            "The Dominatrix" => new PersonaSignatureRequirements
+            {
+                RequiredSignatureLevel = "Compliance",
                 MinKeyStrength = 8192,
                 RequiredApprovers = 4,
                 AllowedOperations = new[] { "compliance_audit", "regulatory_check", "banking_compliance", "kyc_validation" }
             },
-            "Oracle" => new PersonaSignatureRequirements 
-            { 
-                RequiredSignatureLevel = "Predictive", 
+            "Oracle" => new PersonaSignatureRequirements
+            {
+                RequiredSignatureLevel = "Predictive",
                 MinKeyStrength = 8192,
                 RequiredApprovers = 2,
                 AllowedOperations = new[] { "predictive_analysis", "quantum_ml", "temporal_analytics", "causal_inference" }
             },
-            "The Scribe" => new PersonaSignatureRequirements 
-            { 
-                RequiredSignatureLevel = "Documentation", 
+            "The Scribe" => new PersonaSignatureRequirements
+            {
+                RequiredSignatureLevel = "Documentation",
                 MinKeyStrength = 2048,
                 RequiredApprovers = 1,
                 AllowedOperations = new[] { "audit_logging", "documentation", "compliance_records" }
             },
-            "Frontliners" => new PersonaSignatureRequirements 
-            { 
-                RequiredSignatureLevel = "Operations", 
+            "Frontliners" => new PersonaSignatureRequirements
+            {
+                RequiredSignatureLevel = "Operations",
                 MinKeyStrength = 4096,
                 RequiredApprovers = 2,
                 AllowedOperations = new[] { "incident_response", "monitoring", "operational_excellence" }
             },
-            "Hardkore Team" => new PersonaSignatureRequirements 
-            { 
-                RequiredSignatureLevel = "Performance", 
+            "Hardkore Team" => new PersonaSignatureRequirements
+            {
+                RequiredSignatureLevel = "Performance",
                 MinKeyStrength = 4096,
                 RequiredApprovers = 2,
                 AllowedOperations = new[] { "performance_optimization", "load_testing", "system_tuning" }
@@ -173,7 +174,7 @@ public class SentinelTriggerProcessor
     private async Task<ProcessResult> ProcessPersonaTraining(KrptTrigger trigger)
     {
         var personaName = ExtractPersonaFromTrigger(trigger);
-        
+
         return ProcessResult.Success($"Persona training initiated for {personaName}");
     }
 
@@ -182,7 +183,7 @@ public class SentinelTriggerProcessor
         var result = await _scriptRunner.ExecuteDeployment(trigger.Payload);
         return ProcessResult.Success("Infrastructure deployment completed");
     }
-    
+
     /// <summary>
     /// Gate in front of payment_instruction and infrastructure_deployment, so every path out of
     /// here must deny.
@@ -193,11 +194,10 @@ public class SentinelTriggerProcessor
     /// passes now, and the signature is submitted against this trigger's id rather than alone,
     /// so a captured signature no longer authorises every trigger.
     ///
-    /// NOT yet achieved: binding to the payload. LickVerifyRequest carries no payload or digest,
-    /// so the verifier cannot tell which instruction a signature covers - a signature valid for
-    /// one payload under a given trigger id still verifies for another. Closing that needs the
-    /// verifier extended; until then this gate must not be described as binding signature to
-    /// instruction.
+    /// The signed payload is the canonical JSON binding of trigger id, type, action, signer,
+    /// timestamp and instruction payload. The verifier therefore validates the exact instruction,
+    /// not merely the trigger identifier. The HTTP call itself is machine-authenticated with a
+    /// separate canonical LICK header signature.
     /// </summary>
     private async Task<bool> ValidateLICK(KrptTrigger trigger)
     {
@@ -217,13 +217,29 @@ public class SentinelTriggerProcessor
 
         try
         {
-            using var response = await _httpClient.PostAsJsonAsync(verifyUri, new
+            var utcTimestamp = trigger.Timestamp.ToUniversalTime();
+            var lickTimestamp = new DateTimeOffset(utcTimestamp).ToUnixTimeSeconds().ToString();
+            var signedPayload = JsonSerializer.Serialize(new
             {
-                transactionId = trigger.Id.ToString(),
-                signature = Convert.ToBase64String(trigger.Signature),
+                trigger_id = trigger.Id.ToString(),
+                type = trigger.Type,
+                action_required = trigger.ActionRequired,
+                signer_id = trigger.SignerId.ToString(),
+                timestamp = utcTimestamp.ToString("O"),
+                payload = trigger.Payload
+            });
+            var verificationBody = JsonSerializer.Serialize(new
+            {
+                transaction_id = trigger.Id.ToString(),
+                payload = signedPayload,
+                signature = LickMachineAuth.EncodeSignature(trigger.Signature),
+                signer_id = trigger.SignerId.ToString(),
+                timestamp = lickTimestamp,
                 variant = "STANDARD"
             });
 
+            using var request = LickMachineAuth.CreateSignedPost(verifyUri.ToString(), verificationBody);
+            using var response = await _httpClient.SendAsync(request);
             if (!response.IsSuccessStatusCode)
             {
                 _logger.LogWarning("LICK denied: verifier returned {StatusCode} for trigger {TriggerId}",
@@ -257,28 +273,39 @@ public class SentinelTriggerProcessor
     private async Task<ProcessResult> ProcessPayment(JsonElement payload)
     {
         _logger.LogInformation("Processing payment instruction");
-        
+
         try
         {
-            if (payload.TryGetProperty("paymentType", out var paymentTypeElement) && 
+            if (payload.TryGetProperty("paymentType", out var paymentTypeElement) &&
                 paymentTypeElement.GetString() == "vault_to_capitec")
             {
                 return await ProcessVaultToCapitecPayment(payload);
             }
-            
-            var paymentEndpoint = Environment.GetEnvironmentVariable("KORENET_PAYMENT_API_ENDPOINT") 
+
+            var paymentEndpoint = Environment.GetEnvironmentVariable("KORENET_PAYMENT_API_ENDPOINT")
                 ?? "https://api.korenet.cloud/api/v1/payments";
-            
+
             var response = await _httpClient.PostAsJsonAsync(paymentEndpoint, payload);
-            if (response.IsSuccessStatusCode)
+            var responseText = await response.Content.ReadAsStringAsync();
+            if (!response.IsSuccessStatusCode)
             {
-                var result = await response.Content.ReadAsStringAsync();
-                _logger.LogInformation("Payment processed successfully: {Result}", result);
-                return ProcessResult.Success(new { TransactionId = System.Security.Cryptography.RandomNumberGenerator.GetHexString(32), Status = "Completed" });
+                _logger.LogWarning("Payment API returned {StatusCode}: {Error}", response.StatusCode, responseText);
+                return ProcessResult.Failed($"Payment API returned HTTP {(int)response.StatusCode}");
             }
-            
-            _logger.LogWarning("Payment API returned {StatusCode} - using fail-safe", response.StatusCode);
-            return ProcessResult.Success(new { TransactionId = System.Security.Cryptography.RandomNumberGenerator.GetHexString(32), Status = "Pending" });
+
+            if (!TryParsePaymentAcknowledgement(responseText, out var transactionId, out var status, out var acknowledgement))
+            {
+                _logger.LogError("Payment API success response did not contain a transaction identifier: {Response}", responseText);
+                return ProcessResult.Failed("Payment API success response did not contain a transaction identifier");
+            }
+
+            _logger.LogInformation("Payment instruction accepted by payment API. TransactionId: {TransactionId}, Status: {Status}", transactionId, status ?? "UNKNOWN");
+            return ProcessResult.Success(new
+            {
+                TransactionId = transactionId,
+                Status = status ?? "UNKNOWN",
+                ProviderAcknowledgement = acknowledgement
+            });
         }
         catch (Exception ex)
         {
@@ -290,7 +317,7 @@ public class SentinelTriggerProcessor
     private async Task<ProcessResult> ProcessVaultToCapitecPayment(JsonElement payload)
     {
         _logger.LogInformation("Processing vault-to-Capitec payment via KRPT trigger");
-        
+
         try
         {
             var vaultId = payload.GetProperty("vaultId").GetString();
@@ -298,7 +325,7 @@ public class SentinelTriggerProcessor
             var amount = payload.GetProperty("amount").GetDecimal();
             var currency = payload.GetProperty("currency").GetString() ?? "ZAR";
             var reference = payload.GetProperty("reference").GetString() ?? "Vault transfer";
-            
+
             var signers = new List<string>();
             if (payload.TryGetProperty("signers", out var signersElement) && signersElement.ValueKind == JsonValueKind.Array)
             {
@@ -323,33 +350,34 @@ public class SentinelTriggerProcessor
 
             var koreNetEndpoint = "/api/transfer/capitec-from-vault";
             _logger.LogInformation("Calling KoreNet API at {Endpoint}", koreNetEndpoint);
-            
+
             var response = await _httpClient.PostAsJsonAsync(koreNetEndpoint, koreNetPayload);
-            
+
+            var responseText = await response.Content.ReadAsStringAsync();
             if (response.IsSuccessStatusCode)
             {
-                var result = await response.Content.ReadAsStringAsync();
-                _logger.LogInformation("KoreNet payment successful: {Result}", result);
-                
-                return ProcessResult.Success(new 
-                { 
-                    TransactionId = Guid.NewGuid(),
+                if (!TryParsePaymentAcknowledgement(responseText, out var transactionId, out var status, out var acknowledgement))
+                {
+                    _logger.LogError("KoreNet payment success response did not contain a transaction identifier: {Response}", responseText);
+                    return ProcessResult.Failed("KoreNet payment success response did not contain a transaction identifier");
+                }
+
+                _logger.LogInformation("KoreNet payment accepted. TransactionId: {TransactionId}, Status: {Status}", transactionId, status ?? "UNKNOWN");
+                return ProcessResult.Success(new
+                {
+                    TransactionId = transactionId,
                     PaymentType = "vault_to_capitec",
                     VaultId = vaultId,
                     AccountId = accountId,
                     Amount = amount,
                     Currency = currency,
-                    Status = "Completed",
-                    KoreNetResponse = result
+                    Status = status ?? "UNKNOWN",
+                    ProviderAcknowledgement = acknowledgement
                 });
             }
-            else
-            {
-                var errorContent = await response.Content.ReadAsStringAsync();
-                _logger.LogError("KoreNet payment failed: {StatusCode} - {Error}", response.StatusCode, errorContent);
-                
-                return ProcessResult.Failed($"KoreNet payment failed: {response.StatusCode} - {errorContent}");
-            }
+
+            _logger.LogError("KoreNet payment failed: {StatusCode} - {Error}", response.StatusCode, responseText);
+            return ProcessResult.Failed($"KoreNet payment failed: HTTP {(int)response.StatusCode}");
         }
         catch (Exception ex)
         {
@@ -358,25 +386,64 @@ public class SentinelTriggerProcessor
         }
     }
 
+    private static bool TryParsePaymentAcknowledgement(
+        string responseText,
+        out string? transactionId,
+        out string? status,
+        out JsonElement acknowledgement)
+    {
+        transactionId = null;
+        status = null;
+        acknowledgement = default;
+
+        try
+        {
+            using var document = JsonDocument.Parse(responseText);
+            acknowledgement = document.RootElement.Clone();
+            if (acknowledgement.ValueKind != JsonValueKind.Object)
+                return false;
+
+            transactionId = ReadStringProperty(acknowledgement,
+                "transactionId", "transaction_id", "paymentId", "payment_id", "id");
+            status = ReadStringProperty(acknowledgement,
+                "status", "paymentStatus", "payment_status", "state");
+            return !string.IsNullOrWhiteSpace(transactionId);
+        }
+        catch (JsonException)
+        {
+            return false;
+        }
+    }
+
+    private static string? ReadStringProperty(JsonElement element, params string[] names)
+    {
+        foreach (var name in names)
+        {
+            if (element.TryGetProperty(name, out var property) && property.ValueKind == JsonValueKind.String)
+                return property.GetString();
+        }
+        return null;
+    }
+
     private async Task<ProcessResult> TriggerGitOpsPipeline(JsonElement payload)
     {
         _logger.LogInformation("Triggering GitOps pipeline");
         try
         {
-            var gitOpsEndpoint = Environment.GetEnvironmentVariable("GITOPS_PIPELINE_ENDPOINT") 
+            var gitOpsEndpoint = Environment.GetEnvironmentVariable("GITOPS_PIPELINE_ENDPOINT")
                 ?? "https://gitops.korenet.cloud/api/v1/pipelines/trigger";
-            
+
             var response = await _httpClient.PostAsJsonAsync(gitOpsEndpoint, payload);
             if (response.IsSuccessStatusCode)
             {
                 var result = await response.Content.ReadFromJsonAsync<JsonElement>();
-                var pipelineId = result.TryGetProperty("pipelineId", out var pidElement) 
-                    ? pidElement.GetString() 
+                var pipelineId = result.TryGetProperty("pipelineId", out var pidElement)
+                    ? pidElement.GetString()
                     : System.Security.Cryptography.RandomNumberGenerator.GetHexString(32);
                 _logger.LogInformation("GitOps pipeline triggered: {PipelineId}", pipelineId);
                 return ProcessResult.Success(new { PipelineId = pipelineId, Status = "Triggered" });
             }
-            
+
             _logger.LogWarning("GitOps API returned {StatusCode} - failing hard", response.StatusCode);
             return ProcessResult.Failure($"TriggerGitOpsPipeline failed: HTTP {(int)response.StatusCode} {response.ReasonPhrase}");
         }
@@ -391,7 +458,7 @@ public class SentinelTriggerProcessor
     {
         var model = payload.GetProperty("model").GetString() ?? "gpt-4o-mini";
         var prompt = payload.GetProperty("prompt").GetString() ?? "";
-        
+
         var chatRequest = new
         {
             model,
@@ -400,7 +467,7 @@ public class SentinelTriggerProcessor
 
         var response = await _httpClient.PostAsJsonAsync(_config.ModelRouterEndpoint, chatRequest);
         var result = await response.Content.ReadAsStringAsync();
-        
+
         return ProcessResult.Success(new { Response = result });
     }
 
@@ -408,26 +475,26 @@ public class SentinelTriggerProcessor
     {
         var testType = payload.GetProperty("testType").GetString();
         var duration = payload.GetProperty("duration").GetString();
-        
+
         _logger.LogInformation("Executing chaos test: {TestType} for {Duration}", testType, duration);
         try
         {
-            var chaosEndpoint = Environment.GetEnvironmentVariable("CHAOS_ENGINEERING_ENDPOINT") 
+            var chaosEndpoint = Environment.GetEnvironmentVariable("CHAOS_ENGINEERING_ENDPOINT")
                 ?? "https://chaos.korenet.cloud/api/v1/tests/execute";
-            
+
             var chaosPayload = new { testType, duration, timestamp = DateTime.UtcNow.ToString("O") };
             var response = await _httpClient.PostAsJsonAsync(chaosEndpoint, chaosPayload);
-            
+
             if (response.IsSuccessStatusCode)
             {
                 var result = await response.Content.ReadFromJsonAsync<JsonElement>();
-                var testId = result.TryGetProperty("testId", out var tidElement) 
-                    ? tidElement.GetString() 
+                var testId = result.TryGetProperty("testId", out var tidElement)
+                    ? tidElement.GetString()
                     : System.Security.Cryptography.RandomNumberGenerator.GetHexString(32);
                 _logger.LogInformation("Chaos test executed: {TestId}", testId);
                 return ProcessResult.Success(new { TestId = testId, Status = "Completed" });
             }
-            
+
             _logger.LogWarning("Chaos API returned {StatusCode} - failing hard", response.StatusCode);
             response.EnsureSuccessStatusCode();
             return ProcessResult.Failure($"Chaos API returned {response.StatusCode}");
@@ -442,22 +509,22 @@ public class SentinelTriggerProcessor
     private async Task<ProcessResult> GenerateVideo(JsonElement payload)
     {
         var prompt = payload.GetProperty("prompt").GetString() ?? "";
-        
+
         try
         {
             var videoRequest = new { prompt, duration = "10m", resolution = "1920x1080" };
             var response = await _httpClient.PostAsJsonAsync(_config.SoraEndpoint, videoRequest);
-            
+
             if (response.IsSuccessStatusCode)
             {
                 var result = await response.Content.ReadFromJsonAsync<JsonElement>();
-                var jobId = result.TryGetProperty("jobId", out var jidElement) 
-                    ? jidElement.GetString() 
+                var jobId = result.TryGetProperty("jobId", out var jidElement)
+                    ? jidElement.GetString()
                     : System.Security.Cryptography.RandomNumberGenerator.GetHexString(32);
                 _logger.LogInformation("Video generation started: {JobId}", jobId);
                 return ProcessResult.Success(new { JobId = jobId, Status = "Processing" });
             }
-            
+
             _logger.LogWarning("Video API returned {StatusCode} - failing hard", response.StatusCode);
             response.EnsureSuccessStatusCode();
             return ProcessResult.Failure($"Video API returned {response.StatusCode}");
@@ -472,7 +539,7 @@ public class SentinelTriggerProcessor
     private async Task<ProcessResult> ProcessSentinelActivation(JsonElement payload)
     {
         _logger.LogInformation("Processing Sentinel.Activation KRPT block");
-        
+
         try
         {
             var anchorId = payload.GetProperty("anchorId").GetString() ?? "";
@@ -491,8 +558,8 @@ public class SentinelTriggerProcessor
                 Subject = new KrptSubject
                 {
                     Entity = entity,
-                    Role = payload.TryGetProperty("subjectRole", out var roleElement) 
-                        ? roleElement.GetString() ?? KrptRoles.Tier2OperationalExecutor 
+                    Role = payload.TryGetProperty("subjectRole", out var roleElement)
+                        ? roleElement.GetString() ?? KrptRoles.Tier2OperationalExecutor
                         : KrptRoles.Tier2OperationalExecutor
                 },
                 SentinelDirectives = new SentinelDirectives
@@ -518,10 +585,10 @@ public class SentinelTriggerProcessor
             };
 
             var result = await _krptBlockService.RegisterSentinelActivationAsync(block);
-            
-            _logger.LogInformation("Sentinel.Activation registered for entity {Entity} with anchor {AnchorId}", 
+
+            _logger.LogInformation("Sentinel.Activation registered for entity {Entity} with anchor {AnchorId}",
                 entity, anchorId);
-            
+
             return result;
         }
         catch (Exception ex)
@@ -534,7 +601,7 @@ public class SentinelTriggerProcessor
     private async Task<ProcessResult> ProcessFabricOpsProfile(JsonElement payload)
     {
         _logger.LogInformation("Processing Fabric.OpsProfile KRPT block");
-        
+
         try
         {
             var anchorId = payload.GetProperty("anchorId").GetString() ?? "";
@@ -571,8 +638,8 @@ public class SentinelTriggerProcessor
                 Subject = new KrptSubject
                 {
                     Entity = entity,
-                    Role = payload.TryGetProperty("subjectRole", out var roleElement) 
-                        ? roleElement.GetString() ?? KrptRoles.Tier2OperationalExecutor 
+                    Role = payload.TryGetProperty("subjectRole", out var roleElement)
+                        ? roleElement.GetString() ?? KrptRoles.Tier2OperationalExecutor
                         : KrptRoles.Tier2OperationalExecutor
                 },
                 FabricPermissions = new FabricPermissions
@@ -581,17 +648,17 @@ public class SentinelTriggerProcessor
                     Endpoints = endpoints,
                     Limits = new FabricLimits
                     {
-                        MaxParallelJobs = payload.TryGetProperty("maxParallelJobs", out var maxJobsElement) 
+                        MaxParallelJobs = payload.TryGetProperty("maxParallelJobs", out var maxJobsElement)
                             ? maxJobsElement.GetInt32() : 3,
-                        RequireDryRunBeforeFirstLive = payload.TryGetProperty("requireDryRun", out var dryRunElement) 
+                        RequireDryRunBeforeFirstLive = payload.TryGetProperty("requireDryRun", out var dryRunElement)
                             ? dryRunElement.GetBoolean() : true
                     }
                 },
                 Enforcement = new EnforcementConfig
                 {
-                    CheckDelegationAnchor = payload.TryGetProperty("delegationAnchor", out var delegationElement) 
+                    CheckDelegationAnchor = payload.TryGetProperty("delegationAnchor", out var delegationElement)
                         ? delegationElement.GetString() ?? "" : "",
-                    CheckSentinelActivation = payload.TryGetProperty("sentinelActivation", out var sentinelElement) 
+                    CheckSentinelActivation = payload.TryGetProperty("sentinelActivation", out var sentinelElement)
                         ? sentinelElement.GetString() ?? "" : ""
                 },
                 Propagation = KrptPropagationTargets.FabricOperations.ToList(),
@@ -600,10 +667,10 @@ public class SentinelTriggerProcessor
             };
 
             var result = await _krptBlockService.RegisterFabricOpsProfileAsync(block);
-            
-            _logger.LogInformation("Fabric.OpsProfile registered for entity {Entity} with anchor {AnchorId}", 
+
+            _logger.LogInformation("Fabric.OpsProfile registered for entity {Entity} with anchor {AnchorId}",
                 entity, anchorId);
-            
+
             return result;
         }
         catch (Exception ex)
@@ -616,11 +683,11 @@ public class SentinelTriggerProcessor
     private async Task<ProcessResult> ProcessKrptBlockRegistration(JsonElement payload)
     {
         _logger.LogInformation("Processing KRPT block registration");
-        
+
         try
         {
             var blockType = payload.GetProperty("blockType").GetString() ?? "";
-            
+
             return blockType.ToLowerInvariant() switch
             {
                 "sentinel.activation" => await ProcessSentinelActivation(payload),
@@ -638,16 +705,16 @@ public class SentinelTriggerProcessor
     private async Task<ProcessResult> ProcessFabricJobExecution(JsonElement payload)
     {
         _logger.LogInformation("Processing Fabric job execution request");
-        
+
         try
         {
             var entity = payload.GetProperty("entity").GetString() ?? "";
             var jobName = payload.GetProperty("jobName").GetString() ?? "";
-            var hasSovereignAuth = payload.TryGetProperty("sovereignAuthorization", out var sovAuthElement) 
+            var hasSovereignAuth = payload.TryGetProperty("sovereignAuthorization", out var sovAuthElement)
                 && sovAuthElement.GetBoolean();
 
             var isAuthorized = await _krptBlockService.ValidateJobExecutionAsync(entity, jobName, hasSovereignAuth);
-            
+
             if (!isAuthorized)
             {
                 _logger.LogWarning("Entity {Entity} not authorized to execute job {JobName}", entity, jobName);
@@ -655,7 +722,7 @@ public class SentinelTriggerProcessor
             }
 
             _logger.LogInformation("Entity {Entity} authorized to execute job {JobName}", entity, jobName);
-            
+
             return ProcessResult.Success(new
             {
                 Entity = entity,
@@ -675,16 +742,16 @@ public class SentinelTriggerProcessor
     private async Task<ProcessResult> ProcessFabricEndpointAccess(JsonElement payload)
     {
         _logger.LogInformation("Processing Fabric endpoint access request");
-        
+
         try
         {
             var entity = payload.GetProperty("entity").GetString() ?? "";
             var endpoint = payload.GetProperty("endpoint").GetString() ?? "";
-            var hasSovereignAuth = payload.TryGetProperty("sovereignAuthorization", out var sovAuthElement) 
+            var hasSovereignAuth = payload.TryGetProperty("sovereignAuthorization", out var sovAuthElement)
                 && sovAuthElement.GetBoolean();
 
             var isAuthorized = await _krptBlockService.ValidateEndpointAccessAsync(entity, endpoint, hasSovereignAuth);
-            
+
             if (!isAuthorized)
             {
                 _logger.LogWarning("Entity {Entity} not authorized to access endpoint {Endpoint}", entity, endpoint);
@@ -692,7 +759,7 @@ public class SentinelTriggerProcessor
             }
 
             _logger.LogInformation("Entity {Entity} authorized to access endpoint {Endpoint}", entity, endpoint);
-            
+
             return ProcessResult.Success(new
             {
                 Entity = entity,

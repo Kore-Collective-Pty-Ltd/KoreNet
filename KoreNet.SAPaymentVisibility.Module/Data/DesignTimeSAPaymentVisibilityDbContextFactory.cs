@@ -6,19 +6,16 @@ namespace KoreNet.SAPaymentVisibility.Module.Data;
 
 /// <summary>
 /// Design-time factory — API surface preserved; provider rewired from
-/// PostgreSQL to SQL Server (shared Fabric store). Connection string comes from
-/// env only; the offline fallback carries no credentials (design-time model
-/// building / migrations scaffolding never opens a connection).
+/// Npgsql/PostgreSQL to SQL Server (shared Fabric store).
 /// </summary>
 public class DesignTimeSAPaymentVisibilityDbContextFactory : IDesignTimeDbContextFactory<SAPaymentVisibilityDbContext>
 {
     public SAPaymentVisibilityDbContext CreateDbContext(string[] args)
     {
         var cs = Environment.GetEnvironmentVariable("SAPaymentVisibility_DB_CONNECTION")
-                 ?? Environment.GetEnvironmentVariable("KORENET_SQL_CONNECTION_STRING")
                  ?? Environment.GetEnvironmentVariable("FABRIC_DB_CONNECTION_STRING")
                  ?? Environment.GetEnvironmentVariable("AZURE_SQL_CONNECTION_STRING")
-                 ?? "Server=localhost;Database=fabric_design;Integrated Security=True;Encrypt=False;TrustServerCertificate=True";
+                 ?? "Server=localhost;Database=fabric_design;User Id=sa;Password=design-time-only;Encrypt=False;TrustServerCertificate=True";
         var opts = new DbContextOptionsBuilder<SAPaymentVisibilityDbContext>()
             .UseSqlServer(cs)
             .Options;

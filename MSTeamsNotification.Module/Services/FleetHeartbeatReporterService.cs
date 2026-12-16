@@ -1,19 +1,12 @@
 using System;
-using System.Collections.Concurrent;
-using System.Collections.Generic;
-using System.IO;
 using System.Linq;
 using System.Net.Http;
 using System.Text;
 using System.Text.Json;
 using System.Threading;
 using System.Threading.Tasks;
-using Azure.Identity;
 using Azure.Messaging.ServiceBus;
-using Azure.Security.KeyVault.Secrets;
 using Common.Fabric.Messaging;
-using Common.Fabric.Security;
-using Microsoft.Bot.Connector.Authentication;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
@@ -35,10 +28,6 @@ namespace MSTeamsNotification.Module.Services
         private readonly IHttpClientFactory _httpClientFactory;
         private readonly IConfiguration _configuration;
         private readonly ILogger<FleetHeartbeatReporterService> _logger;
-        private readonly BotFrameworkAuthentication _botAuthentication;
-        private readonly ConcurrentDictionary<string, (byte[] Key, DateTimeOffset ExpiresAt)> _lickKeyCache = new(StringComparer.Ordinal);
-        private readonly Lazy<SecretClient> _secretClient;
-        private IReadOnlyDictionary<string, string>? _fleetFolders;
 
         private ServiceBusClient? _busClient;
         private ServiceBusSender? _busSender;
@@ -47,21 +36,11 @@ namespace MSTeamsNotification.Module.Services
         public FleetHeartbeatReporterService(
             IHttpClientFactory httpClientFactory,
             IConfiguration configuration,
-            BotFrameworkAuthentication botAuthentication,
             ILogger<FleetHeartbeatReporterService> logger)
         {
             _httpClientFactory = httpClientFactory;
             _configuration = configuration;
-            _botAuthentication = botAuthentication;
             _logger = logger;
-            _secretClient = new Lazy<SecretClient>(() =>
-            {
-                var vault = configuration["Fleet:AgentLickKeyVaultUrl"]
-                    ?? Environment.GetEnvironmentVariable("AZURE_KEYVAULT_URL")
-                    ?? Environment.GetEnvironmentVariable("AZURE_KEYVAULT_URI")
-                    ?? "https://koreconfigsa.vault.azure.net/";
-                return new SecretClient(new Uri(vault), new WorkloadIdentityCredential());
-            });
         }
 
         protected override async Task ExecuteAsync(CancellationToken stoppingToken)
@@ -102,45 +81,23 @@ namespace MSTeamsNotification.Module.Services
             var httpReported = 0;
             var busReported  = 0;
 
-            var fleetFolders = LoadFleetFolders();
-            var multiBotAuth = _botAuthentication as MultiBotAuthentication;
-            var eligibleBots = 0;
-            var distinctAppIds = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
-
             foreach (var bot in bots)
             {
                 var appId = bot["AppId"];
                 if (string.IsNullOrWhiteSpace(appId))
                     continue;
-                if (!distinctAppIds.Add(appId))
-                    continue;
 
-                // The multi-bot Teams host is the actual runtime for these
-                // personas. Only personas present in the fleet registry AND
-                // successfully registered in the runtime authentication surface
-                // may emit; entries that are retired, unknown, or missing
-                // credentials fail closed rather than being swept.
-                if (!fleetFolders.TryGetValue(appId, out var folder))
-                    continue;
-                if (multiBotAuth is not null && !multiBotAuth.IsRegisteredBot(appId))
-                    continue;
-
-                var lickKey = await TryGetAgentLickKeyAsync(folder, ct);
-                if (lickKey is null)
-                    continue;
-                eligibleBots++;
-
-                var lickTs = DateTimeOffset.UtcNow.ToUnixTimeSeconds().ToString();
-                var httpLickSig = LickHmac.ComputeHexHmac(string.Empty, lickTs, lickKey);
-
+                // ---- (1) HTTP heartbeat (legacy path) ---------------------
                 var url = $"{apiBase.TrimEnd('/')}/api/v1/fleet/agents/{appId}/heartbeat";
                 using (var request = new HttpRequestMessage(HttpMethod.Post, url))
                 {
-                    request.Headers.TryAddWithoutValidation("X-Heartbeat-Source", $"agent-self:{appId}");
+                    request.Headers.TryAddWithoutValidation("X-Heartbeat-Source", "msteams-notification");
+                    // Explicit proxy markers: this service sweeps the BotAgents
+                    // roster and reports ON BEHALF OF the agent — the record is
+                    // roster-sweep activity, never agent self-reported liveness.
+                    request.Headers.TryAddWithoutValidation("X-Heartbeat-On-Behalf-Of", appId);
+                    request.Headers.TryAddWithoutValidation("X-Heartbeat-Synthetic", "roster-sweep");
                     request.Headers.TryAddWithoutValidation("X-Agent-Error-Count", "0");
-                    request.Headers.TryAddWithoutValidation("x-lick-agent", appId);
-                    request.Headers.TryAddWithoutValidation("x-lick-ts", lickTs);
-                    request.Headers.TryAddWithoutValidation("x-lick-sig", httpLickSig);
 
                     try
                     {
@@ -156,23 +113,24 @@ namespace MSTeamsNotification.Module.Services
                     }
                 }
 
+                // ---- (2) Service Bus heartbeat (Slice F) ------------------
                 if (sender is not null)
                 {
                     try
                     {
-                        var busLickTs = DateTimeOffset.UtcNow.ToUnixTimeSeconds().ToString();
                         var payload = new
                         {
                             agentId       = appId,
-                            source        = $"agent-self:{appId}",
-                            runtimeHost   = "msteams-notification",
+                            source        = "msteams-notification",
+                            // Proxy markers: emitted by the roster sweep, not by
+                            // the agent itself. Consumers must not read this as
+                            // agent liveness.
+                            onBehalfOf    = appId,
+                            synthetic     = "roster-sweep",
                             errorCount    = 0,
                             currentLoad   = 0f,
                             reportedAt    = DateTime.UtcNow.ToString("o"),
                             correlationId = Guid.NewGuid().ToString("D"),
-                            lickAgent     = appId,
-                            lickTs        = busLickTs,
-                            lickSig       = LickHmac.ComputeHexHmac(appId, busLickTs, lickKey),
                         };
 
                         var body = JsonSerializer.Serialize(payload);
@@ -197,98 +155,8 @@ namespace MSTeamsNotification.Module.Services
             }
 
             _logger.LogInformation(
-                "Fleet self-heartbeats reported by multi-bot runtime: http={HttpReported}/{Total} bus={BusReported}/{Total} configured={Configured}",
-                httpReported, eligibleBots, busReported, eligibleBots, distinctAppIds.Count);
-        }
-
-        private IReadOnlyDictionary<string, string> LoadFleetFolders()
-        {
-            if (_fleetFolders is not null)
-                return _fleetFolders;
-
-            var result = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
-            foreach (var candidate in new[]
-            {
-                Path.Combine(AppContext.BaseDirectory, "fleet-registry.json"),
-                Path.Combine(Directory.GetCurrentDirectory(), "fleet-registry.json"),
-            })
-            {
-                try
-                {
-                    if (!File.Exists(candidate))
-                        continue;
-                    using var doc = JsonDocument.Parse(File.ReadAllText(candidate));
-                    var root = doc.RootElement;
-                    var agents = root.ValueKind == JsonValueKind.Array
-                        ? root
-                        : root.TryGetProperty("agents", out var arr) ? arr : default;
-                    if (agents.ValueKind != JsonValueKind.Array)
-                        continue;
-                    foreach (var agent in agents.EnumerateArray())
-                    {
-                        if (agent.TryGetProperty("botId", out var botId) &&
-                            agent.TryGetProperty("folder", out var folder))
-                        {
-                            var id = botId.GetString();
-                            var folderName = folder.GetString();
-                            if (!string.IsNullOrWhiteSpace(id) && !string.IsNullOrWhiteSpace(folderName))
-                                result[id] = folderName;
-                        }
-                    }
-                    if (result.Count > 0)
-                        break;
-                }
-                catch (Exception ex)
-                {
-                    _logger.LogWarning(ex, "Failed to load fleet registry for heartbeat folder mapping from {Path}", candidate);
-                }
-            }
-
-            _fleetFolders = result;
-            return result;
-        }
-
-        private async Task<byte[]?> TryGetAgentLickKeyAsync(string folder, CancellationToken ct)
-        {
-            var secretName = string.Format(
-                _configuration["Fleet:AgentLickKeySecretNameFormat"] ?? "fleet-{0}-lick-hmac-key",
-                folder);
-            var now = DateTimeOffset.UtcNow;
-            if (_lickKeyCache.TryGetValue(secretName, out var cached) && now < cached.ExpiresAt)
-                return cached.Key;
-
-            try
-            {
-                var secret = await _secretClient.Value.GetSecretAsync(secretName, cancellationToken: ct);
-                var key = DecodeLickKey(secret.Value.Value);
-                _lickKeyCache[secretName] = (key, now.AddSeconds(_configuration.GetValue("Fleet:AgentLickKeyCacheSeconds", 300)));
-                return key;
-            }
-            catch (Exception ex)
-            {
-                _logger.LogDebug(ex, "Per-agent LICK key unavailable for hosted fleet agent folder {Folder}", folder);
-                return null;
-            }
-        }
-
-        private static byte[] DecodeLickKey(string secret)
-        {
-            var value = (secret ?? string.Empty).Trim();
-            if (value.StartsWith("0x", StringComparison.OrdinalIgnoreCase))
-            {
-                try { return Convert.FromHexString(value[2..]); }
-                catch { }
-            }
-            if (value.Length == 64 && value.All(Uri.IsHexDigit))
-                return Convert.FromHexString(value);
-            try
-            {
-                var decoded = Convert.FromBase64String(value);
-                if (decoded.Length > 0)
-                    return decoded;
-            }
-            catch { }
-            return Encoding.UTF8.GetBytes(value);
+                "Fleet heartbeats reported: http={HttpReported}/{Total} bus={BusReported}/{Total}",
+                httpReported, bots.Count, busReported, bots.Count);
         }
 
         private async ValueTask<ServiceBusSender?> GetBusSenderAsync(CancellationToken ct)
@@ -310,14 +178,8 @@ namespace MSTeamsNotification.Module.Services
                 ?? Environment.GetEnvironmentVariable("SERVICE_BUS_NAMESPACE_FQDN")
                 ?? Environment.GetEnvironmentVariable("AZURE_SERVICEBUS_FQDN");
 
-            var conn = _configuration["Fleet:HeartbeatServiceBusConnectionString"]
-                ?? _configuration["Fleet:ServiceBusConnectionString"]
+            var conn = _configuration["Fleet:ServiceBusConnectionString"]
                 ?? _configuration["ServiceBus:ConnectionString"]
-                // The API heartbeat consumer is bound to the bond namespace.
-                // Prefer the bond secret before legacy generic aliases so the
-                // roster sweep and consumer stay on the same sentinel-events topic.
-                ?? Environment.GetEnvironmentVariable("FLEET_HEARTBEAT_SERVICEBUS_CONNECTION_STRING")
-                ?? Environment.GetEnvironmentVariable("AZURE_SERVICEBUS_BOND_CONNECTION_STRING")
                 ?? Environment.GetEnvironmentVariable("AZURE_SERVICEBUS_CONNECTION_STRING")
                 ?? Environment.GetEnvironmentVariable("AZURE_SERVICE_BUS_CONNECTION_STRING")
                 ?? Environment.GetEnvironmentVariable("SERVICEBUS_CONNECTION_STRING");

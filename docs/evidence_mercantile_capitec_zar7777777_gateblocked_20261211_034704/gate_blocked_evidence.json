@@ -1,0 +1,73 @@
+{
+  "documentType": "GATE-BLOCKED EXECUTION EVIDENCE - NO PAYMENT EXECUTED",
+  "generatedAtUtc": "2026-12-11T03:47:04.855824+00:00",
+  "correlationId": "gateblocked-f73f01016f51",
+  "requestedOperation": {
+    "amount": "7777777.77",
+    "currency": "ZAR",
+    "source": "Mercantile vostro 77777777",
+    "beneficiary": "Kore Collective Pty Ltd",
+    "beneficiaryBank": "Capitec Business",
+    "beneficiaryAccountMasked": "******7150",
+    "requestedRail": "USETTL node desk / nostro mirror / universal settlement"
+  },
+  "result": {
+    "paymentExecuted": false,
+    "reservationPosted": false,
+    "nodeCrossingCreated": false,
+    "ledgerSyncPosted": false,
+    "universalSettlementSubmitted": false,
+    "bankDocsProduced": false,
+    "status": "BLOCKED_BEFORE_ANY_STATE_CHANGE"
+  },
+  "liveReadOnlyEvidence": [
+    {
+      "check": "mcp-sovereign health",
+      "result": "HTTP 200 healthy; inbound auth enforced"
+    },
+    {
+      "check": "live USETTL members",
+      "result": "11 members returned; neither mercantile nor capitec/capitec-business is present",
+      "correlationId": "229c88f8-6af6-40b7-b90b-961ef26e3056"
+    },
+    {
+      "check": "live node-desk OpenAPI",
+      "result": "crossing_create schema carries only fromBank,toBank,reference,purpose,confirm; no amount/reservation/leg fields; no crossing_match, crossing_settle, ledger_post, ledger_sync or bank_post tools exposed"
+    },
+    {
+      "check": "universal settlement health",
+      "result": "HTTP 200 healthy but ready=false; ecosystem DEGRADED (24/32 healthy)"
+    }
+  ],
+  "repositoryEvidence": [
+    {
+      "ref": "config/usettl/pairing-manifests/mercantile.json",
+      "result": "vostroAccountRef 77777777 exists locally, but bankChannelStatus=PENDING_BANK_CHANNEL, credentialStatus=OUTSTANDING, bankRuntimeConnectivityVerified=false"
+    },
+    {
+      "ref": "config/usettl/envelopes/mercantile.json",
+      "result": "member node state BLOCKED: PAIRING_MANIFEST_HAS_NO_BANK_SIGNATURE and BANK_RUNTIME_CONNECTIVITY_NOT_VERIFIED"
+    },
+    {
+      "ref": "config/runbooks/rb-investec-capitec-kore-collective-zar7777777-001.yaml",
+      "result": "same amount/beneficiary but source is ABSA Omega777 nostro 4078012345, not Mercantile vostro 77777777"
+    },
+    {
+      "ref": "config/runbooks/rb-mercantile-sbsa-bw-maiden-zar45000-001.yaml",
+      "result": "Mercantile node-crossing implementationStatus=BLOCKED_IMPLEMENTATION_NOT_BUILT; liveDispatchSupported=false"
+    },
+    {
+      "ref": "Tools/runbook-executor/src/mercantileSbsaBwMaidenZar45000Handler.ts",
+      "result": "execute path returns BLOCKED / LIVE_NODE_CROSSING_ADAPTER_NOT_VERIFIED"
+    }
+  ],
+  "evidenceContract": "Bank documents and settlement confirmations are prohibited before authenticated debit/credit evidence exists. This PDF is solely evidence of preflight refusal; it is not a bank document, proof of payment, settlement confirmation, debit advice, credit advice, or ledger posting.",
+  "requiredBeforeExecution": [
+    "exact runbook registration for Mercantile vostro 77777777 to Kore Collective Capitec Business 1053597150 / ZAR 7,777,777.77",
+    "USETTL membership/admission with signed manifests for both required member nodes",
+    "verified node-crossing adapter and amount-bearing crossing schema",
+    "reservation-before-instruction implementation",
+    "signed approval envelope, maker-checker approval, exact confirmation phrase, PNR armed and kill-switch clear",
+    "authenticated debit and credit evidence before any bank-style settlement document"
+  ]
+}
