@@ -11,14 +11,16 @@ const document = parseDocument(source, { uniqueKeys: true });
 const address = z.string().regex(/^0x[0-9a-fA-F]{40}$/);
 const specification = z.object({
   runbookId: z.literal('RB-DEX-LIQUIDITY-SEED-001'),
-  status: z.enum(['DRAFT', 'EXECUTED']),
+  status: z.enum(['DRAFT', 'EXECUTED', 'EXECUTABLE']),
   confirmationPhrase: z.literal('CONFIRM RUNBOOK EXECUTION: RB-DEX-LIQUIDITY-SEED-001'),
   contract: z.object({
     movesMoney: z.literal(true),
     pnrPreflightRequired: z.literal(true),
     approvalEnvelopeRequired: z.literal(true),
     executionIntentRequired: z.literal(true),
-    dryRunByDefault: z.literal(true),
+    dryRunByDefault: z.literal(false),
+    amendedBy: z.literal('owner-directive-2026-11-22'),
+    executablePosture: z.literal('live-production'),
   }),
   topology: z.object({
     korechain_private_amm: z.object({
