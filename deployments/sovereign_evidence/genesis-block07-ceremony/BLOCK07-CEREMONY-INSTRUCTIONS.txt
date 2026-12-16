@@ -1,0 +1,66 @@
+# BLOCK 07 GENESIS SEAL - 3-of-3 SIGNING CEREMONY
+# Updated 2026-12-16 - multi-signature scheme IMPLEMENTED (option B)
+# NO SIGNING HAS BEEN PERFORMED. No key material in this document.
+
+## Verified state before ceremony (16 PASS / quorum pending)
+
+- Canonical commitment:  d067b8dfcdcb612f59ae4de7f33e56bcadcc37751c7c3ccc909d0485b06f02c8
+- Envelope sha256:       f97a26193b321ef9389a9eb23a507f353f34b81d4442142bcce88002e3c86148
+- LICK HMAC seal:        APPLIED - verifies against the real cluster key (B07-16 PASS)
+- Chain linkage:         block 7 parentHash 0xeab9b719e4bab8b6600e0f043c5eed6af2e92df640de943ae7811957241f7a49
+- KBTC binding:          embedded as supplementary evidence (mining-reward issuance)
+- Multi-sig scheme:      B07-20 quorum check implemented + tested (valid/corrupt/missing/swapped cases)
+- Test suite:            162/162 existing tests pass
+
+## Artifacts
+
+| Path | Content |
+|---|---|
+| C:\Users\BryanMaiden\block07-sealed-envelope-unsigned.json | LICK-sealed envelope awaiting signatures |
+| C:\Users\BryanMaiden\block07-ceremony-signing-digests.json | per-key digests + az commands |
+| C:\Users\BryanMaiden\block07-ceremony\multisig-registry.json | trusted 3-key registry with public-key pins |
+| C:\Users\BryanMaiden\block07-ceremony\*.pub.pem | pinned public keys (3072-bit RSA, from HSM) |
+
+## Trust anchor - public-key pinning
+
+The three RSA-HSM keys have no certificates, so trust anchors on the pinned
+public key material itself (sha256 of canonical DER). HSM keys cannot be
+exported or altered in place - the pin IS the key. Pins recorded in registry:
+  owner:          d02b829efb178062...  cosigner-bryan:  ad6740f72e9fde65...
+  cosigner-zaheer: 233b30ae4456ec1a...
+
+## Ceremony steps (each signer, any order, digests differ per key!)
+
+1. az login with the identity holding sign permission on korenet-genesis-hsm
+2. Run your key's command from block07-ceremony-signing-digests.json:
+     az keyvault key sign --vault-name korenet-genesis-hsm --name <KEY> --algorithm RS256 --digest <digest_b64> --query value -o tsv
+   Keys: korechain-ceremony-owner / korechain-ceremony-cosigner-bryan /
+         korechain-ceremony-cosigner-zaheer (zaheer/millie alternating per owner rule)
+3. Output = base64 signature. Collect all three.
+
+## Assembly after signing
+
+Insert into the envelope as:
+  "signatures": [
+    {"key_id": "korechain-ceremony-owner",          "key_vault_ref": "<kid>", "algorithm": "RS256", "signature_base64": "<sig1>"},
+    {"key_id": "korechain-ceremony-cosigner-bryan",  "key_vault_ref": "<kid>", "algorithm": "RS256", "signature_base64": "<sig2>"},
+    {"key_id": "korechain-ceremony-cosigner-zaheer", "key_vault_ref": "<kid>", "algorithm": "RS256", "signature_base64": "<sig3>"}
+  ]
+
+## Final verification
+
+  python scripts/verify_genesis_block07.py block07-sealed-envelope-unsigned.json \
+    --expected-commitment d067b8dfcdcb612f59ae4de7f33e56bcadcc37751c7c3ccc909d0485b06f02c8 \
+    --expected-previous-block 0xeab9b719e4bab8b6600e0f043c5eed6af2e92df640de943ae7811957241f7a49 \
+    --verification-key-env LICK_HMAC_KEY \
+    --multisig-registry C:\Users\BryanMaiden\block07-ceremony\multisig-registry.json
+
+  Expected: B07-20 PASS "3/3 quorum signatures verify" -> seal complete.
+  Then archive the envelope as THE genesis artifact.
+
+## Honest scope note
+
+The seal attests internal canonical provenance: these exact transactions anchor
+the monetary structure on chain 7777. The on-chain SARB/Investec attestations
+are deployer-key self-declarations - the seal does not constitute external
+SARB or Investec endorsement.

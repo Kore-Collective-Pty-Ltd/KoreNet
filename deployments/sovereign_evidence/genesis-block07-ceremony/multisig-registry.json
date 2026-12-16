@@ -1,0 +1,23 @@
+[
+ {
+  "key_id": "korechain-ceremony-owner",
+  "key_vault_ref": "https://korenet-genesis-hsm.vault.azure.net/keys/korechain-ceremony-owner/3131369953744618bd2acec9db8542f4",
+  "algorithm": "RS256",
+  "public_key_pem_file": "korechain-ceremony-owner.pub.pem",
+  "public_key_pin_sha256": "d02b829efb178062b53eb928db23dc22857e7bc27ec59456c3a338a9afba8bbf"
+ },
+ {
+  "key_id": "korechain-ceremony-cosigner-bryan",
+  "key_vault_ref": "https://korenet-genesis-hsm.vault.azure.net/keys/korechain-ceremony-cosigner-bryan/9a57656fbfff476698afff0f434cdc8b",
+  "algorithm": "RS256",
+  "public_key_pem_file": "korechain-ceremony-cosigner-bryan.pub.pem",
+  "public_key_pin_sha256": "ad6740f72e9fde6582da1976aa2af7ac7a81964a94c9af6ed8a72df490b71034"
+ },
+ {
+  "key_id": "korechain-ceremony-cosigner-zaheer",
+  "key_vault_ref": "https://korenet-genesis-hsm.vault.azure.net/keys/korechain-ceremony-cosigner-zaheer/42147d691ded44f4ba6c62cce767b086",
+  "algorithm": "RS256",
+  "public_key_pem_file": "korechain-ceremony-cosigner-zaheer.pub.pem",
+  "public_key_pin_sha256": "233b30ae4456ec1a5977a920ec5f10a60fa4ef674ca60505c0a706754242e938"
+ }
+]
