@@ -106,6 +106,46 @@ def fetch_queue(user: Dict[str, Any]) -> Optional[Dict[str, Any]]:
         return None
 
 
+def fetch_status(escrow_id: str, user: Dict[str, Any]) -> Optional[Dict[str, Any]]:
+    """GET single-escrow settlement status. Returns parsed dict or None."""
+    if not configured():
+        return None
+    try:
+        resp = _request(
+            "GET",
+            f"/api/escrow-db/settlement/status?escrowId={escrow_id}",
+            user,
+        )
+        if resp.status_code != 200:
+            log.warning("escrow status HTTP %s for %s", resp.status_code, escrow_id)
+            return None
+        data = resp.json()
+        return data if isinstance(data, dict) and data.get("success") else None
+    except Exception as exc:  # noqa: BLE001
+        log.warning("escrow status fetch failed for %s: %s", escrow_id, exc)
+        return None
+
+
+def status_to_item(status: Dict[str, Any]) -> Dict[str, Any]:
+    """Normalize a settlement-status payload into the queue-item shape the
+    detail template renders."""
+    return {
+        "escrowId": status.get("escrowAddress") or status.get("escrowId") or "",
+        "purpose": status.get("purpose"),
+        "amount": status.get("amount"),
+        "currency": status.get("currency"),
+        "beneficiaryAccountName": status.get("beneficiaryAccountName"),
+        "beneficiaryBankName": status.get("beneficiaryBankName"),
+        "uetr": status.get("uetr"),
+        "initiatedAt": status.get("initiatedAt"),
+        "treasurySigned": bool(status.get("treasurySignerName")),
+        "legalSigned": bool(status.get("legalSignerName")),
+        "treasurySignerName": status.get("treasurySignerName"),
+        "legalSignerName": status.get("legalSignerName"),
+        "finalStatus": status.get("finalStatus"),
+    }
+
+
 def sign_off(user: Dict[str, Any], escrow_id: str, leg: str) -> Dict[str, Any]:
     """POST a sign-off leg to the KoreNet escrow API.
 
