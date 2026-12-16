@@ -25,10 +25,13 @@ def verify(base, registry):
     ):
         raise ValueError("Expected 81 distinct Omega777 registry IDs")
     requirements = {row["id"] for row in registry if "registered_service" in row and row["registered_service"] is None}
+    expected_by_id = {row["id"]: row for row in registry}
     catalogue = fetch(base, "/omega/catalogue")
     served = [row["catalogueId"] for row in catalogue]
     catalogue_matches = sorted(served) == sorted(expected) and all(
-        row.get("implementedBy") == (None if row["catalogueId"] in requirements else row["catalogueId"]) for row in catalogue
+        row.get("name") == expected_by_id[row["catalogueId"]]["name"]
+        and row.get("implementedBy") == (None if row["catalogueId"] in requirements else row["catalogueId"])
+        for row in catalogue
     )
     probes = []
     for key in expected:
@@ -52,7 +55,7 @@ def verify(base, registry):
         "probes": probes,
         "unimplementedRequirements": sorted(requirements),
         "operationalCapabilityProbes": sum(p["passed"] for p in probes),
-        "passed": catalogue_matches and all(probe["passed"] for probe in probes),
+        "passed": catalogue_matches and not requirements and len(probes) == len(expected) and all(probe["passed"] for probe in probes),
     }
 
 

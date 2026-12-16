@@ -72,15 +72,14 @@ function capability(id: unknown) {
   return entry;
 }
 // Issue #9081 adds four canonical requirements, not a release grant.
-const UNIMPLEMENTED_IDS = new Set<string>(['OMEGA-A18', 'OMEGA-A19', 'OMEGA-A20', 'OMEGA-A21']);
 const OMEGA81_CAMPAIGN = {
   issue: 9081, target: 81, canonical: OMEGA_CATALOGUE.length,
-  classification: 'CANONICAL_REQUIREMENTS_NOT_IMPLEMENTED',
+  classification: 'CANONICAL_SOURCE_SERVICES_RUNTIME_UNVERIFIED',
   additions: [
-    { id: 'OMEGA-A18', name: 'OmegaSupreme', implementedBy: null, scope: 'Cross-capability dependency closure and policy-constrained planning', status: 'PLANNING_PROTOTYPE' },
-    { id: 'OMEGA-A19', name: 'OmegaCredit', implementedBy: null, scope: 'Institution-authored mandate and facility lifecycle evidence', status: 'DESIGN_REVIEW_REQUIRED' },
-    { id: 'OMEGA-A20', name: 'OmegaCollateral', implementedBy: null, scope: 'Independently verified title, liens, valuation and encumbrance', status: 'DESIGN_REVIEW_REQUIRED' },
-    { id: 'OMEGA-A21', name: 'OmegaExposure', implementedBy: null, scope: 'Consolidated exposure, limits, utilization and concentration evidence', status: 'DESIGN_REVIEW_REQUIRED' },
+    { id: 'OMEGA-A18', name: 'OmegaSupreme', implementedBy: 'OMEGA-A18', scope: 'Cross-capability dependency closure and policy-constrained planning', status: 'SOURCE_SERVICE_UNVERIFIED' },
+    { id: 'OMEGA-A19', name: 'OmegaCredit', implementedBy: 'OMEGA-A19', scope: 'Institution-authored mandate and facility lifecycle evidence', status: 'SOURCE_SERVICE_UNVERIFIED' },
+    { id: 'OMEGA-A20', name: 'OmegaCollateral', implementedBy: 'OMEGA-A20', scope: 'Independently verified title, liens, valuation and encumbrance', status: 'SOURCE_SERVICE_UNVERIFIED' },
+    { id: 'OMEGA-A21', name: 'OmegaExposure', implementedBy: 'OMEGA-A21', scope: 'Consolidated exposure, limits, utilization and concentration evidence', status: 'SOURCE_SERVICE_UNVERIFIED' },
   ],
   releaseDecision: 'NOT_ASSESSED',
 } as const;
@@ -104,8 +103,7 @@ export function supremeConvergencePlan(entries: readonly PlanEntry[]) {
       unresolved: byId.get(id)?.reportedState !== 'Certified' || byId.get(id)?.reportedVerification !== 'Verified',
     }));
     let action = 'INDEPENDENT_EVIDENCE_REVIEW';
-    if (UNIMPLEMENTED_IDS.has(entry.id)) action = 'IMPLEMENT_AND_VERIFY_REGISTERED_REQUIREMENT';
-    else if (!observed) action = 'DISCOVER_MISSING_DEPLOYMENT_AND_EVIDENCE';
+    if (!observed) action = 'DISCOVER_MISSING_DEPLOYMENT_AND_EVIDENCE';
     else if (observed.findings.failureFindings || observed.reportedState === 'Failed') action = 'TRIAGE_FAILURE';
     else if (observed.findings.complianceFindings || observed.reportedState === 'Noncompliant' || observed.reportedVerification === 'Rejected') action = 'REMEDIATE_COMPLIANCE_OR_REJECTED_EVIDENCE';
     else if (observed.findings.externalBlockers || observed.reportedState === 'ExternalDependencyBlocked') action = 'RESOLVE_EXTERNAL_DEPENDENCY_WITH_OWNER';
@@ -171,7 +169,7 @@ export function compareCatalogue(value: unknown) {
     seen.add(id);
     const entry = OMEGA_CATALOGUE.find(e => e.id === id);
     if (!entry) unknown.push(id);
-    else if (row.name !== entry.name || (row.tier !== entry.tier && row.tier !== TIERS[entry.tier]) || row.implementedBy !== (UNIMPLEMENTED_IDS.has(id) ? null : id)) drift.push(id);
+    else if (row.name !== entry.name || (row.tier !== entry.tier && row.tier !== TIERS[entry.tier]) || row.implementedBy !== id) drift.push(id);
   }
   const missing = OMEGA_CATALOGUE.filter(e => !seen.has(e.id)).map(e => e.id);
   return { expected: OMEGA_CATALOGUE.length, observed: rows.length, missing, unknown, duplicates, drift,
@@ -198,8 +196,6 @@ export function summarizeEndstate(value: unknown) {
     const fields = ['unmetCriteria', 'externalBlockers', 'complianceFindings', 'failureFindings'] as const;
     const findings = Object.fromEntries(fields.map(field => [field, array(row[field]).length]));
     const state = enumValue(row.state, STATES);
-    if (UNIMPLEMENTED_IDS.has(entry.id) && ['Implemented', 'Integrated', 'Deployed', 'Operational', 'Verified', 'Certified'].includes(state))
-      throw new Error('Unimplemented Omega requirement reported as implemented');
     return { ...entry, reportedState: state,
       reportedVerification: enumValue(row.verification, VERIFICATIONS), findings };
   });

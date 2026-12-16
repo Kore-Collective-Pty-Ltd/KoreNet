@@ -166,10 +166,13 @@ jobs:
             --image "omegaomega-korenet-portal:$GITHUB_SHA" --query digest -o tsv)
           [[ "$digest" =~ ^sha256:[a-f0-9]{64}$ ]]
           mkdir -p "$RUNNER_TEMP/omega-release-evidence"
-          jq -n --arg sourceSha "$GITHUB_SHA" --arg image "$actual_image" \
+          probe_count=$(jq -er '.operationalCapabilityProbes' "$RUNNER_TEMP/omega-release-evidence/capability-probes.json")
+          requirement_count=$(jq -er '.servedIds | length' "$RUNNER_TEMP/omega-release-evidence/capability-probes.json")
+          test "$probe_count" = "$requirement_count"
+          jq -n --argjson probeCount "$probe_count" --argjson requirementCount "$requirement_count" --arg sourceSha "$GITHUB_SHA" --arg image "$actual_image" \
             --arg registryDigest "$digest" --arg runId "$GITHUB_RUN_ID" \
             --arg observedAt "$(date -u +%FT%TZ)" \
-            '{sourceSha:$sourceSha,image:$image,registryDigest:$registryDigest,runId:$runId,observedAt:$observedAt,namespace:"korenet",deployment:"omegaomega-korenet-portal",rolloutObserved:true,healthProbePassed:true,omegaA17ProbePassed:true,canonicalRequirements:81,operationalCapabilityProbes:77,unimplementedRequirements:4,independentCertification:false}' \
+            '{sourceSha:$sourceSha,image:$image,registryDigest:$registryDigest,runId:$runId,observedAt:$observedAt,namespace:"korenet",deployment:"omegaomega-korenet-portal",rolloutObserved:true,healthProbePassed:true,omegaA17ProbePassed:true,canonicalRequirements:$requirementCount,operationalCapabilityProbes:$probeCount,unimplementedRequirements:0,independentCertification:false}' \
             > "$RUNNER_TEMP/omega-release-evidence/deployment-receipt.json"
       - name: Retain deployment receipt
         if: always()

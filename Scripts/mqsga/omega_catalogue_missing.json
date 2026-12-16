@@ -587,13 +587,14 @@
   "scope": "Cross-capability dependency closure and policy-constrained convergence planning; consumes OmegaOmega findings and grants no certification or authority",
   "implemented_by": "kore-engineering",
   "discovered": [
-   "Tools/mcp-sovereign-gateway-server/src/omegaRead.ts"
+   "Tools/mcp-sovereign-gateway-server/src/omegaRead.ts",
+   "KoreNet.OmegaEngine/Capabilities/Omega81Services.cs"
   ],
   "deps": [
    "OMEGA-A15",
    "OMEGA-A14"
   ],
-  "registered_service": null
+  "registered_service": "OMEGA-A18"
  },
  {
   "id": "OMEGA-A19",
@@ -601,13 +602,15 @@
   "tier": "Advanced",
   "scope": "UCAE mandate registry, facility lifecycle, borrower acceptance and institution-confirmed loan and overdraft evidence; no credit decisions or issuance",
   "implemented_by": "kore-engineering",
-  "discovered": [],
+  "discovered": [
+   "KoreNet.OmegaEngine/Capabilities/Omega81Services.cs"
+  ],
   "deps": [
    "OMEGAGOVERNANCE",
    "OMEGALIQUIDITY",
    "OMEGA-A08"
   ],
-  "registered_service": null
+  "registered_service": "OMEGA-A19"
  },
  {
   "id": "OMEGA-A20",
@@ -615,12 +618,14 @@
   "tier": "Advanced",
   "scope": "Independent title, lien, valuation and encumbrance evidence for programmable balance sheets; no synthetic collateral or unilateral pledges",
   "implemented_by": "kore-engineering",
-  "discovered": [],
+  "discovered": [
+   "KoreNet.OmegaEngine/Capabilities/Omega81Services.cs"
+  ],
   "deps": [
    "OMEGALEDGER",
    "OMEGATRUST"
   ],
-  "registered_service": null
+  "registered_service": "OMEGA-A20"
  },
  {
   "id": "OMEGA-A21",
@@ -628,12 +633,14 @@
   "tier": "Advanced",
   "scope": "Consolidated lender, borrower and group exposures, limits, utilization, concentration and stress; exclude double-counted contingent and undrawn exposures",
   "implemented_by": "kore-engineering",
-  "discovered": [],
+  "discovered": [
+   "KoreNet.OmegaEngine/Capabilities/Omega81Services.cs"
+  ],
   "deps": [
    "OMEGA-A19",
    "OMEGA-A20",
    "OMEGALIQUIDITY"
   ],
-  "registered_service": null
+  "registered_service": "OMEGA-A21"
  }
 ]

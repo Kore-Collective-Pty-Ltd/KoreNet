@@ -5,7 +5,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const root = path.resolve(__dirname, '../../..');
 const catalogue = omegaCatalogue().entries;
-const upstream = catalogue.map(e => ({ catalogueId:e.id,name:e.name,tier:e.tier,implementedBy:/^OMEGA-A(18|19|20|21)$/.test(e.id)?null:e.id }));
+const upstream = catalogue.map(e => ({ catalogueId:e.id,name:e.name,tier:e.tier,implementedBy:e.id }));
 test('all 81 distinct IDs match canonical C# source', () => {
   const cs = fs.readFileSync(path.join(root,'KoreNet.OmegaEngine/EndState/OmegaCapabilityCatalogue.cs'),'utf8');
   const expected = [...cs.matchAll(/\bE\(\s*"([^"]+)",\s*"([^"]+)",\s*OmegaTier\.(\w+)/g)].map(m=>({id:m[1],name:m[2],tier:m[3]}));
@@ -95,10 +95,10 @@ test('OMEGA81 requirements are canonical; Supreme plan uses validated OmegaOmega
   assert.equal(campaign.target,81);
   assert.equal(campaign.canonical,81);
   assert.ok(campaign.additions.every(x=>catalogue.filter(e=>e.name===x.name).length===1));
-  assert.ok(campaign.additions.every(x=>x.implementedBy===null));
-  const forged = upstream.map(x=>x.catalogueId==='OMEGA-A18'?{...x,implementedBy:x.catalogueId}:x);
+  assert.ok(campaign.additions.every(x=>x.implementedBy===x.id));
+  const forged = upstream.map(x=>x.catalogueId==='OMEGA-A18'?{...x,implementedBy:null}:x);
   assert.deepEqual(compareCatalogue(forged).drift,['OMEGA-A18']);
-  assert.equal(campaign.classification,'CANONICAL_REQUIREMENTS_NOT_IMPLEMENTED');
+  assert.equal(campaign.classification,'CANONICAL_SOURCE_SERVICES_RUNTIME_UNVERIFIED');
   assert.deepEqual(campaign.additions.map(x=>x.name),['OmegaSupreme','OmegaCredit','OmegaCollateral','OmegaExposure']);
   assert.equal(omegaCatalogue().entries.some(e=>e.name==='OmegaSupreme'),true);
   const row=(id,state,findings={})=>({...upstream.find(e=>e.catalogueId===id),state,verification:'Verified',
@@ -120,8 +120,8 @@ test('OMEGA81 requirements are canonical; Supreme plan uses validated OmegaOmega
   assert.equal(items.find(x=>x.id==='OMEGASETTLEMENT').action,'RESOLVE_EXTERNAL_DEPENDENCY_WITH_OWNER');
   assert.equal(items.find(x=>x.id==='OMEGA-01').action,'DISCOVER_MISSING_DEPLOYMENT_AND_EVIDENCE');
   assert.equal(items.length,81);
-  assert.equal(items.find(x=>x.id==='OMEGA-A18').action,'IMPLEMENT_AND_VERIFY_REGISTERED_REQUIREMENT');
-  assert.throws(()=>summarizeEndstate({entries:[row('OMEGA-A18','Certified')],totalCount:1,certifiedCount:1,converged:false}),/Unimplemented/);
+  assert.equal(items.find(x=>x.id==='OMEGA-A18').action,'DISCOVER_MISSING_DEPLOYMENT_AND_EVIDENCE');
+  assert.equal(campaign.releaseDecision,'NOT_ASSESSED');
   assert.equal(plan.dependencyDiscoveryComplete,false);
   assert.equal(plan.releaseDecision,'NOT_ASSESSED');
 });

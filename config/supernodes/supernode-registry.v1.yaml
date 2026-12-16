@@ -273,17 +273,17 @@ nodes:
     institution:
       bic: DISCZAJJ
       country: ZA
-    wiringKey: discovery
+    # Candidate wiring key: discovery (not provisioned; no live map entry)
     status: CONNECTOR_MISSING
     capabilities:
-      statementRead: READ
-      balanceRead: READ
+      statementRead: NONE
+      balanceRead: NONE
       paymentInitiation: NONE
       settlementExecution: NONE
-      ledgerWrite: WRITE_GATED
+      ledgerWrite: NONE
       vaultWrite: NONE
     blockers:
-      - { owner: Discovery Bank, requirement: "API agreement and bank-issued credentials" }
+      - { owner: Discovery Bank, requirement: "Verified institutional identity, API agreement, bank-issued credentials and tested connector/wiring" }
   - id: SN-BANK-ZA-GRINDROD
     displayName: Grindrod Bank
     category: INSTITUTIONAL
@@ -292,17 +292,17 @@ nodes:
     institution:
       bic: GRIDZAJJ
       country: ZA
-    wiringKey: grindrod
+    # Candidate wiring key: grindrod (not provisioned; no live map entry)
     status: CONNECTOR_MISSING
     capabilities:
-      statementRead: READ
-      balanceRead: READ
+      statementRead: NONE
+      balanceRead: NONE
       paymentInitiation: NONE
       settlementExecution: NONE
-      ledgerWrite: WRITE_GATED
+      ledgerWrite: NONE
       vaultWrite: NONE
     blockers:
-      - { owner: Grindrod Bank, requirement: "API agreement and bank-issued credentials" }
+      - { owner: Grindrod Bank, requirement: "Verified institutional identity, API agreement, bank-issued credentials and tested connector/wiring" }
   - id: SN-BANK-ZA-SASFIN
     displayName: Sasfin Bank
     category: INSTITUTIONAL
@@ -311,17 +311,17 @@ nodes:
     institution:
       bic: SASFZAJJ
       country: ZA
-    wiringKey: sasfin
+    # Candidate wiring key: sasfin (not provisioned; no live map entry)
     status: CONNECTOR_MISSING
     capabilities:
-      statementRead: READ
-      balanceRead: READ
+      statementRead: NONE
+      balanceRead: NONE
       paymentInitiation: NONE
       settlementExecution: NONE
-      ledgerWrite: WRITE_GATED
+      ledgerWrite: NONE
       vaultWrite: NONE
     blockers:
-      - { owner: Sasfin Bank, requirement: "API agreement and bank-issued credentials" }
+      - { owner: Sasfin Bank, requirement: "Verified institutional identity, API agreement, bank-issued credentials and tested connector/wiring" }
   - id: SN-BANK-ZA-UBANK
     displayName: Ubank
     category: INSTITUTIONAL
@@ -330,17 +330,17 @@ nodes:
     institution:
       bic: UBANZAJJ
       country: ZA
-    wiringKey: ubank
+    # Candidate wiring key: ubank (not provisioned; no live map entry)
     status: CONNECTOR_MISSING
     capabilities:
-      statementRead: READ
-      balanceRead: READ
+      statementRead: NONE
+      balanceRead: NONE
       paymentInitiation: NONE
       settlementExecution: NONE
-      ledgerWrite: WRITE_GATED
+      ledgerWrite: NONE
       vaultWrite: NONE
     blockers:
-      - { owner: Ubank, requirement: "API agreement and bank-issued credentials" }
+      - { owner: Ubank, requirement: "Verified institutional identity, API agreement, bank-issued credentials and tested connector/wiring" }
   - id: SN-BANK-ZA-EML-MUTUAL
     displayName: Ithala SOC Ltd (EML Mutual)
     category: INSTITUTIONAL
@@ -349,17 +349,17 @@ nodes:
     institution:
       bic: EMLMZAJJ
       country: ZA
-    wiringKey: eml-mutual
+    # Candidate wiring key: eml-mutual (not provisioned; no live map entry)
     status: CONNECTOR_MISSING
     capabilities:
-      statementRead: READ
-      balanceRead: READ
+      statementRead: NONE
+      balanceRead: NONE
       paymentInitiation: NONE
       settlementExecution: NONE
-      ledgerWrite: WRITE_GATED
+      ledgerWrite: NONE
       vaultWrite: NONE
     blockers:
-      - { owner: Ithala SOC Ltd (EML Mutual), requirement: "API agreement and bank-issued credentials" }
+      - { owner: Ithala SOC Ltd (EML Mutual), requirement: "Verified institutional identity, API agreement, bank-issued credentials and tested connector/wiring" }
   - id: SN-BANK-ZA-STANLIB
     displayName: STANLIB
     category: INSTITUTIONAL
@@ -368,17 +368,17 @@ nodes:
     institution:
       bic: SLIBZAJJ
       country: ZA
-    wiringKey: stanlib
+    # Candidate wiring key: stanlib (not provisioned; no live map entry)
     status: CONNECTOR_MISSING
     capabilities:
-      statementRead: READ
-      balanceRead: READ
+      statementRead: NONE
+      balanceRead: NONE
       paymentInitiation: NONE
       settlementExecution: NONE
-      ledgerWrite: WRITE_GATED
+      ledgerWrite: NONE
       vaultWrite: NONE
     blockers:
-      - { owner: STANLIB, requirement: "API agreement and bank-issued credentials" }
+      - { owner: STANLIB, requirement: "Verified institutional identity, API agreement, bank-issued credentials and tested connector/wiring" }
   - id: SN-BANK-SK-CSOB
     displayName: ČSOB Slovakia
     category: INSTITUTIONAL

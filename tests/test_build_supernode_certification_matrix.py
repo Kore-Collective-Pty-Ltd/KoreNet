@@ -156,19 +156,19 @@ class CertificationMatrixTests(TestCase):
         for b in gen.build(REGISTRY)["blockers"]:
             self.assertTrue(b["owner"] and b["requirement"])
 
-    def test_remediation_queue_matches_all_33_nodes_without_promoting_any(self):
+    def test_remediation_queue_matches_all_registry_nodes_without_promoting_any(self):
         matrix = gen.build(REGISTRY)
         remediation = matrix["remediation"]
         self.assertEqual(remediation["mode"], "EVIDENCE_ONLY")
         self.assertEqual(
             remediation["summary"],
             {
-                "pending": 33,
-                "internal": 30,
+                "pending": len(REGISTRY["nodes"]),
+                "internal": len(REGISTRY["nodes"]) - 3,
                 "externalOperator": 3,
             },
         )
-        self.assertEqual(len(remediation["nodes"]), 33)
+        self.assertEqual(len(remediation["nodes"]), len(REGISTRY["nodes"]))
         rows = {row["id"]: row for row in remediation["nodes"]}
         bank = rows["SN-BANK-ZA-FNB"]
         self.assertEqual(bank["track"], "BANK_FACING")
@@ -178,13 +178,13 @@ class CertificationMatrixTests(TestCase):
         self.assertEqual(external["track"], "EXTERNAL_OPERATOR")
         self.assertEqual(external["engineeringEvidenceDimensions"], [])
         self.assertIn("Federation", external["independentEvidenceDimensions"])
-        self.assertEqual(matrix["summary"]["byCertification"], {"NOT_CERTIFIED": 33})
+        self.assertEqual(matrix["summary"]["byCertification"], {"NOT_CERTIFIED": len(REGISTRY["nodes"])})
 
-    def test_33_mqsga_audits_are_not_inferred_from_registry(self):
+    def test_all_mqsga_audits_are_not_inferred_from_registry(self):
         matrix = gen.build(REGISTRY)
         self.assertEqual(
             matrix["mqsga"]["summary"],
-            {"required": 33, "notEvidenced": 33, "independentlyVerified": 0},
+            {"required": len(REGISTRY["nodes"]), "notEvidenced": len(REGISTRY["nodes"]), "independentlyVerified": 0},
         )
         self.assertEqual(
             list(gen.registry_validator.MQSGA_GATES), matrix["mqsga"]["gates"]

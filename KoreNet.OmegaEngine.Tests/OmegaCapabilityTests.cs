@@ -41,7 +41,7 @@ public class OmegaCapabilityTests
              "OMEGA-A01", "OMEGA-A02", "OMEGA-A03", "OMEGA-A04", "OMEGA-A05",
              "OMEGA-A06", "OMEGA-A07", "OMEGA-A08", "OMEGA-A09", "OMEGA-A10",
              "OMEGA-A11", "OMEGA-A12", "OMEGA-A13", "OMEGA-A14", "OMEGA-A15",
-             "OMEGA-A16", "OMEGA-A17"]);
+             "OMEGA-A16", "OMEGA-A17", "OMEGA-A18", "OMEGA-A19", "OMEGA-A20", "OMEGA-A21"]);
     }
 
     [Fact]
@@ -403,7 +403,7 @@ public class OmegaCapabilityTests
         var caps = Registry().GetServices<IOmegaCapabilityService>().ToList();
         var probes = await OmegaProbeRunner.RunAllAsync(caps);
 
-        probes.Should().HaveCount(77);
+        probes.Should().HaveCount(81);
         probes.Select(p => p.CapabilityId).Should().BeInAscendingOrder();
         probes.Should().OnlyContain(p => p.EvidenceDigest.Length == 64,
             "every probe must commit to a sha256 digest the registry can store");

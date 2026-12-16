@@ -75,8 +75,7 @@ public class OmegaOmegaEndStateTests
         var catalogue = OmegaCapabilityCatalogue.All();
         catalogue.Should().HaveCount(81);
         catalogue.Select(e => e.CatalogueId).Should().OnlyHaveUniqueItems();
-        catalogue.Where(e => e.ImplementedBy == null).Select(e => e.CatalogueId)
-            .Should().BeEquivalentTo(new[] { "OMEGA-A18", "OMEGA-A19", "OMEGA-A20", "OMEGA-A21" });
+        catalogue.Should().OnlyContain(e => e.ImplementedBy == e.CatalogueId);
         foreach (var entry in catalogue.Where(e => e.ImplementedBy == null))
             Evaluator.Evaluate(entry, null).State.Should().Be(OmegaEndState.Discovered);
         OmegaCapabilityCatalogue.All().Should().OnlyContain(
@@ -258,7 +257,8 @@ public class OmegaOmegaEndStateTests
             e => VerifiedEvidence(acceptance: Full) with { CatalogueId = e.CatalogueId });
 
         Evaluator.EvaluateAll(catalogue, allCertified).Converged.Should().BeTrue();
-        Evaluator.EvaluateAll(requirements, allCertified).Converged.Should().BeFalse();
+        var missingImplementation = requirements.Select(e => e.CatalogueId == "OMEGA-A18" ? e with { ImplementedBy = null } : e).ToList();
+        Evaluator.EvaluateAll(missingImplementation, allCertified).Converged.Should().BeFalse();
     }
 
     [Fact]
