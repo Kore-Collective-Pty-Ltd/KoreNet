@@ -9,9 +9,11 @@ using KoreNet.AzureSql.Grpc;
 //   {
 //     "evidence":    [ { "capabilityId","evidenceType","dimension","provenance",
 //                        "sha256","uri","scope","producer","retentionPolicy",
-//                        "issuedAt","detail" } ],
+//                        "issuedAt","expiresAt","detail" } ],
 //     "assessments": [ { "capabilityId","dimension","outcome",
 //                        "evidenceRootSha256","evaluatedBy","detail" } ],
+//     "drift":       [ { "capabilityId","signalType","severity","source","detail" } ],
+//     "resolveDrift":[ { "capabilityId","signalType","source","resolution" } ],
 //     "evaluate":    [ "OMEGA-01", ... ]
 //   }
 //
@@ -65,6 +67,7 @@ if (root.TryGetProperty("evidence", out var evidence))
             Producer = Str(ev, "producer"),
             RetentionPolicy = Str(ev, "retentionPolicy"),
             IssuedAt = Str(ev, "issuedAt"),
+            ExpiresAt = Str(ev, "expiresAt"),
             Detail = Str(ev, "detail"),
             CorrelationId = $"ev-{Guid.NewGuid():N}",
         };
@@ -104,6 +107,61 @@ if (root.TryGetProperty("assessments", out var assessments))
         {
             failures++;
             Console.Error.WriteLine($"assess {req.CapabilityId}/{req.Dimension}: {ex.Message}");
+        }
+    }
+}
+
+// Drift runs before evaluation so a signal raised in the same spec is already
+// open when the capability re-derives — a critical drift suspends in that pass.
+if (root.TryGetProperty("drift", out var drift))
+{
+    foreach (var d in drift.EnumerateArray())
+    {
+        var req = new ReportOmegaDriftRequest
+        {
+            CapabilityId = Str(d, "capabilityId"),
+            SignalType = Str(d, "signalType"),
+            Severity = Str(d, "severity"),
+            Source = Str(d, "source"),
+            Detail = Str(d, "detail"),
+            CorrelationId = $"dr-{Guid.NewGuid():N}",
+        };
+        try
+        {
+            await client.ReportOmegaDriftAsync(req, headers);
+            Console.WriteLine($"drift {req.CapabilityId} {req.SignalType}/{req.Severity}: ok");
+        }
+        catch (Exception ex)
+        {
+            failures++;
+            Console.Error.WriteLine($"drift {req.CapabilityId} {req.SignalType}: {ex.Message}");
+        }
+    }
+}
+
+// Resolution runs after reporting so one spec can rotate a signal set: report
+// the conditions that still hold, then close the ones that no longer do.
+if (root.TryGetProperty("resolveDrift", out var resolveDrift))
+{
+    foreach (var d in resolveDrift.EnumerateArray())
+    {
+        var req = new ResolveOmegaDriftRequest
+        {
+            CapabilityId = Str(d, "capabilityId"),
+            SignalType = Str(d, "signalType"),
+            Source = Str(d, "source"),
+            Resolution = Str(d, "resolution"),
+            CorrelationId = $"rd-{Guid.NewGuid():N}",
+        };
+        try
+        {
+            await client.ResolveOmegaDriftAsync(req, headers);
+            Console.WriteLine($"resolve {req.CapabilityId} {req.SignalType} from {req.Source}: ok");
+        }
+        catch (Exception ex)
+        {
+            failures++;
+            Console.Error.WriteLine($"resolve {req.CapabilityId} {req.SignalType}: {ex.Message}");
         }
     }
 }
