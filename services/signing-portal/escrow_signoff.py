@@ -31,7 +31,7 @@ import requests
 
 log = logging.getLogger("signing-portal.escrow")
 
-_TIMEOUT = 12.0
+_TIMEOUT = float(os.environ.get("KORENET_API_TIMEOUT", "30"))
 
 
 def _api_base() -> str:
