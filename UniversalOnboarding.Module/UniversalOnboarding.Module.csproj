@@ -11,7 +11,7 @@
   <!--
     ABSOLUTE DATABASE STANDARD: this module persists exclusively to
     Microsoft SQL Server / Azure SQL via Microsoft.EntityFrameworkCore.SqlServer.
-    No PostgreSQL driver or EF provider is referenced, transitively or directly,
+    No Npgsql / PostgreSQL provider is referenced, transitively or directly,
     so this module cannot expand PostgreSQL usage in the estate.
   -->
   <ItemGroup>

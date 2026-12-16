@@ -17,9 +17,6 @@ spec:
     - Egress
   ingress:
     - from:
-        - namespaceSelector:
-            matchLabels:
-              kubernetes.io/metadata.name: ingress-nginx
         - podSelector: {}
       ports:
         - protocol: TCP

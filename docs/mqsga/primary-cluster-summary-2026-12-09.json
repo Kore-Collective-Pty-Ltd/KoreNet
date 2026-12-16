@@ -1,0 +1,1747 @@
+{
+  "generated_utc": "2026-12-09T17:48:55Z",
+  "nodes": {
+    "count": 334,
+    "statuses": {
+      "Ready": 333,
+      "Ready,SchedulingDisabled": 1
+    }
+  },
+  "namespaces": {
+    "count": 53,
+    "names": [
+      "aks-command",
+      "app-routing-system",
+      "arc-systems",
+      "argocd",
+      "bank-abnanl2a",
+      "bank-cekoskbx",
+      "bank-efgblull",
+      "bank-sgbdbhb2",
+      "benjii-prime-staging",
+      "bitcoin-cli",
+      "bitcoin-core",
+      "bitcoin-supersonic",
+      "cert-manager",
+      "cert-users",
+      "default",
+      "dragon-crown",
+      "ethereum-core",
+      "ingress-nginx",
+      "kip-monitoring",
+      "kip-sentinel",
+      "kip-system",
+      "kore-continuity",
+      "kore-gateway",
+      "kore-settlement",
+      "kore-system",
+      "korebtc",
+      "korechain-mainnet",
+      "koreconfigsa",
+      "koreid-deals",
+      "korenation",
+      "korenet",
+      "korenet-autoheal",
+      "korenet-bridges",
+      "korenet-copilot",
+      "korenet-database",
+      "korenet-entereprise",
+      "korenet-life",
+      "korenet-portal",
+      "korenet-public",
+      "korenet-umbrella",
+      "korenet-validators",
+      "korenow",
+      "koresafe-wallets",
+      "kube-node-lease",
+      "kube-public",
+      "kube-system",
+      "kubernetes-dashboard",
+      "lick",
+      "pg-recovery",
+      "satellite-network",
+      "sentinel",
+      "universal-core",
+      "validators"
+    ]
+  },
+  "deployments": {
+    "count": 2230,
+    "desired_replicas": 3054,
+    "ready_replicas": 3047,
+    "up_to_date_replicas": 3041,
+    "available_replicas": 3047,
+    "not_ready_count": 5,
+    "not_ready": [
+      {
+        "namespace": "korenet",
+        "name": "sn-core-omegaprime",
+        "ready": "0/3",
+        "up_to_date": "3",
+        "available": "0",
+        "age": "15m",
+        "desired": 3,
+        "ready_count": 0,
+        "available_count": 0
+      },
+      {
+        "namespace": "korenet",
+        "name": "korenet-akskoreneet-corridor-management",
+        "ready": "0/1",
+        "up_to_date": "1",
+        "available": "0",
+        "age": "6d3h",
+        "desired": 1,
+        "ready_count": 0,
+        "available_count": 0
+      },
+      {
+        "namespace": "korenet",
+        "name": "korenet-akskoreneet-koreglobal",
+        "ready": "4/5",
+        "up_to_date": "3",
+        "available": "4",
+        "age": "225d",
+        "desired": 5,
+        "ready_count": 4,
+        "available_count": 4
+      },
+      {
+        "namespace": "korenet",
+        "name": "korenet-akskoreneet-topology",
+        "ready": "0/1",
+        "up_to_date": "1",
+        "available": "0",
+        "age": "6d3h",
+        "desired": 1,
+        "ready_count": 0,
+        "available_count": 0
+      },
+      {
+        "namespace": "korenet",
+        "name": "korenet-akskoreneet-transaction-gate",
+        "ready": "0/1",
+        "up_to_date": "1",
+        "available": "0",
+        "age": "6d3h",
+        "desired": 1,
+        "ready_count": 0,
+        "available_count": 0
+      }
+    ]
+  },
+  "pods": {
+    "count": 7367,
+    "statuses": {
+      "Running": 7086,
+      "Completed": 220,
+      "Error": 43,
+      "ImagePullBackOff": 10,
+      "CrashLoopBackOff": 8
+    },
+    "container_restarts_total": 10285,
+    "problem_count": 386,
+    "problems": [
+      {
+        "namespace": "korenet",
+        "name": "korenet-akskoreneet-quantum-handshake-84fd4fc8d5-hn2wg",
+        "ready": "0/1",
+        "status": "CrashLoopBackOff",
+        "restarts": 609,
+        "age": "(15s"
+      },
+      {
+        "namespace": "korenet",
+        "name": "eternal-dragon-69db4948fb-dgf9f",
+        "ready": "0/1",
+        "status": "CrashLoopBackOff",
+        "restarts": 578,
+        "age": "(4m48s"
+      },
+      {
+        "namespace": "korenet",
+        "name": "korenet-akskoreneet-korecrm-5bb478cf6f-zdj8x",
+        "ready": "0/1",
+        "status": "Running",
+        "restarts": 429,
+        "age": "(81s"
+      },
+      {
+        "namespace": "korenet",
+        "name": "korenet-akskoreneet-topology-6b7b79d877-nwb77",
+        "ready": "0/1",
+        "status": "CrashLoopBackOff",
+        "restarts": 369,
+        "age": "(2m45s"
+      },
+      {
+        "namespace": "korenet",
+        "name": "korenet-akskoreneet-transaction-gate-847f8b4464-j8545",
+        "ready": "0/1",
+        "status": "CrashLoopBackOff",
+        "restarts": 356,
+        "age": "(5m10s"
+      },
+      {
+        "namespace": "korenet",
+        "name": "korenet-akskoreneet-corridor-management-5b54fcbf45-gdcsq",
+        "ready": "0/1",
+        "status": "CrashLoopBackOff",
+        "restarts": 346,
+        "age": "(2m29s"
+      },
+      {
+        "namespace": "kube-system",
+        "name": "csi-secrets-store-secrets-store-csi-driver-l5gnt",
+        "ready": "3/3",
+        "status": "Running",
+        "restarts": 144,
+        "age": "(16d"
+      },
+      {
+        "namespace": "kube-system",
+        "name": "csi-secrets-store-secrets-store-csi-driver-f2wrj",
+        "ready": "3/3",
+        "status": "Running",
+        "restarts": 140,
+        "age": "(8d"
+      },
+      {
+        "namespace": "kube-system",
+        "name": "aks-secrets-store-csi-driver-rhmh6",
+        "ready": "3/3",
+        "status": "Running",
+        "restarts": 104,
+        "age": "(58m"
+      },
+      {
+        "namespace": "kube-system",
+        "name": "csi-secrets-store-secrets-store-csi-driver-pw9x9",
+        "ready": "3/3",
+        "status": "Running",
+        "restarts": 102,
+        "age": "(9d"
+      },
+      {
+        "namespace": "kube-system",
+        "name": "ama-logs-pgmgk",
+        "ready": "3/3",
+        "status": "Running",
+        "restarts": 101,
+        "age": "(58m"
+      },
+      {
+        "namespace": "kube-system",
+        "name": "aks-secrets-store-csi-driver-9r6x4",
+        "ready": "3/3",
+        "status": "Running",
+        "restarts": 100,
+        "age": "(38h"
+      },
+      {
+        "namespace": "kube-system",
+        "name": "csi-azuredisk-node-42vp5",
+        "ready": "3/3",
+        "status": "Running",
+        "restarts": 99,
+        "age": "(16d"
+      },
+      {
+        "namespace": "kube-system",
+        "name": "csi-azurefile-node-cz8qj",
+        "ready": "3/3",
+        "status": "Running",
+        "restarts": 98,
+        "age": "(16d"
+      },
+      {
+        "namespace": "kube-system",
+        "name": "csi-secrets-store-secrets-store-csi-driver-28cq4",
+        "ready": "3/3",
+        "status": "Running",
+        "restarts": 97,
+        "age": "(58m"
+      },
+      {
+        "namespace": "kube-system",
+        "name": "csi-secrets-store-secrets-store-csi-driver-sj9n4",
+        "ready": "3/3",
+        "status": "Running",
+        "restarts": 94,
+        "age": "(8d"
+      },
+      {
+        "namespace": "kube-system",
+        "name": "csi-azuredisk-node-qxc2t",
+        "ready": "3/3",
+        "status": "Running",
+        "restarts": 86,
+        "age": "(58m"
+      },
+      {
+        "namespace": "kube-system",
+        "name": "csi-azurefile-node-9lkdq",
+        "ready": "3/3",
+        "status": "Running",
+        "restarts": 85,
+        "age": "(58m"
+      },
+      {
+        "namespace": "kube-system",
+        "name": "csi-secrets-store-secrets-store-csi-driver-d8p8x",
+        "ready": "3/3",
+        "status": "Running",
+        "restarts": 84,
+        "age": "(8d"
+      },
+      {
+        "namespace": "kube-system",
+        "name": "ama-metrics-node-fx2qp",
+        "ready": "2/2",
+        "status": "Running",
+        "restarts": 75,
+        "age": "(58m"
+      },
+      {
+        "namespace": "kube-system",
+        "name": "csi-secrets-store-secrets-store-csi-driver-s8hfd",
+        "ready": "3/3",
+        "status": "Running",
+        "restarts": 72,
+        "age": "(38h"
+      },
+      {
+        "namespace": "kube-system",
+        "name": "csi-secrets-store-secrets-store-csi-driver-4gmqx",
+        "ready": "3/3",
+        "status": "Running",
+        "restarts": 67,
+        "age": "(4d3h"
+      },
+      {
+        "namespace": "kube-system",
+        "name": "csi-secrets-store-secrets-store-csi-driver-qgzkx",
+        "ready": "3/3",
+        "status": "Running",
+        "restarts": 66,
+        "age": "(9d"
+      },
+      {
+        "namespace": "kube-system",
+        "name": "ama-metrics-node-kkzt6",
+        "ready": "2/2",
+        "status": "Running",
+        "restarts": 64,
+        "age": "(38h"
+      },
+      {
+        "namespace": "kube-system",
+        "name": "csi-secrets-store-secrets-store-csi-driver-hvxkh",
+        "ready": "3/3",
+        "status": "Running",
+        "restarts": 61,
+        "age": "(6d3h"
+      },
+      {
+        "namespace": "kube-system",
+        "name": "ama-metrics-node-tz2dz",
+        "ready": "2/2",
+        "status": "Running",
+        "restarts": 59,
+        "age": "(4d3h"
+      },
+      {
+        "namespace": "kube-system",
+        "name": "csi-secrets-store-secrets-store-csi-driver-7ld2z",
+        "ready": "3/3",
+        "status": "Running",
+        "restarts": 58,
+        "age": "(4d3h"
+      },
+      {
+        "namespace": "kube-system",
+        "name": "csi-secrets-store-secrets-store-csi-driver-gp9zp",
+        "ready": "3/3",
+        "status": "Running",
+        "restarts": 57,
+        "age": "(5d21h"
+      },
+      {
+        "namespace": "kube-system",
+        "name": "csi-azurefile-node-5tb7r",
+        "ready": "3/3",
+        "status": "Running",
+        "restarts": 56,
+        "age": "(8d"
+      },
+      {
+        "namespace": "kube-system",
+        "name": "csi-azuredisk-node-6n2cd",
+        "ready": "3/3",
+        "status": "Running",
+        "restarts": 55,
+        "age": "(8d"
+      },
+      {
+        "namespace": "kube-system",
+        "name": "csi-azuredisk-node-xs9h4",
+        "ready": "3/3",
+        "status": "Running",
+        "restarts": 55,
+        "age": "(4d3h"
+      },
+      {
+        "namespace": "kube-system",
+        "name": "csi-azurefile-node-m9stb",
+        "ready": "3/3",
+        "status": "Running",
+        "restarts": 51,
+        "age": "(4d3h"
+      },
+      {
+        "namespace": "kube-system",
+        "name": "csi-azuredisk-node-bd29m",
+        "ready": "3/3",
+        "status": "Running",
+        "restarts": 49,
+        "age": "(8d"
+      },
+      {
+        "namespace": "kube-system",
+        "name": "csi-azurefile-node-fnnqz",
+        "ready": "3/3",
+        "status": "Running",
+        "restarts": 49,
+        "age": "(8d"
+      },
+      {
+        "namespace": "kube-system",
+        "name": "csi-azuredisk-node-nr9bp",
+        "ready": "3/3",
+        "status": "Running",
+        "restarts": 48,
+        "age": "(9d"
+      },
+      {
+        "namespace": "kube-system",
+        "name": "csi-azurefile-node-5n6rf",
+        "ready": "3/3",
+        "status": "Running",
+        "restarts": 48,
+        "age": "(9d"
+      },
+      {
+        "namespace": "kube-system",
+        "name": "csi-azuredisk-node-5w9xb",
+        "ready": "3/3",
+        "status": "Running",
+        "restarts": 46,
+        "age": "(8d"
+      },
+      {
+        "namespace": "kube-system",
+        "name": "csi-azurefile-node-9lthr",
+        "ready": "3/3",
+        "status": "Running",
+        "restarts": 46,
+        "age": "(8d"
+      },
+      {
+        "namespace": "kube-system",
+        "name": "csi-azurefile-node-m2chr",
+        "ready": "3/3",
+        "status": "Running",
+        "restarts": 45,
+        "age": "(38h"
+      },
+      {
+        "namespace": "kube-system",
+        "name": "ama-logs-x9hdn",
+        "ready": "3/3",
+        "status": "Running",
+        "restarts": 43,
+        "age": "(38h"
+      },
+      {
+        "namespace": "kube-system",
+        "name": "csi-secrets-store-secrets-store-csi-driver-7p4hd",
+        "ready": "3/3",
+        "status": "Running",
+        "restarts": 43,
+        "age": "(40h"
+      },
+      {
+        "namespace": "kube-system",
+        "name": "csi-secrets-store-secrets-store-csi-driver-ndg7p",
+        "ready": "3/3",
+        "status": "Running",
+        "restarts": 43,
+        "age": "(8d"
+      },
+      {
+        "namespace": "kube-system",
+        "name": "aks-secrets-store-provider-azure-l7g4t",
+        "ready": "1/1",
+        "status": "Running",
+        "restarts": 42,
+        "age": "(8d"
+      },
+      {
+        "namespace": "kube-system",
+        "name": "csi-azurefile-node-jj9bc",
+        "ready": "3/3",
+        "status": "Running",
+        "restarts": 40,
+        "age": "(8d"
+      },
+      {
+        "namespace": "kube-system",
+        "name": "ama-logs-hhc8l",
+        "ready": "3/3",
+        "status": "Running",
+        "restarts": 39,
+        "age": "(4d3h"
+      },
+      {
+        "namespace": "kube-system",
+        "name": "csi-azuredisk-node-xcmqf",
+        "ready": "3/3",
+        "status": "Running",
+        "restarts": 37,
+        "age": "(38h"
+      },
+      {
+        "namespace": "kube-system",
+        "name": "csi-azurefile-node-ll4gh",
+        "ready": "3/3",
+        "status": "Running",
+        "restarts": 37,
+        "age": "(40h"
+      },
+      {
+        "namespace": "kube-system",
+        "name": "csi-secrets-store-secrets-store-csi-driver-tlfqm",
+        "ready": "3/3",
+        "status": "Running",
+        "restarts": 37,
+        "age": "(9d"
+      },
+      {
+        "namespace": "kube-system",
+        "name": "aks-secrets-store-provider-azure-gkhjh",
+        "ready": "1/1",
+        "status": "Running",
+        "restarts": 36,
+        "age": "(38h"
+      },
+      {
+        "namespace": "kube-system",
+        "name": "csi-azuredisk-node-lrghk",
+        "ready": "3/3",
+        "status": "Running",
+        "restarts": 36,
+        "age": "(9d"
+      },
+      {
+        "namespace": "kube-system",
+        "name": "csi-azuredisk-node-z2lwr",
+        "ready": "3/3",
+        "status": "Running",
+        "restarts": 36,
+        "age": "(8d"
+      },
+      {
+        "namespace": "kube-system",
+        "name": "csi-secrets-store-secrets-store-csi-driver-dwbbh",
+        "ready": "3/3",
+        "status": "Running",
+        "restarts": 36,
+        "age": "(241d"
+      },
+      {
+        "namespace": "kube-system",
+        "name": "aks-secrets-store-provider-azure-t8htv",
+        "ready": "1/1",
+        "status": "Running",
+        "restarts": 34,
+        "age": "(58m"
+      },
+      {
+        "namespace": "kube-system",
+        "name": "csi-azuredisk-node-ckp52",
+        "ready": "3/3",
+        "status": "Running",
+        "restarts": 34,
+        "age": "(6d3h"
+      },
+      {
+        "namespace": "kube-system",
+        "name": "csi-azuredisk-node-v49xp",
+        "ready": "3/3",
+        "status": "Running",
+        "restarts": 34,
+        "age": "(42h"
+      },
+      {
+        "namespace": "kube-system",
+        "name": "csi-azurefile-node-4k2dq",
+        "ready": "3/3",
+        "status": "Running",
+        "restarts": 34,
+        "age": "(42h"
+      },
+      {
+        "namespace": "kube-system",
+        "name": "csi-azurefile-node-rhczt",
+        "ready": "3/3",
+        "status": "Running",
+        "restarts": 34,
+        "age": "(6d3h"
+      },
+      {
+        "namespace": "kube-system",
+        "name": "csi-secrets-store-secrets-store-csi-driver-f66ls",
+        "ready": "3/3",
+        "status": "Running",
+        "restarts": 34,
+        "age": "(224d"
+      },
+      {
+        "namespace": "kube-system",
+        "name": "csi-secrets-store-secrets-store-csi-driver-ptw9f",
+        "ready": "3/3",
+        "status": "Running",
+        "restarts": 34,
+        "age": "(42h"
+      },
+      {
+        "namespace": "kube-system",
+        "name": "aks-secrets-store-csi-driver-5h4k6",
+        "ready": "3/3",
+        "status": "Running",
+        "restarts": 33,
+        "age": "(113m"
+      },
+      {
+        "namespace": "kube-system",
+        "name": "csi-azuredisk-node-67h9x",
+        "ready": "3/3",
+        "status": "Running",
+        "restarts": 33,
+        "age": "(8d"
+      },
+      {
+        "namespace": "kube-system",
+        "name": "csi-azuredisk-node-r52cc",
+        "ready": "3/3",
+        "status": "Running",
+        "restarts": 33,
+        "age": "(9d"
+      },
+      {
+        "namespace": "kube-system",
+        "name": "csi-azurefile-node-2wjx9",
+        "ready": "3/3",
+        "status": "Running",
+        "restarts": 33,
+        "age": "(9d"
+      },
+      {
+        "namespace": "kube-system",
+        "name": "csi-azurefile-node-4xqln",
+        "ready": "3/3",
+        "status": "Running",
+        "restarts": 33,
+        "age": "(8d"
+      },
+      {
+        "namespace": "kube-system",
+        "name": "aks-secrets-store-provider-azure-jhs8z",
+        "ready": "1/1",
+        "status": "Running",
+        "restarts": 32,
+        "age": "(4d3h"
+      },
+      {
+        "namespace": "kube-system",
+        "name": "ama-metrics-node-79jsd",
+        "ready": "2/2",
+        "status": "Running",
+        "restarts": 30,
+        "age": "(113m"
+      },
+      {
+        "namespace": "kube-system",
+        "name": "csi-secrets-store-secrets-store-csi-driver-cvkfl",
+        "ready": "3/3",
+        "status": "Running",
+        "restarts": 30,
+        "age": "(46h"
+      },
+      {
+        "namespace": "kube-system",
+        "name": "csi-secrets-store-secrets-store-csi-driver-m6sqg",
+        "ready": "3/3",
+        "status": "Running",
+        "restarts": 30,
+        "age": "(160d"
+      },
+      {
+        "namespace": "kube-system",
+        "name": "csi-secrets-store-secrets-store-csi-driver-zrf5p",
+        "ready": "3/3",
+        "status": "Running",
+        "restarts": 30,
+        "age": "(9d"
+      },
+      {
+        "namespace": "kube-system",
+        "name": "csi-azuredisk-node-wqxjd",
+        "ready": "3/3",
+        "status": "Running",
+        "restarts": 29,
+        "age": "(9d"
+      },
+      {
+        "namespace": "kube-system",
+        "name": "csi-azurefile-node-dk6s5",
+        "ready": "3/3",
+        "status": "Running",
+        "restarts": 29,
+        "age": "(9d"
+      },
+      {
+        "namespace": "kube-system",
+        "name": "csi-secrets-store-secrets-store-csi-driver-v9j8k",
+        "ready": "3/3",
+        "status": "Running",
+        "restarts": 29,
+        "age": "(8d"
+      },
+      {
+        "namespace": "kube-system",
+        "name": "aks-secrets-store-csi-driver-tf6gf",
+        "ready": "3/3",
+        "status": "Running",
+        "restarts": 28,
+        "age": "(62m"
+      },
+      {
+        "namespace": "kube-system",
+        "name": "azure-cns-n9drs",
+        "ready": "1/1",
+        "status": "Running",
+        "restarts": 28,
+        "age": "(58m"
+      },
+      {
+        "namespace": "kube-system",
+        "name": "cloud-node-manager-h829s",
+        "ready": "1/1",
+        "status": "Running",
+        "restarts": 28,
+        "age": "(58m"
+      },
+      {
+        "namespace": "kube-system",
+        "name": "csi-secrets-store-secrets-store-csi-driver-jrdgv",
+        "ready": "3/3",
+        "status": "Running",
+        "restarts": 28,
+        "age": "(9d"
+      },
+      {
+        "namespace": "kube-system",
+        "name": "aks-secrets-store-provider-azure-n4cms",
+        "ready": "1/1",
+        "status": "Running",
+        "restarts": 26,
+        "age": "(8d"
+      },
+      {
+        "namespace": "kube-system",
+        "name": "csi-azuredisk-node-9q62t",
+        "ready": "3/3",
+        "status": "Running",
+        "restarts": 26,
+        "age": "(9d"
+      },
+      {
+        "namespace": "kube-system",
+        "name": "csi-azurefile-node-bmtdh",
+        "ready": "3/3",
+        "status": "Running",
+        "restarts": 26,
+        "age": "(8d"
+      },
+      {
+        "namespace": "kube-system",
+        "name": "csi-secrets-store-secrets-store-csi-driver-dpb9c",
+        "ready": "3/3",
+        "status": "Running",
+        "restarts": 26,
+        "age": "(8d"
+      },
+      {
+        "namespace": "kube-system",
+        "name": "csi-azuredisk-node-ntk2c",
+        "ready": "3/3",
+        "status": "Running",
+        "restarts": 25,
+        "age": "(8d"
+      },
+      {
+        "namespace": "kube-system",
+        "name": "csi-azuredisk-node-q49pr",
+        "ready": "3/3",
+        "status": "Running",
+        "restarts": 25,
+        "age": "(46h"
+      },
+      {
+        "namespace": "kube-system",
+        "name": "csi-azurefile-node-f7vl5",
+        "ready": "3/3",
+        "status": "Running",
+        "restarts": 25,
+        "age": "(9d"
+      },
+      {
+        "namespace": "kube-system",
+        "name": "csi-secrets-store-secrets-store-csi-driver-qbwvl",
+        "ready": "3/3",
+        "status": "Running",
+        "restarts": 25,
+        "age": "(8d"
+      },
+      {
+        "namespace": "kube-system",
+        "name": "kube-proxy-flhwp",
+        "ready": "1/1",
+        "status": "Running",
+        "restarts": 25,
+        "age": "(58m"
+      },
+      {
+        "namespace": "kube-system",
+        "name": "csi-azurefile-node-46697",
+        "ready": "3/3",
+        "status": "Running",
+        "restarts": 24,
+        "age": "(8d"
+      },
+      {
+        "namespace": "kube-system",
+        "name": "csi-secrets-store-secrets-store-csi-driver-8jsk8",
+        "ready": "3/3",
+        "status": "Running",
+        "restarts": 24,
+        "age": "(8d"
+      },
+      {
+        "namespace": "kube-system",
+        "name": "csi-azuredisk-node-q8qzl",
+        "ready": "3/3",
+        "status": "Running",
+        "restarts": 23,
+        "age": "(8d"
+      },
+      {
+        "namespace": "kube-system",
+        "name": "csi-azurefile-node-ncfcx",
+        "ready": "3/3",
+        "status": "Running",
+        "restarts": 23,
+        "age": "(46h"
+      },
+      {
+        "namespace": "kube-system",
+        "name": "csi-secrets-store-secrets-store-csi-driver-c7vxp",
+        "ready": "3/3",
+        "status": "Running",
+        "restarts": 23,
+        "age": "(115m"
+      },
+      {
+        "namespace": "kube-system",
+        "name": "retina-agent-2mf8b",
+        "ready": "1/1",
+        "status": "Running",
+        "restarts": 23,
+        "age": "(58m"
+      },
+      {
+        "namespace": "kube-system",
+        "name": "aks-secrets-store-provider-azure-gpll7",
+        "ready": "1/1",
+        "status": "Running",
+        "restarts": 22,
+        "age": "(8d"
+      },
+      {
+        "namespace": "kube-system",
+        "name": "ama-logs-mqrr8",
+        "ready": "3/3",
+        "status": "Running",
+        "restarts": 22,
+        "age": "(62m"
+      },
+      {
+        "namespace": "kube-system",
+        "name": "csi-secrets-store-secrets-store-csi-driver-85dbf",
+        "ready": "3/3",
+        "status": "Running",
+        "restarts": 22,
+        "age": "(69d"
+      },
+      {
+        "namespace": "kube-system",
+        "name": "csi-secrets-store-secrets-store-csi-driver-8dxdb",
+        "ready": "3/3",
+        "status": "Running",
+        "restarts": 22,
+        "age": "(14d"
+      },
+      {
+        "namespace": "kube-system",
+        "name": "csi-secrets-store-secrets-store-csi-driver-c8696",
+        "ready": "3/3",
+        "status": "Running",
+        "restarts": 22,
+        "age": "(22d"
+      },
+      {
+        "namespace": "kube-system",
+        "name": "csi-secrets-store-secrets-store-csi-driver-n99rw",
+        "ready": "3/3",
+        "status": "Running",
+        "restarts": 22,
+        "age": "(224d"
+      },
+      {
+        "namespace": "kube-system",
+        "name": "aks-secrets-store-csi-driver-ml9c9",
+        "ready": "3/3",
+        "status": "Running",
+        "restarts": 21,
+        "age": "(4d3h"
+      },
+      {
+        "namespace": "kube-system",
+        "name": "aks-secrets-store-provider-azure-thqch",
+        "ready": "1/1",
+        "status": "Running",
+        "restarts": 21,
+        "age": "(5d21h"
+      },
+      {
+        "namespace": "kube-system",
+        "name": "ama-logs-5mpkx",
+        "ready": "3/3",
+        "status": "Running",
+        "restarts": 21,
+        "age": "(113m"
+      },
+      {
+        "namespace": "kube-system",
+        "name": "aks-secrets-store-csi-driver-x5rhx",
+        "ready": "3/3",
+        "status": "Running",
+        "restarts": 20,
+        "age": "(46h"
+      },
+      {
+        "namespace": "kube-system",
+        "name": "aks-secrets-store-provider-azure-z5wwb",
+        "ready": "1/1",
+        "status": "Running",
+        "restarts": 20,
+        "age": "(9d"
+      },
+      {
+        "namespace": "kube-system",
+        "name": "csi-azuredisk-node-2fvsc",
+        "ready": "3/3",
+        "status": "Running",
+        "restarts": 20,
+        "age": "(14d"
+      },
+      {
+        "namespace": "kube-system",
+        "name": "csi-azuredisk-node-clzjb",
+        "ready": "3/3",
+        "status": "Running",
+        "restarts": 20,
+        "age": "(62m"
+      },
+      {
+        "namespace": "kube-system",
+        "name": "csi-azuredisk-node-r5cjm",
+        "ready": "3/3",
+        "status": "Running",
+        "restarts": 20,
+        "age": "(114m"
+      },
+      {
+        "namespace": "kube-system",
+        "name": "csi-azurefile-node-bqqsf",
+        "ready": "3/3",
+        "status": "Running",
+        "restarts": 20,
+        "age": "(114m"
+      },
+      {
+        "namespace": "kube-system",
+        "name": "csi-azurefile-node-kln7x",
+        "ready": "3/3",
+        "status": "Running",
+        "restarts": 20,
+        "age": "(14d"
+      },
+      {
+        "namespace": "kube-system",
+        "name": "csi-secrets-store-secrets-store-csi-driver-6vdlc",
+        "ready": "3/3",
+        "status": "Running",
+        "restarts": 20,
+        "age": "(221d"
+      },
+      {
+        "namespace": "korenet",
+        "name": "sn-core-omegaprime-6c5f9bbfc8-bg7x4",
+        "ready": "0/1",
+        "status": "CrashLoopBackOff",
+        "restarts": 7,
+        "age": "(4m8s"
+      },
+      {
+        "namespace": "korenet",
+        "name": "sn-core-omegaprime-6c5f9bbfc8-kp4zw",
+        "ready": "0/1",
+        "status": "CrashLoopBackOff",
+        "restarts": 7,
+        "age": "(3m58s"
+      },
+      {
+        "namespace": "korenet",
+        "name": "sn-core-omegaprime-6c5f9bbfc8-mv5hk",
+        "ready": "0/1",
+        "status": "CrashLoopBackOff",
+        "restarts": 7,
+        "age": "(4m35s"
+      },
+      {
+        "namespace": "default",
+        "name": "sentinel-web-api-5df966d446-xmx54",
+        "ready": "0/1",
+        "status": "Running",
+        "restarts": 2,
+        "age": "(71s"
+      },
+      {
+        "namespace": "default",
+        "name": "crm-crypto-reconciliation-29947270-8l2jt",
+        "ready": "0/1",
+        "status": "Completed",
+        "restarts": 1,
+        "age": "36m"
+      },
+      {
+        "namespace": "default",
+        "name": "crm-crypto-reconciliation-29947280-25rms",
+        "ready": "0/1",
+        "status": "Completed",
+        "restarts": 1,
+        "age": "26m"
+      },
+      {
+        "namespace": "default",
+        "name": "crm-crypto-reconciliation-29947300-mg5dj",
+        "ready": "0/1",
+        "status": "Completed",
+        "restarts": 1,
+        "age": "6m3s"
+      },
+      {
+        "namespace": "korenet",
+        "name": "lick-autofix-29944155-cbt75",
+        "ready": "0/1",
+        "status": "Completed",
+        "restarts": 1,
+        "age": "2d4h"
+      },
+      {
+        "namespace": "korenet",
+        "name": "tls-cert-sync-29946960-c4hzd",
+        "ready": "0/1",
+        "status": "Completed",
+        "restarts": 1,
+        "age": "5h46m"
+      },
+      {
+        "namespace": "default",
+        "name": "audit-discovery-probe",
+        "ready": "0/1",
+        "status": "Completed",
+        "restarts": 0,
+        "age": "140d"
+      },
+      {
+        "namespace": "default",
+        "name": "broker-bridge-sync-29947304-2vw5t",
+        "ready": "0/1",
+        "status": "Completed",
+        "restarts": 0,
+        "age": "2m3s"
+      },
+      {
+        "namespace": "default",
+        "name": "broker-bridge-sync-29947306-5dvxk",
+        "ready": "0/1",
+        "status": "Completed",
+        "restarts": 0,
+        "age": "3s"
+      },
+      {
+        "namespace": "default",
+        "name": "cqo-blockchain-bridges-29879980-rq7qs",
+        "ready": "0/1",
+        "status": "Completed",
+        "restarts": 0,
+        "age": "46d"
+      },
+      {
+        "namespace": "default",
+        "name": "cqo-dashboard-sync-29879985-bpzp4",
+        "ready": "0/1",
+        "status": "Completed",
+        "restarts": 0,
+        "age": "46d"
+      },
+      {
+        "namespace": "default",
+        "name": "cqo-genesis-monitor-29879985-qvl5f",
+        "ready": "0/1",
+        "status": "Completed",
+        "restarts": 0,
+        "age": "46d"
+      },
+      {
+        "namespace": "default",
+        "name": "cqo-genesis-phase4-29879640-vbhfh",
+        "ready": "0/1",
+        "status": "Completed",
+        "restarts": 0,
+        "age": "46d"
+      },
+      {
+        "namespace": "default",
+        "name": "cqo-genesis-phase5-29879640-7rh98",
+        "ready": "0/1",
+        "status": "Completed",
+        "restarts": 0,
+        "age": "46d"
+      },
+      {
+        "namespace": "default",
+        "name": "cqo-health-aggregation-29879988-pzsnx",
+        "ready": "0/1",
+        "status": "Completed",
+        "restarts": 0,
+        "age": "46d"
+      },
+      {
+        "namespace": "default",
+        "name": "cqo-military-commands-29879760-v4xj5",
+        "ready": "0/1",
+        "status": "Completed",
+        "restarts": 0,
+        "age": "46d"
+      },
+      {
+        "namespace": "default",
+        "name": "cqo-military-health-29879990-6nd7h",
+        "ready": "0/1",
+        "status": "Completed",
+        "restarts": 0,
+        "age": "46d"
+      },
+      {
+        "namespace": "default",
+        "name": "cqo-module-integration-29879990-sd8x8",
+        "ready": "0/1",
+        "status": "Completed",
+        "restarts": 0,
+        "age": "46d"
+      },
+      {
+        "namespace": "default",
+        "name": "cqo-priority-status-29879990-67bv8",
+        "ready": "0/1",
+        "status": "Completed",
+        "restarts": 0,
+        "age": "46d"
+      },
+      {
+        "namespace": "default",
+        "name": "cqo-proof-pack-emission-29879760-h6jdt",
+        "ready": "0/1",
+        "status": "Completed",
+        "restarts": 0,
+        "age": "46d"
+      },
+      {
+        "namespace": "default",
+        "name": "dr-readiness-snapshot-29947277-n6tf5",
+        "ready": "0/1",
+        "status": "Completed",
+        "restarts": 0,
+        "age": "29m"
+      },
+      {
+        "namespace": "default",
+        "name": "el-probe12",
+        "ready": "0/1",
+        "status": "Completed",
+        "restarts": 0,
+        "age": "58d"
+      },
+      {
+        "namespace": "default",
+        "name": "intel-metrics-snapshot-producer-29947260-4dgwb",
+        "ready": "0/1",
+        "status": "Completed",
+        "restarts": 0,
+        "age": "46m"
+      },
+      {
+        "namespace": "default",
+        "name": "intel-metrics-snapshot-producer-29947275-4rk8j",
+        "ready": "0/1",
+        "status": "Completed",
+        "restarts": 0,
+        "age": "31m"
+      },
+      {
+        "namespace": "default",
+        "name": "intel-metrics-snapshot-producer-29947290-7wjpp",
+        "ready": "0/1",
+        "status": "Completed",
+        "restarts": 0,
+        "age": "16m"
+      },
+      {
+        "namespace": "default",
+        "name": "intel-snapshot-publisher-29947275-dh98j",
+        "ready": "0/1",
+        "status": "Completed",
+        "restarts": 0,
+        "age": "31m"
+      },
+      {
+        "namespace": "default",
+        "name": "intel-snapshot-publisher-29947290-zqfch",
+        "ready": "0/1",
+        "status": "Completed",
+        "restarts": 0,
+        "age": "16m"
+      },
+      {
+        "namespace": "default",
+        "name": "intel-snapshot-publisher-29947305-wvxpf",
+        "ready": "0/1",
+        "status": "Completed",
+        "restarts": 0,
+        "age": "63s"
+      },
+      {
+        "namespace": "default",
+        "name": "korenet-credit-reconciler-29947300-hh64p",
+        "ready": "0/1",
+        "status": "Completed",
+        "restarts": 0,
+        "age": "6m3s"
+      },
+      {
+        "namespace": "default",
+        "name": "korenet-credit-settlement-29947305-869vr",
+        "ready": "0/1",
+        "status": "Completed",
+        "restarts": 0,
+        "age": "63s"
+      },
+      {
+        "namespace": "default",
+        "name": "korenet-ledger-monitor-29947300-rx9sv",
+        "ready": "0/1",
+        "status": "Completed",
+        "restarts": 0,
+        "age": "6m5s"
+      },
+      {
+        "namespace": "default",
+        "name": "korenet-lick-autofix-29944170-m86zn",
+        "ready": "0/1",
+        "status": "Completed",
+        "restarts": 0,
+        "age": "2d4h"
+      },
+      {
+        "namespace": "default",
+        "name": "legq",
+        "ready": "0/1",
+        "status": "Completed",
+        "restarts": 0,
+        "age": "18d"
+      },
+      {
+        "namespace": "default",
+        "name": "lick-key-sync-29947300-tq2f5",
+        "ready": "0/1",
+        "status": "Completed",
+        "restarts": 0,
+        "age": "6m5s"
+      },
+      {
+        "namespace": "default",
+        "name": "omega-evolution-29946247-2xdlh",
+        "ready": "0/1",
+        "status": "Completed",
+        "restarts": 0,
+        "age": "17h"
+      },
+      {
+        "namespace": "default",
+        "name": "omegafinal-pg-readonly",
+        "ready": "0/1",
+        "status": "Completed",
+        "restarts": 0,
+        "age": "65d"
+      },
+      {
+        "namespace": "default",
+        "name": "payment-confirmation-ledger-bridge-849c7fddb4-hd4h9",
+        "ready": "0/1",
+        "status": "Running",
+        "restarts": 0,
+        "age": "34h"
+      },
+      {
+        "namespace": "default",
+        "name": "pgici2",
+        "ready": "0/1",
+        "status": "Completed",
+        "restarts": 0,
+        "age": "69d"
+      },
+      {
+        "namespace": "default",
+        "name": "pgsa4",
+        "ready": "0/1",
+        "status": "Completed",
+        "restarts": 0,
+        "age": "55d"
+      },
+      {
+        "namespace": "default",
+        "name": "prime-sqltest",
+        "ready": "0/1",
+        "status": "Completed",
+        "restarts": 0,
+        "age": "24d"
+      },
+      {
+        "namespace": "default",
+        "name": "probe-sb",
+        "ready": "0/1",
+        "status": "Completed",
+        "restarts": 0,
+        "age": "63d"
+      },
+      {
+        "namespace": "default",
+        "name": "probe-sent",
+        "ready": "0/1",
+        "status": "Completed",
+        "restarts": 0,
+        "age": "63d"
+      },
+      {
+        "namespace": "default",
+        "name": "probe3",
+        "ready": "0/1",
+        "status": "Completed",
+        "restarts": 0,
+        "age": "54d"
+      },
+      {
+        "namespace": "default",
+        "name": "sb-publish-cascade-aad3-g79qk",
+        "ready": "0/1",
+        "status": "Completed",
+        "restarts": 0,
+        "age": "39d"
+      },
+      {
+        "namespace": "default",
+        "name": "sqlfix-py",
+        "ready": "0/1",
+        "status": "Completed",
+        "restarts": 0,
+        "age": "37d"
+      },
+      {
+        "namespace": "default",
+        "name": "umbrella-snapshotter-29934100-p5mxw",
+        "ready": "0/1",
+        "status": "Completed",
+        "restarts": 0,
+        "age": "9d"
+      },
+      {
+        "namespace": "default",
+        "name": "umbrella-snapshotter-29934105-xr8kf",
+        "ready": "0/1",
+        "status": "Completed",
+        "restarts": 0,
+        "age": "9d"
+      },
+      {
+        "namespace": "default",
+        "name": "umbrella-snapshotter-29934110-gb6t8",
+        "ready": "0/1",
+        "status": "Completed",
+        "restarts": 0,
+        "age": "9d"
+      },
+      {
+        "namespace": "default",
+        "name": "vault-audit2",
+        "ready": "0/1",
+        "status": "Completed",
+        "restarts": 0,
+        "age": "14d"
+      },
+      {
+        "namespace": "kip-system",
+        "name": "lick-cert-renewal-29943480-h8thc",
+        "ready": "0/1",
+        "status": "Completed",
+        "restarts": 0,
+        "age": "2d15h"
+      },
+      {
+        "namespace": "kip-system",
+        "name": "lick-cert-renewal-29944920-v2tl9",
+        "ready": "0/1",
+        "status": "Completed",
+        "restarts": 0,
+        "age": "39h"
+      },
+      {
+        "namespace": "kip-system",
+        "name": "lick-cert-renewal-29946360-n52jz",
+        "ready": "0/1",
+        "status": "Completed",
+        "restarts": 0,
+        "age": "15h"
+      },
+      {
+        "namespace": "korechain-mainnet",
+        "name": "estate-audit-2",
+        "ready": "0/1",
+        "status": "Completed",
+        "restarts": 0,
+        "age": "50d"
+      },
+      {
+        "namespace": "korechain-mainnet",
+        "name": "estate-audit-3",
+        "ready": "0/1",
+        "status": "Completed",
+        "restarts": 0,
+        "age": "50d"
+      },
+      {
+        "namespace": "korechain-mainnet",
+        "name": "find-deploy",
+        "ready": "0/1",
+        "status": "Completed",
+        "restarts": 0,
+        "age": "50d"
+      },
+      {
+        "namespace": "korechain-mainnet",
+        "name": "kc-probe2",
+        "ready": "0/1",
+        "status": "Completed",
+        "restarts": 0,
+        "age": "58d"
+      },
+      {
+        "namespace": "korechain-mainnet",
+        "name": "monetary-verify-v2",
+        "ready": "0/1",
+        "status": "Completed",
+        "restarts": 0,
+        "age": "51d"
+      },
+      {
+        "namespace": "korechain-mainnet",
+        "name": "probe-estate2",
+        "ready": "0/1",
+        "status": "Completed",
+        "restarts": 0,
+        "age": "51d"
+      },
+      {
+        "namespace": "korenet",
+        "name": "bank-ledger-puller-29947170-ddw7j",
+        "ready": "0/1",
+        "status": "Completed",
+        "restarts": 0,
+        "age": "136m"
+      },
+      {
+        "namespace": "korenet",
+        "name": "bank-ledger-puller-29947230-7wszn",
+        "ready": "0/1",
+        "status": "Completed",
+        "restarts": 0,
+        "age": "76m"
+      },
+      {
+        "namespace": "korenet",
+        "name": "bank-ledger-puller-29947290-pf2zl",
+        "ready": "0/1",
+        "status": "Completed",
+        "restarts": 0,
+        "age": "16m"
+      },
+      {
+        "namespace": "korenet",
+        "name": "bank-ledger-puller-fin-6a84703cd6-hq5cg",
+        "ready": "0/1",
+        "status": "Completed",
+        "restarts": 0,
+        "age": "23m"
+      },
+      {
+        "namespace": "korenet",
+        "name": "banking-module-65f5686fff-ckkp5",
+        "ready": "0/1",
+        "status": "ImagePullBackOff",
+        "restarts": 0,
+        "age": "36h"
+      },
+      {
+        "namespace": "korenet",
+        "name": "bryan-module-68bf7c5f88-gkrjc",
+        "ready": "0/1",
+        "status": "ImagePullBackOff",
+        "restarts": 0,
+        "age": "36h"
+      },
+      {
+        "namespace": "korenet",
+        "name": "citi2",
+        "ready": "0/1",
+        "status": "Completed",
+        "restarts": 0,
+        "age": "58d"
+      },
+      {
+        "namespace": "korenet",
+        "name": "citi3",
+        "ready": "0/1",
+        "status": "Completed",
+        "restarts": 0,
+        "age": "58d"
+      },
+      {
+        "namespace": "korenet",
+        "name": "cqo-blockchain-bridges-29947280-dv7px",
+        "ready": "0/1",
+        "status": "Completed",
+        "restarts": 0,
+        "age": "26m"
+      },
+      {
+        "namespace": "korenet",
+        "name": "cqo-blockchain-bridges-29947290-dc8dd",
+        "ready": "0/1",
+        "status": "Completed",
+        "restarts": 0,
+        "age": "16m"
+      },
+      {
+        "namespace": "korenet",
+        "name": "cqo-blockchain-bridges-29947300-ldgxc",
+        "ready": "0/1",
+        "status": "Completed",
+        "restarts": 0,
+        "age": "6m9s"
+      },
+      {
+        "namespace": "korenet",
+        "name": "cqo-compliance-orchestration-29947275-mhk5p",
+        "ready": "0/1",
+        "status": "Completed",
+        "restarts": 0,
+        "age": "31m"
+      },
+      {
+        "namespace": "korenet",
+        "name": "cqo-compliance-orchestration-29947290-7crff",
+        "ready": "0/1",
+        "status": "Completed",
+        "restarts": 0,
+        "age": "16m"
+      },
+      {
+        "namespace": "korenet",
+        "name": "cqo-compliance-orchestration-29947305-4jwnr",
+        "ready": "0/1",
+        "status": "Completed",
+        "restarts": 0,
+        "age": "69s"
+      },
+      {
+        "namespace": "korenet",
+        "name": "cqo-cross-integration-sync-29947280-c8pnn",
+        "ready": "0/1",
+        "status": "Completed",
+        "restarts": 0,
+        "age": "26m"
+      },
+      {
+        "namespace": "korenet",
+        "name": "cqo-cross-integration-sync-29947290-l5gf9",
+        "ready": "0/1",
+        "status": "Completed",
+        "restarts": 0,
+        "age": "16m"
+      },
+      {
+        "namespace": "korenet",
+        "name": "cqo-cross-integration-sync-29947300-z7554",
+        "ready": "0/1",
+        "status": "Completed",
+        "restarts": 0,
+        "age": "6m9s"
+      },
+      {
+        "namespace": "korenet",
+        "name": "cqo-dashboard-sync-29947295-gj24c",
+        "ready": "0/1",
+        "status": "Completed",
+        "restarts": 0,
+        "age": "11m"
+      },
+      {
+        "namespace": "korenet",
+        "name": "cqo-dashboard-sync-29947300-7lt4l",
+        "ready": "0/1",
+        "status": "Completed",
+        "restarts": 0,
+        "age": "6m9s"
+      },
+      {
+        "namespace": "korenet",
+        "name": "cqo-dashboard-sync-29947305-xd24s",
+        "ready": "0/1",
+        "status": "Completed",
+        "restarts": 0,
+        "age": "69s"
+      },
+      {
+        "namespace": "korenet",
+        "name": "cqo-genesis-monitor-29947295-kgprj",
+        "ready": "0/1",
+        "status": "Completed",
+        "restarts": 0,
+        "age": "11m"
+      },
+      {
+        "namespace": "korenet",
+        "name": "cqo-genesis-monitor-29947300-z5cw4",
+        "ready": "0/1",
+        "status": "Completed",
+        "restarts": 0,
+        "age": "6m9s"
+      },
+      {
+        "namespace": "korenet",
+        "name": "cqo-genesis-monitor-29947305-2hsd6",
+        "ready": "0/1",
+        "status": "Completed",
+        "restarts": 0,
+        "age": "69s"
+      },
+      {
+        "namespace": "korenet",
+        "name": "cqo-genesis-phase4-29946240-cxk9p",
+        "ready": "0/1",
+        "status": "Completed",
+        "restarts": 0,
+        "age": "17h"
+      },
+      {
+        "namespace": "korenet",
+        "name": "cqo-genesis-phase4-29946600-pktqm",
+        "ready": "0/1",
+        "status": "Completed",
+        "restarts": 0,
+        "age": "11h"
+      },
+      {
+        "namespace": "korenet",
+        "name": "cqo-genesis-phase4-29946960-shfhr",
+        "ready": "0/1",
+        "status": "Completed",
+        "restarts": 0,
+        "age": "5h46m"
+      },
+      {
+        "namespace": "korenet",
+        "name": "cqo-genesis-phase5-29946240-kblmp",
+        "ready": "0/1",
+        "status": "Completed",
+        "restarts": 0,
+        "age": "17h"
+      },
+      {
+        "namespace": "korenet",
+        "name": "cqo-genesis-phase5-29946600-ngjs7",
+        "ready": "0/1",
+        "status": "Completed",
+        "restarts": 0,
+        "age": "11h"
+      },
+      {
+        "namespace": "korenet",
+        "name": "cqo-genesis-phase5-29946960-czlp8",
+        "ready": "0/1",
+        "status": "Completed",
+        "restarts": 0,
+        "age": "5h46m"
+      },
+      {
+        "namespace": "korenet",
+        "name": "cqo-health-aggregation-29947296-sr5hm",
+        "ready": "0/1",
+        "status": "Completed",
+        "restarts": 0,
+        "age": "10m"
+      },
+      {
+        "namespace": "korenet",
+        "name": "cqo-health-aggregation-29947298-nlwxc",
+        "ready": "0/1",
+        "status": "Completed",
+        "restarts": 0,
+        "age": "8m9s"
+      }
+    ]
+  }
+}

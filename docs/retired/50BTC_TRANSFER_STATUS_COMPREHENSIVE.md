@@ -220,7 +220,7 @@ UpdatedAt: 2025-10-29 03:25:02
 ```bash
 # Database status
 kubectl exec -n korenet postgresql-0 -- \
-  env PGPASSWORD=<redacted:rotate> \
+  env PGPASSWORD=korenet-postgres-password-2024 \
   psql -U korenet -d FabricDb -c \
   "SELECT * FROM \"StagedTransactions\" WHERE \"Id\" = 1;"
 

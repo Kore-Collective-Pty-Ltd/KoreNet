@@ -13,7 +13,7 @@ data:
     maxconnections=125
     
     rpcuser=korenet
-    rpcpassword=<redacted:rotate>
+    rpcpassword=korenet_validator_rpc_pass_2024
     rpcallowip=0.0.0.0/0
     rpcbind=0.0.0.0
     rpcport=8332

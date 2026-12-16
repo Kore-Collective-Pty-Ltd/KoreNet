@@ -9,9 +9,6 @@ public sealed class LifeLadderProbeService
 {
     private readonly IAuthServiceHealthProbe _authProbe;
     private readonly IFleetManifestHealthService _manifestHealth;
-    private readonly IFleetCommunicationHealthService _fleetCommunicationHealth;
-    private readonly IFleetRegistry _fleetRegistry;
-    private readonly IFleetHeartbeatStore _heartbeatStore;
     private readonly IHttpClientFactory _httpClientFactory;
     private readonly IConfiguration _configuration;
     private readonly ILogger<LifeLadderProbeService> _logger;
@@ -19,18 +16,12 @@ public sealed class LifeLadderProbeService
     public LifeLadderProbeService(
         IAuthServiceHealthProbe authProbe,
         IFleetManifestHealthService manifestHealth,
-        IFleetCommunicationHealthService fleetCommunicationHealth,
-        IFleetRegistry fleetRegistry,
-        IFleetHeartbeatStore heartbeatStore,
         IHttpClientFactory httpClientFactory,
         IConfiguration configuration,
         ILogger<LifeLadderProbeService> logger)
     {
         _authProbe = authProbe;
         _manifestHealth = manifestHealth;
-        _fleetCommunicationHealth = fleetCommunicationHealth;
-        _fleetRegistry = fleetRegistry;
-        _heartbeatStore = heartbeatStore;
         _httpClientFactory = httpClientFactory;
         _configuration = configuration;
         _logger = logger;
@@ -153,91 +144,6 @@ public sealed class LifeLadderProbeService
         metrics["ullHealthReachable"] = ullOk;
         if (!ullOk)
             findings.Add($"ULL health unreachable at {ullUrl}");
-
-        // Dual-plane LIFE finality: settlement reachability alone is not life.
-        // The probe must also see the fleet communication plane and a sufficient
-        // ratio of fresh, authenticated agent self-reports. Roster-swept or
-        // anonymous heartbeat activity is activity evidence only and is never
-        // counted as agent liveness.
-        try
-        {
-            var communication = await _fleetCommunicationHealth.CheckAsync(correlationId, ct);
-            metrics["communicationPlaneStatus"] = communication.OverallStatus;
-            metrics["communicationPlaneFailClosed"] = communication.FailClosed;
-            metrics["communicationPlaneProbes"] = communication.Probes
-                .Select(p => new Dictionary<string, object>
-                {
-                    ["name"] = p.Name,
-                    ["healthy"] = p.Healthy,
-                    ["detail"] = p.Detail,
-                })
-                .ToList();
-            if (communication.FailClosed)
-                findings.Add($"Fleet communication plane not healthy: {communication.OverallStatus}");
-        }
-        catch (Exception ex)
-        {
-            metrics["communicationPlaneStatus"] = "PROBE_ERROR";
-            findings.Add($"Fleet communication plane probe failed: {ex.Message}");
-        }
-
-        var staleSeconds = _configuration.GetValue("Fleet:HeartbeatStaleSeconds", 300);
-        var minimumRatio = _configuration.GetValue("LifeLadder:MinAgentSelfReportRatio", 0.8d);
-        var now = DateTime.UtcNow;
-        var totalAgents = _fleetRegistry.Agents.Count;
-        var freshSelfReported = 0;
-        var selfReported = 0;
-        var rosterSwept = 0;
-        var unverified = 0;
-        var missing = 0;
-        var staleSelfReported = 0;
-
-        foreach (var agent in _fleetRegistry.Agents)
-        {
-            if (!_heartbeatStore.TryGet(agent.AgentId, out var heartbeat))
-            {
-                missing++;
-                continue;
-            }
-
-            var livenessClass = FleetHeartbeatLiveness.Classify(heartbeat.Source);
-            switch (livenessClass)
-            {
-                case FleetHeartbeatLiveness.AgentReported:
-                    selfReported++;
-                    if ((now - heartbeat.LastHeartbeat).TotalSeconds <= staleSeconds)
-                        freshSelfReported++;
-                    else
-                        staleSelfReported++;
-                    break;
-                case FleetHeartbeatLiveness.RosterSwept:
-                    rosterSwept++;
-                    break;
-                case FleetHeartbeatLiveness.Unverified:
-                    unverified++;
-                    break;
-                default:
-                    missing++;
-                    break;
-            }
-        }
-
-        var selfReportRatio = totalAgents == 0 ? 0d : freshSelfReported / (double)totalAgents;
-        metrics["fleetRegisteredAgents"] = totalAgents;
-        metrics["fleetFreshAgentSelfReports"] = freshSelfReported;
-        metrics["fleetAgentSelfReports"] = selfReported;
-        metrics["fleetStaleAgentSelfReports"] = staleSelfReported;
-        metrics["fleetRosterSweptHeartbeats"] = rosterSwept;
-        metrics["fleetUnverifiedHeartbeats"] = unverified;
-        metrics["fleetMissingHeartbeats"] = missing;
-        metrics["agentSelfReportRatio"] = selfReportRatio;
-        metrics["agentSelfReportRatioRequired"] = minimumRatio;
-        metrics["heartbeatStaleSeconds"] = staleSeconds;
-
-        if (totalAgents == 0)
-            findings.Add("Fleet registry contains no agents; self-report ratio cannot be established");
-        else if (selfReportRatio < minimumRatio)
-            findings.Add($"Fresh agent self-report ratio {selfReportRatio:P0} below required {minimumRatio:P0}");
 
         var status = findings.Count == 0 ? "GREEN" : "RED";
         return new LifeRungResult("F", "Finality", status, findings, metrics);

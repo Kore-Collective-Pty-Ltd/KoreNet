@@ -83,6 +83,12 @@ from bank_agent import app as app_module  # noqa: E402
 from bank_agent import config  # noqa: E402
 from bank_agent import pairing  # noqa: E402
 
+# The temporary FastAPI stubs above are only needed while importing the
+# service modules. Remove them from sys.modules immediately afterwards so
+# other tests in a combined pytest process resolve the real fastapi package.
+sys.modules.pop("fastapi", None)
+sys.modules.pop("fastapi.responses", None)
+
 
 def _trusted_guard():
     """A PairingGuard holding an active manifest — provenance trusted."""

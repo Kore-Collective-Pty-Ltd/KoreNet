@@ -156,7 +156,8 @@ class Settings:
     # from Key Vault; never hardcoded. When unset, the DB path is simply skipped.
     pg_connection_string: str = field(
         default_factory=lambda: (
-            os.getenv("SQL_CONNECTION_STRING")
+            os.getenv("KORENET_SQL_CONNECTION_STRING_ODBC")
+            or os.getenv("SQL_CONNECTION_STRING")
             or os.getenv("KORENET_SQL_CONNECTION_STRING")
             or ""
         ).strip()
@@ -179,6 +180,15 @@ class Settings:
     # ---- Service Bus (inbound requests + outbound events) ---------------
     service_bus_fqdn: Optional[str] = field(
         default_factory=lambda: (os.getenv("SERVICE_BUS_NAMESPACE_FQDN") or "").strip()
+        or None
+    )
+    service_bus_connection_string: Optional[str] = field(
+        default_factory=lambda: (
+            os.getenv("SERVICEBUS_CONNECTION_STRING")
+            or os.getenv("SERVICE_BUS_CONNECTION_STRING")
+            or os.getenv("AZURE_SERVICEBUS_CONNECTION_STRING")
+            or ""
+        ).strip()
         or None
     )
     # The inbound Service Bus consumer only starts when explicitly enabled AND a

@@ -1,0 +1,16 @@
+bankCode: RBA
+bankName: Reserve Bank of Australia
+swiftCode: RSBKAU2S
+institutionClass: CENTRAL_BANK
+jurisdiction:
+  country: AU
+  regulator: RBA
+  region: APAC
+  timezone: Australia/Sydney
+  complianceFrameworks:
+  - FATF
+  - Basel III
+ledgerModel:
+  type: FULL_RESERVE
+generatedBy: world-convergence-generator 2026-12-11
+evidenceNote: Registry-level institution record. No bank-side confirmation evidenced.

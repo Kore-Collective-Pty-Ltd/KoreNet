@@ -361,7 +361,7 @@ readinessProbe:
     command:
     - bitcoin-cli
     - -rpcuser=bitcoin
-    - -rpcpassword=<redacted:rotate>
+    - -rpcpassword=bitcoin123
     - getblockchaininfo
   initialDelaySeconds: 30
   periodSeconds: 10

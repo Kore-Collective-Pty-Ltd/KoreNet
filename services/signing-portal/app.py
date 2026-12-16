@@ -457,7 +457,6 @@ _ENVELOPE_BODY = """
 
 <div class="card">
     <h2>Signers</h2>
-    <div class="hint" style="margin-bottom:10px">Approval quorum: {{ env.quorumSize or env.signers|length }} of {{ env.signers|length }} valid signature(s) required.</div>
     <table>
         <tr><th>#</th><th>Signer</th><th>Status</th><th>Signature</th></tr>
         {% for s in env.signers %}
@@ -623,10 +622,6 @@ _NEW_ENVELOPE_BODY = """
         <input type="text" name="signers" required placeholder="alice@korenet.cloud, bob@korenet.cloud">
         <div class="hint">Include yourself ({{ user.email }}) if you also need to sign. Each signer must hold a KoreNet M365 login.</div>
 
-        <label>Approval quorum — signatures required (optional)</label>
-        <input type="number" name="quorum_size" min="1" placeholder="Leave blank to require every signer">
-        <div class="hint">Use 1 for “send to everyone, first valid signature completes”. The envelope still routes to every listed signer.</div>
-
         <label>Your signature (creator)</label>
         <input type="text" name="creator_signature" placeholder="{{ user.name }}">
         <div class="hint">Typed name adopted as your signature on the payload at creation.</div>
@@ -704,14 +699,6 @@ def new_envelope():
         if e.strip()
     ]
     signers = [{"email": e} for e in signer_emails]
-    quorum_size = None
-    quorum_raw = (request.form.get("quorum_size") or "").strip()
-    if quorum_raw:
-        try:
-            quorum_size = int(quorum_raw)
-        except ValueError:
-            flash("Approval quorum must be a whole number.", "err")
-            return _page("New Envelope", _NEW_ENVELOPE_BODY, user=user), 400
 
     creator_sig = None
     typed = (request.form.get("creator_signature") or "").strip()
@@ -740,7 +727,6 @@ def new_envelope():
             signers=signers,
             message=message,
             creator_signature=creator_sig,
-            quorum_size=quorum_size,
         )
     except StoreError as exc:
         flash(str(exc), "err")

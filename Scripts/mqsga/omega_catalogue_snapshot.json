@@ -905,5 +905,227 @@
    "OMEGA-04",
    "OMEGA-A16"
   ]
+ },
+ {
+  "id": "OMEGA-A18",
+  "name": "OmegaFederation",
+  "tier": "Advanced",
+  "scope": "Governed node, institution and agent federation routing with financial-execution boundaries",
+  "implemented_by": "kore-engineering",
+  "discovered": [
+   "config/supernodes/supernode-registry.v1.yaml",
+   "config/federation"
+  ],
+  "deps": [
+   "OMEGA-10",
+   "OMEGAORCHESTRATION"
+  ]
+ },
+ {
+  "id": "OMEGA-A19",
+  "name": "OmegaMemory",
+  "tier": "Advanced",
+  "scope": "Provenance-preserving federated knowledge and memory fabric with access-aware retrieval and deletion control",
+  "implemented_by": "kore-engineering",
+  "discovered": [
+   "services/mcp-vectormesh",
+   "integrations/chatgpt/korenet-sovereign-intelligence"
+  ],
+  "deps": [
+   "OMEGAINTELLIGENCE",
+   "OMEGA-17"
+  ]
+ },
+ {
+  "id": "OMEGA-A20",
+  "name": "OmegaCommand",
+  "tier": "Advanced",
+  "scope": "Unified command-center operational synthesis, actionable incident panels and lights-on readiness",
+  "implemented_by": "kore-engineering",
+  "discovered": [
+   "services/sentinel-omniview",
+   "Scripts/build_supernode_command_center.py"
+  ],
+  "deps": [
+   "OMEGA-13",
+   "OMEGA-37"
+  ]
+ },
+ {
+  "id": "OMEGA-A21",
+  "name": "OmegaTopology",
+  "tier": "Advanced",
+  "scope": "Deterministic federation trunks, topology validation, signal fan-out and forbidden-edge enforcement",
+  "implemented_by": "kore-engineering",
+  "discovered": [
+   "KoreMesh.Module",
+   "KoreNet.Topology",
+   "config/fleet/quantum-sovereign-mesh-topology.option3.yaml"
+  ],
+  "deps": [
+   "OMEGA-10",
+   "OMEGA-21"
+  ]
+ },
+ {
+  "id": "OMEGA-A22",
+  "name": "OmegaEnterprise",
+  "tier": "Advanced",
+  "scope": "Enterprise module orchestration and cross-integration readiness with tested, monitored evidence",
+  "implemented_by": "kore-engineering",
+  "discovered": [
+   "KoreNet.API/Services/EnterpriseOrchestrationService.cs",
+   "KoreNet.API/Controllers/EnterpriseMasterController.cs"
+  ],
+  "deps": [
+   "OMEGAORCHESTRATION",
+   "OMEGA-29"
+  ]
+ },
+ {
+  "id": "OMEGA-A23",
+  "name": "OmegaQuantum",
+  "tier": "Advanced",
+  "scope": "Post-quantum cryptography, key-distribution posture and rotation assurance",
+  "implemented_by": "kore-engineering",
+  "discovered": [
+   "KoreQuantum.Security",
+   "KoreNet.API/Services/WorldExpertService.cs"
+  ],
+  "deps": [
+   "OMEGATRUST",
+   "OMEGASECURITY"
+  ]
+ },
+ {
+  "id": "OMEGA-A24",
+  "name": "OmegaAI",
+  "tier": "Advanced",
+  "scope": "Governed AI model routing, evaluation evidence and advisory boundary enforcement",
+  "implemented_by": "kore-engineering",
+  "discovered": [
+   "KoreNet.API/Services/WorldExpertService.cs",
+   "services/kore_ai_integration"
+  ],
+  "deps": [
+   "OMEGAINTELLIGENCE",
+   "OMEGA-17"
+  ]
+ },
+ {
+  "id": "OMEGA-A25",
+  "name": "OmegaBlockchain",
+  "tier": "Advanced",
+  "scope": "Blockchain finality, bridge integrity and interoperability evidence",
+  "implemented_by": "kore-engineering",
+  "discovered": [
+   "KoreBridge.Module",
+   "KoreChain.Validators",
+   "KoreNet.API/Services/WorldExpertService.cs"
+  ],
+  "deps": [
+   "OMEGA-21",
+   "OMEGA-44"
+  ]
+ },
+ {
+  "id": "OMEGA-A26",
+  "name": "OmegaFinancialEngineering",
+  "tier": "Advanced",
+  "scope": "Financial-instrument, rail, liquidity and hedging constraint validation without execution authority",
+  "implemented_by": "kore-engineering",
+  "discovered": [
+   "Treasury.Module",
+   "FX.Module",
+   "FlashLoan.Module",
+   "KoreNet.API/Services/WorldExpertService.cs"
+  ],
+  "deps": [
+   "OMEGALIQUIDITY",
+   "OMEGASETTLEMENT"
+  ]
+ },
+ {
+  "id": "OMEGA-A27",
+  "name": "OmegaGlobalCompliance",
+  "tier": "Advanced",
+  "scope": "Jurisdictional compliance-control coverage and evidence-gap detection",
+  "implemented_by": "kore-engineering",
+  "discovered": [
+   "Compliance.Module",
+   "KoreNet.API/Services/WorldExpertService.cs"
+  ],
+  "deps": [
+   "OMEGAGOVERNANCE",
+   "OMEGASECURITY"
+  ]
+ },
+ {
+  "id": "OMEGA-A28",
+  "name": "OmegaAdvancedSecurity",
+  "tier": "Advanced",
+  "scope": "Layered security-control validation, zero-trust posture and threat-control evidence",
+  "implemented_by": "kore-engineering",
+  "discovered": [
+   "KoreGuard.Module",
+   "Sentinel.Core",
+   "KoreNet.API/Services/WorldExpertService.cs"
+  ],
+  "deps": [
+   "OMEGASECURITY",
+   "OMEGA-26"
+  ]
+ },
+ {
+  "id": "OMEGA-A29",
+  "name": "OmegaPredictiveAnalytics",
+  "tier": "Advanced",
+  "scope": "Evidence-bound predictive analytics and forecast integrity",
+  "implemented_by": "kore-engineering",
+  "discovered": [
+   "KoreNet.API/Services/WorldExpertService.cs",
+   ".github/agents/livinci-codex.agent.md"
+  ],
+  "deps": [
+   "OMEGA-43",
+   "OMEGAINTELLIGENCE"
+  ]
+ },
+ {
+  "id": "OMEGA-A30",
+  "name": "OmegaCrossChain",
+  "tier": "Advanced",
+  "scope": "Cross-chain route synthesis with proof, replay and liquidity constraints",
+  "implemented_by": "kore-engineering",
+  "discovered": [
+   "KoreBridge.Module",
+   "AtomicSwap.Module",
+   "KoreNet.API/Services/WorldExpertService.cs"
+  ],
+  "deps": [
+   "OMEGA-A25",
+   "OMEGA-23"
+  ]
+ },
+ {
+  "id": "OMEGA-A31",
+  "name": "OmegaSupreme",
+  "tier": "Advanced",
+  "scope": "Independent cross-domain synthesis and supreme readiness evaluation; never self-certifying",
+  "implemented_by": "kore-engineering",
+  "discovered": [],
+  "deps": [
+   "OMEGAASSURANCE",
+   "OMEGA-A15",
+   "OMEGA-A22",
+   "OMEGA-A23",
+   "OMEGA-A24",
+   "OMEGA-A25",
+   "OMEGA-A26",
+   "OMEGA-A27",
+   "OMEGA-A28",
+   "OMEGA-A29",
+   "OMEGA-A30"
+  ]
  }
 ]
