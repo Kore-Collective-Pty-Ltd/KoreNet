@@ -1,0 +1,17 @@
+{
+ "korechain-ceremony-owner": {
+  "kid": "https://korenet-genesis-hsm.vault.azure.net/keys/korechain-ceremony-owner/3131369953744618bd2acec9db8542f4",
+  "digest_b64": "MfcUBuw8xJrZSF+x1F5pWb6vVO3c8qXC7C1X5FUSk6w=",
+  "az_command": "az keyvault key sign --vault-name korenet-genesis-hsm --name korechain-ceremony-owner --algorithm RS256 --digest MfcUBuw8xJrZSF+x1F5pWb6vVO3c8qXC7C1X5FUSk6w= --query value -o tsv"
+ },
+ "korechain-ceremony-cosigner-bryan": {
+  "kid": "https://korenet-genesis-hsm.vault.azure.net/keys/korechain-ceremony-cosigner-bryan/9a57656fbfff476698afff0f434cdc8b",
+  "digest_b64": "2bxOPC10394PvYnBJGtyfPsmMSJWeFAu7Y7CRHumo10=",
+  "az_command": "az keyvault key sign --vault-name korenet-genesis-hsm --name korechain-ceremony-cosigner-bryan --algorithm RS256 --digest 2bxOPC10394PvYnBJGtyfPsmMSJWeFAu7Y7CRHumo10= --query value -o tsv"
+ },
+ "korechain-ceremony-cosigner-zaheer": {
+  "kid": "https://korenet-genesis-hsm.vault.azure.net/keys/korechain-ceremony-cosigner-zaheer/42147d691ded44f4ba6c62cce767b086",
+  "digest_b64": "ZBkzx4Qc2RFCuMpb/O+vnfIl9MAtYE+hw/fSNQYrPeQ=",
+  "az_command": "az keyvault key sign --vault-name korenet-genesis-hsm --name korechain-ceremony-cosigner-zaheer --algorithm RS256 --digest ZBkzx4Qc2RFCuMpb/O+vnfIl9MAtYE+hw/fSNQYrPeQ= --query value -o tsv"
+ }
+}
