@@ -1,5 +1,5 @@
 // Canonical repository catalogue and release template, generated from reviewed sources.
-// Source blobs: catalogue 8f3b82fee15d0514b2a4462238e01385c2a0d87a; gate template b966e61c4b5e8e630a0b0ec8277b90104579355e.
+// Source: canonical C# catalogue; gate template b966e61c4b5e8e630a0b0ec8277b90104579355e.
 // These describe repository requirements, NOT deployment or certification.
 export const OMEGA_CATALOGUE = [
   {
@@ -385,6 +385,26 @@ export const OMEGA_CATALOGUE = [
   {
     "id": "OMEGA-A17",
     "name": "OmegaInfinityPrime",
+    "tier": "Advanced"
+  },
+  {
+    "id": "OMEGA-A18",
+    "name": "OmegaSupreme",
+    "tier": "Advanced"
+  },
+  {
+    "id": "OMEGA-A19",
+    "name": "OmegaCredit",
+    "tier": "Advanced"
+  },
+  {
+    "id": "OMEGA-A20",
+    "name": "OmegaCollateral",
+    "tier": "Advanced"
+  },
+  {
+    "id": "OMEGA-A21",
+    "name": "OmegaExposure",
     "tier": "Advanced"
   }
 ] as const;

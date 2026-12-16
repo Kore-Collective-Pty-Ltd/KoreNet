@@ -72,10 +72,13 @@ public class OmegaOmegaEndStateTests
     [Fact]
     public void Catalogue_entries_claim_only_registered_implementations()
     {
-        OmegaCapabilityCatalogue.All().Should().OnlyContain(
-            e => e.ImplementedBy != null,
-            "every catalogue entry must declare the service that backs it; " +
-            "a null ImplementedBy would mean an unbacked requirement");
+        var catalogue = OmegaCapabilityCatalogue.All();
+        catalogue.Should().HaveCount(81);
+        catalogue.Select(e => e.CatalogueId).Should().OnlyHaveUniqueItems();
+        catalogue.Where(e => e.ImplementedBy == null).Select(e => e.CatalogueId)
+            .Should().BeEquivalentTo(new[] { "OMEGA-A18", "OMEGA-A19", "OMEGA-A20", "OMEGA-A21" });
+        foreach (var entry in catalogue.Where(e => e.ImplementedBy == null))
+            Evaluator.Evaluate(entry, null).State.Should().Be(OmegaEndState.Discovered);
         OmegaCapabilityCatalogue.All().Should().OnlyContain(
             e => !string.IsNullOrWhiteSpace(e.Scope),
             "every registered requirement must state what it covers");
@@ -109,7 +112,7 @@ public class OmegaOmegaEndStateTests
         true, true, true, true, true, true, true, true, true, true, true, true);
 
     private static readonly OmegaCatalogueEntry Entry = new(
-        "X", "TestCapability", OmegaTier.Omega20, "test", null, [], []);
+        "X", "TestCapability", OmegaTier.Omega20, "test", "X", [], []);
 
     [Fact]
     public void Unassessed_entries_are_discovered_never_incomplete()
@@ -248,18 +251,20 @@ public class OmegaOmegaEndStateTests
     [Fact]
     public void Convergence_requires_every_entry_certified()
     {
-        var catalogue = OmegaCapabilityCatalogue.All();
+        var requirements = OmegaCapabilityCatalogue.All();
+        var catalogue = requirements.Select(e => e with { ImplementedBy = e.CatalogueId }).ToList();
         var allCertified = catalogue.ToDictionary(
             e => e.CatalogueId,
             e => VerifiedEvidence(acceptance: Full) with { CatalogueId = e.CatalogueId });
 
         Evaluator.EvaluateAll(catalogue, allCertified).Converged.Should().BeTrue();
+        Evaluator.EvaluateAll(requirements, allCertified).Converged.Should().BeFalse();
     }
 
     [Fact]
     public void Convergence_is_never_claimed_while_any_entry_is_unevaluated()
     {
-        var catalogue = OmegaCapabilityCatalogue.All();
+        var catalogue = OmegaCapabilityCatalogue.All().Select(e => e with { ImplementedBy = e.CatalogueId }).ToList();
         var almostAll = catalogue.Skip(1).ToDictionary(
             e => e.CatalogueId,
             e => VerifiedEvidence(acceptance: Full) with { CatalogueId = e.CatalogueId });
@@ -275,7 +280,7 @@ public class OmegaOmegaEndStateTests
     [Fact]
     public void Convergence_report_surfaces_open_blockers_and_failures()
     {
-        var catalogue = OmegaCapabilityCatalogue.All();
+        var catalogue = OmegaCapabilityCatalogue.All().Select(e => e with { ImplementedBy = e.CatalogueId }).ToList();
         var evidence = catalogue.ToDictionary(
             e => e.CatalogueId,
             e => VerifiedEvidence(acceptance: Full, blockers: ["external-authority-pending"])

@@ -293,6 +293,18 @@ public static class OmegaCapabilityCatalogue
         E("OMEGA-A17", "OmegaInfinityPrime", OmegaTier.Advanced,
             "Approval- and evidence-gated advancement of the capability lifecycle",
             "OMEGA-A17", dependencies: ["OMEGA-04", "OMEGA-A16"]),
+        E("OMEGA-A18", "OmegaSupreme", OmegaTier.Advanced,
+            "Cross-capability dependency closure and policy-constrained convergence planning; consumes OmegaOmega findings and grants no certification or authority",
+            implementedBy: null, discovered: ["Tools/mcp-sovereign-gateway-server/src/omegaRead.ts"], dependencies: ["OMEGA-A15","OMEGA-A14"]),
+        E("OMEGA-A19", "OmegaCredit", OmegaTier.Advanced,
+            "UCAE mandate registry, facility lifecycle, borrower acceptance and institution-confirmed loan and overdraft evidence; no credit decisions or issuance",
+            implementedBy: null, discovered: [], dependencies: ["OMEGAGOVERNANCE","OMEGALIQUIDITY","OMEGA-A08"]),
+        E("OMEGA-A20", "OmegaCollateral", OmegaTier.Advanced,
+            "Independent title, lien, valuation and encumbrance evidence for programmable balance sheets; no synthetic collateral or unilateral pledges",
+            implementedBy: null, discovered: [], dependencies: ["OMEGALEDGER","OMEGATRUST"]),
+        E("OMEGA-A21", "OmegaExposure", OmegaTier.Advanced,
+            "Consolidated lender, borrower and group exposures, limits, utilization, concentration and stress; exclude double-counted contingent and undrawn exposures",
+            implementedBy: null, discovered: [], dependencies: ["OMEGA-A19","OMEGA-A20","OMEGALIQUIDITY"]),
     ];
 
     private static OmegaCatalogueEntry E(

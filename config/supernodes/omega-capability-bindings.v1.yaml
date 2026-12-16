@@ -58,6 +58,10 @@ directiveNames:
   - OmegaAssurance
   - OmegaOmega
   - OmegaInfinity
+  - OmegaSupreme
+  - OmegaCredit
+  - OmegaCollateral
+  - OmegaExposure
 
 applicability:
   OMEGA-04: [SN-CORE-OMEGAPRIME]
@@ -104,9 +108,15 @@ blockers:
   - capability: OMEGA-A17
     owner: KoreNet platform engineering (deployment)
     requirement: >-
-      OmegaInfinityPrime is in the repository catalogue (77 entries) but not in
+      OmegaInfinityPrime is in the repository catalogue (81 entries) but not in
       the deployed portal (76 entries; probe 404). Needs a portal image built
       from current main rolled out through the governed deploy path.
+  - capability: OMEGA-A18, OMEGA-A19, OMEGA-A20, OMEGA-A21
+    owner: KoreNet engineering and applicable independent institutional owners
+    requirement: >-
+      Four canonical requirements have no registered certifiable service. Implement,
+      independently verify and deploy their scoped contracts before operational or
+      certification claims; bank-authored evidence is required where applicable.
   - capability: OMEGASETTLEMENT, OMEGA-44, OMEGA-35, OMEGALIQUIDITY
     owner: Each bank (see SUPERNODE-CERTIFICATION-MATRIX.md blockers)
     requirement: >-

@@ -72,6 +72,11 @@ def parse_catalogue(path: Path) -> list[dict]:
         {"catalogueId": cid, "name": name, "tier": TIERS[tier]}
         for cid, name, tier in _ENTRY.findall(path.read_text(encoding="utf-8"))
     ]
+    source = path.read_text(encoding="utf-8")
+    for entry in entries:
+        pattern = r'\bE\(\s*"' + re.escape(entry["catalogueId"]) + r'",(?:(?!\bE\()[\s\S])*?implementedBy:\s*null'
+        if re.search(pattern, source):
+            entry["registeredService"] = None
     if not entries:
         raise ValueError(f"no catalogue entries parsed from {path}")
     return entries
@@ -143,6 +148,8 @@ def certify(entry: dict, live: dict | None) -> dict:
     verification = _enum(VERIFICATION, live.get("verification"))
     row["liveState"], row["verification"] = state, verification
     reasons = []
+    if "registeredService" in entry and entry["registeredService"] is None:
+        reasons.append("no registered certifiable implementation")
     if live.get("name") != entry["name"] or live.get("tier") != entry["tier"]:
         reasons.append("catalogue drift: deployed entry differs from repository entry")
     if state != "Certified":

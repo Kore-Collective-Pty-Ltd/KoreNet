@@ -45,11 +45,11 @@ public class OmegaCapabilityTests
     }
 
     [Fact]
-    public void Every_catalogue_entry_is_backed_by_its_own_registered_service()
+    public void Every_implemented_catalogue_entry_is_backed_by_its_own_registered_service()
     {
         var caps = Registry().GetServices<IOmegaCapabilityService>().ToList();
         var ids = caps.Select(c => c.Descriptor.CapabilityId).ToHashSet(StringComparer.Ordinal);
-        foreach (var entry in KoreNet.OmegaEngine.EndState.OmegaCapabilityCatalogue.All())
+        foreach (var entry in KoreNet.OmegaEngine.EndState.OmegaCapabilityCatalogue.All().Where(e => e.ImplementedBy != null))
         {
             entry.ImplementedBy.Should().Be(entry.CatalogueId,
                 $"{entry.CatalogueId} must be backed by its own certifiable service, not a shared mapping");

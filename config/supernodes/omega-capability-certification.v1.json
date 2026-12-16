@@ -21,14 +21,14 @@
     }
   },
   "summary": {
-    "repositoryCatalogue": 77,
+    "repositoryCatalogue": 81,
     "deployedCatalogue": 76,
     "liveConverged": false,
     "byCertification": {
-      "NOT_CERTIFIED": 77
+      "NOT_CERTIFIED": 81
     },
     "byLiveState": {
-      "NotDeployed": 1,
+      "NotDeployed": 5,
       "Operational": 76
     },
     "undeclaredDeployedEntries": []
@@ -143,6 +143,18 @@
     ],
     "OmegaInfinity": [
       "OMEGA-A16"
+    ],
+    "OmegaSupreme": [
+      "OMEGA-A18"
+    ],
+    "OmegaCredit": [
+      "OMEGA-A19"
+    ],
+    "OmegaCollateral": [
+      "OMEGA-A20"
+    ],
+    "OmegaExposure": [
+      "OMEGA-A21"
     ]
   },
   "capabilities": [
@@ -1068,6 +1080,50 @@
       "reasons": [
         "not deployed: absent from the live end-state evaluator"
       ]
+    },
+    {
+      "catalogueId": "OMEGA-A18",
+      "name": "OmegaSupreme",
+      "tier": 60,
+      "liveState": null,
+      "verification": null,
+      "certification": "NOT_CERTIFIED",
+      "reasons": [
+        "not deployed: absent from the live end-state evaluator"
+      ]
+    },
+    {
+      "catalogueId": "OMEGA-A19",
+      "name": "OmegaCredit",
+      "tier": 60,
+      "liveState": null,
+      "verification": null,
+      "certification": "NOT_CERTIFIED",
+      "reasons": [
+        "not deployed: absent from the live end-state evaluator"
+      ]
+    },
+    {
+      "catalogueId": "OMEGA-A20",
+      "name": "OmegaCollateral",
+      "tier": 60,
+      "liveState": null,
+      "verification": null,
+      "certification": "NOT_CERTIFIED",
+      "reasons": [
+        "not deployed: absent from the live end-state evaluator"
+      ]
+    },
+    {
+      "catalogueId": "OMEGA-A21",
+      "name": "OmegaExposure",
+      "tier": 60,
+      "liveState": null,
+      "verification": null,
+      "certification": "NOT_CERTIFIED",
+      "reasons": [
+        "not deployed: absent from the live end-state evaluator"
+      ]
     }
   ],
   "supernodes": [
@@ -1202,6 +1258,76 @@
       ]
     },
     {
+      "node": "SN-BANK-ZA-RMB",
+      "applicable": 3,
+      "certified": 0,
+      "capabilities": [
+        "OMEGASETTLEMENT",
+        "OMEGALIQUIDITY",
+        "OMEGA-35"
+      ]
+    },
+    {
+      "node": "SN-BANK-ZA-DISCOVERY",
+      "applicable": 3,
+      "certified": 0,
+      "capabilities": [
+        "OMEGASETTLEMENT",
+        "OMEGALIQUIDITY",
+        "OMEGA-35"
+      ]
+    },
+    {
+      "node": "SN-BANK-ZA-GRINDROD",
+      "applicable": 3,
+      "certified": 0,
+      "capabilities": [
+        "OMEGASETTLEMENT",
+        "OMEGALIQUIDITY",
+        "OMEGA-35"
+      ]
+    },
+    {
+      "node": "SN-BANK-ZA-SASFIN",
+      "applicable": 3,
+      "certified": 0,
+      "capabilities": [
+        "OMEGASETTLEMENT",
+        "OMEGALIQUIDITY",
+        "OMEGA-35"
+      ]
+    },
+    {
+      "node": "SN-BANK-ZA-UBANK",
+      "applicable": 3,
+      "certified": 0,
+      "capabilities": [
+        "OMEGASETTLEMENT",
+        "OMEGALIQUIDITY",
+        "OMEGA-35"
+      ]
+    },
+    {
+      "node": "SN-BANK-ZA-EML-MUTUAL",
+      "applicable": 3,
+      "certified": 0,
+      "capabilities": [
+        "OMEGASETTLEMENT",
+        "OMEGALIQUIDITY",
+        "OMEGA-35"
+      ]
+    },
+    {
+      "node": "SN-BANK-ZA-STANLIB",
+      "applicable": 3,
+      "certified": 0,
+      "capabilities": [
+        "OMEGASETTLEMENT",
+        "OMEGALIQUIDITY",
+        "OMEGA-35"
+      ]
+    },
+    {
       "node": "SN-BANK-SK-CSOB",
       "applicable": 3,
       "certified": 0,
@@ -1309,7 +1435,7 @@
     },
     {
       "node": "SN-CORE-OMEGA-ENDSTATE",
-      "applicable": 77,
+      "applicable": 81,
       "certified": 0,
       "capabilities": [
         "OMEGA-01",
@@ -1388,7 +1514,11 @@
         "OMEGA-A14",
         "OMEGA-A15",
         "OMEGA-A16",
-        "OMEGA-A17"
+        "OMEGA-A17",
+        "OMEGA-A18",
+        "OMEGA-A19",
+        "OMEGA-A20",
+        "OMEGA-A21"
       ]
     },
     {
@@ -1443,7 +1573,12 @@
     {
       "capability": "OMEGA-A17",
       "owner": "KoreNet platform engineering (deployment)",
-      "requirement": "OmegaInfinityPrime is in the repository catalogue (77 entries) but not in the deployed portal (76 entries; probe 404). Needs a portal image built from current main rolled out through the governed deploy path."
+      "requirement": "OmegaInfinityPrime is in the repository catalogue (81 entries) but not in the deployed portal (76 entries; probe 404). Needs a portal image built from current main rolled out through the governed deploy path."
+    },
+    {
+      "capability": "OMEGA-A18, OMEGA-A19, OMEGA-A20, OMEGA-A21",
+      "owner": "KoreNet engineering and applicable independent institutional owners",
+      "requirement": "Four canonical requirements have no registered certifiable service. Implement, independently verify and deploy their scoped contracts before operational or certification claims; bank-authored evidence is required where applicable."
     },
     {
       "capability": "OMEGASETTLEMENT, OMEGA-44, OMEGA-35, OMEGALIQUIDITY",

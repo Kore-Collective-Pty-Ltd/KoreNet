@@ -7,10 +7,10 @@
 
 - Evidence snapshot: `config/supernodes/omega-endstate-evidence.v1.json` (read-only GET of `https://omega-portal.korenet.cloud` at 2026-11-22T21:22:18Z)
 - Host SuperNode: `SN-CORE-OMEGA-ENDSTATE`
-- Repository catalogue: 77 entries; deployed: 76
+- Repository catalogue: 81 entries; deployed: 76
 - Live converged: **False**
-- Certification: NOT_CERTIFIED 77
-- Live state: NotDeployed 1, Operational 76
+- Certification: NOT_CERTIFIED 81
+- Live state: NotDeployed 5, Operational 76
 
 ## Live integration probes
 
@@ -32,7 +32,8 @@
 | ALL | KoreNet platform engineering (AKS cluster admin) — owner approval required (RBAC) | recovery_verified is unmet for every entry (probe result recovery:no-owner-chain, container posture 401): the portal ServiceAccount cannot read its own pod -> ReplicaSet -> Deployment chain. Needs a namespaced read-only Role (get pods/replicasets/deployments) bound to that ServiceAccount, then a recorded rollout/rollback recovery drill. |
 | ALL | Bryan Maiden / OMEGAFINAL Certification Authority (independent human verifier) | Certified requires independently verified evidence and an MQSGA audit reference per entry; all 76 live records are probe-sourced with no mqsgaAuditId. Needs verifier attestation via the authenticated /omega/evidence verification endpoint. |
 | ALL | KoreNet engineering / CI | config/certification/omega-certification-evidence.v1.json records all 16 release checks (BUILD..AUDIT) as NOT_RUN; needs run artefacts for the deployed portal image. |
-| OMEGA-A17 | KoreNet platform engineering (deployment) | OmegaInfinityPrime is in the repository catalogue (77 entries) but not in the deployed portal (76 entries; probe 404). Needs a portal image built from current main rolled out through the governed deploy path. |
+| OMEGA-A17 | KoreNet platform engineering (deployment) | OmegaInfinityPrime is in the repository catalogue (81 entries) but not in the deployed portal (76 entries; probe 404). Needs a portal image built from current main rolled out through the governed deploy path. |
+| OMEGA-A18, OMEGA-A19, OMEGA-A20, OMEGA-A21 | KoreNet engineering and applicable independent institutional owners | Four canonical requirements have no registered certifiable service. Implement, independently verify and deploy their scoped contracts before operational or certification claims; bank-authored evidence is required where applicable. |
 | OMEGASETTLEMENT, OMEGA-44, OMEGA-35, OMEGALIQUIDITY | Each bank (see SUPERNODE-CERTIFICATION-MATRIX.md blockers) | Internal probes cannot certify settlement, finality, bank onboarding or liquidity for institutional nodes; bank-authored SETTLEMENT_FINALITY / INSTITUTION_AGREEMENT evidence is required. |
 | OMEGAORCHESTRATION | Operator of the original external General Benjii (unidentified) | SN-AI-GENERAL-BENJII-EXTERNAL stays NOT_VERIFIED; internal Benjii Prime does not satisfy it. Needs tenant/project, agent ID, endpoint, OAuth audience/scopes and memory grant from the external operator. |
 
@@ -53,6 +54,13 @@
 | SN-BANK-ZA-ITHALA | 0/3 | OMEGASETTLEMENT, OMEGALIQUIDITY, OMEGA-35 |
 | SN-BANK-ZA-TYMEBANK | 0/3 | OMEGASETTLEMENT, OMEGALIQUIDITY, OMEGA-35 |
 | SN-BANK-ZA-BANKZERO | 0/3 | OMEGASETTLEMENT, OMEGALIQUIDITY, OMEGA-35 |
+| SN-BANK-ZA-RMB | 0/3 | OMEGASETTLEMENT, OMEGALIQUIDITY, OMEGA-35 |
+| SN-BANK-ZA-DISCOVERY | 0/3 | OMEGASETTLEMENT, OMEGALIQUIDITY, OMEGA-35 |
+| SN-BANK-ZA-GRINDROD | 0/3 | OMEGASETTLEMENT, OMEGALIQUIDITY, OMEGA-35 |
+| SN-BANK-ZA-SASFIN | 0/3 | OMEGASETTLEMENT, OMEGALIQUIDITY, OMEGA-35 |
+| SN-BANK-ZA-UBANK | 0/3 | OMEGASETTLEMENT, OMEGALIQUIDITY, OMEGA-35 |
+| SN-BANK-ZA-EML-MUTUAL | 0/3 | OMEGASETTLEMENT, OMEGALIQUIDITY, OMEGA-35 |
+| SN-BANK-ZA-STANLIB | 0/3 | OMEGASETTLEMENT, OMEGALIQUIDITY, OMEGA-35 |
 | SN-BANK-SK-CSOB | 0/3 | OMEGASETTLEMENT, OMEGALIQUIDITY, OMEGA-35 |
 | SN-BANK-LU-EFG | 0/3 | OMEGASETTLEMENT, OMEGALIQUIDITY, OMEGA-35 |
 | SN-BANK-BH-SGBD | 0/3 | OMEGASETTLEMENT, OMEGALIQUIDITY, OMEGA-35 |
@@ -65,7 +73,7 @@
 | SN-SETTLE-PCF | 0/2 | OMEGASETTLEMENT, OMEGA-44 |
 | SN-CORE-OMEGAPRIME | 0/1 | OMEGA-04 |
 | SN-CORE-KOREMESH | 0/2 | OMEGA-10, OMEGA-21 |
-| SN-CORE-OMEGA-ENDSTATE | 0/77 | all catalogue entries |
+| SN-CORE-OMEGA-ENDSTATE | 0/81 | all catalogue entries |
 | SN-AI-BENJII-PRIME | 0/1 | OMEGAORCHESTRATION |
 | SN-AI-INSPECTOR-GADGET | 0/1 | OMEGA-48 |
 | SN-AI-VECTORMESH | 0/1 | OMEGAINTELLIGENCE |
@@ -152,3 +160,7 @@
 | OMEGA-A15 | OmegaOmega | 60 | Operational | NOT_CERTIFIED | live state is Operational, not Certified; unmet: recovery_verified |
 | OMEGA-A16 | OmegaInfinity | 60 | Operational | NOT_CERTIFIED | live state is Operational, not Certified; unmet: recovery_verified |
 | OMEGA-A17 | OmegaInfinityPrime | 60 | not deployed | NOT_CERTIFIED | not deployed: absent from the live end-state evaluator |
+| OMEGA-A18 | OmegaSupreme | 60 | not deployed | NOT_CERTIFIED | not deployed: absent from the live end-state evaluator |
+| OMEGA-A19 | OmegaCredit | 60 | not deployed | NOT_CERTIFIED | not deployed: absent from the live end-state evaluator |
+| OMEGA-A20 | OmegaCollateral | 60 | not deployed | NOT_CERTIFIED | not deployed: absent from the live end-state evaluator |
+| OMEGA-A21 | OmegaExposure | 60 | not deployed | NOT_CERTIFIED | not deployed: absent from the live end-state evaluator |

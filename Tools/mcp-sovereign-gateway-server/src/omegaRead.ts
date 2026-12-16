@@ -71,15 +71,16 @@ function capability(id: unknown) {
   if (!entry) throw new Error('Unknown canonical Omega capability ID');
   return entry;
 }
-// Issue #9081 is an engineering proposal, not a canonical catalogue or release grant.
+// Issue #9081 adds four canonical requirements, not a release grant.
+const UNIMPLEMENTED_IDS = new Set<string>(['OMEGA-A18', 'OMEGA-A19', 'OMEGA-A20', 'OMEGA-A21']);
 const OMEGA81_CAMPAIGN = {
   issue: 9081, target: 81, canonical: OMEGA_CATALOGUE.length,
-  classification: 'PROPOSED_NOT_CANONICAL',
-  proposed: [
-    { name: 'OmegaSupreme', scope: 'Cross-capability dependency closure and policy-constrained planning', status: 'PLANNING_PROTOTYPE' },
-    { name: 'OmegaCredit', scope: 'Institution-authored mandate and facility lifecycle evidence', status: 'DESIGN_REVIEW_REQUIRED' },
-    { name: 'OmegaCollateral', scope: 'Independently verified title, liens, valuation and encumbrance', status: 'DESIGN_REVIEW_REQUIRED' },
-    { name: 'OmegaExposure', scope: 'Consolidated exposure, limits, utilization and concentration evidence', status: 'DESIGN_REVIEW_REQUIRED' },
+  classification: 'CANONICAL_REQUIREMENTS_NOT_IMPLEMENTED',
+  additions: [
+    { id: 'OMEGA-A18', name: 'OmegaSupreme', implementedBy: null, scope: 'Cross-capability dependency closure and policy-constrained planning', status: 'PLANNING_PROTOTYPE' },
+    { id: 'OMEGA-A19', name: 'OmegaCredit', implementedBy: null, scope: 'Institution-authored mandate and facility lifecycle evidence', status: 'DESIGN_REVIEW_REQUIRED' },
+    { id: 'OMEGA-A20', name: 'OmegaCollateral', implementedBy: null, scope: 'Independently verified title, liens, valuation and encumbrance', status: 'DESIGN_REVIEW_REQUIRED' },
+    { id: 'OMEGA-A21', name: 'OmegaExposure', implementedBy: null, scope: 'Consolidated exposure, limits, utilization and concentration evidence', status: 'DESIGN_REVIEW_REQUIRED' },
   ],
   releaseDecision: 'NOT_ASSESSED',
 } as const;
@@ -87,6 +88,10 @@ const OMEGA81_CAMPAIGN = {
 // absence of a declaration is not proof that dependency discovery is complete.
 const DECLARED_DEPENDENCIES: Readonly<Record<string, readonly string[]>> = {
   'OMEGA-A17': ['OMEGA-04', 'OMEGA-A16'],
+  'OMEGA-A18': ["OMEGA-A15","OMEGA-A14"],
+  'OMEGA-A19': ["OMEGAGOVERNANCE","OMEGALIQUIDITY","OMEGA-A08"],
+  'OMEGA-A20': ["OMEGALEDGER","OMEGATRUST"],
+  'OMEGA-A21': ["OMEGA-A19","OMEGA-A20","OMEGALIQUIDITY"],
 };
 type PlanEntry = { id: string; reportedState: string; reportedVerification: string;
   findings: Record<string, number> };
@@ -99,7 +104,8 @@ export function supremeConvergencePlan(entries: readonly PlanEntry[]) {
       unresolved: byId.get(id)?.reportedState !== 'Certified' || byId.get(id)?.reportedVerification !== 'Verified',
     }));
     let action = 'INDEPENDENT_EVIDENCE_REVIEW';
-    if (!observed) action = 'DISCOVER_MISSING_DEPLOYMENT_AND_EVIDENCE';
+    if (UNIMPLEMENTED_IDS.has(entry.id)) action = 'IMPLEMENT_AND_VERIFY_REGISTERED_REQUIREMENT';
+    else if (!observed) action = 'DISCOVER_MISSING_DEPLOYMENT_AND_EVIDENCE';
     else if (observed.findings.failureFindings || observed.reportedState === 'Failed') action = 'TRIAGE_FAILURE';
     else if (observed.findings.complianceFindings || observed.reportedState === 'Noncompliant' || observed.reportedVerification === 'Rejected') action = 'REMEDIATE_COMPLIANCE_OR_REJECTED_EVIDENCE';
     else if (observed.findings.externalBlockers || observed.reportedState === 'ExternalDependencyBlocked') action = 'RESOLVE_EXTERNAL_DEPENDENCY_WITH_OWNER';
@@ -109,14 +115,14 @@ export function supremeConvergencePlan(entries: readonly PlanEntry[]) {
       reportedState: observed?.reportedState ?? 'NOT_OBSERVED',
       findings: observed?.findings ?? null };
   });
-  return { classification: 'PROPOSED_OMEGA_SUPREME_PLANNING_ONLY', workItems,
+  return { classification: 'OMEGA_SUPREME_PLANNING_PROTOTYPE_ONLY', workItems,
     dependencyDiscoveryComplete: false, releaseDecision: 'NOT_ASSESSED',
     note: 'Consumes validated OmegaOmega reported findings; never dispatches work, grants authority, or independently certifies.' };
 }
 export function omegaCatalogue(id?: string) {
   return { source: CATALOGUE_SOURCE, classification: 'REPOSITORY_REQUIREMENTS', total: OMEGA_CATALOGUE.length,
     entries: id ? [capability(id)] : OMEGA_CATALOGUE,
-    ...(id ? {} : { sovereignProfiles: sovereignProfileRequirements(), proposedCampaign: OMEGA81_CAMPAIGN }),
+    ...(id ? {} : { sovereignProfiles: sovereignProfileRequirements(), omega81Campaign: OMEGA81_CAMPAIGN }),
     note: 'Catalogue membership does not establish deployment, operational readiness or certification.' };
 }
 export function mqsgaRequirements() {
@@ -165,7 +171,7 @@ export function compareCatalogue(value: unknown) {
     seen.add(id);
     const entry = OMEGA_CATALOGUE.find(e => e.id === id);
     if (!entry) unknown.push(id);
-    else if (row.name !== entry.name || (row.tier !== entry.tier && row.tier !== TIERS[entry.tier]) || row.implementedBy !== id) drift.push(id);
+    else if (row.name !== entry.name || (row.tier !== entry.tier && row.tier !== TIERS[entry.tier]) || row.implementedBy !== (UNIMPLEMENTED_IDS.has(id) ? null : id)) drift.push(id);
   }
   const missing = OMEGA_CATALOGUE.filter(e => !seen.has(e.id)).map(e => e.id);
   return { expected: OMEGA_CATALOGUE.length, observed: rows.length, missing, unknown, duplicates, drift,
@@ -191,7 +197,10 @@ export function summarizeEndstate(value: unknown) {
     if (row.name !== entry.name || (row.tier !== entry.tier && row.tier !== TIERS[entry.tier])) throw new Error('Omega end-state catalogue drift');
     const fields = ['unmetCriteria', 'externalBlockers', 'complianceFindings', 'failureFindings'] as const;
     const findings = Object.fromEntries(fields.map(field => [field, array(row[field]).length]));
-    return { ...entry, reportedState: enumValue(row.state, STATES),
+    const state = enumValue(row.state, STATES);
+    if (UNIMPLEMENTED_IDS.has(entry.id) && ['Implemented', 'Integrated', 'Deployed', 'Operational', 'Verified', 'Certified'].includes(state))
+      throw new Error('Unimplemented Omega requirement reported as implemented');
+    return { ...entry, reportedState: state,
       reportedVerification: enumValue(row.verification, VERIFICATIONS), findings };
   });
   const missing = OMEGA_CATALOGUE.filter(e => !seen.has(e.id)).map(e => e.id);
