@@ -380,6 +380,7 @@ GAPS: list[dict] = [
         "credentials are likewise identical. Only Standard Bank H2H has distinct, digit-bearing "
         "credentials (35 / 64 / 22).",
         "evidence": [
+            "QUANTIFIED LIVE 2026-12-13 via the G-P0-012 audit stream (24h, koreconfigsa): 6.9M vault reads, of which only 1.9M (28%) succeed - 3.79M are 403 and 1.2M are 404. WELLSFARGO-ACH-API-KEY does not exist yet is requested 670k times/day (404 hot-loop by korenet-fleet-wi-10); CAPITEC-CLIENT-ID/SECRET/API-KEY/API-BASE-URL/SANDBOX-CLIENT-ID are requested ~166k times/day EACH by regional fleet identities (korenet-fleet-wi-australiaeast-01 891k, wus2-02 797k, wus2-01 693k, wi-13 565k, koreacentral-01 235k) and every one is 403 - the secrets the fleet hydrates either do not exist or the identities lack RBAC, so edge nodes retry-loop hydration continuously. The placeholder-credential finding is therefore not only a provisioning gap but an active cost/throttling noise source on the vault plane",
             "Recorded finding: fnb-rail-credentials-are-placeholders (verified 2026-09-04, hash comparison only)",
             "Recorded finding: standard-bank-rails-credential-state",
             "services/fnb-edge — returns 503 transportConfigured:false, which is correct fail-closed behaviour",
@@ -698,7 +699,7 @@ GAPS: list[dict] = [
         "title": "KRPT trigger registry is empty in production — the repository config is correct, the live deployment drifted",
         "families": ["F21", "F20", "F98"],
         "severity": "P0",
-        "state": "OPEN",
+        "state": "CLOSED",
         "claim": "The live status endpoint reports tiersConfigured:0, triggersConfigured:0, and krpt_triggers holds "
         "0 rows with no sync path from any YAML registry. The recorded cause — that the mount path and "
         "SENTINEL_CONFIG_PATH disagree — is NOT true of this repository and was re-verified as false on "
@@ -719,6 +720,7 @@ GAPS: list[dict] = [
             "services/sentinel-krpt-api/src/Sentinel.Krpt.Api/Config/SentinelConfigLoader.cs — the KRPT path is "
             "derived from the sentinel config path's parent, so /config/sentinel resolves to /config/krpt",
             "config/banks/*.yaml — 13 distinct krptTriggers across 39 files with no runtime consumer",
+            "VERIFIED REMEDIATED 2026-12-13: live GET /sentinel/config/v1/status on sentinel-krpt-api (kubectl port-forward, prod) returns mode=LIVE, tiersConfigured=6, triggersConfigured=8, all five invariants true; pod startup logs confirm config loaded with 6 tiers and 8 triggers. The governed redeploy the gap prescribed has happened. Residual: /api/krpt/recent is empty because no trigger has fired yet (expected, not a defect); config/banks krptTriggers consumer wiring remains a separate item",
         ],
         "impact": "The risk and escalation control plane is declaratively configured but has never fired. "
         "Per-bank AML/velocity/sanctions triggers are documentation, not controls. The corrected "
@@ -783,13 +785,14 @@ GAPS: list[dict] = [
         "title": "Governance records that agents are instructed to read are untracked in git",
         "families": ["F100", "F12", "F95"],
         "severity": "P0",
-        "state": "OPEN",
+        "state": "PARTIAL",
         "claim": "17 of 25 files in docs/runbooks/registration/ are untracked, including the canonical boundary "
         "packet AGENTS.md instructs every agent to read, plus QUORUM_REQUEST_*, "
         "ATTESTATION_SIGN_REQUEST_* and WITNESS_DECISION_LOG_*.",
         "evidence": [
             "Recorded finding: active-governance-model, section 2026-08-01",
             "AGENTS.md — references docs/runbooks/registration/korenet_agent_staff_file_location_and_boundary_packet.json",
+            "VERIFIED TRACKED 2026-12-13: docs/runbooks/registration/ now holds 46 tracked files on main including the canonical boundary packet (7,480 bytes) plus QUORUM_REQUEST_*, ATTESTATION_SIGN_REQUEST_* and registration records - the untracked claim is stale. Remaining validation: runtime fail-closed behavior when governance cannot be resolved (design property, not yet independently verified)",
         ],
         "impact": "The evidence chain for authority decisions exists on one workstation. A fresh clone cannot see it, "
         "so an agent that cannot resolve its governance is operating ungoverned.",
