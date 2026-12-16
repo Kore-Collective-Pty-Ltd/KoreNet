@@ -221,21 +221,4 @@ Infrastructure/helm/korenet-umbrella/rendered*.yaml
 **/PFX_PASSPHRASE*
 # Runbook executor local scratch
 Tools/runbook-executor/tmp/
-
-# Kubernetes Secret dump / secret patch payloads; never commit them
-# (see korenet-vault-errors correlationId 9b4e2f7c-3a1d-4c8e-b6f5-0d2a7e9c1b38).
-/ksec.json
-/ksec*.json
-/_pc_patch.json
-
-# rendered deploy backup receipts — never commit rendered manifests
-Receipts/*.backup.y*ml
-
-# Per-bank release credential packs (JWTs, JWKS, LICK keys, KoreID evidence)
-# - never track. Same class of secret as deliverables/unified-account-view/.
-deliverables/*/releases/*/credentials/
-
-# Local ACR/build context scratch mirrors (regenerable, huge)
-ubctx/
-*_acr-ctx/
-kapi-ctx*/
+Complete_Investec_Deliverables_Final/Login_Credentials/
