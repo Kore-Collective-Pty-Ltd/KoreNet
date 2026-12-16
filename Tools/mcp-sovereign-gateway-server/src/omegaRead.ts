@@ -71,10 +71,52 @@ function capability(id: unknown) {
   if (!entry) throw new Error('Unknown canonical Omega capability ID');
   return entry;
 }
+// Issue #9081 is an engineering proposal, not a canonical catalogue or release grant.
+const OMEGA81_CAMPAIGN = {
+  issue: 9081, target: 81, canonical: OMEGA_CATALOGUE.length,
+  classification: 'PROPOSED_NOT_CANONICAL',
+  proposed: [
+    { name: 'OmegaSupreme', scope: 'Cross-capability dependency closure and policy-constrained planning', status: 'PLANNING_PROTOTYPE' },
+    { name: 'OmegaCredit', scope: 'Institution-authored mandate and facility lifecycle evidence', status: 'DESIGN_REVIEW_REQUIRED' },
+    { name: 'OmegaCollateral', scope: 'Independently verified title, liens, valuation and encumbrance', status: 'DESIGN_REVIEW_REQUIRED' },
+    { name: 'OmegaExposure', scope: 'Consolidated exposure, limits, utilization and concentration evidence', status: 'DESIGN_REVIEW_REQUIRED' },
+  ],
+  releaseDecision: 'NOT_ASSESSED',
+} as const;
+// Explicit dependencies currently declared in OmegaCapabilityCatalogue.cs;
+// absence of a declaration is not proof that dependency discovery is complete.
+const DECLARED_DEPENDENCIES: Readonly<Record<string, readonly string[]>> = {
+  'OMEGA-A17': ['OMEGA-04', 'OMEGA-A16'],
+};
+type PlanEntry = { id: string; reportedState: string; reportedVerification: string;
+  findings: Record<string, number> };
+export function supremeConvergencePlan(entries: readonly PlanEntry[]) {
+  const byId = new Map(entries.map(entry => [entry.id, entry]));
+  const workItems = OMEGA_CATALOGUE.map(entry => {
+    const observed = byId.get(entry.id);
+    const dependencies = (DECLARED_DEPENDENCIES[entry.id] ?? []).map(id => ({
+      id, reportedState: byId.get(id)?.reportedState ?? 'NOT_OBSERVED',
+      unresolved: byId.get(id)?.reportedState !== 'Certified' || byId.get(id)?.reportedVerification !== 'Verified',
+    }));
+    let action = 'INDEPENDENT_EVIDENCE_REVIEW';
+    if (!observed) action = 'DISCOVER_MISSING_DEPLOYMENT_AND_EVIDENCE';
+    else if (observed.findings.failureFindings || observed.reportedState === 'Failed') action = 'TRIAGE_FAILURE';
+    else if (observed.findings.complianceFindings || observed.reportedState === 'Noncompliant' || observed.reportedVerification === 'Rejected') action = 'REMEDIATE_COMPLIANCE_OR_REJECTED_EVIDENCE';
+    else if (observed.findings.externalBlockers || observed.reportedState === 'ExternalDependencyBlocked') action = 'RESOLVE_EXTERNAL_DEPENDENCY_WITH_OWNER';
+    else if (dependencies.some(dep => dep.unresolved)) action = 'RECONCILE_DECLARED_PREREQUISITES';
+    else if (observed.reportedState !== 'Certified' || observed.reportedVerification !== 'Verified') action = 'REMEDIATE_UNMET_ACCEPTANCE_AND_EVIDENCE';
+    return { id: entry.id, name: entry.name, action, dependencies,
+      reportedState: observed?.reportedState ?? 'NOT_OBSERVED',
+      findings: observed?.findings ?? null };
+  });
+  return { classification: 'PROPOSED_OMEGA_SUPREME_PLANNING_ONLY', workItems,
+    dependencyDiscoveryComplete: false, releaseDecision: 'NOT_ASSESSED',
+    note: 'Consumes validated OmegaOmega reported findings; never dispatches work, grants authority, or independently certifies.' };
+}
 export function omegaCatalogue(id?: string) {
   return { source: CATALOGUE_SOURCE, classification: 'REPOSITORY_REQUIREMENTS', total: OMEGA_CATALOGUE.length,
     entries: id ? [capability(id)] : OMEGA_CATALOGUE,
-    ...(id ? {} : { sovereignProfiles: sovereignProfileRequirements() }),
+    ...(id ? {} : { sovereignProfiles: sovereignProfileRequirements(), proposedCampaign: OMEGA81_CAMPAIGN }),
     note: 'Catalogue membership does not establish deployment, operational readiness or certification.' };
 }
 export function mqsgaRequirements() {
@@ -157,7 +199,7 @@ export function summarizeEndstate(value: unknown) {
   if (count(report.totalCount) !== entries.length || reportedCertified !== entries.filter(e => e.reportedState === 'Certified').length ||
       typeof report.converged !== 'boolean' || (report.converged && (missing.length > 0 || reportedCertified !== entries.length))) throw new Error('Inconsistent Omega end-state summary');
   return { expected: OMEGA_CATALOGUE.length, observed: entries.length, missing, reportedCertified,
-    reportedConverged: report.converged, entries,
+    reportedConverged: report.converged, entries, supremePlan: supremeConvergencePlan(entries),
     releaseDecision: 'NOT_ASSESSED', note: 'Upstream reported state only; independent MQSGA evidence and release authority are required.' };
 }
 export async function omegaEndstate(corrId: string) {
