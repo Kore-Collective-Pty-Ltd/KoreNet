@@ -100,6 +100,15 @@ def main(argv=None) -> int:
         type=Path,
         help="Externally trusted public PEM certificate for co-signer verification.",
     )
+    parser.add_argument(
+        "--multisig-registry",
+        type=Path,
+        help=(
+            "JSON list of trusted quorum signers: key_id, key_vault_ref, algorithm, "
+            "plus public_key_pem_file (HSM raw-key pin) or certificate_file+thumbprint. "
+            "Every entry must verify for the quorum to pass (N-of-N)."
+        ),
+    )
     args = parser.parse_args(argv)
     signer = None
     if (
@@ -202,6 +211,48 @@ def main(argv=None) -> int:
                     "cosigner_certificate_thumbprint": cosigner.certificate_thumbprint,
                     "cosigner_signature_algorithm": cosigner.algorithm,
                 }
+        multisig_authorities = None
+        if args.multisig_registry:
+            registry = _load_json(args.multisig_registry)
+            if not isinstance(registry, list) or not registry:
+                raise ValueError("Multisig registry must be a nonempty JSON list")
+            multisig_authorities = []
+            for entry in registry:
+                if not isinstance(entry, dict):
+                    raise ValueError("Multisig registry entries must be objects")
+                key_id = entry.get("key_id")
+                vault_ref = entry.get("key_vault_ref")
+                if not key_id or not vault_ref:
+                    raise ValueError(
+                        "Each multisig registry entry requires key_id and key_vault_ref"
+                    )
+                public_key_pem = None
+                if entry.get("public_key_pem_file"):
+                    public_key_pem = (
+                        args.multisig_registry.parent / entry["public_key_pem_file"]
+                    ).read_bytes()
+                elif entry.get("public_key_pem"):
+                    public_key_pem = entry["public_key_pem"].encode("utf-8")
+                certificate_pem = None
+                if entry.get("certificate_file"):
+                    certificate_pem = (
+                        args.multisig_registry.parent / entry["certificate_file"]
+                    ).read_bytes()
+                if public_key_pem is None and certificate_pem is None:
+                    raise ValueError(
+                        f"Multisig entry {key_id!r} carries no trusted key material "
+                        "(public_key_pem_file or certificate_file required)"
+                    )
+                multisig_authorities.append(
+                    SignerAuthority(
+                        key_id=key_id,
+                        key_vault_ref=vault_ref,
+                        algorithm=entry.get("algorithm", "RS256"),
+                        certificate_thumbprint=entry.get("certificate_thumbprint"),
+                        certificate_pem=certificate_pem,
+                        public_key_pem=public_key_pem,
+                    )
+                )
         result = verify_sealed_block07(
             envelope,
             verification_key=key,
@@ -210,6 +261,7 @@ def main(argv=None) -> int:
             expected_previous_block=args.expected_previous_block,
             signer_authority=signer,
             cosigner_authority=cosigner,
+            multisig_authorities=multisig_authorities,
         )
         if args.prepare_signing_envelope:
             required_checks = {"B07-15", "B07-16", "B07-17", "B07-18"}
