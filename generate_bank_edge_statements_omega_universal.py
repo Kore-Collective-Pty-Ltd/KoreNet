@@ -102,14 +102,14 @@ BANKS = [
         "overdraft": 50_000_000.00,
         "brand": "#0033A0",
         "accounts": [
-            {"number": "421058796", "id": "SOV-SBZAZAJJ-421058796", "role": "sovereign_treasury", "class": "TREASURY"},
-            {"number": "42105879601", "id": "SOV-SBZAZAJJ-SETTLEMENT-ZAR", "role": "settlement", "class": "SETTLEMENT"},
-            {"number": "42105879602", "id": "SOV-SBZAZAJJ-POSTING-ZAR", "role": "posting", "class": "OPERATING"},
-            {"number": "42105879603", "id": "SOV-SBZAZAJJ-QUEUE-ZAR", "role": "queue", "class": "OPERATING"},
-            {"number": "421058796", "id": "SOV-SBZAZAJJ-NOSTRO-ZAR", "role": "nostro", "class": "OPERATING"},
-            {"number": "421058796", "id": "SOV-SBZAZAJJ-VOSTRO-ZAR", "role": "vostro", "class": "OPERATING"},
-            {"number": "421058796", "id": "SOV-SBZAZAJJ-SUSPENSE-ZAR", "role": "suspense", "class": "SUSPENSE"},
-            {"number": "421058796", "id": "SOV-SBZAZAJJ-CORRESPONDING-ZAR", "role": "corresponding", "class": "CUSTODY"},
+            {"number": "REMOVED-PENDING-REONBOARDING", "id": "SOV-SBZAZAJJ-REMOVED-PENDING-REONBOARDING", "role": "sovereign_treasury", "class": "TREASURY"},
+            {"number": "REMOVED-PENDING-REONBOARDING01", "id": "SOV-SBZAZAJJ-SETTLEMENT-ZAR", "role": "settlement", "class": "SETTLEMENT"},
+            {"number": "REMOVED-PENDING-REONBOARDING02", "id": "SOV-SBZAZAJJ-POSTING-ZAR", "role": "posting", "class": "OPERATING"},
+            {"number": "REMOVED-PENDING-REONBOARDING03", "id": "SOV-SBZAZAJJ-QUEUE-ZAR", "role": "queue", "class": "OPERATING"},
+            {"number": "REMOVED-PENDING-REONBOARDING", "id": "SOV-SBZAZAJJ-NOSTRO-ZAR", "role": "nostro", "class": "OPERATING"},
+            {"number": "REMOVED-PENDING-REONBOARDING", "id": "SOV-SBZAZAJJ-VOSTRO-ZAR", "role": "vostro", "class": "OPERATING"},
+            {"number": "REMOVED-PENDING-REONBOARDING", "id": "SOV-SBZAZAJJ-SUSPENSE-ZAR", "role": "suspense", "class": "SUSPENSE"},
+            {"number": "REMOVED-PENDING-REONBOARDING", "id": "SOV-SBZAZAJJ-CORRESPONDING-ZAR", "role": "corresponding", "class": "CUSTODY"},
         ],
     },
     {
@@ -501,6 +501,8 @@ def build_statement(bank: dict, acct: dict, out_path: Path) -> dict:
 def main() -> None:
     results = []
     for bank in BANKS:
+        if bank["key"] == "standard-bank":
+            continue
         for acct in bank["accounts"]:
             safe = acct["id"].replace("/", "_")
             out = OUT_ROOT / bank["key"] / f"BANK_STATEMENT_{bank['swift'].rstrip('X')}_{safe}_{TS}.pdf"

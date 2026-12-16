@@ -11,7 +11,7 @@ spec:
         - name: omegaprime
           env:
             - name: SERVICE_BUS_NAMESPACE_FQDN
-              value: korenet-servicebus-premium.servicebus.windows.net
+              value: korenet-servicebus.servicebus.windows.net
             - name: OMEGAPRIME_EVENT_TOPIC
               value: korenet-audit-events
           startupProbe:

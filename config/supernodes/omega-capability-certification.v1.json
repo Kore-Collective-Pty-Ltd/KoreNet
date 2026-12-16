@@ -21,14 +21,14 @@
     }
   },
   "summary": {
-    "repositoryCatalogue": 77,
+    "repositoryCatalogue": 91,
     "deployedCatalogue": 76,
     "liveConverged": false,
     "byCertification": {
-      "NOT_CERTIFIED": 77
+      "NOT_CERTIFIED": 91
     },
     "byLiveState": {
-      "NotDeployed": 1,
+      "NotDeployed": 15,
       "Operational": 76
     },
     "undeclaredDeployedEntries": []
@@ -143,6 +143,54 @@
     ],
     "OmegaInfinity": [
       "OMEGA-A16"
+    ],
+    "OmegaFederation": [
+      "OMEGA-A18"
+    ],
+    "OmegaMemory": [
+      "OMEGA-A19"
+    ],
+    "OmegaCommand": [
+      "OMEGA-A20"
+    ],
+    "OmegaTopology": [
+      "OMEGA-A21"
+    ],
+    "OmegaEnterprise": [
+      "OMEGA-A22"
+    ],
+    "OmegaQuantum": [
+      "OMEGA-A23"
+    ],
+    "OmegaAI": [
+      "OMEGA-A24"
+    ],
+    "OmegaBlockchain": [
+      "OMEGA-A25"
+    ],
+    "OmegaFinancialEngineering": [
+      "OMEGA-A26"
+    ],
+    "OmegaGlobalCompliance": [
+      "OMEGA-A27"
+    ],
+    "OmegaAdvancedSecurity": [
+      "OMEGA-A28"
+    ],
+    "OmegaPredictiveAnalytics": [
+      "OMEGA-A29"
+    ],
+    "OmegaCrossChain": [
+      "OMEGA-A30"
+    ],
+    "OmegaSupreme": [
+      "OMEGA-A31"
+    ],
+    "OmegaSovereign": [
+      "OMEGA-A08"
+    ],
+    "OmegaEternal": [
+      "OMEGA-A10"
     ]
   },
   "capabilities": [
@@ -1068,6 +1116,160 @@
       "reasons": [
         "not deployed: absent from the live end-state evaluator"
       ]
+    },
+    {
+      "catalogueId": "OMEGA-A18",
+      "name": "OmegaFederation",
+      "tier": 60,
+      "liveState": null,
+      "verification": null,
+      "certification": "NOT_CERTIFIED",
+      "reasons": [
+        "not deployed: absent from the live end-state evaluator"
+      ]
+    },
+    {
+      "catalogueId": "OMEGA-A19",
+      "name": "OmegaMemory",
+      "tier": 60,
+      "liveState": null,
+      "verification": null,
+      "certification": "NOT_CERTIFIED",
+      "reasons": [
+        "not deployed: absent from the live end-state evaluator"
+      ]
+    },
+    {
+      "catalogueId": "OMEGA-A20",
+      "name": "OmegaCommand",
+      "tier": 60,
+      "liveState": null,
+      "verification": null,
+      "certification": "NOT_CERTIFIED",
+      "reasons": [
+        "not deployed: absent from the live end-state evaluator"
+      ]
+    },
+    {
+      "catalogueId": "OMEGA-A21",
+      "name": "OmegaTopology",
+      "tier": 60,
+      "liveState": null,
+      "verification": null,
+      "certification": "NOT_CERTIFIED",
+      "reasons": [
+        "not deployed: absent from the live end-state evaluator"
+      ]
+    },
+    {
+      "catalogueId": "OMEGA-A22",
+      "name": "OmegaEnterprise",
+      "tier": 60,
+      "liveState": null,
+      "verification": null,
+      "certification": "NOT_CERTIFIED",
+      "reasons": [
+        "not deployed: absent from the live end-state evaluator"
+      ]
+    },
+    {
+      "catalogueId": "OMEGA-A23",
+      "name": "OmegaQuantum",
+      "tier": 60,
+      "liveState": null,
+      "verification": null,
+      "certification": "NOT_CERTIFIED",
+      "reasons": [
+        "not deployed: absent from the live end-state evaluator"
+      ]
+    },
+    {
+      "catalogueId": "OMEGA-A24",
+      "name": "OmegaAI",
+      "tier": 60,
+      "liveState": null,
+      "verification": null,
+      "certification": "NOT_CERTIFIED",
+      "reasons": [
+        "not deployed: absent from the live end-state evaluator"
+      ]
+    },
+    {
+      "catalogueId": "OMEGA-A25",
+      "name": "OmegaBlockchain",
+      "tier": 60,
+      "liveState": null,
+      "verification": null,
+      "certification": "NOT_CERTIFIED",
+      "reasons": [
+        "not deployed: absent from the live end-state evaluator"
+      ]
+    },
+    {
+      "catalogueId": "OMEGA-A26",
+      "name": "OmegaFinancialEngineering",
+      "tier": 60,
+      "liveState": null,
+      "verification": null,
+      "certification": "NOT_CERTIFIED",
+      "reasons": [
+        "not deployed: absent from the live end-state evaluator"
+      ]
+    },
+    {
+      "catalogueId": "OMEGA-A27",
+      "name": "OmegaGlobalCompliance",
+      "tier": 60,
+      "liveState": null,
+      "verification": null,
+      "certification": "NOT_CERTIFIED",
+      "reasons": [
+        "not deployed: absent from the live end-state evaluator"
+      ]
+    },
+    {
+      "catalogueId": "OMEGA-A28",
+      "name": "OmegaAdvancedSecurity",
+      "tier": 60,
+      "liveState": null,
+      "verification": null,
+      "certification": "NOT_CERTIFIED",
+      "reasons": [
+        "not deployed: absent from the live end-state evaluator"
+      ]
+    },
+    {
+      "catalogueId": "OMEGA-A29",
+      "name": "OmegaPredictiveAnalytics",
+      "tier": 60,
+      "liveState": null,
+      "verification": null,
+      "certification": "NOT_CERTIFIED",
+      "reasons": [
+        "not deployed: absent from the live end-state evaluator"
+      ]
+    },
+    {
+      "catalogueId": "OMEGA-A30",
+      "name": "OmegaCrossChain",
+      "tier": 60,
+      "liveState": null,
+      "verification": null,
+      "certification": "NOT_CERTIFIED",
+      "reasons": [
+        "not deployed: absent from the live end-state evaluator"
+      ]
+    },
+    {
+      "catalogueId": "OMEGA-A31",
+      "name": "OmegaSupreme",
+      "tier": 60,
+      "liveState": null,
+      "verification": null,
+      "certification": "NOT_CERTIFIED",
+      "reasons": [
+        "not deployed: absent from the live end-state evaluator"
+      ]
     }
   ],
   "supernodes": [
@@ -1233,83 +1435,98 @@
     },
     {
       "node": "SN-CORE-KOREID",
-      "applicable": 1,
+      "applicable": 4,
       "certified": 0,
       "capabilities": [
-        "OMEGA-28"
+        "OMEGA-28",
+        "OMEGA-A23",
+        "OMEGA-A27",
+        "OMEGA-A28"
       ]
     },
     {
       "node": "SN-CORE-OMNIVIEW",
-      "applicable": 1,
+      "applicable": 2,
       "certified": 0,
       "capabilities": [
-        "OMEGA-A04"
+        "OMEGA-A04",
+        "OMEGA-A20"
       ]
     },
     {
       "node": "SN-CORE-SENTINEL",
-      "applicable": 1,
+      "applicable": 4,
       "certified": 0,
       "capabilities": [
-        "OMEGA-26"
+        "OMEGA-26",
+        "OMEGA-A23",
+        "OMEGA-A27",
+        "OMEGA-A28"
       ]
     },
     {
       "node": "SN-CORE-KOREORACLE",
-      "applicable": 1,
+      "applicable": 2,
       "certified": 0,
       "capabilities": [
-        "OMEGA-A06"
+        "OMEGA-A06",
+        "OMEGA-A29"
       ]
     },
     {
       "node": "SN-CHAIN-KORECHAIN",
-      "applicable": 2,
+      "applicable": 4,
       "certified": 0,
       "capabilities": [
         "OMEGA-36",
-        "OMEGA-44"
+        "OMEGA-44",
+        "OMEGA-A25",
+        "OMEGA-A30"
       ]
     },
     {
       "node": "SN-TREASURY-KOREVAULTS",
-      "applicable": 2,
+      "applicable": 3,
       "certified": 0,
       "capabilities": [
         "OMEGALEDGER",
-        "OMEGA-24"
+        "OMEGA-24",
+        "OMEGA-A26"
       ]
     },
     {
       "node": "SN-SETTLE-PCF",
-      "applicable": 2,
+      "applicable": 3,
       "certified": 0,
       "capabilities": [
         "OMEGASETTLEMENT",
-        "OMEGA-44"
+        "OMEGA-44",
+        "OMEGA-A26"
       ]
     },
     {
       "node": "SN-CORE-OMEGAPRIME",
-      "applicable": 1,
+      "applicable": 3,
       "certified": 0,
       "capabilities": [
-        "OMEGA-04"
+        "OMEGA-04",
+        "OMEGA-A22",
+        "OMEGA-A31"
       ]
     },
     {
       "node": "SN-CORE-KOREMESH",
-      "applicable": 2,
+      "applicable": 3,
       "certified": 0,
       "capabilities": [
         "OMEGA-10",
-        "OMEGA-21"
+        "OMEGA-21",
+        "OMEGA-A21"
       ]
     },
     {
       "node": "SN-CORE-OMEGA-ENDSTATE",
-      "applicable": 77,
+      "applicable": 91,
       "certified": 0,
       "capabilities": [
         "OMEGA-01",
@@ -1388,39 +1605,77 @@
         "OMEGA-A14",
         "OMEGA-A15",
         "OMEGA-A16",
-        "OMEGA-A17"
+        "OMEGA-A17",
+        "OMEGA-A18",
+        "OMEGA-A19",
+        "OMEGA-A20",
+        "OMEGA-A21",
+        "OMEGA-A22",
+        "OMEGA-A23",
+        "OMEGA-A24",
+        "OMEGA-A25",
+        "OMEGA-A26",
+        "OMEGA-A27",
+        "OMEGA-A28",
+        "OMEGA-A29",
+        "OMEGA-A30",
+        "OMEGA-A31"
       ]
     },
     {
       "node": "SN-AI-BENJII-PRIME",
-      "applicable": 1,
+      "applicable": 4,
       "certified": 0,
       "capabilities": [
-        "OMEGAORCHESTRATION"
+        "OMEGAORCHESTRATION",
+        "OMEGA-A18",
+        "OMEGA-A19",
+        "OMEGA-A24"
       ]
     },
     {
       "node": "SN-AI-INSPECTOR-GADGET",
-      "applicable": 1,
+      "applicable": 2,
       "certified": 0,
       "capabilities": [
-        "OMEGA-48"
+        "OMEGA-48",
+        "OMEGA-A27"
       ]
     },
     {
       "node": "SN-AI-VECTORMESH",
-      "applicable": 1,
+      "applicable": 4,
       "certified": 0,
       "capabilities": [
-        "OMEGAINTELLIGENCE"
+        "OMEGAINTELLIGENCE",
+        "OMEGA-A19",
+        "OMEGA-A24",
+        "OMEGA-A29"
       ]
     },
     {
       "node": "SN-AI-GENERAL-BENJII-EXTERNAL",
+      "applicable": 2,
+      "certified": 0,
+      "capabilities": [
+        "OMEGAORCHESTRATION",
+        "OMEGA-A18"
+      ]
+    },
+    {
+      "node": "SN-AI-CHATGPT",
       "applicable": 1,
       "certified": 0,
       "capabilities": [
-        "OMEGAORCHESTRATION"
+        "OMEGA-A18"
+      ]
+    },
+    {
+      "node": "SN-AI-COPILOT-TEAMS",
+      "applicable": 1,
+      "certified": 0,
+      "capabilities": [
+        "OMEGA-A18"
       ]
     }
   ],
@@ -1441,9 +1696,9 @@
       "requirement": "config/certification/omega-certification-evidence.v1.json records all 16 release checks (BUILD..AUDIT) as NOT_RUN; needs run artefacts for the deployed portal image."
     },
     {
-      "capability": "OMEGA-A17",
+      "capability": "OMEGA-A17, OMEGA-A18, OMEGA-A19, OMEGA-A20, OMEGA-A21, OMEGA-A22, OMEGA-A23, OMEGA-A24, OMEGA-A25, OMEGA-A26, OMEGA-A27, OMEGA-A28, OMEGA-A29, OMEGA-A30, OMEGA-A31",
       "owner": "KoreNet platform engineering (deployment)",
-      "requirement": "OmegaInfinityPrime is in the repository catalogue (77 entries) but not in the deployed portal (76 entries; probe 404). Needs a portal image built from current main rolled out through the governed deploy path."
+      "requirement": "OmegaInfinityPrime, OmegaFederation, OmegaMemory, OmegaCommand, OmegaTopology and the ten world-expert/enterprise advanced capabilities are in the repository catalogue (91 entries) but not in the deployed portal snapshot (76 entries; probe 404). Needs a portal image built from current main rolled out through the governed deploy path."
     },
     {
       "capability": "OMEGASETTLEMENT, OMEGA-44, OMEGA-35, OMEGALIQUIDITY",

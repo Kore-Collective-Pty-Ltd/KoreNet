@@ -1,0 +1,44 @@
+generatedAt: '2026-12-11T17:43:37+00:00'
+generatedBy: world-convergence — all gateways and control planes 2026-12-11
+gateways:
+- id: api.korenet.cloud
+  kind: primary-api-edge-fanout
+  state: INCLUDED
+- id: gateway.korenet.cloud
+  kind: apim-custom-gateway-domain
+  state: INCLUDED
+- id: bank-core-gateway
+  kind: connector-plane-gateway
+  state: INCLUDED
+- id: korenet-api-sovgw
+  kind: sovereign-gateway
+  state: INCLUDED
+- id: korenet-broker-bridge
+  kind: identity-broker-bridge
+  state: INCLUDED
+- id: auth.korenet.cloud
+  kind: ai-chat-auth-identity-gateway
+  state: INCLUDED
+controlPlanes:
+- id: benjii-prime-control-plane
+  kind: master-orchestration
+  state: INCLUDED
+  reference: config/fleet/benjii-prime-control-plane-integration.option3.yaml
+- id: korehq-executive-command
+  kind: executive-command-centre
+  state: INCLUDED
+- id: the-commander-tactical
+  kind: tactical-fleet-orchestration
+  state: INCLUDED
+- id: sovereign-cloud-apex
+  kind: apex-cloud-control-plane
+  state: INCLUDED
+- id: quest-arming-plane
+  kind: arming-authority-benjii-prime
+  state: INCLUDED
+  note: arming only — never launch — per agent governance
+- id: kcm-upstream
+  kind: korenet-control-module-upstream-sources
+  state: INCLUDED
+  reference: config/fleet/kcm-upstream-sources.v1.json
+wiring: every convergence participant routes through the gateway mesh under the control planes; zero-trust enforced at every edge

@@ -1314,6 +1314,7 @@ def test_readiness_checks_sql_and_sanitizes_failure(
         },
     )
     monkeypatch.setattr(app_mod.source_factory, "has_dsn", lambda: True)
+    monkeypatch.setenv("PCF_SQL_READYZ_TIMEOUT_S", "2")
 
     class Database:
         closed = False

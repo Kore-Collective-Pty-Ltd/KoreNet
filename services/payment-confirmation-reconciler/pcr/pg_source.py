@@ -16,7 +16,11 @@ is a routing hint, not authorization; SQL Server grants enforce the read boundar
 from __future__ import annotations
 
 import logging
+import os
 import re
+import struct
+import threading
+import time
 from typing import Any, Dict, List, Optional
 
 from .config import Settings
@@ -52,7 +56,8 @@ ORDER BY settled_at DESC
 # within the ACK window) from UNCONFIRMED (likely dropped).
 _PENDING_SQL = """
 SELECT TOP (?) uetr, status, settlement_status, settlement_reference, bank_swift,
-    amount, currency, bank_swift AS beneficiary_bic,
+    amount, currency, beneficiary_bic, sender_bic, gl_posted,
+    CONVERT(nvarchar(48), posted_at, 127) AS posted_at,
     CONVERT(nvarchar(48), created_at, 127) AS created_at,
     FLOOR(DATEDIFF_BIG(SECOND, created_at, SYSUTCDATETIME()) / 60.0) AS age_minutes
 FROM dbo.settlement_transactions
@@ -101,13 +106,121 @@ ORDER BY created_at
 """
 
 
+_SQL_TOKEN_SCOPE = "https://database.windows.net/.default"
+_SQL_COPT_SS_ACCESS_TOKEN = 1256
+_TOKEN_PROVIDER = None
+
+
+class _SqlTokenProvider:
+    """Cache Entra SQL access tokens in-process instead of re-authenticating per query."""
+
+    def __init__(self) -> None:
+        self._credential = None
+        self._token_struct = b""
+        self._expires_on = 0.0
+        self._lock = threading.Lock()
+
+    def token_struct(self) -> bytes:
+        now = time.time()
+        with self._lock:
+            if self._token_struct and now < self._expires_on - 300:
+                return self._token_struct
+            if self._credential is None:
+                from azure.identity import DefaultAzureCredential
+
+                kwargs = (
+                    {"exclude_environment_credential": True}
+                    if os.environ.get("AZURE_FEDERATED_TOKEN_FILE")
+                    else {}
+                )
+                self._credential = DefaultAzureCredential(**kwargs)
+            token = self._credential.get_token(_SQL_TOKEN_SCOPE)
+            raw = token.token.encode("utf-16-le")
+            self._token_struct = struct.pack(f"<I{len(raw)}s", len(raw), raw)
+            self._expires_on = float(token.expires_on)
+            return self._token_struct
+
+
+def _token_provider() -> _SqlTokenProvider:
+    global _TOKEN_PROVIDER
+    if _TOKEN_PROVIDER is None:
+        _TOKEN_PROVIDER = _SqlTokenProvider()
+    return _TOKEN_PROVIDER
+
+
+def _connection_parts(conn_string: str) -> Dict[str, str]:
+    parts: Dict[str, str] = {}
+    for item in conn_string.split(";"):
+        if "=" not in item:
+            continue
+        key, value = item.split("=", 1)
+        parts[key.strip().lower()] = value.strip()
+    return parts
+
+
+def _uses_entra_token(conn_string: str) -> bool:
+    parts = _connection_parts(conn_string)
+    auth = re.sub(r"[\s_-]+", "", parts.get("authentication", "").lower())
+    trusted = parts.get("trusted_connection", "").strip().lower()
+    if auth in {"activedirectorypassword", "sqlpassword"} or trusted in {"yes", "true", "1"}:
+        return False
+    return bool(auth) or not parts.get("uid")
+
+
+def _without_driver_auth(conn_string: str) -> str:
+    excluded = {"authentication", "uid", "user id", "pwd", "password"}
+    return ";".join(
+        item
+        for item in conn_string.split(";")
+        if item.strip()
+        and item.split("=", 1)[0].strip().lower() not in excluded
+    )
+
+
+def _connect_pyodbc(conn_string: str, timeout_ms: int):
+    """Open a pyodbc connection with bounded retries for transient AAD/SQL login timeouts."""
+    import pyodbc
+
+    timeout_s = max(1, (timeout_ms + 999) // 1000)
+    transient_prefixes = ("HYT00", "HYT01", "08S01")
+    attempts = 3
+    entra_token = _uses_entra_token(conn_string)
+    effective_conn_string = (
+        _without_driver_auth(conn_string) if entra_token else conn_string
+    )
+    attrs_before = None
+    if entra_token:
+        try:
+            attrs_before = {
+                _SQL_COPT_SS_ACCESS_TOKEN: _token_provider().token_struct()
+            }
+        except Exception as exc:
+            logger.warning(
+                "Entra SQL token acquisition failed; trying driver-native authentication: %s",
+                type(exc).__name__,
+            )
+            effective_conn_string = conn_string
+    for attempt in range(attempts):
+        try:
+            connect_kwargs = {"autocommit": False, "timeout": timeout_s}
+            if attrs_before is not None:
+                connect_kwargs["attrs_before"] = attrs_before
+            return pyodbc.connect(
+                effective_conn_string,
+                **connect_kwargs,
+            )
+        except pyodbc.OperationalError as exc:
+            sqlstate = str(getattr(exc, "args", [""])[0] or "")
+            if attempt == attempts - 1 or not sqlstate.startswith(transient_prefixes):
+                raise
+            time.sleep(0.2 * (attempt + 1))
+
+
 def _pg_query_sync(
     conn_string: str, sql: str, params: Dict[str, Any], timeout_ms: int
 ) -> List[Dict[str, Any]]:
     """Execute only one of the static SELECT contracts; always rollback and close."""
     import json
-
-    import pyodbc
 
     if sql == _PENDING_SQL:
         values = (params["limit"], params["window_minutes"])
@@ -118,11 +231,7 @@ def _pg_query_sync(
         values = (bics, bics, params["limit"])
     else:
         raise ValueError("Only registered read-only source queries are permitted")
-    conn = pyodbc.connect(
-        _normalize_conn(conn_string),
-        autocommit=False,
-        timeout=max(1, (timeout_ms + 999) // 1000),
-    )
+    conn = _connect_pyodbc(_normalize_conn(conn_string), timeout_ms)
     try:
         conn.timeout = max(1, (timeout_ms + 999) // 1000)
         cur = conn.cursor()
@@ -255,6 +364,12 @@ class PgSources:
                         else None
                     ),
                     source="pg.settlement_transactions",
+                    sender_bic=(r.get("sender_bic") or None),
+                    gl_posted=(
+                        bool(r["gl_posted"]) if r.get("gl_posted") is not None else None
+                    ),
+                    posted_at=r.get("posted_at"),
+                    settlement_reference=r.get("settlement_reference"),
                 )
             )
         return out

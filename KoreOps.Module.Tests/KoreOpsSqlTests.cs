@@ -39,7 +39,7 @@ public class KoreOpsSqlTests : IDisposable
     [Theory]
     [InlineData(null)]
     [InlineData("")]
-    [InlineData("Host=legacy-npg.example.invalid;Database=operations")]
+    [InlineData("Host=example.postgres.database.azure.com;Database=operations")]
     [InlineData("Server=localhost;Initial Catalog=operations")]
     [InlineData("Server=example.database.windows.net.attacker.test;Initial Catalog=operations")]
     [InlineData("Server=example.database.windows.net,1433;Initial Catalog=operations")]

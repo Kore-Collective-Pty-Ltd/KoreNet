@@ -6079,7 +6079,12 @@
     {
       "id": "networkPolicy",
       "status": "ENFORCED_BY_FACTORY",
-      "detail": "default-deny NetworkPolicy derived from the federation topology"
+      "detail": "default-deny NetworkPolicy derived from the federation topology plus the feature namespaces"
+    },
+    {
+      "id": "dataPlaneEgress",
+      "status": "ENFORCED_BY_FACTORY",
+      "detail": "port-scoped egress rule for fleet data-plane ports (SQL 1433, ServiceBus 5671/5672/9354, Redis 6380) to public or Private Link destinations; workloads' health checks reach their backends"
     },
     {
       "id": "workloadIdentity",
@@ -6092,57 +6097,78 @@
       "detail": "plan orders nodes coordinator-first from the topology"
     },
     {
+      "id": "mutualTls",
+      "status": "ENFORCED_BY_FACTORY",
+      "detail": "cert-manager Certificate per node from ClusterIssuer korenet-mtls-ca-g3, mounted at /tls (server+client auth)"
+    },
+    {
+      "id": "keyVaultSecrets",
+      "status": "ENFORCED_BY_FACTORY",
+      "detail": "SecretProviderClass (provider azure) per node; JWT signing key and LICK HMAC key referenced by vault object name, never inline"
+    },
+    {
+      "id": "metricsScrape",
+      "status": "ENFORCED_BY_FACTORY",
+      "detail": "azmonitoring.coreos.com/v1 ServiceMonitor per node on /metrics"
+    },
+    {
       "id": "sbom",
       "status": "PARTIAL",
-      "ref": ".github/workflows/build-and-push.yml",
-      "detail": "syft SBOM is non-blocking and not attached to the image",
+      "detail": "CycloneDX SBOM ConfigMap of the rendered manifest set emitted on every render; this is desired-state provenance only, not a verified image SBOM. An image SBOM artifact ref can be bound with --sbom-ref",
       "owner": "Engineering"
     },
     {
       "id": "signedArtifacts",
-      "status": "NOT_IMPLEMENTED",
+      "status": "PARTIAL",
       "ref": ".github/workflows/policy-ci.yml",
-      "detail": "cosign signing is a disabled phase-2 note; no ACR signature policy",
+      "detail": "--signature-ref binds a cosign signature digest into the render record; cluster admission enforcement (Ratify/cosign policy) is not installed on akskoreneet",
       "owner": "Engineering"
     },
     {
       "id": "canaryReleases",
-      "status": "PARTIAL",
-      "ref": "Infrastructure/helm/README-flagger-setup.md",
-      "detail": "Flagger documented for one service; not installed for SuperNodes",
-      "owner": "Engineering"
+      "status": "ENFORCED_BY_FACTORY",
+      "detail": "flagger.app/v1beta1 Canary rendered for every node; --release-strategy canary (default)"
     },
     {
       "id": "blueGreen",
-      "status": "NOT_IMPLEMENTED",
+      "status": "PARTIAL",
+      "detail": "--release-strategy bluegreen renders a Flagger iterations-based blue/green rollout, but blue/green is opt-in rather than enforced for every node",
       "owner": "Engineering"
     },
     {
       "id": "rollback",
-      "status": "PARTIAL",
-      "ref": ".agents/skills/golive-orchestration",
-      "detail": "health-gated rollout with auto-rollback exists via the governed runbook-executor",
-      "owner": "Engineering"
+      "status": "ENFORCED_BY_FACTORY",
+      "detail": "Flagger analysis auto-rollback on threshold breach, revisionHistoryLimit=5 and kubernetes.io/change-cause annotation"
     },
     {
       "id": "geographicFailover",
-      "status": "NOT_IMPLEMENTED",
-      "detail": "only one cluster is observed; see cluster-placement.v1.yaml",
+      "status": "PARTIAL",
+      "detail": "--all-clusters renders one desired-state bundle per OBSERVED+DECLARED placement cluster; traffic failover, replicated runtime state and recovery validation are not implemented",
+      "owner": "Engineering"
+    },
+    {
+      "id": "externalIngress",
+      "status": "PARTIAL",
+      "ref": "config/supernodes/supernode-registry.v1.yaml",
+      "detail": "opt-in via --with-ingress for nodes with a declared host; live korenet.cloud hosts already carry existing ingress routes",
       "owner": "Engineering"
     },
     {
       "id": "disasterRecovery",
       "status": "NOT_IMPLEMENTED",
+      "detail": "no backup/restore CRD (Velero or equivalent) is installed on akskoreneet",
       "owner": "Engineering"
     },
     {
       "id": "backupValidation",
       "status": "NOT_IMPLEMENTED",
+      "detail": "no backup/restore CRD (Velero or equivalent) is installed on akskoreneet",
       "owner": "Engineering"
     },
     {
       "id": "restorationTesting",
       "status": "NOT_IMPLEMENTED",
+      "detail": "no backup/restore CRD (Velero or equivalent) is installed on akskoreneet",
       "owner": "Engineering"
     }
   ]

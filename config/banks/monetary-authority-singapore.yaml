@@ -1,0 +1,16 @@
+bankCode: MAS
+bankName: Monetary Authority of Singapore
+swiftCode: MASGSGSG
+institutionClass: CENTRAL_BANK
+jurisdiction:
+  country: SG
+  regulator: MAS
+  region: APAC
+  timezone: Asia/Singapore
+  complianceFrameworks:
+  - FATF
+  - Basel III
+ledgerModel:
+  type: FULL_RESERVE
+generatedBy: world-convergence-generator 2026-12-11
+evidenceNote: Registry-level institution record. No bank-side confirmation evidenced.
