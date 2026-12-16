@@ -673,6 +673,14 @@ _ESCROW_DETAIL_BODY = """
     </div>
 </div>
 
+{% if not in_queue %}
+<div class="card"><div class="empty">
+    This escrow is no longer awaiting signature — final status:
+    <b>{{ item.finalStatus or 'unknown' }}</b>. Signatures below are recorded;
+    bank-leg dispatch proceeds separately.
+</div></div>
+{% endif %}
+
 {% if legs %}
 <div class="card">
     <h2>Sign this settlement</h2>
@@ -1043,10 +1051,22 @@ def _escrow_item(escrow_id: str, user: dict):
 def escrow_detail(escrow_id: str):
     user = _current_user()
     item, queue = _escrow_item(escrow_id, user)
+    in_queue = item is not None
+    if item is None:
+        # Fully-signed / completed escrows leave the sign-off queue — fall back
+        # to the settlement status endpoint so the page still renders instead
+        # of 404ing after the final signature redirect.
+        status = escrow_signoff.fetch_status(escrow_id, user)
+        if status:
+            item = escrow_signoff.status_to_item(status)
     if item is None:
         abort(404)
     role = escrow_signoff.caller_role(queue)
-    legs = escrow_signoff.eligible_legs(item, role, user.get("name") or "")
+    legs = (
+        escrow_signoff.eligible_legs(item, role, user.get("name") or "")
+        if in_queue
+        else []
+    )
     done = bool(item.get("treasurySigned")) and bool(item.get("legalSigned"))
     return _page(
         f"Escrow {escrow_id[:14]}",
@@ -1056,6 +1076,7 @@ def escrow_detail(escrow_id: str):
         pill=_pill,
         legs=legs,
         done=done,
+        in_queue=in_queue,
         escrow_role=role,
     )
 
