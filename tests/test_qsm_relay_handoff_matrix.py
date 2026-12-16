@@ -111,6 +111,10 @@ def test_default_handoff_matrix_is_globally_scoped_and_valid():
     assert matrix.lookup("SGBDBHB2")["peerPatterns"] == [
         "http://sgbd-agent-node.korenet.svc.cluster.local:8080"
     ]
+    assert matrix.lookup("SBZAZAJJ")["handoffState"] == "active"
+    assert "http://standardbank-agent-node.korenet.svc.cluster.local:8080" in matrix.lookup(
+        "SBZAZAJJ"
+    )["peerPatterns"]
     assert {bank["bic"][4:6] for bank in matrix.banks.values()} >= {
         "ZA", "UG", "JP", "US", "SZ"
     }

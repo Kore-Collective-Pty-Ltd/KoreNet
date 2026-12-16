@@ -192,6 +192,27 @@ spec:
 
 
 ---
+apiVersion: v1
+kind: Service
+metadata:
+  name: standardbank-agent-node
+  namespace: korenet
+  labels:
+    app: bank-agent-node
+    bank: standardbank
+    region: south_africa
+spec:
+  selector:
+    app: bank-agent-node
+    bank: standardbank
+    region: south_africa
+  ports:
+    - name: http
+      port: 8080
+      targetPort: http
+
+
+---
 apiVersion: policy/v1
 kind: PodDisruptionBudget
 metadata:
