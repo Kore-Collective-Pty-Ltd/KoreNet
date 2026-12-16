@@ -1151,7 +1151,7 @@
       "resolvedFrom": "existing-77.7.7"
     },
     "korenet-api": {
-      "digest": "sha256:500a5cd463150922cc661fd39f44c02139c5bd9925153754f8f026562688bc92",
+      "digest": "sha256:7c2f0562933c7f7d3cc6b44bbeb685045ee8da50f7531f489bee813b88db351a",
       "tag": "77.7.7",
       "resolvedFrom": "ACR build 20261214-golive-4a6885 (omega777 golive, heartbeat+liveness+outbox fixes)"
     },
