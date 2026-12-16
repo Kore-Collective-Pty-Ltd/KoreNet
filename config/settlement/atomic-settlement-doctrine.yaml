@@ -1,0 +1,47 @@
+atomicSettlementDoctrine:
+  ownerDirective: 2026-12-13 — atomic settlement with universal visibility, ledger truth, ledger sync and all finalities included; a break should fail atomic settlement in most cases, or retry
+  atomicUnit: >-
+    Settlement is atomic across ALL of: the crossing settle, universal
+    visibility propagation, ledger truth publication, ledger sync, and every
+    finality marker. Either the complete atomic unit commits or none of it
+    does — no partial settlement state where the ledger moved but visibility,
+    sync or finalities did not.
+  components:
+    - crossing settlement
+    - universal visibility propagation
+    - ledger truth publication
+    - ledger sync
+    - finalities: TRN issuance, RTN chain head, universal settlement registration, reservation release, beneficiary application finality
+  breakPolicy:
+    rule: a break in ANY component fails the atomic settlement in most cases — or triggers retry
+    mostCasesNote: failure is the default; exceptions require explicit owner-gated override recorded with reason
+    retry: transient failures retry within the atomic window before failing
+    consequence: on failure the crossing does NOT report settled — the atomic unit rolls back or holds in incomplete state, visibly, never silently partial
+  rtnOnAnyEvent:
+    ownerDirective: 2026-12-13 — ledger truth and core ledger and all the other items mentioned should give a rtn on any event
+    rule: >-
+      EVERY component — ledger truth publication, core ledger posting, ledger
+      sync, universal visibility propagation, reservation, registration,
+      settlement, finalities — issues an RTN on ANY event it processes.
+      The RTN stream is therefore the complete observable record of the atomic
+      unit: if a component acted, an RTN exists; if no RTN exists, the event
+      did not happen. This makes the RTN chain the single verifiable spine of
+      settlement truth — Sentinel's watch surface and the owner's audit trail.
+    estateWideFeeds:
+      ownerDirective: 2026-12-13 — fabric and mesh and qsm and relay and ingestor and service bus and ull and oracle and ledger watcher and observer nodes and anything else feeds
+      components: [fabric, mesh, qsm, relay, ingestor, service-bus, ull, oracle, ledger-watcher, observer-nodes, controlplane, bank-agent, dlt-anchor, gateway]
+      rule: the RTN-on-any-event rule applies estate-wide — every feed, transport, watcher, relay and observer in the estate emits an RTN on any event it processes, carries, observes or relays. No component is exempt; anything that feeds feeds the RTN stream.
+  sarbSettlementGuarantee:
+    ownerDirective: 2026-12-13 — guarantee for payment held in sarb settlement account at korenet with the vostro
+    rule: >-
+      Any payment held in a SARB settlement account position carries the
+      guarantee — backed by the vostro: the vostro mirror position at KoreNet
+      stands behind the held amount, so value held at settlement level is
+      guaranteed against the vostro cover rather than floating unsecured.
+      The guarantee attaches automatically to every SARB-settlement-held
+      position and is itself an RTN-emitting event: guarantee issuance,
+      attachment and release each appear in the chain.
+    positions: all current and future SARB-settlement placements, including
+      NDX-INVESTEC-SBSA-BW-MAIDEN-SAMOS-ZAR500000-007 and
+      NDX-INVESTEC-SENDERSETTLE-BWMAIDEN-ZAR400000-001
+  truthNote: this doctrine recorded as the standard; current implementation does not yet enforce atomicity across these components — implementation is a required build item, recorded not hidden

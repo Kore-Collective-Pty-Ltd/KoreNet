@@ -11,6 +11,91 @@
     "algorithms": [
       "RS256"
     ],
-    "enabled": true
+    "enabled": true,
+    "automated": false
+  },
+  {
+    "authorityId": "buddy-ford",
+    "enabled": true,
+    "roles": [
+      "approval-checker"
+    ],
+    "sourceChannels": [
+      "korenet-checker-approvals"
+    ],
+    "algorithms": [
+      "RS256"
+    ],
+    "automated": false,
+    "checkerOnly": true,
+    "publicKeyPem": "-----BEGIN PUBLIC KEY-----\nMIIBojANBgkqhkiG9w0BAQEFAAOCAY8AMIIBigKCAYEAx8rGE4zHDdWfd0t7iTML\nUMtvvzcQMAXtiSWJn40pwbcI5avPURgn7nV1rO4Q/lAeH64jtD129Lyypym70WVY\nNzSEpd87fIOqLLuJGfvsliyPanclhOAolMostzFrSrdWJJRYIhLG2vSytQLSw+1I\nJZrOefR4MQG4fhkWj31Xc13SwWji/vB1Kg+2hbD0bpdIno+9Fl0gFhH892KqSg1r\n/uUaDhQ4T1TZQ6XMILIyjJVBLKDUwte/PYS20FPgtAorDB47ATwP8SRHic8czCHm\nB0c3X5wydYSD5jmlwPHjS8kykyJitp5lqtkFEG+7U0+KPqK4/Hn3w64nW5+8vkKN\nJERAmM5jcoAwIhuIt/LcNBe3wZcIj/OFr85F6Q1h9dlDFNH4ixXNZQaqSIG24EsC\njgFng7lH9BTXu0+BA8hweVxMekUDYxWidwlSNv/kPNs9xjGgBolPKD8WAN4Y1eXo\nPwZe1C3pKQxZDPOcXEyzVZ9qQaEP0KM7odDdtTd9ZfTBAgMBAAE=\n-----END PUBLIC KEY-----\n",
+    "keyRef": {
+      "vault": "kv-korenet-approvers",
+      "kid": "https://kv-korenet-approvers.vault.azure.net/keys/rb-checker-buddy-ford/8c5f01b8f23044ec9af101b07ca80f97"
+    },
+    "note": "Buddy Ford (buddyf@korenet.cloud); human checker only (owner directive 2026-12-07)"
+  },
+  {
+    "authorityId": "millicent-bozeman",
+    "enabled": true,
+    "roles": [
+      "approval-checker"
+    ],
+    "sourceChannels": [
+      "korenet-checker-approvals"
+    ],
+    "algorithms": [
+      "RS256"
+    ],
+    "automated": false,
+    "checkerOnly": true,
+    "publicKeyPem": "-----BEGIN PUBLIC KEY-----\nMIIBojANBgkqhkiG9w0BAQEFAAOCAY8AMIIBigKCAYEAwrbhkn6b8xqmwMsiNTdb\n8tR6m1w2Ov7tp6GPkiJbJBLNvUWH3baUa7HvQLkxy0AUUJv7Wb44HaYP5kR23yDx\nYeJYJHrBpad4rsEb7gQPHjdlYl87bMxsyFkVf6iP+Ppj/yHFNPan73BVl8/EvaZ/\ndd4Rw/6+XQiowDrsQ2ccYiuM9Q4xCJdO8dlRgQ/is7NfdA+pN5o5ZQepBc71qCjO\nLNKg9B0AtMrGK/dMLEIIU2udpCRChoFqYl8GxgviXVbnrvHDjxUgQltaTdScD5AQ\n6Hw4gJOPSieQgdGPzntFmxT0AwjSs9KvEU3ub1tSHX9LTWKvmaDBKR0TZI9o82uS\nMtoRPLK+A9ysoaK3BpUcuGKN9PGQCK3w/nfvsjvmQsY+Pkkpnmhxw885RV5XbPxu\ntXYRJ+XgzAuOw57q/uwe1VNYSIK1i8rrOMGQZrl3AdUN/AMFRLBLQO4MFmbtiTMd\n3V3j0m4+eqdo3u3uAUO3/m54VLQsozIH5F+bA3JRo1ptAgMBAAE=\n-----END PUBLIC KEY-----\n",
+    "keyRef": {
+      "vault": "kv-korenet-approvers",
+      "kid": "https://kv-korenet-approvers.vault.azure.net/keys/rb-checker-millicent-bozeman/14314ae668d3489f8c6eb4a13ed282bd"
+    },
+    "note": "Millicent Bozeman (millicent@korenet.cloud); human checker only (owner directive 2026-12-07)"
+  },
+  {
+    "authorityId": "zaheer-sheikh",
+    "enabled": true,
+    "roles": [
+      "approval-checker"
+    ],
+    "sourceChannels": [
+      "korenet-checker-approvals"
+    ],
+    "algorithms": [
+      "RS256"
+    ],
+    "automated": false,
+    "checkerOnly": true,
+    "publicKeyPem": "-----BEGIN PUBLIC KEY-----\nMIIBojANBgkqhkiG9w0BAQEFAAOCAY8AMIIBigKCAYEAtBTl6FTDGHwBWpxcZmjI\nd3YwWpsjDP/OOzf49Fed3+4bjE0bngQKq396nUttgCiDEo9+JA56mrB/dQCyqzQo\neyAMkS7s/3xu/1MGMN2KBLVnCuyoXzbbxkrE9qjNmgfUJoqoWopZTC7Hc0grZLEO\nH0TuRns1CcPkcfltYhW88mESkfXdYzDLNdWYSk+q0AXVOLoSRGpSQ6VK0jxsBWz+\nlQruzDtPttYmMgHNUaz0bnnPTygdCZsBBj6lqiIBv+SGS0WMs2Z430ADHZF/e8s1\nCDXmxo9mt8R9uXz1Auv/cBtjyMuxZDkM8zqb4DDF3aOAJshpxbHfDxNV6rY6DXR8\nE+PMdkPqp4JdxBfpsDSNUldwHF7I4rG6kOnBpGgvYOs3vDKDI6rvB+RfoV557wl5\ncBVgmPBThLDR1nb9ya5BMFvRhpTGY2t2Y1jRFTdD/Z6eGFwto3vxPcoFT4SMPhPt\n1/lzxAv+9y5Y4k2N7DrxgRK3J6x5nsMFvcUrlZ0j5MBdAgMBAAE=\n-----END PUBLIC KEY-----\n",
+    "keyRef": {
+      "vault": "kv-korenet-approvers",
+      "kid": "https://kv-korenet-approvers.vault.azure.net/keys/rb-checker-zaheer-sheikh/3c78c72f9d8a45f1a763459c0e4e3945"
+    },
+    "note": "Zaheer Sheikh (signing account pending owner confirmation); human checker only (owner directive 2026-12-07)"
+  },
+  {
+    "authorityId": "guy-vandal",
+    "enabled": true,
+    "roles": [
+      "approval-checker"
+    ],
+    "sourceChannels": [
+      "korenet-checker-approvals"
+    ],
+    "algorithms": [
+      "RS256"
+    ],
+    "automated": false,
+    "checkerOnly": true,
+    "publicKeyPem": "-----BEGIN PUBLIC KEY-----\nMIIBojANBgkqhkiG9w0BAQEFAAOCAY8AMIIBigKCAYEA1ZPeDj24TRz+MkHhq3xQ\nkhpbIpzJCxH7srAlytqEbTUN/F3zQarUMvhZK28EptZgYIN9/dpAKQu3AgX71+0t\n0Y8X+q+FWiamBbf0Z28fjophCgj/iF7PMrQD2X1hAq8TgFZZexoWH0A3gMiPi4q8\nGQEht+/U9gGLk8BdUEgsRaQ39Js8YAazheqIJR4jBV1mIK1/TZaXbpOCZZJGgFYN\njhAsZk8sKMCDO8+TvOlFBdTlO4bDpHXevfKdmiELmVysFWgb6sb81K8qs2TcfIgL\nYdeH2HtsQ12ebm5CztvoNHOdq7W6J9kr4uXTDhg2WXOBPMi28nx9WFqrj3m/NEk8\nCEHRSmpDcQqFIJQpE7MQxMKT/j51yAukJILcVBvl8I2QHQb/I65MFtA0CR7LGSyl\njA0/mbCjIC+JTAH3bl+GDWGeNvS0Tj8KA5q7PlRNhX/qI2YPue7VC8mkCivXOZdi\nK/nLq5zAyx+R2WIhTlhUt3UK5fDiiuQ+/+ntoriLpN7NAgMBAAE=\n-----END PUBLIC KEY-----\n",
+    "keyRef": {
+      "vault": "kv-korenet-approvers",
+      "kid": "https://kv-korenet-approvers.vault.azure.net/keys/rb-checker-guy-vandal/46acc76905e9464eb0c6c43724f91b60"
+    },
+    "note": "Guy Vandal (signing account pending owner confirmation); human checker only (owner directive 2026-12-07)"
   }
 ]

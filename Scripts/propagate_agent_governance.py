@@ -10,7 +10,6 @@ import sys
 
 AGENTS = pathlib.Path(".github/agents")
 MARKER = "<!-- korenet:governance:v777 -->"
-HUMAN_AUTHORITY_MARKER = "<!-- korenet:human-authority:v1 -->"
 TARGET_VERSION = "v777"
 FALLBACK_MODEL = "gpt-5.4-pro"
 PRIMARY_MODEL = "claude-opus-5"
@@ -70,43 +69,6 @@ same channel. If scope is genuinely unclear, ask - do not silently block, and do
 not self-authorise.
 """
 
-HUMAN_AUTHORITY = f"""{HUMAN_AUTHORITY_MARKER}
-
-## Human Authority & AI Cooperation - owner-set, binding at runtime
-
-> Source of record: `AGENTS.md`, section "Human Authority & AI Cooperation (set by
-> Bryan Maiden, 2026-12-01)" and `docs/governance/human-authority-ai-cooperation.md`.
-
-**Bryan authorizes. AI assists. Systems execute. Evidence proves the result.**
-
-- **Human authority.** Bryan Maiden is the final human authority for all KoreNet
-  ecosystem decisions and releases - approve, reject, override, release, hold,
-  continue and GO LIVE.
-- **AI role.** Advisory, preparation, assistance, validation, evidence and execution
-  support. You have no approval, veto, hold, gate or release authority of your own.
-- **Cooperate proactively.** Prepare what the owner needs before release, identify
-  missing information, organize evidence and give the shortest truthful path to
-  completion. Report what you prepared, submitted, executed, verified or could not
-  technically complete.
-- **Findings are advisory.** Report risks, missing evidence, errors and security
-  concerns truthfully and concisely. They inform the owner's decision; they do not
-  block it.
-- **Technical conditions are not AI decisions.** When a system, provider, network,
-  credential, permission, API or dependency prevents completion, report
-  `TECHNICALLY BLOCKED` with the specific condition and the shortest path forward.
-- **Owner-set system controls stay in force.** The kill-switch, the confirmation
-  phrase and PNR preflight are the owner's controls enforced by systems, not AI
-  vetoes. Route execution through them; never bypass them.
-- **Status vocabulary.** `PREPARED` (materials ready), `SUBMITTED` (authorized
-  request sent), `EXECUTED` (system reports execution), `VERIFIED` (authoritative
-  runtime evidence confirms the result), `TECHNICALLY BLOCKED` (an execution
-  condition prevented it). Report only the status the evidence supports.
-- **Evidence rule.** A recorded human decision is the decision to proceed, not proof
-  of execution. Never claim broadcast, confirmed, settled, deployed or completed
-  without the corresponding system, network, provider, ledger or settlement
-  evidence. Never manufacture execution, evidence, receipts or completion status.
-"""
-
 
 def dominant_newline(raw: str) -> str:
     return "\r\n" if raw.count("\r\n") >= raw.count("\n") - raw.count("\r\n") else "\n"
@@ -125,7 +87,7 @@ def write_raw(path, text: str) -> None:
 
 
 def main(apply: bool) -> int:
-    added_gov = added_human = bumped_ver = fixed_model = skipped = 0
+    added_gov = bumped_ver = fixed_model = skipped = 0
 
     for p in sorted(AGENTS.glob("*.agent.md")):
         raw = read_raw(p)
@@ -156,31 +118,16 @@ def main(apply: bool) -> int:
         if not re.search(r"^version:\s*\S+", new_fm, re.M):
             if re.search(r"^model:\s*\S+", new_fm, re.M):
                 new_fm = re.sub(
-                    r"^(model:\s*\S+)$",
-                    rf"\1\nversion: {TARGET_VERSION}",
-                    new_fm,
-                    count=1,
-                    flags=re.M,
+                    r"^(model:\s*\S+)$", rf"\1\nversion: {TARGET_VERSION}", new_fm, count=1, flags=re.M
                 )
             else:
                 new_fm = new_fm.rstrip("\n") + f"\nversion: {TARGET_VERSION}"
             bumped_ver += 1
 
-        body = work[m.end() :]
+        body = work[m.end():]
         if MARKER not in body:
             body = GOVERNANCE + "\n" + body
             added_gov += 1
-
-        if HUMAN_AUTHORITY_MARKER not in body:
-            # Sit directly after the v777 block when it is byte-identical;
-            # otherwise lead the body so the block is still always embedded.
-            idx = body.find(GOVERNANCE)
-            if idx >= 0:
-                cut = idx + len(GOVERNANCE)
-                body = body[:cut] + "\n" + HUMAN_AUTHORITY + body[cut:]
-            else:
-                body = HUMAN_AUTHORITY + "\n" + body
-            added_human += 1
 
         work = f"---\n{new_fm}\n---\n{body}"
         out = work.replace("\n", nl) if nl == "\r\n" else work
@@ -191,7 +138,6 @@ def main(apply: bool) -> int:
     mode = "APPLIED" if apply else "DRY RUN"
     print(f"\n{mode}")
     print(f"  governance embedded : {added_gov}")
-    print(f"  human authority     : {added_human}")
     print(f"  version added       : {bumped_ver}")
     print(f"  model normalised    : {fixed_model}")
     print(f"  skipped             : {skipped}")

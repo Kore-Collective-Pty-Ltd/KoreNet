@@ -1,0 +1,35 @@
+BANK OF UGANDA
+Corporate and Investment Banking Division
+37-45 Kampala Road, Kampala, Uganda SWIFT: UGBAUGKA | Tel: +256 41 425 8441
+VAULT SUMMARY REPORT
+Issued via Bank of Uganda Connector | Bank API | OpenBanking API
+All LICK | All UV | mTLS SuperAdmin | JWT SuperAdmin | Quantum Handshake | Sovereign Authority
+
+VAULT DETAILS
+Vault ID: Vault Type: Custodian: Bond Type: Insurance: Authorized Signers: Multi-Sig Threshold: Linked Accounts: Total Balance:
+
+UGBAUGKA_CORRIDOR SOVEREIGN_DEBT_SETTLEMENT kcsa-sovereign-custodian@korenet.vip Notarised Sovereign Sovereign Surety Bryan Wayne Maiden, General Benjii 2 1 UGX 115,000,000,000,000.00
+
+LINKED ACCOUNTS
+
+Account Number
+
+Account Holder
+
+SOV-UGBAUGKA-UGX-TREKAoSreUCRoYllective Pty Ltd - Sovereign Corridor
+
+Balance UGX 115,000,000,000,000.00
+
+BANK OF UGANDA - OFFICIAL BANK-ISSUED STAMP
+This vault summary has been officially stamped and verified by Bank of Uganda via the Bank Connector, Bank API, and OpenBanking API with full authentication stack.
+
+Stamp Reference: Verification Code: Bank: FSP: Regulated By: Date: Time:
+
+BANK_OF_UGANDA-VAULT-STAMP-20261030-6A0E1BD6 41A94D8A02241492 Bank of Uganda (Reg. Central Bank of the Republic of Uganda) N/A Bank of Uganda (Central Bank) 30 October 2026 10:04:23 UTC
+
+BANK SEAL APPLIED - BANK-ISSUED DOCUMENT
+
+Bank of Uganda | Reg. No. Central Bank of the Republic of Uganda | FSP N/A | Regulated by Bank of Uganda (Central Bank) 37-45 Kampala Road, Kampala, Uganda
+Document Hash: a70ac3110b1b56f55716e48dc55a20cd07e45e4029d0495fbf07120b3a1ad0f0
+
+

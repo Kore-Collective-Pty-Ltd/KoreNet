@@ -51,6 +51,7 @@ import time
 import uuid
 from datetime import datetime, timezone
 from pathlib import Path
+from typing import Optional
 from urllib.request import Request, urlopen
 from urllib.error import HTTPError, URLError
 

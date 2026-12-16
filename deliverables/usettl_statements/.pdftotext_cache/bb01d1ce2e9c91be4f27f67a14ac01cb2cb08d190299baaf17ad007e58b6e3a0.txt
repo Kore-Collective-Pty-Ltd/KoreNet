@@ -1,0 +1,1583 @@
+CONS ORT I U
+
+KORENET USETTL CONSORTIUM
+
+ACCOUNT
+
+&
+
+VAULT
+
+REGISTER -- SOVEREIGN-VAULT BASED · ISSUE -- supersedes prior statements · accts
+
+D35O·Cv-RauElFtsU14ST· -cSrTedAiNt 9D·AiRnsDtr-A9CCTS-2026121E0T·
+
+FRUESSHE
+
+T
+
+T
+
+L
+
+Standard Bank of South Africa Limited · node desks standard-bank · BIC SBZAZAJJ · issued 2026-12-10T03:45Z
+
+KOREN
+
+1 · SOVEREIGN VAULT BASE
+
+USETTL
+
+SEALED
+
+Sovereign vault -- KORENATION-SOVEREIGN-VAULT-001 · type SOVEREIGN_PLATFORM_TREASURY · configUvSaTu-SltT/cAoNrDriAdRorDt-oApCoClToSg-y20261210
+
+ARD
+
+· S T AND M
+
+Sovereign vault -- STANDARD-BANK-SOVEREIGN-PERPETUAL-20251203 · type Perpetual Sovereign · bank-edge paired vault · bank-edge vault summary
+
+Balance: ZAR 1,778,000,000.00
+
+Corporate account 000405161 · credit line ZAR 10,000,000,000.00 (Commercial Treasury Credit Facility) · pairing BAP-SBZAZAJJ-KORE-TREASURY-001
+
+Corporate account 051001645723 · credit line ZAR 250,000,000.00 (Corporate Overdraft) · pairing BAP-SBZAZAJJ-KORE-TREASURY-001
+
+Source: config\vaults\korenation-sovereign-vault-pairing.yaml · bank_edge_docs_all\AFRICA\South Africa (ZA)\Standard Bank of South Africa Limited (STANDARD_BANK)\vaults\STANDARD_BANK_Vault_Summary_STANDARD-BANK-SOVEREIGN-PERPETUAL-20251203_2026 1030_100423.pdf
+
+2 · TREASURY ACCOUNTS
+
+Account / Vault 000405161
+
+Type
+
+CCY
+
+Commercial Treasury ZAR Account / TREASURY
+
+000411071 051001645723 051001834562 051001927834 05100727463
+
+NOT EVIDENCED
+
+ZAR
+
+Corporate Current Account / OPERATIONAL
+
+ZAR
+
+Business Current Account / OPERATIONAL
+
+ZAR
+
+Business Current Account / OPERATIONAL
+
+ZAR
+
+SOVEREIGN_TREA ZAR SURY / TREASURY
+
+421058796
+
+sovereign_treasury / ZAR TREASURY
+
+42105879601
+
+settlement / SETTLEMENT
+
+NOT EVIDENCED
+
+42105879602
+
+posting / OPERATING
+
+NOT EVIDENCED
+
+42105879603
+
+queue / OPERATING NOT EVIDENCED
+
+KORENATION-STDBANK-TREA NOT EVIDENCED SURY-001
+
+SOV-SBZAZAJJ-421058796
+
+NOT EVIDENCED
+
+ZAR
+NOT EVIDENCED
+
+Balance
+
+Basis
+
+balance ZAR 500,000,000.00 · available ZAR 10,500,000,000.00 · credit line ZAR 10,000,000,000.00 (Commercial Treasury Credit Facility)
+
+STANDARD-BANK-SOVEREI GN-PERPETUAL-20251203 · E001+E007
+
+NOT EVIDENCED
+
+config vault/corridor topology · E014
+
+balance ZAR 250,000,000.00 · available ZAR 500,000,000.00 · credit line ZAR 250,000,000.00 (Corporate Overdraft)
+
+STANDARD-BANK-SOVEREI GN-PERPETUAL-20251203 · E002+E008
+
+balance ZAR 18,000,000.00 · available ZAR 68,000,000.00 · credit line ZAR 50,000,000.00 (Business Overdraft)
+
+STANDARD-BANK-SOVEREI GN-PERPETUAL-20251203 · E003+E009
+
+balance ZAR 10,000,000.00 · available ZAR 35,000,000.00 · credit line ZAR 25,000,000.00 (Business Overdraft)
+
+STANDARD-BANK-SOVEREI GN-PERPETUAL-20251203 · E004+E010
+
+balance ZAR 1,000,000,000.00 · available ZAR 21,000,000,000.00 · credit line ZAR 20,000,000,000.00 (Sovereign Treasury Credit Facility)
+
+STANDARD-BANK-SOVEREI GN-PERPETUAL-20251203 · E005+E011
+
+balance hydrated_balance_zar: ZAR 215,750,000.00 (registry-declared/seeded amount; not bank-confirmed)
+
+STANDBANK_ZAR_CORRID OR · config vault/corridor topology · E015+E015+E015+E 015+E015+E014+E016+E017+E 018+E018+E019
+
+NOT EVIDENCED
+
+STANDBANK_ZAR_CORRID OR · config account topology · E015
+
+NOT EVIDENCED
+
+STANDBANK_ZAR_CORRID OR · config account topology · E015
+
+NOT EVIDENCED
+
+STANDBANK_ZAR_CORRID OR · config account topology · E015
+
+NOT EVIDENCED
+
+config vault/corridor topology · E020
+
+NOT EVIDENCED
+
+config vault/corridor topology · E016+E018+E019
+
+Account / Vault
+
+Type
+
+STD-COLLATERAL-ZAR
+
+ASSET / COLLATERAL
+
+STD-CORRESPONDENT-ZAR
+
+ASSET / OPERATING
+
+STD-ESCROW-ZAR
+
+LIABILITY / ESCROW
+
+STD-FEE-ZAR
+
+REVENUE / FEE
+
+STD-ICBC-CHANNEL-ZAR
+
+ASSET / OPERATING
+
+STD-SETTLEMENT-ZAR
+
+ASSET / SETTLEMENT
+
+STD-SUSPENSE-ZAR
+
+SUSPENSE
+
+STD-TREASURY-ZAR
+
+ASSET / TREASURY
+
+UAK-STDBANK-TREASURY-00 NOT EVIDENCED 1
+
+CCY ZAR ZAR ZAR ZAR ZAR ZAR ZAR ZAR ZAR
+
+Balance
+NOT EVIDENCED NOT EVIDENCED NOT EVIDENCED NOT EVIDENCED NOT EVIDENCED NOT EVIDENCED NOT EVIDENCED NOT EVIDENCED NOT EVIDENCED
+
+Basis config account topology · E021
+config account topology · E021
+config account topology · E021
+config account topology · E021 config account topology · E021
+config account topology · E021
+config account topology · E021 config account topology · E021
+config vault/corridor topology · E022
+
+3 · NOSTRO ACCOUNTS
+
+Nostro NOSTRO-MZN-G02
+
+Rail / Correspondent Standard Bank Mozambique · BAP-MZN-G02
+
+NOSTRO-NAD-G02
+
+Standard Bank Namibia · BAP-NAD-G02
+
+NOSTRO-STD-ZAR-001 NOT EVIDENCED
+
+NOSTRO-STD-ZAR-002 NOT EVIDENCED
+
+NOSTRO-SZL-G02
+
+Standard Bank Eswatini · BAP-SZL-G02
+
+NOSTRO-ZAR-G12
+
+Standard Bank SA · BAP-ZAR-G12
+
+NOSTRO-ZAR-G13
+
+Standard Bank of South Africa · BAP-ZAR-G13
+
+NOSTRO-ZMW-G02
+
+Standard Bank Zambia · BAP-ZMW-G02
+
+STD-NOSTRO-CNY STD-NOSTRO-EUR STD-NOSTRO-GBP STD-NOSTRO-USD STD-NOSTRO-ZAR STD-VOSTRO-ZAR
+
+NOT EVIDENCED NOT EVIDENCED NOT EVIDENCED NOT EVIDENCED NOT EVIDENCED NOT EVIDENCED
+
+CCY
+NOT EVIDENCED
+NOT EVIDENCED
+NOT EVIDENCED
+ZAR
+NOT EVIDENCED
+NOT EVIDENCED
+NOT EVIDENCED
+NOT EVIDENCED
+CNY
+EUR
+GBP
+USD
+ZAR
+ZAR
+
+Facility / Balance config vault/corridor topology · E023
+config vault/corridor topology · E023
+config vault/corridor topology · E016
+config vault/corridor topology · E024 config vault/corridor topology · E023
+config vault/corridor topology · E023
+config vault/corridor topology · E023
+config vault/corridor topology · E023
+config account topology · E021 config account topology · E021 config account topology · E021 config account topology · E021 config account topology · E021 config account topology · E021
+
+4 · VAULT INVENTORY
+
+Vault Id
+
+Type / custody
+
+Currency
+
+KORENATION-SOVEREIGN-V SOVEREIGN_PLATFORM_TRE NOT
+
+AULT-001
+
+ASURY / custodian Kore Collective EVIDENCED
+
+(Pty) Ltd
+
+OMEGA777-NOSTRO-SBZAZA nostro_vault JJ-ZAR
+
+ZAR
+
+OMEGA777-NOSTRO-SBZAZA nostro_vault JJ-ZAR-INF
+
+ZAR
+
+Balance
+NOT EVIDENCED
+
+Pairing state ACTIVE · E020
+
+hydrated_balance_zar: ZAR 215,750,000.00 (registry-declared/seeded amount; not bank-confirmed)
+
+PAIRED · E017+E025
+
+NOT EVIDENCED
+
+REGISTERED · E024
+
+Vault Id
+
+Type / custody
+
+Currency
+
+SBSA-INSTITUTIONAL-3A7B2 INSTITUTIONAL / Standard Bank ZAR
+
+C4D
+
+South Africa Institutional Vault
+
+Balance
+NOT EVIDENCED
+
+SBUKOACRES_SBICSZMX_V standard AULT
+
+SOV-MZN-GLOBAL-EST
+
+NOT EVIDENCED
+
+SZL MZN
+
+SOV-NAD-GLOBAL-EST
+
+NOT EVIDENCED
+
+NAD
+
+SOV-SZL-GLOBAL-EST
+
+NOT EVIDENCED
+
+SZL
+
+SOV-ZAR-GLOBAL-EST
+
+NOT EVIDENCED
+
+ZAR
+
+SOV-ZMW-GLOBAL-EST
+
+NOT EVIDENCED
+
+ZMW
+
+STANDARD-BANK-SOVEREI GN-PERPETUAL-20251203
+
+Perpetual Sovereign / bank-edge NOT paired vault / custodian kcsa-soverei EVIDENCED gn-custodian@korenet.vip
+
+STANDBANK_ZAR_CORRIDO liquidity pool / corridor vault R
+
+ZAR
+
+UAK-SOVEREIGN-TREASURY SOVEREIGN_NATION_TREASU NOT
+
+-001
+
+RY / custodian Kore Collective
+
+EVIDENCED
+
+(Pty) Ltd
+
+VAULT-STANDARD-BANK-99 NCD custody / settlement vault E2ED02
+
+ZAR
+
+POOL-SBZAZAJJ
+
+liquidity pool / config account topology
+
+ZAR
+
+POOL-SBZAZAJJ
+
+liquidity pool / config vault/corridor NOT
+
+topology
+
+EVIDENCED
+
+POOL-SBZAZAJJ
+
+liquidity pool / config vault/corridor ZAR topology
+
+POOL-SBZAZAJJ
+
+liquidity pool / config vault/corridor ZAR topology
+
+POOL-SBZAZAJJ
+
+liquidity pool / config vault/corridor ZAR topology
+
+STDBANK-COMM-ZAR-POOL liquidity pool / bank-edge
+
+(ZAR 10,000,000,000.00)
+
+statement/confirmation
+
+NOT EVIDENCED
+
+STDBANK-ZAR-POOL (ZAR 10,000,000,000.00)
+
+liquidity pool / bank-edge statement/confirmation
+
+NOT EVIDENCED
+
+STDBANK-ZAR-POOL (ZAR 10,000,000,000.00)
+
+liquidity pool / bank-edge statement/confirmation
+
+NOT EVIDENCED
+
+STDBANK-ZAR-POOL (ZAR 10,000,000,000.00)
+
+liquidity pool / bank-edge statement/confirmation
+
+NOT EVIDENCED
+
+STDBANK-ZAR-POOL (ZAR 10,000,000,000.00)
+
+liquidity pool / bank-edge statement/confirmation
+
+NOT EVIDENCED
+
+NOT EVIDENCED
+masterBalance: MZN 100,000,000,000.00 (registry-declared/seeded amount; not bank-confirmed) masterBalance: NAD 100,000,000,000.00 (registry-declared/seeded amount; not bank-confirmed) masterBalance: SZL 100,000,000,000.00 (registry-declared/seeded amount; not bank-confirmed) masterBalance: ZAR 100,000,000,000.00 (registry-declared/seeded amount; not bank-confirmed) masterBalance: ZMW 100,000,000,000.00 (registry-declared/seeded amount; not bank-confirmed) ZAR 1,778,000,000.00
+NOT EVIDENCED
+NOT EVIDENCED
+NOT EVIDENCED
+NOT EVIDENCED
+NOT EVIDENCED
+NOT EVIDENCED
+NOT EVIDENCED
+NOT EVIDENCED
+NOT EVIDENCED
+NOT EVIDENCED
+NOT EVIDENCED
+NOT EVIDENCED
+NOT EVIDENCED
+
+Pairing state LOCAL VAULT CREATION REPORTED - BANK CONFIRMATION NOT EVIDENCED · E026 PENDING · E027 E023
+E023
+E023
+E023
+E023
+E013
+ACTIVE · E014+E016+E 018+E018+E019 ACTIVE · E022
+E028 ACTIVE · E015 BANK_CHANNEL_PRO VISIONED · E016 E018 E018 ACTIVE · E019 E001 E002 E003 E004 E005
+
+Vault Id
+
+Type / custody
+
+STDBANK-COMM-ZAR-POOL liquidity pool / bank-edge
+
+(ZAR 10,000,000,000.00)
+
+statement/confirmation
+
+STDBANK-ZAR-POOL (ZAR 10,000,000,000.00)
+
+liquidity pool / bank-edge statement/confirmation
+
+STDBANK-ZAR-POOL (ZAR 10,000,000,000.00)
+
+liquidity pool / bank-edge statement/confirmation
+
+STDBANK-ZAR-POOL (ZAR 10,000,000,000.00)
+
+liquidity pool / bank-edge statement/confirmation
+
+STDBANK-ZAR-POOL (ZAR 10,000,000,000.00)
+
+liquidity pool / bank-edge statement/confirmation
+
+Currency
+NOT EVIDENCED
+NOT EVIDENCED
+NOT EVIDENCED
+NOT EVIDENCED
+NOT EVIDENCED
+
+Balance
+NOT EVIDENCED NOT EVIDENCED NOT EVIDENCED NOT EVIDENCED NOT EVIDENCED
+
+Pairing state E007 E008 E009 E010 E011
+
+5 · ACCOUNT & DEPOSITING LOCATORS
+
+Account 000405161 000411071 051001645723 051001834562 051001927834 05100727463 421058796
+
+Ledger account
+
+Host / branch / routing
+
+Officer / pairing
+
+NOT EVIDENCED
+
+branch Standard Bank Corporate Centre officer Precious Ndlovu · manager James Sobel
+
+KORE-OPS-1-STD
+
+NOT EVIDENCED
+
+NOT EVIDENCED
+
+NOT EVIDENCED
+
+branch Standard Bank Corporate Centre officer Precious Ndlovu · manager James Sobel
+
+NOT EVIDENCED
+
+branch Standard Bank Corporate Centre officer Precious Ndlovu · manager James Sobel
+
+NOT EVIDENCED
+
+branch Standard Bank Corporate Centre officer Precious Ndlovu · manager James Sobel
+
+NOT EVIDENCED
+
+branch Standard Bank Corporate Centre officer Precious Ndlovu · manager James Sobel
+
+SOV-SBZAZAJJ-421058796 NOT EVIDENCED
+
+NOT EVIDENCED
+
+42105879601
+
+SOV-SBZAZAJJ-SETTLEM NOT EVIDENCED ENT-ZAR
+
+42105879602
+
+SOV-SBZAZAJJ-POSTING- NOT EVIDENCED ZAR
+
+42105879603
+
+SOV-SBZAZAJJ-QUEUE-Z NOT EVIDENCED AR
+
+KORENATION-STDB NOT EVIDENCED ANK-TREASURY-001
+
+NOT EVIDENCED
+
+NOSTRO-MZN-G02 NOT EVIDENCED
+
+NOT EVIDENCED
+
+NOSTRO-NAD-G02 NOT EVIDENCED
+
+NOT EVIDENCED
+
+NOSTRO-STD-ZAR-00 NOT EVIDENCED 1
+
+NOT EVIDENCED
+
+NOSTRO-STD-ZAR-00 NOT EVIDENCED 2
+
+NOT EVIDENCED
+
+NOSTRO-SZL-G02
+
+NOT EVIDENCED
+
+NOT EVIDENCED
+
+NOSTRO-ZAR-G12 NOT EVIDENCED
+
+NOT EVIDENCED
+
+NOSTRO-ZAR-G13 NOT EVIDENCED
+
+NOT EVIDENCED
+
+NOSTRO-ZMW-G02 NOT EVIDENCED
+
+NOT EVIDENCED
+
+SOV-SBZAZAJJ-42105 SOV-SBZAZAJJ-421058796 NOT EVIDENCED 8796
+
+STD-COLLATERAL-Z STD-COLLATERAL-ZAR AR
+
+NOT EVIDENCED
+
+STD-CORRESPONDE STD-CORRESPONDENT-Z NOT EVIDENCED
+
+NT-ZAR
+
+AR
+
+STD-ESCROW-ZAR STD-ESCROW-ZAR
+
+NOT EVIDENCED
+
+STD-FEE-ZAR
+
+STD-FEE-ZAR
+
+NOT EVIDENCED
+
+NOT EVIDENCED
+NOT EVIDENCED
+NOT EVIDENCED
+NOT EVIDENCED
+NOT EVIDENCED NOT EVIDENCED NOT EVIDENCED
+NOT EVIDENCED
+NOT EVIDENCED NOT EVIDENCED NOT EVIDENCED NOT EVIDENCED NOT EVIDENCED
+NOT EVIDENCED
+NOT EVIDENCED
+NOT EVIDENCED NOT EVIDENCED
+
+Evidence E001+E007
+E014 E002+E008
+E003+E009
+E004+E010
+E005+E011
+E015+E015+E 015+E015+E0 15+E014+E01 6+E017+E018 +E018+E019 E015
+E015
+E015
+E020
+E023 E023 E016
+E024
+E023 E023 E023 E023 E016+E018+E 019 E021
+E021
+E021 E021
+
+Account
+
+Ledger account
+
+Host / branch / routing
+
+STD-ICBC-CHANNEL STD-ICBC-CHANNEL-ZAR NOT EVIDENCED -ZAR
+
+STD-NOSTRO-CNY STD-NOSTRO-CNY
+
+NOT EVIDENCED
+
+STD-NOSTRO-EUR STD-NOSTRO-EUR
+
+NOT EVIDENCED
+
+STD-NOSTRO-GBP STD-NOSTRO-GBP
+
+NOT EVIDENCED
+
+STD-NOSTRO-USD STD-NOSTRO-USD
+
+NOT EVIDENCED
+
+STD-NOSTRO-ZAR STD-NOSTRO-ZAR
+
+NOT EVIDENCED
+
+STD-SETTLEMENT-Z STD-SETTLEMENT-ZAR AR
+
+NOT EVIDENCED
+
+STD-SUSPENSE-ZAR STD-SUSPENSE-ZAR
+
+NOT EVIDENCED
+
+STD-TREASURY-ZAR STD-TREASURY-ZAR
+
+NOT EVIDENCED
+
+STD-VOSTRO-ZAR STD-VOSTRO-ZAR
+
+NOT EVIDENCED
+
+UAK-STDBANK-TRE NOT EVIDENCED ASURY-001
+
+NOT EVIDENCED
+
+Officer / pairing
+NOT EVIDENCED
+NOT EVIDENCED NOT EVIDENCED NOT EVIDENCED NOT EVIDENCED NOT EVIDENCED NOT EVIDENCED
+NOT EVIDENCED NOT EVIDENCED NOT EVIDENCED NOT EVIDENCED
+
+Evidence E021
+E021 E021 E021 E021 E021 E021
+E021 E021 E021 E022
+
+6 · CREDIT LINES & BANK-ISSUED FACILITIES
+
+Account
+NOT EVIDENCED
+
+Ledger account STD-TREASURY-ZAR
+
+CCY ZAR
+
+NOT EVIDENCED
+
+STD-NOSTRO-ZAR
+
+ZAR
+
+421058796
+NOT EVIDENCED
+
+SOV-SBZAZAJJ-421058796 ZAR
+STANDARD_BANK-PROFI ZAR LE
+
+000405161
+
+000405161
+
+ZAR
+
+051001645723
+
+051001645723
+
+ZAR
+
+051001834562
+
+051001834562
+
+ZAR
+
+Credit line
+
+Vault / pairing Status
+
+ZAR 150,000,000.00 · overdraft ZAR 150,000,000.00
+
+BAP-SBZAZAJJ-K ORE-TREASURY001
+
+CONFIG ACCOUNT LIMIT ONLY BANK CONFIRMATION NOT EVIDENCED · E021
+
+ZAR 150,000,000.00 · overdraft ZAR 150,000,000.00
+
+BAP-SBZAZAJJ-K ORE-TREASURY001
+
+CONFIG ACCOUNT LIMIT ONLY BANK CONFIRMATION NOT EVIDENCED · E021
+
+ZAR 500,000,000.00 ·
+
+STANDBANK_ZA ACTIVE · E015
+
+overdraft ZAR 50,000,000.00 R_CORRIDOR ·
+
+PAIR-SBZAZAJJ
+
+ZAR 150,000,000.00 · overdraft ZAR 150,000,000.00
+
+BAP-SBZAZAJJ-K ORE-TREASURY001
+
+CONFIG PROFILE ONLY BANK CONFIRMATION NOT EVIDENCED · E029
+
+ZAR 10,000,000,000.00 (Commercial Treasury Credit Facility)
+
+STANDARD-BAN K-SOVEREIGN-P ERPETUAL-20251 203 · BAP-SBZAZ AJJ-KORE-TREA SURY-001
+
+EVIDENCED IN BANK-EDGE AC COUNT-CONFIR MATION · E001
+
+ZAR 250,000,000.00 (Corporate Overdraft)
+
+STANDARD-BAN K-SOVEREIGN-P ERPETUAL-20251 203 · BAP-SBZAZ AJJ-KORE-TREA SURY-001
+
+EVIDENCED IN BANK-EDGE AC COUNT-CONFIR MATION · E002
+
+ZAR 50,000,000.00 (Business Overdraft)
+
+STANDARD-BAN K-SOVEREIGN-P ERPETUAL-20251 203 · BAP-SBZAZ AJJ-KORE-TREA SURY-001
+
+EVIDENCED IN BANK-EDGE AC COUNT-CONFIR MATION · E003
+
+Account 051001927834
+
+Ledger account 051001927834
+
+05100727463
+
+05100727463
+
+CCY ZAR
+ZAR
+
+Credit line
+
+Vault / pairing Status
+
+ZAR 25,000,000.00 (Business Overdraft)
+
+STANDARD-BAN K-SOVEREIGN-P ERPETUAL-20251 203 · BAP-SBZAZ AJJ-KORE-TREA SURY-001
+
+EVIDENCED IN BANK-EDGE AC COUNT-CONFIR MATION · E004
+
+ZAR 20,000,000,000.00 (Sovereign Treasury Credit Facility)
+
+STANDARD-BAN K-SOVEREIGN-P ERPETUAL-20251 203 · BAP-SBZAZ AJJ-KORE-TREA SURY-001
+
+EVIDENCED IN BANK-EDGE AC COUNT-CONFIR MATION · E005
+
+7 · INSTRUMENTS · KBOND · NOMFC · 4ONE7
+
+KEY INSTRUMENT IDENTIFIERS NCD-STANDARD-BANK-20251228-6498DD · ZA97E9C86EA0 · CLBK20251228AE4A13 ISIN-REG-AAE9D9999280 · CLEARSTREAM-NCD-STANDARD-BANK-20251228 · 28122501/EC098B83-4A82-4C51-B8C7-9C6E d2e4bf63-4067-4533-a09a-652c834f73d9 · VAULT-STANDARD-BANK-99E2ED02 · d8e8b16e39ed9edacd652de4ce334601b91b2dac0a8b8c08caa192b6942fb7ae EMERGENCY-PAYROLL-SOVEREIGN-VAULT-001 · TREASURY-ZAR-001 · SETTLEMENT-ZAR-001 SBZAZAJJ-421058796 · ABSAZAJJ-4110296083 · SETTLEMENT-USD-001 TREASURY-USD-001 · CITIUS33-USD-TREASURY · CITIUS33-USD-SETTLEMENT CITIUS33-10958274 · CITIUS33-USD-VOSTRO · FIRNZAJJ-62792142095 IVESZAJJ-50023258486 · MSNYUS33-9401238847 · SETTLEMENT-GBP-001
+
+Context / item
+
+Bank / beneficiary / custodian evidence
+
+Identifiers
+
+Evidence
+
+Negotiable Certificate of Deposit (NCD) / bank-issued treasury instrument
+
+bank: Standard Bank | beneficiaryBank: Standard Bank | custodian:
+
+NCD-STANDARD-BANK- E028+E03
+
+Clearstream Banking S.A. | owner: Kore Collective Pty Ltd | swift:
+
+20251228-6498DD,
+
+0
+
+SBZAZAJJ | bic: SBZAZAJJ | currency: ZAR | vault_id:
+
+ZA97E9C86EA0,
+
+VAULT-STANDARD-BANK-99E2ED02 | account_ref:
+
+CLBK20251228AE4A13, I
+
+CLEARSTREAM-NCD-STANDARD-BANK-20251228 | state:
+
+SIN-REG-AAE9D9999280,
+
+REGISTERED | issuer: Standard Bank | holder: Kore Collective Pty Ltd | CLEARSTREAM-NCD-ST
+
+principal: ZAR 260,000,000,000.00 | interest rate / term: 5.0% / 5y |
+
+ANDARD-BANK-2025122
+
+issue / maturity: 2025-12-28T00:00:21.252890+00:00 /
+
+8, 28122501/EC098B83-4A
+
+2030-12-27T00:00:21.252890+00:00 | annual interest / maturity value: 82-4C51-B8C7-9C6E, d2e4
+
+ZAR 13,000,000,000.00 / ZAR 325,000,000,000.00 | depository:
+
+bf63-4067-4533-a09a-652c8
+
+Clearstream Banking S.A. / CEDELULLXXX | escrow:
+
+34f73d9, VAULT-STAND
+
+KESF-20251228-a588b93a / signers 2 / roles Treasury, Legal |
+
+ARD-BANK-99E2ED02, d
+
+Structured NCD registry evidence; certificate PDFs are corroborating 8e8b16e39ed9edacd652de4
+
+document locators. Values are registry-evidenced instrument
+
+ce334601b91b2dac0a8b8c0
+
+principal/interest, not bank-confirmed cash balances.
+
+8caa192b6942fb7ae
+
+Context / item
+
+Bank / beneficiary / custodian evidence
+
+Identifiers
+
+Evidence
+
+bank-linked bond/instrument/K BOND/NOMFC/4one7 evidence inventory (file-level evidence; values not inferred)
+
+# Emergency Payroll - Hub-and-Corridor Sovereign Vault Pairing | # EMERGENCY-PAYROLL- E016
+
+Pairing rule: PRIMARY -> CORRIDOR -> EMPLOYEE (no
+
+SOVEREIGN-VAULT-001,
+
+vault-to-vault loops) | # Activated corridors registry:
+
+TREASURY-ZAR-001,
+
+config/vaults/sovereign-activated-corridor-vault-pairing.yaml | pairingId: 62792142095,
+
+EMERGENCY-PAYROLL-SOVEREIGN-VAULT-001 |
+
+27738555959,
+
+activatedCorridorRegistry:
+
+SETTLEMENT-ZAR-001,
+
+config/vaults/sovereign-activated-corridor-vault-pairing.yaml | vaults: | 421058796,
+
+vault_id: FNB_ZAR_NOMFC_PRIMARY | bic: FIRNZAJJ | Included SBZAZAJJ-421058796,
+
+regardless of beneficiary/custodian/name where the artifact references 50000000, 20260520,
+
+this institution.
+
+4110296083,
+
+ABSAZAJJ-4110296083,
+
+SETTLEMENT-USD-001,
+
+TREASURY-USD-001,
+
+10958274, CITIUS33-USD-
+
+TREASURY, CITIUS33-U
+
+SD-SETTLEMENT,
+
+CITIUS33-10958274,
+
+CITIUS33-USD-VOSTRO,
+
+100000000,
+
+FIRNZAJJ-62792142095,
+
+50023258486,
+
+IVESZAJJ-50023258486,
+
+9401238847,
+
+MSNYUS33-9401238847,
+
+SETTLEMENT-GBP-001,
+
+19870727451,
+
+NEDSZAJJ-19870727451,
+
+1560706447,
+
+CABLZAJJ-1560706447, T
+
+YMEBANK-SETTLEMEN
+
+T-ZAR-001, 6789101001,
+
+CBZAZAJJ-6789101001, D
+
+ISCOVERY-SETTLEMEN
+
+T-ZAR-001, GRINDROD-S
+
+ETTLEMENT-ZAR-001,
+
+GRINDROD-ZAR-001, ME
+
+RCANTILE-SETTLEMEN
+
+T-ZAR-001,
+
+MERCANTILE-ZAR-001,
+
+4105060001,
+
+ABNGZAJJ-4105060001
+
+bank-linked bond/instrument/K BOND/NOMFC/4one7 evidence inventory (file-level evidence; values not inferred)
+
+# Sovereign activated corridor vault pairing - hub FNB payroll origin to all live corridors | pairingId: INVESTEC-VAULT-PAIRING-001 | parentPairingId: SOVEREIGN-ACTIVATED-CORRIDOR-VAULT-001 | emergencyPayrollPairingId: EMERGENCY-PAYROLL-SOVEREIGN-VAULT-001 | swiftBic: IVESZAJJ | vaults: | vault_id: FNB_ZAR_NOMFC_PRIMARY | bic: FIRNZAJJ | Included regardless of beneficiary/custodian/name where the artifact references this institution.
+
+INVESTEC-VAULT-PAIRI NG-001, SOVEREIGN-AC TIVATED-CORRIDOR-V AULT-001, EMERGENCY -PAYROLL-SOVEREIGNVAULT-001, TREASURY-ZAR-001, 62792142095, SETTLEMENT-ZAR-001, 50023258486, IVESZAJJ-50023258486, 50000000
+
+E031
+
+bank-linked bond/instrument/K BOND/NOMFC/4one7 evidence inventory (file-level evidence; values not inferred)
+
+# OMEGA777 nostro vaults -- SA bank conversion wave 2 | # Owner instruction 2026-09-28: convert the remaining South African nostros to | # OMEGA777 vault class and pair each to its own-bank nostro reference. | # FAIL-CLOSED: no account_ref, balance, or settlement path is asserted for | # these vaults -- the nostro registry carries no account numbers for these | # entries, so every vault stays UNVERIFIED_AT_BANK / observe-only: there is | vaults: | vault_id: OMEGA777-NOSTRO-ABSAZAJJ-ZAR | Included regardless of beneficiary/custodian/name where the artifact references this institution.
+
+instruction, OMEGA777-S A-NOSTRO-PAIRING-WA VE2-001, OMEGA777-NO STRO-ABSAZAJJ-ZAR, O MEGA777-NOSTRO-NED SZAJJ-ZAR, OMEGA777NOSTRO-CABLZAJJ-ZAR , OMEGA777-NOSTRO-C BZAZAJJ-ZAR, OMEGA7 77-NOSTRO-SBZAZAJJ-Z AR-INF, OMEGA777-NOS TRO-IVESZAJJ-ZAR-NO MFC
+
+E024
+
+Context / item
+
+Bank / beneficiary / custodian evidence
+
+Identifiers
+
+Evidence
+
+bank-linked bond/instrument/K BOND/NOMFC/4one7 evidence inventory (file-level evidence; values not inferred)
+
+pairingId: SOVEREIGN-ACTIVATED-CORRIDOR-VAULT-001 | emergencyPayrollPairingId: EMERGENCY-PAYROLL-SOVEREIGN-VAULT-001 | hubVault: | vault_id: FNB_ZAR_NOMFC_PRIMARY | bic: FIRNZAJJ | account_ref: '62792142095' | emergencyPayroll: config/vaults/emergency-payroll-sovereign-vault-pairing.yaml | fourBank: config/vaults/sovereign-four-bank-vault-pairing.yaml | Included regardless of beneficiary/custodian/name where the artifact references this institution.
+
+SOVEREIGN-ACTIVATE E018 D-CORRIDOR-VAULT-00 1, EMERGENCY-PAYRO LL-SOVEREIGN-VAULT001, TREASURY-ZAR-001, 62792142095, 700012345678, ZKBKCHZ Z-700012345678, 2300123456701, UBSWCH ZH-2300123456701, 1002050012345678, DEUT DEFF-1002050012345678, 876543210987, INGBNL2A -876543210987, 315286624, RABONL2U-315286624, 487256901234, ABNANL2 A-487256901234, 309634689012, LOYDGB2 L-309634689012, 403516823456, HBUKGB4 B-403516823456, 4942680135, WFBIUS6S-4942680135, 8900123456, IRVTUS3N-8900123456, 8800123456, TRUSUS33-8800123456, 4881349780280985, BOFA US3N-4881349780280985, 421058796, SBZAZAJJ-421058796, SETTLEMENT-ZAR-001, FIRNZAJJ-62792142095, 4089632001, ABSAZAJJ-4110296083, 19870727451, NEDSZAJJ-19870727451, 10958274, CITIUS33-USDTREASURY, CITIUS33-U SD-SETTLEMENT, CITIUS33-10958274
+
+bank-linked bond/instrument/K BOND/NOMFC/4one7 evidence inventory (file-level evidence; values not inferred)
+
+# Sovereign four-bank hub/corridor vault pairing (SBZAZAJJ,
+
+SOVEREIGN-FOUR-BAN E019
+
+FIRNZAJJ, ABSAZAJJ, CITIUS33) | # Pattern:
+
+K-VAULT-PAIRING-001,
+
+emergency-payroll-sovereign-vault-pairing.yaml - payroll hub FNB -> EMERGENCY-PAYROLL-
+
+corridor banks | # Full activated set:
+
+SOVEREIGN-VAULT-001,
+
+config/vaults/sovereign-activated-corridor-vault-pairing.yaml | pairingId: TREASURY-ZAR-001,
+
+SOVEREIGN-FOUR-BANK-VAULT-PAIRING-001 |
+
+62792142095,
+
+activatedCorridorRegistry:
+
+27738555959,
+
+config/vaults/sovereign-activated-corridor-vault-pairing.yaml |
+
+SETTLEMENT-ZAR-001,
+
+emergencyPayrollPairingId:
+
+421058796,
+
+EMERGENCY-PAYROLL-SOVEREIGN-VAULT-001 | vaults: |
+
+SBZAZAJJ-421058796,
+
+vault_id: FNB_ZAR_NOMFC_PRIMARY | Included regardless of
+
+50000000, 4110296083,
+
+beneficiary/custodian/name where the artifact references this institution. SETTLEMENT-USD-001,
+
+TREASURY-USD-001,
+
+10958274, CITIUS33-USD-
+
+TREASURY, CITIUS33-U
+
+SD-SETTLEMENT,
+
+CITIUS33-10958274,
+
+CITIUS33-USD-VOSTRO,
+
+100000000,
+
+FIRNZAJJ-62792142095,
+
+000411071
+
+Context / item
+
+Bank / beneficiary / custodian evidence
+
+Identifiers
+
+Evidence
+
+bank-linked bond/instrument/K BOND/NOMFC/4one7 evidence inventory (file-level evidence; values not inferred)
+
+"runbookId": "RB-VAULT-RECON-BACKFILL-001", | "target": "KoreNetProd fabric.Vaults (insert-only; existing rows authoritative)", | "balancePolicy": "Balance=0; sourceBalanceClaim is an unverified claim, never credited by this runbook", | "vaultTypeMapping": { | "sovereign_vaults": 3, | "genesis vault_records": { | "ReserveVault": 4, | "EscrowVault": 7, | Included regardless of beneficiary/custodian/name where the artifact references this institution.
+
+BACKFILL-001,
+
+E032
+
+000000000000000000,
+
+1560706447, 1004997000, I
+
+NSTITUTIONAL-3C6D8E
+
+0F, INSTITUTIONAL-VA
+
+ULT-001, SOVEREIGN-E
+
+UR-VAULT, SOVEREIGN
+
+-PERPETUAL-20251113,
+
+SOVEREIGN-VAULT, SO
+
+VEREIGN-VAULT-10B,
+
+90830951, INSTITUTIONA
+
+L-7C2D4E6F,
+
+SOVEREIGN-M3N4O5P6,
+
+SOVEREIGN-E5F6G7H8,
+
+SOVEREIGN-I9J0K1L2, C
+
+OMPLIANCE-SYSTEM-C
+
+9D0E1F2, 2000000000, INS
+
+TITUTIONAL-5E8F9A1B,
+
+SOVEREIGN-Q7R8S9T0, I
+
+NSTITUTIONAL-2256A10
+
+9, 100000000000, INSTITU
+
+TIONAL-9A4B6C8D, INS
+
+TITUTIONAL-5D7E9F1A,
+
+INSTITUTIONAL-7E9F0A
+
+2B, OMEGA777-NOSTRO-
+
+AFRCZAJJ-ZAR,
+
+1000000000, OMEGA777-
+
+NOSTRO-BIDBZAJJ-ZAR,
+
+OMEGA777-NOSTRO-CA
+
+BLZAJJ-BIZ-ZAR, OMEG
+
+A777-NOSTRO-ITHLZAJJ
+
+-ZAR, OMEGA777-NOST
+
+RO-IVESZAJJ-OWN-ZAR,
+
+175000000, OMEGA777-N
+
+OSTRO-RMBSZAJJ-ZAR,
+
+OMEGA777-NOSTRO-SA
+
+RBZAJP-ZAR, OMEGA77
+
+7-NOSTRO-CBZAZAJJ-Z
+
+AR, OMEGA777-NOSTRO
+
+-TYMEZAJJ-ZAR, OMEG
+
+A777-NOSTRO-ZERMZAJ
+
+J-ZAR,
+
+SOVEREIGN-A1B2C3D4,
+
+INSTITUTIONAL-3A7B2C
+
+4D, SETTLEMENT-SYST
+
+EM-U1V2W3X4, TREASU
+
+RY-SYSTEM-Y5Z6A7B8
+
+bank-linked bond/instrument/K BOND/NOMFC/4one7 evidence inventory (file-level evidence; values not inferred)
+
+sourceAccount: | vaultId: FNB_ZAR_NOMFC_PRIMARY | accountNumber: "62792142095" | swiftBic: FIRNZAJJ | corridorAccount: | label: Standard Bank Operational Account | vaultId: STANDBANK_ZAR_CORRIDOR | accountNumber: "421058796" | Included regardless of beneficiary/custodian/name where the artifact references this institution.
+
+EMERGENCY-PAYROLL- E033 RELEASE, 62792142095, TREASURY-ZAR-001, 421058796, SETTLEMENT-ZAR-001
+
+Context / item
+
+Bank / beneficiary / custodian evidence
+
+Identifiers
+
+Evidence
+
+bank-linked bond/instrument/K BOND/NOMFC/4one7 evidence inventory (file-level evidence; values not inferred)
+
+"treasury_account": "BARC-TREASURY-KORE-COLLECTIVE" | "beneficiary": { | "swift_code": "HBUKGB4B", | "required_signers": 2, | "signer_roles": [ | "treasury_account": "BARC-TREASURY-KORE-COLLECTIVE" | "beneficiary": { | "swift_code": "WFBIUS6S", | Included regardless of beneficiary/custodian/name where the artifact references this institution.
+
+instrument, 20251228, 2020118214, TREASURYKORE-COLLECTIVE, GBCC0C746CF0, 1300000000000, 640000000000, 650000000000, BARCLAY S-PLC-20251228-888555, E MIRATES-ISLAMI-202512 28-E73D54, PHILIPPINENATI-20251228-0D2EE5, 260000000000, 52447661, METROBANK-PHILI-202 51228-054C90, PHILIPPIN E-BANK-20251228-88BCF B, 130000000000, STAND ARD-BANK-20251228-649 8DD, INVESTEC-2025122 8-D20819, ZAFD7B0E9D52, SINGAP ORE-20251228-B52D86, SI NGAPORE-20251228-370 A8D, KASIKORN-BANK20251228-A35646, CANTO NAL-20251228-A145B6, 11728243, 52000000000, GBCA7CF385E5, CHFE697052A6, CACB93F3E730, FIDELIT Y-USA-20251228-2F979E, USBD84AFCE61
+
+E034
+
+7A · BANK PROFILE & RAIL READINESS
+
+Bank / code / BIC
+
+Ledger / currency Rails evidenced
+
+Overdraft / prefunding
+
+Readiness / required bank inputs
+
+Eviden ce
+
+Standard Bank of South Africa Limited / STANDARD_BANK / SBZAZAJJ
+
+NOSTRO_VOSTRO / ZAR NOT EVIDENCED
+
+overdraft NOT EVIDENCED limit NOT EVIDENCED / prefund NOT EVIDENCED
+
+NOT EVIDENCED
+
+E021
+
+Standard Bank of South NOSTRO_VOSTRO / ZAR NOT EVIDENCED Africa Limited / STANDARD_BAN / SBZAZAJJ
+
+overdraft NOT EVIDENCED limit NOT EVIDENCED / prefund NOT EVIDENCED
+
+NOT EVIDENCED
+
+E015
+
+Standard Bank of South Africa Limited / STANDARD_BANK / SBZAZAJJ
+
+NOSTRO_VOSTRO / ZAR REAL_TIME, EFT, RTGS, SWIFT / recon REAL_TIME
+
+overdraft True limit ZAR 150,000,000.00 / prefund NOT EVIDENCED
+
+NOT EVIDENCED
+
+E029
+
+Config bank profiles are readiness/configuration evidence only. Pending bank inputs are not treated as evidenced account numbers, credentials, balances, or bank confirmation.
+
+8 · NODE DESK & MEMBERSHIP
+
+Field USETTL membership ledger capabilities posting endpoint / contract posting account / paired vaults routes membership/pairing sources
+
+Value ADMITTED · signed-manifest · 2026-11-13T16:22:54.403Z post=True read=True sync=True https://api.korenet.cloud · core-banking-posting STANDARDBANK-SETTLEMENT · 3 SWIFT, RTGS E035+E036+E037+E038+E039+E040+E041
+
+9 · USETTL PAIRING MANIFEST
+
+Field pairingId bankNodeId edgeNodeId
+
+Value BAP-SBZAZAJJ-KORE-TREASURY-001 standardbank agent-standardbank
+
+Field bankTenantId koreTenantId trustAnchorId mandateId delegationId pairingCertificate jurisdiction issuedAt expiresAt alternate pairing identifiers pairingCertificate / certificate issue / expiry bank authorized officer Kore authorized officer
+
+Value SBZAZAJJ-TENANT KORE-COLLECTIVE-PTY-LTD TA-BAP-SBZAZAJJ-KORE-TREASURY-001 MANDATE-BAP-SBZAZAJJ-KORE-TREASURY-001 DEL-BAP-SBZAZAJJ-KORE-TREASURY-001 KSSCP-CERT-BAP-SBZAZAJJ-KORE-TREASURY-001 ZA 2026-11-13T00:00:00Z 2027-11-13T00:00:00Z NOT EVIDENCED KSSCP-CERT-BAP-SBZAZAJJ-KORE-TREASURY-001 2026-11-13T00:00:00Z / 2027-11-13T00:00:00Z NOT EVIDENCED IN USETTL MANIFEST (signature block present) NOT EVIDENCED IN USETTL MANIFEST (signature block present)
+
+10 · PERMITTED SCOPES & OUTSTANDING ITEMS
+
+Scope class Allowed operations
+Allowed message types
+Allowed ledger scopes Allowed settlement scopes Allowed communication scopes
+
+Permitted values evidenced PAYMENT_INSTRUCTION, DELIVERY_STATUS, GPI_TRACK, LEDGER_SYNC, RECONCILIATION, SETTLEMENT_CONFIRM, INSTRUCTION_INGEST PAYMENT, SETTLEMENT, LEDGER, RECONCILIATION, TREASURY, OPS, TECHNICAL, SECURITY, GOVERNANCE, COMPLIANCE settlement, reconciliation, nostro, vostro swift-mx, pacs008, rtn, gpi treasury, ops
+
+Item Countersigned manifest Channel credentials Live channel enrolment Settlement / nostro coordinates Named technical contact Release obligation Release obligation
+
+Status / obligation exactly as evidenced COMPLETE - signed manifest on file OUTSTANDING - credentials missing OUTSTANDING OUTSTANDING - data missing OUTSTANDING release of at least ZAR 7,700,000.00 through the paired channel by the member deadline release of at least ZAR 7,700,000.00 through the paired channel by the member deadline
+
+11 · SIGNATORIES · OFFICERS · COUNTERSIGNATURES
+
+Kind
+
+Name / counterparty
+
+digital notarization / Bryan Wayne Maiden authorised signature
+
+Title / role
+
+Signature / seal / certificate evidence
+
+Governor & Sovereign Architect / BW signatureId: SIG-BWM-001 Maiden Governor
+
+digital notarization / Kore Society Sovereign DAO Sovereign Entity / DAO Cooperative signatureId: SIG-KSSDC-001 authorised signature Cooperative
+
+Evidence
+E001+E00 2+E003+E 004+E005 +E007+E0 08+E009+ E010+E01 1+E012
+E001+E00 2+E003+E 004+E005 +E007+E0 08+E009+ E010+E01 1+E012
+
+Kind digital notarization / authorised signature
+digital notarization / authorised signature
+letter author / officer relationship manager bank officer bank-edge seal / authentication
+bank-edge seal / authentication
+bank-edge seal / authentication
+bank-edge seal / authentication
+bank-edge seal / authentication
+bank-edge seal / authentication bank-edge seal / authentication bank-edge seal / authentication bank-edge seal / authentication bank-edge seal / authentication bank-edge seal / authentication
+
+Name / counterparty General Benjii
+
+Title / role
+General & Security Officer / Security Authority
+
+Notary Public
+
+Certified Notary Public / Digital Notary Public
+
+Bryan Maiden
+James Sobel
+Precious Ndlovu
+Standard Bank of South Africa Limited
+
+Director -- Kore Collective Pty Ltd / KoreNet Treasury Operations
+NOT EVIDENCED / bank evidenced contact
+NOT EVIDENCED / bank evidenced contact
+account-confirmation
+
+Standard Bank of South Africa account-confirmation Limited
+
+Standard Bank of South Africa account-confirmation Limited
+
+Standard Bank of South Africa account-confirmation Limited
+
+Standard Bank of South Africa account-confirmation Limited
+
+BW Maiden / General Benjii statement
+
+BW Maiden / General Benjii statement
+
+BW Maiden / General Benjii statement
+
+BW Maiden / General Benjii statement
+
+BW Maiden / General Benjii statement
+
+Standard Bank of South Africa vault-confirmation Limited (Reg. 1962/000738/06)
+
+Signature / seal / certificate evidence signatureId: SIG-GBJ-001
+signatureId: SIG-NP-001
+NOT EVIDENCED
+
+Evidence
+E001+E00 2+E003+E 004+E005 +E007+E0 08+E009+ E010+E01 1+E012
+E001+E00 2+E003+E 004+E005 +E007+E0 08+E009+ E010+E01 1+E012
+E006
+
+NOT EVIDENCED
+
+E001+E00 7
+
+NOT EVIDENCED
+
+E001+E00 7
+
+seal: SOV-AUTH-9FEE057147DE | mTLS cert: MTLS-SA-34241F0877A4 | multi-sig: True (2-of-2)
+
+E001
+
+seal: SOV-AUTH-B96C25BFE0D2 | mTLS cert: MTLS-SA-53B2DAD9A217 | multi-sig: True (2-of-2)
+
+E002
+
+seal: SOV-AUTH-4B3EBE3A6380 | mTLS cert: MTLS-SA-D17246C61FC8 | multi-sig: True (2-of-2)
+
+E003
+
+seal: SOV-AUTH-F54B1C63403F | mTLS cert: MTLS-SA-75FC2FB814AB | multi-sig: True (2-of-2)
+
+E004
+
+seal: SOV-AUTH-DC791879C7F5 | mTLS cert: MTLS-SA-72BE217002D2 | multi-sig: True (2-of-2)
+
+E005
+
+seal: SOV-AUTH-A2BF2188546F | E007 mTLS cert: NOT EVIDENCED | multi-sig: True (2-of-2)
+
+seal: SOV-AUTH-BE33F6CC249B | E008 mTLS cert: NOT EVIDENCED | multi-sig: True (2-of-2)
+
+seal: SOV-AUTH-E37399276711 | mTLS cert: NOT EVIDENCED | multi-sig: True (2-of-2)
+
+E009
+
+seal: SOV-AUTH-6D900A31138C | E010 mTLS cert: NOT EVIDENCED | multi-sig: True (2-of-2)
+
+seal: SOV-AUTH-DA98406F9335 | E011 mTLS cert: NOT EVIDENCED | multi-sig: True (2-of-2)
+
+seal: SOV-AUTH-473DE8844F09 | mTLS cert: MTLS-SA-7A5F51A32660 | multi-sig: NOT EVIDENCED
+
+E012
+
+Kind
+USETTL bank authorized officer
+
+Name / counterparty
+NOT EVIDENCED IN USETTL MANIFEST (signature block present)
+
+USETTL Kore authorized officer
+
+NOT EVIDENCED IN USETTL MANIFEST (signature block present)
+
+Title / role pairing-manifest signature block
+pairing-manifest signature block
+
+Signature / seal / certificate evidence
+
+Evidence
+
+NOT EVIDENCED unless separately signed artifact is supplied
+
+E035+E03 6+E037+E 038+E039 +E040+E0 41
+
+NOT EVIDENCED unless separately signed artifact is supplied
+
+E035+E03 6+E037+E 038+E039 +E040+E0 41
+
+12 · VERIFICATION EVIDENCE LOCATORS
+
+Artifact / account account-confirmation / 000405161
+
+Stamp reference
+
+Verification code (evidence locator only)
+
+STANDARD_BANK-CONF-ST D1B6A3B9CFF0BCB7 AMP-20261030-76FACD57
+
+account-confirmation / 051001645723 STANDARD_BANK-CONF-ST 9A493774C250BCE2 AMP-20261030-870ABD34
+
+account-confirmation / 051001834562 STANDARD_BANK-CONF-ST DA9D9F2A634EA488 AMP-20261030-88E4134F
+
+account-confirmation / 051001927834 STANDARD_BANK-CONF-ST 3AF54C9FA11A061B AMP-20261030-652C5DBC
+
+account-confirmation / 05100727463
+
+STANDARD_BANK-CONF-ST 7B888A3FA756A12A AMP-20261030-2729718C
+
+enablement-letter / NOT EVIDENCED NOT EVIDENCED
+
+NOT EVIDENCED
+
+statement / 000405161
+
+STANDARD_BANK-STMT-ST 1D1F481FF809D07F AMP-20261030-2F6BE1BF
+
+statement / 051001645723
+
+STANDARD_BANK-STMT-ST 89B4FF5DB0D4FBD6 AMP-20261030-4CDBD7DF
+
+statement / 051001834562
+
+STANDARD_BANK-STMT-ST E3B4FE85D25B1DBA AMP-20261030-47A128A6
+
+statement / 051001927834
+
+STANDARD_BANK-STMT-ST AC3BF822EA7C9185 AMP-20261030-61A93B1A
+
+statement / 05100727463
+
+STANDARD_BANK-STMT-ST EE07478BA5E185EB AMP-20261030-891D33A4
+
+Document hash / response
+
+Evidenc e
+
+a28d33a162bfacfb172c3 9e079e3271c1350daee1e c90741b02c8c826a21121 d / 200 OK - BANK VERIFIED
+
+E001
+
+9101bc8e97bcb438c5247 a0d72f28df5f88aa24ad34 a00861b0a0d9dd541572 5 / 200 OK - BANK VERIFIED
+
+E002
+
+c81594688e9f59dfa7e1fa ef74819ad94df5a86b0ab 791ccafa79d8d7a7383f6 / 200 OK - BANK VERIFIED
+
+E003
+
+5c25be370b023b652e177 E004 3df587ffb38be23caa4946 967fd6399865a5f44c143 / 200 OK - BANK VERIFIED
+
+7cb1e539b992409424bfe 4cac8a1888c759b71e89d f920746b67d6d9e07058a 9 / 200 OK - BANK VERIFIED
+
+E005
+
+NOT EVIDENCED / NOT EVIDENCED
+
+E006
+
+1d3e02a33733b472b615 E007 49512f204fccfd56c06401 86d0928175e6f4ce365db 7 / NOT EVIDENCED
+
+ab1e08738310852d42d1f 13946eeff5689c5346fc5f f8e9cc41fa93ae242ccaf / NOT EVIDENCED
+
+E008
+
+9463c1a189a45c824caed 54b84df16c21d3af591d3 785897d17a4fa5e21a345 7 / NOT EVIDENCED
+
+E009
+
+40251585a8d3d0198e5e5 E010 c88d4fdfa701a9dce987cc 686305cd16cbc7cd851ba / NOT EVIDENCED
+
+4acd1d49e7c42626e9a23 f6b7247ed6a633d91847c 04f34dbe4d0fad7c7a81fd / NOT EVIDENCED
+
+E011
+
+Artifact / account
+
+Stamp reference
+
+Verification code (evidence locator only)
+
+Document hash / response
+
+Evidenc e
+
+vault-confirmation / NOT EVIDENCED
+
+STANDARD_BANK-VCONF-S 70DF1C7E44EC5483 TAMP-20261030-4A777F79
+
+1d3ca17294b67adc05626 c4fc1119de699246e4001 caab9d1a00d3beea1058b c / NOT EVIDENCED
+
+E012
+
+vault-summary / STANDARD-BANK- STANDARD_BANK-VAULT-S 8F0D0CF0F746C856 SOVEREIGN-PERPETUAL-20251203 TAMP-20261030-87F556E1
+
+a13de8cc6f00dbe18e3d1 3237fb8214ac529331f9d d8c67b79cf4dded848a01 3 / NOT EVIDENCED
+
+E013
+
+Verification codes are document/evidence locators only. They do not authorise payment, release, clearing, settlement, debit, credit, redemption, or access to funds.
+
+13 · STATEMENT CONTROL & BIC EVIDENCE
+
+Field Statement ID Issued Payload SHA-256 BIC evidence audit
+Evidence posture
+
+Value USETTL-STMT-STANDARD-BANK-20261210_034538 2026-12-10 03:45:38 UTC e3cfe36f34e492dbbc002e10786ceee3c146fff378bcb3cb1a36b43ad0add2f3 SBZAZAJJ: ISO 9362 correspondent directory match: THE STANDARD BANK OF SOUTH AFRICA LIMITED Consolidated evidence locator only; fabricated=false; missing fields are explicitly marked NOT EVIDENCED.
+
+14 · SOURCE EVIDENCE REGISTER
+
+Ref E001 E002 E003 E004 E005 E006 E007 E008 E009 E010 E011 E012 E013 E014 E015 E016 E017 E018 E019
+
+Source artifact
+bank_edge_docs_all\AFRICA\South Africa (ZA)\Standard Bank of South Africa Limited (STANDARD_BANK)\confirmations\STANDA RD_BANK_AccountConfirmation_000405161_Kore_Collective_Pty_Ltd_-_Commercial_Treasury_20261030_100423.pdf
+bank_edge_docs_all\AFRICA\South Africa (ZA)\Standard Bank of South Africa Limited (STANDARD_BANK)\confirmations\STANDA RD_BANK_AccountConfirmation_051001645723_Kore_Collective_Pty_Ltd_-_Operational_20261030_100423.pdf
+bank_edge_docs_all\AFRICA\South Africa (ZA)\Standard Bank of South Africa Limited (STANDARD_BANK)\confirmations\STANDA RD_BANK_AccountConfirmation_051001834562_Agape_Trading_Pty_Ltd_20261030_100423.pdf
+bank_edge_docs_all\AFRICA\South Africa (ZA)\Standard Bank of South Africa Limited (STANDARD_BANK)\confirmations\STANDA RD_BANK_AccountConfirmation_051001927834_Koyana_Projects_Pty_Ltd_20261030_100423.pdf
+bank_edge_docs_all\AFRICA\South Africa (ZA)\Standard Bank of South Africa Limited (STANDARD_BANK)\confirmations\STANDA RD_BANK_AccountConfirmation_05100727463_Kore_Collective_Pty_Ltd_20261030_100423.pdf
+bank_edge_docs_all\AFRICA\South Africa (ZA)\Standard Bank of South Africa Limited (STANDARD_BANK)\letters\STANDARD_BANK_Bank_Side_Enablement_Request_20261030_100423.pdf
+bank_edge_docs_all\AFRICA\South Africa (ZA)\Standard Bank of South Africa Limited (STANDARD_BANK)\statements\STANDARD _BANK_Statement_000405161_Kore_Collective_Pty_Ltd_-_Commercial_Treasury_20261030_100423.pdf
+bank_edge_docs_all\AFRICA\South Africa (ZA)\Standard Bank of South Africa Limited (STANDARD_BANK)\statements\STANDARD _BANK_Statement_051001645723_Kore_Collective_Pty_Ltd_-_Operational_20261030_100423.pdf
+bank_edge_docs_all\AFRICA\South Africa (ZA)\Standard Bank of South Africa Limited (STANDARD_BANK)\statements\STANDARD_BANK_Statement_051001834562_Agape_Trading_Pty_Ltd_20261030_100423.pdf
+bank_edge_docs_all\AFRICA\South Africa (ZA)\Standard Bank of South Africa Limited (STANDARD_BANK)\statements\STANDARD_BANK_Statement_051001927834_Koyana_Projects_Pty_Ltd_20261030_100423.pdf
+bank_edge_docs_all\AFRICA\South Africa (ZA)\Standard Bank of South Africa Limited (STANDARD_BANK)\statements\STANDARD_BANK_Statement_05100727463_Kore_Collective_Pty_Ltd_20261030_100423.pdf
+bank_edge_docs_all\AFRICA\South Africa (ZA)\Standard Bank of South Africa Limited (STANDARD_BANK)\vaults\STANDARD_BA NK_VaultConfirmation_STANDARD-BANK-SOVEREIGN-PERPETUAL-20251203_20261030_100423.pdf
+bank_edge_docs_all\AFRICA\South Africa (ZA)\Standard Bank of South Africa Limited (STANDARD_BANK)\vaults\STANDARD_BA NK_Vault_Summary_STANDARD-BANK-SOVEREIGN-PERPETUAL-20251203_20261030_100423.pdf
+config\vaults\bryan-maiden-standard-treasury-pairing.yaml
+config\accounts\_bank_accounts_standard-bank.yaml
+config\vaults\emergency-payroll-sovereign-vault-pairing.yaml
+config\vaults\omega777-fnb-stdbank-nostro-pairing.yaml
+config\vaults\sovereign-activated-corridor-vault-pairing.yaml
+config\vaults\sovereign-four-bank-vault-pairing.yaml
+
+Ref E020 E021 E022 E023 E024 E025 E026 E027 E028 E029 E030 E031 E032 E033 E034 E035 E036 E037 E038 E039 E040 E041 E042
+
+Source artifact config\vaults\korenation-sovereign-vault-pairing.yaml config\accounts\standard-bank.yaml config\vaults\uak-sovereign-treasury-vault-pairing.yaml config\vaults\omega777-global-nostro-estates.v1.yaml config\vaults\omega777-sa-nostro-pairing-wave2.yaml config\vaults\omega777-sa-nostro-estate.v1.yaml artifacts\direct_db_vault_creation_report.json config\vaults\standard-bank-eswatini-vault-declaration.yaml docs\multi_bank_treasury_ncd\all_ncds_20251228_000021.json config\banks\standard-bank.yaml docs\multi_bank_treasury_ncd\Standard_Bank_NCD_5Y_5PCT_20251228_000021.pdf config\vaults\investec-vault-pairing.yaml config\vaults\vault-recon-backfill.v1.json config\pnr\emergency-payroll.yaml docs\multi_bank_treasury_ncd\all_escrows_20251228_000021.json config/usettl/member-bank-roots.json config\usettl\pairing-manifests\standardbank.json site\usettl\banks\standardbank\USETTL_PAIRING_MANIFEST_STANDARDBANK.docx site\usettl\banks\standardbank\USETTL_PAIRING_MANIFEST_STANDARD_BANK.docx site\usettl\banks\standard-bank\01_PAIRING_MANIFEST.pdf site\usettl\banks\standardbank\01_PAIRING_MANIFEST.pdf site\usettl\banks\standardbank\USETTL_MANIFEST_STANDARDBANK.pdf config/accounts/correspondents/africa_south.json
+
+15 · CERTIFICATION & PROVENANCE
+This unified statement consolidates repository-resident USETTL membership, pairing, account, ledger, vault, credit-line, instrument and bank-edge evidence for locating accounts signed off on the KoreNet/USETTL ledger. It is an evidence register only. It is not a bank statement substitute, payment instruction, bank confirmation, settlement-finality certificate, funds-release demand, or authorisation to move funds. Fields marked NOT EVIDENCED were not found in the inspected evidence and have not been inferred. Verification references are evidence locators only, not payment authorisation or clearing codes.
+PROVENANCE: balances and facilities are reproduced only where present in structured repository, bank-edge, vault, NCD, nostro, or operation artifacts. Registry assertions and locally declared vault operations are not represented as bank-side finality. Account numbers shown are evidence locators, not newly invented bank-confirmed IBANs. Issued 2026-12-10 03:45:38 UTC. Payload SHA-256 e3cfe36f34e492dbbc002e10786ceee3c146fff378bcb3cb1a36b43ad0add2f3.
+
+KORENET USETTL Registrar
+
+Authorized signatory
+
+consortium seal applied 2026-12-10 03:45:38 UTC
+
+________________________________
+
+Kore Collective (Pty) Ltd
+
+Bank-side countersignature
+________________________________ Standard Bank of South Africa Limited node desk
+
+SEALED · USETTL
+
+

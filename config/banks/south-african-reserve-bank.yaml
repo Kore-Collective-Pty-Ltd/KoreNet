@@ -1,0 +1,16 @@
+bankCode: SARB
+bankName: South African Reserve Bank
+swiftCode: SARBZAJP
+institutionClass: CENTRAL_BANK
+jurisdiction:
+  country: ZA
+  regulator: SARB
+  region: AFRICA
+  timezone: Africa/Johannesburg
+  complianceFrameworks:
+  - FATF
+  - Basel III
+ledgerModel:
+  type: FULL_RESERVE
+generatedBy: world-convergence-generator 2026-12-11
+evidenceNote: Registry-level institution record. No bank-side confirmation evidenced.

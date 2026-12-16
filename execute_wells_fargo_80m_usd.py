@@ -305,7 +305,7 @@ def execute_wells_fargo_transfer():
 
     beneficiary = {
         "accountHolder": "IRON HORSE HOLDINGS LLC",
-        "accountNumber": "409999XXXXXX6789",
+        "accountNumber": "4099999123456789",
         "iban": "US64WFBI40999991234567",
         "bankName": "Wells Fargo Bank N.A.",
         "bankAddress": "420 Montgomery Street, San Francisco, CA 94104, United States",

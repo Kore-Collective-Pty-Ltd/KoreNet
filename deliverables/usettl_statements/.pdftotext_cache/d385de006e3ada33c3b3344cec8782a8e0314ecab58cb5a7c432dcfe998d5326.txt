@@ -1,0 +1,527 @@
+CONS ORT I U
+
+KORENET USETTL CONSORTIUM
+
+ACCOUNT
+
+&
+
+VAULT
+
+REGISTER -- SOVEREIGN-VAULT BASED · DOC-REF ISSUE -- supersedes prior statements · accts 7 · vaults
+
+U6 S· Tcr-DedEiUt 4T·SCinHstEr-3ACCTS-2026121E0T·
+
+FRUESSHE
+
+T
+
+T
+
+L
+
+Deutsche Bank AG · node desks deutsche-bank + deutsche-bank-deutdeff · BIC DEUTDEFF · issued 2026-12-10T03:45Z
+
+KOREN
+
+1 · SOVEREIGN VAULT BASE
+Sovereign vault -- DB-SOV-PERPETUAL-FE1B9C0B · type sovereign_perpetual · structured operation artifact
+
+USETTL
+SEALED
+UST-DEUTSCHE-ACCTS-20261210
+
+CH E
+
+M · DEUTS
+
+Balance: EUR 2,000,000,000,000.00 · callable facility: EUR 6,000,000,000,000.00
+
+Sovereign vault -- KORENATION-SOVEREIGN-VAULT-001 · type SOVEREIGN_PLATFORM_TREASURY · config vault/corridor topology
+
+Corporate account DB-CORP-655AB5EC · credit line EUR 1,000,000,000,000.00 · pairing BAP-DEUTDEDB-KORE-DE-001
+
+Source: artifacts\deutsche_bank_sovereign_vault_report_20251126_230100.json · config\vaults\korenation-sovereign-vault-pairing.yaml
+
+2 · TREASURY ACCOUNTS
+
+Account / Vault 1002050012345678
+
+Type
+sovereign_treasury / TREASURY
+
+CCY EUR
+
+Balance
+NOT EVIDENCED
+
+100205001234567801 100205001234567802 DB-CORP-655AB5EC
+
+settlement / SETTLEMENT
+posting / OPERATING
+NOT EVIDENCED
+
+KORENATION-DEUTSCHE-EUR NOT EVIDENCED -001
+SOV-DEUTDEFF-1002050012345 TREASURY 678
+
+NOT EVIDENCED NOT EVIDENCED EUR
+EUR
+
+NOT EVIDENCED
+NOT EVIDENCED
+credit line EUR 1,000,000,000,000.00
+NOT EVIDENCED
+
+EUR
+
+NOT EVIDENCED
+
+Basis
+DEUTDEFF_CORRIDOR · config vault/corridor topology · E001+E002+E003
+DEUTDEFF_CORRIDOR · config account topology · E001
+DEUTDEFF_CORRIDOR · config account topology · E001
+structured operation artifact · E004
+config vault/corridor topology · E005
+DEUTDEFF_CORRIDOR · config account topology · E006
+
+3 · NOSTRO ACCOUNTS
+
+Nostro NOSTRO-EUR-G23
+
+Rail / Correspondent Deutsche Bank · BAP-EUR-G23
+
+CCY
+NOT EVIDENCED
+
+Facility / Balance config vault/corridor topology · E007
+
+4 · VAULT INVENTORY
+
+Vault Id
+
+Type / custody
+
+Currency
+
+DB-INSTITUTIONAL-1B5C7D9 INSTITUTIONAL / Deutsche Bank EUR
+
+E
+
+Institutional Vault
+
+DB-SOV-PERPETUAL-FE1B9C sovereign_perpetual 0B
+
+EUR
+
+DEUTDEFF_CORRIDOR
+
+account corridor vault
+
+EUR
+
+DEUTSCHE_EUR_CORRIDOR clearing_corridor
+
+EUR
+
+KORE-USDT-VAULT-20B-DEU TREASURY TSCHE
+
+NOT EVIDENCED
+
+KORENATION-SOVEREIGN-V SOVEREIGN_PLATFORM_TRE NOT
+
+AULT-001
+
+ASURY / custodian Kore Collective EVIDENCED
+
+(Pty) Ltd
+
+POOL-DEUTDEFF
+
+liquidity pool / config account topology
+
+EUR
+
+POOL-DEUTDEFF
+
+liquidity pool / config vault/corridor EUR topology
+
+POOL-DEUTDEFF
+
+liquidity pool / config vault/corridor EUR topology
+
+Balance
+
+Pairing state
+
+NOT EVIDENCED
+
+LOCAL VAULT CREATION REPORTED - BANK CONFIRMATION NOT EVIDENCED · E008
+
+EUR 2,000,000,000,000.00 · callable facility: EUR 6,000,000,000,000.00
+
+ARTIFACT-DECLARED OPERATION RECORD · E004
+
+NOT EVIDENCED
+
+ACTIVE · E002+E003
+
+NOT EVIDENCED
+
+ACTIVE · E009
+
+NOT EVIDENCED
+
+ACTIVE · E010
+
+NOT EVIDENCED
+
+ACTIVE · E005
+
+NOT EVIDENCED NOT EVIDENCED NOT EVIDENCED
+
+ACTIVE · E001 ACTIVE · E002 ACTIVE · E003
+
+5 · ACCOUNT & DEPOSITING LOCATORS
+
+Account
+
+Ledger account
+
+Host / branch / routing
+
+1002050012345678
+
+SOV-DEUTDEFF-100205001 NOT EVIDENCED 2345678
+
+100205001234567801 SOV-DEUTDEFF-SETTLEM NOT EVIDENCED ENT-EUR
+
+100205001234567802 SOV-DEUTDEFF-POSTING NOT EVIDENCED -EUR
+
+DB-CORP-655AB5EC DB-CORP-655AB5EC
+
+NOT EVIDENCED
+
+KORENATION-DEUT NOT EVIDENCED SCHE-EUR-001
+
+NOT EVIDENCED
+
+NOSTRO-EUR-G23 NOT EVIDENCED
+
+NOT EVIDENCED
+
+SOV-DEUTDEFF-1002 SOV-DEUTDEFF-100205001 NOT EVIDENCED
+
+050012345678
+
+2345678
+
+Officer / pairing
+NOT EVIDENCED
+NOT EVIDENCED
+NOT EVIDENCED
+NOT EVIDENCED NOT EVIDENCED
+NOT EVIDENCED NOT EVIDENCED
+
+Evidence E001+E002+E 003 E001
+E001
+E004 E005
+E007 E006
+
+6 · CREDIT LINES & BANK-ISSUED FACILITIES
+
+Account 1002050012345678
+NOT EVIDENCED
+
+Ledger account
+
+CCY
+
+SOV-DEUTDEFF-100205001 EUR 2345678
+
+DB-PROFILE
+
+EUR
+
+1002050012345678
+
+SOV-DEUTDEFF-100205001 EUR 2345678
+
+DB-CORP-655AB5EC DB-CORP-655AB5EC
+
+EUR
+
+Credit line
+
+Vault / pairing Status
+
+EUR 750,000,000.00 ·
+
+DEUTDEFF_COR ACTIVE · E001
+
+overdraft EUR 75,000,000.00 RIDOR ·
+
+PAIR-DEUTDEFF
+
+EUR 50,000,000.00 · overdraft EUR 50,000,000.00
+
+BAP-DEUTDEDBKORE-DE-001
+
+CONFIG PROFILE ONLY BANK CONFIRMATION NOT EVIDENCED · E011
+
+EUR 75,000,000.00 · overdraft EUR 75,000,000.00
+
+DEUTDEFF_COR RIDOR · BAP-DE UTDEDB-KOREDE-001
+
+CONFIG VAULT/ CORRIDOR LIMIT ONLY BANK CONFIRMATION NOT EVIDENCED · E002
+
+EUR 1,000,000,000,000.00
+
+DB-SOV-PERPET UAL-FE1B9C0B · PAIR-DB-4989AB 70
+
+ARTIFACT-DEC LARED OPERATION RECORD BANK CONFIRMATION NOT EVIDENCED · E004
+
+7 · INSTRUMENTS · KBOND · NOMFC · 4ONE7
+
+KEY INSTRUMENT IDENTIFIERS DB-SOV-PERPETUAL-FE1B9C0B · DB-CORP-655AB5EC · PAIR-DB-4989AB70 KORE-DB-SOV-5EDED56BFA38 · SOVEREIGN-ACTIVATED-CORRIDOR-VAULT-001 · EMERGENCY-PAYROLL-SOVEREIGN-VAULT-001 TREASURY-ZAR-001 · 700012345678 · ZKBKCHZZ-700012345678 2300123456701 · UBSWCHZH-2300123456701 · 1002050012345678 DEUTDEFF-1002050012345678 · 876543210987 · INGBNL2A-876543210987 RABONL2U-315286624 · 487256901234 · ABNANL2A-487256901234 309634689012 · LOYDGB2L-309634689012 · 403516823456 HBUKGB4B-403516823456 · WFBIUS6S-4942680135 · IRVTUS3N-8900123456
+
+Context / item
+
+Bank / beneficiary / custodian evidence
+
+sovereign vault / corporate credit-line operation artifact
+
+bank: Deutsche Bank AG | swift: DEUTDEFFXXX | bic: DEUTDEFFXXX | currency: EUR | sovereign vault balance: EUR 2,000,000,000,000.00 | callable facility: EUR 6,000,000,000,000.00 | corporate account limit: EUR 2,000,000,000,000.00 | corporate credit line: EUR 1,000,000,000,000.00 | Structured local operation artifact; amounts are artifact-declared and not bank-side confirmed spendable balances.
+
+Identifiers
+
+Evidence
+
+DB-SOV-PERPETUAL-FE 1B9C0B, DB-CORP-655AB5EC, PAIR-DB-4989AB70, KOR E-DB-SOV-5EDED56BFA 38
+
+E004
+
+Context / item
+
+Bank / beneficiary / custodian evidence
+
+4ONE7 multi-currency sovereign vault cluster / corridor item
+
+bank_name: Deutsche Bank | bic: DEUTDEFF | currency: EUR | vault_id: DEUTSCHE_EUR_CORRIDOR | ssi_ref: KORE-DEUTSCHE-EUR-CORRIDOR-001 | role: clearing_corridor | state: ACTIVE
+
+bank-linked bond/instrument/K BOND/NOMFC/4one7 evidence inventory (file-level evidence; values not inferred)
+
+pairingId: SOVEREIGN-ACTIVATED-CORRIDOR-VAULT-001 | emergencyPayrollPairingId: EMERGENCY-PAYROLL-SOVEREIGN-VAULT-001 | hubVault: | vault_id: FNB_ZAR_NOMFC_PRIMARY | bic: FIRNZAJJ | account_ref: '62792142095' | emergencyPayroll: config/vaults/emergency-payroll-sovereign-vault-pairing.yaml | fourBank: config/vaults/sovereign-four-bank-vault-pairing.yaml | Included regardless of beneficiary/custodian/name where the artifact references this institution.
+
+Identifiers
+NOT EVIDENCED
+
+Evidence E009
+
+SOVEREIGN-ACTIVATE E003 D-CORRIDOR-VAULT-00 1, EMERGENCY-PAYRO LL-SOVEREIGN-VAULT001, TREASURY-ZAR-001, 62792142095, 700012345678, ZKBKCHZ Z-700012345678, 2300123456701, UBSWCH ZH-2300123456701, 1002050012345678, DEUT DEFF-1002050012345678, 876543210987, INGBNL2A -876543210987, 315286624, RABONL2U-315286624, 487256901234, ABNANL2 A-487256901234, 309634689012, LOYDGB2 L-309634689012, 403516823456, HBUKGB4 B-403516823456, 4942680135, WFBIUS6S-4942680135, 8900123456, IRVTUS3N-8900123456, 8800123456, TRUSUS33-8800123456, 4881349780280985, BOFA US3N-4881349780280985, 421058796, SBZAZAJJ-421058796, SETTLEMENT-ZAR-001, FIRNZAJJ-62792142095, 4089632001, ABSAZAJJ-4110296083, 19870727451, NEDSZAJJ-19870727451, 10958274, CITIUS33-USDTREASURY, CITIUS33-U SD-SETTLEMENT, CITIUS33-10958274
+
+7A · BANK PROFILE & RAIL READINESS
+
+Bank / code / BIC
+
+Ledger / currency Rails evidenced
+
+Overdraft / prefunding
+
+Readiness / required bank inputs
+
+Eviden ce
+
+Deutsche Bank AG / DEUTSCHE / DEUTDEFF
+
+NOSTRO_VOSTRO / EUR NOT EVIDENCED
+
+overdraft NOT EVIDENCED limit NOT EVIDENCED / prefund NOT EVIDENCED
+
+NOT EVIDENCED
+
+E006
+
+Deutsche Bank AG /
+
+NOSTRO_VOSTRO / EUR NOT EVIDENCED
+
+DEUTSCHE_BAN / DEUTDEFF
+
+overdraft NOT EVIDENCED limit NOT EVIDENCED / prefund NOT EVIDENCED
+
+NOT EVIDENCED
+
+E001
+
+Deutsche Bank AG / DB / NOSTRO_VOSTRO / EUR SWIFT, SEPA, RTGS
+
+DEUTDEFF
+
+/ recon REAL_TIME
+
+overdraft True limit EUR 50,000,000.00 / prefund NOT EVIDENCED
+
+NOT EVIDENCED
+
+E011
+
+Config bank profiles are readiness/configuration evidence only. Pending bank inputs are not treated as evidenced account numbers, credentials, balances, or bank confirmation.
+
+8 · NODE DESK & MEMBERSHIP
+
+Field USETTL membership ledger capabilities
+
+Value ADMITTED · signed-manifest · 2026-11-15T19:10:17.756Z post=True read=True sync=True
+
+Field posting endpoint / contract posting account / paired vaults routes membership/pairing sources
+
+Value https://api.korenet.cloud · core-banking-posting -·0 SWIFT, RTGS E012+E013+E014+E015+E016+E017+E018+E019+E020
+
+9 · USETTL PAIRING MANIFEST
+
+Field pairingId bankNodeId edgeNodeId bankTenantId koreTenantId trustAnchorId mandateId delegationId pairingCertificate jurisdiction issuedAt expiresAt alternate pairing identifiers pairingCertificate / certificate issue / expiry bank authorized officer Kore authorized officer
+
+Value BAP-DEUTDEDB-KORE-DE-001 deutsche-bank agent-deutsche-bank DEUTDEDB-TENANT KORE-COLLECTIVE-PTY-LTD TA-BAP-DEUTDEDB-KORE-DE-001 MANDATE-BAP-DEUTDEDB-KORE-DE-001 DEL-BAP-DEUTDEDB-KORE-DE-001 KSSCP-CERT-BAP-DEUTDEDB-KORE-DE-001 DE 2026-11-15T00:00:00Z 2027-11-15T00:00:00Z BAP-DEUTDEFF-KORE-DE-001 KSSCP-CERT-BAP-DEUTDEDB-KORE-DE-001 2026-11-15T00:00:00Z / 2027-11-15T00:00:00Z NOT EVIDENCED IN USETTL MANIFEST (signature block present) NOT EVIDENCED IN USETTL MANIFEST (signature block present)
+
+9A · ADDITIONAL USETTL PAIRING MANIFESTS
+
+Node / source
+
+Pairing ID
+
+Bank node
+
+Membership
+
+deutsche-bank-deutdef f / config/usettl/mem ber-bank-roots.json; config\usettl\pairing -manifests\deutsche-b ank-deutdeff.json
+
+BAP-DEUTDEFF-KORE-DE-001 deutsche-bank-deu tdeff
+
+ADMITTED
+
+Certificate
+
+Issue / expiry
+
+Eviden ce
+
+KSSCP-CERT-BAP-DEUTDEFF-K 2026-11-15T00:00: E012+E
+
+ORE-DE-001
+
+00Z / 2027-11-15T 014
+
+00:00:00Z
+
+10 · PERMITTED SCOPES & OUTSTANDING ITEMS
+
+Scope class Allowed operations
+Allowed message types
+Allowed ledger scopes Allowed settlement scopes Allowed communication scopes
+
+Permitted values evidenced PAYMENT_INSTRUCTION, DELIVERY_STATUS, GPI_TRACK, LEDGER_SYNC, RECONCILIATION, SETTLEMENT_CONFIRM, INSTRUCTION_INGEST PAYMENT, SETTLEMENT, LEDGER, RECONCILIATION, TREASURY, OPS, TECHNICAL, SECURITY, GOVERNANCE, COMPLIANCE settlement, reconciliation, nostro, vostro swift-mx, pacs008, rtn, gpi treasury, ops
+
+Item Countersigned manifest Channel credentials Live channel enrolment Settlement / nostro coordinates Named technical contact
+
+Status / obligation exactly as evidenced COMPLETE - signed manifest on file OUTSTANDING - credentials missing OUTSTANDING OUTSTANDING - data missing OUTSTANDING
+
+Item Release obligation
+Release obligation
+
+Status / obligation exactly as evidenced
+release of at least USD 7,700,000.00 (or the corridor equivalent) through the paired channel by the member deadline
+release of at least USD 7,700,000.00 (or the corridor equivalent) through the paired channel by the member deadline
+
+11 · SIGNATORIES · OFFICERS · COUNTERSIGNATURES
+
+Kind
+
+Name / counterparty
+
+Title / role
+
+USETTL bank authorized officer
+
+NOT EVIDENCED IN USETTL MANIFEST (signature block present)
+
+pairing-manifest signature block
+
+USETTL Kore authorized officer
+
+NOT EVIDENCED IN USETTL MANIFEST (signature block present)
+
+pairing-manifest signature block
+
+Signature / seal / certificate evidence
+
+Evidence
+
+NOT EVIDENCED unless separately signed artifact is supplied
+
+E012+E01 3+E014+E 015+E016 +E017+E0 18+E019+ E020
+
+NOT EVIDENCED unless separately signed artifact is supplied
+
+E012+E01 3+E014+E 015+E016 +E017+E0 18+E019+ E020
+
+12 · VERIFICATION EVIDENCE LOCATORS
+
+Artifact / account
+
+Stamp reference
+
+Verification code (evidence locator only)
+
+Document hash / response
+
+Evidenc e
+
+NO BANK-EDGE PDF ARTIFACT EVIDENCED FOR THIS INSTITUTION
+
+NOT EVIDENCED
+
+NOT EVIDENCED
+
+NOT EVIDENCED
+
+NOT EVI DENCED
+
+Verification codes are document/evidence locators only. They do not authorise payment, release, clearing, settlement, debit, credit, redemption, or access to funds.
+
+13 · STATEMENT CONTROL & BIC EVIDENCE
+
+Field Statement ID Issued Payload SHA-256 BIC evidence audit
+Evidence posture
+
+Value USETTL-STMT-DEUTSCHE-BANK-20261210_034514 2026-12-10 03:45:14 UTC f59ad53c64b8019652e68a047b480358b523bdc4fbec1794b419e7d6a319d81a DEUTDEFF: ISO 9362 correspondent directory match: DEUTSCHE BANK AG; DEUTDEDB: ISO 9362 correspondent directory match: DEUTSCHE BANK AG Consolidated evidence locator only; fabricated=false; missing fields are explicitly marked NOT EVIDENCED.
+
+14 · SOURCE EVIDENCE REGISTER
+
+Ref E001 E002 E003 E004 E005 E006 E007 E008 E009 E010 E011 E012 E013
+
+Source artifact config\accounts\_bank_accounts_deutsche-bank.yaml config\vaults\deutsche-bank-treasury-vault-pairing.yaml config\vaults\sovereign-activated-corridor-vault-pairing.yaml artifacts\deutsche_bank_sovereign_vault_report_20251126_230100.json config\vaults\korenation-sovereign-vault-pairing.yaml config\accounts\deutsche-bank.yaml config\vaults\omega777-global-nostro-estates.v1.yaml artifacts\direct_db_vault_creation_report.json config\vaults\4one7-multi-currency-sovereign-vault-cluster.yaml config\vaults\kraken-vault-pairing.yaml config\banks\deutsche-bank.yaml config/usettl/member-bank-roots.json config\usettl\pairing-manifests\deutsche-bank.json
+
+Ref E014 E015 E016 E017 E018 E019 E020 E021
+
+Source artifact config\usettl\pairing-manifests\deutsche-bank-deutdeff.json site\usettl\banks\deutsche-bank\USETTL_PAIRING_MANIFEST_DEUTSCHE_BANK.docx site\usettl\banks\deutsche-bank-deutdeff\USETTL_PAIRING_MANIFEST_DEUTSCHE_BANK_DEUTDEFF.docx site\usettl\banks\deutsche-bank\01_PAIRING_MANIFEST.pdf site\usettl\banks\deutsche-bank\USETTL_MANIFEST_DEUTSCHE_BANK.pdf site\usettl\banks\deutsche-bank-deutdeff\01_PAIRING_MANIFEST.pdf site\usettl\banks\deutsche-bank-deutdeff\USETTL_MANIFEST_DEUTSCHE_BANK_DEUTDEFF.pdf config/accounts/correspondents/europe_west-6.json
+
+15 · CERTIFICATION & PROVENANCE
+This unified statement consolidates repository-resident USETTL membership, pairing, account, ledger, vault, credit-line, instrument and bank-edge evidence for locating accounts signed off on the KoreNet/USETTL ledger. It is an evidence register only. It is not a bank statement substitute, payment instruction, bank confirmation, settlement-finality certificate, funds-release demand, or authorisation to move funds. Fields marked NOT EVIDENCED were not found in the inspected evidence and have not been inferred. Verification references are evidence locators only, not payment authorisation or clearing codes.
+PROVENANCE: balances and facilities are reproduced only where present in structured repository, bank-edge, vault, NCD, nostro, or operation artifacts. Registry assertions and locally declared vault operations are not represented as bank-side finality. Account numbers shown are evidence locators, not newly invented bank-confirmed IBANs. Issued 2026-12-10 03:45:14 UTC. Payload SHA-256 f59ad53c64b8019652e68a047b480358b523bdc4fbec1794b419e7d6a319d81a.
+
+KORENET USETTL Registrar
+
+Authorized signatory
+
+consortium seal applied 2026-12-10 03:45:14 UTC
+
+________________________________
+
+Kore Collective (Pty) Ltd
+
+Bank-side countersignature
+________________________________ Deutsche Bank AG node desk
+
+SEALED · USETTL
+
+

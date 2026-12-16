@@ -39,6 +39,8 @@ spec:
             - containerPort: 8080
               name: http
           env:
+            - name: OMEGAPRIME_BASE_URL
+              value: {{ .Values.korenetPrime.omegaprimeBaseUrl | quote }}
             - name: SERVICE_BUS_NAMESPACE_FQDN
               value: {{ .Values.korenetPrime.serviceBusFqdn | quote }}
             - name: KORENET_PRIME_EVENT_TOPIC
@@ -49,11 +51,11 @@ spec:
                   name: korenet-prime-secrets
                   key: redis-url
                   optional: true
-            - name: KORENET_PG_CONNECTION_STRING
+            - name: KORENET_SQL_CONNECTION_STRING
               valueFrom:
                 secretKeyRef:
                   name: korenet-prime-secrets
-                  key: pg-connection-string
+                  key: sql-connection-string
                   optional: true
             - name: KORENET_SIGNING_KEY
               valueFrom:

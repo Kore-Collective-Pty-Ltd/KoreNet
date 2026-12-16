@@ -7,7 +7,7 @@ warn: KoreOrchestrator.Module.Services.Implementations.ComplianceIntegrationServ
          at Azure.Messaging.ServiceBus.ServiceBusClient..ctor(String connectionString)
          at KoreOrchestrator.Module.Services.Implementations.FabricIntegrationBase..ctor(String serviceName, String fabricGrpcEndpoint, String serviceBusConnectionString, String redisConnectionString, ILogger logger) in /src/KoreOrchestrator.Module/Services/Implementations/FabricIntegrationBase.cs:line 42
 info: Common.Fabric.Messaging.MessageBus[0]
-      ServiceBusClientFactory[common-fabric-message-bus]: using Workload Identity (FQDN=korenet-servicebus.servicebus.windows.net)
+      ServiceBusClientFactory[common-fabric-message-bus]: using Workload Identity (FQDN=korenet-servicebus-premium.servicebus.windows.net)
 info: Common.Fabric.Messaging.MessageBus[0]
       MessageBus: Connected to Azure Service Bus
 info: Common.Fabric.GAPA.LocalPostingExecutionTracker[0]
@@ -201,7 +201,7 @@ info: Microsoft.EntityFrameworkCore.Database.Command[20101]
 info: Common.Fabric.Security.MilitaryGradeSecurity[0]
       🔒 [MILITARY-GRADE SECURITY] [Info] ZeroTrust_TrustedCIDR: RequestId: 45c754acb6a743b0bfc64e7d4e530f5a, IP: ::ffff:10.224.0.149 in trusted CIDR, path: / at 10/08/2026 18:51:08
 info: Common.Fabric.Messaging.MessageBus[0]
-      ServiceBusClientFactory[common-fabric-message-bus]: using Workload Identity (FQDN=korenet-servicebus.servicebus.windows.net)
+      ServiceBusClientFactory[common-fabric-message-bus]: using Workload Identity (FQDN=korenet-servicebus-premium.servicebus.windows.net)
 info: Common.Fabric.Messaging.MessageBus[0]
       MessageBus: Connected to Azure Service Bus
 info: Common.Fabric.GAPA.LocalPostingExecutionTracker[0]

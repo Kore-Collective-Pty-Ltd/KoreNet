@@ -106,6 +106,7 @@ namespace KoreNet.API.Controllers
                     lastHeartbeat = hasHb ? hb!.LastHeartbeat : (DateTime?)null,
                     errorCount = hasHb ? hb!.ErrorCount : 0,
                     heartbeatSource = hasHb ? hb!.Source : null,
+                    livenessClass = FleetHeartbeatLiveness.Classify(hasHb ? hb!.Source : null),
                     routable = !stale && a.DomainTopics.Length > 0
                 };
             }).ToList();
@@ -173,13 +174,10 @@ namespace KoreNet.API.Controllers
             var staleSeconds = _configuration.GetValue("Fleet:HeartbeatStaleSeconds", 300);
 
             var healthReport = await _fleetHealth.CheckAsync(correlationId, ct);
-            var now = DateTime.UtcNow;
             var agents = _fleetRegistry.Agents.Select(a =>
             {
                 var hasHb = _heartbeatStore.TryGet(a.AgentId, out var hb);
-                var stale = !hasHb || (now - hb!.LastHeartbeat).TotalSeconds > staleSeconds;
-                var livenessClass = FleetHeartbeatLiveness.Classify(hasHb ? hb!.Source : null);
-                var agentSelfReported = livenessClass == FleetHeartbeatLiveness.AgentReported;
+                var stale = !hasHb || (DateTime.UtcNow - hb!.LastHeartbeat).TotalSeconds > staleSeconds;
                 return new
                 {
                     a.AgentId,
@@ -187,19 +185,10 @@ namespace KoreNet.API.Controllers
                     status = stale ? "inactive" : a.Status,
                     lastHeartbeat = hasHb ? hb!.LastHeartbeat : (DateTime?)null,
                     heartbeatSource = hasHb ? hb!.Source : null,
-                    livenessClass,
-                    agentSelfReported = agentSelfReported && !stale,
+                    livenessClass = FleetHeartbeatLiveness.Classify(hasHb ? hb!.Source : null),
                     routable = !stale && a.DomainTopics.Length > 0
                 };
             }).ToList();
-
-            var registeredAgentCount = agents.Count;
-            var freshAgentSelfReports = agents.Count(a => a.agentSelfReported);
-            var agentSelfReportRatio = registeredAgentCount == 0
-                ? 0d
-                : freshAgentSelfReports / (double)registeredAgentCount;
-            var minimumSelfReportRatio = _configuration.GetValue("Fleet:MinAgentSelfReportRatio", 0.8d);
-            var selfReportRatioHealthy = registeredAgentCount > 0 && agentSelfReportRatio >= minimumSelfReportRatio;
 
             var auditEnvelope = new
             {
@@ -215,10 +204,6 @@ namespace KoreNet.API.Controllers
                     totalAgents = agents.Count,
                     routableAgents = agents.Count(x => x.routable),
                     inactiveAgents = agents.Count(x => x.status == "inactive"),
-                    freshAgentSelfReports,
-                    agentSelfReportRatio,
-                    minimumSelfReportRatio,
-                    selfReportRatioHealthy,
                     overallStatus = healthReport.OverallStatus,
                     failClosed = healthReport.FailClosed
                 },
@@ -252,7 +237,7 @@ namespace KoreNet.API.Controllers
                 });
             }
 
-            var failClosed = healthReport.FailClosed || agents.Any(a => !a.routable) || !selfReportRatioHealthy;
+            var failClosed = healthReport.FailClosed || agents.Any(a => !a.routable);
 
             return Ok(new
             {
@@ -266,18 +251,6 @@ namespace KoreNet.API.Controllers
                 serviceBusNamespace = "korenet-servicebus",
                 health = healthReport,
                 agentSummary = agents,
-                liveness = new
-                {
-                    registeredAgentCount,
-                    freshAgentSelfReports,
-                    agentSelfReportRatio,
-                    minimumSelfReportRatio,
-                    selfReportRatioHealthy,
-                    rosterSweptCount = agents.Count(a => a.livenessClass == FleetHeartbeatLiveness.RosterSwept),
-                    unverifiedCount = agents.Count(a => a.livenessClass == FleetHeartbeatLiveness.Unverified),
-                    missingHeartbeatCount = agents.Count(a => a.lastHeartbeat is null),
-                    staleThresholdSeconds = staleSeconds,
-                },
                 timestamp = DateTime.UtcNow
             });
         }

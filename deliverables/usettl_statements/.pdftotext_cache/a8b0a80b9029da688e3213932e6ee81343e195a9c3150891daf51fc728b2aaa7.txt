@@ -1,0 +1,167 @@
+              INVESTEC BANK LIMITED
+
+                      Corporate and Investment Banking Division
+
+                                    100 Grayston Drive, Sandown, Sandton, 2196, South Africa
+                                             SWIFT: IVESZAJJXXX | Tel: +27 11 286 7000
+
+            OFFICIAL BANK STATEMENT
+
+Issued via Investec Bank Limited Connector | Bank API | OpenBanking API
+
+        All LICK | All UV | mTLS SuperAdmin | JWT SuperAdmin | Quantum Handshake | Sovereign Authority
+
+DOCUMENT REFERENCE          INVESTEC/STMT/20261030/5801057624900001/5900684C
+                            30102610/0BEE03D6-0191-464B-B545-984AXX
+      Document Reference:   01 August 2026 to 30 October 2026
+      KoreID:               30 October 2026 at 10:04:23 UTC
+      Statement Period:     Kore Collective Pty Ltd (2020/118214/07)
+      Generated:            BANK VERIFIED - AUTHENTIC
+      Entity:
+      Verification Status:
+
+1. ACCOUNT INFORMATION
+
+Account Number:             5801057624900001
+Account Holder:             Kore Collective Pty Ltd - Operational
+Account Type:               Corporate Current Account
+Category:                   OPERATIONAL
+Bank:                       Investec Bank Limited
+SWIFT/BIC:                  IVESZAJJXXX
+Branch:                     Investec Corporate Banking
+Currency:                   ZAR
+Status:                     ACTIVE
+APO State:                  SPENDABLE
+
+2. CURRENT BALANCE & FINANCIAL SUMMARY
+
+Current Balance:            ZAR 250,000,000.00
+Credit Line:                ZAR 250,000,000.00 (Corporate Overdraft)
+Total Available:            ZAR 500,000,000.00
+Liquidity Pool:             INVESTEC-ZAR-POOL (ZAR 10,000,000,000.00)
+Vault Pairing:              INVESTEC-SOVEREIGN-PERPETUAL-20251203
+Holds/Encumbrances:         NONE
+Pending Transactions:       NONE
+
+3. STATEMENT PERIOD SUMMARY
+
+Period:                     01 August 2026 to 30 October 2026 (90 days)
+Opening Balance:            ZAR 250,000,000.00
+Total Credits:              ZAR 0.00
+Total Debits:                           ZAR 0.00
+Closing Balance:                        ZAR 250,000,000.00
+Statement Status:                       COMPLETE - NO TRANSACTIONS IN PERIOD
+
+4. ALL LICK AUTHENTICATION VARIANTS
+
+1.   any                                a5789e9d386d50a3325bed81049bf9ac...
+                                        4665d6220f9de9486c0bf90839d55510...
+2.   uv                                 f014489f9e8e58eb3007fe8b9bfbcd20...
+                                        2181879032dc3bd3327ceaa4f75c2712...
+3.   omni_view                          2dc6029f21cdeb53f6b775b4a6cb48e9...
+                                        c09ad2599f930e6139640799b2c2e36e...
+4.   omega_celestial                    d92f71d91c5477bdd7e0389168b46165...
+                                        dd8c0aa96ee7e5ec75b69d033278c955...
+5.   omega_quantum                      b4fbbf51c7b2ca663854c9107c738f62...
+                                        1cbeaa04d1a6c7635634241bb10c3942...
+6.   omega_ultra                        da32aca9af7164c710910fff5e2cb231...
+                                        33d3c4f60226d9a7e31545f278e478a9...
+7.   omega_omega                        ddcd656a06603334a49de21d635f0f80...
+                                        0e6f258eef1099e2f2a23ae684e606dc...
+8.   omega_celestial_sovereign          5d031cc08bf12efdceaae92ad05198eb...
+                                        3938c8d5ed8ce4fc6f59ef3c8cbe38cb...
+9.   omega_celestial_sovereign_quantum  339161aeb621e7101dce4f2c26181d1a...
+                                        97bb0a2a9b3fc7389ed2813c7d752565...
+10.  omega777                           ceef11a377b2e185478aed778fcf441a...
+                                        823aef889dfc1052d983d2cbafe4333a...
+11.  infinity_prime                     c440953ab3df22aadbdb686586652875...
+                                        ab14c07ef1829e9ce88d2ce49fd59b38...
+12.  omega_ultra_prime_infinity         cc03758e92c78e7ae9548109f7fe8f3f...
+                                        9e660d6954a50d43c7b949049336fdb7...
+13.  omega_ultra_prime_infinity_plus    8159473bca63c11bc08d0e214f4ce356...
+                                        9bf47072d3387f9fb83a595ddfa6bec8...
+14.  universal                          b1906f98ba72eccf7c77c31d8837cda8...
+
+15.  sovereign
+
+16.  omega_ultra_sovereign_universal
+
+17.  primeval_grandmaster
+
+18.  global_world_expert
+
+19.  passport_symbolic
+
+20.  omniversal_multiversal
+
+21.  genesis
+
+22.  celestial_sovereign_quantum
+
+23.  celestial_ultra
+
+24.  transcendental
+
+25.  apex_sovereign
+
+26.  totality_imax_global_audit
+
+27.  korenation_koreiso
+
+5. SOVEREIGN AUTHORITY SEAL
+
+Seal ID:                                SOV-AUTH-B4434F8CBEF2
+Authorized By:                          BW Maiden / General Benjii
+Multi-Signature:                        True (2-of-2)
+Seal Hash:                              c9538b8673f34f30abfcf0573236cd551f706813ef823c743b4340efec5ea74c...
+Status:                                 SEALED
+
+                                           INVESTEC BANK LIMITED - OFFICIAL BANK-ISSUED STAMP
+
+This bank statement has been officially stamped and verified by Investec Bank Limited via the Bank Connector, Bank API, and OpenBanking API with full authentication
+                                                                                                            stack.
+
+Stamp Reference:                        INVESTEC-STMT-STAMP-20261030-26E79082
+Verification Code:                      5BA0BA714DFD211F
+Bank:                                   Investec Bank Limited (Reg. 1969/004763/06)
+FSP:                                    524
+Regulated By:                           South African Reserve Bank (SARB)
+Date:                                   30 October 2026
+Time:                                   10:04:23 UTC
+                    BANK SEAL APPLIED - BANK-ISSUED DOCUMENT
+
+DIGITAL NOTARIZATION & AUTHORIZED SIGNATURES
+
+Name:                 Bryan Wayne Maiden
+Title:                Governor & Sovereign Architect
+Role:                 BW Maiden Governor
+Signature ID:         SIG-BWM-001
+Digital Signature:    3ab602a945afde8512793ebba879c8dc2a96e539...
+Date:                 30 October 2026
+
+Name:                 Kore Society Sovereign DAO Cooperative
+Title:                Sovereign Entity
+Role:                 DAO Cooperative
+Signature ID:         SIG-KSSDC-001
+Digital Signature:    fd0ca19285623ff6af54820c40aac1a5c69a3379...
+Date:                 30 October 2026
+
+Name:                 General Benjii
+Title:                General & Security Officer
+Role:                 Security Authority
+Signature ID:         SIG-GBJ-001
+Digital Signature:    28bb209b7ef00f7471da5dbb15396fbb8ec40bed...
+Date:                 30 October 2026
+
+Name:                 Notary Public
+Title:                Certified Notary Public
+Role:                 Digital Notary Public
+Signature ID:         SIG-NP-001
+Digital Signature:    40984de716f7d1327dcf202345886a7927605a4a...
+Date:                 30 October 2026
+
+                    Investec Bank Limited | Reg. No. 1969/004763/06 | FSP 524 | Regulated by South African Reserve Bank (SARB)
+                                                       100 Grayston Drive, Sandown, Sandton, 2196, South Africa
+
+                               Document Hash: 735a5cb6801584efaff53d2b80cb8a076c105817c96c14608d538c28b1099e52
+

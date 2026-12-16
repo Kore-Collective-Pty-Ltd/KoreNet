@@ -6,7 +6,7 @@ R3,000 ZAR PayShap — Dual-path submission
 
 Payment:
   Source  : Capitec Business — Kore Collective Operational Treasury
-            Account 470010XXXXXX3202 (branch 470010)
+            Account 4700101203143202 (branch 470010)
   Beneficiary: BW MAIDEN  proxy 0607430003@FNB
   Amount  : R3,000.00 ZAR
   Rail    : PayShap (instant, T+0)
@@ -52,7 +52,7 @@ SOURCE = {
     "bank":      "Capitec Bank Limited",
     "bic":       "CABLZAJJ",
     "branch":    "470010",
-    "account":   "470010XXXXXX3202",
+    "account":   "4700101203143202",
     "entity":    "Kore Collective Pty Ltd",
 }
 

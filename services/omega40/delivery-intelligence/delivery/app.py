@@ -100,20 +100,48 @@ async def _upstream_handler(request: Request, exc: UpstreamError) -> JSONRespons
     )
 
 
+def _config_consistent() -> bool:
+    """Liveness-level configuration truth: the security posture must be
+    internally coherent for the process to be honestly alive. Enforced auth
+    without a public key, or signing demanded without key material, means the
+    service is running a posture it cannot honour."""
+    if settings.auth_enforce and not (settings.jwt_public_key or settings.korenet_jwt_secret):
+        return False
+    if not settings.service_name or not settings.version:
+        return False
+    return True
+
+
 @app.get("/health")
-async def health() -> dict:
-    return {"status": "ok", "service": settings.service_name}
+async def health() -> JSONResponse:
+    # Liveness is process-local truth: configuration coherence. A process
+    # whose declared security posture cannot be honoured is a zombie that
+    # still answers HTTP.
+    if not _config_consistent():
+        return JSONResponse(
+            status_code=503,
+            content={"status": "unhealthy", "reason": "configuration posture inconsistent"},
+        )
+    return JSONResponse(content={"status": "ok", "service": settings.service_name})
 
 
 @app.get("/readyz")
 async def readyz() -> JSONResponse:
-    ready = _signer.enabled
+    # Readiness = the dependencies a report actually needs, honestly checked:
+    #   1. LICK signing must be enabled — every report is signed, so an
+    #      unsigned service produces output it claims it cannot.
+    #   2. Persistence, when configured, must round-trip a real SELECT 1 —
+    #      a started pool that cannot query is not ready, whatever the
+    #      connection string claims.
+    store_ok = await _store.ping()
+    ready = _signer.enabled and store_ok
     body = {
         "status": "ready" if ready else "degraded",
         "lickSigning": _signer.enabled,
         "authEnforced": _verifier.enforced,
         "upstreamConfigured": _upstream.configured,
         "persistence": _store.enabled,
+        "persistenceReachable": store_ok,
     }
     return JSONResponse(status_code=200 if ready else 503, content=body)
 

@@ -145,7 +145,7 @@ deployment-orchestrator:
     fabricData: fabric-data.default.svc.cluster.local
     korenetApi: korenet-api.default.svc.cluster.local
     # Azure Service Bus - no in-cluster RabbitMQ
-    azureServiceBus: korenet-servicebus.servicebus.windows.net
+    azureServiceBus: korenet-servicebus-premium.servicebus.windows.net
     # Azure Cache for Redis
     redisMaster: redis-korenet-cjyr25pvnbxgm.redis.cache.windows.net
     # Azure SQL
@@ -310,11 +310,11 @@ deployment-orchestrator:
     hooks: hooks.korenet.cloud
     elite: elite.korenet.cloud
   messageBus:
-    # Azure Service Bus - korenet-servicebus.servicebus.windows.net
+    # Azure Service Bus - korenet-servicebus-premium.servicebus.windows.net
     type: azureServiceBus
-    connectionString: "Endpoint=sb://korenet-servicebus.servicebus.windows.net/;SharedAccessKeyName=RootManageSharedAccessKey"
+    connectionString: "Endpoint=sb://korenet-servicebus-premium.servicebus.windows.net/;SharedAccessKeyName=RootManageSharedAccessKey"
     # Connection string sourced from Azure Key Vault: koreconfigsa/ServiceBus-ConnectionString
-    namespace: korenet-servicebus
+    namespace: korenet-servicebus-premium
     # Legacy RabbitMQ disabled - using Azure Service Bus
     rabbitmqEnabled: false
   redis:
@@ -536,7 +536,7 @@ lickcli:
   # (ImagePullBackOff: not found). Override with a known-good published tag.
   # (SOV-FIX-IMGTAG-20260624)
   image:
-    repository: korenetsacr.azurecr.io/lickcli
+    repository: korenetsacr.azurecr.io/korenet-lick
     tag: "77.7.7"
 onofframp:
   enabled: true
@@ -548,7 +548,7 @@ ull:
   # API is managed by the kip-ull ArgoCD app. The umbrella copy never applied
   # (immutable selector conflict) and only kept the app OutOfSync.
   enabled: false
-  replicaCount: 1
+  replicaCount: 2
   fullnameOverride: ull
   image:
     repository: korenetsacr.azurecr.io/ull-module
@@ -556,7 +556,7 @@ ull:
     pullPolicy: Always
   autoscaling:
     enabled: true
-    minReplicas: 1
+    minReplicas: 2
     maxReplicas: 10
 ufg:
   enabled: true
@@ -825,7 +825,7 @@ superadmin-dashboard:
   replicaCount: 1
   image:
     repository: korenetsacr.azurecr.io/superadmin-dashboard
-    tag: "77.7.7-lick"
+    tag: "svc-jwt-20261027"
   autoscaling:
     enabled: false
   service:
@@ -998,10 +998,10 @@ azureSql:
   # Do not enable an in-cluster database release in this umbrella chart.
   enabled: false
 azureServiceBus:
-  # Azure Service Bus - korenet-servicebus.servicebus.windows.net
+  # Azure Service Bus - korenet-servicebus-premium.servicebus.windows.net
   # Connection string sourced from Azure Key Vault: koreconfigsa/ServiceBus-ConnectionString
   enabled: true
-  namespace: korenet-servicebus
+  namespace: korenet-servicebus-premium
   connectionStringSecret: servicebus-connection-string
 saharaIngress:
   enabled: false
@@ -1858,7 +1858,7 @@ international-receptors:
   replicaCount: 1
   image:
     repository: korenetsacr.azurecr.io/international-receptors
-    tag: "77.7.7"
+    tag: "sql-latest"
     pullPolicy: IfNotPresent
   service:
     type: ClusterIP
@@ -2925,6 +2925,9 @@ ethereum-node:
 
 balkc-ledger:
   enabled: true
+  # G-P1-013: no dedicated implementation; public hostname decommissioned
+  ingress:
+    enabled: false
   replicaCount: 1
   image:
     repository: korenetsacr.azurecr.io/balkc-ledger
@@ -2973,7 +2976,7 @@ morrison:
 # Jobs
 migration-runner:
   enabled: true
-  replicaCount: 0
+  replicaCount: 1
   autoscaling:
     enabled: false
   command: ["sh", "-c", "echo one-shot workload parked-idle; exec sleep infinity"]
@@ -2984,15 +2987,15 @@ migration-runner:
 # Nightly migration CronJob + its config ConfigMap — previously applied
 # manually (kubectl) and untracked by GitOps. Templates live at
 # templates/migration-runner-{cronjob,config}.yaml and replicate the live
-# spec exactly (schedule 0 2 * * *, image migration-runner:77.7.11,
-# envFrom migration-runner-config). Set enabled: false to stop managing.
+# spec exactly (schedule 0 2 * * *, envFrom migration-runner-config).
+# Set enabled: false to stop managing.
 migrationRunnerCron:
   enabled: true
-  suspend: true
+  suspend: false
   schedule: "0 2 * * *"
   image:
     repository: korenetsacr.azurecr.io/korenet/migration-runner
-    tag: "77.7.11"
+    tag: "20261205-eb87091b2b-sqlserver"
 
 workflow-job:
   enabled: true
@@ -3120,6 +3123,9 @@ iot-rfid-tracking:
 # Environmental
 carbon-credits:
   enabled: true
+  # G-P1-013: no dedicated implementation; public hostname decommissioned
+  ingress:
+    enabled: false
   replicaCount: 1
   image:
     repository: korenetsacr.azurecr.io/carbon-credits
@@ -3141,6 +3147,9 @@ green-bonds:
 
 bullion-backed-carbon:
   enabled: true
+  # G-P1-013: no dedicated implementation; public hostname decommissioned
+  ingress:
+    enabled: false
   replicaCount: 1
   image:
     repository: korenetsacr.azurecr.io/bullion-backed-carbon
@@ -3248,7 +3257,7 @@ network-token-service:
     - name: ALLOW_MOCKS
       value: "false"
     - name: DATABASE_PROVIDER
-      value: "AzurePostgreSQL"
+      value: "AzureSql"
     - name: MESSAGING_PROVIDER
       value: "AzureServiceBus"
     - name: CACHE_PROVIDER
@@ -3570,6 +3579,11 @@ kore-veritas:
       memory: 1Gi
 
 korenet-msteams:
+  serviceAccount:
+    # Namespace-local WI account for umbrella releases in the korenet namespace.
+    # Standalone default-namespace installs use the chart default
+    # msteams-notification account instead.
+    name: korenet-msteams-sa
   ingress:
     enabled: false
 
@@ -3580,7 +3594,7 @@ teams-approval-integration:
     repository: korenetsacr.azurecr.io/korenet/approvals-host
     # ACR build df88f, tag 7.7.8-actor-fix (approver-actor fix).
     digest: "sha256:47d4598fe51871154bdfa7c1519dd2ebaf4c912c8f08232c15132a03a3ae3b5a"
-    tag: "77.7.7"
+    tag: "9ccc3f589e95f527a12015664fd9cd19074893d9"
     pullPolicy: Always
   serviceAccount:
     create: false
@@ -3762,10 +3776,6 @@ alie:
       - alie.korenet.cloud
       secretName: wildcardcloudcert-fullchain
 korenet-api:
-  image:
-    repository: korenetsacr.azurecr.io/korenet-api
-    tag: "20261213-ackintake"
-    digest: "sha256:c1fbfbf7df0baee745aad542046f5d0eab74e23bd64b385c33e311b57c593c15"
   pnrStatePersistence:
     enabled: true
     # Matches the live-provisioned PVC korenet-akskoreneet-korenet-api-pnr-state
@@ -3828,6 +3838,11 @@ korenet-api:
       - openbanking.korenet.cloud
       - fnb.korenet.cloud
       - boa.korenet.cloud
+    # *.korenet.cloud cannot cover second-level names; ingress-nginx would serve
+    # the default certificate for these hosts. cert-manager issues this secret
+    # (deploy/k8s/tls/bank-hosts-tls-anchor.yaml).
+    - secretName: bank-wildcard-korenet-cloud-tls
+      hosts:
       - dstar.bank.korenet.cloud
       - nvc.bank.korenet.cloud
       - bhb.bank.korenet.cloud

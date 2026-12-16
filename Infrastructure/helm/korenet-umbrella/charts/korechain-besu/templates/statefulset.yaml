@@ -8,6 +8,9 @@ metadata:
 spec:
   serviceName: {{ include "korechain-besu.fullname" . }}-headless
   replicas: {{ .Values.replicaCount }}
+  persistentVolumeClaimRetentionPolicy:
+    whenDeleted: Retain
+    whenScaled: Retain
   podManagementPolicy: OrderedReady
   updateStrategy:
     type: RollingUpdate
@@ -113,8 +116,10 @@ spec:
           ports:
             - name: rpc-http
               containerPort: {{ .Values.rpc.http.port }}
+              protocol: TCP
             - name: rpc-ws
               containerPort: {{ .Values.rpc.ws.port }}
+              protocol: TCP
             - name: p2p-tcp
               containerPort: {{ .Values.p2p.port }}
               protocol: TCP
@@ -123,6 +128,7 @@ spec:
               protocol: UDP
             - name: metrics
               containerPort: {{ .Values.rpc.metrics.port }}
+              protocol: TCP
           {{- with .Values.env }}
           env:
             {{- toYaml . | nindent 12 }}
@@ -138,6 +144,11 @@ spec:
               readOnly: true
             - name: keys-normalized
               mountPath: /keys-normalized
+            {{- if (.Values.p2p | default dict).staticNodes }}
+            - name: static-peers
+              mountPath: /etc/besu-peers
+              readOnly: true
+            {{- end }}
               readOnly: true
           {{- with .Values.resources }}
           resources:
@@ -165,6 +176,11 @@ spec:
           emptyDir:
             medium: Memory
             sizeLimit: 1Mi
+        {{- if (.Values.p2p | default dict).staticNodes }}
+        - name: static-peers
+          configMap:
+            name: {{ include "korechain-besu.fullname" . }}-static-nodes
+        {{- end }}
       {{- with .Values.nodeSelector }}
       nodeSelector:
         {{- toYaml . | nindent 8 }}

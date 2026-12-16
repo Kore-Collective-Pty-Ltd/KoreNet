@@ -79,24 +79,59 @@ public static class MqsgaAuditEngine
                 .Where(e => e.Dimension == dim)
                 .ToList();
 
-            if (dimEvidence.Count > 0)
+            // F04: a PASS over zero dimension-tagged evidence is an asserted
+            // pass, not a verified one. Capability-wide evidence supports the
+            // intake root, but the audit grades a dimension on evidence that
+            // names it — and names the dimension in the blockers when the
+            // claim is empty.
+            if (dimEvidence.Count == 0)
             {
-                var rejected = dimEvidence.Any(e =>
-                    reviewsByEvidence.TryGetValue(e.EvidencePk, out var r)
-                    && r.Outcome == MqsgaReviewOutcome.Rejected);
-                var unreviewed = dimEvidence.Any(e => !reviewsByEvidence.ContainsKey(e.EvidencePk));
+                unverified++;
+                blockers.Add(
+                    $"{dim}: PASS assessment is backed by no dimension-tagged evidence");
+                continue;
+            }
 
-                if (rejected)
-                {
-                    failed++;
-                    blockers.Add($"{dim}: reviewed evidence rejected");
-                    continue;
-                }
-                if (unreviewed)
-                {
-                    unverified++;
-                    continue;
-                }
+            // F04: the audit does not trust the committed root — it recomputes
+            // it over the dimension's current valid evidence (dimension-tagged
+            // plus capability-wide, the same rule the intake boundary enforces)
+            // and refuses to verify a dimension whose root does not recompute.
+            // Evidence added or invalidated after the assessment therefore
+            // requires re-assessment: the audit verifies the present, not the past.
+            var recomputed = OmegaEvidenceRoot.Compute(
+                input.ValidEvidence
+                    .Where(e => e.Dimension == dim || e.Dimension is null)
+                    .Select(e => e.Sha256));
+            if (recomputed is null
+                || !string.Equals(recomputed, a.EvidenceRootSha256, StringComparison.Ordinal))
+            {
+                unverified++;
+                blockers.Add(
+                    $"{dim}: committed evidence root does not recompute over the " +
+                    "dimension's current valid evidence");
+                continue;
+            }
+
+            var rejected = dimEvidence.Any(e =>
+                reviewsByEvidence.TryGetValue(e.EvidencePk, out var r)
+                && r.Outcome == MqsgaReviewOutcome.Rejected);
+            // Every dimension evidence item must carry a VERIFIED review.
+            // Missing reviews — or reviews that concluded INSUFFICIENT — are
+            // not verification; only an explicit rejection is a failure.
+            var notVerified = dimEvidence.Any(e =>
+                !reviewsByEvidence.TryGetValue(e.EvidencePk, out var r)
+                || r.Outcome != MqsgaReviewOutcome.Verified);
+
+            if (rejected)
+            {
+                failed++;
+                blockers.Add($"{dim}: reviewed evidence rejected");
+                continue;
+            }
+            if (notVerified)
+            {
+                unverified++;
+                continue;
             }
 
             verified++;

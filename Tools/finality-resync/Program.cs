@@ -26,7 +26,7 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
-using Fabric.Data.Data.Models;
+using PaymentFinality.Module.Entities;
 using PaymentFinality.Module.Services;
 using PaymentFinality.Module.Services.External;
 using System.Text.Json;
