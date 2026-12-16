@@ -3458,7 +3458,7 @@ kore-aegis:
   image:
     registry: korenetsacr.azurecr.io
     pullPolicy: Always
-    tag: "77.7.7"
+    tag: "77.7.62-envelope"
   serviceAccount:
     create: false
     name: "korenet-deploy"
