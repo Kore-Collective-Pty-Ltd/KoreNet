@@ -1,0 +1,109 @@
+# Payment spec for the Capitec Business treasury node-desk crossing.
+# Capitec Business sovereign treasury 1560706447 -> Kore Collective Pty Ltd,
+# Capitec Business 1053597150. ZAR 7,777,777.77 owner instruction 2026-12-11.
+# Destination is the onboarded beneficiary BEN-KORE-COLLECTIVE-20251222-001
+# (bank-issued welcome letter 2025-11-17). This is an intra-Capitec book-transfer
+# corridor: the beneficiary account is not the sovereign treasury account.
+#
+# The node-desk/USETTL pipeline records reservations, matched crossing state,
+# member-ledger entries, universal-settlement registration and synchronized local
+# visibility. Those records are MEMBER_LEDGER_LOCAL_ONLY until Capitec debit and
+# beneficiary credit evidence exists. They are never proof of bank posting.
+
+runbookId: RB-CAPITEC-TREASURY-KORECOLLECTIVE-ZAR7777777-001
+confirmationPhrase: "CONFIRM RUNBOOK EXECUTION: RB-CAPITEC-TREASURY-KORECOLLECTIVE-ZAR7777777-001"
+status: BLOCKED_PENDING_PRODUCTION_ROLLOUT
+
+payment:
+  amount: "7777777.77"
+  currency: ZAR
+  valueDate: T0
+  rail: INTRA_BANK_BOOK_TRANSFER
+  reference: "CAPTREAS-NODEDESK-777777777-KC"
+  sourceVault: CABLZAJJ_CORRIDOR
+  sourceTreasuryAccountId: SOV-CABLZAJJ-1560706447
+  sourceBank: "Capitec Bank Limited"
+  sourceBic: CABLZAJJ
+  sourceAccount: "1560706447"
+  sourceAccountClass: SOVEREIGN_TREASURY
+  bankAgentNode: bank-capitec-southafricanorth
+
+beneficiary:
+  beneficiaryId: BEN-KORE-COLLECTIVE-20251222-001
+  accountNumber: "1053597150"
+  branchCode: "470010"
+  bic: CABLZAJJ
+  bank: "Capitec Bank Limited"
+  accountName: "Kore Collective Pty Ltd"
+
+nodeDesk:
+  fromBank: capitec
+  toBank: capitec
+  crossingReference: NDX-CAPITEC-TREASURY-KORECOLLECTIVE-ZAR7777777-001
+  settlementMode: unified
+  reservationRequired: true
+  matchRequiredBeforeSettlement: true
+  universalSettlementRegistrationRequired: true
+  ledgerSyncRequired: true
+  auditEvidenceRequired: true
+  legs:
+    - legId: LEG-1
+      type: DEBIT
+      bankNodeId: capitec
+      accountId: SOV-CABLZAJJ-1560706447
+      accountNumber: "1560706447"
+      amount: "7777777.77"
+      currency: ZAR
+      channel: NODE_DESK
+      narrative: "Capitec sovereign treasury debit leg"
+    - legId: LEG-2
+      type: CREDIT
+      bankNodeId: capitec
+      accountId: BEN-KORE-COLLECTIVE-20251222-001
+      accountNumber: "1053597150"
+      amount: "7777777.77"
+      currency: ZAR
+      channel: INTRA_BANK_BOOK_TRANSFER
+      narrative: "Kore Collective Pty Ltd beneficiary credit leg"
+
+settlementStack:
+  universalSettlement:
+    engine: USETTLE
+    registration: REQUIRED
+    postingOn: local_member_ledger_settlement
+    finalityOn: confirmed_bank_credit_evidence
+  ledgerSync:
+    railsyncTable: railsync.canonical_payment
+    recordedState: LOCAL_MEMBER_LEDGER_ONLY
+    syncTargets: [ULL, UBL, CoreLedger, KoreLedger, BeneficiaryLedger, ComplianceLedger]
+    truthVisibility: LOCAL_MEMBER_LEDGER_ONLY_UNTIL_BANK_EVIDENCE
+  rtn:
+    railTerminationNode: bank-capitec-southafricanorth
+    edgeNode: edge-capitec-southafricanorth
+    namespace: bank-cablzajj
+    gateway: capitec.edge.korenet.cloud
+    emits: capitec_debit_and_beneficiary_credit_evidence
+    healthRequiredBeforeDispatch: true
+
+approval:
+  pnrPreflightRequired: true
+  approvalEnvelopeRequired: true
+  confirmationPhraseRequired: true
+  dualApprovalRequired: true
+  killSwitchSupreme: true
+
+evidenceContract:
+  submittedStatusRequires: "Capitec acceptance/reference for the book-transfer instruction"
+  debitStatusRequires: "Capitec debit advice or statement line on treasury account 1560706447"
+  creditStatusRequires: "Capitec credit advice or statement line on beneficiary account 1053597150"
+  nodeDeskEvidenceClass: MEMBER_LEDGER_LOCAL_ONLY
+  ambiguousStatus: UNKNOWN
+  accountMasking: LAST_FOUR_ONLY
+  documentsBeforeCreditConfirmation: PROHIBITED
+  bankProofOfPaymentBeforeBankEvidence: PROHIBITED
+
+idempotency:
+  retries: 0
+  referenceUniquenessRequired: true
+  reservationRequiredBeforeSettlement: true
+  note: "A timeout, absent response or ambiguous bank outcome is UNKNOWN and requires bank inquiry; never auto-resubmit."

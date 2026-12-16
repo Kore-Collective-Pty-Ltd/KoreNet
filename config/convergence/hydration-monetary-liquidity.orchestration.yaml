@@ -1,0 +1,15 @@
+generatedAt: '2026-12-11T14:36:30+00:00'
+generatedBy: world-convergence-global-layer — owner-directed 2026-12-11
+orchestration: HYDRATION_MONETARY_LIQUIDITY
+hydration:
+  pattern: owner-declared registry seeds — treasury 100B / nostro 20B per institution-currency
+  evidenceDiscipline: OWNER_DECLARED_REGISTRY_SEED; bankConfirmed false until bank confirmation evidenced
+  globalOrchestration: all institutions hydrated at registry level; live vault seeding follows through the sovereign onboarding orchestrator once
+    production API drift is remediated
+monetaryLayer:
+  ledgerTruth: shadow-ledger per institution, hash-chained, immutable evidence
+  monetarySovereignty: multi-currency, multi-jurisdiction; central-bank rails per institution class
+liquidity:
+  orchestrator: liquidity-agent shadow-mode monitoring with rebalancing proposals
+  oracle: liquidity-oracle-agent read-only intelligence
+  activation: registry-level; execution remains gated

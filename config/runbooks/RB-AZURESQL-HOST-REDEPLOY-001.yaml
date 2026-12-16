@@ -36,6 +36,7 @@ fixedScope:
   namespace: default
   manifest: src/KoreNet.AzureSql.Host/k8s/deployment.yaml
   secretProviderClass: src/KoreNet.AzureSql.Host/k8s/secretproviderclass.yaml
+  networkPolicy: src/KoreNet.AzureSql.Host/k8s/networkpolicy.yaml
   serviceAccount: azuresql-host-sa
   deployment: korenet-azuresql-host
   service: korenet-azuresql-host

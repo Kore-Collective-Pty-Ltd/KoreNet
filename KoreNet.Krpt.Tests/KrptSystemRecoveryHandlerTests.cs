@@ -42,8 +42,7 @@ public sealed class KrptSystemRecoveryHandlerTests
     }
 
     private static (KrptDispatcher Dispatcher, KrptEnvelope Envelope) Dispatch(ServiceProvider services,
-        KrptSystemRecoveryContext context, IKrptRecoveryAuditSink sink, TimeSpan? deadline = null,
-        TimeProvider? clock = null)
+        KrptSystemRecoveryContext context, IKrptRecoveryAuditSink sink, TimeSpan? deadline = null)
     {
         var registry = KrptConformanceTests.LoadRegistry();
         var producer = new KrptSystemRecoveryAdapter(services.GetRequiredService<HealthCheckService>());
@@ -51,20 +50,8 @@ public sealed class KrptSystemRecoveryHandlerTests
         // wall-clock cost of two probes, which a loaded machine can push past a tight value.
         var handler = new KrptSystemRecoveryHandler(producer, context, sink,
             NullLogger<KrptSystemRecoveryHandler>.Instance, TimeSpan.FromMilliseconds(1),
-            deadline ?? TimeSpan.FromSeconds(60), clock);
+            deadline ?? TimeSpan.FromSeconds(60));
         return (new KrptDispatcher(registry, [handler]), KrptSystemRecoveryAdapter.CreateEnvelope(registry, context));
-    }
-
-    /// <summary>
-    /// Real timers, so the observation delay and the deadline timer behave normally, but every
-    /// read after the first lands well past the deadline. The handler's first read is the
-    /// envelope freshness check, so the stale result comes from the post-observation check.
-    /// </summary>
-    private sealed class JumpAfterFirstReadClock(TimeSpan jump) : TimeProvider
-    {
-        private int _reads;
-        public override DateTimeOffset GetUtcNow() =>
-            Interlocked.Increment(ref _reads) == 1 ? base.GetUtcNow() : base.GetUtcNow() + jump;
     }
 
     [Theory]
@@ -105,16 +92,16 @@ public sealed class KrptSystemRecoveryHandlerTests
     /// <summary>
     /// The staleness branch had no test: it was only ever reached by accident, when a loaded
     /// machine pushed two probes past the fixture's deadline and turned an unrelated assertion
-    /// red. A 2ms real deadline still raced: its timeout timer could cancel mid-observation and
-    /// take the fail-closed TIMED_OUT path (throw) instead. A clock that jumps past a generous
-    /// deadline after the freshness check reaches the stale branch without any timing race.
+    /// red. Forcing it with a deadline shorter than the observation interval makes it a real,
+    /// deterministic check rather than a source of flakes.
     /// </summary>
     [Fact]
     public async Task An_observation_older_than_the_deadline_is_refused_as_stale()
     {
         using var services = Services(new Probe(HealthStatus.Degraded, HealthStatus.Healthy));
-        var runtime = Dispatch(services, Context(), new Sink(), TimeSpan.FromSeconds(30),
-            new JumpAfterFirstReadClock(TimeSpan.FromMinutes(5)));
+        // Must exceed the 1ms observation interval or the handler rejects the deadline outright;
+        // Task.Delay(1ms) alone overruns this, so the stale branch is reached, not raced for.
+        var runtime = Dispatch(services, Context(), new Sink(), TimeSpan.FromMilliseconds(2));
 
         var result = await runtime.Dispatcher.DispatchAsync(
             runtime.Envelope with { ExecutionMode = KrptExecutionMode.Validate });

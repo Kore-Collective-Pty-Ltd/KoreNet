@@ -1,0 +1,9 @@
+generatedAt: '2026-12-11T16:09:09+00:00'
+generatedBy: world-convergence-fanout-layer — owner-directed 2026-12-11
+plane: SIGNALS_OUT
+emission:
+  heartbeat: fleet liveness heartbeats (post-2026-12-10 remediation) flowing http+bus
+  telemetry: application-insights + omnivision plane
+  alerts: teams-webhook routing per agent error contracts
+  auditEvents: every state-transition emits to quest-decision-log with correlationId enforced
+  state: EMITTING

@@ -2,7 +2,7 @@ runbookId: RB-MERCANTILE-SBSA-BW-MAIDEN-ZAR45000-001
 title: Standard Bank KoreNet Nostro to BW Maiden Signature Account via Mercantile Vostro ZAR 45,000
 version: "1.0.0"
 risk: CRITICAL
-status: EXECUTABLE
+status: DISABLED_SOURCE_ACCOUNT_REMOVED
 
 contract:
   movesMoney: true
@@ -29,7 +29,7 @@ scope:
 source:
   bankName: Standard Bank of South Africa Limited
   bic: SBZAZAJJ
-  accountRef: "421058796"
+  accountRef: ""
   accountType: NOSTRO_VOSTRO
   accountId: SOV-SBZAZAJJ-NOSTRO-ZAR
   vaultId: STANDBANK_ZAR_CORRIDOR

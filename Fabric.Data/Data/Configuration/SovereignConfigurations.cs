@@ -8,7 +8,7 @@ namespace Fabric.Data.Data.Configuration;
 /// Sovereign module schema — migrated from KoreNet.Sovereign.Core's private
 /// SovereignDbContext.OnModelCreating into the shared Fabric store.
 /// All tables live in the "sovereign" schema; soft-delete query filters and
-/// index set are preserved 1:1 from the original PostgreSQL model.
+/// index set are preserved 1:1 from the original Npgsql model.
 /// </summary>
 public sealed class SovereignDAOSchemaConfiguration : IEntityTypeConfiguration<SovereignDAO>, IEntityTypeConfiguration<Chamber>, IEntityTypeConfiguration<ChamberMember>, IEntityTypeConfiguration<GovernanceProposal>, IEntityTypeConfiguration<ChamberVote>, IEntityTypeConfiguration<ProposalAmendment>, IEntityTypeConfiguration<ConstitutionalEvent>, IEntityTypeConfiguration<EmergencyFramework>, IEntityTypeConfiguration<OversightAppointment>
 {

@@ -1,0 +1,16 @@
+bankCode: BCB
+bankName: Banco Central do Brasil
+swiftCode: BCBRBRDF
+institutionClass: CENTRAL_BANK
+jurisdiction:
+  country: BR
+  regulator: BCB
+  region: AMERICAS
+  timezone: America/Sao_Paulo
+  complianceFrameworks:
+  - FATF
+  - Basel III
+ledgerModel:
+  type: FULL_RESERVE
+generatedBy: world-convergence-generator 2026-12-11
+evidenceNote: Registry-level institution record. No bank-side confirmation evidenced.

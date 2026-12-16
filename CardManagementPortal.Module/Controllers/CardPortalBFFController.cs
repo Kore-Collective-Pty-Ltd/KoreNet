@@ -7217,8 +7217,7 @@ public class CardPortalBFFController : ControllerBase
                 fraud = "/api/bff/cards/oversight/fraud",
                 disputes = "/api/bff/cards/oversight/disputes",
                 settlementReport = "/api/bff/cards/oversight/settlement-report",
-                transactions = "/api/bff/cards/oversight/transactions",
-                binProgram = "/api/bff/cards/oversight/bin-program"
+                transactions = "/api/bff/cards/oversight/transactions"
             },
             constraints = new[]
             {
@@ -7228,73 +7227,6 @@ public class CardPortalBFFController : ControllerBase
             },
             correlationId
         });
-    }
-
-    /// <summary>
-    /// KCM2 oversight: BIN registry -> issuer/sponsor -> program -> attestation chain.
-    /// Reads the versioned bin-registry.v1.json artifact shipped with the module.
-    /// Configured network ranges alone are never rendered as institutional assignment
-    /// evidence: entries may only be VERIFIED with an attestation evidence reference.
-    /// Read-only; no upstream mutation.
-    /// </summary>
-    [HttpGet("bff/cards/oversight/bin-program")]
-    [Authorize]
-    public IActionResult GetCardsOversightBinProgram()
-    {
-        var correlationId = GetCorrelationId();
-        try
-        {
-            var path = Path.Combine(AppContext.BaseDirectory, "bin-registry.v1.json");
-            if (!System.IO.File.Exists(path))
-            {
-                return Ok(new
-                {
-                    schema = "korenet.bin-registry.v1",
-                    registryEvidenceState = "PENDING",
-                    entries = Array.Empty<object>(),
-                    errorState = "registry artifact not deployed with module",
-                    correlationId
-                });
-            }
-
-            using var doc = JsonDocument.Parse(System.IO.File.ReadAllText(path));
-            var root = doc.RootElement;
-            var entryElements = root.TryGetProperty("entries", out var entriesEl) && entriesEl.ValueKind == JsonValueKind.Array
-                ? entriesEl.EnumerateArray().ToList()
-                : new List<JsonElement>();
-            var entries = entryElements.Select(e => (object)JsonSerializer.Deserialize<Dictionary<string, object>>(e.GetRawText())!).ToList();
-            var verifiedCount = entryElements.Count(e =>
-                e.TryGetProperty("attestation", out var att)
-                && att.ValueKind == JsonValueKind.Object
-                && att.TryGetProperty("state", out var st)
-                && st.GetString() == "VERIFIED");
-
-            return Ok(new
-            {
-                schema = root.TryGetProperty("schema", out var schemaEl) ? schemaEl.GetString() : "korenet.bin-registry.v1",
-                registryEvidenceState = root.TryGetProperty("registryEvidenceState", out var stateEl) ? stateEl.GetString() : "PENDING",
-                chain = new[] { "bin", "issuerSponsor", "program", "attestation" },
-                entries,
-                entryCount = entries.Count,
-                verifiedCount,
-                notes = root.TryGetProperty("notes", out var notesEl) && notesEl.ValueKind == JsonValueKind.Array
-                    ? notesEl.EnumerateArray().Select(n => n.GetString()).ToArray()
-                    : Array.Empty<string?>(),
-                correlationId
-            });
-        }
-        catch (Exception ex)
-        {
-            _logger.LogError(ex, "BIN registry read failed; correlationId={CorrelationId}", correlationId);
-            return Ok(new
-            {
-                schema = "korenet.bin-registry.v1",
-                registryEvidenceState = "FAILED",
-                entries = Array.Empty<object>(),
-                errorState = "registry artifact unreadable",
-                correlationId
-            });
-        }
     }
 
     #endregion

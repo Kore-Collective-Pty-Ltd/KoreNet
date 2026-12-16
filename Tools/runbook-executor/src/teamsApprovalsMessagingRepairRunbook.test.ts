@@ -5,7 +5,7 @@ const root = path.resolve(__dirname, '../../..');
 const runbookId = 'RB-TEAMS-APPROVALS-MESSAGING-REPAIR-001';
 
 test('Teams approvals messaging repair is fixed-target, registered, and packaged', () => {
-  const index = fs.readFileSync(path.join(root, 'Tools', 'runbook-executor', 'src', 'index.ts'), 'utf8');
+  const index = fs.readFileSync(path.join(root, 'Tools', 'runbook-executor', 'src', 'index.ts'), 'utf8').replace(/\r\n/g, '\n');
   const freeze = fs.readFileSync(path.join(root, 'Tools', 'runbook-executor', 'src', 'changeFreeze.ts'), 'utf8');
   const dockerfile = fs.readFileSync(path.join(root, 'Tools', 'runbook-executor', 'Dockerfile'), 'utf8');
   const staging = fs.readFileSync(path.join(root, 'Scripts', 'deploy', 'stage-runbook-executor-context.ps1'), 'utf8');
@@ -25,7 +25,9 @@ test('Teams approvals messaging repair is fixed-target, registered, and packaged
   expect(spec).toContain('namespace: korenet-servicebus');
   expect(spec).toContain('topic: korenet-graph-events');
   expect(spec).toContain('subscription: teams-approval-integration');
-  expect(spec).toContain('dryRunByDefault: true');
+  expect(spec).toContain('dryRunByDefault: false');
+    expect(spec).toContain('amendedBy: owner-directive-2026-11-22');
+    expect(spec).toContain('executablePosture: live-production');
   expect(script).toContain('if set(parameters) - {"executionIntentObject", "execute"}');
   expect(script).toContain('DefaultAzureCredential');
   expect(script).toContain('SUBSCRIPTION_URL');

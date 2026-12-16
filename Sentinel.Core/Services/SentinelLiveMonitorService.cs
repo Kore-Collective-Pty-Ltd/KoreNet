@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Concurrent;
 using System.Collections.Generic;
 using System.Linq;
@@ -9,6 +9,7 @@ using System.Threading;
 using System.Threading.Tasks;
 using Microsoft.Extensions.Logging;
 using Sentinel.Core.Models;
+using Sentinel.Core.Security;
 
 namespace Sentinel.Core.Services;
 
@@ -67,7 +68,12 @@ public interface ISentinelLiveMonitorService
     /// <summary>
     /// Verifies LICK signature
     /// </summary>
-    Task<bool> VerifyLICKAsync(byte[] signature, string payload, CancellationToken cancellationToken = default);
+    Task<bool> VerifyLICKAsync(byte[] signature, string payload, string? timestamp = null, CancellationToken cancellationToken = default);
+
+    /// <summary>
+    /// Runs a signed generate-then-verify round trip against the configured LICK verifier.
+    /// </summary>
+    Task<bool> VerifyLICKServiceRoundTripAsync(string payload, CancellationToken cancellationToken = default);
 
     /// <summary>
     /// Verifies KRPT trigger
@@ -182,7 +188,7 @@ public class SentinelLiveMonitorService : ISentinelLiveMonitorService
             // Verify LICK if required
             if (request.RequireLICKVerification && _config.LICKVerify)
             {
-                result.LICKVerified = await VerifyLICKAsync(Array.Empty<byte>(), request.OperationId, cancellationToken);
+                result.LICKVerified = await VerifyLICKAsync(Array.Empty<byte>(), request.OperationId, cancellationToken: cancellationToken);
                 if (!result.LICKVerified)
                 {
                     var alert = await RaiseAlertAsync(
@@ -509,7 +515,7 @@ public class SentinelLiveMonitorService : ISentinelLiveMonitorService
         return Task.FromResult(artifact); // Production: sync result wrapped
     }
 
-    public async Task<bool> VerifyLICKAsync(byte[] signature, string payload, CancellationToken cancellationToken = default)
+    public async Task<bool> VerifyLICKAsync(byte[] signature, string payload, string? timestamp = null, CancellationToken cancellationToken = default)
     {
         try
         {
@@ -518,23 +524,30 @@ public class SentinelLiveMonitorService : ISentinelLiveMonitorService
                 _logger.LogError("LICK verification URL not configured; reporting NOT verified");
                 return false;
             }
-
-            var request = new HttpRequestMessage(HttpMethod.Post, _sentinelConfig.LICKVerifyUrl)
+            if (signature.Length == 0 || string.IsNullOrWhiteSpace(payload))
             {
-                Content = new StringContent(JsonSerializer.Serialize(new
-                {
-                    signature = Convert.ToBase64String(signature),
-                    payload
-                }), Encoding.UTF8, "application/json")
-            };
-
-            var response = await _httpClient.SendAsync(request, cancellationToken);
-            if (!response.IsSuccessStatusCode)
-            {
+                _logger.LogWarning("LICK verification rejected because the signature or signed payload is empty");
                 return false;
             }
 
-            // The verifier answers 200 for both outcomes and carries the verdict in the body.
+            var requestBody = JsonSerializer.Serialize(new
+            {
+                transaction_id = payload,
+                payload,
+                signature = LickMachineAuth.EncodeSignature(signature),
+                signer_id = LickMachineAuth.SignerId,
+                timestamp,
+                variant = "STANDARD"
+            });
+
+            using var request = LickMachineAuth.CreateSignedPost(_sentinelConfig.LICKVerifyUrl, requestBody);
+            using var response = await _httpClient.SendAsync(request, cancellationToken);
+            if (!response.IsSuccessStatusCode)
+            {
+                _logger.LogWarning("LICK verifier returned HTTP {StatusCode}", response.StatusCode);
+                return false;
+            }
+
             var body = JsonSerializer.Deserialize<JsonElement>(
                 await response.Content.ReadAsStringAsync(cancellationToken));
             return body.ValueKind == JsonValueKind.Object
@@ -548,6 +561,101 @@ public class SentinelLiveMonitorService : ISentinelLiveMonitorService
             return false;
         }
     }
+
+    public async Task<bool> VerifyLICKServiceRoundTripAsync(string payload, CancellationToken cancellationToken = default)
+    {
+        try
+        {
+            if (string.IsNullOrEmpty(_sentinelConfig.LICKVerifyUrl))
+            {
+                _logger.LogError("LICK verification URL not configured; reporting NOT verified");
+                return false;
+            }
+
+            var generateUrl = GetGenerateUrl(_sentinelConfig.LICKVerifyUrl);
+            var generateBody = JsonSerializer.Serialize(new
+            {
+                transaction_id = payload,
+                payload,
+                signer_id = LickMachineAuth.SignerId,
+                variant = "STANDARD"
+            });
+
+            using var generateRequest = LickMachineAuth.CreateSignedPost(generateUrl, generateBody);
+            using var generateResponse = await _httpClient.SendAsync(generateRequest, cancellationToken);
+            if (!generateResponse.IsSuccessStatusCode)
+            {
+                _logger.LogWarning("LICK generation health probe returned HTTP {StatusCode}", generateResponse.StatusCode);
+                return false;
+            }
+
+            var generated = JsonSerializer.Deserialize<JsonElement>(
+                await generateResponse.Content.ReadAsStringAsync(cancellationToken));
+            if (generated.ValueKind != JsonValueKind.Object
+                || !generated.TryGetProperty("signature", out var signatureElement)
+                || signatureElement.ValueKind != JsonValueKind.String
+                || string.IsNullOrWhiteSpace(signatureElement.GetString()))
+            {
+                _logger.LogWarning("LICK generation health probe did not return a signature");
+                return false;
+            }
+
+            var verifyBody = JsonSerializer.Serialize(new
+            {
+                transaction_id = payload,
+                payload,
+                signature = signatureElement.GetString(),
+                signer_id = generated.TryGetProperty("signer_id", out var signerElement)
+                    && signerElement.ValueKind == JsonValueKind.String
+                    ? signerElement.GetString()
+                    : LickMachineAuth.SignerId,
+                timestamp = generated.TryGetProperty("timestamp", out var timestampElement)
+                    && timestampElement.ValueKind == JsonValueKind.String
+                    ? timestampElement.GetString()
+                    : null,
+                variant = "STANDARD"
+            });
+
+            using var verifyRequest = LickMachineAuth.CreateSignedPost(_sentinelConfig.LICKVerifyUrl, verifyBody);
+            using var verifyResponse = await _httpClient.SendAsync(verifyRequest, cancellationToken);
+            if (!verifyResponse.IsSuccessStatusCode)
+            {
+                _logger.LogWarning("LICK verification health probe returned HTTP {StatusCode}", verifyResponse.StatusCode);
+                return false;
+            }
+
+            var verified = JsonSerializer.Deserialize<JsonElement>(
+                await verifyResponse.Content.ReadAsStringAsync(cancellationToken));
+            return verified.ValueKind == JsonValueKind.Object
+                && verified.TryGetProperty("status", out var status)
+                && status.ValueKind == JsonValueKind.String
+                && string.Equals(status.GetString(), "VERIFIED", StringComparison.Ordinal);
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "Error during LICK generate/verify health round trip");
+            return false;
+        }
+    }
+
+    private static string GetGenerateUrl(string verifyUrl)
+    {
+        if (!Uri.TryCreate(verifyUrl, UriKind.Absolute, out var uri))
+            throw new InvalidOperationException("LICK verification URL is not an absolute URI");
+
+        var path = uri.AbsolutePath;
+        if (!path.EndsWith("/verify", StringComparison.OrdinalIgnoreCase))
+            throw new InvalidOperationException($"LICK verification URL does not end in /verify: {verifyUrl}");
+
+        var builder = new UriBuilder(uri)
+        {
+            Path = path[..^"/verify".Length] + "/generate",
+            Query = string.Empty,
+            Fragment = string.Empty
+        };
+        return builder.Uri.ToString();
+    }
+
 
     public Task<bool> VerifyKRPTAsync(string triggerId, CancellationToken cancellationToken = default)
     {

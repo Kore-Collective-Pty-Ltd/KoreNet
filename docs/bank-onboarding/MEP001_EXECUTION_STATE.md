@@ -103,3 +103,75 @@ zero further engineering needed — re-present MEP001, same idempotency key.
 - Ledger: vostro VOS-LISA-ZAR-MEP001/77777777 ACTIVE in crm.crm_vostro_accounts;
   nostro OMEGA777-NOSTRO-SBZAZAJJ-ZAR corrected to 421058796 (fabric.nostro_accounts)
 - koreconfigsa → korenet-kv copy of STANDARD-BANK-* secret set executed
+
+## 2026-12-01 update — edge-path forensics complete, bank-side blocker confirmed by Cloudflare itself
+
+Investigation continued after the sb-edge relay deployment. Findings, in order:
+
+1. SFTP channel dead: all STANDARD-BANK-SFTP-* values in koreconfigsa are
+   REPLACE_ME placeholders (except a 10-char password fragment). No file-drop
+   channel exists.
+2. CF Access is PATH-SCOPED, not host-wide: through the trusted egress,
+   /.well-known/openid-configuration returns **200 with the full live
+   PingFederate issuer config** while /as/token.oauth2 is CF-Access-denied.
+   The bank's OIDC discovery verifiably confirms:
+   issuer/token-endpoint = openbanking.standardbank.co.za/as/token.oauth2
+   (the vault-configured auth URL was correct all along), PingFederate-backed,
+   client_secret_basic/post + private_key_jwt + tls_client_auth supported.
+3. Cloudflare's own machine-readable denial (Accept: application/json probe):
+   {"message":"Forbidden...","aud":"6fe3a81a3f67b80e...",
+    "ip_address":"102.133.202.254","is_warp":false,"mtls_status":"NONE"}
+   — CF itself confirms traffic arrives from the documented trusted IP and is
+   still denied: the IP is in NO bypass rule. Bank-side alignment verifiably
+   absent as of 2026-12-01 ~09:56 UTC.
+4. No valid CF credential exists anywhere in the estate:
+   STANDARD-BANK-CF-ACCESS-* (len 24/15, wrong format for genuine CF service
+   tokens) and BANK-ZERO-CLIENT-ID/SECRET = literal "PENDING" placeholders in
+   koreconfigsa — the anticipated CF Zero Trust service token was never issued.
+5. vm-edge-standardbank-southafricanorth: running, WireGuard mesh node
+   (wg0 live, peer 20.87.241.0:51820 = banks-cluster WG gateway, active
+   handshake/transfer), but its DNS is broken (SERVFAIL everything) and its
+   egress shows NO advantage at the bank edge (redirect-to-homepage 403s).
+   NSG deliberately isolates it (deny-internet except 443/80/53/WG) with
+   specific AllowSbEgress entries for 104.17.173.38/104.17.172.38 (Cloudflare)
+   and 34.246.58.166/54.75.200.177 — the latter two are **MuleSoft CloudHub**
+   LBs (cert *.oncsbg.irl-e1.eu1.cloudhub.io / anypointdns.net), i.e. SB's API
+   integration layer runs on MuleSoft in AWS Ireland. They 404 the openbanking
+   vhost (wrong Host) — not usable without the bank-issued app hostname, and
+   routing around CF to an origin is not a path KoreNet will invent unilaterally.
+
+FINAL VERDICT: KoreNet-side engineering is complete and proven to the bank's
+edge. The single remaining artifact is bank-side: either (a) the CF Access
+IP-bypass for 102.133.202.254 landing (the "trusted topology" the owner
+attested), or (b) a genuine CF Access service token (BANK-ZERO-* slots await
+it), or (c) bank-issued alternative H2H endpoint/credentials. Re-presenting
+MEP001 remains a single command once any of these arrives:
+run /tmp/exec_mep001.py in the bank-proxy pod, idempotency key
+MEP001:a15e605a-5d0f-4974-b6a2-7f5bb45a84df (safe — never dispatched).
+
+## 2026-12-05 update — egress IP lock; addendum drafted
+
+1. EGRESS IP CHANGE ROOT-CAUSED: the banks cluster now egresses through
+   NAT gateway natgw-korenet-san (pip-korenet-san-egress = **4.221.183.36**,
+   static, South Africa North), attached to subnet-aks + subnet-aks-edge2.
+   This was a DELIBERATE owner action ("we needed to lock the sa ip").
+   The old LB outbound IP 102.133.202.254 is SUPERSEDED for bank-bound traffic.
+   Cloudflare self-reported our source as 4.221.183.36 on 2026-12-02.
+2. CF Access still denies /as/token.oauth2 from the locked IP (403, 2026-12-02
+   and re-verified). Bank-side alignment has not landed for ANY ip as of this date.
+3. KEY DOCUMENT SURFACED: docs/correspondence/2026-11-25-standard-bank-mtls-router-ip-allowlist-request.md
+   — the actual allowlist request sent to the bank Nov 25, listing all egress
+   IPs + exact endpoints + the combined ask (allowlist, AP/ASN confirmation,
+   QWAC or trusted-topology confirmation, CF service token or exemption).
+   Its IP list is now partially stale (102.133.202.254 superseded).
+4. ADDENDUM DRAFTED: docs/correspondence/2026-12-05-standard-bank-egress-ip-addendum.md
+   — declares 4.221.183.36 the authoritative locked SA egress. Owner to send
+   through the bank channel.
+5. H2H paths from the Nov-25 letter (/host-to-host/iso20022/pain001 etc.)
+   probe-tested: Ping-backend 404 — those endpoints were aspirational in the
+   letter; the bank never confirmed or built them. Not behind CF Access
+   (no app = no policy), but they do not exist.
+
+STATE: unchanged in essence — KoreNet-side engineering complete and proven;
+the unlock is bank-side: CF Access exemption/service token or IP admission
+for 4.221.183.36 (the locked static IP). MEP001 re-present is one command.

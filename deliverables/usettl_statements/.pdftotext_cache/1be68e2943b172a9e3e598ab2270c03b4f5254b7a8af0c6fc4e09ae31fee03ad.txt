@@ -1,0 +1,39 @@
+ING BANK N.V.
+Corporate and Investment Banking Division
+Bijlmerdreef 106, 1102 CT Amsterdam, Netherlands SWIFT: INGBNL2A | Tel: +31 20 563 9111
+VAULT SUMMARY REPORT
+Issued via ING Bank N.V. Connector | Bank API | OpenBanking API
+All LICK | All UV | mTLS SuperAdmin | JWT SuperAdmin | Quantum Handshake | Sovereign Authority
+
+VAULT DETAILS
+Vault ID: Vault Type: Custodian: Bond Type: Insurance: Authorized Signers: Multi-Sig Threshold: Linked Accounts: Total Balance:
+
+ING-SOVEREIGN-PERPETUAL-20251203 Perpetual Sovereign kcsa-sovereign-custodian@korenet.vip Notarised Sovereign Sovereign Surety Bryan Wayne Maiden, General Benjii 2 3 EUR 25,000,000,000.00
+
+LINKED ACCOUNTS
+
+Account Number
+
+Account Holder
+
+ING-SPV-10B-EUR-001 Kore Collective Pty Ltd
+
+ING-USD-NOSTRO-001 Kore Collective Pty Ltd - USD Nostro
+
+ESC-ING-001-20260418 Kore Collective Pty Ltd - Sovereign Escrow
+
+Balance EUR 10,000,000,000.00 USD 5,000,000,000.00 EUR 10,000,000,000.00
+
+ING BANK N.V. - OFFICIAL BANK-ISSUED STAMP
+This vault summary has been officially stamped and verified by ING Bank N.V. via the Bank Connector, Bank API, and OpenBanking API with full authentication stack.
+
+Stamp Reference: Verification Code: Bank: FSP: Regulated By: Date: Time:
+
+ING-VAULT-STAMP-20261030-D9DEB49A 21D76896509734E7 ING Bank N.V. (Reg. KvK-33031431) N/A De Nederlandsche Bank (DNB) / European Central Bank (ECB) 30 October 2026 10:04:23 UTC
+
+BANK SEAL APPLIED - BANK-ISSUED DOCUMENT
+
+ING Bank N.V. | Reg. No. KvK-33031431 | FSP N/A | Regulated by De Nederlandsche Bank (DNB) / European Central Bank (ECB) Bijlmerdreef 106, 1102 CT Amsterdam, Netherlands
+Document Hash: da7590716b118ec1b62f4e870873d5edec4feb0147f6f4446740d6d1ad168278
+
+

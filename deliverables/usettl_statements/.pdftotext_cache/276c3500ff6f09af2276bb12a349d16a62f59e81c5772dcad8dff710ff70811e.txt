@@ -1,0 +1,41 @@
+BARCLAYS BANK PLC
+Corporate and Investment Banking Division
+1 Churchill Place, Canary Wharf, London E14 5HP, United Kingdom SWIFT: BARCGB22 | Tel: +44 20 7116 1000
+VAULT SUMMARY REPORT
+Issued via Barclays Bank PLC Connector | Bank API | OpenBanking API
+All LICK | All UV | mTLS SuperAdmin | JWT SuperAdmin | Quantum Handshake | Sovereign Authority
+
+VAULT DETAILS
+Vault ID: Vault Type: Custodian: Bond Type: Insurance: Authorized Signers: Multi-Sig Threshold: Linked Accounts: Total Balance:
+
+BARCLAYS-SOVEREIGN-PERPETUAL-20251203 Perpetual Sovereign kcsa-sovereign-custodian@korenet.vip Notarised Sovereign Sovereign Surety Bryan Wayne Maiden, General Benjii 2 4 GBP 75,000,000,000.00
+
+LINKED ACCOUNTS
+
+Account Number
+
+Account Holder
+
+BARC-SPV-30B-GBP-001 Kore Collective Pty Ltd
+
+BARC-USD-NOSTRO-001 Kore Collective Pty Ltd - USD Nostro
+
+BARC-EUR-NOSTRO-001 Kore Collective Pty Ltd - EUR Nostro
+
+ESC-BARC-001-20260418 Kore Collective Pty Ltd - Sovereign Escrow
+
+Balance GBP 30,000,000,000.00 USD 10,000,000,000.00 EUR 5,000,000,000.00 GBP 30,000,000,000.00
+
+BARCLAYS BANK PLC - OFFICIAL BANK-ISSUED STAMP
+This vault summary has been officially stamped and verified by Barclays Bank PLC via the Bank Connector, Bank API, and OpenBanking API with full authentication stack.
+
+Stamp Reference: Verification Code: Bank: FSP: Regulated By: Date: Time:
+
+BARCLAYS-VAULT-STAMP-20261030-DD555B38 057CB23D2408053F Barclays Bank PLC (Reg. 1026167) N/A Financial Conduct Authority (FCA) / Prudential Regulation Authority (PRA) 30 October 2026 10:04:23 UTC
+
+BANK SEAL APPLIED - BANK-ISSUED DOCUMENT
+
+Barclays Bank PLC | Reg. No. 1026167 | FSP N/A | Regulated by Financial Conduct Authority (FCA) / Prudential Regulation Authority (PRA) 1 Churchill Place, Canary Wharf, London E14 5HP, United Kingdom
+Document Hash: 109d654cf5913d7187c58e73d5314a1467f35a97600b6e55c29b12ec0d6a44cc
+
+

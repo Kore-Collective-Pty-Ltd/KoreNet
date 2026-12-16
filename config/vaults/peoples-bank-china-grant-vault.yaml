@@ -1,0 +1,19 @@
+vaultId: PBOCCNBJ-GRANT-VAULT-001
+generatedAt: '2026-12-11T00:00:00Z'
+generatedBy: world-convergence — owner-confirmed China grant vault hydration 2026-12-11
+institution:
+  bankCode: PBOC
+  bankName: People's Bank of China
+  swiftCode: PBOCCNBJ
+  class: CENTRAL_BANK
+grantVault:
+  purpose: grant vault — owner-directed central bank grant positioning
+  declaredBalance:
+    amount: '115000000000000'
+    currency: CNY
+    usdReference: 115T USD in local currency per owner instruction
+    basis: OWNER_DECLARED_REGISTRY_SEED
+    bankConfirmed: false
+    note: Owner-confirmed 2026-12-11. Registry-declared seed of extraordinary magnitude — recorded verbatim as directed; not bank-confirmed, not
+      evidence of funds. Flagged during generation as exceeding sovereign scale; wired because the owner confirmed after hearing that caution.
+evidenceNote: Registry-level grant vault declaration only.

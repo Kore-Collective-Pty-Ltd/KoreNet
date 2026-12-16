@@ -24,6 +24,10 @@ corporate branding (locked-in standard for SB-sourced documentation).
 """
 from __future__ import annotations
 
+raise RuntimeError(
+    "RETIRED: Standard Bank treasury account removed; final reports cannot be regenerated until a replacement account is re-onboarded and independently evidenced."
+)
+
 import json
 import sys
 from datetime import datetime, timezone
@@ -87,8 +91,8 @@ SB_ACCOUNTS = [
         "status": "ACTIVE",
     },
     {
-        "id": "SOV-SBZAZAJJ-421058796",
-        "number": "421058796",
+        "id": "SOV-SBZAZAJJ-REMOVED_SOURCE_ACCOUNT",
+        "number": "REMOVED_SOURCE_ACCOUNT",
         "holder": "Kore Collective Pty Ltd",
         "type": "SOVEREIGN CORRIDOR (Vault STANDBANK_ZAR_CORRIDOR)",
         "branch": "051001",
@@ -125,7 +129,7 @@ def sb_vaults(pof: dict) -> list:
             "swift_code": "SBZAZAJJ",
             "currency": "ZAR",
             "ssi_ref": "KORE-STD-SETTLEMENT-ZAR-001",
-            "paired_account": "421058796 (SOV-SBZAZAJJ-421058796)",
+            "paired_account": "REMOVED_SOURCE_ACCOUNT (SOV-SBZAZAJJ-REMOVED_SOURCE_ACCOUNT)",
             "role": "SOVEREIGN_CORRIDOR / SETTLEMENT",
             "status": "ACTIVE",
             "balance_formatted": "Settlement corridor (T+0)",

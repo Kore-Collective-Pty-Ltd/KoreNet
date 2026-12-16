@@ -45,7 +45,7 @@ spec:
           type: RuntimeDefault
       containers:
         - name: omegaprime
-          image: korenetsacr.azurecr.io/omegaprime:0.2.3
+          image: korenetsacr.azurecr.io/omegaprime@sha256:34bb273cd573474a46b84dc01c506280b81a95ecf0e1bc44a36a5336045e90fb
           imagePullPolicy: Always
           ports:
             - containerPort: 8080
@@ -62,6 +62,22 @@ spec:
               value: ""   # set to enable the Service Bus event sink
             - name: OMEGAPRIME_EVENT_TOPIC
               value: "omegaprime-events"
+            - name: FLEET_AGENT_KEY
+              value: "omegaprime"
+            - name: FLEET_AGENT_ID
+              value: "omegaprime"
+            - name: FLEET_AGENT_DISPLAY_NAME
+              value: "OmegaPrime"
+            - name: FLEET_API_BASE_URL
+              value: "http://fastapi:8080"
+            - name: Fleet__ServiceBusNamespaceFqdn
+              value: "korenet-servicebus.servicebus.windows.net"
+            - name: KORE_LICK_HMAC_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: korenet-secrets
+                  key: KORE_LICK_HMAC_KEY
+                  optional: true
           readinessProbe:
             httpGet: { path: /health, port: http }
             initialDelaySeconds: 5
@@ -107,7 +123,7 @@ spec:
           type: RuntimeDefault
       containers:
         - name: worker
-          image: korenetsacr.azurecr.io/omegaprime:0.2.3
+          image: korenetsacr.azurecr.io/omegaprime@sha256:34bb273cd573474a46b84dc01c506280b81a95ecf0e1bc44a36a5336045e90fb
           imagePullPolicy: Always
           command: ["python", "worker.py", "--lease-seconds", "120",
                     "--poll-seconds", "5"]

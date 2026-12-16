@@ -3,7 +3,7 @@
 RB-INVESTEC-FNB-KORE-CHAIN-ZAR7777777-001 — instruction record handler.
 
 Records the authorised ZAR 7,777,777.77 disbursement instruction:
-  Standard Bank nostro 421058796 (STANDBANK_ZAR_CORRIDOR / PAIR-OMG777-SB-NOSTRO-001)
+  Standard Bank nostro REMOVED_SOURCE_ACCOUNT (STANDBANK_ZAR_CORRIDOR / PAIR-OMG777-SB-NOSTRO-001)
   -> Kore Chain (Pty) Ltd, FNB 63193784006 (FIRNZAJJ), via SAMOS RTGS.
   Source switched Investec nostro -> Standard Bank nostro per owner
   directive 2026-10-07 (see runbook spec scope).
@@ -23,6 +23,10 @@ KoreNet transmits NO bank instruction. This handler:
 """
 from __future__ import annotations
 
+raise RuntimeError(
+    "RETIRED: source treasury account removed; this runbook cannot run until a replacement account is re-onboarded and a new reviewed binding is approved."
+)
+
 import hashlib
 import json
 import os
@@ -35,7 +39,7 @@ PHRASE = f"CONFIRM RUNBOOK EXECUTION: {RUNBOOK}"
 
 BOUND = {
     "sourceVaultId": "STANDBANK_ZAR_CORRIDOR",
-    "sourceNostroAccount": "421058796",
+    "sourceNostroAccount": "REMOVED_SOURCE_ACCOUNT",
     "amount": "7777777.77",
     "currency": "ZAR",
     "beneficiaryAccount": "63193784006",
@@ -145,15 +149,15 @@ def main() -> int:
                   (NEWID(), 'KORE-CHAIN-PTY-LTD', %(uetr)s,
                    'outbound', 'SBZAZAJJ-FIRNZAJJ-ZA',
                    7777777.77, 7777777.77, 'ZAR',
-                   'SOV-SBZAZAJJ-421058796', 'Standard Bank Sovereign Treasury',
-                   '421058796', 'SBZAZAJJ',
+                   'SOV-SBZAZAJJ-REMOVED_SOURCE_ACCOUNT', 'Standard Bank Sovereign Treasury',
+                   'REMOVED_SOURCE_ACCOUNT', 'SBZAZAJJ',
                    'BEN-FNB-63193784006', 'Kore Chain (Pty) Ltd',
                    '63193784006', 'FIRNZAJJ',
-                   '421058796', '63193784006',
+                   'REMOVED_SOURCE_ACCOUNT', '63193784006',
                    SYSUTCDATETIME(), CURRENT_DATE,
                    'MANUAL_PLACEMENT_PENDING', 'DUAL_APPROVAL_REQUIRED',
                    'INSTRUCTION_RECORDED', 0, 'NOT_SYNCED',
-                   'SAMOS_RTGS', 'SBSA-NOSTRO-421058796',
+                   'SAMOS_RTGS', 'SBSA-NOSTRO-REMOVED_SOURCE_ACCOUNT',
                    0, 0, 0,
                    'PENDING_EVIDENCE', SYSUTCDATETIME(), %(meta)s)""",
                 {"uetr": uetr, "meta": json.dumps({
