@@ -11,6 +11,7 @@ contract:
   mutatesBalances: true
   pnrPreflightRequired: true
   approvalEnvelopeRequired: true
+  executionIntentRequired: true
   confirmationPhraseRequired: true
   dualApprovalRequired: true
   failClosed: true
