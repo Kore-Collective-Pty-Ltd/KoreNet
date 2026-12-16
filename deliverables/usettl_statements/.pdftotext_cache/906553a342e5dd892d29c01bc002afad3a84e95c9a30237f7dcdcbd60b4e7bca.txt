@@ -1,0 +1,52 @@
+                                            BANK OF UGANDA
+
+                                             Corporate and Investment Banking Division
+
+                                                                       37-45 Kampala Road, Kampala, Uganda
+                                                                   SWIFT: UGBAUGKA | Tel: +256 41 425 8441
+
+                                      VAULT SUMMARY REPORT
+
+                            Issued via Bank of Uganda Connector | Bank API | OpenBanking API
+
+                              All LICK | All UV | mTLS SuperAdmin | JWT SuperAdmin | Quantum Handshake | Sovereign Authority
+
+VAULT DETAILS               bank-of-uganda-infinity-15b-001
+                            INFINITY
+      Vault ID:             kcsa-sovereign-custodian@korenet.vip
+      Vault Type:           Notarised Sovereign
+      Custodian:            Sovereign Surety
+      Bond Type:            Bryan Wayne Maiden, General Benjii
+      Insurance:            2
+      Authorized Signers:   2
+      Multi-Sig Threshold:  USD 115,050,000,000,000.00
+      Linked Accounts:
+      Total Balance:
+
+LINKED ACCOUNTS
+
+Account Number              Account Holder                              Balance
+                                                                        UGX 115,000,000,000,000.00
+SOV-UGBAUGKA-UGX-TREKAoSreUCRoYllective Pty Ltd - Sovereign Corridor    USD 50,000,000,000.00
+
+10958274                    Kore Collective Pty Ltd - USD Corridor Hub
+
+                                                BANK OF UGANDA - OFFICIAL BANK-ISSUED STAMP
+
+This vault summary has been officially stamped and verified by Bank of Uganda via the Bank Connector, Bank API, and OpenBanking API with full authentication stack.
+
+Stamp Reference:            BANK_OF_UGANDA-VAULT-STAMP-20261030-D51E53AA
+Verification Code:          C118A19124FF1273
+Bank:                       Bank of Uganda (Reg. Central Bank of the Republic of Uganda)
+FSP:                        N/A
+Regulated By:               Bank of Uganda (Central Bank)
+Date:                       30 October 2026
+Time:                       10:04:23 UTC
+
+                            BANK SEAL APPLIED - BANK-ISSUED DOCUMENT
+
+                            Bank of Uganda | Reg. No. Central Bank of the Republic of Uganda | FSP N/A | Regulated by Bank of Uganda (Central Bank)
+                                                                                    37-45 Kampala Road, Kampala, Uganda
+
+                                               Document Hash: 9e274d0a782e1a97e5a597ac8085074ff5394b72622e5270199a6ac7d10a94ab
+

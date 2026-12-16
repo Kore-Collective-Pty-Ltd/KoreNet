@@ -1,0 +1,117 @@
+                                         CITIBANK, N.A.
+
+                                       Corporate and Investment Banking Division
+
+                                                   388 Greenwich Street, New York, NY 10013, United States
+                                                               SWIFT: CITIUS33 | Tel: +1 212 559 1000
+
+                         OFFICIAL ACCOUNT CONFIRMATION
+
+                       Issued via Citibank, N.A. Connector | Bank API | OpenBanking API
+
+                       All LICK | All UV | mTLS SuperAdmin | JWT SuperAdmin | Quantum Handshake | Sovereign Authority
+
+DOCUMENT REFERENCE          CITIBANK_NY/CONF/20261030/4521116709/FAE0762E
+                            30102612/F3D2856C-1555-44D8-807F-6E0CXX
+      Document Reference:   30 October 2026 at 10:04:23 UTC
+      KoreID:               Kore Collective Pty Ltd (2020/118214/07)
+      Generated:            BANK VERIFIED - AUTHENTIC
+      Entity:
+      Verification Status:
+
+1. ACCOUNT CONFIRMATION
+
+Account Number:             4521116709
+Account Holder:             Bryan Wayne Maiden -- Posting
+Account Type:               Posting Account
+Category:                   OPERATIONAL
+Bank:                       Citibank, N.A.
+SWIFT/BIC:                  CITIUS33
+Branch Code:                021000089
+Branch:                     Citibank Corporate Treasury -- New York
+Currency:                   USD
+Status:                     ACTIVE
+APO State:                  SPENDABLE
+Relationship Manager:       Michael Berkowitz
+Bank Officer:               Michael Berkowitz
+
+2. CONFIRMED BALANCE & FACILITY
+
+Confirmed Balance:          USD 2,500,000,000.00
+Credit Line:                USD 7,500,000,000.00 (Posting Facility)
+Total Available:            USD 10,000,000,000.00
+Liquidity Pool:             CITI-BWM-USD-POOL (USD 250,000,000,000.00)
+Vault Pairing:              CITIBANK-BWM-SOVEREIGN-PERPETUAL
+Holds/Encumbrances:         NONE
+
+3. BANK-FACING EDGE RETRIEVAL CONFIRMATION
+
+Bank API:                   https://api.korenet.cloud/api/v1/citibank_ny/accounts/4521116709
+OpenBanking API:            https://api.korenet.cloud/api/open-banking/accounts/4521116709
+CoreLedger API:       https://api.korenet.cloud/api/v1/coreledger/citibank_ny/accounts/4521116709
+Authentication:       LICK HMAC-SHA256 (All 27 Variants) + JWT Bearer
+UV Visibility:        ALL 17 MODES ACTIVE
+OmniVision:           ALL 11 SCOPES ACTIVE
+Modifiers:            ALL 16 ACTIVE
+Response Status:      200 OK - BANK VERIFIED
+
+4. AUTHENTICATION EVIDENCE
+
+Sovereign Seal ID:    SOV-AUTH-4C31765EA388
+Seal Hash:            693c6ae5076cc1f754d30fb76e3fcb96e81fef61d38b06285a3bbe81d2379ce8...
+Multi-Signature:      True (2-of-2)
+mTLS Certificate ID:  MTLS-SA-22E5A581CC0F
+mTLS Fingerprint:     30412d1cf85551b0c865937098ee489c62a99df09c64871c...
+Handshake ID:         SQQH-8BE618701278458A
+Handshake Status:     COMPLETE
+
+                                                 CITIBANK, N.A. - OFFICIAL BANK-ISSUED STAMP
+
+This account confirmation has been officially stamped and verified by Citibank, N.A. via the Bank Connector, Bank API, and OpenBanking API with full authentication
+                                                                                                          stack.
+
+Stamp Reference:      CITIBANK_NY-CONF-STAMP-20261030-99821080
+Verification Code:    E27776FB877340B1
+Bank:                 Citibank, N.A. (Reg. OCC-Charter-1461)
+FSP:                  N/A
+Regulated By:         Office of the Comptroller of the Currency (OCC)
+Date:                 30 October 2026
+Time:                 10:04:23 UTC
+
+                      BANK SEAL APPLIED - BANK-ISSUED DOCUMENT
+
+DIGITAL NOTARIZATION & AUTHORIZED SIGNATURES
+
+Name:                 Bryan Wayne Maiden
+Title:                Governor & Sovereign Architect
+Role:                 BW Maiden Governor
+Signature ID:         SIG-BWM-001
+Digital Signature:    d1e13d1096aaaf0d8f488b3490c0bcff07daa879...
+Date:                 30 October 2026
+
+Name:                 Kore Society Sovereign DAO Cooperative
+Title:                Sovereign Entity
+Role:                 DAO Cooperative
+Signature ID:         SIG-KSSDC-001
+Digital Signature:    47da40fb4b94ee35507a538fadb34a8371b42970...
+Date:                 30 October 2026
+
+Name:                 General Benjii
+Title:                General & Security Officer
+Role:                 Security Authority
+Signature ID:         SIG-GBJ-001
+Digital Signature:    dd3acf74a076e4b78443c15febd2a324fbb0d6b4...
+Date:                    30 October 2026
+
+Name:                    Notary Public
+Title:                   Certified Notary Public
+Role:                    Digital Notary Public
+Signature ID:            SIG-NP-001
+Digital Signature:       fe7ae50250dfe345dc2df06ca385b698984544bc...
+Date:                    30 October 2026
+
+                    Citibank, N.A. | Reg. No. OCC-Charter-1461 | FSP N/A | Regulated by Office of the Comptroller of the Currency (OCC)
+                                                           388 Greenwich Street, New York, NY 10013, United States
+
+                                   Document Hash: a138e1a4354ce57058280a9109b1323766d53a0a303f2a03c5e221d955b4dfbf
+

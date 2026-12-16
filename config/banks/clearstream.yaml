@@ -1,0 +1,16 @@
+bankCode: CLEARSTREAM
+bankName: Clearstream Banking SA
+swiftCode: CEDELULL
+institutionClass: CUSTODY_MAJOR
+jurisdiction:
+  country: LU
+  regulator: CSSF
+  region: EMEA
+  timezone: Europe/Luxembourg
+  complianceFrameworks:
+  - FATF
+  - Basel III
+ledgerModel:
+  type: FRACTIONAL_RESERVE
+generatedBy: world-convergence-generator 2026-12-11
+evidenceNote: Registry-level institution record. No bank-side confirmation evidenced.

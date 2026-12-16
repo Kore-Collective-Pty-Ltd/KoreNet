@@ -1,0 +1,16 @@
+bankCode: SAMA
+bankName: Saudi Central Bank
+swiftCode: SAMASARI
+institutionClass: CENTRAL_BANK
+jurisdiction:
+  country: SA
+  regulator: SAMA
+  region: MENA
+  timezone: Asia/Riyadh
+  complianceFrameworks:
+  - FATF
+  - Basel III
+ledgerModel:
+  type: FULL_RESERVE
+generatedBy: world-convergence-generator 2026-12-11
+evidenceNote: Registry-level institution record. No bank-side confirmation evidenced.

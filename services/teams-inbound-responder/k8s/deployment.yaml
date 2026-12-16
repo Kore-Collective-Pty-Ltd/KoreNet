@@ -74,7 +74,7 @@ spec:
 
       containers:
         - name: teams-inbound-responder
-          image: "korenetsacr.azurecr.io/korenet/teams-inbound-responder:1.1.0"
+          image: "korenetsacr.azurecr.io/korenet/teams-inbound-responder:life-wave2-20261211@sha256:949380ab6560d617bb382ec615eda31b5425f0c6a6f24adbd78ceb677b4f11ba"
           imagePullPolicy: Always
 
           ports:
@@ -147,6 +147,25 @@ spec:
                 secretKeyRef:
                   name: korenet-secrets
                   key: CRM_PAYROLL_SERVICE_KEY
+                  optional: true
+            # LIFE wave 2 — Graph Agent self-reports on the same dual-plane
+            # contract as the Python fleet services. fastapi lives in default,
+            # so use its cluster-qualified service name from this namespace.
+            - name: FLEET_AGENT_KEY
+              value: "graph-agent"
+            - name: FLEET_AGENT_ID
+              value: "ec240c51-f030-4c33-8691-55d7a9dffb0b"
+            - name: FLEET_AGENT_DISPLAY_NAME
+              value: "Graph Agent"
+            - name: FLEET_API_BASE_URL
+              value: "http://fastapi.default.svc.cluster.local:8080"
+            - name: KORE_LICK_HMAC_KEY
+              valueFrom:
+                secretKeyRef:
+                  # Already CSI-synced from koreconfigsa/KORE-LICK-HMAC-KEY by the
+                  # existing mcp-graph-signing-keyvault SecretProviderClass.
+                  name: mcp-graph-signing
+                  key: KORE_LICK_HMAC_KEY
                   optional: true
 
           securityContext:

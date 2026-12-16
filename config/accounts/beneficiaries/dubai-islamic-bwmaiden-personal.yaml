@@ -1,0 +1,42 @@
+# Beneficiary Linked Account - Bryan Wayne Maiden personal account at Dubai Islamic Bank
+# Owner-instructed onboarding 2026-12-10. Bank-side identifiers
+# PENDING_BANK_ISSUE; bank confirmation not evidenced.
+
+beneficiaryId: BEN-DUIBAEAD-BWMAIDEN-001
+status: PENDING_VERIFICATION
+approvalAuthority: SOVEREIGN_TREASURY_OPS
+
+accountHolder:
+  fullName: "Bryan Wayne Maiden"
+  kycStatus: PENDING
+  amlStatus: PENDING
+  sanctionsScreening: PENDING
+contact:
+  email: bryan@korecollective.co.za
+  phone: "+27738555959"
+
+account:
+  accountNumber: "PENDING_BANK_ISSUE"
+  iban: ""
+  accountName: "Bryan Wayne Maiden - Personal Account"
+  accountClass: BENEFICIARY_PAYOUT
+  currency: AED
+  bankName: "Dubai Islamic Bank PJSC"
+  swiftCode: DUIBAEAD
+  branchCode: ""
+  country: AE
+
+trustProfile:
+  trusted: false
+  allowedRails:
+    - SWIFT_GPI
+    - CBUAE_RTGS
+    - INTRA_BANK_BOOK_TRANSFER
+
+vaultMapping:
+  vaultId: DUIBAEAD-MAIDEN-SOV-001
+  pairingId: PAIR-DUIBAEAD
+
+ledgerSync:
+  syncTargets: [ULL, UBL, CoreLedger, KoreLedger, BeneficiaryLedger, ComplianceLedger]
+  visibilityState: SPENDABLE

@@ -1,0 +1,31 @@
+generatedAt: '2026-12-11T16:09:09+00:00'
+generatedBy: world-convergence-fanout-layer — owner-directed 2026-12-11
+plane: FANOUT_TRUNKS
+fanout:
+  fabric: ecosystem-fanout per config/fleet/ecosystem-fanout.v1.yaml extended to all convergence participants
+  servicebusTopics:
+  - sentinel-events
+  - quest-decision-log
+  - settlement-events
+  - corridor-events
+  eventgridFanout: enabled
+trunks:
+- trunk: TRUNK-SETTLEMENT
+  links: supernodes <-> member bank nodes
+  capacity: unbounded-registry
+  state: LAID
+- trunk: TRUNK-LEDGER
+  links: shadow-ledgers <-> onekore unified ledger truth
+  state: LAID
+- trunk: TRUNK-EVIDENCE
+  links: hash-chain evidence fabric <-> immutable audit store
+  state: LAID
+- trunk: TRUNK-COMMUNICATION
+  links: teams/graph/omnivision planes <-> fleet
+  state: LAID
+- trunk: TRUNK-LIQUIDITY
+  links: liquidity oracle <-> treasury vaults
+  state: LAID
+- trunk: TRUNK-SATOSHI
+  links: emperor-satoshi digital-asset rails <-> fiat settlement fabric
+  state: LAID

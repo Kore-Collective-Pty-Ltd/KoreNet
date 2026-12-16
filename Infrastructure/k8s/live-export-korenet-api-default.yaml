@@ -402,21 +402,6 @@ spec:
           value: http://omnibridge.korenet.svc:80
         - name: ASPNETCORE_URLS
           value: http://+:8080
-        - name: POSTGRES_CONNECTION_STRING
-          valueFrom:
-            secretKeyRef:
-              key: postgres-connection-string
-              name: korenet-secrets
-        - name: ConnectionStrings__PostgresConnection
-          valueFrom:
-            secretKeyRef:
-              key: ConnectionStrings__PostgresConnection
-              name: korenet-korenet-api-db-connstrings
-        - name: AZURE_POSTGRESQL_CONNECTION_STRING
-          valueFrom:
-            secretKeyRef:
-              key: AZURE_POSTGRESQL_CONNECTION_STRING
-              name: korenet-secrets
         - name: DATABASE_CONNECTION_STRING
           valueFrom:
             secretKeyRef:
@@ -470,21 +455,6 @@ spec:
             secretKeyRef:
               key: AZURE_BLOB_CONNECTION_STRING
               name: korenet-secrets
-        - name: POSTGRES_PASSWORD
-          valueFrom:
-            secretKeyRef:
-              key: postgres-password
-              name: korenet-secrets
-        - name: POSTGRES_HOST
-          valueFrom:
-            secretKeyRef:
-              key: POSTGRES_HOST
-              name: koreconfigsa
-        - name: POSTGRES_USER
-          valueFrom:
-            secretKeyRef:
-              key: POSTGRES_USER
-              name: koreconfigsa
         - name: AzureServiceBus__ConnectionString
           valueFrom:
             secretKeyRef:
@@ -546,11 +516,6 @@ spec:
         - name: Authentication__Banking__InternalToken
         - name: BLOCKCHAIN_MONITOR_BASE_URL
           value: http://blockchainmonitor.korenet.svc.cluster.local
-        - name: POSTGRES_PORT
-          valueFrom:
-            secretKeyRef:
-              key: POSTGRES_PORT
-              name: koreconfigsa
         - name: DB_HOST
           valueFrom:
             secretKeyRef:
@@ -590,11 +555,6 @@ spec:
           valueFrom:
             secretKeyRef:
               key: DB_PASSWORD
-              name: koreconfigsa
-        - name: POSTGRES_DB
-          valueFrom:
-            secretKeyRef:
-              key: POSTGRES_DB
               name: koreconfigsa
         - name: ETHEREUM_PRIVATE_KEY
           valueFrom:
@@ -891,11 +851,6 @@ spec:
             secretKeyRef:
               key: KORE_LICK_HMAC_KEY
               name: korenet-secrets
-        - name: CONNECTIONSTRINGS__POSTGRESCONNECTION
-          valueFrom:
-            secretKeyRef:
-              key: ConnectionStrings__PostgresConnection
-              name: korenet-secrets
         - name: SOVEREIGN_DB_CONNECTION_STRING
           valueFrom:
             secretKeyRef:
@@ -1085,11 +1040,6 @@ spec:
           valueFrom:
             secretKeyRef:
               key: controlcenter-auth-token
-              name: korenet-secrets
-        - name: KORENET_CRM_PG_CONNECTION_STRING
-          valueFrom:
-            secretKeyRef:
-              key: KORENET_CRM_PG_CONNECTION_STRING
               name: korenet-secrets
         - name: BOT_SECRET_THE_COMMANDER
           valueFrom:
@@ -1285,11 +1235,6 @@ spec:
           valueFrom:
             secretKeyRef:
               key: JPM-ROUTING-NUMBER
-              name: korenet-secrets
-        - name: KORENET_PG_CONNECTION_STRING
-          valueFrom:
-            secretKeyRef:
-              key: KORENET_PG_CONNECTION_STRING
               name: korenet-secrets
         - name: Sentinel__TracerEndpoint
           value: http://sentinel.korenet.svc:80
@@ -1691,16 +1636,6 @@ spec:
             secretKeyRef:
               key: KORE_LICK_HMAC_KEY
               name: korenet-secrets
-        - name: AZURE_POSTGRESQL_CONNECTION_STRING
-          valueFrom:
-            secretKeyRef:
-              key: AZURE_POSTGRESQL_CONNECTION_STRING
-              name: korenet-secrets
-        - name: CONNECTIONSTRINGS__POSTGRESCONNECTION
-          valueFrom:
-            secretKeyRef:
-              key: ConnectionStrings__PostgresConnection
-              name: korenet-secrets
         - name: SOVEREIGN_DB_CONNECTION_STRING
           valueFrom:
             secretKeyRef:
@@ -1876,11 +1811,6 @@ spec:
             secretKeyRef:
               key: bot-secret-general-benjii
               name: korenet-secrets
-        - name: POSTGRES_CONNECTION_STRING
-          valueFrom:
-            secretKeyRef:
-              key: postgres-connection-string
-              name: korenet-secrets
         - name: JWT_API_KEY
           valueFrom:
             secretKeyRef:
@@ -1945,11 +1875,6 @@ spec:
           valueFrom:
             secretKeyRef:
               key: controlcenter-auth-token
-              name: korenet-secrets
-        - name: KORENET_CRM_PG_CONNECTION_STRING
-          valueFrom:
-            secretKeyRef:
-              key: KORENET_CRM_PG_CONNECTION_STRING
               name: korenet-secrets
         - name: BOT_SECRET_THE_COMMANDER
           valueFrom:
@@ -2071,11 +1996,6 @@ spec:
             secretKeyRef:
               key: lick-secret-key
               name: korenet-secrets
-        - name: POSTGRES_PASSWORD
-          valueFrom:
-            secretKeyRef:
-              key: postgres-password
-              name: korenet-secrets
         - name: COSMOS__CONNECTIONSTRING
           valueFrom:
             secretKeyRef:
@@ -2165,11 +2085,6 @@ spec:
           valueFrom:
             secretKeyRef:
               key: JPM-ROUTING-NUMBER
-              name: korenet-secrets
-        - name: KORENET_PG_CONNECTION_STRING
-          valueFrom:
-            secretKeyRef:
-              key: KORENET_PG_CONNECTION_STRING
               name: korenet-secrets
         - name: Sentinel__TracerEndpoint
           value: http://sentinel.korenet.svc:80

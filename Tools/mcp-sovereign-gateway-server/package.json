@@ -8,10 +8,8 @@
     "start": "node dist/index.js",
     "dev": "ts-node src/index.ts",
     "lint": "eslint src --ext .ts",
-    "test": "jest --passWithNoTests",
-    "typecheck": "tsc --noEmit",
-    "test:nodedesk": "node --test -r ts-node/register tests/nodeDeskCrossingStore.test.cjs",
-    "test:oauth": "npm run build && node --test tests/secretlessOAuth.test.cjs tests/hubToolPalette.test.cjs tests/fleetBindings.test.cjs"
+    "test": "node tests/run-tests.cjs",
+    "typecheck": "tsc --noEmit"
   },
   "dependencies": {
     "@azure/identity": "^4.4.1",

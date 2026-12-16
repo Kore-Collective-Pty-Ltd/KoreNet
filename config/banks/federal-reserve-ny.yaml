@@ -1,0 +1,16 @@
+bankCode: FRBNY
+bankName: Federal Reserve Bank of New York
+swiftCode: FRNYUS33
+institutionClass: CENTRAL_BANK
+jurisdiction:
+  country: US
+  regulator: FEDERAL_RESERVE
+  region: AMERICAS
+  timezone: America/New_York
+  complianceFrameworks:
+  - FATF
+  - Basel III
+ledgerModel:
+  type: FULL_RESERVE
+generatedBy: world-convergence-generator 2026-12-11
+evidenceNote: Registry-level institution record. No bank-side confirmation evidenced.

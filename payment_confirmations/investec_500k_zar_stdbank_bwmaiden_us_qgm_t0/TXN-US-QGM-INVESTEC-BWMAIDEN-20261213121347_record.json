@@ -1,0 +1,246 @@
+{
+  "transaction_id": "TXN-US-QGM-INVESTEC-BWMAIDEN-20261213121347",
+  "kore_id": "KORE-TXN-B2A693FC-B82E",
+  "uetr": "c989f7cd-47d1-4b16-8f12-dbcd26a23aa1",
+  "trn": "MX-20261213-BWMAIDEN500K",
+  "amount": 500000.0,
+  "currency": "ZAR",
+  "settlement_type": "T+0",
+  "payment_rail": "RTC",
+  "source": {
+    "vault_id": "OMEGA777-NOSTRO-IVESZAJJ-ZAR",
+    "bank_name": "Investec Bank Limited",
+    "swift_bic": "IVESZAJJ",
+    "account_number": "50023258486",
+    "account_name": "KORE COLLECTIVE PTY LTD",
+    "country": "ZA",
+    "address": "100 Grayston Drive, Sandown, Sandton, 2196, South Africa",
+    "registration": "2020/118214/07",
+    "representative": "BRYAN WAYNE MAIDEN-CEO",
+    "funding_source": "INFINITY_FUND"
+  },
+  "beneficiary": {
+    "name": "BRYAN WAYNE MAIDEN",
+    "trading_as": "",
+    "address": "South Africa",
+    "bank_name": "The Standard Bank of South Africa Limited",
+    "bank_address": "Standard Bank Centre, Johannesburg, ZA",
+    "swift_bic": "SBZAZAJJ",
+    "branch_code": "051001",
+    "domestic_wire_routing": "051001",
+    "account_number": "10277185279",
+    "account_type": "SIGNATURE",
+    "beneficiary_id": "BEN-SBZA-10277185279",
+    "settlement_path": "SAMOS RTGS to Standard Bank settlement account at SARB, for further credit to beneficiary account, T+0 visible and spendable",
+    "country": "ZA"
+  },
+  "steps": {
+    "sovereignty": {
+      "success": false,
+      "http_status": 404,
+      "data": {
+        "detail": "Not Found"
+      },
+      "error": null
+    },
+    "omnivision": {
+      "success": false,
+      "http_status": 404,
+      "data": {
+        "detail": "Not Found"
+      },
+      "error": null
+    },
+    "gbcc": {
+      "success": false,
+      "http_status": 404,
+      "data": {
+        "detail": "Not Found"
+      },
+      "error": null
+    },
+    "gfo": {
+      "success": false,
+      "http_status": 404,
+      "data": {
+        "detail": "Not Found"
+      },
+      "error": null
+    },
+    "orchestrator": {
+      "success": false,
+      "http_status": 404,
+      "data": {
+        "detail": "Not Found"
+      },
+      "error": null
+    },
+    "pacs008": {
+      "success": false,
+      "http_status": 404,
+      "data": {
+        "detail": "Not Found"
+      },
+      "error": null
+    },
+    "ledger_sync": {
+      "success": false,
+      "http_status": 404,
+      "data": {
+        "detail": "Not Found"
+      },
+      "error": null
+    },
+    "ledger_merge": {
+      "success": false,
+      "http_status": 404,
+      "data": {
+        "detail": "Not Found"
+      },
+      "error": null
+    },
+    "ledger_broadcast": {
+      "success": false,
+      "http_status": 404,
+      "data": {
+        "detail": "Not Found"
+      },
+      "error": null
+    },
+    "settlement": {
+      "success": true,
+      "http_status": 200,
+      "data": {
+        "success": true,
+        "data": {
+          "settlementId": "e92aaa0f-b42a-4de1-f626-08df5912962f",
+          "koreId": "KORE-TXN-B2A693FC-B82E",
+          "uetr": "c989f7cd-47d1-4b16-8f12-dbcd26a23aa1",
+          "status": "SETTLEMENT_PENDING_GL_POST",
+          "glPosted": false,
+          "pendingStatus": "PENDING_GL_POST",
+          "amount": 500000.0,
+          "currency": "ZAR",
+          "senderBic": "IVESZAJJ",
+          "beneficiaryBic": "SBZAZAJJ",
+          "settlementMethod": "REAL_TIME_GROSS",
+          "rail": "RTC",
+          "settlementDate": "2026-12-13",
+          "settledAt": null
+        },
+        "service": "Settlement",
+        "timestamp": "2026-12-13T12:14:07.8910677Z"
+      },
+      "error": null
+    },
+    "ull_settlement": {
+      "success": false,
+      "http_status": 401,
+      "data": {
+        "detail": "Missing Bearer SUPERADMIN token"
+      },
+      "error": null
+    },
+    "ull_perpetual": {
+      "success": false,
+      "http_status": 401,
+      "data": {
+        "detail": "Missing Bearer SUPERADMIN token"
+      },
+      "error": null
+    },
+    "kip_resync": {
+      "success": true,
+      "http_status": 200,
+      "data": {
+        "success": true,
+        "koreId": "KORE-TXN-B2A693FC-B82E",
+        "resyncId": "RESYNC-1797164059-860AE427",
+        "transactionRef": "MX-20261213-BWMAIDEN500K",
+        "uetr": "c989f7cd-47d1-4b16-8f12-dbcd26a23aa1",
+        "sections": {
+          "transaction_core": "NOT_EVIDENCED",
+          "messaging_evidence": "NOT_EVIDENCED",
+          "vault_certificates": "NOT_EVIDENCED",
+          "compliance_approvals": "NOT_EVIDENCED",
+          "ledger_notifications": "NOT_EVIDENCED",
+          "traces": "NOT_EVIDENCED",
+          "confirmations": "NOT_EVIDENCED",
+          "assurance_anchors": "NOT_EVIDENCED"
+        },
+        "includeTraces": true,
+        "includeCompliance": true,
+        "includeVaultOps": true,
+        "timestamp": "2026-12-13T12:14:19.163238+00:00",
+        "documentationUrl": "https://api.korenet.cloud/kip/reports/RESYNC-1797164059-860AE427.pdf"
+      },
+      "error": null
+    },
+    "qgm_anchor": {
+      "success": false,
+      "http_status": 404,
+      "data": {
+        "detail": "Not Found"
+      },
+      "error": null
+    },
+    "transfer_execute": {
+      "success": false,
+      "http_status": null,
+      "data": {},
+      "error": "IDEMPOTENCY_GUARD IndeterminateSubmission: BWMAIDEN:/api/v1/transfers/execute: HTTP 500 \u2014 server outcome ambiguous; reconcile before resubmitting"
+    },
+    "track": {
+      "success": true,
+      "http_status": 200,
+      "data": {
+        "uetr": "c989f7cd-47d1-4b16-8f12-dbcd26a23aa1",
+        "trn": "STTL-202612131214073749",
+        "koreId": "KORE-TXN-B2A693FC-B82E",
+        "status": "SETTLEMENT_PENDING_GL_POST",
+        "gpiStatus": null,
+        "gpiStatusDescription": "No bank-originated gpi evidence captured for this UETR",
+        "bankEvidenceStatus": "AWAITING_BANK_CONFIRMATION",
+        "amount": 500000.0,
+        "currency": "ZAR",
+        "beneficiaryName": null,
+        "beneficiaryAccount": null,
+        "apoState": "VISIBLE",
+        "timeline": [
+          {
+            "stage": "INITIATED",
+            "at": "2026-12-13T12:14:07.3778160",
+            "status": "COMPLETE"
+          },
+          {
+            "stage": "POSTED",
+            "at": "2026-12-13T12:14:07.3778160",
+            "status": "PENDING"
+          },
+          {
+            "stage": "SETTLED",
+            "at": null,
+            "status": "PENDING"
+          },
+          {
+            "stage": "CREDITED",
+            "at": null,
+            "status": "PENDING"
+          }
+        ]
+      },
+      "error": null
+    },
+    "full_orchestration": {
+      "success": false,
+      "http_status": 404,
+      "data": {
+        "detail": "Not Found"
+      },
+      "error": null
+    }
+  },
+  "timestamp": "2026-12-13T12:13:47Z",
+  "canonicalEvidenceClass": null,
+  "truthNote": "step results are upstream API responses; canonical evidence classes require independently recorded facts"
+}

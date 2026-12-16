@@ -1,0 +1,91 @@
+runbookId: RB-DBSMBC-BOJ-MARINE-FINMIN-USD291T-HOLD-001
+version: "1.0"
+createdAt: "2026-12-13"
+owner: Bryan Wayne Maiden
+registrationStatus: ACTIVE
+implementationStatus: ACTIVE
+
+instructionVerbatim: >
+  the 101t into the mercantile nostro for ddbmc via node desk into the bank
+  side nostro ffc — or deutsche bank smbc nostro where it was preapproved
+  for 200t — usd — for 101t and the other 100t into bank of japan settlement
+  for marine foundation but hold off on the delivery to marine of that,
+  only to boj. and the 2 x 45t also to the settlement account for boj and
+  finance ministry.
+
+corridor:
+  nostroRoute: Deutsche Bank SMBC nostro (preapproved band 200T USD — owner-declared preapproval)
+  viaNodeDesk: true
+  creditTarget: bank-side nostro — real account, never the mirror
+  settlementDestination: Bank of Japan settlement account
+  currency: USD
+
+tranches:
+  - id: TRANCHE-101T
+    amount: "101000000000000.00"
+    label: 101T USD
+    earmark: Marine Foundation
+  - id: TRANCHE-100T
+    amount: "100000000000000.00"
+    label: 100T USD
+    earmark: Marine Foundation
+  - id: TRANCHE-45T-A
+    amount: "45000000000000.00"
+    label: 45T USD
+    structure: VAULT AT BANK OF JAPAN
+    earmark: Finance Ministry via BOJ settlement
+  - id: TRANCHE-45T-B
+    amount: "45000000000000.00"
+    label: 45T USD
+    structure: VAULT AT BANK OF JAPAN
+    earmark: Finance Ministry via BOJ settlement
+
+aggregate:
+  totalValue: "291000000000000.00"
+  preapprovalBand: "200000000000000.00"
+  preapprovalBasis: owner-declared
+  bandNote: >
+    Aggregate 291T exceeds the owner-declared 200T preapproval band.
+    Sequencing required: tranches settle in band order (101T + 100T first
+    subject to rollover, then the 45T pair) OR the preapproval must be
+    raised. Recorded honestly as a constraint, not waived.
+
+beneficiaryOfRecord:
+  name: Marine Foundation
+  accountNumber: "4108061"
+  branchNumber: "200"
+  branchName: Head Office
+  bankName: Sumitomo Mitsui Banking Corporation (SMBC)
+  bic: SMBCJPJT
+  branchAddress: 1-1-2 Marunouchi, Chiyoda-ku, Tokyo, Japan
+  source: documented beneficiary attachment 2026-05-26
+
+delivery:
+  instruction: HOLD
+  gate: >
+    No delivery, allocation, or release to Marine Foundation, the Finance
+    Ministry, or any other beneficiary. Value is held at Bank of Japan
+    settlement level only. Release requires an explicit subsequent owner
+    instruction — this runbook does not authorize delivery.
+
+executionSteps:
+  - step: node-desk crossing create per tranche (source ledger -> Deutsche Bank SMBC bank-side nostro node)
+  - step: full-value reservation per tranche
+  - step: crossing match
+  - step: universal settlement registration, destination Bank of Japan settlement
+  - step: crossing settle
+  - step: ledger sync
+  - step: issue TRN and RTN per tranche
+  - step: notify member node, bank agent, ULL, oracle, DLT per tranche
+  - step: record HOLD status — settlement level only, no beneficiary delivery
+  - step: evidence bundle verbatim
+
+evidenceRequirements:
+  - every step outcome recorded verbatim, success or failure
+  - amounts owner-declared; no bank confirmation asserted anywhere
+  - HOLD status explicit in every evidence artifact
+  - preapproval band owner-declared, not bank-confirmed
+
+confirmation:
+  phrase: "CONFIRM RUNBOOK EXECUTION: RB-DBSMBC-BOJ-MARINE-FINMIN-USD291T-HOLD-001"
+  ownerDirected: true

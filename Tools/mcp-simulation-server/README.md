@@ -39,9 +39,7 @@ Each step targets a named variable; the engine records a per-step trace
 
 | Env | Default | Purpose |
 |---|---|---|
-| `SIM_SQL_CONNECTION_STRING` / `KORENET_SQL_CONNECTION_STRING` / `SQL_CONNECTION_STRING` | — | Azure SQL connection string precedence (from secret `korenet-secrets`, key `sql-connection-string`; never print values) |
-| `SQL_SERVER` / `SQL_DATABASE` / `SQL_PORT` | — / — / `1433` | Workload Identity (Entra) connection when no connection string is set |
-| `SIM_STATEMENT_TIMEOUT_MS` / `SIM_POOL_MAX` | `15000` / `5` | SQL request timeout / pool size |
+| `SIM_PG_CONNECTION_STRING` / `POSTGRES_CONNECTION_STRING` | — | Connection (else Workload Identity) |
 | `SERVICE_BUS_NAMESPACE_FQDN` | — | Error routing + event fan-out |
 | `SIM_EVENT_TOPIC` | — | Optional topic for simulation events |
 | `SIM_SCHEMA` | `sim_lab` | Storage schema |
@@ -49,12 +47,9 @@ Each step targets a named variable; the engine records a per-step trace
 
 ## Provisioning, build & test
 
-Apply the idempotent T-SQL migration `db/azure-sql/157_simulation.sql` through the
-approved SQL migration process (`sql/schema.sql` is the legacy PostgreSQL DDL —
-do not apply it to Azure SQL). Then:
-
 ```sh
-npm install && npm run build && npm test    # fixed-point/engine + SQL-helper unit tests (mssql mocked)
+psql "$SIM_PG_CONNECTION_STRING" -f sql/schema.sql
+npm install && npm run build && npm test    # 12 fixed-point/engine unit tests
 MCP_HTTP_ENABLED=true node dist/index.js
 ```
 

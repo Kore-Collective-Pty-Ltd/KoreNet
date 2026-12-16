@@ -57,7 +57,7 @@ vaultMapping:
   pairingId: PAIR-SBZAZAJJ
   poolId: POOL-SBZAZAJJ
   edgeNodeId: edge-standardbank-southafricanorth
-  treasuryAccountId: SOV-SBZAZAJJ-421058796
+  treasuryAccountId: ""
 
 ledgerSync:
   syncTargets:

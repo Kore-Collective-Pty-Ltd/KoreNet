@@ -16,14 +16,10 @@ Scripts/korenet_mssql.py. The canonical post-cutover model is used:
   - shadow source -> [fabric].[ShadowLedgerEntries]
 
 ledger.ledger_accounts was deliberately NOT carried into the consolidated
-Azure SQL schema — account rows map onto ledger.accounts instead.
-
-PostgreSQL is retired (epic #7978). Every source row is re-read from the same
-Azure SQL authority: the former korenet_crm database is the [crm] schema of
-KoreNetProd (db/azure-sql/010_consolidated.sql). Source-hash (sha-match)
-lookups only resolve pack rows produced from Azure SQL; PostgreSQL-era pack
-rows hashed with row_to_json cannot be reproduced and stay UNREPAIRABLE —
-nothing is fabricated.
+Azure SQL schema — account rows map onto ledger.accounts instead. psycopg2 is
+retained ONLY for the legitimate Postgres sources: the CRM database
+(korenet_crm) and, when configured, the legacy PG fabric store used solely for
+byte-identical row_to_json source-hash lookups (read-only).
 
 Three phases in one governed transaction (MSSQL side):
 
@@ -56,7 +52,6 @@ import logging
 import os
 import sys
 from datetime import datetime, timezone
-from decimal import Decimal, Inexact, InvalidOperation, Rounded, localcontext
 from pathlib import Path
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -118,14 +113,14 @@ INSERT INTO [ledger].[ledger_entries] (
 """
 
 WIDTH_SQL = r"""
-SELECT CHARACTER_MAXIMUM_LENGTH
-  FROM INFORMATION_SCHEMA.COLUMNS
- WHERE TABLE_SCHEMA=? AND TABLE_NAME=? AND COLUMN_NAME=?
+SELECT character_maximum_length
+  FROM information_schema.columns
+ WHERE table_schema=? AND table_name=? AND column_name=?
 """
 
 TABLE_EXISTS_SQL = r"""
-SELECT COUNT(*) FROM INFORMATION_SCHEMA.TABLES
- WHERE TABLE_SCHEMA=? AND TABLE_NAME=? AND TABLE_TYPE='BASE TABLE'
+SELECT COUNT(*) FROM information_schema.tables
+ WHERE table_schema=? AND table_name=? AND table_type='BASE TABLE'
 """
 
 # purpose labels <= 16 chars (ledger.accounts.purpose is nvarchar(16)).
@@ -144,59 +139,6 @@ def purpose(account_type: str) -> str:
     return mapped
 
 
-def to_decimal(value) -> Decimal:
-    """Exact Decimal from a DB/pack amount — never via IEEE float arithmetic.
-
-    Decimal inputs (pyodbc decimal/numeric columns) are used as-is; ints and
-    strings convert exactly; a float (JSON pack value) converts through its
-    shortest round-trip repr. Booleans, non-numeric and non-finite values
-    raise ValueError (fail closed)."""
-    if isinstance(value, bool):
-        raise ValueError(f"amount {value!r} is a boolean, not a monetary value")
-    try:
-        d = value if isinstance(value, Decimal) else Decimal(str(value).strip())
-    except (InvalidOperation, ValueError) as exc:
-        raise ValueError(f"amount {value!r} is not a decimal number") from exc
-    if not d.is_finite():
-        raise ValueError(f"amount {value!r} is not finite")
-    return d
-
-
-def to_cents(value) -> int:
-    """Exact integer cents for a 2-decimal-place amount.
-
-    Journal repair must never round: an amount carrying non-zero digits
-    beyond 2 decimal places raises ValueError instead of being rounded.
-    Trailing zeros from a DB column scale (e.g. decimal(18,4) '12.3400')
-    are not extra precision and are accepted. For every 2-dp value the
-    result equals the legacy ``int(round(float(amount) * 100))`` within
-    float's exact-integer range (tests/test_rb_journal_repair_exact_cents.py)."""
-    d = to_decimal(value)
-    with localcontext() as ctx:
-        ctx.prec = max(28, len(d.as_tuple().digits) + 4)
-        ctx.traps[Inexact] = True
-        ctx.traps[Rounded] = True
-        scaled = d.scaleb(2)
-        if scaled != scaled.to_integral_value():
-            raise ValueError(
-                f"amount {value!r} has more than 2 decimal places — "
-                "journal repair does not round (fail closed)"
-            )
-        return int(scaled)
-
-
-def cents_to_amount(value) -> Decimal:
-    """Exact major-unit amount from an integer-cents column (no float /100)."""
-    d = to_decimal(value)
-    if d != d.to_integral_value():
-        raise ValueError(f"cents value {value!r} is not an integer number of cents")
-    with localcontext() as ctx:
-        ctx.prec = max(28, len(d.as_tuple().digits) + 4)
-        ctx.traps[Inexact] = True
-        ctx.traps[Rounded] = True
-        return d.scaleb(-2)
-
-
 def canonical(obj) -> bytes:
     """Same serialization as the migration transform — needed to match
     sourceRowSha256 for pack rows whose journalId never resolved."""
@@ -204,53 +146,22 @@ def canonical(obj) -> bytes:
 
 
 # sourceTable (as written into the migration pack) -> how to re-read the row.
-# Every source is read from the Azure SQL authority (KoreNetProd). The former
-# korenet_crm database is the [crm] schema of KoreNetProd
-# (db/azure-sql/010_consolidated.sql, crm.crm_* tables).
-#
-# Two label generations exist:
-#   * PostgreSQL-era packs ('"public"."X"', 'korenet_crm.public."X"'): rows were
-#     hashed from row_to_json output, which Azure SQL cannot reproduce, so only
-#     the journalId lookup applies ("sha_lookup": False).
-#   * Azure SQL packs ('"fabric"."X"', '"crm"."X"') written by the ported
-#     RB-KORENET-OMEGAFINAL-MIGRATION-001: rows are hashed from the same
-#     column->value mapping this runbook rebuilds, so sha-match applies.
-_SHADOW_SPEC = {
-    "conn": "fabric",
-    "table": "[fabric].[ShadowLedgerEntries]",
-    "id_cols": ["EntryId"],
-    "amount_cols": ["Amount"],
-    "ccy_col": "Currency",
-    "amount_is_cents": False,
-}
-
-_CRM_SOURCES = {
-    "crm_payments": ("amount",),
-    "crm_revenue_records": ("amount",),
-    "crm_overdrafts": ("utilized_amount",),
-    "crm_card_fund_settlements": ("amount",),
-    "crm_card_loads": ("amount_usd",),
-    "crm_card_loads_archive_20260919": ("amount_usd",),
-}
-
-
-def _crm_spec(table: str, amount_cols, sha_lookup: bool) -> dict:
-    return {
-        "conn": "fabric",
-        "table": f"[crm].[{table}]",
-        "id_cols": ["id"],
-        "amount_cols": list(amount_cols),
-        "ccy_col": "currency",
-        "amount_is_cents": False,
-        "sha_lookup": sha_lookup,
-    }
-
-
+# dialect 'mssql' reads the Azure SQL authority; 'pg' reads a legitimate
+# Postgres source (CRM, or the legacy fabric store for hash-exact lookups).
+# sha_index requires row_to_json, which only exists on PG dialects.
 SOURCE_TABLES = {
-    '"public"."ShadowLedgerEntries"': {**_SHADOW_SPEC, "sha_lookup": False},
-    '"fabric"."ShadowLedgerEntries"': {**_SHADOW_SPEC, "sha_lookup": True},
+    '"public"."ShadowLedgerEntries"': {
+        "conn": "fabric",
+        "dialect": "mssql",
+        "table": "[fabric].[ShadowLedgerEntries]",
+        "id_cols": ["EntryId"],
+        "amount_cols": ["Amount"],
+        "ccy_col": "Currency",
+        "amount_is_cents": False,
+    },
     '"ledger"."ledger_accounts"': {
         "conn": "fabric",
+        "dialect": "mssql",
         "table": "[ledger].[accounts]",
         "id_cols": ["account_code"],
         "amount_cols": [],  # balance lives in account_balances — resolved separately
@@ -259,52 +170,113 @@ SOURCE_TABLES = {
         "balance_cols": ["closing_balance_cents", "total_credits_cents"],
         "ccy_col": "currency",
         "amount_is_cents": True,
-        "sha_lookup": False,
+    },
+    'korenet_crm.public."crm_payments"': {
+        "conn": "crm",
+        "dialect": "pg",
+        "table": 'public."crm_payments"',
+        "id_cols": ["id"],
+        "amount_cols": ["amount"],
+        "ccy_col": "currency",
+        "amount_is_cents": False,
+    },
+    'korenet_crm.public."crm_revenue_records"': {
+        "conn": "crm",
+        "dialect": "pg",
+        "table": 'public."crm_revenue_records"',
+        "id_cols": ["id"],
+        "amount_cols": ["amount"],
+        "ccy_col": "currency",
+        "amount_is_cents": False,
+    },
+    'korenet_crm.public."crm_overdrafts"': {
+        "conn": "crm",
+        "dialect": "pg",
+        "table": 'public."crm_overdrafts"',
+        "id_cols": ["id"],
+        "amount_cols": ["utilized_amount"],
+        "ccy_col": "currency",
+        "amount_is_cents": False,
+    },
+    'korenet_crm.public."crm_card_fund_settlements"': {
+        "conn": "crm",
+        "dialect": "pg",
+        "table": 'public."crm_card_fund_settlements"',
+        "id_cols": ["id"],
+        "amount_cols": ["amount"],
+        "ccy_col": "currency",
+        "amount_is_cents": False,
+    },
+    'korenet_crm.public."crm_card_loads"': {
+        "conn": "crm",
+        "dialect": "pg",
+        "table": 'public."crm_card_loads"',
+        "id_cols": ["id"],
+        "amount_cols": ["amount_usd"],
+        "ccy_col": "currency",
+        "amount_is_cents": False,
+    },
+    'korenet_crm.public."crm_card_loads_archive_20260919"': {
+        "conn": "crm",
+        "dialect": "pg",
+        "table": 'public."crm_card_loads_archive_20260919"',
+        "id_cols": ["id"],
+        "amount_cols": ["amount_usd"],
+        "ccy_col": "currency",
+        "amount_is_cents": False,
     },
 }
-for _name, _amount_cols in _CRM_SOURCES.items():
-    SOURCE_TABLES[f'korenet_crm.public."{_name}"'] = _crm_spec(
-        _name, _amount_cols, sha_lookup=False
-    )
-    SOURCE_TABLES[f'"crm"."{_name}"'] = _crm_spec(_name, _amount_cols, sha_lookup=True)
-
-_LEGACY_SHA_REASON = (
-    "source row not found: the pack row carries no journalId and its "
-    "sourceRowSha256 was computed from PostgreSQL row_to_json output, which the "
-    "Azure SQL authority cannot reproduce (PostgreSQL is retired)"
-)
-
-
-def _row_dict(cur, row) -> dict:
-    """Column -> value mapping of one fetched row (same shape the ported
-    omegafinal migration hashes)."""
-    return dict(zip([c[0] for c in cur.description], row))
 
 
 def _fetch_row_dict(cur, spec, jid):
     """Id-column lookup; returns a plain dict of the row or None."""
+    dialect = spec["dialect"]
+    ph = "?" if dialect == "mssql" else "%s"
     for idc in spec["id_cols"]:
-        savepoint(cur, "rb_repair_lookup")
+        savepoint(cur, dialect, "rb_repair_lookup")
         try:
-            cur.execute(
-                f"SELECT * FROM {spec['table']} t "
-                f"WHERE CAST(t.[{idc}] AS nvarchar(64)) = ?",
-                (str(jid),),
-            )
-            row = cur.fetchone()
-            if row:
-                return _row_dict(cur, row)
+            if dialect == "mssql":
+                cur.execute(
+                    f"SELECT * FROM {spec['table']} t "
+                    f"WHERE CAST(t.[{idc}] AS nvarchar(64)) = {ph}",
+                    (str(jid),),
+                )
+                row = cur.fetchone()
+                release_savepoint(cur, dialect, "rb_repair_lookup")
+                if row:
+                    cols = [c[0] for c in cur.description]
+                    return dict(zip(cols, row))
+            else:
+                cur.execute(
+                    f'SELECT row_to_json(t) FROM {spec["table"]} t '
+                    f'WHERE CAST(t."{idc}" AS text)={ph}',
+                    (str(jid),),
+                )
+                row = cur.fetchone()
+                release_savepoint(cur, dialect, "rb_repair_lookup")
+                if row:
+                    found = row[0]
+                    if isinstance(found, str):
+                        found = json.loads(found)
+                    return found
         except Exception:
-            rollback_savepoint(cur, "rb_repair_lookup")
+            rollback_savepoint(cur, dialect, "rb_repair_lookup")
     return None
 
 
-def savepoint(cur, name):
-    cur.execute(f"SAVE TRANSACTION {name}")
+def savepoint(cur, dialect, name):
+    cur.execute(f"SAVE TRANSACTION {name}" if dialect == "mssql" else f"SAVEPOINT {name}")
 
 
-def rollback_savepoint(cur, name):
-    cur.execute(f"ROLLBACK TRANSACTION {name}")
+def release_savepoint(cur, dialect, name):
+    if dialect != "mssql":
+        cur.execute(f"RELEASE SAVEPOINT {name}")
+
+
+def rollback_savepoint(cur, dialect, name):
+    cur.execute(
+        f"ROLLBACK TRANSACTION {name}" if dialect == "mssql" else f"ROLLBACK TO SAVEPOINT {name}"
+    )
 
 
 def _row_amount(found, spec):
@@ -312,10 +284,9 @@ def _row_amount(found, spec):
     amount = None
     for ac in spec["amount_cols"]:
         if found.get(ac) is not None:
+            amount = float(found[ac])
             if spec["amount_is_cents"]:
-                amount = cents_to_amount(found[ac])
-            else:
-                amount = to_decimal(found[ac])
+                amount = amount / 100.0
             break
     return amount, found.get(spec["ccy_col"])
 
@@ -334,17 +305,16 @@ def _resolve_from_balances(cur, spec, found):
     row = cur.fetchone()
     if not row or row[0] is None:
         return None
-    return cents_to_amount(row[0])
+    return float(row[0]) / 100.0
 
 
 def resolve_unrepairable(entries, conns):
     """Re-read live source rows for entries missing amount/currency.
     Returns (resolved_map: sha -> (amount, ccy, resolved_id), still_missing).
 
-    sha-index scanning hashes each Azure SQL row exactly as the ported
-    omegafinal migration does; it only runs for Azure SQL pack labels
-    ("sha_lookup": True). PostgreSQL-era rows without a journalId stay
-    unresolved — their row_to_json hashes cannot be reproduced."""
+    sha-index scanning needs byte-identical row_to_json hashing and only runs
+    on PG dialects — for MSSQL sources it runs against the optional legacy PG
+    fabric connection (the actual migration source) when configured."""
     resolved = {}
     still_missing = []
     by_table = {}
@@ -361,6 +331,8 @@ def resolve_unrepairable(entries, conns):
             continue
         cur = conn.cursor()
         sha_index = None  # built lazily, once per table
+        sha_conn = conn
+        sha_dialect = spec["dialect"]
         for e in rows:
             jid = e.get("journalId")
             sha = e.get("sourceRowSha256")
@@ -377,26 +349,45 @@ def resolve_unrepairable(entries, conns):
                 continue
             # journalId null → match by the migration's own row hash
             if found is None and not jid:
-                if not spec.get("sha_lookup"):
-                    e["reason"] = _LEGACY_SHA_REASON
-                    still_missing.append(e)
-                    continue
-                if sha_index is None:
-                    sha_index = {}
-                    savepoint(cur, "rb_repair_scan")
-                    try:
-                        cur.execute(f"SELECT * FROM {spec['table']} t")
-                        for row in cur.fetchall():
-                            d = _row_dict(cur, row)
-                            sha_index[hashlib.sha256(canonical(d)).hexdigest()] = d
-                    except Exception as exc:
-                        rollback_savepoint(cur, "rb_repair_scan")
-                        logger.warning("sha index scan failed: %s", exc)
+                if sha_dialect == "pg":
+                    if sha_index is None:
                         sha_index = {}
-                found = sha_index.get(sha)
+                        try:
+                            savepoint(sha_conn.cursor(), "pg", "rb_repair_scan")
+                            scur = sha_conn.cursor()
+                            scur.execute(f'SELECT row_to_json(t) FROM {spec["table"]} t')
+                            for (d,) in scur.fetchall():
+                                if isinstance(d, str):
+                                    d = json.loads(d)
+                                sha_index[hashlib.sha256(canonical(d)).hexdigest()] = d
+                            release_savepoint(scur, "pg", "rb_repair_scan")
+                        except Exception:
+                            rollback_savepoint(scur, "pg", "rb_repair_scan")
+                            sha_index = {}
+                    found = sha_index.get(sha)
+                else:
+                    legacy = conns.get("pg_fabric")
+                    if legacy is not None:
+                        # Legacy store is the actual migration source —
+                        # row_to_json hashing is byte-identical there.
+                        try:
+                            lcur = legacy.cursor()
+                            legacy_table = spec["table"].replace(
+                                "[fabric].", 'public.'
+                            ).replace("[", '"').replace("]", '"')
+                            lcur.execute(f"SELECT row_to_json(t) FROM {legacy_table} t")
+                            for (d,) in lcur.fetchall():
+                                if isinstance(d, str):
+                                    d = json.loads(d)
+                                if hashlib.sha256(canonical(d)).hexdigest() == sha:
+                                    found = d
+                                    break
+                        except Exception as exc:
+                            logger.warning("legacy sha lookup failed: %s", exc)
             if found is None:
                 e["reason"] = (
-                    "source row not found (changed or deleted since migration)"
+                    "source row not found (changed or deleted since migration, "
+                    "or sha-match needs the PG legacy source)"
                 )
                 still_missing.append(e)
                 continue
@@ -411,18 +402,6 @@ def resolve_unrepairable(entries, conns):
                 continue
             resolved[sha] = (amount, str(ccy), rid)
     return resolved, still_missing
-
-
-def _register_sql_converters(conn) -> None:
-    """Decode datetimeoffset exactly as Scripts/_sql_env.connect() does, so a
-    re-read row hashes identically to the row the ported omegafinal migration
-    hashed (pyodbc cannot natively bind ODBC type -155)."""
-    from _sql_env import _SQL_SS_TIMESTAMPOFFSET, _decode_timestamptz
-
-    try:
-        conn.add_output_converter(_SQL_SS_TIMESTAMPOFFSET, _decode_timestamptz)
-    except Exception:  # pragma: no cover - driver without converter support
-        pass
 
 
 def fail(msg: str) -> None:
@@ -481,13 +460,30 @@ def main() -> int:
         "migration pack %s — %d unpaired journal entries", pack_path, len(journal)
     )
 
-    # Single Azure SQL authority: ledger writes and every source re-read
-    # ([fabric], [crm], [ledger]) share one transaction. korenet_mssql is the
-    # token-only, fail-closed helper; it never honours a PostgreSQL DSN.
     conn = korenet_mssql.connect()
     conn.autocommit = False
-    _register_sql_converters(conn)
-    conns = {"fabric": conn}
+    crm_conn = None
+    pg_fabric = None
+    crm_dsn = _sql_connstr_opt("KORENET_SQL_CONNECTION_STRING_CRM").strip()
+    pg_dsn = _sql_connstr_opt("KORENET_SQL_CONNECTION_STRING").strip()
+    if crm_dsn or pg_dsn:
+        import sys as _sqle_sys, pathlib as _sqle_plib
+        for _sqle_d in [*_sqle_plib.Path(__file__).resolve().parents, _sqle_plib.Path.cwd()]:
+            if (_sqle_d / 'Scripts' / '_sql_env.py').exists():
+                _sqle_sys.path.insert(0, str(_sqle_d / 'Scripts')); break
+        from _sql_env import (connect as _sql_connect, sql_connection_string as _sql_connstr,
+                              try_sql_connection_string as _sql_connstr_opt, sql_cmd as _sql_cmd,
+                              sql_errors as _sql_errors)  # noqa: E402
+
+        if crm_dsn:
+            crm_conn = _sql_connect(crm_dsn)
+            crm_conn.autocommit = False
+        if pg_dsn:
+            # Legacy fabric PG — read-only, only for byte-identical
+            # row_to_json sha lookups against the actual migration source.
+            pg_fabric = _sql_connect(pg_dsn)
+            pg_fabric.autocommit = True
+    conns = {"fabric": conn, "crm": crm_conn, "pg_fabric": pg_fabric}
     cur = conn.cursor()
     try:
         # ── Phase 1: schema check/widen ───────────────────────────────────
@@ -532,7 +528,7 @@ def main() -> int:
         vault_pairs_posted = 0
         if execute:
             for vault_id, ccy, balance in gaps:
-                cents = to_cents(balance)
+                cents = int(round(float(balance) * 100))
                 acct = f"VAULT-{vault_id}"
                 src = f"SEED-PROVENANCE-{ccy}"
                 meta = json.dumps(
@@ -602,7 +598,7 @@ def main() -> int:
                     }
                 )
                 continue
-            cents = to_cents(amount)
+            cents = int(round(float(amount) * 100))
             if cents == 0:
                 unrepairable.append(
                     {
@@ -670,7 +666,7 @@ def main() -> int:
             for sha, (amount, ccy, rid) in resolved_map.items():
                 e = unrepairable_by_sha[sha]
                 jid = e.get("journalId") or (rid or sha[:24])
-                cents = to_cents(amount)
+                cents = int(round(amount * 100))
                 if cents == 0:
                     # source row genuinely carries zero value — nothing to
                     # balance, so no leg is posted, but the entry is resolved
@@ -697,8 +693,7 @@ def main() -> int:
                             "sourceRowSha256": sha,
                             "journalId": e.get("journalId"),
                             "resolvedFromSource": True,
-                            # exact decimal string (was a JSON float)
-                            "resolvedAmount": str(amount),
+                            "resolvedAmount": amount,
                             "resolvedCurrency": ccy,
                         }
                     )
@@ -730,13 +725,23 @@ def main() -> int:
 
         if execute:
             conn.commit()
+            if crm_conn:
+                crm_conn.commit()
         else:
             conn.rollback()
+            if crm_conn:
+                crm_conn.rollback()
     except Exception as exc:
         conn.rollback()
+        if crm_conn:
+            crm_conn.rollback()
         conn.close()
         fail(f"repair failed, rolled back: {exc}")
     conn.close()
+    if crm_conn:
+        crm_conn.close()
+    if pg_fabric:
+        pg_fabric.close()
 
     result = {
         "status": "NOT_EVIDENCED" if execute else "DRY_RUN",

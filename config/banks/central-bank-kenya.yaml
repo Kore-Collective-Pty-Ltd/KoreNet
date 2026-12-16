@@ -1,0 +1,16 @@
+bankCode: CBK
+bankName: Central Bank of Kenya
+swiftCode: CBKEKENX
+institutionClass: CENTRAL_BANK
+jurisdiction:
+  country: KE
+  regulator: CBK
+  region: AFRICA
+  timezone: Africa/Nairobi
+  complianceFrameworks:
+  - FATF
+  - Basel III
+ledgerModel:
+  type: FULL_RESERVE
+generatedBy: world-convergence-generator 2026-12-11
+evidenceNote: Registry-level institution record. No bank-side confirmation evidenced.

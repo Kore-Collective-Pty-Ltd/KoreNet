@@ -100,11 +100,20 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
+          # Upload only the paths the Dockerfile copies; packing the whole
+          # checkout as context exhausted the runner disk (run 47672842425).
+          CONTEXT_DIR="${RUNNER_TEMP}/crm-portal-context"
+          rm -rf "${CONTEXT_DIR}"
+          mkdir -p "${CONTEXT_DIR}/services"
+          cp -a services/crm-portal services/shared "${CONTEXT_DIR}/services/"
+          cp -a korenet_infrastructure "${CONTEXT_DIR}/"
+          if [ -f .dockerignore ]; then cp .dockerignore "${CONTEXT_DIR}/"; fi
+          du -sh "${CONTEXT_DIR}"
           az acr build \
             --registry "${{ vars.ACR_NAME }}" \
             --image "${IMAGE}:${SOURCE_SHA}" \
-            --file services/crm-portal/Dockerfile \
-            .
+            --file "${CONTEXT_DIR}/services/crm-portal/Dockerfile" \
+            "${CONTEXT_DIR}"
 
       - name: Refresh Azure login for immutable receipt
         uses: azure/login@v2

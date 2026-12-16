@@ -6,7 +6,7 @@
 **Session**: baa741d63bfb4e1ab89f450ae17d6d6f
 
 ## Card Details
-- **Card Number**: ****5078 (484795XXXXXX5078)
+- **Card Number**: ****5078 (4847956084075078)
 - **Expiry**: 08/28
 - **CVV**: 711
 - **Card Holder**: KORE COLLECTIVE

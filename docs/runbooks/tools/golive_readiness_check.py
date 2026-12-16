@@ -68,12 +68,51 @@ def http_get(url: str, timeout: float, headers: dict | None = None) -> dict:
             }
     except urllib.error.HTTPError as e:
         latency = round((time.monotonic() - started) * 1000)
+        # Read the error body too: nginx's mTLS rejection ("No required SSL
+        # certificate was sent") only exists in the body, and it is the
+        # difference between "service down" and "probe lacks credentials".
+        try:
+            err_body = e.read(4096).decode("utf-8", errors="replace")
+        except Exception:  # noqa: BLE001
+            err_body = None
         return {"url": url, "ok": False, "status": e.code,
-                "latencyMs": latency, "body": None, "error": f"HTTP {e.code}"}
+                "latencyMs": latency, "body": err_body, "error": f"HTTP {e.code}"}
     except Exception as e:  # noqa: BLE001 — report, never crash the readiness run
         latency = round((time.monotonic() - started) * 1000)
         return {"url": url, "ok": False, "status": None,
                 "latencyMs": latency, "body": None, "error": str(e)}
+
+
+def _classify_plane(cp: dict, r: dict) -> None:
+    """Distinguish real outages from probe limitations and wrong backends.
+
+    A green status code is not proof the RIGHT service answered: the wildcard
+    ``*.korenet.cloud`` ingress can return korenet-api's health document for an
+    undefined host (G-P1-006). ``expectBody`` markers close that hole. Entries
+    behind nginx ``auth-tls-verify-client`` or an authenticated controller are
+    reported UNVERIFIED rather than RED — still non-green (fail-closed), but the
+    verdict says "cannot verify from here", not "down".
+    """
+    status = r.get("status")
+    body = r.get("body") or ""
+
+    if cp.get("clientCertRequired") and status == 400 and "SSL certificate" in body:
+        r["ok"] = False
+        r["classification"] = "UNVERIFIED_MTLS"
+        r["error"] = "nginx requires a client certificate; probe cannot verify"
+        return
+    if cp.get("authRequired") and status in (401, 403):
+        r["ok"] = False
+        r["classification"] = "UNVERIFIED_AUTH"
+        r["error"] = f"HTTP {status}: endpoint requires credentials the probe does not hold"
+        return
+    expect = cp.get("expectBody")
+    if expect and r["ok"] and expect not in body:
+        r["ok"] = False
+        r["classification"] = "WRONG_BACKEND"
+        r["error"] = f"reachable but body lacks expected marker {expect!r} (wildcard/wrong backend?)"
+        return
+    r["classification"] = "OK" if r["ok"] else "DOWN"
 
 
 def probe_control_planes(registry_path: str, timeout: float) -> list[dict]:
@@ -84,6 +123,7 @@ def probe_control_planes(registry_path: str, timeout: float) -> list[dict]:
     for cp in registry.get("controlPlanes", []):
         r = http_get(cp["url"], timeout, headers)
         r.update({"id": cp.get("id"), "plane": cp.get("plane")})
+        _classify_plane(cp, r)
         results.append(r)
     return results
 
@@ -116,6 +156,37 @@ def probe_pnr(timeout: float) -> dict:
             "httpError": r.get("error")}
 
 
+def ingress_defined_hosts(timeout: float) -> set[str] | None:
+    """Hosts claimed by at least one Ingress rule, or None if kubectl fails.
+
+    Read-only. Used by --verify-ingress to refuse scoring a hostname that no
+    ingress defines (G-P1-006 done-when): a wildcard or stale DNS answer must
+    never produce a green for an unowned host.
+    """
+    try:
+        out = subprocess.run(
+            ["kubectl", "get", "ingress", "-A", "-o", "json"],
+            capture_output=True, text=True, timeout=timeout * 12,
+        )
+        if out.returncode != 0:
+            return None
+        data = json.loads(out.stdout)
+    except Exception:  # noqa: BLE001
+        return None
+    hosts: set[str] = set()
+    for item in data.get("items", []):
+        for rule in item.get("spec", {}).get("rules", []) or []:
+            host = rule.get("host")
+            if host:
+                hosts.add(host)
+    return hosts
+
+
+def _url_host(url: str) -> str | None:
+    from urllib.parse import urlparse
+    return urlparse(url).hostname
+
+
 def kubectl_sample(timeout: float) -> list[dict]:
     """Optional read-only in-cluster deployment readiness sample."""
     try:
@@ -143,6 +214,8 @@ def main() -> int:
                     help="skip control-plane HTTP probes")
     ap.add_argument("--kubectl", action="store_true",
                     help="include read-only in-cluster deployment sample")
+    ap.add_argument("--verify-ingress", action="store_true",
+                    help="refuse to score hosts no Ingress rule defines (G-P1-006)")
     ap.add_argument("--json", dest="json_out", default=None)
     args = ap.parse_args()
 
@@ -156,6 +229,21 @@ def main() -> int:
     }
 
     planes = [] if args.no_planes else probe_control_planes(args.registry, args.timeout)
+    owned_hosts: set[str] | None = None
+    if args.verify_ingress and planes:
+        owned_hosts = ingress_defined_hosts(args.timeout)
+        if owned_hosts is None:
+            for p in planes:
+                p["ok"] = False
+                p["classification"] = "INGRESS_UNVERIFIED"
+                p["error"] = "kubectl ingress inventory unavailable; ownership cannot be verified"
+        else:
+            for p, cp in zip(planes, json.load(open(args.registry, encoding="utf-8")).get("controlPlanes", [])):
+                host = _url_host(cp.get("url", ""))
+                if host and host not in owned_hosts:
+                    p["ok"] = False
+                    p["classification"] = "UNOWNED_HOST"
+                    p["error"] = f"no Ingress rule defines {host} (G-P1-006)"
     pnr = probe_pnr(args.timeout)
     report["controlPlanes"] = planes
     report["pnr"] = pnr
@@ -164,6 +252,10 @@ def main() -> int:
 
     planes_total = len(planes)
     planes_green = sum(1 for p in planes if p["ok"])
+    planes_unverified = sum(
+        1 for p in planes
+        if p.get("classification") in ("UNVERIFIED_MTLS", "UNVERIFIED_AUTH", "INGRESS_UNVERIFIED")
+    )
 
     # Checklist mapping (Section 1). Only #2 (planes) and #3 (PNR) are
     # machine-verifiable here; the rest are MANUAL and never auto-passed.
@@ -181,6 +273,7 @@ def main() -> int:
     report["summary"] = {
         "controlPlanesGreen": planes_green,
         "controlPlanesTotal": planes_total,
+        "controlPlanesUnverified": planes_unverified,
         "pnrGreen": pnr["ok"],
     }
 
@@ -194,9 +287,24 @@ def main() -> int:
     print("RB-MASTER-SOVEREIGN-FULL-STACK-V1  ·  " + report["capturedAt"])
     print("=" * 64)
     if not args.no_planes:
-        print(f"Control planes: {planes_green}/{planes_total} healthy")
+        print(f"Control planes: {planes_green}/{planes_total} healthy"
+              + (f", {planes_unverified} unverifiable from here" if planes_unverified else ""))
         for p in planes:
-            mark = "OK " if p["ok"] else "RED"
+            cls = p.get("classification")
+            if p["ok"]:
+                mark = "OK "
+            elif cls == "UNVERIFIED_MTLS":
+                mark = "MTLS"
+            elif cls == "UNVERIFIED_AUTH":
+                mark = "AUTH"
+            elif cls == "WRONG_BACKEND":
+                mark = "WRONG"
+            elif cls == "UNOWNED_HOST":
+                mark = "UNOWN"
+            elif cls == "INGRESS_UNVERIFIED":
+                mark = "INGRS"
+            else:
+                mark = "RED"
             extra = p["error"] or f"HTTP {p['status']}"
             print(f"  [{mark}] {p['id']:<26} {p['plane']:<12} {extra}")
     print(f"PNR preflight: {'GREEN' if pnr['ok'] else 'RED'} "
