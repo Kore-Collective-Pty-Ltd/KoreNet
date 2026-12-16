@@ -3329,7 +3329,7 @@ universal-settlement:
     valueFrom: *id004
   image:
     digest: ''
-    tag: "20261216-signoff"
+    tag: "20261216-ullfix"
     repository: korenetsacr.azurecr.io/korenet-api
 usa:
   env:
