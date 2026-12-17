@@ -15,6 +15,8 @@ namespace Fabric.Data.Data
         public DbSet<TeamsM365ApprovalAuditEntity> TeamsM365Audit { get; set; }
         public DbSet<TeamsApprovalOutboxEntry> TeamsApprovalOutbox { get; set; }
         public DbSet<TeamsCardNonceEntity> TeamsCardNonces { get; set; }
+        public DbSet<TeamsCardProgramGateEntity> TeamsCardProgramGates { get; set; }
+        public DbSet<TeamsCardProgramEvidenceEntity> TeamsCardProgramEvidence { get; set; }
 
         private static readonly TeamsApprovalOutboxInterceptor s_teamsOutboxInterceptor = new();
 

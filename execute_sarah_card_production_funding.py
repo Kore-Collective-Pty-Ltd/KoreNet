@@ -353,7 +353,7 @@ class SarahCardProductionFunding:
         self.auth_token = self.jwt_bearer or self.jwt_secret
 
         self.card_details = {
-            "card_number": "4466166301626824",
+            "card_number": "446616XXXXXX6824",
             "expiry_date": "09/30",
             "cardholder": "SARAH BETH THOMPSON",
             "represents": "Infinite Power Systems, LLC",

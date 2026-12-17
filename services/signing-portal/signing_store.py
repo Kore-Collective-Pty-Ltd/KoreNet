@@ -234,6 +234,7 @@ class EnvelopeStore:
         signers: List[Dict[str, str]],
         message: str = "",
         creator_signature: Optional[Dict[str, Any]] = None,
+        quorum_size: Optional[int] = None,
     ) -> Dict[str, Any]:
         subject = (subject or "").strip()
         if not subject:
@@ -279,6 +280,11 @@ class EnvelopeStore:
             "signers": norm_signers,
             "audit": [],
         }
+        if quorum_size is not None:
+            qs = int(quorum_size)
+            if qs < 1 or qs > len(norm_signers):
+                raise StoreError("quorum_size must be between 1 and the signer count")
+            envelope["quorumSize"] = qs
         actor = envelope["createdBy"]["email"] or "unknown"
         self._audit(
             envelope,
@@ -367,7 +373,11 @@ class EnvelopeStore:
                 method=signature.get("method"),
                 ip=actor_ip,
             )
-            if all(s["status"] == "signed" for s in envelope["signers"]):
+            required = int(envelope.get("quorumSize") or len(envelope["signers"]))
+            signed_count = sum(
+                1 for s in envelope["signers"] if s["status"] == "signed"
+            )
+            if signed_count >= required:
                 envelope["status"] = "completed"
                 envelope["completedAt"] = _now_iso()
                 self._audit(
@@ -375,6 +385,8 @@ class EnvelopeStore:
                     signer["email"],
                     "envelope.completed",
                     signers=[s["email"] for s in envelope["signers"]],
+                    quorumSize=required,
+                    signedCount=signed_count,
                 )
 
         env = self._mutate(envelope_id, _apply)

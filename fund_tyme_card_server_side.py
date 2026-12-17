@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """
 Server-Side Tyme Card Funding - TOP PRIORITY
-Funds card 4847956084075078 with 5M ZAR using server-side execution
+Funds card 484795XXXXXX5078 with 5M ZAR using server-side execution
 Bypasses API authentication by executing directly in the cluster
 """
 

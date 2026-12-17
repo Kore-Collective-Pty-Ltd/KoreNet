@@ -131,7 +131,9 @@ public class StandardBankIso20022OrchestrationService : IStandardBankIso20022Orc
                     bankResult = await _standardBankApi.SubmitH2HPain001Async(request, StandardBankRail.H2H, token);
                     return bankResult.Success
                         ? BankTransmissionResult.Accept(bankResult.StandardBankPaymentId)
-                        : BankTransmissionResult.Reject(bankResult.Error ?? "Standard Bank refused the instruction");
+                        : bankResult.Transmitted == false
+                            ? BankTransmissionResult.Reject(bankResult.Error ?? "Standard Bank refused the instruction")
+                            : BankTransmissionResult.Unknown(bankResult.Error ?? "Standard Bank outcome unknown after transmission");
                 },
                 ct);
         }
