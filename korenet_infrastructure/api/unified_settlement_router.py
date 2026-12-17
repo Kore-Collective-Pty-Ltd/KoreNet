@@ -178,8 +178,11 @@ def orchestrate(req: OrchestrateRequest,
         pid = out["payment_id"]
         gw = _gateway()
         evidence = gw.evidence_for(pid) if gw is not None and hasattr(gw, "evidence_for") else {}
-        engine.record_external_settlement(pid, evidence)
-        res = engine.reconcile(pid)
+        res = engine.record_external_settlement(pid, evidence)
+        # Waiting for bank evidence is not a reconciliation failure. Do not
+        # invoke reconciliation until the evidence transition has succeeded.
+        if res.state == "RECONCILIATION_PENDING":
+            res = engine.reconcile(pid)
         out["state"] = res.state
         out["settled"] = res.settled
         out["steps"].append({"step": "settle", "state": res.state,
@@ -270,7 +273,8 @@ def external_settlement(payment_id: str, req: EvidenceRequest) -> Dict[str, Any]
     _load(engine, payment_id)
     res = engine.record_external_settlement(payment_id, evidence)
     _save(engine)
-    return {"payment_id": res.payment_id, "state": res.state}
+    return {"payment_id": res.payment_id, "state": res.state,
+            "error_code": res.error_code, "detail": res.detail}
 
 
 @unified_settlement_router.post("/{payment_id}/dlt-evidence")
@@ -308,7 +312,11 @@ def state(payment_id: str) -> Dict[str, Any]:
     _load(engine, payment_id)
     if payment_id not in engine.instructions:
         raise HTTPException(404, "unknown payment")
-    return {"payment_id": payment_id, "state": engine.state_of(payment_id),
+    current = engine.state_of(payment_id)
+    return {"payment_id": payment_id, "state": current,
+            "bank_delivery_or_ack_pending": (
+                engine.bank_route(payment_id) and current == "SETTLEMENT_PENDING"
+            ),
             "dlt_state": engine.states_dlt.get(payment_id),
             "suspended_reason": engine.suspended.get(payment_id)}
 
