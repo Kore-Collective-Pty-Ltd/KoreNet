@@ -10,7 +10,7 @@ $ErrorActionPreference = "Stop"
 
 if ([string]::IsNullOrWhiteSpace($ConnectionString)) {
     $ConnectionString = az servicebus namespace authorization-rule keys list `
-        --resource-group korenetprod --namespace-name korenet-servicebus `
+        --resource-group korenetprod --namespace-name korenet-servicebus-premium `
         --name RootManageSharedAccessKey --query primaryConnectionString -o tsv
 }
 

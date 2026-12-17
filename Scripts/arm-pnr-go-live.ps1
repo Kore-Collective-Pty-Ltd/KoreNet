@@ -76,7 +76,7 @@ if ([string]::IsNullOrWhiteSpace($conn)) {
     $payload | Set-Content $msgPath -Encoding UTF8
 
     # Use az CLI to send if Service Bus extension available
-    $ns = "korenet-servicebus"
+    $ns = "korenet-servicebus-premium"
     $rg = "korenetprod"
     $queue = "pnr.go_live.armed"
     az servicebus queue message send `

@@ -29,7 +29,7 @@
     "runtimeConnectivityVerified": false,
     "live": false,
     "blockedReasons": [
-      "NO_PAIRING_MANIFEST_ON_DISK",
+      "PAIRING_MANIFEST_HAS_NO_BANK_SIGNATURE",
       "BANK_RUNTIME_CONNECTIVITY_NOT_VERIFIED"
     ],
     "agentNode": "emirates-nbd-agent-node"
@@ -49,7 +49,13 @@
       "registryEvidenceLabel": "signed-manifest"
     },
     "pairingManifest": {
-      "present": false
+      "present": true,
+      "ref": "config/usettl/pairing-manifests/emirates-nbd.json",
+      "pairingId": "BAP-EBILAEAD-KORE-TREASURY-AE-001",
+      "issuedAt": "2026-12-10T00:00:00Z",
+      "expiresAt": "2027-12-10T00:00:00Z",
+      "bankSignaturePresent": false,
+      "bankSignatureVerification": "ABSENT"
     },
     "agentNodeDesk": {
       "declared": true,
@@ -63,9 +69,14 @@
   "evidenceRefs": [
     {
       "ref": "config/usettl/member-bank-roots.json",
-      "sha256": "e94af6deda749c6e533f11c182fea6c8cfb683e927e7e427d31450e12dadbb8e",
+      "sha256": "cbd48d1040b76611122d8625444172bf8e289ac08a79bda5d32505070b27d397",
       "kind": "usettl-member-registry",
-      "pointer": "/members/30"
+      "pointer": "/members/29"
+    },
+    {
+      "ref": "config/usettl/pairing-manifests/emirates-nbd.json",
+      "sha256": "43c310094877542787544185f76c2101b349c34fa50a39afe77bf909ce4d20f1",
+      "kind": "ksscp-pairing-manifest"
     },
     {
       "ref": "config/desired-state/cluster-uaenorth.banks.json",
@@ -84,15 +95,15 @@
   "routing": {
     "subject": "usettl.member.node.state",
     "partitionKey": "emirates-nbd",
-    "namespace": "korenet-servicebus",
+    "namespace": "korenet-servicebus-premium",
     "topic": "usettl-member-events",
     "messageIdSource": "eventId",
     "publishState": "PUBLISHABLE",
     "topicNote": "Provisioned by infra/bicep/usettl-member-servicebus.bicep; publish receipts are recorded under artifacts/usettl/member-envelope-publish."
   },
-  "eventId": "470389db-aab2-55d3-9cf7-95ac4d1598f1",
-  "eventTimeUtc": "2026-11-30T18:47:34Z",
-  "correlationId": "138718c3-7c9c-58b3-bf57-f60c78dbd97a",
-  "runId": "60167d82-2d0d-58cd-8d51-f576dd8e24be",
-  "idempotencyKey": "734c39fea646dc042de19dd27929076bfd73bf117738fd3700dbc92372e12faf"
+  "eventId": "7fa839cd-e6fc-5ce7-9f97-eed2cbe15139",
+  "eventTimeUtc": "2026-12-16T14:21:39Z",
+  "correlationId": "57b36b28-1b31-5c46-8b95-c26b4cd83b0f",
+  "runId": "c9e09664-a069-5ba7-beb4-ee6af1840100",
+  "idempotencyKey": "b370a3ce9b934232aacf7252ea18f380a1cb089609c71ccb4e8f5d3add05c99d"
 }

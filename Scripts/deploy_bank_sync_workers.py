@@ -13,7 +13,7 @@ import sys
 import os
 
 NS = "korenet"
-SB_NS = "korenet-servicebus"
+SB_NS = "korenet-servicebus-premium"
 SB_RG = "korenetprod"
 IMAGE = "korenetsacr.azurecr.io/bank-ledger-sync:77.7.9-25c2aba5c5"
 AGENT_IMAGE = "korenetsacr.azurecr.io/bank-agent-node:1.1.6-58a422cf5f"

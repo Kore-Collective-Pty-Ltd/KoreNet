@@ -425,7 +425,7 @@ callbackConfig:
     reprocessing: true
   azureServiceBus:
     enabled: true
-    namespace: korenet-sbus-alias.servicebus.windows.net
+    namespace: korenet-servicebus-premium.servicebus.windows.net
     port: 5671
     topics:
     - name: jpm-callbacks

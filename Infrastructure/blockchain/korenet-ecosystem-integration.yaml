@@ -415,7 +415,7 @@ state:
     ssl: true
   messageBus:
     type: azureServiceBus
-    namespace: korenet-servicebus.servicebus.windows.net
+    namespace: korenet-servicebus-premium.servicebus.windows.net
     port: 443
   blockchain:
     enabled: true

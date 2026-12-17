@@ -13,8 +13,8 @@ def test_primary_fqdn_default():
 
 
 def test_resolve_connection_string_prefers_service_bus():
-    conn = resolve_connection_string({"SERVICE_BUS_CONNECTION_STRING": "Endpoint=sb://korenet-servicebus.servicebus.windows.net/;..."})
-    assert "korenet-servicebus" in conn
+    conn = resolve_connection_string({"SERVICE_BUS_CONNECTION_STRING": "Endpoint=sb://korenet-servicebus-premium.servicebus.windows.net/;..."})
+    assert "korenet-servicebus-premium" in conn
 
 
 def test_sovereign_chain_topics_include_block07():

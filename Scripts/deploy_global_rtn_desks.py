@@ -14,7 +14,7 @@ Per desk, mirroring the live regional desk pattern exactly:
    namespace on the SAME cluster (iciWebhookSecret + serviceBusConnection —
    values never printed or invented).
 3. Service Bus subscription ``<slug>-ledger-sync`` on topic ``rail-events``
-   (korenet-servicebus / korenetprod) — created only if absent.
+   (korenet-servicebus-premium / korenetprod) — created only if absent.
 4. Deployment ``<name>-agent-node`` — bank-agent-node:1.1.7, 1 replica,
    env identical in shape to live desks (KORENET_BANK_*, ICI/US endpoints,
    rail-events subscription, secret refs, acr-pull-secret).
@@ -38,7 +38,7 @@ from typing import Any, Dict, List, Optional
 IMAGE = "korenetsacr.azurecr.io/bank-agent-node:1.1.7"
 ICI_URL = "http://inward-confirmation-ingestor.default.svc.cluster.local"
 US_URL = "http://universal-settlement.korenet.svc.cluster.local"
-SB_NAMESPACE = "korenet-servicebus"
+SB_NAMESPACE = "korenet-servicebus-premium"
 SB_RESOURCE_GROUP = "korenetprod"
 SB_TOPIC = "rail-events"
 

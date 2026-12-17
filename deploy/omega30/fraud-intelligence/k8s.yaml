@@ -41,7 +41,7 @@ data:
   FRAUD_REVIEW_SCORE: "30"
   FRAUD_BLOCK_SCORE: "60"
   FRAUD_UPSTREAM_TIMEOUT_SECONDS: "15"
-  SERVICE_BUS_NAMESPACE_FQDN: "korenet-servicebus.servicebus.windows.net"
+  SERVICE_BUS_NAMESPACE_FQDN: "korenet-servicebus-premium.servicebus.windows.net"
   HEALTH_PORT: "8080"
 ---
 apiVersion: secrets-store.csi.x-k8s.io/v1
@@ -244,7 +244,7 @@ spec:
             - name: FRAUD_API_BASE_URL
               value: "http://omega30-fraud-intelligence.default.svc.cluster.local"
             - name: SERVICE_BUS_NAMESPACE_FQDN
-              value: "korenet-servicebus.servicebus.windows.net"
+              value: "korenet-servicebus-premium.servicebus.windows.net"
             - name: HEALTH_PORT
               value: "8080"
           envFrom:

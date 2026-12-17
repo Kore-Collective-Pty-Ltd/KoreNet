@@ -11,7 +11,7 @@
 #   MCP_BRAIN_SQLHOST            (default: korenet-sql-san-prod.database.windows.net)
 #   MCP_BRAIN_SQLDATABASE        (default: KoreNetProd)
 #   MCP_BRAIN_SQLUSER            (default: korenet-sql-admin)
-#   MCP_BRAIN_SERVICE_BUS_FQDN   (default: korenet-servicebus.servicebus.windows.net)
+#   MCP_BRAIN_SERVICE_BUS_FQDN   (default: korenet-servicebus-premium.servicebus.windows.net)
 #
 # Usage:
 #   ./deploy/k8s/apply-brain-layer.sh                # apply
@@ -28,7 +28,7 @@ fi
 
 # Documented defaults for optional values.
 export MCP_BRAIN_TENANT_ID="${MCP_BRAIN_TENANT_ID:-c44685be-fd01-4433-a3b6-c46d3e11b82c}"
-export MCP_BRAIN_SERVICE_BUS_FQDN="${MCP_BRAIN_SERVICE_BUS_FQDN:-korenet-servicebus.servicebus.windows.net}"
+export MCP_BRAIN_SERVICE_BUS_FQDN="${MCP_BRAIN_SERVICE_BUS_FQDN:-korenet-servicebus-premium.servicebus.windows.net}"
 
 if ! command -v envsubst >/dev/null 2>&1; then
   echo "FATAL: envsubst not found (install gettext)." >&2
