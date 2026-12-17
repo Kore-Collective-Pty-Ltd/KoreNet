@@ -83,14 +83,11 @@ def _pyodbc_available() -> bool:
 
 
 def _is_production() -> bool:
-    env = os.environ.get("ASPNETCORE_ENVIRONMENT", os.environ.get("ENVIRONMENT", "")).lower()
-    if env in ("production", "prod"):
-        return True
-    return os.environ.get("KORENET_PRODUCTION", "").lower() in ("1", "true", "yes")
-
-
-def _volatile_allowed() -> bool:
-    return os.environ.get("KORENET_DEV_VOLATILE", "").lower() in ("1", "true", "yes")
+    # Any production marker wins, including conflicting environment settings.
+    return any(
+        os.environ.get(name, "").strip().lower() in ("production", "prod")
+        for name in ("ASPNETCORE_ENVIRONMENT", "ENVIRONMENT")
+    ) or os.environ.get("KORENET_PRODUCTION", "").strip().lower() in ("1", "true", "yes")
 
 
 class LedgerBackendUnavailable(RuntimeError):
@@ -292,13 +289,15 @@ def build_ledger_store():
     * Azure SQL when a connection string is configured AND pyodbc is available;
     * in-memory :class:`LedgerStore` otherwise (dev / test / single-replica).
 
-    In production the in-memory fallback is refused unless KORENET_DEV_VOLATILE=1
-    (fail closed — we do not silently run a payments sub-ledger in volatile memory).
+    In production the in-memory fallback is always refused, including explicit
+    development overrides (fail closed).
     """
     override = os.environ.get("KORENET_TREASURY_LEDGER_BACKEND", "").strip().lower()
     conn = _sql_connection_string()
 
     if override == "memory":
+        if _is_production():
+            raise LedgerBackendUnavailable("volatile treasury storage is prohibited in production")
         return LedgerStore()
     if override in ("postgres", "postgresql"):
         raise LedgerBackendUnavailable("PostgreSQL treasury ledger backends are retired; use sqlserver")
@@ -307,16 +306,16 @@ def build_ledger_store():
             return SqlLedgerStore(conn)
         except Exception as exc:  # fail closed in production
             logger.error("SQL ledger store init failed: %s", exc)
-            if _is_production() and not _volatile_allowed():
+            if _is_production():
                 raise LedgerBackendUnavailable(
                     f"SQL ledger store required in production but unavailable: {exc}"
                 ) from exc
             logger.warning("falling back to in-memory ledger store (non-production)")
             return LedgerStore()
 
-    if _is_production() and not _volatile_allowed():
+    if _is_production():
         raise LedgerBackendUnavailable(
             "durable SQL ledger store required in production "
-            "(set KORENET_SQL_CONNECTION_STRING) or KORENET_DEV_VOLATILE=1 for dev"
+            "(set KORENET_SQL_CONNECTION_STRING; volatile storage is dev-only)"
         )
     return LedgerStore()
