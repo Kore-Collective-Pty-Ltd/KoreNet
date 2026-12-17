@@ -1,0 +1,60 @@
+import unittest
+from Scripts.usettl_m1_preack_shadow import evaluate
+
+
+class M1ShadowTests(unittest.TestCase):
+    def setUp(self):
+        self.case = {
+            "uetr": "00000000-0000-4000-8000-000000000001",
+            "amount": "10000000000.00",
+            "currency": "ZAR",
+            "chainId": 7777,
+            "asset": "KUSDv2",
+            "classification": "M1",
+            "contract": "0x4E46a1Fc8f86e6eD9AeD7049db4e4E9e636F74Eb",
+            "mirrorMode": "EVIDENCE_ONLY",
+        }
+
+    def test_exact_ten_billion_and_conflict(self):
+        result = evaluate(self.case)
+        self.assertEqual(result["amount"], "10000000000.00")
+        self.assertEqual(result["status"], "BLOCKED")
+        self.assertIn("CONFLICTING_CHAIN_IDENTITY", result["blockers"])
+        self.assertNotIn("UNRECOGNIZED_CONTRACT_CANDIDATE", result["blockers"])
+
+    def test_mirror_is_not_value(self):
+        self.case["mirrorMode"] = "SPENDABLE"
+        self.assertIn("VALUE_BEARING_MIRROR_NOT_SUPPORTED", evaluate(self.case)["blockers"])
+
+    def test_eth_candidate_never_auto_approves(self):
+        self.case.update(chainId=1, contract="0x199A47637Bb6E5e6E7c3b7241A69A5Bf1996bba1")
+        result = evaluate(self.case)
+        self.assertNotIn("CONFLICTING_CHAIN_IDENTITY", result["blockers"])
+        self.assertEqual(result["status"], "BLOCKED")
+
+    def test_cannot_override_gates(self):
+        self.case.update(bankAcknowledged=True, reserveVerified=True, dispatchAuthorized=True)
+        result = evaluate(self.case)
+        for key in ("preAckIssued", "bankAcknowledged", "creditFinal", "dispatchAuthorized",
+                    "valueMovement", "tokenMinted"):
+            self.assertFalse(result[key])
+        self.assertEqual(result, evaluate(self.case))
+
+    def test_wrong_contract_and_classification(self):
+        self.case.update(contract="0x0000000000000000000000000000000000000000", classification="DC")
+        result = evaluate(self.case)
+        self.assertIn("UNRECOGNIZED_CONTRACT_CANDIDATE", result["blockers"])
+        self.assertIn("ASSET_CLASSIFICATION_MISMATCH", result["blockers"])
+
+    def test_invalid_amounts(self):
+        for bad in (10000000000.0, "NaN", "Infinity", "-1", "0", "1.001"):
+            with self.subTest(bad=bad), self.assertRaises(ValueError):
+                evaluate(dict(self.case, amount=bad))
+
+    def test_currency_mismatch(self):
+        with self.assertRaises(ValueError):
+            evaluate(dict(self.case, currency="USD"))
+
+
+if __name__ == "__main__":
+    unittest.main()
