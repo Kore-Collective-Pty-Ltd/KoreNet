@@ -1,0 +1,23 @@
+{
+  "contract": "INOTRAH2017/1820/26-B",
+  "document": "SPA_INOTRAH2017-1820-26_KORE_ZAR846568968-85.docx",
+  "value": {
+    "amount": 846568968.85,
+    "currency": "ZAR"
+  },
+  "buyerSignature": {
+    "signedBy": "Bryan Wayne Maiden",
+    "organization": "Kore Collective (Pty) Ltd",
+    "capacity": "CEO & Authorized Signatory",
+    "signedAt": "2026-12-14T13:29:08.186952+00:00",
+    "method": "OWNER_INSTRUCTION_COUNTERSIGN",
+    "note": "Electronic countersignature applied at owner instruction; seller signature pending INOTRAH execution."
+  },
+  "sellerSignature": {
+    "status": "PENDING",
+    "signatory": "KEKETSO MOHALE",
+    "entity": "INNOVATORS AND TRAILBLAZERS' HOLDINGS (PTY) LTD"
+  },
+  "provenance": "LOCAL_IMPLEMENTATION",
+  "fabricated": false
+}

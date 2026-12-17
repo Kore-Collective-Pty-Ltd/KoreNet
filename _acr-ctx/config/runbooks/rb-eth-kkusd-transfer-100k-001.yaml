@@ -1,0 +1,71 @@
+# Ethereum mainnet kKUSD ERC-20 transfer - RB-ETH-KKUSD-TRANSFER-100K-001
+# Gated by exact confirmation phrase and PNR preflight (Armed, kill-switch clear).
+
+runbookId: RB-ETH-KKUSD-TRANSFER-100K-001
+title: Ethereum kKUSD 100K Treasury Transfer
+version: "1.0.0"
+risk: CRITICAL
+confirmationPhrase: "CONFIRM RUNBOOK EXECUTION: RB-ETH-KKUSD-TRANSFER-100K-001"
+
+description: |
+  Transfer kKUSD (Kore Bridged KUSD) on Ethereum mainnet from the KoreNet treasury
+  hot wallet to an approved beneficiary wallet. Default sizing is 100,000 kKUSD (6 decimals).
+  The kKUSD token contract (0x144319b2c2c150DC1702086ec591c171Bcd487bB) is blocked as a
+  destination - it is the ERC-20 contract, not a recipient wallet.
+
+phases:
+  preflight:
+    name: Policy and PNR gate verification
+    requires:
+      - exact_confirmation_phrase
+      - pnr_go_live_armed
+      - pnr_kill_switch_clear
+      - recipient_not_token_contract
+      - source_wallet_balance_sufficient
+  execute:
+    name: LICK-sealed ERC-20 transfer broadcast
+    note: Skipped when parameters.dryRun is true
+  postflight:
+    name: On-chain receipt and audit publication
+    emits:
+      - onchain_tx_receipt
+      - lick_signed_transfer_payload
+      - vault_transfer_sitrep
+
+environment:
+  ETH_RPC_URL: "${ETH_RPC_URL}"
+  INFURA_API_KEY: "${INFURA_API_KEY}"
+  KORENET_HOT_WALLET_KEY: "${KORENET_HOT_WALLET_KEY}"
+  OPERATOR_PRIVATE_KEY: "${OPERATOR_PRIVATE_KEY}"
+  LICK_HMAC_KEY: "${LICK_HMAC_KEY}"
+  PNR_PREFLIGHT_URL: https://pnr.korenet.cloud
+  auditTopic: korenet-vault-errors
+  paymentTopic: korenet-payment-errors
+
+token:
+  symbol: kKUSD
+  name: Kore Bridged KUSD
+  network: ethereum
+  chainId: 1
+  contract: "0x144319b2c2c150DC1702086ec591c171Bcd487bB"
+  decimals: 6
+
+transaction:
+  defaultAmount: 100000
+  currency: kKUSD
+  sourceWallet: "0x438372206cE93F3D7A7E7eF9Eb1B635D14B43524"
+  beneficiaryWallet: "0xbF84A2aD67DEC0FfFb2B9B8a7928a30cf4A49A3d"
+  corridor: ETHEREUM-TREASURY-KKUSD
+  rail: ERC20-MAINNET
+
+parameters:
+  required:
+    - to_address
+    - correlationId
+  optional:
+    - amount_kkusd
+    - dryRun
+    - koreId
+    - evidenceTag
+
+scriptPath: runbooks/RB-ETH-KKUSD-TRANSFER-100K-001.py

@@ -1,0 +1,38 @@
+{
+  "pack": "ALLOC212_NOSTRO_FFC_RESHAPE_PAY_PACK",
+  "generated_utc": "2026-12-10T07:41:45Z",
+  "shape": "crossing to nostro FFC beneficiary + local book transfer second leg",
+  "leg1": {
+    "crossing": "XNG-MXH8PABK-CDB83377",
+    "reference": "CSRB-ALLOC212-RESHAPE-NOSTRO-FFC-KTSUDA-100T-20261210-L1",
+    "trn": "10122602/01140001-348c-e481-a25f-13c675981977",
+    "debit": "CSRB-USD-SMBC-JOINT-ESCROW-ALLOC-212",
+    "credit": "KORENET-NOSTRO-JPY",
+    "settled_at": "2026-12-10T07:33:21.022Z",
+    "hash": "cb01d7f1272f82db67f05c9da453df22e9e4352c70351f9905eada5a376a183d"
+  },
+  "leg2": {
+    "crossing": "XNG-MXH8UFKP-B61F5990",
+    "reference": "CSRB-ALLOC212-RESHAPE-NOSTRO-FFC-KTSUDA-100T-20261210-L2",
+    "trn": "10122602/01140001-3480-6858-6465-b12309cc3aad",
+    "debit": "KORENET-NOSTRO-JPY",
+    "credit": "225-5267429",
+    "settled_at": "2026-12-10T07:37:11.491Z",
+    "hash": "3944ec7fb9d54eee1d9060ab54c4df2dc1f012369cb06bd67be781a969998f43"
+  },
+  "reversal": {
+    "debit_post": "POST-20261210073205-F4C1833B",
+    "credit_post": "POST-20261210073227-9EFC6CBC",
+    "reversed": "POST-20261210041150-D640471D"
+  },
+  "final_positions": {
+    "escrow": 101000000000000,
+    "nostro": 0,
+    "beneficiary": 100000000000000,
+    "verified_at": "2026-12-10T07:40:04Z"
+  },
+  "evidence_state": "CONNECTOR_LEDGER_ONLY - bankConfirmed=false, rail NOT_DISPATCHED",
+  "files": [
+    "deliverables\\csrb-allocations\\alloc212-nostro-reshape-20261210-074145\\ALLOC212_NOSTRO_FFC_RESHAPE_PAY_PACK.pdf"
+  ]
+}

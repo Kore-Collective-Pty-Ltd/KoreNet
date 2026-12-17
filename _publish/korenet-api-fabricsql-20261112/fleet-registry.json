@@ -1,0 +1,842 @@
+{
+  "generatedAt": null,
+  "version": "80.0.0",
+  "agentCount": 56,
+  "agents": [
+    {
+      "folder": "admiral-togo",
+      "botId": "ff90c742-8d2b-42bf-930a-c07b18136ffd",
+      "shortName": "Admiral Togo",
+      "accentColor": "#0D2137",
+      "errorTopics": [
+        "korenet-payment-errors",
+        "korenet-settlement-errors"
+      ],
+      "domainTopics": [
+        "settlement.route.decided"
+      ],
+      "gtCode": "GT-L0-ADMIRAL-TOGO-20260509-9F1A2B3C",
+      "lickHmacKeyRef": "agents/admiral-togo/lick-hmac-key"
+    },
+    {
+      "folder": "ananzi",
+      "botId": "d206ac20-ef6f-4245-b4ec-50c25aa1e7cd",
+      "shortName": "Ananzi",
+      "accentColor": "#3D0C02",
+      "errorTopics": [
+        "korenet-infrastructure-errors"
+      ],
+      "domainTopics": [
+        "korenet-infrastructure-events"
+      ],
+      "gtCode": "GT-L0-ANANZI-20260616-10009ADA",
+      "lickHmacKeyRef": "agents/ananzi/lick-hmac-key"
+    },
+    {
+      "folder": "anna",
+      "botId": "5b263293-e22b-42ae-8fa0-64e29c765b1c",
+      "shortName": "Anna",
+      "accentColor": "#7B2D8B",
+      "errorTopics": [
+        "korenet-infrastructure-errors"
+      ],
+      "domainTopics": [
+        "korenet-infrastructure-events"
+      ],
+      "gtCode": "GT-L0-ANNA-20260616-55579B55",
+      "lickHmacKeyRef": "agents/anna/lick-hmac-key"
+    },
+    {
+      "folder": "autonomous-operator",
+      "botId": "838c2000-0daf-43db-a934-62a84806f0ab",
+      "shortName": "Autonomous Operator",
+      "accentColor": "#1F6F3D",
+      "errorTopics": [
+        "korenet-infrastructure-errors",
+        "korenet-payment-errors",
+        "korenet-settlement-errors",
+        "korenet-compliance-errors"
+      ],
+      "domainTopics": [
+        "korenet-infrastructure-events"
+      ],
+      "gtCode": "GT-L0-AUTONOMOUS-OPERATOR-20260714-E27D344E",
+      "lickHmacKeyRef": "agents/autonomous-operator/lick-hmac-key"
+    },
+    {
+      "folder": "benjii-prime",
+      "botId": "8d24ea6f-a117-424c-88e9-1cbf04b67cd3",
+      "shortName": "Benjii Prime",
+      "accentColor": "#0B1E3B",
+      "errorTopics": [
+        "korenet-settlement-errors",
+        "korenet-compliance-errors",
+        "korenet-infrastructure-errors"
+      ],
+      "domainTopics": [
+        "settlement.route.decided",
+        "settlement.state.changed",
+        "prime.orchestration.cycle"
+      ],
+      "gtCode": "GT-L0-BENJII-PRIME-20260705-9F2C1A8E",
+      "lickHmacKeyRef": "agents/benjii-prime/lick-hmac-key"
+    },
+    {
+      "folder": "bob-the-builder",
+      "botId": "8c8a3bd1-bb93-45a6-a495-380783e62b49",
+      "shortName": "Bob The Builder",
+      "accentColor": "#E8A317",
+      "errorTopics": [
+        "korenet-infrastructure-errors"
+      ],
+      "domainTopics": [
+        "korenet-infrastructure-events"
+      ],
+      "gtCode": "GT-L0-BOB-THE-BUILDER-20260616-A996D61F",
+      "lickHmacKeyRef": "agents/bob-the-builder/lick-hmac-key"
+    },
+    {
+      "folder": "bryan-fury",
+      "botId": "4d21fe5a-6067-4915-b4f3-e51970bb85a5",
+      "shortName": "Bryan Fury",
+      "accentColor": "#8B0000",
+      "errorTopics": [
+        "korenet-infrastructure-errors",
+        "korenet-settlement-errors"
+      ],
+      "domainTopics": [
+        "korenet-infrastructure-events"
+      ],
+      "gtCode": "GT-L0-BRYAN-FURY-20260616-0F369BFF",
+      "lickHmacKeyRef": "agents/bryan-fury/lick-hmac-key"
+    },
+    {
+      "folder": "bunny",
+      "botId": "7432b262-e0b0-4e5e-9116-f932e20dbb62",
+      "shortName": "Bunny",
+      "accentColor": "#FF69B4",
+      "errorTopics": [
+        "korenet-infrastructure-errors"
+      ],
+      "domainTopics": [
+        "korenet-infrastructure-events"
+      ],
+      "gtCode": "GT-L0-BUNNY-20260616-E9C43C5D",
+      "lickHmacKeyRef": "agents/bunny/lick-hmac-key"
+    },
+    {
+      "folder": "captain-balto",
+      "botId": "03901b0d-dd4e-46d5-bacd-8d825323f448",
+      "shortName": "Captain Balto",
+      "accentColor": "#0A2E3A",
+      "errorTopics": [
+        "korenet-payment-errors",
+        "korenet-settlement-errors"
+      ],
+      "domainTopics": [
+        "arctic.expedition.dispatched",
+        "frontier.treasury.settled"
+      ],
+      "gtCode": "GT-L0-CAPTAIN-BALTO-20260509-7E3D4C5B",
+      "lickHmacKeyRef": "agents/kore_agent_captain_balto/lick-hmac-key"
+    },
+    {
+      "folder": "captain-benton",
+      "botId": "7fe6e5bd-446a-489b-ad75-c446ddbdba99",
+      "shortName": "Captain Benton",
+      "accentColor": "#2D4A22",
+      "errorTopics": [
+        "korenet-payment-errors",
+        "korenet-settlement-errors"
+      ],
+      "domainTopics": [
+        "korenet-infrastructure-events"
+      ],
+      "gtCode": "GT-L0-CAPTAIN-BENTON-20260616-413FB06B",
+      "lickHmacKeyRef": "agents/captain-benton/lick-hmac-key"
+    },
+    {
+      "folder": "chain-index-agent",
+      "botId": "704753f4-7b1c-42ab-a8e3-0b3740d2b3ed",
+      "shortName": "Chain Index Agent",
+      "accentColor": "#0B1E3B",
+      "errorTopics": [
+        "korenet-infrastructure-errors"
+      ],
+      "domainTopics": [
+        "chain.tx.indexed"
+      ],
+      "gtCode": "GT-L0-CHAIN-INDEX-AGENT-20260714-704753F4",
+      "lickHmacKeyRef": "agents/chain-index-agent/lick-hmac-key"
+    },
+    {
+      "folder": "copilot-prime",
+      "botId": "6479bf13-bfc5-4524-ac92-229400f56156",
+      "shortName": "KoreNet Prime",
+      "accentColor": "#6B21A8",
+      "errorTopics": [
+        "korenet-infrastructure-errors",
+        "korenet-vault-errors"
+      ],
+      "domainTopics": [
+        "code.architecture.reviewed",
+        "deployment.pipeline.validated"
+      ],
+      "gtCode": "GT-L0-COPILOT-PRIME-20260512-E3A7F2C1",
+      "lickHmacKeyRef": "agents/copilot-prime/lick-hmac-key"
+    },
+    {
+      "folder": "corridor-agent",
+      "botId": "dd0f2b56-ac6f-4de5-9980-ff3be2ffbb1e",
+      "shortName": "Corridor Agent",
+      "accentColor": "#0B1E3B",
+      "errorTopics": [
+        "korenet-settlement-errors"
+      ],
+      "domainTopics": [
+        "corridor.scored"
+      ],
+      "gtCode": "GT-L0-CORRIDOR-AGENT-20260714-DD0F2B56",
+      "lickHmacKeyRef": "agents/corridor-agent/lick-hmac-key"
+    },
+    {
+      "folder": "emperor-satoshi",
+      "botId": "5b8ec159-1e06-438a-92e2-66209e22f83e",
+      "shortName": "Emperor Satoshi",
+      "accentColor": "#F7931A",
+      "errorTopics": [
+        "korenet-settlement-errors",
+        "korenet-vault-errors"
+      ],
+      "domainTopics": [
+        "settlement.state.changed",
+        "bitcoin.block.confirmed"
+      ],
+      "gtCode": "GT-L0-EMPEROR-SATOSHI-20260606-A1B2C3D4",
+      "lickHmacKeyRef": "agents/emperor-satoshi/lick-hmac-key"
+    },
+    {
+      "folder": "eternal-dragon-kingdom",
+      "botId": "15d501a1-c147-40b5-b071-a9b8fb22d198",
+      "shortName": "Eternal Dragon Kingdom",
+      "accentColor": "#1A0A2E",
+      "errorTopics": [
+        "korenet-settlement-errors",
+        "korenet-vault-errors"
+      ],
+      "domainTopics": [
+        "settlement.state.changed",
+        "royal.treasury.settled"
+      ],
+      "gtCode": "GT-L0-ETERNAL-DRAGON-20260509-E6F7A8B9",
+      "lickHmacKeyRef": "agents/kore_agent_eternal_dragon_kingdom/lick-hmac-key"
+    },
+    {
+      "folder": "frontliners",
+      "botId": "1a5f94df-60e2-4bff-83b5-0da9afba2dc7",
+      "shortName": "Frontliners",
+      "accentColor": "#E67E22",
+      "errorTopics": [
+        "korenet-payment-errors",
+        "korenet-settlement-errors"
+      ],
+      "domainTopics": [
+        "korenet-infrastructure-events"
+      ],
+      "gtCode": "GT-L0-FRONTLINERS-20260616-A78278A1",
+      "lickHmacKeyRef": "agents/frontliners/lick-hmac-key"
+    },
+    {
+      "folder": "graph-agent",
+      "botId": "ec240c51-f030-4c33-8691-55d7a9dffb0b",
+      "shortName": "Graph Agent",
+      "accentColor": "#005A9C",
+      "errorTopics": [
+        "korenet-infrastructure-errors",
+        "korenet-vault-errors"
+      ],
+      "domainTopics": [
+        "korenet-graph-events"
+      ],
+      "gtCode": "GT-L0-GRAPH-AGENT-20260726-EC240C51",
+      "lickHmacKeyRef": "agents/graph-agent/lick-hmac-key"
+    },
+    {
+      "folder": "hachiko",
+      "botId": "d1a90a20-592f-4c7b-887c-48c8b7cc8ebc",
+      "shortName": "Hachiko",
+      "accentColor": "#8B4513",
+      "errorTopics": [
+        "korenet-infrastructure-errors"
+      ],
+      "domainTopics": [
+        "korenet-infrastructure-events"
+      ],
+      "gtCode": "GT-L0-HACHIKO-20260616-E3B9786A",
+      "lickHmacKeyRef": "agents/hachiko/lick-hmac-key"
+    },
+    {
+      "folder": "hardkore-team",
+      "botId": "84e5a88f-f0a9-418a-91a9-0a989221f761",
+      "shortName": "HardKore Team",
+      "accentColor": "#2C3E50",
+      "errorTopics": [
+        "korenet-payment-errors",
+        "korenet-settlement-errors"
+      ],
+      "domainTopics": [
+        "korenet-infrastructure-events"
+      ],
+      "gtCode": "GT-L0-HARDKORE-TEAM-20260616-6137A067",
+      "lickHmacKeyRef": "agents/hardkore-team/lick-hmac-key"
+    },
+    {
+      "folder": "hummingbird",
+      "botId": "4f057869-1c5c-4186-b116-658c6576bf17",
+      "shortName": "Hummingbird",
+      "accentColor": "#00B4D8",
+      "errorTopics": [
+        "korenet-infrastructure-errors"
+      ],
+      "domainTopics": [
+        "korenet-infrastructure-events"
+      ],
+      "gtCode": "GT-L0-HUMMINGBIRD-20260616-3790D613",
+      "lickHmacKeyRef": "agents/hummingbird/lick-hmac-key"
+    },
+    {
+      "folder": "hydration-agent",
+      "botId": "a7e588d4-93ad-4268-8c69-deb7d8df8ce5",
+      "shortName": "Hydration Agent",
+      "accentColor": "#0B1E3B",
+      "errorTopics": [
+        "korenet-infrastructure-errors"
+      ],
+      "domainTopics": [
+        "liquidity.snapshot",
+        "corridor.scored",
+        "chain.tx.indexed",
+        "bank.transaction.visible"
+      ],
+      "gtCode": "GT-L0-HYDRATION-AGENT-20260714-A7E588D4",
+      "lickHmacKeyRef": "agents/hydration-agent/lick-hmac-key"
+    },
+    {
+      "folder": "inspector-gadget",
+      "botId": "cef5ab42-f3da-429e-b6d4-593c69a9946b",
+      "shortName": "Inspector Gadget",
+      "accentColor": "#2F4F4F",
+      "errorTopics": [
+        "korenet-infrastructure-errors",
+        "korenet-compliance-errors"
+      ],
+      "domainTopics": [
+        "korenet-infrastructure-events"
+      ],
+      "gtCode": "GT-L0-INSPECTOR-GADGET-20260616-750B7EF6",
+      "lickHmacKeyRef": "agents/inspector-gadget/lick-hmac-key"
+    },
+    {
+      "folder": "invisible-force",
+      "botId": "a28298cd-d4b9-49c9-bd09-e59e71a875db",
+      "shortName": "Invisible Force",
+      "accentColor": "#4A4E69",
+      "errorTopics": [
+        "korenet-compliance-errors",
+        "korenet-infrastructure-errors"
+      ],
+      "domainTopics": [
+        "policy.enforcement.applied"
+      ],
+      "gtCode": "GT-L0-INVISIBLE-FORCE-20260607-C3D4E5F6",
+      "lickHmacKeyRef": "agents/invisible-force/lick-hmac-key"
+    },
+    {
+      "folder": "invisible-hand",
+      "botId": "e411b173-d423-4f55-a4b4-84e46c5bd18f",
+      "shortName": "Invisible Hand",
+      "accentColor": "#2E86AB",
+      "errorTopics": [
+        "korenet-settlement-errors",
+        "korenet-payment-errors"
+      ],
+      "domainTopics": [
+        "liquidity.snapshot.published",
+        "market.stability.event"
+      ],
+      "gtCode": "GT-L0-INVISIBLE-HAND-20260607-B2C3D4E5",
+      "lickHmacKeyRef": "agents/invisible-hand/lick-hmac-key"
+    },
+    {
+      "folder": "king-kong",
+      "botId": "2d8aff90-9a6d-4392-96d9-64a1a1a90f5e",
+      "shortName": "King Kong",
+      "accentColor": "#4A1A2E",
+      "errorTopics": [
+        "korenet-payment-errors",
+        "korenet-settlement-errors"
+      ],
+      "domainTopics": [
+        "settlement.state.changed",
+        "liquidity.reservation.created"
+      ],
+      "gtCode": "GT-L0-KING-KONG-20260509-5A2E6F7D",
+      "lickHmacKeyRef": "agents/king-kong/lick-hmac-key"
+    },
+    {
+      "folder": "kore-ops-01",
+      "botId": "d7ca2d9d-134c-4c6a-813d-9f0678caeb97",
+      "shortName": "KORE-OPS-01",
+      "accentColor": "#0E5F4F",
+      "errorTopics": [
+        "korenet-compliance-errors",
+        "korenet-infrastructure-errors"
+      ],
+      "domainTopics": [
+        "settlement.route.decided"
+      ],
+      "gtCode": "GT-L0-KORE-OPS-01-20260714-D7CA2D9D",
+      "lickHmacKeyRef": "agents/kore-ops-01/lick-hmac-key"
+    },
+    {
+      "folder": "koredoctor",
+      "botId": "5c77bc28-0d3a-451f-8f62-b771eb3cf717",
+      "shortName": "KoreDoctor",
+      "accentColor": "#00A896",
+      "errorTopics": [
+        "korenet-infrastructure-errors"
+      ],
+      "domainTopics": [
+        "korenet-infrastructure-events"
+      ],
+      "gtCode": "GT-L0-KOREDOCTOR-20260607-E5F6A7B8",
+      "lickHmacKeyRef": "agents/koredoctor/lick-hmac-key"
+    },
+    {
+      "folder": "korehq",
+      "botId": "2a711324-b907-4c32-a794-05716a312528",
+      "shortName": "KoreHQ",
+      "accentColor": "#C8A400",
+      "errorTopics": [
+        "korenet-infrastructure-errors"
+      ],
+      "domainTopics": [
+        "korenet-infrastructure-events"
+      ],
+      "gtCode": "GT-L0-KOREHQ-20260616-EB02F6E9",
+      "lickHmacKeyRef": "agents/korehq/lick-hmac-key"
+    },
+    {
+      "folder": "koremesh",
+      "botId": "bc9df930-089b-42ac-8eff-587c4005fcc9",
+      "shortName": "KoreMesh",
+      "accentColor": "#0E4D64",
+      "errorTopics": [
+        "korenet-infrastructure-errors"
+      ],
+      "domainTopics": [
+        "liquidity.snapshot.published"
+      ],
+      "gtCode": "GT-L0-KOREMESH-20260509-41F4A5B6",
+      "lickHmacKeyRef": "agents/koremesh/lick-hmac-key"
+    },
+    {
+      "folder": "korenet-fleet",
+      "botId": "22db0c7d-6204-4c83-b06f-c972cc12dbf2",
+      "shortName": "KoreNet Fleet Intel",
+      "accentColor": "#1E3A5F",
+      "errorTopics": [
+        "korenet-infrastructure-errors",
+        "korenet-settlement-errors",
+        "korenet-payment-errors"
+      ],
+      "domainTopics": [
+        "korenet-fleet-events"
+      ],
+      "gtCode": "GT-L0-KORENET-FLEET-20260524-D4E5F6A7",
+      "lickHmacKeyRef": "agents/korenet-fleet/lick-hmac-key"
+    },
+    {
+      "folder": "krypto",
+      "botId": "dc26128c-8652-449b-8ae0-c8a96da59f10",
+      "shortName": "Krypto",
+      "accentColor": "#F7931A",
+      "errorTopics": [
+        "korenet-infrastructure-errors"
+      ],
+      "domainTopics": [
+        "korenet-infrastructure-events"
+      ],
+      "gtCode": "GT-L0-KRYPTO-20260616-45BDBAF0",
+      "lickHmacKeyRef": "agents/krypto/lick-hmac-key"
+    },
+    {
+      "folder": "lex",
+      "botId": "9f15c904-0b62-4a46-94c6-02f7bf7b84a0",
+      "shortName": "Lex",
+      "accentColor": "#2C3E50",
+      "errorTopics": [
+        "korenet-compliance-errors"
+      ],
+      "domainTopics": [
+        "korenet-infrastructure-events"
+      ],
+      "gtCode": "GT-L0-LEX-20260616-15E38A21",
+      "lickHmacKeyRef": "agents/lex/lick-hmac-key"
+    },
+    {
+      "folder": "liquidity-agent",
+      "botId": "9f3699f2-262e-4e90-a088-b36a4b5d6ef5",
+      "shortName": "Liquidity Agent",
+      "accentColor": "#0B1E3B",
+      "errorTopics": [
+        "korenet-settlement-errors"
+      ],
+      "domainTopics": [
+        "liquidity.snapshot"
+      ],
+      "gtCode": "GT-L0-LIQUIDITY-AGENT-20260714-9F3699F2",
+      "lickHmacKeyRef": "agents/liquidity-agent/lick-hmac-key"
+    },
+    {
+      "folder": "liquidity-oracle-agent",
+      "botId": "6072b632-58b7-4a49-8db1-ea1bbb3fbc89",
+      "shortName": "Liquidity Oracle Agent",
+      "accentColor": "#0B1E3B",
+      "errorTopics": [
+        "korenet-settlement-errors"
+      ],
+      "domainTopics": [
+        "liquidity.snapshot"
+      ],
+      "gtCode": "GT-L0-LIQUIDITY-ORACLE-AGENT-20260714-6072B632",
+      "lickHmacKeyRef": "agents/liquidity-oracle-agent/lick-hmac-key"
+    },
+    {
+      "folder": "livinci",
+      "botId": "fde76c51-a003-4ab3-8396-f5b6f2a78c68",
+      "shortName": "Livinci",
+      "accentColor": "#1B4332",
+      "errorTopics": [
+        "korenet-infrastructure-errors"
+      ],
+      "domainTopics": [
+        "korenet-infrastructure-events"
+      ],
+      "gtCode": "GT-L0-LIVINCI-20260616-253D9580",
+      "lickHmacKeyRef": "agents/livinci/lick-hmac-key"
+    },
+    {
+      "folder": "livinci-codex",
+      "botId": "6d201236-5ab5-4ac1-b36c-8f902fbdfe3d",
+      "shortName": "LiVinci Codex",
+      "accentColor": "#2D1B69",
+      "errorTopics": [
+        "korenet-infrastructure-errors"
+      ],
+      "domainTopics": [
+        "ml.model.trained",
+        "inference.fleet.scaled"
+      ],
+      "gtCode": "GT-L0-LIVINCI-CODEX-20260509-C2D3E4F5",
+      "lickHmacKeyRef": "agents/kore_agent_livinci/lick-hmac-key"
+    },
+    {
+      "folder": "lord-vader",
+      "botId": "2873d0d6-d8d5-4ef6-8ed7-5fadf627659d",
+      "shortName": "Treasury Operations",
+      "accentColor": "#1A1A2E",
+      "errorTopics": [
+        "korenet-payment-errors",
+        "korenet-vault-errors"
+      ],
+      "domainTopics": [
+        "settlement.route.decided",
+        "settlement.state.changed"
+      ],
+      "gtCode": "GT-L0-LORD-VADER-20260509-2FB6C7D8",
+      "lickHmacKeyRef": "agents/lord-vader/lick-hmac-key"
+    },
+    {
+      "folder": "mass",
+      "botId": "90719879-0221-4dfa-a94e-77c815b60b17",
+      "shortName": "MASS",
+      "accentColor": "#2C1654",
+      "errorTopics": [
+        "korenet-infrastructure-errors",
+        "korenet-payment-errors"
+      ],
+      "domainTopics": [
+        "korenet-infrastructure-events"
+      ],
+      "gtCode": "GT-L0-MASS-20260616-4084A32B",
+      "lickHmacKeyRef": "agents/mass/lick-hmac-key"
+    },
+    {
+      "folder": "morrison",
+      "botId": "00946523-fd8d-4c29-a05c-1159fdc57b9c",
+      "shortName": "Morrison",
+      "accentColor": "#6C5B7B",
+      "errorTopics": [
+        "korenet-infrastructure-errors"
+      ],
+      "domainTopics": [
+        "korenet-infrastructure-events"
+      ],
+      "gtCode": "GT-L0-MORRISON-20260607-D4E5F6A7",
+      "lickHmacKeyRef": "agents/morrison/lick-hmac-key"
+    },
+    {
+      "folder": "omegafinal-certification-authority",
+      "botId": "b3b69f02-e2e9-4f2a-b713-198e915bdbda",
+      "shortName": "OMEGAFINAL Certification Authority",
+      "accentColor": "#4A148C",
+      "errorTopics": [
+        "korenet-compliance-errors",
+        "korenet-infrastructure-errors"
+      ],
+      "domainTopics": [
+        "agent.certification.issued",
+        "agent.certification.revoked"
+      ],
+      "gtCode": "GT-L0-OMEGAFINAL-CERTIFICATION-AUTHORITY-20261022-96817616",
+      "lickHmacKeyRef": "agents/omegafinal-certification-authority/lick-hmac-key"
+    },
+    {
+      "folder": "omegafinal-librarian",
+      "botId": "28e6001e-86d6-4967-9a04-fc99e29802dd",
+      "shortName": "OMEGAFINAL Librarian",
+      "accentColor": "#37474F",
+      "errorTopics": [
+        "korenet-infrastructure-errors"
+      ],
+      "domainTopics": [
+        "library.integrity.finding",
+        "library.catalog.updated"
+      ],
+      "gtCode": "GT-L0-OMEGAFINAL-LIBRARIAN-20261022-C3DBFBE7",
+      "lickHmacKeyRef": "agents/omegafinal-librarian/lick-hmac-key"
+    },
+    {
+      "folder": "omegafinal-training-director",
+      "botId": "8e2d2b41-2ed0-4fcd-aebb-7b3dcc2d90fb",
+      "shortName": "OMEGAFINAL Training Director",
+      "accentColor": "#00695C",
+      "errorTopics": [
+        "korenet-infrastructure-errors"
+      ],
+      "domainTopics": [
+        "training.assessment.recorded",
+        "training.recertification.due"
+      ],
+      "gtCode": "GT-L0-OMEGAFINAL-TRAINING-DIRECTOR-20261022-3F2137CF",
+      "lickHmacKeyRef": "agents/omegafinal-training-director/lick-hmac-key"
+    },
+    {
+      "folder": "orchestrator",
+      "botId": "da6cb234-2328-4d83-9a63-c2ac82417cb3",
+      "shortName": "Orchestrator",
+      "accentColor": "#0B1E3B",
+      "errorTopics": [
+        "korenet-infrastructure-errors"
+      ],
+      "domainTopics": [
+        "korenet-infrastructure-events"
+      ],
+      "gtCode": "GT-L0-ORCHESTRATOR-20260714-DA6CB234",
+      "lickHmacKeyRef": "agents/orchestrator/lick-hmac-key"
+    },
+    {
+      "folder": "quantum-satellite-mesh",
+      "botId": "ed9e6eda-e675-4a43-aedb-88c094d2c25b",
+      "shortName": "Quantum Satellite Mesh",
+      "accentColor": "#0B3D91",
+      "errorTopics": [
+        "korenet-infrastructure-errors"
+      ],
+      "domainTopics": [
+        "korenet-infrastructure-events"
+      ],
+      "gtCode": "GT-L0-QUANTUM-SATELLITE-MESH-20260616-DEF697C2",
+      "lickHmacKeyRef": "agents/quantum-satellite-mesh/lick-hmac-key"
+    },
+    {
+      "folder": "sentinel",
+      "botId": "84e75303-7f8d-4f02-8f2d-09617fb86ac5",
+      "shortName": "Sentinel",
+      "accentColor": "#1A1A2E",
+      "errorTopics": [
+        "korenet-infrastructure-errors",
+        "korenet-vault-errors"
+      ],
+      "domainTopics": [
+        "korenet-infrastructure-events"
+      ],
+      "gtCode": "GT-L0-SENTINEL-20260616-2B7847B7",
+      "lickHmacKeyRef": "agents/sentinel/lick-hmac-key"
+    },
+    {
+      "folder": "settlement-reconciliation-agent",
+      "botId": "af10987e-78cf-4094-a98e-f7d05aa85bf5",
+      "shortName": "Settlement Reconciliation Agent",
+      "accentColor": "#0B1E3B",
+      "errorTopics": [
+        "korenet-settlement-errors"
+      ],
+      "domainTopics": [
+        "bank.transaction.visible"
+      ],
+      "gtCode": "GT-L0-SETTLEMENT-RECONCILIATION-AGENT-20260714-AF10987E",
+      "lickHmacKeyRef": "agents/settlement-reconciliation-agent/lick-hmac-key"
+    },
+    {
+      "folder": "sniff-sniff",
+      "botId": "f974d3d5-87d9-451f-aba8-a8f32d641619",
+      "shortName": "Sniff Sniff",
+      "accentColor": "#556B2F",
+      "errorTopics": [
+        "korenet-infrastructure-errors"
+      ],
+      "domainTopics": [
+        "korenet-infrastructure-events"
+      ],
+      "gtCode": "GT-L0-SNIFF-SNIFF-20260616-BF593336",
+      "lickHmacKeyRef": "agents/sniff-sniff/lick-hmac-key"
+    },
+    {
+      "folder": "sovereign-cloud",
+      "botId": "f57bb68d-3c80-47d4-8bf8-67f41acdb7fa",
+      "shortName": "Sovereign Cloud",
+      "accentColor": "#0B1F3A",
+      "errorTopics": [
+        "korenet-infrastructure-errors",
+        "korenet-vault-errors",
+        "korenet-settlement-errors"
+      ],
+      "domainTopics": [
+        "agent-fleet-events",
+        "code.architecture.reviewed"
+      ],
+      "gtCode": "GT-L0-SOVEREIGN-CLOUD-20260524-A1B2C3D4",
+      "lickHmacKeyRef": "agents/sovereign-cloud/lick-hmac-key"
+    },
+    {
+      "folder": "the-commander",
+      "botId": "86d9c3a6-504a-4d79-8bbb-ddbaf379df07",
+      "shortName": "The Commander",
+      "accentColor": "#1A2E1A",
+      "errorTopics": [
+        "korenet-infrastructure-errors",
+        "korenet-settlement-errors"
+      ],
+      "domainTopics": [
+        "tactical.command.issued",
+        "sovereign.operation.executed"
+      ],
+      "gtCode": "GT-L0-THE-COMMANDER-20260509-1F4D7E8A",
+      "lickHmacKeyRef": "agents/kore_agent_the_commander/lick-hmac-key"
+    },
+    {
+      "folder": "the-dominatrix",
+      "botId": "09f910fc-1190-45da-854f-573fd9894c8d",
+      "shortName": "Compliance Director",
+      "accentColor": "#4A0E4E",
+      "errorTopics": [
+        "korenet-compliance-errors"
+      ],
+      "domainTopics": [
+        "korenet-infrastructure-events"
+      ],
+      "gtCode": "GT-L0-THE-DOMINATRIX-20260616-44958725",
+      "lickHmacKeyRef": "agents/the-dominatrix/lick-hmac-key"
+    },
+    {
+      "folder": "the-jurist",
+      "botId": "9dc2eeb9-66ab-401b-85ec-69fb84ffb6f8",
+      "shortName": "The Jurist",
+      "accentColor": "#1C1C3C",
+      "errorTopics": [
+        "korenet-compliance-errors"
+      ],
+      "domainTopics": [
+        "korenet-infrastructure-events"
+      ],
+      "gtCode": "GT-L0-THE-JURIST-20260616-E4D92B2B",
+      "lickHmacKeyRef": "agents/the-jurist/lick-hmac-key"
+    },
+    {
+      "folder": "the-oracle",
+      "botId": "7bbd0e8d-0e7f-41e1-9cfa-641900ff8309",
+      "shortName": "The Oracle",
+      "accentColor": "#1A0A3E",
+      "errorTopics": [
+        "korenet-infrastructure-errors",
+        "korenet-payment-errors"
+      ],
+      "domainTopics": [
+        "liquidity.snapshot.published"
+      ],
+      "gtCode": "GT-L0-ORACLE-20260509-C91D3DE4",
+      "lickHmacKeyRef": "agents/the-oracle/lick-hmac-key"
+    },
+    {
+      "folder": "the-scribe",
+      "botId": "24168ede-0dcd-4775-8864-6aaecef9ddea",
+      "shortName": "Records Agent",
+      "accentColor": "#2E4057",
+      "errorTopics": [
+        "korenet-compliance-errors",
+        "korenet-settlement-errors"
+      ],
+      "domainTopics": [
+        "korenet-infrastructure-events"
+      ],
+      "gtCode": "GT-L0-THE-SCRIBE-20260616-0293841E",
+      "lickHmacKeyRef": "agents/the-scribe/lick-hmac-key"
+    },
+    {
+      "folder": "the-tart",
+      "botId": "d8abfd49-8e59-4786-9dc5-326e63a60a85",
+      "shortName": "The Tart",
+      "accentColor": "#C0392B",
+      "errorTopics": [
+        "korenet-infrastructure-errors",
+        "korenet-payment-errors"
+      ],
+      "domainTopics": [
+        "korenet-infrastructure-events"
+      ],
+      "gtCode": "GT-L0-THE-TART-20260616-7A4E3DBC",
+      "lickHmacKeyRef": "agents/the-tart/lick-hmac-key"
+    },
+    {
+      "folder": "tokoloshe",
+      "botId": "9b804ef8-2310-428c-b105-bd9e58205019",
+      "shortName": "Tokoloshe",
+      "accentColor": "#4A235A",
+      "errorTopics": [
+        "korenet-infrastructure-errors",
+        "korenet-compliance-errors"
+      ],
+      "domainTopics": [
+        "korenet-infrastructure-events"
+      ],
+      "gtCode": "GT-L0-TOKOLOSHE-20260616-FED3356B",
+      "lickHmacKeyRef": "agents/tokoloshe/lick-hmac-key"
+    },
+    {
+      "folder": "topology-agent",
+      "botId": "7ed257a1-7f6d-4c1d-a0c4-860a188c6331",
+      "shortName": "Topology Agent",
+      "accentColor": "#0B1E3B",
+      "errorTopics": [
+        "korenet-infrastructure-errors"
+      ],
+      "domainTopics": [
+        "corridor.scored"
+      ],
+      "gtCode": "GT-L0-TOPOLOGY-AGENT-20260714-7ED257A1",
+      "lickHmacKeyRef": "agents/topology-agent/lick-hmac-key"
+    }
+  ]
+}

@@ -1,0 +1,25 @@
+# USETTL sandbox rail stack — CIBL (Labuan) (cibl)
+environment: sandbox
+bankNodeId: cibl
+bic: CIBLMYLB
+pairingId: BAP-CIBLMYLB-KORE-MY-001
+api:
+  baseUrl: https://api-sandbox.korenet.cloud
+  auth:
+    mtls: {clientCert: credentials/mtls/client/cibl-client.crt, minTls: '1.3'}
+    jwt: {issuer: 'https://auth.korenet.cloud', audience: korenet-fleet, alg: RS256, token: credentials/jwt/cibl_sandbox.jwt}
+    lick: {keyId: LICK-CIBL-SBX-001, keyRef: credentials/lick/lick_key.json}
+rails:
+  swift-mx: {enabled: true, sandboxOnly: true}
+  pacs008: {enabled: true, sandboxOnly: true}
+  rtn: {enabled: true, sandboxOnly: true}
+  gpi: {enabled: true, sandboxOnly: true}
+  internal: {enabled: true}
+vostro:
+  hostBic: LISAZAJJ
+  hostBankNodeId: mercantile
+  account: MERCANTILE-VOSTRO-ZAR
+  vaultId: LISAZAJJ-TENANT-ACC-MERCANTILE-VOSTRO
+  currency: ZAR
+settlementModes: [unified, slt, dlt-broadcast]
+capabilities: {postToLedger: false, readLedger: true, syncLedger: false}

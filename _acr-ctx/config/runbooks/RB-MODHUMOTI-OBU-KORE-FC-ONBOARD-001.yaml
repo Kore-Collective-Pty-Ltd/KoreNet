@@ -1,0 +1,123 @@
+runbookId: RB-MODHUMOTI-OBU-KORE-FC-ONBOARD-001
+version: "1.0.0"
+status: ACTIVE
+title: Modhumoti Bank PLC OBU Kore Collective FC Account Onboarding
+risk: HIGH
+confirmationPhrase: "CONFIRM RUNBOOK EXECUTION: RB-MODHUMOTI-OBU-KORE-FC-ONBOARD-001"
+summary: >
+  Onboards the Modhumoti Bank PLC Offshore Banking Unit foreign-currency
+  account 101-11200000003 held for KORE COLLECTIVE (PTY) LTD, evidenced by bank
+  confirmation letter MMBPLC/HO/OBU/2026/2008 dated 2026-10-28 (sha256-pinned).
+  Creates the trusted-beneficiary record, a zero-balance vault, the account
+  pairing and the linked account through the Fabric gateway. Create path only:
+  primary-key violations refuse the write, so it can never overwrite or
+  repurpose an existing record. The vault is created with the minimum positive
+  limits the live CHECK constraint allows, multiSigThreshold 3 against an
+  empty signer list and every movement feature off, so onboarding cannot
+  assert funds or open a payment path.
+contract:
+  movesMoney: false
+  submitsBankInstructions: false
+  assertsBalance: false
+  idempotent: false
+  pnrPreflightRequired: true
+  approvalEnvelopeRequired: true
+  confirmationPhraseRequired: true
+  dryRunByDefault: true
+  createOnly: true
+parameterisation:
+  signedOverApprovalEnvelope: true
+  required:
+    - beneficiaryId
+    - accountNumber
+    - legalName
+    - registrationNumber
+    - bankName
+    - swiftCode
+    - currency
+    - jurisdiction
+    - role
+    - vaultId
+    - vaultName
+    - ownerId
+    - koreId
+    - pairingId
+    - linkId
+    - bankConfirmationSha256
+    - executionIntentObject
+  optional:
+    - execute
+    - cisSha256
+    - branchCode
+  validation:
+    accountNumber: exactly "101-11200000003" (evidence-bound constant)
+    swiftCode: exactly "MODHBDDH"
+    currency: exactly "USD"
+    jurisdiction: exactly "BD"
+    role: exactly "BENEFICIARY"
+    bankConfirmationSha256: sha256 of bank letter MMBPLC/HO/OBU/2026/2008 PDF
+    branchCode: must be empty until a bank-issued value exists
+    cisSha256: must be empty until a client-information-sheet hash is supplied
+target:
+  beneficiaryId: MODHBDDH-BENEFICIARY-KORE-FC-001
+  legalName: Kore Collective (Pty) Ltd
+  registrationNumber: "2020/118214/07"
+  accountNumber: "101-11200000003"
+  bankName: Modhumoti Bank PLC — Offshore Banking Unit
+  swiftCode: MODHBDDH
+  countryCode: BD
+  currency: USD
+  jurisdiction: BD
+  role: BENEFICIARY
+  vaultId: MODHBDDH-USD-VAULT-KORE-FC-001
+  vaultName: Modhumoti OBU Kore Collective FC USD
+  ownerId: KORE-COLLECTIVE-PTY-LTD
+  koreId: KORE-COLLECTIVE-PTY-LTD
+  pairingId: BAP-MODHBDDH-KORE-FC-USD-001
+  linkId: LBA-MODHBDDH-KORE-FC-USD-001
+evidence:
+  bankConfirmationRef: MMBPLC/HO/OBU/2026/2008
+  bankConfirmationDate: "2026-10-28"
+  bankConfirmationSha256: 9e3098a9f9cd1f4df871639a717c4a3ffcc0417ed7ce1c0adf55d82d2af4af5c
+  sourceDocument: bank-signed account confirmation letter, Modhumoti Bank PLC OBU Dhaka
+createdVaultPosture:
+  balance: 0
+  isLocked: false
+  perTxLimit: "0.01"
+  dailyLimit: "0.01"
+  weeklyLimit: "0.01"
+  multiSigThreshold: 3
+  authorizedSigners: []
+  regulatoryComplianceLevel: PENDING_VERIFICATION
+  rationale: >
+    CK_Vault_Limits_Positive requires limits greater than zero, so the minimal
+    positive value is used. A threshold of three against an empty signer list
+    leaves the vault unable to authorise anything, and no movement features are
+    enabled. Raising either is a separate, separately-approved action.
+createdPairingPosture:
+  escrowEnabled: false
+  ledgerSyncEnabled: false
+  stpEnabled: false
+createdLinkPosture:
+  availableBalance: 0
+  pendingBalance: 0
+  isReconciled: false
+persistence:
+  database: korenet_fabric
+  transactionTables:
+    - public.beneficiaries
+    - public.Vaults
+    - public.BankAccountPairings
+    - public.linked_bank_accounts
+implementation:
+  executionPath: python-script
+  scriptPath: Scripts/rb_modhumoti_obu_kore_fc_onboard_001.py
+  registrationStatus: ACTIVE
+  implementationStatus: READY
+  disableEnv: RUNBOOK_DISABLE_MODHUMOTI_OBU_ONBOARD
+acceptance:
+  - beneficiary record exists with is_verified=true and evidence metadata
+  - vault exists at zero balance with PENDING_VERIFICATION compliance level
+  - pairing and link reference the same vaultId and MODHBDDH account
+  - any pre-existing primary key refuses the runbook (create-only)
+  - no balance, nostro, payment, or settlement value is mutated

@@ -1,0 +1,181 @@
+{
+  "$schema": "https://developer.microsoft.com/en-us/json-schemas/teams/v1.26/MicrosoftTeams.schema.json",
+  "manifestVersion": "1.26",
+  "version": "90009.0.0",
+  "id": "ec240c51-f030-4c33-8691-55d7a9dffb0b",
+  "developer": {
+    "name": "Kore Collective Pty Ltd",
+    "websiteUrl": "https://korenet.cloud",
+    "privacyUrl": "https://korenet.cloud/privacy",
+    "termsOfUseUrl": "https://korenet.cloud/terms"
+  },
+  "name": {
+    "short": "KoreNet Teams Integration",
+    "full": "KoreNet Teams Integration - Alerts, Approvals & Escalations"
+  },
+  "description": {
+    "short": "KoreNet Teams integration for alerts, approvals, and escalations",
+    "full": "KoreNet Teams Integration provides real-time operational alerts, dual-control approval workflows via Adaptive Cards, payment trace requests, case management, and bank escalation pipelines with evidence pack generation. Integrated with Sentinel, LICK authentication, and UV tracking for production-grade financial operations."
+  },
+  "icons": {
+    "color": "color.png",
+    "outline": "outline.png"
+  },
+  "accentColor": "#1E3A5F",
+  "bots": [
+    {
+      "botId": "ec240c51-f030-4c33-8691-55d7a9dffb0b",
+      "scopes": [
+        "team",
+        "personal",
+        "groupChat"
+      ],
+      "supportsFiles": true,
+      "isNotificationOnly": false,
+      "commandLists": [
+        {
+          "scopes": [
+            "team",
+            "personal",
+            "groupChat"
+          ],
+          "commands": [
+            {
+              "title": "help",
+              "description": "Show available commands"
+            },
+            {
+              "title": "status",
+              "description": "Get KoreNet system status overview"
+            },
+            {
+              "title": "health",
+              "description": "Check all service health endpoints"
+            },
+            {
+              "title": "trace",
+              "description": "Request payment trace by transaction ID, UETR, or TRN"
+            },
+            {
+              "title": "escalate",
+              "description": "Escalate a case to bank with evidence pack"
+            },
+            {
+              "title": "case",
+              "description": "View, create, or list cases"
+            },
+            {
+              "title": "notify",
+              "description": "Send a notification to a specific channel"
+            },
+            {
+              "title": "alert",
+              "description": "Create an alert with severity level"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "staticTabs": [
+    {
+      "entityId": "koreops-dashboard",
+      "name": "KoreOps Dashboard",
+      "contentUrl": "https://api.korenet.cloud/koreops-dashboard.html",
+      "websiteUrl": "https://api.korenet.cloud/koreops-dashboard.html",
+      "scopes": [
+        "personal",
+        "team"
+      ]
+    },
+    {
+      "entityId": "payments-dashboard",
+      "name": "Payments Dashboard",
+      "contentUrl": "https://api.korenet.cloud/payments-dashboard.html",
+      "websiteUrl": "https://api.korenet.cloud/payments-dashboard.html",
+      "scopes": [
+        "personal",
+        "team"
+      ]
+    },
+    {
+      "entityId": "treasury-dashboard",
+      "name": "Treasury",
+      "contentUrl": "https://api.korenet.cloud/treasury-dashboard.html",
+      "websiteUrl": "https://api.korenet.cloud/treasury-dashboard.html",
+      "scopes": [
+        "personal",
+        "team"
+      ]
+    },
+    {
+      "entityId": "unified-dashboard",
+      "name": "Unified Hub",
+      "contentUrl": "https://api.korenet.cloud/unified-dashboard.html",
+      "websiteUrl": "https://api.korenet.cloud/unified-dashboard.html",
+      "scopes": [
+        "personal",
+        "team"
+      ]
+    },
+    {
+      "entityId": "monitoring-dashboard",
+      "name": "Monitoring",
+      "contentUrl": "https://api.korenet.cloud/monitoring-dashboard.html",
+      "websiteUrl": "https://api.korenet.cloud/monitoring-dashboard.html",
+      "scopes": [
+        "personal",
+        "team"
+      ]
+    }
+  ],
+  "configurableTabs": [
+    {
+      "configurationUrl": "https://api.korenet.cloud/teams-tab-config.html?tab=payments",
+      "canUpdateConfiguration": true,
+      "scopes": [
+        "team",
+        "groupChat"
+      ]
+    }
+  ],
+  "webApplicationInfo": {
+    "id": "ec240c51-f030-4c33-8691-55d7a9dffb0b",
+    "resource": "api://teams-bot.korenet.cloud/ec240c51-f030-4c33-8691-55d7a9dffb0b"
+  },
+  "authorization": {
+    "permissions": {
+      "resourceSpecific": [
+        {
+          "name": "ChannelMessage.Read.Group",
+          "type": "Application"
+        },
+        {
+          "name": "ChannelMessage.Send.Group",
+          "type": "Application"
+        }
+      ]
+    }
+  },
+  "permissions": [
+    "identity",
+    "messageTeamMembers"
+  ],
+  "validDomains": [
+    "korenet.cloud",
+    "*.korenet.cloud",
+    "login.microsoftonline.com",
+    "token.botframework.com",
+    "graph.microsoft.com",
+    "management.azure.com",
+    "portal.azure.com",
+    "github.com",
+    "*.github.com",
+    "raw.githubusercontent.com",
+    "api.githubcopilot.com",
+    "copilotstudio.microsoft.com",
+    "*.windows.net",
+    "eventhubs.azure.net"
+  ],
+  "packageName": "com.korecollective.korenet.korenet_fleet"
+}

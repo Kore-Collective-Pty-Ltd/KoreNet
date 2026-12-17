@@ -1,0 +1,42 @@
+# Admin portal production image (spa_gateway + shared federation mesh).
+# Build from services/: docker build -f admin-portal/Dockerfile.release -t ... services
+FROM python:3.11-slim AS builder
+
+WORKDIR /build
+COPY admin-portal/requirements.txt .
+RUN pip install --no-cache-dir --upgrade pip \
+    && pip install --no-cache-dir -r requirements.txt
+
+FROM python:3.11-slim
+
+RUN groupadd -r korenet && useradd -r -g korenet -u 1001 adminportal \
+    && apt-get update && apt-get install -y --no-install-recommends curl \
+    && rm -rf /var/lib/apt/lists/*
+
+COPY --from=builder /usr/local/lib/python3.11/site-packages /usr/local/lib/python3.11/site-packages
+COPY --from=builder /usr/local/bin/gunicorn /usr/local/bin/gunicorn
+
+WORKDIR /app
+COPY admin-portal/ .
+COPY shared/ /shared/
+RUN mkdir -p /app/static /tmp/gunicorn && chown -R adminportal:korenet /app /shared /tmp/gunicorn
+
+USER 1001
+
+ENV ADMIN_STATIC_ROOT=/app/static \
+    AUTH_LOGIN_PATH=/login \
+    AUTH_BYPASS_PATHS=/login,/assets,/config.json,/vite.svg,/health,/healthz,/ready,/api/apex/integration-status \
+    AUTH_REQUIRE_M365_DOMAIN=korenet.cloud
+
+EXPOSE 8080
+
+HEALTHCHECK --interval=30s --timeout=10s --start-period=60s --retries=3 \
+    CMD curl -fsS http://localhost:8080/health || exit 1
+
+CMD ["python", "-m", "gunicorn", \
+     "--bind", "0.0.0.0:8080", \
+     "--timeout", "120", \
+     "--workers", "4", \
+     "--worker-connections", "200", \
+     "--keep-alive", "5", \
+     "spa_gateway:app"]
