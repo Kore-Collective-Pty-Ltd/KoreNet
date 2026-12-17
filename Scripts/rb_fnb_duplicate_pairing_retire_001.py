@@ -44,7 +44,9 @@ _BIN = "COLLATE Latin1_General_100_BIN2"
 # LOCK TABLE ... IN SHARE ROW EXCLUSIVE MODE equivalent: an exclusive table lock
 # held to the end of the transaction blocks every concurrent writer (and every
 # other runbook taking this lock). Row-versioned readers are not blocked.
-LOCK_STATEMENT = "SELECT COUNT_BIG(*) FROM fabric.[BankAccountPairings] WITH (TABLOCKX, HOLDLOCK)"
+LOCK_STATEMENT = (
+    "SELECT COUNT_BIG(*) FROM fabric.[BankAccountPairings] WITH (TABLOCKX, HOLDLOCK)"
+)
 
 
 def fail(message: str) -> None:
@@ -58,7 +60,9 @@ def resolve_connection_string() -> str:
     if not raw:
         fail(f"{SQL_ENV_VAR} is not configured")
     if re.match(r"(?i)^\s*postgres(ql)?://", raw):
-        fail("connection string is not an Azure SQL connection string; PostgreSQL is retired")
+        fail(
+            "connection string is not an Azure SQL connection string; PostgreSQL is retired"
+        )
     return raw
 
 
@@ -80,8 +84,8 @@ def _digits_like(number: str) -> str:
 def _account_rows(cursor) -> list[tuple]:
     """(Id, VaultId, IsActive) for every pairing whose digits equal ACCOUNT_NUMBER, by Id."""
     cursor.execute(
-        'SELECT [Id], [VaultId], [IsActive], [AccountNumber] FROM fabric.[BankAccountPairings] '
-        'WHERE [AccountNumber] LIKE ?',
+        "SELECT [Id], [VaultId], [IsActive], [AccountNumber] FROM fabric.[BankAccountPairings] "
+        "WHERE [AccountNumber] LIKE ?",
         (_digits_like(ACCOUNT_NUMBER),),
     )
     return sorted(
@@ -128,7 +132,9 @@ def main() -> None:
             cursor.fetchone()
             rows = _account_rows(cursor)
             if len(rows) != 2:
-                fail(f"expected exactly 2 pairing rows for the account, found {len(rows)}")
+                fail(
+                    f"expected exactly 2 pairing rows for the account, found {len(rows)}"
+                )
             if {row[0] for row in rows} != {KEEP_PAIRING_ID, RETIRE_PAIRING_ID}:
                 fail("pairing ids do not match the pinned duplicate pair")
             # Divergent vaults would mean these are distinct pairings, not duplicates.
@@ -138,8 +144,8 @@ def main() -> None:
                 fail("both rows must be active before one is retired")
 
             cursor.execute(
-                'UPDATE fabric.[BankAccountPairings] SET [IsActive] = 0, [LastModified] = ? '
-                f'WHERE [Id] {_BIN} = ?',
+                "UPDATE fabric.[BankAccountPairings] SET [IsActive] = 0, [LastModified] = ? "
+                f"WHERE [Id] {_BIN} = ?",
                 (now.replace(tzinfo=None), RETIRE_PAIRING_ID),
             )
             if cursor.rowcount != 1:
@@ -147,8 +153,8 @@ def main() -> None:
 
             # One JSON array parameter replaces PostgreSQL's ``= ANY(text[])``.
             cursor.execute(
-                'SELECT [Id], [IsActive] FROM fabric.[BankAccountPairings] '
-                f'WHERE [Id] {_BIN} IN (SELECT [value] FROM OPENJSON(?)) ORDER BY [Id]',
+                "SELECT [Id], [IsActive] FROM fabric.[BankAccountPairings] "
+                f"WHERE [Id] {_BIN} IN (SELECT [value] FROM OPENJSON(?)) ORDER BY [Id]",
                 (json.dumps([KEEP_PAIRING_ID, RETIRE_PAIRING_ID]),),
             )
             state = {row[0]: row[1] for row in cursor.fetchall()}
@@ -162,17 +168,22 @@ def main() -> None:
                 fail(f"expected exactly 1 active pairing to remain, found {remaining}")
         connection.commit()
 
-    print(json.dumps({
-        "status": "COMPLETED_LOCAL",
-        "runbookId": RUNBOOK_ID,
-        "correlationId": correlation_id,
-        "accountEnding": ACCOUNT_NUMBER[-4:],
-        "keptPairingId": KEEP_PAIRING_ID,
-        "retiredPairingId": RETIRE_PAIRING_ID,
-        "rowsDeleted": 0,
-        "activePairingsRemaining": 1,
-        "movesMoney": False,
-    }, separators=(",", ":")))
+    print(
+        json.dumps(
+            {
+                "status": "COMPLETED_LOCAL",
+                "runbookId": RUNBOOK_ID,
+                "correlationId": correlation_id,
+                "accountEnding": ACCOUNT_NUMBER[-4:],
+                "keptPairingId": KEEP_PAIRING_ID,
+                "retiredPairingId": RETIRE_PAIRING_ID,
+                "rowsDeleted": 0,
+                "activePairingsRemaining": 1,
+                "movesMoney": False,
+            },
+            separators=(",", ":"),
+        )
+    )
 
 
 if __name__ == "__main__":
