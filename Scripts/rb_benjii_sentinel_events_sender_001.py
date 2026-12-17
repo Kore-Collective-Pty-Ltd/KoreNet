@@ -23,7 +23,7 @@ IDENTITY_SCOPE = (
 )
 TOPIC_SCOPE = (
     f"{BASE_SCOPE}/providers/Microsoft.ServiceBus"
-    "/namespaces/korenet-servicebus/topics/sentinel-events"
+    "/namespaces/korenet-servicebus-premium/topics/sentinel-events"
 )
 ROLE_ID = (
     f"/subscriptions/{SUBSCRIPTION_ID}/providers/Microsoft.Authorization"

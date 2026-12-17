@@ -101,7 +101,7 @@ def _config():
     os.environ["KORENET_REGION"] = "southafricanorth"
     os.environ["FNB_VAULT_REFERENCE"] = "FNB-ZAR-VAULT-TREASURY-627921"
     os.environ["SERVICE_BUS_NAMESPACE_FQDN"] = (
-        "korenet-servicebus.servicebus.windows.net"
+        "korenet-servicebus-premium.servicebus.windows.net"
     )
     try:
         return config_module.load_config()

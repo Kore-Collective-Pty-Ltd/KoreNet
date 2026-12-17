@@ -28,7 +28,7 @@ NAMESPACE = "default"
 SUBSCRIPTION = "5ebb02ce-71f3-409b-91d3-e33bd7352b03"
 TOPIC_SCOPE = (
     f"/subscriptions/{SUBSCRIPTION}/resourceGroups/korenetprod/providers/"
-    "Microsoft.ServiceBus/namespaces/korenet-servicebus/topics/"
+    "Microsoft.ServiceBus/namespaces/korenet-servicebus-premium/topics/"
 )
 SENDER_ROLE = f"/subscriptions/{SUBSCRIPTION}/providers/Microsoft.Authorization/roleDefinitions/69a216fc-b8fb-44d8-bc22-1f3c2cd27a39"
 OMEGA_PRINCIPAL = "b884de8d-38bf-4beb-b2dd-a5b630fabbac"
@@ -596,7 +596,7 @@ def validate(parameters, root):
             )
         container = pod["containers"][0]
         literals = {
-            "SERVICE_BUS_NAMESPACE_FQDN": "korenet-servicebus.servicebus.windows.net",
+            "SERVICE_BUS_NAMESPACE_FQDN": "korenet-servicebus-premium.servicebus.windows.net",
             "OMEGAPRIME_EVENT_TOPIC": "korenet-audit-events",
         }
         refs = {}
@@ -629,7 +629,7 @@ def validate(parameters, root):
                     "Repair cannot introduce other mounts or pod capabilities"
                 )
             literals = {
-                "SERVICE_BUS_NAMESPACE_FQDN": "korenet-servicebus.servicebus.windows.net",
+                "SERVICE_BUS_NAMESPACE_FQDN": "korenet-servicebus-premium.servicebus.windows.net",
                 "KORENET_PRIME_EVENT_TOPIC": "korenet-audit-events",
                 "KORENET_MEMORY_BACKEND_MODE": "sqlserver",
                 "KORENET_MEMORY_REQUIRE_DURABLE": "true",

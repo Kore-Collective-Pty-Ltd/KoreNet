@@ -51,7 +51,7 @@ variable "key_vault_name" {
 variable "service_bus_namespace" {
   description = "Azure Service Bus namespace"
   type        = string
-  default     = "korenet-servicebus"
+  default     = "korenet-servicebus-premium"
 }
 
 variable "redis_host" {

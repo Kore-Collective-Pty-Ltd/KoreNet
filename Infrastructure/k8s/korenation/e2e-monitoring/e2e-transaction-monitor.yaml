@@ -206,7 +206,7 @@ spec:
         - name: REDIS_ENDPOINT
           value: "korenet-redis.redis.cache.windows.net:6380"
         - name: SERVICEBUS_ENDPOINT
-          value: "korenet-servicebus.servicebus.windows.net"
+          value: "korenet-servicebus-premium.servicebus.windows.net"
         - name: PROMETHEUS_ENDPOINT
           value: "http://prometheus.monitoring:9090"
         - name: GRAFANA_ENDPOINT

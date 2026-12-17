@@ -6,7 +6,7 @@ updatedAt: 2026-06-17T00:00:00Z
 
 namespaces:
   serviceBus:
-    name: korenet-servicebus
+    name: korenet-servicebus-premium
     fqdn: korenet-servicebus-premium.servicebus.windows.net
     role: primary
     description: All Azure Service Bus topics (MCP, sovereign, payments, errors, genesis)
@@ -52,8 +52,8 @@ namespaces:
 
   deprecated:
     - name: korenet-servicebus
-      fqdn: korenet-servicebus-premium.servicebus.windows.net
-      replacedBy: korenet-servicebus
+      fqdn: korenet-servicebus.servicebus.windows.net
+      replacedBy: korenet-servicebus-premium
       note: Legacy MCP bus - do not provision new topics; alias conn strings only
 
 tiers:

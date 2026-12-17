@@ -99,7 +99,7 @@ env:
   - name: Redis__ConnectionString
     value: "${REDIS_CONNECTION_STRING}"
   - name: RabbitMQ__Host
-    value: "korenet-servicebus.servicebus.windows.net"
+    value: "korenet-servicebus-premium.servicebus.windows.net"
 
 livenessProbe:
   httpGet:
