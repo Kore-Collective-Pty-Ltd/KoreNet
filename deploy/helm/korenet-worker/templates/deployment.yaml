@@ -24,11 +24,16 @@ spec:
               value: "{{ .Values.env.BUS__FULLYQUALIFIEDNAMESPACE }}"
             - name: BUS__TOPICEVENTS
               value: "{{ .Values.env.BUS__TOPICEVENTS }}"
-            - name: DATA__POSTGRESCONNECTIONSTRING
+            - name: KORENET_SQL_CONNECTION_STRING
               valueFrom:
                 secretKeyRef:
                   name: korenet-secrets
-                  key: postgresConnectionString
+                  key: database-connection-string
+            - name: ConnectionStrings__FabricDb
+              valueFrom:
+                secretKeyRef:
+                  name: korenet-secrets
+                  key: database-connection-string
             - name: KEYVAULT__VAULTURI
               value: "{{ .Values.env.KEYVAULT__VAULTURI }}"
             - name: EXECUTION__ENABLED
