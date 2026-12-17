@@ -76,14 +76,11 @@ def _pyodbc_available() -> bool:
 
 
 def _is_production() -> bool:
-    env = os.environ.get("ASPNETCORE_ENVIRONMENT", os.environ.get("ENVIRONMENT", "")).lower()
-    if env in ("production", "prod"):
-        return True
-    return os.environ.get("KORENET_PRODUCTION", "").lower() in ("1", "true", "yes")
-
-
-def _volatile_allowed() -> bool:
-    return os.environ.get("KORENET_DEV_VOLATILE", "").lower() in ("1", "true", "yes")
+    # Any production marker wins, including conflicting environment settings.
+    return any(
+        os.environ.get(name, "").strip().lower() in ("production", "prod")
+        for name in ("ASPNETCORE_ENVIRONMENT", "ENVIRONMENT")
+    ) or os.environ.get("KORENET_PRODUCTION", "").strip().lower() in ("1", "true", "yes")
 
 
 class InstructionBackendUnavailable(RuntimeError):
@@ -311,13 +308,15 @@ def build_instruction_store():
     * Azure SQL when a connection string is configured AND pyodbc is available;
     * in-memory :class:`InMemoryInstructionStore` otherwise (dev / test / single-replica).
 
-    In production the in-memory fallback is refused unless ``KORENET_DEV_VOLATILE=1``
-    (fail closed — mirrors the ledger store contract).
+    In production the in-memory fallback is always refused, including explicit
+    development overrides (fail closed).
     """
     override = os.environ.get("KORENET_TREASURY_INSTRUCTION_BACKEND", "").strip().lower()
     conn = _sql_connection_string()
 
     if override == "memory":
+        if _is_production():
+            raise InstructionBackendUnavailable("volatile treasury storage is prohibited in production")
         return InMemoryInstructionStore()
     if override in ("postgres", "postgresql"):
         raise InstructionBackendUnavailable("PostgreSQL treasury backends are retired; use sqlserver")
@@ -326,16 +325,16 @@ def build_instruction_store():
             return SqlInstructionStore(conn)
         except Exception as exc:  # fail closed in production
             logger.error("SQL instruction store init failed: %s", exc)
-            if _is_production() and not _volatile_allowed():
+            if _is_production():
                 raise InstructionBackendUnavailable(
                     f"SQL instruction store required in production but unavailable: {exc}"
                 ) from exc
             logger.warning("falling back to in-memory instruction store (non-production)")
             return InMemoryInstructionStore()
 
-    if _is_production() and not _volatile_allowed():
+    if _is_production():
         raise InstructionBackendUnavailable(
             "durable SQL instruction store required in production "
-            "(set KORENET_SQL_CONNECTION_STRING) or KORENET_DEV_VOLATILE=1 for dev"
+            "(set KORENET_SQL_CONNECTION_STRING; volatile storage is dev-only)"
         )
     return InMemoryInstructionStore()
