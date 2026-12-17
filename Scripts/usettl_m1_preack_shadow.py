@@ -3,6 +3,7 @@
 No bank, chain, wallet, ledger or signing calls. Input is not authenticated.
 Results never authorize dispatch or assert PRE_ACK, posting or settlement.
 """
+
 import argparse
 import json
 from decimal import Decimal, InvalidOperation
@@ -10,11 +11,13 @@ from uuid import UUID
 
 # Recorded candidates, not an approved or live registry.
 CANDIDATES = {
-    7777: frozenset({
-        "0xe7f1725e7734ce288f8367e1bb143e90bb3f0512",
-        "0x4e46a1fc8f86e6ed9aed7049db4e4e9e636f74eb",
-        "0x6bc64a1d9c066440bd2dc2e1e0f1a584999651e7",
-    }),
+    7777: frozenset(
+        {
+            "0xe7f1725e7734ce288f8367e1bb143e90bb3f0512",
+            "0x4e46a1fc8f86e6ed9aed7049db4e4e9e636f74eb",
+            "0x6bc64a1d9c066440bd2dc2e1e0f1a584999651e7",
+        }
+    ),
     1: frozenset({"0x199a47637bb6e5e6e7c3b7241a69a5bf1996bba1"}),
 }
 
@@ -74,20 +77,24 @@ def evaluate(request):
         blockers.append("VALUE_BEARING_MIRROR_NOT_SUPPORTED")
     # PMIR is the sole canonical DLT asset identifier for this diagnostic.
     # No settlement contract is selected from unverified or conflicting records.
-    blockers.extend([
-        "PMIR_DEPLOYED_CONTRACT_IDENTITY_UNVERIFIED",
-        "PMIR_TRANCHE_BACKING_AND_REDEMPTION_UNVERIFIED",
-        "PMIR_INSTITUTIONAL_ACCEPTANCE_UNVERIFIED",
-    ])
+    blockers.extend(
+        [
+            "PMIR_DEPLOYED_CONTRACT_IDENTITY_UNVERIFIED",
+            "PMIR_TRANCHE_BACKING_AND_REDEMPTION_UNVERIFIED",
+            "PMIR_INSTITUTIONAL_ACCEPTANCE_UNVERIFIED",
+        ]
+    )
     # This diagnostic cannot authenticate supplied claims or resolve the endpoint.
-    blockers.extend([
-        "LIVE_CONTRACT_IDENTITY_UNVERIFIED",
-        "RESERVATION_AND_RESERVE_BACKING_UNVERIFIED",
-        "ZAR_USD_CONVERSION_AND_REDEMPTION_UNVERIFIED",
-        "BANK_ROUTE_AND_ACCEPTANCE_UNVERIFIED",
-        "PAYMENT_STATE_UNVERIFIED",
-        "AUTHORISED_RELEASE_UNVERIFIED",
-    ])
+    blockers.extend(
+        [
+            "LIVE_CONTRACT_IDENTITY_UNVERIFIED",
+            "RESERVATION_AND_RESERVE_BACKING_UNVERIFIED",
+            "ZAR_USD_CONVERSION_AND_REDEMPTION_UNVERIFIED",
+            "BANK_ROUTE_AND_ACCEPTANCE_UNVERIFIED",
+            "PAYMENT_STATE_UNVERIFIED",
+            "AUTHORISED_RELEASE_UNVERIFIED",
+        ]
+    )
     return {
         "mode": "SHADOW_ONLY",
         "uetr": uetr,
