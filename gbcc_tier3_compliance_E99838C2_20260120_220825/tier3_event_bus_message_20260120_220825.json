@@ -1,0 +1,37 @@
+{
+  "eventType": "GBCC_TIER3_COMPLIANCE_NOTICE",
+  "eventId": "117e45b1-77f6-4646-85d8-a0dabd30ab5a",
+  "timestamp": "2026-01-20T22:08:25.431409+00:00",
+  "correlationId": "33071a7b-158d-47c9-8c4a-b8a17d1e4778",
+  "escalationId": "GBCC-TIER3-COMPLIANCE-20260120220600-E99838C2",
+  "previousEscalations": [
+    {
+      "tier": 1,
+      "id": "GBCC-EXEC-20260120145634-9CBAE7C1",
+      "response": "NO_RESPONSE"
+    },
+    {
+      "tier": 2,
+      "id": "GBCC-TIER2-EXEC-20260120161704-C5AEC04E",
+      "response": "NO_RESPONSE"
+    }
+  ],
+  "payload": {
+    "reference": "OPS-IB-ACT-20260119_061250",
+    "uetr": "33071a7b-158d-47c9-8c4a-b8a17d1e4778",
+    "bank": "Investec Bank Limited",
+    "swiftBic": "IVESZAJJ",
+    "escalationType": "COMPLIANCE_NOTICE",
+    "sentinelTier": 3,
+    "tone": "formal_record",
+    "breachedTriggers": 5,
+    "totalAccounts": 35,
+    "requiredAction": "WRITTEN_POSITION",
+    "responseDeadline": "2026-01-25T22:08:25.431419+00:00",
+    "regulatoryBodiesPending": [
+      "FSCA",
+      "SARB"
+    ],
+    "authority": "GBCC_TIER_3_COMPLIANCE_NOTICE"
+  }
+}
