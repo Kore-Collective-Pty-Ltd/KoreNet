@@ -1,9 +1,12 @@
 """Azure SQL persistence for the runbook-executor scripts of package runbook-scripts-a.
 
-Covers the remaining active SQL runbooks after the database retirement:
+Covers the registered SQL runbooks that are not explicitly blocked:
 
+* RB-BANK-PAIRING-NOSTRO-CLASSIFY-001
 * RB-BANK-VAULT-CREATE-001
 * RB-CRM-PAYROLL-KOREID-BACKFILL-001
+* RB-FNB-BW-MAIDEN-CHEQUE-PAIR-SYNC-001
+* RB-FNB-DUPLICATE-PAIRING-RETIRE-001
 
 Everything runs against a scripted in-memory connection: nothing here opens a
 socket or touches a live database. The tests pin that
@@ -36,10 +39,13 @@ from types import SimpleNamespace
 import pytest
 
 import Scripts._sql_env as sql_env
+from Scripts import rb_bank_pairing_nostro_classify_001 as nostro
 from Scripts import rb_bank_vault_create_001 as vault_create
 from Scripts import rb_crm_payroll_koreid_backfill_001 as payroll
+from Scripts import rb_fnb_bw_maiden_cheque_pair_sync_001 as bw_maiden
+from Scripts import rb_fnb_duplicate_pairing_retire_001 as dup_retire
 
-MODULES = (vault_create, payroll)
+MODULES = (nostro, vault_create, payroll, bw_maiden, dup_retire)
 FAKE_SQL = "Server=tcp:fake.invalid,1433;Database=KoreNetProd;Encrypt=yes"
 
 _PG_ISMS = re.compile(
@@ -228,6 +234,215 @@ def test_no_postgres_dependency_remains(module):
 
 
 # --------------------------------------------------------------------------- #
+# RB-FNB-BW-MAIDEN-CHEQUE-PAIR-SYNC-001
+# --------------------------------------------------------------------------- #
+
+BW_PARAMS = {
+    "vaultId": bw_maiden.VAULT_ID,
+    "accountNumber": bw_maiden.ACCOUNT_NUMBER,
+    "accountHolder": bw_maiden.ACCOUNT_HOLDER,
+    "bankName": bw_maiden.BANK_NAME,
+    "swiftCode": bw_maiden.SWIFT_CODE,
+    "currency": bw_maiden.CURRENCY,
+    "routingNumber": "",
+    "iban": "",
+    "execute": True,
+    "executionIntentObject": {
+        "runbookId": bw_maiden.RUNBOOK_ID,
+        "requestedAction": "PAIR_AND_SYNC_FNB_BW_MAIDEN_CHEQUE_ACCOUNT",
+        "verificationOnly": False,
+    },
+}
+
+
+def _bw_steps(placeholder_balance=0.0, link_balance=Decimal("0E-18")):
+    return [
+        ("fabric.[BankAccountPairings] WITH (TABLOCKX, HOLDLOCK)", [R(0)], -1),
+        ("fabric.[linked_bank_accounts] WITH (TABLOCKX, HOLDLOCK)", [R(0)], -1),
+        ("FROM fabric.[Vaults] WITH (HOLDLOCK)", [R("ZAR", False, 1250.5)], -1),
+        ("FROM fabric.[BankAccountPairings] WHERE [AccountNumber] LIKE ?",
+         [R("OLD-PAIR", bw_maiden.PLACEHOLDER_VAULT_ID, "63143136273")], -1),
+        ("FROM fabric.[Vaults] WITH (HOLDLOCK)", [R("XXX", True, placeholder_balance)], -1),
+        ("UPDATE fabric.[BankAccountPairings] SET [IsActive] = 0", [], 1),
+        ("FROM fabric.[linked_bank_accounts] WHERE [account_number] LIKE ?", [], -1),
+        ("MERGE fabric.[BankAccountPairings] WITH (HOLDLOCK)", [], 1),
+        ("MERGE fabric.[linked_bank_accounts] WITH (HOLDLOCK)", [], 1),
+        ("FROM fabric.[BankAccountPairings] WHERE [Id]",
+         [R(bw_maiden.PAIRING_ID, bw_maiden.VAULT_ID, "FIRNZAJJ", "6273", True, True)], -1),
+        ("FROM fabric.[linked_bank_accounts] WHERE [id]",
+         [R(bw_maiden.LINK_ID, bw_maiden.VAULT_ID, bw_maiden.KORE_ID, "FIRNZAJJ", "6273", "ZAR",
+            link_balance, Decimal("0E-18"), False)], -1),
+        ("SELECT [Balance] FROM fabric.[Vaults]", [R(1250.5)], -1),
+        ("WHERE [VaultId] COLLATE Latin1_General_100_BIN2 = ? AND [IsActive] = 1", [R(0)], -1),
+    ]
+
+
+def test_bw_maiden_retires_placeholder_and_links(monkeypatch, sql_configured, capsys):
+    _params(monkeypatch, BW_PARAMS)
+    conn = _install(monkeypatch, bw_maiden, _bw_steps())
+    bw_maiden.main()
+    conn.assert_consumed()
+    _assert_tsql(conn)
+    assert conn.rollbacks == 0 and conn.commits >= 1
+    retire_sql, retire_params = conn.writes()[0]
+    assert "IN (SELECT [value] FROM OPENJSON(?))" in retire_sql
+    assert json.loads(retire_params[1]) == ["OLD-PAIR"]
+    out = json.loads(capsys.readouterr().out)
+    assert out["retiredPlaceholderPairings"] == 1 and out["movesMoney"] is False
+
+
+def test_bw_maiden_refuses_non_empty_placeholder(monkeypatch, sql_configured):
+    _params(monkeypatch, BW_PARAMS)
+    conn = _install(monkeypatch, bw_maiden, _bw_steps(placeholder_balance=0.01)[:5])
+    with pytest.raises(SystemExit):
+        bw_maiden.main()
+    assert conn.writes() == [] and conn.rollbacks == 1
+
+
+def test_bw_maiden_refuses_non_zero_link_balance_exactly(monkeypatch, sql_configured):
+    _params(monkeypatch, BW_PARAMS)
+    steps = _bw_steps(link_balance=Decimal("0.000000000000000001"))[:11]
+    conn = _install(monkeypatch, bw_maiden, steps)
+    with pytest.raises(SystemExit):
+        bw_maiden.main()
+    assert conn.rollbacks == 1 and conn.commits == 0
+
+
+def test_bw_maiden_refuses_unexpected_vault(monkeypatch, sql_configured):
+    _params(monkeypatch, BW_PARAMS)
+    steps = _bw_steps()[:3] + [
+        ("FROM fabric.[BankAccountPairings] WHERE [AccountNumber] LIKE ?",
+         [R("REAL", "SOME-REAL-VAULT", "63143136273")], -1),
+    ]
+    conn = _install(monkeypatch, bw_maiden, steps)
+    with pytest.raises(SystemExit):
+        bw_maiden.main()
+    assert conn.writes() == [] and conn.rollbacks == 1
+
+
+def test_bw_maiden_is_zero_is_exact():
+    assert bw_maiden._is_zero(Decimal("0E-18")) and bw_maiden._is_zero(0.0)
+    assert not bw_maiden._is_zero(Decimal("1E-18")) and not bw_maiden._is_zero(None)
+
+
+# --------------------------------------------------------------------------- #
+# RB-FNB-DUPLICATE-PAIRING-RETIRE-001
+# --------------------------------------------------------------------------- #
+
+DUP_PARAMS = {
+    "accountNumber": dup_retire.ACCOUNT_NUMBER,
+    "vaultId": dup_retire.VAULT_ID,
+    "keepPairingId": dup_retire.KEEP_PAIRING_ID,
+    "retirePairingId": dup_retire.RETIRE_PAIRING_ID,
+    "execute": True,
+    "executionIntentObject": {
+        "runbookId": dup_retire.RUNBOOK_ID,
+        "requestedAction": "RETIRE_DUPLICATE_FNB_BANK_ACCOUNT_PAIRING",
+        "verificationOnly": False,
+    },
+}
+
+KEEP, RETIRE, VAULT = dup_retire.KEEP_PAIRING_ID, dup_retire.RETIRE_PAIRING_ID, dup_retire.VAULT_ID
+
+
+def test_dup_retire_deactivates_exactly_one(monkeypatch, sql_configured, capsys):
+    _params(monkeypatch, DUP_PARAMS)
+    conn = _install(monkeypatch, dup_retire, [
+        ("WITH (TABLOCKX, HOLDLOCK)", [R(0)], -1),
+        ("WHERE [AccountNumber] LIKE ?",
+         [R(RETIRE, VAULT, True, "6289 0547 123"), R(KEEP, VAULT, True, "62890547123")], -1),
+        ("UPDATE fabric.[BankAccountPairings] SET [IsActive] = 0", [], 1),
+        ("IN (SELECT [value] FROM OPENJSON(?))", [R(KEEP, True), R(RETIRE, False)], -1),
+        ("WHERE [AccountNumber] LIKE ?",
+         [R(RETIRE, VAULT, False, "6289 0547 123"), R(KEEP, VAULT, True, "62890547123")], -1),
+    ])
+    dup_retire.main()
+    conn.assert_consumed()
+    _assert_tsql(conn)
+    assert len(conn.writes()) == 1 and conn.writes()[0][1][1] == RETIRE
+    assert json.loads(capsys.readouterr().out)["rowsDeleted"] == 0
+
+
+def test_dup_retire_refuses_more_than_two_rows(monkeypatch, sql_configured):
+    _params(monkeypatch, DUP_PARAMS)
+    conn = _install(monkeypatch, dup_retire, [
+        ("WITH (TABLOCKX, HOLDLOCK)", [R(0)], -1),
+        ("WHERE [AccountNumber] LIKE ?",
+         [R(RETIRE, VAULT, True, "62890547123"), R(KEEP, VAULT, True, "62890547123"),
+          R("ID-THIRD", VAULT, True, "62890547123")], -1),
+    ])
+    with pytest.raises(SystemExit):
+        dup_retire.main()
+    assert conn.writes() == [] and conn.rollbacks == 1
+
+
+def test_dup_retire_requires_sql_connection(monkeypatch, no_sql_env, capsys):
+    _params(monkeypatch, DUP_PARAMS)
+    _forbid_connect(monkeypatch, dup_retire)
+    with pytest.raises(SystemExit):
+        dup_retire.main()
+    assert "KORENET_SQL_CONNECTION_STRING is not configured" in capsys.readouterr().err
+
+
+# --------------------------------------------------------------------------- #
+# RB-BANK-PAIRING-NOSTRO-CLASSIFY-001
+# --------------------------------------------------------------------------- #
+
+NOSTRO_INTENT = {
+    "runbookId": nostro.RUNBOOK_ID,
+    "requestedAction": nostro.REQUESTED_ACTION,
+    "verificationOnly": False,
+}
+
+
+def test_nostro_dry_run_reads_and_rolls_back(monkeypatch, sql_configured, capsys):
+    _params(monkeypatch, {"executionIntentObject": NOSTRO_INTENT, "expectedRowCount": 3})
+    conn = _install(monkeypatch, nostro, [
+        ("WITH (TABLOCKX, HOLDLOCK)", [R(0)], -1),
+        ("[IsNostroAccount] = 1", [R(3)], -1),
+        ("IS NOT NULL", [R(3)], -1),
+        ("IS NULL", [R(97)], -1),
+    ])
+    nostro.main()
+    conn.assert_consumed()
+    _assert_tsql(conn)
+    assert conn.writes() == [] and conn.rollbacks == 1
+    out = json.loads(capsys.readouterr().out)
+    assert out == {**out, "status": "DRY_RUN", "eligibleRows": 3, "remainingUntypedAfter": 94}
+
+
+def test_nostro_execute_types_exactly_the_eligible_set(monkeypatch, sql_configured, capsys):
+    _params(monkeypatch, {"executionIntentObject": NOSTRO_INTENT, "expectedRowCount": 3, "execute": True})
+    conn = _install(monkeypatch, nostro, [
+        ("WITH (TABLOCKX, HOLDLOCK)", [R(0)], -1),
+        ("[IsNostroAccount] = 1", [R(3)], -1),
+        ("IS NOT NULL", [R(3)], -1),
+        ("UPDATE fabric.[BankAccountPairings]", [], 3),
+        ("[IsNostroAccount] = 1", [R(0)], -1),
+        ("IS NOT NULL", [R(6)], -1),
+        ("[IsNostroAccount] = 0", [R(0)], -1),
+        ("IS NULL", [R(94)], -1),
+    ])
+    nostro.main()
+    conn.assert_consumed()
+    _assert_tsql(conn)
+    assert conn.commits >= 1 and conn.rollbacks == 0
+    assert conn.writes()[0][1][0] == "NOSTRO_ACCOUNT"
+    assert json.loads(capsys.readouterr().out)["remainingUntyped"] == 94
+
+
+def test_nostro_refuses_count_drift(monkeypatch, sql_configured):
+    _params(monkeypatch, {"executionIntentObject": NOSTRO_INTENT, "expectedRowCount": 3, "execute": True})
+    conn = _install(monkeypatch, nostro, [
+        ("WITH (TABLOCKX, HOLDLOCK)", [R(0)], -1),
+        ("[IsNostroAccount] = 1", [R(4)], -1),
+    ])
+    with pytest.raises(SystemExit):
+        nostro.main()
+    assert conn.writes() == [] and conn.rollbacks == 1
+
+
+# --------------------------------------------------------------------------- #
 # RB-CRM-PAYROLL-KOREID-BACKFILL-001
 # --------------------------------------------------------------------------- #
 
@@ -392,21 +607,8 @@ ROOT = Path(__file__).resolve().parents[1]
         "rb_fnb_kore_collective_account_pair_sync_001.py",
     ),
 )
-def test_retired_runbook_tombstone_fails_closed(filename):
+def test_explicitly_blocked_runbook_fails_closed(filename):
     assert (ROOT / "retired" / "pg-scripts" / filename).is_file()
     script = ROOT / "Scripts" / filename
     with pytest.raises(RuntimeError, match="provenance only and cannot run"):
         runpy.run_path(str(script))
-
-
-@pytest.mark.parametrize(
-    "filename",
-    (
-        "rb_bank_pairing_nostro_classify_001.py",
-        "rb_fnb_bw_maiden_cheque_pair_sync_001.py",
-        "rb_fnb_duplicate_pairing_retire_001.py",
-    ),
-)
-def test_archived_runbook_is_not_an_active_script(filename):
-    assert not (ROOT / "Scripts" / filename).exists()
-    assert (ROOT / "retired" / "pg-scripts" / filename).is_file()
