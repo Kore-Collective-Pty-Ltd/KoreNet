@@ -2,12 +2,12 @@
 // servicebus-consumer-receiver-roles.bicep
 // -----------------------------------------------------------------------------
 // Durable "Azure Service Bus Data Receiver" role assignments on the
-// korenet-servicebus namespace for the consumer workload identities that must
+// korenet-servicebus-premium namespace for the consumer workload identities that must
 // LISTEN (receive) — not just SEND — on the fleet Service Bus.
 //
 // WHY THIS EXISTS
 //   Several consumer identities historically held only "Azure Service Bus Data
-//   Sender" on korenet-servicebus (or Receiver only on the stale
+//   Sender" on korenet-servicebus-premium (or Receiver only on the stale
 //   korenet-bond-servicebus namespace). With Sender-but-not-Receiver, producers
 //   could publish but every consumer failed with:
 //       "Unauthorized access. 'Listen' claim(s) are required ..."
@@ -19,7 +19,7 @@
 //
 // SCOPE
 //   Namespace-scoped (least privilege) — Receiver on the whole
-//   korenet-servicebus namespace, matching the Sender grants these identities
+//   korenet-servicebus-premium namespace, matching the Sender grants these identities
 //   already hold. Idempotent: role-assignment names are deterministic GUIDs, so
 //   re-deploying is a no-op if the assignment already exists.
 //
@@ -27,7 +27,7 @@
 //   az deployment group create \
 //     --resource-group korenetprod \
 //     --template-file infra/bicep/servicebus-consumer-receiver-roles.bicep \
-//     --parameters serviceBusNamespaceName=korenet-servicebus
+//     --parameters serviceBusNamespaceName=korenet-servicebus-premium
 //
 //   The default consumerPrincipalIds are the two identities remediated live on
 //   2026-07-17 (korenet-deploy + mcp-eventbus). Override the array to extend the
@@ -37,7 +37,7 @@
 targetScope = 'resourceGroup'
 
 @description('Name of the existing Service Bus namespace the consumers listen on.')
-param serviceBusNamespaceName string = 'korenet-servicebus'
+param serviceBusNamespaceName string = 'korenet-servicebus-premium'
 
 @description('''AAD principal (object) IDs of the workload identities that must
 receive/listen on the namespace. Defaults to the identities remediated live on

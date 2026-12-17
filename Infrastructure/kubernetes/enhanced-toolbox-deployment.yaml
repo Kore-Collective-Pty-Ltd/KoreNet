@@ -71,7 +71,7 @@ spec:
           value: "korenet-redis.redis.cache.windows.net:6380"
         # Azure Service Bus - replaces RabbitMQ
         - name: AZURE_SERVICEBUS_NAMESPACE
-          value: "korenet-servicebus.servicebus.windows.net"
+          value: "korenet-servicebus-premium.servicebus.windows.net"
         - name: SECURITY_LEVEL
           value: "MAXIMUM"
         - name: ORCHESTRATION_MODE
@@ -124,7 +124,7 @@ data:
     # Azure Cache for Redis
     REDIS=korenet-redis.redis.cache.windows.net:6380
     # Azure Service Bus - replaces RabbitMQ
-    AZURE_SERVICEBUS=korenet-servicebus.servicebus.windows.net
+    AZURE_SERVICEBUS=korenet-servicebus-premium.servicebus.windows.net
 
     # Security Configuration
     SECURITY_LEVEL=MAXIMUM

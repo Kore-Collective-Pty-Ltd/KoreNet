@@ -9,7 +9,7 @@
 #   - Key Vault koreconfigsa secrets: kwf-sql-connection, kwf-lick-hmac-key
 #   - Azure SQL database for the fabric (schema kwf + Elsa tables are migrated on start)
 #   - Pipeline variable WORKLOAD_IDENTITY_CLIENT_ID (federated identity with Key Vault get
-#     and Service Bus send on korenet-servicebus)
+#     and Service Bus send on korenet-servicebus-premium)
 
 trigger: none
 

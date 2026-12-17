@@ -7,7 +7,7 @@
 // rules is done only by `usettl_member_servicebus.py apply` after the new rule is verified.
 
 @description('Service Bus namespace hosting rail-events and usettl-member-events')
-param serviceBusNamespaceName string = 'korenet-servicebus'
+param serviceBusNamespaceName string = 'korenet-servicebus-premium'
 
 @description('Filter phase: transitional keeps bankId-less messages broadcast; strict requires bankId')
 @allowed(['transitional', 'strict'])
