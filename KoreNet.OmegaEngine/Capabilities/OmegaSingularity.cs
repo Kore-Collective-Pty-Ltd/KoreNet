@@ -51,7 +51,7 @@ public sealed class OmegaSingularityService : IOmegaAggregateCapability
         var degraded = probes.Count(p => p.Operational && p.Findings.Count > 0);
         var clean = probes.Count(p => p.Operational && p.Findings.Count == 0);
 
-        var state = failed.Count > 0
+        var state = probes.Count == 0 || failed.Count > 0
             ? UnifiedState.Failed
             : degraded > 0 ? UnifiedState.Degraded : UnifiedState.Operational;
 
