@@ -3,7 +3,7 @@ UPDATE "Vaults"
 SET 
     "IssuedCards" = ARRAY['Visa Card (****5456) - KORE COLLECTIVE (PTY)LTD'],
     "LastModified" = NOW(),
-    "AuditTrail" = "AuditTrail" || E'\n' || 'Linked card 5456 (4016000013075456) to vault - ' || NOW()::TEXT
+    "AuditTrail" = "AuditTrail" || E'\n' || 'Linked card 5456 (401600XXXXXX5456) to vault - ' || NOW()::TEXT
 WHERE "Id" = '1560706447';
 
 SELECT '========================================' as separator;

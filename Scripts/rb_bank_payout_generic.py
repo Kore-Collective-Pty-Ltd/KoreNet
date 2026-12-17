@@ -273,7 +273,12 @@ def _post(url: str, body: dict, use_lick: bool = True) -> dict:
                              headers=hdrs, method="POST"), timeout=30) as r:
             return {"status": r.status, "body": json.loads(r.read() or b"{}")}
     except HTTPError as e:
-        return {"status": e.code, "body": json.loads(e.read() or b"{}")}
+        raw = e.read() or b"{}"
+        try:
+            body = json.loads(raw)
+        except Exception:
+            body = {"error": raw[:500].decode("utf-8", "replace")}
+        return {"status": e.code, "body": body}
     except URLError as e:
         return {"status": 0, "body": {"error": str(e)}}
 
@@ -362,14 +367,26 @@ def run(spec: dict, execute: bool, phrase: Optional[str]) -> dict:
                 _payment_id, _instruction)
             result["status"] = "VAULT_CREDIT_SUBMITTED"
         else:  # external rail
+            _ben_acct = ben["record"].get("account", ben["record"])
             body = {"uetr": str(uuid.uuid4()),
-                    "sourceBankBic": p["sourceBic"], "destinationBankBic": ben["record"].get("account", {}).get("swiftCode") or ben["record"].get("swiftCode"),
+                    "sourceBankBic": p["sourceBic"], "destinationBankBic": _ben_acct.get("swiftCode") or _ben_acct.get("bic"),
                     "sourceAccountId": p["sourceAccount"],
                     "destinationAccountId": _dest,
-                    "amount": str(p["amount"]), "currency": p["currency"],
+                    "amount": float(p["amount"]), "currency": p["currency"],
                     "reference": p["reference"],
-                    "beneficiaryBranch": ben["record"].get("account", {}).get("branchCode") or ben["record"].get("branchCode"),
-                    "sourceBranch": p.get("sourceBranch")}
+                    "beneficiaryBranch": _ben_acct.get("branchCode") or _ben_acct.get("branch"),
+                    "sourceBranch": p.get("sourceBranch"),
+                    # Normalized field names consumed by /api/v1/*/submit
+                    # (_rail_submit_payload in korenet_infrastructure/api/app.py)
+                    "sender_bank": p.get("sourceBank"),
+                    "sender_bic": p["sourceBic"],
+                    "sender_account": p["sourceAccount"],
+                    "sender_branch": p.get("sourceBranch"),
+                    "receiver_bank": _ben_acct.get("bankName") or _ben_acct.get("accountName"),
+                    "receiver_bic": _ben_acct.get("swiftCode") or _ben_acct.get("bic"),
+                    "receiver_account": _dest,
+                    "receiver_branch": _ben_acct.get("branchCode") or _ben_acct.get("branch"),
+                    "mandate_id": p.get("mandateId", "")}
             result["railSubmit"] = _guarded_post(
                 f"{INFRA_BASE}/api/v1/samos/submit" if "SAMOS" in rail
                 else f"{INFRA_BASE}/api/v1/rails/rtgs", body,

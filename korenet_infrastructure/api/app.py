@@ -312,6 +312,10 @@ class PaymentRequest(BaseModel):
     banking_rail: Optional[str] = Field(
         default=None, description="Banking rail override"
     )
+    rail_transport: str = Field(
+        default="",
+        description="Per-transaction rail transport override: direct | agent-node | hybrid",
+    )
 
 
 class BICValidateRequest(BaseModel):
@@ -3361,6 +3365,7 @@ def create_app(
             payment_type=request.payment_type,
             urgency=request.urgency,
             banking_rail=rail_enum,
+            rail_transport=request.rail_transport,
         )
 
         # Feature 5: Record payment event for monitoring

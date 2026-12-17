@@ -1242,7 +1242,20 @@ builder.Services.AddOmega777ExecutionControls(o =>
         ?? Environment.GetEnvironmentVariable("KORENET_RELEASE_DIGEST");
     o.Environment = builder.Configuration["Omega777:Environment"]
         ?? Environment.GetEnvironmentVariable("KORENET_ENVIRONMENT");
+    // Durable, replica-shared stores once migrations-sql/omega777-execution-controls.sql is applied.
+    if (string.Equals(builder.Configuration["Omega777:SqlStores"]
+            ?? Environment.GetEnvironmentVariable("OMEGA777_SQL_STORES"), "true", StringComparison.OrdinalIgnoreCase))
+    {
+        o.SqlConnectionFactory = _ => new Microsoft.Data.SqlClient.SqlConnection(koreNetSql.ConnectionString);
+    }
+    // H2H ISO 20022 banks expose authenticated pain.002/pacs.002 status polling; replay is not
+    // contractually de-duplicated, so ambiguous instructions resolve only through that enquiry.
+    o.RailRecoveryProfiles.Add(new KoreNet.OmegaEngine.Omega777.RailRecoveryProfile(
+        KoreNet.API.Services.Omega777.Omega777BankBoundary.Rail, SafeReplay: false, SupportsStatusEnquiry: true));
 });
+builder.Services.AddScoped<KoreNet.API.Services.Omega777.H2HBankStatusEnquiry>();
+builder.Services.AddSingleton<KoreNet.OmegaEngine.Omega777.IBankStatusEnquiry, KoreNet.API.Services.Omega777.ScopedBankStatusEnquiry>();
+builder.Services.AddHostedService<KoreNet.API.Services.Omega777.Omega777RecoveryWorker>();
 builder.Services.AddScoped<KoreNet.API.Services.Omega777.IOutboundInstructionContext, KoreNet.API.Services.Omega777.HttpOutboundInstructionContext>();
 builder.Services.AddScoped<KoreNet.API.Services.Omega777.Omega777BankBoundary>();
 // Transaction gate (SettlementReleaseGate + TransactionContextBuilder)
