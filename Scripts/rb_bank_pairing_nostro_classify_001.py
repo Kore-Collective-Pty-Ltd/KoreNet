@@ -42,7 +42,9 @@ DATABASE = "KoreNetProd"
 # LOCK TABLE ... IN SHARE ROW EXCLUSIVE MODE equivalent: an exclusive table lock
 # held to the end of the transaction blocks every concurrent writer (and every
 # other runbook taking this lock). Row-versioned readers are not blocked.
-LOCK_STATEMENT = "SELECT COUNT_BIG(*) FROM fabric.[BankAccountPairings] WITH (TABLOCKX, HOLDLOCK)"
+LOCK_STATEMENT = (
+    "SELECT COUNT_BIG(*) FROM fabric.[BankAccountPairings] WITH (TABLOCKX, HOLDLOCK)"
+)
 
 
 def fail(message: str) -> None:
@@ -56,7 +58,9 @@ def resolve_connection_string() -> str:
     if not raw:
         fail(f"{SQL_ENV_VAR} is not configured")
     if re.match(r"(?i)^\s*postgres(ql)?://", raw):
-        fail("connection string is not an Azure SQL connection string; PostgreSQL is retired")
+        fail(
+            "connection string is not an Azure SQL connection string; PostgreSQL is retired"
+        )
     return raw
 
 
@@ -103,7 +107,7 @@ def main() -> None:
             cursor.execute(LOCK_STATEMENT)
             cursor.fetchone()
             cursor.execute(
-                f'SELECT COUNT(*) FROM fabric.[BankAccountPairings] WHERE {UNTYPED_NOSTRO}'
+                f"SELECT COUNT(*) FROM fabric.[BankAccountPairings] WHERE {UNTYPED_NOSTRO}"
             )
             actual = cursor.fetchone()[0]
             if actual != expected_count:
@@ -113,14 +117,14 @@ def main() -> None:
                 )
 
             cursor.execute(
-                'SELECT COUNT(*) FROM fabric.[BankAccountPairings] '
+                "SELECT COUNT(*) FROM fabric.[BankAccountPairings] "
                 "WHERE NULLIF(TRIM(COALESCE([CollateralAccountType], N'')), N'') IS NOT NULL"
             )
             typed_before = cursor.fetchone()[0]
 
             if parameters.get("execute") is not True:
                 cursor.execute(
-                    f'SELECT COUNT(*) FROM fabric.[BankAccountPairings] '
+                    f"SELECT COUNT(*) FROM fabric.[BankAccountPairings] "
                     f"WHERE NULLIF(TRIM(COALESCE([CollateralAccountType], N'')), N'') IS NULL"
                 )
                 untyped_total = cursor.fetchone()[0]
@@ -141,8 +145,8 @@ def main() -> None:
                 return
 
             cursor.execute(
-                f'UPDATE fabric.[BankAccountPairings] '
-                f'SET [CollateralAccountType] = ?, [LastModified] = ? '
+                f"UPDATE fabric.[BankAccountPairings] "
+                f"SET [CollateralAccountType] = ?, [LastModified] = ? "
                 f"WHERE {UNTYPED_NOSTRO}",
                 (TARGET_TYPE, now),
             )
@@ -151,14 +155,14 @@ def main() -> None:
                 fail(f"update affected {updated} rows, expected {expected_count}")
 
             cursor.execute(
-                f'SELECT COUNT(*) FROM fabric.[BankAccountPairings] WHERE {UNTYPED_NOSTRO}'
+                f"SELECT COUNT(*) FROM fabric.[BankAccountPairings] WHERE {UNTYPED_NOSTRO}"
             )
             if cursor.fetchone()[0] != 0:
                 fail("eligible rows remain untyped after the update")
 
             # A pairing that already carried a type must not have been rewritten.
             cursor.execute(
-                'SELECT COUNT(*) FROM fabric.[BankAccountPairings] '
+                "SELECT COUNT(*) FROM fabric.[BankAccountPairings] "
                 "WHERE NULLIF(TRIM(COALESCE([CollateralAccountType], N'')), N'') IS NOT NULL"
             )
             typed_after = cursor.fetchone()[0]
@@ -166,16 +170,16 @@ def main() -> None:
                 fail("typed-row count moved by more than the eligible set")
 
             cursor.execute(
-                'SELECT COUNT(*) FROM fabric.[BankAccountPairings] '
-                'WHERE [CollateralAccountType] COLLATE Latin1_General_100_BIN2 = ? '
-                'AND [IsNostroAccount] = 0',
+                "SELECT COUNT(*) FROM fabric.[BankAccountPairings] "
+                "WHERE [CollateralAccountType] COLLATE Latin1_General_100_BIN2 = ? "
+                "AND [IsNostroAccount] = 0",
                 (TARGET_TYPE,),
             )
             if cursor.fetchone()[0] != 0:
                 fail("a non-nostro pairing carries the nostro type; aborting")
 
             cursor.execute(
-                'SELECT COUNT(*) FROM fabric.[BankAccountPairings] '
+                "SELECT COUNT(*) FROM fabric.[BankAccountPairings] "
                 "WHERE NULLIF(TRIM(COALESCE([CollateralAccountType], N'')), N'') IS NULL"
             )
             remaining = cursor.fetchone()[0]
