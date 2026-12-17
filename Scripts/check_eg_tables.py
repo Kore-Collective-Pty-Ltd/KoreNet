@@ -3,7 +3,9 @@
 Connection: argv[1] (ADO/ODBC connection string) or KORENET_SQL_CONNECTION_STRING
 (see Scripts/_sql_env.py). No writes are issued.
 """
-import os, sys
+
+import os
+import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from _sql_env import connect  # noqa: E402
