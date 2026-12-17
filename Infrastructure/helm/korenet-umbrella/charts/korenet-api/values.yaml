@@ -795,7 +795,23 @@ env:
   - name: KORECHAIN_ENDPOINT
     value: http://korechain-api.korenet.svc:80
   - name: KoreChain__Endpoint
-    value: http://korechain-api.korenet.svc:80
+    value: http://korechain-api.korenet.svc:8080/api
+  - name: KoreChain__ApiEndpoint
+    value: http://localhost:8080/api/v1/korechain
+  - name: Blockchain__ethereum__EscrowContractAddress
+    value: '0x71227fB374D6Ad79CcbC93769d305DA6aC737c7e'
+  - name: Blockchain__ContractAddresses__ethereum
+    value: '0x7b8AEA727C1c7C6525ADf452AD58aC3980aD9D81'
+  - name: Blockchain__korechain__EscrowContractAddress
+    value: '0x1184De2FC325813e2DeeE1Cf0FEb5B403Ea467aa'
+  - name: Blockchain__korechain__BeneficiaryAddress
+    value: '0xAe8c8B9010f9937F1EEcf0270453092b7d4c76B0'
+  - name: Blockchain__korechain__ArbiterAddress
+    value: '0xF20C7A7EC13B326736DD34AeB036D4978f17FFc4'
+  - name: Treasury__AllowFallbackReserve
+    value: 'true'
+  - name: ESCROW_ENDPOINT
+    value: http://korenet-umbrella-escrow.korenet.svc:80
   - name: VALE_ENDPOINT
     value: http://vale.korenet.svc:80
   - name: CRYPTOHOST_ENDPOINT

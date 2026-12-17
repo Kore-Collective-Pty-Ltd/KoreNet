@@ -131,7 +131,9 @@ public class CapitecIso20022OrchestrationService : ICapitecIso20022Orchestration
                     bankResult = await _capitecH2HApi.SubmitH2HPain001Async(request, CapitecRail.H2H, token);
                     return bankResult.Success
                         ? BankTransmissionResult.Accept(bankResult.CapitecPaymentId)
-                        : BankTransmissionResult.Reject(bankResult.Error ?? "Capitec refused the instruction");
+                        : bankResult.Transmitted == false
+                            ? BankTransmissionResult.Reject(bankResult.Error ?? "Capitec refused the instruction")
+                            : BankTransmissionResult.Unknown(bankResult.Error ?? "Capitec outcome unknown after transmission");
                 },
                 ct);
         }

@@ -1925,11 +1925,21 @@ class RailDispatcherBankGateway:
             remittance_info=(instruction.end_to_end_id
                              or instruction.payment_id),
             rail_type=rail_type or BankingRailType.PASA_EFT,
+            transport=str(
+                candidate.attributes.get("rail_transport")
+                or candidate.attributes.get("transport")
+                or ""
+            ),
             metadata={
                 "payment_id": instruction.payment_id,
                 "route": candidate.route_type,
                 "root": candidate.root_reference,
                 "origin": instruction.origin,
+                "rail_transport": str(
+                    candidate.attributes.get("rail_transport")
+                    or candidate.attributes.get("transport")
+                    or ""
+                ),
             },
         )
 
