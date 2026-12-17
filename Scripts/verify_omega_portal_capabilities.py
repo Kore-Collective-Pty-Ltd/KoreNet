@@ -19,11 +19,11 @@ def fetch(base, path):
 def verify(base, registry):
     expected = [row["id"] for row in registry]
     if (
-        len(expected) != 77
-        or len(set(expected)) != 77
+        len(expected) != 91
+        or len(set(expected)) != 91
         or not all(re.fullmatch(r"OMEGA[A-Z0-9-]+", key) for key in expected)
     ):
-        raise ValueError("Expected 77 distinct Omega777 registry IDs")
+        raise ValueError("Expected 91 distinct Omega777 registry IDs")
     catalogue = fetch(base, "/omega/catalogue")
     served = [row["catalogueId"] for row in catalogue]
     catalogue_matches = sorted(served) == sorted(expected) and all(
