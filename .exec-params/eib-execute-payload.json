@@ -1,0 +1,45 @@
+{
+ "runbookId": "RB-GLOBALPI-JPM-EIB-SWIFT-USD477777777-001",
+ "parameters": {
+  "instructionId": "GLOBALPI-OUT-20261007-006",
+  "uetr": "b00e2331-7e98-5204-9198-1c6808059116",
+  "senderTreasuryId": "TREASURY-AMERICAS-USD-001",
+  "senderBic": "CHASUS33XXX",
+  "senderAccountSecretRef": "koreconfigsa/JPM-ACCOUNT-NUMBER",
+  "beneficiaryId": "BEN-MEBL-3708501517102",
+  "beneficiaryName": "Khadija Islam Perfume Trading L.L.C",
+  "beneficiaryBic": "MEBLAEADXXX",
+  "beneficiaryAccountNumber": "3708501517102",
+  "beneficiaryScreeningStatus": "CLEARED",
+  "amount": "477777777.77",
+  "currency": "USD",
+  "rail": "SWIFT_GPI",
+  "corridor": "JPM-EIB-AE",
+  "purpose": "OWNER_DIRECTED_TRANSFER",
+  "clearedFundsAttested": true,
+  "complianceCleared": true,
+  "executionIntentObject": {
+   "runbookId": "RB-GLOBALPI-JPM-EIB-SWIFT-USD477777777-001",
+   "requestedAction": "SUBMIT_GLOBALPI_OUTBOUND_PAYMENT",
+   "instructionId": "GLOBALPI-OUT-20261007-006",
+   "verificationOnly": false
+  }
+ },
+ "confirmationPhrase": "CONFIRM RUNBOOK EXECUTION: RB-GLOBALPI-JPM-EIB-SWIFT-USD477777777-001",
+ "correlationId": "1d6fc7b8-5f60-4361-8281-a66312181f76",
+ "severity": "CRITICAL",
+ "approvalEnvelope": {
+  "version": 1,
+  "algorithm": "RS256",
+  "authorityId": "bryan-maiden",
+  "authorityRole": "sovereign-signer",
+  "sourceChannel": "sovereign-quorum-approvals",
+  "runbookId": "RB-GLOBALPI-JPM-EIB-SWIFT-USD477777777-001",
+  "correlationId": "1d6fc7b8-5f60-4361-8281-a66312181f76",
+  "parametersSha256": "397a7b83eda393bb8a56255b164b409b248b3876f6ada9cd16924c6ae7309292",
+  "nonce": "zeaR7Czyh9-Q6W-5F3N_jAotzwlRmKVAPNmS_CbCjEs",
+  "issuedAt": "2026-10-11T09:49:04Z",
+  "expiresAt": "2026-10-11T09:53:04Z",
+  "signature": "SncY+rsfJKmqhPLUYhXRBqv18abfwuBfBk8lCjhOEdBv3V3LRvkK663y9uhkhjHNvYKjwdGroCblEySCjOVCt5M0oNEk7fsnnZiQYC141WNgnuF5wZ7uffwt1AqGGveBZ9YbfJe/IYCS83+ZW0+zmpSVw73eMnaRz5NKhF23KlTlyAu/TEyVPTbOIf6ZL7M+Luho9GX0pjjnY+4Sv1B7FhkGdYjCXyHaD1h+ZDSxh2UeLWEr7NJjkM3x7P4cfCVfu7uACgIBRVSp8besxiEOnGZtP9CI0PNG150sXuiY1eLE12G5FrH7S9WN728afvQ7my5fyxbTWoRHc+Pit0zQa1LSLy12g7s8dgjdWSgWtn4jLRHAAo/in9A6ZX9dw7dBX5YyegNdEf9tgDLlR3zl6dANUr7mk6mSPXuMCRQvmopxkBuCrY3c0r7kvkSg6+ZR+ei4XLqWMX6y42oxXwk+ywLLvX4fggEqKxa2OjyoBQRYE0e8zyNePmJ5qWhF9eIf"
+ }
+}
