@@ -1382,7 +1382,6 @@ class UnifiedSettlementEngine:
             or route.route_type in STANDARD_BANK_ROUTES
         )
 
-
     def record_external_settlement(
         self, payment_id: str, evidence: Dict[str, Any]
     ) -> SettlementResult:
@@ -1406,9 +1405,8 @@ class UnifiedSettlementEngine:
                 # A source-name allowlist cannot authenticate a bank message.
                 # A real, independently authenticated provider must bind the
                 # evidence to the customer account and original instruction.
-                if (
-                    self.evidence_verifier is None
-                    or isinstance(self.evidence_verifier, StaticEvidenceVerifier)
+                if self.evidence_verifier is None or isinstance(
+                    self.evidence_verifier, StaticEvidenceVerifier
                 ):
                     return SettlementResult(
                         payment_id=payment_id,
@@ -1566,8 +1564,12 @@ class UnifiedSettlementEngine:
             if ins.parties and ins.parties.settlement_account
             else ""
         )
-        if not (account and ins.uetr and ins.expected_amount
-                and ins.expected_currency_or_asset):
+        if not (
+            account
+            and ins.uetr
+            and ins.expected_amount
+            and ins.expected_currency_or_asset
+        ):
             return False
         try:
             amount = Decimal(str(evidence.get("amount", "")))
@@ -1809,16 +1811,9 @@ class UnifiedSettlementEngine:
                     return SettlementResult(
                         payment_id=payment_id, state=current, settled=True
                     )
-                if (
-                    not self._external_refs.get(payment_id)
-                    or (
-                        current != "RECONCILIATION_PENDING"
-                        and not (
-                            current == "REVIEW" and (
-                                not on_us or retryable
-                            )
-                        )
-                    )
+                if not self._external_refs.get(payment_id) or (
+                    current != "RECONCILIATION_PENDING"
+                    and not (current == "REVIEW" and (not on_us or retryable))
                 ):
                     return SettlementResult(
                         payment_id=payment_id,
