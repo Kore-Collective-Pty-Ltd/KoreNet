@@ -45,7 +45,7 @@ env:
   - name: REDIS_SSL
     value: "true"
   - name: SERVICEBUS_HOST
-    value: korenet-sbus-alias.servicebus.windows.net
+    value: korenet-servicebus-premium.servicebus.windows.net
   - name: LICK__HmacKey
     valueFrom:
       secretKeyRef:
