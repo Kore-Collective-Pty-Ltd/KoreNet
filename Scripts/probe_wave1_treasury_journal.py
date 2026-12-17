@@ -36,7 +36,7 @@ PROBE_AMOUNT = float(os.getenv("WAVE1_PROBE_AMOUNT", "1.00"))
 PAYLOAD: Dict[str, Any] = {
     "journalId": PROBE_JOURNAL_ID,
     "journalType": "INTERNAL_BANK_JOURNAL_ENTRY",
-    "sourceAccount": "4881349780280985",
+    "sourceAccount": "488134XXXXXX0985",
     "destinationAccount": "138135116634",
     "amount": PROBE_AMOUNT,
     "currency": "USD",
