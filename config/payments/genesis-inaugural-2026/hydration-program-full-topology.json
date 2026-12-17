@@ -1,0 +1,758 @@
+{
+ "programId": "HYDRATION-TOPOLOGY-FULL-001",
+ "title": "Full topology hydration program - liqroot pairing, royal dragon seeding, all corridors",
+ "ownerDirective": "pair and seed all vaults linked to liqroot and royal dragon vaults; hydrate the entire topology (2026-12-17)",
+ "preparedAtUtc": "2026-12-17T02:11:21Z",
+ "status": "PREPARED-NOT-EXECUTED",
+ "provenance": {
+  "genesisCommitment": "d067b8dfcdcb612f59ae4de7f33e56bcadcc37751c7c3ccc909d0485b06f02c8",
+  "chain": 7777
+ },
+ "topologyInventory": {
+  "clusterFiles": 41,
+  "totalVaults": 135,
+  "royalDragonVaults": [
+   "ROYAL-DRAGON-VAULT-I",
+   "ROYAL-DRAGON-VAULT-II",
+   "ROYAL-DRAGON-VAULT-III",
+   "ROYAL-DRAGON-VAULT-IV",
+   "ROYAL-DRAGON-VAULT-V",
+   "ROYAL-DRAGON-VAULT-VI",
+   "ROYAL-DRAGON-VAULT-VII",
+   "ROYAL-DRAGON-VAULT-VIII",
+   "ROYAL-DRAGON-VAULT-IX",
+   "ROYAL-DRAGON-VAULT-X",
+   "ROYAL-DRAGON-VAULT-XI",
+   "ROYAL-DRAGON-VAULT-XII",
+   "ROYAL-DRAGON-VAULT-XIII"
+  ],
+  "clusters": {
+   "vaults\\4one7-multi-currency-sovereign-vault-cluster": {
+    "pairingId": "4ONE7-MULTI-VAULT-CLUSTER-001",
+    "mode": "FAIL_CLOSED",
+    "vaultCount": 15,
+    "currencies": [
+     "EUR",
+     "GBP",
+     "USD",
+     "ZAR"
+    ],
+    "vaultIds": [
+     "FNB_ZAR_NOMFC_PRIMARY",
+     "FNB_EUR_PRIMARY",
+     "FNB_EUR_FX_LOCK",
+     "LLOYDS_EUR_CORRIDOR",
+     "ABN_EUR_CORRIDOR",
+     "DEUTSCHE_EUR_CORRIDOR",
+     "FNB_USD_PRIMARY",
+     "HSBCHK_USD_CORRIDOR",
+     "BOFA_USD_CORRIDOR",
+     "CITIUS33_CORRIDOR",
+     "JPM_USD_CORRIDOR",
+     "FNB_GBP_PRIMARY",
+     "LLOYDS_GBP_CORRIDOR",
+     "BARCLAYS_GBP_CORRIDOR",
+     "HSBCUK_GBP_CORRIDOR"
+    ]
+   },
+   "vaults\\abn-amro-treasury-vault-pairing": {
+    "pairingId": "PAIR-ABNANL2A",
+    "mode": "FAIL_CLOSED",
+    "vaultCount": 2,
+    "currencies": [
+     "EUR",
+     "USD"
+    ],
+    "vaultIds": [
+     "CITIUS33_USD_CORRIDOR",
+     "ABNANL2A_CORRIDOR"
+    ]
+   },
+   "vaults\\bank-of-america-treasury-vault-pairing": {
+    "pairingId": "PAIR-BOFAUS3N",
+    "mode": "FAIL_CLOSED",
+    "vaultCount": 2,
+    "currencies": [
+     "USD"
+    ],
+    "vaultIds": [
+     "MSNYUS33_CORRIDOR",
+     "BOFAUS3N_CORRIDOR"
+    ]
+   },
+   "vaults\\bank-of-ceylon-maldives-vault-pairing": {
+    "pairingId": "PAIR-BCEYMVMV",
+    "mode": "FAIL_CLOSED",
+    "vaultCount": 1,
+    "currencies": [
+     "MVR"
+    ],
+    "vaultIds": [
+     "BCEYMVMV_MVR_CORRIDOR"
+    ]
+   },
+   "vaults\\bank-of-uganda-corridor-vault-pairing": {
+    "pairingId": "PAIR-UGBAUGKA",
+    "mode": "FAIL_CLOSED",
+    "vaultCount": 2,
+    "currencies": [
+     "UGX",
+     "USD"
+    ],
+    "vaultIds": [
+     "CITIUS33_USD_CORRIDOR",
+     "UGBAUGKA_CORRIDOR"
+    ]
+   },
+   "vaults\\barclays-treasury-vault-pairing": {
+    "pairingId": "PAIR-BARCGB22",
+    "mode": "FAIL_CLOSED",
+    "vaultCount": 2,
+    "currencies": [
+     "GBP",
+     "USD"
+    ],
+    "vaultIds": [
+     "CITIUS33_USD_CORRIDOR",
+     "BARCGB22_CORRIDOR"
+    ]
+   },
+   "vaults\\bny-mellon-treasury-vault-pairing": {
+    "pairingId": "PAIR-IRVTUS3N",
+    "mode": "FAIL_CLOSED",
+    "vaultCount": 2,
+    "currencies": [
+     "USD"
+    ],
+    "vaultIds": [
+     "MSNYUS33_CORRIDOR",
+     "IRVTUS3N_CORRIDOR"
+    ]
+   },
+   "vaults\\boj-central-bank-master-vault-declaration": {
+    "pairingId": null,
+    "mode": "FAIL_CLOSED",
+    "vaultCount": 2,
+    "currencies": [
+     "USD"
+    ],
+    "vaultIds": [
+     "CSRB-USD-BOJ-ALLOC-212",
+     "CSRB-USD-BOJ-ALLOC-213"
+    ]
+   },
+   "vaults\\capitec-retail-treasury-vault-pairing": {
+    "pairingId": "PAIR-CAPITEC-RETAIL",
+    "mode": "FAIL_CLOSED",
+    "vaultCount": 2,
+    "currencies": [
+     "ZAR"
+    ],
+    "vaultIds": [
+     "FNB_ZAR_NOMFC_PRIMARY",
+     "CAPITEC_RETAIL_CORRIDOR"
+    ]
+   },
+   "vaults\\citibank-ny-vault-pairing": {
+    "pairingId": "CITIBANK-NY-VAULT-PAIRING-001",
+    "mode": "FAIL_CLOSED",
+    "vaultCount": 1,
+    "currencies": [
+     "USD"
+    ],
+    "vaultIds": [
+     "CITIUS33_CORRIDOR"
+    ]
+   },
+   "vaults\\dbs-treasury-vault-pairing": {
+    "pairingId": "DBS-TREASURY-VAULT-PAIRING-001",
+    "mode": "FAIL_CLOSED",
+    "vaultCount": 5,
+    "currencies": [
+     "SGD",
+     "USD"
+    ],
+    "vaultIds": [
+     "DBSSSGSG_CORRIDOR",
+     "VAULT-DBS-USD-MASTER-TREASURY-2T",
+     "VAULT-DBS-SGD-MASTER-TREASURY-1T",
+     "VAULT-KORE-COLLECTIVE-DBS-TREASURY",
+     "VAULT-NEM-DBS-TREASURY"
+    ]
+   },
+   "vaults\\deutsche-bank-treasury-vault-pairing": {
+    "pairingId": "PAIR-DEUTDEFF",
+    "mode": "FAIL_CLOSED",
+    "vaultCount": 2,
+    "currencies": [
+     "EUR",
+     "USD"
+    ],
+    "vaultIds": [
+     "CITIUS33_USD_CORRIDOR",
+     "DEUTDEFF_CORRIDOR"
+    ]
+   },
+   "vaults\\emergency-payroll-sovereign-vault-pairing": {
+    "pairingId": "EMERGENCY-PAYROLL-SOVEREIGN-VAULT-001",
+    "mode": "FAIL_CLOSED",
+    "vaultCount": 24,
+    "currencies": [
+     "GBP",
+     "USD",
+     "ZAR"
+    ],
+    "vaultIds": [
+     "FNB_ZAR_NOMFC_PRIMARY",
+     "STANDBANK_ZAR_CORRIDOR",
+     "ABSAZAJJ_CORRIDOR",
+     "CITIUS33_CORRIDOR",
+     "FIRNZAJJ_CORRIDOR",
+     "IVESZAJJ_CORRIDOR",
+     "MSNYUS33_CORRIDOR",
+     "TRWIGB22_CORRIDOR",
+     "REVOGB21_CORRIDOR",
+     "NEDSZAJJ_CORRIDOR",
+     "CABLZAJJ_CORRIDOR",
+     "FIRNZAJJ_CORRIDOR",
+     "AFRCZAJJ_CORRIDOR",
+     "CBZAZAJJ_CORRIDOR",
+     "DISCZAJJ_CORRIDOR",
+     "BIDVZAJJ_CORRIDOR",
+     "GRIDZAJJ_CORRIDOR",
+     "SASFZAJJ_CORRIDOR",
+     "LISAZAJJ_CORRIDOR",
+     "UBANZAJJ_CORRIDOR",
+     "EMLMZAJJ_CORRIDOR",
+     "ITHLZAJJ_CORRIDOR",
+     "SLIBZAJJ_CORRIDOR",
+     "ABNGZAJJ_CORRIDOR"
+    ]
+   },
+   "vaults\\goldman-sachs-treasury-vault-pairing": {
+    "pairingId": "PAIR-GSLTUS33",
+    "mode": "FAIL_CLOSED",
+    "vaultCount": 2,
+    "currencies": [
+     "USD"
+    ],
+    "vaultIds": [
+     "CITIUS33_USD_CORRIDOR",
+     "GSLTUS33_CORRIDOR"
+    ]
+   },
+   "vaults\\hsbc-uk-treasury-vault-pairing": {
+    "pairingId": "PAIR-HBUKGB4B",
+    "mode": "FAIL_CLOSED",
+    "vaultCount": 2,
+    "currencies": [
+     "GBP",
+     "USD"
+    ],
+    "vaultIds": [
+     "CITIUS33_USD_CORRIDOR",
+     "HBUKGB4B_CORRIDOR"
+    ]
+   },
+   "vaults\\ing-treasury-vault-pairing": {
+    "pairingId": "PAIR-INGBNL2A",
+    "mode": "FAIL_CLOSED",
+    "vaultCount": 2,
+    "currencies": [
+     "EUR",
+     "USD"
+    ],
+    "vaultIds": [
+     "CITIUS33_USD_CORRIDOR",
+     "INGBNL2A_CORRIDOR"
+    ]
+   },
+   "vaults\\investec-vault-pairing": {
+    "pairingId": "INVESTEC-VAULT-PAIRING-001",
+    "mode": "FAIL_CLOSED",
+    "vaultCount": 2,
+    "currencies": [
+     "ZAR"
+    ],
+    "vaultIds": [
+     "FNB_ZAR_NOMFC_PRIMARY",
+     "IVESZAJJ_CORRIDOR"
+    ]
+   },
+   "vaults\\jpmorgan-treasury-vault-pairing": {
+    "pairingId": "PAIR-CHASUS33",
+    "mode": "FAIL_CLOSED",
+    "vaultCount": 2,
+    "currencies": [
+     "USD"
+    ],
+    "vaultIds": [
+     "CITIUS33_USD_CORRIDOR",
+     "CHASUS33_CORRIDOR"
+    ]
+   },
+   "vaults\\lloyds-treasury-vault-pairing": {
+    "pairingId": "PAIR-LOYDGB2L",
+    "mode": "FAIL_CLOSED",
+    "vaultCount": 2,
+    "currencies": [
+     "GBP",
+     "USD"
+    ],
+    "vaultIds": [
+     "CITIUS33_USD_CORRIDOR",
+     "LOYDGB2L_CORRIDOR"
+    ]
+   },
+   "vaults\\morgan-stanley-treasury-vault-pairing": {
+    "pairingId": "MORGAN-STANLEY-TREASURY-VAULT-PAIRING-001",
+    "mode": "FAIL_CLOSED",
+    "vaultCount": 3,
+    "currencies": [
+     "USD"
+    ],
+    "vaultIds": [
+     "MSNYUS33_CORRIDOR",
+     "VAULT-NEM-MSNYUS33-TREASURY",
+     "VAULT-BRYAN-MAIDEN-MSNYUS33-PERSONAL"
+    ]
+   },
+   "vaults\\omega777-citibank-treasury-nostro-pairing": {
+    "pairingId": "OMEGA777-CITI-TREASURY-NOSTRO-PAIRING-001",
+    "mode": "FAIL_CLOSED",
+    "vaultCount": 1,
+    "currencies": [
+     "USD"
+    ],
+    "vaultIds": [
+     "OMEGA777-NOSTRO-CITIUS33-USD"
+    ]
+   },
+   "vaults\\omega777-eib-nostro-pairing": {
+    "pairingId": null,
+    "mode": null,
+    "vaultCount": 2,
+    "currencies": [
+     "AED",
+     "USD"
+    ],
+    "vaultIds": [
+     "OMEGA777-NOSTRO-MEBLAEAD-USD",
+     "OMEGA777-NOSTRO-MEBLAEAD-AED"
+    ]
+   },
+   "vaults\\omega777-fnb-stdbank-nostro-pairing": {
+    "pairingId": "OMEGA777-FNB-SBSA-NOSTRO-PAIRING-001",
+    "mode": "FAIL_CLOSED",
+    "vaultCount": 2,
+    "currencies": [
+     "ZAR"
+    ],
+    "vaultIds": [
+     "OMEGA777-NOSTRO-FIRNZAJJ-ZAR",
+     "OMEGA777-NOSTRO-SBZAZAJJ-ZAR"
+    ]
+   },
+   "vaults\\omega777-goldman-sachs-nostro-pairing": {
+    "pairingId": "OMEGA777-GS-NOSTRO-PAIRING-001",
+    "mode": "FAIL_CLOSED",
+    "vaultCount": 3,
+    "currencies": [
+     "USD"
+    ],
+    "vaultIds": [
+     "OMEGA777-NOSTRO-GSLTUS33-USD",
+     "OMEGA777-NOSTRO-CITIUS33-GS-USD",
+     "OMEGA777-NOSTRO-GS-MIRROR-USD"
+    ]
+   },
+   "vaults\\omega777-investec-nostro-vault-pairing": {
+    "pairingId": "OMEGA777-INVESTEC-NOSTRO-PAIRING-001",
+    "mode": "FAIL_CLOSED",
+    "vaultCount": 1,
+    "currencies": [
+     "ZAR"
+    ],
+    "vaultIds": [
+     "OMEGA777-NOSTRO-IVESZAJJ-ZAR"
+    ]
+   },
+   "vaults\\omega777-rand-usdt-vault": {
+    "pairingId": null,
+    "mode": null,
+    "vaultCount": 2,
+    "currencies": [
+     "USDT",
+     "ZAR"
+    ],
+    "vaultIds": [
+     "OMEGA777-RAND-ZAR-500M",
+     "OMEGA777-RAND-USDT-500M"
+    ]
+   },
+   "vaults\\omega777-sa-nostro-pairing-wave2": {
+    "pairingId": "OMEGA777-SA-NOSTRO-PAIRING-WAVE2-001",
+    "mode": "FAIL_CLOSED",
+    "vaultCount": 6,
+    "currencies": [
+     "ZAR"
+    ],
+    "vaultIds": [
+     "OMEGA777-NOSTRO-ABSAZAJJ-ZAR",
+     "OMEGA777-NOSTRO-NEDSZAJJ-ZAR",
+     "OMEGA777-NOSTRO-CABLZAJJ-ZAR",
+     "OMEGA777-NOSTRO-CBZAZAJJ-ZAR",
+     "OMEGA777-NOSTRO-SBZAZAJJ-ZAR-INF",
+     "OMEGA777-NOSTRO-IVESZAJJ-ZAR-NOMFC"
+    ]
+   },
+   "vaults\\pboc-central-bank-master-vault-declaration": {
+    "pairingId": null,
+    "mode": "FAIL_CLOSED",
+    "vaultCount": 1,
+    "currencies": [
+     "CNY"
+    ],
+    "vaultIds": [
+     "PBOC-CENTRAL-BANK-MASTER-VAULT-CNY"
+    ]
+   },
+   "vaults\\pnc-bank-gg-custody-vault-pairing": {
+    "pairingId": "PAIR-PNCCUS33-GG-7B-1T",
+    "mode": "FAIL_CLOSED",
+    "vaultCount": 2,
+    "currencies": [
+     "KUSDV2",
+     "USD"
+    ],
+    "vaultIds": [
+     "KV-PNCCUS33-USD-2B-PROJECTS",
+     "KV-PNCCUS33-KUSDV2-7T"
+    ]
+   },
+   "vaults\\rabobank-treasury-vault-pairing": {
+    "pairingId": "PAIR-RABONL2U",
+    "mode": "FAIL_CLOSED",
+    "vaultCount": 2,
+    "currencies": [
+     "EUR",
+     "USD"
+    ],
+    "vaultIds": [
+     "CITIUS33_USD_CORRIDOR",
+     "RABONL2U_CORRIDOR"
+    ]
+   },
+   "vaults\\rmb-treasury-vault-pairing": {
+    "pairingId": "PAIR-RMB-ZAR",
+    "mode": "FAIL_CLOSED",
+    "vaultCount": 2,
+    "currencies": [
+     "ZAR"
+    ],
+    "vaultIds": [
+     "FNB_ZAR_NOMFC_PRIMARY",
+     "RMB_ZAR_CORRIDOR"
+    ]
+   },
+   "vaults\\royal-dragon-vault-cluster": {
+    "pairingId": "ROYAL-DRAGON-VAULT-CLUSTER-001",
+    "mode": "FAIL_CLOSED",
+    "vaultCount": 13,
+    "currencies": [
+     "BTC",
+     "ETH",
+     "USD",
+     "USDT"
+    ],
+    "vaultIds": [
+     "ROYAL-DRAGON-VAULT-I",
+     "ROYAL-DRAGON-VAULT-II",
+     "ROYAL-DRAGON-VAULT-III",
+     "ROYAL-DRAGON-VAULT-IV",
+     "ROYAL-DRAGON-VAULT-V",
+     "ROYAL-DRAGON-VAULT-VI",
+     "ROYAL-DRAGON-VAULT-VII",
+     "ROYAL-DRAGON-VAULT-VIII",
+     "ROYAL-DRAGON-VAULT-IX",
+     "ROYAL-DRAGON-VAULT-X",
+     "ROYAL-DRAGON-VAULT-XI",
+     "ROYAL-DRAGON-VAULT-XII",
+     "ROYAL-DRAGON-VAULT-XIII"
+    ]
+   },
+   "vaults\\saudi-national-bank-corridor-vault-pairing": {
+    "pairingId": "PAIR-NCBKSAJE",
+    "mode": "FAIL_CLOSED",
+    "vaultCount": 2,
+    "currencies": [
+     "SAR",
+     "USD"
+    ],
+    "vaultIds": [
+     "CITIUS33_USD_CORRIDOR",
+     "NCBKSAJE_CORRIDOR"
+    ]
+   },
+   "vaults\\smbc-marine-csrb-vault-declaration": {
+    "pairingId": null,
+    "mode": "FAIL_CLOSED",
+    "vaultCount": 2,
+    "currencies": [
+     "USD"
+    ],
+    "vaultIds": [
+     "CSRB-USD-ALLOC-210",
+     "CSRB-USD-ALLOC-211"
+    ]
+   },
+   "vaults\\sovereign-four-bank-vault-pairing": {
+    "pairingId": "SOVEREIGN-FOUR-BANK-VAULT-PAIRING-001",
+    "mode": "FAIL_CLOSED",
+    "vaultCount": 5,
+    "currencies": [
+     "USD",
+     "ZAR"
+    ],
+    "vaultIds": [
+     "FNB_ZAR_NOMFC_PRIMARY",
+     "STANDBANK_ZAR_CORRIDOR",
+     "ABSAZAJJ_CORRIDOR",
+     "CITIUS33_CORRIDOR",
+     "FIRNZAJJ_CORRIDOR"
+    ]
+   },
+   "vaults\\standard-bank-eswatini-vault-declaration": {
+    "pairingId": null,
+    "mode": null,
+    "vaultCount": 1,
+    "currencies": [
+     "SZL"
+    ],
+    "vaultIds": [
+     "SBUKOACRES_SBICSZMX_VAULT"
+    ]
+   },
+   "vaults\\truist-treasury-vault-pairing": {
+    "pairingId": "PAIR-TRUSUS33",
+    "mode": "FAIL_CLOSED",
+    "vaultCount": 2,
+    "currencies": [
+     "USD"
+    ],
+    "vaultIds": [
+     "MSNYUS33_CORRIDOR",
+     "TRUSUS33_CORRIDOR"
+    ]
+   },
+   "vaults\\ubs-treasury-vault-pairing": {
+    "pairingId": "PAIR-UBSWCHZH",
+    "mode": "FAIL_CLOSED",
+    "vaultCount": 2,
+    "currencies": [
+     "CHF",
+     "USD"
+    ],
+    "vaultIds": [
+     "CITIUS33_USD_CORRIDOR",
+     "UBSWCHZH_CORRIDOR"
+    ]
+   },
+   "vaults\\wells-fargo-treasury-vault-pairing": {
+    "pairingId": "PAIR-WFBIUS6S",
+    "mode": "FAIL_CLOSED",
+    "vaultCount": 2,
+    "currencies": [
+     "USD"
+    ],
+    "vaultIds": [
+     "MSNYUS33_CORRIDOR",
+     "WFBIUS6S_CORRIDOR"
+    ]
+   },
+   "vaults\\wise-revolut-vault-pairing": {
+    "pairingId": "WISE-REVOLUT-VAULT-PAIRING-001",
+    "mode": "FAIL_CLOSED",
+    "vaultCount": 3,
+    "currencies": [
+     "GBP",
+     "ZAR"
+    ],
+    "vaultIds": [
+     "FNB_ZAR_NOMFC_PRIMARY",
+     "TRWIGB22_CORRIDOR",
+     "REVOGB21_CORRIDOR"
+    ]
+   },
+   "vaults\\zurich-kantonalbank-treasury-vault-pairing": {
+    "pairingId": "PAIR-ZKBKCHZZ",
+    "mode": "FAIL_CLOSED",
+    "vaultCount": 2,
+    "currencies": [
+     "CHF",
+     "USD"
+    ],
+    "vaultIds": [
+     "CITIUS33_USD_CORRIDOR",
+     "ZKBKCHZZ_CORRIDOR"
+    ]
+   }
+  }
+ },
+ "pairingStructure": {
+  "root": "LIQROOT - liquidity root of the estate",
+  "layer1": "ROYAL-DRAGON-VAULT-I..XIII - kingdom liquidity spine (13 vaults: t0 liquidity, settlement, collateral, NCD, surety, BTC/ETH/USDT rails, escrow)",
+  "layer2": "currency hubs per cluster (FNB_ZAR_NOMFC_PRIMARY, FNB_EUR_PRIMARY, FNB_USD_PRIMARY, FNB_GBP_PRIMARY et al)",
+  "layer3": "corridor vaults per bank/rail (135 vaults across 41 clusters)",
+  "pairingRule": "every corridor vault pairs upward to its currency hub; every hub pairs to the dragon spine; the dragon spine pairs to liqroot. No vault may be seeded without its upward pair attested - fail-closed, per cluster mode declarations"
+ },
+ "seedingRequirements": {
+  "derivation": "seed amounts derive from ACTUAL payment obligations, not round numbers",
+  "obligations": {
+   "japanComplex_immediate": "USD 270T (batch1) - source: CSRB KCSA Master Vault",
+   "japanComplex_cap": "USD 440T at scheduled completion",
+   "m1Distribution": "USD 825.225T owner table + 988T universal wave = 1.813Q cumulative - on-chain M1, not vault cash, but vault liquidity posture must reflect reserve backing",
+   "zarWave": "ZAR 93.33m (batch1 legs) + ZAR 1.4bn (batch2 prefunding) - source: Investec nostro + 4one7 hub",
+   "payroll": "12-month provision, 313 employees - standard 50k USD-equiv/month per owner, directors higher (directors salary evidence: R9,530,500 single payment 2026-06-26); annualized exposure being sized",
+   "aceGlobal": "EUR 3T ALLOC-002 (power construction/energy/crisis hubs) + EUR ~14.5m ACE team invoices (7 named beneficiaries at Rabobank/Revolut)",
+   "aztekHui": "EUR 3m invoice DN.1 - Anshuman Hui, Axis Bank India",
+   "usdtLiquidity": "15B USDT minimum - maps to ROYAL-DRAGON-VAULT-IX (stablecoin_rails)"
+  }
+ },
+ "seedLegs": [
+  {
+   "legId": "SEED-ROYAL-DRAGON-VAULT-I",
+   "uetr": "b504373a-d92d-5bdc-8d64-7856633e2788",
+   "targetVault": "ROYAL-DRAGON-VAULT-I",
+   "currency": "USD",
+   "role": "t0_liquidity",
+   "upwardPair": "LIQROOT",
+   "amount": "DERIVED-PER-OBLIGATION-MAP - see seedingRequirements",
+   "status": "PROVISIONED - awaiting source evidence + confirmation"
+  },
+  {
+   "legId": "SEED-ROYAL-DRAGON-VAULT-II",
+   "uetr": "eea748aa-b827-50a4-a6b8-09ac6109851d",
+   "targetVault": "ROYAL-DRAGON-VAULT-II",
+   "currency": "USD",
+   "role": "cross_kingdom_settlement",
+   "upwardPair": "LIQROOT",
+   "amount": "DERIVED-PER-OBLIGATION-MAP - see seedingRequirements",
+   "status": "PROVISIONED - awaiting source evidence + confirmation"
+  },
+  {
+   "legId": "SEED-ROYAL-DRAGON-VAULT-III",
+   "uetr": "184f966a-9243-51ac-bf6e-ee1242b12943",
+   "targetVault": "ROYAL-DRAGON-VAULT-III",
+   "currency": "USD",
+   "role": "zero_coupon_collateral",
+   "upwardPair": "LIQROOT",
+   "amount": "DERIVED-PER-OBLIGATION-MAP - see seedingRequirements",
+   "status": "PROVISIONED - awaiting source evidence + confirmation"
+  },
+  {
+   "legId": "SEED-ROYAL-DRAGON-VAULT-IV",
+   "uetr": "fb93eb31-acea-5708-a60a-a0813256e8fc",
+   "targetVault": "ROYAL-DRAGON-VAULT-IV",
+   "currency": "USD",
+   "role": "ecosystem_ncd",
+   "upwardPair": "LIQROOT",
+   "amount": "DERIVED-PER-OBLIGATION-MAP - see seedingRequirements",
+   "status": "PROVISIONED - awaiting source evidence + confirmation"
+  },
+  {
+   "legId": "SEED-ROYAL-DRAGON-VAULT-V",
+   "uetr": "fd45ea2f-4ef7-549a-9852-1a7ff0fd4915",
+   "targetVault": "ROYAL-DRAGON-VAULT-V",
+   "currency": "USD",
+   "role": "correspondent_ncd",
+   "upwardPair": "LIQROOT",
+   "amount": "DERIVED-PER-OBLIGATION-MAP - see seedingRequirements",
+   "status": "PROVISIONED - awaiting source evidence + confirmation"
+  },
+  {
+   "legId": "SEED-ROYAL-DRAGON-VAULT-VI",
+   "uetr": "66d45d54-3229-5e37-a88c-df2c6aa3a27d",
+   "targetVault": "ROYAL-DRAGON-VAULT-VI",
+   "currency": "USD",
+   "role": "surety_promissory",
+   "upwardPair": "LIQROOT",
+   "amount": "DERIVED-PER-OBLIGATION-MAP - see seedingRequirements",
+   "status": "PROVISIONED - awaiting source evidence + confirmation"
+  },
+  {
+   "legId": "SEED-ROYAL-DRAGON-VAULT-VII",
+   "uetr": "17ce31a8-12f9-5f0b-b73c-0e7371b2339e",
+   "targetVault": "ROYAL-DRAGON-VAULT-VII",
+   "currency": "BTC",
+   "role": "cold_btc_store",
+   "upwardPair": "LIQROOT",
+   "amount": "DERIVED-PER-OBLIGATION-MAP - see seedingRequirements",
+   "status": "PROVISIONED - awaiting source evidence + confirmation"
+  },
+  {
+   "legId": "SEED-ROYAL-DRAGON-VAULT-VIII",
+   "uetr": "a5b4ad34-04d1-5fd3-b657-ac6b23fc1231",
+   "targetVault": "ROYAL-DRAGON-VAULT-VIII",
+   "currency": "ETH",
+   "role": "smart_contract_anchor",
+   "upwardPair": "LIQROOT",
+   "amount": "DERIVED-PER-OBLIGATION-MAP - see seedingRequirements",
+   "status": "PROVISIONED - awaiting source evidence + confirmation"
+  },
+  {
+   "legId": "SEED-ROYAL-DRAGON-VAULT-IX",
+   "uetr": "554bba2d-0637-5369-950b-3512d218742b",
+   "targetVault": "ROYAL-DRAGON-VAULT-IX",
+   "currency": "USDT",
+   "role": "stablecoin_rails",
+   "upwardPair": "LIQROOT",
+   "amount": "DERIVED-PER-OBLIGATION-MAP - see seedingRequirements",
+   "status": "PROVISIONED - awaiting source evidence + confirmation"
+  },
+  {
+   "legId": "SEED-ROYAL-DRAGON-VAULT-X",
+   "uetr": "065c555f-a06e-5463-86c2-26b15c94eff2",
+   "targetVault": "ROYAL-DRAGON-VAULT-X",
+   "currency": "USD",
+   "role": "kingdom_escrow",
+   "upwardPair": "LIQROOT",
+   "amount": "DERIVED-PER-OBLIGATION-MAP - see seedingRequirements",
+   "status": "PROVISIONED - awaiting source evidence + confirmation"
+  },
+  {
+   "legId": "SEED-ROYAL-DRAGON-VAULT-XI",
+   "uetr": "4106122a-8ee9-58ea-93af-5dd6419c352e",
+   "targetVault": "ROYAL-DRAGON-VAULT-XI",
+   "currency": "USD",
+   "role": "collateral_wrap",
+   "upwardPair": "LIQROOT",
+   "amount": "DERIVED-PER-OBLIGATION-MAP - see seedingRequirements",
+   "status": "PROVISIONED - awaiting source evidence + confirmation"
+  },
+  {
+   "legId": "SEED-ROYAL-DRAGON-VAULT-XII",
+   "uetr": "44761054-06d2-5853-8d3c-90cc84f1f8d3",
+   "targetVault": "ROYAL-DRAGON-VAULT-XII",
+   "currency": "USD",
+   "role": "por_lick_anchor",
+   "upwardPair": "LIQROOT",
+   "amount": "DERIVED-PER-OBLIGATION-MAP - see seedingRequirements",
+   "status": "PROVISIONED - awaiting source evidence + confirmation"
+  },
+  {
+   "legId": "SEED-ROYAL-DRAGON-VAULT-XIII",
+   "uetr": "ed463910-49fa-5915-9e5d-f07f84870af7",
+   "targetVault": "ROYAL-DRAGON-VAULT-XIII",
+   "currency": "USD",
+   "role": "crown_gated_buffer",
+   "upwardPair": "LIQROOT",
+   "amount": "DERIVED-PER-OBLIGATION-MAP - see seedingRequirements",
+   "status": "PROVISIONED - awaiting source evidence + confirmation"
+  }
+ ],
+ "executionPosture": {
+  "honesty": "vault seeding at these magnitudes is a ledger-instruction layer until bank-side evidence exists. NOTHING in this program asserts real-world balances. Each seed leg requires: (1) upward pair attested, (2) source evidence, (3) owner confirmation phrase, (4) PNR preflight",
+  "gate": "BANK_CONFIRMED evidence per vault before any dependent payment release"
+ }
+}
