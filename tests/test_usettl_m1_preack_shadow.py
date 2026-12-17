@@ -77,6 +77,23 @@ class M1ShadowTests(unittest.TestCase):
         result = evaluate(dict(self.case, dltAsset="PMT"))
         self.assertIn("DLT_ASSET_MUST_BE_PMIR", result["blockers"])
 
+    def test_stale_m1_candidate_not_approved(self):
+        result = evaluate(self.case)
+        self.assertIn("HISTORICAL_NO_CODE_AT_M1_CANDIDATE", result["blockers"])
+
+    def test_november_m1_candidate_is_not_approved_on_zero_supply_history(self):
+        result = evaluate(dict(self.case, contract="0x6Bc64a1d9C066440Bd2dC2e1e0f1A584999651e7"))
+        self.assertNotIn("UNRECOGNIZED_CONTRACT_CANDIDATE", result["blockers"])
+        self.assertIn("HISTORICAL_ZERO_SUPPLY_AT_M1_CANDIDATE", result["blockers"])
+        self.assertEqual(result["status"], "BLOCKED")
+
+    def test_pmir_registration_does_not_confirm_funds(self):
+        record = evaluate(self.case)["pmirRegistryRecord"]
+        self.assertEqual(record["symbol"], "PMIR")
+        self.assertEqual(record["recordedMaxSupplyTokens"], "10000000000")
+        self.assertEqual(record["decimals"], 18)
+        self.assertFalse(record["liveVerified"])
+
     def test_currency_mismatch(self):
         with self.assertRaises(ValueError):
             evaluate(dict(self.case, currency="USD"))
