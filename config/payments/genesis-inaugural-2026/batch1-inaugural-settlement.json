@@ -477,6 +477,65 @@
    "rail": "INTERNAL-TRANSFER",
    "valueDate": "IMMEDIATE per owner directive",
    "provenanceBinding": "d067b8dfcdcb612f59ae4de7f33e56bcadcc37751c7c3ccc909d0485b06f02c8"
+  },
+  {
+   "legId": "INAU-INV-AZTEK-HUI-3M",
+   "uetr": "4b951e5e-c37f-538f-8a51-369c11680e77",
+   "purpose": "Debit Note KORE_COLL/AHUI_AZTEKZ/DN.1/PF14122026 - professional charges (management consultancy + business development), partial payment invoice",
+   "evidence": "DN-1. PF.14122026. AHui_AztekZ + BryanM_Kore Collective. Copy.pdf (invoice dated 2026-12-14)",
+   "debtor": {
+    "entity": "Kore Collective (Pty) Ltd"
+   },
+   "creditor": {
+    "entity": "Anshuman Hui",
+    "bank": "Axis Bank Limited",
+    "bic": "AXISINBBA43",
+    "accountNumber": "920020057331550",
+    "accountType": "CA - Business Advantage",
+    "address": "Pune 411021, Maharashtra, India"
+   },
+   "intermediary": {
+    "EUR": {
+     "bank": "J.P. Morgan Chase Frankfurt",
+     "bic": "CHASDEFX",
+     "account": "6231605392"
+    },
+    "USD": {
+     "bank": "Citibank NY",
+     "bic": "CITIUS33",
+     "account": "36245544"
+    }
+   },
+   "amount": 3000000,
+   "currency": "EUR",
+   "amountStatus": "OWNER-DIRECTED-URGENT-2026-12-17",
+   "rail": "SWIFT_MT103",
+   "verificationFlags": [
+    "invoice addressed to Kore Collective but payable to individual personal account - standard for consultancy but noted",
+    "partial payment allowed per invoice terms",
+    "beneficiary KYC evidence not yet in platform"
+   ],
+   "disbursementPosture": "PROVISIONED-URGENT - first in queue once EUR hydration + gates clear",
+   "provenanceBinding": "d067b8dfcdcb612f59ae4de7f33e56bcadcc37751c7c3ccc909d0485b06f02c8"
+  },
+  {
+   "legId": "INAU-INV-MICHAEL-DRUR-RAIFFEISEN",
+   "uetr": "c47d0412-f696-5d58-9352-ab7760bba980",
+   "purpose": "Michael Drur at Raiffeisen Bank - owner-directed payment, urgent",
+   "debtor": {
+    "entity": "Kore Collective (Pty) Ltd"
+   },
+   "creditor": {
+    "entity": "Michael Drur",
+    "bank": "Raiffeisen Bank",
+    "bic": "PENDING - Raiffeisen entities exist in AT/CH/CZ/RO and others; confirm which",
+    "accountNumber": "PENDING_BANK_CONFIRMATION"
+   },
+   "amount": "OWNER-INPUT-REQUIRED",
+   "currency": "EUR",
+   "amountStatus": "OWNER-DIRECTED-URGENT-2026-12-17 - BLOCKED: no amount and no account coordinates exist anywhere for this beneficiary",
+   "disbursementPosture": "PROVISIONED-URGENT - cannot value until owner supplies amount; cannot disburse until coordinates confirmed",
+   "provenanceBinding": "d067b8dfcdcb612f59ae4de7f33e56bcadcc37751c7c3ccc909d0485b06f02c8"
   }
  ],
  "notes": [
@@ -520,5 +579,77 @@
   "amountStatus": "BLOCKED-ON-INPUT - payroll manifest carries identity records only (306 employees), no salary amounts anywhere in the platform; the payroll schedule (per-employee monthly amounts) is required before any figure can be provisioned",
   "posture": "PROVISIONED-NOT-DISBURSED per owner directive - no salary leg may disburse to unconfirmed coordinates",
   "manifestRef": "config/sovereign/payroll-employee-treaty-manifest.json"
+ },
+ "aceTeamInvoices": {
+  "evidence": "26.12.01 INVOICE OVERVIEW ACE TEAM.numbers-INVOICE OVERVIEW.pdf (payable invoices overview dated 01.12.2026) + 26.08.31 OUTSTANDING INVOICES OVERVIEW ACE TEAM.pdf",
+  "allocationContext": "ALLOC-002 ACE Global EUR 3T confirmed intentional for power construction/energy/crisis-hub projects (register v1.11)",
+  "beneficiaries": [
+   {
+    "name": "Erwin Mulder",
+    "bank": "Rabobank",
+    "iban": "NL39RABO0340523867",
+    "bic": "RABONL2U",
+    "totalEur": 4233840.0,
+    "uetr": "8c19f3fb-2cf0-5494-8aff-3c6a1d664d95",
+    "status": "OWNER-DIRECTED-URGENT-2026-12-17"
+   },
+   {
+    "name": "Jan Willem de Boer",
+    "bank": "Rabobank",
+    "iban": "NL27RABO0353021660",
+    "bic": "RABONL2U",
+    "totalEur": 2021416.2,
+    "uetr": "aa528f69-df77-5bb6-a368-612363af6377",
+    "status": "OWNER-DIRECTED-URGENT-2026-12-17"
+   },
+   {
+    "name": "Monique Mulder",
+    "bank": "Rabobank",
+    "iban": "NL28RABO0145541649",
+    "bic": "RABONL2U",
+    "totalEur": 1958530.0,
+    "uetr": "82233a1e-6f76-5f4d-b0cf-ff8f33103242",
+    "status": "OWNER-DIRECTED-URGENT-2026-12-17"
+   },
+   {
+    "name": "Suzanne Juliet Felix",
+    "bank": "Rabobank",
+    "iban": "NL05RABO0383162963",
+    "bic": "RABONL2U",
+    "totalEur": 1887270.0,
+    "uetr": "78f8874a-5f09-5dfa-a4e6-4619344a8a13",
+    "status": "OWNER-DIRECTED-URGENT-2026-12-17"
+   },
+   {
+    "name": "Frans M.J. van Rijn",
+    "bank": "Revolut",
+    "iban": "NL70REVO0496692194",
+    "bic": "REVONL22",
+    "totalEur": 1947506.75,
+    "uetr": "8cbd5692-ecb7-5a82-892e-428cff9933e5",
+    "status": "OWNER-DIRECTED-URGENT-2026-12-17"
+   },
+   {
+    "name": "Lois van den Bedem",
+    "bank": "Revolut",
+    "iban": "LT543250007492018749",
+    "bic": "REVOLT21",
+    "totalEur": 964168.0,
+    "uetr": "679e0d72-1402-55de-aa75-3b1511c52b20",
+    "status": "OWNER-DIRECTED-URGENT-2026-12-17"
+   },
+   {
+    "name": "Willem Jan Scheele",
+    "bank": "Rabobank",
+    "iban": "PENDING - truncated in source PDF",
+    "bic": "RABONL2U",
+    "totalEur": null,
+    "uetr": "0b0be38b-51a1-5b96-8e37-0911b0a8ec6e",
+    "status": "AMOUNT-TRUNCATED-IN-SOURCE - need full overview for Scheele + any further rows"
+   }
+  ],
+  "knownTotal": 13012730.95,
+  "note": "amounts are per-beneficiary totals across 5 invoice rows each (Apr/Jun/Jul/Aug/Nov 2026). PDF extraction truncated row 7 - re-read or supply the numbers file for exactness",
+  "disbursementPosture": "PROVISIONED-URGENT per owner directive"
  }
 }
