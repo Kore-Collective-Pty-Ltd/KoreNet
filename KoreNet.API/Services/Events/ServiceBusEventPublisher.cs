@@ -26,7 +26,7 @@ namespace KoreNet.API.Messaging
         };
 
         /// <summary>
-        /// Topics that exist only on the SIGNAL namespace (korenet-servicebus — the client built from
+        /// Topics that exist only on the SIGNAL namespace (korenet-servicebus-premium — the client built from
         /// <c>Events:ServiceBus:*</c>) and are published to the topic of the same name with NO bond
         /// fallback. <c>rail-events</c> carries bank-bound instructions to the per-bank
         /// <c>&lt;bank&gt;-ledger-sync</c> subscriptions read by the bank agents.

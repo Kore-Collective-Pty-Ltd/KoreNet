@@ -45,7 +45,7 @@ data:
   DR_PG_MIN_POOL: "1"
   DR_PG_MAX_POOL: "5"
   DR_TELEMETRY_ENABLED: "true"
-  SERVICE_BUS_NAMESPACE_FQDN: "korenet-servicebus.servicebus.windows.net"
+  SERVICE_BUS_NAMESPACE_FQDN: "korenet-servicebus-premium.servicebus.windows.net"
   HEALTH_PORT: "8080"
 ---
 apiVersion: secrets-store.csi.x-k8s.io/v1
@@ -243,7 +243,7 @@ spec:
             - name: DR_API_BASE_URL
               value: "http://omega20-dr-intelligence.default.svc.cluster.local"
             - name: SERVICE_BUS_NAMESPACE_FQDN
-              value: "korenet-servicebus.servicebus.windows.net"
+              value: "korenet-servicebus-premium.servicebus.windows.net"
             - name: HEALTH_PORT
               value: "8080"
           envFrom:

@@ -33,7 +33,7 @@ data:
   DELIVERY_MAX_TRANSIT_HOURS: "72"
   DELIVERY_TRANSIT_WARN_RATIO: "0.80"
   DELIVERY_MAX_SNAPSHOT_AGE_MINUTES: "60"
-  SERVICE_BUS_NAMESPACE_FQDN: "korenet-servicebus.servicebus.windows.net"
+  SERVICE_BUS_NAMESPACE_FQDN: "korenet-servicebus-premium.servicebus.windows.net"
   HEALTH_PORT: "8080"
 ---
 apiVersion: secrets-store.csi.x-k8s.io/v1
@@ -229,7 +229,7 @@ spec:
             - name: DELIVERY_API_BASE_URL
               value: "http://omega40-delivery-intelligence.default.svc.cluster.local"
             - name: SERVICE_BUS_NAMESPACE_FQDN
-              value: "korenet-servicebus.servicebus.windows.net"
+              value: "korenet-servicebus-premium.servicebus.windows.net"
             - name: HEALTH_PORT
               value: "8080"
           envFrom:
