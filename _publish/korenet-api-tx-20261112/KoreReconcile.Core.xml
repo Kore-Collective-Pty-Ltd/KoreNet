@@ -1,0 +1,160 @@
+<?xml version="1.0"?>
+<doc>
+    <assembly>
+        <name>KoreReconcile.Core</name>
+    </assembly>
+    <members>
+        <member name="T:KoreReconcile.Core.Domain.ReconcileStates">
+            <summary>
+            Canonical reconciliation states for the UETR/Nostro reconciliation state machine.
+            Implements strict finite state machine with deterministic transitions.
+            </summary>
+        </member>
+        <member name="T:KoreReconcile.Core.Domain.ReconcileEvents">
+            <summary>
+            Canonical events that trigger state transitions in the reconciliation state machine.
+            </summary>
+        </member>
+        <member name="T:KoreReconcile.Core.Domain.IncidentCategories">
+            <summary>
+            Incident categories for escalation classification.
+            </summary>
+        </member>
+        <member name="T:KoreReconcile.Core.Domain.IncidentCategory">
+            <summary>
+            Incident category enum for escalation classification.
+            </summary>
+        </member>
+        <member name="T:KoreReconcile.Core.Domain.IncidentSeverity">
+            <summary>
+            Incident severity levels for escalation prioritization.
+            </summary>
+        </member>
+        <member name="T:KoreReconcile.Core.Domain.IncidentStatus">
+            <summary>
+            Incident status for tracking escalation lifecycle.
+            </summary>
+        </member>
+        <member name="T:KoreReconcile.Core.Domain.EscalationTarget">
+            <summary>
+            Escalation target types.
+            </summary>
+        </member>
+        <member name="T:KoreReconcile.Core.Domain.EvidenceTypes">
+            <summary>
+            Evidence types for transaction tracking.
+            </summary>
+        </member>
+        <member name="T:KoreReconcile.Core.Domain.LegType">
+            <summary>
+            Leg types for multi-leg transaction tracking.
+            </summary>
+        </member>
+        <member name="T:KoreReconcile.Core.Domain.LegStatus">
+            <summary>
+            Leg status for tracking individual leg progression.
+            </summary>
+        </member>
+        <member name="T:KoreReconcile.Core.Models.IEscalationInstructionGenerator">
+            <summary>
+            Deterministic escalation instruction payload generator.
+            Produces structured instruction payloads for incidents requiring manual intervention.
+            </summary>
+        </member>
+        <member name="T:KoreReconcile.Core.Models.SlaConfiguration">
+            <summary>
+            SLA configuration for reconciliation timeouts by corridor/bank.
+            Configurable defaults with corridor-specific overrides.
+            </summary>
+        </member>
+        <member name="P:KoreReconcile.Core.Models.SlaConfiguration.AckToDebitTimeout">
+            <summary>
+            Time allowed from ACK to Debit confirmation (default: 2 hours)
+            </summary>
+        </member>
+        <member name="P:KoreReconcile.Core.Models.SlaConfiguration.DebitToInboundTimeout">
+            <summary>
+            Time allowed from Debit to Inbound visibility (default: 6 hours)
+            </summary>
+        </member>
+        <member name="P:KoreReconcile.Core.Models.SlaConfiguration.InboundToCreditTimeout">
+            <summary>
+            Time allowed from Inbound to Credit posting (default: 2 hours)
+            </summary>
+        </member>
+        <member name="P:KoreReconcile.Core.Models.SlaConfiguration.TotalMaxTimeout">
+            <summary>
+            Maximum total time for end-to-end settlement (default: 24 hours)
+            </summary>
+        </member>
+        <member name="P:KoreReconcile.Core.Models.SlaConfiguration.HighSeverityEscalationTimeout">
+            <summary>
+            Time before high-severity escalation is triggered (default: 24 hours)
+            </summary>
+        </member>
+        <member name="P:KoreReconcile.Core.Models.SlaConfiguration.PollingInterval">
+            <summary>
+            Polling interval for active transactions (default: 5 minutes)
+            </summary>
+        </member>
+        <member name="P:KoreReconcile.Core.Models.SlaConfiguration.IsEnabled">
+            <summary>
+            Whether this corridor is enabled for reconciliation
+            </summary>
+        </member>
+        <member name="P:KoreReconcile.Core.Models.SlaConfiguration.Priority">
+            <summary>
+            Priority level for this corridor (higher = more important)
+            </summary>
+        </member>
+        <member name="P:KoreReconcile.Core.Models.SlaConfiguration.BusinessHoursStart">
+            <summary>
+            Business hours start (UTC) for SLA calculation
+            </summary>
+        </member>
+        <member name="P:KoreReconcile.Core.Models.SlaConfiguration.BusinessHoursEnd">
+            <summary>
+            Business hours end (UTC) for SLA calculation
+            </summary>
+        </member>
+        <member name="P:KoreReconcile.Core.Models.SlaConfiguration.ExcludeWeekends">
+            <summary>
+            Whether to exclude weekends from SLA calculation
+            </summary>
+        </member>
+        <member name="P:KoreReconcile.Core.Models.SlaConfiguration.HolidayDates">
+            <summary>
+            Holiday dates to exclude from SLA calculation
+            </summary>
+        </member>
+        <member name="T:KoreReconcile.Core.Models.SlaDeadlineCalculator">
+            <summary>
+            SLA deadline calculator for transaction monitoring.
+            </summary>
+        </member>
+        <member name="T:KoreReconcile.Core.StateMachine.IReconcileStateMachine">
+            <summary>
+            Reconciliation state machine engine with deterministic transitions.
+            Implements strict state transitions with evidence tracking and SLA enforcement.
+            </summary>
+        </member>
+        <member name="T:KoreReconcile.Core.Validation.IDuplicateGuard">
+            <summary>
+            Duplicate guard for transaction idempotency.
+            Idempotency key: (UETR) + (Amount) + (Currency) + (ValueDate) + (BeneficiaryKey)
+            </summary>
+        </member>
+        <member name="F:KoreReconcile.Core.Validation.SnapshotReconciliation.MaxCandidateVisits">
+            <summary>
+            Fixed engineering work bound per comparison, not caller-configurable policy.
+            Counts every candidate visited, including consumed records; exhaustion throws without a partial result.
+            </summary>
+        </member>
+        <member name="T:KoreReconcile.Core.Validation.IUetrValidator">
+            <summary>
+            UETR (Unique End-to-End Transaction Reference) validator and normalizer.
+            Validates UUID format (36 chars: 8-4-4-4-12) and normalizes to lowercase.
+            </summary>
+        </member>
+    </members>
+</doc>

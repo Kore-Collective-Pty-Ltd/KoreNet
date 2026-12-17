@@ -1,0 +1,30 @@
+SOUTH AFRICAN EFT MESSAGE
+================================================================================
+Message Type: PAYMENT
+Transaction Reference: EFT-20260106-C662
+KoreID: KORE-TXN-572074C1-26010619
+UETR: BD35CA4C-8BA9-4AC8-AF50-C4205EF06FA7
+
+ORIGINATOR DETAILS:
+Bank: First National Bank
+Branch Code: 250655
+Account Name: FNB Treasury Account
+SWIFT: FIABORJJ
+
+BENEFICIARY DETAILS:
+Bank: First National Bank
+Branch Code: 250655
+Account Number: 62143100001
+Account Name: BW Maiden
+Account Type: Cheque Account
+
+PAYMENT DETAILS:
+Amount: ZAR 1,000,000.00
+Reference: FNB Treasury Transfer
+Purpose: Payment to BW Maiden
+
+SETTLEMENT:
+Settlement Type: T+0 Flash Settlement
+EFT Confirmation: EFT176772923380A910
+Status: COMPLETED
+================================================================================

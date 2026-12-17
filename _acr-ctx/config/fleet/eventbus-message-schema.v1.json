@@ -1,0 +1,310 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schema.korenet.cloud/fleet/eventbus-message.v1.json",
+  "title": "KoreNet EventBus Message Envelope",
+  "description": "Canonical, versioned contract for every message exchanged over the KoreNet EventBus (Azure Service Bus topics) between Copilot/agents, the KoreNet API, the fleet, Microsoft Teams, and any other producer or consumer. This schema is descriptive of the shapes already emitted in production (KoreNet.API EventsController, infra/mcp-watchdog/servers/eventbus-mcp.js + graph-mcp.js, KoreNet.API Services/Fleet/FleetHeartbeatEnvelope) and additive where doctrine (AGENTS.md) requires schemaVersion / eventType / causationId. NEVER carries payment or settlement execution instructions — the EventBus is audit/alert/observability only; state changes go through the runbook confirmation gate.",
+
+  "type": "object",
+  "required": ["schemaVersion", "eventType", "correlationId", "severity", "source", "timestamp", "topic"],
+
+  "properties": {
+    "schemaVersion": {
+      "type": "integer",
+      "const": 1,
+      "description": "Envelope contract version. Bump only on a breaking change; add fields backward-compatibly within v1."
+    },
+    "eventType": {
+      "type": "string",
+      "pattern": "^[a-z0-9]+(?:[.-][a-z0-9]+)*$",
+      "minLength": 3,
+      "maxLength": 128,
+      "description": "Dotted lowercase discriminator, e.g. 'error.raised', 'agent.heartbeat', 'teams.alert', 'audit.recorded', 'runbook.execution.rejected', 'domain.event'. Consumers route on this."
+    },
+    "correlationId": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 64,
+      "description": "End-to-end trace id, propagated across every hop (HTTP header X-Correlation-Id, MCP tool arg, Service Bus property). A UUID is preferred; short uppercase 12-char ids are accepted for backward compatibility with eventbus-mcp."
+    },
+    "causationId": {
+      "type": ["string", "null"],
+      "maxLength": 64,
+      "description": "The correlationId of the event that directly caused this one. Null for root/originating events. Enables causal chains without breaking correlation grouping."
+    },
+    "severity": {
+      "type": "string",
+      "enum": ["CRITICAL", "HIGH", "MEDIUM", "LOW", "INFO"],
+      "description": "Operational severity. CRITICAL/HIGH → page + Teams alert; MEDIUM/LOW → log/audit; INFO → informational (heartbeats, lifecycle)."
+    },
+    "source": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128,
+      "description": "Emitting component identity, e.g. 'mcp-eventbus', 'mcp-graph', 'korenet-api', 'runbook-executor', or an agent id like 'sovereign-cloud'. Used for provenance and RBAC attribution."
+    },
+    "timestamp": {
+      "type": "string",
+      "format": "date-time",
+      "description": "ISO-8601 UTC instant the event was created by the producer (not the broker enqueue time). Field alias 'timestampUtc' is accepted on ingest for backward compatibility."
+    },
+    "topic": {
+      "type": "string",
+      "enum": [
+        "quest-decision-log",
+        "quest-campaign-events",
+        "korenet-payment-errors",
+        "korenet-settlement-errors",
+        "korenet-compliance-errors",
+        "korenet-infrastructure-errors",
+        "korenet-vault-errors",
+        "sentinel-events",
+        "korenet-graph-events",
+        "korenet-github-events",
+        "institution-bpm-events",
+        "korenet-registry-events",
+        "vault-events",
+        "royal-vault-events",
+        "corporate-vault-events",
+        "sovereign-vault-events",
+        "control-plane-events",
+        "ledger-events",
+        "ull-events",
+        "settlement-events",
+        "global-infinity-mesh-events",
+        "infinity-vortex-events",
+        "global-mesh-events",
+        "quantum-satellite-mesh-events",
+        "korenet-infrastructure-events",
+        "toggle-events",
+        "corridor-events",
+        "connector-events",
+        "nostro-events",
+        "agent-fleet-events",
+        "operations-events",
+        "korenet-ops-events",
+        "royal.treasury.settled",
+        "sovereign.operation.executed",
+        "sovereign.genesis.complete",
+        "omega777-mesh-events",
+        "grpc-events"
+      ],
+      "description": "Target Service Bus topic. The API derives the error topic from errorCode via ResolveErrorTopic; producers should still set the intended topic explicitly."
+    },
+    "tenantId": {
+      "type": ["string", "null"],
+      "maxLength": 128,
+      "description": "Multi-tenant boundary id. Required for tenant-scoped events; null/absent means platform-scope. Consumers MUST NOT cross tenant boundaries."
+    },
+    "data": {
+      "type": "object",
+      "description": "Type-specific payload. Its required shape depends on eventType (see the per-type $defs below). Never include secrets, PII, or full PAN/account numbers.",
+      "additionalProperties": true
+    },
+    "context": {
+      "type": ["object", "null"],
+      "description": "Free-form, non-authoritative diagnostic context (request path, node, k8s namespace, etc.). Safe to omit. Must not carry secrets or PII.",
+      "additionalProperties": true
+    },
+    "lick": {
+      "$ref": "#/$defs/lickSignature"
+    }
+  },
+
+  "additionalProperties": false,
+
+  "allOf": [
+    {
+      "if": { "properties": { "eventType": { "const": "error.raised" } } },
+      "then": { "required": ["data"], "properties": { "data": { "$ref": "#/$defs/errorData" } } }
+    },
+    {
+      "if": { "properties": { "eventType": { "const": "agent.heartbeat" } } },
+      "then": {
+        "required": ["data"],
+        "properties": {
+          "topic": { "const": "sentinel-events" },
+          "data": { "$ref": "#/$defs/heartbeatData" }
+        }
+      }
+    },
+    {
+      "if": { "properties": { "eventType": { "const": "teams.alert" } } },
+      "then": { "required": ["data"], "properties": { "data": { "$ref": "#/$defs/teamsAlertData" } } }
+    },
+    {
+      "if": { "properties": { "eventType": { "const": "audit.recorded" } } },
+      "then": { "required": ["data"], "properties": { "data": { "$ref": "#/$defs/auditData" } } }
+    },
+    {
+      "if": { "properties": { "eventType": { "const": "runbook.execution.rejected" } } },
+      "then": { "required": ["data"], "properties": { "data": { "$ref": "#/$defs/runbookGateData" } } }
+    }
+  ],
+
+  "$defs": {
+    "lickSignature": {
+      "type": ["object", "null"],
+      "description": "Optional per-agent LICK HMAC-SHA256 signature proving envelope integrity/origin. Keys derive from Key Vault; NEVER inline the key. Verified on inbound where the topic requires signing.",
+      "required": ["signature", "timestamp", "nonce"],
+      "additionalProperties": false,
+      "properties": {
+        "signature": { "type": "string", "description": "Hex/Base64 HMAC-SHA256 over the canonical envelope (X-Kore-LICK-Signature)." },
+        "timestamp": { "type": "string", "format": "date-time", "description": "Signing time (X-Kore-LICK-Timestamp); anti-replay window enforced by verifier." },
+        "nonce": { "type": "string", "minLength": 8, "maxLength": 128, "description": "Unique anti-replay nonce (X-Kore-LICK-Nonce)." }
+      }
+    },
+
+    "errorData": {
+      "type": "object",
+      "description": "Payload for error.raised — matches KoreNet.API EventsController /events/error envelope.error and eventbus-mcp.js.",
+      "required": ["code", "message", "category"],
+      "additionalProperties": true,
+      "properties": {
+        "code": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "description": "Stable machine error code, e.g. 'RUNBOOK_CONFIRMATION_MISMATCH', 'FANOUT_DELIVERY_FAILED', 'AUTH_401'. The API maps code → topic via ResolveErrorTopic."
+        },
+        "message": {
+          "type": "string",
+          "maxLength": 2000,
+          "description": "Human-readable error message. No secrets, no PII, no raw stack frames containing credentials."
+        },
+        "category": {
+          "type": "string",
+          "enum": ["payment", "settlement", "compliance", "infrastructure", "vault", "auth", "unknown"],
+          "description": "Error family. Drives topic routing: payment→korenet-payment-errors, settlement→korenet-settlement-errors, compliance→korenet-compliance-errors, infrastructure→korenet-infrastructure-errors, vault|auth→korenet-vault-errors."
+        },
+        "retryable": { "type": "boolean", "description": "Whether the consumer should retry (abandon) vs dead-letter." }
+      }
+    },
+
+    "heartbeatData": {
+      "type": "object",
+      "description": "Payload for agent.heartbeat — matches KoreNet.API Services/Fleet/FleetHeartbeatEnvelope (subject agent.heartbeat on sentinel-events).",
+      "required": ["agentId"],
+      "additionalProperties": true,
+      "properties": {
+        "agentId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "description": "Fleet agent id as registered in the fleet registry (e.g. 'admiral-togo', 'sentinel'). Heartbeats for unknown agents are dead-lettered (agent-not-in-registry)."
+        },
+        "errorCount": { "type": "integer", "minimum": 0, "default": 0, "description": "Errors observed by this agent since last heartbeat." },
+        "currentLoad": { "type": "number", "minimum": 0, "maximum": 1, "default": 0, "description": "Normalized load 0..1 for load-aware routing." },
+        "eventsProcessed": { "type": ["integer", "null"], "minimum": 0, "description": "Cumulative events processed (optional)." },
+        "reportedAt": { "type": ["string", "null"], "format": "date-time", "description": "Agent-local report time; heartbeats older than MaxHeartbeatAgeSeconds are dead-lettered (heartbeat-too-old)." }
+      }
+    },
+
+    "teamsAlertData": {
+      "type": "object",
+      "description": "Payload for teams.alert — matches infra/mcp-watchdog/servers/graph-mcp.js msgraph.postTeamsMessage adaptive-card inputs.",
+      "required": ["channel", "title", "body"],
+      "additionalProperties": true,
+      "properties": {
+        "channel": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Teams channel id ('19:...@thread...') or a configured channel alias; falls back to TEAMS_CHANNEL_ID."
+        },
+        "title": { "type": "string", "minLength": 1, "maxLength": 250, "description": "Alert title / adaptive-card heading." },
+        "body": { "type": "string", "minLength": 1, "maxLength": 4000, "description": "Alert body text (rendered into the adaptive card)." },
+        "facts": {
+          "type": "array",
+          "description": "Optional key/value facts rendered as an adaptive-card FactSet.",
+          "items": {
+            "type": "object",
+            "required": ["title", "value"],
+            "additionalProperties": false,
+            "properties": {
+              "title": { "type": "string", "maxLength": 120 },
+              "value": { "type": "string", "maxLength": 500 }
+            }
+          }
+        }
+      }
+    },
+
+    "auditData": {
+      "type": "object",
+      "description": "Payload for audit.recorded — immutable audit-trail entries (The Scribe, runbook executor, compliance).",
+      "required": ["action", "actor", "outcome"],
+      "additionalProperties": true,
+      "properties": {
+        "action": { "type": "string", "minLength": 1, "maxLength": 128, "description": "What happened, e.g. 'runbook.executed', 'subscription.created'." },
+        "actor": { "type": "string", "minLength": 1, "maxLength": 128, "description": "Who/what performed it (agent id, user principal, or system identity)." },
+        "outcome": { "type": "string", "enum": ["success", "failure", "rejected"], "description": "Result of the audited action." },
+        "resource": { "type": ["string", "null"], "maxLength": 256, "description": "Affected resource id (runbookId, subscriptionId, etc.)." }
+      }
+    },
+
+    "runbookGateData": {
+      "type": "object",
+      "description": "Payload for runbook.execution.rejected — emitted by runbook-executor when the confirmation gate or PNR preflight closes (fail-closed).",
+      "required": ["runbookId", "reason"],
+      "additionalProperties": true,
+      "properties": {
+        "runbookId": { "type": "string", "minLength": 1, "maxLength": 128, "description": "The runbook that was refused, e.g. 'RB-SETTLEMENT-RETRY-001'." },
+        "reason": {
+          "type": "string",
+          "enum": [
+            "confirmation-phrase-mismatch",
+            "pnr-not-armed",
+            "kill-switch-armed",
+            "pnr-preflight-unreachable",
+            "pnr-preflight-unconfigured",
+            "unauthorized"
+          ],
+          "description": "Why execution was refused. Maps to the fail-closed gate conditions in AGENTS.md."
+        },
+        "detail": { "type": ["string", "null"], "maxLength": 1000, "description": "Human-readable elaboration (never a secret)." }
+      }
+    }
+  },
+
+  "examples": [
+    {
+      "schemaVersion": 1,
+      "eventType": "error.raised",
+      "correlationId": "7f3a2c1e-9b4d-4e2a-8c1f-3d5e6a7b8c90",
+      "causationId": null,
+      "severity": "HIGH",
+      "source": "mcp-eventbus",
+      "timestamp": "2026-07-22T08:02:38.545Z",
+      "topic": "korenet-infrastructure-errors",
+      "data": { "code": "AUTH_401", "message": "EventBus publish unauthorized", "category": "infrastructure", "retryable": false }
+    },
+    {
+      "schemaVersion": 1,
+      "eventType": "agent.heartbeat",
+      "correlationId": "4f9c2c8e-1f2d-4a7b-9e9c-2a3b4c5d6e7f",
+      "severity": "INFO",
+      "source": "sentinel",
+      "timestamp": "2026-07-22T08:03:00.000Z",
+      "topic": "sentinel-events",
+      "data": { "agentId": "sentinel", "errorCount": 0, "currentLoad": 0.12, "eventsProcessed": 4021, "reportedAt": "2026-07-22T08:02:59.900Z" }
+    },
+    {
+      "schemaVersion": 1,
+      "eventType": "teams.alert",
+      "correlationId": "a1b2c3d4-e5f6-4711-8899-aabbccddeeff",
+      "causationId": "7f3a2c1e-9b4d-4e2a-8c1f-3d5e6a7b8c90",
+      "severity": "CRITICAL",
+      "source": "mcp-graph",
+      "timestamp": "2026-07-22T08:04:00.000Z",
+      "topic": "korenet-graph-events",
+      "data": {
+        "channel": "19:abcd1234@thread.tacv2",
+        "title": "EventBus auth failure",
+        "body": "korenet-infrastructure-errors received an AUTH_401 from mcp-eventbus.",
+        "facts": [
+          { "title": "Severity", "value": "HIGH" },
+          { "title": "CorrelationId", "value": "7f3a2c1e-9b4d-4e2a-8c1f-3d5e6a7b8c90" }
+        ]
+      }
+    }
+  ]
+}

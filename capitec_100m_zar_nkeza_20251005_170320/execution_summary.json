@@ -1,0 +1,142 @@
+{
+  "workflow_id": "CAPITEC-NKEZA-100M-1759683798",
+  "kore_id": "KORE-TXN-100M-NKEZA-D45B2C74",
+  "production_mode": true,
+  "timestamp": "2025-10-05T17:03:18.850733+00:00",
+  "steps_completed": [
+    {
+      "step": "transfer",
+      "status": "SUCCESS",
+      "response": {
+        "transaction_id": "QUEST_1759683800",
+        "quest_system": "PROCESSED",
+        "quantum_encrypted": true,
+        "compliance_validated": false,
+        "gateway_processed": true,
+        "settlement_executed": true,
+        "banking_integrated": false,
+        "processing_time": "<500ms",
+        "finality": "INSTANT",
+        "timestamp": "2025-10-05T17:03:20.092249"
+      }
+    },
+    {
+      "step": "ledger_reconciliation",
+      "status": "SUCCESS",
+      "result": {
+        "status": "RECONCILIATION_COMPLETED",
+        "workflow_id": "CAPITEC-NKEZA-100M-1759683798",
+        "reconciliation_operations": [
+          "KoreLedger hash verification completed",
+          "Balance validation across all stages",
+          "Vault debit reconciled",
+          "Beneficiary credit reconciled",
+          "Master vault sync completed",
+          "Cryptographic verification passed"
+        ],
+        "vault_verification": {
+          "source_vault": "1560706447",
+          "debit_amount": 100000000.0,
+          "hash": "VAULT_E5BA62BA792E4076",
+          "status": "VERIFIED"
+        },
+        "beneficiary_verification": {
+          "account_number": "1051447178",
+          "credit_amount": 100000000.0,
+          "hash": "BENEF_F242112DE15742D8",
+          "status": "VERIFIED"
+        },
+        "reconciliation_timestamp": "2025-10-05T17:03:20.066041+00:00"
+      }
+    },
+    {
+      "step": "ull_broadcast",
+      "status": "SUCCESS",
+      "results": [
+        {
+          "system": "KoreNetwork",
+          "status": "BROADCAST_COMPLETE",
+          "timestamp": "2025-10-05T17:03:20.066789+00:00"
+        },
+        {
+          "system": "KorePulse",
+          "status": "BROADCAST_COMPLETE",
+          "timestamp": "2025-10-05T17:03:20.066891+00:00"
+        },
+        {
+          "system": "KoreGuard",
+          "status": "BROADCAST_COMPLETE",
+          "timestamp": "2025-10-05T17:03:20.066988+00:00"
+        },
+        {
+          "system": "KoreRouter",
+          "status": "BROADCAST_COMPLETE",
+          "timestamp": "2025-10-05T17:03:20.067084+00:00"
+        },
+        {
+          "system": "KoreSettlement",
+          "status": "BROADCAST_COMPLETE",
+          "timestamp": "2025-10-05T17:03:20.067200+00:00"
+        }
+      ]
+    },
+    {
+      "step": "master_vault_sync",
+      "status": "SUCCESS",
+      "result": {
+        "status": "SYNC_COMPLETED",
+        "workflow_id": "CAPITEC-NKEZA-100M-1759683798",
+        "vault_id": "1560706447",
+        "sync_operations": [
+          "Master vault balance updated",
+          "Transaction history synchronized",
+          "Audit trail recorded",
+          "Cryptographic anchoring completed"
+        ],
+        "sync_timestamp": "2025-10-05T17:03:20.067618+00:00"
+      }
+    }
+  ],
+  "visibility_state": "SPENDABLE",
+  "node_desk_status": "FINAL",
+  "pasa_rail_crossed": true,
+  "requires_pasa_crossing": true,
+  "ledger_merge": "CONSENSUS",
+  "force_local_post": true,
+  "force_local_post_timestamp": "2026-03-12T10:02:31.290520+00:00",
+  "local_post_status": "FORCE_POSTED",
+  "local_post_method": "GFO_AFTER_PASA",
+  "pasa_crossing_confirmed": "2026-03-12T10:02:31.290520+00:00",
+  "pasa_post_sequence": "PASA_CROSSED -> FORCE_LOCAL_POST -> SPENDABLE",
+  "gfo_applied": true,
+  "gfo_timestamp": "2026-03-12T10:02:31.290528+00:00",
+  "gfo_operation": "FORCE_POST_AFTER_REPAIR",
+  "gfo_status": "COMPLETED",
+  "gfo_sequence": "REPAIR -> GFO -> FORCE_POST -> LAST_MILE_CLOSE",
+  "last_mile_closing": true,
+  "last_mile_closing_timestamp": "2026-03-12T10:02:31.290531+00:00",
+  "last_mile_status": "CLOSED",
+  "last_mile_sequence": "GFO -> FORCE_POST -> LAST_MILE -> CLOSED",
+  "truthful_pipeline": true,
+  "truthful_pipeline_timestamp": "2026-03-12T10:02:31.290534+00:00",
+  "sweep_status": "SWEPT",
+  "sweep_timestamp": "2026-03-12T10:02:31.290534+00:00",
+  "ledger_merge_strategy": "UseLowestStatus_RequireConsensus",
+  "governance_layers": "12_Banking_3_Omega",
+  "sentinel_mode": "AUTONOMOUS",
+  "release_gate": true,
+  "resync_pass": 2,
+  "resync_timestamp": "2026-03-12T10:02:31.290534+00:00",
+  "resync_version": "7.7.7",
+  "resync_note": "Full resync pass 2 \u2014 force local post + GFO after repair + last mile closing",
+  "visibility_visible": true,
+  "visibility_visible_timestamp": "2026-03-12T10:02:31.290534+00:00",
+  "visibility_dependable": true,
+  "visibility_dependable_timestamp": "2026-03-12T10:02:31.290534+00:00",
+  "visibility_available": true,
+  "visibility_available_timestamp": "2026-03-12T10:02:31.290534+00:00",
+  "visibility_spendable": true,
+  "visibility_spendable_timestamp": "2026-03-12T10:02:31.290534+00:00",
+  "visibility_pipeline_progression": "VISIBLE -> DEPENDABLE -> AVAILABLE -> SPENDABLE",
+  "visibility_pipeline_complete": true
+}

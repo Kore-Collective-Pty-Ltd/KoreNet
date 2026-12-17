@@ -1,0 +1,79 @@
+runbookId: RB-INVESTEC-PB-DIAGNOSTIC-ROLLOUT-001
+version: "1.0.0"
+status: ACTIVE
+title: Fixed-target Investec diagnostics rollout and read-only account probe
+risk: HIGH
+confirmationPhrase: "CONFIRM RUNBOOK EXECUTION: RB-INVESTEC-PB-DIAGNOSTIC-ROLLOUT-001"
+contract:
+  dryRunByDefault: true
+  enableFlag: RUNBOOK_ENABLE_INVESTEC_PB_DIAGNOSTIC_ROLLOUT
+  movesMoney: false
+  financialExecution: false
+  setsCustomerVisible: false
+  pnrPreflightRequired: true
+  approvalEnvelopeRequired: true
+  durableNonceRequired: true
+  executionIntentRequired: true
+  killSwitchHonored: true
+fixedTarget:
+  namespace: default
+  deployment: investec-pb
+  container: investec-pb
+  uid: ce4cacb0-7567-4e3f-9eaa-db8816d456c6
+  replicas: 2
+  serviceAccount: investec-pb
+  parentImage: korenetsacr.azurecr.io/investec-pb:77.7.7@sha256:0fd908631db033c04ac05912f7bee01d03ba7132c6bc6f5d74f73d660517dd87
+  candidateImage: korenetsacr.azurecr.io/investec-pb@sha256:2d27d5f3cd23c5ddd11733f7df556c6b8860f0d33d49c54927185a536369a02b
+evidencePath: config/releases/investec-pb-diagnostic.v1.json
+requiredParameters:
+  - image
+  - expectedCurrentImage
+  - expectedDeploymentUid
+  - expectedGeneration
+  - expectedSpecSha256
+  - verificationReceiptSha256
+  - executionIntentObject
+optionalParameters: [execute]
+executionIntent:
+  runbookId: RB-INVESTEC-PB-DIAGNOSTIC-ROLLOUT-001
+  requestedAction: ROLLOUT_INVESTEC_PB_DIAGNOSTICS_AND_READ_PROBE
+  movesMoney: false
+  financialExecution: false
+  setsCustomerVisible: false
+verification:
+  - packagedEvidenceHashAndExactCandidateRollbackPair
+  - fixedDeploymentUidSignedGenerationFullSpecAndCurrentImage
+  - atomicUidResourceVersionAndFullSpecTestsBeforeImageOnlySpecChange
+  - exactlyTwoOwnedReadyPodsWithImmutableRuntimeDigest
+  - healthAndCredentialPresenceOnlyReadinessContract
+  - correlatedGetAccountsProbeWithSanitizedResultOnly
+rollback:
+  strategy: restore-original-spec-after-exact-candidate-spec-and-generation-match
+  timeoutSeconds: 300
+  concurrentChangePolicy: refuse-and-reconcile
+probe:
+  method: GET
+  serviceOrigin: http://investec-pb.default.svc.cluster.local
+  paths: [/health, /readyz, /api/v1/accounts]
+  maximumResponseBytes: 65536
+  followRedirects: false
+  rejectionMayBeDiagnosticSuccess: true
+  bankRecoveryRequiresSuccessfulAccountRead: true
+  persistAccountDetails: false
+prohibitions:
+  - no other cluster, namespace, deployment, UID, image or container
+  - no credentials, RBAC, environment, replicas, allocation or financial state changes
+  - no bank write route, payment test or automatic authorization retry
+  - no raw account, credential or provider response payload in receipts
+  - no GitOps or Helm ownership bypass
+  - no direct script execution outside the approved runbook executor
+publication:
+  sourceRegistered: true
+  liveHandlerPublished: true
+  executorImage: korenetsacr.azurecr.io/mcp/runbook-executor@sha256:681b66cfb62ea7c12ea90482c8bbfc82a19eb0e24f10f7716d687806310e24d9
+  registrationVerifiedAtUtc: "2026-10-25T00:13:22Z"
+  publicationCorrelationId: 1e80138c-42ed-49c8-b799-8de1ef4902f0
+  productionRolloutExecuted: true
+  diagnosticExecutionCorrelationId: fe184bd8-ef2b-4f55-b716-3c680a1f5ad4
+  diagnosticCompletedAtUtc: "2026-10-25T00:42:49.423Z"
+  bankAuthorizationRecovered: false

@@ -1,0 +1,221 @@
+<?xml version="1.0"?>
+<doc>
+    <assembly>
+        <name>Sentinel.LedgerFinality</name>
+    </assembly>
+    <members>
+        <member name="T:Sentinel.LedgerFinality.Data.DesignTimeLedgerFinalityDbContextFactory">
+            <summary>
+            Design-time factory — the Sentinel family now shares FabricDbContext
+            (SQL Server). Used only by EF tooling.
+            </summary>
+        </member>
+        <member name="T:Sentinel.LedgerFinality.Data.LedgerFinalityDbContext">
+            <summary>
+            Backward-compatibility shim. The ledger-finality persistence model has been
+            folded into the shared <see cref="T:Fabric.Data.Data.FabricDbContext"/> (SQL Server, schema
+            "sentinel" — was "ledger_finality"). Keeps the legacy DbSet names so
+            out-of-scope consumers continue to compile; new code should inject
+            <see cref="T:Fabric.Data.Data.FabricDbContext"/>.
+            </summary>
+        </member>
+        <member name="T:Sentinel.LedgerFinality.DependencyInjection">
+            <summary>
+            Dependency injection registration for Sentinel Ledger Finality Enforcement System.
+            Registers all services, workers, and database context for the 10-phase system.
+            </summary>
+        </member>
+        <member name="M:Sentinel.LedgerFinality.DependencyInjection.AddSentinelLedgerFinality(Microsoft.Extensions.DependencyInjection.IServiceCollection,Microsoft.Extensions.Configuration.IConfiguration)">
+            <summary>
+            Adds all Sentinel Ledger Finality services to the service collection.
+            </summary>
+        </member>
+        <member name="M:Sentinel.LedgerFinality.DependencyInjection.AddSentinelLedgerFinalityWorkers(Microsoft.Extensions.DependencyInjection.IServiceCollection)">
+            <summary>
+            Adds background workers for Sentinel Ledger Finality.
+            Call this separately if you want to enable background processing.
+            </summary>
+        </member>
+        <member name="M:Sentinel.LedgerFinality.DependencyInjection.EnsureLedgerFinalityDatabaseAsync(System.IServiceProvider)">
+            <summary>
+            Ensures the database is created and migrations are applied.
+            Call this during application startup.
+            </summary>
+        </member>
+        <member name="T:Sentinel.LedgerFinality.Models.HardSlaConfiguration">
+            <summary>
+            Configuration for Hard SLA Clock (Phase 3).
+            Defines irreversible SLA deadlines and consequences.
+            </summary>
+        </member>
+        <member name="F:Sentinel.LedgerFinality.Models.HardSlaConfiguration.SlaTiers">
+            <summary>
+            SLA tiers with hours from settlement and actions.
+            These actions cannot be paused by humans.
+            </summary>
+        </member>
+        <member name="F:Sentinel.LedgerFinality.Models.HardSlaConfiguration.RailOverrides">
+            <summary>
+            Rail-specific SLA overrides (some rails have tighter SLAs)
+            </summary>
+        </member>
+        <member name="T:Sentinel.LedgerFinality.Models.EscalationTierConfiguration">
+            <summary>
+            Configuration for Escalation Tiers (aligned with existing Sentinel).
+            </summary>
+        </member>
+        <member name="T:Sentinel.LedgerFinality.Models.SpendabilityTestConfiguration">
+            <summary>
+            Configuration for Spendability Tests (Phase 7).
+            </summary>
+        </member>
+        <member name="T:Sentinel.LedgerFinality.Models.PatternDetectionConfiguration">
+            <summary>
+            Configuration for Pattern Detection (Phase 8).
+            </summary>
+        </member>
+        <member name="F:Sentinel.LedgerFinality.Models.PatternDetectionConfiguration.MinOccurrencesForPattern">
+            <summary>
+            Minimum occurrences before a pattern is considered significant
+            </summary>
+        </member>
+        <member name="F:Sentinel.LedgerFinality.Models.PatternDetectionConfiguration.ConfidenceThresholdForExposure">
+            <summary>
+            Confidence threshold for pattern exposure (0-100)
+            </summary>
+        </member>
+        <member name="F:Sentinel.LedgerFinality.Models.PatternDetectionConfiguration.RiskWeightThresholdForElevation">
+            <summary>
+            Risk weight thresholds for counterparty risk elevation
+            </summary>
+        </member>
+        <member name="F:Sentinel.LedgerFinality.Models.PatternDetectionConfiguration.PatternConfigs">
+            <summary>
+            Pattern type configurations
+            </summary>
+        </member>
+        <member name="T:Sentinel.LedgerFinality.Models.RegulatorConfiguration">
+            <summary>
+            Regulator configuration for bundle submission (Phase 4).
+            </summary>
+        </member>
+        <member name="M:Sentinel.LedgerFinality.Models.RegulatorConfiguration.GetRegulatorByCurrency(System.String)">
+            <summary>
+            Get regulator by currency
+            </summary>
+        </member>
+        <!-- Badly formed XML comment ignored for member "T:Sentinel.LedgerFinality.Models.EnforcementMode" -->
+        <member name="T:Sentinel.LedgerFinality.Models.GlobalInvariantRules">
+            <summary>
+            Global invariant rules (Phase 0).
+            </summary>
+        </member>
+        <member name="F:Sentinel.LedgerFinality.Models.GlobalInvariantRules.SettledToPosted">
+            <summary>
+            Invariant: SETTLED funds MUST transition to POSTED
+            </summary>
+        </member>
+        <member name="F:Sentinel.LedgerFinality.Models.GlobalInvariantRules.PostedToAvailable">
+            <summary>
+            Invariant: POSTED funds MUST become AVAILABLE
+            </summary>
+        </member>
+        <member name="F:Sentinel.LedgerFinality.Models.GlobalInvariantRules.AvailableToSpendable">
+            <summary>
+            Invariant: AVAILABLE funds MUST be SPENDABLE
+            </summary>
+        </member>
+        <member name="T:Sentinel.LedgerFinality.Services.IHardSlaClockService">
+            <summary>
+            Phase 3: Hard SLA Clock Service
+            Implements irreversible SLA deadlines with automatic consequences.
+            No warnings. No reminders. Only consequences.
+            These actions cannot be paused by humans.
+            </summary>
+        </member>
+        <!-- Badly formed XML comment ignored for member "T:Sentinel.LedgerFinality.Services.ILedgerStateMachineService" -->
+        <member name="T:Sentinel.LedgerFinality.Services.LedgerStateMismatchException">
+            <summary>
+            Exception raised when ledger state invariants are violated.
+            </summary>
+        </member>
+        <member name="T:Sentinel.LedgerFinality.Services.ILickSignatureService">
+            <summary>
+            LICK (Ledger-Independent Cryptographic Keying) Signature Service
+            Implements HMAC-SHA256 authentication with 17 variants for the Ledger Finality system.
+            </summary>
+        </member>
+        <member name="T:Sentinel.LedgerFinality.Services.INarrativeLockService">
+            <summary>
+            Phase 5: Bank Narrative Lock Service
+            Prevents story-swapping by capturing and locking the first explanation from a bank.
+            Any narrative drift triggers CREDIBILITY_BREACH_EVENT.
+            </summary>
+        </member>
+        <member name="M:Sentinel.LedgerFinality.Services.NarrativeLockService.MentionsTerm(System.String,System.String)">
+            <summary>
+            Whole-word, negation-aware term match. A plain Contains() treats "unavailable" as
+            containing "available" and "not posted" as containing "posted", which scores a fully
+            negated bank narrative as positive and hides exactly the contradiction this service exists
+            to detect.
+            </summary>
+        </member>
+        <member name="T:Sentinel.LedgerFinality.Services.IPatternCorrelationService">
+            <summary>
+            Phase 8: Cross-Bank Pattern Correlation Service
+            Exposes systemic behavior quietly by correlating patterns across bank, corridor, account type, and delay patterns.
+            Generates PATTERN_EXPOSURE_REPORT for regulator escalation and risk weighting.
+            </summary>
+        </member>
+        <member name="T:Sentinel.LedgerFinality.Services.IPostingAttestationService">
+            <summary>
+            Phase 2: Posting Attestation Enforcement Service
+            Introduces external accountability by requiring banks to attest to posting status.
+            Rules: Silence = refusal, Refusal = escalation trigger, Attestation absence after SLA = violation.
+            </summary>
+        </member>
+        <member name="T:Sentinel.LedgerFinality.Services.IRegulatorBundleService">
+            <summary>
+            Phase 4: Regulator Event Bundle Service
+            Auto-compiles a Regulator-Ready Evidence Pack when SLA is breached.
+            Outputs: Signed PDF, Canonical JSON, Auto-submission hooks.
+            </summary>
+        </member>
+        <!-- Badly formed XML comment ignored for member "T:Sentinel.LedgerFinality.Services.IReplaySettlementService" -->
+        <member name="T:Sentinel.LedgerFinality.Services.ISentinelAutoExecutionService">
+            <summary>
+            Phase 9: Sentinel Auto-Execution Engine
+            This is the teeth. Sentinel listens for violations and auto-executes enforcement actions.
+            No approval required. Sentinel executes.
+            </summary>
+        </member>
+        <member name="T:Sentinel.LedgerFinality.Services.ISpendabilityAssertionService">
+            <summary>
+            Phase 7: Spendability Assertion Service
+            Posting is meaningless without movement. This service automatically tests if funds are actually spendable.
+            Failure raises SPENDABILITY_WITHHELD_EXCEPTION, treated equal to non-posting.
+            </summary>
+        </member>
+        <member name="T:Sentinel.LedgerFinality.Workers.PatternAnalysisWorker">
+            <summary>
+            Background worker that analyzes transactions for patterns and generates exposure reports.
+            Runs on a configurable interval (default: 5 minutes).
+            Exposes systemic behavior quietly for regulator escalation.
+            </summary>
+        </member>
+        <member name="T:Sentinel.LedgerFinality.Workers.SlaEvaluatorWorker">
+            <summary>
+            Background worker that evaluates SLA deadlines and processes breached entries.
+            Runs on a configurable interval (default: 60 seconds).
+            This worker cannot be paused by humans - it executes automatically.
+            </summary>
+        </member>
+        <member name="T:Sentinel.LedgerFinality.Workers.ViolationProcessorWorker">
+            <summary>
+            Background worker that processes pending violations and triggers auto-execution.
+            Runs on a configurable interval (default: 30 seconds).
+            No approval required - Sentinel executes automatically.
+            </summary>
+        </member>
+    </members>
+</doc>

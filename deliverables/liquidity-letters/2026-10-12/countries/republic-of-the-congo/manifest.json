@@ -1,0 +1,29 @@
+{
+  "schema": "korenet.liquidity-letter/v1",
+  "generatedDate": "2026-10-12",
+  "legalStatus": "CONDITIONAL LIQUIDITY LETTER - NO FUNDS COMMITTED OR DISBURSED",
+  "country": "Republic of the Congo",
+  "iso2": "CG",
+  "iso3": "COG",
+  "region": "Africa",
+  "capital": "Brazzaville",
+  "centralBank": "BEAC (Congo)",
+  "currency": "XAF",
+  "configuredFxRate": "605.0",
+  "proposedLiquidityUsd": "50000000000.00",
+  "calculatedLocalEquivalent": "30250000000000.00",
+  "registryPath": "korenet_infrastructure/sovereign/global_nations_registry.py",
+  "registrySha256": "861439b5d6d774ee542b9bc191f9967c244aff3374e40a53549d5b1eb534d345",
+  "fundsCommitted": false,
+  "fundsDisbursed": false,
+  "credentialsIssued": false,
+  "bankInstructionCreated": false,
+  "documents": [
+    {
+      "filename": "LIQUIDITY_SUPPORT_LETTER.pdf",
+      "title": "Sovereign Liquidity Support Letter",
+      "sha256": "6ba020a1d76047bc5faba20d2b72ffda5ebbce69295462607c3f0fcfb8502095",
+      "sizeBytes": 5153
+    }
+  ]
+}

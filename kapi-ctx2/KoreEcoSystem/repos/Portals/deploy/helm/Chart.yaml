@@ -1,0 +1,7 @@
+apiVersion: v2
+name: portals
+description: Helm chart for Portals service
+type: application
+version: 7.7.7
+appVersion: "7.7.7"
+dependencies: []

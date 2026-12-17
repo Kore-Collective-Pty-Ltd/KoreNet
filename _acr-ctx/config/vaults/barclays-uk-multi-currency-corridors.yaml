@@ -1,0 +1,47 @@
+version: 1.0.0
+pairingId: PAIR-BARCGB22-MULTI
+bic: BARCGB22
+bank: Barclays Bank UK
+jurisdictionLabel: GB
+edgeNodeId: edge-barclays-uk-westeurope
+azureRegion: westeurope
+hubVaultId: CITIUS33_USD_CORRIDOR
+hubBic: CITIUS33
+vaultPairingConfig: config/vaults/barclays-uk-treasury-vault-pairing.yaml
+corridors:
+- currency: GBP
+  vault_id: BARCGB22_GBP_CORRIDOR
+  account_ref: '20456789'
+  treasury_account_id: SOV-BARCGB22-GBP-TREASURY
+  settlement_account_id: SOV-BARCGB22-GBP-SETTLEMENT
+  nostro_account_id: SOV-BARCGB22-GBP-20456789
+  vostro_account_id: SOV-BARCGB22-GBP-VOSTRO
+  liquidity_pool_id: POOL-BARCGB22-GBP
+  bank_pairing_id: PAIR-BARCGB22-GBP
+  rtgs: CHAPS
+  state: ACTIVE
+  peer_edge_id: edge-barclays-uk-westeurope
+- currency: USD
+  vault_id: BARCGB22_USD_CORRIDOR
+  account_ref: '20456790'
+  treasury_account_id: SOV-BARCGB22-USD-TREASURY
+  settlement_account_id: SOV-BARCGB22-USD-SETTLEMENT
+  nostro_account_id: SOV-BARCGB22-USD-20456790
+  vostro_account_id: SOV-BARCGB22-USD-VOSTRO
+  liquidity_pool_id: POOL-BARCGB22-USD
+  bank_pairing_id: PAIR-BARCGB22-USD
+  rtgs: SWIFT
+  state: ACTIVE
+  peer_edge_id: edge-barclays-uk-westeurope
+- currency: EUR
+  vault_id: BARCGB22_EUR_CORRIDOR
+  account_ref: '20456791'
+  treasury_account_id: SOV-BARCGB22-EUR-TREASURY
+  settlement_account_id: SOV-BARCGB22-EUR-SETTLEMENT
+  nostro_account_id: SOV-BARCGB22-EUR-20456791
+  vostro_account_id: SOV-BARCGB22-EUR-VOSTRO
+  liquidity_pool_id: POOL-BARCGB22-EUR
+  bank_pairing_id: PAIR-BARCGB22-EUR
+  rtgs: SEPA
+  state: ACTIVE
+  peer_edge_id: edge-barclays-uk-westeurope
