@@ -1,0 +1,72 @@
+apiVersion: korenet.cloud/v1
+kind: GovernedRunbook
+metadata:
+  id: RB-RTGS-PRIVATE-EGRESS-001
+  name: Private RTGS Dedicated Egress and mTLS Rollout
+spec:
+  registrationStatus: ACTIVE
+  implementationStatus: READY
+  risk: HIGH
+  movesMoney: false
+  setsCustomerVisible: false
+  dryRunDefault: true
+  confirmationPhrase: "CONFIRM RUNBOOK EXECUTION: RB-RTGS-PRIVATE-EGRESS-001"
+  approvalEnvelopeRequired: true
+  pnrPreflightRequired: true
+  durableNonceRequired: true
+  executionIntentRequired: true
+  scriptPath: Scripts/rb_rtgs_private_egress_001.py
+  requiredParameters:
+    - image
+    - infrastructureSha256
+    - manifestSha256
+    - executionIntentObject
+  optionalParameters:
+    - execute
+  immutableScope:
+    infrastructureSha256: 8b76103e09d5bf1d8d3a88a955e38a5f1af5a266bcdbc6a9d3cbe549bba25707
+    manifestSha256: d1944779942e4cbcf10b01ed4f30e8922f81cb066b670672dd3cd3cc2d8d76bf
+    subscriptionId: 5ebb02ce-71f3-409b-91d3-e33bd7352b03
+    location: eastus
+    clusterResourceGroup: korenetprod
+    clusterName: akskoreneet
+    networkResourceGroup: MC_korenetprod_akskoreneet_eastus
+    virtualNetworkName: aks-vnet-39606280
+    subnetName: snet-aks-rtgs-egress
+    subnetPrefix: 10.225.0.0/24
+    publicIpName: pip-aks-rtgs-egress
+    natGatewayName: nat-aks-rtgs-egress
+    nodePoolName: rtgsegress
+    workloadIdentityName: uami-rtgs-connector-korenet-prod
+    keyVaultName: koreconfigsa
+    namespace: default
+    serviceAccountName: rtgs-connector-sa
+    deploymentName: rtgs-connector
+  requiredKeyVaultSecrets:
+    - RTGS-CLIENT-CERT-PFX
+    - RTGS-CLIENT-CERT-PASSWORD
+    - RTGS-PRIVATE-ENDPOINT
+    - RTGS-PRIVATE-CLIENT-ID
+  controls:
+    - immutable ACR digest only
+    - exact reviewed infrastructure and Kubernetes manifest hashes
+    - Azure validate and what-if before mutation
+    - create-only allowlist for dedicated public IP, NAT Gateway, subnet, identity, federation, vault role, and node pool
+    - fail closed on delete, out-of-scope modification, or partial pre-existing infrastructure
+    - dedicated Workload Identity with exact ServiceAccount federation
+    - Key Vault Secrets User scoped only to koreconfigsa
+    - no secret values logged or returned
+    - server-side Kubernetes dry-run before apply
+    - health-gated rollout with bounded Kubernetes rollback
+    - no payment, settlement, ledger, vault-value, or bank-instruction operation
+  rollbackContract:
+    restorePriorKubernetesResources: true
+    deleteOnlyResourcesCreatedByThisExecution: true
+    preserveEvidence: true
+    neverDeletePreExistingResources: true
+  audit:
+    eventType: rtgs.private-egress.rollout
+    errorTopic: korenet-infrastructure-errors
+    teamsAlertRequired: true
+    correlationIdRequired: true
+    causationIdRequired: true

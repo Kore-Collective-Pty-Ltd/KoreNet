@@ -1,0 +1,24 @@
+{
+  "agentSlug": "princess-toadstool",
+  "botId": "0d8381c3-31e6-4e0c-ba4e-664207030be6",
+  "displayName": "Princess Toadstool",
+  "correlationId": "f8020b12-2221-4347-9328-ebc4e42f81ae",
+  "provisionedAt": "2026-12-13T22:06:24.969824+00:00",
+  "lickSignerId": "princess-toadstool",
+  "lickHmacKeyRef": "agents/princess-toadstool/lick-hmac-key",
+  "jwtAudience": "korenet-fleet",
+  "mtlsCommonName": "KoreNet-SuperAdmin-Universal-princess-toadstool",
+  "mtlsFingerprintSha256": "9CA1BB9E8FC005B9AAB4BEE101F13C4BDCA9A847487ABF750EE18F84D8A2E25A",
+  "status": "provisioned",
+  "channels": {
+    "githubCopilot": true,
+    "teamsAgents365": true,
+    "azureBotService": true
+  },
+  "errorTopics": [
+    "korenet-infrastructure-errors"
+  ],
+  "domainTopics": [
+    "korenet-infrastructure-events"
+  ]
+}

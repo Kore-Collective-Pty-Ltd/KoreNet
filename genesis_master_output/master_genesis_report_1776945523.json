@@ -1,0 +1,50 @@
+{
+  "master_lick_algorithm": "HMAC-SHA256",
+  "master_lick_signature": "dea06014529dea81fcb47bec6aa023f7994b3b7703425245b6140006f9412b29",
+  "mode": "FULL",
+  "phases": [
+    {
+      "error": null,
+      "evidence_sha256": "5dbc80282abf88e3cf2d06adc68d02b7d26e0aaee7a3b5774c31fd898cc8d1a8",
+      "finished_at": "2026-04-23T11:58:42.613370+00:00",
+      "name": "swift_banking_genesis",
+      "started_at": "2026-04-23T11:58:42.594198+00:00",
+      "status": "COMPLETED",
+      "tier": "A"
+    },
+    {
+      "error": null,
+      "evidence_sha256": "a3e7c9fa20f2e644f6b4bd92ee76fc3557ba26e6108ba886c95ce390976020a0",
+      "finished_at": "2026-04-23T11:58:42.727712+00:00",
+      "name": "sovereign_treasury_genesis",
+      "started_at": "2026-04-23T11:58:42.613420+00:00",
+      "status": "COMPLETED",
+      "tier": "B"
+    },
+    {
+      "error": null,
+      "evidence_sha256": "9481e4bb7fc30b6617aa3b08df8f8327c116928a873477191bec83cabe7d8bbd",
+      "finished_at": "2026-04-23T11:58:42.739382+00:00",
+      "name": "korebtc_genesis",
+      "started_at": "2026-04-23T11:58:42.727833+00:00",
+      "status": "COMPLETED",
+      "tier": "A"
+    },
+    {
+      "error": "Genesis template not found at contracts\\deployments\\korechain-genesis-template.json",
+      "evidence_sha256": null,
+      "finished_at": "2026-04-23T11:58:43.768455+00:00",
+      "name": "evm_chain_genesis",
+      "started_at": "2026-04-23T11:58:42.739406+00:00",
+      "status": "FAILED",
+      "tier": "A"
+    }
+  ],
+  "preconditions": {
+    "hydration_complete": true,
+    "krpt_listening_only": true,
+    "lick_validation_only": true,
+    "sentinel_armed": true
+  },
+  "timestamp_utc": "2026-04-23T11:58:43.768690+00:00"
+}

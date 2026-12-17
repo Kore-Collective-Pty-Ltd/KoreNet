@@ -1,0 +1,54 @@
+{
+  "pairingId": "BAP-CIBLMYLB-KORE-MY-001",
+  "bankNodeId": "cibl",
+  "edgeNodeId": "agent-cibl",
+  "bankTenantId": "CIBLMYLB-TENANT",
+  "koreTenantId": "KORE-COLLECTIVE-PTY-LTD",
+  "trustAnchorId": "TA-BAP-CIBLMYLB-KORE-MY-001",
+  "mandateId": "MANDATE-BAP-CIBLMYLB-KORE-MY-001",
+  "delegationId": "DEL-BAP-CIBLMYLB-KORE-MY-001",
+  "pairingCertificate": "KSSCP-CERT-BAP-CIBLMYLB-KORE-MY-001",
+  "allowedOperations": [
+    "PAYMENT_INSTRUCTION",
+    "DELIVERY_STATUS",
+    "GPI_TRACK",
+    "LEDGER_SYNC",
+    "RECONCILIATION",
+    "SETTLEMENT_CONFIRM",
+    "INSTRUCTION_INGEST"
+  ],
+  "allowedMessageTypes": [
+    "PAYMENT",
+    "SETTLEMENT",
+    "LEDGER",
+    "RECONCILIATION",
+    "TREASURY",
+    "OPS",
+    "TECHNICAL",
+    "SECURITY",
+    "GOVERNANCE",
+    "COMPLIANCE"
+  ],
+  "allowedLedgerScopes": [
+    "settlement",
+    "reconciliation",
+    "nostro",
+    "vostro"
+  ],
+  "allowedSettlementScopes": [
+    "swift-mx",
+    "pacs008",
+    "rtn",
+    "gpi"
+  ],
+  "allowedCommunicationScopes": [
+    "treasury",
+    "ops"
+  ],
+  "jurisdiction": "MY-LBN",
+  "issuedAt": "2026-12-14T13:13:01Z",
+  "expiresAt": "2027-12-14T13:13:01Z",
+  "membership": "ADMITTED",
+  "status": "REGISTERED",
+  "ownershipNote": "CIBL (Labuan) \u2014 50% acquired by Kore Collective (Pty) Ltd per owner instruction 2026-12-14"
+}

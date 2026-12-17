@@ -1011,11 +1011,7 @@ def retrieve_raw_bank_documents(
     # honest NOT_EVIDENCED/UNVERIFIED placeholders.
     wf_doc = f"""WELLS FARGO BANK, N.A. — LOCALLY GENERATED TEMPLATE (NOT BANK-ISSUED)
 ACH DIRECT DEBIT CONFIRMATION — TEMPLATE, NO EVIDENCE OF SUBMISSION
-===============================================
-*** THIS DOCUMENT WAS GENERATED LOCALLY BY Untitled-1.py ***
-*** IT IS NOT AN OFFICIAL WELLS FARGO CONFIRMATION AND CARRIES ***
-*** NO BANK, RAIL, LEDGER OR SETTLEMENT EVIDENCE. ***
-Transaction Reference: {trn}
+========================================Transaction Reference: {trn}
 KoreID: {kore_id}
 UETR: {uetr}
 Date: {datetime.now().strftime('%Y-%m-%d %H:%M:%S UTC')}
@@ -1036,9 +1032,7 @@ Bank: {beneficiary['bankName']}
 SWIFT: {beneficiary['swiftCode']}
 Routing: {beneficiary['routingNumber']}
 Account holder FDIC/OCC details are bank-side data NOT verified by this script.
-===============================================
-END OF TEMPLATE
-"""
+========================================"""
 
     wf_path = os.path.join(output_dir, f"WF_ACH_CONFIRMATION_{trn}.txt")
     with open(wf_path, "w") as f:
@@ -1052,15 +1046,7 @@ END OF TEMPLATE
     )
     benef_doc = f"""{beneficiary['bankName'].upper()} — LOCALLY GENERATED TEMPLATE (NOT BANK-ISSUED)
 INCOMING WIRE TRANSFER RECEIPT — TEMPLATE, NO EVIDENCE OF CREDIT
-===============================================
-*** THIS DOCUMENT WAS GENERATED LOCALLY BY Untitled-1.py ***
-*** IT IS NOT AN OFFICIAL RECEIPT FROM {beneficiary['bankName']} ***
-*** AND CARRIES NO BANK, RAIL, LEDGER OR SETTLEMENT EVIDENCE. ***
-Receipt Date: {datetime.now().strftime('%Y-%m-%d %H:%M:%S UTC')}
-Transaction Reference: {trn}
-UETR: {uetr}
-CREDIT ACCOUNT DETAILS (as instructed, unverified):
-Account Number: {beneficiary['accountNumber']}
+========================================Account Number: {beneficiary['accountNumber']}
 Account Name: {beneficiary['accountName']}
 Account Type: {beneficiary['accountType']}
 TRANSACTION DETAILS:
@@ -1079,9 +1065,7 @@ Reference: {REFERENCE}
 KoreID: {kore_id}
 FUNDS AVAILABILITY: NOT_EVIDENCED — no credit confirmation received
 STATUS: UNVERIFIED — NOT credited or settled per any bank evidence
-===============================================
-END OF TEMPLATE
-"""
+========================================"""
 
     benef_path = os.path.join(output_dir, f"{benef_bank_name}_RECEIPT_{trn}.txt")
     with open(benef_path, "w") as f:
@@ -1091,36 +1075,14 @@ END OF TEMPLATE
 
     # SWIFT Network Confirmation
     swift_doc = f"""SWIFT NETWORK CONFIRMATION — LOCALLY GENERATED TEMPLATE (NOT SWIFT-ISSUED)
-===============================================
-*** THIS DOCUMENT WAS GENERATED LOCALLY BY Untitled-1.py ***
-*** IT IS NOT AN OFFICIAL SWIFT NETWORK CONFIRMATION AND CARRIES ***
-*** NO MT012/FIN/MT019 ACK, GPI OR SETTLEMENT EVIDENCE. ***
-Message Type: MT103 (Single Customer Credit Transfer) — locally drafted
-UETR: {uetr}
-Transaction Reference: {trn}
-KoreID: {kore_id}
-SENDER: {SOURCE_ACCOUNT['swiftCode']} (as instructed, unverified)
-RECEIVER: {beneficiary['swiftCode']} (as instructed, unverified)
-NETWORK ACKNOWLEDGMENTS — NONE RECEIVED:
-- MT012 Network ACK: NOT_RECEIVED
-- FIN ACK: NOT_RECEIVED
-- MT019 Delivery: NOT_RECEIVED
-GPI TRACKER STATUS: NOT_TRACKED — no gpi evidence exists
-SETTLEMENT DETAILS (as instructed, unverified):
-Value Date: {datetime.now().strftime('%Y-%m-%d')}
-Amount: USD {TRANSFER_AMOUNT:,.2f}
-Settlement Type: {SETTLEMENT_TYPE}
-Clearing System: FEDWIRE (claimed, unverified)
-REMITTANCE INFORMATION:
+========================================REMITTANCE INFORMATION:
 $10M ACH DIRECT DEBIT - {beneficiary['accountName']}
 Reference: {REFERENCE}
 KoreID: {kore_id}
 UETR: {uetr}
 SETTLEMENT FINALITY: NOT_EVIDENCED — no finality evidence exists
 STATUS: UNVERIFIED — no delivery or settlement confirmed
-===============================================
-END OF TEMPLATE
-"""
+========================================"""
 
     swift_path = os.path.join(output_dir, f"SWIFT_CONFIRMATION_{trn}.txt")
     with open(swift_path, "w") as f:

@@ -1,0 +1,27 @@
+# Reconcile the existing host owner only through the approved cutover runbook.
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: inspectorgadget
+  namespace: default
+  annotations:
+    nginx.ingress.kubernetes.io/ssl-redirect: "true"
+  labels:
+    app: gadget-portal
+spec:
+  ingressClassName: nginx
+  tls:
+    - hosts:
+        - gadget.korenet.cloud
+      secretName: wildcardcloudcert-fullchain
+  rules:
+    - host: gadget.korenet.cloud
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: gadget-portal
+                port:
+                  number: 80

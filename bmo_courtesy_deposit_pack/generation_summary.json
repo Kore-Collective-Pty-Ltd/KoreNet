@@ -1,0 +1,23 @@
+{
+  "generation_timestamp": "2026-01-06T23:08:38.782944+00:00",
+  "transaction_id": "KORE-CTD-20260106-87B0123D",
+  "uetr": "effc31a3-cea8-447a-a3c2-0094a5975d9f",
+  "trn": "TRN20260106230838",
+  "transfer": {
+    "amount": 1300000000.0,
+    "currency": "USD",
+    "purpose": "Collateral Transfer to Activate Credit Line"
+  },
+  "beneficiary": {
+    "name": "Le Groupe Surelink International Inc",
+    "bank": "Bank of Montreal",
+    "account": "4782-750"
+  },
+  "status": "DRAFT - PENDING BANK CONFIRMATION",
+  "artifacts": {
+    "instruction_pdf": "bmo_courtesy_deposit_pack/KORE-CTD-20260106-87B0123D_instruction_pack.pdf",
+    "tracking_record": "bmo_courtesy_deposit_pack/KORE-CTD-20260106-87B0123D_tracking.json"
+  },
+  "lick_signature_id": "LICK-F33C358DB25B4CCE",
+  "blockchain_anchor": "0d40c6bbc53ea1c55e1a20686e44915b898522ca0d0610a9aec8026423984893"
+}

@@ -1,0 +1,48 @@
+# Onboarding spec — Agronegocios LAAD SA de CV SOFOM ENR at BBVA México
+# 2026-12-01: registers the beneficiary rows so a payment spec's
+# beneficiaryResolved gate can resolve a canonical beneficiary record.
+# Source: owner-supplied BBVA statement image ("WhatsApp Image 2026-11-30 at
+# 9.54.01 PM.jpeg") showing a USD cash-management account statement.
+#
+# This is beneficiary-bank onboarding only. It does NOT admit BBVA México to
+# USETTL, does NOT create a KoreNet vault/corridor at BBVA, does NOT enable a
+# node-desk crossing, and does NOT authorize execution by itself.
+bank:
+  code: BBVAMX
+  name: "BBVA México, S.A., Institución de Banca Múltiple, Grupo Financiero BBVA México"
+  shortName: "BBVA México"
+  swiftCode: BCMRMXMMXXX
+  country: MX
+  region: AMERICAS_NORTH
+  timezone: "America/Mexico_City"
+  regulator: CNBV
+  baseCurrency: MXN
+  currencies: [MXN, USD]
+  ledgerModelType: CORRESPONDENT
+  usettlMember: false
+
+vault:
+  vaultId: null        # deferred — no KoreNet vault/corridor at BBVA México
+  pairingId: null
+  treasuryAccountId: null
+
+beneficiary:
+  beneficiaryId: BEN-BCMR-012180001914237546
+  name: "AGRONEGOCIOS LAAD SA DE CV SOFOM ENR"
+  legalName: "AGRONEGOCIOS LAAD SA DE CV SOFOM ENR"
+  rfc: "ALA120601QG1"
+  clientNumber: "A6374352"
+  accountNumber: "012180001914237546"      # 18-digit CLABE; canonical for cross-border credit
+  localAccountNumber: "0191423754"         # account number shown on statement
+  bankName: "BBVA México"
+  swiftCode: BCMRMXMMXXX
+  country: MX
+  type: CORPORATE_SOFOM
+  currency: USD                            # statement states MONEDA DOLARES
+  kycStatus: UNVERIFIED
+  amlStatus: UNSCREENED
+  sanctionsScreening: UNSCREENED
+  verified: false                          # bank statement image supplied; independent verification outstanding
+
+rails: [SWIFT_GPI, SWIFT_MT103]
+serviceBus: false

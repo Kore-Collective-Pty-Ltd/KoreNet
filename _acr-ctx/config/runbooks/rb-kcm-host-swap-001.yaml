@@ -1,0 +1,62 @@
+runbookId: RB-KCM-HOST-SWAP-001
+version: "1.1.0"
+status: ACTIVE
+title: KCM Host Swap - KCM2 to CardPortal (KCM1-to-CRM route retired 2026-08-15)
+risk: HIGH
+# KCM1 must never route through crm-portal ("the portal"). KCM1 now has its own
+# standalone frontend (deploy/k8s/kcm1-frontend) governed by
+# RB-KCM1-FRONTEND-DEPLOY-001, which owns the korenet-kcm1 ingress exclusively.
+# The kcm1.korenet.cloud target below was removed from crm-portal's routes and
+# from ops/ingress/crm.korenet.cloud.yaml; this runbook now only re-affirms the
+# already-completed kcm2.korenet.cloud -> cardportal swap.
+confirmationPhrase: "CONFIRM RUNBOOK EXECUTION: RB-KCM-HOST-SWAP-001"
+
+contract:
+  movesMoney: false
+  setsCustomerVisible: true
+  idempotent: true
+  pnrPreflightRequired: true
+  approvalEnvelopeRequired: true
+  executionIntentRequired: true
+  dryRunByDefault: true
+  manifestHashesRequired: true
+  rollbackOnFailure: true
+
+target:
+  namespace: default
+  ingresses:
+    - name: korenet-kcm1
+      manifest: deploy/k8s/ingress/korenet-kcm1.ingress.json
+      routes:
+        kcm2.korenet.cloud: cardportal:8080
+    - name: crm-portal
+      manifest: ops/ingress/crm.korenet.cloud.yaml
+      routes:
+        crm.korenet.cloud: crm-portal:8080
+
+requiredParameters:
+  - crmIngressSha256
+  - cardPortalIngressSha256
+  - executionIntentObject
+
+optionalParameters:
+  - execute
+
+executionOrder:
+  - snapshotBothIngresses
+  - validateManifestHashes
+  - clientDryRunBothManifests
+  - applyKcm2CardPortalIngress
+  - verifyKcm2CardPortalIngress
+  - applyCrmPortalIngress
+  - verifyCrmPortalIngress
+
+rollback:
+  trigger: anyApplyOrVerificationFailure
+  order:
+    - restoreCrmPortalIngress
+    - restoreKorenetKcm1Ingress
+
+implementation:
+  executionPath: python-script
+  scriptPath: Scripts/rb_kcm_host_swap_001.py

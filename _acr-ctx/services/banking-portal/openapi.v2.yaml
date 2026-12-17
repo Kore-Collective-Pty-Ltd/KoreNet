@@ -1,0 +1,423 @@
+openapi: 3.0.3
+info:
+  title: KoreBank Portal Read API
+  version: 2.0.0
+  x-internal-version: 2.0.0+omegafinal
+  description: Authenticated portal read adapters. No money movement or execution endpoints.
+servers:
+  - url: /
+security:
+  - bearerAuth: []
+paths:
+  /api/v1/continuity:
+    get:
+      operationId: getKoreBankContinuity
+      x-ms-visibility: advanced
+      x-required-module: System
+      description: Declared recovery objectives, dependency state and recovery evidence. Configuration presence is not a recovery test; validation comes from the readiness evidence index.
+      responses:
+        '200':
+          description: Continuity posture. Response is not cacheable.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [recoveryObjectives, dependencies, recoveryEvidence, blockers, disasterRecoveryValidated, status, correlationId]
+                properties:
+                  status: { type: string, enum: [VALIDATED, NOT_VALIDATED] }
+                  disasterRecoveryValidated: { type: boolean }
+                  correlationId: { type: string }
+                  blockers: { type: array, items: { type: string } }
+                  recoveryObjectives:
+                    type: array
+                    items:
+                      type: object
+                      required: [objective, declaredMinutes, status]
+                      properties:
+                        objective: { type: string }
+                        configuration: { type: string }
+                        declaredMinutes: { type: integer, nullable: true }
+                        status: { type: string, enum: [DECLARED, NOT_DECLARED] }
+                        description: { type: string }
+                  dependencies:
+                    type: array
+                    items:
+                      type: object
+                      required: [dependency, status]
+                      properties:
+                        dependency: { type: string }
+                        configuration: { type: string }
+                        purpose: { type: string }
+                        status: { type: string, enum: [CONFIGURED, MISSING] }
+                        degradedBehaviour: { type: string }
+                  recoveryEvidence:
+                    type: array
+                    items:
+                      type: object
+                      required: [check, status]
+                      properties:
+                        check: { type: string }
+                        status: { type: string }
+                  note: { type: string }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '503': { $ref: '#/components/responses/DependencyError' }
+  /api/v1/platform-handoff:
+    get:
+      operationId: getKoreBankPlatformHandoff
+      x-ms-visibility: advanced
+      x-required-module: System
+      description: Evaluates the operator-controlled release evidence index. Missing, tampered or mismatched evidence keeps readiness false. Hash integrity does not independently authenticate a reviewer or establish provider approval.
+      responses:
+        '200':
+          description: Readiness decision, not a deployment or financial execution receipt. Response is not cacheable.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [schemaVersion, implementationStatus, handoff, evidenceCoverageBlockers, correlationId]
+                properties:
+                  schemaVersion: { type: string }
+                  implementationStatus: { type: string }
+                  correlationId: { type: string }
+                  evidenceCoverageBlockers: { type: array, items: { type: string } }
+                  handoff:
+                    type: object
+                    required: [equipmentReady, productionReady, requiredChecks]
+                    properties:
+                      equipmentReady: { type: boolean, description: Configuration presence only; not a connectivity test. }
+                      productionReady: { type: boolean }
+                      requiredChecks: { type: object, additionalProperties: { type: string } }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '500': { $ref: '#/components/responses/DependencyError' }
+        '503': { $ref: '#/components/responses/DependencyError' }
+  /api/v1/kyc/status:
+    get:
+      operationId: getKoreBankKycStatus
+      x-ms-visibility: important
+      x-required-module: Profile
+      description: Compact pre-spend KYC state for the signed-in employee. Status view is a permitted non-spending function and stays reachable while the decision is pending. Carries verification references only; identity documents are never stored or returned. Response is not cacheable.
+      responses:
+        '200':
+          description: KYC decision summary. spendingAllowed is true only when the state is APPROVED and the minimum evidence verifies.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [state, spendingAllowed, reasonCode, correlationId]
+                properties:
+                  state: { type: string, enum: [PENDING, APPROVED, REJECTED, EXPIRED, REVIEW_REQUIRED, UNKNOWN] }
+                  spendingAllowed: { type: boolean }
+                  reasonCode:
+                    type: string
+                    nullable: true
+                    enum: [KYC_PENDING, KYC_REJECTED, KYC_EXPIRED, KYC_REVIEW_REQUIRED, IDENTITY_DOCUMENT_MISSING, RESIDENTIAL_ADDRESS_MISSING, IDENTITY_DOCUMENT_VERIFICATION_FAILED, RESIDENTIAL_ADDRESS_VERIFICATION_FAILED, null]
+                  kycVerificationId: { type: string, nullable: true }
+                  verifiedAtUtc: { type: string, nullable: true }
+                  correlationId: { type: string }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '503': { $ref: '#/components/responses/DependencyError' }
+  /api/v1/kyc:
+    get:
+      operationId: getKoreBankKyc
+      x-ms-visibility: advanced
+      x-required-module: Profile
+      description: Full pre-spend KYC decision posture for the signed-in employee — minimum requirement satisfaction, blockers, evidence references and the spending function lists. Response is not cacheable.
+      responses:
+        '200':
+          description: KYC decision detail. Evidence carries verification references only, never document images.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [state, spendingAllowed, reasonCode, blockers, minimumRequirement, evidence, spendingFunctionsBlockedUntilApproved, nonSpendingFunctionsPermitted, correlationId]
+                properties:
+                  state: { type: string, enum: [PENDING, APPROVED, REJECTED, EXPIRED, REVIEW_REQUIRED, UNKNOWN] }
+                  spendingAllowed: { type: boolean }
+                  reasonCode: { type: string, nullable: true }
+                  blockers: { type: array, items: { type: string } }
+                  minimumRequirement:
+                    type: object
+                    required: [governmentIssuedIdentification, residentialAddress]
+                    properties:
+                      governmentIssuedIdentification:
+                        type: object
+                        required: [required, minimumDocuments, satisfied]
+                        properties:
+                          required: { type: boolean, enum: [true] }
+                          minimumDocuments: { type: integer, enum: [1] }
+                          acceptedDocumentTypes: { type: array, items: { type: string } }
+                          satisfied: { type: boolean }
+                      residentialAddress:
+                        type: object
+                        required: [required, verificationRequired, satisfied]
+                        properties:
+                          required: { type: boolean, enum: [true] }
+                          verificationRequired: { type: boolean, enum: [true] }
+                          satisfied: { type: boolean }
+                  evidence: { type: object, additionalProperties: true }
+                  spendingFunctionsBlockedUntilApproved: { type: array, items: { type: string } }
+                  nonSpendingFunctionsPermitted: { type: array, items: { type: string } }
+                  correlationId: { type: string }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '503': { $ref: '#/components/responses/DependencyError' }
+  /api/v2/profile:
+    get:
+      operationId: getKoreBankProfileV2
+      x-ms-visibility: important
+      x-required-module: Profile
+      description: Safe identity fields from the authenticated session. No caller-selected identity or inferred security assurances.
+      responses:
+        '200':
+          description: Authenticated profile.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [email, name, roles, authenticationMethod, correlationId]
+                properties:
+                  email: { type: string }
+                  name: { type: string, nullable: true }
+                  koreId:
+                    type: string
+                    nullable: true
+                    description: Issued KoreID bound to this employee, or null when none is issued.
+                  roles: { type: array, items: { type: string } }
+                  authenticationMethod: { type: string }
+                  correlationId: { type: string }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '503': { $ref: '#/components/responses/DependencyError' }
+  /api/v2/accounts:
+    get:
+      operationId: getKoreBankAccountsV2
+      x-ms-visibility: important
+      x-required-module: Accounts
+      description: Uses the authenticated session email for the backend request; caller email parameters are ignored. Backend tenant and account ownership enforcement remains a separate requirement.
+      responses:
+        '200':
+          description: Backend account records; missing source metadata remains null. This adapter does not independently attest ownership.
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/ReadEnvelope'
+                  - type: object
+                    required: [accounts]
+                    properties:
+                      accounts:
+                        type: array
+                        items:
+                          type: object
+                          additionalProperties: true
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '502': { $ref: '#/components/responses/DependencyError' }
+        '503': { $ref: '#/components/responses/DependencyError' }
+  /api/v2/accounts/transactions:
+    get:
+      operationId: getKoreBankTransactionsV2
+      x-ms-visibility: important
+      x-required-module: Accounts
+      description: Session-bound customer history. The opt-in Investec source requires a verified tenant/account register and transaction-level customer allocations; it never returns the full nostro feed. Allocated is an ownership allocation state, not a bank settlement assertion.
+      parameters:
+        - name: limit
+          in: query
+          schema: { type: integer, minimum: 1, maximum: 100, default: 50 }
+        - $ref: '#/components/parameters/FromDate'
+        - $ref: '#/components/parameters/ToDate'
+      responses:
+        '200':
+          description: Backend transaction records when ownership-scoped reads are available. The containment backend otherwise returns 503; no empty-success fallback or inferred settlement state.
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/ReadEnvelope'
+                  - type: object
+                    required: [transactions]
+                    properties:
+                      transactions:
+                        type: array
+                        items:
+                          type: object
+                          additionalProperties: true
+        '400': { $ref: '#/components/responses/InvalidRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '502': { $ref: '#/components/responses/DependencyError' }
+        '503': { $ref: '#/components/responses/DependencyError' }
+  /api/v2/treasury/nostro/transactions:
+    get:
+      operationId: getKoreBankInvestecNostroTransactionsV2
+      x-ms-visibility: advanced
+      x-required-module: Nostro
+      description: Institutional Investec activity for an existing Nostro module holder explicitly listed as a treasury reader for the authenticated tenant. No caller-selected tenant or bank account. Response is no-store and mandatory read auditing must succeed.
+      parameters:
+        - name: limit
+          in: query
+          schema: { type: integer, minimum: 1, maximum: 100, default: 50 }
+        - $ref: '#/components/parameters/FromDate'
+        - $ref: '#/components/parameters/ToDate'
+      responses:
+        '200':
+          description: Bank-sourced activity, not personal history or proof of settlement. Fingerprints are collection identifiers, never bank-issued references.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [transactions, source, scope, fromDate, toDate, timestamp, correlationId, financialExecution, availableCount, truncated]
+                properties:
+                  source: { type: string, enum: [investec-pb] }
+                  scope: { type: string, enum: [institutional] }
+                  fromDate: { type: string, format: date }
+                  toDate: { type: string, format: date }
+                  timestamp: { type: string, format: date-time }
+                  correlationId: { type: string }
+                  financialExecution: { type: boolean, enum: [false] }
+                  availableCount: { type: integer, minimum: 0 }
+                  truncated: { type: boolean }
+                  transactions:
+                    type: array
+                    items:
+                      type: object
+                      required: [reference, referenceType, date, direction, amount, currency, status]
+                      properties:
+                        reference: { type: string }
+                        referenceType: { type: string, enum: [collection-fingerprint] }
+                        date: { type: string, description: Bank posting date retained as supplied. }
+                        direction: { type: string, enum: [CREDIT, DEBIT] }
+                        amount: { type: string, description: Exact non-negative decimal. No rounding. }
+                        currency: { type: string }
+                        status: { type: string, nullable: true }
+                        description: { type: string, nullable: true }
+                        account: { type: string, description: Reviewed display name; not a bank account number. }
+        '400': { $ref: '#/components/responses/InvalidRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '502': { $ref: '#/components/responses/DependencyError' }
+        '503': { $ref: '#/components/responses/DependencyError' }
+  /api/v2/payments/options:
+    get:
+      operationId: getKoreBankPaymentOptionsV2
+      x-ms-visibility: important
+      x-required-module: Payments
+      responses:
+        '200':
+          description: Configured rail and currency discovery, not proof of provider execution readiness.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [rails, currencies, financialExecution, correlationId]
+                properties:
+                  rails: { type: array, items: { type: object, additionalProperties: true } }
+                  currencies: { type: array, items: { type: object, additionalProperties: true } }
+                  financialExecution: { type: boolean, enum: [false] }
+                  correlationId: { type: string }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '502': { $ref: '#/components/responses/DependencyError' }
+        '503': { $ref: '#/components/responses/DependencyError' }
+  /api/v2/navigation:
+    get:
+      operationId: getKoreBankNavigationV2
+      x-ms-visibility: advanced
+      description: Role-filtered route inventory. Unknown roles receive no module routes or permissions.
+      responses:
+        '200':
+          description: Local implementation inventory, not production verification.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [version, internalVersion, implementationStatus, financialExecution, primaryNavigation, unimplementedModules, apiRoutes, correlationId]
+                properties:
+                  version: { type: string, enum: ['2.0.0'] }
+                  internalVersion: { type: string, pattern: '^2\.0\.0\+omegafinal' }
+                  designations:
+                    type: array
+                    description: Programme labels for this build. They assert no capability or certification.
+                    items: { type: string }
+                  designationsAssertCapability: { type: boolean, enum: [false] }
+                  implementationStatus: { type: string, enum: [PARTIAL] }
+                  financialExecution: { type: boolean, enum: [false] }
+                  correlationId: { type: string }
+                  primaryNavigation:
+                    type: array
+                    items:
+                      type: object
+                      required: [module, label, route]
+                      properties:
+                        module: { type: string }
+                        label: { type: string }
+                        route: { type: string }
+                  unimplementedModules: { type: array, items: { type: string } }
+                  apiRoutes:
+                    type: object
+                    additionalProperties: { type: array, items: { type: string } }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+components:
+  parameters:
+    FromDate:
+      name: fromDate
+      in: query
+      description: Investec booking-date window start, inclusive. Defaults to UTC today minus 30 days. Applies only to the Investec source.
+      schema: { type: string, format: date }
+    ToDate:
+      name: toDate
+      in: query
+      description: Investec booking-date window end, inclusive. Defaults to UTC today. Must not be future-dated or more than 93 days after the start.
+      schema: { type: string, format: date }
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+  schemas:
+    ReadEnvelope:
+      type: object
+      required: [source, sourceTimestamp, correlationId]
+      properties:
+        source: { type: string, nullable: true }
+        sourceTimestamp: { type: string, nullable: true }
+        correlationId: { type: string }
+    Error:
+      type: object
+      required: [error]
+      properties:
+        error: { type: string }
+        correlationId: { type: string }
+        correlation_id: { type: string }
+        upstream_status: { type: integer, nullable: true }
+        incident_routing:
+          type: object
+          properties:
+            failed_destinations:
+              type: array
+              items: { type: string, enum: [Teams, EventBus] }
+            teams_http_status: { type: integer, nullable: true }
+  responses:
+    Unauthorized:
+      description: Authentication required.
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/Error' }
+    Forbidden:
+      description: Authenticated identity lacks the module grant.
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/Error' }
+    InvalidRequest:
+      description: Invalid query parameter.
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/Error' }
+    DependencyError:
+      description: Backend data or mandatory incident delivery unavailable; access remains closed.
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/Error' }

@@ -1,0 +1,37 @@
+runbookId: RB-ALL-ACCOUNT-UNIFICATION-ORCHESTRATOR-001
+version: "1.1.0"
+status: ACTIVE
+title: All Onboarded Account Unification Orchestrator
+risk: MEDIUM
+confirmationPhrase: "CONFIRM RUNBOOK EXECUTION: RB-ALL-ACCOUNT-UNIFICATION-ORCHESTRATOR-001"
+contract:
+  movesMoney: false
+  submitsBankInstructions: false
+  mutatesBalances: false
+  idempotent: true
+  pnrPreflightRequired: true
+  approvalEnvelopeRequired: true
+  confirmationPhraseRequired: true
+  dryRunByDefault: true
+  failClosed: true
+scope:
+  authoritativeAccountTable: public.linked_bank_accounts
+  inclusionRule: linked_at and id, vault_id, kore_id, account_number are present
+  orchestrationSource: Fabric Gateway /api/accounts/entities
+  endpoint: http://korenet-api.default.svc.cluster.local/api/Unify/orchestrator/execute
+  timeoutSeconds:
+    minimum: 300
+    maximum: 1800
+    approvalBound: true
+implementation:
+  executionPath: global-fabric-account-unification
+  scriptPath: Scripts/rb_all_account_unification_orchestrator_001.py
+  registrationStatus: ACTIVE
+  implementationStatus: READY
+  disableEnv: RUNBOOK_DISABLE_ALL_ACCOUNT_UNIFICATION_ORCHESTRATOR
+acceptance:
+  - authoritative onboarded account count is greater than zero
+  - global orchestrator reports zero failed entities
+  - entities processed is greater than zero
+  - accounts synced is at least the authoritative onboarded account count
+  - no payment, settlement, bank instruction, or balance mutation occurs
