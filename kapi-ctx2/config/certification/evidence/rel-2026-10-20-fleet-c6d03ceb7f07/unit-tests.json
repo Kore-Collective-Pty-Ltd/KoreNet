@@ -1,0 +1,12 @@
+{
+ "schema": "korenet.certification-evidence/v1",
+ "releaseId": "rel-2026-10-20-fleet-c6d03ceb7f07",
+ "gate": "UNIT",
+ "collectedAt": "2026-10-20T17:26:20.751532+00:00",
+ "source": "Azure DevOps run 63/64 ValidateOmegaFinal",
+ "summary": "Omega.MasterStateMachine.Tests 10/10 passed (net10.0), run 61 task 'Validate Omega truth, evidence and replay controls'",
+ "pipelineRun": "https://dev.azure.com/KoreNet/KoreNet/_build/results?buildId=64",
+ "passed": true,
+ "total": 10,
+ "failed": 0
+}
