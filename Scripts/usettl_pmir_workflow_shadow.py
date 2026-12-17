@@ -3,6 +3,7 @@
 A sequence match demonstrates ordering only. It cannot authorize a release,
 prove backing, or establish bank posting, credit or finality.
 """
+
 STAGES = (
     "RESERVATION",
     "PROVISIONAL_POST_INTERNAL",
@@ -29,8 +30,10 @@ def inspect_order(events):
         accepted.append(event)
     return {
         "mode": "SHADOW_ONLY",
-        "sequenceStatus": "INVALID" if error else (
-            "ORDER_MATCH" if len(accepted) == len(STAGES) else "INCOMPLETE"
+        "sequenceStatus": (
+            "INVALID"
+            if error
+            else ("ORDER_MATCH" if len(accepted) == len(STAGES) else "INCOMPLETE")
         ),
         "matchedStages": accepted,
         "nextExpected": STAGES[len(accepted)] if len(accepted) < len(STAGES) else None,
