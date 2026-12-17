@@ -22,6 +22,17 @@ class PersistenceWiringTests(unittest.TestCase):
             with self.assertRaises(korenet_wiring.UnifiedSettlementPersistenceUnavailable):
                 korenet_wiring.build_engine()
 
+    def test_unarmed_bank_route_has_no_internal_fallback(self):
+        with mock.patch.object(korenet_wiring, "SqlKoreLedger", return_value=mock.Mock()), \
+             mock.patch.object(korenet_wiring, "SqlIdempotencyStore", return_value=mock.Mock()), \
+             mock.patch.object(korenet_wiring.TrueLayerPayoutGateway, "enabled", return_value=False), \
+             mock.patch.object(korenet_wiring.RailDispatcherBankGateway, "enabled", return_value=False), \
+             mock.patch.object(korenet_wiring.KoreChainDLTGateway, "enabled", return_value=False):
+            engine, gateway = korenet_wiring.build_engine()
+        self.assertIsNone(gateway)
+        self.assertIsNone(engine.bank_gateway)
+        self.assertTrue(engine.require_authenticated_bank_evidence)
+
     def test_unconfigured_state_store_is_not_durable_and_fails_closed(self):
         with mock.patch.object(korenet_wiring, "_sql_connection_string", return_value=""):
             store = korenet_wiring.SqlSettlementStore()
@@ -113,6 +124,21 @@ class CoreLedgerDispatchSafetyTests(unittest.TestCase):
         self.assertEqual(report["skipped"], 1)
         self.assertEqual(report["unknown"], 1)
         self.assertEqual(report["dispatched"], 0)
+
+    def test_legacy_dispatch_skips_bank_confirmed_record(self):
+        import json
+
+        connector = self._connector(None)
+        conn = mock.MagicMock()
+        cursor = conn.cursor.return_value.__enter__.return_value
+        cursor.fetchall.return_value = [(json.dumps({
+            "state": "SETTLED",
+            "external_refs": "bank-confirmed-reference",
+            "route": {"route_type": "SWIFT", "eligible": True},
+            "instruction": {"payment_id": "payment-already-credited"},
+        }),)]
+        with mock.patch.object(connector, "_connect", return_value=conn):
+            self.assertEqual(connector._settled_bank_instructions(), [])
 
     def test_dispatch_schema_is_canonical_sql_and_one_shot(self):
         schema = korenet_wiring.CoreLedgerBankConnector._SCHEMA
