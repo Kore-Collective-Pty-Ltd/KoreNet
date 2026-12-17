@@ -95,7 +95,9 @@ def resolve_connection_string() -> str:
     if not raw:
         fail(f"{SQL_ENV_VAR} is not configured")
     if re.match(r"(?i)^\s*postgres(ql)?://", raw):
-        fail("connection string is not an Azure SQL connection string; PostgreSQL is retired")
+        fail(
+            "connection string is not an Azure SQL connection string; PostgreSQL is retired"
+        )
     return raw
 
 
@@ -150,7 +152,9 @@ def main() -> None:
         if parameters.get(key) != expected_value:
             fail(f"{key} must equal the fixed approved value")
     if parameters.get("routingNumber", "") != "" or parameters.get("iban", "") != "":
-        fail("routingNumber and iban must remain empty until bank-issued values are supplied")
+        fail(
+            "routingNumber and iban must remain empty until bank-issued values are supplied"
+        )
 
     raw_connection = resolve_connection_string()
 
@@ -172,28 +176,42 @@ def main() -> None:
             balance_before = vault[2]
 
             cursor.execute(
-                'SELECT [Id], [VaultId], [AccountNumber] FROM fabric.[BankAccountPairings] '
-                'WHERE [AccountNumber] LIKE ?',
+                "SELECT [Id], [VaultId], [AccountNumber] FROM fabric.[BankAccountPairings] "
+                "WHERE [AccountNumber] LIKE ?",
                 (_digits_like(ACCOUNT_NUMBER),),
             )
             existing = [
-                (row[0], row[1]) for row in cursor.fetchall() if _digits(row[2]) == ACCOUNT_NUMBER
+                (row[0], row[1])
+                for row in cursor.fetchall()
+                if _digits(row[2]) == ACCOUNT_NUMBER
             ]
-            stale = [row for row in existing if row[1] not in (VAULT_ID, PLACEHOLDER_VAULT_ID)]
+            stale = [
+                row
+                for row in existing
+                if row[1] not in (VAULT_ID, PLACEHOLDER_VAULT_ID)
+            ]
             if stale:
                 fail("account is paired to an unexpected vault; refusing to clobber")
 
-            placeholder_ids = [row[0] for row in existing if row[1] == PLACEHOLDER_VAULT_ID]
+            placeholder_ids = [
+                row[0] for row in existing if row[1] == PLACEHOLDER_VAULT_ID
+            ]
             if placeholder_ids:
                 cursor.execute(VAULT_SHARE_SQL, (PLACEHOLDER_VAULT_ID,))
                 placeholder = _row(cursor.fetchone())
-                if not placeholder or placeholder[0] != PLACEHOLDER_CURRENCY \
-                        or placeholder[1] is not True or not _is_zero(placeholder[2]):
-                    fail("placeholder vault does not match the expected empty-placeholder shape")
+                if (
+                    not placeholder
+                    or placeholder[0] != PLACEHOLDER_CURRENCY
+                    or placeholder[1] is not True
+                    or not _is_zero(placeholder[2])
+                ):
+                    fail(
+                        "placeholder vault does not match the expected empty-placeholder shape"
+                    )
                 # One JSON array parameter replaces PostgreSQL's ``= ANY(text[])``.
                 cursor.execute(
-                    'UPDATE fabric.[BankAccountPairings] SET [IsActive] = 0, [LastModified] = ? '
-                    f'WHERE [Id] {_BIN} IN (SELECT [value] FROM OPENJSON(?))',
+                    "UPDATE fabric.[BankAccountPairings] SET [IsActive] = 0, [LastModified] = ? "
+                    f"WHERE [Id] {_BIN} IN (SELECT [value] FROM OPENJSON(?))",
                     (now.replace(tzinfo=None), json.dumps(placeholder_ids)),
                 )
 
@@ -210,63 +228,95 @@ def main() -> None:
 
             cursor.execute(
                 PAIRING_MERGE_SQL,
-                (PAIRING_ID, VAULT_ID, BANK_NAME, SWIFT_CODE, ACCOUNT_NUMBER,
-                 'bryan@korenet.cloud', JURISDICTION,
-                 now.replace(tzinfo=None), now.replace(tzinfo=None)),
+                (
+                    PAIRING_ID,
+                    VAULT_ID,
+                    BANK_NAME,
+                    SWIFT_CODE,
+                    ACCOUNT_NUMBER,
+                    "bryan@korenet.cloud",
+                    JURISDICTION,
+                    now.replace(tzinfo=None),
+                    now.replace(tzinfo=None),
+                ),
             )
             cursor.execute(
                 LINK_MERGE_SQL,
-                (LINK_ID, VAULT_ID, KORE_ID, ROLE, ACCOUNT_HOLDER, BANK_NAME, SWIFT_CODE,
-                 ACCOUNT_NUMBER, CURRENCY, JURISDICTION, now.replace(tzinfo=None), 'bryan@korenet.cloud'),
+                (
+                    LINK_ID,
+                    VAULT_ID,
+                    KORE_ID,
+                    ROLE,
+                    ACCOUNT_HOLDER,
+                    BANK_NAME,
+                    SWIFT_CODE,
+                    ACCOUNT_NUMBER,
+                    CURRENCY,
+                    JURISDICTION,
+                    now.replace(tzinfo=None),
+                    "bryan@korenet.cloud",
+                ),
             )
 
             cursor.execute(
-                'SELECT [Id],[VaultId],[SwiftCode],RIGHT([AccountNumber],4),[IsActive],[LedgerSyncEnabled] '
-                f'FROM fabric.[BankAccountPairings] WHERE [Id] {_BIN} = ?',
+                "SELECT [Id],[VaultId],[SwiftCode],RIGHT([AccountNumber],4),[IsActive],[LedgerSyncEnabled] "
+                f"FROM fabric.[BankAccountPairings] WHERE [Id] {_BIN} = ?",
                 (PAIRING_ID,),
             )
             pairing = _row(cursor.fetchone())
             cursor.execute(
-                'SELECT [id],[vault_id],[kore_id],[swift_code],RIGHT([account_number],4),[currency],'
-                '[available_balance],[pending_balance],[is_reconciled] '
-                f'FROM fabric.[linked_bank_accounts] WHERE [id] {_BIN} = ?',
+                "SELECT [id],[vault_id],[kore_id],[swift_code],RIGHT([account_number],4),[currency],"
+                "[available_balance],[pending_balance],[is_reconciled] "
+                f"FROM fabric.[linked_bank_accounts] WHERE [id] {_BIN} = ?",
                 (LINK_ID,),
             )
             link = _row(cursor.fetchone())
-            if pairing != (PAIRING_ID, VAULT_ID, SWIFT_CODE, '6273', True, True) \
-                    or not link or link[:6] != (LINK_ID, VAULT_ID, KORE_ID, SWIFT_CODE, '6273', CURRENCY):
+            if (
+                pairing != (PAIRING_ID, VAULT_ID, SWIFT_CODE, "6273", True, True)
+                or not link
+                or link[:6]
+                != (LINK_ID, VAULT_ID, KORE_ID, SWIFT_CODE, "6273", CURRENCY)
+            ):
                 fail("post-write verification failed")
             if not _is_zero(link[6]) or not _is_zero(link[7]) or link[8] is not False:
                 fail("link row must carry zero balances and remain unreconciled")
 
-            cursor.execute(f'SELECT [Balance] FROM fabric.[Vaults] WHERE [Id] {_BIN} = ?', (VAULT_ID,))
+            cursor.execute(
+                f"SELECT [Balance] FROM fabric.[Vaults] WHERE [Id] {_BIN} = ?",
+                (VAULT_ID,),
+            )
             if _row(cursor.fetchone())[0] != balance_before:
                 fail("vault balance changed; aborting")
 
             cursor.execute(
-                'SELECT COUNT(*) FROM fabric.[BankAccountPairings] '
-                f'WHERE [VaultId] {_BIN} = ? AND [IsActive] = 1',
+                "SELECT COUNT(*) FROM fabric.[BankAccountPairings] "
+                f"WHERE [VaultId] {_BIN} = ? AND [IsActive] = 1",
                 (PLACEHOLDER_VAULT_ID,),
             )
             if cursor.fetchone()[0] != 0:
                 fail("placeholder pairing is still active")
         connection.commit()
 
-    print(json.dumps({
-        "status": "COMPLETED_LOCAL",
-        "runbookId": RUNBOOK_ID,
-        "correlationId": correlation_id,
-        "pairingId": PAIRING_ID,
-        "linkedAccountId": LINK_ID,
-        "vaultId": VAULT_ID,
-        "accountEnding": "6273",
-        "currency": CURRENCY,
-        "retiredPlaceholderPairings": len(placeholder_ids),
-        "availableBalance": "0",
-        "pendingBalance": "0",
-        "isReconciled": False,
-        "movesMoney": False,
-    }, separators=(",", ":")))
+    print(
+        json.dumps(
+            {
+                "status": "COMPLETED_LOCAL",
+                "runbookId": RUNBOOK_ID,
+                "correlationId": correlation_id,
+                "pairingId": PAIRING_ID,
+                "linkedAccountId": LINK_ID,
+                "vaultId": VAULT_ID,
+                "accountEnding": "6273",
+                "currency": CURRENCY,
+                "retiredPlaceholderPairings": len(placeholder_ids),
+                "availableBalance": "0",
+                "pendingBalance": "0",
+                "isReconciled": False,
+                "movesMoney": False,
+            },
+            separators=(",", ":"),
+        )
+    )
 
 
 if __name__ == "__main__":
