@@ -1,0 +1,72 @@
+runbookId: RB-FABRICDB-ORCHESTRATION-001
+title: FabricDb Migration Plan and History Verification
+version: "1.0.0"
+status: LOCAL_IMPLEMENTATION_NOT_DEPLOYED
+risk: HIGH
+registration:
+  localCatalogRegistered: true
+  liveRegistrationVerified: false
+  executable: true
+  verificationOnly: true
+  directExecutionSupported: false
+implementation:
+  handler: Tools/runbook-executor/src/fabricDbOrchestrationRunbook.ts
+  tests: Tools/runbook-executor/src/fabricDbOrchestrationRunbook.test.ts
+target:
+  host: korenetprog.postgres.database.azure.com
+  database: korenet_fabric
+  tenant: Must equal the executor's configured tenant and the signed parameters.
+parametersSchema:
+  type: object
+  additionalProperties: false
+  required: [tenantId, requiredMigrationIds, executionIntentObject]
+  properties:
+    tenantId:
+      type: string
+      format: uuid
+    mode:
+      type: string
+      enum: [plan, verify]
+      default: plan
+    requiredMigrationIds:
+      type: array
+      minItems: 1
+      maxItems: 500
+      uniqueItems: true
+      items:
+        type: string
+        pattern: '^[A-Za-z0-9_]{1,200}$'
+    executionIntentObject:
+      type: object
+      additionalProperties: false
+      required: [runbookId, requestedAction, verificationOnly, movesMoney]
+      properties:
+        runbookId:
+          const: RB-FABRICDB-ORCHESTRATION-001
+        requestedAction:
+          const: VERIFY_FABRICDB_MIGRATION_HISTORY
+        verificationOnly:
+          const: true
+        movesMoney:
+          const: false
+gate:
+  confirmationPhrase: "CONFIRM RUNBOOK EXECUTION: RB-FABRICDB-ORCHESTRATION-001"
+  approvalEnvelopeRequired: true
+  pnrPreflightRequired: true
+  killSwitchBlocks: true
+behavior:
+  plan: No database connection. Returns the signed migration selection and separate freeze prerequisites.
+  verify: Certificate-validated TLS, exact server/database identity and repeatable-read read-only transaction; parameterized history lookup; missing IDs fail verification.
+  historyScope: public.__EFMigrationsHistory for the explicit signed selection only; database history is not tenant-owned application data.
+  limitation: History rows and schema presence do not prove schema contents, issuer trust, release readiness or completed ledger freeze.
+ledgerFreezeHandoff:
+  runbookId: RB-LEDGER-FREEZE-SCHEMA-MIGRATE-001
+  automaticExecution: false
+  readiness: NOT_EVALUATED
+  requiredEvidence: [RECOVERY, AZURE_ACCEPTANCE, ROLE_REVIEW, QUIESCENCE]
+effects:
+  schemaMutation: false
+  financialExecution: false
+  appliesBulkSql: false
+  invokesOrchestrateAll: false
+  emitsAuditAndAlerts: true

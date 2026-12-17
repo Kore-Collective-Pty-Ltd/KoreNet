@@ -1,0 +1,68 @@
+<?xml version="1.0"?>
+<doc>
+    <assembly>
+        <name>FleetToolsClient</name>
+    </assembly>
+    <members>
+        <member name="M:FleetToolsClient.DependencyInjection.AddFleetToolsClient(Microsoft.Extensions.DependencyInjection.IServiceCollection,Microsoft.Extensions.Configuration.IConfiguration)">
+            <summary>
+            Registers <see cref="T:FleetToolsClient.IFleetToolsClient"/> with retry policy (Polly) and idempotency.
+            Call after <c>AddCommonFabric</c>.
+            </summary>
+        </member>
+        <member name="T:FleetToolsClient.FleetToolsHttpClient">
+            <summary>
+            HTTP client implementation for KoreNet Tools OpenAPI.
+            Applies retry (Polly) and idempotency via correlationId.
+            Always calls <see cref="M:FleetToolsClient.FleetToolsHttpClient.PublishErrorAsync(FleetToolsClient.Models.PublishErrorRequest,System.Threading.CancellationToken)"/> before returning on error paths.
+            </summary>
+        </member>
+        <member name="T:FleetToolsClient.IFleetToolsClient">
+            <summary>
+            Client for KoreNet Tools OpenAPI (korenet-tools-openapi.json).
+            Rule: publishError MUST be called before returning from any error path.
+            agentId and senderAgentId MUST be set consistently per plugin persona contract.
+            </summary>
+        </member>
+        <member name="M:FleetToolsClient.IFleetToolsClient.ListAgentsAsync(System.Threading.CancellationToken)">
+            <summary>List all registered fleet agents.</summary>
+        </member>
+        <member name="M:FleetToolsClient.IFleetToolsClient.GetAgentStatusAsync(System.String,System.Threading.CancellationToken)">
+            <summary>Get status of a specific agent.</summary>
+        </member>
+        <member name="M:FleetToolsClient.IFleetToolsClient.SelectAgentForTopicAsync(System.String,System.Threading.CancellationToken)">
+            <summary>
+            Select the best available agent for a given topic.
+            Returns null if no healthy agent found.
+            </summary>
+        </member>
+        <member name="M:FleetToolsClient.IFleetToolsClient.RouteTaskAsync(FleetToolsClient.Models.RouteTaskRequest,System.Threading.CancellationToken)">
+            <summary>
+            Route a task to an agent. Internally resolves the agent by topic.
+            MUST call publishError before returning on failure.
+            </summary>
+        </member>
+        <member name="M:FleetToolsClient.IFleetToolsClient.PublishErrorAsync(FleetToolsClient.Models.PublishErrorRequest,System.Threading.CancellationToken)">
+            <summary>
+            Publish an error event via the Fleet Tools error bus.
+            This MUST be called before returning from any error path per OpenAPI contract rule.
+            </summary>
+        </member>
+        <member name="M:FleetToolsClient.IFleetToolsClient.PublishErrorAndRethrowAsync(System.Exception,System.String,System.String,System.String,System.String,System.Threading.CancellationToken)">
+            <summary>Convenience: publish error then re-throw exception.</summary>
+        </member>
+        <member name="T:FleetToolsClient.Models.FleetAgentTopics">
+            <summary>Canonical topic → agent mapping per KoreNet Tools OpenAPI spec.</summary>
+        </member>
+        <member name="T:FleetToolsClient.Security.FleetToolsAuthHandler">
+            <summary>
+            Attaches the fleet API credential to every outbound request. The key is
+            resolved from <see cref="P:FleetToolsClient.FleetToolsOptions.ApiKey"/> or the
+            KORENET_API_KEY environment variable — never inline. When no credential
+            is configured the handler throws before the request leaves the process:
+            fleet APIs reject unauthenticated callers anyway, so failing closed at
+            the client is the honest behaviour.
+            </summary>
+        </member>
+    </members>
+</doc>

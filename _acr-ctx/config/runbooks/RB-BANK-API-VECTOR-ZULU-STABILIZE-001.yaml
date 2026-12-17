@@ -1,0 +1,56 @@
+runbookId: RB-BANK-API-VECTOR-ZULU-STABILIZE-001
+title: Stabilize SA bank-cluster API and synchronize Vector Zulu credentials
+version: 1
+risk: HIGH
+
+registration:
+  registered: false
+  registrationStatus: NOT_REGISTERED
+  implementationStatus: BLOCKED_NO_BANK_CLUSTER_RUNBOOK_EXECUTOR
+  executable: false
+  scriptPath: Scripts/repair-bank-api-vector-zulu.ps1
+
+executionPlane:
+  requiredCluster: aks-korenet-banks-southafricanorth
+  localExecutorPresent: false
+  centralExecutorCrossClusterAccess: false
+  verifiedAt: "2026-08-08"
+  requiredRemediation: >-
+    Deploy a governed runbook executor into the bank cluster, or establish an
+    approved cross-cluster execution path with PNR preflight, signed approval
+    envelope validation, least-privilege RBAC and rollback evidence.
+
+gate:
+  confirmationPhrase: "CONFIRM RUNBOOK EXECUTION: RB-BANK-API-VECTOR-ZULU-STABILIZE-001"
+  pnrPreflightRequired: true
+  killSwitchBlocks: true
+
+scope:
+  cluster: aks-korenet-banks-southafricanorth
+  namespace: korenet
+  deployment: korenet-api
+  secretProviderClass: korenet-api-kv
+
+operations:
+  - server-validate and apply the existing Key Vault CSI provider
+  - synchronize the dedicated Vector Zulu Kubernetes secret
+  - port plain configuration and locally resolvable secret references from prod
+  - verify rollout readiness and HTTP health
+
+safety:
+  secretValuesLogged: false
+  copiesSecretValuesAcrossClusters: false
+  rollbackOnFailure: true
+  rollbackArtifacts:
+    - Deployment
+    - SecretProviderClass
+  financialExecution: false
+  paymentOrSettlementTriggered: false
+
+outputContract:
+  requiredFields:
+    - correlationId
+    - causationId
+    - timestampUtc
+    - eventType
+    - status

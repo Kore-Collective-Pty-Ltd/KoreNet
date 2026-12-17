@@ -1,0 +1,53 @@
+{
+  "pairingId": "BAP-UBSWCHZH-KORE-TREASURY-CH-001",
+  "bankNodeId": "ubs",
+  "edgeNodeId": "agent-ubs",
+  "bankTenantId": "UBSWCHZH-TENANT",
+  "koreTenantId": "KORE-COLLECTIVE-PTY-LTD",
+  "trustAnchorId": "TA-BAP-UBSWCHZH-KORE-TREASURY-CH-001",
+  "mandateId": "MANDATE-BAP-UBSWCHZH-KORE-TREASURY-CH-001",
+  "delegationId": "DEL-BAP-UBSWCHZH-KORE-TREASURY-CH-001",
+  "pairingCertificate": "KSSCP-CERT-BAP-UBSWCHZH-KORE-TREASURY-CH-001",
+  "allowedOperations": [
+    "PAYMENT_INSTRUCTION",
+    "DELIVERY_STATUS",
+    "GPI_TRACK",
+    "LEDGER_SYNC",
+    "RECONCILIATION",
+    "SETTLEMENT_CONFIRM",
+    "INSTRUCTION_INGEST"
+  ],
+  "allowedMessageTypes": [
+    "PAYMENT",
+    "SETTLEMENT",
+    "LEDGER",
+    "RECONCILIATION",
+    "TREASURY",
+    "OPS",
+    "TECHNICAL",
+    "SECURITY",
+    "GOVERNANCE",
+    "COMPLIANCE"
+  ],
+  "allowedLedgerScopes": [
+    "settlement",
+    "reconciliation",
+    "nostro",
+    "vostro"
+  ],
+  "allowedSettlementScopes": [
+    "swift-mx",
+    "pacs008",
+    "rtn",
+    "gpi"
+  ],
+  "allowedCommunicationScopes": [
+    "treasury",
+    "ops"
+  ],
+  "jurisdiction": "CH",
+  "issuedAt": "2026-12-14T13:09:24Z",
+  "expiresAt": "2027-12-14T13:09:24Z",
+  "membership": "FOUNDING",
+  "status": "REGISTERED"
+}

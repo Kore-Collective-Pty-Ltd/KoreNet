@@ -1,0 +1,12 @@
+{
+  "bank": "barclays",
+  "stamp": "20261214T130924Z",
+  "zip": "KoreNation_BARCLAYS_Welcome_Pack_20261214T130924Z.zip",
+  "sha256": "f3b05c6e0fd9c456e9649c4d8233d76a73eab6ee686912c9dcd2a61f35c9140a",
+  "fileCount": 24,
+  "membership": "FOUNDING",
+  "registeredMember": true,
+  "credentialScope": "sandbox-bootstrap",
+  "provenance": "LOCAL_IMPLEMENTATION",
+  "fabricated": false
+}

@@ -1,0 +1,67 @@
+apiVersion: apps/v1
+
+kind: Deployment
+
+metadata:
+  annotations:
+    korenet.io/approved-replicas: "2"
+    korenet.io/scale-down-requires: "human-instruction"
+
+  creationTimestamp: null
+
+  labels:
+
+    app: bitcoin-node
+
+  name: bitcoin-node
+
+  namespace: korenet
+
+spec:
+
+  replicas: 2
+
+  selector:
+
+    matchLabels:
+
+      app: bitcoin-node
+
+  strategy: {}
+
+  template:
+
+    metadata:
+
+      creationTimestamp: null
+
+      labels:
+
+        app: bitcoin-node
+
+    spec:
+
+      containers:
+
+      - image: korenetsacr.azurecr.io/korenet/bitcoin-node:7.7.7
+
+        name: bitcoin-node
+
+        resources: {}
+
+status: {}
+
+
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: bitcoin-node-pdb
+  namespace: korenet
+  annotations:
+    korenet.io/scale-down-requires: "human-instruction"
+spec:
+  minAvailable: 1
+  selector:
+    matchLabels:
+      app: bitcoin-node

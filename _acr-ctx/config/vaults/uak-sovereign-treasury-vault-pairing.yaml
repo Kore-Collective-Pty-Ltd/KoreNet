@@ -1,0 +1,53 @@
+# United African Kingdom — Sovereign Vault Infrastructure
+vaultId: UAK-SOVEREIGN-TREASURY-001
+entityName: United African Kingdom
+entityLei: UAK000000000001LEI
+vaultType: SOVEREIGN_NATION_TREASURY
+status: ACTIVE
+createdAt: 2026-06-11T00:00:00Z
+
+currencies:
+  - code: AFD
+    role: sovereign_currency
+  - code: ZAR
+    role: operational_primary
+  - code: USD
+    role: reserve_primary
+  - code: EUR
+    role: reserve_secondary
+  - code: GBP
+    role: reserve_tertiary
+
+pairedAccounts:
+  primaryTreasury:
+    bank: Standard Bank of South Africa
+    swift: SBZAZAJJ
+    accountRef: UAK-STDBANK-TREASURY-001
+    currency: ZAR
+  reserveAccount:
+    bank: Commonwealth Sovereign Reserve Bank
+    swift: CSRBKORE
+    accountRef: UAK-CSRB-RESERVE-001
+    currency: USD
+  clearingAccount:
+    bank: African Clearing House
+    swift: ACHKORE1
+    accountRef: UAK-ACH-CLEARING-001
+    currency: AFD
+
+custodian: Kore Collective (Pty) Ltd
+governance:
+  multiSigThreshold: 2
+  requiredSignatories:
+    - Bryan Wayne Maiden (Sovereign Principal)
+    - General Benjii (Military Authority)
+    - Kore Society Sovereign DAO Cooperative
+    - KoreNation (Platform Governance)
+
+protocols:
+  - Omega777
+  - Godmode
+  - Eternal
+  - Genesis
+  - Life
+  - Satoshi
