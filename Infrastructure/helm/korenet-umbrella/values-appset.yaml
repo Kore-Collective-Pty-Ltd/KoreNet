@@ -8809,8 +8809,8 @@ module-registry:
     tag: "20261201-282d5a977e"
 omegaomega-korenet-portal:
   image:
-    repository: korenetsacr.azurecr.io/korenet-api
-    tag: "20261201-282d5a977e"
+    repository: korenetsacr.azurecr.io/omegaomega-korenet-portal
+    tag: "38ec8d81aed9cad9d8db9af71823704944593eb4"
   env:
   - name: Teams__ApprovalPersistence__ExpectedDatabase
     value: KoreNetProd
