@@ -389,21 +389,86 @@ export const OMEGA_CATALOGUE = [
   },
   {
     "id": "OMEGA-A18",
-    "name": "OmegaSupreme",
+    "name": "OmegaFederation",
     "tier": "Advanced"
   },
   {
     "id": "OMEGA-A19",
-    "name": "OmegaCredit",
+    "name": "OmegaMemory",
     "tier": "Advanced"
   },
   {
     "id": "OMEGA-A20",
-    "name": "OmegaCollateral",
+    "name": "OmegaCommand",
     "tier": "Advanced"
   },
   {
     "id": "OMEGA-A21",
+    "name": "OmegaTopology",
+    "tier": "Advanced"
+  },
+  {
+    "id": "OMEGA-A22",
+    "name": "OmegaEnterprise",
+    "tier": "Advanced"
+  },
+  {
+    "id": "OMEGA-A23",
+    "name": "OmegaQuantum",
+    "tier": "Advanced"
+  },
+  {
+    "id": "OMEGA-A24",
+    "name": "OmegaAI",
+    "tier": "Advanced"
+  },
+  {
+    "id": "OMEGA-A25",
+    "name": "OmegaBlockchain",
+    "tier": "Advanced"
+  },
+  {
+    "id": "OMEGA-A26",
+    "name": "OmegaFinancialEngineering",
+    "tier": "Advanced"
+  },
+  {
+    "id": "OMEGA-A27",
+    "name": "OmegaGlobalCompliance",
+    "tier": "Advanced"
+  },
+  {
+    "id": "OMEGA-A28",
+    "name": "OmegaAdvancedSecurity",
+    "tier": "Advanced"
+  },
+  {
+    "id": "OMEGA-A29",
+    "name": "OmegaPredictiveAnalytics",
+    "tier": "Advanced"
+  },
+  {
+    "id": "OMEGA-A30",
+    "name": "OmegaCrossChain",
+    "tier": "Advanced"
+  },
+  {
+    "id": "OMEGA-A31",
+    "name": "OmegaSupreme",
+    "tier": "Advanced"
+  },
+  {
+    "id": "OMEGA-A32",
+    "name": "OmegaCredit",
+    "tier": "Advanced"
+  },
+  {
+    "id": "OMEGA-A33",
+    "name": "OmegaCollateral",
+    "tier": "Advanced"
+  },
+  {
+    "id": "OMEGA-A34",
     "name": "OmegaExposure",
     "tier": "Advanced"
   }

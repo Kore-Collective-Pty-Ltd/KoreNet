@@ -515,7 +515,7 @@ nodes:
     evidence:
       - { kind: HTTP_PROBE, authority: PUBLIC_PROBE, result: OK, ref: "GET /health 200; GET /omega/endstate 200 (see config/supernodes/omega-endstate-evidence.v1.json)" }
     blockers:
-      - { owner: KoreNet platform engineering, requirement: "Omega capabilities not certified (0/81); see docs/omegafinal/OMEGA-CAPABILITY-CERTIFICATION.md blockers" }
+      - { owner: KoreNet platform engineering, requirement: "Omega capabilities not certified (0/94); see docs/omegafinal/OMEGA-CAPABILITY-CERTIFICATION.md blockers" }
 
   # ------------------------------------------------------------- AI federation
   - id: SN-AI-BENJII-PRIME

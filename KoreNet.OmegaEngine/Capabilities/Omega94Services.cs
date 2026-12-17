@@ -4,7 +4,7 @@ namespace KoreNet.OmegaEngine.Capabilities;
 
 // These services assess supplied data only. They do not authenticate a bank,
 // approve a facility, create a lien, move funds, or issue a release certificate.
-internal static class Omega81Checks
+internal static class Omega94Checks
 {
     internal static bool Ref(string? value) => !string.IsNullOrWhiteSpace(value);
     internal static bool Currency(string? value) => value is { Length: 3 } &&
@@ -18,11 +18,8 @@ internal static class Omega81Checks
     }
 }
 
-public sealed class OmegaSupremeService : IOmegaCapabilityService
+public sealed class OmegaSupremeDependencyPlanner
 {
-    public OmegaCapabilityDescriptor Descriptor { get; } = new("OMEGA-A18", "OmegaSupreme",
-        "Dependency closure and governed convergence planning", ["OMEGA-A15", "OMEGA-A14"],
-        new Dictionary<string, string> { ["supreme.v1"] = "read-only dependency plan" });
     public sealed record Plan(IReadOnlyList<string> Ordered, IReadOnlyList<string> Findings);
     public Plan Assess(string target, IReadOnlyDictionary<string, IReadOnlyList<string>> graph,
         IReadOnlySet<string> independentlyVerified)
@@ -51,23 +48,22 @@ public sealed class OmegaSupremeService : IOmegaCapabilityService
     public Plan AssessCanonical(string target, IReadOnlySet<string> independentlyVerified) =>
         Assess(target, OmegaCapabilityCatalogue.All().ToDictionary(x => x.CatalogueId, x => x.Dependencies,
             StringComparer.Ordinal), independentlyVerified);
-    public Task<OmegaCapabilityProbe> ProbeAsync(CancellationToken cancellationToken = default)
+    internal OmegaCapabilityProbe SelfCheck()
     {
-        cancellationToken.ThrowIfCancellationRequested();
         var graph = new Dictionary<string, IReadOnlyList<string>> { ["A"] = ["B"], ["B"] = ["C"], ["C"] = [] };
         var plan = Assess("A", graph, new HashSet<string> { "C" });
         var cycle = Assess("A", new Dictionary<string, IReadOnlyList<string>> { ["A"] = ["A"] }, new HashSet<string>());
-        return Task.FromResult(Omega81Checks.Probe(Descriptor.CapabilityId,
+        return Omega94Checks.Probe("OMEGA-A31",
             ("transitive_order", plan.Ordered.SequenceEqual(new[] { "C", "B", "A" })),
             ("unverified_preserved", plan.Findings.Contains("unverified:B")),
             ("cycle_detected", cycle.Findings.Contains("cycle:A")),
-            ("unknown_detected", Assess("Z", graph, new HashSet<string>()).Findings.Contains("unknown:Z"))));
+            ("unknown_detected", Assess("Z", graph, new HashSet<string>()).Findings.Contains("unknown:Z")));
     }
 }
 
 public sealed class OmegaCreditService : IOmegaCapabilityService
 {
-    public OmegaCapabilityDescriptor Descriptor { get; } = new("OMEGA-A19", "OmegaCredit",
+    public OmegaCapabilityDescriptor Descriptor { get; } = new("OMEGA-A32", "OmegaCredit",
         "Mandate and facility evidence consistency", ["OMEGAGOVERNANCE", "OMEGALIQUIDITY", "OMEGA-A08"],
         new Dictionary<string, string> { ["credit.v1"] = "read-only facility evidence assessment" });
     public sealed record Facility(string Id, string Lender, string Borrower, string Currency, decimal Limit,
@@ -77,14 +73,14 @@ public sealed class OmegaCreditService : IOmegaCapabilityService
     public Assessment Assess(Facility f, DateTimeOffset asOf)
     {
         var issues = new List<string>();
-        if (!Omega81Checks.Ref(f.Id) || !Omega81Checks.Ref(f.Lender) || !Omega81Checks.Ref(f.Borrower)
+        if (!Omega94Checks.Ref(f.Id) || !Omega94Checks.Ref(f.Lender) || !Omega94Checks.Ref(f.Borrower)
             || string.Equals(f.Lender.Trim(), f.Borrower.Trim(), StringComparison.OrdinalIgnoreCase))
             issues.Add("invalid_parties_or_facility");
-        if (!Omega81Checks.Currency(f.Currency) || f.Limit <= 0 || f.Drawn < 0 || f.Drawn > f.Limit)
+        if (!Omega94Checks.Currency(f.Currency) || f.Limit <= 0 || f.Drawn < 0 || f.Drawn > f.Limit)
             issues.Add("invalid_currency_or_amounts");
         if (f.ExpiresAt <= asOf) issues.Add("expired_facility");
         var refs = new[] { f.MandateRef, f.BorrowerAcceptanceRef, f.InstitutionConfirmationRef };
-        if (refs.Any(x => !Omega81Checks.Ref(x)) || refs.Select(x => x?.Trim()).Distinct(StringComparer.OrdinalIgnoreCase).Count() != 3)
+        if (refs.Any(x => !Omega94Checks.Ref(x)) || refs.Select(x => x?.Trim()).Distinct(StringComparer.OrdinalIgnoreCase).Count() != 3)
             issues.Add("distinct_evidence_references_required");
         return new(issues.Count == 0, issues);
     }
@@ -93,7 +89,7 @@ public sealed class OmegaCreditService : IOmegaCapabilityService
         cancellationToken.ThrowIfCancellationRequested();
         var now = DateTimeOffset.UnixEpoch;
         var f = new Facility("test", "lender", "borrower", "ZAR", 100, 40, now.AddDays(1), "mandate", "acceptance", "institution");
-        return Task.FromResult(Omega81Checks.Probe(Descriptor.CapabilityId,
+        return Task.FromResult(Omega94Checks.Probe(Descriptor.CapabilityId,
             ("consistent_input", Assess(f, now).ReferencesAndInputsConsistent),
             ("overlimit_rejected", !Assess(f with { Drawn = 101 }, now).ReferencesAndInputsConsistent),
             ("missing_confirmation_rejected", !Assess(f with { InstitutionConfirmationRef = null }, now).ReferencesAndInputsConsistent),
@@ -104,7 +100,7 @@ public sealed class OmegaCreditService : IOmegaCapabilityService
 
 public sealed class OmegaCollateralService : IOmegaCapabilityService
 {
-    public OmegaCapabilityDescriptor Descriptor { get; } = new("OMEGA-A20", "OmegaCollateral",
+    public OmegaCapabilityDescriptor Descriptor { get; } = new("OMEGA-A33", "OmegaCollateral",
         "Title, valuation and encumbrance evidence consistency", ["OMEGALEDGER", "OMEGATRUST"],
         new Dictionary<string, string> { ["collateral.v1"] = "read-only encumbrance assessment" });
     public sealed record Asset(string Id, string Owner, string Currency, decimal Valuation, decimal Encumbered,
@@ -113,13 +109,13 @@ public sealed class OmegaCollateralService : IOmegaCapabilityService
     public Assessment Assess(Asset asset, DateTimeOffset asOf, TimeSpan maximumAge)
     {
         var issues = new List<string>();
-        if (!Omega81Checks.Ref(asset.Id) || !Omega81Checks.Ref(asset.Owner) ||
-            !Omega81Checks.Currency(asset.Currency) || asset.Valuation <= 0 ||
+        if (!Omega94Checks.Ref(asset.Id) || !Omega94Checks.Ref(asset.Owner) ||
+            !Omega94Checks.Currency(asset.Currency) || asset.Valuation <= 0 ||
             asset.Encumbered < 0 || asset.Encumbered > asset.Valuation) issues.Add("invalid_asset_or_amounts");
         if (maximumAge <= TimeSpan.Zero || asset.ValuedAt > asOf || asOf - asset.ValuedAt > maximumAge)
             issues.Add("valuation_stale_or_future");
         var refs = new[] { asset.TitleRef, asset.ValuationRef, asset.LienSearchRef };
-        if (refs.Any(x => !Omega81Checks.Ref(x)) || refs.Select(x => x?.Trim()).Distinct(StringComparer.OrdinalIgnoreCase).Count() != 3)
+        if (refs.Any(x => !Omega94Checks.Ref(x)) || refs.Select(x => x?.Trim()).Distinct(StringComparer.OrdinalIgnoreCase).Count() != 3)
             issues.Add("distinct_evidence_references_required");
         return new(issues.Count == 0 ? asset.Valuation - asset.Encumbered : null, issues);
     }
@@ -129,7 +125,7 @@ public sealed class OmegaCollateralService : IOmegaCapabilityService
         var now = DateTimeOffset.UnixEpoch.AddDays(3);
         var a = new Asset("test", "owner", "ZAR", 100, 25, now.AddDays(-1), "title", "valuation", "lien-search");
         var age = TimeSpan.FromDays(2);
-        return Task.FromResult(Omega81Checks.Probe(Descriptor.CapabilityId,
+        return Task.FromResult(Omega94Checks.Probe(Descriptor.CapabilityId,
             ("reported_residual", Assess(a, now, age).UnencumberedReportedValue == 75),
             ("stale_rejected", Assess(a, now.AddDays(3), age).UnencumberedReportedValue is null),
             ("overencumbered_rejected", Assess(a with { Encumbered = 101 }, now, age).UnencumberedReportedValue is null),
@@ -139,8 +135,8 @@ public sealed class OmegaCollateralService : IOmegaCapabilityService
 
 public sealed class OmegaExposureService : IOmegaCapabilityService
 {
-    public OmegaCapabilityDescriptor Descriptor { get; } = new("OMEGA-A21", "OmegaExposure",
-        "Consolidated exposure, limits and concentration assessment", ["OMEGA-A19", "OMEGA-A20", "OMEGALIQUIDITY"],
+    public OmegaCapabilityDescriptor Descriptor { get; } = new("OMEGA-A34", "OmegaExposure",
+        "Consolidated exposure, limits and concentration assessment", ["OMEGA-A32", "OMEGA-A33", "OMEGALIQUIDITY"],
         new Dictionary<string, string> { ["exposure.v1"] = "read-only exposure aggregation" });
     public sealed record Position(string Id, string Lender, string Borrower, string Group, string Currency,
         decimal Drawn, decimal Undrawn, decimal IndependentContingent, string? EvidenceRef);
@@ -155,9 +151,9 @@ public sealed class OmegaExposureService : IOmegaCapabilityService
             issues.Add("duplicate_position");
         if (positions.Select(p => p.EvidenceRef?.Trim()).Distinct(StringComparer.OrdinalIgnoreCase).Count() != positions.Count)
             issues.Add("duplicate_evidence");
-        if (positions.Any(p => !Omega81Checks.Ref(p.Id) || !Omega81Checks.Ref(p.Lender) ||
-            !Omega81Checks.Ref(p.Borrower) || !Omega81Checks.Ref(p.Group) || !Omega81Checks.Ref(p.EvidenceRef)
-            || !Omega81Checks.Currency(p.Currency) || p.Drawn < 0 || p.Undrawn < 0 || p.IndependentContingent < 0
+        if (positions.Any(p => !Omega94Checks.Ref(p.Id) || !Omega94Checks.Ref(p.Lender) ||
+            !Omega94Checks.Ref(p.Borrower) || !Omega94Checks.Ref(p.Group) || !Omega94Checks.Ref(p.EvidenceRef)
+            || !Omega94Checks.Currency(p.Currency) || p.Drawn < 0 || p.Undrawn < 0 || p.IndependentContingent < 0
             || (p.IndependentContingent > 0 && (p.Drawn > 0 || p.Undrawn > 0))))
             issues.Add("invalid_position_or_overlapping_contingent");
         if (issues.Count > 0) return new([], issues);
@@ -192,7 +188,7 @@ public sealed class OmegaExposureService : IOmegaCapabilityService
         var p = new Position("one", "lender", "borrower", "group", "ZAR", 40, 60, 0, "evidence-one");
         var q = p with { Id = "two", Currency = "USD", EvidenceRef = "evidence-two" };
         var r = Assess([p, q]);
-        return Task.FromResult(Omega81Checks.Probe(Descriptor.CapabilityId,
+        return Task.FromResult(Omega94Checks.Probe(Descriptor.CapabilityId,
             ("currency_separated", r.Totals.Count == 2 && r.Totals.All(t => t.Gross == 100)),
             ("duplicate_rejected", Assess([p, p]).Totals.Count == 0),
             ("overlap_rejected", Assess([p with { IndependentContingent = 10 }]).Totals.Count == 0),

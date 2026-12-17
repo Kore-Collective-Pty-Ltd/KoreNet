@@ -57,7 +57,7 @@ jobs:
           seed = json.loads(Path("Scripts/mqsga/omega_catalogue_snapshot.json").read_text())
           expected = sorted((entry["catalogueId"], entry["name"]) for entry in source)
           actual = sorted((entry["id"], entry["name"]) for entry in seed)
-          assert len(set(key for key, _ in expected)) == len(actual) == 81 and actual == expected
+          assert len(set(key for key, _ in expected)) == len(actual) == 94 and actual == expected
           PY
       - name: Test all registered Omega capabilities and their probes
         run: dotnet test KoreNet.OmegaEngine.Tests/KoreNet.OmegaEngine.Tests.csproj --configuration Release --filter FullyQualifiedName~OmegaCapabilityTests
@@ -77,8 +77,23 @@ jobs:
       - uses: actions/checkout@v4
         with:
           sparse-checkout: |
-            /*
-            !/global_sovereign_binder_output/
+            /Directory.Build.props
+            /Directory.Build.targets
+            /Directory.Packages.props
+            /NuGet.config
+            /global.json
+            /KoreNet.Common/
+            /KoreNet.Shared/
+            /KoreNet.Config/
+            /KoreNet.Auth/
+            /KoreNet.Governance/
+            /KoreNet.OmegaEngine/
+            /KoreNet.Sentinel.Contracts/
+            /RailSync.Contracts/
+            /Fabric.Data/
+            /Common.Fabric/
+            /src/
+            /OmegaOmega.KoreNet.PortalModule/
           sparse-checkout-cone-mode: false
       - name: Azure Login
         uses: azure/login@v2

@@ -3613,7 +3613,7 @@
     {
       "node": "SN-CORE-OMEGA-ENDSTATE",
       "owner": "KoreNet platform engineering",
-      "requirement": "Omega capabilities not certified (0/81); see docs/omegafinal/OMEGA-CAPABILITY-CERTIFICATION.md blockers"
+      "requirement": "Omega capabilities not certified (0/94); see docs/omegafinal/OMEGA-CAPABILITY-CERTIFICATION.md blockers"
     },
     {
       "node": "SN-AI-GENERAL-BENJII-EXTERNAL",

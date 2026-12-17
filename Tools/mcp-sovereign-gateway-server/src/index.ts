@@ -1194,7 +1194,7 @@ function createMcpServer(): McpServer {
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   (mcpServer.tool as any)(
     'omega.catalogue',
-    'Read the canonical 81 Omega capability requirements; not a live deployment claim.',
+    'Read the canonical 94 Omega capability requirements; not a live deployment claim.',
     { id: z.string().min(1).max(64).optional(), correlationId: z.string().uuid().optional() },
     async (args: { id?: string; correlationId?: string }) => {
       const corrId = args.correlationId ?? uuidv4();
@@ -1205,7 +1205,7 @@ function createMcpServer(): McpServer {
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   (mcpServer.tool as any)(
     'omega.live_catalogue',
-    'Compare the live Omega portal catalogue against all 81 canonical IDs and detect drift.',
+    'Compare the live Omega portal catalogue against all 94 canonical IDs and detect drift.',
     { correlationId: z.string().uuid().optional() },
     async (args: { correlationId?: string }) => {
       const corrId = args.correlationId ?? uuidv4();
@@ -2960,8 +2960,8 @@ const TOOL_SPECS: Record<string, ToolSpec> = {
   'gateways.inventory': { desc: 'Repository gateway and bridge inventory, including Vale contract; not runtime proof.', props: {} },
   'management.dashboard': { desc: 'Bounded parallel operational dashboard; counts/status only, no execution.', props: {} },
   'management.report': { desc: 'Read-only operational report with source receipts and explicit missing data.', props: {} },
-  'omega.catalogue': { desc: 'Read the canonical 81 Omega capability requirements; not a live deployment claim.', props: { id: { type: 'string' } } },
-  'omega.live_catalogue': { desc: 'Compare the live Omega portal catalogue against all 81 canonical IDs and detect drift.', props: {} },
+  'omega.catalogue': { desc: 'Read the canonical 94 Omega capability requirements; not a live deployment claim.', props: { id: { type: 'string' } } },
+  'omega.live_catalogue': { desc: 'Compare the live Omega portal catalogue against all 94 canonical IDs and detect drift.', props: {} },
   'omega.endstate': { desc: 'Read current reported OmegaOmega end-state and missing capability IDs; not independent certification.', props: {} },
   'omega.lights': { desc: 'Read live reported Omega readiness lights, counts and blockers.', props: {} },
   'omega.probe': { desc: 'Run the existing read-only portal self-verification probe for one canonical capability ID.', props: { id: { type: 'string' } }, required: ['id'] },

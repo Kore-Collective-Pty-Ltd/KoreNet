@@ -71,26 +71,117 @@ function capability(id: unknown) {
   if (!entry) throw new Error('Unknown canonical Omega capability ID');
   return entry;
 }
-// Issue #9081 adds four canonical requirements, not a release grant.
-const OMEGA81_CAMPAIGN = {
-  issue: 9081, target: 81, canonical: OMEGA_CATALOGUE.length,
+// Issue #9081 reconciles four capabilities with main's existing Supreme, not a release grant.
+const OMEGA94_CAMPAIGN = {
+  issue: 9081, target: 94, canonical: OMEGA_CATALOGUE.length,
   classification: 'CANONICAL_SOURCE_SERVICES_RUNTIME_UNVERIFIED',
   additions: [
-    { id: 'OMEGA-A18', name: 'OmegaSupreme', implementedBy: 'OMEGA-A18', scope: 'Cross-capability dependency closure and policy-constrained planning', status: 'SOURCE_SERVICE_UNVERIFIED' },
-    { id: 'OMEGA-A19', name: 'OmegaCredit', implementedBy: 'OMEGA-A19', scope: 'Institution-authored mandate and facility lifecycle evidence', status: 'SOURCE_SERVICE_UNVERIFIED' },
-    { id: 'OMEGA-A20', name: 'OmegaCollateral', implementedBy: 'OMEGA-A20', scope: 'Independently verified title, liens, valuation and encumbrance', status: 'SOURCE_SERVICE_UNVERIFIED' },
-    { id: 'OMEGA-A21', name: 'OmegaExposure', implementedBy: 'OMEGA-A21', scope: 'Consolidated exposure, limits, utilization and concentration evidence', status: 'SOURCE_SERVICE_UNVERIFIED' },
+    { id: 'OMEGA-A31', name: 'OmegaSupreme', implementedBy: 'OMEGA-A31', scope: 'Cross-capability dependency closure and policy-constrained planning', status: 'SOURCE_SERVICE_UNVERIFIED' },
+    { id: 'OMEGA-A32', name: 'OmegaCredit', implementedBy: 'OMEGA-A32', scope: 'Institution-authored mandate and facility lifecycle evidence', status: 'SOURCE_SERVICE_UNVERIFIED' },
+    { id: 'OMEGA-A33', name: 'OmegaCollateral', implementedBy: 'OMEGA-A33', scope: 'Independently verified title, liens, valuation and encumbrance', status: 'SOURCE_SERVICE_UNVERIFIED' },
+    { id: 'OMEGA-A34', name: 'OmegaExposure', implementedBy: 'OMEGA-A34', scope: 'Consolidated exposure, limits, utilization and concentration evidence', status: 'SOURCE_SERVICE_UNVERIFIED' },
   ],
   releaseDecision: 'NOT_ASSESSED',
 } as const;
 // Explicit dependencies currently declared in OmegaCapabilityCatalogue.cs;
 // absence of a declaration is not proof that dependency discovery is complete.
 const DECLARED_DEPENDENCIES: Readonly<Record<string, readonly string[]>> = {
-  'OMEGA-A17': ['OMEGA-04', 'OMEGA-A16'],
-  'OMEGA-A18': ["OMEGA-A15","OMEGA-A14"],
-  'OMEGA-A19': ["OMEGAGOVERNANCE","OMEGALIQUIDITY","OMEGA-A08"],
-  'OMEGA-A20': ["OMEGALEDGER","OMEGATRUST"],
-  'OMEGA-A21': ["OMEGA-A19","OMEGA-A20","OMEGALIQUIDITY"],
+  "OMEGASETTLEMENT": [
+    "OMEGALEDGER",
+    "OMEGA-20"
+  ],
+  "OMEGAORCHESTRATION": [
+    "OMEGA-05"
+  ],
+  "OMEGA-34": [
+    "OMEGALEDGER"
+  ],
+  "OMEGA-44": [
+    "OMEGASETTLEMENT"
+  ],
+  "OMEGA-A17": [
+    "OMEGA-04",
+    "OMEGA-A16"
+  ],
+  "OMEGA-A18": [
+    "OMEGA-10",
+    "OMEGAORCHESTRATION"
+  ],
+  "OMEGA-A19": [
+    "OMEGAINTELLIGENCE",
+    "OMEGA-17"
+  ],
+  "OMEGA-A20": [
+    "OMEGA-13",
+    "OMEGA-37"
+  ],
+  "OMEGA-A21": [
+    "OMEGA-10",
+    "OMEGA-21"
+  ],
+  "OMEGA-A22": [
+    "OMEGAORCHESTRATION",
+    "OMEGA-29"
+  ],
+  "OMEGA-A23": [
+    "OMEGATRUST",
+    "OMEGASECURITY"
+  ],
+  "OMEGA-A24": [
+    "OMEGAINTELLIGENCE",
+    "OMEGA-17"
+  ],
+  "OMEGA-A25": [
+    "OMEGA-21",
+    "OMEGA-44"
+  ],
+  "OMEGA-A26": [
+    "OMEGALIQUIDITY",
+    "OMEGASETTLEMENT"
+  ],
+  "OMEGA-A27": [
+    "OMEGAGOVERNANCE",
+    "OMEGASECURITY"
+  ],
+  "OMEGA-A28": [
+    "OMEGASECURITY",
+    "OMEGA-26"
+  ],
+  "OMEGA-A29": [
+    "OMEGA-43",
+    "OMEGAINTELLIGENCE"
+  ],
+  "OMEGA-A30": [
+    "OMEGA-A25",
+    "OMEGA-23"
+  ],
+  "OMEGA-A31": [
+    "OMEGAASSURANCE",
+    "OMEGA-A15",
+    "OMEGA-A22",
+    "OMEGA-A23",
+    "OMEGA-A24",
+    "OMEGA-A25",
+    "OMEGA-A26",
+    "OMEGA-A27",
+    "OMEGA-A28",
+    "OMEGA-A29",
+    "OMEGA-A30"
+  ],
+  "OMEGA-A32": [
+    "OMEGAGOVERNANCE",
+    "OMEGALIQUIDITY",
+    "OMEGA-A08"
+  ],
+  "OMEGA-A33": [
+    "OMEGALEDGER",
+    "OMEGATRUST"
+  ],
+  "OMEGA-A34": [
+    "OMEGA-A32",
+    "OMEGA-A33",
+    "OMEGALIQUIDITY"
+  ]
 };
 type PlanEntry = { id: string; reportedState: string; reportedVerification: string;
   findings: Record<string, number> };
@@ -120,7 +211,7 @@ export function supremeConvergencePlan(entries: readonly PlanEntry[]) {
 export function omegaCatalogue(id?: string) {
   return { source: CATALOGUE_SOURCE, classification: 'REPOSITORY_REQUIREMENTS', total: OMEGA_CATALOGUE.length,
     entries: id ? [capability(id)] : OMEGA_CATALOGUE,
-    ...(id ? {} : { sovereignProfiles: sovereignProfileRequirements(), omega81Campaign: OMEGA81_CAMPAIGN }),
+    ...(id ? {} : { sovereignProfiles: sovereignProfileRequirements(), omega94Campaign: OMEGA94_CAMPAIGN }),
     note: 'Catalogue membership does not establish deployment, operational readiness or certification.' };
 }
 export function mqsgaRequirements() {

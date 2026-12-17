@@ -73,7 +73,7 @@ public class OmegaOmegaEndStateTests
     public void Catalogue_entries_claim_only_registered_implementations()
     {
         var catalogue = OmegaCapabilityCatalogue.All();
-        catalogue.Should().HaveCount(81);
+        catalogue.Should().HaveCount(94);
         catalogue.Select(e => e.CatalogueId).Should().OnlyHaveUniqueItems();
         catalogue.Should().OnlyContain(e => e.ImplementedBy == e.CatalogueId);
         foreach (var entry in catalogue.Where(e => e.ImplementedBy == null))
@@ -257,7 +257,7 @@ public class OmegaOmegaEndStateTests
             e => VerifiedEvidence(acceptance: Full) with { CatalogueId = e.CatalogueId });
 
         Evaluator.EvaluateAll(catalogue, allCertified).Converged.Should().BeTrue();
-        var missingImplementation = requirements.Select(e => e.CatalogueId == "OMEGA-A18" ? e with { ImplementedBy = null } : e).ToList();
+        var missingImplementation = requirements.Select(e => e.CatalogueId == "OMEGA-A31" ? e with { ImplementedBy = null } : e).ToList();
         Evaluator.EvaluateAll(missingImplementation, allCertified).Converged.Should().BeFalse();
     }
 

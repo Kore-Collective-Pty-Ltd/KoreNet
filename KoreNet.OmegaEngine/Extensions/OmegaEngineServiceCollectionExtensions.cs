@@ -42,9 +42,9 @@ public static class OmegaEngineServiceCollectionExtensions
     }
 
     /// <summary>
-    /// All seventy-seven certifiable Omega capability services — the Ω01–Ω20
+    /// All ninety-one certifiable Omega capability services — the Ω01–Ω20
     /// canonical register, the Tier-20 functional requirements, Tiers Ω21–Ω50
-    /// and the Advanced register ΩA01–ΩA17.
+    /// and the Advanced register ΩA01–ΩA31.
     /// Each probes itself deterministically; capabilities wired to the live
     /// registry (Nexus, Singularity, Resonance, Omniscience) resolve their view
     /// from the registered set.
@@ -119,7 +119,7 @@ public static class OmegaEngineServiceCollectionExtensions
         services.AddSingleton<IOmegaCapabilityService, OmegaAuditService>();
         services.AddSingleton<IOmegaCapabilityService, OmegaSynchronyService>();
         services.AddSingleton<IOmegaCapabilityService, OmegaEvolutionService>();
-        // Advanced register (ΩA01–ΩA17).
+        // Advanced register (ΩA01–ΩA31).
         services.AddSingleton<IOmegaCapabilityService, OmegaAdvancedCelestialService>();
         services.AddSingleton<IOmegaCapabilityService, OmegaAdvancedTranscendentalService>();
         services.AddSingleton<IOmegaCapabilityService, OmegaAbsoluteService>();
@@ -138,6 +138,19 @@ public static class OmegaEngineServiceCollectionExtensions
         services.AddSingleton<OmegaInfinityService>();
         services.AddSingleton<IOmegaCapabilityService>(sp => sp.GetRequiredService<OmegaInfinityService>());
         services.AddSingleton<IOmegaCapabilityService, OmegaInfinityPrimeService>();
+        services.AddSingleton<IOmegaCapabilityService, OmegaFederationService>();
+        services.AddSingleton<IOmegaCapabilityService, OmegaMemoryService>();
+        services.AddSingleton<IOmegaCapabilityService, OmegaCommandService>();
+        services.AddSingleton<IOmegaCapabilityService, OmegaTopologyService>();
+        services.AddSingleton<IOmegaCapabilityService, OmegaEnterpriseService>();
+        services.AddSingleton<IOmegaCapabilityService, OmegaQuantumService>();
+        services.AddSingleton<IOmegaCapabilityService, OmegaAiService>();
+        services.AddSingleton<IOmegaCapabilityService, OmegaBlockchainService>();
+        services.AddSingleton<IOmegaCapabilityService, OmegaFinancialEngineeringService>();
+        services.AddSingleton<IOmegaCapabilityService, OmegaGlobalComplianceService>();
+        services.AddSingleton<IOmegaCapabilityService, OmegaAdvancedSecurityService>();
+        services.AddSingleton<IOmegaCapabilityService, OmegaPredictiveAnalyticsService>();
+        services.AddSingleton<IOmegaCapabilityService, OmegaCrossChainService>();
         services.AddSingleton<IOmegaCapabilityService, OmegaSupremeService>();
         services.AddSingleton<IOmegaCapabilityService, OmegaCreditService>();
         services.AddSingleton<IOmegaCapabilityService, OmegaCollateralService>();
@@ -188,8 +201,8 @@ public static class OmegaEngineServiceCollectionExtensions
         services.AddSingleton<Services.QuestHyperledgerQuantumService>();
 
         // DSM subsystem — concrete singleton, deliberately outside the
-        // IOmegaCapabilityService enumerable (registry stays exactly Ω01–Ω20)
-        // but injected by the desired-state endpoints and live-feed worker.
+        // IOmegaCapabilityService enumerable but injected by the desired-state
+        // endpoints and live-feed worker.
         services.AddSingleton<DesiredState.DesiredStateEvaluator>();
 
         return services;

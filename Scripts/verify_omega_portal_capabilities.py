@@ -19,11 +19,11 @@ def fetch(base, path):
 def verify(base, registry):
     expected = [row["id"] for row in registry]
     if (
-        len(expected) != 81
-        or len(set(expected)) != 81
+        len(expected) != 94
+        or len(set(expected)) != 94
         or not all(re.fullmatch(r"OMEGA[A-Z0-9-]+", key) for key in expected)
     ):
-        raise ValueError("Expected 81 distinct Omega777 registry IDs")
+        raise ValueError("Expected 94 distinct Omega777 registry IDs")
     requirements = {row["id"] for row in registry if "registered_service" in row and row["registered_service"] is None}
     expected_by_id = {row["id"]: row for row in registry}
     catalogue = fetch(base, "/omega/catalogue")
