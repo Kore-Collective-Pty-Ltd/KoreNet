@@ -1196,8 +1196,12 @@ VALUES (?, ?, ?)
             conn.close()
 
 
-def build_engine():
-    """Construct the production-wired UnifiedSettlementEngine."""
+def build_engine(*, bank_evidence_verifier=None):
+    """Construct the production-wired UnifiedSettlementEngine.
+
+    The optional verifier must be supplied by authenticated bank evidence
+    integration. An internal ledger or static source label is not proof.
+    """
     from .engine import UnifiedSettlementEngine
     from .spec import load_spec
 
@@ -1205,8 +1209,10 @@ def build_engine():
     # hard availability failure — never a silent in-memory settlement ledger.
     ledger = SqlKoreLedger()
 
-    gateway = InternalNodeDeskBankGateway(ledger=ledger)
-    trusted_sources = [_INTERNAL_SETTLEMENT_SOURCE]
+    # An internal book-entry adapter cannot deliver a customer bank payment.
+    # No armed external rail means no bank gateway, not an internal fallback.
+    gateway = None
+    trusted_sources = []
     if TrueLayerPayoutGateway.enabled():
         tl_gateway = TrueLayerPayoutGateway(ledger=ledger)
         if tl_gateway.configured:
@@ -1239,8 +1245,9 @@ def build_engine():
         bank_gateway=gateway,
         dlt_gateway=dlt_gateway,
         finality_provider=finality_provider,
-        evidence_verifier=StaticEvidenceVerifier(
+        evidence_verifier=bank_evidence_verifier or StaticEvidenceVerifier(
             trusted_sources=trusted_sources),
+        require_authenticated_bank_evidence=True,
         ledger=ledger,
         event_bus=service_bus_error_publisher,
         teams=teams_error_publisher,
@@ -1514,6 +1521,10 @@ IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name = N'UX_clbd_payment' AND obj
             except Exception:
                 continue
             if (rec.get("state") or "") != "SETTLED":
+                continue
+            # A bank-confirmed instruction has already reached the external
+            # route. The legacy internal-to-bank bridge must not submit it again.
+            if rec.get("external_refs"):
                 continue
             route_rec = rec.get("route") or {}
             route_type = str(route_rec.get("route_type") or "").upper()
