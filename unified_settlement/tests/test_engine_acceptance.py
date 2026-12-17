@@ -569,10 +569,90 @@ class TestEngineFlow(unittest.TestCase):
         engine.bank_gateway = type("G", (), {"submit": lambda self, r, i: {
             "accepted": True, "submission_reference": "sub-1"}})()
         engine.submit(ins.payment_id)
-        # skip record_external_settlement — reconcile must fail
+        # A matching internal entry cannot replace independent bank confirmation.
+        engine.ledger.record_entry({
+            "payment_id": ins.payment_id,
+            "amount": "100.00", "currency": "USD",
+            "beneficiary_endpoint_token": "TOKENIZED-ACC-42",
+        })
         res = engine.reconcile(ins.payment_id)
-        self.assertEqual(res.state, "REVIEW")
-        self.assertTrue(any(e.error_code == "RECONCILIATION_FAILURE" for e in engine.error_router.emitted))
+        self.assertEqual(res.state, "SETTLEMENT_PENDING")
+        self.assertEqual(res.error_code, "AWAITING_BANK_CONFIRMATION")
+        self.assertFalse(res.settled)
+
+    def test_production_bank_wait_rejects_static_source_verifier(self):
+        engine = _engine(require_authenticated_bank_evidence=True)
+        ins = _ingest(engine)
+        engine.verify_beneficiary(ins.payment_id)
+        engine.approve_compliance(ins.payment_id)
+        engine.select_route(ins.payment_id)
+        engine.request_authorization(ins.payment_id, maker="m", checker="c")
+        engine.bank_gateway = type("G", (), {"submit": lambda self, r, i: {
+            "accepted": True, "submission_reference": "sub-1"}})()
+        self.assertEqual(engine.submit(ins.payment_id).state, "SETTLEMENT_PENDING")
+        result = engine.record_external_settlement(ins.payment_id, {
+            "reference": "asserted-bank-ref", "source": "bank-api",
+            "timestamp": "2026-11-07T10:00:00Z",
+            "amount_match": True, "currency_match": True,
+            "settlement_beneficiary_match": True, "value_date_match": True,
+        })
+        self.assertEqual(result.state, "SETTLEMENT_PENDING")
+        self.assertEqual(result.error_code, "BANK_EVIDENCE_PROVIDER_UNAVAILABLE")
+        self.assertFalse(engine.reconcile(ins.payment_id).settled)
+
+    def test_production_bank_credit_requires_exact_customer_evidence(self):
+        class FixtureVerifier:
+            def authenticate(self, source, payload):
+                return source == "fixture-bank"
+
+        engine = _engine(
+            require_authenticated_bank_evidence=True,
+            evidence_verifier=FixtureVerifier(),
+        )
+        ins = _ingest(engine)
+        engine.verify_beneficiary(ins.payment_id)
+        engine.approve_compliance(ins.payment_id)
+        engine.select_route(ins.payment_id)
+        engine.request_authorization(ins.payment_id, maker="m", checker="c")
+        engine.bank_gateway = type("G", (), {"submit": lambda self, r, i: {
+            "accepted": True, "submission_reference": "sub-1"}})()
+        self.assertEqual(engine.submit(ins.payment_id).state, "SETTLEMENT_PENDING")
+        inst = engine.instructions[ins.payment_id]
+        evidence = {
+            "reference": "fixture-verified-ref", "source": "fixture-bank",
+            "timestamp": "2026-11-07T10:00:00Z",
+            "amount_match": True, "currency_match": True,
+            "settlement_beneficiary_match": True, "value_date_match": True,
+            "amount": "100.00", "currency": "USD", "uetr": inst.uetr,
+            "beneficiary_endpoint_token": "TOKENIZED-ACC-42",
+            "customer_credit_confirmed": True, "funds_available": True,
+        }
+        for altered in (
+            {"funds_available": False},
+            {"customer_credit_confirmed": False},
+            {"beneficiary_endpoint_token": "other-account"},
+            {"uetr": "other-payment"},
+        ):
+            result = engine.record_external_settlement(
+                ins.payment_id, {**evidence, **altered}
+            )
+            self.assertEqual(result.state, "SETTLEMENT_PENDING")
+            self.assertEqual(result.error_code, "BANK_CUSTOMER_CREDIT_UNVERIFIED")
+        result = engine.record_external_settlement(ins.payment_id, evidence)
+        self.assertEqual(result.state, "RECONCILIATION_PENDING")
+        engine.ledger.record_entry({
+            "payment_id": ins.payment_id,
+            "amount": "100.00", "currency": "USD",
+            "beneficiary_endpoint_token": "TOKENIZED-ACC-42",
+        })
+        self.assertFalse(engine.reconcile(ins.payment_id).settled)
+        engine.ledger.record_entry({
+            "payment_id": ins.payment_id,
+            "amount": "100.00", "currency": "USD",
+            "beneficiary_endpoint_token": "TOKENIZED-ACC-42",
+            "external_reference": "fixture-verified-ref",
+        })
+        self.assertTrue(engine.reconcile(ins.payment_id).settled)
 
     def test_settled_requires_reconciliation(self):
         """SETTLED_REQUIRES_KORELEDGER_RECONCILIATION."""
@@ -599,7 +679,7 @@ class TestEngineFlow(unittest.TestCase):
             "payment_id": ins.payment_id,
             "amount": "100.00", "currency": "USD",
             "beneficiary_endpoint_token": "TOKENIZED-ACC-42",
-            "external_reference": engine._pending_auth_get(ins.payment_id),
+            "external_reference": "ext-1",
         })
         res2 = engine.reconcile(ins.payment_id)
         self.assertEqual(res2.state, "SETTLED")
