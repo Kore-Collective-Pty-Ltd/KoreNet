@@ -43,7 +43,11 @@ public sealed class OmegaPrimeService : IOmegaCapabilityService
     {
         var reasons = new List<string>();
 
-        if (ForbiddenActions.Contains(request.Action))
+        if (string.IsNullOrWhiteSpace(request.RequestingIdentity))
+            reasons.Add("requesting identity is required");
+        if (string.IsNullOrWhiteSpace(request.Action))
+            reasons.Add("action is required");
+        else if (ForbiddenActions.Contains(request.Action))
             reasons.Add($"action {request.Action} is outside OmegaPrime's authority");
 
         switch (request.Mode)
@@ -54,14 +58,14 @@ public sealed class OmegaPrimeService : IOmegaCapabilityService
 
             case Mode.Remediate:
             case Mode.Orchestrate:
-                if (string.IsNullOrEmpty(request.ApprovalRef))
+                if (string.IsNullOrWhiteSpace(request.ApprovalRef))
                     reasons.Add($"{request.Mode} requires an explicit approval reference");
                 if (!request.HeldPermissions.Contains("orchestrate", StringComparer.Ordinal))
                     reasons.Add("requesting identity lacks orchestrate permission");
                 break;
 
             case Mode.Assure:
-                if (string.IsNullOrEmpty(request.AssurerIdentity))
+                if (string.IsNullOrWhiteSpace(request.AssurerIdentity))
                     reasons.Add("ASSURE requires an independent assurer identity");
                 else if (string.Equals(request.AssurerIdentity, request.RequestingIdentity, StringComparison.OrdinalIgnoreCase))
                     reasons.Add("assurer must be independent of the requesting identity");
