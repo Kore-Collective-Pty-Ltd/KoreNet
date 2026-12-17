@@ -13,6 +13,7 @@ class M1ShadowTests(unittest.TestCase):
             "classification": "M1",
             "contract": "0x4E46a1Fc8f86e6eD9AeD7049db4e4E9e636F74Eb",
             "mirrorMode": "EVIDENCE_ONLY",
+            "dltAsset": "PMT",
         }
 
     def test_exact_ten_billion_and_conflict(self):
@@ -50,6 +51,27 @@ class M1ShadowTests(unittest.TestCase):
         for bad in (10000000000.0, "NaN", "Infinity", "-1", "0", "1.001"):
             with self.subTest(bad=bad), self.assertRaises(ValueError):
                 evaluate(dict(self.case, amount=bad))
+
+    def test_pmt_is_dlt_route_not_funding_carrier(self):
+        result = evaluate(self.case)
+        self.assertEqual(result["candidateCarrier"], "KUSDv2")
+        self.assertEqual(result["requestedDltAsset"], "PMT")
+        self.assertEqual(result["repositoryTokenSymbol"], "PMIR")
+        self.assertIn("PMIR_DEPLOYED_CONTRACT_IDENTITY_UNVERIFIED", result["blockers"])
+        self.assertNotIn("DLT_ASSET_MUST_BE_PMT", result["blockers"])
+        self.assertFalse(result["pmtTransferPerformed"])
+
+    def test_kusdv2_not_substituted_for_pmt(self):
+        result = evaluate(dict(self.case, dltAsset="KUSDv2"))
+        self.assertIn("DLT_ASSET_MUST_BE_PMT", result["blockers"])
+
+    def test_dlt_claim_does_not_imply_bank_posting(self):
+        result = evaluate(dict(self.case, dltFinal=True, pmtTransferPerformed=True))
+        self.assertEqual(result["dltSettlementStatus"], "NOT_EXECUTED")
+        self.assertEqual(result["externalBankSettlementStatus"], "UNVERIFIED")
+        self.assertFalse(result["bankAcknowledged"])
+        self.assertFalse(result["creditFinal"])
+        self.assertFalse(result["pmtTransferPerformed"])
 
     def test_currency_mismatch(self):
         with self.assertRaises(ValueError):
