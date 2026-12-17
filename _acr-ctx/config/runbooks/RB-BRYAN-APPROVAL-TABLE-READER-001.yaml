@@ -1,0 +1,41 @@
+runbookId: RB-BRYAN-APPROVAL-TABLE-READER-001
+title: Bryan fixed approval-table read-only access
+version: 1.0.0
+risk: HIGH
+implementation:
+  module: Tools/runbook-executor/src/bryanApprovalTableReaderRunbook.ts
+  status: READY
+  liveRegistrationVerified: false
+parameters:
+  required: [executionIntentObject]
+  optional: [execute, observedAssignmentsSha256]
+  defaults:
+    execute: false
+contract:
+  confirmationPhrase: 'CONFIRM RUNBOOK EXECUTION: RB-BRYAN-APPROVAL-TABLE-READER-001'
+  approvalEnvelopeRequired: true
+  durableNonceRequired: true
+  pnrPreflightRequired: true
+  enabledOnlyWhen: RUNBOOK_ENABLE_BRYAN_APPROVAL_TABLE_READER=true
+  tenantId: c44685be-fd01-4433-a3b6-c46d3e11b82c
+  principalId: b4847d85-c1dd-47b0-8dd3-926d0b1b2038
+  principalType: User
+  role: Storage Table Data Reader
+  roleDefinitionId: 76199698-9eea-4c19-bc75-cec21354c6b6
+  scope: /subscriptions/5ebb02ce-71f3-409b-91d3-e33bd7352b03/resourceGroups/korenetprod/providers/Microsoft.Storage/storageAccounts/koreconfigsa/tableServices/default/tables/RunbookApprovalNonces
+  proposalSha256: 0fdb9c6cd13d2331f8f15d7c8c1f7d903744ddeea8e10643740bd57fb9e2e9da
+  broaderScopeFallback: false
+  readsSecretValues: false
+  writesTableEntities: false
+  deletesAssignments: false
+  updatesAssignments: false
+  movesMoney: false
+  automaticMutationRetries: false
+  deterministicAssignmentId: true
+  executeRequiresReviewedSnapshot: true
+  completion: Exact role-assignment metadata verified; actual user Table data access is a separate read-only check after propagation.
+  partialFailure: Retain created assignment; return UNKNOWN_RECONCILE_BEFORE_RETRY and exact deterministic resource ID. Never delete pre-existing or concurrent assignments.
+prerequisites:
+  - Executor identity already authorized to read the fixed table and role metadata and manage role assignments at the exact table scope.
+  - Owner-approved grant intent does not replace signed executor approval or exact execution confirmation.
+  - Publish and govern the executor rollout separately before invoking this adapter.

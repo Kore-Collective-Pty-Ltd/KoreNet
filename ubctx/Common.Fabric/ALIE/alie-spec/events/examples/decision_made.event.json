@@ -1,0 +1,28 @@
+{
+  "specversion": "1.0",
+  "id": "a1b2c3d4-e5f6-7890-abcd-ef1234567890",
+  "type": "alie.decision.made.v1",
+  "source": "https://alie.korenet.cloud",
+  "subject": "OBJ-TREA-USD00001",
+  "time": "2026-02-14T12:00:00.000Z",
+  "datacontenttype": "application/json",
+  "data": {
+    "decision_id": "DEC-20260214-A1B2C3D4",
+    "objective_id": "OBJ-TREA-USD00001",
+    "action": "rebalance",
+    "market_condition": "normal",
+    "rationale": "Idle liquidity of 12.5M USD exceeds max_idle threshold of 10M. Rebalancing into short-duration government bonds to reduce idle capital while maintaining liquidity buffer above minimum 5M.",
+    "factors": [
+      { "name": "idle_liquidity", "value": 12500000, "weight": 0.4 },
+      { "name": "yield_opportunity", "value": 0.045, "weight": 0.3 },
+      { "name": "buffer_headroom", "value": 7500000, "weight": 0.2 },
+      { "name": "volatility_current", "value": 8.2, "weight": 0.1 }
+    ],
+    "pep_attestation_id": "PEP-ATT-20260214-F9E8D7C6",
+    "policy_version": 3,
+    "timestamp": "2026-02-14T12:00:00.000Z"
+  },
+  "correlation_id": "c0ffee00-dead-beef-cafe-123456789abc",
+  "partitionkey": "OBJ-TREA-USD00001",
+  "traceparent": "00-0af7651916cd43dd8448eb211c80319c-b7ad6b7169203331-01"
+}

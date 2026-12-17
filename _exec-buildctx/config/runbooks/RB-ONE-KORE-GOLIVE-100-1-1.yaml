@@ -1,0 +1,130 @@
+## =====================================================================
+## RB-ONE-KORE-GOLIVE-100-1-1 — Single consolidated go-live runbook.
+##
+## ONE runbook that carries EVERY gated task required to take the KoreNet
+## fleet + sovereign identity chain live at v100.1.1. Default mode is
+## SHADOW (dryRun) — it changes nothing and emits a gap analysis against the
+## One Kore (LIFE) blueprint. Live execution of any gated step requires the
+## exact confirmation phrase AND a passing PNR preflight (arm != launch;
+## fail-closed). This file is the SOURCE OF TRUTH for the go-live sequence.
+##
+## Blueprint under test:
+##   KoreNet.Topology/Blueprints/life-topology.blueprint.json
+## Blueprint policy (must hold for every step):
+##   preserve_sovereignty_fail_closed | backed_only | verification_required |
+##   legal_validation_required | korechain_postgres_block07 audit |
+##   no duplicate systems | no unbacked minting | no premature settlement |
+##   no identity without verification | no central bank / IMF / UN override.
+## =====================================================================
+runbook:
+  id: RB-ONE-KORE-GOLIVE-100-1-1
+  title: KoreNet Fleet + Sovereign Identity Go-Live (v100.1.1)
+  version: 100.1.1
+  owner: benjii-prime            # Master Orchestration Control Plane
+  failClosed: true
+  defaultMode: shadow            # shadow = dryRun gap analysis, no live change
+  confirmationPhrase: "CONFIRM RUNBOOK EXECUTION: RB-ONE-KORE-GOLIVE-100-1-1"
+  gates:
+    # A step runs live ONLY when ALL of its declared gates pass.
+    confirmationPhrase:
+      description: exact phrase required before any live (non-shadow) step
+      required: true
+    pnrPreflight:
+      description: KoreOps.PNR GO-LIVE status must be Armed + kill-switch not armed
+      url: ${PNR_PREFLIGHT_URL}/api/v1/pnr/go-live/status
+      required: true
+      failClosed: true
+    graphAdminAuth:
+      description: interactive Teams-admin delegated auth (AppCatalog.ReadWrite.All)
+      required: true                 # for Teams catalog + install-policy steps
+    raiClassifier:
+      description: manifest text must pass Microsoft RAI/Jailbreak classifier
+      required: true                 # for any Teams agent publish step
+    biometricUv:
+      description: UV/biometric confirmation for sovereign identity steps
+      required: true                 # for KoreID/passport/biometric issuance at scale
+
+  # Every gated task to take v100.1.1 live, in dependency order. Each step maps
+  # to the blueprint node(s) it satisfies and declares which gates apply.
+  steps:
+    - id: S01-issue-koreids
+      title: Issue KoreIDs (agents + platforms + infra entities + biometrics)
+      action: run
+      command: python Scripts/issue_fleet_koreids.py
+      blueprintNodes: [svc-koreid, svc-korechain]
+      gates: [confirmationPhrase, biometricUv]
+      shadow: python Scripts/issue_fleet_koreids.py --dry-run
+      expected: 65 subjects + 42 chained biometrics; benjii/general-benjii blocked
+      verify: python Scripts/issue_fleet_koreids.py --list
+
+    - id: S02-retire-duplicates
+      title: Delete stale/duplicate catalog apps (retired + non-100.1.1)
+      action: graph-delete
+      blueprintNodes: [svc-korenet]
+      gates: [confirmationPhrase, graphAdminAuth]
+      rule: no-duplicate-systems         # blueprint critical rule
+      shadow: list catalog apps whose version != 100.1.1 or slug in {benjii, general-benjii}
+
+    - id: S03-rai-sanitise
+      title: Apply RAI wording pass to blocked agents, regenerate manifests
+      action: run
+      command: MSTeamsNotification.Module/Build-AgentManifests.ps1
+      blueprintNodes: [svc-korenet]
+      gates: [confirmationPhrase, raiClassifier]
+      shadow: diff generated declarative-agent-manifest.json for residual trigger words
+
+    - id: S04-publish-fleet
+      title: Publish/verify ALL 42 agents at v100.1.1 (no duplicates)
+      action: graph-publish
+      command: MSTeamsNotification.Module/Publish-FixedAgents.ps1 -Version 100.1.1 -DeviceCode
+      blueprintNodes: [svc-korenet]
+      gates: [confirmationPhrase, graphAdminAuth, raiClassifier]
+      shadow: diff fleet-registry botIds vs catalog externalIds -> MISSING/OLD list
+
+    - id: S05-install-for-everyone
+      title: Add + pin fleet to the Global (org-wide) Teams app setup policy
+      action: teams-admin-policy
+      blueprintNodes: [svc-korenet, lane-g]
+      gates: [confirmationPhrase, graphAdminAuth]
+      shadow: report current Global setup policy installed/pinned apps vs fleet
+
+    - id: S06-webhooks-subscriptions
+      title: Create Graph webhooks + Service Bus topic subscriptions for channels
+      action: graph-subscribe
+      blueprintNodes: [host-aca, svc-korenet]
+      gates: [confirmationPhrase, graphAdminAuth]
+      channels: [teams-channels, ops-mailbox]
+      topics: [korenet-graph-events, korenet-github-events, sentinel-events]
+      shadow: reconcile expected subscriptions vs msgraph_listSubscriptions
+
+    - id: S07-mesh-vectormesh-wire
+      title: Verify mesh + VectorMesh 2-way across all planes/agents/swarms/fleets
+      action: verify
+      blueprintNodes: [svc-korechain, store-cosmos, store-postgres]
+      gates: []                          # read-only verification, no gate
+      shadow: assert persistenceFabric (vectormesh+redis+postgres/cosmos+blob/vector) reachable
+
+    - id: S08-foundry-ml-loop
+      title: Wire Foundry ML loop + unthrottled model access (KEEP safety gates)
+      action: verify
+      blueprintNodes: [svc-bryan]
+      gates: [confirmationPhrase]        # capacity change is gated
+      note: remove model capacity/quota throttles ONLY; never the fail-closed gates
+      shadow: report each model deployment + endpoint + capacity
+
+    - id: S09-installers
+      title: Build v100.1.1 Windows + APK + web install page (iOS = PWA/web)
+      action: build
+      blueprintNodes: [lane-g]
+      gates: [confirmationPhrase]
+      dependsOn: [S04-publish-fleet, S05-install-for-everyone]  # last step
+      shadow: report current install feed version (benjii-install.korenet.cloud)
+      note: native iOS .ipa NOT buildable on Windows host; PWA/web fallback
+
+  # Shadow run output contract: for each step, emit {stepId, blueprintNodes,
+  # status: PASS|GAP, gaps: [...]} and NEVER perform a live mutation. The
+  # aggregate is the gap analysis vs the One Kore blueprint.
+  shadowOutput:
+    perStep: [stepId, blueprintNodes, status, gaps]
+    emitTo: stdout + korenet-infrastructure-errors (GAP events, LICK-signed)
+    liveMutation: forbidden-in-shadow

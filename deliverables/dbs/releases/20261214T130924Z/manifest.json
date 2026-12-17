@@ -1,0 +1,126 @@
+{
+  "bank": "dbs",
+  "stamp": "20261214T130924Z",
+  "files": [
+    {
+      "path": "credentials\\jwt\\dbs_sandbox.jwt",
+      "bytes": 828,
+      "sha256": "67a87014acfd17e7474f27749caeb295ed5fa5f9ffee7a0a2fecb55c95165130"
+    },
+    {
+      "path": "credentials\\jwt\\dbs_sandbox_claims.json",
+      "bytes": 381,
+      "sha256": "26ce908e30ca42d59109c134bed2d6e96626703142cd2237c7cf058c9a782e60"
+    },
+    {
+      "path": "credentials\\jwt\\dbs_sandbox_signing.key",
+      "bytes": 1679,
+      "sha256": "54494f628fbee7973a45f292abae0c0a904262bada9bd7f97f10d2ee0f0a38b5"
+    },
+    {
+      "path": "credentials\\jwt\\dbs_sandbox_signing.pub",
+      "bytes": 451,
+      "sha256": "ebcf7d804ac38c3b13b6598c8cf6c8798ecf2ca5f96a17d25d7264a2f3e018ae"
+    },
+    {
+      "path": "credentials\\jwt\\jwks.json",
+      "bytes": 186,
+      "sha256": "75d6c733c603e9c37a7a5167a4c5e57cf00ddcdbdda0d37d768ef44cb483df3a"
+    },
+    {
+      "path": "credentials\\lick\\lick_key.json",
+      "bytes": 359,
+      "sha256": "08c8c2ac0fb5eaf188aaa15cc30fffa97525489e09537f2ceee3739b7b4b4d1e"
+    },
+    {
+      "path": "credentials\\mtls\\ca\\korenet-sandbox-issuing-ca.crt",
+      "bytes": 1521,
+      "sha256": "a98507ea1a41a7e140bd09c114d3626a15c35ee2c7eabaf7ee7101edeea194d2"
+    },
+    {
+      "path": "credentials\\mtls\\ca\\korenet-sandbox-issuing-ca.key",
+      "bytes": 2455,
+      "sha256": "f7ef89f613917030d6a77eada0691fb2b6c64bf6576940dc43c49c02bc44444d"
+    },
+    {
+      "path": "credentials\\mtls\\client\\dbs-client.crt",
+      "bytes": 1387,
+      "sha256": "64dc33eb12bc00f5ccb090d939aeada185f292bf6e7e80d8dd1bfe790262d17e"
+    },
+    {
+      "path": "credentials\\mtls\\client\\dbs-client.key",
+      "bytes": 1679,
+      "sha256": "12091e8af7715b5ce72d746cf999629750b33a956932f92ff1e62c6f1c5baeca"
+    },
+    {
+      "path": "credentials\\README.txt",
+      "bytes": 209,
+      "sha256": "e56823f63d243dcde5c09101ef1958f5970af66c4a751244dde2f57a14616660"
+    },
+    {
+      "path": "documents\\00_WELCOME_LETTER.md",
+      "bytes": 1546,
+      "sha256": "d2232c9e7427bca95b46fbe35b967472ab51262decb869dd6694c066e96784b6"
+    },
+    {
+      "path": "documents\\00_WELCOME_LETTER.pdf",
+      "bytes": 2684,
+      "sha256": "6691f6fc5a1f6b135031faef409330d098b5f1e973da64d44670bd4230cf2a11"
+    },
+    {
+      "path": "documents\\01_INSTRUCTIONS.md",
+      "bytes": 1162,
+      "sha256": "35b51934463f8cbf3a998df2ef26d79e774e1d0756547c72254c2b726ec404b3"
+    },
+    {
+      "path": "documents\\02_USETTL_AGREEMENT.md",
+      "bytes": 2346,
+      "sha256": "9388318007a28188a04cdc41949df8747769366efd97bc347023523b5c622cd2"
+    },
+    {
+      "path": "documents\\03_REQUIREMENTS.md",
+      "bytes": 1277,
+      "sha256": "8fd12585ac90fe67f91e2e6e1a1e8834240554d4cc3ad97b4f76f49514149d76"
+    },
+    {
+      "path": "documents\\04_RUNBOOKS.md",
+      "bytes": 1531,
+      "sha256": "d62dae96cedab00f4e0bf40ee493c01a3eb24a806fd58f16cab035842fda694f"
+    },
+    {
+      "path": "documents\\05_NOSTRO_VOSTRO_LISAZAJJ.md",
+      "bytes": 1300,
+      "sha256": "fdbf29533e6a36da587385ce3ebe2480c8e0d6578e9991b5a84060e70b230f6b"
+    },
+    {
+      "path": "manifest\\pairing-manifest.json",
+      "bytes": 1185,
+      "sha256": "a6fefe981ba503bbe7eaff926ea6bf3106fd14e4d380a9b5976e2610155b466f"
+    },
+    {
+      "path": "onboarding\\ONBOARDING_LINKS.md",
+      "bytes": 460,
+      "sha256": "382c76c36a9090427e84e7c48c67e214a90a7a344f2013beefed73d87f82ec6c"
+    },
+    {
+      "path": "onboarding\\rails-capture.html",
+      "bytes": 3570,
+      "sha256": "f586907cfe3e148c4ec948dce9fe8a7e7eae8f1570d68c914bbeab57f4fcb3a6"
+    },
+    {
+      "path": "rails\\rails.production.yaml",
+      "bytes": 1258,
+      "sha256": "3064ef2457d2665eacd8a79997215cc05b2d29112eb253113fc8f2c53b8e9e97"
+    },
+    {
+      "path": "rails\\rails.sandbox.yaml",
+      "bytes": 962,
+      "sha256": "21aec99ebace7c2345db2e18b71dbe8e8646ff3c792e30e5351f8aa39494fee0"
+    },
+    {
+      "path": "sandbox\\SANDBOX.md",
+      "bytes": 1150,
+      "sha256": "56139fedb6a850a95a4c77a1004b0343811d9b8974921e14f6155e0ca0814563"
+    }
+  ]
+}

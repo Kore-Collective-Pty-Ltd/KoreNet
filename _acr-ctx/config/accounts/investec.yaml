@@ -1,0 +1,77 @@
+bankCode: INV
+bankName: "Investec Bank Limited"
+swiftCode: "IVESZAJJ"
+baseCurrency: "ZAR"
+ledgerModelType: "DIRECT"
+
+accounts:
+  - accountId: "INV-TREASURY-ZAR"
+    accountName: "Investec Bank Limited Treasury Account"
+    accountType: "ASSET"
+    accountClass: "TREASURY"
+    currency: "ZAR"
+    glCode: "GL-INV-TR-001"
+    status: "ACTIVE"
+    koreId: "KORE-INV-TREASURY-ZAR-001"
+    visibilityState: "SPENDABLE"
+    syncTargets: ["ULL", "UBL", "CoreLedger", "KoreLedger", "TreasuryLedger", "SAComplianceLedger", "BALKC"]
+    overdraftAllowed: true
+    overdraftLimit: 500000000
+    minimumBalance: 250000
+    dailyLimit: 25000000000
+    kycStatus: "VERIFIED"
+    amlStatus: "CLEARED"
+  - accountId: "INV-SETTLEMENT-ZAR"
+    accountName: "Investec Bank Limited Settlement Account"
+    accountType: "ASSET"
+    accountClass: "SETTLEMENT"
+    currency: "ZAR"
+    glCode: "GL-INV-ST-001"
+    status: "ACTIVE"
+    koreId: "KORE-INV-SETTLEMENT-ZAR-001"
+    visibilityState: "AVAILABLE"
+    syncTargets: ["ULL", "UBL", "CoreLedger", "KoreLedger", "TreasuryLedger", "BALKC"]
+    overdraftAllowed: false
+    minimumBalance: 0
+    dailyLimit: 25000000000
+    kycStatus: "VERIFIED"
+    amlStatus: "CLEARED"
+  - accountId: "INV-NOSTRO-ZAR"
+    accountName: "Investec Bank Limited Nostro Account"
+    accountType: "NOSTRO"
+    accountClass: "OPERATING"
+    currency: "ZAR"
+    glCode: "GL-INV-NS-001"
+    status: "ACTIVE"
+    koreId: "KORE-INV-NOSTRO-ZAR-001"
+    visibilityState: "AVAILABLE"
+    syncTargets: ["ULL", "UBL", "CoreLedger", "KoreLedger", "TreasuryLedger", "BALKC"]
+    overdraftAllowed: true
+    overdraftLimit: 500000000
+    minimumBalance: 250000
+    dailyLimit: 25000000000
+    kycStatus: "VERIFIED"
+    amlStatus: "CLEARED"
+  - accountId: "INV-ESCROW-ZAR"
+    accountName: "Investec Bank Limited Escrow Account"
+    accountType: "LIABILITY"
+    accountClass: "ESCROW"
+    currency: "ZAR"
+    glCode: "GL-INV-ESC-001"
+    status: "ACTIVE"
+    koreId: "KORE-INV-ESCROW-ZAR-001"
+    visibilityState: "DEPENDABLE"
+    syncTargets: ["ULL", "UBL", "CoreLedger", "KoreLedger"]
+    overdraftAllowed: false
+    minimumBalance: 0
+    dailyLimit: 5000000000
+    kycStatus: "VERIFIED"
+    amlStatus: "CLEARED"
+
+ledgerSyncTargets: ["ULL", "UBL", "CoreLedger", "KoreLedger", "TreasuryLedger", "SAComplianceLedger", "BALKC"]
+
+complianceStatus:
+  kycStatus: "VERIFIED"
+  amlStatus: "CLEARED"
+  sanctionsScreening: "CLEARED"
+  lastReviewDate: "2026-02-20"

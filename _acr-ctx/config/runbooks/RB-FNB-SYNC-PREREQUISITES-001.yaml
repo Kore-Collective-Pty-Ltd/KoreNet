@@ -1,0 +1,56 @@
+runbookId: RB-FNB-SYNC-PREREQUISITES-001
+version: "1.0.0"
+title: FNB Canonical Reconciliation Database Prerequisites
+status: LOCAL_ACTIVATED_NOT_DEPLOYED
+risk: HIGH
+registration:
+  localCatalogRegistered: true
+  liveRegistrationVerified: false
+  disabledForExecution: false
+  directExecutionSupported: false
+implementation:
+  handler: Tools/runbook-executor/src/fnbSyncPrerequisites.ts
+  tests: Tools/runbook-executor/src/fnbSyncPrerequisites.test.ts
+target:
+  host: korenetprog.postgres.database.azure.com
+  database: korenet_fabric
+  role: fnb_agent_node
+requiredParameters: [tenantId, correlationId, statementsSha256, executionIntentObject]
+optionalParameters: [execute]
+executionIntent:
+  runbookId: RB-FNB-SYNC-PREREQUISITES-001
+  requestedAction: APPLY_FNB_SYNC_PREREQUISITES
+  movesMoney: false
+  enablesPaymentRails: false
+gate:
+  confirmationPhrase: "CONFIRM RUNBOOK EXECUTION: RB-FNB-SYNC-PREREQUISITES-001"
+  approvalEnvelopeRequired: true
+  pnrPreflightRequired: true
+  killSwitchBlocks: true
+  nonceConsumption: Inside locked transaction before DDL and GRANT
+  activation: Owner-approved source activation; live execution remains separately gated
+scope:
+  sequenceTable: railsync.bank_shadow_ledger
+  nullableColumns: [stream_id, sequence_number]
+  pairingConstraint: bank_shadow_ledger_sequence_pairing_ck
+  indexes: [bank_shadow_ledger_stream_sequence_idx, bank_shadow_ledger_stream_position_uq]
+  selectOnly: ['public."LedgerEntries"', public.linked_bank_accounts]
+  arbitrarySqlAccepted: false
+effects:
+  changesObservationRows: false
+  changesObservationTriggers: false
+  changesCredentials: false
+  changesPaymentGates: false
+  financialExecution: false
+  deploysWorker: false
+verification:
+  - Exact signed statement hash and tenant/correlation binding
+  - Certificate-validated TLS and observed database/server identity
+  - Enabled observation protection triggers preserved
+  - Exact column types, validated CHECK expression and valid index definitions
+  - Canonical reads permitted and canonical writes denied
+failure:
+  beforeCommit: Roll back transaction
+  commitUncertain: UNKNOWN; no automatic retry
+  postCommitAuditFailure: COMMITTED_AUDIT_FAILED; never claim rollback
+  auditRouting: Structured log, EventBus and Teams

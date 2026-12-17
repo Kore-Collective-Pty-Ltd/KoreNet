@@ -1,0 +1,14 @@
+{
+  "version": 1,
+  "algorithm": "RS256",
+  "authorityId": "devin-omega777-authority",
+  "authorityRole": "sovereign-signer",
+  "sourceChannel": "sovereign-quorum-approvals",
+  "runbookId": "RB-FNB-ACCOUNT-ONBOARD-001",
+  "correlationId": "dba9589d-8d75-4af1-9d5b-0f844322d300",
+  "parametersSha256": "7f475f68e993bcdb95395f3cd5d6194ac8921ef4c8c27bda660fd64360b4560a",
+  "nonce": "kjdZ5uBISaS-jnAI4sEYRPV1bO68OUGNs5uoIAXwJ5A",
+  "issuedAt": "2026-10-24T09:58:43.468Z",
+  "expiresAt": "2026-10-24T10:03:43.468Z",
+  "signature": "0v0as3EtKZgXRjYoVOCg+rk0Ou4mVDQfmcfmgzjLL8MCDZkRHP45mKmeBNspWozX+5ateIuQlgeSwnkYaLIX5G0ev03HyVrpqyzbbbym8YxePsFS5BifU38XRv1nxB1vCW9pW9VytMOVgteoDvcYK3ar/3ur6AM3bLf2vpHP+fXirY/LvOQgINznMTfKY96WvdnU9hh3mIu1CQviyou605SxxFt3TDyjSSNW5r3+CuGQ1jzW9cph1CWEVpN4xzv6OsZuEqBVi5yHc/e5Q99vPQxmsCUX2ef65O/AMUkor6sgIoKnOyYSzbWPo9eLndK/4WZQFn4NhVL6F8dBcRC/sVMBEtJ3vk/BcS5P6nP8jBPNI47Pnk6z4o1xUvAfNTm2jfLnKHosDtp6fr4d2z3MdWpdBaerToS1+6Wo3d0lyIgeRu7yVV7nbH5cltMkn91VARBZNK1g88izjhNQ6n1m3m36THyvfukXxdidr733aaLVvpzZMtLbkqQXLPgbCJOCVkcKp+yXleEEoJgEJvyzjKx7lm0Zv5Op4eVJo5qpIGu80752WEYjqR/DmrNdg6aDBEuhxZVprKpAp2qZBSuVcFyJBQJtY1mdzLlrEiMgBrek7eeYBAhc2aPUajFjVK0zbn5q5QW6F5pJserM+Hb6Lp61jWV/zS8zdOIlJYWP7qc="
+}

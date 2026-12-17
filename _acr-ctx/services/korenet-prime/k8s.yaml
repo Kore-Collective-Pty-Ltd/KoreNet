@@ -1,0 +1,127 @@
+# KoreNet Prime — Agent OS control plane (the orchestration brain).
+# Internal ClusterIP: Benjii Prime, Inspector Gadget, and fleet services call it to
+# register, plan multi-agent work, use the memory fabric, and PROPOSE runbooks.
+# SINGLE logical authority — Recreate strategy, one replica, like benjii-prime.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: korenet-prime
+  namespace: default
+  labels:
+    app: korenet-prime
+    version: "1.0.0"
+spec:
+  replicas: 1
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      app: korenet-prime
+  template:
+    metadata:
+      labels:
+        app: korenet-prime
+        version: "1.0.0"
+    spec:
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 1000
+        fsGroup: 1000
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: korenet-prime
+          image: korenetsacr.azurecr.io/korenet-prime:1.2.0
+          imagePullPolicy: Always
+          ports:
+            - containerPort: 8080
+              name: http
+              protocol: TCP
+          env:
+            - name: SERVICE_BUS_NAMESPACE_FQDN
+              value: ""  # set to enable the Service Bus event sink (Workload Identity)
+            - name: KORENET_PRIME_EVENT_TOPIC
+              value: "sentinel-events"
+            # Event Fabric (capability #7) additional sinks — optional, Workload Identity.
+            - name: EVENT_HUB_FQDN
+              value: ""
+            - name: EVENT_HUB_NAME
+              value: ""
+            - name: EVENT_GRID_ENDPOINT
+              value: ""
+            # Memory fabric backends. Secrets come from Key Vault via the CSI
+            # driver / Workload Identity — never inline literal secrets here.
+            - name: REDIS_URL
+              valueFrom:
+                secretKeyRef:
+                  name: korenet-prime-secrets
+                  key: redis-url
+                  optional: true
+            - name: KORENET_SQL_CONNECTION_STRING
+              valueFrom:
+                secretKeyRef:
+                  name: korenet-prime-secrets
+                  key: sql-connection-string
+                  optional: true
+            # Azure OpenAI embeddings (semantic recall). Prefer Workload Identity;
+            # leave AZURE_OPENAI_API_KEY unset to use the pod's managed identity.
+            - name: AZURE_OPENAI_ENDPOINT
+              value: ""
+            - name: AZURE_OPENAI_EMBEDDING_DEPLOYMENT
+              value: ""
+            - name: AZURE_OPENAI_API_VERSION
+              value: "2024-10-21"
+            # Trust Layer (capability #3) HMAC signing keys — Key Vault via CSI.
+            - name: KORENET_SIGNING_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: korenet-prime-secrets
+                  key: signing-key
+                  optional: true
+            - name: KORENET_LICK_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: korenet-prime-secrets
+                  key: lick-key
+                  optional: true
+          resources:
+            requests:
+              cpu: "100m"
+              memory: "192Mi"
+            limits:
+              cpu: "500m"
+              memory: "512Mi"
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: ["ALL"]
+          livenessProbe:
+            httpGet:
+              path: /health
+              port: 8080
+            initialDelaySeconds: 10
+            periodSeconds: 20
+          readinessProbe:
+            httpGet:
+              path: /health
+              port: 8080
+            initialDelaySeconds: 5
+            periodSeconds: 10
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: korenet-prime
+  namespace: default
+  labels:
+    app: korenet-prime
+spec:
+  type: ClusterIP
+  selector:
+    app: korenet-prime
+  ports:
+    - port: 80
+      targetPort: 8080
+      protocol: TCP
+      name: http

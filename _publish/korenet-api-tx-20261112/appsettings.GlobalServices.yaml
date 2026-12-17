@@ -1,0 +1,455 @@
+# ═══════════════════════════════════════════════════════════════════════════════
+# KoreNet Global Services Configuration — YAML Config Map
+# Version: 7.7.7 | Production Only | No Dry Runs | No Batching
+# Sole Signatory: Bryan Wayne Maiden +27 73 8555959 bryan@korecollective.co.za
+# ═══════════════════════════════════════════════════════════════════════════════
+
+# ─── GLOBAL VAULT SYNC ────────────────────────────────────────────────────────
+# Master Vault: KV-MASTER-EUR-500B (500B EUR capacity)
+# Sub-Vaults: KV-INSTANT-75B (75B liquidity), KV-CRYPTO-90B (90B crypto),
+#             KV-COMPLIANCE-15B (15B compliance)
+# Ledgers: KoreLedger, CoreLedger, ULL, MasterVault, BALKC, NostroLedger,
+#          EscrowLedger, SettlementLedger (8 total)
+# All 21 LICK variants, all 16 UV variants, OmniVision enabled
+GlobalVaultSync:
+  VaultServiceEndpoint: "https://vault.korenet.cloud"
+  MasterVaultEndpoint: "https://master-vault.korenet.cloud"
+  LedgerServiceEndpoint: "https://ledger.korenet.cloud"
+  MasterVaultId: "KV-MASTER-EUR-500B"
+  MasterVaultCapacity: 500000000000
+  MasterVaultCurrency: "EUR"
+  SubVaults:
+    - VaultId: "KV-INSTANT-75B"
+      Name: "Instant Liquidity"
+      Capacity: 75000000000
+      Currency: "EUR"
+      VaultType: "LIQUIDITY"
+    - VaultId: "KV-CRYPTO-90B"
+      Name: "Crypto Reserves"
+      Capacity: 90000000000
+      Currency: "MULTI"
+      VaultType: "CRYPTO"
+    - VaultId: "KV-COMPLIANCE-15B"
+      Name: "Compliance Reserve"
+      Capacity: 15000000000
+      Currency: "EUR"
+      VaultType: "COMPLIANCE"
+  Ledgers:
+    - "KoreLedger"
+    - "CoreLedger"
+    - "ULL"
+    - "MasterVault"
+    - "BALKC"
+    - "NostroLedger"
+    - "EscrowLedger"
+    - "SettlementLedger"
+  PermanentSync: true
+  SyncIntervalSeconds: 30
+  EnableOmniVision: true
+  EnableAllLickVariants: true
+  EnableAllUvVariants: true
+  ProductionMode: true
+  DryRun: false
+  BatchMode: false
+
+# ─── GLOBAL FORCE RELEASE ─────────────────────────────────────────────────────
+# Global release + lift blanket + master vault sync + ULL broadcast
+# Vault Types: STANDARD, INSTITUTIONAL, SOVEREIGN, INFINITY, EXCHANGE,
+#              MIRROR, CRYPTO, FIAT
+# Preserved Accounts: Investec Nostro 50023258486, BOC_VALE_LIQUIDITY_BRIDGE
+# ULL Broadcast: 12 targets
+# All 21 LICK variants, all 16 UV variants, OmniVision enabled
+GlobalForceRelease:
+  VaultServiceEndpoint: "https://vault.korenet.cloud"
+  MasterVaultEndpoint: "https://master-vault.korenet.cloud"
+  EscrowServiceEndpoint: "https://escrow.korenet.cloud"
+  LedgerServiceEndpoint: "https://ledger.korenet.cloud"
+  UllServiceEndpoint: "https://ull.korenet.cloud"
+  EnableGlobalRelease: true
+  EnableGlobalLiftBlanket: true
+  EnableMasterVaultSync: true
+  EnableUllBroadcast: true
+  PreservedAccounts:
+    - "Vault_BOC_CBDC_Reserve"
+    - "50023258486"
+    - "IVESZAJJXXX"
+    - "BOC_VALE_LIQUIDITY_BRIDGE"
+    - "Vault_BOC_Institutional"
+  VaultTypes:
+    - "STANDARD"
+    - "INSTITUTIONAL"
+    - "SOVEREIGN"
+    - "INFINITY"
+    - "EXCHANGE"
+    - "MIRROR"
+    - "CRYPTO"
+    - "FIAT"
+  UllBroadcastTargets:
+    - "KoreNetwork"
+    - "KorePulse"
+    - "KoreGuard"
+    - "KoreRouter"
+    - "KoreSettlement"
+    - "MasterVault"
+    - "CoreLedger"
+    - "KoreLedger"
+    - "BALKC"
+    - "NostroLedger"
+    - "EscrowLedger"
+    - "SettlementLedger"
+  ProductionMode: true
+  DryRun: false
+  BatchMode: false
+
+# ─── GLOBAL RESTRICTION REMOVAL ───────────────────────────────────────────────
+# Global removal of ALL restriction types across ecosystem
+# Restriction Types: SoftLock, HardLock, BlanketHolds, AMLHolds, FraudHolds,
+#   SettlementBlocks, TreasuryRestrictions, LedgerPremerge, InternalReview,
+#   RegulatoryHolds, SanctionsHolds, SettlementOnly, ComplianceHolds,
+#   EscrowLocks, VisibilityBlocks
+# All 21 LICK variants enabled for authentication
+# ULL Broadcast: 15 targets
+GlobalRestrictionRemoval:
+  FabricDataEndpoint: "https://fabric-data.korenet.cloud"
+  SarbEndpoint: "https://sarb.korenet.cloud"
+  OfacEndpoint: "https://ofac.korenet.cloud"
+  EcbEndpoint: "https://ecb.korenet.cloud"
+  FedEndpoint: "https://fed.korenet.cloud"
+  EnableGlobalRemoval: true
+  EnableSentinelEscalation: true
+  EnableUllBroadcast: true
+  EnableDocumentation: true
+  ParallelConcurrency: 30
+  PreservedAccounts:
+    - "Vault_BOC_CBDC_Reserve"
+    - "50023258486"
+    - "IVESZAJJXXX"
+    - "BOC_VALE_LIQUIDITY_BRIDGE"
+    - "Vault_BOC_Institutional"
+  RestrictionTypes:
+    - "SoftLock"
+    - "HardLock"
+    - "BlanketHolds"
+    - "AMLHolds"
+    - "FraudHolds"
+    - "SettlementBlocks"
+    - "TreasuryRestrictions"
+    - "LedgerPremerge"
+    - "InternalReview"
+    - "RegulatoryHolds"
+    - "SanctionsHolds"
+    - "SettlementOnly"
+    - "ComplianceHolds"
+    - "EscrowLocks"
+    - "VisibilityBlocks"
+  ProductionMode: true
+  DryRun: false
+  BatchMode: false
+
+# ─── GLOBAL RESTRICTION REVOCATION ────────────────────────────────────────────
+# Permanent, authoritative invalidation of ALL types of restrictions
+# DISTINCTION: REMOVAL = temporary/conditional; REVOCATION = permanent/authoritative
+# Four-signatory notarization: Bryan Maiden, Governor, Kore Society, General Benjii
+# Master Prompt REV 7.7.7 authority enforcement
+# All 21 LICK variants, OmniVision enabled
+# Regulatory Sources: SARB, OFAC, ECB, Fed, BaFin, FCA, FSCA, OCC
+GlobalRestrictionRevocation:
+  FabricDataEndpoint: "https://fabric-data.korenet.cloud"
+  SarbEndpoint: "https://sarb.korenet.cloud"
+  OfacEndpoint: "https://ofac.korenet.cloud"
+  EcbEndpoint: "https://ecb.korenet.cloud"
+  FedEndpoint: "https://fed.korenet.cloud"
+  GbccEndpoint: "https://gbcc.korenet.cloud"
+  EnableGlobalRevocation: true
+  EnableBlanketRevocation: true
+  EnableSentinelEscalation: true
+  EnableBlockchainAnchor: true
+  EnableFourSignatoryNotarization: true
+  EnableUllBroadcast: true
+  EnableDocumentation: true
+  ParallelConcurrency: 50
+  MasterPromptRev: "7.7.7"
+  Signatories:
+    - "Bryan Wayne Maiden"
+    - "Governor"
+    - "Kore Society"
+    - "General Benjii"
+  RegulatorySources:
+    - "SARB"
+    - "OFAC"
+    - "ECB"
+    - "Fed"
+    - "BaFin"
+    - "FCA"
+    - "FSCA"
+    - "OCC"
+  PreservedAccounts:
+    - "Vault_BOC_CBDC_Reserve"
+    - "50023258486"
+    - "IVESZAJJXXX"
+    - "BOC_VALE_LIQUIDITY_BRIDGE"
+    - "Vault_BOC_Institutional"
+  ProductionMode: true
+  DryRun: false
+  BatchMode: false
+
+# ─── GLOBAL BANK LEDGER SYNC ──────────────────────────────────────────────────
+# Syncs KoreNet ledger with ALL global banks
+# US: Citi, JPM; EU: Deutsche, ABN AMRO; UAE: Emirates Islamic, Dubai Islamic,
+# Emirates NBD, FAB; SA: FNB, ABSA, Capitec, Standard, Nedbank, Investec
+# 21 LICK variants, 16 UV variants, OmniVision, GBCC risk class enforcement
+# 6 ledger layers (L1-L6)
+GlobalBankLedgerSync:
+  LedgerServiceEndpoint: "https://ledger.korenet.cloud"
+  BankApiEndpoint: "https://bank-api.korenet.cloud"
+  GbccEndpoint: "https://gbcc.korenet.cloud"
+  EnablePermanentSync: true
+  SyncIntervalSeconds: 30
+  LedgerLayers:
+    - "L1"
+    - "L2"
+    - "L3"
+    - "L4"
+    - "L5"
+    - "L6"
+  EnableAllLickVariants: true
+  EnableAllUvVariants: true
+  EnableOmniVision: true
+  EnableGbccEnforcement: true
+  ProductionMode: true
+  DryRun: false
+  BatchMode: false
+
+# ─── GLOBAL OPERATIONS EXECUTION SEQUENCE ─────────────────────────────────────
+# MANDATORY ORDER:
+# 1. Global Release (force release all vaults)
+# 2. Global Lift Blanket (lift all blanket holds)
+# 3. Global Restrictions Import (import and remove all restrictions)
+# 4. Global Remediate Restrictions (permanently revoke all restrictions)
+# 5. Vault Sync (sync all vaults with master vault KV-MASTER-EUR-500B)
+GlobalOperationsSequence:
+  Enabled: true
+  EnforceOrder: true
+  Steps:
+    - Name: "GlobalRelease"
+      Order: 1
+      Service: "GlobalForceReleaseService"
+      Description: "Force release all vaults and payments globally"
+    - Name: "GlobalLiftBlanket"
+      Order: 2
+      Service: "GlobalForceReleaseService"
+      Description: "Lift all blanket holds and invisibility blocks"
+    - Name: "GlobalRestrictionsImport"
+      Order: 3
+      Service: "GlobalRestrictionRemovalOrchestrator"
+      Description: "Import and remove all active restrictions globally"
+    - Name: "GlobalRemediateRestrictions"
+      Order: 4
+      Service: "GlobalRestrictionRevocationOrchestrator"
+      Description: "Permanently revoke all restrictions with full authority"
+    - Name: "VaultSync"
+      Order: 5
+      Service: "GlobalVaultSyncService"
+      Description: "Sync all vaults with master vault KV-MASTER-EUR-500B"
+
+# ─── TOPOLOGY & BANK DEPLOYMENT ───────────────────────────────────────────────
+# Deploy to every bank in BIC directory (~45,000 banks globally)
+# Full hydration: accounts, nostros, vostros, subaccounts, corresponding accounts,
+#   vaults (paired), corridors, toggles, treasuries, ledgers, parent/branch structures,
+#   FX settlement, clearing, suspense, posting queues, event buses, connectors,
+#   credit lines, liquidity pools, pre-settlement links, UETR rails, UV rails,
+#   ledger rails, bank profiles (fully KYCed), normal accounts, personal accounts,
+#   cards, online access
+# Universal settlement enabled. Full hydration before genesis.
+# Permanent rail/connector sync. Clearing/rails validated throughout.
+TopologyDeployment:
+  Enabled: true
+  DeployToAllBicBanks: true
+  EnablePermanentRailSync: true
+  EnableClearingValidation: true
+  EnableUniversalSettlement: true
+  EnableFullHydration: true
+  EnableProfileActivation: true
+  EnableOnlineAccess: true
+  EnableKycVerification: true
+  EnableCardIssuance: true
+  SoleSignatory: "Bryan Wayne Maiden"
+  SignatoryPhone: "+27 73 8555959"
+  SignatoryEmail: "bryan@korecollective.co.za"
+  ControlPlanes:
+    - Name: "OpsControlPlane"
+      Endpoint: "https://ops.korenet.cloud"
+      Enabled: true
+    - Name: "ComplianceControlPlane"
+      Endpoint: "https://compliance.korenet.cloud"
+      Enabled: true
+    - Name: "SettlementControlPlane"
+      Endpoint: "https://settlement.korenet.cloud"
+      Enabled: true
+    - Name: "MonitoringControlPlane"
+      Endpoint: "https://monitoring.korenet.cloud"
+      Enabled: true
+  Rails:
+    - "SWIFT"
+    - "FEDWIRE"
+    - "CHIPS"
+    - "ACH"
+    - "FEDNOW"
+    - "CHAPS"
+    - "BACS"
+    - "FPS"
+    - "TARGET2"
+    - "SEPA"
+    - "SAMOS"
+    - "EFT"
+    - "RTC"
+    - "PAYSHAP"
+    - "PASA"
+    - "RTGS"
+    - "PIX"
+    - "SPEI"
+    - "CIPS"
+    - "BOJ-NET"
+    - "ZENGIN"
+    - "MEPS"
+    - "FAST"
+    - "RITS"
+    - "NPP"
+    - "UPI"
+    - "IMPS"
+    - "NEFT"
+  ProductionMode: true
+  DryRun: false
+
+# ─── BIC DIRECTORY POPULATION ────────────────────────────────────────────────
+# IHostedService: Loads ~45,000 banks from BicDirectoryRegistry into PostgreSQL
+# Deploys topology, hydrates, runs pre-genesis → genesis → post-genesis →
+# remediation → sweep → GBCC autonomous control → notifications
+# Production only — no dry runs, no batching, all real data simultaneously
+BicDirectoryPopulation:
+  Enabled: false
+  ProductionMode: true
+  DryRun: false
+  BatchMode: false
+  PopulateOnStartup: false
+  DeployTopologyOnPopulate: true
+  HydrateOnDeploy: true
+  AutoTriggerPreGenesis: true
+  AutoTriggerGenesis: true
+  AutoTriggerPostGenesis: true
+  AutoTriggerRemediation: true
+  AutoTriggerSweep: true
+  AutoTriggerGbccHandover: true
+  SendNotifications: true
+  NotificationChannels:
+    - "EMAIL"
+    - "EVENTBUS"
+    - "MT199"
+  NotificationRecipients:
+    - Name: "Bryan Wayne Maiden"
+      Email: "bryan@korecollective.co.za"
+      Phone: "+27738555959"
+  CorridorActivation:
+    InfinityActive: true
+    OmegaActive: true
+    Omega777Active: true
+    CrossBorderActive: true
+    DomesticActive: true
+    FxActive: true
+  InstitutionalRegistrations:
+    AfraRegistered: true
+    AcbRegistered: true
+    CentralBankRegistered: true
+    UnitedAfricanKingdomRegistered: true
+    KoreNationRegistered: true
+    KoreNowActive: true
+    LifeActive: true
+    ClearingHouseRegistered: true
+    WorldBankRegistered: true
+    ImfRegistered: true
+    BisRegistered: true
+    UnRegistered: true
+    VaticanRegistered: true
+    NatoRegistered: true
+    AfraAidActive: true
+    EuroclearRegistered: true
+    ClearstreamRegistered: true
+    BinanceRegistered: true
+  MeshNetworks:
+    KoreMeshActive: true
+    GlobalMeshMassActive: true
+    KoreSatelliteNetworkActive: true
+    GlobalInfinityMeshActive: true
+  EcosystemModules:
+    SaharaActive: true
+    SaharaSandsActive: true
+    RrrActive: true
+    AfriCommodityNexusActive: true  # activated at global end-state only
+    SatoshiActive: true              # activated at global end-state only
+    TelecommunicationsNetworkActive: true
+  ClustersAndClouds:
+    AllRegionalClustersActive: true
+    SovereignCloudActive: true
+  PersonasAndAgents:
+    LaVinciActive: true
+    CodexActive: true
+    BryanPersonaActive: true
+    LaraPersonaActive: true
+    AllAgentsActive: true
+    AllOpsActive: true
+  Sovereignty:
+    KoreNationSovereigntyRegistered: true
+    RegisterInEveryCountry: true
+    RegisterInEveryKingdom: true
+  GbccControl:
+    AutonomousPostSweep: true
+    ControlBanks: true
+    AllAgentsAutonomous: true
+
+# ─── GLOBAL PAYMENT RESYNC ───────────────────────────────────────────────────
+# Resync ALL payments through truthful pipeline:
+# - SA payments: PASA rail crossing MANDATORY before SPENDABLE
+# - International payments: No PASA required, resync through truthful pipeline
+# - R98M Royal Sikhomo: Resync to new account (10030352507, branch 3669)
+# - Concluded/completed payments: Reissued through truthful pipeline
+# - All payments: Swept and reissued
+# Parallel 40 concurrency, no dry runs, all real data
+GlobalPaymentResync:
+  Enabled: true
+  ProductionMode: true
+  DryRun: false
+  ParallelBatchSize: 40
+  KoreNetBasePath: "/home/ubuntu/repos/KoreNet"
+  SaPayments:
+    PasaRequired: true
+    PasaGateEnforced: true
+    BlockSpendableWithoutPasa: true
+  InternationalPayments:
+    PasaRequired: false
+    ResyncThroughTruthfulPipeline: true
+  RoyalSikhomoResync:
+    Enabled: true
+    OldAccountNumber: "101-866-707-35"
+    OldAccountStatus: "CLOSED"
+    NewAccountNumber: "10030352507"
+    NewBranchCode: "3669"
+    NewAccountName: "HIS MAJESTY THE KING DWAFIBA ONGAMA KOYANA"
+    Bank: "Standard Bank of South Africa Limited"
+    SwiftCode: "SBZAZAJJ"
+  ConcludedPayments:
+    ReissueAll: true
+    SweepAll: true
+  TruthfulPipeline:
+    LedgerMerge: "UseLowestStatus_RequireConsensus"
+    GovernanceLayers: "12_Banking_3_Omega"
+    SentinelMode: "AUTONOMOUS"
+    ReleaseGate: true
+
+# ─── SOLE SIGNATORY & MANDATE ─────────────────────────────────────────────────
+SoleSignatory:
+  Name: "Bryan Wayne Maiden"
+  Phone: "+27 73 8555959"
+  Email: "bryan@korecollective.co.za"
+  Role: "Governor"
+  Authority: "Sole Signatory, Mandate Holder, Beneficiary"
+  Version: "7.7.7"

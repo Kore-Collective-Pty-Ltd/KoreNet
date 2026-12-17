@@ -1,0 +1,53 @@
+runbookId: RB-SA-BANK-EDGE-IMAGES-BUILD-001
+version: "1.0.0"
+status: ACTIVE
+title: Build immutable observer, bank MCP, and mTLS gateway images
+risk: HIGH
+confirmationPhrase: "CONFIRM RUNBOOK EXECUTION: RB-SA-BANK-EDGE-IMAGES-BUILD-001"
+
+contract:
+  movesMoney: false
+  submitsBankInstructions: false
+  shadowModeOnly: true
+  idempotent: true
+  pnrPreflightRequired: true
+  approvalEnvelopeRequired: true
+  executionIntentRequired: true
+  confirmationPhraseRequired: true
+  planOnlyByDefault: true
+  registryCredentialsAllowed: false
+  sourceAllowlistRequired: true
+
+prerequisites:
+  - RB-SA-BANK-EDGE-POSTGRES-INFRA-001 completed successfully
+  - executor scoped ACR quick-build role is present
+  - AZURE_SUBSCRIPTION_ID is present in the executor runtime
+
+requiredParameters:
+  - buildVersion
+  - executionIntentObject
+
+optionalParameters:
+  - execute
+
+implementation:
+  executionPath: python-script
+  scriptPath: Scripts/rb_sa_bank_edge_images_build_001.py
+  authentication: AKS Workload Identity
+  apiVersion: "2019-04-01"
+  registry: korenetsacr
+
+builds:
+  - repository: korenet-edge
+    dockerfile: EdgeNode.Service/Dockerfile
+  - repository: mcp/bank
+    dockerfile: Dockerfile
+  - repository: korenet-edge-gateway
+    dockerfile: Dockerfile
+
+verification:
+  - deterministic allowlisted source archives
+  - ACR run status Succeeded
+  - outputImages repository match
+  - outputImages digest is sha256
+  - emit immutable repository@sha256 references

@@ -1,0 +1,3236 @@
+{
+  "execution_id": "OMEGA-ALL-PAYMENTS-20251130_092804",
+  "generated": "2025-11-30T09:28:04.165027+00:00",
+  "total_payments": 86,
+  "lick_variants_applied": [
+    "standard",
+    "universal",
+    "sovereign",
+    "infinity",
+    "omega_omega_prime_infinity_pp"
+  ],
+  "uv_enforcement": true,
+  "timestamp": 1764494882,
+  "payments": [
+    {
+      "source_file": "/home/ubuntu/repos/KoreNet/100k_zar_fnb_execution_20251129_125000.json",
+      "transfer_id": "0e853888-d6a1-4bd1-973d-12615566d0db",
+      "kore_id": "KORE-TXN-F3AD7062-1250",
+      "uetr": "800d7507-eb6b-4617-ab42-23754876123d",
+      "amount": 100000.0,
+      "currency": "ZAR",
+      "beneficiary_name": "Ambient Morrison Connect",
+      "beneficiary_account": "UNKNOWN",
+      "beneficiary_bank": "FNB",
+      "beneficiary_swift": "FIRNZAJJ",
+      "risk_classification": "domestic",
+      "lick_chain": {
+        "timestamp": 1764494882,
+        "signatures": {
+          "standard": "70bedd0ffb107315f9801f2e442aedb6ab76c4d3024376664f8b1d6b2de475cf",
+          "universal": "4d29e3a19711bb85af8f1458f93a6a2a09589693d4c0329845a92cb347108b34",
+          "sovereign": "01e9ad23aee4e6bf14b74e231a9f7f3bfdfb74e8179154d01385607e836ac038",
+          "infinity": "d5fd727ab4b5e6bd1aa4d412be4f066a0390df2e4321a4adaae42fe0cc252595",
+          "omega_omega_prime_infinity_pp": "c01efa42fbb01ad19113b82e40bb2c26250869224b44abad3b3969b692af40f0"
+        },
+        "all_variants_applied": true,
+        "variants": [
+          "standard",
+          "universal",
+          "sovereign",
+          "infinity",
+          "omega_omega_prime_infinity_pp"
+        ]
+      },
+      "uv_enforcement": {
+        "enabled": true,
+        "visibility_status": "ENFORCED",
+        "apo_state": "SPENDABLE"
+      },
+      "omega_omega_prime_infinity_pp": true
+    },
+    {
+      "source_file": "/home/ubuntu/repos/KoreNet/100k_zar_fnb_lick_execution_20251129_123720.json",
+      "transfer_id": "ea82efd2-6c24-48a9-bb91-83a6e321aab4",
+      "kore_id": "KORE-TXN-BE838066-1237",
+      "uetr": "08e23a4c-7387-4ae8-b630-36f7dc61d491",
+      "amount": 100000.0,
+      "currency": "ZAR",
+      "beneficiary_name": "Ambient Morrison Connect",
+      "beneficiary_account": "UNKNOWN",
+      "beneficiary_bank": "FNB",
+      "beneficiary_swift": "FIRNZAJJ",
+      "risk_classification": "domestic",
+      "lick_chain": {
+        "timestamp": 1764494882,
+        "signatures": {
+          "standard": "9e451dec3e4e88b961f6b6d3cfd34e8a54f9eb59cefc6df98483db66edd68e40",
+          "universal": "2ea600fe323461741ba7c51dbddb47eb7eaafdfaab6353d6903f17300c9df2a8",
+          "sovereign": "87cceb66ce8f99fc1d4d7fcd347a4b8ba654c02521ef39877042cf51b1f49147",
+          "infinity": "e9a9b64adaf2162bd745fd9222a991454f42679e9eca93dfe808fa060ee6440c",
+          "omega_omega_prime_infinity_pp": "92378075b572fde5d22a6329ed2aa9e3caf3d98325fbbc3362eac48c297b6a2a"
+        },
+        "all_variants_applied": true,
+        "variants": [
+          "standard",
+          "universal",
+          "sovereign",
+          "infinity",
+          "omega_omega_prime_infinity_pp"
+        ]
+      },
+      "uv_enforcement": {
+        "enabled": true,
+        "visibility_status": "ENFORCED",
+        "apo_state": "SPENDABLE"
+      },
+      "omega_omega_prime_infinity_pp": true
+    },
+    {
+      "source_file": "/home/ubuntu/repos/KoreNet/100k_zar_fnb_lick_execution_20251129_123819.json",
+      "transfer_id": "b516f424-7b58-47ee-9f6e-e3c439a6c696",
+      "kore_id": "KORE-TXN-76F87743-1238",
+      "uetr": "79641ea3-0dcf-4275-9e56-727b8e295c09",
+      "amount": 100000.0,
+      "currency": "ZAR",
+      "beneficiary_name": "Ambient Morrison Connect",
+      "beneficiary_account": "UNKNOWN",
+      "beneficiary_bank": "FNB",
+      "beneficiary_swift": "FIRNZAJJ",
+      "risk_classification": "domestic",
+      "lick_chain": {
+        "timestamp": 1764494882,
+        "signatures": {
+          "standard": "29b0cd4f8c46b457607fc7315a0ee03737e1ed743943cf292e20637c0b6634e8",
+          "universal": "928508e598823b98faccaa3a40218df1b6b7c55883d2ada301ed911ecf36ad95",
+          "sovereign": "56b27afabeb0e042c82d20cd141203db6b5b0b303c4525f2e50c4b0d4c02c8ef",
+          "infinity": "d0ad47685fc0f11e7c6a5b5f9bf434a37f18e218a2c4760933a5fdc2f7764427",
+          "omega_omega_prime_infinity_pp": "319c70c34ea3422bdff70ef5f58466c0855fdb0b9246fd136287c3481b25ee56"
+        },
+        "all_variants_applied": true,
+        "variants": [
+          "standard",
+          "universal",
+          "sovereign",
+          "infinity",
+          "omega_omega_prime_infinity_pp"
+        ]
+      },
+      "uv_enforcement": {
+        "enabled": true,
+        "visibility_status": "ENFORCED",
+        "apo_state": "SPENDABLE"
+      },
+      "omega_omega_prime_infinity_pp": true
+    },
+    {
+      "source_file": "/home/ubuntu/repos/KoreNet/100k_zar_fnb_lick_execution_20251129_123916.json",
+      "transfer_id": "744be3fc-abdd-4570-bd95-dd45ac1fe884",
+      "kore_id": "KORE-TXN-2DB4E6CF-1239",
+      "uetr": "3715a3a8-6397-4391-baac-bfd006a6826a",
+      "amount": 100000.0,
+      "currency": "ZAR",
+      "beneficiary_name": "Ambient Morrison Connect",
+      "beneficiary_account": "UNKNOWN",
+      "beneficiary_bank": "FNB",
+      "beneficiary_swift": "FIRNZAJJ",
+      "risk_classification": "domestic",
+      "lick_chain": {
+        "timestamp": 1764494882,
+        "signatures": {
+          "standard": "1c533e41b7b0ed42057bbf6940e8d9e7ebd67460d67d6c7b276d72f57475e819",
+          "universal": "f3cb61e005b0bedb7c22591cbbd3de73f7cc82d154b24c93a3e7a8724fe9a06c",
+          "sovereign": "a509a845fb94f0342eb8e7fa1fe98b8ec034b4d4f9080899e753c280ebb46b25",
+          "infinity": "95326cd30113b451451533138560dee993b8d7f7edf14e484dc7b1742b3f039c",
+          "omega_omega_prime_infinity_pp": "c7b94f94fafe6587b01736910bfea7a7a9dcbded6fbc6ac69c5ce1de1e63f035"
+        },
+        "all_variants_applied": true,
+        "variants": [
+          "standard",
+          "universal",
+          "sovereign",
+          "infinity",
+          "omega_omega_prime_infinity_pp"
+        ]
+      },
+      "uv_enforcement": {
+        "enabled": true,
+        "visibility_status": "ENFORCED",
+        "apo_state": "SPENDABLE"
+      },
+      "omega_omega_prime_infinity_pp": true
+    },
+    {
+      "source_file": "/home/ubuntu/repos/KoreNet/100k_zar_fnb_lick_execution_20251129_124135.json",
+      "transfer_id": "87462fc1-df92-46a6-b567-407189f72d48",
+      "kore_id": "KORE-TXN-1EA4D0B6-1241",
+      "uetr": "3b737f88-dbee-4e50-a213-f33ad43728f2",
+      "amount": 100000.0,
+      "currency": "ZAR",
+      "beneficiary_name": "Ambient Morrison Connect",
+      "beneficiary_account": "UNKNOWN",
+      "beneficiary_bank": "FNB",
+      "beneficiary_swift": "FIRNZAJJ",
+      "risk_classification": "domestic",
+      "lick_chain": {
+        "timestamp": 1764494882,
+        "signatures": {
+          "standard": "431231e4306278995a120298496a0dbf73461dc26f83fde7621452402daaa37d",
+          "universal": "369bfbb2237c8ee25b84cb05df5bdc5ed7598df322999e235842fb7120ac60bf",
+          "sovereign": "0d4d421b5ccd451555277b61cbda44c54a915a2ba4c50c1fb6f87b2fdde34b99",
+          "infinity": "eb351d49b5cb784eb2bdce8da84764b9b7e46e7513577e4d473428f2a5d381d4",
+          "omega_omega_prime_infinity_pp": "4283e7fe46f5f60c2b8a06ef1c1ac523062db8c806c991e42993015ffbcd06e5"
+        },
+        "all_variants_applied": true,
+        "variants": [
+          "standard",
+          "universal",
+          "sovereign",
+          "infinity",
+          "omega_omega_prime_infinity_pp"
+        ]
+      },
+      "uv_enforcement": {
+        "enabled": true,
+        "visibility_status": "ENFORCED",
+        "apo_state": "SPENDABLE"
+      },
+      "omega_omega_prime_infinity_pp": true
+    },
+    {
+      "source_file": "/home/ubuntu/repos/KoreNet/15b_usd_linglan_hsbc_hk_redirect_20251002_153727/execution_summary_20251002_153727.json",
+      "transfer_id": "TXN-5F9B0A73",
+      "kore_id": "KORE-TXN-10022515/D3FC-2E30",
+      "uetr": "9AC2F04A-FC66-42BA-9237-7E5BD6585341",
+      "amount": 15000000000.0,
+      "currency": "USD",
+      "beneficiary_name": "UNKNOWN",
+      "beneficiary_account": "UNKNOWN",
+      "beneficiary_bank": "UNKNOWN",
+      "beneficiary_swift": "UNKNOWN",
+      "risk_classification": "international",
+      "lick_chain": {
+        "timestamp": 1764494882,
+        "signatures": {
+          "standard": "d0a8bbd76f9edc98ef680dfbe687efdc4c6039d7b8b3bc4d639ae78ae33f08a7",
+          "universal": "fefa2b6721bd4ffd06cd9eb45abe685a0ec311a1726b5eb37154f5c9e9d84d0a",
+          "sovereign": "73187dd86b75b6d582fe2886324a02cea9faa3f01d82494b6b7e8546e2ffa684",
+          "infinity": "06da227106e002dcce4e09d2a3cb55e7d27bca841a0466fa90dc2a74e475e9e0",
+          "omega_omega_prime_infinity_pp": "9513d535e2980f9169c61877c297b9791ed750aed49c42c908861c4f0173acf7"
+        },
+        "all_variants_applied": true,
+        "variants": [
+          "standard",
+          "universal",
+          "sovereign",
+          "infinity",
+          "omega_omega_prime_infinity_pp"
+        ]
+      },
+      "uv_enforcement": {
+        "enabled": true,
+        "visibility_status": "ENFORCED",
+        "apo_state": "SPENDABLE"
+      },
+      "omega_omega_prime_infinity_pp": true
+    },
+    {
+      "source_file": "/home/ubuntu/repos/KoreNet/5b_usd_foundation_star_redirect_20251002_111805/execution_summary_20251002_111805.json",
+      "transfer_id": "TXN-B858A62A",
+      "kore_id": "KORE-TXN-10022505/CE4F-DCDC",
+      "uetr": "1c818914-4928-4ed7-93aa-b107e319e634",
+      "amount": 5000000000.0,
+      "currency": "USD",
+      "beneficiary_name": "UNKNOWN",
+      "beneficiary_account": "UNKNOWN",
+      "beneficiary_bank": "UNKNOWN",
+      "beneficiary_swift": "UNKNOWN",
+      "risk_classification": "international",
+      "lick_chain": {
+        "timestamp": 1764494882,
+        "signatures": {
+          "standard": "c294747e030fdf7dcd1eb762ae55b6d026ed7b08b95d0c7ee60557572b80d464",
+          "universal": "9299255b3e1896cc5424b6feba454ff27dc84d399f0624c9c97f3fc352b66a1a",
+          "sovereign": "141cfa22a54dd02994abb986377e25ccdaf3067ddbf7c0dea17d045f7c737a92",
+          "infinity": "7358e82db0d02c3e92b53b66acd44faf5f42cbb5d046d25370aabb3056adea0f",
+          "omega_omega_prime_infinity_pp": "c9e973beb6c67af0708d01b125318019de1dfe6ee4004d5f26100829c198e67f"
+        },
+        "all_variants_applied": true,
+        "variants": [
+          "standard",
+          "universal",
+          "sovereign",
+          "infinity",
+          "omega_omega_prime_infinity_pp"
+        ]
+      },
+      "uv_enforcement": {
+        "enabled": true,
+        "visibility_status": "ENFORCED",
+        "apo_state": "SPENDABLE"
+      },
+      "omega_omega_prime_infinity_pp": true
+    },
+    {
+      "source_file": "/home/ubuntu/repos/KoreNet/barclays_1b_gbp_foundation_star_redirect_20251002_111804/execution_summary_20251002_111804.json",
+      "transfer_id": "TXN-8BA978C9",
+      "kore_id": "KORE-TXN-10022504/26AC-891A",
+      "uetr": "e7900151-4103-4962-8b4a-64b68a25c27f",
+      "amount": 1000000000.0,
+      "currency": "GBP",
+      "beneficiary_name": "UNKNOWN",
+      "beneficiary_account": "UNKNOWN",
+      "beneficiary_bank": "UNKNOWN",
+      "beneficiary_swift": "UNKNOWN",
+      "risk_classification": "international",
+      "lick_chain": {
+        "timestamp": 1764494882,
+        "signatures": {
+          "standard": "c167e0aa17a45ac405ead0d0ff79311fd4a704aa79c1df07165f43b29c3fb366",
+          "universal": "80198efdd1da929b676b275768c79fc56d55e3f6eaa11f06d1b2dd4e6328adba",
+          "sovereign": "fbaf6f1ce902eaf60377f4d750e7df9964451face50a931123425240ebbbbf0d",
+          "infinity": "f40c458a6a5de59fc856b06f80eff3a4e0290721b46f21a4f6b810abfd22564e",
+          "omega_omega_prime_infinity_pp": "06fd90681868bbb1bf24db84a822e6c6a336b866e7d0139403590cc9a1304df6"
+        },
+        "all_variants_applied": true,
+        "variants": [
+          "standard",
+          "universal",
+          "sovereign",
+          "infinity",
+          "omega_omega_prime_infinity_pp"
+        ]
+      },
+      "uv_enforcement": {
+        "enabled": true,
+        "visibility_status": "ENFORCED",
+        "apo_state": "SPENDABLE"
+      },
+      "omega_omega_prime_infinity_pp": true
+    },
+    {
+      "source_file": "/home/ubuntu/repos/KoreNet/barclays_suisse_5b_foundation_20251005_160125/execution_summary_20251005_160125.json",
+      "transfer_id": "ffd7440a-ffed-4fc6-8c18-8af5628c055c",
+      "kore_id": "KORE-TXN-10052526/CCCC-AB2F",
+      "uetr": "1373c09f-7d7b-4044-8919-ec3cfe81f308",
+      "amount": 5000000000.0,
+      "currency": "GBP",
+      "beneficiary_name": "FOUNDATION THE ONE AND ONLY STAR",
+      "beneficiary_account": "UNKNOWN",
+      "beneficiary_bank": "Barclays Bank Suisse SA",
+      "beneficiary_swift": "BARCCH22",
+      "risk_classification": "international",
+      "lick_chain": {
+        "timestamp": 1764494882,
+        "signatures": {
+          "standard": "64910ccbd3c825fd51bff664ab3fdad85018920fda304aeafd834c09c50fd662",
+          "universal": "f1199ce9d289ea38e3390cbaaf16fa915b048b7a8347e3a655924493a6fcb164",
+          "sovereign": "5d668d46533cd87589c06df851886d1b8c310fd403d78618308b826d6062562b",
+          "infinity": "baf12cee4c818a7abcfaf6a90a3413241b0a509f974df6ced500361fddb3b822",
+          "omega_omega_prime_infinity_pp": "94a94e4696e411d463110d60adfbeb273a89fa7d9df1700f438297283bb44527"
+        },
+        "all_variants_applied": true,
+        "variants": [
+          "standard",
+          "universal",
+          "sovereign",
+          "infinity",
+          "omega_omega_prime_infinity_pp"
+        ]
+      },
+      "uv_enforcement": {
+        "enabled": true,
+        "visibility_status": "ENFORCED",
+        "apo_state": "SPENDABLE"
+      },
+      "omega_omega_prime_infinity_pp": true
+    },
+    {
+      "source_file": "/home/ubuntu/repos/KoreNet/bw_maiden_50k_direct_execution_results_20251107_092737.json",
+      "transfer_id": "9c49556e-e277-42c3-a840-b2791147861c",
+      "kore_id": "KORE-TXN-20251130-CE1CB409",
+      "uetr": "e178b3cb-f232-41a3-8c1f-01792231d4e3",
+      "amount": 50000.0,
+      "currency": "ZAR",
+      "beneficiary_name": "BW MAIDEN",
+      "beneficiary_account": "UNKNOWN",
+      "beneficiary_bank": "UNKNOWN",
+      "beneficiary_swift": "UNKNOWN",
+      "risk_classification": "domestic",
+      "lick_chain": {
+        "timestamp": 1764494882,
+        "signatures": {
+          "standard": "5c8de27200eedb40257da242e17fd7038539e3d23e529fc6c888c9582a88a0da",
+          "universal": "47882b70e224df89ad0a4d0dcd2dd93172e4d55ff294a4a2fef45d0a4aa18ef5",
+          "sovereign": "df0785f0a69e68dc389aa9821391f61b5774d3dce25c9a834096d3370d91d458",
+          "infinity": "13603002229e91bf195748c8dbe7421885e4f6051b658546851a7b8e7000ea5e",
+          "omega_omega_prime_infinity_pp": "0452d1d35c3af4b8b2b850539656b6e54d3583b76cdefd672bcb4a53ed6b47ab"
+        },
+        "all_variants_applied": true,
+        "variants": [
+          "standard",
+          "universal",
+          "sovereign",
+          "infinity",
+          "omega_omega_prime_infinity_pp"
+        ]
+      },
+      "uv_enforcement": {
+        "enabled": true,
+        "visibility_status": "ENFORCED",
+        "apo_state": "SPENDABLE"
+      },
+      "omega_omega_prime_infinity_pp": true
+    },
+    {
+      "source_file": "/home/ubuntu/repos/KoreNet/capitec_nkeza_100m_final_1759938438/execution_summary_1759938438.json",
+      "transfer_id": "17dddb3b-0704-4a86-9101-2851c871cfa5",
+      "kore_id": "KORE-TXN-100M-NKEZA-00388960",
+      "uetr": "d0624c37-0fea-47d8-ab97-89225077630b",
+      "amount": 100000000.0,
+      "currency": "ZAR",
+      "beneficiary_name": "Nkeza trading and projects pty ltd",
+      "beneficiary_account": "UNKNOWN",
+      "beneficiary_bank": "Capitec Bank",
+      "beneficiary_swift": "CABLZAJJ",
+      "risk_classification": "domestic",
+      "lick_chain": {
+        "timestamp": 1764494882,
+        "signatures": {
+          "standard": "3dfaa427ad0d8ae3537463691077f6ea9df46c947000b8be4fa410f365051c7e",
+          "universal": "76e117647cd132fe5d6d07d1ba557f8cd782a8acff32c82be3884698d88648a6",
+          "sovereign": "28e5c78d2c0bb8cb72638a2c2264db666c8ebc6ff0aa26524cf2351594da78c1",
+          "infinity": "8da7bfe1151840b1dc90b253efe30f790cf4d78e13932adca365cddb79b25e4e",
+          "omega_omega_prime_infinity_pp": "f7587f566fa2498bbb90e16a1858bde28599e549b0eef56bbc4fbe853ec62ad0"
+        },
+        "all_variants_applied": true,
+        "variants": [
+          "standard",
+          "universal",
+          "sovereign",
+          "infinity",
+          "omega_omega_prime_infinity_pp"
+        ]
+      },
+      "uv_enforcement": {
+        "enabled": true,
+        "visibility_status": "ENFORCED",
+        "apo_state": "SPENDABLE"
+      },
+      "omega_omega_prime_infinity_pp": true
+    },
+    {
+      "source_file": "/home/ubuntu/repos/KoreNet/capitec_nkeza_100m_final_1759938584/execution_summary_1759938584.json",
+      "transfer_id": "806ead58-0804-407b-8f04-859d051679aa",
+      "kore_id": "KORE-TXN-100M-NKEZA-CF749D0F",
+      "uetr": "a10cfe40-6fce-4096-9f6b-6c4d0a4df644",
+      "amount": 100000000.0,
+      "currency": "ZAR",
+      "beneficiary_name": "Nkeza trading and projects pty ltd",
+      "beneficiary_account": "UNKNOWN",
+      "beneficiary_bank": "Capitec Bank",
+      "beneficiary_swift": "CABLZAJJ",
+      "risk_classification": "domestic",
+      "lick_chain": {
+        "timestamp": 1764494882,
+        "signatures": {
+          "standard": "3709020ad4a3d0ede9079ee40d8a855fff581df3b9643df74481ac362f90b521",
+          "universal": "0d4490635f86ac1f420f015d3bfe6ad4888997bff1a23c39e79195fa46227811",
+          "sovereign": "834f710cb322d44effbb96b3c66f5570d03b4dc084583c4d3529c936a31ff33c",
+          "infinity": "3308d20f9b76b990bb3dd3f30fca5f1f53490aa70de2407e3da06ec80dff0e7e",
+          "omega_omega_prime_infinity_pp": "f9b0d7c0f95dd38bd4b5e0e09d3e557e94ab514c5633f86edf3da584bdb98b72"
+        },
+        "all_variants_applied": true,
+        "variants": [
+          "standard",
+          "universal",
+          "sovereign",
+          "infinity",
+          "omega_omega_prime_infinity_pp"
+        ]
+      },
+      "uv_enforcement": {
+        "enabled": true,
+        "visibility_status": "ENFORCED",
+        "apo_state": "SPENDABLE"
+      },
+      "omega_omega_prime_infinity_pp": true
+    },
+    {
+      "source_file": "/home/ubuntu/repos/KoreNet/capitec_nkeza_900m_final_1759938468/execution_summary_1759938468.json",
+      "transfer_id": "ace9603e-5c6e-41b2-bc64-e54cd31b9c6e",
+      "kore_id": "KORE-TXN-900M-NKEZA-E059F952",
+      "uetr": "364acefa-611b-4291-91f9-c21ae313692f",
+      "amount": 900000000.0,
+      "currency": "ZAR",
+      "beneficiary_name": "Nkeza trading and projects pty ltd",
+      "beneficiary_account": "UNKNOWN",
+      "beneficiary_bank": "Capitec Bank",
+      "beneficiary_swift": "CABLZAJJ",
+      "risk_classification": "domestic",
+      "lick_chain": {
+        "timestamp": 1764494882,
+        "signatures": {
+          "standard": "308b278fd6da570f0ba7e61856416c474cd89db04a7dd5e7a74826d28ef11df2",
+          "universal": "b6628cbb56e2e4aa4ec13acb49c0799c3d0165d83621b48f783694f6c3c455ab",
+          "sovereign": "22a42c506614d1b1f37614b307d4b673a6aeb47da170452f59bca4f9b63bde10",
+          "infinity": "468444ea3018b7a9bb5bbd03ca5d343eb2a3e49bad05137626726d142983e45a",
+          "omega_omega_prime_infinity_pp": "fbc4899afe479f2c9f9cd54742bb89dcb4de39b429360b77a1f3687b0253c8df"
+        },
+        "all_variants_applied": true,
+        "variants": [
+          "standard",
+          "universal",
+          "sovereign",
+          "infinity",
+          "omega_omega_prime_infinity_pp"
+        ]
+      },
+      "uv_enforcement": {
+        "enabled": true,
+        "visibility_status": "ENFORCED",
+        "apo_state": "SPENDABLE"
+      },
+      "omega_omega_prime_infinity_pp": true
+    },
+    {
+      "source_file": "/home/ubuntu/repos/KoreNet/chase_jpm_980k_comprehensive_settlement_20251005_165519/execution_summary_20251005_165519.json",
+      "transfer_id": "TXN-CABCE752",
+      "kore_id": "KORE-TXN-10052519/419B-5EE1",
+      "uetr": "0e750904-1fa5-4ccc-9922-70f0a06266bb",
+      "amount": 980000.0,
+      "currency": "USD",
+      "beneficiary_name": "CHASE FOR BUSINESS",
+      "beneficiary_account": "610967021",
+      "beneficiary_bank": "JPMorgan Chase Bank, N.A.",
+      "beneficiary_swift": "CHASUS33",
+      "risk_classification": "international",
+      "lick_chain": {
+        "timestamp": 1764494882,
+        "signatures": {
+          "standard": "78caa8e9f9f59e020102e81a723be919a3084920ec438937eb9d25068868018d",
+          "universal": "6d5dd8bf81850f34818da5077398c9ea71c3a79bba273e13da6e9604ab220bb4",
+          "sovereign": "423df73dbfda726a5e9a456879ebdc661c6173f09a9a17517c09c3cbd6984318",
+          "infinity": "c1a3feeee9394efb4b3b2de321908efd1b966ca69762bf28ef048a58fd48a565",
+          "omega_omega_prime_infinity_pp": "de910d1d57e0a1af8e83a5453fc2089b1c01999ed49caf12b630556db2f12a4b"
+        },
+        "all_variants_applied": true,
+        "variants": [
+          "standard",
+          "universal",
+          "sovereign",
+          "infinity",
+          "omega_omega_prime_infinity_pp"
+        ]
+      },
+      "uv_enforcement": {
+        "enabled": true,
+        "visibility_status": "ENFORCED",
+        "apo_state": "SPENDABLE"
+      },
+      "omega_omega_prime_infinity_pp": true
+    },
+    {
+      "source_file": "/home/ubuntu/repos/KoreNet/comprehensive_forced_ops_20251126_201510/execution_summary.json",
+      "transfer_id": "97c4252c-e93b-4619-a586-82b21f2c6639",
+      "kore_id": "KORE-TXN-26112502/01140001-840c-0a1b-03e8-00010da5cdd9d",
+      "uetr": "46090430-d4c1-4ddd-8b25-978278b52486",
+      "amount": 1000000000.0,
+      "currency": "USD",
+      "beneficiary_name": "UNKNOWN",
+      "beneficiary_account": "UNKNOWN",
+      "beneficiary_bank": "UNKNOWN",
+      "beneficiary_swift": "UNKNOWN",
+      "risk_classification": "international",
+      "lick_chain": {
+        "timestamp": 1764494882,
+        "signatures": {
+          "standard": "d257194566caf3b77a8eab670c51874cfc134e9ffa937f67c610c0eb579ec8ef",
+          "universal": "7437e6846c73077e92ed98014666ee60d80bc3eacf6432a8828f43a64d6f78e8",
+          "sovereign": "8d776f484dcdeab611c014009d6ddc384faa2bff81e588ed0d5b52a40c4f9ec9",
+          "infinity": "86b11d8e7ca9f12c12f4eb15c5ed4aa629f5d5157ad1254936614aa714f7a26b",
+          "omega_omega_prime_infinity_pp": "b1ccdb2852600d2feae3d07a6be278e69cc81a55a5f3b00f54c1a819af578ee9"
+        },
+        "all_variants_applied": true,
+        "variants": [
+          "standard",
+          "universal",
+          "sovereign",
+          "infinity",
+          "omega_omega_prime_infinity_pp"
+        ]
+      },
+      "uv_enforcement": {
+        "enabled": true,
+        "visibility_status": "ENFORCED",
+        "apo_state": "SPENDABLE"
+      },
+      "omega_omega_prime_infinity_pp": true
+    },
+    {
+      "source_file": "/home/ubuntu/repos/KoreNet/comprehensive_forced_ops_20251126_201510/execution_summary.json",
+      "transfer_id": "fcb4b71a-c5fd-4d70-b5fc-04f6c13dd9e7",
+      "kore_id": "KORE-TXN-26112502/01140001-840c-0a1b-03e8-00010da9e95da",
+      "uetr": "ee4525c1-5003-4e9b-bda8-71f1d8bad2c0",
+      "amount": 9000000.0,
+      "currency": "USD",
+      "beneficiary_name": "UNKNOWN",
+      "beneficiary_account": "UNKNOWN",
+      "beneficiary_bank": "UNKNOWN",
+      "beneficiary_swift": "UNKNOWN",
+      "risk_classification": "international",
+      "lick_chain": {
+        "timestamp": 1764494882,
+        "signatures": {
+          "standard": "d358826bf41545481d5099ab18b459659dfcb226e7f01671e5637e49fbf1f544",
+          "universal": "51448a68cca4070f515cb3792c6fa81b3a3281da51bb8fce94aa544c2bf26386",
+          "sovereign": "2cce4ae243fa934e095a1ef3f0e6b6733533fa8530c06860f81fc51eae7afb82",
+          "infinity": "bb0afbebb5a4bcfc4a511d136ea6004a53dc8b75fdb7aee82a15f692dac9e5f7",
+          "omega_omega_prime_infinity_pp": "003173c0c77a2d36e31df282b57f58bb63dd5d8582b00e9ab5940456ce31578a"
+        },
+        "all_variants_applied": true,
+        "variants": [
+          "standard",
+          "universal",
+          "sovereign",
+          "infinity",
+          "omega_omega_prime_infinity_pp"
+        ]
+      },
+      "uv_enforcement": {
+        "enabled": true,
+        "visibility_status": "ENFORCED",
+        "apo_state": "SPENDABLE"
+      },
+      "omega_omega_prime_infinity_pp": true
+    },
+    {
+      "source_file": "/home/ubuntu/repos/KoreNet/emirates_5b_barclays_suisse_redirect_20251002_100900/execution_summary_20251002_100900.json",
+      "transfer_id": "TXN-51C62489",
+      "kore_id": "KORE-TXN-10022500/BEE9-8258",
+      "uetr": "5ef8302f-7bd9-41a7-b10e-cf3647ce421a",
+      "amount": 5000000000.0,
+      "currency": "USD",
+      "beneficiary_name": "UNKNOWN",
+      "beneficiary_account": "UNKNOWN",
+      "beneficiary_bank": "UNKNOWN",
+      "beneficiary_swift": "UNKNOWN",
+      "risk_classification": "international",
+      "lick_chain": {
+        "timestamp": 1764494882,
+        "signatures": {
+          "standard": "2ecfc7752d4f19afc7df0418fd1531f31f6c6daf4a7795d4bdbf4280cdb47f8f",
+          "universal": "67be4b14a16362d7ee18da41eed2e0401500db859c3900a866234e4edf596f23",
+          "sovereign": "a9da688ca4090f5b76931280137fba86bd512dbd031155db8358c73eb2375cc6",
+          "infinity": "8fe93c3175a1cff3a78ccda19a961e34bf553c70697d520f723007e3dc6c21bf",
+          "omega_omega_prime_infinity_pp": "7047c4411575fe54b1b91c5533e1529df9b14d6701622918ba78e3be0b21ec24"
+        },
+        "all_variants_applied": true,
+        "variants": [
+          "standard",
+          "universal",
+          "sovereign",
+          "infinity",
+          "omega_omega_prime_infinity_pp"
+        ]
+      },
+      "uv_enforcement": {
+        "enabled": true,
+        "visibility_status": "ENFORCED",
+        "apo_state": "SPENDABLE"
+      },
+      "omega_omega_prime_infinity_pp": true
+    },
+    {
+      "source_file": "/home/ubuntu/repos/KoreNet/emirates_5b_barclays_suisse_redirect_20251010_000403/execution_summary_20251010_000403.json",
+      "transfer_id": "TXN-AF905AAF",
+      "kore_id": "KORE-TXN-10102503/9A6F-A6CA",
+      "uetr": "3e733791-0fed-495f-ac91-e0a75df0d0ac",
+      "amount": 5000000000.0,
+      "currency": "USD",
+      "beneficiary_name": "UNKNOWN",
+      "beneficiary_account": "UNKNOWN",
+      "beneficiary_bank": "UNKNOWN",
+      "beneficiary_swift": "UNKNOWN",
+      "risk_classification": "international",
+      "lick_chain": {
+        "timestamp": 1764494882,
+        "signatures": {
+          "standard": "34f3e64f627ec79fd5a38618e78d824ac5966128d9293bf29853ccace80a4584",
+          "universal": "6fd013af8aa74becb9d89ff7d474977c1ea17fd9e79afedc58eaed877d35a662",
+          "sovereign": "0fb0beec9d8f161d83fcb3cea2683306053285ca3620977d7a5661c750a2177e",
+          "infinity": "f59f78f3b13005d6efe9b7d39eb3f52e7f8e3853bc951014e977939e1249c5e9",
+          "omega_omega_prime_infinity_pp": "5cb4e51813890238a3de93683e5442f5de7d3fe831f9096f3b33386bdcca9a6f"
+        },
+        "all_variants_applied": true,
+        "variants": [
+          "standard",
+          "universal",
+          "sovereign",
+          "infinity",
+          "omega_omega_prime_infinity_pp"
+        ]
+      },
+      "uv_enforcement": {
+        "enabled": true,
+        "visibility_status": "ENFORCED",
+        "apo_state": "SPENDABLE"
+      },
+      "omega_omega_prime_infinity_pp": true
+    },
+    {
+      "source_file": "/home/ubuntu/repos/KoreNet/escrow_settlement_2b_attempt.json",
+      "transfer_id": "4fa1ebc3-b8bf-481f-ad1d-9cc21f00bdaf",
+      "kore_id": "KORE-TXN-68ffa034-BA002E96",
+      "uetr": "0f0c9fa1-ae1e-40db-96ad-7a00346d36b1",
+      "amount": 2000000000.0,
+      "currency": "USD",
+      "beneficiary_name": "Hire One Vet",
+      "beneficiary_account": "701988997",
+      "beneficiary_bank": "Chase Bank",
+      "beneficiary_swift": "UNKNOWN",
+      "risk_classification": "international",
+      "lick_chain": {
+        "timestamp": 1764494882,
+        "signatures": {
+          "standard": "2d3eb8fdd4ec70b5c0e5b96f36c1f62ed99d4512c457372904a5feb768e1ccec",
+          "universal": "1a50a506223e62133e489d8eaafc2cfd516be0d00c0a8de5927393168a8c1259",
+          "sovereign": "2932a7b235d580d6b3fcc46a9ed84534e19002a80ceffc151e5e6366cf4d22b7",
+          "infinity": "bdaf0f2bdb9629fb05c8e9c4865d9c7c34524c0c30ee7d75742de82abaf52d60",
+          "omega_omega_prime_infinity_pp": "ef5164d9bcd5c0dd695db2f6b9fc2c093fb9488f26ad6f261de6c18e5f226815"
+        },
+        "all_variants_applied": true,
+        "variants": [
+          "standard",
+          "universal",
+          "sovereign",
+          "infinity",
+          "omega_omega_prime_infinity_pp"
+        ]
+      },
+      "uv_enforcement": {
+        "enabled": true,
+        "visibility_status": "ENFORCED",
+        "apo_state": "SPENDABLE"
+      },
+      "omega_omega_prime_infinity_pp": true
+    },
+    {
+      "source_file": "/home/ubuntu/repos/KoreNet/escrow_settlement_2b_serverside_result.json",
+      "transfer_id": "aca2fb8e-d353-4ad0-9b16-ae7a35eed2c2",
+      "kore_id": "KORE-TXN-68ff9fff-80F1B70D",
+      "uetr": "a3993587-4a2b-46fb-8df2-81806b5d7019",
+      "amount": 2000000000.0,
+      "currency": "USD",
+      "beneficiary_name": "Hire One Vet",
+      "beneficiary_account": "701988997",
+      "beneficiary_bank": "Chase Bank",
+      "beneficiary_swift": "UNKNOWN",
+      "risk_classification": "international",
+      "lick_chain": {
+        "timestamp": 1764494882,
+        "signatures": {
+          "standard": "5bab6b21e9736b5b2ff4a0d3da18cffb4c8350884e8728df1777f88ec1c76fa9",
+          "universal": "bce24be1c7e765261c45f77c76adbd7b3711c41fa49a067e316f6af82e1d0557",
+          "sovereign": "05ce0e87eb078ffb5410a3648494f8be5ba4d616cca6557c16d8f85d1fe84adf",
+          "infinity": "fca3b146623c04aba8dde46249774e9615f2ab7419547f52241763479760bb7a",
+          "omega_omega_prime_infinity_pp": "7e39df1906a7807ce8f720fdd38b17e00d3d71b0c2534660ca4b1cc4c2d9c3b9"
+        },
+        "all_variants_applied": true,
+        "variants": [
+          "standard",
+          "universal",
+          "sovereign",
+          "infinity",
+          "omega_omega_prime_infinity_pp"
+        ]
+      },
+      "uv_enforcement": {
+        "enabled": true,
+        "visibility_status": "ENFORCED",
+        "apo_state": "SPENDABLE"
+      },
+      "omega_omega_prime_infinity_pp": true
+    },
+    {
+      "source_file": "/home/ubuntu/repos/KoreNet/escrow_settlement_2b_usd_hireonevet_20251027_004032.json",
+      "transfer_id": "222d0d47-6c1b-48fe-b011-133677d3b298",
+      "kore_id": "KORE-TXN-68febf7e-F701964C",
+      "uetr": "3535cfaa-38f5-4a8a-a88b-b58152bf4303",
+      "amount": 2000000000.0,
+      "currency": "USD",
+      "beneficiary_name": "UNKNOWN",
+      "beneficiary_account": "UNKNOWN",
+      "beneficiary_bank": "UNKNOWN",
+      "beneficiary_swift": "UNKNOWN",
+      "risk_classification": "international",
+      "lick_chain": {
+        "timestamp": 1764494882,
+        "signatures": {
+          "standard": "e504eb8db5ec142ccb684f495d1ae6228d32f8ff51e6baaf730c7310527b794f",
+          "universal": "849f6887dfe1180bf33f5e445b5ab1fb0a700472736343a690bfd2e42a48bd6e",
+          "sovereign": "ea1258962f6c50c54f3782f782aa97eb6630a8762b236819bcf0b27ca3393bc6",
+          "infinity": "15909046591a00e3a21422120effbc025b3032dbc064f40fa7f43685e1917146",
+          "omega_omega_prime_infinity_pp": "8faa42bf018dfe239ca8ddc34214401e4a2c24cd41b8fd7f8d7e71d6ce3a1b68"
+        },
+        "all_variants_applied": true,
+        "variants": [
+          "standard",
+          "universal",
+          "sovereign",
+          "infinity",
+          "omega_omega_prime_infinity_pp"
+        ]
+      },
+      "uv_enforcement": {
+        "enabled": true,
+        "visibility_status": "ENFORCED",
+        "apo_state": "SPENDABLE"
+      },
+      "omega_omega_prime_infinity_pp": true
+    },
+    {
+      "source_file": "/home/ubuntu/repos/KoreNet/fnb_100k_appservice_20251129_142756.json",
+      "transfer_id": "db1d3f48-e001-40a3-9d37-e0ebb3e42eb1",
+      "kore_id": "KORE-TXN-20251130-483D8C57",
+      "uetr": "d10708f0-e028-438d-aa34-493be73f69e7",
+      "amount": 100000.0,
+      "currency": "ZAR",
+      "beneficiary_name": "Ambient Morrison Connect",
+      "beneficiary_account": "63137403232",
+      "beneficiary_bank": "UNKNOWN",
+      "beneficiary_swift": "UNKNOWN",
+      "risk_classification": "domestic",
+      "lick_chain": {
+        "timestamp": 1764494882,
+        "signatures": {
+          "standard": "d87f565f6a0c5517ff54c06402b0f5e4f9a565c95de573b179f3e0529fa8dd98",
+          "universal": "ec997f46a8840e5a219f6ead4d1290e24be375a3d6db6927f77a86e5c1920d7f",
+          "sovereign": "c9032e0730fdfa1355251e998b557ad80b9254fb79fa2be5b5098bc8b1131c5c",
+          "infinity": "d9a75efb8bad0d961bc0a75ee8a8af8aa549a253b4bca344e78f3021434227e0",
+          "omega_omega_prime_infinity_pp": "5c51cf3eb02efd34813289a820c71459754063d7cba32a58ae18ddf533967297"
+        },
+        "all_variants_applied": true,
+        "variants": [
+          "standard",
+          "universal",
+          "sovereign",
+          "infinity",
+          "omega_omega_prime_infinity_pp"
+        ]
+      },
+      "uv_enforcement": {
+        "enabled": true,
+        "visibility_status": "ENFORCED",
+        "apo_state": "SPENDABLE"
+      },
+      "omega_omega_prime_infinity_pp": true
+    },
+    {
+      "source_file": "/home/ubuntu/repos/KoreNet/fnb_100k_autoapproval_20251129_151804.json",
+      "transfer_id": "22cd5034-8b70-448a-8250-d27a485a03f7",
+      "kore_id": "KORE-TXN-20251130-5D9AE0B4",
+      "uetr": "792ec4f7-55d0-48a9-8e8d-18520d57c5ac",
+      "amount": 100000.0,
+      "currency": "ZAR",
+      "beneficiary_name": "Ambient Morrison Connect",
+      "beneficiary_account": "63137403232",
+      "beneficiary_bank": "UNKNOWN",
+      "beneficiary_swift": "UNKNOWN",
+      "risk_classification": "domestic",
+      "lick_chain": {
+        "timestamp": 1764494882,
+        "signatures": {
+          "standard": "72b9e7ab8787db27079749d8f7e4b64f2168359ee8fa98acdcb7f2614e31b95b",
+          "universal": "a124b298123814eb704db04f0474acac1e9ce38be697b3805e4576745d918afd",
+          "sovereign": "46e5030b1962e8c15d39fa890bdf8ea88604fe2b560e9537d6f6d22fb3c26324",
+          "infinity": "fb26f9a6588ed874343aedaaf619a7abccbc8dcf263d9bd5173430e1d19d6b00",
+          "omega_omega_prime_infinity_pp": "9093a91ef5bd9057f167a60e3b967976ce54a898c1b1e49e02479644a15d8b30"
+        },
+        "all_variants_applied": true,
+        "variants": [
+          "standard",
+          "universal",
+          "sovereign",
+          "infinity",
+          "omega_omega_prime_infinity_pp"
+        ]
+      },
+      "uv_enforcement": {
+        "enabled": true,
+        "visibility_status": "ENFORCED",
+        "apo_state": "SPENDABLE"
+      },
+      "omega_omega_prime_infinity_pp": true
+    },
+    {
+      "source_file": "/home/ubuntu/repos/KoreNet/fnb_100k_exact_lick_20251129_151318.json",
+      "transfer_id": "423cda2f-f9b3-49c8-a7be-e00fc6ac1bd5",
+      "kore_id": "KORE-TXN-20251130-6346AC4E",
+      "uetr": "d92c0f63-8f5f-4d3c-a599-37af0174200e",
+      "amount": 100000.0,
+      "currency": "ZAR",
+      "beneficiary_name": "Ambient Morrison Connect",
+      "beneficiary_account": "63137403232",
+      "beneficiary_bank": "UNKNOWN",
+      "beneficiary_swift": "UNKNOWN",
+      "risk_classification": "domestic",
+      "lick_chain": {
+        "timestamp": 1764494882,
+        "signatures": {
+          "standard": "70c91cf6a1f8c6aaad845ffb94db56f215727e6676c2f579f366eb3f93d2e9ea",
+          "universal": "59b1c0d4fd6edfd2e238f600914cdd09aae94f392fcb50bc9871ef95a36022d5",
+          "sovereign": "ee642351ae4260274221fec105280a41f6256be2f80c72758d914d1b42bd7d2c",
+          "infinity": "23fd0c4316e7257d53fe24fb45a40b077fc92ee06d8e341766bf2129b1a6a0cb",
+          "omega_omega_prime_infinity_pp": "0e44decc5c066531f01a9d83d6a0585eda6103165d9fb996dc48a74b0e102930"
+        },
+        "all_variants_applied": true,
+        "variants": [
+          "standard",
+          "universal",
+          "sovereign",
+          "infinity",
+          "omega_omega_prime_infinity_pp"
+        ]
+      },
+      "uv_enforcement": {
+        "enabled": true,
+        "visibility_status": "ENFORCED",
+        "apo_state": "SPENDABLE"
+      },
+      "omega_omega_prime_infinity_pp": true
+    },
+    {
+      "source_file": "/home/ubuntu/repos/KoreNet/fnb_100k_final_execution_20251129131054.json",
+      "transfer_id": "39a20f39-180d-4baf-9bd3-74d408802957",
+      "kore_id": "KORE-TXN-9CAE3B63-1054",
+      "uetr": "ee1d788b-8e6c-4ca2-8cf5-0a17f98135f5",
+      "amount": 100000.0,
+      "currency": "ZAR",
+      "beneficiary_name": "Ambient Morrison Connect",
+      "beneficiary_account": "UNKNOWN",
+      "beneficiary_bank": "FNB",
+      "beneficiary_swift": "UNKNOWN",
+      "risk_classification": "domestic",
+      "lick_chain": {
+        "timestamp": 1764494882,
+        "signatures": {
+          "standard": "a52c55fd221e2dcb6cc93debb95d68e516a9f8840f87d8c343af41fdd78c1bc5",
+          "universal": "8d7b32dd75efa082b839c8dc4bf5113cdda1cdcd6fcfc44016a529cab167fb55",
+          "sovereign": "33af2b511e831f0d3ab1eabb239e42e8baad5ee4ff786e484aa824f68242554c",
+          "infinity": "7062295363dba66d9eb5005ab02e62d086f8cfb0f32842837fc9d7ec213db0dd",
+          "omega_omega_prime_infinity_pp": "b777936fb9cf4c8610a9cf804bba1bf9157c6f37c4c44b8947fb7993279d068c"
+        },
+        "all_variants_applied": true,
+        "variants": [
+          "standard",
+          "universal",
+          "sovereign",
+          "infinity",
+          "omega_omega_prime_infinity_pp"
+        ]
+      },
+      "uv_enforcement": {
+        "enabled": true,
+        "visibility_status": "ENFORCED",
+        "apo_state": "SPENDABLE"
+      },
+      "omega_omega_prime_infinity_pp": true
+    },
+    {
+      "source_file": "/home/ubuntu/repos/KoreNet/fnb_100k_fixed_lick_20251129_151143.json",
+      "transfer_id": "f4ca268a-876b-408a-ba94-3045d8c26225",
+      "kore_id": "KORE-TXN-20251130-1E12DF06",
+      "uetr": "5a5c324a-e66d-4923-b868-37180fd945b0",
+      "amount": 100000.0,
+      "currency": "ZAR",
+      "beneficiary_name": "Ambient Morrison Connect",
+      "beneficiary_account": "63137403232",
+      "beneficiary_bank": "UNKNOWN",
+      "beneficiary_swift": "UNKNOWN",
+      "risk_classification": "domestic",
+      "lick_chain": {
+        "timestamp": 1764494882,
+        "signatures": {
+          "standard": "68dacd37d0061bce80ccea7204bc56c0db6618fd7f29f782fb1e516fecb69f03",
+          "universal": "c1d1fdf56354cef2a92cb4c54b9725242414c6ddaa468db478075d10baaa6adc",
+          "sovereign": "0aacb553cbee2e696f9c1f2a687217988d68955019a0600e66781ca44d121da6",
+          "infinity": "a54ffc60f296a7306cfe38594f34d1fcb7f00e4fd6ca6538c7c0de22cec7989f",
+          "omega_omega_prime_infinity_pp": "8fdb723b2b77a2ae840f3e62154d6e65558c8f5373de0c5aa709d56da03f84d8"
+        },
+        "all_variants_applied": true,
+        "variants": [
+          "standard",
+          "universal",
+          "sovereign",
+          "infinity",
+          "omega_omega_prime_infinity_pp"
+        ]
+      },
+      "uv_enforcement": {
+        "enabled": true,
+        "visibility_status": "ENFORCED",
+        "apo_state": "SPENDABLE"
+      },
+      "omega_omega_prime_infinity_pp": true
+    },
+    {
+      "source_file": "/home/ubuntu/repos/KoreNet/fnb_100k_grpc_20251129_142725.json",
+      "transfer_id": "2d5cba99-3b33-4430-ab41-e3323b28bdfc",
+      "kore_id": "KORE-TXN-20251130-09974C37",
+      "uetr": "d77c4577-03f4-4295-b7e4-742f20adb707",
+      "amount": 100000.0,
+      "currency": "ZAR",
+      "beneficiary_name": "Ambient Morrison Connect",
+      "beneficiary_account": "63137403232",
+      "beneficiary_bank": "UNKNOWN",
+      "beneficiary_swift": "UNKNOWN",
+      "risk_classification": "domestic",
+      "lick_chain": {
+        "timestamp": 1764494882,
+        "signatures": {
+          "standard": "da1ff71d6228a27c04278d8ccbaf3905cfbc48d80d9d8011fe20e1595fe47ff9",
+          "universal": "688f920924614dab5247df6e5e9908133e14a01a28012f6c392382d27cdcb4bd",
+          "sovereign": "0cc2639c66557a857d263725fa6b8701417fbbca3b4d2c02f1bb602386c9701b",
+          "infinity": "627254c44d6a179abd637e5d0b417923d65d5b62fb4e3c36c0dcf066fd34d104",
+          "omega_omega_prime_infinity_pp": "65134b5a03146f9d4d560b0ed0c48f774b2e90cf77c4ff1eb11268be9a26a4ba"
+        },
+        "all_variants_applied": true,
+        "variants": [
+          "standard",
+          "universal",
+          "sovereign",
+          "infinity",
+          "omega_omega_prime_infinity_pp"
+        ]
+      },
+      "uv_enforcement": {
+        "enabled": true,
+        "visibility_status": "ENFORCED",
+        "apo_state": "SPENDABLE"
+      },
+      "omega_omega_prime_infinity_pp": true
+    },
+    {
+      "source_file": "/home/ubuntu/repos/KoreNet/fnb_100k_internal_service_20251129_141546.json",
+      "transfer_id": "1c59bdb5-b1a5-4573-9116-08a3e2b26605",
+      "kore_id": "KORE-TXN-71EE3E21-5743",
+      "uetr": "79f57c62-2048-ba0d-fa98-4a72b41c7b89",
+      "amount": 100000.0,
+      "currency": "ZAR",
+      "beneficiary_name": "Ambient Morrison Connect",
+      "beneficiary_account": "UNKNOWN",
+      "beneficiary_bank": "FNB",
+      "beneficiary_swift": "UNKNOWN",
+      "risk_classification": "domestic",
+      "lick_chain": {
+        "timestamp": 1764494882,
+        "signatures": {
+          "standard": "8049c4468b55d38cd81b14b02c7677c4c537bc21fcff220ccb8dc82e88b57dd5",
+          "universal": "f369be01804c25f8e4d6d2c00632ec00bf5655032797981e791a8822b0c9f53b",
+          "sovereign": "a5cc810a0fc3fb0de6e2847b98b73d137889e4f601d368f555cfdd28f60233c2",
+          "infinity": "c3fb17a43334fc505aa4afa27ef41ecfb05d192fb935a5ac3bb9df3d51ab3d43",
+          "omega_omega_prime_infinity_pp": "5a04135e6a573afba11d10b7230984102de08dcbaf78a6c06ef3ef3a093d2065"
+        },
+        "all_variants_applied": true,
+        "variants": [
+          "standard",
+          "universal",
+          "sovereign",
+          "infinity",
+          "omega_omega_prime_infinity_pp"
+        ]
+      },
+      "uv_enforcement": {
+        "enabled": true,
+        "visibility_status": "ENFORCED",
+        "apo_state": "SPENDABLE"
+      },
+      "omega_omega_prime_infinity_pp": true
+    },
+    {
+      "source_file": "/home/ubuntu/repos/KoreNet/fnb_100k_jwt_keyvault_20251129_142908.json",
+      "transfer_id": "650ecc09-aab3-4550-b085-b130a40cb954",
+      "kore_id": "KORE-TXN-20251130-5BDBA773",
+      "uetr": "029003cb-e3c8-46e5-879d-96dde258ce90",
+      "amount": 100000.0,
+      "currency": "ZAR",
+      "beneficiary_name": "Ambient Morrison Connect",
+      "beneficiary_account": "63137403232",
+      "beneficiary_bank": "UNKNOWN",
+      "beneficiary_swift": "UNKNOWN",
+      "risk_classification": "domestic",
+      "lick_chain": {
+        "timestamp": 1764494882,
+        "signatures": {
+          "standard": "2f89534ce06a68aa08411ce855568a9dc267a8bbbd6d680eea4d427b3266f36c",
+          "universal": "029e69a8a1849cb1c6e8344a78fb11d98c5e7f6cd6eb0bbaf06a47d3fdabea2f",
+          "sovereign": "8fab70f1bc36018f1b988b23f5b89bd6c6078fa7040ec0e9e5d0d36229c777f2",
+          "infinity": "ad36b6e397a59d8f55ca342666af9ecf472bf96402473e8210ceb2596e0d65a0",
+          "omega_omega_prime_infinity_pp": "9fe1886d01f1eef8ac23d704b65be9715952e13fafcdac6f300f88fae184091a"
+        },
+        "all_variants_applied": true,
+        "variants": [
+          "standard",
+          "universal",
+          "sovereign",
+          "infinity",
+          "omega_omega_prime_infinity_pp"
+        ]
+      },
+      "uv_enforcement": {
+        "enabled": true,
+        "visibility_status": "ENFORCED",
+        "apo_state": "SPENDABLE"
+      },
+      "omega_omega_prime_infinity_pp": true
+    },
+    {
+      "source_file": "/home/ubuntu/repos/KoreNet/fnb_100k_korenet_api_20251129_141621.json",
+      "transfer_id": "a0274ba4-e304-4757-928b-f19ef2a45d46",
+      "kore_id": "KORE-TXN-DE7C4666-5777",
+      "uetr": "e24f5fb6-5382-419b-7a16-1ec6d30645e1",
+      "amount": 100000.0,
+      "currency": "ZAR",
+      "beneficiary_name": "Ambient Morrison Connect",
+      "beneficiary_account": "UNKNOWN",
+      "beneficiary_bank": "FNB",
+      "beneficiary_swift": "UNKNOWN",
+      "risk_classification": "domestic",
+      "lick_chain": {
+        "timestamp": 1764494882,
+        "signatures": {
+          "standard": "b69e3a111ac33cdd210fd12b7b8604393d6b0196474ff0a6bfe56c7bffacc22d",
+          "universal": "6a7df1562079a773bf61ee4f6894ecd85de0384751412a97ac6648cd113353fe",
+          "sovereign": "fa0ee0904b322ec227e7e2efbaa5aa9995e6fb1c722eb71e943cad9fa931b176",
+          "infinity": "fae9186afabb4fe62605c909167c1d277bffd638486e1fdfa4d415b0ce5463a6",
+          "omega_omega_prime_infinity_pp": "37e869c7d992b0618d2bd31046a4bc8a982aa72d4b9a8100d1397aa727376ba4"
+        },
+        "all_variants_applied": true,
+        "variants": [
+          "standard",
+          "universal",
+          "sovereign",
+          "infinity",
+          "omega_omega_prime_infinity_pp"
+        ]
+      },
+      "uv_enforcement": {
+        "enabled": true,
+        "visibility_status": "ENFORCED",
+        "apo_state": "SPENDABLE"
+      },
+      "omega_omega_prime_infinity_pp": true
+    },
+    {
+      "source_file": "/home/ubuntu/repos/KoreNet/fnb_100k_korenet_api_20251129_141657.json",
+      "transfer_id": "208dca22-e45e-47e6-82c6-be98ece66a01",
+      "kore_id": "KORE-TXN-9469F445-5813",
+      "uetr": "5a89b928-c59a-62d5-55d2-9fc8216f0b91",
+      "amount": 100000.0,
+      "currency": "ZAR",
+      "beneficiary_name": "Ambient Morrison Connect",
+      "beneficiary_account": "UNKNOWN",
+      "beneficiary_bank": "FNB",
+      "beneficiary_swift": "UNKNOWN",
+      "risk_classification": "domestic",
+      "lick_chain": {
+        "timestamp": 1764494882,
+        "signatures": {
+          "standard": "cf40439f5abcd721ec7d7d8a587c4ad530c28a01fb5eb45ffe32c73c7b114619",
+          "universal": "1302bd40b929fd3b33d55be7388b49adfceba50decf23485d9df912da012d613",
+          "sovereign": "8f72dba99979577dbc0daba176ef3a390fce2b0be202aa7b5eaeb60baf524ba1",
+          "infinity": "d5a6a53524e0e8c13a046e12806728a1541796138f60121fbab032dbd16342b2",
+          "omega_omega_prime_infinity_pp": "1273609605ab168a9e8f4e1b537ff48278bdb97554d694074e85dd9ce41d96ac"
+        },
+        "all_variants_applied": true,
+        "variants": [
+          "standard",
+          "universal",
+          "sovereign",
+          "infinity",
+          "omega_omega_prime_infinity_pp"
+        ]
+      },
+      "uv_enforcement": {
+        "enabled": true,
+        "visibility_status": "ENFORCED",
+        "apo_state": "SPENDABLE"
+      },
+      "omega_omega_prime_infinity_pp": true
+    },
+    {
+      "source_file": "/home/ubuntu/repos/KoreNet/fnb_100k_korenet_api_20251129_141750.json",
+      "transfer_id": "40edd137-9544-48c9-8c08-e006901db55b",
+      "kore_id": "KORE-TXN-B8310555-5866",
+      "uetr": "7fb27587-fdc6-935a-b6ba-0a67c11645f6",
+      "amount": 100000.0,
+      "currency": "ZAR",
+      "beneficiary_name": "Ambient Morrison Connect",
+      "beneficiary_account": "UNKNOWN",
+      "beneficiary_bank": "FNB",
+      "beneficiary_swift": "UNKNOWN",
+      "risk_classification": "domestic",
+      "lick_chain": {
+        "timestamp": 1764494882,
+        "signatures": {
+          "standard": "34958f02df66b17fb0d956511d37d5fe562626a32cda411ae69de69608df122b",
+          "universal": "2a85519d22eb21c5e80faa426170afce83953835a2f5b3c733d32465a30ea6ed",
+          "sovereign": "099194f0fbc72a9fe64a1f6a6c0032d9ee063c42548a0419df943f0bdd3801d2",
+          "infinity": "56c891c25e79a4eb600b0452d5f61bcf1908d1395cb7d40ca1f66b3831bf1c21",
+          "omega_omega_prime_infinity_pp": "f28b5227fe2d8b4745706be1715e18bdbc44adf404c8df9c1c951dbcfae3a49d"
+        },
+        "all_variants_applied": true,
+        "variants": [
+          "standard",
+          "universal",
+          "sovereign",
+          "infinity",
+          "omega_omega_prime_infinity_pp"
+        ]
+      },
+      "uv_enforcement": {
+        "enabled": true,
+        "visibility_status": "ENFORCED",
+        "apo_state": "SPENDABLE"
+      },
+      "omega_omega_prime_infinity_pp": true
+    },
+    {
+      "source_file": "/home/ubuntu/repos/KoreNet/fnb_100k_korenet_api_20251129_141908.json",
+      "transfer_id": "dbfe22d8-e5ce-4a31-89a6-f621c6938486",
+      "kore_id": "KORE-TXN-C743E1D0-5944",
+      "uetr": "1ff3a3b5-142a-0134-0316-1ba82a28d7fa",
+      "amount": 100000.0,
+      "currency": "ZAR",
+      "beneficiary_name": "Ambient Morrison Connect",
+      "beneficiary_account": "UNKNOWN",
+      "beneficiary_bank": "FNB",
+      "beneficiary_swift": "UNKNOWN",
+      "risk_classification": "domestic",
+      "lick_chain": {
+        "timestamp": 1764494882,
+        "signatures": {
+          "standard": "ad687d1dd0c34907c4a6c024c75e2b5a4f637849233a5747c9477f13cd3eb7de",
+          "universal": "729397358cbe0486b9b5662bb3a8b26c6cc7a1cc9fc5f16240c2b45ffe4c894a",
+          "sovereign": "9847e23a3e4346cecde8d013d51cba4743f6d1c66789296cfe63f4b8f27f94ef",
+          "infinity": "772b0bfccccbe824aeec810e4bed9c449153be35f7361010fbb6cb2a1fba8da9",
+          "omega_omega_prime_infinity_pp": "4f4c235db90d48f2d446dea9aa23e4e84ee48fbf2547995e52b29085c3091ca6"
+        },
+        "all_variants_applied": true,
+        "variants": [
+          "standard",
+          "universal",
+          "sovereign",
+          "infinity",
+          "omega_omega_prime_infinity_pp"
+        ]
+      },
+      "uv_enforcement": {
+        "enabled": true,
+        "visibility_status": "ENFORCED",
+        "apo_state": "SPENDABLE"
+      },
+      "omega_omega_prime_infinity_pp": true
+    },
+    {
+      "source_file": "/home/ubuntu/repos/KoreNet/fnb_100k_korenet_api_20251129_142036.json",
+      "transfer_id": "4dbe39c6-9eca-4134-9b5f-860e6aaec60a",
+      "kore_id": "KORE-TXN-C460C7DF-6032",
+      "uetr": "42a1dc9e-dcf7-5583-4f46-a4661b6060c8",
+      "amount": 100000.0,
+      "currency": "ZAR",
+      "beneficiary_name": "Ambient Morrison Connect",
+      "beneficiary_account": "UNKNOWN",
+      "beneficiary_bank": "FNB",
+      "beneficiary_swift": "UNKNOWN",
+      "risk_classification": "domestic",
+      "lick_chain": {
+        "timestamp": 1764494882,
+        "signatures": {
+          "standard": "b2be50a2f72477d6019b18ca532ea6fe7babe50b935fcc6822c0c16ee6b81745",
+          "universal": "228ed3b00c16a3796e30d8a7f329d0ad7f082f075588f1d6918289f19e89962b",
+          "sovereign": "81ea111840e8c142cf0160f7e2d537c86db2e73353f9d77575729f7e88391040",
+          "infinity": "8f807f1cb2c35c65d153d81991016e06fe9861403f311bbc6fc3a0d29cabe0ab",
+          "omega_omega_prime_infinity_pp": "9d7d2268e1e6eea57cd907e247cd0da9326ceedae5fc26d3750b111d2e36285e"
+        },
+        "all_variants_applied": true,
+        "variants": [
+          "standard",
+          "universal",
+          "sovereign",
+          "infinity",
+          "omega_omega_prime_infinity_pp"
+        ]
+      },
+      "uv_enforcement": {
+        "enabled": true,
+        "visibility_status": "ENFORCED",
+        "apo_state": "SPENDABLE"
+      },
+      "omega_omega_prime_infinity_pp": true
+    },
+    {
+      "source_file": "/home/ubuntu/repos/KoreNet/fnb_100k_lick_execution_20251129130543.json",
+      "transfer_id": "3a49992d-a088-49f4-8739-baadd63c3f3f",
+      "kore_id": "KORE-TXN-C3062958-0543",
+      "uetr": "e5ffac63-ba19-4c57-9d96-581b6fd635c1",
+      "amount": 100000.0,
+      "currency": "ZAR",
+      "beneficiary_name": "Ambient Morrison Connect",
+      "beneficiary_account": "UNKNOWN",
+      "beneficiary_bank": "FNB",
+      "beneficiary_swift": "UNKNOWN",
+      "risk_classification": "domestic",
+      "lick_chain": {
+        "timestamp": 1764494882,
+        "signatures": {
+          "standard": "2de6d99a4f17ebdedad3664a7533f493b0aadb1287782fe54a3d40fec6957b9a",
+          "universal": "59070b393ba4637722888b9e8054f25ddae88e09c0d85a55090555ab57a47b3b",
+          "sovereign": "a1b5c11a9b00df3566e2ef6a826d279758553ad74affbd0e2abc846227fd28a9",
+          "infinity": "7fce65bbfea75087d5e09bf988862005696b8ae27da8331ef44271ef6b27306d",
+          "omega_omega_prime_infinity_pp": "7e3a7f8c69943a9c044efb5698565efe2504f95c6a6ada08412f60f702328984"
+        },
+        "all_variants_applied": true,
+        "variants": [
+          "standard",
+          "universal",
+          "sovereign",
+          "infinity",
+          "omega_omega_prime_infinity_pp"
+        ]
+      },
+      "uv_enforcement": {
+        "enabled": true,
+        "visibility_status": "ENFORCED",
+        "apo_state": "SPENDABLE"
+      },
+      "omega_omega_prime_infinity_pp": true
+    },
+    {
+      "source_file": "/home/ubuntu/repos/KoreNet/fnb_100k_orchestrator_execution_20251129130641.json",
+      "transfer_id": "c49c2030-445b-468f-92e4-433e44dbd8be",
+      "kore_id": "KORE-TXN-AA163E31-0641",
+      "uetr": "5b36fe92-8339-4d7a-b618-8a611bb87f08",
+      "amount": 100000.0,
+      "currency": "ZAR",
+      "beneficiary_name": "Ambient Morrison Connect",
+      "beneficiary_account": "UNKNOWN",
+      "beneficiary_bank": "FNB",
+      "beneficiary_swift": "UNKNOWN",
+      "risk_classification": "domestic",
+      "lick_chain": {
+        "timestamp": 1764494882,
+        "signatures": {
+          "standard": "0e315d7a54ddc883196becf42d71016c6e1568e28c6d16b42c26ed75fc7033d4",
+          "universal": "9038df94b51ce970f87926cb02c643d4f2f015511e1fa7b3dcced9f9f19ce44b",
+          "sovereign": "d7df3436b56b779b7882617cae47ec9fabb35c4a1c6ef5c5bc3a41e02dce47f5",
+          "infinity": "09c195d9e8e4a59b4bec427ae181ac9589ea4e0e570e4c42361f42d4c81b1407",
+          "omega_omega_prime_infinity_pp": "2afa328625019bf9f380f4340f0e76f3964f4f83baa4e5739038cbce29584bf6"
+        },
+        "all_variants_applied": true,
+        "variants": [
+          "standard",
+          "universal",
+          "sovereign",
+          "infinity",
+          "omega_omega_prime_infinity_pp"
+        ]
+      },
+      "uv_enforcement": {
+        "enabled": true,
+        "visibility_status": "ENFORCED",
+        "apo_state": "SPENDABLE"
+      },
+      "omega_omega_prime_infinity_pp": true
+    },
+    {
+      "source_file": "/home/ubuntu/repos/KoreNet/fnb_100k_post_migration_20251129_141438.json",
+      "transfer_id": "2c72e497-314f-4258-8ce6-f13dcb38fc77",
+      "kore_id": "KORE-TXN-18B2B59B-5677",
+      "uetr": "bd1a6190-a9ba-fc20-f430-b34d5cae4c7b",
+      "amount": 100000.0,
+      "currency": "ZAR",
+      "beneficiary_name": "Ambient Morrison Connect",
+      "beneficiary_account": "UNKNOWN",
+      "beneficiary_bank": "FNB",
+      "beneficiary_swift": "UNKNOWN",
+      "risk_classification": "domestic",
+      "lick_chain": {
+        "timestamp": 1764494882,
+        "signatures": {
+          "standard": "373b6acaf708fe66e9783948a7dd3828ebee8e7f7c4bc32b8380e37992e334e8",
+          "universal": "286c0284af47cd690584a207d8d4a881924cc695c1b3604ffe6f6abae090ec39",
+          "sovereign": "1acef07ad9b6b43152c596049d7077a7296ec7cb25a59b7c5a787f202ed37b22",
+          "infinity": "22c42e0d02d8e5e01adaa80f0bdc9917480beeeda4919909dc741fce4c345a0f",
+          "omega_omega_prime_infinity_pp": "09c9a8551b3a061bef3cc8541316f4d22de59c9d32d330e0140e1ef1bb03f87b"
+        },
+        "all_variants_applied": true,
+        "variants": [
+          "standard",
+          "universal",
+          "sovereign",
+          "infinity",
+          "omega_omega_prime_infinity_pp"
+        ]
+      },
+      "uv_enforcement": {
+        "enabled": true,
+        "visibility_status": "ENFORCED",
+        "apo_state": "SPENDABLE"
+      },
+      "omega_omega_prime_infinity_pp": true
+    },
+    {
+      "source_file": "/home/ubuntu/repos/KoreNet/fnb_100k_real_transfer_results_20251129_162926.json",
+      "transfer_id": "a5fb6ac8-b980-4ddb-95f1-9e9aa185df82",
+      "kore_id": "KORE-TXN-20251130-1EB7C9A1",
+      "uetr": "0fa30d51-82cb-4b6c-bcfe-c08461b6e75b",
+      "amount": 100000.0,
+      "currency": "ZAR",
+      "beneficiary_name": "Ambient Morrison Connect",
+      "beneficiary_account": "63137403232",
+      "beneficiary_bank": "UNKNOWN",
+      "beneficiary_swift": "FIRNZAJJ",
+      "risk_classification": "domestic",
+      "lick_chain": {
+        "timestamp": 1764494882,
+        "signatures": {
+          "standard": "4ede7003a6f7c0763b8a0cf3096e112ff2a187d465e546955a6e6fce7f346fb3",
+          "universal": "f01f4028a50e0967d1777d9ad4aad422d0433da480c99597ab7442c5c62727fc",
+          "sovereign": "4f569538b52b79d440bf945b73557d421250c9be44814e2694f005eafd28b11e",
+          "infinity": "e67cfad14cee68547c7f70d26f60c8ef9217b87c9a5fb8776bd621a9d81fef14",
+          "omega_omega_prime_infinity_pp": "91f5a4a06e9f4d0c9df81f56add3861329e2bca97897ba1ac2806ddc8f63d0c8"
+        },
+        "all_variants_applied": true,
+        "variants": [
+          "standard",
+          "universal",
+          "sovereign",
+          "infinity",
+          "omega_omega_prime_infinity_pp"
+        ]
+      },
+      "uv_enforcement": {
+        "enabled": true,
+        "visibility_status": "ENFORCED",
+        "apo_state": "SPENDABLE"
+      },
+      "omega_omega_prime_infinity_pp": true
+    },
+    {
+      "source_file": "/home/ubuntu/repos/KoreNet/fnb_689333_payment_FNB-ZAR-20251028001209-18FD26AE.json",
+      "transfer_id": "FNB-ZAR-20251028001209-18FD26AE",
+      "kore_id": "10280012/7f9e5358-3410-4eff-8ec8-bd141f603691",
+      "uetr": "f8be6ef8-6229-4cf5-a268-9eea3458307f",
+      "amount": 689333.0,
+      "currency": "ZAR",
+      "beneficiary_name": "UNKNOWN",
+      "beneficiary_account": "UNKNOWN",
+      "beneficiary_bank": "UNKNOWN",
+      "beneficiary_swift": "UNKNOWN",
+      "risk_classification": "domestic",
+      "lick_chain": {
+        "timestamp": 1764494882,
+        "signatures": {
+          "standard": "17ec8fef9a96b8f94315ba39aa0ce3402340de32d1a5c25e8d2d69e2d44831f5",
+          "universal": "addaa107ff7c6d4c7ad11c39515b0d32b0004ab09cc4b62ad073c8ba76e4ca7d",
+          "sovereign": "6b1cfb635e91a02144e0a7c2c5b93ff8515f6ce3e58a1bcef03eec7a77ec6720",
+          "infinity": "43b12ec404c1f4ce2de008375f24e14e8d48fdbb63006ac79d0db357f82ed870",
+          "omega_omega_prime_infinity_pp": "18d9dca9c6ea7cc2e0fceb582c2f4d40e8d4d521be2e29c046313594bdbe0ed0"
+        },
+        "all_variants_applied": true,
+        "variants": [
+          "standard",
+          "universal",
+          "sovereign",
+          "infinity",
+          "omega_omega_prime_infinity_pp"
+        ]
+      },
+      "uv_enforcement": {
+        "enabled": true,
+        "visibility_status": "ENFORCED",
+        "apo_state": "SPENDABLE"
+      },
+      "omega_omega_prime_infinity_pp": true
+    },
+    {
+      "source_file": "/home/ubuntu/repos/KoreNet/fnb_689333_production_payment_FNB-ZAR-20251028011338-AFFB4989.json",
+      "transfer_id": "FNB-ZAR-20251028011338-AFFB4989",
+      "kore_id": "10280113/e701e693-858f-49e6-a0b3-009a51fa5ba2",
+      "uetr": "be477db5-7331-405e-8b54-e647968af669",
+      "amount": 689333.0,
+      "currency": "ZAR",
+      "beneficiary_name": "UNKNOWN",
+      "beneficiary_account": "UNKNOWN",
+      "beneficiary_bank": "UNKNOWN",
+      "beneficiary_swift": "UNKNOWN",
+      "risk_classification": "domestic",
+      "lick_chain": {
+        "timestamp": 1764494882,
+        "signatures": {
+          "standard": "a0e4f3c442f9099447eaa7d930f07c3ba716533c55de00854f397dc285f3bcb5",
+          "universal": "f3b5b85189089fa1e077947809af73b5b5fba5c3ddb5a0be2b945d8578d19bf8",
+          "sovereign": "bea571bff9668c980108f923d0098c59fb49794f8f7f250a32690d1f0b013675",
+          "infinity": "50f4ac66ea9db1d105eb97d5beacb50bb82eefa1d71a389c17ad5e53db1f361a",
+          "omega_omega_prime_infinity_pp": "8997731967c096d546083bfbb632720c7590b4b6fe44efeb2090b35b9679a172"
+        },
+        "all_variants_applied": true,
+        "variants": [
+          "standard",
+          "universal",
+          "sovereign",
+          "infinity",
+          "omega_omega_prime_infinity_pp"
+        ]
+      },
+      "uv_enforcement": {
+        "enabled": true,
+        "visibility_status": "ENFORCED",
+        "apo_state": "SPENDABLE"
+      },
+      "omega_omega_prime_infinity_pp": true
+    },
+    {
+      "source_file": "/home/ubuntu/repos/KoreNet/fnb_bw_maiden_4b_zar_production_20251005_232512/execution_summary_20251005_232512.json",
+      "transfer_id": "PROD-4B-82BE26DE",
+      "kore_id": "KORE-TXN-10052512/5A45-D4BA",
+      "uetr": "2b3ca262-5ef0-4864-820b-0fb9cd15300b",
+      "amount": 4000000000.0,
+      "currency": "ZAR",
+      "beneficiary_name": "BW MAIDEN",
+      "beneficiary_account": "63143136273",
+      "beneficiary_bank": "FIRST NATIONAL BANK",
+      "beneficiary_swift": "FIRNZAJJ",
+      "risk_classification": "domestic",
+      "lick_chain": {
+        "timestamp": 1764494882,
+        "signatures": {
+          "standard": "6f715cf1a5388cd2c5b339f4b320c640ba4c2e37ab91be528dd66bf87e1faeab",
+          "universal": "30f066c2dbc5fa1e8bde7fa5220a7901a413dbee7572e177adf22dc646ff2917",
+          "sovereign": "d665dace65b75dfbf702de46cc8d2c622f9c69ca550f35991305513f7d98d98b",
+          "infinity": "590c5b2b6e42edff772aa58166686b1be345ce1fc2c1de04cc1d4f2bcc4b0002",
+          "omega_omega_prime_infinity_pp": "033629eac822d624226ceba231e9c1190703828fd528d3fc5777cebf247c637b"
+        },
+        "all_variants_applied": true,
+        "variants": [
+          "standard",
+          "universal",
+          "sovereign",
+          "infinity",
+          "omega_omega_prime_infinity_pp"
+        ]
+      },
+      "uv_enforcement": {
+        "enabled": true,
+        "visibility_status": "ENFORCED",
+        "apo_state": "SPENDABLE"
+      },
+      "omega_omega_prime_infinity_pp": true
+    },
+    {
+      "source_file": "/home/ubuntu/repos/KoreNet/fnb_bw_maiden_4b_zar_production_20251008_101851/execution_summary_20251008_101851.json",
+      "transfer_id": "PROD-4B-1D44543A",
+      "kore_id": "KORE-TXN-10082551/DB5C-E2E0",
+      "uetr": "a818de93-a142-408e-a296-1221d19a8845",
+      "amount": 4000000000.0,
+      "currency": "ZAR",
+      "beneficiary_name": "BW MAIDEN",
+      "beneficiary_account": "63143136273",
+      "beneficiary_bank": "FIRST NATIONAL BANK",
+      "beneficiary_swift": "FIRNZAJJ",
+      "risk_classification": "domestic",
+      "lick_chain": {
+        "timestamp": 1764494882,
+        "signatures": {
+          "standard": "8da61a36e34ff72e98c91474603075a81335fa363c51dc11c01ed3a2c9cfd002",
+          "universal": "ce3d47a621e2b6e657cc51347c1a40bebbe86641c6e53ee14c056bb8527d49f8",
+          "sovereign": "a94cbe21402da796c2990f4b76eb7dd6c17c0feb783bb7b50a2c716c9bbbb95e",
+          "infinity": "262264eca471d0d4c0197f7f621846243abec6272c140108f199c378defb2ac0",
+          "omega_omega_prime_infinity_pp": "de95d3acd4d8aa0a9b9ee708646b742899026b607740412dcd5b53167dff9147"
+        },
+        "all_variants_applied": true,
+        "variants": [
+          "standard",
+          "universal",
+          "sovereign",
+          "infinity",
+          "omega_omega_prime_infinity_pp"
+        ]
+      },
+      "uv_enforcement": {
+        "enabled": true,
+        "visibility_status": "ENFORCED",
+        "apo_state": "SPENDABLE"
+      },
+      "omega_omega_prime_infinity_pp": true
+    },
+    {
+      "source_file": "/home/ubuntu/repos/KoreNet/fnb_bw_maiden_4b_zar_production_20251008_103237/execution_summary_20251008_103237.json",
+      "transfer_id": "PROD-4B-C1EC2173",
+      "kore_id": "KORE-TXN-10082537/5681-9591",
+      "uetr": "cad4cc73-b40b-4b0b-b8be-46bf6456b38e",
+      "amount": 4000000000.0,
+      "currency": "ZAR",
+      "beneficiary_name": "BW MAIDEN",
+      "beneficiary_account": "63143136273",
+      "beneficiary_bank": "FIRST NATIONAL BANK",
+      "beneficiary_swift": "FIRNZAJJ",
+      "risk_classification": "domestic",
+      "lick_chain": {
+        "timestamp": 1764494882,
+        "signatures": {
+          "standard": "d6f25aeef61c8d718c321c473ee6adce5bf69f0f8b5f912869ec2a8a4789ddda",
+          "universal": "7a5b673f4ca28640473b9d50616a481bcff951982ea072a508f0c51b7cab0d1a",
+          "sovereign": "cc82e1918a715b2315c5718ec1f7516a4641b92345a17ea2823f1c5465351a2d",
+          "infinity": "bd24bc15c93bf3934e2e1b502b175b2df7620fb0765753e5c49fc6abe89f89ff",
+          "omega_omega_prime_infinity_pp": "1b9fa16cd73cfe76f5837948eb1369caef5bdec84d8998ddbcb15d32990b6470"
+        },
+        "all_variants_applied": true,
+        "variants": [
+          "standard",
+          "universal",
+          "sovereign",
+          "infinity",
+          "omega_omega_prime_infinity_pp"
+        ]
+      },
+      "uv_enforcement": {
+        "enabled": true,
+        "visibility_status": "ENFORCED",
+        "apo_state": "SPENDABLE"
+      },
+      "omega_omega_prime_infinity_pp": true
+    },
+    {
+      "source_file": "/home/ubuntu/repos/KoreNet/fnb_bw_maiden_4b_zar_production_20251008_115759/execution_summary_20251008_115759.json",
+      "transfer_id": "PROD-4B-FC8851F4",
+      "kore_id": "KORE-TXN-10082559/7A0A-E05A",
+      "uetr": "ce82d41d-6a6a-4b93-b22e-187c18447fc1",
+      "amount": 4000000000.0,
+      "currency": "ZAR",
+      "beneficiary_name": "BW MAIDEN",
+      "beneficiary_account": "63143136273",
+      "beneficiary_bank": "FIRST NATIONAL BANK",
+      "beneficiary_swift": "FIRNZAJJ",
+      "risk_classification": "domestic",
+      "lick_chain": {
+        "timestamp": 1764494882,
+        "signatures": {
+          "standard": "9472d5641617fb03a151fecb3a624dddaf91f70132ec9577f5eb668df3e7c507",
+          "universal": "2115a74efc5f3597fcbd3a556a4abef83cc1d48dc761f29ec6ad15510b588740",
+          "sovereign": "99d8fab0a108501da65b2c708f89ea68a9b0577a15ffe9a07b9a1119f158c4fb",
+          "infinity": "61a6911c91d944c915ac276286f6461f37f61aa12117c90cb3e611f0bc0aeeae",
+          "omega_omega_prime_infinity_pp": "13ad3582335f4dc1e3b1be522b8a1544faf58c77853acb68dc2d7e3de2095bc6"
+        },
+        "all_variants_applied": true,
+        "variants": [
+          "standard",
+          "universal",
+          "sovereign",
+          "infinity",
+          "omega_omega_prime_infinity_pp"
+        ]
+      },
+      "uv_enforcement": {
+        "enabled": true,
+        "visibility_status": "ENFORCED",
+        "apo_state": "SPENDABLE"
+      },
+      "omega_omega_prime_infinity_pp": true
+    },
+    {
+      "source_file": "/home/ubuntu/repos/KoreNet/global_lift_progress.json",
+      "transfer_id": "dc775508-965b-4359-a1ca-c72e655e1a96",
+      "kore_id": "KORE-TXN-20251130-7DB8EC61",
+      "uetr": "5a6d3348-360b-46c0-b273-3b85e7995b4d",
+      "amount": 42.0,
+      "currency": "ZAR",
+      "beneficiary_name": "UNKNOWN",
+      "beneficiary_account": "UNKNOWN",
+      "beneficiary_bank": "UNKNOWN",
+      "beneficiary_swift": "UNKNOWN",
+      "risk_classification": "domestic",
+      "lick_chain": {
+        "timestamp": 1764494882,
+        "signatures": {
+          "standard": "6a477da4eef074a2219fedf4fcfe24d178fa9b86405cbf72aae1fd2d1e448e58",
+          "universal": "b283e430ba04416e7cba161957db9c0eadba03ba50fc9b96abf015366684afc2",
+          "sovereign": "e39fc636eca9b7c40e8a91ecec891e986797125520e4b5f9839f638f8cb6715d",
+          "infinity": "3e12fb331271c019bc14f4a7661bc2aeda36463f989dedcf3741b1104df7242d",
+          "omega_omega_prime_infinity_pp": "c3820166091e3b5e2cac77ad39adf012728f475c3b41b58985f97d3a8d54c145"
+        },
+        "all_variants_applied": true,
+        "variants": [
+          "standard",
+          "universal",
+          "sovereign",
+          "infinity",
+          "omega_omega_prime_infinity_pp"
+        ]
+      },
+      "uv_enforcement": {
+        "enabled": true,
+        "visibility_status": "ENFORCED",
+        "apo_state": "SPENDABLE"
+      },
+      "omega_omega_prime_infinity_pp": true
+    },
+    {
+      "source_file": "/home/ubuntu/repos/KoreNet/hsbc_hk_15b_usd_foundation_star_20251002_115530/execution_summary_20251002_115530.json",
+      "transfer_id": "TXN-4D64F7CC",
+      "kore_id": "KORE-TXN-100225/24FD-4436",
+      "uetr": "38ebf3e4-8794-4900-9374-686e522c8955",
+      "amount": 15000000000.0,
+      "currency": "USD",
+      "beneficiary_name": "UNKNOWN",
+      "beneficiary_account": "UNKNOWN",
+      "beneficiary_bank": "UNKNOWN",
+      "beneficiary_swift": "UNKNOWN",
+      "risk_classification": "international",
+      "lick_chain": {
+        "timestamp": 1764494882,
+        "signatures": {
+          "standard": "48c25f82c54a47d3c49a76486671ad07833894940b2d3ed295c7b00764b33271",
+          "universal": "22684e26b53df2dc4cd6a727f42a1eca6e55df1d2e9b20cc54d2cada8ca396b1",
+          "sovereign": "62b2a2ee06054eff806d970772952872e5348c973fa2614fee50330cb5488ddd",
+          "infinity": "3fb31fa285585d22a79a85fd3222d37d360df80e8b518dc2d78dc974804f2594",
+          "omega_omega_prime_infinity_pp": "18cf2f5b8fac133c0d57aa01b2fbbffd8a9a6f70d2f7551a5242e6231e3b14ce"
+        },
+        "all_variants_applied": true,
+        "variants": [
+          "standard",
+          "universal",
+          "sovereign",
+          "infinity",
+          "omega_omega_prime_infinity_pp"
+        ]
+      },
+      "uv_enforcement": {
+        "enabled": true,
+        "visibility_status": "ENFORCED",
+        "apo_state": "SPENDABLE"
+      },
+      "omega_omega_prime_infinity_pp": true
+    },
+    {
+      "source_file": "/home/ubuntu/repos/KoreNet/mstar_boc_hk_100m_usd_20251002_114848/execution_summary_20251002_114848.json",
+      "transfer_id": "TXN-9669EEC9",
+      "kore_id": "KORE-TXN-100225/1E60-27D6",
+      "uetr": "18D52AFF-958B-4CFA-B63E-6AA83DB39187",
+      "amount": 100000000.0,
+      "currency": "USD",
+      "beneficiary_name": "MSTAR BOC HK Institutional Account",
+      "beneficiary_account": "MSTAR-BOC-HK-100M-USD",
+      "beneficiary_bank": "Bank of China (Hong Kong) Limited",
+      "beneficiary_swift": "BKCHHKHH",
+      "risk_classification": "international",
+      "lick_chain": {
+        "timestamp": 1764494882,
+        "signatures": {
+          "standard": "da6ee3c703e53a07d8387ee5685b5bbb2fa875ac56b33055aba8d3c23349d2a2",
+          "universal": "319e693aebc2ff8f4735cf49ef54aeca9209f23de2aa78b3e1e02444ced14914",
+          "sovereign": "5bcb9ab01baa9de6b76fab64d736dcc77f851858a58a2247d80944692809e823",
+          "infinity": "3ffd4cd1708bc649e0a7011450ea0ebe64a9bcc000c2f6d8bcbf220b389f434c",
+          "omega_omega_prime_infinity_pp": "ecf82301a95100880e0589247a7993b13b09f97ce56e4c7b33f6d315250859f7"
+        },
+        "all_variants_applied": true,
+        "variants": [
+          "standard",
+          "universal",
+          "sovereign",
+          "infinity",
+          "omega_omega_prime_infinity_pp"
+        ]
+      },
+      "uv_enforcement": {
+        "enabled": true,
+        "visibility_status": "ENFORCED",
+        "apo_state": "SPENDABLE"
+      },
+      "omega_omega_prime_infinity_pp": true
+    },
+    {
+      "source_file": "/home/ubuntu/repos/KoreNet/omega_omega_prime_infinity_output/lick_chain_enforcement_strydom_20251129_124053.json",
+      "transfer_id": "90b7ad77-fe57-4e76-abec-c7bc1a037c30",
+      "kore_id": "KORE-TXN-20251129-13189D79",
+      "uetr": "ab5a625e-e484-4ca5-b906-5bc83a00d143",
+      "amount": 2500000.0,
+      "currency": "ZAR",
+      "beneficiary_name": "DR LI STRYDOM",
+      "beneficiary_account": "UNKNOWN",
+      "beneficiary_bank": "ABSA Bank Limited",
+      "beneficiary_swift": "UNKNOWN",
+      "risk_classification": "domestic",
+      "lick_chain": {
+        "timestamp": 1764494882,
+        "signatures": {
+          "standard": "71525172a5cd2d0b773c51c7d301a51212d263ef5d140b5d7622158ca1100116",
+          "universal": "098cf3b7d4d4fefd98b0d4398092d430be74d497d031ab61e87a45f93c4819c9",
+          "sovereign": "15c5b9523092a561929dbe8dc7b8ea911fb68eb6a823f52d1b6d8e75cc193f97",
+          "infinity": "267e7b68cded385fba98f27e7a0adc9797cd194115b8966dc20f1b7117961197",
+          "omega_omega_prime_infinity_pp": "0083e8ac966ed26d07dfd6969814dad79d8426d44ddb1d63785d9f38e3507222"
+        },
+        "all_variants_applied": true,
+        "variants": [
+          "standard",
+          "universal",
+          "sovereign",
+          "infinity",
+          "omega_omega_prime_infinity_pp"
+        ]
+      },
+      "uv_enforcement": {
+        "enabled": true,
+        "visibility_status": "ENFORCED",
+        "apo_state": "SPENDABLE"
+      },
+      "omega_omega_prime_infinity_pp": true
+    },
+    {
+      "source_file": "/home/ubuntu/repos/KoreNet/omega_omega_prime_infinity_output/omega_34k_zar_grpc_20251129_152605.json",
+      "transfer_id": "c4223bcb-9022-4565-9d8d-e5526b085c00",
+      "kore_id": "KORE-TXN-20251129-DB9B00C1",
+      "uetr": "0bc09652-b4da-459e-8d16-c4d1cb1ddf76",
+      "amount": 34000.0,
+      "currency": "ZAR",
+      "beneficiary_name": "DR LI STRYDOM",
+      "beneficiary_account": "UNKNOWN",
+      "beneficiary_bank": "ABSA Bank Limited",
+      "beneficiary_swift": "UNKNOWN",
+      "risk_classification": "domestic",
+      "lick_chain": {
+        "timestamp": 1764494882,
+        "signatures": {
+          "standard": "5f1bd2860576ff06863a63bdd981171818e668ead2c4ecd1204df3934330427c",
+          "universal": "9ffb1bc4add48f61715f5a82cebbd39cd8f3475aa913027527c59c6139d568fe",
+          "sovereign": "6c8195da85d201d9e2500e93bb8a8acbdbfc719673cd2acb2d078754c9883eb6",
+          "infinity": "142e4b8ed24762645d4f3e9fcda9943ad036284f418ec9727675045cf4cdebd8",
+          "omega_omega_prime_infinity_pp": "cd9b49f9ad91a9e84ff51d1ce6c5426326c25baf084e0c266479e01a4d66f1bb"
+        },
+        "all_variants_applied": true,
+        "variants": [
+          "standard",
+          "universal",
+          "sovereign",
+          "infinity",
+          "omega_omega_prime_infinity_pp"
+        ]
+      },
+      "uv_enforcement": {
+        "enabled": true,
+        "visibility_status": "ENFORCED",
+        "apo_state": "SPENDABLE"
+      },
+      "omega_omega_prime_infinity_pp": true
+    },
+    {
+      "source_file": "/home/ubuntu/repos/KoreNet/omega_omega_prime_infinity_output/omega_34k_zar_grpc_20251129_160701.json",
+      "transfer_id": "adc6cf00-5dd0-4af3-8f4c-88dc3d8b52c1",
+      "kore_id": "KORE-TXN-20251129-49724C08",
+      "uetr": "ed108af6-d274-4cab-a2d0-c250fd400d07",
+      "amount": 34000.0,
+      "currency": "ZAR",
+      "beneficiary_name": "DR LI STRYDOM",
+      "beneficiary_account": "UNKNOWN",
+      "beneficiary_bank": "ABSA Bank Limited",
+      "beneficiary_swift": "UNKNOWN",
+      "risk_classification": "domestic",
+      "lick_chain": {
+        "timestamp": 1764494882,
+        "signatures": {
+          "standard": "26cd9346b4af73f16bff9ec6b5d5adee38a37e66cd2c19a2a16251e0263b43e2",
+          "universal": "fffc6e978b6da6f2786deeec7a6f45ede4151548edb10d4c18fb910223f45e5e",
+          "sovereign": "fd68d5fd4009c83b412b2da1f8d2b456fa42ba2e2b3fed81556b0ed95e37e805",
+          "infinity": "ffd01ff314d44e0f8e8879dd96b7b93e38bda11e6767201908f5e4f86d0639a1",
+          "omega_omega_prime_infinity_pp": "7273d9371a18204fcbf55e594a9598e4a54a350bf9c21e4939e6afa3dfb76cac"
+        },
+        "all_variants_applied": true,
+        "variants": [
+          "standard",
+          "universal",
+          "sovereign",
+          "infinity",
+          "omega_omega_prime_infinity_pp"
+        ]
+      },
+      "uv_enforcement": {
+        "enabled": true,
+        "visibility_status": "ENFORCED",
+        "apo_state": "SPENDABLE"
+      },
+      "omega_omega_prime_infinity_pp": true
+    },
+    {
+      "source_file": "/home/ubuntu/repos/KoreNet/omega_omega_prime_infinity_output/omega_34k_zar_grpc_20251129_161420.json",
+      "transfer_id": "c07becff-1a69-424b-ba97-2a8182833e38",
+      "kore_id": "KORE-TXN-20251129-F0681F97",
+      "uetr": "40f164c1-06e4-4074-9ac5-e0cd95750021",
+      "amount": 34000.0,
+      "currency": "ZAR",
+      "beneficiary_name": "DR LI STRYDOM",
+      "beneficiary_account": "UNKNOWN",
+      "beneficiary_bank": "ABSA Bank Limited",
+      "beneficiary_swift": "UNKNOWN",
+      "risk_classification": "domestic",
+      "lick_chain": {
+        "timestamp": 1764494882,
+        "signatures": {
+          "standard": "3ccf52a912aa38e499b9b1b22d817ba5541512907e20bc081774e8bdb23d4aac",
+          "universal": "c0c538d800b557d26787f4743deb44565f8826637f2efcb8ddda0a66aa3113f8",
+          "sovereign": "31c6896ee7be095e3d8ef425a8debe82a2e01311270520c3414bb9f17e19399a",
+          "infinity": "bd62581b07cfd0a7a8df64b961496f7658f4ab0a1d4794c434b9c3c32c47a482",
+          "omega_omega_prime_infinity_pp": "bc5bf8fab25f5b20f2e9b6151699639b761e95ec64a5c784a9194c64d2179240"
+        },
+        "all_variants_applied": true,
+        "variants": [
+          "standard",
+          "universal",
+          "sovereign",
+          "infinity",
+          "omega_omega_prime_infinity_pp"
+        ]
+      },
+      "uv_enforcement": {
+        "enabled": true,
+        "visibility_status": "ENFORCED",
+        "apo_state": "SPENDABLE"
+      },
+      "omega_omega_prime_infinity_pp": true
+    },
+    {
+      "source_file": "/home/ubuntu/repos/KoreNet/omega_omega_prime_infinity_output/omega_34k_zar_grpc_20251129_161904.json",
+      "transfer_id": "e2249236-7066-4863-a0d7-8f004694b4db",
+      "kore_id": "KORE-TXN-20251129-B10A3F9C",
+      "uetr": "03d29633-0b02-48e5-be98-fe8f960abac8",
+      "amount": 34000.0,
+      "currency": "ZAR",
+      "beneficiary_name": "DR LI STRYDOM",
+      "beneficiary_account": "UNKNOWN",
+      "beneficiary_bank": "ABSA Bank Limited",
+      "beneficiary_swift": "UNKNOWN",
+      "risk_classification": "domestic",
+      "lick_chain": {
+        "timestamp": 1764494882,
+        "signatures": {
+          "standard": "0f355ede6c73f8bd28e14f7e8926fd3eaf11812681664a8ff460d3827288d4d8",
+          "universal": "635985e3797a01096ce544decef55723cace7ddb3e0b35e66a658a7b7e54ecac",
+          "sovereign": "ead95248404bb5b5ec93f4c3dc5ea5e63d851bd5cd6ca360d0c410f0293f8c2b",
+          "infinity": "822f4ed0246b91aebb4c5b854f23ff4cdba55867c5eef1992f91e3a275c87818",
+          "omega_omega_prime_infinity_pp": "bff3828352f7b55d231c466b16db1b03d59ae1b8b676853f1b71abfbd2235019"
+        },
+        "all_variants_applied": true,
+        "variants": [
+          "standard",
+          "universal",
+          "sovereign",
+          "infinity",
+          "omega_omega_prime_infinity_pp"
+        ]
+      },
+      "uv_enforcement": {
+        "enabled": true,
+        "visibility_status": "ENFORCED",
+        "apo_state": "SPENDABLE"
+      },
+      "omega_omega_prime_infinity_pp": true
+    },
+    {
+      "source_file": "/home/ubuntu/repos/KoreNet/omega_omega_prime_infinity_output/omega_dual_payments_complete_20251129_084749.json",
+      "transfer_id": "TXN-ZAR_DOMESTIC-20251129-746C578A",
+      "kore_id": "29112508/b7b888fb",
+      "uetr": "9593c71a-5d1f-4a2e-9eb0-c9bb18ea7b67",
+      "amount": 2500000.0,
+      "currency": "ZAR",
+      "beneficiary_name": "DR LI STRYDOM",
+      "beneficiary_account": "UNKNOWN",
+      "beneficiary_bank": "UNKNOWN",
+      "beneficiary_swift": "UNKNOWN",
+      "risk_classification": "domestic",
+      "lick_chain": {
+        "timestamp": 1764494882,
+        "signatures": {
+          "standard": "89f3b73d7923569c9d66ae5f826490a2a42369f59789b2a993d29a9ad6f43b50",
+          "universal": "18f4e4bd582f828475dfec9742e8d1419baec0eeedaa106debd6980c1b6b0165",
+          "sovereign": "ecc0f65eed81aa4a9bc2d776f13d62cd7b9ceaa9f07f0c5a9627ae24fc1b208f",
+          "infinity": "5f1cb17fa3bf23434f8628faba458156bd63f52103729d4c2ffcec26f36007cb",
+          "omega_omega_prime_infinity_pp": "1a2e163799781158b22aea69cf72b5f9d972813a81ab82009239313bb22201c1"
+        },
+        "all_variants_applied": true,
+        "variants": [
+          "standard",
+          "universal",
+          "sovereign",
+          "infinity",
+          "omega_omega_prime_infinity_pp"
+        ]
+      },
+      "uv_enforcement": {
+        "enabled": true,
+        "visibility_status": "ENFORCED",
+        "apo_state": "SPENDABLE"
+      },
+      "omega_omega_prime_infinity_pp": true
+    },
+    {
+      "source_file": "/home/ubuntu/repos/KoreNet/omega_omega_prime_infinity_output/omega_dual_payments_complete_20251129_084749.json",
+      "transfer_id": "TXN-EUR_INTERNATIONAL-20251129-2877BDF0",
+      "kore_id": "29112508/4bf90dad",
+      "uetr": "27b73b5b-ebb1-4100-9701-397e23822606",
+      "amount": 45000.0,
+      "currency": "EUR",
+      "beneficiary_name": "Stefano Ravera",
+      "beneficiary_account": "UNKNOWN",
+      "beneficiary_bank": "UNKNOWN",
+      "beneficiary_swift": "UNKNOWN",
+      "risk_classification": "international",
+      "lick_chain": {
+        "timestamp": 1764494882,
+        "signatures": {
+          "standard": "ab7708b1f2d37544c7ab4f40ec317261846da256a33b29424e9af97c7f967654",
+          "universal": "690f1e3ea8c0429b06045235a85f5ceb0da67d2a4be1f50b04c039d03df6f62b",
+          "sovereign": "ed66488c75b05dd236db1e8cfb0d752365d1196efe7c5c0bf144bc7ce4fe7caa",
+          "infinity": "6c961d4537b59fe1c0d138daec21c671f2e084aed63db041202e83d54a4f2712",
+          "omega_omega_prime_infinity_pp": "073c0f542b91ab777723d54c6387eb1ba1586fc457c082a79feca6f3a0a925e6"
+        },
+        "all_variants_applied": true,
+        "variants": [
+          "standard",
+          "universal",
+          "sovereign",
+          "infinity",
+          "omega_omega_prime_infinity_pp"
+        ]
+      },
+      "uv_enforcement": {
+        "enabled": true,
+        "visibility_status": "ENFORCED",
+        "apo_state": "SPENDABLE"
+      },
+      "omega_omega_prime_infinity_pp": true
+    },
+    {
+      "source_file": "/home/ubuntu/repos/KoreNet/omega_omega_prime_infinity_output/omega_infinity_pp_34k_zar_strydom_20251129_130547.json",
+      "transfer_id": "812b06ad-a0ec-433f-afa8-529309b5b8ca",
+      "kore_id": "KORE-TXN-20251129-CB944F5A",
+      "uetr": "604ea963-e06e-4c60-bb13-6fbaae9033d9",
+      "amount": 34000.0,
+      "currency": "ZAR",
+      "beneficiary_name": "DR LI STRYDOM",
+      "beneficiary_account": "UNKNOWN",
+      "beneficiary_bank": "ABSA Bank Limited",
+      "beneficiary_swift": "UNKNOWN",
+      "risk_classification": "domestic",
+      "lick_chain": {
+        "timestamp": 1764494882,
+        "signatures": {
+          "standard": "a16702c10eccb70bfc6c2028a6c3652765cf55b461f203bd4f159a9685b0e702",
+          "universal": "239b8e27896ccc4e7c2bf393596fcdc214e3520e243532e194277ce2b78ed0f2",
+          "sovereign": "82844b789c962b806d210d9308a3b9097c74cbffd09d2459bc1e6c0d6c071dcb",
+          "infinity": "c6be50df73598f5ddb528d02c9e4d0401f091e30d674f3eb980d23ddf03fa104",
+          "omega_omega_prime_infinity_pp": "72785e39c84a557eae0c033a2dab30183c07008331b8bacd7e58d173cffca4f9"
+        },
+        "all_variants_applied": true,
+        "variants": [
+          "standard",
+          "universal",
+          "sovereign",
+          "infinity",
+          "omega_omega_prime_infinity_pp"
+        ]
+      },
+      "uv_enforcement": {
+        "enabled": true,
+        "visibility_status": "ENFORCED",
+        "apo_state": "SPENDABLE"
+      },
+      "omega_omega_prime_infinity_pp": true
+    },
+    {
+      "source_file": "/home/ubuntu/repos/KoreNet/omega_omega_prime_infinity_output/omega_infinity_pp_all_lick_20251129_193407.json",
+      "transfer_id": "eaa4228e-cebb-458f-8067-4e7a4118c22c",
+      "kore_id": "KORE-TXN-20251130-3E86E9CA",
+      "uetr": "2899c2d7-fc3c-4993-aa46-74b41d7fd3c0",
+      "amount": 34000.0,
+      "currency": "ZAR",
+      "beneficiary_name": "DR LI STRYDOM",
+      "beneficiary_account": "4051895797",
+      "beneficiary_bank": "ABSA Bank Limited",
+      "beneficiary_swift": "UNKNOWN",
+      "risk_classification": "domestic",
+      "lick_chain": {
+        "timestamp": 1764494882,
+        "signatures": {
+          "standard": "b57cc656a6d0a49c9fc1949692948ac747752644178a4dce6ddab4dd8305cebe",
+          "universal": "418b21222d8a74b825703aa2471e01ee8f1f1f0495086a4717ef4b6e16cce18b",
+          "sovereign": "42833951b68bac2572fc6252afa4aea416f9ef855de9181b29376585fd53548a",
+          "infinity": "e9845fbee052e4486310f99697a42394f61fc139d2e84a63126c0a37ad0627be",
+          "omega_omega_prime_infinity_pp": "2f78a70584784888aaa40066ee99cb25f92f21df8c3c23c28d3c9e802a2dc99e"
+        },
+        "all_variants_applied": true,
+        "variants": [
+          "standard",
+          "universal",
+          "sovereign",
+          "infinity",
+          "omega_omega_prime_infinity_pp"
+        ]
+      },
+      "uv_enforcement": {
+        "enabled": true,
+        "visibility_status": "ENFORCED",
+        "apo_state": "SPENDABLE"
+      },
+      "omega_omega_prime_infinity_pp": true
+    },
+    {
+      "source_file": "/home/ubuntu/repos/KoreNet/omega_omega_prime_infinity_output/omega_infinity_pp_grpc_20251129_193846.json",
+      "transfer_id": "OMEGA-INFINITY-PP-20251129193846-7A4726FF",
+      "kore_id": "KORE-TXN-20251129-A708113B",
+      "uetr": "a7ec12dc-7dc2-4601-98aa-3818cb87be53",
+      "amount": 34000.0,
+      "currency": "ZAR",
+      "beneficiary_name": "DR LI STRYDOM",
+      "beneficiary_account": "4051895797",
+      "beneficiary_bank": "ABSA Bank Limited",
+      "beneficiary_swift": "ABSAZAJJ",
+      "risk_classification": "domestic",
+      "lick_chain": {
+        "timestamp": 1764494882,
+        "signatures": {
+          "standard": "ca9e7adab90c30518504d4f44a60e4cfe1b09fbd2629cb13c872484a44855d95",
+          "universal": "e3c4811ff8a88930ca1e46d0371c9e8b646d775c598cbe413d5823942989bdb7",
+          "sovereign": "3da4ac87cc9bae6b98b83600229946ea25dcaab16780cd345a9566ca3a779273",
+          "infinity": "e8a664885a8ed43faaca22cf74aba5011b96a1a84b51b4b0ba141356920f5e68",
+          "omega_omega_prime_infinity_pp": "36174f1f5afbd26a45a1540c422d47b83c117c72f1c877d8368aa52ed8accb57"
+        },
+        "all_variants_applied": true,
+        "variants": [
+          "standard",
+          "universal",
+          "sovereign",
+          "infinity",
+          "omega_omega_prime_infinity_pp"
+        ]
+      },
+      "uv_enforcement": {
+        "enabled": true,
+        "visibility_status": "ENFORCED",
+        "apo_state": "SPENDABLE"
+      },
+      "omega_omega_prime_infinity_pp": true
+    },
+    {
+      "source_file": "/home/ubuntu/repos/KoreNet/payment_100k_zar_capitec_kore_collective_20251129_230831.json",
+      "transfer_id": "fc68d1f3-48c4-4906-9cc8-9e36ecc82512",
+      "kore_id": "KORE-20251129-9E73BE7C",
+      "uetr": "fc68d1f3-48c4-4906-9cc8-9e36ecc82512",
+      "amount": 100000.0,
+      "currency": "ZAR",
+      "beneficiary_name": "UNKNOWN",
+      "beneficiary_account": "UNKNOWN",
+      "beneficiary_bank": "UNKNOWN",
+      "beneficiary_swift": "UNKNOWN",
+      "risk_classification": "domestic",
+      "lick_chain": {
+        "timestamp": 1764494882,
+        "signatures": {
+          "standard": "58070940d88cf377230918a768b03aec98283ed33f6d88f0a5323082a19f3c9e",
+          "universal": "b620aa933699a8b3d7bcaa872e0d829b9202788a16baf45daa3fb7a5c7ab93ab",
+          "sovereign": "b221ee368bf4a3b7b461498cfd1e7e422779233c9a4557b4fcff4afd72397be8",
+          "infinity": "c0345c7d83fdc5ea7632a7f9759d8f2412cc59e914d2d414beeec4793f674d40",
+          "omega_omega_prime_infinity_pp": "60ded223df33aa0a519b6111451e01923326b384a4013103ec9e1fb1e67a5369"
+        },
+        "all_variants_applied": true,
+        "variants": [
+          "standard",
+          "universal",
+          "sovereign",
+          "infinity",
+          "omega_omega_prime_infinity_pp"
+        ]
+      },
+      "uv_enforcement": {
+        "enabled": true,
+        "visibility_status": "ENFORCED",
+        "apo_state": "SPENDABLE"
+      },
+      "omega_omega_prime_infinity_pp": true
+    },
+    {
+      "source_file": "/home/ubuntu/repos/KoreNet/payment_100k_zar_capitec_kore_collective_20251130_000431.json",
+      "transfer_id": "957cecf2-24e8-45ae-a68a-73428af31abb",
+      "kore_id": "KORE-20251130-8E35D036",
+      "uetr": "957cecf2-24e8-45ae-a68a-73428af31abb",
+      "amount": 100000.0,
+      "currency": "ZAR",
+      "beneficiary_name": "UNKNOWN",
+      "beneficiary_account": "UNKNOWN",
+      "beneficiary_bank": "UNKNOWN",
+      "beneficiary_swift": "UNKNOWN",
+      "risk_classification": "domestic",
+      "lick_chain": {
+        "timestamp": 1764494882,
+        "signatures": {
+          "standard": "c841067e9eaf72616e6f6fe8f5080886cd09d821fe34c4143e3e90886f64e2a4",
+          "universal": "b087343bc5e17b8b3e7004ee835998717667e134483e951f8b60e148ef303733",
+          "sovereign": "e83fef68ebb20ecbaa18a361d264fccf3e3fc7f90055db636da8ddd7cd28223f",
+          "infinity": "dc2e9541d7ef0953c0a5099f6abc3336902054fb4b54808a1451beb30de5ed36",
+          "omega_omega_prime_infinity_pp": "47abd049b432c2845633548736d3b7797b5a275ce9bece962fb8ff6deca1f146"
+        },
+        "all_variants_applied": true,
+        "variants": [
+          "standard",
+          "universal",
+          "sovereign",
+          "infinity",
+          "omega_omega_prime_infinity_pp"
+        ]
+      },
+      "uv_enforcement": {
+        "enabled": true,
+        "visibility_status": "ENFORCED",
+        "apo_state": "SPENDABLE"
+      },
+      "omega_omega_prime_infinity_pp": true
+    },
+    {
+      "source_file": "/home/ubuntu/repos/KoreNet/release_workflow_KORE-TXN-02575448-0618_20251129_152314.json",
+      "transfer_id": "236e88bf-6543-4b00-939c-e0cc75411e49",
+      "kore_id": "KORE-TXN-02575448-0618",
+      "uetr": "f3f12df0-af47-4a38-8cdc-b116eb2ed3f8",
+      "amount": 100000.0,
+      "currency": "ZAR",
+      "beneficiary_name": "Ambient Morrison Connect",
+      "beneficiary_account": "63137403232",
+      "beneficiary_bank": "UNKNOWN",
+      "beneficiary_swift": "UNKNOWN",
+      "risk_classification": "domestic",
+      "lick_chain": {
+        "timestamp": 1764494882,
+        "signatures": {
+          "standard": "8a0745d6f33d7ffcbf5a4f1b70b5f1f8456198f442c0a42afcdf2775e0674d91",
+          "universal": "4491a532a3f92523d637b918b23e1c19f6163b31dbdbf015489a34af457d86dc",
+          "sovereign": "604db968baae37d261166d9458fcc225d11a569c5add11d8b8f3a3211c04ff96",
+          "infinity": "249dcde1e4eb799c35356c073b88b4701119c4a4cd254f4c2681da3e1a287f11",
+          "omega_omega_prime_infinity_pp": "7ba485fc5723df6073aadef9221c9e011692a5f4c8bcd3f5bb1489b0cf9aebcc"
+        },
+        "all_variants_applied": true,
+        "variants": [
+          "standard",
+          "universal",
+          "sovereign",
+          "infinity",
+          "omega_omega_prime_infinity_pp"
+        ]
+      },
+      "uv_enforcement": {
+        "enabled": true,
+        "visibility_status": "ENFORCED",
+        "apo_state": "SPENDABLE"
+      },
+      "omega_omega_prime_infinity_pp": true
+    },
+    {
+      "source_file": "/home/ubuntu/repos/KoreNet/release_workflow_KORE-TXN-B19560C3-1848_20251129_184845.json",
+      "transfer_id": "51551241-1849-4721-8f13-072fd6e9c2ad",
+      "kore_id": "KORE-TXN-B19560C3-1848",
+      "uetr": "86c3a4ce-5231-43fd-b9dc-a6c4c6a61cdb",
+      "amount": 100000.0,
+      "currency": "ZAR",
+      "beneficiary_name": "Ambient Morrison Connect",
+      "beneficiary_account": "UNKNOWN",
+      "beneficiary_bank": "FNB",
+      "beneficiary_swift": "FIRNZAJJ",
+      "risk_classification": "domestic",
+      "lick_chain": {
+        "timestamp": 1764494882,
+        "signatures": {
+          "standard": "00a9e3e6262bf1857a12d1e2a8012510ac3b3250ba9b740b02847010d102945d",
+          "universal": "87800123e656f63ca90c0e872b90fcb5caf0eea2d9714f59a0632445c902a6ff",
+          "sovereign": "2ff5e118bd598b7ec1a0c2c318f6c8a7283e7ed4d1a6aa39a08959a389b87f85",
+          "infinity": "907961d57c41938b24cd9b825e04c2288aa2860ca41b60a799001e73588edf4b",
+          "omega_omega_prime_infinity_pp": "18086e873ab61c740c271861465c904317e70b6a1feffb6733653a785faeaed4"
+        },
+        "all_variants_applied": true,
+        "variants": [
+          "standard",
+          "universal",
+          "sovereign",
+          "infinity",
+          "omega_omega_prime_infinity_pp"
+        ]
+      },
+      "uv_enforcement": {
+        "enabled": true,
+        "visibility_status": "ENFORCED",
+        "apo_state": "SPENDABLE"
+      },
+      "omega_omega_prime_infinity_pp": true
+    },
+    {
+      "source_file": "/home/ubuntu/repos/KoreNet/release_workflow_KORE_TXN_0249A62A_04CA_20251129_192426.json",
+      "transfer_id": "c2cd3b47-80af-404b-9626-c5832d758570",
+      "kore_id": "KORE-TXN-0249A62A-04CA",
+      "uetr": "15e8e04f-5ca0-407a-8f2c-be26d38f6967",
+      "amount": 100000.0,
+      "currency": "ZAR",
+      "beneficiary_name": "Ambient Morrison Connect",
+      "beneficiary_account": "UNKNOWN",
+      "beneficiary_bank": "FNB",
+      "beneficiary_swift": "FIRNZAJJ",
+      "risk_classification": "domestic",
+      "lick_chain": {
+        "timestamp": 1764494882,
+        "signatures": {
+          "standard": "a5d4e964c9c30d96fa6743d868e24aa847a6731214977aaf8c35fe85b74b3ae5",
+          "universal": "307920f417363550db35dc2ad9cd21b5e360d3fa1a3dd93fb6aaf64168650afa",
+          "sovereign": "ed309279a3ba16ff57b724dc80f604be9be1c813bc5d59bed6ca98a958fb2849",
+          "infinity": "e2181c609eec65271f78bd5c4307a894aae13a3e50542e4acc58f6bcbb9b9603",
+          "omega_omega_prime_infinity_pp": "e4cef15bbc5fd3f4967c2a969cfa6de7bba99a86870efd7578eb148cf74c8723"
+        },
+        "all_variants_applied": true,
+        "variants": [
+          "standard",
+          "universal",
+          "sovereign",
+          "infinity",
+          "omega_omega_prime_infinity_pp"
+        ]
+      },
+      "uv_enforcement": {
+        "enabled": true,
+        "visibility_status": "ENFORCED",
+        "apo_state": "SPENDABLE"
+      },
+      "omega_omega_prime_infinity_pp": true
+    },
+    {
+      "source_file": "/home/ubuntu/repos/KoreNet/stanbic_uganda_sunex_100m_usd_20251002_115715/execution_summary_20251002_115715.json",
+      "transfer_id": "TXN-B2EDC39E",
+      "kore_id": "KORE-TXN-100225/7508-AB03",
+      "uetr": "76B16A83-C84B-4AEA-960F-AA8B647F9C17",
+      "amount": 100000000.0,
+      "currency": "USD",
+      "beneficiary_name": "Real Sunex Limited",
+      "beneficiary_account": "9030018774606",
+      "beneficiary_bank": "Stanbic Bank Uganda Limited",
+      "beneficiary_swift": "SBICUGKX",
+      "risk_classification": "international",
+      "lick_chain": {
+        "timestamp": 1764494882,
+        "signatures": {
+          "standard": "37bc6a483e1b62f96635cab9e8bb6394c2219579b6ef2aef74ed7de56fce72c0",
+          "universal": "ed01ca8878b30b73fb78bc6a0bcad2dcfd2e56d90208bbc79ddced5340d7941e",
+          "sovereign": "c15d5e9a5605492b3b3b807ac23e851560a430384c6115eb4f285f488bcd420a",
+          "infinity": "7989cb82017526714a4c0ed5c3048f0beb70b786de1b29192d2eed73b7b2c1dd",
+          "omega_omega_prime_infinity_pp": "cb7b2f6d818b46d265f1beccfabd1ca143fdd1a7838ea084499cf37b461deb8c"
+        },
+        "all_variants_applied": true,
+        "variants": [
+          "standard",
+          "universal",
+          "sovereign",
+          "infinity",
+          "omega_omega_prime_infinity_pp"
+        ]
+      },
+      "uv_enforcement": {
+        "enabled": true,
+        "visibility_status": "ENFORCED",
+        "apo_state": "SPENDABLE"
+      },
+      "omega_omega_prime_infinity_pp": true
+    },
+    {
+      "source_file": "/home/ubuntu/repos/KoreNet/stanbic_uganda_sunex_100m_usd_20251008_132151/execution_summary_20251008_132151.json",
+      "transfer_id": "TXN-F38325B1",
+      "kore_id": "KORE-TXN-100825/AFC3-B31C",
+      "uetr": "2DB1072D-34A7-4A8D-9821-4266D759AD21",
+      "amount": 100000000.0,
+      "currency": "USD",
+      "beneficiary_name": "Real Sunex Limited",
+      "beneficiary_account": "9030018774606",
+      "beneficiary_bank": "Stanbic Bank Uganda Limited",
+      "beneficiary_swift": "SBICUGKX",
+      "risk_classification": "international",
+      "lick_chain": {
+        "timestamp": 1764494882,
+        "signatures": {
+          "standard": "e58fd7d65f1a9e157e7557d7b717b2c3a05bd65c0b4b91e0ccd2740251640c4e",
+          "universal": "a8d4574105eef9b7453c7b9b5c2f743f1750e4ad3e413a86854057a3e86e529f",
+          "sovereign": "02ad25f08d47fbe8d676c7ff5e1ecfd4e2a8d8d7038016d884dccfb51ff9bf6f",
+          "infinity": "5234fb65fb57e705d510c0f715a1716acf5b889c4aa58d3f5a8b5c5af9707376",
+          "omega_omega_prime_infinity_pp": "cacdc85cb8a18de6373293a1d4f5784009c35b2df15cb68bf165b8c5f9d206c3"
+        },
+        "all_variants_applied": true,
+        "variants": [
+          "standard",
+          "universal",
+          "sovereign",
+          "infinity",
+          "omega_omega_prime_infinity_pp"
+        ]
+      },
+      "uv_enforcement": {
+        "enabled": true,
+        "visibility_status": "ENFORCED",
+        "apo_state": "SPENDABLE"
+      },
+      "omega_omega_prime_infinity_pp": true
+    },
+    {
+      "source_file": "/home/ubuntu/repos/KoreNet/stanbic_uganda_sunex_10m_usd_20251002_115715/execution_summary_20251002_115715.json",
+      "transfer_id": "TXN-14A7CF0C",
+      "kore_id": "KORE-TXN-100225/DF06-FB54",
+      "uetr": "17AABDFE-4A9A-4160-9D75-A46E6F9256B4",
+      "amount": 10000000.0,
+      "currency": "USD",
+      "beneficiary_name": "Real Sunex Limited",
+      "beneficiary_account": "9030018774606",
+      "beneficiary_bank": "Stanbic Bank Uganda Limited",
+      "beneficiary_swift": "SBICUGKX",
+      "risk_classification": "international",
+      "lick_chain": {
+        "timestamp": 1764494882,
+        "signatures": {
+          "standard": "96020e62346d1ca298b55bdee280ac408ab14fdb7a2833a7c2590c9d241826d9",
+          "universal": "255ce918eb67c3799da751c2c8de9fb0b1fd1829f18f415e8ebad06e0bb3b1df",
+          "sovereign": "4a8aa41af923b7755c6b9362730d706e93a45e2a72d1bec853256ec427d295c8",
+          "infinity": "a27c3dc414c5f1d1353221d5f4efbb29dfd02d7f5c91b792133617e7e057b827",
+          "omega_omega_prime_infinity_pp": "89af20b43ebde6d8f52b615386506e7d82fff34ffe494046b49bdea012beb6df"
+        },
+        "all_variants_applied": true,
+        "variants": [
+          "standard",
+          "universal",
+          "sovereign",
+          "infinity",
+          "omega_omega_prime_infinity_pp"
+        ]
+      },
+      "uv_enforcement": {
+        "enabled": true,
+        "visibility_status": "ENFORCED",
+        "apo_state": "SPENDABLE"
+      },
+      "omega_omega_prime_infinity_pp": true
+    },
+    {
+      "source_file": "/home/ubuntu/repos/KoreNet/stanbic_uganda_sunex_10m_usd_20251008_132151/execution_summary_20251008_132151.json",
+      "transfer_id": "TXN-FD147451",
+      "kore_id": "KORE-TXN-100825/C30F-DDD5",
+      "uetr": "DA2296D2-EAD8-4FD2-AFE2-EFECCE54043A",
+      "amount": 10000000.0,
+      "currency": "USD",
+      "beneficiary_name": "Real Sunex Limited",
+      "beneficiary_account": "9030018774606",
+      "beneficiary_bank": "Stanbic Bank Uganda Limited",
+      "beneficiary_swift": "SBICUGKX",
+      "risk_classification": "international",
+      "lick_chain": {
+        "timestamp": 1764494882,
+        "signatures": {
+          "standard": "0f437ecb1f7defe409b77aa676a787a57ca104b595399fe8f308a8e4a3b819e1",
+          "universal": "d757e31dc01a55230b3511bc4f74fdd3015fdc770c8f3bee0f340397dca421ef",
+          "sovereign": "4f0d26399dff46f9632a636ae2c8b8e83f3be5693c8e06f3d27c963a5f3421c9",
+          "infinity": "ff556cf50ddd9cceb263390ce622557b020516e3008e034216300e1be0f821cf",
+          "omega_omega_prime_infinity_pp": "9377d8049933745c62956afb23045b60f4db2334079a1b0a7c1be58d8a072be0"
+        },
+        "all_variants_applied": true,
+        "variants": [
+          "standard",
+          "universal",
+          "sovereign",
+          "infinity",
+          "omega_omega_prime_infinity_pp"
+        ]
+      },
+      "uv_enforcement": {
+        "enabled": true,
+        "visibility_status": "ENFORCED",
+        "apo_state": "SPENDABLE"
+      },
+      "omega_omega_prime_infinity_pp": true
+    },
+    {
+      "source_file": "/home/ubuntu/repos/KoreNet/stanbic_uganda_sunex_25m_usd_20251002_115715/execution_summary_20251002_115715.json",
+      "transfer_id": "TXN-BD09AA50",
+      "kore_id": "KORE-TXN-100225/A0E3-4EAD",
+      "uetr": "EF0CEB80-4FA5-4312-8DC9-65A16AB477C4",
+      "amount": 25000000.0,
+      "currency": "USD",
+      "beneficiary_name": "Real Sunex Limited",
+      "beneficiary_account": "9030018774606",
+      "beneficiary_bank": "Stanbic Bank Uganda Limited",
+      "beneficiary_swift": "SBICUGKX",
+      "risk_classification": "international",
+      "lick_chain": {
+        "timestamp": 1764494882,
+        "signatures": {
+          "standard": "e79b75e113e337de71c60e430ed65012160e184269ef631cbbb2f8ce56d201e1",
+          "universal": "1e55e188ed8e6caa7aa658f5d2a9c6f2f5d1519d9f8fc4083c2e5180288389f5",
+          "sovereign": "cbc86b9bdd5d821134c187e6870ff4d0e9fadb92f9b1e8ac22fe6add3f6616ce",
+          "infinity": "bd8e80f397df37b3eafb0f8408d6b531adf5d209013efdfb3f978a829881fc53",
+          "omega_omega_prime_infinity_pp": "80f2628d309afa1612da0168b78207043ed3213ce6a3bf1abc1b415ef5748435"
+        },
+        "all_variants_applied": true,
+        "variants": [
+          "standard",
+          "universal",
+          "sovereign",
+          "infinity",
+          "omega_omega_prime_infinity_pp"
+        ]
+      },
+      "uv_enforcement": {
+        "enabled": true,
+        "visibility_status": "ENFORCED",
+        "apo_state": "SPENDABLE"
+      },
+      "omega_omega_prime_infinity_pp": true
+    },
+    {
+      "source_file": "/home/ubuntu/repos/KoreNet/stanbic_uganda_sunex_25m_usd_20251008_132151/execution_summary_20251008_132151.json",
+      "transfer_id": "TXN-37358A91",
+      "kore_id": "KORE-TXN-100825/A392-D9CE",
+      "uetr": "11B9848F-3838-418D-8418-EF7F3B3A8DE5",
+      "amount": 25000000.0,
+      "currency": "USD",
+      "beneficiary_name": "Real Sunex Limited",
+      "beneficiary_account": "9030018774606",
+      "beneficiary_bank": "Stanbic Bank Uganda Limited",
+      "beneficiary_swift": "SBICUGKX",
+      "risk_classification": "international",
+      "lick_chain": {
+        "timestamp": 1764494882,
+        "signatures": {
+          "standard": "dd3e7dae0e8112f6f59dc8d0359a32d63ddc4d6048de5078540835ed4240b6a1",
+          "universal": "436d55a44dac7894a8fe36437882c0b0ad304c4424430384f0ea8f28ef995107",
+          "sovereign": "17a28a5f626ce131d6633474020b2890c939088b2fc95a3aa722b0604336d9fa",
+          "infinity": "9bd4d0347546d8280460f2fa6d8691ae7cc7b16259584a76136d466d890a8b18",
+          "omega_omega_prime_infinity_pp": "c41e1956ba64d51cd128829b3a2282dc8348b6f0b583b9be81a39ba22835d263"
+        },
+        "all_variants_applied": true,
+        "variants": [
+          "standard",
+          "universal",
+          "sovereign",
+          "infinity",
+          "omega_omega_prime_infinity_pp"
+        ]
+      },
+      "uv_enforcement": {
+        "enabled": true,
+        "visibility_status": "ENFORCED",
+        "apo_state": "SPENDABLE"
+      },
+      "omega_omega_prime_infinity_pp": true
+    },
+    {
+      "source_file": "/home/ubuntu/repos/KoreNet/vantonder_payments_t0/execution_summary.json",
+      "transfer_id": "9c0cea5e-1e49-4077-be5a-7214566a2922",
+      "kore_id": "KORE-TXN-VT-VT-001-CALTEAUX-20251017073544",
+      "uetr": "149344e2-477e-4ebe-ba55-3ec2e5565c1f",
+      "amount": 11444009.0,
+      "currency": "ZAR",
+      "beneficiary_name": "CALTEAUX & PARTNERS",
+      "beneficiary_account": "UNKNOWN",
+      "beneficiary_bank": "ABSA",
+      "beneficiary_swift": "ABSAZAJJ",
+      "risk_classification": "domestic",
+      "lick_chain": {
+        "timestamp": 1764494882,
+        "signatures": {
+          "standard": "ed4c9a63c42367dcd34a47939886f71d9603398f4212b286e41b7fc15bb03d6d",
+          "universal": "2bab5ce59ebff56d5b486aecc8f80b711a1fcdb13cdcf688bd84fa9d695d0dd8",
+          "sovereign": "bea1788aed6f16a1b3065dde336ac62f934ab64b256f3bc8fb079534e7880c06",
+          "infinity": "af5d5be662545ad4d1d33a75b356f1d191e2eeb567c6203c2a73a584f330441f",
+          "omega_omega_prime_infinity_pp": "71d7ed94186c3e9b08f634389e12b61323f20d8aff3ba5e7c8e3152bb9fcde4e"
+        },
+        "all_variants_applied": true,
+        "variants": [
+          "standard",
+          "universal",
+          "sovereign",
+          "infinity",
+          "omega_omega_prime_infinity_pp"
+        ]
+      },
+      "uv_enforcement": {
+        "enabled": true,
+        "visibility_status": "ENFORCED",
+        "apo_state": "SPENDABLE"
+      },
+      "omega_omega_prime_infinity_pp": true
+    },
+    {
+      "source_file": "/home/ubuntu/repos/KoreNet/vantonder_payments_t0/execution_summary.json",
+      "transfer_id": "f7c747c0-0c06-429e-aaf9-7cac3364d6a6",
+      "kore_id": "KORE-TXN-VT-VT-002-MADALANE-20251017073544",
+      "uetr": "93bc9d60-d553-432d-b4d2-b3a5db81701a",
+      "amount": 9316264.63,
+      "currency": "ZAR",
+      "beneficiary_name": "MADALANE PEYPER INC",
+      "beneficiary_account": "UNKNOWN",
+      "beneficiary_bank": "First National Bank",
+      "beneficiary_swift": "FIRNZAJJ",
+      "risk_classification": "domestic",
+      "lick_chain": {
+        "timestamp": 1764494882,
+        "signatures": {
+          "standard": "de9cea91042d112cc2a6cad570f5b807b02a92100bd5494a8d96bbe913f93e95",
+          "universal": "c5012d8b870800f758a01b4e226a0c1a5a305ffd97cec25e15b49546ea3f9121",
+          "sovereign": "bf73e08ad1c49abdf31470e9634742582b06978a896e98d02ab321ee1932445d",
+          "infinity": "ec3caf8561d1f5156c5c5b78a2e30e046ee8f429eb93f1efbd7563cc6d4a1b65",
+          "omega_omega_prime_infinity_pp": "8c31e0aa30f789ac60c42cb12b385a4f026c4c9d0f6881d3eed8e403d31db9c9"
+        },
+        "all_variants_applied": true,
+        "variants": [
+          "standard",
+          "universal",
+          "sovereign",
+          "infinity",
+          "omega_omega_prime_infinity_pp"
+        ]
+      },
+      "uv_enforcement": {
+        "enabled": true,
+        "visibility_status": "ENFORCED",
+        "apo_state": "SPENDABLE"
+      },
+      "omega_omega_prime_infinity_pp": true
+    },
+    {
+      "source_file": "/home/ubuntu/repos/KoreNet/vantonder_payments_t0/execution_summary.json",
+      "transfer_id": "376196af-bdd7-4627-a924-f30ddbdb67f5",
+      "kore_id": "KORE-TXN-VT-VT-003-MCAFFEE-20251017073545",
+      "uetr": "4a2817a5-47d5-4d91-baca-6f54f161d1e9",
+      "amount": 5000000.0,
+      "currency": "USD",
+      "beneficiary_name": "MCAFFEE & TAFT A PROFESSIONAL CORP",
+      "beneficiary_account": "UNKNOWN",
+      "beneficiary_bank": "Bank of America",
+      "beneficiary_swift": "BOFAUS3N",
+      "risk_classification": "international",
+      "lick_chain": {
+        "timestamp": 1764494882,
+        "signatures": {
+          "standard": "77a0d2632f95c348fa0bc8d0e3bae7d11ab753e4314ec29201d341ec03b85a6f",
+          "universal": "3a9f225523fbb02bf6ed49cfa406a7672daffc7b9b6e25a2f16b09cfc93d2093",
+          "sovereign": "d12b1986dff85a348e233c0c236952f09e79db64b10eae49678131562afd330c",
+          "infinity": "0f44c4c963473868becfd506b374ac9ecd9d829ad35d1d614273ae81bd676086",
+          "omega_omega_prime_infinity_pp": "ff440304f1e5539fcbfa8874a79421af58ebf4c42db7a486964c8a8254f09d49"
+        },
+        "all_variants_applied": true,
+        "variants": [
+          "standard",
+          "universal",
+          "sovereign",
+          "infinity",
+          "omega_omega_prime_infinity_pp"
+        ]
+      },
+      "uv_enforcement": {
+        "enabled": true,
+        "visibility_status": "ENFORCED",
+        "apo_state": "SPENDABLE"
+      },
+      "omega_omega_prime_infinity_pp": true
+    },
+    {
+      "source_file": "/home/ubuntu/repos/KoreNet/vantonder_payments_t0/execution_summary.json",
+      "transfer_id": "c3cae720-937a-400c-9f95-72544ace79f7",
+      "kore_id": "KORE-TXN-VT-VT-004-FAMILY-TRUST-20251017073545",
+      "uetr": "aa2971bf-78b0-421c-8b2d-f4991bc751d6",
+      "amount": 50000000.0,
+      "currency": "ZAR",
+      "beneficiary_name": "THE VAN TONDER FAMILY TRUST",
+      "beneficiary_account": "UNKNOWN",
+      "beneficiary_bank": "First National Bank",
+      "beneficiary_swift": "FIRNZAJJ",
+      "risk_classification": "domestic",
+      "lick_chain": {
+        "timestamp": 1764494882,
+        "signatures": {
+          "standard": "4d843efb1fe4823cca0e7a2a03446ab1922390aa26faf30300886587b20adc16",
+          "universal": "9f3e85dcbb0de3a419f03d8b227416f77f16e3bc0b83c2fa002e1732cdf5a0ff",
+          "sovereign": "e00a90be16bed74c83db7eb7a2750f9b084035d26387ae207bbdcfd58d0300ed",
+          "infinity": "66dabfc99b1941cee8810e1837880a3f25d528ea177eba51ab062c7c1e40abaa",
+          "omega_omega_prime_infinity_pp": "0773dc75a44206912d900a361dc3dfadc980eaee6d61854cc0a4f3292b5409f8"
+        },
+        "all_variants_applied": true,
+        "variants": [
+          "standard",
+          "universal",
+          "sovereign",
+          "infinity",
+          "omega_omega_prime_infinity_pp"
+        ]
+      },
+      "uv_enforcement": {
+        "enabled": true,
+        "visibility_status": "ENFORCED",
+        "apo_state": "SPENDABLE"
+      },
+      "omega_omega_prime_infinity_pp": true
+    },
+    {
+      "source_file": "/home/ubuntu/repos/KoreNet/vantonder_payments_t0/execution_summary.json",
+      "transfer_id": "44699e1b-717e-4d7d-8201-30eb11b5c9e3",
+      "kore_id": "KORE-TXN-VT-VT-005-CORNE-20251017073546",
+      "uetr": "c7796f86-9f75-436f-8e1d-f205124b3566",
+      "amount": 50000000.0,
+      "currency": "ZAR",
+      "beneficiary_name": "CORNE VAN TONDER",
+      "beneficiary_account": "UNKNOWN",
+      "beneficiary_bank": "First National Bank",
+      "beneficiary_swift": "FIRNZAJJ",
+      "risk_classification": "domestic",
+      "lick_chain": {
+        "timestamp": 1764494882,
+        "signatures": {
+          "standard": "0cb8b1fe1911a46a1f46d994eb547aaad6a1fb3730f715a811fd49c3d4826e80",
+          "universal": "7a922e26833f56ebded302f7f21f2a4738ec8cc73e6f6fc94fba7928ecefde86",
+          "sovereign": "997bcf1bf7cbd2590a3a5833e88db7cbee47ed9952f9e9c6ad21c7a69b426135",
+          "infinity": "c243349a682b4838731ccd911ce2bf8d9456cdc8c748a3afbeb7f77f2b5d716c",
+          "omega_omega_prime_infinity_pp": "8cb561f9e314d201d042041ee897cf7c7a1b6c158ca26cb2c9757cd405c86c23"
+        },
+        "all_variants_applied": true,
+        "variants": [
+          "standard",
+          "universal",
+          "sovereign",
+          "infinity",
+          "omega_omega_prime_infinity_pp"
+        ]
+      },
+      "uv_enforcement": {
+        "enabled": true,
+        "visibility_status": "ENFORCED",
+        "apo_state": "SPENDABLE"
+      },
+      "omega_omega_prime_infinity_pp": true
+    },
+    {
+      "source_file": "/home/ubuntu/repos/KoreNet/vantonder_payments_t0/execution_summary.json",
+      "transfer_id": "c36ff17d-895f-4cc9-b3f7-aa517e1eab5a",
+      "kore_id": "KORE-TXN-VT-VT-006-WATERWORLD-20251017073546",
+      "uetr": "e966065e-7207-4971-9e08-af82f5935244",
+      "amount": 11900000.0,
+      "currency": "ZAR",
+      "beneficiary_name": "WATERWORLD PTY LTD",
+      "beneficiary_account": "UNKNOWN",
+      "beneficiary_bank": "ABSA",
+      "beneficiary_swift": "ABSAZAJJ",
+      "risk_classification": "domestic",
+      "lick_chain": {
+        "timestamp": 1764494882,
+        "signatures": {
+          "standard": "df532d348b24564d10bd9129b6e1f088f20e275007fcf16690df1e5bbcd15bfb",
+          "universal": "882ac9425a4a936d960abf9650011387358a354a9bc6f85b3c493d4e9c28e611",
+          "sovereign": "1a2e2f00cb643faa8d986c1c39feb8309f5ae2d9a26f3865f4ad2e7cb7ae1ddb",
+          "infinity": "473cddecd3c531b22f6a94f29f6921c166cf99693be5acc0ec775810c627d127",
+          "omega_omega_prime_infinity_pp": "9ea65387ca2c99877de14ae2729ce6d6414304ad0a8b8968f08e992fcfbdae2c"
+        },
+        "all_variants_applied": true,
+        "variants": [
+          "standard",
+          "universal",
+          "sovereign",
+          "infinity",
+          "omega_omega_prime_infinity_pp"
+        ]
+      },
+      "uv_enforcement": {
+        "enabled": true,
+        "visibility_status": "ENFORCED",
+        "apo_state": "SPENDABLE"
+      },
+      "omega_omega_prime_infinity_pp": true
+    },
+    {
+      "source_file": "/home/ubuntu/repos/KoreNet/vantonder_payments_t0/execution_summary.json",
+      "transfer_id": "846cbc11-1c4d-489f-9f53-6df3e7516574",
+      "kore_id": "KORE-TXN-VT-VT-007-MDHELICOPTERS-20251017073547",
+      "uetr": "504d4cba-98a8-4793-a1b1-0bf9ff18e674",
+      "amount": 3876000.0,
+      "currency": "USD",
+      "beneficiary_name": "MD HELICOPTERS LLC",
+      "beneficiary_account": "UNKNOWN",
+      "beneficiary_bank": "Wells Fargo Bank N.A.",
+      "beneficiary_swift": "WFBIUS6S",
+      "risk_classification": "international",
+      "lick_chain": {
+        "timestamp": 1764494882,
+        "signatures": {
+          "standard": "be789d3b62a6ac1031eae2acd10ba3a311216bcf0d944073ddb596da7cb04a68",
+          "universal": "e5ba746454120644c310f8299158b04895183a16f72fb862eb9412009e970768",
+          "sovereign": "eb7c6d219e1fa4ffa0e2728159dc229b7e3ae846b8a263580441ccd93394d496",
+          "infinity": "3b6ee6b091dcd6055b53a3c6a32284963e33ab744d87e5ea4169c4c6182823c4",
+          "omega_omega_prime_infinity_pp": "7fe4dce7fe91af5c36a5c69a2d757794efddabc0732100aec2d535d14d2db596"
+        },
+        "all_variants_applied": true,
+        "variants": [
+          "standard",
+          "universal",
+          "sovereign",
+          "infinity",
+          "omega_omega_prime_infinity_pp"
+        ]
+      },
+      "uv_enforcement": {
+        "enabled": true,
+        "visibility_status": "ENFORCED",
+        "apo_state": "SPENDABLE"
+      },
+      "omega_omega_prime_infinity_pp": true
+    },
+    {
+      "source_file": "/home/ubuntu/repos/KoreNet/vantonder_payments_t0/execution_summary.json",
+      "transfer_id": "15e91d52-9bcd-4f49-ba75-6f4ac81fe1a4",
+      "kore_id": "KORE-TXN-VT-VT-008-FERREIRA-20251017073547",
+      "uetr": "6c313b14-01fa-4abc-a35b-300727f6fe20",
+      "amount": 5750000.0,
+      "currency": "ZAR",
+      "beneficiary_name": "FERREIRA AVIATION",
+      "beneficiary_account": "UNKNOWN",
+      "beneficiary_bank": "ABSA Bank",
+      "beneficiary_swift": "ABSAZAJJ",
+      "risk_classification": "domestic",
+      "lick_chain": {
+        "timestamp": 1764494882,
+        "signatures": {
+          "standard": "e6c0e959425248b6fdd01b1944eea73bd3f9ad4e47552b4b076ffe7aad783892",
+          "universal": "1240e640d757e9920e569962d8b2ef3357ac6b058845f5146e6d3d1c48f72436",
+          "sovereign": "92be542394f52bcf0767379013cb42cff5594329d0136ada5f98b367fecfc175",
+          "infinity": "59da6ecda809a013896d2a66c313f8d37e54133c9366a215aff90b37258d1433",
+          "omega_omega_prime_infinity_pp": "ce4d8eddbc5822c8d3b334693602a49010a2be7d209362d89b9c2636fdf28280"
+        },
+        "all_variants_applied": true,
+        "variants": [
+          "standard",
+          "universal",
+          "sovereign",
+          "infinity",
+          "omega_omega_prime_infinity_pp"
+        ]
+      },
+      "uv_enforcement": {
+        "enabled": true,
+        "visibility_status": "ENFORCED",
+        "apo_state": "SPENDABLE"
+      },
+      "omega_omega_prime_infinity_pp": true
+    },
+    {
+      "source_file": "/home/ubuntu/repos/KoreNet/vantonder_payments_t0/execution_summary.json",
+      "transfer_id": "77425de2-ffd6-41ce-a3c4-cfcb0c41cf1c",
+      "kore_id": "KORE-TXN-VT-VT-009-EPIPHANY-20251017073548",
+      "uetr": "9bfffd17-3872-4134-9bd1-558099f69300",
+      "amount": 7000000.0,
+      "currency": "ZAR",
+      "beneficiary_name": "E-PIPHANY",
+      "beneficiary_account": "UNKNOWN",
+      "beneficiary_bank": "First National Bank",
+      "beneficiary_swift": "FIRNZAJJ",
+      "risk_classification": "domestic",
+      "lick_chain": {
+        "timestamp": 1764494882,
+        "signatures": {
+          "standard": "3b0cfcfcf6f5b76deb329b19691acc9a22ae62ec91d2d996a81cefe895ee6cd5",
+          "universal": "69c92827eb17e72996dc63d0f4268c5d560312ed777226b454f49bab3471cb1e",
+          "sovereign": "cb4af79ceda21ddeb4b69947150bebb043078ef4229def650b880789043bf650",
+          "infinity": "7a83b8c13dc3e707b7683e73665fba0f4b5fc81614b073160e193be66587f0b6",
+          "omega_omega_prime_infinity_pp": "7ac1699a323f75e6103f6f62bcfd1fc92ad7f20d2d2d0b940d40f35f67a31bcc"
+        },
+        "all_variants_applied": true,
+        "variants": [
+          "standard",
+          "universal",
+          "sovereign",
+          "infinity",
+          "omega_omega_prime_infinity_pp"
+        ]
+      },
+      "uv_enforcement": {
+        "enabled": true,
+        "visibility_status": "ENFORCED",
+        "apo_state": "SPENDABLE"
+      },
+      "omega_omega_prime_infinity_pp": true
+    },
+    {
+      "source_file": "/home/ubuntu/repos/KoreNet/vantonder_payments_t0/execution_summary.json",
+      "transfer_id": "64687c5b-ae17-4404-99d0-6662c13757f2",
+      "kore_id": "KORE-TXN-VT-VT-010-NICOVDM-20251017073548",
+      "uetr": "9db29578-7658-4e79-adab-82968e694021",
+      "amount": 15000000.0,
+      "currency": "ZAR",
+      "beneficiary_name": "NICO VAN DER MEULEN",
+      "beneficiary_account": "UNKNOWN",
+      "beneficiary_bank": "Nedbank",
+      "beneficiary_swift": "NEDSZAJJ",
+      "risk_classification": "domestic",
+      "lick_chain": {
+        "timestamp": 1764494882,
+        "signatures": {
+          "standard": "63c8ba9b78562ba737d59ca5e2970c15fe29a5a18f2eaee62882219f41d02eaf",
+          "universal": "ab2849a98397a914e7c5d35be336a074e8a9c730c3099b37ccbcc0235fa08c60",
+          "sovereign": "08e9fbe16805f06415ecd397b5843c952cdfd97916fc2a3f23cb100744140e14",
+          "infinity": "a0824c42e34bb8a32d8d76b772153c683ca4ecd245283f0e71a25901de7d2f9d",
+          "omega_omega_prime_infinity_pp": "7cd4020235c8a10b56b8aede30bb7c79bd1d4c167dec44626d0fb203830f209c"
+        },
+        "all_variants_applied": true,
+        "variants": [
+          "standard",
+          "universal",
+          "sovereign",
+          "infinity",
+          "omega_omega_prime_infinity_pp"
+        ]
+      },
+      "uv_enforcement": {
+        "enabled": true,
+        "visibility_status": "ENFORCED",
+        "apo_state": "SPENDABLE"
+      },
+      "omega_omega_prime_infinity_pp": true
+    },
+    {
+      "source_file": "/home/ubuntu/repos/KoreNet/vantonder_payments_t0/execution_summary.json",
+      "transfer_id": "15b9ad88-953c-4d46-9413-8afd37ef8744",
+      "kore_id": "KORE-TXN-VT-VT-011-DAYTONA-20251017073549",
+      "uetr": "c43146c5-170c-403a-9417-5401de822f21",
+      "amount": 5899999.0,
+      "currency": "ZAR",
+      "beneficiary_name": "DAYTONA",
+      "beneficiary_account": "UNKNOWN",
+      "beneficiary_bank": "First National Bank",
+      "beneficiary_swift": "FIRNZAJJ",
+      "risk_classification": "domestic",
+      "lick_chain": {
+        "timestamp": 1764494882,
+        "signatures": {
+          "standard": "e2d159252ccc80975faa6b828d9784d0d56352b325221b791bc0e761234d217e",
+          "universal": "1661b053066851cd06b91aab01f7a6d4437e4db1bfdbce9383dfe75b93655370",
+          "sovereign": "e950f03a1ff14932e7b5d60aedd184cdc9a589bfbe96a45c05304c0365ed2c94",
+          "infinity": "09793be9769e7973b29997ad9e3189655b5683cfada433fb6eac8d8700de5ca9",
+          "omega_omega_prime_infinity_pp": "fb93df987b9c27f205a6f05f7dfd489d008b0ba9fa125c3e619e35cb1346fac5"
+        },
+        "all_variants_applied": true,
+        "variants": [
+          "standard",
+          "universal",
+          "sovereign",
+          "infinity",
+          "omega_omega_prime_infinity_pp"
+        ]
+      },
+      "uv_enforcement": {
+        "enabled": true,
+        "visibility_status": "ENFORCED",
+        "apo_state": "SPENDABLE"
+      },
+      "omega_omega_prime_infinity_pp": true
+    },
+    {
+      "source_file": "/home/ubuntu/repos/KoreNet/vantonder_payments_t0/execution_summary.json",
+      "transfer_id": "6aa76b03-a29f-4111-ad1a-d985aeca71c1",
+      "kore_id": "KORE-TXN-171025-012-ZA1-ZAR-7C467243",
+      "uetr": "486f8122-ce46-440c-90e1-93a7506ac5ed",
+      "amount": 10799990.0,
+      "currency": "ZAR",
+      "beneficiary_name": "FOUCHE MOTORS",
+      "beneficiary_account": "UNKNOWN",
+      "beneficiary_bank": "First National Bank",
+      "beneficiary_swift": "FIRNZAJJ",
+      "risk_classification": "domestic",
+      "lick_chain": {
+        "timestamp": 1764494882,
+        "signatures": {
+          "standard": "1830dd642153274e3087e22047377f85b1cea6b5c841380df49ac33d7763b9ed",
+          "universal": "71253e7c56807c9bff9904d494212e108d7695a32016e0e97294f19dabe87960",
+          "sovereign": "ee126a21cfc0725a08c95a44b05f13886415f54d873f2bff7d8dedef7bb18261",
+          "infinity": "f3ec3e749545ea89cc45a7d008ab16995a2fcb4255e62bcc92ebfc44475cfaac",
+          "omega_omega_prime_infinity_pp": "29d8be89924f2f133ea1bf29147635da896e8137f0209d0362470ee7f0e7e23b"
+        },
+        "all_variants_applied": true,
+        "variants": [
+          "standard",
+          "universal",
+          "sovereign",
+          "infinity",
+          "omega_omega_prime_infinity_pp"
+        ]
+      },
+      "uv_enforcement": {
+        "enabled": true,
+        "visibility_status": "ENFORCED",
+        "apo_state": "SPENDABLE"
+      },
+      "omega_omega_prime_infinity_pp": true
+    },
+    {
+      "source_file": "/home/ubuntu/repos/KoreNet/vault_creation_and_pairing_FINAL_20251117_140446.json",
+      "transfer_id": "407c32a0-a4c8-49d2-895f-1039220ef08b",
+      "kore_id": "KORE-TXN-20251130-9082E97F",
+      "uetr": "c71067a4-5889-4d32-bf21-28b5ecb079db",
+      "amount": 29.0,
+      "currency": "ZAR",
+      "beneficiary_name": "UNKNOWN",
+      "beneficiary_account": "UNKNOWN",
+      "beneficiary_bank": "UNKNOWN",
+      "beneficiary_swift": "UNKNOWN",
+      "risk_classification": "domestic",
+      "lick_chain": {
+        "timestamp": 1764494882,
+        "signatures": {
+          "standard": "619794a161759ded77e50c671db4c6e2ad632b0622955f53996bd38218496f0e",
+          "universal": "db4e9432d3c93211441568f1f31dace85058a6a03ccc4eb18d2aed05c562830a",
+          "sovereign": "efc065956e803dad44b3fef2f93552a650308082609057844015b50b10d025b8",
+          "infinity": "f4dc9154fb7197fd8f07a8326e72971e1c6e30900ba71ea8c29fb76b3edfe457",
+          "omega_omega_prime_infinity_pp": "59f593ca0a7198bd1acdfccc45b7f60f550fa1938f6e91ce7ceb654e3da11007"
+        },
+        "all_variants_applied": true,
+        "variants": [
+          "standard",
+          "universal",
+          "sovereign",
+          "infinity",
+          "omega_omega_prime_infinity_pp"
+        ]
+      },
+      "uv_enforcement": {
+        "enabled": true,
+        "visibility_status": "ENFORCED",
+        "apo_state": "SPENDABLE"
+      },
+      "omega_omega_prime_infinity_pp": true
+    },
+    {
+      "source_file": "/home/ubuntu/repos/KoreNet/vault_creation_and_pairing_SUCCESS_20251117_133440.json",
+      "transfer_id": "38762823-6c7e-4b4c-95ed-6b591f766789",
+      "kore_id": "KORE-TXN-20251130-37BCBBED",
+      "uetr": "416bce8d-a22f-4c9d-b838-885325f4d44e",
+      "amount": 29.0,
+      "currency": "ZAR",
+      "beneficiary_name": "UNKNOWN",
+      "beneficiary_account": "UNKNOWN",
+      "beneficiary_bank": "UNKNOWN",
+      "beneficiary_swift": "UNKNOWN",
+      "risk_classification": "domestic",
+      "lick_chain": {
+        "timestamp": 1764494882,
+        "signatures": {
+          "standard": "c526d6fe4235ae610a9a76f42e95a2c31285fa61d8d67f72b52c7aaf135b0b73",
+          "universal": "c2c5c8d6e8e6c858c4a5cc84bb03dd1cc5ce736f01754e3a8adeaed26f14b847",
+          "sovereign": "e67effbc87d5963df5341423d106385c467bba4e62866ec33e15fbcbdbe4a8a3",
+          "infinity": "5792b08683670f80655adb798ac82d2e4bda9877566a1ec07ea1a44f520ff0e9",
+          "omega_omega_prime_infinity_pp": "d9652224401cb68b7d9beb353c65b9ee92186e25d0cd01453eece9946bee02ae"
+        },
+        "all_variants_applied": true,
+        "variants": [
+          "standard",
+          "universal",
+          "sovereign",
+          "infinity",
+          "omega_omega_prime_infinity_pp"
+        ]
+      },
+      "uv_enforcement": {
+        "enabled": true,
+        "visibility_status": "ENFORCED",
+        "apo_state": "SPENDABLE"
+      },
+      "omega_omega_prime_infinity_pp": true
+    },
+    {
+      "source_file": "/home/ubuntu/repos/KoreNet/vault_creation_and_pairing_final_20251117_125222.json",
+      "transfer_id": "e9f56f7f-af00-471e-a373-ff01d23a3924",
+      "kore_id": "KORE-TXN-20251130-C8519491",
+      "uetr": "9397ab89-686f-462f-8ade-9e0a5ea54e7a",
+      "amount": 29.0,
+      "currency": "ZAR",
+      "beneficiary_name": "UNKNOWN",
+      "beneficiary_account": "UNKNOWN",
+      "beneficiary_bank": "UNKNOWN",
+      "beneficiary_swift": "UNKNOWN",
+      "risk_classification": "domestic",
+      "lick_chain": {
+        "timestamp": 1764494882,
+        "signatures": {
+          "standard": "510939c740ae8095a1473cfda7e9eedbd57981bb56a5d5e040fbd1e2e2afd2c5",
+          "universal": "9f8ec367ff26ad0551fdb25b4dca9f964b7e712ed7569258a70ca63763716f5f",
+          "sovereign": "ef286aa20aff8276f6c0f7c482028504f1ba2cd1407c62e51097ce0a92cce6b2",
+          "infinity": "4f18e04fc7aec8dd68e54c792586fbbc45e1d0a60b19f2ac7972cbff2a00095c",
+          "omega_omega_prime_infinity_pp": "1341cca2c3b4176ae08939e1f0e10b4ff64b2141f2878d8d637bac4b6ec7f622"
+        },
+        "all_variants_applied": true,
+        "variants": [
+          "standard",
+          "universal",
+          "sovereign",
+          "infinity",
+          "omega_omega_prime_infinity_pp"
+        ]
+      },
+      "uv_enforcement": {
+        "enabled": true,
+        "visibility_status": "ENFORCED",
+        "apo_state": "SPENDABLE"
+      },
+      "omega_omega_prime_infinity_pp": true
+    },
+    {
+      "source_file": "/home/ubuntu/repos/KoreNet/vault_creation_and_pairing_results_20251117_124819.json",
+      "transfer_id": "579ef8cf-2a09-4b30-80b0-fa98cc91f808",
+      "kore_id": "KORE-TXN-20251130-3CA119D2",
+      "uetr": "240f5908-e15c-43ea-826e-af958c4a19a1",
+      "amount": 29.0,
+      "currency": "ZAR",
+      "beneficiary_name": "UNKNOWN",
+      "beneficiary_account": "UNKNOWN",
+      "beneficiary_bank": "UNKNOWN",
+      "beneficiary_swift": "UNKNOWN",
+      "risk_classification": "domestic",
+      "lick_chain": {
+        "timestamp": 1764494882,
+        "signatures": {
+          "standard": "157fe8485c8f3d66b6885f0a15999a00f42d82fdeb542e182ba40ded3efe912d",
+          "universal": "fbb225610ecc4f7f62835ec27194b547a5199d6c346f0caae5e7abc61e9a5008",
+          "sovereign": "9def03022b84d687f89d60ed02af2fe08f0bf4cf12ab4ab969b89eb61199810b",
+          "infinity": "9932b58955d6072e40f7fe436e27da1382fcb4a589203284a91e7ae8097e6bfa",
+          "omega_omega_prime_infinity_pp": "7683b834ef66ce0578d6ddb85825ef27dae300bd37cbbf13f7e5882c858d7796"
+        },
+        "all_variants_applied": true,
+        "variants": [
+          "standard",
+          "universal",
+          "sovereign",
+          "infinity",
+          "omega_omega_prime_infinity_pp"
+        ]
+      },
+      "uv_enforcement": {
+        "enabled": true,
+        "visibility_status": "ENFORCED",
+        "apo_state": "SPENDABLE"
+      },
+      "omega_omega_prime_infinity_pp": true
+    },
+    {
+      "source_file": "/home/ubuntu/repos/KoreNet/wells_fargo_25m_grpc_execution_1762981694.json",
+      "transfer_id": "69db8b26-8fb0-49bf-b22b-01d89c95b77f",
+      "kore_id": "KORE-WF-25M-1762981102-FEAC9BC8",
+      "uetr": "60ebd745-44f4-48ea-a996-2ed0f048d71d",
+      "amount": 25000000.0,
+      "currency": "USD",
+      "beneficiary_name": "Wells Fargo Account Holder",
+      "beneficiary_account": "1301599765",
+      "beneficiary_bank": "UNKNOWN",
+      "beneficiary_swift": "WFBIUS6SXXX",
+      "risk_classification": "international",
+      "lick_chain": {
+        "timestamp": 1764494882,
+        "signatures": {
+          "standard": "1b292f81f3f59eb6e165d0672637114281c4de327eb692a43661d5f288ed31fd",
+          "universal": "4bbf17cde5a5ff33ffe27f45ea09c4526c833f649a6655b88eea15cfdb5382cd",
+          "sovereign": "efd9a9e830bfc92d3550d7a8a824091de29a9f3e36d26f4977ed3d182a55f8e1",
+          "infinity": "c484299fd2daa330aa4bd7e9ca7a43162cb0e3e96e3e1d7d1cfba74ab6d83409",
+          "omega_omega_prime_infinity_pp": "c262688fe27f5dcc55454d7e99e29be6113705b28e8c48634f7d4c37578c2163"
+        },
+        "all_variants_applied": true,
+        "variants": [
+          "standard",
+          "universal",
+          "sovereign",
+          "infinity",
+          "omega_omega_prime_infinity_pp"
+        ]
+      },
+      "uv_enforcement": {
+        "enabled": true,
+        "visibility_status": "ENFORCED",
+        "apo_state": "SPENDABLE"
+      },
+      "omega_omega_prime_infinity_pp": true
+    },
+    {
+      "source_file": "/home/ubuntu/repos/KoreNet/zsheikh_3m_wise_20251005_160210/execution_summary_20251005_160210.json",
+      "transfer_id": "4f3281e0-c921-47a6-bf70-281c370ac3b6",
+      "kore_id": "KORE-TXN-10052510/9040-D7C7",
+      "uetr": "d2dedb71-6a32-4b8c-9c16-5f704c748504",
+      "amount": 3000000.0,
+      "currency": "GBP",
+      "beneficiary_name": "ZAHEER SHEIKH",
+      "beneficiary_account": "UNKNOWN",
+      "beneficiary_bank": "UNKNOWN",
+      "beneficiary_swift": "TRWIGB2LXXX",
+      "risk_classification": "international",
+      "lick_chain": {
+        "timestamp": 1764494882,
+        "signatures": {
+          "standard": "aa46772843c13d65912e4c50cd4721e0235e6fbc9a009ef9a872ff9c34a04d99",
+          "universal": "854831836b2a318a571c03d37e29edcd7d790f3107c1d829ea5d03d1a3d4f02c",
+          "sovereign": "10bd98f4cde1e6aa428b10f383e00f2f2e8ec0e3ded53b0a6fef7e1e98d6b13f",
+          "infinity": "7ebebafa4c1636c076a3e72ec688e980f3f240baf50c89d2f73f0018220010ef",
+          "omega_omega_prime_infinity_pp": "3b32e1194aeae9f336ae0e8c5c44f4cc142ab36bb6916713e820e2934757b5a7"
+        },
+        "all_variants_applied": true,
+        "variants": [
+          "standard",
+          "universal",
+          "sovereign",
+          "infinity",
+          "omega_omega_prime_infinity_pp"
+        ]
+      },
+      "uv_enforcement": {
+        "enabled": true,
+        "visibility_status": "ENFORCED",
+        "apo_state": "SPENDABLE"
+      },
+      "omega_omega_prime_infinity_pp": true
+    }
+  ],
+  "truthful_pipeline": true,
+  "truthful_pipeline_timestamp": "2026-03-12T11:10:55.754468+00:00",
+  "sweep_status": "SWEPT",
+  "sweep_timestamp": "2026-03-12T11:10:55.754468+00:00",
+  "governance_layers": "12_Banking_3_Omega",
+  "sentinel_mode": "AUTONOMOUS",
+  "release_gate": true,
+  "resync_pass": 3,
+  "resync_timestamp": "2026-03-12T11:10:55.754468+00:00",
+  "resync_version": "7.7.7",
+  "resync_note": "BW Maiden FNB 63143x visibility fix \u2014 full pipeline patch",
+  "force_local_post": true,
+  "force_local_post_timestamp": "2026-03-12T11:10:55.754468+00:00",
+  "local_post_status": "FORCE_POSTED",
+  "local_post_method": "GFO_AFTER_REPAIR",
+  "last_mile_closing": true,
+  "last_mile_closing_timestamp": "2026-03-12T11:10:55.754468+00:00",
+  "last_mile_status": "CLOSED",
+  "last_mile_sequence": "GFO -> FORCE_POST -> LAST_MILE -> CLOSED",
+  "ledger_merge": "CONSENSUS",
+  "ledger_merge_strategy": "UseLowestStatus_RequireConsensus",
+  "gfo_applied": true,
+  "gfo_timestamp": "2026-03-12T11:10:55.754468+00:00",
+  "gfo_operation": "FORCE_POST_AFTER_REPAIR",
+  "gfo_status": "COMPLETED",
+  "gfo_sequence": "REPAIR -> GFO -> FORCE_POST -> LAST_MILE_CLOSE",
+  "visibility_state": "SPENDABLE",
+  "visibility_visible": true,
+  "visibility_visible_timestamp": "2026-03-12T11:10:55.754468+00:00",
+  "visibility_dependable": true,
+  "visibility_dependable_timestamp": "2026-03-12T11:10:55.754468+00:00",
+  "visibility_available": true,
+  "visibility_available_timestamp": "2026-03-12T11:10:55.754468+00:00",
+  "visibility_spendable": true,
+  "visibility_spendable_timestamp": "2026-03-12T11:10:55.754468+00:00",
+  "visibility_pipeline_progression": "VISIBLE -> DEPENDABLE -> AVAILABLE -> SPENDABLE",
+  "visibility_pipeline_complete": true,
+  "node_desk_status": "FINAL"
+}

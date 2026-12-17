@@ -1,0 +1,43 @@
+:20:GBCC-T3-20260120
+:21:OPS-IB-ACT-20260119_061250
+:79:TIER 3 FORMAL COMPLIANCE NOTICE
+Reference: GBCC-TIER3-COMPLIANCE-20260120220600-E99838C2
+Original Request: OPS-IB-ACT-20260119_061250
+UETR: 33071a7b-158d-47c9-8c4a-b8a17d1e4778
+Date: 2026-01-20 22:08:25 UTC
+
+ESCALATION TIER: 3 (COMPLIANCE_NOTICE)
+TONE: FORMAL_RECORD
+
+This is a Formal Compliance Notice following non-response to:
+- Tier 1 Technical Nudge (2026-01-20 14:56:34 UTC)
+- Tier 2 Operations Escalation (2026-01-20 16:17:04 UTC)
+
+MATTER: Internet Banking Activation for 35 accounts
+ENTITY: Kore Collective Pty Ltd
+ELAPSED TIME: 40+ hours since original request
+
+SERVICE LEVEL BREACHES:
+- Internet Banking Activation (4h SLA): BREACHED 40+ hours
+- Customer-Facing Features (4h SLA): BREACHED 40+ hours
+- Individual/Company Accounts (24h SLA): BREACHED 14+ hours
+- Mobile Banking (24h SLA): BREACHED 14+ hours
+
+FORMAL RECORD: This notice is being logged for potential regulatory
+reporting to FSCA and SARB.
+
+REQUIRED: Written position within 120 hours addressing:
+1. Reason for non-response
+2. Current status of activation request
+3. Expected resolution timeline
+4. Responsible officer contact details
+
+WARNING: Non-response will trigger Tier 4 (EXECUTIVE_NOTICE) and
+preparation of regulatory reporting pack.
+
+AUTHORITY: GBCC Tier 3 Compliance Notice Protocol
+AUTHORIZED BY: Bryan Wayne Maiden, Governor
+
+/ACK/WRITTEN POSITION REQUIRED
+:72:/GBCC/COMPLIANCE/TIER3
+/REF/GBCC-TIER3-COMPLIANCE-20260120220600-E99838C2

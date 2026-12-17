@@ -1,0 +1,35 @@
+version: 1.0.0
+pairingId: PAIR-MHCBJPJT-MULTI
+bic: MHCBJPJT
+bank: Mizuho Bank
+jurisdictionLabel: JP
+edgeNodeId: edge-mizuho-japaneast
+azureRegion: japaneast
+hubVaultId: CITIUS33_USD_CORRIDOR
+hubBic: CITIUS33
+vaultPairingConfig: config/vaults/mizuho-treasury-vault-pairing.yaml
+corridors:
+- currency: JPY
+  vault_id: MHCBJPJT_JPY_CORRIDOR
+  account_ref: '1002003001'
+  treasury_account_id: SOV-MHCBJPJT-JPY-TREASURY
+  settlement_account_id: SOV-MHCBJPJT-JPY-SETTLEMENT
+  nostro_account_id: SOV-MHCBJPJT-JPY-1002003001
+  vostro_account_id: SOV-MHCBJPJT-JPY-VOSTRO
+  liquidity_pool_id: POOL-MHCBJPJT-JPY
+  bank_pairing_id: PAIR-MHCBJPJT-JPY
+  rtgs: BOJ-RTGS
+  state: ACTIVE
+  peer_edge_id: edge-mizuho-japaneast
+- currency: USD
+  vault_id: MHCBJPJT_USD_CORRIDOR
+  account_ref: '1002003002'
+  treasury_account_id: SOV-MHCBJPJT-USD-TREASURY
+  settlement_account_id: SOV-MHCBJPJT-USD-SETTLEMENT
+  nostro_account_id: SOV-MHCBJPJT-USD-1002003002
+  vostro_account_id: SOV-MHCBJPJT-USD-VOSTRO
+  liquidity_pool_id: POOL-MHCBJPJT-USD
+  bank_pairing_id: PAIR-MHCBJPJT-USD
+  rtgs: SWIFT
+  state: ACTIVE
+  peer_edge_id: edge-mizuho-japaneast
