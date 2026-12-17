@@ -64,9 +64,9 @@
   "evidenceRefs": [
     {
       "ref": "config/usettl/member-bank-roots.json",
-      "sha256": "e94af6deda749c6e533f11c182fea6c8cfb683e927e7e427d31450e12dadbb8e",
+      "sha256": "cbd48d1040b76611122d8625444172bf8e289ac08a79bda5d32505070b27d397",
       "kind": "usettl-member-registry",
-      "pointer": "/members/53"
+      "pointer": "/members/52"
     },
     {
       "ref": "config/desired-state/cluster-eastus.banks.json",
@@ -85,15 +85,15 @@
   "routing": {
     "subject": "usettl.member.node.state",
     "partitionKey": "pnc",
-    "namespace": "korenet-servicebus",
+    "namespace": "korenet-servicebus-premium",
     "topic": "usettl-member-events",
     "messageIdSource": "eventId",
     "publishState": "PUBLISHABLE",
     "topicNote": "Provisioned by infra/bicep/usettl-member-servicebus.bicep; publish receipts are recorded under artifacts/usettl/member-envelope-publish."
   },
-  "eventId": "ddb045a4-1fca-5887-b1e5-157879f3881c",
-  "eventTimeUtc": "2026-11-30T18:47:34Z",
-  "correlationId": "138718c3-7c9c-58b3-bf57-f60c78dbd97a",
-  "runId": "60167d82-2d0d-58cd-8d51-f576dd8e24be",
-  "idempotencyKey": "5fe65b04fe699f594b0891e7e8e05a65b2094f734cd31a890d3efdfd9846945f"
+  "eventId": "a25ffede-1561-5a84-bc97-4b3762773c24",
+  "eventTimeUtc": "2026-12-16T14:21:39Z",
+  "correlationId": "57b36b28-1b31-5c46-8b95-c26b4cd83b0f",
+  "runId": "c9e09664-a069-5ba7-beb4-ee6af1840100",
+  "idempotencyKey": "9b76d5eb3f1d41c6532b05e4810dc935d5113a931d7754b77e254e671dd793ba"
 }

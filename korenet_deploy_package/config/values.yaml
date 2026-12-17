@@ -160,11 +160,11 @@ global:
 
     type: "azureServiceBus"
 
-    host: "korenet-servicebus.servicebus.windows.net"
+    host: "korenet-servicebus-premium.servicebus.windows.net"
 
     port: 443
 
-    namespace: "korenet-servicebus"
+    namespace: "korenet-servicebus-premium"
 
 
 
@@ -1209,7 +1209,7 @@ rabbitmq:
 
   external:
 
-    namespace: "korenet-servicebus.servicebus.windows.net"
+    namespace: "korenet-servicebus-premium.servicebus.windows.net"
 
     port: 443
 

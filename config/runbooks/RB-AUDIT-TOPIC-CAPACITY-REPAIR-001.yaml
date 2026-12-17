@@ -20,7 +20,7 @@ contract:
 
 fixedTarget:
   resourceGroup: korenetprod
-  namespace: korenet-servicebus
+  namespace: korenet-servicebus-premium
   topic: korenet-infrastructure-errors
   targetMaxSizeInMegabytes: 5120
 

@@ -35,7 +35,7 @@ data:
   SLO_BUDGET_REVIEW_FLOOR: "0.2"
   SLO_MIN_WINDOW_EVENTS: "100"
   SLO_UPSTREAM_TIMEOUT_SECONDS: "15"
-  SERVICE_BUS_NAMESPACE_FQDN: "korenet-servicebus.servicebus.windows.net"
+  SERVICE_BUS_NAMESPACE_FQDN: "korenet-servicebus-premium.servicebus.windows.net"
   HEALTH_PORT: "8080"
 ---
 apiVersion: secrets-store.csi.x-k8s.io/v1
@@ -238,7 +238,7 @@ spec:
             - name: SLO_API_BASE_URL
               value: "http://omega20-slo-intelligence.default.svc.cluster.local"
             - name: SERVICE_BUS_NAMESPACE_FQDN
-              value: "korenet-servicebus.servicebus.windows.net"
+              value: "korenet-servicebus-premium.servicebus.windows.net"
             - name: HEALTH_PORT
               value: "8080"
           envFrom:

@@ -7,15 +7,15 @@
 apiVersion: servicebus.azure.com/v1api20221001preview
 kind: Namespace
 metadata:
-  name: korenet-servicebus
+  name: korenet-servicebus-premium
   namespace: korenet
   annotations:
     servicebus.azure.com/resource-group: korenetprod
     servicebus.azure.com/subscription: 5ebb02ce-71f3-409b-91d3-e33bd7352b03
 spec:
-  location: eastus
+  location: canadacentral
   sku:
-    name: Standard
+    name: Premium
 
 ---
 # quest-decision-log
@@ -26,7 +26,7 @@ metadata:
   namespace: korenet
 spec:
   owner:
-    name: korenet-servicebus
+    name: korenet-servicebus-premium
   defaultMessageTimeToLive: P7D
   maxSizeInMegabytes: 5120
   requiresDuplicateDetection: true
@@ -43,7 +43,7 @@ metadata:
   namespace: korenet
 spec:
   owner:
-    name: korenet-servicebus
+    name: korenet-servicebus-premium
   defaultMessageTimeToLive: P7D
   maxSizeInMegabytes: 5120
   requiresDuplicateDetection: true
@@ -59,7 +59,7 @@ metadata:
   namespace: korenet
 spec:
   owner:
-    name: korenet-servicebus
+    name: korenet-servicebus-premium
   defaultMessageTimeToLive: P3D
   maxSizeInMegabytes: 5120
   requiresDuplicateDetection: true
@@ -75,7 +75,7 @@ metadata:
   namespace: korenet
 spec:
   owner:
-    name: korenet-servicebus
+    name: korenet-servicebus-premium
   defaultMessageTimeToLive: P3D
   maxSizeInMegabytes: 5120
   requiresDuplicateDetection: true
@@ -91,7 +91,7 @@ metadata:
   namespace: korenet
 spec:
   owner:
-    name: korenet-servicebus
+    name: korenet-servicebus-premium
   defaultMessageTimeToLive: P3D
   maxSizeInMegabytes: 5120
   requiresDuplicateDetection: true
@@ -107,7 +107,7 @@ metadata:
   namespace: korenet
 spec:
   owner:
-    name: korenet-servicebus
+    name: korenet-servicebus-premium
   defaultMessageTimeToLive: P3D
   maxSizeInMegabytes: 5120
   requiresDuplicateDetection: true
@@ -123,7 +123,7 @@ metadata:
   namespace: korenet
 spec:
   owner:
-    name: korenet-servicebus
+    name: korenet-servicebus-premium
   defaultMessageTimeToLive: P3D
   maxSizeInMegabytes: 5120
   requiresDuplicateDetection: true
