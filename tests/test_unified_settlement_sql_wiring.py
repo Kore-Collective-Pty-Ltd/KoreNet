@@ -1,16 +1,14 @@
 """Offline tests for the Azure SQL port of unified_settlement.korenet_wiring.
 
 No live database: ``pyodbc_connect`` is replaced by an in-memory fake that
-records every statement. Covers DSN resolution (including the DEPRECATED
-``KORENET_PG_CONNECTION_STRING`` alias), the fail-closed path for a legacy
-PostgreSQL-shaped connection string, and the T-SQL emitted by the ledger,
-settlement-state store and core-ledger bank connector.
+records every statement. Covers canonical SQL connection resolution, ignored
+retired environment aliases, fail-closed missing configuration, and the T-SQL
+emitted by the ledger, settlement-state store and core-ledger bank connector.
 """
 
 from __future__ import annotations
 
 import json
-import logging
 
 import pytest
 
@@ -24,12 +22,12 @@ SQL_CS = (
 LEGACY_PG_CS = "Host=legacy.invalid;Username=u;Password=synthetic;Database=x"
 
 _ENV_KEYS = (
-    *kw.SqlKoreLedger._DSN_ENV_VARS,
-    *kw.SqlKoreLedger._FALLBACK_DSN_ENV_VARS,
-    *kw.SqlKoreLedger._DEPRECATED_DSN_ENV_VARS,
     *sls._SQL_CONNSTRING_ENV_KEYS,
     "SQL_SERVER",
     "SQL_DATABASE",
+    "LEDGER_DB_CONNECTION_STRING",
+    "ConnectionStrings__KoreId",
+    "KORENET_PG_CONNECTION_STRING",
 )
 
 
@@ -37,9 +35,6 @@ _ENV_KEYS = (
 def _clean_env(monkeypatch: pytest.MonkeyPatch):
     for key in _ENV_KEYS:
         monkeypatch.delenv(key, raising=False)
-    sls._DEPRECATION_LOGGED.clear()
-    yield
-    sls._DEPRECATION_LOGGED.clear()
 
 
 class FakeCursor:
@@ -115,75 +110,71 @@ def fake_sql(monkeypatch: pytest.MonkeyPatch):
 
 
 def test_no_configuration_resolves_empty():
-    assert kw.SqlKoreLedger._resolve_dsn() == ""
+    assert kw._sql_connection_string() == ""
 
 
 def test_canonical_sql_env_is_used(monkeypatch: pytest.MonkeyPatch):
     monkeypatch.setenv("KORENET_SQL_CONNECTION_STRING", SQL_CS)
-    assert kw.SqlKoreLedger._resolve_dsn() == SQL_CS
+    assert kw._sql_connection_string() == SQL_CS
 
 
-def test_ledger_override_keeps_original_precedence(monkeypatch: pytest.MonkeyPatch):
+def test_retired_ledger_override_does_not_shadow_canonical_sql(
+    monkeypatch: pytest.MonkeyPatch,
+):
     ledger_cs = SQL_CS.replace("KoreNetProd", "KoreLedger")
     monkeypatch.setenv("KORENET_SQL_CONNECTION_STRING", SQL_CS)
     monkeypatch.setenv("LEDGER_DB_CONNECTION_STRING", ledger_cs)
-    assert kw.SqlKoreLedger._resolve_dsn() == ledger_cs
+    assert kw._sql_connection_string() == SQL_CS
 
 
 def test_stale_pg_value_never_shadows_sql(monkeypatch: pytest.MonkeyPatch):
     monkeypatch.setenv("ConnectionStrings__KoreId", LEGACY_PG_CS)
     monkeypatch.setenv("KORENET_SQL_CONNECTION_STRING", SQL_CS)
-    assert kw.SqlKoreLedger._resolve_dsn() == SQL_CS
-
-
-def test_deprecated_pg_env_holding_sql_is_honoured_with_warning(
-    monkeypatch: pytest.MonkeyPatch, caplog: pytest.LogCaptureFixture
-):
-    monkeypatch.setenv("KORENET_PG_CONNECTION_STRING", SQL_CS)
-    with caplog.at_level(logging.WARNING):
-        assert kw.SqlKoreLedger._resolve_dsn() == SQL_CS
-    assert "DEPRECATED" in caplog.text
-    assert "KORENET_PG_CONNECTION_STRING" in caplog.text
-
-
-def test_resolve_sql_connection_string_deprecated_alias(
-    monkeypatch: pytest.MonkeyPatch, caplog: pytest.LogCaptureFixture
-):
-    monkeypatch.setenv("KORENET_PG_CONNECTION_STRING", SQL_CS)
-    with caplog.at_level(logging.WARNING):
-        assert sls.resolve_sql_connection_string() == SQL_CS
-    assert "DEPRECATED" in caplog.text
-    # canonical name always wins over the deprecated alias
-    other = SQL_CS.replace("KoreNetProd", "Other")
-    monkeypatch.setenv("KORENET_SQL_CONNECTION_STRING", other)
-    assert sls.resolve_sql_connection_string() == other
+    assert kw._sql_connection_string() == SQL_CS
 
 
 @pytest.mark.parametrize(
     "legacy",
     [
+        SQL_CS,
         LEGACY_PG_CS,
         "postgresql://u@legacy.invalid/db",
         "Server=pgbouncer;Database=x",
         "Host=legacy",
     ],
 )
-def test_resolve_sql_connection_string_ignores_pg_shaped_alias(
-    monkeypatch: pytest.MonkeyPatch, legacy: str
-):
+def test_retired_env_is_never_used(monkeypatch: pytest.MonkeyPatch, legacy: str):
     monkeypatch.setenv("KORENET_PG_CONNECTION_STRING", legacy)
     assert sls.resolve_sql_connection_string() == ""
+    assert kw._sql_connection_string() == ""
+
+
+def test_sql_fallback_uses_canonical_names(monkeypatch: pytest.MonkeyPatch):
+    monkeypatch.setenv("SQL_CONNECTION_STRING", SQL_CS)
+    assert kw._sql_connection_string() == SQL_CS
+    other = SQL_CS.replace("KoreNetProd", "Other")
+    monkeypatch.setenv("KORENET_SQL_CONNECTION_STRING", other)
+    assert kw._sql_connection_string() == other
+
+
+def test_unresolved_connection_placeholder_fails_closed(
+    monkeypatch: pytest.MonkeyPatch, fake_sql
+):
+    monkeypatch.setenv("KORENET_SQL_CONNECTION_STRING", "${SQL_CONNECTION_STRING}")
+    assert kw._sql_connection_string() == ""
+    with pytest.raises(kw.UnifiedSettlementPersistenceUnavailable):
+        kw.build_engine()
+    assert fake_sql["dsns"] == []
 
 
 def test_legacy_pg_only_config_fails_closed(monkeypatch: pytest.MonkeyPatch, fake_sql):
     monkeypatch.setenv("KORENET_PG_CONNECTION_STRING", LEGACY_PG_CS)
-    dsn = kw.SqlKoreLedger._resolve_dsn()
-    assert dsn == LEGACY_PG_CS  # configured -> must not degrade to in-memory
+    assert kw._sql_connection_string() == ""
     with pytest.raises(kw.UnifiedSettlementPersistenceUnavailable):
-        kw.SqlKoreLedger(dsn)
-    assert fake_sql["dsns"] == []  # never handed to the driver
+        kw.SqlKoreLedger()
     with pytest.raises(kw.UnifiedSettlementPersistenceUnavailable):
         kw.build_engine()
+    assert fake_sql["dsns"] == []
 
 
 # --------------------------------------------------------------------------- #
@@ -210,7 +201,7 @@ def test_ledger_record_and_find_use_tsql(fake_sql):
     eid = ledger.record_entry({"PAYMENT_ID": "P-1", "AMOUNT": "1000000.01"})
     insert_sql, insert_params = fake_sql["conn"].calls[-1]
     assert "INSERT INTO settlement.unified_settlement_ledger" in insert_sql
-    assert insert_params[0] == eid and insert_params[1] == eid and insert_params[2] == "P-1"
+    assert insert_params[:3] == (eid, eid, "P-1")
     assert json.loads(insert_params[3])["AMOUNT"] == "1000000.01"  # exact, as given
 
     found = ledger.find_entry({"PAYMENT_ID": "P-1"})
@@ -255,12 +246,13 @@ def test_settlement_store_save_uses_merge(fake_sql, monkeypatch):
     store.save(object())
     sql, params = fake_sql["conn"].calls[-1]
     assert sql.startswith("MERGE settlement.unified_settlement_state WITH (HOLDLOCK)")
-    assert params == ("P-9", json.dumps({"state": "SETTLED"}), "P-9", json.dumps({"state": "SETTLED"}))
+    payload = json.dumps({"state": "SETTLED"})
+    assert params == ("P-9", payload, "P-9", payload)
 
 
-def test_back_compat_aliases():
-    assert kw.PostgresKoreLedger is kw.SqlKoreLedger
-    assert kw.PostgresSettlementStore is kw.SqlSettlementStore
+def test_retired_store_aliases_are_not_exposed():
+    assert not hasattr(kw, "PostgresKoreLedger")
+    assert not hasattr(kw, "PostgresSettlementStore")
 
 
 def test_connector_dispatches_and_idempotency_lookup(fake_sql):
@@ -272,6 +264,7 @@ def test_connector_dispatches_and_idempotency_lookup(fake_sql):
         "status": "BLOCKED_NO_EXTERNAL_RAIL",
         "payload": json.dumps({"reason": "x"}),
         "created_at": "2026-12-02T02:00:00.0000000Z",
+        "updated_at": "2026-12-02T02:00:00.0000000Z",
     }
 
     def responder(sql, params):
@@ -305,7 +298,12 @@ def test_connector_dispatches_and_idempotency_lookup(fake_sql):
     conn._complete_dispatch("P-6", "u6", "gw", "DISPATCHED", {"accepted": True})
     sql, params = fake_sql["conn"].calls[-1]
     assert sql.startswith("UPDATE settlement.coreledger_bank_dispatches")
-    assert params[:4] == ("u6", "gw", "DISPATCHED", json.dumps({"accepted": True}, default=str))
+    assert params[:4] == (
+        "u6",
+        "gw",
+        "DISPATCHED",
+        json.dumps({"accepted": True}, default=str),
+    )
     assert params[4] == "P-6"
 
 
