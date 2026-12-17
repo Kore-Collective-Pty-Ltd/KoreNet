@@ -287,7 +287,7 @@ namespace KoreNet.Data.Migrations
                 });
 
             migrationBuilder.CreateTable(
-                name: "LedgerEntries",
+                name: "AuthoritativeLedgerEntries",
                 schema: "ledger",
                 columns: table => new
                 {
@@ -328,9 +328,9 @@ namespace KoreNet.Data.Migrations
                 },
                 constraints: table =>
                 {
-                    table.PrimaryKey("PK_LedgerEntries", x => x.Id);
+                    table.PrimaryKey("PK_AuthoritativeLedgerEntries", x => x.Id);
                     table.ForeignKey(
-                        name: "FK_LedgerEntries_GenesisAnchors_GenesisAnchorId",
+                        name: "FK_AuthoritativeLedgerEntries_GenesisAnchors_GenesisAnchorId",
                         column: x => x.GenesisAnchorId,
                         principalSchema: "ledger",
                         principalTable: "GenesisAnchors",
@@ -793,119 +793,119 @@ namespace KoreNet.Data.Migrations
                 column: "VaultId");
 
             migrationBuilder.CreateIndex(
-                name: "IX_LedgerEntries_AuditHash",
+                name: "IX_AuthoritativeLedgerEntries_AuditHash",
                 schema: "ledger",
-                table: "LedgerEntries",
+                table: "AuthoritativeLedgerEntries",
                 column: "AuditHash",
                 unique: true);
 
             migrationBuilder.CreateIndex(
-                name: "IX_LedgerEntries_ComplianceStatus",
+                name: "IX_AuthoritativeLedgerEntries_ComplianceStatus",
                 schema: "ledger",
-                table: "LedgerEntries",
+                table: "AuthoritativeLedgerEntries",
                 column: "ComplianceStatus");
 
             migrationBuilder.CreateIndex(
-                name: "IX_LedgerEntries_CreatedAt",
+                name: "IX_AuthoritativeLedgerEntries_CreatedAt",
                 schema: "ledger",
-                table: "LedgerEntries",
+                table: "AuthoritativeLedgerEntries",
                 column: "CreatedAt");
 
             migrationBuilder.CreateIndex(
-                name: "IX_LedgerEntries_CreditAccountId",
+                name: "IX_AuthoritativeLedgerEntries_CreditAccountId",
                 schema: "ledger",
-                table: "LedgerEntries",
+                table: "AuthoritativeLedgerEntries",
                 column: "CreditAccountId");
 
             migrationBuilder.CreateIndex(
-                name: "IX_LedgerEntries_CurrencyCode",
+                name: "IX_AuthoritativeLedgerEntries_CurrencyCode",
                 schema: "ledger",
-                table: "LedgerEntries",
+                table: "AuthoritativeLedgerEntries",
                 column: "CurrencyCode");
 
             migrationBuilder.CreateIndex(
-                name: "IX_LedgerEntries_DebitAccountId",
+                name: "IX_AuthoritativeLedgerEntries_DebitAccountId",
                 schema: "ledger",
-                table: "LedgerEntries",
+                table: "AuthoritativeLedgerEntries",
                 column: "DebitAccountId");
 
             migrationBuilder.CreateIndex(
-                name: "IX_LedgerEntries_EntryDate",
+                name: "IX_AuthoritativeLedgerEntries_EntryDate",
                 schema: "ledger",
-                table: "LedgerEntries",
+                table: "AuthoritativeLedgerEntries",
                 column: "EntryDate");
 
             migrationBuilder.CreateIndex(
-                name: "IX_LedgerEntries_EntryId",
+                name: "IX_AuthoritativeLedgerEntries_EntryId",
                 schema: "ledger",
-                table: "LedgerEntries",
+                table: "AuthoritativeLedgerEntries",
                 column: "EntryId",
                 unique: true);
 
             migrationBuilder.CreateIndex(
-                name: "IX_LedgerEntries_EntryStatus",
+                name: "IX_AuthoritativeLedgerEntries_EntryStatus",
                 schema: "ledger",
-                table: "LedgerEntries",
+                table: "AuthoritativeLedgerEntries",
                 column: "EntryStatus");
 
             migrationBuilder.CreateIndex(
-                name: "IX_LedgerEntries_EntryType",
+                name: "IX_AuthoritativeLedgerEntries_EntryType",
                 schema: "ledger",
-                table: "LedgerEntries",
+                table: "AuthoritativeLedgerEntries",
                 column: "EntryType");
 
             migrationBuilder.CreateIndex(
-                name: "IX_LedgerEntries_GenesisAnchorId",
+                name: "IX_AuthoritativeLedgerEntries_GenesisAnchorId",
                 schema: "ledger",
-                table: "LedgerEntries",
+                table: "AuthoritativeLedgerEntries",
                 column: "GenesisAnchorId");
 
             migrationBuilder.CreateIndex(
-                name: "IX_LedgerEntries_JournalId",
+                name: "IX_AuthoritativeLedgerEntries_JournalId",
                 schema: "ledger",
-                table: "LedgerEntries",
+                table: "AuthoritativeLedgerEntries",
                 column: "JournalId");
 
             migrationBuilder.CreateIndex(
-                name: "IX_LedgerEntries_KoreId",
+                name: "IX_AuthoritativeLedgerEntries_KoreId",
                 schema: "ledger",
-                table: "LedgerEntries",
+                table: "AuthoritativeLedgerEntries",
                 column: "KoreId");
 
             migrationBuilder.CreateIndex(
-                name: "IX_LedgerEntries_PostedAt",
+                name: "IX_AuthoritativeLedgerEntries_PostedAt",
                 schema: "ledger",
-                table: "LedgerEntries",
+                table: "AuthoritativeLedgerEntries",
                 column: "PostedAt");
 
             migrationBuilder.CreateIndex(
-                name: "IX_LedgerEntries_PreviousEntryHash",
+                name: "IX_AuthoritativeLedgerEntries_PreviousEntryHash",
                 schema: "ledger",
-                table: "LedgerEntries",
+                table: "AuthoritativeLedgerEntries",
                 column: "PreviousEntryHash");
 
             migrationBuilder.CreateIndex(
-                name: "IX_LedgerEntries_SettlementDate",
+                name: "IX_AuthoritativeLedgerEntries_SettlementDate",
                 schema: "ledger",
-                table: "LedgerEntries",
+                table: "AuthoritativeLedgerEntries",
                 column: "SettlementDate");
 
             migrationBuilder.CreateIndex(
-                name: "IX_LedgerEntries_TransactionId",
+                name: "IX_AuthoritativeLedgerEntries_TransactionId",
                 schema: "ledger",
-                table: "LedgerEntries",
+                table: "AuthoritativeLedgerEntries",
                 column: "TransactionId");
 
             migrationBuilder.CreateIndex(
-                name: "IX_LedgerEntries_Uetr",
+                name: "IX_AuthoritativeLedgerEntries_Uetr",
                 schema: "ledger",
-                table: "LedgerEntries",
+                table: "AuthoritativeLedgerEntries",
                 column: "Uetr");
 
             migrationBuilder.CreateIndex(
-                name: "IX_LedgerEntries_ValueDate",
+                name: "IX_AuthoritativeLedgerEntries_ValueDate",
                 schema: "ledger",
-                table: "LedgerEntries",
+                table: "AuthoritativeLedgerEntries",
                 column: "ValueDate");
 
             migrationBuilder.CreateIndex(
@@ -1001,7 +1001,7 @@ namespace KoreNet.Data.Migrations
                 schema: "ledger");
 
             migrationBuilder.DropTable(
-                name: "LedgerEntries",
+                name: "AuthoritativeLedgerEntries",
                 schema: "ledger");
 
             migrationBuilder.DropTable(
