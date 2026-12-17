@@ -1,0 +1,217 @@
+{
+  "total_cluster_deployments": 2249,
+  "report_resources": 400,
+  "coverage_fraction": 0.1779,
+  "namespaces": [
+    {
+      "namespace": "app-routing-system",
+      "cluster_deployments": 1,
+      "included_in_report": 1,
+      "excluded": 0
+    },
+    {
+      "namespace": "arc-systems",
+      "cluster_deployments": 1,
+      "included_in_report": 1,
+      "excluded": 0
+    },
+    {
+      "namespace": "argocd",
+      "cluster_deployments": 6,
+      "included_in_report": 6,
+      "excluded": 0
+    },
+    {
+      "namespace": "benjii-prime-staging",
+      "cluster_deployments": 1,
+      "included_in_report": 1,
+      "excluded": 0
+    },
+    {
+      "namespace": "bitcoin-core",
+      "cluster_deployments": 5,
+      "included_in_report": 5,
+      "excluded": 0
+    },
+    {
+      "namespace": "bitcoin-supersonic",
+      "cluster_deployments": 4,
+      "included_in_report": 4,
+      "excluded": 0
+    },
+    {
+      "namespace": "cert-manager",
+      "cluster_deployments": 3,
+      "included_in_report": 3,
+      "excluded": 0
+    },
+    {
+      "namespace": "default",
+      "cluster_deployments": 706,
+      "included_in_report": 379,
+      "excluded": 327
+    },
+    {
+      "namespace": "dragon-crown",
+      "cluster_deployments": 2,
+      "included_in_report": 0,
+      "excluded": 2
+    },
+    {
+      "namespace": "ethereum-core",
+      "cluster_deployments": 4,
+      "included_in_report": 0,
+      "excluded": 4
+    },
+    {
+      "namespace": "ingress-nginx",
+      "cluster_deployments": 1,
+      "included_in_report": 0,
+      "excluded": 1
+    },
+    {
+      "namespace": "kip-monitoring",
+      "cluster_deployments": 2,
+      "included_in_report": 0,
+      "excluded": 2
+    },
+    {
+      "namespace": "kip-sentinel",
+      "cluster_deployments": 1,
+      "included_in_report": 0,
+      "excluded": 1
+    },
+    {
+      "namespace": "kip-system",
+      "cluster_deployments": 3,
+      "included_in_report": 0,
+      "excluded": 3
+    },
+    {
+      "namespace": "kore-continuity",
+      "cluster_deployments": 1,
+      "included_in_report": 0,
+      "excluded": 1
+    },
+    {
+      "namespace": "kore-gateway",
+      "cluster_deployments": 1,
+      "included_in_report": 0,
+      "excluded": 1
+    },
+    {
+      "namespace": "kore-settlement",
+      "cluster_deployments": 1,
+      "included_in_report": 0,
+      "excluded": 1
+    },
+    {
+      "namespace": "kore-system",
+      "cluster_deployments": 3,
+      "included_in_report": 0,
+      "excluded": 3
+    },
+    {
+      "namespace": "korebtc",
+      "cluster_deployments": 1,
+      "included_in_report": 0,
+      "excluded": 1
+    },
+    {
+      "namespace": "koreid-deals",
+      "cluster_deployments": 1,
+      "included_in_report": 0,
+      "excluded": 1
+    },
+    {
+      "namespace": "korenet",
+      "cluster_deployments": 681,
+      "included_in_report": 0,
+      "excluded": 681
+    },
+    {
+      "namespace": "korenet-autoheal",
+      "cluster_deployments": 1,
+      "included_in_report": 0,
+      "excluded": 1
+    },
+    {
+      "namespace": "korenet-bridges",
+      "cluster_deployments": 18,
+      "included_in_report": 0,
+      "excluded": 18
+    },
+    {
+      "namespace": "korenet-copilot",
+      "cluster_deployments": 89,
+      "included_in_report": 0,
+      "excluded": 89
+    },
+    {
+      "namespace": "korenet-life",
+      "cluster_deployments": 12,
+      "included_in_report": 0,
+      "excluded": 12
+    },
+    {
+      "namespace": "korenet-public",
+      "cluster_deployments": 1,
+      "included_in_report": 0,
+      "excluded": 1
+    },
+    {
+      "namespace": "korenet-umbrella",
+      "cluster_deployments": 3,
+      "included_in_report": 0,
+      "excluded": 3
+    },
+    {
+      "namespace": "korenet-validators",
+      "cluster_deployments": 661,
+      "included_in_report": 0,
+      "excluded": 661
+    },
+    {
+      "namespace": "korenow",
+      "cluster_deployments": 1,
+      "included_in_report": 0,
+      "excluded": 1
+    },
+    {
+      "namespace": "koresafe-wallets",
+      "cluster_deployments": 12,
+      "included_in_report": 0,
+      "excluded": 12
+    },
+    {
+      "namespace": "kube-system",
+      "cluster_deployments": 13,
+      "included_in_report": 0,
+      "excluded": 13
+    },
+    {
+      "namespace": "kubernetes-dashboard",
+      "cluster_deployments": 5,
+      "included_in_report": 0,
+      "excluded": 5
+    },
+    {
+      "namespace": "satellite-network",
+      "cluster_deployments": 1,
+      "included_in_report": 0,
+      "excluded": 1
+    },
+    {
+      "namespace": "sentinel",
+      "cluster_deployments": 2,
+      "included_in_report": 0,
+      "excluded": 2
+    },
+    {
+      "namespace": "universal-core",
+      "cluster_deployments": 1,
+      "included_in_report": 0,
+      "excluded": 1
+    }
+  ]
+}

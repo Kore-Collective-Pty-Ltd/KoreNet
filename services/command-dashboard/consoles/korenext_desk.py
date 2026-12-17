@@ -198,7 +198,7 @@ function render(res,label){
   const b=res.body;
   if(!res.ok&&b&&b.error==='activation_required')return '<div class="rd-err">activation_required: '+esc((b.missing||[]).join(', '))+'</div>';
   const head=res.ok?'':'<div class="rd-err">HTTP '+esc(res.status)+(b&&b.error?' '+esc(b.error):'')+'</div>';
-  return head+'<pre class="rd-pre">'+esc(JSON.stringify(b,null,2))+'</pre><div class="rd-muted">As reported by '+esc(label)+' · correlation '+esc(res.cid)+'</div>';
+  return head+koreRender(b)+'<details class="kr-raw"><summary>raw payload</summary><pre>'+esc(JSON.stringify(b,null,2))+'</pre></details><div class="rd-muted">As reported by '+esc(label)+' · correlation '+esc(res.cid)+'</div>';
 }
 async function show(el,src,path){
   const s=sources[src];
