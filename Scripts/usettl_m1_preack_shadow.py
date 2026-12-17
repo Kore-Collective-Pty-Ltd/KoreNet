@@ -1,4 +1,4 @@
-"""Read-only USETTL M1/KUSDv2 identity and reservation shadow diagnostic.
+"""Read-only USETTL M1/KUSDv2 funding and PMT DLT-leg shadow diagnostic.
 
 No bank, chain, wallet, ledger or signing calls. Input is not authenticated.
 Results never authorize dispatch or assert PRE_ACK, posting or settlement.
@@ -48,8 +48,17 @@ def evaluate(request):
         blockers.append("UNRECOGNIZED_CONTRACT_CANDIDATE")
     if len(candidates) > 1:
         blockers.append("CONFLICTING_CHAIN_IDENTITY")
+    if request.get("dltAsset") != "PMT":
+        blockers.append("DLT_ASSET_MUST_BE_PMT")
     if request.get("mirrorMode") != "EVIDENCE_ONLY":
         blockers.append("VALUE_BEARING_MIRROR_NOT_SUPPORTED")
+    # PMT is the requested route label; PMIR is the repository ERC-20 symbol.
+    # No settlement contract is selected from unverified or conflicting records.
+    blockers.extend([
+        "PMIR_DEPLOYED_CONTRACT_IDENTITY_UNVERIFIED",
+        "PMT_TRANCHE_BACKING_AND_REDEMPTION_UNVERIFIED",
+        "PMT_INSTITUTIONAL_ACCEPTANCE_UNVERIFIED",
+    ])
     # This diagnostic cannot authenticate supplied claims or resolve the endpoint.
     blockers.extend([
         "LIVE_CONTRACT_IDENTITY_UNVERIFIED",
@@ -66,6 +75,11 @@ def evaluate(request):
         "currency": currency,
         "candidateClassification": "M1",
         "candidateCarrier": "KUSDv2",
+        "requestedDltAsset": "PMT",
+        "repositoryTokenSymbol": "PMIR",
+        "dltSettlementStatus": "NOT_EXECUTED",
+        "externalBankSettlementStatus": "UNVERIFIED",
+        "pmtTransferPerformed": False,
         "status": "BLOCKED",
         "blockers": blockers,
         "preAckIssued": False,
