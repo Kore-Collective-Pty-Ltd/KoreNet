@@ -1,15 +1,9 @@
 """Azure SQL persistence for the runbook-executor scripts of package runbook-scripts-a.
 
-Covers, after the PostgreSQL retirement:
+Covers the remaining active SQL runbooks after the database retirement:
 
-* RB-ALL-ACCOUNT-UNIFICATION-ORCHESTRATOR-001
-* RB-BANK-PAIRING-NOSTRO-CLASSIFY-001
 * RB-BANK-VAULT-CREATE-001
-* RB-BLOCK07-CANONICAL-VERIFY-001 (anchor write only)
 * RB-CRM-PAYROLL-KOREID-BACKFILL-001
-* RB-FNB-BW-MAIDEN-CHEQUE-PAIR-SYNC-001
-* RB-FNB-DUPLICATE-PAIRING-RETIRE-001
-* RB-FNB-KORE-COLLECTIVE-ACCOUNT-PAIR-SYNC-001
 
 Everything runs against a scripted in-memory connection: nothing here opens a
 socket or touches a live database. The tests pin that
@@ -32,6 +26,7 @@ from __future__ import annotations
 import hashlib
 import json
 import re
+import runpy
 import uuid
 from datetime import datetime
 from decimal import Decimal
@@ -41,16 +36,10 @@ from types import SimpleNamespace
 import pytest
 
 import Scripts._sql_env as sql_env
-from Scripts import rb_all_account_unification_orchestrator_001 as unify
-from Scripts import rb_bank_pairing_nostro_classify_001 as nostro
 from Scripts import rb_bank_vault_create_001 as vault_create
-from Scripts import rb_block07_canonical_verify_001 as block07
 from Scripts import rb_crm_payroll_koreid_backfill_001 as payroll
-from Scripts import rb_fnb_bw_maiden_cheque_pair_sync_001 as bw_maiden
-from Scripts import rb_fnb_duplicate_pairing_retire_001 as dup_retire
-from Scripts import rb_fnb_kore_collective_account_pair_sync_001 as kc_sync
 
-MODULES = (unify, nostro, vault_create, block07, payroll, bw_maiden, dup_retire, kc_sync)
+MODULES = (vault_create, payroll)
 FAKE_SQL = "Server=tcp:fake.invalid,1433;Database=KoreNetProd;Encrypt=yes"
 
 _PG_ISMS = re.compile(
@@ -239,338 +228,6 @@ def test_no_postgres_dependency_remains(module):
 
 
 # --------------------------------------------------------------------------- #
-# RB-FNB-KORE-COLLECTIVE-ACCOUNT-PAIR-SYNC-001
-# --------------------------------------------------------------------------- #
-
-KC_PARAMS = {
-    "vaultId": kc_sync.VAULT_ID,
-    "accountNumber": kc_sync.ACCOUNT_NUMBER,
-    "accountHolder": kc_sync.ACCOUNT_HOLDER,
-    "bankName": kc_sync.BANK_NAME,
-    "swiftCode": kc_sync.SWIFT_CODE,
-    "currency": kc_sync.CURRENCY,
-    "routingNumber": "",
-    "iban": "",
-    "execute": True,
-    "executionIntentObject": {
-        "runbookId": kc_sync.RUNBOOK_ID,
-        "requestedAction": "PAIR_AND_SYNC_FNB_KORE_COLLECTIVE_ACCOUNT",
-        "verificationOnly": False,
-    },
-}
-
-
-def _kc_steps(pairings=(), links=(), link_row=None):
-    link_row = link_row or R(
-        kc_sync.LINK_ID, kc_sync.VAULT_ID, kc_sync.KORE_ID, "FIRNZAJJ", "9155", "ZAR",
-        Decimal("0E-18"), Decimal("0E-18"), False,
-    )
-    return [
-        ("fabric.[BankAccountPairings] WITH (TABLOCKX, HOLDLOCK)", [R(0)], -1),
-        ("fabric.[linked_bank_accounts] WITH (TABLOCKX, HOLDLOCK)", [R(0)], -1),
-        ("FROM fabric.[Vaults] WITH (HOLDLOCK)", [R("ZAR", False)], -1),
-        ("FROM fabric.[BankAccountPairings] WHERE [AccountNumber] LIKE ?", list(pairings), -1),
-        ("FROM fabric.[linked_bank_accounts] WHERE [account_number] LIKE ?", list(links), -1),
-        ("MERGE fabric.[BankAccountPairings] WITH (HOLDLOCK)", [], 1),
-        ("MERGE fabric.[linked_bank_accounts] WITH (HOLDLOCK)", [], 1),
-        ("FROM fabric.[BankAccountPairings] WHERE [Id]",
-         [R(kc_sync.PAIRING_ID, kc_sync.VAULT_ID, "FIRNZAJJ", "9155", True, True)], -1),
-        ("FROM fabric.[linked_bank_accounts] WHERE [id]", [link_row], -1),
-    ]
-
-
-def test_kc_sync_pairs_and_links_in_one_transaction(monkeypatch, sql_configured, capsys):
-    _params(monkeypatch, KC_PARAMS)
-    conn = _install(
-        monkeypatch, kc_sync, _kc_steps(pairings=[R(kc_sync.VAULT_ID, "631-937-89155")])
-    )
-    kc_sync.main()
-    conn.assert_consumed()
-    _assert_tsql(conn)
-    assert conn.commits >= 1 and conn.rollbacks == 0 and conn.closed
-    writes = conn.writes()
-    assert [w[0].split()[1] for w in writes] == [
-        "fabric.[BankAccountPairings]", "fabric.[linked_bank_accounts]"
-    ]
-    # Zero balances are written only by the INSERT branch, never on UPDATE.
-    link_merge = writes[1][0]
-    update_clause = link_merge.split("WHEN MATCHED THEN UPDATE SET", 1)[1].split("WHEN NOT MATCHED", 1)[0]
-    assert "balance" not in update_clause
-    assert "0,0,0,s.[linked_at]" in link_merge
-    like = conn.cursor_obj.executed[3][1][0]
-    assert like == "%6%3%1%9%3%7%8%9%1%5%5%"
-    out = json.loads(capsys.readouterr().out)
-    assert out["status"] == "COMPLETED_LOCAL" and out["movesMoney"] is False
-    assert out["availableBalance"] == "0"
-
-
-def test_kc_sync_refuses_account_paired_to_another_vault(monkeypatch, sql_configured):
-    _params(monkeypatch, KC_PARAMS)
-    steps = _kc_steps(pairings=[R("OTHER-VAULT", "63193789155")])[:5]
-    conn = _install(monkeypatch, kc_sync, steps)
-    with pytest.raises(SystemExit) as exc:
-        kc_sync.main()
-    assert exc.value.code == 2
-    assert conn.writes() == [] and conn.rollbacks == 1 and conn.commits == 0
-    _assert_tsql(conn)
-
-
-def test_kc_sync_digit_match_is_exact_not_like(monkeypatch, sql_configured, capsys):
-    # The LIKE prefilter is a superset; a longer number with the same digits in
-    # order is not the same account and must not be treated as a conflict.
-    _params(monkeypatch, KC_PARAMS)
-    conn = _install(
-        monkeypatch, kc_sync, _kc_steps(pairings=[R("OTHER-VAULT", "9631937891550")])
-    )
-    kc_sync.main()
-    conn.assert_consumed()
-    assert json.loads(capsys.readouterr().out)["status"] == "COMPLETED_LOCAL"
-
-
-def test_kc_sync_post_write_verification_fails_closed(monkeypatch, sql_configured):
-    _params(monkeypatch, KC_PARAMS)
-    bad_link = R(kc_sync.LINK_ID, "OTHER", kc_sync.KORE_ID, "FIRNZAJJ", "9155", "ZAR",
-                 Decimal("0"), Decimal("0"), False)
-    conn = _install(monkeypatch, kc_sync, _kc_steps(link_row=bad_link))
-    with pytest.raises(SystemExit):
-        kc_sync.main()
-    assert conn.rollbacks == 1 and conn.commits == 0
-
-
-def test_kc_sync_dry_run_never_connects(monkeypatch, sql_configured, capsys):
-    _params(monkeypatch, {**KC_PARAMS, "execute": False})
-    _forbid_connect(monkeypatch, kc_sync)
-    kc_sync.main()
-    assert json.loads(capsys.readouterr().out)["status"] == "DRY_RUN"
-
-
-def test_kc_sync_requires_sql_connection(monkeypatch, no_sql_env, capsys):
-    _params(monkeypatch, KC_PARAMS)
-    _forbid_connect(monkeypatch, kc_sync)
-    with pytest.raises(SystemExit):
-        kc_sync.main()
-    assert "KORENET_SQL_CONNECTION_STRING is not configured" in capsys.readouterr().err
-
-
-def test_kc_sync_refuses_postgres_uri(monkeypatch, no_sql_env, capsys):
-    _params(monkeypatch, KC_PARAMS)
-    monkeypatch.setenv("KORENET_SQL_CONNECTION_STRING", "postgresql://u@h/db")
-    _forbid_connect(monkeypatch, kc_sync)
-    with pytest.raises(SystemExit):
-        kc_sync.main()
-    assert "PostgreSQL is retired" in capsys.readouterr().err
-
-
-# --------------------------------------------------------------------------- #
-# RB-FNB-BW-MAIDEN-CHEQUE-PAIR-SYNC-001
-# --------------------------------------------------------------------------- #
-
-BW_PARAMS = {
-    "vaultId": bw_maiden.VAULT_ID,
-    "accountNumber": bw_maiden.ACCOUNT_NUMBER,
-    "accountHolder": bw_maiden.ACCOUNT_HOLDER,
-    "bankName": bw_maiden.BANK_NAME,
-    "swiftCode": bw_maiden.SWIFT_CODE,
-    "currency": bw_maiden.CURRENCY,
-    "routingNumber": "",
-    "iban": "",
-    "execute": True,
-    "executionIntentObject": {
-        "runbookId": bw_maiden.RUNBOOK_ID,
-        "requestedAction": "PAIR_AND_SYNC_FNB_BW_MAIDEN_CHEQUE_ACCOUNT",
-        "verificationOnly": False,
-    },
-}
-
-
-def _bw_steps(placeholder_balance=0.0, link_balance=Decimal("0E-18")):
-    return [
-        ("fabric.[BankAccountPairings] WITH (TABLOCKX, HOLDLOCK)", [R(0)], -1),
-        ("fabric.[linked_bank_accounts] WITH (TABLOCKX, HOLDLOCK)", [R(0)], -1),
-        ("FROM fabric.[Vaults] WITH (HOLDLOCK)", [R("ZAR", False, 1250.5)], -1),
-        ("FROM fabric.[BankAccountPairings] WHERE [AccountNumber] LIKE ?",
-         [R("OLD-PAIR", bw_maiden.PLACEHOLDER_VAULT_ID, "63143136273")], -1),
-        ("FROM fabric.[Vaults] WITH (HOLDLOCK)", [R("XXX", True, placeholder_balance)], -1),
-        ("UPDATE fabric.[BankAccountPairings] SET [IsActive] = 0", [], 1),
-        ("FROM fabric.[linked_bank_accounts] WHERE [account_number] LIKE ?", [], -1),
-        ("MERGE fabric.[BankAccountPairings] WITH (HOLDLOCK)", [], 1),
-        ("MERGE fabric.[linked_bank_accounts] WITH (HOLDLOCK)", [], 1),
-        ("FROM fabric.[BankAccountPairings] WHERE [Id]",
-         [R(bw_maiden.PAIRING_ID, bw_maiden.VAULT_ID, "FIRNZAJJ", "6273", True, True)], -1),
-        ("FROM fabric.[linked_bank_accounts] WHERE [id]",
-         [R(bw_maiden.LINK_ID, bw_maiden.VAULT_ID, bw_maiden.KORE_ID, "FIRNZAJJ", "6273", "ZAR",
-            link_balance, Decimal("0E-18"), False)], -1),
-        ("SELECT [Balance] FROM fabric.[Vaults]", [R(1250.5)], -1),
-        ("WHERE [VaultId] COLLATE Latin1_General_100_BIN2 = ? AND [IsActive] = 1", [R(0)], -1),
-    ]
-
-
-def test_bw_maiden_retires_placeholder_and_links(monkeypatch, sql_configured, capsys):
-    _params(monkeypatch, BW_PARAMS)
-    conn = _install(monkeypatch, bw_maiden, _bw_steps())
-    bw_maiden.main()
-    conn.assert_consumed()
-    _assert_tsql(conn)
-    assert conn.rollbacks == 0 and conn.commits >= 1
-    retire_sql, retire_params = conn.writes()[0]
-    assert "IN (SELECT [value] FROM OPENJSON(?))" in retire_sql
-    assert json.loads(retire_params[1]) == ["OLD-PAIR"]
-    out = json.loads(capsys.readouterr().out)
-    assert out["retiredPlaceholderPairings"] == 1 and out["movesMoney"] is False
-
-
-def test_bw_maiden_refuses_non_empty_placeholder(monkeypatch, sql_configured):
-    _params(monkeypatch, BW_PARAMS)
-    conn = _install(monkeypatch, bw_maiden, _bw_steps(placeholder_balance=0.01)[:5])
-    with pytest.raises(SystemExit):
-        bw_maiden.main()
-    assert conn.writes() == [] and conn.rollbacks == 1
-
-
-def test_bw_maiden_refuses_non_zero_link_balance_exactly(monkeypatch, sql_configured):
-    _params(monkeypatch, BW_PARAMS)
-    steps = _bw_steps(link_balance=Decimal("0.000000000000000001"))[:11]
-    conn = _install(monkeypatch, bw_maiden, steps)
-    with pytest.raises(SystemExit):
-        bw_maiden.main()
-    assert conn.rollbacks == 1 and conn.commits == 0
-
-
-def test_bw_maiden_refuses_unexpected_vault(monkeypatch, sql_configured):
-    _params(monkeypatch, BW_PARAMS)
-    steps = _bw_steps()[:3] + [
-        ("FROM fabric.[BankAccountPairings] WHERE [AccountNumber] LIKE ?",
-         [R("REAL", "SOME-REAL-VAULT", "63143136273")], -1),
-    ]
-    conn = _install(monkeypatch, bw_maiden, steps)
-    with pytest.raises(SystemExit):
-        bw_maiden.main()
-    assert conn.writes() == [] and conn.rollbacks == 1
-
-
-def test_bw_maiden_is_zero_is_exact():
-    assert bw_maiden._is_zero(Decimal("0E-18")) and bw_maiden._is_zero(0.0)
-    assert not bw_maiden._is_zero(Decimal("1E-18")) and not bw_maiden._is_zero(None)
-
-
-# --------------------------------------------------------------------------- #
-# RB-FNB-DUPLICATE-PAIRING-RETIRE-001
-# --------------------------------------------------------------------------- #
-
-DUP_PARAMS = {
-    "accountNumber": dup_retire.ACCOUNT_NUMBER,
-    "vaultId": dup_retire.VAULT_ID,
-    "keepPairingId": dup_retire.KEEP_PAIRING_ID,
-    "retirePairingId": dup_retire.RETIRE_PAIRING_ID,
-    "execute": True,
-    "executionIntentObject": {
-        "runbookId": dup_retire.RUNBOOK_ID,
-        "requestedAction": "RETIRE_DUPLICATE_FNB_BANK_ACCOUNT_PAIRING",
-        "verificationOnly": False,
-    },
-}
-
-KEEP, RETIRE, VAULT = dup_retire.KEEP_PAIRING_ID, dup_retire.RETIRE_PAIRING_ID, dup_retire.VAULT_ID
-
-
-def test_dup_retire_deactivates_exactly_one(monkeypatch, sql_configured, capsys):
-    _params(monkeypatch, DUP_PARAMS)
-    conn = _install(monkeypatch, dup_retire, [
-        ("WITH (TABLOCKX, HOLDLOCK)", [R(0)], -1),
-        ("WHERE [AccountNumber] LIKE ?",
-         [R(RETIRE, VAULT, True, "6289 0547 123"), R(KEEP, VAULT, True, "62890547123")], -1),
-        ("UPDATE fabric.[BankAccountPairings] SET [IsActive] = 0", [], 1),
-        ("IN (SELECT [value] FROM OPENJSON(?))", [R(KEEP, True), R(RETIRE, False)], -1),
-        ("WHERE [AccountNumber] LIKE ?",
-         [R(RETIRE, VAULT, False, "6289 0547 123"), R(KEEP, VAULT, True, "62890547123")], -1),
-    ])
-    dup_retire.main()
-    conn.assert_consumed()
-    _assert_tsql(conn)
-    assert len(conn.writes()) == 1 and conn.writes()[0][1][1] == RETIRE
-    assert json.loads(capsys.readouterr().out)["rowsDeleted"] == 0
-
-
-def test_dup_retire_refuses_more_than_two_rows(monkeypatch, sql_configured):
-    _params(monkeypatch, DUP_PARAMS)
-    conn = _install(monkeypatch, dup_retire, [
-        ("WITH (TABLOCKX, HOLDLOCK)", [R(0)], -1),
-        ("WHERE [AccountNumber] LIKE ?",
-         [R(RETIRE, VAULT, True, "62890547123"), R(KEEP, VAULT, True, "62890547123"),
-          R("ID-THIRD", VAULT, True, "62890547123")], -1),
-    ])
-    with pytest.raises(SystemExit):
-        dup_retire.main()
-    assert conn.writes() == [] and conn.rollbacks == 1
-
-
-def test_dup_retire_requires_sql_connection(monkeypatch, no_sql_env, capsys):
-    _params(monkeypatch, DUP_PARAMS)
-    _forbid_connect(monkeypatch, dup_retire)
-    with pytest.raises(SystemExit):
-        dup_retire.main()
-    assert "KORENET_SQL_CONNECTION_STRING is not configured" in capsys.readouterr().err
-
-
-# --------------------------------------------------------------------------- #
-# RB-BANK-PAIRING-NOSTRO-CLASSIFY-001
-# --------------------------------------------------------------------------- #
-
-NOSTRO_INTENT = {
-    "runbookId": nostro.RUNBOOK_ID,
-    "requestedAction": nostro.REQUESTED_ACTION,
-    "verificationOnly": False,
-}
-
-
-def test_nostro_dry_run_reads_and_rolls_back(monkeypatch, sql_configured, capsys):
-    _params(monkeypatch, {"executionIntentObject": NOSTRO_INTENT, "expectedRowCount": 3})
-    conn = _install(monkeypatch, nostro, [
-        ("WITH (TABLOCKX, HOLDLOCK)", [R(0)], -1),
-        ("[IsNostroAccount] = 1", [R(3)], -1),
-        ("IS NOT NULL", [R(3)], -1),
-        ("IS NULL", [R(97)], -1),
-    ])
-    nostro.main()
-    conn.assert_consumed()
-    _assert_tsql(conn)
-    assert conn.writes() == [] and conn.rollbacks == 1
-    out = json.loads(capsys.readouterr().out)
-    assert out == {**out, "status": "DRY_RUN", "eligibleRows": 3, "remainingUntypedAfter": 94}
-
-
-def test_nostro_execute_types_exactly_the_eligible_set(monkeypatch, sql_configured, capsys):
-    _params(monkeypatch, {"executionIntentObject": NOSTRO_INTENT, "expectedRowCount": 3, "execute": True})
-    conn = _install(monkeypatch, nostro, [
-        ("WITH (TABLOCKX, HOLDLOCK)", [R(0)], -1),
-        ("[IsNostroAccount] = 1", [R(3)], -1),
-        ("IS NOT NULL", [R(3)], -1),
-        ("UPDATE fabric.[BankAccountPairings]", [], 3),
-        ("[IsNostroAccount] = 1", [R(0)], -1),
-        ("IS NOT NULL", [R(6)], -1),
-        ("[IsNostroAccount] = 0", [R(0)], -1),
-        ("IS NULL", [R(94)], -1),
-    ])
-    nostro.main()
-    conn.assert_consumed()
-    _assert_tsql(conn)
-    assert conn.commits >= 1 and conn.rollbacks == 0
-    assert conn.writes()[0][1][0] == "NOSTRO_ACCOUNT"
-    assert json.loads(capsys.readouterr().out)["remainingUntyped"] == 94
-
-
-def test_nostro_refuses_count_drift(monkeypatch, sql_configured):
-    _params(monkeypatch, {"executionIntentObject": NOSTRO_INTENT, "expectedRowCount": 3, "execute": True})
-    conn = _install(monkeypatch, nostro, [
-        ("WITH (TABLOCKX, HOLDLOCK)", [R(0)], -1),
-        ("[IsNostroAccount] = 1", [R(4)], -1),
-    ])
-    with pytest.raises(SystemExit):
-        nostro.main()
-    assert conn.writes() == [] and conn.rollbacks == 1
-
-
-# --------------------------------------------------------------------------- #
 # RB-CRM-PAYROLL-KOREID-BACKFILL-001
 # --------------------------------------------------------------------------- #
 
@@ -724,93 +381,32 @@ def test_vault_create_requires_sql_connection(monkeypatch, no_sql_env, tmp_path,
         vault_create.run()
     assert "KORENET_SQL_CONNECTION_STRING is required" in capsys.readouterr().out
 
-
-# --------------------------------------------------------------------------- #
-# RB-BLOCK07-CANONICAL-VERIFY-001 (anchor write)
-# --------------------------------------------------------------------------- #
+ROOT = Path(__file__).resolve().parents[1]
 
 
-def test_block07_anchor_binds_only_existing_columns(monkeypatch, sql_configured, tmp_path):
-    conn = _install(monkeypatch, block07, [
-        ("INFORMATION_SCHEMA.COLUMNS", [
-            R("anchor_id", "NO", 0), R("anchor_hash", "NO", 0),
-            R("created_at", "NO", 0), R("id", "NO", 0),
-            R("signature", "NO", 0), R("signature_algorithm", "NO", 0),
-        ], -1),
-        ("INSERT INTO ledger.genesis_anchors", [], 1),
-    ])
-    envelope = {"canonical_sha256": "ab" * 32, "evidence": {}, "lick_signature_hex": "ef" * 32}
-    result = SimpleNamespace(commitment="0x" + "cd" * 32)
-    anchor = block07._write_anchor({}, envelope, result, tmp_path / "pack.json")
-    conn.assert_consumed()
-    _assert_tsql(conn)
-    sql, params = conn.writes()[0]
-    assert conn.cursor_obj.executed[0][0].startswith("SELECT COLUMN_NAME, IS_NULLABLE, ")
-    assert "FROM INFORMATION_SCHEMA.COLUMNS" in conn.cursor_obj.executed[0][0]
-    assert (
-        "([id], [anchor_id], [anchor_hash], [signature], [signature_algorithm], [created_at])"
-        in sql
-    )
-    assert str(uuid.UUID(params[0])) == params[0] and params[0] != params[1]
-    assert params[2] == "0x" + "cd" * 32
-    assert params[3] == "ef" * 32 and params[4] == "LICK-HMAC-SHA256"
-    assert isinstance(params[5], datetime) and params[5].tzinfo is None
-    assert conn.commits == 1 and anchor["status"] == "ANCHORED"
+@pytest.mark.parametrize(
+    "filename",
+    (
+        "rb_all_account_unification_orchestrator_001.py",
+        "rb_block07_canonical_verify_001.py",
+        "rb_fnb_kore_collective_account_pair_sync_001.py",
+    ),
+)
+def test_retired_runbook_tombstone_fails_closed(filename):
+    assert (ROOT / "retired" / "pg-scripts" / filename).is_file()
+    script = ROOT / "Scripts" / filename
+    with pytest.raises(RuntimeError, match="provenance only and cannot run"):
+        runpy.run_path(str(script))
 
 
-def test_block07_anchor_refuses_unevidenced_required_columns(
-    monkeypatch, sql_configured, tmp_path, capsys
-):
-    # genesis_block / payload_type are NOT NULL without a default and the
-    # runbook has no evidenced source for them: refuse before any INSERT.
-    conn = _install(monkeypatch, block07, [
-        ("INFORMATION_SCHEMA.COLUMNS", [
-            R("id", "NO", 0), R("anchor_id", "NO", 0), R("anchor_hash", "NO", 0),
-            R("genesis_block", "NO", 0), R("payload_type", "NO", 0),
-            R("payload_json", "YES", 0), R("row_version", "NO", 1),
-        ], -1),
-    ])
-    envelope = {"canonical_sha256": "ab" * 32, "evidence": {}}
-    result = SimpleNamespace(commitment="0x" + "cd" * 32)
-    with pytest.raises(SystemExit):
-        block07._write_anchor({}, envelope, result, tmp_path / "pack.json")
-    conn.assert_consumed()
-    assert conn.writes() == [] and conn.commits == 0
-    err = capsys.readouterr().err
-    assert "no evidenced source for: genesis_block, payload_type" in err
-
-
-def test_block07_anchor_requires_sql_connection(monkeypatch, no_sql_env, tmp_path, capsys):
-    _forbid_connect(monkeypatch, block07)
-    with pytest.raises(SystemExit):
-        block07._write_anchor({}, {}, SimpleNamespace(commitment="x"), tmp_path)
-    assert "anchorOnCanonical requires KORENET_SQL_CONNECTION_STRING" in capsys.readouterr().err
-
-
-# --------------------------------------------------------------------------- #
-# RB-ALL-ACCOUNT-UNIFICATION-ORCHESTRATOR-001
-# --------------------------------------------------------------------------- #
-
-
-def test_unify_count_is_read_only(monkeypatch):
-    conn = _install(monkeypatch, unify, [("FROM fabric.linked_bank_accounts", [R(7)], -1)])
-    assert unify.count_onboarded_accounts(FAKE_SQL) == 7
-    conn.assert_consumed()
-    _assert_tsql(conn)
-    assert conn.writes() == [] and conn.rollbacks == 1 and conn.commits == 0 and conn.closed
-
-
-def test_unify_requires_sql_connection(monkeypatch, no_sql_env, capsys):
-    _params(monkeypatch, {
-        "executionIntentObject": {
-            "runbookId": unify.RUNBOOK_ID,
-            "requestedAction": unify.ACTION,
-            "verificationOnly": False,
-        },
-        "timeoutSeconds": 300,
-        "execute": True,
-    })
-    _forbid_connect(monkeypatch, unify)
-    with pytest.raises(SystemExit):
-        unify.main()
-    assert "KORENET_SQL_CONNECTION_STRING is not configured" in capsys.readouterr().err
+@pytest.mark.parametrize(
+    "filename",
+    (
+        "rb_bank_pairing_nostro_classify_001.py",
+        "rb_fnb_bw_maiden_cheque_pair_sync_001.py",
+        "rb_fnb_duplicate_pairing_retire_001.py",
+    ),
+)
+def test_archived_runbook_is_not_an_active_script(filename):
+    assert not (ROOT / "Scripts" / filename).exists()
+    assert (ROOT / "retired" / "pg-scripts" / filename).is_file()
