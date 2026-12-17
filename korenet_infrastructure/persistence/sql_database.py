@@ -153,19 +153,18 @@ def _parse_connection_string(conn_str: str) -> Dict[str, str]:
 
 
 def _is_production() -> bool:
-    env = os.environ.get(
-        "ASPNETCORE_ENVIRONMENT", os.environ.get("ENVIRONMENT", "")
-    ).lower()
-    if env in ("production", "prod"):
-        return True
-    return os.environ.get("KORENET_PRODUCTION", "").lower() in ("1", "true", "yes")
+    # Any production marker wins, including conflicting environment settings.
+    return any(
+        os.environ.get(name, "").strip().lower() in ("production", "prod")
+        for name in ("ASPNETCORE_ENVIRONMENT", "ENVIRONMENT")
+    ) or os.environ.get("KORENET_PRODUCTION", "").strip().lower() in ("1", "true", "yes")
 
 
 def _volatile_store_allowed() -> bool:
-    if os.environ.get("KORENET_DEV_VOLATILE", "").lower() in ("1", "true", "yes"):
-        return True
     if _is_production():
         return False
+    if os.environ.get("KORENET_DEV_VOLATILE", "").lower() in ("1", "true", "yes"):
+        return True
     return not bool(SQL_CONNECTION_STRING)
 
 
@@ -270,6 +269,11 @@ class KoreNetSqlDatabase:
                 "connectivity."
             )
         self._sql_available = _sql_available() and bool(self._connection_string)
+        if _is_production() and not self._sql_available:
+            raise RuntimeError(
+                "KoreNetSqlDatabase: production requires KORENET_SQL_CONNECTION_STRING "
+                "(volatile in-memory store is dev-only)."
+            )
         self._mem = _get_mem_store(database or "default")
 
         if self._sql_available:
@@ -280,12 +284,6 @@ class KoreNetSqlDatabase:
                 self._schema,
             )
         else:
-            if _is_production() and not _volatile_store_allowed():
-                raise RuntimeError(
-                    "KoreNetSqlDatabase: production requires KORENET_SQL_CONNECTION_STRING "
-                    "(volatile in-memory store is dev-only). Set KORENET_DEV_VOLATILE=1 "
-                    "only for explicit local development."
-                )
             logger.info(
                 "KoreNetSqlDatabase: no connection string configured -- using volatile dev store (no-SQL mode)",
             )
