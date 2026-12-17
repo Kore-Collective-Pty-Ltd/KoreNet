@@ -13,8 +13,24 @@ CANDIDATES = {
     7777: frozenset({
         "0xe7f1725e7734ce288f8367e1bb143e90bb3f0512",
         "0x4e46a1fc8f86e6ed9aed7049db4e4e9e636f74eb",
+        "0x6bc64a1d9c066440bd2dc2e1e0f1a584999651e7",
     }),
     1: frozenset({"0x199a47637bb6e5e6e7c3b7241a69a5bf1996bba1"}),
+}
+
+
+# Historical observations only. Do not assume these are current chain state.
+# Sources: contract-registry.json (2026-11-02), monetary-v2 phase1 gap
+# analysis (2026-11-17), and RB-MW-POPULATE-LOCKMINT-BRIDGE-001 (2026-11-27).
+PMIR_REGISTRY_RECORD = {
+    "symbol": "PMIR",
+    "recordedContract": "0xd7f87dDfB70c4a4D66be1a30fC79Bc50334b552d",
+    "recordedController": "0xAC69F7B889745D0BFd5de9D41Db05004E83958D8",
+    "chainId": 7777,
+    "decimals": 18,
+    "recordedMaxSupplyTokens": "10000000000",
+    "registryObservationDate": "2026-11-02",
+    "liveVerified": False,
 }
 
 
@@ -48,6 +64,10 @@ def evaluate(request):
         blockers.append("UNRECOGNIZED_CONTRACT_CANDIDATE")
     if len(candidates) > 1:
         blockers.append("CONFLICTING_CHAIN_IDENTITY")
+    if chain_id == 7777 and contract == "0x4e46a1fc8f86e6ed9aed7049db4e4e9e636f74eb":
+        blockers.append("HISTORICAL_NO_CODE_AT_M1_CANDIDATE")
+    if chain_id == 7777 and contract == "0x6bc64a1d9c066440bd2dc2e1e0f1a584999651e7":
+        blockers.append("HISTORICAL_ZERO_SUPPLY_AT_M1_CANDIDATE")
     if request.get("dltAsset") != "PMIR":
         blockers.append("DLT_ASSET_MUST_BE_PMIR")
     if request.get("mirrorMode") != "EVIDENCE_ONLY":
@@ -77,6 +97,7 @@ def evaluate(request):
         "candidateCarrier": "KUSDv2",
         "requestedDltAsset": "PMIR",
         "repositoryTokenSymbol": "PMIR",
+        "pmirRegistryRecord": dict(PMIR_REGISTRY_RECORD),
         "dltSettlementStatus": "NOT_EXECUTED",
         "externalBankSettlementStatus": "UNVERIFIED",
         "pmirTransferPerformed": False,
