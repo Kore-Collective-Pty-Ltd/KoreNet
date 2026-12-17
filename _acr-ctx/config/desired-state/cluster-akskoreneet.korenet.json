@@ -1,0 +1,123 @@
+{
+  "ManifestId": "dsm-region-akskoreneet-korenet-v1",
+  "Scope": "Region",
+  "ScopeKey": "akskoreneet",
+  "Version": 1,
+  "IssuedAtUtc": "2026-11-07T00:00:00Z",
+  "IssuedBy": "Devin-DSM-authoring",
+  "Baseline": {
+    "capturedAtUtc": "2026-11-07",
+    "source": "kubectl akskoreneet get deploy -n default (verified live 2026-11-07)",
+    "provenanceField": "Baseline is documentation only \u00e2\u20ac\u201d ignored by the deserializer; never asserted by DesiredStateComparator"
+  },
+  "Components": [
+    {
+      "Name": "omega-engine",
+      "Kind": "Deployment",
+      "Namespace": "default",
+      "MinReplicas": 1,
+      "MaxReplicas": 2,
+      "Required": true,
+      "Metadata": {},
+      "Baseline": {
+        "role": "omega-orchestration",
+        "observedImage": "korenetsacr.azurecr.io/omega-engine:0.1.8@sha256:7f23b65d21e778a1d2e67d965e24218071bc70165bce3104dff41e338d46d5a8",
+        "observedReplicas": "1/1"
+      }
+    },
+    {
+      "Name": "payment-confirmation-fabric",
+      "Kind": "Deployment",
+      "Namespace": "default",
+      "MinReplicas": 2,
+      "MaxReplicas": 2,
+      "Required": true,
+      "Metadata": {},
+      "Baseline": {
+        "role": "payment-finality-vector",
+        "observedImage": "korenetsacr.azurecr.io/payment-confirmation-fabric:1.0.0@sha256:b589c4742c5310f9f083f517c1c792ce5b4fa16c39947a6bec1bdf3d3e7af3ae",
+        "observedReplicas": "2/2"
+      }
+    },
+    {
+      "Name": "omega10-autonomous-software-factory",
+      "Kind": "Deployment",
+      "Namespace": "default",
+      "MinReplicas": 2,
+      "MaxReplicas": 2,
+      "Required": true,
+      "Metadata": {},
+      "Baseline": {
+        "role": "omega10-intelligence",
+        "baselineSource": "global.core.v1 (verified 2026-11-07)"
+      }
+    },
+    {
+      "Name": "omega10-self-healing",
+      "Kind": "Deployment",
+      "Namespace": "default",
+      "MinReplicas": 2,
+      "MaxReplicas": 2,
+      "Required": true,
+      "Metadata": {},
+      "Baseline": {
+        "role": "omega10-intelligence",
+        "baselineSource": "global.core.v1 (verified 2026-11-07)"
+      }
+    },
+    {
+      "Name": "omega20-config-drift-intelligence",
+      "Kind": "Deployment",
+      "Namespace": "default",
+      "MinReplicas": 2,
+      "MaxReplicas": 2,
+      "Required": true,
+      "Metadata": {},
+      "Baseline": {
+        "role": "omega20-intelligence",
+        "baselineSource": "global.core.v1 (verified 2026-11-07)"
+      }
+    },
+    {
+      "Name": "omega30-recon-intelligence",
+      "Kind": "Deployment",
+      "Namespace": "default",
+      "MinReplicas": 2,
+      "MaxReplicas": 2,
+      "Required": true,
+      "Metadata": {},
+      "Baseline": {
+        "role": "omega30-intelligence",
+        "baselineSource": "global.core.v1 (verified 2026-11-07)"
+      }
+    },
+    {
+      "Name": "bank-acceptance-fabric",
+      "Kind": "Deployment",
+      "Namespace": "default",
+      "MinReplicas": 2,
+      "MaxReplicas": 2,
+      "Required": true,
+      "Metadata": {},
+      "Baseline": {
+        "role": "bank-acceptance-lifecycle",
+        "observedImage": "korenetsacr.azurecr.io/bank-acceptance-fabric:1.0.0@sha256:c300dcf64277b8b1e4e9f470c0056b11d9ea9d8066540a505dedaa41af01e21a",
+        "observedReplicas": "2/2"
+      }
+    },
+    {
+      "Name": "observer-node",
+      "Kind": "Deployment",
+      "Namespace": "default",
+      "MinReplicas": 2,
+      "MaxReplicas": 2,
+      "Required": true,
+      "Metadata": {},
+      "Baseline": {
+        "role": "observer-evidence-tier",
+        "observedImage": "korenetsacr.azurecr.io/observer-node:1.0.0@sha256:23b74e48fa4ceb7b60a9e9a6af33ed9f6e30db1e010a23821d8f1124130b00c0",
+        "observedReplicas": "2/2"
+      }
+    }
+  ]
+}

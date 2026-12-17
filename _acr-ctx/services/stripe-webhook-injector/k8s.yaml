@@ -1,0 +1,76 @@
+---
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: stripe-webhook-injector-sa
+  namespace: default
+  labels:
+    app.kubernetes.io/name: stripe-webhook-injector
+    app.kubernetes.io/part-of: korenet
+  annotations:
+    azure.workload.identity/client-id: "${WORKLOAD_IDENTITY_CLIENT_ID}"
+---
+# CronJob — re-injects the Stripe webhook secret into Key Vault on a daily
+# schedule. Runs as a non-root, read-only container with a /tmp emptyDir.
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: stripe-webhook-injector
+  namespace: default
+  labels:
+    app: stripe-webhook-injector
+    app.kubernetes.io/name: stripe-webhook-injector
+    app.kubernetes.io/part-of: korenet
+    app.kubernetes.io/component: secret-injector
+    korenet.io/layer: layer4
+spec:
+  schedule: "0 3 * * *"
+  concurrencyPolicy: Forbid
+  successfulJobsHistoryLimit: 3
+  failedJobsHistoryLimit: 3
+  jobTemplate:
+    spec:
+      backoffLimit: 2
+      template:
+        metadata:
+          labels:
+            app: stripe-webhook-injector
+            app.kubernetes.io/name: stripe-webhook-injector
+            app.kubernetes.io/part-of: korenet
+            azure.workload.identity/use: "true"
+        spec:
+          serviceAccountName: stripe-webhook-injector-sa
+          restartPolicy: OnFailure
+          securityContext:
+            runAsNonRoot: true
+            runAsUser: 1000
+            runAsGroup: 1000
+            fsGroup: 1000
+            seccompProfile:
+              type: RuntimeDefault
+          containers:
+            - name: stripe-webhook-injector
+              image: korenetsacr.azurecr.io/stripe-webhook-injector:latest
+              imagePullPolicy: Always
+              securityContext:
+                allowPrivilegeEscalation: false
+                readOnlyRootFilesystem: true
+                capabilities:
+                  drop: ["ALL"]
+              envFrom:
+                - secretRef:
+                    name: korenet-secrets
+                    optional: false
+              resources:
+                requests:
+                  cpu: "50m"
+                  memory: "64Mi"
+                limits:
+                  cpu: "200m"
+                  memory: "256Mi"
+              volumeMounts:
+                - name: tmp-dir
+                  mountPath: /tmp
+          volumes:
+            - name: tmp-dir
+              emptyDir: {}

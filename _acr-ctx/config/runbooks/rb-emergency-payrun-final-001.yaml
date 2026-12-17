@@ -1,0 +1,125 @@
+runbookId: RB-EMERGENCY-PAYRUN-FINAL-001
+title: Emergency Payrun Final - Bob The Builder Orchestrated Trial (EMP-001)
+version: 1
+risk: CRITICAL
+owner: bob-the-builder
+orchestrator: bob-the-builder
+
+registration:
+  registered: true
+  registrationStatus: ACTIVE
+  implementationStatus: READY
+  executable: true
+  executionPath: python-script
+  directExecutionSupported: true
+  handler: Scripts/execute_emergency_payroll_dispatch.py
+  dispatcher: dispatchEmergencyPayrollRunbook
+
+gate:
+  confirmationPhrase: "CONFIRM RUNBOOK EXECUTION: RB-EMERGENCY-PAYRUN-FINAL-001"
+  pnrPreflightRequired: true
+  eligibleOnlyAfterArming: true
+  executionIntentRequired: true
+  killSwitchBlocks: true
+  disableEnv: RUNBOOK_DISABLE_EMERGENCY_PAYRUN_FINAL
+
+# The handler validates and plans only. No settlement adapter is bound, so every
+# payment lane hard-fails rather than emitting a bank instruction.
+outputContract:
+  executionStatus: NOT_EXECUTED
+  instructionStatus: NOT_SUBMITTED
+  bankInstructionSent: false
+  paymentOrSettlementTriggered: false
+  movesMoney: false
+  setsCustomerVisible: false
+
+scope:
+  trialEmployeeIds:
+    - EMP-001
+  rosterSource: crm
+  fullRosterGatesApplyTo: ALL_EMPLOYEES
+
+funding:
+  source: TREASURY_OR_CARDS_VAULT
+  policyModule: services/crm-portal/payroll_card_vault_policy.py
+  requires:
+    - treasuryVault.vault_id or treasuryVault.account_ref resolves; cardsVault allowed as fallback
+    - vaultMasterSynced
+    - vaultPairingsResolved
+
+identityGate:
+  scope: ALL_EMPLOYEES
+  requires:
+    - canonicalKoreId
+    - passport
+    - biometrics
+    - esim
+  treatyRegistrations:
+    - eternal-gateway
+    - sovereign-gateway
+    - fastpass
+  note: >-
+    Registration evidence is read from CRM only. This runbook never issues a
+    KoreID, passport, biometric enrolment, eSIM, or treaty registration.
+
+payPack:
+  template: Payslip_Template.docx
+  templateEnv: PAYROLL_TEMPLATE_PATH
+  payPackVersion: 7.7.7
+
+phases:
+  - name: topology_orchestrator_and_hydration
+    order: UP_FRONT
+    requires: [topologyHydrationEvidence, pathwaysClear]
+  - name: crm_sync_and_full_roster
+    mutates: false
+  - name: roster_identity_and_treaty_registration
+    scope: ALL_EMPLOYEES
+  - name: treasury_or_cards_vault_funding_and_vault_mirror
+    fundingSource: TREASURY_OR_CARDS_VAULT
+  - name: canonical_koreid_and_empno
+    mutates: false
+  - name: route_choice
+    choices: [KOREID, ACCOUNT]
+  - name: emp201_sars_uif_sdl
+    runbook: RB-PAYROLL-STATUTORY-REMITTANCE-SARS-LABOUR-V1
+  - name: employment_contract_registration
+  - name: payslip_bordereaux_paypack_recon
+  - name: account_iso20022_lane
+    corridor: standard-bank
+    sequence:
+      - pain.001.001.09
+      - pain.002
+      - pacs.008.001.08
+      - pacs.002
+      - pacs.028
+      - camt
+    fallback: SAMOS
+    requires: [persistentSearchableTrn, rfc4122Uetr, bopCode, purposeCode]
+  - name: koreid_card_lane
+    target: banking.korenet.cloud
+  - name: deliver_employee_and_operator_packs
+    recipients: [employee, bryan@korenet.cloud]
+  - name: final_payrun_reconciliation
+    recipients: [bryan@korenet.cloud, buddy@korenet.cloud]
+  - name: sentinel_krpt_monitoring
+    escalation: true
+  - name: close_out_payrun_record_audit_trail_then_crm_resync
+    order: ON_CONCLUSION
+    sequence: [add_payroll_run, write_audit_trail, resync_crm]
+
+requiredParams:
+  - topologyHydrationEvidence
+  - pathwaysClear
+  - cardsVault
+  - vaultMasterSynced
+  - vaultPairingsResolved
+  - bopCode
+  - purposeCode
+  - emp201Prn
+  - employmentContractRegistrationEvidence
+
+authorityBoundary: >-
+  Tier-2 per docs/governance/agent-authority-tiers.md. No agent may supply the
+  confirmation phrase, mint an approval signature, arm PNR, or bind a
+  disbursement adapter. Human operator authority only.

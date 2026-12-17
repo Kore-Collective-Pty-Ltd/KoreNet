@@ -1,0 +1,41 @@
+# Rand Merchant Bank (FIRNZAJJ) treasury vault pairing - hub FNB payroll origin
+version: "1.0.0"
+pairingId: PAIR-RMB-ZAR
+parentPairingId: SOVEREIGN-ACTIVATED-CORRIDOR-VAULT-001
+mode: FAIL_CLOSED
+tag: SOVEREIGN_RMB
+corridorId: RMB_ZAR_CORRIDOR
+swiftBic: FIRNZAJJ
+
+vaults:
+  - vault_id: FNB_ZAR_NOMFC_PRIMARY
+    currency: ZAR
+    role: payroll_origin
+    state: ACTIVE
+    bic: FIRNZAJJ
+    account_ref: "62792142095"
+
+  - vault_id: RMB_ZAR_CORRIDOR
+    currency: ZAR
+    role: settlement_corridor
+    state: ACTIVE
+    swift_bic: FIRNZAJJ
+    bank_name: Rand Merchant Bank
+    account_ref: "62890547123"
+    treasury_account_id: SOV-RMB-ZAR-62890547123
+    liquidity_pool_id: POOL-RMB-ZAR
+    overdraft_limit_zar: 50000000
+    edge_node_id: edge-rmb-southafricanorth
+    rails:
+      - RTGS
+      - EFT
+      - SWIFT
+
+hubToCorridor:
+  pairing_id: PAIR-RMB-ZAR
+  from_vault_id: FNB_ZAR_NOMFC_PRIMARY
+  to_vault_id: RMB_ZAR_CORRIDOR
+  direction: HUB_TO_CORRIDOR
+  settlement_mode: T+0
+  sender_bic: FIRNZAJJ
+  receiver_bic: FIRNZAJJ

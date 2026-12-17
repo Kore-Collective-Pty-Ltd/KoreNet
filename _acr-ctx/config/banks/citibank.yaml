@@ -1,0 +1,197 @@
+# Citibank N.A.
+# KoreNet Bank Profile Configuration
+# Config-Only Architecture - No code changes required to add this bank
+
+bankCode: CITI
+bankName: "Citibank, N.A."
+swiftCode: "CITIUS33"
+
+jurisdiction:
+  country: "US"
+  regulator: "OCC"
+  region: "AMERICAS"
+  timezone: "America/New_York"
+  complianceFrameworks:
+    - "FATF"
+    - "Basel III"
+    - "BSA_AML"
+    - "OFAC"
+    - "DODD_FRANK"
+    - "SOX"
+    - "FCPA"
+
+ledgerModel:
+  type: "NOSTRO_VOSTRO"
+  accountingStandard: "GAAP"
+  baseCurrency: "USD"
+  supportedCurrencies:
+    - "USD"
+    - "EUR"
+    - "GBP"
+  reconciliationMode: "REAL_TIME"
+  ledgerSyncTargets:
+    - "ULL"
+    - "UBL"
+    - "CoreLedger"
+    - "KoreLedger"
+    - "TreasuryLedger"
+    - "ComplianceLedger"
+    - "BeneficiaryLedger"
+
+debitSource:
+  primarySource: "VAULT"
+  fallbackSource: "NOSTRO"
+  prefundingRequired: false
+  minimumBalance: 100000
+  overdraftAllowed: true
+  overdraftLimit: 500000000
+
+creditGLGuidance:
+  defaultCreditGL: "GL-CITI-CR-001"
+  glMappings:
+    SWIFT_INCOMING: "GL-CITI-CR-SWIFT"
+    FEDWIRE_INCOMING: "GL-CITI-CR-FED"
+    ACH_INCOMING: "GL-CITI-CR-ACH"
+    CHIPS_INCOMING: "GL-CITI-CR-CHIPS"
+    INTERNAL_TRANSFER: "GL-CITI-CR-INT"
+  postingRules:
+    - transactionType: "SWIFT_INCOMING"
+      glCode: "GL-CITI-CR-SWIFT"
+      requiresApproval: true
+      approvalThreshold: 10000000
+    - transactionType: "FEDWIRE_INCOMING"
+      glCode: "GL-CITI-CR-FED"
+      requiresApproval: true
+      approvalThreshold: 25000000
+    - transactionType: "ACH_INCOMING"
+      glCode: "GL-CITI-CR-ACH"
+      requiresApproval: false
+      approvalThreshold: 0
+    - transactionType: "CHIPS_INCOMING"
+      glCode: "GL-CITI-CR-CHIPS"
+      requiresApproval: true
+      approvalThreshold: 50000000
+
+prohibitedRoutes:
+  blockedCountries:
+    - "KP"
+    - "IR"
+    - "SY"
+    - "CU"
+    - "VE"
+    - "BY"
+    - "RU"
+    - "MM"
+    - "NI"
+  blockedBanks: []
+  blockedTransactionTypes:
+    - "CRYPTO_DIRECT"
+    - "UNREGULATED_EXCHANGE"
+    - "CANNABIS_RELATED"
+  sanctionsLists:
+    - "OFAC_SDN"
+    - "OFAC_SSI"
+    - "UN_CONSOLIDATED"
+    - "EU_SANCTIONS"
+    - "UK_SANCTIONS"
+  highRiskJurisdictions:
+    - "AF"
+    - "YE"
+    - "LY"
+    - "SO"
+    - "SS"
+    - "CF"
+    - "CD"
+
+postingSLA:
+  domesticPayments:
+    standardSLA: "PT4H"
+    expressSLA: "PT30M"
+    cutoffTime: "17:00"
+  internationalPayments:
+    standardSLA: "P1D"
+    expressSLA: "PT4H"
+    cutoffTime: "15:00"
+  settlementWindows:
+    - name: "FEDWIRE"
+      startTime: "09:00"
+      endTime: "18:30"
+      daysOfWeek: [1, 2, 3, 4, 5]
+    - name: "CHIPS"
+      startTime: "00:00"
+      endTime: "17:00"
+      daysOfWeek: [1, 2, 3, 4, 5]
+    - name: "ACH"
+      startTime: "00:00"
+      endTime: "23:59"
+      daysOfWeek: [1, 2, 3, 4, 5]
+    - name: "SWIFT_GPI"
+      startTime: "06:00"
+      endTime: "20:00"
+      daysOfWeek: [1, 2, 3, 4, 5]
+
+sentinelThresholds:
+  transactionLimits:
+    singleTransaction: 2000000000
+    dailyAggregate: 10000000000
+    weeklyAggregate: 50000000000
+    monthlyAggregate: 200000000000
+  alertThresholds:
+    tier1: 5000000
+    tier2: 50000000
+    tier3: 250000000
+    tier4: 500000000
+  velocityLimits:
+    maxTransactionsPerHour: 200
+    maxTransactionsPerDay: 1000
+    maxUniqueRecipients: 100
+  krptTriggers:
+    - "AMOUNT_EXCEEDS_TIER4"
+    - "VELOCITY_BREACH"
+    - "NEW_BENEFICIARY_HIGH_VALUE"
+    - "CROSS_BORDER_HIGH_VALUE"
+    - "SANCTIONS_NEAR_MATCH"
+    - "CTR_THRESHOLD"
+    - "SAR_TRIGGER"
+
+artefactWording:
+  bankLetterhead: "/templates/letterheads/citibank_letterhead.html"
+  legalDisclaimer: "Citibank, N.A. is a national banking association organized under the laws of the United States. Member FDIC. This document is confidential and intended solely for the addressee."
+  paymentConfirmationTemplate: "/templates/confirmations/citibank_payment_confirmation.html"
+  mt103Template: "/templates/swift/citibank_mt103.html"
+  complianceCertificateTemplate: "/templates/compliance/citibank_compliance_cert.html"
+  brandingGuidelines:
+    primaryColor: "#003B70"
+    secondaryColor: "#FFFFFF"
+    logoPath: "/assets/logos/citibank_logo.svg"
+    fontFamily: "Citi Sans, Arial, sans-serif"
+
+paymentRails:
+  - type: "ACH"
+    enabled: true
+    priority: 1
+    maxAmount: 100000000
+    fees:
+      fixed: 0.50
+      percentage: 0
+  - type: "WIRE"
+    enabled: true
+    priority: 2
+    maxAmount: 999999999999
+    fees:
+      fixed: 25
+      percentage: 0
+  - type: "SWIFT"
+    enabled: true
+    priority: 3
+    maxAmount: 999999999999
+    fees:
+      fixed: 35
+      percentage: 0.001
+
+integration:
+  apiEndpoint: "https://api.korenet.cloud"
+  vaultType: "INSTITUTIONAL"
+  complianceLevel: "TIER_1_INSTITUTIONAL"
+  multiSigThreshold: 2
+  lickVariant: "omegaUltraPrimeInfinity"

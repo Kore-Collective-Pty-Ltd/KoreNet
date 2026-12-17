@@ -1,0 +1,1608 @@
+<?xml version="1.0"?>
+<doc>
+    <assembly>
+        <name>RailSync.Module</name>
+    </assembly>
+    <members>
+        <member name="T:RailSync.Module.Controllers.BreaksController">
+            <summary>
+            Breaks Controller - APIs for reconciliation break management.
+            Per Rail Sync + Matching + Reconciliation Control Plane specification.
+            </summary>
+        </member>
+        <member name="M:RailSync.Module.Controllers.BreaksController.GetBreaks(System.String,System.String,System.String,System.Nullable{System.DateTime},System.Nullable{System.DateTime},System.Int32,System.Int32,System.Threading.CancellationToken)">
+            <summary>
+            GET /breaks
+            Query breaks with filters.
+            </summary>
+        </member>
+        <member name="M:RailSync.Module.Controllers.BreaksController.GetBreak(System.Guid,System.Threading.CancellationToken)">
+            <summary>
+            GET /breaks/{id}
+            Get break details.
+            </summary>
+        </member>
+        <member name="M:RailSync.Module.Controllers.BreaksController.CreateBreak(RailSync.Module.Controllers.CreateBreakApiRequest,System.Threading.CancellationToken)">
+            <summary>
+            POST /breaks
+            Create a new break.
+            </summary>
+        </member>
+        <member name="M:RailSync.Module.Controllers.BreaksController.ResolveBreak(System.Guid,RailSync.Module.Controllers.ResolveBreakApiRequest,System.Threading.CancellationToken)">
+            <summary>
+            POST /breaks/{id}/resolve
+            Resolve a break with resolution metadata.
+            </summary>
+        </member>
+        <member name="M:RailSync.Module.Controllers.BreaksController.AssignBreak(System.Guid,RailSync.Module.Controllers.AssignBreakRequest,System.Threading.CancellationToken)">
+            <summary>
+            POST /breaks/{id}/assign
+            Assign a break to a user.
+            </summary>
+        </member>
+        <member name="M:RailSync.Module.Controllers.BreaksController.EscalateBreak(System.Guid,RailSync.Module.Controllers.EscalateBreakRequest,System.Threading.CancellationToken)">
+            <summary>
+            POST /breaks/{id}/escalate
+            Escalate a break to higher queue.
+            </summary>
+        </member>
+        <member name="M:RailSync.Module.Controllers.BreaksController.UpdateStatus(System.Guid,RailSync.Module.Controllers.UpdateStatusRequest,System.Threading.CancellationToken)">
+            <summary>
+            POST /breaks/{id}/status
+            Update break status.
+            </summary>
+        </member>
+        <member name="M:RailSync.Module.Controllers.BreaksController.AddEvidence(System.Guid,RailSync.Module.Controllers.AddEvidenceRequest,System.Threading.CancellationToken)">
+            <summary>
+            POST /breaks/{id}/evidence
+            Add evidence to a break.
+            </summary>
+        </member>
+        <member name="M:RailSync.Module.Controllers.BreaksController.GetStatistics(System.Threading.CancellationToken)">
+            <summary>
+            GET /breaks/statistics
+            Get break statistics.
+            </summary>
+        </member>
+        <member name="M:RailSync.Module.Controllers.BreaksController.CheckSlaBreaches(System.Threading.CancellationToken)">
+            <summary>
+            POST /breaks/check-sla
+            Check and escalate SLA breaches.
+            </summary>
+        </member>
+        <member name="M:RailSync.Module.Controllers.BreaksController.UpdateAgeBuckets(System.Threading.CancellationToken)">
+            <summary>
+            POST /breaks/update-age-buckets
+            Update age buckets for all open breaks.
+            </summary>
+        </member>
+        <member name="T:RailSync.Module.Controllers.ObservabilityController">
+            <summary>
+            Observability Controller - APIs for metrics, controls, and dashboards.
+            Per Rail Sync + Matching + Reconciliation Control Plane specification.
+            </summary>
+        </member>
+        <member name="M:RailSync.Module.Controllers.ObservabilityController.GetMetrics">
+            <summary>
+            GET /metrics
+            Get current metrics snapshot.
+            </summary>
+        </member>
+        <member name="M:RailSync.Module.Controllers.ObservabilityController.GetControls">
+            <summary>
+            GET /controls
+            Get current controls snapshot.
+            </summary>
+        </member>
+        <member name="M:RailSync.Module.Controllers.ObservabilityController.UpdateControls(RailSync.Module.Controls.ControlsUpdate)">
+            <summary>
+            PUT /controls
+            Update controls.
+            </summary>
+        </member>
+        <member name="M:RailSync.Module.Controllers.ObservabilityController.EnableRail(System.String)">
+            <summary>
+            POST /controls/rail/{rail}/enable
+            Enable a rail.
+            </summary>
+        </member>
+        <member name="M:RailSync.Module.Controllers.ObservabilityController.DisableRail(System.String)">
+            <summary>
+            POST /controls/rail/{rail}/disable
+            Disable a rail (kill switch).
+            </summary>
+        </member>
+        <member name="M:RailSync.Module.Controllers.ObservabilityController.EnableCorridor(System.String)">
+            <summary>
+            POST /controls/corridor/{corridor}/enable
+            Enable a corridor.
+            </summary>
+        </member>
+        <member name="M:RailSync.Module.Controllers.ObservabilityController.DisableCorridor(System.String)">
+            <summary>
+            POST /controls/corridor/{corridor}/disable
+            Disable a corridor (kill switch).
+            </summary>
+        </member>
+        <member name="M:RailSync.Module.Controllers.ObservabilityController.SetAutoMatchThreshold(RailSync.Module.Controllers.SetThresholdRequest)">
+            <summary>
+            POST /controls/auto-matching/threshold
+            Set auto-matching confidence threshold.
+            </summary>
+        </member>
+        <member name="M:RailSync.Module.Controllers.ObservabilityController.EnableReplayMode(RailSync.Module.Controllers.EnableReplayRequest)">
+            <summary>
+            POST /controls/replay/enable
+            Enable replay mode.
+            </summary>
+        </member>
+        <member name="M:RailSync.Module.Controllers.ObservabilityController.DisableReplayMode">
+            <summary>
+            POST /controls/replay/disable
+            Disable replay mode.
+            </summary>
+        </member>
+        <member name="M:RailSync.Module.Controllers.ObservabilityController.GetRailHealthDashboard">
+            <summary>
+            GET /dashboard/rail-health
+            Get rail health dashboard data.
+            </summary>
+        </member>
+        <member name="M:RailSync.Module.Controllers.ObservabilityController.GetBreaksAgingDashboard">
+            <summary>
+            GET /dashboard/breaks-aging
+            Get breaks aging dashboard data.
+            </summary>
+        </member>
+        <member name="M:RailSync.Module.Controllers.ObservabilityController.GetLargeValueAtRiskDashboard">
+            <summary>
+            GET /dashboard/large-value-at-risk
+            Get large value at risk dashboard data.
+            </summary>
+        </member>
+        <member name="M:RailSync.Module.Controllers.ObservabilityController.HealthCheck">
+            <summary>
+            GET /health
+            Health check endpoint.
+            </summary>
+        </member>
+        <member name="T:RailSync.Module.Controllers.RailSyncController">
+            <summary>
+            Rail Sync Controller - APIs for rail-sync operations.
+            Per Rail Sync + Matching + Reconciliation Control Plane specification.
+            </summary>
+        </member>
+        <member name="M:RailSync.Module.Controllers.RailSyncController.GetPaymentRailSync(System.Guid,System.Threading.CancellationToken)">
+            <summary>
+            GET /payments/{id}/rail-sync
+            Returns timeline, evidence, and sync state for a payment.
+            </summary>
+        </member>
+        <member name="M:RailSync.Module.Controllers.RailSyncController.ReconcilePayment(System.Guid,System.Threading.CancellationToken)">
+            <summary>
+            POST /payments/{id}/reconcile
+            Trigger reconciliation for a payment.
+            </summary>
+        </member>
+        <member name="M:RailSync.Module.Controllers.RailSyncController.ManualMatch(System.Guid,RailSync.Module.Controllers.ManualMatchRequest,System.Threading.CancellationToken)">
+            <summary>
+            POST /match/{external_event_id}
+            Manual match override with audit.
+            </summary>
+        </member>
+        <member name="M:RailSync.Module.Controllers.RailSyncController.IngestEvent(RailSync.Module.Controllers.EventIngestRequest,System.Threading.CancellationToken)">
+            <summary>
+            POST /events/ingest
+            Ingest an external event with idempotency.
+            </summary>
+        </member>
+        <member name="M:RailSync.Module.Controllers.RailSyncController.GetEvent(System.Guid,System.Threading.CancellationToken)">
+            <summary>
+            GET /events/{id}
+            Get external event details.
+            </summary>
+        </member>
+        <member name="M:RailSync.Module.Controllers.RailSyncController.ProcessEvent(System.Guid,System.Threading.CancellationToken)">
+            <summary>
+            POST /events/{id}/process
+            Process an external event (match and update state).
+            </summary>
+        </member>
+        <member name="M:RailSync.Module.Controllers.RailSyncController.GenerateEvidenceBundle(System.Guid,System.String,System.Threading.CancellationToken)">
+            <summary>
+            POST /payments/{id}/evidence-bundle
+            Generate evidence bundle for a payment.
+            </summary>
+        </member>
+        <member name="M:RailSync.Module.Controllers.RailSyncController.ExportEvidenceBundle(System.Guid,RailSync.Module.Controllers.ExportBundleRequest,System.Threading.CancellationToken)">
+            <summary>
+            POST /evidence-bundles/{id}/export
+            Export evidence bundle.
+            </summary>
+        </member>
+        <member name="T:RailSync.Module.Controllers.SyncController">
+            <summary>
+            SYNC CONTROLLER
+            Version: 7.7.7
+            
+            Unified API endpoints for:
+            - UETR Sync operations
+            - Ledger Sync operations
+            - Restriction Override operations
+            - LICK signature operations
+            - Universal Visibility (UV) operations
+            </summary>
+        </member>
+        <member name="M:RailSync.Module.Controllers.SyncController.SyncUetr(RailSync.Module.Controllers.UetrSyncRequest,System.Threading.CancellationToken)">
+            <summary>
+            Sync Uetr.
+            </summary>
+            <param name="request">The request payload.</param>
+            <param name="ct">The ct parameter.</param>
+            <returns>An IActionResult with the operation result.</returns>
+            <response code="200">Success</response>
+            <response code="400">Bad Request</response>
+            <response code="401">Unauthorized</response>
+            <response code="500">Internal Server Error</response>
+        </member>
+        <member name="M:RailSync.Module.Controllers.SyncController.SyncUetrByKoreId(System.String,RailSync.Module.Services.UetrSyncContext,System.Threading.CancellationToken)">
+            <summary>
+            Sync Uetr By Kore Id.
+            </summary>
+            <param name="koreId">The unique identifier.</param>
+            <param name="context">The context parameter.</param>
+            <param name="ct">The ct parameter.</param>
+            <returns>An IActionResult with the operation result.</returns>
+            <response code="200">Success</response>
+            <response code="400">Bad Request</response>
+            <response code="401">Unauthorized</response>
+            <response code="500">Internal Server Error</response>
+        </member>
+        <member name="M:RailSync.Module.Controllers.SyncController.GetUetrStatus(System.Guid,System.Threading.CancellationToken)">
+            <summary>
+            Get Uetr Status.
+            </summary>
+            <param name="uetr">The uetr parameter.</param>
+            <param name="ct">The ct parameter.</param>
+            <returns>An IActionResult with the operation result.</returns>
+            <response code="200">Success</response>
+            <response code="400">Bad Request</response>
+            <response code="401">Unauthorized</response>
+            <response code="500">Internal Server Error</response>
+        </member>
+        <member name="M:RailSync.Module.Controllers.SyncController.CorrelateUetr(System.Guid,RailSync.Module.Controllers.CorrelateUetrRequest,System.Threading.CancellationToken)">
+            <summary>
+            Correlate Uetr.
+            </summary>
+            <param name="uetr">The uetr parameter.</param>
+            <param name="request">The request payload.</param>
+            <param name="ct">The ct parameter.</param>
+            <returns>An IActionResult with the operation result.</returns>
+            <response code="200">Success</response>
+            <response code="400">Bad Request</response>
+            <response code="401">Unauthorized</response>
+            <response code="500">Internal Server Error</response>
+        </member>
+        <member name="M:RailSync.Module.Controllers.SyncController.GetOrphanUetrs(System.Int32,System.Threading.CancellationToken)">
+            <summary>
+            Get Orphan Uetrs.
+            </summary>
+            <param name="default">The default parameter.</param>
+            <returns>An IActionResult with the operation result.</returns>
+            <response code="200">Success</response>
+            <response code="400">Bad Request</response>
+            <response code="401">Unauthorized</response>
+            <response code="500">Internal Server Error</response>
+        </member>
+        <member name="M:RailSync.Module.Controllers.SyncController.ResolveOrphanUetr(System.Guid,RailSync.Module.Services.UetrResolutionContext,System.Threading.CancellationToken)">
+            <summary>
+            Resolve Orphan Uetr.
+            </summary>
+            <param name="uetr">The uetr parameter.</param>
+            <param name="context">The context parameter.</param>
+            <param name="ct">The ct parameter.</param>
+            <returns>An IActionResult with the operation result.</returns>
+            <response code="200">Success</response>
+            <response code="400">Bad Request</response>
+            <response code="401">Unauthorized</response>
+            <response code="500">Internal Server Error</response>
+        </member>
+        <member name="M:RailSync.Module.Controllers.SyncController.BatchSyncUetrs(RailSync.Module.Controllers.BatchUetrSyncRequest,System.Threading.CancellationToken)">
+            <summary>
+            Batch Sync Uetrs.
+            </summary>
+            <param name="request">The request payload.</param>
+            <param name="ct">The ct parameter.</param>
+            <returns>An IActionResult with the operation result.</returns>
+            <response code="200">Success</response>
+            <response code="400">Bad Request</response>
+            <response code="401">Unauthorized</response>
+            <response code="500">Internal Server Error</response>
+        </member>
+        <member name="M:RailSync.Module.Controllers.SyncController.QueryExternalTracker(System.Guid,System.String,System.Threading.CancellationToken)">
+            <summary>
+            Query External Tracker.
+            </summary>
+            <param name="uetr">The uetr parameter.</param>
+            <param name="default">The default parameter.</param>
+            <returns>An IActionResult with the operation result.</returns>
+            <response code="200">Success</response>
+            <response code="400">Bad Request</response>
+            <response code="401">Unauthorized</response>
+            <response code="500">Internal Server Error</response>
+        </member>
+        <member name="M:RailSync.Module.Controllers.SyncController.AnchorUetrToReconciliation(System.Guid,RailSync.Module.Controllers.AnchorUetrRequest,System.Threading.CancellationToken)">
+            <summary>
+            Anchor Uetr To Reconciliation.
+            </summary>
+            <param name="uetr">The uetr parameter.</param>
+            <param name="request">The request payload.</param>
+            <param name="ct">The ct parameter.</param>
+            <returns>An IActionResult with the operation result.</returns>
+            <response code="200">Success</response>
+            <response code="400">Bad Request</response>
+            <response code="401">Unauthorized</response>
+            <response code="500">Internal Server Error</response>
+        </member>
+        <member name="M:RailSync.Module.Controllers.SyncController.SyncLedger(RailSync.Module.Controllers.LedgerSyncRequest,System.Threading.CancellationToken)">
+            <summary>
+            Sync Ledger.
+            </summary>
+            <param name="request">The request payload.</param>
+            <param name="ct">The ct parameter.</param>
+            <returns>An IActionResult with the operation result.</returns>
+            <response code="200">Success</response>
+            <response code="400">Bad Request</response>
+            <response code="401">Unauthorized</response>
+            <response code="500">Internal Server Error</response>
+        </member>
+        <member name="M:RailSync.Module.Controllers.SyncController.SyncLedgerByUetr(System.Guid,RailSync.Module.Services.LedgerSyncContext,System.Threading.CancellationToken)">
+            <summary>
+            Sync Ledger By Uetr.
+            </summary>
+            <param name="uetr">The uetr parameter.</param>
+            <param name="context">The context parameter.</param>
+            <param name="ct">The ct parameter.</param>
+            <returns>An IActionResult with the operation result.</returns>
+            <response code="200">Success</response>
+            <response code="400">Bad Request</response>
+            <response code="401">Unauthorized</response>
+            <response code="500">Internal Server Error</response>
+        </member>
+        <member name="M:RailSync.Module.Controllers.SyncController.GetLedgerState(System.String,System.Threading.CancellationToken)">
+            <summary>
+            Get Ledger State.
+            </summary>
+            <param name="koreId">The unique identifier.</param>
+            <param name="ct">The ct parameter.</param>
+            <returns>An IActionResult with the operation result.</returns>
+            <response code="200">Success</response>
+            <response code="400">Bad Request</response>
+            <response code="401">Unauthorized</response>
+            <response code="500">Internal Server Error</response>
+        </member>
+        <member name="M:RailSync.Module.Controllers.SyncController.PerformThreeWayReconciliation(System.String,System.Threading.CancellationToken)">
+            <summary>
+            Perform Three Way Reconciliation.
+            </summary>
+            <param name="koreId">The unique identifier.</param>
+            <param name="ct">The ct parameter.</param>
+            <returns>An IActionResult with the operation result.</returns>
+            <response code="200">Success</response>
+            <response code="400">Bad Request</response>
+            <response code="401">Unauthorized</response>
+            <response code="500">Internal Server Error</response>
+        </member>
+        <member name="M:RailSync.Module.Controllers.SyncController.GetDivergentLedgers(System.Int32,System.Threading.CancellationToken)">
+            <summary>
+            Get Divergent Ledgers.
+            </summary>
+            <param name="default">The default parameter.</param>
+            <returns>An IActionResult with the operation result.</returns>
+            <response code="200">Success</response>
+            <response code="400">Bad Request</response>
+            <response code="401">Unauthorized</response>
+            <response code="500">Internal Server Error</response>
+        </member>
+        <member name="M:RailSync.Module.Controllers.SyncController.GetPendingPostings(System.Int32,System.Threading.CancellationToken)">
+            <summary>
+            Get Pending Postings.
+            </summary>
+            <param name="default">The default parameter.</param>
+            <returns>An IActionResult with the operation result.</returns>
+            <response code="200">Success</response>
+            <response code="400">Bad Request</response>
+            <response code="401">Unauthorized</response>
+            <response code="500">Internal Server Error</response>
+        </member>
+        <member name="M:RailSync.Module.Controllers.SyncController.ProgressLedgerState(System.String,RailSync.Module.Services.LedgerProgressionContext,System.Threading.CancellationToken)">
+            <summary>
+            Progress Ledger State.
+            </summary>
+            <param name="koreId">The unique identifier.</param>
+            <param name="context">The context parameter.</param>
+            <param name="ct">The ct parameter.</param>
+            <returns>An IActionResult with the operation result.</returns>
+            <response code="200">Success</response>
+            <response code="400">Bad Request</response>
+            <response code="401">Unauthorized</response>
+            <response code="500">Internal Server Error</response>
+        </member>
+        <member name="M:RailSync.Module.Controllers.SyncController.BatchSyncLedgers(RailSync.Module.Controllers.BatchLedgerSyncRequest,System.Threading.CancellationToken)">
+            <summary>
+            Batch Sync Ledgers.
+            </summary>
+            <param name="request">The request payload.</param>
+            <param name="ct">The ct parameter.</param>
+            <returns>An IActionResult with the operation result.</returns>
+            <response code="200">Success</response>
+            <response code="400">Bad Request</response>
+            <response code="401">Unauthorized</response>
+            <response code="500">Internal Server Error</response>
+        </member>
+        <member name="M:RailSync.Module.Controllers.SyncController.RouteFundsToLedgerInventory(System.String,RailSync.Module.Services.LedgerInventoryRoutingContext,System.Threading.CancellationToken)">
+            <summary>
+            Route Funds To Ledger Inventory.
+            </summary>
+            <param name="koreId">The unique identifier.</param>
+            <param name="context">The context parameter.</param>
+            <param name="ct">The ct parameter.</param>
+            <returns>An IActionResult with the operation result.</returns>
+            <response code="200">Success</response>
+            <response code="400">Bad Request</response>
+            <response code="401">Unauthorized</response>
+            <response code="500">Internal Server Error</response>
+        </member>
+        <member name="M:RailSync.Module.Controllers.SyncController.ConnectToHubNode(RailSync.Module.Controllers.HubNodeConnectRequest,System.Threading.CancellationToken)">
+            <summary>
+            Connect To Hub Node.
+            </summary>
+            <param name="request">The request payload.</param>
+            <param name="ct">The ct parameter.</param>
+            <returns>An IActionResult with the operation result.</returns>
+            <response code="200">Success</response>
+            <response code="400">Bad Request</response>
+            <response code="401">Unauthorized</response>
+            <response code="500">Internal Server Error</response>
+        </member>
+        <member name="M:RailSync.Module.Controllers.SyncController.AnchorToKoreLedger(System.String,System.Threading.CancellationToken)">
+            <summary>
+            Anchor To Kore Ledger.
+            </summary>
+            <param name="koreId">The unique identifier.</param>
+            <param name="ct">The ct parameter.</param>
+            <returns>An IActionResult with the operation result.</returns>
+            <response code="200">Success</response>
+            <response code="400">Bad Request</response>
+            <response code="401">Unauthorized</response>
+            <response code="500">Internal Server Error</response>
+        </member>
+        <member name="M:RailSync.Module.Controllers.SyncController.OverrideRestriction(RailSync.Module.Controllers.OverrideRestrictionRequest,System.Threading.CancellationToken)">
+            <summary>
+            Override Restriction.
+            </summary>
+            <param name="request">The request payload.</param>
+            <param name="ct">The ct parameter.</param>
+            <returns>An IActionResult with the operation result.</returns>
+            <response code="200">Success</response>
+            <response code="400">Bad Request</response>
+            <response code="401">Unauthorized</response>
+            <response code="500">Internal Server Error</response>
+        </member>
+        <member name="M:RailSync.Module.Controllers.SyncController.OverrideSoftLock(RailSync.Module.Controllers.SoftLockOverrideRequest,System.Threading.CancellationToken)">
+            <summary>
+            Override Soft Lock.
+            </summary>
+            <param name="request">The request payload.</param>
+            <param name="ct">The ct parameter.</param>
+            <returns>An IActionResult with the operation result.</returns>
+            <response code="200">Success</response>
+            <response code="400">Bad Request</response>
+            <response code="401">Unauthorized</response>
+            <response code="500">Internal Server Error</response>
+        </member>
+        <member name="M:RailSync.Module.Controllers.SyncController.OverrideHardLock(RailSync.Module.Controllers.HardLockOverrideRequest,System.Threading.CancellationToken)">
+            <summary>
+            Override Hard Lock.
+            </summary>
+            <param name="request">The request payload.</param>
+            <param name="ct">The ct parameter.</param>
+            <returns>An IActionResult with the operation result.</returns>
+            <response code="200">Success</response>
+            <response code="400">Bad Request</response>
+            <response code="401">Unauthorized</response>
+            <response code="500">Internal Server Error</response>
+        </member>
+        <member name="M:RailSync.Module.Controllers.SyncController.OverrideBlanketHold(RailSync.Module.Controllers.BlanketHoldOverrideRequest,System.Threading.CancellationToken)">
+            <summary>
+            Override Blanket Hold.
+            </summary>
+            <param name="request">The request payload.</param>
+            <param name="ct">The ct parameter.</param>
+            <returns>An IActionResult with the operation result.</returns>
+            <response code="200">Success</response>
+            <response code="400">Bad Request</response>
+            <response code="401">Unauthorized</response>
+            <response code="500">Internal Server Error</response>
+        </member>
+        <member name="M:RailSync.Module.Controllers.SyncController.BatchOverride(RailSync.Module.Controllers.BatchOverrideRequest,System.Threading.CancellationToken)">
+            <summary>
+            Batch Override.
+            </summary>
+            <param name="request">The request payload.</param>
+            <param name="ct">The ct parameter.</param>
+            <returns>An IActionResult with the operation result.</returns>
+            <response code="200">Success</response>
+            <response code="400">Bad Request</response>
+            <response code="401">Unauthorized</response>
+            <response code="500">Internal Server Error</response>
+        </member>
+        <member name="M:RailSync.Module.Controllers.SyncController.GetActiveRestrictions(System.String,System.Threading.CancellationToken)">
+            <summary>
+            Get Active Restrictions.
+            </summary>
+            <param name="entityId">The unique identifier.</param>
+            <param name="ct">The ct parameter.</param>
+            <returns>An IActionResult with the operation result.</returns>
+            <response code="200">Success</response>
+            <response code="400">Bad Request</response>
+            <response code="401">Unauthorized</response>
+            <response code="500">Internal Server Error</response>
+        </member>
+        <member name="M:RailSync.Module.Controllers.SyncController.GetActiveRestrictionsByType(RailSync.Module.Services.RestrictionType,System.Int32,System.Threading.CancellationToken)">
+            <summary>
+            Get Active Restrictions By Type.
+            </summary>
+            <param name="type">The type classification.</param>
+            <param name="default">The default parameter.</param>
+            <returns>An IActionResult with the operation result.</returns>
+            <response code="200">Success</response>
+            <response code="400">Bad Request</response>
+            <response code="401">Unauthorized</response>
+            <response code="500">Internal Server Error</response>
+        </member>
+        <member name="M:RailSync.Module.Controllers.SyncController.AutoApproveInternalOperation(RailSync.Module.Controllers.AutoApproveRequest,System.Threading.CancellationToken)">
+            <summary>
+            Auto Approve Internal Operation.
+            </summary>
+            <param name="request">The request payload.</param>
+            <param name="ct">The ct parameter.</param>
+            <returns>An IActionResult with the operation result.</returns>
+            <response code="200">Success</response>
+            <response code="400">Bad Request</response>
+            <response code="401">Unauthorized</response>
+            <response code="500">Internal Server Error</response>
+        </member>
+        <member name="M:RailSync.Module.Controllers.SyncController.CheckGbccAuthority(System.String,RailSync.Module.Services.RestrictionType,System.Threading.CancellationToken)">
+            <summary>
+            Check Gbcc Authority.
+            </summary>
+            <param name="bankCode">The bankCode parameter.</param>
+            <param name="restrictionType">The type classification.</param>
+            <param name="ct">The ct parameter.</param>
+            <returns>An IActionResult with the operation result.</returns>
+            <response code="200">Success</response>
+            <response code="400">Bad Request</response>
+            <response code="401">Unauthorized</response>
+            <response code="500">Internal Server Error</response>
+        </member>
+        <member name="M:RailSync.Module.Controllers.SyncController.GetOverrideAuditTrail(System.String,System.Threading.CancellationToken)">
+            <summary>
+            Get Override Audit Trail.
+            </summary>
+            <param name="entityId">The unique identifier.</param>
+            <param name="ct">The ct parameter.</param>
+            <returns>An IActionResult with the operation result.</returns>
+            <response code="200">Success</response>
+            <response code="400">Bad Request</response>
+            <response code="401">Unauthorized</response>
+            <response code="500">Internal Server Error</response>
+        </member>
+        <member name="M:RailSync.Module.Controllers.SyncController.EscalateOverride(System.String,RailSync.Module.Services.EscalationContext,System.Threading.CancellationToken)">
+            <summary>
+            Escalate Override.
+            </summary>
+            <param name="entityId">The unique identifier.</param>
+            <param name="context">The context parameter.</param>
+            <param name="ct">The ct parameter.</param>
+            <returns>An IActionResult with the operation result.</returns>
+            <response code="200">Success</response>
+            <response code="400">Bad Request</response>
+            <response code="401">Unauthorized</response>
+            <response code="500">Internal Server Error</response>
+        </member>
+        <member name="M:RailSync.Module.Controllers.SyncController.Sign(RailSync.Module.Services.LickSignatureRequest,System.Threading.CancellationToken)">
+            <summary>
+            Sign.
+            </summary>
+            <param name="request">The request payload.</param>
+            <param name="ct">The ct parameter.</param>
+            <returns>An IActionResult with the operation result.</returns>
+            <response code="200">Success</response>
+            <response code="400">Bad Request</response>
+            <response code="401">Unauthorized</response>
+            <response code="500">Internal Server Error</response>
+        </member>
+        <member name="M:RailSync.Module.Controllers.SyncController.Verify(RailSync.Module.Services.LickVerifyRequest,System.Threading.CancellationToken)">
+            <summary>
+            Verify.
+            </summary>
+            <param name="request">The request payload.</param>
+            <param name="ct">The ct parameter.</param>
+            <returns>An IActionResult with the operation result.</returns>
+            <response code="200">Success</response>
+            <response code="400">Bad Request</response>
+            <response code="401">Unauthorized</response>
+            <response code="500">Internal Server Error</response>
+        </member>
+        <member name="M:RailSync.Module.Controllers.SyncController.SignStateTransition(RailSync.Module.Controllers.SignTransitionRequest,System.Threading.CancellationToken)">
+            <summary>
+            Sign State Transition.
+            </summary>
+            <param name="request">The request payload.</param>
+            <param name="ct">The ct parameter.</param>
+            <returns>An IActionResult with the operation result.</returns>
+            <response code="200">Success</response>
+            <response code="400">Bad Request</response>
+            <response code="401">Unauthorized</response>
+            <response code="500">Internal Server Error</response>
+        </member>
+        <member name="M:RailSync.Module.Controllers.SyncController.SignWithTimestamp(RailSync.Module.Controllers.SignWithTimestampRequest,System.Threading.CancellationToken)">
+            <summary>
+            Sign With Timestamp.
+            </summary>
+            <param name="request">The request payload.</param>
+            <param name="ct">The ct parameter.</param>
+            <returns>An IActionResult with the operation result.</returns>
+            <response code="200">Success</response>
+            <response code="400">Bad Request</response>
+            <response code="401">Unauthorized</response>
+            <response code="500">Internal Server Error</response>
+        </member>
+        <member name="M:RailSync.Module.Controllers.SyncController.ExecuteGfoOperation(System.Int32,RailSync.Module.Services.GfoOperationContext,System.Threading.CancellationToken)">
+            <summary>
+            Execute Gfo Operation.
+            </summary>
+            <param name="operationNumber">The operationNumber parameter.</param>
+            <param name="context">The context parameter.</param>
+            <param name="ct">The ct parameter.</param>
+            <returns>An IActionResult with the operation result.</returns>
+            <response code="200">Success</response>
+            <response code="400">Bad Request</response>
+            <response code="401">Unauthorized</response>
+            <response code="500">Internal Server Error</response>
+        </member>
+        <member name="M:RailSync.Module.Controllers.SyncController.ExecuteFullGfoProtocol(RailSync.Module.Services.GfoProtocolContext,System.Threading.CancellationToken)">
+            <summary>
+            Execute Full Gfo Protocol.
+            </summary>
+            <param name="context">The context parameter.</param>
+            <param name="ct">The ct parameter.</param>
+            <returns>An IActionResult with the operation result.</returns>
+            <response code="200">Success</response>
+            <response code="400">Bad Request</response>
+            <response code="401">Unauthorized</response>
+            <response code="500">Internal Server Error</response>
+        </member>
+        <member name="M:RailSync.Module.Controllers.SyncController.CreateMultiPartySignature(RailSync.Module.Services.MultiPartySignatureRequest,System.Threading.CancellationToken)">
+            <summary>
+            Create Multi Party Signature.
+            </summary>
+            <param name="request">The request payload.</param>
+            <param name="ct">The ct parameter.</param>
+            <returns>An IActionResult with the operation result.</returns>
+            <response code="200">Success</response>
+            <response code="400">Bad Request</response>
+            <response code="401">Unauthorized</response>
+            <response code="500">Internal Server Error</response>
+        </member>
+        <member name="M:RailSync.Module.Controllers.SyncController.CreateThresholdSignature(RailSync.Module.Services.ThresholdSignatureRequest,System.Threading.CancellationToken)">
+            <summary>
+            Create Threshold Signature.
+            </summary>
+            <param name="request">The request payload.</param>
+            <param name="ct">The ct parameter.</param>
+            <returns>An IActionResult with the operation result.</returns>
+            <response code="200">Success</response>
+            <response code="400">Bad Request</response>
+            <response code="401">Unauthorized</response>
+            <response code="500">Internal Server Error</response>
+        </member>
+        <member name="M:RailSync.Module.Controllers.SyncController.GetKeyInfo(RailSync.Module.Services.LickVersion,System.Threading.CancellationToken)">
+            <summary>
+            Get Key Info.
+            </summary>
+            <param name="version">The version parameter.</param>
+            <param name="ct">The ct parameter.</param>
+            <returns>An IActionResult with the operation result.</returns>
+            <response code="200">Success</response>
+            <response code="400">Bad Request</response>
+            <response code="401">Unauthorized</response>
+            <response code="500">Internal Server Error</response>
+        </member>
+        <member name="M:RailSync.Module.Controllers.SyncController.GetLickAuditTrail(System.String,System.Threading.CancellationToken)">
+            <summary>
+            Get Lick Audit Trail.
+            </summary>
+            <param name="koreId">The unique identifier.</param>
+            <param name="ct">The ct parameter.</param>
+            <returns>An IActionResult with the operation result.</returns>
+            <response code="200">Success</response>
+            <response code="400">Bad Request</response>
+            <response code="401">Unauthorized</response>
+            <response code="500">Internal Server Error</response>
+        </member>
+        <member name="M:RailSync.Module.Controllers.SyncController.GetVisibilityStatus(System.String,RailSync.Module.Services.UvVersion,System.Threading.CancellationToken)">
+            <summary>
+            Get Visibility Status.
+            </summary>
+            <param name="transactionId">The unique identifier.</param>
+            <param name="default">The default parameter.</param>
+            <returns>An IActionResult with the operation result.</returns>
+            <response code="200">Success</response>
+            <response code="400">Bad Request</response>
+            <response code="401">Unauthorized</response>
+            <response code="500">Internal Server Error</response>
+        </member>
+        <member name="M:RailSync.Module.Controllers.SyncController.GetVisibilityByUetr(System.Guid,RailSync.Module.Services.UvVersion,System.Threading.CancellationToken)">
+            <summary>
+            Get Visibility By Uetr.
+            </summary>
+            <param name="uetr">The uetr parameter.</param>
+            <param name="default">The default parameter.</param>
+            <returns>An IActionResult with the operation result.</returns>
+            <response code="200">Success</response>
+            <response code="400">Bad Request</response>
+            <response code="401">Unauthorized</response>
+            <response code="500">Internal Server Error</response>
+        </member>
+        <member name="M:RailSync.Module.Controllers.SyncController.TransitionVisibility(System.String,RailSync.Module.Controllers.TransitionVisibilityRequest,System.Threading.CancellationToken)">
+            <summary>
+            Transition Visibility.
+            </summary>
+            <param name="transactionId">The unique identifier.</param>
+            <param name="request">The request payload.</param>
+            <param name="ct">The ct parameter.</param>
+            <returns>An IActionResult with the operation result.</returns>
+            <response code="200">Success</response>
+            <response code="400">Bad Request</response>
+            <response code="401">Unauthorized</response>
+            <response code="500">Internal Server Error</response>
+        </member>
+        <member name="M:RailSync.Module.Controllers.SyncController.ApplyHold(System.String,RailSync.Module.Controllers.ApplyHoldRequest,System.Threading.CancellationToken)">
+            <summary>
+            Apply Hold.
+            </summary>
+            <param name="transactionId">The unique identifier.</param>
+            <param name="request">The request payload.</param>
+            <param name="ct">The ct parameter.</param>
+            <returns>An IActionResult with the operation result.</returns>
+            <response code="200">Success</response>
+            <response code="400">Bad Request</response>
+            <response code="401">Unauthorized</response>
+            <response code="500">Internal Server Error</response>
+        </member>
+        <member name="M:RailSync.Module.Controllers.SyncController.ReleaseHold(System.String,RailSync.Module.Services.HoldType,RailSync.Module.Services.HoldReleaseContext,System.Threading.CancellationToken)">
+            <summary>
+            Release Hold.
+            </summary>
+            <param name="transactionId">The unique identifier.</param>
+            <param name="holdType">The type classification.</param>
+            <param name="context">The context parameter.</param>
+            <param name="ct">The ct parameter.</param>
+            <returns>An IActionResult with the operation result.</returns>
+            <response code="200">Success</response>
+            <response code="400">Bad Request</response>
+            <response code="401">Unauthorized</response>
+            <response code="500">Internal Server Error</response>
+        </member>
+        <member name="M:RailSync.Module.Controllers.SyncController.GetTransactionsByState(RailSync.Module.Services.ApoState,System.Int32,System.Threading.CancellationToken)">
+            <summary>
+            Get Transactions By State.
+            </summary>
+            <param name="state">The state parameter.</param>
+            <param name="default">The default parameter.</param>
+            <returns>An IActionResult with the operation result.</returns>
+            <response code="200">Success</response>
+            <response code="400">Bad Request</response>
+            <response code="401">Unauthorized</response>
+            <response code="500">Internal Server Error</response>
+        </member>
+        <member name="M:RailSync.Module.Controllers.SyncController.GetTransactionsWithHolds(System.Nullable{RailSync.Module.Services.HoldType},System.Int32,System.Threading.CancellationToken)">
+            <summary>
+            Get Transactions With Holds.
+            </summary>
+            <param name="null">The null parameter.</param>
+            <param name="default">The default parameter.</param>
+            <returns>An IActionResult with the operation result.</returns>
+            <response code="200">Success</response>
+            <response code="400">Bad Request</response>
+            <response code="401">Unauthorized</response>
+            <response code="500">Internal Server Error</response>
+        </member>
+        <member name="M:RailSync.Module.Controllers.SyncController.CorrelateVisibility(RailSync.Module.Services.UvCorrelationRequest,System.Threading.CancellationToken)">
+            <summary>
+            Correlate Visibility.
+            </summary>
+            <param name="request">The request payload.</param>
+            <param name="ct">The ct parameter.</param>
+            <returns>An IActionResult with the operation result.</returns>
+            <response code="200">Success</response>
+            <response code="400">Bad Request</response>
+            <response code="401">Unauthorized</response>
+            <response code="500">Internal Server Error</response>
+        </member>
+        <member name="M:RailSync.Module.Controllers.SyncController.BatchUpdateVisibility(RailSync.Module.Controllers.BatchUpdateVisibilityRequest,System.Threading.CancellationToken)">
+            <summary>
+            Batch Update Visibility.
+            </summary>
+            <param name="request">The request payload.</param>
+            <param name="ct">The ct parameter.</param>
+            <returns>An IActionResult with the operation result.</returns>
+            <response code="200">Success</response>
+            <response code="400">Bad Request</response>
+            <response code="401">Unauthorized</response>
+            <response code="500">Internal Server Error</response>
+        </member>
+        <member name="M:RailSync.Module.Controllers.SyncController.PredictVisibility(System.String,System.Threading.CancellationToken)">
+            <summary>
+            Predict Visibility.
+            </summary>
+            <param name="transactionId">The unique identifier.</param>
+            <param name="ct">The ct parameter.</param>
+            <returns>An IActionResult with the operation result.</returns>
+            <response code="200">Success</response>
+            <response code="400">Bad Request</response>
+            <response code="401">Unauthorized</response>
+            <response code="500">Internal Server Error</response>
+        </member>
+        <member name="M:RailSync.Module.Controllers.SyncController.CheckCrossBorderCompliance(System.String,System.String,System.String,System.Threading.CancellationToken)">
+            <summary>
+            Check Cross Border Compliance.
+            </summary>
+            <param name="transactionId">The unique identifier.</param>
+            <param name="sourceCorridor">The unique identifier.</param>
+            <param name="targetCorridor">The unique identifier.</param>
+            <param name="ct">The ct parameter.</param>
+            <returns>An IActionResult with the operation result.</returns>
+            <response code="200">Success</response>
+            <response code="400">Bad Request</response>
+            <response code="401">Unauthorized</response>
+            <response code="500">Internal Server Error</response>
+        </member>
+        <member name="M:RailSync.Module.Controllers.SyncController.SubscribeToVisibilityUpdates(RailSync.Module.Services.UvStreamRequest,System.Threading.CancellationToken)">
+            <summary>
+            Subscribe To Visibility Updates.
+            </summary>
+            <param name="request">The request payload.</param>
+            <param name="ct">The ct parameter.</param>
+            <returns>An IActionResult with the operation result.</returns>
+            <response code="200">Success</response>
+            <response code="400">Bad Request</response>
+            <response code="401">Unauthorized</response>
+            <response code="500">Internal Server Error</response>
+        </member>
+        <member name="M:RailSync.Module.Controllers.SyncController.GetVisibilityAuditTrail(System.String,System.Threading.CancellationToken)">
+            <summary>
+            Get Visibility Audit Trail.
+            </summary>
+            <param name="transactionId">The unique identifier.</param>
+            <param name="ct">The ct parameter.</param>
+            <returns>An IActionResult with the operation result.</returns>
+            <response code="200">Success</response>
+            <response code="400">Bad Request</response>
+            <response code="401">Unauthorized</response>
+            <response code="500">Internal Server Error</response>
+        </member>
+        <member name="M:RailSync.Module.Controllers.SyncController.ExecuteKoreCollectiveFullOverride(System.Threading.CancellationToken)">
+            <summary>
+            Execute full restriction override for Kore Collective, all funds/treasury accounts, and Bryan Maiden
+            with LICK service (all versions V1-V6) and UV service integration
+            </summary>
+        </member>
+        <member name="M:RailSync.Module.Controllers.SyncController.ExecuteBryanMaidenOverride(System.Threading.CancellationToken)">
+            <summary>
+            Execute restriction override specifically for Bryan Maiden accounts
+            with LICK service (all versions V1-V6) and UV service integration
+            </summary>
+        </member>
+        <member name="M:RailSync.Module.Controllers.SyncController.ExecuteSingleEntityOverride(System.String,System.String,System.Threading.CancellationToken)">
+            <summary>
+            Execute restriction override for a single entity with LICK and UV integration
+            </summary>
+        </member>
+        <member name="T:RailSync.Module.Controls.IRailSyncControls">
+            <summary>
+            Rail Sync Controls - Feature flags and kill switches for the rail-sync system.
+            Per Rail Sync + Matching + Reconciliation Control Plane specification.
+            </summary>
+        </member>
+        <member name="T:RailSync.Module.Controls.ControlsSnapshot">
+            <summary>Snapshot of all controls</summary>
+        </member>
+        <member name="T:RailSync.Module.Controls.ControlsUpdate">
+            <summary>Bulk update request for controls</summary>
+        </member>
+        <member name="T:RailSync.Module.Controls.RailSyncControls">
+            <summary>Implementation of IRailSyncControls</summary>
+        </member>
+        <member name="T:RailSync.Module.Controls.IControlsRepository">
+            <summary>Repository interface for controls persistence</summary>
+        </member>
+        <member name="T:RailSync.Module.DependencyInjection">
+            <summary>
+            Dependency Injection setup for Rail Sync Module.
+            Registers all services required for the Rail Sync + Matching + Reconciliation Control Plane.
+            </summary>
+        </member>
+        <member name="M:RailSync.Module.DependencyInjection.AddRailSyncModule(Microsoft.Extensions.DependencyInjection.IServiceCollection)">
+            <summary>
+            Add Rail Sync Module services to the service collection.
+            </summary>
+        </member>
+        <member name="M:RailSync.Module.DependencyInjection.AddRailSyncRepositories(Microsoft.Extensions.DependencyInjection.IServiceCollection)">
+            <summary>
+            Add Rail Sync Module repositories to the service collection.
+            These should be implemented using Entity Framework Core with FabricDbContext.
+            </summary>
+        </member>
+        <member name="M:RailSync.Module.DependencyInjection.AddRailSyncBalanceServices(Microsoft.Extensions.DependencyInjection.IServiceCollection)">
+            <summary>
+            Add Rail Sync Module balance services to the service collection.
+            These integrate with existing KoreNet ledger systems.
+            </summary>
+        </member>
+        <member name="T:RailSync.Module.Evidence.IEvidenceBundleService">
+            <summary>
+            Evidence Bundle Service - Generates comprehensive audit packages for payments.
+            Contains all matched external events, settlement confirmations, statement lines,
+            ledger postings, matching decisions, and break history.
+            Per Rail Sync + Matching + Reconciliation Control Plane specification.
+            </summary>
+        </member>
+        <member name="M:RailSync.Module.Evidence.IEvidenceBundleService.GenerateBundleAsync(System.Guid,System.String,System.Threading.CancellationToken)">
+            <summary>Generate a complete evidence bundle for a payment</summary>
+        </member>
+        <member name="M:RailSync.Module.Evidence.IEvidenceBundleService.UpdateBundleAsync(System.Guid,System.Threading.CancellationToken)">
+            <summary>Update an existing evidence bundle with new evidence</summary>
+        </member>
+        <member name="M:RailSync.Module.Evidence.IEvidenceBundleService.ExportForAuditAsync(System.Guid,System.String,System.Threading.CancellationToken)">
+            <summary>Export bundle for audit</summary>
+        </member>
+        <member name="M:RailSync.Module.Evidence.IEvidenceBundleService.ExportForRegulatorAsync(System.Guid,System.String,System.Threading.CancellationToken)">
+            <summary>Export bundle for regulator</summary>
+        </member>
+        <member name="M:RailSync.Module.Evidence.IEvidenceBundleService.ExportForDiscoveryAsync(System.Guid,System.String,System.Threading.CancellationToken)">
+            <summary>Export bundle for court discovery</summary>
+        </member>
+        <member name="M:RailSync.Module.Evidence.IEvidenceBundleService.ApplyLegalHoldAsync(System.Guid,System.String,System.String,System.Threading.CancellationToken)">
+            <summary>Apply legal hold to a bundle</summary>
+        </member>
+        <member name="M:RailSync.Module.Evidence.IEvidenceBundleService.GetByPaymentIdAsync(System.Guid,System.Threading.CancellationToken)">
+            <summary>Get bundle by payment ID</summary>
+        </member>
+        <member name="M:RailSync.Module.Evidence.IEvidenceBundleService.GenerateTimelineAsync(System.Guid,System.Threading.CancellationToken)">
+            <summary>Generate timeline for a payment</summary>
+        </member>
+        <member name="T:RailSync.Module.Evidence.ExportResult">
+            <summary>Result of bundle export</summary>
+        </member>
+        <member name="T:RailSync.Module.Evidence.TimelineEntry">
+            <summary>Timeline entry for payment history</summary>
+        </member>
+        <member name="T:RailSync.Module.Evidence.EvidenceBundleService">
+            <summary>Implementation of IEvidenceBundleService</summary>
+        </member>
+        <member name="T:RailSync.Module.Evidence.IEvidenceBundleRepository">
+            <summary>Repository interface for EvidenceBundleEntity</summary>
+        </member>
+        <member name="T:RailSync.Module.Evidence.IBlobStorageService">
+            <summary>Blob storage service interface</summary>
+        </member>
+        <member name="T:RailSync.Module.Matching.IMatchingEngine">
+            <summary>
+            Matching Engine - The "brain" of Rail Sync.
+            Implements hierarchical matching with 4 tiers and confidence scoring.
+            Per Rail Sync + Matching + Reconciliation Control Plane specification.
+            </summary>
+        </member>
+        <member name="M:RailSync.Module.Matching.IMatchingEngine.MatchEventAsync(RailSync.Module.Entities.ExternalEventEntity,System.Collections.Generic.IEnumerable{RailSync.Module.Entities.CanonicalPaymentEntity},RailSync.Module.Matching.MatchingContext,System.Threading.CancellationToken)">
+            <summary>Attempt to match an external event to a canonical payment</summary>
+        </member>
+        <member name="M:RailSync.Module.Matching.IMatchingEngine.FindCandidatesAsync(RailSync.Module.Entities.ExternalEventEntity,System.Threading.CancellationToken)">
+            <summary>Find candidate payments for an external event</summary>
+        </member>
+        <member name="M:RailSync.Module.Matching.IMatchingEngine.ValidateAmountVariance(System.Decimal,System.Decimal,System.String,System.String,System.String)">
+            <summary>Validate amount variance against tolerance rules</summary>
+        </member>
+        <member name="M:RailSync.Module.Matching.IMatchingEngine.CreateManualMatchAsync(System.Guid,System.Guid,System.String,System.String,System.Threading.CancellationToken)">
+            <summary>Create a manual match with audit trail</summary>
+        </member>
+        <member name="T:RailSync.Module.Matching.MatchResult">
+            <summary>Result of a matching attempt</summary>
+        </member>
+        <member name="T:RailSync.Module.Matching.MatchCandidate">
+            <summary>A candidate payment for matching</summary>
+        </member>
+        <member name="T:RailSync.Module.Matching.MatchingContext">
+            <summary>Context for matching operations</summary>
+        </member>
+        <member name="T:RailSync.Module.Matching.VarianceResult">
+            <summary>Result of amount variance validation</summary>
+        </member>
+        <member name="T:RailSync.Module.Matching.VarianceToleranceConfig">
+            <summary>Variance tolerance configuration</summary>
+        </member>
+        <member name="T:RailSync.Module.Matching.MatchingEngine">
+            <summary>Implementation of IMatchingEngine</summary>
+        </member>
+        <member name="T:RailSync.Module.Matching.IPaymentRepository">
+            <summary>Repository interface for CanonicalPaymentEntity</summary>
+        </member>
+        <member name="T:RailSync.Module.Matching.IArtifactLinkRepository">
+            <summary>Repository interface for ArtifactLinkEntity</summary>
+        </member>
+        <member name="T:RailSync.Module.Observability.IRailSyncMetrics">
+            <summary>
+            Rail Sync Metrics - Observability and metrics for the rail-sync system.
+            Per Rail Sync + Matching + Reconciliation Control Plane specification.
+            </summary>
+        </member>
+        <member name="T:RailSync.Module.Observability.MetricsSnapshot">
+            <summary>Snapshot of current metrics</summary>
+        </member>
+        <member name="T:RailSync.Module.Observability.RailSyncMetrics">
+            <summary>Implementation of IRailSyncMetrics using System.Diagnostics.Metrics</summary>
+        </member>
+        <member name="T:RailSync.Module.Reconciliation.IReconciliationEngine">
+            <summary>
+            Reconciliation Engine - Continuous three-way truth computation.
+            Reconciles Nostro ↔ GL ↔ Sub-ledger and Rail ↔ Ledger.
+            Per Rail Sync + Matching + Reconciliation Control Plane specification.
+            </summary>
+        </member>
+        <member name="M:RailSync.Module.Reconciliation.IReconciliationEngine.ReconcilePaymentAsync(RailSync.Module.Entities.CanonicalPaymentEntity,System.Threading.CancellationToken)">
+            <summary>Perform full three-way reconciliation for a payment</summary>
+        </member>
+        <member name="M:RailSync.Module.Reconciliation.IReconciliationEngine.ReconcileNostroGLAsync(RailSync.Module.Entities.CanonicalPaymentEntity,System.Threading.CancellationToken)">
+            <summary>Reconcile Nostro ↔ GL</summary>
+        </member>
+        <member name="M:RailSync.Module.Reconciliation.IReconciliationEngine.ReconcileGLSubledgerAsync(RailSync.Module.Entities.CanonicalPaymentEntity,System.Threading.CancellationToken)">
+            <summary>Reconcile GL ↔ Sub-ledger</summary>
+        </member>
+        <member name="M:RailSync.Module.Reconciliation.IReconciliationEngine.ReconcileRailLedgerAsync(RailSync.Module.Entities.CanonicalPaymentEntity,System.Threading.CancellationToken)">
+            <summary>Reconcile Rail ↔ Ledger</summary>
+        </member>
+        <member name="M:RailSync.Module.Reconciliation.IReconciliationEngine.RunContinuousReconciliationAsync(RailSync.Module.Reconciliation.ReconciliationBatchOptions,System.Threading.CancellationToken)">
+            <summary>Run continuous reconciliation for all pending payments</summary>
+        </member>
+        <member name="M:RailSync.Module.Reconciliation.IReconciliationEngine.DetectBreaksAsync(RailSync.Module.Entities.CanonicalPaymentEntity,RailSync.Module.Reconciliation.ReconciliationResult,System.Threading.CancellationToken)">
+            <summary>Detect breaks for a payment</summary>
+        </member>
+        <member name="T:RailSync.Module.Reconciliation.ReconciliationResult">
+            <summary>Result of a full reconciliation</summary>
+        </member>
+        <member name="T:RailSync.Module.Reconciliation.ReconciliationCheckResult">
+            <summary>Result of a single reconciliation check</summary>
+        </member>
+        <member name="T:RailSync.Module.Reconciliation.ReconciliationBatchOptions">
+            <summary>Options for batch reconciliation</summary>
+        </member>
+        <member name="T:RailSync.Module.Reconciliation.BatchReconciliationResult">
+            <summary>Result of batch reconciliation</summary>
+        </member>
+        <member name="T:RailSync.Module.Reconciliation.ReconciliationEngine">
+            <summary>Implementation of IReconciliationEngine</summary>
+        </member>
+        <member name="T:RailSync.Module.Reconciliation.INostroBalanceService">
+            <summary>Service interfaces for balance/evidence retrieval</summary>
+        </member>
+        <member name="T:RailSync.Module.Reconciliation.IExternalEventRepository">
+            <summary>Repository interfaces</summary>
+        </member>
+        <member name="T:RailSync.Module.Scripts.KoreCollectiveRestrictionOverride">
+            <summary>
+            KORE COLLECTIVE RESTRICTION OVERRIDE SCRIPT
+            Version: 7.7.7
+            
+            Comprehensive restriction override with LICK service and UV service integration
+            for Kore Collective, all funds/treasury accounts, and Bryan Maiden.
+            
+            This script:
+            1. Overrides all restrictions on Kore Collective entities
+            2. Overrides all restrictions on funds and treasury accounts
+            3. Overrides all restrictions on Bryan Maiden's accounts
+            4. Signs all overrides with LICK (all versions V1-V6)
+            5. Updates UV visibility to SPENDABLE state
+            6. Executes full GFO protocol for production migration
+            </summary>
+        </member>
+        <member name="M:RailSync.Module.Scripts.KoreCollectiveRestrictionOverride.OverrideSingleEntityAsync(System.String,System.String,System.Threading.CancellationToken)">
+            <summary>
+            Execute override for a specific entity with all LICK versions and UV update
+            </summary>
+        </member>
+        <member name="M:RailSync.Module.Scripts.KoreCollectiveRestrictionOverride.OverrideBryanMaidenAsync(System.Threading.CancellationToken)">
+            <summary>
+            Execute override specifically for Bryan Maiden with full authorization
+            </summary>
+        </member>
+        <member name="T:RailSync.Module.Services.IBreakWorkflowService">
+            <summary>
+            Break Workflow Service - Manages reconciliation breaks with aging, ownership, and audit.
+            Implements SLA tracking, escalation, and resolution workflows.
+            Per Rail Sync + Matching + Reconciliation Control Plane specification.
+            </summary>
+        </member>
+        <member name="M:RailSync.Module.Services.IBreakWorkflowService.CreateBreakAsync(RailSync.Module.Services.CreateBreakRequest,System.Threading.CancellationToken)">
+            <summary>Create a new break with proper initialization</summary>
+        </member>
+        <member name="M:RailSync.Module.Services.IBreakWorkflowService.AssignBreakAsync(System.Guid,System.String,System.String,System.Threading.CancellationToken)">
+            <summary>Assign a break to a user</summary>
+        </member>
+        <member name="M:RailSync.Module.Services.IBreakWorkflowService.UpdateStatusAsync(System.Guid,System.String,System.String,System.String,System.Threading.CancellationToken)">
+            <summary>Update break status with audit trail</summary>
+        </member>
+        <member name="M:RailSync.Module.Services.IBreakWorkflowService.ResolveBreakAsync(RailSync.Module.Services.ResolveBreakRequest,System.Threading.CancellationToken)">
+            <summary>Resolve a break with resolution metadata</summary>
+        </member>
+        <member name="M:RailSync.Module.Services.IBreakWorkflowService.EscalateBreakAsync(System.Guid,System.String,System.String,System.Threading.CancellationToken)">
+            <summary>Escalate a break to higher queue</summary>
+        </member>
+        <member name="M:RailSync.Module.Services.IBreakWorkflowService.UpdateAgeBucketsAsync(System.Threading.CancellationToken)">
+            <summary>Update age buckets for all open breaks</summary>
+        </member>
+        <member name="M:RailSync.Module.Services.IBreakWorkflowService.CheckSlaBreachesAsync(System.Threading.CancellationToken)">
+            <summary>Check and escalate SLA breaches</summary>
+        </member>
+        <member name="M:RailSync.Module.Services.IBreakWorkflowService.GetBreaksAsync(RailSync.Module.Reconciliation.BreakQueryOptions,System.Threading.CancellationToken)">
+            <summary>Get breaks by query options</summary>
+        </member>
+        <member name="M:RailSync.Module.Services.IBreakWorkflowService.GetStatisticsAsync(System.Threading.CancellationToken)">
+            <summary>Get break statistics</summary>
+        </member>
+        <member name="M:RailSync.Module.Services.IBreakWorkflowService.AddEvidenceAsync(System.Guid,System.String,System.Object,System.String,System.Threading.CancellationToken)">
+            <summary>Add evidence to a break</summary>
+        </member>
+        <member name="T:RailSync.Module.Services.CreateBreakRequest">
+            <summary>Request to create a new break</summary>
+        </member>
+        <member name="T:RailSync.Module.Services.ResolveBreakRequest">
+            <summary>Request to resolve a break</summary>
+        </member>
+        <member name="T:RailSync.Module.Services.BreakQueryResult">
+            <summary>Result of break query</summary>
+        </member>
+        <member name="T:RailSync.Module.Services.BreakStatistics">
+            <summary>Break statistics</summary>
+        </member>
+        <member name="T:RailSync.Module.Services.BreakWorkflowService">
+            <summary>Implementation of IBreakWorkflowService</summary>
+        </member>
+        <member name="T:RailSync.Module.Services.AuditEntry">
+            <summary>Audit entry for break history</summary>
+        </member>
+        <member name="T:RailSync.Module.Services.EscalationEntry">
+            <summary>Escalation entry for break history</summary>
+        </member>
+        <member name="T:RailSync.Module.Services.IEscalationService">
+            <summary>Escalation service interface</summary>
+        </member>
+        <member name="T:RailSync.Module.Services.FileUvPersistentStore">
+            <summary>
+            File-backed UV persistent store used when Redis is not configured.
+            Survives pod restarts via JSON files under a configurable directory
+            (default: data/uv-persist). Production should prefer Redis; this store
+            is a real persistence layer, not a no-op stub.
+            </summary>
+        </member>
+        <member name="T:RailSync.Module.Services.IIdempotencyService">
+            <summary>
+            Idempotency Service - Bulletproof deduplication with deterministic key generation.
+            Implements idempotency key strategy per source/type as specified in the Rail Sync specification.
+            On collision: treat as duplicate, attach as additional evidence (do not re-trigger effects).
+            </summary>
+        </member>
+        <member name="M:RailSync.Module.Services.IIdempotencyService.GenerateIdempotencyKey(System.String,System.String,System.Collections.Generic.Dictionary{System.String,System.Object})">
+            <summary>Generate deterministic idempotency key for an external event</summary>
+        </member>
+        <member name="M:RailSync.Module.Services.IIdempotencyService.CheckIdempotencyAsync(System.String,System.Threading.CancellationToken)">
+            <summary>Check if an idempotency key already exists</summary>
+        </member>
+        <member name="M:RailSync.Module.Services.IIdempotencyService.RegisterKeyAsync(System.String,System.String,System.String,System.Guid,System.String,System.Collections.Generic.Dictionary{System.String,System.Object},System.Threading.CancellationToken)">
+            <summary>Register a new idempotency key</summary>
+        </member>
+        <member name="M:RailSync.Module.Services.IIdempotencyService.RecordDuplicateAsync(System.String,System.Guid,System.Threading.CancellationToken)">
+            <summary>Record a duplicate occurrence of an existing key</summary>
+        </member>
+        <member name="M:RailSync.Module.Services.IIdempotencyService.MarkProcessedAsync(System.String,System.String,System.Nullable{System.Guid},System.Threading.CancellationToken)">
+            <summary>Mark an idempotency key as processed</summary>
+        </member>
+        <member name="M:RailSync.Module.Services.IIdempotencyService.GenerateSwiftIdempotencyKey(System.Nullable{System.Guid},System.String,System.String,System.String,System.Decimal,System.String,System.DateTime)">
+            <summary>Generate idempotency key for SWIFT messages</summary>
+        </member>
+        <member name="M:RailSync.Module.Services.IIdempotencyService.GenerateStatementIdempotencyKey(System.String,System.String,System.Int32,System.Decimal,System.String,System.DateTime)">
+            <summary>Generate idempotency key for statement lines</summary>
+        </member>
+        <member name="M:RailSync.Module.Services.IIdempotencyService.GenerateFedwireChipsIdempotencyKey(System.String,System.Decimal,System.String,System.String,System.String)">
+            <summary>Generate idempotency key for Fedwire/CHIPS</summary>
+        </member>
+        <member name="M:RailSync.Module.Services.IIdempotencyService.GenerateInternalIdempotencyKey(System.String)">
+            <summary>Generate idempotency key for internal events</summary>
+        </member>
+        <member name="M:RailSync.Module.Services.IIdempotencyService.ComputePayloadHash(System.String)">
+            <summary>Compute SHA256 hash of payload</summary>
+        </member>
+        <member name="T:RailSync.Module.Services.IdempotencyCheckResult">
+            <summary>Result of idempotency check</summary>
+        </member>
+        <member name="T:RailSync.Module.Services.IdempotencyService">
+            <summary>Implementation of IIdempotencyService</summary>
+        </member>
+        <member name="T:RailSync.Module.Services.IIdempotencyKeyRepository">
+            <summary>Repository interface for IdempotencyKeyEntity</summary>
+        </member>
+        <member name="T:RailSync.Module.Services.ILedgerSyncService">
+            <summary>
+            LEDGER SYNC SERVICE
+            Version: 7.7.7
+            
+            Synchronizes ledger entries across the three-way reconciliation truth:
+            - Nostro (external bank account)
+            - GL (General Ledger - accounting truth)
+            - Sub-ledger (customer truth)
+            
+            Key capabilities:
+            - Three-way ledger synchronization (Nostro ↔ GL ↔ Sub-ledger)
+            - Ledger state progression: PENDING → POSTED → SETTLED → SYNCED → ANCHORED → VERIFIED
+            - Divergence detection and break creation
+            - Ledger inventory routing for settlements
+            - Hub node connectivity for UETR approval visibility
+            - CoreLedger and KoreLedger state tracking
+            
+            Ledger Progression Signals:
+            - CoreLedger: PENDING → POSTED → SETTLED
+            - KoreLedger: SYNCED → ANCHORED → VERIFIED
+            </summary>
+        </member>
+        <member name="T:RailSync.Module.Services.ILickService">
+            <summary>
+            LICK SERVICE - Ledger Integrity Cryptographic Key
+            Version: 7.7.7
+            
+            Provides cryptographic signatures for all ledger state transitions.
+            Supports all LICK versions and operations required for:
+            - State transition authentication
+            - CoreLedger synchronization
+            - GFO (Global Forced Operation) protocol with 25 LICK operations
+            - HMAC-SHA256 authenticated operations
+            
+            LICK Versions:
+            - LICK_V1: Basic HMAC-SHA256 signature
+            - LICK_V2: Enhanced with timestamp binding
+            - LICK_V3: Multi-party signature support
+            - LICK_V4: Threshold signature with quorum
+            - LICK_V5: Hardware security module (HSM) integration
+            - LICK_V6: Quantum-resistant signature preparation
+            
+            GFO Protocol (25 LICK Operations):
+            1. FORCED_INIT
+            2. FORCED_VALIDATE
+            3. FORCED_PREPARE
+            4. FORCED_STAGE
+            5. FORCED_VERIFY
+            6. FORCED_COMMIT_PREP
+            7. FORCED_COMMIT
+            8. FORCED_PROPAGATE
+            9. FORCED_SYNC
+            10. FORCED_ANCHOR
+            11. FORCED_VERIFY_ANCHOR
+            12. FORCED_BROADCAST
+            13. FORCED_CONFIRM
+            14. FORCED_INDEX_RESET
+            15. FORCED_NODE_RECALIBRATE
+            16. FORCED_FINALIZE (lock-in commit)
+            </summary>
+        </member>
+        <member name="T:RailSync.Module.Services.RailSyncUetrSearchService">
+            <summary>
+            PRODUCTION RailSync UETR Search Service
+            Wired to EventBus (Azure Service Bus), Graph API, Transaction Store (PostgreSQL), and cross-service integration
+            No stubs, no simulations, no fallbacks
+            </summary>
+        </member>
+        <member name="T:RailSync.Module.Services.IRestrictionOverrideService">
+            <summary>
+            UNIVERSAL RESTRICTION OVERRIDE SERVICE
+            Version: 7.7.7
+            
+            Comprehensive override mechanism for all types of restrictions, blocks, and blanket holds:
+            - Soft Locks (funds locked without clear reason)
+            - Hard Locks (regulatory or compliance holds)
+            - Blanket Holds (company-wide or account-wide restrictions)
+            - AML Holds (anti-money laundering restrictions)
+            - Fraud Holds (fraud investigation holds)
+            - Settlement Blocks (settlement processing blocks)
+            - Treasury Restrictions (treasury operation restrictions)
+            - Ledger Premerge Holds (ledger consolidation holds)
+            - Internal Review Holds (manual review requirements)
+            
+            Key capabilities:
+            - Override any restriction type with proper authorization
+            - GBCC Authority integration for per-bank automation overrides
+            - Full audit trail for all override operations
+            - Auto-approval mechanisms for internal operations
+            - Batch override support for multiple restrictions
+            - Escalation workflow for high-risk overrides
+            </summary>
+        </member>
+        <member name="T:RailSync.Module.Services.IReversalService">
+            <summary>
+            Reversal Service - Handles reversal, return, and recall normalization.
+            Ensures reversals are not netted off until funds recovery evidence exists.
+            Per Rail Sync + Matching + Reconciliation Control Plane specification.
+            </summary>
+        </member>
+        <member name="M:RailSync.Module.Services.IReversalService.ProcessReversalEventAsync(RailSync.Module.Entities.ExternalEventEntity,System.Threading.CancellationToken)">
+            <summary>Process a reversal event</summary>
+        </member>
+        <member name="M:RailSync.Module.Services.IReversalService.CreateReversalAsync(RailSync.Module.Services.CreateReversalRequest,System.Threading.CancellationToken)">
+            <summary>Create a reversal record</summary>
+        </member>
+        <member name="M:RailSync.Module.Services.IReversalService.ConfirmRecoveryAsync(System.Guid,System.Decimal,System.Guid,System.Object,System.Threading.CancellationToken)">
+            <summary>Confirm funds recovery</summary>
+        </member>
+        <member name="M:RailSync.Module.Services.IReversalService.GetReversalsForPaymentAsync(System.Guid,System.Threading.CancellationToken)">
+            <summary>Get reversals for a payment</summary>
+        </member>
+        <member name="M:RailSync.Module.Services.IReversalService.GetPendingRecoveriesAsync(System.TimeSpan,System.Threading.CancellationToken)">
+            <summary>Check for pending reversals without recovery</summary>
+        </member>
+        <member name="M:RailSync.Module.Services.IReversalService.NormalizeReversalType(RailSync.Module.Entities.ExternalEventEntity)">
+            <summary>Normalize reversal type from external event</summary>
+        </member>
+        <member name="M:RailSync.Module.Services.IReversalService.CanNetOffReversal(RailSync.Module.Entities.ReversalEntity)">
+            <summary>Determine if reversal can be netted off</summary>
+        </member>
+        <member name="T:RailSync.Module.Services.ReversalProcessingResult">
+            <summary>Result of reversal processing</summary>
+        </member>
+        <member name="T:RailSync.Module.Services.CreateReversalRequest">
+            <summary>Request to create a reversal</summary>
+        </member>
+        <member name="T:RailSync.Module.Services.ReversalService">
+            <summary>Implementation of IReversalService</summary>
+        </member>
+        <member name="T:RailSync.Module.Services.IReversalRepository">
+            <summary>Repository interface for ReversalEntity</summary>
+        </member>
+        <member name="T:RailSync.Module.Services.SwiftGpiExternalTracker">
+            <summary>
+            Live SWIFT GPI tracker [byte 0x97] no simulated ACSC. Fail-closed when API key missing.
+            </summary>
+        </member>
+        <member name="T:RailSync.Module.Services.IUetrSyncService">
+            <summary>
+            UETR SYNC SERVICE
+            Version: 7.7.7
+            
+            Synchronizes UETR (Unique End-to-end Transaction Reference) across all payment rails
+            and internal systems. Ensures UETR consistency between:
+            - SWIFT gpi tracker
+            - Internal canonical payments
+            - Nostro statements
+            - GL postings
+            - Sub-ledger entries
+            
+            Key capabilities:
+            - UETR lifecycle tracking from initiation to finality
+            - Cross-rail UETR correlation (SWIFT UETR ↔ Fedwire IMAD/OMAD ↔ SEPA TRN)
+            - UETR status synchronization with external trackers
+            - Orphan UETR detection and resolution
+            - UETR-based reconciliation anchoring
+            </summary>
+        </member>
+        <member name="P:RailSync.Module.Services.UetrTrackerStatus.IsSimulated">
+            <summary>False when status comes from live GPI or explicit NOT_CONFIGURED (never stubbed ACSC).</summary>
+        </member>
+        <member name="T:RailSync.Module.Services.IUniversalVisibilityService">
+             <summary>
+             UNIVERSAL VISIBILITY (UV) SERVICE
+             Version: 7.7.7
+            
+             Implements the APO (Available, Pending, Outstanding) visibility pipeline
+             that converts credits through states: VISIBLE → DEPENDABLE → AVAILABLE → SPENDABLE
+            
+             UV API Versions:
+             - UV_V1: Basic visibility tracking
+             - UV_V2: Enhanced with hold state management
+             - UV_V3: Multi-institution visibility correlation
+             - UV_V4: Real-time visibility streaming
+             - UV_V5: Predictive visibility with ML
+             - UV_V6: Cross-border visibility with regulatory compliance
+            
+             APO Pipeline States:
+             - VISIBLE: Transaction is visible in the system
+             - DEPENDABLE: Transaction can be depended upon for planning
+             - AVAILABLE: Funds are available for use
+             - SPENDABLE: Funds can be spent/transferred
+            
+             Hold States:
+             - fraud_pending
+             - aml_hold
+             - internal_review
+             - settlement_only
+             - ledger_premerge
+             - treasury_restriction
+            
+             Transaction Identifiers:
+             - UETR (Unique End-to-end Transaction Reference)
+             - PID (Payment ID)
+             - SSI (Standard Settlement Instructions)
+             - KoreID
+             - VaultID
+             - ESC-ADDR (Escrow Address)
+             - ULL-RID (Universal Ledger Layer Reference ID)
+             </summary>
+        </member>
+        <member name="T:RailSync.Module.Services.IUvPersistentStore">
+            <summary>
+            Persistent (pod-restart-surviving) backing store for the Universal
+            Visibility service. Without this, UV state lives only in static
+            <see cref="T:System.Collections.Concurrent.ConcurrentDictionary`2"/>
+            instances inside <see cref="T:RailSync.Module.Services.UniversalVisibilityService"/> and is wiped
+            every time the RailSync / KoreNet.API pod restarts — causing
+            <c>GET /api/v1/railsync/uv/uetr/{uetr}/status</c> to return
+            <c>UETR_NOT_FOUND</c> on a UETR that was previously registered via
+            <c>POST /api/v1/railsync/uv/{transactionId}/transition</c>.
+            </summary>
+        </member>
+        <member name="M:RailSync.Module.Services.IUvPersistentStore.SaveRecordJsonAsync(System.String,System.String,System.Threading.CancellationToken)">
+            <summary>
+            Thread-safe pre-serialized overload. Callers that fire-and-forget
+            persistence MUST use this path — it avoids a race where the
+            background Task.Run serializer enumerates a <see cref="T:RailSync.Module.Services.UvStatusRecord"/>
+            reference while another request is mutating it (e.g.
+            <c>ApplyHoldAsync</c> appending to <c>ActiveHolds</c>), which would
+            otherwise throw <see cref="T:System.InvalidOperationException"/> mid-
+            enumeration and silently drop the Redis write.
+            </summary>
+        </member>
+        <member name="M:RailSync.Module.Services.IUvPersistentStore.AppendAuditJsonAsync(System.String,System.String,System.Threading.CancellationToken)">
+            <summary>
+            Thread-safe pre-serialized overload for audit entries. See
+            <see cref="M:RailSync.Module.Services.IUvPersistentStore.SaveRecordJsonAsync(System.String,System.String,System.Threading.CancellationToken)"/> for rationale.
+            </summary>
+        </member>
+        <member name="P:RailSync.Module.Services.IUvPersistentStore.JsonOptions">
+            <summary>
+            JSON options used by callers to pre-serialize records and audit
+            entries on their own thread before fire-and-forget persistence.
+            Exposed on the interface so the serialization format is guaranteed
+            to match the store's own reader.
+            </summary>
+        </member>
+        <member name="M:RailSync.Module.Services.IUvPersistentStore.RehydrateAsync(System.Action{RailSync.Module.Services.UvStatusRecord},System.Action{System.Guid,System.String},System.Action{System.String,System.Collections.Generic.List{RailSync.Module.Services.UvAuditEntry}},System.Threading.CancellationToken)">
+            <summary>
+            Called once at UV-service construction. Populates the in-memory
+            caches with everything previously persisted so that lookups after
+            a pod restart resolve without requiring the caller to re-register
+            the UETR via the APO walk.
+            </summary>
+        </member>
+        <member name="T:RailSync.Module.Services.NoOpUvPersistentStore">
+            <summary>
+            No-op fallback used when no Redis connection is configured. All
+            writes succeed silently and reads return null — preserves the
+            pre-persistence in-memory-only behaviour without forcing callers to
+            branch on <c>Redis != null</c>.
+            </summary>
+        </member>
+        <member name="T:RailSync.Module.Services.RedisUvPersistentStore">
+            <summary>
+            Azure Cache for Redis-backed persistent store for Universal Visibility
+            state. Keys:
+            <list type="bullet">
+              <item><c>uv:v1:record:{transactionId}</c> → JSON of <see cref="T:RailSync.Module.Services.UvStatusRecord"/></item>
+              <item><c>uv:v1:uetr:{uetr}</c> → <c>transactionId</c> string</item>
+              <item><c>uv:v1:audit:{transactionId}</c> → Redis list of JSON <see cref="T:RailSync.Module.Services.UvAuditEntry"/></item>
+              <item><c>uv:v1:txids</c> → Redis set of every transactionId ever persisted (used for rehydrate)</item>
+              <item><c>uv:v1:uetrs</c> → Redis set of every UETR ever persisted (used for rehydrate)</item>
+            </list>
+            Write-through semantics: every mutation on <see cref="T:RailSync.Module.Services.UniversalVisibilityService"/>
+            is mirrored here. On service construction, <see cref="M:RailSync.Module.Services.RedisUvPersistentStore.RehydrateAsync(System.Action{RailSync.Module.Services.UvStatusRecord},System.Action{System.Guid,System.String},System.Action{System.String,System.Collections.Generic.List{RailSync.Module.Services.UvAuditEntry}},System.Threading.CancellationToken)"/>
+            repopulates the in-memory dictionaries so UETRs that were registered
+            prior to the pod restart remain searchable and spendable.
+            </summary>
+        </member>
+        <member name="T:RailSync.Module.StateMachine.IRailSyncStateMachine">
+            <summary>
+            Rail Sync State Machine - Order-agnostic, convergent state machine.
+            Accepts events in any order and converges to truth.
+            Per Rail Sync + Matching + Reconciliation Control Plane specification.
+            </summary>
+        </member>
+        <member name="M:RailSync.Module.StateMachine.IRailSyncStateMachine.ProcessEventAsync(RailSync.Module.Entities.CanonicalPaymentEntity,RailSync.Module.StateMachine.RailSyncEvent,System.Threading.CancellationToken)">
+            <summary>Process an event and determine state transition</summary>
+        </member>
+        <member name="M:RailSync.Module.StateMachine.IRailSyncStateMachine.GetValidEventsForState(System.String)">
+            <summary>Get valid events for a given state</summary>
+        </member>
+        <member name="M:RailSync.Module.StateMachine.IRailSyncStateMachine.CanTransition(System.String,System.String)">
+            <summary>Check if a transition is valid</summary>
+        </member>
+        <member name="M:RailSync.Module.StateMachine.IRailSyncStateMachine.GetNextState(System.String,System.String)">
+            <summary>Get the next state for a given event</summary>
+        </member>
+        <member name="M:RailSync.Module.StateMachine.IRailSyncStateMachine.IsTerminalState(System.String)">
+            <summary>Check if state is terminal</summary>
+        </member>
+        <member name="M:RailSync.Module.StateMachine.IRailSyncStateMachine.ComputeConvergentState(RailSync.Module.StateMachine.PaymentEvidence)">
+            <summary>Compute the convergent state based on all evidence</summary>
+        </member>
+        <member name="T:RailSync.Module.StateMachine.RailSyncEvent">
+            <summary>Event that triggers state transitions</summary>
+        </member>
+        <member name="T:RailSync.Module.StateMachine.StateTransitionResult">
+            <summary>Result of a state transition</summary>
+        </member>
+        <member name="T:RailSync.Module.StateMachine.PaymentEvidence">
+            <summary>Evidence collected for a payment</summary>
+        </member>
+        <member name="T:RailSync.Module.StateMachine.RailSyncEventTypes">
+            <summary>Rail sync event types</summary>
+        </member>
+        <member name="T:RailSync.Module.StateMachine.RailSyncStateMachine">
+            <summary>Implementation of IRailSyncStateMachine</summary>
+        </member>
+        <member name="T:Program">
+            <summary>
+            Auto-generated public partial Program class for top-level statement apps.
+            </summary>
+        </member>
+        <member name="M:Microsoft.AspNetCore.OpenApi.Generated.DocumentationCommentIdHelper.CreateDocumentationId(System.Type)">
+            <summary>
+            Generates a documentation comment ID for a type.
+            Example: T:Namespace.Outer+Inner`1 becomes T:Namespace.Outer.Inner`1
+            </summary>
+        </member>
+        <member name="M:Microsoft.AspNetCore.OpenApi.Generated.DocumentationCommentIdHelper.CreateDocumentationId(System.Reflection.PropertyInfo)">
+            <summary>
+            Generates a documentation comment ID for a property.
+            Example: P:Namespace.ContainingType.PropertyName or for an indexer P:Namespace.ContainingType.Item(System.Int32)
+            </summary>
+        </member>
+        <member name="M:Microsoft.AspNetCore.OpenApi.Generated.DocumentationCommentIdHelper.CreateDocumentationId(System.Type,System.String)">
+            <summary>
+            Generates a documentation comment ID for a property given its container type and property name.
+            Example: P:Namespace.ContainingType.PropertyName
+            </summary>
+        </member>
+        <member name="M:Microsoft.AspNetCore.OpenApi.Generated.DocumentationCommentIdHelper.CreateDocumentationId(System.Reflection.MethodInfo)">
+            <summary>
+            Generates a documentation comment ID for a method (or constructor).
+            For example:
+              M:Namespace.ContainingType.MethodName(ParamType1,ParamType2)~ReturnType
+              M:Namespace.ContainingType.#ctor(ParamType)
+            </summary>
+        </member>
+        <member name="M:Microsoft.AspNetCore.OpenApi.Generated.DocumentationCommentIdHelper.GetTypeDocId(System.Type,System.Boolean,System.Boolean)">
+            <summary>
+            Generates a documentation ID string for a type.
+            This method handles nested types (replacing '+' with '.'),
+            generic types, arrays, pointers, by-ref types, and generic parameters.
+            The <paramref name="includeGenericArguments"/> flag controls whether
+            constructed generic type arguments are emitted, while <paramref name="omitGenericArity"/>
+            controls whether the generic arity marker (e.g. "`1") is appended.
+            </summary>
+        </member>
+        <member name="M:Microsoft.AspNetCore.OpenApi.Generated.DocumentationCommentIdHelper.NormalizeDocId(System.String)">
+            <summary>
+            Normalizes a documentation comment ID to match the compiler-style format.
+            Strips the return type suffix for ordinary methods but retains it for conversion operators.
+            </summary>
+            <param name="docId">The documentation comment ID to normalize.</param>
+            <returns>The normalized documentation comment ID.</returns>
+        </member>
+    </members>
+</doc>

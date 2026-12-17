@@ -1,0 +1,461 @@
+<?xml version="1.0"?>
+<doc>
+    <assembly>
+        <name>KoreNet.Ledger.Core</name>
+    </assembly>
+    <members>
+        <member name="T:KoreNet.Ledger.Core.Data.LedgerDbContext">
+             <summary>
+             Ledger Core persistence facade over the shared <see cref="T:Fabric.Data.Data.FabricDbContext"/>.
+            
+             The module's private PostgreSQL schema was migrated into the shared Fabric
+             store (schema "ledger"): entity types live in
+             Fabric.Data/Data/Models/LedgerCoreEntities.cs (original
+             KoreNet.Ledger.Core.Domain namespace preserved), fluent configuration in
+             Fabric.Data/Data/Configuration/LedgerCoreConfigurations.cs, and the DbSets in
+             Fabric.Data/Data/FabricDbContext.LedgerCore.cs.
+            
+             This class intentionally keeps the historical public API surface —
+             repositories, services, the design-time factory, the EF health check and any
+             external consumers keep injecting <c>LedgerDbContext</c> and reading the same
+             DbSet names, while every query is served by the SQL Server-backed shared
+             context model.
+             </summary>
+        </member>
+        <member name="T:KoreNet.Ledger.Core.Data.LedgerDbContextFactory">
+            <summary>
+            Design-time factory — API surface preserved; provider rewired from
+            Npgsql/PostgreSQL to SQL Server (shared Fabric store).
+            </summary>
+        </member>
+        <member name="T:KoreNet.Ledger.Core.Extensions.ServiceCollectionExtensions">
+            <summary>
+            Extension methods for registering Ledger Core services with dependency injection.
+            </summary>
+        </member>
+        <member name="M:KoreNet.Ledger.Core.Extensions.ServiceCollectionExtensions.AddLedgerCore(Microsoft.Extensions.DependencyInjection.IServiceCollection)">
+            <summary>
+            Adds all Ledger Core services to the service collection.
+            </summary>
+        </member>
+        <member name="M:KoreNet.Ledger.Core.Extensions.ServiceCollectionExtensions.AddPromotionEngine(Microsoft.Extensions.DependencyInjection.IServiceCollection)">
+            <summary>
+            Adds the Promotion Engine service.
+            </summary>
+        </member>
+        <member name="M:KoreNet.Ledger.Core.Extensions.ServiceCollectionExtensions.AddCapitalImpactEngine(Microsoft.Extensions.DependencyInjection.IServiceCollection)">
+            <summary>
+            Adds the Capital Impact Engine service.
+            </summary>
+        </member>
+        <member name="M:KoreNet.Ledger.Core.Extensions.ServiceCollectionExtensions.AddSentinelService(Microsoft.Extensions.DependencyInjection.IServiceCollection)">
+            <summary>
+            Adds the Sentinel SIEM service.
+            </summary>
+        </member>
+        <member name="M:KoreNet.Ledger.Core.Extensions.ServiceCollectionExtensions.AddLiquidityFacilityService(Microsoft.Extensions.DependencyInjection.IServiceCollection)">
+            <summary>
+            Adds the Liquidity Facility service.
+            </summary>
+        </member>
+        <member name="M:KoreNet.Ledger.Core.Extensions.ServiceCollectionExtensions.AddAuditHashChainService(Microsoft.Extensions.DependencyInjection.IServiceCollection)">
+            <summary>
+            Adds the Audit Hash Chain service.
+            </summary>
+        </member>
+        <member name="M:KoreNet.Ledger.Core.Extensions.ServiceCollectionExtensions.AddIdentityMandateService(Microsoft.Extensions.DependencyInjection.IServiceCollection)">
+            <summary>
+            Adds the Identity and Mandate service.
+            </summary>
+        </member>
+        <member name="T:KoreNet.Ledger.Core.Interfaces.IAuditHashChainService">
+            <summary>
+            Audit Hash Chain service interface for append-only audit logs and Merkle hash chains.
+            </summary>
+        </member>
+        <member name="T:KoreNet.Ledger.Core.Interfaces.CreateChainRequest">
+            <summary>
+            Request to create a new audit hash chain.
+            </summary>
+        </member>
+        <member name="T:KoreNet.Ledger.Core.Interfaces.AppendEntryRequest">
+            <summary>
+            Request to append an entry to the audit chain.
+            </summary>
+        </member>
+        <member name="T:KoreNet.Ledger.Core.Interfaces.ChainIntegrityResult">
+            <summary>
+            Result of chain integrity verification.
+            </summary>
+        </member>
+        <member name="T:KoreNet.Ledger.Core.Interfaces.IntegrityIssue">
+            <summary>
+            Integrity issue found during verification.
+            </summary>
+        </member>
+        <member name="T:KoreNet.Ledger.Core.Interfaces.MerkleProof">
+            <summary>
+            Merkle proof for an entry.
+            </summary>
+        </member>
+        <member name="T:KoreNet.Ledger.Core.Interfaces.MerkleProofNode">
+            <summary>
+            Node in a Merkle proof path.
+            </summary>
+        </member>
+        <member name="T:KoreNet.Ledger.Core.Interfaces.IAuditService">
+            <summary>
+            Audit service interface for logging and tracking all system events.
+            </summary>
+        </member>
+        <member name="T:KoreNet.Ledger.Core.Interfaces.ISigningService">
+            <summary>
+            Signing service interface for LICK signature operations.
+            </summary>
+        </member>
+        <member name="T:KoreNet.Ledger.Core.Interfaces.AuditQueryRequest">
+            <summary>
+            Audit query request.
+            </summary>
+        </member>
+        <member name="T:KoreNet.Ledger.Core.Interfaces.ICapitalImpactEngine">
+            <summary>
+            Capital Impact Engine interface for RWA, liquidity, exposure, and stress scenario calculations.
+            </summary>
+        </member>
+        <member name="M:KoreNet.Ledger.Core.Interfaces.ICapitalImpactEngine.CalculateImpactAsync(KoreNet.Ledger.Core.Domain.LedgerEntry)">
+            <summary>
+            Calculates the capital impact for a ledger entry.
+            </summary>
+        </member>
+        <member name="M:KoreNet.Ledger.Core.Interfaces.ICapitalImpactEngine.CalculateRwaAsync(KoreNet.Ledger.Core.Domain.LedgerEntry)">
+            <summary>
+            Calculates Risk-Weighted Assets for an entry.
+            </summary>
+        </member>
+        <member name="M:KoreNet.Ledger.Core.Interfaces.ICapitalImpactEngine.CalculateLiquidityUsageAsync(KoreNet.Ledger.Core.Domain.LedgerEntry)">
+            <summary>
+            Calculates liquidity usage for an entry.
+            </summary>
+        </member>
+        <member name="M:KoreNet.Ledger.Core.Interfaces.ICapitalImpactEngine.CalculateExposureAsync(KoreNet.Ledger.Core.Domain.LedgerEntry)">
+            <summary>
+            Calculates exposure for an entry.
+            </summary>
+        </member>
+        <member name="M:KoreNet.Ledger.Core.Interfaces.ICapitalImpactEngine.RunStressScenariosAsync(KoreNet.Ledger.Core.Domain.LedgerEntry)">
+            <summary>
+            Runs stress scenarios for an entry.
+            </summary>
+        </member>
+        <member name="M:KoreNet.Ledger.Core.Interfaces.ICapitalImpactEngine.RunStressScenarioAsync(KoreNet.Ledger.Core.Domain.LedgerEntry,KoreNet.Ledger.Core.Enums.StressScenarioType)">
+            <summary>
+            Runs a specific stress scenario.
+            </summary>
+        </member>
+        <member name="M:KoreNet.Ledger.Core.Interfaces.ICapitalImpactEngine.GetImpactClass(System.Decimal)">
+            <summary>
+            Gets the capital impact classification for an amount and risk weight.
+            </summary>
+        </member>
+        <member name="M:KoreNet.Ledger.Core.Interfaces.ICapitalImpactEngine.ValidateCapitalRequirementsAsync(KoreNet.Ledger.Core.Domain.LedgerEntry)">
+            <summary>
+            Validates if an entry passes capital requirements.
+            </summary>
+        </member>
+        <member name="M:KoreNet.Ledger.Core.Interfaces.ICapitalImpactEngine.CalculateAggregateImpactAsync(System.Collections.Generic.List{KoreNet.Ledger.Core.Domain.LedgerEntry})">
+            <summary>
+            Calculates aggregate capital impact for multiple entries.
+            </summary>
+        </member>
+        <member name="T:KoreNet.Ledger.Core.Interfaces.RwaCalculationResult">
+            <summary>
+            Result of RWA calculation.
+            </summary>
+        </member>
+        <member name="T:KoreNet.Ledger.Core.Interfaces.LiquidityCalculationResult">
+            <summary>
+            Result of liquidity calculation.
+            </summary>
+        </member>
+        <member name="T:KoreNet.Ledger.Core.Interfaces.ExposureCalculationResult">
+            <summary>
+            Result of exposure calculation.
+            </summary>
+        </member>
+        <member name="T:KoreNet.Ledger.Core.Interfaces.CapitalValidationResult">
+            <summary>
+            Result of capital validation.
+            </summary>
+        </member>
+        <member name="T:KoreNet.Ledger.Core.Interfaces.AggregateCapitalImpact">
+            <summary>
+            Aggregate capital impact for multiple entries.
+            </summary>
+        </member>
+        <member name="T:KoreNet.Ledger.Core.Interfaces.IIdentityMandateService">
+            <summary>
+            Identity and Mandate service interface for institutional identity, dual control, and signing thresholds.
+            </summary>
+        </member>
+        <member name="T:KoreNet.Ledger.Core.Interfaces.CreateInstitutionRequest">
+            <summary>
+            Request to create a new institution.
+            </summary>
+        </member>
+        <member name="T:KoreNet.Ledger.Core.Interfaces.UpdateInstitutionRequest">
+            <summary>
+            Request to update an institution.
+            </summary>
+        </member>
+        <member name="T:KoreNet.Ledger.Core.Interfaces.AddSignatoryRequest">
+            <summary>
+            Request to add a signatory.
+            </summary>
+        </member>
+        <member name="T:KoreNet.Ledger.Core.Interfaces.UpdateSignatoryRequest">
+            <summary>
+            Request to update a signatory.
+            </summary>
+        </member>
+        <member name="T:KoreNet.Ledger.Core.Interfaces.CreateMandateRequest">
+            <summary>
+            Request to create a mandate.
+            </summary>
+        </member>
+        <member name="T:KoreNet.Ledger.Core.Interfaces.UpdateMandateRequest">
+            <summary>
+            Request to update a mandate.
+            </summary>
+        </member>
+        <member name="T:KoreNet.Ledger.Core.Interfaces.AddSignatureRequest">
+            <summary>
+            Request to add a signature.
+            </summary>
+        </member>
+        <member name="T:KoreNet.Ledger.Core.Interfaces.AssignRoleRequest">
+            <summary>
+            Request to assign a role.
+            </summary>
+        </member>
+        <member name="T:KoreNet.Ledger.Core.Interfaces.DualControlValidationResult">
+            <summary>
+            Result of dual control validation.
+            </summary>
+        </member>
+        <member name="T:KoreNet.Ledger.Core.Interfaces.ILedgerRepository">
+            <summary>
+            Repository interface for ledger operations with full CRUD, pagination, and transaction support.
+            </summary>
+        </member>
+        <member name="T:KoreNet.Ledger.Core.Interfaces.ILiquidityFacilityRepository">
+            <summary>
+            Repository interface for liquidity facility operations with full lifecycle management.
+            </summary>
+        </member>
+        <member name="T:KoreNet.Ledger.Core.Interfaces.IInstitutionalIdentityRepository">
+            <summary>
+            Repository interface for institutional identity operations with dual control and mandate management.
+            </summary>
+        </member>
+        <member name="T:KoreNet.Ledger.Core.Interfaces.IAuditHashChainRepository">
+            <summary>
+            Repository interface for audit hash chain operations with legal replay and sovereign repository support.
+            </summary>
+        </member>
+        <member name="T:KoreNet.Ledger.Core.Interfaces.ISentinelAlertRepository">
+            <summary>
+            Repository interface for Sentinel alert operations with 6-tier escalation and SOAR integration.
+            </summary>
+        </member>
+        <member name="T:KoreNet.Ledger.Core.Interfaces.ILiquidityFacilityService">
+            <summary>
+            Liquidity Facility service interface for Infinity/Omega principals.
+            </summary>
+        </member>
+        <member name="T:KoreNet.Ledger.Core.Interfaces.CreateFacilityRequest">
+            <summary>
+            Request to create a new liquidity facility.
+            </summary>
+        </member>
+        <member name="T:KoreNet.Ledger.Core.Interfaces.RecognizeDepositRequest">
+            <summary>
+            Request to recognize a liquidity deposit.
+            </summary>
+        </member>
+        <member name="T:KoreNet.Ledger.Core.Interfaces.DrawdownRequest">
+            <summary>
+            Request to draw down from a facility.
+            </summary>
+        </member>
+        <member name="T:KoreNet.Ledger.Core.Interfaces.FacilityUtilizationReport">
+            <summary>
+            Facility utilization report.
+            </summary>
+        </member>
+        <member name="T:KoreNet.Ledger.Core.Interfaces.AgeingBucketReport">
+            <summary>
+            Ageing bucket report.
+            </summary>
+        </member>
+        <member name="T:KoreNet.Ledger.Core.Interfaces.ExposureValidationResult">
+            <summary>
+            Exposure validation result.
+            </summary>
+        </member>
+        <member name="T:KoreNet.Ledger.Core.Interfaces.FacilityPricingResult">
+            <summary>
+            Facility pricing result.
+            </summary>
+        </member>
+        <member name="T:KoreNet.Ledger.Core.Interfaces.IPromotionEngine">
+            <summary>
+            Promotion Engine interface for the financial state machine.
+            Enforces: Event -> Recognized -> Legally Pending -> Promoted -> Settled -> Immutable
+            No bypass paths allowed.
+            </summary>
+        </member>
+        <member name="M:KoreNet.Ledger.Core.Interfaces.IPromotionEngine.PromoteAsync(System.Guid,System.String,System.String)">
+            <summary>
+            Attempts to promote an entry to the next state.
+            Returns the result of the promotion attempt.
+            </summary>
+        </member>
+        <member name="M:KoreNet.Ledger.Core.Interfaces.IPromotionEngine.ValidatePromotionAsync(System.Guid)">
+            <summary>
+            Validates if an entry can be promoted to the next state.
+            </summary>
+        </member>
+        <member name="M:KoreNet.Ledger.Core.Interfaces.IPromotionEngine.GetPromotionStateAsync(System.Guid)">
+            <summary>
+            Gets the current promotion state of an entry.
+            </summary>
+        </member>
+        <member name="M:KoreNet.Ledger.Core.Interfaces.IPromotionEngine.GetNextState(KoreNet.Ledger.Core.Enums.PromotionState)">
+            <summary>
+            Gets the next valid promotion state for an entry.
+            </summary>
+        </member>
+        <member name="M:KoreNet.Ledger.Core.Interfaces.IPromotionEngine.IsValidTransition(KoreNet.Ledger.Core.Enums.PromotionState,KoreNet.Ledger.Core.Enums.PromotionState)">
+            <summary>
+            Checks if a transition from one state to another is valid.
+            </summary>
+        </member>
+        <member name="M:KoreNet.Ledger.Core.Interfaces.IPromotionEngine.RejectAsync(System.Guid,System.String,System.String)">
+            <summary>
+            Rejects a promotion, moving the entry to REJECTED state.
+            </summary>
+        </member>
+        <member name="M:KoreNet.Ledger.Core.Interfaces.IPromotionEngine.SuspendAsync(System.Guid,System.String,System.String)">
+            <summary>
+            Suspends an entry, moving it to SUSPENDED state.
+            </summary>
+        </member>
+        <member name="M:KoreNet.Ledger.Core.Interfaces.IPromotionEngine.ResumeAsync(System.Guid,System.String,System.String)">
+            <summary>
+            Resumes a suspended entry, returning it to its previous state.
+            </summary>
+        </member>
+        <member name="M:KoreNet.Ledger.Core.Interfaces.IPromotionEngine.RequestManualReviewAsync(System.Guid,System.String,System.String)">
+            <summary>
+            Requests manual review for an entry.
+            </summary>
+        </member>
+        <member name="M:KoreNet.Ledger.Core.Interfaces.IPromotionEngine.CompleteManualReviewAsync(System.Guid,System.String,System.Boolean,System.String)">
+            <summary>
+            Completes manual review and continues promotion.
+            </summary>
+        </member>
+        <member name="M:KoreNet.Ledger.Core.Interfaces.IPromotionEngine.GetPromotionHistoryAsync(System.Guid)">
+            <summary>
+            Gets the promotion history for an entry.
+            </summary>
+        </member>
+        <member name="M:KoreNet.Ledger.Core.Interfaces.IPromotionEngine.PromoteBatchAsync(System.Collections.Generic.List{System.Guid},System.String)">
+            <summary>
+            Processes a batch of entries for promotion.
+            </summary>
+        </member>
+        <member name="T:KoreNet.Ledger.Core.Interfaces.PromotionResult">
+            <summary>
+            Result of a promotion attempt.
+            </summary>
+        </member>
+        <member name="T:KoreNet.Ledger.Core.Interfaces.PromotionValidationResult">
+            <summary>
+            Result of promotion validation.
+            </summary>
+        </member>
+        <member name="T:KoreNet.Ledger.Core.Interfaces.BatchPromotionResult">
+            <summary>
+            Result of batch promotion.
+            </summary>
+        </member>
+        <member name="T:KoreNet.Ledger.Core.Interfaces.ISentinelService">
+            <summary>
+            Sentinel SIEM service interface for security monitoring and alerting.
+            </summary>
+        </member>
+        <member name="T:KoreNet.Ledger.Core.Interfaces.SentinelAlertRequest">
+            <summary>
+            Request to raise a Sentinel alert.
+            </summary>
+        </member>
+        <member name="T:KoreNet.Ledger.Core.Interfaces.SentinelHealthStatus">
+            <summary>
+            Sentinel health status.
+            </summary>
+        </member>
+        <member name="T:KoreNet.Ledger.Core.Interfaces.ISoarService">
+            <summary>
+            Logic Apps SOAR service interface for automated response orchestration.
+            </summary>
+        </member>
+        <member name="T:KoreNet.Ledger.Core.Interfaces.SoarPlaybook">
+            <summary>
+            SOAR playbook definition.
+            </summary>
+        </member>
+        <member name="T:KoreNet.Ledger.Core.Services.AuditHashChainService">
+            <summary>
+            Audit Hash Chain service implementation for append-only audit logs and Merkle hash chains.
+            Provides legal replay engine and sovereign repository publishing.
+            </summary>
+        </member>
+        <member name="T:KoreNet.Ledger.Core.Services.CapitalImpactEngine">
+            <summary>
+            Capital Impact Engine implementation for RWA, liquidity, exposure, and stress scenario calculations.
+            Provides Basel III/IV compliant capital calculations for regulatory reporting.
+            </summary>
+        </member>
+        <member name="T:KoreNet.Ledger.Core.Services.IdentityMandateService">
+            <summary>
+            Identity and Mandate service implementation for institutional identity, dual control, and signing thresholds.
+            </summary>
+        </member>
+        <member name="T:KoreNet.Ledger.Core.Services.LiquidityFacilityService">
+            <summary>
+            Liquidity Facility service implementation for Infinity/Omega principals.
+            Manages balance-sheet principals, exposure limits, pricing, and ageing.
+            </summary>
+        </member>
+        <member name="T:KoreNet.Ledger.Core.Services.PromotionEngine">
+            <summary>
+            Promotion Engine implementation for the financial state machine.
+            Enforces strict state transitions: Event -> Recognized -> Legally Pending -> Promoted -> Settled -> Immutable
+            NO BYPASS PATHS ALLOWED.
+            </summary>
+        </member>
+        <member name="T:KoreNet.Ledger.Core.Services.SentinelService">
+            <summary>
+            Sentinel SIEM service implementation for security monitoring and alerting.
+            Implements 6-tier escalation system with SOAR integration.
+            </summary>
+        </member>
+        <member name="T:Program">
+            <summary>
+            Auto-generated public partial Program class for top-level statement apps.
+            </summary>
+        </member>
+    </members>
+</doc>

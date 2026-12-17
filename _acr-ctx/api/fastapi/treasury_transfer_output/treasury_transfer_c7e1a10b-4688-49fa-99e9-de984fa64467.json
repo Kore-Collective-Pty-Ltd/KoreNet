@@ -1,0 +1,28 @@
+{
+  "run_id": "c7e1a10b-4688-49fa-99e9-de984fa64467",
+  "mode": "RECONCILE",
+  "transfers_count": 0,
+  "phases_completed": [
+    "TREASURY_INIT",
+    "TRANSFER_VALIDATION",
+    "KRPT_SIGN",
+    "RAIL_DISPATCH",
+    "SETTLEMENT_CONFIRM",
+    "OPS_LEDGER",
+    "UV_SEAL",
+    "BROADCAST"
+  ],
+  "phases_failed": [],
+  "rails": [
+    "SAMOS_RTGS",
+    "SWIFT_GPI",
+    "SEPA_INSTANT",
+    "FASTER_PAY",
+    "BLOCKCHAIN",
+    "SOVEREIGN_NET",
+    "KOREPAY",
+    "NMD_INSTANT"
+  ],
+  "state_root": "575c4119eeef3733468c33ec73c41ec2d32076a5262457531339722f23526d6b",
+  "lick_signature_sha256": "d4d3a4721e5cc232e4c1546792bc0d3d4eb510ad7efb3fea3ae7a64149f617ad"
+}
