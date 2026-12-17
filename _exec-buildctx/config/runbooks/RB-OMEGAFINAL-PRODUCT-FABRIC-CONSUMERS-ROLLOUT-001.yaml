@@ -1,0 +1,68 @@
+runbookId: RB-OMEGAFINAL-PRODUCT-FABRIC-CONSUMERS-ROLLOUT-001
+version: "1.0.0"
+status: ACTIVE
+title: OmegaFinal Product Fabric Consumer Wiring Rollout
+risk: HIGH
+confirmationPhrase: "CONFIRM RUNBOOK EXECUTION: RB-OMEGAFINAL-PRODUCT-FABRIC-CONSUMERS-ROLLOUT-001"
+
+contract:
+  movesMoney: false
+  setsCustomerVisible: true
+  idempotent: true
+  pnrPreflightRequired: true
+  approvalEnvelopeRequired: true
+  executionIntentRequired: true
+  dryRunByDefault: true
+  rollbackOnFailure: true
+  imageMutation: forbidden
+
+fixedTargets:
+  namespace: default
+  workloads:
+    - kind: deployment
+      name: crm-portal
+      container: crm-portal
+    - kind: statefulset
+      name: ncd-portal
+      container: ncd-portal
+    - kind: deployment
+      name: koretradex-platform
+      container: koretradex-platform
+
+requiredParameters:
+  contractSha256:
+    pattern: "^[a-f0-9]{64}$"
+    rule: must equal the immutable product-fabric ConfigMap annotation
+  executionIntentObject:
+    exact:
+      runbookId: RB-OMEGAFINAL-PRODUCT-FABRIC-CONSUMERS-ROLLOUT-001
+      requestedAction: WIRE_OMEGAFINAL_PRODUCT_FABRIC_CONSUMERS
+      movesMoney: false
+      setsCustomerVisible: true
+
+optionalParameters:
+  execute:
+    default: false
+
+mutation:
+  exactFields:
+    - spec.template.spec.containers[name].env[KORENET_OMEGAFINAL_PRODUCT_FABRIC_PATH]
+    - spec.template.spec.containers[name].volumeMounts[omegafinal-product-fabric]
+    - spec.template.spec.volumes[omegafinal-product-fabric]
+  configMap: omegafinal-product-fabric-v1
+  mountPath: /etc/korenet/product-fabric/omegafinal_product_fabric.v1.json
+
+verification:
+  - immutable ConfigMap digest equals approval-bound contractSha256
+  - server-side strategic patch dry-run for every pending target
+  - rollout completion for each mutated target
+  - exact env, read-only subPath mount, and ConfigMap volume in every live pod template
+
+rollback:
+  behavior: restore the exact pre-mutation spec.template for every mutated target in reverse order
+  imagePreservation: required
+  failureReporting: required
+
+implementation:
+  executionPath: python-script
+  scriptPath: Scripts/rb_omegafinal_product_fabric_consumers_rollout_001.py

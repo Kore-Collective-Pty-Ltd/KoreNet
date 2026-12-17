@@ -1,0 +1,11 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/KoreVaults.Core/KoreVaults.Core.csproj" />
+    <Project Path="src/KoreVaults.Infrastructure/KoreVaults.Infrastructure.csproj" />
+    <Project Path="src/KoreVaults.Service/KoreVaults.Service.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/KoreVaults.IntegrationTests/KoreVaults.IntegrationTests.csproj" />
+    <Project Path="tests/KoreVaults.UnitTests/KoreVaults.UnitTests.csproj" />
+  </Folder>
+</Solution>

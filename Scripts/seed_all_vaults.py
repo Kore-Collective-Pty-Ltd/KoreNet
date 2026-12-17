@@ -1,17 +1,7 @@
 #!/usr/bin/env python3
 """
 Seed All KoreNet Vaults into Azure SQL (MSSQL)
-==============================================
-Inserts all known vault definitions into the fabric.Vaults (EF Core/.NET),
-korenet.vaults (Python/FastAPI) and fabric.VaultBalances tables in the
-KoreNetProd database on korenet-sql-san-prod.
-
-Uses UPDATE-then-INSERT upserts — safe to re-run.
-
-Persistence is MSSQL-only: korenet_mssql resolves
-KORENET_SQL_CONNECTION_STRING (or an Azure-SQL KORENET_VAULT_DB_DSN) with
-AAD token auth. PostgreSQL DSNs are not honoured.
-
+=======================================
 Kore Collective (Pty) Ltd · 2020/118214/07
 """
 

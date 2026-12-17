@@ -1,0 +1,1 @@
+[{"op":"add","path":"/spec/template/spec/containers/0/env/-","value":{"name":"KORENET_ADMIN_PASSWORD","valueFrom":{"secretKeyRef":{"name":"korenet-secrets","key":"KORENET_ADMIN_PASSWORD"}}}}]

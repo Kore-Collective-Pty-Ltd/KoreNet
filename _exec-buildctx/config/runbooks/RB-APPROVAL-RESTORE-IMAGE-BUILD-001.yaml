@@ -1,0 +1,49 @@
+runbookId: RB-APPROVAL-RESTORE-IMAGE-BUILD-001
+version: "1.0.0"
+status: ACTIVE
+title: KoreNation Sovereign Grade - Approval Recovery Build Only
+risk: HIGH
+confirmationPhrase: "CONFIRM RUNBOOK EXECUTION: RB-APPROVAL-RESTORE-IMAGE-BUILD-001"
+
+contract:
+  movesMoney: false
+  deploysResources: false
+  buildsImages: true
+  sourceMustEqualMainHead: true
+  immutableDigestOutputRequired: true
+  approvalEnvelopeRequired: true
+  pnrPreflightRequired: true
+  executionIntentRequired: true
+  dryRunByDefault: true
+
+requiredParameters:
+  - sourceSha
+  - executionIntentObject
+optionalParameters:
+  - execute
+  - timeoutSeconds
+
+executionIntent:
+  runbookId: RB-APPROVAL-RESTORE-IMAGE-BUILD-001
+  requestedAction: BUILD_APPROVAL_RESTORE_API_IMAGE
+  movesMoney: false
+  deploymentPerformed: false
+
+outputs:
+  - images.approvalRestoreApi
+  - workflowRunId
+  - workflowRunUrl
+
+implementation:
+  executionPath: github-workflow-dispatch
+  workflowPath: .github/workflows/approval-restore-image-build.yml
+  scriptPath: Scripts/rb_approval_restore_image_build_001.py
+
+boundaries:
+  - builds only KoreNet.API/Dockerfile from the exact current main revision
+  - publishes only korenet/approval-restore-api with a source-and-correlation-specific tag
+  - rejects caller-supplied Dockerfiles, repositories, workflow paths and deployment flags
+  - returns a source, host, correlation and immutable digest bound receipt
+  - never updates latest or the deployed kore-orch tag
+  - performs no deployment, migration, Kubernetes, Helm, Entra, payment, settlement or ledger mutation
+  - a successful candidate build does not establish runtime readiness or change NO_GO

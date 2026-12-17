@@ -1,0 +1,53 @@
+================================================================================
+                         KORE COLLECTIVE PTY LTD
+                            DEPOSIT SLIP
+                    250K GBP FPS - FITZGERALD-REA SC
+================================================================================
+
+DEPOSIT CONFIRMATION
+Date: 2026-01-15 17:00:44 UTC
+Deposit ID: FPS-FITZ-1768496444
+Reference: KC-FPS-FITZGERALD-REA-250K
+
+ACCOUNT DETAILS
+Account Holder: FITZGERALD-REA SC
+Account Number: 78708192
+Sort Code: 55-61-20
+IBAN: GB98NWBK55612078708192
+BIC: NWBKGB2L
+Bank: NatWest Bank
+Country: United Kingdom
+
+DEPOSIT AMOUNT
+Currency: GBP
+Amount: 250,000.00
+Amount in Words: 250 Thousand GBP
+Value Date: 2026-01-15
+Settlement: T+0 (Same Day - Faster Payments)
+
+SOURCE DETAILS
+Source: BARC-SOVEREIGN-VAULT-UK-TREASURY
+Bank: Barclays Bank Plc
+SWIFT: BARCGB22
+Transfer Type: Faster Payments (FPS)
+Priority: Immediate
+
+VERIFICATION
+[X] Amount Verified: GBP 250,000.00
+[X] Account Verified: 78708192
+[X] Settlement Confirmed: T+0
+[X] Deposit Completed: IMMEDIATE
+
+AUTHORIZATION
+Authorized By: bryan@korecollective.co.za
+Authorization Level: Superadmin
+Digital Signature: APPLIED
+Timestamp: 2026-01-15T17:00:44.810591+00:00
+
+================================================================================
+This deposit slip confirms the successful credit of funds to the specified
+account via UK Faster Payments with immediate settlement (T+0).
+
+Security Features: Watermark, Digital Signature, QR Code
+Verification: https://verify.korenet.cloud/FPS-FITZ-1768496444
+================================================================================
