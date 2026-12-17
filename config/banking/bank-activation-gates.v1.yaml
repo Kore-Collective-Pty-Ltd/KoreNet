@@ -88,6 +88,8 @@ banks:
       - { owner: Nedbank, requirement: "Issue H2H statement SFTP credentials and the pinned host key (NEDBANK_STATEMENT_SFTP_*)" }
   SN-BANK-ZA-AFRICANBANK:
     connector: null
+  SN-BANK-ZA-DISCOVERY:
+    connector: null
   SN-BANK-ZA-BIDVEST:
     connector: null
   SN-BANK-ZA-ITHALA:
