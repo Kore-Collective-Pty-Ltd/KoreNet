@@ -29,8 +29,7 @@ RUN pip3 install \
     pydantic==2.5.0 \
     redis==5.0.1 \
     asyncio==3.4.3 \
-    aiohttp==3.9.1 \
-    psycopg2-binary==2.9.9
+    aiohttp==3.9.1
 
 # Create bridge user
 RUN useradd -r -m -s /bin/bash bridge
@@ -42,6 +41,7 @@ RUN mkdir -p \
     /var/log/bridge \
     && chown -R bridge:bridge /etc/bridge /var/lib/bridge /var/log/bridge
 
+# The original build sources must be restored and verified against canonical Azure SQL/Fabric before an image may be released.
 # Copy bridge files
 COPY omniversal-bridge-config.yaml /etc/bridge/config.yaml
 COPY omniversal-bridge-router.py /usr/local/bin/bridge-router.py
