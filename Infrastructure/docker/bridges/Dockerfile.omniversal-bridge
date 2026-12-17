@@ -1,41 +1,29 @@
-# Omniversal Bridge - Cross-Universe Routing
-FROM mcr.microsoft.com/dotnet/aspnet:10.0 AS base
-WORKDIR /app
-EXPOSE 8080 50051 9090
-
+# Omniversal bridge status service. Build with repository-root context:
+# docker build -f Infrastructure/docker/bridges/Dockerfile.omniversal-bridge .
+# Route calculation and transfer execution remain in the governed
+# UniversalBridges.Module; this service does not claim to execute transfers.
 FROM mcr.microsoft.com/dotnet/sdk:10.0 AS build
 WORKDIR /src
 
-# Copy project files
-COPY ["UniversalBridges.Service/UniversalBridges.Service.csproj", "UniversalBridges.Service/"]
-RUN dotnet restore "UniversalBridges.Service/UniversalBridges.Service.csproj"
+COPY Directory.Build.props Directory.Build.targets Directory.Packages.props global.json ./
+COPY UniversalBridges.Service/UniversalBridges.Service.csproj UniversalBridges.Service/
+RUN dotnet restore UniversalBridges.Service/UniversalBridges.Service.csproj
 
-# Copy source code
-COPY . .
-WORKDIR "/src/UniversalBridges.Service"
-RUN dotnet build "UniversalBridges.Service.csproj" -c Release -o /app/build
+COPY UniversalBridges.Service/ UniversalBridges.Service/
+RUN dotnet publish UniversalBridges.Service/UniversalBridges.Service.csproj \
+    --configuration Release --no-restore --output /app/publish /p:UseAppHost=false
 
-FROM build AS publish
-RUN dotnet publish "UniversalBridges.Service.csproj" -c Release -o /app/publish /p:UseAppHost=false
-
-FROM base AS final
+FROM mcr.microsoft.com/dotnet/aspnet:10.0 AS runtime
 WORKDIR /app
-COPY --from=publish /app/publish .
-
-# Install required packages
-RUN apt-get update && apt-get install -y \
-    curl \
-    ca-certificates \
+RUN apt-get update \
+    && apt-get install -y --no-install-recommends curl ca-certificates \
     && rm -rf /var/lib/apt/lists/*
+COPY --from=build /app/publish/ ./
+ENV ASPNETCORE_ENVIRONMENT=Production \
+    BRIDGE_TYPE=omniversal
+USER 10001:10001
+EXPOSE 8080 50051 9090
 
-# Set environment variables
-ENV ASPNETCORE_ENVIRONMENT=Production
-ENV ASPNETCORE_URLS=http://+:8080;http://+:50051
-ENV ENABLE_GRPC=true
-ENV ENABLE_HTTP2=true
-ENV BRIDGE_TYPE=omniversal
-ENV CROSS_UNIVERSE_ROUTING=true
-ENV QUANTUM_ENTANGLEMENT=enabled
-ENV MULTIVERSE_SYNC=enabled
-
+HEALTHCHECK --interval=30s --timeout=5s --start-period=20s --retries=3 \
+    CMD curl --fail --silent --show-error http://127.0.0.1:8080/health/live || exit 1
 ENTRYPOINT ["dotnet", "UniversalBridges.Service.dll"]
