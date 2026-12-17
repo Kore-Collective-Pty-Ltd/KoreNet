@@ -1,0 +1,11 @@
+{
+  "root": true,
+  "parser": "@typescript-eslint/parser",
+  "plugins": ["@typescript-eslint"],
+  "extends": ["eslint:recommended", "plugin:@typescript-eslint/recommended"],
+  "parserOptions": { "ecmaVersion": 2022, "sourceType": "module", "project": "./tsconfig.json" },
+  "overrides": [
+    { "files": ["**/*.test.ts"], "parserOptions": { "project": null } }
+  ],
+  "env": { "es2022": true, "node": true, "jest": true }
+}

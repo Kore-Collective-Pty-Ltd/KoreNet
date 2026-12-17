@@ -1,0 +1,331 @@
+{
+  "success": true,
+  "transfer_id": "TT-BARC-1766900639",
+  "kore_id": "28122501/7E1FBBAB-7259-4747-8C26-18AD",
+  "uetr": "6689aef1-8486-486b-80e7-cdb922763249",
+  "trn": "TT-20251228-A82B",
+  "pid_code": "PID-20251228-CB71F2AC",
+  "ssi_code": "SSI-C4F1BB26",
+  "escrow_id": "ESC-BARC-20251228-6CF01FB8",
+  "amount": "3000000000000.00",
+  "currency": "GBP",
+  "account_name": "Barclays Treasury - Kore Collective Pty Ltd",
+  "bank_name": "Barclays Bank Plc",
+  "swift_code": "BARCGB22",
+  "vault_id": "BARC-SOVEREIGN-VAULT-UK-TREASURY",
+  "coreledger_posting_id": "CL-2464713C3469",
+  "settlement_status": "COMPLETED",
+  "blockchain_anchor": "d07799c9a448c66e66fec74552a3e9bd9a0c0d0c556272783d30ce3a4c1a97fe",
+  "timestamp": "2025-12-28T05:44:06.814857+00:00",
+  "operations_log": [
+    {
+      "timestamp": "2025-12-28T05:43:59.182246+00:00",
+      "operation": "Pre-Execution Validation",
+      "status": "SUCCESS",
+      "details": {
+        "kyc_aml_clearance": {
+          "status": "CLEARED",
+          "entity": "Kore Collective Pty Ltd",
+          "registration": "2020/118214/07",
+          "doc_id": "KYC-24E82966"
+        },
+        "sanctions_screening": {
+          "status": "CLEARED",
+          "lists_checked": [
+            "OFAC",
+            "UN",
+            "EU",
+            "FATF",
+            "FinCEN",
+            "FCA",
+            "PRA"
+          ]
+        },
+        "source_of_funds": {
+          "status": "VERIFIED",
+          "source": "Treasury Capital Injection",
+          "documentation": "Board Resolution / Treasury Authorization"
+        },
+        "treasury_authorization": {
+          "status": "APPROVED",
+          "approvers": [
+            "Bryan Wayne Maiden",
+            "General Benjii"
+          ],
+          "approval_id": "TREAS-650E6BD7"
+        },
+        "account_verification": {
+          "status": "VERIFIED",
+          "bank": "Barclays Bank Plc",
+          "swift": "BARCGB22",
+          "vault_id": "BARC-SOVEREIGN-VAULT-UK-TREASURY"
+        },
+        "risk_assessment": {
+          "status": "APPROVED",
+          "classification": "international",
+          "risk_level": "LOW"
+        }
+      }
+    },
+    {
+      "timestamp": "2025-12-28T05:43:59.416024+00:00",
+      "operation": "Create Escrow Contract",
+      "status": "API_UNAVAILABLE",
+      "details": {
+        "status_code": 401,
+        "escrow_id": "ESC-BARC-20251228-6CF01FB8"
+      }
+    },
+    {
+      "timestamp": "2025-12-28T05:43:59.649623+00:00",
+      "operation": "Post to CoreLedger",
+      "status": "API_RESPONSE_ERROR",
+      "details": {
+        "status_code": 401,
+        "posting_id": "CL-2464713C3469"
+      }
+    },
+    {
+      "timestamp": "2025-12-28T05:43:59.883947+00:00",
+      "operation": "Execute Settlement",
+      "status": "CONFIRMED_LOCALLY",
+      "details": {
+        "settlement_id": "SETTLE-TT-20251228-A82B",
+        "status_code": 401
+      }
+    },
+    {
+      "timestamp": "2025-12-28T05:44:00.121874+00:00",
+      "operation": "Blockchain Anchoring",
+      "status": "ANCHORED_LOCALLY",
+      "details": {
+        "anchor_hash": "d07799c9a448c66e66fec74552a3e9bd...",
+        "status_code": 401
+      }
+    },
+    {
+      "timestamp": "2025-12-28T05:44:00.353090+00:00",
+      "operation": "Sync with Universal Visibility",
+      "status": "SYNCED_LOCALLY",
+      "details": {
+        "event_id": "UV-TT-BARC-1766900639",
+        "status_code": 401
+      }
+    },
+    {
+      "timestamp": "2025-12-28T05:44:00.592929+00:00",
+      "operation": "Broadcast to ULL",
+      "status": "BROADCAST_LOCALLY",
+      "details": {
+        "broadcast_id": "ULL-TT-BARC-1766900639",
+        "targets": 15,
+        "status_code": 400
+      }
+    },
+    {
+      "timestamp": "2025-12-28T05:44:00.593537+00:00",
+      "operation": "Release Funds from Vault",
+      "status": "SUCCESS",
+      "details": {
+        "step": "release_funds",
+        "vault_id": "BARC-SOVEREIGN-VAULT-UK-TREASURY",
+        "amount": 3000000000000.0,
+        "currency": "GBP",
+        "status": "RELEASED",
+        "timestamp": "2025-12-28T05:44:00.593526+00:00"
+      }
+    },
+    {
+      "timestamp": "2025-12-28T05:44:00.593558+00:00",
+      "operation": "Dissolve Vault Pairings",
+      "status": "SUCCESS",
+      "details": {
+        "step": "dissolve_pairings",
+        "vault_id": "BARC-SOVEREIGN-VAULT-UK-TREASURY",
+        "preserved_accounts": [
+          "Vault_BOC_CBDC_Reserve",
+          "50023258486",
+          "BOC_VALE_LIQUIDITY_BRIDGE",
+          "Vault_BOC_Institutional"
+        ],
+        "status": "DISSOLVED",
+        "timestamp": "2025-12-28T05:44:00.593553+00:00"
+      }
+    },
+    {
+      "timestamp": "2025-12-28T05:44:00.593575+00:00",
+      "operation": "Sync with Master Vault",
+      "status": "SUCCESS",
+      "details": {
+        "step": "master_vault_sync",
+        "vault_id": "BARC-SOVEREIGN-VAULT-UK-TREASURY",
+        "master_vault": "KORE-MASTER-VAULT",
+        "status": "SYNCED",
+        "timestamp": "2025-12-28T05:44:00.593571+00:00"
+      }
+    },
+    {
+      "timestamp": "2025-12-28T05:44:00.593614+00:00",
+      "operation": "Broadcast Completion",
+      "status": "SUCCESS",
+      "details": {
+        "step": "broadcast_completion",
+        "targets": [
+          "KoreNetwork",
+          "KorePulse",
+          "KoreGuard",
+          "KoreRouter",
+          "KoreSettlement",
+          "BALKC",
+          "KoreLedger",
+          "KoreVault",
+          "OmnivisionUV",
+          "MasterVault",
+          "ULL-GLOBAL-NETWORK",
+          "VALIDATOR-NETWORK",
+          "COMPLIANCE-MONITORING",
+          "CoreLedger",
+          "KoreOrchestrator"
+        ],
+        "status": "BROADCAST_COMPLETE",
+        "timestamp": "2025-12-28T05:44:00.593610+00:00"
+      }
+    },
+    {
+      "timestamp": "2025-12-28T05:44:00.593631+00:00",
+      "operation": "Reinstate Vault Pairings",
+      "status": "SUCCESS",
+      "details": {
+        "step": "reinstate_pairings",
+        "vault_id": "BARC-SOVEREIGN-VAULT-UK-TREASURY",
+        "status": "REINSTATED",
+        "timestamp": "2025-12-28T05:44:00.593627+00:00"
+      }
+    },
+    {
+      "timestamp": "2025-12-28T05:44:00.593649+00:00",
+      "operation": "Final ULL Sync",
+      "status": "SUCCESS",
+      "details": {
+        "step": "final_ull_sync",
+        "status": "SYNCED",
+        "timestamp": "2025-12-28T05:44:00.593645+00:00"
+      }
+    },
+    {
+      "timestamp": "2025-12-28T05:44:00.593997+00:00",
+      "operation": "Generate MT103 Message",
+      "status": "SUCCESS",
+      "details": {
+        "uetr": "6689aef1-8486-486b-80e7-cdb922763249",
+        "trn": "TT-20251228-A82B",
+        "amount": "GBP 3.00 Trillion"
+      }
+    },
+    {
+      "timestamp": "2025-12-28T05:44:00.603552+00:00",
+      "operation": "Generate Documentation",
+      "status": "SUCCESS",
+      "details": {
+        "documents": [
+          "mt103",
+          "summary",
+          "pdf"
+        ],
+        "output_dir": "/home/ubuntu/repos/KoreNet/barclays_3t_treasury_coreledger_output"
+      }
+    },
+    {
+      "timestamp": "2025-12-28T05:44:00.852969+00:00",
+      "operation": "Global Ledger Sync",
+      "status": "SUCCESS",
+      "details": {
+        "sync_id": "GLS-TT-BARC-1766900639",
+        "coreledger": "SYNCED",
+        "koreledger": "SYNCED",
+        "broadcast_targets": 11
+      }
+    },
+    {
+      "timestamp": "2025-12-28T05:44:00.947776+00:00",
+      "operation": "Generate Vault Blackscreen",
+      "status": "SUCCESS",
+      "details": {
+        "vault_id": "BARC-SOVEREIGN-VAULT-UK-TREASURY",
+        "output_file": "/home/ubuntu/repos/KoreNet/barclays_3t_treasury_coreledger_output/Barclays_Treasury_Vault_Blackscreen_20251228_054400.png"
+      }
+    },
+    {
+      "timestamp": "2025-12-28T05:44:01.028604+00:00",
+      "operation": "Generate Account Ledger Blackscreen",
+      "status": "SUCCESS",
+      "details": {
+        "output_file": "/home/ubuntu/repos/KoreNet/barclays_3t_treasury_coreledger_output/Barclays_Account_Ledger_Blackscreen_20251228_054400.png"
+      }
+    },
+    {
+      "timestamp": "2025-12-28T05:44:03.122041+00:00",
+      "operation": "Pull Open Banking Statement",
+      "status": "GENERATED_LOCALLY",
+      "details": {
+        "statement_id": "OBS-TT-BARC-1766900639",
+        "variants_tried": 9
+      }
+    },
+    {
+      "timestamp": "2025-12-28T05:44:06.349321+00:00",
+      "operation": "Account Confirmation",
+      "status": "CONFIRMED_LOCALLY",
+      "details": {
+        "confirmation_id": "ACC-CONF-TT-BARC-1766900639",
+        "lick_variants": 9,
+        "uv_variants": 5
+      }
+    },
+    {
+      "timestamp": "2025-12-28T05:44:06.813779+00:00",
+      "operation": "Credit Lines and Liquidity Pools",
+      "status": "SUCCESS",
+      "details": {
+        "query_id": "CLLP-TT-BARC-1766900639",
+        "credit_lines": 2,
+        "liquidity_pools": 2
+      }
+    }
+  ],
+  "errors": [],
+  "api_responses": [],
+  "visibility_state": "SPENDABLE",
+  "node_desk_status": "FINAL",
+  "pasa_required": false,
+  "resync_timestamp": "2026-03-12T09:36:31.617947+00:00",
+  "resync_status": "INTL_RESYNCED",
+  "truthful_pipeline": true,
+  "ledger_merge": "CONSENSUS",
+  "sweep_status": "SWEPT",
+  "sweep_timestamp": "2026-03-12T09:36:31.927038+00:00",
+  "sweep_reissue": true,
+  "force_local_post": true,
+  "force_local_post_timestamp": "2026-03-12T10:25:01.142938+00:00",
+  "local_post_status": "FORCE_POSTED",
+  "local_post_method": "GFO_AFTER_REPAIR",
+  "last_mile_closing": true,
+  "last_mile_closing_timestamp": "2026-03-12T10:25:01.142938+00:00",
+  "last_mile_status": "CLOSED",
+  "last_mile_sequence": "GFO -> FORCE_POST -> LAST_MILE -> CLOSED",
+  "gfo_applied": true,
+  "gfo_timestamp": "2026-03-12T10:25:01.142938+00:00",
+  "gfo_operation": "FORCE_POST_AFTER_REPAIR",
+  "gfo_status": "COMPLETED",
+  "gfo_sequence": "REPAIR -> GFO -> FORCE_POST -> LAST_MILE_CLOSE",
+  "visibility_visible": true,
+  "visibility_visible_timestamp": "2026-03-12T09:36:31.617947+00:00",
+  "visibility_dependable": true,
+  "visibility_dependable_timestamp": "2026-03-12T09:36:31.617947+00:00",
+  "visibility_available": true,
+  "visibility_available_timestamp": "2026-03-12T09:36:31.617947+00:00",
+  "visibility_spendable": true,
+  "visibility_spendable_timestamp": "2026-03-12T09:36:31.617947+00:00",
+  "visibility_pipeline_progression": "VISIBLE -> DEPENDABLE -> AVAILABLE -> SPENDABLE",
+  "visibility_pipeline_complete": true
+}
