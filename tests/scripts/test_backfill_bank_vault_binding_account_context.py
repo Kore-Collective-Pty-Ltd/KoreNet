@@ -9,9 +9,7 @@ from pathlib import Path
 import pytest
 
 ROOT = Path(__file__).resolve().parents[2]
-RETIRED_SCRIPTS = (
-    "backfill_bank_vault_binding_account_context.py",
-)
+RETIRED_SCRIPTS = ("backfill_bank_vault_binding_account_context.py",)
 
 
 @pytest.mark.parametrize("filename", RETIRED_SCRIPTS)
