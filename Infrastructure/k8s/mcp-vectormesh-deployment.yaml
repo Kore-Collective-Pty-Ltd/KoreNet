@@ -67,18 +67,6 @@ spec:
               value: korenet-servicebus-premium.servicebus.windows.net
             - name: HEALTH_PORT
               value: "8080"
-            - name: VECTORMESH_PG_CONNECTION_STRING
-              valueFrom:
-                secretKeyRef:
-                  name: korenet-secrets
-                  key: vectormesh-db-url
-                  optional: true
-            - name: POSTGRES_CONNECTION_STRING
-              valueFrom:
-                secretKeyRef:
-                  name: korenet-secrets
-                  key: postgres-connection-string
-                  optional: true
             - name: VECTORMESH_SCHEMA
               value: "public"
             - name: VECTORMESH_TABLE
