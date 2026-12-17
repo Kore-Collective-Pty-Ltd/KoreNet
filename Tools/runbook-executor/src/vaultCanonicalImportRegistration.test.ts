@@ -32,7 +32,9 @@ describe('Canonical vault import registration', () => {
     expect(spec).toContain('createsNonZeroBalance: false');
     expect(spec).toContain('pnrPreflightRequired: true');
     expect(spec).toContain('approvalEnvelopeRequired: true');
-    expect(spec).toContain('dryRunByDefault: true');
+    expect(spec).toContain('dryRunByDefault: false');
+    expect(spec).toContain('amendedBy: owner-directive-2026-11-22');
+    expect(spec).toContain('executablePosture: live-production');
     expect(spec).toContain('importedVaultLocked: true');
     expect(spec).toContain('unknownCurrency: XXX');
   });

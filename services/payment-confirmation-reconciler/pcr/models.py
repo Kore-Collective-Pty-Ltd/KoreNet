@@ -55,6 +55,14 @@ class PendingPayment:
     dispatched_at: Optional[str] = None
     age_minutes: Optional[int] = None
     source: str = "unknown"
+    # Same-bank book-transfer evidence fields (owner-approved rule 2026-12-06:
+    # for routes whose sender and beneficiary institution are the same, the
+    # internal ledger posting IS the destination-booking evidence — no external
+    # rail message exists for an intra-institution movement).
+    sender_bic: Optional[str] = None
+    gl_posted: Optional[bool] = None
+    posted_at: Optional[str] = None
+    settlement_reference: Optional[str] = None
 
 
 @dataclass(frozen=True)

@@ -46,8 +46,8 @@ global:
 
   secrets:
     vault: korenet-kv
-    postgresSecretName: korenet-secrets
-    postgresSecretKey: postgresConnectionString
+    databaseSecretName: korenet-secrets
+    databaseSecretKey: database-connection-string
     redisSecretName: azure-redis-secret
     redisSecretKey: connectionString
 
