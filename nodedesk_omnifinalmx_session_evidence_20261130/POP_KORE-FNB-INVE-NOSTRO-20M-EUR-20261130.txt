@@ -1,0 +1,25 @@
+KORENET NODE DESK - PROOF OF PAYMENT
+=================================================
+Generated      : 2026-11-30T14:18:23.530565+00:00Z
+Crossing ID    : XNG-MX3C9DVN-AFCE5074
+Reference      : KORE-FNB-INVE-NOSTRO-20M-EUR-20261130
+Status         : SETTLED
+Rail           : internal (ISO 20022) / unified settlement
+UETR           : 4915b1d9-3d38-47e3-afd9-469800d12d33
+Message ID     : PACS008-20261130-546106AD
+Match leg      : KORE-FNB-INVE-NOSTRO-20M-EUR-20261130-LEG
+Settlement ref : SETTLE-KORE-FNB-INVE-NOSTRO-20M-EUR-20261130
+
+AMOUNT         : EUR 20,000,000.00
+
+DEBIT
+  Member       : fnb
+  Account      : SOV-FIRNZAJJ-NOSTRO-ZAR
+
+CREDIT
+  Member       : investec
+  Account      : 5002325848601
+  Name         : Investec nostro 5002325848601 (IVESZAJJ)
+
+Remittance     : Nostro-to-nostro EUR 20M - FNB nostro Omega777 to Investec nostro
+Provenance     : LOCAL_IMPLEMENTATION (fabricated: false)
