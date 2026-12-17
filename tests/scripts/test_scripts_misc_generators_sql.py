@@ -22,17 +22,13 @@ sys.path.insert(0, str(SCRIPTS))
 sys.path.insert(0, str(ROOT))
 
 import _sql_env  # noqa: E402
-import check_eg_tables  # noqa: E402
 import reconcile_simulated_placeholder_hashes as recon  # noqa: E402
-import scan_simulated_tranches as scan  # noqa: E402
 
 PORTED = [
     "Scripts/activate_uganda_banks.py",
     "Scripts/apply_sync_ledger_migration.py",
-    "Scripts/check_eg_tables.py",
     "Scripts/reconcile_identifier_claims.py",
     "Scripts/reconcile_simulated_placeholder_hashes.py",
-    "Scripts/scan_simulated_tranches.py",
     "Scripts/settlement_replay_harness.py",
     "Scripts/rotate-migrate-korenet-secrets.ps1",
     "Scripts/setup-akv-secrets.ps1",
@@ -118,8 +114,7 @@ def _guard_patterns():
 @pytest.mark.parametrize("rel", PORTED)
 def test_ported_file_has_no_pg_guard_hits(rel):
     path = ROOT / rel
-    if not path.exists():
-        pytest.skip(f"{rel} not checked out")
+    assert path.is_file(), f"Active SQL port is missing: {rel}"
     text = path.read_text(encoding="utf-8", errors="replace")
     hits = [
         (n, desc)
@@ -243,76 +238,7 @@ def test_apply_gate_still_requires_confirm(monkeypatch, tmp_path, capsys):
 
 
 # --------------------------------------------------------------------------- #
-# scan_simulated_tranches                                                      #
-# --------------------------------------------------------------------------- #
-def test_scanner_cursor_is_select_only():
-    cur = scan._ReadOnlyCursor(FakeCursor(FakeConn()))
-    for stmt in ("UPDATE dbo.t SET a = 1", "DELETE FROM dbo.t",
-                 "SELECT 1; DROP TABLE dbo.t", "EXEC sp_who"):
-        with pytest.raises(scan.ReadOnlyViolation):
-            cur.execute(stmt)
-    cur.execute("SELECT 1")
-
-
-def test_scanner_connect_uses_sql_env(monkeypatch):
-    conn = FakeConn()
-    monkeypatch.setattr(_sql_env, "connect", lambda *a, **k: conn)
-    ro = scan.connect("Server=x;Database=y")
-    assert isinstance(ro, scan._ReadOnlyConnection)
-    assert conn.readonly is True
-
-
-def test_discover_tables_uses_information_schema_in_list():
-    conn = FakeConn(lambda sql, p: ([("dbo", "payment_mirror_tranches"),
-                                     ("fabric", "unrelated")], None))
-    cur = scan._ReadOnlyCursor(FakeCursor(conn))
-    out = scan.discover_tables(cur, ["dbo", "fabric"], None)
-    sql, params = conn.executed[0]
-    assert "INFORMATION_SCHEMA.TABLES" in sql and "IN (?, ?)" in sql
-    assert params == ("dbo", "fabric")
-    assert out == [("dbo", "payment_mirror_tranches")]
-    assert scan.discover_tables(cur, [], ["payment_mirror_tranches"]) == [
-        ("dbo", "payment_mirror_tranches")]
-
-
-def test_scan_table_emits_tsql(monkeypatch):
-    def responder(sql, params):
-        if "INFORMATION_SCHEMA.COLUMNS" in sql and "DATA_TYPE FROM" not in sql:
-            return [("uetr", "nvarchar"), ("tx_hash_mint", "nvarchar"),
-                    ("status", "nvarchar"), ("amount", "decimal")], None
-        if "TABLE_CONSTRAINTS" in sql:
-            return [("uetr",)], None
-        if sql.startswith("SELECT TOP (?) [uetr]"):
-            return [("u-1", PLACEHOLDER, "SETTLED")], None
-        return [], None
-
-    conn = FakeConn(responder)
-    cur = scan._ReadOnlyCursor(FakeCursor(conn))
-    hits, note = scan.scan_table(cur, "dbo", "payment_mirror_tranches", 5)
-    sql, params = conn.executed[-1]
-    assert sql.startswith("SELECT TOP (?) [uetr], [tx_hash_mint], [status] "
-                          "FROM [dbo].[payment_mirror_tranches] WHERE ")
-    assert "LIKE ?" in sql and "ILIKE" not in sql and "::text" not in sql
-    assert params[0] == 5
-    assert "SELECT TOP (1)" in conn.executed[1][0]
-    assert len(hits) == 1 and hits[0].promoted and hits[0].pk_hint == "u-1"
-
-
-def test_scanner_identifier_quoting():
-    assert scan._q("we]ird") == "[we]]ird]"
-
-
-def test_scanner_resolves_sql_env_vars(monkeypatch):
-    for var in scan.DSN_ENV_VARS:
-        monkeypatch.delenv(var, raising=False)
-    monkeypatch.setenv("KORENET_SQL_CONNECTION_STRING", "Server=x;Database=y")
-    dsn, src = scan.resolve_dsn(argparse.Namespace(dsn=None, dsn_file=None))
-    assert dsn == "Server=x;Database=y"
-    assert src == "env KORENET_SQL_CONNECTION_STRING"
-
-
-# --------------------------------------------------------------------------- #
-# reconcile_identifier_claims / check_eg_tables / deliverables                 #
+# reconcile_identifier_claims / deliverables                 #
 # --------------------------------------------------------------------------- #
 def test_identifier_claims_connect_uses_sql_env(monkeypatch):
     import reconcile_identifier_claims as claims
@@ -323,21 +249,6 @@ def test_identifier_claims_connect_uses_sql_env(monkeypatch):
     assert claims._connect() is seen["conn"]
     source = Path(claims.__file__).read_text(encoding="utf-8")
     assert "FROM fabric.{table}" in source and "UPDATE fabric.{table}" in source
-
-
-def test_check_eg_tables_is_read_only(monkeypatch, capsys):
-    def responder(sql, params):
-        if "INFORMATION_SCHEMA.TABLES" in sql:
-            return [("Treaties",), ("TreatySignatures",)], None
-        return [("20261031001258_ModuleFoldInWave1",)], None
-
-    conn = FakeConn(responder)
-    monkeypatch.setattr(check_eg_tables, "connect", lambda *a, **k: conn)
-    assert check_eg_tables.main([]) == 0
-    out = capsys.readouterr().out
-    assert "Treaties" in out and "ModuleFoldInWave1" in out
-    assert all(s.lstrip().upper().startswith("SELECT") for s, _ in conn.executed)
-    assert conn.closed
 
 
 def test_comprehensive_deliverables_reads_fabric_pairings(monkeypatch):
@@ -381,3 +292,8 @@ def test_uganda_edge_config_database_matches_committed_outputs():
         doc = yaml.safe_load(path.read_text(encoding="utf-8"))
         if isinstance(doc, dict) and "database" in doc:
             assert doc["database"] == expected, path.name
+
+@pytest.mark.parametrize("filename", ("check_eg_tables.py", "scan_simulated_tranches.py"))
+def test_archived_scanner_is_not_an_active_script(filename):
+    assert not (SCRIPTS / filename).exists()
+    assert (ROOT / "retired" / "pg-scripts" / filename).is_file()
