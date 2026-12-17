@@ -80,12 +80,11 @@ _SCHEMA_APPLOCK_RESOURCE = "korenet_scaffold_schema_5238410720260715"
 
 
 def _is_production() -> bool:
-    env = os.environ.get(
-        "ASPNETCORE_ENVIRONMENT", os.environ.get("ENVIRONMENT", "")
-    ).lower()
-    if env in ("production", "prod"):
-        return True
-    return os.environ.get("KORENET_PRODUCTION", "").lower() in ("1", "true", "yes")
+    # Any production marker wins, including conflicting environment settings.
+    return any(
+        os.environ.get(name, "").strip().lower() in ("production", "prod")
+        for name in ("ASPNETCORE_ENVIRONMENT", "ENVIRONMENT")
+    ) or os.environ.get("KORENET_PRODUCTION", "").strip().lower() in ("1", "true", "yes")
 
 
 def _volatile_storage_allowed() -> bool:
