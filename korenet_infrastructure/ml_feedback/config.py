@@ -161,7 +161,7 @@ class FeedbackLoopSettings:
         return cls(
             servicebus_namespace=_env(
                 "FEEDBACK_SERVICEBUS_NAMESPACE",
-                "korenet-servicebus-premium.servicebus.windows.net",
+                "korenet-sbus-alias.servicebus.windows.net",
             ),
             feedback_topic=feedback_topic,
             feedback_subscription=feedback_subscription,

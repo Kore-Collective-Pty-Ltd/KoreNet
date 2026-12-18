@@ -18,8 +18,8 @@ global:
     sslMode: "Require"
   messageBus:
     type: "azureServiceBus"
-    host: "korenet-servicebus-premium.servicebus.windows.net"
-    namespace: "korenet-servicebus-premium"
+    host: "korenet-sbus-alias.servicebus.windows.net"
+    namespace: "korenet-servicebus"
     rabbitmqEnabled: false
   redis:
     host: "korenet-redis.redis.cache.windows.net"

@@ -57,6 +57,8 @@ nodeSelector: {}
 tolerations: []
 affinity: {}
 env:
+  - name: SweepWorkers__AckRetrieval__Enabled
+    value: "false"
   - name: ASPNETCORE_ENVIRONMENT
     value: Production
   - name: SETTLEMENT_CLEARING_ENABLED

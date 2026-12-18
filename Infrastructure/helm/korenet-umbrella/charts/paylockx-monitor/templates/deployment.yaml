@@ -31,6 +31,8 @@ spec:
               containerPort: 8080
               protocol: TCP
           env:
+            - name: SweepWorkers__AckRetrieval__Enabled
+              value: "false"
             - name: ENVIRONMENT
               value: production
             - name: PORT

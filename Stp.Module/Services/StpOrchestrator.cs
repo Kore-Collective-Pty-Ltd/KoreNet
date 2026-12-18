@@ -90,17 +90,80 @@ public sealed class StpOrchestrator
 
     private async Task<StpResult> ExecuteFreshAsync(CanonicalTransfer t, CancellationToken ct)
     {
-        // VALIDATING — every mandatory control passes or throws deterministically.
-        await TransitionAsync(t, StpStates.VALIDATING, ct);
+        var record = await _store.GetByPaymentIdAsync(paymentId, ct)
+            ?? throw new InvalidOperationException($"transfer '{paymentId}' not found");
+        if (record.State != StpExceptionStates.RECONCILING)
+            return new StpResult { PaymentId = paymentId, State = record.State, Executed = false };
+
+        var resolved = await _resolver.ResolveAsync(record.Transfer, ct);
+        if (resolved.Outcome.Outcome == AdapterOutcomeKind.Accepted)
+        {
+            // Original landed — continue from SUBMITTED semantics into settlement.
+            record.State = StpStates.SUBMITTED;
+            var result = await SettleAcceptedAsync(record.Transfer, ct);
+            return result;
+        }
+        if (resolved.Outcome.Outcome == AdapterOutcomeKind.Rejected
+            || resolved.Outcome.Outcome == AdapterOutcomeKind.NetworkFailure)
+        {
+            var failedState = resolved.Outcome.Outcome == AdapterOutcomeKind.NetworkFailure
+                ? StpExceptionStates.FAILED_NETWORK
+                : StpExceptionStates.FAILED_EXTERNAL;
+            await _store.TransitionAsync(paymentId, failedState, ct);
+            return new StpResult
+            {
+                Executed = false, PaymentId = paymentId,
+                CorrelationId = record.Transfer.CorrelationId,
+                State = failedState,
+                ExceptionCode = failedState
+            };
+        }
+        return new StpResult { Executed = false, PaymentId = paymentId, State = StpExceptionStates.RECONCILING };
+    }
+
+    // ─── pipeline ─────────────────────────────────────────────────────────────
+
+    private async Task<StpResult> ExecuteStraightThroughAsync(CanonicalTransfer t, CancellationToken ct)
+    {
+        // VALIDATING — all mandatory controls; each refuses deterministically.
+        await _store.TransitionAsync(t.PaymentId, StpStates.VALIDATING, ct);
+        await PublishTransitionAsync(t, StpStates.VALIDATING, ct);
+
         foreach (var control in _controls)
             await control.ValidateAsync(t, ct);
         await TransitionAsync(t, StpStates.VALIDATED, ct);
 
         // FUNDED — atomic earmark. Failure is REJECT_INSUFFICIENT_FUNDS, not a hold.
         if (!await _funds.TryEarmarkAsync(t.PaymentId, t.Funding, t.Amount, t.Currency, ct))
+            throw StpException.InsufficientFunds(t.Funding.SourceAccountId, t.Amount, 0m);
+        await _store.TransitionAsync(t.PaymentId, StpStates.FUNDED, ct);
+        await PublishTransitionAsync(t, StpStates.FUNDED, ct);
+
+        // ROUTED + SUBMITTED — automatic route selection, idempotent submission.
+        var execution = await _routeEngine.ExecuteAsync(t, (rail, provider) =>
         {
-            var available = await _funds.GetAvailableAsync(t.Funding, t.Currency, ct);
-            throw StpException.InsufficientFunds(t.Funding.SourceAccountId, t.Amount, available);
+            t.RouteAttempts.Add(new RouteAttempt { Rail = rail, Provider = provider });
+            return Task.CompletedTask;
+        }, ct);
+        t.SelectedRail = execution.Rail;
+        t.SelectedProvider = execution.Provider;
+        var submission = execution.Submission;
+        await _store.TransitionAsync(t.PaymentId, StpStates.ROUTED, ct);
+        await PublishTransitionAsync(t, StpStates.ROUTED, ct);
+        await _store.TransitionAsync(t.PaymentId, StpStates.SUBMITTED, ct);
+        await PublishTransitionAsync(t, StpStates.SUBMITTED, ct);
+
+        if (submission.Outcome == AdapterOutcomeKind.Unknown)
+        {
+            await _store.TransitionAsync(t.PaymentId, StpExceptionStates.RECONCILING, ct);
+            await PublishTransitionAsync(t, StpExceptionStates.RECONCILING, ct);
+            return new StpResult
+            {
+                Executed = false, PaymentId = t.PaymentId, CorrelationId = t.CorrelationId,
+                State = StpExceptionStates.RECONCILING,
+                SelectedRail = t.SelectedRail, SelectedProvider = t.SelectedProvider,
+                ExceptionDetail = submission.Detail ?? "external outcome unknown; reconciling"
+            };
         }
         await TransitionAsync(t, StpStates.FUNDED, ct);
 
@@ -386,9 +449,7 @@ public sealed class StpOrchestrator
                 CorrelationId = t.CorrelationId,
                 KoreId = t.BeneficialHolderKoreId,
                 Code = ex.Code,
-                Detail = ex.Message,
-                Rail = t.SelectedRail,
-                Provider = t.SelectedProvider
+                Detail = ex.Message
             }, ct);
         }
         catch { }

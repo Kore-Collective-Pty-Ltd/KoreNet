@@ -380,8 +380,7 @@ def _decode_datetimeoffset(value):
 def _pyodbc_connect(dsn):
     import pyodbc
 
-    login_timeout = int(os.getenv("KORENET_SQL_LOGIN_TIMEOUT_S", "30"))
-    connection = pyodbc.connect(dsn, timeout=login_timeout, autocommit=True)
+    connection = pyodbc.connect(dsn, timeout=10, autocommit=True)
     connection.add_output_converter(SQL_SS_TIMESTAMPOFFSET, _decode_datetimeoffset)
     return connection
 

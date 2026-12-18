@@ -50,7 +50,7 @@ spec:
             - containerPort: 8080
           env:
             - name: SERVICE_BUS_NAMESPACE_FQDN
-              value: korenet-servicebus-premium.servicebus.windows.net
+              value: korenet-sbus-alias.servicebus.windows.net
             - name: KORETRADEX_EVENT_TOPIC
               value: korenet-trade-events
             - name: KORETRADEX_REQUIRE_EVENTBUS

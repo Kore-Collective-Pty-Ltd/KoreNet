@@ -1153,11 +1153,8 @@ def generate_korenow_whitepaper():
         ["Image Registry", "korenetsacr.azurecr.io/korenow:7.7.7"],
         ["Ingress", "Nginx with TLS termination (korenetcloud cert)"],
         ["DNS", "korenow.korenet.cloud"],
-        ["Database", "Azure SQL Server (korenet-sql-san-prod.database.windows.net)"],
-        [
-            "Message Bus",
-            "Azure Service Bus (korenet-servicebus.servicebus.windows.net)",
-        ],
+        ["Database", "PostgreSQL (korenetprog.postgres.database.azure.com)"],
+        ["Message Bus", "Azure Service Bus (korenet-sbus-alias.servicebus.windows.net)"],
         ["Cache", "Redis (redis-master.korenet:6379)"],
         ["Key Vault", "wildcardcloudcert.vault.azure.net"],
         ["Monitoring", "Prometheus + Grafana + KorePulse"],
