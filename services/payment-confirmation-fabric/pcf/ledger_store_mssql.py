@@ -12,6 +12,7 @@ from __future__ import annotations
 
 import os
 import threading
+import time
 import re
 from contextlib import closing
 from dataclasses import fields
@@ -45,21 +46,60 @@ INSERT_SQL = (
 )
 
 
+def _connect_with_retry(connect):
+    """Apply the fleet's bounded SQL login retry policy to a connection factory.
+
+    korenet-sql-san-prod intermittently exceeds ODBC login timeouts from the
+    AKS cluster.  source_factory.connect already retries ordinary read-only
+    evidence connections; durable writer startup must not fail closed on a
+    single transient login failure either.
+    """
+    attempts = int(os.environ.get("PCF_SQL_CONNECT_ATTEMPTS", "3"))
+    last = None
+    for attempt in range(max(1, attempts)):
+        try:
+            return connect()
+        except Exception as exc:  # noqa: BLE001 - re-raised after retries
+            last = exc
+            if attempt + 1 < attempts:
+                time.sleep(2 ** attempt)
+    raise last
+
+
 class MssqlLedgerWriter:
-    def __init__(self, dsn: str):
+    def __init__(self, dsn: str, expected_database: str = "KoreNetProd"):
         from .mssql_source import _normalize_dsn
 
         # _normalize_dsn injects ApplicationIntent=ReadOnly; writers must not carry it.
         self._dsn = _normalize_dsn(dsn).replace(";ApplicationIntent=ReadOnly", "")
+        self.expected_database = expected_database
         self._lock = threading.Lock()
         self._conn = None
+
+    def assert_ready(self) -> None:
+        """Verify writer connectivity, database identity and evidence schema.
+
+        Startup must prove the durable evidence path rather than inferring it
+        from the presence of a connection string.  This performs no write.
+        """
+        try:
+            cursor = self._connection().cursor()
+            identity = cursor.execute("SELECT DB_NAME()").fetchone()
+            if not identity or identity[0] != self.expected_database:
+                raise RuntimeError("Ledger writer database identity mismatch")
+            cursor.execute(READ_SCHEMA_SQL)
+        except Exception:
+            self._conn = None
+            raise
 
     def _connection(self):
         if self._conn is None:
             from .mssql_source import pyodbc_connect
 
-            self._conn = pyodbc_connect(
-                self._dsn, timeout_s=15, normalize=False, autocommit=True
+            self._conn = _connect_with_retry(
+                lambda: pyodbc_connect(
+                    self._dsn, timeout_s=15, normalize=False, autocommit=True
+                )
             )
             self._conn.timeout = 15
         return self._conn
@@ -81,7 +121,8 @@ class MssqlLedgerWriter:
 
 def writer_from_env() -> Optional[MssqlLedgerWriter]:
     dsn = os.environ.get(WRITER_ENV)
-    return MssqlLedgerWriter(dsn) if dsn else None
+    database = os.environ.get("PCF_STATE_SQL_DATABASE", "KoreNetProd")
+    return MssqlLedgerWriter(dsn, database) if dsn else None
 
 
 _LOOKUP_KEYS = ("ledger_event_id", "correlation_id", "uetr", "instruction_id", "payment_id", "settlement_id", "external_reference")
@@ -103,6 +144,15 @@ class MssqlLedgerReader:
         self.tenant_id = tenant_id
         self.report_error = report_error
         self.expected_database = expected_database
+
+    def assert_ready(self) -> None:
+        """Verify reader connectivity, database identity and schema without reading evidence."""
+        with closing(self.connect()) as connection:
+            cursor = connection.cursor()
+            identity = cursor.execute("SELECT DB_NAME()").fetchone()
+            if not identity or identity[0] != self.expected_database:
+                raise RuntimeError("Ledger reader database identity mismatch")
+            cursor.execute(READ_SCHEMA_SQL)
 
     def __call__(self, **keys):
         if any(key not in _LOOKUP_KEYS for key in keys):
@@ -159,10 +209,13 @@ class MssqlLedgerReader:
 
 
 def reader_from_env(report_error):
-    from .mssql_source import connect, resolve_dsn
+    from . import source_factory
+    from .mssql_source import resolve_dsn
 
     tenant = os.environ.get("PCF_STATE_TENANT_ID", "")
     if not resolve_dsn() or not tenant:
         return None
     database = os.environ.get("PCF_STATE_SQL_DATABASE", "KoreNetProd")
-    return MssqlLedgerReader(lambda: connect(timeout_s=15), tenant, report_error, database)
+    return MssqlLedgerReader(
+        lambda: source_factory.connect(timeout_s=15), tenant, report_error, database
+    )

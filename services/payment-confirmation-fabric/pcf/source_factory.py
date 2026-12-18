@@ -46,6 +46,16 @@ def has_dsn() -> bool:
     return bool(adapter().resolve_dsn())
 
 
+def connect_once(timeout_s: int = 15):
+    """Open one read-only provider connection without retrying.
+
+    This is used by the persistent readiness probe: once a connection is
+    established it is kept warm, while a reconnect may be retried by the
+    caller outside the latency-sensitive probe path when appropriate.
+    """
+    return adapter().connect(timeout_s=timeout_s)
+
+
 def connect(timeout_s: int = 15):
     """Open a read-only connection for the active provider. Fail closed.
 
@@ -61,7 +71,7 @@ def connect(timeout_s: int = 15):
     last: Optional[Exception] = None
     for attempt in range(max(1, attempts)):
         try:
-            return adapter().connect(timeout_s=timeout_s)
+            return connect_once(timeout_s=timeout_s)
         except Exception as exc:  # noqa: BLE001 - re-raised after retries
             last = exc
             if attempt + 1 < attempts:
