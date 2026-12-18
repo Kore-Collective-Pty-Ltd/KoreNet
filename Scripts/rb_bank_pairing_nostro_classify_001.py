@@ -18,33 +18,14 @@ multi-role match. Rows that cannot be derived are left untyped and reported.
 """
 import json
 import os
-import re
 import sys
-from contextlib import closing
 from datetime import datetime, timezone
 
-_SCRIPTS_DIR = os.path.dirname(os.path.abspath(__file__))
-if _SCRIPTS_DIR not in sys.path:
-    sys.path.insert(0, _SCRIPTS_DIR)
-
-from _sql_env import connect as _sql_connect  # noqa: E402
-from _sql_env import try_sql_connection_string as _sql_connstr_opt  # noqa: E402
+import psycopg2
 
 RUNBOOK_ID = "RB-BANK-PAIRING-NOSTRO-CLASSIFY-001"
 REQUESTED_ACTION = "CLASSIFY_UNTYPED_NOSTRO_BANK_PAIRINGS"
 TARGET_TYPE = "NOSTRO_ACCOUNT"
-
-# Azure SQL (PostgreSQL is retired). The catalogue is pinned so a connection
-# string naming any other database cannot silently redirect the write.
-SQL_ENV_VAR = "KORENET_SQL_CONNECTION_STRING"
-DATABASE = "KoreNetProd"
-
-# LOCK TABLE ... IN SHARE ROW EXCLUSIVE MODE equivalent: an exclusive table lock
-# held to the end of the transaction blocks every concurrent writer (and every
-# other runbook taking this lock). Row-versioned readers are not blocked.
-LOCK_STATEMENT = (
-    "SELECT COUNT_BIG(*) FROM fabric.[BankAccountPairings] WITH (TABLOCKX, HOLDLOCK)"
-)
 
 
 def fail(message: str) -> None:
@@ -52,27 +33,36 @@ def fail(message: str) -> None:
     raise SystemExit(2)
 
 
-def resolve_connection_string() -> str:
-    """Resolve the Azure SQL connection string, fail closed. Never printed."""
-    raw = _sql_connstr_opt(SQL_ENV_VAR)
-    if not raw:
-        fail(f"{SQL_ENV_VAR} is not configured")
-    if re.match(r"(?i)^\s*postgres(ql)?://", raw):
-        fail(
-            "connection string is not an Azure SQL connection string; PostgreSQL is retired"
-        )
-    return raw
+def parse_connection_string(raw: str) -> dict[str, str]:
+    values = {}
+    for item in raw.split(";"):
+        if "=" not in item:
+            continue
+        key, value = item.split("=", 1)
+        values[key.strip().lower().replace(" ", "")] = value.strip()
+    result = {
+        "host": values.get("host") or values.get("server"),
+        "port": values.get("port", "5432"),
+        "dbname": values.get("database"),
+        "user": values.get("username") or values.get("userid") or values.get("user"),
+        "password": values.get("password"),
+        "sslmode": "require",
+    }
+    parsed = {key: value for key, value in result.items() if value}
+    if not all(parsed.get(key) for key in ("host", "dbname", "user")):
+        fail("Npgsql connection string is missing host, database, or user")
+    return parsed
 
 
-def connect_sql(raw: str):
-    """Open a transactional (autocommit off) Azure SQL connection."""
-    return _sql_connect(raw, autocommit=False, timeout=30, database=DATABASE)
+def connect_postgres(raw: str):
+    if raw.startswith(("postgres://", "postgresql://")) or ";" not in raw:
+        return psycopg2.connect(raw)
+    return psycopg2.connect(**parse_connection_string(raw))
 
 
-# A NULL bit is not true, exactly as a NULL boolean was not true in PostgreSQL.
 UNTYPED_NOSTRO = (
-    "NULLIF(TRIM(COALESCE([CollateralAccountType], N'')), N'') IS NULL "
-    "AND [IsNostroAccount] = 1"
+    'NULLIF(TRIM(COALESCE("CollateralAccountType", \'\')), \'\') IS NULL '
+    'AND "IsNostroAccount"'
 )
 
 
@@ -94,20 +84,21 @@ def main() -> None:
     if not isinstance(expected_count, int) or expected_count < 1:
         fail("expectedRowCount must be a positive integer")
 
-    raw_connection = resolve_connection_string()
+    raw_connection = os.environ.get("KORENET_PG_CONNECTION_STRING", "").strip()
+    if not raw_connection:
+        fail("KORENET_PG_CONNECTION_STRING is not configured")
 
     now = datetime.now(timezone.utc).replace(tzinfo=None)
     correlation_id = os.environ.get("KORENET_CORRELATION_ID", "")
 
-    # closing() releases the connection; the inner ``with connection`` commits on
-    # a clean exit and rolls back on any exception, including fail()'s SystemExit.
-    with closing(connect_sql(raw_connection)) as connection, connection:
+    with connect_postgres(raw_connection) as connection:
         connection.autocommit = False
         with connection.cursor() as cursor:
-            cursor.execute(LOCK_STATEMENT)
-            cursor.fetchone()
             cursor.execute(
-                f"SELECT COUNT(*) FROM fabric.[BankAccountPairings] WHERE {UNTYPED_NOSTRO}"
+                'LOCK TABLE public."BankAccountPairings" IN SHARE ROW EXCLUSIVE MODE'
+            )
+            cursor.execute(
+                f'SELECT count(*) FROM public."BankAccountPairings" WHERE {UNTYPED_NOSTRO}'
             )
             actual = cursor.fetchone()[0]
             if actual != expected_count:
@@ -117,15 +108,15 @@ def main() -> None:
                 )
 
             cursor.execute(
-                "SELECT COUNT(*) FROM fabric.[BankAccountPairings] "
-                "WHERE NULLIF(TRIM(COALESCE([CollateralAccountType], N'')), N'') IS NOT NULL"
+                'SELECT count(*) FROM public."BankAccountPairings" '
+                "WHERE NULLIF(TRIM(COALESCE(\"CollateralAccountType\", '')), '') IS NOT NULL"
             )
             typed_before = cursor.fetchone()[0]
 
             if parameters.get("execute") is not True:
                 cursor.execute(
-                    f"SELECT COUNT(*) FROM fabric.[BankAccountPairings] "
-                    f"WHERE NULLIF(TRIM(COALESCE([CollateralAccountType], N'')), N'') IS NULL"
+                    f'SELECT count(*) FROM public."BankAccountPairings" '
+                    f"WHERE NULLIF(TRIM(COALESCE(\"CollateralAccountType\", '')), '') IS NULL"
                 )
                 untyped_total = cursor.fetchone()[0]
                 connection.rollback()
@@ -145,8 +136,8 @@ def main() -> None:
                 return
 
             cursor.execute(
-                f"UPDATE fabric.[BankAccountPairings] "
-                f"SET [CollateralAccountType] = ?, [LastModified] = ? "
+                f'UPDATE public."BankAccountPairings" '
+                f'SET "CollateralAccountType" = %s, "LastModified" = %s '
                 f"WHERE {UNTYPED_NOSTRO}",
                 (TARGET_TYPE, now),
             )
@@ -155,32 +146,31 @@ def main() -> None:
                 fail(f"update affected {updated} rows, expected {expected_count}")
 
             cursor.execute(
-                f"SELECT COUNT(*) FROM fabric.[BankAccountPairings] WHERE {UNTYPED_NOSTRO}"
+                f'SELECT count(*) FROM public."BankAccountPairings" WHERE {UNTYPED_NOSTRO}'
             )
             if cursor.fetchone()[0] != 0:
                 fail("eligible rows remain untyped after the update")
 
             # A pairing that already carried a type must not have been rewritten.
             cursor.execute(
-                "SELECT COUNT(*) FROM fabric.[BankAccountPairings] "
-                "WHERE NULLIF(TRIM(COALESCE([CollateralAccountType], N'')), N'') IS NOT NULL"
+                'SELECT count(*) FROM public."BankAccountPairings" '
+                "WHERE NULLIF(TRIM(COALESCE(\"CollateralAccountType\", '')), '') IS NOT NULL"
             )
             typed_after = cursor.fetchone()[0]
             if typed_after != typed_before + expected_count:
                 fail("typed-row count moved by more than the eligible set")
 
             cursor.execute(
-                "SELECT COUNT(*) FROM fabric.[BankAccountPairings] "
-                "WHERE [CollateralAccountType] COLLATE Latin1_General_100_BIN2 = ? "
-                "AND [IsNostroAccount] = 0",
+                'SELECT count(*) FROM public."BankAccountPairings" '
+                'WHERE "CollateralAccountType" = %s AND NOT "IsNostroAccount"',
                 (TARGET_TYPE,),
             )
             if cursor.fetchone()[0] != 0:
                 fail("a non-nostro pairing carries the nostro type; aborting")
 
             cursor.execute(
-                "SELECT COUNT(*) FROM fabric.[BankAccountPairings] "
-                "WHERE NULLIF(TRIM(COALESCE([CollateralAccountType], N'')), N'') IS NULL"
+                'SELECT count(*) FROM public."BankAccountPairings" '
+                "WHERE NULLIF(TRIM(COALESCE(\"CollateralAccountType\", '')), '') IS NULL"
             )
             remaining = cursor.fetchone()[0]
         connection.commit()

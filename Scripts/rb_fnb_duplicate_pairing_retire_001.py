@@ -14,17 +14,10 @@ balance is read or written.
 """
 import json
 import os
-import re
 import sys
-from contextlib import closing
 from datetime import datetime, timezone
 
-_SCRIPTS_DIR = os.path.dirname(os.path.abspath(__file__))
-if _SCRIPTS_DIR not in sys.path:
-    sys.path.insert(0, _SCRIPTS_DIR)
-
-from _sql_env import connect as _sql_connect  # noqa: E402
-from _sql_env import try_sql_connection_string as _sql_connstr_opt  # noqa: E402
+import psycopg2
 
 RUNBOOK_ID = "RB-FNB-DUPLICATE-PAIRING-RETIRE-001"
 ACCOUNT_NUMBER = "62890547123"
@@ -32,67 +25,37 @@ VAULT_ID = "FIRNZAJJ_CORRIDOR"
 KEEP_PAIRING_ID = "ID-20260619201421"
 RETIRE_PAIRING_ID = "ID-20260619213418"
 
-# Azure SQL (PostgreSQL is retired). The catalogue is pinned so a connection
-# string naming any other database cannot silently redirect the write.
-SQL_ENV_VAR = "KORENET_SQL_CONNECTION_STRING"
-DATABASE = "KoreNetProd"
-
-# PostgreSQL text comparison is case-sensitive; the Azure SQL default collation
-# is not. A binary collation keeps identifier matching exactly as strict.
-_BIN = "COLLATE Latin1_General_100_BIN2"
-
-# LOCK TABLE ... IN SHARE ROW EXCLUSIVE MODE equivalent: an exclusive table lock
-# held to the end of the transaction blocks every concurrent writer (and every
-# other runbook taking this lock). Row-versioned readers are not blocked.
-LOCK_STATEMENT = (
-    "SELECT COUNT_BIG(*) FROM fabric.[BankAccountPairings] WITH (TABLOCKX, HOLDLOCK)"
-)
-
 
 def fail(message: str) -> None:
     print(json.dumps({"status": "FAILED", "error": message}), file=sys.stderr)
     raise SystemExit(2)
 
 
-def resolve_connection_string() -> str:
-    """Resolve the Azure SQL connection string, fail closed. Never printed."""
-    raw = _sql_connstr_opt(SQL_ENV_VAR)
-    if not raw:
-        fail(f"{SQL_ENV_VAR} is not configured")
-    if re.match(r"(?i)^\s*postgres(ql)?://", raw):
-        fail(
-            "connection string is not an Azure SQL connection string; PostgreSQL is retired"
-        )
-    return raw
+def parse_connection_string(raw: str) -> dict[str, str]:
+    values = {}
+    for item in raw.split(";"):
+        if "=" not in item:
+            continue
+        key, value = item.split("=", 1)
+        values[key.strip().lower().replace(" ", "")] = value.strip()
+    result = {
+        "host": values.get("host") or values.get("server"),
+        "port": values.get("port", "5432"),
+        "dbname": values.get("database"),
+        "user": values.get("username") or values.get("userid") or values.get("user"),
+        "password": values.get("password"),
+        "sslmode": "require",
+    }
+    parsed = {key: value for key, value in result.items() if value}
+    if not all(parsed.get(key) for key in ("host", "dbname", "user")):
+        fail("Npgsql connection string is missing host, database, or user")
+    return parsed
 
 
-def connect_sql(raw: str):
-    """Open a transactional (autocommit off) Azure SQL connection."""
-    return _sql_connect(raw, autocommit=False, timeout=30, database=DATABASE)
-
-
-def _digits(value) -> str:
-    """regexp_replace(COALESCE(v, ''), '\\D', '', 'g') equivalent."""
-    return re.sub(r"\D", "", value or "")
-
-
-def _digits_like(number: str) -> str:
-    """LIKE superset of every value whose digits equal ``number``; exact check in Python."""
-    return "%" + "%".join(number) + "%"
-
-
-def _account_rows(cursor) -> list[tuple]:
-    """(Id, VaultId, IsActive) for every pairing whose digits equal ACCOUNT_NUMBER, by Id."""
-    cursor.execute(
-        "SELECT [Id], [VaultId], [IsActive], [AccountNumber] FROM fabric.[BankAccountPairings] "
-        "WHERE [AccountNumber] LIKE ?",
-        (_digits_like(ACCOUNT_NUMBER),),
-    )
-    return sorted(
-        (row[0], row[1], row[2])
-        for row in cursor.fetchall()
-        if _digits(row[3]) == ACCOUNT_NUMBER
-    )
+def connect_postgres(raw: str):
+    if raw.startswith(("postgres://", "postgresql://")) or ";" not in raw:
+        return psycopg2.connect(raw)
+    return psycopg2.connect(**parse_connection_string(raw))
 
 
 def main() -> None:
@@ -119,22 +82,25 @@ def main() -> None:
         if parameters.get(key) != expected_value:
             fail(f"{key} must equal the fixed approved value")
 
-    raw_connection = resolve_connection_string()
+    raw_connection = os.environ.get("KORENET_PG_CONNECTION_STRING", "").strip()
+    if not raw_connection:
+        fail("KORENET_PG_CONNECTION_STRING is not configured")
 
     now = datetime.now(timezone.utc)
     correlation_id = os.environ.get("KORENET_CORRELATION_ID", "")
-    # closing() releases the connection; the inner ``with connection`` commits on
-    # a clean exit and rolls back on any exception, including fail()'s SystemExit.
-    with closing(connect_sql(raw_connection)) as connection, connection:
+    with connect_postgres(raw_connection) as connection:
         connection.autocommit = False
         with connection.cursor() as cursor:
-            cursor.execute(LOCK_STATEMENT)
-            cursor.fetchone()
-            rows = _account_rows(cursor)
+            cursor.execute('LOCK TABLE public."BankAccountPairings" IN SHARE ROW EXCLUSIVE MODE')
+            cursor.execute(
+                'SELECT "Id", "VaultId", "IsActive" FROM public."BankAccountPairings" '
+                'WHERE regexp_replace(COALESCE("AccountNumber", \'\'), \'\\D\', \'\', \'g\') = %s '
+                'ORDER BY "Id"',
+                (ACCOUNT_NUMBER,),
+            )
+            rows = cursor.fetchall()
             if len(rows) != 2:
-                fail(
-                    f"expected exactly 2 pairing rows for the account, found {len(rows)}"
-                )
+                fail(f"expected exactly 2 pairing rows for the account, found {len(rows)}")
             if {row[0] for row in rows} != {KEEP_PAIRING_ID, RETIRE_PAIRING_ID}:
                 fail("pairing ids do not match the pinned duplicate pair")
             # Divergent vaults would mean these are distinct pairings, not duplicates.
@@ -144,46 +110,45 @@ def main() -> None:
                 fail("both rows must be active before one is retired")
 
             cursor.execute(
-                "UPDATE fabric.[BankAccountPairings] SET [IsActive] = 0, [LastModified] = ? "
-                f"WHERE [Id] {_BIN} = ?",
+                'UPDATE public."BankAccountPairings" SET "IsActive" = false, "LastModified" = %s '
+                'WHERE "Id" = %s',
                 (now.replace(tzinfo=None), RETIRE_PAIRING_ID),
             )
             if cursor.rowcount != 1:
                 fail(f"expected to retire exactly 1 row, updated {cursor.rowcount}")
 
-            # One JSON array parameter replaces PostgreSQL's ``= ANY(text[])``.
             cursor.execute(
-                "SELECT [Id], [IsActive] FROM fabric.[BankAccountPairings] "
-                f"WHERE [Id] {_BIN} IN (SELECT [value] FROM OPENJSON(?)) ORDER BY [Id]",
-                (json.dumps([KEEP_PAIRING_ID, RETIRE_PAIRING_ID]),),
+                'SELECT "Id", "IsActive" FROM public."BankAccountPairings" WHERE "Id" = ANY(%s) ORDER BY "Id"',
+                ([KEEP_PAIRING_ID, RETIRE_PAIRING_ID],),
             )
-            state = {row[0]: row[1] for row in cursor.fetchall()}
+            state = dict(cursor.fetchall())
             if state.get(KEEP_PAIRING_ID) is not True:
                 fail("kept pairing is not active after the update")
             if state.get(RETIRE_PAIRING_ID) is not False:
                 fail("duplicate pairing was not retired")
 
-            remaining = sum(1 for row in _account_rows(cursor) if row[2] is True)
+            cursor.execute(
+                'SELECT count(*) FROM public."BankAccountPairings" '
+                'WHERE regexp_replace(COALESCE("AccountNumber", \'\'), \'\\D\', \'\', \'g\') = %s '
+                'AND "IsActive" = true',
+                (ACCOUNT_NUMBER,),
+            )
+            remaining = cursor.fetchone()[0]
             if remaining != 1:
                 fail(f"expected exactly 1 active pairing to remain, found {remaining}")
         connection.commit()
 
-    print(
-        json.dumps(
-            {
-                "status": "COMPLETED_LOCAL",
-                "runbookId": RUNBOOK_ID,
-                "correlationId": correlation_id,
-                "accountEnding": ACCOUNT_NUMBER[-4:],
-                "keptPairingId": KEEP_PAIRING_ID,
-                "retiredPairingId": RETIRE_PAIRING_ID,
-                "rowsDeleted": 0,
-                "activePairingsRemaining": 1,
-                "movesMoney": False,
-            },
-            separators=(",", ":"),
-        )
-    )
+    print(json.dumps({
+        "status": "COMPLETED_LOCAL",
+        "runbookId": RUNBOOK_ID,
+        "correlationId": correlation_id,
+        "accountEnding": ACCOUNT_NUMBER[-4:],
+        "keptPairingId": KEEP_PAIRING_ID,
+        "retiredPairingId": RETIRE_PAIRING_ID,
+        "rowsDeleted": 0,
+        "activePairingsRemaining": 1,
+        "movesMoney": False,
+    }, separators=(",", ":")))
 
 
 if __name__ == "__main__":
