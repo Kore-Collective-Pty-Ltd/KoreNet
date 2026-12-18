@@ -1,6 +1,0 @@
-apiVersion: v2
-name: governance
-description: KoreNet Governance Engine - Composite governance pipeline with 12 banking layers and 3 omega layers
-type: application
-version: 7.7.7
-appVersion: "7.7.7"

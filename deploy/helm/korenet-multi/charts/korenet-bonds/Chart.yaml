@@ -1,6 +1,0 @@
-apiVersion: v2
-name: korenet-bonds
-description: KoreNet Bonds/Instruments Service — Tier 2 (akskoreneet-SouithAfricaNorth)
-type: application
-version: 7.7.7
-appVersion: "7.7.7"

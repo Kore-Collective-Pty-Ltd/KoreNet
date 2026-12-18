@@ -1,5 +1,0 @@
-apiVersion: v2
-name: event-publishing
-description: KoreNet Event Publishing Service
-version: 7.7.7
-appVersion: "7.7.7"

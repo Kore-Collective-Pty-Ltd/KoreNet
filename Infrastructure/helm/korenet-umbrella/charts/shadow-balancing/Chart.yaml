@@ -1,7 +1,0 @@
-apiVersion: v2
-name: shadow-balancing
-description: Shadow Balancing - Shadow Balance Reconciliation Service
-type: application
-version: 7.7.7
-appVersion: "7.7.7"
-category: vaults

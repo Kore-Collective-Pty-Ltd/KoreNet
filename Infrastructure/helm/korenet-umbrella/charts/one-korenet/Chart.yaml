@@ -1,6 +1,0 @@
-apiVersion: v2
-name: one-korenet
-description: Global unified dashboard for KoreNet operations
-type: application
-version: 7.7.7
-appVersion: "7.7.7"

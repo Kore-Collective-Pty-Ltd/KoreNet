@@ -1,6 +1,0 @@
-
-=== CHANGED FILES (0) ===
-
-=== ERRORS (0) ===
-
-Done. 0 files patched, 0 errors.

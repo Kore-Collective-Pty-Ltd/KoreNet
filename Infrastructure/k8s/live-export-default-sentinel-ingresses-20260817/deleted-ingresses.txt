@@ -1,5 +1,0 @@
-sentinel-dashboard
-sentinel-krpt-api
-sentinel-live-monitor
-sentinel-omniview
-sentinel-omniview-health

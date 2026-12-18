@@ -17,6 +17,7 @@ import express from 'express';
 import type { Request, Response } from 'express';
 import { v4 as uuidv4 } from 'uuid';
 import { z } from 'zod';
+import { getFleetBearerToken } from './fleetTokenProvider.js';
 import { createToolFailureResult } from './toolFailureResult.js';
 
 
@@ -27,11 +28,43 @@ type StatefulMcpSession = {
 type Severity = 'LOW' | 'MEDIUM' | 'HIGH' | 'CRITICAL';
 
 const SERVICE_NAME = 'mcp-atomic-settlement-server';
-const KORENET_API_BASE_URL = process.env['KORENET_API_BASE_URL'];
-const KORENET_API_SCOPE = process.env['KORENET_API_SCOPE'] ?? `${KORENET_API_BASE_URL}/.default`;
+// Cluster-internal base URL is preferred when provisioned: pod-to-cluster-IP
+// traffic stays inside the ZeroTrust trusted CIDRs (10.224.0.0/16 et al), so
+// continuous authentication passes for machine callers. Going out through the
+// public ingress would round-trip SNAT/ingress headers and can fail the
+// zero-trust continuous-auth leg for a JWT-only machine principal.
+const KORENET_API_BASE_URL =
+  process.env['KORENET_USE_CLUSTER_INTERNAL'] === 'true' && process.env['KORENET_API_INTERNAL_URL']
+    ? process.env['KORENET_API_INTERNAL_URL'].replace(/\/+$/, '')
+    : process.env['KORENET_API_BASE_URL'];
 const SERVICE_BUS_NAMESPACE_FQDN = process.env['SERVICE_BUS_NAMESPACE_FQDN'];
 const ERROR_TOPIC = 'korenet-settlement-errors';
 const PORT = parseInt(process.env['HEALTH_PORT'] ?? '8080', 10);
+
+// Fleet service-to-service authentication. The KoreNet API validates RS256
+// fleet tokens (issuer https://auth.korenet.cloud, audience korenet-fleet)
+// minted by the jwt-issuance-service. Entra workload-identity tokens were
+// never accepted by the API's default bearer scheme — that path is removed.
+// Fail-closed: if no fleet token can be minted, no API call is made.
+const KORENET_API_BEARER = process.env['KORENET_API_BEARER'];
+const JWT_ISSUANCE_URL = (process.env['JWT_ISSUANCE_URL'] ?? 'http://jwt-issuance-service.korenet-copilot.svc.cluster.local').replace(/\/+$/, '');
+const KORENET_JWT_AUDIENCE = process.env['KORENET_JWT_AUDIENCE'] ?? 'korenet-fleet';
+const KORENET_JWT_SUBJECT = process.env['KORENET_JWT_SUBJECT'] ?? 'mcp-atomic-settlement';
+const KORENET_JWT_ROLE = process.env['KORENET_JWT_ROLE'] ?? 'execution_agent';
+const JWT_ISSUANCE_TIMEOUT_MS = parseInt(process.env['JWT_ISSUANCE_TIMEOUT_MS'] ?? '5000', 10);
+const JWT_ISSUANCE_CALLER_TOKEN_FILE = process.env['JWT_ISSUANCE_CALLER_TOKEN_FILE'] ?? '/var/run/secrets/korenet/jwt-issuance/token';
+
+async function getKorenetBearerToken(): Promise<string> {
+  return getFleetBearerToken({
+    explicitBearer: KORENET_API_BEARER,
+    issuanceUrl: JWT_ISSUANCE_URL,
+    subject: KORENET_JWT_SUBJECT,
+    audience: KORENET_JWT_AUDIENCE,
+    role: KORENET_JWT_ROLE,
+    timeoutMs: JWT_ISSUANCE_TIMEOUT_MS,
+    callerTokenFile: JWT_ISSUANCE_CALLER_TOKEN_FILE,
+  });
+}
 
 const credential = new DefaultAzureCredential();
 const serviceBusClient = SERVICE_BUS_NAMESPACE_FQDN ? new ServiceBusClient(SERVICE_BUS_NAMESPACE_FQDN, credential) : undefined;
@@ -60,11 +93,10 @@ async function routeError(correlationId: string, errorCode: string, message: str
 
 async function korenetGet(path: string, correlationId: string): Promise<unknown> {
   if (!KORENET_API_BASE_URL) throw new Error('KORENET_API_BASE_URL env var is required');
-  const tokenResponse = await credential.getToken(KORENET_API_SCOPE);
-  if (!tokenResponse?.token) throw new Error(`Failed to acquire token for scope ${KORENET_API_SCOPE}`);
+  const token = await getKorenetBearerToken();
   const response = await fetch(`${KORENET_API_BASE_URL}${path}`, {
     method: 'GET',
-    headers: { Authorization: `Bearer ${tokenResponse.token}`, 'x-correlation-id': correlationId, Accept: 'application/json' },
+    headers: { Authorization: `Bearer ${token}`, 'x-correlation-id': correlationId, Accept: 'application/json' },
   });
   if (!response.ok) throw new Error(`KoreNet API error ${response.status} for ${path}: ${await response.text()}`);
   // Tolerant parse: upstream may return plain-text (e.g. "Healthy"); avoid a JSON parse throw.
@@ -91,11 +123,10 @@ async function readTool(tool: string, path: string, correlationId: string, conte
 
 async function korenetPost(path: string, body: unknown, correlationId: string): Promise<unknown> {
   if (!KORENET_API_BASE_URL) throw new Error('KORENET_API_BASE_URL env var is required');
-  const tokenResponse = await credential.getToken(KORENET_API_SCOPE);
-  if (!tokenResponse?.token) throw new Error(`Failed to acquire token for scope ${KORENET_API_SCOPE}`);
+  const token = await getKorenetBearerToken();
   const response = await fetch(`${KORENET_API_BASE_URL}${path}`, {
     method: 'POST',
-    headers: { Authorization: `Bearer ${tokenResponse.token}`, 'x-correlation-id': correlationId, Accept: 'application/json', 'Content-Type': 'application/json' },
+    headers: { Authorization: `Bearer ${token}`, 'x-correlation-id': correlationId, Accept: 'application/json', 'Content-Type': 'application/json' },
     body: JSON.stringify(body),
   });
   const text = await response.text();

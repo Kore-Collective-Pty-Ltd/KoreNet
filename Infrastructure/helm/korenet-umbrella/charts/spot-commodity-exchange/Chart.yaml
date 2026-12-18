@@ -1,7 +1,0 @@
-apiVersion: v2
-name: spot-commodity-exchange
-description: Spot Commodity Exchange - Commodity Trading Platform
-type: application
-version: 7.7.7
-appVersion: "7.7.7"
-category: dashboards

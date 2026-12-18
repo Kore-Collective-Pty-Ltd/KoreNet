@@ -1,2 +1,0 @@
-Release "korenet-umbrella" does not exist. Installing it now.
-Error: unable to build kubernetes objects from release manifest: [unable to connect to a server to handle "/v1, Resource=services": context "akskoreneet-francecentral-admin" does not exist, context "akskoreneet-francecentral-admin" does not exist]

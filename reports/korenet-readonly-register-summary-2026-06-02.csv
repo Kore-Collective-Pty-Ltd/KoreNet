@@ -1,2 +1,0 @@
-snapshot_date,total_ingress_hosts,live_hosts,non_live_hosts,stub_image_deployments,stub_nginx_edge,stub_shared_portal,missing_or_dark_declared,missing_genuinely_absent,dark_backend_zero_ready,shadowed_ingress_hosts,notes
-2026-06-02,477,372,105,104,56,48,102,6,97,99,"Declared missing/dark total (102) does not equal listed sub-buckets (6+97=103). Reconcile one host."

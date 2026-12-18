@@ -1,9 +1,0 @@
-{
-  "name": "KoreNet-Deploy-aks-sa-default",
-  "issuer": "https://eastus.oic.prod-aks.azure.com/c44685be-fd01-4433-a3b6-c46d3e11b82c/8bed9bfc-568e-4ab7-b0f1-566e87288a6d/",
-  "subject": "system:serviceaccount:default:korenet-deploy",
-  "description": "KoreNet-Deploy AKS Workload Identity federated credential for the korenet-deploy ServiceAccount in the default namespace (no client secret).",
-  "audiences": [
-    "api://AzureADTokenExchange"
-  ]
-}
