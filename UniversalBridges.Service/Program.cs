@@ -21,39 +21,24 @@ builder.Services.AddSwaggerGen(c =>
 
 builder.Services.AddGrpc();
 
-// Only configure Kestrel explicitly if ASPNETCORE_URLS is not set (to avoid port conflicts)
-var aspnetCoreUrls = Environment.GetEnvironmentVariable("ASPNETCORE_URLS");
-if (string.IsNullOrEmpty(aspnetCoreUrls))
+// The bridge deployment contract exposes HTTP, gRPC and metrics on fixed
+// ports. Configure all three explicitly, including when the legacy deployment
+// supplies ASPNETCORE_URLS (otherwise only the gRPC listener was started).
+builder.WebHost.ConfigureKestrel(options =>
 {
-    builder.WebHost.ConfigureKestrel(options =>
+    options.ListenAnyIP(8080, listenOptions =>
     {
-        options.ListenAnyIP(8080, listenOptions =>
-        {
-            listenOptions.Protocols = HttpProtocols.Http1AndHttp2;
-        });
-        
-        options.ListenAnyIP(50051, listenOptions =>
-        {
-            listenOptions.Protocols = HttpProtocols.Http2;
-        });
-        
-        options.ListenAnyIP(9090, listenOptions =>
-        {
-            listenOptions.Protocols = HttpProtocols.Http1AndHttp2;
-        });
+        listenOptions.Protocols = HttpProtocols.Http1;
     });
-}
-else
-{
-    // When ASPNETCORE_URLS is set, only configure gRPC port
-    builder.WebHost.ConfigureKestrel(options =>
+    options.ListenAnyIP(50051, listenOptions =>
     {
-        options.ListenAnyIP(50051, listenOptions =>
-        {
-            listenOptions.Protocols = HttpProtocols.Http2;
-        });
+        listenOptions.Protocols = HttpProtocols.Http2;
     });
-}
+    options.ListenAnyIP(9090, listenOptions =>
+    {
+        listenOptions.Protocols = HttpProtocols.Http1;
+    });
+});
 
 var app = builder.Build();
 

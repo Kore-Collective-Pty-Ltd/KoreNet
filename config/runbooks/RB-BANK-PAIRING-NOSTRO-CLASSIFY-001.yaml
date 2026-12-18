@@ -59,8 +59,8 @@ persistence:
   column: CollateralAccountType
   writtenValue: NOSTRO_ACCOUNT
 implementation:
-  executionPath: fixed-scope-atomic-postgres
-  scriptPath: retired/pg-scripts/rb_bank_pairing_nostro_classify_001.py
+  executionPath: fixed-scope-atomic-azure-sql
+  scriptPath: Scripts/rb_bank_pairing_nostro_classify_001.py
   registrationStatus: ACTIVE
   implementationStatus: READY
   disableEnv: RUNBOOK_DISABLE_BANK_PAIRING_NOSTRO_CLASSIFY

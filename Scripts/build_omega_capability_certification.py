@@ -7,10 +7,12 @@ Inputs (never self-asserted):
   * config/supernodes/omega-endstate-evidence.v1.json           read-only snapshot of
     the live OmegaOmega end-state evaluator (GET /omega/endstate, /meta, /evidence)
 
-A capability is CERTIFIED only when the live evaluator reports it Certified with
-independently Verified evidence, no blockers/findings, and the deployed catalogue
-entry matches the repository entry. Everything else is NOT_CERTIFIED with the
-reason recorded. Output is deterministic so CI can detect drift.
+A capability is CERTIFIED in the derived report only when the recorded evaluator
+reports it Certified with independently Verified operator evidence, a recorded
+MQSGA audit reference, no blockers/findings, and a matching catalogue entry.
+Measured probes are operational evidence, not independent certification.
+The offline report does not itself verify an audit seal or authorize release.
+Everything else is NOT_CERTIFIED with the reason recorded.
 
   python Scripts/build_omega_capability_certification.py           # write outputs
   python Scripts/build_omega_capability_certification.py --check   # fail on drift
@@ -134,6 +136,25 @@ def validate_bindings(
     return errors
 
 
+def _nonblank(value) -> bool:
+    return isinstance(value, str) and bool(value.strip())
+
+
+def independent_verifier_recorded(evidence: dict) -> bool:
+    """Record distinct submitter/verifier provenance without publishing identities."""
+    submitter = evidence.get("submittedBy")
+    verifier = evidence.get("verifiedBy")
+    source = evidence.get("source")
+    return (
+        _nonblank(submitter)
+        and _nonblank(verifier)
+        and source == f"operator:{submitter}"
+        and submitter.strip().casefold() != verifier.strip().casefold()
+        and submitter.strip().casefold() != "unknown"
+        and verifier.strip().casefold() != "unknown"
+    )
+
+
 def certify(entry: dict, live: dict | None) -> dict:
     """Derive one capability's certification; fail-closed on any gap."""
     row = {
@@ -160,9 +181,22 @@ def certify(entry: dict, live: dict | None) -> dict:
         reasons.append(f"live state is {state}, not Certified")
     if verification != "Verified":
         reasons.append(f"evidence is {verification}, not independently Verified")
-    audit_ref = live.get("mqsgaAuditId")
-    if not isinstance(audit_ref, str) or not audit_ref.strip():
-        reasons.append("independent MQSGA audit reference missing")
+    source = live.get("evidenceSource")
+    if isinstance(source, str) and source.startswith(("probe:", "health-probe:")):
+        reasons.append(
+            "evidence is internal probe output, not independent certification evidence"
+        )
+    elif (
+        not isinstance(source, str)
+        or not source.startswith("operator:")
+        or not _nonblank(source.removeprefix("operator:"))
+        or source.removeprefix("operator:").strip().casefold() == "unknown"
+    ):
+        reasons.append("evidence provenance is missing or is not operator-submitted")
+    elif live.get("independentVerifierRecorded") is not True:
+        reasons.append("distinct independent verifier not recorded")
+    if not _nonblank(live.get("mqsgaAuditId")):
+        reasons.append("MQSGA audit reference is missing")
     for field, label in (
         ("unmetCriteria", "unmet"),
         ("externalBlockers", "blocker"),
@@ -392,6 +426,7 @@ def capture(endpoint: str) -> dict:
                 "failureFindings": e.get("failureFindings"),
                 "evidenceSource": ev.get("source"),
                 "mqsgaAuditId": ev.get("mqsgaAuditId"),
+                "independentVerifierRecorded": independent_verifier_recorded(ev),
             }
         )
     return {
