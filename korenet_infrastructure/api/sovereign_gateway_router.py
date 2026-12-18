@@ -20,6 +20,7 @@ from typing import Any, Dict, Optional
 from fastapi import APIRouter, HTTPException
 from pydantic import BaseModel
 
+from ..services.servicebus_event_sink import get_servicebus_event_sink
 from ..services.sovereign_gateway import SovereignGateway
 from .nexus_fabric_router import get_nexus
 
@@ -27,7 +28,7 @@ sovereign_gateway_router = APIRouter(
     prefix="/api/v1/gateway", tags=["Sovereign Gateway"]
 )
 
-_gateway = SovereignGateway()
+_gateway = SovereignGateway(event_sink=get_servicebus_event_sink())
 
 
 def get_gateway() -> SovereignGateway:
