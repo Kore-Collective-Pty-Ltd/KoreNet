@@ -66,11 +66,14 @@ jobs:
               "infra/bicep/usettl-member-servicebus.bicep",
               "infra/bicep/usettl-member-servicebus.parameters.json",
           }
+          # Only package the declared generator outputs. No other working-tree
+          # changes, executable mode drift, test fixtures or input evidence travel.
+          scope = ["config/usettl/envelopes", *sorted(allowed_files)]
           changed = set(subprocess.check_output(
-              ["git", "diff", "--name-only", "-z", "HEAD"], text=True
+              ["git", "diff", "--name-only", "-z", "HEAD", "--", *scope], text=True
           ).rstrip("\0").split("\0"))
           changed.update(subprocess.check_output(
-              ["git", "ls-files", "--others", "--exclude-standard", "-z"], text=True
+              ["git", "ls-files", "--others", "--exclude-standard", "-z", "--", *scope], text=True
           ).rstrip("\0").split("\0"))
           changed.discard("")
           index = {"head": subprocess.check_output(["git", "rev-parse", "HEAD"], text=True).strip(), "paths": []}
