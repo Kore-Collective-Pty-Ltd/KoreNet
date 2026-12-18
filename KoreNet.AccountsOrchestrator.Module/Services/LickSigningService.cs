@@ -41,7 +41,7 @@ public class LickSigningService : ILickSigningService
 
             _logger.LogInformation("Fetching LICK HMAC key from Azure Key Vault: {KeyVaultUri}", keyVaultUri);
 
-            var credential = new DefaultAzureCredential();
+            var credential = global::Common.Fabric.Security.AzureCredentialFactory.Create();
             var client = new SecretClient(new Uri(keyVaultUri), credential);
             
             var secret = await client.GetSecretAsync(secretName, cancellationToken: cancellationToken);

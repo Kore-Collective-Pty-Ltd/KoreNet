@@ -39,15 +39,15 @@ global:
     hydration: "true"
 
   env:
-    BUS__FULLYQUALIFIEDNAMESPACE: "korenet-servicebus.servicebus.windows.net"
+    BUS__FULLYQUALIFIEDNAMESPACE: "korenet-servicebus-premium.servicebus.windows.net"
     BUS__TOPICEVENTS: "korenet-events"
     KEYVAULT__VAULTURI: "https://korenet-kv.vault.azure.net/"
     EXECUTION__ENABLED: "true"
 
   secrets:
     vault: korenet-kv
-    postgresSecretName: korenet-secrets
-    postgresSecretKey: postgresConnectionString
+    databaseSecretName: korenet-secrets
+    databaseSecretKey: database-connection-string
     redisSecretName: azure-redis-secret
     redisSecretKey: connectionString
 

@@ -35,7 +35,7 @@ data:
   ACM_VELOCITY_MAX_TXNS: "10"
   ACM_VELOCITY_WINDOW_MINUTES: "60"
   ACM_HIGH_RISK_JURISDICTIONS: "IR,KP,SY,CU,RU"
-  SERVICE_BUS_NAMESPACE_FQDN: "korenet-servicebus.servicebus.windows.net"
+  SERVICE_BUS_NAMESPACE_FQDN: "korenet-servicebus-premium.servicebus.windows.net"
   HEALTH_PORT: "8080"
 ---
 apiVersion: secrets-store.csi.x-k8s.io/v1
@@ -63,7 +63,7 @@ spec:
           objectName: acm-lick-key
           objectType: secret
         - |
-          objectName: korenet-pg-connection-string
+          objectName: korenet-sql-connection-string
           objectType: secret
   secretObjects:
     - secretName: omega10-acm-secrets
@@ -75,8 +75,8 @@ spec:
           key: KORENET_JWT_PUBLIC_KEY
         - objectName: acm-lick-key
           key: ACM_LICK_KEY
-        - objectName: korenet-pg-connection-string
-          key: KORENET_PG_CONNECTION_STRING
+        - objectName: korenet-sql-connection-string
+          key: KORENET_SQL_CONNECTION_STRING
 ---
 apiVersion: apps/v1
 kind: Deployment
@@ -233,7 +233,7 @@ spec:
             - name: ACM_API_BASE_URL
               value: "http://omega10-compliance-mesh.default.svc.cluster.local"
             - name: SERVICE_BUS_NAMESPACE_FQDN
-              value: "korenet-servicebus.servicebus.windows.net"
+              value: "korenet-servicebus-premium.servicebus.windows.net"
             - name: HEALTH_PORT
               value: "8080"
             - name: JWT_ISSUANCE_CALLER_TOKEN_FILE

@@ -120,7 +120,7 @@ namespace KoreNet.API.Services.CorePlatform
                 "mq" => JsonSerializer.Serialize(new
                 {
                     protocol = "AMQP",
-                    serviceBusNamespace = "korenet-servicebus",
+                    serviceBusNamespace = "korenet-servicebus-premium",
                     topicPrefix = $"rail.{tenantId}",
                     subscriptionName = $"rail-{tenantId}-sub",
                     maxConcurrency = 16,

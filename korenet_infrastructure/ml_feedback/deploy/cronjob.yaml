@@ -4,9 +4,9 @@
 #
 # Prerequisites (one-time):
 #   1. Service Bus topics + subscription (idempotent):
-#        az servicebus topic create        -g korenetprod --namespace-name korenet-servicebus -n korenet-ai-feedback
-#        az servicebus topic create        -g korenetprod --namespace-name korenet-servicebus -n korenet-ai-feedback-verdicts
-#        az servicebus topic subscription create -g korenetprod --namespace-name korenet-servicebus \
+#        az servicebus topic create        -g korenetprod --namespace-name korenet-servicebus-premium -n korenet-ai-feedback
+#        az servicebus topic create        -g korenetprod --namespace-name korenet-servicebus-premium -n korenet-ai-feedback-verdicts
+#        az servicebus topic subscription create -g korenetprod --namespace-name korenet-servicebus-premium \
 #            --topic-name korenet-ai-feedback -n ml-feedback-loop
 #      (The same topics are also registered in EVENTBUS_TOPICS in
 #       korenet_infrastructure/sovereign/ecosystem_production_hardening.py so the
@@ -41,7 +41,7 @@ metadata:
     app.kubernetes.io/name: ml-feedback-loop
     app.kubernetes.io/component: ml-ops
 data:
-  FEEDBACK_SERVICEBUS_NAMESPACE: "korenet-servicebus.servicebus.windows.net"
+  FEEDBACK_SERVICEBUS_NAMESPACE: "korenet-servicebus-premium.servicebus.windows.net"
   FEEDBACK_TOPIC: "korenet-ai-feedback"
   FEEDBACK_SUBSCRIPTION: "ml-feedback-loop"
   FEEDBACK_VERDICT_TOPIC: "korenet-ai-feedback-verdicts"

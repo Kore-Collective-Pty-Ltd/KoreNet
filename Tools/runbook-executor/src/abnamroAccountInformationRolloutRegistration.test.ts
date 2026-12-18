@@ -38,7 +38,9 @@ describe('ABN AMRO Account Information rollout registration', () => {
     expect(spec).toContain(`runbookId: ${runbookId}`);
     expect(spec).toContain('pnrPreflightRequired: true');
     expect(spec).toContain('approvalEnvelopeRequired: true');
-    expect(spec).toContain('dryRunByDefault: true');
+    expect(spec).toContain('dryRunByDefault: false');
+    expect(spec).toContain('amendedBy: owner-directive-2026-11-22');
+    expect(spec).toContain('executablePosture: live-production');
     expect(spec).toContain('immutableImageRequired: true');
     expect(spec).toContain('rollbackOnFailure: true');
     expect(spec).toContain('deployment/korenet-api-abnamro image only');

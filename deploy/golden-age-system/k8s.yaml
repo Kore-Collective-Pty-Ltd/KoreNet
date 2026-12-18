@@ -40,7 +40,7 @@ data:
   GAS_ENVIRONMENT: "production"
   GAS_EVENTS_TOPIC: "korenet-gas-events"
   GAS_ERROR_TOPIC: "korenet-infrastructure-errors"
-  SERVICE_BUS_NAMESPACE_FQDN: "korenet-servicebus.servicebus.windows.net"
+  SERVICE_BUS_NAMESPACE_FQDN: "korenet-servicebus-premium.servicebus.windows.net"
   # Route-level JWT enforcement — set "true" once GAS_JWT_PUBLIC_KEY is
   # provisioned through the CSI driver. Receipt signatures are enforced
   # regardless of this toggle.

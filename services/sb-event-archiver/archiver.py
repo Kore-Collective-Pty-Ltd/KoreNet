@@ -43,12 +43,13 @@ stats = {}
 stats_lock = threading.Lock()
 diag_last_sent = {}
 diag_lock = threading.Lock()
+_teams_state = {"warned": False}
 sql_credential = DefaultAzureCredential()
 
 SELECT_SQL = """
 SELECT message_id, enqueued_time_text, subject, correlation_id, content_type,
        app_props, body, body_sha256
-FROM railsync.sb_event_archive WITH (UPDLOCK, HOLDLOCK)
+FROM railsync.sb_event_archive
 WHERE tenant_id = ? AND namespace_fqdn = ? AND topic = ?
   AND subscription = ? AND sequence_number = ?
 """
@@ -62,6 +63,49 @@ INSERT INTO railsync.sb_event_archive
    app_props, body, body_sha256, enqueued_time)
 VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, CONVERT(datetimeoffset(7), ?, 127))
 """
+
+# 13 parameters per row; SQL Server caps a statement at 2100 parameters,
+# so chunks of 100 rows (1300 parameters) stay well under the ceiling.
+WRITE_CHUNK = 100
+
+# One set-based round trip per chunk instead of a SELECT+INSERT pair per row.
+# The correlated NOT EXISTS probe keeps the write idempotent under redelivery;
+# OUTPUT tells us which keys were fresh so pre-existing rows can be verified
+# for evidence identity in a single follow-up SELECT.
+BATCH_INSERT_HEAD = """
+INSERT INTO railsync.sb_event_archive
+  (tenant_id, namespace_fqdn, topic, subscription, sequence_number,
+   message_id, enqueued_time_text, subject, correlation_id, content_type,
+   app_props, body, body_sha256, enqueued_time)
+OUTPUT inserted.sequence_number
+SELECT v.tenant_id, v.namespace_fqdn, v.topic, v.subscription, v.sequence_number,
+   v.message_id, v.enqueued_time_text, v.subject, v.correlation_id, v.content_type,
+   v.app_props, v.body, v.body_sha256,
+   CONVERT(datetimeoffset(7), v.enqueued_time_text, 127)
+FROM (VALUES {value_rows}) AS v(tenant_id, namespace_fqdn, topic, subscription, sequence_number,
+   message_id, enqueued_time_text, subject, correlation_id, content_type, app_props, body, body_sha256)
+WHERE NOT EXISTS (SELECT 1 FROM railsync.sb_event_archive AS a
+  WHERE a.tenant_id = v.tenant_id AND a.namespace_fqdn = v.namespace_fqdn
+    AND a.topic = v.topic AND a.subscription = v.subscription
+    AND a.sequence_number = v.sequence_number)
+"""
+
+PROBE_SQL = """
+SELECT sequence_number, message_id, enqueued_time_text, subject, correlation_id,
+       content_type, app_props, body, body_sha256
+FROM railsync.sb_event_archive
+WHERE tenant_id = ? AND namespace_fqdn = ? AND topic = ?
+  AND subscription = ? AND sequence_number IN ({sequences})
+"""
+
+
+def _batch_insert(chunk):
+    """Build the set-based insert for a chunk of rows; returns (sql, params)."""
+    value_rows = ",".join("(?,?,?,?,?,?,?,?,?,?,?,?,?)" for _ in chunk)
+    params = []
+    for row in chunk:
+        params.extend(row[:13])
+    return BATCH_INSERT_HEAD.format(value_rows=value_rows), params
 
 
 class EvidenceConflict(RuntimeError):
@@ -202,6 +246,8 @@ def _validate_tenant(message, tenant_id):
             value = properties[key]
             if isinstance(value, bytes):
                 value = value.decode("ascii")
+            if value is None or str(value) == "":
+                continue
             if str(uuid.UUID(str(value))) != tenant_id:
                 raise ValueError("message tenant does not match archive tenant")
 
@@ -245,38 +291,96 @@ def _rows(batch, topic, sub):
     return rows
 
 
+_sql_local = threading.local()
+
+
+def _sql_connection():
+    # Reuse one connection per consumer thread: a fresh login per batch costs
+    # seconds against a saturated instance and multiplies login-worker pressure.
+    # Any failure discards the cached connection so the next batch reconnects.
+    connection = getattr(_sql_local, "connection", None)
+    if connection is None:
+        connection = _connect_sql()
+        connection.timeout = 60
+        _sql_local.connection = connection
+    return connection
+
+
+def _discard_sql_connection():
+    connection = getattr(_sql_local, "connection", None)
+    if connection is not None:
+        _sql_local.connection = None
+        try:
+            connection.close()
+        except Exception:
+            pass
+
+
 def _archive_batch(batch, topic, sub):
     rows = _rows(batch, topic, sub)
-    connection = _connect_sql()
-    connection.timeout = 30
+    connection = _sql_connection()
     try:
         cursor = connection.cursor()
         try:
-            cursor.execute(
-                "SET XACT_ABORT ON; SET TRANSACTION ISOLATION LEVEL SERIALIZABLE;"
-            )
+            cursor.execute("SET XACT_ABORT ON;")
             cursor.execute(DURABILITY_SQL)
             durability = cursor.fetchone()
             if durability is None or durability[0] not in {"DISABLED", "ALLOWED"}:
                 raise RuntimeError("SQL Server durable commits are not guaranteed")
+            # In-memory dedupe: identical key+evidence collapses, identical key
+            # with different evidence is a conflict before SQL is even touched.
+            unique = {}
             for row in rows:
-                cursor.execute(SELECT_SQL, *row[:5])
-                previous = cursor.fetchone()
-                if previous is not None:
-                    if tuple(previous) != row[5:]:
-                        raise EvidenceConflict(
-                            "duplicate archive key contains different evidence"
-                        )
-                else:
-                    cursor.execute(INSERT_SQL, *row, row[6])
+                prior = unique.get(row[4])
+                if prior is not None and tuple(prior[5:13]) != tuple(row[5:13]):
+                    raise EvidenceConflict(
+                        "batch contains duplicate archive key with different evidence"
+                    )
+                unique[row[4]] = row
+            rows = list(unique.values())
+            # Probe once per chunk under READ COMMITTED with no lock hints.
+            # Archive rows are immutable, so evidence read here cannot change
+            # underneath us; the primary key is the atomicity backstop for the
+            # probe/insert race (a concurrent insert of the same key produces a
+            # key violation, the batch rolls back, and redelivery reconciles).
+            existing = {}
+            for start in range(0, len(rows), WRITE_CHUNK):
+                chunk = rows[start : start + WRITE_CHUNK]
+                sequences = ",".join("?" for _ in chunk)
+                cursor.execute(
+                    PROBE_SQL.format(sequences=sequences),
+                    rows[0][0],
+                    rows[0][1],
+                    rows[0][2],
+                    rows[0][3],
+                    *[row[4] for row in chunk],
+                )
+                for record in cursor.fetchall():
+                    existing[record[0]] = tuple(record[1:])
+            fresh = []
+            for row in rows:
+                evidence = existing.get(row[4])
+                if evidence is None:
+                    fresh.append(row)
+                elif evidence != tuple(row[5:13]):
+                    raise EvidenceConflict(
+                        "duplicate archive key contains different evidence"
+                    )
+            for start in range(0, len(fresh), WRITE_CHUNK):
+                chunk = fresh[start : start + WRITE_CHUNK]
+                sql, params = _batch_insert(chunk)
+                cursor.execute(sql, *params)
+                cursor.fetchall()
             connection.commit()
         finally:
             cursor.close()
     except Exception:
-        connection.rollback()
+        try:
+            connection.rollback()
+        except Exception:
+            pass
+        _discard_sql_connection()
         raise
-    finally:
-        connection.close()
 
 
 def _safe_error_details(error):
@@ -373,8 +477,9 @@ def _report_error(sb, code, message=None, *, error=None, topic=None, subscriptio
             logger.error(
                 _json({**payload, "eventType": "ARCHIVER_TEAMS_ROUTING_FAILED"})
             )
-    else:
-        logger.error(_json({**payload, "eventType": "ARCHIVER_TEAMS_NOT_CONFIGURED"}))
+    elif not _teams_state["warned"]:
+        _teams_state["warned"] = True
+        logger.warning(_json({**payload, "eventType": "ARCHIVER_TEAMS_NOT_CONFIGURED"}))
 
 
 def _abandon(receiver, message, sb):
@@ -455,7 +560,7 @@ def _consume(target):
                     ) as receiver:
                         while True:
                             batch = receiver.receive_messages(
-                                max_message_count=1, max_wait_time=10
+                                max_message_count=WRITE_CHUNK, max_wait_time=10
                             )
                             if not batch:
                                 continue

@@ -60,6 +60,12 @@ public sealed class OmegaUnificationService : IOmegaCapabilityService
             }
         }
 
+        foreach (var alias in aliases.Keys)
+        {
+            if (ids.Contains(alias))
+                conflicts.Add($"alias '{alias}' collides with a registered capability id");
+        }
+
         return new UnifiedView(ids.ToList(), aliases, conflicts);
     }
 

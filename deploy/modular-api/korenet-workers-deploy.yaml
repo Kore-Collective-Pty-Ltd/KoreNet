@@ -2,8 +2,8 @@ apiVersion: apps/v1
 kind: Deployment
 metadata:
   annotations:
-    korenet.io/approved-replicas: "2"
-    korenet.io/scale-down-requires: "human-instruction"
+    korenet.io/approved-replicas: '2'
+    korenet.io/scale-down-requires: human-instruction
   name: korenet-workers
   namespace: korenet
   labels:
@@ -36,8 +36,8 @@ spec:
         - name: ConnectionStrings__SentinelDb
           valueFrom:
             secretKeyRef:
-              key: ConnectionStrings__SentinelDb
-              name: korenet-postgres-conn
+              key: database-connection-string
+              name: korenet-secrets
         - name: ConnectionStrings__FabricSqlDb
           valueFrom:
             secretKeyRef:
@@ -250,7 +250,7 @@ spec:
         - name: MessageBus__Type
           value: AzureServiceBus
         - name: MessageBus__Namespace
-          value: korenet-servicebus.servicebus.windows.net
+          value: korenet-servicebus-premium.servicebus.windows.net
         - name: MessageBus__Port
           value: '5671'
         - name: PolicyEngine__Enabled
@@ -705,17 +705,12 @@ spec:
         - name: ConnectionStrings__FabricDb
           valueFrom:
             secretKeyRef:
-              key: ConnectionStrings__FabricDb
-              name: korenet-postgres-conn
-        - name: ConnectionStrings__PostgresConnection
-          valueFrom:
-            secretKeyRef:
-              key: postgres-connection-string
+              key: database-connection-string
               name: korenet-secrets
         - name: ConnectionStrings__Default
           valueFrom:
             secretKeyRef:
-              key: postgres-connection-string
+              key: database-connection-string
               name: korenet-secrets
         - name: KORENET_SERVICE_SECRET
           valueFrom:
@@ -727,20 +722,10 @@ spec:
             secretKeyRef:
               key: KORENET_SERVICE_SECRET
               name: korenet-secrets
-        - name: POSTGRES_CONNECTION_STRING
-          valueFrom:
-            secretKeyRef:
-              key: postgres-connection-string
-              name: korenet-secrets
-        - name: KORENET_PG_CONNECTION_STRING
-          valueFrom:
-            secretKeyRef:
-              key: KORENET_PG_CONNECTION_STRING
-              name: korenet-secrets
         - name: ConnectionStrings__GenesisDb
           valueFrom:
             secretKeyRef:
-              key: postgres-connection-string
+              key: database-connection-string
               name: korenet-secrets
         - name: GENESIS_DB_CONNECTION_STRING
           valueFrom:
@@ -1099,11 +1084,11 @@ spec:
           value: LISAZAJJ
         - name: KoreNet__Bic
           value: LISAZAJJ
-        - name: FABRIC_PG_CONNECTION_STRING
+        - name: FABRIC_SQL_CONNECTION_STRING
           valueFrom:
             secretKeyRef:
-              key: connectionString
-              name: fabric-pg-connection
+              key: database-connection-string
+              name: korenet-secrets
         - name: Teams__ApprovalPersistence__ExpectedDatabase
           value: KoreNetProd
         envFrom:
@@ -1118,7 +1103,6 @@ spec:
           limits:
             cpu: '1'
             memory: 1Gi
-
 ---
 apiVersion: policy/v1
 kind: PodDisruptionBudget
@@ -1126,7 +1110,7 @@ metadata:
   name: korenet-workers-pdb
   namespace: korenet
   annotations:
-    korenet.io/scale-down-requires: "human-instruction"
+    korenet.io/scale-down-requires: human-instruction
 spec:
   minAvailable: 1
   selector:

@@ -41,7 +41,7 @@ data:
   FRAUD_REVIEW_SCORE: "30"
   FRAUD_BLOCK_SCORE: "60"
   FRAUD_UPSTREAM_TIMEOUT_SECONDS: "15"
-  SERVICE_BUS_NAMESPACE_FQDN: "korenet-servicebus.servicebus.windows.net"
+  SERVICE_BUS_NAMESPACE_FQDN: "korenet-servicebus-premium.servicebus.windows.net"
   HEALTH_PORT: "8080"
 ---
 apiVersion: secrets-store.csi.x-k8s.io/v1
@@ -69,7 +69,7 @@ spec:
           objectName: fraud-lick-key
           objectType: secret
         - |
-          objectName: korenet-pg-connection-string
+          objectName: korenet-sql-connection-string
           objectType: secret
         - |
           objectName: teams-webhook-url
@@ -84,8 +84,8 @@ spec:
           key: KORENET_JWT_PUBLIC_KEY
         - objectName: fraud-lick-key
           key: FRAUD_LICK_KEY
-        - objectName: korenet-pg-connection-string
-          key: KORENET_PG_CONNECTION_STRING
+        - objectName: korenet-sql-connection-string
+          key: KORENET_SQL_CONNECTION_STRING
         - objectName: teams-webhook-url
           key: TEAMS_WEBHOOK_URL
 ---
@@ -244,7 +244,7 @@ spec:
             - name: FRAUD_API_BASE_URL
               value: "http://omega30-fraud-intelligence.default.svc.cluster.local"
             - name: SERVICE_BUS_NAMESPACE_FQDN
-              value: "korenet-servicebus.servicebus.windows.net"
+              value: "korenet-servicebus-premium.servicebus.windows.net"
             - name: HEALTH_PORT
               value: "8080"
           envFrom:

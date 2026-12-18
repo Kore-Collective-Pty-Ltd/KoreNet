@@ -71,7 +71,7 @@ class Config:
     kv_signing_key: str = _env("FIN_KV_SIGNING_KEY", "rb-approval-finalisation-orchestrator") or ""
 
     # events
-    service_bus_namespace: str = _env("SERVICE_BUS_NAMESPACE_FQDN", "korenet-servicebus.servicebus.windows.net") or ""
+    service_bus_namespace: str = _env("SERVICE_BUS_NAMESPACE_FQDN", "korenet-servicebus-premium.servicebus.windows.net") or ""
     event_topic: str = _env("FIN_EVENT_TOPIC", "korenet-infrastructure-events") or ""
     events_enabled: bool = _env_bool("FIN_EVENTS_ENABLED", True)
 

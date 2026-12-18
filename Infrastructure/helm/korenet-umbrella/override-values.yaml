@@ -7,7 +7,7 @@ global:
     sslMode: Require
   messageBus:
     type: azureServiceBus
-    connectionString: "Endpoint=sb://korenet-sbus-alias.servicebus.windows.net/;SharedAccessKeyName=RootManageSharedAccessKey"
+    connectionString: "Endpoint=sb://korenet-servicebus-premium.servicebus.windows.net/;SharedAccessKeyName=RootManageSharedAccessKey"
     namespace: korenet-servicebus-premium
   redis:
     host: korenet-redis.redis.cache.windows.net
@@ -22,7 +22,7 @@ global:
 redis:
   enabled: false
 
-# In-cluster RabbitMQ disabled - using Azure Service Bus (korenet-sbus-alias.servicebus.windows.net)
+# In-cluster RabbitMQ disabled - using Azure Service Bus (korenet-servicebus-premium.servicebus.windows.net)
 # Connection string sourced from Azure Key Vault: koreconfigsa/ServiceBus-ConnectionString
 rabbitmq:
   enabled: false

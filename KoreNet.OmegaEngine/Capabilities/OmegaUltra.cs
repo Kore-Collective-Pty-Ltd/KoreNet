@@ -39,8 +39,9 @@ public sealed class OmegaUltraService : IOmegaCapabilityService
             verdicts[m.Name] = m.Measured switch
             {
                 null => MetricVerdict.Unmeasured,
-                var v when v == m.Baseline => MetricVerdict.Unchanged,
-                var v => (m.LowerIsBetter ? v < m.Baseline : v > m.Baseline)
+                double v when !double.IsFinite(v) || !double.IsFinite(m.Baseline) => MetricVerdict.Unmeasured,
+                double v when v == m.Baseline => MetricVerdict.Unchanged,
+                double v => (m.LowerIsBetter ? v < m.Baseline : v > m.Baseline)
                     ? MetricVerdict.Improved
                     : MetricVerdict.Regressed,
             };
@@ -81,12 +82,24 @@ public sealed class OmegaUltraService : IOmegaCapabilityService
     public sealed record ResilienceEvent(string EventId, bool Recovered, TimeSpan RecoveryTime);
 
     /// <summary>Every metric must improve on baseline beyond the tolerance band.</summary>
-    public IReadOnlyList<string> VerifyPerformance(IReadOnlyList<Measurement> measurements) =>
-        measurements
-            .Where(m => !(m.Observed <= m.Baseline * (1.0 - m.Tolerance)))
-            .Select(m => $"{m.Metric}: observed {m.Observed} not within " +
-                         $"{m.Tolerance:P0} improvement of baseline {m.Baseline}")
-            .ToList();
+    public IReadOnlyList<string> VerifyPerformance(IReadOnlyList<Measurement> measurements)
+    {
+        var findings = new List<string>();
+        foreach (var m in measurements)
+        {
+            if (!double.IsFinite(m.Baseline) || !double.IsFinite(m.Observed)
+                || m.Baseline <= 0 || !double.IsFinite(m.Tolerance)
+                || m.Tolerance < 0 || m.Tolerance >= 1)
+            {
+                findings.Add($"{m.Metric}: invalid measurement envelope");
+                continue;
+            }
+            if (!(m.Observed <= m.Baseline * (1.0 - m.Tolerance)))
+                findings.Add($"{m.Metric}: observed {m.Observed} not within " +
+                             $"{m.Tolerance:P0} improvement of baseline {m.Baseline}");
+        }
+        return findings;
+    }
 
     /// <summary>Resilience score: fraction recovered within the SLA window.</summary>
     public (decimal Score, IReadOnlyList<string> Violations) VerifyResilience(

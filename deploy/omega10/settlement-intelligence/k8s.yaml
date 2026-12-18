@@ -36,12 +36,12 @@ data:
   SIE_ERROR_TOPIC: "korenet-settlement-errors"
   SIE_SLA_HORIZON_MINUTES: "60"
   SIE_ATTENTION_THRESHOLD: "0.75"
-  SERVICE_BUS_NAMESPACE_FQDN: "korenet-servicebus.servicebus.windows.net"
+  SERVICE_BUS_NAMESPACE_FQDN: "korenet-servicebus-premium.servicebus.windows.net"
   HEALTH_PORT: "8080"
 ---
 # Secrets are provided by the Key Vault CSI driver in production. This
 # SecretProviderClass mounts KORENET_JWT_SECRET, KORENET_JWT_PUBLIC_KEY,
-# SIE_LICK_KEY, and KORENET_PG_CONNECTION_STRING as a synced Kubernetes Secret.
+# SIE_LICK_KEY, and KORENET_SQL_CONNECTION_STRING as a synced Kubernetes Secret.
 apiVersion: secrets-store.csi.x-k8s.io/v1
 kind: SecretProviderClass
 metadata:
@@ -67,7 +67,7 @@ spec:
           objectName: sie-lick-key
           objectType: secret
         - |
-          objectName: korenet-pg-connection-string
+          objectName: korenet-sql-connection-string
           objectType: secret
   secretObjects:
     - secretName: omega10-sie-secrets
@@ -79,8 +79,8 @@ spec:
           key: KORENET_JWT_PUBLIC_KEY
         - objectName: sie-lick-key
           key: SIE_LICK_KEY
-        - objectName: korenet-pg-connection-string
-          key: KORENET_PG_CONNECTION_STRING
+        - objectName: korenet-sql-connection-string
+          key: KORENET_SQL_CONNECTION_STRING
 ---
 apiVersion: apps/v1
 kind: Deployment
@@ -238,7 +238,7 @@ spec:
             - name: SIE_API_BASE_URL
               value: "http://omega10-settlement-intelligence.default.svc.cluster.local"
             - name: SERVICE_BUS_NAMESPACE_FQDN
-              value: "korenet-servicebus.servicebus.windows.net"
+              value: "korenet-servicebus-premium.servicebus.windows.net"
             - name: HEALTH_PORT
               value: "8080"
           envFrom:

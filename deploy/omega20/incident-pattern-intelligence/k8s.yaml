@@ -40,10 +40,8 @@ data:
   IPI_LOW_NOISE_SHARE: "0.80"
   IPI_MAX_PROPOSALS_PER_CLASS: "25"
   IPI_UPSTREAM_TIMEOUT_SECONDS: "15"
-  IPI_PG_MIN_POOL: "1"
-  IPI_PG_MAX_POOL: "5"
   IPI_TELEMETRY_ENABLED: "true"
-  SERVICE_BUS_NAMESPACE_FQDN: "korenet-servicebus.servicebus.windows.net"
+  SERVICE_BUS_NAMESPACE_FQDN: "korenet-servicebus-premium.servicebus.windows.net"
   HEALTH_PORT: "8080"
 ---
 apiVersion: secrets-store.csi.x-k8s.io/v1
@@ -71,7 +69,7 @@ spec:
           objectName: ipi-lick-key
           objectType: secret
         - |
-          objectName: korenet-pg-connection-string
+          objectName: korenet-sql-connection-string
           objectType: secret
   secretObjects:
     - secretName: omega20-ipi-secrets
@@ -83,8 +81,8 @@ spec:
           key: KORENET_JWT_PUBLIC_KEY
         - objectName: ipi-lick-key
           key: IPI_LICK_KEY
-        - objectName: korenet-pg-connection-string
-          key: KORENET_PG_CONNECTION_STRING
+        - objectName: korenet-sql-connection-string
+          key: KORENET_SQL_CONNECTION_STRING
 ---
 apiVersion: apps/v1
 kind: Deployment
@@ -241,7 +239,7 @@ spec:
             - name: IPI_API_BASE_URL
               value: "http://omega20-incident-pattern-intelligence.default.svc.cluster.local"
             - name: SERVICE_BUS_NAMESPACE_FQDN
-              value: "korenet-servicebus.servicebus.windows.net"
+              value: "korenet-servicebus-premium.servicebus.windows.net"
             - name: HEALTH_PORT
               value: "8080"
           envFrom:
