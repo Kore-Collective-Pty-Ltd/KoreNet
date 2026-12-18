@@ -160,9 +160,9 @@ async def federation_discovery() -> Dict[str, Any]:
     config/federation/general-benjii-external-enrollment.v1.yaml.
     """
     configured = (os.getenv("BENJII_GLOBAL_FEDERATION_URL") or "").strip()
-    base = (
-        configured or "https://fastapi.korenet.cloud/api/v1/benjii/twin"
-    ).rstrip("/")
+    base = (configured or "https://fastapi.korenet.cloud/api/v1/benjii/twin").rstrip(
+        "/"
+    )
     return {
         "service": "benjii-twin-federation",
         "authority": "benjii-prime",

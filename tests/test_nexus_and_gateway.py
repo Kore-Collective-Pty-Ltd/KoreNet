@@ -253,7 +253,9 @@ def test_servicebus_event_sink_publishes_only_audited_events(monkeypatch):
     import sys
     import types
 
-    from korenet_infrastructure.services.servicebus_event_sink import ServiceBusEventSink
+    from korenet_infrastructure.services.servicebus_event_sink import (
+        ServiceBusEventSink,
+    )
 
     messages = []
 
