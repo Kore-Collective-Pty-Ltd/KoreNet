@@ -299,14 +299,16 @@ class BenjiiVectorMesh:
         # consolidated result is mirrored through the fabric-proxy MCP write-gate.
         # Best-effort, fail-closed.
         fanned_out = 0
+        fanout_detail: Optional[Dict[str, Any]] = None
         if self._mesh_fanout is not None and getattr(
             self._mesh_fanout, "enabled", False
         ):
             with self._lock:
                 fresh2 = [m for m in self._corpus if m["memoryId"] in set(ingested_ids)]
-            fanned_out = self._mesh_fanout.fan_out_batch(
+            fanout_detail = self._mesh_fanout.fan_out_batch(
                 fresh2, correlation_id=correlation_id
-            ).get("totalSynced", 0)
+            )
+            fanned_out = fanout_detail.get("totalSynced", 0)
         return {
             "instanceId": instance_id,
             "admissible": aligned_ok and trained > 0,
@@ -314,6 +316,7 @@ class BenjiiVectorMesh:
             "quarantined": quarantined,
             "primeSynced": synced,
             "fannedOut": fanned_out,
+            "fanout": fanout_detail,
             "memoryIds": ingested_ids,
         }
 

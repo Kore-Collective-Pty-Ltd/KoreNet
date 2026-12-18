@@ -152,6 +152,11 @@ def test_vectormesh_fans_out_admissible_ingest():
     )
     assert res["trained"] == 1
     assert res["fannedOut"] == 2  # 2 configured planes
+    assert res["fanout"]["totalSynced"] == 2
+    assert res["fanout"]["results"][0]["memoryId"] == res["memoryIds"][0]
+    assert {
+        p["plane"] for p in res["fanout"]["results"][0]["planes"] if p["synced"]
+    } == {"koremesh", "globalmesh"}
 
 
 def test_vectormesh_no_fanout_when_quarantined():
@@ -332,3 +337,28 @@ def test_default_health_probe_carries_lick_service_auth(monkeypatch):
     assert headers.get("x-lick-sig")
     assert headers.get("x-lick-ts")
     assert headers.get("x-lick-variant") == "sovereign"
+
+
+def test_fanout_batch_returns_privacy_safe_plane_evidence():
+    def fake(url, payload, headers, timeout):
+        return {"ok": True, "echo": payload}
+
+    fo = MeshFanout(
+        transport=fake,
+        env={
+            "KOREMESH_URL": "http://koremesh.local",
+            "KORECHAIN_ANCHOR_URL": "http://korechain.local",
+        },
+    )
+    out = fo.fan_out_batch([_entry("sensitive memory text")], correlation_id="corr-1")
+    assert out["enabled"] is True
+    assert out["entries"] == 1
+    assert len(out["results"]) == 1
+    evidence = out["results"][0]
+    assert evidence["memoryId"] == "m1"
+    assert evidence["correlationId"] == "corr-1"
+    assert "fabricMirror" in evidence
+    assert any(p["plane"] == "koremesh" and p["synced"] for p in evidence["planes"])
+    serialized = json.dumps(evidence)
+    assert "sensitive memory text" not in serialized
+    assert "echo" not in serialized
