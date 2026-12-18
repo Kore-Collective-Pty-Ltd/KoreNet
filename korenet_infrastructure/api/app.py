@@ -2649,19 +2649,19 @@ def create_app(
     # standard auth contract; fleet callers authenticate with x-lick-sig/x-lick-ts.
     app.include_router(
         nexus_fabric_router,
-        dependencies=[Depends(auth_mw.require_auth)],
+        dependencies=[Depends(auth_mw.require_permission("nexus:admin"))],
     )
     app.include_router(
         sovereign_gateway_router,
-        dependencies=[Depends(auth_mw.require_auth)],
+        dependencies=[Depends(auth_mw.require_permission("nexus:admin"))],
     )
     app.include_router(
         nexus_hub_router,
-        dependencies=[Depends(auth_mw.require_auth)],
+        dependencies=[Depends(auth_mw.require_permission("nexus:admin"))],
     )
     app.include_router(
         benjii_twin_router,
-        dependencies=[Depends(auth_mw.require_auth)],
+        dependencies=[Depends(auth_mw.require_permission("nexus:admin"))],
     )
 
     app.include_router(engines_router, dependencies=[Depends(auth_mw.require_auth)])
