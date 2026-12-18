@@ -272,14 +272,18 @@ def inspect_payroll_default_migration(root: Path) -> str:
     if "SET XACT_ABORT ON" not in upper or "COMMIT TRANSACTION" not in upper:
         raise ValidationError("migration 008 must be XACT_ABORT transactional")
     if upper.count("ALTER TABLE") != 1 or "ADD CONSTRAINT" not in upper:
-        raise ValidationError("migration 008 must contain exactly one additive ALTER TABLE")
+        raise ValidationError(
+            "migration 008 must contain exactly one additive ALTER TABLE"
+        )
     for required in (
         "CRM.CRM_PAYROLL_EMPLOYEES",
         "DF_CRM_PAYROLL_EMPLOYEES_ID",
         "DEFAULT (NEWID()) FOR [ID]",
     ):
         if required not in upper:
-            raise ValidationError(f"migration 008 is missing reviewed fragment {required}")
+            raise ValidationError(
+                f"migration 008 is missing reviewed fragment {required}"
+            )
     return sql
 
 
@@ -979,7 +983,9 @@ def verify_payroll_employee_id_default(
     if after["idColumn"] != {"type": "uniqueidentifier", "nullable": False}:
         problems.append(f"payroll id column shape is {after['idColumn']}")
     if after["primaryKeyColumns"] != ["id"]:
-        problems.append(f"payroll primary key is {after['primaryKeyColumns']}, expected ['id']")
+        problems.append(
+            f"payroll primary key is {after['primaryKeyColumns']}, expected ['id']"
+        )
     default = after["default"]
     if not (default["present"] and default["isNewId"]):
         problems.append("payroll id NEWID default is absent or unreviewed")
