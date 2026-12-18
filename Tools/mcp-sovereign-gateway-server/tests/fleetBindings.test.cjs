@@ -19,3 +19,10 @@ test('server names cannot inject URL syntax or another authority', () => {
   for (const name of ['runbook/../x', 'user@host', 'https://example.com', '', 'a'.repeat(61)])
     assert.throws(() => fleetMcpUrls(name, {}), /Invalid fleet MCP server name/);
 });
+
+test('payments uses the declared namespace without default fallback', () => {
+  const url = 'http://mcp-payments.korenet-copilot.svc.cluster.local:8080/mcp';
+  assert.deepEqual(fleetMcpUrls('payments', {}), [url]);
+  assert.deepEqual(fleetMcpUrls('payments', {FLEET_MCP_PAYMENTS_URL: url + '/'}), [url]);
+  assert.deepEqual(fleetMcpUrls('payments', {FLEET_MCP_PAYMENTS_URL: 'http://example.invalid/mcp/'}), ['http://example.invalid/mcp', url]);
+});

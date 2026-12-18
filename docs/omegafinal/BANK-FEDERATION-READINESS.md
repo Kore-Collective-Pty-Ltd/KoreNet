@@ -30,7 +30,7 @@ Do not edit by hand. DNS answers are not connectivity or acceptance evidence.
 | Sasfin Bank | SASFZAJJ | FAIL | BLOCKED | BLOCKED | NOT_EVIDENCED | BLOCKED | BLOCKED | BLOCKED | NOT_ELIGIBLE |
 | Ubank | UBANZAJJ | FAIL | BLOCKED | BLOCKED | NOT_EVIDENCED | BLOCKED | BLOCKED | BLOCKED | NOT_ELIGIBLE |
 | Ithala SOC Ltd (EML Mutual) | EMLMZAJJ | FAIL | BLOCKED | BLOCKED | NOT_EVIDENCED | BLOCKED | BLOCKED | BLOCKED | NOT_ELIGIBLE |
-| STANLIB | SLIBZAJJ | FAIL | BLOCKED | BLOCKED | NOT_EVIDENCED | BLOCKED | BLOCKED | BLOCKED | NOT_ELIGIBLE |
+| STANLIB | SLIBZAJJ | PARTIAL | BLOCKED | BLOCKED | NOT_EVIDENCED | BLOCKED | BLOCKED | BLOCKED | NOT_ELIGIBLE |
 | ČSOB Slovakia | CEKOSKBX | PASS | BLOCKED | BLOCKED | NOT_EVIDENCED | BLOCKED | BLOCKED | BLOCKED | NOT_ELIGIBLE |
 | EFG Bank (Luxembourg) | EFGBLULL | PARTIAL | BLOCKED | BLOCKED | NOT_EVIDENCED | BLOCKED | BLOCKED | BLOCKED | NOT_ELIGIBLE |
 | Singapore Gulf Bank | SGBDBHB2 | PARTIAL | BLOCKED | BLOCKED | NOT_EVIDENCED | BLOCKED | BLOCKED | BLOCKED | NOT_ELIGIBLE |
@@ -58,12 +58,12 @@ Do not edit by hand. DNS answers are not connectivity or acceptance evidence.
 | Bank Zero | Bank Zero | API agreement and bank-issued credentials |
 | Bank Zero | Bank Zero | Issue H2H statement SFTP credentials and host key (BANK_ZERO_STATEMENT_SFTP_*); the connector's default API host does not resolve |
 | Rand Merchant Bank | RMB | API agreement and bank-issued credentials |
-| Discovery Bank | Discovery Bank | API agreement and bank-issued credentials |
-| Grindrod Bank | Grindrod Bank | API agreement and bank-issued credentials |
-| Sasfin Bank | Sasfin Bank | API agreement and bank-issued credentials |
-| Ubank | Ubank | API agreement and bank-issued credentials |
-| Ithala SOC Ltd (EML Mutual) | Ithala SOC Ltd (EML Mutual) | API agreement and bank-issued credentials |
-| STANLIB | STANLIB | API agreement and bank-issued credentials |
+| Discovery Bank | Discovery Bank | Verified institutional identity, API agreement, bank-issued credentials and tested connector/wiring |
+| Grindrod Bank | Grindrod Bank | Verified institutional identity, API agreement, bank-issued credentials and tested connector/wiring |
+| Sasfin Bank | Sasfin Bank | Verified institutional identity, API agreement, bank-issued credentials and tested connector/wiring |
+| Ubank | Ubank | Verified institutional identity, API agreement, bank-issued credentials and tested connector/wiring |
+| Ithala SOC Ltd (EML Mutual) | Ithala SOC Ltd (EML Mutual) | Verified institutional identity, API agreement, bank-issued credentials and tested connector/wiring |
+| STANLIB | STANLIB | Verified institutional identity, API agreement, bank-issued credentials and tested connector/wiring |
 | ČSOB Slovakia | ČSOB | MultiCash channel credentials and statement evidence |
 | EFG Bank (Luxembourg) | EFG Bank | SWIFT channel and statement evidence |
 | Singapore Gulf Bank | Singapore Gulf Bank | SWIFT channel and statement evidence |
@@ -72,6 +72,7 @@ Do not edit by hand. DNS answers are not connectivity or acceptance evidence.
 
 - **First National Bank**: The only bank-originated statements (account 63002389385) were pulled with the credential pair the FNB QA harness also uses (services/fnb-qa-harness/README.md: QA and production pairs measured byte-identical, no hostname boundary). This proves the API contract, not production acceptance for a Kore-owned account (NOT VERIFIED).
 - **Capitec Business**: Shares the retail Capitec connector; no business-banking statement channel exists in code.
+- **STANLIB**: Static connector code only; institutional acceptance and tested wiring not established.
 
 ## Interface coverage in code
 
@@ -96,7 +97,7 @@ Do not edit by hand. DNS answers are not connectivity or acceptance evidence.
 | Sasfin Bank | ABSENT | ABSENT | ABSENT |
 | Ubank | ABSENT | ABSENT | ABSENT |
 | Ithala SOC Ltd (EML Mutual) | ABSENT | ABSENT | ABSENT |
-| STANLIB | ABSENT | ABSENT | ABSENT |
+| STANLIB | ABSENT | CODE (SARailConnector) | CODE (StanlibConnector) |
 | ČSOB Slovakia | CODE (CsobSkConnector) | CODE (CsobSkConnector) | CODE (CsobSkConnector) |
 | EFG Bank (Luxembourg) | CODE (EfgLuConnector) | CODE (EfgLuConnector) | CODE (EfgLuConnector) |
 | Singapore Gulf Bank | ABSENT | ABSENT | ABSENT |

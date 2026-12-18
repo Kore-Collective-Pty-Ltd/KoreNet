@@ -3568,32 +3568,32 @@
     {
       "node": "SN-BANK-ZA-DISCOVERY",
       "owner": "Discovery Bank",
-      "requirement": "API agreement and bank-issued credentials"
+      "requirement": "Verified institutional identity, API agreement, bank-issued credentials and tested connector/wiring"
     },
     {
       "node": "SN-BANK-ZA-GRINDROD",
       "owner": "Grindrod Bank",
-      "requirement": "API agreement and bank-issued credentials"
+      "requirement": "Verified institutional identity, API agreement, bank-issued credentials and tested connector/wiring"
     },
     {
       "node": "SN-BANK-ZA-SASFIN",
       "owner": "Sasfin Bank",
-      "requirement": "API agreement and bank-issued credentials"
+      "requirement": "Verified institutional identity, API agreement, bank-issued credentials and tested connector/wiring"
     },
     {
       "node": "SN-BANK-ZA-UBANK",
       "owner": "Ubank",
-      "requirement": "API agreement and bank-issued credentials"
+      "requirement": "Verified institutional identity, API agreement, bank-issued credentials and tested connector/wiring"
     },
     {
       "node": "SN-BANK-ZA-EML-MUTUAL",
       "owner": "Ithala SOC Ltd (EML Mutual)",
-      "requirement": "API agreement and bank-issued credentials"
+      "requirement": "Verified institutional identity, API agreement, bank-issued credentials and tested connector/wiring"
     },
     {
       "node": "SN-BANK-ZA-STANLIB",
       "owner": "STANLIB",
-      "requirement": "API agreement and bank-issued credentials"
+      "requirement": "Verified institutional identity, API agreement, bank-issued credentials and tested connector/wiring"
     },
     {
       "node": "SN-BANK-SK-CSOB",
@@ -3613,7 +3613,7 @@
     {
       "node": "SN-CORE-OMEGA-ENDSTATE",
       "owner": "KoreNet platform engineering",
-      "requirement": "Omega capabilities not certified (0/77); see docs/omegafinal/OMEGA-CAPABILITY-CERTIFICATION.md blockers"
+      "requirement": "Omega capabilities not certified (0/94); see docs/omegafinal/OMEGA-CAPABILITY-CERTIFICATION.md blockers"
     },
     {
       "node": "SN-AI-GENERAL-BENJII-EXTERNAL",

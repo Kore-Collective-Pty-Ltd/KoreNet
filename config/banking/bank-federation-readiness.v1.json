@@ -920,7 +920,7 @@
       "blockers": [
         {
           "owner": "Discovery Bank",
-          "requirement": "API agreement and bank-issued credentials",
+          "requirement": "Verified institutional identity, API agreement, bank-issued credentials and tested connector/wiring",
           "source": "registry"
         }
       ]
@@ -975,7 +975,7 @@
       "blockers": [
         {
           "owner": "Grindrod Bank",
-          "requirement": "API agreement and bank-issued credentials",
+          "requirement": "Verified institutional identity, API agreement, bank-issued credentials and tested connector/wiring",
           "source": "registry"
         }
       ]
@@ -1030,7 +1030,7 @@
       "blockers": [
         {
           "owner": "Sasfin Bank",
-          "requirement": "API agreement and bank-issued credentials",
+          "requirement": "Verified institutional identity, API agreement, bank-issued credentials and tested connector/wiring",
           "source": "registry"
         }
       ]
@@ -1085,7 +1085,7 @@
       "blockers": [
         {
           "owner": "Ubank",
-          "requirement": "API agreement and bank-issued credentials",
+          "requirement": "Verified institutional identity, API agreement, bank-issued credentials and tested connector/wiring",
           "source": "registry"
         }
       ]
@@ -1140,7 +1140,7 @@
       "blockers": [
         {
           "owner": "Ithala SOC Ltd (EML Mutual)",
-          "requirement": "API agreement and bank-issued credentials",
+          "requirement": "Verified institutional identity, API agreement, bank-issued credentials and tested connector/wiring",
           "source": "registry"
         }
       ]
@@ -1153,8 +1153,8 @@
       "registryStatus": "CONNECTOR_MISSING",
       "gates": {
         "CONNECTOR_CODE": {
-          "state": "FAIL",
-          "detail": "no connector class in the banking_rails package"
+          "state": "PARTIAL",
+          "detail": "connector has no statement reader"
         },
         "INSTITUTIONAL_APPROVAL": {
           "state": "BLOCKED",
@@ -1183,11 +1183,11 @@
       },
       "interfaces": {
         "statements": "ABSENT",
-        "transactionStatus": "ABSENT",
-        "beneficiaryValidation": "ABSENT"
+        "transactionStatus": "CODE (SARailConnector)",
+        "beneficiaryValidation": "CODE (StanlibConnector)"
       },
       "hosts": [],
-      "acceptanceCaveat": null,
+      "acceptanceCaveat": "Static connector code only; institutional acceptance and tested wiring not established.",
       "readActivation": "NOT_ELIGIBLE",
       "firstFailingGate": "CONNECTOR_CODE",
       "paymentActivation": "OUT_OF_SCOPE",
@@ -1195,7 +1195,7 @@
       "blockers": [
         {
           "owner": "STANLIB",
-          "requirement": "API agreement and bank-issued credentials",
+          "requirement": "Verified institutional identity, API agreement, bank-issued credentials and tested connector/wiring",
           "source": "registry"
         }
       ]

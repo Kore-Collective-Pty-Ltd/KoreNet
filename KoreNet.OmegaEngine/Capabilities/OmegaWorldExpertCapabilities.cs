@@ -442,6 +442,9 @@ public sealed class OmegaSupremeService : IOmegaCapabilityService
         "§4 world-expert capstone: independent cross-domain synthesis and supreme readiness evaluation",
         ["domain-verdicts", "independent-assurance"], new Dictionary<string, string> { ["supreme.v1"] = "readiness-verdict" });
 
+    public OmegaSupremeDependencyPlanner.Plan PlanDependencies(string target, IReadOnlySet<string> independentlyVerified) =>
+        new OmegaSupremeDependencyPlanner().AssessCanonical(target, independentlyVerified);
+
     public sealed record DomainVerdict(string Domain, bool Complete, string? EvidenceDigest,
         string? IndependentAssessor, IReadOnlyList<string> Blockers);
     public sealed record SupremeVerdict(bool Ready, IReadOnlyList<string> Missing, IReadOnlyList<string> Domains);
@@ -467,6 +470,8 @@ public sealed class OmegaSupremeService : IOmegaCapabilityService
 
     public Task<OmegaCapabilityProbe> ProbeAsync(CancellationToken ct = default)
     {
+        ct.ThrowIfCancellationRequested();
+        var planner = new OmegaSupremeDependencyPlanner().SelfCheck();
         var d = new string('f', 64);
         var valid = Evaluate([
             new("quantum", true, d, "assurer-a", []), new("compliance", true, d, "assurer-b", []),
@@ -474,11 +479,11 @@ public sealed class OmegaSupremeService : IOmegaCapabilityService
         var invalid = Evaluate([
             new("quantum", true, d, "assurer-a", []), new("compliance", false, null, "assurer-a", ["audit-pending"]),
         ]);
-        var operational = valid.Ready && !invalid.Ready && invalid.Missing.Contains("compliance: incomplete")
+        var operational = planner.Operational && valid.Ready && !invalid.Ready && invalid.Missing.Contains("compliance: incomplete")
             && invalid.Missing.Contains("compliance: evidence-missing") && invalid.Missing.Contains("independent-assessor-diversity-insufficient");
         return Task.FromResult(new OmegaCapabilityProbe(Descriptor.CapabilityId, operational,
-            new Dictionary<string, string> { ["ready"] = valid.Ready.ToString(), ["invalid_findings"] = invalid.Missing.Count.ToString() },
+            new Dictionary<string, string> { ["ready"] = valid.Ready.ToString(), ["invalid_findings"] = invalid.Missing.Count.ToString(), ["dependency_plan_probe"] = planner.Operational.ToString() },
             operational ? [] : ["self-verification failed: supreme readiness accepted incomplete or non-independent evidence"],
-            OmegaProbeDigest.Of(valid.Missing.Concat(invalid.Missing).Concat([valid.Ready.ToString()]))));
+            OmegaProbeDigest.Of(valid.Missing.Concat(invalid.Missing).Concat([valid.Ready.ToString(), planner.EvidenceDigest]))));
     }
 }

@@ -74,6 +74,15 @@ def parse_catalogue(path: Path) -> list[dict]:
         {"catalogueId": cid, "name": name, "tier": TIERS[tier]}
         for cid, name, tier in _ENTRY.findall(path.read_text(encoding="utf-8"))
     ]
+    source = path.read_text(encoding="utf-8")
+    for entry in entries:
+        pattern = (
+            r'\bE\(\s*"'
+            + re.escape(entry["catalogueId"])
+            + r'",(?:(?!\bE\()[\s\S])*?implementedBy:\s*null'
+        )
+        if re.search(pattern, source):
+            entry["registeredService"] = None
     if not entries:
         raise ValueError(f"no catalogue entries parsed from {path}")
     return entries
@@ -164,6 +173,8 @@ def certify(entry: dict, live: dict | None) -> dict:
     verification = _enum(VERIFICATION, live.get("verification"))
     row["liveState"], row["verification"] = state, verification
     reasons = []
+    if "registeredService" in entry and entry["registeredService"] is None:
+        reasons.append("no registered certifiable implementation")
     if live.get("name") != entry["name"] or live.get("tier") != entry["tier"]:
         reasons.append("catalogue drift: deployed entry differs from repository entry")
     if state != "Certified":
@@ -291,7 +302,10 @@ def build(bindings: dict, registry: dict, snapshot: dict) -> dict:
         "summary": {
             "repositoryCatalogue": len(catalogue),
             "deployedCatalogue": len(live),
-            "liveConverged": bool(snapshot.get("converged")),
+            "sourceReportedConverged": bool(snapshot.get("converged")),
+            "liveConverged": bool(snapshot.get("converged"))
+            and set(live) == repo_ids
+            and all(row["certification"] == CERTIFIED for row in rows),
             "byCertification": dict(sorted(counts.items())),
             "byLiveState": dict(sorted(states.items())),
             "undeclaredDeployedEntries": undeclared,
@@ -326,7 +340,8 @@ def render_markdown(result: dict) -> str:
         f" at {src['snapshotCapturedAt']})",
         f"- Host SuperNode: `{result['host']['node']}`",
         f"- Repository catalogue: {s['repositoryCatalogue']} entries; deployed: {s['deployedCatalogue']}",
-        f"- Live converged: **{s['liveConverged']}**",
+        f"- Source-reported snapshot convergence: **{s['sourceReportedConverged']}**",
+        f"- Full repository convergence: **{s['liveConverged']}**",
         "- Certification: "
         + ", ".join(f"{k} {v}" for k, v in s["byCertification"].items()),
         "- Live state: " + ", ".join(f"{k} {v}" for k, v in s["byLiveState"].items()),

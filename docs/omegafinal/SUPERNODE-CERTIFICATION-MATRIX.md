@@ -122,16 +122,16 @@ image digest. Registry or HTTP evidence alone never satisfies MQSGA.
 | SN-BANK-ZA-TYMEBANK | TymeBank | API agreement and bank-issued credentials |
 | SN-BANK-ZA-BANKZERO | Bank Zero | API agreement and bank-issued credentials |
 | SN-BANK-ZA-RMB | RMB | API agreement and bank-issued credentials |
-| SN-BANK-ZA-DISCOVERY | Discovery Bank | API agreement and bank-issued credentials |
-| SN-BANK-ZA-GRINDROD | Grindrod Bank | API agreement and bank-issued credentials |
-| SN-BANK-ZA-SASFIN | Sasfin Bank | API agreement and bank-issued credentials |
-| SN-BANK-ZA-UBANK | Ubank | API agreement and bank-issued credentials |
-| SN-BANK-ZA-EML-MUTUAL | Ithala SOC Ltd (EML Mutual) | API agreement and bank-issued credentials |
-| SN-BANK-ZA-STANLIB | STANLIB | API agreement and bank-issued credentials |
+| SN-BANK-ZA-DISCOVERY | Discovery Bank | Verified institutional identity, API agreement, bank-issued credentials and tested connector/wiring |
+| SN-BANK-ZA-GRINDROD | Grindrod Bank | Verified institutional identity, API agreement, bank-issued credentials and tested connector/wiring |
+| SN-BANK-ZA-SASFIN | Sasfin Bank | Verified institutional identity, API agreement, bank-issued credentials and tested connector/wiring |
+| SN-BANK-ZA-UBANK | Ubank | Verified institutional identity, API agreement, bank-issued credentials and tested connector/wiring |
+| SN-BANK-ZA-EML-MUTUAL | Ithala SOC Ltd (EML Mutual) | Verified institutional identity, API agreement, bank-issued credentials and tested connector/wiring |
+| SN-BANK-ZA-STANLIB | STANLIB | Verified institutional identity, API agreement, bank-issued credentials and tested connector/wiring |
 | SN-BANK-SK-CSOB | ČSOB | MultiCash channel credentials and statement evidence |
 | SN-BANK-LU-EFG | EFG Bank | SWIFT channel and statement evidence |
 | SN-BANK-BH-SGBD | Singapore Gulf Bank | SWIFT channel and statement evidence |
-| SN-CORE-OMEGA-ENDSTATE | KoreNet platform engineering | Omega capabilities not certified (0/77); see docs/omegafinal/OMEGA-CAPABILITY-CERTIFICATION.md blockers |
+| SN-CORE-OMEGA-ENDSTATE | KoreNet platform engineering | Omega capabilities not certified (0/94); see docs/omegafinal/OMEGA-CAPABILITY-CERTIFICATION.md blockers |
 | SN-AI-GENERAL-BENJII-EXTERNAL | Bryan (owner) / original Kore.ai operator | Tenant/project, agent ID, production endpoint, OAuth audience+scopes, memory grant |
 | SN-AI-GENERAL-BENJII-EXTERNAL | Bryan (owner) | Owner approval reference to activate the adapter once level 6 evidence is recorded in the enrollment file |
 | SN-AI-CHATGPT | Bryan (owner) | Decide on integration; OpenAI workspace + app registration, read-only tool scopes |

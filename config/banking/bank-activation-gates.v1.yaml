@@ -88,6 +88,21 @@ banks:
       - { owner: Nedbank, requirement: "Issue H2H statement SFTP credentials and the pinned host key (NEDBANK_STATEMENT_SFTP_*)" }
   SN-BANK-ZA-AFRICANBANK:
     connector: null
+  SN-BANK-ZA-DISCOVERY:
+    connector: null
+  SN-BANK-ZA-RMB:
+    connector: null
+  SN-BANK-ZA-GRINDROD:
+    connector: null
+  SN-BANK-ZA-SASFIN:
+    connector: null
+  SN-BANK-ZA-UBANK:
+    connector: null
+  SN-BANK-ZA-EML-MUTUAL:
+    connector: null
+  SN-BANK-ZA-STANLIB:
+    connector: { module: stanlib_connector, class: StanlibConnector }
+    acceptanceCaveat: "Static connector code only; institutional acceptance and tested wiring not established."
   SN-BANK-ZA-BIDVEST:
     connector: null
   SN-BANK-ZA-ITHALA:
@@ -110,19 +125,3 @@ banks:
     connector: { module: efg_lu_connector, class: EfgLuConnector }
   SN-BANK-BH-SGBD:
     connector: { module: sgbd_bh_connector, class: SgbdBhConnector }
-
-  # Registry-only institutions: no connector or bank acceptance is evidenced.
-  SN-BANK-ZA-DISCOVERY:
-    connector: null
-  SN-BANK-ZA-EML-MUTUAL:
-    connector: null
-  SN-BANK-ZA-GRINDROD:
-    connector: null
-  SN-BANK-ZA-RMB:
-    connector: null
-  SN-BANK-ZA-SASFIN:
-    connector: null
-  SN-BANK-ZA-STANLIB:
-    connector: null
-  SN-BANK-ZA-UBANK:
-    connector: null

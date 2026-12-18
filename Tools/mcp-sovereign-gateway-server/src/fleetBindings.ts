@@ -6,6 +6,8 @@ export function fleetMcpUrls(server: string, env: NodeJS.ProcessEnv = process.en
   const service = server === 'runbook' ? 'runbook-executor' : server;
   const urls = [env[envKey],
     `http://mcp-${service}.korenet-copilot.svc.cluster.local:8080/mcp`,
-    `http://mcp-${service}.default.svc.cluster.local:8080/mcp`];
+    // Payments has a declared Service in korenet-copilot only; avoid masking
+    // its real failure with a lookup in the unrelated default namespace.
+    server === 'payments' ? undefined : `http://mcp-${service}.default.svc.cluster.local:8080/mcp`];
   return [...new Set(urls.filter((u): u is string => Boolean(u)).map(u => u.replace(/\/+$/, '')))];
 }

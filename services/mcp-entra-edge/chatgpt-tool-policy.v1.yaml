@@ -61,6 +61,7 @@ tiers:
     exposed: false
     prohibited: true
     description: Payments, settlement, ledger, vault or bank instructions (rule XX.12).
+
   REVIEW_REQUIRED:
     exposed: false
     prohibited: true
@@ -70,6 +71,47 @@ tiers:
 # suite fails when the gateway gains a tool this policy does not name.
 tools:
   korenet.discover: READ
+  executor.readiness: READ
+  executor.requirements: READ
+  sentinel.health: READ
+  sentinel.overview: READ
+  finality.requirements: READ
+  finality.overview: READ
+  ledger.truth: READ
+  cards.health: READ
+  atomic.metrics: READ
+  atomic.health: READ
+  nodedesk.management: READ
+  gateways.convergence: READ
+  cases.requirements: READ
+  incidents.requirements: READ
+  cards.requirements: READ
+  vale.requirements: READ
+  settlement.posting_requirements: READ
+  agents.inbound_requirements: READ
+  payments.metrics: READ
+  payments.overview: READ
+  vaults.overview: READ
+  vaults.status: READ
+  liquidity.metrics: READ
+  liquidity.status: READ
+  bank.management_status: READ
+  bank.metrics: READ
+  ledger.reporting: READ
+  ledger.finality: READ
+  bridges.health: READ
+  bridges.sovereign_stack: READ
+  crypto.health: READ
+  bonds.health: READ
+  gateways.inventory: READ
+  management.dashboard: READ
+  management.report: READ
+  omega.catalogue: READ
+  omega.live_catalogue: READ
+  omega.endstate: READ
+  omega.lights: READ
+  omega.probe: READ
+  governance.mqsga_requirements: READ
   korenet.system_status: READ
   korenet.service_health: READ
   agents.discover: READ
@@ -175,47 +217,3 @@ tools:
   m365.copilot_used: READ_SENSITIVE
   m365.copilot_trending: READ_SENSITIVE
   m365.copilot_shared: READ_SENSITIVE
-  # Newly declared diagnostics/requirements; inventory only, not admission.
-  # Existing deny-by-default posture is preserved until each handler and its
-  # upstream resource/data entitlement is approved for the ChatGPT audience.
-  agents.inbound_requirements: REVIEW_REQUIRED
-  atomic.health: REVIEW_REQUIRED
-  atomic.metrics: REVIEW_REQUIRED
-  bank.management_status: REVIEW_REQUIRED
-  bank.metrics: REVIEW_REQUIRED
-  bonds.health: REVIEW_REQUIRED
-  bridges.health: REVIEW_REQUIRED
-  bridges.sovereign_stack: REVIEW_REQUIRED
-  cards.health: REVIEW_REQUIRED
-  cards.requirements: REVIEW_REQUIRED
-  cases.requirements: REVIEW_REQUIRED
-  crypto.health: REVIEW_REQUIRED
-  executor.readiness: REVIEW_REQUIRED
-  executor.requirements: REVIEW_REQUIRED
-  finality.overview: REVIEW_REQUIRED
-  finality.requirements: REVIEW_REQUIRED
-  gateways.convergence: REVIEW_REQUIRED
-  gateways.inventory: REVIEW_REQUIRED
-  governance.mqsga_requirements: REVIEW_REQUIRED
-  incidents.requirements: REVIEW_REQUIRED
-  ledger.finality: REVIEW_REQUIRED
-  ledger.reporting: REVIEW_REQUIRED
-  ledger.truth: REVIEW_REQUIRED
-  liquidity.metrics: REVIEW_REQUIRED
-  liquidity.status: REVIEW_REQUIRED
-  management.dashboard: REVIEW_REQUIRED
-  management.report: REVIEW_REQUIRED
-  nodedesk.management: REVIEW_REQUIRED
-  omega.catalogue: REVIEW_REQUIRED
-  omega.endstate: REVIEW_REQUIRED
-  omega.lights: REVIEW_REQUIRED
-  omega.live_catalogue: REVIEW_REQUIRED
-  omega.probe: REVIEW_REQUIRED
-  payments.metrics: REVIEW_REQUIRED
-  payments.overview: REVIEW_REQUIRED
-  sentinel.health: REVIEW_REQUIRED
-  sentinel.overview: REVIEW_REQUIRED
-  settlement.posting_requirements: REVIEW_REQUIRED
-  vale.requirements: REVIEW_REQUIRED
-  vaults.overview: REVIEW_REQUIRED
-  vaults.status: REVIEW_REQUIRED

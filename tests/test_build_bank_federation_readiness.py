@@ -49,7 +49,6 @@ class BankFederationReadinessTests(TestCase):
             "SN-BANK-ZA-GRINDROD",
             "SN-BANK-ZA-RMB",
             "SN-BANK-ZA-SASFIN",
-            "SN-BANK-ZA-STANLIB",
             "SN-BANK-ZA-UBANK",
         ):
             node = _node(node_id)
@@ -64,6 +63,15 @@ class BankFederationReadinessTests(TestCase):
                 self.assertEqual(bank["readActivation"], "NOT_ELIGIBLE")
                 self.assertEqual(bank["paymentActivation"], "OUT_OF_SCOPE")
                 self.assertEqual(bank["settlementActivation"], "OUT_OF_SCOPE")
+
+    def test_stanlib_static_connector_does_not_establish_acceptance(self):
+        node = _node("SN-BANK-ZA-STANLIB")
+        spec = GATES["banks"][node["id"]]
+        self.assertEqual(spec["connector"]["class"], "StanlibConnector")
+        bank = _evaluate(node)
+        self.assertEqual(bank["readActivation"], "NOT_ELIGIBLE")
+        self.assertEqual(bank["paymentActivation"], "OUT_OF_SCOPE")
+        self.assertEqual(bank["settlementActivation"], "OUT_OF_SCOPE")
 
     def test_missing_institutional_entry_is_rejected(self):
         gates = copy.deepcopy(GATES)
