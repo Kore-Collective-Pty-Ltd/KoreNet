@@ -3761,6 +3761,7 @@ Scripts/rb_microsoft_fabric_e2e_001.py|Scripts/rb_microsoft_fabric_e2e_001.py
 Scripts/rb_missing_image_remediation_001.py|Scripts/rb_missing_image_remediation_001.py
 Scripts/rb_mtls_rotate_001.py|Scripts/rb_mtls_rotate_001.py
 Scripts/rb_mtls_trust_bundle_rotate_001.py|Scripts/rb_mtls_trust_bundle_rotate_001.py
+Scripts/rb_omega777_barcgb22_tokenisation_keygen_001.py|Scripts/rb_omega777_barcgb22_tokenisation_keygen_001.py
 Scripts/rb_omega777_keygen_001.py|Scripts/rb_omega777_keygen_001.py
 Scripts/rb_omega_control_plane_image_build_001.py|Scripts/rb_omega_control_plane_image_build_001.py
 Scripts/rb_omegafinal_portal_search_bulk_rollout_001.py|Scripts/rb_omegafinal_portal_search_bulk_rollout_001.py
@@ -4386,6 +4387,7 @@ config/runbooks/RB-OMEGA-001.yaml|config/runbooks/RB-OMEGA-001.yaml
 config/runbooks/RB-OMEGA-CONTROL-PLANE-IMAGE-BUILD-001.yaml|config/runbooks/RB-OMEGA-CONTROL-PLANE-IMAGE-BUILD-001.yaml
 config/runbooks/RB-OMEGA-CONTROL-PLANE-ROLLOUT-001.yaml|config/runbooks/RB-OMEGA-CONTROL-PLANE-ROLLOUT-001.yaml
 config/runbooks/RB-OMEGA-ENGINE-IMAGE-ROLLOUT-001.yaml|config/runbooks/RB-OMEGA-ENGINE-IMAGE-ROLLOUT-001.yaml
+config/runbooks/RB-OMEGA777-BARCGB22-TOKENISATION-KEYGEN-001.yaml|config/runbooks/RB-OMEGA777-BARCGB22-TOKENISATION-KEYGEN-001.yaml
 config/runbooks/RB-OMEGA-ORCHESTRATE-001.yaml|config/runbooks/RB-OMEGA-ORCHESTRATE-001.yaml
 config/runbooks/RB-OMEGAFINAL-BRIDGE-ARENA-LEDGERLIVE-ROLLOUT-001.yaml|config/runbooks/RB-OMEGAFINAL-BRIDGE-ARENA-LEDGERLIVE-ROLLOUT-001.yaml
 config/runbooks/RB-OMEGAFINAL-PORTAL-SEARCH-BULK-ROLLOUT-001.yaml|config/runbooks/RB-OMEGAFINAL-PORTAL-SEARCH-BULK-ROLLOUT-001.yaml
@@ -4637,6 +4639,7 @@ config/vaults/metrobank-multi-currency-corridors.yaml|config/vaults/metrobank-mu
 config/vaults/mizuho-multi-currency-corridors.yaml|config/vaults/mizuho-multi-currency-corridors.yaml
 config/vaults/morgan-stanley-treasury-vault-pairing.yaml|config/vaults/morgan-stanley-treasury-vault-pairing.yaml
 config/vaults/mufg-multi-currency-corridors.yaml|config/vaults/mufg-multi-currency-corridors.yaml
+config/vaults/omega777-barclays-tokenisation-m1-vault.yaml|config/vaults/omega777-barclays-tokenisation-m1-vault.yaml
 config/vaults/omega777-citibank-treasury-nostro-pairing.yaml|config/vaults/omega777-citibank-treasury-nostro-pairing.yaml
 config/vaults/omega777-eib-nostro-pairing.yaml|config/vaults/omega777-eib-nostro-pairing.yaml
 config/vaults/omega777-fnb-stdbank-nostro-pairing.yaml|config/vaults/omega777-fnb-stdbank-nostro-pairing.yaml
@@ -4823,6 +4826,7 @@ korenet_infrastructure/banking_rails/tyme_bank_connector.py|korenet_infrastructu
 korenet_infrastructure/banking_rails/us_bancorp_connector.py|korenet_infrastructure/banking_rails/us_bancorp_connector.py
 korenet_infrastructure/banking_rails/us_gl_journal.py|korenet_infrastructure/banking_rails/us_gl_journal.py
 korenet_infrastructure/banking_rails/wells_fargo_connector.py|korenet_infrastructure/banking_rails/wells_fargo_connector.py
+korenet_infrastructure/cosmos_address.py|korenet_infrastructure/cosmos_address.py
 korenet_infrastructure/banking_rails/zig_rail_connector.py|korenet_infrastructure/banking_rails/zig_rail_connector.py
 korenet_infrastructure/gates/autonomy_latch.py|korenet_infrastructure/gates/autonomy_latch.py
 korenet_infrastructure/genesis/__init__.py|korenet_infrastructure/genesis/__init__.py
