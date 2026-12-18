@@ -62,7 +62,7 @@ vaults:
     role: fiat_trading_inventory
     vault_class: OMEGA777
     vault_type: operational
-    state: DECLARED_PENDING_KEYGEN_AND_BANK_CONFIRMATION
+    state: KEYGEN_COMPLETE_PENDING_BANK_CONFIRMATION
     bank_name: Barclays Bank PLC
     swift_bic: BARCGB22
     settlement_corridor_ref: BARCGB22_USD_CORRIDOR
@@ -86,7 +86,7 @@ vaults:
     role: m1_tokenisation_sync_inventory
     vault_class: OMEGA777
     vault_type: operational
-    state: DECLARED_PENDING_KEYGEN_AND_ONCHAIN_VERIFICATION
+    state: KEYGEN_COMPLETE_PENDING_ONCHAIN_VERIFICATION
     bank_name: Barclays Bank PLC
     swift_bic: BARCGB22
     declared_balance_m1: 5777777777777.77
@@ -128,8 +128,15 @@ wallet:
       chainId: 7777
       standard: EVM secp256k1
       asset: M1/KUSDv2
-      deposit: PENDING_KEYGEN
+      deposit: "0x5A2BD43E34cC7C5d626f139f41e55584ab07e74a"
       kvSecret: OMEGA777-BARCGB22-TOKENISATION-WALLET-001-korechain
+      keygenCeremony:
+        runbook: RB-OMEGA777-BARCGB22-TOKENISATION-KEYGEN-001
+        correlationId: 67d06b1f-f3ff-4a91-bc60-c10f343fe50e
+        executedUtc: "2026-12-18T22:50:38Z"
+        mode: EXECUTE
+        keyPush: PUSHED
+        evidencePath: /var/lib/runbook-executor/evidence/omega777-barcgb22-tokenisation-keygen-exec-20261218T225038Z.json
       allocatedM1: 5777777777777.77
     amitis:
       chain: amitis-network
@@ -137,8 +144,14 @@ wallet:
       standard: Cosmos SDK secp256k1 bech32
       hrp: amitis
       nativeDenom: uamts
-      deposit: PENDING_KEYGEN
+      deposit: amitis1qv9ueg3hx808tymh29vz5s4kngtya0p0utc75n
       kvSecret: OMEGA777-BARCGB22-TOKENISATION-WALLET-001-amitis
+      keygenCeremony:
+        runbook: RB-OMEGA777-BARCGB22-TOKENISATION-KEYGEN-001
+        correlationId: 67d06b1f-f3ff-4a91-bc60-c10f343fe50e
+        executedUtc: "2026-12-18T22:50:38Z"
+        mode: EXECUTE
+        keyPush: PUSHED
       allocatedAMTS: null
       note: Native Amitis participation address only; no M1 balance is asserted on Amitis.
 
