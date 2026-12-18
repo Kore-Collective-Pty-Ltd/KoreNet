@@ -233,6 +233,9 @@ def test_bob_mcp_http_transport_fail_closed_entra_source_and_config_are_present(
     assert "app.use('/mcp', createEntraAuth())" in index_source
     assert "jwks fetch failed" in auth_source
     assert "audience mismatch" in auth_source
+    assert "https://sts.windows.net/${tenantId}/" in auth_source
+    assert "api://${audience}" in auth_source
+    assert "payload.appid" in auth_source
     assert config["data"]["ENTRA_TENANT_ID"] == "c44685be-fd01-4433-a3b6-c46d3e11b82c"
     assert config["data"]["ENTRA_AUDIENCE"] == "b145aae8-d696-45db-b2f3-edb06cf75c32"
 
