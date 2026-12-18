@@ -274,7 +274,7 @@ function render(res,label){
     return '<div class="td-err">'+esc(msg)+'</div><div class="td-muted">correlation '+esc(res.cid)+'</div>';
   }
   const list=firstList(res.body);
-  const inner=list?(list.length?table(list):'<div class="td-muted">Source reported no rows.</div>'):koreRender(res.body)+'<details class="kr-raw"><summary>raw payload</summary><pre>'+esc(JSON.stringify(res.body,null,2))+'</pre></details>';
+  const inner=list?(list.length?table(list):'<div class="td-muted">Source reported no rows.</div>'):'<pre class="td-pre">'+esc(JSON.stringify(res.body,null,2))+'</pre>';
   return inner+'<div class="td-muted">As reported by '+esc(label)+' · correlation '+esc(res.cid)+'</div>';
 }
 async function refresh(){

@@ -1,17 +1,17 @@
 import asyncio
-import struct
+from decimal import Decimal
 import sys
 import threading
+import struct
 from datetime import datetime, timedelta, timezone
-from decimal import Decimal
 from pathlib import Path
 from unittest.mock import Mock
 
 import pytest
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-import sqlserver_store
 from sqlserver_store import Connection, compile_query
+import sqlserver_store
 
 
 @pytest.mark.parametrize(
@@ -316,9 +316,7 @@ class _FakeCredential:
     def get_token(self, scope):
         _FakeCredential.calls.append((scope, self.kwargs))
         token = f"token-{len(_FakeCredential.calls)}"
-        return type(
-            "Access", (), {"token": token, "expires_on": _FakeCredential.issued.pop(0)}
-        )()
+        return type("Access", (), {"token": token, "expires_on": _FakeCredential.issued.pop(0)})()
 
 
 @pytest.fixture
@@ -336,27 +334,13 @@ def entra(monkeypatch):
 @pytest.mark.parametrize(
     "dsn, expected",
     [
-        (
-            "Driver={ODBC Driver 18 for SQL Server};Server=tcp:x.database.windows.net,1433;Database=d;Encrypt=yes;",
-            True,
-        ),
-        (
-            "Driver={ODBC Driver 18 for SQL Server};Server=tcp:x.database.windows.net;Database=d;PWD=p;",
-            False,
-        ),
-        (
-            "Driver={ODBC Driver 18 for SQL Server};Server=tcp:x.database.windows.net;Database=d; Authentication=ActiveDirectoryMsi;",
-            False,
-        ),
-        (
-            "Driver={ODBC Driver 18 for SQL Server};Server=(localdb)\\MSSQLLocalDB;Trusted_Connection=yes;",
-            False,
-        ),
+        ("Driver={ODBC Driver 18 for SQL Server};Server=tcp:x.database.windows.net,1433;Database=d;Encrypt=yes;", True),
+        ("Driver={ODBC Driver 18 for SQL Server};Server=tcp:x.database.windows.net;Database=d;PWD=p;", False),
+        ("Driver={ODBC Driver 18 for SQL Server};Server=tcp:x.database.windows.net;Database=d; Authentication=ActiveDirectoryMsi;", False),
+        ("Driver={ODBC Driver 18 for SQL Server};Server=(localdb)\\MSSQLLocalDB;Trusted_Connection=yes;", False),
     ],
 )
-def test_entra_token_auth_only_for_azure_sql_without_explicit_credentials(
-    dsn, expected
-):
+def test_entra_token_auth_only_for_azure_sql_without_explicit_credentials(dsn, expected):
     assert sqlserver_store.Pool(dsn)._entra is expected
 
 
@@ -364,21 +348,12 @@ def test_entra_connect_passes_length_prefixed_utf16_access_token(monkeypatch, en
     entra.issued = [10_000.0]
     monkeypatch.setattr(sqlserver_store.time, "time", lambda: 1_000.0)
     seen = {}
-    monkeypatch.setattr(
-        sqlserver_store.pyodbc,
-        "connect",
-        lambda dsn, **kwargs: seen.update(kwargs) or Mock(),
-    )
+    monkeypatch.setattr(sqlserver_store.pyodbc, "connect", lambda dsn, **kwargs: seen.update(kwargs) or Mock())
     sqlserver_store.Pool("Server=tcp:x.database.windows.net;Database=d;")._connect()
     blob = seen["attrs_before"][1256]
     assert struct.unpack("<i", blob[:4])[0] == len(blob) - 4
     assert blob[4:].decode("utf-16-le") == "token-1"
-    assert entra.calls == [
-        (
-            "https://database.windows.net/.default",
-            {"exclude_interactive_browser_credential": True},
-        )
-    ]
+    assert entra.calls == [("https://database.windows.net/.default", {"exclude_interactive_browser_credential": True})]
     assert seen["autocommit"] is False
 
 
@@ -401,13 +376,10 @@ def test_entra_credential_failure_fails_closed_without_connecting(monkeypatch, e
 
     monkeypatch.setattr(entra, "get_token", unavailable)
     opened = []
-    monkeypatch.setattr(
-        sqlserver_store.pyodbc, "connect", lambda *args, **kwargs: opened.append(args)
-    )
+    monkeypatch.setattr(sqlserver_store.pyodbc, "connect", lambda *args, **kwargs: opened.append(args))
     with pytest.raises(RuntimeError, match="no workload identity"):
         sqlserver_store.Pool("Server=tcp:x.database.windows.net;Database=d;")._connect()
     assert opened == [] and sqlserver_store._ENTRA_TOKEN["token"] is None
-
 
 def test_aware_datetime_parameters_bind_the_same_instant_as_naive_utc():
     from datetime import date
@@ -415,11 +387,7 @@ def test_aware_datetime_parameters_bind_the_same_instant_as_naive_utc():
     local = datetime(2026, 10, 12, 6, 0, 0, 123456, tzinfo=timezone(timedelta(hours=2)))
     naive = datetime(2026, 10, 12, 4, 0, 0, 123456)
     _, values = compile_query("SELECT ?, ?, ?", (local, naive, date(2026, 10, 12)))
-    assert values == (
-        datetime(2026, 10, 12, 4, 0, 0, 123456),
-        naive,
-        date(2026, 10, 12),
-    )
+    assert values == (datetime(2026, 10, 12, 4, 0, 0, 123456), naive, date(2026, 10, 12))
 
 
 @pytest.mark.parametrize("utc_pool, expected_tz", [(True, timezone.utc), (False, None)])
@@ -430,17 +398,13 @@ def test_naive_result_timestamps_are_utc_only_for_the_main_pool(utc_pool, expect
     raw = Mock()
     cursor = raw.cursor.return_value
     cursor.description = [("updated_at",), ("value_date",), ("anchored_at",), ("note",)]
-    cursor.fetchall.return_value = [
-        (datetime(2026, 10, 12, 4, 0, 0, 7), date(2026, 10, 12), offset, "x")
-    ]
+    cursor.fetchall.return_value = [(datetime(2026, 10, 12, 4, 0, 0, 7), date(2026, 10, 12), offset, "x")]
     cursor.nextset.return_value = False
     row = asyncio.run(Connection(raw, naive_datetime_utc=utc_pool).fetchrow("SELECT 1"))
     assert row["updated_at"].tzinfo is expected_tz
     assert row["updated_at"].replace(tzinfo=None) == datetime(2026, 10, 12, 4, 0, 0, 7)
     assert row["value_date"] == date(2026, 10, 12) and type(row["value_date"]) is date
-    assert row["anchored_at"] == offset and row["anchored_at"].utcoffset() == timedelta(
-        hours=2
-    )
+    assert row["anchored_at"] == offset and row["anchored_at"].utcoffset() == timedelta(hours=2)
     assert row["note"] == "x"
 
 
@@ -464,26 +428,11 @@ def _schema_rows(type_name, scale, decimal_type="decimal"):
     for table, columns in CONTRACT.items():
         for column, spec in columns.items():
             base = spec["sqlType"].split("(")[0].lower()
-            name = {
-                "datetimeoffset": type_name,
-                "numeric": decimal_type,
-                "integer": "int",
-            }.get(base, base)
+            name = {"datetimeoffset": type_name, "numeric": decimal_type, "integer": "int"}.get(base, base)
             precision, scale_value = (0, scale if base == "datetimeoffset" else 0)
             if base in {"numeric", "decimal"}:
-                precision, scale_value = map(
-                    int, spec["sqlType"].split("(")[1].rstrip(")").split(",")
-                )
-            rows.append(
-                {
-                    "schema_name": "crm",
-                    "table_name": physical_table(table),
-                    "column_name": column,
-                    "type_name": name,
-                    "precision": precision,
-                    "scale": scale_value,
-                }
-            )
+                precision, scale_value = map(int, spec["sqlType"].split("(")[1].rstrip(")").split(","))
+            rows.append({"schema_name": "crm", "table_name": physical_table(table), "column_name": column, "type_name": name, "precision": precision, "scale": scale_value})
     return rows
 
 
@@ -512,26 +461,15 @@ class _SchemaPool:
         return acquire()
 
 
-@pytest.mark.parametrize(
-    "type_name, scale", [("datetimeoffset", 6), ("datetime2", 6), ("datetime2", 7)]
-)
+@pytest.mark.parametrize("type_name, scale", [("datetimeoffset", 6), ("datetime2", 6), ("datetime2", 7)])
 def test_main_schema_accepts_reviewed_timestamp_storage(type_name, scale):
     from main_schema import require_main_schema
 
-    asyncio.run(
-        require_main_schema(
-            _SchemaPool(_schema_rows(type_name, scale, decimal_type="numeric"))
-        )
-    )
+    asyncio.run(require_main_schema(_SchemaPool(_schema_rows(type_name, scale, decimal_type="numeric"))))
 
 
-@pytest.mark.parametrize(
-    "type_name, scale, message",
-    [("datetime2", 3, "scale below 6"), ("datetime", 3, "type mismatch")],
-)
-def test_main_schema_rejects_lossy_or_unreviewed_timestamp_storage(
-    type_name, scale, message
-):
+@pytest.mark.parametrize("type_name, scale, message", [("datetime2", 3, "scale below 6"), ("datetime", 3, "type mismatch")])
+def test_main_schema_rejects_lossy_or_unreviewed_timestamp_storage(type_name, scale, message):
     from main_schema import require_main_schema
 
     with pytest.raises(RuntimeError, match=message):
