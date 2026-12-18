@@ -194,7 +194,9 @@ def test_card_pci_static_validation_rejects_out_of_scope_changes(
         lambda sql: sql + "\nUPDATE crm.crm_payroll_employees SET id = NEWID();",
         lambda sql: sql + "\nDELETE FROM crm.crm_payroll_employees;",
         lambda sql: sql.replace("DF_crm_payroll_employees_id", "DF_other"),
-        lambda sql: sql.replace("DEFAULT (NEWID()) FOR [id]", "DEFAULT (NEWSEQUENTIALID()) FOR [id]"),
+        lambda sql: sql.replace(
+            "DEFAULT (NEWID()) FOR [id]", "DEFAULT (NEWSEQUENTIALID()) FOR [id]"
+        ),
     ],
 )
 def test_payroll_id_default_static_validation_rejects_out_of_scope_changes(
@@ -211,13 +213,17 @@ def test_payroll_id_default_static_validation_rejects_out_of_scope_changes(
         module.inspect_payroll_default_migration(tmp_path)
 
 
-def test_employee_insert_contract_relies_on_database_id_and_validates_required_fields() -> None:
+def test_employee_insert_contract_relies_on_database_id_and_validates_required_fields() -> (
+    None
+):
     app_source = (ROOT / "services/crm-portal/app.py").read_text(encoding="utf-8")
     assert 'required = ("full_name", "position", "salary_usd")' in app_source
-    assert 'Missing required fields:' in app_source
+    assert "Missing required fields:" in app_source
 
     catalog = json.loads(
-        (ROOT / "services/crm-portal/main_pool_catalog.json").read_text(encoding="utf-8")
+        (ROOT / "services/crm-portal/main_pool_catalog.json").read_text(
+            encoding="utf-8"
+        )
     )
     sql = catalog["CRM_6387"]["sql"]
     insert_clause = sql.split("WHEN NOT MATCHED THEN INSERT", 1)[1]
@@ -232,10 +238,13 @@ def test_employee_insert_contract_relies_on_database_id_and_validates_required_f
     consolidated = (ROOT / "db/azure-sql/010_consolidated.sql").read_text(
         encoding="utf-8"
     )
-    payroll_block = consolidated.split(
-        "CREATE TABLE [crm].[crm_payroll_employees]", 1
-    )[1].split(");", 1)[0]
-    assert "[id] uniqueidentifier NOT NULL CONSTRAINT [DF_crm_payroll_employees_id] DEFAULT (NEWID())" in payroll_block
+    payroll_block = consolidated.split("CREATE TABLE [crm].[crm_payroll_employees]", 1)[
+        1
+    ].split(");", 1)[0]
+    assert (
+        "[id] uniqueidentifier NOT NULL CONSTRAINT [DF_crm_payroll_employees_id] DEFAULT (NEWID())"
+        in payroll_block
+    )
 
 
 def test_rejects_unknown_parameters_and_wrong_intent() -> None:
@@ -541,7 +550,10 @@ def test_spec_contract() -> None:
     assert "migration008Sha256" in spec["requiredParameters"]
     payroll = spec["implementation"]["payrollEmployeeIdDefaultMigration"]
     assert payroll["required"] is True
-    assert payroll["path"] == "services/crm-portal/migrations/008_crm_payroll_employees_id_default.sql"
+    assert (
+        payroll["path"]
+        == "services/crm-portal/migrations/008_crm_payroll_employees_id_default.sql"
+    )
 
 
 def test_executor_registers_discovers_dispatches_and_packages_runbook() -> None:
@@ -871,9 +883,13 @@ def test_localdb_execute_applies_002_and_004_idempotently(localdb) -> None:
     assert payroll_verify["rowsUnchanged"] is True
     assert payroll_verify["idsUnchanged"] is True
     assert payroll_verify["after"]["rowCount"] == 1
-    existing_id = probe.cursor().execute(
-        "SELECT CAST(id AS NVARCHAR(36)) FROM crm.crm_payroll_employees WHERE employee_id = N'EMP-000001'"
-    ).fetchone()[0]
+    existing_id = (
+        probe.cursor()
+        .execute(
+            "SELECT CAST(id AS NVARCHAR(36)) FROM crm.crm_payroll_employees WHERE employee_id = N'EMP-000001'"
+        )
+        .fetchone()[0]
+    )
     assert existing_id.upper() == "11111111-2222-3333-4444-555555555555"
 
     # The application MERGE insert deliberately omits id; the database default
@@ -882,20 +898,28 @@ def test_localdb_execute_applies_002_and_004_idempotently(localdb) -> None:
         "INSERT INTO crm.crm_payroll_employees (employee_id, full_name, position, salary_usd, currency, status) "
         "VALUES (N'EMP-SYNTHETIC-002', N'Synthetic Employee', N'Test Role', 1200.00, N'USD', N'ACTIVE')"
     )
-    generated = probe.cursor().execute(
-        "SELECT CAST(id AS NVARCHAR(36)) FROM crm.crm_payroll_employees WHERE employee_id = N'EMP-SYNTHETIC-002'"
-    ).fetchone()[0]
+    generated = (
+        probe.cursor()
+        .execute(
+            "SELECT CAST(id AS NVARCHAR(36)) FROM crm.crm_payroll_employees WHERE employee_id = N'EMP-SYNTHETIC-002'"
+        )
+        .fetchone()[0]
+    )
     assert generated and generated.upper() != "00000000-0000-0000-0000-000000000000"
     assert generated.upper() != existing_id.upper()
-    assert probe.cursor().execute(
-        "SELECT COUNT_BIG(*) FROM crm.crm_payroll_employees WHERE id IS NULL"
-    ).fetchone()[0] == 0
+    assert (
+        probe.cursor()
+        .execute("SELECT COUNT_BIG(*) FROM crm.crm_payroll_employees WHERE id IS NULL")
+        .fetchone()[0]
+        == 0
+    )
 
     # Exercise the exact reviewed CRM_6387 MERGE shape. A duplicate employee_id
     # updates in place (no duplicate key, no replacement id); a new employee_id
     # inserts while the database allocates id because the INSERT column list
     # deliberately omits it.
     import sys
+
     sys.path.insert(0, str(ROOT / "services/crm-portal"))
     from main_pool_queries import main_query
 
@@ -926,24 +950,44 @@ def test_localdb_execute_applies_002_and_004_idempotently(localdb) -> None:
         while cursor.nextset():
             pass
 
-    before_count = probe.cursor().execute(
-        "SELECT COUNT_BIG(*) FROM crm.crm_payroll_employees"
-    ).fetchone()[0]
+    before_count = (
+        probe.cursor()
+        .execute("SELECT COUNT_BIG(*) FROM crm.crm_payroll_employees")
+        .fetchone()[0]
+    )
     merge_employee("EMP-SYNTHETIC-002", "Synthetic Employee Updated")
-    assert probe.cursor().execute(
-        "SELECT COUNT_BIG(*) FROM crm.crm_payroll_employees"
-    ).fetchone()[0] == before_count
-    assert probe.cursor().execute(
-        "SELECT CAST(id AS NVARCHAR(36)) FROM crm.crm_payroll_employees WHERE employee_id = N'EMP-SYNTHETIC-002'"
-    ).fetchone()[0].upper() == generated.upper()
-    assert probe.cursor().execute(
-        "SELECT full_name FROM crm.crm_payroll_employees WHERE employee_id = N'EMP-SYNTHETIC-002'"
-    ).fetchone()[0] == "Synthetic Employee Updated"
+    assert (
+        probe.cursor()
+        .execute("SELECT COUNT_BIG(*) FROM crm.crm_payroll_employees")
+        .fetchone()[0]
+        == before_count
+    )
+    assert (
+        probe.cursor()
+        .execute(
+            "SELECT CAST(id AS NVARCHAR(36)) FROM crm.crm_payroll_employees WHERE employee_id = N'EMP-SYNTHETIC-002'"
+        )
+        .fetchone()[0]
+        .upper()
+        == generated.upper()
+    )
+    assert (
+        probe.cursor()
+        .execute(
+            "SELECT full_name FROM crm.crm_payroll_employees WHERE employee_id = N'EMP-SYNTHETIC-002'"
+        )
+        .fetchone()[0]
+        == "Synthetic Employee Updated"
+    )
 
     merge_employee("EMP-MERGE-003", "Synthetic Merge Employee")
-    merge_generated = probe.cursor().execute(
-        "SELECT CAST(id AS NVARCHAR(36)) FROM crm.crm_payroll_employees WHERE employee_id = N'EMP-MERGE-003'"
-    ).fetchone()[0]
+    merge_generated = (
+        probe.cursor()
+        .execute(
+            "SELECT CAST(id AS NVARCHAR(36)) FROM crm.crm_payroll_employees WHERE employee_id = N'EMP-MERGE-003'"
+        )
+        .fetchone()[0]
+    )
     assert merge_generated and merge_generated.upper() not in {
         generated.upper(),
         existing_id.upper(),
@@ -974,9 +1018,13 @@ def test_localdb_execute_applies_002_and_004_idempotently(localdb) -> None:
 
     with ThreadPoolExecutor(max_workers=3) as workers:
         list(workers.map(insert_concurrent, range(3)))
-    counts = probe.cursor().execute(
-        "SELECT COUNT_BIG(*), COUNT_BIG(DISTINCT id), COUNT_BIG(DISTINCT employee_id) FROM crm.crm_payroll_employees"
-    ).fetchone()
+    counts = (
+        probe.cursor()
+        .execute(
+            "SELECT COUNT_BIG(*), COUNT_BIG(DISTINCT id), COUNT_BIG(DISTINCT employee_id) FROM crm.crm_payroll_employees"
+        )
+        .fetchone()
+    )
     assert tuple(counts) == (6, 6, 6)
 
     code, rerun = module.run(
@@ -990,7 +1038,9 @@ def test_localdb_execute_applies_002_and_004_idempotently(localdb) -> None:
         "versionsTableCreated": False,
         "versionStamped": False,
     }
-    assert rerun["verification"]["payrollEmployeeIdDefault"]["constraintCreated"] is False
+    assert (
+        rerun["verification"]["payrollEmployeeIdDefault"]["constraintCreated"] is False
+    )
     assert rerun["verification"]["payrollEmployeeIdDefault"]["rowsUnchanged"] is True
     assert _legacy(probe) == legacy_before
 
@@ -1014,7 +1064,10 @@ def test_localdb_failed_verification_rolls_back_only_created_objects(localdb) ->
     rollback = event["rollback"]
     assert rollback["committed"] is True
     assert "dropped crm.crm_sql_schema_versions" in rollback["actions"]
-    assert "dropped default constraint crm.crm_payroll_employees.DF_crm_payroll_employees_id" in rollback["actions"]
+    assert (
+        "dropped default constraint crm.crm_payroll_employees.DF_crm_payroll_employees_id"
+        in rollback["actions"]
+    )
     assert not any("crm_pnr_go_live_anchor" in action for action in rollback["actions"])
     assert _columns(probe, "crm_enterprise_sovereign_ncd") == ncd_before
     assert "apo_visible_at" not in _columns(probe, "crm_card_fund_settlements")
@@ -1034,12 +1087,23 @@ def test_localdb_failed_verification_rolls_back_only_created_objects(localdb) ->
         is None
     )
     assert _legacy(probe) == legacy_before
-    assert probe.cursor().execute(
-        "SELECT COUNT_BIG(*) FROM sys.default_constraints WHERE parent_object_id = OBJECT_ID(N'crm.crm_payroll_employees', N'U')"
-    ).fetchone()[0] == 0
-    assert probe.cursor().execute(
-        "SELECT CAST(id AS NVARCHAR(36)) FROM crm.crm_payroll_employees WHERE employee_id = N'EMP-000001'"
-    ).fetchone()[0].upper() == "11111111-2222-3333-4444-555555555555"
+    assert (
+        probe.cursor()
+        .execute(
+            "SELECT COUNT_BIG(*) FROM sys.default_constraints WHERE parent_object_id = OBJECT_ID(N'crm.crm_payroll_employees', N'U')"
+        )
+        .fetchone()[0]
+        == 0
+    )
+    assert (
+        probe.cursor()
+        .execute(
+            "SELECT CAST(id AS NVARCHAR(36)) FROM crm.crm_payroll_employees WHERE employee_id = N'EMP-000001'"
+        )
+        .fetchone()[0]
+        .upper()
+        == "11111111-2222-3333-4444-555555555555"
+    )
 
 
 def test_localdb_limited_principal_fails_closed_before_ddl(localdb) -> None:
