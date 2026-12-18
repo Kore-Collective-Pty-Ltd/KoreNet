@@ -94,7 +94,7 @@ jobs:
           import pyodbc
           assert os.geteuid() != 0
           assert "ODBC Driver 18 for SQL Server" in pyodbc.drivers()
-          assert not any(find_spec(n) for n in ("psycopg", "psycopg2", "asyncpg"))
+          assert all(find_spec(n) is None for n in ("psycopg", "psycopg2", "asyncpg"))
           for name in ("korenet_infrastructure/api/app.py", "korenet_infrastructure/api/unified_settlement_router.py", "unified_settlement/korenet_wiring.py"):
               ast.parse(Path("/app", name).read_text(encoding="utf-8"))
           '
