@@ -1,7 +1,0 @@
-apiVersion: v1
-kind: ConfigMap
-metadata:
-  name: mcp-sovereign-oauth
-  namespace: korenet-copilot
-data:
-  redirect-uris: '["https://chatgpt.com/connector/oauth/6Uow2pAvDS6F"]'

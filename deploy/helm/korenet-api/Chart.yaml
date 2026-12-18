@@ -1,4 +1,0 @@
-apiVersion: v2
-name: korenet-api
-description: KoreNet API Service
-version: 7.7.7

@@ -71,7 +71,7 @@ namespace Fabric.Data.Entities
         public string? BranchCode { get; set; }
 
         [Column("gl_account")]
-        [MaxLength(50)]
+        [MaxLength(100)]
         public string? GlAccount { get; set; }
 
         [Column("description")]

@@ -1,1 +1,0 @@
-=== SOL tx checks (if solana-cli present and SOL_TXS provided) ===

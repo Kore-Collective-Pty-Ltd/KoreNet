@@ -1,7 +1,0 @@
-apiVersion: v2
-name: green-bonds
-description: Green Bonds - Green Bond Issuance & Trading
-type: application
-version: 7.7.7
-appVersion: "7.7.7"
-category: environmental
