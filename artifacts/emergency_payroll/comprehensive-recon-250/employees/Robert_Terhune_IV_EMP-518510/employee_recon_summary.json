@@ -1,0 +1,121 @@
+{
+  "employeeId": "EMP-518510",
+  "fullName": "Robert Terhune IV",
+  "folder": "Robert_Terhune_IV_EMP-518510",
+  "paymentStatus": "SETTLED",
+  "paymentRail": "SWIFT_MX",
+  "bankAck": "ACK-GPI-83A2811E4172",
+  "grossAmount": 25447.0,
+  "netPay": 19848.66,
+  "currency": "USD",
+  "creditLineConfirmation": {
+    "creditLineId": "CL-EMP-518510-R-202606",
+    "bankName": "Morgan Stanley Bank, N.A.",
+    "bankSwift": "MSNYUS33",
+    "creditLimit": "22825.96",
+    "coverageRatio": "115.0%",
+    "issuedAt": "2026-06-20T13:17:14Z",
+    "bankConfirmationId": "CLCONF-518510-9849F6E8",
+    "bankReference": "BK-REF-528127CE1BDE",
+    "bankStamp": "MORGAN STANLEY BANK, N.A. - STAMPED AND SEALED"
+  },
+  "tokensIssued": {
+    "m1Token": "M1-EMP-518510-USD",
+    "creditLineTokens": [
+      "CLT-DISB-518510-0A192480",
+      "CLT-STAT-518510-0A6BD59F"
+    ],
+    "disbursementTokens": [
+      "CLT-DISB-518510-0A192480"
+    ],
+    "statutoryTokens": [
+      "CLT-STAT-518510-0A6BD59F"
+    ]
+  },
+  "ledgerCredit": {
+    "ledgerId": "KORE-PAYROLL-202606",
+    "postingRef": "PAY-EMP-518510-CPR-202606",
+    "korechainAnchor": "f2637a823303a6a9659eefcf99da5b703535152c88e73973af46f7550431a365",
+    "uetr": "5674db2b-1d45-cbd5-214b-e9e17cde299b",
+    "debitAccount": "PAYROLL-TREASURY",
+    "creditAccount": "BENEFICIARY-EMP-518510",
+    "amount": 19848.66,
+    "currency": "USD",
+    "status": "BALANCED"
+  },
+  "nostroReconciliation": {
+    "reconId": "RECON-NOSTRO-EMP-518510",
+    "sourceNostro": "NOSTRO-FNB-ZAR-PRIMARY",
+    "corridorNostro": "NOSTRO-STD-ZAR-001",
+    "debitAccount": "62792142095",
+    "corridorAccount": "421058796",
+    "employeeCredit": 25447.0,
+    "currency": "USD",
+    "status": "BALANCED",
+    "bankAck": "ACK-GPI-83A2811E4172"
+  },
+  "vaultReconciliation": {
+    "pairingChain": [
+      "FNB_ZAR_NOMFC_PRIMARY",
+      "STANDBANK_ZAR_CORRIDOR",
+      "EMPLOYEE_ACCOUNT"
+    ],
+    "executionStatus": "CREDITED",
+    "runbookId": "EPR-RB-20260607211128-BCB3D24B"
+  },
+  "finalityCertificate": {
+    "certificateId": "FIN-CERT-8C1FD0267B5E",
+    "isFinal": true,
+    "settlementFinality": "IRREVOCABLE",
+    "uetr": "5674db2b-1d45-cbd5-214b-e9e17cde299b"
+  },
+  "m1TokenReconciliation": {
+    "employeeId": "EMP-518510",
+    "fullName": "Robert Terhune IV",
+    "currency": "USD",
+    "grossAmount": 25447.0,
+    "netPay": 19848.66,
+    "settledAmount": 19848.66,
+    "availableM1": 19848.66,
+    "expectedM1": 19848.66,
+    "m1Delta": 0.0,
+    "m1PolicyMode": "M1_LEDGER",
+    "paymentStatus": "SETTLED",
+    "paymentCohort": "FLEET_250",
+    "rail": "SWIFT_MX",
+    "paymentReconciliationStatus": "MATCHED",
+    "beneficiaryBankReconciliation": {
+      "status": "FULL_BANK_CREDIT",
+      "settledAmount": 19848.66,
+      "beneficiaryBankCredit": 19848.66,
+      "outstandingBalance": 0.0,
+      "availableM1": 19848.66,
+      "m1ReducedBy": 0.0,
+      "currency": "USD",
+      "employeeId": "EMP-518510",
+      "uetr": "",
+      "beneficiaryAccount": "",
+      "beneficiaryBic": "",
+      "bankName": null,
+      "source": "ASSUMED_FULL_BANK_CREDIT",
+      "evidence": "korenet_settlement_equals_beneficiary_credit",
+      "notes": "No partial beneficiary bank credit recorded; M1 availability equals settled amount.",
+      "koreNetSettlementStatus": "SETTLED",
+      "bankAck": null
+    },
+    "creditLineId": "CL-EMP-518510-R-202606",
+    "creditLineTokens": [
+      "CLT-DISB-518510-0A192480",
+      "CLT-STAT-518510-0A6BD59F"
+    ],
+    "bankReference": "BK-REF-528127CE1BDE",
+    "bankConfirmationId": "CLCONF-518510-9849F6E8",
+    "bankStamp": "MORGAN STANLEY BANK, N.A. - STAMPED AND SEALED",
+    "finalityCertificateId": "FIN-CERT-8C1FD0267B5E",
+    "uetr": "5674db2b-1d45-cbd5-214b-e9e17cde299b",
+    "status": "MATCHED",
+    "issues": []
+  },
+  "reconciliationStatus": "MATCHED",
+  "issues": []
+}

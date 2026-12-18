@@ -1,0 +1,128 @@
+{
+  "inventoryVersion": "2026-06-02",
+  "cluster": "akskoreneet",
+  "sourceReport": "reports/korenet-readonly-register-2026-06-02.md",
+  "notes": [
+    "This inventory is repo-anchored and intended for remediation planning plus advisory CI auditing.",
+    "The report bucket labelled 'genuinely missing' was partially misclassified: several hosts already have canonical source manifests or release ownership in the repo.",
+    "teams-static-tabs remains an explicit nginx-based exception until the Fleet Comms static mount path is redesigned."
+  ],
+  "stubImageChecks": [
+    {
+      "name": "edge-nginx-stubs",
+      "image": "nginx:1.27-alpine",
+      "globs": [
+        "Scripts/generate_sa_edge_routing_artifacts.py",
+        "docker-compose.regional-edge.yml",
+        "k8s-deploy/**/*.yaml",
+        "k8s/fleet-comms-plane/teams-static-tabs.yaml"
+      ],
+      "allowFiles": [
+        "k8s/fleet-comms-plane/teams-static-tabs.yaml"
+      ],
+      "description": "Edge routing artifacts still emit nginx stub images instead of bank-specific edge gateway images."
+    },
+    {
+      "name": "african-ai-primary-stubs",
+      "image": "korenetsacr.azurecr.io/korenet/african-ai-engine:2.0.4",
+      "globs": [
+        "services/**/k8s.yaml",
+        "k8s/**/*.yaml"
+      ],
+      "allowFiles": [
+        "k8s/new-services/african-ai-engine-deployment.yaml"
+      ],
+      "allowContainerNames": [
+        "african-ai-sidecar"
+      ],
+      "description": "African AI is legitimate as a shared engine or sidecar, but it must not be the primary app container for portal and dashboard workloads."
+    },
+    {
+      "name": "african-ai-legacy-stubs",
+      "image": "african-ai-engine:2.0.3",
+      "globs": [
+        "**/*.md",
+        "**/*.py",
+        "**/*.ps1",
+        "**/*.yaml",
+        "**/*.yml"
+      ],
+      "allowFiles": [],
+      "description": "Legacy report and helper references should be drained as implementation moves to inventory-driven remediation."
+    }
+  ],
+  "reconciledReportedMissingHosts": [
+    {
+      "host": "admin-backend.korenet.cloud",
+      "status": "canonical-source-present",
+      "canonicalNamespace": "korenet-umbrella",
+      "canonicalService": "korenet-akskoreneet-admin",
+      "sourcePaths": [
+        "Infrastructure/helm/korenet-umbrella/charts/admin/values.yaml",
+        "Infrastructure/helm/korenet-umbrella/charts/admin/values_clean.yaml"
+      ],
+      "clusterEvidence": "_all_ingresses_check2.json"
+    },
+    {
+      "host": "cardgateway.korenet.cloud",
+      "status": "canonical-source-present",
+      "canonicalNamespace": "korenet-umbrella",
+      "canonicalService": "korenet-akskoreneet-korecardgateway",
+      "sourcePaths": [
+        "Infrastructure/helm/korenet-umbrella/charts/korecardgateway/values.yaml",
+        "Infrastructure/helm/releases/korecardgateway.yaml"
+      ],
+      "clusterEvidence": "_all_ingresses_check2.json"
+    },
+    {
+      "host": "correspondence.korenet.cloud",
+      "status": "canonical-source-present",
+      "canonicalNamespace": "korenet-umbrella",
+      "canonicalService": "korenet-akskoreneet-cardcorrespondence",
+      "sourcePaths": [
+        "Infrastructure/helm/korenet-umbrella/charts/cardcorrespondence/values.yaml",
+        "Infrastructure/helm/releases/cardcorrespondence.yaml"
+      ],
+      "clusterEvidence": "_all_ingresses_check2.json"
+    },
+    {
+      "host": "database-api.korenet.cloud",
+      "status": "canonical-source-present",
+      "canonicalNamespace": "korenet-database",
+      "canonicalService": "database-service",
+      "sourcePaths": [
+        "k8s/database-service/ingress.yaml"
+      ],
+      "clusterEvidence": "k8s/database-service/ingress.yaml"
+    },
+    {
+      "host": "security.korenet.cloud",
+      "status": "canonical-source-present",
+      "canonicalNamespace": "korenet-umbrella",
+      "canonicalService": "korenet-akskoreneet-security",
+      "sourcePaths": [
+        "Infrastructure/helm/korenet-umbrella/charts/security/values.yaml",
+        "Infrastructure/helm/releases/security.yaml",
+        "Infrastructure/k8s/sentinel/deployment.yaml"
+      ],
+      "clusterEvidence": "_all_ingresses_check2.json"
+    },
+    {
+      "host": "virtualcards.korenet.cloud",
+      "status": "canonical-source-present-but-cluster-blocked",
+      "canonicalNamespace": "korenet-umbrella",
+      "canonicalService": "korenet-akskoreneet-korevirtualcardmanager",
+      "sourcePaths": [
+        "Infrastructure/helm/korenet-umbrella/charts/korevirtualcardmanager/values.yaml",
+        "Infrastructure/helm/releases/korevirtualcardmanager.yaml"
+      ],
+      "clusterEvidence": "docs/ops/korenetprod-stale-public-ingress-retirement-2026-05-10.md",
+      "note": "May 2026 audit recorded the umbrella backend as unresolved in-cluster even though release ownership exists in the repo."
+    }
+  ],
+  "shadowedIngressDocs": [
+    "docs/ops/korenetprod-duplicate-public-host-audit-2026-05-10.md",
+    "docs/ops/korenetprod-default-stale-duplicates-retirement-2026-05-10.md",
+    "docs/ops/korenetprod-stale-public-ingress-retirement-2026-05-10.md"
+  ]
+}

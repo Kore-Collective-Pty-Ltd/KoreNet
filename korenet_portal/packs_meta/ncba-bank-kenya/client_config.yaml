@@ -1,0 +1,60 @@
+# KoreNet Rails — Tenant Configuration
+# Tenant: Ncba Bank Kenya Plc
+# Subdomain: ncba-bank-kenya.korenet.cloud
+# Generated: May 27, 2026
+
+tenant:
+  id: ncba-bank-kenya
+  name: "Ncba Bank Kenya Plc"
+  type: "Commercial Bank"
+  subdomain: ncba-bank-kenya.korenet.cloud
+  registration: "Kore Collective (Pty) Ltd · 2020/118214/07"
+  swift_code:        CBAFKENX
+  branch_code:       "000370"
+  jurisdiction:      CBK
+  regulatory_tier:   TIER_1_INSTITUTIONAL
+  weekly_limit:      "500000000.00"
+  settlement_currency: KES
+
+endpoints:
+  portal: https://korenet.cloud
+  rails:  https://ncba-bank-kenya.korenet.cloud
+  api:    https://api.korenet.cloud
+  oauth:  https://auth.korenet.cloud
+  token_url: https://auth.korenet.cloud/oauth2/token
+  jwks_url: https://auth.korenet.cloud/.well-known/jwks.json
+  openid_configuration: https://auth.korenet.cloud/.well-known/openid-configuration
+
+oauth2:
+  grant_type: client_credentials
+  client_id: "nc_8b977cb7255c77f9eb9041bd6d4bc4b5"
+  client_secret: REDACTED_PROVIDED_AT_BUILD_FROM_KEY_VAULT
+  audience:
+    - https://api.korenet.cloud
+    - https://ncba-bank-kenya.korenet.cloud
+  scope: "rails:read rails:write transfers:read transfers:write vault:read ledger:read sentinel:read kip:submit vault:write vault:pair transfers:bulk compliance:read"
+
+mtls:
+  enabled: true
+  client_certificate: certificates/ncba-bank-kenya-client.crt
+  client_key:         certificates/ncba-bank-kenya-client.key
+  client_bundle_pem:  certificates/ncba-bank-kenya-client.pem
+  client_bundle_pfx:  certificates/ncba-bank-kenya-client.pfx
+  client_fullchain:   certificates/ncba-bank-kenya-client.fullchain.pem
+  pfx_passphrase:     "REDACTED_PROVIDED_AT_BUILD_FROM_KEY_VAULT"
+  issuing_ca:         certificates/korenet-issuing-ca.crt
+  sha256_fingerprint: "76:8B:DB:37:47:F7:CF:0F:25:5D:35:55:21:48:C9:1F:A9:C2:0B:03:A5:16:35:01:07:9A:EB:3E:AF:DF:9D:8A"
+  sha1_fingerprint:   "48:F6:B7:F0:35:D7:80:E1:FD:45:76:BD:5E:3F:22:DA:18:3F:97:E7"
+  subject_dn:         "KE, ST = Nairobi, L = Nairobi, O = KoreNet Rails, OU = Ncba Bank Kenya Plc, CN = ncba-bank-kenya.korenet.cloud, emailAddress = ops@ncba-bank-kenya.korenet.cloud"
+  valid_from:         "May 27, 2026"
+  valid_until:        "May 27, 2027"
+
+security:
+  jwt_algorithm: HS256
+  jwt_kid: korenet-rails-hs256-g1
+  jwt_secret_env: NCBA_BANK_KENYA_JWT_SECRET
+  bearer_token_env: NCBA_BANK_KENYA_JWT
+  fail_closed: true
+  lick_signing: required
+  sentinel_tier: B
+  signatories_required: 2

@@ -1,0 +1,6 @@
+apiVersion: v2
+name: korenet-validators
+description: KoreNet Validators — DaemonSet on ALL 41 clusters
+type: application
+version: 7.7.7
+appVersion: "7.7.7"

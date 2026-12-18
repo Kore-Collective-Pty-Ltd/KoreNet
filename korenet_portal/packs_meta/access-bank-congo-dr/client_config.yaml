@@ -1,0 +1,62 @@
+# KoreNet Rails — Tenant Configuration
+# Tenant: Access Bank Congo Dr
+# Subdomain: access-bank-congo-dr.korenet.cloud
+# Generated: May 27, 2026
+
+tenant:
+  id: access-bank-congo-dr
+  name: "Access Bank Congo Dr"
+  type: "Commercial Bank"
+  subdomain: access-bank-congo-dr.korenet.cloud
+  registration: "Kore Collective (Pty) Ltd · 2020/118214/07"
+  swift_code:        ABNGCDKI
+  branch_code:       "000020"
+  jurisdiction:      BCC
+  regulatory_tier:   TIER_1_INSTITUTIONAL
+  weekly_limit:      "500000000.00"
+  settlement_currency: CDF
+  country:           CD
+  country_name:      "Democratic Republic of the Congo"
+
+endpoints:
+  portal: https://korenet.cloud
+  rails:  https://access-bank-congo-dr.korenet.cloud
+  api:    https://api.korenet.cloud
+  oauth:  https://auth.korenet.cloud
+  token_url: https://auth.korenet.cloud/oauth2/token
+  jwks_url: https://auth.korenet.cloud/.well-known/jwks.json
+  openid_configuration: https://auth.korenet.cloud/.well-known/openid-configuration
+
+oauth2:
+  grant_type: client_credentials
+  client_id: "ac_59b016a6dd6f03fb77ffa8cb9d1a587f"
+  client_secret: REDACTED_PROVIDED_AT_BUILD_FROM_KEY_VAULT
+  audience:
+    - https://api.korenet.cloud
+    - https://access-bank-congo-dr.korenet.cloud
+  scope: "rails:read rails:write transfers:read transfers:write vault:read ledger:read sentinel:read kip:submit vault:write vault:pair transfers:bulk compliance:read"
+
+mtls:
+  enabled: true
+  client_certificate: certificates/access-bank-congo-dr-client.crt
+  client_key:         certificates/access-bank-congo-dr-client.key
+  client_bundle_pem:  certificates/access-bank-congo-dr-client.pem
+  client_bundle_pfx:  certificates/access-bank-congo-dr-client.pfx
+  client_fullchain:   certificates/access-bank-congo-dr-client.fullchain.pem
+  pfx_passphrase:     "REDACTED_PROVIDED_AT_BUILD_FROM_KEY_VAULT"
+  issuing_ca:         certificates/korenet-issuing-ca.crt
+  sha256_fingerprint: "A3:4E:32:A1:E1:97:92:DB:F7:0B:81:70:45:2C:05:C2:7E:5F:5E:02:5D:2A:50:ED:75:D2:0B:21:25:7F:17:D0"
+  sha1_fingerprint:   "C8:60:9A:74:D7:28:D5:B6:BF:CC:9F:80:A1:66:2A:F6:FB:F2:51:C2"
+  subject_dn:         "CD, ST = Republic, L = Republic, O = KoreNet Rails, OU = Access Bank Congo Dr, CN = access-bank-congo-dr.korenet.cloud, emailAddress = ops@access-bank-congo-dr.korenet.cloud"
+  valid_from:         "May 27, 2026"
+  valid_until:        "May 27, 2027"
+
+security:
+  jwt_algorithm: HS256
+  jwt_kid: korenet-rails-hs256-g1
+  jwt_secret_env: ACCESS_BANK_CONGO_DR_JWT_SECRET
+  bearer_token_env: ACCESS_BANK_CONGO_DR_JWT
+  fail_closed: true
+  lick_signing: required
+  sentinel_tier: B
+  signatories_required: 2

@@ -1,0 +1,24 @@
+{
+  "status": "APPROVED",
+  "notes": "Attested per signed role form in evidence/signatures/ (Treasurer)",
+  "artifactRef": "vaults/kbtc-mint-v1.json",
+  "artifactHash": "e685c7ed15b071094f545afcb34728e337335b6b8e8348ba39568cd247a3de70",
+  "signerId": "gv2026",
+  "checkpointId": "C4",
+  "role": "Treasurer",
+  "signerName": "Guy R Vandal",
+  "policyVersion": "1.0.0",
+  "multisigTxRef": "MSIG-C4-gv2026",
+  "phase": "phase-c",
+  "timestamp": "2026-06-18T10:34:19Z",
+  "correlationId": "e19d8754-dba6-4388-b485-7bc52e6374e0",
+  "requiredQuorum": {
+    "rule": "2-of-3-distinct",
+    "type": "phase-minimum",
+    "roles": [
+      "Treasurer",
+      "Commander"
+    ]
+  },
+  "approvalWindow": "sl-preflight-20260613-482917"
+}

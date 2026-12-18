@@ -1,0 +1,57 @@
+{
+  "schema": "korenet.institution-grant-proposal-pack/v1",
+  "generatedDate": "2026-08-13",
+  "proposalStatus": "CONDITIONAL PROPOSAL - NO FUNDS COMMITTED OR DISBURSED",
+  "institution": "African Development Bank",
+  "abbreviation": "AfDB",
+  "registryType": "Development Finance",
+  "registryHeadquarters": "Abidjan",
+  "currency": "USD",
+  "configuredFxRate": "1.0",
+  "proposedGrantUsd": "100000000000.00",
+  "calculatedCurrencyEquivalent": "100000000000.00",
+  "registryPath": "korenet_infrastructure/sovereign/global_nations_registry.py",
+  "registrySha256": "8fdbba0e4e62cf2efbfbb0eed12bb20d0162ad9efa70875df0f77d12d32c986e",
+  "fundsCommitted": false,
+  "fundsDisbursed": false,
+  "credentialsIssued": false,
+  "bankInstructionCreated": false,
+  "documents": [
+    {
+      "filename": "00_Cover_Letter.pdf",
+      "title": "Institutional Development Proposal Cover Letter",
+      "sha256": "fc1edf07b83793da849b779fe393a19c2811f0ca341f69626e3592dff07fd801",
+      "sizeBytes": 3702
+    },
+    {
+      "filename": "01_Executive_Institution_Proposal.pdf",
+      "title": "Executive Institution Grant Proposal",
+      "sha256": "1e2b4361334a7415c5ec9941a178ee09a902096a13082a4fe34639e336bb7913",
+      "sizeBytes": 4100
+    },
+    {
+      "filename": "02_Institution_and_Funding_Profile.pdf",
+      "title": "Institution and Funding Profile",
+      "sha256": "4974dca1f6fa36f79fdb52f8f6f788edbdcace230a43d2ae43778c253c580eba",
+      "sizeBytes": 3694
+    },
+    {
+      "filename": "03_Technical_Integration_Overview.pdf",
+      "title": "Technical Integration Overview",
+      "sha256": "34ac4cb3ad1b056ddc399a21a7affe7a08901eb4a4a241701b0004d94eb6ff01",
+      "sizeBytes": 3894
+    },
+    {
+      "filename": "04_Governance_Due_Diligence_and_Controls.pdf",
+      "title": "Governance, Due Diligence and Controls",
+      "sha256": "f3f91c40c8f1d4a3250faab3b425bb24a03b860b0a76a44dbbad5ff08215cc9e",
+      "sizeBytes": 3752
+    },
+    {
+      "filename": "05_Implementation_and_Engagement_Plan.pdf",
+      "title": "Implementation and Engagement Plan",
+      "sha256": "21e138b88dff8f89a8df30d682799bdb37a41af3c74777e8e6077e01ad990bd4",
+      "sizeBytes": 4937
+    }
+  ]
+}

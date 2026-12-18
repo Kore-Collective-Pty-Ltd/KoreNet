@@ -1,0 +1,99 @@
+{
+  "schemaVersion": "777.1.1",
+  "eventType": "usettl.member.node.state",
+  "eventVersion": 1,
+  "sourceSystem": "usettl",
+  "sourceRecordId": "idbi:BAP-IBKLINBB-KORE-IN-USD-001",
+  "sourceRecordType": "usettl-member-bank-root",
+  "category": "usettl-membership",
+  "subcategory": "member-node-state",
+  "entityOrCustomerId": "IBKLINBB",
+  "koreId": null,
+  "relationshipIds": [
+    "BAP-IBKLINBB-KORE-IN-USD-001",
+    "IBKLINBB"
+  ],
+  "projectId": "usettl-member-registry",
+  "releaseId": "777.1.1",
+  "releaseClass": "777",
+  "environment": "production",
+  "causationId": null,
+  "status": "ADMITTED",
+  "evidenceState": "WAITING_FOR_SOURCE",
+  "memberNode": {
+    "state": "BLOCKED",
+    "institutionId": "IBKLINBB",
+    "nodeId": "idbi",
+    "pairingId": "BAP-IBKLINBB-KORE-IN-USD-001",
+    "signoffEvidenceRefs": [],
+    "runtimeConnectivityVerified": false,
+    "live": false,
+    "blockedReasons": [
+      "NO_PAIRING_MANIFEST_ON_DISK",
+      "AGENT_NODE_DESK_DECLARED_NOT_OBSERVED",
+      "BANK_RUNTIME_CONNECTIVITY_NOT_VERIFIED"
+    ],
+    "agentNode": "idbi-agent-node"
+  },
+  "payload": {
+    "member": {
+      "bankNodeId": "idbi",
+      "bic": "IBKLINBB",
+      "bankName": "Idbi",
+      "jurisdiction": "IN",
+      "membership": "ADMITTED",
+      "pairingId": "BAP-IBKLINBB-KORE-IN-USD-001",
+      "routes": [
+        "SWIFT",
+        "RTGS"
+      ],
+      "registryEvidenceLabel": "signed-manifest"
+    },
+    "pairingManifest": {
+      "present": false
+    },
+    "agentNodeDesk": {
+      "declared": true,
+      "name": "idbi-agent-node",
+      "namespace": "bank-ibklinbb",
+      "cluster": "aks-korenet-banks-westeurope",
+      "deploymentEvidence": "DECLARED_ONLY",
+      "note": "KoreNet-side agent node; does not imply bank control or bank runtime connectivity."
+    }
+  },
+  "evidenceRefs": [
+    {
+      "ref": "config/usettl/member-bank-roots.json",
+      "sha256": "e94af6deda749c6e533f11c182fea6c8cfb683e927e7e427d31450e12dadbb8e",
+      "kind": "usettl-member-registry",
+      "pointer": "/members/40"
+    },
+    {
+      "ref": "config/desired-state/cluster-westeurope.banks.json",
+      "sha256": "909b6b401cac7ab5527ffe37d95e44522b7019cee0290842545463e32261bdfe",
+      "kind": "desired-state-bank-desk",
+      "pointer": "Components[Name=idbi-agent-node]"
+    }
+  ],
+  "receiptRefs": [],
+  "security": {
+    "classification": "CONFIDENTIAL",
+    "containsSecrets": false,
+    "containsPii": false,
+    "signatureState": "UNSIGNED"
+  },
+  "routing": {
+    "subject": "usettl.member.node.state",
+    "partitionKey": "idbi",
+    "namespace": "korenet-servicebus-premium",
+    "topic": "usettl-member-events",
+    "messageIdSource": "eventId",
+    "publishState": "PUBLISHABLE",
+    "topicNote": "Provisioned by infra/bicep/usettl-member-servicebus.bicep; publish receipts are recorded under artifacts/usettl/member-envelope-publish."
+  },
+  "eventId": "6a8d7ec0-3a07-51c3-a50e-f4572c0e94ee",
+  "eventTimeUtc": "2026-12-18T04:22:56Z",
+  "correlationId": "02ea1dd8-82a9-544c-b8ba-28eafe44501d",
+  "runId": "76cc7c42-2db9-567e-8697-01832f558108",
+  "idempotencyKey": "83fae7e5b625c4bd57b0be36d3043a9d200ca5131fdea20ca98976f6619aed9b"
+}

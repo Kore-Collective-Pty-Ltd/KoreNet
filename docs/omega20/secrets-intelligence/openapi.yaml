@@ -1,0 +1,357 @@
+openapi: 3.1.0
+info:
+  title: KoreNet Omega 20 — Secret & Certificate Lifecycle Intelligence
+  version: 1.0.0
+  description: >
+    Read-only, PROPOSE-ONLY intelligence for secret/certificate/key lifecycle:
+    expiry forecasting, rotation-staleness detection, and exposure scanning.
+    Reports are LICK-signed (HMAC-SHA256). This service NEVER rotates, renews,
+    or revokes anything — it only proposes governed runbooks that a human must
+    confirm via the runbook-executor.
+servers:
+  - url: https://secrets.korenet.cloud
+    description: Production (mTLS, internal fleet consumers)
+  - url: http://omega20-secrets-intelligence.default.svc.cluster.local
+    description: In-cluster service URL
+tags:
+  - name: ops
+    description: Liveness and readiness probes.
+  - name: secrets
+    description: Lifecycle analysis endpoints.
+paths:
+  /health:
+    get:
+      tags: [ops]
+      summary: Liveness probe
+      operationId: getHealth
+      responses:
+        '200':
+          description: Service is alive.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HealthResponse'
+  /readyz:
+    get:
+      tags: [ops]
+      summary: Readiness probe
+      operationId: getReadyz
+      responses:
+        '200':
+          description: Service is ready.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ReadyResponse'
+  /api/v1/secrets/analyze:
+    post:
+      tags: [secrets]
+      summary: Analyze a supplied secret/certificate snapshot
+      operationId: analyzeSnapshot
+      security:
+        - bearerAuth: []
+      parameters:
+        - $ref: '#/components/parameters/CorrelationId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AnalyzeRequest'
+      responses:
+        '200':
+          description: LICK-signed lifecycle report.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SecretsReport'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '500':
+          $ref: '#/components/responses/ServerError'
+  /api/v1/secrets/report:
+    get:
+      tags: [secrets]
+      summary: Fetch the upstream inventory snapshot and analyze it
+      operationId: getReport
+      security:
+        - bearerAuth: []
+      parameters:
+        - $ref: '#/components/parameters/CorrelationId'
+      responses:
+        '200':
+          description: LICK-signed lifecycle report from live inventory.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SecretsReport'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '502':
+          $ref: '#/components/responses/UpstreamError'
+  /api/v1/secrets/score:
+    post:
+      tags: [secrets]
+      summary: Summary lifecycle counts for a snapshot
+      operationId: scoreSnapshot
+      security:
+        - bearerAuth: []
+      parameters:
+        - $ref: '#/components/parameters/CorrelationId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AnalyzeRequest'
+      responses:
+        '200':
+          description: Summary counts and worst severity.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ScoreResponse'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+  /api/v1/secrets/expiry:
+    post:
+      tags: [secrets]
+      summary: Expiry forecast (expiring/expired items only)
+      operationId: expiryForecast
+      security:
+        - bearerAuth: []
+      parameters:
+        - $ref: '#/components/parameters/CorrelationId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AnalyzeRequest'
+      responses:
+        '200':
+          description: At-risk items sorted by days-to-expiry + renewal proposals.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ExpiryResponse'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+  /api/v1/secrets/exposure:
+    post:
+      tags: [secrets]
+      summary: Exposure scan (exposed items only)
+      operationId: exposureScan
+      security:
+        - bearerAuth: []
+      parameters:
+        - $ref: '#/components/parameters/CorrelationId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AnalyzeRequest'
+      responses:
+        '200':
+          description: Exposed items + revoke-and-reissue proposals.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ExposureResponse'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+      description: RS256 Q.U.E.S.T. JWT (fail-closed when SEC_AUTH_ENFORCE=true).
+  parameters:
+    CorrelationId:
+      name: X-Correlation-Id
+      in: header
+      required: false
+      schema:
+        type: string
+        format: uuid
+  responses:
+    Unauthorized:
+      description: Missing or invalid JWT.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+    ServerError:
+      description: Analysis failed (routed to korenet-infrastructure-errors).
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+    UpstreamError:
+      description: Upstream inventory API unreachable or invalid (fail-closed).
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+  schemas:
+    HealthResponse:
+      type: object
+      required: [status, service, version]
+      properties:
+        status: { type: string, example: ok }
+        service: { type: string }
+        version: { type: string }
+    ReadyResponse:
+      type: object
+      required: [status, service, version, lick_signing, persistence, event_bus, auth_enforced]
+      properties:
+        status: { type: string, example: ready }
+        service: { type: string }
+        version: { type: string }
+        lick_signing: { type: boolean }
+        persistence: { type: boolean }
+        event_bus: { type: boolean }
+        auth_enforced: { type: boolean }
+    ItemKind:
+      type: string
+      enum: [SECRET, CERTIFICATE, KEY]
+    LifecycleState:
+      type: string
+      enum: [OK, EXPIRING, EXPIRED, ROTATION_STALE, EXPOSED]
+    Severity:
+      type: string
+      enum: [OK, WARNING, CRITICAL]
+    SecretItem:
+      type: object
+      additionalProperties: false
+      required: [name, kind, source, created_at]
+      properties:
+        name: { type: string, maxLength: 256 }
+        kind: { $ref: '#/components/schemas/ItemKind' }
+        source: { type: string, description: Key Vault / store name }
+        created_at: { type: string, format: date-time }
+        expires_at: { type: string, format: date-time, nullable: true }
+        last_rotated_at: { type: string, format: date-time, nullable: true }
+        rotation_sla_days: { type: integer, minimum: 1, maximum: 3650, nullable: true }
+        exposure_hits: { type: integer, minimum: 0, default: 0 }
+        owner: { type: string, nullable: true }
+    SecretsSnapshot:
+      type: object
+      additionalProperties: false
+      required: [generated_at, items]
+      properties:
+        generated_at: { type: string, format: date-time }
+        items:
+          type: array
+          items: { $ref: '#/components/schemas/SecretItem' }
+    AnalyzeRequest:
+      type: object
+      additionalProperties: false
+      required: [snapshot]
+      properties:
+        snapshot: { $ref: '#/components/schemas/SecretsSnapshot' }
+    ItemAssessment:
+      type: object
+      properties:
+        name: { type: string }
+        kind: { $ref: '#/components/schemas/ItemKind' }
+        source: { type: string }
+        state: { $ref: '#/components/schemas/LifecycleState' }
+        severity: { $ref: '#/components/schemas/Severity' }
+        days_to_expiry: { type: integer, nullable: true }
+        days_since_rotation: { type: integer, nullable: true }
+        rotation_sla_days: { type: integer }
+        rotation_stale_ratio: { type: string, nullable: true, description: Exact Decimal ratio }
+        exposure_hits: { type: integer }
+        reasons:
+          type: array
+          items: { type: string }
+    RunbookProposal:
+      type: object
+      properties:
+        runbook_id:
+          type: string
+          enum: [RB-SEC-ROTATE-SECRET-001, RB-SEC-RENEW-CERT-001, RB-SEC-REVOKE-EXPOSED-001]
+        title: { type: string }
+        rationale: { type: string }
+        parameters:
+          type: object
+          additionalProperties: { type: string }
+        confirmation_phrase:
+          type: string
+          description: Exact phrase a human must supply to runbook-executor.
+    LickSignature:
+      type: object
+      properties:
+        signature: { type: string }
+        timestamp: { type: string }
+        nonce: { type: string }
+        keyId: { type: string }
+        algorithm: { type: string, example: HMAC-SHA256 }
+    SecretsReport:
+      type: object
+      properties:
+        report_id: { type: string, format: uuid }
+        correlation_id: { type: string, format: uuid }
+        generated_at: { type: string, format: date-time }
+        item_count: { type: integer }
+        healthy_count: { type: integer }
+        expiring_count: { type: integer }
+        expired_count: { type: integer }
+        rotation_stale_count: { type: integer }
+        exposed_count: { type: integer }
+        worst_severity: { $ref: '#/components/schemas/Severity' }
+        assessments:
+          type: array
+          items: { $ref: '#/components/schemas/ItemAssessment' }
+        proposals:
+          type: array
+          items: { $ref: '#/components/schemas/RunbookProposal' }
+        lick_signature: { $ref: '#/components/schemas/LickSignature' }
+    ScoreResponse:
+      type: object
+      properties:
+        correlationId: { type: string, format: uuid }
+        itemCount: { type: integer }
+        healthyCount: { type: integer }
+        expiringCount: { type: integer }
+        expiredCount: { type: integer }
+        rotationStaleCount: { type: integer }
+        exposedCount: { type: integer }
+        worstSeverity: { $ref: '#/components/schemas/Severity' }
+        proposalCount: { type: integer }
+    ExpiryResponse:
+      type: object
+      properties:
+        correlationId: { type: string, format: uuid }
+        generatedAt: { type: string, format: date-time }
+        expiredCount: { type: integer }
+        expiringCount: { type: integer }
+        atRisk:
+          type: array
+          items: { $ref: '#/components/schemas/ItemAssessment' }
+        proposals:
+          type: array
+          items: { $ref: '#/components/schemas/RunbookProposal' }
+    ExposureResponse:
+      type: object
+      properties:
+        correlationId: { type: string, format: uuid }
+        generatedAt: { type: string, format: date-time }
+        exposedCount: { type: integer }
+        exposed:
+          type: array
+          items: { $ref: '#/components/schemas/ItemAssessment' }
+        proposals:
+          type: array
+          items: { $ref: '#/components/schemas/RunbookProposal' }
+    Error:
+      type: object
+      properties:
+        error:
+          type: object
+          properties:
+            code: { type: string }
+            message: { type: string }

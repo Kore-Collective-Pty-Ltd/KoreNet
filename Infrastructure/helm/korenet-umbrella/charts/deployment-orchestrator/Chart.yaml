@@ -1,0 +1,6 @@
+apiVersion: v2
+name: deployment-orchestrator
+description: Helm chart for the KoreNet deployment orchestrator module
+type: application
+version: 7.7.7
+appVersion: "7.7.7"

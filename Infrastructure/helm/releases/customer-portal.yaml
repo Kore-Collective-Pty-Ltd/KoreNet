@@ -1,0 +1,21 @@
+enabled: true
+imagePullSecrets: []
+ingress:
+  enabled: true
+  className: nginx
+  annotations:
+    nginx.ingress.kubernetes.io/ssl-redirect: 'true'
+    nginx.ingress.kubernetes.io/force-ssl-redirect: 'true'
+    nginx.ingress.kubernetes.io/backend-protocol: HTTP
+    nginx.ingress.kubernetes.io/enable-http2: 'true'
+  hosts:
+  - host: portal.korenet.cloud
+    paths:
+    - path: /
+      pathType: Prefix
+  tls:
+  - secretName: wildcardcloudcert-fullchain
+    hosts:
+    - portal.korenet.cloud
+helmInstance: korenet-akskoreneet
+fullnameOverride: korenet-akskoreneet-customer-portal

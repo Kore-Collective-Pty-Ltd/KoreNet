@@ -1,0 +1,121 @@
+{
+  "employeeId": "EMP-846649",
+  "fullName": "Marcus van Nierop",
+  "folder": "Marcus_van_Nierop_EMP-846649",
+  "paymentStatus": "SETTLED",
+  "paymentRail": "SWIFT_MX",
+  "bankAck": "ACK-GPI-CC9CFE70F8F0",
+  "grossAmount": 25454.0,
+  "netPay": 19854.12,
+  "currency": "EUR",
+  "creditLineConfirmation": {
+    "creditLineId": "CL-EMP-846649-R-202606",
+    "bankName": "Morgan Stanley Bank, N.A.",
+    "bankSwift": "MSNYUS33",
+    "creditLimit": "22832.24",
+    "coverageRatio": "115.0%",
+    "issuedAt": "2026-06-20T13:17:15Z",
+    "bankConfirmationId": "CLCONF-846649-D4BD7655",
+    "bankReference": "BK-REF-87A4EE5B56C7",
+    "bankStamp": "MORGAN STANLEY BANK, N.A. - STAMPED AND SEALED"
+  },
+  "tokensIssued": {
+    "m1Token": "M1-EMP-846649-EUR",
+    "creditLineTokens": [
+      "CLT-DISB-846649-8CA3EFE4",
+      "CLT-STAT-846649-2804BFF3"
+    ],
+    "disbursementTokens": [
+      "CLT-DISB-846649-8CA3EFE4"
+    ],
+    "statutoryTokens": [
+      "CLT-STAT-846649-2804BFF3"
+    ]
+  },
+  "ledgerCredit": {
+    "ledgerId": "KORE-PAYROLL-202606",
+    "postingRef": "PAY-EMP-846649-CPR-202606",
+    "korechainAnchor": "b9b90b6c74af0046a32c0cbe16a16c46057c5545e22e7ff102c77c30b7c989cf",
+    "uetr": "f843a78e-e0d6-1e2d-156e-6ede35f7890a",
+    "debitAccount": "PAYROLL-TREASURY",
+    "creditAccount": "BENEFICIARY-EMP-846649",
+    "amount": 19854.12,
+    "currency": "EUR",
+    "status": "BALANCED"
+  },
+  "nostroReconciliation": {
+    "reconId": "RECON-NOSTRO-EMP-846649",
+    "sourceNostro": "NOSTRO-FNB-ZAR-PRIMARY",
+    "corridorNostro": "NOSTRO-STD-ZAR-001",
+    "debitAccount": "62792142095",
+    "corridorAccount": "421058796",
+    "employeeCredit": 25454.0,
+    "currency": "EUR",
+    "status": "BALANCED",
+    "bankAck": "ACK-GPI-CC9CFE70F8F0"
+  },
+  "vaultReconciliation": {
+    "pairingChain": [
+      "FNB_ZAR_NOMFC_PRIMARY",
+      "STANDBANK_ZAR_CORRIDOR",
+      "EMPLOYEE_ACCOUNT"
+    ],
+    "executionStatus": "CREDITED",
+    "runbookId": "EPR-RB-20260607211128-BCB3D24B"
+  },
+  "finalityCertificate": {
+    "certificateId": "FIN-CERT-5F7E82BA7367",
+    "isFinal": true,
+    "settlementFinality": "IRREVOCABLE",
+    "uetr": "f843a78e-e0d6-1e2d-156e-6ede35f7890a"
+  },
+  "m1TokenReconciliation": {
+    "employeeId": "EMP-846649",
+    "fullName": "Marcus van Nierop",
+    "currency": "EUR",
+    "grossAmount": 25454.0,
+    "netPay": 19854.12,
+    "settledAmount": 19854.12,
+    "availableM1": 19854.12,
+    "expectedM1": 19854.12,
+    "m1Delta": 0.0,
+    "m1PolicyMode": "M1_LEDGER",
+    "paymentStatus": "SETTLED",
+    "paymentCohort": "FLEET_250",
+    "rail": "SWIFT_MX",
+    "paymentReconciliationStatus": "MATCHED",
+    "beneficiaryBankReconciliation": {
+      "status": "FULL_BANK_CREDIT",
+      "settledAmount": 19854.12,
+      "beneficiaryBankCredit": 19854.12,
+      "outstandingBalance": 0.0,
+      "availableM1": 19854.12,
+      "m1ReducedBy": 0.0,
+      "currency": "EUR",
+      "employeeId": "EMP-846649",
+      "uetr": "",
+      "beneficiaryAccount": "",
+      "beneficiaryBic": "",
+      "bankName": null,
+      "source": "ASSUMED_FULL_BANK_CREDIT",
+      "evidence": "korenet_settlement_equals_beneficiary_credit",
+      "notes": "No partial beneficiary bank credit recorded; M1 availability equals settled amount.",
+      "koreNetSettlementStatus": "SETTLED",
+      "bankAck": null
+    },
+    "creditLineId": "CL-EMP-846649-R-202606",
+    "creditLineTokens": [
+      "CLT-DISB-846649-8CA3EFE4",
+      "CLT-STAT-846649-2804BFF3"
+    ],
+    "bankReference": "BK-REF-87A4EE5B56C7",
+    "bankConfirmationId": "CLCONF-846649-D4BD7655",
+    "bankStamp": "MORGAN STANLEY BANK, N.A. - STAMPED AND SEALED",
+    "finalityCertificateId": "FIN-CERT-5F7E82BA7367",
+    "uetr": "f843a78e-e0d6-1e2d-156e-6ede35f7890a",
+    "status": "MATCHED",
+    "issues": []
+  },
+  "reconciliationStatus": "MATCHED",
+  "issues": []
+}

@@ -1,0 +1,238 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: {{ include "accounts-orchestrator.fullname" . }}-config
+  labels: {{ include "accounts-orchestrator.labels" . | nindent 4 }}
+data:
+  BASELINE_VERSION: "1.4.1"
+  MAX_PARALLEL_BANK_CONNECTIONS: "20"
+  WORKER_HEARTBEAT_SECONDS: "15"
+  OAUTH_TIMEOUT_SECONDS: "30"
+  RETRY_MAX_ATTEMPTS: "6"
+  RETRY_BASE_DELAY_MS: "500"
+  RETRY_MAX_DELAY_MS: "30000"
+  BACKOFF_JITTER: "true"
+  FAIL_CLOSED_NO_EVIDENCE: "true"
+  PROHIBIT_FABRICATION: "true"
+  PROHIBIT_PLACEHOLDER_ACCOUNT_NUMBERS: "true"
+  ALLOW_ONLY_STATE_FLAGS_FOR_PENDING: "true"
+  REQUIRE_HUMAN_ACK_FOR_SUBMISSION: "true"
+  REQUIRE_HUMAN_ACK_FOR_BENEFICIARY_CHANGES: "true"
+  REQUIRE_HUMAN_ACK_FOR_MANDATE_CHANGES: "true"
+  REQUIRE_HUMAN_ACK_FOR_FACILITY_REQUESTS: "true"
+  UV_EVENT_TOPIC: "korenet.uv.events"
+  AUDIT_TOPIC: "korenet.audit.events"
+  LEDGER_SYNC_ENABLED: "true"
+  BROADCAST_ULL_ENABLED: "true"
+  BROADCAST_UBL_ENABLED: "true"
+  BROADCAST_UAL_ENABLED: "true"
+  KORECHAIN_ANCHOR_ENABLED: "true"
+  authority-model.yaml: |
+    operating_entity:
+      name: "Kore Collective Pty Ltd"
+      holds_bank_accounts: true
+    sovereign_governance:
+      name: "Kore Nation Sovereign DAO Cooperative"
+      holds_bank_accounts: false
+      trading_prohibited: true
+      function: ["governance", "mandate_issuance"]
+    ownership_entity:
+      name: "Kore Holdings"
+      executes_settlement: false
+      function: ["ownership", "capital_governance"]
+    regulatory_vehicle:
+      name: "Mudzimrema Group"
+      trading_as:
+        - "African Central Bank (ACB)"
+        - "African Finance Regulatory Authority (AFRA)"
+      executes_settlement: false
+      signatories: ["BW Maiden", "Dr Agrippa Damba"]
+      quorum:
+        mode: "dual"
+        required: 2
+    sovereign_principal:
+      name: "Kingdom of the Philippine Islands"
+      sovereign_head: "Julius Divinagracia"
+      signatories: ["Manny Portes", "BW Maiden", "TM Mokoena"]
+      quorum:
+        mode: "any_two_with_anchor"
+        required: 2
+        anchor_required_one_of: ["BW Maiden", "TM Mokoena"]
+  kyc-status.yaml: |
+    entities:
+      "Kore Collective Pty Ltd": "KYC_COMPLETE"
+      "Mudzimrema Group": "KYC_REFERENCE_LOADED"
+    persons:
+      "BW Maiden": "KYC_COMPLETE"
+      "Dr Agrippa Damba": "KYC_COMPLETE"
+      "TM Mokoena": "KYC_PENDING"
+      "Manny Portes": "KYC_PENDING"
+      "Julius Divinagracia": "KYC_PENDING"
+  evidence-policy.yaml: |
+    accepted_sources:
+      - "OpenAPI_Response"
+      - "MT940"
+      - "MT950"
+      - "ISO20022_CAMT_053"
+      - "ISO20022_CAMT_054"
+      - "BankPortalExport"
+      - "OfficialConfirmation"
+    verification:
+      require_hash: true
+      require_provenance: true
+      reject_if_unparseable: true
+      reject_if_missing_identifiers: true
+    extraction:
+      account_identifiers_required: true
+      facility_identifiers_required_for_credit_activation: true
+      beneficiary_identifiers_required_for_beneficiary_registry: true
+  pools-policy.yaml: |
+    pools:
+      - name: "Infinity Pool"
+      - name: "Omega Pool"
+      - name: "Treasury Pool"
+      - name: "Vault Pool"
+    rules:
+      verified_accounts_only: true
+      verified_balances_only: true
+      verified_facilities_only: true
+      prohibit_pending_records: true
+      prohibit_commitments_as_cash: true
+  broadcast.yaml: |
+    broadcast_targets:
+      ULL: true
+      UBL: true
+      UAL: true
+      KoreLedger: true
+      CoreLedger: true
+    gating:
+      require_active_customer_facing: true
+      require_reconciled_statement_evidence: true
+      require_lick_signed_pack_for_mandates: true
+  korechain-anchor.yaml: |
+    enabled: true
+    anchor_only_verified: true
+    prohibited_states:
+      - "DRAFT"
+      - "AWAITING_BANK_ISSUANCE"
+      - "FACILITY_REQUESTED"
+      - "COURTESY_COMMITMENT_PENDING"
+      - "KYC_PENDING"
+      - "AWAITING_BANK_CONFIRMATION"
+  bank-connector-auth.yaml: |
+    authentication:
+      lick:
+        enabled: true
+        variants:
+          - name: "Universal LICK"
+            mode: "universal"
+            key_vault_ref: "kv:KORE-LICK-HMAC-KEY"
+            algorithm: "HMAC-SHA256"
+            headers:
+              timestamp: "x-lick-ts"
+              signature: "x-lick-sig"
+              variant: "x-lick-variant"
+          - name: "Sovereign LICK"
+            mode: "sovereign"
+            key_vault_ref: "kv:KORE-SOVEREIGN-LICK-KEY"
+            algorithm: "HMAC-SHA512"
+            headers:
+              timestamp: "x-sovereign-lick-ts"
+              signature: "x-sovereign-lick-sig"
+              variant: "x-sovereign-lick-variant"
+          - name: "Omega Ultra LICK"
+            mode: "omega_ultra"
+            key_vault_ref: "kv:KORE-OMEGA-ULTRA-LICK-KEY"
+            algorithm: "HMAC-SHA3-512"
+            headers:
+              timestamp: "x-omega-lick-ts"
+              signature: "x-omega-lick-sig"
+              variant: "x-omega-lick-variant"
+          - name: "Primeval LICK"
+            mode: "primeval"
+            key_vault_ref: "kv:KORE-PRIMEVAL-LICK-KEY"
+            algorithm: "HMAC-BLAKE3"
+            headers:
+              timestamp: "x-primeval-lick-ts"
+              signature: "x-primeval-lick-sig"
+              variant: "x-primeval-lick-variant"
+      uv:
+        enabled: true
+        variants:
+          - name: "Universal UV"
+            mode: "universal"
+            endpoint: "https://uv.korenet.cloud/api/v1"
+            key_vault_ref: "kv:UV-API-KEY"
+          - name: "Sovereign UV"
+            mode: "sovereign"
+            endpoint: "https://sovereign-uv.korenet.cloud/api/v1"
+            key_vault_ref: "kv:SOVEREIGN-UV-API-KEY"
+          - name: "Quantum UV"
+            mode: "quantum"
+            endpoint: "https://quantum-uv.korenet.cloud/api/v1"
+            key_vault_ref: "kv:QUANTUM-UV-API-KEY"
+          - name: "Celestial UV"
+            mode: "celestial"
+            endpoint: "https://celestial-uv.korenet.cloud/api/v1"
+            key_vault_ref: "kv:CELESTIAL-UV-API-KEY"
+      novision:
+        enabled: true
+        variants:
+          - name: "NoVision Standard"
+            mode: "standard"
+            endpoint: "https://novision.korenet.cloud/api/v1"
+            key_vault_ref: "kv:NOVISION-API-KEY"
+          - name: "NoVision Quantum"
+            mode: "quantum"
+            endpoint: "https://novision-quantum.korenet.cloud/api/v1"
+            key_vault_ref: "kv:NOVISION-QUANTUM-API-KEY"
+          - name: "NoVision Celestial"
+            mode: "celestial"
+            endpoint: "https://novision-celestial.korenet.cloud/api/v1"
+            key_vault_ref: "kv:NOVISION-CELESTIAL-API-KEY"
+      celestial_sovereign:
+        enabled: true
+        mode: "quantum_prime_infinity"
+        tiers:
+          - name: "Celestial Sovereign Quantum"
+            level: "quantum"
+            key_vault_ref: "kv:CELESTIAL-SOVEREIGN-QUANTUM-KEY"
+            algorithm: "QUANTUM-RESISTANT-LATTICE"
+          - name: "Prime Infinity+++"
+            level: "infinity_plus_plus_plus"
+            key_vault_ref: "kv:PRIME-INFINITY-PLUS-KEY"
+            algorithm: "PRIMORDIAL-HASH-CHAIN"
+          - name: "Primeval Grandmaster"
+            level: "primeval_grandmaster"
+            key_vault_ref: "kv:PRIMEVAL-GRANDMASTER-KEY"
+            algorithm: "GRANDMASTER-CONSENSUS"
+          - name: "Totality Global Audit"
+            level: "totality_global_audit"
+            key_vault_ref: "kv:TOTALITY-GLOBAL-AUDIT-KEY"
+            algorithm: "OMNISCIENT-VERIFICATION"
+          - name: "IMAX"
+            level: "imax"
+            key_vault_ref: "kv:IMAX-CREDENTIAL-KEY"
+            algorithm: "MAXIMUM-ENTROPY-SIGNATURE"
+    bank_connector_defaults:
+      auth_chain:
+        - "Universal LICK"
+        - "Sovereign LICK"
+        - "Omega Ultra LICK"
+        - "Primeval LICK"
+        - "Universal UV"
+        - "Sovereign UV"
+        - "Quantum UV"
+        - "Celestial UV"
+        - "NoVision Standard"
+        - "NoVision Quantum"
+        - "NoVision Celestial"
+        - "Celestial Sovereign Quantum"
+        - "Prime Infinity+++"
+        - "Primeval Grandmaster"
+        - "Totality Global Audit"
+        - "IMAX"
+      fallback_strategy: "cascade"
+      retry_on_auth_failure: true
+      max_auth_retries: 3
+      auth_timeout_seconds: 30

@@ -1,0 +1,51 @@
+{
+  "canonical_sha256": "5dacaf35f432decdeded76605817c9e061e7fb8d94f04e8537e1e6e0a7cf580c",
+  "evidence": {
+    "contractDateUtc": "2026-06-18T08:59:04Z",
+    "contractId": "EMP-CONTRACT-EMP-674114-20260618",
+    "correlationId": "SCRIBE-EMP-CONTRACTS-f6c1bcdc-9c9b-4773-a2f6-d68a003e3bac",
+    "employee": {
+      "department": "Operations",
+      "email": "max.macauley@korenet.cloud",
+      "employeeId": "EMP-674114",
+      "fullName": "Max Macauley",
+      "physicalAddress": "As per employee records",
+      "position": "Operations Staff",
+      "startDate": "2026-06-18",
+      "status": "ACTIVE"
+    },
+    "employer": {
+      "legalName": "Kore Collective (Pty) Ltd",
+      "physicalAddress": "KoreNet Sovereign Operations Centre, Johannesburg, Gauteng, South Africa",
+      "registrationNumber": "2020/118214/07",
+      "representative": "Bryan Maiden",
+      "representativeTitle": "Chief Executive Officer"
+    },
+    "jurisdiction": "ZA",
+    "runbookId": "RB-PAYROLL-EMPLOYMENT-CONTRACTS-SA-LABOUR-V1",
+    "scribeAgent": "the-scribe",
+    "signatures": {
+      "canonical_sha256": "5dacaf35f432decdeded76605817c9e061e7fb8d94f04e8537e1e6e0a7cf580c",
+      "document_lick_hex": "3f10e04e8398a6d436215869039bd80a7b3c081e52995298bd27e4f69b0f75b4",
+      "employee_lick_hex": "0de143eb06d359e46a1faaf72957a468ac1911612efeb7eba730c9bc50c22282",
+      "employer_lick_hex": "9b656fe8152309e8e987cdc414082e4f59f269128b7c33090b7c6990f22686ea"
+    },
+    "submissionTarget": "Department of Employment and Labour (South Africa)",
+    "terms": {
+      "annualLeave": "21 consecutive days per annual leave cycle (BCEA minimum)",
+      "employmentType": "Permanent full-time",
+      "noticePeriod": "1 month written notice unless otherwise agreed in writing",
+      "placeOfWork": "Remote / KoreNet sovereign operations - South Africa primary",
+      "probation": "3 months unless otherwise specified in writing",
+      "remuneration": {
+        "amount": 25987.0,
+        "currency": "GBP",
+        "frequency": "Monthly",
+        "note": "Net remuneration per CRM payroll register; benefits per enrolled schemes."
+      },
+      "sickLeave": "30 days over 36-month cycle (BCEA minimum for 5-day week)",
+      "workingHours": "45 hours per week per Basic Conditions of Employment Act 75 of 1997"
+    }
+  },
+  "lick_signature_hex": "3f10e04e8398a6d436215869039bd80a7b3c081e52995298bd27e4f69b0f75b4"
+}

@@ -1,0 +1,13 @@
+{
+  "network": "korechain",
+  "chainId": 7777,
+  "ts": "2026-10-11T18:15:28.722Z",
+  "txs": {
+    "enableAsset": "0x83ef65bbefc69d33227da360093979b0f52f0f958261c7d82423284a485e009e",
+    "addSigners": [
+      "0xca07c58c126087c1be0bd4b4501de7064bbe6c25b77a97eff04f01e368d28996",
+      "0xda2c3ffd18ea96830d3f7cc4e41c982c06e264f74a91264bef768683a415a4bc"
+    ],
+    "setThreshold": "0xa244995e7712e9fc892293fdf25e5ffaf78a5b945d2407d96f22415ced30e0f2"
+  }
+}

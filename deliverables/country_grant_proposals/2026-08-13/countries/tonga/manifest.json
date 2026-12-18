@@ -1,0 +1,59 @@
+{
+  "schema": "korenet.country-grant-proposal-pack/v1",
+  "generatedDate": "2026-08-13",
+  "proposalStatus": "CONDITIONAL PROPOSAL - NO FUNDS COMMITTED OR DISBURSED",
+  "country": "Tonga",
+  "iso2": "TO",
+  "iso3": "TON",
+  "region": "Oceania",
+  "capital": "Nuku'alofa",
+  "centralBank": "National Reserve Bank of Tonga",
+  "currency": "TOP",
+  "configuredFxRate": "2.38",
+  "proposedGrantUsd": "50000000000.00",
+  "calculatedLocalEquivalent": "119000000000.00",
+  "registryPath": "korenet_infrastructure/sovereign/global_nations_registry.py",
+  "registrySha256": "8fdbba0e4e62cf2efbfbb0eed12bb20d0162ad9efa70875df0f77d12d32c986e",
+  "fundsCommitted": false,
+  "fundsDisbursed": false,
+  "credentialsIssued": false,
+  "bankInstructionCreated": false,
+  "documents": [
+    {
+      "filename": "00_Cover_Letter.pdf",
+      "title": "Sovereign Development Proposal Cover Letter",
+      "sha256": "71e2e79525c518bad6c16cb8d5c7b3510b0a28a4f02b05ae8849a2db2cd4f3c6",
+      "sizeBytes": 3764
+    },
+    {
+      "filename": "01_Executive_Grant_Proposal.pdf",
+      "title": "Executive Grant Proposal",
+      "sha256": "54cda09dac5b20ec961c50445bff87c72f74c1bdb5e5e60882b850945ece9f4e",
+      "sizeBytes": 4117
+    },
+    {
+      "filename": "02_Country_and_Funding_Profile.pdf",
+      "title": "Country and Funding Profile",
+      "sha256": "6bc86ad9797411b7694449ca8dbeeb6e92806f51105964bb87e05837f415ac9d",
+      "sizeBytes": 3828
+    },
+    {
+      "filename": "03_Technical_and_Security_Overview.pdf",
+      "title": "Technical and Security Overview",
+      "sha256": "3e5cd528ab2da667fd1a1df305e1368bcccb7f84a0fcf606987d27eae0edfcc7",
+      "sizeBytes": 3924
+    },
+    {
+      "filename": "04_Governance_Due_Diligence_and_Controls.pdf",
+      "title": "Governance, Due Diligence and Controls",
+      "sha256": "a9edd92602d5c3aab6655957bdc7c9d7d898a023ac57888d06430db1a1b9f2b2",
+      "sizeBytes": 3812
+    },
+    {
+      "filename": "05_Implementation_and_Onboarding_Plan.pdf",
+      "title": "Implementation and Onboarding Plan",
+      "sha256": "3ae19b60a7eed88f347e8fe413bf7afbd52d729ae40288488b8bc15919789de8",
+      "sizeBytes": 4957
+    }
+  ]
+}

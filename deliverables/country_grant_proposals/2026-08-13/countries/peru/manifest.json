@@ -1,0 +1,59 @@
+{
+  "schema": "korenet.country-grant-proposal-pack/v1",
+  "generatedDate": "2026-08-13",
+  "proposalStatus": "CONDITIONAL PROPOSAL - NO FUNDS COMMITTED OR DISBURSED",
+  "country": "Peru",
+  "iso2": "PE",
+  "iso3": "PER",
+  "region": "Americas",
+  "capital": "Lima",
+  "centralBank": "Central Reserve Bank of Peru",
+  "currency": "PEN",
+  "configuredFxRate": "3.72",
+  "proposedGrantUsd": "50000000000.00",
+  "calculatedLocalEquivalent": "186000000000.00",
+  "registryPath": "korenet_infrastructure/sovereign/global_nations_registry.py",
+  "registrySha256": "8fdbba0e4e62cf2efbfbb0eed12bb20d0162ad9efa70875df0f77d12d32c986e",
+  "fundsCommitted": false,
+  "fundsDisbursed": false,
+  "credentialsIssued": false,
+  "bankInstructionCreated": false,
+  "documents": [
+    {
+      "filename": "00_Cover_Letter.pdf",
+      "title": "Sovereign Development Proposal Cover Letter",
+      "sha256": "89c237b2d7365adcbb4a7bc7514d37b20bc65f68db4b19ac3df8eee2ea66dea5",
+      "sizeBytes": 3756
+    },
+    {
+      "filename": "01_Executive_Grant_Proposal.pdf",
+      "title": "Executive Grant Proposal",
+      "sha256": "8873155898967d9bf543271fd9a5210b453e4ddad53d391c6469bb848aeca92c",
+      "sizeBytes": 4106
+    },
+    {
+      "filename": "02_Country_and_Funding_Profile.pdf",
+      "title": "Country and Funding Profile",
+      "sha256": "db7e890761f7abfda274614de16fd02e954da7706a4a2c4d038d74377e3dc031",
+      "sizeBytes": 3819
+    },
+    {
+      "filename": "03_Technical_and_Security_Overview.pdf",
+      "title": "Technical and Security Overview",
+      "sha256": "092e45fa5a0840496223a38c17ae824d7d4b0ad647b13c92991c19cd744d4319",
+      "sizeBytes": 3913
+    },
+    {
+      "filename": "04_Governance_Due_Diligence_and_Controls.pdf",
+      "title": "Governance, Due Diligence and Controls",
+      "sha256": "ba01ca44ab008a98045db51c2bec3c6edd696b1d08755bb15cea6b9325faeacb",
+      "sizeBytes": 3808
+    },
+    {
+      "filename": "05_Implementation_and_Onboarding_Plan.pdf",
+      "title": "Implementation and Onboarding Plan",
+      "sha256": "c93fdbaa6e09f18b0b9ef37293d545601876bf6190aeda3972f961890d118bce",
+      "sizeBytes": 4946
+    }
+  ]
+}

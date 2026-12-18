@@ -1,0 +1,37 @@
+@page "/supernodes/blockers"
+@inject ISuperNodeCommandCenterService CommandCenter
+
+<PageTitle>SuperNode Blockers</PageTitle>
+<h1>Blockers by owner</h1>
+<SnapshotStatus Result="_result" />
+
+@if (_snapshot is not null)
+{
+    <p class="hint">@_snapshot.Summary.OpenBlockers open blockers across @_snapshot.Summary.NodesWithBlockers SuperNodes, owned by @_snapshot.Summary.BlockerOwners parties. Each stays NOT VERIFIED until the listed evidence is added to the registry.</p>
+    @foreach (var owner in _snapshot.BlockersByOwner)
+    {
+        <section class="panel" aria-label="@owner.Owner">
+            <h2>@owner.Owner <span class="chip-count">@owner.Count</span></h2>
+            <table class="table">
+                <thead><tr><th scope="col">SuperNode</th><th scope="col">Evidence required</th></tr></thead>
+                <tbody>
+                    @foreach (var item in owner.Items)
+                    {
+                        <tr><td><a href="@SuperNodeUi.NodeHref(item.Node)"><code>@item.Node</code></a></td><td>@item.Requirement</td></tr>
+                    }
+                </tbody>
+            </table>
+        </section>
+    }
+}
+
+@code {
+    private SuperNodeSnapshotResult? _result;
+    private SuperNodeCommandCenterSnapshot? _snapshot;
+
+    protected override void OnInitialized()
+    {
+        _result = CommandCenter.Load();
+        _snapshot = _result.Snapshot;
+    }
+}

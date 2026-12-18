@@ -1,0 +1,36 @@
+{
+  "certificateId": "SC-BEB616F168CB3327",
+  "schema": "korenet.sovereign-certification/v1",
+  "issuedAt": "2026-10-09T22:26:42.192245+00:00",
+  "issuingAuthority": "omegafinal-certification-authority",
+  "evidenceCollector": "devin-agent (read-only kubectl)",
+  "separationOfDuties": "collector != issuer; money-moving surfaces additionally require owner countersignature",
+  "component": {
+    "kind": "deployment",
+    "name": "korevault-credit-reconciliation",
+    "namespace": "korenet"
+  },
+  "evidence": {
+    "source": "kubectl live cluster state (akskoreneet-admin context)",
+    "images": [
+      "korenetsacr.azurecr.io/korevault-credit-reconciliation:77.7.7@sha256:606fb440e48777f17862447b10d570c54250700b7635cefa5301c14f96d6d7b4"
+    ],
+    "imageDigestPinned": true,
+    "imageDigest": "sha256:606fb440e48777f17862447b10d570c54250700b7635cefa5301c14f96d6d7b4",
+    "replicasDesired": 1,
+    "replicasReady": 1,
+    "labels": {
+      "app.kubernetes.io/instance": "korevault-credit-reconciliation",
+      "app.kubernetes.io/managed-by": "Helm",
+      "app.kubernetes.io/name": "korevault-credit-reconciliation",
+      "app.kubernetes.io/version": "7.7.7"
+    }
+  },
+  "verdict": "CERTIFIED-WITH-FINDINGS",
+  "findings": [
+    "missing livenessProbe",
+    "missing readinessProbe"
+  ],
+  "countersignatureRequired": true,
+  "expiresAt": "next-state-change (certificate describes observed state only)"
+}

@@ -1,0 +1,46 @@
+# KoreNet Omega 20 — Observability Coverage Intelligence GraphQL schema.
+# Read-only. Mirrors the Strawberry schema exposed at /graphql (obs/graphql_schema.py).
+# Coverage scores are serialized as exact decimal strings.
+
+enum Severity {
+  LOW
+  MEDIUM
+  HIGH
+  CRITICAL
+}
+
+input EntityInput {
+  entityName: String!
+  entityType: String! = "service"
+  tier: String! = "standard"
+  hasTraces: Boolean! = false
+  hasMetrics: Boolean! = false
+  hasLogs: Boolean! = false
+  hasHealthProbe: Boolean! = false
+  hasDashboard: Boolean! = false
+  hasAlertRule: Boolean! = false
+  sloLinked: Boolean! = false
+}
+
+type CoverageType {
+  entityName: String!
+  entityType: String!
+  tier: String!
+  coverageScore: String!
+  pillarsPresent: Int!
+  status: String!
+  sloLinked: Boolean!
+}
+
+type GapType {
+  entityName: String!
+  gapType: String!
+  pillar: String
+  severity: String!
+  detail: String!
+}
+
+type Query {
+  coverage(entities: [EntityInput!]!): [CoverageType!]!
+  gaps(entities: [EntityInput!]!): [GapType!]!
+}

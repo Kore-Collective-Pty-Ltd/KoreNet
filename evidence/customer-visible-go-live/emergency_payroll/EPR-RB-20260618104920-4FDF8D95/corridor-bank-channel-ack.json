@@ -1,0 +1,12 @@
+{
+  "runbook_id": "EPR-RB-20260618104920-4FDF8D95",
+  "corridor_vault_id": "STANDBANK_ZAR_CORRIDOR",
+  "ack_reference": "MT199-ACK-A2825A685F71",
+  "acknowledged_by": "Guy Vandal Ops",
+  "channel": "standard-bank-zar",
+  "recorded_at_utc": "2026-06-18T17:57:54Z",
+  "mt199_reference": "MT199-ACK-A2825A685F71",
+  "hub_to_corridor_settlement_id": "",
+  "valid": true,
+  "source": "MANUAL"
+}

@@ -1,0 +1,232 @@
+{
+  "eventType": "investec.proposal.local_build",
+  "correlationId": "7764ab89-9edb-4533-a3ff-47b2db8bbcb2",
+  "causationId": "owner-investec-jv-proposal-20260909",
+  "timestampUtc": "2026-09-11T13:50:02.931710+00:00",
+  "status": "COMPLETE DISCUSSION DRAFT / EVIDENCE ANNEXURES PARTLY UNRESOLVED",
+  "proposal_pages": 57,
+  "country_entries": 197,
+  "candidate_ncd_entries": 47,
+  "branding": {
+    "primary": "KoreNation",
+    "sub_brand": "Kore Collective",
+    "palette": "KoreNation blue and gold - owner correction",
+    "colors": {
+      "navy": "#062957",
+      "blue": "#084C91",
+      "gold": "#D4AF37"
+    },
+    "assets": {
+      "crest": {
+        "path": "C:\\Code\\korenetnew\\assets\\branding\\korenation_crest.png",
+        "sha256": "7a842a296d859eea43a46df17076bc146a499fb519e5e26b56c5973aa014f64a",
+        "bytes": 356934,
+        "crop": [
+          0,
+          0,
+          519,
+          515
+        ]
+      },
+      "seal": {
+        "path": "C:\\Code\\korenetnew\\assets\\branding\\korenation_seal.png",
+        "sha256": "cb1f9291bafc9dd8f56796c80873435dc33c6b028e293ef8ae91c7c5ffe99f4e",
+        "bytes": 281042,
+        "crop": [
+          0,
+          0,
+          432,
+          434
+        ]
+      },
+      "logo": {
+        "path": "C:\\Code\\korenetnew\\assets\\branding\\korenation_branding_full_transparent.png",
+        "sha256": "5ae62b962c830cf343205abbd8cbbe479baf8f94cfed7da53241ccd8f172edca",
+        "bytes": 997274,
+        "crop": [
+          561,
+          365,
+          1011,
+          610
+        ]
+      }
+    }
+  },
+  "calculations": {
+    "allocation_percent": 30,
+    "allocation_base": "B",
+    "pool_factor": "1.30",
+    "retained_fraction_of_base": "1.00",
+    "balance_treatment": "Proposed principal available in Kore Collective's account at Investec; no immediate outward payment assumed",
+    "liquidity_alternatives": [
+      "Verified available cash",
+      "Existing credit line confirmed drawable by the bank or lender"
+    ],
+    "allocation_funding": "Requires actual funding; an undrawn line does not fund the 30% allocations",
+    "proposed_available_principal_usd": "500000000.00",
+    "kore_collective_combined_principal_and_allocation_usd": "525000000.00",
+    "allocations": [
+      {
+        "recipient": "Investec",
+        "percent_of_B": 7,
+        "illustrative_usd": "35000000"
+      },
+      {
+        "recipient": "SARB / Government",
+        "percent_of_B": 5,
+        "illustrative_usd": "25000000"
+      },
+      {
+        "recipient": "Kore Collective",
+        "percent_of_B": 5,
+        "illustrative_usd": "25000000"
+      },
+      {
+        "recipient": "Perpetual Trade",
+        "percent_of_B": 5,
+        "illustrative_usd": "25000000"
+      },
+      {
+        "recipient": "Mandate",
+        "percent_of_B": 3,
+        "illustrative_usd": "15000000"
+      },
+      {
+        "recipient": "KoreNation",
+        "percent_of_B": 3,
+        "illustrative_usd": "15000000"
+      },
+      {
+        "recipient": "Support Staff",
+        "percent_of_B": 1,
+        "illustrative_usd": "5000000"
+      },
+      {
+        "recipient": "Everyone Else",
+        "percent_of_B": 1,
+        "illustrative_usd": "5000000"
+      }
+    ],
+    "illustrative_base_usd": "500000000",
+    "pool_usd": "650000000.00",
+    "distributions_usd": "150000000",
+    "residual_usd": "500000000.00",
+    "manifest_proposed_grants_usd": "10208000000000.00"
+  },
+  "sources": {
+    "U": {
+      "reference": "Owner instructions and supplied framework/comments in this conversation, 9 September 2026; not independently authenticated Investec correspondence."
+    },
+    "C": {
+      "path": "C:\\Code\\korenetnew\\deliverables\\country_grant_proposals\\2026-08-13\\collection-manifest.json",
+      "sha256": "b19ff1a7a13960014dc9654db6fb4ac4293406d8b39133fb714b9b9923537f94",
+      "bytes": 385928
+    },
+    "A": {
+      "path": "C:\\Code\\korenetnew\\AFRA_GLOBAL\\00_Programme_Governance\\CHARTER_OF_ASSUMPTIONS.md",
+      "sha256": "10f587630bc2d689d86a29f4c9a2d1e76f4dd7df485feac4d63cef94238f6700",
+      "bytes": 42315
+    },
+    "F": {
+      "path": "C:\\Code\\korenetnew\\AFRA_GLOBAL\\08_Financial_Models\\MODEL_GOVERNANCE.md",
+      "sha256": "793ef547ee8062d4d434bc0cc1778aeec601700fd2e98ded8684a5e035d69dac",
+      "bytes": 11363
+    },
+    "G": {
+      "path": "C:\\Code\\korenetnew\\docs\\Genesis_Block_07_Architecture.md",
+      "sha256": "0917aecf89602d7785c3292f981833df8cc754c99c76de88e444527add375b5a",
+      "bytes": 23971
+    },
+    "L": {
+      "path": "C:\\Code\\korenetnew\\docs\\Genesis_Block_07_LIFE_Sovereign_Monetary_Layer_Top100.md",
+      "sha256": "60aee36d63a4a2d63a4da4718a356ad4cb6c7c7819b108edf7d800acdd19f29f",
+      "bytes": 62553
+    },
+    "N": {
+      "path": "C:\\Code\\korenetnew\\corporate_ncds_pdf_20260524_190529\\corporate_ncds_por_annex_20260524_190529.json",
+      "sha256": "98e6a57a38bc1cbc2e120fa3548df72581a509aa30773426c0968edad6740a7b",
+      "bytes": 25242
+    },
+    "P": {
+      "path": "C:\\Code\\korenetnew\\deliverables\\sa-bank-master-sovereign-proposals\\2026-08-27\\investec-private-bank\\KORENATION_INVESTEC-PRIVATE-BANK_MASTER_SOVEREIGN_PROPOSAL_20260827.md",
+      "sha256": "7cda18ccdc46fa72abf46aa2ad5149e1a9b5c92f9476d7fab8ee65672fba1cbf",
+      "bytes": 15380
+    },
+    "H": {
+      "path": "C:\\Code\\korenetnew\\AFRA_GLOBAL\\10_Healthcare\\SERVICE_MODEL.md",
+      "sha256": "477a136ee6eb032dc852e5b25840c26ecf9af831d10572b2c5404782b72b6c87",
+      "bytes": 16904
+    },
+    "E": {
+      "path": "C:\\Code\\korenetnew\\AFRA_GLOBAL\\11_Education\\EDUCATION_STRATEGY.md",
+      "sha256": "b9ee5ddb2cefe3ae304829e625530be40184f54884954dc85d33dcd82a1010cf",
+      "bytes": 21553
+    },
+    "I": {
+      "path": "C:\\Code\\korenetnew\\AFRA_GLOBAL\\12_Economic_Development\\UBI_IMPLEMENTATION.md",
+      "sha256": "3a2fa4f230a76c4d512799efa2a4d9e5d07fedc10abd84c29b83e528cf9bcbbf",
+      "bytes": 28827
+    },
+    "B": {
+      "path": "C:\\Code\\korenetnew\\branding\\kore_collective_branding.py",
+      "sha256": "4d2c91c6d26fbf25f576b94c7f22bf10425bcb2d0872c88778ff1d4f85040c68",
+      "bytes": 1336
+    },
+    "K": {
+      "path": "C:\\Code\\korenetnew\\AFRA_GLOBAL\\_tooling\\brand.py",
+      "sha256": "4b1fd1f92a28dd6b366306ae5a3922954258a3c0149e3ca71963413447cfa3e6",
+      "bytes": 12737
+    }
+  },
+  "annexures": [
+    {
+      "file": "C:\\Code\\korenetnew\\deliverables\\investec-jv\\2026-09-09\\original_annexures\\ACE_A_Mine_Concessions_ORIGINAL.pdf",
+      "title": "26.07.04 ACE Global B.V. Portfolio Registered Mine Concessions.pdf",
+      "pages": 10,
+      "path": "C:\\Users\\BryanMaiden\\Downloads\\26.07.04 ACE Global B.V. Portfolio Registered Mine Concessions.pdf",
+      "sha256": "bb5f0cdfcfb87a8a8b1000688e41f6a8fc82aa9ca5401f40c39dc473d1b81b49",
+      "bytes": 341709
+    },
+    {
+      "file": "C:\\Code\\korenetnew\\deliverables\\investec-jv\\2026-09-09\\original_annexures\\ACE_B_Fixed_Assets_ORIGINAL.pdf",
+      "title": "26.07.04 Addendum F-A2 version 6, 04 July 2026.pdf",
+      "pages": 7,
+      "path": "C:\\Users\\BryanMaiden\\Downloads\\26.07.04 Addendum F-A2 version 6, 04 July 2026.pdf",
+      "sha256": "273047109ea5eef228d1934deaa9dcdb2366ce3d957e00a3a93d1f4f320626a4",
+      "bytes": 286105
+    }
+  ],
+  "unresolved": [
+    "Exact sovereign licences/projects original not located",
+    "Authoritative corporate NCD list selection unconfirmed",
+    "US$10m treatment within/additional to US$500m unagreed",
+    "Independent title, valuation, mandates and bank confirmation absent from this review"
+  ],
+  "outputs": {
+    "INVESTEC_KORE_EXECUTIVE_PROPOSAL.pdf": {
+      "path": "C:\\Code\\korenetnew\\deliverables\\investec-jv\\2026-09-09\\INVESTEC_KORE_EXECUTIVE_PROPOSAL.pdf",
+      "sha256": "3c31b80d6d201671f16647d75fcaa3a4e10d5600508470c49e1f0c102fc46584",
+      "bytes": 1188475
+    },
+    "KORENATION_INVESTEC_SOVEREIGN_BINDER_BLUE_GOLD.pdf": {
+      "path": "C:\\Code\\korenetnew\\deliverables\\investec-jv\\2026-09-09\\KORENATION_INVESTEC_SOVEREIGN_BINDER_BLUE_GOLD.pdf",
+      "sha256": "dda30175a5a9f26b1705b50dd4ab59479afdf6878750d2f589c447c4acc17955",
+      "bytes": 1784993
+    },
+    "URGENT_USD10M_EXECUTIVE_REQUEST.pdf": {
+      "path": "C:\\Code\\korenetnew\\deliverables\\investec-jv\\2026-09-09\\URGENT_USD10M_EXECUTIVE_REQUEST.pdf",
+      "sha256": "7a94e9d2a3207fbaf5857af544a95281a22b203e705c7e7bbc61f40ccb30ed29",
+      "bytes": 942913
+    },
+    "INVESTEC_PROPOSAL_EDITABLE_SOURCE.md": {
+      "path": "C:\\Code\\korenetnew\\deliverables\\investec-jv\\2026-09-09\\INVESTEC_PROPOSAL_EDITABLE_SOURCE.md",
+      "sha256": "e33dfd86701b4e82852de5acf00154c0413bc35132012f2bac0e02b09b7d9321",
+      "bytes": 43757
+    },
+    "CORPORATE_NCD_CANDIDATE_INVENTORY.csv": {
+      "path": "C:\\Code\\korenetnew\\deliverables\\investec-jv\\2026-09-09\\CORPORATE_NCD_CANDIDATE_INVENTORY.csv",
+      "sha256": "cd49db2e4d34bcb713356814388d2df1c37bbbc174c3a6075c83a9fbf6f6ae37",
+      "bytes": 3592
+    }
+  }
+}

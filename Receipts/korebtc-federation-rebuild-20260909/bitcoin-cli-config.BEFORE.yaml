@@ -1,0 +1,56 @@
+apiVersion: v1
+data:
+  bitcoin.conf: |
+    # bitcoin-cli helper config
+    rpcconnect=korebtc-node-korebtc-node.korebtc.svc.cluster.local
+    rpcport=38332
+    rpcuser=korebtc_rpc
+    rpcpassword=<REDACTED-ROTATED-2026-09-09>
+  mining-entrypoint.sh: |
+    #!/bin/bash
+    set -e
+
+    BITCOIND_ADDR="${BITCOIND_ADDR:-korebtc-node-korebtc-node.korebtc.svc.cluster.local:38332}"
+    RPC_USER="${RPC_USER:-korebtc_rpc}"
+    RPC_PASS="${RPC_PASS:-<REDACTED-ROTATED-2026-09-09>}"
+    WALLET_NAME="${WALLET_NAME:-mining-wallet}"
+    MINE_ADDRESS="${MINE_ADDRESS}"
+
+    # Use system bitcoin-cli or compiled one
+    CLI_BIN="bitcoin-cli"
+    if [ ! -x "$(command -v $CLI_BIN)" ]; then
+      CLI_BIN="/opt/bitcoin-27.0/bin/bitcoin-cli"
+    fi
+
+    CLI="$CLI_BIN -rpcconnect=${BITCOIND_ADDR%:*} -rpcport=${BITCOIND_ADDR#*:} -rpcuser=$RPC_USER -rpcpassword=$RPC_PASS"
+
+    echo "[bitcoin-cli] connecting to $BITCOIND_ADDR as $RPC_USER"
+    sleep 5  # wait for image pull/extraction if needed
+    $CLI getblockcount 2>/dev/null && echo "[bitcoin-cli] Γ£ô RPC connection OK" || echo "[bitcoin-cli] ΓÜá RPC connection pending..."
+
+    echo "[bitcoin-cli] loading or creating wallet: $WALLET_NAME"
+    $CLI loadwallet "$WALLET_NAME" 2>/dev/null || $CLI createwallet "$WALLET_NAME" 2>/dev/null || echo "[bitcoin-cli] wallet setup skipped (may already exist)"
+
+    if [ -z "$MINE_ADDRESS" ]; then
+      echo "[bitcoin-cli] generating new address for mining"
+      MINE_ADDRESS=$($CLI -rpcwallet="$WALLET_NAME" getnewaddress 2>/dev/null || echo "bc1qtest") || MINE_ADDRESS="bc1qtest"
+      echo "[bitcoin-cli] mining address: $MINE_ADDRESS"
+    fi
+
+    echo "[bitcoin-cli] bitcoin0cli ready. Usage:"
+    echo "  kubectl exec -n bitcoin-cli bitcoin-cli-0 -- bitcoin-cli -rpcconnect=korebtc-node-korebtc-node.korebtc.svc.cluster.local -rpcport=38332 -rpcuser=korebtc_rpc -rpcpassword=<REDACTED-ROTATED-2026-09-09> getblockcount"
+    echo "  kubectl exec -n bitcoin-cli bitcoin-cli-0 -- bitcoin-cli -rpcconnect=korebtc-node-korebtc-node.korebtc.svc.cluster.local -rpcport=38332 -rpcuser=korebtc_rpc -rpcpassword=<REDACTED-ROTATED-2026-09-09> generatetoaddress 100 $MINE_ADDRESS"
+
+    # keep pod alive
+    tail -f /dev/null
+kind: ConfigMap
+metadata:
+  annotations:
+    kubectl.kubernetes.io/last-applied-configuration: |
+      {"apiVersion":"v1","data":{"bitcoin.conf":"# bitcoin-cli helper config\nrpcconnect=korebtc-node-korebtc-node.korebtc.svc.cluster.local\nrpcport=38332\nrpcuser=korebtc_rpc\nrpcpassword=<REDACTED-ROTATED-2026-09-09>\n","mining-entrypoint.sh":"#!/bin/bash\nset -e\n\nBITCOIND_ADDR=\"${BITCOIND_ADDR:-korebtc-node-korebtc-node.korebtc.svc.cluster.local:38332}\"\nRPC_USER=\"${RPC_USER:-korebtc_rpc}\"\nRPC_PASS=\"${RPC_PASS:-<REDACTED-ROTATED-2026-09-09>}\"\nWALLET_NAME=\"${WALLET_NAME:-mining-wallet}\"\nMINE_ADDRESS=\"${MINE_ADDRESS}\"\n\n# Use system bitcoin-cli or compiled one\nCLI_BIN=\"bitcoin-cli\"\nif [ ! -x \"$(command -v $CLI_BIN)\" ]; then\n  CLI_BIN=\"/opt/bitcoin-27.0/bin/bitcoin-cli\"\nfi\n\nCLI=\"$CLI_BIN -rpcconnect=${BITCOIND_ADDR%:*} -rpcport=${BITCOIND_ADDR#*:} -rpcuser=$RPC_USER -rpcpassword=$RPC_PASS\"\n\necho \"[bitcoin-cli] connecting to $BITCOIND_ADDR as $RPC_USER\"\nsleep 5  # wait for image pull/extraction if needed\n$CLI getblockcount 2\u003e/dev/null \u0026\u0026 echo \"[bitcoin-cli] Γ£ô RPC connection OK\" || echo \"[bitcoin-cli] ΓÜá RPC connection pending...\"\n\necho \"[bitcoin-cli] loading or creating wallet: $WALLET_NAME\"\n$CLI loadwallet \"$WALLET_NAME\" 2\u003e/dev/null || $CLI createwallet \"$WALLET_NAME\" 2\u003e/dev/null || echo \"[bitcoin-cli] wallet setup skipped (may already exist)\"\n\nif [ -z \"$MINE_ADDRESS\" ]; then\n  echo \"[bitcoin-cli] generating new address for mining\"\n  MINE_ADDRESS=$($CLI -rpcwallet=\"$WALLET_NAME\" getnewaddress 2\u003e/dev/null || echo \"bc1qtest\") || MINE_ADDRESS=\"bc1qtest\"\n  echo \"[bitcoin-cli] mining address: $MINE_ADDRESS\"\nfi\n\necho \"[bitcoin-cli] bitcoin0cli ready. Usage:\"\necho \"  kubectl exec -n bitcoin-cli bitcoin-cli-0 -- bitcoin-cli -rpcconnect=korebtc-node-korebtc-node.korebtc.svc.cluster.local -rpcport=38332 -rpcuser=korebtc_rpc -rpcpassword=<REDACTED-ROTATED-2026-09-09> getblockcount\"\necho \"  kubectl exec -n bitcoin-cli bitcoin-cli-0 -- bitcoin-cli -rpcconnect=korebtc-node-korebtc-node.korebtc.svc.cluster.local -rpcport=38332 -rpcuser=korebtc_rpc -rpcpassword=<REDACTED-ROTATED-2026-09-09> generatetoaddress 100 $MINE_ADDRESS\"\n\n# keep pod alive\ntail -f /dev/null\n"},"kind":"ConfigMap","metadata":{"annotations":{},"name":"bitcoin-cli-config","namespace":"bitcoin-cli"}}
+  creationTimestamp: "2026-06-11T05:04:41Z"
+  name: bitcoin-cli-config
+  namespace: bitcoin-cli
+  resourceVersion: "825504994"
+  uid: 92b18c99-2c37-4ea4-afb7-25b7b9d5e1fd
+

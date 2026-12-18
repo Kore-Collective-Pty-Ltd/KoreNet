@@ -1,0 +1,59 @@
+{
+  "schema": "korenet.country-grant-proposal-pack/v1",
+  "generatedDate": "2026-08-13",
+  "proposalStatus": "CONDITIONAL PROPOSAL - NO FUNDS COMMITTED OR DISBURSED",
+  "country": "Thailand",
+  "iso2": "TH",
+  "iso3": "THA",
+  "region": "Asia",
+  "capital": "Bangkok",
+  "centralBank": "Bank of Thailand",
+  "currency": "THB",
+  "configuredFxRate": "35.5",
+  "proposedGrantUsd": "50000000000.00",
+  "calculatedLocalEquivalent": "1775000000000.00",
+  "registryPath": "korenet_infrastructure/sovereign/global_nations_registry.py",
+  "registrySha256": "8fdbba0e4e62cf2efbfbb0eed12bb20d0162ad9efa70875df0f77d12d32c986e",
+  "fundsCommitted": false,
+  "fundsDisbursed": false,
+  "credentialsIssued": false,
+  "bankInstructionCreated": false,
+  "documents": [
+    {
+      "filename": "00_Cover_Letter.pdf",
+      "title": "Sovereign Development Proposal Cover Letter",
+      "sha256": "bc9014bfff08bfb2486bd133f9a40959a745f7f978113ab3323fd8c1e563a59f",
+      "sizeBytes": 3757
+    },
+    {
+      "filename": "01_Executive_Grant_Proposal.pdf",
+      "title": "Executive Grant Proposal",
+      "sha256": "75344854efee1d80daeb34ce9d0c14a9926c92a8d077f4813a0becf814263d66",
+      "sizeBytes": 4111
+    },
+    {
+      "filename": "02_Country_and_Funding_Profile.pdf",
+      "title": "Country and Funding Profile",
+      "sha256": "3a00dd26fe4320ee8f92616b1da4fe1b968f5c3feb3fb71b2e357d6c7bbc3629",
+      "sizeBytes": 3819
+    },
+    {
+      "filename": "03_Technical_and_Security_Overview.pdf",
+      "title": "Technical and Security Overview",
+      "sha256": "48ae351c5acaceeef32d500b114a64278eae0062c426d6984e5a6f389afe1490",
+      "sizeBytes": 3914
+    },
+    {
+      "filename": "04_Governance_Due_Diligence_and_Controls.pdf",
+      "title": "Governance, Due Diligence and Controls",
+      "sha256": "95e6ac4b0bfd54b568171e4f84fd58a1c6f2c532b76a22ab06467187768d7bdd",
+      "sizeBytes": 3802
+    },
+    {
+      "filename": "05_Implementation_and_Onboarding_Plan.pdf",
+      "title": "Implementation and Onboarding Plan",
+      "sha256": "279c0c38e9bd1217a2f8a5f2c4409113915e4d44e432a673fff089d063d884d6",
+      "sizeBytes": 4950
+    }
+  ]
+}

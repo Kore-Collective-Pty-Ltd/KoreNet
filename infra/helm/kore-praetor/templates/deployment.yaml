@@ -1,0 +1,83 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ .Release.Name }}-praetor
+  namespace: {{ .Values.global.namespace | default .Release.Namespace }}
+  labels:
+    app.kubernetes.io/name: kore-praetor
+    app.kubernetes.io/instance: {{ .Release.Name }}
+    app.kubernetes.io/version: {{ .Chart.AppVersion }}
+  annotations:
+    korenet.io/approved-replicas: "{{ max 2 (.Values.replicaCount | default 2) }}"
+    korenet.io/scale-down-requires: "authenticated-human-instruction"
+spec:
+  replicas: {{ max 2 (.Values.replicaCount | default 2) }}
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: kore-praetor
+      app.kubernetes.io/instance: {{ .Release.Name }}
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: kore-praetor
+        app.kubernetes.io/instance: {{ .Release.Name }}
+    spec:
+      {{- with .Values.global.imagePullSecrets }}
+      imagePullSecrets:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+      serviceAccountName: {{ .Values.serviceAccount.name }}
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 1000
+      containers:
+        - name: praetor
+          image: "{{ .Values.image.registry }}/kore-praetor:{{ .Values.image.tag }}"
+          imagePullPolicy: {{ .Values.image.pullPolicy }}
+          ports:
+            - name: http
+              containerPort: 8080
+              protocol: TCP
+          livenessProbe:
+            httpGet:
+              path: /health
+              port: http
+            initialDelaySeconds: 15
+            periodSeconds: 30
+          readinessProbe:
+            httpGet:
+              path: /health
+              port: http
+            initialDelaySeconds: 10
+            periodSeconds: 10
+          env:
+            - name: GENESIS_WEBHOOK_SECRET
+              valueFrom:
+                secretKeyRef:
+                  name: {{ .Values.webhookSecretName | default "korenet-secrets" }}
+                  key: GENESIS_WEBHOOK_SECRET
+            - name: SERVICE_BUS_CONNECTION_STRING
+              valueFrom:
+                secretKeyRef:
+                  name: {{ .Values.webhookSecretName | default "korenet-secrets" }}
+                  key: SERVICEBUS_CONNECTION_STRING
+            - name: AZURE_SERVICEBUS_CONNECTION_STRING
+              valueFrom:
+                secretKeyRef:
+                  name: {{ .Values.webhookSecretName | default "korenet-secrets" }}
+                  key: SERVICEBUS_CONNECTION_STRING
+            - name: SERVICEBUS_CONNECTION_STRING
+              valueFrom:
+                secretKeyRef:
+                  name: {{ .Values.webhookSecretName | default "korenet-secrets" }}
+                  key: SERVICEBUS_CONNECTION_STRING
+            - name: ConnectionStrings__ServiceBus
+              valueFrom:
+                secretKeyRef:
+                  name: {{ .Values.webhookSecretName | default "korenet-secrets" }}
+                  key: SERVICEBUS_CONNECTION_STRING
+          resources:
+            {{- toYaml .Values.resources | nindent 12 }}
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true

@@ -1,0 +1,52 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "KoreNet Omega 20 — Config Drift Intelligence Event Grid schemas",
+  "description": "Event Grid CloudEvents 1.0 envelopes for optional fan-out of config-drift-intelligence events to Azure Event Grid subscribers (dashboards, automation, Teams connectors). Domain data mirrors the EventBus payloads.",
+  "eventGridSchemaVersion": "CloudEvents 1.0",
+  "source": "/korenet/omega20/config-drift-intelligence",
+  "eventTypes": {
+    "korenet.omega20.cfg.report.generated": {
+      "description": "A LICK-signed config-drift report was generated.",
+      "dataSchema": {
+        "type": "object",
+        "required": ["reportId", "resourceCount", "worstSeverity"],
+        "properties": {
+          "reportId": { "type": "string", "format": "uuid" },
+          "resourceCount": { "type": "integer" },
+          "worstSeverity": { "type": "string", "enum": ["OK", "WARNING", "CRITICAL"] },
+          "driftedCount": { "type": "integer" },
+          "unmanagedCount": { "type": "integer" },
+          "reconcileStaleCount": { "type": "integer" }
+        }
+      }
+    },
+    "korenet.omega20.cfg.drift.detected": {
+      "description": "One or more resources drifted from their desired IaC state.",
+      "dataSchema": {
+        "type": "object",
+        "required": ["reportId", "driftedCount"],
+        "properties": {
+          "reportId": { "type": "string", "format": "uuid" },
+          "driftedCount": { "type": "integer" }
+        }
+      }
+    }
+  },
+  "example": {
+    "specversion": "1.0",
+    "type": "korenet.omega20.cfg.report.generated",
+    "source": "/korenet/omega20/config-drift-intelligence",
+    "id": "11111111-2222-3333-4444-555555555555",
+    "time": "2026-01-01T00:00:00Z",
+    "subject": "reports/11111111-2222-3333-4444-555555555555",
+    "datacontenttype": "application/json",
+    "data": {
+      "reportId": "11111111-2222-3333-4444-555555555555",
+      "resourceCount": 120,
+      "worstSeverity": "CRITICAL",
+      "driftedCount": 4,
+      "unmanagedCount": 2,
+      "reconcileStaleCount": 7
+    }
+  }
+}

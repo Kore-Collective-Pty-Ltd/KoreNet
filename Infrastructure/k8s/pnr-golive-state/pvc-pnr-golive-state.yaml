@@ -1,0 +1,17 @@
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: pnr-golive-state
+  namespace: default
+  labels:
+    app.kubernetes.io/part-of: korenet-api
+    korenet.cloud/purpose: pnr-golive-latch
+spec:
+  # ReadWriteMany so both korenet-api replicas share ONE source of truth for the
+  # GO-LIVE latch. The store reload-on-change keeps replicas converged.
+  accessModes:
+    - ReadWriteMany
+  storageClassName: azurefile-csi
+  resources:
+    requests:
+      storage: 1Gi

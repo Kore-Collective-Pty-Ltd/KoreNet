@@ -1,0 +1,53 @@
+{
+  "version": "7.7.7",
+  "folderName": "Rian_Van_Der_Walt_EMP-518155",
+  "beneficiaryId": "EMP-518155",
+  "beneficiaryName": "Rian Van Der Walt",
+  "runbookId": "EPR-DRYRUN-F4E745A94C",
+  "documents": {
+    "proofOfPayment": {
+      "json": "Proof_of_Payment.json",
+      "txt": "Proof_of_Payment_STAMPED_SEALED.txt"
+    },
+    "transferSlip": {
+      "json": "Transfer_Slip.json",
+      "txt": "Transfer_Slip_STAMPED_SEALED.txt"
+    },
+    "eftConfirmation": {
+      "json": "EFT_Confirmation.json",
+      "txt": "EFT_Confirmation_STAMPED_SEALED.txt"
+    },
+    "mt910PayrollConfirmation": {
+      "json": "MT910_Payroll_Credit_Confirmation_STAMPED_SEALED.json",
+      "txt": "MT910_Payroll_Credit_Confirmation_STAMPED_SEALED_STAMPED_SEALED.txt"
+    },
+    "mt950PayrollStatement": {
+      "json": "MT950_Payroll_Statement_STAMPED_SEALED.json",
+      "txt": "MT950_Payroll_Statement_STAMPED_SEALED_STAMPED_SEALED.txt",
+      "fin_txt": "MT950_Payroll_Statement_FIN.txt"
+    }
+  },
+  "payslip": null,
+  "fullPayPackPdf": null,
+  "welcomeLetter": {},
+  "generatedAtUtc": "2026-06-19T04:19:36Z",
+  "mt910Ref": "MT910-PAY-5E184B5E",
+  "mt950Ref": "MT950-PAY-99FBC905",
+  "payrollSwiftDocuments": {
+    "mt910Ref": "MT910-PAY-5E184B5E",
+    "mt910DocumentId": "MT910-PAY-5E184B5E",
+    "mt950Ref": "MT950-PAY-99FBC905",
+    "mt950DocumentId": "MT950-PAY-99FBC905"
+  },
+  "sovereignStackRefs": {
+    "payPackVersion": "7.7.7",
+    "lickVersion": "V6",
+    "quantumHandshake": "QU.E.S.T-v1.0.0",
+    "authority": "KoreNet Sovereign Authority",
+    "status": "STAMPED_AND_SEALED",
+    "mt910Ref": "MT910-PAY-5E184B5E",
+    "mt910DocumentId": "MT910-PAY-5E184B5E",
+    "mt950Ref": "MT950-PAY-99FBC905",
+    "mt950DocumentId": "MT950-PAY-99FBC905"
+  }
+}

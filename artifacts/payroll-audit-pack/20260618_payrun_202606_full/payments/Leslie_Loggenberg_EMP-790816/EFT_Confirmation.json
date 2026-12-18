@@ -1,0 +1,30 @@
+{
+  "success": true,
+  "documentType": "RTGS_SAMOS_CONFIRMATION",
+  "documentId": "EFT-47E59DFA",
+  "bankSide": "sender",
+  "uetr": "250ecbae-6a39-4ddf-9e2d-13fc1b729d01",
+  "koreId": "EPR-EPR-RB-20260607211128-BCB3D24B-EMP-790816",
+  "senderAccount": "62792142095",
+  "senderAccountNumber": "62792142095",
+  "beneficiaryAccount": "1908398726",
+  "beneficiaryAccountNumber": "1908398726",
+  "issuedBy": "Kore Collective (Pty) Ltd",
+  "bankStamp": "Kore Collective - AUTHORIZED PAYROLL",
+  "bankConnector": "FNB-SA-ZA",
+  "amount": "416890.00",
+  "currency": "ZAR",
+  "beneficiaryName": "Leslie Loggenberg",
+  "transactionRef": "EFT-EMP-790816-202606",
+  "status": "PAYMENT CONFIRMED AND APPLIED",
+  "issuedAt": "2026-06-18T17:19:11Z",
+  "sovereignMode": true,
+  "sovereignSeal": {
+    "sealId": "SEAL-EFT-47E59DFA",
+    "authority": "KoreNet Sovereign Authority",
+    "status": "STAMPED_AND_SEALED",
+    "sealHash": "f0512b4cdcf5ff101d6e1f3684cc903acd506acfaa226a311641b7c4fd733ec1",
+    "lickVersion": "V6"
+  },
+  "messageType": "RTGS_SAMOS"
+}

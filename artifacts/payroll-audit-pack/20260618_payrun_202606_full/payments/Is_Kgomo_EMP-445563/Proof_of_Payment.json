@@ -1,0 +1,29 @@
+{
+  "success": true,
+  "documentType": "PROOF_OF_PAYMENT",
+  "documentId": "POP-48B23772",
+  "bankSide": "sender",
+  "uetr": "b6c38620-3807-4156-a89b-15dcff02d811",
+  "koreId": "EPR-EPR-RB-20260607211128-BCB3D24B-EMP-445563",
+  "senderAccount": "62792142095",
+  "senderAccountNumber": "62792142095",
+  "beneficiaryAccount": "4070342244",
+  "beneficiaryAccountNumber": "4070342244",
+  "issuedBy": "Kore Collective (Pty) Ltd",
+  "bankStamp": "Kore Collective - AUTHORIZED PAYROLL",
+  "bankConnector": "FNB-SA-ZA",
+  "amount": "810999.00",
+  "currency": "ZAR",
+  "beneficiaryName": "Is Kgomo",
+  "transactionRef": "EFT-EMP-445563-202606",
+  "status": "PAYMENT CONFIRMED AND APPLIED",
+  "issuedAt": "2026-06-18T17:17:41Z",
+  "sovereignMode": true,
+  "sovereignSeal": {
+    "sealId": "SEAL-POP-48B23772",
+    "authority": "KoreNet Sovereign Authority",
+    "status": "STAMPED_AND_SEALED",
+    "sealHash": "0ece0ee9059ca5032e9426bd8ddcb478ad276b48fdc8850bb072f059dd030e07",
+    "lickVersion": "V6"
+  }
+}

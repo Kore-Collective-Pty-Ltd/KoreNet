@@ -1,0 +1,6 @@
+apiVersion: v2
+name: dex2
+description: DEX Dashboard (M365 browser build) on its own host, alongside dex-dashboard
+type: application
+version: 7.7.7
+appVersion: "7.7.7"

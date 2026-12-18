@@ -1,0 +1,27 @@
+{
+  "agentSlug": "emperor-satoshi",
+  "botId": "5b8ec159-1e06-438a-92e2-66209e22f83e",
+  "displayName": "Emperor Satoshi",
+  "correlationId": "88367152-6120-4763-bc33-80a89ca9a84f",
+  "provisionedAt": "2026-06-07T16:30:03.358256+00:00",
+  "lickSignerId": "emperor-satoshi",
+  "lickHmacKeyRef": "agents/emperor-satoshi/lick-hmac-key",
+  "jwtAudience": "korenet-sovereign",
+  "mtlsCommonName": "KoreNet-SuperAdmin-Universal-emperor-satoshi",
+  "mtlsFingerprintSha256": "7D790260E8E80425CB4502405C0F043653EF9EC9BDF1BD73C039F08310152B2F",
+  "mtlsIssuer": "CN=KoreNet Issuing CA G1 (korenet-issuing-ca-g1, koreconfigsa)",
+  "status": "provisioned",
+  "channels": {
+    "githubCopilot": true,
+    "teamsAgents365": true,
+    "azureBotService": true
+  },
+  "errorTopics": [
+    "korenet-settlement-errors",
+    "korenet-vault-errors"
+  ],
+  "domainTopics": [
+    "settlement.state.changed",
+    "bitcoin.block.confirmed"
+  ]
+}

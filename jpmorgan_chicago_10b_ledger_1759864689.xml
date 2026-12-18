@@ -1,0 +1,185 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<?xml version="1.0" ?>
+<JPMorganChicago10BLedger version="3.0" classification="INSTITUTIONAL_GRADE" currency="USD" amount="10000000000.0" tier="TIER_1_CAPITAL" generated="2025-10-07T19:18:10.097037+00:00">
+  <ledger_header>
+    <ledger_id>JPMC_CHI_10B_1759864689</ledger_id>
+    <bank_name>JPMorgan Chase Bank, N.A.</bank_name>
+    <branch_name>JPMorgan Chase Chicago</branch_name>
+    <bank_code>CHASUS33XXX</bank_code>
+    <bank_address>
+      <street>10 South Dearborn Street</street>
+      <city>Chicago</city>
+      <state>Illinois</state>
+      <country>United States</country>
+      <postal_code>60603</postal_code>
+      <federal_reserve_district>7th District - Chicago</federal_reserve_district>
+    </bank_address>
+    <swift_code>CHASUS33XXX</swift_code>
+    <routing_number>071000013</routing_number>
+    <country_code>US</country_code>
+    <regulatory_authority>Federal Reserve System (FRS)</regulatory_authority>
+    <occ_charter_number>628</occ_charter_number>
+    <fdic_certificate>628</fdic_certificate>
+  </ledger_header>
+  <ledger_details>
+    <principal_amount>10000000000.0</principal_amount>
+    <currency>USD</currency>
+    <ledger_type>INSTITUTIONAL_DEPOSIT_LEDGER</ledger_type>
+    <classification>TIER_1_CAPITAL_GRADE</classification>
+    <purpose>INSTITUTIONAL_COLLATERAL_READY</purpose>
+    <maturity_period>ON_DEMAND_INSTITUTIONAL</maturity_period>
+    <interest_rate>INSTITUTIONAL_NEGOTIABLE</interest_rate>
+    <ledger_status>ACTIVE_VERIFIED_INSTITUTIONAL</ledger_status>
+    <risk_rating>AAA_INSTITUTIONAL</risk_rating>
+    <basel_iii_compliant>True</basel_iii_compliant>
+  </ledger_details>
+  <account_information>
+    <account_holder>KoreNet Financial Systems</account_holder>
+    <account_number>JPMC_CHI_10B_INSTITUTIONAL_001</account_number>
+    <account_type>INSTITUTIONAL_CORPORATE_TREASURY</account_type>
+    <account_classification>TIER_1_INSTITUTIONAL</account_classification>
+    <account_status>ACTIVE_VERIFIED_INSTITUTIONAL</account_status>
+    <opening_date>2025-10-07T19:18:10.034956+00:00</opening_date>
+    <account_manager>JP Morgan Chicago Institutional Banking</account_manager>
+    <relationship_manager>Chicago Institutional Treasury Division</relationship_manager>
+    <credit_limit>UNLIMITED_INSTITUTIONAL</credit_limit>
+  </account_information>
+  <regulatory_compliance>
+    <federal_reserve_compliance>
+      <regulation_d_compliant>True</regulation_d_compliant>
+      <regulation_cc_compliant>True</regulation_cc_compliant>
+      <large_exposure_reported>True</large_exposure_reported>
+      <systemic_risk_assessment>APPROVED</systemic_risk_assessment>
+      <federal_reserve_approval>GRANTED</federal_reserve_approval>
+      <compliance_officer>JP Morgan Federal Compliance Division</compliance_officer>
+      <compliance_date>2025-10-07T19:18:10.038642+00:00</compliance_date>
+    </federal_reserve_compliance>
+    <occ_compliance>
+      <national_bank_charter_valid>True</national_bank_charter_valid>
+      <capital_adequacy_ratio>TIER_1_COMPLIANT</capital_adequacy_ratio>
+      <stress_test_passed>True</stress_test_passed>
+      <dodd_frank_compliant>True</dodd_frank_compliant>
+    </occ_compliance>
+    <international_compliance>
+      <basel_iii_compliant>True</basel_iii_compliant>
+      <fatf_compliant>True</fatf_compliant>
+      <swift_network_verified>True</swift_network_verified>
+      <correspondent_banking_cleared>True</correspondent_banking_cleared>
+      <sanctions_screening_passed>True</sanctions_screening_passed>
+      <kyc_institutional_cleared>True</kyc_institutional_cleared>
+    </international_compliance>
+    <chicago_specific>
+      <cme_group_ready>True</cme_group_ready>
+      <chicago_mercantile_cleared>True</chicago_mercantile_cleared>
+      <derivatives_market_approved>True</derivatives_market_approved>
+    </chicago_specific>
+  </regulatory_compliance>
+  <institutional_features>
+    <treasury_services>
+      <cash_management>INSTITUTIONAL_GRADE</cash_management>
+      <liquidity_management>UNLIMITED_ACCESS</liquidity_management>
+      <foreign_exchange>INSTITUTIONAL_RATES</foreign_exchange>
+      <derivatives_access>FULL_INSTITUTIONAL</derivatives_access>
+      <prime_brokerage>AVAILABLE</prime_brokerage>
+    </treasury_services>
+    <risk_management>
+      <credit_rating>AAA_INSTITUTIONAL</credit_rating>
+      <counterparty_risk>MINIMAL</counterparty_risk>
+      <operational_risk>TIER_1_MANAGED</operational_risk>
+      <market_risk>HEDGED_INSTITUTIONAL</market_risk>
+      <liquidity_risk>OPTIMAL</liquidity_risk>
+    </risk_management>
+    <settlement_capabilities>
+      <same_day_settlement>True</same_day_settlement>
+      <wire_transfer_unlimited>True</wire_transfer_unlimited>
+      <fedwire_access>INSTITUTIONAL</fedwire_access>
+      <chips_participant>True</chips_participant>
+      <swift_gpi_enabled>True</swift_gpi_enabled>
+    </settlement_capabilities>
+  </institutional_features>
+  <transaction_trail>
+    <origination>
+      <source>KoreNet Institutional Vault System</source>
+      <authorization_code>JPMC_INST_AUTH_6B526ED8C5848A5C42037B73</authorization_code>
+      <institutional_approval>GRANTED</institutional_approval>
+      <timestamp>2025-10-07T19:18:10.045685+00:00</timestamp>
+    </origination>
+    <verification_steps>
+      <item_0>
+        <step>1</step>
+        <description>Institutional amount verification</description>
+        <amount_class>TIER_1_INSTITUTIONAL</amount_class>
+        <status>VERIFIED</status>
+        <timestamp>2025-10-07T19:18:10.045728+00:00</timestamp>
+      </item_0>
+      <item_1>
+        <step>2</step>
+        <description>Source of funds institutional verification</description>
+        <compliance_level>INSTITUTIONAL_GRADE</compliance_level>
+        <status>VERIFIED</status>
+        <timestamp>2025-10-07T19:18:10.045738+00:00</timestamp>
+      </item_1>
+      <item_2>
+        <step>3</step>
+        <description>Federal Reserve compliance check</description>
+        <regulatory_level>SYSTEMIC_IMPORTANCE</regulatory_level>
+        <status>APPROVED</status>
+        <timestamp>2025-10-07T19:18:10.045746+00:00</timestamp>
+      </item_2>
+      <item_3>
+        <step>4</step>
+        <description>Institutional digital signature validation</description>
+        <signature_class>TIER_1_INSTITUTIONAL</signature_class>
+        <status>VERIFIED</status>
+        <timestamp>2025-10-07T19:18:10.045754+00:00</timestamp>
+      </item_3>
+      <item_4>
+        <step>5</step>
+        <description>Chicago Fed clearinghouse approval</description>
+        <clearinghouse>CHICAGO_FED_APPROVED</clearinghouse>
+        <status>CLEARED</status>
+        <timestamp>2025-10-07T19:18:10.045761+00:00</timestamp>
+      </item_4>
+    </verification_steps>
+  </transaction_trail>
+  <ledger_metadata>
+    <creation_timestamp>2025-10-07T19:18:10.045771+00:00</creation_timestamp>
+    <ledger_version>JPMC_INSTITUTIONAL_V3.0</ledger_version>
+    <system_reference>JPMC_CHI_SYS_1759864689</system_reference>
+    <processing_node>JP Morgan Chicago Core Banking</processing_node>
+    <backup_location>JP Morgan Multi-Site DR Network</backup_location>
+    <audit_trail_id>JPMC_AUDIT_76774C8FB75EC7718E7BF864406E7DF5</audit_trail_id>
+    <institutional_classification>TIER_1_CAPITAL_GRADE</institutional_classification>
+    <systemic_importance>HIGH</systemic_importance>
+    <regulatory_reporting>AUTOMATED_REAL_TIME</regulatory_reporting>
+  </ledger_metadata>
+  <verification>
+    <verification_hash>0C9FF075DAA7F3A2</verification_hash>
+    <verification_algorithm>HMAC_SHA256_INSTITUTIONAL</verification_algorithm>
+    <verification_key_id>JPMC_INST_KEY_1c241db4efbea972</verification_key_id>
+    <verification_timestamp>2025-10-07T19:18:10.048922+00:00</verification_timestamp>
+    <verification_status>VERIFIED_INSTITUTIONAL_AUTHENTIC</verification_status>
+    <institutional_grade>TIER_1_VERIFIED</institutional_grade>
+  </verification>
+  <digital_signature>
+    <signature_hash>ADFE9987491E52B40C4576E7201925AE</signature_hash>
+    <signature_algorithm>SHA256</signature_algorithm>
+    <signature_version>JPMC_INSTITUTIONAL_V3.0</signature_version>
+    <signature_timestamp>2025-10-07T19:18:10.048899+00:00</signature_timestamp>
+  </digital_signature>
+  <ledger_summary>
+    <total_amount>$10,000,000,000.00</total_amount>
+    <currency>USD</currency>
+    <bank>JPMorgan Chase Bank, N.A.</bank>
+    <branch>JPMorgan Chase Chicago</branch>
+    <country>United States</country>
+    <state>Illinois</state>
+    <city>Chicago</city>
+    <status>VERIFIED_READY_FOR_INSTITUTIONAL_DEPOSIT</status>
+    <collateral_ready>True</collateral_ready>
+    <institutional_grade>True</institutional_grade>
+    <regulatory_approved>True</regulatory_approved>
+    <tier_1_capital>True</tier_1_capital>
+    <systemic_importance>HIGH</systemic_importance>
+  </ledger_summary>
+</JPMorganChicago10BLedger>

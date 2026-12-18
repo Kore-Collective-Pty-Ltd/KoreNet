@@ -1,0 +1,25 @@
+global:
+  environment: "production"
+  region: "austriaeast"
+  imageTag: "7.7.7"
+
+ingress:
+  enabled: true
+  className: nginx
+  annotations:
+    nginx.ingress.kubernetes.io/ssl-redirect: "true"
+    nginx.ingress.kubernetes.io/force-ssl-redirect: "true"
+  hostMap:
+    api: "api-austriaeast.korenet.cloud"
+    command: "command-austriaeast.korenet.cloud"
+    treasury: "treasury-austriaeast.korenet.cloud"
+    vault: "vault-austriaeast.korenet.cloud"
+    settlement: "settlement-austriaeast.korenet.cloud"
+    openbanking: "openbanking-austriaeast.korenet.cloud"
+    bond: "bond-austriaeast.korenet.cloud"
+    crypto: "crypto-austriaeast.korenet.cloud"
+    one: "one-austriaeast.korenet.cloud"
+    globalmesh: "globalmesh-austriaeast.korenet.cloud"
+    governance: "governance-austriaeast.korenet.cloud"
+    compliance: "compliance-austriaeast.korenet.cloud"
+    security: "security-austriaeast.korenet.cloud"

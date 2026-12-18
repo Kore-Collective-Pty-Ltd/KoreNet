@@ -1,0 +1,46 @@
+{{- if and (.Values.ledgerApi).enabled (.Values.ledgerIngress).enabled -}}
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: {{ include "fabric-data.fullname" . }}-ledger
+  labels: {{ include "fabric-data.labels" . | nindent 4 }}
+  annotations:
+    nginx.ingress.kubernetes.io/backend-protocol: HTTP
+    nginx.ingress.kubernetes.io/ssl-redirect: "true"
+    nginx.ingress.kubernetes.io/force-ssl-redirect: "true"
+spec:
+  ingressClassName: {{ .Values.ledgerIngress.className }}
+  tls:
+    - secretName: {{ .Values.ledgerIngress.tlsSecretName }}
+      hosts:
+        {{- range .Values.ledgerIngress.hosts }}
+        - {{ . | quote }}
+        {{- end }}
+  rules:
+    {{- range .Values.ledgerIngress.hosts }}
+    - host: {{ . | quote }}
+      http:
+        paths:
+          - path: /api/v1/ledger
+            pathType: Prefix
+            backend:
+              service:
+                name: {{ include "fabric-data.fullname" $ }}
+                port:
+                  name: ledger
+          - path: /api/v1/audit
+            pathType: Prefix
+            backend:
+              service:
+                name: {{ include "fabric-data.fullname" $ }}
+                port:
+                  name: ledger
+          - path: /api/v1/blockchain
+            pathType: Prefix
+            backend:
+              service:
+                name: {{ include "fabric-data.fullname" $ }}
+                port:
+                  name: ledger
+    {{- end }}
+{{- end }}

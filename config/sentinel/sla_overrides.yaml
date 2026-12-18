@@ -1,0 +1,30 @@
+# SLA Overrides Configuration - corrected
+version: "1.0"
+default:
+  tier0_hours: 24
+  tier1_hours: 48
+  tier2_hours: 72
+  tier3_hours: 120
+  tier4_hours: 168
+banks:
+  - bank_name: "Wise"
+    swift_bic: "TRWIGB2L"
+    tier0_hours: 6
+    tier1_hours: 12
+    tier2_hours: 24
+    tier3_hours: 48
+    tier4_hours: 72
+  - bank_name: "JPMorgan"
+    swift_bic_prefix: "CHAS"
+    tier0_hours: 24
+    tier1_hours: 48
+    tier2_hours: 72
+    tier3_hours: 120
+    tier4_hours: 168
+  - swift_bic_prefix: "BNIN"
+    bank_name: "Bank Negara Indonesia (BNI)"
+    tier0_hours: 24
+    tier1_hours: 48
+    tier2_hours: 72
+    tier3_hours: 120
+    tier4_hours: 168

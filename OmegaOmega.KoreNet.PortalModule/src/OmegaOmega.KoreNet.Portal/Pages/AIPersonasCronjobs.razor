@@ -1,0 +1,436 @@
+@page "/ai-personas-cronjobs"
+@using OmegaOmega.KoreNet.Infrastructure.Services.Integration
+@inject IAIPersonasClient AIClient
+@inject ICronjobsClient CronjobsClient
+
+<h1>AI Personas & Cronjobs</h1>
+<p class="subtitle">AI/ML Operations & Scheduled Job Management</p>
+
+<div class="dashboard-grid">
+    <section class="ai-dashboard-panel">
+        <h2>AI Personas Dashboard</h2>
+        @if (_aiDashboard is null)
+        {
+            <p>Loading AI data...</p>
+        }
+        else
+        {
+            <div class="stat-grid">
+                <div class="stat-card">
+                    <span class="stat-value">@_aiDashboard.TotalPersonas</span>
+                    <span class="stat-label">Total Personas</span>
+                </div>
+                <div class="stat-card status-active">
+                    <span class="stat-value">@_aiDashboard.ActivePersonas</span>
+                    <span class="stat-label">Active</span>
+                </div>
+                <div class="stat-card">
+                    <span class="stat-value">@_aiDashboard.AnalysesToday</span>
+                    <span class="stat-label">Analyses Today</span>
+                </div>
+                <div class="stat-card">
+                    <span class="stat-value">@(_aiDashboard.SystemMetrics.AccuracyRate.ToString("P0"))</span>
+                    <span class="stat-label">Accuracy</span>
+                </div>
+            </div>
+        }
+    </section>
+
+    <section class="cronjobs-dashboard-panel">
+        <h2>Cronjobs Dashboard</h2>
+        @if (_cronjobsDashboard is null)
+        {
+            <p>Loading cronjobs data...</p>
+        }
+        else
+        {
+            <div class="stat-grid">
+                <div class="stat-card">
+                    <span class="stat-value">@_cronjobsDashboard.TotalJobs</span>
+                    <span class="stat-label">Total Jobs</span>
+                </div>
+                <div class="stat-card status-active">
+                    <span class="stat-value">@_cronjobsDashboard.ActiveJobs</span>
+                    <span class="stat-label">Enabled</span>
+                </div>
+                <div class="stat-card">
+                    <span class="stat-value">@_cronjobsDashboard.ExecutionsToday</span>
+                    <span class="stat-label">Runs Today</span>
+                </div>
+                <div class="stat-card status-warning">
+                    <span class="stat-value">@_cronjobsDashboard.FailedExecutions</span>
+                    <span class="stat-label">Failed</span>
+                </div>
+            </div>
+        }
+    </section>
+
+    <section class="personas-panel">
+        <h2>AI Personas</h2>
+        @if (_personas is null)
+        {
+            <p>Loading personas...</p>
+        }
+        else
+        {
+            <div class="personas-grid">
+                @foreach (var persona in _personas)
+                {
+                    <div class="persona-card @GetPersonaStatusClass(persona.Status)">
+                        <div class="persona-header">
+                            <span class="persona-icon">@GetPersonaIcon(persona.PersonaType)</span>
+                            <strong>@persona.Name</strong>
+                        </div>
+                        <div class="persona-details">
+                            <div>Type: @persona.PersonaType</div>
+                            <div>Model: @persona.Metrics.ModelVersion</div>
+                            <div>Analyses: @persona.Metrics.TotalPredictions</div>
+                            <div>Accuracy: @persona.Metrics.Accuracy.ToString("P0")</div>
+                            <div>Status: <span class="status-badge @GetPersonaStatusClass(persona.Status)">@persona.Status</span></div>
+                        </div>
+                        <div class="persona-capabilities">
+                            @foreach (var cap in persona.Capabilities.Take(3))
+                            {
+                                <span class="cap-badge">@cap</span>
+                            }
+                        </div>
+                        <div class="persona-actions">
+                            @if (persona.Status == "ACTIVE")
+                            {
+                                <button class="btn btn-sm" @onclick="() => DeactivatePersona(persona.PersonaId)">Deactivate</button>
+                            }
+                            else
+                            {
+                                <button class="btn btn-sm btn-success" @onclick="() => ActivatePersona(persona.PersonaId)">Activate</button>
+                            }
+                            <button class="btn btn-sm btn-primary" @onclick="() => RequestAnalysis(persona.PersonaId)">Analyze</button>
+                        </div>
+                    </div>
+                }
+            </div>
+        }
+    </section>
+
+    <section class="analysis-panel">
+        <h2>Request Analysis</h2>
+        <div class="form-group">
+            <label>Persona</label>
+            <select @bind="_analysisRequest.PersonaId">
+                <option value="">Select Persona</option>
+                @if (_personas is not null)
+                {
+                    @foreach (var persona in _personas.Where(p => p.Status == "ACTIVE"))
+                    {
+                        <option value="@persona.PersonaId">@persona.Name</option>
+                    }
+                }
+            </select>
+        </div>
+        <div class="form-group">
+            <label>Analysis Type</label>
+            <select @bind="_analysisRequest.AnalysisType">
+                <option value="FRAUD_DETECTION">Fraud Detection</option>
+                <option value="RISK_ASSESSMENT">Risk Assessment</option>
+                <option value="ANOMALY_DETECTION">Anomaly Detection</option>
+                <option value="TRANSACTION_ANALYSIS">Transaction Analysis</option>
+                <option value="COMPLIANCE_CHECK">Compliance Check</option>
+            </select>
+        </div>
+        <div class="form-group">
+            <label>Target Entity ID</label>
+            <input type="text" @bind="_analysisRequest.TargetEntityId" placeholder="Entity or Transaction ID" />
+        </div>
+        <button class="btn btn-primary" @onclick="SubmitAnalysis">Submit Analysis</button>
+    </section>
+
+    <section class="fraud-detection-panel">
+        <h2>Quick Fraud Detection</h2>
+        <div class="form-group">
+            <label>Transaction ID</label>
+            <input type="text" @bind="_fraudRequest.TransactionId" placeholder="TXN-XXX" />
+        </div>
+        <div class="form-row">
+            <div class="form-group">
+                <label>Amount</label>
+                <input type="number" @bind="_fraudRequest.Amount" />
+            </div>
+            <div class="form-group">
+                <label>Currency</label>
+                <input type="text" @bind="_fraudRequest.Currency" placeholder="USD" />
+            </div>
+        </div>
+        <button class="btn btn-warning" @onclick="RunFraudDetection">Run Fraud Detection</button>
+        @if (_fraudResult is not null)
+        {
+            <div class="fraud-result @GetFraudResultClass(_fraudResult.RiskLevel)">
+                <div class="fraud-score">Risk Score: @_fraudResult.FraudScore.ToString("F2")</div>
+                <div class="fraud-level">Risk Level: @_fraudResult.RiskLevel</div>
+                <div class="fraud-recommendation">@_fraudResult.Recommendation</div>
+                @if (_fraudResult.Indicators.Count > 0)
+                {
+                    <div class="fraud-flags">
+                        @foreach (var indicator in _fraudResult.Indicators)
+                        {
+                            <span class="flag-badge">@indicator.IndicatorType</span>
+                        }
+                    </div>
+                }
+            </div>
+        }
+    </section>
+
+    <section class="cronjobs-panel">
+        <h2>Scheduled Jobs</h2>
+        @if (_cronjobs is null)
+        {
+            <p>Loading jobs...</p>
+        }
+        else
+        {
+            <table class="data-table">
+                <thead>
+                    <tr>
+                        <th>Job Name</th>
+                        <th>Schedule</th>
+                        <th>Status</th>
+                        <th>Last Run</th>
+                        <th>Next Run</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                @foreach (var job in _cronjobs)
+                {
+                    <tr>
+                        <td>@job.Name</td>
+                        <td class="monospace">@job.CronExpression</td>
+                        <td><span class="badge @GetJobStatusBadge(job.Status)">@job.Status</span></td>
+                        <td>@job.LastExecutedAt?.ToLocalTime().ToString("g")</td>
+                        <td>@job.NextExecutionAt?.ToLocalTime().ToString("g")</td>
+                        <td>
+                            <button class="btn btn-sm" @onclick="() => TriggerJob(job.JobId)">Run Now</button>
+                            @if (job.IsEnabled)
+                            {
+                                <button class="btn btn-sm btn-warning" @onclick="() => DisableJob(job.JobId)">Disable</button>
+                            }
+                            else
+                            {
+                                <button class="btn btn-sm btn-success" @onclick="() => EnableJob(job.JobId)">Enable</button>
+                            }
+                        </td>
+                    </tr>
+                }
+                </tbody>
+            </table>
+        }
+    </section>
+
+    <section class="execution-history-panel">
+        <h2>Recent Executions</h2>
+        @if (_executions is null)
+        {
+            <p>Loading executions...</p>
+        }
+        else
+        {
+            <div class="executions-list">
+                @foreach (var exec in _executions.Take(10))
+                {
+                    <div class="execution-item @GetExecutionStatusClass(exec.Status)">
+                        <div class="exec-header">
+                            <strong>@exec.JobName</strong>
+                            <span class="badge @GetExecutionStatusBadge(exec.Status)">@exec.Status</span>
+                        </div>
+                        <div class="exec-details">
+                            <span>Started: @exec.StartedAt.ToLocalTime().ToString("g")</span>
+                            @if (exec.CompletedAt.HasValue)
+                            {
+                                <span>Duration: @((exec.CompletedAt.Value - exec.StartedAt).TotalSeconds.ToString("F1"))s</span>
+                            }
+                        </div>
+                        @if (!string.IsNullOrEmpty(exec.ErrorOutput))
+                        {
+                            <div class="exec-error">@exec.ErrorOutput</div>
+                        }
+                    </div>
+                }
+            </div>
+        }
+    </section>
+
+    <section class="upcoming-schedule-panel">
+        <h2>Upcoming Schedule (24h)</h2>
+        @if (_upcomingSchedule is null)
+        {
+            <p>Loading schedule...</p>
+        }
+        else
+        {
+            <div class="schedule-list">
+                @foreach (var schedule in _upcomingSchedule)
+                {
+                    <div class="schedule-item">
+                        <span class="schedule-time">@schedule.ScheduledAt.ToLocalTime().ToString("HH:mm")</span>
+                        <span class="schedule-job">@schedule.JobName</span>
+                    </div>
+                }
+            </div>
+        }
+    </section>
+</div>
+
+@if (!string.IsNullOrEmpty(_statusMessage))
+{
+    <div class="status-message @_statusClass">@_statusMessage</div>
+}
+
+@code {
+    private AIPersonasDashboard? _aiDashboard;
+    private CronjobsDashboard? _cronjobsDashboard;
+    private List<AIPersona>? _personas;
+    private List<CronjobDefinition>? _cronjobs;
+    private List<CronjobExecution>? _executions;
+    private List<CronjobSchedule>? _upcomingSchedule;
+    private AIAnalysisRequest _analysisRequest = new() { AnalysisType = "FRAUD_DETECTION" };
+    private FraudDetectionRequest _fraudRequest = new() { Currency = "USD" };
+    private FraudDetectionResult? _fraudResult;
+    private string _statusMessage = string.Empty;
+    private string _statusClass = string.Empty;
+
+    protected override async Task OnInitializedAsync()
+    {
+        await LoadDataAsync();
+    }
+
+    private async Task LoadDataAsync()
+    {
+        var aiTask = AIClient.GetDashboardAsync();
+        var cronjobsTask = CronjobsClient.GetDashboardAsync();
+        var personasTask = AIClient.GetPersonasAsync();
+        var jobsTask = CronjobsClient.GetJobsAsync();
+        var execTask = CronjobsClient.GetExecutionHistoryAsync(new ExecutionHistoryQuery { PageSize = 10 });
+        var scheduleTask = CronjobsClient.GetUpcomingScheduleAsync(24);
+
+        await Task.WhenAll(aiTask, cronjobsTask, personasTask, jobsTask, execTask, scheduleTask);
+
+        _aiDashboard = await aiTask;
+        _cronjobsDashboard = await cronjobsTask;
+        _personas = await personasTask;
+        _cronjobs = await jobsTask;
+        _executions = await execTask;
+        _upcomingSchedule = await scheduleTask;
+    }
+
+    private async Task ActivatePersona(string personaId)
+    {
+        var result = await AIClient.ActivatePersonaAsync(personaId);
+        ShowStatus(result.Success, result.Success ? $"Persona {personaId} activated" : result.ErrorMessage);
+        if (result.Success) await LoadDataAsync();
+    }
+
+    private async Task DeactivatePersona(string personaId)
+    {
+        var result = await AIClient.DeactivatePersonaAsync(personaId);
+        ShowStatus(result.Success, result.Success ? $"Persona {personaId} deactivated" : result.ErrorMessage);
+        if (result.Success) await LoadDataAsync();
+    }
+
+    private async Task RequestAnalysis(string personaId)
+    {
+        _analysisRequest.PersonaId = personaId;
+        await SubmitAnalysis();
+    }
+
+    private async Task SubmitAnalysis()
+    {
+        var result = await AIClient.RequestAnalysisAsync(_analysisRequest);
+        ShowStatus(result.Status != "FAILED", $"Analysis {result.AnalysisId}: {result.Status}");
+    }
+
+    private async Task RunFraudDetection()
+    {
+        _fraudResult = await AIClient.RunFraudDetectionAsync(_fraudRequest);
+        ShowStatus(_fraudResult.Success, _fraudResult.Success ? $"Fraud detection complete: {_fraudResult.RiskLevel}" : _fraudResult.ErrorMessage);
+    }
+
+    private async Task TriggerJob(string jobId)
+    {
+        var result = await CronjobsClient.TriggerJobAsync(jobId);
+        ShowStatus(result.Success, result.Success ? $"Job {jobId} triggered" : result.ErrorMessage);
+        if (result.Success) await LoadDataAsync();
+    }
+
+    private async Task EnableJob(string jobId)
+    {
+        var result = await CronjobsClient.EnableJobAsync(jobId);
+        ShowStatus(result.Success, result.Success ? $"Job {jobId} enabled" : result.ErrorMessage);
+        if (result.Success) await LoadDataAsync();
+    }
+
+    private async Task DisableJob(string jobId)
+    {
+        var result = await CronjobsClient.DisableJobAsync(jobId);
+        ShowStatus(result.Success, result.Success ? $"Job {jobId} disabled" : result.ErrorMessage);
+        if (result.Success) await LoadDataAsync();
+    }
+
+    private void ShowStatus(bool success, string message)
+    {
+        _statusMessage = message;
+        _statusClass = success ? "status-success" : "status-error";
+        StateHasChanged();
+    }
+
+    private static string GetPersonaIcon(string personaType) => personaType.ToUpper() switch
+    {
+        "FRAUD_DETECTOR" => "FD",
+        "RISK_ASSESSOR" => "RA",
+        "ANOMALY_DETECTOR" => "AD",
+        "COMPLIANCE_CHECKER" => "CC",
+        "TRANSACTION_ANALYZER" => "TA",
+        "GENERAL_BENJII" => "GB",
+        "SENTINEL" => "SN",
+        _ => "AI"
+    };
+
+    private static string GetPersonaStatusClass(string status) => status.ToUpper() switch
+    {
+        "ACTIVE" => "status-active",
+        "INACTIVE" => "status-inactive",
+        "TRAINING" => "status-warning",
+        _ => "status-unknown"
+    };
+
+    private static string GetJobStatusBadge(string status) => status.ToUpper() switch
+    {
+        "ACTIVE" or "ENABLED" => "badge-success",
+        "DISABLED" => "badge-default",
+        "RUNNING" => "badge-info",
+        "FAILED" => "badge-danger",
+        _ => "badge-default"
+    };
+
+    private static string GetExecutionStatusClass(string status) => status.ToUpper() switch
+    {
+        "COMPLETED" or "SUCCESS" => "exec-success",
+        "RUNNING" => "exec-running",
+        "FAILED" => "exec-failed",
+        _ => ""
+    };
+
+    private static string GetExecutionStatusBadge(string status) => status.ToUpper() switch
+    {
+        "COMPLETED" or "SUCCESS" => "badge-success",
+        "RUNNING" => "badge-info",
+        "FAILED" => "badge-danger",
+        _ => "badge-default"
+    };
+
+    private static string GetFraudResultClass(string riskLevel) => riskLevel.ToUpper() switch
+    {
+        "HIGH" or "CRITICAL" => "fraud-high",
+        "MEDIUM" => "fraud-medium",
+        "LOW" => "fraud-low",
+        _ => ""
+    };
+}

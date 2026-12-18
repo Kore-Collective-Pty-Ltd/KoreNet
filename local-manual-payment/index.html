@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Manual Payments Hold Card — 10MM</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <header class="banner banner--hold" role="banner">
+    <span class="banner__light" aria-hidden="true"></span>
+    <div class="banner__text">
+      <strong>MANUAL RECORD ONLY · NO MONEY MOVEMENT · PURPLE LIGHT (HOLD)</strong>
+      <span>This is a record display. It does not execute, authorize, or move any funds.</span>
+    </div>
+  </header>
+
+  <main class="card" aria-labelledby="cardTitle">
+    <h1 id="cardTitle" class="card__title">Manual Payments Hold Card <span class="card__label">— 10MM</span></h1>
+    <p class="card__subtitle">"10MM" is a title label only, not an authoritative amount.</p>
+
+    <section class="meta">
+      <span class="chip chip--purple">Status: Purple Light (Hold)</span>
+      <span class="chip">Mode: Manual Record Only</span>
+      <span class="chip">Logging: LICK Logging Reference</span>
+    </section>
+
+    <section class="record" aria-label="Record fields">
+      <h2>Record</h2>
+      <dl class="record__grid" id="recordGrid">
+        <!-- Populated at load from runbook.json; all values are SOURCE REQUIRED placeholders -->
+      </dl>
+      <p class="record__note">
+        Every field above must be populated only from the approved-workflow source
+        record. Fields showing <code>SOURCE REQUIRED</code> have not been provided
+        and must not be fabricated.
+      </p>
+    </section>
+
+    <section class="flow" aria-label="Approved flow">
+      <h2>Approved flow (informational)</h2>
+      <ol class="flow__steps" id="flowSteps"></ol>
+      <p class="record__note">Money movement, if any, happens only in the existing approved financial workflow.</p>
+    </section>
+
+    <section class="boundaries" aria-label="Boundaries">
+      <h2>Boundaries</h2>
+      <ul class="boundaries__list" id="boundaryList"></ul>
+    </section>
+  </main>
+
+  <footer class="foot">
+    <p>Record/display template. Not payment execution, not authorization, not proof of funds. No credential data permitted.</p>
+  </footer>
+
+  <script src="app.js"></script>
+</body>
+</html>

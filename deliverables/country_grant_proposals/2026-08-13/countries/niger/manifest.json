@@ -1,0 +1,59 @@
+{
+  "schema": "korenet.country-grant-proposal-pack/v1",
+  "generatedDate": "2026-08-13",
+  "proposalStatus": "CONDITIONAL PROPOSAL - NO FUNDS COMMITTED OR DISBURSED",
+  "country": "Niger",
+  "iso2": "NE",
+  "iso3": "NER",
+  "region": "Africa",
+  "capital": "Niamey",
+  "centralBank": "BCEAO (Niger)",
+  "currency": "XOF",
+  "configuredFxRate": "605.0",
+  "proposedGrantUsd": "50000000000.00",
+  "calculatedLocalEquivalent": "30250000000000.00",
+  "registryPath": "korenet_infrastructure/sovereign/global_nations_registry.py",
+  "registrySha256": "8fdbba0e4e62cf2efbfbb0eed12bb20d0162ad9efa70875df0f77d12d32c986e",
+  "fundsCommitted": false,
+  "fundsDisbursed": false,
+  "credentialsIssued": false,
+  "bankInstructionCreated": false,
+  "documents": [
+    {
+      "filename": "00_Cover_Letter.pdf",
+      "title": "Sovereign Development Proposal Cover Letter",
+      "sha256": "bff6d2e823a27aca2914b9d9fb743bc796e4f827d58ef8c7001bd837114a8645",
+      "sizeBytes": 3766
+    },
+    {
+      "filename": "01_Executive_Grant_Proposal.pdf",
+      "title": "Executive Grant Proposal",
+      "sha256": "f6bda0cd9ffe5c00e9826c21973ff9957c45f283d9ed74d34b9c7b4c7b12c6c9",
+      "sizeBytes": 4114
+    },
+    {
+      "filename": "02_Country_and_Funding_Profile.pdf",
+      "title": "Country and Funding Profile",
+      "sha256": "bd0844eacd140ed1ec8424df523f85a5d78ce5a8fd6ad38761ec96606b892077",
+      "sizeBytes": 3825
+    },
+    {
+      "filename": "03_Technical_and_Security_Overview.pdf",
+      "title": "Technical and Security Overview",
+      "sha256": "158668ac6ed8c334a882daa9fb26ff79d94b7d3bb19e65307ff354aac9920585",
+      "sizeBytes": 3925
+    },
+    {
+      "filename": "04_Governance_Due_Diligence_and_Controls.pdf",
+      "title": "Governance, Due Diligence and Controls",
+      "sha256": "c683cc744e66b77621936c597434fdb5ddf57977a997c6257148716a3c49fe6e",
+      "sizeBytes": 3811
+    },
+    {
+      "filename": "05_Implementation_and_Onboarding_Plan.pdf",
+      "title": "Implementation and Onboarding Plan",
+      "sha256": "d846d2703a831dce7eec8c5dd9093011e9f895b310c9d972628a93f558912e24",
+      "sizeBytes": 4957
+    }
+  ]
+}

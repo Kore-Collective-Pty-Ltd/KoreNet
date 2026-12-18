@@ -1,0 +1,34 @@
+{
+  "schemaVersion": 1,
+  "tenant": "matilda",
+  "environment": "sandbox",
+  "status": "DRAFT_EVIDENCE_ONLY",
+  "execute": false,
+  "productionAuthorized": false,
+  "requestedAllocation": {
+    "vaultA": {
+      "amount": "10000000000",
+      "currency": "EUR",
+      "fundedBalance": null
+    },
+    "vaultB": {
+      "amount": null,
+      "currency": "EUR",
+      "fundedBalance": null
+    },
+    "tokens": [
+      {
+        "symbol": "M1",
+        "quantity": "10000",
+        "contract": null
+      },
+      {
+        "symbol": null,
+        "quantity": "5000",
+        "basis": "UNRESOLVED_EACH_OR_TOTAL"
+      }
+    ],
+    "tokenDestination": null
+  },
+  "evidence": {}
+}

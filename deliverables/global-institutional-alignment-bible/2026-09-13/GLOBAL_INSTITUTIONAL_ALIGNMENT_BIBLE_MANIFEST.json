@@ -1,0 +1,34 @@
+{
+  "eventType": "global_institutional_alignment_bible.local_build",
+  "correlationId": "4f84126b-ce3a-4099-a542-256468e9bf63",
+  "causationId": "owner-global-institutional-alignment-bible-20260913",
+  "timestampUtc": "2026-09-12T23:35:22.936036+00:00",
+  "status": "COMPLETE DISCUSSION DRAFT / NOT LEGAL ADVICE / NO INSTITUTIONAL MEMBERSHIP OR ENDORSEMENT REPRESENTED",
+  "chapters": 10,
+  "pages": 21,
+  "institutions": [
+    "Basel III / Basel IV framework (Basel Committee on Banking Supervision, hosted by the Bank for International Settlements)",
+    "IMF Articles of Agreement, Article IV and Article VIII/XIV; IMF/World Bank Financial Sector Assessment Program",
+    "World Bank Group Environmental and Social Framework; World Bank Group sanctions/debarment procedures",
+    "FATF 40 Recommendations; FATF/FSRB mutual evaluation methodology",
+    "FSB Key Attributes of Effective Resolution Regimes; FSB G-SIB assessment methodology",
+    "IOSCO Objectives and Principles of Securities Regulation",
+    "IAIS Insurance Core Principles; IAIS Insurance Capital Standard",
+    "OECD Common Reporting Standard; OECD Anti-Bribery Convention; OECD/G20 Base Erosion and Profit Shifting project",
+    "UN Charter Chapter VII; UN Security Council sanctions resolutions",
+    "Summary chapter - see the institution-specific chapters above, and each regional bible's own chapters, for sources"
+  ],
+  "grantProposalCollectionReference": "deliverables/institution_grant_proposals/2026-08-13/collection-manifest.json",
+  "outputs": {
+    "GLOBAL_INSTITUTIONAL_ALIGNMENT_BIBLE.pdf": {
+      "path": "C:\\Code\\korenetnew\\deliverables\\global-institutional-alignment-bible\\2026-09-13\\GLOBAL_INSTITUTIONAL_ALIGNMENT_BIBLE.pdf",
+      "sha256": "479996bfaebe29a252fb8ec77b802710da08efa9ebaf24c74bf276758f639b2e",
+      "bytes": 1098761
+    },
+    "GLOBAL_INSTITUTIONAL_ALIGNMENT_BIBLE.md": {
+      "path": "C:\\Code\\korenetnew\\deliverables\\global-institutional-alignment-bible\\2026-09-13\\GLOBAL_INSTITUTIONAL_ALIGNMENT_BIBLE.md",
+      "sha256": "82fda50940ad7685a16f934a1dd078073036d0d43e9accad303dac479b66336b",
+      "bytes": 19804
+    }
+  }
+}

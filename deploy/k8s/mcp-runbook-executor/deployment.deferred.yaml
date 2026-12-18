@@ -1,0 +1,306 @@
+# -----------------------------------------------------------------------------
+# DEFERRED-MODE overlay for mcp-runbook-executor.
+#
+# Purpose: run the executor on a CURRENT-SOURCE image (which requires the Phase-0
+# governed artifacts) BEFORE Phase-0 is provisioned — serving health + read-only
+# tools + runbooks_listRegistered — while keeping every state-changing path
+# FAIL-CLOSED. This "unpins" the executor rollout from the human-gated Phase-0
+# credential provisioning.
+#
+# How the fail-closed guarantee is preserved:
+#   * RUNBOOK_EXECUTOR_DEFER_PHASE0=true makes the approval nonce store, receipt
+#     signer, and trusted-authority registry load lazily (src/index.ts). The
+#     process boots even if they are absent.
+#   * runbooks_execute still calls verifyApprovalEnvelope(...); a missing artifact
+#     throws -> caught -> APPROVAL_REGISTRY_INVALID -> REJECTED (audited).
+#   * /readyz returns 503 until the nonce store is ready.
+#   * Signed approval artifacts remain mandatory for every execution attempt.
+#
+# IMAGE: MUST be a current-source build that INCLUDES the deferral change
+# (RUNBOOK_EXECUTOR_DEFER_PHASE0 handling in src/index.ts). The pre-built
+# dispatcher tag does NOT include it and will still crash. Replace the value
+# below with the rebuilt tag before applying.
+#
+# TRANSITION TO FULL PHASE-0: once Scripts/Deploy-Phase0RunbookExecutor.ps1
+# -Execute has provisioned the governed artifacts, apply the canonical
+# deployment.yaml (with the CSI governance mount + strict refs). Execution then
+# goes live with no rebuild — the lazy loaders succeed against the synced secrets.
+# -----------------------------------------------------------------------------
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  annotations:
+    korenet.io/approved-replicas: "2"
+    korenet.io/scale-down-requires: "authenticated-human-instruction"
+  name: mcp-runbook-executor
+  namespace: korenet-copilot
+  labels:
+    app.kubernetes.io/name: mcp-runbook-executor
+    app.kubernetes.io/version: "1.0.0"
+    app.kubernetes.io/part-of: korenet-mcp
+    korenet.cloud/phase0: "deferred"
+spec:
+  replicas: 2
+  strategy:
+    type: RollingUpdate
+    rollingUpdate:
+      maxUnavailable: 0
+      maxSurge: 1
+  selector:
+    matchLabels:
+      app: mcp-runbook-executor
+  template:
+    metadata:
+      labels:
+        app: mcp-runbook-executor
+        app.kubernetes.io/name: mcp-runbook-executor
+        # Required for Workload Identity injection
+        azure.workload.identity/use: "true"
+    spec:
+      restartPolicy: Always
+
+      # Runbook dispatches block the event loop for up to 30 minutes
+      # (MAX_RUNBOOK_EXECUTION_MS). On pod deletion the executor drains the
+      # in-flight dispatch before exiting, so the grace window must cover it.
+      terminationGracePeriodSeconds: 1900
+
+      serviceAccountName: mcp-runbook-executor-sa
+
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 1000
+        fsGroup: 1000
+        seccompProfile:
+          type: RuntimeDefault
+
+      containers:
+        - name: mcp-runbook-executor
+          # >>> REPLACE with a current-source image that includes the
+          # RUNBOOK_EXECUTOR_DEFER_PHASE0 deferral change. <<<
+          image: "korenetsacr.azurecr.io/mcp/runbook-executor@sha256:40419e2c758c5d4e31cd64cbc24d81372b452dbd43cc5b20a6583b2902a07610"
+          imagePullPolicy: Always
+
+          ports:
+            - name: health
+              containerPort: 8080
+              protocol: TCP
+
+          envFrom:
+            - configMapRef:
+                name: mcp-common-config
+
+          env:
+            # Unpin Phase-0: defer governed-artifact construction to first use.
+            # Boots read-only; execution stays fail-closed until artifacts exist.
+            - name: RUNBOOK_EXECUTOR_DEFER_PHASE0
+              value: "true"
+            # Keep source aligned with the operator-approved disabled posture.
+            # A previous true value was reintroduced by full manifest applies.
+            - name: KORENET_CHANGE_FREEZE
+              value: "false"
+            - name: RUNBOOK_DISABLE_BOFA_PROLOGIS_H2H_SUBMIT
+              value: "true"
+            # Disabled 2026-08-01 pending security review of commit 587f16f201.
+            - name: RUNBOOK_DISABLE_BOFA_PROLOGIS_EDGE_CONVERGE
+              value: "true"
+            - name: RUNBOOK_DISABLE_STANDARDBANK_EDGE_LETSENCRYPT
+              value: "false"
+            # Present on the live deployment but previously undeclared here, so a
+            # kubectl apply would have removed them. Values copied verbatim from the
+            # running pod; this codifies existing state rather than changing it.
+            #
+            # PNR preflight wiring. If this is unset and PNR_PREFLIGHT_DISABLED is not
+            # the literal "true", runbooks_execute fails CLOSED (AGENTS.md, Slice E) -
+            # so losing it takes the executor offline rather than opening a gate.
+            - name: PNR_PREFLIGHT_URL
+              value: "http://koreops-pnr.korenet.svc.cluster.local.:8080"
+            # Emergency payroll is money movement; keep it closed unless deliberately
+            # re-enabled in a reviewed commit rather than by an apply side effect.
+            - name: RUNBOOK_DISABLE_EMERGENCY_PAYROLL
+              value: "true"
+            - name: RUNBOOK_DISABLE_ONBOARDING_BACKFILL_PURGE_001
+              value: "true"
+            # Governed Phase-0 refs — OPTIONAL here so the pod schedules before
+            # the secrets exist. Once Phase-0 creates them (via CSI sync in the
+            # canonical manifest) they are injected and the lazy loaders succeed.
+            - name: KORENET_TRUSTED_AUTHORITY_REGISTRY_JSON
+              valueFrom:
+                secretKeyRef:
+                  name: korenet-trusted-authorities
+                  key: registry-json
+                  optional: true
+            - name: TEAMS_WEBHOOK_URL
+              valueFrom:
+                secretKeyRef:
+                  name: runbook-executor-teams
+                  key: TEAMS_WEBHOOK_URL
+                  optional: true
+            # Atomic nonce claims prevent approval replay across all replicas.
+            # Plain values (no secret) — safe to keep; the store is only reached
+            # on the execute path, which stays fail-closed until the table exists.
+            - name: KORENET_APPROVAL_NONCE_TABLE_ENDPOINT
+              value: "https://koreconfigsa.table.core.windows.net"
+            - name: KORENET_APPROVAL_NONCE_TABLE_NAME
+              value: "RunbookApprovalNonces"
+            - name: EXECUTOR_SQL_CONNECTION_STRING
+              valueFrom:
+                secretKeyRef:
+                  name: runbook-executor-sql
+                  key: EXECUTOR_SQL_CONNECTION_STRING
+            # Ported Python runbook handlers resolve SQL via Scripts/_sql_env.py
+            # (_CONN_VARS -> KORENET_SQL_CONNECTION_STRING); same CSI-synced secret.
+            - name: KORENET_SQL_CONNECTION_STRING
+              valueFrom:
+                secretKeyRef:
+                  name: runbook-executor-sql
+                  key: EXECUTOR_SQL_CONNECTION_STRING
+            - name: EXECUTOR_SQL_DATABASE
+              value: KoreNetProd
+            # Versioned KV receipt key URI — OPTIONAL here (only used on execute).
+            - name: KORENET_APPROVAL_RECEIPT_KEY_ID
+              valueFrom:
+                configMapKeyRef:
+                  name: runbook-executor-crypto-config
+                  key: approval-receipt-key-id
+                  optional: true
+            - name: PNR_PREFLIGHT_TOKEN
+              valueFrom:
+                secretKeyRef:
+                  name: pnr-ops-auth
+                  # PNR rejects JWT_BEARER with 401; SENTINEL_BEARER is the accepted ops token.
+                  key: SENTINEL_BEARER
+                  optional: true
+            - name: JWT_SECRET
+              valueFrom:
+                secretKeyRef:
+                  name: korenet-api-jwt
+                  key: jwt-secret
+                  optional: true
+            # See canonical deployment.yaml for rationale: Key Vault object
+            # JWT--SecretKey (verified via SHA256 comparison, never by reading the
+            # raw value) already holds the identical value korenet-secrets/jwt-secret
+            # (default namespace) does; sourced from korenet-api-jwt, the same
+            # secret that object already feeds via runbook-executor-governance.
+            - name: KORENET_JWT_SECRET
+              valueFrom:
+                secretKeyRef:
+                  name: korenet-api-jwt
+                  key: jwt-secret
+                  optional: true
+            # See canonical deployment.yaml for rationale: internal cluster-local
+            # kors-golive endpoint, restoring a previously-configured value.
+            - name: GOLIVE_API_URL
+              value: "http://kors-golive.default.svc.cluster.local:8080/api/v1/golive"
+            # See canonical deployment.yaml for rationale: pins the same in-cluster
+            # target loadFnbFourOne7Config() (RB-FNB-4ONE7-R10M-001) already
+            # defaults to in code - no behavior change, execution stays fully
+            # gated regardless.
+            - name: FNB_FOURONE7_API_BASE_URL
+              value: "http://korenet-korenet-api.default.svc.cluster.local:8080"
+            - name: FNB_FOURONE7_ALLOWED_HOSTS
+              value: "korenet-korenet-api.default.svc.cluster.local"
+            - name: KORE_LICK_HMAC_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: kore-lick-hmac
+                  key: KORE_LICK_HMAC_KEY
+                  optional: true
+            # Writable sovereign evidence root (rootfs is read-only). See the
+            # canonical deployment.yaml for rationale — prevents PermissionError
+            # when a runbook persists an evidence pack.
+            - name: KORENET_SOVEREIGN_EVIDENCE_DIR
+              value: "/var/lib/runbook-executor/evidence"
+            - name: RUNBOOK_EVIDENCE_DIR
+              value: "/var/lib/runbook-executor/evidence"
+
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: [ALL]
+
+          resources:
+            requests:
+              cpu: "100m"
+              memory: "128Mi"
+            limits:
+              cpu: "500m"
+              memory: "512Mi"
+
+          livenessProbe:
+            httpGet:
+              path: /healthz
+              port: health
+            initialDelaySeconds: 15
+            periodSeconds: 20
+            failureThreshold: 3
+
+          # In deferred mode /readyz returns 503 until the nonce store is ready
+          # (Phase-0 not yet done), which is correct: the pod is live (serves
+          # read-only tools) but not "ready" to execute. Keep it off the Service
+          # endpoint gating for state-change until Phase-0 completes.
+          readinessProbe:
+            httpGet:
+              path: /healthz
+              port: health
+            initialDelaySeconds: 10
+            periodSeconds: 10
+            failureThreshold: 3
+
+          volumeMounts:
+            - name: tmp
+              mountPath: /tmp
+            - name: sovereign-evidence
+              mountPath: /var/lib/runbook-executor/evidence
+            - name: runbook-executor-sql-kv
+              mountPath: /mnt/runbook-executor-sql
+              readOnly: true
+            # NOTE: the canonical CSI governance mount is intentionally OMITTED
+            # here — a CSI mount crashes the pod if any referenced KV object is
+            # missing, which is exactly the pre-Phase-0 state. Full secret sync is
+            # restored by applying the canonical deployment.yaml after Phase-0.
+
+      volumes:
+        - name: tmp
+          emptyDir: {}
+        - name: sovereign-evidence
+          persistentVolumeClaim:
+            claimName: runbook-executor-evidence
+        - name: runbook-executor-sql-kv
+          csi:
+            driver: secrets-store.csi.k8s.io
+            readOnly: true
+            volumeAttributes:
+              secretProviderClass: runbook-executor-sql
+
+      topologySpreadConstraints:
+        - maxSkew: 1
+          topologyKey: kubernetes.io/hostname
+          whenUnsatisfiable: DoNotSchedule
+          labelSelector:
+            matchLabels:
+              app: mcp-runbook-executor
+
+      affinity:
+        podAntiAffinity:
+          preferredDuringSchedulingIgnoredDuringExecution:
+            - weight: 100
+              podAffinityTerm:
+                topologyKey: kubernetes.io/hostname
+                labelSelector:
+                  matchLabels:
+                    app: mcp-runbook-executor
+
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: mcp-runbook-executor-pdb
+  namespace: korenet-copilot
+  annotations:
+    korenet.io/scale-down-requires: "authenticated-human-instruction"
+spec:
+  minAvailable: 1
+  selector:
+    matchLabels:
+      app: mcp-runbook-executor

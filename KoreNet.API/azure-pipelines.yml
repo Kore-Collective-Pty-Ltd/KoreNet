@@ -1,0 +1,121 @@
+# Azure DevOps Pipeline for KoreNet.API deployment to WebhooksAPI App Service
+trigger:
+  branches:
+    include:
+    - main
+    - develop
+  paths:
+    include:
+    - KoreNet.API/*
+
+variables:
+  buildConfiguration: 'Release'
+  azureSubscription: 'KoreNet-Production'
+  appServiceName: 'WebhooksAPI'
+  resourceGroupName: 'korenet'
+
+stages:
+- stage: Build
+  displayName: 'Build KoreNet.API'
+  jobs:
+  - job: Build
+    displayName: 'Build and Test'
+    pool:
+      vmImage: 'ubuntu-latest'
+    
+    steps:
+    - task: UseDotNet@2
+      displayName: 'Use .NET 9.0'
+      inputs:
+        packageType: 'sdk'
+        version: '9.0.x'
+    
+    - task: DotNetCoreCLI@2
+      displayName: 'Restore packages'
+      inputs:
+        command: 'restore'
+        projects: 'KoreNet.API/KoreNet.API.csproj'
+    
+    - task: DotNetCoreCLI@2
+      displayName: 'Build application'
+      inputs:
+        command: 'build'
+        projects: 'KoreNet.API/KoreNet.API.csproj'
+        arguments: '--configuration $(buildConfiguration) --no-restore'
+    
+    - task: DotNetCoreCLI@2
+      displayName: 'Publish application'
+      inputs:
+        command: 'publish'
+        projects: 'KoreNet.API/KoreNet.API.csproj'
+        arguments: '--configuration $(buildConfiguration) --output $(Build.ArtifactStagingDirectory)/KoreNet.API --no-build'
+        publishWebProjects: false
+        zipAfterPublish: true
+    
+    - task: PublishBuildArtifacts@1
+      displayName: 'Publish artifacts'
+      inputs:
+        PathtoPublish: '$(Build.ArtifactStagingDirectory)'
+        ArtifactName: 'drop'
+
+- stage: Deploy
+  displayName: 'Deploy to Azure App Service'
+  dependsOn: Build
+  condition: succeeded()
+  jobs:
+  - deployment: Deploy
+    displayName: 'Deploy KoreNet.API'
+    environment: 'Production'
+    pool:
+      vmImage: 'ubuntu-latest'
+    strategy:
+      runOnce:
+        deploy:
+          steps:
+          - task: AzureWebApp@1
+            displayName: 'Deploy to WebhooksAPI App Service'
+            inputs:
+              azureSubscription: '$(azureSubscription)'
+              appType: 'webApp'
+              appName: '$(appServiceName)'
+              resourceGroupName: '$(resourceGroupName)'
+              package: '$(Pipeline.Workspace)/drop/KoreNet.API.zip'
+              deploymentMethod: 'auto'
+              
+          - task: AzureAppServiceSettings@1
+            displayName: 'Configure App Settings'
+            inputs:
+              azureSubscription: '$(azureSubscription)'
+              appName: '$(appServiceName)'
+              resourceGroupName: '$(resourceGroupName)'
+              appSettings: |
+                [
+                  {
+                    "name": "ASPNETCORE_ENVIRONMENT",
+                    "value": "Production"
+                  },
+                  {
+                    "name": "JWT__SecretKey",
+                    "value": "$(JWT_SECRET_KEY)"
+                  },
+                  {
+                    "name": "JWT__Issuer",
+                    "value": "korenet.cloud"
+                  },
+                  {
+                    "name": "JWT__Audience",
+                    "value": "api.korenet.cloud"
+                  },
+                  {
+                    "name": "ConnectionStrings__FabricDb",
+                    "value": "$(FABRIC_DB_CONNECTION_STRING)"
+                  },
+                  {
+                    "name": "PayLockX__BaseUrl",
+                    "value": "$(PAYLOCKX_BASE_URL)"
+                  },
+                  {
+                    "name": "PayLockX__ApiKey",
+                    "value": "$(PAYLOCKX_API_KEY)"
+                  }
+                ]

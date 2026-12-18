@@ -1,0 +1,65 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "KoreNet Omega 10 POM — Event Grid event schemas",
+  "description": "CloudEvents 1.0 schemas for POM events fanned out to Azure Event Grid (via Eventstream from `sentinel-events`) for downstream consumers (Sentinel, The Scribe, fleet analytics). Data fields are derived from the POM report and the pom.report.generated bus event.",
+  "eventGridTopic": "korenet-omega10-events",
+  "cloudEventsVersion": "1.0",
+  "events": [
+    {
+      "type": "korenet.pom.report.generated",
+      "description": "Emitted whenever POM produces a planetary report.",
+      "schema": {
+        "type": "object",
+        "required": ["id", "source", "type", "time", "specversion", "data"],
+        "properties": {
+          "id": { "type": "string" },
+          "source": { "type": "string", "const": "omega10-planetary-observability" },
+          "type": { "type": "string", "const": "korenet.pom.report.generated" },
+          "time": { "type": "string", "format": "date-time" },
+          "specversion": { "type": "string", "const": "1.0" },
+          "data": {
+            "type": "object",
+            "required": ["correlationId", "overallStatus"],
+            "properties": {
+              "correlationId": { "type": "string", "format": "uuid" },
+              "overallStatus": { "type": "string", "enum": ["healthy", "degraded", "critical"] },
+              "overallHealth": { "type": "number" },
+              "regionCount": { "type": "integer" },
+              "serviceCount": { "type": "integer" },
+              "incidents": { "type": "integer" },
+              "anomalies": { "type": "integer" },
+              "proposals": { "type": "integer" }
+            }
+          }
+        }
+      }
+    },
+    {
+      "type": "korenet.pom.planetary.degraded",
+      "description": "Emitted when the overall planetary status is degraded or critical (overallStatus != healthy).",
+      "schema": {
+        "type": "object",
+        "required": ["id", "source", "type", "time", "specversion", "data"],
+        "properties": {
+          "id": { "type": "string" },
+          "source": { "type": "string", "const": "omega10-planetary-observability" },
+          "type": { "type": "string", "const": "korenet.pom.planetary.degraded" },
+          "time": { "type": "string", "format": "date-time" },
+          "specversion": { "type": "string", "const": "1.0" },
+          "data": {
+            "type": "object",
+            "required": ["correlationId", "overallStatus", "overallHealth"],
+            "properties": {
+              "correlationId": { "type": "string", "format": "uuid" },
+              "overallStatus": { "type": "string", "enum": ["degraded", "critical"] },
+              "overallHealth": { "type": "number" },
+              "incidents": { "type": "integer" },
+              "anomalies": { "type": "integer" },
+              "proposals": { "type": "integer" }
+            }
+          }
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,448 @@
+{
+  "receiptId": "RCPT-KRN-2026-VS20260723221525",
+  "kind": "verification-suite",
+  "correlationId": "f19e06c4-26fa-4335-96e5-42b5ace1c49f",
+  "startedUtc": "2026-07-23T20:14:07.4496157Z",
+  "finishedUtc": "2026-07-23T20:15:25.7961850Z",
+  "readOnly": true,
+  "ingressIP": "172.191.98.135",
+  "clusterReachable": true,
+  "query": "independent engineer production readiness verification 2026-07-23",
+  "counts": [
+    {
+      "FAIL": 1
+    },
+    {
+      "NOTROUTE": 6
+    },
+    {
+      "PASS": 17
+    },
+    {
+      "UNKNOWN": 1
+    }
+  ],
+  "results": [
+    {
+      "priority": 1,
+      "domain": "KCM1",
+      "key": "kcm1-health",
+      "tool": "KCM1 Health",
+      "status": "PASS",
+      "evidence": {
+        "host": "kcm1.korenet.cloud",
+        "httpCode": 200,
+        "ingress": "default/korenet-kcm1",
+        "timeMs": 40.0,
+        "note": "KCM1 launch/financial platform",
+        "path": "/health"
+      },
+      "correlationId": "f19e06c4-26fa-4335-96e5-42b5ace1c49f",
+      "atUtc": "2026-07-23T20:14:13.5676811Z"
+    },
+    {
+      "priority": 1,
+      "domain": "Payroll",
+      "key": "payroll-readiness",
+      "tool": "Payroll Readiness",
+      "status": "PASS",
+      "evidence": {
+        "host": "crm.korenet.cloud",
+        "httpCode": 200,
+        "ingress": "default/crm-portal",
+        "timeMs": 41.0,
+        "note": "payroll readiness surface",
+        "path": "/health"
+      },
+      "correlationId": "f19e06c4-26fa-4335-96e5-42b5ace1c49f",
+      "atUtc": "2026-07-23T20:14:13.6855415Z"
+    },
+    {
+      "priority": 1,
+      "domain": "Payroll",
+      "key": "employee-record-checker",
+      "tool": "Employee Record Checker",
+      "status": "PASS",
+      "evidence": {
+        "host": "crm.korenet.cloud",
+        "httpCode": 200,
+        "ingress": "default/crm-portal",
+        "timeMs": 44.0,
+        "note": "employee record store reachability (counts require auth)",
+        "path": "/health"
+      },
+      "correlationId": "f19e06c4-26fa-4335-96e5-42b5ace1c49f",
+      "atUtc": "2026-07-23T20:14:13.7572949Z"
+    },
+    {
+      "priority": 1,
+      "domain": "Payroll",
+      "key": "benefits-link-checker",
+      "tool": "Benefits Link Checker",
+      "status": "PASS",
+      "evidence": {
+        "host": "crm.korenet.cloud",
+        "httpCode": 200,
+        "ingress": "default/crm-portal",
+        "timeMs": 47.0,
+        "note": "benefits links surface",
+        "path": "/health"
+      },
+      "correlationId": "f19e06c4-26fa-4335-96e5-42b5ace1c49f",
+      "atUtc": "2026-07-23T20:14:13.8350589Z"
+    },
+    {
+      "priority": 2,
+      "domain": "Search",
+      "key": "search-bar-visibility",
+      "tool": "Search Bar Visibility",
+      "status": "NOTROUTE",
+      "evidence": {
+        "host": "search.korenet.cloud",
+        "httpCode": 404,
+        "ingress": "default/search-events",
+        "timeMs": 42.0,
+        "note": "search bar UI surface (entry of the flow)",
+        "path": "/health"
+      },
+      "correlationId": "f19e06c4-26fa-4335-96e5-42b5ace1c49f",
+      "atUtc": "2026-07-23T20:14:14.0818855Z"
+    },
+    {
+      "priority": 2,
+      "domain": "Search",
+      "key": "global-search-verify",
+      "tool": "Global Search Verification",
+      "status": "NOTROUTE",
+      "evidence": {
+        "host": "search.korenet.cloud",
+        "httpCode": 404,
+        "ingress": "default/search-events",
+        "timeMs": 43.0,
+        "note": "global search API reachability",
+        "path": "/api/search/health"
+      },
+      "correlationId": "f19e06c4-26fa-4335-96e5-42b5ace1c49f",
+      "atUtc": "2026-07-23T20:14:14.3000247Z"
+    },
+    {
+      "priority": 2,
+      "domain": "Search",
+      "key": "search-index-health",
+      "tool": "Search Index Health",
+      "status": "NOTROUTE",
+      "evidence": {
+        "host": "search.korenet.cloud",
+        "httpCode": 404,
+        "ingress": "default/search-events",
+        "timeMs": 45.0,
+        "note": "search index backend",
+        "path": "/health"
+      },
+      "correlationId": "f19e06c4-26fa-4335-96e5-42b5ace1c49f",
+      "atUtc": "2026-07-23T20:14:14.5150684Z"
+    },
+    {
+      "priority": 2,
+      "domain": "Search",
+      "key": "search-result-validator",
+      "tool": "Search Result Validator",
+      "status": "NOTROUTE",
+      "evidence": {
+        "httpCode": 404,
+        "host": "search.korenet.cloud",
+        "query": "independent engineer production readiness verification 2026-07-23",
+        "timeMs": 41.0,
+        "path": "/api/search?q=independent%20engineer%20production%20readiness%20verification%202026-07-23"
+      },
+      "correlationId": "f19e06c4-26fa-4335-96e5-42b5ace1c49f",
+      "atUtc": "2026-07-23T20:14:14.6735563Z"
+    },
+    {
+      "priority": 2,
+      "domain": "Search",
+      "key": "query-audit-logger",
+      "tool": "Query Audit Logger",
+      "status": "FAIL",
+      "evidence": {
+        "host": "koreaudit.korenet.cloud",
+        "httpCode": 504,
+        "ingress": "korenet/korenet-akskoreneet-koreaudit",
+        "timeMs": 5060.0,
+        "note": "audit sink reachability (queries should be receipted here)",
+        "path": "/health"
+      },
+      "correlationId": "f19e06c4-26fa-4335-96e5-42b5ace1c49f",
+      "atUtc": "2026-07-23T20:14:24.8703898Z"
+    },
+    {
+      "priority": 2,
+      "domain": "Search",
+      "key": "correlation-id-tracker",
+      "tool": "Correlation ID Tracker",
+      "status": "PASS",
+      "evidence": {
+        "minted": true,
+        "correlationId": "f19e06c4-26fa-4335-96e5-42b5ace1c49f",
+        "propagatedToResults": true
+      },
+      "correlationId": "f19e06c4-26fa-4335-96e5-42b5ace1c49f",
+      "atUtc": "2026-07-23T20:14:24.8776105Z"
+    },
+    {
+      "priority": 3,
+      "domain": "Banking",
+      "key": "banking-site-validator",
+      "tool": "Banking Site Validator",
+      "status": "PASS",
+      "evidence": {
+        "host": "bank.korenet.cloud",
+        "httpCode": 200,
+        "ingress": "korenet/bank-dashboard",
+        "timeMs": 40.0,
+        "note": "banking site availability",
+        "path": "/health"
+      },
+      "correlationId": "f19e06c4-26fa-4335-96e5-42b5ace1c49f",
+      "atUtc": "2026-07-23T20:14:24.9585639Z"
+    },
+    {
+      "priority": 4,
+      "domain": "Fabric",
+      "key": "fabric-integration",
+      "tool": "Frontend/Backend Fabric Integration",
+      "status": "PASS",
+      "evidence": {
+        "host": "mcp-fabric-proxy.korenet.cloud",
+        "httpCode": 200,
+        "ingress": "korenet-copilot/mcp-fabric-proxy",
+        "timeMs": 40.0,
+        "note": "FE/BE fabric integration bridge",
+        "path": "/health"
+      },
+      "correlationId": "f19e06c4-26fa-4335-96e5-42b5ace1c49f",
+      "atUtc": "2026-07-23T20:14:25.0394924Z"
+    },
+    {
+      "priority": 4,
+      "domain": "Fabric",
+      "key": "dashboard-validator",
+      "tool": "Dashboard Validator",
+      "status": "PASS",
+      "evidence": {
+        "host": "command-dashboard.korenet.cloud",
+        "httpCode": 200,
+        "ingress": "korenet/command-dashboard",
+        "timeMs": 82.0,
+        "note": "dashboard surface",
+        "path": "/health"
+      },
+      "correlationId": "f19e06c4-26fa-4335-96e5-42b5ace1c49f",
+      "atUtc": "2026-07-23T20:14:25.1588751Z"
+    },
+    {
+      "priority": 4,
+      "domain": "Fabric",
+      "key": "pipeline-health",
+      "tool": "Pipeline Health",
+      "status": "PASS",
+      "evidence": {
+        "host": "mcp-fabric-proxy.korenet.cloud",
+        "httpCode": 200,
+        "ingress": "korenet-copilot/mcp-fabric-proxy",
+        "timeMs": 36.0,
+        "note": "data pipeline health",
+        "path": "/health"
+      },
+      "correlationId": "f19e06c4-26fa-4335-96e5-42b5ace1c49f",
+      "atUtc": "2026-07-23T20:14:25.2243956Z"
+    },
+    {
+      "priority": 4,
+      "domain": "Fabric",
+      "key": "fabric-workspace-health",
+      "tool": "Fabric Workspace Health",
+      "status": "PASS",
+      "evidence": {
+        "host": "mcp-fabric-proxy.korenet.cloud",
+        "httpCode": 200,
+        "ingress": "korenet-copilot/mcp-fabric-proxy",
+        "timeMs": 33.0,
+        "note": "Fabric proxy/workspace health",
+        "path": "/health"
+      },
+      "correlationId": "f19e06c4-26fa-4335-96e5-42b5ace1c49f",
+      "atUtc": "2026-07-23T20:14:25.2808948Z"
+    },
+    {
+      "priority": 5,
+      "domain": "Treasury",
+      "key": "treasury-file-count",
+      "tool": "Treasury File Count",
+      "status": "PASS",
+      "evidence": {
+        "host": "treasury.korenet.cloud",
+        "httpCode": 200,
+        "ingress": "korenet-umbrella/korenet-akskoreneet-treasury",
+        "timeMs": 99.0,
+        "note": "treasury surface reachable (authoritative file count requires auth API)",
+        "path": "/health"
+      },
+      "correlationId": "f19e06c4-26fa-4335-96e5-42b5ace1c49f",
+      "atUtc": "2026-07-23T20:14:25.4125934Z"
+    },
+    {
+      "priority": 5,
+      "domain": "Treasury",
+      "key": "treasury-migration",
+      "tool": "Treasury Migration Tracker",
+      "status": "UNKNOWN",
+      "evidence": {
+        "ready": 0,
+        "want": 0,
+        "note": "scaled to 0 (idle/complete)",
+        "deployment": "default/migration-runner"
+      },
+      "correlationId": "f19e06c4-26fa-4335-96e5-42b5ace1c49f",
+      "atUtc": "2026-07-23T20:14:27.3395317Z"
+    },
+    {
+      "priority": 6,
+      "domain": "NCD",
+      "key": "ncd-instrument-validator",
+      "tool": "NCD Instrument Validator",
+      "status": "PASS",
+      "evidence": {
+        "host": "ncd.korenet.cloud",
+        "httpCode": 200,
+        "ingress": "default/ncd-portal",
+        "timeMs": 38.0,
+        "note": "NCD issuance surface",
+        "path": "/health"
+      },
+      "correlationId": "f19e06c4-26fa-4335-96e5-42b5ace1c49f",
+      "atUtc": "2026-07-23T20:14:27.4450940Z"
+    },
+    {
+      "priority": 6,
+      "domain": "NCD",
+      "key": "chain-continuity",
+      "tool": "Chain Continuity Tool",
+      "status": "PASS",
+      "evidence": {
+        "host": "genesisblock07.korenet.cloud",
+        "httpCode": 200,
+        "ingress": "korenet-umbrella/korenet-akskoreneet-genesisblock07",
+        "timeMs": 70.0,
+        "note": "ledger/genesis chain continuity surface",
+        "path": "/health"
+      },
+      "correlationId": "f19e06c4-26fa-4335-96e5-42b5ace1c49f",
+      "atUtc": "2026-07-23T20:14:27.5477454Z"
+    },
+    {
+      "priority": 7,
+      "domain": "Compliance",
+      "key": "role-verification",
+      "tool": "Role Verification",
+      "status": "PASS",
+      "evidence": {
+        "host": "auth.korenet.cloud",
+        "httpCode": 200,
+        "ingress": "korenet/korenet-akskoreneet-auth",
+        "timeMs": 83.0,
+        "note": "identity/role surface",
+        "path": "/health"
+      },
+      "correlationId": "f19e06c4-26fa-4335-96e5-42b5ace1c49f",
+      "atUtc": "2026-07-23T20:14:27.6622289Z"
+    },
+    {
+      "priority": 7,
+      "domain": "Compliance",
+      "key": "kyc-aml-status",
+      "tool": "KYC/AML Status",
+      "status": "NOTROUTE",
+      "evidence": {
+        "host": "compliance.korenet.cloud",
+        "httpCode": 404,
+        "ingress": "korenet/korenet-akskoreneet-compliance",
+        "timeMs": 88.0,
+        "note": "KYC/AML surface",
+        "path": "/health"
+      },
+      "correlationId": "f19e06c4-26fa-4335-96e5-42b5ace1c49f",
+      "atUtc": "2026-07-23T20:14:27.9092697Z"
+    },
+    {
+      "priority": 7,
+      "domain": "Compliance",
+      "key": "privacy-checker",
+      "tool": "Privacy Checker",
+      "status": "NOTROUTE",
+      "evidence": {
+        "host": "compliance.korenet.cloud",
+        "httpCode": 404,
+        "ingress": "korenet/korenet-akskoreneet-compliance",
+        "timeMs": 121.0,
+        "note": "privacy/GDPR surface",
+        "path": "/health"
+      },
+      "correlationId": "f19e06c4-26fa-4335-96e5-42b5ace1c49f",
+      "atUtc": "2026-07-23T20:14:28.4621538Z"
+    },
+    {
+      "priority": 8,
+      "domain": "Agents",
+      "key": "agent-status-monitor",
+      "tool": "Agent Status Monitor",
+      "status": "PASS",
+      "evidence": {
+        "mcpPods": 157,
+        "fullyReady": 157,
+        "running": 157
+      },
+      "correlationId": "f19e06c4-26fa-4335-96e5-42b5ace1c49f",
+      "atUtc": "2026-07-23T20:14:56.9376853Z"
+    },
+    {
+      "priority": 8,
+      "domain": "Agents",
+      "key": "agent-evidence-collector",
+      "tool": "Agent Evidence Collector",
+      "status": "PASS",
+      "evidence": {
+        "notReady": 0,
+        "notReadyList": null,
+        "totalAgents": 157
+      },
+      "correlationId": "f19e06c4-26fa-4335-96e5-42b5ace1c49f",
+      "atUtc": "2026-07-23T20:15:25.7256441Z"
+    },
+    {
+      "priority": 8,
+      "domain": "Agents",
+      "key": "agent-verification-reporter",
+      "tool": "Agent Verification Reporter",
+      "status": "PASS",
+      "evidence": {
+        "agentToolsSummarised": 2,
+        "failing": 0,
+        "basis": "derived from agent-status-monitor + agent-evidence-collector evidence"
+      },
+      "correlationId": "f19e06c4-26fa-4335-96e5-42b5ace1c49f",
+      "atUtc": "2026-07-23T20:15:25.7612971Z"
+    }
+  ],
+  "missingTools": [],
+  "operatingRules": [
+    "discovery-before-request",
+    "use-existing-capability-first",
+    "evidence-before-representation",
+    "continue-from-existing-chain",
+    "preserve-continuity",
+    "avoid-duplication",
+    "no-new-runbooks",
+    "no-duplicate-orchestrators"
+  ]
+}

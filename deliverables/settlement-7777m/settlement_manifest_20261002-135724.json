@@ -1,0 +1,166 @@
+{
+  "generated_at": "20261002-135724",
+  "model": "pull",
+  "legs": [
+    {
+      "pack": "ZAR",
+      "amount": "7,777,777.77",
+      "currency": "ZAR",
+      "beneficiary": "Bryan Wayne Maiden",
+      "beneficiary_account": "10277185279",
+      "beneficiary_bank": "Standard Bank of South Africa Limited",
+      "bank_short": "Standard Bank of South Africa",
+      "bank_stamp": "STANDARD BANK OF SOUTH AFRICA LTD - AUTHORIZED",
+      "bank_connector": "STDBANK-SA-ZA",
+      "bic": "SBZAZAJJ",
+      "bank_node": "standardbank-agent-node (agent-standardbank)",
+      "escrow_address": "0xa4c41bc0ba4146f0b7c7565cbe6c66b9a74ae203",
+      "escrow_id": "ESC-202610020924160517",
+      "uetr_internal": "UETR-202610020924160518",
+      "uetr": "1819cd40-a549-476f-80c3-d62dbfe42683",
+      "payment_id": "USETTLE-UETR-202610020924160518",
+      "settlement_id": "943b7e4d-1158-4b85-9b43-e965b66de064",
+      "anchor_hash": "korechain-5a27f24557d89d2c",
+      "settlement_txid": "STX-MAIDEN-B",
+      "release_id": "REL-MAIDEN",
+      "kore_id": "MAIDEN-BRYAN",
+      "statement_ref": "STMT-SBSA-UETR-202610020924160518-V3",
+      "statement_captured_at": "2026-10-02T10:43:01Z",
+      "statement_payload_hash": "8f089c028ba48c05d631b33f9ad8eb34e47fb7ca87d73e5ba469a071624094cd",
+      "statement_narrative": "KoreNet universal settlement sync UETR-202610020924160518 - CORRECTED amount 7777777.77 - escrow 0xa4c41bc0ba4146f0b7c7565cbe6c66b9a74ae203 - beneficiary Bryan Wayne Maiden",
+      "inward_confirmation": {
+        "source": "MT910",
+        "bank_reference": "STMT-SBSA-UETR-202610020924160518-V3",
+        "ack_status": "CREDITED",
+        "captured_at": "2026-10-02T13:43:10Z"
+      },
+      "gl_posted_at": "2026-10-02T13:46:58.874Z",
+      "fabric_insert_id": "FAB-454425ed290f498abbae69ac2ba9",
+      "docs": {
+        "pop": {
+          "documentId": "POP-DA8108E0",
+          "sealId": "SEAL-20261002135536-3FC64CCE",
+          "sealHash": "c0d0e4537e101705ca6980b1d879d1f0fb9c2e93a48782cf7ce39d0025e777fd",
+          "issuedAt": "2026-10-02T13:55:36Z"
+        },
+        "mt910": {
+          "documentId": "MT910-AAFE70FE",
+          "sealId": "SEAL-20261002135536-8FBCFAEA",
+          "sealHash": "bc634697bbb164dd01cfc833415eed6ad7a80b8ecb4d6e40106b988f846724fb",
+          "issuedAt": "2026-10-02T13:55:36Z"
+        },
+        "mt950": {
+          "documentId": "MT950-91814FCA",
+          "sealId": "SEAL-20261002135536-1CEFD410",
+          "sealHash": "5d3ed5cda4e2984823f9e75481cfdfa9732475f67eab35e8ca7ba91826a4f37e",
+          "issuedAt": "2026-10-02T13:55:36Z",
+          "fin": ":20:MT950-1819CD40-RECEIVER\n:25:10277185279\n:28C:00001/001\n:60F:CZAR0,00\n:61:20261002C7777777,77NTRFNONREF//STMT-SBSA-UETR-202610020924160518-V3\n:62F:CZAR7777777,77"
+        },
+        "settlement_confirmation": {
+          "documentId": "SC-8A2BD675",
+          "sealId": "SEAL-20261002135537-BAF70C2B",
+          "sealHash": "0700e2dc1c73b0f0767aff9603445ed00e150b5a666c30b0bb33c7ad6c2ae2bf",
+          "issuedAt": "2026-10-02T13:55:37Z"
+        },
+        "statement_extract": {
+          "documentId": "STX-480654EB",
+          "sealId": "SEAL-20261002135537-DF8632FE",
+          "sealHash": "0e2917f730bce7163df2072131075bf0f0cbd373119a100a7f57a0a0e3ad7b49",
+          "issuedAt": "2026-10-02T13:55:37Z"
+        }
+      },
+      "processed_at": "2026-10-02T09:24:28Z",
+      "source_vault": "OMEGA777-NOSTRO-SBZAZAJJ-ZAR",
+      "source_balance_after": "R207,972,172.23",
+      "certificate_hash": "75A483CF4ABF1111AD9E0627A0F60876",
+      "compliance_cert": "COMP-MAIDEN-B",
+      "verification_hash": "A06BD1479303F214C746094FD6B7283344F2A1589D2008A6C309BADF41D13667",
+      "primary_pid": "PID-MAIDEN-B",
+      "secondary_pid": "SPID-MAIDEN-BRYAN",
+      "gpi_credit_basis": "bank_statement",
+      "gpi_confirmed_at": "2026-10-02T10:43:02Z",
+      "pop_pdf": "deliverables/settlement-7777m\\POP_ZAR_1819cd40-a549-476f-80c3-d62dbfe42683.pdf",
+      "pack_pdf": "deliverables/settlement-7777m\\COMPLETE_EVIDENCE_PACK_ZAR_1819cd40-a549-476f-80c3-d62dbfe42683.pdf"
+    },
+    {
+      "pack": "USD",
+      "amount": "7,777,777.77",
+      "currency": "USD",
+      "beneficiary": "Lara",
+      "beneficiary_account": "825097931",
+      "beneficiary_bank": "JPMorgan Chase Bank, N.A.",
+      "bank_short": "JPMorgan Chase Bank, N.A.",
+      "bank_stamp": "JPMORGAN CHASE BANK N.A. - AUTHORIZED",
+      "bank_connector": "JPM-US-NY",
+      "bic": "CHASUS33",
+      "bank_node": "jpmorgan-agent-node (agent-jpmorgan)",
+      "escrow_address": "0x938d098a396c0b5ee4dcebfc96bc3e254a9bead4",
+      "escrow_id": "ESC-202610020924547462",
+      "uetr_internal": "UETR-202610020924547462",
+      "uetr": "f3787b54-0ac9-4c2c-957f-fe44281d1729",
+      "payment_id": "USETTLE-UETR-202610020924547462",
+      "settlement_id": "6b0e66d1-8c7a-4969-a875-9e09eb511c92",
+      "anchor_hash": "korechain-770d7847e488d62c",
+      "settlement_txid": "STX-LARA-BEN",
+      "release_id": "REL-LARA-B",
+      "kore_id": "LARA-BENEFICIARY",
+      "statement_ref": "STMT-JPM-UETR-202610020924547462-V3",
+      "statement_captured_at": "2026-10-02T10:44:06Z",
+      "statement_payload_hash": "caabfd73eb844f916dfab5b2bffc761e4ac4403ca8174bdc49a9cf239132d1a5",
+      "statement_narrative": "KoreNet universal settlement sync UETR-202610020924547462 - CORRECTED amount 7777777.77 - escrow 0x938d098a396c0b5ee4dcebfc96bc3e254a9bead4 - beneficiary Lara",
+      "inward_confirmation": {
+        "source": "MT910",
+        "bank_reference": "STMT-JPM-UETR-202610020924547462-V3",
+        "ack_status": "CREDITED",
+        "captured_at": "2026-10-02T13:43:12Z"
+      },
+      "gl_posted_at": "2026-10-02T13:46:58.982Z",
+      "fabric_insert_id": "FAB-d554d3f31d2947c1badbc89369d8",
+      "docs": {
+        "pop": {
+          "documentId": "POP-163F49F2",
+          "sealId": "SEAL-20261002135537-5090CEB0",
+          "sealHash": "03752abfbf04dbaf101e5e9c83e150fc417a8a9cc97d75849b3c353c299dad29",
+          "issuedAt": "2026-10-02T13:55:37Z"
+        },
+        "mt910": {
+          "documentId": "MT910-766F7C28",
+          "sealId": "SEAL-20261002135537-ACBA4AE6",
+          "sealHash": "d48ddc8177dcdd0a119e0cab4c9cad66dfe6864c072f0362a2f52a445c053c49",
+          "issuedAt": "2026-10-02T13:55:37Z"
+        },
+        "mt950": {
+          "documentId": "MT950-471C4653",
+          "sealId": "SEAL-20261002135537-55D530AF",
+          "sealHash": "65b69cf070aa10a05e87daac840acc0ed7ea70c6bbe3272c7438b590e10ff682",
+          "issuedAt": "2026-10-02T13:55:37Z",
+          "fin": ":20:MT950-F3787B54-RECEIVER\n:25:825097931\n:28C:00001/001\n:60F:CUSD0,00\n:61:20261002C7777777,77NTRFNONREF//STMT-JPM-UETR-202610020924547462-V3\n:62F:CUSD7777777,77"
+        },
+        "settlement_confirmation": {
+          "documentId": "SC-C32663FE",
+          "sealId": "SEAL-20261002135537-BE200526",
+          "sealHash": "855b99954541cc8d7d9670b5b291656f7007fcfe33179c56d6cf785e2d1ca19e",
+          "issuedAt": "2026-10-02T13:55:37Z"
+        },
+        "statement_extract": {
+          "documentId": "STX-52B1CCEA",
+          "sealId": "SEAL-20261002135537-BF650214",
+          "sealHash": "60e4c4d7944a8df57ae8af71d8d3915b6088fc29f8510f31ba0ca365c679f9c8",
+          "issuedAt": "2026-10-02T13:55:37Z"
+        }
+      },
+      "processed_at": "2026-10-02T09:25:05Z",
+      "source_vault": "VAULT-KORE-TREASURY-USD",
+      "source_balance_after": "$37,222,222.23",
+      "certificate_hash": "A8337437A96201409E3AF7D66589117F",
+      "compliance_cert": "COMP-LARA-BEN",
+      "verification_hash": "4306ACA124D7C76612C4097521AA3984E9EA191F9A53EFD0EFC1634E2990EBE0",
+      "primary_pid": "PID-LARA-BEN",
+      "secondary_pid": "SPID-LARA-BENEFIC",
+      "gpi_credit_basis": "bank_statement",
+      "gpi_confirmed_at": "2026-10-02T10:44:06Z",
+      "pop_pdf": "deliverables/settlement-7777m\\POP_USD_f3787b54-0ac9-4c2c-957f-fe44281d1729.pdf",
+      "pack_pdf": "deliverables/settlement-7777m\\COMPLETE_EVIDENCE_PACK_USD_f3787b54-0ac9-4c2c-957f-fe44281d1729.pdf"
+    }
+  ]
+}

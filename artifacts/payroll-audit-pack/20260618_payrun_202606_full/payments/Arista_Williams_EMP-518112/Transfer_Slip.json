@@ -1,0 +1,29 @@
+{
+  "success": true,
+  "documentType": "TRANSFER_SLIP",
+  "documentId": "SLIP-D319A970",
+  "bankSide": "sender",
+  "uetr": "819365d6-8d58-4bad-9486-6d9dd32bf42a",
+  "koreId": "EPR-EPR-RB-20260607211128-BCB3D24B-EMP-518112",
+  "senderAccount": "62792142095",
+  "senderAccountNumber": "62792142095",
+  "beneficiaryAccount": "62931658043",
+  "beneficiaryAccountNumber": "62931658043",
+  "issuedBy": "Kore Collective (Pty) Ltd",
+  "bankStamp": "Kore Collective - AUTHORIZED PAYROLL",
+  "bankConnector": "FNB-SA-ZA",
+  "amount": "724540.00",
+  "currency": "ZAR",
+  "beneficiaryName": "Arista Williams",
+  "transactionRef": "EFT-EMP-518112-202606",
+  "status": "PAYMENT CONFIRMED AND APPLIED",
+  "issuedAt": "2026-06-18T17:18:03Z",
+  "sovereignMode": true,
+  "sovereignSeal": {
+    "sealId": "SEAL-SLIP-D319A970",
+    "authority": "KoreNet Sovereign Authority",
+    "status": "STAMPED_AND_SEALED",
+    "sealHash": "f07adbbaba292af17f0c03515f9516ce0e5c1bb670435e0a49a8eb3e4546e999",
+    "lickVersion": "V6"
+  }
+}

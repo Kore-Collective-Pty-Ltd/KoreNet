@@ -1,0 +1,27 @@
+{
+  "agentSlug": "copilot-prime",
+  "botId": "6479bf13-bfc5-4524-ac92-229400f56156",
+  "displayName": "KoreNet Prime",
+  "correlationId": "8bb4617e-9923-4c94-b662-7f85cd8a6811",
+  "provisionedAt": "2026-05-24T18:01:16.864483+00:00",
+  "lickSignerId": "copilot-prime",
+  "lickHmacKeyRef": "agents/copilot-prime/lick-hmac-key",
+  "jwtAudience": "korenet-sovereign",
+  "mtlsCommonName": "KoreNet-SuperAdmin-Universal-copilot-prime",
+  "mtlsFingerprintSha256": "7752FF1283B9B6BA80FB2E59ABEFDEF4B0BF650E8730E0D098886D3B2D81BF5D",
+  "mtlsIssuer": "CN=KoreNet Issuing CA G1 (korenet-issuing-ca-g1, koreconfigsa)",
+  "status": "provisioned",
+  "channels": {
+    "githubCopilot": true,
+    "teamsAgents365": true,
+    "azureBotService": true
+  },
+  "errorTopics": [
+    "korenet-infrastructure-errors",
+    "korenet-vault-errors"
+  ],
+  "domainTopics": [
+    "code.architecture.reviewed",
+    "deployment.pipeline.validated"
+  ]
+}

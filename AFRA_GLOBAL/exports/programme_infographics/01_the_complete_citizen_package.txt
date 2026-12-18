@@ -1,0 +1,72 @@
+01_the_complete_citizen_package
+===============================
+AFRA-AID
+KoreNation
+01 / THE COMPLETE CITIZEN PACKAGE
+A foundation for everyday life.
+Income, care, learning and access belong in one conversation. The proposal connects personal support with the
+local systems that make services possible.
+HOW THE PARTS CONNECT
+INCOME
+US$500 proposed monthly UBI
+Within an eligible cohort
+HEALTHCARE
+Covered care, free at delivery
+Qualified local providers
+EDUCATION
+Covered learning, free at delivery
+Locally recognised provision
+PROGRAMME PASSPORT
+Proposed service-access concept
+Not a travel document
+CITIZEN
+DIGNITY / ACCESS
+Connections show the proposed service design, not measured impact or an automatic entitlement to every service.
+A monthly income foundation
+The package proposes US$500 per eligible person per month.
+Within the eligible cohort, support would not depend on work,
+recruitment or participation in optional training. The adopted local
+amount, exchange-rate basis, start date and funded duration
+must be published before enrolment.
+Care and education without service charges
+Free means the covered package is free at the point of delivery.
+Local schedules would identify included services, exclusions,
+providers and available places. A programme logo is not
+evidence of a booked appointment, recognised qualification or
+unrestricted worldwide coverage.
+The community around the individual
+Housing, food systems, livelihoods, infrastructure, digital
+inclusion and climate resilience are wider programme areas.
+These connect to everyday needs but do not create a promise of
+a free house, device, job, land allocation or additional cash
+payment for every person.
+Access with dignity
+The design calls for accessible information, proportionate identity
+checks, confidential records and fair review of decisions.
+Membership is proposed as free under the Charter. The passport
+concept would support programme access; it does not itself
+confer citizenship or border-crossing rights.
+THE PRACTICAL DISTINCTIONS
+Citizen question
+What the proposal can honestly say
+What is the amount?
+US$500 monthly is the proposed benefit, not an adopted payment schedule.
+Is everything included?
+Coverage and eligibility must be stated for each local service.
+Can I join today?
+This publication does not announce enrolment or provide an application channel.
+SOURCE BASIS / programme design, not independently verified operating results
+C: 00_Programme_Governance/CHARTER_OF_ASSUMPTIONS.md | I: 12_Economic_Development/UBI_IMPLEMENTATION.md | H: 10_Healthcare/SERVICE_MODEL.md | E: 11_Education/EDUCATION_STRATEGY.md
+PROPOSED CITIZEN BENEFITS PACKAGE
+Subject to funding, local approvals, eligibility and service availability.
+Design edition 01 / 09 SEP 2026 | Sources: U C I H E (see source notes)
+
+DIAGRAM DESCRIPTION
+PROPOSED PROGRAMME. Connections show the proposed service design, not measured impact or an automatic entitlement to every service. Source U: Owner instruction, 2026-09-09: USD 500 monthly; proposed citizen benefits package; free healthcare, sovereign passport and free education.
+
+SOURCES
+U: Owner instruction, 2026-09-09: USD 500 monthly; proposed citizen benefits package; free healthcare, sovereign passport and free education.
+C: 00_Programme_Governance/CHARTER_OF_ASSUMPTIONS.md
+I: 12_Economic_Development/UBI_IMPLEMENTATION.md
+H: 10_Healthcare/SERVICE_MODEL.md
+E: 11_Education/EDUCATION_STRATEGY.md

@@ -1,0 +1,162 @@
+{
+  "$schema": "https://schemas.korenet.cloud/security-master/v1.0",
+  "$version": "1.0.0",
+  "patchName": "NCD-CUSIP-Governance-Patch",
+  "active": true,
+
+  "governance": {
+    "version": "1.0",
+
+    "enforcement": {
+      "requireApprovalBeforeIssue": true,
+      "requireIdentifierVerification": true,
+      "requireAuditForEveryStateChange": true,
+      "requireIssueBeforeSettlement": true,
+      "requireMaturityBeforeRedemption": true
+    },
+
+    "validationOrder": [
+      "IdentifierVerification",
+      "ApprovalValidation",
+      "AuditCreation",
+      "LifecycleTransition"
+    ],
+
+    "validationRules": {
+      "requireCusipValidation": true,
+      "requireIsinValidation": true,
+      "requireCusipCheckDigit": true,
+      "requireIsinCheckDigit": true,
+
+      "cusipLength": 9,
+      "isinLength": 12,
+      "leiLength": 20
+    },
+
+    "errorHandling": {
+      "logValidationFailures": true,
+      "publishValidationEvents": true,
+      "requireAuditEntryForStateChange": true
+    },
+
+    "eventing": {
+      "emitLifecycleEvents": true,
+      "emitValidationEvents": true,
+      "emitAuditEvents": true
+    }
+  },
+
+  "issuanceGate": {
+    "requiredConditions": {
+      "approvalStatus": "Approved",
+      "registryVerified": true,
+      "auditRecordCreated": true
+    },
+
+    "onSuccess": {
+      "allowTransition": true,
+      "fromState": "Approved",
+      "toState": "Issued",
+
+      "emitEvent": {
+        "eventType": "NCDIssued",
+        "severity": "Info"
+      }
+    },
+
+    "onFailure": {
+      "allowTransition": false,
+
+      "emitEvent": {
+        "eventType": "LifecycleValidationFailed",
+        "severity": "Error"
+      },
+
+      "writeAuditRecord": true
+    }
+  },
+
+  "identifierVerification": {
+    "required": true,
+
+    "identifiers": {
+      "cusip": {
+        "required": true,
+        "length": 9,
+        "checkDigitRequired": true
+      },
+
+      "isin": {
+        "required": true,
+        "length": 12,
+        "checkDigitRequired": true
+      }
+    }
+  },
+
+  "lifecycle": {
+    "allowedTransitions": {
+      "Draft": [
+        "PendingValidation"
+      ],
+
+      "PendingValidation": [
+        "PendingVerification",
+        "Draft"
+      ],
+
+      "PendingVerification": [
+        "PendingApproval",
+        "Draft"
+      ],
+
+      "PendingApproval": [
+        "Approved",
+        "Draft"
+      ],
+
+      "Approved": [
+        "Issued"
+      ],
+
+      "Issued": [
+        "Active"
+      ],
+
+      "Active": [
+        "Matured"
+      ],
+
+      "Matured": [
+        "Redeemed"
+      ],
+
+      "Redeemed": []
+    }
+  },
+
+  "constraints": {
+    "instrumentIdUnique": true,
+    "isinUnique": true,
+    "cusipUnique": true,
+
+    "immutableAuditTrail": true,
+
+    "approvalRequiredBeforeIssue": true,
+    "identifierVerificationRequired": true,
+
+    "issueRequiredBeforeSettlement": true,
+    "maturityRequiredBeforeRedemption": true
+  },
+
+  "eventCatalog": [
+    "NCDCreated",
+    "IdentifierValidated",
+    "IdentifierVerificationFailed",
+    "ApprovalGranted",
+    "NCDIssued",
+    "LifecycleValidationFailed",
+    "MaturityReached",
+    "PrincipalRedeemed"
+  ]
+}

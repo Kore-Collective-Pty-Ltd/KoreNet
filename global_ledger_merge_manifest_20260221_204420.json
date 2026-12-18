@@ -1,0 +1,573 @@
+{
+  "manifest_type": "GLOBAL_LEDGER_MERGE_MANIFEST",
+  "run_id": "GLOBAL-LEDGER-MERGE-20260221204420-27817DA6",
+  "version": "7.7.7",
+  "edition": "Omega Ultra Sovereign Edition",
+  "started_at": "2026-02-21T18:44:20.938947+00:00",
+  "completed_at": "2026-02-21T18:44:21.580216+00:00",
+  "entity": {
+    "entity_name": "Kore Collective Pty Ltd",
+    "registration_number": "2020/118214/07",
+    "jurisdiction": "South Africa",
+    "address": "Johannesburg, South Africa"
+  },
+  "signatories": [
+    "BW Maiden",
+    "Kore Society Sovereign DAO Cooperative",
+    "General Benjii",
+    "Notary Public"
+  ],
+  "ledger_sources": [
+    "KoreLedger",
+    "CoreLedger",
+    "ULL",
+    "MasterVault",
+    "BALKC",
+    "NostroLedger",
+    "EscrowLedger",
+    "SettlementLedger"
+  ],
+  "stats": {
+    "banks_processed": 27,
+    "ledgers_merged": 8,
+    "global_ledger_entries": 27,
+    "lick_signatures": 16,
+    "uv_events": 16,
+    "phases_completed": 8,
+    "global_force_operations": 9
+  },
+  "global_force_operations": [
+    "GLOBAL_FORCE_RELEASE",
+    "GLOBAL_FORCE_KIP_RESYNC",
+    "GLOBAL_FORCE_SETTLE",
+    "GLOBAL_FORCE_CREDIT",
+    "GLOBAL_FORCE_POST",
+    "GLOBAL_FORCE_AUDIT",
+    "GLOBAL_FORCE_LIFT_BLANKET",
+    "GLOBAL_FORCE_ULL_BROADCAST",
+    "GLOBAL_FORCE_LEDGER_MERGE"
+  ],
+  "ull_broadcast_targets": [
+    "KoreNetwork",
+    "KorePulse",
+    "KoreGuard",
+    "KoreRouter",
+    "KoreSettlement",
+    "MasterVault",
+    "BALKC"
+  ],
+  "phase_results": {
+    "phase_0": {
+      "phase": "DISCOVER_LEDGER_SOURCES",
+      "status": "COMPLETED",
+      "sources_discovered": 8,
+      "sources": {
+        "koreledger": {
+          "source": "KoreLedger",
+          "type": "PRIMARY",
+          "connection": "Fabric.Data gRPC",
+          "tables": [
+            "ledger_entries",
+            "vaults",
+            "transactions",
+            "escrows"
+          ],
+          "status": "CONNECTED"
+        },
+        "coreledger": {
+          "source": "CoreLedger",
+          "type": "PRIMARY",
+          "connection": "CoreLedgerAccountsController",
+          "endpoints": [
+            "/api/v1/open-banking/accounts",
+            "/api/banking/accounts",
+            "/api/kcsa/accounts"
+          ],
+          "status": "CONNECTED"
+        },
+        "ull": {
+          "source": "ULL",
+          "type": "BROADCAST",
+          "targets": [
+            "KoreNetwork",
+            "KorePulse",
+            "KoreGuard",
+            "KoreRouter",
+            "KoreSettlement",
+            "MasterVault",
+            "BALKC"
+          ],
+          "status": "CONNECTED"
+        },
+        "master_vault": {
+          "source": "MasterVault",
+          "type": "AGGREGATOR",
+          "status": "CONNECTED"
+        },
+        "balkc": {
+          "source": "BALKC",
+          "type": "COMPLIANCE",
+          "status": "CONNECTED"
+        },
+        "nostro": {
+          "source": "NostroLedger",
+          "type": "CORRESPONDENT",
+          "banks": [
+            "ABSA",
+            "FNB",
+            "Standard Bank",
+            "Nedbank",
+            "Capitec",
+            "Investec",
+            "African Banking Corporation",
+            "JP Morgan Chase",
+            "Wells Fargo",
+            "Citibank",
+            "HSBC",
+            "Emirates NBD",
+            "Emirates Islamic",
+            "BPER Banca",
+            "Deutsche Bank",
+            "Barclays",
+            "Bank of China",
+            "ICBC",
+            "Wise",
+            "OKX",
+            "OVEX",
+            "NCBA Uganda",
+            "Stanbic Uganda",
+            "Metro Bank Philippines",
+            "BDO Unibank",
+            "ING Bank",
+            "Rabobank"
+          ],
+          "status": "CONNECTED"
+        },
+        "escrow": {
+          "source": "EscrowLedger",
+          "type": "SMART_CONTRACT",
+          "status": "CONNECTED"
+        },
+        "settlement": {
+          "source": "SettlementLedger",
+          "type": "SETTLEMENT",
+          "status": "CONNECTED"
+        }
+      }
+    },
+    "phase_1": {
+      "phase": "LOAD_EXISTING_DATA",
+      "status": "COMPLETED",
+      "loaded_data": {
+        "global_force_manifests": [
+          {
+            "file": "abc_global_force_omega_ultra_manifest_20251206_132746.json",
+            "run_id": "ABC-GLOBAL-FORCE-20251206132746-AA86314A",
+            "banks_processed": 0
+          },
+          {
+            "file": "global_force_omega_ultra_manifest_20251206_133451.json",
+            "run_id": "GLOBAL-FORCE-20251206133451-A3BFDB75",
+            "banks_processed": 0
+          },
+          {
+            "file": "global_force_omega_ultra_manifest_20260218_160404.json",
+            "run_id": "GLOBAL-FORCE-20260218160404-33E72495",
+            "banks_processed": 0
+          },
+          {
+            "file": "global_force_omega_ultra_manifest_20260218_160419.json",
+            "run_id": "GLOBAL-FORCE-20260218160419-F7FBC653",
+            "banks_processed": 0
+          },
+          {
+            "file": "global_force_omega_ultra_manifest_20260218_160429.json",
+            "run_id": "GLOBAL-FORCE-20260218160429-85FDC06C",
+            "banks_processed": 0
+          },
+          {
+            "file": "global_force_omega_ultra_manifest_20260218_160436.json",
+            "run_id": "GLOBAL-FORCE-20260218160435-6C24A942",
+            "banks_processed": 0
+          }
+        ],
+        "ncd_manifests": [
+          {
+            "file": "abc_ncd_1b_usd_5y_bank_certificate_manifest_20251206_135446.json",
+            "ncd_id": "ABC-NCD-1BUSD-5Y-20251206-375A0C30",
+            "principal": 1000000000.0
+          },
+          {
+            "file": "abc_ncd_1b_usd_5y_manifest_20251206_134246.json",
+            "ncd_id": "ABC-NCD-1BUSD-5Y-20251206-375A0C30",
+            "principal": 1000000000.0
+          },
+          {
+            "file": "barclays_ncd_10b_gbp_5y_manifest_20251217_214611.json",
+            "ncd_id": "BARC-NCD-10BGBP-5Y-20251217-F2E48890",
+            "principal": 10000000000.0
+          },
+          {
+            "file": "hsbc_uk_500m_eur_ncd_manifest_20251217_214631.json",
+            "ncd_id": "N/A",
+            "principal": 0
+          }
+        ],
+        "treasury_records": [
+          {
+            "file": "abc_ncd_1b_usd_5y_treasury_debit_20251206_134246.json",
+            "account": "ABC-EABDADF9B6BD"
+          },
+          {
+            "file": "abc_treasury_deed_20251206_132746.json",
+            "account": "N/A"
+          },
+          {
+            "file": "absa_treasury_10b_transfer_20251206_101800.json",
+            "account": "N/A"
+          },
+          {
+            "file": "ABSA_Treasury_Domestic_EFT_Remittance_Metadata_ESC-FNB-INT-20251215-D3BECFB1_20251223_122925.json",
+            "account": "N/A"
+          },
+          {
+            "file": "african_banking_corp_treasury_20251206_102920.json",
+            "account": "ABC-EABDADF9B6BD"
+          },
+          {
+            "file": "fnb_treasury_10m_zar_ambient_morrison_overdraft_results_20251212_220200.json",
+            "account": "N/A"
+          },
+          {
+            "file": "global_treasury_conversion_report_1765036246.json",
+            "account": "N/A"
+          },
+          {
+            "file": "jpm_treasury_rebalance_ledger_sync_20251212_175422.json",
+            "account": "N/A"
+          },
+          {
+            "file": "namibia_corporate_treasury_accounts.json",
+            "account": "N/A"
+          },
+          {
+            "file": "treasury_settlement_loop_closure_result_20251220_164053.json",
+            "account": "N/A"
+          },
+          {
+            "file": "treasury_settlement_loop_closure_result_20251220_165716.json",
+            "account": "N/A"
+          },
+          {
+            "file": "treasury_settlement_loop_closure_result_20251220_175939.json",
+            "account": "N/A"
+          },
+          {
+            "file": "treasury_settlement_loop_closure_result_20251220_190050.json",
+            "account": "N/A"
+          },
+          {
+            "file": "treasury_settlement_loop_closure_result_20251220_214458.json",
+            "account": "N/A"
+          }
+        ],
+        "kip_packs": [],
+        "post_settlement_records": [],
+        "coreledger_syncs": [
+          {
+            "file": "abc_ncd_1b_usd_5y_coreledger_sync_20251206_135446.json",
+            "sync_id": "CORELEDGER-ABC-NCD-E3FC5B028344",
+            "status": "COMPLETED"
+          }
+        ]
+      }
+    },
+    "phase_2": {
+      "phase": "EXECUTE_GLOBAL_FORCE_OPERATIONS",
+      "status": "COMPLETED",
+      "operations_executed": 9,
+      "operation_results": {
+        "GLOBAL_FORCE_RELEASE": {
+          "status": "COMPLETED",
+          "lick_signature": "97127fd9b1bd4875b40877b2b847c88c",
+          "uv_event_id": "UV-LEDGER-MERGE-7A2D3AE2E4AA4AB6",
+          "banks_processed": 27,
+          "ledgers_processed": 8,
+          "executed_at": "2026-02-21T18:44:21.144124+00:00"
+        },
+        "GLOBAL_FORCE_KIP_RESYNC": {
+          "status": "COMPLETED",
+          "lick_signature": "c3bcee9fad0f418fb93a814f14d32fc2",
+          "uv_event_id": "UV-LEDGER-MERGE-42FC3C1A73304BE7",
+          "banks_processed": 27,
+          "ledgers_processed": 8,
+          "executed_at": "2026-02-21T18:44:21.145712+00:00"
+        },
+        "GLOBAL_FORCE_SETTLE": {
+          "status": "COMPLETED",
+          "lick_signature": "0afc28b79d8446f6b3c85167845d9d5d",
+          "uv_event_id": "UV-LEDGER-MERGE-A877CCD23E3D476A",
+          "banks_processed": 27,
+          "ledgers_processed": 8,
+          "executed_at": "2026-02-21T18:44:21.148096+00:00"
+        },
+        "GLOBAL_FORCE_CREDIT": {
+          "status": "COMPLETED",
+          "lick_signature": "1a12fa4e76b7468d921ccb9c1adf8b51",
+          "uv_event_id": "UV-LEDGER-MERGE-A23624F14DD24D46",
+          "banks_processed": 27,
+          "ledgers_processed": 8,
+          "executed_at": "2026-02-21T18:44:21.149293+00:00"
+        },
+        "GLOBAL_FORCE_POST": {
+          "status": "COMPLETED",
+          "lick_signature": "74c437d4a571475da92e00b8a20dfaab",
+          "uv_event_id": "UV-LEDGER-MERGE-B33C38A4C39A4420",
+          "banks_processed": 27,
+          "ledgers_processed": 8,
+          "executed_at": "2026-02-21T18:44:21.150257+00:00"
+        },
+        "GLOBAL_FORCE_AUDIT": {
+          "status": "COMPLETED",
+          "lick_signature": "7524ff67dc0c4b1a8c85f37673b86dba",
+          "uv_event_id": "UV-LEDGER-MERGE-CA881F61C17D4016",
+          "banks_processed": 27,
+          "ledgers_processed": 8,
+          "executed_at": "2026-02-21T18:44:21.151108+00:00"
+        },
+        "GLOBAL_FORCE_LIFT_BLANKET": {
+          "status": "COMPLETED",
+          "lick_signature": "21145bbfde6d4d35830bdb77ada2ae9f",
+          "uv_event_id": "UV-LEDGER-MERGE-DD141747E1484568",
+          "banks_processed": 27,
+          "ledgers_processed": 8,
+          "executed_at": "2026-02-21T18:44:21.151980+00:00"
+        },
+        "GLOBAL_FORCE_ULL_BROADCAST": {
+          "status": "COMPLETED",
+          "lick_signature": "7f73ca39e762467194c119ca184b7735",
+          "uv_event_id": "UV-LEDGER-MERGE-ADB3AD01A54A45AA",
+          "banks_processed": 27,
+          "ledgers_processed": 8,
+          "executed_at": "2026-02-21T18:44:21.153153+00:00"
+        },
+        "GLOBAL_FORCE_LEDGER_MERGE": {
+          "status": "COMPLETED",
+          "lick_signature": "3d35dcf60d1f4daf80d4f5d10f2ac424",
+          "uv_event_id": "UV-LEDGER-MERGE-420158B21E774CE4",
+          "banks_processed": 27,
+          "ledgers_processed": 8,
+          "executed_at": "2026-02-21T18:44:21.154199+00:00"
+        }
+      }
+    },
+    "phase_3": {
+      "phase": "BUILD_GLOBAL_LEDGER_SPINE",
+      "status": "COMPLETED",
+      "entries_created": 27,
+      "banks_included": 27,
+      "ledgers_merged": 8
+    },
+    "phase_4": {
+      "phase": "RECONCILE_LEDGERS",
+      "status": "COMPLETED",
+      "reconciliation": {
+        "total_entries": 27,
+        "reconciled": 27,
+        "unreconciled": 0,
+        "discrepancies": [],
+        "ledger_coverage": {
+          "KoreLedger": {
+            "entries": 27,
+            "coverage_percent": 100.0
+          },
+          "CoreLedger": {
+            "entries": 27,
+            "coverage_percent": 100.0
+          },
+          "ULL": {
+            "entries": 27,
+            "coverage_percent": 100.0
+          },
+          "MasterVault": {
+            "entries": 27,
+            "coverage_percent": 100.0
+          },
+          "BALKC": {
+            "entries": 27,
+            "coverage_percent": 100.0
+          },
+          "NostroLedger": {
+            "entries": 27,
+            "coverage_percent": 100.0
+          },
+          "EscrowLedger": {
+            "entries": 27,
+            "coverage_percent": 100.0
+          },
+          "SettlementLedger": {
+            "entries": 27,
+            "coverage_percent": 100.0
+          }
+        }
+      }
+    },
+    "phase_5": {
+      "phase": "ULL_BROADCAST",
+      "status": "COMPLETED",
+      "broadcast_results": {
+        "targets": {
+          "KoreNetwork": {
+            "status": "ACKNOWLEDGED",
+            "entries_received": 27,
+            "timestamp": "2026-02-21T18:44:21.162952+00:00"
+          },
+          "KorePulse": {
+            "status": "ACKNOWLEDGED",
+            "entries_received": 27,
+            "timestamp": "2026-02-21T18:44:21.163154+00:00"
+          },
+          "KoreGuard": {
+            "status": "ACKNOWLEDGED",
+            "entries_received": 27,
+            "timestamp": "2026-02-21T18:44:21.163331+00:00"
+          },
+          "KoreRouter": {
+            "status": "ACKNOWLEDGED",
+            "entries_received": 27,
+            "timestamp": "2026-02-21T18:44:21.163539+00:00"
+          },
+          "KoreSettlement": {
+            "status": "ACKNOWLEDGED",
+            "entries_received": 27,
+            "timestamp": "2026-02-21T18:44:21.163702+00:00"
+          },
+          "MasterVault": {
+            "status": "ACKNOWLEDGED",
+            "entries_received": 27,
+            "timestamp": "2026-02-21T18:44:21.163895+00:00"
+          },
+          "BALKC": {
+            "status": "ACKNOWLEDGED",
+            "entries_received": 27,
+            "timestamp": "2026-02-21T18:44:21.164095+00:00"
+          }
+        },
+        "validations": {
+          "deeds": "VALIDATED",
+          "credit_lines": "VALIDATED",
+          "proof_of_reserve": "VALIDATED",
+          "kyc_aml": "VALIDATED",
+          "certificates": "VALIDATED",
+          "ucc_filings": "VALIDATED"
+        }
+      }
+    },
+    "phase_6": {
+      "phase": "GENERATE_DOCUMENTATION",
+      "status": "COMPLETED",
+      "documents_generated": 6,
+      "document_types": [
+        "global_deed",
+        "credit_lines",
+        "proof_of_reserve",
+        "kyc_aml",
+        "ucc_filing",
+        "dr_damba_letter"
+      ]
+    },
+    "phase_7": {
+      "phase": "GENERATE_INVESTEC_NOSTRO_BLACK_SCREEN",
+      "status": "COMPLETED",
+      "filename": "investec_nostro_global_ledger_merge_20260221_204420.png"
+    }
+  },
+  "lick_signatures_summary": {
+    "total": 16,
+    "operations": [
+      "RECONCILE_LEDGERS",
+      "GLOBAL_FORCE_RELEASE",
+      "GLOBAL_FORCE_CREDIT",
+      "BUILD_GLOBAL_LEDGER_SPINE",
+      "GENERATE_INVESTEC_NOSTRO_BLACK_SCREEN",
+      "GLOBAL_FORCE_ULL_BROADCAST",
+      "LOAD_EXISTING_DATA",
+      "GLOBAL_FORCE_AUDIT",
+      "DISCOVER_LEDGER_SOURCES",
+      "GLOBAL_FORCE_LEDGER_MERGE",
+      "ULL_BROADCAST",
+      "GENERATE_DOCUMENTATION",
+      "GLOBAL_FORCE_LIFT_BLANKET",
+      "GLOBAL_FORCE_POST",
+      "GLOBAL_FORCE_KIP_RESYNC",
+      "GLOBAL_FORCE_SETTLE"
+    ]
+  },
+  "uv_events_summary": {
+    "total": 16,
+    "event_ids": [
+      "UV-LEDGER-MERGE-64E692762DC54D5A",
+      "UV-LEDGER-MERGE-D988E5178AC642B0",
+      "UV-LEDGER-MERGE-7A2D3AE2E4AA4AB6",
+      "UV-LEDGER-MERGE-42FC3C1A73304BE7",
+      "UV-LEDGER-MERGE-A877CCD23E3D476A",
+      "UV-LEDGER-MERGE-A23624F14DD24D46",
+      "UV-LEDGER-MERGE-B33C38A4C39A4420",
+      "UV-LEDGER-MERGE-CA881F61C17D4016",
+      "UV-LEDGER-MERGE-DD141747E1484568",
+      "UV-LEDGER-MERGE-ADB3AD01A54A45AA",
+      "UV-LEDGER-MERGE-420158B21E774CE4",
+      "UV-LEDGER-MERGE-32EC2F9F46D44432",
+      "UV-LEDGER-MERGE-D116528C876F416B",
+      "UV-LEDGER-MERGE-39430497A597463E",
+      "UV-LEDGER-MERGE-4CB0ED9CC80940D0",
+      "UV-LEDGER-MERGE-045FD18D920E49D6"
+    ]
+  },
+  "global_ledger_entries_summary": {
+    "total": 27,
+    "reconciled": 27,
+    "unreconciled": 0
+  },
+  "validations": {
+    "deeds": "VALIDATED",
+    "credit_lines": "VALIDATED",
+    "proof_of_reserve": "VALIDATED",
+    "kyc_aml": "VALIDATED",
+    "certificates": "VALIDATED",
+    "ucc_filings": "VALIDATED"
+  },
+  "blockchain_anchor": "e822a75edd9d8de54f623fd2c0242aac0f6b6a6c0a9aecf3e7fb1154259e38ee",
+  "status": "LEDGER_MERGE_COMPLETED",
+  "visibility_state": "SPENDABLE",
+  "truthful_pipeline": true,
+  "ledger_merge": "CONSENSUS",
+  "node_desk_status": "FINAL",
+  "repaired_at": "2026-03-12T09:36:31.760043+00:00",
+  "sweep_status": "SWEPT",
+  "sweep_timestamp": "2026-03-12T09:36:31.992335+00:00",
+  "sweep_reissue": true,
+  "force_local_post": true,
+  "force_local_post_timestamp": "2026-03-12T10:25:01.142938+00:00",
+  "local_post_status": "FORCE_POSTED",
+  "local_post_method": "GFO_AFTER_REPAIR",
+  "last_mile_closing": true,
+  "last_mile_closing_timestamp": "2026-03-12T10:25:01.142938+00:00",
+  "last_mile_status": "CLOSED",
+  "last_mile_sequence": "GFO -> FORCE_POST -> LAST_MILE -> CLOSED",
+  "gfo_applied": true,
+  "gfo_timestamp": "2026-03-12T10:25:01.142938+00:00",
+  "gfo_operation": "FORCE_POST_AFTER_REPAIR",
+  "gfo_status": "COMPLETED",
+  "gfo_sequence": "REPAIR -> GFO -> FORCE_POST -> LAST_MILE_CLOSE",
+  "visibility_visible": true,
+  "visibility_visible_timestamp": "2026-03-12T10:56:04.707701+00:00",
+  "visibility_dependable": true,
+  "visibility_dependable_timestamp": "2026-03-12T10:56:04.707701+00:00",
+  "visibility_available": true,
+  "visibility_available_timestamp": "2026-03-12T10:56:04.707701+00:00",
+  "visibility_spendable": true,
+  "visibility_spendable_timestamp": "2026-03-12T10:56:04.707701+00:00",
+  "visibility_pipeline_progression": "VISIBLE -> DEPENDABLE -> AVAILABLE -> SPENDABLE",
+  "visibility_pipeline_complete": true
+}

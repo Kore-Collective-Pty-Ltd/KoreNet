@@ -1,0 +1,14 @@
+{
+  "name": "invisible-hand",
+  "kind": "fleet-agent",
+  "registerPath": ".github/agents/invisible-hand.agent.md",
+  "manifestPath": "Infrastructure/k8s/korenation/livinci/invisible-hand.yaml",
+  "hasK8s": true,
+  "manifestSha256": "5254b6e9daf7986d98519c1cd0dac83e1c7963d0b58ec550395f06140ee22fd2",
+  "imageRef": [
+    "korenetsacr.azurecr.io/korenet/invisible-hand:77.7.7"
+  ],
+  "imageDigest": null,
+  "verdict": "NO-IMAGE",
+  "notes": "Authored manifest set (Deployment+Service+ConfigMap+PVC+Ingress, Deployment name=invisible-hand) is the only per-agent k8s manifest; az acr lookup shows repository korenet/invisible-hand does not exist in korenetsacr — image never pushed."
+}

@@ -1,0 +1,24 @@
+{
+  "title": "KoreNet Omega 10 — Treasury Operating System",
+  "description": "Operational dashboard for TOS: report throughput/latency, LCR trend + compliance, available liquidity by currency, funding gaps, concentration risk, funding proposals, and error routing. Metrics via OpenTelemetry -> Azure Monitor; treasury analytics via PostgreSQL.",
+  "schemaVersion": 39,
+  "editable": true,
+  "tags": ["korenet", "omega10", "treasury", "financial-systems"],
+  "panels": [
+    { "id": 1, "type": "stat", "title": "Reports generated (5m)", "targets": [{ "metric": "tos.reports.generated", "aggregation": "count", "datasource": "AzureMonitor" }], "gridPos": { "h": 4, "w": 6, "x": 0, "y": 0 } },
+    { "id": 2, "type": "timeseries", "title": "Report latency (ms) p50/p95/p99", "targets": [{ "metric": "tos.report.latency_ms", "aggregation": "percentile", "params": { "p": [50, 95, 99] }, "datasource": "AzureMonitor" }], "gridPos": { "h": 8, "w": 12, "x": 6, "y": 0 } },
+    { "id": 3, "type": "stat", "title": "LCR compliant (latest)", "targets": [{ "datasource": "PostgreSQL", "query": "SELECT bool_and(lcr_compliant) FROM tos.treasury_report WHERE generated_at > now() - interval '1 hour'" }], "gridPos": { "h": 4, "w": 6, "x": 18, "y": 0 } },
+    { "id": 4, "type": "timeseries", "title": "LCR trend (mean / min)", "targets": [{ "datasource": "PostgreSQL", "query": "SELECT hour, mean_lcr, min_lcr FROM tos.v_lcr_trend ORDER BY hour DESC LIMIT 48" }], "gridPos": { "h": 8, "w": 12, "x": 0, "y": 8 } },
+    { "id": 5, "type": "barchart", "title": "Available liquidity by currency (base, latest)", "targets": [{ "datasource": "LogAnalytics", "query": "AppTraces | where Properties.eventType == 'tos.treasury.report.generated' | top 1 by TimeGenerated | project Properties.data" }], "gridPos": { "h": 8, "w": 12, "x": 12, "y": 8 } },
+    { "id": 6, "type": "timeseries", "title": "Funding shortfalls / flagged concentrations", "targets": [{ "datasource": "LogAnalytics", "query": "AppTraces | where Properties.eventType == 'tos.treasury.report.generated' | summarize sum(toint(Properties.shortfalls)), sum(toint(Properties.flaggedConcentrations)) by bin(TimeGenerated, 15m)" }], "gridPos": { "h": 8, "w": 12, "x": 0, "y": 16 } },
+    { "id": 7, "type": "table", "title": "Funding effectiveness (PostgreSQL)", "targets": [{ "datasource": "PostgreSQL", "query": "SELECT runbook_id, count(*) AS attempts, count(*) FILTER (WHERE resolved) AS resolved FROM tos.funding_outcome GROUP BY runbook_id ORDER BY attempts DESC" }], "gridPos": { "h": 8, "w": 12, "x": 12, "y": 16 } },
+    { "id": 8, "type": "table", "title": "Recent settlement error events (treasury)", "targets": [{ "datasource": "LogAnalytics", "query": "AppExceptions | where Properties.source == 'omega10-treasury-os' | project TimeGenerated, Properties.correlationId, Properties.error, Properties.severity | order by TimeGenerated desc | take 50" }], "gridPos": { "h": 8, "w": 24, "x": 0, "y": 24 } }
+  ],
+  "alerting": {
+    "rules": [
+      { "name": "LCR below floor", "condition": "tos.treasury.report.generated.lcrCompliant == false", "severity": "Sev2", "action": "Teams: KoreNet Compliance & Operations + Event Grid Activator" },
+      { "name": "Funding shortfall", "condition": "tos.treasury.report.generated.shortfalls > 0", "severity": "Sev3", "action": "Teams: KoreNet Treasury" },
+      { "name": "TOS error surge", "condition": "count(korenet-settlement-errors from omega10-treasury-os) > 10 over 15m", "severity": "Sev2", "action": "Teams: KoreNet Platform" }
+    ]
+  }
+}

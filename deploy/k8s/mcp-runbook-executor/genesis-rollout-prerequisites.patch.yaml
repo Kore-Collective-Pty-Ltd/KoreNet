@@ -1,0 +1,52 @@
+# RB-MCP-GENESIS-ROLLOUT-001 — strategic-merge patch wiring the adapter's
+# runtime inputs onto the existing executor Deployment. Mirrors
+# teams-review-prerequisites.patch.yaml.
+#
+#   kubectl -n korenet-copilot patch deployment mcp-runbook-executor \
+#     --patch-file deploy/k8s/mcp-runbook-executor/genesis-rollout-prerequisites.patch.yaml
+#
+# Order of operations (all gated; nothing here is self-applied):
+#   1. Key Vault secret GENESIS-ROLLOUT-GITHUB-READ-TOKEN exists (read-only PAT).
+#   2. genesis-rollout-secretproviderclass.yaml applied.
+#   3. rbac-mcp-genesis-rollout.yaml applied.
+#   4. Executor Workload Identity (dce02050-…) granted AcrPull on korenetsacr
+#      (data action Microsoft.ContainerRegistry/registries/pull/read). The
+#      current custom role has no dataActions, so SDK manifest/blob reads fail.
+#   5. This patch applied through the reviewed executor rollout process.
+#
+# TLS: the mcp-genesis ingress presents a publicly trusted certificate and
+# declares no client-certificate requirement, so no GENESIS_ROLLOUT_CLIENT_*
+# files are set. GENESIS_ROLLOUT_CA_FILE is intentionally omitted (system
+# trust); set it only if the chain is pinned deliberately.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  annotations:
+    korenet.io/approved-replicas: "2"
+    korenet.io/scale-down-requires: "authenticated-human-instruction"
+  name: mcp-runbook-executor
+  namespace: korenet-copilot
+spec:
+  replicas: 2
+  template:
+    spec:
+      containers:
+        - name: mcp-runbook-executor
+          env:
+            - name: GENESIS_ROLLOUT_GITHUB_TOKEN_FILE
+              value: /mnt/genesis-rollout/github-token
+            # Hash-addressed <sha256>.json build and rollback evidence, written by
+            # the operator onto the already-mounted evidence volume.
+            - name: GENESIS_ROLLOUT_EVIDENCE_DIR
+              value: /var/lib/runbook-executor/evidence/genesis-rollout
+          volumeMounts:
+            - name: genesis-rollout-credentials
+              mountPath: /mnt/genesis-rollout
+              readOnly: true
+      volumes:
+        - name: genesis-rollout-credentials
+          csi:
+            driver: secrets-store.csi.k8s.io
+            readOnly: true
+            volumeAttributes:
+              secretProviderClass: runbook-executor-genesis-rollout

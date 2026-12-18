@@ -1,0 +1,52 @@
+{
+  "canonical_sha256": "8be3916ce4ae543fd7031bc24c8942881c68fd2cfd55ab2b5e72c31bf29a52bf",
+  "evidence": {
+    "authorisations": [
+      {
+        "poolId": "POOL-ETH-BTC",
+        "status": "AUTHORISED",
+        "treasurySafe": "0xa513E6E4b8f2a923D98304ec87F64353C4D5C853"
+      },
+      {
+        "poolId": "POOL-ETH-USDC",
+        "status": "AUTHORISED",
+        "treasurySafe": "0xa513E6E4b8f2a923D98304ec87F64353C4D5C853"
+      },
+      {
+        "poolId": "POOL-ETH-USDT",
+        "status": "AUTHORISED",
+        "treasurySafe": "0xa513E6E4b8f2a923D98304ec87F64353C4D5C853"
+      },
+      {
+        "poolId": "POOL-BTC-USDC",
+        "status": "AUTHORISED",
+        "treasurySafe": "0xa513E6E4b8f2a923D98304ec87F64353C4D5C853"
+      },
+      {
+        "poolId": "POOL-BTC-USDT",
+        "status": "AUTHORISED",
+        "treasurySafe": "0xa513E6E4b8f2a923D98304ec87F64353C4D5C853"
+      }
+    ],
+    "correlationId": "e19d8754-dba6-4388-b485-7bc52e6374e0",
+    "policyVersion": "1.0.0",
+    "sovereignStack": {
+      "evidenceContract": "korenet_infrastructure.sovereign._evidence.seal_phase",
+      "lickKeyShim": "kore_lick_key_shim.fetch_lick_hmac_key_from_azure",
+      "modules": [
+        "KoreBridge",
+        "KoreVault",
+        "KoreOracle",
+        "KoreChain",
+        "PNR",
+        "Sentinel",
+        "ULL",
+        "KoreSwiftNet"
+      ],
+      "stackId": "korenet-sovereign-liquidity-v1"
+    },
+    "status": "ATTESTED",
+    "timestamp": "2026-06-17T16:17:02Z"
+  },
+  "lick_signature_hex": "4cf2d33d9740e73432f97111892f65068910597680afc6f9c7f77c0063da98f4"
+}

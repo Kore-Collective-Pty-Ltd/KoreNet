@@ -1,0 +1,39 @@
+{
+  "receiptId": "RCPT-KRN-2026-VS20260809035648",
+  "kind": "verification-suite",
+  "correlationId": "ebc0b84c-95e6-4d07-9a05-6c3e659b0908",
+  "startedUtc": "2026-08-09T01:56:46.0218145Z",
+  "finishedUtc": "2026-08-09T01:56:48.0411264Z",
+  "readOnly": true,
+  "ingressIP": "172.191.98.135",
+  "clusterReachable": false,
+  "query": "Collect read-only evidence for the live mcp-runbook-executor deployment image and Ready replicas. Do not mutate the cluster.",
+  "counts": {
+    "UNKNOWN": 1
+  },
+  "results": [
+    {
+      "priority": 8,
+      "domain": "Agents",
+      "key": "agent-evidence-collector",
+      "tool": "Agent Evidence Collector",
+      "status": "UNKNOWN",
+      "evidence": {
+        "note": "cluster not reachable read-only; evidence unavailable"
+      },
+      "correlationId": "ebc0b84c-95e6-4d07-9a05-6c3e659b0908",
+      "atUtc": "2026-08-09T01:56:48.0033122Z"
+    }
+  ],
+  "missingTools": [],
+  "operatingRules": [
+    "discovery-before-request",
+    "use-existing-capability-first",
+    "evidence-before-representation",
+    "continue-from-existing-chain",
+    "preserve-continuity",
+    "avoid-duplication",
+    "no-new-runbooks",
+    "no-duplicate-orchestrators"
+  ]
+}

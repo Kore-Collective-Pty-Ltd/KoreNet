@@ -1,0 +1,111 @@
+{
+ "schemaVersion": "1.0.0",
+ "status": "DRAFT — owner ruling pending on tier weights",
+ "purpose": "Defines how vault-held assets are valued, weighted and attested into MonetaryLayerV2.m0SovereignReserves, and how the oracle must report them. The contract tracks ONE aggregate number; this schema owns decomposition, conversion and evidence.",
+ "rulingHistory": [
+  "2026-10-11: burnCreditBps set to 10000 (1:1 supply-neutral) — owner ruling, velocity-primary M1",
+  "2026-10-11: reserveRatioBps=10000 at genesis; leverage headroom reserved (max 10x) for proven need"
+ ],
+ "canonicalUnit": {
+  "symbol": "KUSDv2",
+  "decimals": 6,
+  "chainId": 7777,
+  "role": "M1 — unit of account. Every attestation, oracle reading and coverage figure is expressed in KUSDv2-equivalent."
+ },
+ "oracleDualView": {
+  "rule": "Every balance reports BOTH the actual (canonical) value and the logical (stored-as) denomination.",
+  "fields": {
+   "vaultId": "authoritative vault identifier from fabric.VaultBalances / vault_forced_credits",
+   "actualKusdV2": "value converted to canonical KUSDv2-equivalent at the attested rate",
+   "logicalCurrency": "the asset/currency the value is stored as (USD, ZAR, BTC, USDT, KUSDv2, …)",
+   "logicalAmount": "the amount in that denomination as recorded in the ledger",
+   "unitScale": "native | fiat-scale-1000 — REQUIRED per vault row (bunker rows store fiat-scale)",
+   "fxRateUsed": "conversion rate applied (canonical units per logical unit)",
+   "tier": "backing tier the asset was attested under",
+   "weightApplied": "tier weight used for effective-backing computation",
+   "evidenceSha256": "sha256 of the attestation evidence pack binding this entry"
+  },
+  "example": {
+   "vaultId": "CSRB-ZAR-ALLOC-202",
+   "actualKusdV2": "58823529.41",
+   "logicalCurrency": "ZAR",
+   "logicalAmount": "1000000000",
+   "fxRateUsed": "0.0588235",
+   "tier": "T0_FIAT",
+   "weightApplied": "1.00",
+   "note": "oracle answers both: WHAT it is (1B ZAR) and WHAT it is worth (58.8M KUSDv2-equiv at attested FX)"
+  }
+ },
+ "tiers": [
+  {
+   "tier": "T0_FIAT",
+   "assets": "All fiat currencies held in fabric.VaultBalances (USD, EUR, ZAR, GBP, CNY, JPY, HKD, AED, … ~90 currencies)",
+   "liquidityClass": "immediate (bank/vault cash)",
+   "weight": "1.00 within denomination — converted to canonical at attested FX",
+   "evidence": "vault balance row + bank/custodian statement reconciliation; per-vault FX timestamp",
+   "redemptionEligible": true
+  },
+  {
+   "tier": "T1_STABLE",
+   "assets": {
+    "USDC": { "weight": "0.98", "rationale": "regulated issuer, attested reserves" },
+    "USAT": { "weight": "0.96", "rationale": "US-regulated (GENIUS) but newest track record — seasoning haircut" },
+    "USDT": { "weight": "0.92", "rationale": "largest position (ROYAL-DRAGON-VAULT-IX 76.9T + ~385B others) but weakest attestation history — counterparty discount" }
+   },
+   "liquidityClass": "immediate (on-chain/native transfer)",
+   "evidence": "vault balance + issuer attestation / on-chain custody proof",
+   "redemptionEligible": true
+  },
+  {
+   "tier": "T2_CRYPTO_LIQUID",
+   "assets": {
+    "BTC": { "weight": "0.65", "custody": "ROYAL-DRAGON-VAULT-VII 809,798.2834 native + KV-CRY-001/VZ-BTC/KV-EXC-003/KV-STD-009" },
+    "ETH": { "weight": "0.60", "custody": "ROYAL-DRAGON-VAULT-VIII 21,980,239.12 native + KV-CRY-002/KV-EXC-004/KV-STD-010" }
+   },
+   "liquidityClass": "deep markets, 30-50% drawdown survivable",
+   "evidence": "vault balance + custody attestation + oracle price feed at attestation timestamp",
+   "redemptionEligible": true
+  },
+  {
+   "tier": "T2B_ALT_CRYPTO",
+   "assets": { "ADA": "0.40", "XRP": "0.40", "SOL": "0.35", "BNB": "0.35", "DOT": "0.30", "AVAX": "0.30" },
+   "liquidityClass": "thin books, wide spreads",
+   "evidence": "same as T2 plus liquidity-depth evidence",
+   "redemptionEligible": false,
+   "note": "counts toward gross backing only; never services redemptions"
+  },
+  {
+   "tier": "T3_ILIQUID_DECLARED",
+   "assets": { "inGroundAssets": "0.20", "fixedAssets": "0.10" },
+   "liquidityClass": "years / unverifiable liquidity",
+   "evidence": "owner-declared valuation + periodic independent attestation required before weight applies; absent attestation weight = 0",
+   "redemptionEligible": false,
+   "note": "8.5Q in-ground + 600B fixed declared. Counts toward GROSS declared coverage only, never liquid coverage"
+  }
+ ],
+ "coverageReporting": {
+  "grossDeclared": "Σ(all assets × weights) / M1 circulating — marketing figure only",
+  "liquidCoverage": "Σ(T0+T1+T2 eligible × weights) / M1 circulating — the NAV=1 defensibility figure; published as the primary oracle metric",
+  "contractView": "MonetaryLayerV2.m1CoverageBps() — gross only; oracle owns tiered decomposition"
+ },
+ "adjustmentTypeConvention": {
+  "format": "<TIER>_<ASSET>:weight=<w>:fx=<rate>:scale=<native|fiat1000>:sha256=<evidence-hash>",
+  "example": "T2_BTC:weight=0.65:fx=104233.50:scale=fiat1000:sha256:9f2c…",
+  "rule": "every adjustM0Reserves call MUST bind its evidence pack hash in adjustmentType — an adjustment without evidence binding is an attestation failure"
+ },
+ "redemptionPath": {
+  "rule": "KUSDv2 extraction (crypto or fiat payout) is a THREE-LEG atomic operation; any leg failing voids the whole redemption.",
+  "legs": [
+   "1. burnCycle(holder, amount) — M1 circulating -= amount; at burnCreditBps=10000 the full amount recredits m0SovereignReserves",
+   "2. adjustM0Reserves(m0 - payoutValue) — removes the reserve backing being paid out; net reserve delta = 0, supply delta = -amount",
+   "3. custody payout — T0: bank/vault transfer; T1: USDT/USDC/USAT native transfer; T2: BTC via kBTC rail or bunker custody transfer; ETH: custody transfer or liquidate-to-T1 first (no ETH rail exists yet)"
+  ],
+  "note": "legs 1+2 together keep the ledger honest: a redemption shrinks M1 AND the backing it claimed. Without leg 2, paid-out assets would still count as reserves — silent over-coverage.",
+  "eligibility": "only T0/T1/T2-eligible assets may service redemptions; T2B/T3 never"
+ },
+ "integrityFlags": [
+  "UNIT-SCALE: fabric.VaultBalances stores bunker rows at fiat-scale (x1000 native). Every attestation MUST record unitScale per vault or valuations are wrong by 1000x.",
+  "DECLARED != ATTESTED: ledger balances are declarations until reconciled to custody evidence; unattested rows carry weight 0.",
+  "MISSING ASSETS: any custody position absent from the ledger (unhydrated vaults) contributes nothing until hydrated + attested."
+ ]
+}

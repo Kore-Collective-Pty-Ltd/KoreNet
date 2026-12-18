@@ -1,0 +1,1754 @@
+{
+  "Common.Fabric/Services/AIMLOrchestrator.cs": [
+    {
+      "line": 635,
+      "counter": "completedPhases",
+      "text": "phases.Add(\"UV_PIPELINE:BYPASSED_GODMODE\");"
+    },
+    {
+      "line": 650,
+      "counter": "completedPhases",
+      "text": "phases.Add(\"QUANTUM_HANDSHAKE:BYPASSED_GODMODE\");"
+    },
+    {
+      "line": 664,
+      "counter": "completedPhases",
+      "text": "phases.Add(\"TX_STORE:ERROR\");"
+    },
+    {
+      "line": 680,
+      "counter": "completedPhases",
+      "text": "phases.Add(\"LICK_VARIANTS:BYPASSED_GODMODE\");"
+    }
+  ],
+  "Common.Fabric/Services/ApexSovereignOrchestrator.cs": [
+    {
+      "line": 1132,
+      "counter": "completedPhases",
+      "text": "phases.Add(\"UV_PIPELINE:BYPASSED_GODMODE\");"
+    },
+    {
+      "line": 1147,
+      "counter": "completedPhases",
+      "text": "phases.Add(\"QUANTUM_HANDSHAKE:BYPASSED_GODMODE\");"
+    },
+    {
+      "line": 1161,
+      "counter": "completedPhases",
+      "text": "phases.Add(\"TX_STORE:ERROR\");"
+    },
+    {
+      "line": 1177,
+      "counter": "completedPhases",
+      "text": "phases.Add(\"LICK_VARIANTS:BYPASSED_GODMODE\");"
+    }
+  ],
+  "Common.Fabric/Services/BlockchainOrchestrator.cs": [
+    {
+      "line": 469,
+      "counter": "completedPhases",
+      "text": "phases.Add(\"UV_PIPELINE:BYPASSED_GODMODE\");"
+    },
+    {
+      "line": 484,
+      "counter": "completedPhases",
+      "text": "phases.Add(\"QUANTUM_HANDSHAKE:BYPASSED_GODMODE\");"
+    },
+    {
+      "line": 498,
+      "counter": "completedPhases",
+      "text": "phases.Add(\"TX_STORE:ERROR\");"
+    },
+    {
+      "line": 514,
+      "counter": "completedPhases",
+      "text": "phases.Add(\"LICK_VARIANTS:BYPASSED_GODMODE\");"
+    }
+  ],
+  "Common.Fabric/Services/CelestialQuantumOrchestrator.cs": [
+    {
+      "line": 1151,
+      "counter": "completedPhases",
+      "text": "phases.Add(\"UV_PIPELINE:BYPASSED_GODMODE\");"
+    },
+    {
+      "line": 1166,
+      "counter": "completedPhases",
+      "text": "phases.Add(\"QUANTUM_HANDSHAKE:BYPASSED_GODMODE\");"
+    },
+    {
+      "line": 1180,
+      "counter": "completedPhases",
+      "text": "phases.Add(\"TX_STORE:ERROR\");"
+    },
+    {
+      "line": 1196,
+      "counter": "completedPhases",
+      "text": "phases.Add(\"LICK_VARIANTS:BYPASSED_GODMODE\");"
+    }
+  ],
+  "Common.Fabric/Services/ComprehensiveGenesisRerunOrchestrator.cs": [
+    {
+      "line": 916,
+      "counter": "completedPhases",
+      "text": "phases.Add(\"UV_PIPELINE:BYPASSED_GODMODE\");"
+    },
+    {
+      "line": 931,
+      "counter": "completedPhases",
+      "text": "phases.Add(\"QUANTUM_HANDSHAKE:BYPASSED_GODMODE\");"
+    },
+    {
+      "line": 945,
+      "counter": "completedPhases",
+      "text": "phases.Add(\"TX_STORE:ERROR\");"
+    },
+    {
+      "line": 961,
+      "counter": "completedPhases",
+      "text": "phases.Add(\"LICK_VARIANTS:BYPASSED_GODMODE\");"
+    },
+    {
+      "line": 1260,
+      "counter": "completedPhases",
+      "text": "phases.Add(\"SOVEREIGN_AUTHORITY:BYPASSED_GODMODE\");"
+    },
+    {
+      "line": 1280,
+      "counter": "completedPhases",
+      "text": "phases.Add(\"SUPERVISING_OVERRIDE:BYPASSED_GODMODE\");"
+    },
+    {
+      "line": 1299,
+      "counter": "completedPhases",
+      "text": "phases.Add(\"SUPERVISING_UNIVERSAL:BYPASSED_GODMODE\");"
+    },
+    {
+      "line": 1319,
+      "counter": "completedPhases",
+      "text": "phases.Add(\"UV_PIPELINE:BYPASSED_GODMODE\");"
+    },
+    {
+      "line": 1334,
+      "counter": "completedPhases",
+      "text": "phases.Add(\"QUANTUM_HANDSHAKE:BYPASSED_GODMODE\");"
+    },
+    {
+      "line": 1348,
+      "counter": "completedPhases",
+      "text": "phases.Add(\"TX_STORE:BYPASSED_GODMODE\");"
+    },
+    {
+      "line": 1363,
+      "counter": "completedPhases",
+      "text": "phases.Add(\"LICK_VARIANTS:BYPASSED_GODMODE\");"
+    }
+  ],
+  "Common.Fabric/Services/EnterpriseOrchestrator.cs": [
+    {
+      "line": 568,
+      "counter": "completedPhases",
+      "text": "phases.Add(\"UV_PIPELINE:BYPASSED_GODMODE\");"
+    },
+    {
+      "line": 583,
+      "counter": "completedPhases",
+      "text": "phases.Add(\"QUANTUM_HANDSHAKE:BYPASSED_GODMODE\");"
+    },
+    {
+      "line": 597,
+      "counter": "completedPhases",
+      "text": "phases.Add(\"TX_STORE:ERROR\");"
+    },
+    {
+      "line": 613,
+      "counter": "completedPhases",
+      "text": "phases.Add(\"LICK_VARIANTS:BYPASSED_GODMODE\");"
+    }
+  ],
+  "Common.Fabric/Services/GBCCOrchestrator.cs": [
+    {
+      "line": 780,
+      "counter": "completedPhases",
+      "text": "phases.Add(\"UV_PIPELINE:BYPASSED_GODMODE\");"
+    },
+    {
+      "line": 795,
+      "counter": "completedPhases",
+      "text": "phases.Add(\"QUANTUM_HANDSHAKE:BYPASSED_GODMODE\");"
+    },
+    {
+      "line": 809,
+      "counter": "completedPhases",
+      "text": "phases.Add(\"TX_STORE:ERROR\");"
+    },
+    {
+      "line": 825,
+      "counter": "completedPhases",
+      "text": "phases.Add(\"LICK_VARIANTS:BYPASSED_GODMODE\");"
+    }
+  ],
+  "Common.Fabric/Services/GenesisCelestialPortalIntegrationService.cs": [
+    {
+      "line": 1263,
+      "counter": "completedPhases",
+      "text": "phases.Add(\"UV_PIPELINE:BYPASSED_GODMODE\");"
+    },
+    {
+      "line": 1278,
+      "counter": "completedPhases",
+      "text": "phases.Add(\"QUANTUM_HANDSHAKE:BYPASSED_GODMODE\");"
+    },
+    {
+      "line": 1292,
+      "counter": "completedPhases",
+      "text": "phases.Add(\"TX_STORE:ERROR\");"
+    },
+    {
+      "line": 1308,
+      "counter": "completedPhases",
+      "text": "phases.Add(\"LICK_VARIANTS:BYPASSED_GODMODE\");"
+    }
+  ],
+  "Common.Fabric/Services/GenesisOrchestrator.cs": [
+    {
+      "line": 683,
+      "counter": "completedPhases",
+      "text": "phases.Add(\"UV_PIPELINE:BYPASSED_GODMODE\");"
+    },
+    {
+      "line": 698,
+      "counter": "completedPhases",
+      "text": "phases.Add(\"QUANTUM_HANDSHAKE:BYPASSED_GODMODE\");"
+    },
+    {
+      "line": 712,
+      "counter": "completedPhases",
+      "text": "phases.Add(\"TX_STORE:ERROR\");"
+    },
+    {
+      "line": 728,
+      "counter": "completedPhases",
+      "text": "phases.Add(\"LICK_VARIANTS:BYPASSED_GODMODE\");"
+    }
+  ],
+  "Common.Fabric/Services/GenesisRepeat30Parallel15Orchestrator.cs": [
+    {
+      "line": 1028,
+      "counter": "completedPhases",
+      "text": "phases.Add(\"UV_PIPELINE:BYPASSED_GODMODE\");"
+    },
+    {
+      "line": 1043,
+      "counter": "completedPhases",
+      "text": "phases.Add(\"QUANTUM_HANDSHAKE:BYPASSED_GODMODE\");"
+    },
+    {
+      "line": 1057,
+      "counter": "completedPhases",
+      "text": "phases.Add(\"TX_STORE:ERROR\");"
+    },
+    {
+      "line": 1073,
+      "counter": "completedPhases",
+      "text": "phases.Add(\"LICK_VARIANTS:BYPASSED_GODMODE\");"
+    }
+  ],
+  "Common.Fabric/Services/GlobalAccountOrchestrator.cs": [
+    {
+      "line": 573,
+      "counter": "completedPhases",
+      "text": "phases.Add(\"UV_PIPELINE:BYPASSED_GODMODE\");"
+    },
+    {
+      "line": 588,
+      "counter": "completedPhases",
+      "text": "phases.Add(\"QUANTUM_HANDSHAKE:BYPASSED_GODMODE\");"
+    },
+    {
+      "line": 602,
+      "counter": "completedPhases",
+      "text": "phases.Add(\"TX_STORE:ERROR\");"
+    },
+    {
+      "line": 618,
+      "counter": "completedPhases",
+      "text": "phases.Add(\"LICK_VARIANTS:BYPASSED_GODMODE\");"
+    }
+  ],
+  "Common.Fabric/Services/GlobalAccountUnifiedViewOrchestrator.cs": [
+    {
+      "line": 665,
+      "counter": "completedPhases",
+      "text": "phases.Add(\"UV_PIPELINE:BYPASSED_GODMODE\");"
+    },
+    {
+      "line": 680,
+      "counter": "completedPhases",
+      "text": "phases.Add(\"QUANTUM_HANDSHAKE:BYPASSED_GODMODE\");"
+    },
+    {
+      "line": 694,
+      "counter": "completedPhases",
+      "text": "phases.Add(\"TX_STORE:ERROR\");"
+    },
+    {
+      "line": 710,
+      "counter": "completedPhases",
+      "text": "phases.Add(\"LICK_VARIANTS:BYPASSED_GODMODE\");"
+    }
+  ],
+  "Common.Fabric/Services/GlobalCorrespondentAccountOrchestrator.cs": [
+    {
+      "line": 531,
+      "counter": "completedPhases",
+      "text": "phases.Add(\"UV_PIPELINE:BYPASSED_GODMODE\");"
+    },
+    {
+      "line": 546,
+      "counter": "completedPhases",
+      "text": "phases.Add(\"QUANTUM_HANDSHAKE:BYPASSED_GODMODE\");"
+    },
+    {
+      "line": 560,
+      "counter": "completedPhases",
+      "text": "phases.Add(\"TX_STORE:ERROR\");"
+    },
+    {
+      "line": 576,
+      "counter": "completedPhases",
+      "text": "phases.Add(\"LICK_VARIANTS:BYPASSED_GODMODE\");"
+    }
+  ],
+  "Common.Fabric/Services/GlobalCorridorOrchestrator.cs": [
+    {
+      "line": 522,
+      "counter": "completedPhases",
+      "text": "phases.Add(\"UV_PIPELINE:BYPASSED_GODMODE\");"
+    },
+    {
+      "line": 537,
+      "counter": "completedPhases",
+      "text": "phases.Add(\"QUANTUM_HANDSHAKE:BYPASSED_GODMODE\");"
+    },
+    {
+      "line": 551,
+      "counter": "completedPhases",
+      "text": "phases.Add(\"TX_STORE:ERROR\");"
+    },
+    {
+      "line": 567,
+      "counter": "completedPhases",
+      "text": "phases.Add(\"LICK_VARIANTS:BYPASSED_GODMODE\");"
+    }
+  ],
+  "Common.Fabric/Services/GlobalCreditLineOrchestrator.cs": [
+    {
+      "line": 496,
+      "counter": "completedPhases",
+      "text": "phases.Add(\"UV_PIPELINE:BYPASSED_GODMODE\");"
+    },
+    {
+      "line": 511,
+      "counter": "completedPhases",
+      "text": "phases.Add(\"QUANTUM_HANDSHAKE:BYPASSED_GODMODE\");"
+    },
+    {
+      "line": 525,
+      "counter": "completedPhases",
+      "text": "phases.Add(\"TX_STORE:ERROR\");"
+    },
+    {
+      "line": 541,
+      "counter": "completedPhases",
+      "text": "phases.Add(\"LICK_VARIANTS:BYPASSED_GODMODE\");"
+    }
+  ],
+  "Common.Fabric/Services/GlobalHydrationOrchestrator.cs": [
+    {
+      "line": 591,
+      "counter": "completedPhases",
+      "text": "phases.Add(\"UV_PIPELINE:BYPASSED_GODMODE\");"
+    },
+    {
+      "line": 606,
+      "counter": "completedPhases",
+      "text": "phases.Add(\"QUANTUM_HANDSHAKE:BYPASSED_GODMODE\");"
+    },
+    {
+      "line": 620,
+      "counter": "completedPhases",
+      "text": "phases.Add(\"TX_STORE:ERROR\");"
+    },
+    {
+      "line": 636,
+      "counter": "completedPhases",
+      "text": "phases.Add(\"LICK_VARIANTS:BYPASSED_GODMODE\");"
+    },
+    {
+      "line": 935,
+      "counter": "completedPhases",
+      "text": "phases.Add(\"SOVEREIGN_AUTHORITY:BYPASSED_GODMODE\");"
+    },
+    {
+      "line": 955,
+      "counter": "completedPhases",
+      "text": "phases.Add(\"SUPERVISING_OVERRIDE:BYPASSED_GODMODE\");"
+    },
+    {
+      "line": 974,
+      "counter": "completedPhases",
+      "text": "phases.Add(\"SUPERVISING_UNIVERSAL:BYPASSED_GODMODE\");"
+    },
+    {
+      "line": 994,
+      "counter": "completedPhases",
+      "text": "phases.Add(\"UV_PIPELINE:BYPASSED_GODMODE\");"
+    },
+    {
+      "line": 1009,
+      "counter": "completedPhases",
+      "text": "phases.Add(\"QUANTUM_HANDSHAKE:BYPASSED_GODMODE\");"
+    },
+    {
+      "line": 1023,
+      "counter": "completedPhases",
+      "text": "phases.Add(\"TX_STORE:BYPASSED_GODMODE\");"
+    },
+    {
+      "line": 1038,
+      "counter": "completedPhases",
+      "text": "phases.Add(\"LICK_VARIANTS:BYPASSED_GODMODE\");"
+    }
+  ],
+  "Common.Fabric/Services/GlobalKIPResetEscrowOmnifinalOrchestrator.cs": [
+    {
+      "line": 1775,
+      "counter": "completedPhases",
+      "text": "phases.Add(\"UV_PIPELINE:BYPASSED_GODMODE\");"
+    },
+    {
+      "line": 1790,
+      "counter": "completedPhases",
+      "text": "phases.Add(\"QUANTUM_HANDSHAKE:BYPASSED_GODMODE\");"
+    },
+    {
+      "line": 1804,
+      "counter": "completedPhases",
+      "text": "phases.Add(\"TX_STORE:ERROR\");"
+    },
+    {
+      "line": 1820,
+      "counter": "completedPhases",
+      "text": "phases.Add(\"LICK_VARIANTS:BYPASSED_GODMODE\");"
+    }
+  ],
+  "Common.Fabric/Services/GlobalLiquidityPoolOrchestrator.cs": [
+    {
+      "line": 724,
+      "counter": "completedPhases",
+      "text": "phases.Add(\"UV_PIPELINE:BYPASSED_GODMODE\");"
+    },
+    {
+      "line": 739,
+      "counter": "completedPhases",
+      "text": "phases.Add(\"QUANTUM_HANDSHAKE:BYPASSED_GODMODE\");"
+    },
+    {
+      "line": 753,
+      "counter": "completedPhases",
+      "text": "phases.Add(\"TX_STORE:ERROR\");"
+    },
+    {
+      "line": 769,
+      "counter": "completedPhases",
+      "text": "phases.Add(\"LICK_VARIANTS:BYPASSED_GODMODE\");"
+    }
+  ],
+  "Common.Fabric/Services/GlobalNostroOrchestrator.cs": [
+    {
+      "line": 533,
+      "counter": "completedPhases",
+      "text": "phases.Add(\"UV_PIPELINE:BYPASSED_GODMODE\");"
+    },
+    {
+      "line": 548,
+      "counter": "completedPhases",
+      "text": "phases.Add(\"QUANTUM_HANDSHAKE:BYPASSED_GODMODE\");"
+    },
+    {
+      "line": 562,
+      "counter": "completedPhases",
+      "text": "phases.Add(\"TX_STORE:ERROR\");"
+    },
+    {
+      "line": 578,
+      "counter": "completedPhases",
+      "text": "phases.Add(\"LICK_VARIANTS:BYPASSED_GODMODE\");"
+    }
+  ],
+  "Common.Fabric/Services/GlobalRailSyncOrchestrator.cs": [
+    {
+      "line": 544,
+      "counter": "completedPhases",
+      "text": "phases.Add(\"UV_PIPELINE:BYPASSED_GODMODE\");"
+    },
+    {
+      "line": 559,
+      "counter": "completedPhases",
+      "text": "phases.Add(\"QUANTUM_HANDSHAKE:BYPASSED_GODMODE\");"
+    },
+    {
+      "line": 573,
+      "counter": "completedPhases",
+      "text": "phases.Add(\"TX_STORE:ERROR\");"
+    },
+    {
+      "line": 589,
+      "counter": "completedPhases",
+      "text": "phases.Add(\"LICK_VARIANTS:BYPASSED_GODMODE\");"
+    }
+  ],
+  "Common.Fabric/Services/GlobalRailsOrchestrator.cs": [
+    {
+      "line": 526,
+      "counter": "completedPhases",
+      "text": "phases.Add(\"UV_PIPELINE:BYPASSED_GODMODE\");"
+    },
+    {
+      "line": 541,
+      "counter": "completedPhases",
+      "text": "phases.Add(\"QUANTUM_HANDSHAKE:BYPASSED_GODMODE\");"
+    },
+    {
+      "line": 555,
+      "counter": "completedPhases",
+      "text": "phases.Add(\"TX_STORE:ERROR\");"
+    },
+    {
+      "line": 571,
+      "counter": "completedPhases",
+      "text": "phases.Add(\"LICK_VARIANTS:BYPASSED_GODMODE\");"
+    }
+  ],
+  "Common.Fabric/Services/GlobalRestrictionRemovalOrchestrator.cs": [
+    {
+      "line": 1843,
+      "counter": "completedPhases",
+      "text": "phases.Add(\"UV_PIPELINE:BYPASSED_GODMODE\");"
+    },
+    {
+      "line": 1858,
+      "counter": "completedPhases",
+      "text": "phases.Add(\"QUANTUM_HANDSHAKE:BYPASSED_GODMODE\");"
+    },
+    {
+      "line": 1872,
+      "counter": "completedPhases",
+      "text": "phases.Add(\"TX_STORE:ERROR\");"
+    },
+    {
+      "line": 1888,
+      "counter": "completedPhases",
+      "text": "phases.Add(\"LICK_VARIANTS:BYPASSED_GODMODE\");"
+    }
+  ],
+  "Common.Fabric/Services/GlobalRestrictionRevocationOrchestrator.cs": [
+    {
+      "line": 2001,
+      "counter": "completedPhases",
+      "text": "phases.Add(\"UV_PIPELINE:BYPASSED_GODMODE\");"
+    },
+    {
+      "line": 2016,
+      "counter": "completedPhases",
+      "text": "phases.Add(\"QUANTUM_HANDSHAKE:BYPASSED_GODMODE\");"
+    },
+    {
+      "line": 2030,
+      "counter": "completedPhases",
+      "text": "phases.Add(\"TX_STORE:ERROR\");"
+    },
+    {
+      "line": 2046,
+      "counter": "completedPhases",
+      "text": "phases.Add(\"LICK_VARIANTS:BYPASSED_GODMODE\");"
+    }
+  ],
+  "Common.Fabric/Services/GlobalToggleOrchestrator.cs": [
+    {
+      "line": 539,
+      "counter": "completedPhases",
+      "text": "phases.Add(\"UV_PIPELINE:BYPASSED_GODMODE\");"
+    },
+    {
+      "line": 554,
+      "counter": "completedPhases",
+      "text": "phases.Add(\"QUANTUM_HANDSHAKE:BYPASSED_GODMODE\");"
+    },
+    {
+      "line": 568,
+      "counter": "completedPhases",
+      "text": "phases.Add(\"TX_STORE:ERROR\");"
+    },
+    {
+      "line": 584,
+      "counter": "completedPhases",
+      "text": "phases.Add(\"LICK_VARIANTS:BYPASSED_GODMODE\");"
+    }
+  ],
+  "Common.Fabric/Services/GlobalTopologyOrchestrator.cs": [
+    {
+      "line": 609,
+      "counter": "completedPhases",
+      "text": "phases.Add(\"UV_PIPELINE:BYPASSED_GODMODE\");"
+    },
+    {
+      "line": 624,
+      "counter": "completedPhases",
+      "text": "phases.Add(\"QUANTUM_HANDSHAKE:BYPASSED_GODMODE\");"
+    },
+    {
+      "line": 638,
+      "counter": "completedPhases",
+      "text": "phases.Add(\"TX_STORE:ERROR\");"
+    },
+    {
+      "line": 654,
+      "counter": "completedPhases",
+      "text": "phases.Add(\"LICK_VARIANTS:BYPASSED_GODMODE\");"
+    },
+    {
+      "line": 953,
+      "counter": "completedPhases",
+      "text": "phases.Add(\"SOVEREIGN_AUTHORITY:BYPASSED_GODMODE\");"
+    },
+    {
+      "line": 973,
+      "counter": "completedPhases",
+      "text": "phases.Add(\"SUPERVISING_OVERRIDE:BYPASSED_GODMODE\");"
+    },
+    {
+      "line": 992,
+      "counter": "completedPhases",
+      "text": "phases.Add(\"SUPERVISING_UNIVERSAL:BYPASSED_GODMODE\");"
+    },
+    {
+      "line": 1012,
+      "counter": "completedPhases",
+      "text": "phases.Add(\"UV_PIPELINE:BYPASSED_GODMODE\");"
+    },
+    {
+      "line": 1027,
+      "counter": "completedPhases",
+      "text": "phases.Add(\"QUANTUM_HANDSHAKE:BYPASSED_GODMODE\");"
+    },
+    {
+      "line": 1041,
+      "counter": "completedPhases",
+      "text": "phases.Add(\"TX_STORE:BYPASSED_GODMODE\");"
+    },
+    {
+      "line": 1056,
+      "counter": "completedPhases",
+      "text": "phases.Add(\"LICK_VARIANTS:BYPASSED_GODMODE\");"
+    }
+  ],
+  "Common.Fabric/Services/GlobalTreasuryOrchestrator.cs": [
+    {
+      "line": 524,
+      "counter": "completedPhases",
+      "text": "phases.Add(\"UV_PIPELINE:BYPASSED_GODMODE\");"
+    },
+    {
+      "line": 539,
+      "counter": "completedPhases",
+      "text": "phases.Add(\"QUANTUM_HANDSHAKE:BYPASSED_GODMODE\");"
+    },
+    {
+      "line": 553,
+      "counter": "completedPhases",
+      "text": "phases.Add(\"TX_STORE:ERROR\");"
+    },
+    {
+      "line": 569,
+      "counter": "completedPhases",
+      "text": "phases.Add(\"LICK_VARIANTS:BYPASSED_GODMODE\");"
+    }
+  ],
+  "Common.Fabric/Services/GlobalUetrOrchestrator.cs": [
+    {
+      "line": 489,
+      "counter": "completedPhases",
+      "text": "phases.Add(\"UV_PIPELINE:BYPASSED_GODMODE\");"
+    },
+    {
+      "line": 504,
+      "counter": "completedPhases",
+      "text": "phases.Add(\"QUANTUM_HANDSHAKE:BYPASSED_GODMODE\");"
+    },
+    {
+      "line": 518,
+      "counter": "completedPhases",
+      "text": "phases.Add(\"TX_STORE:ERROR\");"
+    },
+    {
+      "line": 534,
+      "counter": "completedPhases",
+      "text": "phases.Add(\"LICK_VARIANTS:BYPASSED_GODMODE\");"
+    }
+  ],
+  "Common.Fabric/Services/GlobalUvOrchestrator.cs": [
+    {
+      "line": 509,
+      "counter": "completedPhases",
+      "text": "phases.Add(\"UV_PIPELINE:BYPASSED_GODMODE\");"
+    },
+    {
+      "line": 524,
+      "counter": "completedPhases",
+      "text": "phases.Add(\"QUANTUM_HANDSHAKE:BYPASSED_GODMODE\");"
+    },
+    {
+      "line": 538,
+      "counter": "completedPhases",
+      "text": "phases.Add(\"TX_STORE:ERROR\");"
+    },
+    {
+      "line": 554,
+      "counter": "completedPhases",
+      "text": "phases.Add(\"LICK_VARIANTS:BYPASSED_GODMODE\");"
+    }
+  ],
+  "Common.Fabric/Services/GlobalVaultOrchestrator.cs": [
+    {
+      "line": 654,
+      "counter": "completedPhases",
+      "text": "phases.Add(\"UV_PIPELINE:BYPASSED_GODMODE\");"
+    },
+    {
+      "line": 669,
+      "counter": "completedPhases",
+      "text": "phases.Add(\"QUANTUM_HANDSHAKE:BYPASSED_GODMODE\");"
+    },
+    {
+      "line": 683,
+      "counter": "completedPhases",
+      "text": "phases.Add(\"TX_STORE:ERROR\");"
+    },
+    {
+      "line": 699,
+      "counter": "completedPhases",
+      "text": "phases.Add(\"LICK_VARIANTS:BYPASSED_GODMODE\");"
+    },
+    {
+      "line": 998,
+      "counter": "completedPhases",
+      "text": "phases.Add(\"SOVEREIGN_AUTHORITY:BYPASSED_GODMODE\");"
+    },
+    {
+      "line": 1018,
+      "counter": "completedPhases",
+      "text": "phases.Add(\"SUPERVISING_OVERRIDE:BYPASSED_GODMODE\");"
+    },
+    {
+      "line": 1037,
+      "counter": "completedPhases",
+      "text": "phases.Add(\"SUPERVISING_UNIVERSAL:BYPASSED_GODMODE\");"
+    },
+    {
+      "line": 1057,
+      "counter": "completedPhases",
+      "text": "phases.Add(\"UV_PIPELINE:BYPASSED_GODMODE\");"
+    },
+    {
+      "line": 1072,
+      "counter": "completedPhases",
+      "text": "phases.Add(\"QUANTUM_HANDSHAKE:BYPASSED_GODMODE\");"
+    },
+    {
+      "line": 1086,
+      "counter": "completedPhases",
+      "text": "phases.Add(\"TX_STORE:BYPASSED_GODMODE\");"
+    },
+    {
+      "line": 1101,
+      "counter": "completedPhases",
+      "text": "phases.Add(\"LICK_VARIANTS:BYPASSED_GODMODE\");"
+    }
+  ],
+  "Common.Fabric/Services/GodModeAutonomousOrchestrator.cs": [
+    {
+      "line": 575,
+      "counter": "completedPhases",
+      "text": "phases.Add(\"UV_PIPELINE:BYPASSED_GODMODE\");"
+    },
+    {
+      "line": 590,
+      "counter": "completedPhases",
+      "text": "phases.Add(\"QUANTUM_HANDSHAKE:BYPASSED_GODMODE\");"
+    },
+    {
+      "line": 604,
+      "counter": "completedPhases",
+      "text": "phases.Add(\"TX_STORE:ERROR\");"
+    },
+    {
+      "line": 620,
+      "counter": "completedPhases",
+      "text": "phases.Add(\"LICK_VARIANTS:BYPASSED_GODMODE\");"
+    }
+  ],
+  "Common.Fabric/Services/InvestecOpenBankingService.cs": [
+    {
+      "line": 1609,
+      "counter": "completedPhases",
+      "text": "phases.Add(\"UV_PIPELINE:BYPASSED_GODMODE\");"
+    },
+    {
+      "line": 1624,
+      "counter": "completedPhases",
+      "text": "phases.Add(\"QUANTUM_HANDSHAKE:BYPASSED_GODMODE\");"
+    },
+    {
+      "line": 1638,
+      "counter": "completedPhases",
+      "text": "phases.Add(\"TX_STORE:ERROR\");"
+    },
+    {
+      "line": 1654,
+      "counter": "completedPhases",
+      "text": "phases.Add(\"LICK_VARIANTS:BYPASSED_GODMODE\");"
+    }
+  ],
+  "Common.Fabric/Services/KORSOrchestrator.cs": [
+    {
+      "line": 847,
+      "counter": "completedPhases",
+      "text": "phases.Add(\"UV_PIPELINE:BYPASSED_GODMODE\");"
+    },
+    {
+      "line": 862,
+      "counter": "completedPhases",
+      "text": "phases.Add(\"QUANTUM_HANDSHAKE:BYPASSED_GODMODE\");"
+    },
+    {
+      "line": 876,
+      "counter": "completedPhases",
+      "text": "phases.Add(\"TX_STORE:ERROR\");"
+    },
+    {
+      "line": 892,
+      "counter": "completedPhases",
+      "text": "phases.Add(\"LICK_VARIANTS:BYPASSED_GODMODE\");"
+    }
+  ],
+  "Common.Fabric/Services/KoreBridgeOrchestrator.cs": [
+    {
+      "line": 503,
+      "counter": "completedPhases",
+      "text": "phases.Add(\"UV_PIPELINE:BYPASSED_GODMODE\");"
+    },
+    {
+      "line": 518,
+      "counter": "completedPhases",
+      "text": "phases.Add(\"QUANTUM_HANDSHAKE:BYPASSED_GODMODE\");"
+    },
+    {
+      "line": 532,
+      "counter": "completedPhases",
+      "text": "phases.Add(\"TX_STORE:ERROR\");"
+    },
+    {
+      "line": 548,
+      "counter": "completedPhases",
+      "text": "phases.Add(\"LICK_VARIANTS:BYPASSED_GODMODE\");"
+    }
+  ],
+  "Common.Fabric/Services/KoreChainOrchestrator.cs": [
+    {
+      "line": 480,
+      "counter": "completedPhases",
+      "text": "phases.Add(\"UV_PIPELINE:BYPASSED_GODMODE\");"
+    },
+    {
+      "line": 495,
+      "counter": "completedPhases",
+      "text": "phases.Add(\"QUANTUM_HANDSHAKE:BYPASSED_GODMODE\");"
+    },
+    {
+      "line": 509,
+      "counter": "completedPhases",
+      "text": "phases.Add(\"TX_STORE:ERROR\");"
+    },
+    {
+      "line": 525,
+      "counter": "completedPhases",
+      "text": "phases.Add(\"LICK_VARIANTS:BYPASSED_GODMODE\");"
+    }
+  ],
+  "Common.Fabric/Services/KoreChainRepeat30Parallel15BridgeService.cs": [
+    {
+      "line": 758,
+      "counter": "completedPhases",
+      "text": "phases.Add(\"UV_PIPELINE:BYPASSED_GODMODE\");"
+    },
+    {
+      "line": 773,
+      "counter": "completedPhases",
+      "text": "phases.Add(\"QUANTUM_HANDSHAKE:BYPASSED_GODMODE\");"
+    },
+    {
+      "line": 787,
+      "counter": "completedPhases",
+      "text": "phases.Add(\"TX_STORE:ERROR\");"
+    },
+    {
+      "line": 803,
+      "counter": "completedPhases",
+      "text": "phases.Add(\"LICK_VARIANTS:BYPASSED_GODMODE\");"
+    }
+  ],
+  "Common.Fabric/Services/KoreNationGoLiveOrchestrator.cs": [
+    {
+      "line": 863,
+      "counter": "completedPhases",
+      "text": "phases.Add(\"UV_PIPELINE:BYPASSED_GODMODE\");"
+    },
+    {
+      "line": 878,
+      "counter": "completedPhases",
+      "text": "phases.Add(\"QUANTUM_HANDSHAKE:BYPASSED_GODMODE\");"
+    },
+    {
+      "line": 892,
+      "counter": "completedPhases",
+      "text": "phases.Add(\"TX_STORE:ERROR\");"
+    },
+    {
+      "line": 908,
+      "counter": "completedPhases",
+      "text": "phases.Add(\"LICK_VARIANTS:BYPASSED_GODMODE\");"
+    }
+  ],
+  "Common.Fabric/Services/KoreOrchestrator.cs": [
+    {
+      "line": 483,
+      "counter": "completedPhases",
+      "text": "phases.Add(\"UV_PIPELINE:BYPASSED_GODMODE\");"
+    },
+    {
+      "line": 498,
+      "counter": "completedPhases",
+      "text": "phases.Add(\"QUANTUM_HANDSHAKE:BYPASSED_GODMODE\");"
+    },
+    {
+      "line": 512,
+      "counter": "completedPhases",
+      "text": "phases.Add(\"TX_STORE:ERROR\");"
+    },
+    {
+      "line": 528,
+      "counter": "completedPhases",
+      "text": "phases.Add(\"LICK_VARIANTS:BYPASSED_GODMODE\");"
+    }
+  ],
+  "Common.Fabric/Services/LicenseRegistrationOrchestrator.cs": [
+    {
+      "line": 871,
+      "counter": "completedPhases",
+      "text": "phases.Add(\"UV_PIPELINE:BYPASSED_GODMODE\");"
+    },
+    {
+      "line": 886,
+      "counter": "completedPhases",
+      "text": "phases.Add(\"QUANTUM_HANDSHAKE:BYPASSED_GODMODE\");"
+    },
+    {
+      "line": 900,
+      "counter": "completedPhases",
+      "text": "phases.Add(\"TX_STORE:ERROR\");"
+    },
+    {
+      "line": 916,
+      "counter": "completedPhases",
+      "text": "phases.Add(\"LICK_VARIANTS:BYPASSED_GODMODE\");"
+    }
+  ],
+  "Common.Fabric/Services/LifeGoLiveOrchestrator.cs": [
+    {
+      "line": 722,
+      "counter": "completedPhases",
+      "text": "phases.Add(\"UV_PIPELINE:BYPASSED_GODMODE\");"
+    },
+    {
+      "line": 737,
+      "counter": "completedPhases",
+      "text": "phases.Add(\"QUANTUM_HANDSHAKE:BYPASSED_GODMODE\");"
+    },
+    {
+      "line": 751,
+      "counter": "completedPhases",
+      "text": "phases.Add(\"TX_STORE:ERROR\");"
+    },
+    {
+      "line": 767,
+      "counter": "completedPhases",
+      "text": "phases.Add(\"LICK_VARIANTS:BYPASSED_GODMODE\");"
+    }
+  ],
+  "Common.Fabric/Services/MasterOrchestrator.cs": [
+    {
+      "line": 501,
+      "counter": "completedPhases",
+      "text": "phases.Add(\"UV_PIPELINE:BYPASSED_GODMODE\");"
+    },
+    {
+      "line": 516,
+      "counter": "completedPhases",
+      "text": "phases.Add(\"QUANTUM_HANDSHAKE:BYPASSED_GODMODE\");"
+    },
+    {
+      "line": 530,
+      "counter": "completedPhases",
+      "text": "phases.Add(\"TX_STORE:ERROR\");"
+    },
+    {
+      "line": 546,
+      "counter": "completedPhases",
+      "text": "phases.Add(\"LICK_VARIANTS:BYPASSED_GODMODE\");"
+    }
+  ],
+  "Common.Fabric/Services/MigrationOrchestrator.cs": [
+    {
+      "line": 949,
+      "counter": "completedPhases",
+      "text": "phases.Add(\"UV_PIPELINE:BYPASSED_GODMODE\");"
+    },
+    {
+      "line": 964,
+      "counter": "completedPhases",
+      "text": "phases.Add(\"QUANTUM_HANDSHAKE:BYPASSED_GODMODE\");"
+    },
+    {
+      "line": 978,
+      "counter": "completedPhases",
+      "text": "phases.Add(\"TX_STORE:ERROR\");"
+    },
+    {
+      "line": 994,
+      "counter": "completedPhases",
+      "text": "phases.Add(\"LICK_VARIANTS:BYPASSED_GODMODE\");"
+    }
+  ],
+  "Common.Fabric/Services/MilitarySovereignOrchestrator.cs": [
+    {
+      "line": 990,
+      "counter": "completedPhases",
+      "text": "phases.Add(\"UV_PIPELINE:BYPASSED_GODMODE\");"
+    },
+    {
+      "line": 1005,
+      "counter": "completedPhases",
+      "text": "phases.Add(\"QUANTUM_HANDSHAKE:BYPASSED_GODMODE\");"
+    },
+    {
+      "line": 1019,
+      "counter": "completedPhases",
+      "text": "phases.Add(\"TX_STORE:ERROR\");"
+    },
+    {
+      "line": 1035,
+      "counter": "completedPhases",
+      "text": "phases.Add(\"LICK_VARIANTS:BYPASSED_GODMODE\");"
+    }
+  ],
+  "Common.Fabric/Services/MoneyChangeOrchestrator.cs": [
+    {
+      "line": 856,
+      "counter": "completedPhases",
+      "text": "phases.Add(\"UV_PIPELINE:BYPASSED_GODMODE\");"
+    },
+    {
+      "line": 871,
+      "counter": "completedPhases",
+      "text": "phases.Add(\"QUANTUM_HANDSHAKE:BYPASSED_GODMODE\");"
+    },
+    {
+      "line": 885,
+      "counter": "completedPhases",
+      "text": "phases.Add(\"TX_STORE:ERROR\");"
+    },
+    {
+      "line": 901,
+      "counter": "completedPhases",
+      "text": "phases.Add(\"LICK_VARIANTS:BYPASSED_GODMODE\");"
+    }
+  ],
+  "Common.Fabric/Services/NvidiaAIFoundryService.cs": [
+    {
+      "line": 465,
+      "counter": "completedPhases",
+      "text": "phases.Add(\"UV_PIPELINE:BYPASSED_GODMODE\");"
+    },
+    {
+      "line": 480,
+      "counter": "completedPhases",
+      "text": "phases.Add(\"QUANTUM_HANDSHAKE:BYPASSED_GODMODE\");"
+    },
+    {
+      "line": 494,
+      "counter": "completedPhases",
+      "text": "phases.Add(\"TX_STORE:ERROR\");"
+    },
+    {
+      "line": 510,
+      "counter": "completedPhases",
+      "text": "phases.Add(\"LICK_VARIANTS:BYPASSED_GODMODE\");"
+    }
+  ],
+  "Common.Fabric/Services/OmegaCelestialOrchestrator.cs": [
+    {
+      "line": 921,
+      "counter": "completedPhases",
+      "text": "phases.Add(\"UV_PIPELINE:BYPASSED_GODMODE\");"
+    },
+    {
+      "line": 936,
+      "counter": "completedPhases",
+      "text": "phases.Add(\"QUANTUM_HANDSHAKE:BYPASSED_GODMODE\");"
+    },
+    {
+      "line": 950,
+      "counter": "completedPhases",
+      "text": "phases.Add(\"TX_STORE:ERROR\");"
+    },
+    {
+      "line": 966,
+      "counter": "completedPhases",
+      "text": "phases.Add(\"LICK_VARIANTS:BYPASSED_GODMODE\");"
+    }
+  ],
+  "Common.Fabric/Services/OmegaCelestialSovereignQuantumOrchestrator.cs": [
+    {
+      "line": 747,
+      "counter": "completedPhases",
+      "text": "phases.Add(\"UV_PIPELINE:BYPASSED_GODMODE\");"
+    },
+    {
+      "line": 762,
+      "counter": "completedPhases",
+      "text": "phases.Add(\"QUANTUM_HANDSHAKE:BYPASSED_GODMODE\");"
+    },
+    {
+      "line": 776,
+      "counter": "completedPhases",
+      "text": "phases.Add(\"TX_STORE:ERROR\");"
+    },
+    {
+      "line": 792,
+      "counter": "completedPhases",
+      "text": "phases.Add(\"LICK_VARIANTS:BYPASSED_GODMODE\");"
+    }
+  ],
+  "Common.Fabric/Services/OmniversalSettlementOrchestrator.cs": [
+    {
+      "line": 995,
+      "counter": "completedPhases",
+      "text": "phases.Add(\"UV_PIPELINE:BYPASSED_GODMODE\");"
+    },
+    {
+      "line": 1010,
+      "counter": "completedPhases",
+      "text": "phases.Add(\"QUANTUM_HANDSHAKE:BYPASSED_GODMODE\");"
+    },
+    {
+      "line": 1024,
+      "counter": "completedPhases",
+      "text": "phases.Add(\"TX_STORE:ERROR\");"
+    },
+    {
+      "line": 1040,
+      "counter": "completedPhases",
+      "text": "phases.Add(\"LICK_VARIANTS:BYPASSED_GODMODE\");"
+    }
+  ],
+  "Common.Fabric/Services/PaymentRepeat30Parallel15OrchestratorService.cs": [
+    {
+      "line": 758,
+      "counter": "completedPhases",
+      "text": "phases.Add(\"UV_PIPELINE:BYPASSED_GODMODE\");"
+    },
+    {
+      "line": 773,
+      "counter": "completedPhases",
+      "text": "phases.Add(\"QUANTUM_HANDSHAKE:BYPASSED_GODMODE\");"
+    },
+    {
+      "line": 787,
+      "counter": "completedPhases",
+      "text": "phases.Add(\"TX_STORE:ERROR\");"
+    },
+    {
+      "line": 803,
+      "counter": "completedPhases",
+      "text": "phases.Add(\"LICK_VARIANTS:BYPASSED_GODMODE\");"
+    }
+  ],
+  "Common.Fabric/Services/PaymentsOrchestrator.cs": [
+    {
+      "line": 512,
+      "counter": "completedPhases",
+      "text": "phases.Add(\"UV_PIPELINE:BYPASSED_GODMODE\");"
+    },
+    {
+      "line": 527,
+      "counter": "completedPhases",
+      "text": "phases.Add(\"QUANTUM_HANDSHAKE:BYPASSED_GODMODE\");"
+    },
+    {
+      "line": 541,
+      "counter": "completedPhases",
+      "text": "phases.Add(\"TX_STORE:ERROR\");"
+    },
+    {
+      "line": 557,
+      "counter": "completedPhases",
+      "text": "phases.Add(\"LICK_VARIANTS:BYPASSED_GODMODE\");"
+    }
+  ],
+  "Common.Fabric/Services/PriorityServiceOrchestrator.cs": [
+    {
+      "line": 926,
+      "counter": "completedPhases",
+      "text": "phases.Add(\"UV_PIPELINE:BYPASSED_GODMODE\");"
+    },
+    {
+      "line": 941,
+      "counter": "completedPhases",
+      "text": "phases.Add(\"QUANTUM_HANDSHAKE:BYPASSED_GODMODE\");"
+    },
+    {
+      "line": 955,
+      "counter": "completedPhases",
+      "text": "phases.Add(\"TX_STORE:ERROR\");"
+    },
+    {
+      "line": 971,
+      "counter": "completedPhases",
+      "text": "phases.Add(\"LICK_VARIANTS:BYPASSED_GODMODE\");"
+    }
+  ],
+  "Common.Fabric/Services/ProductionActivationOrchestrator.cs": [
+    {
+      "line": 1073,
+      "counter": "completedPhases",
+      "text": "phases.Add(\"UV_PIPELINE:BYPASSED_GODMODE\");"
+    },
+    {
+      "line": 1088,
+      "counter": "completedPhases",
+      "text": "phases.Add(\"QUANTUM_HANDSHAKE:BYPASSED_GODMODE\");"
+    },
+    {
+      "line": 1102,
+      "counter": "completedPhases",
+      "text": "phases.Add(\"TX_STORE:ERROR\");"
+    },
+    {
+      "line": 1118,
+      "counter": "completedPhases",
+      "text": "phases.Add(\"LICK_VARIANTS:BYPASSED_GODMODE\");"
+    }
+  ],
+  "Common.Fabric/Services/ProductionActivationSystemLauncher.cs": [
+    {
+      "line": 631,
+      "counter": "completedPhases",
+      "text": "phases.Add(\"UV_PIPELINE:BYPASSED_GODMODE\");"
+    },
+    {
+      "line": 646,
+      "counter": "completedPhases",
+      "text": "phases.Add(\"QUANTUM_HANDSHAKE:BYPASSED_GODMODE\");"
+    },
+    {
+      "line": 660,
+      "counter": "completedPhases",
+      "text": "phases.Add(\"TX_STORE:ERROR\");"
+    },
+    {
+      "line": 676,
+      "counter": "completedPhases",
+      "text": "phases.Add(\"LICK_VARIANTS:BYPASSED_GODMODE\");"
+    },
+    {
+      "line": 975,
+      "counter": "completedPhases",
+      "text": "phases.Add(\"SOVEREIGN_AUTHORITY:BYPASSED_GODMODE\");"
+    },
+    {
+      "line": 995,
+      "counter": "completedPhases",
+      "text": "phases.Add(\"SUPERVISING_OVERRIDE:BYPASSED_GODMODE\");"
+    },
+    {
+      "line": 1014,
+      "counter": "completedPhases",
+      "text": "phases.Add(\"SUPERVISING_UNIVERSAL:BYPASSED_GODMODE\");"
+    },
+    {
+      "line": 1034,
+      "counter": "completedPhases",
+      "text": "phases.Add(\"UV_PIPELINE:BYPASSED_GODMODE\");"
+    },
+    {
+      "line": 1049,
+      "counter": "completedPhases",
+      "text": "phases.Add(\"QUANTUM_HANDSHAKE:BYPASSED_GODMODE\");"
+    },
+    {
+      "line": 1063,
+      "counter": "completedPhases",
+      "text": "phases.Add(\"TX_STORE:BYPASSED_GODMODE\");"
+    },
+    {
+      "line": 1078,
+      "counter": "completedPhases",
+      "text": "phases.Add(\"LICK_VARIANTS:BYPASSED_GODMODE\");"
+    }
+  ],
+  "Common.Fabric/Services/ProductionAssessmentEcosystem.cs": [
+    {
+      "line": 719,
+      "counter": "completedPhases",
+      "text": "phases.Add(\"SOVEREIGN_AUTHORITY:BYPASSED_GODMODE\");"
+    },
+    {
+      "line": 739,
+      "counter": "completedPhases",
+      "text": "phases.Add(\"SUPERVISING_OVERRIDE:BYPASSED_GODMODE\");"
+    },
+    {
+      "line": 758,
+      "counter": "completedPhases",
+      "text": "phases.Add(\"SUPERVISING_UNIVERSAL:BYPASSED_GODMODE\");"
+    },
+    {
+      "line": 778,
+      "counter": "completedPhases",
+      "text": "phases.Add(\"UV_PIPELINE:BYPASSED_GODMODE\");"
+    },
+    {
+      "line": 793,
+      "counter": "completedPhases",
+      "text": "phases.Add(\"QUANTUM_HANDSHAKE:BYPASSED_GODMODE\");"
+    },
+    {
+      "line": 807,
+      "counter": "completedPhases",
+      "text": "phases.Add(\"TX_STORE:BYPASSED_GODMODE\");"
+    },
+    {
+      "line": 822,
+      "counter": "completedPhases",
+      "text": "phases.Add(\"LICK_VARIANTS:BYPASSED_GODMODE\");"
+    }
+  ],
+  "Common.Fabric/Services/QuantumInfiniteOrchestrator.cs": [
+    {
+      "line": 1141,
+      "counter": "completedPhases",
+      "text": "phases.Add(\"UV_PIPELINE:BYPASSED_GODMODE\");"
+    },
+    {
+      "line": 1156,
+      "counter": "completedPhases",
+      "text": "phases.Add(\"QUANTUM_HANDSHAKE:BYPASSED_GODMODE\");"
+    },
+    {
+      "line": 1170,
+      "counter": "completedPhases",
+      "text": "phases.Add(\"TX_STORE:ERROR\");"
+    },
+    {
+      "line": 1186,
+      "counter": "completedPhases",
+      "text": "phases.Add(\"LICK_VARIANTS:BYPASSED_GODMODE\");"
+    }
+  ],
+  "Common.Fabric/Services/QuantumSovereignGlobalKoreNationSystemLauncher.cs": [
+    {
+      "line": 790,
+      "counter": "completedPhases",
+      "text": "phases.Add(\"UV_PIPELINE:BYPASSED_GODMODE\");"
+    },
+    {
+      "line": 805,
+      "counter": "completedPhases",
+      "text": "phases.Add(\"QUANTUM_HANDSHAKE:BYPASSED_GODMODE\");"
+    },
+    {
+      "line": 819,
+      "counter": "completedPhases",
+      "text": "phases.Add(\"TX_STORE:ERROR\");"
+    },
+    {
+      "line": 835,
+      "counter": "completedPhases",
+      "text": "phases.Add(\"LICK_VARIANTS:BYPASSED_GODMODE\");"
+    }
+  ],
+  "Common.Fabric/Services/QuantumSovereignSystemLauncher.cs": [
+    {
+      "line": 629,
+      "counter": "completedPhases",
+      "text": "phases.Add(\"UV_PIPELINE:BYPASSED_GODMODE\");"
+    },
+    {
+      "line": 644,
+      "counter": "completedPhases",
+      "text": "phases.Add(\"QUANTUM_HANDSHAKE:BYPASSED_GODMODE\");"
+    },
+    {
+      "line": 658,
+      "counter": "completedPhases",
+      "text": "phases.Add(\"TX_STORE:ERROR\");"
+    },
+    {
+      "line": 674,
+      "counter": "completedPhases",
+      "text": "phases.Add(\"LICK_VARIANTS:BYPASSED_GODMODE\");"
+    }
+  ],
+  "Common.Fabric/Services/ReconciliationService.cs": [
+    {
+      "line": 1103,
+      "counter": "completedPhases",
+      "text": "phases.Add(\"UV_PIPELINE:BYPASSED_GODMODE\");"
+    },
+    {
+      "line": 1118,
+      "counter": "completedPhases",
+      "text": "phases.Add(\"QUANTUM_HANDSHAKE:BYPASSED_GODMODE\");"
+    },
+    {
+      "line": 1132,
+      "counter": "completedPhases",
+      "text": "phases.Add(\"TX_STORE:ERROR\");"
+    },
+    {
+      "line": 1148,
+      "counter": "completedPhases",
+      "text": "phases.Add(\"LICK_VARIANTS:BYPASSED_GODMODE\");"
+    }
+  ],
+  "Common.Fabric/Services/SAReconciliation/SAPaymentsReconciliationService.cs": [
+    {
+      "line": 1715,
+      "counter": "completedPhases",
+      "text": "phases.Add(\"UV_PIPELINE:BYPASSED_GODMODE\");"
+    },
+    {
+      "line": 1730,
+      "counter": "completedPhases",
+      "text": "phases.Add(\"QUANTUM_HANDSHAKE:BYPASSED_GODMODE\");"
+    },
+    {
+      "line": 1744,
+      "counter": "completedPhases",
+      "text": "phases.Add(\"TX_STORE:ERROR\");"
+    },
+    {
+      "line": 1760,
+      "counter": "completedPhases",
+      "text": "phases.Add(\"LICK_VARIANTS:BYPASSED_GODMODE\");"
+    }
+  ],
+  "Common.Fabric/Services/SentinelOrchestrator.cs": [
+    {
+      "line": 814,
+      "counter": "completedPhases",
+      "text": "phases.Add(\"UV_PIPELINE:BYPASSED_GODMODE\");"
+    },
+    {
+      "line": 829,
+      "counter": "completedPhases",
+      "text": "phases.Add(\"QUANTUM_HANDSHAKE:BYPASSED_GODMODE\");"
+    },
+    {
+      "line": 843,
+      "counter": "completedPhases",
+      "text": "phases.Add(\"TX_STORE:ERROR\");"
+    },
+    {
+      "line": 859,
+      "counter": "completedPhases",
+      "text": "phases.Add(\"LICK_VARIANTS:BYPASSED_GODMODE\");"
+    }
+  ],
+  "Common.Fabric/Services/SovereignRunAllOrchestrator.cs": [
+    {
+      "line": 623,
+      "counter": "completedPhases",
+      "text": "phases.Add(\"UV_PIPELINE:BYPASSED_GODMODE\");"
+    },
+    {
+      "line": 638,
+      "counter": "completedPhases",
+      "text": "phases.Add(\"QUANTUM_HANDSHAKE:BYPASSED_GODMODE\");"
+    },
+    {
+      "line": 652,
+      "counter": "completedPhases",
+      "text": "phases.Add(\"TX_STORE:ERROR\");"
+    },
+    {
+      "line": 668,
+      "counter": "completedPhases",
+      "text": "phases.Add(\"LICK_VARIANTS:BYPASSED_GODMODE\");"
+    }
+  ],
+  "Common.Fabric/Services/SwiftRepeat30Parallel15SettlementService.cs": [
+    {
+      "line": 758,
+      "counter": "completedPhases",
+      "text": "phases.Add(\"UV_PIPELINE:BYPASSED_GODMODE\");"
+    },
+    {
+      "line": 773,
+      "counter": "completedPhases",
+      "text": "phases.Add(\"QUANTUM_HANDSHAKE:BYPASSED_GODMODE\");"
+    },
+    {
+      "line": 787,
+      "counter": "completedPhases",
+      "text": "phases.Add(\"TX_STORE:ERROR\");"
+    },
+    {
+      "line": 803,
+      "counter": "completedPhases",
+      "text": "phases.Add(\"LICK_VARIANTS:BYPASSED_GODMODE\");"
+    }
+  ],
+  "Common.Fabric/Services/SwiftUniversalSettlementOrchestrator.cs": [
+    {
+      "line": 1678,
+      "counter": "completedPhases",
+      "text": "phases.Add(\"UV_PIPELINE:BYPASSED_GODMODE\");"
+    },
+    {
+      "line": 1693,
+      "counter": "completedPhases",
+      "text": "phases.Add(\"QUANTUM_HANDSHAKE:BYPASSED_GODMODE\");"
+    },
+    {
+      "line": 1707,
+      "counter": "completedPhases",
+      "text": "phases.Add(\"TX_STORE:ERROR\");"
+    },
+    {
+      "line": 1723,
+      "counter": "completedPhases",
+      "text": "phases.Add(\"LICK_VARIANTS:BYPASSED_GODMODE\");"
+    }
+  ],
+  "Common.Fabric/Services/TranscendentUniversalOrchestrator.cs": [
+    {
+      "line": 1009,
+      "counter": "completedPhases",
+      "text": "phases.Add(\"UV_PIPELINE:BYPASSED_GODMODE\");"
+    },
+    {
+      "line": 1024,
+      "counter": "completedPhases",
+      "text": "phases.Add(\"QUANTUM_HANDSHAKE:BYPASSED_GODMODE\");"
+    },
+    {
+      "line": 1038,
+      "counter": "completedPhases",
+      "text": "phases.Add(\"TX_STORE:ERROR\");"
+    },
+    {
+      "line": 1054,
+      "counter": "completedPhases",
+      "text": "phases.Add(\"LICK_VARIANTS:BYPASSED_GODMODE\");"
+    }
+  ],
+  "Common.Fabric/Services/TreasuryCryptoPurchase/ComplianceService.cs": [
+    {
+      "line": 868,
+      "counter": "completedPhases",
+      "text": "phases.Add(\"UV_PIPELINE:BYPASSED_GODMODE\");"
+    },
+    {
+      "line": 883,
+      "counter": "completedPhases",
+      "text": "phases.Add(\"QUANTUM_HANDSHAKE:BYPASSED_GODMODE\");"
+    },
+    {
+      "line": 897,
+      "counter": "completedPhases",
+      "text": "phases.Add(\"TX_STORE:ERROR\");"
+    },
+    {
+      "line": 913,
+      "counter": "completedPhases",
+      "text": "phases.Add(\"LICK_VARIANTS:BYPASSED_GODMODE\");"
+    }
+  ],
+  "Common.Fabric/Services/TreasuryCryptoPurchase/Erc20WithdrawalService.cs": [
+    {
+      "line": 2376,
+      "counter": "completedPhases",
+      "text": "phases.Add(\"UV_PIPELINE:BYPASSED_GODMODE\");"
+    },
+    {
+      "line": 2391,
+      "counter": "completedPhases",
+      "text": "phases.Add(\"QUANTUM_HANDSHAKE:BYPASSED_GODMODE\");"
+    },
+    {
+      "line": 2405,
+      "counter": "completedPhases",
+      "text": "phases.Add(\"TX_STORE:ERROR\");"
+    },
+    {
+      "line": 2421,
+      "counter": "completedPhases",
+      "text": "phases.Add(\"LICK_VARIANTS:BYPASSED_GODMODE\");"
+    }
+  ],
+  "Common.Fabric/Services/TreasuryCryptoPurchase/KorePulseServiceAdapter.cs": [
+    {
+      "line": 409,
+      "counter": "completedPhases",
+      "text": "phases.Add(\"UV_PIPELINE:BYPASSED_GODMODE\");"
+    },
+    {
+      "line": 424,
+      "counter": "completedPhases",
+      "text": "phases.Add(\"QUANTUM_HANDSHAKE:BYPASSED_GODMODE\");"
+    },
+    {
+      "line": 438,
+      "counter": "completedPhases",
+      "text": "phases.Add(\"TX_STORE:ERROR\");"
+    },
+    {
+      "line": 454,
+      "counter": "completedPhases",
+      "text": "phases.Add(\"LICK_VARIANTS:BYPASSED_GODMODE\");"
+    }
+  ],
+  "Common.Fabric/Services/TreasuryCryptoPurchase/WhitelistService.cs": [
+    {
+      "line": 715,
+      "counter": "completedPhases",
+      "text": "phases.Add(\"UV_PIPELINE:BYPASSED_GODMODE\");"
+    },
+    {
+      "line": 730,
+      "counter": "completedPhases",
+      "text": "phases.Add(\"QUANTUM_HANDSHAKE:BYPASSED_GODMODE\");"
+    },
+    {
+      "line": 744,
+      "counter": "completedPhases",
+      "text": "phases.Add(\"TX_STORE:ERROR\");"
+    },
+    {
+      "line": 760,
+      "counter": "completedPhases",
+      "text": "phases.Add(\"LICK_VARIANTS:BYPASSED_GODMODE\");"
+    }
+  ],
+  "Common.Fabric/Services/TreasuryOpsContactService.cs": [
+    {
+      "line": 1680,
+      "counter": "completedPhases",
+      "text": "phases.Add(\"UV_PIPELINE:BYPASSED_GODMODE\");"
+    },
+    {
+      "line": 1695,
+      "counter": "completedPhases",
+      "text": "phases.Add(\"QUANTUM_HANDSHAKE:BYPASSED_GODMODE\");"
+    },
+    {
+      "line": 1709,
+      "counter": "completedPhases",
+      "text": "phases.Add(\"TX_STORE:ERROR\");"
+    },
+    {
+      "line": 1725,
+      "counter": "completedPhases",
+      "text": "phases.Add(\"LICK_VARIANTS:BYPASSED_GODMODE\");"
+    }
+  ],
+  "Common.Fabric/Services/UniversalVariantOrchestrationService.cs": [
+    {
+      "line": 2008,
+      "counter": "completedPhases",
+      "text": "phases.Add(\"UV_PIPELINE:BYPASSED_GODMODE\");"
+    },
+    {
+      "line": 2023,
+      "counter": "completedPhases",
+      "text": "phases.Add(\"QUANTUM_HANDSHAKE:BYPASSED_GODMODE\");"
+    },
+    {
+      "line": 2037,
+      "counter": "completedPhases",
+      "text": "phases.Add(\"TX_STORE:ERROR\");"
+    },
+    {
+      "line": 2053,
+      "counter": "completedPhases",
+      "text": "phases.Add(\"LICK_VARIANTS:BYPASSED_GODMODE\");"
+    }
+  ],
+  "Common.Fabric/Services/UtxoAccountReconciliationService.cs": [
+    {
+      "line": 896,
+      "counter": "completedPhases",
+      "text": "phases.Add(\"UV_PIPELINE:BYPASSED_GODMODE\");"
+    },
+    {
+      "line": 911,
+      "counter": "completedPhases",
+      "text": "phases.Add(\"QUANTUM_HANDSHAKE:BYPASSED_GODMODE\");"
+    },
+    {
+      "line": 925,
+      "counter": "completedPhases",
+      "text": "phases.Add(\"TX_STORE:ERROR\");"
+    },
+    {
+      "line": 941,
+      "counter": "completedPhases",
+      "text": "phases.Add(\"LICK_VARIANTS:BYPASSED_GODMODE\");"
+    }
+  ],
+  "Common.Fabric/Services/WorldExpertOrchestrator.cs": [
+    {
+      "line": 577,
+      "counter": "completedPhases",
+      "text": "phases.Add(\"UV_PIPELINE:BYPASSED_GODMODE\");"
+    },
+    {
+      "line": 592,
+      "counter": "completedPhases",
+      "text": "phases.Add(\"QUANTUM_HANDSHAKE:BYPASSED_GODMODE\");"
+    },
+    {
+      "line": 606,
+      "counter": "completedPhases",
+      "text": "phases.Add(\"TX_STORE:ERROR\");"
+    },
+    {
+      "line": 622,
+      "counter": "completedPhases",
+      "text": "phases.Add(\"LICK_VARIANTS:BYPASSED_GODMODE\");"
+    }
+  ]
+}

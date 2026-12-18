@@ -1,0 +1,43 @@
+# KoreOps Comms secured fan-out webhook ingress.
+# Isolated on its own host so the mTLS server block never affects the shared
+# teams-bot.korenet.cloud endpoint. Layered defence: nginx requests + verifies
+# the client cert (optional) against the CA and forwards ssl-client-verify to
+# the upstream; the app gate (LICK + JWT + mTLS) then fails closed.
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: koreops-comms-webhook
+  namespace: default
+  labels:
+    app.kubernetes.io/name: koreops-comms
+    app.kubernetes.io/part-of: korenet
+  annotations:
+    nginx.ingress.kubernetes.io/backend-protocol: HTTP
+    nginx.ingress.kubernetes.io/force-ssl-redirect: "true"
+    nginx.ingress.kubernetes.io/ssl-redirect: "true"
+    # mTLS — nginx verifies the presented client cert against the CA and
+    # passes ssl-client-verify / ssl-client-cert to the upstream app gate.
+    nginx.ingress.kubernetes.io/auth-tls-verify-client: "optional"
+    nginx.ingress.kubernetes.io/auth-tls-secret: "default/ca-secret"
+    nginx.ingress.kubernetes.io/auth-tls-verify-depth: "2"
+    nginx.ingress.kubernetes.io/auth-tls-pass-certificate-to-upstream: "true"
+    # Throttle the webhook independently of the bot messaging endpoint.
+    nginx.ingress.kubernetes.io/limit-connections: "20"
+    nginx.ingress.kubernetes.io/limit-rps: "30"
+spec:
+  ingressClassName: nginx
+  rules:
+    - host: koreops-comms.korenet.cloud
+      http:
+        paths:
+          - backend:
+              service:
+                name: korenet-korenet-msteams
+                port:
+                  number: 8080
+            path: /api/koreops-comms/webhook
+            pathType: Prefix
+  tls:
+    - hosts:
+        - koreops-comms.korenet.cloud
+      secretName: wildcardcloudcert-fullchain

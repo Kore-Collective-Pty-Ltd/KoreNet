@@ -1,0 +1,80 @@
+{
+  "employeeId": "EMP-696850",
+  "fullName": "Zethu Damane",
+  "folder": "Zethu_Damane_EMP-696850",
+  "populationStatus": "full",
+  "missingCategories": [],
+  "sourceFolders": [
+    "payroll-audit-pack-full:Zethu_Damane_EMP-696850",
+    "payroll-audit-pack-partial:Zethu_Damane_EMP-696850"
+  ],
+  "documents": {
+    "eft_confirmation": {
+      "canonicalName": "eft_confirmation.pdf",
+      "sourcePath": "artifacts/payroll-audit-pack/20260618_payrun_202606_full/payments/Zethu_Damane_EMP-696850/EFT_Confirmation_STAMPED_SEALED.pdf",
+      "sourceLabel": "payroll-audit-pack-full",
+      "linkMode": "symlink"
+    },
+    "full_pay_pack": {
+      "canonicalName": "full_pay_pack.pdf",
+      "sourcePath": "artifacts/payroll-audit-pack/20260618_payrun_202606_full/payments/Zethu_Damane_EMP-696850/Full_Pay_Pack_7.7.7.pdf",
+      "sourceLabel": "payroll-audit-pack-full",
+      "linkMode": "symlink"
+    },
+    "manifest": {
+      "canonicalName": "manifest.json",
+      "sourcePath": "artifacts/payroll-audit-pack/20260618_payrun_202606_full/payments/Zethu_Damane_EMP-696850/manifest.json",
+      "sourceLabel": "payroll-audit-pack-full",
+      "linkMode": "symlink"
+    },
+    "mt910": {
+      "canonicalName": "mt910.pdf",
+      "sourcePath": "artifacts/payroll-audit-pack/20260618_payrun_202606_full/payments/Zethu_Damane_EMP-696850/MT910_Payroll_Credit_Confirmation_STAMPED_SEALED_STAMPED_SEALED.pdf",
+      "sourceLabel": "payroll-audit-pack-full",
+      "linkMode": "symlink"
+    },
+    "mt950": {
+      "canonicalName": "mt950.pdf",
+      "sourcePath": "artifacts/payroll-audit-pack/20260618_payrun_202606_full/payments/Zethu_Damane_EMP-696850/MT950_Payroll_Statement_STAMPED_SEALED_STAMPED_SEALED.pdf",
+      "sourceLabel": "payroll-audit-pack-full",
+      "linkMode": "symlink"
+    },
+    "payment_record": {
+      "canonicalName": "payment_record.json",
+      "sourcePath": "artifacts/payroll-audit-pack/20260618_payrun_202606_full/payments/Zethu_Damane_EMP-696850/payment_record.json",
+      "sourceLabel": "payroll-audit-pack-full",
+      "linkMode": "symlink"
+    },
+    "proof_of_payment": {
+      "canonicalName": "proof_of_payment.pdf",
+      "sourcePath": "artifacts/payroll-audit-pack/20260618_payrun_202606_full/payments/Zethu_Damane_EMP-696850/Proof_of_Payment_STAMPED_SEALED.pdf",
+      "sourceLabel": "payroll-audit-pack-full",
+      "linkMode": "symlink"
+    },
+    "transfer_slip": {
+      "canonicalName": "transfer_slip.pdf",
+      "sourcePath": "artifacts/payroll-audit-pack/20260618_payrun_202606_full/payments/Zethu_Damane_EMP-696850/Transfer_Slip_STAMPED_SEALED.pdf",
+      "sourceLabel": "payroll-audit-pack-full",
+      "linkMode": "symlink"
+    },
+    "welcome_letter": {
+      "canonicalName": "welcome_letter.pdf",
+      "sourcePath": "artifacts/payroll-audit-pack/20260618_payrun_202606_full/payments/Zethu_Damane_EMP-696850/Welcome_Letter.pdf",
+      "sourceLabel": "payroll-audit-pack-full",
+      "linkMode": "symlink"
+    },
+    "payslip": {
+      "canonicalName": "payslip.pdf",
+      "sourcePath": "artifacts/payroll-audit-pack/20260618_payrun_202606_full/payments/Zethu_Damane_EMP-696850/Zethu_Damane_EMP-696850_Payslip.pdf",
+      "sourceLabel": "payroll-audit-pack-full",
+      "linkMode": "symlink"
+    },
+    "employment_contract": {
+      "canonicalName": "employment_contract.pdf",
+      "sourcePath": "artifacts/payroll-audit-pack/20260618_payrun_202606_full/payments/Zethu_Damane_EMP-696850/Zethu_Damane_EMP-696850_Employment_Contract.pdf",
+      "sourceLabel": "payroll-audit-pack-full",
+      "linkMode": "symlink"
+    }
+  },
+  "generatedAtUtc": "2026-06-20T13:13:46Z"
+}

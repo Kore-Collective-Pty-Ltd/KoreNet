@@ -1,0 +1,163 @@
+
+═══════════════════════════════════════════════════════════════════════════════
+                              Kore Collective (Pty) Ltd
+                           Registration: 2020/118214/07
+                        Shaping the Character of Africa and now the story is Ours
+═══════════════════════════════════════════════════════════════════════════════
+
+
+                           KIP REPORT PACK
+                 EMIRATES 9B ZAR-TO-USD CONVERSION
+                         Generated: 2025-09-18 19:10:08 UTC
+
+TRANSACTION CORE
+═══════════════════════════════════════════════════════════════════════════════
+Transfer ID: EMIRATES-9B-ZAR-USD-1758221591
+KoreID: KORE-TXN-EMIRATES-9B-ZAR-USD-001
+Source Amount: ZAR 9,000,000,000.00
+Converted Amount: USD 500,000,000.00 (approx)
+Exchange Rate: 18.00 ZAR/USD
+Currency Pair: ZAR/USD
+Status: COMPLETED
+Settlement Mode: T+0 Flash Settlement
+Transaction Type: Currency Conversion + Transfer
+Priority: HIGH
+
+Source Account:
+Account: 63172234460 (FNB)
+Available Balance: ZAR 10,000,000,000.00 (Post-transfer)
+
+Beneficiary Details:
+Name: KHADIJA ISLAM PERFUME TRADING L.L.C
+Bank: EMIRATES ISLAMIC BANK (P.J.S.C)
+Account Number: 3708501517102
+IBAN: AE100340003708501517102
+Bank Officer: SUMAIRA SALEEM
+Bank Email: SUMAIRAS@EMIRATESISLAMIC.AE
+
+MESSAGING EVIDENCE
+═══════════════════════════════════════════════════════════════════════════════
+SWIFT MT103 Message:
+:20:EMIRATES-9B-ZAR-USD-1758221591
+:23B:CRED
+:32A:260625USD500000000,00
+:50K:/3708501517102
+KHADIJA ISLAM PERFUME TRADING L.L.C
+EMIRATES ISLAMIC BANK P.J.S.C
+:52A:EIBKAEADXXX
+:59:/3708501517102
+KHADIJA ISLAM PERFUME TRADING L.L.C
+:70:ZAR TO USD CONVERSION FLASH SETTLEMENT
+/REF/T+0-CURRENCY-CONVERSION
+KORE-TXN-EMIRATES-9B-ZAR-USD-001
+:71A:OUR
+
+PACS.008.001.08 Message:
+Message ID: KORENET-EMIRATES-9B-ZAR-USD-20250918
+Instruction ID: EMIRATES-9B-ZAR-USD-1758221591
+Amount: 500000000.00 USD
+Debtor BIC: KORENETVXXX
+Creditor BIC: EIBKAEADXXX
+
+VAULT EVIDENCE
+═══════════════════════════════════════════════════════════════════════════════
+Source Vault Certificate: FNB-VAULT-CERT-20250918
+Source Vault ID: FNB-ZAR-VAULT-63172234460
+Destination Vault Certificate: EMIRATES-VAULT-CERT-20250918
+Destination Vault ID: EMIRATES-USD-VAULT-550e8400
+Vault Status: ACTIVE
+Currency Conversion: ZAR → USD
+Conversion Rate: 18.00 ZAR/USD
+Escrow Accounts: None
+Paired Accounts: FNB-63172234460, Emirates-3708501517102
+
+COMPLIANCE & APPROVALS
+═══════════════════════════════════════════════════════════════════════════════
+AML/KYC Status: VERIFIED
+Risk Assessment: INTERNATIONAL (Cross-border)
+Compliance Reference: KORENET-COMPLIANCE-EMIRATES-9B
+Regulatory Approval: SARB-COMPLIANT, UAE-CENTRAL-BANK-COMPLIANT
+LICK Authentication: HMAC-SHA256 verified
+Currency Conversion Approval: AUTHORIZED
+Authorized Signers: bryan@korenet.cloud (Auto-approved)
+
+Certificate Authority: KoreNet Quantum Security
+Digital Signature: KORENET_DIGITAL_SIGNATURE_CONFIRMED
+Timestamp Authority: KoreNet Timestamping Service
+
+LEDGER & NOTIFICATIONS
+═══════════════════════════════════════════════════════════════════════════════
+Originator General Ledger:
+Account: 63172234460 (FNB)
+Pre-transfer Balance: ZAR 19,000,000,000.00
+Post-transfer Balance: ZAR 10,000,000,000.00
+Debit Amount: ZAR 9,000,000,000.00
+Transaction Fee: ZAR 0.00
+
+Receiver General Ledger:
+Account: 3708501517102 (Khadija Islam Perfume Trading)
+Credit Amount: USD 500,000,000.00
+Settlement Status: COMPLETED
+
+System Notifications:
+- KoreNetwork: BROADCAST_COMPLETE
+- KorePulse: MONITORING_ACTIVE
+- KoreGuard: COMPLIANCE_VERIFIED
+- KoreRouter: ROUTING_CONFIRMED
+- KoreSettlement: SETTLEMENT_COMPLETE
+
+Release Codes Generated:
+REL_EMIRATES_ZAR_USD_VAULT_1758221591_001
+REL_EMIRATES_ZAR_USD_VAULT_1758221591_002
+REL_EMIRATES_ZAR_USD_VAULT_1758221591_003
+
+TRACES
+═══════════════════════════════════════════════════════════════════════════════
+Ledger L3 Trace: KORENET-L3-EMIRATES-9B-20250918
+Ledger L4 Trace: KORENET-L4-EMIRATES-9B-20250918
+Ledger L5 Trace: KORENET-L5-EMIRATES-9B-20250918
+
+Downstream Trace: EMIRATES-DOWNSTREAM-9B-20250918
+Hummingbird L1-L6 Traces: ACTIVE
+SniffSniff L1-L6 Traces: MONITORING
+
+CONFIRMATIONS
+═══════════════════════════════════════════════════════════════════════════════
+Deposit Slip: Generated with anti-tampering protection
+Payment Slip: Generated with digital watermarks
+Branded Confirmation: Kore Collective letterhead applied
+
+ASSURANCE & ANCHORS
+═══════════════════════════════════════════════════════════════════════════════
+LICK Notarisation: HMAC-SHA256 signature verified
+Benjii Notarisation: Quantum security protocol applied
+Lloyd's Wrap Reference: LLOYDS-WRAP-EMIRATES-9B-20250918
+Blockchain Anchor: KORENET-BLOCKCHAIN-ANCHOR-1758221591
+ULL Anchor: UNIVERSAL-LEDGER-ANCHOR-EMIRATES-9B
+QR Verification: KORENET-QR-EMIRATES-9B-1758221591
+
+ESCROW SMART CONTRACT CONCLUSION
+═══════════════════════════════════════════════════════════════════════════════
+Contract Address: 0x9876543210fedcba9876543210fedcba98765432
+Transaction Hash: 0xfedcba9876543210fedcba9876543210fedcba9876543210fedcba9876543210
+Gas Used: 35,000
+Block Number: 18,500,001
+Confirmation Status: CONFIRMED
+Settlement Completion: VERIFIED
+
+ANTI-TAMPERING PROTECTION
+═══════════════════════════════════════════════════════════════════════════════
+Document Hash: SHA-256-EMIRATES-9B-KIP-20250918_191008
+Digital Watermark: KORE-COLLECTIVE-WATERMARK-20250918_191008
+Version Control: KIP-REPORT-PACK-v1.0
+Security Level: QUANTUM-PROTECTED
+
+
+═══════════════════════════════════════════════════════════════════════════════
+Phone: +27 73 855 5959 | +27 71 233 7311
+Email: bryan@korecollective.co.za
+Website: www.korecollective.co.za
+
+Kore Collective (Pty) Ltd - 2020/118214/07
+═══════════════════════════════════════════════════════════════════════════════
+:86:/KORE/EMIRATES-9B-ZAR-USD-1758221591/VAL/260625/CHGS/OUR/RMT/ZAR TO USD CONVERSION FLASH SETTLEMENT

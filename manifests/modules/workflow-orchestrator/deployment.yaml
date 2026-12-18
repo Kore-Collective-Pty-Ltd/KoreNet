@@ -1,0 +1,85 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: workflow-orchestrator
+  namespace: default
+  labels:
+    app: workflow-orchestrator
+    version: v7.7.7
+    component: production-workflow
+spec:
+  replicas: 3
+  selector:
+    matchLabels:
+      app: workflow-orchestrator
+  template:
+    metadata:
+      labels:
+        app: workflow-orchestrator
+        version: v7.7.7
+        component: production-workflow
+    spec:
+      serviceAccountName: Korenet-deploy
+      containers:
+        - name: workflow-orchestrator-service
+          image: korenetsacr.azurecr.io/korenet/workflow-orchestrator:7.7.7
+          imagePullPolicy: Always
+          ports:
+            - name: http
+              containerPort: 8080
+              protocol: TCP
+            - name: api
+              containerPort: 8081
+              protocol: TCP
+          env:
+            - name: NODE_ENV
+              value: production
+            - name: PORT
+              value: "8080"
+            - name: API_PORT
+              value: "8081"
+            - name: KORENET_API_BASE_URL
+              value: "https://api.kore.korenet.cloud"
+            - name: KORENET_API_VERSION
+              value: "v7.7.7"
+            - name: VAULT_SYSTEM_ENABLED
+              value: "true"
+            - name: ULL_BROADCAST_ENABLED
+              value: "true"
+            - name: SWIFT_INTEGRATION_ENABLED
+              value: "true"
+            - name: MAX_CONCURRENT_WORKFLOWS
+              value: "10"
+            - name: WORKFLOW_TIMEOUT_SECONDS
+              value: "300"
+        - name: SUPERSONIC_ENABLED
+          value: "true"
+        - name: SUPERSONIC_PARALLEL_PROCESSING
+          value: "true"
+        - name: SUPERSONIC_BATCH_SIZE
+          value: "1000"
+        - name: SUPERSONIC_CACHE_ENABLED
+          value: "true"
+        - name: SUPERSONIC_COMPRESSION
+          value: "true"
+        - name: SUPERSONIC_ASYNC_OPERATIONS
+          value: "true"
+          resources:
+            requests:
+              cpu: "500m"
+              memory: "1Gi"
+            limits:
+              cpu: "2000m"
+              memory: "4Gi"
+          livenessProbe:
+            httpGet:
+              path: /health
+              port: 8080
+            initialDelaySeconds: 30
+            periodSeconds: 10
+          readinessProbe:
+            httpGet:
+              path: /ready
+              port: 8080
+            initialDelaySeconds: 5
+            periodSeconds: 5

@@ -1,0 +1,19 @@
+{
+  "correlationId": "f1d93389-6f0f-4220-a233-9710beef41ec",
+  "startedAtUtc": "2026-11-29T13:01:30Z",
+  "phase": "transitional",
+  "execute": true,
+  "memberTopic": [],
+  "subscriptions": [
+    {
+      "subscription": "abn-amro-ledger-sync",
+      "status": "FAILED",
+      "error": "abn-amro-ledger-sync: verification failed, live rule is None"
+    }
+  ],
+  "haltedAt": "abn-amro-ledger-sync",
+  "finishedAtUtc": "2026-11-29T13:01:54Z",
+  "byStatus": {
+    "FAILED": 1
+  }
+}

@@ -1,0 +1,153 @@
+{
+  "emiratesNBD": {
+    "certificateId": "CERT-LP-20251208-8DFE2F1B",
+    "generatedAt": "2025-12-08T13:21:20.799182+00:00",
+    "bank": {
+      "name": "Emirates NBD",
+      "swiftCode": "EBILAEAD",
+      "headquarters": "Baniyas Road, Deira, Dubai, United Arab Emirates",
+      "regulatoryAuthority": "Central Bank of UAE",
+      "licenseNumber": "CBUAE-001"
+    },
+    "liquidityPool": {
+      "poolId": "ENBD-LP-KORENET-001",
+      "poolName": "KoreNet Sovereign Liquidity Pool",
+      "currency": "AED",
+      "totalCapacity": 10000000000.0,
+      "availableLiquidity": 8500000000.0,
+      "utilizationRate": 15.0,
+      "tier": "Tier 1 - Sovereign",
+      "status": "ACTIVE",
+      "establishedDate": "2024-01-15",
+      "lastAuditDate": "2025-11-30",
+      "nextAuditDate": "2026-05-30"
+    },
+    "correspondent": {
+      "name": "Citibank New York",
+      "swiftCode": "CITIUS33XXX",
+      "accountNumber": "36852147",
+      "relationship": "Primary USD Correspondent"
+    },
+    "koreNetIntegration": {
+      "enabled": true,
+      "universalLick": true,
+      "sovereignLick": true,
+      "omegaUltraLick": true,
+      "uvTracking": true,
+      "omniVision": true,
+      "t0Settlement": true,
+      "escrowSmartContract": true
+    },
+    "compliance": {
+      "baselIII": true,
+      "fatfCompliant": true,
+      "amlKycVerified": true,
+      "sanctionsCleared": true,
+      "riskRating": "LOW"
+    },
+    "digitalSignatures": [
+      {
+        "signatory": "BW Maiden Governor",
+        "role": "Governor",
+        "status": "SIGNED",
+        "timestamp": "2025-12-08T13:21:20.799182+00:00"
+      },
+      {
+        "signatory": "General Benjii",
+        "role": "General",
+        "status": "SIGNED",
+        "timestamp": "2025-12-08T13:21:20.799182+00:00"
+      },
+      {
+        "signatory": "Kore Society Sovereign DAO Cooperative",
+        "role": "DAO Cooperative",
+        "status": "SIGNED",
+        "timestamp": "2025-12-08T13:21:20.799182+00:00"
+      },
+      {
+        "signatory": "Notary Public",
+        "role": "Notary",
+        "status": "SIGNED",
+        "timestamp": "2025-12-08T13:21:20.799182+00:00"
+      }
+    ],
+    "certificateHash": "447254f1b888d35c4f85e2859d6d5dc498708ca192d54cb4bd9818f2e83831af"
+  },
+  "emiratesIslamic": {
+    "certificateId": "CERT-LP-20251208-4823B965",
+    "generatedAt": "2025-12-08T13:21:20.810126+00:00",
+    "bank": {
+      "name": "Emirates Islamic Bank",
+      "swiftCode": "MEBLAEADDXXX",
+      "headquarters": "Al Barsha, Dubai, United Arab Emirates",
+      "regulatoryAuthority": "Central Bank of UAE",
+      "licenseNumber": "CBUAE-ISL-042",
+      "shariaBoard": "Emirates Islamic Sharia Supervisory Board"
+    },
+    "liquidityPool": {
+      "poolId": "EIB-LP-KORENET-001",
+      "poolName": "KoreNet Islamic Sovereign Liquidity Pool",
+      "currency": "AED",
+      "totalCapacity": 5000000000.0,
+      "availableLiquidity": 4200000000.0,
+      "utilizationRate": 16.0,
+      "tier": "Tier 1 - Islamic Sovereign",
+      "status": "ACTIVE",
+      "establishedDate": "2024-03-01",
+      "lastAuditDate": "2025-11-15",
+      "nextAuditDate": "2026-05-15",
+      "shariaCompliant": true
+    },
+    "correspondent": {
+      "name": "Standard Chartered Dubai",
+      "swiftCode": "SCBLAEADXXX",
+      "accountNumber": "01-2589741",
+      "relationship": "Primary AED Correspondent"
+    },
+    "koreNetIntegration": {
+      "enabled": true,
+      "universalLick": true,
+      "sovereignLick": true,
+      "omegaUltraLick": true,
+      "uvTracking": true,
+      "omniVision": true,
+      "t0Settlement": true,
+      "escrowSmartContract": true,
+      "shariaCompliantSettlement": true
+    },
+    "compliance": {
+      "baselIII": true,
+      "fatfCompliant": true,
+      "amlKycVerified": true,
+      "sanctionsCleared": true,
+      "riskRating": "LOW"
+    },
+    "digitalSignatures": [
+      {
+        "signatory": "BW Maiden Governor",
+        "role": "Governor",
+        "status": "SIGNED",
+        "timestamp": "2025-12-08T13:21:20.810126+00:00"
+      },
+      {
+        "signatory": "General Benjii",
+        "role": "General",
+        "status": "SIGNED",
+        "timestamp": "2025-12-08T13:21:20.810126+00:00"
+      },
+      {
+        "signatory": "Kore Society Sovereign DAO Cooperative",
+        "role": "DAO Cooperative",
+        "status": "SIGNED",
+        "timestamp": "2025-12-08T13:21:20.810126+00:00"
+      },
+      {
+        "signatory": "Notary Public",
+        "role": "Notary",
+        "status": "SIGNED",
+        "timestamp": "2025-12-08T13:21:20.810126+00:00"
+      }
+    ],
+    "certificateHash": "e4edbcaafc23192c6c671bd22f801bd057655ba683f03d4e0fc33aa32bbd28b6"
+  }
+}

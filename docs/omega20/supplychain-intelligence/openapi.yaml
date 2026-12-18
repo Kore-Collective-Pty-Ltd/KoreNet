@@ -1,0 +1,309 @@
+openapi: 3.1.0
+info:
+  title: KoreNet Omega 20 - Dependency & Supply-Chain Intelligence (SCI)
+  version: 1.0.0
+  description: >
+    Read-only / propose-only supply-chain intelligence. Ingests a supply-chain
+    snapshot (components + SBOM baseline), supplied in the request body or pulled
+    from the read-only scan/SBOM source, and returns LICK-signed intelligence:
+    per-component CVE exposure (counts by severity + CISA KEV), license risk
+    (deny/warn lists), provenance attestation, an SBOM diff against a baseline,
+    and PROPOSE-ONLY patch/upgrade/replace/block runbooks. Risk scores are exact
+    Decimal. It patches, upgrades, replaces, and blocks nothing.
+  contact:
+    name: KoreNet Platform Engineering
+    url: https://korenet.cloud
+servers:
+  - url: https://supplychain.korenet.cloud
+    description: Production (mTLS, internal fleet consumers)
+security:
+  - bearerAuth: []
+paths:
+  /health:
+    get:
+      operationId: getHealth
+      summary: Liveness probe
+      security: []
+      responses:
+        '200':
+          description: Service healthy
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Health' }
+  /readyz:
+    get:
+      operationId: getReadiness
+      summary: Readiness probe (LICK signing, auth enforcement, persistence, upstream)
+      security: []
+      responses:
+        '200':
+          description: Service ready
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Readiness' }
+  /api/v1/supplychain/analyze:
+    post:
+      operationId: analyzeSnapshot
+      summary: Analyze a supplied supply-chain snapshot (components + baseline)
+      parameters: [ { $ref: '#/components/parameters/CorrelationId' } ]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/SnapshotBody' }
+      responses:
+        '200':
+          description: LICK-signed supply-chain report
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/SupplyChainReport' }
+        '401': { $ref: '#/components/responses/Error' }
+        '403': { $ref: '#/components/responses/Error' }
+        '503': { $ref: '#/components/responses/Error' }
+  /api/v1/supplychain/report:
+    get:
+      operationId: reportFromUpstream
+      summary: Pull the live SBOM/scan snapshot and produce a supply-chain report
+      parameters: [ { $ref: '#/components/parameters/CorrelationId' } ]
+      responses:
+        '200':
+          description: LICK-signed supply-chain report
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/SupplyChainReport' }
+        '401': { $ref: '#/components/responses/Error' }
+        '403': { $ref: '#/components/responses/Error' }
+        '502': { $ref: '#/components/responses/Error' }
+        '503': { $ref: '#/components/responses/Error' }
+  /api/v1/supplychain/components:
+    post:
+      operationId: assessComponents
+      summary: Per-component CVE / license / provenance risk (no SBOM diff)
+      parameters: [ { $ref: '#/components/parameters/CorrelationId' } ]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/ComponentsBody' }
+      responses:
+        '200':
+          description: LICK-signed component-risk assessment
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ComponentsResponse' }
+        '401': { $ref: '#/components/responses/Error' }
+        '403': { $ref: '#/components/responses/Error' }
+        '503': { $ref: '#/components/responses/Error' }
+  /api/v1/supplychain/sbom-diff:
+    post:
+      operationId: sbomDiff
+      summary: SBOM diff of current components against a baseline
+      parameters: [ { $ref: '#/components/parameters/CorrelationId' } ]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/SnapshotBody' }
+      responses:
+        '200':
+          description: LICK-signed SBOM diff (added / removed / version-changed)
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/SbomDiffResponse' }
+        '401': { $ref: '#/components/responses/Error' }
+        '403': { $ref: '#/components/responses/Error' }
+        '503': { $ref: '#/components/responses/Error' }
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+      description: >
+        RS256 KoreNet fleet JWT. Verified against issuer/audience with exp/iat
+        required when SCI_AUTH_ENFORCE=true; fail-closed when the verification key
+        is not provisioned.
+  parameters:
+    CorrelationId:
+      name: X-Correlation-Id
+      in: header
+      required: false
+      description: RFC 4122 v4 correlation id; generated when absent.
+      schema: { type: string, format: uuid }
+  responses:
+    Error:
+      description: Error envelope (correlationId always present)
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/ErrorEnvelope' }
+  schemas:
+    Severity:
+      type: string
+      enum: [CRITICAL, HIGH, MEDIUM, LOW, UNKNOWN]
+    ComponentStatus:
+      type: string
+      enum: [OK, WARN, FAIL]
+    LicenseStatus:
+      type: string
+      enum: [ALLOWED, WARN, DENIED]
+    Health:
+      type: object
+      properties:
+        status: { type: string, const: healthy }
+        service: { type: string }
+        version: { type: string }
+    Readiness:
+      type: object
+      properties:
+        status: { type: string, const: ready }
+        lickSigning: { type: boolean }
+        authEnforced: { type: boolean }
+        persistence: { type: boolean }
+        upstreamConfigured: { type: boolean }
+    Vulnerability:
+      type: object
+      required: [id]
+      properties:
+        id: { type: string, description: "CVE / advisory identifier" }
+        severity: { $ref: '#/components/schemas/Severity' }
+        fixedVersion:
+          type: [string, 'null']
+          description: "Version that remediates the vulnerability, if published."
+        kev:
+          type: boolean
+          default: false
+          description: "CISA Known Exploited Vulnerability flag."
+    Component:
+      type: object
+      required: [name]
+      properties:
+        name: { type: string }
+        version: { type: string, default: "0.0.0" }
+        license: { type: string, default: "unknown" }
+        direct: { type: boolean, default: true }
+        attested:
+          type: boolean
+          default: false
+          description: "Provenance attestation present (e.g. SLSA / signed build)."
+        vulnerabilities:
+          type: array
+          items: { $ref: '#/components/schemas/Vulnerability' }
+    BaselineEntry:
+      type: object
+      required: [name]
+      properties:
+        name: { type: string }
+        version: { type: string, default: "0.0.0" }
+    SnapshotBody:
+      type: object
+      properties:
+        components:
+          type: array
+          items: { $ref: '#/components/schemas/Component' }
+        baseline:
+          type: array
+          items: { $ref: '#/components/schemas/BaselineEntry' }
+    ComponentsBody:
+      type: object
+      properties:
+        components:
+          type: array
+          items: { $ref: '#/components/schemas/Component' }
+    ComponentRisk:
+      type: object
+      properties:
+        name: { type: string }
+        version: { type: string }
+        status: { $ref: '#/components/schemas/ComponentStatus' }
+        riskScore:
+          type: string
+          description: "Exact-Decimal points total 0..100 (higher = worse); serialized as a string."
+        maxSeverity: { $ref: '#/components/schemas/Severity' }
+        criticalCount: { type: integer }
+        highCount: { type: integer }
+        mediumCount: { type: integer }
+        lowCount: { type: integer }
+        kev: { type: boolean }
+        licenseStatus: { $ref: '#/components/schemas/LicenseStatus' }
+        attested: { type: boolean }
+        fixable:
+          type: boolean
+          description: "A published fixed version exists for a critical/high CVE."
+        rationale: { type: string }
+    SbomDiff:
+      type: object
+      properties:
+        added:
+          type: array
+          items: { type: string }
+        removed:
+          type: array
+          items: { type: string }
+        versionChanged:
+          type: array
+          items: { type: string, description: "name:oldVersion->newVersion" }
+    RunbookProposal:
+      type: object
+      properties:
+        runbookId:
+          type: string
+          enum:
+            - RB-SCI-PATCH-CVE-001
+            - RB-SCI-UPGRADE-COMPONENT-001
+            - RB-SCI-REPLACE-LICENSE-RISK-001
+            - RB-SCI-BLOCK-UNATTESTED-001
+        target: { type: string, description: "name@version" }
+        rationale: { type: string }
+        expectedOutcome: { type: string }
+        confirmationPhrase:
+          type: string
+          description: "Exact phrase the operator types to the runbook executor."
+        executionTool: { type: string, default: runbooks_execute }
+        correlationId: { type: string, format: uuid }
+    LickSignature:
+      type: object
+      properties:
+        signature: { type: string }
+        timestamp: { type: string }
+        nonce: { type: string }
+        keyId: { type: string }
+        algorithm: { type: string, const: HMAC-SHA256 }
+    SupplyChainReport:
+      type: object
+      properties:
+        correlationId: { type: string, format: uuid }
+        generatedAt: { type: string, format: date-time }
+        componentCount: { type: integer }
+        allComponentsHealthy: { type: boolean }
+        failingCount: { type: integer }
+        components:
+          type: array
+          items: { $ref: '#/components/schemas/ComponentRisk' }
+        sbomDiff: { $ref: '#/components/schemas/SbomDiff' }
+        proposals:
+          type: array
+          items: { $ref: '#/components/schemas/RunbookProposal' }
+        lickSignature: { $ref: '#/components/schemas/LickSignature' }
+    ComponentsResponse:
+      type: object
+      properties:
+        correlationId: { type: string, format: uuid }
+        components:
+          type: array
+          items: { $ref: '#/components/schemas/ComponentRisk' }
+        lickSignature: { $ref: '#/components/schemas/LickSignature' }
+    SbomDiffResponse:
+      type: object
+      properties:
+        correlationId: { type: string, format: uuid }
+        sbomDiff: { $ref: '#/components/schemas/SbomDiff' }
+        lickSignature: { $ref: '#/components/schemas/LickSignature' }
+    ErrorEnvelope:
+      type: object
+      properties:
+        error:
+          type: object
+          properties:
+            code: { type: string }
+            message: { type: string }
+        correlationId: { type: string, format: uuid }

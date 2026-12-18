@@ -1,0 +1,62 @@
+{
+  "requestId": "WITNESS-RB-SENTINEL-ARM-001-DECISION-LOG",
+  "runbookId": "RB-SENTINEL-ARM-001",
+  "decisionType": "go-live-witness-decision-log",
+  "attestationEvidenceHash": "a0e0ed1c29f9ec454ebd2f37d07d1b6163fc1df1efff93eb94d53d07a3405de5",
+  "quorumRef": "QUORUM-RB-SENTINEL-ARM-001",
+  "createdUtc": "2026-07-26T00:00:00Z",
+  "quorumPolicy": {
+    "quorumSize": 3,
+    "distinctSignersRequired": true,
+    "selfApprovalAllowed": false,
+    "signatureScheme": "Ed25519-over-canonical-request",
+    "agentMayNotSign": true,
+    "requiredRoles": [
+      "gbcc-chair",
+      "sentinel-witness",
+      "scribe"
+    ],
+    "note": "GO-LIVE witness decision log for RB-SENTINEL-ARM-001, per RB-MASTER-SOVEREIGN-FULL-STACK-V1-ARMABLE (sovereign signer + GBCC chair + Sentinel witness + Scribe). All three witness roles must sign, bound to the shadow-rehearsal attestationEvidenceHash and the sovereign quorum. gbcc-chair and sentinel-witness are independent human authorities (not sovereign-pool signers); scribe records/anchors. The executing agent (Benjii Prime) is NOT a signer. Signing this does NOT arm anything; arming remains fail-closed behind PNR armed + kill-switch clear + RS256 approval envelope + exact confirmation phrase."
+  },
+  "authorizedSigners": [
+    {
+      "signerId": "brett",
+      "role": "gbcc-chair",
+      "publicKey": "R5M9TtkcViQyNaqdhraPvOwxNXF8ZqfwEVUD4lp6hP4="
+    },
+    {
+      "signerId": "corne",
+      "role": "sentinel-witness",
+      "publicKey": "RImNXLiLnXc89MC+Ga6BEZaU5KcdczV9JzHaYIiLHs4="
+    },
+    {
+      "signerId": "millicent",
+      "role": "scribe",
+      "publicKey": "3tNKLFw+bDSHwS4VEbkjVqSwFmZ1Cg8R0lBthhtSEiE="
+    }
+  ],
+  "canonicalPayloadFields": [
+    "requestId",
+    "runbookId",
+    "decisionType",
+    "attestationEvidenceHash",
+    "quorumRef",
+    "quorumPolicy",
+    "authorizedSigners"
+  ],
+  "signatures": [],
+  "instructions": [
+    "Confirm attestationEvidenceHash matches the shadow-rehearsal evidence (a0e0ed1c...) before signing. If it differs, DO NOT sign.",
+    "Sign with YOUR OWN Ed25519 key (korenet-signer.exe, same tool as the quorum):",
+    "  korenet-signer.exe sign --signer <your-id> --request WITNESS_DECISION_LOG_RB-SENTINEL-ARM-001.json --vault koreconfigsa --out <your-id>.witness.sig.json",
+    "brett = gbcc-chair, corne = sentinel-witness, millicent = scribe. Each signs their own slot only.",
+    "Return the detached <your-id>.witness.sig.json; the coordinator merges into signatures[] and verifies with docs/runbooks/tools/verify_quorum.py.",
+    "The executing agent MUST NOT generate, fabricate, or self-supply any signature, and holds no private keys."
+  ],
+  "currentState": {
+    "signaturesPresent": 0,
+    "signaturesRequired": 3,
+    "quorumObtained": false
+  },
+  "registeredUpdatedUtc": "2026-07-26T00:00:00Z"
+}

@@ -1,0 +1,153 @@
+{
+  "eventType": "executor.recovery.handoff.produced",
+  "timestampUtc": "2026-10-15T19:35:53.569416+00:00",
+  "correlationId": "7217a467-61fe-4369-9a90-10bc0af702f8",
+  "causationId": "b4b7bbfb-e427-4b4b-a081-e4a3f3b086b5",
+  "documentType": "NON_EXECUTING_OPERATOR_RECOVERY_HANDOFF",
+  "status": "BLOCKED_PENDING_RECOVERY_INPUTS_AND_APPROVAL",
+  "executionPerformed": false,
+  "deploymentPerformed": false,
+  "fundsMoved": false,
+  "target": {
+    "cluster": "akskoreneet",
+    "namespace": "korenet-copilot",
+    "deployment": "mcp-runbook-executor",
+    "service": "mcp-runbook-executor"
+  },
+  "latestReadOnlyObservations": {
+    "executorEndpoints": {
+      "readyAddressCount": 0,
+      "notReadyAddressCount": 1,
+      "endpointResourceVersion": "1363201661",
+      "source": "Kubernetes Endpoints read in this task"
+    },
+    "pnr": {
+      "stateRaw": 1,
+      "killSwitchArmed": false,
+      "fullExecutorPreflightVerified": false,
+      "source": "pnr_getGoLiveStatus read in this task"
+    },
+    "mainSourceSha": "9ae65e1b7bf4a9025b387dca8ce64aeda8e5b4df",
+    "treasuryImageBuildWorkflowRuns": [],
+    "observationsAreSignedAttestations": false
+  },
+  "priorEvidence": {
+    "executorRegistry": "HTTP 503 during initialization",
+    "executorLogs": "Repeated Executor PostgreSQL readiness check failed messages",
+    "vaultBalanceRead": "HTTP 401",
+    "treasuryPositionsRead": "HTTP 502 caused by treasury snapshot upstream HTTP 404",
+    "recoveryWorkflowRun": {
+      "id": "38624871552",
+      "url": "https://github.com/Kore-Collective-Pty-Ltd/KoreNet/actions/runs/38624871552",
+      "failure": "AADSTS700213 for feature-branch federated assertion"
+    }
+  },
+  "validation": {
+    "executorTargetedTestsPassed": 21,
+    "executorTargetedTestsFailed": 0,
+    "executorTargetedSuitesPassed": 3,
+    "executorTypecheck": "PASS in preceding task",
+    "treasuryMirrorTestsPassed": 4,
+    "treasuryOsTestsPassed": 3,
+    "testedTreasurySourceMatchesMainSha": "9ae65e1b7bf4a9025b387dca8ce64aeda8e5b4df",
+    "validationDoesNotCertifyProductionReadiness": true
+  },
+  "approvalState": {
+    "imageBuildConfirmation": {
+      "runbookId": "RB-TREASURY-MIRROR-IMAGE-BUILD-001",
+      "operatorConfirmationReceived": true,
+      "confirmedAt": "2026-10-15T21:25:23.775+02:00",
+      "sourceSha": "9ae65e1b7bf4a9025b387dca8ce64aeda8e5b4df",
+      "signedEnvelopeAvailable": false
+    },
+    "bootstrapRecoveryConfirmationReceived": false,
+    "treasuryRolloutConfirmationReceived": false,
+    "fundingApprovalIncluded": false
+  },
+  "requiredInputs": [
+    "Previously reviewed, registry-verifiable immutable recovery image compatible with persisted execution state",
+    "Authorized workflow ref with an existing matching OIDC federated subject",
+    "Recorded recovery approval for the exact selected image and persistence effects",
+    "Verified backup and reconciliation of existing execution claims, outcomes, nonces and evidence before any persistence cutover",
+    "Fresh trusted-authority RS256 envelope for the finalized image-build parameters after executor recovery"
+  ],
+  "recoveryImage": null,
+  "sequence": [
+    {
+      "order": 1,
+      "action": "Preserve execution state and select an existing reviewed compatible recovery image",
+      "stopIf": "No verified image or no approved persistence reconciliation"
+    },
+    {
+      "order": 2,
+      "action": "Authorized operator uses the existing independent guarded-recovery workflow",
+      "workflow": ".github/workflows/runbook-executor-bootstrap-rollout.yml",
+      "job": "guarded-recovery",
+      "confirmationPhrase": "CONFIRM RUNBOOK EXECUTION: RB-PHASE0-EXECUTOR-BRINGUP-001",
+      "underlyingScriptDirectInvocationPermitted": false
+    },
+    {
+      "order": 3,
+      "action": "Verify ready endpoints, rollout, /readyz, MCP registration and full execution prerequisites"
+    },
+    {
+      "order": 4,
+      "action": "Trusted human authority signs finalized build request; submit confirmed build through runbook executor",
+      "runbookId": "RB-TREASURY-MIRROR-IMAGE-BUILD-001",
+      "sourceSha": "9ae65e1b7bf4a9025b387dca8ce64aeda8e5b4df",
+      "stopIf": "Main changed, signature invalid/expired, registry unavailable or full preflight fails"
+    },
+    {
+      "order": 5,
+      "action": "Verify four immutable image digests and correlated build receipt; prepare separately approved rollouts",
+      "treasuryRolloutRunbookId": "RB-TREASURY-MIRROR-ROLLOUT-001"
+    }
+  ],
+  "acceptanceChecks": [
+    "At least one ready service endpoint and all desired deployment replicas updated, ready and available",
+    "Public /readyz returns HTTP 200 and the expected executor service identity",
+    "MCP initialize and registry listing succeed; build runbook is registered and executable",
+    "Executor's full PNR preflight passes, kill-switch remains clear and no gate is disabled",
+    "Existing durable execution/idempotency records are preserved; unresolved outcomes are not replayed",
+    "Fresh signature, trusted authority, tenant, nonce, expiry and exact parameter hash validate",
+    "Build receipt matches source SHA and correlation ID and includes exactly four immutable images",
+    "Treasury mirror reports the expected source and read-only mode with correlation round-trip after its separately approved rollout"
+  ],
+  "fundingIntentNotExecuted": {
+    "source": "CSRB reserves as requested by owner",
+    "USD": "10000000000000",
+    "KUSDv2": "10000000000000",
+    "balancesVerified": false,
+    "includedInRecoveryExecution": false
+  },
+  "sourceRegister": [
+    {
+      "repositoryPath": ".github\\workflows\\runbook-executor-bootstrap-rollout.yml",
+      "sha256": "6fb4d90565c26eac5a3c24eedc8795928a28833b9e8166b2555ad858f0887c54"
+    },
+    {
+      "repositoryPath": ".github\\workflows\\treasury-mirror-image-build.yml",
+      "sha256": "d777c8e791313230b05afae0648b22feff60c77f1c9ba548f54cde4aebaccc01"
+    },
+    {
+      "repositoryPath": "config\\runbooks\\RB-TREASURY-MIRROR-IMAGE-BUILD-001.yaml",
+      "sha256": "30fafadf804523fef8272201795df7e37de78baddbfa71a251dc712bcb9e9ca1"
+    },
+    {
+      "repositoryPath": "config\\runbooks\\RB-TREASURY-MIRROR-ROLLOUT-001.yaml",
+      "sha256": "877a753f03017560ff60c2c2c8fcf04fb88940997917789c06b9f2fb75c321f0"
+    },
+    {
+      "repositoryPath": "config\\runbooks\\rb-phase0-executor-bringup-001.yaml",
+      "sha256": "93962e7dab6f274f3c1695b6cef36bdef8df895f8d40135f0b513f2b4c8aa008"
+    },
+    {
+      "repositoryPath": "Tools\\runbook-executor\\src\\signApprovalEnvelope.ts",
+      "sha256": "cb360ae2b7a76237fac2b2c364451056ae660319317541b74f2c19dcc192f73c"
+    },
+    {
+      "repositoryPath": "Tools\\runbook-executor\\src\\executorSqlCutoverVerification.ts",
+      "sha256": "69d76bc6dabedab1d7f5393606d5911c5b6f5b3dac9ecd29b4826f61750e25c0"
+    }
+  ]
+}

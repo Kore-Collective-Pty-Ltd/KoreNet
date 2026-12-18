@@ -1,0 +1,121 @@
+{
+  "employeeId": "EMP-444615",
+  "fullName": "Francis Hendrika Van Heerden",
+  "folder": "Francis_Hendrika_Van_Heerden_EMP-444615",
+  "paymentStatus": "SETTLED",
+  "paymentRail": "PASA",
+  "bankAck": "ACK-GPI-72E3CDB5B8FA",
+  "grossAmount": 1665590.0,
+  "netPay": 1249192.5,
+  "currency": "ZAR",
+  "creditLineConfirmation": {
+    "creditLineId": "CL-EMP-444615-R-202606",
+    "bankName": "First National Bank",
+    "bankSwift": "FIRNZAJJ",
+    "creditLimit": "1436571.38",
+    "coverageRatio": "115.0%",
+    "issuedAt": "2026-06-20T13:17:14Z",
+    "bankConfirmationId": "CLCONF-444615-25E4ABCB",
+    "bankReference": "BK-REF-F50F0D9C3A19",
+    "bankStamp": "FIRST NATIONAL BANK - STAMPED AND SEALED"
+  },
+  "tokensIssued": {
+    "m1Token": "M1-EMP-444615-ZAR",
+    "creditLineTokens": [
+      "CLT-DISB-444615-C0987EB2",
+      "CLT-STAT-444615-F8C73FC7"
+    ],
+    "disbursementTokens": [
+      "CLT-DISB-444615-C0987EB2"
+    ],
+    "statutoryTokens": [
+      "CLT-STAT-444615-F8C73FC7"
+    ]
+  },
+  "ledgerCredit": {
+    "ledgerId": "KORE-PAYROLL-202606",
+    "postingRef": "PAY-EMP-444615-CPR-202606",
+    "korechainAnchor": "d7ba2235dd5c999d6d01838f9e1bf4f2817e9e1f0da8861cc8cda730cfd3ee5b",
+    "uetr": "69b45e8c-f00d-6a43-0f86-7ca22507b171",
+    "debitAccount": "PAYROLL-TREASURY",
+    "creditAccount": "BENEFICIARY-EMP-444615",
+    "amount": 1249192.5,
+    "currency": "ZAR",
+    "status": "BALANCED"
+  },
+  "nostroReconciliation": {
+    "reconId": "RECON-NOSTRO-EMP-444615",
+    "sourceNostro": "NOSTRO-FNB-ZAR-PRIMARY",
+    "corridorNostro": "NOSTRO-STD-ZAR-001",
+    "debitAccount": "62792142095",
+    "corridorAccount": "421058796",
+    "employeeCredit": 1665590.0,
+    "currency": "ZAR",
+    "status": "BALANCED",
+    "bankAck": "ACK-GPI-72E3CDB5B8FA"
+  },
+  "vaultReconciliation": {
+    "pairingChain": [
+      "FNB_ZAR_NOMFC_PRIMARY",
+      "STANDBANK_ZAR_CORRIDOR",
+      "EMPLOYEE_ACCOUNT"
+    ],
+    "executionStatus": "CREDITED",
+    "runbookId": "EPR-RB-20260607211128-BCB3D24B"
+  },
+  "finalityCertificate": {
+    "certificateId": "FIN-CERT-11C0A5C14258",
+    "isFinal": true,
+    "settlementFinality": "IRREVOCABLE",
+    "uetr": "69b45e8c-f00d-6a43-0f86-7ca22507b171"
+  },
+  "m1TokenReconciliation": {
+    "employeeId": "EMP-444615",
+    "fullName": "Francis Hendrika Van Heerden",
+    "currency": "ZAR",
+    "grossAmount": 1665590.0,
+    "netPay": 1249192.5,
+    "settledAmount": 1249192.5,
+    "availableM1": 1249192.5,
+    "expectedM1": 1249192.5,
+    "m1Delta": 0.0,
+    "m1PolicyMode": "M1_LEDGER",
+    "paymentStatus": "SETTLED",
+    "paymentCohort": "FLEET_250",
+    "rail": "PASA",
+    "paymentReconciliationStatus": "MATCHED",
+    "beneficiaryBankReconciliation": {
+      "status": "FULL_BANK_CREDIT",
+      "settledAmount": 1249192.5,
+      "beneficiaryBankCredit": 1249192.5,
+      "outstandingBalance": 0.0,
+      "availableM1": 1249192.5,
+      "m1ReducedBy": 0.0,
+      "currency": "ZAR",
+      "employeeId": "EMP-444615",
+      "uetr": "",
+      "beneficiaryAccount": "",
+      "beneficiaryBic": "",
+      "bankName": null,
+      "source": "ASSUMED_FULL_BANK_CREDIT",
+      "evidence": "korenet_settlement_equals_beneficiary_credit",
+      "notes": "No partial beneficiary bank credit recorded; M1 availability equals settled amount.",
+      "koreNetSettlementStatus": "SETTLED",
+      "bankAck": null
+    },
+    "creditLineId": "CL-EMP-444615-R-202606",
+    "creditLineTokens": [
+      "CLT-DISB-444615-C0987EB2",
+      "CLT-STAT-444615-F8C73FC7"
+    ],
+    "bankReference": "BK-REF-F50F0D9C3A19",
+    "bankConfirmationId": "CLCONF-444615-25E4ABCB",
+    "bankStamp": "FIRST NATIONAL BANK - STAMPED AND SEALED",
+    "finalityCertificateId": "FIN-CERT-11C0A5C14258",
+    "uetr": "69b45e8c-f00d-6a43-0f86-7ca22507b171",
+    "status": "MATCHED",
+    "issues": []
+  },
+  "reconciliationStatus": "MATCHED",
+  "issues": []
+}

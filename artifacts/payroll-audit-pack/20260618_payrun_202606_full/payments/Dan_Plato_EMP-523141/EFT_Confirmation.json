@@ -1,0 +1,30 @@
+{
+  "success": true,
+  "documentType": "RTGS_SAMOS_CONFIRMATION",
+  "documentId": "EFT-8CE38D52",
+  "bankSide": "sender",
+  "uetr": "d1991488-9276-4ce6-83ff-e3c3db4a6efa",
+  "koreId": "EPR-EPR-RB-20260607211128-BCB3D24B-EMP-523141",
+  "senderAccount": "62792142095",
+  "senderAccountNumber": "62792142095",
+  "beneficiaryAccount": "403519192",
+  "beneficiaryAccountNumber": "403519192",
+  "issuedBy": "Kore Collective (Pty) Ltd",
+  "bankStamp": "Kore Collective - AUTHORIZED PAYROLL",
+  "bankConnector": "FNB-SA-ZA",
+  "amount": "822120.00",
+  "currency": "ZAR",
+  "beneficiaryName": "Dan Plato",
+  "transactionRef": "EFT-EMP-523141-202606",
+  "status": "PAYMENT CONFIRMED AND APPLIED",
+  "issuedAt": "2026-06-18T17:18:04Z",
+  "sovereignMode": true,
+  "sovereignSeal": {
+    "sealId": "SEAL-EFT-8CE38D52",
+    "authority": "KoreNet Sovereign Authority",
+    "status": "STAMPED_AND_SEALED",
+    "sealHash": "4dc7d82ea16669ffdfeb4e48c7093e4caeb81b33d1b1bc5aa232f82c16a2557c",
+    "lickVersion": "V6"
+  },
+  "messageType": "RTGS_SAMOS"
+}

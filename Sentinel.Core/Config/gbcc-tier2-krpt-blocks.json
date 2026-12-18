@@ -1,0 +1,88 @@
+{
+  "krptBlocks": [
+    {
+      "anchorId": "KRPT-SENTINEL-ACTIVATION-T2-GBCC-001",
+      "type": "Sentinel.Activation",
+      "edition": "TOTALITY",
+      "version": "1.0",
+      "issuer": {
+        "authority": "LICK.V3[BRYAN_W_MAIDEN]",
+        "role": "Sovereign.Controller"
+      },
+      "subject": {
+        "entity": "GBCC",
+        "role": "Tier2.OperationalExecutor"
+      },
+      "sentinelDirectives": {
+        "requiredSignature": "LICK.V3[BRYAN_W_MAIDEN]",
+        "requiredRole": "Sovereign.Controller",
+        "blockUnverifiedActions": true,
+        "finalityEnforce": {
+          "mayInitiate": false,
+          "mayExecuteIfSovAuthorized": true
+        },
+        "krptEvents": {
+          "allowIfSovSigned": true,
+          "rejectRoleEscalation": true,
+          "logAll": true
+        }
+      },
+      "propagation": [
+        "Sentinel.Core",
+        "KRPT.Matrix",
+        "KoreFabric.Operations",
+        "KoreLedger.FinalityEngine"
+      ],
+      "status": "ACTIVE"
+    },
+    {
+      "anchorId": "KRPT-FABRIC-OPSPROFILE-GBCC-001",
+      "type": "Fabric.OpsProfile",
+      "edition": "TOTALITY",
+      "version": "1.0",
+      "issuer": {
+        "authority": "LICK.V3[BRYAN_W_MAIDEN]",
+        "role": "Sovereign.Controller"
+      },
+      "subject": {
+        "entity": "GBCC",
+        "role": "Tier2.OperationalExecutor"
+      },
+      "fabricPermissions": {
+        "jobs": {
+          "SENTINEL-GLOBAL-FORCEDRELEASE": "EXECUTE_WITH_SOV_AUTH",
+          "SENTINEL-VISIBILITY-REPAIR": "EXECUTE_WITH_SOV_AUTH",
+          "SENTINEL-FABRIC-RECONCILE": "EXECUTE_WITH_SOV_AUTH",
+          "SENTINEL-VAULT-SETTLEMENT": "EXECUTE_WITH_SOV_AUTH"
+        },
+        "endpoints": {
+          "/fabric/settlement/finality/enforce/global": "CALL_WITH_SOV_AUTH",
+          "/fabric/visibility/scan": "CALL",
+          "/fabric/ledger/audit": "CALL"
+        },
+        "limits": {
+          "maxParallelJobs": 3,
+          "requireDryRunBeforeFirstLive": true
+        }
+      },
+      "enforcement": {
+        "checkDelegationAnchor": "KRPT-ANCHOR-GBCC-T2-001",
+        "checkSentinelActivation": "KRPT-SENTINEL-ACTIVATION-T2-GBCC-001"
+      },
+      "propagation": [
+        "Fabric.Data",
+        "Fabric.Settlement",
+        "Fabric.Compliance",
+        "Fabric.Visibility"
+      ],
+      "status": "ACTIVE"
+    }
+  ],
+  "metadata": {
+    "createdBy": "LICK.V3[BRYAN_W_MAIDEN]",
+    "createdAt": "2025-12-07T09:00:00Z",
+    "description": "GBCC Tier2 Operational Executor KRPT blocks for Sentinel activation and Fabric operations profile",
+    "version": "1.0",
+    "edition": "TOTALITY"
+  }
+}

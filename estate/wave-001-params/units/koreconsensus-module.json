@@ -1,0 +1,12 @@
+{
+  "name": "KoreConsensus.Module",
+  "kind": "module",
+  "registerPath": "KoreConsensus.Module",
+  "manifestPath": null,
+  "hasK8s": false,
+  "manifestSha256": null,
+  "imageRef": [],
+  "imageDigest": null,
+  "verdict": "NO-MANIFEST",
+  "notes": "Unit dir has only Dockerfile, csproj, IKoreConsensusService.cs, smoke test; no k8s.yaml/charts/manifests found under unit path, umbrella charts, deploy_packages, or manifests/; ACR repo koreconsensus-module does not exist."
+}

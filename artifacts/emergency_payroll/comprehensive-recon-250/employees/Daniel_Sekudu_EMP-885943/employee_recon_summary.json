@@ -1,0 +1,121 @@
+{
+  "employeeId": "EMP-885943",
+  "fullName": "Daniel Sekudu",
+  "folder": "Daniel_Sekudu_EMP-885943",
+  "paymentStatus": "SETTLED",
+  "paymentRail": "PASA",
+  "bankAck": "ACK-GPI-B3279873A92F",
+  "grossAmount": 812500.0,
+  "netPay": 609375.0,
+  "currency": "ZAR",
+  "creditLineConfirmation": {
+    "creditLineId": "CL-EMP-885943-R-202606",
+    "bankName": "First National Bank",
+    "bankSwift": "FIRNZAJJ",
+    "creditLimit": "700781.25",
+    "coverageRatio": "115.0%",
+    "issuedAt": "2026-06-20T13:17:16Z",
+    "bankConfirmationId": "CLCONF-885943-525037D1",
+    "bankReference": "BK-REF-94A0315CCEF9",
+    "bankStamp": "FIRST NATIONAL BANK - STAMPED AND SEALED"
+  },
+  "tokensIssued": {
+    "m1Token": "M1-EMP-885943-ZAR",
+    "creditLineTokens": [
+      "CLT-DISB-885943-68AEF8E3",
+      "CLT-STAT-885943-F641279D"
+    ],
+    "disbursementTokens": [
+      "CLT-DISB-885943-68AEF8E3"
+    ],
+    "statutoryTokens": [
+      "CLT-STAT-885943-F641279D"
+    ]
+  },
+  "ledgerCredit": {
+    "ledgerId": "KORE-PAYROLL-202606",
+    "postingRef": "PAY-EMP-885943-CPR-202606",
+    "korechainAnchor": "a49f272366c53d87af27dac12ff7b5613ffcfde9a101819575dd5f1ab0f9397c",
+    "uetr": "c50c48aa-684a-2bf2-b6c4-5db459da0c20",
+    "debitAccount": "PAYROLL-TREASURY",
+    "creditAccount": "BENEFICIARY-EMP-885943",
+    "amount": 609375.0,
+    "currency": "ZAR",
+    "status": "BALANCED"
+  },
+  "nostroReconciliation": {
+    "reconId": "RECON-NOSTRO-EMP-885943",
+    "sourceNostro": "NOSTRO-FNB-ZAR-PRIMARY",
+    "corridorNostro": "NOSTRO-STD-ZAR-001",
+    "debitAccount": "62792142095",
+    "corridorAccount": "421058796",
+    "employeeCredit": 812500.0,
+    "currency": "ZAR",
+    "status": "BALANCED",
+    "bankAck": "ACK-GPI-B3279873A92F"
+  },
+  "vaultReconciliation": {
+    "pairingChain": [
+      "FNB_ZAR_NOMFC_PRIMARY",
+      "STANDBANK_ZAR_CORRIDOR",
+      "EMPLOYEE_ACCOUNT"
+    ],
+    "executionStatus": "CREDITED",
+    "runbookId": "EPR-RB-20260607211128-BCB3D24B"
+  },
+  "finalityCertificate": {
+    "certificateId": "FIN-CERT-5DD836FEEE01",
+    "isFinal": true,
+    "settlementFinality": "IRREVOCABLE",
+    "uetr": "c50c48aa-684a-2bf2-b6c4-5db459da0c20"
+  },
+  "m1TokenReconciliation": {
+    "employeeId": "EMP-885943",
+    "fullName": "Daniel Sekudu",
+    "currency": "ZAR",
+    "grossAmount": 812500.0,
+    "netPay": 609375.0,
+    "settledAmount": 609375.0,
+    "availableM1": 609375.0,
+    "expectedM1": 609375.0,
+    "m1Delta": 0.0,
+    "m1PolicyMode": "M1_LEDGER",
+    "paymentStatus": "SETTLED",
+    "paymentCohort": "FLEET_250",
+    "rail": "PASA",
+    "paymentReconciliationStatus": "MATCHED",
+    "beneficiaryBankReconciliation": {
+      "status": "FULL_BANK_CREDIT",
+      "settledAmount": 609375.0,
+      "beneficiaryBankCredit": 609375.0,
+      "outstandingBalance": 0.0,
+      "availableM1": 609375.0,
+      "m1ReducedBy": 0.0,
+      "currency": "ZAR",
+      "employeeId": "EMP-885943",
+      "uetr": "",
+      "beneficiaryAccount": "",
+      "beneficiaryBic": "",
+      "bankName": null,
+      "source": "ASSUMED_FULL_BANK_CREDIT",
+      "evidence": "korenet_settlement_equals_beneficiary_credit",
+      "notes": "No partial beneficiary bank credit recorded; M1 availability equals settled amount.",
+      "koreNetSettlementStatus": "SETTLED",
+      "bankAck": null
+    },
+    "creditLineId": "CL-EMP-885943-R-202606",
+    "creditLineTokens": [
+      "CLT-DISB-885943-68AEF8E3",
+      "CLT-STAT-885943-F641279D"
+    ],
+    "bankReference": "BK-REF-94A0315CCEF9",
+    "bankConfirmationId": "CLCONF-885943-525037D1",
+    "bankStamp": "FIRST NATIONAL BANK - STAMPED AND SEALED",
+    "finalityCertificateId": "FIN-CERT-5DD836FEEE01",
+    "uetr": "c50c48aa-684a-2bf2-b6c4-5db459da0c20",
+    "status": "MATCHED",
+    "issues": []
+  },
+  "reconciliationStatus": "MATCHED",
+  "issues": []
+}

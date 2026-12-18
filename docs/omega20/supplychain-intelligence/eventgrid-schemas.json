@@ -1,0 +1,126 @@
+{
+  "description": "KoreNet Omega 20 - Dependency & Supply-Chain Intelligence Event Grid schemas, expressed as CloudEvents 1.0 variants. SCI emits notification/insight events only; it never emits an execution command. Runbook proposals carry the confirmation phrase for the gated runbook executor (PNR preflight enforced out of band).",
+  "specversion": "1.0",
+  "topic": "korenet-omega20-supplychain",
+  "source": "omega20-supplychain-intelligence",
+  "events": [
+    {
+      "type": "KoreNet.SupplyChain.ReportProduced",
+      "dataVersion": "1.0",
+      "description": "A LICK-signed supply-chain intelligence report was produced (from /analyze, /report, or GraphQL).",
+      "cloudEventTemplate": {
+        "specversion": "1.0",
+        "type": "KoreNet.SupplyChain.ReportProduced",
+        "source": "omega20-supplychain-intelligence",
+        "id": "uuid",
+        "time": "ISO8601",
+        "datacontenttype": "application/json",
+        "dataschema": "#/events/0/dataSchema"
+      },
+      "dataSchema": {
+        "type": "object",
+        "required": ["correlationId", "componentCount", "timestamp"],
+        "properties": {
+          "correlationId": { "type": "string", "format": "uuid" },
+          "componentCount": { "type": "integer" },
+          "allComponentsHealthy": { "type": "boolean" },
+          "failingCount": { "type": "integer" },
+          "proposalCount": { "type": "integer" },
+          "source": { "type": "string", "enum": ["request", "upstream"] },
+          "timestamp": { "type": "string", "format": "date-time" }
+        }
+      }
+    },
+    {
+      "type": "KoreNet.SupplyChain.ComponentFailed",
+      "dataVersion": "1.0",
+      "description": "A component was assessed status FAIL (CVE ceiling breach, denied license, KEV present, or missing provenance attestation).",
+      "cloudEventTemplate": {
+        "specversion": "1.0",
+        "type": "KoreNet.SupplyChain.ComponentFailed",
+        "source": "omega20-supplychain-intelligence",
+        "id": "uuid",
+        "time": "ISO8601",
+        "datacontenttype": "application/json",
+        "dataschema": "#/events/1/dataSchema"
+      },
+      "dataSchema": {
+        "type": "object",
+        "required": ["correlationId", "component", "status"],
+        "properties": {
+          "correlationId": { "type": "string", "format": "uuid" },
+          "component": { "type": "string", "description": "name@version" },
+          "status": { "type": "string", "const": "FAIL" },
+          "riskScore": { "type": "string", "description": "Exact-Decimal 0..100 as string." },
+          "maxSeverity": { "type": "string", "enum": ["CRITICAL", "HIGH", "MEDIUM", "LOW", "UNKNOWN"] },
+          "criticalCount": { "type": "integer" },
+          "highCount": { "type": "integer" },
+          "kev": { "type": "boolean" },
+          "licenseStatus": { "type": "string", "enum": ["ALLOWED", "WARN", "DENIED"] },
+          "attested": { "type": "boolean" }
+        }
+      }
+    },
+    {
+      "type": "KoreNet.SupplyChain.SbomChanged",
+      "dataVersion": "1.0",
+      "description": "The current component set differs from the SBOM baseline (added / removed / version-changed).",
+      "cloudEventTemplate": {
+        "specversion": "1.0",
+        "type": "KoreNet.SupplyChain.SbomChanged",
+        "source": "omega20-supplychain-intelligence",
+        "id": "uuid",
+        "time": "ISO8601",
+        "datacontenttype": "application/json",
+        "dataschema": "#/events/2/dataSchema"
+      },
+      "dataSchema": {
+        "type": "object",
+        "required": ["correlationId"],
+        "properties": {
+          "correlationId": { "type": "string", "format": "uuid" },
+          "added": { "type": "array", "items": { "type": "string" } },
+          "removed": { "type": "array", "items": { "type": "string" } },
+          "versionChanged": {
+            "type": "array",
+            "items": { "type": "string", "description": "name:oldVersion->newVersion" }
+          }
+        }
+      }
+    },
+    {
+      "type": "KoreNet.SupplyChain.RemediationProposed",
+      "dataVersion": "1.0",
+      "description": "A PROPOSE-ONLY patch/upgrade/replace/block runbook was proposed for a component (never executed here).",
+      "cloudEventTemplate": {
+        "specversion": "1.0",
+        "type": "KoreNet.SupplyChain.RemediationProposed",
+        "source": "omega20-supplychain-intelligence",
+        "id": "uuid",
+        "time": "ISO8601",
+        "datacontenttype": "application/json",
+        "dataschema": "#/events/3/dataSchema"
+      },
+      "dataSchema": {
+        "type": "object",
+        "required": ["correlationId", "target", "proposedRunbookId"],
+        "properties": {
+          "correlationId": { "type": "string", "format": "uuid" },
+          "target": { "type": "string", "description": "name@version" },
+          "rationale": { "type": "string" },
+          "expectedOutcome": { "type": "string" },
+          "confirmationPhrase": { "type": "string" },
+          "proposedRunbookId": {
+            "type": "string",
+            "enum": [
+              "RB-SCI-PATCH-CVE-001",
+              "RB-SCI-UPGRADE-COMPONENT-001",
+              "RB-SCI-REPLACE-LICENSE-RISK-001",
+              "RB-SCI-BLOCK-UNATTESTED-001"
+            ]
+          }
+        }
+      }
+    }
+  ]
+}

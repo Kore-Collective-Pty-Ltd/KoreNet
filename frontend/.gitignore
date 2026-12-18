@@ -1,0 +1,6 @@
+# Ignore frontend build artifacts
+build/
+dist/
+node_modules/
+coverage/
+.temp/

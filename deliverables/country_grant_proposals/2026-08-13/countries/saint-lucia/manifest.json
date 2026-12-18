@@ -1,0 +1,59 @@
+{
+  "schema": "korenet.country-grant-proposal-pack/v1",
+  "generatedDate": "2026-08-13",
+  "proposalStatus": "CONDITIONAL PROPOSAL - NO FUNDS COMMITTED OR DISBURSED",
+  "country": "Saint Lucia",
+  "iso2": "LC",
+  "iso3": "LCA",
+  "region": "Americas",
+  "capital": "Castries",
+  "centralBank": "Eastern Caribbean Central Bank",
+  "currency": "XCD",
+  "configuredFxRate": "2.7",
+  "proposedGrantUsd": "50000000000.00",
+  "calculatedLocalEquivalent": "135000000000.00",
+  "registryPath": "korenet_infrastructure/sovereign/global_nations_registry.py",
+  "registrySha256": "8fdbba0e4e62cf2efbfbb0eed12bb20d0162ad9efa70875df0f77d12d32c986e",
+  "fundsCommitted": false,
+  "fundsDisbursed": false,
+  "credentialsIssued": false,
+  "bankInstructionCreated": false,
+  "documents": [
+    {
+      "filename": "00_Cover_Letter.pdf",
+      "title": "Sovereign Development Proposal Cover Letter",
+      "sha256": "247a940ef72f8c814fd6d42824ca9398fcf9a1f1cd623ea690143510d19cbc23",
+      "sizeBytes": 3790
+    },
+    {
+      "filename": "01_Executive_Grant_Proposal.pdf",
+      "title": "Executive Grant Proposal",
+      "sha256": "db62c956de50a86ce1acee1c8321185c1f48e89578aa88e5dd93368bcb55130d",
+      "sizeBytes": 4134
+    },
+    {
+      "filename": "02_Country_and_Funding_Profile.pdf",
+      "title": "Country and Funding Profile",
+      "sha256": "eda846202e04583195219ca097b7adb3162417dce893b6a6461870603c2b6166",
+      "sizeBytes": 3846
+    },
+    {
+      "filename": "03_Technical_and_Security_Overview.pdf",
+      "title": "Technical and Security Overview",
+      "sha256": "36544427f29ebf27f66eea17c1d3f29c84725a66ad03c2bc3b2bab217b888ead",
+      "sizeBytes": 3942
+    },
+    {
+      "filename": "04_Governance_Due_Diligence_and_Controls.pdf",
+      "title": "Governance, Due Diligence and Controls",
+      "sha256": "34e53163579c2399b26c9dfa6f75894c2d1e7243c8e2e692c4e680efa291b592",
+      "sizeBytes": 3829
+    },
+    {
+      "filename": "05_Implementation_and_Onboarding_Plan.pdf",
+      "title": "Implementation and Onboarding Plan",
+      "sha256": "7cab3d605dd167817233cb0b5d2b940ff910b2cec2f4347a568616251256b935",
+      "sizeBytes": 4981
+    }
+  ]
+}

@@ -1,0 +1,50 @@
+# KoreNet Omega 20 — Licensing & Vendor Spend Intelligence GraphQL schema.
+# Read-only. Mirrors the Strawberry schema exposed at /graphql
+# (ven/graphql_schema.py). Field names are camelCase because Strawberry applies
+# its default snake_case -> camelCase name conversion.
+#
+# Scores are serialized as Float here (the engine computes exact Decimal and the
+# REST surface preserves that precision; the GraphQL surface casts to float()).
+
+"""A single scored dimension result (renewal/utilisation/rightsizing/spend/contract)."""
+type DimensionType {
+  """Dimension name: renewal | utilisation | rightsizing | spend | contract."""
+  dimension: String!
+  """Dimension score in [0,1]."""
+  score: Float!
+  """Dimension status: PASS | WARN | FAIL."""
+  status: String!
+  """Human-readable explanation for the score/status."""
+  rationale: String!
+}
+
+"""Per-license assessment with its five scored dimensions."""
+type LicenseAssessmentType {
+  vendor: String!
+  name: String!
+  """ISO currency code for the license spend (e.g. USD)."""
+  currency: String!
+  """Overall license score (mean of the five dimension scores)."""
+  licenseScore: Float!
+  """License status: HEALTHY | DEGRADED | FAILING."""
+  status: String!
+  """The five dimension results, in order: renewal, utilisation, rightsizing, spend, contract."""
+  dimensions: [DimensionType!]!
+}
+
+"""A LICK-signed vendor-spend report over an upstream snapshot."""
+type VendorSpendReportType {
+  correlationId: String!
+  licenseCount: Int!
+  allLicensesHealthy: Boolean!
+  failingCount: Int!
+  licenses: [LicenseAssessmentType!]!
+}
+
+type Query {
+  """
+  Pull the live upstream spend snapshot, score every license, and return the
+  report. Resolves via UpstreamClient.snapshot -> SpendEngine.analyze.
+  """
+  vendorSpendReport: VendorSpendReportType!
+}

@@ -1,0 +1,59 @@
+{
+  "schema": "korenet.country-grant-proposal-pack/v1",
+  "generatedDate": "2026-08-13",
+  "proposalStatus": "CONDITIONAL PROPOSAL - NO FUNDS COMMITTED OR DISBURSED",
+  "country": "Brunei",
+  "iso2": "BN",
+  "iso3": "BRN",
+  "region": "Asia",
+  "capital": "Bandar Seri Begawan",
+  "centralBank": "Autoriti Monetari Brunei Darussalam",
+  "currency": "BND",
+  "configuredFxRate": "1.34",
+  "proposedGrantUsd": "50000000000.00",
+  "calculatedLocalEquivalent": "67000000000.00",
+  "registryPath": "korenet_infrastructure/sovereign/global_nations_registry.py",
+  "registrySha256": "8fdbba0e4e62cf2efbfbb0eed12bb20d0162ad9efa70875df0f77d12d32c986e",
+  "fundsCommitted": false,
+  "fundsDisbursed": false,
+  "credentialsIssued": false,
+  "bankInstructionCreated": false,
+  "documents": [
+    {
+      "filename": "00_Cover_Letter.pdf",
+      "title": "Sovereign Development Proposal Cover Letter",
+      "sha256": "bab12bda04ae88f64bc56937ca8e0b7c810f71207aa7571d69d2a9dc2517fc43",
+      "sizeBytes": 3783
+    },
+    {
+      "filename": "01_Executive_Grant_Proposal.pdf",
+      "title": "Executive Grant Proposal",
+      "sha256": "5ed6c7934a1851c03bf28b8642aad97939c11501173e7400ecf215bece97051a",
+      "sizeBytes": 4134
+    },
+    {
+      "filename": "02_Country_and_Funding_Profile.pdf",
+      "title": "Country and Funding Profile",
+      "sha256": "aa8d83677d8be9e8f6871491b566f79e0e8578fd846236c70cdf09564fc55821",
+      "sizeBytes": 3846
+    },
+    {
+      "filename": "03_Technical_and_Security_Overview.pdf",
+      "title": "Technical and Security Overview",
+      "sha256": "2bdb400c458e7f4d5728b347f780b1aa2d311cd8b0b8ef5fcd0cb91a179a1843",
+      "sizeBytes": 3942
+    },
+    {
+      "filename": "04_Governance_Due_Diligence_and_Controls.pdf",
+      "title": "Governance, Due Diligence and Controls",
+      "sha256": "4bfa91b98cf393458323be0646c70e60f5474c8ba0c51483e7be420e9d018bae",
+      "sizeBytes": 3819
+    },
+    {
+      "filename": "05_Implementation_and_Onboarding_Plan.pdf",
+      "title": "Implementation and Onboarding Plan",
+      "sha256": "d0c1cadbb628fcc846d5c087401603023cf15cc6dab64b83c487799974034eba",
+      "sizeBytes": 4975
+    }
+  ]
+}

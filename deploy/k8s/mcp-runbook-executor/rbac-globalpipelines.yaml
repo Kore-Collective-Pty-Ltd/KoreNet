@@ -1,0 +1,45 @@
+# Least-privilege permissions for RB-GLOBALPIPELINES-ROLLOUT-001.
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: globalpipelines-rollout-executor
+  namespace: korenet-copilot
+  labels:
+    app.kubernetes.io/name: globalpipelines
+    app.kubernetes.io/part-of: korenet
+rules:
+  - apiGroups: ["apps"]
+    resources: ["deployments"]
+    verbs: ["get", "list", "watch", "create", "update", "patch", "delete"]
+  - apiGroups: ["apps"]
+    resources: ["replicasets"]
+    verbs: ["get", "list", "watch"]
+  - apiGroups: [""]
+    resources: ["services"]
+    verbs: ["get", "list", "watch", "create", "update", "patch", "delete"]
+  - apiGroups: ["secrets-store.csi.x-k8s.io"]
+    resources: ["secretproviderclasses"]
+    verbs: ["get", "list", "watch", "create", "update", "patch", "delete"]
+  - apiGroups: [""]
+    resources: ["pods"]
+    verbs: ["get", "list", "watch"]
+  - apiGroups: [""]
+    resources: ["pods/portforward"]
+    verbs: ["get", "create"]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: globalpipelines-rollout-executor
+  namespace: korenet-copilot
+  labels:
+    app.kubernetes.io/name: globalpipelines
+    app.kubernetes.io/part-of: korenet
+subjects:
+  - kind: ServiceAccount
+    name: mcp-runbook-executor-sa
+    namespace: korenet-copilot
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: Role
+  name: globalpipelines-rollout-executor

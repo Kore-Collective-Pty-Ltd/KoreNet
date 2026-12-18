@@ -1,0 +1,41 @@
+# KoreNet Omega 20 — SLO / Error-Budget Intelligence GraphQL schema.
+# Read-only. Mirrors the Strawberry schema exposed at /graphql.
+# Ratios are serialized as exact decimal strings.
+
+enum Severity {
+  LOW
+  MEDIUM
+  HIGH
+  CRITICAL
+}
+
+type ErrorBudget {
+  sloName: String!
+  sli: String!
+  objective: Float!
+  budgetConsumedFraction: Float!
+  budgetRemainingFraction: Float!
+  compliant: Boolean!
+  exhausted: Boolean!
+}
+
+type BurnRate {
+  sloName: String!
+  window: String!
+  burnRate: Float!
+  severity: Severity!
+  thresholdExceeded: Boolean!
+}
+
+type SloReport {
+  correlationId: String!
+  sloCount: Int!
+  overallCompliant: Boolean!
+  errorBudgets: [ErrorBudget!]!
+  burnRates: [BurnRate!]!
+}
+
+type Query {
+  """Pull the live SLI snapshot and produce an SLO report (read-only)."""
+  sloReport: SloReport!
+}

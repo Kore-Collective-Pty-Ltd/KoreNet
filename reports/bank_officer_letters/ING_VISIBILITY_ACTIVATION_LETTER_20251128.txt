@@ -1,0 +1,132 @@
+================================================================================
+                    BANK OFFICER VISIBILITY INSTRUCTION LETTER
+                         ING BANK - VISIBILITY ACTIVATION
+================================================================================
+
+Date: November 28, 2025
+Reference: ING-VIS-ACT-20251128-030956
+UETR: 38810A95047349A8AD64DB891EAE4CCE
+
+--------------------------------------------------------------------------------
+                              BANK OFFICER DETAILS
+--------------------------------------------------------------------------------
+
+Bank Officer Name:      ALEXANDRA SCHIPPERS
+Bank Officer Email:     alexandra.schippers@ing.com
+Bank Officer Phone:     +31(0)6-1538 8085
+Bank Name:              ING BANK
+Bank Address:           BIJLMERDREEF 106, AMSTERDAM-M, NETHERLANDS
+SWIFT/BIC Code:         INGBNL2A
+
+--------------------------------------------------------------------------------
+                            BENEFICIARY ACCOUNT DETAILS
+--------------------------------------------------------------------------------
+
+Company Name:           JDS Trade and Logistics B.V.
+Account Name:           JDS Trade and Logistics B.V.
+IBAN:                   NL78INGB0112586031
+Account Number:         0112586031
+Company Address:        Herengracht 449, Amsterdam, 1017BR, Netherlands
+
+Represented By:         MR. JURIS SALAKS
+Passport Number:        LV5977686
+Date of Birth:          10.03.1970
+Passport Issue Date:    22.10.2018
+Passport Expiry Date:   21.10.2028
+
+--------------------------------------------------------------------------------
+                         VISIBILITY ACTIVATION REQUEST
+--------------------------------------------------------------------------------
+
+Dear Ms. Alexandra Schippers,
+
+This letter serves as an official instruction from KoreNet Universal Settlement
+Layer to activate and confirm visibility status for the above-referenced account
+at ING Bank.
+
+REQUEST TYPE:           VISIBILITY ACTIVATION
+CLASSIFICATION:         PENDING_VISIBILITY_ACTIVATION
+CURRENT STATUS:         PENDING_BANK_CONFIRMATION
+PRIORITY:               HIGH
+
+--------------------------------------------------------------------------------
+                            REQUIRED BANK ACTIONS
+--------------------------------------------------------------------------------
+
+1. ACCOUNT VERIFICATION
+   - Verify account NL78INGB0112586031 is active and in good standing
+   - Confirm account holder: JDS Trade and Logistics B.V.
+   - Verify authorized representative: MR. JURIS SALAKS
+
+2. VISIBILITY CONFIRMATION
+   - Confirm account is visible in ING Bank core banking system
+   - Verify no holds, blocks, or restrictions on the account
+   - Confirm account can receive incoming SWIFT transfers
+
+3. SETTLEMENT PATH VERIFICATION
+   - Confirm SWIFT routing via INGBNL2A is operational
+   - Verify nostro/vostro relationships for EUR settlements
+   - Confirm T+0 settlement capability for incoming transfers
+
+4. COMPLIANCE CONFIRMATION
+   - Confirm KYC/AML status is current and compliant
+   - Verify no sanctions or compliance holds
+   - Confirm account is cleared for international transfers
+
+--------------------------------------------------------------------------------
+                          RESPONSE INSTRUCTIONS
+--------------------------------------------------------------------------------
+
+Please respond to this visibility activation request by:
+
+1. Email confirmation to: settlement@korenet.cloud
+2. Include reference: ING-VIS-ACT-20251128-030956
+3. Confirm all four action items above
+4. Provide bank officer authorization signature
+
+Expected Response Time: Within 24 business hours
+
+--------------------------------------------------------------------------------
+                            KORENET AUTHORIZATION
+--------------------------------------------------------------------------------
+
+This visibility activation request is authorized by:
+
+Primary Authority:      BW Maiden, Governor
+Secondary Authority:    General Benjii
+System Authority:       settlement.executor@korenet.vip
+Cooperative Authority:  Kore Society Sovereign DAO Cooperative
+
+Digital Signature:      LICK-SIGNED-38810A95047349A8AD64DB891EAE4CCE
+Timestamp:              2025-11-28T03:09:56Z
+Blockchain Anchor:      PENDING_ULL_BROADCAST
+
+--------------------------------------------------------------------------------
+                              VERIFICATION LINKS
+--------------------------------------------------------------------------------
+
+Universal Settlement Verification:
+https://settlement.korenet.cloud/verify/ING-VIS-ACT-20251128-030956
+
+LICK Signature Verification:
+https://lick.korenet.cloud/verify/38810A95047349A8AD64DB891EAE4CCE
+
+KoreNet Transaction Portal:
+https://portal.korenet.cloud/visibility/ING-VIS-ACT-20251128-030956
+
+--------------------------------------------------------------------------------
+                              CONFIDENTIALITY NOTICE
+--------------------------------------------------------------------------------
+
+This document contains confidential information intended solely for the named
+recipient. If you have received this in error, please notify the sender
+immediately and delete all copies. Unauthorized disclosure, copying, or
+distribution is strictly prohibited.
+
+================================================================================
+                         END OF VISIBILITY INSTRUCTION LETTER
+================================================================================
+
+Generated by: KoreNet Universal Settlement Layer
+Document ID: ING-VIS-LETTER-20251128-030956
+Classification: BANK CONFIDENTIAL

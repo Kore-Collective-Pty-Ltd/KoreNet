@@ -1,0 +1,60 @@
+# KoreNet Rails — Tenant Configuration
+# Tenant: Bank Windhoek Limited
+# Subdomain: bank-windhoek.korenet.cloud
+# Generated: May 27, 2026
+
+tenant:
+  id: bank-windhoek
+  name: "Bank Windhoek Limited"
+  type: "Commercial Bank"
+  subdomain: bank-windhoek.korenet.cloud
+  registration: "Kore Collective (Pty) Ltd · 2020/118214/07"
+  swift_code:        BWLINANX
+  branch_code:       "000040"
+  jurisdiction:      BON
+  regulatory_tier:   TIER_1_INSTITUTIONAL
+  weekly_limit:      "500000000.00"
+  settlement_currency: NAD
+
+endpoints:
+  portal: https://korenet.cloud
+  rails:  https://bank-windhoek.korenet.cloud
+  api:    https://api.korenet.cloud
+  oauth:  https://auth.korenet.cloud
+  token_url: https://auth.korenet.cloud/oauth2/token
+  jwks_url: https://auth.korenet.cloud/.well-known/jwks.json
+  openid_configuration: https://auth.korenet.cloud/.well-known/openid-configuration
+
+oauth2:
+  grant_type: client_credentials
+  client_id: "ba_dde85e236ec1138bbf55a6107c74b7c2"
+  client_secret: REDACTED_PROVIDED_AT_BUILD_FROM_KEY_VAULT
+  audience:
+    - https://api.korenet.cloud
+    - https://bank-windhoek.korenet.cloud
+  scope: "rails:read rails:write transfers:read transfers:write vault:read ledger:read sentinel:read kip:submit vault:write vault:pair transfers:bulk compliance:read"
+
+mtls:
+  enabled: true
+  client_certificate: certificates/bank-windhoek-client.crt
+  client_key:         certificates/bank-windhoek-client.key
+  client_bundle_pem:  certificates/bank-windhoek-client.pem
+  client_bundle_pfx:  certificates/bank-windhoek-client.pfx
+  client_fullchain:   certificates/bank-windhoek-client.fullchain.pem
+  pfx_passphrase:     "REDACTED_PROVIDED_AT_BUILD_FROM_KEY_VAULT"
+  issuing_ca:         certificates/korenet-issuing-ca.crt
+  sha256_fingerprint: "40:D1:07:3A:FC:6C:05:CA:26:99:9F:53:98:6E:25:F0:31:16:64:AE:2A:5C:D9:97:A6:37:AF:C8:A1:77:D6:5D"
+  sha1_fingerprint:   "6A:A9:77:D5:38:A0:AE:84:1F:3B:CF:B5:D3:AA:17:50:46:BC:96:90"
+  subject_dn:         "NA, ST = Windhoek, L = Windhoek, O = KoreNet Rails, OU = Bank Windhoek Limited, CN = bank-windhoek.korenet.cloud, emailAddress = ops@bank-windhoek.korenet.cloud"
+  valid_from:         "May 27, 2026"
+  valid_until:        "May 27, 2027"
+
+security:
+  jwt_algorithm: HS256
+  jwt_kid: korenet-rails-hs256-g1
+  jwt_secret_env: BANK_WINDHOEK_JWT_SECRET
+  bearer_token_env: BANK_WINDHOEK_JWT
+  fail_closed: true
+  lick_signing: required
+  sentinel_tier: B
+  signatories_required: 2

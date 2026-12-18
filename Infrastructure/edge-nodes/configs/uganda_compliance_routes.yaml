@@ -1,0 +1,201 @@
+country: UG
+currency: UGX
+jurisdiction: BOU
+centralBank:
+  name: Bank of Uganda
+  bic: UGBAUGKA
+  endpoint: https://reporting.bou.or.ug/api/v2
+  rtgs: UNISS
+regulators:
+- code: BOU
+  name: Bank of Uganda
+  endpoint: https://reporting.bou.or.ug/api/v2
+  scope: banking_supervision_aml_rtgs
+- code: FIA
+  name: Financial Intelligence Authority
+  endpoint: https://reporting.fia.go.ug/api/v1
+  scope: aml_cft_str_ctr
+- code: URBRA
+  name: Uganda Retirement Benefits Regulatory Authority
+  endpoint: https://reporting.urbra.go.ug/api/v1
+  scope: retirement_funds_supervision
+- code: CMA
+  name: Capital Markets Authority Uganda
+  endpoint: https://reporting.cmauganda.co.ug/api/v1
+  scope: capital_markets_supervision
+paymentRails:
+- code: UNISS
+  name: Uganda National Interbank Settlement System
+  operator: Bank of Uganda
+  type: RTGS
+  priority: 1
+- code: EFT
+  name: Bankers Electronic Funds Transfer
+  operator: Uganda Bankers Association
+  type: DEFERRED_NET_SETTLEMENT
+  priority: 2
+- code: RTGS
+  name: Real-Time Gross Settlement (UNISS underlying)
+  operator: Bank of Uganda
+  type: RTGS
+  priority: 3
+- code: EAPS
+  name: East African Payment System
+  operator: EAC Central Banks
+  type: REGIONAL_RTGS
+  priority: 4
+- code: PAPSS
+  name: Pan-African Payment and Settlement System
+  operator: Afreximbank
+  type: CONTINENTAL_RTGS
+  priority: 5
+- code: SWIFT
+  name: SWIFT MT/MX correspondent banking
+  operator: SWIFT SC
+  type: INTERNATIONAL
+  priority: 6
+edgeNodes:
+- bankKey: BANK_OF_UGANDA
+  bic: UGBAUGKA
+  hostname: bank-of-uganda.edge.korenet.cloud
+  tier: CENTRAL_BANK
+  status: LIVE
+- bankKey: ABC_CAPITAL_BANK
+  bic: ABCFUGKA
+  hostname: abc-capital-bank.edge.korenet.cloud
+  tier: TIER_1
+  status: LIVE
+- bankKey: ABSA_BANK_UGANDA
+  bic: BARCUGKX
+  hostname: absa-bank-uganda.edge.korenet.cloud
+  tier: TIER_1
+  status: LIVE
+- bankKey: BANK_OF_AFRICA_UGANDA
+  bic: AFRIUGKA
+  hostname: bank-of-africa-uganda.edge.korenet.cloud
+  tier: TIER_1
+  status: LIVE
+- bankKey: BANK_OF_BARODA_UGANDA
+  bic: BARBUGKA
+  hostname: bank-of-baroda-uganda.edge.korenet.cloud
+  tier: TIER_1
+  status: LIVE
+- bankKey: BANK_OF_INDIA_UGANDA
+  bic: BKIDUGKA
+  hostname: bank-of-india-uganda.edge.korenet.cloud
+  tier: TIER_1
+  status: LIVE
+- bankKey: CAIRO_BANK_UGANDA
+  bic: CAIEUGKA
+  hostname: cairo-bank-uganda.edge.korenet.cloud
+  tier: TIER_1
+  status: LIVE
+- bankKey: CENTENARY_BANK
+  bic: CERBUGKA
+  hostname: centenary-bank.edge.korenet.cloud
+  tier: TIER_1
+  status: LIVE
+- bankKey: CITIBANK_UGANDA
+  bic: CITIUGKA
+  hostname: citibank-uganda.edge.korenet.cloud
+  tier: TIER_1
+  status: LIVE
+- bankKey: DFCU_BANK
+  bic: DFCUUGKA
+  hostname: dfcu-bank.edge.korenet.cloud
+  tier: TIER_1
+  status: LIVE
+- bankKey: DIAMOND_TRUST_BANK_UGANDA
+  bic: DTKEUGKA
+  hostname: diamond-trust-bank-uganda.edge.korenet.cloud
+  tier: TIER_1
+  status: LIVE
+- bankKey: ECOBANK_UGANDA
+  bic: ECOCUGKA
+  hostname: ecobank-uganda.edge.korenet.cloud
+  tier: TIER_1
+  status: LIVE
+- bankKey: EQUITY_BANK_UGANDA
+  bic: EQBLUGKA
+  hostname: equity-bank-uganda.edge.korenet.cloud
+  tier: TIER_1
+  status: LIVE
+- bankKey: EXIM_BANK_UGANDA
+  bic: EXTNUGKA
+  hostname: exim-bank-uganda.edge.korenet.cloud
+  tier: TIER_1
+  status: LIVE
+- bankKey: FINANCE_TRUST_BANK
+  bic: FTBLUGKA
+  hostname: finance-trust-bank.edge.korenet.cloud
+  tier: TIER_1
+  status: LIVE
+- bankKey: GUARANTY_TRUST_BANK_UGANDA
+  bic: GTBIUGKA
+  hostname: guaranty-trust-bank-uganda.edge.korenet.cloud
+  tier: TIER_1
+  status: LIVE
+- bankKey: HOUSING_FINANCE_BANK
+  bic: HFINUGKA
+  hostname: housing-finance-bank.edge.korenet.cloud
+  tier: TIER_1
+  status: LIVE
+- bankKey: I_AND_M_BANK_UGANDA
+  bic: ORINUGKA
+  hostname: i-and-m-bank-uganda.edge.korenet.cloud
+  tier: TIER_1
+  status: LIVE
+- bankKey: KCB_BANK_UGANDA
+  bic: KCBLUGKA
+  hostname: kcb-bank-uganda.edge.korenet.cloud
+  tier: TIER_1
+  status: LIVE
+- bankKey: NCBA_BANK_UGANDA
+  bic: CBAFUGKA
+  hostname: ncba-bank-uganda.edge.korenet.cloud
+  tier: TIER_1
+  status: LIVE
+- bankKey: OPPORTUNITY_BANK_UGANDA
+  bic: OPUGUGKA
+  hostname: opportunity-bank-uganda.edge.korenet.cloud
+  tier: TIER_1
+  status: LIVE
+- bankKey: POSTBANK_UGANDA
+  bic: UGPBUGKA
+  hostname: postbank-uganda.edge.korenet.cloud
+  tier: TIER_1
+  status: LIVE
+- bankKey: SALAAM_BANK
+  bic: TOPFUGKA
+  hostname: salaam-bank.edge.korenet.cloud
+  tier: TIER_1
+  status: LIVE
+- bankKey: STANBIC_BANK_UGANDA
+  bic: SBICUGKX
+  hostname: stanbic-bank-uganda.edge.korenet.cloud
+  tier: TIER_1
+  status: LIVE
+- bankKey: STANDARD_CHARTERED_UGANDA
+  bic: SCBLUGKA
+  hostname: standard-chartered-uganda.edge.korenet.cloud
+  tier: TIER_1
+  status: LIVE
+- bankKey: TROPICAL_BANK
+  bic: TROAUGKA
+  hostname: tropical-bank.edge.korenet.cloud
+  tier: TIER_1
+  status: LIVE
+- bankKey: UNITED_BANK_FOR_AFRICA_UGANDA
+  bic: UNAFUGKA
+  hostname: united-bank-for-africa-uganda.edge.korenet.cloud
+  tier: TIER_1
+  status: LIVE
+- bankKey: EAST_AFRICAN_DEVELOPMENT_BANK
+  bic: AFDEUGKA
+  hostname: east-african-development-bank.edge.korenet.cloud
+  tier: TIER_2_DFI
+  status: LIVE
+sovereignOverride:
+  envKey: KORENET_UG_SOVEREIGN_OVERRIDE
+  module: korenet_infrastructure.sovereign.uganda_sovereign_override
+  adminApprovalBypass: true

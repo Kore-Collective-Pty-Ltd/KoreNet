@@ -1,0 +1,59 @@
+{
+  "schema": "korenet.country-grant-proposal-pack/v1",
+  "generatedDate": "2026-08-13",
+  "proposalStatus": "CONDITIONAL PROPOSAL - NO FUNDS COMMITTED OR DISBURSED",
+  "country": "Mauritania",
+  "iso2": "MR",
+  "iso3": "MRT",
+  "region": "Africa",
+  "capital": "Nouakchott",
+  "centralBank": "Central Bank of Mauritania",
+  "currency": "MRU",
+  "configuredFxRate": "39.5",
+  "proposedGrantUsd": "50000000000.00",
+  "calculatedLocalEquivalent": "1975000000000.00",
+  "registryPath": "korenet_infrastructure/sovereign/global_nations_registry.py",
+  "registrySha256": "8fdbba0e4e62cf2efbfbb0eed12bb20d0162ad9efa70875df0f77d12d32c986e",
+  "fundsCommitted": false,
+  "fundsDisbursed": false,
+  "credentialsIssued": false,
+  "bankInstructionCreated": false,
+  "documents": [
+    {
+      "filename": "00_Cover_Letter.pdf",
+      "title": "Sovereign Development Proposal Cover Letter",
+      "sha256": "816122d3839ccca66c7591a57af90c024eb3da799b613caf99e89fea1eb09299",
+      "sizeBytes": 3769
+    },
+    {
+      "filename": "01_Executive_Grant_Proposal.pdf",
+      "title": "Executive Grant Proposal",
+      "sha256": "d620ce31dd4d532b20eab5187a68e378f0ea00be94ee4e4590418601672b6661",
+      "sizeBytes": 4117
+    },
+    {
+      "filename": "02_Country_and_Funding_Profile.pdf",
+      "title": "Country and Funding Profile",
+      "sha256": "2253dcfd33782db9e4f7266c0f5a6a6bdc0b9bbb9027fcbcc5d87462c0bdf829",
+      "sizeBytes": 3835
+    },
+    {
+      "filename": "03_Technical_and_Security_Overview.pdf",
+      "title": "Technical and Security Overview",
+      "sha256": "37f25180ed3f32fb519673e37eea877d9be3fbcd1f61e4fcd4d5ab9e762caa6b",
+      "sizeBytes": 3925
+    },
+    {
+      "filename": "04_Governance_Due_Diligence_and_Controls.pdf",
+      "title": "Governance, Due Diligence and Controls",
+      "sha256": "908aee82c5e6dba8c9c00994aa67598aaf2c863fa3a21911fbfe33253da155b7",
+      "sizeBytes": 3814
+    },
+    {
+      "filename": "05_Implementation_and_Onboarding_Plan.pdf",
+      "title": "Implementation and Onboarding Plan",
+      "sha256": "ccc05558096076e56fdee28d16eb06759f8df99ce711b96baddbeece7a949dee",
+      "sizeBytes": 4962
+    }
+  ]
+}

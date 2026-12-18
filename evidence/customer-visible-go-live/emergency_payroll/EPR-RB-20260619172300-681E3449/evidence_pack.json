@@ -1,0 +1,190 @@
+{
+  "runbook_id": "EPR-RB-20260619172300-681E3449",
+  "audit_reference": "59b51c1cb5a21ec570dcdaa6",
+  "execution_status": "BLOCKED",
+  "vault_pairing_chain": [
+    "FNB_ZAR_NOMFC_PRIMARY",
+    "STANDBANK_ZAR_CORRIDOR",
+    "EMPLOYEE_ACCOUNT"
+  ],
+  "waypoints_completed": [
+    "WP-KIP",
+    "WP-INIT",
+    "WP-COMP",
+    "WP-LOCK",
+    "WP-AUTH",
+    "WP-TREAS",
+    "WP-VPAIR",
+    "WP-HUB",
+    "WP-MT199",
+    "WP-BANK-ACK",
+    "WP-DISP"
+  ],
+  "standard_bank_vault_status": "KIP_SYNCED",
+  "korechain_anchor": "38240639f6df0e891221efdb91fbf85a0a0096a19ebf3c38e403ca0140380f49",
+  "eft_batch_reference": "PASA-BATCH-EPR-RB-20260619172300-681E3449",
+  "mt199_reference": "MT199-EPR-RB-20260619172300-681E3449",
+  "employee_payments": [
+    {
+      "beneficiary_id": "EMP-159585",
+      "amount": 812235.0,
+      "currency": "ZAR",
+      "status": "REJECTED",
+      "rail": "SAMOS_RTGS",
+      "masked_account": "******9421",
+      "eft_reference": "PASA-BATCH-EPR-RB-20260619172300-681E3449-EMP-159585",
+      "bank_ack": ""
+    },
+    {
+      "beneficiary_id": "EMP-167835",
+      "amount": 801500.0,
+      "currency": "ZAR",
+      "status": "REJECTED",
+      "rail": "SAMOS_RTGS",
+      "masked_account": "*******8441",
+      "eft_reference": "PASA-BATCH-EPR-RB-20260619172300-681E3449-EMP-167835",
+      "bank_ack": ""
+    },
+    {
+      "beneficiary_id": "EMP-315487",
+      "amount": 802020.0,
+      "currency": "ZAR",
+      "status": "REJECTED",
+      "rail": "SAMOS_RTGS",
+      "masked_account": "*****3392",
+      "eft_reference": "PASA-BATCH-EPR-RB-20260619172300-681E3449-EMP-315487",
+      "bank_ack": ""
+    },
+    {
+      "beneficiary_id": "EMP-387890",
+      "amount": 803350.0,
+      "currency": "ZAR",
+      "status": "REJECTED",
+      "rail": "SAMOS_RTGS",
+      "masked_account": "******0501",
+      "eft_reference": "PASA-BATCH-EPR-RB-20260619172300-681E3449-EMP-387890",
+      "bank_ack": ""
+    },
+    {
+      "beneficiary_id": "EMP-451950",
+      "amount": 823240.0,
+      "currency": "ZAR",
+      "status": "REJECTED",
+      "rail": "SAMOS_RTGS",
+      "masked_account": "*******1979",
+      "eft_reference": "PASA-BATCH-EPR-RB-20260619172300-681E3449-EMP-451950",
+      "bank_ack": ""
+    },
+    {
+      "beneficiary_id": "EMP-484554",
+      "amount": 802350.0,
+      "currency": "ZAR",
+      "status": "REJECTED",
+      "rail": "SAMOS_RTGS",
+      "masked_account": "*******9763",
+      "eft_reference": "PASA-BATCH-EPR-RB-20260619172300-681E3449-EMP-484554",
+      "bank_ack": ""
+    },
+    {
+      "beneficiary_id": "EMP-515044",
+      "amount": 812200.0,
+      "currency": "ZAR",
+      "status": "REJECTED",
+      "rail": "SAMOS_RTGS",
+      "masked_account": "******3941",
+      "eft_reference": "PASA-BATCH-EPR-RB-20260619172300-681E3449-EMP-515044",
+      "bank_ack": ""
+    },
+    {
+      "beneficiary_id": "EMP-518155",
+      "amount": 801500.0,
+      "currency": "ZAR",
+      "status": "REJECTED",
+      "rail": "SAMOS_RTGS",
+      "masked_account": "*******3898",
+      "eft_reference": "PASA-BATCH-EPR-RB-20260619172300-681E3449-EMP-518155",
+      "bank_ack": ""
+    },
+    {
+      "beneficiary_id": "EMP-618936",
+      "amount": 801500.0,
+      "currency": "ZAR",
+      "status": "REJECTED",
+      "rail": "SAMOS_RTGS",
+      "masked_account": "*******3135",
+      "eft_reference": "PASA-BATCH-EPR-RB-20260619172300-681E3449-EMP-618936",
+      "bank_ack": ""
+    },
+    {
+      "beneficiary_id": "EMP-669744",
+      "amount": 43624.0,
+      "currency": "EUR",
+      "status": "REJECTED",
+      "rail": "IBAN_AMD",
+      "masked_account": "************7272",
+      "eft_reference": "IBAN-AMD-BATCH-EPR-RB-20260619172300-681E3449-EMP-669744",
+      "bank_ack": ""
+    },
+    {
+      "beneficiary_id": "EMP-826071",
+      "amount": 801240.0,
+      "currency": "ZAR",
+      "status": "REJECTED",
+      "rail": "SAMOS_RTGS",
+      "masked_account": "******3317",
+      "eft_reference": "PASA-BATCH-EPR-RB-20260619172300-681E3449-EMP-826071",
+      "bank_ack": ""
+    },
+    {
+      "beneficiary_id": "EMP-923811",
+      "amount": 801500.0,
+      "currency": "ZAR",
+      "status": "REJECTED",
+      "rail": "SAMOS_RTGS",
+      "masked_account": "*******3515",
+      "eft_reference": "PASA-BATCH-EPR-RB-20260619172300-681E3449-EMP-923811",
+      "bank_ack": ""
+    },
+    {
+      "beneficiary_id": "EMP-940133",
+      "amount": 801500.0,
+      "currency": "ZAR",
+      "status": "REJECTED",
+      "rail": "SAMOS_RTGS",
+      "masked_account": "******8945",
+      "eft_reference": "PASA-BATCH-EPR-RB-20260619172300-681E3449-EMP-940133",
+      "bank_ack": ""
+    }
+  ],
+  "approvals": [
+    {
+      "authority_ref": "Bryan Maiden CEO",
+      "approval_statement": "APPROVED FOR EMERGENCY PAYROLL RELEASE",
+      "approved_at_utc": "2026-06-19T17:23:00Z",
+      "justification": ""
+    },
+    {
+      "authority_ref": "Zaheer Sheikh CFO",
+      "approval_statement": "APPROVED FOR EMERGENCY PAYROLL RELEASE",
+      "approved_at_utc": "2026-06-19T17:23:00Z",
+      "justification": ""
+    }
+  ],
+  "payrollSwiftDocuments": {
+    "mt910PayrollConfirmation": {
+      "documentType": "MT910_CONFIRMATION_OF_CREDIT_PAYROLL",
+      "bankBridgePayrollRoute": "/api/v1/BankBridge/payroll/mt910/retrieve",
+      "bankBridgeGenericRoute": "/api/v1/BankBridge/mt910/retrieve",
+      "role": "receiving_bank_stamped_sealed"
+    },
+    "mt950PayrollStatement": {
+      "documentType": "MT950_STATEMENT_PAYROLL",
+      "bankBridgePayrollRoute": "/api/v1/BankBridge/payroll/mt950/retrieve",
+      "bankBridgeGenericRoute": "/api/v1/BankBridge/mt950/retrieve",
+      "role": "receiving_bank_stamped_sealed"
+    },
+    "attachedPerPayment": true,
+    "payPackRoot": "payments/"
+  },
+  "generated_at": "2026-06-19T17:23:02.110025+00:00"
+}

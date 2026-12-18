@@ -1,0 +1,67 @@
+{
+  "schema": "korenet.runbook.source-registration/v1",
+  "runbookId": "RB-ARKS-MICROSOFT-LEDGER-ADDENDUM-001",
+  "title": "ARKS Microsoft Ledger Runbook Update Addendum",
+  "identifierAssignedBy": "REPOSITORY_REGISTRATION",
+  "registrationStatus": "SOURCE_REGISTERED_NOT_LIVE_DEPLOYED",
+  "registeredAtUtc": "2026-08-08T16:23:45.9700664Z",
+  "correlationId": "47530154-6e68-40aa-841b-6d5975e4ffb0",
+  "causationId": "arks-microsoft-ledger-update-20260807-1723",
+  "tenantId": "c44685be-fd01-4433-a3b6-c46d3e11b82c",
+  "sourceDocument": {
+    "fileName": "ARKS Microsoft Ledger Runbook Update Addendum.docx",
+    "sha256": "fff98cf4f8821cf6b290cc160b24fac594080cc0e0634830a56bc952a0da2d1c",
+    "sizeBytes": 40932,
+    "lastModifiedUtc": "2026-08-08T01:01:06.0000000Z",
+    "documentCorrelationId": "arks-microsoft-ledger-update-20260807-1723",
+    "sourceLocation": "operator-supplied OneDrive file outside the repository",
+    "driveItemId": null,
+    "eTag": null
+  },
+  "sourceRelationship": {
+    "declaredAuthoritativeSourceFileName": "Pipeline_Project_Authoritative_Runbook_Update_2026-08-04_GoLive_Human_Control.docx",
+    "relatedRegisteredRunbookId": null,
+    "authoritativeSourceRegistrationVerified": false
+  },
+  "implementation": {
+    "controller": "Tools/runbook-executor/src/arksMicrosoftLedgerRunbookController.ts",
+    "handler": "Tools/runbook-executor/src/arksMicrosoftLedgerRunbookHandler.ts",
+    "sharedEvidenceValidator": "Tools/runbook-executor/src/sourceDocumentVerificationRunbook.ts",
+    "registry": "Tools/runbook-executor/src/index.ts",
+    "spec": "config/runbooks/rb-arks-microsoft-ledger-addendum-001.yaml",
+    "verificationOnly": true,
+    "executionPath": "in-process-complete-runbook-controller",
+    "requestedAction": "EXECUTE_COMPLETE_ARKS_LEDGER_CONTROL_REGISTER",
+    "sectionCount": 7,
+    "completeRunbookRegistered": true
+  },
+  "documentRecordedClaims": {
+    "status": "prepared_not_live_inserted",
+    "microsoftLedgerRole": "evidence_integrity_layer",
+    "classification": "SOURCE_DOCUMENT_CLAIM",
+    "independentlyVerifiedByRegistration": false
+  },
+  "governanceBoundary": {
+    "launchExecutionSupported": false,
+    "ledgerWriteSupported": false,
+    "movesMoney": false,
+    "settlesPayments": false,
+    "signsOrApproves": false,
+    "grantsAuthority": false,
+    "humanAuthorityPreserved": true,
+    "approvalModel": "SIGNED_ENVELOPE",
+    "trustedAuthorityRequired": true,
+    "nonceReplayProtectionRequired": true,
+    "confirmationPhraseStillRequired": true,
+    "pnrPreflightStillRequired": true,
+    "killSwitchClearRequired": true,
+    "auditEventRequired": true,
+    "approvalEnvelopeStillRequired": true
+  },
+  "liveLedgerResourceVerified": false,
+  "firstLedgerReceiptVerified": false,
+  "liveDeploymentVerified": false,
+  "liveRegistryQueryVerified": false,
+  "immutableAuditEventVerified": false,
+  "nextGovernedStep": "Resolve the authoritative ARKS parent registration, then build and roll out the executor through the approved workflow and retain registry and audit receipts."
+}

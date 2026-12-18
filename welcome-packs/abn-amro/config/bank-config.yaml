@@ -1,0 +1,34 @@
+bank:
+  name: "ABN AMRO Bank N.V."
+  swiftCode: "ABNANL2A"
+  branchCode: "ABNA"
+  country: "NL"
+  currency: "EUR"
+  jurisdiction: "DNB"
+  riskClass: "LOW"
+  slaPostingMaxHours: 36
+  earlyEscalationEnabled: false
+  
+integration:
+  apiEndpoint: "https://api.korenet.cloud"
+  vaultType: "INSTITUTIONAL"
+  complianceLevel: "TIER_1_REGIONAL"
+  weeklyLimit: 2000000000.00
+  dailyLimit: 600000000.00
+  singleTransactionLimit: 200000000.00
+  multiSigThreshold: 2
+  
+paymentRails:
+  - type: "TARGET2"
+    enabled: true
+  - type: "SEPA"
+    enabled: true
+  - type: "SWIFT"
+    enabled: true
+
+regulators:
+  - "DNB"
+
+branding:
+  primaryColorHex: "#004C45"
+  secondaryColorHex: "#FFD700"

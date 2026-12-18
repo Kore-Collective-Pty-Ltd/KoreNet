@@ -1,0 +1,48 @@
+# KoreNet Omega 20 — Data Quality Intelligence GraphQL schema.
+# Read-only. Mirrors the Strawberry schema exposed at /graphql
+# (dq/graphql_schema.py). Field names are camelCase because Strawberry applies
+# its default snake_case -> camelCase name conversion.
+#
+# Scores are serialized as Float here (the engine computes exact Decimal and the
+# REST surface preserves that precision; the GraphQL surface casts to float()).
+
+"""A single quality dimension result (freshness/completeness/volume/dedupe/schema)."""
+type DimensionType {
+  """Dimension name: freshness | completeness | volume | dedupe | schema."""
+  dimension: String!
+  """Dimension score in [0,1]."""
+  score: Float!
+  """Dimension status: PASS | WARN | FAIL."""
+  status: String!
+  """Human-readable explanation for the score/status."""
+  rationale: String!
+}
+
+"""Per-dataset quality result with its five scored dimensions."""
+type DatasetQualityType {
+  name: String!
+  namespace: String!
+  """Overall quality score (mean of the five dimension scores)."""
+  qualityScore: Float!
+  """Dataset status: HEALTHY | DEGRADED | FAILING."""
+  status: String!
+  """The five dimension results, in order: freshness, completeness, volume, dedupe, schema."""
+  dimensions: [DimensionType!]!
+}
+
+"""A LICK-signed data-quality report over an upstream snapshot."""
+type DataQualityReportType {
+  correlationId: String!
+  datasetCount: Int!
+  allDatasetsHealthy: Boolean!
+  failingCount: Int!
+  datasets: [DatasetQualityType!]!
+}
+
+type Query {
+  """
+  Pull the live upstream quality snapshot, score every dataset, and return the
+  report. Resolves via UpstreamClient.snapshot -> QualityEngine.analyze.
+  """
+  qualityReport: DataQualityReportType!
+}

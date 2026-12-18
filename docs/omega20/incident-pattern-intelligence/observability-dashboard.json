@@ -1,0 +1,87 @@
+{
+  "description": "KoreNet Omega 20 — IPI (Incident Pattern Intelligence) Azure Monitor / Application Insights dashboard definition. Observes IPI itself. AppRoleName filter: omega20-incident-pattern-intelligence.",
+  "title": "Platform Incident Pattern Intelligence — Service Health",
+  "dataSource": { "type": "ApplicationInsights", "appRoleName": "omega20-incident-pattern-intelligence" },
+  "variables": {
+    "timeRange": { "default": "P1D" }
+  },
+  "panels": [
+    {
+      "id": "report-rate",
+      "title": "Reports produced (rate)",
+      "type": "timechart",
+      "query": "AppEvents | where Name == 'ipi.report' | summarize count() by bin(TimeGenerated, 15m)"
+    },
+    {
+      "id": "all-clusters-healthy",
+      "title": "All-clusters-healthy %",
+      "type": "stat",
+      "query": "AppEvents | where Name == 'ipi.report' | extend healthy = tobool(Properties['allClustersHealthy']) | summarize healthyPct = 100.0 * countif(healthy == true) / count()"
+    },
+    {
+      "id": "failing-trend",
+      "title": "Failing clusters (trend)",
+      "type": "timechart",
+      "query": "AppEvents | where Name == 'ipi.report' | extend failing = toint(Properties['failingCount']) | summarize max(failing) by bin(TimeGenerated, 15m)"
+    },
+    {
+      "id": "chronic-trend",
+      "title": "Chronic clusters (trend)",
+      "type": "timechart",
+      "query": "AppEvents | where Name == 'ipi.report' | extend chronic = toint(Properties['chronicCount']) | summarize max(chronic) by bin(TimeGenerated, 15m)"
+    },
+    {
+      "id": "pattern-proposal-counts",
+      "title": "Patterns and proposals per report",
+      "type": "timechart",
+      "query": "AppEvents | where Name == 'ipi.report' | extend patterns = toint(Properties['patternCount']), proposals = toint(Properties['proposalCount']) | summarize avg(patterns), avg(proposals) by bin(TimeGenerated, 15m)"
+    },
+    {
+      "id": "route-latency",
+      "title": "Per-route latency (p50/p95)",
+      "type": "timechart",
+      "query": "AppRequests | where AppRoleName == 'omega20-incident-pattern-intelligence' | summarize percentile(DurationMs, 50), percentile(DurationMs, 95) by bin(TimeGenerated, 5m), Name"
+    },
+    {
+      "id": "route-error-rate",
+      "title": "Per-route error rate",
+      "type": "timechart",
+      "query": "AppRequests | where AppRoleName == 'omega20-incident-pattern-intelligence' | summarize errPct = 100.0 * countif(Success == false) / count() by bin(TimeGenerated, 5m), Name"
+    },
+    {
+      "id": "readyz",
+      "title": "Readiness (/readyz)",
+      "type": "stat",
+      "query": "AppRequests | where AppRoleName == 'omega20-incident-pattern-intelligence' and Name endswith '/readyz' | summarize okPct = 100.0 * countif(Success == true) / count()"
+    },
+    {
+      "id": "error-events",
+      "title": "IPI error events by code",
+      "type": "barchart",
+      "query": "AppExceptions | where AppRoleName == 'omega20-incident-pattern-intelligence' | summarize count() by tostring(Properties['errorCode'])"
+    }
+  ],
+  "alerts": [
+    {
+      "name": "ipi-failing-cluster",
+      "description": "An IPI report flagged one or more FAILING clusters.",
+      "severity": 2,
+      "query": "AppEvents | where Name == 'ipi.report' | extend failing = toint(Properties['failingCount']) | where failing > 0",
+      "threshold": { "operator": "GreaterThan", "value": 0 }
+    },
+    {
+      "name": "ipi-error-rate-high",
+      "description": "IPI route error rate exceeded threshold.",
+      "severity": 2,
+      "query": "AppRequests | where AppRoleName == 'omega20-incident-pattern-intelligence' | summarize errPct = 100.0 * countif(Success == false) / count()",
+      "threshold": { "operator": "GreaterThan", "value": 5 }
+    },
+    {
+      "name": "ipi-not-ready",
+      "description": "IPI /readyz failing (LICK signing, auth, persistence or upstream not ready).",
+      "severity": 1,
+      "query": "AppRequests | where AppRoleName == 'omega20-incident-pattern-intelligence' and Name endswith '/readyz' and Success == false",
+      "threshold": { "operator": "GreaterThan", "value": 0 }
+    }
+  ]
+}

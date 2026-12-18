@@ -1,0 +1,73 @@
+# KoreNet Omega 20 — Platform FinOps Intelligence GraphQL schema.
+# Read-only. Mirrors the Strawberry schema exposed at /graphql.
+# Money values are serialized as exact decimal strings.
+
+enum RightsizeAction {
+  KEEP
+  DOWNSIZE
+  DEALLOCATE
+}
+
+enum Severity {
+  LOW
+  MEDIUM
+  HIGH
+  CRITICAL
+}
+
+type RightsizingRec {
+  resourceId: String!
+  currentSku: String!
+  action: RightsizeAction!
+  estMonthlySaving: String!
+  confidence: Float!
+  rationale: String!
+}
+
+type IdleResource {
+  resourceId: String!
+  idleFraction: Float!
+  estMonthlyWaste: String!
+}
+
+type CostAnomaly {
+  service: String!
+  day: String!
+  expected: String!
+  actual: String!
+  deviationRatio: Float!
+  severity: Severity!
+}
+
+type BudgetStatus {
+  scope: String!
+  spent: String!
+  limit: String!
+  forecastEndOfMonth: String!
+  utilization: Float!
+  breachForecast: Boolean!
+}
+
+type CommitmentGap {
+  scope: String!
+  coverage: Float!
+  onDemandSpend: String!
+  recommendedCommitment: String!
+}
+
+type FinOpsReport {
+  correlationId: String!
+  reportingCurrency: String!
+  totalMonthlyCost: String!
+  potentialMonthlySavings: String!
+  rightsizing: [RightsizingRec!]!
+  idleResources: [IdleResource!]!
+  anomalies: [CostAnomaly!]!
+  budgets: [BudgetStatus!]!
+  commitmentGaps: [CommitmentGap!]!
+}
+
+type Query {
+  """Pull the live cost snapshot and produce a FinOps report (read-only)."""
+  finopsReport: FinOpsReport!
+}

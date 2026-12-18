@@ -1,0 +1,89 @@
+{
+  "decks": [
+    {
+      "canvas_bounds": "PASS",
+      "page_count": "PASS",
+      "pptx_path": "exports/pptx/24_Presentations/ATLAS_DECK.pptx",
+      "pptx_sha256": "68988314534051ab27f50e3e13e3888680f4910a3a847a9936d286f5d115d92e",
+      "rendered_pages": 33,
+      "source_path": "24_Presentations/ATLAS_DECK.md",
+      "visible_text_boxes_checked": 225,
+      "visible_text_retention": "PASS"
+    },
+    {
+      "canvas_bounds": "PASS",
+      "page_count": "PASS",
+      "pptx_path": "exports/pptx/24_Presentations/BRAND_DECK.pptx",
+      "pptx_sha256": "e98612975e3f44b68c680bfa8273633e1f6a033d10cf1e03ac6ddfa0c8ceb3d0",
+      "rendered_pages": 30,
+      "source_path": "24_Presentations/BRAND_DECK.md",
+      "visible_text_boxes_checked": 204,
+      "visible_text_retention": "PASS"
+    },
+    {
+      "canvas_bounds": "PASS",
+      "page_count": "PASS",
+      "pptx_path": "exports/pptx/24_Presentations/EDUCATION_DECK.pptx",
+      "pptx_sha256": "9a7f0c1a9696c2f6da0c767abfb58e40433d12faf7a7ccd327c51b2e3da1ebfb",
+      "rendered_pages": 29,
+      "source_path": "24_Presentations/EDUCATION_DECK.md",
+      "visible_text_boxes_checked": 203,
+      "visible_text_retention": "PASS"
+    },
+    {
+      "canvas_bounds": "PASS",
+      "page_count": "PASS",
+      "pptx_path": "exports/pptx/24_Presentations/ENDOWMENT_DECK.pptx",
+      "pptx_sha256": "c12eda1b908b4fcea7a9b0e01ad93d6aa93c7e40635da606c102c3ff6daf4758",
+      "rendered_pages": 29,
+      "source_path": "24_Presentations/ENDOWMENT_DECK.md",
+      "visible_text_boxes_checked": 201,
+      "visible_text_retention": "PASS"
+    },
+    {
+      "canvas_bounds": "PASS",
+      "page_count": "PASS",
+      "pptx_path": "exports/pptx/24_Presentations/GLOBAL_LAUNCH_DECK.pptx",
+      "pptx_sha256": "f6d93dcc19fd76202ed72484ee6061f73dab532dacc5bc33c80d436c58ea598f",
+      "rendered_pages": 36,
+      "source_path": "24_Presentations/GLOBAL_LAUNCH_DECK.md",
+      "visible_text_boxes_checked": 255,
+      "visible_text_retention": "PASS"
+    },
+    {
+      "canvas_bounds": "PASS",
+      "page_count": "PASS",
+      "pptx_path": "exports/pptx/24_Presentations/GOVERNMENT_DECK.pptx",
+      "pptx_sha256": "15215be3c076bb1655043bc4b00afa655e653a467678c891e21116a6c6252861",
+      "rendered_pages": 29,
+      "source_path": "24_Presentations/GOVERNMENT_DECK.md",
+      "visible_text_boxes_checked": 202,
+      "visible_text_retention": "PASS"
+    },
+    {
+      "canvas_bounds": "PASS",
+      "page_count": "PASS",
+      "pptx_path": "exports/pptx/24_Presentations/HEALTHCARE_DECK.pptx",
+      "pptx_sha256": "8e6aa9de1ae6931118901f5ac932cbf6d6e4a7722c33c10ed5706c18c7edd242",
+      "rendered_pages": 35,
+      "source_path": "24_Presentations/HEALTHCARE_DECK.md",
+      "visible_text_boxes_checked": 242,
+      "visible_text_retention": "PASS"
+    },
+    {
+      "canvas_bounds": "PASS",
+      "page_count": "PASS",
+      "pptx_path": "exports/pptx/24_Presentations/INVESTOR_DECK.pptx",
+      "pptx_sha256": "3fb04828f9c37d41f5bf37d316e71a3b8b6fe53ec3d3e50478f7ecaa8d9dfe77",
+      "rendered_pages": 34,
+      "source_path": "24_Presentations/INVESTOR_DECK.md",
+      "visible_text_boxes_checked": 231,
+      "visible_text_retention": "PASS"
+    }
+  ],
+  "exporter_version": "1.0.0",
+  "limitations": "Automated rendering checks do not certify accessibility, source claims or external release. Fonts are not embedded in PPTX.",
+  "method": "LibreOffice isolated-profile PDF render; PyMuPDF page counts, text retention and span canvas bounds",
+  "source_set_sha256": "996f7cb79dda1de42683151214c69d21b8ada9b5d70dddcd8e5805b5b49899db",
+  "temporary_render_files_retained": false
+}

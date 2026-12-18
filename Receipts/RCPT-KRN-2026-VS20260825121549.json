@@ -1,0 +1,80 @@
+{
+  "receiptId": "RCPT-KRN-2026-VS20260825121549",
+  "kind": "verification-suite",
+  "correlationId": "5a1b1d6f-56c3-490d-b462-9a14b5661f99",
+  "startedUtc": "2026-08-25T10:15:49.5267460Z",
+  "finishedUtc": "2026-08-25T10:15:49.9102449Z",
+  "readOnly": true,
+  "ingressIP": "172.191.98.135",
+  "clusterReachable": false,
+  "query": "",
+  "counts": [
+    {
+      "NOTROUTE": 1
+    },
+    {
+      "PASS": 2
+    }
+  ],
+  "results": [
+    {
+      "priority": 1,
+      "domain": "KCM1",
+      "key": "kcm1-health",
+      "tool": "KCM1 Health",
+      "status": "PASS",
+      "evidence": {
+        "note": "KCM1 launch/financial platform",
+        "path": "/healthz",
+        "host": "kcm1",
+        "timeMs": 31.0,
+        "ingress": null,
+        "httpCode": 200
+      },
+      "correlationId": "5a1b1d6f-56c3-490d-b462-9a14b5661f99",
+      "atUtc": "2026-08-25T10:15:49.7561602Z"
+    },
+    {
+      "priority": 2,
+      "domain": "Search",
+      "key": "correlation-id-tracker",
+      "tool": "Correlation ID Tracker",
+      "status": "PASS",
+      "evidence": {
+        "correlationId": "5a1b1d6f-56c3-490d-b462-9a14b5661f99",
+        "minted": true,
+        "propagatedToResults": true
+      },
+      "correlationId": "5a1b1d6f-56c3-490d-b462-9a14b5661f99",
+      "atUtc": "2026-08-25T10:15:49.7742711Z"
+    },
+    {
+      "priority": 3,
+      "domain": "Banking",
+      "key": "banking-site-validator",
+      "tool": "Banking Site Validator",
+      "status": "NOTROUTE",
+      "evidence": {
+        "note": "banking site availability",
+        "path": "/health",
+        "host": "bank",
+        "timeMs": 31.0,
+        "ingress": null,
+        "httpCode": 404
+      },
+      "correlationId": "5a1b1d6f-56c3-490d-b462-9a14b5661f99",
+      "atUtc": "2026-08-25T10:15:49.8940773Z"
+    }
+  ],
+  "missingTools": [],
+  "operatingRules": [
+    "discovery-before-request",
+    "use-existing-capability-first",
+    "evidence-before-representation",
+    "continue-from-existing-chain",
+    "preserve-continuity",
+    "avoid-duplication",
+    "no-new-runbooks",
+    "no-duplicate-orchestrators"
+  ]
+}

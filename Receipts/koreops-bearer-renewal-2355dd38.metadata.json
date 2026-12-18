@@ -1,0 +1,31 @@
+{
+  "runbookId": "RB-KOREOPS-CREDENTIAL-PROVISION-001",
+  "requestedAction": "RENEW_KOREOPS_BEARER_ONLY",
+  "correlationId": "2355dd38-a5fd-4ffc-9575-3a455a6212dc",
+  "status": "COMPLETED",
+  "completedAt": "2026-09-13T00:09:48.395Z",
+  "vaultUrl": "https://koreconfigsa.vault.azure.net",
+  "keysRotated": false,
+  "preservedReferences": [
+    { "purpose": "jwt-signing-key", "name": "koreops-a18bcf8d48a0460ab288e257d40c692a-jwt-signing-key", "version": "e223c119c54d4bd08a65bfa569ed0c43" },
+    { "purpose": "aes256-key", "name": "koreops-a18bcf8d48a0460ab288e257d40c692a-aes256-key", "version": "3d7cf777b73f42649b3198a15f0d57ff" }
+  ],
+  "issuedReference": { "purpose": "mcp-bearer", "name": "koreops-854e22dac8ad46fa9c0c9a645560d496-mcp-bearer", "version": "61ae7a16c6f1491180033b0e6135b54b" },
+  "bearerExpiresAt": "2026-09-14T00:09:47.000Z",
+  "bindingReferences": {
+    "issuanceId": "a18bcf8d48a0460ab288e257d40c692a",
+    "bearerId": "854e22dac8ad46fa9c0c9a645560d496",
+    "jwtVersion": "e223c119c54d4bd08a65bfa569ed0c43",
+    "aesVersion": "3d7cf777b73f42649b3198a15f0d57ff",
+    "bearerVersion": "61ae7a16c6f1491180033b0e6135b54b"
+  },
+  "backendBinding": "koreops-a18bcf8d48a0460ab288e257d40c692a-backend",
+  "mcpBinding": "koreops-854e22dac8ad46fa9c0c9a645560d496-mcp",
+  "bindingStatus": "PREPARED_NOT_APPLIED",
+  "valuesDisclosed": false,
+  "workloadsChanged": false,
+  "databaseChanged": false,
+  "completionReceiptSha256": "6ed35fd5d3afc09405377d1f9b8fedddbf8cf9f5d9d0d6c049e5482d0741d306",
+  "evidenceBoundary": "Metadata transcribed from the executor completion result. It is not an independent secret read-back, a CSI sync check, or an authenticated consumer test. The bearer expires in 24 hours and there is no automatic renewal.",
+  "renewalRequired": "Renew again before 2026-09-14T00:09:47Z, preserving the JWT and AES versions above."
+}

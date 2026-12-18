@@ -1,0 +1,8 @@
+# IDBI Bank — sandbox rail stack (certification only)
+bank: idbi
+environment: sandbox
+apiBaseUrl: https://api-sandbox.korenet.cloud
+rails: [realkore, h2h-sftp, h2h-api, swift-fin, gpi, usettle-bridge]
+currencies: [USD, INR, EUR]
+syntheticCorrespondent: true
+noLiveFunds: true

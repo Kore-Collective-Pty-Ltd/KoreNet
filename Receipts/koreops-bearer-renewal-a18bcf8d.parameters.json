@@ -1,0 +1,14 @@
+{
+  "execute": true,
+  "tokenLifetimeMinutes": 1440,
+  "renewal": {
+    "issuanceId": "a18bcf8d48a0460ab288e257d40c692a",
+    "jwtVersion": "e223c119c54d4bd08a65bfa569ed0c43",
+    "aesVersion": "3d7cf777b73f42649b3198a15f0d57ff"
+  },
+  "executionIntentObject": {
+    "runbookId": "RB-KOREOPS-CREDENTIAL-PROVISION-001",
+    "requestedAction": "RENEW_KOREOPS_BEARER_ONLY",
+    "movesMoney": false
+  }
+}

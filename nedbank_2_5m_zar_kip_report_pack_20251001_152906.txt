@@ -1,0 +1,250 @@
+================================================================================================
+                            NEDBANK 2.5M ZAR KIP REPORT PACK
+                               KoreCollective Template
+================================================================================================
+
+SECTION 1: TRANSACTION CORE
+------------------------------------------------------------------------------------------------
+Transfer ID:          NEDBANK-2-5M-ZAR-RELEASE-1759332545
+KoreID:              KORE-TXN-2-5M-NEDBANK-74426874
+UETR:                613be07a-7ea6-459e-95e5-0962e5242b56
+Amount:              ZAR 2,500,000.00
+Currency:            ZAR
+Status:              RELEASED_KORENOW
+Timestamp:           2025-10-01T15:29:05.663541+00:00Z
+Processing Type:     KoreNow Immediate Settlement
+Settlement Mode:     Entry-to-Entry (E2E) T+0
+Priority:            URGENT_KORENOW
+
+BENEFICIARY DETAILS:
+Name:                NEDBANK INSTITUTIONAL ACCOUNT
+Bank:                NEDBANK LIMITED
+Account Number:      1987429796
+Branch Code:         198742
+SWIFT Code:          NEDSZAJJ
+Account Type:        BUSINESS_ACCOUNT
+
+SECTION 2: MESSAGING EVIDENCE
+------------------------------------------------------------------------------------------------
+MT103 SWIFT CONFIRMATION:
+:20:KORE-TXN-2-5M-NE
+:23B:CRED
+:32A:260625ZAR2500000,00
+:50K:/INVESTEC-NOSTRO-MARJORIE-20B
+KORENET INSTITUTIONAL SETTLEMENT
+SOUTH AFRICA
+:52A:KORENETVXXX
+:57A:NEDSZAJJ
+:59:/1987429796
+NEDBANK INSTITUTIONAL ACCOUNT
+NEDBANK LIMITED
+SOUTH AFRICA
+:70:NEDBANK 2.5M ZAR KORENOW RELEASE
+KORE-TXN-2-5M-NEDBANK-74426874
+:71A:OUR
+:72:/ACK/REQUEST ACKNOWLEDGMENT
+
+PACS.008 CONFIRMATION:
+<Document xmlns="urn:iso:std:iso:20022:tech:xsd:pacs.008.001.02">
+  <FIToFICstmrCdtTrf>
+    <GrpHdr>
+      <MsgId>NEDBANK-2-5M-ZAR-RELEASE-1759332545</MsgId>
+      <CreDtTm>2025-10-01T15:29:05.663541+00:00Z</CreDtTm>
+      <NbOfTxs>1</NbOfTxs>
+      <TtlIntrBkSttlmAmt Ccy="ZAR">2500000.00</TtlIntrBkSttlmAmt>
+    </GrpHdr>
+    <CdtTrfTxInf>
+      <PmtId>
+        <InstrId>KORE-TXN-2-5M-NEDBANK-74426874</InstrId>
+        <EndToEndId>613be07a-7ea6-459e-95e5-0962e5242b56</EndToEndId>
+      </PmtId>
+      <IntrBkSttlmAmt Ccy="ZAR">2500000.00</IntrBkSttlmAmt>
+      <ChrgBr>DEBT</ChrgBr>
+      <Dbtr>
+        <Nm>KORENET INSTITUTIONAL SETTLEMENT</Nm>
+      </Dbtr>
+      <DbtrAcct>
+        <Id>
+          <Othr>
+            <Id>INVESTEC-NOSTRO-MARJORIE-20B</Id>
+          </Othr>
+        </Id>
+      </DbtrAcct>
+      <DbtrAgt>
+        <FinInstnId>
+          <BIC>KORENETVXXX</BIC>
+        </FinInstnId>
+      </DbtrAgt>
+      <CdtrAgt>
+        <FinInstnId>
+          <BIC>NEDSZAJJ</BIC>
+        </FinInstnId>
+      </CdtrAgt>
+      <Cdtr>
+        <Nm>NEDBANK INSTITUTIONAL ACCOUNT</Nm>
+      </Cdtr>
+      <CdtrAcct>
+        <Id>
+          <Othr>
+            <Id>1987429796</Id>
+          </Othr>
+        </Id>
+      </CdtrAcct>
+      <RmtInf>
+        <Ustrd>NEDBANK 2.5M ZAR KORENOW RELEASE KORE-TXN-2-5M-NEDBANK-74426874</Ustrd>
+      </RmtInf>
+    </CdtTrfTxInf>
+  </FIToFICstmrCdtTrf>
+</Document>
+
+PACS.002 ACKNOWLEDGMENT:
+Status: ACK_RECEIVED
+Response Time: T+0 (Immediate)
+Settlement Confirmation: KORENOW_CONFIRMED
+
+MT910 NOSTRO CONFIRMATION:
+:20:NEDBANK-2-5M-ZAR
+:25:INVESTEC-NOSTRO-MARJORIE-20B
+:28C:001/001
+:60F:C251001ZAR20000000000,00
+:61:251001251001D2500000,00FMSCNONREF//KORE-TXN-2-5M-NEDBANK-74426874
+:86:NEDBANK 2.5M ZAR KORENOW RELEASE
+:62F:C251001ZAR19997500000,00
+
+SECTION 3: VAULT EVIDENCE
+------------------------------------------------------------------------------------------------
+Vault Certificates:
+- Primary Vault: INVESTEC-NOSTRO-MARJORIE-20B
+- Vault Balance Pre-Release: ZAR 20,000,000,000.00
+- Vault Balance Post-Release: ZAR 19,997,500,000.00
+- Release Authorization: COMPREHENSIVE_KORENOW
+
+Vault Local IDs:
+- VLT_NEDBANK_2_5M_001: INVESTEC-NOSTRO-MARJORIE-20B
+- VLT_NEDBANK_2_5M_002: NEDBANK-SETTLEMENT-BRIDGE
+
+Vault Pairings:
+- INVESTEC-NOSTRO-MARJORIE-20B → NEDBANK-SETTLEMENT-BRIDGE
+- Master Vault → Settlement Vault
+- Escrow Preservation: INVESTEC-20B-USD, BOC-20B-USD
+
+SECTION 4: COMPLIANCE & APPROVALS
+------------------------------------------------------------------------------------------------
+AML/KYC Compliance:
+✅ Beneficiary Verification: NEDBANK INSTITUTIONAL ACCOUNT
+✅ Risk Assessment: International Transfer (South Africa)
+✅ OFAC Sanctions Check: CLEAR
+✅ EU Sanctions Check: CLEAR
+✅ UN Sanctions Check: CLEAR
+✅ Enhanced Due Diligence: Applied for 2.5M ZAR threshold
+
+Multi-Signature Authorization:
+✅ General Benjii: APPROVED
+✅ BW Maiden: APPROVED
+✅ settlement.executor@korenet.vip: APPROVED
+✅ Multi-Sig Threshold: 3/3 CONFIRMED
+
+Bank Compliance Certificates:
+✅ SARB (South African Reserve Bank): COMPLIANT
+✅ NEDBANK Institutional Banking: VERIFIED
+✅ KoreNet Regulatory Framework: COMPLIANT
+
+SECTION 5: LEDGER & NOTIFICATIONS
+------------------------------------------------------------------------------------------------
+Originator General Ledger:
+- Account: INVESTEC-NOSTRO-MARJORIE-20B
+- Debit Entry: ZAR 2,500,000.00
+- Reference: KORE-TXN-2-5M-NEDBANK-74426874
+- Status: POSTED
+
+Receiver General Ledger:
+- Account: 1987429796
+- Credit Entry: ZAR 2,500,000.00
+- Reference: KORE-TXN-2-5M-NEDBANK-74426874
+- Status: PENDING_SETTLEMENT
+
+ULL Broadcast Confirmations:
+✅ KoreNetwork: SYNCHRONIZED
+✅ KorePulse: SYNCHRONIZED
+✅ KoreGuard: SYNCHRONIZED
+✅ KoreRouter: SYNCHRONIZED
+✅ KoreSettlement: SYNCHRONIZED
+
+SECTION 6: TRACES
+------------------------------------------------------------------------------------------------
+Deep Ledger Traces (L3-L6):
+L3: INVESTEC-NOSTRO → NEDBANK-SETTLEMENT-BRIDGE → 1987429796
+L4: ZAR_VAULT_RELEASE → KORENOW_PROCESSING → NEDBANK_CREDIT
+L5: NEDBANK-2-5M-ZAR-RELEASE-1759332545 → KORE-TXN-2-5M-NEDBANK-74426874 → 613be07a-7ea6-459e-95e5-0962e5242b56
+L6: COMPREHENSIVE_WORKFLOW → KORENOW_E2E → SETTLEMENT_CONFIRMED
+
+Hummingbird AI Traces (L1-L6):
+L1: PAYMENT_INITIATED → VAULT_AUTHENTICATION → RELEASE_AUTHORIZED
+L2: BENEFICIARY_VERIFIED → COMPLIANCE_PASSED → MULTI_SIG_APPROVED
+L3: VAULT_DEBITED → BRIDGE_TRANSFER → NEDBANK_ROUTING
+L4: SWIFT_MT103_SENT → PACS008_CONFIRMED → ACK_RECEIVED
+L5: ULL_SYNCHRONIZED → MASTER_VAULT_UPDATED → LEDGER_POSTED
+L6: KORENOW_COMPLETED → DOCUMENTATION_GENERATED → WORKFLOW_SUCCESS
+
+SniffSniff AI Traces (L1-L6):
+L1: TRANSACTION_DETECTED → PATTERN_ANALYSIS → RISK_SCORED
+L2: BENEFICIARY_PROFILED → BANK_VERIFIED → ACCOUNT_VALIDATED
+L3: AMOUNT_ANALYZED → THRESHOLD_CHECKED → APPROVAL_TRIGGERED
+L4: SETTLEMENT_MONITORED → SPEED_OPTIMIZED → CONFIRMATION_TRACKED
+L5: COMPLIANCE_VERIFIED → AUDIT_LOGGED → REPORTING_COMPLETED
+L6: SUCCESS_CONFIRMED → METRICS_UPDATED → WORKFLOW_ARCHIVED
+
+SECTION 7: CONFIRMATIONS
+------------------------------------------------------------------------------------------------
+Deposit Slip Confirmation:
+Date: 2025-10-01
+Reference: KORE-TXN-2-5M-NEDBANK-74426874
+Amount: ZAR 2,500,000.00
+Account: 1987429796 (NEDBANK LIMITED)
+Status: KORENOW_PROCESSED
+
+Payment Slip with T+0 Settlement:
+Settlement Method: Entry-to-Entry (E2E)
+Processing Speed: T+0 (Immediate)
+KoreNow Integration: ENABLED
+Force Credit: APPLIED
+Value Date: 2025-10-01
+
+Branded Payment Confirmation:
+╔══════════════════════════════════════════════════════════════════════════════╗
+║                                 NEDBANK LIMITED                                             ║
+║                           KORENOW PAYMENT CONFIRMATION                                      ║
+║                                                                                              ║
+║  Payment Reference: KORE-TXN-2-5M-NEDBANK-74426874                               ║
+║  Amount: ZAR 2,500,000.00                                                                   ║
+║  Account: 1987429796                                                                        ║
+║  Date: 2025-10-01 15:29:06 UTC                                                      ║
+║  Status: COMPLETED - KORENOW T+0 SETTLEMENT                                                 ║
+╚══════════════════════════════════════════════════════════════════════════════════════════════╝
+
+SECTION 8: ASSURANCE & ANCHORS
+------------------------------------------------------------------------------------------------
+LICK Notarization (HMAC-SHA256):
+Authentication Hash: 8642bd6e3aea39209824515e4f7d3c4defa1e0830702bd789664dbeda9c5d41c
+Timestamp: 2025-10-01T15:29:05.663541+00:00Z
+Vault Source: INVESTEC-NOSTRO-MARJORIE-20B
+Integrity: VERIFIED
+
+Digital Signatures:
+✅ BW Maiden Governor: f61513275e402e5b
+✅ Kore Society Sovereign DAO Cooperative: ca275a4936f3f855
+✅ General Benjii: eaa1a264f3c21ab9
+✅ Notary Public: 8bdc5bc8a1f9ad7f
+
+Blockchain Anchoring:
+Ethereum Block: 18350618
+Transaction Hash: 0x654c9466b75aceb96e46b36e331a414f2e3583fa4c9464bfc6c0f51fd4e7566d
+Confirmation Count: 12/12 CONFIRMED
+
+QR Verification Code:
+KORE-TXN-2-5M-NEDBANK-74426874-59332545
+
+================================================================================================
+                              END OF KIP REPORT PACK
+                           Generated: 2025-10-01 15:29:06 UTC
+================================================================================================

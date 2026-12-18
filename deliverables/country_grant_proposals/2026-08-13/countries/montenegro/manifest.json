@@ -1,0 +1,59 @@
+{
+  "schema": "korenet.country-grant-proposal-pack/v1",
+  "generatedDate": "2026-08-13",
+  "proposalStatus": "CONDITIONAL PROPOSAL - NO FUNDS COMMITTED OR DISBURSED",
+  "country": "Montenegro",
+  "iso2": "ME",
+  "iso3": "MNE",
+  "region": "Europe",
+  "capital": "Podgorica",
+  "centralBank": "Central Bank of Montenegro",
+  "currency": "EUR",
+  "configuredFxRate": "0.93",
+  "proposedGrantUsd": "50000000000.00",
+  "calculatedLocalEquivalent": "46500000000.00",
+  "registryPath": "korenet_infrastructure/sovereign/global_nations_registry.py",
+  "registrySha256": "8fdbba0e4e62cf2efbfbb0eed12bb20d0162ad9efa70875df0f77d12d32c986e",
+  "fundsCommitted": false,
+  "fundsDisbursed": false,
+  "credentialsIssued": false,
+  "bankInstructionCreated": false,
+  "documents": [
+    {
+      "filename": "00_Cover_Letter.pdf",
+      "title": "Sovereign Development Proposal Cover Letter",
+      "sha256": "6f67062ad61d3d61c032d51d478a147912370b3e04e8de5999a928aa4d7f5322",
+      "sizeBytes": 3776
+    },
+    {
+      "filename": "01_Executive_Grant_Proposal.pdf",
+      "title": "Executive Grant Proposal",
+      "sha256": "2495aca40c8c2e8e798c792569bb679f79d13348be106791fc55836eae8f69fe",
+      "sizeBytes": 4120
+    },
+    {
+      "filename": "02_Country_and_Funding_Profile.pdf",
+      "title": "Country and Funding Profile",
+      "sha256": "91e722f355cbecfbea68cdaeac87f9679ea94f143b68714741514bebb8f31ca6",
+      "sizeBytes": 3833
+    },
+    {
+      "filename": "03_Technical_and_Security_Overview.pdf",
+      "title": "Technical and Security Overview",
+      "sha256": "4189ea348386d7734f367441fbbe2ecda854b25bcd6c3dd0b5f6b513c7b7215f",
+      "sizeBytes": 3927
+    },
+    {
+      "filename": "04_Governance_Due_Diligence_and_Controls.pdf",
+      "title": "Governance, Due Diligence and Controls",
+      "sha256": "584d0306a514583345921d13e30fededc16ec69f1bdd0f11d6ed4b9a20974ef2",
+      "sizeBytes": 3816
+    },
+    {
+      "filename": "05_Implementation_and_Onboarding_Plan.pdf",
+      "title": "Implementation and Onboarding Plan",
+      "sha256": "39b947b290e82798148bafd824f3e38e59e382e27735777a4d4b01098b26952c",
+      "sizeBytes": 4966
+    }
+  ]
+}

@@ -1,0 +1,59 @@
+{
+  "schema": "korenet.country-grant-proposal-pack/v1",
+  "generatedDate": "2026-08-13",
+  "proposalStatus": "CONDITIONAL PROPOSAL - NO FUNDS COMMITTED OR DISBURSED",
+  "country": "Burundi",
+  "iso2": "BI",
+  "iso3": "BDI",
+  "region": "Africa",
+  "capital": "Gitega",
+  "centralBank": "Bank of the Republic of Burundi",
+  "currency": "BIF",
+  "configuredFxRate": "2860.0",
+  "proposedGrantUsd": "50000000000.00",
+  "calculatedLocalEquivalent": "143000000000000.00",
+  "registryPath": "korenet_infrastructure/sovereign/global_nations_registry.py",
+  "registrySha256": "8fdbba0e4e62cf2efbfbb0eed12bb20d0162ad9efa70875df0f77d12d32c986e",
+  "fundsCommitted": false,
+  "fundsDisbursed": false,
+  "credentialsIssued": false,
+  "bankInstructionCreated": false,
+  "documents": [
+    {
+      "filename": "00_Cover_Letter.pdf",
+      "title": "Sovereign Development Proposal Cover Letter",
+      "sha256": "f04ea5ebf3488271a93237e8e80b27ecac9de5441880522f47de500c96b5bf1d",
+      "sizeBytes": 3765
+    },
+    {
+      "filename": "01_Executive_Grant_Proposal.pdf",
+      "title": "Executive Grant Proposal",
+      "sha256": "fccb6692ee933927f7b148ae21678dd568a1d92fe7672c643654528a21feacd5",
+      "sizeBytes": 4120
+    },
+    {
+      "filename": "02_Country_and_Funding_Profile.pdf",
+      "title": "Country and Funding Profile",
+      "sha256": "600e871ed58f41ba299176d8853775e30482b20576c56b4028055ab4fe1fa88b",
+      "sizeBytes": 3830
+    },
+    {
+      "filename": "03_Technical_and_Security_Overview.pdf",
+      "title": "Technical and Security Overview",
+      "sha256": "71713aa5cc1946d6cf982cc80f9fd7d6be5ec635741338760e8481411748b8c1",
+      "sizeBytes": 3923
+    },
+    {
+      "filename": "04_Governance_Due_Diligence_and_Controls.pdf",
+      "title": "Governance, Due Diligence and Controls",
+      "sha256": "76064ca22dc99c28dd857bb5c2d35968fb1bad65ab55a665ecb2cef34c1c3f92",
+      "sizeBytes": 3813
+    },
+    {
+      "filename": "05_Implementation_and_Onboarding_Plan.pdf",
+      "title": "Implementation and Onboarding Plan",
+      "sha256": "1b8b91088a59333f2ddb1b3dc831954b4ecda025caf29979212a585b440c0ef9",
+      "sizeBytes": 4960
+    }
+  ]
+}

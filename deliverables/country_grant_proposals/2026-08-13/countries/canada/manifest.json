@@ -1,0 +1,59 @@
+{
+  "schema": "korenet.country-grant-proposal-pack/v1",
+  "generatedDate": "2026-08-13",
+  "proposalStatus": "CONDITIONAL PROPOSAL - NO FUNDS COMMITTED OR DISBURSED",
+  "country": "Canada",
+  "iso2": "CA",
+  "iso3": "CAN",
+  "region": "Americas",
+  "capital": "Ottawa",
+  "centralBank": "Bank of Canada",
+  "currency": "CAD",
+  "configuredFxRate": "1.36",
+  "proposedGrantUsd": "50000000000.00",
+  "calculatedLocalEquivalent": "68000000000.00",
+  "registryPath": "korenet_infrastructure/sovereign/global_nations_registry.py",
+  "registrySha256": "8fdbba0e4e62cf2efbfbb0eed12bb20d0162ad9efa70875df0f77d12d32c986e",
+  "fundsCommitted": false,
+  "fundsDisbursed": false,
+  "credentialsIssued": false,
+  "bankInstructionCreated": false,
+  "documents": [
+    {
+      "filename": "00_Cover_Letter.pdf",
+      "title": "Sovereign Development Proposal Cover Letter",
+      "sha256": "739f3058370d60cd0035c586eeec1b060dea7e4e8791f40280d197c919b3d881",
+      "sizeBytes": 3753
+    },
+    {
+      "filename": "01_Executive_Grant_Proposal.pdf",
+      "title": "Executive Grant Proposal",
+      "sha256": "0495a966bdd9809251af7c3feb985adc7cfe121f6916a6122d9e97de7cb7890c",
+      "sizeBytes": 4105
+    },
+    {
+      "filename": "02_Country_and_Funding_Profile.pdf",
+      "title": "Country and Funding Profile",
+      "sha256": "bbea26b10adfcab31b9f80f7448af96275c1368ff7e9af2ad6908d8c88a4d25f",
+      "sizeBytes": 3819
+    },
+    {
+      "filename": "03_Technical_and_Security_Overview.pdf",
+      "title": "Technical and Security Overview",
+      "sha256": "fb6b8fbd4ed36c2a49f8dd0bac9cd9844530e137400e12233f90ad81a0561fa7",
+      "sizeBytes": 3913
+    },
+    {
+      "filename": "04_Governance_Due_Diligence_and_Controls.pdf",
+      "title": "Governance, Due Diligence and Controls",
+      "sha256": "8aa455cc48880c0f5d2168faeef4c3960c4ecdb91700b62f02c29840d873ed36",
+      "sizeBytes": 3797
+    },
+    {
+      "filename": "05_Implementation_and_Onboarding_Plan.pdf",
+      "title": "Implementation and Onboarding Plan",
+      "sha256": "356d3767a240a75d1203d203561f42e2a6abe03570f5e093018e61e6cdd8f325",
+      "sizeBytes": 4948
+    }
+  ]
+}

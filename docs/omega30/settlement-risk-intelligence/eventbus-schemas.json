@@ -1,0 +1,86 @@
+{
+  "description": "KoreNet Omega 30 — Settlement & Payment Risk Intelligence (SETRISK) Azure Service Bus (EventBus) message schemas. Event topic default: sentinel-events (SETRISK_EVENT_TOPIC). Error topic default: korenet-settlement-errors (SETRISK_ERROR_TOPIC). SHADOW-MODE: the service settles nothing and moves no money; it emits notification events only. Every published message carries a correlationId + severity + source and is emitted only when SERVICE_BUS_NAMESPACE_FQDN is configured; otherwise events are logged to stdout only (NO_SILENT_FAILURES). Source is always omega30-settlement-risk-intelligence.",
+  "topics": {
+    "sentinel-events": {
+      "direction": "publish",
+      "subscription": "korenet-setrisk-consumer",
+      "messages": [
+        {
+          "subject": "setrisk.report",
+          "contentType": "application/json",
+          "applicationProperties": {
+            "severity": "LOW|HIGH",
+            "source": "omega30-settlement-risk-intelligence"
+          },
+          "description": "A LICK-signed settlement-risk report was produced. Emitted by POST /api/v1/settlement-risk/analyze (severity HIGH when not all clear, else LOW) and by GET /api/v1/settlement-risk/report (severity LOW, adds source='upstream').",
+          "body": {
+            "korenet_event": {
+              "eventType": "setrisk.report",
+              "correlationId": "uuid",
+              "severity": "LOW|HIGH",
+              "source": "omega30-settlement-risk-intelligence",
+              "timestamp": "ISO8601",
+              "data": {
+                "obligationCount": "integer",
+                "allClear": "boolean",
+                "herstattCount": "integer",
+                "clsGapCount": "integer",
+                "atRiskCount": "integer",
+                "criticalCount": "integer",
+                "totalHerstattExposure": "string (exact decimal)",
+                "proposalCount": "integer",
+                "source": "string (upstream — present only on the GET /report path)"
+              }
+            }
+          }
+        }
+      ]
+    },
+    "korenet-settlement-errors": {
+      "direction": "publish",
+      "description": "All caught errors route here (NO_SILENT_FAILURES). SecurityError -> severity HIGH; UpstreamError -> severity MEDIUM. The Service Bus message subject is the error code. Category is 'settlement'.",
+      "messages": [
+        {
+          "subject": "<ERROR_CODE>",
+          "contentType": "application/json",
+          "applicationProperties": {
+            "severity": "LOW|MEDIUM|HIGH|CRITICAL",
+            "source": "omega30-settlement-risk-intelligence"
+          },
+          "body": {
+            "correlationId": "uuid",
+            "causationId": "uuid|null",
+            "severity": "LOW|MEDIUM|HIGH|CRITICAL",
+            "topic": "korenet-settlement-errors",
+            "source": "omega30-settlement-risk-intelligence",
+            "component": "omega30-settlement-risk-intelligence",
+            "timestamp": "ISO8601",
+            "error": {
+              "code": "string",
+              "message": "string",
+              "category": "settlement"
+            },
+            "context": {}
+          }
+        }
+      ]
+    }
+  },
+  "logOnlyEvents": {
+    "description": "Bus lifecycle diagnostics written to stdout via structured logs only (never published to a topic).",
+    "eventTypes": [
+      { "eventType": "setrisk.bus.connected", "fields": ["eventTopic", "errorTopic"] },
+      { "eventType": "setrisk.bus.unavailable", "fields": ["reason"] },
+      { "eventType": "setrisk.bus.publish_failed", "fields": ["subject", "correlationId", "reason"] }
+    ]
+  },
+  "errorCodes": [
+    "LICK_KEY_NOT_PROVISIONED",
+    "JWT_MISSING",
+    "JWT_INVALID",
+    "JWT_KEY_NOT_PROVISIONED",
+    "UPSTREAM_NOT_CONFIGURED",
+    "UPSTREAM_HTTP_ERROR",
+    "UPSTREAM_UNREACHABLE"
+  ]
+}

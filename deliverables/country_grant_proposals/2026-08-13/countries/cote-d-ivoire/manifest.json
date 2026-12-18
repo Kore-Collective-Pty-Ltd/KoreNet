@@ -1,0 +1,59 @@
+{
+  "schema": "korenet.country-grant-proposal-pack/v1",
+  "generatedDate": "2026-08-13",
+  "proposalStatus": "CONDITIONAL PROPOSAL - NO FUNDS COMMITTED OR DISBURSED",
+  "country": "Cote d'Ivoire",
+  "iso2": "CI",
+  "iso3": "CIV",
+  "region": "Africa",
+  "capital": "Yamoussoukro",
+  "centralBank": "BCEAO (Cote d'Ivoire)",
+  "currency": "XOF",
+  "configuredFxRate": "605.0",
+  "proposedGrantUsd": "50000000000.00",
+  "calculatedLocalEquivalent": "30250000000000.00",
+  "registryPath": "korenet_infrastructure/sovereign/global_nations_registry.py",
+  "registrySha256": "8fdbba0e4e62cf2efbfbb0eed12bb20d0162ad9efa70875df0f77d12d32c986e",
+  "fundsCommitted": false,
+  "fundsDisbursed": false,
+  "credentialsIssued": false,
+  "bankInstructionCreated": false,
+  "documents": [
+    {
+      "filename": "00_Cover_Letter.pdf",
+      "title": "Sovereign Development Proposal Cover Letter",
+      "sha256": "05b1f24c3050a5b8902bb259d50562fda2670f57077ed8b59d53693bf45f3caf",
+      "sizeBytes": 3795
+    },
+    {
+      "filename": "01_Executive_Grant_Proposal.pdf",
+      "title": "Executive Grant Proposal",
+      "sha256": "3348bacb69fca3a7959f96d454e6c98732e6e0d387b7146e2938b9a97bed6c1b",
+      "sizeBytes": 4142
+    },
+    {
+      "filename": "02_Country_and_Funding_Profile.pdf",
+      "title": "Country and Funding Profile",
+      "sha256": "caff8d54cde305004aabceac9288b7232ae2463c1290033a28a0da57bdb84307",
+      "sizeBytes": 3855
+    },
+    {
+      "filename": "03_Technical_and_Security_Overview.pdf",
+      "title": "Technical and Security Overview",
+      "sha256": "f088fa498f4200fd1d06aa8ee8b0540a01895860830ee8a32647beb3d3c73c5c",
+      "sizeBytes": 3947
+    },
+    {
+      "filename": "04_Governance_Due_Diligence_and_Controls.pdf",
+      "title": "Governance, Due Diligence and Controls",
+      "sha256": "6d3a4614d03fe046e0f19ca73a839702efd66b08d8e98d46c2252cb685bec758",
+      "sizeBytes": 3832
+    },
+    {
+      "filename": "05_Implementation_and_Onboarding_Plan.pdf",
+      "title": "Implementation and Onboarding Plan",
+      "sha256": "388650d66ff6c70c027352f6758b65b5e6fa782950c8bf04f115394443ec14f0",
+      "sizeBytes": 4991
+    }
+  ]
+}

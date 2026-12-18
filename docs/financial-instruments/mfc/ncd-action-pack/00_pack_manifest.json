@@ -1,0 +1,116 @@
+{
+  "schema": "korenet.mfc-ncd-action-pack/v1",
+  "createdUtc": "2026-07-30T22:58:54.332912Z",
+  "correlationId": "d63cb93b-e0e4-489f-9194-827d27c75f2f",
+  "status": "DRAFT_NOT_SUBMITTED_NOT_SETTLED",
+  "instrument": "MFC NCD",
+  "issuer": "[VERIFY FROM ORIGINAL MFC NCD]",
+  "beneficiary": "MMU Property Investment (Pty) Ltd",
+  "transactionIntent": "Intra-bank NCD delivery followed by put exercise for full registered face value",
+  "instrumentEvidenceStatus": "NO_MFC_NCD_INSTRUMENT_OR_REGISTRY_RECORD_LOCATED",
+  "requiredFromOriginalNcd": [
+    "NCD reference",
+    "ISIN and other identifiers",
+    "currency and face value",
+    "issue and maturity dates",
+    "interest/discount terms",
+    "put terms and notice channel",
+    "principal/current holder",
+    "custody and issuer-register position"
+  ],
+  "execution": {
+    "deliverySubmitted": false,
+    "putSubmitted": false,
+    "paymentTriggered": false,
+    "popIssued": false,
+    "redemptionCertificateEffective": false
+  },
+  "files": [
+    {
+      "name": "00_READ_ME_FIRST.md",
+      "sizeBytes": 1485,
+      "sha256": "94C7592370C2EFE6AD82E6830442527C7C77D959400EA1EAD3703BEA155A64F0"
+    },
+    {
+      "name": "01_NCD_Instrument_and_Action_Data_Sheet.docx",
+      "sizeBytes": 38630,
+      "sha256": "F9CB611195661CD79B068801D5F301E2FB8B469BA482547FCFD4BB35888359AE"
+    },
+    {
+      "name": "01_NCD_Instrument_and_Action_Data_Sheet.pdf",
+      "sizeBytes": 3715,
+      "sha256": "B364B416CEC1872F05237B8D6D57EA67D6809748EF8399E00B8E266D80B4AA25"
+    },
+    {
+      "name": "02_Draft_Intrabank_NCD_Delivery_Instruction.docx",
+      "sizeBytes": 38780,
+      "sha256": "FC6CC076B1B8617EEB6118B8DCE4340B275E36357F1C67CC4553D104B933F3A0"
+    },
+    {
+      "name": "02_Draft_Intrabank_NCD_Delivery_Instruction.pdf",
+      "sizeBytes": 3964,
+      "sha256": "E4737DC02171ECA1E651B26A786B4F22DA39B48746A0D4490B995255754E1AF2"
+    },
+    {
+      "name": "03_NCD_Delivery_Receipt_and_Holder_Position_Confirmation.docx",
+      "sizeBytes": 38565,
+      "sha256": "80B2634D7989290351552558756CFF61BC5EE1FE853CF197E083C9FD4ABDED9C"
+    },
+    {
+      "name": "03_NCD_Delivery_Receipt_and_Holder_Position_Confirmation.pdf",
+      "sizeBytes": 3590,
+      "sha256": "C286CCDB8A5051AC50F47EF3FB5CCB1B90D4F6479C09D8635B1252FFB826B8CC"
+    },
+    {
+      "name": "04_Draft_MMU_Put_Exercise_Notice.docx",
+      "sizeBytes": 38753,
+      "sha256": "F60558955B1332DB6C0CCC79FBFA461AE3B8F9DAEA97443EB9A4C06004DBAA6C"
+    },
+    {
+      "name": "04_Draft_MMU_Put_Exercise_Notice.pdf",
+      "sizeBytes": 3871,
+      "sha256": "0D489D0032A10E12E851238203302B5B26157FC6DE5CD7026898F3B19D0C871F"
+    },
+    {
+      "name": "05_Issuer_Put_Validation_and_Redemption_Decision.docx",
+      "sizeBytes": 38740,
+      "sha256": "B7E56365121B7DB768B82BAF5733BBD69F5A1C25D2B6CBD957E26526A0756A68"
+    },
+    {
+      "name": "05_Issuer_Put_Validation_and_Redemption_Decision.pdf",
+      "sizeBytes": 3909,
+      "sha256": "BD530109DE06248F648D4E1012F378E354EC6B7873230A56B3C5A2A5305F18A4"
+    },
+    {
+      "name": "06_Conditional_NCD_Redemption_Payment_Authorisation.docx",
+      "sizeBytes": 38699,
+      "sha256": "DEC16295B55A9B0B3E40443BBDD2E84BA1D54862ABE6E4D3512F37407D44595C"
+    },
+    {
+      "name": "06_Conditional_NCD_Redemption_Payment_Authorisation.pdf",
+      "sizeBytes": 3835,
+      "sha256": "644356A96D24D87F62100FD3420D4A012406215BBEA3C154E97B008B0DCF251F"
+    },
+    {
+      "name": "07_POP_and_Settlement_Evidence_Register_PLACEHOLDER.docx",
+      "sizeBytes": 38585,
+      "sha256": "2AD790F95A2F6F20D3E25641355BCF2D86F8534E5E6AE903C2201B0418A2125C"
+    },
+    {
+      "name": "07_POP_and_Settlement_Evidence_Register_PLACEHOLDER.pdf",
+      "sizeBytes": 3663,
+      "sha256": "A3BEF85063A44F0E0C2BA080197189B419DC20A9F78266DF6F0685C94CA091B4"
+    },
+    {
+      "name": "08_Draft_NCD_Redemption_and_Cancellation_Certificate.docx",
+      "sizeBytes": 38601,
+      "sha256": "11799226B11EFBE9B6A974C2AA2661F473BFE19375DE7F3270526BC9E5A82B50"
+    },
+    {
+      "name": "08_Draft_NCD_Redemption_and_Cancellation_Certificate.pdf",
+      "sizeBytes": 3713,
+      "sha256": "032859BF7EFFD72DF3640DAB44379EFBE491D83E2BFFDB7B5138512818C43705"
+    }
+  ],
+  "authorityBoundary": "Draft preparation only. No delivery, put exercise, payment, POP, redemption or cancellation is represented as completed."
+}

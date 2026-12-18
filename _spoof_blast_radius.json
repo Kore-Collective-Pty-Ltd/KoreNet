@@ -1,0 +1,672 @@
+{
+  "public": [
+    {
+      "ns": "default",
+      "name": "autoheal-monitoring",
+      "ready": 1,
+      "desired": 1,
+      "image": "korenetsacr.azurecr.io/korenet/autoheal-monitoring:77.7.7",
+      "services": [
+        "autoheal-monitoring"
+      ],
+      "hosts": [
+        "autoheal-monitoring.korenet.cloud"
+      ]
+    },
+    {
+      "ns": "default",
+      "name": "azureeventgrid-integration",
+      "ready": 1,
+      "desired": 1,
+      "image": "korenetsacr.azurecr.io/azureeventgrid-integration:77.7.38",
+      "services": [
+        "azureeventgrid-integration"
+      ],
+      "hosts": [
+        "azureeventgrid-integration.korenet.cloud"
+      ]
+    },
+    {
+      "ns": "default",
+      "name": "blockchain-monitor-grpc",
+      "ready": 1,
+      "desired": 1,
+      "image": "korenetsacr.azurecr.io/blockchain-monitor:7.7.7",
+      "services": [
+        "blockchain-monitor-grpc"
+      ],
+      "hosts": [
+        "blockchain-monitor-grpc.korenet.cloud"
+      ]
+    },
+    {
+      "ns": "default",
+      "name": "bonds",
+      "ready": 1,
+      "desired": 1,
+      "image": "korenetsacr.azurecr.io/bonds:7.7.7",
+      "services": [
+        "bonds"
+      ],
+      "hosts": [
+        "bonds.korenet.cloud"
+      ]
+    },
+    {
+      "ns": "default",
+      "name": "bridge-bsc-polygon",
+      "ready": 1,
+      "desired": 1,
+      "image": "korenetsacr.azurecr.io/korenet/bridge-bsc-polygon:77.7.7",
+      "services": [
+        "bridge-bsc-polygon"
+      ],
+      "hosts": [
+        "bridge-bsc-polygon.korenet.cloud"
+      ]
+    },
+    {
+      "ns": "default",
+      "name": "bridge-tron-eth",
+      "ready": 1,
+      "desired": 1,
+      "image": "korenetsacr.azurecr.io/korenet/bridge-tron-eth:77.7.7",
+      "services": [
+        "bridge-tron-eth"
+      ],
+      "hosts": [
+        "bridge-tron-eth.korenet.cloud"
+      ]
+    },
+    {
+      "ns": "default",
+      "name": "carbon-credits",
+      "ready": 1,
+      "desired": 1,
+      "image": "korenetsacr.azurecr.io/korenet/carbon-credits:77.7.7",
+      "services": [
+        "carbon-credits"
+      ],
+      "hosts": [
+        "carbon-credits.korenet.cloud"
+      ]
+    },
+    {
+      "ns": "default",
+      "name": "cardtokenvault",
+      "ready": 1,
+      "desired": 1,
+      "image": "korenetsacr.azurecr.io/cardtokenvault:77.7.38",
+      "services": [
+        "cardtokenvault"
+      ],
+      "hosts": [
+        "cardtokenvault.korenet.cloud"
+      ]
+    },
+    {
+      "ns": "default",
+      "name": "certifications",
+      "ready": 1,
+      "desired": 1,
+      "image": "korenetsacr.azurecr.io/certifications:7.7.7",
+      "services": [
+        "certifications"
+      ],
+      "hosts": [
+        "certifications.korenet.cloud"
+      ]
+    },
+    {
+      "ns": "default",
+      "name": "community-projects-tax",
+      "ready": 1,
+      "desired": 1,
+      "image": "korenetsacr.azurecr.io/korenet/community-projects-tax:77.7.7",
+      "services": [
+        "community-projects-tax"
+      ],
+      "hosts": [
+        "community-projects-tax.korenet.cloud",
+        "pmo.korenet.cloud",
+        "project.korenet.cloud",
+        "projects.korenet.cloud"
+      ]
+    },
+    {
+      "ns": "default",
+      "name": "cryptohostservice",
+      "ready": 1,
+      "desired": 1,
+      "image": "korenetsacr.azurecr.io/korenet/cryptohostservice:7.7.7",
+      "services": [
+        "cryptohostservice"
+      ],
+      "hosts": [
+        "cryptohostservice.korenet.cloud",
+        "cryptohostservice.module.korenet.cloud"
+      ]
+    },
+    {
+      "ns": "default",
+      "name": "devinai-integration",
+      "ready": 1,
+      "desired": 1,
+      "image": "korenetsacr.azurecr.io/korenet/devinai-integration:77.7.7",
+      "services": [
+        "devinai-integration"
+      ],
+      "hosts": [
+        "devinai-integration.korenet.cloud"
+      ]
+    },
+    {
+      "ns": "default",
+      "name": "diamond-certification",
+      "ready": 1,
+      "desired": 1,
+      "image": "korenetsacr.azurecr.io/korenet/diamond-certification:77.7.7",
+      "services": [
+        "diamond-certification"
+      ],
+      "hosts": [
+        "diamond-certification.korenet.cloud"
+      ]
+    },
+    {
+      "ns": "default",
+      "name": "digitalbridge",
+      "ready": 1,
+      "desired": 1,
+      "image": "korenetsacr.azurecr.io/korenet/digitalbridge:77.7.7",
+      "services": [
+        "digitalbridge"
+      ],
+      "hosts": [
+        "digitalbridge.korenet.cloud"
+      ]
+    },
+    {
+      "ns": "default",
+      "name": "email-service",
+      "ready": 1,
+      "desired": 1,
+      "image": "korenetsacr.azurecr.io/email-service:7.7.7",
+      "services": [
+        "email-service"
+      ],
+      "hosts": [
+        "email-service.korenet.cloud"
+      ]
+    },
+    {
+      "ns": "default",
+      "name": "escrow",
+      "ready": 1,
+      "desired": 1,
+      "image": "korenetsacr.azurecr.io/escrow:pg-persist-20260621",
+      "services": [
+        "escrow"
+      ],
+      "hosts": [
+        "escrow.korenet.cloud"
+      ]
+    },
+    {
+      "ns": "default",
+      "name": "ethereum-node",
+      "ready": 1,
+      "desired": 1,
+      "image": "korenetsacr.azurecr.io/korenet/ethereum-node:77.7.7",
+      "services": [
+        "ethereum-node"
+      ],
+      "hosts": [
+        "ethereum-node.korenet.cloud"
+      ]
+    },
+    {
+      "ns": "default",
+      "name": "flashloan",
+      "ready": 1,
+      "desired": 1,
+      "image": "korenetsacr.azurecr.io/flashloan:77.7.7",
+      "services": [
+        "flashloan"
+      ],
+      "hosts": [
+        "flashloan.korenet.cloud"
+      ]
+    },
+    {
+      "ns": "default",
+      "name": "frontend",
+      "ready": 1,
+      "desired": 1,
+      "image": "korenetsacr.azurecr.io/frontend:20260424-safe1",
+      "services": [
+        "frontend"
+      ],
+      "hosts": [
+        "frontend.korenet.cloud"
+      ]
+    },
+    {
+      "ns": "default",
+      "name": "genesis-reconcile",
+      "ready": 1,
+      "desired": 1,
+      "image": "korenetsacr.azurecr.io/korenet/genesis-reconcile:7.7.7",
+      "services": [
+        "genesis-reconcile"
+      ],
+      "hosts": [
+        "genesis-reconcile.korenet.cloud"
+      ]
+    },
+    {
+      "ns": "default",
+      "name": "gfv-tokens",
+      "ready": 1,
+      "desired": 1,
+      "image": "korenetsacr.azurecr.io/korenet/gfv-tokens:77.7.7",
+      "services": [
+        "gfv-tokens"
+      ],
+      "hosts": [
+        "gfv-tokens.korenet.cloud"
+      ]
+    },
+    {
+      "ns": "default",
+      "name": "globalmesh",
+      "ready": 1,
+      "desired": 1,
+      "image": "korenetsacr.azurecr.io/korenet/globalmesh:77.7.7",
+      "services": [
+        "globalmesh"
+      ],
+      "hosts": [
+        "globalmesh.korenet.cloud"
+      ]
+    },
+    {
+      "ns": "default",
+      "name": "grafana-dashboard",
+      "ready": 1,
+      "desired": 1,
+      "image": "korenetsacr.azurecr.io/korenet/grafana-dashboard:77.7.7",
+      "services": [
+        "grafana-dashboard"
+      ],
+      "hosts": [
+        "grafana.korenet.cloud"
+      ]
+    },
+    {
+      "ns": "default",
+      "name": "green-bonds",
+      "ready": 1,
+      "desired": 1,
+      "image": "korenetsacr.azurecr.io/korenet/green-bonds:77.7.7",
+      "services": [
+        "green-bonds"
+      ],
+      "hosts": [
+        "green-bonds.korenet.cloud"
+      ]
+    },
+    {
+      "ns": "default",
+      "name": "hummingbird",
+      "ready": 1,
+      "desired": 1,
+      "image": "korenetsacr.azurecr.io/korenet/hummingbird:77.7.7",
+      "services": [
+        "hummingbird"
+      ],
+      "hosts": [
+        "hummingbird.korenet.cloud"
+      ]
+    },
+    {
+      "ns": "default",
+      "name": "inspectorgadget-web",
+      "ready": 1,
+      "desired": 1,
+      "image": "korenetsacr.azurecr.io/inspectorgadget-web:7.7.7",
+      "services": [
+        "inspectorgadget-web"
+      ],
+      "hosts": [
+        "inspectorgadget-web.korenet.cloud"
+      ]
+    },
+    {
+      "ns": "default",
+      "name": "international-receptors",
+      "ready": 1,
+      "desired": 1,
+      "image": "korenetsacr.azurecr.io/korenet/international-receptors:77.7.7",
+      "services": [
+        "international-receptors"
+      ],
+      "hosts": [
+        "international-receptors.korenet.cloud"
+      ]
+    },
+    {
+      "ns": "default",
+      "name": "iot-rfid-tracking",
+      "ready": 1,
+      "desired": 1,
+      "image": "korenetsacr.azurecr.io/korenet/iot-rfid-tracking:77.7.7",
+      "services": [
+        "iot-rfid-tracking"
+      ],
+      "hosts": [
+        "iot-rfid-tracking.korenet.cloud"
+      ]
+    },
+    {
+      "ns": "default",
+      "name": "itt-dashboard",
+      "ready": 1,
+      "desired": 1,
+      "image": "korenetsacr.azurecr.io/korenet/african-ai-engine:2.0.3",
+      "services": [
+        "itt-dashboard"
+      ],
+      "hosts": [
+        "itt-dashboard.korenet.cloud"
+      ]
+    },
+    {
+      "ns": "default",
+      "name": "kore-jpm-callback-unifier",
+      "ready": 3,
+      "desired": 3,
+      "image": "korenetsacr.azurecr.io/korenet/kore-jpm-callback-unifier:77.7.8",
+      "services": [
+        "kore-jpm-callback-unifier"
+      ],
+      "hosts": [
+        "jpm-callback.korenet.cloud"
+      ]
+    },
+    {
+      "ns": "default",
+      "name": "korebridge",
+      "ready": 1,
+      "desired": 1,
+      "image": "korenetsacr.azurecr.io/korenet/korebridge:fix-eth-corridor-20260612",
+      "services": [
+        "korebridge"
+      ],
+      "hosts": [
+        "korebridge.korenet.cloud"
+      ]
+    },
+    {
+      "ns": "default",
+      "name": "koredex",
+      "ready": 1,
+      "desired": 1,
+      "image": "korenetsacr.azurecr.io/koredex:7.7.7",
+      "services": [
+        "koredex"
+      ],
+      "hosts": [
+        "koredex.korenet.cloud"
+      ]
+    },
+    {
+      "ns": "default",
+      "name": "koreexchange",
+      "ready": 1,
+      "desired": 1,
+      "image": "korenetsacr.azurecr.io/koreexchange@sha256:870810e776d9166c853b72ba028c981dc922f3d9f24553cac2fc295f90cd5226",
+      "services": [
+        "koreexchange"
+      ],
+      "hosts": [
+        "koreexchange.korenet.cloud"
+      ]
+    },
+    {
+      "ns": "default",
+      "name": "korefleet",
+      "ready": 1,
+      "desired": 1,
+      "image": "korenetsacr.azurecr.io/korefleet:7.7.7",
+      "services": [
+        "korefleet"
+      ],
+      "hosts": [
+        "korefleet.korenet.cloud"
+      ]
+    },
+    {
+      "ns": "default",
+      "name": "koreglobal",
+      "ready": 3,
+      "desired": 3,
+      "image": "korenetsacr.azurecr.io/korenet/koreglobal:77.7.7",
+      "services": [
+        "koreglobal"
+      ],
+      "hosts": [
+        "koreglobal-grpc.korenet.cloud",
+        "koreglobal.korenet.cloud"
+      ]
+    },
+    {
+      "ns": "default",
+      "name": "koreguard",
+      "ready": 1,
+      "desired": 1,
+      "image": "korenetsacr.azurecr.io/korenet/koreguard:77.7.7",
+      "services": [
+        "koreguard"
+      ],
+      "hosts": [
+        "koreguard.korenet.cloud"
+      ]
+    },
+    {
+      "ns": "default",
+      "name": "korehq",
+      "ready": 1,
+      "desired": 1,
+      "image": "korenetsacr.azurecr.io/korehq:77.7.7",
+      "services": [
+        "korehq"
+      ],
+      "hosts": [
+        "korehq-backend.korenet.cloud"
+      ]
+    },
+    {
+      "ns": "default",
+      "name": "koreid",
+      "ready": 1,
+      "desired": 1,
+      "image": "korenetsacr.azurecr.io/korenet/koreid:77.7.7",
+      "services": [
+        "koreid"
+      ],
+      "hosts": [
+        "koreid.korenet.cloud"
+      ]
+    },
+    {
+      "ns": "default",
+      "name": "korenation",
+      "ready": 1,
+      "desired": 1,
+      "image": "korenetsacr.azurecr.io/korenation-module:7.7.7",
+      "services": [
+        "korenation"
+      ],
+      "hosts": [
+        "korenation.korenet.cloud"
+      ]
+    },
+    {
+      "ns": "default",
+      "name": "korenet-accounts-orchestrator",
+      "ready": 1,
+      "desired": 1,
+      "image": "korenetsacr.azurecr.io/korenet-accounts-orchestrator:7.7.7",
+      "services": [
+        "korenet-accounts-orchestrator"
+      ],
+      "hosts": [
+        "accounts-orchestrator-grpc.korenet.cloud"
+      ]
+    },
+    {
+      "ns": "default",
+      "name": "korenet-data",
+      "ready": 1,
+      "desired": 1,
+      "image": "korenetsacr.azurecr.io/korenet-data:7.7.7",
+      "services": [
+        "korenet-data"
+      ],
+      "hosts": [
+        "korenet.data.korenet.cloud"
+      ]
+    },
+    {
+      "ns": "default",
+      "name": "korenet-koremesh",
+      "ready": 1,
+      "desired": 1,
+      "image": "korenetsacr.azurecr.io/korenet-koremesh:77.7.7",
+      "services": [
+        "korenet-koremesh"
+      ],
+      "hosts": [
+        "koremesh.korenet.cloud"
+      ]
+    },
+    {
+      "ns": "korenetprod",
+      "name": "card-pairing-portal",
+      "ready": 2,
+      "desired": 2,
+      "image": "korenetsacr.azurecr.io/korenet/card-pairing-portal:7.7.7",
+      "services": [
+        "card-pairing-portal"
+      ],
+      "hosts": [
+        "card-pairing.korenet.cloud"
+      ]
+    },
+    {
+      "ns": "korenetprod",
+      "name": "cards-portal",
+      "ready": 2,
+      "desired": 2,
+      "image": "korenetsacr.azurecr.io/korenet/cards-portal:7.7.7",
+      "services": [
+        "cards-portal"
+      ],
+      "hosts": [
+        "cards-portal.korenet.cloud"
+      ]
+    }
+  ],
+  "internal": [
+    {
+      "ns": "default",
+      "name": "africa-dashboard",
+      "ready": 1,
+      "desired": 1,
+      "image": "korenetsacr.azurecr.io/korenet/african-ai-engine:2.0.3",
+      "services": [
+        "africa-dashboard"
+      ],
+      "hosts": []
+    },
+    {
+      "ns": "default",
+      "name": "crypto",
+      "ready": 1,
+      "desired": 1,
+      "image": "korenetsacr.azurecr.io/korenet/crypto:77.7.7",
+      "services": [
+        "crypto"
+      ],
+      "hosts": []
+    },
+    {
+      "ns": "default",
+      "name": "gssc",
+      "ready": 1,
+      "desired": 1,
+      "image": "korenetsacr.azurecr.io/gssc:77.7.38",
+      "services": [
+        "gssc"
+      ],
+      "hosts": []
+    },
+    {
+      "ns": "default",
+      "name": "koreledger",
+      "ready": 1,
+      "desired": 1,
+      "image": "korenetsacr.azurecr.io/korenet/koreledger:77.7.7",
+      "services": [
+        "koreledger"
+      ],
+      "hosts": []
+    },
+    {
+      "ns": "default",
+      "name": "koremesh",
+      "ready": 1,
+      "desired": 1,
+      "image": "korenetsacr.azurecr.io/korenet/koremesh:77.7.7",
+      "services": [
+        "koremesh"
+      ],
+      "hosts": []
+    },
+    {
+      "ns": "default",
+      "name": "korenet-cardtokenvault",
+      "ready": 1,
+      "desired": 1,
+      "image": "korenetsacr.azurecr.io/korenet-cardtokenvault:77.7.7",
+      "services": [
+        "korenet-cardtokenvault"
+      ],
+      "hosts": []
+    },
+    {
+      "ns": "default",
+      "name": "korenet-globalmesh",
+      "ready": 1,
+      "desired": 1,
+      "image": "korenetsacr.azurecr.io/korenet-globalmesh:7.7.7",
+      "services": [
+        "korenet-globalmesh"
+      ],
+      "hosts": []
+    },
+    {
+      "ns": "default",
+      "name": "korenet-koreid",
+      "ready": 0,
+      "desired": 0,
+      "image": "korenetsacr.azurecr.io/korenet-koreid:7.7.7",
+      "services": [
+        "korenet-koreid"
+      ],
+      "hosts": []
+    }
+  ],
+  "orphan": []
+}

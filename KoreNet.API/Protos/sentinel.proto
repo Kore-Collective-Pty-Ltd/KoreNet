@@ -1,0 +1,202 @@
+syntax = "proto3";
+
+option csharp_namespace = "Sentinel.Module.Grpc";
+
+package sentinel;
+
+// Sentinel gRPC service for evidence ingestion and transaction management
+service SentinelService {
+  // Ingest external observation (evidence) for a transaction
+  rpc IngestObservation (IngestObservationRequest) returns (IngestObservationResponse);
+  
+  // Evaluate a transaction for state transitions
+  rpc EvaluateExpectations (EvaluateExpectationsRequest) returns (EvaluateExpectationsResponse);
+  
+  // Generate an incident pack for a transaction
+  rpc GenerateIncidentPack (GenerateIncidentPackRequest) returns (GenerateIncidentPackResponse);
+  
+  // Get transaction status
+  rpc GetTransactionStatus (GetTransactionStatusRequest) returns (GetTransactionStatusResponse);
+  
+  // Get transaction timeline
+  rpc GetTransactionTimeline (GetTransactionTimelineRequest) returns (GetTransactionTimelineResponse);
+}
+
+// Evidence types
+enum EvidenceTypeProto {
+  EVIDENCE_TYPE_UNSPECIFIED = 0;
+  MT910 = 1;
+  MT950 = 2;
+  CAMT053 = 3;
+  CAMT054 = 4;
+  BANK_ACK = 5;
+  PROVIDER_ACK = 6;
+  PROVIDER_CREDIT_ACK = 7;
+  PROVIDER_SETTLED_ACK = 8;
+  SWIFT_GPI_ACK = 9;
+  TIMEOUT_BREACH = 10;
+  REJECTION_NOTICE = 11;
+  RETURN_NOTICE = 12;
+  COMPLIANCE_HOLD = 13;
+  MANUAL_CREDIT_CONFIRM = 14;
+  STATEMENT_LINE = 15;
+}
+
+// Evidence sources
+enum EvidenceSourceProto {
+  EVIDENCE_SOURCE_UNSPECIFIED = 0;
+  SWIFT = 1;
+  BANK_API = 2;
+  PROVIDER_WEBHOOK = 3;
+  MANUAL_UPLOAD = 4;
+  SYSTEM = 5;
+  SFTP = 6;
+  EMAIL = 7;
+}
+
+// Transaction states
+enum TransactionStateProto {
+  TRANSACTION_STATE_UNSPECIFIED = 0;
+  CREATED = 1;
+  SUBMITTED = 2;
+  BANK_ACCEPTED = 3;
+  IN_CLEARING = 4;
+  CREDITED = 5;
+  FINAL = 6;
+  REJECTED = 7;
+  RETURNED = 8;
+  FAILED = 9;
+  CANCELLED = 10;
+  PENDING_REVIEW = 11;
+  ESCALATED = 12;
+  FROZEN = 13;
+}
+
+// Ingest observation request
+message IngestObservationRequest {
+  string transaction_id = 1;
+  EvidenceTypeProto evidence_type = 2;
+  EvidenceSourceProto source = 3;
+  string observed_at = 4; // ISO 8601 timestamp
+  bytes payload = 5;
+  string content_type = 6;
+  string external_reference = 7;
+  string correlation_id = 8;
+  map<string, string> metadata = 9;
+}
+
+// Ingest observation response
+message IngestObservationResponse {
+  bool success = 1;
+  string observation_id = 2;
+  bool is_duplicate = 3;
+  string existing_observation_id = 4;
+  string payload_hash = 5;
+  bool qualifies_for_transition = 6;
+  bool transition_occurred = 7;
+  TransactionStateProto new_state = 8;
+  string error_message = 9;
+}
+
+// Evaluate expectations request
+message EvaluateExpectationsRequest {
+  string transaction_id = 1;
+  string correlation_id = 2;
+}
+
+// Evaluate expectations response
+message EvaluateExpectationsResponse {
+  bool success = 1;
+  bool transition_occurred = 2;
+  TransactionStateProto previous_state = 3;
+  TransactionStateProto new_state = 4;
+  string transition_id = 5;
+  string trigger = 6;
+  string error_message = 7;
+}
+
+// Generate incident pack request
+message GenerateIncidentPackRequest {
+  string transaction_id = 1;
+  int32 escalation_tier = 2;
+  string correlation_id = 3;
+}
+
+// Generate incident pack response
+message GenerateIncidentPackResponse {
+  bool success = 1;
+  string pack_id = 2;
+  string pack_type = 3;
+  int32 escalation_tier = 4;
+  string generated_at = 5;
+  string pack_hash = 6;
+  bool has_pdf = 7;
+  int64 pdf_size_bytes = 8;
+  string error_message = 9;
+}
+
+// Get transaction status request
+message GetTransactionStatusRequest {
+  string transaction_id = 1;
+}
+
+// Get transaction status response
+message GetTransactionStatusResponse {
+  bool success = 1;
+  string transaction_id = 2;
+  string kore_id = 3;
+  TransactionStateProto current_state = 4;
+  int32 state_version = 5;
+  int32 escalation_tier = 6;
+  bool is_frozen = 7;
+  string created_at = 8;
+  string updated_at = 9;
+  string error_message = 10;
+}
+
+// Get transaction timeline request
+message GetTransactionTimelineRequest {
+  string transaction_id = 1;
+}
+
+// Get transaction timeline response
+message GetTransactionTimelineResponse {
+  bool success = 1;
+  string transaction_id = 2;
+  string kore_id = 3;
+  TransactionStateProto current_state = 4;
+  int32 state_version = 5;
+  repeated StateTransitionProto state_transitions = 6;
+  repeated SentinelEventProto events = 7;
+  repeated ObservationProto observations = 8;
+  string error_message = 9;
+}
+
+// State transition
+message StateTransitionProto {
+  string id = 1;
+  TransactionStateProto from_state = 2;
+  TransactionStateProto to_state = 3;
+  string trigger = 4;
+  string transitioned_at = 5;
+  string evidence_id = 6;
+}
+
+// Sentinel event
+message SentinelEventProto {
+  string id = 1;
+  string event_type = 2;
+  string severity = 3;
+  string description = 4;
+  string occurred_at = 5;
+}
+
+// Observation
+message ObservationProto {
+  string id = 1;
+  EvidenceTypeProto evidence_type = 2;
+  EvidenceSourceProto source = 3;
+  string observed_at = 4;
+  string payload_hash = 5;
+  bool qualifies_for_transition = 6;
+}

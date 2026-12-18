@@ -1,0 +1,33 @@
+{
+  "eventType": "uganda_compliance_bible.local_build",
+  "correlationId": "bc27d740-43b8-4fc8-a5f7-3ba144166564",
+  "causationId": "owner-uganda-banking-compliance-bible-20260911",
+  "timestampUtc": "2026-09-11T16:03:49.087533+00:00",
+  "status": "COMPLETE DISCUSSION DRAFT / NOT LEGAL ADVICE / NO NAMED UGANDAN BANK RELATIONSHIP",
+  "chapters": 10,
+  "pages": 19,
+  "statutes": [
+    "Financial Institutions Act, 2004 (as amended by the Financial Institutions (Amendment) Act, 2016)",
+    "Anti-Money Laundering Act, 2013 (as amended 2017, 2023)",
+    "National Payment Systems Act, 2020",
+    "Capital Markets Authority Act, Cap. 84 (Uganda)",
+    "Insurance Act, 2017; Uganda Retirement Benefits Regulatory Authority Act, 2011",
+    "Tier 4 Microfinance Institutions and Money Lenders Act, 2016",
+    "Foreign Exchange Act, 2004",
+    "Income Tax Act, Cap. 340 (as amended); Tax Procedures Code Act, 2014",
+    "Data Protection and Privacy Act, 2019",
+    "Summary chapter - see the statute-specific chapters above for sources"
+  ],
+  "outputs": {
+    "UGANDA_BANKING_COMPLIANCE_BIBLE.pdf": {
+      "path": "C:\\Code\\korenetnew\\deliverables\\uganda-compliance-bible\\2026-09-11\\UGANDA_BANKING_COMPLIANCE_BIBLE.pdf",
+      "sha256": "ff00f2eefe7e8e19228b2816f497f1db03f6e44c4f667c4b8a3f6f5a8ad1dcbb",
+      "bytes": 1088627
+    },
+    "UGANDA_BANKING_COMPLIANCE_BIBLE.md": {
+      "path": "C:\\Code\\korenetnew\\deliverables\\uganda-compliance-bible\\2026-09-11\\UGANDA_BANKING_COMPLIANCE_BIBLE.md",
+      "sha256": "08ee80bf3fe9065602647a3080c82f35d0cd50ba65b0393ae0879cc470b8327e",
+      "bytes": 11776
+    }
+  }
+}

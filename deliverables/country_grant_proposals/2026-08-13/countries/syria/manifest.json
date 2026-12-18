@@ -1,0 +1,59 @@
+{
+  "schema": "korenet.country-grant-proposal-pack/v1",
+  "generatedDate": "2026-08-13",
+  "proposalStatus": "CONDITIONAL PROPOSAL - NO FUNDS COMMITTED OR DISBURSED",
+  "country": "Syria",
+  "iso2": "SY",
+  "iso3": "SYR",
+  "region": "Asia",
+  "capital": "Damascus",
+  "centralBank": "Central Bank of Syria",
+  "currency": "SYP",
+  "configuredFxRate": "13000.0",
+  "proposedGrantUsd": "50000000000.00",
+  "calculatedLocalEquivalent": "650000000000000.00",
+  "registryPath": "korenet_infrastructure/sovereign/global_nations_registry.py",
+  "registrySha256": "8fdbba0e4e62cf2efbfbb0eed12bb20d0162ad9efa70875df0f77d12d32c986e",
+  "fundsCommitted": false,
+  "fundsDisbursed": false,
+  "credentialsIssued": false,
+  "bankInstructionCreated": false,
+  "documents": [
+    {
+      "filename": "00_Cover_Letter.pdf",
+      "title": "Sovereign Development Proposal Cover Letter",
+      "sha256": "a5582bed1f74515f644d75a3a56ccbdc6cc6080ca0d782ba7df17e619e12c728",
+      "sizeBytes": 3757
+    },
+    {
+      "filename": "01_Executive_Grant_Proposal.pdf",
+      "title": "Executive Grant Proposal",
+      "sha256": "a21e1687d5648b8fb9fac18e8e5b6465f85ec425e70821d4bfd03a5ba6a21ba8",
+      "sizeBytes": 4113
+    },
+    {
+      "filename": "02_Country_and_Funding_Profile.pdf",
+      "title": "Country and Funding Profile",
+      "sha256": "8287e47b985e03d14b21938b106171dd3e7ef8a512ae42ab34e22448774f630b",
+      "sizeBytes": 3823
+    },
+    {
+      "filename": "03_Technical_and_Security_Overview.pdf",
+      "title": "Technical and Security Overview",
+      "sha256": "8cb7708295068f3a71bb46b8d7e76dab23f868bbe7e8f815aa37eb14696b5c7f",
+      "sizeBytes": 3916
+    },
+    {
+      "filename": "04_Governance_Due_Diligence_and_Controls.pdf",
+      "title": "Governance, Due Diligence and Controls",
+      "sha256": "8fbe813547368d9c35b8cd94c594c9f955e2bed7713b8fb36898d3a9471c1fb4",
+      "sizeBytes": 3804
+    },
+    {
+      "filename": "05_Implementation_and_Onboarding_Plan.pdf",
+      "title": "Implementation and Onboarding Plan",
+      "sha256": "9a28803fe88be40414693474d0c6fffd527bfba09e212a6634ca8c4cbee522e4",
+      "sizeBytes": 4949
+    }
+  ]
+}

@@ -1,0 +1,42 @@
+{
+  "rosterCount": 250,
+  "payableCount": 250,
+  "grossByCurrency": {
+    "USD": 4740204.43,
+    "ZAR": 150099707.92,
+    "EUR": 758956.0,
+    "GBP": 752142.0,
+    "CAD": 273463.07
+  },
+  "countByCurrency": {
+    "USD": 56,
+    "ZAR": 162,
+    "EUR": 16,
+    "GBP": 11,
+    "CAD": 5
+  },
+  "statutoryByJurisdiction": {
+    "US": {
+      "FED_WITHHOLDING": 1042844.98
+    },
+    "ZA": {
+      "PAYE": 67544868.57
+    },
+    "EU": {
+      "INCOME_TAX": 189739.0
+    },
+    "GB": {
+      "PAYE": 150428.4
+    },
+    "CA": {
+      "INCOME_TAX": 60161.88
+    }
+  },
+  "regulatedTotalByJurisdiction": {
+    "US": 1042844.98,
+    "ZA": 67544868.57,
+    "EU": 189739.0,
+    "GB": 150428.4,
+    "CA": 60161.88
+  }
+}

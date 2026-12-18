@@ -1,0 +1,97 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "KoreNet Omega 10 SHI — Service Bus (EventBus) message schemas",
+  "description": "Message body schemas for the Service Bus topics SHI produces to. Authoritative health events go to `sentinel-events`; every caught error goes to `korenet-infrastructure-errors` (NO_SILENT_FAILURES).",
+  "topics": {
+    "sentinel-events": {
+      "description": "Authoritative SHI health events (subject=agent/health event type).",
+      "subscriptions": ["korenet-shi-consumer"],
+      "messageProperties": {
+        "contentType": "application/json",
+        "correlationId": "uuid",
+        "subject": "<eventType>",
+        "applicationProperties": {
+          "severity": "LOW|MEDIUM|HIGH|CRITICAL",
+          "source": "omega10-self-healing"
+        }
+      },
+      "bodySchema": {
+        "type": "object",
+        "required": ["korenet_event"],
+        "properties": {
+          "korenet_event": {
+            "type": "object",
+            "required": ["eventType", "correlationId", "severity", "source", "timestamp", "data"],
+            "properties": {
+              "eventType": {
+                "type": "string",
+                "enum": ["shi.service.started", "shi.health.report.generated", "shi.bus.connected", "shi.bus.unavailable"]
+              },
+              "correlationId": { "type": "string", "format": "uuid" },
+              "severity": { "type": "string", "enum": ["LOW", "MEDIUM", "HIGH", "CRITICAL"] },
+              "source": { "type": "string", "const": "omega10-self-healing" },
+              "timestamp": { "type": "string", "format": "date-time" },
+              "data": {
+                "type": "object",
+                "properties": {
+                  "overallScore": { "type": "number" },
+                  "overallState": { "type": "string" },
+                  "servicesScored": { "type": "integer" },
+                  "unhealthy": { "type": "integer" },
+                  "rootCauses": { "type": "array", "items": { "type": "string" } },
+                  "remediations": { "type": "array", "items": { "type": "string" } },
+                  "signed": { "type": "boolean" }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "korenet-infrastructure-errors": {
+      "description": "Every caught SHI error is routed here (mandatory error routing).",
+      "messageProperties": {
+        "contentType": "application/json",
+        "correlationId": "uuid",
+        "subject": "<errorCode>",
+        "applicationProperties": {
+          "severity": "LOW|MEDIUM|HIGH|CRITICAL",
+          "source": "omega10-self-healing"
+        }
+      },
+      "bodySchema": {
+        "type": "object",
+        "required": ["correlationId", "severity", "topic", "source", "component", "timestamp", "error"],
+        "properties": {
+          "correlationId": { "type": "string", "format": "uuid" },
+          "causationId": { "type": ["string", "null"], "format": "uuid" },
+          "severity": { "type": "string", "enum": ["LOW", "MEDIUM", "HIGH", "CRITICAL"] },
+          "topic": { "type": "string", "const": "korenet-infrastructure-errors" },
+          "source": { "type": "string", "const": "omega10-self-healing" },
+          "component": { "type": "string" },
+          "timestamp": { "type": "string", "format": "date-time" },
+          "error": {
+            "type": "object",
+            "required": ["code", "message", "category"],
+            "properties": {
+              "code": {
+                "type": "string",
+                "examples": ["UPSTREAM_REQUEST_FAILED", "UPSTREAM_HTTP_ERROR", "UPSTREAM_NOT_CONFIGURED", "LICK_KEY_NOT_PROVISIONED", "SHI_ANALYZE_FAILED", "SHI_REPORT_PERSIST_FAILED"]
+              },
+              "message": { "type": "string" },
+              "category": { "type": "string", "const": "infrastructure" }
+            }
+          },
+          "context": { "type": "object" }
+        }
+      }
+    }
+  },
+  "errorRoutingTable": {
+    "payment-*": "korenet-payment-errors",
+    "settlement-*": "korenet-settlement-errors",
+    "compliance-*": "korenet-compliance-errors",
+    "infra-*": "korenet-infrastructure-errors",
+    "vault-*": "korenet-vault-errors"
+  }
+}
