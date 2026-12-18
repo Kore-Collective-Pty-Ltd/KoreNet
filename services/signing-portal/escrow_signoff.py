@@ -1,0 +1,213 @@
+"""Escrow settlement dual sign-off bridge for the signing portal.
+
+Surfaces the KoreNet escrow sign-off queue (Treasury/Legal legs) on
+signing.korenet.cloud so roster signers can execute sign-offs under their
+M365-authenticated identity.
+
+Trust model: the portal mints a short-lived HS256 KoreNet JWT carrying the
+signed-in user's email — the same credential contract ``/auth/jwt`` already
+accepts — and calls the KoreNet API. The API's escrow signer roster
+(``EscrowSignerRoster`` / ``EscrowSettlementService.AuthorizeSigner``) performs
+the real authorization: roster membership, leg designation, and the
+distinct-signer rule are all enforced server-side. This module never asserts
+an identity the session did not authenticate, and never fabricates a result —
+upstream failures are returned as errors, not swallowed.
+
+Env:
+  ``KORENET_API_BASE``    — API base URL (default https://api.korenet.cloud)
+  ``KORENET_JWT_SECRET``  — HS256 signing secret (already present for /auth/jwt)
+  ``KORENET_JWT_ISSUER``  — default ``korenet.cloud``
+  ``KORENET_JWT_AUDIENCE``— default ``api.korenet.cloud``
+"""
+
+from __future__ import annotations
+
+import logging
+import os
+import time
+from typing import Any, Dict, List, Optional
+
+import requests
+
+log = logging.getLogger("signing-portal.escrow")
+
+_TIMEOUT = float(os.environ.get("KORENET_API_TIMEOUT", "30"))
+
+
+def _api_base() -> str:
+    return (os.environ.get("KORENET_API_BASE") or "https://api.korenet.cloud").rstrip("/")
+
+
+def _jwt_secret() -> str:
+    return (os.environ.get("KORENET_JWT_SECRET") or "").strip()
+
+
+def configured() -> bool:
+    return bool(_jwt_secret())
+
+
+def mint_user_token(user: Dict[str, Any], ttl_seconds: int = 300) -> str:
+    """Mint a short-lived KoreNet HS256 JWT asserting the session user's email.
+
+    Mirrors the token contract KoreNet.API validates: HS256, UTF-8 secret
+    (``base64:`` prefix honoured), iss ``korenet.cloud``, aud ``api.korenet.cloud``.
+    """
+    import jwt  # PyJWT — already a signing-portal dependency
+
+    secret = _jwt_secret()
+    if not secret:
+        raise RuntimeError("KORENET_JWT_SECRET not configured — cannot call KoreNet API")
+    if secret.startswith("base64:"):
+        import base64
+
+        key = base64.b64decode(secret[len("base64:"):])
+    else:
+        key = secret.encode("utf-8")
+
+    now = int(time.time())
+    claims = {
+        "iss": os.environ.get("KORENET_JWT_ISSUER") or "korenet.cloud",
+        "aud": os.environ.get("KORENET_JWT_AUDIENCE") or "api.korenet.cloud",
+        "iat": now,
+        "exp": now + ttl_seconds,
+        "sub": user.get("sub") or user.get("email") or "",
+        "email": user.get("email") or "",
+        "preferred_username": user.get("email") or "",
+        "name": user.get("name") or "",
+    }
+    return jwt.encode(claims, key, algorithm="HS256")
+
+
+def _request(method: str, path: str, user: Dict[str, Any], payload: Optional[dict] = None):
+    token = mint_user_token(user)
+    headers = {"Authorization": f"Bearer {token}", "Accept": "application/json"}
+    resp = requests.request(
+        method,
+        f"{_api_base()}{path}",
+        headers=headers,
+        json=payload,
+        timeout=_TIMEOUT,
+    )
+    return resp
+
+
+def fetch_queue(user: Dict[str, Any]) -> Optional[Dict[str, Any]]:
+    """GET the escrow sign-off queue. Returns parsed JSON or None on failure."""
+    if not configured():
+        return None
+    try:
+        resp = _request("GET", "/api/escrow-db/settlement/signoff-queue", user)
+        if resp.status_code != 200:
+            log.warning("signoff-queue HTTP %s: %s", resp.status_code, resp.text[:200])
+            return None
+        return resp.json()
+    except Exception as exc:  # noqa: BLE001 — read path must degrade, never 500 the dashboard
+        log.warning("signoff-queue fetch failed: %s", exc)
+        return None
+
+
+def fetch_status(escrow_id: str, user: Dict[str, Any]) -> Optional[Dict[str, Any]]:
+    """GET single-escrow settlement status. Returns parsed dict or None."""
+    if not configured():
+        return None
+    try:
+        resp = _request(
+            "GET",
+            f"/api/escrow-db/settlement/status?escrowId={escrow_id}",
+            user,
+        )
+        if resp.status_code != 200:
+            log.warning("escrow status HTTP %s for %s", resp.status_code, escrow_id)
+            return None
+        data = resp.json()
+        return data if isinstance(data, dict) and data.get("success") else None
+    except Exception as exc:  # noqa: BLE001
+        log.warning("escrow status fetch failed for %s: %s", escrow_id, exc)
+        return None
+
+
+def status_to_item(status: Dict[str, Any]) -> Dict[str, Any]:
+    """Normalize a settlement-status payload into the queue-item shape the
+    detail template renders."""
+    return {
+        "escrowId": status.get("escrowAddress") or status.get("escrowId") or "",
+        "purpose": status.get("purpose"),
+        "amount": status.get("amount"),
+        "currency": status.get("currency"),
+        "beneficiaryAccountName": status.get("beneficiaryAccountName"),
+        "beneficiaryBankName": status.get("beneficiaryBankName"),
+        "uetr": status.get("uetr"),
+        "initiatedAt": status.get("initiatedAt"),
+        "treasurySigned": bool(status.get("treasurySignerName")),
+        "legalSigned": bool(status.get("legalSignerName")),
+        "treasurySignerName": status.get("treasurySignerName"),
+        "legalSignerName": status.get("legalSignerName"),
+        "finalStatus": status.get("finalStatus"),
+    }
+
+
+def sign_off(user: Dict[str, Any], escrow_id: str, leg: str) -> Dict[str, Any]:
+    """POST a sign-off leg to the KoreNet escrow API.
+
+    Returns ``{"ok": bool, "error": str|None, "result": dict|None}``.
+    """
+    if leg not in ("Treasury_Signer", "Legal_Signer"):
+        return {"ok": False, "error": f"invalid leg '{leg}'", "result": None}
+    if not configured():
+        return {"ok": False, "error": "KORENET_JWT_SECRET not configured", "result": None}
+    body = {
+        "escrowId": escrow_id,
+        "signerName": user.get("name") or user.get("email") or "",
+        "signerRole": leg,
+        "signerEmail": user.get("email") or "",
+        "autoApprove": False,
+    }
+    try:
+        resp = _request("POST", "/api/escrow/ops/settlement/sign-off", user, payload=body)
+    except Exception as exc:  # noqa: BLE001
+        return {"ok": False, "error": f"KoreNet API unreachable: {exc}", "result": None}
+    try:
+        data = resp.json()
+    except ValueError:
+        data = {"raw": resp.text[:500]}
+    if resp.status_code == 200 and isinstance(data, dict) and data.get("success"):
+        return {"ok": True, "error": None, "result": data}
+    err = ""
+    if isinstance(data, dict):
+        err = data.get("errorMessage") or data.get("error") or data.get("message") or ""
+    if not err:
+        err = f"HTTP {resp.status_code}"
+    return {"ok": False, "error": err, "result": data if isinstance(data, dict) else None}
+
+
+def caller_role(queue: Optional[Dict[str, Any]]) -> Optional[str]:
+    """The caller's mapped sign-off role from the queue payload."""
+    if not queue:
+        return None
+    return queue.get("callerRole")
+
+
+def eligible_legs(item: Dict[str, Any], role: Optional[str], user_name: str) -> List[str]:
+    """Legs this caller may attempt, mirroring the API's roster rules.
+
+    The API remains the enforcement point — this only shapes the UI so signers
+    are not offered legs that would be rejected (wrong designation, already
+    signed, or same-person second leg).
+    """
+    legs: List[str] = []
+    treasury_signed = bool(item.get("treasurySigned"))
+    legal_signed = bool(item.get("legalSigned"))
+    if not treasury_signed and role in ("Dual_Signer", "Treasury_Signer"):
+        legs.append("Treasury_Signer")
+    if not legal_signed and role in ("Dual_Signer", "Legal_Signer"):
+        legs.append("Legal_Signer")
+    # Same-person second leg is rejected server-side; hide it client-side too.
+    name = (user_name or "").strip().lower()
+    if name:
+        if "Treasury_Signer" in legs and legal_signed and \
+                (item.get("legalSignerName") or "").strip().lower() == name:
+            legs.remove("Treasury_Signer")
+        if "Legal_Signer" in legs and treasury_signed and \
+                (item.get("treasurySignerName") or "").strip().lower() == name:
+            legs.remove("Legal_Signer")
+    return legs

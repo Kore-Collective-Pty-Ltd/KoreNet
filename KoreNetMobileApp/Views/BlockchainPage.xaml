@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:viewmodel="clr-namespace:KoreNetMobileApp.ViewModels"
+             xmlns:model="clr-namespace:KoreNetMobileApp.Models"
+             x:Class="KoreNetMobileApp.Views.BlockchainPage"
+             x:DataType="viewmodel:BlockchainViewModel"
+             Title="Blockchain">
+
+    <Grid RowDefinitions="Auto,*" Padding="10">
+        
+        <VerticalStackLayout Grid.Row="0" Spacing="10" Padding="10">
+            <Label Text="Blockchain Transactions" FontSize="24" FontAttributes="Bold" />
+            
+            <Label Text="Select Network" />
+            <Picker ItemsSource="{Binding Networks}" SelectedItem="{Binding SelectedNetwork}" />
+            
+            <Button Text="Refresh Transactions" Command="{Binding RefreshTransactionsCommand}" BackgroundColor="#0066CC" TextColor="White" />
+        </VerticalStackLayout>
+
+        <CollectionView Grid.Row="1" ItemsSource="{Binding Transactions}">
+            <CollectionView.ItemTemplate>
+                <DataTemplate x:DataType="model:BlockchainTransaction">
+                    <Frame Padding="15" Margin="5">
+                        <Grid RowDefinitions="Auto,Auto,Auto,Auto,Auto" ColumnDefinitions="*,Auto">
+                            <Label Grid.Row="0" Grid.Column="0" Text="{Binding Network}" FontAttributes="Bold" />
+                            <Label Grid.Row="0" Grid.Column="1" Text="{Binding Status}" FontSize="12" />
+                            
+                            <Label Grid.Row="1" Grid.ColumnSpan="2" Text="{Binding KoreId}" FontSize="12" TextColor="Gray" />
+                            
+                            <Label Grid.Row="2" Grid.Column="0" Text="From:" FontSize="12" />
+                            <Label Grid.Row="2" Grid.Column="1" Text="{Binding FromAddress}" FontSize="10" />
+                            
+                            <Label Grid.Row="3" Grid.Column="0" Text="To:" FontSize="12" />
+                            <Label Grid.Row="3" Grid.Column="1" Text="{Binding ToAddress}" FontSize="10" />
+                            
+                            <Label Grid.Row="4" Grid.Column="0" Text="{Binding Amount, StringFormat='{0:N8}'}" FontAttributes="Bold" />
+                            <Label Grid.Row="4" Grid.Column="1" Text="{Binding Confirmations, StringFormat='{0} confirmations'}" FontSize="12" />
+                        </Grid>
+                    </Frame>
+                </DataTemplate>
+            </CollectionView.ItemTemplate>
+        </CollectionView>
+
+        <ActivityIndicator Grid.RowSpan="2" IsRunning="{Binding IsBusy}" IsVisible="{Binding IsBusy}" HorizontalOptions="Center" VerticalOptions="Center" />
+    </Grid>
+
+</ContentPage>

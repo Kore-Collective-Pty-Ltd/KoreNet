@@ -1,0 +1,16 @@
+apiVersion: v2
+name: messaging
+description: KoreNet Messaging Library - Azure Service Bus, RabbitMQ, Redis messaging with failover support
+type: library
+version: 7.7.7
+appVersion: "7.7.7"
+keywords:
+  - korenet
+  - messaging
+  - servicebus
+  - rabbitmq
+  - redis
+  - eventing
+maintainers:
+  - name: Kore Collective
+    email: acbops@korenet.cloud

@@ -1,0 +1,90 @@
+{
+  "service": "koreaudit",
+  "baseEnv": "FASTAPI_URL",
+  "baseDefault": "http://korenet-infrastructure-fastapi.default.svc.cluster.local:8000",
+  "errorTopic": "korenet-compliance-errors",
+  "category": "compliance",
+  "tools": [
+    {
+      "name": "koreaudit_getStatus",
+      "description": "Get KoreAudit status.",
+      "path": "/api/koreaudit/status",
+      "params": []
+    },
+    {
+      "name": "koreaudit_getOverview",
+      "description": "Get KoreAudit overview.",
+      "path": "/api/koreaudit/overview",
+      "params": []
+    },
+    {
+      "name": "koreaudit_getMetrics",
+      "description": "Get KoreAudit metrics.",
+      "path": "/api/koreaudit/metrics",
+      "params": []
+    },
+    {
+      "name": "koreaudit_getTrail",
+      "description": "Get the audit trail.",
+      "path": "/api/koreaudit/trail",
+      "params": []
+    },
+    {
+      "name": "koreaudit_getTrailEvent",
+      "description": "Get an audit trail event by id.",
+      "path": "/api/koreaudit/trail/{event_id}",
+      "params": [
+        {
+          "name": "event_id",
+          "in": "path"
+        }
+      ]
+    },
+    {
+      "name": "koreaudit_getAlerts",
+      "description": "Get audit alerts.",
+      "path": "/api/koreaudit/alerts",
+      "params": []
+    },
+    {
+      "name": "koreaudit_getAlert",
+      "description": "Get an audit alert by id.",
+      "path": "/api/koreaudit/alerts/{alert_id}",
+      "params": [
+        {
+          "name": "alert_id",
+          "in": "path"
+        }
+      ]
+    },
+    {
+      "name": "koreaudit_getReports",
+      "description": "List audit reports.",
+      "path": "/api/koreaudit/reports",
+      "params": []
+    },
+    {
+      "name": "koreaudit_getReport",
+      "description": "Get an audit report by id.",
+      "path": "/api/koreaudit/reports/{report_id}",
+      "params": [
+        {
+          "name": "report_id",
+          "in": "path"
+        }
+      ]
+    },
+    {
+      "name": "koreaudit_verifyMerkle",
+      "description": "Verify the audit merkle root.",
+      "path": "/api/koreaudit/merkle/verify",
+      "params": []
+    },
+    {
+      "name": "koreaudit_getScribeStatus",
+      "description": "Get the Scribe status.",
+      "path": "/api/koreaudit/scribe/status",
+      "params": []
+    }
+  ]
+}

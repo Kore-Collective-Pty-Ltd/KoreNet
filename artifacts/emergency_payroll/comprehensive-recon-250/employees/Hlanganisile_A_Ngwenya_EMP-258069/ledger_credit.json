@@ -1,0 +1,11 @@
+{
+  "ledgerId": "KORE-PAYROLL-202606",
+  "postingRef": "PAY-EMP-258069-CPR-202606",
+  "korechainAnchor": "3176543361d47b41455c6f777478a455ed5afd79e33420b52e1e9a1bd82f192d",
+  "uetr": "4d504cb1-075f-4d28-6f01-9a1f3816dc9e",
+  "debitAccount": "PAYROLL-TREASURY",
+  "creditAccount": "BENEFICIARY-EMP-258069",
+  "amount": 591487.5,
+  "currency": "ZAR",
+  "status": "BALANCED"
+}

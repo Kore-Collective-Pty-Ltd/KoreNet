@@ -1,0 +1,142 @@
+{
+  "schemaVersion": "1.0",
+  "publicationId": "KORE-CARDS-KCM1-KCM2-CRM-FINAL-PUBLICATION-CHECKLIST-001",
+  "generatedDate": "2026-11-19",
+  "environment": "PRODUCTION",
+  "requestedState": "GO_LIVE",
+  "currentState": "READY_FOR_AUTHORIZED_EXECUTION_PENDING_MEASURED_PASS",
+  "principle": "Publish software separately from financial activation. A card program remains disabled until its own external evidence passes.",
+  "targets": [
+    {"name": "Cards", "host": "card.korenet.cloud", "role": "CARD_CONTROL_AUTHORITY"},
+    {"name": "CRM", "host": "crm.korenet.cloud", "role": "CLIENT_SERVICE_AND_REFERENCE"},
+    {"name": "KCM1", "host": "kcm1.korenet.cloud", "role": "EVENT_AND_ORCHESTRATION_PRESENTATION"},
+    {"name": "KCM2", "host": "kcm2.korenet.cloud", "role": "RECONCILIATION_AND_OVERSIGHT"}
+  ],
+  "systemsOfRecord": {
+    "cardControl": "card.korenet.cloud",
+    "clientReference": "crm.korenet.cloud",
+    "operationsPresentation": "kcm1.korenet.cloud",
+    "reconciliationOversight": "kcm2.korenet.cloud",
+    "settlementController": "USETTLE",
+    "ledger": "KORELEDGER"
+  },
+  "releaseChecklists": [
+    {
+      "id": "PUB-01",
+      "name": "Artifact and rollback readiness",
+      "required": true,
+      "checks": [
+        "SOURCE_COMMIT_RECORDED",
+        "BUILD_ID_RECORDED",
+        "IMAGE_DIGEST_RECORDED",
+        "CONFIGURATION_BACKUP_COMPLETE",
+        "ROLLBACK_REFERENCE_RECORDED",
+        "SOURCE_TO_RUNTIME_DRIFT_CHECK_PASS"
+      ]
+    },
+    {
+      "id": "PUB-02",
+      "name": "Host and application health",
+      "required": true,
+      "checks": [
+        "CARD_DNS_PASS", "CARD_TCP_443_PASS", "CARD_TLS_PASS", "CARD_HTTP_APP_HEALTH_PASS",
+        "KCM1_DNS_PASS", "KCM1_TCP_443_PASS", "KCM1_TLS_PASS", "KCM1_HTTP_APP_HEALTH_PASS",
+        "KCM2_DNS_PASS", "KCM2_TCP_443_PASS", "KCM2_TLS_PASS", "KCM2_HTTP_APP_HEALTH_PASS",
+        "CRM_DNS_PASS", "CRM_TCP_443_PASS", "CRM_TLS_PASS", "CRM_HTTP_APP_HEALTH_PASS",
+        "HOSTNAME_ROUTING_CORRECT_WITH_SHARED_IP_IF_APPLICABLE"
+      ]
+    },
+    {
+      "id": "PUB-03",
+      "name": "Identity, security and sensitive-data boundary",
+      "required": true,
+      "checks": [
+        "ENTRA_IDENTITY_PASS", "RBAC_LEAST_PRIVILEGE_PASS", "PRIVILEGED_MFA_PASS",
+        "PAN_TOKENIZED_OR_ENCRYPTED_IN_APPROVED_VAULT_ONLY", "CVV_NOT_RETAINED",
+        "NO_PAN_CVV_PIN_KEYS_OR_TOKENS_IN_CRM_LOGS_EVENTS_OR_GENERAL_UI", "HSM_KMS_CONTROLS_PASS"
+      ]
+    },
+    {
+      "id": "PUB-04",
+      "name": "Shared cards data contract",
+      "required": true,
+      "checks": [
+        "SINGLE_CANONICAL_CARD_ID", "CRM_REFERENCE_ONLY", "KCM1_NO_SEPARATE_CARD_LEDGER",
+        "KCM2_CANNOT_CREATE_AUTHORITATIVE_BALANCE", "CARD_STATE_CONSISTENT_ACROSS_FOUR_SURFACES",
+        "CORRELATION_ID_PROPAGATION_100_PERCENT", "IDEMPOTENCY_PASS", "DUPLICATE_ECONOMIC_TRANSACTIONS_ZERO"
+      ]
+    },
+    {
+      "id": "PUB-05",
+      "name": "EventBus and audit chain",
+      "required": true,
+      "checks": [
+        "EVENTBUS_PUBLISH_RECEIVE_ACK_PASS", "NO_SILENT_EVENT_FAILURES", "RECEIPT_ID_PRESENT",
+        "AUDIT_ID_PRESENT", "CORRELATION_ID_PRESENT", "ACTOR_ID_PRESENT", "TIMESTAMP_PRESENT"
+      ]
+    }
+  ],
+  "cardProgramActivationChecklist": {
+    "activationScope": "PER_PROGRAM",
+    "defaultUnverifiedProgramState": "PROGRAM_DISABLED",
+    "requiredChecks": [
+      "LEGAL_ISSUER_IDENTIFIED",
+      "REGULATORY_STATUS_VERIFIED",
+      "BIN_IIN_SPONSOR_OR_ASSIGNMENT_VERIFIED",
+      "KORENET_CONTRACTUAL_PROGRAM_ROLE_VERIFIED",
+      "PROGRAM_ID_VERIFIED",
+      "CARD_NETWORK_ATTESTATION_OR_CERTIFICATION_VERIFIED",
+      "ISSUER_PROCESSOR_CONNECTIVITY_PASS",
+      "SETTLEMENT_ACCOUNT_VERIFIED",
+      "FUNDING_SOURCE_VERIFIED",
+      "ROYAL_VAULT_BINDING_VERIFIED_WHERE_USED",
+      "CARDS_VAULT_BINDING_VERIFIED",
+      "AUTHORIZATION_TEST_PASS",
+      "DECLINE_TEST_PASS",
+      "REVERSAL_TEST_PASS",
+      "REFUND_TEST_PASS",
+      "CLEARING_TEST_PASS",
+      "EXTERNAL_SETTLEMENT_RECEIPT_PRESENT",
+      "KORELEDGER_POSTING_VERIFIED",
+      "KCM2_RECONCILIATION_PASS",
+      "UNEXPLAINED_VARIANCE_EQUALS_0_00"
+    ],
+    "activationRule": {
+      "allRequiredChecksPass": "PROGRAM_ACTIVE",
+      "anyRequiredCheckMissingOrFailed": "PROGRAM_DISABLED"
+    }
+  },
+  "vaultAndFundingChecklist": {
+    "purpose": "Funding/liquidity evidence layer; does not substitute for BIN assignment, network certification or bank acceptance.",
+    "requiredChecks": [
+      "FUNDING_SOURCE_ID_PRESENT", "CURRENCY_VERIFIED", "CLEARED_AVAILABLE_BALANCE_VERIFIED",
+      "BALANCE_TIMESTAMP_PRESENT", "SOURCE_OF_FUNDS_EVIDENCE_VERIFIED", "AUTHORITATIVE_LEDGER_OR_BANK_REFERENCE_PRESENT",
+      "ROYAL_VAULT_TO_CARDS_VAULT_ALLOCATION_RECEIPT_PRESENT", "RECONCILE_BEFORE_USE_PASS"
+    ]
+  },
+  "finalPublicationGate": {
+    "softwarePublicationCanProceedWhen": ["PUB-01_PASS", "PUB-02_PASS", "PUB-03_PASS", "PUB-04_PASS", "PUB-05_PASS"],
+    "financialProgramActivationCanProceedWhen": ["SOFTWARE_PUBLICATION_PASS", "PROGRAM_SPECIFIC_ACTIVATION_CHECKLIST_PASS"],
+    "requiredReceiptFields": [
+      "releaseId", "sourceCommit", "buildId", "imageDigest", "deploymentRunId", "receiptId", "auditId", "correlationId", "timestamp", "actor", "verificationOutcome", "rollbackReference"
+    ],
+    "finalStates": ["GO_LIVE_ACTIVE", "GO_LIVE_PLATFORM_ONLY_PROGRAMS_DISABLED", "NO_GO"],
+    "neverInventMissingEvidence": true
+  },
+  "knownProgramExceptions": [
+    {
+      "program": "GBC-AG-CARDS",
+      "state": "PROGRAM_DISABLED_PENDING_EXTERNAL_EVIDENCE",
+      "reason": "Existing certificate records zero booked balances, missing bank acknowledgement, missing funding evidence, unpaired vault, and no evidenced shared BIN agreement."
+    }
+  ],
+  "operatorSignoff": {
+    "authorizedOperator": "",
+    "executionTimestamp": "",
+    "releaseId": "",
+    "receiptId": "",
+    "auditId": "",
+    "correlationId": "",
+    "verificationOutcome": ""
+  }
+}

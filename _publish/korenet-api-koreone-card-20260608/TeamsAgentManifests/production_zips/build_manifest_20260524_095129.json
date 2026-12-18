@@ -1,0 +1,61 @@
+﻿{
+  "buildTimestamp": "20260524_095129",
+  "version": "80.0.0",
+  "manifestVersion": "1.19",
+  "pluginVersion": "v2.2",
+  "daVersion": "v1.6",
+  "agentCount": 1,
+  "successCount": 1,
+  "failureCount": 0,
+  "trainingState": "manifest-complete",
+  "accessPosture": {
+    "graph": {
+      "mode": "Microsoft Graph delegated/application permissions with tenant admin consent",
+      "permissions": [
+        "Chat.ReadWrite",
+        "ChannelMessage.Send",
+        "User.Read",
+        "TeamMember.Read.Group",
+        "ChannelMessage.Read.Group",
+        "ChannelMessage.Send.Group",
+        "TeamsActivity.Send.Group",
+        "OnlineMeeting.ReadWrite.Chat"
+      ]
+    },
+    "entraAgents365": {
+      "mode": "Agents 365 app assignment plus Entra app-role grants; tenant admin consent required",
+      "adminGate": "Global Administrator or Privileged Role Administrator approval is required outside the manifest build"
+    },
+    "github": {
+      "mode": "Repository-scoped GitHub App or fine-grained PAT for Kore-Collective-Pty-Ltd/KoreNet",
+      "scopes": [
+        "contents:read",
+        "metadata:read",
+        "pull_requests:read",
+        "issues:read",
+        "actions:read"
+      ]
+    },
+    "clusterRuntime": {
+      "mode": "AKS workload identity or kubeconfig mapped to audited RBAC bindings",
+      "adminGate": "cluster-admin/superadministrator access is declared as a tenant-approved operational break-glass gate, not self-elevated by agents"
+    },
+    "eventHub": {
+      "mode": "EventHub consumer callback plus Azure Service Bus EventBus publisher/subscriber topics",
+      "callback": "https://api.korenet.cloud/api/v1/callbacks/events"
+    }
+  },
+  "agents": [
+    {
+      "Folder": "sovereign-cloud",
+      "ShortName": "Sovereign Cloud",
+      "BotId": "b1a2c3d4-e5f6-4789-a012-3456789abcde",
+      "ZipName": "sovereign-cloud-copilot-manifest-v80.0.0.zip",
+      "ZipPath": "C:\\Code\\KoreNetFinal\\KoreNet\\MSTeamsNotification.Module\\TeamsAgentManifests\\production_zips\\sovereign-cloud-copilot-manifest-v80.0.0.zip",
+      "Success": true,
+      "Warnings": "",
+      "ErrorTopics": "korenet-infrastructure-errors, korenet-vault-errors, korenet-settlement-errors",
+      "DomainTopics": "agent-fleet-events, code.architecture.reviewed"
+    }
+  ]
+}

@@ -1,0 +1,29 @@
+{
+  "success": true,
+  "documentType": "TRANSFER_SLIP",
+  "documentId": "SLIP-053B1765",
+  "bankSide": "sender",
+  "uetr": "b2d4df80-5dbf-4f9d-a51d-16dd004c25b0",
+  "koreId": "EPR-EPR-RB-20260607211128-BCB3D24B-EMP-759150",
+  "senderAccount": "62792142095",
+  "senderAccountNumber": "62792142095",
+  "beneficiaryAccount": "63209341336",
+  "beneficiaryAccountNumber": "63209341336",
+  "issuedBy": "Kore Collective (Pty) Ltd",
+  "bankStamp": "Kore Collective - AUTHORIZED PAYROLL",
+  "bankConnector": "FNB-SA-ZA",
+  "amount": "825725.00",
+  "currency": "ZAR",
+  "beneficiaryName": "Adv R Thulare",
+  "transactionRef": "EFT-EMP-759150-202606",
+  "status": "PAYMENT CONFIRMED AND APPLIED",
+  "issuedAt": "2026-06-18T17:19:01Z",
+  "sovereignMode": true,
+  "sovereignSeal": {
+    "sealId": "SEAL-SLIP-053B1765",
+    "authority": "KoreNet Sovereign Authority",
+    "status": "STAMPED_AND_SEALED",
+    "sealHash": "2a2a420e37c6ea83cd9ae7e49b282e26026d80225bdee0d0f2aa8371f0f471d1",
+    "lickVersion": "V6"
+  }
+}

@@ -1,0 +1,36 @@
+{
+  "status": "ATTESTED",
+  "policyVersion": "1.0.0",
+  "runbookId": "RB-CUSTOMER-VISIBLE-FULL-STACK-GO-LIVE-V1",
+  "sovereignProfile": "omega777 omega ultra godmode eternal life genesis supreme satoshi apex sovereign quantum global audit",
+  "phase": "phase0-fcmo",
+  "correlationId": "SOV-CUSTOMER-VISIBLE-GO-LIVE-V1",
+  "timestamp": "2026-06-17T19:50:25Z",
+  "executeMode": false,
+  "loadedFromKeyVault": true,
+  "loadedVarCount": 0,
+  "envStatus": {
+    "vault": "koreconfigsa",
+    "requiredCount": 24,
+    "presentCount": 17,
+    "missing": [
+      "ARMING_BEARER_TOKEN",
+      "KOREBTC_BITCOIND_RPC_PASSWORD",
+      "KOREBTC_BITCOIND_RPC_USER",
+      "KOREBTC_FEDERATION_PUBKEYS",
+      "KORECHAIN_DEPLOYER_KEY",
+      "KORECHAIN_SIGNER_KEY",
+      "LICK_HMAC_KEY"
+    ],
+    "ready": false,
+    "portForwards": [
+      "kubectl port-forward svc/arming-control-plane 18080:8080 -n korenetprod",
+      "kubectl port-forward pod/korechain-besu-0 18545:8545 -n korenetprod",
+      "kubectl port-forward svc/korebtc-node 38332:38332 -n korebtc"
+    ]
+  },
+  "loadError": "az CLI not found. Install Azure CLI, run 'az login', or dot-source Scripts/load_fcmo_env.ps1",
+  "mode": "dry_run_attestation",
+  "lickSignatureHex": "23edaa564f3d2d39a80f1ecb3bf72b0760bdf95b6f5d317a90cd622715d9e821",
+  "evidencePackPath": "C:\\Code\\KoreNetFinal\\KoreNet\\evidence\\customer-visible-go-live\\fcmo-orchestration-v1-58b8203688eb.json"
+}

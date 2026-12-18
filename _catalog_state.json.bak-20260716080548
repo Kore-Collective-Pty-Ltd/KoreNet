@@ -1,0 +1,346 @@
+[
+  {
+    "id": "667aedb7-b233-411b-9830-33f8b36ec0e6",
+    "name": "Hydration Agent",
+    "ext": "a7e588d4-93ad-4268-8c69-deb7d8df8ce5",
+    "maxPub": "107.7.7",
+    "has777": true,
+    "allVers": "107.7.7"
+  },
+  {
+    "id": "7390ecfb-7592-4585-89b7-ff51fa52c1cf",
+    "name": "Benjii Prime",
+    "ext": "0f9e7c3a-5b1d-4e28-9a6f-2c8d4b7e1a35",
+    "maxPub": "107.7.7",
+    "has777": true,
+    "allVers": "107.7.7"
+  },
+  {
+    "id": "e7364416-cba2-4c3b-87eb-8e4c521c1d43",
+    "name": "Settlement Reconciliation Agen",
+    "ext": "af10987e-78cf-4094-a98e-f7d05aa85bf5",
+    "maxPub": "107.7.7",
+    "has777": true,
+    "allVers": "107.7.7"
+  },
+  {
+    "id": "f6238e92-8310-46d4-8e8b-1d6d7ea4d1ec",
+    "name": "Corridor Agent",
+    "ext": "dd0f2b56-ac6f-4de5-9980-ff3be2ffbb1e",
+    "maxPub": "107.7.7",
+    "has777": true,
+    "allVers": "107.7.7"
+  },
+  {
+    "id": "9e20c496-236e-4a9e-92e3-0119281ba5a7",
+    "name": "Tokoloshe",
+    "ext": "9b804ef8-2310-428c-b105-bd9e58205019",
+    "maxPub": "107.7.7",
+    "has777": true,
+    "allVers": "107.7.7"
+  },
+  {
+    "id": "673f7c78-3789-45bd-9437-5bc5416fc318",
+    "name": "Bryan Fury",
+    "ext": "4d21fe5a-6067-4915-b4f3-e51970bb85a5",
+    "maxPub": "107.7.7",
+    "has777": true,
+    "allVers": "107.7.7"
+  },
+  {
+    "id": "940c0f88-fc49-4ea8-9696-05213f4241fa",
+    "name": "Satellite Continuity Mesh",
+    "ext": "ed9e6eda-e675-4a43-aedb-88c094d2c25b",
+    "maxPub": "107.7.7",
+    "has777": true,
+    "allVers": "107.7.7"
+  },
+  {
+    "id": "96949798-ab7a-44cc-bef9-9bd34c29f1ea",
+    "name": "The Commander",
+    "ext": "86d9c3a6-504a-4d79-8bbb-ddbaf379df07",
+    "maxPub": "107.7.7",
+    "has777": true,
+    "allVers": "107.7.7"
+  },
+  {
+    "id": "09fadcdf-0f84-4308-82d1-7cc295168efe",
+    "name": "Captain Balto",
+    "ext": "03901b0d-dd4e-46d5-bacd-8d825323f448",
+    "maxPub": "107.7.7",
+    "has777": true,
+    "allVers": "107.7.7"
+  },
+  {
+    "id": "562f189e-7804-4cc4-9b55-863b2e5dc348",
+    "name": "Topology Agent",
+    "ext": "7ed257a1-7f6d-4c1d-a0c4-860a188c6331",
+    "maxPub": "107.7.7",
+    "has777": true,
+    "allVers": "107.7.7"
+  },
+  {
+    "id": "7f6d954e-0c1a-495c-9992-cc0c3ceca4d9",
+    "name": "Captain Benton",
+    "ext": "7fe6e5bd-446a-489b-ad75-c446ddbdba99",
+    "maxPub": "107.7.7",
+    "has777": true,
+    "allVers": "107.7.7"
+  },
+  {
+    "id": "328e5cfb-1ce1-4d68-a8fa-7c28eb6b8d52",
+    "name": "KORE-OPS-01",
+    "ext": "d7ca2d9d-134c-4c6a-813d-9f0678caeb97",
+    "maxPub": "107.7.7",
+    "has777": true,
+    "allVers": "107.7.7"
+  },
+  {
+    "id": "a058afb0-287f-45ba-8f85-82e4b841d54b",
+    "name": "KoreNet Prime",
+    "ext": "6479bf13-bfc5-4524-ac92-229400f56156",
+    "maxPub": "107.7.7",
+    "has777": true,
+    "allVers": "107.7.7"
+  },
+  {
+    "id": "8daed488-9ae1-4ec3-8338-412fc78d2150",
+    "name": "Liquidity Oracle Agent",
+    "ext": "6072b632-58b7-4a49-8db1-ea1bbb3fbc89",
+    "maxPub": "107.7.7",
+    "has777": true,
+    "allVers": "107.7.7"
+  },
+  {
+    "id": "a4ec9eef-a5a7-47ac-98a3-94bf13da2c0f",
+    "name": "Orchestrator",
+    "ext": "da6cb234-2328-4d83-9a63-c2ac82417cb3",
+    "maxPub": "107.7.7",
+    "has777": true,
+    "allVers": "107.7.7"
+  },
+  {
+    "id": "43bec7cb-bf68-4ac4-a67b-df402ee63521",
+    "name": "Chain Index Agent",
+    "ext": "704753f4-7b1c-42ab-a8e3-0b3740d2b3ed",
+    "maxPub": "107.7.7",
+    "has777": true,
+    "allVers": "107.7.7"
+  },
+  {
+    "id": "75e230b3-18b7-4564-8cfc-7bee9e1cdf8d",
+    "name": "Liquidity Agent",
+    "ext": "9f3699f2-262e-4e90-a088-b36a4b5d6ef5",
+    "maxPub": "107.7.7",
+    "has777": true,
+    "allVers": "107.7.7"
+  },
+  {
+    "id": "187eee7e-f2b4-4eed-a76b-c983e1580dbc",
+    "name": "Emperor Satoshi",
+    "ext": "5b8ec159-1e06-438a-92e2-66209e22f83e",
+    "maxPub": "107.7.7",
+    "has777": true,
+    "allVers": "107.7.7"
+  },
+  {
+    "id": "7a4835cd-fee4-4a39-a864-6e0c21e09b4e",
+    "name": "LiVinci Codex",
+    "ext": "6d201236-5ab5-4ac1-b36c-8f902fbdfe3d",
+    "maxPub": "107.7.7",
+    "has777": true,
+    "allVers": "107.7.7"
+  },
+  {
+    "id": "c1d98369-a6c9-4564-8def-b8d2eb2e7261",
+    "name": "HardKore Team",
+    "ext": "84e5a88f-f0a9-418a-91a9-0a989221f761",
+    "maxPub": "107.7.7",
+    "has777": true,
+    "allVers": "107.7.7"
+  },
+  {
+    "id": "f4484149-caa6-450b-82b4-7c0e5a5fdbb5",
+    "name": "Krypto",
+    "ext": "dc26128c-8652-449b-8ae0-c8a96da59f10",
+    "maxPub": "107.7.7",
+    "has777": true,
+    "allVers": "107.7.7"
+  },
+  {
+    "id": "f2ffea7a-ace8-41b3-a319-942e16688262",
+    "name": "The Tart",
+    "ext": "d8abfd49-8e59-4786-9dc5-326e63a60a85",
+    "maxPub": "107.7.7",
+    "has777": true,
+    "allVers": "107.7.7"
+  },
+  {
+    "id": "04c77866-dd68-4746-9100-e70f891ff0a3",
+    "name": "The Jurist",
+    "ext": "9dc2eeb9-66ab-401b-85ec-69fb84ffb6f8",
+    "maxPub": "107.7.7",
+    "has777": true,
+    "allVers": "107.7.7"
+  },
+  {
+    "id": "56c30ef7-e3c0-40b4-8d3c-03207ed700ac",
+    "name": "Sovereign Cloud",
+    "ext": "f57bb68d-3c80-47d4-8bf8-67f41acdb7fa",
+    "maxPub": "107.7.7",
+    "has777": true,
+    "allVers": "107.7.7"
+  },
+  {
+    "id": "a4248a23-3aad-4eae-99e7-cc2e32996cbd",
+    "name": "Lex",
+    "ext": "9f15c904-0b62-4a46-94c6-02f7bf7b84a0",
+    "maxPub": "107.7.7",
+    "has777": true,
+    "allVers": "107.7.7"
+  },
+  {
+    "id": "2be3aeb8-0044-4358-a872-0ef8560acd97",
+    "name": "Compliance Director",
+    "ext": "09f910fc-1190-45da-854f-573fd9894c8d",
+    "maxPub": "107.7.7",
+    "has777": true,
+    "allVers": "107.7.7"
+  },
+  {
+    "id": "75036a40-617b-437f-af5a-e62eb55f044d",
+    "name": "King Kong",
+    "ext": "2d8aff90-9a6d-4392-96d9-64a1a1a90f5e",
+    "maxPub": "107.7.7",
+    "has777": true,
+    "allVers": "107.7.7"
+  },
+  {
+    "id": "689fe547-a8dd-4c7c-ad61-791c7c3e039a",
+    "name": "Hummingbird",
+    "ext": "4f057869-1c5c-4186-b116-658c6576bf17",
+    "maxPub": "107.7.7",
+    "has777": true,
+    "allVers": "107.7.7"
+  },
+  {
+    "id": "b8dd0a62-aae1-4046-8131-e73bb4c0cdb4",
+    "name": "Bunny",
+    "ext": "7432b262-e0b0-4e5e-9116-f932e20dbb62",
+    "maxPub": "107.7.7",
+    "has777": true,
+    "allVers": "107.7.7"
+  },
+  {
+    "id": "407fdbd5-0303-4b4e-a37e-d5b5c853a3a9",
+    "name": "KoreNet Teams Integration",
+    "ext": "ec240c51-f030-4c33-8691-55d7a9dffb0b",
+    "maxPub": "77.7.7",
+    "has777": false,
+    "allVers": "77.7.7"
+  },
+  {
+    "id": "34ef9ee9-ceee-4c89-b872-f833398b6388",
+    "name": "MASS",
+    "ext": "90719879-0221-4dfa-a94e-77c815b60b17",
+    "maxPub": "107.7.7",
+    "has777": true,
+    "allVers": "107.7.7"
+  },
+  {
+    "id": "797878fe-dd64-4eb0-974b-209a2e16cde7",
+    "name": "Treasury Operations",
+    "ext": "2873d0d6-d8d5-4ef6-8ed7-5fadf627659d",
+    "maxPub": "107.7.7",
+    "has777": true,
+    "allVers": "107.7.7"
+  },
+  {
+    "id": "6a04a84b-4e9d-4190-a01d-a68dc1b7a37f",
+    "name": "Hachiko",
+    "ext": "d1a90a20-592f-4c7b-887c-48c8b7cc8ebc",
+    "maxPub": "107.7.7",
+    "has777": true,
+    "allVers": "107.7.7"
+  },
+  {
+    "id": "2e8d77b8-6d62-4da0-bfe0-5aefa9f7cf8c",
+    "name": "Anna",
+    "ext": "5b263293-e22b-42ae-8fa0-64e29c765b1c",
+    "maxPub": "107.7.7",
+    "has777": true,
+    "allVers": "107.7.7"
+  },
+  {
+    "id": "efb272ac-b1a5-47f6-8f08-44945182237c",
+    "name": "KoreOps Comms",
+    "ext": "806affba-91cf-427b-b5bd-2442e24b4961",
+    "maxPub": "1.0.0",
+    "has777": false,
+    "allVers": "1.0.0"
+  },
+  {
+    "id": "3367a10c-1e45-4c6e-b2fd-fc7a64ee6eb0",
+    "name": "Sniff Sniff",
+    "ext": "f974d3d5-87d9-451f-aba8-a8f32d641619",
+    "maxPub": "107.7.7",
+    "has777": true,
+    "allVers": "107.7.7"
+  },
+  {
+    "id": "f3d13923-f2a8-450d-911a-04e92cc49f00",
+    "name": "Inspector Gadget",
+    "ext": "cef5ab42-f3da-429e-b6d4-593c69a9946b",
+    "maxPub": "107.7.7",
+    "has777": true,
+    "allVers": "107.7.7"
+  },
+  {
+    "id": "56f9b0e0-9861-4579-b4dc-5f90cb5bcf13",
+    "name": "KoreNet Fleet Intel",
+    "ext": "22db0c7d-6204-4c83-b06f-c972cc12dbf2",
+    "maxPub": "107.7.7",
+    "has777": true,
+    "allVers": "107.7.7"
+  },
+  {
+    "id": "db365422-e770-4bed-92a3-305919d0feab",
+    "name": "The Oracle",
+    "ext": "7bbd0e8d-0e7f-41e1-9cfa-641900ff8309",
+    "maxPub": "107.7.7",
+    "has777": true,
+    "allVers": "107.7.7"
+  },
+  {
+    "id": "623d551c-4396-440d-b840-6b5f85086ea7",
+    "name": "KoreMesh",
+    "ext": "bc9df930-089b-42ac-8eff-587c4005fcc9",
+    "maxPub": "107.7.7",
+    "has777": true,
+    "allVers": "107.7.7"
+  },
+  {
+    "id": "c552d27e-403b-46bb-9352-374e45ddc596",
+    "name": "Livinci",
+    "ext": "fde76c51-a003-4ab3-8396-f5b6f2a78c68",
+    "maxPub": "107.7.7",
+    "has777": true,
+    "allVers": "107.7.7"
+  },
+  {
+    "id": "454f69ef-b396-48f4-b450-2dafc3d361d8",
+    "name": "KoreNet Resilience",
+    "ext": "d206ac20-ef6f-4245-b4ec-50c25aa1e7cd",
+    "maxPub": "107.7.7",
+    "has777": true,
+    "allVers": "107.7.7"
+  },
+  {
+    "id": "dbbb22be-dbc2-4e54-9ffc-4e2e27e326ea",
+    "name": "Sentinel",
+    "ext": "84e75303-7f8d-4f02-8f2d-09617fb86ac5",
+    "maxPub": "107.7.7",
+    "has777": true,
+    "allVers": "107.7.7"
+  }
+]

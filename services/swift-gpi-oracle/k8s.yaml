@@ -1,0 +1,64 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: korenet-swift-gpi
+  namespace: korenet
+  labels:
+    app: korenet-swift-gpi
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: korenet-swift-gpi
+  template:
+    metadata:
+      labels:
+        app: korenet-swift-gpi
+    spec:
+      containers:
+      - name: swift-gpi-oracle
+        image: korenetsacr.azurecr.io/swift-gpi-oracle:1.0.0
+        imagePullPolicy: Always
+        ports:
+        - containerPort: 8080
+        env:
+        - name: KORENET_SQL_CONNECTION_STRING
+          valueFrom:
+            secretKeyRef:
+              name: korenet-secrets
+              key: KORENET_SQL_CONNECTION_STRING
+              optional: true
+        readinessProbe:
+          httpGet:
+            path: /readyz
+            port: 8080
+          initialDelaySeconds: 5
+          periodSeconds: 15
+        livenessProbe:
+          httpGet:
+            path: /health
+            port: 8080
+          initialDelaySeconds: 15
+          periodSeconds: 30
+        resources:
+          requests:
+            cpu: 50m
+            memory: 128Mi
+          limits:
+            cpu: 250m
+            memory: 256Mi
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: korenet-swift-gpi
+  namespace: korenet
+  labels:
+    app: korenet-swift-gpi
+spec:
+  selector:
+    app: korenet-swift-gpi
+  ports:
+  - name: http
+    port: 8080
+    targetPort: 8080

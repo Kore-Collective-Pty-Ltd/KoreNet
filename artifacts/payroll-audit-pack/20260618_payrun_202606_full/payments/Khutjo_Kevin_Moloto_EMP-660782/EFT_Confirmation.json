@@ -1,0 +1,30 @@
+{
+  "success": true,
+  "documentType": "RTGS_SAMOS_CONFIRMATION",
+  "documentId": "EFT-AE3B2B55",
+  "bankSide": "sender",
+  "uetr": "e98cbd1f-d2f5-4b71-899f-8913cee3405c",
+  "koreId": "EPR-EPR-RB-20260607211128-BCB3D24B-EMP-660782",
+  "senderAccount": "62792142095",
+  "senderAccountNumber": "62792142095",
+  "beneficiaryAccount": "63209227304",
+  "beneficiaryAccountNumber": "63209227304",
+  "issuedBy": "Kore Collective (Pty) Ltd",
+  "bankStamp": "Kore Collective - AUTHORIZED PAYROLL",
+  "bankConnector": "FNB-SA-ZA",
+  "amount": "829900.00",
+  "currency": "ZAR",
+  "beneficiaryName": "Khutjo Kevin Moloto",
+  "transactionRef": "EFT-EMP-660782-202606",
+  "status": "PAYMENT CONFIRMED AND APPLIED",
+  "issuedAt": "2026-06-18T17:18:37Z",
+  "sovereignMode": true,
+  "sovereignSeal": {
+    "sealId": "SEAL-EFT-AE3B2B55",
+    "authority": "KoreNet Sovereign Authority",
+    "status": "STAMPED_AND_SEALED",
+    "sealHash": "b920751f7251274ea7de94bc8134a7247d95d32ffcc6d3e01a5ea5439fdcae49",
+    "lickVersion": "V6"
+  },
+  "messageType": "RTGS_SAMOS"
+}

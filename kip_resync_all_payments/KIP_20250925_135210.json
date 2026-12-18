@@ -1,0 +1,61 @@
+{
+  "metadata": {
+    "report_id": "KIP_20250925_135210",
+    "timestamp": "2025-09-25T13:52:10.657688Z",
+    "compliance_status": "Approved"
+  },
+  "transaction_core": {
+    "pid": "CAPITEC-20K-ZAR-INITIAL",
+    "uetr": "0ffd4457-74bb-4750-9bfa-e08aac033f57",
+    "trn": "TRN20250925155210",
+    "amount": "ZAR 20,000.00",
+    "beneficiary": "BW Maiden",
+    "beneficiary_account": "1560706447",
+    "risk_classification": "domestic"
+  },
+  "messaging": {
+    "mt103": ":20:TRN20250925155210\n:23B:CRED\n:32A:260625ZAR20000.00\n:50K:KoreNet Enterprise\n:52A:KORENETZ\n:57A:CABLZAJJ\n:59:/1560706447\nBW Maiden\n:70:/KORE/KORE-CAPITEC-20K-ZAR-INITIAL\n/UETR/0ffd4457-74bb-4750-9bfa-e08aac033f57\n/PID/CAPITEC-20K-ZAR-INITIAL\n:71A:OUR\n:72:/ACK/REQUEST ACKNOWLEDGMENT\n:121:0ffd4457-74bb-4750-9bfa-e08aac033f57\n:86:/KORE/TRN20250925155210/VAL/260625/CHGS/OUR/RMT//KORE/KORE-CAPITEC-20K-ZAR-INITIAL\n",
+    "pacs008": ""
+  },
+  "vault_evidence": {
+    "certificate_hash": "CC-20250925-BD13CF",
+    "settlement_tx_id": "KESF-20250925-8F89A460"
+  },
+  "compliance": {
+    "certificate": "CC-20250925-BD13CF",
+    "status": "PASSED"
+  },
+  "ledgers": {
+    "sender_gl": "debit applied",
+    "receiver_gl": "credit applied"
+  },
+  "traces": {
+    "status": "disabled",
+    "reason": "SENTINEL_BEARER not set",
+    "uetr": "0ffd4457-74bb-4750-9bfa-e08aac033f57",
+    "levels": [
+      "hummingbird:3",
+      "sniffsniff:3",
+      "ledger:4"
+    ],
+    "tags": [
+      "swift",
+      "zar"
+    ],
+    "generated_at": "2025-09-25T13:52:10.657453Z"
+  },
+  "confirmations": {
+    "wire_confirmation": "generated",
+    "remittance_id": "KORE-CAPITEC-20K-ZAR-INITIAL"
+  },
+  "assurance": {
+    "release_id": "REL-20250925135210",
+    "verification_hash": ""
+  },
+  "signatures": [
+    "BW Maiden",
+    "Governor",
+    "Kore Society Sovereign DAO Cooperative",
+    "General Benjii"
+  ]
+}

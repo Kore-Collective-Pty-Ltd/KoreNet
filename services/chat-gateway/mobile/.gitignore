@@ -1,0 +1,17 @@
+# Capacitor-generated native project (regenerated via `npm run add:android`).
+android/
+ios/
+
+# Node
+node_modules/
+
+# Android signing material — NEVER commit.
+signing/
+*.keystore
+*.jks
+keystore.properties
+
+# Build outputs
+www/assets/
+*.apk
+*.aab

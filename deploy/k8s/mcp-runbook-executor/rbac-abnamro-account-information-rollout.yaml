@@ -1,0 +1,57 @@
+# RBAC for RB-ABNAMRO-ACCOUNT-INFORMATION-ROLLOUT-001.
+# Scoped to exactly the five resources named in the runbook's allowedMutation
+# block; the existing abnamro-route-repair-executor Role covers ingresses only,
+# so baseline capture fails on the credential-page ConfigMap and Service.
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: abnamro-account-information-rollout-executor
+  namespace: korenet
+  labels:
+    app.kubernetes.io/name: mcp-runbook-executor
+    app.kubernetes.io/part-of: korenet-mcp
+rules:
+  - apiGroups: ["apps"]
+    resources: ["deployments"]
+    resourceNames:
+      - "korenet-api-abnamro"
+      - "abnamro-iso20022-credentials-page"
+    verbs: ["get", "update", "patch"]
+  # `kubectl rollout status` watches the deployment collection with a field
+  # selector, and RBAC resourceNames do not apply to list/watch. Read-only.
+  - apiGroups: ["apps"]
+    resources: ["deployments"]
+    verbs: ["list", "watch"]
+  - apiGroups: [""]
+    resources: ["configmaps"]
+    resourceNames: ["abnamro-iso20022-credentials-page"]
+    verbs: ["get", "update", "patch"]
+  - apiGroups: [""]
+    resources: ["services"]
+    resourceNames: ["abnamro-iso20022-credentials-page"]
+    verbs: ["get", "update", "patch"]
+  - apiGroups: ["networking.k8s.io"]
+    resources: ["ingresses"]
+    resourceNames: ["abnamro-tenant"]
+    verbs: ["get", "update", "patch"]
+  # Rollout health verification reads the credential-page pods only.
+  - apiGroups: [""]
+    resources: ["pods"]
+    verbs: ["list"]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: abnamro-account-information-rollout-executor
+  namespace: korenet
+  labels:
+    app.kubernetes.io/name: mcp-runbook-executor
+    app.kubernetes.io/part-of: korenet-mcp
+subjects:
+  - kind: ServiceAccount
+    name: mcp-runbook-executor-sa
+    namespace: korenet-copilot
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: Role
+  name: abnamro-account-information-rollout-executor

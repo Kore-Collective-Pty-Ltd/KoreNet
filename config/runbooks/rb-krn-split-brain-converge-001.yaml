@@ -1,0 +1,411 @@
+# Selected image-only convergence; historical candidate observations below are
+# not current deployment evidence and are never automatically selected.
+
+runbookId: RB-KRN-SPLIT-BRAIN-CONVERGE-001
+version: "1.1.0"
+status: ACTIVE
+registrationOnly: false
+disabledForExecution: false
+movesMoney: false
+deploys: true            # redeploy of gated services -> Tier-2 gated
+mode: FAIL_CLOSED
+generatedUtc: 2026-07-27T07:25:27Z
+implementation:
+  executionPath: python-script
+  scriptPath: Scripts/rb_split_brain_converge_001.py
+contract:
+  dryRunByDefault: false
+  amendedBy: owner-directive-2026-11-22
+  executablePosture: live-production
+  selectedTargetsOnly: true
+  maximumTargetsPerInvocation: 10
+  financialExecution: false
+  registryMutation: false
+  rbacMutation: false
+  imageOnly: true
+  snapshotBound: true
+  readinessProbeRequired: true
+requiredParameters: [targets, sourceCommit, executionIntentObject]
+optionalParameters: [execute]
+
+gate:
+  requires:
+    - human_chosen_good_digest_per_repo   # agent must NOT guess
+    - runbook_registered_and_enabled
+    - rs256_signed_approval_envelope
+    - pnr_preflight_armed_and_killswitch_clear
+    - exact_phrase: "CONFIRM RUNBOOK EXECUTION: RB-KRN-SPLIT-BRAIN-CONVERGE-001"
+  note: >-
+    Each selected target requires namespace, deployment, container, image,
+    recoveryImage, expectedSnapshot, imageEvidenceSha256 and recoveryEvidenceSha256.
+    Images must be immutable digests from that target's exact allowlisted repository.
+    Review hashes identify operator-reviewed evidence; they are not proof of image
+    safety. No tags are written. Deployment UID, complete spec and owned pod snapshot
+    must match the signed parameters. Inactive deployments are rejected.
+
+targets:   # 43 gated split-brain repos (candidate digests only; pick one)
+  - repo: acquisition-bond
+    category: STUB_SHARED
+    deploys: ["default/acquisition-bond(1)", "korenetprod/acquisition-bond(1)"]
+    declaredTags: ["7.7.7", "77.7.7"]
+    candidateDigests:   # tag(s)@pods:shortDigest — operator selects goodDigest
+      - "7.7.7@12p:3a2ca32dbc6b"
+      - "7.7.7@10p:e840f777a7d9"
+      - "77.7.7@9p:f2ff7e672547"
+    goodDigest: PENDING_OPERATOR_INPUT
+  - repo: atomic-settlement
+    category: STUB_SHARED
+    deploys: ["default/atomic-settlement(1)"]
+    declaredTags: ["corr-warn-20260714"]
+    candidateDigests:   # tag(s)@pods:shortDigest — operator selects goodDigest
+      - "7.7.7@2p:3a2ca32dbc6b"
+      - "corr-warn-20260714@1p:b9fd48a6909a"
+    goodDigest: PENDING_OPERATOR_INPUT
+  - repo: atomic-settlement-service
+    category: MULTI_VERSION
+    deploys: ["default/korenet-atomic-settlement-service(1)", "korenet/korenet-akskoreneet-atomic-settlement-service(1)"]
+    declaredTags: ["20260429-live1", "7.7.7"]
+    candidateDigests:   # tag(s)@pods:shortDigest — operator selects goodDigest
+      - "7.7.7@1p:b08b9830e2dc"
+      - "20260429-live1@1p:79f56d52052f"
+    goodDigest: PENDING_OPERATOR_INPUT
+  - repo: atomic-swap
+    category: STUB_SHARED
+    deploys: ["default/atomicswap(2)", "korenet/korenet-akskoreneet-atomic-settlement(1)"]
+    declaredTags: ["77.7.38", "77.7.7"]
+    candidateDigests:   # tag(s)@pods:shortDigest — operator selects goodDigest
+      - "7.7.7,77.7.7@7p:e840f777a7d9"
+      - "77.7.38@2p:16b7dab10031"
+      - "7.7.7@1p:3a2ca32dbc6b"
+    goodDigest: PENDING_OPERATOR_INPUT
+  - repo: balkc-ledger
+    category: STUB_SHARED
+    deploys: ["korenet/balkc-ledger(1)", "korenet/korenet-akskoreneet-balkc-ledger(1)", "korenetprod/korenet-balkc-ledger(0)"]
+    declaredTags: ["7.7.7", "77.7.7"]
+    candidateDigests:   # tag(s)@pods:shortDigest — operator selects goodDigest
+      - "7.7.7@6p:3a2ca32dbc6b"
+      - "7.7.7,77.7.7@6p:f2ff7e672547"
+    goodDigest: PENDING_OPERATOR_INPUT
+  - repo: bank-onboarding
+    category: STUB_SHARED
+    deploys: ["default/bank-onboarding(10)", "korenet/bank-onboarding(2)", "korenetprod/bank-onboarding(0)"]
+    declaredTags: ["7.7.7", "77.7.7"]
+    candidateDigests:   # tag(s)@pods:shortDigest — operator selects goodDigest
+      - "7.7.7@9p:3a2ca32dbc6b"
+      - "77.7.7@1p:f2ff7e672547"
+    goodDigest: PENDING_OPERATOR_INPUT
+  - repo: banking
+    category: STUB_SHARED
+    deploys: ["korenetprod/korenet-banking(0)"]
+    declaredTags: ["7.7.7"]
+    candidateDigests:   # tag(s)@pods:shortDigest — operator selects goodDigest
+      - "7.7.7@2p:3a2ca32dbc6b"
+      - "77.7.7@1p:e840f777a7d9"
+    goodDigest: PENDING_OPERATOR_INPUT
+  - repo: banking-module
+    category: MULTI_VERSION
+    deploys: ["default/banking-module(2)", "korenet/banking-module(2)"]
+    declaredTags: ["20260703-sovereign-tier", "7.7.7"]
+    candidateDigests:   # tag(s)@pods:shortDigest — operator selects goodDigest
+      - "20260703-sovereign-tier@2p:519401a92cba"
+      - "7.7.7@2p:c29e9edea8ac"
+    goodDigest: PENDING_OPERATOR_INPUT
+  - repo: banking-portal
+    category: MULTI_VERSION
+    deploys: ["default/banking(10)", "default/banking-portal(1)", "korenet/korenet-akskoreneet-banking(10)"]
+    declaredTags: ["20260524-bff-full", "apex-20260717-2", "deploy-20260608-final"]
+    candidateDigests:   # tag(s)@pods:shortDigest — operator selects goodDigest
+      - "deploy-20260608-final@10p:818ffb836582"
+      - "20260524-bff-full@10p:3b40a5ef02e0"
+      - "apex-20260717-2@1p:3887a73919a0"
+    goodDigest: PENDING_OPERATOR_INPUT
+  - repo: block07-module
+    category: STALE_POD
+    deploys: ["korenet-life/block07-module(2)"]
+    declaredTags: ["77.7.38"]
+    candidateDigests:   # tag(s)@pods:shortDigest — operator selects goodDigest
+      - "77.7.38@1p:0b75e7e63220"
+      - "77.7.38@1p:45e372ec4b64"
+    goodDigest: PENDING_OPERATOR_INPUT
+  - repo: blockchain-monitor
+    category: MULTI_VERSION
+    deploys: ["default/blockchain-monitor-grpc(1)", "korenetprod/blockchain-monitor(1)"]
+    declaredTags: ["7.7.7"]
+    candidateDigests:   # tag(s)@pods:shortDigest — operator selects goodDigest
+      - "7.7.7@2p:2d4716dd2c0e"
+      - "7.7.7@1p:e840f777a7d9"
+    goodDigest: PENDING_OPERATOR_INPUT
+  - repo: blockchainmonitor
+    category: MULTI_VERSION
+    deploys: ["default/blockchainmonitor(1)", "korenet/blockchainmonitor(1)", "korenet/korenet-akskoreneet-blockchainmonitor(1)", "korenetprod/korenet-blockchainmonitor(1)"]
+    declaredTags: ["7.7.7", "77.7.7", "pg-persist-20260621"]
+    candidateDigests:   # tag(s)@pods:shortDigest — operator selects goodDigest
+      - "pg-persist-20260621@1p:493bde0099ac"
+      - "7.7.7@1p:3435e904e841"
+      - "77.7.7@1p:f2ff7e672547"
+    goodDigest: PENDING_OPERATOR_INPUT
+  - repo: carbon-credits
+    category: STUB_SHARED
+    deploys: ["korenet/carbon-credits(1)", "korenet/korenet-akskoreneet-carbon-credits(1)", "korenetprod/korenet-carbon-credits(0)"]
+    declaredTags: ["7.7.7", "77.7.7"]
+    candidateDigests:   # tag(s)@pods:shortDigest — operator selects goodDigest
+      - "7.7.7@1p:3a2ca32dbc6b"
+      - "77.7.7@1p:e840f777a7d9"
+    goodDigest: PENDING_OPERATOR_INPUT
+  - repo: cardprocessor
+    category: MULTI_VERSION
+    deploys: ["default/cardprocessor(3)", "korenetprod/korenet-cardprocessor(0)"]
+    declaredTags: ["7.7.7", "bodyfix-20260622"]
+    candidateDigests:   # tag(s)@pods:shortDigest — operator selects goodDigest
+      - "bodyfix-20260622@3p:a987867ac01f"
+      - "77.7.7@2p:f2ff7e672547"
+    goodDigest: PENDING_OPERATOR_INPUT
+  - repo: cardtokenvault
+    category: STUB_SHARED
+    deploys: ["default/cardtokenvault(1)", "korenetprod/korenet-cardtokenvault(0)"]
+    declaredTags: ["7.7.7", "77.7.38"]
+    candidateDigests:   # tag(s)@pods:shortDigest — operator selects goodDigest
+      - "77.7.7@3p:f2ff7e672547"
+      - "77.7.38@1p:b2deb3488914"
+    goodDigest: PENDING_OPERATOR_INPUT
+  - repo: celestial-quantum-orchestrator
+    category: STUB_SHARED
+    deploys: ["korenetprod/cqo(2)"]
+    declaredTags: ["7.7.7"]
+    candidateDigests:   # tag(s)@pods:shortDigest — operator selects goodDigest
+      - "7.7.7@3p:6d33fd3c074b"
+      - "77.7.7@1p:e840f777a7d9"
+    goodDigest: PENDING_OPERATOR_INPUT
+  - repo: escrow
+    category: MULTI_VERSION
+    deploys: ["default/escrow(1)", "default/korenet-escrow(1)", "korenet/escrow(1)", "korenetprod/korenet-escrow(0)"]
+    declaredTags: ["7.7.7", "77.7.38", "pg-persist-20260621"]
+    candidateDigests:   # tag(s)@pods:shortDigest — operator selects goodDigest
+      - "pg-persist-20260621@1p:01de6b0ff4a0"
+      - "77.7.38@1p:1a51ecb22974"
+      - "7.7.7@1p:03d5e1f85e25"
+    goodDigest: PENDING_OPERATOR_INPUT
+  - repo: gbcc-transaction-flow
+    category: MULTI_VERSION
+    deploys: ["default/gbcc-transaction-flow(1)", "korenetprod/korenet-gbcc-transactionflow(1)"]
+    declaredTags: ["7.7.7"]
+    candidateDigests:   # tag(s)@pods:shortDigest — operator selects goodDigest
+      - "7.7.7@1p:d2b8be660d80"
+      - "7.7.7@1p:f585f2d919eb"
+    goodDigest: PENDING_OPERATOR_INPUT
+  - repo: korebridge
+    category: MULTI_VERSION
+    deploys: ["korenet-bridges/avalanche-arbitrum-bridge(2)", "korenet-bridges/bitcoin-bsc-bridge(2)", "korenet-bridges/bitcoin-ethereum-bridge(2)", "korenet-bridges/bitcoin-tron-bridge(2)", "korenet-bridges/bsc-polygon-bridge(2)", "korenet-bridges/ethereum-arbitrum-bridge(2)", "korenet-bridges/ethereum-avalanche-bridge(2)", "korenet-bridges/ethereum-bsc-bridge(2)", "korenet-bridges/ethereum-polygon-bridge(2)", "korenet-bridges/ethereum-tron-bridge(2)", "korenet-bridges/polygon-avalanche-bridge(2)", "korenet-bridges/tron-polygon-bridge(2)", "korenet/korebridge(1)", "korenet/korenet-akskoreneet-korebridge(1)", "korenetprod/korenet-korebridge(1)", "koresafe-wallets/okx-ovex-vale-bridge(1)", "koresafe-wallets/ovex-vale-bridge(1)", "koresafe-wallets/wise-okx-vale-bridge(2)", "koresafe-wallets/wise-ovex-vale-bridge(1)"]
+    declaredTags: ["10.7.7", "7.7.7"]
+    candidateDigests:   # tag(s)@pods:shortDigest — operator selects goodDigest
+      - "10.7.7@25p:7961740316d3"
+      - "10.7.7@4p:1702c2d2742a"
+      - "7.7.7@2p:9c7e86ed4cc2"
+      - "7.7.7@1p:1ecfd347a81f"
+    goodDigest: PENDING_OPERATOR_INPUT
+  - repo: korecard
+    category: MULTI_VERSION
+    deploys: ["default/korecard(10)", "korenet/korenet-akskoreneet-korecard(6)", "korenetprod/korecard(0)"]
+    declaredTags: ["7.7.7", "77.7.7"]
+    candidateDigests:   # tag(s)@pods:shortDigest — operator selects goodDigest
+      - "77.7.7@10p:390bd4578244"
+      - "7.7.7@3p:92773ff6ff8f"
+      - "7.7.7@3p:cc6888b562ff"
+    goodDigest: PENDING_OPERATOR_INPUT
+  - repo: korecardorchestrator
+    category: MULTI_VERSION
+    deploys: ["default/cardorchestrator(1)", "default/korecardorchestrator(3)", "korenet/korecardorchestrator(3)", "korenetprod/korenet-korecardorchestrator(0)"]
+    declaredTags: ["7.7.7", "77.7.11"]
+    candidateDigests:   # tag(s)@pods:shortDigest — operator selects goodDigest
+      - "77.7.11@6p:2b5653c478c2"
+      - "7.7.7@1p:835bd9b42c3d"
+    goodDigest: PENDING_OPERATOR_INPUT
+  - repo: korechain-api
+    category: MULTI_VERSION
+    deploys: ["default/korechain-api(1)", "default/korechain-rpc(1)", "default/koreinside(1)", "kip-system/korechain-api(1)", "korenet/korechain-api(0)", "korenet/korenet-akskoreneet-korechain-api(1)", "korenetprod/korenet-korechain-api(1)", "korenetprod/korenet-korechain-listener(1)"]
+    declaredTags: ["7.7.7", "77.7.7", "fix-20260622"]
+    candidateDigests:   # tag(s)@pods:shortDigest — operator selects goodDigest
+      - "fix-20260622@1p:74949cc4f589"
+      - "77.7.7@1p:f2ff7e672547"
+    goodDigest: PENDING_OPERATOR_INPUT
+  - repo: korechain-listener
+    category: MULTI_VERSION
+    deploys: ["default/korechain-listener(1)", "default/korenet-korechain-listener(1)", "korenet/korechain-listener(1)", "korenet/korenet-akskoreneet-korechain-listener(1)"]
+    declaredTags: ["7.7.7", "fix-20260622", "relayer-latest"]
+    candidateDigests:   # tag(s)@pods:shortDigest — operator selects goodDigest
+      - "fix-20260622@1p:79d0e6a17be5"
+      - "7.7.7@1p:32095366d563"
+      - "relayer-latest@1p:514e5393074a"
+    goodDigest: PENDING_OPERATOR_INPUT
+  - repo: koreid
+    category: MULTI_VERSION
+    deploys: ["bitcoin-core/koreid(1)", "korenet/koreid(1)", "korenetprod/korenet-koreid(0)", "koresafe-wallets/koreid(2)"]
+    declaredTags: ["7.7.7"]
+    candidateDigests:   # tag(s)@pods:shortDigest — operator selects goodDigest
+      - "7.7.7@2p:9194a046f44c"
+      - "7.7.7@1p:e8af651c1192"
+      - "7.7.7@1p:c74055159fb5"
+    goodDigest: PENDING_OPERATOR_INPUT
+  - repo: korenet-sa-payment-visibility
+    category: STALE_POD
+    deploys: ["default/korenet-sa-payment-visibility(6)"]
+    declaredTags: ["7.7.7"]
+    candidateDigests:   # tag(s)@pods:shortDigest — operator selects goodDigest
+      - "7.7.7@4p:ec307a669a27"
+      - "7.7.7@1p:9ccf92965add"
+      - "7.7.7@1p:ebb976cd9937"
+    goodDigest: PENDING_OPERATOR_INPUT
+  - repo: korenet/cryptohostservice
+    category: STUB_SHARED
+    deploys: ["default/cryptohostservice(1)"]
+    declaredTags: ["7.7.7"]
+    candidateDigests:   # tag(s)@pods:shortDigest — operator selects goodDigest
+      - "77.7.7@3p:e840f777a7d9"
+      - "7.7.7@1p:8acb97c5dbe9"
+    goodDigest: PENDING_OPERATOR_INPUT
+  - repo: korenet/sentinel
+    category: MULTI_VERSION
+    deploys: ["default/sentinel(1)", "kip-sentinel/sentinel(1)", "korenet/korenet-akskoreneet-sentinel(1)", "korenet/sentinel(2)"]
+    declaredTags: ["7.7.7", "77.7.7", "latest"]
+    candidateDigests:   # tag(s)@pods:shortDigest — operator selects goodDigest
+      - "latest@2p:39d3ec37d9d8"
+      - "7.7.7@1p:57d948656c37"
+      - "7.7.7@1p:0694fd041d0c"
+      - "77.7.7@1p:176affe86065"
+    goodDigest: PENDING_OPERATOR_INPUT
+  - repo: korenet/sentinel-forceclear-engine
+    category: MULTI_VERSION
+    deploys: ["default/sentinel-forceclear-engine(1)", "korenet/korenet-akskoreneet-sentinel-forceclear-engine(1)", "korenetprod/korenet-sentinel-forceclear-engine(0)", "sentinel/sentinel-forceclear-engine(1)"]
+    declaredTags: ["20260429-live1", "20260509-live2", "7.7.7"]
+    candidateDigests:   # tag(s)@pods:shortDigest — operator selects goodDigest
+      - "20260429-live1@2p:6d9bde0a2b84"
+      - "20260509-live2@1p:1607484b9a5e"
+    goodDigest: PENDING_OPERATOR_INPUT
+  - repo: korenet/sentinel-forceclear-service
+    category: MULTI_VERSION
+    deploys: ["default/sentinel-forceclear-service(1)", "korenet/korenet-akskoreneet-sentinel-forceclear-service(1)", "korenetprod/korenet-sentinel-forceclear-service(0)", "sentinel/sentinel-forceclear-service(1)"]
+    declaredTags: ["20260429-live1", "20260509-live2", "7.7.7"]
+    candidateDigests:   # tag(s)@pods:shortDigest — operator selects goodDigest
+      - "20260429-live1@2p:c2f45889fe43"
+      - "20260509-live2@1p:675d54e5653c"
+    goodDigest: PENDING_OPERATOR_INPUT
+  - repo: korepay
+    category: MULTI_VERSION
+    deploys: ["default/korepay-orchestrator(3)", "korenet/korepay(1)", "korenetprod/korenet-korepay(1)"]
+    declaredTags: ["1.0.0", "7.7.7"]
+    candidateDigests:   # tag(s)@pods:shortDigest — operator selects goodDigest
+      - "1.0.0@3p:5b19348dc1d0"
+      - "7.7.7@1p:030ed9d15b19"
+      - "7.7.7@1p:e36187c51e42"
+    goodDigest: PENDING_OPERATOR_INPUT
+  - repo: korepaymentmirror
+    category: MULTI_VERSION
+    deploys: ["default/korepaymentmirror(1)", "korenet/korenet-akskoreneet-korepaymentmirror(1)"]
+    declaredTags: ["20260429-live1", "7.7.7"]
+    candidateDigests:   # tag(s)@pods:shortDigest — operator selects goodDigest
+      - "7.7.7@1p:63107532009e"
+      - "20260429-live1@1p:b97f77961730"
+    goodDigest: PENDING_OPERATOR_INPUT
+  - repo: korequantum
+    category: MULTI_VERSION
+    deploys: ["default/korequantum(3)", "korenet/korenet-akskoreneet-korequantum(3)", "korenet/korequantum(3)", "korenetprod/korenet-korequantum(3)"]
+    declaredTags: ["7.7.7", "77.7.28", "77.7.7"]
+    candidateDigests:   # tag(s)@pods:shortDigest — operator selects goodDigest
+      - "77.7.28@3p:5f7c36551538"
+      - "7.7.7@3p:9465973b048d"
+      - "77.7.7@1p:e840f777a7d9"
+    goodDigest: PENDING_OPERATOR_INPUT
+  - repo: korevault-credit-reconciliation
+    category: MULTI_VERSION
+    deploys: ["default/korevault-credit-reconciliation(1)", "korenet/korevault-credit-reconciliation(1)", "korenetprod/korenet-korevault-credit-reconciliation(0)"]
+    declaredTags: ["7.7.7"]
+    candidateDigests:   # tag(s)@pods:shortDigest — operator selects goodDigest
+      - "7.7.7@1p:e9db3d035b04"
+      - "7.7.7@1p:606fb440e487"
+    goodDigest: PENDING_OPERATOR_INPUT
+  - repo: kors-golive
+    category: MULTI_VERSION
+    deploys: ["default/kors-golive(1)", "korenet/kors-golive(1)"]
+    declaredTags: ["full-20260607", "golive-discovery-fix-20260607"]
+    candidateDigests:   # tag(s)@pods:shortDigest — operator selects goodDigest
+      - "golive-discovery-fix-20260607@1p:8f01c1302f00"
+      - "full-20260607@1p:979a8640fb06"
+    goodDigest: PENDING_OPERATOR_INPUT
+  - repo: ledger-monitor
+    category: NO_DEPLOY
+    deploys: []
+    declaredTags: []
+    candidateDigests:   # tag(s)@pods:shortDigest — operator selects goodDigest
+      - "77.7.7@7p:e840f777a7d9"
+      - "7.7.7@6p:4731a1f739a9"
+    goodDigest: PENDING_OPERATOR_INPUT
+  - repo: moneysupply
+    category: MULTI_VERSION
+    deploys: ["default/moneysupply(1)", "korenet/korenet-akskoreneet-moneysupply(1)"]
+    declaredTags: ["7.7.3", "77.7.7"]
+    candidateDigests:   # tag(s)@pods:shortDigest — operator selects goodDigest
+      - "7.7.3@1p:b4a70f81a846"
+      - "77.7.7@1p:4b17aa9c46dd"
+    goodDigest: PENDING_OPERATOR_INPUT
+  - repo: network-token-service
+    category: STUB_SHARED
+    deploys: ["default/network-token-service(10)", "korenet/korenet-akskoreneet-network-token-service(10)", "korenetprod/korenet-network-token-service(0)"]
+    declaredTags: ["7.7.7", "77.7.7"]
+    candidateDigests:   # tag(s)@pods:shortDigest — operator selects goodDigest
+      - "7.7.7@4p:3a2ca32dbc6b"
+      - "77.7.7@2p:f2ff7e672547"
+    goodDigest: PENDING_OPERATOR_INPUT
+  - repo: onofframp
+    category: MULTI_VERSION
+    deploys: ["default/onofframp(1)", "korenet/korenet-akskoreneet-onofframp(1)", "korenet/onofframp(1)", "korenetprod/korenet-onofframp(0)"]
+    declaredTags: ["7.7.7", "77.7.7"]
+    candidateDigests:   # tag(s)@pods:shortDigest — operator selects goodDigest
+      - "7.7.7@1p:e1b297ed5f2d"
+      - "7.7.7@1p:4e40fb3f9d4c"
+      - "7.7.7@1p:775856694b55"
+    goodDigest: PENDING_OPERATOR_INPUT
+  - repo: paylocksx
+    category: MULTI_VERSION
+    deploys: ["default/paylocksx(1)", "korenet/korenet-akskoreneet-paylocksx(1)"]
+    declaredTags: ["20260429-live1", "7.7.7"]
+    candidateDigests:   # tag(s)@pods:shortDigest — operator selects goodDigest
+      - "7.7.7@1p:a59ba9d276ec"
+      - "20260429-live1@1p:b41dbde2ed0b"
+    goodDigest: PENDING_OPERATOR_INPUT
+  - repo: paymentdiagnostics
+    category: MULTI_VERSION
+    deploys: ["default/paymentdiagnostics(1)", "korenet/korenet-akskoreneet-paymentdiagnostics(1)"]
+    declaredTags: ["20260429-live1", "7.7.7"]
+    candidateDigests:   # tag(s)@pods:shortDigest — operator selects goodDigest
+      - "7.7.7@1p:193b9589dae1"
+      - "20260429-live1@1p:e6ac11634447"
+    goodDigest: PENDING_OPERATOR_INPUT
+  - repo: sentinel-enforce
+    category: MULTI_VERSION
+    deploys: ["default/korenet-sentinel-enforce(1)", "korenet/korenet-akskoreneet-sentinel-enforce(1)"]
+    declaredTags: ["77.7.7", "api-live-health-d60e107910"]
+    candidateDigests:   # tag(s)@pods:shortDigest — operator selects goodDigest
+      - "api-live-health-d60e107910@1p:8e7233090284"
+      - "77.7.7@1p:a65a77cefc15"
+    goodDigest: PENDING_OPERATOR_INPUT
+  - repo: sentinel-inbound-worker
+    category: STUB_SHARED
+    deploys: ["korenet/korenet-akskoreneet-sentinel-inbound-worker(10)", "korenet/sentinel-inbound-worker(2)", "korenetprod/korenet-sentinel-inbound-worker(0)"]
+    declaredTags: ["7.7.7", "77.7.7"]
+    candidateDigests:   # tag(s)@pods:shortDigest — operator selects goodDigest
+      - "77.7.7@3p:f2ff7e672547"
+      - "7.7.7@2p:3206185c0994"
+    goodDigest: PENDING_OPERATOR_INPUT
+  - repo: sentinel-ledger-finality
+    category: MULTI_VERSION
+    deploys: ["default/sentinel-ledger-finality(1)", "korenet/sentinel-ledger-finality(1)", "korenetprod/korenet-sentinel-ledger-finality(1)"]
+    declaredTags: ["7.7.7"]
+    candidateDigests:   # tag(s)@pods:shortDigest — operator selects goodDigest
+      - "7.7.7@2p:e239f56b2c6d"
+      - "7.7.7@1p:6e32bf755117"
+    goodDigest: PENDING_OPERATOR_INPUT
+
+verdict: >-
+  Source registration is enabled; deployment of the executor is separate. Historical
+  goodDigest placeholders below are not invocation inputs. No convergence occurs until
+  selected targets, reviewed images, fresh snapshots and all executor gates pass.

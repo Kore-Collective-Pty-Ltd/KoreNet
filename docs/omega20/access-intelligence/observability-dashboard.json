@@ -1,0 +1,73 @@
+{
+  "displayName": "KoreNet Omega 20 — Access & Entitlement Intelligence Observability",
+  "description": "Azure Monitor workbook / dashboard definition for the Access & Entitlement Intelligence service (omega20-access-intelligence). Metrics are derived from OpenTelemetry traces (FastAPI auto-instrumentation) and structured JSON events; AEI defines no custom counters.",
+  "tiles": [
+    {
+      "title": "Access reports produced (rate)",
+      "type": "timechart",
+      "query": "AppEvents | where Name == 'aei.report' | summarize count() by bin(TimeGenerated, 15m)"
+    },
+    {
+      "title": "All identities healthy (latest)",
+      "type": "stat",
+      "query": "AppEvents | where Name == 'aei.report' | top 1 by TimeGenerated desc | project tostring(Properties['allIdentitiesHealthy'])"
+    },
+    {
+      "title": "Failing identities (latest)",
+      "type": "stat",
+      "query": "AppEvents | where Name == 'aei.report' | top 1 by TimeGenerated desc | project toint(Properties['failingCount'])"
+    },
+    {
+      "title": "Runbook proposals emitted (rate)",
+      "type": "timechart",
+      "query": "AppEvents | where Name == 'aei.report' | summarize sum(toint(Properties['proposalCount'])) by bin(TimeGenerated, 1h)"
+    },
+    {
+      "title": "Over-privileged identities",
+      "type": "timechart",
+      "query": "AppEvents | where Name == 'KoreNet.Access.OverPrivilegedIdentity' | summarize count() by bin(TimeGenerated, 1h)"
+    },
+    {
+      "title": "Dormant identities",
+      "type": "timechart",
+      "query": "AppEvents | where Name == 'KoreNet.Access.DormantIdentity' | summarize count() by bin(TimeGenerated, 1h)"
+    },
+    {
+      "title": "MFA gaps (privileged without MFA)",
+      "type": "timechart",
+      "query": "AppEvents | where Name == 'KoreNet.Access.MfaGap' | summarize count() by bin(TimeGenerated, 1h)"
+    },
+    {
+      "title": "RBAC drift findings",
+      "type": "timechart",
+      "query": "AppEvents | where Name == 'KoreNet.Access.RbacDrift' | summarize count() by bin(TimeGenerated, 1h)"
+    },
+    {
+      "title": "Error rate by code (korenet-infrastructure-errors)",
+      "type": "barchart",
+      "query": "AppExceptions | where Properties['source'] == 'omega20-access-intelligence' | summarize count() by tostring(Properties['errorCode'])"
+    },
+    {
+      "title": "Request latency (p50/p95/p99)",
+      "type": "timechart",
+      "query": "AppRequests | where AppRoleName == 'omega20-access-intelligence' | summarize percentiles(DurationMs, 50, 95, 99) by bin(TimeGenerated, 5m)"
+    },
+    {
+      "title": "Request error rate by route",
+      "type": "barchart",
+      "query": "AppRequests | where AppRoleName == 'omega20-access-intelligence' | summarize failed=countif(Success == false), total=count() by Name"
+    },
+    {
+      "title": "Readiness (LICK signing + auth + persistence + upstream)",
+      "type": "stat",
+      "query": "AppRequests | where Url endswith '/readyz' | top 1 by TimeGenerated desc"
+    }
+  ],
+  "alerts": [
+    { "name": "AEI error surge", "condition": "count of korenet-infrastructure-errors from omega20-access-intelligence > 10 in 5m", "severity": 2 },
+    { "name": "AEI upstream unreachable", "condition": "errorCode == 'UPSTREAM_UNREACHABLE' occurs > 3 in 5m", "severity": 2 },
+    { "name": "AEI LICK signing disabled", "condition": "readyz.lickSigning == false", "severity": 1 },
+    { "name": "AEI failing identities present", "condition": "aei.report allIdentitiesHealthy == false", "severity": 2 },
+    { "name": "AEI MFA gap detected", "condition": "KoreNet.Access.MfaGap occurs (any)", "severity": 2 }
+  ]
+}

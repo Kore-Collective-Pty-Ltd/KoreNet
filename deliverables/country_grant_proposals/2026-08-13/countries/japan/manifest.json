@@ -1,0 +1,59 @@
+{
+  "schema": "korenet.country-grant-proposal-pack/v1",
+  "generatedDate": "2026-08-13",
+  "proposalStatus": "CONDITIONAL PROPOSAL - NO FUNDS COMMITTED OR DISBURSED",
+  "country": "Japan",
+  "iso2": "JP",
+  "iso3": "JPN",
+  "region": "Asia",
+  "capital": "Tokyo",
+  "centralBank": "Bank of Japan",
+  "currency": "JPY",
+  "configuredFxRate": "150.0",
+  "proposedGrantUsd": "50000000000.00",
+  "calculatedLocalEquivalent": "7500000000000.00",
+  "registryPath": "korenet_infrastructure/sovereign/global_nations_registry.py",
+  "registrySha256": "8fdbba0e4e62cf2efbfbb0eed12bb20d0162ad9efa70875df0f77d12d32c986e",
+  "fundsCommitted": false,
+  "fundsDisbursed": false,
+  "credentialsIssued": false,
+  "bankInstructionCreated": false,
+  "documents": [
+    {
+      "filename": "00_Cover_Letter.pdf",
+      "title": "Sovereign Development Proposal Cover Letter",
+      "sha256": "0f32e1e89f461e8562174bc58048f47665a425f6deb3ba17704a788c1c192501",
+      "sizeBytes": 3751
+    },
+    {
+      "filename": "01_Executive_Grant_Proposal.pdf",
+      "title": "Executive Grant Proposal",
+      "sha256": "00641b1e3f3527adc9b16eb42444c060b90c64f0f23463fffe59feedf4f2df30",
+      "sizeBytes": 4103
+    },
+    {
+      "filename": "02_Country_and_Funding_Profile.pdf",
+      "title": "Country and Funding Profile",
+      "sha256": "805d6b15aef05b4016cd41f8afe8177b84615cd5d4546f0d0ec0305dd4a6143c",
+      "sizeBytes": 3817
+    },
+    {
+      "filename": "03_Technical_and_Security_Overview.pdf",
+      "title": "Technical and Security Overview",
+      "sha256": "b8eb8215c6e9fe485654846ba3d705c5c14be20e3bbae912fef60c5ca7ee74e0",
+      "sizeBytes": 3912
+    },
+    {
+      "filename": "04_Governance_Due_Diligence_and_Controls.pdf",
+      "title": "Governance, Due Diligence and Controls",
+      "sha256": "e7bceb406936ab1939c6fa7e9b15ec0d9cbb595143720d7fa8e67ad8947e48a7",
+      "sizeBytes": 3799
+    },
+    {
+      "filename": "05_Implementation_and_Onboarding_Plan.pdf",
+      "title": "Implementation and Onboarding Plan",
+      "sha256": "9cf2d5257601eac12991383b680151ab99500248bfbf0ca0e07939c88b1bb9ec",
+      "sizeBytes": 4942
+    }
+  ]
+}

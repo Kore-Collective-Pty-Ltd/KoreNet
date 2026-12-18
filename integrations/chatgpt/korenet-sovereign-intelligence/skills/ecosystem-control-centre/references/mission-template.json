@@ -1,0 +1,41 @@
+{
+  "kind": "PREPARED_MISSION_PLAN_NOT_RUNTIME_API_PAYLOAD",
+  "version": "1.0.0",
+  "missionId": null,
+  "status": "PLANNED",
+  "ownerIdentityRef": null,
+  "objective": null,
+  "scope": {
+    "tenantRef": null,
+    "environment": null,
+    "resourceRefs": [],
+    "excludedActions": []
+  },
+  "domainIds": [],
+  "agentRefs": [],
+  "dependencies": [],
+  "milestones": [],
+  "acceptanceEvidence": [],
+  "approvalRefs": [],
+  "payloadDigest": null,
+  "correlationId": null,
+  "idempotencyKey": null,
+  "deadline": null,
+  "timezone": "Africa/Johannesburg",
+  "limits": {
+    "duration": null,
+    "budget": null,
+    "blastRadius": null
+  },
+  "cancellation": {
+    "requested": false,
+    "backendReceipt": null
+  },
+  "rollbackPlanRef": null,
+  "workerBinding": null,
+  "scheduleBinding": null,
+  "persistentCheckpointRef": null,
+  "executionReceipts": [],
+  "verificationReceipts": [],
+  "nextAction": null
+}

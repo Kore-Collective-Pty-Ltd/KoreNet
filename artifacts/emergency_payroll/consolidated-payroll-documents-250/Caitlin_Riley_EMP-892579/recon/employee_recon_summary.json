@@ -1,0 +1,121 @@
+{
+  "employeeId": "EMP-892579",
+  "fullName": "Caitlin Riley",
+  "folder": "Caitlin_Riley_EMP-892579",
+  "paymentStatus": "SETTLED",
+  "paymentRail": "SWIFT_MX",
+  "bankAck": "ACK-GPI-0F76B3CA836B",
+  "grossAmount": 49869.0,
+  "netPay": 38897.82,
+  "currency": "USD",
+  "creditLineConfirmation": {
+    "creditLineId": "CL-EMP-892579-R-202606",
+    "bankName": "Morgan Stanley Bank, N.A.",
+    "bankSwift": "MSNYUS33",
+    "creditLimit": "44732.49",
+    "coverageRatio": "115.0%",
+    "issuedAt": "2026-06-20T13:17:16Z",
+    "bankConfirmationId": "CLCONF-892579-2726D9A7",
+    "bankReference": "BK-REF-BE211CBF5C2C",
+    "bankStamp": "MORGAN STANLEY BANK, N.A. - STAMPED AND SEALED"
+  },
+  "tokensIssued": {
+    "m1Token": "M1-EMP-892579-USD",
+    "creditLineTokens": [
+      "CLT-DISB-892579-56D3D116",
+      "CLT-STAT-892579-80E5F15F"
+    ],
+    "disbursementTokens": [
+      "CLT-DISB-892579-56D3D116"
+    ],
+    "statutoryTokens": [
+      "CLT-STAT-892579-80E5F15F"
+    ]
+  },
+  "ledgerCredit": {
+    "ledgerId": "KORE-PAYROLL-202606",
+    "postingRef": "PAY-EMP-892579-CPR-202606",
+    "korechainAnchor": "66bff94048f759a22f3a3aac94602aa0286c893493a315917353573bfb40cb36",
+    "uetr": "264e03f2-f095-c9de-380d-e99026cdf03c",
+    "debitAccount": "PAYROLL-TREASURY",
+    "creditAccount": "BENEFICIARY-EMP-892579",
+    "amount": 38897.82,
+    "currency": "USD",
+    "status": "BALANCED"
+  },
+  "nostroReconciliation": {
+    "reconId": "RECON-NOSTRO-EMP-892579",
+    "sourceNostro": "NOSTRO-FNB-ZAR-PRIMARY",
+    "corridorNostro": "NOSTRO-STD-ZAR-001",
+    "debitAccount": "62792142095",
+    "corridorAccount": "421058796",
+    "employeeCredit": 49869.0,
+    "currency": "USD",
+    "status": "BALANCED",
+    "bankAck": "ACK-GPI-0F76B3CA836B"
+  },
+  "vaultReconciliation": {
+    "pairingChain": [
+      "FNB_ZAR_NOMFC_PRIMARY",
+      "STANDBANK_ZAR_CORRIDOR",
+      "EMPLOYEE_ACCOUNT"
+    ],
+    "executionStatus": "CREDITED",
+    "runbookId": "EPR-RB-20260607211128-BCB3D24B"
+  },
+  "finalityCertificate": {
+    "certificateId": "FIN-CERT-64FA8ABEB05D",
+    "isFinal": true,
+    "settlementFinality": "IRREVOCABLE",
+    "uetr": "264e03f2-f095-c9de-380d-e99026cdf03c"
+  },
+  "m1TokenReconciliation": {
+    "employeeId": "EMP-892579",
+    "fullName": "Caitlin Riley",
+    "currency": "USD",
+    "grossAmount": 49869.0,
+    "netPay": 38897.82,
+    "settledAmount": 38897.82,
+    "availableM1": 38897.82,
+    "expectedM1": 38897.82,
+    "m1Delta": 0.0,
+    "m1PolicyMode": "M1_LEDGER",
+    "paymentStatus": "SETTLED",
+    "paymentCohort": "FLEET_250",
+    "rail": "SWIFT_MX",
+    "paymentReconciliationStatus": "MATCHED",
+    "beneficiaryBankReconciliation": {
+      "status": "FULL_BANK_CREDIT",
+      "settledAmount": 38897.82,
+      "beneficiaryBankCredit": 38897.82,
+      "outstandingBalance": 0.0,
+      "availableM1": 38897.82,
+      "m1ReducedBy": 0.0,
+      "currency": "USD",
+      "employeeId": "EMP-892579",
+      "uetr": "",
+      "beneficiaryAccount": "",
+      "beneficiaryBic": "",
+      "bankName": null,
+      "source": "ASSUMED_FULL_BANK_CREDIT",
+      "evidence": "korenet_settlement_equals_beneficiary_credit",
+      "notes": "No partial beneficiary bank credit recorded; M1 availability equals settled amount.",
+      "koreNetSettlementStatus": "SETTLED",
+      "bankAck": null
+    },
+    "creditLineId": "CL-EMP-892579-R-202606",
+    "creditLineTokens": [
+      "CLT-DISB-892579-56D3D116",
+      "CLT-STAT-892579-80E5F15F"
+    ],
+    "bankReference": "BK-REF-BE211CBF5C2C",
+    "bankConfirmationId": "CLCONF-892579-2726D9A7",
+    "bankStamp": "MORGAN STANLEY BANK, N.A. - STAMPED AND SEALED",
+    "finalityCertificateId": "FIN-CERT-64FA8ABEB05D",
+    "uetr": "264e03f2-f095-c9de-380d-e99026cdf03c",
+    "status": "MATCHED",
+    "issues": []
+  },
+  "reconciliationStatus": "MATCHED",
+  "issues": []
+}

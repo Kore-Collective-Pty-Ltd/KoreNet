@@ -1,0 +1,110 @@
+# =============================================================================
+# KoreAcademy - PrometheusRule (alerting)
+# =============================================================================
+# Alerts are expressed against series that KoreAcademy actually exports:
+#   - up{app="koreacademy"}                         (scrape liveness; app label
+#                                                     set via ServiceMonitor
+#                                                     targetLabels)
+#   - korenet_requests_total{service="koreacademy"} (korenet_observability)
+#   - korenet_errors_total{service="koreacademy"}
+#   - koreacademy_exam_pass_ratio / _exam_attempts_total (metrics.py)
+#   - koreacademy_anchors_total{result="failure"}
+#   - koreacademy_tutor_calls_total{mode="llm|offline"}
+#
+# CRD: prometheusrules.monitoring.coreos.com (present in-cluster, same group as
+# the existing stripehook-alerts rule).
+# =============================================================================
+apiVersion: monitoring.coreos.com/v1
+kind: PrometheusRule
+metadata:
+  name: koreacademy-alerts
+  namespace: default
+  labels:
+    app: koreacademy
+    app.kubernetes.io/name: koreacademy
+    app.kubernetes.io/part-of: korenet
+    component: monitoring
+spec:
+  groups:
+    - name: koreacademy.availability
+      rules:
+        - alert: KoreAcademyDown
+          expr: up{app="koreacademy"} == 0
+          for: 2m
+          labels:
+            severity: critical
+            service: koreacademy
+          annotations:
+            summary: "KoreAcademy target is down"
+            description: "A KoreAcademy scrape target ({{ $labels.endpoint }}) has been down for >2m. academy.korenet.cloud may be unavailable."
+        - alert: KoreAcademyAbsent
+          expr: absent(up{app="koreacademy"})
+          for: 5m
+          labels:
+            severity: critical
+            service: koreacademy
+          annotations:
+            summary: "KoreAcademy has no scrape targets"
+            description: "Prometheus has no KoreAcademy targets for >5m - the Service, ServiceMonitor or pods may be missing."
+
+    - name: koreacademy.traffic
+      rules:
+        - alert: KoreAcademyHighErrorRate
+          expr: |
+            (
+              sum(rate(korenet_errors_total{service="koreacademy"}[5m]))
+              /
+              clamp_min(sum(rate(korenet_requests_total{service="koreacademy"}[5m])), 1)
+            ) > 0.05
+          for: 5m
+          labels:
+            severity: warning
+            service: koreacademy
+          annotations:
+            summary: "KoreAcademy HTTP error rate >5%"
+            description: "KoreAcademy 5xx/error ratio is {{ $value | humanizePercentage }} over the last 5 minutes."
+        - alert: KoreAcademyNoTraffic
+          expr: sum(rate(korenet_requests_total{service="koreacademy"}[15m])) == 0
+          for: 30m
+          labels:
+            severity: info
+            service: koreacademy
+          annotations:
+            summary: "KoreAcademy is serving no requests"
+            description: "No HTTP requests to KoreAcademy for 30m - unexpected during business hours; possible ingress/DNS regression."
+
+    - name: koreacademy.learning
+      rules:
+        - alert: KoreAcademyExamPassRatioLow
+          expr: koreacademy_exam_pass_ratio < 0.4 and koreacademy_exam_attempts_total > 20
+          for: 30m
+          labels:
+            severity: warning
+            service: koreacademy
+          annotations:
+            summary: "KoreAcademy exam pass ratio is low"
+            description: "Exam pass ratio is {{ $value | humanizePercentage }} across >20 attempts - possible broken exam content or grading regression."
+        - alert: KoreAcademyAnchorFailures
+          expr: sum(rate(koreacademy_anchors_total{result="failure"}[10m])) > 0
+          for: 10m
+          labels:
+            severity: warning
+            service: koreacademy
+          annotations:
+            summary: "KoreAcademy credential anchoring is failing"
+            description: "Credential anchoring (KoreChain/ULL) has been failing for >10m - issued credentials are not being anchored."
+
+    - name: koreacademy.tutor
+      rules:
+        - alert: KoreAcademyTutorOfflineDegraded
+          expr: |
+            sum(rate(koreacademy_tutor_calls_total{mode="offline"}[15m])) > 0
+            and
+            sum(rate(koreacademy_tutor_calls_total{mode="llm"}[15m])) == 0
+          for: 15m
+          labels:
+            severity: warning
+            service: koreacademy
+          annotations:
+            summary: "KoreAcademy AI tutor is stuck in offline mode"
+            description: "The AI tutor has served only offline-retrieval answers for >15m - Azure OpenAI config/connectivity (koreacademy-secrets) is likely degraded."

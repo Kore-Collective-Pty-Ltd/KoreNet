@@ -1,0 +1,7 @@
+apiVersion: v2
+name: modules
+description: Helm chart for Modules service
+type: application
+version: 7.7.7
+appVersion: "7.7.7"
+dependencies: []

@@ -1,0 +1,72 @@
+06_the_community_around_the_benefit
+===================================
+AFRA-AID
+KoreNation
+06 / HOUSING, FOOD, LIVELIHOODS AND INFRASTRUCTURE
+Build the conditions for access.
+Cash and services do not operate in isolation. The wider programme includes the places, systems and opportunities
+that people rely on to reach care, learn and live with dignity.
+HOW THE PARTS CONNECT
+LIVING CONDITIONS
+Housing and habitability
+Water, sanitation and safe access
+FOOD + LIVELIHOODS
+Agriculture and enterprise planning
+Voluntary employment pathways
+SERVICE FOUNDATIONS
+Infrastructure and local capacity
+Connections to care and learning
+RESILIENCE + INCLUSION
+Digital access and accessibility
+Environmental and climate planning
+CITIZEN
+DIGNITY / ACCESS
+These are programme domains and possible connections, not a funded construction map or quantified economic-impact forecast.
+Housing requires more than construction
+The Charter calls for lawful land rights, building and planning
+compliance, consented arrangements, habitability and funded
+lifecycle maintenance. Housing terms must be written and
+understandable. The citizen package does not promise a free
+house, specific tenure or occupation of a particular site.
+Livelihoods must remain voluntary
+Enterprise, procurement, agriculture and employment pathways
+can be explored alongside the income proposal. Their design
+should distinguish training, support, a job offer and an actual job
+outcome. No business success, purchase contract, land
+allocation or employment result is guaranteed by participation.
+Infrastructure connects the service journey
+Local planning should examine the practical route to healthcare
+and education, including facilities, connectivity and accessible
+delivery. A national average cannot establish a province's needs.
+Site selection, local baselines, permissions, costs and
+accountable providers require suitable records and review.
+Fund the service after opening day
+A facility or digital system needs staffing, maintenance, operating
+resources and a continuity plan. Environmental and social review
+should precede affected works. A project should not be
+described as complete solely because an asset was built while
+the service people need remains unavailable.
+THE PRACTICAL DISTINCTIONS
+Planning area
+Not an automatic personal entitlement
+Housing + infrastructure
+No guaranteed home, utilities allowance or completed facility is asserted.
+Food + employment
+No guaranteed food payment, farm allocation or job is asserted.
+Digital + climate
+No guaranteed device, connection or measured climate benefit is asserted.
+SOURCE BASIS / programme design, not independently verified operating results
+C: 00_Programme_Governance/CHARTER_OF_ASSUMPTIONS.md | O: 29_Operations/OPERATIONS_MANUAL.md | H: 10_Healthcare/SERVICE_MODEL.md | E: 11_Education/EDUCATION_STRATEGY.md
+PROPOSED CITIZEN BENEFITS PACKAGE
+Subject to funding, local approvals, eligibility and service availability.
+Design edition 01 / 09 SEP 2026 | Sources: U C O H E (see source notes)
+
+DIAGRAM DESCRIPTION
+PROPOSED PROGRAMME. These are programme domains and possible connections, not a funded construction map or quantified economic-impact forecast. Source U: Owner instruction, 2026-09-09: USD 500 monthly; proposed citizen benefits package; free healthcare, sovereign passport and free education.
+
+SOURCES
+U: Owner instruction, 2026-09-09: USD 500 monthly; proposed citizen benefits package; free healthcare, sovereign passport and free education.
+C: 00_Programme_Governance/CHARTER_OF_ASSUMPTIONS.md
+O: 29_Operations/OPERATIONS_MANUAL.md
+H: 10_Healthcare/SERVICE_MODEL.md
+E: 11_Education/EDUCATION_STRATEGY.md

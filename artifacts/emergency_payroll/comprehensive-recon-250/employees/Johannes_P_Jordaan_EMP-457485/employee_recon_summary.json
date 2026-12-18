@@ -1,0 +1,121 @@
+{
+  "employeeId": "EMP-457485",
+  "fullName": "Johannes P Jordaan",
+  "folder": "Johannes_P_Jordaan_EMP-457485",
+  "paymentStatus": "SETTLED",
+  "paymentRail": "PASA",
+  "bankAck": "ACK-GPI-E233651FA1B0",
+  "grossAmount": 765300.0,
+  "netPay": 573975.0,
+  "currency": "ZAR",
+  "creditLineConfirmation": {
+    "creditLineId": "CL-EMP-457485-R-202606",
+    "bankName": "First National Bank",
+    "bankSwift": "FIRNZAJJ",
+    "creditLimit": "660071.25",
+    "coverageRatio": "115.0%",
+    "issuedAt": "2026-06-20T13:17:14Z",
+    "bankConfirmationId": "CLCONF-457485-A0B49DE1",
+    "bankReference": "BK-REF-08E199BBE529",
+    "bankStamp": "FIRST NATIONAL BANK - STAMPED AND SEALED"
+  },
+  "tokensIssued": {
+    "m1Token": "M1-EMP-457485-ZAR",
+    "creditLineTokens": [
+      "CLT-DISB-457485-524482DE",
+      "CLT-STAT-457485-B7D34029"
+    ],
+    "disbursementTokens": [
+      "CLT-DISB-457485-524482DE"
+    ],
+    "statutoryTokens": [
+      "CLT-STAT-457485-B7D34029"
+    ]
+  },
+  "ledgerCredit": {
+    "ledgerId": "KORE-PAYROLL-202606",
+    "postingRef": "PAY-EMP-457485-CPR-202606",
+    "korechainAnchor": "2e7d149f2e16889f199ef826e6a0a0c924d49ba6700716733ee6e1d5dd152f59",
+    "uetr": "181c94fb-21a5-85c2-5481-6f1bd33d4478",
+    "debitAccount": "PAYROLL-TREASURY",
+    "creditAccount": "BENEFICIARY-EMP-457485",
+    "amount": 573975.0,
+    "currency": "ZAR",
+    "status": "BALANCED"
+  },
+  "nostroReconciliation": {
+    "reconId": "RECON-NOSTRO-EMP-457485",
+    "sourceNostro": "NOSTRO-FNB-ZAR-PRIMARY",
+    "corridorNostro": "NOSTRO-STD-ZAR-001",
+    "debitAccount": "62792142095",
+    "corridorAccount": "421058796",
+    "employeeCredit": 765300.0,
+    "currency": "ZAR",
+    "status": "BALANCED",
+    "bankAck": "ACK-GPI-E233651FA1B0"
+  },
+  "vaultReconciliation": {
+    "pairingChain": [
+      "FNB_ZAR_NOMFC_PRIMARY",
+      "STANDBANK_ZAR_CORRIDOR",
+      "EMPLOYEE_ACCOUNT"
+    ],
+    "executionStatus": "CREDITED",
+    "runbookId": "EPR-RB-20260607211128-BCB3D24B"
+  },
+  "finalityCertificate": {
+    "certificateId": "FIN-CERT-B45EEF4BA86D",
+    "isFinal": true,
+    "settlementFinality": "IRREVOCABLE",
+    "uetr": "181c94fb-21a5-85c2-5481-6f1bd33d4478"
+  },
+  "m1TokenReconciliation": {
+    "employeeId": "EMP-457485",
+    "fullName": "Johannes P Jordaan",
+    "currency": "ZAR",
+    "grossAmount": 765300.0,
+    "netPay": 573975.0,
+    "settledAmount": 573975.0,
+    "availableM1": 573975.0,
+    "expectedM1": 573975.0,
+    "m1Delta": 0.0,
+    "m1PolicyMode": "M1_LEDGER",
+    "paymentStatus": "SETTLED",
+    "paymentCohort": "FLEET_250",
+    "rail": "PASA",
+    "paymentReconciliationStatus": "MATCHED",
+    "beneficiaryBankReconciliation": {
+      "status": "FULL_BANK_CREDIT",
+      "settledAmount": 573975.0,
+      "beneficiaryBankCredit": 573975.0,
+      "outstandingBalance": 0.0,
+      "availableM1": 573975.0,
+      "m1ReducedBy": 0.0,
+      "currency": "ZAR",
+      "employeeId": "EMP-457485",
+      "uetr": "",
+      "beneficiaryAccount": "",
+      "beneficiaryBic": "",
+      "bankName": null,
+      "source": "ASSUMED_FULL_BANK_CREDIT",
+      "evidence": "korenet_settlement_equals_beneficiary_credit",
+      "notes": "No partial beneficiary bank credit recorded; M1 availability equals settled amount.",
+      "koreNetSettlementStatus": "SETTLED",
+      "bankAck": null
+    },
+    "creditLineId": "CL-EMP-457485-R-202606",
+    "creditLineTokens": [
+      "CLT-DISB-457485-524482DE",
+      "CLT-STAT-457485-B7D34029"
+    ],
+    "bankReference": "BK-REF-08E199BBE529",
+    "bankConfirmationId": "CLCONF-457485-A0B49DE1",
+    "bankStamp": "FIRST NATIONAL BANK - STAMPED AND SEALED",
+    "finalityCertificateId": "FIN-CERT-B45EEF4BA86D",
+    "uetr": "181c94fb-21a5-85c2-5481-6f1bd33d4478",
+    "status": "MATCHED",
+    "issues": []
+  },
+  "reconciliationStatus": "MATCHED",
+  "issues": []
+}

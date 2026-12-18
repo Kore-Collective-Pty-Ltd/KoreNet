@@ -1,0 +1,78 @@
+{
+  "transaction_details": {
+    "koreId": "KORE-WF-25M-1762981102-FEAC9BC8",
+    "transactionRef": "PAY-20251112-EDF50A9B",
+    "uetr": "60ebd745-44f4-48ea-a996-2ed0f048d71d",
+    "escrowId": "ESCROW-WF-25M-1762981102",
+    "instructionId": "INSTR-20251112-DA395D35",
+    "endToEndId": "60ebd745-44f4-48ea-a996-2ed0f048d71d",
+    "messageFormat": "PACS.008.001.08",
+    "settlementType": "T+0",
+    "creationDateTime": "2025-11-12T20:58:22.011497Z",
+    "settlementDate": "2025-11-12"
+  },
+  "amount_details": {
+    "amount": 25000000.0,
+    "currency": "USD",
+    "amountFormatted": "$25,000,000.00 USD"
+  },
+  "source_details": {
+    "vault": "JPMC-VAULT-250B-USD",
+    "institution": "KoreNet Settlement Node",
+    "bic": "KORENETVXXX"
+  },
+  "beneficiary_details": {
+    "name": "Wells Fargo Account Holder",
+    "account": "1301599765",
+    "routing": "121000248",
+    "swift": "WFBIUS6SXXX",
+    "address": "18306 DRIFTWOOD DRIVE E, LAKE TAPPS WA 98391",
+    "bank": "WELLS FARGO, 1408 Lake Tapps Pkwy SE Ste 101, Auburn, WA 98092"
+  },
+  "workflow_components": {
+    "orchestrator": "KoreOrchestrator",
+    "router": "KoreRouter",
+    "escrow": "Enabled",
+    "signers": [
+      "treasury-signer",
+      "legal-signer"
+    ],
+    "approvedExecution": true,
+    "flashSettle": true,
+    "anchoring": true
+  },
+  "pacs008_file": "wells_fargo_25m_pacs008_1762981102.xml",
+  "status": "PREPARED",
+  "timestamp": "2025-11-12T20:58:22.011821Z",
+  "visibility_state": "SPENDABLE",
+  "truthful_pipeline": true,
+  "ledger_merge": "CONSENSUS",
+  "node_desk_status": "FINAL",
+  "repaired_at": "2026-03-12T09:36:31.790202+00:00",
+  "sweep_status": "SWEPT",
+  "sweep_timestamp": "2026-03-12T09:36:32.125644+00:00",
+  "sweep_reissue": true,
+  "force_local_post": true,
+  "force_local_post_timestamp": "2026-03-12T10:25:01.142938+00:00",
+  "local_post_status": "FORCE_POSTED",
+  "local_post_method": "GFO_AFTER_REPAIR",
+  "last_mile_closing": true,
+  "last_mile_closing_timestamp": "2026-03-12T10:25:01.142938+00:00",
+  "last_mile_status": "CLOSED",
+  "last_mile_sequence": "GFO -> FORCE_POST -> LAST_MILE -> CLOSED",
+  "gfo_applied": true,
+  "gfo_timestamp": "2026-03-12T10:25:01.142938+00:00",
+  "gfo_operation": "FORCE_POST_AFTER_REPAIR",
+  "gfo_status": "COMPLETED",
+  "gfo_sequence": "REPAIR -> GFO -> FORCE_POST -> LAST_MILE_CLOSE",
+  "visibility_visible": true,
+  "visibility_visible_timestamp": "2026-03-12T10:56:04.707701+00:00",
+  "visibility_dependable": true,
+  "visibility_dependable_timestamp": "2026-03-12T10:56:04.707701+00:00",
+  "visibility_available": true,
+  "visibility_available_timestamp": "2026-03-12T10:56:04.707701+00:00",
+  "visibility_spendable": true,
+  "visibility_spendable_timestamp": "2026-03-12T10:56:04.707701+00:00",
+  "visibility_pipeline_progression": "VISIBLE -> DEPENDABLE -> AVAILABLE -> SPENDABLE",
+  "visibility_pipeline_complete": true
+}

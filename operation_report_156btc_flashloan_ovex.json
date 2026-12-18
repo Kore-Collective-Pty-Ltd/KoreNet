@@ -1,0 +1,10 @@
+{
+  "operation_id": "fe83240a-3465-4da0-aaf5-527f0610365d",
+  "env": "production",
+  "blockchain_mode": "PRODUCTION",
+  "network": "mainnet",
+  "steps": [],
+  "success": false,
+  "node_status_code": 503,
+  "node_status": "<html>\r\n<head><title>503 Service Temporarily Unavailable</title></head>\r\n<body>\r\n<center><h1>503 Service Temporarily Unavailable</h1></center>\r\n<hr><center>nginx</center>\r\n</body>\r\n</html>\r\n"
+}

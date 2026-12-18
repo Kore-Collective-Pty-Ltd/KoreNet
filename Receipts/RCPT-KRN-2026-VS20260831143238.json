@@ -1,0 +1,149 @@
+{
+  "receiptId": "RCPT-KRN-2026-VS20260831143238",
+  "kind": "verification-suite",
+  "correlationId": "842b8968-4baa-4cc0-bb76-a2e19ac5b2d5",
+  "startedUtc": "2026-08-31T12:32:07.5384724Z",
+  "finishedUtc": "2026-08-31T12:32:38.1018084Z",
+  "readOnly": true,
+  "ingressIP": "172.191.98.135",
+  "clusterReachable": true,
+  "query": "Migration, topology hydration, ledger merge, Genesis Block 07, and sovereign cutover preflight",
+  "counts": [
+    {
+      "FAIL": 1
+    },
+    {
+      "PASS": 5
+    },
+    {
+      "UNKNOWN": 1
+    }
+  ],
+  "results": [
+    {
+      "priority": 4,
+      "domain": "Fabric",
+      "key": "fabric-workspace-health",
+      "tool": "Fabric Workspace Health",
+      "status": "PASS",
+      "evidence": {
+        "note": "Fabric proxy/workspace health",
+        "path": "/health",
+        "ingress": "korenet-copilot/mcp-fabric-proxy",
+        "httpCode": 200,
+        "host": "mcp-fabric-proxy.korenet.cloud",
+        "timeMs": 33.0
+      },
+      "correlationId": "842b8968-4baa-4cc0-bb76-a2e19ac5b2d5",
+      "atUtc": "2026-08-31T12:32:10.5951610Z"
+    },
+    {
+      "priority": 4,
+      "domain": "Fabric",
+      "key": "pipeline-health",
+      "tool": "Pipeline Health",
+      "status": "PASS",
+      "evidence": {
+        "note": "data pipeline health",
+        "path": "/health",
+        "ingress": "korenet-copilot/mcp-fabric-proxy",
+        "httpCode": 200,
+        "host": "mcp-fabric-proxy.korenet.cloud",
+        "timeMs": 34.0
+      },
+      "correlationId": "842b8968-4baa-4cc0-bb76-a2e19ac5b2d5",
+      "atUtc": "2026-08-31T12:32:10.6778931Z"
+    },
+    {
+      "priority": 5,
+      "domain": "Treasury",
+      "key": "treasury-file-count",
+      "tool": "Treasury File Count",
+      "status": "PASS",
+      "evidence": {
+        "note": "treasury surface reachable (authoritative file count requires auth API)",
+        "path": "/health",
+        "ingress": "default/treasury-dashboard",
+        "httpCode": 200,
+        "host": "treasury.korenet.cloud",
+        "timeMs": 39.0
+      },
+      "correlationId": "842b8968-4baa-4cc0-bb76-a2e19ac5b2d5",
+      "atUtc": "2026-08-31T12:32:10.7472946Z"
+    },
+    {
+      "priority": 5,
+      "domain": "Treasury",
+      "key": "treasury-migration",
+      "tool": "Treasury Migration Tracker",
+      "status": "UNKNOWN",
+      "evidence": {
+        "want": 0,
+        "deployment": "default/migration-runner",
+        "ready": 0,
+        "note": "scaled to 0 (idle/complete)"
+      },
+      "correlationId": "842b8968-4baa-4cc0-bb76-a2e19ac5b2d5",
+      "atUtc": "2026-08-31T12:32:12.1714668Z"
+    },
+    {
+      "priority": 6,
+      "domain": "NCD",
+      "key": "ncd-instrument-validator",
+      "tool": "NCD Instrument Validator",
+      "status": "PASS",
+      "evidence": {
+        "note": "NCD issuance surface",
+        "path": "/health",
+        "ingress": "default/ncd-portal",
+        "httpCode": 200,
+        "host": "ncd.korenet.cloud",
+        "timeMs": 34.0
+      },
+      "correlationId": "842b8968-4baa-4cc0-bb76-a2e19ac5b2d5",
+      "atUtc": "2026-08-31T12:32:12.2391022Z"
+    },
+    {
+      "priority": 6,
+      "domain": "NCD",
+      "key": "chain-continuity",
+      "tool": "Chain Continuity Tool",
+      "status": "PASS",
+      "evidence": {
+        "note": "ledger/genesis chain continuity surface",
+        "path": "/health",
+        "ingress": "korenet-umbrella/korenet-akskoreneet-genesisblock07",
+        "httpCode": 200,
+        "host": "genesisblock07.korenet.cloud",
+        "timeMs": 54.0
+      },
+      "correlationId": "842b8968-4baa-4cc0-bb76-a2e19ac5b2d5",
+      "atUtc": "2026-08-31T12:32:12.3239092Z"
+    },
+    {
+      "priority": 8,
+      "domain": "Agents",
+      "key": "agent-status-monitor",
+      "tool": "Agent Status Monitor",
+      "status": "FAIL",
+      "evidence": {
+        "running": 173,
+        "mcpPods": 173,
+        "fullyReady": 172
+      },
+      "correlationId": "842b8968-4baa-4cc0-bb76-a2e19ac5b2d5",
+      "atUtc": "2026-08-31T12:32:38.0684406Z"
+    }
+  ],
+  "missingTools": [],
+  "operatingRules": [
+    "discovery-before-request",
+    "use-existing-capability-first",
+    "evidence-before-representation",
+    "continue-from-existing-chain",
+    "preserve-continuity",
+    "avoid-duplication",
+    "no-new-runbooks",
+    "no-duplicate-orchestrators"
+  ]
+}

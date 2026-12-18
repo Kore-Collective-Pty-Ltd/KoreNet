@@ -1,0 +1,60 @@
+{
+  "eventType": "afra.citizen_campaign.generated",
+  "correlationId": "e8a22937-fab6-4516-8707-2c8d34b32e43",
+  "causationId": "owner-proposed-citizen-package-20260909",
+  "timestampUtc": "2026-09-08T23:25:53.335885+00:00",
+  "status": "PROPOSED CITIZEN BENEFITS PACKAGE",
+  "monthly_ubi_usd": 500,
+  "annual_illustration_usd": 6000,
+  "annual_formula": "500 * 12",
+  "sources": {
+    "U": {
+      "reference": "Owner instruction, 2026-09-09: USD 500 monthly; proposed citizen benefits package; free healthcare, sovereign passport and free education."
+    },
+    "C": {
+      "reference": "00_Programme_Governance/CHARTER_OF_ASSUMPTIONS.md",
+      "sha256": "10f587630bc2d689d86a29f4c9a2d1e76f4dd7df485feac4d63cef94238f6700"
+    },
+    "I": {
+      "reference": "12_Economic_Development/UBI_IMPLEMENTATION.md",
+      "sha256": "3a2fa4f230a76c4d512799efa2a4d9e5d07fedc10abd84c29b83e528cf9bcbbf"
+    },
+    "H": {
+      "reference": "10_Healthcare/SERVICE_MODEL.md",
+      "sha256": "477a136ee6eb032dc852e5b25840c26ecf9af831d10572b2c5404782b72b6c87"
+    },
+    "E": {
+      "reference": "11_Education/EDUCATION_STRATEGY.md",
+      "sha256": "b9ee5ddb2cefe3ae304829e625530be40184f54884954dc85d33dcd82a1010cf"
+    }
+  },
+  "poster_count": 5,
+  "slide_count": 12,
+  "limits": [
+    "No operational, funding or approval claim",
+    "Passport is a programme concept, not a travel document",
+    "Free healthcare and education refer to covered services for eligible people",
+    "No government or partner endorsement implied"
+  ],
+  "files": {
+    "01_income_for_everyday_life.pdf": "9544ce6496086932c5fbe9005d5fbfcdb6369a017ed68b48349501815ee20de7",
+    "01_income_for_everyday_life.png": "098709bac6e8df7dbee74a9be29a2a6f9eb0ee1bde4247427918158a81114f1d",
+    "01_income_for_everyday_life.svg": "c3601bee2d764b89b24efa771bb051ce3befd8ef68d173eb12cce67fb42787b8",
+    "02_healthcare_without_cost_barriers.pdf": "dadde5b513d627467956ddd758ef79df4efabf5791866c7c485ca1e26899603d",
+    "02_healthcare_without_cost_barriers.png": "b8d995fdff3e285b26841d2d83ab99ad5f7be37750c48ed070977579093b60ad",
+    "02_healthcare_without_cost_barriers.svg": "a1b07ee22e5cf1e6443087e3514943948cad61504ca0bc0f257c2540806d785a",
+    "03_education_for_the_next_chapter.pdf": "3bdcbb4f3c367159659aa0e3d61013c9a1fc1e61dea2172e920736008ef87a87",
+    "03_education_for_the_next_chapter.png": "ee6f58636bfe1701f6717108a727abbc3ad5b30a501ca74b3cf0cbac3e20547b",
+    "03_education_for_the_next_chapter.svg": "b465f2646223c297b57c7a83c207f3e48b92ef0dc955142754a70f859fd8fbc5",
+    "04_sovereign_programme_passport.pdf": "442128086bce5505eb936a7835c62574b81f0ef7e38c1516a134d2e64b8d5181",
+    "04_sovereign_programme_passport.png": "95f5de85a5ec903f7ef049011d81d56602189096eacc203370ecaad1317e39ad",
+    "04_sovereign_programme_passport.svg": "b7ccca929a2fe2f29f640f4ba544e3b9f8cdc7da98e336067b085768a1e56f7c",
+    "05_a_connected_citizen_package.pdf": "4754bb9bb755fad28664339fcf8b8d34806fed166d51219d252540283f49def6",
+    "05_a_connected_citizen_package.png": "0f35a5e89d2787f52e622a3b6a5e0078194cedeb96e3959b1e3a66eb42c688fe",
+    "05_a_connected_citizen_package.svg": "ee0272f06dd9bb745e6f4ba19d4b824dbd892c197396d7d02f9124337bdc2fdc",
+    "AFRA_AID_citizen_presentation.pdf": "e0e7b991da0b6b9943c5ecc92062797072edc26ee5170ada9088e1cb2ad5f225",
+    "AFRA_AID_citizen_presentation.pptx": "1f0ae2545ce234584c0a33b7fb8d4adafdb3eb1311812d0c44e12aab61b60d84",
+    "AFRA_AID_five_infographics.pdf": "01713ae460fd024572bd594be969fe70431e67954e3c04a5cc1626206c179ac9",
+    "presentation_contact_sheet.png": "b41782e5f7d2471dfa093336e5637de44af9f68acc6b08b5b5dd4dd3e2993e86"
+  }
+}

@@ -1,0 +1,111 @@
+# KoreNet Omega 10 — Settlement Intelligence Engine GraphQL schema (SDL)
+# Read-only. No mutations — SIE never executes settlement state changes.
+
+schema {
+  query: Query
+}
+
+type Query {
+  """Full settlement intelligence report for a window."""
+  intelligenceReport(window: String!): IntelligenceReport!
+
+  """Certainty scores for a window's pending queue."""
+  certaintyScores(window: String!): [CertaintyScore!]!
+
+  """Historical certainty scores for one settlement."""
+  settlementHistory(settlementId: String!, limit: Int! = 50): [JSON!]!
+}
+
+scalar JSON
+
+type Driver {
+  factor: String!
+  weight: Float!
+  detail: String!
+}
+
+enum Outcome {
+  COMPLETE
+  DELAYED
+  FAILED
+}
+
+type CertaintyScore {
+  settlementId: String!
+  corridor: String!
+  certainty: Float!
+  band: String!
+  predictedOutcome: String!
+  predictedCompletionMinutes: Float
+  requiresAttention: Boolean!
+  drivers: [Driver!]!
+}
+
+type Outcome_ {
+  window: String!
+  scored: Int!
+  complete: Int!
+  delayed: Int!
+  failed: Int!
+  meanCertainty: Float!
+  atRiskValue: String!
+  scores: [CertaintyScore!]!
+}
+
+type SlaForecast {
+  window: String!
+  horizonMinutes: Int!
+  currentComplianceRate: Float!
+  forecastComplianceRate: Float!
+  forecastBreaches: Int!
+  breachProbability: Float!
+  trend: String!
+  atRiskSettlementIds: [String!]!
+}
+
+type LiquidityAtRisk {
+  window: String!
+  totalAtRisk: String!
+  expectedShortfall: String!
+  confidenceLevel: Float!
+}
+
+type ReconBreak {
+  breakId: String!
+  classification: String!
+  corridor: String!
+  amountDelta: String!
+  confidence: Float!
+  rootCause: String!
+  recommendedRunbook: String
+}
+
+type ExceptionCluster {
+  clusterId: Int!
+  label: String!
+  size: Int!
+  dominantType: String!
+  dominantCorridor: String!
+  dominantRail: String!
+  meanAgeMinutes: Float!
+  rootCauseHypothesis: String!
+  memberIds: [String!]!
+}
+
+type RunbookProposal {
+  runbookId: String!
+  rationale: String!
+  expectedOutcome: String!
+  confirmationPhrase: String!
+}
+
+type IntelligenceReport {
+  window: String!
+  correlationId: String!
+  outcome: Outcome_
+  slaForecast: SlaForecast
+  liquidityAtRisk: LiquidityAtRisk
+  reconBreaks: [ReconBreak!]!
+  exceptionClusters: [ExceptionCluster!]!
+  recommendedRunbooks: [RunbookProposal!]!
+}

@@ -1,0 +1,88 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Document xmlns="urn:iso:std:iso:20022:tech:xsd:pacs.008.001.08">
+  <FIToFICstmrCdtTrf>
+    <GrpHdr>
+      <MsgId>TRN2025123023012544C86D</MsgId>
+      <CreDtTm>2025-12-30T23:01:25.538608+00:00Z</CreDtTm>
+      <NbOfTxs>1</NbOfTxs>
+      <SttlmInf>
+        <SttlmMtd>CLRG</SttlmMtd>
+      </SttlmInf>
+    </GrpHdr>
+    <CdtTrfTxInf>
+      <PmtId>
+        <InstrId>TRN2025123023012544C86D</InstrId>
+        <EndToEndId>KORE-TXN-1CAE7E04-5333</EndToEndId>
+        <TxId>38d49873-4b8b-4a53-94de-0ae666d47da1</TxId>
+        <UETR>38d49873-4b8b-4a53-94de-0ae666d47da1</UETR>
+      </PmtId>
+      <IntrBkSttlmAmt Ccy="USD">70000.00</IntrBkSttlmAmt>
+      <IntrBkSttlmDt>2026-06-25</IntrBkSttlmDt>
+      <ChrgBr>DEBT</ChrgBr>
+      <InstgAgt>
+        <FinInstnId>
+          <BICFI>KORENETVXXX</BICFI>
+          <Nm>KoreNet Infrastructure</Nm>
+        </FinInstnId>
+      </InstgAgt>
+      <InstdAgt>
+        <FinInstnId>
+          <BICFI>CIBCCATT</BICFI>
+          <Nm>Canadian Imperial Bank of Commerce</Nm>
+        </FinInstnId>
+      </InstdAgt>
+      <IntrmyAgt1>
+        <FinInstnId>
+          <BICFI>PNBPUS3NNYC</BICFI>
+          <Nm>Wells Fargo Bank N.A.</Nm>
+        </FinInstnId>
+      </IntrmyAgt1>
+      <Dbtr>
+        <Nm>KORE COLLECTIVE PTY LTD</Nm>
+        <PstlAdr>
+          <StrtNm>KoreNet Primary Settlement Node</StrtNm>
+          <Ctry>ZA</Ctry>
+        </PstlAdr>
+      </Dbtr>
+      <DbtrAcct>
+        <Id>
+          <Othr>
+            <Id>INVESTEC-NOSTRO-MARJORIE-20B</Id>
+          </Othr>
+        </Id>
+      </DbtrAcct>
+      <DbtrAgt>
+        <FinInstnId>
+          <BICFI>IABOROZAXXX</BICFI>
+          <Nm>Investec Bank Limited</Nm>
+        </FinInstnId>
+      </DbtrAgt>
+      <CdtrAgt>
+        <FinInstnId>
+          <BICFI>CIBCCATT</BICFI>
+          <Nm>Canadian Imperial Bank of Commerce</Nm>
+        </FinInstnId>
+      </CdtrAgt>
+      <Cdtr>
+        <Nm>GUY R VANDAL</Nm>
+        <PstlAdr>
+          <StrtNm>1543 ST MARY'S, WINNIPEG, MB, R2M 3V8</StrtNm>
+          <Ctry>CA</Ctry>
+        </PstlAdr>
+      </Cdtr>
+      <CdtrAcct>
+        <Id>
+          <Othr>
+            <Id>5566134</Id>
+          </Othr>
+        </Id>
+      </CdtrAcct>
+      <Purp>
+        <Cd>OTHR</Cd>
+      </Purp>
+      <RmtInf>
+        <Ustrd>KORENET-GUY-VANDAL-70K-USD//KORE-TXN-1CAE7E04-5333</Ustrd>
+      </RmtInf>
+    </CdtTrfTxInf>
+  </FIToFICstmrCdtTrf>
+</Document>

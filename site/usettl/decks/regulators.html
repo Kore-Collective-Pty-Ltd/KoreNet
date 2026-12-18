@@ -1,0 +1,16 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><title>USETTL — For Regulators</title>
+<style>
+body{margin:0;font-family:'Segoe UI',sans-serif;background:#10141c;color:#fff}
+.slide{min-height:100vh;display:flex;flex-direction:column;justify-content:center;padding:8vw}
+.slide:nth-child(even){background:#151b27}
+h1{font-size:52px}h2{font-size:38px;color:#7fb3ff}p,li{font-size:20px;color:#c6cfdd;max-width:840px}
+.g{color:#7fb3ff}ul{line-height:2}
+</style></head><body>
+<section class="slide"><h1>USETTL<span class="g"> · Regulatory briefing</span></h1><p>A bank-led settlement consortium designed to be supervised — not to evade supervision.</p></section>
+<section class="slide"><h2>Provenance is the architecture</h2><ul><li>Every record carries a provenance envelope: LOCAL_IMPLEMENTATION, AUTHORIZED_DELEGATE, or UNAVAILABLE.</li><li>A failed upstream reports UNAVAILABLE — fabricated status is a canonical violation.</li><li>Desk-side settlement and bank-side posting are recorded as distinct truths.</li></ul></section>
+<section class="slide"><h2>Fail-closed controls</h2><ul><li>State changes require exact confirmation phrases — admission and crossings are gated, never ambient.</li><li>No payment instruction issues on an unaccepted rail.</li><li>Membership, mTLS router grants, and scope are revocable — and revocations are recorded.</li></ul></section>
+<section class="slide"><h2>Audit surface</h2><ul><li>LICK-signed ledger-finality state chain — tamper-evident.</li><li>KoreChain DLT anchors on settled crossings — immutable evidence.</li><li>Bank-acknowledgement records (MT910/pacs.002) reconciled per crossing.</li><li>Reconciliation verdicts: MATCHED / MISSING / REFERENCE_MISMATCH / UNRESOLVED — all reported, none suppressed.</li></ul></section>
+<section class="slide"><h2>Member obligations &amp; enforcement</h2><ul><li>Signed KSSCP pairing manifest = scoped delegation, explicit and expirable.</li><li>Release obligations on published timetables.</li><li>Suspension → revocation → sweep clauses are written into the membership deed.</li></ul></section>
+<section class="slide"><h2>Supervision hooks</h2><p>Regulator read-only visibility can be provisioned per jurisdiction — crossings, member status, reconciliation verdicts and drift reports, with provenance preserved. Contact the operator desk.</p></section>
+<section class="slide"><h1>Questions<span class="g">?</span></h1><p>usettl.korenet.cloud/resources — whitepaper, technical handbook, membership deed template.</p></section>
+</body></html>

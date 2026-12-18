@@ -1,0 +1,124 @@
+# End-to-end production orchestration - LIFE = KoreNet under Benjii Prime quorum.
+version: "1.0.0"
+mode: FAIL_CLOSED
+updatedAt: 2026-06-18T00:00:00Z
+orchestratorId: e2e-production-orchestrator-v1
+commandTriad:
+  quorumAuthority: benjii-prime
+  executionEngine: copilot-prime
+  sitrepCorrelation: mass
+  apexOversight: sovereign-cloud
+
+defaults:
+  priorPayrollRunbook: EPR-RB-20260607211128-BCB3D24B
+  lastRunArtifact: artifacts/emergency_payroll/last-run.json
+  payrollParallelTier: PARALLEL_250
+
+# Known new CRM employees pending first settlement (vs priorPayrollRunbook baseline).
+knownNewEmployees:
+  - beneficiaryId: EMP-294392
+    name: Tressia Ann Harman
+    amount: 30000
+    currency: USD
+  - beneficiaryId: EMP-826071
+    name: Swinny Maudi Mogale
+    amount: 801240
+    currency: ZAR
+  - beneficiaryId: EMP-929401
+    name: Brittny Anderson
+    amount: 30000
+    currency: USD
+  - beneficiaryId: EMP-518155
+    name: Rian Van Der Walt
+    amount: 801500
+    currency: ZAR
+    destinationAccountNumber: "63123763898"
+    bic: FIRNZAJJ
+    email: rian.van.der.walt@korenet.cloud
+
+# Operator headcount targets (232 baseline settled + 18 new = 250 fleet total).
+payrollHeadcount:
+  expectedFleetTotal: 250
+  expectedNewEmployees: 18
+
+# Secondary import pass: 4 additional employees arriving later (2 may arrive early).
+# Populate employees[] with beneficiaryId/name/amount/currency, then re-run import.
+# Run: python3 Scripts/import_pending_payroll_salaries_v1.py --secondary
+pendingSecondaryImport:
+  expectedCount: 4
+  note: Run import_pending_payroll_salaries_v1.py --secondary when roster is updated
+  employees:
+    - beneficiaryId: EMP-753139
+      name: Abigail C Bozeman
+      amount: 65500
+      currency: USD
+      destinationAccountNumber: "7054564542"
+      bic: NFCUUS33XXX
+      email: abigail@korenet.cloud
+      country: US
+      department: Operations
+      position: Employee
+      rail: Pacs008
+
+phases:
+  - id: PNR_PREFLIGHT
+    fleetPhase: PNR_GOVERNANCE
+    script: Scripts/pnr_preflight_check.py
+    required: true
+
+  - id: LIFE_LADDER_GATE
+    fleetPhase: LIFE_LADDER
+    script: Scripts/probe_life_ladder_phase0.py
+    required: true
+
+  - id: BENJII_PRIME_QUORUM
+    fleetPhase: UNIFIED_ECOSYSTEM
+    module: fleet_production_quorum
+    required: true
+
+  - id: UNIFIED_ECOSYSTEM_MASTER
+    fleetPhase: UNIFIED_ECOSYSTEM
+    script: Scripts/execute_unified_ecosystem_master_orchestrator_v1.py
+    required: true
+
+  - id: REMAINING_PRODUCTION_RUNBOOKS
+    fleetPhase: EXECUTION_ENGINE
+    script: Scripts/execute_remaining_production_runbooks_v1.py
+    required: true
+    flags:
+      - --include-fleet-manifest-sync
+      - --include-master-vault-sync
+      - --include-bank-integrations
+      - --include-uetr-uv-unification
+      - --include-unified-ecosystem-master
+      - --include-ingress-tls-godaddy
+
+  - id: INGRESS_TLS_GODADDY
+    fleetPhase: INFRASTRUCTURE
+    script: Scripts/ensure_godaddy_wildcard_ingress_tls_v1.py
+    required: true
+
+  - id: PROBE_NEW_PAYROLL_EMPLOYEES
+    fleetPhase: CUSTOMER_FRONTLINE
+    script: Scripts/probe_emergency_payroll_new_employees_v1.py
+    required: true
+
+  - id: NEW_EMPLOYEE_DOCUMENT_PACKS
+    fleetPhase: CUSTOMER_FRONTLINE
+    script: Scripts/execute_new_employee_payroll_document_packs_v1.py
+    required: true
+
+  - id: EMERGENCY_PAYROLL_NEW_EMPLOYEES
+    fleetPhase: BATCH_SETTLEMENT
+    script: Scripts/execute_emergency_payroll_sovereign_orchestration.py
+    required: false
+    liveRequiresApprovals: true
+
+  - id: UETR_UV_POST_PAYROLL
+    fleetPhase: UETR_UV_UNIFICATION
+    script: Scripts/execute_uetr_uv_koreid_unification_v1.py
+    required: false
+
+confirmations:
+  customerVisible: "CONFIRM RUNBOOK EXECUTION: RB-CUSTOMER-VISIBLE-FULL-STACK-GO-LIVE-V1"
+  forceLift: "CONFIRM RUNBOOK EXECUTION: RB-FORCE-LIQUIDITY-LIFT-QUANTUM-SOV-001"

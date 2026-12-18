@@ -1,0 +1,129 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://korenet.cloud/schemas/events/v1/ReconciliationMismatch.json",
+  "title": "ReconciliationMismatch Event",
+  "description": "Event emitted when a reconciliation mismatch is detected",
+  "allOf": [
+    { "$ref": "EventEnvelope.json" }
+  ],
+  "properties": {
+    "eventType": {
+      "const": "ReconciliationMismatch"
+    },
+    "payload": {
+      "type": "object",
+      "required": [
+        "mismatchId",
+        "transactionId",
+        "mismatchType",
+        "mismatchReason",
+        "detectedAt"
+      ],
+      "properties": {
+        "mismatchId": {
+          "type": "string",
+          "description": "Unique identifier for this mismatch"
+        },
+        "transactionId": {
+          "type": "string",
+          "description": "Internal transaction identifier"
+        },
+        "mismatchType": {
+          "type": "string",
+          "enum": [
+            "AMOUNT_VARIANCE",
+            "MISSING_BANK_CREDIT",
+            "MISSING_INTERNAL_POST",
+            "DUPLICATE_CREDIT",
+            "BENEFICIARY_MISMATCH",
+            "CURRENCY_MISMATCH",
+            "DATE_VARIANCE",
+            "REFERENCE_MISMATCH",
+            "UNKNOWN"
+          ],
+          "description": "Type of mismatch detected"
+        },
+        "mismatchReason": {
+          "type": "string",
+          "description": "Human-readable description of the mismatch"
+        },
+        "mismatchSeverity": {
+          "type": "string",
+          "enum": ["LOW", "MEDIUM", "HIGH", "CRITICAL"],
+          "description": "Severity of the mismatch"
+        },
+        "internalReference": {
+          "type": "string",
+          "description": "Internal system reference"
+        },
+        "providerReference": {
+          "type": "string",
+          "description": "Provider reference"
+        },
+        "bankReference": {
+          "type": "string",
+          "description": "Bank reference"
+        },
+        "uetr": {
+          "type": "string",
+          "format": "uuid",
+          "description": "Unique End-to-End Transaction Reference"
+        },
+        "expectedAmount": {
+          "type": "number",
+          "description": "Expected transaction amount"
+        },
+        "actualAmount": {
+          "type": "number",
+          "description": "Actual observed amount"
+        },
+        "currency": {
+          "type": "string",
+          "pattern": "^[A-Z]{3}$",
+          "description": "ISO 4217 currency code"
+        },
+        "amountVariance": {
+          "type": "number",
+          "description": "Variance between expected and actual amounts"
+        },
+        "expectedBeneficiary": {
+          "type": "string",
+          "description": "Expected beneficiary"
+        },
+        "actualBeneficiary": {
+          "type": "string",
+          "description": "Actual beneficiary observed"
+        },
+        "detectedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Timestamp when mismatch was detected"
+        },
+        "detectedBy": {
+          "type": "string",
+          "enum": ["AUTO", "MANUAL", "RULE"],
+          "description": "How the mismatch was detected"
+        },
+        "ruleId": {
+          "type": "string",
+          "description": "ID of the rule that detected the mismatch (if applicable)"
+        },
+        "requiresEscalation": {
+          "type": "boolean",
+          "description": "Whether this mismatch requires immediate escalation"
+        },
+        "suggestedActions": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "Suggested remediation actions"
+        },
+        "mismatchDetails": {
+          "type": "object",
+          "description": "Additional mismatch details"
+        }
+      }
+    }
+  }
+}

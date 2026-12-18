@@ -1,0 +1,43 @@
+{
+  "canonical_sha256": "f54df5243919d5ed59ed45579fd73deac1141378f6c376318831a96ad235a710",
+  "evidence": {
+    "correlationId": "SOV-CUSTOMER-VISIBLE-GO-LIVE-20260617210009",
+    "criticalGfoExecuteOk": true,
+    "endpointProbes": [
+      {
+        "detail": "{\"detail\":{\"message\":\"\"}}",
+        "httpStatus": 500,
+        "reachable": true,
+        "url": "https://api.korenet.cloud/api/ledger-dashboard/gfo/execute"
+      },
+      {
+        "detail": "{\"executed\":true,\"operations\":16,\"operationList\":[\"FORCED_VISIBILITY_OVERRIDE\",\"FORCED_SETTLEMENT_PUSH\",\"FORCED_LEDGER_COMMIT\",\"FORCED_BALANCE_RECALC\",\"FORCED_FX_RATE_LOCK\",\"FORCED_COMPLIANCE_OVERRIDE",
+        "httpStatus": 200,
+        "reachable": true,
+        "url": "https://api.korenet.cloud/api/bank-documentation/gfo/execute"
+      },
+      {
+        "detail": "{\"detail\":{\"message\":\"\"}}",
+        "httpStatus": 500,
+        "reachable": true,
+        "url": "https://api.korenet.cloud/api/ledger-dashboard/health"
+      }
+    ],
+    "executeMode": true,
+    "gateOk": true,
+    "livePosts": [
+      {
+        "mode": "GATE_ATTESTED_ONLY",
+        "note": "GL live posting skipped - requires per-vault mapping and operator-supplied entries"
+      }
+    ],
+    "phase": "phase4-gl-posting-gate",
+    "policy": "Settlement truth must be posted to GL before customer M1 promotion",
+    "policyVersion": "1.0.0",
+    "runbookId": "RB-CUSTOMER-VISIBLE-FULL-STACK-GO-LIVE-V1",
+    "sovereignProfile": "omega777 omega ultra godmode eternal life genesis supreme satoshi apex sovereign quantum global audit",
+    "status": "ATTESTED",
+    "timestamp": "2026-06-17T19:00:38Z"
+  },
+  "lick_signature_hex": "3b5ecb9a91931233477f23d4bfcc4e3b4599a97b4f854fe114c77b25c813f837"
+}

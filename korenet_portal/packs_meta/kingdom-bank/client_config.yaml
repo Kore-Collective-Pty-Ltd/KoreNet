@@ -1,0 +1,60 @@
+# KoreNet Rails — Tenant Configuration
+# Tenant: Kingdom Bank Ltd
+# Subdomain: kingdom-bank.korenet.cloud
+# Generated: May 27, 2026
+
+tenant:
+  id: kingdom-bank
+  name: "Kingdom Bank Ltd"
+  type: "Commercial Bank"
+  subdomain: kingdom-bank.korenet.cloud
+  registration: "Kore Collective (Pty) Ltd · 2020/118214/07"
+  swift_code:        CIFIKENA
+  branch_code:       "000330"
+  jurisdiction:      CBK
+  regulatory_tier:   TIER_1_INSTITUTIONAL
+  weekly_limit:      "500000000.00"
+  settlement_currency: KES
+
+endpoints:
+  portal: https://korenet.cloud
+  rails:  https://kingdom-bank.korenet.cloud
+  api:    https://api.korenet.cloud
+  oauth:  https://auth.korenet.cloud
+  token_url: https://auth.korenet.cloud/oauth2/token
+  jwks_url: https://auth.korenet.cloud/.well-known/jwks.json
+  openid_configuration: https://auth.korenet.cloud/.well-known/openid-configuration
+
+oauth2:
+  grant_type: client_credentials
+  client_id: "ki_70d71ee1ff318b3ab69bcaedf669785d"
+  client_secret: REDACTED_PROVIDED_AT_BUILD_FROM_KEY_VAULT
+  audience:
+    - https://api.korenet.cloud
+    - https://kingdom-bank.korenet.cloud
+  scope: "rails:read rails:write transfers:read transfers:write vault:read ledger:read sentinel:read kip:submit vault:write vault:pair transfers:bulk compliance:read"
+
+mtls:
+  enabled: true
+  client_certificate: certificates/kingdom-bank-client.crt
+  client_key:         certificates/kingdom-bank-client.key
+  client_bundle_pem:  certificates/kingdom-bank-client.pem
+  client_bundle_pfx:  certificates/kingdom-bank-client.pfx
+  client_fullchain:   certificates/kingdom-bank-client.fullchain.pem
+  pfx_passphrase:     "REDACTED_PROVIDED_AT_BUILD_FROM_KEY_VAULT"
+  issuing_ca:         certificates/korenet-issuing-ca.crt
+  sha256_fingerprint: "46:A3:A3:21:48:16:3E:EF:C0:54:68:6B:8F:EE:F9:EB:D5:F7:42:09:7B:92:1E:5A:B7:A3:79:80:AF:CB:39:C6"
+  sha1_fingerprint:   "A4:9B:41:B1:2A:E2:57:99:F9:8D:F7:66:BF:6E:2B:37:32:1F:CD:C8"
+  subject_dn:         "KE, ST = Nairobi, L = Nairobi, O = KoreNet Rails, OU = Kingdom Bank Ltd, CN = kingdom-bank.korenet.cloud, emailAddress = ops@kingdom-bank.korenet.cloud"
+  valid_from:         "May 27, 2026"
+  valid_until:        "May 27, 2027"
+
+security:
+  jwt_algorithm: HS256
+  jwt_kid: korenet-rails-hs256-g1
+  jwt_secret_env: KINGDOM_BANK_JWT_SECRET
+  bearer_token_env: KINGDOM_BANK_JWT
+  fail_closed: true
+  lick_signing: required
+  sentinel_tier: B
+  signatories_required: 2

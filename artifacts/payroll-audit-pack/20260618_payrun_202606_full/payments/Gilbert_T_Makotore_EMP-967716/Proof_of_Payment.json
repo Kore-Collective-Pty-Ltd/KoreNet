@@ -1,0 +1,29 @@
+{
+  "success": true,
+  "documentType": "PROOF_OF_PAYMENT",
+  "documentId": "POP-38A7794F",
+  "bankSide": "sender",
+  "uetr": "0c483ee5-37c7-4e3c-b1fd-94e4cb75b731",
+  "koreId": "EPR-EPR-RB-20260607211128-BCB3D24B-EMP-967716",
+  "senderAccount": "62792142095",
+  "senderAccountNumber": "62792142095",
+  "beneficiaryAccount": "200997388813",
+  "beneficiaryAccountNumber": "200997388813",
+  "issuedBy": "Kore Collective (Pty) Ltd",
+  "bankStamp": "Kore Collective - AUTHORIZED PAYROLL",
+  "bankConnector": "FNB-SA-ZA",
+  "amount": "798700.00",
+  "currency": "ZAR",
+  "beneficiaryName": "Gilbert T Makotore",
+  "transactionRef": "EFT-EMP-967716-202606",
+  "status": "PAYMENT CONFIRMED AND APPLIED",
+  "issuedAt": "2026-06-18T17:19:54Z",
+  "sovereignMode": true,
+  "sovereignSeal": {
+    "sealId": "SEAL-POP-38A7794F",
+    "authority": "KoreNet Sovereign Authority",
+    "status": "STAMPED_AND_SEALED",
+    "sealHash": "5aea8cf3c7ec7d95f870f624c68f7f7e776167d0733344e3d228d789a338b136",
+    "lickVersion": "V6"
+  }
+}

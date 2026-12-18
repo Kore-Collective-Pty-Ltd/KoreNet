@@ -1,0 +1,58 @@
+{
+  "displayName": "KoreNet Omega 20 — Observability Coverage Intelligence Observability",
+  "description": "Azure Monitor workbook / dashboard definition for the OBS (Observability Coverage Intelligence) service. Panels derive from the obs.report AppEvents plus per-route AppRequests and readiness probes.",
+  "tiles": [
+    {
+      "title": "Coverage reports produced (rate)",
+      "type": "timechart",
+      "query": "AppEvents | where Name == 'obs.report' | summarize count() by bin(TimeGenerated, 15m)"
+    },
+    {
+      "title": "All entities covered (latest)",
+      "type": "stat",
+      "query": "AppEvents | where Name == 'obs.report' | top 1 by TimeGenerated desc | project tostring(Properties['allEntitiesCovered'])"
+    },
+    {
+      "title": "Failing entities trend",
+      "type": "timechart",
+      "query": "AppEvents | where Name == 'obs.report' | summarize max(toint(Properties['failingCount'])) by bin(TimeGenerated, 1h)"
+    },
+    {
+      "title": "Detected gaps per report",
+      "type": "timechart",
+      "query": "AppEvents | where Name == 'obs.report' | summarize avg(toint(Properties['gapCount'])) by bin(TimeGenerated, 1h)"
+    },
+    {
+      "title": "Proposed remediation runbooks per report",
+      "type": "timechart",
+      "query": "AppEvents | where Name == 'obs.report' | summarize avg(toint(Properties['proposalCount'])) by bin(TimeGenerated, 1h)"
+    },
+    {
+      "title": "Error rate by code (korenet-infrastructure-errors)",
+      "type": "barchart",
+      "query": "AppExceptions | where Properties['source'] == 'omega20-obs-coverage-intelligence' | summarize count() by tostring(Properties['errorCode'])"
+    },
+    {
+      "title": "Request latency by route (p50/p95/p99)",
+      "type": "timechart",
+      "query": "AppRequests | where AppRoleName == 'omega20-obs-coverage-intelligence' | summarize percentiles(DurationMs, 50, 95, 99) by Name, bin(TimeGenerated, 5m)"
+    },
+    {
+      "title": "Request error-rate by route (4xx/5xx)",
+      "type": "barchart",
+      "query": "AppRequests | where AppRoleName == 'omega20-obs-coverage-intelligence' | where toint(ResultCode) >= 400 | summarize count() by Name, ResultCode"
+    },
+    {
+      "title": "Readiness (/readyz: LICK signing + auth + persistence + upstream)",
+      "type": "stat",
+      "query": "AppRequests | where Url endswith '/readyz' | top 1 by TimeGenerated desc"
+    }
+  ],
+  "alerts": [
+    { "name": "OBS error surge", "condition": "count of korenet-infrastructure-errors from omega20-obs-coverage-intelligence > 10 in 5m", "severity": 2 },
+    { "name": "OBS upstream unreachable", "condition": "errorCode == 'UPSTREAM_UNREACHABLE' occurs > 3 in 5m", "severity": 2 },
+    { "name": "OBS LICK signing disabled", "condition": "readyz.lickSigning == false", "severity": 1 },
+    { "name": "Failing entities present", "condition": "obs.report failingCount > 0", "severity": 2 },
+    { "name": "Coverage regressed (not all covered)", "condition": "obs.report allEntitiesCovered == false for > 6h", "severity": 3 }
+  ]
+}

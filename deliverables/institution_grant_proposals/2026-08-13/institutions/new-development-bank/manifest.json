@@ -1,0 +1,57 @@
+{
+  "schema": "korenet.institution-grant-proposal-pack/v1",
+  "generatedDate": "2026-08-13",
+  "proposalStatus": "CONDITIONAL PROPOSAL - NO FUNDS COMMITTED OR DISBURSED",
+  "institution": "New Development Bank",
+  "abbreviation": "NDB",
+  "registryType": "BRICS Development",
+  "registryHeadquarters": "Shanghai",
+  "currency": "USD",
+  "configuredFxRate": "1.0",
+  "proposedGrantUsd": "100000000000.00",
+  "calculatedCurrencyEquivalent": "100000000000.00",
+  "registryPath": "korenet_infrastructure/sovereign/global_nations_registry.py",
+  "registrySha256": "8fdbba0e4e62cf2efbfbb0eed12bb20d0162ad9efa70875df0f77d12d32c986e",
+  "fundsCommitted": false,
+  "fundsDisbursed": false,
+  "credentialsIssued": false,
+  "bankInstructionCreated": false,
+  "documents": [
+    {
+      "filename": "00_Cover_Letter.pdf",
+      "title": "Institutional Development Proposal Cover Letter",
+      "sha256": "06ad1f64887b0b4b7a873eb7e2e1db87df627a703ac99934b36f4f3f7fe84324",
+      "sizeBytes": 3698
+    },
+    {
+      "filename": "01_Executive_Institution_Proposal.pdf",
+      "title": "Executive Institution Grant Proposal",
+      "sha256": "bf574bee48791a7a4d7c3ecd6ebd96dc51329a87011e9a8f96188b5364e58da0",
+      "sizeBytes": 4090
+    },
+    {
+      "filename": "02_Institution_and_Funding_Profile.pdf",
+      "title": "Institution and Funding Profile",
+      "sha256": "3fc142795851772afffd30450e8e205381b5d1ea2a646278bcbeb4b922b6fac7",
+      "sizeBytes": 3692
+    },
+    {
+      "filename": "03_Technical_Integration_Overview.pdf",
+      "title": "Technical Integration Overview",
+      "sha256": "96a2b4ca6ad1fa4e2adde2f86317fff8e6dcfafae8078902cf05fc7bf0bf9dba",
+      "sizeBytes": 3888
+    },
+    {
+      "filename": "04_Governance_Due_Diligence_and_Controls.pdf",
+      "title": "Governance, Due Diligence and Controls",
+      "sha256": "91e1ffd07faee809420074c6567ccaa07953874d6c02a3155d6d7d87c0636444",
+      "sizeBytes": 3749
+    },
+    {
+      "filename": "05_Implementation_and_Engagement_Plan.pdf",
+      "title": "Implementation and Engagement Plan",
+      "sha256": "8beb17bd3f0bc5c177d720c107b72ec745f4aaf5f1fcc4c06f94fa3046b5354c",
+      "sizeBytes": 4927
+    }
+  ]
+}

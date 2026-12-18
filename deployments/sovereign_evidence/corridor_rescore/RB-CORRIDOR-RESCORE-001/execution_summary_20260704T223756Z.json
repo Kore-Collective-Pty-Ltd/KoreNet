@@ -1,0 +1,44 @@
+{
+  "runbookId": "RB-CORRIDOR-RESCORE-001",
+  "correlationId": "a3f7c2e1-9b4d-4e6a-8f21-7c5d9e0a1b23",
+  "timestamp": "2026-07-04T22:37:56.438404+00:00",
+  "status": "COMPLETED",
+  "mode": "DRY_RUN",
+  "movesMoney": false,
+  "setsCustomerVisible": false,
+  "corridorsScored": 2,
+  "publish": {
+    "published": 0,
+    "skipped": "dryRun"
+  },
+  "scores": [
+    {
+      "eventType": "corridor.scored",
+      "corridor": "ZAR-USD",
+      "currency": "USD",
+      "liquidityAvailable": "1000000.00",
+      "liquidityRequired": "1200000.00",
+      "coverageRatio": "0.8333",
+      "score": 83,
+      "status": "TIGHT",
+      "computedAt": "2026-07-04T22:37:56.436865+00:00",
+      "runbookId": "RB-CORRIDOR-RESCORE-001",
+      "correlationId": "a3f7c2e1-9b4d-4e6a-8f21-7c5d9e0a1b23",
+      "source": "RB-CORRIDOR-RESCORE-001"
+    },
+    {
+      "eventType": "corridor.scored",
+      "corridor": "USD-EUR",
+      "currency": "EUR",
+      "liquidityAvailable": "5000000",
+      "liquidityRequired": "5000000",
+      "coverageRatio": "1.0000",
+      "score": 100,
+      "status": "HEALTHY",
+      "computedAt": "2026-07-04T22:37:56.436896+00:00",
+      "runbookId": "RB-CORRIDOR-RESCORE-001",
+      "correlationId": "a3f7c2e1-9b4d-4e6a-8f21-7c5d9e0a1b23",
+      "source": "RB-CORRIDOR-RESCORE-001"
+    }
+  ]
+}

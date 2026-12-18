@@ -1,0 +1,26 @@
+bank:
+  name: Revolut Ltd
+  bic: REVOGB21
+  canonicalCountry: GB
+  canonicalJurisdiction: United Kingdom / FCA
+
+requestedLocation:
+  country: NL
+  location: Netherlands
+  verification: REQUESTED_UNVERIFIED
+
+integration:
+  tenantId: revolut-netherlands
+  status: DECLARED_UNPROVISIONED
+  productionHost: revolut-netherlands.korenet.cloud
+  sandboxHost: sandbox.revolut-netherlands.korenet.cloud
+  sandboxSettling: false
+  trustedTopologyActive: false
+  ledgerPostingEnabled: false
+  railsActive: false
+
+credentialAliases:
+  - REVO-NL-CLIENT-ID
+  - REVO-NL-CLIENT-SECRET
+  - REVO-NL-MTLS-CERTIFICATE
+  - REVO-NL-BASE-URL

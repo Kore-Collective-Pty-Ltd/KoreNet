@@ -1,0 +1,561 @@
+{
+  "chain_0": {
+    "chain": "CHAIN_0_PREFLIGHT",
+    "status": "ALL_GATES_PASSED",
+    "gates": [
+      {
+        "service": "LedgerConvergenceEngine",
+        "required_state": "RUNNING",
+        "actual_state": "RUNNING",
+        "checked_at": "2026-01-18T15:35:20.919933",
+        "passed": true
+      },
+      {
+        "service": "SentinelEnforcementService",
+        "required_state": "ARMED",
+        "actual_state": "ARMED",
+        "checked_at": "2026-01-18T15:35:20.919944",
+        "passed": true
+      },
+      {
+        "service": "LICK.SigningAuthority",
+        "required_state": "ACTIVE",
+        "actual_state": "ACTIVE",
+        "checked_at": "2026-01-18T15:35:20.919955",
+        "passed": true
+      },
+      {
+        "service": "RegulatorRouting",
+        "required_state": "ONLINE",
+        "actual_state": "ONLINE",
+        "checked_at": "2026-01-18T15:35:20.920001",
+        "passed": true
+      },
+      {
+        "service": "CoreBankingAdapters",
+        "required_state": "LIVE",
+        "actual_state": "LIVE",
+        "checked_at": "2026-01-18T15:35:20.920015",
+        "passed": true
+      },
+      {
+        "service": "ChannelAdapters",
+        "required_state": "LIVE",
+        "actual_state": "LIVE",
+        "checked_at": "2026-01-18T15:35:20.920025",
+        "passed": true
+      },
+      {
+        "service": "MobileAdapters",
+        "required_state": "LIVE",
+        "actual_state": "LIVE",
+        "checked_at": "2026-01-18T15:35:20.920031",
+        "passed": true
+      }
+    ],
+    "completed_at": "2026-01-18T15:35:20.920058"
+  },
+  "chain_1": {
+    "chain": "CHAIN_1_EXTERNAL_ACK_BINDING",
+    "bindings_count": 5,
+    "mismatches_count": 1,
+    "bindings": [
+      {
+        "kore_id": "KORE-FE1071D65520",
+        "canonical_refs": {
+          "uetr": "UETR-C293EC1B",
+          "hogan_ref": "HOGAN-7622BA51"
+        },
+        "bound_at": "2026-01-18T15:35:20.920968",
+        "lick_signature": "LICK-SOVEREIGN-131600ae0e43e3618af367b4cb77f6b9",
+        "status": "CANONICAL_TRUTH_ATTACHED"
+      },
+      {
+        "kore_id": "KORE-1D841CBF58E5",
+        "canonical_refs": {
+          "uetr": "UETR-802934CA"
+        },
+        "bound_at": "2026-01-18T15:35:20.921070",
+        "lick_signature": "LICK-SOVEREIGN-a07f8911afff55dd5bfc00ab67af74bf",
+        "status": "CANONICAL_TRUTH_ATTACHED"
+      },
+      {
+        "kore_id": "KORE-D03C57627335",
+        "canonical_refs": {
+          "uetr": "UETR-8B05E327",
+          "imad": "IMAD-08977C46",
+          "omad": "OMAD-4A6A8185"
+        },
+        "bound_at": "2026-01-18T15:35:20.921126",
+        "lick_signature": "LICK-SOVEREIGN-34fcc168f9a29126da9da91bd2b4d070",
+        "status": "CANONICAL_TRUTH_ATTACHED"
+      },
+      {
+        "kore_id": "KORE-4CABE1937E45",
+        "canonical_refs": {
+          "uetr": "UETR-98CF4F97",
+          "nostro_ref": "NOSTRO-BABC5571"
+        },
+        "bound_at": "2026-01-18T15:35:20.921172",
+        "lick_signature": "LICK-SOVEREIGN-b9fae03494a8c4b0347be1f53a578ab0",
+        "status": "CANONICAL_TRUTH_ATTACHED"
+      },
+      {
+        "kore_id": "KORE-4029395F8CE9",
+        "canonical_refs": {
+          "uetr": "UETR-F4C215E3",
+          "nostro_ref": "NOSTRO-14EBDEAD",
+          "vostro_ref": "VOSTRO-834AD94E"
+        },
+        "bound_at": "2026-01-18T15:35:20.921216",
+        "lick_signature": "LICK-SOVEREIGN-62bcc44e376c5a1364699188e17719c2",
+        "status": "CANONICAL_TRUTH_ATTACHED"
+      }
+    ],
+    "mismatches": [
+      {
+        "kore_id": "KORE-FE1071D65520",
+        "violation": "EXTERNAL_ACKNOWLEDGEMENT_MISMATCH",
+        "external_ack_exists": true,
+        "current_state": "SETTLED",
+        "required_state": "POSTED",
+        "action": "RAISE_MISMATCH_ESCALATE_IMMEDIATELY",
+        "detected_at": "2026-01-18T15:35:20.921024"
+      }
+    ],
+    "completed_at": "2026-01-18T15:35:20.921268"
+  },
+  "chain_2": {
+    "chain": "CHAIN_2_SLA_GUILLOTINE",
+    "breaches_count": 3,
+    "breaches": [
+      {
+        "kore_id": "KORE-FE1071D65520",
+        "bank_code": "FNB",
+        "breach_type": "SETTLED_TO_POSTED_SLA_BREACH",
+        "sla_hours": 6,
+        "actual_hours": 8.0,
+        "risk_class": "HIGH",
+        "action": "START_REGULATORY_CLOCK",
+        "regulators": [
+          "SARB",
+          "FSCA"
+        ],
+        "lick_signature": "LICK-SOVEREIGN-4b628474c64133f6a85fc7b6b595befe",
+        "detected_at": "2026-01-18T15:35:20.921400"
+      },
+      {
+        "kore_id": "KORE-1D841CBF58E5",
+        "bank_code": "CAPITEC",
+        "breach_type": "AVAILABILITY_BREACH",
+        "action": "EXECUTE_TREASURY_OVERRIDE",
+        "lick_signature": "LICK-SOVEREIGN-772b62c363b492f641a4f02d352a5c99",
+        "detected_at": "2026-01-18T15:35:20.921444"
+      },
+      {
+        "kore_id": "KORE-D03C57627335",
+        "bank_code": "JPM",
+        "breach_type": "CONSTRUCTIVE_WITHHOLDING",
+        "action": "FLAG_WITHHOLDING_EVENT",
+        "lick_signature": "LICK-SOVEREIGN-3f8270352cd827ad545f0e546d6701e3",
+        "detected_at": "2026-01-18T15:35:20.921513"
+      }
+    ],
+    "policy": "NO_DISMISSALS_NO_EXTENSIONS_NO_MANUAL_CLEARANCE",
+    "completed_at": "2026-01-18T15:35:20.921565"
+  },
+  "chain_3": {
+    "chain": "CHAIN_3_SHADOW_LEDGER_DIFFING",
+    "shadow_ledger_entries": 5,
+    "impairments_count": 3,
+    "impairments": [
+      {
+        "kore_id": "KORE-FE1071D65520",
+        "violation": "LEDGER_IMPAIRMENT_DETECTED",
+        "shadow_state": "SPENDABLE",
+        "core_state": "SETTLED",
+        "settlement_confirmed": true,
+        "clearing_confirmed": true,
+        "correspondent_ack": false,
+        "action": "GENERATE_FORENSIC_DIFF_PACKET_ESCALATE",
+        "lick_signature": "LICK-SOVEREIGN-16bd37a22cc4c759f86767d2db8f7815",
+        "detected_at": "2026-01-18T15:35:20.921658"
+      },
+      {
+        "kore_id": "KORE-1D841CBF58E5",
+        "violation": "LEDGER_IMPAIRMENT_DETECTED",
+        "shadow_state": "SPENDABLE",
+        "core_state": "POSTED",
+        "settlement_confirmed": true,
+        "clearing_confirmed": true,
+        "correspondent_ack": false,
+        "action": "GENERATE_FORENSIC_DIFF_PACKET_ESCALATE",
+        "lick_signature": "LICK-SOVEREIGN-97848e172541e13442e30accaf579e00",
+        "detected_at": "2026-01-18T15:35:20.921687"
+      },
+      {
+        "kore_id": "KORE-D03C57627335",
+        "violation": "LEDGER_IMPAIRMENT_DETECTED",
+        "shadow_state": "SPENDABLE",
+        "core_state": "AVAILABLE",
+        "settlement_confirmed": true,
+        "clearing_confirmed": true,
+        "correspondent_ack": false,
+        "action": "GENERATE_FORENSIC_DIFF_PACKET_ESCALATE",
+        "lick_signature": "LICK-SOVEREIGN-5ef7e8e230c07920f7c380dcd321e1a3",
+        "detected_at": "2026-01-18T15:35:20.921712"
+      }
+    ],
+    "completed_at": "2026-01-18T15:35:20.921764"
+  },
+  "chain_4": {
+    "chain": "CHAIN_4_VISIBILITY_ENFORCEMENT",
+    "syncs_forced": 2,
+    "suppressions_detected": 1,
+    "sync_results": [
+      {
+        "kore_id": "KORE-4CABE1937E45",
+        "core_to_channel_sync": "FORCED",
+        "channel_to_mobile_sync": "FORCED",
+        "caches_invalidated": true,
+        "events_replayed": true,
+        "synced_at": "2026-01-18T15:35:20.921830"
+      },
+      {
+        "kore_id": "KORE-4029395F8CE9",
+        "core_to_channel_sync": "FORCED",
+        "channel_to_mobile_sync": "FORCED",
+        "caches_invalidated": true,
+        "events_replayed": true,
+        "synced_at": "2026-01-18T15:35:20.921903"
+      }
+    ],
+    "suppressions": [
+      {
+        "kore_id": "KORE-4CABE1937E45",
+        "violation": "VISIBILITY_SUPPRESSION",
+        "spendable": true,
+        "visible": false,
+        "action": "RAISE_VISIBILITY_SUPPRESSION_ESCALATE",
+        "lick_signature": "LICK-SOVEREIGN-4298fdc9065e88e342f7fe1650dc8789",
+        "detected_at": "2026-01-18T15:35:20.921890"
+      }
+    ],
+    "completed_at": "2026-01-18T15:35:20.921943"
+  },
+  "chain_5": {
+    "chain": "CHAIN_5_CREDIT_BACKING_PROOF",
+    "proofs_issued": 2,
+    "denials_logged": 0,
+    "proofs": [
+      {
+        "proof_id": "CBP-20260118153520-E1613CBB",
+        "kore_id": "KORE-4CABE1937E45",
+        "issued_at": "2026-01-18T15:35:20.922045",
+        "lick_signature": "LICK-SOVEREIGN-598a95a63009be0e166555ffb036c89e"
+      },
+      {
+        "proof_id": "CBP-20260118153520-64EFD2FD",
+        "kore_id": "KORE-4029395F8CE9",
+        "issued_at": "2026-01-18T15:35:20.922130",
+        "lick_signature": "LICK-SOVEREIGN-d678380f0fdb61dea775e7b1e4191d45"
+      }
+    ],
+    "denials": [],
+    "format": "JSON-LD",
+    "completed_at": "2026-01-18T15:35:20.922212"
+  },
+  "chain_6": {
+    "chain": "CHAIN_6_AUTO_EXIT_OPTIONALITY",
+    "routes_staged": 3,
+    "exits_triggered": 1,
+    "routes": [
+      {
+        "route_id": "EXIT-T2T-65F5639C",
+        "route_type": "TREASURY_TO_TREASURY_TRANSFER",
+        "status": "PRE_STAGED",
+        "silent": true,
+        "lick_signature": "LICK-SOVEREIGN-9c584c5f0963e758f850cadf815aac94",
+        "staged_at": "2026-01-18T15:35:20.922311"
+      },
+      {
+        "route_id": "EXIT-LTS-13F2D1A2",
+        "route_type": "LAWYERS_TRUST_SWEEP",
+        "status": "PRE_STAGED",
+        "silent": true,
+        "lick_signature": "LICK-SOVEREIGN-2813c0a34eae1bbe01b7a42e3de9bf39",
+        "staged_at": "2026-01-18T15:35:20.922336"
+      },
+      {
+        "route_id": "EXIT-ACR-A94CC409",
+        "route_type": "ALTERNATE_CORRESPONDENT_RAIL",
+        "status": "PRE_STAGED",
+        "silent": true,
+        "lick_signature": "LICK-SOVEREIGN-0a5554e476f7c551b08e3f5542bc240c",
+        "staged_at": "2026-01-18T15:35:20.922351"
+      }
+    ],
+    "triggers": [
+      {
+        "kore_id": "KORE-D03C57627335",
+        "trigger_reason": [
+          "CONSTRUCTIVE_WITHHOLDING"
+        ],
+        "action": "TRIGGER_EXIT_IMMEDIATELY",
+        "announcements": false,
+        "warnings": false,
+        "pauses": false,
+        "lick_signature": "LICK-SOVEREIGN-486937b14eda6fabab36578da1782bab",
+        "triggered_at": "2026-01-18T15:35:20.922440"
+      }
+    ],
+    "policy": "NO_ANNOUNCEMENTS_NO_WARNINGS_NO_PAUSES",
+    "completed_at": "2026-01-18T15:35:20.922505"
+  },
+  "chain_7": {
+    "chain": "CHAIN_7_HISTORICAL_RECONVERGENCE",
+    "stuck_selected": 3,
+    "reprocessed": 3,
+    "results": [
+      {
+        "kore_id": "KORE-FE1071D65520",
+        "previous_state": "SETTLED",
+        "new_state": "POSTED",
+        "state_advanced": true,
+        "reprocessed_at": "2026-01-18T15:35:20.922581",
+        "lick_signature": "LICK-SOVEREIGN-2bb7bce12d0e00f2f5b2ad7070196db5"
+      },
+      {
+        "kore_id": "KORE-1D841CBF58E5",
+        "previous_state": "POSTED",
+        "new_state": "AVAILABLE",
+        "state_advanced": true,
+        "reprocessed_at": "2026-01-18T15:35:20.922631",
+        "lick_signature": "LICK-SOVEREIGN-dceaa77319a510cb77e00d7872eeb823"
+      },
+      {
+        "kore_id": "KORE-D03C57627335",
+        "previous_state": "AVAILABLE",
+        "new_state": "SPENDABLE",
+        "state_advanced": true,
+        "reprocessed_at": "2026-01-18T15:35:20.922675",
+        "lick_signature": "LICK-SOVEREIGN-8d641f5ef8e71de85aabc5332cb8f96a"
+      }
+    ],
+    "policy": "STATE_MAY_ONLY_ADVANCE",
+    "completed_at": "2026-01-18T15:35:20.922738"
+  },
+  "chain_8": {
+    "chain": "CHAIN_8_REGULATORY_LEGAL_AUTOMATION",
+    "notices_generated": 3,
+    "notices": [
+      {
+        "notice_id": "SLA-BREACH-20260118153520-AC92BB36",
+        "notice_type": "SLA_BREACH_NOTICE",
+        "bank_code": "FNB",
+        "regulator": "SARB",
+        "kore_ids_count": 1
+      },
+      {
+        "notice_id": "SLA-BREACH-20260118153520-42A6B964",
+        "notice_type": "SLA_BREACH_NOTICE",
+        "bank_code": "CAPITEC",
+        "regulator": "SARB",
+        "kore_ids_count": 1
+      },
+      {
+        "notice_id": "SLA-BREACH-20260118153520-EB4CD8A3",
+        "notice_type": "SLA_BREACH_NOTICE",
+        "bank_code": "JPM",
+        "regulator": "OCC",
+        "kore_ids_count": 1
+      }
+    ],
+    "routing_targets": [
+      "FSCA",
+      "SARB",
+      "ACB",
+      "AFRA",
+      "Internal Legal",
+      "Treasury Operations"
+    ],
+    "all_outputs_signed": true,
+    "completed_at": "2026-01-18T15:35:20.923083"
+  },
+  "chain_9": {
+    "chain": "CHAIN_9_BANK_SPECIFIC_ENFORCEMENT",
+    "total_enforcements": 4,
+    "by_bank": {
+      "FNB": 1,
+      "CAPITEC": 1,
+      "ABSA": 1,
+      "INVESTEC": 0,
+      "JPM": 1
+    },
+    "enforcements": [
+      {
+        "kore_id": "KORE-FE1071D65520",
+        "bank": "FNB",
+        "rules_applied": [
+          "REQUIRE_HOGAN_REF",
+          "VISIBILITY_SUPPRESSION_EQUALS_CONSTRUCTIVE_WITHHOLDING",
+          "AUTO_ROUTE_FSCA_SARB"
+        ],
+        "hogan_ref_required": true,
+        "hogan_ref_present": true,
+        "lick_signature": "LICK-SOVEREIGN-a792f10ce63297ad86629616e021d5d3",
+        "enforced_at": "2026-01-18T15:35:20.923193"
+      },
+      {
+        "kore_id": "KORE-1D841CBF58E5",
+        "bank": "CAPITEC",
+        "rules_applied": [
+          "IMMEDIATE_MOBILE_SYNC",
+          "ZERO_BATCH_TOLERANCE"
+        ],
+        "mobile_sync_forced": true,
+        "batch_tolerance": 0,
+        "lick_signature": "LICK-SOVEREIGN-f88e1abc49f7e628eb16834aa9ce9408",
+        "enforced_at": "2026-01-18T15:35:20.923219"
+      },
+      {
+        "kore_id": "KORE-4029395F8CE9",
+        "bank": "ABSA",
+        "rules_applied": [
+          "FLAG_BLANKET_LEDGER_IMPAIRMENTS",
+          "AUTO_ISSUE_FORENSIC_PACK"
+        ],
+        "forensic_pack_issued": true,
+        "lick_signature": "LICK-SOVEREIGN-3882320be64bd850154285cc2894df72",
+        "enforced_at": "2026-01-18T15:35:20.923235"
+      },
+      {
+        "kore_id": "KORE-D03C57627335",
+        "bank": "JPM",
+        "rules_applied": [
+          "CREDIT_PROOF_EQUALS_CREDIT_ELIGIBILITY",
+          "DENIAL_EQUALS_LOGGED_EXCEPTION"
+        ],
+        "credit_proof_required": true,
+        "denial_logging_enabled": true,
+        "lick_signature": "LICK-SOVEREIGN-c810cb0687d21021cea666bd3f6a739b",
+        "enforced_at": "2026-01-18T15:35:20.923249"
+      }
+    ],
+    "completed_at": "2026-01-18T15:35:20.923299"
+  },
+  "chain_10": {
+    "chain": "CHAIN_10_FINAL_HARD_ASSERTIONS",
+    "all_passed": false,
+    "assertions": [
+      {
+        "assertion": "NO_SETTLED_TRANSACTION_IS_INVISIBLE",
+        "passed": false,
+        "failure": {
+          "assertion": "NO_SETTLED_TRANSACTION_IS_INVISIBLE",
+          "passed": false,
+          "violations": [
+            "KORE-FE1071D65520",
+            "KORE-1D841CBF58E5",
+            "KORE-D03C57627335",
+            "KORE-4CABE1937E45"
+          ],
+          "action": "ESCALATE"
+        }
+      },
+      {
+        "assertion": "NO_POSTED_TRANSACTION_IS_UNAVAILABLE",
+        "passed": false,
+        "failure": {
+          "assertion": "NO_POSTED_TRANSACTION_IS_UNAVAILABLE",
+          "passed": false,
+          "violations": [
+            "KORE-1D841CBF58E5"
+          ],
+          "action": "ESCALATE"
+        }
+      },
+      {
+        "assertion": "NO_AVAILABLE_TRANSACTION_IS_UNSPENDABLE",
+        "passed": false,
+        "failure": {
+          "assertion": "NO_AVAILABLE_TRANSACTION_IS_UNSPENDABLE",
+          "passed": false,
+          "violations": [
+            "KORE-D03C57627335"
+          ],
+          "action": "ESCALATE"
+        }
+      },
+      {
+        "assertion": "CREDIT_PROOF_DELIVERED_WHERE_REQUIRED",
+        "passed": true,
+        "failure": null
+      }
+    ],
+    "failures_count": 3,
+    "completed_at": "2026-01-18T15:35:20.923383",
+    "lick_signature": "LICK-SOVEREIGN-1c4e69422c284e5e669a3178432a2a34"
+  },
+  "execution_summary": {
+    "execution_id": "GLF-20260118153520-DA6DB97F",
+    "mode": "LIVE",
+    "started_at": "2026-01-18T15:35:20.919897",
+    "completed_at": "2026-01-18T15:35:20.923436",
+    "duration_seconds": 0.0,
+    "transactions_processed": 5,
+    "chains_executed": 11,
+    "all_assertions_passed": false,
+    "lick_signatures": {
+      "standard": "LICK-STANDARD-04f7db3431e527f0d3030185c42e196a",
+      "uv": "LICK-UV-54fbd0f6003ff3370be62a035209aa67",
+      "omniView": "LICK-OMNIVIEW-bead3abe33a303f4b10898d8a1eefddd",
+      "omegaCelestial": "LICK-OMEGACELESTIAL-7d995c58d6690cad0a539183cd2d02f7",
+      "omegaUltraPrimeInfinity": "LICK-OMEGAULTRAPRIMEINFINITY-756c2c32e2dd8f6270917305c5332f98",
+      "omegaCelestialSovereign0": "LICK-OMEGACELESTIALSOVEREIGN0-b800dc6ea0c19f23f7cff7222b49771d",
+      "universal": "LICK-UNIVERSAL-087f869932a20134933e877afaadff1c",
+      "sovereign": "LICK-SOVEREIGN-47d364d9a32c6ed48d11c7df1c78a53c",
+      "quantum": "LICK-QUANTUM-807867f8b5f05a06912b412e5ba3d710",
+      "audit": "LICK-AUDIT-6c72f2dfb2657e68ba609aedc72f059b",
+      "global": "LICK-GLOBAL-fbcad37afddd3383b0a16cdd2798f918",
+      "omegaUltraInfinityPrime": "LICK-OMEGAULTRAINFINITYPRIME-6a378d43250e51e8273bcb26605e5eef",
+      "infinite": "LICK-INFINITE-331cfffaa75747e6ae3c7e09ee7b9906",
+      "passport": "LICK-PASSPORT-3fffd2b177e798f449be33c16d3231e3",
+      "symbolic": "LICK-SYMBOLIC-f6a7fdc4bde15587dad7251d12b1d27c",
+      "koreHQ": "LICK-KOREHQ-28b3c2400d11f04302b6311bb5c233f8",
+      "kesf": "LICK-KESF-94b853001a26f1c52964b6eb449e5a7d"
+    }
+  },
+  "status": "COMPLETED",
+  "visibility_state": "SPENDABLE",
+  "truthful_pipeline": true,
+  "ledger_merge": "CONSENSUS",
+  "node_desk_status": "FINAL",
+  "repaired_at": "2026-03-12T09:36:31.745317+00:00",
+  "sweep_status": "SWEPT",
+  "sweep_timestamp": "2026-03-12T09:36:31.985993+00:00",
+  "sweep_reissue": true,
+  "force_local_post": true,
+  "force_local_post_timestamp": "2026-03-12T10:25:01.142938+00:00",
+  "local_post_status": "FORCE_POSTED",
+  "local_post_method": "GFO_AFTER_REPAIR",
+  "last_mile_closing": true,
+  "last_mile_closing_timestamp": "2026-03-12T10:25:01.142938+00:00",
+  "last_mile_status": "CLOSED",
+  "last_mile_sequence": "GFO -> FORCE_POST -> LAST_MILE -> CLOSED",
+  "gfo_applied": true,
+  "gfo_timestamp": "2026-03-12T10:25:01.142938+00:00",
+  "gfo_operation": "FORCE_POST_AFTER_REPAIR",
+  "gfo_status": "COMPLETED",
+  "gfo_sequence": "REPAIR -> GFO -> FORCE_POST -> LAST_MILE_CLOSE",
+  "visibility_visible": true,
+  "visibility_visible_timestamp": "2026-03-12T10:56:04.707701+00:00",
+  "visibility_dependable": true,
+  "visibility_dependable_timestamp": "2026-03-12T10:56:04.707701+00:00",
+  "visibility_available": true,
+  "visibility_available_timestamp": "2026-03-12T10:56:04.707701+00:00",
+  "visibility_spendable": true,
+  "visibility_spendable_timestamp": "2026-03-12T10:56:04.707701+00:00",
+  "visibility_pipeline_progression": "VISIBLE -> DEPENDABLE -> AVAILABLE -> SPENDABLE",
+  "visibility_pipeline_complete": true
+}

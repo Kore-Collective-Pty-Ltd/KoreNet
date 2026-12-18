@@ -1,0 +1,21 @@
+{
+  "canonical_sha256": "02720478b33eb1379ac322fcf0c958ec911a079020059364ba83e46950200247",
+  "evidence": {
+    "api_detail": "{\"detail\":\"Not Found\"}",
+    "api_ok": false,
+    "checks": [
+      "from vault present: CITIUS33_USD_CORRIDOR",
+      "to vault present: BPMOIT22_CORRIDOR"
+    ],
+    "direction": "HUB_TO_CORRIDOR",
+    "failures": [],
+    "from_vault_id": "CITIUS33_USD_CORRIDOR",
+    "local_ok": true,
+    "pairing_id": "PAIR-BPMOIT22",
+    "source": "activated.primaryCorridors",
+    "status": "RESOLVED_LOCAL",
+    "timestamp_utc": "2026-06-20T11:57:45Z",
+    "to_vault_id": "BPMOIT22_CORRIDOR"
+  },
+  "lick_signature_hex": "8dc2663236e9fcd3413f180ab88b3be7bf7f1d7d9d900d6446143ae74957376d"
+}

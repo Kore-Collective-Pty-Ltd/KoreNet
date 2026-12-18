@@ -1,0 +1,500 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bitcoin Infrastructure Monitoring - KoreNet</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: #333;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+        
+        header {
+            background: white;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+            margin-bottom: 30px;
+        }
+        
+        h1 {
+            color: #667eea;
+            font-size: 2.5em;
+            margin-bottom: 10px;
+        }
+        
+        .subtitle {
+            color: #666;
+            font-size: 1.1em;
+        }
+        
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+        
+        .stat-card {
+            background: white;
+            padding: 25px;
+            border-radius: 10px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+            transition: transform 0.3s;
+        }
+        
+        .stat-card:hover {
+            transform: translateY(-5px);
+        }
+        
+        .stat-card h3 {
+            color: #666;
+            font-size: 0.9em;
+            text-transform: uppercase;
+            margin-bottom: 10px;
+        }
+        
+        .stat-value {
+            font-size: 2.5em;
+            font-weight: bold;
+            margin-bottom: 5px;
+        }
+        
+        .stat-value.healthy {
+            color: #10b981;
+        }
+        
+        .stat-value.warning {
+            color: #f59e0b;
+        }
+        
+        .stat-value.critical {
+            color: #ef4444;
+        }
+        
+        .stat-label {
+            color: #999;
+            font-size: 0.9em;
+        }
+        
+        .section {
+            background: white;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+            margin-bottom: 30px;
+        }
+        
+        .section h2 {
+            color: #667eea;
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #667eea;
+        }
+        
+        .node-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(400px, 1fr));
+            gap: 20px;
+        }
+        
+        .node-card {
+            border: 2px solid #e5e7eb;
+            border-radius: 8px;
+            padding: 20px;
+            transition: border-color 0.3s;
+        }
+        
+        .node-card.healthy {
+            border-color: #10b981;
+        }
+        
+        .node-card.warning {
+            border-color: #f59e0b;
+        }
+        
+        .node-card.critical {
+            border-color: #ef4444;
+        }
+        
+        .node-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+        
+        .node-name {
+            font-size: 1.3em;
+            font-weight: bold;
+            color: #333;
+        }
+        
+        .status-badge {
+            padding: 5px 15px;
+            border-radius: 20px;
+            font-size: 0.85em;
+            font-weight: bold;
+            text-transform: uppercase;
+        }
+        
+        .status-badge.healthy {
+            background: #d1fae5;
+            color: #065f46;
+        }
+        
+        .status-badge.warning {
+            background: #fef3c7;
+            color: #92400e;
+        }
+        
+        .status-badge.critical {
+            background: #fee2e2;
+            color: #991b1b;
+        }
+        
+        .node-metrics {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 15px;
+            margin-bottom: 15px;
+        }
+        
+        .metric {
+            background: #f9fafb;
+            padding: 12px;
+            border-radius: 6px;
+        }
+        
+        .metric-label {
+            font-size: 0.85em;
+            color: #666;
+            margin-bottom: 5px;
+        }
+        
+        .metric-value {
+            font-size: 1.2em;
+            font-weight: bold;
+            color: #333;
+        }
+        
+        .progress-bar {
+            width: 100%;
+            height: 8px;
+            background: #e5e7eb;
+            border-radius: 4px;
+            overflow: hidden;
+            margin-top: 5px;
+        }
+        
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #667eea, #764ba2);
+            transition: width 0.3s;
+        }
+        
+        .issues-list {
+            background: #fef3c7;
+            border-left: 4px solid #f59e0b;
+            padding: 15px;
+            border-radius: 6px;
+            margin-top: 15px;
+        }
+        
+        .issues-list h4 {
+            color: #92400e;
+            margin-bottom: 10px;
+        }
+        
+        .issues-list ul {
+            list-style: none;
+        }
+        
+        .issues-list li {
+            color: #92400e;
+            padding: 5px 0;
+            padding-left: 20px;
+            position: relative;
+        }
+        
+        .issues-list li:before {
+            content: "⚠";
+            position: absolute;
+            left: 0;
+        }
+        
+        .validator-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+            gap: 15px;
+        }
+        
+        .validator-card {
+            background: #f9fafb;
+            padding: 15px;
+            border-radius: 8px;
+            border: 2px solid #e5e7eb;
+            text-align: center;
+            transition: all 0.3s;
+        }
+        
+        .validator-card:hover {
+            transform: scale(1.05);
+        }
+        
+        .validator-card.healthy {
+            border-color: #10b981;
+            background: #d1fae5;
+        }
+        
+        .validator-card.warning {
+            border-color: #f59e0b;
+            background: #fef3c7;
+        }
+        
+        .validator-card.critical {
+            border-color: #ef4444;
+            background: #fee2e2;
+        }
+        
+        .validator-name {
+            font-weight: bold;
+            margin-bottom: 10px;
+            color: #333;
+        }
+        
+        .validator-status {
+            font-size: 0.9em;
+            text-transform: uppercase;
+        }
+        
+        .refresh-info {
+            text-align: center;
+            color: white;
+            margin-top: 20px;
+            font-size: 0.9em;
+        }
+        
+        .last-updated {
+            background: rgba(255,255,255,0.2);
+            padding: 10px 20px;
+            border-radius: 20px;
+            display: inline-block;
+        }
+        
+        @keyframes pulse {
+            0%, 100% {
+                opacity: 1;
+            }
+            50% {
+                opacity: 0.5;
+            }
+        }
+        
+        .loading {
+            animation: pulse 2s infinite;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>⚡ Bitcoin Infrastructure Monitoring</h1>
+            <p class="subtitle">Real-time monitoring of Bitcoin nodes, cores, and validators in KoreNet</p>
+        </header>
+        
+        <div class="stats-grid" id="statsGrid">
+            <div class="stat-card">
+                <h3>Total Nodes</h3>
+                <div class="stat-value" id="totalNodes">-</div>
+                <div class="stat-label">Bitcoin Core Nodes</div>
+            </div>
+            
+            <div class="stat-card">
+                <h3>Healthy Nodes</h3>
+                <div class="stat-value healthy" id="healthyNodes">-</div>
+                <div class="stat-label">Operating Normally</div>
+            </div>
+            
+            <div class="stat-card">
+                <h3>Total Validators</h3>
+                <div class="stat-value" id="totalValidators">-</div>
+                <div class="stat-label">Active Validators</div>
+            </div>
+            
+            <div class="stat-card">
+                <h3>Healthy Validators</h3>
+                <div class="stat-value healthy" id="healthyValidators">-</div>
+                <div class="stat-label">Validating Correctly</div>
+            </div>
+        </div>
+        
+        <div class="section">
+            <h2>🖥️ Bitcoin Nodes</h2>
+            <div class="node-grid" id="nodesGrid">
+                <div class="loading">Loading node data...</div>
+            </div>
+        </div>
+        
+        <div class="section">
+            <h2>✓ Bitcoin Validators</h2>
+            <div class="validator-grid" id="validatorsGrid">
+                <div class="loading">Loading validator data...</div>
+            </div>
+        </div>
+        
+        <div class="refresh-info">
+            <div class="last-updated">
+                Last Updated: <span id="lastUpdated">Never</span> | 
+                Auto-refresh: <span id="refreshCountdown">60</span>s
+            </div>
+        </div>
+    </div>
+    
+    <script>
+        let refreshInterval = 60; // seconds
+        let countdown = refreshInterval;
+        
+        async function loadMonitoringData() {
+            try {
+                const response = await fetch('reports/bitcoin_monitoring_latest.json');
+                const data = await response.json();
+                
+                updateDashboard(data);
+                
+                document.getElementById('lastUpdated').textContent = 
+                    new Date(data.timestamp).toLocaleString();
+            } catch (error) {
+                console.error('Failed to load monitoring data:', error);
+            }
+        }
+        
+        function updateDashboard(data) {
+            // Update summary stats
+            document.getElementById('totalNodes').textContent = data.summary.nodes_total;
+            document.getElementById('healthyNodes').textContent = data.summary.nodes_healthy;
+            document.getElementById('totalValidators').textContent = data.summary.validators_total;
+            document.getElementById('healthyValidators').textContent = data.summary.validators_healthy;
+            
+            // Update nodes
+            const nodesGrid = document.getElementById('nodesGrid');
+            nodesGrid.innerHTML = '';
+            
+            for (const [name, nodeData] of Object.entries(data.nodes)) {
+                const nodeCard = createNodeCard(name, nodeData);
+                nodesGrid.appendChild(nodeCard);
+            }
+            
+            // Update validators
+            const validatorsGrid = document.getElementById('validatorsGrid');
+            validatorsGrid.innerHTML = '';
+            
+            if (data.validators && data.validators.validators) {
+                for (const [name, validatorData] of Object.entries(data.validators.validators)) {
+                    const validatorCard = createValidatorCard(name, validatorData);
+                    validatorsGrid.appendChild(validatorCard);
+                }
+            }
+        }
+        
+        function createNodeCard(name, data) {
+            const card = document.createElement('div');
+            card.className = `node-card ${data.status}`;
+            
+            const blockchain = data.blockchain || {};
+            const network = data.network || {};
+            const mempool = data.mempool || {};
+            
+            const syncProgress = blockchain.verification_progress || 0;
+            
+            card.innerHTML = `
+                <div class="node-header">
+                    <div class="node-name">${name}</div>
+                    <div class="status-badge ${data.status}">${data.status}</div>
+                </div>
+                
+                <div class="node-metrics">
+                    <div class="metric">
+                        <div class="metric-label">Block Height</div>
+                        <div class="metric-value">${blockchain.blocks || 'N/A'}</div>
+                    </div>
+                    <div class="metric">
+                        <div class="metric-label">Connections</div>
+                        <div class="metric-value">${network.connections || 'N/A'}</div>
+                    </div>
+                    <div class="metric">
+                        <div class="metric-label">Mempool Size</div>
+                        <div class="metric-value">${mempool.size || 'N/A'}</div>
+                    </div>
+                    <div class="metric">
+                        <div class="metric-label">Disk Usage</div>
+                        <div class="metric-value">${(blockchain.size_on_disk || 0).toFixed(1)} GB</div>
+                    </div>
+                </div>
+                
+                <div class="metric">
+                    <div class="metric-label">Sync Progress</div>
+                    <div class="metric-value">${syncProgress.toFixed(2)}%</div>
+                    <div class="progress-bar">
+                        <div class="progress-fill" style="width: ${syncProgress}%"></div>
+                    </div>
+                </div>
+                
+                ${data.issues && data.issues.length > 0 ? `
+                    <div class="issues-list">
+                        <h4>Issues Detected:</h4>
+                        <ul>
+                            ${data.issues.map(issue => `<li>${issue}</li>`).join('')}
+                        </ul>
+                    </div>
+                ` : ''}
+            `;
+            
+            return card;
+        }
+        
+        function createValidatorCard(name, data) {
+            const card = document.createElement('div');
+            const status = data.status || 'unknown';
+            card.className = `validator-card ${status}`;
+            
+            card.innerHTML = `
+                <div class="validator-name">${name}</div>
+                <div class="validator-status">${status}</div>
+            `;
+            
+            return card;
+        }
+        
+        function updateCountdown() {
+            countdown--;
+            document.getElementById('refreshCountdown').textContent = countdown;
+            
+            if (countdown <= 0) {
+                countdown = refreshInterval;
+                loadMonitoringData();
+            }
+        }
+        
+        // Initial load
+        loadMonitoringData();
+        
+        // Set up auto-refresh
+        setInterval(updateCountdown, 1000);
+    </script>
+</body>
+</html>

@@ -1,0 +1,344 @@
+# KoreNet Persistence Divergence Register
+# Produced under KoreNation Volume II remediation (KN-107 / pg_source) and the
+# Vol II §04 backlog item: "reconcile PostgreSQL or other legacy data adapters
+# against the required MSSQL target architecture rather than silently carrying
+# contradictory persistence patterns forward."
+#
+# FINDING: the repository evidence contradicts the register premise.
+# The estate runs a DUAL persistence stack, and platform policy actively
+# enforces Azure Database for PostgreSQL as the sanctioned managed service.
+# "MSSQL-only" cannot be confirmed as the live target from repo evidence.
+generatedUtc: "2026-10-04T19:45:00Z"
+
+contradiction:
+  registerClaim: MSSQL-only target architecture; PostgreSQL adapters are legacy and must be reconciled.
+  repositoryEvidence: >-
+    Azure PostgreSQL is an enforced managed-service policy
+    (Common.Fabric/Configuration/PostgresManagedServicePolicy.cs forbids
+    in-cluster/localhost Postgres and requires *.postgres.database.azure.com),
+    a documented migration TO Azure PostgreSQL Flexible Server exists
+    (docs/azure-postgresql-migration/, Infrastructure/azure-postgresql-migration/),
+    and the src/modules business stack is built on Npgsql EF Core.
+  mssqlEvidence: >-
+    A parallel Azure SQL/MSSQL stack exists (src/KoreNet.AzureSql + Host +
+    Tests, SqlServer* repositories in KoreNet.API, db/azure-sql, infra/sql,
+    migrations-sql).
+  conclusion: >-
+    The estate is dual-stack. Neither "MSSQL-only" nor "Postgres-only" is the
+    evidenced target. Resolution requires an owner architecture decision;
+    nothing is ported or deprecated in this pass.
+
+postgresStack:
+  enforcedPolicy:
+    - Common.Fabric/Configuration/PostgresManagedServicePolicy.cs   # managed Azure PG only
+    - Common.Fabric/Gating/KeyVaultLickKeyProvider.cs               # adjacent gating
+  persistenceLayers:
+    - src/KoreNet.Persistence.Postgres                              # EF Core base: outbox, idempotency, tenancy, KRPT stores
+    - KoreNet.Persistence.Postgres                                  # second root-level persistence project (duplicate candidate)
+  consumers:
+    - src/modules/KoreNet.Approvals                                 # 16-module SA/business stack on Persistence.Postgres
+    - src/modules/KoreNet.Bankserv.SA
+    - src/modules/KoreNet.Cases
+    - src/modules/KoreNet.Channel.SA
+    - src/modules/KoreNet.Clearing.SA
+    - src/modules/KoreNet.Compliance.SA
+    - src/modules/KoreNet.GLControl.SA
+    - src/modules/KoreNet.GenesisFinalization
+    - src/modules/KoreNet.Payments.SA
+    - src/modules/KoreNet.PostGenesisVerification
+    - src/modules/KoreNet.PreGenesisReadiness
+    - src/modules/KoreNet.Sentinel.SA
+    - src/modules/KoreNet.Treasury.SA
+    - src/modules/KoreNet.VisibilityEngine.SA
+    - src/KoreNet.Ksscp/Persistence/PostgresKsscpRegistry.cs        # KSSCP registry store
+    - src/KoreNet.Correspondent.Infrastructure                      # Npgsql EF migrations
+    - src/KoreNet.Data/Migrations/PostgreSql                        # ledger baseline (Postgres)
+    - src/KoreNet.Sentinel/Services/PostgresAnomalyRepository.cs
+    - services/payment-confirmation-fabric/pcf/pg_source.py         # KN-107: read-only evidence collector (railsync/settlement schemas)
+    - Fabric.Data/Migrations/EF/20260217033821_AzurePostgreSQLUpdate.cs
+    - k8s/postgresql                                                # in-cluster pod (violates managed-only policy?)
+  migrationArtifacts:
+    - docs/azure-postgresql-migration/AZURE_POSTGRESQL_MIGRATION_ASSESSMENT.md
+    - Infrastructure/azure-postgresql-migration                     # runbook + scripts + terraform
+
+mssqlStack:
+  persistenceLayers:
+    - src/KoreNet.AzureSql                                          # KoreNetSqlDbContext + factory + migrations
+    - src/KoreNet.AzureSql.Host
+    - src/KoreNet.AzureSql.Tests
+    - src/KoreNet.Persistence.SqlServer                             # WO WS-02 substrate — full Postgres mirror, compiles clean
+    - src/KoreNet.Persistence.SqlServer.Tests                       # swarm-C unit tests
+  consumers:
+    - KoreNet.API/Data/FabricDataAnomalyRepository.cs              # Sentinel anomaly store via Fabric.Data FabricDbContext
+    - KoreNet.API/Data/SqlServerAuditPersistence.cs
+    - KoreNet.API/Data/SqlServerGovernanceAuditPersistence.cs
+    - KoreNet.API/Services/TreasuryReservationService.cs
+    - KoreNet.API/Services/TreasuryTransferService.cs
+  schemaArtifacts:
+    - db/azure-sql
+    - infra/sql
+    - migrations-sql
+    - settlement_package/sql
+    - UniversalOnboarding.Module/sql
+
+openQuestions:
+  - id: PD-1
+    question: Which persistence is the sanctioned target — Azure PostgreSQL (as enforced by PostgresManagedServicePolicy), MSSQL-only (as Volume II declares), or governed dual-stack?
+    owner: platform-owner
+    blocking: KN-107 disposition, src/modules stack future, k8s/postgresql policy violation
+    resolution: "RESOLVED 2026-10-04 — owner directive: MSSQL-only is the sanctioned target (Volume II premise stands)."
+    implementation: "Assigned to benjii-prime via config/orchestration/workorders/WO-2026-1004-persistence-mssql.yaml (fabric execution FAB-c99025260e604842b56aef2a62b8, maxParallelSubagents=50). Deprecations apply only after MSSQL parity is evidenced."
+  - id: PD-2
+    question: src/KoreNet.Persistence.Postgres and root KoreNet.Persistence.Postgres are parallel persistence projects — which is canonical?
+    owner: platform-owner
+    resolution: "PARTIAL — src/KoreNet.Persistence.Postgres is the referenced project (src/modules csprojs point at it); root copy is the duplicate candidate for retirement, staged in WO WS-10."
+  - id: PD-3
+    question: k8s/postgresql in-cluster deployment conflicts with the managed-only policy — retire or exception?
+    owner: platform-owner
+    resolution: "Deprecate staged under WO WS-10; owner approved deprecation, gated on MSSQL replacement landing."
+  - id: PD-4
+    question: KoreNet.API SqlServer repositories (anomaly/audit/governance/treasury) — port to the chosen target or sanction MSSQL for the API tier?
+    owner: platform-owner
+    resolution: "RESOLVED by PD-1 — MSSQL stack is already the target; API-tier SqlServer repos are KEEP."
+  - id: PD-5
+    question: payments_sa dual DDL authority — EF migrations (PaymentsSADbContext via KoreNet.Persistence.SqlServer) and db/azure-sql/010_consolidated.sql both create outbox_messages / idempotency_keys; index-name drift exists (ix_ vs UX_).
+    owner: platform-owner
+    resolution: >-
+      RESOLVED 2026-10-05 — owner directive: EF migrations are DDL authority
+      for EF-modeled payments_sa tables (Configuration/{IdempotencyRecord,
+      OutboxMessage}Configuration.cs). 010_consolidated.sql stays as
+      first-deploy backstop (existence-guarded) and remains sole authority
+      for non-EF objects (executor_persistence.*, raw-SQL consumers).
+      Annotated in-file at the payments_sa section.
+  - id: PD-6
+    question: src/KoreNet.Data/Migrations and module Migrations/ dirs mixed Npgsql-typed migrations into the provider set (uuid, gen_random_uuid, jsonb, NpgsqlValueGenerationStrategy) alongside SqlServer/neutral files.
+    owner: platform-owner
+    resolution: >-
+      RESOLVED 2026-10-05 — quarantine executed: all Npgsql-typed migration
+      units moved to Migrations/PostgreSql/ with namespace updates (49 files,
+      12 module dirs + KoreNet.Data). KoreNet.Data's newer cumulative npgsql
+      ModelSnapshot superseded the baseline-era snapshot inside PostgreSql/.
+      Verified: zero npgsql-typed files remain at any Migrations root;
+      KoreNet.Data + retargeted module Infrastructure builds clean.
+      DesignTimeGenesisDbContextFactory PG literal replaced with env-driven
+      UseKoreDb resolution (Genesis_DB_CONNECTION / KORENET_SQL_CONNECTION_STRING).
+  - id: PD-7
+    question: >-
+      Module DbContexts and config classes carried pg-only store-type literals
+      (HasColumnType("jsonb") x72, HasColumnType("text") x4) and KoreNet.Data
+      configs carried pg-only defaults (gen_random_uuid() x8), so SqlServer
+      baselines initially scaffolded as pg->sqlserver ALTER diffs, not CREATE
+      baselines.
+    owner: platform-owner
+    resolution: >-
+      RESOLVED 2026-10-05 — literals made provider-conditional
+      (Database.IsSqlServer() ? "nvarchar(max)" : <orig>; NEWID() vs
+      gen_random_uuid()). Preserves pg applyability during transition. All 15
+      contexts re-scaffolded to real CREATE-typed SqlServerBaseline migrations
+      (dotnet ef, no stubs): 13 module contexts + KoreNetLedgerDbContext +
+      CorrespondentDbContext, zero pg tokens in any baseline or root snapshot.
+      Root snapshots relocated from PostgreSql/ archives; pg archives restored
+      from HEAD. Approvals' stray pg ProductionSync pair quarantined.
+      Builds: 16/16 clean; SqlServer substrate tests 43/43 green.
+  - id: PD-8
+    question: >-
+      Live-apply rehearsal on managed Azure SQL (korenet-sql-san-prod /
+      korenet-mssql-rehearsal-20261005) surfaced model-level pg remnants that
+      compile-time checks missed: now() defaults, bytea/xmin MVCC columns,
+      FK length mismatches, pg filtered-index literals, an overlapping
+      EFSyncUpdate, and Fabric.Data EF files never compiled.
+    owner: platform-owner
+    resolution: >-
+      RESOLVED 2026-10-05 - all 17 baselines applied green on managed Azure
+      SQL after fixes (commit bf3cc36900). Evidence: 613 tables, KRPT outbox
+      round-trip + idempotency dedup verified, rollback exercised,
+      010/020 scripts coexist clean with EF DDL. Follow-on 2026-10-05:
+      mssql_source.py e2e read PASS via source_factory (payment + linked
+      bank_ack/settlement_confirmation mapped; missing evidence tables
+      degrade to [] fail-closed). Remaining before WS-10: PD-9
+      history-seeding decision for existing DBs.
+  - id: PD-9
+    question: >-
+      payments_sa history-seeding for EXISTING databases: where
+      010_consolidated.sql already created the EF-owned tables
+      (outbox_messages, idempotency_keys), EF replay would collide. Options:
+      (a) seed __EFMigrationsHistory with the baseline IDs without replay
+      (recommended — preserves EF as forward DDL authority per PD-5), or
+      (b) let EF own those DBs greenfield-only and keep script-created DBs
+      on script-managed schema.
+    owner: platform-owner
+    recommendation: >-
+      (a) seed history, do not replay. The baseline is a pure-CREATE
+      snapshot of the same logical schema; seeding aligns history without
+      replaying DDL. Requires a one-time seed script keyed on
+      OBJECT_ID('payments_sa.outbox_messages') IS NOT NULL AND the
+      baseline row absent from __EFMigrationsHistory.
+    status: >-
+      RESOLVED 2026-10-05 — owner ruled "seed". Implemented as
+      db/azure-sql/040_seed_ef_history.sql: guarded, idempotent, covers
+      all 17 baseline contexts (probe table per context; creates the
+      history table if absent; skips greenfield so EF still owns fresh
+      deploys). Exercised live on the rehearsal DB: deleted Channel +
+      PaymentsSA history rows re-seeded, re-run idempotent, final count
+      17/17.
+
+dispositions:
+  targetArchitecture: MSSQL-only (owner directive 2026-10-04)
+  keep:
+    - src/KoreNet.AzureSql                    # canonical MSSQL DbContext + migrations
+    - src/KoreNet.AzureSql.Host
+    - KoreNet.API SqlServer* repositories     # already on target
+    - KoreNet.Common/Persistence/KoreDb.cs    # provider-neutral shim — retain for transition
+  port:
+    - KoreNet.Persistence.Postgres (root) -> src/KoreNet.Persistence.SqlServer   # WO WS-02 — substrate LANDED (parity-reviewed, compiles)
+    - src/KoreNet.Persistence.Postgres     -> src/KoreNet.Persistence.SqlServer   # WO WS-02..WS-06 — LANDED
+    - src/modules/* (13 EF consumers)      -> retargeted to SqlServer substrate   # WO WS-07 — LANDED (committed); Sentinel.SA/Runbooks have no DbContext
+    - services/payment-confirmation-fabric/pcf/pg_source.py -> mssql_source.py    # WO WS-09 — mssql_source.py + source_factory.py LANDED
+  retireAfterParity:
+    - KoreNet.Persistence.Postgres (root duplicate)                              # WO WS-10 — DEPRECATED.md staged 2026-10-05
+    - src/KoreNet.Persistence.Postgres (after all consumers retargeted)          # DEPRECATED.md staged; GenesisLedgerEvidence.Tests link-includes noted inside
+    - k8s/postgresql in-cluster manifests (also violates managed-only policy)    # DEPRECATED.md staged
+    - Fabric.Data Postgres EF migrations (once MSSQL lineage established)        # DEPRECATED.md staged; ~40 seed/backfill ops preserved for carriedIntoCutover decision
+    - services/payment-confirmation-fabric/pcf/pg_source.py                      # docstring marker staged; preserved for parity review
+  note: >-
+    Deprecation markers are staged, never applied, until MSSQL parity is
+    evidenced per WO acceptance criteria (owner condition: "only if mssql
+    persistance replaces it").
+
+workOrderCloseout:
+  workOrder: config/orchestration/workorders/WO-2026-1004-persistence-mssql.yaml
+  closedUtc: "2026-10-05T13:30:00Z"
+  outcome: >-
+    WO-2026-1004 parity phase complete. MSSQL replacement substrate is
+    evidenced on managed Azure SQL; the owner's condition ("only if mssql
+    persistance replaces it") is satisfied for staging purposes. PostgreSQL
+    artifacts remain in place — deprecation markers may now be staged, and
+    actual removal still requires the owner's explicit cutover order.
+  workstreams:
+    WS-02..06-substrate:
+      status: LANDED
+      evidence: >-
+        src/KoreNet.Persistence.SqlServer mirrors the Postgres substrate
+        (outbox, idempotency, tenancy, audit + domain-event interceptors,
+        KRPT stores, migrator, health check, Add* DI extension). Parity
+        reviewed; namespace-shadowing defect found and fixed
+        (AuditInterceptor bound the Interceptors-local IAuditableEntity
+        instead of the Abstractions contract — stamping silently never
+        fired; guarded by ContractBindingTests).
+      tests: "KoreNet.Persistence.SqlServer.Tests 43/43"
+    WS-07-consumerRetarget:
+      status: LANDED
+      evidence: >-
+        13 EF consumers on SqlServer substrate (Sentinel.SA and
+        Runbooks.Abstractions have no DbContext — the earlier "14
+        consumers" count was overstated). KoreNet.API KrptUetr files and
+        project refs retargeted; KoreDb.UseKoreDb dual-provider shim
+        retained for transition.
+    WS-08-migrations:
+      status: LANDED
+      evidence: >-
+        17 real dotnet-ef-generated SqlServerBaseline migrations
+        (CREATE-typed; zero AlterColumn, jsonb/uuid/gen_random_uuid/Npgsql
+        tokens). Npgsql lineage quarantined under Migrations/PostgreSql/
+        with compile exclusions; pg markers verified intact. Model-level
+        pg literals ported to provider-conditional mappings (jsonb/text
+        column types, gen_random_uuid/now() defaults, bytea/xmin MVCC,
+        filtered-index predicates, FK length normalization).
+      commits: [7132d20029, 0576c313fa, bf3cc36900]
+    WS-09-pcfAdapter:
+      status: LANDED + e2e-verified
+      evidence: >-
+        services/payment-confirmation-fabric/pcf/mssql_source.py +
+        source_factory.py. Live read against managed Azure SQL:
+        canonical_payment mapped; linked bank_ack /
+        settlement_confirmation joined; absent evidence tables degrade to
+        [] fail-closed. Param-binding parity with pg_source verified.
+        Deploy note: server is AAD-only — connstring must carry
+        Authentication=ActiveDirectory* or a token-auth conn.
+    WS-10-rehearsalGate:
+      status: SATISFIED 2026-10-05
+      evidence: >-
+        config/orchestration/workorders/WO-2026-1004-WS10-rehearsal.md §8.
+        All 10 acceptance checks green on managed Azure SQL
+        (korenet-sql-san-prod / korenet-mssql-rehearsal-20261005): 17/17
+        baselines applied, 613 tables, KRPT outbox round-trip,
+        idempotency dedup, rollback, mssql_source e2e, Npgsql-free
+        substrate deps. Check #7 (interceptor live-fire) accepted on
+        43/43 unit evidence by owner. PD-9 resolved (owner: seed) —
+        db/azure-sql/040_seed_ef_history.sql implemented and verified.
+      commits: [6529bdbeca, 7fe741aab5, bf3cc36900, 2187dae3bd, 30fb9db327, 53be8f2be9]
+  carriedIntoCutover:
+    - >-
+      RESOLVED 2026-10-05 — Fabric.Data pg data ops ported. Inventory
+      correction: exactly 4 lineage files carry data operations (the
+      "~40" figure included schema-only files). Their *.sql siblings are
+      pg-dialect, not T-SQL delegates. Ported to
+      db/azure-sql/041_fabricdata_dataops_port.sql — Section A seeds 44
+      regulatory_restrictions rows (JPM/FED/OFAC_SDN/CITI/OCC/WELLS_FARGO
+      datastores), Section B carries guarded backfills that no-op on a
+      data-copy cutover. Applied + idempotent-verified on
+      korenet-mssql-rehearsal-20261005.
+    - >-
+      payments_sa index-name drift: ix_idempotency_keys_message_consumer
+      (EF) vs UX_idempotency_keys_message_consumer (020_supplementary.sql)
+      — cosmetic but should be reconciled in a cleanup pass.
+    - >-
+      History-table casing split (__EFMigrationsHistory vs
+      __ef_migrations_history) — functional on SQL Server's CI collation;
+      standardize in cleanup.
+    - >-
+      executor_persistence.runs has no EF entity (raw-SQL contract via
+      010_consolidated.sql) — verified present and shaped correctly in
+      rehearsal; keep it script-owned.
+    - >-
+      Production data migration / cutover is OUT OF SCOPE of this
+      register — DDL parity and applyability only. Cutover requires its
+      own owner-authorized work order (shadow reads, data reconciliation,
+      consumer traffic switch).
+    - >-
+      WO-2026-1005 PROGRESS 2026-10-06 — source-level cutover executed:
+      KoreNet.API dual-armed (sqlserver default, postgres.execute kept as
+      external contract name only), ~122 UetrSearchService/module files
+      retargeted to KoreDb, Common.Fabric stores dual-armed, KoreEcoSystem
+      repos (KoreAudit/KoreToggles/KoreLedger) ported with standalone
+      EcoDb/LedgerDb provider helpers, EdgeNode Entra factory dual-armed
+      (Azure SQL scope + .database.windows.net validation), migration
+      tooling (Data.Migrator/Data.Reconciler) provider-neutral,
+      Sentinel/PreGenesis/PostGenesis probes dual-armed, inverted
+      enforcement sites fixed (jpm-ledger-oracle, MLG.AnomalyHunt,
+      Sentinel/API, Sentinel.Inbound.Worker). PgLegacyTypeMapModelCustomizer
+      added to KoreDb — translates jsonb/uuid/text/timestamptz store types
+      to SQL Server equivalents at model build. 21 module migration dirs
+      quarantined to PostgreSql/ + 19 new SqlServerBaseline migrations
+      generated via dotnet ef (dialect-verified: zero pg type names).
+      Residual pg-only file census: 0. Remaining Npgsql references exist
+      only in dual-armed compatibility shims. Build sweep: all touched
+      projects compile; 13 pre-existing/skeleton failures repaired
+      (real csprojs written for 8 zero-ref modules, AddKoreIdEnforcement
+      imports, OpenApi namespace, Npgsql pin alignment to 10.0.0).
+
+  nextGate: >-
+    Source cutover executed under WO-2026-1005 (WS-01..WS-04 done at
+    source level: pg-only census 0, 19 SqlServerBaselines generated,
+    Npgsql remains only inside explicit dual-armed compat paths).
+    Remaining gates: WS-05 owner-gated production DATA migration, WS-06
+    shadow verification against live estate, WS-07 Npgsql package removal
+    + PD-1 decommission close. Runtime/deployment evidence still required
+    before any claim that PostgreSQL is out of production.
+
+# RESOLUTION (owner-directed, post-generation):
+# The pending architecture decision recorded above is RESOLVED. The owner
+# ordered the SQL cutover ("no Postgres allowed; migrate all to SQL").
+# Azure SQL (KoreNetProd, korenet-sql-san-prod.database.windows.net) is the
+# authoritative store for every domain listed in this register. The
+# postgresStack entries below are superseded: in-cluster manifests deleted,
+# Npgsql consumers retargeted to KoreDb/SqlServer providers, PG dialect
+# artifacts retired or ported to T-SQL. Rows retained as evidence of the
+# divergence state at generatedUtc; they no longer describe live wiring.
+# Residual Postgres: third-party engines with hard PG wire-protocol
+# requirements (Blockscout, eth2 slashing-protection) are governed
+# owner-decision exceptions, not application authority.
+resolution:
+  status: RESOLVED
+  authority: owner cutover order — Azure SQL KoreNetProd authoritative
+  disposition: postgresStack superseded; see WO-2026-1005 progress note and cutover runbooks

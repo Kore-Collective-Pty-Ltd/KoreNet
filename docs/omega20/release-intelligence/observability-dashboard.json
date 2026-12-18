@@ -1,0 +1,104 @@
+{
+  "displayName": "KoreNet Omega 20 — Release Train Intelligence Observability",
+  "description": "Azure Monitor workbook / dashboard definition for the Release Train Intelligence service (omega20-release-intelligence). Panels are grounded in the rel.report AppEvent, the /readyz readiness fields (lickSigning/authEnforced/persistence/upstreamConfigured), the FastAPI request routes, the CloudEvents insight events, and the korenet-infrastructure-errors error codes. Telemetry is emitted via OpenTelemetry traces (rel/telemetry.py) exported to Application Insights.",
+  "appRoleName": "omega20-release-intelligence",
+  "tiles": [
+    {
+      "title": "REL reports produced (rate)",
+      "type": "timechart",
+      "query": "AppEvents | where Name == 'rel.report' | summarize count() by bin(TimeGenerated, 15m)"
+    },
+    {
+      "title": "All services ready (latest)",
+      "type": "stat",
+      "query": "AppEvents | where Name == 'rel.report' | top 1 by TimeGenerated desc | project tostring(Properties['allServicesReady'])"
+    },
+    {
+      "title": "Blocked service count (latest)",
+      "type": "stat",
+      "query": "AppEvents | where Name == 'rel.report' | top 1 by TimeGenerated desc | project toint(Properties['blockedCount'])"
+    },
+    {
+      "title": "Change collision count (latest)",
+      "type": "stat",
+      "query": "AppEvents | where Name == 'rel.report' | top 1 by TimeGenerated desc | project toint(Properties['collisionCount'])"
+    },
+    {
+      "title": "Runbook proposals produced (rate)",
+      "type": "timechart",
+      "query": "AppEvents | where Name == 'rel.report' | summarize sum(toint(Properties['proposalCount'])) by bin(TimeGenerated, 1h)"
+    },
+    {
+      "title": "Service blocked events (hold proposed)",
+      "type": "timechart",
+      "query": "AppEvents | where Name == 'KoreNet.ReleaseTrain.ServiceBlocked' | summarize count() by bin(TimeGenerated, 1h)"
+    },
+    {
+      "title": "Change collision detected events",
+      "type": "timechart",
+      "query": "AppEvents | where Name == 'KoreNet.ReleaseTrain.ChangeCollisionDetected' | summarize count() by bin(TimeGenerated, 1h)"
+    },
+    {
+      "title": "Train schedule proposed events",
+      "type": "timechart",
+      "query": "AppEvents | where Name == 'KoreNet.ReleaseTrain.TrainScheduleProposed' | summarize count() by bin(TimeGenerated, 1h)"
+    },
+    {
+      "title": "Freeze extension proposed events",
+      "type": "timechart",
+      "query": "AppEvents | where Name == 'KoreNet.ReleaseTrain.FreezeExtensionProposed' | summarize count() by bin(TimeGenerated, 1h)"
+    },
+    {
+      "title": "Error rate by code (korenet-infrastructure-errors)",
+      "type": "barchart",
+      "query": "AppExceptions | where Properties['source'] == 'omega20-release-intelligence' | summarize count() by tostring(Properties['error_code'])"
+    },
+    {
+      "title": "Request latency (p50/p95/p99)",
+      "type": "timechart",
+      "query": "AppRequests | where AppRoleName == 'omega20-release-intelligence' | summarize percentiles(DurationMs, 50, 95, 99) by bin(TimeGenerated, 5m)"
+    },
+    {
+      "title": "Request volume by route",
+      "type": "barchart",
+      "query": "AppRequests | where AppRoleName == 'omega20-release-intelligence' | summarize count() by Url"
+    },
+    {
+      "title": "Readiness (LICK signing / auth / persistence / upstream)",
+      "type": "stat",
+      "query": "AppRequests | where Url endswith '/readyz' | top 1 by TimeGenerated desc"
+    }
+  ],
+  "alerts": [
+    {
+      "name": "REL error surge",
+      "condition": "count of korenet-infrastructure-errors from omega20-release-intelligence > 10 in 5m",
+      "severity": 2
+    },
+    {
+      "name": "REL upstream unreachable",
+      "condition": "errorCode == 'UPSTREAM_UNREACHABLE' occurs > 3 in 5m",
+      "severity": 2
+    },
+    {
+      "name": "REL LICK signing disabled",
+      "condition": "readyz.lickSigning == false",
+      "severity": 1
+    },
+    {
+      "name": "REL LICK key not provisioned",
+      "condition": "errorCode == 'LICK_KEY_NOT_PROVISIONED' occurs (any)",
+      "severity": 1
+    },
+    {
+      "name": "Service blocked",
+      "condition": "rel.report allServicesReady == false OR blockedCount > 0",
+      "severity": 2
+    },
+    {
+      "name": "Change collision detected in train",
+      "condition": "rel.report collisionCount > 0",
+      "severity": 2
+    }
+  ]
+}

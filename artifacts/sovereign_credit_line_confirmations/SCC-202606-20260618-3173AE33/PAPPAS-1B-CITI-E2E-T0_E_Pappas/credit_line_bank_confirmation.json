@@ -1,0 +1,289 @@
+{
+  "ok": true,
+  "paymentId": "PAPPAS-1B-CITI-E2E-T0",
+  "paymentLabel": "1B USD Citibank Treasury E Papas E2E T0",
+  "beneficiaryId": "PAY-PAPPAS-1B-E2E",
+  "beneficiaryName": "E. Pappas",
+  "amount": "1000000000",
+  "currency": "USD",
+  "koreId": "",
+  "reference": "",
+  "confirmationCode": "CITI-PAPPAS-1B-E2E",
+  "accountNumber": "6877035346",
+  "finality": {
+    "beneficiaryId": "PAY-PAPPAS-1B-E2E",
+    "fullName": "E. Pappas",
+    "amount": "1000000000",
+    "netPay": "1000000000",
+    "currency": "USD",
+    "status": "SETTLED",
+    "settlementFinality": "IRREVOCABLE",
+    "postingRef": "PAY-PAY-PAPPAS-1B-E2E-SCC-202606-20260618-3173AE33",
+    "uetr": "8f9d51a6-f1a9-8ccf-9c77-b613773f5c45",
+    "korechainAnchor": "aac586db7990bb8d8ecd28e055c7759b8959bf3ad553324c3b6aa6df27814467",
+    "ledgerId": "KORE-PAYROLL-202606",
+    "coreStatus": "SETTLED",
+    "koreStatus": "ANCHORED",
+    "isFinal": true,
+    "certificateId": "FIN-CERT-1FBAE1D0AB39",
+    "sealedAt": "2026-06-18T14:49:04Z",
+    "lick": {
+      "lickAnchored": true,
+      "canonicalSha256": "9d0e8a24c7580e80f4fe0d80bbcf91cb7911f57067707e6efff595d59b60ec70",
+      "lickSignatureHex": "33f863d3769656562f8244480afb698bebb75a0ffd393a0892b7c53167661fb9",
+      "evidencePath": "/workspace/evidence/customer-visible-go-live/payroll-finality-PAY-PAPPAS-1B-E2E-SCC-202606-20260618-3173AE33-9d0e8a24c758.json"
+    }
+  },
+  "creditLine": {
+    "creditLineId": "CL-PAY-PAPPAS-1B-E2E-3173AE33",
+    "beneficiaryId": "PAY-PAPPAS-1B-E2E",
+    "bankId": "CITIBANK_USD",
+    "bankName": "Citibank, N.A.",
+    "bankSwift": "CITIUS33",
+    "creditLimit": "1150000000.00",
+    "currency": "USD",
+    "coverageRatio": "115.0%",
+    "tokenIds": [
+      "CLT-DISB-1B-E2E-68C17CD9",
+      "CLT-STAT-1B-E2E-EBC44065"
+    ],
+    "issuedAt": "2026-06-18T14:49:04Z",
+    "lick": {
+      "lickAnchored": true,
+      "canonicalSha256": "c12ea0351b45bd80ad4b5ba5900a220ce96130eeaf8288d4738aeae84f623bba",
+      "lickSignatureHex": "af17351a4c636aac2bce844f1eb33f9c502e59282cc926916a09013435955980",
+      "evidencePath": "/workspace/evidence/customer-visible-go-live/payroll-credit-line-PAY-PAPPAS-1B-E2E-SCC-202606-20260618-3173AE33-c12ea0351b45.json"
+    },
+    "bankConfirmation": {
+      "confirmationId": "CLCONF-1B-E2E-D6EAE3F7",
+      "bankReference": "BK-REF-4EC433F11899",
+      "creditLineId": "CL-PAY-PAPPAS-1B-E2E-3173AE33",
+      "beneficiaryId": "PAY-PAPPAS-1B-E2E",
+      "bankId": "CITIBANK_USD",
+      "bankName": "Citibank, N.A.",
+      "bankSwift": "CITIUS33",
+      "bankStamp": "CITIBANK, N.A. - OMEGA777 ETERNAL STAMPED AND SEALED",
+      "status": "CREDIT_LINE_CONFIRMED",
+      "instrumentReference": {
+        "uetr": "8f9d51a6-f1a9-8ccf-9c77-b613773f5c45",
+        "postingRef": "PAY-PAY-PAPPAS-1B-E2E-SCC-202606-20260618-3173AE33",
+        "runId": "SCC-202606-20260618-3173AE33"
+      },
+      "tokenIds": [
+        "CLT-DISB-1B-E2E-68C17CD9",
+        "CLT-STAT-1B-E2E-EBC44065"
+      ],
+      "creditLimit": "1150000000.00",
+      "currency": "USD",
+      "correlationId": "sovereign-credit-line-confirm-d19c",
+      "confirmedAt": "2026-06-18T14:49:04Z",
+      "sovereignSeal": {
+        "sealId": "SEAL-CLCONF-1B-E2E-D6EAE3F7",
+        "authority": "KoreNet Sovereign Authority - OMEGA777 / ETERNAL / LIFE",
+        "status": "STAMPED_AND_SEALED",
+        "sealHash": "437303f4acf78a8be2bd331496d22a9be210856d3a038e97fd22dd1454f4e949",
+        "bankStamp": "CITIBANK, N.A. - OMEGA777 ETERNAL STAMPED AND SEALED"
+      },
+      "lick": {
+        "lickAnchored": true,
+        "canonicalSha256": "437303f4acf78a8be2bd331496d22a9be210856d3a038e97fd22dd1454f4e949",
+        "lickSignatureHex": "6bc07443e16b8f158c5e77dc9746a8b1319fec93776193721d25f4564efdb7af",
+        "evidencePath": "/workspace/evidence/customer-visible-go-live/payroll-credit-line-bank-confirm-PAY-PAPPAS-1B-E2E-SCC-202606-20260618-3173AE33-437303f4acf7.json"
+      },
+      "sovereignSealStack": {
+        "stackId": "SOV-STACK-CLCONF-1B-E2E-D6EAE3F7",
+        "compositeSealHash": "b85a09831f27fea47ce419d227538a18c636b0849c551c18863ce9e12a8be170",
+        "authorityCount": 9,
+        "authorities": [
+          {
+            "authorityCode": "OMEGA777",
+            "authorityLabel": "Omega777 Standard Bank Seal",
+            "sealId": "SEAL-OMEGA777-3B63EAE5",
+            "status": "STAMPED_AND_SEALED",
+            "sealHash": "3b63eae58176be9d1c3f152934dda353e526b498faddf6d5440094346061d644"
+          },
+          {
+            "authorityCode": "ETERNAL",
+            "authorityLabel": "Eternal Sovereign Authority",
+            "sealId": "SEAL-ETERNAL-CFFDBA87",
+            "status": "STAMPED_AND_SEALED",
+            "sealHash": "cffdba87110beaeb75f57b7ae5e3d0fdb72b55976e463bedd4f48f29edfab31c"
+          },
+          {
+            "authorityCode": "GODMODE",
+            "authorityLabel": "GodMode Autonomous Orchestrator",
+            "sealId": "SEAL-GODMODE-30654678",
+            "status": "STAMPED_AND_SEALED",
+            "sealHash": "30654678a4b02613c0103d34a816f1d6f00e46cffe7774a4cf28970513780bc1"
+          },
+          {
+            "authorityCode": "SUPREME_SATOSHI",
+            "authorityLabel": "Supreme Satoshi - Emperor Satoshi Treasury",
+            "sealId": "SEAL-SUPREME_SATOSHI-D9156EA3",
+            "status": "STAMPED_AND_SEALED",
+            "sealHash": "d9156ea300bb3be6f20c9b90564d67e319c10e2ead6e4fa98672a4bf7266ca38"
+          },
+          {
+            "authorityCode": "LIFE",
+            "authorityLabel": "LIFE Ladder - General Benjii Quorum",
+            "sealId": "SEAL-LIFE-E9B25E35",
+            "status": "STAMPED_AND_SEALED",
+            "sealHash": "e9b25e35923388e154c2f53818955bcb7c4f24aefe8698db68b9c55887860d31"
+          },
+          {
+            "authorityCode": "GENESIS",
+            "authorityLabel": "Kore Genesis Orchestrator",
+            "sealId": "SEAL-GENESIS-2CFCA944",
+            "status": "STAMPED_AND_SEALED",
+            "sealHash": "2cfca944bb852211b5a9c647b5c29b62c84eaf08e4903801277390a9e8276bac"
+          },
+          {
+            "authorityCode": "ETERNAL_DRAGON_KINGDOM",
+            "authorityLabel": "Eternal Dragon Kingdom Royal Treasury",
+            "sealId": "SEAL-ETERNAL_DRAGON_KINGDOM-6D8B4EC8",
+            "status": "STAMPED_AND_SEALED",
+            "sealHash": "6d8b4ec896c8ca31cec470e92f5cc0775e4249c0f53f03514c0d6e81822085b2"
+          },
+          {
+            "authorityCode": "FASTPASS",
+            "authorityLabel": "FastPass Corridor Clearance",
+            "sealId": "SEAL-FASTPASS-46E35CE8",
+            "status": "STAMPED_AND_SEALED",
+            "sealHash": "46e35ce875d19c2a423fdf4f0f9beb73c97b03a90acda281d1ff8f77e5fb9047"
+          },
+          {
+            "authorityCode": "ETERNAL_GATEWAY",
+            "authorityLabel": "Eternal Gateway Treaty Anchor",
+            "sealId": "SEAL-ETERNAL_GATEWAY-663E702B",
+            "status": "STAMPED_AND_SEALED",
+            "sealHash": "663e702b5413ca2d3d170f06a1fed39a87c19216e00d6b373d227bb1a0c89ebb"
+          }
+        ],
+        "primaryAuthority": "OMEGA777",
+        "status": "STAMPED_AND_SEALED"
+      }
+    }
+  },
+  "bankConfirmation": {
+    "confirmationId": "CLCONF-1B-E2E-D6EAE3F7",
+    "bankReference": "BK-REF-4EC433F11899",
+    "creditLineId": "CL-PAY-PAPPAS-1B-E2E-3173AE33",
+    "beneficiaryId": "PAY-PAPPAS-1B-E2E",
+    "bankId": "CITIBANK_USD",
+    "bankName": "Citibank, N.A.",
+    "bankSwift": "CITIUS33",
+    "bankStamp": "CITIBANK, N.A. - OMEGA777 ETERNAL STAMPED AND SEALED",
+    "status": "CREDIT_LINE_CONFIRMED",
+    "instrumentReference": {
+      "uetr": "8f9d51a6-f1a9-8ccf-9c77-b613773f5c45",
+      "postingRef": "PAY-PAY-PAPPAS-1B-E2E-SCC-202606-20260618-3173AE33",
+      "runId": "SCC-202606-20260618-3173AE33"
+    },
+    "tokenIds": [
+      "CLT-DISB-1B-E2E-68C17CD9",
+      "CLT-STAT-1B-E2E-EBC44065"
+    ],
+    "creditLimit": "1150000000.00",
+    "currency": "USD",
+    "correlationId": "sovereign-credit-line-confirm-d19c",
+    "confirmedAt": "2026-06-18T14:49:04Z",
+    "sovereignSeal": {
+      "sealId": "SEAL-CLCONF-1B-E2E-D6EAE3F7",
+      "authority": "KoreNet Sovereign Authority - OMEGA777 / ETERNAL / LIFE",
+      "status": "STAMPED_AND_SEALED",
+      "sealHash": "437303f4acf78a8be2bd331496d22a9be210856d3a038e97fd22dd1454f4e949",
+      "bankStamp": "CITIBANK, N.A. - OMEGA777 ETERNAL STAMPED AND SEALED"
+    },
+    "lick": {
+      "lickAnchored": true,
+      "canonicalSha256": "437303f4acf78a8be2bd331496d22a9be210856d3a038e97fd22dd1454f4e949",
+      "lickSignatureHex": "6bc07443e16b8f158c5e77dc9746a8b1319fec93776193721d25f4564efdb7af",
+      "evidencePath": "/workspace/evidence/customer-visible-go-live/payroll-credit-line-bank-confirm-PAY-PAPPAS-1B-E2E-SCC-202606-20260618-3173AE33-437303f4acf7.json"
+    },
+    "sovereignSealStack": {
+      "stackId": "SOV-STACK-CLCONF-1B-E2E-D6EAE3F7",
+      "compositeSealHash": "b85a09831f27fea47ce419d227538a18c636b0849c551c18863ce9e12a8be170",
+      "authorityCount": 9,
+      "authorities": [
+        {
+          "authorityCode": "OMEGA777",
+          "authorityLabel": "Omega777 Standard Bank Seal",
+          "sealId": "SEAL-OMEGA777-3B63EAE5",
+          "status": "STAMPED_AND_SEALED",
+          "sealHash": "3b63eae58176be9d1c3f152934dda353e526b498faddf6d5440094346061d644"
+        },
+        {
+          "authorityCode": "ETERNAL",
+          "authorityLabel": "Eternal Sovereign Authority",
+          "sealId": "SEAL-ETERNAL-CFFDBA87",
+          "status": "STAMPED_AND_SEALED",
+          "sealHash": "cffdba87110beaeb75f57b7ae5e3d0fdb72b55976e463bedd4f48f29edfab31c"
+        },
+        {
+          "authorityCode": "GODMODE",
+          "authorityLabel": "GodMode Autonomous Orchestrator",
+          "sealId": "SEAL-GODMODE-30654678",
+          "status": "STAMPED_AND_SEALED",
+          "sealHash": "30654678a4b02613c0103d34a816f1d6f00e46cffe7774a4cf28970513780bc1"
+        },
+        {
+          "authorityCode": "SUPREME_SATOSHI",
+          "authorityLabel": "Supreme Satoshi - Emperor Satoshi Treasury",
+          "sealId": "SEAL-SUPREME_SATOSHI-D9156EA3",
+          "status": "STAMPED_AND_SEALED",
+          "sealHash": "d9156ea300bb3be6f20c9b90564d67e319c10e2ead6e4fa98672a4bf7266ca38"
+        },
+        {
+          "authorityCode": "LIFE",
+          "authorityLabel": "LIFE Ladder - General Benjii Quorum",
+          "sealId": "SEAL-LIFE-E9B25E35",
+          "status": "STAMPED_AND_SEALED",
+          "sealHash": "e9b25e35923388e154c2f53818955bcb7c4f24aefe8698db68b9c55887860d31"
+        },
+        {
+          "authorityCode": "GENESIS",
+          "authorityLabel": "Kore Genesis Orchestrator",
+          "sealId": "SEAL-GENESIS-2CFCA944",
+          "status": "STAMPED_AND_SEALED",
+          "sealHash": "2cfca944bb852211b5a9c647b5c29b62c84eaf08e4903801277390a9e8276bac"
+        },
+        {
+          "authorityCode": "ETERNAL_DRAGON_KINGDOM",
+          "authorityLabel": "Eternal Dragon Kingdom Royal Treasury",
+          "sealId": "SEAL-ETERNAL_DRAGON_KINGDOM-6D8B4EC8",
+          "status": "STAMPED_AND_SEALED",
+          "sealHash": "6d8b4ec896c8ca31cec470e92f5cc0775e4249c0f53f03514c0d6e81822085b2"
+        },
+        {
+          "authorityCode": "FASTPASS",
+          "authorityLabel": "FastPass Corridor Clearance",
+          "sealId": "SEAL-FASTPASS-46E35CE8",
+          "status": "STAMPED_AND_SEALED",
+          "sealHash": "46e35ce875d19c2a423fdf4f0f9beb73c97b03a90acda281d1ff8f77e5fb9047"
+        },
+        {
+          "authorityCode": "ETERNAL_GATEWAY",
+          "authorityLabel": "Eternal Gateway Treaty Anchor",
+          "sealId": "SEAL-ETERNAL_GATEWAY-663E702B",
+          "status": "STAMPED_AND_SEALED",
+          "sealHash": "663e702b5413ca2d3d170f06a1fed39a87c19216e00d6b373d227bb1a0c89ebb"
+        }
+      ],
+      "primaryAuthority": "OMEGA777",
+      "status": "STAMPED_AND_SEALED"
+    }
+  },
+  "bank": {
+    "bankId": "CITIBANK_USD",
+    "name": "Citibank, N.A.",
+    "legal": "Citibank, N.A.",
+    "swift": "CITIUS33",
+    "regulator": "OCC / Federal Reserve",
+    "branchCode": "021000089",
+    "accountStatus": "FULLY_ACTIVATED"
+  },
+  "tokenIds": [
+    "CLT-DISB-1B-E2E-68C17CD9",
+    "CLT-STAT-1B-E2E-EBC44065"
+  ]
+}

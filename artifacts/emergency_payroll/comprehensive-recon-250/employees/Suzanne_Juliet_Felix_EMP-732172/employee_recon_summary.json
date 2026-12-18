@@ -1,0 +1,121 @@
+{
+  "employeeId": "EMP-732172",
+  "fullName": "Suzanne Juliet Felix",
+  "folder": "Suzanne_Juliet_Felix_EMP-732172",
+  "paymentStatus": "SETTLED",
+  "paymentRail": "SWIFT_MX",
+  "bankAck": "ACK-GPI-FA2736094FFD",
+  "grossAmount": 49875.0,
+  "netPay": 38902.5,
+  "currency": "EUR",
+  "creditLineConfirmation": {
+    "creditLineId": "CL-EMP-732172-R-202606",
+    "bankName": "Morgan Stanley Bank, N.A.",
+    "bankSwift": "MSNYUS33",
+    "creditLimit": "44737.88",
+    "coverageRatio": "115.0%",
+    "issuedAt": "2026-06-20T13:17:15Z",
+    "bankConfirmationId": "CLCONF-732172-68E66A0F",
+    "bankReference": "BK-REF-57FECA8A7DD7",
+    "bankStamp": "MORGAN STANLEY BANK, N.A. - STAMPED AND SEALED"
+  },
+  "tokensIssued": {
+    "m1Token": "M1-EMP-732172-EUR",
+    "creditLineTokens": [
+      "CLT-DISB-732172-F8349977",
+      "CLT-STAT-732172-D4EDA78A"
+    ],
+    "disbursementTokens": [
+      "CLT-DISB-732172-F8349977"
+    ],
+    "statutoryTokens": [
+      "CLT-STAT-732172-D4EDA78A"
+    ]
+  },
+  "ledgerCredit": {
+    "ledgerId": "KORE-PAYROLL-202606",
+    "postingRef": "PAY-EMP-732172-CPR-202606",
+    "korechainAnchor": "d2e2cb9c90cca0e6356ffd715cc4f34976d4ce64b8d1b1f8960378b7d8b48ded",
+    "uetr": "7743e90d-0f6b-e02b-fb76-61443bf8e169",
+    "debitAccount": "PAYROLL-TREASURY",
+    "creditAccount": "BENEFICIARY-EMP-732172",
+    "amount": 38902.5,
+    "currency": "EUR",
+    "status": "BALANCED"
+  },
+  "nostroReconciliation": {
+    "reconId": "RECON-NOSTRO-EMP-732172",
+    "sourceNostro": "NOSTRO-FNB-ZAR-PRIMARY",
+    "corridorNostro": "NOSTRO-STD-ZAR-001",
+    "debitAccount": "62792142095",
+    "corridorAccount": "421058796",
+    "employeeCredit": 49875.0,
+    "currency": "EUR",
+    "status": "BALANCED",
+    "bankAck": "ACK-GPI-FA2736094FFD"
+  },
+  "vaultReconciliation": {
+    "pairingChain": [
+      "FNB_ZAR_NOMFC_PRIMARY",
+      "STANDBANK_ZAR_CORRIDOR",
+      "EMPLOYEE_ACCOUNT"
+    ],
+    "executionStatus": "CREDITED",
+    "runbookId": "EPR-RB-20260607211128-BCB3D24B"
+  },
+  "finalityCertificate": {
+    "certificateId": "FIN-CERT-1E9C12268015",
+    "isFinal": true,
+    "settlementFinality": "IRREVOCABLE",
+    "uetr": "7743e90d-0f6b-e02b-fb76-61443bf8e169"
+  },
+  "m1TokenReconciliation": {
+    "employeeId": "EMP-732172",
+    "fullName": "Suzanne Juliet Felix",
+    "currency": "EUR",
+    "grossAmount": 49875.0,
+    "netPay": 38902.5,
+    "settledAmount": 38902.5,
+    "availableM1": 38902.5,
+    "expectedM1": 38902.5,
+    "m1Delta": 0.0,
+    "m1PolicyMode": "M1_LEDGER",
+    "paymentStatus": "SETTLED",
+    "paymentCohort": "FLEET_250",
+    "rail": "SWIFT_MX",
+    "paymentReconciliationStatus": "MATCHED",
+    "beneficiaryBankReconciliation": {
+      "status": "FULL_BANK_CREDIT",
+      "settledAmount": 38902.5,
+      "beneficiaryBankCredit": 38902.5,
+      "outstandingBalance": 0.0,
+      "availableM1": 38902.5,
+      "m1ReducedBy": 0.0,
+      "currency": "EUR",
+      "employeeId": "EMP-732172",
+      "uetr": "",
+      "beneficiaryAccount": "",
+      "beneficiaryBic": "",
+      "bankName": null,
+      "source": "ASSUMED_FULL_BANK_CREDIT",
+      "evidence": "korenet_settlement_equals_beneficiary_credit",
+      "notes": "No partial beneficiary bank credit recorded; M1 availability equals settled amount.",
+      "koreNetSettlementStatus": "SETTLED",
+      "bankAck": null
+    },
+    "creditLineId": "CL-EMP-732172-R-202606",
+    "creditLineTokens": [
+      "CLT-DISB-732172-F8349977",
+      "CLT-STAT-732172-D4EDA78A"
+    ],
+    "bankReference": "BK-REF-57FECA8A7DD7",
+    "bankConfirmationId": "CLCONF-732172-68E66A0F",
+    "bankStamp": "MORGAN STANLEY BANK, N.A. - STAMPED AND SEALED",
+    "finalityCertificateId": "FIN-CERT-1E9C12268015",
+    "uetr": "7743e90d-0f6b-e02b-fb76-61443bf8e169",
+    "status": "MATCHED",
+    "issues": []
+  },
+  "reconciliationStatus": "MATCHED",
+  "issues": []
+}

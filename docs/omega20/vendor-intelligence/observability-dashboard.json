@@ -1,0 +1,99 @@
+{
+  "displayName": "KoreNet Omega 20 — Licensing & Vendor Spend Intelligence Observability",
+  "description": "Azure Monitor workbook / dashboard definition for the Vendor Spend Intelligence service (omega20-vendor-intelligence). Panels are grounded in the ven.report AppEvent, the /readyz readiness fields (lickSigning/authEnforced/persistence/upstreamConfigured), the FastAPI request routes, the CloudEvents insight events, and the korenet-infrastructure-errors error codes. Telemetry is emitted via OpenTelemetry traces (ven/telemetry.py) exported to Application Insights.",
+  "appRoleName": "omega20-vendor-intelligence",
+  "tiles": [
+    {
+      "title": "VEN reports produced (rate)",
+      "type": "timechart",
+      "query": "AppEvents | where Name == 'ven.report' | summarize count() by bin(TimeGenerated, 15m)"
+    },
+    {
+      "title": "All licenses healthy (latest)",
+      "type": "stat",
+      "query": "AppEvents | where Name == 'ven.report' | top 1 by TimeGenerated desc | project tostring(Properties['allLicensesHealthy'])"
+    },
+    {
+      "title": "Failing license count (latest)",
+      "type": "stat",
+      "query": "AppEvents | where Name == 'ven.report' | top 1 by TimeGenerated desc | project toint(Properties['failingCount'])"
+    },
+    {
+      "title": "Runbook proposals produced (rate)",
+      "type": "timechart",
+      "query": "AppEvents | where Name == 'ven.report' | summarize sum(toint(Properties['proposalCount'])) by bin(TimeGenerated, 1h)"
+    },
+    {
+      "title": "License failing events (rightsize proposed)",
+      "type": "timechart",
+      "query": "AppEvents | where Name == 'KoreNet.VendorSpend.LicenseFailing' | summarize count() by bin(TimeGenerated, 1h)"
+    },
+    {
+      "title": "Contract risk detected events",
+      "type": "timechart",
+      "query": "AppEvents | where Name == 'KoreNet.VendorSpend.ContractRiskDetected' | summarize count() by bin(TimeGenerated, 1h)"
+    },
+    {
+      "title": "Spend waste over ceiling events",
+      "type": "timechart",
+      "query": "AppEvents | where Name == 'KoreNet.VendorSpend.SpendWasteOverCeiling' | summarize count() by bin(TimeGenerated, 1h)"
+    },
+    {
+      "title": "Renewal review proposed events (renewal / consolidate)",
+      "type": "timechart",
+      "query": "AppEvents | where Name == 'KoreNet.VendorSpend.RenewalReviewProposed' | summarize count() by bin(TimeGenerated, 1h)"
+    },
+    {
+      "title": "Error rate by code (korenet-infrastructure-errors)",
+      "type": "barchart",
+      "query": "AppExceptions | where Properties['source'] == 'omega20-vendor-intelligence' | summarize count() by tostring(Properties['error_code'])"
+    },
+    {
+      "title": "Request latency (p50/p95/p99)",
+      "type": "timechart",
+      "query": "AppRequests | where AppRoleName == 'omega20-vendor-intelligence' | summarize percentiles(DurationMs, 50, 95, 99) by bin(TimeGenerated, 5m)"
+    },
+    {
+      "title": "Request volume by route",
+      "type": "barchart",
+      "query": "AppRequests | where AppRoleName == 'omega20-vendor-intelligence' | summarize count() by Url"
+    },
+    {
+      "title": "Readiness (LICK signing / auth / persistence / upstream)",
+      "type": "stat",
+      "query": "AppRequests | where Url endswith '/readyz' | top 1 by TimeGenerated desc"
+    }
+  ],
+  "alerts": [
+    {
+      "name": "VEN error surge",
+      "condition": "count of korenet-infrastructure-errors from omega20-vendor-intelligence > 10 in 5m",
+      "severity": 2
+    },
+    {
+      "name": "VEN upstream unreachable",
+      "condition": "errorCode == 'UPSTREAM_UNREACHABLE' occurs > 3 in 5m",
+      "severity": 2
+    },
+    {
+      "name": "VEN LICK signing disabled",
+      "condition": "readyz.lickSigning == false",
+      "severity": 1
+    },
+    {
+      "name": "VEN LICK key not provisioned",
+      "condition": "errorCode == 'LICK_KEY_NOT_PROVISIONED' occurs (any)",
+      "severity": 1
+    },
+    {
+      "name": "License failing",
+      "condition": "ven.report allLicensesHealthy == false OR failingCount > 0",
+      "severity": 2
+    },
+    {
+      "name": "Contract risk with missing required entitlement",
+      "condition": "KoreNet.VendorSpend.ContractRiskDetected with missingRequired non-empty",
+      "severity": 2
+    }
+  ]
+}

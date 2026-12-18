@@ -1,0 +1,89 @@
+{
+  "transaction": {
+    "koreID": "KORE-TXN-1EA2F7F6-C567-42B5-AD34-8F9A7E08BBDE",
+    "uetr": "C00BB6B3-DCA7-4F88-87E0-134CD4FACB42",
+    "operation": "FORCE_POST_TO_CORE",
+    "status": "COMPLETED_BANK_FINAL",
+    "timestamp": "2025-09-25T18:47:32Z",
+    "auditHash": "KRPT-SHA3-512:8f7a…c2be9a"
+  },
+  "source": {
+    "bank": "Investec Infinity",
+    "accountNumber": "2398521453",
+    "reference": "White Spiritual Boy / 77762534AM–519"
+  },
+  "destination": {
+    "bank": "Investec Treasury Vault",
+    "certificateNumber": "103.357.777",
+    "certificateType": "Certificate of Capital"
+  },
+  "ownership": {
+    "entity": "NOMFC (NPO)",
+    "jointOwner": "Julius Divinagracia",
+    "custodians": [
+      "Bryan Wayne Maiden",
+      "Thabiso Morrison Mokoena"
+    ],
+    "sovereignty": "Kingdom of the Philippine Islands"
+  },
+  "postingReferences": {
+    "investecCorePostingID": "INV-CORE-POST-7753921",
+    "reconciliationCode": "RCN-INV-20250925-88912",
+    "swiftMT910": "MT910-INVZAR-20250925-045",
+    "isoPACS002": "PACS002-INVZAR-20250925-092"
+  },
+  "certificates": [
+    {
+      "name": "SARB Reserve Allocation Confirmation",
+      "file": "SARB-CERT-20250925-A12.pdf",
+      "hash": "sha256:bb12a39fd0..."
+    },
+    {
+      "name": "National Treasury Fiscal Authority Confirmation",
+      "file": "TREAS-CERT-20250925-B47.pdf",
+      "hash": "sha256:994da82a14..."
+    },
+    {
+      "name": "FIC AML Clearance/Acknowledgment",
+      "file": "FIC-CERT-20250925-C09.pdf",
+      "hash": "sha256:a37cc94b8e..."
+    }
+  ],
+  "governance": {
+    "hummingbirdLogID": "HB-LOG-775-AE92",
+    "koreNetBundle": "KNET-BUNDLE-20250925-XY44",
+    "immutableAuditHash": "d92f5ac09e5d8a7f24c1198b73b9d42c66d0a56f4e22a11ac3bb7c42a3a8cf1f"
+  },
+  "callbacks": {
+    "onAccepted": {
+      "url": "<YOUR_URL>/sentinel/accepted",
+      "timestamp": "2025-09-25T18:47:33Z",
+      "status": "SUCCESS"
+    },
+    "onCredited": {
+      "url": "<YOUR_URL>/sentinel/credited",
+      "timestamp": "2025-09-25T18:47:34Z",
+      "status": "SUCCESS"
+    },
+    "onException": {
+      "url": "<YOUR_URL>/sentinel/exception",
+      "status": "NOT_TRIGGERED"
+    }
+  },
+  "digitalChannelProof": {
+    "accountNumber": "2398521453",
+    "balanceType": "AVAILABLE",
+    "currency": "USD",
+    "amount": "103357777.00",
+    "lastUpdated": "2025-09-25T18:47:34Z",
+    "status": "POSTED"
+  },
+  "deliverables": [
+    "MT910 Confirmation",
+    "PACS.002 Confirmation",
+    "Investec Posting References",
+    "Updated Vault Certificate + 60-day Extract",
+    "Audit Hash + KRPT Event IDs + Signatures",
+    "Digital Channel API Snapshot"
+  ]
+}

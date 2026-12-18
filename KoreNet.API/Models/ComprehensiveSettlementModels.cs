@@ -1,0 +1,52 @@
+using System;
+using System.Collections.Generic;
+
+namespace KoreNet.API.Models
+{
+    public class ComprehensiveSettlementRequest
+    {
+        public string SettlementId { get; set; } = string.Empty;
+        public List<string> TransactionReferences { get; set; } = new List<string>();
+        public decimal TotalAmount { get; set; }
+        public string Currency { get; set; } = "ZAR";
+        public string SettlementType { get; set; } = "T+0";
+        public bool RequireAtomicSettlement { get; set; }
+        public List<string> LedgerMergeTargets { get; set; } = new List<string>();
+        public bool RunReconciliation { get; set; } = true;
+        public bool GenerateReports { get; set; } = true;
+        public bool IncludeProofOfReserves { get; set; } = true;
+        public bool IncludeCertificates { get; set; } = true;
+    }
+
+    public class ComprehensiveSettlementResult
+    {
+        public string SettlementId { get; set; } = string.Empty;
+        public string Status { get; set; } = string.Empty;
+        public bool Success { get; set; }
+        public DateTime StartedAt { get; set; }
+        public DateTime CompletedAt { get; set; }
+        public List<LedgerSettlementResult> LedgerResults { get; set; } = new List<LedgerSettlementResult>();
+        public ReconciliationResult? Reconciliation { get; set; }
+        public List<string> ReportsGenerated { get; set; } = new List<string>();
+        public List<string> CertificatesGenerated { get; set; } = new List<string>();
+        public List<string> Errors { get; set; } = new List<string>();
+    }
+
+    public class LedgerSettlementResult
+    {
+        public string LedgerName { get; set; } = string.Empty;
+        public string Status { get; set; } = string.Empty;
+        public List<string> PostingIds { get; set; } = new List<string>();
+        public decimal TotalPosted { get; set; }
+        public string? ErrorMessage { get; set; }
+    }
+
+    public class ReconciliationResult
+    {
+        public bool Reconciled { get; set; }
+        public decimal ExpectedTotal { get; set; }
+        public decimal ActualTotal { get; set; }
+        public decimal Variance { get; set; }
+        public List<string> Discrepancies { get; set; } = new List<string>();
+    }
+}

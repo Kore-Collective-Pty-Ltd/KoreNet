@@ -1,0 +1,29 @@
+{
+  "success": true,
+  "documentType": "TRANSFER_SLIP",
+  "documentId": "SLIP-ED0E1CD4",
+  "bankSide": "sender",
+  "uetr": "8bb1017f-bb16-4508-bea1-2dca72ffcd99",
+  "koreId": "EPR-EPR-RB-20260607211128-BCB3D24B-EMP-810945",
+  "senderAccount": "62792142095",
+  "senderAccountNumber": "62792142095",
+  "beneficiaryAccount": "GB48TRWI60846475420385",
+  "beneficiaryAccountNumber": "GB48TRWI60846475420385",
+  "issuedBy": "Kore Collective (Pty) Ltd",
+  "bankStamp": "Kore Collective - AUTHORIZED PAYROLL",
+  "bankConnector": "FNB-SA-ZA",
+  "amount": "40540.00",
+  "currency": "GBP",
+  "beneficiaryName": "Zaib Mohammed Sheikh",
+  "transactionRef": "EFT-EMP-810945-202606",
+  "status": "PAYMENT CONFIRMED AND APPLIED",
+  "issuedAt": "2026-06-18T17:19:13Z",
+  "sovereignMode": true,
+  "sovereignSeal": {
+    "sealId": "SEAL-SLIP-ED0E1CD4",
+    "authority": "KoreNet Sovereign Authority",
+    "status": "STAMPED_AND_SEALED",
+    "sealHash": "f2c016ed3d547831d5f1e38e5d27473ea113e74d51bf5e97ac4f3a3d36dd54ce",
+    "lickVersion": "V6"
+  }
+}

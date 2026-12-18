@@ -1,0 +1,22 @@
+{
+  "runbookId": "RB-SELFHOSTED-IMAGE-BUILD-001",
+  "sourceSha": "33ac13d4505f4b2626748a794d7c27b438aed63e",
+  "builds": [
+    {
+      "workflowRunId": "34730278362",
+      "image": "korenetsacr.azurecr.io/koreops-module@sha256:a045df677b80d0b9889b644f3cfbf53bb725ef9981041f30b87e0629ee1e8040",
+      "dockerfile": "KoreOps.Module/Dockerfile",
+      "context": "."
+    },
+    {
+      "workflowRunId": "34730279518",
+      "image": "korenetsacr.azurecr.io/mcp/koreops@sha256:454c6809ab81905b363ac329e9d0342c6c227c45da923065ec05f2bcfac6eff1",
+      "dockerfile": "Tools/mcp-koreops-server/Dockerfile",
+      "context": "Tools/mcp-koreops-server"
+    }
+  ],
+  "movesMoney": false,
+  "deploymentPerformed": false,
+  "credentialIssuancePerformed": false,
+  "evidenceBoundary": "Digests resolved from the registry for the source-SHA tags produced by the two successful build-only workflow runs. Image existence is not a functional, security or authenticated-connectivity test, and nothing has been deployed."
+}

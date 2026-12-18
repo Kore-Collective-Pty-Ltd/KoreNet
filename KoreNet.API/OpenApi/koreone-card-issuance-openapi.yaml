@@ -1,0 +1,1854 @@
+openapi: 3.0.3
+info:
+  title: KoreOne Global Black Mastercard World Elite Card Issuance API
+  description: |
+    Production API for the KoreOne Global Black Mastercard World Elite card issuance program.
+    
+    ## Program Definition
+    - Scheme: Mastercard
+    - Product Tier: World Elite
+    - Program Owner: KoreOne
+    - Issuance Model: Issuer-owned, from blank unissued card stock
+    
+    ## Security
+    - All endpoints require LICK (Liquidity Integrity Check Key) authorization
+    - HMAC-SHA256 signature validation on all sensitive operations
+    - Never stores PIN, CVV, or full PAN
+    - All actions are auditable and non-repudiable
+    
+    ## State Machines
+    - Card Stock: BLANK -> RESERVED -> PERSONALIZED -> SHIPPED
+    - Issuance: REQUESTED -> ISSUED -> ACTIVE -> SUSPENDED -> CLOSED
+    - Vault Binding: PROPOSED -> PENDING_ACTIVATION -> ACTIVE_BOUND -> FROZEN -> UNBOUND
+    - Mirroring: NONE -> VIRTUAL_ONLY -> BOTH
+  version: 1.0.0
+  contact:
+    name: KoreNet API Support
+    email: api@korenet.cloud
+  license:
+    name: Proprietary
+    url: https://korenet.cloud/license
+
+servers:
+  - url: https://api.korenet.cloud/api/v1
+    description: Production API
+  - url: https://staging-api.korenet.cloud/api/v1
+    description: Staging API
+
+security:
+  - BearerAuth: []
+  - LickAuth: []
+
+tags:
+  - name: Card Stock
+    description: Card stock batch and item management
+  - name: Card Issuance
+    description: Card issuance and lifecycle management
+  - name: PIN Management
+    description: PIN set, change, and reset operations
+  - name: Virtual Cards
+    description: Virtual card mirroring and wallet provisioning
+  - name: Vault Binding
+    description: Card-to-vault binding and spending controls
+  - name: Limits
+    description: Limits profile management
+  - name: Sentinel
+    description: Sentinel controls and kill switch
+
+paths:
+  /card-stock/batches:
+    post:
+      tags:
+        - Card Stock
+      summary: Register a new card stock batch
+      description: Register a batch of blank card stock received from supplier
+      operationId: registerCardStockBatch
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RegisterCardStockBatchRequest'
+      responses:
+        '201':
+          description: Batch registered successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CardStockBatchResponse'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/LickAuthFailed'
+    get:
+      tags:
+        - Card Stock
+      summary: List card stock batches
+      operationId: listCardStockBatches
+      parameters:
+        - name: status
+          in: query
+          schema:
+            type: string
+            enum: [RECEIVED, QC_PASSED, LOCKED, DEPLETED]
+        - name: page
+          in: query
+          schema:
+            type: integer
+            default: 1
+        - name: pageSize
+          in: query
+          schema:
+            type: integer
+            default: 20
+      responses:
+        '200':
+          description: List of batches
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CardStockBatchListResponse'
+
+  /card-stock/batches/{batchId}:
+    get:
+      tags:
+        - Card Stock
+      summary: Get card stock batch details
+      operationId: getCardStockBatch
+      parameters:
+        - $ref: '#/components/parameters/BatchId'
+      responses:
+        '200':
+          description: Batch details
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CardStockBatchResponse'
+        '404':
+          $ref: '#/components/responses/NotFound'
+
+  /card-stock/batches/{batchId}/status:
+    put:
+      tags:
+        - Card Stock
+      summary: Update card stock batch status
+      operationId: updateCardStockBatchStatus
+      parameters:
+        - $ref: '#/components/parameters/BatchId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UpdateBatchStatusRequest'
+      responses:
+        '200':
+          description: Status updated
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CardStockBatchResponse'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '403':
+          $ref: '#/components/responses/LickAuthFailed'
+
+  /card-stock/{itemId}/reserve:
+    post:
+      tags:
+        - Card Stock
+      summary: Reserve a card stock item
+      operationId: reserveCardStockItem
+      parameters:
+        - name: itemId
+          in: path
+          required: true
+          schema:
+            type: integer
+            format: int64
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ReserveCardStockRequest'
+      responses:
+        '200':
+          description: Item reserved
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ReserveCardStockResponse'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '404':
+          $ref: '#/components/responses/NotFound'
+
+  /cards/issue:
+    post:
+      tags:
+        - Card Issuance
+      summary: Issue a new card
+      description: |
+        Issue a new KoreOne Global Black Mastercard World Elite card.
+        Requires LICK authorization. Card is issued in ISSUED status with NOT_ACTIVATED activation status.
+      operationId: issueCard
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/IssueCardRequest'
+      responses:
+        '201':
+          description: Card issued successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/IssueCardResponse'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '403':
+          $ref: '#/components/responses/LickAuthFailed'
+
+  /cards/{cardId}/activate:
+    post:
+      tags:
+        - Card Issuance
+      summary: Activate a card
+      description: |
+        Activate an issued card. Starts the 72-hour dampening window.
+        Card transitions from ISSUED to ACTIVE lifecycle status.
+      operationId: activateCard
+      parameters:
+        - $ref: '#/components/parameters/CardId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ActivateCardRequest'
+      responses:
+        '200':
+          description: Card activated
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ActivateCardResponse'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '403':
+          $ref: '#/components/responses/LickAuthFailed'
+        '404':
+          $ref: '#/components/responses/NotFound'
+
+  /cards/{cardId}/suspend:
+    post:
+      tags:
+        - Card Issuance
+      summary: Suspend a card
+      operationId: suspendCard
+      parameters:
+        - $ref: '#/components/parameters/CardId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SuspendCardRequest'
+      responses:
+        '200':
+          description: Card suspended
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SuspendCardResponse'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '403':
+          $ref: '#/components/responses/LickAuthFailed'
+
+  /cards/{cardId}/unsuspend:
+    post:
+      tags:
+        - Card Issuance
+      summary: Unsuspend a card
+      operationId: unsuspendCard
+      parameters:
+        - $ref: '#/components/parameters/CardId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UnsuspendCardRequest'
+      responses:
+        '200':
+          description: Card unsuspended
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UnsuspendCardResponse'
+
+  /cards/{cardId}/close:
+    post:
+      tags:
+        - Card Issuance
+      summary: Close a card
+      description: Permanently close a card. This action cannot be undone.
+      operationId: closeCard
+      parameters:
+        - $ref: '#/components/parameters/CardId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CloseCardRequest'
+      responses:
+        '200':
+          description: Card closed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CloseCardResponse'
+
+  /cards/{cardId}/replace:
+    post:
+      tags:
+        - Card Issuance
+      summary: Replace a card
+      description: Close the existing card and issue a replacement
+      operationId: replaceCard
+      parameters:
+        - $ref: '#/components/parameters/CardId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ReplaceCardRequest'
+      responses:
+        '201':
+          description: Replacement card issued
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ReplaceCardResponse'
+
+  /cards/{cardId}/status:
+    get:
+      tags:
+        - Card Issuance
+      summary: Get card status
+      operationId: getCardStatus
+      parameters:
+        - $ref: '#/components/parameters/CardId'
+      responses:
+        '200':
+          description: Card status
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CardStatusResponse'
+        '404':
+          $ref: '#/components/responses/NotFound'
+
+  /cards/{cardId}:
+    get:
+      tags:
+        - Card Issuance
+      summary: Get card details
+      operationId: getCardDetails
+      parameters:
+        - $ref: '#/components/parameters/CardId'
+      responses:
+        '200':
+          description: Card details
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CardDetailsResponse'
+        '404':
+          $ref: '#/components/responses/NotFound'
+
+  /cards/{cardId}/pin/initiate:
+    post:
+      tags:
+        - PIN Management
+      summary: Initiate PIN set
+      description: |
+        Initiate PIN set flow. Returns a session ID and redirect URL for the processor-hosted PIN UI.
+        PIN is never handled directly by KoreNet.
+      operationId: initiatePinSet
+      parameters:
+        - $ref: '#/components/parameters/CardId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/InitiatePinRequest'
+      responses:
+        '200':
+          description: PIN set session initiated
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/InitiatePinResponse'
+
+  /cards/{cardId}/pin/change:
+    post:
+      tags:
+        - PIN Management
+      summary: Initiate PIN change
+      operationId: initiatePinChange
+      parameters:
+        - $ref: '#/components/parameters/CardId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/InitiatePinRequest'
+      responses:
+        '200':
+          description: PIN change session initiated
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/InitiatePinResponse'
+
+  /cards/{cardId}/virtual/create:
+    post:
+      tags:
+        - Virtual Cards
+      summary: Create virtual card
+      description: Create a virtual card mirror for a physical card
+      operationId: createVirtualCard
+      parameters:
+        - $ref: '#/components/parameters/CardId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateVirtualCardRequest'
+      responses:
+        '201':
+          description: Virtual card created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CreateVirtualCardResponse'
+
+  /cards/{cardId}/virtual/{virtualMirrorId}/provision:
+    post:
+      tags:
+        - Virtual Cards
+      summary: Provision to wallet
+      description: Provision virtual card to Apple Pay, Google Pay, or Samsung Pay
+      operationId: provisionToWallet
+      parameters:
+        - $ref: '#/components/parameters/CardId'
+        - name: virtualMirrorId
+          in: path
+          required: true
+          schema:
+            type: integer
+            format: int64
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ProvisionToWalletRequest'
+      responses:
+        '200':
+          description: Provisioned to wallet
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ProvisionToWalletResponse'
+
+  /cards/{cardId}/virtual/{virtualMirrorId}/suspend:
+    post:
+      tags:
+        - Virtual Cards
+      summary: Suspend virtual token
+      operationId: suspendVirtualToken
+      parameters:
+        - $ref: '#/components/parameters/CardId'
+        - name: virtualMirrorId
+          in: path
+          required: true
+          schema:
+            type: integer
+            format: int64
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SuspendVirtualTokenRequest'
+      responses:
+        '200':
+          description: Token suspended
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SuspendVirtualTokenResponse'
+
+  /cards/{cardId}/virtual/{virtualMirrorId}/deactivate:
+    post:
+      tags:
+        - Virtual Cards
+      summary: Deactivate virtual token
+      operationId: deactivateVirtualToken
+      parameters:
+        - $ref: '#/components/parameters/CardId'
+        - name: virtualMirrorId
+          in: path
+          required: true
+          schema:
+            type: integer
+            format: int64
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/DeactivateVirtualTokenRequest'
+      responses:
+        '200':
+          description: Token deactivated
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DeactivateVirtualTokenResponse'
+
+  /cards/{cardId}/mirror-group:
+    get:
+      tags:
+        - Virtual Cards
+      summary: Get mirror group status
+      operationId: getMirrorGroupStatus
+      parameters:
+        - $ref: '#/components/parameters/CardId'
+      responses:
+        '200':
+          description: Mirror group status
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MirrorGroupStatusResponse'
+
+  /vaults/{vaultId}/cards/{cardId}/bind:
+    post:
+      tags:
+        - Vault Binding
+      summary: Bind card to vault
+      description: |
+        Bind a card to a Treasury Vault. Default spending state is HARD_BLOCK until activation.
+        72-hour dampening window applies after activation.
+      operationId: bindCardToVault
+      parameters:
+        - name: vaultId
+          in: path
+          required: true
+          schema:
+            type: string
+        - $ref: '#/components/parameters/CardId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/BindCardToVaultRequest'
+      responses:
+        '201':
+          description: Binding created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BindCardToVaultResponse'
+
+  /vaults/{vaultId}/bindings/{bindingId}/activate:
+    post:
+      tags:
+        - Vault Binding
+      summary: Activate vault binding
+      operationId: activateVaultBinding
+      parameters:
+        - name: vaultId
+          in: path
+          required: true
+          schema:
+            type: string
+        - name: bindingId
+          in: path
+          required: true
+          schema:
+            type: integer
+            format: int64
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ActivateVaultBindingRequest'
+      responses:
+        '200':
+          description: Binding activated
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ActivateVaultBindingResponse'
+
+  /vaults/{vaultId}/bindings/{bindingId}/freeze:
+    post:
+      tags:
+        - Vault Binding
+      summary: Freeze vault binding
+      operationId: freezeVaultBinding
+      parameters:
+        - name: vaultId
+          in: path
+          required: true
+          schema:
+            type: string
+        - name: bindingId
+          in: path
+          required: true
+          schema:
+            type: integer
+            format: int64
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/FreezeVaultBindingRequest'
+      responses:
+        '200':
+          description: Binding frozen
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/FreezeVaultBindingResponse'
+
+  /vaults/{vaultId}/bindings/{bindingId}/unfreeze:
+    post:
+      tags:
+        - Vault Binding
+      summary: Unfreeze vault binding
+      operationId: unfreezeVaultBinding
+      parameters:
+        - name: vaultId
+          in: path
+          required: true
+          schema:
+            type: string
+        - name: bindingId
+          in: path
+          required: true
+          schema:
+            type: integer
+            format: int64
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UnfreezeVaultBindingRequest'
+      responses:
+        '200':
+          description: Binding unfrozen
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UnfreezeVaultBindingResponse'
+
+  /vaults/{vaultId}/bindings/{bindingId}/unbind:
+    post:
+      tags:
+        - Vault Binding
+      summary: Unbind card from vault
+      operationId: unbindCardFromVault
+      parameters:
+        - name: vaultId
+          in: path
+          required: true
+          schema:
+            type: string
+        - name: bindingId
+          in: path
+          required: true
+          schema:
+            type: integer
+            format: int64
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UnbindCardFromVaultRequest'
+      responses:
+        '200':
+          description: Card unbound
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UnbindCardFromVaultResponse'
+
+  /vaults/{vaultId}/bindings/{bindingId}:
+    get:
+      tags:
+        - Vault Binding
+      summary: Get vault binding status
+      operationId: getVaultBindingStatus
+      parameters:
+        - name: vaultId
+          in: path
+          required: true
+          schema:
+            type: string
+        - name: bindingId
+          in: path
+          required: true
+          schema:
+            type: integer
+            format: int64
+      responses:
+        '200':
+          description: Binding status
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/VaultBindingStatusResponse'
+
+  /cards/{cardId}/freeze:
+    post:
+      tags:
+        - Sentinel
+      summary: Freeze card (Sentinel)
+      description: Freeze a card via Sentinel controls
+      operationId: freezeCard
+      parameters:
+        - $ref: '#/components/parameters/CardId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/FreezeCardRequest'
+      responses:
+        '200':
+          description: Card frozen
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/FreezeCardResponse'
+
+  /cards/{cardId}/limits/apply:
+    post:
+      tags:
+        - Limits
+      summary: Apply limits profile
+      operationId: applyLimitsProfile
+      parameters:
+        - $ref: '#/components/parameters/CardId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ApplyLimitsProfileRequest'
+      responses:
+        '200':
+          description: Limits applied
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApplyLimitsProfileResponse'
+
+  /limits-profiles:
+    post:
+      tags:
+        - Limits
+      summary: Create limits profile
+      operationId: createLimitsProfile
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateLimitsProfileRequest'
+      responses:
+        '201':
+          description: Profile created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LimitsProfileResponse'
+    get:
+      tags:
+        - Limits
+      summary: List limits profiles
+      operationId: listLimitsProfiles
+      responses:
+        '200':
+          description: List of profiles
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LimitsProfileListResponse'
+
+  /sentinel/kill-switch:
+    post:
+      tags:
+        - Sentinel
+      summary: Trigger kill switch
+      description: |
+        Trigger kill switch to freeze cards by scope (CARD, VAULT, PROGRAM, GLOBAL).
+        Requires LICK authorization.
+      operationId: triggerKillSwitch
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/KillSwitchRequest'
+      responses:
+        '200':
+          description: Kill switch triggered
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/KillSwitchResponse'
+
+  /sentinel/status/{cardId}:
+    get:
+      tags:
+        - Sentinel
+      summary: Get Sentinel status for card
+      operationId: getSentinelStatus
+      parameters:
+        - $ref: '#/components/parameters/CardId'
+      responses:
+        '200':
+          description: Sentinel status
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SentinelStatusResponse'
+
+components:
+  securitySchemes:
+    BearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+    LickAuth:
+      type: apiKey
+      in: header
+      name: X-LICK-Signature
+      description: HMAC-SHA256 LICK signature
+
+  parameters:
+    CardId:
+      name: cardId
+      in: path
+      required: true
+      description: External card ID (UUID)
+      schema:
+        type: string
+        format: uuid
+    BatchId:
+      name: batchId
+      in: path
+      required: true
+      schema:
+        type: integer
+        format: int64
+
+  responses:
+    BadRequest:
+      description: Bad request
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorResponse'
+    Unauthorized:
+      description: Unauthorized
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorResponse'
+    LickAuthFailed:
+      description: LICK authorization failed
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorResponse'
+    NotFound:
+      description: Resource not found
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorResponse'
+
+  schemas:
+    LickAuthHeaders:
+      type: object
+      required:
+        - lickSignature
+        - lickTimestamp
+      properties:
+        lickSignature:
+          type: string
+          description: HMAC-SHA256 signature
+        lickTimestamp:
+          type: integer
+          format: int64
+          description: Unix timestamp
+        lickVariant:
+          type: string
+          description: LICK variant (e.g., uv, omniView)
+
+    RegisterCardStockBatchRequest:
+      allOf:
+        - $ref: '#/components/schemas/LickAuthHeaders'
+        - type: object
+          required:
+            - supplier
+            - batchRef
+            - quantity
+          properties:
+            supplier:
+              type: string
+            batchRef:
+              type: string
+            quantity:
+              type: integer
+            binRange:
+              type: string
+            cardDesignRef:
+              type: string
+            chipType:
+              type: string
+            contactlessEnabled:
+              type: boolean
+              default: true
+            dualInterface:
+              type: boolean
+              default: true
+            warehouseLocation:
+              type: string
+            notes:
+              type: string
+
+    CardStockBatchResponse:
+      type: object
+      properties:
+        success:
+          type: boolean
+        batchId:
+          type: integer
+          format: int64
+        batchRef:
+          type: string
+        status:
+          type: string
+          enum: [RECEIVED, QC_PASSED, LOCKED, DEPLETED]
+        quantity:
+          type: integer
+        supplier:
+          type: string
+        createdAt:
+          type: string
+          format: date-time
+
+    CardStockBatchListResponse:
+      type: object
+      properties:
+        batches:
+          type: array
+          items:
+            $ref: '#/components/schemas/CardStockBatchResponse'
+        totalCount:
+          type: integer
+        page:
+          type: integer
+        pageSize:
+          type: integer
+
+    UpdateBatchStatusRequest:
+      allOf:
+        - $ref: '#/components/schemas/LickAuthHeaders'
+        - type: object
+          required:
+            - newStatus
+          properties:
+            newStatus:
+              type: string
+              enum: [QC_PASSED, LOCKED, DEPLETED]
+            notes:
+              type: string
+
+    ReserveCardStockRequest:
+      allOf:
+        - $ref: '#/components/schemas/LickAuthHeaders'
+        - type: object
+          required:
+            - tenantId
+          properties:
+            tenantId:
+              type: string
+
+    ReserveCardStockResponse:
+      type: object
+      properties:
+        success:
+          type: boolean
+        itemId:
+          type: integer
+          format: int64
+        physicalSerialRef:
+          type: string
+        chipUid:
+          type: string
+
+    IssueCardRequest:
+      allOf:
+        - $ref: '#/components/schemas/LickAuthHeaders'
+        - type: object
+          properties:
+            cardholderKoreId:
+              type: string
+            cardType:
+              type: string
+              enum: [PHYSICAL, VIRTUAL]
+              default: PHYSICAL
+            cardStockItemId:
+              type: integer
+              format: int64
+            limitsProfileId:
+              type: integer
+              format: int64
+            cardholderNameEncrypted:
+              type: string
+            billingAddressEncrypted:
+              type: string
+            shippingAddressEncrypted:
+              type: string
+
+    IssueCardResponse:
+      type: object
+      properties:
+        success:
+          type: boolean
+        issuedCardId:
+          type: integer
+          format: int64
+        externalCardId:
+          type: string
+          format: uuid
+        maskedPan:
+          type: string
+        expiryMmyy:
+          type: string
+        lifecycleStatus:
+          type: string
+        activationStatus:
+          type: string
+
+    ActivateCardRequest:
+      allOf:
+        - $ref: '#/components/schemas/LickAuthHeaders'
+        - type: object
+          properties:
+            activationCode:
+              type: string
+
+    ActivateCardResponse:
+      type: object
+      properties:
+        success:
+          type: boolean
+        lifecycleStatus:
+          type: string
+        activationStatus:
+          type: string
+        activatedAt:
+          type: string
+          format: date-time
+        dampeningWindowEndsAt:
+          type: string
+          format: date-time
+
+    SuspendCardRequest:
+      allOf:
+        - $ref: '#/components/schemas/LickAuthHeaders'
+        - type: object
+          required:
+            - reason
+          properties:
+            reason:
+              type: string
+            initiatedBy:
+              type: string
+
+    SuspendCardResponse:
+      type: object
+      properties:
+        success:
+          type: boolean
+        lifecycleStatus:
+          type: string
+        suspendedAt:
+          type: string
+          format: date-time
+
+    UnsuspendCardRequest:
+      allOf:
+        - $ref: '#/components/schemas/LickAuthHeaders'
+        - type: object
+          properties:
+            reason:
+              type: string
+            approvedBy:
+              type: string
+
+    UnsuspendCardResponse:
+      type: object
+      properties:
+        success:
+          type: boolean
+        lifecycleStatus:
+          type: string
+
+    CloseCardRequest:
+      allOf:
+        - $ref: '#/components/schemas/LickAuthHeaders'
+        - type: object
+          required:
+            - reason
+          properties:
+            reason:
+              type: string
+            requestedBy:
+              type: string
+
+    CloseCardResponse:
+      type: object
+      properties:
+        success:
+          type: boolean
+        lifecycleStatus:
+          type: string
+        closedAt:
+          type: string
+          format: date-time
+
+    ReplaceCardRequest:
+      allOf:
+        - $ref: '#/components/schemas/LickAuthHeaders'
+        - type: object
+          required:
+            - replacementReason
+          properties:
+            replacementReason:
+              type: string
+            newCardStockItemId:
+              type: integer
+              format: int64
+            transferLimits:
+              type: boolean
+              default: true
+            transferVaultBinding:
+              type: boolean
+              default: true
+            shippingAddressEncrypted:
+              type: string
+
+    ReplaceCardResponse:
+      type: object
+      properties:
+        success:
+          type: boolean
+        newIssuedCardId:
+          type: integer
+          format: int64
+        newExternalCardId:
+          type: string
+          format: uuid
+        newMaskedPan:
+          type: string
+        newExpiryMmyy:
+          type: string
+
+    CardStatusResponse:
+      type: object
+      properties:
+        success:
+          type: boolean
+        externalCardId:
+          type: string
+          format: uuid
+        lifecycleStatus:
+          type: string
+          enum: [ISSUED, ACTIVE, SUSPENDED, CLOSED]
+        activationStatus:
+          type: string
+          enum: [NOT_ACTIVATED, ACTIVATED]
+        pinStatus:
+          type: string
+          enum: [UNKNOWN, SET, CHANGE_PENDING]
+        cvvStatus:
+          type: string
+        hasVaultBinding:
+          type: boolean
+        hasVirtualMirror:
+          type: boolean
+
+    CardDetailsResponse:
+      type: object
+      properties:
+        success:
+          type: boolean
+        card:
+          $ref: '#/components/schemas/CardDetails'
+        limitsProfile:
+          $ref: '#/components/schemas/LimitsProfile'
+        vaultBindings:
+          type: array
+          items:
+            $ref: '#/components/schemas/VaultBindingSummary'
+        virtualMirrors:
+          type: array
+          items:
+            $ref: '#/components/schemas/VirtualMirrorSummary'
+
+    CardDetails:
+      type: object
+      properties:
+        id:
+          type: integer
+          format: int64
+        externalCardId:
+          type: string
+          format: uuid
+        programCode:
+          type: string
+        maskedPan:
+          type: string
+        expiryMmyy:
+          type: string
+        scheme:
+          type: string
+        productTier:
+          type: string
+        cardType:
+          type: string
+        lifecycleStatus:
+          type: string
+        activationStatus:
+          type: string
+        pinStatus:
+          type: string
+        createdAt:
+          type: string
+          format: date-time
+        activatedAt:
+          type: string
+          format: date-time
+
+    InitiatePinRequest:
+      allOf:
+        - $ref: '#/components/schemas/LickAuthHeaders'
+        - type: object
+          properties:
+            returnUrl:
+              type: string
+              format: uri
+
+    InitiatePinResponse:
+      type: object
+      properties:
+        success:
+          type: boolean
+        sessionId:
+          type: string
+        redirectUrl:
+          type: string
+          format: uri
+        expiresAt:
+          type: string
+          format: date-time
+
+    CreateVirtualCardRequest:
+      allOf:
+        - $ref: '#/components/schemas/LickAuthHeaders'
+        - type: object
+          properties:
+            walletProvider:
+              type: string
+              enum: [APPLE_PAY, GOOGLE_PAY, SAMSUNG_PAY]
+            walletAccountId:
+              type: string
+            deviceType:
+              type: string
+            deviceName:
+              type: string
+            deviceId:
+              type: string
+
+    CreateVirtualCardResponse:
+      type: object
+      properties:
+        success:
+          type: boolean
+        virtualMirrorId:
+          type: integer
+          format: int64
+        mirrorGroupId:
+          type: string
+          format: uuid
+        mirrorState:
+          type: string
+        tokenStatus:
+          type: string
+
+    ProvisionToWalletRequest:
+      allOf:
+        - $ref: '#/components/schemas/LickAuthHeaders'
+        - type: object
+          required:
+            - walletProvider
+          properties:
+            walletProvider:
+              type: string
+              enum: [APPLE_PAY, GOOGLE_PAY, SAMSUNG_PAY]
+            walletAccountId:
+              type: string
+            deviceId:
+              type: string
+            activationData:
+              type: string
+
+    ProvisionToWalletResponse:
+      type: object
+      properties:
+        success:
+          type: boolean
+        tokenStatus:
+          type: string
+        lastFourDpan:
+          type: string
+        provisionedAt:
+          type: string
+          format: date-time
+
+    SuspendVirtualTokenRequest:
+      allOf:
+        - $ref: '#/components/schemas/LickAuthHeaders'
+        - type: object
+          required:
+            - reason
+          properties:
+            reason:
+              type: string
+
+    SuspendVirtualTokenResponse:
+      type: object
+      properties:
+        success:
+          type: boolean
+        tokenStatus:
+          type: string
+        suspendedAt:
+          type: string
+          format: date-time
+
+    DeactivateVirtualTokenRequest:
+      allOf:
+        - $ref: '#/components/schemas/LickAuthHeaders'
+        - type: object
+          required:
+            - reason
+          properties:
+            reason:
+              type: string
+
+    DeactivateVirtualTokenResponse:
+      type: object
+      properties:
+        success:
+          type: boolean
+        tokenStatus:
+          type: string
+        deactivatedAt:
+          type: string
+          format: date-time
+
+    MirrorGroupStatusResponse:
+      type: object
+      properties:
+        success:
+          type: boolean
+        mirrorGroupId:
+          type: string
+          format: uuid
+        mirrorState:
+          type: string
+          enum: [NONE, VIRTUAL_ONLY, PHYSICAL_ONLY, BOTH]
+        physicalCardId:
+          type: integer
+          format: int64
+        physicalCardStatus:
+          type: string
+        virtualMirrors:
+          type: array
+          items:
+            $ref: '#/components/schemas/VirtualMirrorSummary'
+
+    VirtualMirrorSummary:
+      type: object
+      properties:
+        virtualMirrorId:
+          type: integer
+          format: int64
+        tokenStatus:
+          type: string
+        walletProvider:
+          type: string
+        lastFourDpan:
+          type: string
+        deviceType:
+          type: string
+
+    BindCardToVaultRequest:
+      allOf:
+        - $ref: '#/components/schemas/LickAuthHeaders'
+        - type: object
+          required:
+            - koreId
+          properties:
+            koreId:
+              type: string
+            limitsProfileId:
+              type: integer
+              format: int64
+            liquidityDirection:
+              type: string
+              enum: [VAULT_ONLY, TWO_WAY]
+              default: VAULT_ONLY
+            autoTopupEnabled:
+              type: boolean
+              default: false
+            autoTopupThreshold:
+              type: number
+            autoTopupAmount:
+              type: number
+            autoTopupCurrency:
+              type: string
+
+    BindCardToVaultResponse:
+      type: object
+      properties:
+        success:
+          type: boolean
+        bindingId:
+          type: integer
+          format: int64
+        bindingState:
+          type: string
+        spendingState:
+          type: string
+
+    ActivateVaultBindingRequest:
+      allOf:
+        - $ref: '#/components/schemas/LickAuthHeaders'
+
+    ActivateVaultBindingResponse:
+      type: object
+      properties:
+        success:
+          type: boolean
+        bindingState:
+          type: string
+        spendingState:
+          type: string
+        activatedAt:
+          type: string
+          format: date-time
+        dampeningWindowEndsAt:
+          type: string
+          format: date-time
+
+    FreezeVaultBindingRequest:
+      allOf:
+        - $ref: '#/components/schemas/LickAuthHeaders'
+        - type: object
+          required:
+            - reason
+          properties:
+            reason:
+              type: string
+            initiatedBy:
+              type: string
+            sentinelAlertId:
+              type: string
+
+    FreezeVaultBindingResponse:
+      type: object
+      properties:
+        success:
+          type: boolean
+        bindingState:
+          type: string
+        spendingState:
+          type: string
+        frozenAt:
+          type: string
+          format: date-time
+
+    UnfreezeVaultBindingRequest:
+      allOf:
+        - $ref: '#/components/schemas/LickAuthHeaders'
+        - type: object
+          properties:
+            reason:
+              type: string
+            approvedBy:
+              type: string
+
+    UnfreezeVaultBindingResponse:
+      type: object
+      properties:
+        success:
+          type: boolean
+        bindingState:
+          type: string
+        spendingState:
+          type: string
+
+    UnbindCardFromVaultRequest:
+      allOf:
+        - $ref: '#/components/schemas/LickAuthHeaders'
+        - type: object
+          required:
+            - reason
+          properties:
+            reason:
+              type: string
+            requestedBy:
+              type: string
+
+    UnbindCardFromVaultResponse:
+      type: object
+      properties:
+        success:
+          type: boolean
+        bindingState:
+          type: string
+        unboundAt:
+          type: string
+          format: date-time
+
+    VaultBindingStatusResponse:
+      type: object
+      properties:
+        success:
+          type: boolean
+        bindingId:
+          type: integer
+          format: int64
+        vaultId:
+          type: string
+        bindingState:
+          type: string
+          enum: [PROPOSED, PENDING_ACTIVATION, ACTIVE_BOUND, FROZEN, UNBOUND]
+        spendingState:
+          type: string
+          enum: [HARD_BLOCK, ALLOW_LIMITED, ALLOW]
+        liquidityDirection:
+          type: string
+        isDampeningActive:
+          type: boolean
+        dampeningEndsAt:
+          type: string
+          format: date-time
+        activatedAt:
+          type: string
+          format: date-time
+        frozenAt:
+          type: string
+          format: date-time
+        freezeReason:
+          type: string
+        cardLifecycleStatus:
+          type: string
+
+    VaultBindingSummary:
+      type: object
+      properties:
+        bindingId:
+          type: integer
+          format: int64
+        vaultId:
+          type: string
+        bindingState:
+          type: string
+        spendingState:
+          type: string
+
+    FreezeCardRequest:
+      allOf:
+        - $ref: '#/components/schemas/LickAuthHeaders'
+        - type: object
+          required:
+            - reason
+          properties:
+            reason:
+              type: string
+            initiatedBy:
+              type: string
+
+    FreezeCardResponse:
+      type: object
+      properties:
+        success:
+          type: boolean
+        lifecycleStatus:
+          type: string
+        frozenAt:
+          type: string
+          format: date-time
+
+    ApplyLimitsProfileRequest:
+      allOf:
+        - $ref: '#/components/schemas/LickAuthHeaders'
+        - type: object
+          required:
+            - limitsProfileId
+          properties:
+            limitsProfileId:
+              type: integer
+              format: int64
+
+    ApplyLimitsProfileResponse:
+      type: object
+      properties:
+        success:
+          type: boolean
+        limitsProfileId:
+          type: integer
+          format: int64
+        profileName:
+          type: string
+
+    CreateLimitsProfileRequest:
+      allOf:
+        - $ref: '#/components/schemas/LickAuthHeaders'
+        - type: object
+          required:
+            - profileName
+            - dailyLimit
+            - perTransactionLimit
+          properties:
+            profileName:
+              type: string
+            profileDescription:
+              type: string
+            dailyLimit:
+              type: number
+            perTransactionLimit:
+              type: number
+            weeklyLimit:
+              type: number
+            monthlyLimit:
+              type: number
+            currency:
+              type: string
+              default: USD
+            atmAllowed:
+              type: boolean
+              default: true
+            atmDailyLimit:
+              type: number
+            onlineAllowed:
+              type: boolean
+              default: true
+            contactlessAllowed:
+              type: boolean
+              default: true
+            internationalAllowed:
+              type: boolean
+              default: true
+            mccAllowlist:
+              type: array
+              items:
+                type: string
+            mccBlocklist:
+              type: array
+              items:
+                type: string
+            geoRules:
+              $ref: '#/components/schemas/GeoRules'
+            velocityRules:
+              $ref: '#/components/schemas/VelocityRules'
+
+    LimitsProfile:
+      type: object
+      properties:
+        id:
+          type: integer
+          format: int64
+        profileName:
+          type: string
+        dailyLimit:
+          type: number
+        perTransactionLimit:
+          type: number
+        weeklyLimit:
+          type: number
+        monthlyLimit:
+          type: number
+        currency:
+          type: string
+        atmAllowed:
+          type: boolean
+        onlineAllowed:
+          type: boolean
+        contactlessAllowed:
+          type: boolean
+        internationalAllowed:
+          type: boolean
+        isActive:
+          type: boolean
+
+    LimitsProfileResponse:
+      type: object
+      properties:
+        success:
+          type: boolean
+        profile:
+          $ref: '#/components/schemas/LimitsProfile'
+
+    LimitsProfileListResponse:
+      type: object
+      properties:
+        profiles:
+          type: array
+          items:
+            $ref: '#/components/schemas/LimitsProfile'
+
+    GeoRules:
+      type: object
+      properties:
+        allowedCountries:
+          type: array
+          items:
+            type: string
+        blockedCountries:
+          type: array
+          items:
+            type: string
+        homeCountry:
+          type: string
+        requireTravelNotification:
+          type: boolean
+
+    VelocityRules:
+      type: object
+      properties:
+        maxTransactionsPerHour:
+          type: integer
+        maxTransactionsPerDay:
+          type: integer
+        maxAmountPerHour:
+          type: number
+        maxDeclinedTransactionsPerHour:
+          type: integer
+
+    KillSwitchRequest:
+      allOf:
+        - $ref: '#/components/schemas/LickAuthHeaders'
+        - type: object
+          required:
+            - scope
+            - reason
+          properties:
+            scope:
+              type: string
+              enum: [CARD, VAULT, PROGRAM, GLOBAL]
+            scopeId:
+              type: string
+              description: Required for CARD, VAULT, PROGRAM scopes
+            reason:
+              type: string
+            initiatedBy:
+              type: string
+            sentinelAlertId:
+              type: string
+
+    KillSwitchResponse:
+      type: object
+      properties:
+        success:
+          type: boolean
+        killSwitchId:
+          type: string
+        triggeredAt:
+          type: string
+          format: date-time
+        scope:
+          type: string
+        scopeId:
+          type: string
+        cardsFrozen:
+          type: integer
+        bindingsFrozen:
+          type: integer
+
+    SentinelStatusResponse:
+      type: object
+      properties:
+        success:
+          type: boolean
+        externalCardId:
+          type: string
+          format: uuid
+        isDampeningActive:
+          type: boolean
+        dampeningEndsAt:
+          type: string
+          format: date-time
+        riskScore:
+          type: integer
+        hasActiveAlerts:
+          type: boolean
+        isKillSwitchActive:
+          type: boolean
+        restrictions:
+          type: array
+          items:
+            type: string
+
+    ErrorResponse:
+      type: object
+      properties:
+        success:
+          type: boolean
+          default: false
+        error:
+          type: string
+        errorCode:
+          type: string
+        timestamp:
+          type: string
+          format: date-time

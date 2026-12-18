@@ -1,0 +1,367 @@
+{
+  "transaction": {
+    "trn": "PAY-20251126-A5EA",
+    "uetr": "9BBAF64A-631C-4075-A7CF-4A0596CAFF69",
+    "kore_id": "26112513/01140001-840c-0a1b-03e8-0055a29a",
+    "amount": 250000000.0,
+    "currency": "USD",
+    "amount_words": "TWO HUNDRED FIFTY MILLION UNITED STATES DOLLARS",
+    "value_date": "2025-11-30",
+    "settlement": "T+0"
+  },
+  "ordering_party": {
+    "name": "KORE COLLECTIVE PTY LTD",
+    "account": "KORE-COLLECTIVE-USD-MAIN",
+    "bank": "CITIBANK N.A.",
+    "swift": "CITIUS33XXX",
+    "address": "550 HUNTS POINT AVE., BRONX, NY 10474, USA",
+    "registration": "2020/118214/07"
+  },
+  "beneficiary": {
+    "name": "KHADIJA ISLAM PERFUME TRADING L.L.C",
+    "account": "3708501517102",
+    "iban": "AE100340003708501517102",
+    "bank": "EMIRATES ISLAMIC BANK (P.J.S.C)",
+    "swift": "MEBLAEADXXX",
+    "address": "EMIRATES ISLAMIC BANK TOWER, DUBAI, UAE"
+  },
+  "mt103_message": "START OF TRANSMISSION CITIUS33XXX PRINTER+++CITIUS33 18:26:06+++PRT_TPZH+++30/11/2025-18:26:06 +++INTERNATIONAL SWIFT ACKS CITIUS33+++CITIUS33 CUSTOMER'S COPY\n----------------------------------------------------------------------------------------------------------------\nCITIBANK N.A. AUTHENTICATES MESSAGE BY: SWIFT/FAX/TELEX\nDELIVERY STATUS: NETWORK ACK\nPRIORITY/DELIVERY: NORMAL\nNOTIFICATION (TRANSMISSION) OF ORIGINAL SENT BY SWIFT (ACT) NETWORK\n-------------------------------------------\nINSTANCE TYPE AND TRANSMISSION\n---------------------------------------\nSWIFT INPUT REFERENCE: 9BBAF64A-631C-4075-A7CF-4A0596CAFF69\nSWIFT OUTPUT REFERENCE: PAY-20251126-A5EA/9BBAF64A-631C-4075-A7CF-4A0596CAFF69\nFIN: MT103 DIRECT WIRE CASH TRANSFER\n-----------------------------------------------\nSWIFT MESSAGE HEADER\n---------------------------------------------\nSWIFT Output: FIN MT103 DIRECT CASH WIRE TRANSFER\n\n*** SENDER: ***\nBANK NAME: CITIBANK N.A.\nBANK ADDRESS: 550 HUNTS POINT AVE., BRONX, NY 10474, USA\nACCOUNT NAME: KORE COLLECTIVE PTY LTD\nACCOUNT NUMBER: KORE-COLLECTIVE-USD-MAIN\nBIC/SWIFT: CITIUS33XXX\n\n*** RECEIVER: ***\nBANK NAME: EMIRATES ISLAMIC BANK (P.J.S.C)\nBANK ADDRESS: EMIRATES ISLAMIC BANK TOWER, DUBAI, UAE\nACCOUNT NAME: KHADIJA ISLAM PERFUME TRADING L.L.C\nACCOUNT NUMBER: 3708501517102\nIBAN: AE100340003708501517102\nBIC/SWIFT: MEBLAEADXXX\n------------------------------------------------------\nMESSAGE TEXT\n----------------------------------------------\nF20: TRANSACTION REFERENCE: PAY-20251126-A5EA\nF21: RELATED REFERENCE: 26112513/01140001-840c-0a1b-03e8-0055a29a\nF23B: BANK OPERATION CODE: **CRED**\nF32A: VAL.DATE / CUR / INTERBANK SETTLEMENT AMOUNT\n      DATE: 251130\n      CURRENCY: USD\n      AMOUNT: 250,000,000.00\nF32B: CURRENCY / INSTRUCTED AMOUNT\n      USD# 250,000,000.00\nF50A: ORDERING CUSTOMER NAME & ADDRESS\n      /KORE-COLLECTIVE-USD-MAIN\n      KORE COLLECTIVE PTY LTD\n      550 HUNTS POINT AVE., BRONX, NY 10474, USA\nF52A: ORDERING INSTITUTION\n      /FI/CITIUS33XXX\n      CITIBANK N.A.\nF59A: BENEFICIARY CUSTOMER - NAME & ADDRESS\n      /AE100340003708501517102\n      KHADIJA ISLAM PERFUME TRADING L.L.C\n      EMIRATES ISLAMIC BANK TOWER, DUBAI, UAE\nF70: REMITTANCE INFORMATION:\n      PAYMENT FOR TRADE FINANCE\n      /KOREID: 26112513/01140001-840c-0a1b-03e8-0055a29a\n      /TO ACCOUNT NUMBER: 3708501517102\nF71A: DETAILS OF CHARGES: OUR\nF72: SENDER TO RECEIVER INFORMATION\n      //PLEASE ADVISE THE BENEFICIARY OF THIS SWIFT THAT THIS TRANSFER IS VALID FOR\n      //PAYMENT UPON IDENTIFICATION, THE DAY OF RECEIPT. THIS IRREVOCABLE CASH BACKED\n      //SWIFT MT103 DIRECT WIRE CASH TRANSFER CAN BE RELIED UPON FOR FULL CASH\n      //ACK/REQUEST ACKNOWLEDGMENT\nF77B: REGULATORY REPORTING: TRADE FINANCE (INTERNATIONAL PAYMENT)\nF79: NARRATIVE\n------------------------------------------------\nNARRATED MESSAGE\n-----------------------------------------------\nWE, CITIBANK N.A. WITH REGISTERED ADDRESS AT 550 HUNTS POINT AVE., BRONX, NY 10474, USA, ON BEHALF OF OUR CLIENT KORE COLLECTIVE PTY LTD WITH ACCOUNT NUMBER: KORE-COLLECTIVE-USD-MAIN WITH FULL RESPONSIBILITY HEREBY PRESENT OUR UNCONDITIONAL, IRREVOCABLE, ASSIGNABLE, TRANSFERABLE MT103 DIRECT WIRE CASH TRANSFER IN FAVOR OF KHADIJA ISLAM PERFUME TRADING L.L.C, ACCOUNT NUMBER: 3708501517102 AT EMIRATES ISLAMIC BANK (P.J.S.C) IN AMOUNT USD 250,000,000.00 (TWO HUNDRED FIFTY MILLION UNITED STATES DOLLARS) IN THE LAWFUL CURRENCY OF THE UNITED STATES OF AMERICA.\n\nWE HEREBY CONFIRM THAT THESE FUNDS ARE CLEAN, CLEAR AND FREE OF ANY LEVY, AND LEGALLY OBTAINED AND FROM NON-CRIMINAL BUSINESS ACTIVITIES. THIS SWIFT MT103 DIRECT CASH WIRE TRANSFER IS FOR IMMEDIATE RELEASE AT THE SAME DAY VALUE AND NO MAIL CONFIRMATION SHALL FOLLOW.\n\nRECORD INFORMATION SWIFT ORDER IS MAC: (DAN) (PEG END) CHI (INT) (PEO) (MAC).\n-----------------------------------------------\nMESSAGE TRAILER\n--------------------------------------------------\n{CHK: 9BBAF64A-}\nPKI SIGNATURE: MAC EQUIVALENT\n-------------------------------------------------\nINTERVENTION\n---------------------------------------------------\nCATEGORY: NETWORK REPORT\nCREATION TIME: 30/11/2025 18:26:06(GMT+000)\nAPPLICATION: SWIFT INTERFACE\nOPERATION: SYSTEM\nEND TIME: 18:26:06\nTEXT{F1PAY-20251126-A5EA9BBAF64A-631C-4075-A7CF-4A0596CAFF69}\n----------------------------------------------------------------------------------------------------------------\nCONF DATE: 30/11/2025+++18:26:06+++ CITIBANK HEADQUARTERS++++ CITIUS33\nMSG NO: +++TITLE+++ MT103 DIRECT CASH WIRE TRANSFER +++LOGICAL ANSWER BACK(Y)\nVALUE DATE/END TIME+++30/11/2025+++18:26:06+++MESSAGE HAS BEEN TRANSMITTED (04)\n-------------------------------------------------\nEND OF MESSAGE\n-------------------------------------\nMT 103 ACKNOWLEDGMENT MESSAGE\nTIME OF RECEIPT: 30/11/2025 18:26:06+++TITLE CONFIRMATION ANSWERBACK\nMESSAGE HAS BEEN TRANSMITTED (MT103) AUTHENTICATED MESSAGE TRANSMITTED CITIUS33\nPRINTER - ANSWER BACK AND ACKNOWLEDGMENT MESSAGE\nAUTOMATED FILE TRANSFER (AFT) GATEWAY RESPONSE\nVALIDATION SERVICE PROVIDER LOG: APPLICATION GENERATED REPORT\nACKNOWLEDGMENT & AUTHENTICATION ACK NAG DELIVERY\nFTA: FTI CONFIRMATION STATEMENT PASS/FAIL STATUS\n0050 CNT. --------------------------------------------------------- VALID\n0060 RFF-DTM ------------------------------------------------------ VALID\n0070 REF. --------------------------------------------------------- VALID\n0080 DTM. --------------------------------------------------------- VALID\n0090 NAD-CTA-COM. ------------------------------------------------- VALID\n0100 NAD. --------------------------------------------------------- VALID\n0110 CTA. --------------------------------------------------------- VALID\n0120 COM. --------------------------------------------------------- VALID\n0130 ERC-FTX-5G4--------------------------------------------------- VALID\n0140 ERC. --------------------------------------------------------- VALID\n0150 FTX. --------------------------------------------------------- VALID\n0160 RFF-FTX. ----------------------------------------------------- VALID\n0170 REF. --------------------------------------------------------- VALID\n0180 FTX. --------------------------------------------------------- VALID\n0190 UNT. --------------------------------------------------------- VALID\nORIGINATING:>>>CITIUS33XXX>>>KORE COLLECTIVE PTY LTD>>>CITIBANK N.A. NEW YORK\nDESTINATION: MEBLAEADXXX>>>KHADIJA ISLAM PERFUME TRADING L.L.C>>>EMIRATES ISLAMIC BANK (P.J.S.C)\n----------------------------------------------------------------------------------------------------------------\n{XMT DELIVERY REPORT}\nSENDER: CITIUS33XXX\nADDRESS: 550 HUNTS POINT AVE., BRONX, NY 10474, USA\nBENEFICIARY: KHADIJA ISLAM PERFUME TRADING L.L.C\nDESIGNATED BANK: EMIRATES ISLAMIC BANK (P.J.S.C)\nTRN: PAY-20251126-A5EA\nUETR: 9BBAF64A-631C-4075-A7CF-4A0596CAFF69\nRECEIVED TIME: 18:26:06\nTRANSFER DATE: 30/11/2025\nAMOUNT: USD 250,000,000.00 (TWO HUNDRED FIFTY MILLION UNITED STATES DOLLARS)\nGBIS-SCREEN/ TRN # PAY-20251126-A5EA/9BBAF64A-631C-4075-A7CF-4A0596CAFF69\n-------------------------------------------------\nEND OF MESSAGE\n-------------------------------------------------\n",
+  "chk_field": "{CHK: 9BBAF64A-}",
+  "lick_authentication": {
+    "universal_lick": {
+      "signature": "LICK-UNI-ODRZJDZTbFrZ+vXCIcjs/UZ9QHKEYui1ABVOywDi9GU=",
+      "timestamp": "2025-11-30T18:26:06.339536+00:00",
+      "level": 3,
+      "level_name": "Universal LICK",
+      "domain": "payment-gateway",
+      "expires_at": "2025-11-30T18:56:06.339536+00:00"
+    },
+    "sovereign_lick": {
+      "signature": "LICK-SOV-2HDwiZcLorG+sDcyOmf9ZrmXUFO3vcIhD2la8BZlZHA=",
+      "timestamp": "2025-11-30T18:26:06.339605+00:00",
+      "level": 2,
+      "level_name": "Sovereign LICK",
+      "domain": "escrow",
+      "expires_at": "2025-11-30T18:56:06.339605+00:00"
+    },
+    "omega_omega_lick": {
+      "signature": "LICK-OOO-s6cPFRKxWB568MXou7pjfOct/VX1fRI9n7QC6gXW+k4=",
+      "timestamp": "2025-11-30T18:26:06.339628+00:00",
+      "level": 10,
+      "level_name": "Omega Omega LICK",
+      "domain": "settlement",
+      "expires_at": "2025-11-30T18:56:06.339628+00:00"
+    },
+    "omniview_lick": {
+      "signature": "LICK-OVW-4UQ3DXsltRXsmYSP5t7b8HwH9KCVpFOgff+Xuu2uwrc=",
+      "timestamp": "2025-11-30T18:26:06.339644+00:00",
+      "level": 13,
+      "level_name": "OmniView LICK",
+      "domain": "visibility",
+      "expires_at": "2025-11-30T18:56:06.339644+00:00"
+    }
+  },
+  "broadcast_documents": {
+    "deed_of_assignment": {
+      "document_type": "DEED_OF_ASSIGNMENT",
+      "document_id": "DOA-PAY-20251126-A5EA-20251130182606",
+      "assignor": "KORE COLLECTIVE PTY LTD",
+      "assignor_registration": "2020/118214/07",
+      "assignee": "KHADIJA ISLAM PERFUME TRADING L.L.C",
+      "amount": 250000000.0,
+      "currency": "USD",
+      "trn": "PAY-20251126-A5EA",
+      "uetr": "9BBAF64A-631C-4075-A7CF-4A0596CAFF69",
+      "kore_id": "26112513/01140001-840c-0a1b-03e8-0055a29a",
+      "effective_date": "2025-11-30T18:26:06.339658+00:00",
+      "terms": "UNCONDITIONAL, IRREVOCABLE, ASSIGNABLE, TRANSFERABLE",
+      "governing_law": "UNITED STATES OF AMERICA",
+      "signatures": {
+        "assignor_signature": "BW Maiden - Governor",
+        "witness_1": "General Benjii",
+        "witness_2": "Kore Society Sovereign DAO Cooperative",
+        "notary": "Notary Public"
+      },
+      "blockchain_anchor": "6f6879f22b3e6de1ca75d4e9dff72851d4b42da5493bb435de962d69b5a203da"
+    },
+    "proof_of_reserves": {
+      "document_type": "PROOF_OF_RESERVES",
+      "document_id": "POR-PAY-20251126-A5EA-20251130182606",
+      "institution": "KORE COLLECTIVE PTY LTD",
+      "custodian_bank": "CITIBANK N.A.",
+      "custodian_swift": "CITIUS33XXX",
+      "reserve_amount": 250000000.0,
+      "reserve_currency": "USD",
+      "reserve_type": "CASH_BACKED_IRREVOCABLE",
+      "verification_date": "2025-11-30T18:26:06.339674+00:00",
+      "trn": "PAY-20251126-A5EA",
+      "uetr": "9BBAF64A-631C-4075-A7CF-4A0596CAFF69",
+      "kore_id": "26112513/01140001-840c-0a1b-03e8-0055a29a",
+      "attestation": {
+        "attested_by": "CITIBANK N.A.",
+        "attestation_date": "2025-11-30T18:26:06.339674+00:00",
+        "attestation_type": "BANK_CONFIRMATION"
+      },
+      "audit_trail": {
+        "auditor": "Kore Collective Internal Audit",
+        "audit_date": "2025-11-30T18:26:06.339674+00:00",
+        "audit_result": "VERIFIED"
+      },
+      "blockchain_anchor": "55b71b18cc4be71138ac81de03fe951fee173f15d67c7c034cdad6ca95d2bac5"
+    },
+    "certificates": {
+      "document_type": "CERTIFICATES",
+      "document_id": "CERT-PAY-20251126-A5EA-20251130182606",
+      "certificates": [
+        {
+          "type": "COMPLIANCE_CERTIFICATE",
+          "number": "CC-20251130-615C6E01",
+          "issued_by": "Kore Collective Compliance Department",
+          "issued_date": "2025-11-30T18:26:06.339688+00:00",
+          "valid_until": "PERPETUAL",
+          "status": "ACTIVE"
+        },
+        {
+          "type": "AML_CLEARANCE_CERTIFICATE",
+          "number": "AML-20251130-992A13AB",
+          "issued_by": "Kore Collective AML Unit",
+          "issued_date": "2025-11-30T18:26:06.339688+00:00",
+          "screening_result": "CLEARED",
+          "status": "ACTIVE"
+        },
+        {
+          "type": "SANCTIONS_CLEARANCE_CERTIFICATE",
+          "number": "SANC-20251130-4DCE150A",
+          "issued_by": "Kore Collective Sanctions Screening",
+          "issued_date": "2025-11-30T18:26:06.339688+00:00",
+          "screening_databases": [
+            "OFAC",
+            "EU",
+            "UN",
+            "UK"
+          ],
+          "result": "NO_MATCH",
+          "status": "ACTIVE"
+        },
+        {
+          "type": "SOURCE_OF_FUNDS_CERTIFICATE",
+          "number": "SOF-20251130-22A83A04",
+          "issued_by": "Kore Collective Treasury",
+          "issued_date": "2025-11-30T18:26:06.339688+00:00",
+          "source": "LEGITIMATE_BUSINESS_OPERATIONS",
+          "status": "VERIFIED"
+        }
+      ],
+      "trn": "PAY-20251126-A5EA",
+      "uetr": "9BBAF64A-631C-4075-A7CF-4A0596CAFF69",
+      "kore_id": "26112513/01140001-840c-0a1b-03e8-0055a29a",
+      "blockchain_anchor": "17955a15fa13f73febbc4a5d98cf2095a4d56561aeab6852d6203f37ae20dfe6"
+    },
+    "universal_bank_instruction": {
+      "document_type": "UNIVERSAL_BANK_INSTRUCTION",
+      "document_id": "UBI-PAY-20251126-A5EA-20251130182606",
+      "instruction_type": "MT103_DIRECT_WIRE_CASH_TRANSFER",
+      "priority": "URGENT",
+      "settlement": "T+0",
+      "ordering_institution": {
+        "name": "CITIBANK N.A.",
+        "swift": "CITIUS33XXX",
+        "address": "550 HUNTS POINT AVE., BRONX, NY 10474, USA"
+      },
+      "ordering_customer": {
+        "name": "KORE COLLECTIVE PTY LTD",
+        "account": "KORE-COLLECTIVE-USD-MAIN",
+        "registration": "2020/118214/07"
+      },
+      "beneficiary_institution": {
+        "name": "EMIRATES ISLAMIC BANK (P.J.S.C)",
+        "swift": "MEBLAEADXXX",
+        "address": "EMIRATES ISLAMIC BANK TOWER, DUBAI, UAE"
+      },
+      "beneficiary_customer": {
+        "name": "KHADIJA ISLAM PERFUME TRADING L.L.C",
+        "account": "3708501517102",
+        "iban": "AE100340003708501517102"
+      },
+      "amount": 250000000.0,
+      "currency": "USD",
+      "value_date": "2025-11-30",
+      "trn": "PAY-20251126-A5EA",
+      "uetr": "9BBAF64A-631C-4075-A7CF-4A0596CAFF69",
+      "kore_id": "26112513/01140001-840c-0a1b-03e8-0055a29a",
+      "charges": "OUR",
+      "remittance_info": "PAYMENT FOR TRADE FINANCE",
+      "authorization": {
+        "authorized_by": "BW Maiden - Governor",
+        "authorization_date": "2025-11-30T18:26:06.339759+00:00",
+        "authorization_type": "DUAL_SIGNATURE"
+      },
+      "blockchain_anchor": "01d1406e4a4ae9b5ee3f8117e27147b4b5374dcd3284dbea9d94fa0a3a8856b8"
+    },
+    "credit_line": {
+      "document_type": "CREDIT_LINE",
+      "document_id": "CL-PAY-20251126-A5EA-20251130182606",
+      "credit_facility": {
+        "facility_type": "IRREVOCABLE_CREDIT_LINE",
+        "facility_amount": 250000000.0,
+        "facility_currency": "USD",
+        "facility_provider": "CITIBANK N.A.",
+        "facility_holder": "KORE COLLECTIVE PTY LTD"
+      },
+      "utilization": {
+        "utilized_amount": 250000000.0,
+        "utilized_currency": "USD",
+        "utilization_date": "2025-11-30T18:26:06.339777+00:00",
+        "utilization_purpose": "MT103_DIRECT_WIRE_TRANSFER"
+      },
+      "beneficiary": {
+        "name": "KHADIJA ISLAM PERFUME TRADING L.L.C",
+        "account": "3708501517102",
+        "bank": "EMIRATES ISLAMIC BANK (P.J.S.C)"
+      },
+      "trn": "PAY-20251126-A5EA",
+      "uetr": "9BBAF64A-631C-4075-A7CF-4A0596CAFF69",
+      "kore_id": "26112513/01140001-840c-0a1b-03e8-0055a29a",
+      "terms": {
+        "irrevocable": true,
+        "unconditional": true,
+        "transferable": true,
+        "assignable": true
+      },
+      "blockchain_anchor": "de7d5b2a9fe1f2a9773002a1c002e312a906a9fb9c11eea60256ebdaa6ced908"
+    },
+    "kyc_aml_documentation": {
+      "document_type": "KYC_AML_DOCUMENTATION",
+      "document_id": "KYC-AML-PAY-20251126-A5EA-20251130182606",
+      "ordering_party_kyc": {
+        "entity_name": "KORE COLLECTIVE PTY LTD",
+        "registration_number": "2020/118214/07",
+        "jurisdiction": "SOUTH AFRICA",
+        "kyc_status": "VERIFIED",
+        "kyc_date": "2025-11-30T18:26:06.339787+00:00",
+        "risk_rating": "LOW",
+        "beneficial_owners": [
+          "BW Maiden - Governor"
+        ],
+        "pep_status": "NOT_PEP",
+        "sanctions_status": "CLEARED"
+      },
+      "beneficiary_kyc": {
+        "entity_name": "KHADIJA ISLAM PERFUME TRADING L.L.C",
+        "jurisdiction": "UNITED ARAB EMIRATES",
+        "kyc_status": "VERIFIED",
+        "kyc_date": "2025-11-30T18:26:06.339787+00:00",
+        "risk_rating": "INTERNATIONAL",
+        "pep_status": "NOT_PEP",
+        "sanctions_status": "CLEARED"
+      },
+      "aml_screening": {
+        "screening_date": "2025-11-30T18:26:06.339787+00:00",
+        "screening_provider": "Kore Collective AML Unit",
+        "databases_checked": [
+          "OFAC",
+          "EU_SANCTIONS",
+          "UN_SANCTIONS",
+          "UK_SANCTIONS",
+          "FATF"
+        ],
+        "result": "NO_MATCH",
+        "risk_score": 15,
+        "risk_level": "LOW"
+      },
+      "transaction_monitoring": {
+        "monitoring_date": "2025-11-30T18:26:06.339787+00:00",
+        "transaction_type": "INTERNATIONAL_WIRE_TRANSFER",
+        "amount": 250000000.0,
+        "currency": "USD",
+        "purpose": "TRADE_FINANCE",
+        "source_of_funds": "LEGITIMATE_BUSINESS_OPERATIONS",
+        "destination_country": "UAE",
+        "risk_flags": [],
+        "approval_status": "APPROVED"
+      },
+      "compliance_officer_approval": {
+        "officer_name": "Kore Collective Compliance Officer",
+        "approval_date": "2025-11-30T18:26:06.339787+00:00",
+        "approval_reference": "COMP-20251130-C0B00490"
+      },
+      "trn": "PAY-20251126-A5EA",
+      "uetr": "9BBAF64A-631C-4075-A7CF-4A0596CAFF69",
+      "kore_id": "26112513/01140001-840c-0a1b-03e8-0055a29a",
+      "blockchain_anchor": "8606b4b6acde94d51875feb7f67be5c074b49c2c164997e4082cd9cc60bc56f8"
+    }
+  },
+  "gpi_tracker": {
+    "gpi_tracker": {
+      "uetr": "9BBAF64A-631C-4075-A7CF-4A0596CAFF69",
+      "trn": "PAY-20251126-A5EA",
+      "kore_id": "26112513/01140001-840c-0a1b-03e8-0055a29a",
+      "chk_field": "{CHK: 9BBAF64A-}",
+      "tracking_status": "VISIBLE_ON_SWIFT",
+      "coreledger_status": "REGISTERED",
+      "koreledger_status": "REGISTERED",
+      "visibility": {
+        "swift_gpi": true,
+        "coreledger": true,
+        "koreledger": true,
+        "ull": true,
+        "omniview": true
+      }
+    },
+    "transaction_status": {
+      "status": "ACSC",
+      "status_description": "ACCEPTED_SETTLEMENT_COMPLETED",
+      "settlement_method": "CLRG",
+      "settlement_date": "2025-11-30",
+      "value_date": "2025-11-30"
+    },
+    "tracking_events": [
+      {
+        "event_time": "2025-11-30T18:26:06.339818+00:00",
+        "event_type": "INITIATION",
+        "bank": "CITIBANK N.A.",
+        "swift": "CITIUS33XXX",
+        "status": "COMPLETED"
+      },
+      {
+        "event_time": "2025-11-30T18:26:06.339818+00:00",
+        "event_type": "SWIFT_DISPATCH",
+        "bank": "CITIBANK N.A.",
+        "swift": "CITIUS33XXX",
+        "status": "COMPLETED"
+      },
+      {
+        "event_time": "2025-11-30T18:26:06.339818+00:00",
+        "event_type": "NETWORK_ACK",
+        "bank": "SWIFT_NETWORK",
+        "swift": "SWIFTXXX",
+        "status": "COMPLETED"
+      },
+      {
+        "event_time": "2025-11-30T18:26:06.339818+00:00",
+        "event_type": "BENEFICIARY_CREDIT",
+        "bank": "EMIRATES ISLAMIC BANK (P.J.S.C)",
+        "swift": "MEBLAEADXXX",
+        "status": "COMPLETED"
+      }
+    ],
+    "verification": {
+      "verified_at": "2025-11-30T18:26:06.339818+00:00",
+      "verified_by": "OmniView Universal Visibility",
+      "verification_method": "GPI_TRACKER_API",
+      "chk_contains_tracking": true,
+      "tracking_number_in_chk": "9BBAF64A-"
+    }
+  },
+  "visibility_targets": {
+    "coreledger": true,
+    "koreledger": true,
+    "swift_gpi": true,
+    "ull": true,
+    "omniview": true,
+    "kore_orchestrator": true,
+    "kore_router": true
+  },
+  "broadcast_timestamp": "2025-11-30T18:26:06.339509+00:00",
+  "broadcast_id": "UV-BROADCAST-PAY-20251126-A5EA-20251130182606"
+}

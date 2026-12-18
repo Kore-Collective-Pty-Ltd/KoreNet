@@ -1,0 +1,100 @@
+{
+  "description": "KoreNet Omega 20 - LIN (Data Lineage Intelligence) Azure Monitor / Application Insights dashboard definition. Observes LIN itself. AppRoleName filter: omega20-lineage-intelligence.",
+  "title": "Platform Data Lineage Intelligence - Service Health",
+  "dataSource": { "type": "ApplicationInsights", "appRoleName": "omega20-lineage-intelligence" },
+  "variables": {
+    "timeRange": { "default": "P1D" }
+  },
+  "panels": [
+    {
+      "id": "report-rate",
+      "title": "Reports produced (rate)",
+      "type": "timechart",
+      "query": "AppEvents | where Name == 'lin.report' | summarize count() by bin(TimeGenerated, 15m)"
+    },
+    {
+      "id": "all-assets-ready",
+      "title": "All-assets-ready %",
+      "type": "stat",
+      "query": "AppEvents | where Name == 'lin.report' | extend ready = tobool(Properties['allAssetsReady']) | summarize readyPct = 100.0 * countif(ready == true) / count()"
+    },
+    {
+      "id": "orphan-trend",
+      "title": "Orphan assets (trend)",
+      "type": "timechart",
+      "query": "AppEvents | where Name == 'lin.report' | extend orphans = toint(Properties['orphanCount']) | summarize max(orphans) by bin(TimeGenerated, 15m)"
+    },
+    {
+      "id": "failing-trend",
+      "title": "Failing assets (trend)",
+      "type": "timechart",
+      "query": "AppEvents | where Name == 'lin.report' | extend failing = toint(Properties['failingCount']) | summarize max(failing) by bin(TimeGenerated, 15m)"
+    },
+    {
+      "id": "gap-proposal-counts",
+      "title": "Gaps and proposals per report",
+      "type": "timechart",
+      "query": "AppEvents | where Name == 'lin.report' | extend gaps = toint(Properties['gapCount']), proposals = toint(Properties['proposalCount']) | summarize avg(gaps), avg(proposals) by bin(TimeGenerated, 15m)"
+    },
+    {
+      "id": "graph-size",
+      "title": "Graph size (assets vs edges)",
+      "type": "timechart",
+      "query": "AppEvents | where Name == 'lin.report' | extend assets = toint(Properties['assetCount']), edges = toint(Properties['edgeCount']) | summarize avg(assets), avg(edges) by bin(TimeGenerated, 15m)"
+    },
+    {
+      "id": "route-latency",
+      "title": "Per-route latency (p50/p95)",
+      "type": "timechart",
+      "query": "AppRequests | where AppRoleName == 'omega20-lineage-intelligence' | summarize percentile(DurationMs, 50), percentile(DurationMs, 95) by bin(TimeGenerated, 5m), Name"
+    },
+    {
+      "id": "route-error-rate",
+      "title": "Per-route error rate",
+      "type": "timechart",
+      "query": "AppRequests | where AppRoleName == 'omega20-lineage-intelligence' | summarize errPct = 100.0 * countif(Success == false) / count() by bin(TimeGenerated, 5m), Name"
+    },
+    {
+      "id": "readyz",
+      "title": "Readiness (/readyz)",
+      "type": "stat",
+      "query": "AppRequests | where AppRoleName == 'omega20-lineage-intelligence' and Name endswith '/readyz' | summarize okPct = 100.0 * countif(Success == true) / count()"
+    },
+    {
+      "id": "error-events",
+      "title": "LIN error events by code",
+      "type": "barchart",
+      "query": "AppExceptions | where AppRoleName == 'omega20-lineage-intelligence' | summarize count() by tostring(Properties['errorCode'])"
+    }
+  ],
+  "alerts": [
+    {
+      "name": "lin-failing-asset",
+      "description": "A LIN report flagged one or more FAILING assets.",
+      "severity": 2,
+      "query": "AppEvents | where Name == 'lin.report' | extend failing = toint(Properties['failingCount']) | where failing > 0",
+      "threshold": { "operator": "GreaterThan", "value": 0 }
+    },
+    {
+      "name": "lin-orphan-assets",
+      "description": "A LIN report flagged one or more orphan assets.",
+      "severity": 3,
+      "query": "AppEvents | where Name == 'lin.report' | extend orphans = toint(Properties['orphanCount']) | where orphans > 0",
+      "threshold": { "operator": "GreaterThan", "value": 0 }
+    },
+    {
+      "name": "lin-error-rate-high",
+      "description": "LIN route error rate exceeded threshold.",
+      "severity": 2,
+      "query": "AppRequests | where AppRoleName == 'omega20-lineage-intelligence' | summarize errPct = 100.0 * countif(Success == false) / count()",
+      "threshold": { "operator": "GreaterThan", "value": 5 }
+    },
+    {
+      "name": "lin-not-ready",
+      "description": "LIN /readyz failing (LICK signing, auth, persistence or upstream not ready).",
+      "severity": 1,
+      "query": "AppRequests | where AppRoleName == 'omega20-lineage-intelligence' and Name endswith '/readyz' and Success == false",
+      "threshold": { "operator": "GreaterThan", "value": 0 }
+    }
+  ]
+}

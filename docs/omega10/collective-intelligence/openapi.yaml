@@ -1,0 +1,298 @@
+openapi: 3.1.0
+info:
+  title: KoreNet Omega 10 — Cross-Agent Collective Intelligence (CCI)
+  version: 1.0.0
+  description: >
+    Read-only / propose-only fleet cognition. Ingests a fleet cognition
+    snapshot (agents, insights, proposals, votes) and returns LICK-signed
+    collective intelligence: reputation-weighted consensus, insight clusters,
+    capability routes, collective recommendations, and PROPOSE-ONLY
+    escalation/assignment runbooks. Makes no decision and executes nothing.
+  contact:
+    name: KoreNet Platform Engineering
+    url: https://korenet.cloud
+servers:
+  - url: https://cci.korenet.cloud
+    description: Production (mTLS, internal fleet consumers)
+security:
+  - bearerAuth: []
+paths:
+  /health:
+    get:
+      operationId: getHealth
+      summary: Liveness probe
+      security: []
+      responses:
+        '200':
+          description: Service healthy
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Health' }
+  /readyz:
+    get:
+      operationId: getReadiness
+      summary: Readiness probe
+      security: []
+      responses:
+        '200':
+          description: Service ready
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Readiness' }
+  /api/v1/cci/analyze:
+    post:
+      operationId: analyzeSnapshot
+      summary: Analyze a supplied fleet cognition snapshot
+      parameters:
+        - $ref: '#/components/parameters/CorrelationId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/SnapshotBody' }
+      responses:
+        '200':
+          description: LICK-signed collective report
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/CollectiveReport' }
+        '401': { $ref: '#/components/responses/Error' }
+        '503': { $ref: '#/components/responses/Error' }
+  /api/v1/cci/report:
+    get:
+      operationId: reportFromUpstream
+      summary: Pull the live fleet snapshot and produce a collective report
+      parameters:
+        - $ref: '#/components/parameters/CorrelationId'
+        - name: capabilities
+          in: query
+          required: false
+          schema: { type: string }
+          description: Comma-separated capabilities to route.
+      responses:
+        '200':
+          description: LICK-signed collective report
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/CollectiveReport' }
+        '503': { $ref: '#/components/responses/Error' }
+  /api/v1/cci/consensus:
+    post:
+      operationId: computeConsensus
+      summary: Reputation-weighted consensus for one proposal
+      parameters:
+        - $ref: '#/components/parameters/CorrelationId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/ConsensusBody' }
+      responses:
+        '200':
+          description: Consensus result (LICK-signed)
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ConsensusResult' }
+  /api/v1/cci/cluster:
+    post:
+      operationId: clusterInsights
+      summary: Cluster and synthesise insights by topic
+      parameters:
+        - $ref: '#/components/parameters/CorrelationId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/ClusterBody' }
+      responses:
+        '200':
+          description: Insight clusters (LICK-signed)
+          content:
+            application/json:
+              schema: { type: object }
+  /api/v1/cci/route:
+    post:
+      operationId: routeCapability
+      summary: Rank agents for a capability
+      parameters:
+        - $ref: '#/components/parameters/CorrelationId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/RouteBody' }
+      responses:
+        '200':
+          description: Capability route (LICK-signed)
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/CapabilityRoute' }
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+  parameters:
+    CorrelationId:
+      name: X-Correlation-Id
+      in: header
+      required: false
+      schema: { type: string, format: uuid }
+  responses:
+    Error:
+      description: Error
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/ErrorEnvelope' }
+  schemas:
+    Health:
+      type: object
+      properties:
+        status: { type: string }
+        service: { type: string }
+        version: { type: string }
+    Readiness:
+      type: object
+      properties:
+        status: { type: string }
+        lickSigning: { type: boolean }
+        authEnforced: { type: boolean }
+        persistence: { type: boolean }
+        upstreamConfigured: { type: boolean }
+    AgentProfile:
+      type: object
+      required: [agentId]
+      properties:
+        agentId: { type: string }
+        displayName: { type: string }
+        capabilities: { type: array, items: { type: string } }
+        reputation: { type: number, minimum: 0, maximum: 1 }
+        tier: { type: string }
+        activeTasks: { type: integer, minimum: 0 }
+    Insight:
+      type: object
+      required: [id, agentId, topic]
+      properties:
+        id: { type: string }
+        agentId: { type: string }
+        topic: { type: string }
+        statement: { type: string }
+        stance: { type: string, enum: [SUPPORT, OPPOSE, NEUTRAL] }
+        confidence: { type: number, minimum: 0, maximum: 1 }
+        evidence: { type: array, items: { type: string } }
+    Proposal:
+      type: object
+      required: [id, topic]
+      properties:
+        id: { type: string }
+        topic: { type: string }
+        options: { type: array, items: { type: string } }
+    Vote:
+      type: object
+      required: [proposalId, agentId, option]
+      properties:
+        proposalId: { type: string }
+        agentId: { type: string }
+        option: { type: string }
+        confidence: { type: number, minimum: 0, maximum: 1 }
+    SnapshotBody:
+      type: object
+      properties:
+        agents: { type: array, items: { $ref: '#/components/schemas/AgentProfile' } }
+        insights: { type: array, items: { $ref: '#/components/schemas/Insight' } }
+        proposals: { type: array, items: { $ref: '#/components/schemas/Proposal' } }
+        votes: { type: array, items: { $ref: '#/components/schemas/Vote' } }
+        capabilities: { type: array, items: { type: string } }
+    ConsensusBody:
+      type: object
+      required: [proposal]
+      properties:
+        proposal: { $ref: '#/components/schemas/Proposal' }
+        votes: { type: array, items: { $ref: '#/components/schemas/Vote' } }
+        insights: { type: array, items: { $ref: '#/components/schemas/Insight' } }
+        agents: { type: array, items: { $ref: '#/components/schemas/AgentProfile' } }
+    ClusterBody:
+      type: object
+      properties:
+        insights: { type: array, items: { $ref: '#/components/schemas/Insight' } }
+        agents: { type: array, items: { $ref: '#/components/schemas/AgentProfile' } }
+    RouteBody:
+      type: object
+      required: [capability]
+      properties:
+        capability: { type: string }
+        agents: { type: array, items: { $ref: '#/components/schemas/AgentProfile' } }
+        topN: { type: integer, minimum: 1 }
+    OptionScore:
+      type: object
+      properties:
+        option: { type: string }
+        weightedScore: { type: number }
+        rawVotes: { type: integer }
+        supportingAgents: { type: array, items: { type: string } }
+    ConsensusResult:
+      type: object
+      properties:
+        proposalId: { type: string }
+        topic: { type: string }
+        options: { type: array, items: { $ref: '#/components/schemas/OptionScore' } }
+        winningOption: { type: [string, 'null'] }
+        consensusStrength: { type: number }
+        quorum: { type: number }
+        decisive: { type: boolean }
+        dissentingAgents: { type: array, items: { type: string } }
+        lickSignature: { $ref: '#/components/schemas/LickSignature' }
+    CapabilityRoute:
+      type: object
+      properties:
+        capability: { type: string }
+        rankedAgents:
+          type: array
+          items:
+            type: object
+            properties:
+              agentId: { type: string }
+              score: { type: number }
+              reputation: { type: number }
+              activeTasks: { type: integer }
+        lickSignature: { $ref: '#/components/schemas/LickSignature' }
+    RunbookProposal:
+      type: object
+      properties:
+        runbookId: { type: string }
+        target: { type: string }
+        rationale: { type: string }
+        expectedOutcome: { type: string }
+        confirmationPhrase: { type: string }
+        executionTool: { type: string }
+        correlationId: { type: string }
+    CollectiveReport:
+      type: object
+      properties:
+        correlationId: { type: string }
+        generatedAt: { type: string, format: date-time }
+        overallConfidence: { type: number }
+        consensus: { type: array, items: { $ref: '#/components/schemas/ConsensusResult' } }
+        clusters: { type: array, items: { type: object } }
+        routes: { type: array, items: { $ref: '#/components/schemas/CapabilityRoute' } }
+        recommendations: { type: array, items: { type: object } }
+        proposals: { type: array, items: { $ref: '#/components/schemas/RunbookProposal' } }
+        lickSignature: { $ref: '#/components/schemas/LickSignature' }
+    LickSignature:
+      type: object
+      properties:
+        signature: { type: string }
+        timestamp: { type: string }
+        nonce: { type: string }
+        keyId: { type: string }
+        algorithm: { type: string }
+    ErrorEnvelope:
+      type: object
+      properties:
+        error:
+          type: object
+          properties:
+            code: { type: string }
+            message: { type: string }
+        correlationId: { type: string }

@@ -1,0 +1,56 @@
+name: Omega777 adapter/controller/middleware contract audit
+on:
+  pull_request:
+    paths:
+      - "Scripts/certification/**"
+      - "KoreNet.API/**"
+      - "Sentinel/API/**"
+      - "Common.Fabric/Security/**"
+      - "KoreNet.Common/Krpt/**"
+      - "Hummingbird.Module/**"
+      - "Fabric.Data/**"
+      - ".github/workflows/omega777-contract-source-audit.yml"
+  push:
+    branches:
+      - "feat/krpt-reservation-production-convergence-20261108"
+    paths:
+      - "Scripts/certification/**"
+      - "KoreNet.API/**"
+      - "Sentinel/API/**"
+      - "Common.Fabric/Security/**"
+      - ".github/workflows/omega777-contract-source-audit.yml"
+permissions:
+  contents: read
+jobs:
+  check-source-contract:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: |
+            /*
+            !/global_sovereign_binder_output/
+          sparse-checkout-cone-mode: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Parse security/wiring audit script
+        run: python -m py_compile Scripts/certification/omega777_adapter_controller_middleware_audit.py
+      - name: Inspect adapters, controllers, middleware and security gates
+        run: |
+          python Scripts/certification/omega777_adapter_controller_middleware_audit.py \
+            --repo . --out omega777-contract-audit.json
+      - name: Publish audit artifact including failures
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: omega777-adapter-controller-middleware-audit
+          path: omega777-contract-audit.json
+          if-no-files-found: warn
+          retention-days: 30
+      - name: Prevent certification by source check alone
+        if: always()
+        run: |
+          echo "### Source contract check only" >> "$GITHUB_STEP_SUMMARY"
+          echo "PASS does not prove live deployment, a functioning bank adapter, approved swarm, actual funds, an independent security review or MQSGA sign-off." >> "$GITHUB_STEP_SUMMARY"

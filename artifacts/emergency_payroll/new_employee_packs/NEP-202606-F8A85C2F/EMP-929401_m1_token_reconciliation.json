@@ -1,0 +1,43 @@
+{
+  "employeeId": "EMP-929401",
+  "fullName": "Brittny Anderson",
+  "currency": "USD",
+  "grossAmount": 30000.0,
+  "netPay": 30000.0,
+  "settledAmount": 30000.0,
+  "availableM1": 30000.0,
+  "expectedM1": 30000.0,
+  "m1Delta": 0.0,
+  "m1PolicyMode": "M1_LEDGER",
+  "beneficiaryBankReconciliation": {
+    "status": "FULL_BANK_CREDIT",
+    "settledAmount": 30000.0,
+    "beneficiaryBankCredit": 30000.0,
+    "outstandingBalance": 0.0,
+    "availableM1": 30000.0,
+    "m1ReducedBy": 0.0,
+    "currency": "USD",
+    "employeeId": "EMP-929401",
+    "uetr": "",
+    "beneficiaryAccount": "",
+    "beneficiaryBic": "",
+    "bankName": null,
+    "source": "ASSUMED_FULL_BANK_CREDIT",
+    "evidence": "korenet_settlement_equals_beneficiary_credit",
+    "notes": "No partial beneficiary bank credit recorded; M1 availability equals settled amount.",
+    "koreNetSettlementStatus": "SETTLED",
+    "bankAck": null
+  },
+  "creditLineId": "CL-EMP-929401-F8A85C2F",
+  "creditLineTokens": [
+    "CLT-DISB-929401-999D302C",
+    "CLT-STAT-929401-ACBED6D9"
+  ],
+  "bankReference": "BK-REF-D8A625E5FC54",
+  "bankConfirmationId": "CLCONF-929401-165CC2C0",
+  "bankStamp": "CORRESPONDENT BANKING PARTNER - STAMPED AND SEALED",
+  "finalityCertificateId": "FIN-CERT-919F4BFC3016",
+  "uetr": "daf81b77-39ee-9c46-9aca-dd0a7a898871",
+  "status": "MATCHED",
+  "issues": []
+}

@@ -1,0 +1,89 @@
+{
+  "schema": "korenet.pipeline-project.treasury-blocked-funding-request/v1",
+  "receiptId": "PIPELINE-PROJECT-TREASURY-BLOCKED-FUNDING-REQUEST-20260806",
+  "eventType": "pipeline.project.treasury.funding.request.blocked",
+  "correlationId": "f3535b80-0e83-43e6-af06-0a88dcede70a",
+  "causationId": "363a4cec-9629-4516-8703-ecfe4d05de6f",
+  "recordedAtUtc": "2026-08-06T01:45:09.108Z",
+  "subject": {
+    "project": "Pipeline Project",
+    "domain": "Treasury",
+    "koreId": "KORE-PIPELINE-TREASURY-20260805-001",
+    "vaultId": "VAULT-PIPELINE-TREASURY-20260805-001",
+    "vaultName": "Pipeline Project Treasury Vault"
+  },
+  "request": {
+    "source": "user chat instruction",
+    "instruction": "FUND IT",
+    "amount": null,
+    "currency": null,
+    "sourceVaultId": null
+  },
+  "decision": {
+    "status": "BLOCKED_FAIL_CLOSED",
+    "code": "AGENT_FINANCIAL_EXECUTION_PROHIBITED",
+    "reason": "No independent registration-ledger receipt, registered vault record, source vault, amount, currency, executable funding runbook, or authorized human executor evidence was supplied.",
+    "agentFinancialExecutionAuthority": false
+  },
+  "liveRegistryEvidence": {
+    "registeredRunbooksReviewed": 110,
+    "applicableExecutableFundingRunbookFound": false,
+    "relatedRunbook": {
+      "runbookId": "RB-KRN-VAULT-FUND-001",
+      "registered": true,
+      "executable": false,
+      "disabledForExecution": true,
+      "movesMoney": true,
+      "handlerPresent": false
+    }
+  },
+  "auditPublications": [
+    {
+      "channel": "EventBus",
+      "topic": "korenet-compliance-errors",
+      "eventType": "pipeline.project.treasury.funding.rejected",
+      "success": true,
+      "publishedAtUtc": "2026-08-06T01:44:05.603Z"
+    },
+    {
+      "channel": "Teams",
+      "severity": "HIGH",
+      "success": true,
+      "publishedAtUtc": "2026-08-06T01:44:07.638Z"
+    },
+    {
+      "channel": "EventBus",
+      "topic": "korenet-infrastructure-errors",
+      "eventType": "pipeline.project.treasury.registration_initialization.rejected",
+      "success": true,
+      "publishedAtUtc": "2026-08-06T01:45:08.646Z"
+    },
+    {
+      "channel": "Teams",
+      "severity": "HIGH",
+      "success": true,
+      "publishedAtUtc": "2026-08-06T01:45:09.108Z"
+    }
+  ],
+  "executionOutcome": {
+    "registrationExecuted": false,
+    "vaultCreated": false,
+    "initializationExecuted": false,
+    "masterVaultSyncExecuted": false,
+    "fundingExecuted": false,
+    "movementExecuted": false,
+    "runbookExecuted": false,
+    "confirmationPhraseConsumed": false,
+    "approvalEnvelopeConsumed": false,
+    "pnrPreflightInvoked": false
+  },
+  "requiredForAuthorizedHumanProcessing": [
+    "independent registration-ledger receipt",
+    "registered vault record",
+    "source vault, amount, and currency",
+    "executable idempotent funding runbook and handler",
+    "RS256 approval envelope from an enabled human authority",
+    "exact runbook confirmation supplied directly by the authorized operator",
+    "passing PNR preflight and clear kill switch"
+  ]
+}

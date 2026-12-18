@@ -1,0 +1,11 @@
+{
+  "sourceSha": "f24194d218b21e6ce379511e10ccb47b2bcacd5d",
+  "execute": true,
+  "timeoutSeconds": 7200,
+  "executionIntentObject": {
+    "runbookId": "RB-APPROVAL-RESTORE-IMAGE-BUILD-001",
+    "requestedAction": "BUILD_APPROVAL_RESTORE_API_IMAGE",
+    "movesMoney": false,
+    "deploymentPerformed": false
+  }
+}

@@ -1,0 +1,124 @@
+{
+  "__inputs": [],
+  "__requires": [],
+  "schemaVersion": 39,
+  "version": 1,
+  "title": "KoreNet Omega 10 — Autonomous Incident Commander",
+  "uid": "omega10-aic",
+  "tags": ["korenet", "omega10", "incident-commander", "aic"],
+  "timezone": "utc",
+  "time": { "from": "now-24h", "to": "now" },
+  "refresh": "1m",
+  "templating": { "list": [] },
+  "panels": [
+    {
+      "id": 1,
+      "type": "stat",
+      "title": "Reports generated (24h)",
+      "datasource": { "type": "postgres", "uid": "korenet-pg" },
+      "gridPos": { "h": 4, "w": 6, "x": 0, "y": 0 },
+      "targets": [
+        { "refId": "A", "rawSql": "SELECT count(*) AS value FROM aic.incident_report WHERE generated_at > now() - interval '24 hours';", "format": "table" }
+      ]
+    },
+    {
+      "id": 2,
+      "type": "stat",
+      "title": "Open incidents (latest report)",
+      "datasource": { "type": "postgres", "uid": "korenet-pg" },
+      "gridPos": { "h": 4, "w": 6, "x": 6, "y": 0 },
+      "targets": [
+        { "refId": "A", "rawSql": "SELECT open_count AS value FROM aic.incident_report ORDER BY generated_at DESC LIMIT 1;", "format": "table" }
+      ]
+    },
+    {
+      "id": 3,
+      "type": "stat",
+      "title": "SEV1 incidents (latest report)",
+      "datasource": { "type": "postgres", "uid": "korenet-pg" },
+      "gridPos": { "h": 4, "w": 6, "x": 12, "y": 0 },
+      "fieldConfig": { "defaults": { "thresholds": { "steps": [ { "color": "green", "value": null }, { "color": "red", "value": 1 } ] } } },
+      "targets": [
+        { "refId": "A", "rawSql": "SELECT sev1_count AS value FROM aic.incident_report ORDER BY generated_at DESC LIMIT 1;", "format": "table" }
+      ]
+    },
+    {
+      "id": 4,
+      "type": "stat",
+      "title": "Peak value at risk (latest report)",
+      "datasource": { "type": "postgres", "uid": "korenet-pg" },
+      "gridPos": { "h": 4, "w": 6, "x": 18, "y": 0 },
+      "fieldConfig": { "defaults": { "unit": "currencyUSD" } },
+      "targets": [
+        { "refId": "A", "rawSql": "SELECT total_value_at_risk AS value FROM aic.incident_report ORDER BY generated_at DESC LIMIT 1;", "format": "table" }
+      ]
+    },
+    {
+      "id": 5,
+      "type": "timeseries",
+      "title": "Report generation latency (ms)",
+      "datasource": { "type": "prometheus", "uid": "korenet-otel" },
+      "gridPos": { "h": 8, "w": 12, "x": 0, "y": 4 },
+      "targets": [
+        { "refId": "p50", "expr": "histogram_quantile(0.50, sum(rate(http_server_duration_ms_bucket{service_name=\"omega10-incident-commander\",http_route=\"/api/v1/aic/analyze\"}[5m])) by (le))", "legendFormat": "p50" },
+        { "refId": "p95", "expr": "histogram_quantile(0.95, sum(rate(http_server_duration_ms_bucket{service_name=\"omega10-incident-commander\",http_route=\"/api/v1/aic/analyze\"}[5m])) by (le))", "legendFormat": "p95" },
+        { "refId": "p99", "expr": "histogram_quantile(0.99, sum(rate(http_server_duration_ms_bucket{service_name=\"omega10-incident-commander\",http_route=\"/api/v1/aic/analyze\"}[5m])) by (le))", "legendFormat": "p99" }
+      ]
+    },
+    {
+      "id": 6,
+      "type": "timeseries",
+      "title": "Open + SEV1 incidents over time",
+      "datasource": { "type": "postgres", "uid": "korenet-pg" },
+      "gridPos": { "h": 8, "w": 12, "x": 12, "y": 4 },
+      "targets": [
+        { "refId": "A", "rawSql": "SELECT generated_at AS time, open_count AS \"open\", sev1_count AS \"sev1\" FROM aic.incident_report WHERE $__timeFilter(generated_at) ORDER BY generated_at;", "format": "time_series" }
+      ]
+    },
+    {
+      "id": 7,
+      "type": "timeseries",
+      "title": "AIC error events (korenet-infrastructure-errors)",
+      "datasource": { "type": "grafana-azure-monitor-datasource", "uid": "korenet-loganalytics" },
+      "gridPos": { "h": 8, "w": 24, "x": 0, "y": 12 },
+      "targets": [
+        { "refId": "A", "queryType": "Azure Log Analytics", "azureLogAnalytics": { "query": "AppTraces | where Properties.source == 'omega10-incident-commander' | where Message has 'korenet_error' | summarize count() by bin(TimeGenerated, 5m), tostring(Properties.error_code)" } }
+      ]
+    }
+  ],
+  "annotations": {
+    "list": [
+      {
+        "name": "SEV1 detected",
+        "datasource": { "type": "postgres", "uid": "korenet-pg" },
+        "enable": true,
+        "rawQuery": "SELECT generated_at AS time, 'SEV1 incident detected' AS text FROM aic.incident_report WHERE sev1_count > 0 AND $__timeFilter(generated_at);"
+      }
+    ]
+  },
+  "alerting": {
+    "rules": [
+      {
+        "name": "AIC SEV1 incident detected",
+        "condition": "latest sev1_count >= 1",
+        "for": "0m",
+        "severity": "critical",
+        "notifications": ["korenet-sev1-oncall"]
+      },
+      {
+        "name": "AIC incident storm",
+        "condition": "latest open_count >= 5",
+        "for": "5m",
+        "severity": "high",
+        "notifications": ["korenet-ops"]
+      },
+      {
+        "name": "AIC error surge",
+        "condition": "korenet-infrastructure-errors rate > 10/5m from omega10-incident-commander",
+        "for": "10m",
+        "severity": "high",
+        "notifications": ["korenet-ops"]
+      }
+    ]
+  }
+}

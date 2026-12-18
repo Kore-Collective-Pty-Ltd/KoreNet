@@ -1,0 +1,4 @@
+{
+  "description": "Agents awaiting Entra app registration; run Scripts/Provision-FleetEntraApps.ps1 then Scripts/apply_entra_provision.py.",
+  "agents": []
+}

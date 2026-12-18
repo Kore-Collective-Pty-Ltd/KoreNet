@@ -1,0 +1,130 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://korenet.cloud/schemas/events/v1/ApprovalGranted.json",
+  "title": "ApprovalGranted Event",
+  "description": "Event emitted when an approval is granted",
+  "allOf": [
+    { "$ref": "EventEnvelope.json" }
+  ],
+  "properties": {
+    "eventType": {
+      "const": "ApprovalGranted"
+    },
+    "payload": {
+      "type": "object",
+      "required": [
+        "approvalRequestId",
+        "approvalType",
+        "grantedBy",
+        "grantedAt",
+        "finalApprovalHash"
+      ],
+      "properties": {
+        "approvalRequestId": {
+          "type": "string",
+          "description": "Unique identifier for the approval request"
+        },
+        "transactionId": {
+          "type": "string",
+          "description": "Related transaction identifier (if applicable)"
+        },
+        "caseId": {
+          "type": "string",
+          "description": "Related case identifier (if applicable)"
+        },
+        "approvalType": {
+          "type": "string",
+          "enum": [
+            "FREEZE",
+            "KILL_SWITCH",
+            "RELEASE",
+            "MISMATCH_RESOLUTION",
+            "BENEFICIARY_CHANGE",
+            "HIGH_VALUE_TRANSFER",
+            "MANUAL_OVERRIDE",
+            "ESCALATION"
+          ],
+          "description": "Type of approval that was granted"
+        },
+        "grantedBy": {
+          "type": "object",
+          "required": ["userId", "userName", "role"],
+          "properties": {
+            "userId": {
+              "type": "string",
+              "description": "User ID of final approver"
+            },
+            "userName": {
+              "type": "string",
+              "description": "User name of final approver"
+            },
+            "role": {
+              "type": "string",
+              "description": "Role of final approver"
+            }
+          },
+          "description": "Who granted the final approval"
+        },
+        "grantedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Timestamp when approval was granted"
+        },
+        "completedApprovalChain": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "step": {
+                "type": "integer"
+              },
+              "role": {
+                "type": "string"
+              },
+              "approver": {
+                "type": "string"
+              },
+              "approvedAt": {
+                "type": "string",
+                "format": "date-time"
+              },
+              "comments": {
+                "type": "string"
+              }
+            }
+          },
+          "description": "Completed approval chain"
+        },
+        "finalApprovalHash": {
+          "type": "string",
+          "description": "Immutable hash of the complete approval record"
+        },
+        "approvalDurationMs": {
+          "type": "integer",
+          "description": "Total time taken for approval in milliseconds"
+        },
+        "comments": {
+          "type": "string",
+          "description": "Final comments from approver"
+        },
+        "conditions": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "Any conditions attached to the approval"
+        },
+        "effectiveFrom": {
+          "type": "string",
+          "format": "date-time",
+          "description": "When the approval becomes effective"
+        },
+        "effectiveUntil": {
+          "type": "string",
+          "format": "date-time",
+          "description": "When the approval expires (if time-limited)"
+        }
+      }
+    }
+  }
+}

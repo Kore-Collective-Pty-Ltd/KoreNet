@@ -1,0 +1,92 @@
+enabled: true
+registry: korenetsacr.azurecr.io
+tag: "77.7.7"
+pullPolicy: Always
+imagePullSecrets:
+  - name: acr-secret
+productionEnv:
+  - name: ASPNETCORE_ENVIRONMENT
+    value: Production
+  - name: ASPNETCORE_URLS
+    value: http://+:8080
+  - name: NO_STUBS
+    value: "true"
+  - name: NO_MOCKS
+    value: "true"
+  - name: PRODUCTION_MODE
+    value: "true"
+  - name: STRICT_PRODUCTION
+    value: "true"
+  - name: FABRIC_DB_PROVIDER
+    value: sqlserver
+  - name: KORE_DB_PROVIDER
+    value: sqlserver
+  - name: Teams__ApprovalPersistence__ExpectedDatabase
+    value: KoreNetProd
+modules:
+  bryan:
+    enabled: true
+    name: bryan-module
+    image: bryan-module
+    digest: sha256:a5b8c554adc767d3a222b0348b097ade0039c058e2f7274dd3d394d84f9c1c08
+    port: 8080
+    ingressHost: bryan.korenet.cloud
+    replicas: 2
+  laura:
+    enabled: true
+    name: laura-module
+    image: laura-module
+    digest: sha256:1a95f5725b204c67bab532a2543ba8a0950a4d86f6d65839e903e7d4d967fe37
+    port: 8080
+    ingressHost: laura.korenet.cloud
+    replicas: 2
+  life-orchestrator:
+    enabled: true
+    name: life-orchestrator
+    image: life-orchestrator
+    digest: sha256:62d6254563880c1578da44fa3f6331af32e0a77251f35e145a53f190f14659f0
+    port: 8080
+    ingressHost: life.korenet.cloud
+    replicas: 2
+  eternal-dragon:
+    enabled: true
+    name: eternal-dragon
+    image: eternal-dragon
+    digest: sha256:3b508ca36d0732363819d5622513051919aef3e5fff67a4f0fddf82d92ab55ef
+    port: 8080
+    ingressHost: eternal-dragon.korenet.cloud
+    replicas: 2
+    probeTimeoutSeconds: 20
+  emperor-satoshi:
+    enabled: true
+    name: emperor-satoshi
+    image: emperor-satoshi
+    digest: sha256:1a6b2b3feb02f8d108bd0823ad0824894772ed42d809b94cd00d2afb77269025
+    port: 8080
+    ingressHost: emperor-satoshi.korenet.cloud
+    replicas: 2
+    probeTimeoutSeconds: 20
+  fastpass:
+    enabled: true
+    name: fastpass
+    image: fastpass
+    digest: sha256:3fd4f9fac11f5365eafc0e1aff8e4f108ba46317f5d2b964faf5940345f7ddff
+    port: 8080
+    ingressHost: fastpass.korenet.cloud
+    replicas: 3
+  eternal-gateway:
+    enabled: true
+    name: eternal-gateway
+    image: eternal-gateway
+    digest: sha256:6d3098a709a2db8b7a3049baa525cb48276a822cc100a430fa56126c08303bd3
+    port: 8080
+    ingressHost: gateway.korenet.cloud
+    replicas: 2
+  banking-module:
+    enabled: true
+    name: banking-module
+    image: banking-module
+    digest: sha256:519401a92cba057d64418f2b5aff8cdfc6d25f232159aa7c3be8b5b0752edaa6
+    port: 8080
+    ingressHost: banking-api.korenet.cloud
+    replicas: 2

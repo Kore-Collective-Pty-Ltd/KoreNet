@@ -1,0 +1,6 @@
+{"ts": "2026-06-19T04:19:36Z", "event": "RUN_HEADER", "runId": "EPR-DRYRUN-F4E745A94C", "mode": "SIMULATION", "note": "SIMULATION \u2014 no banking rail contacted, no funds moved"}
+{"ts": "2026-06-19T04:19:36Z", "beneficiaryId": "EMP-518155", "stage": "ROUTING", "detail": "rail=SA_EFT purpose='Sovereign Payroll / Salary' value_date=T+0"}
+{"ts": "2026-06-19T04:19:36Z", "beneficiaryId": "EMP-518155", "stage": "FUNDING", "detail": "validated+reserved ZAR 1202250.00 (nett 801500.00 + tax 400750.00) from Kore Collective Payroll Vault (FNB ZAR NOMFC PRIMARY)"}
+{"ts": "2026-06-19T04:19:36Z", "beneficiaryId": "EMP-518155", "stage": "RAIL_SUBMIT", "detail": "[SIMULATION] SA_EFT ACK ref=SIM-SA_EFT-1CA0B9B7D79C uetr=bbc8b0a0c9274899956b227a1712f7b2322e"}
+{"ts": "2026-06-19T04:19:36Z", "beneficiaryId": "EMP-518155", "stage": "DOCS", "detail": "pay pack + payslip generated at artifacts/payroll-onboarding/EMP-518155_2026-06/dryrun/EPR-DRYRUN-F4E745A94C/payments/Rian_Van_Der_Walt_EMP-518155"}
+{"ts": "2026-06-19T04:19:36Z", "beneficiaryId": "EMP-518155", "stage": "SETTLE", "detail": "[SIMULATION] posted independently; value_date=T+0; no funds moved"}

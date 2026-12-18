@@ -1,0 +1,97 @@
+<?xml version="1.0" encoding="utf-8" standalone="no"?>
+<!DOCTYPE svg PUBLIC "-//W3C//DTD SVG 1.1//EN"
+  "http://www.w3.org/Graphics/SVG/1.1/DTD/svg11.dtd">
+<svg xmlns:xlink="http://www.w3.org/1999/xlink" width="612pt" height="302.4pt" viewBox="0 0 612 302.4" xmlns="http://www.w3.org/2000/svg" version="1.1">
+ <metadata>
+  <rdf:RDF xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:cc="http://creativecommons.org/ns#" xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#">
+   <cc:Work>
+    <dc:type rdf:resource="http://purl.org/dc/dcmitype/StillImage"/>
+    <dc:date>2026-09-08T21:54:47.098784</dc:date>
+    <dc:description>Conceptual reading sequence, not empirical data. BOOK VII — EDUCATION. Source: 04_Bible/AFRA_BIBLE.md, chapter headings. Arrows show reading order only; lengths and positions encode no measured values or causal relationship.</dc:description>
+    <dc:format>image/svg+xml</dc:format>
+    <dc:creator>
+     <cc:Agent>
+      <dc:title>AFRA Global / KoreNation</dc:title>
+     </cc:Agent>
+    </dc:creator>
+   </cc:Work>
+  </rdf:RDF>
+ </metadata>
+ <defs>
+  <style type="text/css">*{stroke-linejoin: round; stroke-linecap: butt}</style>
+ </defs>
+ <g id="figure_1">
+  <g id="patch_1">
+   <path d="M 0 302.4 
+L 612 302.4 
+L 612 0 
+L 0 0 
+z
+" style="fill: #0c2c25"/>
+  </g>
+  <g id="axes_1">
+   <g id="patch_2">
+    <path d="M 214.872625 178.829803 
+Q 233.01892 138.741296 250.611956 99.875043 
+" clip-path="url(#pf9586735b0)" style="fill: none; stroke: #e9e4d8; stroke-width: 1.2; stroke-linecap: round"/>
+    <path d="M 246.098966 103.540138 
+L 250.611956 99.875043 
+L 250.836238 105.684492 
+" clip-path="url(#pf9586735b0)" style="fill: none; stroke: #e9e4d8; stroke-width: 1.2; stroke-linecap: round"/>
+   </g>
+   <g id="patch_3">
+    <path d="M 376.134625 98.652437 
+Q 394.28092 138.740944 411.873956 177.607197 
+" clip-path="url(#pf9586735b0)" style="fill: none; stroke: #e9e4d8; stroke-width: 1.2; stroke-linecap: round"/>
+    <path d="M 412.098238 171.797748 
+L 411.873956 177.607197 
+L 407.360966 173.942102 
+" clip-path="url(#pf9586735b0)" style="fill: none; stroke: #e9e4d8; stroke-width: 1.2; stroke-linecap: round"/>
+   </g>
+   <g id="line2d_1">
+    <path d="M 95.472 180.65376 
+L 209.304 180.65376 
+" clip-path="url(#pf9586735b0)" style="fill: none; stroke: #b85c38; stroke-width: 3; stroke-linecap: square"/>
+   </g>
+   <g id="line2d_2">
+    <path d="M 256.734 96.82848 
+L 370.566 96.82848 
+" clip-path="url(#pf9586735b0)" style="fill: none; stroke: #cda349; stroke-width: 3; stroke-linecap: square"/>
+   </g>
+   <g id="line2d_3">
+    <path d="M 417.996 180.65376 
+L 531.828 180.65376 
+" clip-path="url(#pf9586735b0)" style="fill: none; stroke: #b85c38; stroke-width: 3; stroke-linecap: square"/>
+   </g>
+   <g id="text_1">
+    <text style="font-weight: 700; font-size: 21px; font-family: 'Georgia', 'Cambria', 'DejaVu Serif', serif; text-anchor: middle; fill: #cda349" x="152.388" y="164.3544" transform="rotate(-0 152.388 164.3544)">01</text>
+   </g>
+   <g id="text_2">
+    <text style="font-size: 10.5px; font-family: 'Georgia', 'Cambria', 'DejaVu Serif', serif; fill: #fffdf8" transform="translate(101.51468 205.924265)">A child in a classroom</text>
+    <text style="font-size: 10.5px; font-family: 'Georgia', 'Cambria', 'DejaVu Serif', serif; fill: #fffdf8" transform="translate(111.251789 220.655078)">is not an outcome</text>
+   </g>
+   <g id="text_3">
+    <text style="font-weight: 700; font-size: 21px; font-family: 'Georgia', 'Cambria', 'DejaVu Serif', serif; text-anchor: middle; fill: #cda349" x="313.65" y="80.52912" transform="rotate(-0 313.65 80.52912)">02</text>
+   </g>
+   <g id="text_4">
+    <text style="font-size: 10.5px; font-family: 'Georgia', 'Cambria', 'DejaVu Serif', serif; fill: #fffdf8" transform="translate(268.851094 122.109649)">The arithmetic that</text>
+    <text style="font-size: 10.5px; font-family: 'Georgia', 'Cambria', 'DejaVu Serif', serif; fill: #fffdf8" transform="translate(297.213398 136.928236)">flatters</text>
+   </g>
+   <g id="text_5">
+    <text style="font-weight: 700; font-size: 21px; font-family: 'Georgia', 'Cambria', 'DejaVu Serif', serif; text-anchor: middle; fill: #cda349" x="474.912" y="164.3544" transform="rotate(-0 474.912 164.3544)">03</text>
+   </g>
+   <g id="text_6">
+    <text style="font-size: 10.5px; font-family: 'Georgia', 'Cambria', 'DejaVu Serif', serif; fill: #fffdf8" transform="translate(435.978328 205.094109)">Accreditation, or</text>
+    <text style="font-size: 10.5px; font-family: 'Georgia', 'Cambria', 'DejaVu Serif', serif; fill: #fffdf8" transform="translate(459.041414 220.751055)">silence</text>
+   </g>
+  </g>
+  <g id="text_7">
+   <text style="font-size: 7.5px; font-family: 'Georgia', 'Cambria', 'DejaVu Serif', serif; text-anchor: start; fill: #e9e4d8" x="30.6" y="290.304" transform="rotate(-0 30.6 290.304)">CONCEPTUAL / READING ORDER / NOT TO SCALE</text>
+  </g>
+ </g>
+ <defs>
+  <clipPath id="pf9586735b0">
+   <rect x="76.5" y="36.288" width="474.3" height="232.848"/>
+  </clipPath>
+ </defs>
+</svg>

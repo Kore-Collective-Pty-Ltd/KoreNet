@@ -1,0 +1,111 @@
+{
+  "status": "PROPOSED_NOT_EXECUTABLE",
+  "context": "akskoreneet",
+  "tenantId": "c44685be-fd01-4433-a3b6-c46d3e11b82c",
+  "purpose": "Retire only the four competing crypto ingresses through their existing Helm and Argo owners before the separate browser-auth rollout",
+  "argo": {
+    "namespace": "argocd",
+    "application": "korenet-akskoreneet",
+    "expectedUid": "f941d587-3024-4fe9-9067-a4d07d2aedd6",
+    "retainRevision": "c0d0a95f8d29f2bacac6f62ab0a03c3108831504",
+    "retainPath": "Infrastructure/helm/korenet-umbrella",
+    "mergeParameters": [
+      { "name": "crypto.ingress.enabled", "value": "false" },
+      { "name": "cryptohost.ingress.enabled", "value": "false" },
+      { "name": "cryptohostservice.ingress.enabled", "value": "false" }
+    ],
+    "preserveExistingParameters": true,
+    "preserveValueFilesAndOrder": true,
+    "preserveSyncPolicy": true,
+    "broadSyncOrPruneAllowed": false,
+    "retireOnlyAfterDesiredStateOmitsTargets": [
+      { "namespace": "korenet", "name": "korenet-akskoreneet-crypto", "expectedUid": "7a4c92f1-14a1-4d5f-9023-3121faef145b" },
+      { "namespace": "korenet", "name": "korenet-akskoreneet-cryptohost", "expectedUid": "bad4a63f-a760-4576-adca-a689c5c264f0" },
+      { "namespace": "korenet", "name": "korenet-akskoreneet-cryptohostservice", "expectedUid": "0d9e90b9-2a12-479c-8a7f-5c0d2734140e" }
+    ]
+  },
+  "helm": {
+    "namespace": "korenet",
+    "release": "cryptohostservice",
+    "expectedRevision": 2,
+    "chart": "cryptohostservice",
+    "chartVersion": "7.7.7",
+    "override": { "ingress": { "enabled": false } },
+    "preserveAllOtherValues": true,
+    "requireExactReleaseChartArtifact": true,
+    "retireIngress": { "name": "cryptohostservice", "expectedUid": "84ae2fe2-3c39-40eb-a6da-45fc85e24839" }
+  },
+  "preserveIngresses": [
+    "default/crypto",
+    "default/korenet-cryptohost",
+    "default/cryptohostservice",
+    "korenet/korenet-cloud-wildcard"
+  ],
+  "offlineRenderEvidence": {
+    "status": "PASS",
+    "sourceRevision": "c0d0a95f8d29f2bacac6f62ab0a03c3108831504",
+    "method": "Isolated git archive; helm template with live ordered valueFiles and all six live parameters; structured YAML identity and content comparison",
+    "baselineResourceCount": 1438,
+    "candidateResourceCount": 1435,
+    "removedResources": [
+      "networking.k8s.io/v1/Ingress/korenet/korenet-akskoreneet-crypto",
+      "networking.k8s.io/v1/Ingress/korenet/korenet-akskoreneet-cryptohost",
+      "networking.k8s.io/v1/Ingress/korenet/korenet-akskoreneet-cryptohostservice"
+    ],
+    "addedResourceCount": 0,
+    "changedRetainedResourceCount": 0,
+    "duplicateOwnerContractTestsPassed": 3,
+    "limitations": [
+      "Local Helm rendering; Argo server Helm version and API capabilities were not independently matched",
+      "Standalone Helm release chart provenance and comparison remain unverified",
+      "Revalidate live owner snapshots and proposed render immediately before execution"
+    ]
+  },
+  "requiredEvidenceBeforeExecution": [
+    "Reverify the owner-accepted reconstructed chart hash and its installed-release render equivalence",
+    "Argo idle, Healthy and Synced, with no unrelated or unknown resource drift",
+    "Fresh owner and ingress UID/resourceVersion snapshots",
+    "Baseline and proposed renders at the pinned Argo revision with all live values and parameters",
+    "Argo render differs only by omission of the three named ingresses",
+    "Exact standalone release chart provenance and render comparison; no non-Ingress differences",
+    "Reviewed narrow execution implementation with snapshot and rollback guards",
+    "Confirmed runbook with fresh signature and passing PNR preflight"
+  ],
+  "verificationAfterExecution": [
+    "Exactly the three retained default ingresses own the three exact crypto hosts",
+    "Wildcard, workloads, Services, TLS secrets, unrelated overrides and Argo revision remain unchanged",
+    "No self-heal recreation of the retired ingresses",
+    "Capture a fresh crypto rollout snapshot and ready-pod rollback digest"
+  ],
+  "reconstructedHelmChartEvidence": {
+    "status": "RENDER_EQUIVALENT_OWNER_ACCEPTED_FOR_IMPLEMENTATION",
+    "artifactPath": "C:/Code/exports/cryptohostservice-7.7.7-reconstructed-9419ee4624a4.tgz",
+    "artifactSha256": "76ece8a4958ffc8d256834a4d0cef95eea201a05b9de4ba07c628959a65bfbf6",
+    "sourceRevision": "9419ee4624a469b405c64e372b53ba321592416c",
+    "sourceTree": "770c332c567babb3a0c0b926a09f6308631ededa",
+    "releaseRevision": 2,
+    "releaseValuesSha256": "5ca117ebe63d36d1b6c18f9334272bf0620ca20d5da03c0c01b782c999a2cffb",
+    "installedManifestSha256": "e2a5d747de6aeb709ff5e86517bf17b8ea7f0aa56bc95d415ef80cd48d7996b0",
+    "baselineResourceCount": 3,
+    "proposedResourceCount": 2,
+    "exactInstalledRenderMatch": true,
+    "removedResources": ["networking.k8s.io/v1/Ingress/korenet/cryptohostservice"],
+    "changedRetainedResourceCount": 0,
+    "originalArchiveIdentityVerified": false,
+    "ownerAcceptedSubstitution": true,
+    "liveChangesPerformed": false
+  },
+  "controllerReadiness": {
+    "applicationUid": "f941d587-3024-4fe9-9067-a4d07d2aedd6",
+    "resourceVersion": "1242714233",
+    "syncStatus": "OutOfSync",
+    "health": "Progressing",
+    "operationPhase": "Running",
+    "plannerAccepted": false,
+    "reason": "Argo operation is in progress",
+    "unrelatedDriftObserved": true,
+    "controllerPolicyChangeAuthorized": false
+  },
+  "executionAuthorityGranted": false,
+  "liveChangesPerformed": false
+}

@@ -1,0 +1,34 @@
+# RBAC for the chat-gateway pod (SA chat-gateway-sa) to persist durable, replica-
+# shared agent chat sessions in a ConfigMap (chat-gateway-sessions) in its own
+# namespace. Scoped to the ConfigMaps resource in korenet-copilot only; the
+# gateway reads/creates/patches the sessions ConfigMap via the in-cluster API
+# using application/merge-patch+json. No cluster-wide or cross-namespace grant.
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: chat-gateway-sessions-manager
+  namespace: korenet-copilot
+  labels:
+    app: chat-gateway
+    app.kubernetes.io/part-of: korenet-chat
+rules:
+  - apiGroups: [""]
+    resources: ["configmaps"]
+    verbs: ["get", "list", "create", "update", "patch"]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: chat-gateway-sessions-manager
+  namespace: korenet-copilot
+  labels:
+    app: chat-gateway
+    app.kubernetes.io/part-of: korenet-chat
+subjects:
+  - kind: ServiceAccount
+    name: chat-gateway-sa
+    namespace: korenet-copilot
+roleRef:
+  kind: Role
+  name: chat-gateway-sessions-manager
+  apiGroup: rbac.authorization.k8s.io

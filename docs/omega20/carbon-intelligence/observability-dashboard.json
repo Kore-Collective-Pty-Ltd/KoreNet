@@ -1,0 +1,52 @@
+{
+  "displayName": "KoreNet Omega 20 — Carbon / Sustainability Intelligence Observability",
+  "description": "Azure Monitor workbook / dashboard definition for the Carbon / Sustainability Intelligence service.",
+  "tiles": [
+    {
+      "title": "Carbon reports produced (rate)",
+      "type": "timechart",
+      "query": "AppEvents | where Name == 'carb.report' | summarize count() by bin(TimeGenerated, 15m)"
+    },
+    {
+      "title": "Total fleet footprint (latest kgCO2e)",
+      "type": "stat",
+      "query": "AppEvents | where Name == 'carb.report' | extend t = todouble(Properties['totalKgCo2e']) | top 1 by TimeGenerated desc | project t"
+    },
+    {
+      "title": "Total footprint trend (kgCO2e)",
+      "type": "timechart",
+      "query": "AppEvents | where Name == 'carb.report' | summarize avg(todouble(Properties['totalKgCo2e'])) by bin(TimeGenerated, 1d)"
+    },
+    {
+      "title": "High-footprint workload events",
+      "type": "timechart",
+      "query": "AppEvents | where Name == 'KoreNet.Carbon.HighFootprint' | summarize count() by bin(TimeGenerated, 1h)"
+    },
+    {
+      "title": "Relocation opportunities (potential kgCO2e saved)",
+      "type": "timechart",
+      "query": "AppEvents | where Name == 'KoreNet.Carbon.RelocationOpportunity' | summarize sum(todouble(Properties['savingKgCo2e'])) by bin(TimeGenerated, 1d)"
+    },
+    {
+      "title": "Error rate by code (korenet-infrastructure-errors)",
+      "type": "barchart",
+      "query": "AppExceptions | where Properties['source'] == 'omega20-carbon-intelligence' | summarize count() by tostring(Properties['errorCode'])"
+    },
+    {
+      "title": "Request latency (p50/p95/p99)",
+      "type": "timechart",
+      "query": "AppRequests | where AppRoleName == 'omega20-carbon-intelligence' | summarize percentiles(DurationMs, 50, 95, 99) by bin(TimeGenerated, 5m)"
+    },
+    {
+      "title": "Readiness (LICK signing + upstream configured)",
+      "type": "stat",
+      "query": "AppRequests | where Url endswith '/readyz' | top 1 by TimeGenerated desc"
+    }
+  ],
+  "alerts": [
+    { "name": "CARB error surge", "condition": "count of korenet-infrastructure-errors from omega20-carbon-intelligence > 10 in 5m", "severity": 2 },
+    { "name": "CARB upstream unreachable", "condition": "errorCode == 'UPSTREAM_UNREACHABLE' occurs > 3 in 5m", "severity": 2 },
+    { "name": "CARB LICK signing disabled", "condition": "readyz.lickSigning == false", "severity": 1 },
+    { "name": "CRITICAL workload footprint", "condition": "HighFootprint severity == CRITICAL", "severity": 2 }
+  ]
+}

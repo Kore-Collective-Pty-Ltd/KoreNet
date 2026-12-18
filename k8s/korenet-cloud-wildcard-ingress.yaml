@@ -1,0 +1,91 @@
+# KoreNet Cloud Wildcard Ingress — zero-trust mTLS variant.
+# Catches ALL *.korenet.cloud subdomains NOT claimed by a dedicated ingress and
+# routes API paths to korenet-api. As of 2026-11-01 there is deliberately NO
+# `/` catch-all: unclaimed subdomains get the nginx default backend (404)
+# instead of silently serving the Tenant Portal.
+# As of G-P1-006 remediation the wildcard also drops `/health` and `/swagger`:
+# those paths made EVERY undefined *.korenet.cloud hostname return korenet-api's
+# health document, so readiness probes against unowned hosts scored false GREEN.
+# Exact-host ingresses are unaffected (nginx prefers the specific server block).
+# Remaining wildcard surface is /api and /internal only, still mTLS-gated.
+# Zero-trust is enforced via mTLS (fleet CA) + ZeroTrustMiddleware in-process.
+# Apply with: kubectl apply -f k8s/korenet-cloud-wildcard-ingress.yaml
+#
+# For subdomain-specific routing, use the Helm chart (helm/templates/korenet-cloud-ingresses.yaml).
+---
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: korenet-cloud-wildcard
+  namespace: korenet
+  labels:
+    app: korenet
+    component: wildcard-ingress
+    korenet.cloud/zero-trust: "enabled"
+  annotations:
+    # Zero-trust — mTLS (fleet CA). Routes to korenet-api; ZeroTrustMiddleware in-process.
+    nginx.ingress.kubernetes.io/auth-tls-secret: "korenet/korenet-client-mtls"
+    nginx.ingress.kubernetes.io/auth-tls-verify-client: "on"
+    nginx.ingress.kubernetes.io/auth-tls-verify-depth: "2"
+    nginx.ingress.kubernetes.io/auth-tls-pass-certificate-to-upstream: "true"
+    # WAF
+    nginx.ingress.kubernetes.io/enable-modsecurity: "true"
+    nginx.ingress.kubernetes.io/modsecurity-snippet: |
+      SecRuleEngine On
+      SecRequestBodyAccess On
+      SecResponseBodyAccess Off
+      SecAuditEngine RelevantOnly
+    # Rate limiting
+    nginx.ingress.kubernetes.io/limit-rps: "100"
+    nginx.ingress.kubernetes.io/limit-connections: "50"
+    # TLS / backend
+    nginx.ingress.kubernetes.io/ssl-redirect: "true"
+    nginx.ingress.kubernetes.io/force-ssl-redirect: "true"
+    nginx.ingress.kubernetes.io/backend-protocol: "HTTP"
+    nginx.ingress.kubernetes.io/proxy-body-size: "50m"
+    nginx.ingress.kubernetes.io/proxy-read-timeout: "300"
+    nginx.ingress.kubernetes.io/proxy-send-timeout: "300"
+    nginx.ingress.kubernetes.io/proxy-connect-timeout: "60"
+    # Sovereign security headers + correlation ID injection
+    nginx.ingress.kubernetes.io/configuration-snippet: |
+      set $corr_id $http_x_correlation_id;
+      if ($corr_id = "") { set $corr_id $request_id; }
+      more_set_headers "X-Correlation-Id: $corr_id";
+      more_set_headers "Strict-Transport-Security: max-age=63072000; includeSubDomains; preload";
+      more_set_headers "X-Frame-Options: DENY";
+      more_set_headers "X-Content-Type-Options: nosniff";
+      more_set_headers "Referrer-Policy: no-referrer";
+      more_set_headers "X-XSS-Protection: 1; mode=block";
+      more_set_headers "Content-Security-Policy: default-src 'self'; frame-ancestors 'none'";
+      more_set_headers "Permissions-Policy: geolocation=(), microphone=(), camera=()";
+      more_set_headers "X-Zero-Trust-Gateway: korenet-nginx";
+spec:
+  ingressClassName: nginx
+  tls:
+    - hosts:
+        - "*.korenet.cloud"
+      secretName: wildcardcloudcert-fullchain
+  rules:
+    - host: "*.korenet.cloud"
+      http:
+        paths:
+          - path: /api
+            pathType: Prefix
+            backend:
+              service:
+                name: korenet-akskoreneet-korenet-api
+                port:
+                  number: 8080
+          - path: /internal
+            pathType: Prefix
+            backend:
+              service:
+                name: korenet-akskoreneet-korenet-api
+                port:
+                  number: 8080
+---
+# REMOVED 2026-11-02: this file previously also contained service-specific
+# ingresses (koreexchange, koredex, testnet-rpc, cryptohost, explorer, sentinel,
+# treasury, fabric-grpc) pointing at services that do not exist in the cluster
+# and duplicating hosts owned by working ingresses. Removed so kubectl apply
+# of this file cannot re-break those hosts.

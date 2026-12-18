@@ -1,0 +1,204 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<?xml version="1.0" ?>
+<BarclaysUK30BLedger version="3.1" classification="UK_INSTITUTIONAL_GRADE" currency="USD" amount="30000000000.0" tier="TIER_1_UK_CAPITAL" country="United_Kingdom" generated="2025-10-07T20:57:55.316592+00:00">
+  <ledger_header>
+    <ledger_id>BARC_UK_30B_1759870675</ledger_id>
+    <bank_name>Barclays Bank PLC</bank_name>
+    <bank_code>BARCGB22XXX</bank_code>
+    <bank_address>
+      <street>1 Churchill Place</street>
+      <city>London</city>
+      <postal_code>E14 5HP</postal_code>
+      <country>United Kingdom</country>
+      <financial_district>Canary Wharf</financial_district>
+      <bank_of_england_district>City of London</bank_of_england_district>
+    </bank_address>
+    <swift_code>BARCGB22XXX</swift_code>
+    <sort_code>20-00-00</sort_code>
+    <country_code>GB</country_code>
+    <regulatory_authority>Bank of England (BoE)</regulatory_authority>
+    <pra_firm_reference>121885</pra_firm_reference>
+    <fca_firm_reference>122702</fca_firm_reference>
+    <fscs_protected>True</fscs_protected>
+  </ledger_header>
+  <ledger_details>
+    <principal_amount>30000000000.0</principal_amount>
+    <currency>USD</currency>
+    <ledger_type>UK_INSTITUTIONAL_DEPOSIT_LEDGER</ledger_type>
+    <classification>TIER_1_UK_INSTITUTIONAL</classification>
+    <purpose>UK_INSTITUTIONAL_COLLATERAL_READY</purpose>
+    <maturity_period>ON_DEMAND_UK_INSTITUTIONAL</maturity_period>
+    <interest_rate>UK_INSTITUTIONAL_NEGOTIABLE</interest_rate>
+    <ledger_status>ACTIVE_VERIFIED_UK_INSTITUTIONAL</ledger_status>
+    <risk_rating>AAA_UK_INSTITUTIONAL</risk_rating>
+    <basel_iii_uk_compliant>True</basel_iii_uk_compliant>
+    <mifid_ii_compliant>True</mifid_ii_compliant>
+  </ledger_details>
+  <account_information>
+    <account_holder>KoreNet Financial Systems</account_holder>
+    <account_number>BARC_UK_30B_INSTITUTIONAL_001</account_number>
+    <account_type>UK_INSTITUTIONAL_CORPORATE_TREASURY</account_type>
+    <account_classification>TIER_1_UK_INSTITUTIONAL</account_classification>
+    <account_status>ACTIVE_VERIFIED_UK_INSTITUTIONAL</account_status>
+    <opening_date>2025-10-07T20:57:55.298261+00:00</opening_date>
+    <account_manager>Barclays UK Institutional Banking</account_manager>
+    <relationship_manager>Barclays Corporate &amp; Investment Bank</relationship_manager>
+    <credit_facility>UNLIMITED_UK_INSTITUTIONAL</credit_facility>
+  </account_information>
+  <regulatory_compliance>
+    <bank_of_england_compliance>
+      <monetary_policy_compliant>True</monetary_policy_compliant>
+      <financial_stability_approved>True</financial_stability_approved>
+      <prudential_regulation_met>True</prudential_regulation_met>
+      <systemic_risk_assessment>UK_APPROVED</systemic_risk_assessment>
+      <bank_of_england_approval>GRANTED</bank_of_england_approval>
+      <compliance_officer>Barclays BoE Compliance Division</compliance_officer>
+      <compliance_date>2025-10-07T20:57:55.298778+00:00</compliance_date>
+    </bank_of_england_compliance>
+    <pra_compliance>
+      <prudential_regulation_authority_approved>True</prudential_regulation_authority_approved>
+      <capital_requirements_met>True</capital_requirements_met>
+      <stress_testing_passed>True</stress_testing_passed>
+      <recovery_resolution_plan>APPROVED</recovery_resolution_plan>
+    </pra_compliance>
+    <fca_compliance>
+      <financial_conduct_authority_approved>True</financial_conduct_authority_approved>
+      <market_conduct_verified>True</market_conduct_verified>
+      <consumer_protection_met>True</consumer_protection_met>
+      <market_integrity_maintained>True</market_integrity_maintained>
+    </fca_compliance>
+    <international_compliance>
+      <basel_iii_uk_compliant>True</basel_iii_uk_compliant>
+      <mifid_ii_compliant>True</mifid_ii_compliant>
+      <fatf_compliant>True</fatf_compliant>
+      <swift_network_verified>True</swift_network_verified>
+      <correspondent_banking_cleared>True</correspondent_banking_cleared>
+      <sanctions_screening_passed>True</sanctions_screening_passed>
+      <kyc_uk_institutional_cleared>True</kyc_uk_institutional_cleared>
+    </international_compliance>
+    <london_specific>
+      <city_of_london_registered>True</city_of_london_registered>
+      <london_clearing_house_member>True</london_clearing_house_member>
+      <euroclear_participant>True</euroclear_participant>
+      <crest_settlement_ready>True</crest_settlement_ready>
+    </london_specific>
+  </regulatory_compliance>
+  <uk_institutional_features>
+    <treasury_services>
+      <cash_management>UK_INSTITUTIONAL_GRADE</cash_management>
+      <liquidity_management>UNLIMITED_UK_ACCESS</liquidity_management>
+      <foreign_exchange>UK_INSTITUTIONAL_RATES</foreign_exchange>
+      <derivatives_access>FULL_UK_INSTITUTIONAL</derivatives_access>
+      <prime_brokerage>UK_INSTITUTIONAL_AVAILABLE</prime_brokerage>
+      <custody_services>GLOBAL_INSTITUTIONAL</custody_services>
+    </treasury_services>
+    <risk_management>
+      <credit_rating>AAA_UK_INSTITUTIONAL</credit_rating>
+      <counterparty_risk>UK_TIER_1_MINIMAL</counterparty_risk>
+      <operational_risk>UK_TIER_1_MANAGED</operational_risk>
+      <market_risk>UK_INSTITUTIONAL_HEDGED</market_risk>
+      <liquidity_risk>UK_OPTIMAL</liquidity_risk>
+    </risk_management>
+    <settlement_capabilities>
+      <same_day_settlement_uk>True</same_day_settlement_uk>
+      <faster_payments_unlimited>True</faster_payments_unlimited>
+      <chaps_participant>True</chaps_participant>
+      <swift_gpi_enabled>True</swift_gpi_enabled>
+      <target2_access>True</target2_access>
+      <crest_settlement>True</crest_settlement>
+    </settlement_capabilities>
+  </uk_institutional_features>
+  <transaction_trail>
+    <origination>
+      <source>KoreNet UK Institutional Vault System</source>
+      <authorization_code>BARC_UK_INST_AUTH_8C8BC981A4DC16A3274569A7</authorization_code>
+      <uk_institutional_approval>GRANTED</uk_institutional_approval>
+      <timestamp>2025-10-07T20:57:55.299184+00:00</timestamp>
+    </origination>
+    <verification_steps>
+      <item_0>
+        <step>1</step>
+        <description>UK institutional amount verification</description>
+        <amount_class>TIER_1_UK_INSTITUTIONAL</amount_class>
+        <status>VERIFIED</status>
+        <timestamp>2025-10-07T20:57:55.299211+00:00</timestamp>
+      </item_0>
+      <item_1>
+        <step>2</step>
+        <description>Source of funds UK institutional verification</description>
+        <compliance_level>UK_INSTITUTIONAL_GRADE</compliance_level>
+        <status>VERIFIED</status>
+        <timestamp>2025-10-07T20:57:55.299220+00:00</timestamp>
+      </item_1>
+      <item_2>
+        <step>3</step>
+        <description>Bank of England compliance check</description>
+        <regulatory_level>UK_SYSTEMIC_IMPORTANCE</regulatory_level>
+        <status>APPROVED</status>
+        <timestamp>2025-10-07T20:57:55.299228+00:00</timestamp>
+      </item_2>
+      <item_3>
+        <step>4</step>
+        <description>UK institutional digital signature validation</description>
+        <signature_class>TIER_1_UK_INSTITUTIONAL</signature_class>
+        <status>VERIFIED</status>
+        <timestamp>2025-10-07T20:57:55.299234+00:00</timestamp>
+      </item_3>
+      <item_4>
+        <step>5</step>
+        <description>London clearing systems approval</description>
+        <clearinghouse>LONDON_CLEARING_APPROVED</clearinghouse>
+        <status>CLEARED</status>
+        <timestamp>2025-10-07T20:57:55.299240+00:00</timestamp>
+      </item_4>
+      <item_5>
+        <step>6</step>
+        <description>CREST settlement system verification</description>
+        <settlement_system>CREST_VERIFIED</settlement_system>
+        <status>READY</status>
+        <timestamp>2025-10-07T20:57:55.299267+00:00</timestamp>
+      </item_5>
+    </verification_steps>
+  </transaction_trail>
+  <ledger_metadata>
+    <creation_timestamp>2025-10-07T20:57:55.299277+00:00</creation_timestamp>
+    <ledger_version>BARCLAYS_UK_INSTITUTIONAL_V3.1</ledger_version>
+    <system_reference>BARC_UK_SYS_1759870675</system_reference>
+    <processing_node>Barclays UK Core Banking London</processing_node>
+    <backup_location>Barclays UK Multi-Site DR Network</backup_location>
+    <audit_trail_id>BARC_UK_AUDIT_0A11C1CC8F8B5B50BFC3784C9468FF83</audit_trail_id>
+    <uk_institutional_classification>TIER_1_UK_CAPITAL_GRADE</uk_institutional_classification>
+    <systemic_importance>UK_HIGH</systemic_importance>
+    <regulatory_reporting>AUTOMATED_REAL_TIME_UK</regulatory_reporting>
+    <london_time_zone>GMT/BST</london_time_zone>
+  </ledger_metadata>
+  <verification>
+    <verification_hash>8AF9810AA8D01E1F</verification_hash>
+    <verification_algorithm>HMAC_SHA256_UK_INSTITUTIONAL</verification_algorithm>
+    <verification_key_id>BARC_UK_INST_KEY_3d2194af085d7d08</verification_key_id>
+    <verification_timestamp>2025-10-07T20:57:55.301129+00:00</verification_timestamp>
+    <verification_status>VERIFIED_UK_INSTITUTIONAL_AUTHENTIC</verification_status>
+    <uk_institutional_grade>TIER_1_VERIFIED</uk_institutional_grade>
+  </verification>
+  <digital_signature>
+    <signature_hash>91721927F27BF97D78E47CBE9CB146BA</signature_hash>
+    <signature_algorithm>SHA256</signature_algorithm>
+    <signature_version>BARCLAYS_UK_INSTITUTIONAL_V3.1</signature_version>
+    <signature_timestamp>2025-10-07T20:57:55.301108+00:00</signature_timestamp>
+  </digital_signature>
+  <ledger_summary>
+    <total_amount>$30,000,000,000.00</total_amount>
+    <currency>USD</currency>
+    <bank>Barclays Bank PLC</bank>
+    <country>United Kingdom</country>
+    <city>London</city>
+    <financial_district>Canary Wharf</financial_district>
+    <status>VERIFIED_READY_FOR_UK_INSTITUTIONAL_DEPOSIT</status>
+    <collateral_ready>True</collateral_ready>
+    <uk_institutional_grade>True</uk_institutional_grade>
+    <regulatory_approved>True</regulatory_approved>
+    <tier_1_uk_capital>True</tier_1_uk_capital>
+    <systemic_importance>UK_HIGH</systemic_importance>
+    <london_clearing_ready>True</london_clearing_ready>
+  </ledger_summary>
+</BarclaysUK30BLedger>

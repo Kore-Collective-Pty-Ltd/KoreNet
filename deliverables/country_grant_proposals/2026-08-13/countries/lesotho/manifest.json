@@ -1,0 +1,59 @@
+{
+  "schema": "korenet.country-grant-proposal-pack/v1",
+  "generatedDate": "2026-08-13",
+  "proposalStatus": "CONDITIONAL PROPOSAL - NO FUNDS COMMITTED OR DISBURSED",
+  "country": "Lesotho",
+  "iso2": "LS",
+  "iso3": "LSO",
+  "region": "Africa",
+  "capital": "Maseru",
+  "centralBank": "Central Bank of Lesotho",
+  "currency": "LSL",
+  "configuredFxRate": "18.5",
+  "proposedGrantUsd": "50000000000.00",
+  "calculatedLocalEquivalent": "925000000000.00",
+  "registryPath": "korenet_infrastructure/sovereign/global_nations_registry.py",
+  "registrySha256": "8fdbba0e4e62cf2efbfbb0eed12bb20d0162ad9efa70875df0f77d12d32c986e",
+  "fundsCommitted": false,
+  "fundsDisbursed": false,
+  "credentialsIssued": false,
+  "bankInstructionCreated": false,
+  "documents": [
+    {
+      "filename": "00_Cover_Letter.pdf",
+      "title": "Sovereign Development Proposal Cover Letter",
+      "sha256": "a294daeec062c95ef2e43289ac580fc7006cc7bcf08eeb39963fbd4083402eeb",
+      "sizeBytes": 3751
+    },
+    {
+      "filename": "01_Executive_Grant_Proposal.pdf",
+      "title": "Executive Grant Proposal",
+      "sha256": "524b25ea0fac881dfaee7116fc7fea6e2b2aae0ab9bd67b17716ef0552ba20c7",
+      "sizeBytes": 4106
+    },
+    {
+      "filename": "02_Country_and_Funding_Profile.pdf",
+      "title": "Country and Funding Profile",
+      "sha256": "62c5c42cf46759d15e1912a0fc4e814576b1e48b30da1c408d77f973476d9868",
+      "sizeBytes": 3818
+    },
+    {
+      "filename": "03_Technical_and_Security_Overview.pdf",
+      "title": "Technical and Security Overview",
+      "sha256": "a865029eb59d38aa079707727dd7169fc93b4eb5c06b43329b86d90bdef40b5a",
+      "sizeBytes": 3913
+    },
+    {
+      "filename": "04_Governance_Due_Diligence_and_Controls.pdf",
+      "title": "Governance, Due Diligence and Controls",
+      "sha256": "2f79101685b98edd78a90f6c4fa3dd43c69f61719f037cd66ce08947738db7ff",
+      "sizeBytes": 3809
+    },
+    {
+      "filename": "05_Implementation_and_Onboarding_Plan.pdf",
+      "title": "Implementation and Onboarding Plan",
+      "sha256": "ff3b134dbe52fea2fc9e0de8b21a6152965297907d4218568fa8330d843973ee",
+      "sizeBytes": 4947
+    }
+  ]
+}

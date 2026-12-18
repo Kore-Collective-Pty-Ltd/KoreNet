@@ -1,0 +1,191 @@
+runbookId: RB-KCM1-PAYROLL-READINESS-001
+version: v1
+status: GOVERNANCE_REVIEW
+title: KCM1 Payroll Readiness Control Block — readiness verification & stop-condition gate (kcm1.korenet.cloud)
+
+# READINESS VERIFICATION ONLY. This runbook checks whether the KCM1 internal operational
+# platform and its payroll-dependency set are ready, and emits a PASS / BLOCKED readiness
+# verdict. It DOES NOT execute payroll, move money, calculate/settle taxes, issue Kore IDs,
+# or authorize any transaction. Actual payroll execution remains solely under the existing
+# approved payroll workflow controls — this runbook only reports whether that workflow is
+# permitted to proceed.
+#
+# CLASSIFICATION CORRECTION (do not remove): KCM1 is the internal operational platform at
+# kcm1.korenet.cloud. It is NOT the trading application and must not be conflated with
+# trading.korenet.cloud or any KoreTradeX/trading surface. Trading users route to
+# trading.korenet.cloud; KCM1 users route to kcm1.korenet.cloud.
+#
+# STOP CONDITION (do not remove): If KCM1 is unavailable or returns 503, payroll readiness is
+# BLOCKED until KCM1 is restored or an approved contingency exists. This is a readiness stop
+# condition, not a command to move money. All site propagation, runbook registration, search,
+# launch-word checks, readiness checks, and Kore ID lookup are non-money-movement operations.
+#
+# This runbook DEFINES the gate; it does NOT self-execute. Any state-changing follow-on (the
+# approved payroll workflow itself) is out of scope here and remains independently gated. No
+# secret values, no payroll PII, and no card/bank credentials appear in this file.
+
+armedContract:
+  executeMode: gated
+  shadowMode: true            # readiness verification is observe/report only
+  armed: false
+  irreversibleActions: none   # this runbook performs no state change
+  failClosed: true
+  fabricFirst: true
+  directDatabaseWrites: prohibited
+  eventBusRequired: true
+  correlationIdRequired: true
+  killSwitchHonored: true
+  pnrPreflightRequired: true
+  quorumRequired: false
+  confirmationPhraseRequired: true
+
+governance:
+  owner: KoreNet Sovereign Governance Board
+  reviewer: Guy Vandal / KoreNet operational review
+  selfApprovalAllowed: false
+  changeClass: readiness-verification
+  moneyMovement: false
+  payrollExecution: false
+  blastRadius: read-only
+  authorityRecord: docs/runbooks/registration/QUORUM_REQUEST_RB-KCM1-PAYROLL-READINESS-001.json
+
+# Non-secret readiness inputs. The KCM1/payroll verification tool set named in §3 of the
+# correction. Hosts are display/health targets only.
+inputs:
+  platform: kcm1.korenet.cloud
+  classification: internal-operational-platform
+  tradingSurfaceSeparate: trading.korenet.cloud
+  verificationToolSet:
+    - KCM1 Health
+    - Payroll Dependency
+    - Payroll Readiness
+    - Employee Record Checker
+    - Benefits Link Checker
+    - Mailer Readiness
+    - Payroll Receipt/Audit
+  healthGateHosts:
+    - kcm1.korenet.cloud
+
+# Each dependency is a readiness check with an explicit ready-condition and privacy boundary.
+# ALL must pass (or an approved contingency exists) before the verdict is PASS.
+readinessDependencies:
+  - id: kcm1-health
+    readyCondition: "KCM1 reachable AND not returning 503"
+    display: "green/yellow/red health tile for kcm1.korenet.cloud"
+    boundary: "readiness only; no execution"
+    stopOnFailure: true
+  - id: payroll-dependency
+    readyCondition: "KCM1 payroll dependency check passes OR approved contingency exists"
+    display: "dependency result + latest correlation/audit ID"
+    boundary: "approved workflow controls actual execution"
+    stopOnFailure: true
+  - id: payroll-package
+    readyCondition: "payroll package/paperwork prepared and validated; taxes calculated/pending (NOT marked paid)"
+    display: "package readiness + receipt/audit status"
+    boundary: "no money moves from package validation"
+    stopOnFailure: true
+  - id: employee-records
+    readyCondition: "employee record checker passes for the payroll set"
+    display: "record-check status + exceptions count"
+    boundary: "do not expose private payroll details"
+    stopOnFailure: true
+  - id: benefits-links
+    readyCondition: "benefits link checker passes; benefits verified before payroll"
+    display: "benefits-check status + exceptions"
+    boundary: "privacy boundaries apply"
+    stopOnFailure: true
+  - id: insurance-verification
+    readyCondition: "insurance verified before payroll where applicable"
+    display: "insurance-readiness status only"
+    boundary: "no sensitive health details"
+    stopOnFailure: true
+  - id: mailer-readiness
+    readyCondition: "mailer readiness validated before payroll communication"
+    display: "mailer status + delivery readiness"
+    boundary: "no credentials or secret data in mailers"
+    stopOnFailure: true
+  - id: audit-receipt-chain
+    readyCondition: "audit, receipts, and correlation IDs generated for test/validation and payroll workflow records"
+    display: "audit/receipt readiness + correlation ID links"
+    boundary: "no receipt = no controlled record"
+    stopOnFailure: true
+  - id: fabric-reporting-backend
+    readyCondition: "workspace, OneLake, Lakehouse/Warehouse, pipelines/dataflows, semantic models, dashboards, and search integration verified when used as reporting backbone"
+    display: "Fabric health, data freshness, broken-widget status"
+    boundary: "reporting only unless an approved write path exists"
+    stopOnFailure: false   # reporting backend degraded = warn, not hard-block, unless relied upon
+
+armingGateSequence:
+  - id: policy-parse
+    requirement: armed contract toggles match runbook
+  - id: kcm1-reachable
+    requirement: "kcm1.korenet.cloud reachable AND not 503 (else verdict BLOCKED)"
+    failClosedOnUnset: true
+  - id: pnr-preflight
+    requirement: "state == Armed AND killSwitchArmed == false AND reachable"
+    failClosedOnUnset: true
+  - id: kill-switch
+    requirement: "local kill-switch not armed"
+  - id: confirmation-phrase
+    requirement: "CONFIRM RUNBOOK EXECUTION: RB-KCM1-PAYROLL-READINESS-001"
+  - id: executor-dispatch
+    requirement: "runbooks.execute only; gate decision allowed == true"
+
+# Ordered, idempotent, READ-ONLY checks. The executor produces a readiness verdict and audit
+# record; it never triggers payroll. A single hard-block dependency failing => verdict BLOCKED.
+executionPlan:
+  - id: pre-snapshot
+    action: record
+    note: "capture KCM1 health, tool-set availability, and correlation ID for the audit trail"
+  - id: run-readiness-checks
+    action: readiness-evaluate
+    note: "evaluate every readinessDependencies entry; collect status + exceptions counts (no PII values)"
+  - id: emit-verdict
+    action: readiness-verdict
+    note: "PASS only if all stopOnFailure dependencies ready (or approved contingency); otherwise BLOCKED with the failing dependency id(s)"
+  - id: emit-audit
+    action: eventbus-publish
+    topic: korenet-compliance-errors
+    when: "verdict == BLOCKED"
+    note: "publish BLOCKED verdict with correlationId, failing dependency ids, and KCM1 health; PASS is recorded to the audit chain only"
+
+# Owner action card (§3) — what the site owner must see. Display-only; no execution controls.
+ownerActionCard:
+  classificationBanner: "KCM1 = internal operational platform at kcm1.korenet.cloud. Trading belongs on trading.korenet.cloud."
+  readinessDashboard:
+    - KCM1 Health
+    - Payroll Dependency
+    - Payroll Readiness
+    - Employee Record
+    - Benefits Link
+    - Mailer Readiness
+    - Receipt/Audit
+  unavailableState: "On 503/unavailable: show stop condition (payroll readiness BLOCKED until restore or approved contingency). Route to KCM1 Health + 503 Diagnostic. Do NOT initiate payroll execution from the site."
+  sensitiveDataRule: "Display only safe status and masked/last-four references. Never expose full card number, CVV/CVC/CCV, PIN, magnetic-stripe, chip, or sensitive authentication data."
+  auditReadiness: "Show correlation ID, receipt ID, audit ID, and verification outcome for every repair, deployment, render, verification, and agent action."
+  tradingSeparation: "Remove KCM1 language from the trading surface unless it is an explicit cross-link; route trading users to trading.korenet.cloud."
+
+# The approved flow this readiness gate protects. Money movement, if any, happens ONLY inside
+# the existing approved payroll workflow — never in this runbook.
+approvedFlow:
+  - "Human completes runbook"
+  - "Evidence captured"
+  - "Audit receipt generated"
+  - "Receipt reviewed"
+  - "Existing approved financial workflow used"
+
+rejection:
+  event: RUNBOOK_EXECUTION_REJECTED
+  topic: korenet-infrastructure-errors
+  includes:
+    - correlationId
+    - failedGate
+    - reason
+    - severity
+
+currentStatus:
+  armed: false
+  pnrState: unknown
+  kcm1Reachable: unknown
+  verdict: NOT_EVALUATED
+  gateDecision: REFUSED

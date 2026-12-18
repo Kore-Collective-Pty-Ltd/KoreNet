@@ -1,0 +1,19 @@
+{
+  "reverted_to": {
+    "employee_id": "EMP-001",
+    "account_number": "63193789155",
+    "bank_name": "First National Bank",
+    "swift_bic": "FIRNZAJJ",
+    "branch_code": null,
+    "beneficiary_id": "f411e3cd-8ec3-496f-88ec-97353c122337"
+  },
+  "applied": {
+    "employee_id": "EMP-001",
+    "account_number": "10277185279",
+    "bank_name": "Standard Bank of South Africa Limited",
+    "swift_bic": "SBZAZAJJ",
+    "branch_code": "051001",
+    "beneficiary_id": "73b4dfaf-0647-44c6-8da5-b4786a50c636"
+  },
+  "ts": "2026-06-30T07:12:56.716275Z"
+}

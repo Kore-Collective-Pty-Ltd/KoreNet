@@ -1,0 +1,121 @@
+{
+  "employeeId": "EMP-484554",
+  "fullName": "Nathaniel Kofi Kwei Smith",
+  "folder": "Nathaniel_Kofi_Kwei_Smith_EMP-484554",
+  "paymentStatus": "SETTLED",
+  "paymentRail": "SAMOS_RTGS",
+  "bankAck": "CNF-4391B33348",
+  "grossAmount": 802350.0,
+  "netPay": 601762.5,
+  "currency": "ZAR",
+  "creditLineConfirmation": {
+    "creditLineId": "CL-EMP-484554-R-202606",
+    "bankName": "First National Bank",
+    "bankSwift": "FIRNZAJJ",
+    "creditLimit": "692026.88",
+    "coverageRatio": "115.0%",
+    "issuedAt": "2026-06-20T13:17:14Z",
+    "bankConfirmationId": "CLCONF-484554-F413C630",
+    "bankReference": "BK-REF-0473D5D6E059",
+    "bankStamp": "FIRST NATIONAL BANK - STAMPED AND SEALED"
+  },
+  "tokensIssued": {
+    "m1Token": "M1-EMP-484554-ZAR",
+    "creditLineTokens": [
+      "CLT-DISB-484554-FCCAC20E",
+      "CLT-STAT-484554-C201D59B"
+    ],
+    "disbursementTokens": [
+      "CLT-DISB-484554-FCCAC20E"
+    ],
+    "statutoryTokens": [
+      "CLT-STAT-484554-C201D59B"
+    ]
+  },
+  "ledgerCredit": {
+    "ledgerId": "KORE-PAYROLL-202606",
+    "postingRef": "PAY-EMP-484554-CPR-202606",
+    "korechainAnchor": "307a9d6bc0f473703adfd1e722e7dc59c9db8a17bff084d1d0c92576733ef073",
+    "uetr": "d84337e4-c4ad-76e2-7ae9-9616b95c2e01",
+    "debitAccount": "PAYROLL-TREASURY",
+    "creditAccount": "BENEFICIARY-EMP-484554",
+    "amount": 601762.5,
+    "currency": "ZAR",
+    "status": "BALANCED"
+  },
+  "nostroReconciliation": {
+    "reconId": "RECON-NOSTRO-EMP-484554",
+    "sourceNostro": "NOSTRO-FNB-ZAR-PRIMARY",
+    "corridorNostro": "NOSTRO-STD-ZAR-001",
+    "debitAccount": "62792142095",
+    "corridorAccount": "421058796",
+    "employeeCredit": 802350.0,
+    "currency": "ZAR",
+    "status": "BALANCED",
+    "bankAck": "CNF-4391B33348"
+  },
+  "vaultReconciliation": {
+    "pairingChain": [
+      "FNB_ZAR_NOMFC_PRIMARY",
+      "STANDBANK_ZAR_CORRIDOR",
+      "EMPLOYEE_ACCOUNT"
+    ],
+    "executionStatus": "CREDITED",
+    "runbookId": "EPR-RB-20260619210550-FE9A2917"
+  },
+  "finalityCertificate": {
+    "certificateId": "FIN-CERT-205072C66090",
+    "isFinal": true,
+    "settlementFinality": "IRREVOCABLE",
+    "uetr": "d84337e4-c4ad-76e2-7ae9-9616b95c2e01"
+  },
+  "m1TokenReconciliation": {
+    "employeeId": "EMP-484554",
+    "fullName": "Nathaniel Kofi Kwei Smith",
+    "currency": "ZAR",
+    "grossAmount": 802350.0,
+    "netPay": 601762.5,
+    "settledAmount": 601762.5,
+    "availableM1": 601762.5,
+    "expectedM1": 601762.5,
+    "m1Delta": 0.0,
+    "m1PolicyMode": "M1_LEDGER",
+    "paymentStatus": "SETTLED",
+    "paymentCohort": "FLEET_250",
+    "rail": "SAMOS_RTGS",
+    "paymentReconciliationStatus": "MATCHED",
+    "beneficiaryBankReconciliation": {
+      "status": "FULL_BANK_CREDIT",
+      "settledAmount": 601762.5,
+      "beneficiaryBankCredit": 601762.5,
+      "outstandingBalance": 0.0,
+      "availableM1": 601762.5,
+      "m1ReducedBy": 0.0,
+      "currency": "ZAR",
+      "employeeId": "EMP-484554",
+      "uetr": "",
+      "beneficiaryAccount": "",
+      "beneficiaryBic": "",
+      "bankName": null,
+      "source": "ASSUMED_FULL_BANK_CREDIT",
+      "evidence": "korenet_settlement_equals_beneficiary_credit",
+      "notes": "No partial beneficiary bank credit recorded; M1 availability equals settled amount.",
+      "koreNetSettlementStatus": "SETTLED",
+      "bankAck": null
+    },
+    "creditLineId": "CL-EMP-484554-R-202606",
+    "creditLineTokens": [
+      "CLT-DISB-484554-FCCAC20E",
+      "CLT-STAT-484554-C201D59B"
+    ],
+    "bankReference": "BK-REF-0473D5D6E059",
+    "bankConfirmationId": "CLCONF-484554-F413C630",
+    "bankStamp": "FIRST NATIONAL BANK - STAMPED AND SEALED",
+    "finalityCertificateId": "FIN-CERT-205072C66090",
+    "uetr": "d84337e4-c4ad-76e2-7ae9-9616b95c2e01",
+    "status": "MATCHED",
+    "issues": []
+  },
+  "reconciliationStatus": "MATCHED",
+  "issues": []
+}

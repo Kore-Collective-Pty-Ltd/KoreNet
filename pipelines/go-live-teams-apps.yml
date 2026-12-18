@@ -1,0 +1,444 @@
+# Azure DevOps Pipeline - Go-Live Teams Apps (MSTeams + Approval Integration)
+#
+# ADO pipeline name: teams-apps-go-live-deploy
+# Source of truth: GitHub Kore-Collective-Pty-Ltd/KoreNet (this file on main).
+# Do NOT import or mirror the repo into Azure DevOps Repos.
+#
+# Covers: korenet-msteams, teams-approval-integration
+#
+# One-time setup (Azure DevOps portal):
+#   Pipelines > New pipeline > GitHub > Kore-Collective-Pty-Ltd/KoreNet
+#   > Existing Azure Pipelines YAML > pipelines/go-live-teams-apps.yml
+#   Name: teams-apps-go-live-deploy
+#   Service connection: korenet-azure-connection
+#   Environment: korenet-production
+#
+# Run (CLI with az login):
+#   az login
+#   ./Scripts/deploy/deploy-teams-apps.sh
+
+trigger: none
+pr: none
+
+parameters:
+  - name: clusterTarget
+    displayName: Target AKS cluster
+    type: string
+    default: akskoreneet
+    values:
+      - akskoreneet
+      - akskoreneet-australiaeast
+      - akskoreneet-southafricanorth
+  - name: imageTag
+    displayName: ACR image tag (empty = 12-char build source version)
+    type: string
+    default: ''
+  - name: namespace
+    displayName: Target namespace
+    type: string
+    default: korenet
+  - name: skipBuild
+    displayName: Skip ACR build (rollout existing images only)
+    type: boolean
+    default: false
+  - name: publishManifests
+    displayName: Publish Teams agent manifests to M365 catalog
+    type: boolean
+    default: true
+
+variables:
+  REGISTRY: korenetsacr
+  REGISTRY_FQDN: korenetsacr.azurecr.io
+  RESOURCE_GROUP: korenetprod
+  AZURE_SERVICE_CONNECTION: AzureServiceConnection
+  CHART_PATH: Infrastructure/helm/korenet-umbrella
+
+pool:
+  vmImage: ubuntu-24.04
+
+stages:
+  # ---------------------------------------------------------------
+  # Stage 1: Validate Helm and agent manifests
+  # ---------------------------------------------------------------
+  - stage: Validate
+    displayName: Validate Teams Helm charts and manifests
+    pool:
+      vmImage: ubuntu-24.04
+    jobs:
+      - job: HelmLint
+        displayName: Lint Teams app charts
+        steps:
+          - checkout: self
+            fetchDepth: 1
+          - bash: |
+              df -h /
+              sudo rm -rf /usr/local/lib/android /usr/share/dotnet /usr/local/.ghcup /opt/ghc /usr/share/swift /usr/local/graalvm /usr/lib/jvm /usr/local/share/vcpkg /usr/local/share/powershell || true
+              df -h /
+            displayName: Free hosted-agent disk space
+          - script: |
+              set -euo pipefail
+              for SVC in korenet-msteams teams-approval-integration; do
+                CHART="$(CHART_PATH)/charts/${SVC}"
+                if [ -d "${CHART}" ]; then
+                  echo "Linting ${SVC}..."
+                  helm lint "${CHART}" || echo "WARN: lint issues in ${SVC}"
+                  helm template "${SVC}" "${CHART}" > /dev/null
+                  echo "OK: ${SVC} template renders"
+                fi
+              done
+            displayName: Helm lint and template
+
+      - job: ValidateOmegaFinal
+        displayName: Validate OmegaFinal ecosystem contract
+        steps:
+          - checkout: self
+            fetchDepth: 1
+          - bash: |
+              df -h /
+              sudo rm -rf /usr/local/lib/android /usr/share/dotnet /usr/local/.ghcup /opt/ghc /usr/share/swift /usr/local/graalvm /usr/lib/jvm /usr/local/share/vcpkg /usr/local/share/powershell || true
+              df -h /
+            displayName: Free hosted-agent disk space
+          - template: templates/omegafinal-validate.yml
+
+      - job: ValidateManifests
+        displayName: Validate Teams agent manifests
+        steps:
+          - checkout: self
+            fetchDepth: 1
+          - bash: |
+              df -h /
+              sudo rm -rf /usr/local/lib/android /usr/share/dotnet /usr/local/.ghcup /opt/ghc /usr/share/swift /usr/local/graalvm /usr/lib/jvm /usr/local/share/vcpkg /usr/local/share/powershell || true
+              df -h /
+            displayName: Free hosted-agent disk space
+          - script: |
+              set -euo pipefail
+              # _publish_msteams_tmp is an optional staging tree; nothing creates it
+              # in this pipeline, so fall back to the canonical source locations.
+              MANIFEST_DIR="_publish_msteams_tmp/TeamsAgentManifests"
+              [ -d "${MANIFEST_DIR}" ] || MANIFEST_DIR="MSTeamsNotification.Module/TeamsAgentManifests"
+              PACKAGE_DIR="_publish_msteams_tmp/TeamsAppPackages"
+              [ -d "${PACKAGE_DIR}" ] || PACKAGE_DIR="MSTeamsNotification.Module/TeamsAgentManifests/production_zips"
+
+              echo "=== Agent Manifests ==="
+              if [ -d "${MANIFEST_DIR}" ]; then
+                # production_zips/ and _sigil_masters/ are build artifacts, not agents
+                COUNT=$(find "${MANIFEST_DIR}" -maxdepth 1 -mindepth 1 -type d \
+                  ! -name production_zips ! -name "_sigil_masters" | wc -l)
+                echo "Found ${COUNT} agent manifest directories"
+                for DIR in "${MANIFEST_DIR}"/*/; do
+                  AGENT="$(basename "${DIR}")"
+                  case "${AGENT}" in production_zips|_sigil_masters) continue;; esac
+                  if [ -f "${DIR}/manifest.json" ]; then
+                    echo "OK: ${AGENT}/manifest.json exists"
+                  else
+                    echo "WARN: ${AGENT} missing manifest.json"
+                  fi
+                done
+              fi
+
+              echo ""
+              echo "=== App Packages ==="
+              if [ -d "${PACKAGE_DIR}" ]; then
+                for ZIP in "${PACKAGE_DIR}"/*.zip; do
+                  BASENAME="$(basename "${ZIP}")"
+                  SIZE="$(stat -c%s "${ZIP}" 2>/dev/null || echo "unknown")"
+                  echo "OK: ${BASENAME} (${SIZE} bytes)"
+                done
+              fi
+            displayName: Validate manifest structure
+
+  # ---------------------------------------------------------------
+  # Stage 2: Build Teams app images
+  # ---------------------------------------------------------------
+  - stage: Build
+    displayName: Build Teams app images
+    dependsOn: Validate
+    condition: and(succeeded('Validate'), eq('${{ parameters.skipBuild }}', 'false'))
+    pool:
+      vmImage: ubuntu-24.04
+    jobs:
+      - job: BuildImages
+        displayName: Build Teams app container images
+        steps:
+          - checkout: self
+            fetchDepth: 1
+          - bash: |
+              df -h /
+              sudo rm -rf /usr/local/lib/android /usr/share/dotnet /usr/local/.ghcup /opt/ghc /usr/share/swift /usr/local/graalvm /usr/lib/jvm /usr/local/share/vcpkg /usr/local/share/powershell || true
+              df -h /
+            displayName: Free hosted-agent disk space
+          - task: AzureCLI@2
+            displayName: Build Teams app images to ACR
+            inputs:
+              azureSubscription: $(AZURE_SERVICE_CONNECTION)
+              scriptType: bash
+              scriptLocation: inlineScript
+              inlineScript: |
+                set -euo pipefail
+                TAG="${{ parameters.imageTag }}"
+                if [ -z "${TAG}" ]; then
+                  TAG="$(echo "$(Build.SourceVersion)" | cut -c1-12)"
+                fi
+                echo "##vso[task.setvariable variable=resolvedTag;isOutput=true]${TAG}"
+
+                az acr login --name $(REGISTRY)
+
+                DIGEST_FILE="$(Build.ArtifactStagingDirectory)/published-image-digests.txt"
+                mkdir -p "$(Build.ArtifactStagingDirectory)"
+                : > "${DIGEST_FILE}"
+
+                SERVICES=(korenet-msteams teams-approval-integration)
+                for SVC in "${SERVICES[@]}"; do
+                  # Explicit service-to-Dockerfile AND image-repo mapping. A missing
+                  # mapping or a missing file fails the stage: deploying a tag that
+                  # was never built is worse than not deploying.
+                  # NOTE: teams-approval-integration deploys the dedicated
+                  # KoreNet.Approvals.Host image (korenet/approvals-host) — NOT the
+                  # legacy Teams.Integration.Module image and NOT a repo named
+                  # after the chart. The old mapping built
+                  # teams-approval-integration:${TAG}, an image the chart never pulls.
+                  case "${SVC}" in
+                    korenet-msteams)
+                      DOCKERFILE="MSTeamsNotification.Module/Dockerfile"
+                      IMAGE_REPO="${SVC}"
+                      ;;
+                    teams-approval-integration)
+                      DOCKERFILE="src/modules/KoreNet.Approvals/KoreNet.Approvals.Host/Dockerfile"
+                      IMAGE_REPO="korenet/approvals-host"
+                      ;;
+                    *)
+                      echo "ERROR: no Dockerfile mapping for ${SVC}" >&2
+                      exit 1
+                      ;;
+                  esac
+
+                  if [ ! -f "${DOCKERFILE}" ]; then
+                    echo "ERROR: mapped Dockerfile ${DOCKERFILE} for ${SVC} does not exist" >&2
+                    exit 1
+                  fi
+
+                  echo "Building ${IMAGE_REPO}:${TAG} from ${DOCKERFILE} (chart: ${SVC})"
+                  az acr build \
+                    --registry "$(REGISTRY)" \
+                    --image "${IMAGE_REPO}:${TAG}" \
+                    --file "${DOCKERFILE}" \
+                    .
+
+                  DIGEST="$(az acr repository show \
+                    --name "$(REGISTRY)" \
+                    --image "${IMAGE_REPO}:${TAG}" \
+                    --query digest -o tsv)"
+                  if [ -z "${DIGEST}" ]; then
+                    echo "ERROR: ${SVC}:${TAG} is absent from $(REGISTRY) after build" >&2
+                    exit 1
+                  fi
+
+                  echo "Published $(REGISTRY_FQDN)/${SVC}:${TAG} digest ${DIGEST}"
+                  echo "$(REGISTRY_FQDN)/${SVC}:${TAG} ${DIGEST}" >> "${DIGEST_FILE}"
+                done
+
+                echo "Built ${#SERVICES[@]} Teams app image(s)"
+                cat "${DIGEST_FILE}"
+            name: buildStep
+          - task: PublishBuildArtifacts@1
+            displayName: Publish built image digests
+            inputs:
+              PathtoPublish: $(Build.ArtifactStagingDirectory)/published-image-digests.txt
+              ArtifactName: teams-app-image-digests
+
+  # ---------------------------------------------------------------
+  # Stage 3: Deploy via Helm umbrella
+  # ---------------------------------------------------------------
+  - stage: Deploy
+    displayName: Deploy Teams apps to AKS
+    dependsOn: Build
+    condition: or(eq('${{ parameters.skipBuild }}', 'true'), succeeded('Build'))
+    jobs:
+      - deployment: RolloutTeamsApps
+        displayName: Helm upgrade Teams apps
+        environment: korenet-production
+        strategy:
+          runOnce:
+            deploy:
+              steps:
+                - checkout: self
+                  fetchDepth: 1
+
+                - bash: |
+                    df -h /
+                    sudo rm -rf /usr/local/lib/android /usr/share/dotnet /usr/local/.ghcup /opt/ghc /usr/share/swift /usr/local/graalvm /usr/lib/jvm /usr/local/share/vcpkg /usr/local/share/powershell || true
+                    df -h /
+                  displayName: Free hosted-agent disk space
+                - task: AzureCLI@2
+                  displayName: Deploy Teams apps via Helm
+                  inputs:
+                    azureSubscription: $(AZURE_SERVICE_CONNECTION)
+                    scriptType: bash
+                    scriptLocation: inlineScript
+                    inlineScript: |
+                      set -euo pipefail
+                      CLUSTER="${{ parameters.clusterTarget }}"
+                      TAG="${{ parameters.imageTag }}"
+                      NS="${{ parameters.namespace }}"
+                      if [ -z "${TAG}" ]; then
+                        TAG="$(echo "$(Build.SourceVersion)" | cut -c1-12)"
+                      fi
+
+                      if ! command -v kubelogin >/dev/null 2>&1; then
+                        curl -sL "https://github.com/Azure/kubelogin/releases/download/v0.0.30/kubelogin-linux-amd64.zip" -o /tmp/kubelogin.zip
+                        unzip -q /tmp/kubelogin.zip -d /tmp && sudo mv /tmp/bin/linux_amd64/kubelogin /usr/local/bin/
+                      fi
+                      az aks get-credentials -g "$(RESOURCE_GROUP)" -n "${CLUSTER}" --overwrite-existing
+                      kubelogin convert-kubeconfig -l azurecli
+
+                      helm dependency build $(CHART_PATH)
+
+                      helm upgrade --install korenet $(CHART_PATH) \
+                        --namespace "${NS}" \
+                        --create-namespace \
+                        --set global.imageTag="${TAG}" \
+                        --set korenet-msteams.image.tag="${TAG}" \
+                        --set teams-approval-integration.image.tag="${TAG}" \
+                        --reuse-values \
+                        --wait \
+                        --timeout 600s
+
+                      echo "Helm upgrade complete for Teams apps"
+
+  # ---------------------------------------------------------------
+  # Stage 4: Publish Teams agent manifests
+  # ---------------------------------------------------------------
+  - stage: PublishManifests
+    displayName: Publish Teams agent manifests
+    dependsOn: Deploy
+    condition: and(succeeded('Deploy'), eq('${{ parameters.publishManifests }}', 'true'))
+    jobs:
+      - job: PublishToM365
+        displayName: Publish agent manifests to M365 catalog
+        steps:
+          - checkout: self
+            fetchDepth: 1
+
+          - bash: |
+              df -h /
+              sudo rm -rf /usr/local/lib/android /usr/share/dotnet /usr/local/.ghcup /opt/ghc /usr/share/swift /usr/local/graalvm /usr/lib/jvm /usr/local/share/vcpkg /usr/local/share/powershell || true
+              df -h /
+            displayName: Free hosted-agent disk space
+          - task: AzureCLI@2
+            displayName: Publish Teams agent packages
+            inputs:
+              azureSubscription: $(AZURE_SERVICE_CONNECTION)
+              scriptType: bash
+              scriptLocation: inlineScript
+              inlineScript: |
+                set -euo pipefail
+                # _publish_msteams_tmp is an optional staging tree; nothing creates it
+                # in this pipeline, so fall back to the canonical production zips.
+                PACKAGE_DIR="_publish_msteams_tmp/TeamsAppPackages"
+                [ -d "${PACKAGE_DIR}" ] || PACKAGE_DIR="MSTeamsNotification.Module/TeamsAgentManifests/production_zips"
+
+                if [ ! -d "${PACKAGE_DIR}" ]; then
+                  echo "No TeamsAppPackages directory found, skipping publish"
+                  exit 0
+                fi
+
+                # Real publish: Graph appCatalogs/teamsApps (org catalog).
+                # Requires the service connection's identity to hold
+                # AppCatalogs.ReadWrite.All (application) on Microsoft Graph.
+                TOKEN="$(az account get-access-token --resource https://graph.microsoft.com --query accessToken -o tsv)"
+                if [ -z "${TOKEN}" ]; then
+                  echo "ERROR: could not acquire Graph token from $(AZURE_SERVICE_CONNECTION)" >&2
+                  exit 1
+                fi
+
+                PUBLISHED=0
+                FAILED=0
+                for ZIP in "${PACKAGE_DIR}"/*.zip; do
+                  BASENAME="$(basename "${ZIP}")"
+                  HTTP="$(curl -s -o "/tmp/publish-${BASENAME}.json" -w '%{http_code}' \
+                    -X POST "https://graph.microsoft.com/v1.0/appCatalogs/teamsApps?requiresReview=false" \
+                    -H "Authorization: Bearer ${TOKEN}" \
+                    -H "Content-Type: application/zip" \
+                    --data-binary "@${ZIP}")"
+                  if [ "${HTTP}" = "201" ] || [ "${HTTP}" = "200" ]; then
+                    APPID="$(python3 -c "import json,sys;print(json.load(open('/tmp/publish-${BASENAME}.json')).get('id','?'))" 2>/dev/null || echo '?')"
+                    echo "PUBLISHED ${BASENAME} -> appId ${APPID} (${HTTP})"
+                    PUBLISHED=$((PUBLISHED + 1))
+                  elif [ "${HTTP}" = "409" ]; then
+                    echo "ALREADY-PUBLISHED ${BASENAME} (409 conflict)"
+                    PUBLISHED=$((PUBLISHED + 1))
+                  else
+                    echo "FAILED ${BASENAME} -> HTTP ${HTTP}"
+                    head -c 400 "/tmp/publish-${BASENAME}.json" || true
+                    FAILED=$((FAILED + 1))
+                  fi
+                done
+
+                echo ""
+                echo "Publish summary: ${PUBLISHED} ok, ${FAILED} failed"
+                if [ "${FAILED}" -gt 0 ]; then
+                  echo "ERROR: ${FAILED} package(s) failed to publish" >&2
+                  exit 1
+                fi
+
+  # ---------------------------------------------------------------
+  # Stage 5: Health verification
+  # ---------------------------------------------------------------
+  - stage: VerifyHealth
+    displayName: Verify Teams app health
+    dependsOn: Deploy
+    condition: succeeded('Deploy')
+    jobs:
+      - job: HealthProbes
+        displayName: Probe Teams app health endpoints
+        steps:
+          - checkout: self
+            fetchDepth: 1
+
+          - bash: |
+              df -h /
+              sudo rm -rf /usr/local/lib/android /usr/share/dotnet /usr/local/.ghcup /opt/ghc /usr/share/swift /usr/local/graalvm /usr/lib/jvm /usr/local/share/vcpkg /usr/local/share/powershell || true
+              df -h /
+            displayName: Free hosted-agent disk space
+          - task: AzureCLI@2
+            displayName: Probe health endpoints
+            inputs:
+              azureSubscription: $(AZURE_SERVICE_CONNECTION)
+              scriptType: bash
+              scriptLocation: inlineScript
+              inlineScript: |
+                set -euo pipefail
+
+                PASSED=0
+                FAILED=0
+
+                check() { # name url expected_codes [method]
+                  local NAME="$1" URL="$2" EXPECTED="$3" METHOD="${4:-GET}"
+                  CODE="$(curl -s -o /dev/null -w '%{http_code}' \
+                    --connect-timeout 10 --max-time 30 \
+                    -X "${METHOD}" "https://${URL}" || echo "000")"
+                  if echo "${EXPECTED}" | grep -qw "${CODE}"; then
+                    echo "OK  ${NAME} -> ${CODE}"
+                    PASSED=$((PASSED + 1))
+                  else
+                    echo "FAIL ${NAME} -> ${CODE}"
+                    echo "##vso[task.logissue type=warning]${NAME} returned ${CODE}"
+                    FAILED=$((FAILED + 1))
+                  fi
+                }
+
+                # Bot callback ingress only proxies exact /api/messages; a POST
+                # returns 400 (bad request to Bot Framework adapter) when the
+                # handler is live, 502/503/404 when it is not.
+                check "bot-callback"       "msteams.korenet.cloud/api/messages"                          "400" POST
+                # Approval bridge ingress routes to teams-teams-integration;
+                # unauthenticated invoke must fail closed with 401/403.
+                check "approval-bridge"    "teams.korenet.cloud/api/teams/approval-bridge/invoke"       "401 403" POST
+                check "bot-ready"          "msteams.korenet.cloud/health/ready"                         "200"
+
+                echo ""
+                echo "Health check summary: ${PASSED} passed, ${FAILED} failed"
+                if [ "${FAILED}" -gt 0 ]; then
+                  echo "ERROR: health verification failed" >&2
+                  exit 1
+                fi

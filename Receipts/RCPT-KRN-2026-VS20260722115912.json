@@ -1,0 +1,78 @@
+{
+  "receiptId": "RCPT-KRN-2026-VS20260722115912",
+  "kind": "verification-suite",
+  "correlationId": "28600e71-4e8a-4d39-bef9-8627aa954a6a",
+  "startedUtc": "2026-07-22T09:58:42.6789051Z",
+  "finishedUtc": "2026-07-22T09:59:12.9207393Z",
+  "readOnly": true,
+  "ingressIP": "172.191.98.135",
+  "clusterReachable": true,
+  "query": "",
+  "counts": [
+    {
+      "PASS": 2
+    },
+    {
+      "UNKNOWN": 1
+    }
+  ],
+  "results": [
+    {
+      "priority": 1,
+      "domain": "KCM1",
+      "key": "kcm1-health",
+      "tool": "KCM1 Health",
+      "status": "PASS",
+      "evidence": {
+        "host": "kcm1.korenet.cloud",
+        "note": "KCM1 launch/financial platform",
+        "timeMs": 36.0,
+        "ingress": "default/korenet-kcm1",
+        "path": "/health",
+        "httpCode": 200
+      },
+      "correlationId": "28600e71-4e8a-4d39-bef9-8627aa954a6a",
+      "atUtc": "2026-07-22T09:58:45.5745798Z"
+    },
+    {
+      "priority": 5,
+      "domain": "Treasury",
+      "key": "treasury-migration",
+      "tool": "Treasury Migration Tracker",
+      "status": "UNKNOWN",
+      "evidence": {
+        "want": 0,
+        "ready": 0,
+        "deployment": "default/migration-runner",
+        "note": "scaled to 0 (idle/complete)"
+      },
+      "correlationId": "28600e71-4e8a-4d39-bef9-8627aa954a6a",
+      "atUtc": "2026-07-22T09:58:46.9200705Z"
+    },
+    {
+      "priority": 8,
+      "domain": "Agents",
+      "key": "agent-status-monitor",
+      "tool": "Agent Status Monitor",
+      "status": "PASS",
+      "evidence": {
+        "mcpPods": 157,
+        "fullyReady": 157,
+        "running": 157
+      },
+      "correlationId": "28600e71-4e8a-4d39-bef9-8627aa954a6a",
+      "atUtc": "2026-07-22T09:59:12.8994573Z"
+    }
+  ],
+  "missingTools": [],
+  "operatingRules": [
+    "discovery-before-request",
+    "use-existing-capability-first",
+    "evidence-before-representation",
+    "continue-from-existing-chain",
+    "preserve-continuity",
+    "avoid-duplication",
+    "no-new-runbooks",
+    "no-duplicate-orchestrators"
+  ]
+}
