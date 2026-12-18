@@ -1,0 +1,18 @@
+apiVersion: v2
+name: kore-jpm-liquidity-turbine
+description: Liquidity Management and ULL Broadcasting System
+type: application
+version: 7.7.7
+appVersion: "7.7.7"
+keywords:
+  - korenet
+  - jpm
+  - liquidity
+  - ull
+  - turbine
+maintainers:
+  - name: Kore Collective
+    email: sovereign@korenet.cloud
+home: https://korenet.cloud
+sources:
+  - https://github.com/Kore-Collective-Pty-Ltd/KoreNet

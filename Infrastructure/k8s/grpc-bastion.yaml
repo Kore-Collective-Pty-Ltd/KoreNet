@@ -1,0 +1,29 @@
+apiVersion: v1
+kind: Pod
+metadata:
+  name: grpc-bastion
+  namespace: korenet
+  labels:
+    app: grpc-bastion
+spec:
+  containers:
+  - name: bastion
+    image: node:20-alpine
+    command: 
+      - /bin/sh
+      - -c
+      - |
+        apk add --no-cache curl wget bash git && \
+        wget -O /usr/local/bin/grpcurl https://github.com/fullstorydev/grpcurl/releases/download/v1.8.9/grpcurl_1.8.9_linux_x86_64.tar.gz && \
+        tar -xzf /usr/local/bin/grpcurl -C /usr/local/bin && \
+        chmod +x /usr/local/bin/grpcurl && \
+        echo "Bastion ready with node, grpcurl, and shell tools" && \
+        sleep infinity
+    resources:
+      requests:
+        cpu: "100m"
+        memory: "256Mi"
+      limits:
+        cpu: "500m"
+        memory: "512Mi"
+  restartPolicy: Always

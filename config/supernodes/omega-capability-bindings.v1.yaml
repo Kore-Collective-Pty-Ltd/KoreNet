@@ -1,0 +1,159 @@
+# Omega capability bindings (OMEGA777 Workstream J — Omega Integration).
+#
+# Binds the canonical Omega catalogue (KoreNet.OmegaEngine) to the SuperNode
+# registry. Certification is computed by
+# Scripts/build_omega_capability_certification.py from the read-only snapshot
+# of the live OmegaOmega end-state evaluator — never asserted here.
+#
+# `applicability` / `categoryApplicability` declare which SuperNodes' Part XXI
+# Omega dimension depends on a capability. They are scope declarations, NOT
+# integration evidence. This file moves no money and grants no authority.
+schema: korenet.omega-capability-bindings/v1
+mode: FAIL_CLOSED
+catalogue: KoreNet.OmegaEngine/EndState/OmegaCapabilityCatalogue.cs
+evidenceSnapshot: config/supernodes/omega-endstate-evidence.v1.json
+
+host:
+  node: SN-CORE-OMEGA-ENDSTATE
+  endpoint: https://omega-portal.korenet.cloud
+  persistence: mssql:omega_endstate
+  contract:
+    catalogue: GET /omega/catalogue
+    probe: GET /omega/capabilities/{id}/probe
+    endState: GET /omega/endstate
+    evidence: GET /omega/evidence
+    lights: GET /omega/lights
+
+# Directive Part XII canonical names; each must resolve to a catalogue entry.
+directiveNames:
+  - OmegaTranscendental
+  - OmegaCelestial
+  - OmegaUltra
+  - OmegaPrime
+  - Omega777
+  - OmegaUnification
+  - OmegaConvergence
+  - OmegaGenesis
+  - OmegaContinuum
+  - OmegaNexus
+  - OmegaSingularity
+  - OmegaResonance
+  - OmegaOmniscience
+  - OmegaSymmetry
+  - OmegaEternity
+  - OmegaEquilibrium
+  - OmegaSynthesis
+  - OmegaAutogenesis
+  - OmegaFull
+  - OmegaFinal
+  - OmegaAutonomy
+  - OmegaIntelligence
+  - OmegaTrust
+  - OmegaSecurity
+  - OmegaGovernance
+  - OmegaLedger
+  - OmegaSettlement
+  - OmegaLiquidity
+  - OmegaOrchestration
+  - OmegaAssurance
+  - OmegaOmega
+  - OmegaInfinity
+  - OmegaSupreme
+  - OmegaCredit
+  - OmegaCollateral
+  - OmegaExposure
+  - OmegaFederation
+  - OmegaMemory
+  - OmegaCommand
+  - OmegaTopology
+  - OmegaEnterprise
+  - OmegaQuantum
+  - OmegaAI
+  - OmegaBlockchain
+  - OmegaFinancialEngineering
+  - OmegaGlobalCompliance
+  - OmegaAdvancedSecurity
+  - OmegaPredictiveAnalytics
+  - OmegaCrossChain
+  - OmegaSovereign
+  - OmegaEternal
+
+applicability:
+  OMEGA-04: [SN-CORE-OMEGAPRIME]
+  OMEGA-10: [SN-CORE-KOREMESH]
+  OMEGA-21: [SN-CORE-KOREMESH]
+  OMEGA-24: [SN-TREASURY-KOREVAULTS]
+  OMEGA-26: [SN-CORE-SENTINEL]
+  OMEGA-28: [SN-CORE-KOREID]
+  OMEGA-36: [SN-CHAIN-KORECHAIN]
+  OMEGA-44: [SN-SETTLE-PCF, SN-CHAIN-KORECHAIN]
+  OMEGA-48: [SN-AI-INSPECTOR-GADGET]
+  OMEGA-A04: [SN-CORE-OMNIVIEW]
+  OMEGA-A06: [SN-CORE-KOREORACLE]
+  OMEGASETTLEMENT: [SN-SETTLE-PCF]
+  OMEGALEDGER: [SN-TREASURY-KOREVAULTS]
+  OMEGAORCHESTRATION: [SN-AI-BENJII-PRIME, SN-AI-GENERAL-BENJII-EXTERNAL]
+  OMEGAINTELLIGENCE: [SN-AI-VECTORMESH]
+  OMEGA-A23: [SN-CORE-KOREID, SN-CORE-SENTINEL]
+  OMEGA-A27: [SN-CORE-KOREID, SN-CORE-SENTINEL, SN-AI-INSPECTOR-GADGET]
+  OMEGA-A28: [SN-CORE-KOREID, SN-CORE-SENTINEL]
+  OMEGA-A20: [SN-CORE-OMNIVIEW]
+  OMEGA-A29: [SN-CORE-KOREORACLE, SN-AI-VECTORMESH]
+  OMEGA-A25: [SN-CHAIN-KORECHAIN]
+  OMEGA-A30: [SN-CHAIN-KORECHAIN]
+  OMEGA-A26: [SN-TREASURY-KOREVAULTS, SN-SETTLE-PCF]
+  OMEGA-A22: [SN-CORE-OMEGAPRIME]
+  OMEGA-A31: [SN-CORE-OMEGAPRIME]
+  OMEGA-A21: [SN-CORE-KOREMESH]
+  OMEGA-A18: [SN-AI-BENJII-PRIME, SN-AI-GENERAL-BENJII-EXTERNAL, SN-AI-CHATGPT, SN-AI-COPILOT-TEAMS]
+  OMEGA-A19: [SN-AI-BENJII-PRIME, SN-AI-VECTORMESH]
+  OMEGA-A24: [SN-AI-BENJII-PRIME, SN-AI-VECTORMESH]
+
+categoryApplicability:
+  INSTITUTIONAL: [OMEGA-35, OMEGASETTLEMENT, OMEGALIQUIDITY]
+
+blockers:
+  - capability: ALL
+    owner: KoreNet platform engineering (AKS cluster admin) — owner approval required (RBAC)
+    requirement: >-
+      recovery_verified is unmet for every entry (probe result recovery:no-owner-chain,
+      container posture 401): the portal ServiceAccount cannot read its own
+      pod -> ReplicaSet -> Deployment chain. Needs a namespaced read-only Role
+      (get pods/replicasets/deployments) bound to that ServiceAccount, then a
+      recorded rollout/rollback recovery drill.
+  - capability: ALL
+    owner: Bryan Maiden / OMEGAFINAL Certification Authority (independent human verifier)
+    requirement: >-
+      Certified requires independently verified evidence and an MQSGA audit
+      reference per entry; the snapshot does not establish independent release certification. Needs
+      verifier attestation via the authenticated
+      /omega/evidence verification endpoint.
+  - capability: ALL
+    owner: KoreNet engineering / CI
+    requirement: >-
+      config/certification/omega-certification-evidence.v1.json records all 16
+      release checks (BUILD..AUDIT) as NOT_RUN; needs run artefacts for the
+      deployed portal image.
+  - capability: OMEGA-A18 through OMEGA-A34
+    owner: KoreNet platform engineering (deployment)
+    requirement: >-
+      The recorded live snapshot covers 77 entries, not all 94 repository requirements.
+      A governed rollout and exact release-specific evidence are required.
+  - capability: OMEGA-A31, OMEGA-A32, OMEGA-A33, OMEGA-A34
+    owner: KoreNet engineering and applicable independent institutional owners
+    requirement: >-
+      Supreme and the three new source-level assessment services require CI, deployment and independent
+      evidence before operational or certification claims. Institution-authored evidence,
+      durable integration and authority remain required where applicable.
+  - capability: OMEGASETTLEMENT, OMEGA-44, OMEGA-35, OMEGALIQUIDITY
+    owner: Each bank (see SUPERNODE-CERTIFICATION-MATRIX.md blockers)
+    requirement: >-
+      Internal probes cannot certify settlement, finality, bank onboarding or
+      liquidity for institutional nodes; bank-authored SETTLEMENT_FINALITY /
+      INSTITUTION_AGREEMENT evidence is required.
+  - capability: OMEGAORCHESTRATION
+    owner: Operator of the original external General Benjii (unidentified)
+    requirement: >-
+      SN-AI-GENERAL-BENJII-EXTERNAL stays NOT_VERIFIED; internal Benjii Prime
+      does not satisfy it. Needs tenant/project, agent ID, endpoint, OAuth
+      audience/scopes and memory grant from the external operator.

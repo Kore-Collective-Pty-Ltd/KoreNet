@@ -1,0 +1,297 @@
+# KorePayX API - Part 9: IoT Payments & Biometric Authentication
+
+paths:
+  # IoT Payments
+  /iot/devices:
+    get:
+      tags: [IoT Payments]
+      summary: Get IoT devices
+      description: Retrieve registered IoT devices for payments
+      operationId: getIoTDevices
+      parameters:
+        - name: device_type
+          in: query
+          schema:
+            type: string
+            enum: [sensor, vehicle, appliance, wearable, industrial]
+        - name: status
+          in: query
+          schema:
+            type: string
+            enum: [active, inactive, maintenance, offline]
+      responses:
+        '200':
+          description: IoT devices retrieved
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/IoTDevicesResponse'
+
+  /iot/micropayments:
+    post:
+      tags: [IoT Payments]
+      summary: Process micropayment
+      description: Process micropayment for IoT service
+      operationId: processIoTMicropayment
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/IoTMicropaymentRequest'
+      responses:
+        '201':
+          description: IoT micropayment processed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/IoTMicropaymentResponse'
+
+  /iot/billing:
+    get:
+      tags: [IoT Payments]
+      summary: Get IoT billing
+      description: Retrieve IoT device usage and billing information
+      operationId: getIoTBilling
+      parameters:
+        - name: device_id
+          in: query
+          schema:
+            type: string
+        - name: billing_period
+          in: query
+          schema:
+            type: string
+        - name: aggregation
+          in: query
+          schema:
+            type: string
+            enum: [daily, weekly, monthly, real_time]
+      responses:
+        '200':
+          description: IoT billing information retrieved
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/IoTBillingResponse'
+
+  # Biometric Authentication
+  /biometric/enroll:
+    post:
+      tags: [Biometric Auth]
+      summary: Enroll biometric
+      description: Enroll biometric data for payment authentication
+      operationId: enrollBiometric
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/BiometricEnrollmentRequest'
+      responses:
+        '201':
+          description: Biometric enrollment completed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BiometricEnrollmentResponse'
+
+  /biometric/authenticate:
+    post:
+      tags: [Biometric Auth]
+      summary: Authenticate with biometrics
+      description: Authenticate payment using biometric data
+      operationId: authenticateBiometric
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/BiometricAuthRequest'
+      responses:
+        '200':
+          description: Biometric authentication completed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BiometricAuthResponse'
+
+  /biometric/templates:
+    get:
+      tags: [Biometric Auth]
+      summary: Get biometric templates
+      description: Retrieve registered biometric templates
+      operationId: getBiometricTemplates
+      parameters:
+        - name: user_id
+          in: query
+          required: true
+          schema:
+            type: string
+        - name: biometric_type
+          in: query
+          schema:
+            type: string
+            enum: [fingerprint, face, voice, iris, palm]
+      responses:
+        '200':
+          description: Biometric templates retrieved
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BiometricTemplatesResponse'
+
+components:
+  schemas:
+    # IoT Payment Schemas
+    IoTDevicesResponse:
+      type: object
+      properties:
+        devices:
+          type: array
+          items:
+            $ref: '#/components/schemas/IoTDevice'
+
+    IoTDevice:
+      type: object
+      properties:
+        device_id:
+          type: string
+        device_type:
+          type: string
+        status:
+          type: string
+        last_payment:
+          type: string
+          format: date-time
+        balance:
+          type: number
+        usage_metrics:
+          type: object
+
+    IoTMicropaymentRequest:
+      type: object
+      required:
+        - device_id
+        - service_type
+        - usage_amount
+      properties:
+        device_id:
+          type: string
+        service_type:
+          type: string
+        usage_amount:
+          type: number
+        rate_per_unit:
+          type: number
+
+    IoTMicropaymentResponse:
+      type: object
+      properties:
+        payment_id:
+          type: string
+        amount:
+          type: number
+        status:
+          type: string
+        transaction_hash:
+          type: string
+
+    IoTBillingResponse:
+      type: object
+      properties:
+        device_id:
+          type: string
+        billing_period:
+          type: string
+        usage_summary:
+          type: object
+        total_charges:
+          type: number
+        payment_history:
+          type: array
+          items:
+            type: object
+
+    # Biometric Authentication Schemas
+    BiometricEnrollmentRequest:
+      type: object
+      required:
+        - user_id
+        - biometric_type
+        - biometric_data
+      properties:
+        user_id:
+          type: string
+        biometric_type:
+          type: string
+          enum: [fingerprint, face, voice, iris, palm]
+        biometric_data:
+          type: string
+        quality_score:
+          type: number
+
+    BiometricEnrollmentResponse:
+      type: object
+      properties:
+        enrollment_id:
+          type: string
+        template_id:
+          type: string
+        quality_score:
+          type: number
+        status:
+          type: string
+
+    BiometricAuthRequest:
+      type: object
+      required:
+        - user_id
+        - biometric_type
+        - biometric_data
+      properties:
+        user_id:
+          type: string
+        biometric_type:
+          type: string
+        biometric_data:
+          type: string
+        transaction_context:
+          type: object
+
+    BiometricAuthResponse:
+      type: object
+      properties:
+        authentication_result:
+          type: boolean
+        confidence_score:
+          type: number
+        liveness_check:
+          type: boolean
+        authentication_timestamp:
+          type: string
+          format: date-time
+
+    BiometricTemplatesResponse:
+      type: object
+      properties:
+        templates:
+          type: array
+          items:
+            $ref: '#/components/schemas/BiometricTemplate'
+
+    BiometricTemplate:
+      type: object
+      properties:
+        template_id:
+          type: string
+        biometric_type:
+          type: string
+        enrollment_date:
+          type: string
+          format: date
+        status:
+          type: string
+        last_used:
+          type: string
+          format: date-time

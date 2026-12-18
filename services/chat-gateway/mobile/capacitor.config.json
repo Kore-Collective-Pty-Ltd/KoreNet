@@ -1,0 +1,12 @@
+{
+  "appId": "cloud.korenet.chat",
+  "appName": "KoreNet Chat",
+  "webDir": "www",
+  "server": {
+    "url": "https://chat.korenet.cloud",
+    "cleartext": false,
+    "allowNavigation": ["chat.korenet.cloud"],
+    "androidScheme": "https"
+  },
+  "android": { "allowMixedContent": false }
+}

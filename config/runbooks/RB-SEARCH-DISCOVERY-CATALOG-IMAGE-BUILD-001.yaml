@@ -1,0 +1,31 @@
+runbookId: RB-SEARCH-DISCOVERY-CATALOG-IMAGE-BUILD-001
+version: "1.1.0"
+status: ACTIVE
+title: Search Discovery Catalog Image Build Only
+risk: HIGH
+confirmationPhrase: "CONFIRM RUNBOOK EXECUTION: RB-SEARCH-DISCOVERY-CATALOG-IMAGE-BUILD-001"
+
+contract:
+  movesMoney: false
+  setsCustomerVisible: false
+  deploymentPerformed: false
+  pnrPreflightRequired: true
+  approvalEnvelopeRequired: true
+  executionIntentRequired: true
+  dryRunByDefault: false
+  amendedBy: owner-directive-2026-11-22
+  executablePosture: live-production
+  exactCurrentMainRequired: true
+  immutableDigestReceiptRequired: true
+
+requiredParameters:
+  - sourceSha
+  - executionIntentObject
+
+optionalParameters:
+  - execute
+  - timeoutSeconds
+
+implementation:
+  executionPath: python-script
+  scriptPath: Scripts/rb_search_discovery_catalog_image_build_001.py

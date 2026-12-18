@@ -1,0 +1,77 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "KoreNet Omega 10 EKG — Service Bus (EventBus) message schemas",
+  "description": "Message body schemas for the Service Bus topics EKG produces to. Authoritative graph events go to `sentinel-events`; every caught error goes to `korenet-infrastructure-errors` (NO_SILENT_FAILURES).",
+  "topics": {
+    "sentinel-events": {
+      "description": "Authoritative EKG graph events.",
+      "subscriptions": ["korenet-ekg-consumer"],
+      "messageProperties": {
+        "contentType": "application/json",
+        "correlationId": "uuid",
+        "subject": "<eventType>",
+        "applicationProperties": {
+          "severity": "LOW|MEDIUM|HIGH|CRITICAL",
+          "source": "omega10-enterprise-knowledge-graph"
+        }
+      },
+      "bodySchema": {
+        "type": "object",
+        "required": ["korenet_event"],
+        "properties": {
+          "korenet_event": {
+            "type": "object",
+            "required": ["eventType", "correlationId", "severity", "source", "timestamp", "data"],
+            "properties": {
+              "eventType": {
+                "type": "string",
+                "enum": ["ekg.service.started", "ekg.graph.ingested", "ekg.entity.resolution", "ekg.bus.connected", "ekg.bus.unavailable"]
+              },
+              "correlationId": { "type": "string", "format": "uuid" },
+              "severity": { "type": "string", "enum": ["LOW", "MEDIUM", "HIGH", "CRITICAL"] },
+              "source": { "type": "string", "const": "omega10-enterprise-knowledge-graph" },
+              "timestamp": { "type": "string", "format": "date-time" },
+              "data": { "type": "object" }
+            }
+          }
+        }
+      }
+    },
+    "korenet-infrastructure-errors": {
+      "description": "Every caught EKG error is routed here (mandatory error routing).",
+      "bodySchema": {
+        "type": "object",
+        "required": ["correlationId", "severity", "topic", "source", "component", "timestamp", "error"],
+        "properties": {
+          "correlationId": { "type": "string", "format": "uuid" },
+          "causationId": { "type": ["string", "null"], "format": "uuid" },
+          "severity": { "type": "string", "enum": ["LOW", "MEDIUM", "HIGH", "CRITICAL"] },
+          "topic": { "type": "string", "const": "korenet-infrastructure-errors" },
+          "source": { "type": "string", "const": "omega10-enterprise-knowledge-graph" },
+          "component": { "type": "string" },
+          "timestamp": { "type": "string", "format": "date-time" },
+          "error": {
+            "type": "object",
+            "required": ["code", "message", "category"],
+            "properties": {
+              "code": {
+                "type": "string",
+                "examples": ["EKG_PG_INIT_FAILED", "EKG_GRAPH_LOAD_FAILED", "EKG_GRAPH_SAVE_FAILED", "EKG_INGEST_FAILED", "UPSTREAM_NOT_CONFIGURED", "UPSTREAM_HTTP_ERROR", "EKG_PROJECT_TOPOLOGY_FAILED", "EKG_PROJECT_SETTLEMENT_FAILED"]
+              },
+              "message": { "type": "string" },
+              "category": { "type": "string", "const": "infrastructure" }
+            }
+          },
+          "context": { "type": "object" }
+        }
+      }
+    }
+  },
+  "errorRoutingTable": {
+    "payment-*": "korenet-payment-errors",
+    "settlement-*": "korenet-settlement-errors",
+    "compliance-*": "korenet-compliance-errors",
+    "infra-*": "korenet-infrastructure-errors",
+    "vault-*": "korenet-vault-errors"
+  }
+}

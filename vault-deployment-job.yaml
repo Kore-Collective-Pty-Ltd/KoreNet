@@ -1,0 +1,147 @@
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: vault-deployment-job
+  namespace: default
+  labels:
+    app: vault-deployment
+    component: fabric-client
+spec:
+  ttlSecondsAfterFinished: 3600
+  backoffLimit: 3
+  template:
+    metadata:
+      labels:
+        app: vault-deployment
+        component: fabric-client
+    spec:
+      restartPolicy: Never
+      serviceAccountName: Korenet-deploy
+      containers:
+      - name: vault-deployer
+        image: korenetsacr.azurecr.io/korenet/fabric-data:4.5.2
+        imagePullPolicy: Always
+        command: ["/bin/sh", "-c"]
+        args:
+          - |
+            set -e
+            echo "=== KoreNet Vault Deployment via Fabric gRPC ==="
+            echo "Timestamp: $(date -u +%Y-%m-%dT%H:%M:%SZ)"
+            
+            if [ -f /config/vault-config.json ]; then
+              echo "Loading vault configuration from ConfigMap..."
+              VAULT_CONFIG=$(cat /config/vault-config.json)
+              echo "Vault Name: $(echo $VAULT_CONFIG | grep -o '"vaultName":"[^"]*' | cut -d'"' -f4)"
+            else
+              echo "ERROR: No vault configuration found in ConfigMap"
+              exit 1
+            fi
+            
+            FABRIC_HOST="${FABRIC_SERVICE_HOST:-fabric-data.default.svc.cluster.local}"
+            FABRIC_PORT="${FABRIC_SERVICE_PORT:-50051}"
+            
+            echo "Connecting to Fabric at ${FABRIC_HOST}:${FABRIC_PORT}..."
+            
+            grpcurl -plaintext \
+              -d @ \
+              ${FABRIC_HOST}:${FABRIC_PORT} \
+              fabric.VaultService/CreateVault <<EOF
+            $VAULT_CONFIG
+            EOF
+            
+            RESULT=$?
+            
+            if [ $RESULT -eq 0 ]; then
+              echo "✓ Vault deployed successfully via Fabric gRPC"
+              echo "Deployment completed at: $(date -u +%Y-%m-%dT%H:%M:%SZ)"
+              exit 0
+            else
+              echo "✗ Vault deployment failed with exit code: $RESULT"
+              exit $RESULT
+            fi
+        env:
+        - name: FABRIC_SERVICE_HOST
+          value: "fabric-data.default.svc.cluster.local"
+        - name: FABRIC_SERVICE_PORT
+          value: "50051"
+        - name: GRPC_ENABLE_FORK_SUPPORT
+          value: "1"
+        - name: PRODUCTION_MODE
+          value: "true"
+        volumeMounts:
+        - name: vault-config
+          mountPath: /config
+          readOnly: true
+        - name: tls-certs
+          mountPath: /etc/certs
+          readOnly: true
+        resources:
+          requests:
+            memory: "256Mi"
+            cpu: "100m"
+          limits:
+            memory: "512Mi"
+            cpu: "500m"
+      volumes:
+      - name: vault-config
+        configMap:
+          name: vault-deployment-config
+      - name: tls-certs
+        secret:
+          secretName: wildcardcloudcert-fullchain
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: vault-deployment-config
+  namespace: default
+  labels:
+    app: vault-deployment
+data:
+  vault-config.json: |
+    {
+      "vaultName": "NL22ABNA004405779",
+      "vaultId": "VLT-ABN-20251021175858",
+      "bankName": "ABN AMRO Bank N.V.",
+      "accountNumber": "NL22ABNA004405779",
+      "swiftCode": "ABNANL2A",
+      "accountHolder": "ACE Global",
+      "custodian": "Erwin Mulder",
+      "custodianEmail": "erwin@korenet.cloud",
+      "initialBalance": 400000000000.00,
+      "currency": "EUR",
+      "vaultType": "sovereign_perpetual_vault",
+      "features": [
+        "institutional",
+        "sovereign",
+        "escrowEnabled",
+        "stpEnabled",
+        "securityBasedLending",
+        "ledgerSync",
+        "perpetualVault",
+        "productionMode",
+        "realTimeSettlement",
+        "instantSettlement",
+        "masterVaultSync",
+        "autoApproval"
+      ],
+      "escrow": {
+        "enabled": true,
+        "escrowName": "Kingdom of the Netherlands Government and Royal Family",
+        "escrowAmount": 100000000000.00,
+        "escrowCurrency": "EUR",
+        "signatories": [
+          "BW Maiden Governor",
+          "Erwin Mulder Custodian",
+          "ACE Global Representative",
+          "Netherlands Government Official"
+        ],
+        "requiredSignatures": 3,
+        "escrowType": "multi_signature_escrow"
+      },
+      "status": "active",
+      "productionMode": true,
+      "deploymentMethod": "fabric_grpc",
+      "deployedBy": "kubernetes_job",
+      "deploymentTimestamp": "2025-10-21T21:00:00Z"
+    }

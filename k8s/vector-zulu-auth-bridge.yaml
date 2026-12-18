@@ -1,0 +1,42 @@
+# Routes auth.korenet.cloud (korenet namespace ingress) to the live OAuth
+# control plane in default/korenet-auth (controlcenter image).
+#
+# The akskoreneet auth deployment runs korenet-api on port 8000 and does not
+# expose /oauth2/token or JWKS. This bridge forwards public auth traffic to
+# the correct backend until the auth subchart image is aligned.
+#
+# Refresh pod IP after auth pod restarts:
+#   pwsh -File k8s/Sync-VectorZuluAuthBridge.ps1
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: korenet-auth-bridge
+  namespace: korenet
+  labels:
+    app.kubernetes.io/name: auth-bridge
+    korenet.io/component: oauth-bridge
+    korenet.cloud/tenant: vector-zulu
+spec:
+  ports:
+    - name: http
+      port: 80
+      protocol: TCP
+      targetPort: 8080
+---
+apiVersion: v1
+kind: Endpoints
+metadata:
+  name: korenet-auth-bridge
+  namespace: korenet
+  labels:
+    app.kubernetes.io/name: auth-bridge
+    korenet.io/component: oauth-bridge
+subsets:
+  - addresses:
+      # Populated by Sync-VectorZuluAuthBridge.ps1 from default/korenet-auth pod IP
+      - ip: 10.224.31.73
+    ports:
+      - name: http
+        port: 8080
+        protocol: TCP

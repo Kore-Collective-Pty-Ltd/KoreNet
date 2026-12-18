@@ -1,0 +1,97 @@
+# OMEGA777 nostro vault — Emirates Islamic (EI) pairing via Citibank USD corridor
+# Owner instruction 2026-09-28: pair a 500M USD vault with the EIB nostro in EI;
+# owner clarification: EIB's USD nostro is held at Citibank.
+#
+# Structure: USD vault -> our USD nostro at Citibank (NOSTRO-CITI-USD-001,
+# CITIUS33, FEDWIRE) -> beneficiary-side nostro at Emirates Islamic (MEBLAEAD).
+# Same-currency USD end to end — no FX leg required for the USD path.
+#
+# FAIL-CLOSED: the EI-side USD nostro NOSTRO-EIB-USD-001 (held at Citibank,
+# CITIUS33) is PENDING_ACCOUNT_DETAILS / PENDING_BANK_ISSUE in the registry,
+# so the EI leg stays UNVERIFIED_AT_BANK until Emirates Islamic issues
+# account details. The Citibank USD corridor (NOSTRO-CITI-USD-001) is ACTIVE.
+
+manifest:
+  schema: OMEGA777-NOSTRO-PAIRING/1.0
+  generated_at: "2026-09-28T00:00:00Z"
+  source_of_truth: config/nostro/nostro-accounts-global.yaml (NOSTRO-CITI-USD-001, NOSTRO-EIB-USD-001)
+  owner_directive: "pair a vault with 500m USD with EIB Nostro in EI — USD nostro is at Citibank"
+  wave: uae-eib-001
+
+vaults:
+  - vault_id: OMEGA777-NOSTRO-MEBLAEAD-USD
+    vault_name: Omega777 Nostro Vault — Emirates Islamic USD (via Citibank)
+    currency: USD
+    role: nostro_vault
+    vault_class: OMEGA777
+    state: REGISTERED
+    declared_balance_usd: 500000000      # owner-declared; not bank-confirmed
+    hydrated_balance_usd: null           # no bank statement captured yet
+    hydration_source: OWNER_DECLARED_500M_USD (pending EI account issue)
+
+    # USD settlement leg — our active Citibank nostro
+    settlement_nostro_ref: NOSTRO-CITI-USD-001
+    settlement_corridor: CITIUS33_CORRIDOR
+    settlement_swift_bic: CITIUS33
+    settlement_window: FEDWIRE
+    settlement_node: edge-citibank-ny-eastus
+
+    # Beneficiary-side nostro — Emirates Islamic USD nostro held at Citibank
+    beneficiary_bank: Emirates Islamic Bank PJSC
+    beneficiary_swift_bic: MEBLAEAD
+    beneficiary_nostro_ref: NOSTRO-EIB-USD-001   # USD slot at Citibank; account pending bank issue
+    beneficiary_country: AE
+    railsync_node: korenet.bank-rail.emiratesislamic.production.uaenorth
+
+    pairings:
+      - PAIR-OMG777-EIB-NOSTRO-001
+    evidence_state: UNVERIFIED_AT_BANK
+    posting_scope: OBSERVE_ONLY
+
+  - vault_id: OMEGA777-NOSTRO-MEBLAEAD-AED
+    vault_name: Omega777 Nostro Vault — Emirates Islamic AED
+    currency: AED
+    role: nostro_vault
+    vault_class: OMEGA777
+    state: REGISTERED
+    declared_balance_aed: 500000000      # owner-declared; not bank-confirmed
+    hydrated_balance_aed: null           # no bank statement captured yet
+    hydration_source: OWNER_DECLARED_500M_AED (pending EI account issue)
+
+    # AED settlement leg — EI-side UAEFTS window
+    settlement_nostro_ref: NOSTRO-EIB-AED-001
+    settlement_swift_bic: MEBLAEAD
+    settlement_window: UAEFTS
+    railsync_node: korenet.bank-rail.emiratesislamic.production.uaenorth
+
+    beneficiary_bank: Emirates Islamic Bank PJSC
+    beneficiary_swift_bic: MEBLAEAD
+    beneficiary_nostro_ref: NOSTRO-EIB-AED-001
+    beneficiary_country: AE
+
+    pairings:
+      - PAIR-OMG777-EIB-NOSTRO-002
+    evidence_state: UNVERIFIED_AT_BANK
+    posting_scope: OBSERVE_ONLY
+
+authorisers:
+  ceo: Bryan Maiden
+  cfo_primary: Zaheer Sheikh
+
+# KoreOracle wiring — canonical valuation & provenance feed for this pairing.
+# Every vault leg resolves prices/attestations through the koreoracle control
+# plane; a stale or unreachable feed fails closed, never values stale.
+oracle:
+  provider: koreoracle
+  role: valuation-and-provenance
+  endpointRef: MCP_KOREORACLE_URL
+  transports: [mcp, https, servicebus]
+  valuation:
+    source: koreoracle
+    cadenceSeconds: 60
+    stalenessThresholdSeconds: 300
+    failClosedOnStale: true
+  provenance:
+    emitTo: [servicebus, koreoracle]
+    correlationIdRequired: true
+    evidenceBackedOnly: true

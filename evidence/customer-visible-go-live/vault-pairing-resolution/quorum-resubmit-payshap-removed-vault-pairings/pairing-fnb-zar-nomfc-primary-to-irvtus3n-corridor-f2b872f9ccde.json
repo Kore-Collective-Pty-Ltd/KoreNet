@@ -1,0 +1,21 @@
+{
+  "canonical_sha256": "f2b872f9ccde8f0a227c2b8df98c335d5586ae4280a73bef74aac4e18e89247b",
+  "evidence": {
+    "api_detail": "{\"detail\":\"Not Found\"}",
+    "api_ok": false,
+    "checks": [
+      "from vault present: FNB_ZAR_NOMFC_PRIMARY",
+      "to vault present: IRVTUS3N_CORRIDOR"
+    ],
+    "direction": "HUB_TO_CORRIDOR",
+    "failures": [],
+    "from_vault_id": "FNB_ZAR_NOMFC_PRIMARY",
+    "local_ok": true,
+    "pairing_id": "PAIR-IRVTUS3N",
+    "source": "activated.primaryCorridors",
+    "status": "RESOLVED_LOCAL",
+    "timestamp_utc": "2026-06-19T17:15:38Z",
+    "to_vault_id": "IRVTUS3N_CORRIDOR"
+  },
+  "lick_signature_hex": "d5ae9064f4d74c4f5ea63947d29e0b0793442a6239b2c74a27e480c1c54fe94b"
+}

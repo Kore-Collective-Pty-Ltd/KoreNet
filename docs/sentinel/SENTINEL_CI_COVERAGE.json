@@ -1,0 +1,174 @@
+{
+  "schemaVersion": "1.0.0",
+  "method": "workflow-named csproj/sln entry points, expanded through ProjectReference transitive closure",
+  "totals": {
+    "sentinelProjects": 45,
+    "ciGated": 25,
+    "notGated": 20,
+    "workflowsScanned": 168,
+    "solutionsScanned": 10
+  },
+  "gated": {
+    "KoreNet.Sentinel.Contracts/KoreNet.Sentinel.Contracts.csproj": {
+      "kind": "transitive",
+      "pulledBy": "Sentinel.Escalation.Tests/Sentinel.Escalation.Tests.csproj"
+    },
+    "Sentinel.Core.Client/Sentinel.Core.Client.csproj": {
+      "kind": "transitive",
+      "pulledBy": "SentinelWebApp/SentinelWebApp.csproj"
+    },
+    "Sentinel.Core/Sentinel.Core.csproj": {
+      "kind": "entry",
+      "workflows": [
+        "sentinel-api-deploy.yml via Sentinel.Linux.sln",
+        "sentinel-module-tests.yml via Sentinel.Linux.sln"
+      ]
+    },
+    "Sentinel.DatabaseRotation.Tests/Sentinel.DatabaseRotation.Tests.csproj": {
+      "kind": "entry",
+      "workflows": [
+        "sentinel-module-tests.yml"
+      ]
+    },
+    "Sentinel.Escalation.Module/Sentinel.Escalation.Module.csproj": {
+      "kind": "transitive",
+      "pulledBy": "KoreNet.API/KoreNet.API.csproj"
+    },
+    "Sentinel.Escalation.Tests/Sentinel.Escalation.Tests.csproj": {
+      "kind": "entry",
+      "workflows": [
+        "sentinel-module-tests.yml"
+      ]
+    },
+    "Sentinel.FailClosed.Tests/Sentinel.FailClosed.Tests.csproj": {
+      "kind": "entry",
+      "workflows": [
+        "fail-closed-tests.yml"
+      ]
+    },
+    "Sentinel.ForceClear.Tests/Sentinel.ForceClear.Tests.csproj": {
+      "kind": "entry",
+      "workflows": [
+        "sentinel-forceclear-build-deploy.yml"
+      ]
+    },
+    "Sentinel.ForceClear/Sentinel.ForceClear.csproj": {
+      "kind": "transitive",
+      "pulledBy": "Sentinel.ForceClear.Tests/Sentinel.ForceClear.Tests.csproj"
+    },
+    "Sentinel.Inbound.Module/Sentinel.Inbound.Module.csproj": {
+      "kind": "entry",
+      "workflows": [
+        "sentinel-inbound-worker-deploy.yml"
+      ]
+    },
+    "Sentinel.Inbound.Worker/Sentinel.Inbound.Worker.csproj": {
+      "kind": "entry",
+      "workflows": [
+        "sentinel-inbound-worker-deploy.yml"
+      ]
+    },
+    "Sentinel.LedgerFinality.Tests/Sentinel.LedgerFinality.Tests.csproj": {
+      "kind": "entry",
+      "workflows": [
+        "sentinel-module-tests.yml"
+      ]
+    },
+    "Sentinel.LedgerFinality/Sentinel.LedgerFinality.csproj": {
+      "kind": "transitive",
+      "pulledBy": "KoreNet.API/KoreNet.API.csproj"
+    },
+    "Sentinel.Module.Tests/Sentinel.Module.Tests.csproj": {
+      "kind": "entry",
+      "workflows": [
+        "sentinel-module-tests.yml"
+      ]
+    },
+    "Sentinel.Module/Sentinel.Module.csproj": {
+      "kind": "transitive",
+      "pulledBy": "Sentinel.Module.Tests/Sentinel.Module.Tests.csproj"
+    },
+    "Sentinel/Core/Sentinel.Core.csproj": {
+      "kind": "transitive",
+      "pulledBy": "Sentinel.FailClosed.Tests/Sentinel.FailClosed.Tests.csproj"
+    },
+    "SentinelCLI/SentinelCLI.csproj": {
+      "kind": "entry",
+      "workflows": [
+        "build-new-structure.yml via KoreNet.Solution.sln",
+        "dotnet-build.yml via KoreNet.Solution.sln",
+        "fail-closed-tests.yml via KoreNet.Solution.sln"
+      ]
+    },
+    "SentinelMobileApp/SentinelMobileApp.csproj": {
+      "kind": "entry",
+      "workflows": [
+        "sentinel-mobile-build.yml"
+      ]
+    },
+    "SentinelWebApi/SentinelWebApi.csproj": {
+      "kind": "entry",
+      "workflows": [
+        "sentinel-api-deploy.yml",
+        "sentinel-api-deploy.yml via Sentinel.Linux.sln",
+        "sentinel-module-tests.yml via Sentinel.Linux.sln"
+      ]
+    },
+    "SentinelWebApp/SentinelWebApp.csproj": {
+      "kind": "entry",
+      "workflows": [
+        "sentinel-web-deploy.yml"
+      ]
+    },
+    "services/omniview/src/OmniView.Krpt/OmniView.Krpt.csproj": {
+      "kind": "entry",
+      "workflows": [
+        "omniview-api-ci.yml via OmniViewKoreNet.sln"
+      ]
+    },
+    "services/sentinel-krpt-api/src/Sentinel.Krpt.Api/Sentinel.Krpt.Api.csproj": {
+      "kind": "entry",
+      "workflows": [
+        "sentinel-krpt-api-ci.yml via Sentinel.Krpt.Api.sln"
+      ]
+    },
+    "services/sentinel-krpt-api/tests/Sentinel.Krpt.Api.Tests/Sentinel.Krpt.Api.Tests.csproj": {
+      "kind": "entry",
+      "workflows": [
+        "sentinel-module-tests.yml"
+      ]
+    },
+    "services/sentinel-omniview/src/Sentinel.OmniView.Console/Sentinel.OmniView.Console.csproj": {
+      "kind": "entry",
+      "workflows": [
+        "sentinel-omniview-console-ci.yml via Sentinel.OmniView.Console.sln"
+      ]
+    },
+    "src/KoreNet.Sentinel/KoreNet.Sentinel.csproj": {
+      "kind": "transitive",
+      "pulledBy": "KoreNet.API/KoreNet.API.csproj"
+    }
+  },
+  "notGated": [
+    "KoreEcoSystem/repos/Sentinel/src/Sentinel.Api/Sentinel.Api.csproj",
+    "KoreEcoSystem/repos/Sentinel/src/Sentinel.Core/Sentinel.Core.csproj",
+    "KoreEcoSystem/repos/Sentinel/src/Sentinel.Infrastructure/Sentinel.Infrastructure.csproj",
+    "KoreEcoSystem/repos/Sentinel/src/Sentinel.Service/Sentinel.Service.csproj",
+    "KoreEcoSystem/repos/Sentinel/tests/Sentinel.IntegrationTests/Sentinel.IntegrationTests.csproj",
+    "KoreEcoSystem/repos/Sentinel/tests/Sentinel.UnitTests/Sentinel.UnitTests.csproj",
+    "OmniView/OmniView.KrptListener/OmniView.KrptListener.csproj",
+    "Sentinel.ForceClear.Engine/Sentinel.ForceClear.Engine.csproj",
+    "Sentinel.ForceClear.Service/Sentinel.ForceClear.Service.csproj",
+    "Sentinel.ForceClear.Smoke/Sentinel.ForceClear.Smoke.csproj",
+    "Sentinel.Persona.Module/Sentinel.Persona.Module.csproj",
+    "Sentinel/API/SentinelWebApi.csproj",
+    "Sentinel/Desktop/SentinelDesktop.csproj",
+    "Sentinel/KoreNet.Sentinel.Worker/KoreNet.Sentinel.Worker.csproj",
+    "Sentinel/Web/SentinelWebApp.csproj",
+    "SentinelDesktop/SentinelDesktop.csproj",
+    "SentinelLiveMonitor.Module/SentinelLiveMonitor.Module.csproj",
+    "src/KoreNet.SentinelEnforce/KoreNet.SentinelEnforce.csproj",
+    "src/modules/KoreNet.Sentinel.SA/KoreNet.Sentinel.SA.Core/KoreNet.Sentinel.SA.Core.csproj",
+    "src/modules/KoreNet.Sentinel.SA/KoreNet.Sentinel.SA.Host/KoreNet.Sentinel.SA.Host.csproj"
+  ]
+}

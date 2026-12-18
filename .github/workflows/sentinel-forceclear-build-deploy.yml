@@ -1,0 +1,134 @@
+name: Sentinel ForceClear Build Only
+run-name: Sentinel ForceClear build ${{ github.sha }}
+
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'Sentinel.ForceClear/**'
+      - 'Sentinel.ForceClear.Engine/**'
+      - 'Sentinel.ForceClear.Service/**'
+      - 'Sentinel.ForceClear.Tests/**'
+      - '.github/workflows/sentinel-forceclear-build-deploy.yml'
+  push:
+    branches: [main]
+    paths:
+      - 'Sentinel.ForceClear/**'
+      - 'Sentinel.ForceClear.Engine/**'
+      - 'Sentinel.ForceClear.Service/**'
+      - 'Sentinel.ForceClear.Tests/**'
+      - '.github/workflows/sentinel-forceclear-build-deploy.yml'
+  workflow_dispatch:
+    inputs:
+      sourceSha:
+        description: Exact current main commit to build
+        required: true
+        type: string
+      correlationId:
+        description: UUID for the immutable build receipt
+        required: true
+        type: string
+
+permissions:
+  contents: read
+  id-token: write
+
+env:
+  ACR_NAME: korenetsacr
+  REGISTRY: korenetsacr.azurecr.io
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: |
+            /*
+            !/global_sovereign_binder_output/
+          sparse-checkout-cone-mode: false
+          fetch-depth: 0
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+      - name: Test ForceClear
+        shell: bash
+        run: dotnet test Sentinel.ForceClear.Tests/Sentinel.ForceClear.Tests.csproj -c Release --verbosity normal
+
+  build-only:
+    if: github.event_name == 'workflow_dispatch'
+    needs: test
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: |
+            /*
+            !/global_sovereign_binder_output/
+          sparse-checkout-cone-mode: false
+          fetch-depth: 0
+      - name: Validate immutable request
+        shell: bash
+        env:
+          SOURCE_SHA: ${{ inputs.sourceSha }}
+          CORRELATION_ID: ${{ inputs.correlationId }}
+        run: |
+          set -euo pipefail
+          [[ "${SOURCE_SHA}" =~ ^[a-f0-9]{40}$ ]]
+          [[ "${CORRELATION_ID}" =~ ^[a-f0-9]{8}-[a-f0-9]{4}-[1-5][a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$ ]]
+          git fetch origin main
+          test "${SOURCE_SHA}" = "$(git rev-parse origin/main)"
+          git checkout --detach "${SOURCE_SHA}"
+          echo "SOURCE_SHA=${SOURCE_SHA}" >> "${GITHUB_ENV}"
+          echo "CORRELATION_ID=${CORRELATION_ID}" >> "${GITHUB_ENV}"
+      - name: Azure login (OIDC)
+        uses: azure/login@v2
+        env:
+          AZURE_CONFIG_DIR: ${{ runner.temp }}/azcli-${{ github.run_id }}
+        with:
+          client-id: ${{ secrets.AZURE_CLIENT_ID }}
+          tenant-id: ${{ secrets.AZURE_TENANT_ID }}
+          subscription-id: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
+      - name: Build immutable images in ACR
+        shell: bash
+        env:
+          AZURE_CONFIG_DIR: ${{ runner.temp }}/azcli-${{ github.run_id }}
+        run: |
+          set -euo pipefail
+          az acr build -r "${ACR_NAME}" -t "korenet/sentinel-forceclear-service:${SOURCE_SHA}" -f Sentinel.ForceClear.Service/Dockerfile .
+          az acr build -r "${ACR_NAME}" -t "korenet/sentinel-forceclear-engine:${SOURCE_SHA}" -f Sentinel.ForceClear.Engine/Dockerfile .
+      - name: Emit immutable build receipt
+        shell: bash
+        env:
+          AZURE_CONFIG_DIR: ${{ runner.temp }}/azcli-${{ github.run_id }}
+        run: |
+          set -euo pipefail
+          SERVICE_DIGEST="$(az acr repository show -n "${ACR_NAME}" --image "korenet/sentinel-forceclear-service:${SOURCE_SHA}" --query digest -o tsv)"
+          ENGINE_DIGEST="$(az acr repository show -n "${ACR_NAME}" --image "korenet/sentinel-forceclear-engine:${SOURCE_SHA}" --query digest -o tsv)"
+          [[ "${SERVICE_DIGEST}" =~ ^sha256:[a-f0-9]{64}$ ]]
+          [[ "${ENGINE_DIGEST}" =~ ^sha256:[a-f0-9]{64}$ ]]
+          RECEIPT="${RUNNER_TEMP}/sentinel-forceclear-build-receipt.json"
+          export SERVICE_DIGEST ENGINE_DIGEST RECEIPT
+          python - <<'PY'
+          import json, os
+          from datetime import datetime, timezone
+          from pathlib import Path
+          receipt = {
+              "eventType": "sentinel.forceclear.images.built",
+              "timestampUtc": datetime.now(timezone.utc).isoformat(),
+              "sourceSha": os.environ["SOURCE_SHA"],
+              "correlationId": os.environ["CORRELATION_ID"],
+              "deploymentPerformed": False,
+              "images": {
+                  "service": f"{os.environ['REGISTRY']}/korenet/sentinel-forceclear-service@{os.environ['SERVICE_DIGEST']}",
+                  "engine": f"{os.environ['REGISTRY']}/korenet/sentinel-forceclear-engine@{os.environ['ENGINE_DIGEST']}",
+              },
+          }
+          Path(os.environ["RECEIPT"]).write_text(json.dumps(receipt, indent=2) + "\n")
+          PY
+          echo "RECEIPT=${RECEIPT}" >> "${GITHUB_ENV}"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: sentinel-forceclear-build-receipt-${{ inputs.correlationId }}
+          path: ${{ env.RECEIPT }}
+          retention-days: 90

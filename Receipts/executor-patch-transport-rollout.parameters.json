@@ -1,0 +1,22 @@
+{
+  "namespace": "korenet-copilot",
+  "deployment": "mcp-runbook-executor",
+  "container": "mcp-runbook-executor",
+  "image": "korenetsacr.azurecr.io/mcp/runbook-executor@sha256:18ab03de2c061e3fd224e946848e65291f0a9eaf298b3fa2138a2cc332bbf771",
+  "dryRun": false,
+  "executionIntentObject": {
+    "operation": "executor-image-rollout-only",
+    "repair": "temporary-private-patch-file-transport",
+    "observedPreviousImage": "korenetsacr.azurecr.io/mcp/runbook-executor@sha256:566d0d176db6d542df8f18c21d307cc31e8ee12e614e69f05fc6a095394642ee",
+    "observedDeploymentUid": "c2705960-18cc-400a-bf96-2c920b5c08dc",
+    "observedResourceVersion": "1232226343",
+    "exportCorrelationId": "5689cf56-dbcf-4fcc-9ed7-1a7b3c8ee96f",
+    "bundleSha256": "7fab4e43cf728607927cf37cd9e4478b52146473fa12536331872ef2169918fe",
+    "recoveryItemId": "01FPYREH2UNKXFIXAMBND3FKMVCXQQFCP5",
+    "sourceStatus": "one-module-overlay-changes-not-committed",
+    "thoriumActivationRequested": false,
+    "financialExecution": false,
+    "ledgerMigrationRequested": false,
+    "authorityChangeRequested": false
+  }
+}

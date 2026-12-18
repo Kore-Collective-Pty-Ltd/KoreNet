@@ -1,0 +1,62 @@
+{
+  "description": "KoreNet Omega 20 — CARB Azure Service Bus (EventBus) message schemas. Event topic: sentinel-events. Error topic: korenet-infrastructure-errors. Every message carries correlationId + severity + source.",
+  "topics": {
+    "sentinel-events": {
+      "direction": "publish",
+      "subscription": "korenet-carb-consumer",
+      "messages": [
+        {
+          "subject": "carb.report",
+          "contentType": "application/json",
+          "applicationProperties": { "severity": "LOW", "source": "omega20-carbon-intelligence" },
+          "body": {
+            "korenet_event": {
+              "eventType": "carb.report",
+              "correlationId": "uuid",
+              "severity": "LOW",
+              "source": "omega20-carbon-intelligence",
+              "timestamp": "ISO8601",
+              "data": {
+                "workloadCount": "integer",
+                "totalKgCo2e": "decimal-string",
+                "potentialSavingKgCo2e": "decimal-string",
+                "proposalCount": "integer"
+              }
+            }
+          }
+        }
+      ]
+    },
+    "korenet-infrastructure-errors": {
+      "direction": "publish",
+      "description": "All caught errors route here (NO_SILENT_FAILURES).",
+      "messages": [
+        {
+          "subject": "<ERROR_CODE>",
+          "contentType": "application/json",
+          "applicationProperties": { "severity": "HIGH", "source": "omega20-carbon-intelligence", "errorCode": "string" },
+          "body": {
+            "correlationId": "uuid",
+            "causationId": "uuid|null",
+            "severity": "LOW|MEDIUM|HIGH|CRITICAL",
+            "topic": "korenet-infrastructure-errors",
+            "source": "omega20-carbon-intelligence",
+            "component": "omega20-carbon-intelligence",
+            "timestamp": "ISO8601",
+            "error": { "code": "string", "message": "string", "category": "infrastructure" },
+            "context": {}
+          }
+        }
+      ]
+    }
+  },
+  "errorCodes": [
+    "LICK_KEY_NOT_PROVISIONED",
+    "JWT_MISSING",
+    "JWT_INVALID",
+    "JWT_KEY_NOT_PROVISIONED",
+    "UPSTREAM_NOT_CONFIGURED",
+    "UPSTREAM_HTTP_ERROR",
+    "UPSTREAM_UNREACHABLE"
+  ]
+}

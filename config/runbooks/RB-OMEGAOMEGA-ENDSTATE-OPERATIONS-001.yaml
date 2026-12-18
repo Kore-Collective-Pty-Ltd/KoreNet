@@ -1,0 +1,94 @@
+runbookId: RB-OMEGAOMEGA-ENDSTATE-OPERATIONS-001
+version: "1.1.0"
+status: ACTIVE
+title: OMEGAOMEGA End-State Platform Operations
+risk: MEDIUM
+confirmationPhrase: "CONFIRM RUNBOOK EXECUTION: RB-OMEGAOMEGA-ENDSTATE-OPERATIONS-001"
+
+contract:
+  movesMoney: false
+  setsCustomerVisible: true
+  idempotent: true
+  pnrPreflightRequired: true
+  approvalEnvelopeRequired: true
+  executionIntentRequired: true
+  dryRunByDefault: false
+  amendedBy: owner-directive-2026-11-22
+  executablePosture: live-production
+  immutableImagesRequired: true
+  rollbackOnFailure: true
+
+scope: |
+  Operates the OMEGAOMEGA end-state management surface:
+  canonical capability registry (76 entries), evidence feeds
+  (probe / repo-scan / endpoint-health), verification workflow,
+  MQSGA sealed audits, remediation queue + history, lights-on
+  readout. All state derives from evaluated evidence — nothing
+  is asserted without provenance.
+
+targets:
+  - OmegaOmega.KoreNet.PortalModule (portal, helm omegaomega-korenet-portal)
+  - Infrastructure/helm/korenet-umbrella/charts/onekore ingress (commandos.korenet.cloud)
+  - MSSQL schemas omega_endstate + omega_mqsga
+
+persistence:
+  modeSelection: |
+    Omega:SqlConnectionString set -> SqlConnection (SAS fallback)
+    else Omega:SqlServer + Omega:SqlDatabase -> Workload Identity AccessTokenCallback
+    else memory-session (disclosed on every surface via persistenceMode)
+  migrations:
+    - migrations-sql/omega-endstate-store.sql   # evidence (append-only) + remediation_actions
+    - migrations-sql/omega-mqsga-audit-store.sql # sealed audit register (insert-only)
+
+identity:
+  production: Entra:TenantId + Entra:Audience -> JWT bearer, RequireAuthorization on all writes
+  development: X-Operator-Id / X-Operator-Permissions headers -> OperatorContext
+  failClosed: writes with no resolvable identity return 401; body-supplied identity never trusted
+
+endpoints:
+  reads:
+    - GET  /omega/catalogue
+    - GET  /omega/endstate
+    - GET  /omega/endstate/meta
+    - GET  /omega/lights
+    - GET  /omega/evidence
+    - GET  /omega/remediation
+    - GET  /omega/remediation/history/{catalogueId}
+    - GET  /omega/mqsga/audits
+    - GET  /omega/mqsga/audit/{id}
+    - GET  /omega/mqsga/audit/{id}/verify
+    - GET  /omega/mqsga/subject/{subjectId}
+  writes:
+    - POST /omega/endstate/evidence   # asserted evidence; mqsga flag requires stored satisfying audit for same subject
+    - POST /omega/endstate/verify     # independent verifier transition; submitter cannot self-verify
+    - POST /omega/endstate/refresh    # re-run capability probes into store
+    - POST /omega/remediation/action  # append remediation attempt (succeeded|failed|in_progress|rolled_back)
+    - POST /omega/mqsga/audit         # run 16-gate audit; engine enforces auditor independence + seal
+
+stateRules:
+  assertedCap: asserted evidence cannot exceed Verified
+  rejected: Rejected records contribute no credit and fall out of the merge (feed fills the gap)
+  certified: requires Verified evidence + mqsgaRequirementsSatisfied + mqsgaAuditId of a sealed,
+             ControlsVerified, complete audit for the same catalogue entry
+  blocked: external blockers cap at ExternalDependencyBlocked while InternalAttainment reports truth
+  convergence: true only when every catalogue entry is Certified — never claimed otherwise
+
+remediationRules:
+  repeatedFailures: 2+ failed actions -> first suggested action is root-cause investigation, never retry
+
+requiredParameters:
+  - omegaSqlServer        # or omegaSqlCs
+  - omegaSqlDatabase
+  - entraTenantId
+  - entraAudience
+  - omegaRepoRoot
+  - executionIntentObject
+
+verificationSteps:
+  - apply both migrations to the Omega database
+  - set Omega:* + Entra:* values (secrets via Key Vault references, never inline)
+  - helm upgrade omegaomega-korenet-portal; confirm ingress omega-portal.korenet.cloud
+  - helm upgrade onekore; confirm ingress commandos.korenet.cloud
+  - GET /omega/endstate/meta -> persistenceMode must read mssql:omega_endstate
+  - GET /omega/lights -> every count derives from evaluated evidence
+  - run probes (POST /omega/endstate/refresh with operator identity) and review remediation queue

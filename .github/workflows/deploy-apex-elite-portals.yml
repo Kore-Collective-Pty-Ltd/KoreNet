@@ -1,0 +1,194 @@
+name: Deploy Apex Elite Portals to AKS
+
+on:
+  workflow_dispatch:
+    inputs:
+      image_tag:
+        description: 'Container image tag to deploy'
+        required: false
+        default: 'deploy-apex-elite-v7.7.7'
+      cluster_target:
+        description: 'Target AKS cluster'
+        required: false
+        default: 'akskoreneet'
+        type: choice
+        options:
+          - akskoreneet
+          - akskoreneet-australiaeast
+          - akskoreneet-southafricanorth
+      namespace:
+        description: 'Kubernetes namespace (must match the namespace declared in services/<portal>/k8s.yaml)'
+        required: false
+        default: 'default'
+      portal_filter:
+        description: 'Portal to deploy (all = every portal)'
+        required: false
+        default: 'all'
+        type: choice
+        options:
+          - all
+          - crm-portal
+          - ncd-portal
+          - admin-portal
+          - superadmin-dashboard
+          - koreacademy
+          - business-suite-portal
+          - one-dashboard
+          - banking-portal
+          - sentinel-dashboard
+          - governance-dashboard
+          - compliance-dashboard
+          - treasury-dashboard
+          - settlements-dashboard
+          - vault-dashboard
+          - exchange-dashboard
+          - dex-dashboard
+          - elite-bank
+          - morrisonbank
+
+permissions:
+  contents: read
+  id-token: write
+
+env:
+  REGISTRY: korenetsacr.azurecr.io
+  RESOURCE_GROUP: korenetprod
+
+jobs:
+  deploy:
+    name: Deploy Apex Elite Portal — ${{ inputs.portal_filter }}
+    runs-on: ubuntu-latest
+    environment: production
+    strategy:
+      fail-fast: false
+      matrix:
+        portal:
+          - crm-portal
+          - ncd-portal
+          - admin-portal
+          - superadmin-dashboard
+          - koreacademy
+          - business-suite-portal
+          - one-dashboard
+          - banking-portal
+          - sentinel-dashboard
+          - governance-dashboard
+          - compliance-dashboard
+          - treasury-dashboard
+          - settlements-dashboard
+          - vault-dashboard
+          - exchange-dashboard
+          - dex-dashboard
+          - elite-bank
+          - morrisonbank
+
+    steps:
+      - name: Skip if filtered
+        if: inputs.portal_filter != 'all' && inputs.portal_filter != matrix.portal
+        run: echo "Skipping ${{ matrix.portal }} (filter=${{ inputs.portal_filter }})"
+
+      - name: Checkout
+        if: inputs.portal_filter == 'all' || inputs.portal_filter == matrix.portal
+        uses: actions/checkout@v4
+        with:
+          sparse-checkout: |
+            /*
+            !/global_sovereign_binder_output/
+          sparse-checkout-cone-mode: false
+          fetch-depth: 1
+
+      - name: Azure Login (OIDC)
+        if: inputs.portal_filter == 'all' || inputs.portal_filter == matrix.portal
+        uses: azure/login@v2
+        with:
+          client-id: ${{ secrets.AZURE_CLIENT_ID }}
+          tenant-id: ${{ secrets.AZURE_TENANT_ID }}
+          subscription-id: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
+
+      - name: Set AKS Context
+        if: inputs.portal_filter == 'all' || inputs.portal_filter == matrix.portal
+        uses: azure/aks-set-context@v4
+        with:
+          resource-group: ${{ env.RESOURCE_GROUP }}
+          cluster-name: ${{ inputs.cluster_target }}
+          use-kubelogin: true
+
+      - name: Deploy via kubectl apply
+        if: inputs.portal_filter == 'all' || inputs.portal_filter == matrix.portal
+        run: |
+          MANIFEST="services/${{ matrix.portal }}/k8s.yaml"
+          if [ -f "$MANIFEST" ]; then
+            echo "Deploying ${{ matrix.portal }} from $MANIFEST"
+            kubectl apply -f "$MANIFEST" -n ${{ inputs.namespace }}
+          else
+            echo "::error::Missing $MANIFEST"
+            exit 1
+          fi
+
+      - name: Verify Workload Rollout
+        if: inputs.portal_filter == 'all' || inputs.portal_filter == matrix.portal
+        run: |
+          MANIFEST="services/${{ matrix.portal }}/k8s.yaml"
+          WORKLOADS=$(kubectl get -f "$MANIFEST" -n ${{ inputs.namespace }} -o name \
+            | grep -E '^(deployment|statefulset)\.apps/${{ matrix.portal }}$' || true)
+          if [ "$(printf '%s\n' "$WORKLOADS" | grep -c .)" -ne 1 ]; then
+            echo "::error::Expected one Deployment or StatefulSet named ${{ matrix.portal }} in $MANIFEST, found: ${WORKLOADS:-none}"
+            exit 1
+          fi
+          echo "WORKLOAD=$WORKLOADS" >> "$GITHUB_ENV"
+          kubectl rollout status "$WORKLOADS" \
+            --namespace ${{ inputs.namespace }} \
+            --timeout=180s
+
+      - name: Readiness Endpoint Check
+        if: inputs.portal_filter == 'all' || inputs.portal_filter == matrix.portal
+        run: |
+          PROBE='{.spec.template.spec.containers[?(@.name=="${{ matrix.portal }}")].readinessProbe.httpGet'
+          PROBE_PATH=$(kubectl get "$WORKLOAD" -n ${{ inputs.namespace }} -o jsonpath="$PROBE.path}")
+          PROBE_PORT=$(kubectl get "$WORKLOAD" -n ${{ inputs.namespace }} -o jsonpath="$PROBE.port}")
+          if [ -z "$PROBE_PATH" ] || [ -z "$PROBE_PORT" ]; then
+            echo "::error::$WORKLOAD has no httpGet readinessProbe on container ${{ matrix.portal }}"
+            exit 1
+          fi
+          kubectl port-forward "$WORKLOAD" -n ${{ inputs.namespace }} "18080:$PROBE_PORT" >/tmp/port-forward.log 2>&1 &
+          PF_PID=$!
+          trap 'kill "$PF_PID" 2>/dev/null || true' EXIT
+          for attempt in $(seq 1 15); do
+            if curl -sf --max-time 5 "http://127.0.0.1:18080$PROBE_PATH" >/dev/null; then
+              echo "$WORKLOAD ready at $PROBE_PATH (attempt $attempt)"
+              exit 0
+            fi
+            sleep 2
+          done
+          cat /tmp/port-forward.log
+          echo "::error::$WORKLOAD readiness endpoint $PROBE_PATH did not return success"
+          exit 1
+
+      - name: Post Deployment Event to Teams
+        if: success() && (inputs.portal_filter == 'all' || inputs.portal_filter == matrix.portal)
+        env:
+          TEAMS_WEBHOOK_URL: ${{ secrets.TEAMS_OPS_WEBHOOK_URL }}
+        run: |
+          if [ -n "$TEAMS_WEBHOOK_URL" ]; then
+            curl -sf -X POST "$TEAMS_WEBHOOK_URL" \
+              -H "Content-Type: application/json" \
+              -d '{
+                "type": "message",
+                "attachments": [{
+                  "contentType": "application/vnd.microsoft.card.adaptive",
+                  "content": {
+                    "type": "AdaptiveCard",
+                    "version": "1.4",
+                    "body": [
+                      {"type": "TextBlock", "text": "Apex Elite Portal Deployed", "weight": "bolder", "size": "medium"},
+                      {"type": "TextBlock", "text": "Portal: ${{ matrix.portal }}"},
+                      {"type": "TextBlock", "text": "Cluster: ${{ inputs.cluster_target }}"},
+                      {"type": "TextBlock", "text": "Tag: ${{ inputs.image_tag }}"},
+                      {"type": "TextBlock", "text": "Grade: APEX_ELITE_MASTER_CONTROL_PLANE"},
+                      {"type": "TextBlock", "text": "Channels: Teams Graph 2-Way, SignalR, EventBus, Event Grid, Event Hub, Fabric"},
+                      {"type": "TextBlock", "text": "Control Planes: Bank Rails, Trading, Crypto, KCM1, Fleet, Ecosystem, Toggles"}
+                    ]
+                  }
+                }]
+              }' || echo "Teams notification skipped"
+          fi

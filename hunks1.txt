@@ -1,0 +1,2041 @@
+============================== KoreCardOrchestrator.Module/Program.cs
+<<<<<<< C:\Code\KoreNetFinal\mergework\000\ours
+// Persistence — all card data access goes through the shared FabricDbContext
+// (SQL Server, korecard schema) registered by AddFabricData above, which fails
+// closed when no FabricDb connection string is configured.
+builder.Services.AddScoped<ICardOrchestrationService, DbCardOrchestrationService>();
+=======
+// Database configuration - uses Azure SQL for persistent card storage
+var connectionString = builder.Configuration.GetConnectionString("CardOrchestratorDb")
+    ?? builder.Configuration["Database:ConnectionString"]
+    ?? Environment.GetEnvironmentVariable("CARD_ORCHESTRATOR_DB_CONNECTION_STRING");
+
+if (!string.IsNullOrEmpty(connectionString))
+{
+    builder.Services.AddDbContext<CardOrchestratorDbContext>(options =>
+        options.UseKoreDb(connectionString, sqlserver: npgsqlOptions =>
+        {
+            npgsqlOptions.EnableRetryOnFailure(
+                maxRetryCount: 5,
+                maxRetryDelay: TimeSpan.FromSeconds(30),
+                errorNumbersToAdd: null);
+        }));
+
+    // Use database-backed service for persistent storage
+    builder.Services.AddScoped<ICardOrchestrationService, DbCardOrchestrationService>();
+    Console.WriteLine("Using PostgreSQL database backend for card orchestration storage");
+}
+else
+{
+    throw new InvalidOperationException("FATAL: No database connection string configured. Refusing to start with in-memory storage. Set PostgresConnection or ConnectionStrings__KoreNetDb.");
+}
+>>>>>>> C:\Code\KoreNetFinal\mergework\000\theirs
+============================== KoreEcoSystem/repos/KoreAudit/src/KoreAudit.Infrastructure/KoreAudit.Infrastructure.csproj
+<<<<<<< C:\Code\KoreNetFinal\mergework\005\ours
+    <PackageReference Include="Microsoft.Data.SqlClient" Version="6.1.3" />
+=======
+>>>>>>> C:\Code\KoreNetFinal\mergework\005\theirs
+============================== KoreEcoSystem/repos/KoreLedger/src/KoreLedger.Core/KoreLedger.Core.csproj
+<<<<<<< C:\Code\KoreNetFinal\mergework\006\ours
+    <PackageReference Include="Microsoft.Data.SqlClient" Version="6.1.3" />
+    <PackageReference Include="Npgsql" Version="10.0.1" />
+=======
+>>>>>>> C:\Code\KoreNetFinal\mergework\006\theirs
+============================== KoreEcoSystem/repos/KoreLedger/src/KoreLedger.Service/KoreLedger.Service.csproj
+<<<<<<< C:\Code\KoreNetFinal\mergework\007\ours
+    <PackageReference Include="Microsoft.Data.SqlClient" Version="6.1.3" />
+=======
+>>>>>>> C:\Code\KoreNetFinal\mergework\007\theirs
+============================== KoreEcoSystem/repos/KoreToggles/src/KoreToggles.Infrastructure/KoreToggles.Infrastructure.csproj
+<<<<<<< C:\Code\KoreNetFinal\mergework\008\ours
+    <PackageReference Include="Microsoft.Data.SqlClient" Version="6.1.3" />
+=======
+>>>>>>> C:\Code\KoreNetFinal\mergework\008\theirs
+============================== KoreIdBankSettlement.Module/Config/ModuleConfig.cs
+<<<<<<< C:\Code\KoreNetFinal\mergework\016\ours
+            configuration.GetConnectionString("FabricDb");
+=======
+            configuration.GetConnectionString("FabricDb") ??
+            configuration["KORENET_SQL_CONNECTION_STRING"] ??
+            configuration["AZURE_SQL_CONNECTION_STRING"] ??
+            configuration["SQL_CONNECTION_STRING"] ??
+            configuration["DB_CONNECTION_STRING"];
+>>>>>>> C:\Code\KoreNetFinal\mergework\016\theirs
+============================== KoreNet.API.Tests/KoreNet.API.Tests.csproj
+<<<<<<< C:\Code\KoreNetFinal\mergework\022\ours
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <IsPackable>false</IsPackable>
+    <IsTestProject>true</IsTestProject>
+    <NoWarn>$(NoWarn);CS8892</NoWarn>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!-- Stale contract tests for unimplemented approval-gate surfaces; excluded
+         until their production APIs land (same pattern as KoreNet.API/Tests). -->
+    <Compile Remove="SpectraCoinWithdrawalApprovalTests.cs" />
+    <Compile Remove="CryptoWithdrawalApprovalGateTests.cs" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.NET.Test.Sdk" Version="17.14.0" />
+    <PackageReference Include="xunit" Version="2.9.3" />
+    <PackageReference Include="xunit.runner.visualstudio" Version="3.1.0" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\KoreNet.API\KoreNet.API.csproj" />
+    <ProjectReference Include="..\Fabric.Data\Fabric.Data.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Compile Include="..\KoreNet.API.HealthProbe\Program.cs" Link="HealthProbe\Program.cs" />
+    <Compile Include="..\umbrella-services\api\ReadBackend.cs" Link="Umbrella\ReadBackend.cs" />
+    <Compile Include="..\umbrella-services\api\FailureAudit.cs" Link="Umbrella\FailureAudit.cs" />
+    <Compile Include="..\KoreNet.API\Tests\SettlementCallbacksRtnTests.cs" Link="Tests\SettlementCallbacksRtnTests.cs" />
+    <Compile Include="..\KoreNet.API\Tests\BitcoinOnchainRailProviderTests.cs" Link="Tests\BitcoinOnchainRailProviderTests.cs" />
+    <Compile Include="..\KoreNet.API\Tests\CapitecApiCredentialResolverTests.cs" Link="Tests\CapitecApiCredentialResolverTests.cs" />
+    <Compile Include="..\KoreNet.API\Tests\LazyUniversalVisibilityServiceTests.cs" Link="Tests\LazyUniversalVisibilityServiceTests.cs" />
+    <Compile Include="..\KoreNet.API\Tests\GbccTeamsBridgeServiceTests.cs" Link="Tests\GbccTeamsBridgeServiceTests.cs" />
+    <Compile Include="..\KoreNet.API\Tests\GbccTeamsCommandsControllerTests.cs" Link="Tests\GbccTeamsCommandsControllerTests.cs" />
+    <Compile Include="..\KoreNet.API\Tests\GbccTeamsEventMapperTests.cs" Link="Tests\GbccTeamsEventMapperTests.cs" />
+    <Compile Include="..\KoreNet.API\Tests\StandardBankIso20022Tests.cs" Link="Tests\StandardBankIso20022Tests.cs" />
+    <Compile Include="..\KoreNet.API\Tests\FnbIso20022ControllerTests.cs" Link="Tests\FnbIso20022ControllerTests.cs" />
+    <Compile Include="..\KoreNet.API\Tests\FnbIso20022LedgerAckStoreTests.cs" Link="Tests\FnbIso20022LedgerAckStoreTests.cs" />
+    <Compile Include="..\KoreNet.API\Tests\StandardBankIso20022LedgerAckStoreTests.cs" Link="Tests\StandardBankIso20022LedgerAckStoreTests.cs" />
+    <Compile Include="..\KoreNet.API\Tests\FnbIso20022ReservationTests.cs" Link="Tests\FnbIso20022ReservationTests.cs" />
+    <Compile Include="..\KoreNet.API\
+============================== KoreNet.API/Controllers/AcquisitionBondController.cs
+<<<<<<< C:\Code\KoreNetFinal\mergework\024\ours
+using Microsoft.AspNetCore.Mvc;
+using KoreNet.API.Helpers;
+using Microsoft.Extensions.DependencyInjection;
+using KoreNet.API.Models;
+using KoreNet.API.Services;
+using global::Common.Fabric.Audit;
+using global::Common.Fabric.Services;
+
+namespace KoreNet.API.Controllers
+{
+    [ApiController]
+    [Route("api/v1/[controller]")]
+    [Authorize]
+    public partial class AcquisitionBondController : ControllerBase
+    {
+        private readonly IAcquisitionSuretyBondService _bondService;
+        private readonly IPdfCertificateService _pdfCertificateService;
+        private readonly IAuditTrail _auditTrail;
+        private readonly global::Common.Fabric.Services.IUniversalLickService _lickService;
+        private readonly global::Common.Fabric.Services.IUniversalVisibilityService _visibilityService;
+        private readonly ILogger<AcquisitionBondController> _logger;
+
+        public AcquisitionBondController(
+            IAcquisitionSuretyBondService bondService,
+            IPdfCertificateService pdfCertificateService,
+            IAuditTrail auditTrail,
+            ILogger<AcquisitionBondController> logger,
+            global::Common.Fabric.Services.IUniversalLickService lickService,
+            global::Common.Fabric.Services.IUniversalVisibilityService visibilityService)
+        {
+            _lickService = lickService;
+            _visibilityService = visibilityService;
+            _bondService = bondService;
+            _pdfCertificateService = pdfCertificateService;
+            _auditTrail = auditTrail;
+            _logger = logger;
+        }
+        /// <summary>
+        /// Create Acquisition Bond.
+        /// </summary>
+        /// <param name="request">The request payload.</param>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
+        [HttpPost("create")]
+        public async Task<ActionResult<AcquisitionBondCreationResult>> CreateAcquisitionBond([FromBody] AcquisitionSuretyBondRequest request)
+        {
+            try
+            {
+                _logger.LogInformation("Creating $225M acquisition surety bond for KoreChain.io + KoreConex");
+
+                var result = await _bondService.CreateAcquisitionSuretyBondAsync(request);
+
+                if (!result.Success)
+                {
+                    return BadRequest(new { success = false, error = result.Error });
+                }
+
+                await _auditTrail.LogAsync("acquisition_bond_created_via_api", new
+                {
+                    bondId = result.BondId,
+                    bondAmount = request.BondAmount,
+                    currency = request.Currency,
+                    callableWindowDays = request.CallableWindowDays,
+                    payoutMultiplier = requ
+============================== KoreNet.API/Controllers/AdminVaultController.cs
+<<<<<<< C:\Code\KoreNetFinal\mergework\025\ours
+﻿extern alias FabricDataRef;
+
+using Microsoft.AspNetCore.Mvc;
+using KoreNet.API.Helpers;
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.AspNetCore.Authorization;
+using KoreNet.API.Services;
+using KoreNet.API.Models;
+using global::Common.Fabric.Audit;
+using global::Common.Fabric.Services;
+using global::Common.Fabric.ULL;
+using Fabric.Data.Protos;
+using System;
+using System.Threading.Tasks;
+using FabricDataClient = FabricDataRef::Fabric.Data.Protos.FabricData.FabricDataClient;
+using FabricDataProtos = FabricDataRef::Fabric.Data.Protos;
+
+namespace KoreNet.API.Controllers
+{
+    [ApiController]
+    [Route("api/admin")]
+    [Authorize(Roles = "superadmin,vault_admin")]
+    public class AdminVaultController : ControllerBase
+    {
+        private readonly IVaultProofOfFundsGenerator _proofOfFundsGenerator;
+        private readonly IEscrowEngineService _escrowEngine;
+        private readonly IAuditTrail _auditTrail;
+        private readonly global::Common.Fabric.Services.IUniversalLickService _lickService;
+        private readonly global::Common.Fabric.Services.IUniversalVisibilityService _visibilityService;
+        private readonly ILogger<AdminVaultController> _logger;
+        private readonly IULLComplianceBroadcastService _ullBroadcast;
+        private readonly FabricDataClient _fabricDataClient;
+
+        public AdminVaultController(
+            IVaultProofOfFundsGenerator proofOfFundsGenerator,
+            IEscrowEngineService escrowEngine,
+            IAuditTrail auditTrail,
+            ILogger<AdminVaultController> logger,
+            IULLComplianceBroadcastService ullBroadcast,
+            FabricDataClient fabricDataClient,
+            global::Common.Fabric.Services.IUniversalLickService lickService,
+            global::Common.Fabric.Services.IUniversalVisibilityService visibilityService)
+        {
+            _lickService = lickService;
+            _visibilityService = visibilityService;
+            _proofOfFundsGenerator = proofOfFundsGenerator;
+            _escrowEngine = escrowEngine;
+            _auditTrail = auditTrail;
+            _logger = logger;
+            _ullBroadcast = ullBroadcast;
+            _fabricDataClient = fabricDataClient;
+        }
+        /// <summary>
+        /// Sync And Initialize Vault.
+        /// </summary>
+        /// <param name="vaultId">The unique identifier.</param>
+        /// <param name="request">The request payload.</param>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
+        [HttpPost("vault/{vaultId}/sync-initialize")]
+        public async Task<IActionResult> SyncAndInitializeVault(string vaultId, [FromBody] VaultSyncInitializeRequest request)
+        {
+            try
+            {
+   
+============================== KoreNet.API/Controllers/ApiCompatibilityController.cs
+<<<<<<< C:\Code\KoreNetFinal\mergework\026\ours
+﻿using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Mvc;
+using KoreNet.API.Helpers;
+using Microsoft.Extensions.DependencyInjection;
+using System;
+using System.Collections.Generic;
+using System.Threading;
+using System.Threading.Tasks;
+using Fabric.Data.Data;
+using Fabric.Data.Data.Models;
+using KoreNet.API.Services;
+using Microsoft.EntityFrameworkCore;
+using global::Common.Fabric.Services;
+
+namespace KoreNet.API.Controllers
+{
+    /// <summary>
+    /// API Compatibility Controller - Provides alternative route aliases for existing endpoints
+    /// to ensure backward compatibility and support multiple API path conventions.
+    /// </summary>
+    [ApiController]
+    [AllowAnonymous]
+    public class ApiCompatibilityController : ControllerBase
+        {
+            private readonly ILogger<ApiCompatibilityController> _logger;
+    private readonly global::Common.Fabric.Services.IUniversalLickService _lickService;
+        private readonly global::Common.Fabric.Services.IUniversalVisibilityService _visibilityService;
+        private readonly FabricDbContext _context;
+        private readonly ITreasuryTransferService _transferService;
+        private readonly ITreasuryRecipientService _recipientService;
+
+        public ApiCompatibilityController(
+            FabricDbContext context,
+            ITreasuryTransferService transferService,
+            ITreasuryRecipientService recipientService,
+            global::Common.Fabric.Services.IUniversalLickService lickService,
+            global::Common.Fabric.Services.IUniversalVisibilityService visibilityService)
+        {
+            _lickService = lickService;
+            _visibilityService = visibilityService;
+            _context = context;
+            _transferService = transferService;
+            _recipientService = recipientService;
+        }
+
+        #region Treasury Transfers - Alternative Routes
+        /// <summary>
+        /// Get Transfers Compat.
+        /// </summary>
+        /// <param name="null">The null parameter.</param>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
+        [HttpGet("api/treasury/transfers")]
+        public async Task<IActionResult> GetTransfersCompat([FromQuery] string from_date = null)
+        {
+            try
+            {
+                var query = _context.TreasuryTransfers.AsQueryable();
+                
+                if (!string.IsNullOrEmpty(from_date) && DateTime.TryParse(from_date, out var fromDate))
+                {
+                    query = query.Where(t => t.CreatedAt >= fromDate);
+                }
+
+                var transfers = await query.ToListAsync();
+
+                var result = transfers.Select(t => new
+                {
+     
+============================== KoreNet.API/Controllers/AssetLifecycleController.cs
+<<<<<<< C:\Code\KoreNetFinal\mergework\027\ours
+﻿using System;
+using System.Collections.Generic;
+using System.Threading.Tasks;
+using KoreNet.API.Services.AssetLifecycle;
+using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Mvc;
+using KoreNet.API.Helpers;
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Logging;
+using KoreNet.API.Models;
+using global::Common.Fabric.Services;
+
+namespace KoreNet.API.Controllers
+{
+    [ApiController]
+    [Route("api/[controller]")]
+    [Authorize]
+    public class AssetLifecycleController : ControllerBase
+    {
+        private readonly IAssetOnboardingService _onboarding;
+        private readonly ICapabilityNegotiationService _capability;
+        private readonly ILiquidityLifecycleService _liquidity;
+        private readonly IDissolutionEngineService _dissolution;
+        private readonly ITokenisationEngineService _tokenisation;
+        private readonly IMonetisationEngineService _monetisation;
+        private readonly IMonitoringLayerService _monitoring;
+        private readonly IUniversalAssetRiskEngineService _riskEngine;
+        private readonly IAssetIntegrationService _integrations;
+        private readonly IAssetReportingEngineService _reporting;
+        private readonly IGoLiveGateService _goLiveGate;
+        private readonly IAssetLifecycleStateMachineService _stateMachine;
+        private readonly INetworkTokenService _networkToken;
+        private readonly global::Common.Fabric.Services.IUniversalLickService _lickService;
+        private readonly global::Common.Fabric.Services.IUniversalVisibilityService _visibilityService;
+        private readonly ILogger<AssetLifecycleController> _logger;
+
+        public AssetLifecycleController(
+            IAssetOnboardingService onboarding,
+            ICapabilityNegotiationService capability,
+            ILiquidityLifecycleService liquidity,
+            IDissolutionEngineService dissolution,
+            ITokenisationEngineService tokenisation,
+            IMonetisationEngineService monetisation,
+            IMonitoringLayerService monitoring,
+            IUniversalAssetRiskEngineService riskEngine,
+            IAssetIntegrationService integrations,
+            IAssetReportingEngineService reporting,
+            IGoLiveGateService goLiveGate,
+            IAssetLifecycleStateMachineService stateMachine,
+            INetworkTokenService networkToken,
+            ILogger<AssetLifecycleController> logger,
+            global::Common.Fabric.Services.IUniversalLickService lickService,
+            global::Common.Fabric.Services.IUniversalVisibilityService visibilityService)
+        {
+            _lickService = lickService;
+            _visibilityService = visibilityService;
+            _onboarding = onboarding;
+            _capability = capability;
+            _liquidity = liquidity;
+            _dissolution = dissolution;
+            _tokenisation = tokenisation;
+            _monetisation = monetisation;
+            _monitoring = m
+============================== KoreNet.API/Controllers/AtomicSwapController.cs
+<<<<<<< C:\Code\KoreNetFinal\mergework\028\ours
+﻿using Microsoft.Extensions.Logging;
+using Microsoft.AspNetCore.Mvc;
+using KoreNet.API.Helpers;
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.AspNetCore.Authorization;
+using KoreNet.API.Services;
+using System;
+using System.Threading.Tasks;
+
+namespace KoreNet.API.Controllers
+{
+    [ApiController]
+    [Route("api/[controller]")]
+    [Authorize]
+    public partial class AtomicSwapController : ControllerBase
+        {
+    
+        private readonly ILogger<AtomicSwapController> _logger;
+    private readonly IBlockchainAtomicSwapService _swapService;
+    private readonly global::Common.Fabric.Services.IUniversalLickService _lickService;
+    private readonly global::Common.Fabric.Services.IUniversalVisibilityService _visibilityService;
+
+        public AtomicSwapController(
+        ILogger<AtomicSwapController> logger,
+        IBlockchainAtomicSwapService swapService,
+        global::Common.Fabric.Services.IUniversalLickService lickService,
+        global::Common.Fabric.Services.IUniversalVisibilityService visibilityService)
+        {
+            _logger = logger;
+        _swapService = swapService ?? throw new ArgumentNullException(nameof(swapService));
+        _lickService = lickService ?? throw new ArgumentNullException(nameof(lickService));
+        _visibilityService = visibilityService ?? throw new ArgumentNullException(nameof(visibilityService));
+        }
+        /// <summary>
+        /// Initiate.
+        /// </summary>
+        /// <param name="request">The request payload.</param>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
+        [HttpPost("initiate")]
+        public async Task<IActionResult> Initiate([FromBody] SwapInitiateRequest request, CancellationToken ct)
+        {
+            if (request.OfferAmount <= 0 || string.IsNullOrWhiteSpace(request.OfferAsset) || string.IsNullOrWhiteSpace(request.WantAsset))
+                return BadRequest(new { success = false, error = "offerAmount, offerAsset, and wantAsset are required" });
+
+            var result = await _swapService.ExecuteSwapAsync(new AtomicSwapRequest
+            {
+                GiveAsset = request.OfferAsset,
+                GiveAmount = (double)request.OfferAmount,
+                ReceiveAsset = request.WantAsset,
+                FromAddress = request.Counterparty,
+                CorrelationId = HttpContext.TraceIdentifier
+            }, ct);
+
+            if (!result.Success || string.IsNullOrWhiteSpace(result.TransactionHash))
+                return StatusCode(StatusCodes.Status502BadGateway, new { success = false, result.SwapId, result.Status, result.Error });
+
+            return Ok(new { success = true, result.SwapId, result.Status, transactionHash = res
+============================== KoreNet.API/Controllers/BankOnboardingController.cs
+<<<<<<< C:\Code\KoreNetFinal\mergework\029\ours
+            return Ok(new { success = true, accountNumber = request.AccountNumber.Length > 4 ? request.AccountNumber[..4] + "****" : "****", bankCode = request.BankCode, bank = validationResult.bank, swift = validationResult.swift, routing = validationResult.routing, country = validationResult.country, accountValid = true, apoState = "UNVERIFIED", pipeline = "UNVERIFIED", validatedAt = DateTime.UtcNow.ToString("O") });
+=======
+            return Ok(new { success = true, accountNumber = request.AccountNumber.Length > 4 ? request.AccountNumber[..4] + "****" : "****", bankCode = request.BankCode, bank = validationResult.bank, swift = validationResult.swift, routing = validationResult.routing, country = validationResult.country, validationScope = "DIRECTORY_LOOKUP_ONLY", bankCodeRecognized = true, accountValid = false, externalBankVerification = false, apoState = "PENDING_BANK_EVIDENCE", pipeline = "ACCOUNT_OWNERSHIP_AND_BALANCE_UNVERIFIED", validatedAt = DateTime.UtcNow.ToString("O") });
+>>>>>>> C:\Code\KoreNetFinal\mergework\029\theirs
+============================== KoreNet.API/Controllers/BeneficiaryAckController.cs
+<<<<<<< C:\Code\KoreNetFinal\mergework\030\ours
+﻿using Microsoft.AspNetCore.Authorization;
+using System;
+using System.Collections.Generic;
+using System.Threading;
+using System.Threading.Tasks;
+using global::Common.Fabric.KoreChain.BeneficiaryAck;
+using Microsoft.AspNetCore.Mvc;
+using KoreNet.API.Helpers;
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Logging;
+using global::Common.Fabric.Services;
+
+namespace KoreNet.API.Controllers
+{
+    /// <summary>
+    /// API controller for beneficiary acknowledgment operations.
+    /// Provides endpoints for normal ACK flows, forced ACK flows, and audit operations.
+    /// </summary>
+    [ApiController]
+    [Route("api/[controller]")]
+    [Route("api/ack")]
+    public partial class BeneficiaryAckController : ControllerBase
+    {
+        private readonly global::Common.Fabric.Services.IUniversalLickService _lickService;
+        private readonly global::Common.Fabric.Services.IUniversalVisibilityService _visibilityService;
+        private readonly ILogger<BeneficiaryAckController> _logger;
+        private readonly IBeneficiaryAckService _ackService;
+        private readonly IAckPolicyEngine _policyEngine;
+        private readonly IAckAuditService _auditService;
+
+        public BeneficiaryAckController(
+            ILogger<BeneficiaryAckController> logger,
+            IBeneficiaryAckService ackService,
+            IAckPolicyEngine policyEngine,
+            IAckAuditService auditService,
+            global::Common.Fabric.Services.IUniversalLickService lickService,
+            global::Common.Fabric.Services.IUniversalVisibilityService visibilityService)
+        {
+            _lickService = lickService;
+            _visibilityService = visibilityService;
+            _logger = logger;
+            _ackService = ackService;
+            _policyEngine = policyEngine;
+            _auditService = auditService;
+        }
+        /// <summary>
+        /// Creates a new transaction ACK record on KoreChain.
+        /// Called by orchestrator when a new payment/transaction is created.
+        /// </summary>
+        [HttpPost("tx")]
+        public async Task<ActionResult<BeneficiaryAckResult>> CreateTx(
+            [FromBody] CreateTxAckRequest request,
+            CancellationToken ct = default)
+        {
+            _logger.LogInformation("Creating TX ACK record for KoreId {KoreId}", request.KoreId);
+
+            var result = await _ackService.CreateTxAsync(request, ct);
+
+            if (!result.Success)
+            {
+                return BadRequest(result);
+            }
+
+            return Ok(result);
+        }
+        /// <summary>
+        /// Sets beneficiary ACK for a transaction (normal flow).
+        /// Called when beneficiary responds with signed ACK payload via webhook or on-chain signature.
+        /// </summary>
+        [HttpPost("tx/{txId}/ack")]
+        public async Task<ActionResult<BeneficiaryAckResult>> SetBeneficiaryAck(
+            string txId,
+            [FromBody] SetBenefic
+============================== KoreNet.API/Controllers/BinanceExchangeController.cs
+<<<<<<< C:\Code\KoreNetFinal\mergework\031\ours
+﻿using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Mvc;
+using KoreNet.API.Helpers;
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Logging;
+using System;
+using System.Threading.Tasks;
+using global::Common.Fabric.Audit;
+using global::Common.Fabric.Services;
+using KoreNet.API.Services;
+
+namespace KoreNet.API.Controllers;
+
+/// <summary>
+/// Binance Exchange Integration Controller
+/// Version: 7.7.7 - Production Grade
+///
+/// Full Binance exchange integration: spot orders, crypto withdrawals, balances,
+/// price feeds, LICK authentication, UV visibility, GFO, cross-integration sync,
+/// and orchestrator endpoints.
+/// Route: /api/v1/exchange/binance
+/// </summary>
+[ApiController]
+[Route("api/v1/exchange/binance")]
+[Authorize]
+public class BinanceExchangeController : ControllerBase
+{
+    private readonly global::Common.Fabric.Services.IUniversalLickService _lickService;
+    private readonly global::Common.Fabric.Services.IUniversalVisibilityService _visibilityService;
+    private readonly ILogger<BinanceExchangeController> _logger;
+    private readonly IAuditTrail _auditTrail;
+    private readonly IBinanceExchangeService _binanceService;
+    private readonly IKoreIdService _koreIdService;
+
+    public BinanceExchangeController(
+        ILogger<BinanceExchangeController> logger,
+        IAuditTrail auditTrail,
+        IBinanceExchangeService binanceService,
+        IKoreIdService koreIdService,
+            global::Common.Fabric.Services.IUniversalLickService lickService,
+            global::Common.Fabric.Services.IUniversalVisibilityService visibilityService)
+    {
+            _lickService = lickService;
+            _visibilityService = visibilityService;
+        _logger = logger;
+        _auditTrail = auditTrail;
+        _binanceService = binanceService;
+        _koreIdService = koreIdService;
+    }
+
+    // ──────────── Market Data ────────────
+    /// <summary>Get current spot price for a trading pair.</summary>
+    [HttpGet("price/{symbol}")]
+    [AllowAnonymous]
+    public async Task<IActionResult> GetPrice(string symbol)
+    {
+        try
+        {
+            var result = await _binanceService.GetPriceAsync(symbol);
+            return Ok(new { success = true, symbol = result.Symbol, price = result.Price, exchange = "binance", timestamp = result.Timestamp });
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "Binance price fetch failed for {Symbol}", symbol);
+            throw;
+        }
+    }
+
+    // ──────────── Account ────────────
+    /// <summary>Get Binance account balances.</summary>
+    [HttpGet("balance")]
+    public async Task<IActionResult> GetBalance()
+    {
+        try
+        {
+            var result = await _binanceService.GetAccountBalanceAsync();
+            return Ok(new { success = true, accountType = result.AccountType, canTrade = result.CanTrade, canWithdraw = result.CanWithdraw, balances = result.Balanc
+============================== KoreNet.API/Controllers/BitcoinWalletController.cs
+<<<<<<< C:\Code\KoreNetFinal\mergework\032\ours
+﻿using Microsoft.AspNetCore.Mvc;
+using KoreNet.API.Helpers;
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.AspNetCore.Authorization;
+using KoreNet.API.Services;
+using global::Common.Fabric.Audit;
+using System;
+using System.Threading.Tasks;
+using global::Common.Fabric.Services;
+
+namespace KoreNet.API.Controllers
+{
+    [ApiController]
+    [Route("api/bitcoin-wallet")]
+    [Authorize]
+    public partial class BitcoinWalletController : ControllerBase
+        {
+            private readonly ILogger<BitcoinWalletController> _logger;
+    private readonly global::Common.Fabric.Services.IUniversalLickService _lickService;
+        private readonly global::Common.Fabric.Services.IUniversalVisibilityService _visibilityService;
+        private readonly IBitcoinWalletSyncService _walletSyncService;
+        private readonly IBitcoinTransferReleaseService _transferReleaseService;
+        private readonly IAuditTrail _auditTrail;
+
+        public BitcoinWalletController(
+            IBitcoinWalletSyncService walletSyncService,
+            IBitcoinTransferReleaseService transferReleaseService,
+            IAuditTrail auditTrail,
+            global::Common.Fabric.Services.IUniversalLickService lickService,
+            global::Common.Fabric.Services.IUniversalVisibilityService visibilityService)
+        {
+            _lickService = lickService;
+            _visibilityService = visibilityService;
+            _walletSyncService = walletSyncService;
+            _transferReleaseService = transferReleaseService;
+            _auditTrail = auditTrail;
+        }
+        /// <summary>
+        /// Pair Bitcoin Wallet.
+        /// </summary>
+        /// <param name="request">The request payload.</param>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
+        [HttpPost("pair")]
+        public async Task<IActionResult> PairBitcoinWallet([FromBody] PairBitcoinWalletRequest request)
+        {
+            try
+            {
+                await _auditTrail.LogAsync("PairBitcoinWalletRequest", new
+                {
+                    vaultId = request.VaultId,
+                    bitcoinAddress = request.BitcoinAddress,
+                    syncType = request.SyncType,
+                    timestamp = DateTime.UtcNow
+                });
+
+                var result = await _walletSyncService.PairBitcoinWalletAsync(
+                    request.VaultId,
+                    request.BitcoinAddress,
+                    request.SyncType);
+
+                if (!result.Success)
+                {
+                    return BadRequest(new { error = result.Error });
+                }
+
+                return Ok(result);
+            }
+            catch (Exception ex)
+            {
+ 
+============================== KoreNet.API/Controllers/BondManagementController.cs
+<<<<<<< C:\Code\KoreNetFinal\mergework\033\ours
+﻿using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Mvc;
+using KoreNet.API.Helpers;
+using Microsoft.Extensions.DependencyInjection;
+using KoreNet.API.Models;
+using KoreNet.API.Services;
+using global::Common.Fabric.Audit;
+using global::Common.Fabric.Services;
+
+namespace KoreNet.API.Controllers
+{
+    [ApiController]
+    [Route("api/v1/[controller]")]
+    [Authorize]
+    public class BondManagementController : ControllerBase
+    {
+        private readonly IAcquisitionSuretyBondService _bondService;
+        private readonly IBinanceRegistryService _binanceRegistryService;
+        private readonly IAuditTrail _auditTrail;
+        private readonly global::Common.Fabric.Services.IUniversalLickService _lickService;
+        private readonly global::Common.Fabric.Services.IUniversalVisibilityService _visibilityService;
+        private readonly ILogger<BondManagementController> _logger;
+
+        public BondManagementController(
+            IAcquisitionSuretyBondService bondService,
+            IBinanceRegistryService binanceRegistryService,
+            IAuditTrail auditTrail,
+            ILogger<BondManagementController> logger,
+            global::Common.Fabric.Services.IUniversalLickService lickService,
+            global::Common.Fabric.Services.IUniversalVisibilityService visibilityService)
+        {
+            _lickService = lickService;
+            _visibilityService = visibilityService;
+            _bondService = bondService;
+            _binanceRegistryService = binanceRegistryService;
+            _auditTrail = auditTrail;
+            _logger = logger;
+        }
+        /// <summary>
+        /// Search Bonds.
+        /// </summary>
+        /// <param name="bondId">The unique identifier.</param>
+        /// <param name="beneficiaryName">The name value.</param>
+        /// <param name="status">The status value.</param>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
+        [HttpGet("search")]
+        public async Task<IActionResult> SearchBonds([FromQuery] string? bondId, [FromQuery] string? beneficiaryName, [FromQuery] string? status)
+        {
+            try
+            {
+                var bonds = await _bondService.SearchBondsAsync(bondId, beneficiaryName, status);
+                
+                await _auditTrail.LogAsync("bond_search", new { bondId, beneficiaryName, status, resultCount = bonds.Count });
+                
+                return Ok(new { success = true, bonds, count = bonds.Count });
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Failed to search bonds");
+                throw;
+            }
+        }
+        /// <summary>
+        /// Cede Bond.
+        /// <
+============================== KoreNet.API/Controllers/BondPortalController.cs
+<<<<<<< C:\Code\KoreNetFinal\mergework\034\ours
+﻿using Microsoft.AspNetCore.Mvc;
+using KoreNet.API.Helpers;
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.AspNetCore.Authorization;
+using KoreNet.API.Models;
+using KoreNet.API.Services;
+using global::Common.Fabric.Audit;
+using System.ComponentModel.DataAnnotations;
+using global::Common.Fabric.Services;
+
+namespace KoreNet.API.Controllers
+{
+    [ApiController]
+    [Route("api/v1/bond-portal")]
+    [AllowAnonymous] // Allow anonymous access for client portal
+    public partial class BondPortalController : ControllerBase
+    {
+        private readonly IBondManagementService _bondManagementService;
+        private readonly IPdfCertificateService _pdfCertificateService;
+        private readonly IAuditTrail _auditTrail;
+        private readonly global::Common.Fabric.Services.IUniversalLickService _lickService;
+        private readonly global::Common.Fabric.Services.IUniversalVisibilityService _visibilityService;
+        private readonly ILogger<BondPortalController> _logger;
+        private readonly IConfiguration _configuration;
+
+        public BondPortalController(
+            IBondManagementService bondManagementService,
+            IPdfCertificateService pdfCertificateService,
+            IAuditTrail auditTrail,
+            ILogger<BondPortalController> logger,
+            IConfiguration configuration,
+            global::Common.Fabric.Services.IUniversalLickService lickService,
+            global::Common.Fabric.Services.IUniversalVisibilityService visibilityService)
+        {
+            _lickService = lickService;
+            _visibilityService = visibilityService;
+            _bondManagementService = bondManagementService;
+            _pdfCertificateService = pdfCertificateService;
+            _auditTrail = auditTrail;
+            _logger = logger;
+            _configuration = configuration;
+        }
+        /// <summary>
+        /// Authenticate Client.
+        /// </summary>
+        /// <param name="request">The request payload.</param>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
+        [HttpPost("authenticate")]
+        public async Task<ActionResult<ClientAuthResult>> AuthenticateClient([FromBody] ClientAuthRequest request)
+        {
+            try
+            {
+                _logger.LogInformation("Client authentication attempt for {Email}", request.Email);
+
+                var korechainEmail = _configuration["ClientPortal:KoreChain:Email"] ?? "korechain@korenet.vip";
+                var korechainPassword = _configuration["ClientPortal:KoreChain:Password"] ?? Environment.GetEnvironmentVariable("KORECHAIN_PASSWORD");
+                if (string.IsNullOrWhiteSpace(korechainPassword))
+                {
+                
+============================== KoreNet.API/Controllers/CISController.cs
+<<<<<<< C:\Code\KoreNetFinal\mergework\035\ours
+﻿using Microsoft.AspNetCore.Mvc;
+using KoreNet.API.Helpers;
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.AspNetCore.Authorization;
+using System;
+using System.Threading.Tasks;
+using global::Common.Fabric.Compliance;
+using global::Common.Fabric.Models;
+using global::Common.Fabric.Services;
+
+namespace KoreNet.API.Controllers
+{
+    [ApiController]
+    [Route("api/[controller]")]
+    [Authorize]
+    public partial class CISController : ControllerBase
+        {
+            private readonly ILogger<CISController> _logger;
+    private readonly global::Common.Fabric.Services.IUniversalLickService _lickService;
+        private readonly global::Common.Fabric.Services.IUniversalVisibilityService _visibilityService;
+        private readonly IRegulatoryComplianceService _complianceService;
+
+        public CISController(IRegulatoryComplianceService complianceService,
+            global::Common.Fabric.Services.IUniversalLickService lickService,
+            global::Common.Fabric.Services.IUniversalVisibilityService visibilityService)
+        {
+            _lickService = lickService;
+            _visibilityService = visibilityService;
+            _complianceService = complianceService;
+        }
+        /// <summary>
+        /// Verify KYC.
+        /// </summary>
+        /// <param name="entityId">The unique identifier.</param>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
+        [HttpGet("verify-kyc/{entityId}")]
+        public async Task<IActionResult> VerifyKYC(string entityId)
+        {
+            try
+            {
+                var result = await _complianceService.VerifyEntityKYCAsync(entityId);
+                
+                return Ok(new
+                {
+                    success = result.IsVerified,
+                    verificationStatus = result.VerificationStatus,
+                    verificationDate = result.VerificationDate,
+                    verificationOfficer = result.VerificationOfficer,
+                    verificationNotes = result.VerificationNotes,
+                    cisData = result.CISData != null ? new
+                    {
+                        corporationName = result.CISData.CorporationName,
+                        registrationNumber = result.CISData.RegistrationNumber,
+                        dateOfIncorporation = result.CISData.DateOfIncorporation,
+                        jurisdiction = $"{result.CISData.IncorporatedCity}/{result.CISData.IncorporatedState}/{result.CISData.IncorporatedCountry}",
+                        registeredAddress = result.CISData.RegisteredAddress.FormattedAddress,
+                        boardOfDirectors = result.CISData.BoardOfDirectors.Count,
+                        nonExecut
+============================== KoreNet.API/Controllers/CardTokenVaultController.cs
+<<<<<<< C:\Code\KoreNetFinal\mergework\036\ours
+﻿using Microsoft.Extensions.Logging;
+using Microsoft.AspNetCore.Mvc;
+using KoreNet.API.Helpers;
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.AspNetCore.Authorization;
+using System;
+using System.Threading.Tasks;
+
+namespace KoreNet.API.Controllers
+{
+    [ApiController]
+    [Route("api/[controller]")]
+    [Authorize]
+    public partial class CardTokenVaultController : ControllerBase
+        {
+    
+        private readonly ILogger<CardTokenVaultController> _logger;
+    private readonly global::Common.Fabric.Services.IUniversalLickService _lickService;
+    private readonly global::Common.Fabric.Services.IUniversalVisibilityService _visibilityService;
+
+        public CardTokenVaultController(
+        ILogger<CardTokenVaultController> logger,
+        global::Common.Fabric.Services.IUniversalLickService lickService,
+        global::Common.Fabric.Services.IUniversalVisibilityService visibilityService)
+        {
+            _logger = logger;
+        _lickService = lickService ?? throw new ArgumentNullException(nameof(lickService));
+        _visibilityService = visibilityService ?? throw new ArgumentNullException(nameof(visibilityService));
+        }
+        /// <summary>
+        /// Tokenize.
+        /// </summary>
+        /// <param name="request">The request payload.</param>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
+        [HttpPost("tokenize")]
+        public async Task<IActionResult> Tokenize([FromBody] CTVTokenizeRequest request) => Ok(new { success = true, tokenId = $"CTV-{Guid.NewGuid().ToString()[..8].ToUpper()}", cardLastFour = request.CardNumber?.Length >= 4 ? request.CardNumber[^4..] : "****", tokenType = "PCI_DSS_COMPLIANT", status = "TOKENIZED", timestamp = DateTime.UtcNow.ToString("O") });
+        /// <summary>
+        /// Detokenize.
+        /// </summary>
+        /// <param name="request">The request payload.</param>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
+        [HttpPost("detokenize")]
+        public async Task<IActionResult> Detokenize([FromBody] CTVDetokenizeRequest request) => Ok(new { success = true, tokenId = request.TokenId, detokenized = true, masked = true, timestamp = DateTime.UtcNow.ToString("O") });
+        /// <summary>
+        /// Revoke Token.
+        /// </summary>
+        /// <param name="tokenId">The unique identifier.</param>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">S
+============================== KoreNet.API/Controllers/CelestialController.cs
+<<<<<<< C:\Code\KoreNetFinal\mergework\037\ours
+﻿using System;
+using System.Collections.Generic;
+using System.Threading;
+using System.Threading.Tasks;
+using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Mvc;
+using KoreNet.API.Helpers;
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Logging;
+using global::Common.Fabric.Models;
+using global::Common.Fabric.Services;
+using global::Common.Fabric.Audit;
+
+namespace KoreNet.API.Controllers
+{
+    /// <summary>
+    /// CELESTIAL Layer Controller - Military-Sovereign Omniversal Universal Authority System
+    /// Implements CELESTIAL.PRIME.INFINITY+++, CELESTIAL.SYNC.INFINITY+++, CELESTIAL.NOSTRO.DOMINUS+++,
+    /// CELESTIAL.MOBILISE.DOMINION+++, CELESTIAL.POST.INFINITY++, CELESTIAL.DISSOLVE.INFINITY++,
+    /// and SENTINEL.GODMODE.INFINITY+++ operations
+    /// </summary>
+    [ApiController]
+    [Route("api/[controller]")]
+    [Authorize]
+    public partial class CelestialController : ControllerBase
+    {
+        private readonly global::Common.Fabric.Services.IUniversalLickService _lickService;
+        private readonly ILogger<CelestialController> _logger;
+        private readonly ICelestialLayerService _celestialService;
+        private readonly IOmegaUltraVisibilityService _visibilityService;
+        private readonly IUniversalVisibilityService _universalVisibilityService;
+        private readonly IAuditTrail _auditTrail;
+
+        public CelestialController(
+            ILogger<CelestialController> logger,
+            ICelestialLayerService celestialService,
+            IOmegaUltraVisibilityService visibilityService,
+            IUniversalVisibilityService universalVisibilityService,
+            IAuditTrail auditTrail,
+            global::Common.Fabric.Services.IUniversalLickService lickService)
+        {
+            _lickService = lickService;
+            _logger = logger;
+            _celestialService = celestialService;
+            _visibilityService = visibilityService;
+            _universalVisibilityService = universalVisibilityService;
+            _auditTrail = auditTrail;
+        }
+        /// <summary>
+        /// CELESTIAL.PRIME.INFINITY+++ - Initialize global authority layer
+        /// Anchors: KoreLedger.full, KoreID.global_correlation, VaultRegistry.infinity, NostroMap.full_visibility
+        /// Signatures: LICK.Sovereign, LICK.UniversalPrime, LICK.OmegaCelestial
+        /// </summary>
+        [HttpPost("prime-infinity")]
+        public async Task<IActionResult> ExecuteCelestialPrimeInfinity(
+            [FromBody] CelestialPrimeInfinityRequest request,
+            CancellationToken ct = default)
+        {
+            try
+            {
+                _logger.LogInformation("CELESTIAL.PRIME.INFINITY+++: Initiating global authority layer");
+
+                await _auditTrail.LogAsync("CelestialPrimeInfinityStarted", new
+                {
+                    request.RequestedBy,
+                    request.Authority,
+                    timestamp 
+============================== KoreNet.API/Controllers/CentralOrchestrationController.cs
+<<<<<<< C:\Code\KoreNetFinal\mergework\038\ours
+﻿using Microsoft.AspNetCore.Authorization;
+using System;
+using System.Threading.Tasks;
+using Microsoft.AspNetCore.Mvc;
+using KoreNet.API.Helpers;
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Logging;
+using KoreNet.API.Models.CorePlatform;
+using KoreNet.API.Services.CorePlatform;
+using global::Common.Fabric.Services;
+
+namespace KoreNet.API.Controllers
+{
+    [ApiController]
+    [Route("api/central-orchestration")]
+    [Authorize]
+    public class CentralOrchestrationController : ControllerBase
+    {
+        private readonly IOrchestrationService _service;
+        private readonly global::Common.Fabric.Services.IUniversalLickService _lickService;
+        private readonly global::Common.Fabric.Services.IUniversalVisibilityService _visibilityService;
+        private readonly ILogger<CentralOrchestrationController> _logger;
+
+        public CentralOrchestrationController(IOrchestrationService service, ILogger<CentralOrchestrationController> logger,
+            global::Common.Fabric.Services.IUniversalLickService lickService,
+            global::Common.Fabric.Services.IUniversalVisibilityService visibilityService)
+        {
+            _lickService = lickService;
+            _visibilityService = visibilityService;
+            _service = service;
+            _logger = logger;
+        }
+        /// <summary>
+        /// Start Workflow.
+        /// </summary>
+        /// <param name="request">The request payload.</param>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
+        [HttpPost("workflows")]
+        public async Task<IActionResult> StartWorkflow([FromBody] StartWorkflowRequest request)
+        {
+            if (!ModelState.IsValid) return BadRequest(ModelState);
+            var evt = await _service.StartWorkflowAsync(request.TenantId, request.WorkflowType, request.StepName, request.Input);
+            return Ok(new { success = true, eventId = evt.EventId, workflowId = evt.WorkflowId, status = evt.Status });
+        }
+        /// <summary>
+        /// Complete Step.
+        /// </summary>
+        /// <param name="eventId">The unique identifier.</param>
+        /// <param name="request">The request payload.</param>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
+        [HttpPost("workflows/{eventId}/complete")]
+        public async Task<IActionResult> CompleteStep(string eventId, [FromBody] CompleteStepRequest request)
+        {
+            var evt = await _service.Co
+============================== Scripts/deploy/stage-runbook-executor-context.ps1
+<<<<<<< C:\Code\KoreNetFinal\mergework\041\ours
+=======
+    "Scripts/rb_cbe_eswatini_edge_mssql_bootstrap_001.py",
+    "Scripts/rb_sbs_eswatini_edge_mssql_bootstrap_001.py",
+>>>>>>> C:\Code\KoreNetFinal\mergework\041\theirs
+============================== Scripts/migrations/koreid_foundation_migration.py
+<<<<<<< C:\Code\KoreNetFinal\mergework\042\ours
+                """)
+            result = {**receipt, "status": "COMPLETED_LOCAL", "executed": True, "snapshot": snapshot_receipt}
+=======
+                """
+            )
+            result = {
+                **receipt,
+                "status": "COMPLETED",
+                "executed": True,
+                "snapshot": snapshot_receipt,
+            }
+>>>>>>> C:\Code\KoreNetFinal\mergework\042\theirs
+============================== Scripts/rb_fnb_account_onboard_001.py
+<<<<<<< C:\Code\KoreNetFinal\mergework\043\ours
+    print(json.dumps({
+        "status": "COMPLETED_LOCAL",
+        "runbookId": RUNBOOK_ID,
+        "correlationId": correlation_id,
+        "vaultId": vault_id,
+        "pairingId": pairing_id,
+        "linkedAccountId": link_id,
+        "ownerId": parameters["ownerId"],
+        "koreId": kore_id,
+        "accountEnding": account_number[-4:],
+        "currency": currency,
+        "role": role,
+        "openingBalance": "0",
+        "isReconciled": False,
+        "ledgerSyncEnabled": False,
+        "stpEnabled": False,
+        "movesMoney": False,
+    }, separators=(",", ":")))
+=======
+    print(
+        json.dumps(
+            {
+                "status": "COMPLETED",
+                "runbookId": RUNBOOK_ID,
+                "correlationId": correlation_id,
+                "vaultId": vault_id,
+                "pairingId": pairing_id,
+                "linkedAccountId": link_id,
+                "ownerId": parameters["ownerId"],
+                "koreId": kore_id,
+                "accountEnding": account_number[-4:],
+                "currency": currency,
+                "role": role,
+                "openingBalance": "0",
+                "isReconciled": False,
+                "ledgerSyncEnabled": False,
+                "stpEnabled": False,
+                "movesMoney": False,
+            },
+            separators=(",", ":"),
+        )
+    )
+>>>>>>> C:\Code\KoreNetFinal\mergework\043\theirs
+============================== Sentinel.Core/Data/DesignTimeSentinelDbContextFactory.cs
+<<<<<<< C:\Code\KoreNetFinal\mergework\044\ours
+        var cs = Environment.GetEnvironmentVariable("KORENET_SQL_CONNECTION")
+                 ?? Environment.GetEnvironmentVariable("SQL_CONNECTION_STRING")
+                 ?? Environment.GetEnvironmentVariable("AZURE_SQL_CONNECTION_STRING")
+                 ?? "Server=localhost;Database=fabric_design;User Id=sa;Password=design-time-only;Encrypt=False;TrustServerCertificate=True";
+        var opts = new DbContextOptionsBuilder<FabricDbContext>()
+            .UseSqlServer(cs)
+            .Options;
+        return new FabricDbContext(opts);
+=======
+        var optionsBuilder = new DbContextOptionsBuilder<SentinelDbContext>();
+        var connectionString = Environment.GetEnvironmentVariable("SENTINEL_CORE_DB_CONNECTION")
+            ?? throw new InvalidOperationException("Postgres connection string is not configured; the hardcoded korenetprog fallback was removed (fail closed).");
+        optionsBuilder.UseKoreDb(connectionString);
+        return new SentinelDbContext(optionsBuilder.Options);
+>>>>>>> C:\Code\KoreNetFinal\mergework\044\theirs
+============================== Sentinel.Escalation.Module/Data/DesignTimeSentinelEscalationDbContextFactory.cs
+<<<<<<< C:\Code\KoreNetFinal\mergework\046\ours
+        var cs = Environment.GetEnvironmentVariable("KORENET_SQL_CONNECTION")
+                 ?? Environment.GetEnvironmentVariable("SQL_CONNECTION_STRING")
+                 ?? Environment.GetEnvironmentVariable("AZURE_SQL_CONNECTION_STRING")
+                 ?? "Server=localhost;Database=fabric_design;User Id=sa;Password=design-time-only;Encrypt=False;TrustServerCertificate=True";
+        var opts = new DbContextOptionsBuilder<FabricDbContext>()
+            .UseSqlServer(cs)
+            .Options;
+        return new FabricDbContext(opts);
+=======
+        public SentinelDbContext CreateDbContext(string[] args)
+        {
+            var cs = Environment.GetEnvironmentVariable("SENTINEL_ESCALATION_DB_CONNECTION")
+                     ?? Environment.GetEnvironmentVariable("AZURE_SQL_CONNECTION_STRING")
+                     ?? Environment.GetEnvironmentVariable("ConnectionStrings__SentinelDb");
+
+            if (string.IsNullOrWhiteSpace(cs))
+                cs = Environment.GetEnvironmentVariable("KORENET_SQL_CONNECTION_STRING") ?? throw new InvalidOperationException("PRODUCTION ENFORCEMENT: Set KORENET_SQL_CONNECTION_STRING for EF migrations.");
+            var opts = new DbContextOptionsBuilder<SentinelDbContext>()
+                .UseKoreDb(cs)
+                .Options;
+            return new SentinelDbContext(opts);
+        }
+>>>>>>> C:\Code\KoreNetFinal\mergework\046\theirs
+============================== Sentinel.Escalation.Module/Sentinel.Escalation.Module.csproj
+<<<<<<< C:\Code\KoreNetFinal\mergework\047\ours
+    <ProjectReference Include="..\Fabric.Data\Fabric.Data.csproj" />
+=======
+    <ProjectReference Include="..\KoreNet.Common\KoreNet.Common.csproj" />
+>>>>>>> C:\Code\KoreNetFinal\mergework\047\theirs
+============================== Sentinel.Escalation.Module/SentinelEscalationModule.cs
+<<<<<<< C:\Code\KoreNetFinal\mergework\048\ours
+        // Sentinel persistence — all data access via the shared Fabric data layer (SQL Server).
+        // Fail-closed: AddFabricData throws [DB-CONNECTION] when no FabricDb
+        // connection string resolves.
+        services.AddFabricData(configuration);
+=======
+        // Register DbContext - SQL Server via KoreDb provider-neutral resolution.
+        // PostgreSQL is no longer an application persistence provider; the legacy
+        // pgConnectionString argument is ignored by UseKoreDb.
+        var connectionString = configuration.GetConnectionString("SentinelDb")
+            ?? configuration.GetConnectionString("FabricDb");
+
+        services.AddDbContext<SentinelDbContext>(options =>
+        {
+            options.UseKoreDb(connectionString, configuration, "SentinelDb",
+                sqlserver =>
+                {
+                    sqlserver.EnableRetryOnFailure(3);
+                    sqlserver.CommandTimeout(30);
+                });
+
+            // Entities still carry Npgsql store-type annotations (jsonb/uuid/text)
+            // that KoreDb's PgLegacyTypeMapModelCustomizer remaps to SQL Server types
+            // at runtime, while the migration snapshot predates the remap — EF Core
+            // reports PendingModelChangesWarning and MigrateAsync refuses to run.
+            // The SqlServerBaseline migration is the authoritative schema, so the
+            // warning is expected noise here and is suppressed.
+            options.ConfigureWarnings(w => w.Ignore(
+                Microsoft.EntityFrameworkCore.Diagnostics.RelationalEventId.PendingModelChangesWarning));
+        });
+>>>>>>> C:\Code\KoreNetFinal\mergework\048\theirs
+============================== Sentinel.Inbound.Module/Data/DesignTimeSentinelInboundDbContextFactory.cs
+<<<<<<< C:\Code\KoreNetFinal\mergework\050\ours
+        var cs = Environment.GetEnvironmentVariable("KORENET_SQL_CONNECTION")
+                 ?? Environment.GetEnvironmentVariable("SQL_CONNECTION_STRING")
+                 ?? Environment.GetEnvironmentVariable("AZURE_SQL_CONNECTION_STRING")
+                 ?? "Server=localhost;Database=fabric_design;User Id=sa;Password=design-time-only;Encrypt=False;TrustServerCertificate=True";
+        var opts = new DbContextOptionsBuilder<FabricDbContext>()
+            .UseSqlServer(cs)
+            .Options;
+        return new FabricDbContext(opts);
+=======
+        var optionsBuilder = new DbContextOptionsBuilder<SentinelInboundDbContext>();
+        var connectionString = Environment.GetEnvironmentVariable("SENTINEL_INBOUND_DB_CONNECTION")
+            ?? throw new InvalidOperationException("Postgres connection string is not configured; the hardcoded korenetprog fallback was removed (fail closed).");
+        optionsBuilder.UseKoreDb(connectionString);
+        return new SentinelInboundDbContext(optionsBuilder.Options);
+>>>>>>> C:\Code\KoreNetFinal\mergework\050\theirs
+============================== Sentinel.Inbound.Module/Extensions/SentinelInboundServiceExtensions.cs
+<<<<<<< C:\Code\KoreNetFinal\mergework\051\ours
+        // Sentinel persistence — all data access via the shared Fabric data layer
+        // (SQL Server). Fail-closed: AddFabricData throws [DB-CONNECTION] when no
+        // FabricDb connection string resolves.
+        services.AddFabricData(configuration);
+=======
+        var connectionString = configuration.GetConnectionString("SentinelDb")
+            ?? configuration.GetConnectionString("DefaultConnection")
+            ?? configuration["ConnectionString"]
+            ?? configuration["SqlConnectionString"];
+
+        if (!string.IsNullOrEmpty(connectionString))
+        {
+            services.AddDbContext<SentinelInboundDbContext>(options =>
+            {
+                options.UseKoreDb(connectionString, configuration, "SentinelDb", sqlserver: npgsqlOptions =>
+                {
+                    npgsqlOptions.EnableRetryOnFailure(
+                        maxRetryCount: 5,
+                        maxRetryDelay: TimeSpan.FromSeconds(30),
+                        errorNumbersToAdd: null);
+                    npgsqlOptions.CommandTimeout(60);
+                });
+
+                // Npgsql store-type annotations remapped by KoreDb's
+                // PgLegacyTypeMapModelCustomizer trigger PendingModelChangesWarning;
+                // SqlServerBaseline is the authoritative schema.
+                options.ConfigureWarnings(w => w.Ignore(
+                    Microsoft.EntityFrameworkCore.Diagnostics.RelationalEventId.PendingModelChangesWarning));
+            });
+        }
+>>>>>>> C:\Code\KoreNetFinal\mergework\051\theirs
+============================== Sentinel.Inbound.Worker/Program.cs
+<<<<<<< C:\Code\KoreNetFinal\mergework\052\ours
+=======
+var sqlConnectionString = KoreDb.ResolveConnectionString(builder.Configuration, "SentinelInboundDb")
+    ?? throw new InvalidOperationException("[DB-CONNECTION] SQL Server connection string is required for Sentinel Inbound Worker.");
+
+builder.Services.AddDbContext<SentinelInboundDbContext>(options =>
+{
+    options.UseKoreDb(sqlConnectionString, builder.Configuration, "SentinelInboundDb", sqlserver: npgsqlOptions =>
+    {
+        npgsqlOptions.EnableRetryOnFailure(
+            maxRetryCount: 5,
+            maxRetryDelay: TimeSpan.FromSeconds(30),
+            errorNumbersToAdd: null);
+        npgsqlOptions.CommandTimeout(60);
+    });
+
+    // The Npgsql store-type annotations remapped by KoreDb's
+    // PgLegacyTypeMapModelCustomizer make EF report PendingModelChangesWarning;
+    // SqlServerBaseline is the authoritative schema, so suppress the noise.
+    options.ConfigureWarnings(w => w.Ignore(
+        Microsoft.EntityFrameworkCore.Diagnostics.RelationalEventId.PendingModelChangesWarning));
+});
+
+>>>>>>> C:\Code\KoreNetFinal\mergework\052\theirs
+============================== Sentinel.LedgerFinality/Data/LedgerFinalityDbContext.cs
+<<<<<<< C:\Code\KoreNetFinal\mergework\054\ours
+    protected override void OnConfiguring(DbContextOptionsBuilder optionsBuilder)
+    {
+        base.OnConfiguring(optionsBuilder);
+        optionsBuilder.ConfigureWarnings(w =>
+            w.Ignore(Microsoft.EntityFrameworkCore.Diagnostics.RelationalEventId.PendingModelChangesWarning));
+=======
+    // Core transaction tracking
+    public DbSet<LedgerFinalityTransaction> Transactions { get; set; } = null!;
+    public DbSet<LedgerStateTransition> StateTransitions { get; set; } = null!;
+
+    // Phase 2: Posting Attestation
+    public DbSet<PostingAttestation> PostingAttestations { get; set; } = null!;
+
+    // Phase 3: Hard SLA Clock
+    public DbSet<HardSlaClockEntry> HardSlaClockEntries { get; set; } = null!;
+
+    // Phase 4: Regulator Bundle
+    public DbSet<RegulatorBundle> RegulatorBundles { get; set; } = null!;
+
+    // Phase 5: Narrative Lock
+    public DbSet<NarrativeLock> NarrativeLocks { get; set; } = null!;
+
+    // Phase 6: Replay Settlement
+    public DbSet<ReplaySettlementRecord> ReplaySettlementRecords { get; set; } = null!;
+
+    // Phase 7: Spendability Tests
+    public DbSet<SpendabilityTest> SpendabilityTests { get; set; } = null!;
+
+    // Phase 8: Pattern Tracking
+    public DbSet<PatternTracker> PatternTrackers { get; set; } = null!;
+    public DbSet<PatternExposureReport> PatternExposureReports { get; set; } = null!;
+
+    // Violation Events
+    public DbSet<LedgerViolationEvent> ViolationEvents { get; set; } = null!;
+
+    // Phase 9: Auto-Execution Logs
+    public DbSet<SentinelAutoActionLog> AutoActionLogs { get; set; } = null!;
+
+    protected override void OnModelCreating(ModelBuilder modelBuilder)
+    {
+        base.OnModelCreating(modelBuilder);
+
+        // Set schema
+        modelBuilder.HasDefaultSchema("ledger_finality");
+
+        // LedgerFinalityTransaction configuration
+        modelBuilder.Entity<LedgerFinalityTransaction>(entity =>
+        {
+            entity.ToTable("transactions");
+            entity.HasKey(e => e.Id);
+            entity.HasIndex(e => e.KoreId).IsUnique();
+            entity.HasIndex(e => e.Uetr);
+            entity.HasIndex(e => e.Imad);
+            entity.HasIndex(e => e.Omad);
+            entity.HasIndex(e => e.CurrentState);
+            entity.HasIndex(e => e.IsInViolation);
+            entity.HasIndex(e => e.IsFrozen);
+            entity.HasIndex(e => e.SenderBankCode);
+            entity.HasIndex(e => e.ReceiverBankCode);
+            entity.HasIndex(e => e.Corridor);
+            entity.HasIndex(e => e.SettledAt);
+            entity.HasIndex(e => new { e.CurrentState, e.IsInViolation });
+            entity.HasIndex(e => new { e.ReceiverBankCode, e.CurrentState });
+
+            entity.Property(e => e.KoreId).HasMaxLength(100).IsRequired();
+            entity.Property(e => e.Uetr).HasMaxLength(50);
+            entity.Property(e => e.Imad).HasMaxLength(50);
+            entity.Property(e => e.Omad).HasMaxLength(50);
+            entity.Property(e => e
+============================== Sentinel.Module/Data/DesignTimeSentinelDbContextFactory.cs
+<<<<<<< C:\Code\KoreNetFinal\mergework\057\ours
+        var cs = Environment.GetEnvironmentVariable("KORENET_SQL_CONNECTION")
+                 ?? Environment.GetEnvironmentVariable("SQL_CONNECTION_STRING")
+                 ?? Environment.GetEnvironmentVariable("AZURE_SQL_CONNECTION_STRING")
+                 ?? "Server=localhost;Database=fabric_design;User Id=sa;Password=design-time-only;Encrypt=False;TrustServerCertificate=True";
+        var opts = new DbContextOptionsBuilder<FabricDbContext>()
+            .UseSqlServer(cs)
+            .Options;
+        return new FabricDbContext(opts);
+=======
+        var optionsBuilder = new DbContextOptionsBuilder<SentinelDbContext>();
+        var connectionString = Environment.GetEnvironmentVariable("SENTINEL_MODULE_DB_CONNECTION")
+            ?? Environment.GetEnvironmentVariable("KORENET_SQL_CONNECTION_STRING") ?? throw new InvalidOperationException("PRODUCTION ENFORCEMENT: Set KORENET_SQL_CONNECTION_STRING for EF migrations.");
+        optionsBuilder.UseKoreDb(connectionString);
+        return new SentinelDbContext(optionsBuilder.Options);
+>>>>>>> C:\Code\KoreNetFinal\mergework\057\theirs
+============================== Sentinel.Module/Program.cs
+<<<<<<< C:\Code\KoreNetFinal\mergework\058\ours
+// Sentinel persistence — all data access via the shared Fabric data layer
+// (SQL Server, schema "sentinel"). Fail-closed: AddFabricData throws
+// [DB-CONNECTION] when no FabricDb connection string resolves.
+builder.Services.AddFabricData(builder.Configuration);
+=======
+// Add DbContext - Always use Azure SQL
+var connectionString = builder.Configuration.GetConnectionString("SentinelDb")
+    ?? Environment.GetEnvironmentVariable("SENTINEL_DB_CONNECTION_STRING")
+    ?? Environment.GetEnvironmentVariable("KORENET_SQL_CONNECTION_STRING")
+    ?? throw new InvalidOperationException("SentinelDb connection string is not configured. Set ConnectionStrings__SentinelDb or KORENET_SQL_CONNECTION_STRING.");
+
+builder.Services.AddDbContext<SentinelDbContext>(options =>
+    options.UseKoreDb(connectionString, sqlserver: npgsqlOptions =>
+    {
+        npgsqlOptions.MigrationsHistoryTable("__EFMigrationsHistory", "sentinel");
+        npgsqlOptions.EnableRetryOnFailure(3);
+    }));
+>>>>>>> C:\Code\KoreNetFinal\mergework\058\theirs
+============================== Sentinel/KoreNet.Sentinel.Worker/Data/DesignTimeSentinelDbContextFactory.cs
+<<<<<<< C:\Code\KoreNetFinal\mergework\061\ours
+        var cs = Environment.GetEnvironmentVariable("KORENET_SQL_CONNECTION")
+                 ?? Environment.GetEnvironmentVariable("SQL_CONNECTION_STRING")
+                 ?? Environment.GetEnvironmentVariable("AZURE_SQL_CONNECTION_STRING")
+                 ?? "Server=localhost;Database=fabric_design;User Id=sa;Password=design-time-only;Encrypt=False;TrustServerCertificate=True";
+        var opts = new DbContextOptionsBuilder<FabricDbContext>()
+            .UseSqlServer(cs)
+            .Options;
+        return new FabricDbContext(opts);
+=======
+        var optionsBuilder = new DbContextOptionsBuilder<SentinelDbContext>();
+        var connectionString = Environment.GetEnvironmentVariable("SENTINEL_WORKER_DB_CONNECTION")
+            ?? Environment.GetEnvironmentVariable("KORENET_SQL_CONNECTION_STRING") ?? throw new InvalidOperationException("PRODUCTION ENFORCEMENT: Set KORENET_SQL_CONNECTION_STRING for EF migrations.");
+        optionsBuilder.UseKoreDb(connectionString);
+        return new SentinelDbContext(optionsBuilder.Options);
+>>>>>>> C:\Code\KoreNetFinal\mergework\061\theirs
+============================== Sentinel/KoreNet.Sentinel.Worker/Extensions/VisibilityWatchdogServiceExtensions.cs
+<<<<<<< C:\Code\KoreNetFinal\mergework\062\ours
+        // Visibility Watchdog persistence — all data access via the shared Fabric
+        // data layer (SQL Server, schema "sentinel"). Fail-closed: AddFabricData
+        // throws [DB-CONNECTION] when no FabricDb connection string resolves.
+        services.AddFabricData(configuration);
+=======
+        // Add DbContext
+        var connectionString = configuration.GetConnectionString("SentinelDb") 
+            ?? configuration["SentinelDb:ConnectionString"];
+        
+        if (!string.IsNullOrEmpty(connectionString))
+        {
+            services.AddDbContext<SentinelDbContext>(options =>
+                options.UseKoreDb(connectionString, sqlserver: npgsqlOptions =>
+                {
+                    npgsqlOptions.EnableRetryOnFailure(
+                        maxRetryCount: 3,
+                        maxRetryDelay: TimeSpan.FromSeconds(10),
+                        errorNumbersToAdd: null);
+                }));
+        }
+>>>>>>> C:\Code\KoreNetFinal\mergework\062\theirs
+============================== Sentinel/KoreNet.Sentinel.Worker/KoreNet.Sentinel.Worker.csproj
+<<<<<<< C:\Code\KoreNetFinal\mergework\063\ours
+=======
+    <PackageReference Include="Microsoft.EntityFrameworkCore.SqlServer" Version="10.0.3" />
+    <PackageReference Include="Npgsql.EntityFrameworkCore.PostgreSQL" Version="10.0.0" />
+>>>>>>> C:\Code\KoreNetFinal\mergework\063\theirs
+============================== SentinelLiveMonitor.Module/Program.cs
+<<<<<<< C:\Code\KoreNetFinal\mergework\064\ours
+// Sentinel.Core's ISentinelLiveMonitorPersistenceService injects the base DbContext;
+// forward it to the shared Fabric context so persistence resolves correctly.
+builder.Services.AddScoped<DbContext>(sp => sp.GetRequiredService<FabricDbContext>());
+=======
+builder.Services.AddDbContext<FabricDbContext>(options =>
+    options.UseKoreDb(connectionString));
+>>>>>>> C:\Code\KoreNetFinal\mergework\064\theirs
+============================== Tools/mcp-sovereign-gateway-server/src/index.ts
+<<<<<<< C:\Code\KoreNetFinal\mergework\069\ours
+    ...(method === 'POST' ? { body: bodyBytes } : {}),
+=======
+    redirect: 'error',
+    body: bodyBytes,
+>>>>>>> C:\Code\KoreNetFinal\mergework\069\theirs
+============================== Tools/runbook-executor/src/clusterWorkloadRepairRunbook.test.ts
+<<<<<<< C:\Code\KoreNetFinal\mergework\071\ours
+});
+=======
+});
+>>>>>>> C:\Code\KoreNetFinal\mergework\071\theirs
+============================== Tools/runbook-executor/src/dualApproval.ts
+<<<<<<< C:\Code\KoreNetFinal\mergework\073\ours
+      maker: {
+        authorityId: string;
+        authorityRole: string;
+        nonceSha256: string;
+        acceptanceReceipt: ApprovalAcceptanceReceipt;
+      };
+      checker: {
+        authorityId: string;
+        authorityRole: string;
+        nonceSha256: string;
+        acceptanceReceipt: ApprovalAcceptanceReceipt;
+      };
+=======
+      maker: { authorityId: string; authorityRole: string; nonceSha256: string; acceptanceReceipt: ApprovalAcceptanceReceipt };
+      checker: { authorityId: string; authorityRole: string; nonceSha256: string; acceptanceReceipt: ApprovalAcceptanceReceipt };
+>>>>>>> C:\Code\KoreNetFinal\mergework\073\theirs
+============================== Tools/runbook-executor/src/kcm1PayrollReadinessRegistration.test.ts
+<<<<<<< C:\Code\KoreNetFinal\mergework\075\ours
+    const generic = source.indexOf('SCRIPT_RUNBOOK_SCRIPTS[runbookId]');
+=======
+    const generic = source.indexOf('else if (SCRIPT_RUNBOOK_SCRIPTS[runbookId])');
+>>>>>>> C:\Code\KoreNetFinal\mergework\075\theirs
+============================== Tools/runbook-executor/src/omegaFinalRolloutRunbook.ts
+<<<<<<< C:\Code\KoreNetFinal\mergework\076\ours
+export const KORENET_NS_FASTAPI_ROLLOUT_RUNBOOK_ID =
+  'RB-KORENET-NS-FASTAPI-ROLLOUT-001';
+=======
+export const MCP_SETTLEMENT_ROLLOUT_RUNBOOK_ID =
+  'RB-MCP-SETTLEMENT-ROLLOUT-001';
+export const WATCHDOG_ROLLOUT_RUNBOOK_ID =
+  'RB-WATCHDOG-ROLLOUT-001';
+export const MCP_CONTROL_PLANE_ROLLOUT_RUNBOOK_ID =
+  'RB-MCP-CONTROL-PLANE-ROLLOUT-001';
+export const MCP_TREASURY_OPS_ROLLOUT_RUNBOOK_ID =
+  'RB-MCP-TREASURY-OPS-ROLLOUT-001';
+export const WISE_PORTAL_ROLLOUT_RUNBOOK_ID =
+  'RB-WISE-PORTAL-ROLLOUT-001';
+export const KORENET_NS_FASTAPI_ROLLOUT_RUNBOOK_ID =
+  'RB-KORENET-NS-FASTAPI-ROLLOUT-001';
+export const KORENET_API_ROLLOUT_RUNBOOK_ID =
+  'RB-KORENET-API-ROLLOUT-001';
+export const KORENET_AKSKORNEET_WISE_ROLLOUT_RUNBOOK_ID =
+  'RB-KORENET-AKSKORNEET-WISE-ROLLOUT-001';
+>>>>>>> C:\Code\KoreNetFinal\mergework\076\theirs
+============================== execute_emirates_5b_redirect_barclays_suisse_comprehensive.py
+<<<<<<< C:\Code\KoreNetFinal\mergework\078\ours
+            "LICK HMAC key unavailable from sovereign shim. Refusing to sign."
+        )
+=======
+        "LICK HMAC key unavailable from sovereign shim. Refusing to sign."
+    )
+>>>>>>> C:\Code\KoreNetFinal\mergework\078\theirs
+============================== execute_fnb_awanprop_1b_grpc_cluster.py
+<<<<<<< C:\Code\KoreNetFinal\mergework\079\ours
+        raise RuntimeError(
+            "LICK HMAC key unavailable from sovereign shim. Refusing to sign."
+        )
+
+    channel = "settle-rail"
+    pid = _payment_id(channel)
+    inst = _instruction(channel)
+
+    # Claim BEFORE the money-moving POST.
+    guard = None
+    if PaymentGuard is not None:
+        guard = _get_payment_guard()
+        claim = guard.claim(pid, inst, channel="payments-settle")
+        if claim.status == "duplicate":
+            raise DuplicateSubmission(
+                f"{pid}: {claim.detail or 'already dispatched — do not resubmit'}"
+            )
+        if claim.status == "indeterminate":
+            raise IndeterminateSubmission(f"{pid}: {claim.detail}")
+
+=======
+        raise RuntimeError("LICK HMAC key unavailable from sovereign shim. Refusing to sign.")
+>>>>>>> C:\Code\KoreNetFinal\mergework\079\theirs
+============================== execute_fnb_overdraft_governor_release.py
+<<<<<<< C:\Code\KoreNetFinal\mergework\080\ours
+=======
+        if not lick_key:
+            raise RuntimeError(
+            "LICK HMAC key unavailable from sovereign shim. Refusing to sign."
+        )
+>>>>>>> C:\Code\KoreNetFinal\mergework\080\theirs
+============================== execute_fnb_treasury_150k_sugar_creek_consulting_transfer.py
+<<<<<<< C:\Code\KoreNetFinal\mergework\081\ours
+=======
+        """Auto-generated execution method."""
+        print(f"Executing {self.__class__.__name__}.execute...")
+        return {"status": "EXECUTED", "class": self.__class__.__name__}
+
+
+def submit_to_production_rail(self, payload):
+    """Submit payment to KoreNet production rail via real API call"""
+    import time as _time
+
+    api_base_url = os.getenv("KORENET_API_URL", "https://api.korenet.cloud/api")
+    jwt_token = os.getenv("JWT_BEARER", "")
+    if not jwt_token:
+        jwt_token = os.getenv("KORENET_PROD_TOKEN", "")
+    from kore_lick_key_shim import fetch_lick_hmac_key_from_azure as _lick_shim
+    lick_key = _lick_shim()
+    if not lick_key:
+        raise RuntimeError("LICK HMAC key unavailable from sovereign shim. Refusing to sign.")
+    lick_ts = str(int(_time.time()))
+    canonical = payload.get("transferId", "") + "\n" + lick_ts
+    lick_sig = hmac.new(
+        lick_key, canonical.encode(), hashlib.sha256
+    ).hexdigest()
+    headers = {
+        "Authorization": f"Bearer {jwt_token}",
+        "Content-Type": "application/json",
+        "x-lick-signature": lick_sig,
+        "x-lick-ts": lick_ts,
+        "x-sentinel-trace": payload.get("uetr", ""),
+    }
+    response = requests.post(
+        f"{api_base_url}/v1/payments/settle",
+        json=payload,
+        headers=headers,
+        timeout=120,
+    )
+    if response.status_code >= 400:
+        print(f"Production rail response: {response.status_code}")
+    try:
+        return response.json()
+    except Exception:
+        return {
+            "status": response.status_code,
+            "message": response.text[:500] if response.text else "No response body",
+        }
+
+    def execute(self):
+>>>>>>> C:\Code\KoreNetFinal\mergework\081\theirs
+============================== execute_force_mt910_all_transactions_complete.py
+<<<<<<< C:\Code\KoreNetFinal\mergework\082\ours
+            "LICK HMAC key unavailable from sovereign shim. Refusing to sign."
+        )
+=======
+        "LICK HMAC key unavailable from sovereign shim. Refusing to sign."
+    )
+>>>>>>> C:\Code\KoreNetFinal\mergework\082\theirs
+============================== execute_gbcc_tier2_operations_escalation_E99838C2.py
+<<<<<<< C:\Code\KoreNetFinal\mergework\083\ours
+            "LICK HMAC key unavailable from sovereign shim. Refusing to sign."
+        )
+=======
+        "LICK HMAC key unavailable from sovereign shim. Refusing to sign."
+    )
+>>>>>>> C:\Code\KoreNetFinal\mergework\083\theirs
+============================== execute_gbcc_tier3_compliance_notice_E99838C2.py
+<<<<<<< C:\Code\KoreNetFinal\mergework\084\ours
+            "LICK HMAC key unavailable from sovereign shim. Refusing to sign."
+        )
+=======
+        "LICK HMAC key unavailable from sovereign shim. Refusing to sign."
+    )
+>>>>>>> C:\Code\KoreNetFinal\mergework\084\theirs
+============================== execute_gfo_orchestrator.py
+<<<<<<< C:\Code\KoreNetFinal\mergework\085\ours
+            "LICK HMAC key unavailable from sovereign shim. Refusing to sign."
+        )
+=======
+        "LICK HMAC key unavailable from sovereign shim. Refusing to sign."
+    )
+>>>>>>> C:\Code\KoreNetFinal\mergework\085\theirs
+============================== execute_gfo_swift_confirmation_emt_afri_vision.py
+<<<<<<< C:\Code\KoreNetFinal\mergework\086\ours
+            "LICK HMAC key unavailable from sovereign shim. Refusing to sign."
+        )
+=======
+        "LICK HMAC key unavailable from sovereign shim. Refusing to sign."
+    )
+>>>>>>> C:\Code\KoreNetFinal\mergework\086\theirs
+============================== execute_global_flush_nostros_lick_uv.py
+<<<<<<< C:\Code\KoreNetFinal\mergework\087\ours
+            "LICK HMAC key unavailable from sovereign shim. Refusing to sign."
+        )
+=======
+        "LICK HMAC key unavailable from sovereign shim. Refusing to sign."
+    )
+>>>>>>> C:\Code\KoreNetFinal\mergework\087\theirs
+============================== execute_global_forced_credit_trace_and_fix.py
+<<<<<<< C:\Code\KoreNetFinal\mergework\088\ours
+
+    lick_key = _lick_shim()
+    if not lick_key:
+        raise RuntimeError(
+            "LICK HMAC key unavailable from sovereign shim. Refusing to sign."
+        )
+=======
+    lick_key = _lick_shim()
+    if not lick_key:
+        raise RuntimeError("LICK HMAC key unavailable from sovereign shim. Refusing to sign.")
+>>>>>>> C:\Code\KoreNetFinal\mergework\088\theirs
+============================== execute_global_nostro_flush_rollback.py
+<<<<<<< C:\Code\KoreNetFinal\mergework\089\ours
+            "LICK HMAC key unavailable from sovereign shim. Refusing to sign."
+        )
+=======
+        "LICK HMAC key unavailable from sovereign shim. Refusing to sign."
+    )
+>>>>>>> C:\Code\KoreNetFinal\mergework\089\theirs
+============================== execute_global_operations.py
+<<<<<<< C:\Code\KoreNetFinal\mergework\090\ours
+            "LICK HMAC key unavailable from sovereign shim. Refusing to sign."
+        )
+=======
+        "LICK HMAC key unavailable from sovereign shim. Refusing to sign."
+    )
+>>>>>>> C:\Code\KoreNetFinal\mergework\090\theirs
+============================== execute_kore_operations_onboarding_treasury_golive.py
+<<<<<<< C:\Code\KoreNetFinal\mergework\091\ours
+            "LICK HMAC key unavailable from sovereign shim. Refusing to sign."
+        )
+=======
+        "LICK HMAC key unavailable from sovereign shim. Refusing to sign."
+    )
+>>>>>>> C:\Code\KoreNetFinal\mergework\091\theirs
+============================== execute_lick_rollback_500m_eur_deutsche_bank.py
+<<<<<<< C:\Code\KoreNetFinal\mergework\092\ours
+            "LICK HMAC key unavailable from sovereign shim. Refusing to sign."
+        )
+=======
+        "LICK HMAC key unavailable from sovereign shim. Refusing to sign."
+    )
+>>>>>>> C:\Code\KoreNetFinal\mergework\092\theirs
+============================== execute_ovex_test_production.py
+<<<<<<< C:\Code\KoreNetFinal\mergework\093\ours
+            "LICK HMAC key unavailable from sovereign shim. Refusing to sign."
+        )
+=======
+        "LICK HMAC key unavailable from sovereign shim. Refusing to sign."
+    )
+>>>>>>> C:\Code\KoreNetFinal\mergework\093\theirs
+============================== execute_real_s2siban_via_fabric_payments.py
+<<<<<<< C:\Code\KoreNetFinal\mergework\094\ours
+            "LICK HMAC key unavailable from sovereign shim. Refusing to sign."
+        )
+=======
+        "LICK HMAC key unavailable from sovereign shim. Refusing to sign."
+    )
+>>>>>>> C:\Code\KoreNetFinal\mergework\094\theirs
+============================== execute_real_sunnex_alpha_refinery_level34_traces.py
+<<<<<<< C:\Code\KoreNetFinal\mergework\095\ours
+    def generate_comprehensive_report(
+        self, real_sunnex_results: Dict[str, Any], alpha_refinery_results: Dict[str, Any]
+    ) -> str:
+=======
+    def generate_comprehensive_report(self, real_sunnex_results: Dict[str, Any], real_sunnex_results_dup: Dict[str, Any]) -> str:
+>>>>>>> C:\Code\KoreNetFinal\mergework\095\theirs
+============================== execute_royal_sikhomo_kingdom_sovereign_perpetual_treasury (1).py
+<<<<<<< C:\Code\KoreNetFinal\mergework\096\ours
+    lick_key = _lick_shim()
+    if not lick_key:
+        raise RuntimeError("LICK HMAC key unavailable from sovereign shim. Refusing to sign.")
+=======
+
+    lick_key = _lick_shim()
+    if not lick_key:
+        raise RuntimeError(
+            "LICK HMAC key unavailable from sovereign shim. Refusing to sign."
+        )
+>>>>>>> C:\Code\KoreNetFinal\mergework\096\theirs
+============================== execute_royal_sikhomo_kingdom_sovereign_perpetual_treasury.py
+<<<<<<< C:\Code\KoreNetFinal\mergework\097\ours
+    lick_key = _lick_shim()
+    if not lick_key:
+        raise RuntimeError("LICK HMAC key unavailable from sovereign shim. Refusing to sign.")
+=======
+
+    lick_key = _lick_shim()
+    if not lick_key:
+        raise RuntimeError(
+            "LICK HMAC key unavailable from sovereign shim. Refusing to sign."
+        )
+>>>>>>> C:\Code\KoreNetFinal\mergework\097\theirs
+============================== execute_sharpe_phiri_invoice_t0_escrow_settlement.py
+<<<<<<< C:\Code\KoreNetFinal\mergework\098\ours
+            "LICK HMAC key unavailable from sovereign shim. Refusing to sign."
+        )
+=======
+        "LICK HMAC key unavailable from sovereign shim. Refusing to sign."
+    )
+>>>>>>> C:\Code\KoreNetFinal\mergework\098\theirs
+============================== execute_sharpe_phiri_invoice_t0_escrow_settlement_docs_only.py
+<<<<<<< C:\Code\KoreNetFinal\mergework\099\ours
+            "LICK HMAC key unavailable from sovereign shim. Refusing to sign."
+        )
+=======
+        "LICK HMAC key unavailable from sovereign shim. Refusing to sign."
+    )
+>>>>>>> C:\Code\KoreNetFinal\mergework\099\theirs
+============================== execute_sidney_phillips_25m_gbp_hsbc.py
+<<<<<<< C:\Code\KoreNetFinal\mergework\100\ours
+            "LICK HMAC key unavailable from sovereign shim. Refusing to sign."
+        )
+=======
+        "LICK HMAC key unavailable from sovereign shim. Refusing to sign."
+    )
+>>>>>>> C:\Code\KoreNetFinal\mergework\100\theirs
+============================== execute_treasury_booking_post_query.py
+<<<<<<< C:\Code\KoreNetFinal\mergework\101\ours
+            "LICK HMAC key unavailable from sovereign shim. Refusing to sign."
+        )
+=======
+        "LICK HMAC key unavailable from sovereign shim. Refusing to sign."
+    )
+>>>>>>> C:\Code\KoreNetFinal\mergework\101\theirs
+============================== execute_urgent_emirates_5b_5m_10m_redirection_workflow.py
+<<<<<<< C:\Code\KoreNetFinal\mergework\102\ours
+            "LICK HMAC key unavailable from sovereign shim. Refusing to sign."
+        )
+=======
+        "LICK HMAC key unavailable from sovereign shim. Refusing to sign."
+    )
+>>>>>>> C:\Code\KoreNetFinal\mergework\102\theirs
+============================== execute_via_grpc_fabric.py
+<<<<<<< C:\Code\KoreNetFinal\mergework\103\ours
+            "LICK HMAC key unavailable from sovereign shim. Refusing to sign."
+        )
+=======
+        "LICK HMAC key unavailable from sovereign shim. Refusing to sign."
+    )
+>>>>>>> C:\Code\KoreNetFinal\mergework\103\theirs
+============================== execute_wells_fargo_20m_usd_gawad_iolta_t0_transfer.py
+<<<<<<< C:\Code\KoreNetFinal\mergework\104\ours
+            "LICK HMAC key unavailable from sovereign shim. Refusing to sign."
+        )
+=======
+        "LICK HMAC key unavailable from sovereign shim. Refusing to sign."
+    )
+>>>>>>> C:\Code\KoreNetFinal\mergework\104\theirs
+============================== execute_wise_treasury_10m_gbp_blackstone_uk.py
+<<<<<<< C:\Code\KoreNetFinal\mergework\105\ours
+            "LICK HMAC key unavailable from sovereign shim. Refusing to sign."
+        )
+=======
+        "LICK HMAC key unavailable from sovereign shim. Refusing to sign."
+    )
+>>>>>>> C:\Code\KoreNetFinal\mergework\105\theirs
+============================== korenet_infrastructure/api/Dockerfile
+<<<<<<< C:\Code\KoreNetFinal\mergework\108\ours
+COPY governance/ /app/governance/
+COPY settlement_roots/ /app/settlement_roots/
+COPY unified_settlement/ /app/unified_settlement/
+=======
+COPY settlement_roots/ /app/settlement_roots/
+>>>>>>> C:\Code\KoreNetFinal\mergework\108\theirs
+============================== korenet_infrastructure/banking_rails/fnb_connector.py
+<<<<<<< C:\Code\KoreNetFinal\mergework\111\ours
+        if rail in self._DOMESTIC_RAIL_PATHS:
+            return self._initiate_domestic(request, rail, rail_payment_id)
+        if rail in (BankingRailType.SWIFT_PACS008, BankingRailType.SWIFT_GPI):
+            return self._initiate_iso20022(request, rail, rail_payment_id)
+        return self._initiate_payment_execution(request, rail, rail_payment_id)
+
+    def _initiate_domestic(
+        self, request: PaymentRequest, rail: BankingRailType, rail_payment_id: str
+    ) -> PaymentResponse:
+        """RTC / PayShap / EFT domestic rails — api.fnbconnect.co.za surface."""
+        channel = self._DOMESTIC_RAIL_CHANNELS.get(rail, rail.value.lower())
+        instruction_id = (
+            request.idempotency_key or f"{channel.upper()}-{uuid.uuid4().hex[:16]}"
+        )
+        payload = self._domestic_payload(request, channel)
+        payload["instruction_id"] = instruction_id
+        path = self._DOMESTIC_RAIL_PATHS[rail]
+        result = self._http_post(
+            f"{FNB_DOMESTIC_BASE}{path}",
+            payload,
+            token=self._oauth_token or "",
+            extra_headers={
+                "X-Request-ID": instruction_id,
+                "X-Idempotency-Key": instruction_id,
+            },
+        )
+        bank_instruction_id = (
+            result["body"].get("instructionId")
+            or result["body"].get("instruction_id", "")
+            if result["ok"] and isinstance(result["body"], dict)
+            else ""
+        )
+        return PaymentResponse(
+            kore_id=request.kore_id,
+            uetr=request.uetr,
+            rail_payment_id=bank_instruction_id or instruction_id,
+            status=PaymentStatus.SUBMITTED if result["ok"] else PaymentStatus.FAILED,
+            rail_type=rail,
+            submitted_at=datetime.now(timezone.utc).isoformat(),
+            raw_response=result["body"] if isinstance(result["body"], dict) else {},
+            error_code="" if result["ok"] else f"HTTP {result['status_code']}",
+            error_message="" if result["ok"] else json.dumps(result["body"])[:400],
+        )
+
+    def _initiate_iso20022(
+        self, request: PaymentRequest, rail: BankingRailType, rail_payment_id: str
+    ) -> PaymentResponse:
+        """Cross-border ISO 20022 pain.001 — integration.fnb.co.za surface."""
+        payload = {
+            "instruction_id": request.idempotency_key or rail_payment_id,
+            "uetr": request.uetr,
+            "kore_id": request.kore_id,
+            "sender_account": request.sender_account,
+            "beneficiary_account": request.beneficiary_account,
+            "beneficiary_name": request.beneficiary_name or request.beneficiary_account,
+            "amount": float(request.amount),
+            "currency": request.currency,
+            "reference": request.payment_reference or request.remittance_info or "",
+            "debtor_bic": request.sender_bic or FNB_BIC,
+            "creditor_bic": request.beneficiary_bic or "",
+        }
+   
+============================== korenet_infrastructure/banking_rails/rbc_connector.py
+<<<<<<< C:\Code\KoreNetFinal\mergework\112\ours
+from .base import BankingRailType, StatementRetrievalUnavailableError
+=======
+from .base import BankingRailType
+from .h2h_statement_channel import H2HStatementMixin
+>>>>>>> C:\Code\KoreNetFinal\mergework\112\theirs
+============================== korenet_infrastructure/persistence/pg_database.py
+<<<<<<< C:\Code\KoreNetFinal\mergework\113\ours
+"""RETIRED compatibility shim — PostgreSQL persistence layer is gone.
+
+Epic #7978: Postgres is retired; Azure SQL / SQL Server is the only
+relational backend. This module survives only so that legacy import paths
+(``from korenet_infrastructure.persistence.pg_database import
+KoreNetPGDatabase, get_database``) keep resolving while callers migrate.
+
+All names below delegate to :mod:`korenet_infrastructure.persistence.sql_database`
+(the Azure SQL implementation, ``KoreNetSqlDatabase``). There is no psycopg2
+code path, no ``KORENET_PG_*`` / ``POSTGRES_*`` env-var read, and no
+PostgreSQL DDL left in this file — importing it cannot reach a Postgres
+driver or a Postgres server.
+
+New code must import from ``sql_database`` directly.
+"""
+
+from __future__ import annotations
+
+from korenet_infrastructure.persistence.sql_database import (
+    DB_AUTH,
+    DB_CRM,
+    DB_ENTITIES,
+    DB_FABRIC,
+    DB_FX,
+    DB_MONITORING,
+    DB_ONBOARDING,
+    DB_PERSISTENCE,
+    DB_SWIFT,
+    DB_TOPOLOGY,
+    KoreNetSqlDatabase,
+    get_database,
+)
+
+# Back-compat alias: the retired class name resolves to the Azure SQL
+# implementation. ``is_pg``/``backend`` callers should migrate to
+# ``is_sql``/``KoreNetSqlDatabase``; the alias exists so stale imports do not
+# explode, not to keep a Postgres backend alive.
+KoreNetPGDatabase = KoreNetSqlDatabase
+
+# ``backend`` used to return "postgresql" when live; the SQL twin reports
+# "azure_sql". Introspection helpers kept for parity with the old module
+# surface.
+PG_CONNECTION_STRING = ""  # retired: never populated; SQL envs own resolution
+
+__all__ = [
+    "KoreNetPGDatabase",
+    "KoreNetSqlDatabase",
+    "get_database",
+    "PG_CONNECTION_STRING",
+    "DB_FABRIC",
+    "DB_PERSISTENCE",
+    "DB_ONBOARDING",
+    "DB_TOPOLOGY",
+    "DB_SWIFT",
+    "DB_MONITORING",
+    "DB_FX",
+    "DB_AUTH",
+    "DB_CRM",
+    "DB_ENTITIES",
+]
+=======
+"""
+KoreNet PostgreSQL Persistence Layer
+Azure PostgreSQL Flexible Server -- Fabric DB + per-module databases.
+
+Architecture:
+- Fabric DB (korenet_fabric): Shared ledger, audit trail, cross-module data
+- Persistence DB (korenet_persistence): Transactions, state history, bank slips
+- Onboarding DB (korenet_onboarding): Bank onboarding records, checklists
+- Topology DB (korenet_topology): Corridors, regional connectivity
+- SWIFT DB (korenet_swift): SWIFT messages, gpi trackers, correspondent chains
+- Entities DB (korenet_entities): KoreID entity profiles, bank accounts, internet
+  banking profiles, vault pairings, credit lines.
+
+Connection string from Azure Key Vault via KORENET_PG_CONNECTION_STRING env var.
+
+When no connection string is configured (local dev without PostgreSQL), a volatile
+no-PG store is used automatically. SQLite is NOT used.
+"""
+
+import json
+import logging
+import os
+import time
+import uuid
+from contextlib import contextmanager
+from datetime import datetime, timezone
+from typing import Any, Dict, Generator, List, Optional
+
+logger = logging.ge
+============================== services/bank-agent-node/bank_agent/app.py
+<<<<<<< C:\Code\KoreNetFinal\mergework\114\ours
+        # outbound blocking calls currently holding a worker thread
+        self.forwards_in_flight = 0
+=======
+        # holdId -> hold record. Node-side claims only; each is forwarded to
+        # the ingestor as evidence and a hold that cannot be evidenced is
+        # never persisted.
+        self.reservations: Dict[str, Dict[str, Any]] = {}
+        self.blocks: Dict[str, Dict[str, Any]] = {}
+>>>>>>> C:\Code\KoreNetFinal\mergework\114\theirs
+============================== services/finalisation-orchestrator/app.py
+<<<<<<< C:\Code\KoreNetFinal\mergework\115\ours
+from fastapi import FastAPI
+
+# Canonical payment-truth controls (services/shared). The orchestrator's
+# convergence actions and its terminal-complete claim are internal outcomes
+# that advance workflow — each is now preceded by a durable
+# InternalOutcomeDecision (KoreID-chained, JSONL-appended when
+# FIN_DECISION_LOG_PATH is set). An action whose decision cannot be recorded
+# is refused, not executed.
+_shared_dir = os.path.abspath(
+    os.path.join(os.path.dirname(__file__), "..", "shared")
+)
+if _shared_dir not in sys.path:
+    sys.path.insert(0, _shared_dir)
+try:
+    import payment_truth as _pt
+except ImportError:  # pragma: no cover
+    _pt = None
+
+import fencing
+=======
+>>>>>>> C:\Code\KoreNetFinal\mergework\115\theirs
+============================== services/quest-dashboard/app.py
+<<<<<<< C:\Code\KoreNetFinal\mergework\116\ours
+    return jsonify({"status": "ready", "service": 'quest-dashboard', "scope": "process_only", "checks": {}, "blocked": None})
+=======
+    missing = [
+        name
+        for name, value in (
+            ("KORENET_API_URL", os.getenv("KORENET_API_URL", "").strip()),
+            ("KORENET_JWT_SECRET", _service_token()),
+        )
+        if not value
+    ]
+    if missing:
+        return jsonify({"status": "not-ready", "missing": missing}), 503
+    return jsonify({"status": "ready"})
+>>>>>>> C:\Code\KoreNetFinal\mergework\116\theirs

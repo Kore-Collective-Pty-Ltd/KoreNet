@@ -1,0 +1,88 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Document xmlns="urn:iso:std:iso:20022:tech:xsd:pacs.008.001.08">
+  <FIToFICstmrCdtTrf>
+    <GrpHdr>
+      <MsgId>TRN20251130053248CCCB7E</MsgId>
+      <CreDtTm>2025-11-30T05:32:50.642756+00:00Z</CreDtTm>
+      <NbOfTxs>1</NbOfTxs>
+      <SttlmInf>
+        <SttlmMtd>CLRG</SttlmMtd>
+      </SttlmInf>
+    </GrpHdr>
+    <CdtTrfTxInf>
+      <PmtId>
+        <InstrId>TRN20251130053248CCCB7E</InstrId>
+        <EndToEndId>KORE-TXN-14C78F11-5DC9</EndToEndId>
+        <TxId>1feb22b0-6701-4144-989e-1f19331eff50</TxId>
+        <UETR>1feb22b0-6701-4144-989e-1f19331eff50</UETR>
+      </PmtId>
+      <IntrBkSttlmAmt Ccy="USD">40000.0</IntrBkSttlmAmt>
+      <IntrBkSttlmDt>2026-06-25</IntrBkSttlmDt>
+      <ChrgBr>DEBT</ChrgBr>
+      <InstgAgt>
+        <FinInstnId>
+          <BICFI>KORENETVXXX</BICFI>
+          <Nm>KoreNet Infrastructure</Nm>
+        </FinInstnId>
+      </InstgAgt>
+      <InstdAgt>
+        <FinInstnId>
+          <BICFI>CIBCCATT</BICFI>
+          <Nm>Canadian Imperial Bank of Commerce</Nm>
+        </FinInstnId>
+      </InstdAgt>
+      <IntrmyAgt1>
+        <FinInstnId>
+          <BICFI>PNBPUS3NNYC</BICFI>
+          <Nm>Wells Fargo Bank N.A.</Nm>
+        </FinInstnId>
+      </IntrmyAgt1>
+      <Dbtr>
+        <Nm>KORE COLLECTIVE PTY LTD</Nm>
+        <PstlAdr>
+          <StrtNm>KoreNet Primary Settlement Node</StrtNm>
+          <Ctry>ZA</Ctry>
+        </PstlAdr>
+      </Dbtr>
+      <DbtrAcct>
+        <Id>
+          <Othr>
+            <Id>INVESTEC-NOSTRO-MARJORIE-20B</Id>
+          </Othr>
+        </Id>
+      </DbtrAcct>
+      <DbtrAgt>
+        <FinInstnId>
+          <BICFI>IABOROZAXXX</BICFI>
+          <Nm>Investec Bank Limited</Nm>
+        </FinInstnId>
+      </DbtrAgt>
+      <CdtrAgt>
+        <FinInstnId>
+          <BICFI>CIBCCATT</BICFI>
+          <Nm>Canadian Imperial Bank of Commerce</Nm>
+        </FinInstnId>
+      </CdtrAgt>
+      <Cdtr>
+        <Nm>GUY VANDAL</Nm>
+        <PstlAdr>
+          <StrtNm>34 KNOTSBERRY BAY, WINNIPEG, MB, R2N 2X1</StrtNm>
+          <Ctry>CA</Ctry>
+        </PstlAdr>
+      </Cdtr>
+      <CdtrAcct>
+        <Id>
+          <Othr>
+            <Id>5566134</Id>
+          </Othr>
+        </Id>
+      </CdtrAcct>
+      <Purp>
+        <Cd>OTHR</Cd>
+      </Purp>
+      <RmtInf>
+        <Ustrd>KORENET-GUY-VANDAL-40K-USD//KORE-TXN-14C78F11-5DC9</Ustrd>
+      </RmtInf>
+    </CdtTrfTxInf>
+  </FIToFICstmrCdtTrf>
+</Document>

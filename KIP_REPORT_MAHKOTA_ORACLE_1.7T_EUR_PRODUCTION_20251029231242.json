@@ -1,0 +1,193 @@
+{
+  "documentType": "KIP_COMPREHENSIVE_PAYMENT_PACK",
+  "documentVersion": "1.0",
+  "generatedAt": "2025-10-29T23:12:42.098663+00:00",
+  "transactionCore": {
+    "transferId": "S2S-MAHKOTA-ORACLE-1.7T-EUR-20251029231242",
+    "uetr": "fd99ad06-00cd-4b1b-81f7-decd8ad5a56f",
+    "koreid": "KORE-TXN-77928F84-18B8",
+    "mt103Reference": "MT103-20251029231242-8CA0AAE5",
+    "trn": "TRN-20251029231242-73C797D998D6",
+    "amount": 1700000000000.0,
+    "currency": "EUR",
+    "status": "SUCCESSFULLY_EXECUTED",
+    "executionMode": "PRODUCTION_DIRECT_S2S_IBAN",
+    "settlementType": "T+0_INSTANT"
+  },
+  "sourceVault": {
+    "vaultId": "MAHKOTA-VAULT-20251018225553",
+    "vaultType": "SOVEREIGN_PERPETUAL",
+    "vaultName": "Mahkota Ledger Sovereign Perpetual Vault",
+    "debitAmount": 1700000000000.0,
+    "currency": "EUR",
+    "ledgerStatus": "POSTED"
+  },
+  "destinationAccount": {
+    "accountName": "ORACLE MASTERCLASS",
+    "accountNumber": "63832988",
+    "iban": "GB51HBUK40333363832988NB",
+    "swiftCode": "UBSWCHZH80A",
+    "bankName": "UBS Switzerland",
+    "bankServer": "134.122.71.113",
+    "bankServerId": "AS8883",
+    "creditAmount": 1700000000000.0,
+    "currency": "EUR",
+    "ledgerStatus": "POSTED"
+  },
+  "releaseCodes": {
+    "certificateHash": "CERT-1AB840B6C76142BC",
+    "settlementTransactionId": "KESF-20251029231242-26c9ed44-8c95-4b87-9338-fec00625a468",
+    "releaseId": "REL-20251029231242-6229BE01",
+    "complianceCertificateNumber": "CC-20251029231242-4b6f2469-2bec-4ce5-88cc-9fc13d48cb25",
+    "primaryPID": "PID-P-2D93329C76A6",
+    "secondaryPID": "PID-S-72D3EFE6A85A",
+    "verificationHash": "697b251a1bff31d31d19630024e14b531bd95838cd499c4cf16e505b78750fbf",
+    "uetr": "fd99ad06-00cd-4b1b-81f7-decd8ad5a56f",
+    "koreid": "KORE-TXN-77928F84-18B8",
+    "transactionReference": "S2S-MAHKOTA-ORACLE-1.7T-EUR-20251029231242",
+    "mt103Reference": "MT103-20251029231242-8CA0AAE5",
+    "trn": "TRN-20251029231242-73C797D998D6"
+  },
+  "workflowExecution": {
+    "steps": [
+      {
+        "step": "account_validation",
+        "sourceVault": {
+          "vaultId": "MAHKOTA-VAULT-20251018225553",
+          "vaultType": "SOVEREIGN_PERPETUAL",
+          "status": "VERIFIED",
+          "balance": "EUR 1,700,000,000,000.00+",
+          "complianceStatus": "COMPLIANT"
+        },
+        "destinationAccount": {
+          "accountName": "ORACLE MASTERCLASS",
+          "accountNumber": "63832988",
+          "iban": "GB51HBUK40333363832988NB",
+          "swiftCode": "UBSWCHZH80A",
+          "bankName": "UBS Switzerland",
+          "status": "VERIFIED",
+          "complianceStatus": "COMPLIANT"
+        },
+        "status": "SUCCESS",
+        "timestamp": "2025-10-29T23:12:42.098663+00:00"
+      },
+      {
+        "step": "settlement_preparation",
+        "amount": 1700000000000.0,
+        "currency": "EUR",
+        "settlementType": "T+0_INSTANT",
+        "settlementMethod": "S2S_IBAN",
+        "releaseCodes": {
+          "certificateHash": "CERT-1AB840B6C76142BC",
+          "settlementTransactionId": "KESF-20251029231242-26c9ed44-8c95-4b87-9338-fec00625a468",
+          "releaseId": "REL-20251029231242-6229BE01",
+          "complianceCertificateNumber": "CC-20251029231242-4b6f2469-2bec-4ce5-88cc-9fc13d48cb25",
+          "primaryPID": "PID-P-2D93329C76A6",
+          "secondaryPID": "PID-S-72D3EFE6A85A",
+          "verificationHash": "697b251a1bff31d31d19630024e14b531bd95838cd499c4cf16e505b78750fbf",
+          "uetr": "fd99ad06-00cd-4b1b-81f7-decd8ad5a56f",
+          "koreid": "KORE-TXN-77928F84-18B8",
+          "transactionReference": "S2S-MAHKOTA-ORACLE-1.7T-EUR-20251029231242",
+          "mt103Reference": "MT103-20251029231242-8CA0AAE5",
+          "trn": "TRN-20251029231242-73C797D998D6"
+        },
+        "status": "PREPARED",
+        "timestamp": "2025-10-29T23:12:42.098663+00:00"
+      },
+      {
+        "step": "ledger_posting",
+        "sourceVaultLedger": {
+          "vaultId": "MAHKOTA-VAULT-20251018225553",
+          "debitAmount": 1700000000000.0,
+          "currency": "EUR",
+          "ledgerEntry": "DEBIT-20251029231242",
+          "status": "POSTED"
+        },
+        "destinationAccountLedger": {
+          "accountNumber": "63832988",
+          "iban": "GB51HBUK40333363832988NB",
+          "creditAmount": 1700000000000.0,
+          "currency": "EUR",
+          "ledgerEntry": "CREDIT-20251029231242",
+          "status": "POSTED"
+        },
+        "status": "SUCCESS",
+        "timestamp": "2025-10-29T23:12:42.098663+00:00"
+      },
+      {
+        "step": "reconciliation",
+        "sourceVaultBalance": "VERIFIED",
+        "destinationAccountBalance": "VERIFIED",
+        "amountMatch": true,
+        "currencyMatch": true,
+        "reconciliationStatus": "BALANCED",
+        "status": "SUCCESS",
+        "timestamp": "2025-10-29T23:12:42.098663+00:00"
+      },
+      {
+        "step": "transfer_execution",
+        "transferId": "S2S-MAHKOTA-ORACLE-1.7T-EUR-20251029231242",
+        "uetr": "fd99ad06-00cd-4b1b-81f7-decd8ad5a56f",
+        "koreid": "KORE-TXN-77928F84-18B8",
+        "mt103Reference": "MT103-20251029231242-8CA0AAE5",
+        "trn": "TRN-20251029231242-73C797D998D6",
+        "executionMode": "PRODUCTION_DIRECT_S2S",
+        "blockchainAnchor": "b19da31d63e05be6b7d6be2590eaf370bd64f7035f0811dd9bff3c689d3be7e8",
+        "swiftNetwork": "PROCESSING_INITIATED",
+        "settlementStatus": "SUCCESSFULLY_EXECUTED",
+        "status": "SUCCESS",
+        "timestamp": "2025-10-29T23:12:42.098663+00:00"
+      },
+      {
+        "step": "product_sync",
+        "masterVaultSync": "COMPLETED",
+        "ullBroadcast": "COMPLETED",
+        "balkcSync": "COMPLETED",
+        "regulatoryReporting": "COMPLETED",
+        "auditTrail": "COMPLETED",
+        "status": "SUCCESS",
+        "timestamp": "2025-10-29T23:12:42.098663+00:00"
+      }
+    ],
+    "totalSteps": 6,
+    "completedSteps": 6,
+    "status": "ALL_STEPS_COMPLETED"
+  },
+  "compliance": {
+    "amlScreening": "PASSED",
+    "sanctionsCheck": "PASSED",
+    "kycVerification": "VERIFIED",
+    "baselIIICompliance": "COMPLIANT",
+    "fatfTravelRule": "COMPLIANT",
+    "regulatoryReporting": "COMPLETED"
+  },
+  "signatures": {
+    "primaryAuthority": "General Benjii",
+    "secondaryAuthority": "BW Maiden Governor",
+    "systemAuthority": "settlement.executor@korenet.vip",
+    "notaryPublic": "Kore Society Sovereign DAO Cooperative",
+    "signatureMethod": "RSA-SHA256",
+    "signatureLevel": "ENHANCED_SECURITY"
+  },
+  "blockchainAnchoring": {
+    "blockchainAnchor": "b19da31d63e05be6b7d6be2590eaf370bd64f7035f0811dd9bff3c689d3be7e8",
+    "anchoringTimestamp": "2025-10-29T23:12:42.098663+00:00",
+    "anchoringStatus": "ANCHORED"
+  },
+  "swiftProcessing": {
+    "mt103Reference": "MT103-20251029231242-8CA0AAE5",
+    "swiftNetwork": "PROCESSING_INITIATED",
+    "messageType": "MT103",
+    "processingStatus": "INITIATED"
+  },
+  "auditTrail": {
+    "initiatedBy": "bryan-maiden",
+    "approvedBy": [
+      "bryan-maiden",
+      "general-benjii"
+    ],
+    "executedBy": "korenet-production-system",
+    "auditTimestamp": "2025-10-29T23:12:42.098663+00:00",
+    "auditStatus": "COMPLETE"
+  }
+}

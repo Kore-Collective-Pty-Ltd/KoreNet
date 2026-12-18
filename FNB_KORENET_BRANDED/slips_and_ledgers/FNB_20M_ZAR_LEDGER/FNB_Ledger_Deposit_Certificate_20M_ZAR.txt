@@ -1,0 +1,108 @@
+╔══════════════════════════════════════════════════════════════════════════════╗
+║                                                                              ║
+║                             FIRST NATIONAL BANK                              ║
+║                     A division of FirstRand Bank Limited                     ║
+║                                                                              ║
+╚══════════════════════════════════════════════════════════════════════════════╝
+
+                        LEDGER DEPOSIT CERTIFICATE
+
+===============================================================================
+
+DOCUMENT TYPE:           Ledger Deposit Certificate
+CERTIFICATE NUMBER:      KORE-LEDGER-FNB-63084167189
+KORE ID:                 KORE-LEDGER-DEP-FNB-20261105-FC16B3D9
+UETR:                    06c1d32e-806f-463c-9d54-0b43f64013d3
+ISSUE DATE:              5 November 2026
+ISSUE TIME:              07:15:16 UTC
+VALIDITY:                Perpetual (No Expiry)
+
+===============================================================================
+
+                            DEPOSITOR INFORMATION
+
+Ordering Entity:         Kore Collective Pty Ltd
+Registration Number:     2020/118214/07
+KoreID (Entity):         KORE-ENT-058F062B-0E5A
+Jurisdiction:            Republic of South Africa
+Regulatory Status:       SARB Approved, FIC Compliant
+
+===============================================================================
+
+                    DESTINATION ACCOUNT (CREDIT SIDE)
+
+Bank Name:               First National Bank (FNB)
+Bank Registration:       1929/001225/06
+SWIFT/BIC Code:          FIRNZAJJ
+Branch Code:             251505
+Branch Name:             Pine Crest
+
+Account Number:          63084167189  (ends 7189)
+Account Type:            GOLD BUSINESS ACCOUNT
+Account Holder:          Pro Hamms (Pty) Ltd
+Registration Number:     2018/556889/07
+Account Status:          ACTIVE (FNB confirmation letter 2026-11-04)
+Beneficiary ID:          BEN-FNB-63084167189
+Vault Pairing:           FNB-ZAR-VAULT-PRO-HAMMS-630841
+Account SHA-256:         3e9b98095489bfa8adf542dfb27ff46e1b973cea14e4dcb52c71f65cbd50e916
+
+Onboarding Evidence:     FNB Account Confirmation Letter (electronic stamp),
+                         verification reference VODSBSVBKP6Q, dated 2026-11-04,
+                         verifiable for 3 months via FNB.co.za / FNB App.
+                         Source: 15.79448563.090226e809f065c7.pdf (attached).
+
+===============================================================================
+
+                      SOURCE ACCOUNT (DEBIT SIDE)
+
+Bank Name:               First National Bank (FNB)
+Account:                 FNB Treasury Account (Sovereign Treasury)
+Account Number:          62890547123
+Treasury Account ID:     SOV-FIRNZAJJ-62890547123
+Ledger Account ID:       FNB-TREASURY-ZAR
+GL Code:                 GL-FNB-CR-001
+Vault / Corridor:        FIRNZAJJ_CORRIDOR
+Liquidity Pool:          POOL-FIRNZAJJ
+Daily Limit:             R 2,000,000,000.00  (R20m deposit within limit)
+
+===============================================================================
+
+                          LEDGER DEPOSIT DETAILS
+
+Primary Currency:        ZAR (South African Rand)
+Deposit Amount:          R 20,000,000.00
+Amount in Words:         TWENTY MILLION SOUTH AFRICAN RAND
+Transfer Type:           FNB INTERNAL BOOK TRANSFER (T+0)
+Payment Reference:       LEDGER-DEPOSIT-FNB-20M-PROHAMMS
+Narrative:               KORE COLLECTIVE - PRO HAMMS FUNDING
+
+USD Equivalent:          $ 1,081,081.08
+Exchange Rate:           1 USD = 18.50 ZAR (Indicative)
+
+===============================================================================
+
+                         LEDGER EFFECT (KORENET)
+
+Reserve Model:           reserve-before-instruction
+Commit Rule:             commit-on-credit-evidence
+Release Rule:            release-on-failure-evidence
+Ledger Sync Targets:     ULL / UBL / CoreLedger / KoreLedger / TreasuryLedger /
+                         BeneficiaryLedger / ComplianceLedger
+Record Endpoint:         /api/v1/fnb/iso20022/inbound/pacs002
+Visibility State:        SPENDABLE (post credit-evidence commit)
+
+===============================================================================
+
+                        AUTHORISATION & GOVERNANCE
+
+Approved By:             Bryan Wayne Maiden
+Approval Authority:      SOVEREIGN_TREASURY_OPS
+Settlement Mode:         MANUAL - dual approval, human-placed legs in FNB channel
+Evidence Required:       FNB debit advice (treasury) + FNB credit advice
+                         (beneficiary account) + FNB transfer reference per leg
+
+This certificate records the instruction and ledger intent only. Money movement
+is executed by an authorised human in FNB's channel; KoreNet records the
+outcome. KoreNet transmits no bank instruction in this mode.
+
+===============================================================================

@@ -1,0 +1,83 @@
+{
+  "description": "KoreNet Omega 30 — Counterparty & Credit Risk Intelligence (Counterparty) Azure Service Bus (EventBus) message schemas. Event topic default: sentinel-events (CPTY_EVENT_TOPIC). Error topic default: korenet-compliance-errors (CPTY_ERROR_TOPIC). SHADOW-MODE: the service files nothing and freezes nothing; it emits notification events only. Every published message carries a correlationId + severity + source and is emitted only when SERVICE_BUS_NAMESPACE_FQDN is configured; otherwise events are logged to stdout only (NO_SILENT_FAILURES). PII is never emitted. Source is always omega30-counterparty-intelligence.",
+  "topics": {
+    "sentinel-events": {
+      "direction": "publish",
+      "subscription": "korenet-cpty-consumer",
+      "messages": [
+        {
+          "counterparty": "cpty.report",
+          "contentType": "application/json",
+          "applicationProperties": {
+            "severity": "LOW|HIGH",
+            "source": "omega30-counterparty-intelligence"
+          },
+          "description": "A LICK-signed Counterparty report was produced. Emitted by POST /api/v1/counterparty/analyze (severity HIGH when not clear, else LOW) and by GET /api/v1/counterparty/report (severity LOW, adds source='upstream'). Contains counts + account identifiers only, never PII.",
+          "body": {
+            "korenet_event": {
+              "eventType": "cpty.report",
+              "correlationId": "uuid",
+              "severity": "LOW|HIGH",
+              "source": "omega30-counterparty-intelligence",
+              "timestamp": "ISO8601",
+              "data": {
+                "counterpartyCount": "integer",
+                "clear": "boolean",
+                "alertCount": "integer",
+                "monitorCount": "integer",
+                "proposalCount": "integer",
+                "source": "string (upstream — present only on the GET /report path)"
+              }
+            }
+          }
+        }
+      ]
+    },
+    "korenet-compliance-errors": {
+      "direction": "publish",
+      "description": "All caught errors route here (NO_SILENT_FAILURES). SecurityError -> severity HIGH; UpstreamError -> severity MEDIUM. The Service Bus message counterparty is the error code. Category is 'compliance'.",
+      "messages": [
+        {
+          "counterparty": "<ERROR_CODE>",
+          "contentType": "application/json",
+          "applicationProperties": {
+            "severity": "LOW|MEDIUM|HIGH|CRITICAL",
+            "source": "omega30-counterparty-intelligence"
+          },
+          "body": {
+            "correlationId": "uuid",
+            "causationId": "uuid|null",
+            "severity": "LOW|MEDIUM|HIGH|CRITICAL",
+            "topic": "korenet-compliance-errors",
+            "source": "omega30-counterparty-intelligence",
+            "component": "omega30-counterparty-intelligence",
+            "timestamp": "ISO8601",
+            "error": {
+              "code": "string",
+              "message": "string",
+              "category": "compliance"
+            },
+            "context": {}
+          }
+        }
+      ]
+    }
+  },
+  "logOnlyEvents": {
+    "description": "Bus lifecycle diagnostics written to stdout via structured logs only (never published to a topic).",
+    "eventTypes": [
+      { "eventType": "cpty.bus.connected", "fields": ["eventTopic", "errorTopic"] },
+      { "eventType": "cpty.bus.unavailable", "fields": ["reason"] },
+      { "eventType": "cpty.bus.publish_failed", "fields": ["counterparty", "correlationId", "reason"] }
+    ]
+  },
+  "errorCodes": [
+    "LICK_KEY_NOT_PROVISIONED",
+    "JWT_MISSING",
+    "JWT_INVALID",
+    "JWT_KEY_NOT_PROVISIONED",
+    "UPSTREAM_NOT_CONFIGURED",
+    "UPSTREAM_HTTP_ERROR",
+    "UPSTREAM_UNREACHABLE"
+  ]
+}

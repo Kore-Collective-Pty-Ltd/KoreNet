@@ -1,0 +1,9 @@
+# Reference Classification
+Every factual library entry must be classified as:
+DOCUMENTED_STANDARD
+CONFIGURED_KORENET_BEHAVIOR
+BANK_SPECIFIC_BEHAVIOR
+ENVIRONMENT_SPECIFIC_BEHAVIOR
+UNVERIFIED_ASSUMPTION
+PROVIDER_CONFIRMATION_REQUIRED
+Do not promote assumptions into authoritative operational data.

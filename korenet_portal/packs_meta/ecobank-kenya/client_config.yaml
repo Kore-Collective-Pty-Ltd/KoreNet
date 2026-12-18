@@ -1,0 +1,60 @@
+# KoreNet Rails — Tenant Configuration
+# Tenant: Ecobank Kenya Ltd.
+# Subdomain: ecobank-kenya.korenet.cloud
+# Generated: May 27, 2026
+
+tenant:
+  id: ecobank-kenya
+  name: "Ecobank Kenya Ltd."
+  type: "Commercial Bank"
+  subdomain: ecobank-kenya.korenet.cloud
+  registration: "Kore Collective (Pty) Ltd · 2020/118214/07"
+  swift_code:        ECOCKENA
+  branch_code:       "000190"
+  jurisdiction:      CBK
+  regulatory_tier:   TIER_1_INSTITUTIONAL
+  weekly_limit:      "500000000.00"
+  settlement_currency: KES
+
+endpoints:
+  portal: https://korenet.cloud
+  rails:  https://ecobank-kenya.korenet.cloud
+  api:    https://api.korenet.cloud
+  oauth:  https://auth.korenet.cloud
+  token_url: https://auth.korenet.cloud/oauth2/token
+  jwks_url: https://auth.korenet.cloud/.well-known/jwks.json
+  openid_configuration: https://auth.korenet.cloud/.well-known/openid-configuration
+
+oauth2:
+  grant_type: client_credentials
+  client_id: "ec_ef37e1ad93c84a2b93a07084fd965ec4"
+  client_secret: REDACTED_PROVIDED_AT_BUILD_FROM_KEY_VAULT
+  audience:
+    - https://api.korenet.cloud
+    - https://ecobank-kenya.korenet.cloud
+  scope: "rails:read rails:write transfers:read transfers:write vault:read ledger:read sentinel:read kip:submit vault:write vault:pair transfers:bulk compliance:read"
+
+mtls:
+  enabled: true
+  client_certificate: certificates/ecobank-kenya-client.crt
+  client_key:         certificates/ecobank-kenya-client.key
+  client_bundle_pem:  certificates/ecobank-kenya-client.pem
+  client_bundle_pfx:  certificates/ecobank-kenya-client.pfx
+  client_fullchain:   certificates/ecobank-kenya-client.fullchain.pem
+  pfx_passphrase:     "REDACTED_PROVIDED_AT_BUILD_FROM_KEY_VAULT"
+  issuing_ca:         certificates/korenet-issuing-ca.crt
+  sha256_fingerprint: "FC:13:EE:D0:4E:A4:18:56:FB:6F:8F:06:46:14:2B:D8:16:89:01:A3:14:36:0D:F0:B4:14:F6:C4:E2:BD:0C:06"
+  sha1_fingerprint:   "74:61:58:65:C3:D8:E4:7F:72:54:1B:D9:D4:A3:8D:4A:25:66:93:C5"
+  subject_dn:         "KE, ST = 49584-0010, L = 49584-0010, O = KoreNet Rails, OU = Ecobank Kenya Ltd., CN = ecobank-kenya.korenet.cloud, emailAddress = ops@ecobank-kenya.korenet.cloud"
+  valid_from:         "May 27, 2026"
+  valid_until:        "May 27, 2027"
+
+security:
+  jwt_algorithm: HS256
+  jwt_kid: korenet-rails-hs256-g1
+  jwt_secret_env: ECOBANK_KENYA_JWT_SECRET
+  bearer_token_env: ECOBANK_KENYA_JWT
+  fail_closed: true
+  lick_signing: required
+  sentinel_tier: B
+  signatories_required: 2

@@ -1,0 +1,247 @@
+{
+  "sync_id": "BANKING-SYNC-20251201182146-F25D3432",
+  "sync_timestamp": "2025-12-01T18:21:46.364261+00:00",
+  "sync_status": "COMPLETE",
+  "sync_method": "UV_LICK_AUTHENTICATED",
+  "data_source": "KoreNet Authoritative KYC Configurations",
+  "data_provenance": "Banking Core Systems via UV/LICK",
+  "uv_authentication": {
+    "uv_reference": "UV-BANKING-SYNC-20251201182146-D38B0173",
+    "uv_timestamp": "2025-12-01T18:21:46.364277+00:00",
+    "uv_authority": "KoreNet Universal Visibility Service",
+    "uv_operation": "BANKING_CORE_SYNC",
+    "uv_broadcast_status": "BROADCAST_COMPLETE",
+    "uv_verification": "VERIFIED",
+    "uv_integrity_hash": "565be27f79af80b8b73e3d0b250050970d16dc8fc919e2d51fdbbe732e9d2d56",
+    "uv_scope": "BANKING_CORE_SYNC"
+  },
+  "citibank": {
+    "accounts": {
+      "corporate": {
+        "bank_name": "Citibank N.A. New York",
+        "account_type": "Treasury Services Account - Corporate",
+        "account_classification": "Institutional Treasury",
+        "account_holder": "Kore Collective Pty Ltd",
+        "registration_number": "2020/118214/07",
+        "account_number": "7701733089",
+        "routing_number": "021000089",
+        "swift_code": "CITIUS33XXX",
+        "fedwire": "021000089",
+        "chips_uid": "0008",
+        "iban_reference": "US3ACITI0210000897701733089",
+        "currency": "USD",
+        "multi_currency": [
+          "USD",
+          "EUR",
+          "GBP",
+          "CHF",
+          "JPY",
+          "CAD",
+          "AUD",
+          "SGD",
+          "HKD"
+        ],
+        "credit_line": 1000000000000.0,
+        "account_limit": "UNLIMITED",
+        "current_balance": 1000000000000.0,
+        "available_credit": 1000000000000.0,
+        "relationship_manager": {
+          "name": "Victoria Sterling",
+          "title": "Senior Relationship Manager - Level 28 Corporate Banking",
+          "email": "victoria.sterling@citi.com",
+          "phone": "+1-212-559-1000",
+          "direct_line": "+1-212-559-1001"
+        },
+        "bank_officer": {
+          "name": "Michael Yorio",
+          "title": "Vice President Business Branch Manager",
+          "email": "Michael.yorio@citi.com",
+          "phone": "+1-212-489-2768",
+          "branch": "550 Hunts Point Ave., Bronx, NY 10474"
+        },
+        "branch_address": "550 Hunts Point Ave., Bronx, NY 10474, United States",
+        "status": "ACTIVE",
+        "opening_date": "2025-11-20",
+        "last_sync": "2025-12-01T18:21:46.364391+00:00"
+      },
+      "personal": {
+        "bank_name": "Citibank N.A. New York",
+        "account_type": "Treasury Services Account - Personal",
+        "account_classification": "Private Banking",
+        "account_holder": "Bryan Wayne Maiden",
+        "account_number": "4521889076",
+        "routing_number": "021000089",
+        "swift_code": "CITIUS33XXX",
+        "fedwire": "021000089",
+        "iban_reference": "US3ACITI0210000894521889076",
+        "currency": "USD",
+        "multi_currency": [
+          "USD",
+          "EUR",
+          "GBP"
+        ],
+        "credit_line": 10000000.0,
+        "account_limit": 100000000.0,
+        "current_balance": 50000000.0,
+        "available_credit": 10000000.0,
+        "relationship_manager": {
+          "name": "Victoria Sterling",
+          "title": "Senior Relationship Manager - Level 28 Corporate Banking",
+          "email": "victoria.sterling@citi.com",
+          "phone": "+1-212-559-1000"
+        },
+        "bank_officer": {
+          "name": "Manuela Ortiz Burgos",
+          "title": "Corporate Account Officer - Level 26",
+          "email": "manuela.ortizburgos@citi.com",
+          "phone": "+1-718-328-2672",
+          "branch": "550 Hunts Point Ave., Bronx, NY 10474"
+        },
+        "branch_address": "550 Hunts Point Ave., Bronx, NY 10474, United States",
+        "status": "ACTIVE",
+        "opening_date": "2025-11-20",
+        "last_sync": "2025-12-01T18:21:46.364391+00:00"
+      }
+    },
+    "lick_authentication": {
+      "lick_signature": "3f76c759896174b8176b84625aa51bdbe75ed0078380ee8b311f1f6a96f93d9d",
+      "lick_timestamp": "2025-12-01T18:21:46.364406+00:00",
+      "lick_authority": "KoreNet Sovereign Authority",
+      "lick_operation": "CITIBANK_SYNC",
+      "lick_verification": "VERIFIED",
+      "sentinel_trace_id": "83501bbf-663a-46eb-8bc2-961e17518440",
+      "krpt_route": "KRPTRT.BANKING.SYNC.CITIBANK_SYNC"
+    },
+    "sync_status": "SYNCHRONIZED"
+  },
+  "jpmorgan": {
+    "accounts": {
+      "corporate": {
+        "bank_name": "JPMorgan Chase Bank N.A.",
+        "account_type": "Treasury Services Account - Corporate",
+        "account_classification": "Institutional Treasury",
+        "account_holder": "Kore Collective Pty Ltd",
+        "registration_number": "2020/118214/07",
+        "account_number": "820251115CAB6BD61",
+        "routing_number": "021000021",
+        "swift_code": "CHASUS33",
+        "fedwire": "021000021",
+        "chips_uid": "0002",
+        "currency": "USD",
+        "multi_currency": [
+          "USD",
+          "EUR",
+          "GBP",
+          "CHF",
+          "JPY",
+          "CAD",
+          "AUD",
+          "SGD",
+          "HKD"
+        ],
+        "credit_line": 1000000000000.0,
+        "account_limit": "UNLIMITED",
+        "current_balance": 500000000000.0,
+        "available_credit": 1000000000000.0,
+        "relationship_manager": {
+          "name": "Alexandra Sterling",
+          "title": "Managing Director - Private Banking",
+          "email": "alexandra.sterling@jpmorgan.com",
+          "phone": "+1-212-270-6000",
+          "direct_line": "+1-212-270-6001"
+        },
+        "bank_officer": {
+          "name": "Michael Rothschild",
+          "title": "Executive Director - Treasury Services",
+          "email": "michael.rothschild@jpmorgan.com",
+          "phone": "+1-212-270-6001",
+          "branch": "383 Madison Avenue, New York, NY 10179"
+        },
+        "branch_address": "383 Madison Avenue, New York, NY 10179, United States",
+        "vault_id": "VAULT-JPMORGAN-1C19077D6B78",
+        "pairing_id": "PAIR-JPMORGAN-0D8F07FFB766",
+        "status": "ACTIVE",
+        "opening_date": "2025-11-20",
+        "last_sync": "2025-12-01T18:21:46.364579+00:00"
+      },
+      "personal": {
+        "bank_name": "JPMorgan Chase Bank N.A.",
+        "account_type": "Treasury Services Account - Personal",
+        "account_classification": "Private Banking",
+        "account_holder": "Bryan Wayne Maiden",
+        "account_number": "820251115BB6B551C",
+        "routing_number": "021000021",
+        "swift_code": "CHASUS33",
+        "fedwire": "021000021",
+        "currency": "USD",
+        "multi_currency": [
+          "USD",
+          "EUR",
+          "GBP"
+        ],
+        "credit_line": 10000000.0,
+        "account_limit": 100000000.0,
+        "current_balance": 25000000.0,
+        "available_credit": 10000000.0,
+        "relationship_manager": {
+          "name": "Alexandra Sterling",
+          "title": "Managing Director - Private Banking",
+          "email": "alexandra.sterling@jpmorgan.com",
+          "phone": "+1-212-270-6000"
+        },
+        "bank_officer": {
+          "name": "Michael Rothschild",
+          "title": "Executive Director - Treasury Services",
+          "email": "michael.rothschild@jpmorgan.com",
+          "phone": "+1-212-270-6001",
+          "branch": "383 Madison Avenue, New York, NY 10179"
+        },
+        "branch_address": "383 Madison Avenue, New York, NY 10179, United States",
+        "vault_id": "VAULT-JPMORGAN-7C4852147B49",
+        "pairing_id": "PAIR-JPMORGAN-98063EAAE22A",
+        "status": "ACTIVE",
+        "opening_date": "2025-11-20",
+        "last_sync": "2025-12-01T18:21:46.364579+00:00"
+      }
+    },
+    "lick_authentication": {
+      "lick_signature": "fe7a739727fab9fe9e7724b6d16618b7ca993c8f0ea2af1d1b6a4f83c092a252",
+      "lick_timestamp": "2025-12-01T18:21:46.364594+00:00",
+      "lick_authority": "KoreNet Sovereign Authority",
+      "lick_operation": "JPMORGAN_SYNC",
+      "lick_verification": "VERIFIED",
+      "sentinel_trace_id": "68f4f594-1ebe-49b5-8d55-c0b86f386979",
+      "krpt_route": "KRPTRT.BANKING.SYNC.JPMORGAN_SYNC"
+    },
+    "sync_status": "SYNCHRONIZED"
+  },
+  "summary": {
+    "total_accounts": 4,
+    "corporate_accounts": 2,
+    "personal_accounts": 2,
+    "total_credit_lines_usd": 2020000000000.0,
+    "banks_synchronized": [
+      "Citibank N.A.",
+      "JPMorgan Chase Bank N.A."
+    ],
+    "relationship_managers": [
+      "Victoria Sterling (Citibank)",
+      "Alexandra Sterling (JPMorgan)"
+    ],
+    "bank_officers": [
+      "Michael Yorio (Citibank Corporate)",
+      "Manuela Ortiz Burgos (Citibank Personal)",
+      "Michael Rothschild (JPMorgan)"
+    ]
+  },
+  "broadcast_targets": [
+    "OmniView LV",
+    "KoreLedger",
+    "Sentinel",
+    "KRPT Bus",
+    "ULL (Universal Ledger Layer)",
+    "BALKC Systems",
+    "Master Vault"
+  ],
+  "broadcast_status": "COMPLETE"
+}

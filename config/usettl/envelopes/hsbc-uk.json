@@ -1,0 +1,110 @@
+{
+  "schemaVersion": "777.1.1",
+  "eventType": "usettl.member.node.state",
+  "eventVersion": 1,
+  "sourceSystem": "usettl",
+  "sourceRecordId": "hsbc-uk:BAP-HBUKGB4B-KORE-GB-001",
+  "sourceRecordType": "usettl-member-bank-root",
+  "category": "usettl-membership",
+  "subcategory": "member-node-state",
+  "entityOrCustomerId": "HBUKGB4B",
+  "koreId": null,
+  "relationshipIds": [
+    "BAP-HBUKGB4B-KORE-GB-001",
+    "HBUKGB4B"
+  ],
+  "projectId": "usettl-member-registry",
+  "releaseId": "777.1.1",
+  "releaseClass": "777",
+  "environment": "production",
+  "causationId": null,
+  "status": "ADMITTED",
+  "evidenceState": "WAITING_FOR_SOURCE",
+  "memberNode": {
+    "state": "BLOCKED",
+    "institutionId": "HBUKGB4B",
+    "nodeId": "hsbc-uk",
+    "pairingId": "BAP-HBUKGB4B-KORE-GB-001",
+    "signoffEvidenceRefs": [],
+    "runtimeConnectivityVerified": false,
+    "live": false,
+    "blockedReasons": [
+      "PAIRING_MANIFEST_PAIRING_ID_MISMATCH",
+      "PAIRING_MANIFEST_HAS_NO_BANK_SIGNATURE",
+      "BANK_RUNTIME_CONNECTIVITY_NOT_VERIFIED"
+    ],
+    "agentNode": "hsbc-uk-agent-node"
+  },
+  "payload": {
+    "member": {
+      "bankNodeId": "hsbc-uk",
+      "bic": "HBUKGB4B",
+      "bankName": "Hsbc Uk",
+      "jurisdiction": "GB",
+      "membership": "ADMITTED",
+      "pairingId": "BAP-HBUKGB4B-KORE-GB-001",
+      "routes": [
+        "SWIFT",
+        "RTGS"
+      ],
+      "registryEvidenceLabel": "signed-manifest"
+    },
+    "pairingManifest": {
+      "present": true,
+      "ref": "config/usettl/pairing-manifests/hsbc-uk.json",
+      "pairingId": "BAP-HBUKGB4B-KORE-TREASURY-GB-001",
+      "issuedAt": "2026-12-11T14:30:55+00:00",
+      "expiresAt": "2027-12-11T00:00:00Z",
+      "bankSignaturePresent": false,
+      "bankSignatureVerification": "ABSENT"
+    },
+    "agentNodeDesk": {
+      "declared": true,
+      "name": "hsbc-uk-agent-node",
+      "namespace": "bank-hbukgb4b",
+      "cluster": "aks-korenet-banks-ukwest",
+      "deploymentEvidence": "LIVE_INVENTORY_RECORDED",
+      "note": "KoreNet-side agent node; does not imply bank control or bank runtime connectivity."
+    }
+  },
+  "evidenceRefs": [
+    {
+      "ref": "config/usettl/member-bank-roots.json",
+      "sha256": "e94af6deda749c6e533f11c182fea6c8cfb683e927e7e427d31450e12dadbb8e",
+      "kind": "usettl-member-registry",
+      "pointer": "/members/39"
+    },
+    {
+      "ref": "config/usettl/pairing-manifests/hsbc-uk.json",
+      "sha256": "444ce2b437af4458ed68c14598848556de73935c3779a8bccbc0284a873aed37",
+      "kind": "ksscp-pairing-manifest"
+    },
+    {
+      "ref": "config/desired-state/cluster-ukwest.banks.json",
+      "sha256": "eda18e51e281b2d50c141862e344a681b4f46c56f9c2c9a3d8dcb00f4333c9da",
+      "kind": "desired-state-bank-desk",
+      "pointer": "Components[Name=hsbc-uk-agent-node]"
+    }
+  ],
+  "receiptRefs": [],
+  "security": {
+    "classification": "CONFIDENTIAL",
+    "containsSecrets": false,
+    "containsPii": false,
+    "signatureState": "UNSIGNED"
+  },
+  "routing": {
+    "subject": "usettl.member.node.state",
+    "partitionKey": "hsbc-uk",
+    "namespace": "korenet-servicebus-premium",
+    "topic": "usettl-member-events",
+    "messageIdSource": "eventId",
+    "publishState": "PUBLISHABLE",
+    "topicNote": "Provisioned by infra/bicep/usettl-member-servicebus.bicep; publish receipts are recorded under artifacts/usettl/member-envelope-publish."
+  },
+  "eventId": "da5bb550-4110-5f4c-bb3d-843e7003783c",
+  "eventTimeUtc": "2026-12-18T04:22:56Z",
+  "correlationId": "02ea1dd8-82a9-544c-b8ba-28eafe44501d",
+  "runId": "76cc7c42-2db9-567e-8697-01832f558108",
+  "idempotencyKey": "96ea45438a5a9c2f14eea5e40af4214538292690650628d68d6974461a501884"
+}

@@ -1,0 +1,18 @@
+apiVersion: v2
+name: koreaudit
+description: KoreAudit - Approval, Compliance, and Stamp Service for KYC/AML/OFAC/Basel III/FATF Verification
+type: application
+version: 7.7.7
+appVersion: "7.7.7"
+maintainers:
+  - name: KoreNet Team
+    email: bryan@korenet.cloud
+keywords:
+  - audit
+  - compliance
+  - koreaudit
+  - kyc
+  - aml
+  - ofac
+  - basel-iii
+  - fatf

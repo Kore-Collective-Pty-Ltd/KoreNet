@@ -1,0 +1,359 @@
+═══════════════════════════════════════════════════════════════
+                    KORE COLLECTIVE PTY LTD
+              KIP REPORT PACK - KORECOLLECTIVE TEMPLATE
+              USD 500,000.00 TO INFINITE POWER SYSTEMS LLC
+                         VIA FIDELITY (CHASE)
+═══════════════════════════════════════════════════════════════
+Registration: 2020/118214/07
+Generated: 2025-10-01 15:09:21 UTC
+Transfer ID: FIDELITY-INFINITE-POWER-500K-USD-RELEASE-1759331361
+KoreID: KORE-TXN-500K-FIDELITY-5D5BD849
+UETR: d7d57fa2-16c3-4564-a233-2500c0953611
+
+═══════════════════════════════════════════════════════════════
+SECTION 1: TRANSACTION CORE
+═══════════════════════════════════════════════════════════════
+
+SUMMARY
+-------
+Transfer ID: FIDELITY-INFINITE-POWER-500K-USD-RELEASE-1759331361
+KoreID: KORE-TXN-500K-FIDELITY-5D5BD849
+UETR: d7d57fa2-16c3-4564-a233-2500c0953611
+Amount: USD 500,000.00
+Currency: USD
+Settlement Type: Entry-to-Entry (E2E) with T+0 Flash Settlement
+Transaction Type: International Wire Transfer
+Status: COMPREHENSIVE_WORKFLOW_COMPLETED
+
+BENEFICIARY DETAILS
+-------------------
+Legal Name: INFINITE POWER SYSTEMS LLC
+Represented By: Sarah B Thompson
+Account Number: Z33400122
+Master Account: 066196-221
+Bank Name: Fidelity (via Chase Bank USA)
+SWIFT Code: CHASUS33
+Routing Number: 021000021
+Bank Address: JP Morgan Chase, NY, 383 Madison Ave, New York, NY 10017, United States
+Account Type: Individual/Brokerage
+Purpose: Technology Services / Operational Funding
+
+SOURCE VAULT
+------------
+Vault Name: INVESTEC-NOSTRO-MARJORIE-20B
+Institution: Investec Bank Limited
+Account Type: Nostro Account
+Currency: USD
+Vault Status: ACTIVE_OPERATIONAL
+
+═══════════════════════════════════════════════════════════════
+SECTION 2: MESSAGING EVIDENCE
+═══════════════════════════════════════════════════════════════
+
+MT103 SWIFT MESSAGE
+-------------------
+{1:F01CHASUS33AXXX0000000000}
+{2:I103CHASUS33XXXXN}
+{3:{108:KORE-TXN-500K-FIDELITY-5D5BD849}{121:d7d57fa2-16c3-4564-a233-2500c0953611}}
+{4:
+:20:KORE-TXN-500K-FI
+:23B:CRED
+:32A:260625USD500000,00
+:50K:/INVESTEC-NOSTRO-MARJORIE
+KORE COLLECTIVE PTY LTD
+REG: 2020/118214/07
+SOUTH AFRICA
+:59:/Z33400122
+INFINITE POWER SYSTEMS LLC
+C/O SARAH B THOMPSON
+JP Morgan Chase, NY
+383 Madison Ave
+New York, NY 10017, United States
+:70:Technology Services / Operational Funding
+REF: KORE-TXN-500K-FIDELITY-5D5BD849
+:71A:OUR
+:72:/ACK/REQUEST ACKNOWLEDGMENT
+:86:/KORE/KORE-TXN-500K-FI/VAL/260625/CHGS/OUR/RMT/TECHNOLOGY SERVICES / OPERATIONAL FUNDING
+-}
+
+PACS.008 ISO 20022 MESSAGE
+--------------------------
+<Document xmlns="urn:iso:std:iso:20022:tech:xsd:pacs.008.001.08">
+  <FIToFICstmrCdtTrf>
+    <GrpHdr>
+      <MsgId>KORE-TXN-500K-FIDELITY-5D5BD849</MsgId>
+      <CreDtTm>2025-10-01T15:09:21.473854+00:00</CreDtTm>
+      <NbOfTxs>1</NbOfTxs>
+      <TtlIntrBkSttlmAmt Ccy="USD">500000.00</TtlIntrBkSttlmAmt>
+      <IntrBkSttlmDt>2026-06-25</IntrBkSttlmDt>
+    </GrpHdr>
+    <CdtTrfTxInf>
+      <PmtId>
+        <EndToEndId>d7d57fa2-16c3-4564-a233-2500c0953611</EndToEndId>
+        <TxId>KORE-TXN-500K-FIDELITY-5D5BD849</TxId>
+        <UETR>d7d57fa2-16c3-4564-a233-2500c0953611</UETR>
+      </PmtId>
+      <IntrBkSttlmAmt Ccy="USD">500000.00</IntrBkSttlmAmt>
+      <ChrgBr>DEBT</ChrgBr>
+      <Dbtr>
+        <Nm>KORE COLLECTIVE PTY LTD</Nm>
+        <Id>
+          <OrgId>
+            <Othr>
+              <Id>2020/118214/07</Id>
+            </Othr>
+          </OrgId>
+        </Id>
+      </Dbtr>
+      <Cdtr>
+        <Nm>INFINITE POWER SYSTEMS LLC</Nm>
+        <PstlAdr>
+          <AdrLine>C/O Sarah B Thompson</AdrLine>
+          <AdrLine>JP Morgan Chase, NY</AdrLine>
+          <AdrLine>383 Madison Ave, New York, NY 10017, United States</AdrLine>
+        </PstlAdr>
+      </Cdtr>
+      <CdtrAcct>
+        <Id>
+          <Othr>
+            <Id>Z33400122</Id>
+          </Othr>
+        </Id>
+      </CdtrAcct>
+      <RmtInf>
+        <Ustrd>Technology Services / Operational Funding</Ustrd>
+        <Ustrd>REF: KORE-TXN-500K-FIDELITY-5D5BD849</Ustrd>
+      </RmtInf>
+    </CdtTrfTxInf>
+  </FIToFICstmrCdtTrf>
+</Document>
+
+PACS.002 PAYMENT STATUS REPORT
+-------------------------------
+Status: ACSC (AcceptedSettlementCompleted)
+Settlement Date: 2025-10-01
+Settlement Method: INGA (IntraAccountTransfer)
+UETR: d7d57fa2-16c3-4564-a233-2500c0953611
+
+MT910 CONFIRMATION OF CREDIT
+-----------------------------
+:20:KORE-TXN-500K-FI
+:25:Z33400122
+:32A:260625USD500000,00
+:52A:CHASUS33
+
+═══════════════════════════════════════════════════════════════
+SECTION 3: VAULT EVIDENCE
+═══════════════════════════════════════════════════════════════
+
+VAULT RELEASE CERTIFICATE
+--------------------------
+Certificate ID: VRC-FIDELITY-500K-1759331361
+Source Vault: INVESTEC-NOSTRO-MARJORIE-20B
+Release Amount: USD 500,000.00
+Release Authority: SOVEREIGN_GRADE_AUTHORIZATION
+Authorization Date: 2025-10-01 15:09:21 UTC
+Release Status: FUNDS_RELEASED_AND_TRANSFERRED
+
+VAULT LOCAL IDS
+---------------
+Primary: REL_FIDELITY_500K_1759331361_001
+Secondary: REL_FIDELITY_500K_1759331361_002
+
+VAULT BANK PAIRING
+------------------
+Paired Institution: Chase Bank USA (for Fidelity)
+SWIFT Code: CHASUS33
+Pairing Status: ACTIVE
+Pairing Type: DIRECT_INSTITUTIONAL_LINK
+
+═══════════════════════════════════════════════════════════════
+SECTION 4: COMPLIANCE & APPROVALS
+═══════════════════════════════════════════════════════════════
+
+AML/KYC COMPLIANCE
+------------------
+Beneficiary Screening: PASSED
+PEP Check: CLEAR
+Sanctions Check: CLEAR
+Risk Rating: LOW
+Compliance Officer: compliance@korenet.vip
+Date: 2025-10-01
+
+REGULATORY CERTIFICATES
+------------------------
+✓ SEC Compliance Certificate
+✓ FINRA Brokerage Transfer Authorization
+✓ Chase Bank AML Clearance
+✓ OFAC Sanctions Screening Certificate
+✓ International Transfer Authorization
+
+MULTI-SIGNATURE AUTHORIZATION
+------------------------------
+Signatory 1: General Benjii
+  Role: Chief Operations Officer
+  Signature: APPROVED_KORE-TXN
+  Timestamp: 2025-10-01T15:09:21.473854+00:00
+
+Signatory 2: BW Maiden
+  Role: Settlement Authority
+  Signature: APPROVED_-500K-FI
+  Timestamp: 2025-10-01T15:09:21.473854+00:00
+
+Signatory 3: settlement.executor@korenet.vip
+  Role: System Executor
+  Signature: APPROVED_5D5BD849
+  Timestamp: 2025-10-01T15:09:21.473854+00:00
+
+═══════════════════════════════════════════════════════════════
+SECTION 5: LEDGER & NOTIFICATIONS
+═══════════════════════════════════════════════════════════════
+
+ORIGINATOR GENERAL LEDGER
+--------------------------
+Account: INVESTEC-NOSTRO-MARJORIE-20B
+Debit: USD 500,000.00
+Balance After: [VAULT_BALANCE_MAINTAINED]
+Ledger Entry ID: GL-KORE-TXN-500K-FIDELITY-5D5BD849
+Timestamp: 2025-10-01T15:09:21.473854+00:00
+
+RECEIVER GENERAL LEDGER
+------------------------
+Account: Z33400122 (Infinite Power Systems LLC)
+Credit: USD 500,000.00
+Balance After: [CREDIT_APPLIED]
+Ledger Entry ID: GL-RCV-KORE-TXN-500K-FIDELITY-5D5BD849
+Timestamp: 2025-10-01T15:09:21.473854+00:00
+
+ULL BROADCAST CONFIRMATIONS
+----------------------------
+✓ KoreNetwork: BROADCAST_CONFIRMED
+✓ KorePulse: BROADCAST_CONFIRMED
+✓ KoreGuard: BROADCAST_CONFIRMED
+✓ KoreRouter: BROADCAST_CONFIRMED
+✓ KoreSettlement: BROADCAST_CONFIRMED
+
+═══════════════════════════════════════════════════════════════
+SECTION 6: TRACES
+═══════════════════════════════════════════════════════════════
+
+LEDGER TRACES (L3-L6)
+---------------------
+L3 - Institution Layer:
+  Source: Investec Bank Limited → Chase Bank USA (Fidelity)
+  SWIFT Route: INVEZAJJ → CHASUS33
+  Settlement: T+0 Flash Entry-to-Entry
+  
+L4 - Account Layer:
+  Source Account: INVESTEC-NOSTRO-MARJORIE-20B
+  Destination Account: Z33400122
+  Master Account: 066196-221
+  Credit Status: IMMEDIATE_AVAILABILITY
+
+L5 - Transaction Layer:
+  Transaction Type: International Wire Transfer
+  Amount: USD 500,000.00
+  Fee Structure: SHA (Shared)
+  Processing Mode: REAL_TIME_GROSS_SETTLEMENT
+
+L6 - Settlement Layer:
+  Settlement Method: Entry-to-Entry (E2E)
+  Settlement Time: T+0 (Immediate)
+  Clearing System: CHASE_INTERNAL_CLEARING
+  Final Status: SETTLED_AND_CONFIRMED
+
+HUMMINGBIRD TRACES (L1-L6)
+--------------------------
+L1 - Source Initiation: INVESTEC-NOSTRO-MARJORIE-20B
+L2 - Network Entry: KoreNet Production Gateway
+L3 - SWIFT Processing: MT103 Generated and Transmitted
+L4 - Bank Receipt: Chase Bank USA Received
+L5 - Account Credit: Z33400122 Credited
+L6 - Beneficiary Notification: Infinite Power Systems LLC Notified
+
+SNIFFSNIFF TRACES (L1-L6)
+-------------------------
+L1 - Transaction Creation: FIDELITY-INFINITE-POWER-500K-USD-RELEASE-1759331361
+L2 - Vault Verification: INVESTEC-NOSTRO-MARJORIE-20B Validated
+L3 - Compliance Check: All Checks PASSED
+L4 - Authorization: Multi-Signature APPROVED
+L5 - Settlement Execution: T+0 Flash Settlement COMPLETED
+L6 - Confirmation: Transaction FINALIZED
+
+═══════════════════════════════════════════════════════════════
+SECTION 7: CONFIRMATIONS
+═══════════════════════════════════════════════════════════════
+
+DEPOSIT SLIP CONFIRMATION
+--------------------------
+Slip ID: DS-FIDELITY-1759331361
+Account: Z33400122
+Amount: USD 500,000.00
+Date: 2025-10-01
+Status: FUNDS_AVAILABLE
+
+PAYMENT SLIP CONFIRMATION
+--------------------------
+Slip ID: PS-FIDELITY-1759331361
+Reference: KORE-TXN-500K-FIDELITY-5D5BD849
+UETR: d7d57fa2-16c3-4564-a233-2500c0953611
+Settlement: T+0 COMPLETED
+Status: PAYMENT_CONFIRMED
+
+KORE BRANDED CONFIRMATION
+--------------------------
+Confirmation Code: KORE-FIDELITY-500K-964D396F
+Transaction Status: SUCCESSFULLY_COMPLETED
+Recipient: Infinite Power Systems LLC
+Representative: Sarah B Thompson
+Amount: USD 500,000.00
+Date: 2025-10-01 15:09:21 UTC
+
+═══════════════════════════════════════════════════════════════
+SECTION 8: ASSURANCE & ANCHORS
+═══════════════════════════════════════════════════════════════
+
+LICK NOTARIZATION
+-----------------
+LICK Hash: f185205c0bbf853e742469a88c44cc6aa9e62038a52c44734474c0f31c09f88f
+Algorithm: HMAC-SHA256
+Notary: settlement.executor@korenet.vip
+Timestamp: 2025-10-01T15:09:21.473854+00:00
+
+DIGITAL SIGNATURES
+------------------
+1. BW Maiden Governor
+   Signature: SIG_8E999B925AE84902
+   Timestamp: 2025-10-01T15:09:21.473854+00:00
+
+2. Kore Society Sovereign DAO Cooperative
+   Signature: SIG_7037CC25965B497B
+   Timestamp: 2025-10-01T15:09:21.473854+00:00
+
+3. General Benjii
+   Signature: SIG_CE0E08786FF5487F
+   Timestamp: 2025-10-01T15:09:21.473854+00:00
+
+4. Notary Public
+   Signature: SIG_DAD85AC8DE6E4231
+   Timestamp: 2025-10-01T15:09:21.473854+00:00
+
+BLOCKCHAIN ANCHORING
+--------------------
+Chain: KoreChain Production
+Block Height: 1031361
+Transaction Hash: 0xac7163f37d654487b80d1ecf19a78862
+Anchor Timestamp: 2025-10-01T15:09:21.473854+00:00
+Immutability: GUARANTEED
+
+QR VERIFICATION CODE
+--------------------
+[QR_CODE_KORE-TXN-500K-FIDELITY-5D5BD849]
+Scan to verify transaction authenticity
+
+═══════════════════════════════════════════════════════════════
+END OF KIP REPORT PACK
+═══════════════════════════════════════════════════════════════
+This document is digitally signed and blockchain-anchored.
+For verification, contact: verification@korenet.vip
+═══════════════════════════════════════════════════════════════

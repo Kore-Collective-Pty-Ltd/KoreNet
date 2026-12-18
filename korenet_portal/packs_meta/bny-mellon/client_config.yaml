@@ -1,0 +1,60 @@
+# KoreNet Rails — Tenant Configuration
+# Tenant: BNY Mellon
+# Subdomain: bny-mellon.korenet.cloud
+# Generated: May 27, 2026
+
+tenant:
+  id: bny-mellon
+  name: "BNY Mellon"
+  type: "Commercial Bank"
+  subdomain: bny-mellon.korenet.cloud
+  registration: "Kore Collective (Pty) Ltd · 2020/118214/07"
+  swift_code:        IRVTUS3N
+  branch_code:       "000001"
+  jurisdiction:      GLOBAL
+  regulatory_tier:   TIER_1_INSTITUTIONAL
+  weekly_limit:      "500000000.00"
+  settlement_currency: USD
+
+endpoints:
+  portal: https://korenet.cloud
+  rails:  https://bny-mellon.korenet.cloud
+  api:    https://api.korenet.cloud
+  oauth:  https://auth.korenet.cloud
+  token_url: https://auth.korenet.cloud/oauth2/token
+  jwks_url: https://auth.korenet.cloud/.well-known/jwks.json
+  openid_configuration: https://auth.korenet.cloud/.well-known/openid-configuration
+
+oauth2:
+  grant_type: client_credentials
+  client_id: "bn_095b65fbdfbe7eb77a017f56dace08e0"
+  client_secret: REDACTED_PROVIDED_AT_BUILD_FROM_KEY_VAULT
+  audience:
+    - https://api.korenet.cloud
+    - https://bny-mellon.korenet.cloud
+  scope: "rails:read rails:write transfers:read transfers:write vault:read ledger:read sentinel:read kip:submit vault:write vault:pair transfers:bulk compliance:read"
+
+mtls:
+  enabled: true
+  client_certificate: certificates/bny-mellon-client.crt
+  client_key:         certificates/bny-mellon-client.key
+  client_bundle_pem:  certificates/bny-mellon-client.pem
+  client_bundle_pfx:  certificates/bny-mellon-client.pfx
+  client_fullchain:   certificates/bny-mellon-client.fullchain.pem
+  pfx_passphrase:     "REDACTED_PROVIDED_AT_BUILD_FROM_KEY_VAULT"
+  issuing_ca:         certificates/korenet-issuing-ca.crt
+  sha256_fingerprint: "97:48:9B:FF:78:87:52:82:4C:5D:E0:F9:B3:53:A8:E5:CE:78:47:03:B2:8E:9E:18:11:3E:1B:23:F2:61:1A:A6"
+  sha1_fingerprint:   "3F:44:F5:B0:DF:DF:4C:95:3E:00:C0:90:41:8F:32:6C:4B:62:DF:C3"
+  subject_dn:         "US, ST = New York, L = New York, O = KoreNet Rails, OU = BNY Mellon, CN = bny-mellon.korenet.cloud, emailAddress = ops@bny-mellon.korenet.cloud"
+  valid_from:         "May 27, 2026"
+  valid_until:        "May 27, 2027"
+
+security:
+  jwt_algorithm: HS256
+  jwt_kid: korenet-rails-hs256-g1
+  jwt_secret_env: BNY_MELLON_JWT_SECRET
+  bearer_token_env: BNY_MELLON_JWT
+  fail_closed: true
+  lick_signing: required
+  sentinel_tier: B
+  signatories_required: 2

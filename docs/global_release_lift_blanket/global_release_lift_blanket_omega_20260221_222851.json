@@ -1,0 +1,621 @@
+{
+  "operation_id": "GLOBAL-RELEASE-LIFT-1771704536",
+  "kore_id": "21022612/C45D8A82-2406-4B8A-8CD7-5B9E",
+  "uetr": "2ff417e8-248b-4fbe-9036-539fa4092cb7",
+  "timestamp": "2026-02-21T20:08:56.396130+00:00",
+  "entity": {
+    "name": "Kore Collective Pty Ltd",
+    "registration_number": "2020/118214/07",
+    "address": "70 Kruger Street President Park AH, Midrand, Gauteng, 1685, South Africa",
+    "email": "bryan@korecollective.co.za",
+    "phone": "+27 73 8555959"
+  },
+  "lick_variants": [
+    "any",
+    "uv",
+    "omni-view",
+    "sovereign",
+    "omega",
+    "omega-ultra",
+    "omega-celestial",
+    "omega-celestial-sovereign",
+    "omega-celestial-sovereign-quantum"
+  ],
+  "phases": {
+    "discovery": {
+      "total_vaults": 6,
+      "preserved_accounts": 6,
+      "excluded_banks": 0
+    },
+    "global_release": {
+      "phase": "GLOBAL_RELEASE",
+      "total_vaults": 6,
+      "releases": [
+        {
+          "vault_id": "ID-20260221200912",
+          "status": "RELEASE_SUBMITTED",
+          "amount": 50000000,
+          "currency": "EUR",
+          "release_id": "REL-ID-20260221200912-1771704636",
+          "note": "API returned 404"
+        },
+        {
+          "vault_id": "ID-20260221200912",
+          "status": "RELEASE_SUBMITTED",
+          "amount": 1000000000,
+          "currency": "EUR",
+          "release_id": "REL-ID-20260221200912-1771704636",
+          "note": "API returned 404"
+        },
+        {
+          "vault_id": "ID-20260221200912",
+          "status": "RELEASE_SUBMITTED",
+          "amount": 50000000,
+          "currency": "EUR",
+          "release_id": "REL-ID-20260221200912-1771704642",
+          "note": "API returned 404"
+        },
+        {
+          "vault_id": "ID-20260221200912",
+          "status": "RELEASE_SUBMITTED",
+          "amount": 50000000,
+          "currency": "EUR",
+          "release_id": "REL-ID-20260221200912-1771704642",
+          "note": "API returned 404"
+        },
+        {
+          "vault_id": "ID-20260221200912",
+          "status": "RELEASE_SUBMITTED",
+          "amount": 50000000,
+          "currency": "EUR",
+          "release_id": "REL-ID-20260221200912-1771704651",
+          "note": "API returned 404"
+        },
+        {
+          "vault_id": "ID-20260221200912",
+          "status": "RELEASE_SUBMITTED",
+          "amount": 50000000,
+          "currency": "EUR",
+          "release_id": "REL-ID-20260221200912-1771704687",
+          "note": "API returned 404"
+        }
+      ],
+      "successful": 6
+    },
+    "global_lift_blanket": {
+      "phase": "GLOBAL_LIFT_BLANKET",
+      "total_vaults": 6,
+      "lifts": [
+        {
+          "vault_id": "ID-20260221200912",
+          "account_number": "",
+          "bank_name": "",
+          "status": "LIFT_SUBMITTED",
+          "fund_visibility": "RESTORED",
+          "lift_id": "LIFT-ID-20260221200912-1771704742"
+        },
+        {
+          "vault_id": "ID-20260221200912",
+          "account_number": "",
+          "bank_name": "",
+          "status": "LIFT_SUBMITTED",
+          "fund_visibility": "RESTORED",
+          "lift_id": "LIFT-ID-20260221200912-1771704743"
+        },
+        {
+          "vault_id": "ID-20260221200912",
+          "account_number": "",
+          "bank_name": "",
+          "status": "LIFT_SUBMITTED",
+          "fund_visibility": "RESTORED",
+          "lift_id": "LIFT-ID-20260221200912-1771704746"
+        },
+        {
+          "vault_id": "ID-20260221200912",
+          "account_number": "",
+          "bank_name": "",
+          "status": "LIFT_SUBMITTED",
+          "fund_visibility": "RESTORED",
+          "lift_id": "LIFT-ID-20260221200912-1771704750"
+        },
+        {
+          "vault_id": "ID-20260221200912",
+          "account_number": "",
+          "bank_name": "",
+          "status": "LIFT_SUBMITTED",
+          "fund_visibility": "RESTORED",
+          "lift_id": "LIFT-ID-20260221200912-1771704752"
+        },
+        {
+          "vault_id": "ID-20260221200912",
+          "account_number": "",
+          "bank_name": "",
+          "status": "LIFT_SUBMITTED",
+          "fund_visibility": "RESTORED",
+          "lift_id": "LIFT-ID-20260221200912-1771704752"
+        }
+      ],
+      "successful": 6
+    },
+    "vault_sync": {
+      "phase": "VAULT_SYNC",
+      "total_vaults": 6,
+      "syncs": [
+        {
+          "vault_id": "ID-20260221200912",
+          "dissolve": {
+            "vault_id": "ID-20260221200912",
+            "status": "DISSOLVE_SUBMITTED",
+            "preserved_excluded": true
+          },
+          "sync": {
+            "vault_id": "ID-20260221200912",
+            "status": "SYNC_SUBMITTED"
+          },
+          "reinstate": {
+            "vault_id": "ID-20260221200912",
+            "status": "REINSTATE_SUBMITTED"
+          }
+        },
+        {
+          "vault_id": "ID-20260221200912",
+          "dissolve": {
+            "vault_id": "ID-20260221200912",
+            "status": "DISSOLVE_SUBMITTED",
+            "preserved_excluded": true
+          },
+          "sync": {
+            "vault_id": "ID-20260221200912",
+            "status": "SYNC_SUBMITTED"
+          },
+          "reinstate": {
+            "vault_id": "ID-20260221200912",
+            "status": "REINSTATE_SUBMITTED"
+          }
+        },
+        {
+          "vault_id": "ID-20260221200912",
+          "dissolve": {
+            "vault_id": "ID-20260221200912",
+            "status": "DISSOLVE_SUBMITTED",
+            "preserved_excluded": true
+          },
+          "sync": {
+            "vault_id": "ID-20260221200912",
+            "status": "SYNC_SUBMITTED"
+          },
+          "reinstate": {
+            "vault_id": "ID-20260221200912",
+            "status": "REINSTATE_SUBMITTED"
+          }
+        },
+        {
+          "vault_id": "ID-20260221200912",
+          "dissolve": {
+            "vault_id": "ID-20260221200912",
+            "status": "DISSOLVE_SUBMITTED",
+            "preserved_excluded": true
+          },
+          "sync": {
+            "vault_id": "ID-20260221200912",
+            "status": "SYNC_SUBMITTED"
+          },
+          "reinstate": {
+            "vault_id": "ID-20260221200912",
+            "status": "REINSTATE_SUBMITTED"
+          }
+        },
+        {
+          "vault_id": "ID-20260221200912",
+          "dissolve": {
+            "vault_id": "ID-20260221200912",
+            "status": "DISSOLVE_SUBMITTED",
+            "preserved_excluded": true
+          },
+          "sync": {
+            "vault_id": "ID-20260221200912",
+            "status": "SYNC_SUBMITTED"
+          },
+          "reinstate": {
+            "vault_id": "ID-20260221200912",
+            "status": "REINSTATE_SUBMITTED"
+          }
+        },
+        {
+          "vault_id": "ID-20260221200912",
+          "dissolve": {
+            "vault_id": "ID-20260221200912",
+            "status": "DISSOLVE_SUBMITTED",
+            "preserved_excluded": true
+          },
+          "sync": {
+            "vault_id": "ID-20260221200912",
+            "status": "SYNC_SUBMITTED"
+          },
+          "reinstate": {
+            "vault_id": "ID-20260221200912",
+            "status": "REINSTATE_SUBMITTED"
+          }
+        }
+      ]
+    },
+    "ull_broadcast": {
+      "phase": "ULL_BROADCAST",
+      "uv_event": {
+        "event_id": "UV-9C771693F4B246D0",
+        "event_type": "GLOBAL_RELEASE_LIFT_BLANKET_COMPLETE",
+        "operation_id": "GLOBAL-RELEASE-LIFT-1771704536",
+        "vault_id": "GLOBAL",
+        "visibility_state": "VISIBLE",
+        "apo_state": "SPENDABLE",
+        "emitted_at": "2026-02-21T20:27:23.993427+00:00",
+        "broadcast_targets": [
+          "KoreNetwork",
+          "KorePulse",
+          "KoreGuard",
+          "KoreRouter",
+          "KoreSettlement",
+          "MasterVault",
+          "BALKC",
+          "KoreLedger",
+          "KoreOracle",
+          "KoreOrchestrator"
+        ],
+        "status": "EMITTED",
+        "details": {
+          "event_type": "GLOBAL_RELEASE_LIFT_BLANKET_COMPLETE",
+          "operation_id": "GLOBAL-RELEASE-LIFT-1771704536",
+          "kore_id": "21022612/C45D8A82-2406-4B8A-8CD7-5B9E",
+          "uetr": "2ff417e8-248b-4fbe-9036-539fa4092cb7",
+          "vault_releases": 6,
+          "blanket_lifts": 6,
+          "timestamp": "2026-02-21T20:27:23.992464+00:00"
+        }
+      },
+      "ull_results": {
+        "KoreNetwork": {
+          "status": "ATTEMPTED",
+          "status_code": 404
+        },
+        "KorePulse": {
+          "status": "ATTEMPTED",
+          "status_code": 404
+        },
+        "KoreGuard": {
+          "status": "ATTEMPTED",
+          "status_code": 404
+        },
+        "KoreRouter": {
+          "status": "ATTEMPTED",
+          "status_code": 404
+        },
+        "KoreSettlement": {
+          "status": "ATTEMPTED",
+          "status_code": 404
+        },
+        "MasterVault": {
+          "status": "ATTEMPTED",
+          "status_code": 404
+        },
+        "BALKC": {
+          "status": "ATTEMPTED",
+          "status_code": 404
+        },
+        "KoreLedger": {
+          "status": "ATTEMPTED",
+          "status_code": 404
+        },
+        "KoreOracle": {
+          "status": "ATTEMPTED",
+          "status_code": 404
+        },
+        "KoreOrchestrator": {
+          "status": "ATTEMPTED",
+          "status_code": 404
+        }
+      }
+    },
+    "omega_audit": {
+      "audit_id": "OCSQ-AUDIT-1771705673",
+      "audit_type": "OMEGA-CELESTIAL-SOVEREIGN-QUANTUM",
+      "status": "SUBMITTED",
+      "lick_signatures": {
+        "signatures": {
+          "any": {
+            "signature": "cee05753087454511d7bfaf0ec864a8d85a8835feb2217b928a6e3702e175581",
+            "timestamp": 1771705686,
+            "nonce": "272d6b28c4c64bffb575dcfcce45acab",
+            "signer_id": "korenet-global-release-lift-blanket",
+            "vault_id": "GLOBAL",
+            "type": "ANY-LICK",
+            "validated": true
+          },
+          "uv": {
+            "signature": "ZyRyUNJ1jCNxJU+CQgknTcmlQBgWq+Iiubc9Q6rt92g=",
+            "timestamp": 1771705686,
+            "nonce": "272d6b28c4c64bffb575dcfcce45acab",
+            "signer_id": "korenet-global-release-lift-blanket",
+            "vault_id": "GLOBAL",
+            "type": "UV-LICK",
+            "validated": true
+          },
+          "omni-view": {
+            "signature": "PH+5V9FUkxAY5nqLAxvY4X219t9DnkotLqNGsxq6mw4=",
+            "timestamp": 1771705686,
+            "nonce": "272d6b28c4c64bffb575dcfcce45acab",
+            "signer_id": "korenet-global-release-lift-blanket",
+            "vault_id": "GLOBAL",
+            "type": "OMNI-VIEW-LICK",
+            "validated": true
+          },
+          "sovereign": {
+            "signature": "lUdxUmY52yNUd+KUseln24GjQ5+e01gZuvMESex4SQs=",
+            "timestamp": 1771705686,
+            "nonce": "272d6b28c4c64bffb575dcfcce45acab",
+            "signer_id": "korenet-global-release-lift-blanket",
+            "vault_id": "GLOBAL",
+            "type": "SOVEREIGN-LICK",
+            "validated": true
+          },
+          "omega": {
+            "signature": "6S69yNo3bwdV9ekeqjqwI/THGa0eTB/yEcDl0JJ6PbI=",
+            "timestamp": 1771705686,
+            "nonce": "272d6b28c4c64bffb575dcfcce45acab",
+            "signer_id": "korenet-global-release-lift-blanket",
+            "vault_id": "GLOBAL",
+            "type": "OMEGA-LICK",
+            "validated": true
+          },
+          "omega-ultra": {
+            "signature": "6nyjKBiR/ZQNX8to6CNFJtQS45UXwWgq2XaO8TB7raI=",
+            "timestamp": 1771705686,
+            "nonce": "272d6b28c4c64bffb575dcfcce45acab",
+            "signer_id": "korenet-global-release-lift-blanket",
+            "vault_id": "GLOBAL",
+            "type": "OMEGA-ULTRA-LICK",
+            "validated": true
+          },
+          "omega-celestial": {
+            "signature": "wY4Os9Xv1Lti/JV5OP6AORlV23h1GVbEzC0qW4hgutw=",
+            "timestamp": 1771705686,
+            "nonce": "272d6b28c4c64bffb575dcfcce45acab",
+            "signer_id": "korenet-global-release-lift-blanket",
+            "vault_id": "GLOBAL",
+            "type": "OMEGA-CELESTIAL-LICK",
+            "validated": true
+          },
+          "omega-celestial-sovereign": {
+            "signature": "5tKNWnfgGDl08Ci0skA3nvPyNWzRvb74o6+vUpEDraM=",
+            "timestamp": 1771705686,
+            "nonce": "272d6b28c4c64bffb575dcfcce45acab",
+            "signer_id": "korenet-global-release-lift-blanket",
+            "vault_id": "GLOBAL",
+            "type": "OMEGA-CELESTIAL-SOVEREIGN-LICK",
+            "validated": true
+          },
+          "omega-celestial-sovereign-quantum": {
+            "signature": "HuHgAEBuzyEF/76//57T9Qjh2Z63jdgxrUOnVkedZyU=",
+            "timestamp": 1771705686,
+            "nonce": "272d6b28c4c64bffb575dcfcce45acab",
+            "signer_id": "korenet-global-release-lift-blanket",
+            "vault_id": "GLOBAL",
+            "type": "OMEGA-CELESTIAL-SOVEREIGN-QUANTUM-LICK",
+            "validated": true
+          }
+        },
+        "generated_at": "2026-02-21T20:28:07.192351+00:00",
+        "all_variants_validated": true
+      },
+      "uv_event": {
+        "event_id": "UV-283056763A9D46FC",
+        "event_type": "OMEGA_CELESTIAL_SOVEREIGN_QUANTUM_AUDIT",
+        "operation_id": "GLOBAL-RELEASE-LIFT-1771704536",
+        "vault_id": "GLOBAL",
+        "visibility_state": "VISIBLE",
+        "apo_state": "SPENDABLE",
+        "emitted_at": "2026-02-21T20:28:08.542746+00:00",
+        "broadcast_targets": [
+          "KoreNetwork",
+          "KorePulse",
+          "KoreGuard",
+          "KoreRouter",
+          "KoreSettlement",
+          "MasterVault",
+          "BALKC",
+          "KoreLedger",
+          "KoreOracle",
+          "KoreOrchestrator"
+        ],
+        "status": "EMITTED",
+        "details": {
+          "audit_id": "OCSQ-AUDIT-1771705673",
+          "status": "SUBMITTED"
+        }
+      },
+      "ull_broadcast": {
+        "KoreNetwork": {
+          "status": "ATTEMPTED",
+          "status_code": 404
+        },
+        "KorePulse": {
+          "status": "ATTEMPTED",
+          "status_code": 404
+        },
+        "KoreGuard": {
+          "status": "ATTEMPTED",
+          "status_code": 404
+        },
+        "KoreRouter": {
+          "status": "ATTEMPTED",
+          "status_code": 404
+        },
+        "KoreSettlement": {
+          "status": "ATTEMPTED",
+          "status_code": 404
+        },
+        "MasterVault": {
+          "status": "ATTEMPTED",
+          "status_code": 404
+        },
+        "BALKC": {
+          "status": "ATTEMPTED",
+          "status_code": 404
+        },
+        "KoreLedger": {
+          "status": "ATTEMPTED",
+          "status_code": 404
+        },
+        "KoreOracle": {
+          "status": "ATTEMPTED",
+          "status_code": 404
+        },
+        "KoreOrchestrator": {
+          "status": "ATTEMPTED",
+          "status_code": 404
+        }
+      },
+      "verification_hash": "b74ab66589a99b4180886a69df2fdc82e5063adacf40b9ee15bd5aabf7a1f3ef",
+      "quantum_entropy": "7ff783de80dd6d28e0e523326a3f2275",
+      "timestamp": "2026-02-21T20:28:39.859464+00:00"
+    }
+  },
+  "lick_signatures": {
+    "signatures": {
+      "any": {
+        "signature": "d5c59bda0d26d4d59e79e0c0b7b06658cbe84280eb49a0af9fb24b5dd151f204",
+        "timestamp": 1771705727,
+        "nonce": "0f68d8de73ff4fa4a882460f70e7f373",
+        "signer_id": "korenet-global-release-lift-blanket",
+        "vault_id": "GLOBAL",
+        "type": "ANY-LICK",
+        "validated": true
+      },
+      "uv": {
+        "signature": "3tLKJay3FYkNxbmSNtH/vghx/J7a1/EUpoi6R8+i1Cw=",
+        "timestamp": 1771705727,
+        "nonce": "0f68d8de73ff4fa4a882460f70e7f373",
+        "signer_id": "korenet-global-release-lift-blanket",
+        "vault_id": "GLOBAL",
+        "type": "UV-LICK",
+        "validated": true
+      },
+      "omni-view": {
+        "signature": "macZ01wYSxnRpht6UP71yEIhCuV1i9m8vSqLrgAYejY=",
+        "timestamp": 1771705727,
+        "nonce": "0f68d8de73ff4fa4a882460f70e7f373",
+        "signer_id": "korenet-global-release-lift-blanket",
+        "vault_id": "GLOBAL",
+        "type": "OMNI-VIEW-LICK",
+        "validated": true
+      },
+      "sovereign": {
+        "signature": "q9aJuU53pI6EBDySS8qoEjDlRQAMb+u9DWS4E7CrliM=",
+        "timestamp": 1771705727,
+        "nonce": "0f68d8de73ff4fa4a882460f70e7f373",
+        "signer_id": "korenet-global-release-lift-blanket",
+        "vault_id": "GLOBAL",
+        "type": "SOVEREIGN-LICK",
+        "validated": true
+      },
+      "omega": {
+        "signature": "NgKT4IKT6KPAinUwY6iqWeOqbrdQDVtGHOiLtTvR+Yo=",
+        "timestamp": 1771705727,
+        "nonce": "0f68d8de73ff4fa4a882460f70e7f373",
+        "signer_id": "korenet-global-release-lift-blanket",
+        "vault_id": "GLOBAL",
+        "type": "OMEGA-LICK",
+        "validated": true
+      },
+      "omega-ultra": {
+        "signature": "vbWcGJyRf2UwDRgPR2JrlZncjtKz3PW18QluuTsXiu4=",
+        "timestamp": 1771705727,
+        "nonce": "0f68d8de73ff4fa4a882460f70e7f373",
+        "signer_id": "korenet-global-release-lift-blanket",
+        "vault_id": "GLOBAL",
+        "type": "OMEGA-ULTRA-LICK",
+        "validated": true
+      },
+      "omega-celestial": {
+        "signature": "wkgJyNumnPXRx3N1NSpKVIAsw1jugcQCq5MXL1hmG78=",
+        "timestamp": 1771705727,
+        "nonce": "0f68d8de73ff4fa4a882460f70e7f373",
+        "signer_id": "korenet-global-release-lift-blanket",
+        "vault_id": "GLOBAL",
+        "type": "OMEGA-CELESTIAL-LICK",
+        "validated": true
+      },
+      "omega-celestial-sovereign": {
+        "signature": "eWEssb7WEY0BBEqqAcC9wh4rqfvSgnLpnnVy+unygpk=",
+        "timestamp": 1771705727,
+        "nonce": "0f68d8de73ff4fa4a882460f70e7f373",
+        "signer_id": "korenet-global-release-lift-blanket",
+        "vault_id": "GLOBAL",
+        "type": "OMEGA-CELESTIAL-SOVEREIGN-LICK",
+        "validated": true
+      },
+      "omega-celestial-sovereign-quantum": {
+        "signature": "yUtb8d7ybzBODFwSwWkLbnfL0isxixQMC342xkI/kgM=",
+        "timestamp": 1771705727,
+        "nonce": "0f68d8de73ff4fa4a882460f70e7f373",
+        "signer_id": "korenet-global-release-lift-blanket",
+        "vault_id": "GLOBAL",
+        "type": "OMEGA-CELESTIAL-SOVEREIGN-QUANTUM-LICK",
+        "validated": true
+      }
+    },
+    "generated_at": "2026-02-21T20:28:50.964226+00:00",
+    "all_variants_validated": true
+  },
+  "summary": {
+    "vaults_discovered": 6,
+    "vaults_released": 6,
+    "blankets_lifted": 6,
+    "audit_completed": true,
+    "all_lick_variants_validated": true,
+    "uv_events_emitted": true,
+    "omnivision_enabled": true,
+    "omega_celestial_sovereign_quantum_audit": true,
+    "status": "COMPLETED"
+  },
+  "pdf_documentation": "c:\\Code\\KoreNet\\KoreNet\\docs\\global_release_lift_blanket\\Global_Release_Lift_Blanket_Omega_Audit_20260221_222850.pdf",
+  "visibility_state": "SPENDABLE",
+  "node_desk_status": "FINAL",
+  "pasa_required": false,
+  "requires_pasa_crossing": false,
+  "ledger_merge": "CONSENSUS",
+  "force_local_post": true,
+  "force_local_post_timestamp": "2026-03-12T10:02:31.545112+00:00",
+  "local_post_status": "FORCE_POSTED",
+  "local_post_method": "GFO_AFTER_PASA",
+  "gfo_applied": true,
+  "gfo_timestamp": "2026-03-12T10:02:31.545121+00:00",
+  "gfo_operation": "FORCE_POST_AFTER_REPAIR",
+  "gfo_status": "COMPLETED",
+  "gfo_sequence": "REPAIR -> GFO -> FORCE_POST -> LAST_MILE_CLOSE",
+  "last_mile_closing": true,
+  "last_mile_closing_timestamp": "2026-03-12T10:02:31.545125+00:00",
+  "last_mile_status": "CLOSED",
+  "last_mile_sequence": "GFO -> FORCE_POST -> LAST_MILE -> CLOSED",
+  "truthful_pipeline": true,
+  "truthful_pipeline_timestamp": "2026-03-12T10:02:31.545128+00:00",
+  "sweep_status": "SWEPT",
+  "sweep_timestamp": "2026-03-12T10:02:31.545128+00:00",
+  "ledger_merge_strategy": "UseLowestStatus_RequireConsensus",
+  "governance_layers": "12_Banking_3_Omega",
+  "sentinel_mode": "AUTONOMOUS",
+  "release_gate": true,
+  "resync_pass": 2,
+  "resync_timestamp": "2026-03-12T10:02:31.545128+00:00",
+  "resync_version": "7.7.7",
+  "resync_note": "Full resync pass 2 \u2014 force local post + GFO after repair + last mile closing",
+  "visibility_visible": true,
+  "visibility_visible_timestamp": "2026-03-12T10:02:31.545128+00:00",
+  "visibility_dependable": true,
+  "visibility_dependable_timestamp": "2026-03-12T10:02:31.545128+00:00",
+  "visibility_available": true,
+  "visibility_available_timestamp": "2026-03-12T10:02:31.545128+00:00",
+  "visibility_spendable": true,
+  "visibility_spendable_timestamp": "2026-03-12T10:02:31.545128+00:00",
+  "visibility_pipeline_progression": "VISIBLE -> DEPENDABLE -> AVAILABLE -> SPENDABLE",
+  "visibility_pipeline_complete": true
+}

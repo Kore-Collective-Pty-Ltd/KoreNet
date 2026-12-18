@@ -1,0 +1,21 @@
+2025-09-09 22:24:15,206 - INFO - Generating enhanced comprehensive PDF for: 200M USD Barclays Production Transfer with MT199 Nudge and Force Credit
+2025-09-09 22:24:15,259 - INFO - ✅ Successfully generated: Barclays_200M_USD_MT199_Nudge_Force_Credit_ENHANCED_COMPREHENSIVE_PACK_REGENERATED.pdf
+2025-09-09 22:24:15,259 - INFO - Generating enhanced comprehensive PDF for: 10M USD Equity Bank Uganda Transfer with MT199 Nudge and Force Credit
+2025-09-09 22:24:15,310 - INFO - ✅ Successfully generated: Equity_Uganda_10M_USD_MT199_Nudge_Force_Credit_ENHANCED_COMPREHENSIVE_PACK_REGENERATED.pdf
+2025-09-09 22:24:15,310 - INFO - Generating enhanced comprehensive PDF for: EUR 7,777,777.77 Transfer to Luke Ly via Wise
+2025-09-09 22:24:15,361 - INFO - ✅ Successfully generated: Luke_Ly_EUR_7777777_Wise_Transfer_ENHANCED_COMPREHENSIVE_PACK_REGENERATED.pdf
+2025-09-09 22:24:15,361 - INFO - Generating enhanced comprehensive PDF for: 895M ZAR Remaining 20B Operations - Deutsche Bank Nostro
+2025-09-09 22:24:15,411 - INFO - ✅ Successfully generated: Deutsche_Bank_Nostro_500M_ZAR_ENHANCED_COMPREHENSIVE_PACK_REGENERATED.pdf
+2025-09-09 22:24:15,412 - INFO - Generating enhanced comprehensive PDF for: 895M ZAR Remaining 20B Operations - ABSA Institutional
+2025-09-09 22:24:15,462 - INFO - ✅ Successfully generated: ABSA_Institutional_200M_ZAR_ENHANCED_COMPREHENSIVE_PACK_REGENERATED.pdf
+2025-09-09 22:24:15,462 - INFO - Generating enhanced comprehensive PDF for: 895M ZAR Remaining 20B Operations - Standard Bank Corporate
+2025-09-09 22:24:15,513 - INFO - ✅ Successfully generated: Standard_Bank_Corporate_100M_ZAR_ENHANCED_COMPREHENSIVE_PACK_REGENERATED.pdf
+2025-09-09 22:24:15,513 - INFO - Generating enhanced comprehensive PDF for: 895M ZAR Remaining 20B Operations - Nedbank Sovereign
+2025-09-09 22:24:15,563 - INFO - ✅ Successfully generated: Nedbank_Sovereign_75M_ZAR_ENHANCED_COMPREHENSIVE_PACK_REGENERATED.pdf
+2025-09-09 22:24:15,563 - INFO - Generating enhanced comprehensive PDF for: 20M ZAR BFJ Consulting Withdrawal
+2025-09-09 22:24:15,613 - INFO - ✅ Successfully generated: BFJ_Consulting_20M_ZAR_ENHANCED_COMPREHENSIVE_PACK_REGENERATED.pdf
+2025-09-09 22:24:15,613 - INFO - 📊 Regeneration Summary:
+2025-09-09 22:24:15,613 - INFO -    Total Operations: 8
+2025-09-09 22:24:15,613 - INFO -    Successful: 8
+2025-09-09 22:24:15,613 - INFO -    Failed: 0
+2025-09-09 22:24:15,613 - INFO -    Summary saved to: enhanced_pdf_regeneration_summary.json

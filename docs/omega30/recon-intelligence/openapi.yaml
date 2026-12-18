@@ -1,0 +1,136 @@
+openapi: 3.1.0
+info:
+  title: KoreNet Omega 30 — Settlement Reconciliation Intelligence
+  version: 1.0.0
+  description: >
+    SHADOW-MODE, read-only / propose-only settlement reconciliation:
+    nostro/vostro break detection, unmatched-item aging, and PROPOSE-ONLY
+    investigate/chase/escalate/write-off-review runbooks. Posts nothing, moves
+    no money, executes nothing.
+servers:
+  - url: https://recon.korenet.cloud
+security:
+  - bearerAuth: []
+paths:
+  /health:
+    get:
+      operationId: getHealth
+      summary: Liveness probe
+      security: []
+      responses:
+        "200":
+          description: Service is healthy
+  /readyz:
+    get:
+      operationId: getReadyz
+      summary: Readiness probe
+      security: []
+      responses:
+        "200":
+          description: Service is ready
+  /api/v1/recon/analyze:
+    post:
+      operationId: analyzeSnapshot
+      summary: Analyze a supplied reconciliation snapshot into a LICK-signed report
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SnapshotBody"
+      responses:
+        "200":
+          description: LICK-signed reconciliation report
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ReconReport"
+  /api/v1/recon/report:
+    get:
+      operationId: getReport
+      summary: Analyze the live upstream snapshot
+      responses:
+        "200":
+          description: LICK-signed reconciliation report
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ReconReport"
+        "503":
+          description: Upstream reconciliation source not configured (fail-closed)
+  /api/v1/recon/accounts:
+    post:
+      operationId: reconcileAccounts
+      summary: Per-account reconciliation detail
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SnapshotBody"
+      responses:
+        "200":
+          description: LICK-signed per-account reconciliation
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+  schemas:
+    Entry:
+      type: object
+      required: [reference]
+      properties:
+        reference: { type: string }
+        amount: { type: string, description: "exact decimal serialized as string" }
+        valueDateDay: { type: integer }
+        ageDays: { type: integer, minimum: 0 }
+    ReconAccount:
+      type: object
+      required: [account]
+      properties:
+        account: { type: string }
+        currency: { type: string }
+        kind: { type: string, enum: [nostro, vostro] }
+        ourEntries:
+          type: array
+          items: { $ref: "#/components/schemas/Entry" }
+        theirEntries:
+          type: array
+          items: { $ref: "#/components/schemas/Entry" }
+    SnapshotBody:
+      type: object
+      properties:
+        accounts:
+          type: array
+          items: { $ref: "#/components/schemas/ReconAccount" }
+    RunbookProposal:
+      type: object
+      properties:
+        runbookId: { type: string }
+        target: { type: string }
+        rationale: { type: string }
+        expectedOutcome: { type: string }
+        confirmationPhrase: { type: string }
+        executionTool: { type: string }
+        correlationId: { type: string }
+    ReconReport:
+      type: object
+      properties:
+        correlationId: { type: string }
+        generatedAt: { type: string, format: date-time }
+        accountCount: { type: integer }
+        allReconciled: { type: boolean }
+        breakCount: { type: integer }
+        unmatchedCount: { type: integer }
+        criticalCount: { type: integer }
+        accounts:
+          type: array
+          items: { type: object }
+        proposals:
+          type: array
+          items: { $ref: "#/components/schemas/RunbookProposal" }
+        lickSignature:
+          type: object
+          additionalProperties: { type: string }

@@ -1,0 +1,21 @@
+{
+  "canonical_sha256": "111487767bb1da06c14453a063d3442eca14682d2f929446fc2448a68fdcd8c4",
+  "evidence": {
+    "api_detail": "{\"detail\":\"Not Found\"}",
+    "api_ok": false,
+    "checks": [
+      "from vault present: CITIUS33_USD_CORRIDOR",
+      "to vault present: BKCHCNBJ_CORRIDOR"
+    ],
+    "direction": "HUB_TO_CORRIDOR",
+    "failures": [],
+    "from_vault_id": "CITIUS33_USD_CORRIDOR",
+    "local_ok": true,
+    "pairing_id": "PAIR-BKCHCNBJ",
+    "source": "activated.primaryCorridors",
+    "status": "RESOLVED_LOCAL",
+    "timestamp_utc": "2026-06-19T17:15:38Z",
+    "to_vault_id": "BKCHCNBJ_CORRIDOR"
+  },
+  "lick_signature_hex": "bcbb3c7ced7199bc9a9aa0613c7f02e5c171e3709c765f74cae89dcc63cd40b7"
+}

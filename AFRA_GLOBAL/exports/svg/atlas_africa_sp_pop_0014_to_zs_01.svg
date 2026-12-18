@@ -1,0 +1,507 @@
+<?xml version="1.0" encoding="utf-8" standalone="no"?>
+<!DOCTYPE svg PUBLIC "-//W3C//DTD SVG 1.1//EN"
+  "http://www.w3.org/Graphics/SVG/1.1/DTD/svg11.dtd">
+<svg xmlns:xlink="http://www.w3.org/1999/xlink" width="612pt" height="518.4pt" viewBox="0 0 612 518.4" xmlns="http://www.w3.org/2000/svg" version="1.1">
+ <metadata>
+  <rdf:RDF xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:cc="http://creativecommons.org/ns#" xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#">
+   <cc:Work>
+    <dc:type rdf:resource="http://purl.org/dc/dcmitype/StillImage"/>
+    <dc:date>2026-09-08T21:53:36.270027</dc:date>
+    <dc:description>Source: The World Bank, SP.POP.0014.TO.ZS (2026-09-07). Licence: CC BY 4.0 (with World Bank mediation/arbitration terms).
+Source: World Bank Open Data. Licensed under CC BY 4.0.
+Source: https://api.worldbank.org/v2/country/all/indicator/SP.POP.0014.TO.ZS
+Terms: https://datacatalog.worldbank.org/public-licenses
+Names: local country-reference, vintage 2026-09-08. Grouping: Africa manuscript.
+Latest non-null per country; mixed years, not a common-period comparison. Bars use a linear scale.
+Labels retain stored precision. Hatched marker = no observation; a zero is plotted at zero. No imputation.
+INTERNAL REVIEW DRAFT. O-6 ratification and print/commercial clearance remain outstanding.</dc:description>
+    <dc:format>image/svg+xml</dc:format>
+    <dc:creator>
+     <cc:Agent>
+      <dc:title>AFRA Global / KoreNation</dc:title>
+     </cc:Agent>
+    </dc:creator>
+   </cc:Work>
+  </rdf:RDF>
+ </metadata>
+ <defs>
+  <style type="text/css">*{stroke-linejoin: round; stroke-linecap: butt}</style>
+ </defs>
+ <g id="figure_1">
+  <g id="patch_1">
+   <path d="M 0 518.4 
+L 612 518.4 
+L 612 0 
+L 0 0 
+z
+" style="fill: #fffdf8"/>
+  </g>
+  <g id="axes_1">
+   <g id="patch_2">
+    <path d="M 211.14 386.208 
+L 449.82 386.208 
+L 449.82 88.128 
+L 211.14 88.128 
+z
+" style="fill: #fffdf8"/>
+   </g>
+   <g id="matplotlib.axis_1">
+    <g id="xtick_1">
+     <g id="line2d_1">
+      <path d="M 211.14 386.208 
+L 211.14 88.128 
+" clip-path="url(#p4b79bf4cb3)" style="fill: none; stroke: #cfc9bc; stroke-width: 0.5; stroke-linecap: square"/>
+     </g>
+     <g id="line2d_2">
+      <defs>
+       <path id="m6ca9386480" d="M 0 0 
+L 0 3.5 
+" style="stroke: #66716b; stroke-width: 0.8"/>
+      </defs>
+      <g>
+       <use xlink:href="#m6ca9386480" x="211.14" y="386.208" style="fill: #66716b; stroke: #66716b; stroke-width: 0.8"/>
+      </g>
+     </g>
+     <g id="text_1">
+      <text style="font-size: 7px; font-family: 'Georgia', 'Cambria', 'DejaVu Serif', serif; text-anchor: middle; fill: #66716b" x="211.14" y="398.502434" transform="rotate(-0 211.14 398.502434)">0</text>
+     </g>
+    </g>
+    <g id="xtick_2">
+     <g id="line2d_3">
+      <path d="M 277.99602 386.208 
+L 277.99602 88.128 
+" clip-path="url(#p4b79bf4cb3)" style="fill: none; stroke: #cfc9bc; stroke-width: 0.5; stroke-linecap: square"/>
+     </g>
+     <g id="line2d_4">
+      <g>
+       <use xlink:href="#m6ca9386480" x="277.99602" y="386.208" style="fill: #66716b; stroke: #66716b; stroke-width: 0.8"/>
+      </g>
+     </g>
+     <g id="text_2">
+      <text style="font-size: 7px; font-family: 'Georgia', 'Cambria', 'DejaVu Serif', serif; text-anchor: middle; fill: #66716b" x="277.99602" y="398.502434" transform="rotate(-0 277.99602 398.502434)">15</text>
+     </g>
+    </g>
+    <g id="xtick_3">
+     <g id="line2d_5">
+      <path d="M 344.85204 386.208 
+L 344.85204 88.128 
+" clip-path="url(#p4b79bf4cb3)" style="fill: none; stroke: #cfc9bc; stroke-width: 0.5; stroke-linecap: square"/>
+     </g>
+     <g id="line2d_6">
+      <g>
+       <use xlink:href="#m6ca9386480" x="344.85204" y="386.208" style="fill: #66716b; stroke: #66716b; stroke-width: 0.8"/>
+      </g>
+     </g>
+     <g id="text_3">
+      <text style="font-size: 7px; font-family: 'Georgia', 'Cambria', 'DejaVu Serif', serif; text-anchor: middle; fill: #66716b" x="344.85204" y="398.502434" transform="rotate(-0 344.85204 398.502434)">30</text>
+     </g>
+    </g>
+    <g id="xtick_4">
+     <g id="line2d_7">
+      <path d="M 411.70806 386.208 
+L 411.70806 88.128 
+" clip-path="url(#p4b79bf4cb3)" style="fill: none; stroke: #cfc9bc; stroke-width: 0.5; stroke-linecap: square"/>
+     </g>
+     <g id="line2d_8">
+      <g>
+       <use xlink:href="#m6ca9386480" x="411.70806" y="386.208" style="fill: #66716b; stroke: #66716b; stroke-width: 0.8"/>
+      </g>
+     </g>
+     <g id="text_4">
+      <text style="font-size: 7px; font-family: 'Georgia', 'Cambria', 'DejaVu Serif', serif; text-anchor: middle; fill: #66716b" x="411.70806" y="398.502434" transform="rotate(-0 411.70806 398.502434)">45</text>
+     </g>
+    </g>
+   </g>
+   <g id="matplotlib.axis_2"/>
+   <g id="patch_3">
+    <path d="M 211.14 94.433538 
+L 344.519987 94.433538 
+L 344.519987 101.476088 
+L 211.14 101.476088 
+z
+" clip-path="url(#p4b79bf4cb3)" style="fill: #163f34"/>
+   </g>
+   <g id="patch_4">
+    <path d="M 211.14 110.81156 
+L 407.68994 110.81156 
+L 407.68994 117.85411 
+L 211.14 117.85411 
+z
+" clip-path="url(#p4b79bf4cb3)" style="fill: #163f34"/>
+   </g>
+   <g id="patch_5">
+    <path d="M 211.14 127.189582 
+L 395.036565 127.189582 
+L 395.036565 134.232132 
+L 211.14 134.232132 
+z
+" clip-path="url(#p4b79bf4cb3)" style="fill: #163f34"/>
+   </g>
+   <g id="patch_6">
+    <path d="M 211.14 143.567604 
+L 353.572986 143.567604 
+L 353.572986 150.610154 
+L 211.14 150.610154 
+z
+" clip-path="url(#p4b79bf4cb3)" style="fill: #163f34"/>
+   </g>
+   <g id="patch_7">
+    <path d="M 211.14 159.945626 
+L 394.637182 159.945626 
+L 394.637182 166.988176 
+L 211.14 166.988176 
+z
+" clip-path="url(#p4b79bf4cb3)" style="fill: #163f34"/>
+   </g>
+   <g id="patch_8">
+    <path d="M 211.14 176.323648 
+L 407.167438 176.323648 
+L 407.167438 183.366198 
+L 211.14 183.366198 
+z
+" clip-path="url(#p4b79bf4cb3)" style="fill: #163f34"/>
+   </g>
+   <g id="patch_9">
+    <path d="M 211.14 192.70167 
+L 321.207267 192.70167 
+L 321.207267 199.74422 
+L 211.14 199.74422 
+z
+" clip-path="url(#p4b79bf4cb3)" style="fill: #163f34"/>
+   </g>
+   <g id="patch_10">
+    <path d="M 211.14 209.079692 
+L 394.40304 209.079692 
+L 394.40304 216.122242 
+L 211.14 216.122242 
+z
+" clip-path="url(#p4b79bf4cb3)" style="fill: #163f34"/>
+   </g>
+   <g id="patch_11">
+    <path d="M 211.14 225.457714 
+L 428.121818 225.457714 
+L 428.121818 232.500264 
+L 211.14 232.500264 
+z
+" clip-path="url(#p4b79bf4cb3)" style="fill: #163f34"/>
+   </g>
+   <g id="patch_12">
+    <path d="M 211.14 241.835736 
+L 415.994064 241.835736 
+L 415.994064 248.878286 
+L 211.14 248.878286 
+z
+" clip-path="url(#p4b79bf4cb3)" style="fill: #163f34"/>
+   </g>
+   <g id="patch_13">
+    <path d="M 211.14 258.213758 
+L 375.471404 258.213758 
+L 375.471404 265.256308 
+L 211.14 265.256308 
+z
+" clip-path="url(#p4b79bf4cb3)" style="fill: #163f34"/>
+   </g>
+   <g id="patch_14">
+    <path d="M 211.14 274.59178 
+L 415.941341 274.59178 
+L 415.941341 281.63433 
+L 211.14 281.63433 
+z
+" clip-path="url(#p4b79bf4cb3)" style="fill: #163f34"/>
+   </g>
+   <g id="patch_15">
+    <path d="M 211.14 290.969802 
+L 389.168861 290.969802 
+L 389.168861 298.012352 
+L 211.14 298.012352 
+z
+" clip-path="url(#p4b79bf4cb3)" style="fill: #163f34"/>
+   </g>
+   <g id="patch_16">
+    <path d="M 211.14 307.347824 
+L 391.452462 307.347824 
+L 391.452462 314.390374 
+L 211.14 314.390374 
+z
+" clip-path="url(#p4b79bf4cb3)" style="fill: #163f34"/>
+   </g>
+   <g id="patch_17">
+    <path d="M 211.14 323.725846 
+L 339.517474 323.725846 
+L 339.517474 330.768396 
+L 211.14 330.768396 
+z
+" clip-path="url(#p4b79bf4cb3)" style="fill: #163f34"/>
+   </g>
+   <g id="patch_18">
+    <path d="M 211.14 340.103868 
+L 351.788404 340.103868 
+L 351.788404 347.146418 
+L 211.14 347.146418 
+z
+" clip-path="url(#p4b79bf4cb3)" style="fill: #163f34"/>
+   </g>
+   <g id="patch_19">
+    <path d="M 211.14 356.48189 
+L 376.437233 356.48189 
+L 376.437233 363.52444 
+L 211.14 363.52444 
+z
+" clip-path="url(#p4b79bf4cb3)" style="fill: #163f34"/>
+   </g>
+   <g id="patch_20">
+    <path d="M 211.14 372.859912 
+L 378.683666 372.859912 
+L 378.683666 379.902462 
+L 211.14 379.902462 
+z
+" clip-path="url(#p4b79bf4cb3)" style="fill: #163f34"/>
+   </g>
+   <g id="line2d_9">
+    <path d="M 211.14 386.208 
+L 211.14 88.128 
+" clip-path="url(#p4b79bf4cb3)" style="fill: none; stroke: #cfc9bc; stroke-width: 0.6; stroke-linecap: square"/>
+   </g>
+   <g id="line2d_10">
+    <defs>
+     <path id="m64ff94e2a8" d="M 0 1.6 
+C 0.424325 1.6 0.831328 1.431414 1.131371 1.131371 
+C 1.431414 0.831328 1.6 0.424325 1.6 0 
+C 1.6 -0.424325 1.431414 -0.831328 1.131371 -1.131371 
+C 0.831328 -1.431414 0.424325 -1.6 0 -1.6 
+C -0.424325 -1.6 -0.831328 -1.431414 -1.131371 -1.131371 
+C -1.431414 -0.831328 -1.6 -0.424325 -1.6 0 
+C -1.6 0.424325 -1.431414 0.831328 -1.131371 1.131371 
+C -0.831328 1.431414 -0.424325 1.6 0 1.6 
+z
+" style="stroke: #163f34"/>
+    </defs>
+    <g clip-path="url(#p4b79bf4cb3)">
+     <use xlink:href="#m64ff94e2a8" x="344.519987" y="97.954813" style="fill: #163f34; stroke: #163f34"/>
+    </g>
+   </g>
+   <g id="line2d_11">
+    <g clip-path="url(#p4b79bf4cb3)">
+     <use xlink:href="#m64ff94e2a8" x="407.68994" y="114.332835" style="fill: #163f34; stroke: #163f34"/>
+    </g>
+   </g>
+   <g id="line2d_12">
+    <g clip-path="url(#p4b79bf4cb3)">
+     <use xlink:href="#m64ff94e2a8" x="395.036565" y="130.710857" style="fill: #163f34; stroke: #163f34"/>
+    </g>
+   </g>
+   <g id="line2d_13">
+    <g clip-path="url(#p4b79bf4cb3)">
+     <use xlink:href="#m64ff94e2a8" x="353.572986" y="147.088879" style="fill: #163f34; stroke: #163f34"/>
+    </g>
+   </g>
+   <g id="line2d_14">
+    <g clip-path="url(#p4b79bf4cb3)">
+     <use xlink:href="#m64ff94e2a8" x="394.637182" y="163.466901" style="fill: #163f34; stroke: #163f34"/>
+    </g>
+   </g>
+   <g id="line2d_15">
+    <g clip-path="url(#p4b79bf4cb3)">
+     <use xlink:href="#m64ff94e2a8" x="407.167438" y="179.844923" style="fill: #163f34; stroke: #163f34"/>
+    </g>
+   </g>
+   <g id="line2d_16">
+    <g clip-path="url(#p4b79bf4cb3)">
+     <use xlink:href="#m64ff94e2a8" x="321.207267" y="196.222945" style="fill: #163f34; stroke: #163f34"/>
+    </g>
+   </g>
+   <g id="line2d_17">
+    <g clip-path="url(#p4b79bf4cb3)">
+     <use xlink:href="#m64ff94e2a8" x="394.40304" y="212.600967" style="fill: #163f34; stroke: #163f34"/>
+    </g>
+   </g>
+   <g id="line2d_18">
+    <g clip-path="url(#p4b79bf4cb3)">
+     <use xlink:href="#m64ff94e2a8" x="428.121818" y="228.978989" style="fill: #163f34; stroke: #163f34"/>
+    </g>
+   </g>
+   <g id="line2d_19">
+    <g clip-path="url(#p4b79bf4cb3)">
+     <use xlink:href="#m64ff94e2a8" x="415.994064" y="245.357011" style="fill: #163f34; stroke: #163f34"/>
+    </g>
+   </g>
+   <g id="line2d_20">
+    <g clip-path="url(#p4b79bf4cb3)">
+     <use xlink:href="#m64ff94e2a8" x="375.471404" y="261.735033" style="fill: #163f34; stroke: #163f34"/>
+    </g>
+   </g>
+   <g id="line2d_21">
+    <g clip-path="url(#p4b79bf4cb3)">
+     <use xlink:href="#m64ff94e2a8" x="415.941341" y="278.113055" style="fill: #163f34; stroke: #163f34"/>
+    </g>
+   </g>
+   <g id="line2d_22">
+    <g clip-path="url(#p4b79bf4cb3)">
+     <use xlink:href="#m64ff94e2a8" x="389.168861" y="294.491077" style="fill: #163f34; stroke: #163f34"/>
+    </g>
+   </g>
+   <g id="line2d_23">
+    <g clip-path="url(#p4b79bf4cb3)">
+     <use xlink:href="#m64ff94e2a8" x="391.452462" y="310.869099" style="fill: #163f34; stroke: #163f34"/>
+    </g>
+   </g>
+   <g id="line2d_24">
+    <g clip-path="url(#p4b79bf4cb3)">
+     <use xlink:href="#m64ff94e2a8" x="339.517474" y="327.247121" style="fill: #163f34; stroke: #163f34"/>
+    </g>
+   </g>
+   <g id="line2d_25">
+    <g clip-path="url(#p4b79bf4cb3)">
+     <use xlink:href="#m64ff94e2a8" x="351.788404" y="343.625143" style="fill: #163f34; stroke: #163f34"/>
+    </g>
+   </g>
+   <g id="line2d_26">
+    <g clip-path="url(#p4b79bf4cb3)">
+     <use xlink:href="#m64ff94e2a8" x="376.437233" y="360.003165" style="fill: #163f34; stroke: #163f34"/>
+    </g>
+   </g>
+   <g id="line2d_27">
+    <g clip-path="url(#p4b79bf4cb3)">
+     <use xlink:href="#m64ff94e2a8" x="378.683666" y="376.381187" style="fill: #163f34; stroke: #163f34"/>
+    </g>
+   </g>
+   <g id="patch_21">
+    <path d="M 211.14 386.208 
+L 449.82 386.208 
+" style="fill: none; stroke: #cfc9bc; stroke-width: 0.8; stroke-linejoin: miter; stroke-linecap: square"/>
+   </g>
+   <g id="text_5">
+    <text style="font-size: 8.1px; font-family: 'Georgia', 'Cambria', 'DejaVu Serif', serif; text-anchor: start; fill: #16201c" x="13.0356" y="100.138016" transform="rotate(-0 13.0356 100.138016)">Algeria</text>
+   </g>
+   <g id="text_6">
+    <text style="font-size: 7.1px; font-family: 'Georgia', 'Cambria', 'DejaVu Serif', serif; text-anchor: end; fill: #16201c" x="600.1884" y="99.870218" transform="rotate(-0 600.1884 99.870218)">29.9254996986791 (2025)</text>
+   </g>
+   <g id="text_7">
+    <text style="font-size: 8.1px; font-family: 'Georgia', 'Cambria', 'DejaVu Serif', serif; text-anchor: start; fill: #16201c" x="13.0356" y="116.516038" transform="rotate(-0 13.0356 116.516038)">Angola</text>
+   </g>
+   <g id="text_8">
+    <text style="font-size: 7.1px; font-family: 'Georgia', 'Cambria', 'DejaVu Serif', serif; text-anchor: end; fill: #16201c" x="600.1884" y="116.24824" transform="rotate(-0 600.1884 116.24824)">44.0984836631245 (2025)</text>
+   </g>
+   <g id="text_9">
+    <text style="font-size: 8.1px; font-family: 'Georgia', 'Cambria', 'DejaVu Serif', serif; text-anchor: start; fill: #16201c" x="13.0356" y="133.655334" transform="rotate(-0 13.0356 133.655334)">Benin</text>
+   </g>
+   <g id="text_10">
+    <text style="font-size: 7.1px; font-family: 'Georgia', 'Cambria', 'DejaVu Serif', serif; text-anchor: end; fill: #16201c" x="600.1884" y="132.626262" transform="rotate(-0 600.1884 132.626262)">41.2595376834369 (2025)</text>
+   </g>
+   <g id="text_11">
+    <text style="font-size: 8.1px; font-family: 'Georgia', 'Cambria', 'DejaVu Serif', serif; text-anchor: start; fill: #16201c" x="13.0356" y="149.835285" transform="rotate(-0 13.0356 149.835285)">Botswana</text>
+   </g>
+   <g id="text_12">
+    <text style="font-size: 7.1px; font-family: 'Georgia', 'Cambria', 'DejaVu Serif', serif; text-anchor: end; fill: #16201c" x="600.1884" y="149.004284" transform="rotate(-0 600.1884 149.004284)">31.9566554598103 (2025)</text>
+   </g>
+   <g id="text_13">
+    <text style="font-size: 8.1px; font-family: 'Georgia', 'Cambria', 'DejaVu Serif', serif; text-anchor: start; fill: #16201c" x="13.0356" y="166.468964" transform="rotate(-0 13.0356 166.468964)">Burkina Faso</text>
+   </g>
+   <g id="text_14">
+    <text style="font-size: 7.1px; font-family: 'Georgia', 'Cambria', 'DejaVu Serif', serif; text-anchor: end; fill: #16201c" x="600.1884" y="165.382306" transform="rotate(-0 600.1884 165.382306)">41.1699311057555 (2025)</text>
+   </g>
+   <g id="text_15">
+    <text style="font-size: 8.1px; font-family: 'Georgia', 'Cambria', 'DejaVu Serif', serif; text-anchor: start; fill: #16201c" x="13.0356" y="182.850782" transform="rotate(-0 13.0356 182.850782)">Burundi</text>
+   </g>
+   <g id="text_16">
+    <text style="font-size: 7.1px; font-family: 'Georgia', 'Cambria', 'DejaVu Serif', serif; text-anchor: end; fill: #16201c" x="600.1884" y="181.760328" transform="rotate(-0 600.1884 181.760328)">43.9812536516238 (2025)</text>
+   </g>
+   <g id="text_17">
+    <text style="font-size: 8.1px; font-family: 'Georgia', 'Cambria', 'DejaVu Serif', serif; text-anchor: start; fill: #16201c" x="13.0356" y="199.179445" transform="rotate(-0 13.0356 199.179445)">Cabo Verde</text>
+   </g>
+   <g id="text_18">
+    <text style="font-size: 7.1px; font-family: 'Georgia', 'Cambria', 'DejaVu Serif', serif; text-anchor: end; fill: #16201c" x="600.1884" y="198.13835" transform="rotate(-0 600.1884 198.13835)">24.6949938889737 (2025)</text>
+   </g>
+   <g id="text_19">
+    <text style="font-size: 8.1px; font-family: 'Georgia', 'Cambria', 'DejaVu Serif', serif; text-anchor: start; fill: #16201c" x="13.0356" y="215.403061" transform="rotate(-0 13.0356 215.403061)">Cameroon</text>
+   </g>
+   <g id="text_20">
+    <text style="font-size: 7.1px; font-family: 'Georgia', 'Cambria', 'DejaVu Serif', serif; text-anchor: end; fill: #16201c" x="600.1884" y="214.516372" transform="rotate(-0 600.1884 214.516372)">41.1173982876528 (2025)</text>
+   </g>
+   <g id="text_21">
+    <text style="font-size: 8.1px; font-family: 'Georgia', 'Cambria', 'DejaVu Serif', serif; text-anchor: start; fill: #16201c" x="13.0356" y="231.164091" transform="rotate(-0 13.0356 231.164091)">Central African Republic</text>
+   </g>
+   <g id="text_22">
+    <text style="font-size: 7.1px; font-family: 'Georgia', 'Cambria', 'DejaVu Serif', serif; text-anchor: end; fill: #16201c" x="600.1884" y="230.894394" transform="rotate(-0 600.1884 230.894394)">48.682635860092 (2025)</text>
+   </g>
+   <g id="text_23">
+    <text style="font-size: 8.1px; font-family: 'Georgia', 'Cambria', 'DejaVu Serif', serif; text-anchor: start; fill: #16201c" x="13.0356" y="248.353378" transform="rotate(-0 13.0356 248.353378)">Chad</text>
+   </g>
+   <g id="text_24">
+    <text style="font-size: 7.1px; font-family: 'Georgia', 'Cambria', 'DejaVu Serif', serif; text-anchor: end; fill: #16201c" x="600.1884" y="247.272416" transform="rotate(-0 600.1884 247.272416)">45.961619628537 (2025)</text>
+   </g>
+   <g id="text_25">
+    <text style="font-size: 8.1px; font-family: 'Georgia', 'Cambria', 'DejaVu Serif', serif; text-anchor: start; fill: #16201c" x="13.0356" y="264.537127" transform="rotate(-0 13.0356 264.537127)">Comoros</text>
+   </g>
+   <g id="text_26">
+    <text style="font-size: 7.1px; font-family: 'Georgia', 'Cambria', 'DejaVu Serif', serif; text-anchor: end; fill: #16201c" x="600.1884" y="263.650438" transform="rotate(-0 600.1884 263.650438)">36.8698444521846 (2025)</text>
+   </g>
+   <g id="text_27">
+    <text style="font-size: 8.1px; font-family: 'Georgia', 'Cambria', 'DejaVu Serif', serif; text-anchor: start; fill: #16201c" x="13.0356" y="280.101985" transform="rotate(-0 13.0356 280.101985)">Congo, Dem. Rep.</text>
+   </g>
+   <g id="text_28">
+    <text style="font-size: 7.1px; font-family: 'Georgia', 'Cambria', 'DejaVu Serif', serif; text-anchor: end; fill: #16201c" x="600.1884" y="280.02846" transform="rotate(-0 600.1884 280.02846)">45.9497905359213 (2025)</text>
+   </g>
+   <g id="text_29">
+    <text style="font-size: 8.1px; font-family: 'Georgia', 'Cambria', 'DejaVu Serif', serif; text-anchor: start; fill: #16201c" x="13.0356" y="296.480007" transform="rotate(-0 13.0356 296.480007)">Congo, Rep.</text>
+   </g>
+   <g id="text_30">
+    <text style="font-size: 7.1px; font-family: 'Georgia', 'Cambria', 'DejaVu Serif', serif; text-anchor: end; fill: #16201c" x="600.1884" y="296.406482" transform="rotate(-0 600.1884 296.406482)">39.9430436289226 (2025)</text>
+   </g>
+   <g id="text_31">
+    <text style="font-size: 8.1px; font-family: 'Georgia', 'Cambria', 'DejaVu Serif', serif; text-anchor: start; fill: #16201c" x="13.0356" y="313.865466" transform="rotate(-0 13.0356 313.865466)">Cote d'Ivoire</text>
+   </g>
+   <g id="text_32">
+    <text style="font-size: 7.1px; font-family: 'Georgia', 'Cambria', 'DejaVu Serif', serif; text-anchor: end; fill: #16201c" x="600.1884" y="312.784504" transform="rotate(-0 600.1884 312.784504)">40.4553985241878 (2025)</text>
+   </g>
+   <g id="text_33">
+    <text style="font-size: 8.1px; font-family: 'Georgia', 'Cambria', 'DejaVu Serif', serif; text-anchor: start; fill: #16201c" x="13.0356" y="329.430324" transform="rotate(-0 13.0356 329.430324)">Djibouti</text>
+   </g>
+   <g id="text_34">
+    <text style="font-size: 7.1px; font-family: 'Georgia', 'Cambria', 'DejaVu Serif', serif; text-anchor: end; fill: #16201c" x="600.1884" y="329.162526" transform="rotate(-0 600.1884 329.162526)">28.8031220955741 (2025)</text>
+   </g>
+   <g id="text_35">
+    <text style="font-size: 8.1px; font-family: 'Georgia', 'Cambria', 'DejaVu Serif', serif; text-anchor: start; fill: #16201c" x="13.0356" y="345.808346" transform="rotate(-0 13.0356 345.808346)">Egypt, Arab Rep.</text>
+   </g>
+   <g id="text_36">
+    <text style="font-size: 7.1px; font-family: 'Georgia', 'Cambria', 'DejaVu Serif', serif; text-anchor: end; fill: #16201c" x="600.1884" y="345.540548" transform="rotate(-0 600.1884 345.540548)">31.5562617099458 (2025)</text>
+   </g>
+   <g id="text_37">
+    <text style="font-size: 8.1px; font-family: 'Georgia', 'Cambria', 'DejaVu Serif', serif; text-anchor: start; fill: #16201c" x="13.0356" y="362.186368" transform="rotate(-0 13.0356 362.186368)">Equatorial Guinea</text>
+   </g>
+   <g id="text_38">
+    <text style="font-size: 7.1px; font-family: 'Georgia', 'Cambria', 'DejaVu Serif', serif; text-anchor: end; fill: #16201c" x="600.1884" y="361.91857" transform="rotate(-0 600.1884 361.91857)">37.0865406093898 (2025)</text>
+   </g>
+   <g id="text_39">
+    <text style="font-size: 8.1px; font-family: 'Georgia', 'Cambria', 'DejaVu Serif', serif; text-anchor: start; fill: #16201c" x="13.0356" y="379.325663" transform="rotate(-0 13.0356 379.325663)">Eritrea</text>
+   </g>
+   <g id="text_40">
+    <text style="font-size: 7.1px; font-family: 'Georgia', 'Cambria', 'DejaVu Serif', serif; text-anchor: end; fill: #16201c" x="600.1884" y="378.296592" transform="rotate(-0 600.1884 378.296592)">37.590556481378 (2025)</text>
+   </g>
+  </g>
+  <g id="text_41">
+   <text style="font-weight: 700; font-size: 13.2px; font-family: 'Georgia', 'Cambria', 'DejaVu Serif', serif; text-anchor: start; fill: #0c2c25" x="12.24" y="21.389363" transform="rotate(-0 12.24 21.389363)">Population ages 0-14 (% of total)</text>
+  </g>
+  <g id="text_42">
+   <text style="font-size: 8px; font-family: 'Georgia', 'Cambria', 'DejaVu Serif', serif; text-anchor: start; fill: #66716b" x="12.24" y="57.024" transform="rotate(-0 12.24 57.024)">Country / territory</text>
+  </g>
+  <g id="text_43">
+   <text style="font-size: 8px; font-family: 'Georgia', 'Cambria', 'DejaVu Serif', serif; text-anchor: end; fill: #66716b" x="599.76" y="57.024" transform="rotate(-0 599.76 57.024)">Exact value (observation year)</text>
+  </g>
+  <g id="text_44">
+   <text style="font-size: 6.7px; font-family: 'Georgia', 'Cambria', 'DejaVu Serif', serif; fill: #66716b" transform="translate(12.24 421.996682)">Source: The World Bank, SP.POP.0014.TO.ZS (2026-09-07). Licence: CC BY 4.0 (with World Bank mediation/arbitration terms).</text>
+   <text style="font-size: 6.7px; font-family: 'Georgia', 'Cambria', 'DejaVu Serif', serif; fill: #66716b" transform="translate(12.24 430.765798)">Source: World Bank Open Data. Licensed under CC BY 4.0.</text>
+   <text style="font-size: 6.7px; font-family: 'Georgia', 'Cambria', 'DejaVu Serif', serif; fill: #66716b" transform="translate(12.24 439.56789)">Source: https://api.worldbank.org/v2/country/all/indicator/SP.POP.0014.TO.ZS</text>
+   <text style="font-size: 6.7px; font-family: 'Georgia', 'Cambria', 'DejaVu Serif', serif; fill: #66716b" transform="translate(12.24 448.369982)">Terms: https://datacatalog.worldbank.org/public-licenses</text>
+   <text style="font-size: 6.7px; font-family: 'Georgia', 'Cambria', 'DejaVu Serif', serif; fill: #66716b" transform="translate(12.24 457.173645)">Names: local country-reference, vintage 2026-09-08. Grouping: Africa manuscript.</text>
+   <text style="font-size: 6.7px; font-family: 'Georgia', 'Cambria', 'DejaVu Serif', serif; fill: #66716b" transform="translate(12.24 465.974167)">Latest non-null per country; mixed years, not a common-period comparison. Bars use a linear scale.</text>
+   <text style="font-size: 6.7px; font-family: 'Georgia', 'Cambria', 'DejaVu Serif', serif; fill: #66716b" transform="translate(12.24 474.776259)">Labels retain stored precision. Hatched marker = no observation; a zero is plotted at zero. No imputation.</text>
+   <text style="font-size: 6.7px; font-family: 'Georgia', 'Cambria', 'DejaVu Serif', serif; fill: #66716b" transform="translate(12.24 483.579922)">INTERNAL REVIEW DRAFT. O-6 ratification and print/commercial clearance remain outstanding.</text>
+  </g>
+ </g>
+ <defs>
+  <clipPath id="p4b79bf4cb3">
+   <rect x="211.14" y="88.128" width="238.68" height="298.08"/>
+  </clipPath>
+ </defs>
+</svg>

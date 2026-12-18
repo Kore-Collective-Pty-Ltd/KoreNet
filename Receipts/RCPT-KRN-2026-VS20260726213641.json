@@ -1,0 +1,92 @@
+{
+  "receiptId": "RCPT-KRN-2026-VS20260726213641",
+  "kind": "verification-suite",
+  "correlationId": "3edfc6c0-9613-4048-8ea6-59e2b88706f0",
+  "startedUtc": "2026-07-26T19:36:09.7407560Z",
+  "finishedUtc": "2026-07-26T19:36:41.1884333Z",
+  "readOnly": true,
+  "ingressIP": "172.191.98.135",
+  "clusterReachable": true,
+  "query": "GlobalPipelines card services go-live readiness",
+  "counts": {
+    "PASS": 4
+  },
+  "results": [
+    {
+      "priority": 1,
+      "domain": "KCM1",
+      "key": "kcm1-health",
+      "tool": "KCM1 Health",
+      "status": "PASS",
+      "evidence": {
+        "timeMs": 37.0,
+        "httpCode": 200,
+        "note": "KCM1 launch/financial platform",
+        "ingress": "default/korenet-kcm1",
+        "path": "/health",
+        "host": "kcm1.korenet.cloud"
+      },
+      "correlationId": "3edfc6c0-9613-4048-8ea6-59e2b88706f0",
+      "atUtc": "2026-07-26T19:36:13.1534502Z"
+    },
+    {
+      "priority": 2,
+      "domain": "Search",
+      "key": "global-search-verify",
+      "tool": "Global Search Verification",
+      "status": "PASS",
+      "evidence": {
+        "timeMs": 42.0,
+        "httpCode": 200,
+        "note": "global search API reachability",
+        "ingress": "default/search-events",
+        "path": "/status",
+        "host": "search.korenet.cloud"
+      },
+      "correlationId": "3edfc6c0-9613-4048-8ea6-59e2b88706f0",
+      "atUtc": "2026-07-26T19:36:13.2594138Z"
+    },
+    {
+      "priority": 4,
+      "domain": "Fabric",
+      "key": "fabric-integration",
+      "tool": "Frontend/Backend Fabric Integration",
+      "status": "PASS",
+      "evidence": {
+        "timeMs": 41.0,
+        "httpCode": 200,
+        "note": "FE/BE fabric integration bridge",
+        "ingress": "korenet-copilot/mcp-fabric-proxy",
+        "path": "/health",
+        "host": "mcp-fabric-proxy.korenet.cloud"
+      },
+      "correlationId": "3edfc6c0-9613-4048-8ea6-59e2b88706f0",
+      "atUtc": "2026-07-26T19:36:13.3319079Z"
+    },
+    {
+      "priority": 8,
+      "domain": "Agents",
+      "key": "agent-status-monitor",
+      "tool": "Agent Status Monitor",
+      "status": "PASS",
+      "evidence": {
+        "running": 163,
+        "mcpPods": 163,
+        "fullyReady": 163
+      },
+      "correlationId": "3edfc6c0-9613-4048-8ea6-59e2b88706f0",
+      "atUtc": "2026-07-26T19:36:41.1512990Z"
+    }
+  ],
+  "missingTools": [],
+  "operatingRules": [
+    "discovery-before-request",
+    "use-existing-capability-first",
+    "evidence-before-representation",
+    "continue-from-existing-chain",
+    "preserve-continuity",
+    "avoid-duplication",
+    "no-new-runbooks",
+    "no-duplicate-orchestrators"
+  ]
+}

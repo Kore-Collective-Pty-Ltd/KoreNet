@@ -1,0 +1,17 @@
+apiVersion: v2
+name: kores2siban
+description: KoreNet S2S-IBAN Dispatch Automation Module
+type: application
+version: 7.7.7
+appVersion: "7.7.7"
+keywords:
+  - korenet
+  - s2s-iban
+  - swift
+  - mt103
+  - sovereign
+  - banking
+  - compliance
+maintainers:
+  - name: KoreNet Team
+    email: devops@korenet.cloud

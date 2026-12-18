@@ -1,0 +1,21 @@
+{
+  "canonical_sha256": "c85dc91a37a28cdf8a1d340655d6fd2a9191c2d4dc6060b6af71ae9db9e6df01",
+  "evidence": {
+    "api_detail": "skipped",
+    "api_ok": false,
+    "checks": [
+      "from vault present: CITIUS33_USD_CORRIDOR",
+      "to vault present: ROYCCAT2_CAD_CORRIDOR"
+    ],
+    "direction": "HUB_TO_CORRIDOR",
+    "failures": [],
+    "from_vault_id": "CITIUS33_USD_CORRIDOR",
+    "local_ok": true,
+    "pairing_id": "PAIR-ROYCCAT2",
+    "source": "activated.primaryCorridors",
+    "status": "RESOLVED_LOCAL",
+    "timestamp_utc": "2026-06-18T18:19:57Z",
+    "to_vault_id": "ROYCCAT2_CAD_CORRIDOR"
+  },
+  "lick_signature_hex": "8639e90ab12882875cf7e3d4b9c28e798c051463f950615343125e0a8a86aaf5"
+}

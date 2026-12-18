@@ -1,0 +1,127 @@
+# SMBC cross-nostro pairing estate — declaration of record.
+# Owner instruction 2026-12-05: create/activate an ABN AMRO USD nostro and an
+# Emirates Islamic AED nostro, pair both to SMBC, initialise and hydrate them;
+# also add ABN currency corridors for CHF (with UBS), PHP and CAD.
+# Counterparty selection for unspecified currency correspondents:
+# PHP uses Metrobank (MBTCPHMM) and CAD uses Royal Bank of Canada (ROYCCAT2),
+# both signed USETTL member nodes. CHF uses UBS (UBSWCHZH) as instructed.
+version: "1.0.0"
+estateId: SMBC-CROSS-NOSTRO-PAIRINGS
+mode: ACTIVE_REGISTRY
+generatedAt: "2026-12-05T00:00:00Z"
+ownerDirective: "create a new USD nostro at ABN and pair it SMBC; add an Emirates Islamic AED nostro and pair it with SMBC; also add ABN/CHF with UBS and ABN/PHP and ABN/CAD"
+terminology:
+  bankInvolved: bank-side
+  member: KoreNet-side
+  internalLedgerWordingProhibited: true
+
+pairingTarget:
+  bank: Sumitomo Mitsui Banking Corporation
+  bic: SMBCJPJT
+  node: smbc
+  membership: ADMITTED
+  membershipEvidence: signed-manifest
+  bankPairingId: BAP-SMBCJPJT-KORE-TREASURY-JP-001
+  settlementAccountId: SMBC-SETTLEMENT-USD
+  usdVaultId: SMBCJPJT_USD_CORRIDOR
+
+nostroPairs:
+  - nostroId: NOSTRO-ABN-USD-001
+    corridorVaultId: ABNANL2A_USD_CORRIDOR
+    currency: USD
+    operatingBank: ABN AMRO Bank N.V.
+    operatingBic: ABNANL2A
+    accountNumber: ABN-USD-NOSTRO-001
+    correspondentBank: ABN AMRO Bank N.V.
+    correspondentBic: ABNANL2A
+    hydrationAmount: 5000000000
+    hydrationSource: legacy active/reconciled ABN USD nostro KORE-ENT-A383CBCA-6F78
+    canonicalPairingId: BAP-ABNANL2A-USD-001
+    smbcPairingId: BAP-ABNUSD-SMBC-001
+    pairedBank: SMBCJPJT
+    pairedVaultId: SMBCJPJT_USD_CORRIDOR
+    activationState: ACTIVE
+    pairingState: PAIRED
+    mirrorState: MIRRORED
+    evidenceState: BANK_CHANNEL_EVIDENCE_PENDING
+
+  - nostroId: NOSTRO-MEB-AED-001
+    corridorVaultId: MEBLAEAD_AED_CORRIDOR
+    currency: AED
+    operatingBank: Emirates Islamic Bank PJSC
+    operatingBic: MEBLAEAD
+    accountNumber: NOSTRO-MEB-AED-001
+    correspondentBank: Emirates Islamic Bank PJSC
+    correspondentBic: MEBLAEAD
+    hydrationAmount: 2000000000
+    hydrationSource: existing Omega777 ME estate NOSTRO-MEB-AED-001
+    canonicalPairingId: BAP-MEBLAEAD-AE-001
+    smbcPairingId: BAP-MEBAED-SMBC-001
+    pairedBank: SMBCJPJT
+    pairedVaultId: SMBCJPJT_USD_CORRIDOR
+    activationState: ACTIVE
+    pairingState: PAIRED
+    mirrorState: MIRRORED
+    evidenceState: BANK_CHANNEL_EVIDENCE_PENDING
+
+  - nostroId: NOSTRO-ABN-CHF-001
+    corridorVaultId: ABNANL2A_CHF_CORRIDOR
+    currency: CHF
+    operatingBank: ABN AMRO Bank N.V.
+    operatingBic: ABNANL2A
+    accountNumber: UBS-SETTLE-SIC-001
+    correspondentBank: UBS AG
+    correspondentBic: UBSWCHZH
+    hydrationAmount: 1000000000
+    hydrationSource: active/reconciled UBS CHF settlement nostro rows
+    canonicalPairingId: BAP-ABNUBS-CHF-001
+    smbcPairingId: BAP-ABNCHF-SMBC-001
+    pairedBank: SMBCJPJT
+    pairedVaultId: SMBCJPJT_USD_CORRIDOR
+    activationState: ACTIVE
+    pairingState: PAIRED
+    mirrorState: MIRRORED
+    evidenceState: BANK_CHANNEL_EVIDENCE_PENDING
+
+  - nostroId: NOSTRO-ABN-PHP-001
+    corridorVaultId: ABNANL2A_PHP_CORRIDOR
+    currency: PHP
+    operatingBank: ABN AMRO Bank N.V.
+    operatingBic: ABNANL2A
+    accountNumber: METRO-SETTLE-PCHC-001
+    correspondentBank: Metropolitan Bank & Trust Company
+    correspondentBic: MBTCPHMM
+    hydrationAmount: 1000000000
+    hydrationSource: active/reconciled Metrobank PHP settlement nostro rows
+    canonicalPairingId: BAP-ABNMBTC-PHP-001
+    smbcPairingId: BAP-ABNPHP-SMBC-001
+    pairedBank: SMBCJPJT
+    pairedVaultId: SMBCJPJT_USD_CORRIDOR
+    activationState: ACTIVE
+    pairingState: PAIRED
+    mirrorState: MIRRORED
+    evidenceState: BANK_CHANNEL_EVIDENCE_PENDING
+
+  - nostroId: NOSTRO-ABN-CAD-001
+    corridorVaultId: ABNANL2A_CAD_CORRIDOR
+    currency: CAD
+    operatingBank: ABN AMRO Bank N.V.
+    operatingBic: ABNANL2A
+    accountNumber: RBC-NOSTRO-CAD
+    correspondentBank: Royal Bank of Canada
+    correspondentBic: ROYCCAT2
+    hydrationAmount: 1000000000
+    hydrationSource: signed RBC node-desk settlement account RBC-NOSTRO-CAD
+    canonicalPairingId: BAP-ABNRBC-CAD-001
+    smbcPairingId: BAP-ABNCAD-SMBC-001
+    pairedBank: SMBCJPJT
+    pairedVaultId: SMBCJPJT_USD_CORRIDOR
+    activationState: ACTIVE
+    pairingState: PAIRED
+    mirrorState: MIRRORED
+    evidenceState: BANK_CHANNEL_EVIDENCE_PENDING
+
+scope:
+  includes: [nostro activation, bank pairing, vault initialisation, hydration, mirror registration]
+  excludes: [payment execution, settlement instruction, beneficiary payout, FX conversion, escrow release]
+  note: Registry activation and node pairing are complete in-estate; external bank-channel confirmations remain separate evidence when received.

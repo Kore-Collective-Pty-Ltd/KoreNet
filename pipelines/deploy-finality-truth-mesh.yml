@@ -1,0 +1,236 @@
+# Azure DevOps Pipeline - Payment Finality Vector + Ledger Truth Mesh release
+#
+# ADO pipeline name: finality-truth-mesh-deploy
+# Source of truth: GitHub Kore-Collective-Pty-Ltd/KoreNet (this file on main).
+# Service connections: azure (ACR + AKS), AzureServiceConnection (SQL firewall rule)
+# Environment: korenet-production (approval gate)
+#
+# Order, fail-closed at every step (a failure stops everything after it):
+#   1. Tests: PCF pytest, Common.Fabric finality tests, KoreOracle tests, ULL build.
+#   2. ACR build payment-confirmation-fabric, ull-module, koreoracle at the source commit; pin by digest.
+#   3. KoreNetProd: apply 20261102_ledger_discrepancies_v1.sql + the append-only writer role,
+#      add the PCF ledger writer principal, verify both tables exist. Temporary /32 firewall
+#      rule for the agent, always removed.
+#   4. Roll out PCF, then ULL, then KoreOracle with pipelines/scripts/rollout-image.sh
+#      (set image on the live Deployment only, health + new-route probe, automatic rollback).
+#
+# Nothing here moves money, writes ledger/vault state or submits bank instructions.
+# The SQL principal behind the SQL service connection must be able to CREATE TABLE/ROLE in KoreNetProd.
+
+trigger: none
+
+pr: none
+
+parameters:
+  - name: skipBuild
+    displayName: Skip ACR builds (roll out existing tag only)
+    type: boolean
+    default: false
+  - name: imageTag
+    displayName: ACR image tag (empty = 12-char build source version)
+    type: string
+    default: ''
+  - name: applyMigration
+    displayName: Apply the ledger discrepancy migration to KoreNetProd
+    type: boolean
+    default: true
+  - name: pcfLedgerWriterPrincipal
+    displayName: KoreNetProd user behind PCF_LEDGER_SQL_WRITER_CONNECTION_STRING (empty = do not change membership)
+    type: string
+    default: ''
+  - name: pcfNamespace
+    type: string
+    default: default
+  - name: pcfDeployment
+    type: string
+    default: payment-confirmation-ledger-bridge
+    values: [payment-confirmation-ledger-bridge]
+  - name: ullNamespace
+    type: string
+    default: korenet
+  - name: ullDeployment
+    type: string
+    default: ull
+  - name: koreOracleNamespace
+    type: string
+    default: korenet
+  - name: koreOracleDeployment
+    type: string
+    default: koreoracle
+  - name: rolloutUll
+    type: boolean
+    default: true
+  - name: rolloutKoreOracle
+    type: boolean
+    default: true
+
+variables:
+  registryName: korenetsacr
+  resourceGroup: korenetprod
+  clusterName: akskoreneet
+  azureServiceConnection: azure
+  sqlServiceConnection: AzureServiceConnection
+  sqlResourceGroup: korenetprod-southafricanorth
+  sqlServer: korenet-sql-san-prod
+  sqlDatabase: KoreNetProd
+  pcfInternalUrl: http://payment-confirmation-fabric.default.svc.cluster.local:8080
+
+pool:
+  vmImage: ubuntu-24.04
+
+stages:
+  - stage: Test
+    displayName: Tests
+    jobs:
+      - job: PcfTests
+        steps:
+          - checkout: self
+            fetchDepth: 1
+            sparseCheckoutDirectories: services/payment-confirmation-fabric config
+          - task: UsePythonVersion@0
+            inputs:
+              versionSpec: '3.12'
+          - script: |
+              set -euo pipefail
+              python -m pip install -q -r services/payment-confirmation-fabric/requirements.txt pytest httpx
+              cd services/payment-confirmation-fabric && python -m pytest -q -p no:cacheprovider
+            displayName: pytest services/payment-confirmation-fabric
+
+      - job: DotnetTests
+        steps:
+          # The full repo does not fit on a hosted agent's disk; root-level files
+          # (global.json, Directory.*.props, NuGet.config) come with cone-mode sparse checkout.
+          - checkout: self
+            fetchDepth: 1
+            sparseCheckoutDirectories: >-
+              Common.Fabric Common.Fabric.Tests Fabric.Data RailSync.Contracts KoreNet.Common
+              KoreChain.Validators src/KoreNet.Messaging Rails.Module ULL.Module
+              KoreOracle.Module KoreOracle.Module.Tests
+          - task: UseDotNet@2
+            inputs:
+              version: '10.0.x'
+          - script: dotnet test Common.Fabric.Tests/Common.Fabric.Tests.csproj -c Release --filter "FullyQualifiedName~Finality"
+            displayName: dotnet test Payment Finality Vector contract
+          - script: dotnet test KoreOracle.Module.Tests/KoreOracle.Module.Tests.csproj -c Release
+            displayName: dotnet test KoreOracle
+          - script: dotnet build ULL.Module/ULL.Module.csproj -c Release
+            displayName: dotnet build ULL
+
+  - stage: Deploy
+    displayName: Build, migrate and roll out
+    dependsOn: Test
+    jobs:
+      - deployment: ReleaseFinalityTruthMesh
+        environment: korenet-production
+        timeoutInMinutes: 120
+        strategy:
+          runOnce:
+            deploy:
+              steps:
+                - checkout: self
+                  fetchDepth: 1
+                  sparseCheckoutDirectories: >-
+                    services/payment-confirmation-fabric config/omegafinal pipelines/scripts
+                    Common.Fabric Fabric.Data RailSync.Contracts KoreNet.Common KoreChain.Validators
+                    src/KoreNet.Messaging ULL.Module KoreOracle.Module
+
+                - task: AzureCLI@2
+                  displayName: ACR build images and resolve digests
+                  inputs:
+                    azureSubscription: $(azureServiceConnection)
+                    scriptType: bash
+                    scriptLocation: inlineScript
+                    inlineScript: |
+                      set -euo pipefail
+                      TAG="${{ parameters.imageTag }}"
+                      [ -n "${TAG}" ] || TAG="$(echo "$(Build.SourceVersion)" | cut -c1-12)"
+                      build() {
+                        az acr build --registry "$(registryName)" --image "$1:${TAG}" \
+                          --build-arg SOURCE_SHA="$(Build.SourceVersion)" --file "$2" .
+                      }
+                      if [ "${{ parameters.skipBuild }}" != "True" ]; then
+                        build payment-confirmation-fabric services/payment-confirmation-fabric/Dockerfile
+                        build ull-module ULL.Module/Dockerfile
+                        build koreoracle KoreOracle.Module/Dockerfile
+                      fi
+                      for repo in payment-confirmation-fabric ull-module koreoracle; do
+                        DIGEST="$(az acr repository show --name "$(registryName)" --image "${repo}:${TAG}" --query digest -o tsv)"
+                        [[ "${DIGEST}" =~ ^sha256:[a-f0-9]{64}$ ]] || { echo "##vso[task.logissue type=error]No digest for ${repo}:${TAG}"; exit 1; }
+                        VAR="IMAGE_$(echo "${repo}" | tr 'a-z-' 'A-Z_')"
+                        echo "${VAR}=$(registryName).azurecr.io/${repo}:${TAG}@${DIGEST}"
+                        echo "##vso[task.setvariable variable=${VAR}]$(registryName).azurecr.io/${repo}:${TAG}@${DIGEST}"
+                      done
+
+                - task: AzureCLI@2
+                  displayName: KoreNetProd - ledger discrepancy migration and writer role
+                  condition: and(succeeded(), eq('${{ parameters.applyMigration }}', 'true'))
+                  env:
+                    WRITER_PRINCIPAL: ${{ parameters.pcfLedgerWriterPrincipal }}
+                  inputs:
+                    azureSubscription: $(sqlServiceConnection)
+                    scriptType: bash
+                    scriptLocation: inlineScript
+                    inlineScript: |
+                      set -euo pipefail
+                      if [ -n "${WRITER_PRINCIPAL}" ] && ! [[ "${WRITER_PRINCIPAL}" =~ ^[A-Za-z0-9_.@-]{1,128}$ ]]; then
+                        echo "##vso[task.logissue type=error]pcfLedgerWriterPrincipal has unexpected characters"; exit 1
+                      fi
+                      curl -sSL https://github.com/microsoft/go-sqlcmd/releases/download/v1.8.2/sqlcmd-linux-amd64.tar.bz2 \
+                        | tar -xj -C /tmp sqlcmd
+                      AGENT_IP="$(curl -sf https://api.ipify.org)"
+                      RULE="ado-ftm-$(Build.BuildId)"
+                      az sql server firewall-rule create -g "$(sqlResourceGroup)" -s "$(sqlServer)" -n "${RULE}" \
+                        --start-ip-address "${AGENT_IP}" --end-ip-address "${AGENT_IP}" -o none
+                      trap 'az sql server firewall-rule delete -g "$(sqlResourceGroup)" -s "$(sqlServer)" -n "${RULE}" -o none || echo "##vso[task.logissue type=error]Remove firewall rule ${RULE} manually"' EXIT
+                      sleep 30
+                      SQL=(/tmp/sqlcmd -S "tcp:$(sqlServer).database.windows.net,1433" -d "$(sqlDatabase)" \
+                        --authentication-method ActiveDirectoryAzCli -b)
+                      M=services/payment-confirmation-fabric/pcf/migrations
+                      "${SQL[@]}" -i "${M}/20261102_ledger_discrepancies_v1.sql"
+                      "${SQL[@]}" -i "${M}/20261102_ledger_discrepancies_writer_role.sql"
+                      if [ -n "${WRITER_PRINCIPAL}" ]; then
+                        "${SQL[@]}" -Q "IF DATABASE_PRINCIPAL_ID(N'${WRITER_PRINCIPAL}') IS NULL THROW 50001, 'PCF ledger writer principal not found in KoreNetProd', 1;
+                          IF IS_ROLEMEMBER(N'pcf_ledger_discrepancy_writer', N'${WRITER_PRINCIPAL}') = 0
+                            ALTER ROLE pcf_ledger_discrepancy_writer ADD MEMBER [${WRITER_PRINCIPAL}];"
+                      else
+                        echo "##vso[task.logissue type=warning]pcfLedgerWriterPrincipal empty: writer role membership unchanged"
+                      fi
+                      RESULT="$("${SQL[@]}" -h -1 -Q "SET NOCOUNT ON; SELECT CASE WHEN OBJECT_ID(N'ledger.LedgerDiscrepancies', N'U') IS NOT NULL
+                        AND OBJECT_ID(N'ledger.LedgerDiscrepancyResolutions', N'U') IS NOT NULL
+                        AND DATABASE_PRINCIPAL_ID(N'pcf_ledger_discrepancy_writer') IS NOT NULL THEN 'SCHEMA_OK' ELSE 'SCHEMA_MISSING' END")"
+                      echo "${RESULT}"
+                      echo "${RESULT}" | grep -q SCHEMA_OK
+
+                - task: AzureCLI@2
+                  displayName: Roll out PCF, ULL, KoreOracle (health-gated, auto-rollback)
+                  inputs:
+                    azureSubscription: $(azureServiceConnection)
+                    scriptType: bash
+                    scriptLocation: inlineScript
+                    inlineScript: |
+                      set -euo pipefail
+                      az aks get-credentials -g "$(resourceGroup)" -n "$(clusterName)" --overwrite-existing
+                      # akskoreneet is AAD-enabled; hosted agents ship without kubelogin.
+                      if ! command -v kubelogin >/dev/null 2>&1; then
+                        curl -sL "https://github.com/Azure/kubelogin/releases/download/v0.0.30/kubelogin-linux-amd64.zip" -o /tmp/kubelogin.zip
+                        unzip -q /tmp/kubelogin.zip -d /tmp && sudo mv /tmp/bin/linux_amd64/kubelogin /usr/local/bin/
+                      fi
+                      kubelogin convert-kubeconfig -l azurecli
+                      R=pipelines/scripts/rollout-image.sh
+                      # PCF: discrepancy register must report durable MSSQL persistence.
+                      PERSIST='"persistence": ?"MSSQL"'
+                      [ "${{ parameters.applyMigration }}" = "True" ] || PERSIST='"persistence"'
+                      PROBE_BODY_REGEX="${PERSIST}" \
+                        bash "${R}" "${{ parameters.pcfNamespace }}" "${{ parameters.pcfDeployment }}" "$(IMAGE_PAYMENT_CONFIRMATION_FABRIC)" \
+                        /readyz /ledger/discrepancies "200"
+                      # ULL / KoreOracle: new routes are auth-protected, so 401/403 proves the route is served.
+                      if [ "${{ parameters.rolloutUll }}" = "True" ]; then
+                        bash "${R}" "${{ parameters.ullNamespace }}" "${{ parameters.ullDeployment }}" "$(IMAGE_ULL_MODULE)" \
+                          /health/ready /api/v1/ull/payments/pipeline-probe/liquidity-eligibility "200|401|403" \
+                          "PaymentConfirmationFabric__BaseUrl=$(pcfInternalUrl)"
+                      fi
+                      if [ "${{ parameters.rolloutKoreOracle }}" = "True" ]; then
+                        bash "${R}" "${{ parameters.koreOracleNamespace }}" "${{ parameters.koreOracleDeployment }}" "$(IMAGE_KOREORACLE)" \
+                          /health/live /api/v1/payment-finality/pipeline-probe "200|401|403" \
+                          "PaymentConfirmationFabric__BaseUrl=$(pcfInternalUrl)"
+                      fi

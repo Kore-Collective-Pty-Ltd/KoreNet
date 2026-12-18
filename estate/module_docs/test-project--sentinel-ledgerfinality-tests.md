@@ -1,0 +1,30 @@
+# Sentinel.LedgerFinality.Tests
+
+> GENERATED module card — `Scripts/build_universal_estate.py`, 2026-12-07T03:32:57.709691+00:00.
+> Replace with authored documentation when available; registry evidence below
+> is verified, not placeholder.
+
+| Field | Value |
+|---|---|
+| Module ID | KORE-MOD-06876 |
+| Kind | test-project |
+| Category | edge |
+| Family | unclassified |
+| Path | `Sentinel.LedgerFinality.Tests` |
+| Files / size | 15 / 200663 B |
+| Truth states | ACADEMY_COVERED, AUDIT_EXISTENCE_VERIFIED, BUILDABLE, CERTIFICATION_COVERED, CI_PIPELINE_PRESENT, CONNECTED, DISCOVERED, DOCUMENTED, OBSERVABLE, OMEGA_FINAL, OMEGA_FULL, REGISTERED, SECURED, SOURCE_VERIFIED |
+| Dependencies | sentinel.ledgerfinality |
+| Academy families | ledger-chain-bridge, observability-operations |
+| OmegaFinal mechanism | indexed-only |
+| Completion | 100.0% |
+
+## Purpose
+
+Test Project in the **edge** domain of the
+KoreNet estate.
+Implementation lives at `Sentinel.LedgerFinality.Tests`.
+
+## Evidence
+
+See `estate/korenet_module_registry.json` → `KORE-MOD-06876` for the full
+evidence map backing every truth state above.

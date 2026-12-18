@@ -1,0 +1,44 @@
+{
+  "schemaVersion": "1.0",
+  "proposalId": "FNB-BW-MAIDEN-ZAR1-STANDARD-PROVING-20260806",
+  "proposalType": "SHADOW_PROVING_TRANSACTION",
+  "executable": false,
+  "currency": "ZAR",
+  "amount": "1.00",
+  "source": {
+    "bank": "Standard Bank",
+    "controlledReference": "STD-TREASURY-ZAR",
+    "verificationStatus": "REQUIRES_CURRENT_BANK_EVIDENCE"
+  },
+  "beneficiary": {
+    "displayName": "BW Maiden",
+    "bank": "FNB",
+    "accountSuffix": "6273"
+  },
+  "purpose": "Verification-first proving transaction proposal",
+  "controls": {
+    "beneficiaryAccountVerificationRequired": true,
+    "sourceAccountAuthorizationRequired": true,
+    "kycAndSanctionsReviewRequired": true,
+    "dualApprovalRequired": true,
+    "rs256ApprovalEnvelopeRequired": true,
+    "pnrArmedRequired": true,
+    "killSwitchClearRequired": true,
+    "registeredRunbookRequired": true,
+    "humanBankSubmissionRequired": true
+  },
+  "status": "BLOCKED_PENDING_HUMAN_VERIFICATION",
+  "prohibitedFields": [
+    "accountNumber",
+    "sourceAccountNumber",
+    "executionIntentObject",
+    "paymentInstruction",
+    "bankSubmission"
+  ],
+  "event": {
+    "correlationId": "FNB-BW-MAIDEN-ZAR1-STANDARD-PROVING-20260806",
+    "causationId": "USER-SOURCE-DIRECTION-20260806",
+    "timestampUtc": "2026-08-06T00:00:00Z",
+    "eventType": "payment.proving.proposal.blocked"
+  }
+}

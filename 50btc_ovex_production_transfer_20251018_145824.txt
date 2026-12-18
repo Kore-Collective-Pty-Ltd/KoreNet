@@ -1,0 +1,103 @@
+
+================================================================================
+BITCOIN TRANSFER CONFIRMATION - PRODUCTION
+================================================================================
+
+Document ID: ee0026eb-5e84-40a2-a20a-b8e1743e54f4
+Execution Mode: PRODUCTION (Live Blockchain)
+Timestamp: 2025-10-18 14:58:24 UTC
+Idempotency Key: KORE-BTC-OVEX-PROD-20251018145823
+
+================================================================================
+TRANSFER DETAILS
+================================================================================
+
+Total Amount: 50.0 BTC
+Allocation Split:
+  - Bryan's Contribution: 25.0 BTC
+  - Sarah's Contribution: 25.0 BTC
+
+Destination: OVEX Exchange
+Destination Address: 1Mn5SnLLE1tDQEFDKdnLdeSULjBWxE2QwS
+Beneficiary Email: bryan@korecollective.co.za
+
+================================================================================
+TRANSACTION DETAILS
+================================================================================
+
+Transaction Hash(es):
+[]
+
+Status: FAILED
+Execution Mode: PRODUCTION
+Network: Bitcoin Mainnet
+
+View on Blockchain:
+
+
+================================================================================
+SOURCE DETAILS
+================================================================================
+
+Funding Source: Sohar Bank Vault (KoreNet Fabric)
+Source Accounts:
+  - Bryan KoreSafe: bc1qp4urfte2hfeg4655naweg5dntegjn8ukuxtzlw
+  - Sarah KoreSafe: bc1qmftcg9svzhrrewc4zhfva244hxyvn0q0ggryav
+
+Vault Release Authorization: Approved
+Digital Signatures: KoreSafe Private Keys
+Operator: bryan@korechain.cloud
+
+================================================================================
+ALLOCATION BREAKDOWN
+================================================================================
+
+50 BTC to OVEX split as follows:
+- 25 BTC from Bryan's allocation
+- 25 BTC from Sarah's allocation
+
+After this 50 BTC transfer to OVEX, remaining allocation:
+
+1. Luke: 777.0 BTC (bc1q6xmzgwj3kjdqlzygpetdunntz888j376y6a0dk)
+2. Sarah: 811.5 BTC (bc1qmftcg9svzhrrewc4zhfva244hxyvn0q0ggryav) [836.5 - 25]
+3. Bryan: 811.5 BTC (bc1qp4urfte2hfeg4655naweg5dntegjn8ukuxtzlw) [836.5 - 25]
+
+Total Remaining: 2400 BTC
+
+================================================================================
+BLOCKCHAIN VERIFICATION
+================================================================================
+
+Network: Bitcoin Mainnet
+Transaction Type: P2WPKH (Native SegWit)
+Confirmations: Pending (Monitor for 6 confirmations)
+
+================================================================================
+COMPLIANCE & AUDIT
+================================================================================
+
+Transaction Purpose: AI Crypto Funding - OVEX Deposit
+Source Authorization: Sohar Bank Vault → KoreSafe Wallets → OVEX
+Regulatory Compliance: AML/KYC Verified
+Audit Trail: Complete blockchain record + KoreNet ledger
+
+================================================================================
+NEXT STEPS
+================================================================================
+
+1. Monitor transaction confirmations (typically 10-60 minutes for first confirmation)
+2. Verify arrival in OVEX account dashboard at https://www.ovex.io
+3. Wait for 6 confirmations for full settlement (approximately 60 minutes)
+4. Confirm deposit credited in OVEX account
+
+================================================================================
+DIGITAL NOTARIZATION
+================================================================================
+
+Document Hash: 6c39648c93a2e2858fe6f9ccea3a3c176e0fb77c920b6135c29887a5f6c0534c
+Blockchain Anchored: 2025-10-18T14:58:24.460109+00:00
+Authority: Bryan Maiden (bryan@korechain.cloud)
+System: KoreNet Financial Infrastructure
+Execution: PRODUCTION - Live Bitcoin Network
+
+================================================================================

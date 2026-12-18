@@ -1,0 +1,246 @@
+# Topology regions, hydration options, and sovereign toggles for institution mesh wiring.
+version: "7.7.7"
+schema: topology-hydration-options/v1
+
+regions:
+  - id: south_africa
+    name: South Africa
+    banks: 20
+    rtgs: SAMOS
+    currency: ZAR
+    vault_per_bank: 1000000000
+    regulators: [SARB, PASA]
+    rails: [SAMOS RTGS, PayShap, EFT, DebiCheck]
+  - id: africa
+    name: Africa (54 Nations)
+    banks: 54
+    rtgs: PAPSS
+    currency: USD
+    vault_per_bank: 100000000
+    regulators: [ACB, AFRA, UAK, PAPSS]
+    rails: [PAPSS, SADC-RTGS, National RTGS]
+  - id: canada
+    name: Canada
+    banks: 8
+    rtgs: Lynx
+    currency: CAD
+    vault_per_bank: 1000000000
+    regulators: [Bank of Canada, OSFI, CDIC]
+    rails: [Lynx RTGS, Interac, ACSS]
+  - id: usa
+    name: United States
+    banks: 30
+    rtgs: Fedwire
+    currency: USD
+    vault_per_bank: 5000000000
+    regulators: [Federal Reserve, FDIC, OCC, SEC, CHIPS, FedNow, CFTC, FINRA]
+    rails: [Fedwire, CHIPS, FedNow, ACH]
+  - id: europe
+    name: Europe
+    banks: 30
+    rtgs: TARGET2
+    currency: EUR
+    vault_per_bank: 5000000000
+    regulators: [ECB, TARGET2, SEPA, EBA, PSD2, ESMA, EIOPA, BoE]
+    rails: [TARGET2, TIPS, SEPA, CHAPS, BACS]
+  - id: asia_pacific
+    name: Asia-Pacific
+    banks: 25
+    rtgs: Multi-RTGS
+    currency: USD
+    vault_per_bank: 3000000000
+    regulators: [PBOC, BOJ, RBI, RBA, MAS, HKMA, BOK]
+    rails: [CNAPS, CIPS, BOJ-NET, RTGS-India, UPI, RITS, MEPS+, CHATS, BOK-Wire+]
+  - id: middle_east
+    name: Middle East
+    banks: 15
+    rtgs: Multi-RTGS
+    currency: USD
+    vault_per_bank: 3000000000
+    regulators: [CBUAE, SAMA, QCB, CBK, CBB]
+    rails: [UAE-RTGS, IPP, SARIE, MADA, Qatar-RTGS, KASSIP]
+  - id: latin_america
+    name: Latin America
+    banks: 15
+    rtgs: Multi-RTGS
+    currency: USD
+    vault_per_bank: 2000000000
+    regulators: [BCB, Banxico, BCRA, BCC, BRC]
+    rails: [STR, PIX, SPEI, MEP, LBTR, CUD]
+  - id: africa_commercial
+    name: Africa Commercial Banks
+    banks: 25
+    rtgs: PAPSS
+    currency: USD
+    vault_per_bank: 1000000000
+    rails: [PAPSS, National RTGS]
+
+hydration_options:
+  - id: vault_hydrate
+    name: Vault Hydration
+    orchestrator: HydrationOrchestrator
+    method: hydrate_vault
+    eventbus_topic: vault-events
+  - id: pool_hydrate
+    name: Liquidity Pool Hydration
+    orchestrator: HydrationOrchestrator
+    method: hydrate_pool
+    eventbus_topic: vault-events
+  - id: hydration_composite_attest
+    name: Hydration Composite LICK Attestation
+    orchestrator: HydrationOrchestrator
+    method: attest_composite
+    eventbus_topic: nostro-events
+  - id: global_region_hydrate
+    name: Global Region Hydration
+    orchestrator: TopologyOrchestrator
+    method: hydrate_all_regions
+    eventbus_topic: korenet-topology-sync
+  - id: sa_topology_deploy
+    name: SA Bank Topology Deploy
+    orchestrator: SABankTopologyDeployer
+    method: deploy_topology
+    api_path: /api/v1/sa-topology/deploy
+    eventbus_topic: korenet-topology-sync
+  - id: sa_topology_hydrate
+    name: SA Bank Topology Hydrate
+    orchestrator: SABankTopologyDeployer
+    method: hydrate_all
+    api_path: /api/v1/sa-topology/hydrate
+    eventbus_topic: vault-events
+  - id: sa_topology_sync_ledgers
+    name: SA Ledger Sync and Merge
+    orchestrator: SABankTopologyDeployer
+    method: sync_all_ledgers
+    api_path: /api/v1/sa-topology/sync-ledgers
+    eventbus_topic: ledger-events
+  - id: sa_topology_ull_broadcast
+    name: SA ULL Topology Broadcast
+    orchestrator: SABankTopologyDeployer
+    method: broadcast_over_ull
+    api_path: /api/v1/sa-topology/broadcast-ull
+    eventbus_topic: ull-events
+  - id: sa_topology_full_pipeline
+    name: SA Full Deploy-Hydrate-Sync-Broadcast
+    orchestrator: SABankTopologyDeployer
+    method: execute_full_pipeline
+    api_path: /api/v1/sa-topology/execute-full
+    eventbus_topic: korenet-topology-sync
+  - id: global_topology_full
+    name: Global Deploy-Hydrate-Sync
+    orchestrator: TopologyOrchestrator
+    method: full_deploy_hydrate_sync
+    eventbus_topic: korenet-topology-sync
+  - id: nostro_hydrate
+    name: Nostro Hydration
+    api_path: /api/v1/nostro/hydrate
+    eventbus_topic: nostro-events
+  - id: ecosystem_hydrate
+    name: Full Ecosystem Hydration Gate
+    api_path: /api/v1/ecosystem/hydrate
+    eventbus_topic: korenet-infrastructure-events
+  - id: topology_global_hydration_repair
+    name: Global Hydration Repair
+    api_path: /api/v1/topology/global/hydration/repair
+    eventbus_topic: korenet-infrastructure-events
+  - id: topology_global_hydration_check
+    name: Global Hydration Check
+    api_path: /api/v1/topology/global/hydration/check
+    eventbus_topic: korenet-infrastructure-events
+  - id: topology_global_mesh_align
+    name: Global Mesh Alignment
+    api_path: /api/v1/topology/global/mesh/align
+    eventbus_topic: global-mesh-events
+  - id: topology_global_sync
+    name: Global Topology Sync
+    api_path: /api/v1/topology/global/sync
+    eventbus_topic: korenet-topology-sync
+  - id: topology_global_orchestrate
+    name: Global Topology Orchestrate
+    api_path: /api/v1/topology/global/orchestrate
+    eventbus_topic: korenet-topology-sync
+  - id: sovereign_ledger_stack
+    name: Sovereign Ledger Stack (ULL/Vaults/Accounts)
+    orchestrator: SovereignLedgerStack
+    method: activate_full_stack
+    eventbus_topic: control-plane-events
+
+ecosystem_hydration_phases:
+  - order: 1
+    method: GET
+    path: /api/v1/sovereign/stack/health
+  - order: 2
+    method: POST
+    path: /api/v1/vault/sync
+  - order: 3
+    method: POST
+    path: /api/v1/sa-topology/deploy
+  - order: 4
+    method: POST
+    path: /api/v1/sa-topology/hydrate
+  - order: 5
+    method: POST
+    path: /api/v1/sa-topology/sync-ledgers
+  - order: 6
+    method: POST
+    path: /api/v1/sa-topology/execute-full
+  - order: 7
+    method: POST
+    path: /api/v1/nostro/hydrate
+  - order: 8
+    method: POST
+    path: /api/v1/topology/global/hydration/repair
+  - order: 9
+    method: POST
+    path: /api/v1/topology/global/hydration/check
+  - order: 10
+    method: POST
+    path: /api/v1/ecosystem/hydrate
+  - order: 11
+    method: POST
+    path: /api/v1/topology/global/mesh/align
+  - order: 12
+    method: POST
+    path: /api/v1/topology/global/sync
+  - order: 13
+    method: POST
+    path: /api/v1/topology/global/orchestrate
+
+corridor_types: [INTRA_REGION, CROSS_REGION, ULL, SWIFT, RTGS]
+
+toggle_states: [ACTIVE, STANDBY, DISABLED, MAINTENANCE]
+
+ledger_toggles:
+  auto_hydrate:
+    default: true
+    description: Automatically hydrate vaults on region deploy
+  auto_corridor_mesh:
+    default: true
+    description: Build corridor mesh after hydration
+  auto_ncd_issuance:
+    default: true
+    description: Auto-issue NCD instruments on hydration
+  compliance_check:
+    default: true
+    description: Run compliance checks during hydration
+  ull_broadcast:
+    default: true
+    description: Broadcast topology/ledger state over ULL
+  cross_region_corridors:
+    default: true
+    description: Enable cross-region corridor creation
+  ledger_sync:
+    default: true
+    description: Sync ledgers after hydration
+  audit_trail:
+    default: true
+    description: Emit LICK audit trail on toggle changes
+  quantum_handshake:
+    default: true
+    description: Require quantum handshake on corridors
+  idempotent_sync:
+    default: true
+    description: Skip duplicate hydration/sync operations
+  canonical_names:
+    default: true
+    description: Enforce canonical bank naming in topology

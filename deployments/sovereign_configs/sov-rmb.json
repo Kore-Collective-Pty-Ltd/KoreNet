@@ -1,0 +1,80 @@
+{
+  "deploymentId": "sov-rmb",
+  "status": "ACTIVE",
+  "globalBanks": [
+    "Rand Merchant Bank",
+    "FIRNZAJJ"
+  ],
+  "paymentSystems": [
+    "SWIFT",
+    "MT103",
+    "MT202",
+    "RTGS",
+    "SAMOS",
+    "EFT"
+  ],
+  "exchanges": [],
+  "layers": {
+    "koreID": {
+      "active": true,
+      "sovereignId": true,
+      "biometricAuth": true,
+      "ledgerCreditDebit": false,
+      "autoReconciliation": false,
+      "tokenizedAssets": false,
+      "realTimePayments": false,
+      "crossChainFx": false,
+      "smartRouting": false
+    },
+    "koreVault": {
+      "active": true,
+      "sovereignId": false,
+      "biometricAuth": false,
+      "ledgerCreditDebit": true,
+      "autoReconciliation": true,
+      "tokenizedAssets": true,
+      "realTimePayments": false,
+      "crossChainFx": false,
+      "smartRouting": false
+    },
+    "koreNowCore": {
+      "active": true,
+      "sovereignId": false,
+      "biometricAuth": false,
+      "ledgerCreditDebit": false,
+      "autoReconciliation": false,
+      "tokenizedAssets": false,
+      "realTimePayments": true,
+      "crossChainFx": true,
+      "smartRouting": true
+    }
+  },
+  "integration": {
+    "api": "https://api.korenet.cloud/v1",
+    "postmanAutomation": "",
+    "security": [
+      "PCI-DSS",
+      "SOC 2",
+      "KYC/AML",
+      "Sovereign Validation",
+      "ISO 20022",
+      "GDPR",
+      "POPIA"
+    ],
+    "audit": [
+      "KoreAudit",
+      "Real-time monitoring",
+      "Audit trail"
+    ]
+  },
+  "compliance": "Fully Enforced - SA Prudential",
+  "activatedAt": "2026-05-25T18:12:45Z",
+  "currencyRails": [
+    "ZAR"
+  ],
+  "jurisdictionLabel": "ZA",
+  "vaultId": "RMB_ZAR_CORRIDOR",
+  "pairingId": "PAIR-RMB-ZAR",
+  "edgeNodeId": "edge-rmb-southafricanorth",
+  "notes": "RMB FIRNZAJJ sovereign corridor. Pairing: config/vaults/rmb-treasury-vault-pairing.yaml"
+}

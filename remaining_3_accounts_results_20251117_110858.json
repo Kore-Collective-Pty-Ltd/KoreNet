@@ -1,0 +1,23 @@
+[
+  {
+    "name": "Etienne Dundee Walters Du Plooy",
+    "status_code": 200,
+    "response": "{\"success\":true,\"accountId\":\"a9f718fa-1f0a-4970-98c4-30dadde33fb5\",\"koreId\":\"KORE-ENT-0266E8C1-0D26\",\"accountNumber\":\"1021494352\",\"swiftCode\":\"IVESZAJJ\",\"bankName\":\"Investec Bank Limited\",\"status\":\"ACTIVE\",\"limitConfiguration\":{\"level\":28,\"dailyTransactionLimit\":500000000,\"monthlyTransactionLimit\":10000000000,\"perTransactionLimit\":1000000000,\"annualLimit\":100000000000,\"currency\":\"ZAR\"},\"creditLine\":{\"creditLineId\":\"CL-967c01a705674333a94a9ede5c4540ca\",\"amount\":1000000000,\"currency\":\"ZAR\",\"intere",
+    "account_number": "1021494352",
+    "kore_id": "KORE-ENT-0266E8C1-0D26"
+  },
+  {
+    "name": "Rian van Der Walt",
+    "status_code": 200,
+    "response": "{\"success\":true,\"accountId\":\"880900cb-04b7-4840-9a52-890e3a2c90a1\",\"koreId\":\"KORE-ENT-02CCFAB1-1961\",\"accountNumber\":\"1080296271\",\"swiftCode\":\"IVESZAJJ\",\"bankName\":\"Investec Bank Limited\",\"status\":\"ACTIVE\",\"limitConfiguration\":{\"level\":28,\"dailyTransactionLimit\":500000000,\"monthlyTransactionLimit\":10000000000,\"perTransactionLimit\":1000000000,\"annualLimit\":100000000000,\"currency\":\"ZAR\"},\"creditLine\":{\"creditLineId\":\"CL-8406054dc1e047eb89c2bd6461af4ed3\",\"amount\":1000000000,\"currency\":\"ZAR\",\"intere",
+    "account_number": "1080296271",
+    "kore_id": "KORE-ENT-02CCFAB1-1961"
+  },
+  {
+    "name": "Dr Agrippa Damba",
+    "status_code": 200,
+    "response": "{\"success\":true,\"accountId\":\"85e39980-d0a4-4d45-ba14-b8a2d1ba70e1\",\"koreId\":\"KORE-ENT-038C483D-1341\",\"accountNumber\":\"1069067494\",\"swiftCode\":\"IVESZAJJ\",\"bankName\":\"Investec Bank Limited\",\"status\":\"ACTIVE\",\"limitConfiguration\":{\"level\":28,\"dailyTransactionLimit\":500000000,\"monthlyTransactionLimit\":10000000000,\"perTransactionLimit\":1000000000,\"annualLimit\":100000000000,\"currency\":\"ZAR\"},\"creditLine\":{\"creditLineId\":\"CL-f7bfc7cab0a04deebde65106f9cf3d24\",\"amount\":1000000000,\"currency\":\"ZAR\",\"intere",
+    "account_number": "1069067494",
+    "kore_id": "KORE-ENT-038C483D-1341"
+  }
+]

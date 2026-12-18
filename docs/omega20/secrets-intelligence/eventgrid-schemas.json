@@ -1,0 +1,54 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "KoreNet Omega 20 — Secret & Certificate Lifecycle Intelligence Event Grid schemas",
+  "description": "Event Grid CloudEvents 1.0 envelopes for optional fan-out of secrets-intelligence lifecycle events to Azure Event Grid subscribers (dashboards, automation, Teams connectors). Domain data mirrors the EventBus payloads.",
+  "eventGridSchemaVersion": "CloudEvents 1.0",
+  "source": "/korenet/omega20/secrets-intelligence",
+  "eventTypes": {
+    "korenet.omega20.sec.report.generated": {
+      "description": "A LICK-signed lifecycle report was generated.",
+      "dataSchema": {
+        "type": "object",
+        "required": ["reportId", "itemCount", "worstSeverity"],
+        "properties": {
+          "reportId": { "type": "string", "format": "uuid" },
+          "itemCount": { "type": "integer" },
+          "worstSeverity": { "type": "string", "enum": ["OK", "WARNING", "CRITICAL"] },
+          "exposedCount": { "type": "integer" },
+          "expiredCount": { "type": "integer" },
+          "expiringCount": { "type": "integer" },
+          "rotationStaleCount": { "type": "integer" }
+        }
+      }
+    },
+    "korenet.omega20.sec.exposure.detected": {
+      "description": "One or more secrets/certs were observed in code/config/logs.",
+      "dataSchema": {
+        "type": "object",
+        "required": ["reportId", "exposedCount"],
+        "properties": {
+          "reportId": { "type": "string", "format": "uuid" },
+          "exposedCount": { "type": "integer" }
+        }
+      }
+    }
+  },
+  "example": {
+    "specversion": "1.0",
+    "type": "korenet.omega20.sec.report.generated",
+    "source": "/korenet/omega20/secrets-intelligence",
+    "id": "11111111-2222-3333-4444-555555555555",
+    "time": "2026-01-01T00:00:00Z",
+    "subject": "reports/11111111-2222-3333-4444-555555555555",
+    "datacontenttype": "application/json",
+    "data": {
+      "reportId": "11111111-2222-3333-4444-555555555555",
+      "itemCount": 42,
+      "worstSeverity": "CRITICAL",
+      "exposedCount": 1,
+      "expiredCount": 2,
+      "expiringCount": 5,
+      "rotationStaleCount": 3
+    }
+  }
+}

@@ -1,0 +1,22 @@
+{
+  "namespace": "korenet-copilot",
+  "deployment": "mcp-runbook-executor",
+  "container": "mcp-runbook-executor",
+  "image": "korenetsacr.azurecr.io/mcp/runbook-executor@sha256:4cfec809a5ed75e474957be1038d5e226cece9725fa5690d044fb600a29e9549",
+  "dryRun": false,
+  "executionIntentObject": {
+    "runbookId": "RB-MCP-RUNBOOK-EXECUTOR-ROLLOUT-2026-06-03",
+    "requestedAction": "ROLLOUT_RUNBOOK_EXECUTOR",
+    "verificationOnly": false,
+    "repairsRedisKubernetesClient": true,
+    "sourceSha256": "298b378a6280d0ffda799bb4228eefc1919e7bb7b2c506bd6afd54daccd2e379",
+    "observedPreviousImage": "korenetsacr.azurecr.io/mcp/runbook-executor@sha256:38cd1e3ae16000b2cc2390e2992733c5879736b6dd31f59559cfa29b0b410c35",
+    "observedDeploymentUid": "c2705960-18cc-400a-bf96-2c920b5c08dc",
+    "observedResourceVersion": "1244989369",
+    "evidenceClaim": "runbook-executor-evidence",
+    "changesEvidenceStorage": false,
+    "changesPermissions": false,
+    "executesRedisReconciliation": false,
+    "financialExecution": false
+  }
+}

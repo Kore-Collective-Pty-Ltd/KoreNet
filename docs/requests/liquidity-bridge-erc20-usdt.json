@@ -1,0 +1,9 @@
+{
+  "sourceBridge": "vale-boc-liquidity-bridge",
+  "currency": "USDT",
+  "network": "ERC20",
+  "amount": 100000000.0,
+  "toAddress": "0xEaf8A7F6B854Afd5399a2c7dfe1458EAa3EEed3c",
+  "approvedExecution": true,
+  "signers": ["bryan-maiden", "general-benjii"]
+}

@@ -1,0 +1,89 @@
+{
+  "service": "korebridge",
+  "baseEnv": "KOREBRIDGE_API_URL",
+  "baseDefault": "http://korebridge.default.svc.cluster.local:8080",
+  "errorTopic": "korenet-infrastructure-errors",
+  "category": "infrastructure",
+  "tools": [
+    {
+      "name": "korebridge_getTransferStatus",
+      "description": "Get a BTC/fiat bridge transfer status.",
+      "path": "/api/bridge/btc-fiat/transfer/{transferId}/status",
+      "params": [
+        {
+          "name": "transferId",
+          "in": "path"
+        }
+      ]
+    },
+    {
+      "name": "korebridge_getPendingTransfers",
+      "description": "List pending BTC/fiat bridge transfers.",
+      "path": "/api/bridge/btc-fiat/transfers/pending",
+      "params": []
+    },
+    {
+      "name": "korebridge_getAuditByTxid",
+      "description": "Get bridge audit by on-chain txid.",
+      "path": "/api/bridge/btc-fiat/audit/txid/{txid}",
+      "params": [
+        {
+          "name": "txid",
+          "in": "path"
+        }
+      ]
+    },
+    {
+      "name": "korebridge_getAuditByUetr",
+      "description": "Get bridge audit by UETR.",
+      "path": "/api/bridge/btc-fiat/audit/uetr/{uetr}",
+      "params": [
+        {
+          "name": "uetr",
+          "in": "path"
+        }
+      ]
+    },
+    {
+      "name": "korebridge_getChainExplorer",
+      "description": "Get cross-chain explorer info for a chain.",
+      "path": "/api/CrossChain/explorers/{chain}",
+      "params": [
+        {
+          "name": "chain",
+          "in": "path"
+        }
+      ]
+    },
+    {
+      "name": "korebridge_getCrossChainHealth",
+      "description": "Get cross-chain health.",
+      "path": "/api/CrossChain/health",
+      "params": []
+    },
+    {
+      "name": "korebridge_getOmega777Nav",
+      "description": "Get Omega777 NAV.",
+      "path": "/api/v1/omega777/nav",
+      "params": []
+    },
+    {
+      "name": "korebridge_getOmega777RiskGate",
+      "description": "Get Omega777 risk-gate state.",
+      "path": "/api/v1/omega777/risk-gate",
+      "params": []
+    },
+    {
+      "name": "korebridge_getOmega777Status",
+      "description": "Get Omega777 status.",
+      "path": "/api/v1/omega777/status",
+      "params": []
+    },
+    {
+      "name": "korebridge_getSovereignStackStatus",
+      "description": "Get sovereign-stack status.",
+      "path": "/api/v1/sovereign-stack/status",
+      "params": []
+    }
+  ]
+}

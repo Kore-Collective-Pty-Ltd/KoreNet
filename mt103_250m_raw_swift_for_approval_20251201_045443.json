@@ -1,0 +1,146 @@
+{
+  "timestamp": "2025-12-01T04:54:43.411194+00:00",
+  "status": "AWAITING_APPROVAL",
+  "transaction": {
+    "trn": "PAY-20251126-A5EA",
+    "uetr": "9BBAF64A-631C-4075-A7CF-4A0596CAFF69",
+    "kore_id": "26112513/01140001-840c-0a1b-03e8-0055a29a",
+    "chk_field": "{CHK: 9BBAF64A-}",
+    "amount": 250000000.0,
+    "currency": "USD",
+    "credit_line": 275000000.0
+  },
+  "ordering_party": {
+    "name": "KORE COLLECTIVE PTY LTD",
+    "account_number": "7727148624",
+    "bank": "CITIBANK N.A.",
+    "swift": "CITIUS33XXX",
+    "address": "999 N North Lake Way, Suite 207, Seattle, WA 98103, USA",
+    "registration": "2020/118214/07"
+  },
+  "beneficiary": {
+    "name": "KHADIJA ISLAM PERFUME TRADING L.L.C",
+    "account": "3708501517102",
+    "iban": "AE100340003708501517102",
+    "bank": "EMIRATES ISLAMIC BANK (P.J.S.C)",
+    "swift": "MEBLAEADXXX",
+    "address": "EMIRATES ISLAMIC BANK TOWER, DUBAI, UAE"
+  },
+  "lick_authentication": {
+    "omniview_lick": {
+      "signature": "LICK-OMN-6e58743873e413de70b31568de463347f06358a3f58c3786...",
+      "full_signature": "6e58743873e413de70b31568de463347f06358a3f58c378647da17ceb6fe53e5",
+      "timestamp": "2025-12-01T04:54:43.411701+00:00",
+      "level": 13,
+      "level_name": "OmniView LICK",
+      "domain": "visibility",
+      "expires_at": "2025-12-01T05:54:43.411701+00:00",
+      "status": "VALID"
+    },
+    "omega_lick": {
+      "signature": "LICK-OME-ed6ae56e56fb40538c3f5cb6c94417d5f98d7b8dd89c2509...",
+      "full_signature": "ed6ae56e56fb40538c3f5cb6c94417d5f98d7b8dd89c25094894349389e5aa0d",
+      "timestamp": "2025-12-01T04:54:43.411817+00:00",
+      "level": 11,
+      "level_name": "Omega Ultra LICK",
+      "domain": "settlement",
+      "expires_at": "2025-12-01T05:54:43.411817+00:00",
+      "status": "VALID"
+    }
+  },
+  "mt103_raw": "================================================================================\nSWIFT MT103 SINGLE CUSTOMER CREDIT TRANSFER\n================================================================================\nSTART OF TRANSMISSION CITIUS33XXX PRINTER+++CITIUS33 04:54:43\n================================================================================\nSWIFT INPUT REFERENCE: 9BBAF64A-631C-4075-A7CF-4A0596CAFF69\nSWIFT OUTPUT REFERENCE: PAY-20251126-A5EA/9BBAF64A-631C-4075-A7CF-4A0596CAFF69\nFIN: MT103 DIRECT WIRE CASH TRANSFER\n================================================================================\n*** SENDER: CITIBANK N.A. (CITIUS33XXX) ***\nACCOUNT NAME: KORE COLLECTIVE PTY LTD\nACCOUNT NUMBER: 7727148624\nADDRESS: 999 N North Lake Way, Suite 207, Seattle, WA 98103, USA\nREGISTRATION: 2020/118214/07\n\n*** RECEIVER: EMIRATES ISLAMIC BANK (P.J.S.C) (MEBLAEADXXX) ***\nACCOUNT NAME: KHADIJA ISLAM PERFUME TRADING L.L.C\nACCOUNT NUMBER: 3708501517102\nIBAN: AE100340003708501517102\n================================================================================\n{1:F01CITIUS33XXX0000000000}\n{2:O1031332251201MEBLAEADXXX00000000001332N}\n{3:{108:9BBAF64A-631C-4075-A7CF-4A0596CAFF69}}\n{4:\n:20:PAY-20251126-A5EA\n:23B:CRED\n:32A:260625USD250,000,000.00\n:33B:USD250,000,000.00\n:50K:/7727148624\nKORE COLLECTIVE PTY LTD\n999 N North Lake Way, Suite 207, Seattle, WA 98103, USA\nREG: 2020/118214/07\n:52A:CITIUS33XXX\n:53A:/NOSTRO\nCITIUS33XXX\n:57A:MEBLAEADXXX\n:59:/AE100340003708501517102\nKHADIJA ISLAM PERFUME TRADING L.L.C\nEMIRATES ISLAMIC BANK TOWER, DUBAI, UAE\n:70:PAYMENT FOR TRADE FINANCE\n/KOREID: 26112513/01140001-840c-0a1b-03e8-0055a29a\n/REF: PAY-20251126-A5EA\n:71A:OUR\n:72:/ACC/BENEFICIARY ACCOUNT\n/ACK/REQUEST ACKNOWLEDGMENT\n/OMNIVIEW/UV ENABLED\n/OMEGA/LICK AUTHENTICATED\n:86:/KORE/PAY-20251126-A5EA/VAL/260625/CHGS/OUR/RMT/PAYMENT FOR TRADE FINANCE\n-}\n{5:{CHK:9BBAF64A}{MAC:00000000}{PDE:}}\n================================================================================\nMESSAGE TRAILER: {CHK: 9BBAF64A-}\nTRACKING NUMBER IN CHK: 9BBAF64A-\n================================================================================\nCONF DATE: 01/12/2025+++04:54:43+++ CITIBANK HEADQUARTERS\nMESSAGE HAS BEEN TRANSMITTED (MT103) AUTHENTICATED\n================================================================================\nOMNIVIEW UV: ENABLED - UNIVERSAL VISIBILITY ACTIVE\nOMEGA LICK: LEVEL 11 - SETTLEMENT DOMAIN AUTHENTICATED\n================================================================================\n",
+  "broadcast_documents": {
+    "deed_of_assignment": {
+      "document_id": "DOA-PAY-20251126-A5EA-20251201045443",
+      "assignor": "KORE COLLECTIVE PTY LTD",
+      "assignee": "KHADIJA ISLAM PERFUME TRADING L.L.C",
+      "amount": "USD 250,000,000.00",
+      "status": "WILL_BROADCAST_PERMANENTLY"
+    },
+    "proof_of_reserves": {
+      "document_id": "POR-PAY-20251126-A5EA-20251201045443",
+      "institution": "KORE COLLECTIVE PTY LTD",
+      "custodian": "CITIBANK N.A.",
+      "reserve_amount": "USD 275,000,000.00",
+      "collateralization": "110%",
+      "status": "WILL_BROADCAST_PERMANENTLY"
+    },
+    "universal_instruction_letter": {
+      "document_id": "UIL-PAY-20251126-A5EA-20251201045443",
+      "instruction": "POST_AND_CREDIT",
+      "irrevocable": true,
+      "status": "WILL_BROADCAST_PERMANENTLY"
+    },
+    "credit_line": {
+      "document_id": "CL-PAY-20251126-A5EA-20251201045443",
+      "source_account": "7727148624",
+      "source_bank": "CITIBANK N.A.",
+      "amount": "USD 275,000,000.00",
+      "instrument_amount": "USD 250,000,000.00",
+      "excess_coverage": "USD 25,000,000.00",
+      "status": "WILL_BROADCAST_PERMANENTLY"
+    },
+    "kyc_aml_certificates": {
+      "document_id": "KYC-AML-PAY-20251126-A5EA-20251201045443",
+      "kyc_status": "VERIFIED",
+      "aml_status": "CLEARED",
+      "sanctions_status": "NO_MATCH",
+      "status": "WILL_BROADCAST_PERMANENTLY"
+    },
+    "dr_damba_client_certificate": {
+      "document_id": "DCL-DAMBA-PAY-20251126-A5EA-20251201045443",
+      "from": "Dr. Agrippa Damba",
+      "to": "EMIRATES ISLAMIC BANK (P.J.S.C)",
+      "beneficiary": "KHADIJA ISLAM PERFUME TRADING L.L.C",
+      "status": "WILL_BROADCAST_PERMANENTLY"
+    }
+  },
+  "target_systems": [
+    "ULL-GLOBAL-NETWORK",
+    "VALIDATOR-NETWORK",
+    "COMPLIANCE-MONITORING",
+    "REGULATORY-AUTHORITIES",
+    "BANKING-PARTNERS",
+    "CBDC-INTEGRATIONS",
+    "KoreNetwork",
+    "KorePulse",
+    "KoreGuard",
+    "KoreRouter",
+    "KoreSettlement",
+    "CoreLedger",
+    "KoreLedger",
+    "OmniView",
+    "SWIFT-GPI-TRACKER"
+  ],
+  "visibility_state": "SPENDABLE",
+  "truthful_pipeline": true,
+  "ledger_merge": "CONSENSUS",
+  "node_desk_status": "FINAL",
+  "repaired_at": "2026-03-12T09:36:31.782878+00:00",
+  "sweep_status": "SWEPT",
+  "sweep_timestamp": "2026-03-12T09:36:32.091158+00:00",
+  "sweep_reissue": true,
+  "force_local_post": true,
+  "force_local_post_timestamp": "2026-03-12T10:25:01.142938+00:00",
+  "local_post_status": "FORCE_POSTED",
+  "local_post_method": "GFO_AFTER_REPAIR",
+  "last_mile_closing": true,
+  "last_mile_closing_timestamp": "2026-03-12T10:25:01.142938+00:00",
+  "last_mile_status": "CLOSED",
+  "last_mile_sequence": "GFO -> FORCE_POST -> LAST_MILE -> CLOSED",
+  "gfo_applied": true,
+  "gfo_timestamp": "2026-03-12T10:25:01.142938+00:00",
+  "gfo_operation": "FORCE_POST_AFTER_REPAIR",
+  "gfo_status": "COMPLETED",
+  "gfo_sequence": "REPAIR -> GFO -> FORCE_POST -> LAST_MILE_CLOSE",
+  "visibility_visible": true,
+  "visibility_visible_timestamp": "2026-03-12T10:56:04.707701+00:00",
+  "visibility_dependable": true,
+  "visibility_dependable_timestamp": "2026-03-12T10:56:04.707701+00:00",
+  "visibility_available": true,
+  "visibility_available_timestamp": "2026-03-12T10:56:04.707701+00:00",
+  "visibility_spendable": true,
+  "visibility_spendable_timestamp": "2026-03-12T10:56:04.707701+00:00",
+  "visibility_pipeline_progression": "VISIBLE -> DEPENDABLE -> AVAILABLE -> SPENDABLE",
+  "visibility_pipeline_complete": true
+}

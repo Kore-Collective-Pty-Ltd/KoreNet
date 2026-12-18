@@ -1,0 +1,21 @@
+enabled: true
+autoscaling:
+  enabled: true
+  minReplicas: 3
+  maxReplicas: 50
+  targetCPUUtilizationPercentage: 60
+ingress:
+  enabled: true
+  className: nginx
+  annotations: null
+  hosts:
+  - host: koretreasury.korenet.cloud
+    paths:
+    - path: /
+      pathType: Prefix
+  tls:
+  - secretName: wildcardcloudcert-fullchain
+    hosts:
+    - koretreasury.korenet.cloud
+helmInstance: korenet-akskoreneet
+fullnameOverride: korenet-akskoreneet-treasury

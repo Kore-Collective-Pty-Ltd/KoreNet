@@ -1,0 +1,59 @@
+================================================================================
+DEEP ROOT PAYMENT TRACE - 500M CHF METROBANK INTRABANK TO FIRST FIDELITER
+================================================================================
+
+Trace ID      : TRACE-20260417015651-64336CB9
+Generated     : 2026-04-17T01:56:51.705052+00:00
+Status        : PARTIAL (7/9)
+Endpoints     : 7/9 VERIFIED
+
+--------------------------------------------------------------------------------
+TRANSACTION IDENTIFIERS
+--------------------------------------------------------------------------------
+Transaction ID : TFR-20260417_015603-528D81E3
+KoreID         : KORE-TXN-17042601/17331A90-CB2A
+UETR           : 36dd4581efdf479d9c3301347fab649c
+TRN            : KC-METROBANK-CHF-2026-04-17-CBFEE6
+Message ID     : PACS008-FIDELITER-20260417015603-17331A90
+Rail           : INTRABANK
+Amount         : CHF 500,000,000.00
+Settlement     : T+0 INTRABANK BOOK TRANSFER
+Executed At    : 2026-04-17T01:56:03.000000+00:00
+
+--------------------------------------------------------------------------------
+ORIGINATOR
+--------------------------------------------------------------------------------
+Name    : Kore Collective Pty Ltd
+Bank    : Metropolitan Bank and Trust Company
+SWIFT   : MBTCPHMMXXX
+Account : METROBANK-TREASURY-OPS-CHF
+
+--------------------------------------------------------------------------------
+BENEFICIARY
+--------------------------------------------------------------------------------
+Name    : First Fideliter Holdings Inc
+Bank    : Metropolitan Bank and Trust Company
+SWIFT   : MBTCPHMMXXX
+Account : 292-2-9200896-6
+
+--------------------------------------------------------------------------------
+TRACE RESULTS
+--------------------------------------------------------------------------------
+  Trace 1: escrow_postpayment_report                | /v1/escrow/postpaymentreport                       | VERIFIED
+  Trace 2: orchestrator_execution                   | /postpaymentreport/orchestrator/execute            | VERIFIED
+  Trace 3: gfo_escrow_release                       | /postpaymentreport/gfo/execute                     | VERIFIED
+  Trace 4: cross_integration_sync                   | /postpaymentreport/cross-integration/sync          | VERIFIED
+  Trace 5: ull_broadcast_verification               | /postpaymentreport/ull/broadcast                   | FAILED
+  Trace 6: ledger_sync                              | /postpaymentreport/ledger/sync                     | FAILED
+  Trace 7: lick_authentication                      | /postpaymentreport/lick/authenticate               | VERIFIED
+  Trace 8: uv_visibility                            | /postpaymentreport/uv/visibility                   | VERIFIED
+  Trace 9: escrow_contract_verification             | /global-payment-escrow/verify/KESF-2026-04-17-528D81E3ABCD | VERIFIED
+
+--------------------------------------------------------------------------------
+HASHES
+--------------------------------------------------------------------------------
+Trace Hash        : 710b6574b7309a4f869a7af775ccf05a4a9c01673ce1523330e5c75de2ce6c71
+Immutability Hash : e0bd8934489e118351a35fada4b0493846da9405997c8be12b3ecc91da775b5c
+Blockchain Anchor : b8e6f2a3c5d7e9f1a3b5c7d9e1f3a5b7c9d1e3f5a7b9c1d3e5f7a9b1c3d5e7
+
+================================================================================

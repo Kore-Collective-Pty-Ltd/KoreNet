@@ -1,0 +1,83 @@
+{
+  "schema": "korenet.pcf-schema-preflight/v1",
+  "correlationId": "f0a13261-3d93-42f8-8c40-b32fe9f7eb98",
+  "causationId": "0e4d11af-c8ed-4d13-b244-a43860628752",
+  "date": "2026-10-22",
+  "status": "PREFLIGHT_FAILED_EXECUTION_OUTCOME_UNVERIFIED_RETRY_BLOCKED",
+  "runbookId": "RB-PCF-STATE-SCHEMA-PREPARE-001",
+  "confirmationReceived": true,
+  "approvalMinted": true,
+  "approvalAcceptedAtUtc": "2026-10-22T05:41:13.203Z",
+  "executionAuthorizedAtUtc": "2026-10-22T05:41:13.233Z",
+  "failureLoggedAtUtc": "2026-10-22T05:42:50.148Z",
+  "parametersSha256": "8644ec594eb2fdb65f1d7ce6621c742be867bf62cdbf134f69ebadb352d5b39d",
+  "parameters": {
+    "schemaSha256": "b70798e3c0464674f1534d68284fc8dd06e402020145fefa447a77094b77ca09",
+    "execute": false,
+    "executionIntentObject": {
+      "runbookId": "RB-PCF-STATE-SCHEMA-PREPARE-001",
+      "requestedAction": "PREPARE_PCF_OPERATIONAL_STATE_SCHEMA",
+      "movesMoney": false,
+      "setsCustomerVisible": false
+    }
+  },
+  "executor": {
+    "image": "korenetsacr.azurecr.io/mcp/runbook-executor@sha256:adfddded28426b9d01653c90ac1d327f3b1c955b5d26ee22f0b494ede6d08f8b",
+    "generation": 1399,
+    "observedGeneration": 1399,
+    "desired": 6,
+    "ready": 6,
+    "rpcStatus": "FAILED",
+    "rpcMessage": "PCF schema preparation failed; inspect correlated diagnostics",
+    "rootCauseEstablished": false,
+    "permissionsVerified": "UNKNOWN",
+    "sqlAuthenticationVerified": "UNKNOWN"
+  },
+  "durableAudit": {
+    "database": "KoreNetProd",
+    "tenantId": "c44685be-fd01-4433-a3b6-c46d3e11b82c",
+    "lookupReadOnly": true,
+    "runFound": true,
+    "phase": "UNKNOWN",
+    "resultPresent": true,
+    "result": {
+      "errorCode": "EXECUTION_INTERRUPTED_OR_OUTCOME_UNVERIFIED",
+      "runbookId": "RB-PCF-STATE-SCHEMA-PREPARE-001",
+      "correlationId": "f0a13261-3d93-42f8-8c40-b32fe9f7eb98",
+      "retryAllowed": false
+    },
+    "scriptArtifactsRetainedInQueriedIndex": [],
+    "phaseModified": false,
+    "replayed": false
+  },
+  "postcheck": {
+    "server": "korenet-sql-san-prod.database.windows.net",
+    "database": "KoreNetProd",
+    "readOnly": true,
+    "metadataVisibility": "FULL",
+    "schemaPresent": false,
+    "stateTables": [],
+    "schemaApplyRequested": false,
+    "schemaApplied": false,
+    "writerGrantsIssued": false,
+    "operationalStateImported": false,
+    "pcfDeployed": false
+  },
+  "evidenceLimitations": [
+    "Current executor log entries establish approval acceptance, execution authorization and failure, but do not include the captured Python stdout/stderr tails",
+    "The exact durable run has no retained script artifact in the queried tenant/database artifact index",
+    "The bounded approval-provenance query returned no match in an incomplete 1000-row scan; this does not negate the positive correlated approval-acceptance log",
+    "The available non-destructive EventBus peek interface cannot filter correlation IDs within the large retained infrastructure-error subscription backlogs; no messages were consumed or acknowledged",
+    "The failed response does not establish whether authentication, network connectivity, permissions or another handler condition caused the failure"
+  ],
+  "requiredNextAction": "Recover the original script failure evidence through an authorized read-only evidence path, or prepare a reviewed diagnostic improvement; do not replay this UNKNOWN run, self-finalize it or apply schema/grants as a shortcut",
+  "sourceReceiptRoot": "C:/Users/BryanMaiden/AppData/Local/Temp/pcf-schema-preflight-b477c5ac048241dfabdeb2cadbacae08",
+  "sourceReceipts": [
+    "parameters.json",
+    "correlated-executor-diagnostics.log",
+    "durable-evidence-index.json",
+    "durable-result.json",
+    "schema-after-preflight.json"
+  ],
+  "activationReceipt": "Receipts/health/20261022-pcf-handler-activation-0e4d11af.json"
+}

@@ -1,0 +1,185 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: stripehook-grafana-dashboard
+  namespace: monitoring
+  labels:
+    grafana_dashboard: "1"
+data:
+  stripehook-dashboard.json: |
+    {
+      "dashboard": {
+        "id": null,
+        "title": "KoreNet Stripe Webhook Metrics",
+        "tags": ["korenet", "stripe", "webhooks"],
+        "timezone": "UTC",
+        "panels": [
+          {
+            "id": 1,
+            "title": "Webhook Request Rate",
+            "type": "graph",
+            "targets": [
+              {
+                "expr": "rate(http_requests_total{job=\"stripehook\", path=\"/api/v1/webhooks/stripe-payment-webhook\"}[1m])",
+                "legendFormat": "{{status_code}}"
+              }
+            ],
+            "yAxes": [
+              {
+                "label": "Requests/sec"
+              }
+            ],
+            "gridPos": {
+              "h": 8,
+              "w": 12,
+              "x": 0,
+              "y": 0
+            }
+          },
+          {
+            "id": 2,
+            "title": "Error Rate",
+            "type": "singlestat",
+            "targets": [
+              {
+                "expr": "sum(rate(http_requests_total{job=\"stripehook\", status_code=~\"5..\"}[5m])) / sum(rate(http_requests_total{job=\"stripehook\"}[5m]))",
+                "format": "percent"
+              }
+            ],
+            "thresholds": "0.01,0.05",
+            "colorBackground": true,
+            "gridPos": {
+              "h": 8,
+              "w": 12,
+              "x": 12,
+              "y": 0
+            }
+          },
+          {
+            "id": 3,
+            "title": "Response Time P95",
+            "type": "graph",
+            "targets": [
+              {
+                "expr": "histogram_quantile(0.95, sum(rate(http_request_duration_seconds_bucket{job=\"stripehook\"}[5m])) by (le))"
+              }
+            ],
+            "yAxes": [
+              {
+                "label": "Seconds"
+              }
+            ],
+            "gridPos": {
+              "h": 8,
+              "w": 12,
+              "x": 0,
+              "y": 8
+            }
+          },
+          {
+            "id": 4,
+            "title": "Stripe Event Types",
+            "type": "piechart",
+            "targets": [
+              {
+                "expr": "sum(stripe_webhook_events_total) by (event_type)"
+              }
+            ],
+            "gridPos": {
+              "h": 8,
+              "w": 12,
+              "x": 12,
+              "y": 8
+            }
+          },
+          {
+            "id": 5,
+            "title": "Active Webhook Connections",
+            "type": "graph",
+            "targets": [
+              {
+                "expr": "stripe_webhook_active_connections"
+              }
+            ],
+            "gridPos": {
+              "h": 8,
+              "w": 24,
+              "x": 0,
+              "y": 16
+            }
+          }
+        ],
+        "time": {
+          "from": "now-1h",
+          "to": "now"
+        },
+        "refresh": "30s"
+      }
+    }
+
+---
+apiVersion: monitoring.coreos.com/v1
+kind: ServiceMonitor
+metadata:
+  name: stripehook
+  namespace: monitoring
+  labels:
+    app: stripehook
+spec:
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: stripehook
+  endpoints:
+  - port: http
+    path: /metrics
+    interval: 30s
+    scrapeTimeout: 10s
+
+---
+apiVersion: monitoring.coreos.com/v1
+kind: PrometheusRule
+metadata:
+  name: stripehook-alerts
+  namespace: monitoring
+  labels:
+    app: stripehook
+spec:
+  groups:
+  - name: stripehook
+    rules:
+    - alert: StripeWebhookHighErrorRate
+      expr: |
+        (
+          sum(rate(http_requests_total{job="stripehook", status_code=~"5.."}[5m])) /
+          sum(rate(http_requests_total{job="stripehook"}[5m]))
+        ) > 0.05
+      for: 2m
+      labels:
+        severity: warning
+        service: stripehook
+      annotations:
+        summary: "High error rate in Stripe webhook handler"
+        description: "Stripe webhook error rate is {{ $value | humanizePercentage }} over the last 5 minutes"
+    
+    - alert: StripeWebhookHighLatency
+      expr: |
+        histogram_quantile(0.95,
+          sum(rate(http_request_duration_seconds_bucket{job="stripehook"}[5m])) by (le)
+        ) > 2
+      for: 5m
+      labels:
+        severity: warning
+        service: stripehook
+      annotations:
+        summary: "High latency in Stripe webhook handler"
+        description: "95th percentile latency is {{ $value }}s over the last 5 minutes"
+    
+    - alert: StripeWebhookDown
+      expr: up{job="stripehook"} == 0
+      for: 1m
+      labels:
+        severity: critical
+        service: stripehook
+      annotations:
+        summary: "Stripe webhook handler is down"
+        description: "Stripe webhook handler has been down for more than 1 minute"

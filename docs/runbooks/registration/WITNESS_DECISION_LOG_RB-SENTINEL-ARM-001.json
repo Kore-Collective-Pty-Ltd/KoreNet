@@ -1,0 +1,96 @@
+{
+  "requestId": "WITNESS-RB-SENTINEL-ARM-001-DECISION-LOG",
+  "runbookId": "RB-SENTINEL-ARM-001",
+  "decisionType": "go-live-witness-decision-log",
+  "attestationEvidenceHash": "a0e0ed1c29f9ec454ebd2f37d07d1b6163fc1df1efff93eb94d53d07a3405de5",
+  "quorumRef": "QUORUM-RB-SENTINEL-ARM-001",
+  "createdUtc": "2026-07-26T00:00:00Z",
+  "quorumPolicy": {
+    "quorumSize": 3,
+    "distinctSignersRequired": true,
+    "selfApprovalAllowed": false,
+    "signatureScheme": "Ed25519-over-canonical-request",
+    "agentMayNotSign": true,
+    "requiredRoles": [
+      "gbcc-chair",
+      "sentinel-witness",
+      "scribe"
+    ],
+    "note": "GO-LIVE witness decision log for RB-SENTINEL-ARM-001, per RB-MASTER-SOVEREIGN-FULL-STACK-V1-ARMABLE (sovereign signer + GBCC chair + Sentinel witness + Scribe). All three witness roles must sign, bound to the shadow-rehearsal attestationEvidenceHash and the sovereign quorum. gbcc-chair and sentinel-witness are independent human authorities (not sovereign-pool signers); scribe records/anchors. The executing agent (Benjii Prime) is NOT a signer. Signing this does NOT arm anything; arming remains fail-closed behind PNR armed + kill-switch clear + RS256 approval envelope + exact confirmation phrase."
+  },
+  "authorizedSigners": [
+    {
+      "signerId": "brett",
+      "role": "gbcc-chair",
+      "publicKey": "R5M9TtkcViQyNaqdhraPvOwxNXF8ZqfwEVUD4lp6hP4="
+    },
+    {
+      "signerId": "corne",
+      "role": "sentinel-witness",
+      "publicKey": "RImNXLiLnXc89MC+Ga6BEZaU5KcdczV9JzHaYIiLHs4="
+    },
+    {
+      "signerId": "millicent",
+      "role": "scribe",
+      "publicKey": "3tNKLFw+bDSHwS4VEbkjVqSwFmZ1Cg8R0lBthhtSEiE="
+    }
+  ],
+  "canonicalPayloadFields": [
+    "requestId",
+    "runbookId",
+    "decisionType",
+    "attestationEvidenceHash",
+    "quorumRef",
+    "quorumPolicy",
+    "authorizedSigners"
+  ],
+  "signatures": [
+    {
+      "signerId": "brett",
+      "signatureB64": "+Dbt2qFGTTUk7wBG7s2uysts21PT5f88SiU9jHqk3z3ryS88aAHoWBY68yqmuLf47+1Ytcsk5JaCufznHalgDg==",
+      "signedUtc": "2026-07-26T12:09:22.386794Z"
+    },
+    {
+      "signerId": "corne",
+      "signatureB64": "DfEcv3F9S8/nsvAo+AwQef7E85MbwMu3+tGpGtUVJtggKK4TGzronJO/2q2s2Q2lLeQe9ShoyR+FVAjlqSOVCA==",
+      "signedUtc": "2026-07-26T12:14:33.788125Z"
+    },
+    {
+      "signerId": "millicent",
+      "signatureB64": "4D8TW0HpPZJW2AIUulZpH7xZmZvuyhddOjrv5/TkCRqXEOkOqGwxhN/meX/Na3aivWDfvYfIAQhhQPfBxxCPCQ==",
+      "signedUtc": "2026-07-26T14:17:13.540882Z"
+    }
+  ],
+  "instructions": [
+    "Confirm attestationEvidenceHash matches the shadow-rehearsal evidence (a0e0ed1c...) before signing. If it differs, DO NOT sign.",
+    "Sign with YOUR OWN Ed25519 key (korenet-signer.exe, same tool as the quorum):",
+    "  korenet-signer.exe sign --signer <your-id> --request WITNESS_DECISION_LOG_RB-SENTINEL-ARM-001.json --vault koreconfigsa --out <your-id>.witness.sig.json",
+    "brett = gbcc-chair, corne = sentinel-witness, millicent = scribe. Each signs their own slot only.",
+    "Return the detached <your-id>.witness.sig.json; the coordinator merges into signatures[] and verifies with docs/runbooks/tools/verify_quorum.py.",
+    "The executing agent MUST NOT generate, fabricate, or self-supply any signature, and holds no private keys."
+  ],
+  "currentState": {
+    "signaturesPresent": 3,
+    "signaturesRequired": 3,
+    "quorumObtained": true
+  },
+  "registeredUpdatedUtc": "2026-07-26T12:22:00+00:00",
+  "verification": {
+    "verifiedBy": "benjii-prime (read-only Ed25519 verify; created no signatures)",
+    "verifiedUtc": "2026-07-26T12:22:00+00:00",
+    "tool": "docs/runbooks/tools/verify_quorum.py",
+    "verifiedSigners": [
+      "brett",
+      "corne",
+      "millicent"
+    ],
+    "verifiedRoles": [
+      "gbcc-chair",
+      "sentinel-witness",
+      "scribe"
+    ],
+    "quorumObtained": true,
+    "note": "All 3 witness roles VERIFIED (Ed25519, signer-canonical) bound to attestationEvidenceHash a0e0ed1c... : brett=gbcc-chair, corne=sentinel-witness, millicent=scribe. This is ONE gate. Arming RB-SENTINEL-ARM-001 remains fail-closed and additionally requires the signed shadow-mode rehearsal attestation + sovereign quorum (QUORUM-RB-SENTINEL-ARM-001, met) + PNR armed + kill-switch clear + RS256 approval envelope + exact confirmation phrase. The agent created no signatures, holds no keys, and did not arm anything."
+  },
+  "status": "WITNESSED"
+}

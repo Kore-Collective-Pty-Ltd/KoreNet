@@ -1,0 +1,301 @@
+import React, { useState, useEffect, useRef } from 'react';
+import { HubConnection, HubConnectionBuilder, LogLevel } from '@microsoft/signalr';
+import { BrowserRouter as Router, Routes, Route, Navigate } from 'react-router-dom';
+import { LoginPage } from './components/LoginPage';
+import { LandingPage } from './components/LandingPage';
+import { AdminDashboard } from './components/AdminDashboard';
+import { UserManagement } from './components/UserManagement';
+import { SecurityRights } from './components/SecurityRights';
+import { SystemMonitoring } from './components/SystemMonitoring';
+import { EmbeddedAIAssistant } from './components/EmbeddedAIAssistant';
+import { Navigation } from './components/Navigation';
+import { ErrorBoundary } from './components/ErrorBoundary';
+import { DashboardEmbed } from './components/DashboardEmbed';
+import { PaymentsHub } from './components/PaymentsHub';
+import { TreasuryHub } from './components/TreasuryHub';
+import { OpsHub } from './components/OpsHub';
+import { TransferApprovalDashboard } from './components/TransferApprovalDashboard';
+import { dashboards } from './dashboards';
+import './App.css';
+
+const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || 'https://api.korenet.cloud';
+
+interface User {
+  id: string;
+  username: string;
+  email: string;
+  role: string;
+  permissions: string[];
+  koreId?: string;
+  vipAddress?: string;
+}
+
+interface AuthState {
+  isAuthenticated: boolean;
+  user: User | null;
+  token: string | null;
+}
+
+const App: React.FC = () => {
+  const [authState, setAuthState] = useState<AuthState>({
+    isAuthenticated: false,
+    user: null,
+    token: null
+  });
+  const [currentPage, setCurrentPage] = useState('dashboard');
+  const [lastUserAction, setLastUserAction] = useState('');
+  const [notifications, setNotifications] = useState<Record<string, number>>({});
+  const [signalRStatus, setSignalRStatus] = useState<'connecting' | 'connected' | 'disconnected'>('disconnected');
+  const signalRRef = useRef<HubConnection | null>(null);
+
+  useEffect(() => {
+    const token = localStorage.getItem('korenet_admin_token');
+    const userData = localStorage.getItem('korenet_admin_user');
+    
+    if (token && userData) {
+      setAuthState({
+        isAuthenticated: true,
+        user: JSON.parse(userData),
+        token
+      });
+    }
+  }, []);
+
+  useEffect(() => {
+    if (!authState.isAuthenticated || !authState.token) return;
+
+    const apiBaseUrl = API_BASE_URL;
+    const connection = new HubConnectionBuilder()
+      .withUrl(`${apiBaseUrl}/hubs/admin`, {
+        accessTokenFactory: () => authState.token!,
+      })
+      .withAutomaticReconnect()
+      .configureLogging(LogLevel.Warning)
+      .build();
+
+    connection.on('NotificationUpdate', (dashboardId: string, count: number) => {
+      setNotifications(prev => ({ ...prev, [dashboardId]: count }));
+    });
+
+    connection.on('SystemAlert', (dashboardId: string) => {
+      setNotifications(prev => ({ ...prev, [dashboardId]: (prev[dashboardId] ?? 0) + 1 }));
+    });
+
+    connection.on('HealthChange', (dashboardId: string, healthy: boolean) => {
+      if (!healthy) {
+        setNotifications(prev => ({ ...prev, [dashboardId]: (prev[dashboardId] ?? 0) + 1 }));
+      }
+    });
+
+    connection.onreconnecting(() => setSignalRStatus('connecting'));
+    connection.onreconnected(() => setSignalRStatus('connected'));
+    connection.onclose(() => setSignalRStatus('disconnected'));
+
+    setSignalRStatus('connecting');
+    connection.start()
+      .then(() => setSignalRStatus('connected'))
+      .catch(err => { console.error('SignalR connection failed:', err); setSignalRStatus('disconnected'); });
+    signalRRef.current = connection;
+
+    return () => {
+      connection.stop().catch(() => {});
+      signalRRef.current = null;
+      setSignalRStatus('disconnected');
+    };
+  }, [authState.isAuthenticated, authState.token]);
+
+  const handleLogin = async (credentials: { username: string; password: string }) => {
+    const apiBaseUrl = API_BASE_URL;
+    
+    try {
+      const response = await fetch(`${apiBaseUrl}/api/auth/login`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          username: credentials.username,
+          password: credentials.password,
+        }),
+      });
+
+      if (!response.ok) {
+        const errorData = await response.json().catch(() => ({}));
+        throw new Error(errorData.message || `Authentication failed: ${response.status}`);
+      }
+
+      const authResponse = await response.json();
+      
+      const user: User = {
+        id: authResponse.userId || authResponse.id,
+        username: authResponse.username || credentials.username,
+        email: authResponse.email || `${credentials.username}@korenet.cloud`,
+        role: authResponse.role || 'user',
+        permissions: authResponse.permissions || [],
+        koreId: authResponse.koreId,
+        vipAddress: authResponse.vipAddress
+      };
+
+      const token = authResponse.token || authResponse.accessToken;
+      
+      if (!token) {
+        throw new Error('No authentication token received from server');
+      }
+
+      localStorage.setItem('korenet_admin_token', token);
+      localStorage.setItem('korenet_admin_user', JSON.stringify(user));
+
+      setAuthState({
+        isAuthenticated: true,
+        user: user,
+        token: token
+      });
+
+      setLastUserAction('User logged in successfully');
+      return { success: true };
+    } catch (error) {
+      console.error('Login failed:', error);
+      const errorMessage = error instanceof Error ? error.message : 'Authentication failed';
+      return { success: false, error: errorMessage };
+    }
+  };
+
+  const handleLogout = () => {
+    localStorage.removeItem('korenet_admin_token');
+    localStorage.removeItem('korenet_admin_user');
+    setAuthState({
+      isAuthenticated: false,
+      user: null,
+      token: null
+    });
+    setLastUserAction('User logged out');
+  };
+
+  const handleAISuggestion = async (suggestion: string) => {
+    console.log(`AI Suggestion for ${currentPage}:`, suggestion);
+    setLastUserAction(`AI suggested: ${suggestion}`);
+  };
+
+  const updateUserAction = (action: string) => {
+    setLastUserAction(action);
+  };
+
+  if (!authState.isAuthenticated) {
+    return (
+      <Router>
+        <Routes>
+          <Route path="/login" element={<LoginPage onLogin={handleLogin} />} />
+          <Route path="/" element={<LandingPage />} />
+          <Route path="*" element={<Navigate to="/login" replace />} />
+        </Routes>
+      </Router>
+    );
+  }
+
+  return (
+    <Router>
+      <div className="admin-app">
+        <Navigation 
+          currentPage={currentPage} 
+          onPageChange={setCurrentPage}
+          user={authState.user!}
+          onLogout={handleLogout}
+          notifications={notifications}
+          signalRStatus={signalRStatus}
+        />
+        
+        <EmbeddedAIAssistant 
+          pageContext={currentPage}
+          userAction={lastUserAction}
+          onSuggestionApplied={handleAISuggestion}
+          user={authState.user!}
+        />
+        
+        <main className="admin-main-content">
+          <Routes>
+            <Route 
+              path="/dashboard" 
+              element={
+                <AdminDashboard 
+                  user={authState.user!}
+                  onUserAction={updateUserAction}
+                />
+              } 
+            />
+            <Route 
+              path="/users" 
+              element={
+                <UserManagement 
+                  user={authState.user!}
+                  onUserAction={updateUserAction}
+                />
+              } 
+            />
+            <Route 
+              path="/security" 
+              element={
+                <SecurityRights 
+                  user={authState.user!}
+                  onUserAction={updateUserAction}
+                />
+              } 
+            />
+            <Route 
+              path="/monitoring" 
+              element={
+                <SystemMonitoring 
+                  user={authState.user!}
+                  onUserAction={updateUserAction}
+                />
+              } 
+            />
+            <Route 
+              path="/approvals-console" 
+              element={
+                <TransferApprovalDashboard 
+                  user={authState.user!}
+                  token={authState.token!}
+                  onUserAction={updateUserAction}
+                />
+              } 
+            />
+            {dashboards.map(dashboard => (
+              <Route
+                key={dashboard.id}
+                path={dashboard.path}
+                element={
+                  <ErrorBoundary>
+                    {dashboard.useHub ? (
+                      dashboard.id === 'payments' ? (
+                        <PaymentsHub user={authState.user!} />
+                      ) : dashboard.id === 'treasury' ? (
+                        <TreasuryHub user={authState.user!} />
+                      ) : dashboard.id === 'ops' ? (
+                        <OpsHub user={authState.user!} />
+                      ) : (
+                        <DashboardEmbed 
+                          url={dashboard.url} 
+                          title={`${dashboard.label} Dashboard`}
+                          dashboardId={dashboard.id}
+                        />
+                      )
+                    ) : (
+                      <DashboardEmbed 
+                        url={dashboard.url} 
+                        title={`${dashboard.label} Dashboard`}
+                        dashboardId={dashboard.id}
+                      />
+                    )}
+                  </ErrorBoundary>
+                }
+              />
+            ))}
+            <Route path="/" element={<Navigate to="/dashboard" replace />} />
+          </Routes>
+        </main>
+      </div>
+    </Router>
+  );
+};
+
+export default App;

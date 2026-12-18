@@ -1,0 +1,16 @@
+{
+  "entity": "Philip Sklar Snr",
+  "account_number": "1093454567",
+  "region": "ZA",
+  "uetr": "32e0e710-6b27-4aa7-a7c1-651eafd30212",
+  "trn": "PAY-20251118-4567",
+  "test_payment_amount": "ZAR 100000,00",
+  "documents_generated": [
+    "MT103_Payment_Message.txt",
+    "PACS008_Payment_Initiation.txt",
+    "KIP_Report_Pack.txt",
+    "Compliance_Documentation.txt",
+    "Activation_Instructions.txt"
+  ],
+  "generated_at": "2025-11-18T04:30:29.516375"
+}

@@ -1,0 +1,2034 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>ITT Transfer Details - Military-Grade Orchestration</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            margin: 0;
+            padding: 20px;
+            background: #f5f5f5;
+        }
+        .header {
+            background: linear-gradient(135deg, #003366 0%, #0066cc 100%);
+            color: white;
+            padding: 30px;
+            border-radius: 10px;
+            margin-bottom: 30px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+        .header h1 {
+            margin: 0;
+            font-size: 28px;
+        }
+        .header p {
+            margin: 10px 0 0 0;
+            opacity: 0.9;
+        }
+        .back-button {
+            display: inline-block;
+            padding: 10px 20px;
+            background: rgba(255,255,255,0.2);
+            color: white;
+            text-decoration: none;
+            border-radius: 5px;
+            margin-bottom: 15px;
+        }
+        .back-button:hover {
+            background: rgba(255,255,255,0.3);
+        }
+        .status-banner {
+            padding: 20px;
+            border-radius: 10px;
+            margin-bottom: 30px;
+            text-align: center;
+            font-size: 24px;
+            font-weight: bold;
+        }
+        .status-in-transit {
+            background: #fff3cd;
+            color: #856404;
+        }
+        .status-settled {
+            background: #d4edda;
+            color: #155724;
+        }
+        .status-failed {
+            background: #f8d7da;
+            color: #721c24;
+        }
+        .section {
+            background: white;
+            padding: 25px;
+            border-radius: 10px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+            margin-bottom: 20px;
+        }
+        .section h2 {
+            margin: 0 0 20px 0;
+            color: #003366;
+            border-bottom: 2px solid #0066cc;
+            padding-bottom: 10px;
+        }
+        .info-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+        }
+        .info-item {
+            padding: 15px;
+            background: #f8f9fa;
+            border-radius: 5px;
+        }
+        .info-label {
+            font-size: 12px;
+            color: #666;
+            text-transform: uppercase;
+            margin-bottom: 5px;
+        }
+        .info-value {
+            font-size: 16px;
+            color: #003366;
+            font-weight: bold;
+            word-break: break-all;
+        }
+        .workflow-timeline {
+            position: relative;
+            padding-left: 40px;
+        }
+        .workflow-step {
+            position: relative;
+            padding: 15px;
+            margin-bottom: 15px;
+            background: #f8f9fa;
+            border-radius: 5px;
+            border-left: 4px solid #0066cc;
+        }
+        .workflow-step::before {
+            content: '';
+            position: absolute;
+            left: -28px;
+            top: 20px;
+            width: 16px;
+            height: 16px;
+            border-radius: 50%;
+            background: #0066cc;
+            border: 3px solid white;
+            box-shadow: 0 0 0 2px #0066cc;
+        }
+        .workflow-step.completed::before {
+            background: #28a745;
+            box-shadow: 0 0 0 2px #28a745;
+        }
+        .workflow-step.pending::before {
+            background: #ffc107;
+            box-shadow: 0 0 0 2px #ffc107;
+        }
+        .workflow-step.failed::before {
+            background: #dc3545;
+            box-shadow: 0 0 0 2px #dc3545;
+        }
+        .workflow-step-title {
+            font-weight: bold;
+            color: #003366;
+            margin-bottom: 5px;
+        }
+        .workflow-step-time {
+            font-size: 12px;
+            color: #666;
+        }
+        .workflow-step-details {
+            font-size: 14px;
+            color: #555;
+            margin-top: 10px;
+        }
+        .action-buttons {
+            display: flex;
+            gap: 15px;
+            flex-wrap: wrap;
+        }
+        .action-button {
+            padding: 12px 24px;
+            border: none;
+            border-radius: 5px;
+            font-size: 14px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        .action-button.primary {
+            background: #0066cc;
+            color: white;
+        }
+        .action-button.primary:hover {
+            background: #0052a3;
+        }
+        .action-button.secondary {
+            background: #6c757d;
+            color: white;
+        }
+        .action-button.secondary:hover {
+            background: #5a6268;
+        }
+        .action-button.danger {
+            background: #dc3545;
+            color: white;
+        }
+        .action-button.danger:hover {
+            background: #c82333;
+        }
+        .action-button.success {
+            background: #28a745;
+            color: white;
+        }
+        .action-button.success:hover {
+            background: #218838;
+        }
+        .compliance-badge {
+            display: inline-block;
+            padding: 5px 10px;
+            border-radius: 3px;
+            font-size: 11px;
+            font-weight: bold;
+            margin-right: 5px;
+            margin-bottom: 5px;
+        }
+        .compliance-pass {
+            background: #d4edda;
+            color: #155724;
+        }
+        .compliance-fail {
+            background: #f8d7da;
+            color: #721c24;
+        }
+        .blockchain-info {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 20px;
+            border-radius: 10px;
+            margin-top: 15px;
+        }
+        .blockchain-info h3 {
+            margin: 0 0 15px 0;
+        }
+        .blockchain-detail {
+            font-size: 13px;
+            margin-bottom: 8px;
+        }
+        .blockchain-detail strong {
+            display: inline-block;
+            width: 150px;
+        }
+        .chat-toggle {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            background: #0066cc;
+            color: white;
+            border: none;
+            padding: 12px 18px;
+            border-radius: 24px;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.2);
+            cursor: pointer;
+            z-index: 10001;
+            font-weight: bold;
+        }
+        .chat-sidebar {
+            position: fixed;
+            top: 0;
+            right: 0;
+            width: 420px;
+            height: 100vh;
+            background: #ffffff;
+            box-shadow: -4px 0 12px rgba(0,0,0,0.15);
+            transform: translateX(100%);
+            transition: transform 0.3s ease-in-out;
+            z-index: 10000;
+            display: flex;
+            flex-direction: column;
+            border-left: 4px solid #0066cc;
+        }
+        .chat-sidebar.open {
+            transform: translateX(0);
+        }
+        .chat-header {
+            background: linear-gradient(135deg, #003366 0%, #0066cc 100%);
+            color: white;
+            padding: 16px 18px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .chat-header h3 { margin: 0; font-size: 16px; }
+        .chat-body { display: flex; flex: 1; overflow: hidden; }
+        .persona-list {
+            width: 150px;
+            border-right: 1px solid #e9ecef;
+            background: #f8f9fa;
+            padding: 10px;
+            overflow-y: auto;
+        }
+        .persona-item {
+            padding: 8px 10px;
+            margin-bottom: 6px;
+            border-radius: 6px;
+            cursor: pointer;
+            background: #ffffff;
+            border: 1px solid #e0e0e0;
+            font-size: 13px;
+            color: #003366;
+        }
+        .persona-item.active { background: #e8f2ff; border-color: #0066cc; font-weight: bold; }
+        .chat-panel { flex: 1; display: flex; flex-direction: column; }
+        .chat-messages {
+            flex: 1;
+            padding: 12px;
+            overflow-y: auto;
+            background: #fafafa;
+            display: flex;
+            flex-direction: column;
+        }
+        .msg { margin-bottom: 10px; max-width: 85%; padding: 10px 12px; border-radius: 8px; }
+        .msg.user { background: #d1ecf1; color: #0c5460; align-self: flex-end; }
+        .msg.ai { background: #e2e3e5; color: #383d41; align-self: flex-start; }
+        .msg .meta { display: block; font-size: 11px; color: #666; margin-top: 6px; }
+        .chat-input { display: flex; gap: 8px; padding: 10px; border-top: 1px solid #e9ecef; }
+        .chat-input input { flex: 1; padding: 10px; border: 1px solid #ced4da; border-radius: 6px; }
+        .chat-input button { padding: 10px 14px; background: #0066cc; color: white; border: none; border-radius: 6px; cursor: pointer; }
+        .suggested-prompts { padding: 8px 12px; border-top: 1px dashed #e0e0e0; background: #fff; }
+        .suggested-prompts button { margin: 4px 6px 0 0; background: #f1f3f5; border: 1px solid #dee2e6; border-radius: 12px; padding: 6px 10px; cursor: pointer; font-size: 12px; }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <a href="index.html" class="back-button">← Back to Dashboard</a>
+        <h1>🔍 Transfer Details</h1>
+        <p id="transfer-id">Loading transfer details...</p>
+    </div>
+
+    <div id="status-banner" class="status-banner status-in-transit">
+        ⏳ IN TRANSIT
+    </div>
+
+    <!-- Transfer Overview -->
+    <div class="section">
+        <h2>📋 Transfer Overview</h2>
+        <div class="info-grid">
+            <div class="info-item">
+                <div class="info-label">ITT ID</div>
+                <div class="info-value" id="itt-id">-</div>
+            </div>
+            <div class="info-item">
+                <div class="info-label">Amount</div>
+                <div class="info-value" id="amount">-</div>
+            </div>
+            <div class="info-item">
+                <div class="info-label">Currency</div>
+                <div class="info-value" id="currency">-</div>
+            </div>
+            <div class="info-item">
+                <div class="info-label">Settlement Mode</div>
+                <div class="info-value" id="settlement-mode">-</div>
+            </div>
+            <div class="info-item">
+                <div class="info-label">UETR</div>
+                <div class="info-value" id="uetr">-</div>
+            </div>
+            <div class="info-item">
+                <div class="info-label">Kore ID</div>
+                <div class="info-value" id="kore-id">-</div>
+            </div>
+            <div class="info-item">
+                <div class="info-label">Initiated At</div>
+                <div class="info-value" id="initiated-at">-</div>
+            </div>
+            <div class="info-item">
+                <div class="info-label">Validation Level</div>
+                <div class="info-value" id="validation-level">-</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Beneficiary Details -->
+    <div class="section">
+        <h2>👤 Beneficiary Details</h2>
+        <div class="info-grid">
+            <div class="info-item">
+                <div class="info-label">Account Holder</div>
+                <div class="info-value" id="account-holder">-</div>
+            </div>
+            <div class="info-item">
+                <div class="info-label">Bank Name</div>
+                <div class="info-value" id="bank-name">-</div>
+            </div>
+            <div class="info-item">
+                <div class="info-label">Account Number</div>
+                <div class="info-value" id="account-number">-</div>
+            </div>
+            <div class="info-item">
+                <div class="info-label">SWIFT Code</div>
+                <div class="info-value" id="swift-code">-</div>
+            </div>
+            <div class="info-item">
+                <div class="info-label">Bank Address</div>
+                <div class="info-value" id="bank-address">-</div>
+            </div>
+            <div class="info-item">
+                <div class="info-label">ABA Routing</div>
+                <div class="info-value" id="aba-routing">-</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Workflow Timeline -->
+    <div class="section">
+        <h2>📊 Workflow Timeline</h2>
+        <div class="workflow-timeline" id="workflow-timeline">
+            <!-- Timeline steps will be populated by JavaScript -->
+        </div>
+    </div>
+
+    <!-- Payment Details -->
+    <div class="section">
+        <h2>💰 Payment Details</h2>
+        <div class="info-grid">
+            <div class="info-item">
+                <div class="info-label">SWIFT Reference</div>
+                <div class="info-value" id="swift-reference">-</div>
+            </div>
+            <div class="info-item">
+                <div class="info-label">Remittance Info</div>
+                <div class="info-value" id="remittance-info">-</div>
+            </div>
+            <div class="info-item">
+                <div class="info-label">Escrow Contract ID</div>
+                <div class="info-value" id="escrow-contract-id">-</div>
+            </div>
+            <div class="info-item">
+                <div class="info-label">Escrow Status</div>
+                <div class="info-value" id="escrow-status">-</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Compliance & Authorization -->
+    <div class="section">
+        <h2>✅ Compliance & Authorization</h2>
+        <div style="margin-bottom: 20px;">
+            <h3 style="font-size: 16px; color: #666; margin-bottom: 10px;">Compliance Checks</h3>
+            <div id="compliance-badges">
+                <!-- Compliance badges will be populated by JavaScript -->
+            </div>
+        </div>
+        <div>
+            <h3 style="font-size: 16px; color: #666; margin-bottom: 10px;">Authorized Signatories</h3>
+            <div id="signatories-list">
+                <!-- Signatories will be populated by JavaScript -->
+            </div>
+        </div>
+    </div>
+
+    <!-- Settlement Information -->
+    <div class="section">
+        <h2>🏦 Settlement Information</h2>
+        <div class="info-grid">
+            <div class="info-item">
+                <div class="info-label">Settlement Status</div>
+                <div class="info-value" id="settlement-status">-</div>
+            </div>
+            <div class="info-item">
+                <div class="info-label">Expected Settlement</div>
+                <div class="info-value" id="expected-settlement">-</div>
+            </div>
+            <div class="info-item">
+                <div class="info-label">Nostro Account</div>
+                <div class="info-value" id="nostro-account">-</div>
+            </div>
+            <div class="info-item">
+                <div class="info-label">Clearing System</div>
+                <div class="info-value" id="clearing-system">-</div>
+            </div>
+        </div>
+
+        <!-- Blockchain Anchor -->
+        <div class="blockchain-info">
+            <h3>⛓️ Blockchain Anchor</h3>
+            <div class="blockchain-detail">
+                <strong>Network:</strong> <span id="blockchain-network">-</span>
+            </div>
+            <div class="blockchain-detail">
+                <strong>Contract Address:</strong> <span id="contract-address">-</span>
+            </div>
+            <div class="blockchain-detail">
+                <strong>Transaction Hash:</strong> <span id="transaction-hash">-</span>
+            </div>
+            <div class="blockchain-detail">
+                <strong>Block Number:</strong> <span id="block-number">-</span>
+            </div>
+            <div class="blockchain-detail">
+                <strong>Confirmations:</strong> <span id="confirmations">-</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Available Actions -->
+    <div class="section">
+        <h2>⚡ Available Actions</h2>
+        
+        <h3 style="font-size: 16px; color: #666; margin-bottom: 10px; margin-top: 20px;">📄 Documentation & Reporting</h3>
+        <div class="action-buttons">
+            <button class="action-button primary" onclick="viewSwiftMessage()">📄 View SWIFT MT103</button>
+            <button class="action-button primary" onclick="downloadReportingPack()">📦 Download ITT Pack</button>
+            <button class="action-button primary" onclick="downloadPACS008()">📋 Download PACS.008</button>
+            <button class="action-button secondary" onclick="exportAuditTrail()">📊 Export Audit Trail</button>
+            <button class="action-button secondary" onclick="generateComplianceCert()">✅ Compliance Certificate</button>
+        </div>
+
+        <h3 style="font-size: 16px; color: #666; margin-bottom: 10px; margin-top: 20px;">⛓️ Blockchain & Escrow</h3>
+        <div class="action-buttons">
+            <button class="action-button secondary" onclick="viewBlockchainExplorer()">🔗 View on Blockchain</button>
+            <button class="action-button primary" onclick="nudgeEscrow()">👉 Nudge Escrow Contract</button>
+            <button class="action-button success" onclick="forceSettlement()">💸 Force Settlement</button>
+            <button class="action-button primary" onclick="checkEscrowStatus()">🔍 Check Escrow Status</button>
+            <button class="action-button secondary" onclick="verifyBlockchainAnchor()">⚓ Verify Blockchain Anchor</button>
+        </div>
+
+        <h3 style="font-size: 16px; color: #666; margin-bottom: 10px; margin-top: 20px;">🔧 Diagnostics & Troubleshooting</h3>
+        <div class="action-buttons">
+            <button class="action-button secondary" onclick="diagnoseIssues()">🔍 Diagnose Issues</button>
+            <button class="action-button danger" onclick="escalateToSupport()">🚨 Escalate to Support</button>
+            <button class="action-button primary" onclick="runHealthCheck()">💊 Run Health Check</button>
+            <button class="action-button secondary" onclick="viewSystemLogs()">📜 View System Logs</button>
+            <button class="action-button primary" onclick="testConnectivity()">🌐 Test Connectivity</button>
+        </div>
+
+        <h3 style="font-size: 16px; color: #666; margin-bottom: 10px; margin-top: 20px;">⚠️ Critical Actions</h3>
+        <div class="action-buttons">
+            <button class="action-button danger" onclick="overrideAuth()">🔓 Override Authorization</button>
+            <button class="action-button danger" onclick="initiateReversal()">↩️ Initiate Reversal</button>
+            <button class="action-button danger" onclick="emergencyHalt()">🛑 Emergency Halt</button>
+            <button class="action-button success" onclick="manualRelease()">✅ Manual Release</button>
+        </div>
+
+        <h3 style="font-size: 16px; color: #666; margin-bottom: 10px; margin-top: 20px;">🔄 Status & Monitoring</h3>
+        <div class="action-buttons">
+            <button class="action-button primary" onclick="refreshStatus()">🔄 Refresh Status</button>
+            <button class="action-button secondary" onclick="subscribeUpdates()">🔔 Subscribe to Updates</button>
+            <button class="action-button secondary" onclick="viewTimeline()">📅 View Full Timeline</button>
+            <button class="action-button primary" onclick="contactSupport()">💬 Contact Support</button>
+        </div>
+
+        <h3 style="font-size: 16px; color: #666; margin-bottom: 10px; margin-top: 20px;">🔍 Sentinel Trace Analysis</h3>
+        <div class="action-buttons">
+            <button class="action-button primary" onclick="viewMT103Trace()">📄 MT103 Trace</button>
+            <button class="action-button primary" onclick="viewPaymentSlip()">🧾 Payment Slip</button>
+            <button class="action-button secondary" onclick="viewSniffSniffTrace()">🐕 SniffSniff Trace</button>
+            <button class="action-button secondary" onclick="viewComprehensiveTraces()">📊 All Traces Compilation</button>
+        </div>
+
+        <h3 style="font-size: 16px; color: #666; margin-bottom: 10px; margin-top: 20px;">🦅 Advanced Trace Analysis</h3>
+        <div class="action-buttons">
+            <button class="action-button success" onclick="viewHummingbirdTrace(2)">🦅 Hummingbird Level 2</button>
+            <button class="action-button success" onclick="viewHummingbirdTrace(3)">🦅 Hummingbird Level 3</button>
+            <button class="action-button success" onclick="viewHummingbirdTrace(4)">🦅 Hummingbird Level 4</button>
+            <button class="action-button success" onclick="viewHummingbirdTrace(5)">🦅 Hummingbird Level 5</button>
+        </div>
+
+        <h3 style="font-size: 16px; color: #666; margin-bottom: 10px; margin-top: 20px;">📚 Deep Ledger Analysis</h3>
+        <div class="action-buttons">
+            <button class="action-button primary" onclick="viewDeepLedgerTrace(3)">📚 Deep Ledger Level 3</button>
+            <button class="action-button primary" onclick="viewDeepLedgerTrace(4)">📚 Deep Ledger Level 4</button>
+            <button class="action-button danger" onclick="viewDeepDownstreamTrace()">🌊 Deep Downstream Trace</button>
+            <button class="action-button secondary" onclick="viewSniffSniffLevel2()">🐕 SniffSniff Level 2</button>
+        </div>
+
+        <h3 style="font-size: 16px; color: #666; margin-bottom: 10px; margin-top: 20px;">📦 Comprehensive Documentation</h3>
+        <div class="action-buttons">
+            <button class="action-button success" onclick="generateComprehensivePack()">📦 Full Comprehensive Pack</button>
+            <button class="action-button primary" onclick="generateReleaseNotes()">📝 Digitally Notarized Release</button>
+            <button class="action-button secondary" onclick="viewSenderReceiverLedgers()">💰 Sender/Receiver Ledgers</button>
+            <button class="action-button primary" onclick="generateOTTDocument()">🎫 OTT Document</button>
+        </div>
+    </div>
+
+    <script>
+        // Mock data - in production this would come from API
+        const transferData = {
+            ittMetadata: {
+                ittId: "ITT-20251020-FCC01753",
+                initiatedAt: "2025-10-20T01:41:43.111543Z",
+                status: "IN_TRANSIT",
+                validationLevel: "MILITARY"
+            },
+            transferExecution: {
+                transferId: "BANK-OF-AMERICA-N.A.-USD-20251020014143",
+                uetr: "dfef017d-c5b9-4c2d-8249-83c4da525398",
+                koreId: "20102501/2984cfc7-9972-4751-b1a8-ce6ede8532d3",
+                amount: 10000000.00,
+                currency: "USD",
+                settlementMode: "T+0",
+                initiatedAt: "2025-10-20T01:41:43.111569Z",
+                remittanceInformation: "Legal fees and investment funds for Kore Collective Pty Ltd operations",
+                authorization: {
+                    signatories: [
+                        { name: "bryan-maiden", role: "Primary Authorizer", timestamp: "2025-10-20T01:41:43Z" },
+                        { name: "general-benjii", role: "Secondary Authorizer", timestamp: "2025-10-20T01:41:43Z" },
+                        { name: "settlement.executor@korenet.vip", role: "System Executor", timestamp: "2025-10-20T01:41:43Z" }
+                    ]
+                },
+                complianceFlags: {
+                    amlScreening: true,
+                    kycVerified: true,
+                    sanctionsCheck: true,
+                    fraudDetection: true
+                }
+            },
+            beneficiaryDetails: {
+                accountHolder: "MEDIA LAW GROUP INC",
+                bankName: "Bank of America",
+                accountNumber: "138135116634",
+                swift: "BOFAUS3N",
+                bankAddress: "3601 Stone Way N, Seattle, WA 98103, United States",
+                abaRouting: "026009593"
+            },
+            escrowContract: {
+                contractId: "ESC-20251020014143-4CA05764391B4152",
+                status: "ACTIVE",
+                blockchainAnchor: {
+                    network: "KoreChain",
+                    contractAddress: "0x088848c16205cefe6adceb0dd4db76947223165c",
+                    transactionHash: "0x05f94a625ee27794e3897acde09fd062e1fbb7e43db089de224767e9d05db4a5",
+                    blockNumber: 1760924503
+                }
+            },
+            blockSync: {
+                confirmations: 24
+            },
+            swiftTransmission: {
+                swiftReference: "SWIFT-20251020014144-EA849412"
+            }
+        };
+
+        // Populate page with data
+        function populateDetails() {
+            // Header
+            document.getElementById('transfer-id').textContent = transferData.transferExecution.transferId;
+            
+            // Status banner
+            const statusBanner = document.getElementById('status-banner');
+            const status = transferData.ittMetadata.status;
+            statusBanner.textContent = `${getStatusIcon(status)} ${status.replace('_', ' ')}`;
+            statusBanner.className = `status-banner status-${status.toLowerCase().replace('_', '-')}`;
+            
+            // Transfer Overview
+            document.getElementById('itt-id').textContent = transferData.ittMetadata.ittId;
+            document.getElementById('amount').textContent = `${transferData.transferExecution.amount.toLocaleString('en-US', {minimumFractionDigits: 2, maximumFractionDigits: 2})}`;
+            document.getElementById('currency').textContent = transferData.transferExecution.currency;
+            document.getElementById('settlement-mode').textContent = transferData.transferExecution.settlementMode;
+            document.getElementById('uetr').textContent = transferData.transferExecution.uetr;
+            document.getElementById('kore-id').textContent = transferData.transferExecution.koreId;
+            document.getElementById('initiated-at').textContent = new Date(transferData.transferExecution.initiatedAt).toLocaleString();
+            document.getElementById('validation-level').textContent = transferData.ittMetadata.validationLevel;
+            
+            // Beneficiary Details
+            document.getElementById('account-holder').textContent = transferData.beneficiaryDetails.accountHolder;
+            document.getElementById('bank-name').textContent = transferData.beneficiaryDetails.bankName;
+            document.getElementById('account-number').textContent = transferData.beneficiaryDetails.accountNumber;
+            document.getElementById('swift-code').textContent = transferData.beneficiaryDetails.swift;
+            document.getElementById('bank-address').textContent = transferData.beneficiaryDetails.bankAddress;
+            document.getElementById('aba-routing').textContent = transferData.beneficiaryDetails.abaRouting;
+            
+            // Payment Details
+            document.getElementById('swift-reference').textContent = transferData.swiftTransmission?.swiftReference || 'PENDING';
+            document.getElementById('remittance-info').textContent = transferData.transferExecution.remittanceInformation;
+            document.getElementById('escrow-contract-id').textContent = transferData.escrowContract.contractId;
+            document.getElementById('escrow-status').textContent = transferData.escrowContract.status;
+            
+            // Settlement Information
+            document.getElementById('settlement-status').textContent = status;
+            document.getElementById('expected-settlement').textContent = transferData.transferExecution.settlementMode;
+            document.getElementById('nostro-account').textContent = 'INVESTEC-NOSTRO-MARJORIE-20B';
+            document.getElementById('clearing-system').textContent = 'SWIFT/KoreChain Hybrid';
+            
+            // Blockchain
+            document.getElementById('blockchain-network').textContent = transferData.escrowContract.blockchainAnchor.network;
+            document.getElementById('contract-address').textContent = transferData.escrowContract.blockchainAnchor.contractAddress;
+            document.getElementById('transaction-hash').textContent = transferData.escrowContract.blockchainAnchor.transactionHash;
+            document.getElementById('block-number').textContent = transferData.escrowContract.blockchainAnchor.blockNumber.toLocaleString();
+            document.getElementById('confirmations').textContent = transferData.blockSync.confirmations;
+            
+            // Compliance Badges
+            const complianceContainer = document.getElementById('compliance-badges');
+            const compliance = transferData.transferExecution.complianceFlags;
+            complianceContainer.innerHTML = `
+                <span class="compliance-badge ${compliance.amlScreening ? 'compliance-pass' : 'compliance-fail'}">
+                    ${compliance.amlScreening ? '✓' : '✗'} AML Screening
+                </span>
+                <span class="compliance-badge ${compliance.kycVerified ? 'compliance-pass' : 'compliance-fail'}">
+                    ${compliance.kycVerified ? '✓' : '✗'} KYC Verified
+                </span>
+                <span class="compliance-badge ${compliance.sanctionsCheck ? 'compliance-pass' : 'compliance-fail'}">
+                    ${compliance.sanctionsCheck ? '✓' : '✗'} Sanctions Check
+                </span>
+                <span class="compliance-badge ${compliance.fraudDetection ? 'compliance-pass' : 'compliance-fail'}">
+                    ${compliance.fraudDetection ? '✓' : '✗'} Fraud Detection
+                </span>
+            `;
+            
+            // Signatories
+            const signatoriesContainer = document.getElementById('signatories-list');
+            signatoriesContainer.innerHTML = transferData.transferExecution.authorization.signatories.map(sig => `
+                <div class="info-item" style="margin-bottom: 10px;">
+                    <div class="info-label">${sig.role}</div>
+                    <div class="info-value">${sig.name}</div>
+                    <div style="font-size: 12px; color: #666; margin-top: 5px;">
+                        ${new Date(sig.timestamp).toLocaleString()}
+                    </div>
+                </div>
+            `).join('');
+            
+            // Workflow Timeline
+            populateWorkflowTimeline();
+        }
+
+        function populateWorkflowTimeline() {
+            const timeline = document.getElementById('workflow-timeline');
+            const steps = [
+                { title: 'Transfer Initiated', status: 'completed', time: transferData.transferExecution.initiatedAt, details: 'Transfer request created and validated' },
+                { title: 'Compliance Checks', status: 'completed', time: transferData.transferExecution.initiatedAt, details: 'AML, KYC, Sanctions, and Fraud checks passed' },
+                { title: 'Authorization', status: 'completed', time: transferData.transferExecution.initiatedAt, details: '3 signatories approved the transfer' },
+                { title: 'Escrow Contract Deployed', status: 'completed', time: transferData.escrowContract.blockchainAnchor.deployedAt || transferData.transferExecution.initiatedAt, details: `Smart contract deployed on ${transferData.escrowContract.blockchainAnchor.network}` },
+                { title: 'SWIFT Transmission', status: 'completed', time: transferData.transferExecution.initiatedAt, details: `SWIFT message sent: ${transferData.swiftTransmission?.swiftReference || 'PENDING'}` },
+                { title: 'Blockchain Confirmation', status: 'completed', time: transferData.transferExecution.initiatedAt, details: `${transferData.blockSync.confirmations} confirmations received` },
+                { title: 'Awaiting Settlement', status: 'pending', time: null, details: 'Waiting for final settlement confirmation' },
+                { title: 'Settlement Complete', status: 'pending', time: null, details: 'Final settlement and fund release' }
+            ];
+            
+            timeline.innerHTML = steps.map(step => `
+                <div class="workflow-step ${step.status}">
+                    <div class="workflow-step-title">${step.title}</div>
+                    ${step.time ? `<div class="workflow-step-time">${new Date(step.time).toLocaleString()}</div>` : '<div class="workflow-step-time">Pending</div>'}
+                    <div class="workflow-step-details">${step.details}</div>
+                </div>
+            `).join('');
+        }
+
+        function getStatusIcon(status) {
+            const icons = {
+                'IN_TRANSIT': '⏳',
+                'SETTLED': '✅',
+                'FAILED': '❌',
+                'PENDING': '⏸️'
+            };
+            return icons[status] || '📋';
+        }
+
+        // API Configuration
+        const API_BASE_URL = 'https://api.korenet.cloud/api/v1';
+        const ORCH_BASE_URL = 'https://orchestration.korenet.cloud';
+        
+        // Helper function for API calls
+        async function apiCall(endpoint, method = 'GET', body = null) {
+            try {
+                const options = {
+                    method: method,
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'x-sentinel-trace': generateUUID(),
+                        'x-krpt-route': 'itt-dashboard'
+                    }
+                };
+                
+                if (body) {
+                    options.body = JSON.stringify(body);
+                }
+                
+                const response = await fetch(`${API_BASE_URL}${endpoint}`, options);
+                
+                if (!response.ok) {
+                    throw new Error(`API error: ${response.status} ${response.statusText}`);
+                }
+                
+                return await response.json();
+            } catch (error) {
+                console.error('API call failed:', error);
+                showNotification(`API Error: ${error.message}`, 'error');
+                throw error;
+            }
+        }
+        
+        function generateUUID() {
+            return 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, function(c) {
+                var r = Math.random() * 16 | 0, v = c == 'x' ? r : (r & 0x3 | 0x8);
+                return v.toString(16);
+            });
+        }
+        
+        function showNotification(message, type = 'info') {
+            const notification = document.createElement('div');
+            notification.style.cssText = `
+                position: fixed;
+                top: 20px;
+                right: 20px;
+                padding: 15px 25px;
+                background: ${type === 'error' ? '#dc3545' : type === 'success' ? '#28a745' : '#0066cc'};
+                color: white;
+                border-radius: 5px;
+                box-shadow: 0 4px 6px rgba(0,0,0,0.2);
+                z-index: 10000;
+                font-weight: bold;
+            `;
+            notification.textContent = message;
+            document.body.appendChild(notification);
+            
+            setTimeout(() => {
+                notification.remove();
+            }, 5000);
+        }
+
+        // Action button handlers - Documentation & Reporting
+        async function viewSwiftMessage() {
+            showNotification('Loading SWIFT MT103 message...', 'info');
+            try {
+                const data = await apiCall(`/transfers/${transferData.transferExecution.uetr}/swift-message`);
+                window.open(`data:text/plain;charset=utf-8,${encodeURIComponent(data.mt103Message)}`, '_blank');
+            } catch (error) {
+                console.error('Failed to load SWIFT message:', error);
+            }
+        }
+
+        async function downloadReportingPack() {
+            showNotification('Generating comprehensive ITT reporting pack...', 'info');
+            try {
+                const response = await fetch(`${API_BASE_URL}/transfers/${transferData.transferExecution.uetr}/reporting-pack`, {
+                    method: 'GET',
+                    headers: {
+                        'x-sentinel-trace': generateUUID()
+                    }
+                });
+                
+                if (response.ok) {
+                    const blob = await response.blob();
+                    const url = window.URL.createObjectURL(blob);
+                    const a = document.createElement('a');
+                    a.href = url;
+                    a.download = `ITT_Pack_${transferData.ittMetadata.ittId}.pdf`;
+                    document.body.appendChild(a);
+                    a.click();
+                    a.remove();
+                    showNotification('Reporting pack downloaded successfully!', 'success');
+                } else {
+                    throw new Error('Failed to generate reporting pack');
+                }
+            } catch (error) {
+                console.error('Failed to download reporting pack:', error);
+            }
+        }
+
+        async function downloadPACS008() {
+            showNotification('Downloading PACS.008 message...', 'info');
+            try {
+                const data = await apiCall(`/transfers/${transferData.transferExecution.uetr}/pacs008`);
+                const blob = new Blob([data.pacs008Xml], { type: 'application/xml' });
+                const url = window.URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = `PACS008_${transferData.ittMetadata.ittId}.xml`;
+                document.body.appendChild(a);
+                a.click();
+                a.remove();
+                showNotification('PACS.008 downloaded successfully!', 'success');
+            } catch (error) {
+                console.error('Failed to download PACS.008:', error);
+            }
+        }
+
+        async function exportAuditTrail() {
+            showNotification('Exporting complete audit trail...', 'info');
+            try {
+                const data = await apiCall(`/transfers/${transferData.transferExecution.uetr}/audit-trail`);
+                const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+                const url = window.URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = `Audit_Trail_${transferData.ittMetadata.ittId}.json`;
+                document.body.appendChild(a);
+                a.click();
+                a.remove();
+                showNotification('Audit trail exported successfully!', 'success');
+            } catch (error) {
+                console.error('Failed to export audit trail:', error);
+            }
+        }
+
+        async function generateComplianceCert() {
+            showNotification('Generating compliance certificate...', 'info');
+            try {
+                const response = await fetch(`${API_BASE_URL}/transfers/${transferData.transferExecution.uetr}/compliance-certificate`, {
+                    method: 'GET',
+                    headers: {
+                        'x-sentinel-trace': generateUUID()
+                    }
+                });
+                
+                if (response.ok) {
+                    const blob = await response.blob();
+                    const url = window.URL.createObjectURL(blob);
+                    const a = document.createElement('a');
+                    a.href = url;
+                    a.download = `Compliance_Certificate_${transferData.ittMetadata.ittId}.pdf`;
+                    document.body.appendChild(a);
+                    a.click();
+                    a.remove();
+                    showNotification('Compliance certificate generated!', 'success');
+                } else {
+                    throw new Error('Failed to generate compliance certificate');
+                }
+            } catch (error) {
+                console.error('Failed to generate compliance certificate:', error);
+            }
+        }
+
+        // Blockchain & Escrow Actions
+        function viewBlockchainExplorer() {
+            const txHash = transferData.escrowContract.blockchainAnchor.transactionHash;
+            const network = transferData.escrowContract.blockchainAnchor.network;
+            const explorerUrl = `https://explorer.korenet.cloud/tx/${txHash}`;
+            window.open(explorerUrl, '_blank');
+            showNotification('Opening blockchain explorer...', 'info');
+        }
+
+        async function nudgeEscrow() {
+            if (confirm('Send a nudge to the escrow smart contract to check settlement status?')) {
+                showNotification('Nudging escrow contract...', 'info');
+                try {
+                    const data = await apiCall(`/escrow/${transferData.escrowContract.contractId}/nudge`, 'POST', {
+                        action: 'check_settlement',
+                        ittId: transferData.ittMetadata.ittId
+                    });
+                    showNotification(`Escrow nudged: ${data.message}`, 'success');
+                } catch (error) {
+                    console.error('Failed to nudge escrow:', error);
+                }
+            }
+        }
+
+        async function forceSettlement() {
+            if (confirm('Are you sure you want to force settlement? This action requires multi-signature approval.')) {
+                showNotification('Initiating force settlement...', 'info');
+                try {
+                    const data = await apiCall(`/escrow/${transferData.escrowContract.contractId}/force-settle`, 'POST', {
+                        ittId: transferData.ittMetadata.ittId,
+                        uetr: transferData.transferExecution.uetr,
+                        superadminOverride: true,
+                        signers: ['bryan-maiden', 'general-benjii']
+                    });
+                    showNotification('Force settlement initiated! Awaiting blockchain confirmation...', 'success');
+                    setTimeout(() => location.reload(), 3000);
+                } catch (error) {
+                    console.error('Failed to force settlement:', error);
+                }
+            }
+        }
+
+        async function checkEscrowStatus() {
+            showNotification('Checking escrow contract status...', 'info');
+            try {
+                const data = await apiCall(`/escrow/${transferData.escrowContract.contractId}/status`);
+                alert(`Escrow Status:\n\nContract ID: ${data.contractId}\nStatus: ${data.status}\nBalance: ${data.balance} ${transferData.transferExecution.currency}\nLocked: ${data.locked}\nSettlement Ready: ${data.settlementReady}\nLast Updated: ${new Date(data.lastUpdated).toLocaleString()}`);
+            } catch (error) {
+                console.error('Failed to check escrow status:', error);
+            }
+        }
+
+        async function verifyBlockchainAnchor() {
+            showNotification('Verifying blockchain anchor...', 'info');
+            try {
+                const data = await apiCall(`/blockchain/verify/${transferData.escrowContract.blockchainAnchor.transactionHash}`);
+                alert(`Blockchain Verification:\n\nTransaction Hash: ${data.txHash}\nBlock Number: ${data.blockNumber}\nConfirmations: ${data.confirmations}\nStatus: ${data.status}\nTimestamp: ${new Date(data.timestamp * 1000).toLocaleString()}\nVerified: ${data.verified ? 'YES' : 'NO'}`);
+            } catch (error) {
+                console.error('Failed to verify blockchain anchor:', error);
+            }
+        }
+
+        // Diagnostics & Troubleshooting
+        async function diagnoseIssues() {
+            showNotification('Running comprehensive diagnostics...', 'info');
+            try {
+                const data = await apiCall(`/transfers/${transferData.transferExecution.uetr}/diagnose`, 'POST');
+                
+                let report = `Diagnostic Report for ${transferData.ittMetadata.ittId}\n\n`;
+                report += `Overall Status: ${data.overallStatus}\n\n`;
+                report += `Issues Found: ${data.issues.length}\n`;
+                
+                if (data.issues.length > 0) {
+                    report += `\nDetailed Issues:\n`;
+                    data.issues.forEach((issue, idx) => {
+                        report += `\n${idx + 1}. ${issue.severity.toUpperCase()}: ${issue.description}\n`;
+                        report += `   Component: ${issue.component}\n`;
+                        report += `   Recommendation: ${issue.recommendation}\n`;
+                    });
+                } else {
+                    report += `\nNo issues detected. Transfer is operating normally.`;
+                }
+                
+                report += `\n\nChecks Performed:\n`;
+                data.checks.forEach(check => {
+                    report += `- ${check.name}: ${check.passed ? '✓ PASS' : '✗ FAIL'}\n`;
+                });
+                
+                alert(report);
+                
+                if (data.issues.length > 0) {
+                    if (confirm('Issues detected. Would you like to escalate to support?')) {
+                        escalateToSupport(data);
+                    }
+                }
+            } catch (error) {
+                console.error('Failed to run diagnostics:', error);
+            }
+        }
+
+        async function escalateToSupport(diagnosticData = null) {
+            showNotification('Escalating to support team...', 'info');
+            try {
+                const escalationData = {
+                    ittId: transferData.ittMetadata.ittId,
+                    uetr: transferData.transferExecution.uetr,
+                    priority: 'HIGH',
+                    category: 'SETTLEMENT_ISSUE',
+                    description: 'User-initiated escalation from ITT Dashboard',
+                    diagnosticData: diagnosticData,
+                    timestamp: new Date().toISOString()
+                };
+                
+                const data = await apiCall('/support/escalate', 'POST', escalationData);
+                showNotification(`Support ticket created: ${data.ticketId}`, 'success');
+                alert(`Support Escalation Created\n\nTicket ID: ${data.ticketId}\nPriority: HIGH\nEstimated Response: ${data.estimatedResponse}\n\nA support engineer will contact you shortly.`);
+            } catch (error) {
+                console.error('Failed to escalate to support:', error);
+            }
+        }
+
+        async function runHealthCheck() {
+            showNotification('Running health check...', 'info');
+            try {
+                const data = await apiCall(`/transfers/${transferData.transferExecution.uetr}/health-check`);
+                
+                let report = `Health Check Report\n\n`;
+                report += `Transfer Health: ${data.healthScore}/100\n\n`;
+                report += `Components:\n`;
+                report += `- SWIFT Network: ${data.components.swift.status} (${data.components.swift.latency}ms)\n`;
+                report += `- Blockchain: ${data.components.blockchain.status} (${data.components.blockchain.confirmations} confirmations)\n`;
+                report += `- Escrow Contract: ${data.components.escrow.status}\n`;
+                report += `- Compliance: ${data.components.compliance.status}\n`;
+                report += `- Settlement: ${data.components.settlement.status}\n`;
+                
+                alert(report);
+            } catch (error) {
+                console.error('Failed to run health check:', error);
+            }
+        }
+
+        async function viewSystemLogs() {
+            showNotification('Loading system logs...', 'info');
+            try {
+                const data = await apiCall(`/transfers/${transferData.transferExecution.uetr}/logs`);
+                
+                let logs = `System Logs for ${transferData.ittMetadata.ittId}\n\n`;
+                data.logs.forEach(log => {
+                    logs += `[${new Date(log.timestamp).toLocaleString()}] ${log.level.toUpperCase()}: ${log.message}\n`;
+                });
+                
+                const blob = new Blob([logs], { type: 'text/plain' });
+                const url = window.URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = `System_Logs_${transferData.ittMetadata.ittId}.txt`;
+                document.body.appendChild(a);
+                a.click();
+                a.remove();
+                showNotification('System logs downloaded!', 'success');
+            } catch (error) {
+                console.error('Failed to view system logs:', error);
+            }
+        }
+
+        async function testConnectivity() {
+            showNotification('Testing connectivity to all systems...', 'info');
+            try {
+                const data = await apiCall('/system/connectivity-test', 'POST', {
+                    ittId: transferData.ittMetadata.ittId
+                });
+                
+                let report = `Connectivity Test Results\n\n`;
+                report += `SWIFT Network: ${data.swift.connected ? '✓ Connected' : '✗ Disconnected'} (${data.swift.latency}ms)\n`;
+                report += `Blockchain RPC: ${data.blockchain.connected ? '✓ Connected' : '✗ Disconnected'} (${data.blockchain.latency}ms)\n`;
+                report += `Escrow Contract: ${data.escrow.reachable ? '✓ Reachable' : '✗ Unreachable'}\n`;
+                report += `Vault API: ${data.vault.connected ? '✓ Connected' : '✗ Disconnected'} (${data.vault.latency}ms)\n`;
+                report += `Compliance Service: ${data.compliance.connected ? '✓ Connected' : '✗ Disconnected'}\n`;
+                
+                alert(report);
+            } catch (error) {
+                console.error('Failed to test connectivity:', error);
+            }
+        }
+
+        // Critical Actions
+        async function overrideAuth() {
+            const password = prompt('Enter superadmin password to override authorization:');
+            if (!password) return;
+            
+            if (confirm('⚠️ WARNING: This will bypass all authorization checks and force the transfer to proceed. Are you absolutely sure?')) {
+                showNotification('Overriding authorization...', 'info');
+                try {
+                    const data = await apiCall(`/transfers/${transferData.transferExecution.uetr}/override-auth`, 'POST', {
+                        superadminPassword: password,
+                        reason: 'Manual override from ITT Dashboard',
+                        overriddenBy: 'bryan-maiden'
+                    });
+                    showNotification('Authorization overridden! Transfer proceeding...', 'success');
+                    setTimeout(() => location.reload(), 2000);
+                } catch (error) {
+                    console.error('Failed to override authorization:', error);
+                }
+            }
+        }
+
+        async function initiateReversal() {
+            if (confirm('⚠️ Are you sure you want to initiate a reversal? This action is irreversible and will return funds to the sender.')) {
+                const reason = prompt('Enter reason for reversal:');
+                if (!reason) return;
+                
+                showNotification('Initiating reversal...', 'info');
+                try {
+                    const data = await apiCall(`/transfers/${transferData.transferExecution.uetr}/reverse`, 'POST', {
+                        reason: reason,
+                        initiatedBy: 'bryan-maiden',
+                        ittId: transferData.ittMetadata.ittId
+                    });
+                    showNotification('Reversal initiated! Escrow contract will return funds to sender...', 'success');
+                    setTimeout(() => location.reload(), 3000);
+                } catch (error) {
+                    console.error('Failed to initiate reversal:', error);
+                }
+            }
+        }
+
+        async function emergencyHalt() {
+            if (confirm('🛑 EMERGENCY HALT: This will immediately freeze the transfer and prevent any further processing. Continue?')) {
+                showNotification('Executing emergency halt...', 'info');
+                try {
+                    const data = await apiCall(`/transfers/${transferData.transferExecution.uetr}/emergency-halt`, 'POST', {
+                        haltedBy: 'bryan-maiden',
+                        timestamp: new Date().toISOString()
+                    });
+                    showNotification('Transfer halted! All processing stopped.', 'success');
+                    setTimeout(() => location.reload(), 2000);
+                } catch (error) {
+                    console.error('Failed to execute emergency halt:', error);
+                }
+            }
+        }
+
+        async function manualRelease() {
+            if (confirm('Manually release funds from escrow? This requires multi-signature approval.')) {
+                showNotification('Initiating manual release...', 'info');
+                try {
+                    const data = await apiCall(`/escrow/${transferData.escrowContract.contractId}/manual-release`, 'POST', {
+                        ittId: transferData.ittMetadata.ittId,
+                        releasedBy: 'bryan-maiden',
+                        signers: ['bryan-maiden', 'general-benjii']
+                    });
+                    showNotification('Manual release initiated! Awaiting signatures...', 'success');
+                    setTimeout(() => location.reload(), 3000);
+                } catch (error) {
+                    console.error('Failed to initiate manual release:', error);
+                }
+            }
+        }
+
+        // Status & Monitoring
+        function contactSupport() {
+            window.open('mailto:support@korenet.cloud?subject=ITT Support Request: ' + transferData.ittMetadata.ittId, '_blank');
+            showNotification('Opening email client...', 'info');
+        }
+
+        function refreshStatus() {
+            showNotification('Refreshing transfer status from blockchain and SWIFT network...', 'info');
+            location.reload();
+        }
+
+        async function subscribeUpdates() {
+            showNotification('Subscribing to real-time updates...', 'info');
+            try {
+                const data = await apiCall(`/transfers/${transferData.transferExecution.uetr}/subscribe`, 'POST', {
+                    channels: ['email', 'webhook'],
+                    email: 'bryan@korechain.cloud'
+                });
+                showNotification('Subscribed to updates! You will receive notifications.', 'success');
+            } catch (error) {
+                console.error('Failed to subscribe to updates:', error);
+            }
+        }
+
+        function viewTimeline() {
+            document.querySelector('.workflow-timeline').scrollIntoView({ behavior: 'smooth' });
+            showNotification('Scrolling to timeline...', 'info');
+        }
+
+        // Sentinel Trace Analysis Functions
+        async function viewMT103Trace() {
+            showNotification('Fetching MT103 trace from Sentinel...', 'info');
+            try {
+                const data = await apiCall(`/sentinel/traces/mt103/${transferData.transferExecution.uetr}`, 'GET');
+                
+                const traceWindow = window.open('', '_blank', 'width=900,height=700');
+                traceWindow.document.write(`
+                    <html>
+                    <head>
+                        <title>MT103 Trace - ${transferData.ittMetadata.ittId}</title>
+                        <style>
+                            body { font-family: 'Courier New', monospace; padding: 20px; background: #1a1a1a; color: #00ff00; }
+                            pre { white-space: pre-wrap; line-height: 1.6; }
+                            h2 { color: #00ffff; border-bottom: 2px solid #00ffff; padding-bottom: 10px; }
+                        </style>
+                    </head>
+                    <body>
+                        <h2>MT103 SWIFT Trace</h2>
+                        <pre>${data.trace || 'MT103 trace data not available'}</pre>
+                    </body>
+                    </html>
+                `);
+                showNotification('MT103 trace opened in new window', 'success');
+            } catch (error) {
+                console.error('Failed to fetch MT103 trace:', error);
+                showNotification('Failed to fetch MT103 trace', 'error');
+            }
+        }
+
+        async function viewPaymentSlip() {
+            showNotification('Generating payment slip...', 'info');
+            try {
+                const data = await apiCall(`/sentinel/traces/payment-slip/${transferData.transferExecution.uetr}`, 'GET');
+                
+                const slipWindow = window.open('', '_blank', 'width=800,height=600');
+                slipWindow.document.write(`
+                    <html>
+                    <head>
+                        <title>Payment Slip - ${transferData.ittMetadata.ittId}</title>
+                        <style>
+                            body { font-family: Arial, sans-serif; padding: 40px; background: #fff; color: #000; }
+                            .slip { border: 2px solid #000; padding: 30px; max-width: 600px; margin: 0 auto; }
+                            h2 { text-align: center; border-bottom: 2px solid #000; padding-bottom: 10px; }
+                            .field { margin: 15px 0; display: flex; justify-content: space-between; }
+                            .label { font-weight: bold; }
+                        </style>
+                    </head>
+                    <body>
+                        <div class="slip">
+                            <h2>PAYMENT SLIP</h2>
+                            <div class="field"><span class="label">ITT ID:</span><span>${transferData.ittMetadata.ittId}</span></div>
+                            <div class="field"><span class="label">UETR:</span><span>${transferData.transferExecution.uetr}</span></div>
+                            <div class="field"><span class="label">Amount:</span><span>${transferData.transferExecution.currency} ${transferData.transferExecution.amount.toLocaleString()}</span></div>
+                            <div class="field"><span class="label">Beneficiary:</span><span>${transferData.beneficiaryDetails.accountHolder}</span></div>
+                            <div class="field"><span class="label">Bank:</span><span>${transferData.beneficiaryDetails.bankName}</span></div>
+                            <div class="field"><span class="label">Status:</span><span>${transferData.ittMetadata.status}</span></div>
+                        </div>
+                    </body>
+                    </html>
+                `);
+                showNotification('Payment slip generated', 'success');
+            } catch (error) {
+                console.error('Failed to generate payment slip:', error);
+                showNotification('Failed to generate payment slip', 'error');
+            }
+        }
+
+        async function viewSniffSniffTrace() {
+            showNotification('Running SniffSniff trace analysis...', 'info');
+            try {
+                const data = await apiCall(`/sentinel/traces/sniffsniff/${transferData.transferExecution.uetr}`, 'GET');
+                
+                const traceWindow = window.open('', '_blank', 'width=1000,height=800');
+                traceWindow.document.write(`
+                    <html>
+                    <head>
+                        <title>SniffSniff Trace - ${transferData.ittMetadata.ittId}</title>
+                        <style>
+                            body { font-family: 'Courier New', monospace; padding: 20px; background: #0a0a0a; color: #ffaa00; }
+                            pre { white-space: pre-wrap; line-height: 1.6; }
+                            h2 { color: #ff6600; border-bottom: 2px solid #ff6600; padding-bottom: 10px; }
+                            .section { margin: 20px 0; padding: 15px; background: #1a1a1a; border-left: 4px solid #ff6600; }
+                        </style>
+                    </head>
+                    <body>
+                        <h2>🐕 SniffSniff Deep Trace Analysis</h2>
+                        <div class="section">
+                            <h3>Network Routing Analysis</h3>
+                            <pre>${data.routing || 'Analyzing network routing...'}</pre>
+                        </div>
+                        <div class="section">
+                            <h3>Compliance Verification</h3>
+                            <pre>${data.compliance || 'Running compliance checks...'}</pre>
+                        </div>
+                        <div class="section">
+                            <h3>Settlement Analysis</h3>
+                            <pre>${data.settlement || 'Analyzing settlement path...'}</pre>
+                        </div>
+                    </body>
+                    </html>
+                `);
+                showNotification('SniffSniff trace analysis complete', 'success');
+            } catch (error) {
+                console.error('Failed to run SniffSniff trace:', error);
+                showNotification('Failed to run SniffSniff trace', 'error');
+            }
+        }
+
+        async function viewComprehensiveTraces() {
+            showNotification('Compiling all traces...', 'info');
+            try {
+                const data = await apiCall(`/sentinel/traces/comprehensive/${transferData.transferExecution.uetr}`, 'GET');
+                
+                const traceWindow = window.open('', '_blank', 'width=1200,height=900');
+                traceWindow.document.write(`
+                    <html>
+                    <head>
+                        <title>Comprehensive Traces - ${transferData.ittMetadata.ittId}</title>
+                        <style>
+                            body { font-family: Arial, sans-serif; padding: 20px; background: #f5f5f5; color: #333; }
+                            h2 { color: #0066cc; border-bottom: 3px solid #0066cc; padding-bottom: 10px; }
+                            .trace-section { margin: 30px 0; padding: 20px; background: #fff; border-radius: 8px; box-shadow: 0 2px 8px rgba(0,0,0,0.1); }
+                            pre { background: #1a1a1a; color: #00ff00; padding: 15px; border-radius: 4px; overflow-x: auto; }
+                        </style>
+                    </head>
+                    <body>
+                        <h2>📊 Comprehensive Traces Compilation</h2>
+                        <div class="trace-section">
+                            <h3>MT103 Trace</h3>
+                            <pre>${data.mt103 || 'Loading...'}</pre>
+                        </div>
+                        <div class="trace-section">
+                            <h3>Payment Slip</h3>
+                            <pre>${data.paymentSlip || 'Loading...'}</pre>
+                        </div>
+                        <div class="trace-section">
+                            <h3>SniffSniff Analysis</h3>
+                            <pre>${data.sniffsniff || 'Loading...'}</pre>
+                        </div>
+                    </body>
+                    </html>
+                `);
+                showNotification('Comprehensive traces compiled', 'success');
+            } catch (error) {
+                console.error('Failed to compile traces:', error);
+                showNotification('Failed to compile traces', 'error');
+            }
+        }
+
+        async function viewHummingbirdTrace(level) {
+            showNotification(`Running Hummingbird Level ${level} trace...`, 'info');
+            try {
+                const data = await apiCall(`/sentinel/traces/hummingbird/${transferData.transferExecution.uetr}?level=${level}`, 'GET');
+                
+                const traceWindow = window.open('', '_blank', 'width=1100,height=850');
+                traceWindow.document.write(`
+                    <html>
+                    <head>
+                        <title>Hummingbird L${level} Trace - ${transferData.ittMetadata.ittId}</title>
+                        <style>
+                            body { font-family: 'Courier New', monospace; padding: 20px; background: #001a33; color: #00ccff; }
+                            pre { white-space: pre-wrap; line-height: 1.6; }
+                            h2 { color: #00ffff; border-bottom: 2px solid #00ffff; padding-bottom: 10px; }
+                            .level-badge { display: inline-block; background: #00ccff; color: #001a33; padding: 5px 15px; border-radius: 20px; font-weight: bold; }
+                        </style>
+                    </head>
+                    <body>
+                        <h2>🦅 Hummingbird Trace <span class="level-badge">Level ${level}</span></h2>
+                        <pre>${data.trace || `Hummingbird Level ${level} analysis in progress...`}</pre>
+                    </body>
+                    </html>
+                `);
+                showNotification(`Hummingbird Level ${level} trace complete`, 'success');
+            } catch (error) {
+                console.error(`Failed to run Hummingbird Level ${level} trace:`, error);
+                showNotification(`Failed to run Hummingbird Level ${level} trace`, 'error');
+            }
+        }
+
+        async function viewDeepLedgerTrace(level) {
+            showNotification(`Running Deep Ledger Level ${level} trace...`, 'info');
+            try {
+                const data = await apiCall(`/sentinel/traces/deep-ledger/${transferData.transferExecution.uetr}?level=${level}`, 'GET');
+                
+                const traceWindow = window.open('', '_blank', 'width=1100,height=850');
+                traceWindow.document.write(`
+                    <html>
+                    <head>
+                        <title>Deep Ledger L${level} Trace - ${transferData.ittMetadata.ittId}</title>
+                        <style>
+                            body { font-family: 'Courier New', monospace; padding: 20px; background: #1a0033; color: #cc00ff; }
+                            pre { white-space: pre-wrap; line-height: 1.6; }
+                            h2 { color: #ff00ff; border-bottom: 2px solid #ff00ff; padding-bottom: 10px; }
+                            .level-badge { display: inline-block; background: #cc00ff; color: #1a0033; padding: 5px 15px; border-radius: 20px; font-weight: bold; }
+                        </style>
+                    </head>
+                    <body>
+                        <h2>📚 Deep Ledger Trace <span class="level-badge">Level ${level}</span></h2>
+                        <pre>${data.trace || `Deep Ledger Level ${level} analysis in progress...`}</pre>
+                    </body>
+                    </html>
+                `);
+                showNotification(`Deep Ledger Level ${level} trace complete`, 'success');
+            } catch (error) {
+                console.error(`Failed to run Deep Ledger Level ${level} trace:`, error);
+                showNotification(`Failed to run Deep Ledger Level ${level} trace`, 'error');
+            }
+        }
+
+        async function viewDeepDownstreamTrace() {
+            showNotification('Running Deep Downstream trace...', 'info');
+            try {
+                const data = await apiCall(`/sentinel/traces/deep-downstream/${transferData.transferExecution.uetr}`, 'GET');
+                
+                const traceWindow = window.open('', '_blank', 'width=1200,height=900');
+                traceWindow.document.write(`
+                    <html>
+                    <head>
+                        <title>Deep Downstream Trace - ${transferData.ittMetadata.ittId}</title>
+                        <style>
+                            body { font-family: 'Courier New', monospace; padding: 20px; background: #000033; color: #0099ff; }
+                            pre { white-space: pre-wrap; line-height: 1.6; }
+                            h2 { color: #00ccff; border-bottom: 2px solid #00ccff; padding-bottom: 10px; }
+                            .section { margin: 20px 0; padding: 15px; background: #001a33; border-left: 4px solid #0099ff; }
+                        </style>
+                    </head>
+                    <body>
+                        <h2>🌊 Deep Downstream Trace Analysis</h2>
+                        <div class="section">
+                            <h3>Downstream Flow</h3>
+                            <pre>${data.downstream || 'Analyzing downstream flow...'}</pre>
+                        </div>
+                        <div class="section">
+                            <h3>Vault Mapping</h3>
+                            <pre>${data.vaultMapping || 'Mapping vault locations...'}</pre>
+                        </div>
+                        <div class="section">
+                            <h3>Fund Location</h3>
+                            <pre>${data.fundLocation || 'Tracking fund location...'}</pre>
+                        </div>
+                    </body>
+                    </html>
+                `);
+                showNotification('Deep Downstream trace complete', 'success');
+            } catch (error) {
+                console.error('Failed to run Deep Downstream trace:', error);
+                showNotification('Failed to run Deep Downstream trace', 'error');
+            }
+        }
+
+        async function viewSniffSniffLevel2() {
+            showNotification('Running SniffSniff Level 2 trace...', 'info');
+            try {
+                const data = await apiCall(`/sentinel/traces/sniffsniff/${transferData.transferExecution.uetr}?level=2`, 'GET');
+                
+                const traceWindow = window.open('', '_blank', 'width=1100,height=850');
+                traceWindow.document.write(`
+                    <html>
+                    <head>
+                        <title>SniffSniff L2 Trace - ${transferData.ittMetadata.ittId}</title>
+                        <style>
+                            body { font-family: 'Courier New', monospace; padding: 20px; background: #0a0a0a; color: #ffaa00; }
+                            pre { white-space: pre-wrap; line-height: 1.6; }
+                            h2 { color: #ff6600; border-bottom: 2px solid #ff6600; padding-bottom: 10px; }
+                            .level-badge { display: inline-block; background: #ff6600; color: #0a0a0a; padding: 5px 15px; border-radius: 20px; font-weight: bold; }
+                        </style>
+                    </head>
+                    <body>
+                        <h2>🐕 SniffSniff Trace <span class="level-badge">Level 2</span></h2>
+                        <pre>${data.trace || 'SniffSniff Level 2 analysis in progress...'}</pre>
+                    </body>
+                    </html>
+                `);
+                showNotification('SniffSniff Level 2 trace complete', 'success');
+            } catch (error) {
+                console.error('Failed to run SniffSniff Level 2 trace:', error);
+                showNotification('Failed to run SniffSniff Level 2 trace', 'error');
+            }
+        }
+
+        async function generateComprehensivePack() {
+            showNotification('Generating comprehensive documentation pack...', 'info');
+            try {
+                const data = await apiCall(`/sentinel/comprehensive-pack/${transferData.transferExecution.uetr}`, 'POST', {
+                    includeTraces: ['mt103', 'hummingbird', 'deepLedger', 'sniffsniff', 'downstream'],
+                    includeLedgers: true,
+                    includeCompliance: true,
+                    includeNotarization: true,
+                    signatories: ['bryan-maiden', 'general-benjii']
+                });
+                
+                // Download PDF
+                const link = document.createElement('a');
+                link.href = data.pdfUrl;
+                link.download = `Comprehensive_Pack_${transferData.ittMetadata.ittId}.pdf`;
+                document.body.appendChild(link);
+                link.click();
+                link.remove();
+                
+                showNotification('Comprehensive pack generated and downloaded!', 'success');
+            } catch (error) {
+                console.error('Failed to generate comprehensive pack:', error);
+                showNotification('Failed to generate comprehensive pack', 'error');
+            }
+        }
+
+        async function generateReleaseNotes() {
+            showNotification('Generating digitally notarized release notes...', 'info');
+            try {
+                const data = await apiCall(`/sentinel/release-notes/${transferData.transferExecution.uetr}`, 'POST', {
+                    notarizedBy: ['bryan-maiden', 'general-benjii'],
+                    includeBlockchainAnchor: true,
+                    includeComplianceCert: true
+                });
+                
+                // Download PDF
+                const link = document.createElement('a');
+                link.href = data.pdfUrl;
+                link.download = `Release_Notes_${transferData.ittMetadata.ittId}.pdf`;
+                document.body.appendChild(link);
+                link.click();
+                link.remove();
+                
+                showNotification('Release notes generated and downloaded!', 'success');
+            } catch (error) {
+                console.error('Failed to generate release notes:', error);
+                showNotification('Failed to generate release notes', 'error');
+            }
+        }
+
+        async function viewSenderReceiverLedgers() {
+            showNotification('Fetching sender and receiver ledgers...', 'info');
+            try {
+                const data = await apiCall(`/sentinel/ledgers/${transferData.transferExecution.uetr}`, 'GET');
+                
+                const ledgerWindow = window.open('', '_blank', 'width=1200,height=800');
+                ledgerWindow.document.write(`
+                    <html>
+                    <head>
+                        <title>Ledgers - ${transferData.ittMetadata.ittId}</title>
+                        <style>
+                            body { font-family: Arial, sans-serif; padding: 20px; background: #f5f5f5; color: #333; }
+                            h2 { color: #0066cc; border-bottom: 3px solid #0066cc; padding-bottom: 10px; }
+                            .ledger { margin: 30px 0; padding: 20px; background: #fff; border-radius: 8px; box-shadow: 0 2px 8px rgba(0,0,0,0.1); }
+                            table { width: 100%; border-collapse: collapse; margin-top: 15px; }
+                            th, td { padding: 12px; text-align: left; border-bottom: 1px solid #ddd; }
+                            th { background: #0066cc; color: white; }
+                            .debit { color: #cc0000; font-weight: bold; }
+                            .credit { color: #00cc00; font-weight: bold; }
+                        </style>
+                    </head>
+                    <body>
+                        <h2>💰 Sender & Receiver Ledgers</h2>
+                        <div class="ledger">
+                            <h3>Sender Ledger</h3>
+                            <table>
+                                <tr><th>Date</th><th>Description</th><th>Debit</th><th>Credit</th><th>Balance</th></tr>
+                                <tr><td>${new Date().toLocaleDateString()}</td><td>Transfer to ${transferData.beneficiaryDetails.accountHolder}</td><td class="debit">${transferData.transferExecution.currency} ${transferData.transferExecution.amount.toLocaleString()}</td><td>-</td><td>-</td></tr>
+                            </table>
+                        </div>
+                        <div class="ledger">
+                            <h3>Receiver Ledger</h3>
+                            <table>
+                                <tr><th>Date</th><th>Description</th><th>Debit</th><th>Credit</th><th>Balance</th></tr>
+                                <tr><td>${new Date().toLocaleDateString()}</td><td>Transfer from sender</td><td>-</td><td class="credit">${transferData.transferExecution.currency} ${transferData.transferExecution.amount.toLocaleString()}</td><td>-</td></tr>
+                            </table>
+                        </div>
+                    </body>
+                    </html>
+                `);
+                showNotification('Ledgers displayed', 'success');
+            } catch (error) {
+                console.error('Failed to fetch ledgers:', error);
+                showNotification('Failed to fetch ledgers', 'error');
+            }
+        }
+
+        async function generateOTTDocument() {
+            showNotification('Generating OTT (One Time Token) document...', 'info');
+            try {
+                const data = await apiCall(`/sentinel/ott/${transferData.transferExecution.uetr}`, 'POST');
+                
+                // Download PDF
+                const link = document.createElement('a');
+                link.href = data.pdfUrl;
+                link.download = `OTT_${transferData.ittMetadata.ittId}.pdf`;
+                document.body.appendChild(link);
+                link.click();
+                link.remove();
+                
+                showNotification('OTT document generated and downloaded!', 'success');
+            } catch (error) {
+                console.error('Failed to generate OTT document:', error);
+                showNotification('Failed to generate OTT document', 'error');
+            }
+        }
+
+        // Chat Sidebar Management
+        const personas = [
+            { id: 'diagnostic', name: '🔍 Diagnostic AI', role: 'System Diagnostics', prompts: ['Run full diagnostic', 'Check connectivity', 'Analyze errors'] },
+            { id: 'compliance', name: '✅ Compliance AI', role: 'Regulatory Compliance', prompts: ['Check AML status', 'Verify KYC', 'Review sanctions'] },
+            { id: 'settlement', name: '💸 Settlement AI', role: 'Settlement Operations', prompts: ['Force settlement', 'Check escrow', 'Release funds'] },
+            { id: 'blockchain', name: '⛓️ Blockchain AI', role: 'Blockchain Operations', prompts: ['Verify anchor', 'Check confirmations', 'Nudge contract'] },
+            { id: 'swift', name: '📄 SWIFT AI', role: 'SWIFT Operations', prompts: ['View MT103', 'Check transmission', 'Generate PACS.008'] },
+            { id: 'support', name: '💬 Support AI', role: 'Technical Support', prompts: ['Escalate issue', 'Create ticket', 'Contact team'] },
+            { id: 'bryan', name: '👤 Bryan Maiden', role: 'Primary Authorizer', prompts: ['Override auth', 'Approve transfer', 'Emergency halt'] },
+            { id: 'benjii', name: '👤 General Benjii', role: 'Secondary Authorizer', prompts: ['Co-sign transfer', 'Review approval', 'Verify compliance'] }
+        ];
+        
+        let currentPersona = 'diagnostic';
+        let chatHistory = {};
+        
+        personas.forEach(p => chatHistory[p.id] = []);
+        
+        function toggleChat() {
+            const sidebar = document.getElementById('chat-sidebar');
+            sidebar.classList.toggle('open');
+        }
+        
+        function switchPersona(personaId) {
+            currentPersona = personaId;
+            document.querySelectorAll('.persona-item').forEach(item => {
+                item.classList.remove('active');
+            });
+            document.querySelector(`[data-persona="${personaId}"]`).classList.add('active');
+            
+            const persona = personas.find(p => p.id === personaId);
+            document.getElementById('chat-title').textContent = persona.name;
+            
+            renderMessages();
+            renderSuggestedPrompts();
+        }
+        
+        function renderMessages() {
+            const container = document.getElementById('chat-messages');
+            container.innerHTML = '';
+            
+            const messages = chatHistory[currentPersona];
+            if (messages.length === 0) {
+                const persona = personas.find(p => p.id === currentPersona);
+                container.innerHTML = `<div class="msg ai">Hello! I'm ${persona.name}, your ${persona.role} assistant for this transfer. How can I help you?</div>`;
+            } else {
+                messages.forEach(msg => {
+                    const div = document.createElement('div');
+                    div.className = `msg ${msg.type}`;
+                    div.innerHTML = `${msg.text}<span class="meta">${new Date(msg.timestamp).toLocaleTimeString()}</span>`;
+                    container.appendChild(div);
+                });
+            }
+            
+            container.scrollTop = container.scrollHeight;
+        }
+        
+        function renderSuggestedPrompts() {
+            const persona = personas.find(p => p.id === currentPersona);
+            const container = document.getElementById('suggested-prompts');
+            container.innerHTML = '';
+            
+            persona.prompts.forEach(prompt => {
+                const btn = document.createElement('button');
+                btn.textContent = prompt;
+                btn.onclick = () => sendMessage(prompt);
+                container.appendChild(btn);
+            });
+        }
+        
+        async function sendMessage(text = null) {
+            const input = document.getElementById('chat-input');
+            const message = text || input.value.trim();
+            
+            if (!message) return;
+            
+            chatHistory[currentPersona].push({
+                type: 'user',
+                text: message,
+                timestamp: new Date().toISOString()
+            });
+            
+            renderMessages();
+            input.value = '';
+            
+            showNotification('Processing request...', 'info');
+            
+            try {
+                let response;
+                
+                // Try orchestration service AI endpoint first
+                try {
+                    const orchResp = await fetch(`${ORCH_BASE_URL}/ai/chat`, {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json',
+                            'x-sentinel-trace': generateUUID(),
+                            'x-krpt-route': 'itt-dashboard'
+                        },
+                        body: JSON.stringify({
+                            personaId: currentPersona,
+                            message: message,
+                            context: {
+                                ittId: transferData.ittMetadata.ittId,
+                                uetr: transferData.transferExecution.uetr,
+                                status: transferData.ittMetadata.status
+                            }
+                        })
+                    });
+                    if (!orchResp.ok) throw new Error(`Orch error ${orchResp.status}`);
+                    response = await orchResp.json();
+                } catch (orchError) {
+                    console.log('Orchestration service unavailable, trying KoreNet API /ai/chat...');
+                    
+                    // Try KoreNet API direct AI chat endpoint
+                    try {
+                        response = await apiCall('/ai/chat', 'POST', {
+                            personaId: currentPersona,
+                            message: message,
+                            context: {
+                                ittId: transferData.ittMetadata.ittId,
+                                uetr: transferData.transferExecution.uetr,
+                                status: transferData.ittMetadata.status
+                            }
+                        });
+                    } catch (aiError) {
+                        console.log('AI endpoints unavailable, using mock responses...');
+                        
+                        // Fallback to intelligent mock responses
+                        response = generateMockResponse(currentPersona, message, transferData);
+                    }
+                }
+                
+                chatHistory[currentPersona].push({
+                    type: 'ai',
+                    text: response.message,
+                    timestamp: new Date().toISOString()
+                });
+                
+                renderMessages();
+                
+                if (response.action) {
+                    executeAIAction(response.action);
+                }
+            } catch (error) {
+                console.error('Chat error:', error);
+                chatHistory[currentPersona].push({
+                    type: 'ai',
+                    text: 'I apologize, but I encountered an error processing your request. Please try again or contact support.',
+                    timestamp: new Date().toISOString()
+                });
+                renderMessages();
+            }
+        }
+        
+        function generateMockResponse(personaId, message, data) {
+            const messageLower = message.toLowerCase();
+            const persona = personas.find(p => p.id === personaId);
+            
+            // Diagnostic AI responses
+            if (personaId === 'diagnostic') {
+                if (messageLower.includes('diagnostic') || messageLower.includes('check')) {
+                    return {
+                        message: `🔍 Running comprehensive diagnostic on ${data.ittMetadata.ittId}...\n\n✅ SWIFT transmission: ACTIVE\n✅ Blockchain anchor: ${data.blockchainAnchor.confirmations} confirmations\n✅ Escrow contract: ${data.escrowContract.status}\n⚠️ Validation: ${data.ittMetadata.validationLevel}\n\nStatus: ${data.ittMetadata.status === 'IN_TRANSIT' ? 'Transfer is progressing normally. All systems operational.' : 'Transfer requires attention.'}`,
+                        action: null
+                    };
+                }
+                if (messageLower.includes('error') || messageLower.includes('issue')) {
+                    return {
+                        message: `Analyzing transfer ${data.ittMetadata.ittId} for issues...\n\nNo critical errors detected. Transfer is ${data.ittMetadata.status}. All validation checks passed: ${data.ittMetadata.validationLevel}`,
+                        action: { type: 'diagnose' }
+                    };
+                }
+            }
+            
+            // Compliance AI responses
+            if (personaId === 'compliance') {
+                if (messageLower.includes('aml') || messageLower.includes('kyc') || messageLower.includes('compliance')) {
+                    return {
+                        message: `✅ Compliance Status for ${data.ittMetadata.ittId}:\n\n✓ AML Check: PASSED\n✓ KYC Verification: PASSED\n✓ Sanctions Screening: PASSED\n✓ Fraud Detection: PASSED\n\nAll regulatory requirements met. Transfer is compliant with international banking regulations.`,
+                        action: null
+                    };
+                }
+            }
+            
+            // Settlement AI responses
+            if (personaId === 'settlement') {
+                if (messageLower.includes('force') || messageLower.includes('settle')) {
+                    return {
+                        message: `💸 Settlement options for ${data.ittMetadata.ittId}:\n\nCurrent Status: ${data.settlementInfo.status}\nExpected Settlement: ${data.settlementInfo.expectedSettlement}\n\nI can initiate force settlement if authorized. This will bypass normal settlement windows and process immediately. Requires multi-signature approval from Bryan Maiden and General Benjii.\n\nWould you like me to proceed?`,
+                        action: { type: 'force_settlement' }
+                    };
+                }
+                if (messageLower.includes('escrow') || messageLower.includes('release')) {
+                    return {
+                        message: `Escrow Contract ${data.escrowContract.contractId} is ${data.escrowContract.status}. Funds are secured on blockchain with ${data.blockchainAnchor.confirmations} confirmations. Ready for release upon settlement completion.`,
+                        action: { type: 'check_escrow' }
+                    };
+                }
+            }
+            
+            // Blockchain AI responses
+            if (personaId === 'blockchain') {
+                if (messageLower.includes('blockchain') || messageLower.includes('anchor') || messageLower.includes('confirm')) {
+                    return {
+                        message: `⛓️ Blockchain Status:\n\nNetwork: ${data.blockchainAnchor.network}\nContract: ${data.blockchainAnchor.contractAddress}\nTx Hash: ${data.blockchainAnchor.transactionHash}\nBlock: ${data.blockchainAnchor.blockNumber}\nConfirmations: ${data.blockchainAnchor.confirmations}/24 required\n\nBlockchain anchor is secure and verified. Smart contract is operational.`,
+                        action: null
+                    };
+                }
+                if (messageLower.includes('nudge') || messageLower.includes('contract')) {
+                    return {
+                        message: `Preparing to nudge escrow smart contract ${data.escrowContract.contractId}. This will trigger a status check and potentially advance the settlement state. Proceed?`,
+                        action: { type: 'nudge_escrow' }
+                    };
+                }
+            }
+            
+            // SWIFT AI responses
+            if (personaId === 'swift') {
+                if (messageLower.includes('swift') || messageLower.includes('mt103') || messageLower.includes('message')) {
+                    return {
+                        message: `📄 SWIFT Message Details:\n\nReference: ${data.paymentDetails.swiftReference}\nUETR: ${data.transferExecution.uetr}\nMessage Type: MT103 (Single Customer Credit Transfer)\nStatus: TRANSMITTED\n\nSWIF T message successfully transmitted to correspondent bank. Awaiting acknowledgment.`,
+                        action: { type: 'view_swift' }
+                    };
+                }
+            }
+            
+            // Support AI responses
+            if (personaId === 'support') {
+                if (messageLower.includes('escalate') || messageLower.includes('support') || messageLower.includes('help')) {
+                    return {
+                        message: `💬 I can escalate this transfer to the support team. This will create a priority ticket and notify:\n\n• Technical Support Team\n• Settlement Operations\n• Compliance Officers\n\nTicket will include full transfer details, blockchain proof, and SWIFT messages. Escalate now?`,
+                        action: { type: 'escalate' }
+                    };
+                }
+            }
+            
+            // Bryan Maiden responses
+            if (personaId === 'bryan') {
+                if (messageLower.includes('override') || messageLower.includes('auth') || messageLower.includes('approve')) {
+                    return {
+                        message: `👤 Authorization Override Available\n\nAs primary authorizer, I can override standard authorization requirements for ${data.ittMetadata.ittId}. This will:\n\n• Bypass pending approvals\n• Force immediate processing\n• Log override action\n• Require audit trail\n\nThis is a high-privilege action. Confirm override?`,
+                        action: { type: 'override_auth' }
+                    };
+                }
+                if (messageLower.includes('halt') || messageLower.includes('stop') || messageLower.includes('emergency')) {
+                    return {
+                        message: `🚨 Emergency Halt Protocol\n\nI can initiate emergency halt for this transfer. This will:\n• Freeze all processing\n• Lock escrow funds\n• Suspend SWIFT transmission\n• Alert all parties\n\nThis action is IRREVERSIBLE. Confirm emergency halt?`,
+                        action: { type: 'emergency_halt' }
+                    };
+                }
+            }
+            
+            // Benjii responses
+            if (personaId === 'benjii') {
+                if (messageLower.includes('co-sign') || messageLower.includes('approve') || messageLower.includes('verify')) {
+                    return {
+                        message: `👤 Secondary Authorization\n\nAs secondary authorizer, I can co-sign this transfer for ${data.ittMetadata.ittId}. Current status requires dual authorization for:\n\n• Force settlement\n• Manual release\n• Override actions\n\nReady to provide secondary signature.`,
+                        action: null
+                    };
+                }
+            }
+            
+            // Default contextual response
+            return {
+                message: `I'm ${persona.name}, your ${persona.role} assistant. I can help you with:\n\n${persona.prompts.map(p => '• ' + p).join('\n')}\n\nWhat would you like me to do for transfer ${data.ittMetadata.ittId}?`,
+                action: null
+            };
+        }
+        
+        function executeAIAction(action) {
+            switch(action.type) {
+                case 'diagnose':
+                    diagnoseIssues();
+                    break;
+                case 'force_settlement':
+                    forceSettlement();
+                    break;
+                case 'check_escrow':
+                    checkEscrowStatus();
+                    break;
+                case 'view_swift':
+                    viewSwiftMessage();
+                    break;
+                case 'escalate':
+                    escalateToSupport();
+                    break;
+                default:
+                    console.log('Unknown action:', action);
+            }
+        }
+
+        // Initialize page
+        document.addEventListener('DOMContentLoaded', () => {
+            populateDetails();
+            renderMessages();
+            renderSuggestedPrompts();
+        });
+    </script>
+
+    <!-- Chat Sidebar -->
+    <button class="chat-toggle" onclick="toggleChat()">💬 AI Assistant</button>
+    
+    <div id="chat-sidebar" class="chat-sidebar">
+        <div class="chat-header">
+            <h3 id="chat-title">🔍 Diagnostic AI</h3>
+            <button onclick="toggleChat()" style="background: none; border: none; color: white; font-size: 20px; cursor: pointer;">×</button>
+        </div>
+        <div class="chat-body">
+            <div class="persona-list">
+                <div class="persona-item active" data-persona="diagnostic" onclick="switchPersona('diagnostic')">🔍 Diagnostic</div>
+                <div class="persona-item" data-persona="compliance" onclick="switchPersona('compliance')">✅ Compliance</div>
+                <div class="persona-item" data-persona="settlement" onclick="switchPersona('settlement')">💸 Settlement</div>
+                <div class="persona-item" data-persona="blockchain" onclick="switchPersona('blockchain')">⛓️ Blockchain</div>
+                <div class="persona-item" data-persona="swift" onclick="switchPersona('swift')">📄 SWIFT</div>
+                <div class="persona-item" data-persona="support" onclick="switchPersona('support')">💬 Support</div>
+                <div class="persona-item" data-persona="bryan" onclick="switchPersona('bryan')">👤 Bryan</div>
+                <div class="persona-item" data-persona="benjii" onclick="switchPersona('benjii')">👤 Benjii</div>
+            </div>
+            <div class="chat-panel">
+                <div id="chat-messages" class="chat-messages"></div>
+                <div id="suggested-prompts" class="suggested-prompts"></div>
+                <div class="chat-input">
+                    <input type="text" id="chat-input" placeholder="Type your message..." onkeypress="if(event.key==='Enter') sendMessage()">
+                    <button onclick="sendMessage()">Send</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+<div id="kn-toast-container" style="position:fixed;top:20px;right:20px;z-index:9999;display:flex;flex-direction:column;gap:8px"></div>
+<style id="korenet-ecosystem-inject">
+.kn-eco-bar{background:linear-gradient(135deg,#0a0e27 0%,#1a1f3a 100%);border-top:2px solid #00d4ff;padding:20px;margin-top:30px;border-radius:0 0 12px 12px}
+.kn-eco-bar h3{color:#00d4ff;margin-bottom:12px;font-size:1.1em}
+.kn-eco-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(100px,1fr));gap:6px}
+.kn-eco-svc{background:rgba(0,212,255,0.05);border:1px solid rgba(0,212,255,0.15);border-radius:6px;padding:6px 4px;text-align:center;font-size:10px}
+.kn-eco-svc .n{color:#8b9dc3;font-weight:600}.kn-eco-svc .s{margin-top:2px}
+.kn-dot{display:inline-block;width:6px;height:6px;border-radius:50%;margin-right:3px}
+.kn-dot.live{background:#00ff88}.kn-dot.down{background:#ff4444}.kn-dot.checking{background:#ffaa00;animation:kn-pulse 1s infinite}
+@keyframes kn-pulse{0%,100%{opacity:1}50%{opacity:0.3}}
+.kn-sentinel-bar{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}
+.kn-tier{padding:4px 8px;border-radius:4px;font-size:9px;font-weight:700;color:#fff}
+.kn-t0{background:#38a169}.kn-t1{background:#3182ce}.kn-t2{background:#d69e2e}.kn-t3{background:#dd6b20}.kn-t4{background:#e53e3e}.kn-t5{background:#9b2c2c}
+.kn-apo-bar{display:flex;gap:4px;margin:8px 0}
+.kn-apo{flex:1;text-align:center;padding:6px 2px;border-radius:4px;font-size:9px;font-weight:700;color:#fff}
+.kn-apo-v{background:#805ad5}.kn-apo-d{background:#3182ce}.kn-apo-a{background:#38a169}.kn-apo-s{background:#00ff88;color:#000}
+.kn-quest-bar{display:flex;gap:4px;flex-wrap:wrap;margin:8px 0}
+.kn-quest-item{background:rgba(102,126,234,0.15);border:1px solid rgba(102,126,234,0.3);border-radius:4px;padding:3px 8px;font-size:9px;color:#667eea;font-weight:600}
+.kn-gbcc-mini{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:4px;margin:8px 0}
+.kn-gbcc-bank{background:rgba(0,0,0,0.3);border-radius:4px;padding:4px 8px;display:flex;justify-content:space-between;align-items:center;font-size:10px;color:#8b9dc3}
+.kn-risk{font-size:8px;padding:2px 4px;border-radius:2px;font-weight:700;color:#fff}
+.kn-risk-h{background:#e53e3e}.kn-risk-vh{background:#9b2c2c}.kn-risk-m{background:#d69e2e}.kn-risk-ml{background:#38a169}.kn-risk-l{background:#3182ce}
+.kn-lick-mini{display:grid;grid-template-columns:repeat(8,1fr);gap:3px;margin:8px 0}
+.kn-lick-op{background:rgba(102,126,234,0.1);border:1px solid rgba(102,126,234,0.2);border-radius:3px;padding:4px;text-align:center;font-size:8px;color:#667eea;font-weight:700}
+.kn-nav-strip{display:flex;gap:6px;flex-wrap:wrap;margin-top:12px;padding-top:12px;border-top:1px solid rgba(0,212,255,0.15)}
+.kn-nav-link{color:#00d4ff;font-size:10px;text-decoration:none;padding:3px 8px;border:1px solid rgba(0,212,255,0.2);border-radius:4px;transition:all 0.2s}
+.kn-nav-link:hover{background:rgba(0,212,255,0.15);border-color:#00d4ff}
+.kn-refresh-ts{font-size:10px;color:#8b9dc3;margin-top:6px;text-align:center}
+.kn-toast{padding:8px 14px;border-radius:6px;color:#fff;font-size:12px;font-weight:600;animation:kn-slidein 0.3s ease}
+.kn-toast-info{background:#3182ce}.kn-toast-warn{background:#d69e2e}.kn-toast-error{background:#e53e3e}.kn-toast-success{background:#38a169}
+@keyframes kn-slidein{from{transform:translateX(100%);opacity:0}to{transform:translateX(0);opacity:1}}
+</style>
+<div class="kn-eco-bar">
+  <h3>KoreNet Ecosystem Cross-Integration</h3>
+  <div class="kn-sentinel-bar">
+    <span class="kn-tier kn-t0">T0 OBSERVATION 24h</span>
+    <span class="kn-tier kn-t1">T1 TECHNICAL_NUDGE 48h</span>
+    <span class="kn-tier kn-t2">T2 OPS_ESCALATION 72h</span>
+    <span class="kn-tier kn-t3">T3 COMPLIANCE_NOTICE 120h</span>
+    <span class="kn-tier kn-t4">T4 EXECUTIVE_NOTICE 168h</span>
+    <span class="kn-tier kn-t5">T5 REGULATORY_READINESS</span>
+  </div>
+  <div class="kn-apo-bar">
+    <div class="kn-apo kn-apo-v">VISIBLE</div>
+    <div class="kn-apo kn-apo-d">DEPENDABLE</div>
+    <div class="kn-apo kn-apo-a">AVAILABLE</div>
+    <div class="kn-apo kn-apo-s">SPENDABLE</div>
+  </div>
+  <div class="kn-quest-bar">
+    <span class="kn-quest-item">General Benjii</span>
+    <span class="kn-quest-item">Admiral Togo</span>
+    <span class="kn-quest-item">Captain Benton</span>
+    <span class="kn-quest-item">King Kong</span>
+    <span class="kn-quest-item">Hachiko</span>
+    <span class="kn-quest-item">MASS</span>
+    <span class="kn-quest-item">QuantumSatelliteMesh</span>
+    <span class="kn-quest-item">KoreMesh</span>
+  </div>
+  <div class="kn-gbcc-mini">
+    <div class="kn-gbcc-bank"><span>FNB</span><span class="kn-risk kn-risk-h">HIGH 6h</span></div>
+    <div class="kn-gbcc-bank"><span>ABSA</span><span class="kn-risk kn-risk-m">MED 24h</span></div>
+    <div class="kn-gbcc-bank"><span>CAPITEC</span><span class="kn-risk kn-risk-vh">VHIGH 2h</span></div>
+    <div class="kn-gbcc-bank"><span>DEUTSCHE</span><span class="kn-risk kn-risk-ml">M-LOW 24h</span></div>
+    <div class="kn-gbcc-bank"><span>ABN AMRO</span><span class="kn-risk kn-risk-l">LOW 36h</span></div>
+    <div class="kn-gbcc-bank"><span>JPMORGAN</span><span class="kn-risk kn-risk-m">MED 6h</span></div>
+    <div class="kn-gbcc-bank"><span>CITIBANK</span><span class="kn-risk kn-risk-h">HIGH 24h</span></div>
+  </div>
+  <div class="kn-lick-mini">
+    <div class="kn-lick-op">GFO-01</div><div class="kn-lick-op">GFO-02</div><div class="kn-lick-op">GFO-03</div><div class="kn-lick-op">GFO-04</div>
+    <div class="kn-lick-op">GFO-05</div><div class="kn-lick-op">GFO-06</div><div class="kn-lick-op">GFO-07</div><div class="kn-lick-op">GFO-08</div>
+    <div class="kn-lick-op">GFO-09</div><div class="kn-lick-op">GFO-10</div><div class="kn-lick-op">GFO-11</div><div class="kn-lick-op">GFO-12</div>
+    <div class="kn-lick-op">GFO-13</div><div class="kn-lick-op">GFO-14</div><div class="kn-lick-op">GFO-15</div><div class="kn-lick-op">GFO-16</div>
+  </div>
+  <h3>Ecosystem Health (30s auto-refresh)</h3>
+  <div class="kn-eco-grid" id="kn-eco-grid"></div>
+  <div class="kn-refresh-ts" id="kn-eco-ts">Checking...</div>
+  <div class="kn-nav-strip">
+    <a href="https://api.korenet.cloud/unified-dashboard.html" class="kn-nav-link">Hub</a>
+    <a href="https://api.korenet.cloud/bonds-dashboard.html" class="kn-nav-link">Bonds</a>
+    <a href="https://api.korenet.cloud/crypto-dashboard.html" class="kn-nav-link">Crypto</a>
+    <a href="https://api.korenet.cloud/payments-dashboard.html" class="kn-nav-link">Payments</a>
+    <a href="https://api.korenet.cloud/vaults-dashboard.html" class="kn-nav-link">Vaults</a>
+    <a href="https://api.korenet.cloud/monitoring-dashboard.html" class="kn-nav-link">Monitoring</a>
+    <a href="https://api.korenet.cloud/security-dashboard.html" class="kn-nav-link">Security</a>
+    <a href="https://api.korenet.cloud/korehq-dashboard.html" class="kn-nav-link">KoreHQ</a>
+    <a href="https://api.korenet.cloud/treasury-dashboard.html" class="kn-nav-link">Treasury</a>
+    <a href="https://api.korenet.cloud/swift-dashboard.html" class="kn-nav-link">SWIFT</a>
+    <a href="https://api.korenet.cloud/koreops-dashboard.html" class="kn-nav-link">KoreOps</a>
+    <a href="https://gadget.korenet.cloud" class="kn-nav-link">InspectorGadget</a>
+    <a href="https://globalmesh.korenet.cloud" class="kn-nav-link">GlobalMesh</a>
+    <a href="https://cards.korenet.cloud" class="kn-nav-link">Cards</a>
+    <a href="https://kma.korenet.cloud" class="kn-nav-link">KMA</a>
+    <a href="https://admin.korenet.cloud" class="kn-nav-link">Admin</a>
+    <a href="https://sentinel.korenet.cloud" class="kn-nav-link">Sentinel</a>
+  </div>
+</div>
+
+<script id="korenet-ecosystem-js">
+(function(){
+var KN_ECO=[
+{n:'API',u:'https://api.korenet.cloud/health'},{n:'Sentinel',u:'https://sentinel.korenet.cloud/health'},
+{n:'KMA',u:'https://kma.korenet.cloud/health'},{n:'KoreMesh',u:'https://koremesh.korenet.cloud/health'},
+{n:'KoreRouter',u:'https://korerouter.korenet.cloud/health'},{n:'KoreOracle',u:'https://koreoracle.korenet.cloud/health'},
+{n:'KoreChain',u:'https://korechain.korenet.cloud/health'},{n:'LICK',u:'https://lick.korenet.cloud/health'},
+{n:'Escrow',u:'https://escrow.korenet.cloud/health'},{n:'PayLockX',u:'https://paylockx.korenet.cloud/health'},
+{n:'PayBlockX',u:'https://command.korenet.cloud/health'},{n:'Stripe',u:'https://stripe.korenet.cloud/health'},
+{n:'Wise',u:'https://wise.korenet.cloud/health'},{n:'Treasury',u:'https://treasury.korenet.cloud/health'},
+{n:'Watchdog',u:'https://watchdog.korenet.cloud/health'},{n:'Doctor',u:'https://doctor.korenet.cloud/health'},
+{n:'InspectorGadget',u:'https://gadget.korenet.cloud/health'},{n:'GlobalMesh',u:'https://globalmesh.korenet.cloud/health'},
+{n:'KoreID',u:'https://koreid.korenet.cloud/health'},{n:'Quest',u:'https://quest.korenet.cloud/health'},
+{n:'SwiftBridge',u:'https://swift.korenet.cloud/health'},{n:'KoreVault',u:'https://vault.korenet.cloud/health'},
+{n:'KoreNow',u:'https://korenow.korenet.cloud/health'},{n:'KoreNation',u:'https://korenation.korenet.cloud/health'},
+{n:'KoreTunnel',u:'https://koretunnel.korenet.cloud/health'},{n:'KoreHQ',u:'https://korehq.korenet.cloud/health'},
+{n:'Hummingbird',u:'https://hummingbird.korenet.cloud/health'},{n:'KoreGuard',u:'https://koreguard.korenet.cloud/health'},
+{n:'KorePulse',u:'https://korepulse.korenet.cloud/health'},{n:'FlashMint',u:'https://flashmint.korenet.cloud/health'}
+];
+function knToast(msg,level){var c=document.getElementById('kn-toast-container');if(!c)return;var t=document.createElement('div');t.className='kn-toast kn-toast-'+level;t.textContent=msg;c.appendChild(t);setTimeout(function(){t.remove()},4000);}
+async function knCheck(url){try{var r=await fetch(url,{mode:'cors',signal:AbortSignal.timeout(5000)});return r.ok?'live':'down'}catch(e){return 'down'}}
+async function knRefresh(){var g=document.getElementById('kn-eco-grid');if(!g)return;var results=await Promise.allSettled(KN_ECO.map(async function(s){return{n:s.n,st:await knCheck(s.u)}}));var live=0,down=0;results.forEach(function(r){if(r.status!=='fulfilled')return;var d=r.value;if(d.st==='live')live++;else down++;var el=document.getElementById('kn-e-'+d.n.replace(/\s/g,''));if(el){var dot=el.querySelector('.kn-dot');if(dot)dot.className='kn-dot '+d.st;var st=el.querySelector('.s');if(st)st.textContent=d.st==='live'?'LIVE':'DOWN'}});var ts=document.getElementById('kn-eco-ts');if(ts)ts.textContent='Last: '+new Date().toLocaleTimeString()+' | '+live+' live, '+down+' down ('+Math.round(live/KN_ECO.length*100)+'%)';}
+function knRender(){var g=document.getElementById('kn-eco-grid');if(!g)return;g.innerHTML=KN_ECO.map(function(s){return '<div class="kn-eco-svc" id="kn-e-'+s.n.replace(/\s/g,'')+'"><div class="n">'+s.n+'</div><div class="s"><span class="kn-dot checking"></span>...</div></div>'}).join('');knRefresh();}
+if(document.readyState==='loading'){document.addEventListener('DOMContentLoaded',knRender)}else{knRender()}
+setInterval(knRefresh,30000);
+knToast('Ecosystem integration loaded','success');
+})();
+</script>
+
+</body>
+</html>

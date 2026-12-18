@@ -1,0 +1,34 @@
+# Authenticated Treasury OS API under the established treasury hostname.
+# The legacy dashboard retains `/`; only the longer `/api/v1/tos` path routes here.
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: omega10-treasury-os-public-api
+  namespace: default
+  annotations:
+    cert-manager.io/cluster-issuer: "letsencrypt-prod"
+    nginx.ingress.kubernetes.io/backend-protocol: "HTTP"
+    nginx.ingress.kubernetes.io/ssl-redirect: "true"
+    nginx.ingress.kubernetes.io/force-ssl-redirect: "true"
+    nginx.ingress.kubernetes.io/limit-rps: "10"
+    nginx.ingress.kubernetes.io/configuration-snippet: |
+      more_set_headers "Strict-Transport-Security: max-age=63072000; includeSubDomains; preload";
+      more_set_headers "X-Content-Type-Options: nosniff";
+      more_set_headers "Referrer-Policy: no-referrer";
+spec:
+  ingressClassName: nginx
+  tls:
+    - hosts:
+        - treasury.korenet.cloud
+      secretName: wildcard-korenet-cloud-tls
+  rules:
+    - host: treasury.korenet.cloud
+      http:
+        paths:
+          - path: /api/v1/tos
+            pathType: Prefix
+            backend:
+              service:
+                name: omega10-treasury-os
+                port:
+                  number: 80

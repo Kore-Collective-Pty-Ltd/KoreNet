@@ -1,0 +1,104 @@
+{
+  "displayName": "KoreNet Omega 20 — Sovereign Treasury Efficiency Intelligence Observability",
+  "description": "Azure Monitor workbook / dashboard definition for the Treasury Efficiency Intelligence service (omega20-treasury-efficiency-intelligence). SHADOW-MODE, moves no money. Panels are grounded in the tei.report AppEvent, the /readyz readiness fields (lickSigning/authEnforced/persistence/upstreamConfigured), the FastAPI request routes, the CloudEvents insight events, and the korenet-infrastructure-errors error codes. Telemetry is emitted via OpenTelemetry traces (tei/telemetry.py) exported to Application Insights.",
+  "appRoleName": "omega20-treasury-efficiency-intelligence",
+  "tiles": [
+    {
+      "title": "Treasury-efficiency reports produced (rate)",
+      "type": "timechart",
+      "query": "AppEvents | where Name == 'tei.report' | summarize count() by bin(TimeGenerated, 15m)"
+    },
+    {
+      "title": "All treasury efficient (latest)",
+      "type": "stat",
+      "query": "AppEvents | where Name == 'tei.report' | top 1 by TimeGenerated desc | project tostring(Properties['allEfficient'])"
+    },
+    {
+      "title": "Idle account count (latest)",
+      "type": "stat",
+      "query": "AppEvents | where Name == 'tei.report' | top 1 by TimeGenerated desc | project toint(Properties['idleAccountCount'])"
+    },
+    {
+      "title": "Inefficient corridor count (latest)",
+      "type": "stat",
+      "query": "AppEvents | where Name == 'tei.report' | top 1 by TimeGenerated desc | project toint(Properties['inefficientCorridorCount'])"
+    },
+    {
+      "title": "Runbook proposals produced (rate)",
+      "type": "timechart",
+      "query": "AppEvents | where Name == 'tei.report' | summarize sum(toint(Properties['proposalCount'])) by bin(TimeGenerated, 1h)"
+    },
+    {
+      "title": "Idle liquidity detected events (rebalance proposed)",
+      "type": "timechart",
+      "query": "AppEvents | where Name == 'KoreNet.TreasuryEfficiency.IdleLiquidityDetected' | summarize count() by bin(TimeGenerated, 1h)"
+    },
+    {
+      "title": "Under-yielding cash events (redeploy proposed)",
+      "type": "timechart",
+      "query": "AppEvents | where Name == 'KoreNet.TreasuryEfficiency.UnderyieldingCash' | summarize count() by bin(TimeGenerated, 1h)"
+    },
+    {
+      "title": "Corridor inefficient events (reroute proposed)",
+      "type": "timechart",
+      "query": "AppEvents | where Name == 'KoreNet.TreasuryEfficiency.CorridorInefficient' | summarize count() by bin(TimeGenerated, 1h)"
+    },
+    {
+      "title": "Corridor material overspend events (renegotiate proposed)",
+      "type": "timechart",
+      "query": "AppEvents | where Name == 'KoreNet.TreasuryEfficiency.CorridorOverspendMaterial' | summarize count() by bin(TimeGenerated, 1h)"
+    },
+    {
+      "title": "Error rate by code (korenet-infrastructure-errors)",
+      "type": "barchart",
+      "query": "AppExceptions | where Properties['source'] == 'omega20-treasury-efficiency-intelligence' | summarize count() by tostring(Properties['error_code'])"
+    },
+    {
+      "title": "Request latency (p50/p95/p99)",
+      "type": "timechart",
+      "query": "AppRequests | where AppRoleName == 'omega20-treasury-efficiency-intelligence' | summarize percentiles(DurationMs, 50, 95, 99) by bin(TimeGenerated, 5m)"
+    },
+    {
+      "title": "Request volume by route",
+      "type": "barchart",
+      "query": "AppRequests | where AppRoleName == 'omega20-treasury-efficiency-intelligence' | summarize count() by Url"
+    },
+    {
+      "title": "Readiness (LICK signing / auth / persistence / upstream)",
+      "type": "stat",
+      "query": "AppRequests | where Url endswith '/readyz' | top 1 by TimeGenerated desc"
+    }
+  ],
+  "alerts": [
+    {
+      "name": "Treasury-efficiency error surge",
+      "condition": "count of korenet-infrastructure-errors from omega20-treasury-efficiency-intelligence > 10 in 5m",
+      "severity": 2
+    },
+    {
+      "name": "Treasury-efficiency upstream unreachable",
+      "condition": "errorCode == 'UPSTREAM_UNREACHABLE' occurs > 3 in 5m",
+      "severity": 2
+    },
+    {
+      "name": "Treasury-efficiency LICK signing disabled",
+      "condition": "readyz.lickSigning == false",
+      "severity": 1
+    },
+    {
+      "name": "Treasury-efficiency LICK key not provisioned",
+      "condition": "errorCode == 'LICK_KEY_NOT_PROVISIONED' occurs (any)",
+      "severity": 1
+    },
+    {
+      "name": "Idle liquidity present",
+      "condition": "tei.report allEfficient == false OR idleAccountCount > 0",
+      "severity": 3
+    },
+    {
+      "name": "Corridor cost inefficiency",
+      "condition": "tei.report inefficientCorridorCount > 0",
+      "severity": 3
+    }
+  ]
+}

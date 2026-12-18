@@ -1,0 +1,110 @@
+{
+  "status": "PROPOSED PROGRAMME DESIGN - NOT AN ENROLMENT ANNOUNCEMENT",
+  "eventType": "afra.programme_infographics.generated",
+  "causationId": "owner-request-ten-rich-programme-infographics",
+  "correlationId": "696c9400-6dc6-42d6-899b-b590c326ce68",
+  "timestampUtc": "2026-09-08T23:35:52.212605+00:00",
+  "poster_count": 10,
+  "word_counts": {
+    "01_the_complete_citizen_package": 378,
+    "02_the_citizen_journey": 387,
+    "03_how_funding_connects_to_benefits": 386,
+    "04_passport_access_and_privacy": 402,
+    "05_support_across_life_stages": 390,
+    "06_the_community_around_the_benefit": 394,
+    "07_coordinating_cash_care_and_learning": 401,
+    "08_rights_safeguards_and_accountability": 416,
+    "09_who_is_responsible_for_delivery": 399,
+    "10_from_proposal_to_local_launch": 416
+  },
+  "annual_illustration": {
+    "formula": "500 * 12",
+    "usd": 6000,
+    "meaning": "Illustration, not a funded commitment"
+  },
+  "sources": {
+    "U": {
+      "reference": "Owner instruction, 2026-09-09: USD 500 monthly; proposed citizen benefits package; free healthcare, sovereign passport and free education.",
+      "sha256": null
+    },
+    "C": {
+      "reference": "00_Programme_Governance/CHARTER_OF_ASSUMPTIONS.md",
+      "sha256": "10f587630bc2d689d86a29f4c9a2d1e76f4dd7df485feac4d63cef94238f6700"
+    },
+    "I": {
+      "reference": "12_Economic_Development/UBI_IMPLEMENTATION.md",
+      "sha256": "3a2fa4f230a76c4d512799efa2a4d9e5d07fedc10abd84c29b83e528cf9bcbbf"
+    },
+    "H": {
+      "reference": "10_Healthcare/SERVICE_MODEL.md",
+      "sha256": "477a136ee6eb032dc852e5b25840c26ecf9af831d10572b2c5404782b72b6c87"
+    },
+    "E": {
+      "reference": "11_Education/EDUCATION_STRATEGY.md",
+      "sha256": "b9ee5ddb2cefe3ae304829e625530be40184f54884954dc85d33dcd82a1010cf"
+    },
+    "F": {
+      "reference": "08_Financial_Models/MODEL_GOVERNANCE.md",
+      "sha256": "793ef547ee8062d4d434bc0cc1778aeec601700fd2e98ded8684a5e035d69dac"
+    },
+    "O": {
+      "reference": "29_Operations/OPERATIONS_MANUAL.md",
+      "sha256": "5ab9a27d44638d9a6b633fed5aba4556aed408daed16dd60cdb87edc1b96ce22"
+    },
+    "P": {
+      "reference": "30_Policies/DATA_PROTECTION_POLICY.md",
+      "sha256": "6d1a8e0c1a8e8f5380489c30e7c9150c339daf952898cb1b332c2dae6b559053"
+    }
+  },
+  "checks": [
+    "10 pages",
+    "at least 300 words per page including sources",
+    "no overlapping text spans",
+    "no out-of-page text",
+    "proposal label on every page"
+  ],
+  "files": {
+    "01_the_complete_citizen_package.pdf": "5fba5ca03ad2cdad8eedd4db22d83dc12f1ba4e2187e77ece9cc17379effeac0",
+    "01_the_complete_citizen_package.png": "2d53bba5abe99848c395ae35482035bd5d608b72f4d65b945e6709ee2074e05d",
+    "01_the_complete_citizen_package.svg": "a0bf66ae2f6ce25c60ce031e0cf288ca8cdd053ad3c3200a83f4fab10bbc1336",
+    "01_the_complete_citizen_package.txt": "d43dce8aeead2ea46ee1bd0684397bf8d72c66716aab4a6c925dc644b6596703",
+    "02_the_citizen_journey.pdf": "aafe3b23aca5d52f7bab0ba977f3a24e395124a0fa44dacf594097144d76e6f5",
+    "02_the_citizen_journey.png": "418398f9d20f15ba76bd931a84d4515670055dd20781cd532e7d3dde3bf96483",
+    "02_the_citizen_journey.svg": "333e303e1266662ccccd59dbfbfdee5af7490bd8e39feb5f4fd3abde30eb2d3f",
+    "02_the_citizen_journey.txt": "6e30c4dcabb58730d359a7c7e7f540dc402ea64e33f934d08fbbaae29f7fd15e",
+    "03_how_funding_connects_to_benefits.pdf": "4139890fbe6715c70b168cb4682987cb686eb46b38832e1b3c07dad2f3a9e16f",
+    "03_how_funding_connects_to_benefits.png": "2673db67cbfa69d678976736bed79497e91dceedf9f26fceb0e19127cf969172",
+    "03_how_funding_connects_to_benefits.svg": "f77477f8143296474247eefad93eee61565bcf7edcb3544039ff860019d39922",
+    "03_how_funding_connects_to_benefits.txt": "62abfd36b7638ab292a268826872f5a5b84989a455c72ccb3e2870a98b1d96ec",
+    "04_passport_access_and_privacy.pdf": "4912a0daba7f7ad4dc0a6df2652164e5b5020637dcec1b8bdc422af994b74532",
+    "04_passport_access_and_privacy.png": "e56430721fe455cbdc0f4172011002361f855da94c626eaa79c697c53e5a66c6",
+    "04_passport_access_and_privacy.svg": "d676c414866341ca203efec68955f5b0b70dad2f66de3dad6f14ecfbb79d1f1d",
+    "04_passport_access_and_privacy.txt": "115d269297b32843629c870ed4eaedc592ee33e0dbb135525b79abf3b14abb2c",
+    "05_support_across_life_stages.pdf": "5a3b4d94016571aa785b0509d8d1241b2998da19c2d73f21428b0874942edbf0",
+    "05_support_across_life_stages.png": "824e7fad955e8569cafc9a17a935b02a64d9614e25d087a8e28f17b0a3909fe9",
+    "05_support_across_life_stages.svg": "1150a92ac0ba25bcbda9873e8656cfefe56554c32b03e2d83bed2e868547ed95",
+    "05_support_across_life_stages.txt": "c2524f9a033cd9338cc7e31630f653b2de8565fc4df82882e1db5bc053332631",
+    "06_the_community_around_the_benefit.pdf": "5f83d8a3f16bc54e49d90bc0468910ec92d9d324e734330ab6e4b59055cda5f1",
+    "06_the_community_around_the_benefit.png": "d884b0027e2daab8b326647c05d7a32e4c6353a9c36e7ccf8fe7243ffde2de96",
+    "06_the_community_around_the_benefit.svg": "326b7be212c7f45e865f75bb4ffb8bc2143a52af5b3fea8e07a8b45a15652e6f",
+    "06_the_community_around_the_benefit.txt": "2e4c5548fc766a2c1bb0f79a9afcf835730654f41360bea62865586a2226e09e",
+    "07_coordinating_cash_care_and_learning.pdf": "cf9e3ad9f6bb71cb82d21ab5f4c5829dc60999acfc70d8a2ce5a30a6a39a66bb",
+    "07_coordinating_cash_care_and_learning.png": "462fb2fbd82cd2366843ccd7c65bad7a49762385345d70fbfd93c16919f00c0f",
+    "07_coordinating_cash_care_and_learning.svg": "9359b75004871cca0c01d690f29fd5e0213b0e6922ea0051bb379dd37eb0901e",
+    "07_coordinating_cash_care_and_learning.txt": "f28cbdd3620d9082069fb05429f4ee24d6573563bd50ba0a08a88f84c9ef8a07",
+    "08_rights_safeguards_and_accountability.pdf": "32b5effcb13b407b245aa6b95a89ea01bf2ad405905635c95a5a126aba738410",
+    "08_rights_safeguards_and_accountability.png": "3e0ea1b2c7cb20025540bc741bcab170f6eb70666fc3ae9d93b5ff18a4a81d62",
+    "08_rights_safeguards_and_accountability.svg": "c0ac82932797298ec98f260b3b60cb700a44d6d531766057c87e76ea915e25bc",
+    "08_rights_safeguards_and_accountability.txt": "6a8afef64f49f60db7d7eac4bb336dc0b92035140578e22226a127d4dc825841",
+    "09_who_is_responsible_for_delivery.pdf": "a0210d716934124c0c7708c3ff4c4d6363a6aae9765b8addb65445366a70ba54",
+    "09_who_is_responsible_for_delivery.png": "d6c658a81d5b08e76477373c8eb9e3809012f0b775e32644a664eb87260e5839",
+    "09_who_is_responsible_for_delivery.svg": "d32d7fa797fbb11087a205a4ce2cd309fa034c79bc5a102e8c9f92f25bc73f67",
+    "09_who_is_responsible_for_delivery.txt": "506f5ff31b7cde41276dcf2dc02781b512c2e94609cbc6afd9d1533627617445",
+    "10_from_proposal_to_local_launch.pdf": "cbb3fbbcae044e52ac547fe5b2d3d07a5b65c72eb8e5ee7bb65f7cf770f1eee9",
+    "10_from_proposal_to_local_launch.png": "b4492f4466be8120ebbbca1ed47f9b128df7ffb7140fb3c4c8d4368785cf951d",
+    "10_from_proposal_to_local_launch.svg": "bffd3dd57f00b41cc6d64ca799979db180cfbea1ac1a57ff7199008784faeb18",
+    "10_from_proposal_to_local_launch.txt": "320058ab5604a1aa828e04bd97a30cb2412d5313d2a0570a7ab905af90a28e88",
+    "AFRA_AID_programme_explained_10_infographics.pdf": "2d3747d93f227c5233804bd0dba9e9195677159b964509d8f8b83d0e045a3d31",
+    "collection_preview.png": "bdc9bb831ad6be4ed7735fa08bd6fceffc8f2492eeaeff7ebd358ccdb7154ddc"
+  }
+}

@@ -1,0 +1,84 @@
+{
+  "description": "KoreNet Omega 20 — Sovereign Treasury Efficiency Intelligence (TEI) Azure Service Bus (EventBus) message schemas. Event topic default: sentinel-events (TEI_EVENT_TOPIC). Error topic default: korenet-infrastructure-errors (TEI_ERROR_TOPIC). SHADOW-MODE: the service moves no money and emits notification events only. Every published message carries a correlationId + severity + source and is emitted only when SERVICE_BUS_NAMESPACE_FQDN is configured; otherwise events are logged to stdout only (NO_SILENT_FAILURES). Source is always omega20-treasury-efficiency-intelligence.",
+  "topics": {
+    "sentinel-events": {
+      "direction": "publish",
+      "subscription": "korenet-tei-consumer",
+      "messages": [
+        {
+          "subject": "tei.report",
+          "contentType": "application/json",
+          "applicationProperties": {
+            "severity": "LOW|HIGH",
+            "source": "omega20-treasury-efficiency-intelligence"
+          },
+          "description": "A LICK-signed treasury-efficiency report was produced. Emitted by POST /api/v1/treasuryefficiency/analyze (severity HIGH when not all efficient, else LOW) and by GET /api/v1/treasuryefficiency/report (severity LOW, adds source='upstream'). Informational only — no funds move.",
+          "body": {
+            "korenet_event": {
+              "eventType": "tei.report",
+              "correlationId": "uuid",
+              "severity": "LOW|HIGH",
+              "source": "omega20-treasury-efficiency-intelligence",
+              "timestamp": "ISO8601",
+              "data": {
+                "accountCount": "integer",
+                "corridorCount": "integer",
+                "allEfficient": "boolean",
+                "idleAccountCount": "integer",
+                "inefficientCorridorCount": "integer",
+                "proposalCount": "integer",
+                "source": "string (upstream — present only on the GET /report path)"
+              }
+            }
+          }
+        }
+      ]
+    },
+    "korenet-infrastructure-errors": {
+      "direction": "publish",
+      "description": "All caught errors route here (NO_SILENT_FAILURES). SecurityError -> severity HIGH; UpstreamError -> severity MEDIUM. The Service Bus message subject is the error code.",
+      "messages": [
+        {
+          "subject": "<ERROR_CODE>",
+          "contentType": "application/json",
+          "applicationProperties": {
+            "severity": "LOW|MEDIUM|HIGH|CRITICAL",
+            "source": "omega20-treasury-efficiency-intelligence"
+          },
+          "body": {
+            "correlationId": "uuid",
+            "causationId": "uuid|null",
+            "severity": "LOW|MEDIUM|HIGH|CRITICAL",
+            "topic": "korenet-infrastructure-errors",
+            "source": "omega20-treasury-efficiency-intelligence",
+            "component": "omega20-treasury-efficiency-intelligence",
+            "timestamp": "ISO8601",
+            "error": {
+              "code": "string",
+              "message": "string",
+              "category": "infrastructure"
+            },
+            "context": {}
+          }
+        }
+      ]
+    }
+  },
+  "logOnlyEvents": {
+    "description": "Bus lifecycle diagnostics written to stdout via structured logs only (never published to a topic).",
+    "eventTypes": [
+      { "eventType": "tei.bus.connected", "fields": ["eventTopic", "errorTopic"] },
+      { "eventType": "tei.bus.unavailable", "fields": ["reason"] },
+      { "eventType": "tei.bus.publish_failed", "fields": ["subject", "correlationId", "reason"] }
+    ]
+  },
+  "errorCodes": [
+    "LICK_KEY_NOT_PROVISIONED",
+    "JWT_MISSING",
+    "JWT_INVALID",
+    "JWT_KEY_NOT_PROVISIONED",
+    "UPSTREAM_NOT_CONFIGURED",
+    "UPSTREAM_HTTP_ERROR",
+    "UPSTREAM_UNREACHABLE"
+  ]
+}

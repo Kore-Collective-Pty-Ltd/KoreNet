@@ -1,0 +1,67 @@
+{
+  "phase": "PERPETUAL_SYNC",
+  "rails_synced": 28,
+  "uetr_sync": {
+    "uetr_tracking": "GLOBAL_PERPETUAL",
+    "uetr_repair": "AUTO_ASSIGN_MISSING",
+    "uetr_to_legs": "SYNCED",
+    "rails_count": 28,
+    "synced_at": "2026-06-24T03:08:45.910875+00:00",
+    "seal": "2dfdf8346f3a90501c99cf60ee812a1d12059832a6ac07b841f1956ede666874"
+  },
+  "uv_sync": {
+    "uv_states": [
+      "VISIBLE",
+      "DEPENDABLE",
+      "AVAILABLE",
+      "SPENDABLE"
+    ],
+    "uv_status": "GLOBALLY_SYNCED",
+    "uv_perpetual": true,
+    "omnivision": "ACTIVE",
+    "synced_at": "2026-06-24T03:08:45.910897+00:00",
+    "seal": "6e9707213f69f7cdf9aebbcc32bffa51619abf90bff89f3a0568a446c834732b"
+  },
+  "koreid_sync": {
+    "koreid_anchor_status": "GLOBALLY_SYNCED",
+    "koreid_perpetual": true,
+    "korechain_anchored": true,
+    "ledger_truth": "VERIFIED",
+    "synced_at": "2026-06-24T03:08:45.910925+00:00",
+    "seal": "9dda7a0c50387f2f5bf5a1147cb11ce0342d345e90bdeb3a461ecf14cc2034c2"
+  },
+  "heartbeat": {
+    "heartbeat_id": "HB-6C8243D11C",
+    "tick": 1,
+    "rails_synced": 28,
+    "uetr": "PERPETUAL",
+    "uv": "PERPETUAL",
+    "koreid": "PERPETUAL",
+    "emitted_at": "2026-06-24T03:08:45.910956+00:00",
+    "seal": "eb7299456199c8340dcb5dd25244a3d72b304bd0d188580f7bcdcbe4ea4760a6"
+  },
+  "perpetual": true,
+  "status": "COMPLETE",
+  "seal": {
+    "anchorHash": "02130676651e6a827bce744bc494dcfb429507028522aa6830d41afe425f729f",
+    "lickOmega777": "2e008f1c758bc9b596a1832635bb3cf747088d01c00908a517dfe61e02b06e82",
+    "lickGodmode": "51bbf785b1caa072bf6273346682482df815b84e7669713f5927ac81ee1db20d8f85f809b0254f9960a0d5dcac2010742b7f1d982f97cc3b849d8bb48510f660",
+    "eternalSeal": "dd78b34df5ad35159e2cdef0002e6deca32e2405e37f734ff2a1b2decd8f41c9",
+    "lifeBlockSeal": "454a92c7c34edcdf0841e85bdc7efac87dd7cad71647323d659406da3d86a6ee",
+    "satoshiSeal": "1991b2bb6dffe2f48567cd1b20bcbe323ef75f0d2f777c6b5e53b3d062c291157898ec7829ad9b993d0f2d5e749fe24bc570b27dd072bf85104844319b1efdb2",
+    "dragonKingdomSeal": "b977f656ee769211018d5e8e734f92e0377a78554639e752cdaed29bfb0f16db",
+    "fastPassSeal": "ee78a57fd74d70a210489882e56af52b1ada32c887c3e18f161076dae4c2069a",
+    "genesisSeal": "addaae09d06d1b4f5c507a031b02c62d77003594818ac3dea2ddb8dcb5edbb70",
+    "sealVariants": [
+      "OMEGA777",
+      "GODMODE",
+      "ETERNAL",
+      "LIFE",
+      "SATOSHI",
+      "DRAGON_KINGDOM",
+      "FASTPASS",
+      "GENESIS"
+    ],
+    "sealedAt": "2026-06-24T03:08:45.911003+00:00"
+  }
+}

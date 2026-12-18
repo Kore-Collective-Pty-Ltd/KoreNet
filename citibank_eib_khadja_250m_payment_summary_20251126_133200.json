@@ -1,0 +1,142 @@
+{
+  "payment_type": "MT103_GPI",
+  "status": "ACCEPTED_SETTLEMENT_IN_PROCESS",
+  "identifiers": {
+    "trn": "PAY-20251126-A5EA",
+    "uetr": "9BBAF64A-631C-4075-A7CF-4A0596CAFF69",
+    "kore_id": "26112513/01140001-840c-0a1b-03e8-0055a29a",
+    "message_id": "MSG-20251126133200-DBDAF9"
+  },
+  "amount": {
+    "value": 250000000.0,
+    "currency": "USD",
+    "formatted": "USD 250,000,000.00"
+  },
+  "source": {
+    "name": "Kore Collective Pty Ltd",
+    "bank": "Citibank N.A.",
+    "swift": "CITIUS33XXX",
+    "branch": "Bronx Branch"
+  },
+  "beneficiary": {
+    "name": "KHADIJA ISLAM PERFUME TRADING L.L.C",
+    "iban": "AE100340003708501517102",
+    "bank": "EMIRATES ISLAMIC BANK (P.J.S.C)",
+    "swift": "MEBLAEADXXX"
+  },
+  "settlement": {
+    "type": "T+0",
+    "value_date": "2025-11-26",
+    "method": "INDA",
+    "clearing": "FDW"
+  },
+  "gpi_tracking": {
+    "enabled": true,
+    "status": "ACSP",
+    "status_description": "Accepted Settlement In Process"
+  },
+  "compliance": {
+    "aml_check": "PASSED",
+    "sanctions_check": "PASSED",
+    "kyc_verified": true,
+    "risk_assessment": "INTERNATIONAL"
+  },
+  "raw_mt103": "{1:F01CITIUS33XXXX0000000000}\n{2:O10300002511261332MEBLAEADXXXX000000000000002511261332N}\n{3:{108:9BBAF64A-631C-4075-A7CF-4A0596CAFF69}}\n{4:\n:20:PAY-20251126-A5EA\n:23B:CRED\n:32A:260625USD250,000,000.00\n:33B:USD250,000,000.00\n:50K:/KORE-COLLECTIVE-CITIBANK-CORPORATE\nKore Collective Pty Ltd\n550 Hunts Point Ave., Bronx, NY 10474, USA\n:52A:CITIUS33XXX\n:53A:/CITIUS33XXX\nCITIBANK N.A. NEW YORK\n:57A:MEBLAEADXXX\nEMIRATES ISLAMIC BANK (P.J.S.C)\n:59:/AE100340003708501517102\nKHADIJA ISLAM PERFUME TRADING L.L.C\nEmirates Islamic Bank Tower, Dubai, United Arab Emirates\n:70:EIB KHADJA SETTLEMENT\nKOREID: 26112513/01140001-840c-0a1b-03e8-0055a29a\n:71A:OUR\n:72:/ACK/REQUEST ACKNOWLEDGMENT\n/BNF/Trade Finance Settlement\n:86:/KORE/PAY-20251126-A5EA/VAL/260625/CHGS/OUR/RMT/EIB KHADJA SETTLEMENT\n-}\n{5:{MAC:00000000}{CHK:000000000000}}",
+  "raw_gpi_tracker": {
+    "uetr": "9BBAF64A-631C-4075-A7CF-4A0596CAFF69",
+    "transaction_reference": "PAY-20251126-A5EA",
+    "kore_id": "26112513/01140001-840c-0a1b-03e8-0055a29a",
+    "message_type": "MT103",
+    "creation_date_time": "2025-11-26T13:32:00.997378+00:00",
+    "instructed_amount": {
+      "amount": 250000000.0,
+      "currency": "USD"
+    },
+    "interbank_settlement_amount": {
+      "amount": 250000000.0,
+      "currency": "USD"
+    },
+    "interbank_settlement_date": "2025-11-26",
+    "payment_status": {
+      "status": "ACSP",
+      "status_reason": "G000",
+      "status_reason_description": "Accepted Settlement In Process"
+    },
+    "initiating_agent": {
+      "bic": "CITIUS33XXX",
+      "name": "Citibank N.A.",
+      "branch": "Bronx Branch"
+    },
+    "instructing_agent": {
+      "bic": "CITIUS33XXX",
+      "name": "Citibank N.A."
+    },
+    "instructed_agent": {
+      "bic": "MEBLAEADXXX",
+      "name": "EMIRATES ISLAMIC BANK (P.J.S.C)"
+    },
+    "debtor": {
+      "name": "Kore Collective Pty Ltd",
+      "account": "KORE-COLLECTIVE-CITIBANK-CORPORATE",
+      "address": "550 Hunts Point Ave., Bronx, NY 10474, USA"
+    },
+    "creditor": {
+      "name": "KHADIJA ISLAM PERFUME TRADING L.L.C",
+      "account": "AE100340003708501517102",
+      "address": "Emirates Islamic Bank Tower, Dubai, United Arab Emirates"
+    },
+    "remittance_information": "EIB KHADJA SETTLEMENT",
+    "charge_bearer": "DEBT",
+    "service_level": "G001",
+    "settlement_method": "INDA",
+    "clearing_system": "FDW",
+    "gpi_member": true,
+    "tracker_status_history": [
+      {
+        "status": "ACSP",
+        "timestamp": "2025-11-26T13:32:00.997378+00:00",
+        "agent_bic": "CITIUS33XXX",
+        "reason_code": "G000",
+        "forwarded_to": "MEBLAEADXXX"
+      }
+    ],
+    "last_update": "2025-11-26T13:32:00.997378+00:00",
+    "expected_settlement": "T+0"
+  },
+  "ack_message": "{1:F21CITIUS33XXXX0000000000}\n{4:{177:2511261332}{451:0}}\n\nSWIFT NETWORK ACKNOWLEDGMENT\n============================\nMessage Reference: PAY-20251126-A5EA\nUETR: 9BBAF64A-631C-4075-A7CF-4A0596CAFF69\nMessage Type: MT103\nStatus: ACCEPTED\nTimestamp: 2025-11-26 13:32:00 UTC\n\nOriginal Message Details:\n- Sender: CITIUS33XXX\n- Receiver: MEBLAEADXXX\n- Amount: USD 250,000,000.00\n- Value Date: 2025-11-26\n\nNetwork Response:\n- NAK Code: 0 (No Error)\n- Delivery Status: DELIVERED\n- GPI Tracking: ENABLED\n- Settlement Status: PROCESSING\n\nThis acknowledgment confirms that the message has been accepted\nby the SWIFT network and is being processed for delivery to the\nreceiving institution.\n\nACK Reference: ACK-4CEFD14E6980\n",
+  "generated_at": "2025-11-26T13:32:00.997307+00:00",
+  "document_hash": "cb755fbdc1090041272f0613c963ea2d9798eec19ab61cf401e2f9a4f59a733d",
+  "visibility_state": "SPENDABLE",
+  "node_desk_status": "FINAL",
+  "pasa_required": false,
+  "resync_timestamp": "2026-03-12T09:36:31.625813+00:00",
+  "resync_status": "INTL_RESYNCED",
+  "truthful_pipeline": true,
+  "ledger_merge": "CONSENSUS",
+  "sweep_status": "SWEPT",
+  "sweep_timestamp": "2026-03-12T09:36:31.940214+00:00",
+  "sweep_reissue": true,
+  "force_local_post": true,
+  "force_local_post_timestamp": "2026-03-12T10:25:01.142938+00:00",
+  "local_post_status": "FORCE_POSTED",
+  "local_post_method": "GFO_AFTER_REPAIR",
+  "last_mile_closing": true,
+  "last_mile_closing_timestamp": "2026-03-12T10:25:01.142938+00:00",
+  "last_mile_status": "CLOSED",
+  "last_mile_sequence": "GFO -> FORCE_POST -> LAST_MILE -> CLOSED",
+  "gfo_applied": true,
+  "gfo_timestamp": "2026-03-12T10:25:01.142938+00:00",
+  "gfo_operation": "FORCE_POST_AFTER_REPAIR",
+  "gfo_status": "COMPLETED",
+  "gfo_sequence": "REPAIR -> GFO -> FORCE_POST -> LAST_MILE_CLOSE",
+  "visibility_visible": true,
+  "visibility_visible_timestamp": "2026-03-12T09:36:31.625813+00:00",
+  "visibility_dependable": true,
+  "visibility_dependable_timestamp": "2026-03-12T09:36:31.625813+00:00",
+  "visibility_available": true,
+  "visibility_available_timestamp": "2026-03-12T09:36:31.625813+00:00",
+  "visibility_spendable": true,
+  "visibility_spendable_timestamp": "2026-03-12T09:36:31.625813+00:00",
+  "visibility_pipeline_progression": "VISIBLE -> DEPENDABLE -> AVAILABLE -> SPENDABLE",
+  "visibility_pipeline_complete": true
+}

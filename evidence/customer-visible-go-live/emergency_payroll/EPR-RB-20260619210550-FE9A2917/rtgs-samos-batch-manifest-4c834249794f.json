@@ -1,0 +1,27 @@
+{
+  "canonical_sha256": "4c834249794fb3dd7744448c98c3d49ec7728f7fdf2e892f37bb96a183551096",
+  "evidence": {
+    "batchReference": "PASA-BATCH-EPR-RB-20260619210550-FE9A2917",
+    "beneficiaryIds": [
+      "EMP-159585",
+      "EMP-167835",
+      "EMP-315487",
+      "EMP-387890",
+      "EMP-451950",
+      "EMP-484554",
+      "EMP-515044",
+      "EMP-518155",
+      "EMP-618936",
+      "EMP-826071",
+      "EMP-923811",
+      "EMP-940133"
+    ],
+    "paymentCount": 12,
+    "rail": "PASA",
+    "runbookId": "EPR-RB-20260619210550-FE9A2917",
+    "totalByCurrency": {
+      "ZAR": 9664135.0
+    }
+  },
+  "lick_signature_hex": "d44bed9885aaf260ddd472cad4c5e82cd786c0c8431712ec1f81ac7a9e6c18c9"
+}

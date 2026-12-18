@@ -1,0 +1,10 @@
+{
+  "sourceSha": "af99df308d1cc4032a2c95269cb455548e4b3cde",
+  "manifestSha256": "909b02585140dd7d3c871d3fc979d0b427832bc08a3fed7fba0967e066f3b372",
+  "execute": true,
+  "executionIntentObject": {
+    "runbookId": "RB-API-REDIS-READ-RBAC-APPLY-001",
+    "requestedAction": "INSTALL_APPROVED_REDIS_READ_GRANTS",
+    "financialExecution": false
+  }
+}

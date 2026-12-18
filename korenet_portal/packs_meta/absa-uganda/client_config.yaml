@@ -1,0 +1,60 @@
+# KoreNet Rails — Tenant Configuration
+# Tenant: Absa Bank Uganda Limited
+# Subdomain: absa-uganda.korenet.cloud
+# Generated: May 27, 2026
+
+tenant:
+  id: absa-uganda
+  name: "Absa Bank Uganda Limited"
+  type: "Commercial Bank"
+  subdomain: absa-uganda.korenet.cloud
+  registration: "Kore Collective (Pty) Ltd · 2020/118214/07"
+  swift_code:        BARBUGKX
+  branch_code:       "020001"
+  jurisdiction:      BOU
+  regulatory_tier:   TIER_1_INSTITUTIONAL
+  weekly_limit:      "300000000.00"
+  settlement_currency: UGX
+
+endpoints:
+  portal: https://korenet.cloud
+  rails:  https://absa-uganda.korenet.cloud
+  api:    https://api.korenet.cloud
+  oauth:  https://auth.korenet.cloud
+  token_url: https://auth.korenet.cloud/oauth2/token
+  jwks_url: https://auth.korenet.cloud/.well-known/jwks.json
+  openid_configuration: https://auth.korenet.cloud/.well-known/openid-configuration
+
+oauth2:
+  grant_type: client_credentials
+  client_id: "ab_e1eeb58612a3a58641332e96bc3c34a8"
+  client_secret: REDACTED_PROVIDED_AT_BUILD_FROM_KEY_VAULT
+  audience:
+    - https://api.korenet.cloud
+    - https://absa-uganda.korenet.cloud
+  scope: "rails:read rails:write transfers:read transfers:write vault:read ledger:read sentinel:read kip:submit vault:write vault:pair transfers:bulk compliance:read"
+
+mtls:
+  enabled: true
+  client_certificate: certificates/absa-uganda-client.crt
+  client_key:         certificates/absa-uganda-client.key
+  client_bundle_pem:  certificates/absa-uganda-client.pem
+  client_bundle_pfx:  certificates/absa-uganda-client.pfx
+  client_fullchain:   certificates/absa-uganda-client.fullchain.pem
+  pfx_passphrase:     "REDACTED_PROVIDED_AT_BUILD_FROM_KEY_VAULT"
+  issuing_ca:         certificates/korenet-issuing-ca.crt
+  sha256_fingerprint: "19:D4:AF:C8:94:3F:B4:6F:57:6F:35:79:1A:CC:44:C7:C4:FC:F3:D7:79:69:EF:90:09:29:12:39:09:DB:2F:0D"
+  sha1_fingerprint:   "4A:1D:D1:4C:01:8A:3F:F9:4F:BC:D9:81:57:69:57:3C:59:96:59:6D"
+  subject_dn:         "UG, ST = Kampala, L = Kampala, O = KoreNet Rails, OU = Absa Bank Uganda Limited, CN = absa-uganda.korenet.cloud, emailAddress = ops@absa-uganda.korenet.cloud"
+  valid_from:         "May 27, 2026"
+  valid_until:        "May 27, 2027"
+
+security:
+  jwt_algorithm: HS256
+  jwt_kid: korenet-rails-hs256-g1
+  jwt_secret_env: ABSA_UGANDA_JWT_SECRET
+  bearer_token_env: ABSA_UGANDA_JWT
+  fail_closed: true
+  lick_signing: required
+  sentinel_tier: B
+  signatories_required: 2

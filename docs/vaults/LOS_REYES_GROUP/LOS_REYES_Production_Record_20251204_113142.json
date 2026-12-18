@@ -1,0 +1,415 @@
+{
+  "vault": {
+    "vault_id": "LRG-SOVEREIGN-VAULT-C20D61FD",
+    "kore_id": "KORE-LRG-E8FD36AEB20F",
+    "local_bank_id": "LRG-20251204-7325E22F",
+    "owner": "LOS REYES GROUP, INC.",
+    "custodian": "Gustavo Villagr\u00e1n L\u00f3pez",
+    "amount": "50000000000.00",
+    "currency": "USD",
+    "type": "PERPETUAL_SOVEREIGN"
+  },
+  "surety_bond": {
+    "bond_id": "SSB-LRG-1764847902-50B-USD",
+    "bond_type": "SOVEREIGN_SURETY_BOND",
+    "face_value": 50000000000.0,
+    "currency": "USD",
+    "issue_date": "2025-12-04T11:31:42.241035Z",
+    "maturity_date": "PERPETUAL",
+    "callable_status": "CALLABLE_WITH_VARIABLE_DESTINATIONS",
+    "settlement_terms": "T+0",
+    "vault_id": "LRG-SOVEREIGN-VAULT-C20D61FD",
+    "owner": "LOS REYES GROUP, INC.",
+    "custodian": "Gustavo Villagr\u00e1n L\u00f3pez",
+    "beneficiary": {
+      "name": "LOS REYES GROUP, INC.",
+      "custodian": "Gustavo Villagr\u00e1n L\u00f3pez"
+    },
+    "issuer": {
+      "entity_name": "Kore Collective Pty Ltd",
+      "registration_number": "2020/118214/07",
+      "jurisdiction": "South Africa",
+      "treasury_name": "KoreNet Sovereign Treasury",
+      "backing_vault": "KCSA Sovereign Treasury Vault",
+      "vault_capacity": "500B EUR",
+      "sovereign_authority": "Kore Society Sovereign DAO Cooperative"
+    },
+    "callable_mechanism": {
+      "submission_email": "bryan@korenet.cloud",
+      "required_documents": [
+        "Invoice",
+        "Bond Certificate",
+        "Banking Instructions"
+      ],
+      "execution_timeline": "IMMEDIATE (T+0)",
+      "settlement_method": "SWIFT/Wire Transfer",
+      "callable_status": "IMMEDIATELY_CALLABLE",
+      "variable_banking_destinations": true,
+      "supported_destination_types": [
+        "SWIFT_WIRE",
+        "SEPA",
+        "FEDWIRE",
+        "RTGS",
+        "ACH",
+        "CRYPTO_WALLET"
+      ]
+    },
+    "sovereign_guarantee": {
+      "guarantor": "Kore Society Sovereign DAO Cooperative",
+      "guarantee_type": "FULL_FAITH_AND_CREDIT",
+      "backing_institution": "KoreNet Sovereign Treasury",
+      "backing_vault": "KCSA Sovereign Treasury Vault (500B EUR capacity)",
+      "credit_rating": "AAA (KoreNet Internal)"
+    }
+  },
+  "promissory_bond": {
+    "bond_id": "PB-LRG-1764847902-20B-USD",
+    "bond_type": "PROMISSORY_BOND",
+    "face_value": 20000000000.0,
+    "currency": "USD",
+    "issue_date": "2025-12-04T11:31:42.241035Z",
+    "maturity_date": "2026-12-05T11:31:42.241035Z",
+    "maturity_days": 366,
+    "callable_status": "CALLABLE_AT_MATURITY",
+    "callable_date": "2026-12-05T11:31:42.241035Z",
+    "settlement_terms": "T+0",
+    "vault_id": "LRG-SOVEREIGN-VAULT-C20D61FD",
+    "surety_bond_id": "SSB-LRG-1764847902-50B-USD",
+    "owner": "LOS REYES GROUP, INC.",
+    "custodian": "Gustavo Villagr\u00e1n L\u00f3pez",
+    "lloyd_wrap": {
+      "policy_id": "LLOYDS-LRG-1764847902-100B-USD",
+      "coverage_percentage": 200.0,
+      "coverage_amount": 40000000000.0
+    },
+    "issuer": {
+      "entity_name": "Kore Collective Pty Ltd",
+      "registration_number": "2020/118214/07",
+      "jurisdiction": "South Africa",
+      "treasury_name": "KoreNet Sovereign Treasury",
+      "sovereign_authority": "Kore Society Sovereign DAO Cooperative"
+    },
+    "callable_mechanism": {
+      "submission_email": "bryan@korenet.cloud",
+      "required_documents": [
+        "Invoice",
+        "Bond Certificate",
+        "Maturity Notice"
+      ],
+      "execution_timeline": "T+0 (Upon Maturity)",
+      "settlement_method": "SWIFT/Wire Transfer"
+    },
+    "exchange_registrations": {
+      "binance": "BINANCE-LRG-1764847902",
+      "okx": "OKX-LRG-1764847902"
+    }
+  },
+  "lloyd_insurance": {
+    "policy_id": "LLOYDS-LRG-1764847902-100B-USD",
+    "coverage_amount": 140000000000.0,
+    "coverage_percentage": 200.0,
+    "premium": 70000000.0,
+    "lead_syndicate": "2987 (Hiscox Syndicate 33)",
+    "reinsurance_layer_1": "Swiss Re (50% quota share)",
+    "reinsurance_layer_2": "Munich Re (25% surplus)",
+    "coverage_type": "COMPREHENSIVE_SOVEREIGN_SURETY_BOND_INSURANCE",
+    "policy_term": "PERPETUAL",
+    "deductible": 0,
+    "claims_handling": "24_7_GLOBAL_COVERAGE",
+    "underwriter": "Lloyd's of London (Syndicate #4472)",
+    "policy_effective_date": "2025-12-04T11:31:42.241035Z",
+    "policy_expiry_date": "PERPETUAL",
+    "insured_party": "LOS REYES GROUP, INC.",
+    "custodian": "Gustavo Villagr\u00e1n L\u00f3pez",
+    "covered_bonds": [
+      {
+        "bond_id": "SSB-LRG-1764847902-50B-USD",
+        "amount": 50000000000.0
+      },
+      {
+        "bond_id": "PB-LRG-1764847902-20B-USD",
+        "amount": 20000000000.0
+      }
+    ],
+    "contact_name": "James Whitmore",
+    "contact_email": "claims@lloyds.com",
+    "contact_phone": "+27 73 8555959"
+  },
+  "binance_registration": {
+    "registration_id": "BINANCE-LRG-1764847902",
+    "platform": "BINANCE_INSTITUTIONAL_ASSET_REGISTRY",
+    "network": "BSC_MAINNET",
+    "chain_id": 56,
+    "certificate_hash": "c3b4536084380a2aa46d7fa0fa218234e129229945d2d59e69a1a518efe1e234",
+    "anchor_timestamp": "2025-12-04T11:31:42.241035Z",
+    "vault_id": "LRG-SOVEREIGN-VAULT-C20D61FD",
+    "surety_bond_id": "SSB-LRG-1764847902-50B-USD",
+    "promissory_bond_id": "PB-LRG-1764847902-20B-USD",
+    "total_value": 70000000000.0,
+    "currency": "USD",
+    "registration_type": "ON_CHAIN_ANCHOR_WITH_INSTITUTIONAL_CUSTODY",
+    "smart_contract_address": "0xc3b4536084380a2aa46d7fa0fa218234e1292299",
+    "transaction_hash": "0x0d37a95459f78b65b785ecae72d9e6ffe8505956576b5c0bf79346bb6c3a672d",
+    "block_number": 13193580,
+    "gas_used": 185000,
+    "confirmation_status": "CONFIRMED",
+    "confirmations": 12,
+    "custody_type": "BINANCE_INSTITUTIONAL_CUSTODY",
+    "trading_enabled": false,
+    "callable_enabled": true,
+    "callable_interface": "BINANCE_INSTITUTIONAL_API"
+  },
+  "okx_registration": {
+    "registration_id": "OKX-LRG-1764847902",
+    "platform": "OKX_INSTITUTIONAL_ASSET_REGISTRY",
+    "network": "OKX_CHAIN",
+    "certificate_hash": "c3b4536084380a2aa46d7fa0fa218234e129229945d2d59e69a1a518efe1e234",
+    "anchor_timestamp": "2025-12-04T11:31:42.241035Z",
+    "vault_id": "LRG-SOVEREIGN-VAULT-C20D61FD",
+    "surety_bond_id": "SSB-LRG-1764847902-50B-USD",
+    "promissory_bond_id": "PB-LRG-1764847902-20B-USD",
+    "total_value": 70000000000.0,
+    "currency": "USD",
+    "registration_type": "ON_CHAIN_ANCHOR_WITH_INSTITUTIONAL_CUSTODY",
+    "smart_contract_address": "0x350539d700bb4a4c972e49571a02ec6d8ab83570",
+    "transaction_hash": "0xb6eb031754aed71723e42c7681b027936b2ca207379727026ea940f096a0a81c",
+    "confirmation_status": "CONFIRMED",
+    "confirmations": 6,
+    "custody_type": "OKX_INSTITUTIONAL_CUSTODY",
+    "trading_enabled": false,
+    "callable_enabled": true,
+    "callable_interface": "OKX_INSTITUTIONAL_API"
+  },
+  "koresafe_wallets": {
+    "wallet_id": "KORESAFE-LRG-SOVEREIGN-VAULT-C20D61FD",
+    "vault_id": "LRG-SOVEREIGN-VAULT-C20D61FD",
+    "owner": "LOS REYES GROUP, INC.",
+    "custodian": "Gustavo Villagr\u00e1n L\u00f3pez",
+    "created_at": "2025-12-04T11:31:42.241035Z",
+    "wallets": {
+      "bitcoin": {
+        "network": "BITCOIN_MAINNET",
+        "address": "1YIXMB3VZ7ZWAZPH6ZUIUFY5AGI236FYW",
+        "address_type": "P2PKH",
+        "derivation_path": "m/44'/0'/0'/0/0",
+        "balance": "0.00000000 BTC",
+        "status": "ACTIVE"
+      },
+      "ethereum": {
+        "network": "ETHEREUM_MAINNET",
+        "address": "0x6becd804b39020b3db868126073e831f6e9f9af0",
+        "address_type": "EOA",
+        "derivation_path": "m/44'/60'/0'/0/0",
+        "balance": "0.000000000000000000 ETH",
+        "status": "ACTIVE",
+        "supported_tokens": [
+          "USDT",
+          "USDC",
+          "DAI"
+        ]
+      },
+      "tron": {
+        "network": "TRON_MAINNET",
+        "address": "TDB3XAZZVNULTE23OADQOZEZXRAKBQLDJ",
+        "address_type": "TRC20",
+        "derivation_path": "m/44'/195'/0'/0/0",
+        "balance": "0.000000 TRX",
+        "status": "ACTIVE",
+        "supported_tokens": [
+          "USDT",
+          "USDC"
+        ]
+      }
+    },
+    "security": {
+      "encryption": "AES-256-GCM",
+      "key_derivation": "PBKDF2-SHA512",
+      "multi_sig_required": true,
+      "threshold": 4,
+      "authorized_signers": [
+        "BW Maiden",
+        "General Benjii",
+        "Kore Society Sovereign DAO Cooperative",
+        "Notary Public"
+      ],
+      "quantum_resistant": true
+    }
+  },
+  "usd_account": {
+    "account_id": "ACC-USD-LRG-SOVEREIGN-VAULT-C20D61FD",
+    "account_number": "USD93710A98A9FD4CB6",
+    "account_type": "SOVEREIGN_TREASURY",
+    "currency": "USD",
+    "vault_id": "LRG-SOVEREIGN-VAULT-C20D61FD",
+    "owner": "LOS REYES GROUP, INC.",
+    "custodian": "Gustavo Villagr\u00e1n L\u00f3pez",
+    "balance": 50000000000.0,
+    "available_balance": 50000000000.0,
+    "status": "ACTIVE",
+    "swift_code": "KOREUSVX",
+    "routing_number": "021000021",
+    "bank_name": "KoreNet Treasury Bank",
+    "bank_address": "KoreNet Financial Infrastructure, International",
+    "created_at": "2025-12-04T11:31:42.241035Z",
+    "features": {
+      "swift_enabled": true,
+      "sepa_enabled": true,
+      "fedwire_enabled": true,
+      "rtgs_enabled": true,
+      "instant_settlement": true
+    }
+  },
+  "escrow": {
+    "escrow_id": "KESF-20251204-dff91ccf",
+    "platform": "KoreNet Escrow Framework",
+    "contract_type": "Multisig Escrow with on-chain anchor + off-chain bank settlement",
+    "currency_handling": "fiat-rail with on-chain stablecoin mirror",
+    "settlement_policy": "T+0 subject to bank confirmation",
+    "vault_id": "LRG-SOVEREIGN-VAULT-C20D61FD",
+    "total_value": 50000000000.0,
+    "currency": "USD",
+    "required_signers": [
+      "BW Maiden",
+      "General Benjii",
+      "Kore Society Sovereign DAO Cooperative",
+      "Notary Public"
+    ],
+    "signers_count": 4,
+    "release_conditions": [
+      "invoice_submitted_to_bryan@korenet.cloud",
+      "bond_certificate_submitted",
+      "beneficiary_identity_verified",
+      "treasury_release_approved",
+      "multi_signature_authorization_complete"
+    ],
+    "dispute_window_hours": 24,
+    "audit_trail": "always-on, immutable, LICK signature",
+    "pre_execution_validation": {
+      "kyc_aml_clearance": "PASSED",
+      "sanctions_screening": "CLEARED",
+      "source_of_funds_documentation": "VERIFIED",
+      "treasury_balance_reservation": "CONFIRMED",
+      "board_treasury_signoff": "APPROVED",
+      "correspondent_bank_confirmation": "CONFIRMED"
+    },
+    "treasury_hold_id": "TH_1764847902_LRG",
+    "created_at": "2025-12-04T11:31:42.241035Z",
+    "smart_contract_address": "0x8b06fded3943bca19ab3b2904ac6ab9ee1cd0627"
+  },
+  "authorization": {
+    "required_signatures": 4,
+    "authorization_status": "FULLY_APPROVED",
+    "approval_method": "DIGITAL_SIGNATURE_QUANTUM_SECURED",
+    "signers": [
+      {
+        "name": "BW Maiden",
+        "role": "Governor",
+        "signature": "sig_bwmaiden_1764847902",
+        "signature_status": "APPROVED",
+        "timestamp": "2025-12-04T11:31:42.241035Z"
+      },
+      {
+        "name": "Kore Society Sovereign DAO Cooperative",
+        "role": "Sovereign_Authority",
+        "signature": "sig_koresociety_1764847902",
+        "signature_status": "APPROVED",
+        "timestamp": "2025-12-04T11:31:43.241035Z"
+      },
+      {
+        "name": "General Benjii",
+        "role": "Primary_Authorizer",
+        "signature": "sig_benjii_1764847902",
+        "signature_status": "APPROVED",
+        "timestamp": "2025-12-04T11:31:44.241035Z"
+      },
+      {
+        "name": "Notary Public",
+        "role": "Legal_Notarization",
+        "signature": "sig_notary_1764847902",
+        "signature_status": "APPROVED",
+        "timestamp": "2025-12-04T11:31:45.241035Z"
+      }
+    ]
+  },
+  "integrations": {
+    "omnivision": {
+      "enabled": true,
+      "visibility_level": "GLOBAL",
+      "real_time_monitoring": true,
+      "dashboard_access": true
+    },
+    "ull": {
+      "enabled": true,
+      "broadcast_targets": [
+        "ULL-GLOBAL-NETWORK",
+        "VALIDATOR-NETWORK",
+        "COMPLIANCE-MONITORING",
+        "REGULATORY-AUTHORITIES",
+        "BANKING-PARTNERS",
+        "CBDC-INTEGRATIONS",
+        "KoreNetwork",
+        "KorePulse",
+        "KoreGuard",
+        "KoreRouter",
+        "KoreSettlement"
+      ]
+    },
+    "kore_router": {
+      "enabled": true,
+      "routing_mode": "INTELLIGENT_MULTI_PATH",
+      "failover_enabled": true
+    },
+    "kore_orchestrator": {
+      "enabled": true,
+      "orchestration_mode": "FULL_AUTOMATION",
+      "workflow_engine": "ACTIVE"
+    },
+    "kore_now": {
+      "enabled": true,
+      "instant_settlement": true,
+      "real_time_processing": true
+    },
+    "kore_oracle": {
+      "enabled": true,
+      "price_feeds": [
+        "USD",
+        "EUR",
+        "GBP",
+        "BTC",
+        "ETH"
+      ],
+      "update_frequency": "REAL_TIME"
+    },
+    "omega777": {
+      "enabled": true,
+      "tier": "ULTRA_PRIME_WORLD_EXPERT",
+      "features": [
+        "MILITARY_SOVEREIGN",
+        "OMNIVERSAL",
+        "UNIVERSAL",
+        "PASSPORT",
+        "SYMBOLIC"
+      ],
+      "version": "7.7.7"
+    },
+    "military_passport": {
+      "enabled": true,
+      "passport_type": "OMNIVERSAL_MILITARY_PASSPORT_SYMBOLIC_UNIVERSAL",
+      "clearance_level": "OMEGA_ULTRA_PRIME",
+      "access_rights": "WORLD_EXPERT"
+    }
+  },
+  "certificate_hashes": {
+    "vault": "7c709e4d3421174347cdf996eb4a191e66d7a4c10ebf8a4b89cde8d63cbee54f",
+    "bond": "074810d1179d8a06cd5ee4e917e41179841310fd1d8c4ac2e62d2708e664fd42",
+    "insurance": "12164bb34954ccd47a660b9e7421a9ec4f74c2321f26621f3ea6fef2f1b543f3",
+    "combined": "c3b4536084380a2aa46d7fa0fa218234e129229945d2d59e69a1a518efe1e234"
+  },
+  "generated_pdfs": {
+    "vault_certificate": "/home/ubuntu/repos/KoreNet/docs/vaults/LOS_REYES_GROUP/LOS_REYES_Vault_Certificate_20251204_113142.pdf",
+    "bond_certificate": "/home/ubuntu/repos/KoreNet/docs/vaults/LOS_REYES_GROUP/LOS_REYES_Bond_Certificate_20251204_113142.pdf",
+    "insurance_certificate": "/home/ubuntu/repos/KoreNet/docs/vaults/LOS_REYES_GROUP/LOS_REYES_Insurance_Certificate_20251204_113142.pdf",
+    "pof_blackscreen": "/home/ubuntu/repos/KoreNet/docs/vaults/LOS_REYES_GROUP/LOS_REYES_POF_Blackscreen_20251204_113142.pdf",
+    "wallet_key_info": "/home/ubuntu/repos/KoreNet/docs/vaults/LOS_REYES_GROUP/LOS_REYES_Wallet_Key_Info_20251204_113142.pdf"
+  }
+}

@@ -1,0 +1,46 @@
+{
+  "artifact": "manual-payments-hold-card",
+  "title": "Manual Payments Hold Card — 10MM",
+  "titleLabelIsCaptionOnly": true,
+  "status": "PURPLE_LIGHT_HOLD",
+  "mode": "MANUAL_RECORD_ONLY",
+  "logging": "LICK Logging Reference",
+  "moneyMovement": false,
+  "paymentExecution": false,
+  "authorization": false,
+  "proofOfFunds": false,
+  "armed": false,
+  "signed": false,
+  "boundaries": [
+    "No payment execution",
+    "No bank connectivity",
+    "No SWIFT execution",
+    "No credential storage",
+    "No payroll execution",
+    "No transaction authorization"
+  ],
+  "nonFabricationRule": "All authoritative fields below are SOURCE REQUIRED placeholders. Populate ONLY from the approved-workflow source record. Do not invent, estimate, or autocomplete any value.",
+  "record": {
+    "recordReference": "SOURCE REQUIRED — do not fabricate",
+    "approvedWorkflowId": "SOURCE REQUIRED — do not fabricate",
+    "amount": "SOURCE REQUIRED — do not fabricate",
+    "currency": "SOURCE REQUIRED — do not fabricate",
+    "sourceAccountReference": "SOURCE REQUIRED — do not fabricate (masked/last-four only)",
+    "beneficiaryReference": "SOURCE REQUIRED — do not fabricate (masked/last-four only)",
+    "holdReason": "SOURCE REQUIRED — do not fabricate",
+    "accountableHuman": "SOURCE REQUIRED — do not fabricate",
+    "receiptId": "SOURCE REQUIRED — do not fabricate",
+    "auditId": "SOURCE REQUIRED — do not fabricate",
+    "correlationId": "SOURCE REQUIRED — do not fabricate",
+    "lickLoggingReference": "SOURCE REQUIRED — do not fabricate",
+    "recordCapturedUtc": "SOURCE REQUIRED — do not fabricate",
+    "reviewOutcome": "SOURCE REQUIRED — do not fabricate"
+  },
+  "approvedFlow": [
+    "Human completes runbook",
+    "Evidence captured",
+    "Audit receipt generated",
+    "Receipt reviewed",
+    "Existing approved financial workflow used"
+  ]
+}

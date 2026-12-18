@@ -1,0 +1,175 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: omega20-residency-intelligence
+  namespace: default
+  labels: { app: omega20-residency-intelligence, tier: intelligence, version: "1.0.0" }
+spec:
+  replicas: 2
+  selector: { matchLabels: { app: omega20-residency-intelligence } }
+  template:
+    metadata: { labels: { app: omega20-residency-intelligence, version: "1.0.0" } }
+    spec:
+      securityContext: { runAsNonRoot: true, runAsUser: 1000, fsGroup: 1000, seccompProfile: { type: RuntimeDefault } }
+      containers:
+        - name: res
+          image: korenetsacr.azurecr.io/omega20-residency-intelligence:1.0.0
+          ports: [ { containerPort: 8080, name: http } ]
+          env:
+            - { name: RES_AUTH_ENFORCE, value: "false" }
+            - { name: HEALTH_PORT, value: "8080" }
+            - name: RES_LICK_KEY
+              valueFrom: { secretKeyRef: { name: omega20-res-secrets, key: RES_LICK_KEY } }
+          securityContext: { allowPrivilegeEscalation: false, readOnlyRootFilesystem: true, capabilities: { drop: ["ALL"] } }
+          resources: { requests: { cpu: "100m", memory: "256Mi" }, limits: { cpu: "1000m", memory: "768Mi" } }
+          volumeMounts: [ { name: tmp, mountPath: /tmp } ]
+          livenessProbe: { httpGet: { path: /health, port: 8080 }, initialDelaySeconds: 10, periodSeconds: 20 }
+          readinessProbe: { httpGet: { path: /readyz, port: 8080 }, initialDelaySeconds: 5, periodSeconds: 10 }
+      volumes: [ { name: tmp, emptyDir: {} } ]
+---
+apiVersion: v1
+kind: Service
+metadata: { name: omega20-residency-intelligence, namespace: default, labels: { app: omega20-residency-intelligence } }
+spec:
+  type: ClusterIP
+  selector: { app: omega20-residency-intelligence }
+  ports: [ { name: http, port: 80, targetPort: 8080 } ]
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: mcp-residency-intelligence
+  namespace: default
+  labels: { app: mcp-residency-intelligence, tier: mcp, version: "1.0.0" }
+spec:
+  replicas: 1
+  selector: { matchLabels: { app: mcp-residency-intelligence } }
+  template:
+    metadata: { labels: { app: mcp-residency-intelligence, version: "1.0.0" } }
+    spec:
+      securityContext: { runAsNonRoot: true, runAsUser: 1000, fsGroup: 1000, seccompProfile: { type: RuntimeDefault } }
+      containers:
+        - name: mcp
+          image: korenetsacr.azurecr.io/mcp-residency-intelligence-server:1.0.0
+          ports: [ { containerPort: 8080, name: http } ]
+          env:
+            - { name: MCP_HTTP_ENABLED, value: "true" }
+            - { name: HEALTH_PORT, value: "8080" }
+          securityContext: { allowPrivilegeEscalation: false, readOnlyRootFilesystem: true, capabilities: { drop: ["ALL"] } }
+          resources: { requests: { cpu: "50m", memory: "128Mi" }, limits: { cpu: "500m", memory: "256Mi" } }
+          livenessProbe: { httpGet: { path: /health, port: 8080 }, initialDelaySeconds: 10, periodSeconds: 20 }
+          readinessProbe: { httpGet: { path: /readyz, port: 8080 }, initialDelaySeconds: 5, periodSeconds: 10 }
+---
+apiVersion: v1
+kind: Service
+metadata: { name: mcp-residency-intelligence, namespace: default, labels: { app: mcp-residency-intelligence } }
+spec:
+  type: ClusterIP
+  selector: { app: mcp-residency-intelligence }
+  ports: [ { name: http, port: 80, targetPort: 8080 } ]
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata: { name: omega20-res-pdb, namespace: default }
+spec:
+  minAvailable: 1
+  selector: { matchLabels: { app: omega20-residency-intelligence } }
+---
+apiVersion: autoscaling/v2
+kind: HorizontalPodAutoscaler
+metadata: { name: omega20-res-hpa, namespace: default }
+spec:
+  scaleTargetRef: { apiVersion: apps/v1, kind: Deployment, name: omega20-residency-intelligence }
+  minReplicas: 2
+  maxReplicas: 6
+  metrics:
+    - type: Resource
+      resource: { name: cpu, target: { type: Utilization, averageUtilization: 70 } }
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: omega20-supplychain-intelligence
+  namespace: default
+  labels: { app: omega20-supplychain-intelligence, tier: intelligence, version: "1.0.0" }
+spec:
+  replicas: 2
+  selector: { matchLabels: { app: omega20-supplychain-intelligence } }
+  template:
+    metadata: { labels: { app: omega20-supplychain-intelligence, version: "1.0.0" } }
+    spec:
+      securityContext: { runAsNonRoot: true, runAsUser: 1000, fsGroup: 1000, seccompProfile: { type: RuntimeDefault } }
+      containers:
+        - name: sci
+          image: korenetsacr.azurecr.io/omega20-supplychain-intelligence:1.0.0
+          ports: [ { containerPort: 8080, name: http } ]
+          env:
+            - { name: SCI_AUTH_ENFORCE, value: "false" }
+            - { name: HEALTH_PORT, value: "8080" }
+            - name: SCI_LICK_KEY
+              valueFrom: { secretKeyRef: { name: omega20-sci-secrets, key: SCI_LICK_KEY } }
+          securityContext: { allowPrivilegeEscalation: false, readOnlyRootFilesystem: true, capabilities: { drop: ["ALL"] } }
+          resources: { requests: { cpu: "100m", memory: "256Mi" }, limits: { cpu: "1000m", memory: "768Mi" } }
+          volumeMounts: [ { name: tmp, mountPath: /tmp } ]
+          livenessProbe: { httpGet: { path: /health, port: 8080 }, initialDelaySeconds: 10, periodSeconds: 20 }
+          readinessProbe: { httpGet: { path: /readyz, port: 8080 }, initialDelaySeconds: 5, periodSeconds: 10 }
+      volumes: [ { name: tmp, emptyDir: {} } ]
+---
+apiVersion: v1
+kind: Service
+metadata: { name: omega20-supplychain-intelligence, namespace: default, labels: { app: omega20-supplychain-intelligence } }
+spec:
+  type: ClusterIP
+  selector: { app: omega20-supplychain-intelligence }
+  ports: [ { name: http, port: 80, targetPort: 8080 } ]
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: mcp-supplychain-intelligence
+  namespace: default
+  labels: { app: mcp-supplychain-intelligence, tier: mcp, version: "1.0.0" }
+spec:
+  replicas: 1
+  selector: { matchLabels: { app: mcp-supplychain-intelligence } }
+  template:
+    metadata: { labels: { app: mcp-supplychain-intelligence, version: "1.0.0" } }
+    spec:
+      securityContext: { runAsNonRoot: true, runAsUser: 1000, fsGroup: 1000, seccompProfile: { type: RuntimeDefault } }
+      containers:
+        - name: mcp
+          image: korenetsacr.azurecr.io/mcp-supplychain-intelligence-server:1.0.0
+          ports: [ { containerPort: 8080, name: http } ]
+          env:
+            - { name: MCP_HTTP_ENABLED, value: "true" }
+            - { name: HEALTH_PORT, value: "8080" }
+          securityContext: { allowPrivilegeEscalation: false, readOnlyRootFilesystem: true, capabilities: { drop: ["ALL"] } }
+          resources: { requests: { cpu: "50m", memory: "128Mi" }, limits: { cpu: "500m", memory: "256Mi" } }
+          livenessProbe: { httpGet: { path: /health, port: 8080 }, initialDelaySeconds: 10, periodSeconds: 20 }
+          readinessProbe: { httpGet: { path: /readyz, port: 8080 }, initialDelaySeconds: 5, periodSeconds: 10 }
+---
+apiVersion: v1
+kind: Service
+metadata: { name: mcp-supplychain-intelligence, namespace: default, labels: { app: mcp-supplychain-intelligence } }
+spec:
+  type: ClusterIP
+  selector: { app: mcp-supplychain-intelligence }
+  ports: [ { name: http, port: 80, targetPort: 8080 } ]
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata: { name: omega20-sci-pdb, namespace: default }
+spec:
+  minAvailable: 1
+  selector: { matchLabels: { app: omega20-supplychain-intelligence } }
+---
+apiVersion: autoscaling/v2
+kind: HorizontalPodAutoscaler
+metadata: { name: omega20-sci-hpa, namespace: default }
+spec:
+  scaleTargetRef: { apiVersion: apps/v1, kind: Deployment, name: omega20-supplychain-intelligence }
+  minReplicas: 2
+  maxReplicas: 6
+  metrics:
+    - type: Resource
+      resource: { name: cpu, target: { type: Utilization, averageUtilization: 70 } }
