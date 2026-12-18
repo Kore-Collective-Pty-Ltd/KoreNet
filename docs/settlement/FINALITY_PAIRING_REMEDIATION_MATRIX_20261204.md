@@ -16,7 +16,7 @@ This document is evidence, not a release certificate. No financial dispatch was 
 | Nostro/vostro doctrine | `docs/whitepapers/nostromanagement.md` | `KN-WP-038`; last commit `f9aba428348ec8f2c2687c722c72e66f9e560041` |
 | Nostro reconciliation contract | `docs/architecture/nostro-reconciliation.md` | last commit `0192635d23a410baec869681f137423b850a91f1` |
 | KSSCP pairing schema | `config/ksscp/pairing-manifest.schema.json` | repository schema; this remediation adds explicit lifecycle and provenance fields |
-| USETTL manifests | `config/usettl/pairing-manifests/*.json` | 11 deployable manifests now carry `manifestVersion` and `revocationState` (the retired `mercantile.json` manifest remains removed on `main`); institutional authenticity remains externally gated |
+| USETTL manifests | `config/usettl/pairing-manifests/*.json` | 12 local manifests now carry `manifestVersion` and `revocationState`; institutional authenticity remains externally gated |
 | Production unified API seam | `korenet_infrastructure/api/unified_settlement_router.py` + `unified_settlement/korenet_wiring.py` | canonical persistence now Azure SQL only |
 | PCF implementation | `services/payment-confirmation-fabric/pcf/` | live bank-evidence source is `settlement.inward_*`, not the dead migrated `bank_statement_*` tables |
 | RTN callback implementation | `KoreNet.API/Controllers/SettlementCallbacksController.Rtn*.cs` | authenticated controller surface, but full route/pairing authorization remains a documented blocker |
@@ -130,101 +130,11 @@ Passing focused checks on the final working tree:
 | `python -m pytest services/payment-confirmation-fabric/tests -q` | **320 passed, 15 skipped, 0 failed** (335 total; skips are integration/environment-dependent) |
 | `dotnet test KoreNet.API.Tests/KoreNet.API.Tests.csproj --no-restore -v minimal --filter FullyQualifiedName~SettlementCallbacksRtnTests` | **24 passed, 0 failed** |
 | `dotnet test src/KoreNet.Ksscp.Tests/KoreNet.Ksscp.Tests.csproj --no-restore -v minimal` | **104 passed, 29 skipped, 0 failed** (133 total) |
-| pairing manifest schema validation through tests | 11 manifests validate with the updated schema |
+| pairing manifest schema validation through tests | 12 manifests validate with the updated schema |
 
 Normal broader repository check:
 
 `dotnet test KoreNet.API.Tests/KoreNet.API.Tests.csproj --no-restore -v minimal` completed with **1051 passed, 28 failed, 1079 total**. The failures are outside the focused RTN test class and include `BankDispatcherTests`, `MovementOrchestratorTests`, banking ledger read isolation, treasury webhook authentication, rail events, and lazy visibility construction. Several movement/dispatcher failures are directly relevant to the wider financial-safety mandate, so they are release-blocking evidence rather than noise. They were not introduced by the unified-settlement Python rewrite, but they remain unresolved repository truth.
-
-
-## 7A. PostgreSQL retirement cleanup evidence (owner-directed)
-
-The owner-directed PostgreSQL-to-SQL cleanup is incorporated in this branch as a separate remediation layer. It removes active PostgreSQL driver dependencies and retires active PostgreSQL wiring where the branch could prove the replacement; it does **not** claim that every historical or rendered artifact in this very large repository has been rewritten.
-
-Verified cleanup scope:
-
-| Surface | Result |
-|---|---|
-| Python runtime dependencies | `psycopg`, `psycopg2-binary` and `asyncpg` removed from the active KoreNet API requirement files; `pyodbc` is the relational driver |
-| Local `deploy/korenet-api` compose path | PostgreSQL service replaced by SQL Server 2022 plus explicit `mssql-init`; compose configuration validates |
-| `deploy/korenet-api` container images | `libpq-dev` removed; Microsoft ODBC Driver 18 / `unixodbc-dev` installed for pyodbc |
-| Azure Container Apps ARM deployment | PostgreSQL server/database replaced with Azure SQL server/database; JSON parses and all parameters resolve; workflow now requires `SQL_ADMIN_PASSWORD` |
-| regional API SecretProviderClass | mounts `korenet-sql-connection-string` as canonical SQL env/config keys and no longer mounts PostgreSQL objects |
-| Sentinel enforcement deployment | relational environment bindings now use `korenet-sql-connection-string` / SQL connection keys |
-| bank-ledger puller CSI manifest | retired `pg-connection-string` mount removed; canonical SQL mount already present |
-| legacy asyncpg settlement-status migration job | moved to `retired/deploy/k8s/jobs/`; the equivalent schema is already represented in Azure SQL migrations |
-| treasury clearing stores | canonical SQL store module/name restored; explicit `postgres`/`postgresql` backend overrides now fail closed instead of selecting a retired backend |
-| CRM persistence | already-pyodbc implementation renamed from PostgreSQL compatibility naming to `CRMSqlStore` |
-| Round 4 operational persistence | PostgreSQL-named module/class/endpoints renamed to SQL Server naming; embedded DDL converted from PostgreSQL dialect to T-SQL |
-| sync-ledger async surface | misleading `asyncpg`/`psycopg2` compatibility aliases removed; active callers use `sql_connect` / `pyodbc_connect` |
-| PostgreSQL guard baseline | 15 retired dependency/deployment entries removed from `Scripts/guards/pg_baseline.txt` |
-
-Verification additions:
-
-| Command | Result |
-|---|---|
-| `python -m pytest tests/test_treasury_clearing.py -q` | exit 0 |
-| `python -m pytest tests/test_uetr_sql_connect_wrapper.py tests/test_core_cycles_shadow_gate.py -q` | 46 passed |
-| `python -m pytest tests/test_korenet_infrastructure.py -k 'SqlRound4Persistence or sql_round4' -q` | 6 passed |
-| combined unified-settlement/pairing pytest command | exit 0 after isolating temporary FastAPI test stubs |
-| `dotnet test src/KoreNet.Ksscp.Tests/KoreNet.Ksscp.Tests.csproj --no-restore -v minimal` | 104 passed, 29 skipped, 0 failed |
-| `docker compose -f deploy/korenet-api/docker-compose.yml config --quiet` | exit 0 |
-| YAML parse: API SPC, Sentinel deployment, banking-rails cronjob | pass |
-| JSON/parameter reference validation: `deploy/korenet-api/azure-deploy.json` | pass; no PostgreSQL tokens |
-| Python compile over edited Python files | pass |
-
-Residual PostgreSQL surface is deliberately classified rather than silently rewritten: legacy payroll/runbook/one-off scripts, frozen evidence, raw production-export snapshots outside the active staging apply path, migration provenance, DR-cutover artifacts, tests that assert rejection of legacy PostgreSQL input, and the intentional guardrail literal used to reject `postgres.database.azure.com`.
-
-### Staging Azure SQL conversion update
-
-The active staging path has now been converted to Azure SQL:
-
-| Surface | Result |
-|---|---|
-| `deploy/staging/provision-backing-and-secrets.sh` | provisions `sql-korenet-staging-eus2` / `KoreNetStaging` as serverless Azure SQL, writes canonical SQL secrets, and no longer creates PostgreSQL |
-| staging secret bootstrap/fill scripts | consume and populate canonical SQL aliases; no PostgreSQL connection variables remain in the active scripts |
-| direct-apply staging manifests | SQL env/secret names, Azure SQL hostnames, port `1433`, canonical connection-string keys, one-replica staging sizing and suspended CronJobs; stale apply annotations/export status removed |
-| legacy LICK direct database mutation ConfigMap | PostgreSQL `psql` requeue path disabled fail-safe in favor of the canonical SQL reconciliation/runbook path |
-| dormant PostgreSQL-era seed/migration ConfigMaps | removed from the active staging ConfigMap list after confirming no active mount/reference |
-| `/api/v1/postgres/*` compatibility gateway | renamed to `/api/v1/sql/*` and bound to the actual Azure SQL MCP tool names (`sql_*`, default schema `dbo`) |
-| bank-ledger puller image | `psycopg2-binary` runtime dependency removed |
-
-Static validation completed before staging deployment: active staging files have zero `postgres`/`psql` matches, all five direct-apply YAML files parse, all SQL secret references resolve to keys emitted by the provisioning/fill scripts, shell syntax passes, and focused Python regression suites pass. Raw `deploy/staging/prod-ns-*.yaml` exports are reference snapshots, not resources applied by `Invoke-StagingSetup.ps1`; any PostgreSQL content left there is non-active export residue and remains subject to honest residual reporting rather than hidden rewriting.
-
-### Production workload-identity runtime remediation update
-
-| Surface | Runtime evidence |
-|---|---|
-| Service Bus credential selection | `Common.Fabric/Messaging/ServiceBusClientFactory.cs` now selects `WorkloadIdentityCredential` whenever `AZURE_FEDERATED_TOKEN_FILE` is projected, preventing legacy `AZURE_CLIENT_SECRET` material from shadowing the federated identity. Messaging regression suite passed before commit. |
-| SQL authentication configuration | production `korenet` SQL secret values using `Authentication=Active Directory Default` were normalized to `Authentication=Active Directory Workload Identity` across the active shared SQL secret surfaces. |
-| Production image | `korenetsacr.azurecr.io/korenet-api:20261204-omega777-wli`, digest `sha256:a20f5df248d2108a2cf031c10a736c49087a3bb1679231939c020867c694f2db`, built from this branch after the Teams-outbox and workload-identity fixes. |
-| `korenet/korenet-akskoreneet-ledger-core` | rolled out to the WLI image at 20/20 ready; sampled pods connect to Service Bus with workload identity and have zero observed `ClientSecretCredential` or SQL login failures after startup. |
-| `korenet/bank-onboarding-enhanced` | rolled out to the WLI image and remains 1/1 running; Service Bus processor `ClientSecretCredential` failure loop is no longer present. |
-| `korenet/korenet-api` | deployment was realigned from the Key-Vault-only identity client to the existing fleet workload identity/service-account chain; rollout reached 2/2 and the previous SQL token-login failure loop stopped. |
-| Teams approval outbox | the configuration-placeholder `FormatException` loop is fixed; approval-outbox SQL queries execute successfully in production. |
-| PCR | `payment-confirmation-reconciler:20261204-omega777-pcr-sql5` remains 2/2 running. Completed cycles scan three real unconfirmed payments and emit `PAYMENT_CONFIRMATION_MISSING`; this remains a bank/evidence-gap signal, not a service crash. |
-
-Residual production-runtime items explicitly not certified here: direct Key Vault callers that still use `DefaultAzureCredential` can emit isolated startup warnings while legacy client-secret environment material remains present; `PnrControlPlane` sink-specific Service Bus configuration is incomplete in some deployments; the three PCR escalation UETRs require institution/evidence investigation; and the wider fleet still contains unrelated crash-looping or image-pull-failing workloads outside the verified settlement path.
-
-### Forward-port and SWIFT gpi evidence-chain update (2026-12-06)
-
-| Surface | Evidence |
-|---|---|
-| Repository divergence | `main` advanced 581 commits beyond the original remediation branch and contained none of the fixes; production gitops was rolling main-built images (`20261205-de60d1b42d-full`, `20261206-5140a2b28fc`). All 21 remediation commits cherry-picked cleanly onto `37bdf8576e` as branch `devin/finality-remediation-forwardport-20261206` (PR #8968). |
-| Azure SDK credential selection | New `Common.Fabric/Security/AzureCredentialFactory` prefers `WorkloadIdentityCredential` whenever `AZURE_FEDERATED_TOKEN_FILE` is projected; applied to 50+ direct Key Vault / Service Bus / Event Hubs / Graph construction sites across `KoreNet.API`, `KoreNet.Teams`, `Common.Fabric`, `KoreNet.AccountsOrchestrator.Module` and the KeyVault configuration provider. `dotnet build KoreNet.API` 0 errors; `KoreNet.API.Messaging.Tests` 98/98. |
-| SWIFT gpi wiring root cause | Production deployments inject `SWIFT_GPI_API_KEY` (single underscores), which .NET configuration never binds to `SwiftGpi:ApiKey`; the secret `swift-gpi-api-key` exists in `korenet-secrets` (26 chars, both namespaces). Runtime patch `SwiftGpi__ApiKey` applied to the five API workloads and verified live in-pod (length 26). Code fallback to the flat env var added for defense in depth. |
-| Ack-retrieval retry integrity | `AckRetrievalWorker` no longer burns attempt budget when the tracker is unreachable/unconfigured, and voids exhaustion exactly once when no rail status was ever recorded (`reopenedCount` bounded). The three production payments exhausted on 2026-12-03 without a single genuine rail inquiry will re-open automatically when this image deploys. |
-| SWIFT gpi external blocker | Live probe from production pod: egress to `api.swift.com` works; the coded default host `gpi-tracker.swift.com` does not resolve. `swift-apitracker-frontend` endpoint responds but rejects the 26-char key (`SwAP502 Invalid OAuth access token`; `SwAP508` when absent). **The vault contains no OAuth consumer key/secret pair — valid SWIFT OAuth credentials must be provisioned by the institution.** Externally gated; simulation remains correctly forbidden in production. |
-| PCR-escalated UETRs | All three rows confirmed real in `dbo.settlement_transactions`: `KORE-RDS-1B-036334D2E9` (amount 1000000000 minor units = EUR 10,000,000.00) ABNANL2A→FTSBDEFA SEPA; `KORE-PAYROLL-KATE-MAIDEN-656CFD0C` and `KORE-PAYROLL-ERICA-SWART-6AC6F7BE` (EUR 500.00 each) same-bank ABNANL2A→ABNANL2A. Same-bank book transfers awaiting external gpi evidence additionally surface an open evidence-rule question: internal ledger posting evidence should satisfy same-bank legs per the pairing spec — recorded as an unresolved spec interpretation, not implemented unilaterally. |
-| Fleet health (2026-12-06) | korenet: 967 Running / 3 Error (stale migration-runner job pods). default: 1085 Running / 1 CrashLoopBackOff→fixed. `blockchainswiftbridge` crash-loop (retired postgres guardrail in digest-pinned 77.7.7 image) remediated by alignment to the proven fleet image; now 1/1 Running. `intel-snapshot-publisher`/`intel-metrics-snapshot-producer` cronjob failures are socket timeouts under investigation, non-settlement-path. |
-
-### Owner decisions 2026-12-06 — same-bank evidence and permission expansion
-
-| Decision | Implementation evidence |
-|---|---|
-| **Same-bank rule (owner-approved)**: for routes whose sender and beneficiary institution are identical, the internal ledger posting is the authoritative destination-booking evidence; no external rail message exists for an intra-institution movement. | PCR `classify()` confirms same-bank payments only when `gl_posted` is true, honestly labelled `evidence_source=INTERNAL_LEDGER_POSTING` / canonical class `destination_posting` with no fabricated bank reference; cross-bank routes are unaffected (regression-tested). `AckRetrievalWorker` no longer burns SWIFT gpi retrieval budget on same-bank rows (gpi can never carry them). `SettlementTransactionEntity` now maps the real `sender_bic`/`beneficiary_bic` columns. Tests: PCR 112/112 including same-bank posted/unposted, cross-bank isolation, missing-BIC fail-closed, and honest-labelling cases. |
-| **Permission expansion (owner-authorized)**: wi-11 (`3341be5d-…`, object `08039192-67a7-414a-926e-103239afc806`) granted Azure Service Bus Data Receiver + Data Sender on `korenet-servicebus`. | Assignment ids `2a3133a2-4827-4cb0-8b43-0f705aba234f` (receiver) and `40a02d19-0e26-4022-84fe-a7273ba1f435` (sender). wi-11 backs ~19 akskoreneet service accounts including ledger-core, korerouter, sentinel, quest, customer-portal and korenet-api — closing a latent fleet-wide messaging authorization gap. |
-| Two same-bank payroll payments (`KORE-PAYROLL-KATE-MAIDEN`, `KORE-PAYROLL-ERICA-SWART`) | remain correctly UNCONFIRMED until internal GL posting completes (`gl_posted=false` today). The residual blocker is the GL posting trigger path, which is manual/API-driven — surfaced as the next operations item, not silently force-posted. |
 
 ## 8. Migration and rollback
 
@@ -278,17 +188,3 @@ Rollback is operational, not destructive:
 ## 11. Engineering-completion statement
 
 The implementation work in this branch is a substantial fail-closed remediation, but the engineering remediation cannot honestly be called complete against every canonical clause. It is complete where listed as code/config verified and explicitly blocked where runtime, institutional, accounting, migration-execution or release authority evidence is missing.
-
-## SWIFT gpi credential investigation — exhaustive vault audit (2026-12-06)
-
-Owner direction: "SWIFT GPI Key is in koreconfigsa / there is a GPI tracking key." Verified exhaustively, read-only:
-
-- `koreconfigsa` (1,211 secrets): no secret, key, or certificate object matching gpi/track/swift/uetr beyond `GPI-TRACKER-BASE-URL` (a URL) and the three bank-specific `SWIFT-{ABSA,DBS-SINGAPORE,STANDARD-BANK}-API-KEY` values. Soft-deleted secrets (8) also checked — none gpi-related.
-- 14 further vaults swept (`korenet-kv`, `kvkore23t7y`, `kv-korenet-*`, all `kv-edge-*`, `korehubvault`, regional vaults): nothing gpi/track-related.
-- Cluster secrets: only `swift-gpi-api-key` (26 chars) — rejected by SWIFT.
-- Live SWIFT endpoint tests: all three 64-char `SWIFT-*-API-KEY` values rejected as OAuth bearer tokens (`SwAP502`) on production and sandbox; rejected as OAuth consumer key+secret pairs (`invalid_client`). `ABSA-CLIENT-ID`/`ABSA-CLIENT-SECRET` are 7-char placeholders. `ABN-AMRO-*` credentials are sandbox-labeled only.
-- SWIFT gpi production access requires an OAuth2 client-credentials pair (consumer key + consumer secret) issued through developer.swift.com. **No such pair exists in any accessible vault.** This remains an externally-gated owner/SWIFT-portal action.
-
-### OAuth readiness implemented (code, this commit)
-
-`SwiftGpiTrackerService` now implements the full SWIFT OAuth2 client-credentials flow: `SwiftGpi:ConsumerKey`/`SwiftGpi:ConsumerSecret` (or `SWIFT_GPI_CONSUMER_KEY`/`SWIFT_GPI_CONSUMER_SECRET` env) → token acquisition from `SwiftGpi:TokenUrl` (default `https://api.swift.com/oauth2/v1/oauth/token`), in-memory caching with expiry margin, static-key fallback preserved for backward compatibility. Tracker URL resolution now honors the vault `GPI-TRACKER-BASE-URL` template (`{UETR}` substitution) in addition to the legacy `/payments/` shape. When valid credentials are vaulted, only env-var wiring is needed — no further code change or image rebuild for the OAuth flow itself. API build: 0 errors.
