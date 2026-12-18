@@ -29,14 +29,12 @@ def canonical():
     return load_registry(REGISTRY), load_matrix(MATRIX)
 
 
-def test_full_canonical_node_inventory_is_reconciled_without_evidence_invention(
-    canonical,
-):
+def test_full_node_inventory_is_reconciled_without_evidence_invention(canonical):
     registry, matrix = canonical
-    assert len(registry["nodes"]) == len(matrix["nodes"]) == 40
-    assert matrix["summary"]["byCertification"] == {
-        "NOT_CERTIFIED": len(registry["nodes"])
-    }
+    expected_ids = {n["id"] for n in registry["nodes"]}
+    assert len(registry["nodes"]) == len(matrix["nodes"]) == len(expected_ids)
+    assert {n["id"] for n in matrix["nodes"]} == expected_ids
+    assert matrix["summary"]["byCertification"] == {"NOT_CERTIFIED": len(expected_ids)}
     assert reconcile_matrix(registry, matrix) == []
     findings = certification_gap_findings(registry, matrix)
     external_nodes = {
@@ -162,6 +160,7 @@ def test_all_internal_backlogs_are_reachable_under_bounded_repeated_cycles(canon
         probe_enabled=False,
         max_work_orders=25,
     )
+    registry, _ = canonical
     expected = {f.nodeId for f in certification_gap_findings(*canonical)}
     seen = set()
     for _ in range(3):
@@ -174,7 +173,7 @@ def test_all_internal_backlogs_are_reachable_under_bounded_repeated_cycles(canon
             correlation_id="integration-corr",
         )
         assert cycle.exit_code == 0
-        assert cycle.report["registry"]["nodes"] == len(canonical[0]["nodes"])
+        assert cycle.report["registry"]["nodes"] == len(registry["nodes"])
         assert cycle.report["mode"] == "FULL"
         assert sum(w["state"] == CREATED for w in cycle.report["workOrders"]) <= 25
         seen.update(
@@ -189,17 +188,20 @@ def test_all_internal_backlogs_are_reachable_under_bounded_repeated_cycles(canon
 
 def test_mqsga_work_orders_and_matrix_are_independently_gated(canonical):
     registry, matrix = canonical
+    count = len(registry["nodes"])
     assert matrix["mqsga"]["summary"] == {
-        "required": len(registry["nodes"]),
-        "notEvidenced": len(registry["nodes"]),
+        "required": count,
+        "notEvidenced": count,
         "independentlyVerified": 0,
     }
     orders = [
         to_work_order(f, registry) for f in certification_gap_findings(*canonical)
     ]
-    assert len(orders) == sum(
-        n.get("hosting") != "EXTERNAL_OPERATOR" for n in registry["nodes"]
-    )
+    expected_ids = {
+        n["id"] for n in registry["nodes"] if n["hosting"] != "EXTERNAL_OPERATOR"
+    }
+    assert len(orders) == len(expected_ids)
+    assert {w["nodeId"] for w in orders} == expected_ids
     assert all(w["mqsga"]["required"] for w in orders)
     assert all(len(w["mqsga"]["requiredGates"]) == 16 for w in orders)
     assert all(

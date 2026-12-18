@@ -147,3 +147,56 @@ nodes:
     connector: MISSING — Rand Merchant Bank; routes via FIRNZAJJ per regional-edge-routes (shared FirstRand BIC, dedicated logical corridor)
     subscription: rmb-supernode
     status: PENDING_INTEGRATION
+
+  # Registry-only nodes: declared in config/supernodes/supernode-registry.v1.yaml.
+  # BICs below are copied from that registry, not verified against a bank.
+  # No subscription, ledger account, connector, credential or settlement
+  # authority is provisioned by these entries.
+  discovery:
+    bic: DISCZAJJ
+    connector: MISSING
+    postingConnector: NONE
+    subscription: null
+    ledgerAccounts: []
+    status: PENDING_INTEGRATION
+    blocker: API agreement and bank-issued credentials not evidenced
+  grindrod:
+    bic: GRIDZAJJ
+    connector: MISSING
+    postingConnector: NONE
+    subscription: null
+    ledgerAccounts: []
+    status: PENDING_INTEGRATION
+    blocker: API agreement and bank-issued credentials not evidenced
+  sasfin:
+    bic: SASFZAJJ
+    connector: MISSING
+    postingConnector: NONE
+    subscription: null
+    ledgerAccounts: []
+    status: PENDING_INTEGRATION
+    blocker: API agreement and bank-issued credentials not evidenced
+  ubank:
+    bic: UBANZAJJ
+    connector: MISSING
+    postingConnector: NONE
+    subscription: null
+    ledgerAccounts: []
+    status: PENDING_INTEGRATION
+    blocker: API agreement and bank-issued credentials not evidenced
+  eml-mutual:
+    bic: EMLMZAJJ
+    connector: MISSING
+    postingConnector: NONE
+    subscription: null
+    ledgerAccounts: []
+    status: PENDING_INTEGRATION
+    blocker: API agreement and bank-issued credentials not evidenced
+  stanlib:
+    bic: SLIBZAJJ
+    connector: MISSING
+    postingConnector: NONE
+    subscription: null
+    ledgerAccounts: []
+    status: PENDING_INTEGRATION
+    blocker: API agreement and bank-issued credentials not evidenced
