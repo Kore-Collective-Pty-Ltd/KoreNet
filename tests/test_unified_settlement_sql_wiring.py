@@ -270,6 +270,8 @@ def test_connector_dispatches_and_idempotency_lookup(fake_sql):
     def responder(sql, params):
         if sql.lstrip().startswith("SELECT TOP"):
             return [dict(row)]
+        if sql.lstrip().startswith("UPDATE") and "OUTPUT INSERTED.payment_id" in sql:
+            return [{"payment_id": params[-1]}]
         return None
 
     fake_sql["responder"] = responder
@@ -305,6 +307,23 @@ def test_connector_dispatches_and_idempotency_lookup(fake_sql):
         json.dumps({"accepted": True}, default=str),
     )
     assert params[4] == "P-6"
+    assert "WHERE payment_id = ? AND status = 'DISPATCH_INTENT'" in sql
+
+
+def test_retry_claim_matches_only_blocked_no_rail_row(fake_sql):
+    def responder(sql, params):
+        if sql.lstrip().startswith("UPDATE") and params[-1] == "P-winner":
+            return [{"payment_id": params[-1]}]
+        return None
+
+    fake_sql["responder"] = responder
+    conn = kw.CoreLedgerBankConnector(dsn=SQL_CS)
+    assert conn._claim_blocked_retry("P-winner", "u", "gw", {}) is True
+    sql, params = fake_sql["conn"].calls[-1]
+    assert "OUTPUT INSERTED.payment_id" in sql
+    assert "WHERE payment_id = ? AND status = 'BLOCKED_NO_EXTERNAL_RAIL'" in sql
+    assert params == ("u", "gw", "{}", "P-winner")
+    assert conn._claim_blocked_retry("P-loser", "u", "gw", {}) is False
 
 
 def test_connector_without_external_rail_stays_blocked(fake_sql, monkeypatch):

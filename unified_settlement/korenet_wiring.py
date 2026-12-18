@@ -1836,7 +1836,8 @@ VALUES (?, ?, ?, '', 'DISPATCH_INTENT', ?)
                     """
 UPDATE settlement.coreledger_bank_dispatches
 SET uetr = ?, gateway = ?, status = ?, payload = ?, updated_at = SYSUTCDATETIME()
-WHERE payment_id = ?
+OUTPUT INSERTED.payment_id
+WHERE payment_id = ? AND status = 'DISPATCH_INTENT'
 """,
                     (
                         uetr,
@@ -1846,6 +1847,8 @@ WHERE payment_id = ?
                         payment_id,
                     ),
                 )
+                if cur.fetchone() is None:
+                    raise RuntimeError("dispatch intent is no longer current")
             conn.commit()
         except Exception as exc:
             conn.rollback()
@@ -1853,13 +1856,53 @@ WHERE payment_id = ?
         finally:
             conn.close()
 
+    def _claim_blocked_retry(
+        self,
+        payment_id: str,
+        uetr: str,
+        gateway_name: str,
+        payload: Dict[str, Any],
+    ) -> bool:
+        """Atomically claim a previously non-submitted row across replicas.
+
+        The status predicate and returned row are the retry ownership
+        boundary. A stale read of BLOCKED_NO_EXTERNAL_RAIL cannot authorize a
+        second network call. All other states require authoritative inquiry.
+        """
+        conn = self._connect()
+        try:
+            with conn.cursor() as cur:
+                cur.execute(
+                    """
+UPDATE settlement.coreledger_bank_dispatches
+SET uetr = ?, gateway = ?, status = 'DISPATCH_INTENT',
+    payload = ?, updated_at = SYSUTCDATETIME()
+OUTPUT INSERTED.payment_id
+WHERE payment_id = ? AND status = 'BLOCKED_NO_EXTERNAL_RAIL'
+""",
+                    (
+                        uetr,
+                        gateway_name,
+                        json.dumps(payload, default=str),
+                        payment_id,
+                    ),
+                )
+                claimed = cur.fetchone() is not None
+            conn.commit()
+            return claimed
+        except Exception as exc:
+            conn.rollback()
+            raise RuntimeError("coreledger dispatch claim failed") from exc
+        finally:
+            conn.close()
+
     def _record_blocked(
         self, payment_id: str, uetr: str, payload: Dict[str, Any]
     ) -> None:
-        existing = self._existing_dispatch(payment_id)
-        if existing is None:
-            if not self._insert_intent(payment_id, uetr, payload):
-                return
+        # Only the worker that created this intent may record a no-rail
+        # outcome. Never overwrite another worker's in-flight or terminal row.
+        if not self._insert_intent(payment_id, uetr, payload):
+            return
         self._complete_dispatch(
             payment_id, uetr, "", "BLOCKED_NO_EXTERNAL_RAIL", payload
         )
@@ -1933,9 +1976,11 @@ WHERE payment_id = ?
                     # A blocked-no-rail row is proof that no financial submission
                     # was attempted. Reuse the same one-shot row as the intent.
                     intent["priorStatus"] = "BLOCKED_NO_EXTERNAL_RAIL"
-                    self._complete_dispatch(
-                        pid, ins.uetr or "", str(gname), "DISPATCH_INTENT", intent
-                    )
+                    if not self._claim_blocked_retry(
+                        pid, ins.uetr or "", str(gname), intent
+                    ):
+                        report["skipped"] += 1
+                        continue
                 elif not self._insert_intent(pid, ins.uetr or "", intent):
                     report["skipped"] += 1
                     continue
