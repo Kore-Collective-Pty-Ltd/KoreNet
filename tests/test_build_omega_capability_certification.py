@@ -25,6 +25,7 @@ def _certified_live(entry):
         "tier": entry["tier"],
         "state": "Certified",
         "verification": "Verified",
+        "mqsgaAuditId": "test-independent-audit",
         "unmetCriteria": [],
         "externalBlockers": [],
         "complianceFindings": [],
@@ -41,6 +42,13 @@ class OmegaCertificationTests(TestCase):
     def test_catalogue_ids_are_unique(self):
         ids = [e["catalogueId"] for e in CATALOGUE]
         self.assertEqual(len(ids), len(set(ids)))
+        self.assertEqual(len(ids), 94)
+        new = [e for e in CATALOGUE if e.get("registeredService", True) is None]
+        self.assertEqual(new, [])
+        for entry in CATALOGUE[-3:]:
+            self.assertEqual(
+                gen.certify(entry, None)["certification"], gen.NOT_CERTIFIED
+            )
 
     def test_bindings_are_valid(self):
         self.assertEqual(gen.validate_bindings(BINDINGS, CATALOGUE, REGISTRY), [])
@@ -60,6 +68,14 @@ class OmegaCertificationTests(TestCase):
         self.assertEqual(
             gen.certify(entry, _certified_live(entry))["certification"], gen.CERTIFIED
         )
+
+    def test_probe_without_audit_never_certifies_even_if_source_reports_certified(self):
+        entry = CATALOGUE[0]
+        live = _certified_live(entry) | {
+            "mqsgaAuditId": None,
+            "evidenceSource": "probe:test",
+        }
+        self.assertEqual(gen.certify(entry, live)["certification"], gen.NOT_CERTIFIED)
 
     def test_asserted_evidence_never_certifies(self):
         entry = CATALOGUE[0]
