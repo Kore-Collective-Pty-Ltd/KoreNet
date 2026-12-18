@@ -98,7 +98,7 @@ spec:
               value: pwsh
             # Canonical namespace. korenet-bus.servicebus.windows.net does NOT exist.
             - name: SERVICE_BUS_NAMESPACE_FQDN
-              value: korenet-servicebus-premium.servicebus.windows.net
+              value: korenet-sbus-alias.servicebus.windows.net
           readinessProbe:
             httpGet:
               path: /readyz

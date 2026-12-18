@@ -45,10 +45,10 @@ an authorised signatory before dispatch.
 > **Sponsoring authorised-dealer bank (if ADLA):** Standard Bank
 > **Flow categories requested:** treasury settlement
 > **Currencies/corridors requested:** ZAR/USD, ZAR/EUR, ZAR/CAD, ZAR/GBP, SADC corridors
-> **Estimated volumes / values:** R5bn EFT + R2.5bn RTC/SAMOS + R1bn PayShap indicative domestic; cross-border volumes `[REQUIRED — OWNER]`
+> **Estimated volumes / values:** R5bn EFT + R2.5bn RTC/SAMOS + R1bn PayShap indicative domestic; cross-border R5T (owner-declared, indicative)
 > **Requested effective window:** ASAP
 > **Primary business contact:** Bryan Wayne Maiden, CEO — bryan@korecollective.co.za, +27738555959
-> **Compliance officer contact:** Thabiso Morrison Mokoena — thabso@korenet.cloud
+> **Compliance officer contact:** Thabiso Morrison Mokoena — thabiso@korenet.cloud
 >
 > Signed,
 > Bryan Wayne Maiden (ID 7506255091083), CEO — `[date]`

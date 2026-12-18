@@ -47,7 +47,7 @@ spec:
               protocol: TCP
           env:
             # - name: SERVICE_BUS_NAMESPACE_FQDN
-            #   value: "korenet-servicebus-premium.servicebus.windows.net"
+            #   value: "korenet-sbus-alias.servicebus.windows.net"
             - name: KORETREASURY_EVENT_TOPIC
               value: "liquidity-events"
           securityContext:

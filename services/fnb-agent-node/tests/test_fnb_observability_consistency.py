@@ -84,7 +84,7 @@ def _config():
     }
     os.environ["FNB_ENVIRONMENT"] = "production"
     os.environ["SERVICE_BUS_NAMESPACE_FQDN"] = (
-        "korenet-servicebus-premium.servicebus.windows.net"
+        "korenet-sbus-alias.servicebus.windows.net"
     )
     try:
         return config_module.load_config()

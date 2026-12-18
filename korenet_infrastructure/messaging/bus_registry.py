@@ -8,8 +8,8 @@ from functools import lru_cache
 from pathlib import Path
 from typing import Dict, List, Mapping, Optional
 
-PRIMARY_SERVICEBUS_NAME = "korenet-servicebus-premium"
-PRIMARY_SERVICEBUS_FQDN = "korenet-servicebus-premium.servicebus.windows.net"
+PRIMARY_SERVICEBUS_NAME = "korenet-servicebus"
+PRIMARY_SERVICEBUS_FQDN = "korenet-sbus-alias.servicebus.windows.net"
 PRIMARY_EVENTHUB_FQDN = "korenet-eventhub-ns.servicebus.windows.net"
 
 _CONN_ENV_KEYS = (
@@ -53,7 +53,7 @@ def resolve_fqdn(env: Optional[Mapping[str, str]] = None) -> str:
             return val if "." in val else f"{val}.servicebus.windows.net"
     text = _load_registry_yaml()
     match = re.search(
-        r'fqdn:\s*"(korenet-servicebus-premium\.servicebus\.windows\.net)"', text
+        r'fqdn:\s*"(korenet-servicebus\.servicebus\.windows\.net)"', text
     )
     return match.group(1) if match else PRIMARY_SERVICEBUS_FQDN
 

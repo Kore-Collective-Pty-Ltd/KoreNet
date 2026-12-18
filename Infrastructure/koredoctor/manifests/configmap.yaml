@@ -8,8 +8,9 @@ data:
     {
       "default": {
         "korenet-secrets": {
-          "azure-servicebus-connection-string": "Endpoint=sb://korenet-servicebus-premium.servicebus.windows.net/",
-          "redis-connection-string": "korenet-redis.redis.cache.windows.net:6380,ssl=true"
+          "azure-servicebus-connection-string": "Endpoint=sb://korenet-sbus-alias.servicebus.windows.net/",
+          "redis-connection-string": "korenet-redis.redis.cache.windows.net:6380,ssl=true",
+          "postgres-connection-string": "postgresql://${POSTGRES_USER}@korenetprog.postgres.database.azure.com:5432/korenet_fabric?sslmode=require"
         }
       },
       "rwx_storage_class": "azurefile"

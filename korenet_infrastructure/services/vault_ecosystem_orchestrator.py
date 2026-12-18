@@ -128,16 +128,96 @@ def _crypto_vaults() -> List[Dict[str, Any]]:
     return vaults
 
 
+def _declaration_family_vaults() -> Dict[str, List[Dict[str, Any]]]:
+    """Expose configRef-backed registry families in the read inventory.
+
+    royal_dragon/corporate/crypto retain their legacy synthetic inventory
+    handling. Newer families are declaration-first: the registry points at a
+    reviewed config/vaults document, and the inventory reflects only vaults or
+    custody wallets explicitly declared there. This is read-model visibility
+    only; it does not activate, fund, unlock, or seal any address.
+    """
+    registry = _registry()
+    families = registry.get("families") or {}
+    inventory: Dict[str, List[Dict[str, Any]]] = {}
+    for family_name, family in families.items():
+        if family_name in {"royal_dragon", "corporate", "crypto"} or not isinstance(family, dict):
+            continue
+        config_ref = family.get("configRef")
+        if not isinstance(config_ref, str) or not config_ref:
+            continue
+        path = (_REPO_ROOT / config_ref).resolve()
+        try:
+            path.relative_to((_REPO_ROOT / "config" / "vaults").resolve())
+        except ValueError:
+            logger.warning("Vault family %s configRef escapes config/vaults: %s", family_name, config_ref)
+            continue
+        data = _load_yaml(path)
+        entries: List[Dict[str, Any]] = []
+        for entry in data.get("vaults") or []:
+            if not isinstance(entry, dict) or not entry.get("vault_id"):
+                continue
+            entries.append(
+                {
+                    "vault_id": entry.get("vault_id"),
+                    "family": family_name,
+                    "mandate": entry.get("role") or family.get("purpose") or family.get("type"),
+                    "role": entry.get("role"),
+                    "currency": entry.get("currency"),
+                    "state": entry.get("state", "DECLARED"),
+                    "vault_class": entry.get("vault_class") or family.get("vaultClass"),
+                    "vault_type": entry.get("vault_type") or family.get("type"),
+                    "bank": entry.get("bank_name") or family.get("bank"),
+                    "configRef": config_ref,
+                }
+            )
+        wallet = data.get("wallet") or {}
+        if not entries and isinstance(wallet, dict) and wallet.get("walletId"):
+            addresses = wallet.get("addresses") or {}
+            chains = sorted(addresses.keys()) if isinstance(addresses, dict) else []
+            entries.append(
+                {
+                    "vault_id": wallet.get("walletId"),
+                    "family": family_name,
+                    "mandate": family.get("type") or family.get("purpose"),
+                    "currency": family.get("asset"),
+                    "state": wallet.get("status", family.get("status", "DECLARED")),
+                    "vault_class": family.get("vaultClass"),
+                    "vault_type": family.get("type"),
+                    "bank": family.get("bank"),
+                    "chains": chains,
+                    "configRef": config_ref,
+                }
+            )
+        if entries:
+            inventory[family_name] = entries
+    return inventory
+
+
+def _inventory_vault_entries(inv: Dict[str, Any]) -> List[Dict[str, Any]]:
+    entries: List[Dict[str, Any]] = []
+    for key, value in inv.items():
+        if key == "total" or not isinstance(value, list):
+            continue
+        entries.extend(item for item in value if isinstance(item, dict) and item.get("vault_id"))
+    return entries
+
+
 def vault_inventory() -> Dict[str, Any]:
     royal = _royal_dragon_vaults()
     corporate = _corporate_vaults()
     crypto = _crypto_vaults()
-    return {
+    declared = _declaration_family_vaults()
+    inventory: Dict[str, Any] = {
         "royal_dragon": royal,
         "corporate": corporate,
         "crypto": crypto,
-        "total": len(royal) + len(corporate) + len(crypto),
+        **declared,
     }
+    inventory["total"] = sum(
+        len(value) for key, value in inventory.items() if isinstance(value, list)
+    )
+    return inventory
 
 
 def ecosystem_health(*, correlation_id: Optional[str] = None) -> Dict[str, Any]:
@@ -156,9 +236,9 @@ def ecosystem_health(*, correlation_id: Optional[str] = None) -> Dict[str, Any]:
         "status": "OPERATIONAL",
         "correlationId": cid,
         "vaultFamilies": {
-            "royal_dragon": {"count": len(inv["royal_dragon"]), "status": "REGISTERED"},
-            "corporate": {"count": len(inv["corporate"]), "status": "REGISTERED"},
-            "crypto": {"count": len(inv["crypto"]), "status": "REGISTERED"},
+            key: {"count": len(value), "status": "REGISTERED"}
+            for key, value in inv.items()
+            if key != "total" and isinstance(value, list)
         },
         "korechain": {
             **contracts,
@@ -179,7 +259,7 @@ def validate_ecosystem(
     """Validate vault registry consistency and KoreChain bridge wiring."""
     cid = correlation_id or str(uuid.uuid4())
     inv = vault_inventory()
-    all_vaults = inv["royal_dragon"] + inv["corporate"] + inv["crypto"]
+    all_vaults = _inventory_vault_entries(inv)
     checks: List[Dict[str, Any]] = []
 
     ids = {v["vault_id"] for v in all_vaults}
@@ -278,7 +358,7 @@ def cross_integrate(
                 {
                     "synced": True,
                     "healthStatus": "OPERATIONAL",
-                    "vaultFamiliesLinked": list(inv.keys()),
+                    "vaultFamiliesLinked": [key for key in inv.keys() if key != "total"],
                     "dataSource": "vault_registry",
                 }
             )
@@ -398,10 +478,18 @@ def monitor(*, correlation_id: Optional[str] = None) -> Dict[str, Any]:
     if not validation.get("valid"):
         alerts.append("VAULT_ECOSYSTEM_VALIDATION_DEGRADED")
 
+    declaration_family_counts = {
+        key: len(value)
+        for key, value in inv.items()
+        if key not in {"royal_dragon", "corporate", "crypto", "total"}
+        and isinstance(value, list)
+    }
     metrics = {
         "royalDragonVaults": len(inv["royal_dragon"]),
         "corporateVaults": len(inv["corporate"]),
         "cryptoVaults": len(inv["crypto"]),
+        "declarationFamilyVaults": sum(declaration_family_counts.values()),
+        "declarationFamilies": declaration_family_counts,
         "korechainBridgeLinked": bool(bridge_contracts().get("escrowVault")),
         "sovereignStackOperational": stack_health().get("status") == "OPERATIONAL",
         "gfoArmed": True,

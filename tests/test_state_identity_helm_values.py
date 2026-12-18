@@ -24,7 +24,7 @@ def _outputs(namespace: str = "korenet-prod") -> dict[str, dict[str, str]]:
         "messageIdentityClientId": {"value": "00000000-0000-4000-8000-000000000001"},
         "messageReplayTableName": {"value": "KoreMessagesReplay"},
         "tradingIdentityClientId": {"value": "00000000-0000-4000-8000-000000000002"},
-        "serviceBusNamespaceFqdn": {"value": "korenet-servicebus-premium.servicebus.windows.net"},
+        "serviceBusNamespaceFqdn": {"value": "korenet-sbus-alias.servicebus.windows.net"},
     }
 
 
@@ -91,7 +91,7 @@ def test_build_values_maps_only_non_secret_koretradex_outputs() -> None:
 
     assert values == {
         "serviceAccount": {"clientId": "00000000-0000-4000-8000-000000000002"},
-        "serviceBus": {"namespaceFqdn": "korenet-servicebus-premium.servicebus.windows.net"},
+        "serviceBus": {"namespaceFqdn": "korenet-sbus-alias.servicebus.windows.net"},
     }
     assert "connection" not in json.dumps(values).lower()
     assert "secret" not in json.dumps(values).lower()

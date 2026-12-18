@@ -15,7 +15,7 @@ config:
   # Workload Identity (Service Bus Data Sender on korenet-servicebus-premium). The
   # runtime fails closed on boot if the bus is unreachable.
   BENJII_REQUIRE_SERVICE_BUS: "true"
-  SERVICE_BUS_NAMESPACE_FQDN: "korenet-servicebus-premium.servicebus.windows.net"
+  SERVICE_BUS_NAMESPACE_FQDN: "korenet-sbus-alias.servicebus.windows.net"
   # Fabric write-through gateway (fabric-proxy-mcp): grants Benjii Prime the
   # signed-write binding (the write doctrine target). Writes are LICK-signed and
   # fail-closed at the gateway and NEVER bypass the state-change gate
