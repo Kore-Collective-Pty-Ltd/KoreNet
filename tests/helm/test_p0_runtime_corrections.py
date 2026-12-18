@@ -185,7 +185,9 @@ def test_sovereign_gateway_enables_dedicated_bob_readiness_binding():
     assert env["KORENET_BOB_READ_ENABLED"]["value"] == "true"
     assert env["KORENET_BOB_READ_CERT_FILE"]["value"] == "/mnt/bob-read-mtls/tls.crt"
     assert env["KORENET_BOB_READ_KEY_FILE"]["value"] == "/mnt/bob-read-mtls/tls.key"
-    assert env["KORENET_BOB_READ_CA_FILE"]["value"] == "/mnt/bob-read-mtls/ca.crt"
+    assert (
+        env["KORENET_BOB_READ_CA_FILE"]["value"] == "/etc/ssl/certs/ca-certificates.crt"
+    )
     assert mounts["bob-read-mtls"]["mountPath"] == "/mnt/bob-read-mtls"
     assert mounts["bob-read-mtls"]["readOnly"] is True
 
@@ -195,5 +197,31 @@ def test_sovereign_gateway_enables_dedicated_bob_readiness_binding():
     assert [(item["key"], item["path"]) for item in secret["items"]] == [
         ("tls.crt", "tls.crt"),
         ("tls.key", "tls.key"),
-        ("ca.crt", "ca.crt"),
     ]
+
+
+def test_bob_readiness_certificate_is_dedicated_gateway_owned_g3_client_cert():
+    manifest = yaml.safe_load(
+        (
+            ROOT
+            / "deploy"
+            / "k8s"
+            / "mcp-sovereign-gateway"
+            / "certificate-bob-read.yaml"
+        ).read_text(encoding="utf-8")
+    )
+
+    assert manifest["kind"] == "Certificate"
+    assert manifest["metadata"]["name"] == "mcp-sovereign-gateway-bob-read"
+    assert manifest["metadata"]["namespace"] == "korenet-copilot"
+    spec = manifest["spec"]
+    assert spec["secretName"] == "mcp-sovereign-gateway-bob-read-mtls"
+    assert spec["issuerRef"] == {
+        "group": "cert-manager.io",
+        "kind": "ClusterIssuer",
+        "name": "korenet-mtls-ca-g3",
+    }
+    assert spec["commonName"].startswith("mcp-sovereign-gateway-bob-read.")
+    assert "client auth" in spec["usages"]
+    assert "server auth" not in spec["usages"]
+    assert spec["privateKey"]["rotationPolicy"] == "Always"

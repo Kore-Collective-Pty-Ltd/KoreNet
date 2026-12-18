@@ -158,7 +158,7 @@ spec:
             - name: KORENET_BOB_READ_KEY_FILE
               value: "/mnt/bob-read-mtls/tls.key"
             - name: KORENET_BOB_READ_CA_FILE
-              value: "/mnt/bob-read-mtls/ca.crt"
+              value: "/etc/ssl/certs/ca-certificates.crt"
             # GLOBAL_BENJII_FEDERATION_URL stays unset until a verified
             # external authoritative endpoint exists (Omega777 §2.2).
           securityContext:
@@ -210,8 +210,6 @@ spec:
                 path: tls.crt
               - key: tls.key
                 path: tls.key
-              - key: ca.crt
-                path: ca.crt
       topologySpreadConstraints:
         - maxSkew: 1
           topologyKey: kubernetes.io/hostname
