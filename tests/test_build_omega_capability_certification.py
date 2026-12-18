@@ -25,6 +25,9 @@ def _certified_live(entry):
         "tier": entry["tier"],
         "state": "Certified",
         "verification": "Verified",
+        "evidenceSource": "operator:fixture-submitter",
+        "mqsgaAuditId": "fixture-audit",
+        "independentVerifierRecorded": True,
         "unmetCriteria": [],
         "externalBlockers": [],
         "complianceFindings": [],
@@ -60,6 +63,54 @@ class OmegaCertificationTests(TestCase):
         self.assertEqual(
             gen.certify(entry, _certified_live(entry))["certification"], gen.CERTIFIED
         )
+
+    def test_probe_or_missing_provenance_never_certifies(self):
+        entry = CATALOGUE[0]
+        for source in (
+            "probe:fixture:digest",
+            "health-probe:fixture",
+            "operator:",
+            "operator:unknown",
+            "untrusted:fixture",
+            None,
+        ):
+            live = _certified_live(entry) | {"evidenceSource": source}
+            self.assertEqual(
+                gen.certify(entry, live)["certification"], gen.NOT_CERTIFIED, source
+            )
+
+    def test_missing_audit_or_independent_verifier_never_certifies(self):
+        entry = CATALOGUE[0]
+        for missing in (
+            {"mqsgaAuditId": None},
+            {"mqsgaAuditId": "  "},
+            {"independentVerifierRecorded": None},
+            {"independentVerifierRecorded": False},
+            {"independentVerifierRecorded": "true"},
+        ):
+            live = _certified_live(entry) | missing
+            self.assertEqual(
+                gen.certify(entry, live)["certification"], gen.NOT_CERTIFIED, missing
+            )
+
+    def test_capture_provenance_requires_distinct_known_identities(self):
+        evidence = {
+            "source": "operator:fixture-submitter",
+            "submittedBy": "fixture-submitter",
+            "verifiedBy": "fixture-verifier",
+        }
+        self.assertTrue(gen.independent_verifier_recorded(evidence))
+        for invalid in (
+            {"verifiedBy": "FIXTURE-SUBMITTER"},
+            {"verifiedBy": "unknown"},
+            {"verifiedBy": None},
+            {"submittedBy": None},
+            {"source": "probe:fixture:digest"},
+            {"source": "operator:another-submitter"},
+        ):
+            self.assertFalse(
+                gen.independent_verifier_recorded(evidence | invalid), invalid
+            )
 
     def test_asserted_evidence_never_certifies(self):
         entry = CATALOGUE[0]

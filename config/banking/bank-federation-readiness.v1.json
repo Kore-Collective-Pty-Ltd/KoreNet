@@ -5,7 +5,7 @@
     "config/supernodes/supernode-registry.v1.yaml"
   ],
   "summary": {
-    "banks": 16,
+    "banks": 23,
     "readActivationEligible": 0,
     "bankResident": 0,
     "gatePass": {
@@ -812,6 +812,391 @@
           "owner": "Bank Zero",
           "requirement": "Issue H2H statement SFTP credentials and host key (BANK_ZERO_STATEMENT_SFTP_*); the connector's default API host does not resolve",
           "source": "activation-gates"
+        }
+      ]
+    },
+    {
+      "id": "SN-BANK-ZA-RMB",
+      "displayName": "Rand Merchant Bank",
+      "bic": "FIRNZAJJ",
+      "hosting": "KORENET_HOSTED_BANK_FACING",
+      "registryStatus": "CONNECTOR_MISSING",
+      "gates": {
+        "CONNECTOR_CODE": {
+          "state": "FAIL",
+          "detail": "no connector class in the banking_rails package"
+        },
+        "INSTITUTIONAL_APPROVAL": {
+          "state": "BLOCKED",
+          "detail": "no bank-authored INSTITUTION_AGREEMENT"
+        },
+        "CREDENTIALS_ISSUED": {
+          "state": "BLOCKED",
+          "detail": "no validated bank-issued credentials"
+        },
+        "NETWORK_PATH": {
+          "state": "NOT_EVIDENCED",
+          "detail": "no connectivity evidence (DNS alone does not count)"
+        },
+        "TECHNICAL_ACCEPTANCE": {
+          "state": "BLOCKED",
+          "detail": "no bank-authored statement"
+        },
+        "BANK_PRODUCTION_ACCEPTANCE": {
+          "state": "BLOCKED",
+          "detail": "no bank-authored PRODUCTION_ACCEPTANCE"
+        },
+        "OWNER_ACTIVATION_APPROVAL": {
+          "state": "BLOCKED",
+          "detail": "no owner GOVERNANCE_APPROVAL for read activation"
+        }
+      },
+      "interfaces": {
+        "statements": "ABSENT",
+        "transactionStatus": "ABSENT",
+        "beneficiaryValidation": "ABSENT"
+      },
+      "hosts": [],
+      "acceptanceCaveat": null,
+      "readActivation": "NOT_ELIGIBLE",
+      "firstFailingGate": "CONNECTOR_CODE",
+      "paymentActivation": "OUT_OF_SCOPE",
+      "settlementActivation": "OUT_OF_SCOPE",
+      "blockers": [
+        {
+          "owner": "RMB",
+          "requirement": "API agreement and bank-issued credentials",
+          "source": "registry"
+        }
+      ]
+    },
+    {
+      "id": "SN-BANK-ZA-DISCOVERY",
+      "displayName": "Discovery Bank",
+      "bic": "DISCZAJJ",
+      "hosting": "KORENET_HOSTED_BANK_FACING",
+      "registryStatus": "CONNECTOR_MISSING",
+      "gates": {
+        "CONNECTOR_CODE": {
+          "state": "FAIL",
+          "detail": "no connector class in the banking_rails package"
+        },
+        "INSTITUTIONAL_APPROVAL": {
+          "state": "BLOCKED",
+          "detail": "no bank-authored INSTITUTION_AGREEMENT"
+        },
+        "CREDENTIALS_ISSUED": {
+          "state": "BLOCKED",
+          "detail": "no validated bank-issued credentials"
+        },
+        "NETWORK_PATH": {
+          "state": "NOT_EVIDENCED",
+          "detail": "no connectivity evidence (DNS alone does not count)"
+        },
+        "TECHNICAL_ACCEPTANCE": {
+          "state": "BLOCKED",
+          "detail": "no bank-authored statement"
+        },
+        "BANK_PRODUCTION_ACCEPTANCE": {
+          "state": "BLOCKED",
+          "detail": "no bank-authored PRODUCTION_ACCEPTANCE"
+        },
+        "OWNER_ACTIVATION_APPROVAL": {
+          "state": "BLOCKED",
+          "detail": "no owner GOVERNANCE_APPROVAL for read activation"
+        }
+      },
+      "interfaces": {
+        "statements": "ABSENT",
+        "transactionStatus": "ABSENT",
+        "beneficiaryValidation": "ABSENT"
+      },
+      "hosts": [],
+      "acceptanceCaveat": null,
+      "readActivation": "NOT_ELIGIBLE",
+      "firstFailingGate": "CONNECTOR_CODE",
+      "paymentActivation": "OUT_OF_SCOPE",
+      "settlementActivation": "OUT_OF_SCOPE",
+      "blockers": [
+        {
+          "owner": "Discovery Bank",
+          "requirement": "API agreement and bank-issued credentials",
+          "source": "registry"
+        }
+      ]
+    },
+    {
+      "id": "SN-BANK-ZA-GRINDROD",
+      "displayName": "Grindrod Bank",
+      "bic": "GRIDZAJJ",
+      "hosting": "KORENET_HOSTED_BANK_FACING",
+      "registryStatus": "CONNECTOR_MISSING",
+      "gates": {
+        "CONNECTOR_CODE": {
+          "state": "FAIL",
+          "detail": "no connector class in the banking_rails package"
+        },
+        "INSTITUTIONAL_APPROVAL": {
+          "state": "BLOCKED",
+          "detail": "no bank-authored INSTITUTION_AGREEMENT"
+        },
+        "CREDENTIALS_ISSUED": {
+          "state": "BLOCKED",
+          "detail": "no validated bank-issued credentials"
+        },
+        "NETWORK_PATH": {
+          "state": "NOT_EVIDENCED",
+          "detail": "no connectivity evidence (DNS alone does not count)"
+        },
+        "TECHNICAL_ACCEPTANCE": {
+          "state": "BLOCKED",
+          "detail": "no bank-authored statement"
+        },
+        "BANK_PRODUCTION_ACCEPTANCE": {
+          "state": "BLOCKED",
+          "detail": "no bank-authored PRODUCTION_ACCEPTANCE"
+        },
+        "OWNER_ACTIVATION_APPROVAL": {
+          "state": "BLOCKED",
+          "detail": "no owner GOVERNANCE_APPROVAL for read activation"
+        }
+      },
+      "interfaces": {
+        "statements": "ABSENT",
+        "transactionStatus": "ABSENT",
+        "beneficiaryValidation": "ABSENT"
+      },
+      "hosts": [],
+      "acceptanceCaveat": null,
+      "readActivation": "NOT_ELIGIBLE",
+      "firstFailingGate": "CONNECTOR_CODE",
+      "paymentActivation": "OUT_OF_SCOPE",
+      "settlementActivation": "OUT_OF_SCOPE",
+      "blockers": [
+        {
+          "owner": "Grindrod Bank",
+          "requirement": "API agreement and bank-issued credentials",
+          "source": "registry"
+        }
+      ]
+    },
+    {
+      "id": "SN-BANK-ZA-SASFIN",
+      "displayName": "Sasfin Bank",
+      "bic": "SASFZAJJ",
+      "hosting": "KORENET_HOSTED_BANK_FACING",
+      "registryStatus": "CONNECTOR_MISSING",
+      "gates": {
+        "CONNECTOR_CODE": {
+          "state": "FAIL",
+          "detail": "no connector class in the banking_rails package"
+        },
+        "INSTITUTIONAL_APPROVAL": {
+          "state": "BLOCKED",
+          "detail": "no bank-authored INSTITUTION_AGREEMENT"
+        },
+        "CREDENTIALS_ISSUED": {
+          "state": "BLOCKED",
+          "detail": "no validated bank-issued credentials"
+        },
+        "NETWORK_PATH": {
+          "state": "NOT_EVIDENCED",
+          "detail": "no connectivity evidence (DNS alone does not count)"
+        },
+        "TECHNICAL_ACCEPTANCE": {
+          "state": "BLOCKED",
+          "detail": "no bank-authored statement"
+        },
+        "BANK_PRODUCTION_ACCEPTANCE": {
+          "state": "BLOCKED",
+          "detail": "no bank-authored PRODUCTION_ACCEPTANCE"
+        },
+        "OWNER_ACTIVATION_APPROVAL": {
+          "state": "BLOCKED",
+          "detail": "no owner GOVERNANCE_APPROVAL for read activation"
+        }
+      },
+      "interfaces": {
+        "statements": "ABSENT",
+        "transactionStatus": "ABSENT",
+        "beneficiaryValidation": "ABSENT"
+      },
+      "hosts": [],
+      "acceptanceCaveat": null,
+      "readActivation": "NOT_ELIGIBLE",
+      "firstFailingGate": "CONNECTOR_CODE",
+      "paymentActivation": "OUT_OF_SCOPE",
+      "settlementActivation": "OUT_OF_SCOPE",
+      "blockers": [
+        {
+          "owner": "Sasfin Bank",
+          "requirement": "API agreement and bank-issued credentials",
+          "source": "registry"
+        }
+      ]
+    },
+    {
+      "id": "SN-BANK-ZA-UBANK",
+      "displayName": "Ubank",
+      "bic": "UBANZAJJ",
+      "hosting": "KORENET_HOSTED_BANK_FACING",
+      "registryStatus": "CONNECTOR_MISSING",
+      "gates": {
+        "CONNECTOR_CODE": {
+          "state": "FAIL",
+          "detail": "no connector class in the banking_rails package"
+        },
+        "INSTITUTIONAL_APPROVAL": {
+          "state": "BLOCKED",
+          "detail": "no bank-authored INSTITUTION_AGREEMENT"
+        },
+        "CREDENTIALS_ISSUED": {
+          "state": "BLOCKED",
+          "detail": "no validated bank-issued credentials"
+        },
+        "NETWORK_PATH": {
+          "state": "NOT_EVIDENCED",
+          "detail": "no connectivity evidence (DNS alone does not count)"
+        },
+        "TECHNICAL_ACCEPTANCE": {
+          "state": "BLOCKED",
+          "detail": "no bank-authored statement"
+        },
+        "BANK_PRODUCTION_ACCEPTANCE": {
+          "state": "BLOCKED",
+          "detail": "no bank-authored PRODUCTION_ACCEPTANCE"
+        },
+        "OWNER_ACTIVATION_APPROVAL": {
+          "state": "BLOCKED",
+          "detail": "no owner GOVERNANCE_APPROVAL for read activation"
+        }
+      },
+      "interfaces": {
+        "statements": "ABSENT",
+        "transactionStatus": "ABSENT",
+        "beneficiaryValidation": "ABSENT"
+      },
+      "hosts": [],
+      "acceptanceCaveat": null,
+      "readActivation": "NOT_ELIGIBLE",
+      "firstFailingGate": "CONNECTOR_CODE",
+      "paymentActivation": "OUT_OF_SCOPE",
+      "settlementActivation": "OUT_OF_SCOPE",
+      "blockers": [
+        {
+          "owner": "Ubank",
+          "requirement": "API agreement and bank-issued credentials",
+          "source": "registry"
+        }
+      ]
+    },
+    {
+      "id": "SN-BANK-ZA-EML-MUTUAL",
+      "displayName": "Ithala SOC Ltd (EML Mutual)",
+      "bic": "EMLMZAJJ",
+      "hosting": "KORENET_HOSTED_BANK_FACING",
+      "registryStatus": "CONNECTOR_MISSING",
+      "gates": {
+        "CONNECTOR_CODE": {
+          "state": "FAIL",
+          "detail": "no connector class in the banking_rails package"
+        },
+        "INSTITUTIONAL_APPROVAL": {
+          "state": "BLOCKED",
+          "detail": "no bank-authored INSTITUTION_AGREEMENT"
+        },
+        "CREDENTIALS_ISSUED": {
+          "state": "BLOCKED",
+          "detail": "no validated bank-issued credentials"
+        },
+        "NETWORK_PATH": {
+          "state": "NOT_EVIDENCED",
+          "detail": "no connectivity evidence (DNS alone does not count)"
+        },
+        "TECHNICAL_ACCEPTANCE": {
+          "state": "BLOCKED",
+          "detail": "no bank-authored statement"
+        },
+        "BANK_PRODUCTION_ACCEPTANCE": {
+          "state": "BLOCKED",
+          "detail": "no bank-authored PRODUCTION_ACCEPTANCE"
+        },
+        "OWNER_ACTIVATION_APPROVAL": {
+          "state": "BLOCKED",
+          "detail": "no owner GOVERNANCE_APPROVAL for read activation"
+        }
+      },
+      "interfaces": {
+        "statements": "ABSENT",
+        "transactionStatus": "ABSENT",
+        "beneficiaryValidation": "ABSENT"
+      },
+      "hosts": [],
+      "acceptanceCaveat": null,
+      "readActivation": "NOT_ELIGIBLE",
+      "firstFailingGate": "CONNECTOR_CODE",
+      "paymentActivation": "OUT_OF_SCOPE",
+      "settlementActivation": "OUT_OF_SCOPE",
+      "blockers": [
+        {
+          "owner": "Ithala SOC Ltd (EML Mutual)",
+          "requirement": "API agreement and bank-issued credentials",
+          "source": "registry"
+        }
+      ]
+    },
+    {
+      "id": "SN-BANK-ZA-STANLIB",
+      "displayName": "STANLIB",
+      "bic": "SLIBZAJJ",
+      "hosting": "KORENET_HOSTED_BANK_FACING",
+      "registryStatus": "CONNECTOR_MISSING",
+      "gates": {
+        "CONNECTOR_CODE": {
+          "state": "FAIL",
+          "detail": "no connector class in the banking_rails package"
+        },
+        "INSTITUTIONAL_APPROVAL": {
+          "state": "BLOCKED",
+          "detail": "no bank-authored INSTITUTION_AGREEMENT"
+        },
+        "CREDENTIALS_ISSUED": {
+          "state": "BLOCKED",
+          "detail": "no validated bank-issued credentials"
+        },
+        "NETWORK_PATH": {
+          "state": "NOT_EVIDENCED",
+          "detail": "no connectivity evidence (DNS alone does not count)"
+        },
+        "TECHNICAL_ACCEPTANCE": {
+          "state": "BLOCKED",
+          "detail": "no bank-authored statement"
+        },
+        "BANK_PRODUCTION_ACCEPTANCE": {
+          "state": "BLOCKED",
+          "detail": "no bank-authored PRODUCTION_ACCEPTANCE"
+        },
+        "OWNER_ACTIVATION_APPROVAL": {
+          "state": "BLOCKED",
+          "detail": "no owner GOVERNANCE_APPROVAL for read activation"
+        }
+      },
+      "interfaces": {
+        "statements": "ABSENT",
+        "transactionStatus": "ABSENT",
+        "beneficiaryValidation": "ABSENT"
+      },
+      "hosts": [],
+      "acceptanceCaveat": null,
+      "readActivation": "NOT_ELIGIBLE",
+      "firstFailingGate": "CONNECTOR_CODE",
+      "paymentActivation": "OUT_OF_SCOPE",
+      "settlementActivation": "OUT_OF_SCOPE",
+      "blockers": [
+        {
+          "owner": "STANLIB",
+          "requirement": "API agreement and bank-issued credentials",
+          "source": "registry"
         }
       ]
     },
