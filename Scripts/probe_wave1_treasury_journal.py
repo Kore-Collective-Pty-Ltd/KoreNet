@@ -102,7 +102,7 @@ LEGS = [
 
 IN_CLUSTER_FALLBACK = os.getenv(
     "WAVE1_IN_CLUSTER_FASTAPI",
-    "http://korenet-infrastructure-fastapi.korenet.svc.cluster.local:8000",
+    "http://korenet-infrastructure-fastapi.default.svc.cluster.local:8000",
 )
 
 
