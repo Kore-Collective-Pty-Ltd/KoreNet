@@ -8,6 +8,9 @@ Applies the two prepared, reviewed and idempotent CRM migrations, in order:
 2. ``services/crm-portal/migrations/004_crm_pnr_go_live_anchor.sql`` (D4) -
    creates the CRM-owned ``crm.crm_pnr_go_live_anchor`` mirror table and stamps
    ``crm-main-sqlserver-v1``.
+3. ``services/crm-portal/migrations/008_crm_payroll_employees_id_default.sql`` -
+   restores the reviewed ``DEFAULT NEWID()`` contract on
+   ``crm.crm_payroll_employees.id`` without touching existing employee rows.
 
 Optional, each behind an explicit intent flag and exact file hash:
 005 (OAuth ephemera table) and 007 (CHECK constraints rejecting CVV and full PAN
@@ -47,6 +50,11 @@ MIGRATION_005_PATH = Path("services/crm-portal/migrations/005_crm_oauth_ephemera
 MIGRATION_007_PATH = Path(
     "services/crm-portal/migrations/007_crm_card_no_cvv_full_pan.sql"
 )
+MIGRATION_008_PATH = Path(
+    "services/crm-portal/migrations/008_crm_payroll_employees_id_default.sql"
+)
+PAYROLL_TABLE = "crm_payroll_employees"
+PAYROLL_ID_DEFAULT_CONSTRAINT = "DF_crm_payroll_employees_id"
 CARD_PCI_CONSTRAINTS = {
     "crm_cards": "CK_crm_cards_no_cvv_full_pan",
     "crm_card_loads": "CK_crm_card_loads_no_cvv_full_pan",
@@ -83,6 +91,7 @@ ALLOWED_PARAMETERS = {
     "migration004Sha256",
     "migration005Sha256",
     "migration007Sha256",
+    "migration008Sha256",
     "executionIntentObject",
     "execute",
     "sqlServer",
@@ -158,6 +167,7 @@ def migration_hashes(root: Path) -> dict[str, str]:
     return {
         "migration002Sha256": _sha256(root / MIGRATION_002_PATH),
         "migration004Sha256": _sha256(root / MIGRATION_004_PATH),
+        "migration008Sha256": _sha256(root / MIGRATION_008_PATH),
     }
 
 
@@ -241,7 +251,36 @@ def inspect_migrations(root: Path) -> dict[str, object]:
     if "THROW 50001" not in code_004.upper():
         raise ValidationError("migration 004 must refuse to run before 002")
     columns = parse_alignment_columns(sql_002)
-    return {"sql002": sql_002, "sql004": sql_004, "columns": columns}
+    return {
+        "sql002": sql_002,
+        "sql004": sql_004,
+        "sql008": inspect_payroll_default_migration(root),
+        "columns": columns,
+    }
+
+
+def inspect_payroll_default_migration(root: Path) -> str:
+    """Static checks: 008 may only add the reviewed payroll id NEWID default."""
+    sql = _read_sql(root / MIGRATION_008_PATH)
+    code = _strip_comments(sql)
+    upper = code.upper()
+    if _GO_RE.search(code):
+        raise ValidationError("migration 008 contains a GO batch separator")
+    for token in ("DROP ", "DELETE ", "UPDATE ", "TRUNCATE ", "MERGE ", "INSERT "):
+        if token in upper:
+            raise ValidationError(f"migration 008 contains forbidden {token.strip()}")
+    if "SET XACT_ABORT ON" not in upper or "COMMIT TRANSACTION" not in upper:
+        raise ValidationError("migration 008 must be XACT_ABORT transactional")
+    if upper.count("ALTER TABLE") != 1 or "ADD CONSTRAINT" not in upper:
+        raise ValidationError("migration 008 must contain exactly one additive ALTER TABLE")
+    for required in (
+        "CRM.CRM_PAYROLL_EMPLOYEES",
+        "DF_CRM_PAYROLL_EMPLOYEES_ID",
+        "DEFAULT (NEWID()) FOR [ID]",
+    ):
+        if required not in upper:
+            raise ValidationError(f"migration 008 is missing reviewed fragment {required}")
+    return sql
 
 
 def validate_parameters(params: object, root: Path) -> dict[str, Any]:
@@ -761,6 +800,20 @@ def rollback(
                 actions.append(f"dropped crm.{VERSIONS_TABLE}")
             else:
                 retained.append(f"crm.{VERSIONS_TABLE} (not empty)")
+        payroll_before = before.get("payrollEmployeeIdDefault")
+        if payroll_before and not payroll_before["default"]["present"]:
+            current_default = payroll_employee_evidence(connection)["default"]
+            if (
+                current_default["present"]
+                and current_default["name"] == PAYROLL_ID_DEFAULT_CONSTRAINT
+            ):
+                cursor.execute(
+                    f"ALTER TABLE {SCHEMA}.[{PAYROLL_TABLE}] "
+                    f"DROP CONSTRAINT [{PAYROLL_ID_DEFAULT_CONSTRAINT}]"
+                )
+                actions.append(
+                    f"dropped default constraint crm.{PAYROLL_TABLE}.{PAYROLL_ID_DEFAULT_CONSTRAINT}"
+                )
         card_before = before.get("cardPci")
         if card_before:
             for table, name in CARD_PCI_CONSTRAINTS.items():
@@ -857,6 +910,95 @@ def oauth_table_evidence(connection: Any, required: bool = False) -> dict[str, o
     }
 
 
+def _is_newid_definition(definition: object) -> bool:
+    if definition is None:
+        return False
+    normalized = re.sub(r"[\s()]", "", str(definition)).upper()
+    return normalized == "NEWID"
+
+
+def payroll_employee_evidence(connection: Any) -> dict[str, Any]:
+    """Read-only proof of the payroll id generation contract and row stability."""
+    if not _table_exists(connection, PAYROLL_TABLE):
+        raise ValidationError(f"crm.{PAYROLL_TABLE} does not exist")
+    columns = _columns(connection, PAYROLL_TABLE)
+    id_column = columns.get("id")
+    if id_column is None:
+        raise ValidationError(f"crm.{PAYROLL_TABLE}.id does not exist")
+    cursor = connection.cursor()
+    cursor.execute(
+        """SELECT dc.name, dc.definition
+           FROM sys.default_constraints AS dc
+           JOIN sys.columns AS c
+             ON c.object_id = dc.parent_object_id
+            AND c.column_id = dc.parent_column_id
+           WHERE dc.parent_object_id = OBJECT_ID(?, N'U') AND c.name = N'id'""",
+        (f"{SCHEMA}.{PAYROLL_TABLE}",),
+    )
+    default_row = cursor.fetchone()
+    cursor.execute(
+        """SELECT c.name FROM sys.indexes AS i
+           JOIN sys.index_columns AS ic
+             ON ic.object_id = i.object_id AND ic.index_id = i.index_id
+           JOIN sys.columns AS c
+             ON c.object_id = ic.object_id AND c.column_id = ic.column_id
+           WHERE i.object_id = OBJECT_ID(?, N'U') AND i.is_primary_key = 1
+           ORDER BY ic.key_ordinal""",
+        (f"{SCHEMA}.{PAYROLL_TABLE}",),
+    )
+    primary_key = [str(row[0]) for row in cursor.fetchall()]
+    cursor.execute(
+        f"SELECT COUNT_BIG(*), CHECKSUM_AGG(BINARY_CHECKSUM(CONVERT(nvarchar(36), id))) "
+        f"FROM {SCHEMA}.[{PAYROLL_TABLE}]"
+    )
+    row_count, id_checksum = cursor.fetchone()
+    definition = None if default_row is None else str(default_row[1])
+    return {
+        "exists": True,
+        "rowCount": int(row_count),
+        "idChecksum": None if id_checksum is None else int(id_checksum),
+        "idColumn": {
+            "type": id_column["type"],
+            "nullable": id_column["nullable"],
+        },
+        "primaryKeyColumns": primary_key,
+        "default": {
+            "present": default_row is not None,
+            "name": None if default_row is None else str(default_row[0]),
+            "definition": definition,
+            "isNewId": _is_newid_definition(definition),
+        },
+    }
+
+
+def verify_payroll_employee_id_default(
+    connection: Any, before: dict[str, Any]
+) -> dict[str, Any]:
+    after = payroll_employee_evidence(connection)
+    problems: list[str] = []
+    if after["idColumn"] != {"type": "uniqueidentifier", "nullable": False}:
+        problems.append(f"payroll id column shape is {after['idColumn']}")
+    if after["primaryKeyColumns"] != ["id"]:
+        problems.append(f"payroll primary key is {after['primaryKeyColumns']}, expected ['id']")
+    default = after["default"]
+    if not (default["present"] and default["isNewId"]):
+        problems.append("payroll id NEWID default is absent or unreviewed")
+    for key in ("rowCount", "idChecksum"):
+        if after[key] != before[key]:
+            problems.append(f"payroll employee {key} changed")
+    if problems:
+        raise RuntimeError(f"payroll id default verification failed: {problems}")
+    return {
+        "after": after,
+        "constraintCreated": bool(
+            not before["default"]["present"] and default["present"]
+        ),
+        "constraintName": default["name"],
+        "rowsUnchanged": True,
+        "idsUnchanged": True,
+    }
+
+
 def execute_migrations(
     connection: Any, migrations: dict[str, object], before: dict[str, Any]
 ) -> dict[str, Any]:
@@ -866,7 +1008,11 @@ def execute_migrations(
     try:
         _run_batch(connection, str(migrations["sql002"]))
         _run_batch(connection, str(migrations["sql004"]))
+        _run_batch(connection, str(migrations["sql008"]))
         verification = verify(connection, before, columns)  # type: ignore[arg-type]
+        verification["payrollEmployeeIdDefault"] = verify_payroll_employee_id_default(
+            connection, before["payrollEmployeeIdDefault"]
+        )
         if "sql005" in migrations:
             _run_batch(connection, str(migrations["sql005"]))
             verification["oauthEphemera"] = oauth_table_evidence(
@@ -1077,6 +1223,7 @@ def run(
             target = verify_target(connection, config["sqlServer"], config["database"])
             access = check_permissions(connection)
             before = preflight(connection, columns)  # type: ignore[arg-type]
+            before["payrollEmployeeIdDefault"] = payroll_employee_evidence(connection)
             if config["includeOauthEphemera"]:
                 before["oauthEphemera"] = oauth_table_evidence(connection)
             if config["includeCardPciConstraints"]:
@@ -1107,6 +1254,7 @@ def run(
             "migrationHashes": config["hashes"],
             "before": _summary(before),
         }
+        common["payrollEmployeeIdDefaultBefore"] = before["payrollEmployeeIdDefault"]
         if config["includeOauthEphemera"]:
             common["oauthEphemeraBefore"] = before["oauthEphemera"]
         if config["includeCardPciConstraints"]:
@@ -1141,7 +1289,7 @@ def run(
                 rollback=exc.rollback,
                 **common,
             )
-        applied = ["002", "004"]
+        applied = ["002", "004", "008"]
         if config["includeOauthEphemera"]:
             applied.append("005")
         if config["includeCardPciConstraints"]:
