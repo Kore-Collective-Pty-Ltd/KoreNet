@@ -149,6 +149,16 @@ spec:
                 secretKeyRef:
                   name: mcp-sovereign-gateway-secrets
                   key: fabric-facade-lick-key
+            # Dedicated read-only Bob executor readiness binding. The secret is
+            # gateway-owned mTLS material only; it is never Bob's downstream identity.
+            - name: KORENET_BOB_READ_ENABLED
+              value: "true"
+            - name: KORENET_BOB_READ_CERT_FILE
+              value: "/mnt/bob-read-mtls/tls.crt"
+            - name: KORENET_BOB_READ_KEY_FILE
+              value: "/mnt/bob-read-mtls/tls.key"
+            - name: KORENET_BOB_READ_CA_FILE
+              value: "/etc/ssl/certs/ca-certificates.crt"
             # GLOBAL_BENJII_FEDERATION_URL stays unset until a verified
             # external authoritative endpoint exists (Omega777 §2.2).
           securityContext:
@@ -182,12 +192,24 @@ spec:
               mountPath: /tmp
             - name: nodedesk-crossings
               mountPath: /var/lib/nodedesk-crossings
+            - name: bob-read-mtls
+              mountPath: /mnt/bob-read-mtls
+              readOnly: true
       volumes:
         - name: tmp
           emptyDir: {}
         - name: nodedesk-crossings
           persistentVolumeClaim:
             claimName: mcp-sovereign-gateway-crossings
+        - name: bob-read-mtls
+          secret:
+            secretName: mcp-sovereign-gateway-bob-read-mtls
+            optional: true
+            items:
+              - key: tls.crt
+                path: tls.crt
+              - key: tls.key
+                path: tls.key
       topologySpreadConstraints:
         - maxSkew: 1
           topologyKey: kubernetes.io/hostname

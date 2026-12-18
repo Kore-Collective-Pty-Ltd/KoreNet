@@ -10,8 +10,15 @@ fullnameOverride: ''
 serviceAccount:
   create: true
   automount: true
-  annotations: {}
+  annotations:
+    azure.workload.identity/client-id: 2438044d-cb48-4287-8883-88cab2736873
+    azure.workload.identity/use: "true"
   name: ''
+swiftGpi:
+  enabled: true
+  secretName: korenet-secrets
+  apiKeySecretKey: swift-gpi-api-key
+  optional: false
 podAnnotations:
   prometheus.io/scrape: 'true'
   prometheus.io/port: '8080'
@@ -401,8 +408,8 @@ env:
   - name: ConnectionStrings__FabricDb
     valueFrom:
       secretKeyRef:
-        name: korenet-secrets
-        key: database-connection-string
+        name: korenet-postgres-conn
+        key: ConnectionStrings__FabricDb
   - name: KORENET_SQL_CONNECTION_STRING
     valueFrom:
       secretKeyRef:
