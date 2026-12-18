@@ -95,7 +95,7 @@ ingress:
         number: 8080
 autoscaling:
   enabled: true
-  minReplicas: 2
+  minReplicas: 1
   maxReplicas: 10
   targetCPUUtilizationPercentage: 80
 nodeSelector: {}
@@ -106,6 +106,7 @@ affinity: {}
 # fleet consumes). secretKeyRef values are never templated.
 envFromSecrets:
   - korenet-secrets
+  - korenet-postgres-conn
 env:
   - name: SweepWorkers__AckRetrieval__Enabled
     value: "false"
@@ -123,8 +124,8 @@ env:
   - name: ConnectionStrings__FabricDb
     valueFrom:
       secretKeyRef:
-        name: korenet-secrets
-        key: database-connection-string
+        name: korenet-postgres-conn
+        key: ConnectionStrings__FabricDb
   - name: NO_MOCKS
     value: 'true'
   - name: NO_STUBS

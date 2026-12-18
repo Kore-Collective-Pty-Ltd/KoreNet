@@ -4,7 +4,6 @@ metadata:
   name: {{ .Chart.Name }}
   namespace: {{ .Release.Namespace }}
 spec:
-  revisionHistoryLimit: {{ .Values.revisionHistoryLimit | default 2 }}
   {{- if not .Values.autoscaling.enabled }}
   replicas: {{ .Values.replicaCount }}
   {{- end }}
@@ -31,7 +30,7 @@ spec:
           # Kubernetes last-one-wins semantics keep the critical secret-backed
           # env vars below authoritative).
           {{- if and .Values.env (kindIs "slice" .Values.env) }}
-{{- $reservedEnv := dict "AZURE_CLIENT_ID" true "AZURE_CLIENT_SECRET" true "AZURE_SERVICEBUS_CONNECTION_STRING" true "AZURE_TENANT_ID" true "AzureServiceBus__ConnectionString" true "ConnectionStrings__FabricDb" true "ConnectionStrings__FabricSqlDb" true "ConnectionStrings__Redis" true "ConnectionStrings__ServiceBus" true "DATABASE_CONNECTION_STRING" true "ENCRYPTION_KEY" true "FABRIC_DB_PROVIDER" true "HMAC_KEY" true "JWT__SecretKey" true "KORENET_PG_CONNECTION_STRING" true "KORE_DB_PROVIDER" true "MicrosoftGraph__ClientId" true "MicrosoftGraph__ClientSecret" true "MicrosoftGraph__TenantId" true "SERVICEBUS_CONNECTION_STRING" true "VECTOR_ZULU_JWT_SECRET" true "VECTOR_ZULU_LICK_KEY" true}}
+{{- $reservedEnv := dict "AZURE_CLIENT_ID" true "AZURE_CLIENT_SECRET" true "AZURE_SERVICEBUS_CONNECTION_STRING" true "AZURE_TENANT_ID" true "AzureServiceBus__ConnectionString" true "ConnectionStrings__FabricDb" true "ConnectionStrings__FabricSqlDb" true "ConnectionStrings__PostgresConnection" true "ConnectionStrings__Redis" true "ConnectionStrings__ServiceBus" true "DATABASE_CONNECTION_STRING" true "ENCRYPTION_KEY" true "FABRIC_DB_PROVIDER" true "HMAC_KEY" true "JWT__SecretKey" true "KORENET_PG_CONNECTION_STRING" true "KORE_DB_PROVIDER" true "MicrosoftGraph__ClientId" true "MicrosoftGraph__ClientSecret" true "MicrosoftGraph__TenantId" true "POSTGRES_CONNECTION_STRING" true "SERVICEBUS_CONNECTION_STRING" true "VECTOR_ZULU_JWT_SECRET" true "VECTOR_ZULU_LICK_KEY" true}}
             {{- range $item := .Values.env }}
             {{- if not (hasKey $reservedEnv $item.name) }}
             {{- toYaml (list $item) | nindent 10 }}
@@ -92,8 +91,13 @@ spec:
           - name: ConnectionStrings__FabricDb
             valueFrom:
               secretKeyRef:
+                name: korenet-postgres-conn
+                key: ConnectionStrings__FabricDb
+          - name: POSTGRES_CONNECTION_STRING
+            valueFrom:
+              secretKeyRef:
                 name: korenet-secrets
-                key: database-connection-string
+                key: postgres-connection-string
           - name: ConnectionStrings__FabricSqlDb
             valueFrom:
               secretKeyRef:
@@ -108,6 +112,11 @@ spec:
               secretKeyRef:
                 name: korenet-secrets
                 key: database-connection-string
+          - name: ConnectionStrings__PostgresConnection
+            valueFrom:
+              secretKeyRef:
+                name: korenet-secrets
+                key: postgres-connection-string
           - name: ENCRYPTION_KEY
             valueFrom:
               secretKeyRef:

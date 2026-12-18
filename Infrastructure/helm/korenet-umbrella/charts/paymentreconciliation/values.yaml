@@ -5,7 +5,7 @@ workloadIdentity:
   enabled: false
 image:
   repository: korenetsacr.azurecr.io/korenet-api
-  tag: "77.7.7"
+  tag: "20261201-282d5a977e"
   pullPolicy: Always
 service:
   type: ClusterIP
@@ -529,6 +529,3 @@ autoscaling:
   targetCPUUtilizationPercentage: 80
 workloadIdentity:
   enabled: false
-serviceAccount:
-  create: false
-  name: korenet-deploy

@@ -22,7 +22,6 @@ spec:
         app.kubernetes.io/name: {{ include "omegaomega-korenet-portal.name" . }}
         app.kubernetes.io/instance: {{ .Release.Name }}
     spec:
-      serviceAccountName: korenet-deploy
       containers:
         - name: omegaomega-korenet-portal
           image: "{{ .Values.image.repository }}:{{ .Values.image.tag }}"
@@ -30,6 +29,11 @@ spec:
           ports:
             - containerPort: 8080
           env:
+            - name: ConnectionStrings__SqlServerConnection
+              valueFrom:
+                secretKeyRef:
+                  name: korenet-secrets
+                  key: sql-connection-string
             - name: Teams__ApprovalPersistence__ExpectedDatabase
               value: KoreNetProd
             - name: ConnectionStrings__KoreNetDb
@@ -37,12 +41,6 @@ spec:
                 secretKeyRef:
                   name: korenet-secrets
                   key: database-connection-string
-            - name: ConnectionStrings__SqlServerConnection
-              valueFrom:
-                secretKeyRef:
-                  name: korenet-secrets
-                  key: sql-connection-string
-
             - name: ASPNETCORE_URLS
               value: "http://+:8080"
             - name: Omega__SqlServer

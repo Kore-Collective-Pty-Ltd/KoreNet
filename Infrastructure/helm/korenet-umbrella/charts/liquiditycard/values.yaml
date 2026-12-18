@@ -5,10 +5,7 @@ image:
   # image; the korenet-api pointer + broken 7.7.7 drift caused CrashLoopBackOff on a
   # malformed baked config. rebuild-202607030513 is the verified-good image (2026-07-03).
   repository: korenetsacr.azurecr.io/liquiditycard
-  tag: "77.7.7"
-  # Digest of the image the estate runs today (zero runtime change);
-  # digest wins over tag when set - the estate immutable-pin pattern.
-  digest: "sha256:a3360712e545d565947a1ea7fb9f551935de634a95fba52eda568f21087c3473"
+  tag: "7.7.7"
   pullPolicy: Always
 service:
   type: ClusterIP

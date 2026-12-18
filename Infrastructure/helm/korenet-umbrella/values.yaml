@@ -269,7 +269,7 @@ deployment-orchestrator:
       enabled: true
       signMessages: true
       verifyMessages: true
-      namespace: korenet-servicebus-premium
+      namespace: korenet-servicebus
     rabbitmq:
       enabled: false
       signMessages: false
@@ -314,7 +314,7 @@ deployment-orchestrator:
     type: azureServiceBus
     connectionString: "Endpoint=sb://korenet-sbus-alias.servicebus.windows.net/;SharedAccessKeyName=RootManageSharedAccessKey"
     # Connection string sourced from Azure Key Vault: koreconfigsa/ServiceBus-ConnectionString
-    namespace: korenet-servicebus-premium
+    namespace: korenet-servicebus
     # Legacy RabbitMQ disabled - using Azure Service Bus
     rabbitmqEnabled: false
   redis:
@@ -536,7 +536,7 @@ lickcli:
   # (ImagePullBackOff: not found). Override with a known-good published tag.
   # (SOV-FIX-IMGTAG-20260624)
   image:
-    repository: korenetsacr.azurecr.io/lickcli
+    repository: korenetsacr.azurecr.io/korenet-lick
     tag: "77.7.7"
 onofframp:
   enabled: true
@@ -548,7 +548,7 @@ ull:
   # API is managed by the kip-ull ArgoCD app. The umbrella copy never applied
   # (immutable selector conflict) and only kept the app OutOfSync.
   enabled: false
-  replicaCount: 1
+  replicaCount: 2
   fullnameOverride: ull
   image:
     repository: korenetsacr.azurecr.io/ull-module
@@ -556,7 +556,7 @@ ull:
     pullPolicy: Always
   autoscaling:
     enabled: true
-    minReplicas: 1
+    minReplicas: 2
     maxReplicas: 10
 ufg:
   enabled: true
@@ -1001,7 +1001,7 @@ azureServiceBus:
   # Azure Service Bus - korenet-sbus-alias.servicebus.windows.net
   # Connection string sourced from Azure Key Vault: koreconfigsa/ServiceBus-ConnectionString
   enabled: true
-  namespace: korenet-servicebus-premium
+  namespace: korenet-servicebus
   connectionStringSecret: servicebus-connection-string
 saharaIngress:
   enabled: false
@@ -1253,7 +1253,7 @@ koreglobal:
   replicaCount: 1
   image:
     repository: korenetsacr.azurecr.io/koreglobal
-    tag: "77.7.7"
+    tag: "7.7.7"
   service:
     type: ClusterIP
     http:
@@ -1858,7 +1858,7 @@ international-receptors:
   replicaCount: 1
   image:
     repository: korenetsacr.azurecr.io/international-receptors
-    tag: "77.7.7"
+    tag: "sql-latest"
     pullPolicy: IfNotPresent
   service:
     type: ClusterIP
@@ -2874,7 +2874,7 @@ aiIntegration:
 
 # Monitor Category
 grafana-dashboard:
-  enabled: true
+  enabled: false
   replicaCount: 1
   image:
     repository: korenetsacr.azurecr.io/grafana-dashboard
@@ -2888,7 +2888,7 @@ prometheus:
     tag: "77.7.7"
 
 autoheal-monitoring:
-  enabled: true
+  enabled: false
   replicaCount: 1
   image:
     repository: korenetsacr.azurecr.io/autoheal-monitoring
@@ -2896,35 +2896,35 @@ autoheal-monitoring:
 
 # BlockChain Bridges
 bridge-eth-btc:
-  enabled: true
+  enabled: false
   replicaCount: 1
   image:
     repository: korenetsacr.azurecr.io/bridge-eth-btc
     tag: "77.7.7"
 
 bridge-tron-eth:
-  enabled: true
+  enabled: false
   replicaCount: 1
   image:
     repository: korenetsacr.azurecr.io/bridge-tron-eth
     tag: "77.7.7"
 
 bridge-bsc-polygon:
-  enabled: true
+  enabled: false
   replicaCount: 1
   image:
     repository: korenetsacr.azurecr.io/bridge-bsc-polygon
     tag: "77.7.7"
 
 ethereum-node:
-  enabled: true
+  enabled: false
   replicaCount: 1
   image:
     repository: korenetsacr.azurecr.io/ethereum-node
     tag: "77.7.7"
 
 balkc-ledger:
-  enabled: true
+  enabled: false
   replicaCount: 1
   image:
     repository: korenetsacr.azurecr.io/balkc-ledger
@@ -2942,14 +2942,14 @@ treasury-dashboard-build:
     tag: "77.7.7-lick"
 
 physical-storage-network:
-  enabled: true
+  enabled: false
   replicaCount: 1
   image:
     repository: korenetsacr.azurecr.io/physical-storage-network
     tag: "77.7.7"
 
 shadow-balancing:
-  enabled: true
+  enabled: false
   replicaCount: 1
   image:
     repository: korenetsacr.azurecr.io/shadow-balancing
@@ -2984,8 +2984,8 @@ migration-runner:
 # Nightly migration CronJob + its config ConfigMap — previously applied
 # manually (kubectl) and untracked by GitOps. Templates live at
 # templates/migration-runner-{cronjob,config}.yaml and replicate the live
-# spec exactly (schedule 0 2 * * *, image migration-runner:77.7.11,
-# envFrom migration-runner-config). Set enabled: false to stop managing.
+# spec exactly (schedule 0 2 * * *, envFrom migration-runner-config).
+# Set enabled: false to stop managing.
 migrationRunnerCron:
   enabled: true
   suspend: false
@@ -2995,14 +2995,14 @@ migrationRunnerCron:
     tag: "20261212-d96be15984-sqlserver-hotfix1"
 
 workflow-job:
-  enabled: true
+  enabled: false
   replicaCount: 1
   image:
     repository: korenetsacr.azurecr.io/workflow-job
     tag: "77.7.7"
 
 deploy-job:
-  enabled: true
+  enabled: false
   replicaCount: 1
   image:
     repository: korenetsacr.azurecr.io/deploy-job
@@ -3018,7 +3018,7 @@ africa-dashboard:
     tag: "77.7.7-lick"
 
 spot-commodity-exchange:
-  enabled: true
+  enabled: false
   replicaCount: 1
   image:
     repository: korenetsacr.azurecr.io/spot-commodity-exchange
@@ -3040,42 +3040,42 @@ sustainable-gold:
 
 # ClientFacing
 vale:
-  enabled: true
+  enabled: false
   replicaCount: 1
   image:
     repository: korenetsacr.azurecr.io/vale
     tag: "77.7.7"
 
 fux-token:
-  enabled: true
+  enabled: false
   replicaCount: 1
   image:
     repository: korenetsacr.azurecr.io/fux-token
     tag: "77.7.7"
 
 help-token:
-  enabled: true
+  enabled: false
   replicaCount: 1
   image:
     repository: korenetsacr.azurecr.io/help-token
     tag: "77.7.7"
 
 afri-token:
-  enabled: true
+  enabled: false
   replicaCount: 1
   image:
     repository: korenetsacr.azurecr.io/afri-token
     tag: "77.7.7"
 
 nomfc-community:
-  enabled: true
+  enabled: false
   replicaCount: 1
   image:
     repository: korenetsacr.azurecr.io/nomfc-community
     tag: "77.7.7"
 
 afri-commodity-nexus:
-  enabled: true
+  enabled: false
   replicaCount: 1
   image:
     repository: korenetsacr.azurecr.io/afri-commodity-nexus
@@ -3083,35 +3083,35 @@ afri-commodity-nexus:
 
 # Security
 satellite-verification:
-  enabled: true
+  enabled: false
   replicaCount: 1
   image:
     repository: korenetsacr.azurecr.io/satellite-verification
     tag: "77.7.7"
 
 diamond-certification:
-  enabled: true
+  enabled: false
   replicaCount: 1
   image:
     repository: korenetsacr.azurecr.io/diamond-certification
     tag: "77.7.7"
 
 form-43-101:
-  enabled: true
+  enabled: false
   replicaCount: 1
   image:
     repository: korenetsacr.azurecr.io/form-43-101
     tag: "77.7.7"
 
 skr-issuance:
-  enabled: true
+  enabled: false
   replicaCount: 1
   image:
     repository: korenetsacr.azurecr.io/skr-issuance
     tag: "77.7.7"
 
 iot-rfid-tracking:
-  enabled: true
+  enabled: false
   replicaCount: 1
   image:
     repository: korenetsacr.azurecr.io/iot-rfid-tracking
@@ -3119,35 +3119,35 @@ iot-rfid-tracking:
 
 # Environmental
 carbon-credits:
-  enabled: true
+  enabled: false
   replicaCount: 1
   image:
     repository: korenetsacr.azurecr.io/carbon-credits
     tag: "77.7.7"
 
 energy-credits:
-  enabled: true
+  enabled: false
   replicaCount: 1
   image:
     repository: korenetsacr.azurecr.io/energy-credits
     tag: "77.7.7"
 
 green-bonds:
-  enabled: true
+  enabled: false
   replicaCount: 1
   image:
     repository: korenetsacr.azurecr.io/green-bonds
     tag: "77.7.7"
 
 bullion-backed-carbon:
-  enabled: true
+  enabled: false
   replicaCount: 1
   image:
     repository: korenetsacr.azurecr.io/bullion-backed-carbon
     tag: "77.7.7"
 
 community-projects-tax:
-  enabled: true
+  enabled: false
   replicaCount: 1
   image:
     repository: korenetsacr.azurecr.io/community-projects-tax
@@ -3334,7 +3334,7 @@ network-token-service:
 
 # Tokenization
 gfv-tokens:
-  enabled: true
+  enabled: false
   replicaCount: 1
   image:
     repository: korenetsacr.azurecr.io/gfv-tokens
@@ -3458,7 +3458,7 @@ kore-aegis:
   image:
     registry: korenetsacr.azurecr.io
     pullPolicy: Always
-    tag: "77.7.62-envelope"
+    tag: "77.7.7"
   serviceAccount:
     create: false
     name: "korenet-deploy"
@@ -3828,6 +3828,11 @@ korenet-api:
       - openbanking.korenet.cloud
       - fnb.korenet.cloud
       - boa.korenet.cloud
+    # *.korenet.cloud cannot cover second-level names; ingress-nginx would serve
+    # the default certificate for these hosts. cert-manager issues this secret
+    # (deploy/k8s/tls/bank-hosts-tls-anchor.yaml).
+    - secretName: bank-wildcard-korenet-cloud-tls
+      hosts:
       - dstar.bank.korenet.cloud
       - nvc.bank.korenet.cloud
       - bhb.bank.korenet.cloud
