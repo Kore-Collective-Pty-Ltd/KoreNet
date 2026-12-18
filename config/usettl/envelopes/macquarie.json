@@ -63,13 +63,13 @@
   "evidenceRefs": [
     {
       "ref": "config/usettl/member-bank-roots.json",
-      "sha256": "cbd48d1040b76611122d8625444172bf8e289ac08a79bda5d32505070b27d397",
+      "sha256": "e94af6deda749c6e533f11c182fea6c8cfb683e927e7e427d31450e12dadbb8e",
       "kind": "usettl-member-registry",
-      "pointer": "/members/46"
+      "pointer": "/members/47"
     },
     {
       "ref": "config/desired-state/cluster-australiasoutheast.banks.json",
-      "sha256": "5c3f158f171943d8e992147a83b449be4a8d32cd84921dc804f4b82a15ef8531",
+      "sha256": "b10e8b26513ad194e760f8f98cd646dbd7cb78efc300138161d60c2c4733c16f",
       "kind": "desired-state-bank-desk",
       "pointer": "Components[Name=macquarie-agent-node]"
     }
@@ -90,9 +90,9 @@
     "publishState": "PUBLISHABLE",
     "topicNote": "Provisioned by infra/bicep/usettl-member-servicebus.bicep; publish receipts are recorded under artifacts/usettl/member-envelope-publish."
   },
-  "eventId": "704e2520-25e9-5521-8efd-b1a2f776b580",
-  "eventTimeUtc": "2026-12-16T14:21:39Z",
-  "correlationId": "57b36b28-1b31-5c46-8b95-c26b4cd83b0f",
-  "runId": "c9e09664-a069-5ba7-beb4-ee6af1840100",
-  "idempotencyKey": "9b1858552b0565e72cecf344225cf848a0cb00b5b6032a6d4cf3fb115742eb99"
+  "eventId": "796e2c0b-09f6-571d-b238-57e68f6c5ca7",
+  "eventTimeUtc": "2026-12-18T04:22:56Z",
+  "correlationId": "02ea1dd8-82a9-544c-b8ba-28eafe44501d",
+  "runId": "76cc7c42-2db9-567e-8697-01832f558108",
+  "idempotencyKey": "f9a2c22dd28bc49575743853ef7473aae88be689378b6d0052c467c40a8c9258"
 }

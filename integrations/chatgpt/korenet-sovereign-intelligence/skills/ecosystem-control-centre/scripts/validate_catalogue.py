@@ -6,10 +6,26 @@ import re
 from pathlib import Path
 
 
+def _unique_keys(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError(f"Duplicate JSON key: {key}")
+        result[key] = value
+    return result
+
+
+def load_json(path):
+    try:
+        return json.loads(path.read_text(), object_pairs_hook=_unique_keys)
+    except ValueError as exc:
+        raise ValueError(f"{path}: {exc}") from exc
+
+
 def validate(root):
     refs = root / "skills/ecosystem-control-centre/references"
-    registry = json.loads((refs / "domain-catalogue.json").read_text())
-    required = json.loads((refs / "requested-labels.json").read_text())
+    registry = load_json(refs / "domain-catalogue.json")
+    required = load_json(refs / "requested-labels.json")
     domains = registry["domains"]
     ids = [area["id"] for area in domains]
     assert len(ids) == len(set(ids)), "Duplicate domain IDs"
@@ -30,27 +46,24 @@ def validate(root):
         assert area["skill"] in expected, area["id"]
         assert area["runtimeState"] == "UNVERIFIED", "Packaging cannot verify runtime"
         assert area["discoveryQueries"], area["id"]
-    for preset in json.loads((refs / "toolset-presets.json").read_text())["presets"]:
+    for preset in load_json(refs / "toolset-presets.json")["presets"]:
         assert set(preset["domains"]).issubset(ids), preset["id"]
     for name in ("mission-template.json", "campaign-template.json"):
-        template = json.loads((refs / name).read_text())
+        template = load_json(refs / name)
         assert template["status"] == "PLANNED"
         assert (
             not template["executionReceipts"] and not template["verificationReceipts"]
         )
     for path in root.rglob("*.json"):
-        json.loads(path.read_text())
-    metadata = json.loads((root / "plugin.json").read_text())
-    compatibility = json.loads((root / ".codex-plugin/plugin.json").read_text())
+        load_json(path)
+    metadata = load_json(root / "plugin.json")
+    compatibility = load_json(root / ".codex-plugin/plugin.json")
     assert metadata["version"] == compatibility["version"] == registry["pluginVersion"]
     assert (
         metadata["extensions"]["com.openai"]["interface"] == compatibility["interface"]
     )
-    routing = json.loads(
-        (
-            root
-            / "skills/master-sovereign-intelligence/references/operation-routing.json"
-        ).read_text()
+    routing = load_json(
+        root / "skills/master-sovereign-intelligence/references/operation-routing.json"
     )
     assert (root / routing["ecosystemCatalogue"]).is_file()
     intents = [rule["intent"] for rule in routing["rules"]]

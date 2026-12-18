@@ -63,13 +63,13 @@
   "evidenceRefs": [
     {
       "ref": "config/usettl/member-bank-roots.json",
-      "sha256": "cbd48d1040b76611122d8625444172bf8e289ac08a79bda5d32505070b27d397",
+      "sha256": "e94af6deda749c6e533f11c182fea6c8cfb683e927e7e427d31450e12dadbb8e",
       "kind": "usettl-member-registry",
-      "pointer": "/members/45"
+      "pointer": "/members/46"
     },
     {
       "ref": "config/desired-state/cluster-ukwest.banks.json",
-      "sha256": "caaa0f739b87815b2eb7f47522cd5ad7b9b22b30ab39ad4131771dbe27e9d2c8",
+      "sha256": "eda18e51e281b2d50c141862e344a681b4f46c56f9c2c9a3d8dcb00f4333c9da",
       "kind": "desired-state-bank-desk",
       "pointer": "Components[Name=lloyds-agent-node]"
     }
@@ -90,9 +90,9 @@
     "publishState": "PUBLISHABLE",
     "topicNote": "Provisioned by infra/bicep/usettl-member-servicebus.bicep; publish receipts are recorded under artifacts/usettl/member-envelope-publish."
   },
-  "eventId": "48b6650e-55f1-5f4a-8351-a9a06b936200",
-  "eventTimeUtc": "2026-12-16T14:21:39Z",
-  "correlationId": "57b36b28-1b31-5c46-8b95-c26b4cd83b0f",
-  "runId": "c9e09664-a069-5ba7-beb4-ee6af1840100",
-  "idempotencyKey": "519d10a31aefb3550a6d94ca035992d0379872cb9aa516fba2cac71622018f46"
+  "eventId": "b7b446ba-bd46-5624-a9d1-2d19b7266164",
+  "eventTimeUtc": "2026-12-18T04:22:56Z",
+  "correlationId": "02ea1dd8-82a9-544c-b8ba-28eafe44501d",
+  "runId": "76cc7c42-2db9-567e-8697-01832f558108",
+  "idempotencyKey": "48310dc2288391488ba30a4d55fdc10a5295869b1fe01571dcd0aa3995fae9ee"
 }
