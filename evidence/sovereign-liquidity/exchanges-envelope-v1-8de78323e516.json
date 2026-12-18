@@ -1,0 +1,31 @@
+{
+  "canonical_sha256": "8de78323e5167be058367d2ced46a1fd3a4cc912c96e9f98d004e977694ea557",
+  "evidence": {
+    "bybitMaxPct": 35,
+    "cexTotalMaxPct": 60,
+    "correlationId": "sl-commit-prep-20260615",
+    "envelopeVersion": "v1",
+    "evidencePackPath": "C:\\Code\\KoreNetFinal\\KoreNet\\evidence\\sovereign-liquidity\\exchanges-envelope-v1-4e7fa1d29531.json",
+    "krakenMaxPct": 40,
+    "lickSignatureHex": "736423971866d7431d0f1278a2840757def4a68ea07ff45fa6985db015c83361",
+    "policyVersion": "1.0.0",
+    "sovereignStack": {
+      "evidenceContract": "korenet_infrastructure.sovereign._evidence.seal_phase",
+      "lickKeyShim": "kore_lick_key_shim.fetch_lick_hmac_key_from_azure",
+      "modules": [
+        "KoreBridge",
+        "KoreVault",
+        "KoreOracle",
+        "KoreChain",
+        "PNR",
+        "Sentinel",
+        "ULL",
+        "KoreSwiftNet"
+      ],
+      "stackId": "korenet-sovereign-liquidity-v1"
+    },
+    "status": "ATTESTED",
+    "timestamp": "2026-06-15T00:57:56Z"
+  },
+  "lick_signature_hex": "456455e23b84bab1f685c8f97f12358982f163deb757e17a899734f399043580"
+}

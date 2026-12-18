@@ -1,0 +1,155 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ include "korenet-edge.fullname" . }}
+  labels:
+    {{- include "korenet-edge.labels" . | nindent 4 }}
+    korenet.io/component: edge-node
+    korenet.cloud/bank: {{ .Values.bank.code | quote }}
+spec:
+  replicas: {{ ternary .Values.autoscaling.minReplicas .Values.replicaCount .Values.autoscaling.enabled }}
+  selector:
+    matchLabels:
+      {{- include "korenet-edge.selectorLabels" . | nindent 6 }}
+  template:
+    metadata:
+      annotations:
+        checksum/config: {{ include (print $.Template.BasePath "/configmap.yaml") . | sha256sum }}
+        prometheus.io/scrape: "true"
+        prometheus.io/port: {{ .Values.service.metricsPort | quote }}
+      labels:
+        {{- include "korenet-edge.labels" . | nindent 8 }}
+        korenet.cloud/bank: {{ .Values.bank.code | quote }}
+        azure.workload.identity/use: "true"
+    spec:
+      {{- with .Values.imagePullSecrets }}
+      imagePullSecrets:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+      serviceAccountName: {{ include "korenet-edge.serviceAccountName" . }}
+      topologySpreadConstraints:
+        {{- range .Values.topologySpreadConstraints }}
+        - maxSkew: {{ .maxSkew }}
+          topologyKey: {{ .topologyKey }}
+          whenUnsatisfiable: {{ .whenUnsatisfiable }}
+          labelSelector:
+            matchLabels:
+              {{- include "korenet-edge.selectorLabels" $ | nindent 14 }}
+        {{- end }}
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 1000
+        fsGroup: 1000
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: edge-node
+          image: "{{ .Values.image.repository }}@{{ .Values.image.digest }}"
+          imagePullPolicy: {{ .Values.image.pullPolicy }}
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop:
+                - ALL
+          ports:
+            - name: http
+              containerPort: 8080
+              protocol: TCP
+            - name: grpc
+              containerPort: 50051
+              protocol: TCP
+            - name: metrics
+              containerPort: {{ .Values.service.metricsPort }}
+              protocol: TCP
+          env:
+            - name: ASPNETCORE_ENVIRONMENT
+              value: "Production"
+            - name: ASPNETCORE_URLS
+              value: "http://+:8080"
+            - name: KORENET_SHADOW_MODE
+              value: "true"
+            - name: Auth__Authority
+              value: {{ .Values.auth.authority | quote }}
+            - name: Auth__Audience
+              value: {{ .Values.auth.audience | quote }}
+            - name: Bank__Code
+              value: {{ .Values.bank.code | quote }}
+            - name: Bank__Name
+              value: {{ .Values.bank.name | quote }}
+            - name: Bank__SwiftBic
+              value: {{ .Values.bank.swiftBic | quote }}
+            - name: Bank__SarbLicense
+              value: {{ .Values.bank.sarbLicense | quote }}
+            - name: Bank__Tier
+              value: {{ .Values.bank.tier | quote }}
+            - name: EdgeNode__CentralCluster__Endpoint
+              value: {{ .Values.edgeNode.centralCluster.endpoint | quote }}
+            - name: EdgeNode__CentralCluster__GrpcEndpoint
+              value: {{ .Values.edgeNode.centralCluster.grpcEndpoint | quote }}
+            - name: EdgeNode__CentralCluster__TunnelType
+              value: {{ .Values.edgeNode.centralCluster.tunnelType | quote }}
+            - name: Compliance__SarbEnabled
+              value: {{ .Values.edgeNode.compliance.sarbEnabled | quote }}
+            - name: Compliance__PopiaEnabled
+              value: {{ .Values.edgeNode.compliance.popiaEnabled | quote }}
+            - name: Compliance__DataResidency
+              value: {{ .Values.edgeNode.compliance.dataResidency | quote }}
+            - name: EdgeNode__DataSovereignty__CrossBorderBlocked
+              value: {{ .Values.edgeNode.dataSovereignty.crossBorderBlocked | quote }}
+            - name: EdgeNode__TransactionRelay__Iso20022Enabled
+              value: {{ .Values.edgeNode.transactionRelay.iso20022Enabled | quote }}
+            - name: DB_HOST
+              value: {{ .Values.database.host | quote }}
+            - name: DB_PORT
+              value: {{ .Values.database.port | quote }}
+            - name: DB_NAME
+              value: {{ .Values.database.name | quote }}
+            - name: DB_USERNAME
+              value: {{ .Values.database.username | quote }}
+          envFrom:
+            - configMapRef:
+                name: {{ include "korenet-edge.fullname" . }}-config
+          livenessProbe:
+            httpGet:
+              path: {{ .Values.edgeNode.health.livenessPath }}
+              port: http
+              scheme: HTTP
+            initialDelaySeconds: 15
+            periodSeconds: {{ .Values.edgeNode.health.periodSeconds }}
+            failureThreshold: {{ .Values.edgeNode.health.failureThreshold }}
+          readinessProbe:
+            httpGet:
+              path: {{ .Values.edgeNode.health.readinessPath }}
+              port: http
+              scheme: HTTP
+            initialDelaySeconds: 5
+            periodSeconds: {{ .Values.edgeNode.health.periodSeconds }}
+          startupProbe:
+            httpGet:
+              path: {{ .Values.edgeNode.health.startupPath }}
+              port: http
+              scheme: HTTP
+            initialDelaySeconds: 10
+            periodSeconds: 5
+            failureThreshold: 30
+          resources:
+            {{- toYaml .Values.resources | nindent 12 }}
+          volumeMounts:
+            - name: tmp
+              mountPath: /tmp
+      volumes:
+        - name: tmp
+          emptyDir: {}
+      {{- with .Values.nodeSelector }}
+      nodeSelector:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+      {{- with .Values.affinity }}
+      affinity:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+      {{- with .Values.tolerations }}
+      tolerations:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}

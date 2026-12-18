@@ -1,0 +1,24 @@
+{
+  "status": "APPROVED",
+  "notes": "Attested per signed role form in evidence/signatures/ (Operator)",
+  "artifactRef": "bridges/dry-run-v1/",
+  "artifactHash": "bcfb7325e3f574497f2b47c1e0db4b20be7b7e065a2002a51b4064a08d76fdf7",
+  "signerId": "ml2026",
+  "checkpointId": "D6",
+  "role": "Operator",
+  "signerName": "Millicent E Bozeman",
+  "policyVersion": "1.0.0",
+  "multisigTxRef": "MSIG-D6-ml2026",
+  "phase": "phase-d",
+  "timestamp": "2026-06-18T10:34:19Z",
+  "correlationId": "e19d8754-dba6-4388-b485-7bc52e6374e0",
+  "requiredQuorum": {
+    "rule": "2-of-3-distinct",
+    "type": "phase-minimum",
+    "roles": [
+      "Commander",
+      "Operator"
+    ]
+  },
+  "approvalWindow": "sl-preflight-20260613-482917"
+}

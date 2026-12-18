@@ -1,0 +1,58 @@
+[
+  {
+    "entity": "NOMFC",
+    "result": {
+      "success": false,
+      "error": "{\"type\":\"https://tools.ietf.org/html/rfc9110#section-15.5.1\",\"title\":\"One or more validation errors occurred.\",\"status\":400,\"errors\":{\"request\":[\"The request field is required.\"],\"$.accountType\":[\"The JSON value could not be converted to KoreNet.API.Models.AccountType. Path: $.accountType | LineNumber: 0 | BytePositionInLine: 117.\"]},\"traceId\":\"00-63ed264d58999e47737cf1f2118e3c2c-fca88cadbfa9641e-01\"}",
+      "status_code": 400
+    }
+  },
+  {
+    "entity": "Kore Collective Pty Ltd",
+    "result": {
+      "success": false,
+      "error": "{\"type\":\"https://tools.ietf.org/html/rfc9110#section-15.5.1\",\"title\":\"One or more validation errors occurred.\",\"status\":400,\"errors\":{\"request\":[\"The request field is required.\"],\"$.accountType\":[\"The JSON value could not be converted to KoreNet.API.Models.AccountType. Path: $.accountType | LineNumber: 0 | BytePositionInLine: 85.\"]},\"traceId\":\"00-2d0cb619acd6714dcafbb7dd7774996c-94a7dfc120ac50a9-01\"}",
+      "status_code": 400
+    }
+  },
+  {
+    "entity": "Bryan Wayne Maiden",
+    "result": {
+      "success": false,
+      "error": "{\"type\":\"https://tools.ietf.org/html/rfc9110#section-15.5.1\",\"title\":\"One or more validation errors occurred.\",\"status\":400,\"errors\":{\"request\":[\"The request field is required.\"],\"$.accountType\":[\"The JSON value could not be converted to KoreNet.API.Models.AccountType. Path: $.accountType | LineNumber: 0 | BytePositionInLine: 85.\"]},\"traceId\":\"00-344b3d982d7fe1ae485f41772057692b-10b4ad0e82a543d6-01\"}",
+      "status_code": 400
+    }
+  },
+  {
+    "entity": "David A Ford",
+    "result": {
+      "success": false,
+      "error": "{\"type\":\"https://tools.ietf.org/html/rfc9110#section-15.5.1\",\"title\":\"One or more validation errors occurred.\",\"status\":400,\"errors\":{\"request\":[\"The request field is required.\"],\"$.accountType\":[\"The JSON value could not be converted to KoreNet.API.Models.AccountType. Path: $.accountType | LineNumber: 0 | BytePositionInLine: 79.\"]},\"traceId\":\"00-e7d471f002ac9518d9524e9d1190a5de-86fedaca49a37b9b-01\"}",
+      "status_code": 400
+    }
+  },
+  {
+    "entity": "Francis Hendrika van Heerden",
+    "result": {
+      "success": false,
+      "error": "{\"type\":\"https://tools.ietf.org/html/rfc9110#section-15.5.1\",\"title\":\"One or more validation errors occurred.\",\"status\":400,\"errors\":{\"request\":[\"The request field is required.\"],\"$.accountType\":[\"The JSON value could not be converted to KoreNet.API.Models.AccountType. Path: $.accountType | LineNumber: 0 | BytePositionInLine: 95.\"]},\"traceId\":\"00-1d96e532410cbf9d65525657b3fe707d-6904625395fb4a7b-01\"}",
+      "status_code": 400
+    }
+  },
+  {
+    "entity": "Marjorie Bingham",
+    "result": {
+      "success": false,
+      "error": "{\"type\":\"https://tools.ietf.org/html/rfc9110#section-15.5.1\",\"title\":\"One or more validation errors occurred.\",\"status\":400,\"errors\":{\"request\":[\"The request field is required.\"],\"$.accountType\":[\"The JSON value could not be converted to KoreNet.API.Models.AccountType. Path: $.accountType | LineNumber: 0 | BytePositionInLine: 83.\"]},\"traceId\":\"00-67a7e396b0efda70648ce3b8259beb71-7d73fb39364694dd-01\"}",
+      "status_code": 400
+    }
+  },
+  {
+    "entity": "Attorneys Trust Account",
+    "result": {
+      "success": false,
+      "error": "{\"type\":\"https://tools.ietf.org/html/rfc9110#section-15.5.1\",\"title\":\"One or more validation errors occurred.\",\"status\":400,\"errors\":{\"request\":[\"The request field is required.\"],\"$.accountType\":[\"The JSON value could not be converted to KoreNet.API.Models.AccountType. Path: $.accountType | LineNumber: 0 | BytePositionInLine: 104.\"]},\"traceId\":\"00-5840cf58e83c5eeefd46c0e511371386-fcf50d5681ba4410-01\"}",
+      "status_code": 400
+    }
+  }
+]

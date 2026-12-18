@@ -1,0 +1,65 @@
+# KoreNet Omega 20 — Release Train Intelligence GraphQL schema.
+# Read-only. Mirrors the Strawberry schema exposed at /graphql
+# (rel/graphql_schema.py). Field names are camelCase because Strawberry applies
+# its default snake_case -> camelCase name conversion.
+#
+# Scores are serialized as Float here (the engine computes exact Decimal and the
+# REST surface preserves that precision; the GraphQL surface casts to float()).
+
+"""A single readiness dimension result (tests/dependencies/freeze/blockers/approvals)."""
+type DimensionType {
+  """Dimension name: tests | dependencies | freeze | blockers | approvals."""
+  dimension: String!
+  """Dimension score in [0,1]."""
+  score: Float!
+  """Dimension status: PASS | WARN | FAIL."""
+  status: String!
+  """Human-readable explanation for the score/status."""
+  rationale: String!
+}
+
+"""Per-service readiness result with its five scored dimensions."""
+type ServiceReadinessType {
+  name: String!
+  team: String!
+  """The candidate version proposed to ship in this train."""
+  candidateVersion: String!
+  """Overall readiness score (mean of the five dimension scores)."""
+  readinessScore: Float!
+  """Service status: READY | AT_RISK | BLOCKED."""
+  status: String!
+  """The five dimension results, in order: tests, dependencies, freeze, blockers, approvals."""
+  dimensions: [DimensionType!]!
+}
+
+"""Two or more services touching the same shared interface/dependency in the train."""
+type ChangeCollisionType {
+  """The shared interface/dependency name in collision."""
+  interface: String!
+  """The services touching that interface in this train."""
+  services: [String!]!
+  """Collision severity: MEDIUM | HIGH."""
+  severity: String!
+}
+
+"""A LICK-signed release-train report over an upstream train snapshot."""
+type ReleaseTrainReportType {
+  correlationId: String!
+  """The release train name."""
+  train: String!
+  serviceCount: Int!
+  allServicesReady: Boolean!
+  blockedCount: Int!
+  collisionCount: Int!
+  services: [ServiceReadinessType!]!
+  collisions: [ChangeCollisionType!]!
+}
+
+type Query {
+  """
+  Pull the live upstream release train, score every service, detect change
+  collisions, and return the report. Resolves via UpstreamClient.train ->
+  ReleaseEngine.analyze.
+  """
+  releaseReport: ReleaseTrainReportType!
+}

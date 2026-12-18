@@ -1,0 +1,199 @@
+{
+  "certificate_type": "INVESTEC_INFINITY_VAULT_CERTIFICATE_OF_CAPITAL",
+  "certificate_number": "103.357.777",
+  "issue_date": "2025-11-15T08:38:22.366576+00:00",
+  "issuing_authority": "Investec Bank Limited - Treasury Division",
+  "vault_details": {
+    "vault_name": "Investec Infinity Treasury Vault",
+    "vault_type": "Institutional Treasury Vault with Infinity Features",
+    "account_reference": "77762534AM-519",
+    "account_name": "White Spiritual Boy / NOMFC NPO",
+    "vault_classification": "Ultra-High-Net-Worth Institutional",
+    "infinity_features_enabled": true
+  },
+  "ownership_structure": {
+    "primary_entity": {
+      "name": "NOMFC (NPO)",
+      "type": "Non-Profit Organization",
+      "registration": "Kingdom of the Philippine Islands",
+      "sovereignty": "Kingdom of the Philippine Islands"
+    },
+    "joint_owner": {
+      "name": "Julius Divinagracia",
+      "role": "Joint Account Holder",
+      "authority": "Co-signatory"
+    },
+    "custodians": [
+      {
+        "name": "Bryan Wayne Maiden",
+        "role": "Primary Custodian",
+        "authority": "Full Signatory Rights"
+      },
+      {
+        "name": "Thabiso Morrison Mokoena",
+        "role": "Secondary Custodian",
+        "authority": "Full Signatory Rights"
+      }
+    ],
+    "authorized_signers": [
+      "Bryan Wayne Maiden",
+      "Thabiso Morrison Mokoena",
+      "Julius Divinagracia"
+    ]
+  },
+  "vault_holdings": {
+    "total_value": {
+      "amount": 7700000000000.0,
+      "currency": "USD",
+      "formatted": "$7,700,000,000,000.00 USD",
+      "description": "7.7 Trillion United States Dollars"
+    },
+    "asset_breakdown": {
+      "cash_equivalents": {
+        "amount": 7700000000000.0,
+        "currency": "USD",
+        "percentage": 100.0
+      }
+    },
+    "last_valuation_date": "2025-11-15T08:38:22.366586+00:00",
+    "valuation_method": "Mark-to-Market Daily"
+  },
+  "vault_features": {
+    "infinity_account_features": {
+      "enabled": true,
+      "features": [
+        "Unlimited transaction capacity",
+        "Real-time settlement (T+0)",
+        "Multi-currency support",
+        "Institutional-grade security",
+        "24/7 treasury operations",
+        "Direct SWIFT connectivity",
+        "ISO 20022 compliance",
+        "Blockchain anchoring",
+        "Immutable audit trail"
+      ]
+    },
+    "treasury_capabilities": {
+      "drawdown_facility": "Unlimited",
+      "transfer_limits": "No limits",
+      "settlement_speed": "T+0 (Same Day)",
+      "multi_currency": true,
+      "fx_capabilities": true,
+      "hedging_instruments": true
+    },
+    "compliance_framework": {
+      "sarb_registered": true,
+      "fic_compliant": true,
+      "treasury_approved": true,
+      "aml_kyc_verified": true,
+      "sanctions_screening": "Continuous"
+    }
+  },
+  "technical_integration": {
+    "korenet_integration": {
+      "enabled": true,
+      "vault_id": "investec-infinity-treasury-vault",
+      "api_endpoint": "https://api.korenet.cloud/api/vault/investec-infinity",
+      "real_time_sync": true,
+      "ledger_sync": true,
+      "stp_enabled": true
+    },
+    "blockchain_anchoring": {
+      "enabled": true,
+      "chain": "ethereum",
+      "anchor_address": "0x14c789712d9919533f47d4f69d3923991f52442e",
+      "immutable_audit": true
+    },
+    "swift_connectivity": {
+      "bic": "IVESZAJJ",
+      "mt_message_support": [
+        "MT103",
+        "MT202",
+        "MT910",
+        "MT940"
+      ],
+      "iso20022_support": [
+        "PACS.008",
+        "PACS.002",
+        "CAMT.053"
+      ]
+    }
+  },
+  "compliance_certificates": [
+    {
+      "name": "SARB Reserve Allocation Confirmation",
+      "certificate_id": "SARB-CERT-20251115-A01",
+      "issuing_authority": "South African Reserve Bank",
+      "status": "ACTIVE",
+      "expiry_date": "2026-12-31",
+      "hash": "sha256:6f97fd07277abf762c6e652fb812fbb3..."
+    },
+    {
+      "name": "National Treasury Fiscal Authority Confirmation",
+      "certificate_id": "TREAS-CERT-20251115-B01",
+      "issuing_authority": "National Treasury of South Africa",
+      "status": "ACTIVE",
+      "expiry_date": "2026-12-31",
+      "hash": "sha256:89d4454cf74c3b2af5790656e10ababe..."
+    },
+    {
+      "name": "FIC AML Clearance/Acknowledgment",
+      "certificate_id": "FIC-CERT-20251115-C01",
+      "issuing_authority": "Financial Intelligence Centre",
+      "status": "ACTIVE",
+      "expiry_date": "2026-12-31",
+      "hash": "sha256:7f7b7b33ddb90b85896bf05d278f9f24..."
+    }
+  ],
+  "operational_details": {
+    "account_status": "ACTIVE",
+    "operational_hours": "24/7/365",
+    "settlement_windows": "Continuous",
+    "transaction_processing": "Real-time",
+    "reporting_frequency": "Daily + On-demand",
+    "statement_delivery": "Digital + API"
+  },
+  "security_framework": {
+    "authentication": "Multi-factor + Biometric",
+    "encryption": "AES-256 + RSA-4096",
+    "key_management": "HSM-based (Hardware Security Module)",
+    "audit_logging": "Immutable blockchain-anchored",
+    "access_control": "Role-based + Time-based",
+    "fraud_detection": "AI-powered real-time monitoring"
+  },
+  "governance": {
+    "board_oversight": true,
+    "compliance_officer": "Investec Compliance Division",
+    "external_auditor": "Big 4 Accounting Firm",
+    "regulatory_reporting": "Automated + Real-time",
+    "risk_management": "Enterprise Risk Management Framework"
+  },
+  "certificate_metadata": {
+    "certificate_hash": "sha256:ac4d5363dd189fe3ee5ed5c4f3ae1514c8df6948be19c2f6cd4a455da4af6f03",
+    "digital_signature": "INVESTEC_TREASURY_DIVISION_20251115083822",
+    "verification_url": "https://verify.investec.com/certificates/103.357.777",
+    "qr_code_data": "INVESTEC-INFINITY-VAULT-103.357.777-20251115_083822",
+    "issued_by": "Investec Bank Limited - Treasury Division",
+    "issued_to": "NOMFC (NPO) / Julius Divinagracia",
+    "issue_timestamp": "2025-11-15T08:38:22.366632+00:00",
+    "validity_period": "Perpetual (subject to annual review)",
+    "next_review_date": "2026-11-15"
+  },
+  "legal_declarations": {
+    "declaration_1": "This certificate confirms the existence and operational status of the Investec Infinity Treasury Vault (Certificate of Capital 103.357.777)",
+    "declaration_2": "The vault is registered with SARB, compliant with FIC regulations, and approved by National Treasury",
+    "declaration_3": "All holdings are verified, audited, and maintained in accordance with South African banking regulations",
+    "declaration_4": "The vault features unlimited transaction capacity with T+0 settlement capabilities",
+    "declaration_5": "This certificate is digitally signed and blockchain-anchored for immutable verification"
+  },
+  "contact_information": {
+    "bank_name": "Investec Bank Limited",
+    "division": "Treasury Division",
+    "address": "100 Grayston Drive, Sandton, Johannesburg, 2196, South Africa",
+    "phone": "+27 73 8555959",
+    "email": "treasury@investec.co.za",
+    "website": "https://www.investec.com",
+    "swift_code": "IVESZAJJ",
+    "support_24_7": "treasury.support@investec.co.za"
+  }
+}

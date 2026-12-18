@@ -1,0 +1,161 @@
+# KoreNet KSSCP — Finality Policy (v1)
+# Canonical finality rules per spec §35/§45-§47. Enforced by
+# FinalityConsensusEngine + FinalityCertificateService
+# (src/KoreNet.Ksscp/Finality/).
+version: "1.0.0"
+effectiveAt: "2024-01-01T00:00:00Z"
+authority:
+  framework: config/korenation/constitutional-framework.v1.yaml
+  trustAnchor: KORENATION-TRUST-ANCHOR-1
+
+# The 18-state Omega finality state machine (§35). Higher is more final.
+stateMachine:
+  states:
+    - UNKNOWN
+    - INITIATED
+    - ACCEPTED_FOR_PROCESSING
+    - DISPATCHED
+    - DELIVERED_TO_DESTINATION_SYSTEM
+    - ACCEPTED_BY_DESTINATION_BANK
+    - POSTED_TO_DESTINATION_LEDGER
+    - POSTED_TO_CORE_LEDGER
+    - BENEFICIARY_CREDITED
+    - RECONCILIATION_IN_PROGRESS
+    - RECONCILED
+    - IRREVOCABLY_FINAL
+    - POST_FINALITY_MONITORING
+    - SUSPENDED
+    - BLOCKED
+    - REFUTED
+    - FAILED
+    - CONTESTED
+
+# §45 — hard rules, evaluated fail-closed.
+hardRules:
+  - id: no_internal_only_finality
+    statement: >
+      Internal-only evidence (class G/H) can never produce IRREVOCABLY_FINAL,
+      regardless of completeness.
+  - id: no_finality_with_contradiction
+    statement: >
+      Any active contradiction forces EligibleState to CONTESTED or lower.
+  - id: delivery_is_not_posting
+    statement: >
+      RailTransport / DestinationReception evidence never satisfies
+      CorePosting or DestinationLedger.
+  - id: posting_is_not_finality
+    statement: >
+      CorePosting alone never satisfies BeneficiaryCredit, Settlement,
+      Nostro, or Reconciliation.
+  - id: suspense_is_not_credit
+    statement: >
+      A suspense/repair/hold item is recorded as Contradicted on
+      SuspenseClear and emits KRPT.PAYMENT.SUSPENSE_DETECTED.
+  - id: missing_truth_dimension
+    statement: >
+      A required dimension without confirming evidence caps the state at
+      RECONCILIATION_IN_PROGRESS and lists the dimension as missing.
+
+# §35/§46 — required confirming dimensions for IRREVOCABLY_FINAL.
+irrevocablyFinal:
+  requiresConfirmedDimensions:
+    - SourceFunds
+    - Debit
+    - RailTransport
+    - DestinationReception
+    - BankAcceptance
+    - DestinationLedger
+    - CorePosting
+    - BeneficiaryCredit
+    - SettlementAssetMovement
+    - Nostro
+    - SuspenseClear
+    - Reconciliation
+  requiresNoContradictions: true
+  minimumAuthority:
+    # Each required dimension must carry at least one confirming observation
+    # at the listed minimum external authority class. Internal (G/H) does not count.
+    SourceFunds:            B   # institutional (bank/vault/ledger)
+    Debit:                  B
+    RailTransport:          E   # network/rail
+    DestinationReception:   F   # beneficiary/beneficiary institution
+    BankAcceptance:         F
+    DestinationLedger:      B
+    CorePosting:            B
+    BeneficiaryCredit:      C   # statement/settlement-system
+    SettlementAssetMovement: A  # central bank / CSD where claimed
+    Nostro:                 D   # counterparty/clearing
+    SuspenseClear:          B
+    Reconciliation:         C
+  internalClasses: [G, H]
+  internalMayContributeToFinality: false
+
+certificates:
+  issuer: KORENATION-TRUST-ANCHOR-1
+  attestationScope: evidence-framework-integrity   # never the underlying financial fact
+  issuanceRequiresState: IRREVOCABLY_FINAL
+  requiresChainIntegrityVerification: true
+  merkleRootAlgorithm: SHA-256-pairwise
+  emits: KRPT.TRUTH.FINALITY_CERTIFICATE_ISSUED
+  fields:
+    - koreId
+    - uetr
+    - mandateId
+    - delegationId
+    - amount
+    - currency
+    - originator
+    - beneficiary
+    - sourceDebitProof
+    - destinationPostingProof
+    - beneficiaryCreditProof
+    - settlementProof
+    - nostroProof
+    - statementProof
+    - reconciliationProof
+    - evidenceHashes
+    - merkleRoot
+    - timestamps
+    - signatures
+    - jurisdiction
+    - rail
+    - finalityPolicyVersion
+    - engineVersion
+
+# §44 — canonical reconciliation paths. Each path is evidenced only when both
+# endpoints carry confirming evidence; "Everything → Finality" delegates to the
+# consensus engine.
+reconciliationPaths:
+  - { name: "Instruction → Debit",               from: SourceFunds,              to: Debit }
+  - { name: "Instruction → Rail",                from: Debit,                    to: RailTransport }
+  - { name: "Rail → Destination",                from: RailTransport,            to: DestinationReception }
+  - { name: "Destination → Core Posting",        from: DestinationReception,     to: CorePosting }
+  - { name: "Core Posting → Beneficiary Credit", from: CorePosting,              to: BeneficiaryCredit }
+  - { name: "Debit → Settlement",                from: Debit,                    to: SettlementAssetMovement }
+  - { name: "Settlement → Nostro",               from: SettlementAssetMovement,  to: Nostro }
+  - { name: "Nostro → Statement",                from: Nostro,                   to: Reconciliation }
+  - { name: "Everything → Finality",             from: "*",                      to: IRREVOCABLY_FINAL }
+
+# §37 — canonical transaction identity fields, all alias-indexed for correlation.
+canonicalIdentityFields:
+  - koreId
+  - uetr
+  - correlationId
+  - externalReference
+  - endToEndId
+  - instructionId
+  - transactionId
+  - clearingReference
+  - settlementReference
+  - rtgsReference
+  - coreJournalId
+  - postingId
+  - shadowLedgerId
+  - commonLedgerId
+  - nostroLedgerId
+  - vaultTransactionId
+  - dltTransactionId
+  - serviceBusMessageId
+  - eventGridEventId
+  - eventHubOffset
+  - logicAppRunId

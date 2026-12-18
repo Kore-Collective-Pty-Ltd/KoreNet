@@ -1,0 +1,28 @@
+global:
+  database:
+    # Production Azure SQL (KoreNetProd)
+    host: korenet-sql-san-prod.database.windows.net
+    port: 1433
+    name: KoreNetProd
+    sslMode: Require
+  messageBus:
+    type: azureServiceBus
+    connectionString: "Endpoint=sb://korenet-sbus-alias.servicebus.windows.net/;SharedAccessKeyName=RootManageSharedAccessKey"
+    namespace: korenet-servicebus
+  redis:
+    host: korenet-redis.redis.cache.windows.net
+    port: 6380
+    ssl: true
+
+# In-cluster PostgreSQL removed - using Azure SQL (korenet-sql-san-prod.database.windows.net / KoreNetProd)
+# Connection string sourced from Azure Key Vault: koreconfigsa/FabricDb-ConnectionString
+
+# In-cluster Redis disabled - using Azure Cache for Redis (korenet-redis.redis.cache.windows.net:6380)
+# Password sourced from Azure Key Vault: koreconfigsa/Redis-ConnectionString
+redis:
+  enabled: false
+
+# In-cluster RabbitMQ disabled - using Azure Service Bus (korenet-sbus-alias.servicebus.windows.net)
+# Connection string sourced from Azure Key Vault: koreconfigsa/ServiceBus-ConnectionString
+rabbitmq:
+  enabled: false

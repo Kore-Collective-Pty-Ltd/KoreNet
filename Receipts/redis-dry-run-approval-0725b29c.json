@@ -1,0 +1,14 @@
+{
+  "version": 1,
+  "algorithm": "RS256",
+  "authorityId": "bryan-maiden",
+  "authorityRole": "sovereign-signer",
+  "sourceChannel": "sovereign-quorum-approvals",
+  "runbookId": "RB-API-REDIS-ALIAS-RECONCILE-001",
+  "correlationId": "0725b29c-c7ad-4af0-a675-7405f7ef7827",
+  "parametersSha256": "3e8f4fc43e1d90b955a28cf51ceea2390419a879997e7f367bb4c18742d6fe9f",
+  "nonce": "qDC_4LNhqc1voEx-0CyBV9FBvp6ElyAP",
+  "issuedAt": "2026-09-18T03:31:44.625Z",
+  "expiresAt": "2026-09-18T03:35:44.625Z",
+  "signature": "ko57vf56mSLMeTqHD88edZNyBxdTvZlxWI0q8nucDloGLjmcXaCDI7KgupKR+Vm90Dpl/xo8DcCBm/6kLpNtGl0qGEzxx8euVfLWX7pxjXeC8guXamZkdJH0udomuQ9g91HPjVHxl7Hjj9knYAXJB0iVY5lLjBaHgoVukN1eOzFzfhJ+mtz2/MXRYiMLPs9hzxn9w+Bs6XDHd7lNDWEFjVKE3BxSN8luvwtmpcny+AcNQPEbPDvI7nBkzcmL/e/9W+nFz7Qxg4Bmd/U3P9lUP309MpU/nciMzAmxmePQDZOTFqshz6MvJMMFfMsOjS9NXGgMgslri3fzHx3FsQnNKMlYVGPAyMgfqdMfP+lDpaTfprJ9kVTrsbg1uNQYrK8TPDx6Hj26jmsX7Ow7GKgjZ4IOy4qn4CyM4+p3xzamcSsJp864IDR9iLJ3iyAKaWhPKLa4NVNPlYJUP0xNGGQgf9lWLcd+254B6Ea4soj5JiPtMDZjw2tvKW1K6W6vkKw2"
+}

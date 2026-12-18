@@ -1,0 +1,60 @@
+# KoreNet Rails — Tenant Configuration
+# Tenant: Rand Merchant Bank
+# Subdomain: rmb.korenet.cloud
+# Generated: May 27, 2026
+
+tenant:
+  id: rmb
+  name: "Rand Merchant Bank"
+  type: "Commercial Bank"
+  subdomain: rmb.korenet.cloud
+  registration: "Kore Collective (Pty) Ltd · 2020/118214/07"
+  swift_code:        FIRNZAJJ
+  branch_code:       "261251"
+  jurisdiction:      SARB
+  regulatory_tier:   TIER_1_INSTITUTIONAL
+  weekly_limit:      "50000000.00"
+  settlement_currency: ZAR
+
+endpoints:
+  portal: https://korenet.cloud
+  rails:  https://rmb.korenet.cloud
+  api:    https://api.korenet.cloud
+  oauth:  https://auth.korenet.cloud
+  token_url: https://auth.korenet.cloud/oauth2/token
+  jwks_url: https://auth.korenet.cloud/.well-known/jwks.json
+  openid_configuration: https://auth.korenet.cloud/.well-known/openid-configuration
+
+oauth2:
+  grant_type: client_credentials
+  client_id: "rm_c8606806fb25ac0f62cc947cef1a2543"
+  client_secret: REDACTED_PROVIDED_AT_BUILD_FROM_KEY_VAULT
+  audience:
+    - https://api.korenet.cloud
+    - https://rmb.korenet.cloud
+  scope: "rails:read rails:write transfers:read transfers:write vault:read ledger:read sentinel:read kip:submit vault:write vault:pair transfers:bulk compliance:read nostro:read deals:read deals:write settlement:read settlement:write"
+
+mtls:
+  enabled: true
+  client_certificate: certificates/rmb-client.crt
+  client_key:         certificates/rmb-client.key
+  client_bundle_pem:  certificates/rmb-client.pem
+  client_bundle_pfx:  certificates/rmb-client.pfx
+  client_fullchain:   certificates/rmb-client.fullchain.pem
+  pfx_passphrase:     "REDACTED_PROVIDED_AT_BUILD_FROM_KEY_VAULT"
+  issuing_ca:         certificates/korenet-issuing-ca.crt
+  sha256_fingerprint: "81:9D:44:EB:ED:59:19:FA:E2:55:C4:24:00:E6:24:2F:8D:0E:D3:8F:70:CD:C9:E8:20:B2:30:74:3E:D3:5D:29"
+  sha1_fingerprint:   "DD:BB:CC:4E:A1:29:11:1F:4C:4A:36:1C:93:6C:4D:D4:90:15:BD:33"
+  subject_dn:         "ZA, ST = Gauteng, L = Johannesburg, O = KoreNet Rails, OU = Rand Merchant Bank, CN = rmb.korenet.cloud, emailAddress = ops@rmb.korenet.cloud"
+  valid_from:         "May 27, 2026"
+  valid_until:        "May 27, 2027"
+
+security:
+  jwt_algorithm: HS256
+  jwt_kid: korenet-rails-hs256-g1
+  jwt_secret_env: RMB_JWT_SECRET
+  bearer_token_env: RMB_JWT
+  fail_closed: true
+  lick_signing: required
+  sentinel_tier: B
+  signatories_required: 2

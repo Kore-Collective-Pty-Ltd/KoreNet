@@ -1,0 +1,17 @@
+apiVersion: v2
+name: quest-dashboard
+description: KoreNet QUEST Hyperledger Quantum Dashboard Helm Chart
+type: application
+version: 3.0.0
+appVersion: "3.0.0"
+keywords:
+  - korenet
+  - quest
+  - hyperledger
+  - dashboard
+home: https://korenet.cloud
+sources:
+  - https://github.com/Kore-Collective-Pty-Ltd/KoreNet
+maintainers:
+  - name: KoreNet Team
+    email: bryan@korenet.cloud

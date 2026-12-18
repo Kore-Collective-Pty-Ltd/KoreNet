@@ -1,0 +1,57 @@
+name: KoreNet.API compiles
+
+# KoreNet.API is in KoreNet.Solution.sln, but every workflow that builds it
+# (dotnet-build, build-new-structure, approval-restore-image-build) is
+# workflow_dispatch only. CS0833 therefore reached main in #7594 with every
+# required check green, and stayed there until someone built locally.
+#
+# Runs on GitHub-hosted runners, as fail-closed-tests.yml does for the same
+# .NET projects. KoreNet.API is the aggregator, so restoring it pulls in far
+# more of the solution than any single test project does - hence the disk
+# reclaim below.
+
+on:
+  pull_request:
+    paths:
+      - 'KoreNet.API/**'
+      - '.github/workflows/api-compiles.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: |
+            /*
+            !/global_sovereign_binder_output/
+          sparse-checkout-cone-mode: false
+
+      # Restoring KoreNet.API pulls in 30+ projects and exhausted the runner:
+      # 'No space left on device' from NuGet.targets with 73 MB free. These
+      # toolchains are preinstalled on ubuntu-latest and unused by a .NET
+      # build; removing them reclaims roughly 25 GB.
+      - name: Reclaim runner disk
+        run: |
+          df -h / | tail -1
+          sudo rm -rf /usr/local/lib/android \
+                      /opt/ghc \
+                      /usr/local/share/boost \
+                      /usr/share/swift \
+                      /opt/hostedtoolcache/CodeQL || true
+          docker image prune --all --force || true
+          df -h / | tail -1
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+
+      # Build, not test - this gate exists to catch code that does not compile.
+      - name: Build KoreNet.API
+        run: >-
+          dotnet build KoreNet.API/KoreNet.API.csproj
+          --configuration Release

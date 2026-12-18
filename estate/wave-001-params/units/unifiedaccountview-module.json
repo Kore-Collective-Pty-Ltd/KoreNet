@@ -1,0 +1,14 @@
+{
+  "name": "UnifiedAccountView.Module",
+  "kind": "module",
+  "registerPath": "UnifiedAccountView.Module",
+  "manifestPath": "Infrastructure/helm/korenet-umbrella/charts/unified-account-view",
+  "hasK8s": true,
+  "manifestSha256": "4dd5568627d0da458dbde3a8c2eb13f1affb24bbef83e91a6477e004e4ad9f49",
+  "imageRef": [
+    "korenetsacr.azurecr.io/korenet-api:77.7.7"
+  ],
+  "imageDigest": "sha256:fe6c8fa02bcf3c21a73cbfa65fca6c1426273113b4265e26b948b59724b7fe2f",
+  "verdict": "WAVE-READY",
+  "notes": "No k8s under module dir; umbrella chart 'unified-account-view' (Deployment via fullname template, host accounts.korenet.cloud) is the authored manifest set; sha256 over 6 chart files sorted by relative path; image rendered from values.yaml repository+tag; ACR digest lookup timed out. | korenet-api:77.7.7 digest resolved live from korenetsacr 2026-10-05 (sha256:fe6c8fa02bcf...)."
+}

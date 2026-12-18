@@ -1,0 +1,4 @@
+stripe>=7.0.0
+requests>=2.32.5
+azure-identity>=1.16.1
+azure-keyvault-secrets>=4.7.0

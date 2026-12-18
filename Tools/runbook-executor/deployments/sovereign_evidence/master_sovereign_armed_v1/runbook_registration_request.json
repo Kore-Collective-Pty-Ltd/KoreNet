@@ -1,0 +1,22 @@
+{
+  "requestedAt": "2026-07-22T00:00:00Z",
+  "requestSource": "runbook-executor",
+  "runbook": {
+    "runbookId": "RB-MASTER-SOVEREIGN-ARMED-V1",
+    "title": "Master Sovereign ARMED Gate (governance-review \u2014 no in-process handler)",
+    "risk": "CRITICAL",
+    "status": "GOVERNANCE_REVIEW",
+    "registeredForVisibilityOnly": true,
+    "directExecutionSupported": false,
+    "disabledForExecutionByDefault": true,
+    "eligibleOnlyAfterArming": true,
+    "gateModule": "core/governance/armed_gate.py",
+    "authorityRecord": "docs/runbooks/registration/QUORUM_REQUEST_RB-MASTER-SOVEREIGN-ARMED-V1.json",
+    "definition": "docs/runbooks/RB-MASTER-SOVEREIGN-ARMED-V1.yaml",
+    "notes": [
+      "Registered for visibility + authority provenance ONLY. No in-process execution handler is wired; this executor can never dispatch it.",
+      "Arming is Tier-2 and fail-closed. Requires ALL of: PNR GO-LIVE Armed + kill-switch clear (reachable preflight), verified distinct Ed25519 sovereign quorum (>= quorumSize), a short-lived RS256 approval envelope from an enabled trusted authority, and the exact confirmation phrase 'CONFIRM RUNBOOK EXECUTION: RB-MASTER-SOVEREIGN-ARMED-V1'.",
+      "Owner: KoreNet Sovereign Governance Board. The agent may not sign and holds no keys."
+    ]
+  }
+}

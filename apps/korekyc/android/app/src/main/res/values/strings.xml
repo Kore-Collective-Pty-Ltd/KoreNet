@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">KoreKYC</string>
+    <string name="title_activity_main">KoreKYC</string>
+    <string name="package_name">cloud.korenet.korekyc</string>
+    <string name="custom_url_scheme">cloud.korenet.korekyc</string>
+</resources>

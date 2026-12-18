@@ -1,0 +1,25 @@
+global:
+  environment: "production"
+  region: "eastus2"
+  imageTag: "7.7.7"
+
+ingress:
+  enabled: true
+  className: nginx
+  annotations:
+    nginx.ingress.kubernetes.io/ssl-redirect: "true"
+    nginx.ingress.kubernetes.io/force-ssl-redirect: "true"
+  hosts:
+    api: "api-eastus2.korenet.cloud"
+    command: "command-eastus2.korenet.cloud"
+    treasury: "treasury-eastus2.korenet.cloud"
+    vault: "vault-eastus2.korenet.cloud"
+    settlement: "settlement-eastus2.korenet.cloud"
+    openbanking: "openbanking-eastus2.korenet.cloud"
+    bond: "bond-eastus2.korenet.cloud"
+    crypto: "crypto-eastus2.korenet.cloud"
+    one: "one-eastus2.korenet.cloud"
+    globalmesh: "globalmesh-eastus2.korenet.cloud"
+    governance: "governance-eastus2.korenet.cloud"
+    compliance: "compliance-eastus2.korenet.cloud"
+    security: "security-eastus2.korenet.cloud"

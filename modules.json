@@ -1,0 +1,1787 @@
+[
+  {
+    "name": "korecard",
+    "path": "KoreCard.Module",
+    "dockerfile": "KoreCard.Module/Dockerfile",
+    "image": "korenetsacr.azurecr.io/korecard",
+    "version": "7.7.7"
+  },
+  {
+    "name": "korecardgateway",
+    "path": "KoreCardGateway.Module",
+    "dockerfile": "KoreCardGateway.Module/Dockerfile",
+    "image": "korenetsacr.azurecr.io/korecardgateway",
+    "version": "7.7.7"
+  },
+  {
+    "name": "korevirtualcardmanager",
+    "path": "KoreVirtualCardManager.Module",
+    "dockerfile": "KoreVirtualCardManager.Module/Dockerfile",
+    "image": "korenetsacr.azurecr.io/korevirtualcardmanager",
+    "version": "7.7.7"
+  },
+  {
+    "name": "cardcorrespondence",
+    "path": "CardCorrespondence.Module",
+    "dockerfile": "CardCorrespondence.Module/Dockerfile",
+    "image": "korenetsacr.azurecr.io/cardcorrespondence",
+    "version": "7.7.7"
+  },
+  {
+    "name": "korecardorchestrator",
+    "path": "KoreCardOrchestrator.Module",
+    "dockerfile": "KoreCardOrchestrator.Module/Dockerfile",
+    "image": "korenetsacr.azurecr.io/korecardorchestrator",
+    "version": "7.7.7"
+  },
+  {
+    "name": "sentinel-persona",
+    "path": "Sentinel.Persona.Module",
+    "dockerfile": "Sentinel.Persona.Module/Dockerfile",
+    "image": "korenetsacr.azurecr.io/sentinel-persona",
+    "version": "7.7.7"
+  },
+  {
+    "name": "korenet-api",
+    "path": "KoreNet.API",
+    "dockerfile": "KoreNet.API/Dockerfile",
+    "image": "korenetsacr.azurecr.io/korenet/api",
+    "version": "7.7.7"
+  },
+  {
+    "name": "credential-lifecycle",
+    "path": "CredentialLifecycle.Host",
+    "dockerfile": "CredentialLifecycle.Host/Dockerfile",
+    "image": "korenetsacr.azurecr.io/credential-lifecycle",
+    "version": "7.7.7"
+  },
+  {
+    "name": "cardportal",
+    "path": "CardManagementPortal.Module",
+    "dockerfile": "CardManagementPortal.Module/Dockerfile",
+    "image": "korenetsacr.azurecr.io/korenet/cardportal",
+    "version": "7.7.7"
+  },
+  {
+    "name": "uma",
+    "path": "UMA.Module",
+    "dockerfile": "UMA.Module/Dockerfile",
+    "image": "korenetsacr.azurecr.io/uma",
+    "version": "7.7.7"
+  },
+  {
+    "name": "sentinel",
+    "path": "Sentinel.Module",
+    "dockerfile": "Sentinel.Module/Dockerfile",
+    "image": "korenetsacr.azurecr.io/korenet/sentinel",
+    "version": "7.7.7"
+  },
+  {
+    "name": "teams-integration",
+    "path": "Teams.Integration.Module",
+    "dockerfile": "Teams.Integration.Module/Dockerfile",
+    "image": "korenetsacr.azurecr.io/korenet/teams-integration",
+    "version": "7.7.7"
+  },
+  {
+    "name": "koresshdelivery",
+    "path": "KoreSshDelivery.Module",
+    "dockerfile": "KoreSshDelivery.Module/Dockerfile",
+    "image": "korenetsacr.azurecr.io/koresshdelivery",
+    "version": "7.7.7"
+  },
+  {
+    "name": "kma",
+    "path": "KMA.Module",
+    "dockerfile": "KMA.Module/Dockerfile",
+    "image": "korenetsacr.azurecr.io/korenet/kma",
+    "version": "7.7.7"
+  },
+  {
+    "name": "treasury",
+    "path": "Treasury.Module",
+    "dockerfile": "Treasury.Module/Dockerfile",
+    "image": "korenetsacr.azurecr.io/korenet/treasury",
+    "version": "7.7.7"
+  },
+  {
+    "name": "settlement-authority",
+    "path": "KoreSettlement.Module",
+    "dockerfile": "KoreSettlement.Module/Dockerfile",
+    "image": "korenetsacr.azurecr.io/korenet/settlement-authority",
+    "version": "7.7.7"
+  },
+  {
+    "name": "controlcenter",
+    "path": "charts/controlcenter",
+    "dockerfile": "charts/controlcenter/Dockerfile",
+    "image": "korenetsacr.azurecr.io/korenet/controlcenter",
+    "version": "7.7.7"
+  },
+  {
+    "name": "gbcc",
+    "path": "GBCC.PerBankAutomation.Module",
+    "dockerfile": "GBCC.PerBankAutomation.Module/Dockerfile",
+    "image": "korenetsacr.azurecr.io/korenet/gbcc",
+    "version": "7.7.7"
+  },
+  {
+    "name": "unify",
+    "path": "charts/unify",
+    "dockerfile": "charts/unify/Dockerfile",
+    "image": "korenetsacr.azurecr.io/korenet/unify",
+    "version": "7.7.7"
+  },
+  {
+    "name": "verify",
+    "path": "Verify.Service",
+    "dockerfile": "Verify.Service/Dockerfile",
+    "image": "korenetsacr.azurecr.io/verify",
+    "version": "7.7.7"
+  },
+  {
+    "name": "international-receptors",
+    "path": "InternationalReceptors.Module",
+    "dockerfile": "InternationalReceptors.Module/Dockerfile",
+    "image": "korenetsacr.azurecr.io/international-receptors",
+    "version": "7.7.7"
+  },
+  {
+    "name": "customer-portal",
+    "path": "services/customer-portal",
+    "dockerfile": "services/customer-portal/Dockerfile",
+    "image": "korenetsacr.azurecr.io/korenet/customer-portal",
+    "version": "7.7.7"
+  },
+  {
+    "name": "elite-bank",
+    "path": "services/elite-bank",
+    "dockerfile": "services/elite-bank/Dockerfile",
+    "image": "korenetsacr.azurecr.io/elite-bank",
+    "version": "7.7.7"
+  },
+  {
+    "name": "alie",
+    "path": "ALIE.Module",
+    "dockerfile": "ALIE.Module/Dockerfile",
+    "image": "korenetsacr.azurecr.io/alie",
+    "version": "7.7.7"
+  },
+  {
+    "name": "gssc",
+    "path": "GSSC.Module",
+    "dockerfile": "GSSC.Module/Dockerfile",
+    "image": "korenetsacr.azurecr.io/gssc",
+    "version": "7.7.7"
+  },
+  {
+    "name": "fabric-data",
+    "path": "Fabric.Data",
+    "dockerfile": "Fabric.Data/Dockerfile",
+    "image": "korenetsacr.azurecr.io/korenet/fabric-data",
+    "version": "7.7.7"
+  },
+  {
+    "name": "sniffsniff",
+    "path": "SniffSniff.Module",
+    "dockerfile": "SniffSniff.Module/Dockerfile",
+    "image": "korenetsacr.azurecr.io/sniffsniff",
+    "version": "7.7.7"
+  },
+  {
+    "name": "hummingbird",
+    "path": "Hummingbird.Module",
+    "dockerfile": "Hummingbird.Module/Dockerfile",
+    "image": "korenetsacr.azurecr.io/hummingbird",
+    "version": "7.7.7"
+  },
+  {
+    "name": "koreai-integration",
+    "path": "KoreAI.Integration.Module",
+    "dockerfile": "KoreAI.Integration.Module/Dockerfile",
+    "image": "korenetsacr.azurecr.io/koreai-integration",
+    "version": "7.7.7"
+  },
+  {
+    "name": "devinai-integration",
+    "path": "DevinAI.Integration.Module",
+    "dockerfile": "DevinAI.Integration.Module/Dockerfile",
+    "image": "korenetsacr.azurecr.io/devinai-integration",
+    "version": "7.7.7"
+  },
+  {
+    "name": "nvidiaaifoundry-integration",
+    "path": "NvidiaAIFoundry.Integration.Module",
+    "dockerfile": "NvidiaAIFoundry.Integration.Module/Dockerfile",
+    "image": "korenetsacr.azurecr.io/nvidiaaifoundry-integration",
+    "version": "7.7.7"
+  },
+  {
+    "name": "enterprise-orchestration",
+    "path": "Enterprise.Orchestration.Module",
+    "dockerfile": "Enterprise.Orchestration.Module/Dockerfile",
+    "image": "korenetsacr.azurecr.io/enterprise-orchestration",
+    "version": "7.7.7"
+  },
+  {
+    "name": "koreguard",
+    "path": "KoreGuard.Module",
+    "dockerfile": "KoreGuard.Module/Dockerfile",
+    "image": "korenetsacr.azurecr.io/koreguard",
+    "version": "7.7.7"
+  },
+  {
+    "name": "koredoctor",
+    "path": "KoreDoctor.Module",
+    "dockerfile": "KoreDoctor.Module/Dockerfile",
+    "image": "korenetsacr.azurecr.io/koredoctor",
+    "version": "7.7.7"
+  },
+  {
+    "name": "korepulse",
+    "path": "KorePulse.Module",
+    "dockerfile": "KorePulse.Module/Dockerfile",
+    "image": "korenetsacr.azurecr.io/korepulse",
+    "version": "7.7.7"
+  },
+  {
+    "name": "korerouter",
+    "path": "KoreRouter.Module",
+    "dockerfile": "KoreRouter.Module/Dockerfile",
+    "image": "korenetsacr.azurecr.io/korerouter",
+    "version": "7.7.7"
+  },
+  {
+    "name": "koretunnel",
+    "path": "KoreTunnel.Module",
+    "dockerfile": "KoreTunnel.Module/Dockerfile",
+    "image": "korenetsacr.azurecr.io/koretunnel",
+    "version": "7.7.7"
+  },
+  {
+    "name": "koremesh",
+    "path": "KoreMesh.Module",
+    "dockerfile": "KoreMesh.Module/Dockerfile",
+    "image": "korenetsacr.azurecr.io/koremesh",
+    "version": "7.7.7"
+  },
+  {
+    "name": "korebridge",
+    "path": "KoreBridge.Module",
+    "dockerfile": "KoreBridge.Module/Dockerfile",
+    "image": "korenetsacr.azurecr.io/korebridge",
+    "version": "7.7.7"
+  },
+  {
+    "name": "koreid",
+    "path": "KoreID.Module",
+    "dockerfile": "KoreID.Module/Dockerfile",
+    "image": "korenetsacr.azurecr.io/koreid",
+    "version": "7.7.7"
+  },
+  {
+    "name": "korevalues",
+    "path": "KoreValues.Module",
+    "dockerfile": "KoreValues.Module/Dockerfile",
+    "image": "korenetsacr.azurecr.io/korevalues",
+    "version": "7.7.7"
+  },
+  {
+    "name": "koreoracle",
+    "path": "KoreOracle.Module",
+    "dockerfile": "KoreOracle.Module/Dockerfile",
+    "image": "korenetsacr.azurecr.io/koreoracle",
+    "version": "7.7.7"
+  },
+  {
+    "name": "escrow",
+    "path": "Escrow.Module",
+    "dockerfile": "Escrow.Module/Dockerfile",
+    "image": "korenetsacr.azurecr.io/escrow",
+    "version": "7.7.7"
+  },
+  {
+    "name": "fx",
+    "path": "FX.Module",
+    "dockerfile": "FX.Module/Dockerfile",
+    "image": "korenetsacr.azurecr.io/fx",
+    "version": "7.7.7"
+  },
+  {
+    "name": "onofframp",
+    "path": "OnOffRamp.Module",
+    "dockerfile": "OnOffRamp.Module/Dockerfile",
+    "image": "korenetsacr.azurecr.io/onofframp",
+    "version": "7.7.7"
+  },
+  {
+    "name": "paymentreconciliation",
+    "path": "PaymentReconciliation.Module",
+    "dockerfile": "PaymentReconciliation.Module/Dockerfile",
+    "image": "korenetsacr.azurecr.io/paymentreconciliation",
+    "version": "7.7.7"
+  },
+  {
+    "name": "card-processor",
+    "path": "CardProcessor.Module",
+    "dockerfile": "CardProcessor.Module/Dockerfile",
+    "image": "korenetsacr.azurecr.io/card-processor",
+    "version": "7.7.7"
+  },
+  {
+    "name": "liquiditycard",
+    "path": "LiquidityCard.Module",
+    "dockerfile": "LiquidityCard.Module/Dockerfile",
+    "image": "korenetsacr.azurecr.io/liquiditycard",
+    "version": "7.7.7"
+  },
+  {
+    "name": "korevaultdao",
+    "path": "KoreVaultDAO.Module",
+    "dockerfile": "KoreVaultDAO.Module/Dockerfile",
+    "image": "korenetsacr.azurecr.io/korevaultdao",
+    "version": "7.7.7"
+  },
+  {
+    "name": "card-token-vault",
+    "path": "CardTokenVault.Module",
+    "dockerfile": "CardTokenVault.Module/Dockerfile",
+    "image": "korenetsacr.azurecr.io/card-token-vault",
+    "version": "7.7.7"
+  },
+  {
+    "name": "kcsa",
+    "path": "KCSA.Module",
+    "dockerfile": "KCSA.Module/Dockerfile",
+    "image": "korenetsacr.azurecr.io/kcsa",
+    "version": "7.7.7"
+  },
+  {
+    "name": "lick",
+    "path": "LICK.Module",
+    "dockerfile": "LICK.Module/Dockerfile",
+    "image": "korenetsacr.azurecr.io/lick",
+    "version": "7.7.7"
+  },
+  {
+    "name": "stablecoin",
+    "path": "Stablecoin.Module",
+    "dockerfile": "Stablecoin.Module/Dockerfile",
+    "image": "korenetsacr.azurecr.io/stablecoin",
+    "version": "7.7.7"
+  },
+  {
+    "name": "tokenization",
+    "path": "Tokenization.Module",
+    "dockerfile": "Tokenization.Module/Dockerfile",
+    "image": "korenetsacr.azurecr.io/tokenization",
+    "version": "7.7.7"
+  },
+  {
+    "name": "ucc",
+    "path": "UCC.Module",
+    "dockerfile": "UCC.Module/Dockerfile",
+    "image": "korenetsacr.azurecr.io/ucc",
+    "version": "7.7.7"
+  },
+  {
+    "name": "ull",
+    "path": "ULL.Module",
+    "dockerfile": "ULL.Module/Dockerfile",
+    "image": "korenetsacr.azurecr.io/ull",
+    "version": "7.7.7"
+  },
+  {
+    "name": "ufg",
+    "path": "UFG.Module",
+    "dockerfile": "UFG.Module/Dockerfile",
+    "image": "korenetsacr.azurecr.io/ufg",
+    "version": "7.7.7"
+  },
+  {
+    "name": "morrison",
+    "path": "Morrison.Module",
+    "dockerfile": "Morrison.Module/Dockerfile",
+    "image": "korenetsacr.azurecr.io/morrison",
+    "version": "7.7.7"
+  },
+  {
+    "name": "cryptohostservice",
+    "path": "CryptoHostService.Module",
+    "dockerfile": "CryptoHostService.Module/Dockerfile",
+    "image": "korenetsacr.azurecr.io/cryptohostservice",
+    "version": "7.7.7"
+  },
+  {
+    "name": "azure-eventgrid-integration",
+    "path": "AzureEventGrid.Integration.Module",
+    "dockerfile": "AzureEventGrid.Integration.Module/Dockerfile",
+    "image": "korenetsacr.azurecr.io/azure-eventgrid-integration",
+    "version": "7.7.7"
+  },
+  {
+    "name": "signalr-integration",
+    "path": "SignalR.Integration.Module",
+    "dockerfile": "SignalR.Integration.Module/Dockerfile",
+    "image": "korenetsacr.azurecr.io/signalr-integration",
+    "version": "7.7.7"
+  },
+  {
+    "name": "microsoftfabric-integration",
+    "path": "MicrosoftFabric.Integration.Module",
+    "dockerfile": "MicrosoftFabric.Integration.Module/Dockerfile",
+    "image": "korenetsacr.azurecr.io/microsoftfabric-integration",
+    "version": "7.7.7"
+  },
+  {
+    "name": "watchdog",
+    "path": "Watchdog.Module",
+    "dockerfile": "Watchdog.Module/Dockerfile",
+    "image": "korenetsacr.azurecr.io/watchdog",
+    "version": "7.7.7"
+  },
+  {
+    "name": "bitcoinservice",
+    "path": "BitcoinService.Module",
+    "dockerfile": "BitcoinService.Module/Dockerfile",
+    "image": "korenetsacr.azurecr.io/bitcoinservice",
+    "version": "7.7.7"
+  },
+  {
+    "name": "blockchainmonitor",
+    "path": "BlockchainMonitor.Module",
+    "dockerfile": "BlockchainMonitor.Module/Dockerfile",
+    "image": "korenetsacr.azurecr.io/blockchainmonitor",
+    "version": "7.7.7"
+  },
+  {
+    "name": "grafana-dashboard",
+    "path": "charts/grafana-dashboard",
+    "dockerfile": "charts/grafana-dashboard/Dockerfile",
+    "image": "korenetsacr.azurecr.io/grafana-dashboard",
+    "version": "7.7.7"
+  },
+  {
+    "name": "prometheus",
+    "path": "charts/prometheus",
+    "dockerfile": "charts/prometheus/Dockerfile",
+    "image": "korenetsacr.azurecr.io/prometheus",
+    "version": "7.7.7"
+  },
+  {
+    "name": "autoheal-monitoring",
+    "path": "charts/autoheal-monitoring",
+    "dockerfile": "charts/autoheal-monitoring/Dockerfile",
+    "image": "korenetsacr.azurecr.io/autoheal-monitoring",
+    "version": "7.7.7"
+  },
+  {
+    "name": "bridge-eth-btc",
+    "path": "charts/bridge-eth-btc",
+    "dockerfile": "charts/bridge-eth-btc/Dockerfile",
+    "image": "korenetsacr.azurecr.io/bridge-eth-btc",
+    "version": "7.7.7"
+  },
+  {
+    "name": "bridge-tron-eth",
+    "path": "charts/bridge-tron-eth",
+    "dockerfile": "charts/bridge-tron-eth/Dockerfile",
+    "image": "korenetsacr.azurecr.io/bridge-tron-eth",
+    "version": "7.7.7"
+  },
+  {
+    "name": "bridge-bsc-polygon",
+    "path": "charts/bridge-bsc-polygon",
+    "dockerfile": "charts/bridge-bsc-polygon/Dockerfile",
+    "image": "korenetsacr.azurecr.io/bridge-bsc-polygon",
+    "version": "7.7.7"
+  },
+  {
+    "name": "ethereum-node",
+    "path": "charts/ethereum-node",
+    "dockerfile": "charts/ethereum-node/Dockerfile",
+    "image": "korenetsacr.azurecr.io/ethereum-node",
+    "version": "7.7.7"
+  },
+  {
+    "name": "balkc-ledger",
+    "path": "charts/balkc-ledger",
+    "dockerfile": "charts/balkc-ledger/Dockerfile",
+    "image": "korenetsacr.azurecr.io/balkc-ledger",
+    "version": "7.7.7"
+  },
+  {
+    "name": "treasury-dashboard-build",
+    "path": "treasury-dashboard-build",
+    "dockerfile": "treasury-dashboard-build/Dockerfile",
+    "image": "korenetsacr.azurecr.io/treasury-dashboard-build",
+    "version": "7.7.7"
+  },
+  {
+    "name": "physical-storage-network",
+    "path": "charts/physical-storage-network",
+    "dockerfile": "charts/physical-storage-network/Dockerfile",
+    "image": "korenetsacr.azurecr.io/physical-storage-network",
+    "version": "7.7.7"
+  },
+  {
+    "name": "shadow-balancing",
+    "path": "charts/shadow-balancing",
+    "dockerfile": "charts/shadow-balancing/Dockerfile",
+    "image": "korenetsacr.azurecr.io/shadow-balancing",
+    "version": "7.7.7"
+  },
+  {
+    "name": "africa-dashboard",
+    "path": "charts/africa-dashboard",
+    "dockerfile": "charts/africa-dashboard/Dockerfile",
+    "image": "korenetsacr.azurecr.io/africa-dashboard",
+    "version": "7.7.7"
+  },
+  {
+    "name": "spot-commodity-exchange",
+    "path": "charts/spot-commodity-exchange",
+    "dockerfile": "charts/spot-commodity-exchange/Dockerfile",
+    "image": "korenetsacr.azurecr.io/spot-commodity-exchange",
+    "version": "7.7.7"
+  },
+  {
+    "name": "gold-tourism",
+    "path": "charts/gold-tourism",
+    "dockerfile": "charts/gold-tourism/Dockerfile",
+    "image": "korenetsacr.azurecr.io/gold-tourism",
+    "version": "7.7.7"
+  },
+  {
+    "name": "sustainable-gold",
+    "path": "charts/sustainable-gold",
+    "dockerfile": "charts/sustainable-gold/Dockerfile",
+    "image": "korenetsacr.azurecr.io/sustainable-gold",
+    "version": "7.7.7"
+  },
+  {
+    "name": "vale",
+    "path": "charts/vale",
+    "dockerfile": "charts/vale/Dockerfile",
+    "image": "korenetsacr.azurecr.io/vale",
+    "version": "7.7.7"
+  },
+  {
+    "name": "fux-token",
+    "path": "charts/fux-token",
+    "dockerfile": "charts/fux-token/Dockerfile",
+    "image": "korenetsacr.azurecr.io/fux-token",
+    "version": "7.7.7"
+  },
+  {
+    "name": "help-token",
+    "path": "charts/help-token",
+    "dockerfile": "charts/help-token/Dockerfile",
+    "image": "korenetsacr.azurecr.io/help-token",
+    "version": "7.7.7"
+  },
+  {
+    "name": "afri-token",
+    "path": "charts/afri-token",
+    "dockerfile": "charts/afri-token/Dockerfile",
+    "image": "korenetsacr.azurecr.io/afri-token",
+    "version": "7.7.7"
+  },
+  {
+    "name": "nomfc-community",
+    "path": "charts/nomfc-community",
+    "dockerfile": "charts/nomfc-community/Dockerfile",
+    "image": "korenetsacr.azurecr.io/nomfc-community",
+    "version": "7.7.7"
+  },
+  {
+    "name": "afri-commodity-nexus",
+    "path": "charts/afri-commodity-nexus",
+    "dockerfile": "charts/afri-commodity-nexus/Dockerfile",
+    "image": "korenetsacr.azurecr.io/afri-commodity-nexus",
+    "version": "7.7.7"
+  },
+  {
+    "name": "satellite-verification",
+    "path": "charts/satellite-verification",
+    "dockerfile": "charts/satellite-verification/Dockerfile",
+    "image": "korenetsacr.azurecr.io/satellite-verification",
+    "version": "7.7.7"
+  },
+  {
+    "name": "diamond-certification",
+    "path": "charts/diamond-certification",
+    "dockerfile": "charts/diamond-certification/Dockerfile",
+    "image": "korenetsacr.azurecr.io/diamond-certification",
+    "version": "7.7.7"
+  },
+  {
+    "name": "form-43-101",
+    "path": "charts/form-43-101",
+    "dockerfile": "charts/form-43-101/Dockerfile",
+    "image": "korenetsacr.azurecr.io/form-43-101",
+    "version": "7.7.7"
+  },
+  {
+    "name": "skr-issuance",
+    "path": "charts/skr-issuance",
+    "dockerfile": "charts/skr-issuance/Dockerfile",
+    "image": "korenetsacr.azurecr.io/skr-issuance",
+    "version": "7.7.7"
+  },
+  {
+    "name": "iot-rfid-tracking",
+    "path": "charts/iot-rfid-tracking",
+    "dockerfile": "charts/iot-rfid-tracking/Dockerfile",
+    "image": "korenetsacr.azurecr.io/iot-rfid-tracking",
+    "version": "7.7.7"
+  },
+  {
+    "name": "carbon-credits",
+    "path": "charts/carbon-credits",
+    "dockerfile": "charts/carbon-credits/Dockerfile",
+    "image": "korenetsacr.azurecr.io/carbon-credits",
+    "version": "7.7.7"
+  },
+  {
+    "name": "energy-credits",
+    "path": "charts/energy-credits",
+    "dockerfile": "charts/energy-credits/Dockerfile",
+    "image": "korenetsacr.azurecr.io/energy-credits",
+    "version": "7.7.7"
+  },
+  {
+    "name": "green-bonds",
+    "path": "charts/green-bonds",
+    "dockerfile": "charts/green-bonds/Dockerfile",
+    "image": "korenetsacr.azurecr.io/green-bonds",
+    "version": "7.7.7"
+  },
+  {
+    "name": "bullion-backed-carbon",
+    "path": "charts/bullion-backed-carbon",
+    "dockerfile": "charts/bullion-backed-carbon/Dockerfile",
+    "image": "korenetsacr.azurecr.io/bullion-backed-carbon",
+    "version": "7.7.7"
+  },
+  {
+    "name": "community-projects-tax",
+    "path": "charts/community-projects-tax",
+    "dockerfile": "charts/community-projects-tax/Dockerfile",
+    "image": "korenetsacr.azurecr.io/community-projects-tax",
+    "version": "7.7.7"
+  },
+  {
+    "name": "gfv-tokens",
+    "path": "charts/gfv-tokens",
+    "dockerfile": "charts/gfv-tokens/Dockerfile",
+    "image": "korenetsacr.azurecr.io/gfv-tokens",
+    "version": "7.7.7"
+  },
+  {
+    "name": "migration-runner",
+    "path": "charts/migration-runner",
+    "dockerfile": "charts/migration-runner/Dockerfile",
+    "image": "korenetsacr.azurecr.io/migration-runner",
+    "version": "7.7.7"
+  },
+  {
+    "name": "wise-portal",
+    "path": "services/wise-portal",
+    "dockerfile": "services/wise-portal/Dockerfile",
+    "image": "korenetsacr.azurecr.io/wise-portal",
+    "version": "7.7.7"
+  },
+  {
+    "name": "workflow-job",
+    "path": "charts/workflow-job",
+    "dockerfile": "charts/workflow-job/Dockerfile",
+    "image": "korenetsacr.azurecr.io/workflow-job",
+    "version": "7.7.7"
+  },
+  {
+    "name": "deploy-job",
+    "path": "charts/deploy-job",
+    "dockerfile": "charts/deploy-job/Dockerfile",
+    "image": "korenetsacr.azurecr.io/deploy-job",
+    "version": "7.7.7"
+  },
+  {
+    "name": "kors-golive",
+    "path": "KORS.GoLive.Module",
+    "dockerfile": "KORS.GoLive.Module/Dockerfile",
+    "image": "korenetsacr.azurecr.io/kors-golive",
+    "version": "7.7.7"
+  },
+  {
+    "name": "admin-portal",
+    "path": "AdminPortal",
+    "dockerfile": "AdminPortal/Dockerfile",
+    "image": "korenetsacr.azurecr.io/admin-portal",
+    "version": "7.7.7"
+  },
+  {
+    "name": "apikoremesh",
+    "path": "ApiKoreMesh.Module",
+    "dockerfile": "ApiKoreMesh.Module/Dockerfile",
+    "image": "korenetsacr.azurecr.io/apikoremesh",
+    "version": "7.7.7"
+  },
+  {
+    "name": "atomicswap",
+    "path": "AtomicSwap.Module",
+    "dockerfile": "AtomicSwap.Module/Dockerfile",
+    "image": "korenetsacr.azurecr.io/atomicswap",
+    "version": "7.7.7"
+  },
+  {
+    "name": "azureaifoundry",
+    "path": "AzureAIFoundry.Module",
+    "dockerfile": "AzureAIFoundry.Module/Dockerfile",
+    "image": "korenetsacr.azurecr.io/azureaifoundry",
+    "version": "7.7.7"
+  },
+  {
+    "name": "common-fabric",
+    "path": "Common.Fabric",
+    "dockerfile": "Common.Fabric/Dockerfile",
+    "image": "korenetsacr.azurecr.io/common-fabric",
+    "version": "7.7.7"
+  },
+  {
+    "name": "extensions",
+    "path": "Extensions.Module",
+    "dockerfile": "Extensions.Module/Dockerfile",
+    "image": "korenetsacr.azurecr.io/extensions",
+    "version": "7.7.7"
+  },
+  {
+    "name": "gbcc-transaction-flow",
+    "path": "GBCC.TransactionFlow",
+    "dockerfile": "GBCC.TransactionFlow/Dockerfile",
+    "image": "korenetsacr.azurecr.io/gbcc-transaction-flow",
+    "version": "7.7.7"
+  },
+  {
+    "name": "genesis-reconcile",
+    "path": "Genesis.Reconcile.Service",
+    "dockerfile": "Genesis.Reconcile.Service/Dockerfile",
+    "image": "korenetsacr.azurecr.io/genesis-reconcile",
+    "version": "7.7.7"
+  },
+  {
+    "name": "globalmesh-dashboard",
+    "path": "GlobalMesh.Dashboard",
+    "dockerfile": "GlobalMesh.Dashboard/Dockerfile",
+    "image": "korenetsacr.azurecr.io/globalmesh-dashboard",
+    "version": "7.7.7"
+  },
+  {
+    "name": "globalmesh",
+    "path": "GlobalMesh.Module",
+    "dockerfile": "GlobalMesh.Module/Dockerfile",
+    "image": "korenetsacr.azurecr.io/globalmesh",
+    "version": "7.7.7"
+  },
+  {
+    "name": "bitcoin-node",
+    "path": "Infrastructure/bitcoin-node",
+    "dockerfile": "Infrastructure/bitcoin-node/Dockerfile",
+    "image": "korenetsacr.azurecr.io/bitcoin-node",
+    "version": "7.7.7"
+  },
+  {
+    "name": "migration-runner-infra",
+    "path": "Infrastructure/migration-runner",
+    "dockerfile": "Infrastructure/migration-runner/Dockerfile",
+    "image": "korenetsacr.azurecr.io/migration-runner-infra",
+    "version": "7.7.7"
+  },
+  {
+    "name": "supersonic-injector",
+    "path": "Infrastructure/supersonic-injector",
+    "dockerfile": "Infrastructure/supersonic-injector/Dockerfile",
+    "image": "korenetsacr.azurecr.io/supersonic-injector",
+    "version": "7.7.7"
+  },
+  {
+    "name": "inspectorgadget",
+    "path": "InspectorGadget.Module",
+    "dockerfile": "InspectorGadget.Module/Dockerfile",
+    "image": "korenetsacr.azurecr.io/inspectorgadget",
+    "version": "7.7.7"
+  },
+  {
+    "name": "inspectorgadget-web",
+    "path": "InspectorGadget.Web",
+    "dockerfile": "InspectorGadget.Web/Dockerfile",
+    "image": "korenetsacr.azurecr.io/inspectorgadget-web",
+    "version": "7.7.7"
+  },
+  {
+    "name": "integrations",
+    "path": "Integrations.Module",
+    "dockerfile": "Integrations.Module/Dockerfile",
+    "image": "korenetsacr.azurecr.io/integrations",
+    "version": "7.7.7"
+  },
+  {
+    "name": "jpm",
+    "path": "JPM.Module",
+    "dockerfile": "JPM.Module/Dockerfile",
+    "image": "korenetsacr.azurecr.io/jpm",
+    "version": "7.7.7"
+  },
+  {
+    "name": "jpm-primeval-source",
+    "path": "JPMPrimevalSource.Module",
+    "dockerfile": "JPMPrimevalSource.Module/Dockerfile",
+    "image": "korenetsacr.azurecr.io/jpm-primeval-source",
+    "version": "7.7.7"
+  },
+  {
+    "name": "koreaudit",
+    "path": "KoreAudit.Module",
+    "dockerfile": "KoreAudit.Module/Dockerfile",
+    "image": "korenetsacr.azurecr.io/koreaudit",
+    "version": "7.7.7"
+  },
+  {
+    "name": "korechain-validators",
+    "path": "KoreChain.Validators",
+    "dockerfile": "KoreChain.Validators/Dockerfile",
+    "image": "korenetsacr.azurecr.io/korechain-validators",
+    "version": "7.7.7"
+  },
+  {
+    "name": "koreconsensus-rootmetric",
+    "path": "KoreConsensus.Rootmetric",
+    "dockerfile": "KoreConsensus.Rootmetric/Dockerfile",
+    "image": "korenetsacr.azurecr.io/koreconsensus-rootmetric",
+    "version": "7.7.7"
+  },
+  {
+    "name": "koreexchange",
+    "path": "KoreExchange.Module",
+    "dockerfile": "KoreExchange.Module/Dockerfile",
+    "image": "korenetsacr.azurecr.io/koreexchange",
+    "version": "7.7.7"
+  },
+  {
+    "name": "koreglobal",
+    "path": "KoreGlobal.Module",
+    "dockerfile": "KoreGlobal.Module/Dockerfile",
+    "image": "korenetsacr.azurecr.io/koreglobal",
+    "version": "7.7.7"
+  },
+  {
+    "name": "koreiso20022",
+    "path": "KoreISO20022.Module",
+    "dockerfile": "KoreISO20022.Module/Dockerfile",
+    "image": "korenetsacr.azurecr.io/koreiso20022",
+    "version": "7.7.7"
+  },
+  {
+    "name": "koreledger",
+    "path": "KoreLedger.Module",
+    "dockerfile": "KoreLedger.Module/Dockerfile",
+    "image": "korenetsacr.azurecr.io/koreledger",
+    "version": "7.7.7"
+  },
+  {
+    "name": "korenation",
+    "path": "KoreNation.Module",
+    "dockerfile": "KoreNation.Module/Dockerfile",
+    "image": "korenetsacr.azurecr.io/korenation",
+    "version": "7.7.7"
+  },
+  {
+    "name": "korenet-accounts-orchestrator",
+    "path": "KoreNet.AccountsOrchestrator.Module",
+    "dockerfile": "KoreNet.AccountsOrchestrator.Module/Dockerfile",
+    "image": "korenetsacr.azurecr.io/korenet-accounts-orchestrator",
+    "version": "7.7.7"
+  },
+  {
+    "name": "korenet-blockchain-server",
+    "path": "KoreNet.Blockchain/server",
+    "dockerfile": "KoreNet.Blockchain/server/Dockerfile",
+    "image": "korenetsacr.azurecr.io/korenet-blockchain-server",
+    "version": "7.7.7"
+  },
+  {
+    "name": "korenet-data",
+    "path": "KoreNet.Data",
+    "dockerfile": "KoreNet.Data/Dockerfile",
+    "image": "korenetsacr.azurecr.io/korenet-data",
+    "version": "7.7.7"
+  },
+  {
+    "name": "korenet-jpm-genesis",
+    "path": "KoreNet.JPM.Genesis.Module",
+    "dockerfile": "KoreNet.JPM.Genesis.Module/Dockerfile",
+    "image": "korenetsacr.azurecr.io/korenet-jpm-genesis",
+    "version": "7.7.7"
+  },
+  {
+    "name": "kore-jpm-callback-unifier",
+    "path": "KoreNet.JPM.Totality/kore-jpm-callback-unifier",
+    "dockerfile": "KoreNet.JPM.Totality/kore-jpm-callback-unifier/Dockerfile",
+    "image": "korenetsacr.azurecr.io/kore-jpm-callback-unifier",
+    "version": "7.7.7"
+  },
+  {
+    "name": "kore-jpm-gateway-v2",
+    "path": "KoreNet.JPM.Totality/kore-jpm-gateway-v2",
+    "dockerfile": "KoreNet.JPM.Totality/kore-jpm-gateway-v2/Dockerfile",
+    "image": "korenetsacr.azurecr.io/kore-jpm-gateway-v2",
+    "version": "7.7.7"
+  },
+  {
+    "name": "kore-jpm-ledger-oracle",
+    "path": "KoreNet.JPM.Totality/kore-jpm-ledger-oracle",
+    "dockerfile": "KoreNet.JPM.Totality/kore-jpm-ledger-oracle/Dockerfile",
+    "image": "korenetsacr.azurecr.io/kore-jpm-ledger-oracle",
+    "version": "7.7.7"
+  },
+  {
+    "name": "kore-jpm-liquidity-turbine",
+    "path": "KoreNet.JPM.Totality/kore-jpm-liquidity-turbine",
+    "dockerfile": "KoreNet.JPM.Totality/kore-jpm-liquidity-turbine/Dockerfile",
+    "image": "korenetsacr.azurecr.io/kore-jpm-liquidity-turbine",
+    "version": "7.7.7"
+  },
+  {
+    "name": "kore-jpm-regulator-hologram",
+    "path": "KoreNet.JPM.Totality/kore-jpm-regulator-hologram",
+    "dockerfile": "KoreNet.JPM.Totality/kore-jpm-regulator-hologram/Dockerfile",
+    "image": "korenetsacr.azurecr.io/kore-jpm-regulator-hologram",
+    "version": "7.7.7"
+  },
+  {
+    "name": "kore-jpm-visibility-godmode",
+    "path": "KoreNet.JPM.Totality/kore-jpm-visibility-godmode",
+    "dockerfile": "KoreNet.JPM.Totality/kore-jpm-visibility-godmode/Dockerfile",
+    "image": "korenetsacr.azurecr.io/kore-jpm-visibility-godmode",
+    "version": "7.7.7"
+  },
+  {
+    "name": "korenet-ledger-core",
+    "path": "KoreNet.Ledger.Core",
+    "dockerfile": "KoreNet.Ledger.Core/Dockerfile",
+    "image": "korenetsacr.azurecr.io/korenet-ledger-core",
+    "version": "7.7.7"
+  },
+  {
+    "name": "korenet-sa-payment-visibility",
+    "path": "KoreNet.SAPaymentVisibility.Module",
+    "dockerfile": "KoreNet.SAPaymentVisibility.Module/Dockerfile",
+    "image": "korenetsacr.azurecr.io/korenet-sa-payment-visibility",
+    "version": "7.7.7"
+  },
+  {
+    "name": "korenet-sovereign-core",
+    "path": "KoreNet.Sovereign.Core",
+    "dockerfile": "KoreNet.Sovereign.Core/Dockerfile",
+    "image": "korenetsacr.azurecr.io/korenet-sovereign-core",
+    "version": "7.7.7"
+  },
+  {
+    "name": "stripehook",
+    "path": "KoreNet.StripeWebhook",
+    "dockerfile": "KoreNet.StripeWebhook/Dockerfile",
+    "image": "korenetsacr.azurecr.io/stripehook",
+    "version": "7.7.7"
+  },
+  {
+    "name": "korenow",
+    "path": "KoreNow.Module",
+    "dockerfile": "KoreNow.Module/Dockerfile",
+    "image": "korenetsacr.azurecr.io/korenow",
+    "version": "7.7.7"
+  },
+  {
+    "name": "koreorch",
+    "path": "KoreOrch.Module",
+    "dockerfile": "KoreOrch.Module/Dockerfile",
+    "image": "korenetsacr.azurecr.io/koreorch",
+    "version": "7.7.7"
+  },
+  {
+    "name": "koreorchestrator",
+    "path": "KoreOrchestrator.Module",
+    "dockerfile": "KoreOrchestrator.Module/Dockerfile",
+    "image": "korenetsacr.azurecr.io/koreorchestrator",
+    "version": "7.7.7"
+  },
+  {
+    "name": "korepassport",
+    "path": "KorePassport.Module",
+    "dockerfile": "KorePassport.Module/Dockerfile",
+    "image": "korenetsacr.azurecr.io/korepassport",
+    "version": "7.7.7"
+  },
+  {
+    "name": "korepay",
+    "path": "KorePay.Module",
+    "dockerfile": "KorePay.Module/Dockerfile",
+    "image": "korenetsacr.azurecr.io/korepay",
+    "version": "7.7.7"
+  },
+  {
+    "name": "koreperformance-benchmarking",
+    "path": "KorePerformance.Benchmarking",
+    "dockerfile": "KorePerformance.Benchmarking/Dockerfile",
+    "image": "korenetsacr.azurecr.io/koreperformance-benchmarking",
+    "version": "7.7.7"
+  },
+  {
+    "name": "koreperformance-monitoring",
+    "path": "KorePerformance.Monitoring",
+    "dockerfile": "KorePerformance.Monitoring/Dockerfile",
+    "image": "korenetsacr.azurecr.io/koreperformance-monitoring",
+    "version": "7.7.7"
+  },
+  {
+    "name": "korequantum",
+    "path": "KoreQuantum.Module",
+    "dockerfile": "KoreQuantum.Module/Dockerfile",
+    "image": "korenetsacr.azurecr.io/korequantum",
+    "version": "7.7.7"
+  },
+  {
+    "name": "korequantum-security",
+    "path": "KoreQuantum.Security",
+    "dockerfile": "KoreQuantum.Security/Dockerfile",
+    "image": "korenetsacr.azurecr.io/korequantum-security",
+    "version": "7.7.7"
+  },
+  {
+    "name": "korerecognition",
+    "path": "KoreRecognition.Module",
+    "dockerfile": "KoreRecognition.Module/Dockerfile",
+    "image": "korenetsacr.azurecr.io/korerecognition",
+    "version": "7.7.7"
+  },
+  {
+    "name": "korereconcile",
+    "path": "KoreReconcile.Services",
+    "dockerfile": "KoreReconcile.Services/Dockerfile",
+    "image": "korenetsacr.azurecr.io/korereconcile",
+    "version": "7.7.7"
+  },
+  {
+    "name": "kores2siban",
+    "path": "KoreS2SIBAN.Module",
+    "dockerfile": "KoreS2SIBAN.Module/Dockerfile",
+    "image": "korenetsacr.azurecr.io/kores2siban",
+    "version": "7.7.7"
+  },
+  {
+    "name": "koresafe",
+    "path": "KoreSafe.Module",
+    "dockerfile": "KoreSafe.Module/Dockerfile",
+    "image": "korenetsacr.azurecr.io/koresafe",
+    "version": "7.7.7"
+  },
+  {
+    "name": "koresentinel",
+    "path": "KoreSentinel.Module",
+    "dockerfile": "KoreSentinel.Module/Dockerfile",
+    "image": "korenetsacr.azurecr.io/koresentinel",
+    "version": "7.7.7"
+  },
+  {
+    "name": "koreswiftnet",
+    "path": "KoreSwiftNet.Module",
+    "dockerfile": "KoreSwiftNet.Module/Dockerfile",
+    "image": "korenetsacr.azurecr.io/koreswiftnet",
+    "version": "7.7.7"
+  },
+  {
+    "name": "korevault-credit-reconciliation",
+    "path": "KoreVault.CreditReconciliation",
+    "dockerfile": "KoreVault.CreditReconciliation/Dockerfile",
+    "image": "korenetsacr.azurecr.io/korevault-credit-reconciliation",
+    "version": "7.7.7"
+  },
+  {
+    "name": "korevault-master",
+    "path": "KoreVault.Master",
+    "dockerfile": "KoreVault.Master/Dockerfile",
+    "image": "korenetsacr.azurecr.io/korevault-master",
+    "version": "7.7.7"
+  },
+  {
+    "name": "korevault",
+    "path": "KoreVault.Module",
+    "dockerfile": "KoreVault.Module/Dockerfile",
+    "image": "korenetsacr.azurecr.io/korevault",
+    "version": "7.7.7"
+  },
+  {
+    "name": "lickcli",
+    "path": "LICKCLI",
+    "dockerfile": "LICKCLI/Dockerfile",
+    "image": "korenetsacr.azurecr.io/lickcli",
+    "version": "7.7.7"
+  },
+  {
+    "name": "licksovereign",
+    "path": "LICKSovereign.Module",
+    "dockerfile": "LICKSovereign.Module/Dockerfile",
+    "image": "korenetsacr.azurecr.io/licksovereign",
+    "version": "7.7.7"
+  },
+  {
+    "name": "msteams-notification",
+    "path": "MSTeamsNotification.Module",
+    "dockerfile": "MSTeamsNotification.Module/Dockerfile",
+    "image": "korenetsacr.azurecr.io/msteams-notification",
+    "version": "7.7.7"
+  },
+  {
+    "name": "monitoring",
+    "path": "Monitoring.Module",
+    "dockerfile": "Monitoring.Module/Dockerfile",
+    "image": "korenetsacr.azurecr.io/monitoring",
+    "version": "7.7.7"
+  },
+  {
+    "name": "omniview",
+    "path": "OmniView.Module",
+    "dockerfile": "OmniView.Module/Dockerfile",
+    "image": "korenetsacr.azurecr.io/omniview",
+    "version": "7.7.7"
+  },
+  {
+    "name": "omniview-krpt-listener",
+    "path": "OmniView/OmniView.KrptListener",
+    "dockerfile": "OmniView/OmniView.KrptListener/Dockerfile",
+    "image": "korenetsacr.azurecr.io/omniview-krpt-listener",
+    "version": "7.7.7"
+  },
+  {
+    "name": "one-korenet",
+    "path": "One.KoreNet.Module",
+    "dockerfile": "One.KoreNet.Module/Dockerfile",
+    "image": "korenetsacr.azurecr.io/one-korenet",
+    "version": "7.7.7"
+  },
+  {
+    "name": "quantum-handshake",
+    "path": "QuantumHandshake.Module",
+    "dockerfile": "QuantumHandshake.Module/Dockerfile",
+    "image": "korenetsacr.azurecr.io/quantum-handshake",
+    "version": "7.7.7"
+  },
+  {
+    "name": "quest",
+    "path": "Quest.Module",
+    "dockerfile": "Quest.Module/Dockerfile",
+    "image": "korenetsacr.azurecr.io/quest",
+    "version": "7.7.7"
+  },
+  {
+    "name": "rtgs-connector",
+    "path": "RTGSConnector.Module",
+    "dockerfile": "RTGSConnector.Module/Dockerfile",
+    "image": "korenetsacr.azurecr.io/rtgs-connector",
+    "version": "7.7.7"
+  },
+  {
+    "name": "regulatory-gateway",
+    "path": "RegulatoryGateway.Module",
+    "dockerfile": "RegulatoryGateway.Module/Dockerfile",
+    "image": "korenetsacr.azurecr.io/regulatory-gateway",
+    "version": "7.7.7"
+  },
+  {
+    "name": "sentinel-forceclear-engine",
+    "path": "Sentinel.ForceClear.Engine",
+    "dockerfile": "Sentinel.ForceClear.Engine/Dockerfile",
+    "image": "korenetsacr.azurecr.io/sentinel-forceclear-engine",
+    "version": "7.7.7"
+  },
+  {
+    "name": "sentinel-forceclear-service",
+    "path": "Sentinel.ForceClear.Service",
+    "dockerfile": "Sentinel.ForceClear.Service/Dockerfile",
+    "image": "korenetsacr.azurecr.io/sentinel-forceclear-service",
+    "version": "7.7.7"
+  },
+  {
+    "name": "sentinel-inbound-worker",
+    "path": "Sentinel.Inbound.Worker",
+    "dockerfile": "Sentinel.Inbound.Worker/Dockerfile",
+    "image": "korenetsacr.azurecr.io/sentinel-inbound-worker",
+    "version": "7.7.7"
+  },
+  {
+    "name": "sentinel-ledger-finality",
+    "path": "Sentinel.LedgerFinality",
+    "dockerfile": "Sentinel.LedgerFinality/Dockerfile",
+    "image": "korenetsacr.azurecr.io/sentinel-ledger-finality",
+    "version": "7.7.7"
+  },
+  {
+    "name": "sentinel-api",
+    "path": "Sentinel/API",
+    "dockerfile": "Sentinel/API/Dockerfile",
+    "image": "korenetsacr.azurecr.io/sentinel-api",
+    "version": "7.7.7"
+  },
+  {
+    "name": "sentinel-web",
+    "path": "Sentinel/Web",
+    "dockerfile": "Sentinel/Web/Dockerfile",
+    "image": "korenetsacr.azurecr.io/sentinel-web",
+    "version": "7.7.7"
+  },
+  {
+    "name": "sentinelcli",
+    "path": "SentinelCLI",
+    "dockerfile": "SentinelCLI/Dockerfile",
+    "image": "korenetsacr.azurecr.io/sentinelcli",
+    "version": "7.7.7"
+  },
+  {
+    "name": "sentinel-live-monitor",
+    "path": "SentinelLiveMonitor.Module",
+    "dockerfile": "SentinelLiveMonitor.Module/Dockerfile",
+    "image": "korenetsacr.azurecr.io/sentinel-live-monitor",
+    "version": "7.7.7"
+  },
+  {
+    "name": "sentinel-web-api",
+    "path": "SentinelWebApi",
+    "dockerfile": "SentinelWebApi/Dockerfile",
+    "image": "korenetsacr.azurecr.io/sentinel-web-api",
+    "version": "7.7.7"
+  },
+  {
+    "name": "sentinel-web-app",
+    "path": "SentinelWebApp",
+    "dockerfile": "SentinelWebApp/Dockerfile",
+    "image": "korenetsacr.azurecr.io/sentinel-web-app",
+    "version": "7.7.7"
+  },
+  {
+    "name": "smart-contracts",
+    "path": "SmartContracts.Module",
+    "dockerfile": "SmartContracts.Module/Dockerfile",
+    "image": "korenetsacr.azurecr.io/smart-contracts",
+    "version": "7.7.7"
+  },
+  {
+    "name": "swift-gateway",
+    "path": "SwiftGateway.Module",
+    "dockerfile": "SwiftGateway.Module/Dockerfile",
+    "image": "korenetsacr.azurecr.io/swift-gateway",
+    "version": "7.7.7"
+  },
+  {
+    "name": "ual",
+    "path": "UAL.Module",
+    "dockerfile": "UAL.Module/Dockerfile",
+    "image": "korenetsacr.azurecr.io/ual",
+    "version": "7.7.7"
+  },
+  {
+    "name": "universal-bridges",
+    "path": "UniversalBridges.Service",
+    "dockerfile": "UniversalBridges.Service/Dockerfile",
+    "image": "korenetsacr.azurecr.io/universal-bridges",
+    "version": "7.7.7"
+  },
+  {
+    "name": "validation",
+    "path": "Validation.Module",
+    "dockerfile": "Validation.Module/Dockerfile",
+    "image": "korenetsacr.azurecr.io/validation",
+    "version": "7.7.7"
+  },
+  {
+    "name": "fastapi",
+    "path": "api/fastapi",
+    "dockerfile": "api/fastapi/Dockerfile",
+    "image": "korenetsacr.azurecr.io/fastapi",
+    "version": "7.7.7"
+  },
+  {
+    "name": "korechain-api",
+    "path": "charts/korechain-api",
+    "dockerfile": "charts/korechain-api/Dockerfile",
+    "image": "korenetsacr.azurecr.io/korechain-api",
+    "version": "7.7.7"
+  },
+  {
+    "name": "korechain-listener",
+    "path": "charts/korechain-listener",
+    "dockerfile": "charts/korechain-listener/Dockerfile",
+    "image": "korenetsacr.azurecr.io/korechain-listener",
+    "version": "7.7.7"
+  },
+  {
+    "name": "korevault-ledger",
+    "path": "charts/korevault-ledger",
+    "dockerfile": "charts/korevault-ledger/Dockerfile",
+    "image": "korenetsacr.azurecr.io/korevault-ledger",
+    "version": "7.7.7"
+  },
+  {
+    "name": "reconciliation-cron",
+    "path": "charts/reconciliation-cron",
+    "dockerfile": "charts/reconciliation-cron/Dockerfile",
+    "image": "korenetsacr.azurecr.io/reconciliation-cron",
+    "version": "7.7.7"
+  },
+  {
+    "name": "email-service",
+    "path": "email-service",
+    "dockerfile": "email-service/Dockerfile",
+    "image": "korenetsacr.azurecr.io/email-service",
+    "version": "7.7.7"
+  },
+  {
+    "name": "frontend",
+    "path": "frontend",
+    "dockerfile": "frontend/Dockerfile",
+    "image": "korenetsacr.azurecr.io/frontend",
+    "version": "7.7.7"
+  },
+  {
+    "name": "itt-dashboard",
+    "path": "itt-dashboard",
+    "dockerfile": "itt-dashboard/Dockerfile",
+    "image": "korenetsacr.azurecr.io/itt-dashboard",
+    "version": "7.7.7"
+  },
+  {
+    "name": "koreid-portal",
+    "path": "koreid-portal",
+    "dockerfile": "koreid-portal/Dockerfile",
+    "image": "korenetsacr.azurecr.io/koreid-portal",
+    "version": "7.7.7"
+  },
+  {
+    "name": "nostro-fx-monitor",
+    "path": "nostro-operations/nostro-services/fx-monitor",
+    "dockerfile": "nostro-operations/nostro-services/fx-monitor/Dockerfile",
+    "image": "korenetsacr.azurecr.io/nostro-fx-monitor",
+    "version": "7.7.7"
+  },
+  {
+    "name": "nostro-reconcile",
+    "path": "nostro-operations/nostro-services/nostro-reconcile",
+    "dockerfile": "nostro-operations/nostro-services/nostro-reconcile/Dockerfile",
+    "image": "korenetsacr.azurecr.io/nostro-reconcile",
+    "version": "7.7.7"
+  },
+  {
+    "name": "nostro-stuck-retry",
+    "path": "nostro-operations/nostro-services/stuck-retry",
+    "dockerfile": "nostro-operations/nostro-services/stuck-retry/Dockerfile",
+    "image": "korenetsacr.azurecr.io/nostro-stuck-retry",
+    "version": "7.7.7"
+  },
+  {
+    "name": "orchestration-service",
+    "path": "orchestration-service",
+    "dockerfile": "orchestration-service/Dockerfile",
+    "image": "korenetsacr.azurecr.io/orchestration-service",
+    "version": "7.7.7"
+  },
+  {
+    "name": "korenet-sentinel-worker",
+    "path": "sentinel/KoreNet.Sentinel.Worker",
+    "dockerfile": "sentinel/KoreNet.Sentinel.Worker/Dockerfile",
+    "image": "korenetsacr.azurecr.io/korenet-sentinel-worker",
+    "version": "7.7.7"
+  },
+  {
+    "name": "auth-dashboard",
+    "path": "services/auth-dashboard",
+    "dockerfile": "services/auth-dashboard/Dockerfile",
+    "image": "korenetsacr.azurecr.io/auth-dashboard",
+    "version": "7.7.7"
+  },
+  {
+    "name": "bank-dashboard",
+    "path": "services/bank-dashboard",
+    "dockerfile": "services/bank-dashboard/Dockerfile",
+    "image": "korenetsacr.azurecr.io/bank-dashboard",
+    "version": "7.7.7"
+  },
+  {
+    "name": "benjii-dashboard",
+    "path": "services/benjii-dashboard",
+    "dockerfile": "services/benjii-dashboard/Dockerfile",
+    "image": "korenetsacr.azurecr.io/benjii-dashboard",
+    "version": "7.7.7"
+  },
+  {
+    "name": "command-dashboard",
+    "path": "services/command-dashboard",
+    "dockerfile": "services/command-dashboard/Dockerfile",
+    "image": "korenetsacr.azurecr.io/command-dashboard",
+    "version": "7.7.7"
+  },
+  {
+    "name": "compliance-dashboard",
+    "path": "services/compliance-dashboard",
+    "dockerfile": "services/compliance-dashboard/Dockerfile",
+    "image": "korenetsacr.azurecr.io/compliance-dashboard",
+    "version": "7.7.7"
+  },
+  {
+    "name": "dex-dashboard",
+    "path": "services/dex-dashboard",
+    "dockerfile": "services/dex-dashboard/Dockerfile",
+    "image": "korenetsacr.azurecr.io/dex-dashboard",
+    "version": "7.7.7"
+  },
+  {
+    "name": "escrow-webhook",
+    "path": "services/escrow-webhook",
+    "dockerfile": "services/escrow-webhook/Dockerfile",
+    "image": "korenetsacr.azurecr.io/escrow-webhook",
+    "version": "7.7.7"
+  },
+  {
+    "name": "exchange-dashboard",
+    "path": "services/exchange-dashboard",
+    "dockerfile": "services/exchange-dashboard/Dockerfile",
+    "image": "korenetsacr.azurecr.io/exchange-dashboard",
+    "version": "7.7.7"
+  },
+  {
+    "name": "external-integrations",
+    "path": "services/external_integrations",
+    "dockerfile": "services/external_integrations/Dockerfile",
+    "image": "korenetsacr.azurecr.io/external-integrations",
+    "version": "7.7.7"
+  },
+  {
+    "name": "external-integrations-diagnostics",
+    "path": "services/external_integrations/diagnostics",
+    "dockerfile": "services/external_integrations/diagnostics/Dockerfile",
+    "image": "korenetsacr.azurecr.io/external-integrations-diagnostics",
+    "version": "7.7.7"
+  },
+  {
+    "name": "external-integrations-vale",
+    "path": "services/external_integrations/vale",
+    "dockerfile": "services/external_integrations/vale/Dockerfile",
+    "image": "korenetsacr.azurecr.io/external-integrations-vale",
+    "version": "7.7.7"
+  },
+  {
+    "name": "external-integrations-webhooks",
+    "path": "services/external_integrations/webhooks",
+    "dockerfile": "services/external_integrations/webhooks/Dockerfile",
+    "image": "korenetsacr.azurecr.io/external-integrations-webhooks",
+    "version": "7.7.7"
+  },
+  {
+    "name": "gbcc-dashboard",
+    "path": "services/gbcc-dashboard",
+    "dockerfile": "services/gbcc-dashboard/Dockerfile",
+    "image": "korenetsacr.azurecr.io/gbcc-dashboard",
+    "version": "7.7.7"
+  },
+  {
+    "name": "governance-dashboard",
+    "path": "services/governance-dashboard",
+    "dockerfile": "services/governance-dashboard/Dockerfile",
+    "image": "korenetsacr.azurecr.io/governance-dashboard",
+    "version": "7.7.7"
+  },
+  {
+    "name": "ledger-dashboard",
+    "path": "services/ledger-dashboard",
+    "dockerfile": "services/ledger-dashboard/Dockerfile",
+    "image": "korenetsacr.azurecr.io/ledger-dashboard",
+    "version": "7.7.7"
+  },
+  {
+    "name": "lick-dashboard",
+    "path": "services/lick-dashboard",
+    "dockerfile": "services/lick-dashboard/Dockerfile",
+    "image": "korenetsacr.azurecr.io/lick-dashboard",
+    "version": "7.7.7"
+  },
+  {
+    "name": "mt910-force-api",
+    "path": "services/mt910-force-api",
+    "dockerfile": "services/mt910-force-api/Dockerfile",
+    "image": "korenetsacr.azurecr.io/mt910-force-api",
+    "version": "7.7.7"
+  },
+  {
+    "name": "ncd-portal",
+    "path": "services/ncd-portal",
+    "dockerfile": "services/ncd-portal/Dockerfile",
+    "image": "korenetsacr.azurecr.io/ncd-portal",
+    "version": "7.7.7"
+  },
+  {
+    "name": "services-omniview",
+    "path": "services/omniview",
+    "dockerfile": "services/omniview/Dockerfile",
+    "image": "korenetsacr.azurecr.io/services-omniview",
+    "version": "7.7.7"
+  },
+  {
+    "name": "onboarding-portal",
+    "path": "services/onboarding-portal",
+    "dockerfile": "services/onboarding-portal/Dockerfile",
+    "image": "korenetsacr.azurecr.io/onboarding-portal",
+    "version": "7.7.7"
+  },
+  {
+    "name": "one-dashboard",
+    "path": "services/one-dashboard",
+    "dockerfile": "services/one-dashboard/Dockerfile",
+    "image": "korenetsacr.azurecr.io/one-dashboard",
+    "version": "7.7.7"
+  },
+  {
+    "name": "sentinel-dashboard",
+    "path": "services/sentinel-dashboard",
+    "dockerfile": "services/sentinel-dashboard/Dockerfile",
+    "image": "korenetsacr.azurecr.io/sentinel-dashboard",
+    "version": "7.7.7"
+  },
+  {
+    "name": "sentinel-krpt-api",
+    "path": "services/sentinel-krpt-api",
+    "dockerfile": "services/sentinel-krpt-api/Dockerfile",
+    "image": "korenetsacr.azurecr.io/sentinel-krpt-api",
+    "version": "7.7.7"
+  },
+  {
+    "name": "sentinel-omniview",
+    "path": "services/sentinel-omniview",
+    "dockerfile": "services/sentinel-omniview/Dockerfile",
+    "image": "korenetsacr.azurecr.io/sentinel-omniview",
+    "version": "7.7.7"
+  },
+  {
+    "name": "settlements-dashboard",
+    "path": "services/settlements-dashboard",
+    "dockerfile": "services/settlements-dashboard/Dockerfile",
+    "image": "korenetsacr.azurecr.io/settlements-dashboard",
+    "version": "7.7.7"
+  },
+  {
+    "name": "superadmin-dashboard",
+    "path": "services/superadmin-dashboard",
+    "dockerfile": "services/superadmin-dashboard/Dockerfile",
+    "image": "korenetsacr.azurecr.io/superadmin-dashboard",
+    "version": "7.7.7"
+  },
+  {
+    "name": "swift-dashboard",
+    "path": "services/swift-dashboard",
+    "dockerfile": "services/swift-dashboard/Dockerfile",
+    "image": "korenetsacr.azurecr.io/swift-dashboard",
+    "version": "7.7.7"
+  },
+  {
+    "name": "treasury-dashboard",
+    "path": "services/treasury-dashboard",
+    "dockerfile": "services/treasury-dashboard/Dockerfile",
+    "image": "korenetsacr.azurecr.io/treasury-dashboard",
+    "version": "7.7.7"
+  },
+  {
+    "name": "verification-portal",
+    "path": "services/verification-portal",
+    "dockerfile": "services/verification-portal/Dockerfile",
+    "image": "korenetsacr.azurecr.io/verification-portal",
+    "version": "7.7.7"
+  },
+  {
+    "name": "korenet-activation",
+    "path": "src/KoreNet.Activation",
+    "dockerfile": "src/KoreNet.Activation/Dockerfile",
+    "image": "korenetsacr.azurecr.io/korenet-activation",
+    "version": "7.7.7"
+  },
+  {
+    "name": "korenet-api-client",
+    "path": "src/KoreNet.Api.Client",
+    "dockerfile": "src/KoreNet.Api.Client/Dockerfile",
+    "image": "korenetsacr.azurecr.io/korenet-api-client",
+    "version": "7.7.7"
+  },
+  {
+    "name": "korenet-forensicpack",
+    "path": "src/KoreNet.ForensicPack",
+    "dockerfile": "src/KoreNet.ForensicPack/Dockerfile",
+    "image": "korenetsacr.azurecr.io/korenet-forensicpack",
+    "version": "7.7.7"
+  },
+  {
+    "name": "korenet-forensics",
+    "path": "src/KoreNet.Forensics",
+    "dockerfile": "src/KoreNet.Forensics/Dockerfile",
+    "image": "korenetsacr.azurecr.io/korenet-forensics",
+    "version": "7.7.7"
+  },
+  {
+    "name": "korenet-ledgertruth",
+    "path": "src/KoreNet.LedgerTruth",
+    "dockerfile": "src/KoreNet.LedgerTruth/Dockerfile",
+    "image": "korenetsacr.azurecr.io/korenet-ledgertruth",
+    "version": "7.7.7"
+  },
+  {
+    "name": "korenet-posting",
+    "path": "src/KoreNet.Posting",
+    "dockerfile": "src/KoreNet.Posting/Dockerfile",
+    "image": "korenetsacr.azurecr.io/korenet-posting",
+    "version": "7.7.7"
+  },
+  {
+    "name": "korenet-sentinel",
+    "path": "src/KoreNet.Sentinel",
+    "dockerfile": "src/KoreNet.Sentinel/Dockerfile",
+    "image": "korenetsacr.azurecr.io/korenet-sentinel",
+    "version": "7.7.7"
+  },
+  {
+    "name": "korenet-sentinel-enforce",
+    "path": "src/KoreNet.SentinelEnforce",
+    "dockerfile": "src/KoreNet.SentinelEnforce/Dockerfile",
+    "image": "korenetsacr.azurecr.io/korenet-sentinel-enforce",
+    "version": "7.7.7"
+  },
+  {
+    "name": "korenet-test-client",
+    "path": "src/KoreNet.TestClient",
+    "dockerfile": "src/KoreNet.TestClient/Dockerfile",
+    "image": "korenetsacr.azurecr.io/korenet-test-client",
+    "version": "7.7.7"
+  },
+  {
+    "name": "korenet-treasury-assert",
+    "path": "src/KoreNet.TreasuryAssert",
+    "dockerfile": "src/KoreNet.TreasuryAssert/Dockerfile",
+    "image": "korenetsacr.azurecr.io/korenet-treasury-assert",
+    "version": "7.7.7"
+  },
+  {
+    "name": "korenet-core",
+    "path": "src/KoreNet",
+    "dockerfile": "src/KoreNet/Dockerfile",
+    "image": "korenetsacr.azurecr.io/korenet-core",
+    "version": "7.7.7"
+  },
+  {
+    "name": "korenet-payments-sa",
+    "path": "src/modules/KoreNet.Payments.SA/KoreNet.Payments.SA.Host",
+    "dockerfile": "src/modules/KoreNet.Payments.SA/KoreNet.Payments.SA.Host/Dockerfile",
+    "image": "korenetsacr.azurecr.io/korenet-payments-sa",
+    "version": "7.7.7"
+  },
+  {
+    "name": "korenet-workflow",
+    "path": "src/services/workflow",
+    "dockerfile": "src/services/workflow/Dockerfile",
+    "image": "korenetsacr.azurecr.io/korenet-workflow",
+    "version": "7.7.7"
+  },
+  {
+    "name": "umbrella-api",
+    "path": "umbrella-services/api",
+    "dockerfile": "umbrella-services/api/Dockerfile",
+    "image": "korenetsacr.azurecr.io/umbrella-api",
+    "version": "7.7.7"
+  },
+  {
+    "name": "umbrella-dashboard",
+    "path": "umbrella-services/dashboard",
+    "dockerfile": "umbrella-services/dashboard/Dockerfile",
+    "image": "korenetsacr.azurecr.io/umbrella-dashboard",
+    "version": "7.7.7"
+  },
+  {
+    "name": "umbrella-evidence-worker",
+    "path": "umbrella-services/evidence-worker",
+    "dockerfile": "umbrella-services/evidence-worker/Dockerfile",
+    "image": "korenetsacr.azurecr.io/umbrella-evidence-worker",
+    "version": "7.7.7"
+  },
+  {
+    "name": "umbrella-pdf-renderer",
+    "path": "umbrella-services/pdf-renderer",
+    "dockerfile": "umbrella-services/pdf-renderer/Dockerfile",
+    "image": "korenetsacr.azurecr.io/umbrella-pdf-renderer",
+    "version": "7.7.7"
+  },
+  {
+    "name": "umbrella-snapshotter",
+    "path": "umbrella-services/snapshotter",
+    "dockerfile": "umbrella-services/snapshotter/Dockerfile",
+    "image": "korenetsacr.azurecr.io/umbrella-snapshotter",
+    "version": "7.7.7"
+  },
+  {
+    "name": "v13api",
+    "path": "v13api",
+    "dockerfile": "v13api/Dockerfile",
+    "image": "korenetsacr.azurecr.io/v13api",
+    "version": "7.7.7"
+  },
+  {
+    "name": "cards-portal",
+    "path": "portals/cards-portal",
+    "dockerfile": "portals/cards-portal/Dockerfile",
+    "image": "korenetsacr.azurecr.io/korenet/cards-portal",
+    "version": "7.7.7"
+  },
+  {
+    "name": "card-pairing-portal",
+    "path": "portals/card-pairing-portal",
+    "dockerfile": "portals/card-pairing-portal/Dockerfile",
+    "image": "korenetsacr.azurecr.io/korenet/card-pairing-portal",
+    "version": "7.7.7"
+  },
+  {
+    "name": "koremessages",
+    "path": "KoreEcoSystem/repos/KoreMessages",
+    "dockerfile": "KoreEcoSystem/repos/KoreMessages/Dockerfile",
+    "image": "korenetsacr.azurecr.io/koremessages",
+    "version": "7.7.7"
+  },
+  {
+    "name": "koretradex",
+    "path": "KoreTradeX.Module",
+    "dockerfile": "KoreTradeX.Module/Dockerfile",
+    "image": "korenetsacr.azurecr.io/koretradex",
+    "version": "7.7.7"
+  },
+  {
+    "name": "payment-confirmation-fabric",
+    "path": "services/payment-confirmation-fabric",
+    "dockerfile": "services/payment-confirmation-fabric/Dockerfile",
+    "image": "korenetsacr.azurecr.io/payment-confirmation-fabric",
+    "version": "1.3.0"
+  },
+  {
+    "name": "continental-bridge",
+    "path": "services/continental-bridge",
+    "dockerfile": "services/continental-bridge/Dockerfile",
+    "image": "korenetsacr.azurecr.io/continental-bridge",
+    "version": "1.0.0"
+  },
+  {
+    "name": "arena",
+    "path": "services/arena",
+    "dockerfile": "services/arena/Dockerfile",
+    "image": "korenetsacr.azurecr.io/arena",
+    "version": "1.0.0"
+  }
+]

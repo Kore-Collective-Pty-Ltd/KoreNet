@@ -1,0 +1,74 @@
+
+Repo                                 RequiredTag Status       ExistingTags
+----                                 ----------- ------       ------------
+api                                  77.7.11     TAG_MISSING  7.7.7, 7.7.7
+apikoremesh                          77.7.11     TAG_MISSING  7.7.7, 7.7.7
+atomic-settlement                    7.7.7       REPO_MISSING N/A
+atomic-settlement                    7.7.7      REPO_MISSING N/A
+blockchainmonitor                    77.7.11     TAG_MISSING  7.7.7, 7.7.7
+bonds                                77.7.11     TAG_MISSING  7.7.7, 7.7.7
+cardtokenvault                       77.7.11     TAG_MISSING  7.7.7, 7.7.7
+celestial-quantum-orchestrator       77.7.11     TAG_MISSING  7.7.7
+certifications                       77.7.11     TAG_MISSING  7.7.7, 7.7.7
+escrow                               77.7.11     TAG_MISSING  7.7.7, 7.7.7
+frontliners                          77.7.11     TAG_MISSING  7.7.7, 7.7.7
+fx                                   77.7.11     TAG_MISSING  7.7.7, 7.7.7
+gbcc-transactionflow                 77.7.11     TAG_MISSING  7.7.7, 7.7.7
+globalpassport                       77.7.11     TAG_MISSING  7.7.7, 7.7.7
+hummingbird                          77.7.11     TAG_MISSING  7.7.7, 7.7.7
+itt-dashboard                        77.7.11     TAG_MISSING  7.7.7, 7.7.7
+kcsa                                 77.7.11     TAG_MISSING  7.7.7, 7.7.7
+keymanagement                        77.7.11     TAG_MISSING  7.7.7, 7.7.7
+kore-reconcile                       77.7.11     TAG_MISSING  7.7.7
+koreai-integration                   77.7.11     TAG_MISSING  7.7.7, 7.7.7
+korechain-api                        77.7.11     TAG_MISSING  7.7.7, 7.7.7
+korechain-listener                   77.7.11     TAG_MISSING  7.7.7, 7.7.7
+koredex                              77.7.11     TAG_MISSING  7.7.7, 7.7.7
+koredoctor                           77.7.11     TAG_MISSING  7.7.7, 7.7.7
+koreexchange                         77.7.11     TAG_MISSING  7.7.7, 7.7.7
+koremesh                             77.7.11     TAG_MISSING  7.7.7, 7.7.7
+korenet/compliance-dashboard         77.7.11     TAG_MISSING  7.7.7, 7.7.7
+korenet/controlcenter-frontend       77.7.11     TAG_MISSING  7.7.7, 7.7.7
+korenet/dex-dashboard                77.7.11     TAG_MISSING  7.7.7, 7.7.7
+korenet/emirates-islamic-bank-module 77.7.11     TAG_MISSING  7.7.7, 7.7.7
+korenet/gbcc                         77.7.11     TAG_MISSING  7.7.7, 7.7.7
+korenet/ledger-dashboard             77.7.11     TAG_MISSING  7.7.7, 7.7.7
+korenet/settlements-dashboard        77.7.11     TAG_MISSING  7.7.7, 7.7.7
+korenet/topology                     77.7.11     TAG_MISSING  7.7.7, 7.7.7
+korenet/transaction-gate             77.7.11     TAG_MISSING  7.7.7, 7.7.7
+koreoracle                           77.7.11     TAG_MISSING  7.7.7, 7.7.7
+korepulse                            77.7.11     TAG_MISSING  7.7.7, 7.7.7
+korerouter                           77.7.11     TAG_MISSING  7.7.7, 7.7.7
+koresettlement                       77.7.11     TAG_MISSING  7.7.7, 7.7.7
+koretunnel                           77.7.11     TAG_MISSING  7.7.7, 7.7.7
+korevalues                           77.7.11     TAG_MISSING  7.7.7, 7.7.7
+korevaultdao                         77.7.11     TAG_MISSING  7.7.7, 7.7.7
+ledger-monitor                       77.7.8      TAG_MISSING  7.7.7, 7.7.9, 77.…
+lick-autofix                         77.7.8      TAG_MISSING  7.7.7, 7.7.7
+lick                                 77.7.11     TAG_MISSING  7.7.7, 7.7.7
+lickcli                              77.7.11     TAG_MISSING  7.7.7, 7.7.7
+nvidiaaifoundry-integration          77.7.11     TAG_MISSING  7.7.7, 7.7.7
+onboarding-portal                    77.7.11     TAG_MISSING  7.7.7, 7.7.7
+one-korenet                          77.7.11     TAG_MISSING  7.7.7, 4.5.2, 7.…
+onofframp                            77.7.11     TAG_MISSING  7.7.7, 7.7.7
+payblockx                            77.7.11     TAG_MISSING  7.7.7, 7.7.7
+paymentreconciliation                77.7.11     TAG_MISSING  7.7.7, 7.7.7
+payments                             77.7.11     TAG_MISSING  7.7.7, 7.7.7
+prometheus                           7.7.7      TAG_MISSING  
+quantum-handshake                    77.7.11     TAG_MISSING  7.7.7, 7.7.7
+rails-provisioning                   77.7.11     TAG_MISSING  7.7.7, 7.7.7
+razorpay                             7.7.7      REPO_MISSING N/A
+revolut                              77.7.11     TAG_MISSING  7.7.7, 7.7.7
+sahara                               77.7.11     TAG_MISSING  7.7.7, 7.7.7
+satellite-feed                       77.7.11     TAG_MISSING  7.7.7, 7.7.7
+sniffsniff                           77.7.11     TAG_MISSING  7.7.7, 7.7.7
+sovereignbridge                      77.7.11     TAG_MISSING  7.7.7, 7.7.7
+stablecoin                           77.7.11     TAG_MISSING  7.7.7, 7.7.7
+stripe-webhook-injector              77.7.8      TAG_MISSING  7.7.7, 7.7.7
+tenant-identity                      77.7.11     TAG_MISSING  7.7.7, 7.7.7
+tokenization                         77.7.11     TAG_MISSING  7.7.7, 7.7.7
+ucc                                  77.7.11     TAG_MISSING  7.7.7, 7.7.7
+ull                                  77.7.11     TAG_MISSING  7.7.7, 7.7.7
+vip-portal-frontend                  77.7.11     TAG_MISSING  7.7.7, 7.7.7
+wise                                 77.7.11     TAG_MISSING  7.7.7, 7.7.7
+

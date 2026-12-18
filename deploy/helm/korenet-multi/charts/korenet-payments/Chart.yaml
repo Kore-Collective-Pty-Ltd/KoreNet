@@ -1,0 +1,6 @@
+apiVersion: v2
+name: korenet-payments
+description: KoreNet Payments Service — payment processing and ledger (Tier 1)
+type: application
+version: 7.7.7
+appVersion: "7.7.7"

@@ -1,0 +1,68 @@
+{
+  "displayName": "KoreNet Omega 10 — Collective Intelligence Observability",
+  "description": "Azure Monitor workbook / dashboard definition for the Cross-Agent Collective Intelligence service.",
+  "tiles": [
+    {
+      "title": "Collective reports produced (rate)",
+      "type": "timechart",
+      "query": "AppEvents | where Name == 'cci.collective.report' | summarize count() by bin(TimeGenerated, 5m)"
+    },
+    {
+      "title": "Overall confidence distribution",
+      "type": "histogram",
+      "query": "AppEvents | where Name == 'cci.collective.report' | extend conf = todouble(Properties['overallConfidence']) | summarize count() by bin(conf, 0.05)"
+    },
+    {
+      "title": "Non-decisive consensus (escalation proposals)",
+      "type": "timechart",
+      "query": "AppEvents | where Name == 'KoreNet.CCI.ConsensusNonDecisive' | summarize count() by bin(TimeGenerated, 15m)"
+    },
+    {
+      "title": "Error rate by code (korenet-infrastructure-errors)",
+      "type": "barchart",
+      "query": "AppExceptions | where Properties['source'] == 'omega10-collective-intelligence' | summarize count() by tostring(Properties['errorCode'])"
+    },
+    {
+      "title": "Consensus quorum vs strength (p50/p95)",
+      "type": "timechart",
+      "query": "AppEvents | where Name == 'cci.consensus' | summarize percentiles(todouble(Properties['quorum']), 50, 95), percentiles(todouble(Properties['consensusStrength']), 50, 95) by bin(TimeGenerated, 15m)"
+    },
+    {
+      "title": "Request latency (p50/p95/p99)",
+      "type": "timechart",
+      "query": "AppRequests | where AppRoleName == 'omega10-collective-intelligence' | summarize percentiles(DurationMs, 50, 95, 99) by bin(TimeGenerated, 5m)"
+    },
+    {
+      "title": "Readiness (LICK signing + upstream configured)",
+      "type": "stat",
+      "query": "AppRequests | where Url endswith '/readyz' | top 1 by TimeGenerated desc"
+    },
+    {
+      "title": "Pod restarts / rollout health",
+      "type": "stat",
+      "query": "KubePodInventory | where Namespace == 'default' and Name startswith 'omega10-collective-intelligence' | summarize max(PodRestartCount) by Name"
+    }
+  ],
+  "alerts": [
+    {
+      "name": "CCI error surge",
+      "condition": "count of korenet-infrastructure-errors from omega10-collective-intelligence > 10 in 5m",
+      "severity": 2
+    },
+    {
+      "name": "CCI upstream unreachable",
+      "condition": "errorCode == 'UPSTREAM_UNREACHABLE' occurs > 3 in 5m",
+      "severity": 2
+    },
+    {
+      "name": "CCI LICK signing disabled",
+      "condition": "readyz.lickSigning == false",
+      "severity": 1
+    },
+    {
+      "name": "Sustained low collective confidence",
+      "condition": "avg(overallConfidence) < 0.4 over 30m",
+      "severity": 3
+    }
+  ]
+}

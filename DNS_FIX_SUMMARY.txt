@@ -1,0 +1,29 @@
+KoreNet DNS Configuration Fix Required
+=====================================
+
+PROBLEM:
+--------
+api.korenet.cloud is resolving to 4.236.240.87 (incorrect, non-existent IP)
+Other subdomains have no DNS records
+
+CORRECT CONFIGURATION:
+---------------------
+LoadBalancer IP: 4.255.91.100 (Static, locked, operational)
+
+ACTION REQUIRED IN GODADDY:
+---------------------------
+1. UPDATE existing A record:
+   api.korenet.cloud: 4.236.240.87 → 4.255.91.100
+
+2. ADD wildcard record:
+   *.korenet.cloud → 4.255.91.100
+
+OR individually add all 51 subdomains to 4.255.91.100
+
+VERIFICATION:
+-------------
+LoadBalancer at 4.255.91.100: ✅ Working
+Ingress controller: ✅ Operational  
+DNS records: ❌ Pointing to wrong IP
+
+After DNS update, wait 10-30 minutes for propagation.

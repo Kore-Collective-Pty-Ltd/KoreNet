@@ -1,0 +1,117 @@
+runbookId: RB-MASTER-SOVEREIGN-ARMED-V1
+version: v1
+status: GOVERNANCE_REVIEW
+supersedesExecutionOf: RB-MASTER-SOVEREIGN-FULL-STACK-V1
+
+armedContract:
+  executeMode: gated
+  shadowMode: false
+  armed: false
+  phase23Allowed: false
+  phase23Execution: prohibited
+  irreversibleActions: gated
+  failClosed: true
+  fabricFirst: true
+  directDatabaseWrites: prohibited
+  eventBusRequired: true
+  correlationIdRequired: true
+  killSwitchHonored: true
+  pnrPreflightRequired: true
+  quorumRequired: true
+  confirmationPhraseRequired: true
+  mlIngestionRequired: true
+
+mlIngestion:
+  purpose: >-
+    Full-system ML ingestion to Microsoft Foundry to feed sovereign agent
+    training. Ingests ALL KoreNet system data — agent-interaction traces plus
+    every system-data topic — curates it, stages it to OneLake, and submits it
+    to the Foundry project for evaluation-gated agent training.
+  package: korenet_infrastructure/ml_feedback
+  entrypoint: "python -m korenet_infrastructure.ml_feedback"
+  loop: korenet_infrastructure/ml_feedback/loop.py  # FeedbackLoop.run_cycle
+  ingestor: korenet_infrastructure/ml_feedback/ingestion.py  # FeedbackIngestor.ingest_all
+  trainingTarget: foundry-project
+  fabricFirst: true            # dataset staged to OneLake/Fabric, no direct DB writes
+  eventBusRequired: true       # promotion verdict published to verdict topic
+  correlationIdRequired: true
+  killSwitchHonored: true      # ingestion stage aborts if kill-switch armed
+  consumptionNonDestructive: true  # dedicated ml-ingest subscriptions per topic
+  sources:
+    primaryAgentFeedback:
+      topic: korenet-ai-feedback
+      subscription: ml-feedback-loop
+      mode: strict
+    systemData:                # mode: system (tolerant; never dead-letters for shape)
+      subscription: ml-ingest
+      topics:
+        - korenet-payment-errors
+        - korenet-settlement-errors
+        - korenet-compliance-errors
+        - korenet-infrastructure-errors
+        - korenet-vault-errors
+        - korenet-graph-events
+        - korenet-github-events
+        - sentinel-events
+  overrides:
+    FEEDBACK_INGEST_ALL_SYSTEM_DATA: "true"   # default; set false to ingest agent traces only
+    FEEDBACK_SOURCES: ""                        # optional explicit source set (JSON or topic:sub:mode CSV)
+  stages:
+    - ingest      # FeedbackIngestor.ingest_all across all sources (peek-lock, acked)
+    - curate      # normalise + quality-gate + de-duplicate -> evaluation rows
+    - stage       # OneLakeStager.upload (Fabric-first dataset staging)
+    - evaluate    # FoundryEvaluator.submit against the Foundry project
+    - gate        # PromotionGate over evaluation metrics
+    - publish     # promotion verdict -> korenet-ai-feedback-verdicts
+  failClosed: true   # ML ingestion runs ONLY after the arming gate decision allows
+
+governance:
+  owner: KoreNet Sovereign Governance Board
+  quorumSize: 3
+  selfApprovalAllowed: false
+  authorityRecord: docs/runbooks/registration/QUORUM_REQUEST_RB-MASTER-SOVEREIGN-ARMED-V1.json
+
+armingGateSequence:
+  - id: policy-parse
+    requirement: armed contract toggles match runbook
+  - id: pnr-preflight
+    requirement: "state == Armed AND killSwitchArmed == false AND reachable"
+    failClosedOnUnset: true
+  - id: quorum
+    requirement: "verified distinct sovereign signatures >= quorumSize"
+  - id: kill-switch
+    requirement: "local kill-switch not armed"
+  - id: confirmation-phrase
+    requirement: "CONFIRM RUNBOOK EXECUTION: RB-MASTER-SOVEREIGN-ARMED-V1"
+  - id: executor-dispatch
+    requirement: "runbooks.execute only; gate decision allowed == true"
+
+wiring:
+  gateModule: core/governance/armed_gate.py
+  gateClass: ArmedExecutionGate
+  preflightFn: pnr_preflight
+  dryRunHarness: tests/run_rb_master_sovereign_armed_preflight.py
+  shadowRehearsalHarness: tests/run_rb_master_sovereign_armed_shadow.py
+  shadowEvidenceArtifact: SHADOW_RUN_EVIDENCE_RB-MASTER-SOVEREIGN-ARMED-V1
+  executorTool: runbooks.execute
+  mlIngestionEntrypoint: "python -m korenet_infrastructure.ml_feedback"
+  mlIngestionLoop: korenet_infrastructure/ml_feedback/loop.py
+
+rejection:
+  event: RUNBOOK_EXECUTION_REJECTED
+  topic: korenet-infrastructure-errors
+  includes:
+    - correlationId
+    - failedGate
+    - reason
+    - severity
+
+currentStatus:
+  armed: false
+  quorumObtained: false
+  signaturesPresent: 0
+  signaturesRequired: 3
+  pnrState: unknown
+  gateDecision: REFUSED
+  mlIngestionConfigured: true
+  mlIngestionRunsAfter: executor-dispatch  # only on an allowed gate decision

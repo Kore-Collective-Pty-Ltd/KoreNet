@@ -1,0 +1,112 @@
+{
+  "generatedAtUtc": "2026-09-14T01:15:46.502768+00:00",
+  "scope": "Current pods in four configured clusters; not all historical manifests or dormant workloads",
+  "clusterContexts": [
+    "akskoreneet",
+    "akskoreneet-australiaeast",
+    "akskoreneet-canadacentral",
+    "akskoreneet-eastus2"
+  ],
+  "sourceInventorySha256": "4a628aafb24f5332317c7bb9c7843b356088a80d4a4247e3834f9943e8628c6e",
+  "parallelBuilds": 5,
+  "builds": [
+    {
+      "service": "api",
+      "missingProductionImage": "korenetsacr.azurecr.io/umbrella/api:prod",
+      "source": "umbrella-services\\api\\Dockerfile",
+      "sourceSha256": "5c02e90d6faafaf783e07e22b1294219130c1dd4d095f000305b78622fcfd4fa",
+      "localTag": "korenet-review/umbrella-api:20260914-5c02e90d6faa",
+      "buildExitCode": 0,
+      "buildLog": ".tmp\\missing-image-builds-20260914\\api\\build.log",
+      "productionReady": false,
+      "certified": false,
+      "registryPushed": false,
+      "blocker": "Recipe generates a placeholder implementation; review-only artifact, not safe to promote as a functional service",
+      "imageId": "sha256:056a11be5b411673e83833f64eb4024bc2ed22edf4432be6b54f47282fdf222a",
+      "entrypoint": [
+        "dotnet",
+        "UmbrellaApi.dll"
+      ],
+      "verified": true
+    },
+    {
+      "service": "dashboard",
+      "missingProductionImage": "korenetsacr.azurecr.io/umbrella/dashboard:prod",
+      "source": "umbrella-services\\dashboard\\Dockerfile",
+      "sourceSha256": "a8d59fb559f9b6fa181fe93a5dfc04d26bba34ecdfb4c030b6186aabf826419a",
+      "localTag": "korenet-review/umbrella-dashboard:20260914-a8d59fb559f9",
+      "buildExitCode": 0,
+      "buildLog": ".tmp\\missing-image-builds-20260914\\dashboard\\build.log",
+      "productionReady": false,
+      "certified": false,
+      "registryPushed": false,
+      "blocker": "Recipe generates a placeholder implementation; review-only artifact, not safe to promote as a functional service",
+      "imageId": "sha256:c1b6d5e9135d83a843d71e31dd7f33ce045f9ea6c160fe00b331ee8cd7395b9e",
+      "entrypoint": [
+        "dotnet",
+        "UmbrellaDashboard.dll"
+      ],
+      "verified": true
+    },
+    {
+      "service": "evidence-worker",
+      "missingProductionImage": "korenetsacr.azurecr.io/umbrella/evidence-worker:prod",
+      "source": "umbrella-services\\evidence-worker\\Dockerfile",
+      "sourceSha256": "03d417953e12f3072efd85de0e8a5fe129e810b8efa598fa2ffbb11dcbe3725d",
+      "localTag": "korenet-review/umbrella-evidence-worker:20260914-03d417953e12",
+      "buildExitCode": 0,
+      "buildLog": ".tmp\\missing-image-builds-20260914\\evidence-worker\\build.log",
+      "productionReady": false,
+      "certified": false,
+      "registryPushed": false,
+      "blocker": "Recipe generates a placeholder implementation; review-only artifact, not safe to promote as a functional service",
+      "imageId": "sha256:b7d78b1f93d53e73b6a62fded93625a7e577a79565a9226003e3b174f9e476cb",
+      "entrypoint": [
+        "dotnet",
+        "UmbrellaEvidenceWorker.dll"
+      ],
+      "verified": true
+    },
+    {
+      "service": "pdf-renderer",
+      "missingProductionImage": "korenetsacr.azurecr.io/umbrella/pdf-renderer:prod",
+      "source": "umbrella-services\\pdf-renderer\\Dockerfile",
+      "sourceSha256": "948f516ae1ab6c4a8d845926e6c80ee9c1362022a78e36aa43d4dff7b925a33f",
+      "localTag": "korenet-review/umbrella-pdf-renderer:20260914-948f516ae1ab",
+      "buildExitCode": 0,
+      "buildLog": ".tmp\\missing-image-builds-20260914\\pdf-renderer\\build.log",
+      "productionReady": false,
+      "certified": false,
+      "registryPushed": false,
+      "blocker": "Recipe generates a placeholder implementation; review-only artifact, not safe to promote as a functional service",
+      "imageId": "sha256:6f33b78b6dafe74aff9f834f609453657d8b2609aaf282f81fec80c9313325c2",
+      "entrypoint": [
+        "dotnet",
+        "UmbrellaPdfRenderer.dll"
+      ],
+      "verified": true
+    },
+    {
+      "service": "snapshotter",
+      "missingProductionImage": "korenetsacr.azurecr.io/umbrella/snapshotter:prod",
+      "source": "umbrella-services\\snapshotter\\Dockerfile",
+      "sourceSha256": "6bc8d11ba6e2747dd58483fd155be1d32ed1d80c0355d890ab21b78a9837b63e",
+      "localTag": "korenet-review/umbrella-snapshotter:20260914-6bc8d11ba6e2",
+      "buildExitCode": 0,
+      "buildLog": ".tmp\\missing-image-builds-20260914\\snapshotter\\build.log",
+      "productionReady": false,
+      "certified": false,
+      "registryPushed": false,
+      "blocker": "Recipe generates a placeholder implementation; review-only artifact, not safe to promote as a functional service",
+      "imageId": "sha256:fb0e54511ae0b34d19d37963d4583d714d8305806ae5e904c22cfa4e40bb9c0e",
+      "entrypoint": [
+        "dotnet",
+        "UmbrellaSnapshotter.dll"
+      ],
+      "verified": true
+    }
+  ],
+  "deploymentPerformed": false,
+  "productionPullsResolved": false,
+  "reason": "Missing :prod tags were not populated because that would activate unimplemented services"
+}

@@ -1,0 +1,105 @@
+{
+  "$schema": "https://raw.githubusercontent.com/cloudevents/spec/v1.0.2/cloudevents/formats/cloudevents.json",
+  "description": "KoreNet Omega 40 — Corridor Performance Intelligence Event Grid schemas (CloudEvents 1.0). SHADOW-MODE: notification/insight events only; never reroutes, reprices, throttles or moves money. All actions remain PROPOSE-ONLY: each insight names the gated runbook a human operations officer may confirm via the runbook executor (which additionally enforces the PNR preflight gate). Delivered to Event Grid topic korenet-omega40-corridor; also mirrored to the Service Bus event topic (default sentinel-events).",
+  "specVersion": "1.0",
+  "cloudEventEnvelope": {
+    "specversion": "1.0",
+    "type": "KoreNet.Corridor.<Event>",
+    "source": "/korenet/omega40/corridor-intelligence",
+    "id": "uuid",
+    "subject": "corridor/<routeKey>#<corridorId> | report/<correlationId>",
+    "time": "ISO8601",
+    "datacontenttype": "application/json",
+    "data": {}
+  },
+  "events": [
+    {
+      "type": "KoreNet.Corridor.ReportProduced",
+      "description": "A LICK-signed corridor performance report was produced (mirrors the corridor.report EventBus event).",
+      "subject": "report/<correlationId>",
+      "dataschema": {
+        "type": "object",
+        "required": ["correlationId", "corridorCount", "timestamp"],
+        "properties": {
+          "correlationId": { "type": "string", "format": "uuid" },
+          "corridorCount": { "type": "integer" },
+          "allHealthy": { "type": "boolean" },
+          "degradedCount": { "type": "integer" },
+          "failingCount": { "type": "integer" },
+          "breachCount": { "type": "integer" },
+          "proposalCount": { "type": "integer" },
+          "source": { "type": "string", "enum": ["request", "upstream"] },
+          "timestamp": { "type": "string", "format": "date-time" }
+        }
+      }
+    },
+    {
+      "type": "KoreNet.Corridor.CorridorFailing",
+      "description": "A corridor's success rate fell below the reliability floor (FAILING); rerouting to a higher-reliability corridor is proposed.",
+      "subject": "corridor/<routeKey>#<corridorId>",
+      "dataschema": {
+        "type": "object",
+        "required": ["correlationId", "corridorId", "routeKey", "successRate"],
+        "properties": {
+          "correlationId": { "type": "string", "format": "uuid" },
+          "corridorId": { "type": "string" },
+          "routeKey": { "type": "string" },
+          "successRate": { "type": "string" },
+          "minSuccessRate": { "type": "string" },
+          "proposedRunbookId": { "type": "string", "const": "RB-COR-REROUTE-CORRIDOR-001" }
+        }
+      }
+    },
+    {
+      "type": "KoreNet.Corridor.LatencyBreach",
+      "description": "A corridor's p95 latency exceeded its target (SLA breach); raising a latency SLA alert with the operator is proposed.",
+      "subject": "corridor/<routeKey>#<corridorId>",
+      "dataschema": {
+        "type": "object",
+        "required": ["correlationId", "corridorId", "routeKey", "p95Ms"],
+        "properties": {
+          "correlationId": { "type": "string", "format": "uuid" },
+          "corridorId": { "type": "string" },
+          "routeKey": { "type": "string" },
+          "p95Ms": { "type": "integer" },
+          "targetP95Ms": { "type": "integer" },
+          "proposedRunbookId": { "type": "string", "const": "RB-COR-RAISE-SLA-ALERT-001" }
+        }
+      }
+    },
+    {
+      "type": "KoreNet.Corridor.CostSpreadElevated",
+      "description": "A corridor's cost ratio or FX spread exceeded its ceiling (uncompetitive economics); fee/spread renegotiation is proposed. No fee is changed by this service.",
+      "subject": "corridor/<routeKey>#<corridorId>",
+      "dataschema": {
+        "type": "object",
+        "required": ["correlationId", "corridorId", "routeKey"],
+        "properties": {
+          "correlationId": { "type": "string", "format": "uuid" },
+          "corridorId": { "type": "string" },
+          "routeKey": { "type": "string" },
+          "costRatio": { "type": "string" },
+          "fxSpreadBps": { "type": "string" },
+          "proposedRunbookId": { "type": "string", "const": "RB-COR-RENEGOTIATE-FEE-001" }
+        }
+      }
+    },
+    {
+      "type": "KoreNet.Corridor.ReliabilityDegraded",
+      "description": "A DEGRADED corridor shows elevated tail latency (p99/p50 over the ceiling — unstable); throttling volume pending a stability review is proposed.",
+      "subject": "corridor/<routeKey>#<corridorId>",
+      "dataschema": {
+        "type": "object",
+        "required": ["correlationId", "corridorId", "routeKey", "tailRatio"],
+        "properties": {
+          "correlationId": { "type": "string", "format": "uuid" },
+          "corridorId": { "type": "string" },
+          "routeKey": { "type": "string" },
+          "tailRatio": { "type": "string" },
+          "maxTailRatio": { "type": "string" },
+          "proposedRunbookId": { "type": "string", "const": "RB-COR-THROTTLE-CORRIDOR-001" }
+        }
+      }
+    }
+  ]
+}

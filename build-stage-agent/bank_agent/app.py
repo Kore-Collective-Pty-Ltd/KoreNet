@@ -1,0 +1,302 @@
+"""KoreNet bank-agent-node — generic per-bank observation node.
+
+One image, deployed once per bank (env selects the bank). Two input paths:
+
+1. Push: POST /api/v1/bank/event — universal-settlement (or the corridor
+   upstream) pushes an instruction/status event for this bank's node.
+2. Pull: if EDGE_INSTRUCTION_BUS_URL holds a Service Bus connection string,
+   a background loop consumes the bank's subscription on the rail-events topic.
+
+Either way, the accepted observation is canonicalised and forwarded to the
+inward-confirmation-ingestor as a BANK_API statement (HMAC-signed), so the
+confirmation layer sees the same observation the bank reported.
+
+Doctrine: a conduit, never a simulator. No bank response is ever fabricated;
+an ingestor rejection is surfaced, not swallowed.
+"""
+
+from __future__ import annotations
+
+import asyncio
+import json
+import logging
+import os
+import sys
+import uuid
+from datetime import datetime, timezone
+from typing import Any, Dict, Optional
+
+import uvicorn
+from fastapi import FastAPI, Header, Request
+from fastapi.responses import JSONResponse
+
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+
+from bank_agent import __version__  # noqa: E402
+from bank_agent.config import NodeConfig, load_config  # noqa: E402
+from bank_agent.forward import post_statement  # noqa: E402
+
+logging.basicConfig(level=logging.INFO)
+logger = logging.getLogger("bank-agent")
+
+SERVICE = "bank-agent-node"
+_config: Optional[NodeConfig] = None
+
+
+def _cfg() -> NodeConfig:
+    global _config
+    if _config is None:
+        _config = load_config()
+    return _config
+
+
+class _State:
+    def __init__(self) -> None:
+        self.started_at = datetime.now(timezone.utc).isoformat()
+        self.events_received = 0
+        self.events_forwarded = 0
+        self.events_rejected = 0
+        self.last_event_at: Optional[str] = None
+        self.last_error: Optional[str] = None
+        self.sb_connected = False
+
+
+_state = _State()
+app = FastAPI(title="KoreNet Bank Agent Node", version=__version__)
+
+
+@app.get("/health")
+@app.get("/health/live")
+def health() -> Dict[str, Any]:
+    cfg = _cfg()
+    return {
+        "status": "ok",
+        "service": SERVICE,
+        "version": __version__,
+        "bank": cfg.bank_key,
+        "bankSlug": cfg.bank_slug,
+        "bic": cfg.bank_bic,
+        "nodeId": cfg.node_id,
+        "startedAt": _state.started_at,
+    }
+
+
+@app.get("/readyz")
+@app.get("/health/ready")
+def readyz() -> JSONResponse:
+    """Local wiring only — never does outbound I/O on a probe path."""
+    cfg = _cfg()
+    gaps = cfg.unmet_requirements()
+    return JSONResponse(
+        status_code=200,
+        content={
+            "status": "ready" if not gaps else "degraded",
+            "degraded": bool(gaps),
+            "unmetRequirements": gaps,
+            "serviceBusConnected": _state.sb_connected,
+        },
+    )
+
+
+@app.get("/api/v1/bank/status")
+def status() -> Dict[str, Any]:
+    cfg = _cfg()
+    return {
+        "service": SERVICE,
+        "version": __version__,
+        "bank": {
+            "key": cfg.bank_key,
+            "slug": cfg.bank_slug,
+            "bic": cfg.bank_bic,
+            "name": cfg.bank_name,
+        },
+        "forwarding": {
+            "ingestorUrl": cfg.ingestor_url,
+            "webhookSecretConfigured": cfg.webhook_secret_present,
+        },
+        "instructions": {
+            "serviceBusConfigured": cfg.sb_connection_present,
+            "topic": cfg.sb_topic,
+            "subscription": cfg.sb_subscription,
+            "universalSettlementUrl": cfg.universal_settlement_url,
+        },
+        "counters": {
+            "eventsReceived": _state.events_received,
+            "eventsForwarded": _state.events_forwarded,
+            "eventsRejected": _state.events_rejected,
+            "lastEventAt": _state.last_event_at,
+            "lastError": _state.last_error,
+        },
+    }
+
+
+@app.post("/api/v1/bank/event")
+async def receive_event(
+    request: Request,
+    x_correlation_id: Optional[str] = Header(default=None),
+) -> JSONResponse:
+    """Receive a pushed bank instruction/observation; forward to the ingestor."""
+    cfg = _cfg()
+    cid = x_correlation_id or str(uuid.uuid4())
+    raw = await request.body()
+    try:
+        event = json.loads(raw)
+    except json.JSONDecodeError:
+        return JSONResponse(
+            status_code=422,
+            content={"error": "body must be JSON", "correlationId": cid},
+        )
+    _state.events_received += 1
+    _state.last_event_at = datetime.now(timezone.utc).isoformat()
+    try:
+        result = post_statement(
+            cfg.ingestor_url, event, cfg.bank_key, cfg.node_id
+        )
+    except Exception as exc:
+        _state.events_rejected += 1
+        _state.last_error = f"{type(exc).__name__}: {exc}"
+        logger.error("forward failed cid=%s err=%s", cid, exc)
+        return JSONResponse(
+            status_code=502,
+            content={
+                "error": "INGESTOR_FORWARD_FAILED",
+                "message": str(exc),
+                "correlationId": cid,
+            },
+        )
+    ok = result["httpStatus"] in (200, 201)
+    if ok:
+        _state.events_forwarded += 1
+    else:
+        _state.events_rejected += 1
+        _state.last_error = f"ingestor {result['httpStatus']}: {result['ingestorResponse'][:120]}"
+    return JSONResponse(
+        status_code=200 if ok else 502,
+        content={"correlationId": cid, "forwarded": ok, **result},
+    )
+
+
+@app.post("/api/v1/{bank_slug}/agent/ledger-event")
+@app.post("/api/v1/bank/ledger-event")
+async def ingest_ledger_event(
+    request: Request,
+    bank_slug: str = "",
+    x_correlation_id: Optional[str] = Header(default=None),
+) -> JSONResponse:
+    """Ingest a bank-observed ledger entry forwarded by bank-ledger-ingestion.
+
+    Observation intake only: the entry is forwarded to the ingestor as a
+    BANK_API statement under this node's bank identity. No funds move, no
+    ledger is written, and a slug that is not this bank's is refused.
+    """
+    cfg = _cfg()
+    cid = x_correlation_id or str(uuid.uuid4())
+    if bank_slug and bank_slug != cfg.bank_slug:
+        _state.events_rejected += 1
+        return JSONResponse(
+            status_code=409,
+            content={
+                "accepted": False,
+                "correlationId": cid,
+                "reason": f"slug '{bank_slug}' does not match this node ({cfg.bank_slug})",
+            },
+        )
+    raw = await request.body()
+    try:
+        entry = json.loads(raw)
+    except json.JSONDecodeError:
+        _state.events_rejected += 1
+        return JSONResponse(
+            status_code=422,
+            content={"accepted": False, "correlationId": cid, "reason": "body must be JSON"},
+        )
+    _state.events_received += 1
+    _state.last_event_at = datetime.now(timezone.utc).isoformat()
+    event = {
+        "messageType": "LEDGER_ENTRY_OBSERVED",
+        "bank": cfg.bank_key,
+        "bankBic": cfg.bank_bic,
+        "nodeId": cfg.node_id,
+        "correlationId": cid,
+        "entry": entry,
+        "observedAt": _state.last_event_at,
+    }
+    try:
+        result = post_statement(cfg.ingestor_url, event, cfg.bank_key, cfg.node_id)
+    except Exception as exc:
+        _state.events_rejected += 1
+        _state.last_error = f"{type(exc).__name__}: {exc}"
+        return JSONResponse(
+            status_code=502,
+            content={"accepted": False, "correlationId": cid, "reason": str(exc)},
+        )
+    ok = result["httpStatus"] in (200, 201)
+    if ok:
+        _state.events_forwarded += 1
+    else:
+        _state.events_rejected += 1
+        _state.last_error = f"ingestor {result['httpStatus']}: {result['ingestorResponse'][:120]}"
+    return JSONResponse(
+        status_code=200 if ok else 502,
+        content={"accepted": ok, "correlationId": cid, **result},
+    )
+
+
+# ---------------------------------------------------------------------------
+# Service Bus consumer — instructions arrive on the bank's subscription.
+# ---------------------------------------------------------------------------
+
+async def _sb_loop(cfg: NodeConfig) -> None:
+    try:
+        from azure.servicebus.aio import ServiceBusClient  # type: ignore
+    except ImportError:
+        logger.warning("azure-servicebus not installed; SB pull disabled")
+        return
+    conn = os.environ.get("EDGE_INSTRUCTION_BUS_URL", "")
+    if not conn:
+        return
+    client = ServiceBusClient.from_connection_string(conn)
+    try:
+        async with client:
+            receiver = client.get_subscription_receiver(
+                cfg.sb_topic, cfg.sb_subscription
+            )
+            async with receiver:
+                _state.sb_connected = True
+                async for msg in receiver:
+                    try:
+                        event = json.loads(bytes(b"".join(msg.body)).decode())
+                        post_statement(
+                            cfg.ingestor_url, event, cfg.bank_key, cfg.node_id
+                        )
+                        _state.events_received += 1
+                        _state.events_forwarded += 1
+                        _state.last_event_at = datetime.now(
+                            timezone.utc
+                        ).isoformat()
+                        await receiver.complete_message(msg)
+                    except Exception as exc:
+                        _state.events_rejected += 1
+                        _state.last_error = f"{type(exc).__name__}: {exc}"
+                        await receiver.abandon_message(msg)
+    except Exception as exc:
+        _state.sb_connected = False
+        _state.last_error = f"ServiceBus: {exc}"
+        logger.error("sb loop terminated: %s", exc)
+
+
+@app.on_event("startup")
+async def _startup() -> None:
+    cfg = _cfg()
+    logger.info(
+        "bank-agent-node starting bank=%s sb=%s ingestor=%s",
+        cfg.bank_key,
+        cfg.sb_connection_present,
+        cfg.ingestor_url,
+    )
+    if cfg.sb_connection_present:
+        asyncio.create_task(_sb_loop(cfg))
+
+
+if __name__ == "__main__":
+    uvicorn.run(app, host="0.0.0.0", port=8080)

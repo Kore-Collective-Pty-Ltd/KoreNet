@@ -1,0 +1,79 @@
+{
+  "canonical_sha256": "5ca6f78a31754c41efc3533096bf6890679667a3837cf871b398505d09b1862f",
+  "evidence": {
+    "allGreen": true,
+    "armedForCutover": true,
+    "blockingFindings": [],
+    "correlationId": "SOV-FULL-317260F04E44",
+    "evidencePath": "",
+    "lifeLadder": {
+      "E": "GREEN",
+      "F": "GREEN",
+      "I": "GREEN",
+      "L": "GREEN"
+    },
+    "rungs": [
+      {
+        "findings": [],
+        "healthy": true,
+        "metrics": {
+          "account_attestation_present": true,
+          "halted_reason": null,
+          "kip_session_id": "KIP-STD-20260617-CBEA485A",
+          "kip_success": true,
+          "ledger_drift_detected": false
+        },
+        "name": "Liquidity",
+        "rung": "L",
+        "status": "GREEN"
+      },
+      {
+        "findings": [],
+        "healthy": true,
+        "metrics": {
+          "bond_secret_present": true,
+          "fleet_workload_identity_sa_count": 4,
+          "fleet_workload_identity_sa_required": 4,
+          "zero_trust_korenet-api": "true",
+          "zero_trust_korenet-korenet-api": "true"
+        },
+        "name": "Identity",
+        "rung": "I",
+        "status": "GREEN"
+      },
+      {
+        "findings": [],
+        "healthy": true,
+        "metrics": {
+          "fleet_agents_active": 43,
+          "fleet_agents_total": 43,
+          "governance_detail": "{\"correlationId\":\"SOV-FULL-317260F04E44\",\"causationId\":\"SOV-FULL-317260F04E44\",\"dryRun\":true,\"success\":true,\"failClosed\":false,\"auditTopic\":\"quest-decision-log\",\"auditSubscription\":\"audit-consumer\",\"serviceBusNamespace\":\"korenet-bond-servicebus\",\"health\":{\"correlationId\":\"SOV-FULL-317260F04E44\",\"overallStatus\":\"HEALTHY\",\"failClosed\":false,\"probes\":[{\"name\":\"teams-bot\",\"healthy\":true,\"detail\":\"GET http://msteams-notification.default.svc.cluster.local:8080/health ? 200\"},{\"name\":\"korenet-api\",\"hea",
+          "governance_fail_closed": false,
+          "governance_http_code": 200,
+          "governance_overall_status": "HEALTHY",
+          "governance_success": true,
+          "korechain_anchor_present": true,
+          "last_runbook_id": "EPR-RB-20260607211128-BCB3D24B",
+          "recent_settled_count": 232
+        },
+        "name": "Finality",
+        "rung": "F",
+        "status": "GREEN"
+      },
+      {
+        "findings": [],
+        "healthy": true,
+        "metrics": {
+          "copilot_manifest_dirs": 43,
+          "genesis_block_07_hash_configured": false,
+          "lick_hmac_key": "present"
+        },
+        "name": "Evidence",
+        "rung": "E",
+        "status": "GREEN"
+      }
+    ],
+    "timestampUtc": "2026-06-17T21:56:53Z"
+  },
+  "lick_signature_hex": "a170bf9ef9297ebd20121f4b6f31dd8aac48a519be52b3489de7d46d6b715851"
+}

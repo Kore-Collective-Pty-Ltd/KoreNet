@@ -1,0 +1,25 @@
+{
+  "namespace": "korenet-copilot",
+  "deployment": "mcp-runbook-executor",
+  "container": "mcp-runbook-executor",
+  "image": "korenetsacr.azurecr.io/mcp/runbook-executor@sha256:38cd1e3ae16000b2cc2390e2992733c5879736b6dd31f59559cfa29b0b410c35",
+  "dryRun": false,
+  "executionIntentObject": {
+    "runbookId": "RB-MCP-RUNBOOK-EXECUTOR-ROLLOUT-2026-06-03",
+    "requestedAction": "ROLLOUT_RUNBOOK_EXECUTOR",
+    "verificationOnly": false,
+    "purpose": "Install owner-approved FNB sync prerequisite handler; no prerequisite SQL execution in this rollout",
+    "observedPreviousImage": "korenetsacr.azurecr.io/mcp/runbook-executor@sha256:1606deaefd2161a551e1debfa32f708591d6bae884d011f671379a8ad2bec5f3",
+    "changesEvidenceStorage": false,
+    "changesEnvironment": false,
+    "changesPermissions": false,
+    "executesFnbPrerequisites": false,
+    "enablesPaymentRails": false,
+    "financialExecution": false,
+    "modifiedApplicationPaths": [
+      "/app/dist/index.js",
+      "/app/dist/fnbSyncPrerequisites.js",
+      "/app/config/runbooks/RB-FNB-SYNC-PREREQUISITES-001.yaml"
+    ]
+  }
+}

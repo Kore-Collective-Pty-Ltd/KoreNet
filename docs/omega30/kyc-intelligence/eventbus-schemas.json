@@ -1,0 +1,88 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "KoreNet Omega 30 — KYC / CDD Lifecycle Intelligence EventBus schemas",
+  "description": "Service Bus event envelopes emitted by omega30-kyc-intelligence. Domain events publish to the 'sentinel-events' topic; errors route to 'korenet-compliance-errors'.",
+  "topics": {
+    "sentinel-events": {
+      "description": "Domain events. Subscription: korenet-kyc-consumer.",
+      "eventTypes": [
+        "kyc.service.started",
+        "kyc.report",
+        "kyc.bus.connected",
+        "kyc.bus.unavailable",
+        "kyc.bus.publish_failed",
+        "kyc.pg.ready",
+        "kyc.pg.unavailable",
+        "kyc.pg.persist_failed"
+      ]
+    },
+    "korenet-compliance-errors": {
+      "description": "Routed errors (fail-closed; no silent failures).",
+      "eventTypes": ["ANALYZE_FAILED", "UPSTREAM_TRANSPORT_ERROR", "UPSTREAM_BAD_STATUS", "UPSTREAM_BAD_PAYLOAD", "UPSTREAM_SCHEMA_MISMATCH", "UPSTREAM_NOT_CONFIGURED"]
+    }
+  },
+  "definitions": {
+    "eventEnvelope": {
+      "type": "object",
+      "required": ["eventType", "correlationId", "severity", "source", "timestamp", "data"],
+      "properties": {
+        "eventType": { "type": "string" },
+        "correlationId": { "type": "string", "format": "uuid" },
+        "severity": { "type": "string", "enum": ["LOW", "MEDIUM", "HIGH", "CRITICAL"] },
+        "source": { "type": "string", "const": "omega30-kyc-intelligence" },
+        "timestamp": { "type": "string", "format": "date-time" },
+        "data": { "type": "object" }
+      }
+    },
+    "kycReportData": {
+      "type": "object",
+      "required": ["caseCount", "worstSeverity"],
+      "properties": {
+        "caseCount": { "type": "integer" },
+        "worstSeverity": { "type": "string", "enum": ["OK", "WARNING", "CRITICAL"] },
+        "eddRequiredCount": { "type": "integer" },
+        "reviewOverdueCount": { "type": "integer" },
+        "docExpiredCount": { "type": "integer" }
+      }
+    },
+    "errorEnvelope": {
+      "type": "object",
+      "required": ["correlationId", "severity", "topic", "source", "component", "timestamp", "error", "context"],
+      "properties": {
+        "correlationId": { "type": "string", "format": "uuid" },
+        "causationId": { "type": ["string", "null"] },
+        "severity": { "type": "string", "enum": ["LOW", "MEDIUM", "HIGH", "CRITICAL"] },
+        "topic": { "type": "string", "const": "korenet-compliance-errors" },
+        "source": { "type": "string", "const": "omega30-kyc-intelligence" },
+        "component": { "type": "string" },
+        "timestamp": { "type": "string", "format": "date-time" },
+        "error": {
+          "type": "object",
+          "required": ["code", "message", "category"],
+          "properties": {
+            "code": { "type": "string" },
+            "message": { "type": "string" },
+            "category": { "type": "string", "const": "compliance" }
+          }
+        },
+        "context": { "type": "object" }
+      }
+    }
+  },
+  "examples": {
+    "kyc.report": {
+      "eventType": "kyc.report",
+      "correlationId": "6f8e0b2a-3c4d-4e5f-8a9b-0c1d2e3f4a5b",
+      "severity": "CRITICAL",
+      "source": "omega30-kyc-intelligence",
+      "timestamp": "2026-01-01T00:00:00Z",
+      "data": {
+        "caseCount": 240,
+        "worstSeverity": "CRITICAL",
+        "eddRequiredCount": 3,
+        "reviewOverdueCount": 11,
+        "docExpiredCount": 5
+      }
+    }
+  }
+}

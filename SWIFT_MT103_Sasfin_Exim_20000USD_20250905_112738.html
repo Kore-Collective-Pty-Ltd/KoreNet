@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <title>SWIFT MT103 Payment Instruction - Sasfin to Exim Bank</title>
+    <style>
+        body { font-family: 'Courier New', monospace; font-size: 12pt; margin: 1in; }
+        .header { text-align: center; font-weight: bold; margin-bottom: 20px; }
+        .mt103-block { border: 1px solid #000; padding: 10px; margin: 10px 0; }
+        .field-label { font-weight: bold; }
+        .field-value { margin-left: 20px; }
+        .signature-block { margin-top: 30px; border-top: 1px solid #000; padding-top: 20px; }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>SWIFT MT103 PAYMENT INSTRUCTION</h1>
+        <h2>T+0 SETTLEMENT</h2>
+        <p>Sasfin Bank to Exim Bank Uganda - USD 20,000.00</p>
+    </div>
+
+    <div class="mt103-block">
+        <div class="field-label">Transaction Reference Number (TRN):</div>
+        <div class="field-value">SASFIN-EXIM-20250905112738-20000USD</div>
+    </div>
+
+    <div class="mt103-block">
+        <div class="field-label">UETR (Unique End-to-End Transaction Reference):</div>
+        <div class="field-value">b4eab820-7595-4068-95bb-912de1d3fd39</div>
+    </div>
+
+    <div class="mt103-block">
+        <div class="field-label">Amount and Currency:</div>
+        <div class="field-value">USD 20,000.00</div>
+    </div>
+
+    <div class="mt103-block">
+        <div class="field-label">Ordering Customer:</div>
+        <div class="field-value">
+            Sasfin Bank Limited<br>
+            SWIFT: SASFZAJJ<br>
+            Johannesburg, South Africa
+        </div>
+    </div>
+
+    <div class="mt103-block">
+        <div class="field-label">Correspondent Bank:</div>
+        <div class="field-value">
+            Citibank, New York<br>
+            SWIFT: CITIUS33<br>
+            Account: 36948573<br>
+            New York, USA
+        </div>
+    </div>
+
+    <div class="mt103-block">
+        <div class="field-label">Beneficiary Bank:</div>
+        <div class="field-value">
+            Exim Bank U Ltd<br>
+            SWIFT: EXTNUGKA<br>
+            Kampala Uganda
+        </div>
+    </div>
+
+    <div class="mt103-block">
+        <div class="field-label">Beneficiary:</div>
+        <div class="field-value">
+            Name: SEKIKUBO BADRU<br>
+            Account: 0011014606
+        </div>
+    </div>
+
+    <div class="mt103-block">
+        <div class="field-label">Settlement Details:</div>
+        <div class="field-value">
+            <strong>Settlement Type:</strong> T+0 (Same Day)<br>
+            <strong>Priority:</strong> HIGH<br>
+            <strong>Charges:</strong> OUR (Ordering customer pays all charges)<br>
+            <strong>Purpose:</strong> Commercial Payment
+        </div>
+    </div>
+
+    <div class="signature-block">
+        <div class="field-label">SWIFT MT103 Message:</div>
+        <div class="field-value">
+            <pre>:20:SASFIN-EXIM-20250905112738-20000USD
+:23B:CRED
+:32A:250905USD20000.00
+:50K:/SASFZAJJ
+SASFIN BANK LIMITED
+CORPORATE BANKING DIVISION
+JOHANNESBURG, SOUTH AFRICA
+:52A:CITIUS33
+:53B:/36948573
+Citibank, New York
+NEW YORK, USA
+:57A:EXTNUGKA
+:59:/0011014606
+SEKIKUBO BADRU
+Exim Bank U Ltd
+Kampala Uganda
+:70:T+0 SETTLEMENT PAYMENT
+BENEFICIARY: SEKIKUBO BADRU
+ACCOUNT: 0011014606
+:71A:OUR
+:72:/UETR/b4eab820-7595-4068-95bb-912de1d3fd39
+/SETTLEMENT/T+0
+/CORRESPONDENT/CITIUS33</pre>
+        </div>
+    </div>
+
+    <div class="signature-block">
+        <div class="field-label">Authorization Required:</div>
+        <div class="field-value">
+            This payment instruction requires authorized signatures<br>
+            Multi-signature validation required for execution<br>
+            Generated: 2025-09-05 11:27:38 UTC
+        </div>
+    </div>
+</body>
+</html>

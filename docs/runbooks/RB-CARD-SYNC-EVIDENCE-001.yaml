@@ -1,0 +1,133 @@
+runbookId: RB-CARD-SYNC-EVIDENCE-001
+version: v1
+status: GOVERNANCE_REVIEW
+title: Card synchronization evidence generation — real cross-network/vault mirror sync + LICK-signed evidence bundle (card_issuance)
+
+# PURPOSE
+# The card readiness verifier correctly reports "Synchronization Complete -> Not Verified /
+# No synchronization evidence available." This finding is ACCURATE against every authoritative
+# store (verified read-only on 2026-07-26):
+#   - card_issuance.virtual_card_mirrors        = 0 rows   (no cross-network mirror records)
+#   - card_issuance.issued_cards.mirror_group_id = NULL     (card not in any mirror group)
+#   - railsync.evidence_bundle                  = 0 rows
+#   - reconcile.reconcile_evidence              = 0 rows
+#   - verification_audit.verification_audit_entries = 0 rows
+#   - verification_reports.verification_reports = 0 rows
+# The only sync-labelled data is 12 point-in-time card_issuance_audit_events from 2026-01-07/08
+# (GLOBAL_SYNC_MERGE_RELEASE, FULL_GLOBAL_RELEASE_SYNC, VAULT_BOUND_SYNCED_INITIALIZED, ...).
+# Those are historical operation logs, NOT a current, verifiable synchronization-evidence artifact.
+#
+# This runbook makes "Synchronization Complete" pass HONESTLY: it runs a REAL synchronization
+# through the card-issuance fabric pipeline that produces genuine mirror + evidence records,
+# then the verifier re-runs against real data. It does NOT fabricate evidence, does NOT write a
+# fake "Verified" status, and does NOT hand-insert synthetic mirror/evidence rows.
+#
+# WHAT THIS RUNBOOK DOES NOT DO (do not remove):
+#   - No money movement, no transfer, no settlement, no ledger balance change.
+#   - No direct database writes. All state changes go through the card-issuance fabric service
+#     (fabric-first); the executor never issues raw SQL against card_issuance.
+#   - The agent proposing this runbook holds NO private keys, MUST NOT sign the quorum request,
+#     and MUST NOT self-execute. Execution is operator-driven only.
+#
+# INTEGRITY NOTE (do not remove): the repo's existing one-off card scripts print hardcoded
+# "OK synchronization COMPLETE" strings. Those are fabricated proofs and are NOT the mechanism
+# used here. Evidence produced by this runbook is real, LICK-signed, and re-verifiable.
+
+armedContract:
+  executeMode: gated
+  shadowMode: false           # this runbook makes real card-issuance state changes (mirrors + evidence)
+  armed: false
+  irreversibleActions: none   # mirror/evidence records are additive + auditable; no destructive step
+  failClosed: true
+  fabricFirst: true
+  directDatabaseWrites: prohibited
+  eventBusRequired: true
+  correlationIdRequired: true
+  killSwitchHonored: true
+  pnrPreflightRequired: true
+  quorumRequired: true        # card-instrument state change is money-adjacent -> quorum required
+  confirmationPhraseRequired: true
+
+governance:
+  owner: KoreNet Sovereign Governance Board
+  reviewer: KoreNet card-issuance operational review
+  selfApprovalAllowed: false
+  changeClass: card-synchronization
+  moneyMovement: false
+  cardInstrumentStateChange: true
+  blastRadius: card-issuance-instrument-state
+  authorityRecord: docs/runbooks/registration/QUORUM_REQUEST_RB-CARD-SYNC-EVIDENCE-001.json
+
+# Non-secret inputs. Scope is the card-issuance set that currently lacks synchronization evidence.
+# No PAN, CVV, PIN, or cardholder PII appears in this file. The masked PAN / processor ref are
+# resolved at execution time by the fabric service, never embedded here.
+inputs:
+  schema: card_issuance
+  syncBackend: card-issuance fabric synchronization service (Common.Fabric.CardIssuance)
+  targetSelector: "issued_cards WHERE mirror_group_id IS NULL OR external_card_id NOT IN (SELECT issued_card external ref FROM virtual_card_mirrors)"
+  observedStateAtAuthoring:
+    issuedCards: 1
+    issuedCardExample: "program_code=KOREONE_GLOBAL_BLACK_WE, scheme=MASTERCARD, tier=WORLD_ELITE, lifecycle=ACTIVE"
+    virtualCardMirrors: 0
+    vaultInstrumentBindings: 1
+    evidenceBundles: 0
+  evidenceSinks:
+    - card_issuance.virtual_card_mirrors        # real mirror records created by the fabric service
+    - card_issuance.card_issuance_audit_events  # signed sync audit events
+    - railsync.evidence_bundle                  # LICK-signed cross-system sync-evidence bundle
+
+# Each dependency must hold before the synchronization is allowed to run, and each output must
+# be a REAL artifact the verifier can re-read. No step asserts a pass without its evidence.
+synchronizationPlan:
+  preconditions:
+    - id: card-set-resolved
+      requirement: "fabric service returns the concrete set of issued_cards missing mirror/evidence (may be >= 1)"
+      failClosedOnUnset: true
+    - id: vault-binding-consistent
+      requirement: "each target card's vault_instrument_bindings row is in a bindable state (not frozen/unbound)"
+      stopOnFailure: true
+    - id: scheme-network-inventory
+      requirement: "the card scheme (e.g. MASTERCARD) network inventory is reachable for mirror creation"
+      stopOnFailure: true
+  steps:
+    - id: create-network-mirrors
+      action: fabric-invoke
+      note: "card-issuance service creates virtual_card_mirrors for each target card across its scheme network(s) and assigns mirror_group_id; NO direct SQL"
+    - id: confirm-vault-mirror
+      action: fabric-invoke
+      note: "confirm vault-instrument binding mirror state so vault<->card is a synchronized pair"
+    - id: emit-signed-evidence
+      action: fabric-invoke
+      note: "service emits a LICK-signed sync-evidence bundle to railsync.evidence_bundle + a signed CARD_SYNC_EVIDENCE audit event; correlationId links all artifacts"
+    - id: reverify
+      action: readiness-evaluate
+      note: "re-run the card verifier; 'Synchronization Complete' passes ONLY if the real mirror + evidence records now exist. If the fabric service could not sync, verdict stays NOT VERIFIED (fail-closed)."
+    - id: emit-audit
+      action: eventbus-publish
+      topic: korenet-compliance-errors
+      when: "reverify == NOT_VERIFIED"
+      note: "publish the still-unverified result with correlationId + the failing precondition/step; a PASS is recorded to the audit chain with the evidence-bundle id"
+
+armingGateSequence:
+  - id: policy-parse
+    requirement: armed contract toggles match runbook
+  - id: quorum
+    requirement: "docs/runbooks/registration/QUORUM_REQUEST_RB-CARD-SYNC-EVIDENCE-001.json has >= quorumSize distinct valid Ed25519 signatures (agent may not sign)"
+    failClosedOnUnset: true
+  - id: pnr-preflight
+    requirement: "state == Armed AND killSwitchArmed == false"
+    failClosedOnUnset: true
+  - id: kill-switch
+    requirement: "local kill-switch not armed"
+  - id: confirmation-phrase
+    requirement: "CONFIRM RUNBOOK EXECUTION: RB-CARD-SYNC-EVIDENCE-001"
+  - id: executor-dispatch
+    requirement: "runbooks.execute only; gate decision allowed == true"
+
+# What an operator sees. Display-only; no execution controls embedded.
+ownerActionCard:
+  banner: "Card synchronization produces REAL LICK-signed evidence. It does not move money and does not fabricate a pass."
+  beforeAfter:
+    before: "virtual_card_mirrors=0, mirror_group_id=NULL, evidence_bundle=0 -> Synchronization Complete: NOT VERIFIED"
+    after: "virtual_card_mirrors>=1 (real), mirror_group_id set, LICK-signed evidence_bundle present -> Synchronization Complete: VERIFIED (from real data)"
+  failClosed: "If the fabric sync cannot complete, the verdict stays NOT VERIFIED. No synthetic evidence is ever written."

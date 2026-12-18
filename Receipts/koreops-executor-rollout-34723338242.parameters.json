@@ -1,0 +1,20 @@
+{
+  "namespace": "korenet-copilot",
+  "deployment": "mcp-runbook-executor",
+  "container": "mcp-runbook-executor",
+  "image": "korenetsacr.azurecr.io/mcp/runbook-executor@sha256:91090c64ab52b6c7a66c11ed7bc1d1d7e961e79032a792e17e37221c9a084bb7",
+  "dryRun": false,
+  "executionIntentObject": {
+    "runbookId": "RB-MCP-RUNBOOK-EXECUTOR-ROLLOUT-2026-06-03",
+    "requestedAction": "DEPLOY_EXECUTOR_WITH_MERGED_KOREOPS_LIFECYCLE",
+    "sourceSha": "0240f222d211222d400fe0ae4ca44e73bf14757a",
+    "buildRunId": "34723338242",
+    "buildCorrelationId": "e8f55a66-1deb-4935-a381-29a03f3eb7ae",
+    "buildReceiptSha256": "617bf24046c02655ea26f7e3998cd21bffe6aa7321e6f3968cf4410c6b549c0a",
+    "observedPreviousImage": "korenetsacr.azurecr.io/mcp/runbook-executor@sha256:a55580df05727377006a07880a5301d059fabf2024c24c0a4eb9a49a79a89de1",
+    "movesMoney": false,
+    "financialExecution": false,
+    "credentialIssuancePerformed": false,
+    "reason": "Deploy only the verified executor image built on self-hosted runner Bryan-4. It includes merged KoreOps lifecycle handlers and the previously approved Graph federation-repair handler source. Do not execute those handlers, change credentials, apply CSI bindings, deploy GlobalPipelines or application images, or claim certification. Recheck the live baseline before signing; observedPreviousImage is evidence, not an enforced compare-and-swap parameter. Preserve existing JWT and AES keys."
+  }
+}

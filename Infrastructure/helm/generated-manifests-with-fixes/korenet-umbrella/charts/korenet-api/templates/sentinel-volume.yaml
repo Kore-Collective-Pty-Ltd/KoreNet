@@ -1,0 +1,53 @@
+---
+# Source: korenet-umbrella/charts/korenet-api/templates/sentinel-volume.yaml
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: korenet-korenet-api-sentinel-apk
+  labels:
+    helm.sh/chart: korenet-api-1.0.0
+    app.kubernetes.io/name: korenet-api
+    app.kubernetes.io/instance: korenet
+    app.kubernetes.io/version: "1.0.8"
+    app.kubernetes.io/managed-by: Helm
+spec:
+  accessModes:
+    - ReadWriteOnce
+  resources:
+    requests:
+      storage: 1Gi
+---
+# Source: korenet-umbrella/charts/korenet-api/templates/sentinel-volume.yaml
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: korenet-korenet-api-apk-setup
+  labels:
+    helm.sh/chart: korenet-api-1.0.0
+    app.kubernetes.io/name: korenet-api
+    app.kubernetes.io/instance: korenet
+    app.kubernetes.io/version: "1.0.8"
+    app.kubernetes.io/managed-by: Helm
+spec:
+  template:
+    spec:
+      containers:
+      - name: apk-setup
+        image: busybox:1.35
+        command:
+        - /bin/sh
+        - -c
+        - |
+          mkdir -p /app/wwwroot/mobile
+          echo "Setting up APK files..."
+          touch /app/wwwroot/mobile/SentinelMobileApp-latest.apk
+          touch /app/wwwroot/mobile/SentinelMobileApp-20250706-191254.apk
+          chmod 644 /app/wwwroot/mobile/*.apk
+        volumeMounts:
+        - name: sentinel-apk-storage
+          mountPath: /app/wwwroot/mobile
+      volumes:
+      - name: sentinel-apk-storage
+        persistentVolumeClaim:
+          claimName: korenet-korenet-api-sentinel-apk
+      restartPolicy: OnFailure

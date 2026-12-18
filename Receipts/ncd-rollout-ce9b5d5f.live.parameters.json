@@ -1,0 +1,24 @@
+{
+  "namespace": "default",
+  "statefulSet": "ncd-portal",
+  "container": "ncd-portal",
+  "image": "korenetsacr.azurecr.io/korenet/ncd-portal:ce9b5d5f9ac512d8cb9ff22776084cf8fd3af350",
+  "sourceCommit": "ce9b5d5f9ac512d8cb9ff22776084cf8fd3af350",
+  "rollbackImage": "korenetsacr.azurecr.io/korenet/ncd-portal:c110e932b3e593a7bc14991148cf1c0e43230085",
+  "rollbackOnFailure": true,
+  "verificationUrls": [
+    "https://ncd.korenet.cloud/health",
+    "https://ncd.korenet.cloud/ready"
+  ],
+  "dryRun": false,
+  "executionIntentObject": {
+    "runbookId": "RB-NCD-PORTAL-STATEFULSET-ROLLOUT-001",
+    "requestedAction": "DEPLOY_NCD_PORTAL_RELEASE_IMAGE",
+    "target": "statefulset/default/ncd-portal",
+    "movesMoney": false,
+    "financialExecution": false,
+    "verificationOnly": false,
+    "deploymentRequested": true,
+    "dryRunCorrelationId": "88aea8ef-a76d-46e6-bc35-3f682a308c6a"
+  }
+}

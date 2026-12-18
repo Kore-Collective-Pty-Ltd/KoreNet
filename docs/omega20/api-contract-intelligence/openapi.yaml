@@ -1,0 +1,178 @@
+openapi: 3.1.0
+info:
+  title: KoreNet Omega 20 — API Contract Intelligence
+  version: 1.0.0
+  description: >
+    Read-only / propose-only API-contract intelligence: breaking-change
+    detection, deprecation tracking and consumer-impact analysis with
+    PROPOSE-ONLY block/version-bump/notify/enforce-sunset runbooks. Executes
+    nothing.
+servers:
+  - url: https://apicontract.korenet.cloud
+security:
+  - bearerAuth: []
+paths:
+  /health:
+    get:
+      operationId: getHealth
+      summary: Liveness probe
+      security: []
+      responses:
+        "200":
+          description: Service is healthy
+  /readyz:
+    get:
+      operationId: getReadyz
+      summary: Readiness probe
+      security: []
+      responses:
+        "200":
+          description: Service is ready
+  /api/v1/apicontract/analyze:
+    post:
+      operationId: analyzeSnapshot
+      summary: Analyze a supplied contract snapshot into a LICK-signed report
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SnapshotBody"
+      responses:
+        "200":
+          description: LICK-signed contract report
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ContractReport"
+  /api/v1/apicontract/report:
+    get:
+      operationId: getReport
+      summary: Analyze the live upstream snapshot
+      responses:
+        "200":
+          description: LICK-signed contract report
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ContractReport"
+        "503":
+          description: Upstream contract source not configured (fail-closed)
+  /api/v1/apicontract/diff:
+    post:
+      operationId: diffContract
+      summary: Per-operation change classification
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SnapshotBody"
+      responses:
+        "200":
+          description: LICK-signed per-operation change list
+  /api/v1/apicontract/deprecations:
+    post:
+      operationId: listDeprecations
+      summary: Deprecation tracking with sunset-overdue detection
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SnapshotBody"
+      responses:
+        "200":
+          description: LICK-signed deprecation list
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+  schemas:
+    Endpoint:
+      type: object
+      required: [operationId]
+      properties:
+        operationId: { type: string }
+        method: { type: string }
+        path: { type: string }
+        deprecated: { type: boolean }
+        sunsetDate: { type: string, format: date }
+        requiredParams:
+          type: array
+          items: { type: string }
+        responseFields:
+          type: array
+          items: { type: string }
+        authRequired: { type: boolean }
+    Consumer:
+      type: object
+      required: [name]
+      properties:
+        name: { type: string }
+        usesOperations:
+          type: array
+          items: { type: string }
+    SnapshotBody:
+      type: object
+      properties:
+        endpoints:
+          type: array
+          items: { $ref: "#/components/schemas/Endpoint" }
+        baseline:
+          type: array
+          items: { $ref: "#/components/schemas/Endpoint" }
+        consumers:
+          type: array
+          items: { $ref: "#/components/schemas/Consumer" }
+    OperationChange:
+      type: object
+      properties:
+        operationId: { type: string }
+        method: { type: string }
+        path: { type: string }
+        changeType:
+          type: string
+          enum: [NONE, ADDITIVE, DEPRECATION, BREAKING]
+        status:
+          type: string
+          enum: [PASS, WARN, FAIL]
+        breakingReasons:
+          type: array
+          items: { type: string }
+        impactedConsumers:
+          type: array
+          items: { type: string }
+        rationale: { type: string }
+    RunbookProposal:
+      type: object
+      properties:
+        runbookId: { type: string }
+        target: { type: string }
+        rationale: { type: string }
+        expectedOutcome: { type: string }
+        confirmationPhrase: { type: string }
+        executionTool: { type: string }
+        correlationId: { type: string }
+    ContractReport:
+      type: object
+      properties:
+        correlationId: { type: string }
+        generatedAt: { type: string, format: date-time }
+        operationCount: { type: integer }
+        allCompatible: { type: boolean }
+        breakingCount: { type: integer }
+        changes:
+          type: array
+          items: { $ref: "#/components/schemas/OperationChange" }
+        deprecations:
+          type: array
+          items: { type: object }
+        proposals:
+          type: array
+          items: { $ref: "#/components/schemas/RunbookProposal" }
+        lickSignature:
+          type: object
+          additionalProperties: { type: string }

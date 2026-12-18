@@ -1,0 +1,22 @@
+spec:
+  template:
+    spec:
+      volumes:
+        - name: sentinel-inbound-secret-vol
+          csi:
+            driver: secrets-store.csi.k8s.io
+            readOnly: true
+            volumeAttributes:
+              secretProviderClass: sentinel-inbound-secret-spc
+      containers:
+        - name: sentinel-api
+          volumeMounts:
+            - name: sentinel-inbound-secret-vol
+              mountPath: /mnt/sentinel-inbound-secret
+              readOnly: true
+          env:
+            - name: SENTINEL_INBOUND_BANK_MESSAGE_SECRET
+              valueFrom:
+                secretKeyRef:
+                  name: sentinel-inbound-secret
+                  key: SENTINEL_INBOUND_BANK_MESSAGE_SECRET

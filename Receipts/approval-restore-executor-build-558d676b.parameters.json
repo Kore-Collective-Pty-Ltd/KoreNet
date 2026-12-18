@@ -1,0 +1,14 @@
+{
+  "sourceSha": "558d676b7342efa757de7478c0c67d7796fca186",
+  "execute": true,
+  "timeoutSeconds": 3600,
+  "executionIntentObject": {
+    "runbookId": "RB-GLOBALPIPELINES-IMAGE-BUILD-001",
+    "requestedAction": "BUILD_GLOBALPIPELINES_IMAGES",
+    "verificationOnly": false,
+    "movesMoney": false,
+    "financialExecution": false,
+    "deploymentPerformed": false,
+    "reason": "Prepare executor image delivery for APPROVAL-RESTORE-001 from main containing merged PR 7267. Build only the runbook executor and companion GlobalPipelines images required by the fixed workflow. Deploy neither image, dispatch no approval recovery build, perform no financial action, and retain NO_GO. Coordinate with the existing same-source CRM build proposal before execution to avoid duplicate builds."
+  }
+}

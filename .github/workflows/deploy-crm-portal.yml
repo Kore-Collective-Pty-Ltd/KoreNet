@@ -1,0 +1,176 @@
+name: Build CRM Portal (Build Only)
+run-name: CRM Portal build-only ${{ inputs.sourceSha }}
+
+on:
+  workflow_dispatch:
+    inputs:
+      sourceSha:
+        description: Merged origin/main source SHA to build (must be image-identical to current main)
+        required: true
+        type: string
+      confirmationPhrase:
+        description: Exact governed build-only confirmation phrase
+        required: true
+        type: string
+
+permissions:
+  contents: read
+  id-token: write
+
+concurrency:
+  group: crm-portal-build-${{ inputs.sourceSha }}
+  cancel-in-progress: false
+
+env:
+  AZURE_CONFIG_DIR: /tmp/azcli-${{ github.run_id }}
+  IMAGE: crm-portal
+  EXPECTED_CONFIRMATION: 'CONFIRM BUILD ONLY: CRM-PORTAL'
+  # How far behind main an image-identical sourceSha may lag before it is refused.
+  MAX_COMMITS_BEHIND_MAIN: '50'
+
+jobs:
+  build-only:
+    name: Build immutable CRM Portal image
+    runs-on: ubuntu-latest
+    environment: production
+    steps:
+      - name: Checkout requested source
+        uses: actions/checkout@v4
+        with:
+          sparse-checkout: |
+            /*
+            !/global_sovereign_binder_output/
+          sparse-checkout-cone-mode: false
+          fetch-depth: 0
+          ref: ${{ inputs.sourceSha }}
+
+      - name: Validate confirmation and bind source to current origin/main
+        shell: bash
+        env:
+          SOURCE_SHA: ${{ inputs.sourceSha }}
+          CONFIRMATION_PHRASE: ${{ inputs.confirmationPhrase }}
+        run: |
+          set -euo pipefail
+          test "${CONFIRMATION_PHRASE}" = "${EXPECTED_CONFIRMATION}"
+          [[ "${SOURCE_SHA}" =~ ^[a-f0-9]{40}$ ]]
+          git fetch --no-tags origin main
+          CURRENT_MAIN_SHA="$(git rev-parse origin/main)"
+          CHECKED_OUT_SHA="$(git rev-parse HEAD)"
+          test "${CHECKED_OUT_SHA}" = "${SOURCE_SHA}"
+          # Reviewed-source gate: only a commit already merged into main may build.
+          git merge-base --is-ancestor "${SOURCE_SHA}" "${CURRENT_MAIN_SHA}"
+          if [ "${SOURCE_SHA}" = "${CURRENT_MAIN_SHA}" ]; then
+            echo "SOURCE_BINDING=CURRENT_MAIN" >> "${GITHUB_ENV}"
+          else
+            # Every path baked into the image must be byte-identical to main, so
+            # the lagging commit cannot build a different image. This workflow is
+            # deliberately excluded: the definition that runs is always main's,
+            # so the checked-out copy is inert and would only cause false refusals.
+            BUILD_INPUT_PATHS=(
+              services/crm-portal
+              services/shared
+              korenet_infrastructure
+              .dockerignore
+            )
+            DRIFTED="$(git diff --name-only "${SOURCE_SHA}" "${CURRENT_MAIN_SHA}" -- "${BUILD_INPUT_PATHS[@]}")"
+            if [ -n "${DRIFTED}" ]; then
+              echo "::error::CRM build inputs changed between ${SOURCE_SHA} and current main ${CURRENT_MAIN_SHA}:"
+              echo "${DRIFTED}"
+              exit 1
+            fi
+            BEHIND="$(git rev-list --count "${SOURCE_SHA}..${CURRENT_MAIN_SHA}")"
+            if [ "${BEHIND}" -gt "${MAX_COMMITS_BEHIND_MAIN}" ]; then
+              echo "::error::sourceSha is ${BEHIND} commits behind main (max ${MAX_COMMITS_BEHIND_MAIN}). Re-approve a current SHA."
+              exit 1
+            fi
+            echo "sourceSha is ${BEHIND} commit(s) behind main with identical CRM build inputs."
+            echo "SOURCE_BINDING=IMAGE_IDENTICAL_TO_MAIN" >> "${GITHUB_ENV}"
+          fi
+          echo "SOURCE_SHA=${SOURCE_SHA}" >> "${GITHUB_ENV}"
+          echo "CURRENT_MAIN_SHA=${CURRENT_MAIN_SHA}" >> "${GITHUB_ENV}"
+
+      - name: Azure login (OIDC)
+        uses: azure/login@v2
+        with:
+          client-id: ${{ secrets.AZURE_CLIENT_ID }}
+          tenant-id: ${{ secrets.AZURE_TENANT_ID }}
+          subscription-id: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
+
+      - name: Build and push immutable CRM Portal image
+        shell: bash
+        run: |
+          set -euo pipefail
+          # Upload only the paths the Dockerfile copies; packing the whole
+          # checkout as context exhausted the runner disk (run 47672842425).
+          CONTEXT_DIR="${RUNNER_TEMP}/crm-portal-context"
+          rm -rf "${CONTEXT_DIR}"
+          mkdir -p "${CONTEXT_DIR}/services"
+          cp -a services/crm-portal services/shared "${CONTEXT_DIR}/services/"
+          cp -a korenet_infrastructure "${CONTEXT_DIR}/"
+          if [ -f .dockerignore ]; then cp .dockerignore "${CONTEXT_DIR}/"; fi
+          du -sh "${CONTEXT_DIR}"
+          az acr build \
+            --registry "${{ vars.ACR_NAME }}" \
+            --image "${IMAGE}:${SOURCE_SHA}" \
+            --file "${CONTEXT_DIR}/services/crm-portal/Dockerfile" \
+            "${CONTEXT_DIR}"
+
+      - name: Refresh Azure login for immutable receipt
+        uses: azure/login@v2
+        with:
+          client-id: ${{ secrets.AZURE_CLIENT_ID }}
+          tenant-id: ${{ secrets.AZURE_TENANT_ID }}
+          subscription-id: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
+
+      - name: Resolve immutable digest and emit receipt
+        shell: bash
+        env:
+          ACR_NAME: ${{ vars.ACR_NAME }}
+          ACR_LOGIN_SERVER: ${{ vars.ACR_LOGIN_SERVER }}
+          RECEIPT_PATH: ${{ runner.temp }}/crm-portal-build-receipt.json
+        run: |
+          set -euo pipefail
+          IMAGE_DIGEST="$(az acr repository show \
+            --name "${ACR_NAME}" \
+            --image "${IMAGE}:${SOURCE_SHA}" \
+            --query digest \
+            --output tsv)"
+          [[ "${IMAGE_DIGEST}" =~ ^sha256:[a-f0-9]{64}$ ]]
+          export IMAGE_DIGEST
+          python - <<'PY'
+          import json
+          import os
+          from datetime import datetime, timezone
+          from pathlib import Path
+
+          source_sha = os.environ["SOURCE_SHA"]
+          digest = os.environ["IMAGE_DIGEST"]
+          receipt = {
+              "eventType": "crm.portal.image.build.completed",
+              "timestampUtc": datetime.now(timezone.utc).isoformat(),
+              "sourceSha": source_sha,
+              "sourceBinding": os.environ["SOURCE_BINDING"],
+              "observedMainSha": os.environ["CURRENT_MAIN_SHA"],
+              "image": f'{os.environ["ACR_LOGIN_SERVER"]}/crm-portal@{digest}',
+              "digest": digest,
+              "workflowRunId": os.environ["GITHUB_RUN_ID"],
+              "deploymentPerformed": False,
+          }
+          Path(os.environ["RECEIPT_PATH"]).write_text(
+              json.dumps(receipt, indent=2) + "\n",
+              encoding="utf-8",
+          )
+          print(json.dumps(receipt, separators=(",", ":")))
+          PY
+
+      - name: Upload immutable build receipt
+        uses: actions/upload-artifact@v4
+        with:
+          name: crm-portal-build-receipt-${{ inputs.sourceSha }}
+          path: ${{ runner.temp }}/crm-portal-build-receipt.json
+          if-no-files-found: error
+          retention-days: 90
+
+      - name: Logout
+        if: always()
+        run: az logout || true

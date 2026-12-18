@@ -1,0 +1,163 @@
+openapi: 3.1.0
+info:
+  title: KoreNet Omega 30 — Sanctions & Watchlist Screening Intelligence
+  version: 1.0.0
+  description: >
+    SHADOW-MODE, read-only / propose-only sanctions & watchlist screening:
+    deterministic fuzzy name matching against OFAC / UN / EU / HMT watchlists,
+    match classification (true / potential / false), party status (CLEAR /
+    REVIEW / HIT), and PROPOSE-ONLY escalate / review / clear-false-positive /
+    file-SAR-review runbooks. Blocks nothing, freezes nothing, files nothing,
+    executes nothing. Party names are inputs only and are never echoed (PII
+    minimised); watchlist names are public sanctions data.
+servers:
+  - url: https://sanc.korenet.cloud
+security:
+  - bearerAuth: []
+paths:
+  /health:
+    get:
+      operationId: getHealth
+      summary: Liveness probe
+      security: []
+      responses:
+        "200":
+          description: Service is healthy
+  /readyz:
+    get:
+      operationId: getReadyz
+      summary: Readiness probe
+      security: []
+      responses:
+        "200":
+          description: Service is ready
+  /api/v1/sanc/analyze:
+    post:
+      operationId: analyzeSnapshot
+      summary: Analyze a supplied screening snapshot into a LICK-signed report
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SnapshotBody"
+      responses:
+        "200":
+          description: LICK-signed sanctions-screening report
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SancReport"
+  /api/v1/sanc/report:
+    get:
+      operationId: getReport
+      summary: Analyze the live upstream screening snapshot
+      responses:
+        "200":
+          description: LICK-signed sanctions-screening report
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SancReport"
+        "503":
+          description: Upstream screening source not configured (fail-closed)
+  /api/v1/sanc/parties:
+    post:
+      operationId: screenParties
+      summary: Per-party sanctions-screening assessment
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SnapshotBody"
+      responses:
+        "200":
+          description: LICK-signed per-party screening assessment
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+  schemas:
+    WatchlistEntry:
+      type: object
+      required: [id, name]
+      properties:
+        id: { type: string }
+        name: { type: string, description: "public sanctions-list name (not PII)" }
+        source: { type: string, enum: [ofac, un, eu, hmt, other] }
+        program: { type: string }
+        country: { type: string }
+        aliases:
+          type: array
+          items: { type: string }
+    Party:
+      type: object
+      required: [id, name]
+      properties:
+        id: { type: string }
+        name: { type: string, description: "screening input only; never echoed to outputs (PII)" }
+        country: { type: string }
+        identifiers:
+          type: array
+          items: { type: string }
+    SnapshotBody:
+      type: object
+      properties:
+        parties:
+          type: array
+          items: { $ref: "#/components/schemas/Party" }
+        watchlist:
+          type: array
+          items: { $ref: "#/components/schemas/WatchlistEntry" }
+    WatchlistMatch:
+      type: object
+      properties:
+        entryId: { type: string }
+        listName: { type: string }
+        source: { type: string, enum: [ofac, un, eu, hmt, other] }
+        matchScore: { type: string, description: "exact decimal (0..100) serialized as string" }
+        matchClass: { type: string, enum: [true, potential, false] }
+        matchedName: { type: string }
+        detail: { type: string }
+    PartyAlert:
+      type: object
+      properties:
+        party: { type: string, description: "party identifier only; no PII" }
+        status: { type: string, enum: [CLEAR, REVIEW, HIT] }
+        score: { type: string, description: "exact decimal (0..100) serialized as string" }
+        matches:
+          type: array
+          items: { $ref: "#/components/schemas/WatchlistMatch" }
+        matchCount: { type: integer }
+        rationale: { type: string }
+    RunbookProposal:
+      type: object
+      properties:
+        runbookId: { type: string }
+        target: { type: string }
+        rationale: { type: string }
+        expectedOutcome: { type: string }
+        confirmationPhrase: { type: string }
+        executionTool: { type: string }
+        correlationId: { type: string }
+    SancReport:
+      type: object
+      properties:
+        correlationId: { type: string }
+        generatedAt: { type: string, format: date-time }
+        partyCount: { type: integer }
+        clear: { type: boolean }
+        hitCount: { type: integer }
+        reviewCount: { type: integer }
+        parties:
+          type: array
+          items: { $ref: "#/components/schemas/PartyAlert" }
+        proposals:
+          type: array
+          items: { $ref: "#/components/schemas/RunbookProposal" }
+        lickSignature:
+          type: object
+          additionalProperties: { type: string }

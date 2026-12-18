@@ -1,0 +1,45 @@
+{
+  "name": "korenet-chat-desktop",
+  "productName": "KoreNet Chat",
+  "version": "5.0.0",
+  "description": "KoreNet sovereign multi-agent chat — Windows desktop client. Hosts the same console served at chat.korenet.cloud: agent dropdown (primary + digital twins + versions), Claude Opus 4.8, VectorMesh unified memory, EventBus monitor, TTS/STT, image generation, full toolset + connectors.",
+  "author": "KoreNet",
+  "license": "UNLICENSED",
+  "private": true,
+  "main": "electron/main.js",
+  "scripts": {
+    "copy:web": "node Scripts/copy-web.mjs",
+    "start": "electron .",
+    "package:win": "npm run copy:web && electron-builder --windows nsis"
+  },
+  "devDependencies": {
+    "electron": "^33.2.0",
+    "electron-builder": "^25.1.8"
+  },
+  "build": {
+    "appId": "cloud.korenet.chat.desktop",
+    "productName": "KoreNet Chat",
+    "executableName": "KoreNetChat",
+    "directories": {
+      "output": "release"
+    },
+    "files": ["electron/**", "web/**", "!web/download/**"],
+    "win": {
+      "target": ["nsis"],
+      "artifactName": "KoreNetChat-${version}-Setup.${ext}",
+      "publisherName": "korenet.cloud",
+      "sign": "./sign-hook.js"
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true,
+      "perMachine": false
+    },
+    "publish": [
+      {
+        "provider": "generic",
+        "url": "https://chat.korenet.cloud/download"
+      }
+    ]
+  }
+}

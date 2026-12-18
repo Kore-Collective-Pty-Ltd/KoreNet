@@ -1,0 +1,38 @@
+{
+  "document_type": "UCC_FILING",
+  "document_id": "UCC-33A0978A6DDB",
+  "title": "UNIFORM COMMERCIAL CODE FINANCING STATEMENT",
+  "filing_type": "UCC-1",
+  "debtor": {
+    "name": "Kore Collective Pty Ltd",
+    "registration_number": "2020/118214/07",
+    "address": "South Africa"
+  },
+  "secured_party": {
+    "name": "African Banking Corporation Limited",
+    "swift_code": "ABORKENX",
+    "address": "Kenya"
+  },
+  "collateral": {
+    "description": "All assets held in sovereign treasury vault",
+    "vault_id": "ABC-SOVEREIGN-VAULT-F7AD13A7",
+    "collateral_value": 1750000000.0,
+    "currency": "USD"
+  },
+  "filing_details": {
+    "filing_date": "2025-12-06T13:27:46.090667+00:00",
+    "filing_jurisdiction": "International",
+    "filing_number": "UCC-20251206-44929132"
+  },
+  "verification": {
+    "collateral_coverage_ratio": 1.0,
+    "verification_status": "VERIFIED"
+  },
+  "signatories": [
+    "BW Maiden Governor",
+    "Kore Society Sovereign DAO Cooperative",
+    "General Benjii",
+    "Notary Public"
+  ],
+  "blockchain_anchor": "3b4f60312064b8f09eb6afb96e518af8d571b9800e245c5f146dda825f51edb3"
+}

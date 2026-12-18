@@ -1,0 +1,209 @@
+@page "/orchestration"
+@using OmegaOmega.KoreNet.Infrastructure.Services.Integration
+@inject IKoreOrchestratorClient OrchestratorClient
+@inject IUniversalVisibilityClient VisibilityClient
+
+<h1>KoreNet Orchestration Dashboard</h1>
+<p class="subtitle">Master Operations & Workflow Control Center</p>
+
+<div class="dashboard-grid">
+    <section class="metrics-panel">
+        <h2>Orchestration Metrics</h2>
+        @if (_metrics is null)
+        {
+            <p>Loading metrics...</p>
+        }
+        else
+        {
+            <div class="metric-cards">
+                <div class="metric-card">
+                    <span class="metric-value">@_metrics.TotalWorkflowsToday</span>
+                    <span class="metric-label">Workflows Today</span>
+                </div>
+                <div class="metric-card">
+                    <span class="metric-value">@_metrics.ActiveWorkflows</span>
+                    <span class="metric-label">Active</span>
+                </div>
+                <div class="metric-card">
+                    <span class="metric-value">@_metrics.CompletedWorkflows</span>
+                    <span class="metric-label">Completed</span>
+                </div>
+                <div class="metric-card status-warning">
+                    <span class="metric-value">@_metrics.FailedWorkflows</span>
+                    <span class="metric-label">Failed</span>
+                </div>
+                <div class="metric-card">
+                    <span class="metric-value">@(_metrics.SuccessRate.ToString("P1"))</span>
+                    <span class="metric-label">Success Rate</span>
+                </div>
+            </div>
+        }
+    </section>
+
+    <section class="workflows-panel">
+        <h2>Available Workflows</h2>
+        @if (_workflows is null)
+        {
+            <p>Loading workflows...</p>
+        }
+        else
+        {
+            <div class="workflow-list">
+                @foreach (var wf in _workflows)
+                {
+                    <div class="workflow-item">
+                        <div class="workflow-header">
+                            <strong>@wf.Name</strong>
+                            <span class="workflow-type">@wf.WorkflowType</span>
+                        </div>
+                        <p>@wf.Description</p>
+                        <div class="workflow-meta">
+                            <span>Steps: @wf.Steps.Count</span>
+                            @if (wf.RequiresApproval)
+                            {
+                                <span class="badge badge-warning">Requires Approval</span>
+                            }
+                        </div>
+                        <button class="btn btn-primary" @onclick="() => ExecuteWorkflow(wf.WorkflowType)">Execute</button>
+                    </div>
+                }
+            </div>
+        }
+    </section>
+
+    <section class="system-health-panel">
+        <h2>System Health Overview</h2>
+        @if (_systemDashboard is null)
+        {
+            <p>Loading system health...</p>
+        }
+        else
+        {
+            <div class="health-summary">
+                <div class="health-indicator @GetHealthClass(_systemDashboard.SystemHealth?.OverallHealth ?? "UNKNOWN")">
+                    <span class="health-status">@(_systemDashboard.SystemHealth?.OverallHealth ?? "UNKNOWN")</span>
+                </div>
+                <div class="health-stats">
+                    <div>Active Escrows: @_systemDashboard.EscrowMetrics.TotalActiveEscrows</div>
+                    <div>Pending Settlements: @_systemDashboard.SettlementMetrics.PendingSettlements</div>
+                    <div>Payments Today: @_systemDashboard.PaymentMetrics.TotalPaymentsToday</div>
+                    <div>Compliance Alerts: @_systemDashboard.ActiveAlerts.Count</div>
+                </div>
+            </div>
+        }
+    </section>
+
+    <section class="quick-actions-panel">
+        <h2>Quick Actions</h2>
+        <div class="action-buttons">
+            <button class="btn btn-action" @onclick="InitiateSettlement">Initiate Settlement</button>
+            <button class="btn btn-action" @onclick="GenerateKIPPack">Generate KIP Pack</button>
+            <button class="btn btn-action" @onclick="BroadcastToULL">Broadcast to ULL</button>
+            <button class="btn btn-action" @onclick="ExecuteReleaseWorkflow">Execute Release Workflow</button>
+        </div>
+    </section>
+</div>
+
+@if (!string.IsNullOrEmpty(_statusMessage))
+{
+    <div class="status-message @_statusClass">@_statusMessage</div>
+}
+
+@code {
+    private OrchestrationMetrics? _metrics;
+    private List<WorkflowDefinition>? _workflows;
+    private SystemDashboardData? _systemDashboard;
+    private string _statusMessage = string.Empty;
+    private string _statusClass = string.Empty;
+
+    protected override async Task OnInitializedAsync()
+    {
+        await LoadDataAsync();
+    }
+
+    private async Task LoadDataAsync()
+    {
+        var metricsTask = OrchestratorClient.GetOrchestrationMetricsAsync();
+        var workflowsTask = OrchestratorClient.ListWorkflowsAsync();
+        var dashboardTask = VisibilityClient.GetSystemDashboardAsync();
+
+        await Task.WhenAll(metricsTask, workflowsTask, dashboardTask);
+
+        _metrics = await metricsTask;
+        _workflows = await workflowsTask;
+        _systemDashboard = await dashboardTask;
+    }
+
+    private async Task ExecuteWorkflow(string workflowType)
+    {
+        var request = new WorkflowRequest
+        {
+            WorkflowType = workflowType,
+            Name = $"{workflowType}-{DateTime.UtcNow:yyyyMMddHHmmss}",
+            InitiatorId = "omega-portal"
+        };
+        var result = await OrchestratorClient.ExecuteWorkflowAsync(request);
+        ShowStatus(result.Success, result.Success ? $"Workflow {result.WorkflowId} started" : result.ErrorMessage);
+    }
+
+    private async Task InitiateSettlement()
+    {
+        var request = new SettlementOrchestrationRequest
+        {
+            SourceAccount = "VAULT-001",
+            DestinationAccount = "VAULT-002",
+            Amount = 1000000,
+            Currency = "USD",
+            SettlementType = "STANDARD",
+            UseEscrow = true,
+            GenerateKIPPack = true,
+            BroadcastToULL = true
+        };
+        var result = await OrchestratorClient.ExecuteSettlementAsync(request);
+        ShowStatus(result.Success, result.Success ? $"Settlement {result.SettlementId} initiated" : result.ErrorMessage);
+    }
+
+    private async Task GenerateKIPPack()
+    {
+        var result = await OrchestratorClient.GenerateKIPPackAsync("SETTLEMENT-LATEST");
+        ShowStatus(result.Success, result.Success ? $"KIP Pack {result.KIPPackId} generated" : result.ErrorMessage);
+    }
+
+    private async Task BroadcastToULL()
+    {
+        var request = new ULLBroadcastRequest
+        {
+            SettlementId = "SETTLEMENT-LATEST",
+            TargetSystems = new List<string> { "KoreNetwork", "KorePulse", "KoreGuard", "KoreRouter", "KoreSettlement", "MasterVault" }
+        };
+        var result = await OrchestratorClient.BroadcastToULLAsync(request);
+        ShowStatus(result.Success, result.Success ? $"Broadcast {result.BroadcastId} sent" : result.ErrorMessage);
+    }
+
+    private async Task ExecuteReleaseWorkflow()
+    {
+        var request = new ReleaseWorkflowRequest
+        {
+            EscrowId = "ESCROW-LATEST",
+            SettlementId = "SETTLEMENT-LATEST",
+            AuthorizerId = "omega-portal"
+        };
+        var result = await OrchestratorClient.ExecuteReleaseWorkflowAsync(request);
+        ShowStatus(result.Success, result.Success ? $"Release {result.ReleaseId} executed" : result.ErrorMessage);
+    }
+
+    private void ShowStatus(bool success, string message)
+    {
+        _statusMessage = message;
+        _statusClass = success ? "status-success" : "status-error";
+        StateHasChanged();
+    }
+
+    private static string GetHealthClass(string health) => health.ToUpper() switch
+    {
+        "HEALTHY" => "health-good",
+        "DEGRADED" => "health-warning",
+        "UNHEALTHY" => "health-critical",
+        _ => "health-unknown"
+    };
+}

@@ -1,0 +1,26 @@
+{
+  "agentSlug": "sentinel",
+  "botId": "84e75303-7f8d-4f02-8f2d-09617fb86ac5",
+  "displayName": "Sentinel",
+  "correlationId": "42e189ee-62df-41e3-97a0-89787e1b5bf2",
+  "provisionedAt": "2026-05-24T18:01:20.712385+00:00",
+  "lickSignerId": "sentinel",
+  "lickHmacKeyRef": "agents/sentinel/lick-hmac-key",
+  "jwtAudience": "korenet-sovereign",
+  "mtlsCommonName": "KoreNet-SuperAdmin-Universal-sentinel",
+  "mtlsFingerprintSha256": "3222926CEB281FCB868BB482385B9FC87D5F84C45C4AE80DFCB50A84FEC81C5D",
+  "mtlsIssuer": "CN=KoreNet Issuing CA G1 (korenet-issuing-ca-g1, koreconfigsa)",
+  "status": "provisioned",
+  "channels": {
+    "githubCopilot": true,
+    "teamsAgents365": true,
+    "azureBotService": true
+  },
+  "errorTopics": [
+    "korenet-infrastructure-errors",
+    "korenet-vault-errors"
+  ],
+  "domainTopics": [
+    "korenet-infrastructure-events"
+  ]
+}

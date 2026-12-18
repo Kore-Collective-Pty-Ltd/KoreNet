@@ -1,0 +1,814 @@
+[
+ {
+  "ns": "bitcoin-core",
+  "dep": "korechain-validator",
+  "src": "KoreChain.Validators",
+  "files": 130,
+  "dockerfile": "KoreChain.Validators/Dockerfile"
+ },
+ {
+  "ns": "bitcoin-supersonic",
+  "dep": "korechain-validator",
+  "src": "KoreChain.Validators",
+  "files": 130,
+  "dockerfile": "KoreChain.Validators/Dockerfile"
+ },
+ {
+  "ns": "default",
+  "dep": "africa-dashboard",
+  "src": "services/africa-dashboard",
+  "files": 1,
+  "dockerfile": "services/africa-dashboard/Dockerfile"
+ },
+ {
+  "ns": "default",
+  "dep": "autoheal-monitoring",
+  "src": "ops/docker/autoheal-monitoring",
+  "files": 3,
+  "dockerfile": "ops/docker/autoheal-monitoring/Dockerfile"
+ },
+ {
+  "ns": "default",
+  "dep": "blockchain-monitor-grpc",
+  "src": "Infrastructure/blockchain",
+  "files": 2,
+  "dockerfile": "Infrastructure/blockchain/Dockerfile.bitcoin-validator"
+ },
+ {
+  "ns": "default",
+  "dep": "bridge-bsc-polygon",
+  "src": null,
+  "files": 0,
+  "dockerfile": null
+ },
+ {
+  "ns": "default",
+  "dep": "bridge-tron-eth",
+  "src": null,
+  "files": 0,
+  "dockerfile": null
+ },
+ {
+  "ns": "default",
+  "dep": "carbon-credits",
+  "src": null,
+  "files": 0,
+  "dockerfile": null
+ },
+ {
+  "ns": "default",
+  "dep": "community-projects-tax",
+  "src": null,
+  "files": 0,
+  "dockerfile": null
+ },
+ {
+  "ns": "default",
+  "dep": "crypto",
+  "src": "CryptoHostService.Module",
+  "files": 6,
+  "dockerfile": "CryptoHostService.Module/Dockerfile"
+ },
+ {
+  "ns": "default",
+  "dep": "deploy-job",
+  "src": null,
+  "files": 0,
+  "dockerfile": null
+ },
+ {
+  "ns": "default",
+  "dep": "diamond-certification",
+  "src": null,
+  "files": 0,
+  "dockerfile": null
+ },
+ {
+  "ns": "default",
+  "dep": "digitalbridge",
+  "src": null,
+  "files": 0,
+  "dockerfile": null
+ },
+ {
+  "ns": "default",
+  "dep": "energy-credits",
+  "src": null,
+  "files": 0,
+  "dockerfile": null
+ },
+ {
+  "ns": "default",
+  "dep": "ethereum-node",
+  "src": null,
+  "files": 0,
+  "dockerfile": null
+ },
+ {
+  "ns": "default",
+  "dep": "flashloan",
+  "src": "Tools/mcp-flashloan-server",
+  "files": 2,
+  "dockerfile": "Tools/mcp-flashloan-server/Dockerfile"
+ },
+ {
+  "ns": "default",
+  "dep": "form-43-101",
+  "src": null,
+  "files": 0,
+  "dockerfile": null
+ },
+ {
+  "ns": "default",
+  "dep": "fux-token",
+  "src": null,
+  "files": 0,
+  "dockerfile": null
+ },
+ {
+  "ns": "default",
+  "dep": "gfv-tokens",
+  "src": null,
+  "files": 0,
+  "dockerfile": null
+ },
+ {
+  "ns": "default",
+  "dep": "grafana-dashboard",
+  "src": null,
+  "files": 0,
+  "dockerfile": null
+ },
+ {
+  "ns": "default",
+  "dep": "green-bonds",
+  "src": null,
+  "files": 0,
+  "dockerfile": null
+ },
+ {
+  "ns": "default",
+  "dep": "iot-rfid-tracking",
+  "src": null,
+  "files": 0,
+  "dockerfile": null
+ },
+ {
+  "ns": "default",
+  "dep": "isdo",
+  "src": null,
+  "files": 0,
+  "dockerfile": null
+ },
+ {
+  "ns": "default",
+  "dep": "korehq",
+  "src": "Tools/mcp-korehq-server",
+  "files": 2,
+  "dockerfile": "Tools/mcp-korehq-server/Dockerfile"
+ },
+ {
+  "ns": "default",
+  "dep": "korenet-bitcoinservice",
+  "src": "BitcoinService.Module",
+  "files": 6,
+  "dockerfile": "BitcoinService.Module/Dockerfile"
+ },
+ {
+  "ns": "default",
+  "dep": "korenet-cardprocessor",
+  "src": "CardProcessor.Module",
+  "files": 4,
+  "dockerfile": "CardProcessor.Module/Dockerfile"
+ },
+ {
+  "ns": "default",
+  "dep": "korenet-cardtokenvault",
+  "src": "CardTokenVault.Module",
+  "files": 4,
+  "dockerfile": "CardTokenVault.Module/Dockerfile"
+ },
+ {
+  "ns": "default",
+  "dep": "korenet-data",
+  "src": "Fabric.Data",
+  "files": 295,
+  "dockerfile": "Fabric.Data/Dockerfile"
+ },
+ {
+  "ns": "default",
+  "dep": "korenet-globalmesh",
+  "src": "GlobalMesh.Module",
+  "files": 6,
+  "dockerfile": "GlobalMesh.Module/Dockerfile"
+ },
+ {
+  "ns": "default",
+  "dep": "korenet-integrations",
+  "src": "services/external_integrations",
+  "files": 21,
+  "dockerfile": "services/external_integrations/Dockerfile"
+ },
+ {
+  "ns": "default",
+  "dep": "korenet-kcsa",
+  "src": "KCSA.Module",
+  "files": 4,
+  "dockerfile": "KCSA.Module/Dockerfile"
+ },
+ {
+  "ns": "default",
+  "dep": "korenet-koremesh",
+  "src": "KoreMesh.Module",
+  "files": 7,
+  "dockerfile": "KoreMesh.Module/Dockerfile"
+ },
+ {
+  "ns": "default",
+  "dep": "korenet-koretunnel",
+  "src": "KoreTunnel.Module",
+  "files": 6,
+  "dockerfile": "KoreTunnel.Module/Dockerfile"
+ },
+ {
+  "ns": "default",
+  "dep": "korenet-korevaultdao",
+  "src": "KoreVaultDAO.Module",
+  "files": 7,
+  "dockerfile": "KoreVaultDAO.Module/Dockerfile"
+ },
+ {
+  "ns": "default",
+  "dep": "korenet-lick-autofix",
+  "src": null,
+  "files": 0,
+  "dockerfile": null
+ },
+ {
+  "ns": "default",
+  "dep": "korenet-liquiditycard",
+  "src": "ESSL/ui",
+  "files": 14,
+  "dockerfile": "ESSL/ui/Dockerfile"
+ },
+ {
+  "ns": "default",
+  "dep": "korenet-onofframp",
+  "src": "OnOffRamp.Module",
+  "files": 6,
+  "dockerfile": "OnOffRamp.Module/Dockerfile"
+ },
+ {
+  "ns": "default",
+  "dep": "korenet-rrr",
+  "src": null,
+  "files": 0,
+  "dockerfile": null
+ },
+ {
+  "ns": "default",
+  "dep": "korenet-tokenization",
+  "src": "Tokenization.Module",
+  "files": 4,
+  "dockerfile": "Tokenization.Module/Dockerfile"
+ },
+ {
+  "ns": "default",
+  "dep": "korenet-ucc",
+  "src": "UCC.Module",
+  "files": 9,
+  "dockerfile": "UCC.Module/Dockerfile"
+ },
+ {
+  "ns": "default",
+  "dep": "kores2siban",
+  "src": "KoreS2SIBAN.Module",
+  "files": 9,
+  "dockerfile": "KoreS2SIBAN.Module/Dockerfile"
+ },
+ {
+  "ns": "default",
+  "dep": "koresentinel",
+  "src": null,
+  "files": 0,
+  "dockerfile": null
+ },
+ {
+  "ns": "default",
+  "dep": "ledger-truth",
+  "src": "src/KoreNet.LedgerTruth",
+  "files": 1,
+  "dockerfile": "src/KoreNet.LedgerTruth/Dockerfile"
+ },
+ {
+  "ns": "default",
+  "dep": "lickcli",
+  "src": "LICKCLI",
+  "files": 1,
+  "dockerfile": "LICKCLI/Dockerfile"
+ },
+ {
+  "ns": "default",
+  "dep": "omnibridge",
+  "src": null,
+  "files": 0,
+  "dockerfile": null
+ },
+ {
+  "ns": "default",
+  "dep": "omniview",
+  "src": "services/omniview",
+  "files": 68,
+  "dockerfile": "services/omniview/Dockerfile"
+ },
+ {
+  "ns": "default",
+  "dep": "orchestration",
+  "src": "Enterprise.Orchestration.Module",
+  "files": 7,
+  "dockerfile": "Enterprise.Orchestration.Module/Dockerfile"
+ },
+ {
+  "ns": "default",
+  "dep": "paylockx-monitor",
+  "src": null,
+  "files": 0,
+  "dockerfile": null
+ },
+ {
+  "ns": "default",
+  "dep": "rails-provisioning",
+  "src": null,
+  "files": 0,
+  "dockerfile": null
+ },
+ {
+  "ns": "default",
+  "dep": "regulatory-gateway",
+  "src": "RegulatoryGateway.Module",
+  "files": 2,
+  "dockerfile": "RegulatoryGateway.Module/Dockerfile"
+ },
+ {
+  "ns": "default",
+  "dep": "reporting-platform",
+  "src": null,
+  "files": 0,
+  "dockerfile": null
+ },
+ {
+  "ns": "default",
+  "dep": "sa-payment-visibility",
+  "src": "KoreNet.SAPaymentVisibility.Module",
+  "files": 23,
+  "dockerfile": "KoreNet.SAPaymentVisibility.Module/Dockerfile"
+ },
+ {
+  "ns": "default",
+  "dep": "sentinel-chat",
+  "src": null,
+  "files": 0,
+  "dockerfile": null
+ },
+ {
+  "ns": "default",
+  "dep": "sentinel-web",
+  "src": "SentinelWebApi",
+  "files": 47,
+  "dockerfile": "SentinelWebApi/Dockerfile"
+ },
+ {
+  "ns": "default",
+  "dep": "stripe-webhook-injector",
+  "src": "Sentinel/Web",
+  "files": 2,
+  "dockerfile": "Sentinel/Web/Dockerfile"
+ },
+ {
+  "ns": "default",
+  "dep": "tenant-identity",
+  "src": null,
+  "files": 0,
+  "dockerfile": null
+ },
+ {
+  "ns": "default",
+  "dep": "unify",
+  "src": null,
+  "files": 0,
+  "dockerfile": null
+ },
+ {
+  "ns": "kip-system",
+  "dep": "lick-cert-renewal",
+  "src": null,
+  "files": 0,
+  "dockerfile": null
+ },
+ {
+  "ns": "korenet",
+  "dep": "bank-onboarding-enhanced",
+  "src": null,
+  "files": 0,
+  "dockerfile": null
+ },
+ {
+  "ns": "korenet",
+  "dep": "globalmesh-dashboard",
+  "src": "GlobalMesh.Dashboard",
+  "files": 3,
+  "dockerfile": "GlobalMesh.Dashboard/Dockerfile"
+ },
+ {
+  "ns": "korenet",
+  "dep": "korenet-akskoreneet-afri-commodity-nexus",
+  "src": null,
+  "files": 0,
+  "dockerfile": null
+ },
+ {
+  "ns": "korenet",
+  "dep": "korenet-akskoreneet-afri-token",
+  "src": null,
+  "files": 0,
+  "dockerfile": null
+ },
+ {
+  "ns": "korenet",
+  "dep": "korenet-akskoreneet-atomic-settlement",
+  "src": "AtomicSettlement.Module",
+  "files": 5,
+  "dockerfile": "AtomicSettlement.Module/Dockerfile"
+ },
+ {
+  "ns": "korenet",
+  "dep": "korenet-akskoreneet-benjii-frontend",
+  "src": "frontend",
+  "files": 42,
+  "dockerfile": "frontend/Dockerfile"
+ },
+ {
+  "ns": "korenet",
+  "dep": "korenet-akskoreneet-bridge-bsc-polygon",
+  "src": null,
+  "files": 0,
+  "dockerfile": null
+ },
+ {
+  "ns": "korenet",
+  "dep": "korenet-akskoreneet-bridge-tron-eth",
+  "src": null,
+  "files": 0,
+  "dockerfile": null
+ },
+ {
+  "ns": "korenet",
+  "dep": "korenet-akskoreneet-carbon-credits",
+  "src": null,
+  "files": 0,
+  "dockerfile": null
+ },
+ {
+  "ns": "korenet",
+  "dep": "korenet-akskoreneet-compliance-sa",
+  "src": "src/modules/KoreNet.Compliance.SA/KoreNet.Compliance.SA.Host",
+  "files": 2,
+  "dockerfile": "src/modules/KoreNet.Compliance.SA/KoreNet.Compliance.SA.Host/Dockerfile"
+ },
+ {
+  "ns": "korenet",
+  "dep": "korenet-akskoreneet-energy-credits",
+  "src": null,
+  "files": 0,
+  "dockerfile": null
+ },
+ {
+  "ns": "korenet",
+  "dep": "korenet-akskoreneet-forensic-pack",
+  "src": "src/KoreNet.ForensicPack",
+  "files": 1,
+  "dockerfile": "src/KoreNet.ForensicPack/Dockerfile"
+ },
+ {
+  "ns": "korenet",
+  "dep": "korenet-akskoreneet-form-43-101",
+  "src": null,
+  "files": 0,
+  "dockerfile": null
+ },
+ {
+  "ns": "korenet",
+  "dep": "korenet-akskoreneet-gold-tourism",
+  "src": null,
+  "files": 0,
+  "dockerfile": null
+ },
+ {
+  "ns": "korenet",
+  "dep": "korenet-akskoreneet-iot-rfid-tracking",
+  "src": null,
+  "files": 0,
+  "dockerfile": null
+ },
+ {
+  "ns": "korenet",
+  "dep": "korenet-akskoreneet-koreglobal",
+  "src": "KoreGlobal.Module",
+  "files": 8,
+  "dockerfile": "KoreGlobal.Module/Dockerfile"
+ },
+ {
+  "ns": "korenet",
+  "dep": "korenet-akskoreneet-koremesh",
+  "src": "KoreMesh.Module",
+  "files": 7,
+  "dockerfile": "KoreMesh.Module/Dockerfile"
+ },
+ {
+  "ns": "korenet",
+  "dep": "korenet-akskoreneet-korequantum",
+  "src": "KoreQuantum.Module",
+  "files": 8,
+  "dockerfile": "KoreQuantum.Module/Dockerfile"
+ },
+ {
+  "ns": "korenet",
+  "dep": "korenet-akskoreneet-ledger-monitor",
+  "src": null,
+  "files": 0,
+  "dockerfile": null
+ },
+ {
+  "ns": "korenet",
+  "dep": "korenet-akskoreneet-ledger-truth",
+  "src": "src/KoreNet.LedgerTruth",
+  "files": 1,
+  "dockerfile": "src/KoreNet.LedgerTruth/Dockerfile"
+ },
+ {
+  "ns": "korenet",
+  "dep": "korenet-akskoreneet-lick-autofix",
+  "src": null,
+  "files": 0,
+  "dockerfile": null
+ },
+ {
+  "ns": "korenet",
+  "dep": "korenet-akskoreneet-onofframp",
+  "src": "OnOffRamp.Module",
+  "files": 6,
+  "dockerfile": "OnOffRamp.Module/Dockerfile"
+ },
+ {
+  "ns": "korenet",
+  "dep": "korenet-akskoreneet-paylockx-monitor",
+  "src": null,
+  "files": 0,
+  "dockerfile": null
+ },
+ {
+  "ns": "korenet",
+  "dep": "korenet-akskoreneet-reliability-service",
+  "src": null,
+  "files": 0,
+  "dockerfile": null
+ },
+ {
+  "ns": "korenet",
+  "dep": "korenet-akskoreneet-risk-engine",
+  "src": null,
+  "files": 0,
+  "dockerfile": null
+ },
+ {
+  "ns": "korenet",
+  "dep": "korenet-akskoreneet-rrr",
+  "src": null,
+  "files": 0,
+  "dockerfile": null
+ },
+ {
+  "ns": "korenet",
+  "dep": "korenet-akskoreneet-security-enforcement",
+  "src": null,
+  "files": 0,
+  "dockerfile": null
+ },
+ {
+  "ns": "korenet",
+  "dep": "korenet-akskoreneet-sentinel-enforce",
+  "src": "src/KoreNet.SentinelEnforce",
+  "files": 1,
+  "dockerfile": "src/KoreNet.SentinelEnforce/Dockerfile"
+ },
+ {
+  "ns": "korenet",
+  "dep": "korenet-akskoreneet-shadow-balancing",
+  "src": null,
+  "files": 0,
+  "dockerfile": null
+ },
+ {
+  "ns": "korenet",
+  "dep": "korenet-akskoreneet-skr-issuance",
+  "src": null,
+  "files": 0,
+  "dockerfile": null
+ },
+ {
+  "ns": "korenet",
+  "dep": "korenet-akskoreneet-spot-commodity-exchange",
+  "src": null,
+  "files": 0,
+  "dockerfile": null
+ },
+ {
+  "ns": "korenet",
+  "dep": "korenet-akskoreneet-validation",
+  "src": "Validation.Module",
+  "files": 3,
+  "dockerfile": "Validation.Module/Dockerfile"
+ },
+ {
+  "ns": "korenet",
+  "dep": "korenet-akskoreneet-workflow-job",
+  "src": "src/services/workflow",
+  "files": 3,
+  "dockerfile": "src/services/workflow/Dockerfile"
+ },
+ {
+  "ns": "korenet",
+  "dep": "lick-autofix",
+  "src": null,
+  "files": 0,
+  "dockerfile": null
+ },
+ {
+  "ns": "korenet",
+  "dep": "lickcli",
+  "src": "LICKCLI",
+  "files": 1,
+  "dockerfile": "LICKCLI/Dockerfile"
+ },
+ {
+  "ns": "korenet",
+  "dep": "paylockx-monitor",
+  "src": null,
+  "files": 0,
+  "dockerfile": null
+ },
+ {
+  "ns": "korenet",
+  "dep": "unify",
+  "src": null,
+  "files": 0,
+  "dockerfile": null
+ },
+ {
+  "ns": "korenet-validators",
+  "dep": "arbitrum-validator",
+  "src": null,
+  "files": 0,
+  "dockerfile": null
+ },
+ {
+  "ns": "korenet-validators",
+  "dep": "arbitrumone-validator",
+  "src": null,
+  "files": 0,
+  "dockerfile": null
+ },
+ {
+  "ns": "korenet-validators",
+  "dep": "avalanche-validator",
+  "src": null,
+  "files": 0,
+  "dockerfile": null
+ },
+ {
+  "ns": "korenet-validators",
+  "dep": "bitcoin-validator",
+  "src": null,
+  "files": 0,
+  "dockerfile": null
+ },
+ {
+  "ns": "korenet-validators",
+  "dep": "bridge-korechain-arbitrumnova",
+  "src": null,
+  "files": 0,
+  "dockerfile": null
+ },
+ {
+  "ns": "korenet-validators",
+  "dep": "bridge-korechain-arbitrumone",
+  "src": null,
+  "files": 0,
+  "dockerfile": null
+ },
+ {
+  "ns": "korenet-validators",
+  "dep": "bridge-korechain-polygonhermez",
+  "src": null,
+  "files": 0,
+  "dockerfile": null
+ },
+ {
+  "ns": "korenet-validators",
+  "dep": "bridge-korechain-polygonpos",
+  "src": null,
+  "files": 0,
+  "dockerfile": null
+ },
+ {
+  "ns": "korenet-validators",
+  "dep": "bridge-korechain-polygonzkevm",
+  "src": null,
+  "files": 0,
+  "dockerfile": null
+ },
+ {
+  "ns": "korenet-validators",
+  "dep": "bsc-validator",
+  "src": null,
+  "files": 0,
+  "dockerfile": null
+ },
+ {
+  "ns": "korenet-validators",
+  "dep": "ethereum-validator",
+  "src": null,
+  "files": 0,
+  "dockerfile": null
+ },
+ {
+  "ns": "korenet-validators",
+  "dep": "korechain-validator",
+  "src": "KoreChain.Validators",
+  "files": 130,
+  "dockerfile": "KoreChain.Validators/Dockerfile"
+ },
+ {
+  "ns": "korenet-validators",
+  "dep": "polygon-validator",
+  "src": null,
+  "files": 0,
+  "dockerfile": null
+ },
+ {
+  "ns": "korenet-validators",
+  "dep": "polygonpos-validator",
+  "src": null,
+  "files": 0,
+  "dockerfile": null
+ },
+ {
+  "ns": "korenet-validators",
+  "dep": "tron-validator",
+  "src": null,
+  "files": 0,
+  "dockerfile": null
+ },
+ {
+  "ns": "korenetprod",
+  "dep": "korechain-validators",
+  "src": "KoreChain.Validators",
+  "files": 130,
+  "dockerfile": "KoreChain.Validators/Dockerfile"
+ },
+ {
+  "ns": "korenetprod",
+  "dep": "korenet",
+  "src": "KoreNet.API",
+  "files": 1251,
+  "dockerfile": "KoreNet.API/Dockerfile"
+ },
+ {
+  "ns": "korenetprod",
+  "dep": "korenet-data",
+  "src": "Fabric.Data",
+  "files": 295,
+  "dockerfile": "Fabric.Data/Dockerfile"
+ },
+ {
+  "ns": "koresafe-wallets",
+  "dep": "koresafe-wallet-service",
+  "src": null,
+  "files": 0,
+  "dockerfile": null
+ },
+ {
+  "ns": "koresafe-wallets",
+  "dep": "vale-network-integration",
+  "src": null,
+  "files": 0,
+  "dockerfile": null
+ },
+ {
+  "ns": "satellite-network",
+  "dep": "satellite-network",
+  "src": null,
+  "files": 0,
+  "dockerfile": null
+ }
+]

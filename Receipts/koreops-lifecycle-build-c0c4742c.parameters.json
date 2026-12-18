@@ -1,0 +1,13 @@
+{
+  "sourceSha": "c0c4742c07ae9f1943c9aac3882b67fc2f0aba36",
+  "execute": true,
+  "timeoutSeconds": 3600,
+  "executionIntentObject": {
+    "runbookId": "RB-GLOBALPIPELINES-IMAGE-BUILD-001",
+    "requestedAction": "BUILD_EXECUTOR_WITH_MERGED_KOREOPS_LIFECYCLE",
+    "reason": "Build the executor containing merged KoreOps bearer-only renewal, pinned binding installation and guarded rollout handlers from current main. The existing self-hosted workflow also produces its standard GlobalPipelines image. This request builds only those two images; it does not build the separate KoreOps, KoreBridge or OneKore application images, deploy workloads, issue credentials or certify the platform.",
+    "movesMoney": false,
+    "deploymentPerformed": false,
+    "credentialIssuancePerformed": false
+  }
+}

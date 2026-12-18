@@ -1,0 +1,58 @@
+{
+  "version": "7.7.7",
+  "folderName": "Sharon_Mashinya_EMP-923811",
+  "beneficiaryId": "EMP-923811",
+  "beneficiaryName": "Sharon Mashinya",
+  "runbookId": "EPR-RB-20260619004730-3DB4C69A",
+  "documents": {
+    "proofOfPayment": {
+      "json": "Proof_of_Payment.json",
+      "txt": "Proof_of_Payment_STAMPED_SEALED.txt"
+    },
+    "transferSlip": {
+      "json": "Transfer_Slip.json",
+      "txt": "Transfer_Slip_STAMPED_SEALED.txt"
+    },
+    "eftConfirmation": {
+      "json": "EFT_Confirmation.json",
+      "txt": "EFT_Confirmation_STAMPED_SEALED.txt"
+    },
+    "mt910PayrollConfirmation": {
+      "json": "MT910_Payroll_Credit_Confirmation_STAMPED_SEALED.json",
+      "txt": "MT910_Payroll_Credit_Confirmation_STAMPED_SEALED_STAMPED_SEALED.txt"
+    },
+    "mt950PayrollStatement": {
+      "json": "MT950_Payroll_Statement_STAMPED_SEALED.json",
+      "txt": "MT950_Payroll_Statement_STAMPED_SEALED_STAMPED_SEALED.txt",
+      "fin_txt": "MT950_Payroll_Statement_FIN.txt"
+    }
+  },
+  "payslip": null,
+  "fullPayPackPdf": null,
+  "welcomeLetter": {
+    "welcomeLetterTxt": "Welcome_Letter.txt",
+    "welcomeLetterHtml": "Welcome_Letter.html",
+    "cardDetailsJson": "KoreOne_Card_Details.json",
+    "welcomeLetterPdf": "Welcome_Letter.pdf"
+  },
+  "generatedAtUtc": "2026-06-19T00:49:07Z",
+  "mt910Ref": "MT910-PAY-C0D5674B",
+  "mt950Ref": "MT950-PAY-FEDDB023",
+  "payrollSwiftDocuments": {
+    "mt910Ref": "MT910-PAY-C0D5674B",
+    "mt910DocumentId": "MT910-PAY-C0D5674B",
+    "mt950Ref": "MT950-PAY-FEDDB023",
+    "mt950DocumentId": "MT950-PAY-FEDDB023"
+  },
+  "sovereignStackRefs": {
+    "payPackVersion": "7.7.7",
+    "lickVersion": "V6",
+    "quantumHandshake": "QU.E.S.T-v1.0.0",
+    "authority": "KoreNet Sovereign Authority",
+    "status": "STAMPED_AND_SEALED",
+    "mt910Ref": "MT910-PAY-C0D5674B",
+    "mt910DocumentId": "MT910-PAY-C0D5674B",
+    "mt950Ref": "MT950-PAY-FEDDB023",
+    "mt950DocumentId": "MT950-PAY-FEDDB023"
+  }
+}

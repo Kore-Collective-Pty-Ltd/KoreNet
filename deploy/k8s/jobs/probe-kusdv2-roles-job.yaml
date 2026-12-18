@@ -1,0 +1,63 @@
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: probe-kusdv2-roles-20260612
+  namespace: korenet
+spec:
+  backoffLimit: 0
+  ttlSecondsAfterFinished: 3600
+  template:
+    spec:
+      restartPolicy: Never
+      containers:
+        - name: probe
+          image: python:3.12-slim
+          command:
+            - /bin/sh
+            - -c
+            - |
+              pip install --no-cache-dir web3 >/dev/null
+              python - <<'PY'
+              from web3 import Web3
+              w3 = Web3(Web3.HTTPProvider("http://korechain-besu.korenet.svc.cluster.local:8545"))
+              kusdv2 = Web3.to_checksum_address("0xe7f1725E7734CE288F8367e1Bb143E90bb3F0512")
+              nml = Web3.to_checksum_address("0x0165878A594ca255338adfa4d48449f69242Eb8F")
+              deployer = Web3.to_checksum_address("0xf39Fd6e51aad88F6F4ce6aB8827279cffFb92266")
+              ksafe = Web3.to_checksum_address("0x5b73C48d5829F8454B4f7087535480B55EA1Fc25")
+              kusd = Web3.to_checksum_address("0x959922bE3CAee4b8Cd9a407cc3ac1C251C2007B1")
+
+              abi = [{
+                  "inputs": [{"name": "role", "type": "bytes32"}, {"name": "account", "type": "address"}],
+                  "name": "hasRole",
+                  "outputs": [{"type": "bool"}],
+                  "stateMutability": "view",
+                  "type": "function",
+              }, {
+                  "inputs": [],
+                  "name": "totalSupply",
+                  "outputs": [{"type": "uint256"}],
+                  "stateMutability": "view",
+                  "type": "function",
+              }, {
+                  "constant": True,
+                  "inputs": [{"name": "account", "type": "address"}],
+                  "name": "balanceOf",
+                  "outputs": [{"name": "", "type": "uint256"}],
+                  "type": "function",
+              }]
+
+              roles = ["DEFAULT_ADMIN_ROLE", "CONTROLLER_ROLE", "MINTER_ROLE", "PAUSER_ROLE"]
+              for token_name, addr in [("KUSDv2", kusdv2), ("KUSD", kusd)]:
+                  c = w3.eth.contract(address=addr, abi=abi)
+                  print(f"=== {token_name} {addr} ===")
+                  print("total_supply", c.functions.totalSupply().call() / 1e6)
+                  print("koresafe", c.functions.balanceOf(ksafe).call() / 1e6)
+                  print("deployer", c.functions.balanceOf(deployer).call() / 1e6)
+                  for r in roles:
+                      role = Web3.keccak(text=r) if r != "DEFAULT_ADMIN_ROLE" else bytes([0]*32)
+                      if r == "DEFAULT_ADMIN_ROLE":
+                          role = bytes([0]*32)
+                      d = c.functions.hasRole(role, deployer).call()
+                      n = c.functions.hasRole(role, nml).call()
+                      print(f"  {r} deployer={d} nml={n}")
+              PY

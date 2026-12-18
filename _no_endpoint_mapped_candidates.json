@@ -1,0 +1,432 @@
+﻿[
+    {
+        "namespace":  "default",
+        "ingress":  "cardprocessor",
+        "host":  "cardprocessor.korenet.cloud",
+        "service":  "cardprocessor",
+        "srcEndpointAddresses":  0,
+        "candidateTargetNamespace":  null,
+        "candidateTargetAddresses":  0,
+        "hasCrossNamespaceHealthyTwin":  false
+    },
+    {
+        "namespace":  "default",
+        "ingress":  "korenet-korenet-api-client",
+        "host":  "korenet-api-client.korenet.cloud",
+        "service":  "korenet-korenet-api-client",
+        "srcEndpointAddresses":  0,
+        "candidateTargetNamespace":  null,
+        "candidateTargetAddresses":  0,
+        "hasCrossNamespaceHealthyTwin":  false
+    },
+    {
+        "namespace":  "default",
+        "ingress":  "korenet-kraken",
+        "host":  "kraken.korenet.cloud",
+        "service":  "korenet-kraken",
+        "srcEndpointAddresses":  0,
+        "candidateTargetNamespace":  null,
+        "candidateTargetAddresses":  0,
+        "hasCrossNamespaceHealthyTwin":  false
+    },
+    {
+        "namespace":  "default",
+        "ingress":  "korenet-nft",
+        "host":  "nft.korenet.cloud",
+        "service":  "korenet-nft",
+        "srcEndpointAddresses":  0,
+        "candidateTargetNamespace":  null,
+        "candidateTargetAddresses":  0,
+        "hasCrossNamespaceHealthyTwin":  false
+    },
+    {
+        "namespace":  "default",
+        "ingress":  "korenet-node-management",
+        "host":  "nodes.korenet.cloud",
+        "service":  "korenet-node-management",
+        "srcEndpointAddresses":  0,
+        "candidateTargetNamespace":  null,
+        "candidateTargetAddresses":  0,
+        "hasCrossNamespaceHealthyTwin":  false
+    },
+    {
+        "namespace":  "default",
+        "ingress":  "korenet-nostro-management",
+        "host":  "nostro.korenet.cloud",
+        "service":  "korenet-nostro-management",
+        "srcEndpointAddresses":  0,
+        "candidateTargetNamespace":  null,
+        "candidateTargetAddresses":  0,
+        "hasCrossNamespaceHealthyTwin":  false
+    },
+    {
+        "namespace":  "default",
+        "ingress":  "korenet-okx",
+        "host":  "okx.korenet.cloud",
+        "service":  "korenet-okx",
+        "srcEndpointAddresses":  0,
+        "candidateTargetNamespace":  null,
+        "candidateTargetAddresses":  0,
+        "hasCrossNamespaceHealthyTwin":  false
+    },
+    {
+        "namespace":  "default",
+        "ingress":  "korenet-quantumhandshake",
+        "host":  "quantumhandshake.korenet.cloud",
+        "service":  "korenet-quantumhandshake",
+        "srcEndpointAddresses":  0,
+        "candidateTargetNamespace":  null,
+        "candidateTargetAddresses":  0,
+        "hasCrossNamespaceHealthyTwin":  false
+    },
+    {
+        "namespace":  "default",
+        "ingress":  "korenet-rails",
+        "host":  "rails.korenet.cloud",
+        "service":  "korenet-rails",
+        "srcEndpointAddresses":  0,
+        "candidateTargetNamespace":  null,
+        "candidateTargetAddresses":  0,
+        "hasCrossNamespaceHealthyTwin":  false
+    },
+    {
+        "namespace":  "default",
+        "ingress":  "korenet-rrr",
+        "host":  "rrr.korenet.cloud",
+        "service":  "korenet-rrr",
+        "srcEndpointAddresses":  0,
+        "candidateTargetNamespace":  null,
+        "candidateTargetAddresses":  0,
+        "hasCrossNamespaceHealthyTwin":  false
+    },
+    {
+        "namespace":  "default",
+        "ingress":  "korenet-sahara",
+        "host":  "sahara.korenet.cloud",
+        "service":  "korenet-sahara",
+        "srcEndpointAddresses":  0,
+        "candidateTargetNamespace":  null,
+        "candidateTargetAddresses":  0,
+        "hasCrossNamespaceHealthyTwin":  false
+    },
+    {
+        "namespace":  "default",
+        "ingress":  "korenet-smart-contract-deployment",
+        "host":  "smart-contract-deployment.korenet.cloud",
+        "service":  "korenet-smart-contract-deployment",
+        "srcEndpointAddresses":  0,
+        "candidateTargetNamespace":  null,
+        "candidateTargetAddresses":  0,
+        "hasCrossNamespaceHealthyTwin":  false
+    },
+    {
+        "namespace":  "default",
+        "ingress":  "korenet-sovereign-escrow",
+        "host":  "sovereign-escrow.korenet.cloud",
+        "service":  "korenet-sovereign-escrow",
+        "srcEndpointAddresses":  0,
+        "candidateTargetNamespace":  null,
+        "candidateTargetAddresses":  0,
+        "hasCrossNamespaceHealthyTwin":  false
+    },
+    {
+        "namespace":  "default",
+        "ingress":  "korenet-toggle-management",
+        "host":  "toggle.korenet.cloud",
+        "service":  "korenet-toggle-management",
+        "srcEndpointAddresses":  0,
+        "candidateTargetNamespace":  null,
+        "candidateTargetAddresses":  0,
+        "hasCrossNamespaceHealthyTwin":  false
+    },
+    {
+        "namespace":  "default",
+        "ingress":  "korenet-token-launch",
+        "host":  "token-launch.korenet.cloud",
+        "service":  "korenet-token-launch",
+        "srcEndpointAddresses":  0,
+        "candidateTargetNamespace":  null,
+        "candidateTargetAddresses":  0,
+        "hasCrossNamespaceHealthyTwin":  false
+    },
+    {
+        "namespace":  "default",
+        "ingress":  "korenet-topology",
+        "host":  "topology.korenet.cloud",
+        "service":  "korenet-topology",
+        "srcEndpointAddresses":  0,
+        "candidateTargetNamespace":  null,
+        "candidateTargetAddresses":  0,
+        "hasCrossNamespaceHealthyTwin":  false
+    },
+    {
+        "namespace":  "default",
+        "ingress":  "korenet-transaction-gate",
+        "host":  "transaction-gate.korenet.cloud",
+        "service":  "korenet-transaction-gate",
+        "srcEndpointAddresses":  0,
+        "candidateTargetNamespace":  null,
+        "candidateTargetAddresses":  0,
+        "hasCrossNamespaceHealthyTwin":  false
+    },
+    {
+        "namespace":  "default",
+        "ingress":  "korenet-uma-grpc",
+        "host":  "uma-grpc.korenet.cloud",
+        "service":  "korenet-uma",
+        "srcEndpointAddresses":  0,
+        "candidateTargetNamespace":  null,
+        "candidateTargetAddresses":  0,
+        "hasCrossNamespaceHealthyTwin":  false
+    },
+    {
+        "namespace":  "default",
+        "ingress":  "korenet-usa",
+        "host":  "usa.korenet.cloud",
+        "service":  "korenet-usa",
+        "srcEndpointAddresses":  0,
+        "candidateTargetNamespace":  null,
+        "candidateTargetAddresses":  0,
+        "hasCrossNamespaceHealthyTwin":  false
+    },
+    {
+        "namespace":  "default",
+        "ingress":  "migration-runner-infra",
+        "host":  "migration-runner-infra.korenet.cloud",
+        "service":  "migration-runner-infra",
+        "srcEndpointAddresses":  0,
+        "candidateTargetNamespace":  null,
+        "candidateTargetAddresses":  0,
+        "hasCrossNamespaceHealthyTwin":  false
+    },
+    {
+        "namespace":  "default",
+        "ingress":  "korenet-rpc",
+        "host":  "rpc.korenet.cloud",
+        "service":  "rpc",
+        "srcEndpointAddresses":  0,
+        "candidateTargetNamespace":  null,
+        "candidateTargetAddresses":  0,
+        "hasCrossNamespaceHealthyTwin":  false
+    },
+    {
+        "namespace":  "default",
+        "ingress":  "korenet-testnet-rpc",
+        "host":  "testnet-rpc.korenet.cloud",
+        "service":  "testnet-rpc",
+        "srcEndpointAddresses":  0,
+        "candidateTargetNamespace":  null,
+        "candidateTargetAddresses":  0,
+        "hasCrossNamespaceHealthyTwin":  false
+    },
+    {
+        "namespace":  "default",
+        "ingress":  "korenet-ws-rpc-dot",
+        "host":  "ws.rpc.korenet.cloud",
+        "service":  "ws-rpc",
+        "srcEndpointAddresses":  0,
+        "candidateTargetNamespace":  null,
+        "candidateTargetAddresses":  0,
+        "hasCrossNamespaceHealthyTwin":  false
+    },
+    {
+        "namespace":  "default",
+        "ingress":  "korenet-ws-rpc",
+        "host":  "ws-rpc.korenet.cloud",
+        "service":  "ws-rpc",
+        "srcEndpointAddresses":  0,
+        "candidateTargetNamespace":  null,
+        "candidateTargetAddresses":  0,
+        "hasCrossNamespaceHealthyTwin":  false
+    },
+    {
+        "namespace":  "korenet",
+        "ingress":  "korenet-akskoreneet-koreswiftnet",
+        "host":  "swiftnet.korenet.cloud",
+        "service":  "korenet-akskoreneet-koreswiftnet",
+        "srcEndpointAddresses":  0,
+        "candidateTargetNamespace":  null,
+        "candidateTargetAddresses":  0,
+        "hasCrossNamespaceHealthyTwin":  false
+    },
+    {
+        "namespace":  "korenet",
+        "ingress":  "korenet-akskoreneet-quest",
+        "host":  "quest.korenet.cloud",
+        "service":  "korenet-akskoreneet-quest",
+        "srcEndpointAddresses":  0,
+        "candidateTargetNamespace":  null,
+        "candidateTargetAddresses":  0,
+        "hasCrossNamespaceHealthyTwin":  false
+    },
+    {
+        "namespace":  "korenet",
+        "ingress":  "korenet-akskoreneet-stripe-webhook-injector",
+        "host":  "stripe-injector.korenet.cloud",
+        "service":  "korenet-akskoreneet-stripe-webhook-injector",
+        "srcEndpointAddresses":  0,
+        "candidateTargetNamespace":  null,
+        "candidateTargetAddresses":  0,
+        "hasCrossNamespaceHealthyTwin":  false
+    },
+    {
+        "namespace":  "korenet",
+        "ingress":  "korenet-akskoreneet-treasury-grpc",
+        "host":  "treasury-grpc.korenet.cloud",
+        "service":  "korenet-akskoreneet-treasury",
+        "srcEndpointAddresses":  0,
+        "candidateTargetNamespace":  null,
+        "candidateTargetAddresses":  0,
+        "hasCrossNamespaceHealthyTwin":  false
+    },
+    {
+        "namespace":  "korenet",
+        "ingress":  "korenet-akskoreneet-treasury-grpc",
+        "host":  "koretreasury-grpc.korenet.cloud",
+        "service":  "korenet-akskoreneet-treasury",
+        "srcEndpointAddresses":  0,
+        "candidateTargetNamespace":  null,
+        "candidateTargetAddresses":  0,
+        "hasCrossNamespaceHealthyTwin":  false
+    },
+    {
+        "namespace":  "korenet",
+        "ingress":  "korenet-akskoreneet-treasury",
+        "host":  "koretreasury.korenet.cloud",
+        "service":  "korenet-akskoreneet-treasury",
+        "srcEndpointAddresses":  0,
+        "candidateTargetNamespace":  null,
+        "candidateTargetAddresses":  0,
+        "hasCrossNamespaceHealthyTwin":  false
+    },
+    {
+        "namespace":  "korenet",
+        "ingress":  "korenet-akskoreneet-unify",
+        "host":  "unify.korenet.cloud",
+        "service":  "korenet-akskoreneet-unify",
+        "srcEndpointAddresses":  0,
+        "candidateTargetNamespace":  null,
+        "candidateTargetAddresses":  0,
+        "hasCrossNamespaceHealthyTwin":  false
+    },
+    {
+        "namespace":  "korenet",
+        "ingress":  "korenet-akskoreneet-unify",
+        "host":  "unified.korenet.cloud",
+        "service":  "korenet-akskoreneet-unify",
+        "srcEndpointAddresses":  0,
+        "candidateTargetNamespace":  null,
+        "candidateTargetAddresses":  0,
+        "hasCrossNamespaceHealthyTwin":  false
+    },
+    {
+        "namespace":  "korenet",
+        "ingress":  "koreops",
+        "host":  "koreops.korenet.cloud",
+        "service":  "koreops",
+        "srcEndpointAddresses":  0,
+        "candidateTargetNamespace":  null,
+        "candidateTargetAddresses":  0,
+        "hasCrossNamespaceHealthyTwin":  false
+    },
+    {
+        "namespace":  "korenet",
+        "ingress":  "liquiditycard",
+        "host":  "liquiditycard.korenet.cloud",
+        "service":  "liquiditycard",
+        "srcEndpointAddresses":  0,
+        "candidateTargetNamespace":  null,
+        "candidateTargetAddresses":  0,
+        "hasCrossNamespaceHealthyTwin":  false
+    },
+    {
+        "namespace":  "korenet",
+        "ingress":  "reconciliation-cron",
+        "host":  "reconciliation-cron.korenet.cloud",
+        "service":  "reconciliation-cron",
+        "srcEndpointAddresses":  0,
+        "candidateTargetNamespace":  null,
+        "candidateTargetAddresses":  0,
+        "hasCrossNamespaceHealthyTwin":  false
+    },
+    {
+        "namespace":  "korenet",
+        "ingress":  "treasury-dashboard-build",
+        "host":  "treasury-dashboard-build.korenet.cloud",
+        "service":  "treasury-dashboard-build",
+        "srcEndpointAddresses":  0,
+        "candidateTargetNamespace":  null,
+        "candidateTargetAddresses":  0,
+        "hasCrossNamespaceHealthyTwin":  false
+    },
+    {
+        "namespace":  "korenet",
+        "ingress":  "unify",
+        "host":  "unify.korenet.cloud",
+        "service":  "unify",
+        "srcEndpointAddresses":  0,
+        "candidateTargetNamespace":  null,
+        "candidateTargetAddresses":  0,
+        "hasCrossNamespaceHealthyTwin":  false
+    },
+    {
+        "namespace":  "korenet",
+        "ingress":  "unify",
+        "host":  "unified.korenet.cloud",
+        "service":  "unify",
+        "srcEndpointAddresses":  0,
+        "candidateTargetNamespace":  null,
+        "candidateTargetAddresses":  0,
+        "hasCrossNamespaceHealthyTwin":  false
+    },
+    {
+        "namespace":  "korenetprod",
+        "ingress":  "korenet-treasury-grpc",
+        "host":  "treasury-grpc.korenet.cloud",
+        "service":  "korenet-treasury",
+        "srcEndpointAddresses":  0,
+        "candidateTargetNamespace":  null,
+        "candidateTargetAddresses":  0,
+        "hasCrossNamespaceHealthyTwin":  false
+    },
+    {
+        "namespace":  "korenetprod",
+        "ingress":  "korenet-treasury-grpc",
+        "host":  "koretreasury-grpc.korenet.cloud",
+        "service":  "korenet-treasury",
+        "srcEndpointAddresses":  0,
+        "candidateTargetNamespace":  null,
+        "candidateTargetAddresses":  0,
+        "hasCrossNamespaceHealthyTwin":  false
+    },
+    {
+        "namespace":  "korenetprod",
+        "ingress":  "korenet-treasury",
+        "host":  "koretreasury.korenet.cloud",
+        "service":  "korenet-treasury",
+        "srcEndpointAddresses":  0,
+        "candidateTargetNamespace":  null,
+        "candidateTargetAddresses":  0,
+        "hasCrossNamespaceHealthyTwin":  false
+    },
+    {
+        "namespace":  "korenetprod",
+        "ingress":  "lickcli",
+        "host":  "lickcli.korenet.cloud",
+        "service":  "lickcli",
+        "srcEndpointAddresses":  0,
+        "candidateTargetNamespace":  null,
+        "candidateTargetAddresses":  0,
+        "hasCrossNamespaceHealthyTwin":  false
+    },
+    {
+        "namespace":  "korenetprod",
+        "ingress":  "sentinelcli",
+        "host":  "sentinelcli.korenet.cloud",
+        "service":  "sentinelcli",
+        "srcEndpointAddresses":  0,
+        "candidateTargetNamespace":  null,
+        "candidateTargetAddresses":  0,
+        "hasCrossNamespaceHealthyTwin":  false
+    }
+]

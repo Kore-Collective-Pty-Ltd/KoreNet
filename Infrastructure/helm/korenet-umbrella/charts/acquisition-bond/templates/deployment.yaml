@@ -1,0 +1,203 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ include "acquisition-bond.fullname" . }}
+  namespace: {{ .Release.Namespace }}
+  labels: {{ include "acquisition-bond.labels" . | nindent 4 }}
+  annotations:
+    argocd.argoproj.io/sync-options: Replace=true
+spec:
+  {{- if not .Values.autoscaling.enabled }}
+  replicas: {{ .Values.replicaCount }}
+  {{- end }}
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels: {{ include "acquisition-bond.selectorLabels" . | nindent 6 }}
+  template:
+    metadata:
+      annotations:
+        {{- with .Values.podAnnotations }}
+        {{- toYaml . | nindent 8 }}
+        {{- end }}
+      labels: {{ include "acquisition-bond.selectorLabels" . | nindent 8 }}
+    spec:
+      {{- with .Values.imagePullSecrets }}
+      imagePullSecrets:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+      serviceAccountName: {{ include "acquisition-bond.serviceAccountName" . }}
+      securityContext:
+        {{- toYaml .Values.podSecurityContext | nindent 8 }}
+      containers:
+      - name: {{ .Chart.Name }}
+        securityContext:
+          {{- toYaml .Values.securityContext | nindent 12 }}
+        image: "{{ .Values.image.repository }}:{{ .Values.image.tag | default .Chart.AppVersion }}"
+        imagePullPolicy: {{ .Values.image.pullPolicy }}
+        ports:
+        - name: http
+          containerPort: 8080
+          protocol: TCP
+        - name: grpc
+          containerPort: 50051
+          protocol: TCP
+        env:
+        - name: Teams__ApprovalPersistence__ExpectedDatabase
+          value: KoreNetProd
+{{- $reservedEnv := dict "AZURE_CLIENT_ID" true "AZURE_CLIENT_SECRET" true "AZURE_SERVICEBUS_CONNECTION_STRING" true "AZURE_TENANT_ID" true "AzureServiceBus__ConnectionString" true "COSMOSDB_ACCOUNT_NAME" true "COSMOSDB_CONTAINER_NAME" true "COSMOSDB_DATABASE_NAME" true "ConnectionStrings__FabricDb" true "ConnectionStrings__FabricSqlDb" true "ConnectionStrings__PostgresConnection" true "ConnectionStrings__Redis" true "ConnectionStrings__ServiceBus" true "DATABASE_CONNECTION_STRING" true "ENCRYPTION_KEY" true "FABRIC_DB_PROVIDER" true "HMAC_KEY" true "JWT__SecretKey" true "KORELEDGER_ENDPOINT" true "KORE_DB_PROVIDER" true "LLOYDS_API_ENDPOINT" true "LLOYDS_PAYOUT_MULTIPLIER" true "MicrosoftGraph__ClientId" true "MicrosoftGraph__ClientSecret" true "MicrosoftGraph__TenantId" true "POSTGRES_CONNECTION_STRING" true "SERVICEBUS_CONNECTION_STRING" true "VECTOR_ZULU_JWT_SECRET" true "VECTOR_ZULU_LICK_KEY" true}}
+            {{- range $item := .Values.env }}
+            {{- if not (hasKey $reservedEnv $item.name) }}
+            {{- toYaml (list $item) | nindent 8 }}
+            {{- end }}
+            {{- end }}
+        - name: VECTOR_ZULU_JWT_SECRET
+          valueFrom:
+            secretKeyRef:
+              name: korenet-api-vector-zulu-credentials
+              key: VECTOR_ZULU_JWT_SECRET
+        - name: VECTOR_ZULU_LICK_KEY
+          valueFrom:
+            secretKeyRef:
+              name: korenet-api-vector-zulu-credentials
+              key: VECTOR_ZULU_LICK_KEY
+        - name: ConnectionStrings__Redis
+          valueFrom:
+            secretKeyRef:
+              name: korenet-secrets
+              key: REDIS_CONNECTION_STRING
+        - name: SERVICEBUS_CONNECTION_STRING
+          valueFrom:
+            secretKeyRef:
+              name: korenet-secrets
+              key: SERVICEBUS_CONNECTION_STRING
+        - name: AZURE_SERVICEBUS_CONNECTION_STRING
+          valueFrom:
+            secretKeyRef:
+              name: korenet-secrets
+              key: SERVICEBUS_CONNECTION_STRING
+        - name: ConnectionStrings__ServiceBus
+          valueFrom:
+            secretKeyRef:
+              name: korenet-secrets
+              key: SERVICEBUS_CONNECTION_STRING
+        - name: JWT__SecretKey
+          valueFrom:
+            secretKeyRef:
+              name: korenet-secrets
+              key: jwt-secret
+        - name: DATABASE_CONNECTION_STRING
+          valueFrom:
+            secretKeyRef:
+              name: korenet-secrets
+              key: database-connection-string
+        - name: ConnectionStrings__FabricDb
+          valueFrom:
+            secretKeyRef:
+              name: korenet-postgres-conn
+              key: ConnectionStrings__FabricDb
+        - name: ConnectionStrings__PostgresConnection
+          valueFrom:
+            secretKeyRef:
+              name: korenet-secrets
+              key: postgres-connection-string
+        - name: ConnectionStrings__FabricSqlDb
+          valueFrom:
+            secretKeyRef:
+              name: korenet-secrets
+              key: database-connection-string
+        - name: KORE_DB_PROVIDER
+          value: sqlserver
+        - name: FABRIC_DB_PROVIDER
+          value: sqlserver
+        - name: POSTGRES_CONNECTION_STRING
+          valueFrom:
+            secretKeyRef:
+              name: korenet-secrets
+              key: postgres-connection-string
+        - name: ENCRYPTION_KEY
+          valueFrom:
+            secretKeyRef:
+              name: korenet-secrets
+              key: encryption-key
+        - name: HMAC_KEY
+          valueFrom:
+            secretKeyRef:
+              name: korenet-secrets
+              key: UNIVERSAL_LICK_HMAC_KEY
+        - name: COSMOSDB_ACCOUNT_NAME
+          value: {{ .Values.cosmosDb.accountName | quote }}
+        - name: COSMOSDB_DATABASE_NAME
+          value: {{ .Values.cosmosDb.databaseName | quote }}
+        - name: COSMOSDB_CONTAINER_NAME
+          value: {{ .Values.cosmosDb.containerName | quote }}
+        - name: KORELEDGER_ENDPOINT
+          value: {{ .Values.koreLedger.endpoint | quote }}
+        - name: LLOYDS_API_ENDPOINT
+          value: {{ .Values.lloyds.apiEndpoint | quote }}
+        - name: LLOYDS_PAYOUT_MULTIPLIER
+          value: {{ .Values.lloyds.payoutMultiplier | quote }}
+        - name: AzureServiceBus__ConnectionString
+          valueFrom:
+            secretKeyRef:
+              name: korenet-secrets
+              key: SERVICEBUS_CONNECTION_STRING
+        - name: MicrosoftGraph__TenantId
+          valueFrom:
+            secretKeyRef:
+              name: korenet-secrets
+              key: MicrosoftGraph__TenantId
+        - name: MicrosoftGraph__ClientId
+          valueFrom:
+            secretKeyRef:
+              name: korenet-secrets
+              key: MicrosoftGraph__ClientId
+        - name: MicrosoftGraph__ClientSecret
+          valueFrom:
+            secretKeyRef:
+              name: korenet-secrets
+              key: MicrosoftGraph__ClientSecret
+        envFrom:
+          - secretRef:
+              name: {{ include "acquisition-bond.fullname" . }}-secrets
+          - configMapRef:
+              name: korenet-topology-hydration
+          - configMapRef:
+              name: korenet-uv-hydration
+        resources:
+          {{- toYaml .Values.resources | nindent 12 }}
+        volumeMounts:
+          {{- if (.Values.persistence | default dict).enabled }}
+          - name: bond-data
+            mountPath: {{ .Values.persistence.mountPath }}
+          {{- end }}
+          - name: krpt-config
+            mountPath: /config/krpt
+            readOnly: true
+          - name: sentinel-config
+            mountPath: /config/sentinel
+            readOnly: true
+      volumes:
+      {{- if (.Values.persistence | default dict).enabled }}
+      - name: bond-data
+        persistentVolumeClaim:
+          claimName: {{ include "acquisition-bond.fullname" . }}-pvc
+      {{- end }}
+      - name: krpt-config
+        configMap:
+          name: korenet-krpt-yaml
+      - name: sentinel-config
+        configMap:
+          name: korenet-sentinel-yaml
+      {{- with .Values.nodeSelector }}
+      nodeSelector:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+      {{- with .Values.affinity }}
+      affinity:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+      {{- with .Values.tolerations }}
+      tolerations:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}

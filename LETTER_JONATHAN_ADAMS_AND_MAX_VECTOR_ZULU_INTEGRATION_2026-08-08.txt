@@ -1,0 +1,118 @@
+8 August 2026
+
+To: Jonathan Adams and Max
+Tenant: Vector Zulu
+Operating location: United States
+Subject: Vector Zulu chain, oracle, bank-relationship APIs and KoreNet ledger integration
+
+Dear Jonathan and Max,
+
+KoreNet is consolidating Vector Zulu as a first-class tenant with a dedicated API contract, authentication boundary and ledger/reconciliation pipeline.
+
+Vector Zulu's current operating location is recorded as the United States. This is routing and operational context only and does not establish citizenship, legal domicile or a bank relationship.
+
+The current KoreNet routes are KoreNet-owned. You have advised that Vector Zulu will introduce additional routes from its own chain, oracle services and bank relationships. Those new routes should remain Vector Zulu-owned upstream APIs. KoreNet will integrate them through explicit adapters rather than copying business logic into shared ingress rules or treating an upstream response as ledger truth without validation.
+
+CURRENT KORENET POSITION
+
+KoreNet has the following Vector Zulu credential material enabled in Key Vault: the tenant JWT signing secret, Vector Zulu LICK key, agent authentication key, PFX passphrase and an existing Vector Zulu client certificate. No credential values are included in this letter.
+
+As verified on 8 August 2026, the Vector portal root responds, but the current tenant health endpoint returns 503 and the dedicated proposal route returns 404 through the public gateway. KoreNet is correcting the API-image and ingress split before declaring the route set operational.
+
+KORENET WILL COMPLETE
+
+1. One canonical Vector Zulu API service and dedicated host with no mixed-image or placeholder backend.
+2. Complete ingress routing for the Vector Zulu route family, including health, readiness, chain, oracle, bank-adapter and proposal paths.
+3. mTLS/JWT/LICK validation, tenant isolation, nonce replay protection and correlation IDs.
+4. Adapter boundaries for Vector Zulu chain, oracle and bank-relationship APIs.
+5. Raw signed evidence capture before normalization.
+6. Canonical event conversion and Service Bus fan-out.
+7. Ledger ingestion, status correlation, statement reconciliation and exception handling.
+8. Route-level health monitoring that distinguishes KoreNet availability from upstream Vector or bank availability.
+9. A no-shell deployment check that rejects stock nginx, synthetic 7.7.7 and placeholder responders.
+
+VECTOR ZULU API CONTRACTS REQUIRED
+
+Please provide one OpenAPI specification per service or one specification with clearly separated tags and security schemes.
+
+A. Chain API
+- Sandbox and production base URLs.
+- Network/chain identifiers and finality definition.
+- Transaction lookup by immutable transaction ID/hash.
+- Block/confirmation status and reorganization handling.
+- Webhook/event contract for submitted, confirmed, finalized, reversed and failed states.
+- Signed provenance response and server-time endpoint.
+
+B. Oracle API
+- Sandbox and production base URLs.
+- Asset, currency and instrument identifiers.
+- Price/rate response schema including source, observed time, publication time, sequence/version and validity window.
+- Signature/provenance verification method.
+- Staleness threshold and correction/republication handling.
+- Health and source-degradation endpoints.
+
+C. Bank-relationship APIs
+For each bank relationship, provide:
+- Bank and legal entity name, BIC/rail and environment.
+- Authoritative API base URL and OAuth/mTLS requirements.
+- Account-information and statement endpoints.
+- Instruction-status and acknowledgement endpoints.
+- Callback/webhook registration process and signing keys.
+- Supported ISO 20022 versions and bank-specific reason codes.
+- Confirmation of which actions Vector Zulu is authorized to perform through that relationship.
+
+D. Common security and operations
+- OAuth issuer, audience, scopes and token endpoint.
+- Client-certificate trust chain and rotation process.
+- Vector Zulu source egress IP addresses.
+- Rate limits, timeout and retry contract.
+- Idempotency and correlation headers.
+- Production incident and security contacts.
+
+PROPOSED LEDGER PIPELINES
+
+1. Chain pipeline
+Vector chain API/events
+  -> Vector chain adapter
+  -> signature and finality validation
+  -> immutable evidence store
+  -> canonical chain event
+  -> KoreNet ledger linkage and reconciliation
+
+2. Oracle pipeline
+Vector oracle API
+  -> source/signature/staleness validation
+  -> normalized rate observation
+  -> provenance record
+  -> ledger valuation reference
+  -> correction and expiry handling
+
+3. Bank pipeline
+Vector bank-relationship API
+  -> bank-specific adapter
+  -> ISO 20022/status normalization
+  -> raw acknowledgement evidence
+  -> Service Bus event
+  -> ledger correlation
+  -> statement reconciliation
+  -> exception and reversal processing
+
+TRUTH AND AUTHORITY BOUNDARY
+
+- KoreNet is responsible for its ingress, adapters, authentication, validation, event delivery, ledger ingestion and reconciliation.
+- Vector Zulu is responsible for the accuracy, availability and authorization of its chain, oracle and bank-relationship APIs.
+- A successful HTTP request is not evidence of settlement, finality or bank posting.
+- Chain finality, oracle validity and bank posting remain separate evidence classes and will be reported separately.
+- Mutating operations remain fail-closed and subject to the applicable authorization process.
+
+JOINT ACCEPTANCE TEST
+
+Before production exposure, the teams should run a non-financial bilateral rehearsal covering authentication, route discovery, schema validation, replay protection, webhook signatures, chain reorganization, stale oracle data, bank rejection, delayed acknowledgement, statement ingestion and reconciliation.
+
+Please nominate one technical contact and one operational contact, and provide the OpenAPI specifications and secure credential-exchange procedure. Do not send private keys, tokens or passwords by ordinary email.
+
+Regards,
+
+KoreNet Engineering and Operations
+Kore Collective (Pty) Ltd
+Registration 2020/118214/07

@@ -1,0 +1,38 @@
+bank:
+  name: "Royal Bank of Canada"
+  swiftCode: "ROYCCAT2"
+  branchCode: "000300002"
+  country: "CA"
+  currency: "CAD"
+  jurisdiction: "OSFI"
+  riskClass: "MEDIUM"
+  slaPostingMaxHours: 12
+  earlyEscalationEnabled: false
+
+integration:
+  apiEndpoint: "https://api.korenet.cloud"
+  vaultType: "INSTITUTIONAL"
+  complianceLevel: "TIER_1_GLOBAL"
+  weeklyLimit: 5000000000.00
+  dailyLimit: 1500000000.00
+  singleTransactionLimit: 500000000.00
+  multiSigThreshold: 3
+
+paymentRails:
+  - type: "LVTS"
+    enabled: true
+  - type: "ACSS"
+    enabled: true
+  - type: "INTERAC"
+    enabled: true
+  - type: "SWIFT"
+    enabled: true
+
+regulators:
+  - "OSFI"
+  - "BOC"
+  - "FINTRAC"
+
+branding:
+  primaryColorHex: "#0051A5"
+  secondaryColorHex: "#FFD200"

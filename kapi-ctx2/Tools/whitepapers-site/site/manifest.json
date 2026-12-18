@@ -1,0 +1,486 @@
+{
+  "generatedAt": "2026-10-22T04:01:01Z",
+  "release": "Kore Ecosystem Final Publication Release \u2014 October 2026",
+  "documents": [
+    {
+      "section": "Release Index",
+      "file": "00_Kore_Ecosystem_Final_Publication_Index.pdf",
+      "sha256": "339d7718d0f35e625485f9dccd65612bb5b68353b862bd326e0dd574eef853f7",
+      "bytes": 4753
+    },
+    {
+      "section": "Flagship Whitepapers",
+      "file": "Flagship_Whitepapers/Flagship_00_Kore_Ecosystem_Library_Index.pdf",
+      "sha256": "57bd8fdf144a3d0c3ab2c89716b99c20553c015db374a3b024e4a40ec1545c5b",
+      "bytes": 5020
+    },
+    {
+      "section": "Flagship Whitepapers",
+      "file": "Flagship_Whitepapers/Flagship_01_Kore_Trust_Sovereignty_Governance_Whitepaper.pdf",
+      "sha256": "a952c0aeb11efbcc9ee57d44e91902aea5b92864b21631cfa10c99f132aeac53",
+      "bytes": 4362507
+    },
+    {
+      "section": "Flagship Whitepapers",
+      "file": "Flagship_Whitepapers/Flagship_02_KoreID_QGM_Infinity_Cognitive_Mesh_Whitepaper.pdf",
+      "sha256": "ee1a95af78f2f75b408bffc5583f0917f2867977c27bc5fddc1a26fa2abecf0e",
+      "bytes": 3544869
+    },
+    {
+      "section": "Flagship Whitepapers",
+      "file": "Flagship_Whitepapers/Flagship_03_Monetary_Layer_Bank_Truth_Sovereign_Finality_Whitepaper.pdf",
+      "sha256": "7140dc5d6ade0fe5016c64ad1f98bd28818c649e2ee42cd12fa02e62a7d87d00",
+      "bytes": 4023404
+    },
+    {
+      "section": "Flagship Whitepapers",
+      "file": "Flagship_Whitepapers/Flagship_04_KoreAgent_Personalities_and_Agent_Ecosystem_Whitepaper.pdf",
+      "sha256": "e62f1f0422f8c1c9e12aec87c4ef61cd233d69d9f7da4f32ec2f797462947f2e",
+      "bytes": 3752235
+    },
+    {
+      "section": "Flagship Whitepapers",
+      "file": "Flagship_Whitepapers/Flagship_A1_01_Trust_Sovereignty_Governance.pdf",
+      "sha256": "effc783f7e10bf6f3a512ad34470954293604049ca08d7cd8b9effc162790075",
+      "bytes": 4354282
+    },
+    {
+      "section": "Flagship Whitepapers",
+      "file": "Flagship_Whitepapers/Flagship_A1_02_KoreID_QGM_Infinity.pdf",
+      "sha256": "5b2ccf6bbb06f6ac2382610f807e0227b9e16c2ad7f014183d8b7b0d8697e14f",
+      "bytes": 3536467
+    },
+    {
+      "section": "Flagship Whitepapers",
+      "file": "Flagship_Whitepapers/Flagship_A1_03_Monetary_Bank_Truth_Finality.pdf",
+      "sha256": "e1f67d0194988c62debc69018fd481bd09253df9a39ace8b591e376b03dc023d",
+      "bytes": 4014787
+    },
+    {
+      "section": "Flagship Whitepapers",
+      "file": "Flagship_Whitepapers/Flagship_A1_04_KoreAgent_Ecosystem.pdf",
+      "sha256": "e8013e4eda31c8c2c3da72db8256f7b738e0cea5fa07e5c3bd1d0e92946359c6",
+      "bytes": 3743841
+    },
+    {
+      "section": "Module Whitepapers",
+      "file": "Module_Whitepapers/01_KoreNation_Final_Whitepaper.pdf",
+      "sha256": "2b525a5c6ff3011481bb7006011ae0911139056251017d026755a197ce642f20",
+      "bytes": 13891
+    },
+    {
+      "section": "Module Whitepapers",
+      "file": "Module_Whitepapers/02_Kore_Society_Sovereign_DAO_Co-Operative_Final_Whitepaper.pdf",
+      "sha256": "3610c24ea0fa7b5a030e6e10fdacf065a9d49d5311b206f77e8fbb85ba86da45",
+      "bytes": 13985
+    },
+    {
+      "section": "Module Whitepapers",
+      "file": "Module_Whitepapers/03_KSSCP_Final_Whitepaper.pdf",
+      "sha256": "ad67118b3ad3e2f884ba683f8cb52ffd0ef1ef8dc9fb8963b2be6cec9afc108e",
+      "bytes": 13863
+    },
+    {
+      "section": "Module Whitepapers",
+      "file": "Module_Whitepapers/04_Kore_Collective_Final_Whitepaper.pdf",
+      "sha256": "557d32afa1f76bcbe0418740052226a9fdfb9c8f1a8cc0d1ea9efc36af062648",
+      "bytes": 13905
+    },
+    {
+      "section": "Module Whitepapers",
+      "file": "Module_Whitepapers/05_KoreID_Final_Whitepaper.pdf",
+      "sha256": "bad1421d6bd453be9701db514d3c345f442dba6e2c832ae1777c67df9d0156e1",
+      "bytes": 13845
+    },
+    {
+      "section": "Module Whitepapers",
+      "file": "Module_Whitepapers/06_KorePassport_Final_Whitepaper.pdf",
+      "sha256": "2d288f7fa43648432ac56d50d801293f0bb6a2fcc81aa5ae9ac519f3229c952c",
+      "bytes": 13957
+    },
+    {
+      "section": "Module Whitepapers",
+      "file": "Module_Whitepapers/07_Information_Genesis_Final_Whitepaper.pdf",
+      "sha256": "dcacd9cedff024f448ac8b30b5f665a1dd5e4ee860f2c6d34e50f9760d56377b",
+      "bytes": 13956
+    },
+    {
+      "section": "Module Whitepapers",
+      "file": "Module_Whitepapers/08_Entanglement_Fabric_Final_Whitepaper.pdf",
+      "sha256": "604445ea679d6cb10ba3bd17fee8885c4e608dbb75c80cf609b418320e5f718b",
+      "bytes": 13909
+    },
+    {
+      "section": "Module Whitepapers",
+      "file": "Module_Whitepapers/09_Awareness_Presence_Observability_Final_Whitepaper.pdf",
+      "sha256": "38124b4fa6fbf111c4720aee342b219c81aff01606b09dff41440c8796f946ef",
+      "bytes": 14063
+    },
+    {
+      "section": "Module Whitepapers",
+      "file": "Module_Whitepapers/10_Unification_Convergence_Final_Whitepaper.pdf",
+      "sha256": "98da4b830f370f3491a01d7f73a49967ab12d2763cae70f1620b54c14c5c0d37",
+      "bytes": 14003
+    },
+    {
+      "section": "Module Whitepapers",
+      "file": "Module_Whitepapers/11_QGM_Infinity_Final_Whitepaper.pdf",
+      "sha256": "0f9f5e038fef4f22cb8783d1af61865d79fc2a29696748792ea0d22e1c1861ef",
+      "bytes": 13888
+    },
+    {
+      "section": "Module Whitepapers",
+      "file": "Module_Whitepapers/12_Kore_Cognitive_Feedback_Fabric_Final_Whitepaper.pdf",
+      "sha256": "1ce96673a951c345c3529d0086d7958a0d684025770e4cda86b827abba2725f6",
+      "bytes": 14011
+    },
+    {
+      "section": "Module Whitepapers",
+      "file": "Module_Whitepapers/13_KoreAgent_Ecosystem_Final_Whitepaper.pdf",
+      "sha256": "525e7275e85876769c695e45536724d88f68ee7e0fcabbb6eae1313188d6ed6b",
+      "bytes": 13953
+    },
+    {
+      "section": "Module Whitepapers",
+      "file": "Module_Whitepapers/14_Trust_Anchor_Final_Whitepaper.pdf",
+      "sha256": "f69f451cb86fd10545788a2b63ba0562edc468f31c421bc3b064d441e6896542",
+      "bytes": 13900
+    },
+    {
+      "section": "Module Whitepapers",
+      "file": "Module_Whitepapers/15_Monetary_Layer_Final_Whitepaper.pdf",
+      "sha256": "39961e86e3191e282ca58abae19fdf60348cbe382746c0509c71025797e05f95",
+      "bytes": 13929
+    },
+    {
+      "section": "Module Whitepapers",
+      "file": "Module_Whitepapers/16_Bank_Agent_Node_Final_Whitepaper.pdf",
+      "sha256": "df019fa6ecee586116f45756d069e2ae852b49a878ce626fbe43d2983041db2c",
+      "bytes": 13925
+    },
+    {
+      "section": "Module Whitepapers",
+      "file": "Module_Whitepapers/17_Kore_Edge_Node_Final_Whitepaper.pdf",
+      "sha256": "bcad1e657d68406fe7aaf404ad26d54f46c1e7e0f7ae91239cd725847fa4e781",
+      "bytes": 13892
+    },
+    {
+      "section": "Module Whitepapers",
+      "file": "Module_Whitepapers/18_SuperNodes_Trusted_Topology_Final_Whitepaper.pdf",
+      "sha256": "0da998b3753ef2a042ce23ff6e1478208530b8f31f1795e25b5dc458f3c4bce8",
+      "bytes": 14068
+    },
+    {
+      "section": "Module Whitepapers",
+      "file": "Module_Whitepapers/19_Bank_Truth_Root_Final_Whitepaper.pdf",
+      "sha256": "d93e25c334c791a2556854d51fb57324f7654c91b9ef3c1e81853b1f587de9cd",
+      "bytes": 13934
+    },
+    {
+      "section": "Module Whitepapers",
+      "file": "Module_Whitepapers/20_Ledger_Truth_Fabric_Final_Whitepaper.pdf",
+      "sha256": "1fdf5de384b7e2ed1d3957c47047e5e8ff47553bf46e0f9f23c57bdd430e37a0",
+      "bytes": 13926
+    },
+    {
+      "section": "Module Whitepapers",
+      "file": "Module_Whitepapers/21_Universal_Settlement_Final_Whitepaper.pdf",
+      "sha256": "99e027bd18a489ab521bd0e54683d05e987b16444301553643f1d36d4a223591",
+      "bytes": 13916
+    },
+    {
+      "section": "Module Whitepapers",
+      "file": "Module_Whitepapers/22_Nostro_Vostro_Truth_Final_Whitepaper.pdf",
+      "sha256": "e8d97487ad5a22da5e6caa0f803a27662cdd79dc622495ed71d59753282ab5b7",
+      "bytes": 14007
+    },
+    {
+      "section": "Module Whitepapers",
+      "file": "Module_Whitepapers/23_Payment_Confirmation_Service_Final_Whitepaper.pdf",
+      "sha256": "6c4734f7b5ee6125790d111285043f30f348fb97dbfdc5be47dd10bc78e0bb38",
+      "bytes": 14018
+    },
+    {
+      "section": "Module Whitepapers",
+      "file": "Module_Whitepapers/24_Omega_Sovereign_Finality_Final_Whitepaper.pdf",
+      "sha256": "29cecb8b3e066abab5450386546863c641b2cd68e5c6519741582071098b9269",
+      "bytes": 13964
+    },
+    {
+      "section": "Module Whitepapers",
+      "file": "Module_Whitepapers/25_KRPT_Fabric_Final_Whitepaper.pdf",
+      "sha256": "773222477adc9453f447c4e00af61a958ba977e6bae0050f6baf55350ac5b1c2",
+      "bytes": 13928
+    },
+    {
+      "section": "Module Whitepapers",
+      "file": "Module_Whitepapers/26_Communications_Fabric_Final_Whitepaper.pdf",
+      "sha256": "873793a59717373262d4e0e7dca7ea0fa208a6a5700377f8618faafcff54169f",
+      "bytes": 13949
+    },
+    {
+      "section": "Module Whitepapers",
+      "file": "Module_Whitepapers/27_Security_Abstraction_Layer_Final_Whitepaper.pdf",
+      "sha256": "a799b39b41c0d61ca73db9f57dc7d29e6925c71907488326d772b21ff9d2ca82",
+      "bytes": 13957
+    },
+    {
+      "section": "Module Whitepapers",
+      "file": "Module_Whitepapers/28_Cross-Tenant_Trust_Federation_Final_Whitepaper.pdf",
+      "sha256": "8d62820551fb0ef6b206108eecbb74c116cecafabe9ed28601f9733a7a3e56e1",
+      "bytes": 13962
+    },
+    {
+      "section": "Module Whitepapers",
+      "file": "Module_Whitepapers/29_Ops_Treasury_Ops_Final_Whitepaper.pdf",
+      "sha256": "64e9eb49d8a2bfc092b67b2b1858b1115b913ddb1fddcf3000a91ecf04e17757",
+      "bytes": 13971
+    },
+    {
+      "section": "Module Whitepapers",
+      "file": "Module_Whitepapers/30_Command_Centers_Final_Whitepaper.pdf",
+      "sha256": "9464fbb54a93cf83f3982b379c60c8f90bc2ed0e95381ea59c6609de7b4b29d6",
+      "bytes": 13945
+    },
+    {
+      "section": "Publication Standards",
+      "file": "Publication_Standards/31_Kore_Brand_Identity_and_Publication_Standard.pdf",
+      "sha256": "4ef8a0b7e91f0191616b36f55de83cc28427c0f4d3e2429ee111fcab709704ac",
+      "bytes": 4998
+    },
+    {
+      "section": "Publication Standards",
+      "file": "Publication_Standards/32_Canonical_Terminology_and_Claims_Standard.pdf",
+      "sha256": "0567788f7beb2170358454d797ca871d91cc6d7c040387d8543d6dffddda8f0c",
+      "bytes": 4452
+    },
+    {
+      "section": "A1 Infographic Plates",
+      "file": "A1_Infographics/01_KoreNation_A1.pdf",
+      "sha256": "cb0e2c4edd461eeead52f0734db2b30f308aa7dcc63d796b8463aa695a271c97",
+      "bytes": 4152
+    },
+    {
+      "section": "A1 Infographic Plates",
+      "file": "A1_Infographics/02_Kore_Society_Sovereign_DAO_Co-Operative_A1.pdf",
+      "sha256": "1a4b5969752e1dcf7b4802d48323c695ef1cee4a85cc179fd379e02a92131f29",
+      "bytes": 4163
+    },
+    {
+      "section": "A1 Infographic Plates",
+      "file": "A1_Infographics/03_KSSCP_A1.pdf",
+      "sha256": "3a01845b82f6b7c9ab9996d1d67ed5ec07e46670bd243ccdfa7ea7e665caadd5",
+      "bytes": 4131
+    },
+    {
+      "section": "A1 Infographic Plates",
+      "file": "A1_Infographics/04_Kore_Collective_A1.pdf",
+      "sha256": "abf9bb1585658ebe793d630886da3acab5b2a53a0bdb86a02d475545b39c2235",
+      "bytes": 4122
+    },
+    {
+      "section": "A1 Infographic Plates",
+      "file": "A1_Infographics/05_KoreID_A1.pdf",
+      "sha256": "ad76d380f65c23ec63364e682426bab59cd52b0d57c2cf34036c45888d4d2cb2",
+      "bytes": 4104
+    },
+    {
+      "section": "A1 Infographic Plates",
+      "file": "A1_Infographics/06_KorePassport_A1.pdf",
+      "sha256": "ae2545b9d8f80059261878570f88c54ca904a34072251112759b6ac7cbfb4364",
+      "bytes": 4139
+    },
+    {
+      "section": "A1 Infographic Plates",
+      "file": "A1_Infographics/07_Information_Genesis_A1.pdf",
+      "sha256": "635ea0307763adb0882fda108f8689d0d1dfb8cafa8470c82b8b67a8d3d986cf",
+      "bytes": 4128
+    },
+    {
+      "section": "A1 Infographic Plates",
+      "file": "A1_Infographics/08_Entanglement_Fabric_A1.pdf",
+      "sha256": "ded5c2f81c91b62a092a6f42c2a85121910ec51401ea77c756c18ccdf68595fc",
+      "bytes": 4128
+    },
+    {
+      "section": "A1 Infographic Plates",
+      "file": "A1_Infographics/09_Awareness,_Presence_and_Observability_A1.pdf",
+      "sha256": "cfc61404bae25e9c7a7f3af91cc3ce916328309a6126b40a8a907e907d7f1bbc",
+      "bytes": 4161
+    },
+    {
+      "section": "A1 Infographic Plates",
+      "file": "A1_Infographics/10_Unification_and_Convergence_A1.pdf",
+      "sha256": "b442bf75e7ab4994daf5bc10b677627326a0000ba73cec621ba14ce58d6bba9b",
+      "bytes": 4142
+    },
+    {
+      "section": "A1 Infographic Plates",
+      "file": "A1_Infographics/11_QGM_Infinity_A1.pdf",
+      "sha256": "e3a5a7378cc295b944136045ad42332e97d20cc02391e4a6f469b74669aa78ab",
+      "bytes": 4108
+    },
+    {
+      "section": "A1 Infographic Plates",
+      "file": "A1_Infographics/12_Kore_Cognitive_Feedback_Fabric_A1.pdf",
+      "sha256": "455c512285e883af21bfab3d8c401da731b847c85d19885797371c2dbceb6e1f",
+      "bytes": 4122
+    },
+    {
+      "section": "A1 Infographic Plates",
+      "file": "A1_Infographics/13_KoreAgent_Ecosystem_A1.pdf",
+      "sha256": "c482aaaf9b0caa6bc1499afc9be8f726ab3b70a45143379dbb3803656b5350da",
+      "bytes": 4124
+    },
+    {
+      "section": "A1 Infographic Plates",
+      "file": "A1_Infographics/14_Trust_Anchor_A1.pdf",
+      "sha256": "b52fff2769a48e20268e10fd2987c54634bd8aa2267ecf673fe7104e6fd66c7b",
+      "bytes": 4119
+    },
+    {
+      "section": "A1 Infographic Plates",
+      "file": "A1_Infographics/15_Monetary_Layer_A1.pdf",
+      "sha256": "78d88e304a679d60f92923648f87f87c11377fd9c975d64ff83485865bddb78c",
+      "bytes": 4156
+    },
+    {
+      "section": "A1 Infographic Plates",
+      "file": "A1_Infographics/16_Bank_Agent_Node_A1.pdf",
+      "sha256": "0a5f55002eedbca8ce4e57fdebe1bebd5904cc6011dab4763e68952bb3e8a824",
+      "bytes": 4151
+    },
+    {
+      "section": "A1 Infographic Plates",
+      "file": "A1_Infographics/17_Kore_Edge_Node_A1.pdf",
+      "sha256": "a380e53c01778e78547e3559c66a400567ff9630d9d9a85b0db7ee09ea7867e9",
+      "bytes": 4128
+    },
+    {
+      "section": "A1 Infographic Plates",
+      "file": "A1_Infographics/18_SuperNodes_and_Trusted_Topology_A1.pdf",
+      "sha256": "f91948a54d375cab66b05527606a8b41c6faa97d0794e3887fb0665b22fcdc6d",
+      "bytes": 4133
+    },
+    {
+      "section": "A1 Infographic Plates",
+      "file": "A1_Infographics/19_Bank_Truth_Root_A1.pdf",
+      "sha256": "2f796988e38127ff6868748745edef16b3b54377a7b32246964d62f71b361e03",
+      "bytes": 4141
+    },
+    {
+      "section": "A1 Infographic Plates",
+      "file": "A1_Infographics/20_Ledger_Truth_Fabric_A1.pdf",
+      "sha256": "9b5d7d820e22b879c8403a6d10386328d091710c292f129b7fd8c82a6d410dd6",
+      "bytes": 4131
+    },
+    {
+      "section": "A1 Infographic Plates",
+      "file": "A1_Infographics/21_Universal_Settlement_A1.pdf",
+      "sha256": "6c378d84f57c6607ea21b95ebeb7a93353fc76ab071406e69cd826afcff2d820",
+      "bytes": 4141
+    },
+    {
+      "section": "A1 Infographic Plates",
+      "file": "A1_Infographics/22_Nostro_and_Vostro_Truth_A1.pdf",
+      "sha256": "4d01ec765fd38e6f8a8b6a0baeff0ad089b1af58f83fbf4d036922721de69f1f",
+      "bytes": 4141
+    },
+    {
+      "section": "A1 Infographic Plates",
+      "file": "A1_Infographics/23_Payment_Confirmation_Service_A1.pdf",
+      "sha256": "ba2f54c6be947409ac3c4b7b5b6689bf9d8ebfc56431d6581c6c51dd3a7f8a6a",
+      "bytes": 4131
+    },
+    {
+      "section": "A1 Infographic Plates",
+      "file": "A1_Infographics/24_Omega_Sovereign_Finality_A1.pdf",
+      "sha256": "0000d36c3d53b7778e486acec32bd6a3333d5af01286dd01d0aca1dc740306a4",
+      "bytes": 4129
+    },
+    {
+      "section": "A1 Infographic Plates",
+      "file": "A1_Infographics/25_KRPT_Fabric_A1.pdf",
+      "sha256": "f1ff066e293f8258249adbcb9b1b803ff0ee0b344fcc08ca85e72e23f3d9a7e7",
+      "bytes": 4112
+    },
+    {
+      "section": "A1 Infographic Plates",
+      "file": "A1_Infographics/26_Communications_Fabric_A1.pdf",
+      "sha256": "3f4773843322d44939ca1a7ad7b02b31bb3295b7c96a3dab0b524cf2f75e41a6",
+      "bytes": 4122
+    },
+    {
+      "section": "A1 Infographic Plates",
+      "file": "A1_Infographics/27_Security_Abstraction_Layer_A1.pdf",
+      "sha256": "76caec019b16e3a13f207a7b8701ff90ea6495be11f51289c8ed2d229670eb03",
+      "bytes": 4133
+    },
+    {
+      "section": "A1 Infographic Plates",
+      "file": "A1_Infographics/28_Cross-Tenant_Trust_Federation_A1.pdf",
+      "sha256": "4ee5fb09edab1bee64b286f444adb7c8200b2f3d6748f1f5b2ea9283c2868892",
+      "bytes": 4134
+    },
+    {
+      "section": "A1 Infographic Plates",
+      "file": "A1_Infographics/29_Ops_and_Treasury_Ops_A1.pdf",
+      "sha256": "e6b396a4bcb9a5d3e51bef397358e26dc235de5b664c00c24eab5e4bbce57c63",
+      "bytes": 4137
+    },
+    {
+      "section": "A1 Infographic Plates",
+      "file": "A1_Infographics/30_Command_Centers_A1.pdf",
+      "sha256": "794e5e20038b65986e5cc87ac3dc11247f7c6fcd7ed66871f2cc9718c06d46dd",
+      "bytes": 4117
+    },
+    {
+      "section": "Master Visuals",
+      "file": "Master_Visuals/a_large_infographic_whitepaper_style_poster_with_a.png",
+      "sha256": "0e025853476e148ca7e5771da8961f576785b7e66d1b39f7532c6bf29ae9692c",
+      "bytes": 2930012
+    },
+    {
+      "section": "Master Visuals",
+      "file": "Master_Visuals/a_wide_high_resolution_infographic_poster_collage.png",
+      "sha256": "2344fcaf7c5a51e2a5f65bf8aa17ba507708f630268c47557c087e833d16df58",
+      "bytes": 2617802
+    },
+    {
+      "section": "Master Visuals",
+      "file": "Master_Visuals/a_wide_high_resolution_infographic_whitepaper_pos.png",
+      "sha256": "714006702eacd27fb0cac670c9399c39db44e09a7823445cc92733305b0a92e5",
+      "bytes": 2512586
+    },
+    {
+      "section": "Master Visuals",
+      "file": "Master_Visuals/a_wide_high_resolution_polished_infographic_whit.png",
+      "sha256": "72d742f33a597c6ae108c259a6c638104e530114a08a9d405a2429c65ca303ed",
+      "bytes": 2725618
+    },
+    {
+      "section": "Master Visuals",
+      "file": "Master_Visuals/a_wide_infographic_poster_whitepaper_layout_hig.png",
+      "sha256": "b10b98c9e1284491c971595517b106b5598879e11f0d5c41c532e637611d730f",
+      "bytes": 2546697
+    },
+    {
+      "section": "Brand Marks",
+      "file": "extracted-marks/korecollective-a1.png",
+      "sha256": "718cb1a9952072d4e2d78f47de283ec7e67d1ecb67aca6d183270318aa70afb4",
+      "bytes": 133424
+    },
+    {
+      "section": "Brand Marks",
+      "file": "extracted-marks/korenation-a1.png",
+      "sha256": "ea20b281c8b89fb75d9a457b201975e1b8ab47b28de2260ffa927403ce0f8f72",
+      "bytes": 135327
+    },
+    {
+      "section": "Brand Marks",
+      "file": "extracted-marks/korenation-wp-p1.png",
+      "sha256": "d47796ea781f8e9b77d828562fbdaa733a76f5fc835e111aebdeacf20845b293",
+      "bytes": 64013
+    }
+  ]
+}

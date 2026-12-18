@@ -1,0 +1,19 @@
+# Payment spec for RB-BANK-PAYOUT-GENERIC-001
+# PayShap instant EFT â€” Kore Collective FNB 63193789155 â€” R3,000 tranche
+
+runbookId: RB-PAYSHAP-FNB-KORECOLLECTIVE-001
+confirmationPhrase: "CONFIRM RUNBOOK EXECUTION: RB-PAYSHAP-FNB-KORECOLLECTIVE-001"
+
+payment:
+  amount: "3000"
+  currency: ZAR
+  rail: PAYSHAP
+  reference: "KORENET-DIST-PAYSHAP-3000-KC-FNB"
+  sourceVault: kcsa_vault
+  sourceBank: "Citibank N.A. (nostro held at Investec)"
+  sourceBic: CITIUS33              # account owner — instruction channel is Citi
+  sourceHeldAtBic: IVESZAJJ       # account venue — Investec holds the account
+  sourceAccount: "50023258486"
+
+beneficiary:
+  beneficiaryId: BEN-FNB-63193789155   # Kore Collective Pty Ltd, FNB 63193789155

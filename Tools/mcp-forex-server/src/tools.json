@@ -1,0 +1,95 @@
+{
+  "service": "forex",
+  "baseEnv": "FASTAPI_URL",
+  "baseDefault": "http://korenet-infrastructure-fastapi.default.svc.cluster.local:8000",
+  "errorTopic": "korenet-settlement-errors",
+  "category": "settlement",
+  "tools": [
+    {
+      "name": "forex_getStatus",
+      "description": "Get FX dashboard status.",
+      "path": "/api/forex/status",
+      "params": []
+    },
+    {
+      "name": "forex_getOverview",
+      "description": "Get FX overview.",
+      "path": "/api/forex/overview",
+      "params": []
+    },
+    {
+      "name": "forex_getMetrics",
+      "description": "Get FX metrics.",
+      "path": "/api/forex/metrics",
+      "params": []
+    },
+    {
+      "name": "forex_getRates",
+      "description": "Get FX rates.",
+      "path": "/api/forex/rates",
+      "params": []
+    },
+    {
+      "name": "forex_getRatesForBase",
+      "description": "Get FX rates for a base currency.",
+      "path": "/api/forex/rates/{base}",
+      "params": [
+        {
+          "name": "base",
+          "in": "path"
+        }
+      ]
+    },
+    {
+      "name": "forex_listPairs",
+      "description": "List FX pairs.",
+      "path": "/api/forex/pairs",
+      "params": []
+    },
+    {
+      "name": "forex_getPair",
+      "description": "Get an FX pair.",
+      "path": "/api/forex/pairs/{pair}",
+      "params": [
+        {
+          "name": "pair",
+          "in": "path"
+        }
+      ]
+    },
+    {
+      "name": "forex_getPairHistory",
+      "description": "Get FX pair history.",
+      "path": "/api/forex/pairs/{pair}/history",
+      "params": [
+        {
+          "name": "pair",
+          "in": "path"
+        }
+      ]
+    },
+    {
+      "name": "forex_getCorridors",
+      "description": "Get FX corridors.",
+      "path": "/api/forex/corridors",
+      "params": []
+    },
+    {
+      "name": "forex_getCorridorRates",
+      "description": "Get rates for an FX corridor.",
+      "path": "/api/forex/corridors/{corridor_id}/rates",
+      "params": [
+        {
+          "name": "corridor_id",
+          "in": "path"
+        }
+      ]
+    },
+    {
+      "name": "forex_getOpenOrders",
+      "description": "Get open FX orders.",
+      "path": "/api/forex/orders/open",
+      "params": []
+    }
+  ]
+}

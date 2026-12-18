@@ -1,0 +1,8 @@
+{
+  "tenantId": "c44685be-fd01-4433-a3b6-c46d3e11b82c",
+  "executionIntentObject": {
+    "runbookId": "RB-EXECUTOR-API-CONNECTIVITY-DIAGNOSTIC-001",
+    "requestedAction": "DIAGNOSE_INTERNAL_API_CONNECTIVITY",
+    "verificationOnly": true
+  }
+}

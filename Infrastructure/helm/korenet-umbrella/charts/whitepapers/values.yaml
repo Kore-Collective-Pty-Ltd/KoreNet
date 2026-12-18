@@ -1,0 +1,28 @@
+replicaCount: 2
+
+image:
+  repository: korenetsacr.azurecr.io/korenet-whitepapers
+  pullPolicy: IfNotPresent
+  tag: "2026.10.22"
+
+imagePullSecrets:
+- name: acr-secret
+
+service:
+  type: ClusterIP
+  port: 80
+  targetPort: 80
+
+ingress:
+  enabled: true
+  className: nginx
+  host: whitepapers.korenet.cloud
+  tlsSecret: wildcardcloudcert
+
+resources:
+  requests:
+    cpu: 10m
+    memory: 32Mi
+  limits:
+    cpu: 100m
+    memory: 128Mi

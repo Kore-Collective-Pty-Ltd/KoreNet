@@ -1,0 +1,907 @@
+{
+  "runbookId": "RB-KRN-SPLIT-BRAIN-CONVERGE-001",
+  "targets": [
+    {
+      "repo": "acquisition-bond",
+      "category": "STUB_SHARED",
+      "declaredDeploys": [
+        "default/acquisition-bond(1)",
+        "korenetprod/acquisition-bond(1)"
+      ],
+      "liveImagesNow": {
+        "default/acquisition-bond": "acquisition-bond:77.7.7",
+        "korenetprod/acquisition-bond": "acquisition-bond:7.7.7"
+      },
+      "liveDistinctTags": [
+        "acquisition-bond:7.7.7",
+        "acquisition-bond:77.7.7"
+      ],
+      "stillSplitLive": true,
+      "recommendedGoodDigest": "NEEDS_REAL_BUILD",
+      "rationale": "All candidate digests are the shared placeholder stub; convergence picks which stub and fixes nothing. Requires a real image build first."
+    },
+    {
+      "repo": "atomic-settlement",
+      "category": "STUB_SHARED",
+      "declaredDeploys": [
+        "default/atomic-settlement(1)"
+      ],
+      "liveImagesNow": {
+        "default/atomic-settlement": "atomic-settlement:corr-warn-20260714"
+      },
+      "liveDistinctTags": [
+        "atomic-settlement:corr-warn-20260714"
+      ],
+      "stillSplitLive": false,
+      "recommendedGoodDigest": "corr-warn-20260714@b9fd48a6909a",
+      "rationale": "Single real dated/semantic build (corr-warn-20260714) vs 1 stub candidate(s) \u2014 converge onto the real build."
+    },
+    {
+      "repo": "atomic-settlement-service",
+      "category": "MULTI_VERSION",
+      "declaredDeploys": [
+        "default/korenet-atomic-settlement-service(1)",
+        "korenet/korenet-akskoreneet-atomic-settlement-service(1)"
+      ],
+      "liveImagesNow": {
+        "default/korenet-atomic-settlement-service": "atomic-settlement-service:7.7.7",
+        "korenet/korenet-akskoreneet-atomic-settlement-service": "atomic-settlement-service:20260429-live1"
+      },
+      "liveDistinctTags": [
+        "atomic-settlement-service:20260429-live1",
+        "atomic-settlement-service:7.7.7"
+      ],
+      "stillSplitLive": true,
+      "recommendedGoodDigest": "20260429-live1@79f56d52052f",
+      "rationale": "Single real dated/semantic build (20260429-live1) vs 1 stub candidate(s) \u2014 converge onto the real build."
+    },
+    {
+      "repo": "atomic-swap",
+      "category": "STUB_SHARED",
+      "declaredDeploys": [
+        "default/atomicswap(2)",
+        "korenet/korenet-akskoreneet-atomic-settlement(1)"
+      ],
+      "liveImagesNow": {
+        "default/atomicswap": "atomic-swap:77.7.38",
+        "korenet/korenet-akskoreneet-atomic-settlement": "atomic-swap:77.7.7"
+      },
+      "liveDistinctTags": [
+        "atomic-swap:77.7.38",
+        "atomic-swap:77.7.7"
+      ],
+      "stillSplitLive": true,
+      "recommendedGoodDigest": "77.7.38@16b7dab10031",
+      "rationale": "Single real dated/semantic build (77.7.38) vs 2 stub candidate(s) \u2014 converge onto the real build."
+    },
+    {
+      "repo": "balkc-ledger",
+      "category": "STUB_SHARED",
+      "declaredDeploys": [
+        "korenet/balkc-ledger(1)",
+        "korenet/korenet-akskoreneet-balkc-ledger(1)",
+        "korenetprod/korenet-balkc-ledger(0)"
+      ],
+      "liveImagesNow": {
+        "korenet/balkc-ledger": "balkc-ledger:7.7.7",
+        "korenet/korenet-akskoreneet-balkc-ledger": "balkc-ledger:77.7.7",
+        "korenetprod/korenet-balkc-ledger": "balkc-ledger:7.7.7"
+      },
+      "liveDistinctTags": [
+        "balkc-ledger:7.7.7",
+        "balkc-ledger:77.7.7"
+      ],
+      "stillSplitLive": true,
+      "recommendedGoodDigest": "NEEDS_REAL_BUILD",
+      "rationale": "All candidate digests are the shared placeholder stub; convergence picks which stub and fixes nothing. Requires a real image build first."
+    },
+    {
+      "repo": "bank-onboarding",
+      "category": "STUB_SHARED",
+      "declaredDeploys": [
+        "default/bank-onboarding(10)",
+        "korenet/bank-onboarding(2)",
+        "korenetprod/bank-onboarding(0)"
+      ],
+      "liveImagesNow": {
+        "default/bank-onboarding": "bank-onboarding:7.7.7",
+        "korenet/bank-onboarding": "bank-onboarding:77.7.7",
+        "korenetprod/bank-onboarding": "bank-onboarding:7.7.7"
+      },
+      "liveDistinctTags": [
+        "bank-onboarding:7.7.7",
+        "bank-onboarding:77.7.7"
+      ],
+      "stillSplitLive": true,
+      "recommendedGoodDigest": "NEEDS_REAL_BUILD",
+      "rationale": "All candidate digests are the shared placeholder stub; convergence picks which stub and fixes nothing. Requires a real image build first."
+    },
+    {
+      "repo": "banking",
+      "category": "STUB_SHARED",
+      "declaredDeploys": [
+        "korenetprod/korenet-banking(0)"
+      ],
+      "liveImagesNow": {
+        "korenetprod/korenet-banking": "banking@sha256:7f3eccc3a5204693fab1f4c42162659149eb623591ef00f3c85c5657f72ecc00"
+      },
+      "liveDistinctTags": [
+        "banking"
+      ],
+      "stillSplitLive": false,
+      "recommendedGoodDigest": "NEEDS_REAL_BUILD",
+      "rationale": "All candidate digests are the shared placeholder stub; convergence picks which stub and fixes nothing. Requires a real image build first."
+    },
+    {
+      "repo": "banking-module",
+      "category": "MULTI_VERSION",
+      "declaredDeploys": [
+        "default/banking-module(2)",
+        "korenet/banking-module(2)"
+      ],
+      "liveImagesNow": {
+        "default/banking-module": "banking-module:20260703-sovereign-tier",
+        "korenet/banking-module": "banking-module:7.7.7"
+      },
+      "liveDistinctTags": [
+        "banking-module:20260703-sovereign-tier",
+        "banking-module:7.7.7"
+      ],
+      "stillSplitLive": true,
+      "recommendedGoodDigest": "20260703-sovereign-tier@519401a92cba",
+      "rationale": "Single real dated/semantic build (20260703-sovereign-tier) vs 1 stub candidate(s) \u2014 converge onto the real build."
+    },
+    {
+      "repo": "banking-portal",
+      "category": "MULTI_VERSION",
+      "declaredDeploys": [
+        "default/banking(10)",
+        "default/banking-portal(1)",
+        "korenet/korenet-akskoreneet-banking(10)"
+      ],
+      "liveImagesNow": {
+        "default/banking": "banking-portal:deploy-20260608-final",
+        "default/banking-portal": "banking-portal:apex-20260717-2",
+        "korenet/korenet-akskoreneet-banking": "banking-portal:20260524-bff-full"
+      },
+      "liveDistinctTags": [
+        "banking-portal:20260524-bff-full",
+        "banking-portal:apex-20260717-2",
+        "banking-portal:deploy-20260608-final"
+      ],
+      "stillSplitLive": true,
+      "recommendedGoodDigest": "OPERATOR_CHOICE",
+      "rationale": "Multiple real builds present (deploy-20260608-final@818ffb836582, 20260524-bff-full@3b40a5ef02e0, apex-20260717-2@3887a73919a0); which is the intended prod version is a human release decision, not an agent guess."
+    },
+    {
+      "repo": "block07-module",
+      "category": "STALE_POD",
+      "declaredDeploys": [
+        "korenet-life/block07-module(2)"
+      ],
+      "liveImagesNow": {
+        "korenet-life/block07-module": "block07-module:77.7.38"
+      },
+      "liveDistinctTags": [
+        "block07-module:77.7.38"
+      ],
+      "stillSplitLive": false,
+      "recommendedGoodDigest": "OPERATOR_CHOICE",
+      "rationale": "Multiple real builds present (77.7.38@0b75e7e63220, 77.7.38@45e372ec4b64); which is the intended prod version is a human release decision, not an agent guess."
+    },
+    {
+      "repo": "blockchain-monitor",
+      "category": "MULTI_VERSION",
+      "declaredDeploys": [
+        "default/blockchain-monitor-grpc(1)",
+        "korenetprod/blockchain-monitor(1)"
+      ],
+      "liveImagesNow": {
+        "default/blockchain-monitor-grpc": "blockchain-monitor:7.7.7",
+        "korenetprod/blockchain-monitor": "blockchain-monitor@sha256:c4eb4c724a960f42c8cfa1b99af39bb80b010d77536aa3118cb78182c24a4aa0"
+      },
+      "liveDistinctTags": [
+        "blockchain-monitor",
+        "blockchain-monitor:7.7.7"
+      ],
+      "stillSplitLive": true,
+      "recommendedGoodDigest": "NEEDS_REAL_BUILD",
+      "rationale": "All candidate digests are the shared placeholder stub; convergence picks which stub and fixes nothing. Requires a real image build first."
+    },
+    {
+      "repo": "blockchainmonitor",
+      "category": "MULTI_VERSION",
+      "declaredDeploys": [
+        "default/blockchainmonitor(1)",
+        "korenet/blockchainmonitor(1)",
+        "korenet/korenet-akskoreneet-blockchainmonitor(1)",
+        "korenetprod/korenet-blockchainmonitor(1)"
+      ],
+      "liveImagesNow": {
+        "default/blockchainmonitor": "blockchainmonitor:pg-persist-20260621",
+        "korenet/blockchainmonitor": "blockchainmonitor:7.7.7",
+        "korenet/korenet-akskoreneet-blockchainmonitor": "blockchainmonitor:77.7.7",
+        "korenetprod/korenet-blockchainmonitor": "blockchainmonitor:7.7.7"
+      },
+      "liveDistinctTags": [
+        "blockchainmonitor:7.7.7",
+        "blockchainmonitor:77.7.7",
+        "blockchainmonitor:pg-persist-20260621"
+      ],
+      "stillSplitLive": true,
+      "recommendedGoodDigest": "pg-persist-20260621@493bde0099ac",
+      "rationale": "Single real dated/semantic build (pg-persist-20260621) vs 2 stub candidate(s) \u2014 converge onto the real build."
+    },
+    {
+      "repo": "carbon-credits",
+      "category": "STUB_SHARED",
+      "declaredDeploys": [
+        "korenet/carbon-credits(1)",
+        "korenet/korenet-akskoreneet-carbon-credits(1)",
+        "korenetprod/korenet-carbon-credits(0)"
+      ],
+      "liveImagesNow": {
+        "korenet/carbon-credits": "carbon-credits:7.7.7",
+        "korenet/korenet-akskoreneet-carbon-credits": "carbon-credits:77.7.7",
+        "korenetprod/korenet-carbon-credits": "carbon-credits:7.7.7"
+      },
+      "liveDistinctTags": [
+        "carbon-credits:7.7.7",
+        "carbon-credits:77.7.7"
+      ],
+      "stillSplitLive": true,
+      "recommendedGoodDigest": "NEEDS_REAL_BUILD",
+      "rationale": "All candidate digests are the shared placeholder stub; convergence picks which stub and fixes nothing. Requires a real image build first."
+    },
+    {
+      "repo": "cardprocessor",
+      "category": "MULTI_VERSION",
+      "declaredDeploys": [
+        "default/cardprocessor(3)",
+        "korenetprod/korenet-cardprocessor(0)"
+      ],
+      "liveImagesNow": {
+        "default/cardprocessor": "cardprocessor:bodyfix-20260622",
+        "korenetprod/korenet-cardprocessor": "cardprocessor:7.7.7"
+      },
+      "liveDistinctTags": [
+        "cardprocessor:7.7.7",
+        "cardprocessor:bodyfix-20260622"
+      ],
+      "stillSplitLive": true,
+      "recommendedGoodDigest": "bodyfix-20260622@a987867ac01f",
+      "rationale": "Single real dated/semantic build (bodyfix-20260622) vs 1 stub candidate(s) \u2014 converge onto the real build."
+    },
+    {
+      "repo": "cardtokenvault",
+      "category": "STUB_SHARED",
+      "declaredDeploys": [
+        "default/cardtokenvault(1)",
+        "korenetprod/korenet-cardtokenvault(0)"
+      ],
+      "liveImagesNow": {
+        "default/cardtokenvault": "cardtokenvault:77.7.38",
+        "korenetprod/korenet-cardtokenvault": "cardtokenvault:7.7.7"
+      },
+      "liveDistinctTags": [
+        "cardtokenvault:7.7.7",
+        "cardtokenvault:77.7.38"
+      ],
+      "stillSplitLive": true,
+      "recommendedGoodDigest": "77.7.38@b2deb3488914",
+      "rationale": "Single real dated/semantic build (77.7.38) vs 1 stub candidate(s) \u2014 converge onto the real build."
+    },
+    {
+      "repo": "celestial-quantum-orchestrator",
+      "category": "STUB_SHARED",
+      "declaredDeploys": [
+        "korenetprod/cqo(2)"
+      ],
+      "liveImagesNow": {
+        "korenetprod/cqo": "celestial-quantum-orchestrator:7.7.7"
+      },
+      "liveDistinctTags": [
+        "celestial-quantum-orchestrator:7.7.7"
+      ],
+      "stillSplitLive": false,
+      "recommendedGoodDigest": "NEEDS_REAL_BUILD",
+      "rationale": "All candidate digests are the shared placeholder stub; convergence picks which stub and fixes nothing. Requires a real image build first."
+    },
+    {
+      "repo": "escrow",
+      "category": "MULTI_VERSION",
+      "declaredDeploys": [
+        "default/escrow(1)",
+        "default/korenet-escrow(1)",
+        "korenet/escrow(1)",
+        "korenetprod/korenet-escrow(0)"
+      ],
+      "liveImagesNow": {
+        "default/escrow": "escrow:pg-persist-20260621",
+        "default/korenet-escrow": "escrow:77.7.38",
+        "korenet/escrow": "escrow:7.7.7",
+        "korenetprod/korenet-escrow": "escrow:7.7.7"
+      },
+      "liveDistinctTags": [
+        "escrow:7.7.7",
+        "escrow:77.7.38",
+        "escrow:pg-persist-20260621"
+      ],
+      "stillSplitLive": true,
+      "recommendedGoodDigest": "OPERATOR_CHOICE",
+      "rationale": "Multiple real builds present (pg-persist-20260621@01de6b0ff4a0, 77.7.38@1a51ecb22974); which is the intended prod version is a human release decision, not an agent guess."
+    },
+    {
+      "repo": "gbcc-transaction-flow",
+      "category": "MULTI_VERSION",
+      "declaredDeploys": [
+        "default/gbcc-transaction-flow(1)",
+        "korenetprod/korenet-gbcc-transactionflow(1)"
+      ],
+      "liveImagesNow": {
+        "default/gbcc-transaction-flow": "gbcc-transaction-flow:7.7.7",
+        "korenetprod/korenet-gbcc-transactionflow": "gbcc-transaction-flow:7.7.7"
+      },
+      "liveDistinctTags": [
+        "gbcc-transaction-flow:7.7.7"
+      ],
+      "stillSplitLive": false,
+      "recommendedGoodDigest": "NEEDS_REAL_BUILD",
+      "rationale": "All candidate digests are the shared placeholder stub; convergence picks which stub and fixes nothing. Requires a real image build first."
+    },
+    {
+      "repo": "korebridge",
+      "category": "MULTI_VERSION",
+      "declaredDeploys": [
+        "korenet-bridges/avalanche-arbitrum-bridge(2)",
+        "korenet-bridges/bitcoin-bsc-bridge(2)",
+        "korenet-bridges/bitcoin-ethereum-bridge(2)",
+        "korenet-bridges/bitcoin-tron-bridge(2)",
+        "korenet-bridges/bsc-polygon-bridge(2)",
+        "korenet-bridges/ethereum-arbitrum-bridge(2)",
+        "korenet-bridges/ethereum-avalanche-bridge(2)",
+        "korenet-bridges/ethereum-bsc-bridge(2)",
+        "korenet-bridges/ethereum-polygon-bridge(2)",
+        "korenet-bridges/ethereum-tron-bridge(2)",
+        "korenet-bridges/polygon-avalanche-bridge(2)",
+        "korenet-bridges/tron-polygon-bridge(2)",
+        "korenet/korebridge(1)",
+        "korenet/korenet-akskoreneet-korebridge(1)",
+        "korenetprod/korenet-korebridge(1)",
+        "koresafe-wallets/okx-ovex-vale-bridge(1)",
+        "koresafe-wallets/ovex-vale-bridge(1)",
+        "koresafe-wallets/wise-okx-vale-bridge(2)",
+        "koresafe-wallets/wise-ovex-vale-bridge(1)"
+      ],
+      "liveImagesNow": {
+        "korenet-bridges/avalanche-arbitrum-bridge": "korebridge:10.7.7",
+        "korenet-bridges/bitcoin-bsc-bridge": "korebridge:10.7.7",
+        "korenet-bridges/bitcoin-ethereum-bridge": "korebridge:10.7.7",
+        "korenet-bridges/bitcoin-tron-bridge": "korebridge:10.7.7",
+        "korenet-bridges/bsc-polygon-bridge": "korebridge:10.7.7",
+        "korenet-bridges/ethereum-arbitrum-bridge": "korebridge:10.7.7",
+        "korenet-bridges/ethereum-avalanche-bridge": "korebridge:10.7.7",
+        "korenet-bridges/ethereum-bsc-bridge": "korebridge:10.7.7",
+        "korenet-bridges/ethereum-polygon-bridge": "korebridge:10.7.7",
+        "korenet-bridges/ethereum-tron-bridge": "korebridge:10.7.7",
+        "korenet-bridges/polygon-avalanche-bridge": "korebridge:10.7.7",
+        "korenet-bridges/tron-polygon-bridge": "korebridge:10.7.7",
+        "korenet/korebridge": "korebridge:7.7.7",
+        "korenet/korenet-akskoreneet-korebridge": "korebridge:7.7.7",
+        "korenetprod/korenet-korebridge": "korebridge:7.7.7",
+        "koresafe-wallets/okx-ovex-vale-bridge": "korebridge:10.7.7",
+        "koresafe-wallets/ovex-vale-bridge": "korebridge:10.7.7",
+        "koresafe-wallets/wise-okx-vale-bridge": "korebridge:10.7.7",
+        "koresafe-wallets/wise-ovex-vale-bridge": "korebridge:10.7.7"
+      },
+      "liveDistinctTags": [
+        "korebridge:10.7.7",
+        "korebridge:7.7.7"
+      ],
+      "stillSplitLive": true,
+      "recommendedGoodDigest": "OPERATOR_CHOICE",
+      "rationale": "Multiple real builds present (10.7.7@7961740316d3, 10.7.7@1702c2d2742a); which is the intended prod version is a human release decision, not an agent guess."
+    },
+    {
+      "repo": "korecard",
+      "category": "MULTI_VERSION",
+      "declaredDeploys": [
+        "default/korecard(10)",
+        "korenet/korenet-akskoreneet-korecard(6)",
+        "korenetprod/korecard(0)"
+      ],
+      "liveImagesNow": {
+        "default/korecard": "korecard:77.7.7",
+        "korenet/korenet-akskoreneet-korecard": "korecard:7.7.7",
+        "korenetprod/korecard": "korecard:7.7.7"
+      },
+      "liveDistinctTags": [
+        "korecard:7.7.7",
+        "korecard:77.7.7"
+      ],
+      "stillSplitLive": true,
+      "recommendedGoodDigest": "NEEDS_REAL_BUILD",
+      "rationale": "All candidate digests are the shared placeholder stub; convergence picks which stub and fixes nothing. Requires a real image build first."
+    },
+    {
+      "repo": "korecardorchestrator",
+      "category": "MULTI_VERSION",
+      "declaredDeploys": [
+        "default/cardorchestrator(1)",
+        "default/korecardorchestrator(3)",
+        "korenet/korecardorchestrator(3)",
+        "korenetprod/korenet-korecardorchestrator(0)"
+      ],
+      "liveImagesNow": {
+        "default/cardorchestrator": "korecardorchestrator:7.7.7",
+        "default/korecardorchestrator": "korecardorchestrator:77.7.11",
+        "korenet/korecardorchestrator": "korecardorchestrator:77.7.11",
+        "korenetprod/korenet-korecardorchestrator": "korecardorchestrator:7.7.7"
+      },
+      "liveDistinctTags": [
+        "korecardorchestrator:7.7.7",
+        "korecardorchestrator:77.7.11"
+      ],
+      "stillSplitLive": true,
+      "recommendedGoodDigest": "77.7.11@2b5653c478c2",
+      "rationale": "Single real dated/semantic build (77.7.11) vs 1 stub candidate(s) \u2014 converge onto the real build."
+    },
+    {
+      "repo": "korechain-api",
+      "category": "MULTI_VERSION",
+      "declaredDeploys": [
+        "default/korechain-api(1)",
+        "default/korechain-rpc(1)",
+        "default/koreinside(1)",
+        "kip-system/korechain-api(1)",
+        "korenet/korechain-api(0)",
+        "korenet/korenet-akskoreneet-korechain-api(1)",
+        "korenetprod/korenet-korechain-api(1)",
+        "korenetprod/korenet-korechain-listener(1)"
+      ],
+      "liveImagesNow": {
+        "default/korechain-api": "korechain-api@sha256:38822356ab9f7ab75560a59741de4976b469046a31916cb10b9a83d67b5ff407",
+        "default/korechain-rpc": "korechain-api:fix-20260622",
+        "default/koreinside": "korechain-api@sha256:38822356ab9f7ab75560a59741de4976b469046a31916cb10b9a83d67b5ff407",
+        "kip-system/korechain-api": "korechain-api:77.7.7",
+        "korenet/korechain-api": "korechain-api:7.7.7",
+        "korenet/korenet-akskoreneet-korechain-api": "korechain-api:77.7.7",
+        "korenetprod/korenet-korechain-api": "korechain-api@sha256:38822356ab9f7ab75560a59741de4976b469046a31916cb10b9a83d67b5ff407",
+        "korenetprod/korenet-korechain-listener": "korechain-api@sha256:38822356ab9f7ab75560a59741de4976b469046a31916cb10b9a83d67b5ff407"
+      },
+      "liveDistinctTags": [
+        "korechain-api",
+        "korechain-api:7.7.7",
+        "korechain-api:77.7.7",
+        "korechain-api:fix-20260622"
+      ],
+      "stillSplitLive": true,
+      "recommendedGoodDigest": "fix-20260622@74949cc4f589",
+      "rationale": "Single real dated/semantic build (fix-20260622) vs 1 stub candidate(s) \u2014 converge onto the real build."
+    },
+    {
+      "repo": "korechain-listener",
+      "category": "MULTI_VERSION",
+      "declaredDeploys": [
+        "default/korechain-listener(1)",
+        "default/korenet-korechain-listener(1)",
+        "korenet/korechain-listener(1)",
+        "korenet/korenet-akskoreneet-korechain-listener(1)"
+      ],
+      "liveImagesNow": {
+        "default/korechain-listener": "korechain-listener:fix-20260622",
+        "default/korenet-korechain-listener": "korechain-listener:7.7.7",
+        "korenet/korechain-listener": "korechain-listener:7.7.7",
+        "korenet/korenet-akskoreneet-korechain-listener": "korechain-listener:relayer-latest"
+      },
+      "liveDistinctTags": [
+        "korechain-listener:7.7.7",
+        "korechain-listener:fix-20260622",
+        "korechain-listener:relayer-latest"
+      ],
+      "stillSplitLive": true,
+      "recommendedGoodDigest": "OPERATOR_CHOICE",
+      "rationale": "Multiple real builds present (fix-20260622@79d0e6a17be5, relayer-latest@514e5393074a); which is the intended prod version is a human release decision, not an agent guess."
+    },
+    {
+      "repo": "koreid",
+      "category": "MULTI_VERSION",
+      "declaredDeploys": [
+        "bitcoin-core/koreid(1)",
+        "korenet/koreid(1)",
+        "korenetprod/korenet-koreid(0)",
+        "koresafe-wallets/koreid(2)"
+      ],
+      "liveImagesNow": {
+        "bitcoin-core/koreid": "koreid:7.7.7",
+        "korenet/koreid": "koreid:7.7.7",
+        "korenetprod/korenet-koreid": "koreid:7.7.7",
+        "koresafe-wallets/koreid": "koreid:7.7.7"
+      },
+      "liveDistinctTags": [
+        "koreid:7.7.7"
+      ],
+      "stillSplitLive": false,
+      "recommendedGoodDigest": "NEEDS_REAL_BUILD",
+      "rationale": "All candidate digests are the shared placeholder stub; convergence picks which stub and fixes nothing. Requires a real image build first."
+    },
+    {
+      "repo": "korenet-sa-payment-visibility",
+      "category": "STALE_POD",
+      "declaredDeploys": [
+        "default/korenet-sa-payment-visibility(6)"
+      ],
+      "liveImagesNow": {
+        "default/korenet-sa-payment-visibility": "korenet-sa-payment-visibility:7.7.7"
+      },
+      "liveDistinctTags": [
+        "korenet-sa-payment-visibility:7.7.7"
+      ],
+      "stillSplitLive": false,
+      "recommendedGoodDigest": "NEEDS_REAL_BUILD",
+      "rationale": "All candidate digests are the shared placeholder stub; convergence picks which stub and fixes nothing. Requires a real image build first."
+    },
+    {
+      "repo": "korenet/cryptohostservice",
+      "category": "STUB_SHARED",
+      "declaredDeploys": [
+        "default/cryptohostservice(1)"
+      ],
+      "liveImagesNow": {
+        "default/cryptohostservice": "cryptohostservice:7.7.7"
+      },
+      "liveDistinctTags": [
+        "cryptohostservice:7.7.7"
+      ],
+      "stillSplitLive": false,
+      "recommendedGoodDigest": "NEEDS_REAL_BUILD",
+      "rationale": "All candidate digests are the shared placeholder stub; convergence picks which stub and fixes nothing. Requires a real image build first."
+    },
+    {
+      "repo": "korenet/sentinel",
+      "category": "MULTI_VERSION",
+      "declaredDeploys": [
+        "default/sentinel(1)",
+        "kip-sentinel/sentinel(1)",
+        "korenet/korenet-akskoreneet-sentinel(1)",
+        "korenet/sentinel(2)"
+      ],
+      "liveImagesNow": {
+        "default/sentinel": "sentinel:7.7.7",
+        "kip-sentinel/sentinel": "sentinel:7.7.7",
+        "korenet/korenet-akskoreneet-sentinel": "sentinel:77.7.7",
+        "korenet/sentinel": "sentinel:latest"
+      },
+      "liveDistinctTags": [
+        "sentinel:7.7.7",
+        "sentinel:77.7.7",
+        "sentinel:latest"
+      ],
+      "stillSplitLive": true,
+      "recommendedGoodDigest": "latest@39d3ec37d9d8",
+      "rationale": "Single real dated/semantic build (latest) vs 3 stub candidate(s) \u2014 converge onto the real build."
+    },
+    {
+      "repo": "korenet/sentinel-forceclear-engine",
+      "category": "MULTI_VERSION",
+      "declaredDeploys": [
+        "default/sentinel-forceclear-engine(1)",
+        "korenet/korenet-akskoreneet-sentinel-forceclear-engine(1)",
+        "korenetprod/korenet-sentinel-forceclear-engine(0)",
+        "sentinel/sentinel-forceclear-engine(1)"
+      ],
+      "liveImagesNow": {
+        "default/sentinel-forceclear-engine": "sentinel-forceclear-engine:20260509-live2",
+        "korenet/korenet-akskoreneet-sentinel-forceclear-engine": "sentinel-forceclear-engine:20260429-live1",
+        "korenetprod/korenet-sentinel-forceclear-engine": "sentinel-forceclear-engine:7.7.7",
+        "sentinel/sentinel-forceclear-engine": "sentinel-forceclear-engine:20260429-live1"
+      },
+      "liveDistinctTags": [
+        "sentinel-forceclear-engine:20260429-live1",
+        "sentinel-forceclear-engine:20260509-live2",
+        "sentinel-forceclear-engine:7.7.7"
+      ],
+      "stillSplitLive": true,
+      "recommendedGoodDigest": "OPERATOR_CHOICE",
+      "rationale": "Multiple real builds present (20260429-live1@6d9bde0a2b84, 20260509-live2@1607484b9a5e); which is the intended prod version is a human release decision, not an agent guess."
+    },
+    {
+      "repo": "korenet/sentinel-forceclear-service",
+      "category": "MULTI_VERSION",
+      "declaredDeploys": [
+        "default/sentinel-forceclear-service(1)",
+        "korenet/korenet-akskoreneet-sentinel-forceclear-service(1)",
+        "korenetprod/korenet-sentinel-forceclear-service(0)",
+        "sentinel/sentinel-forceclear-service(1)"
+      ],
+      "liveImagesNow": {
+        "default/sentinel-forceclear-service": "sentinel-forceclear-service:20260509-live2",
+        "korenet/korenet-akskoreneet-sentinel-forceclear-service": "sentinel-forceclear-service:20260429-live1",
+        "korenetprod/korenet-sentinel-forceclear-service": "sentinel-forceclear-service:7.7.7",
+        "sentinel/sentinel-forceclear-service": "sentinel-forceclear-service:20260429-live1"
+      },
+      "liveDistinctTags": [
+        "sentinel-forceclear-service:20260429-live1",
+        "sentinel-forceclear-service:20260509-live2",
+        "sentinel-forceclear-service:7.7.7"
+      ],
+      "stillSplitLive": true,
+      "recommendedGoodDigest": "OPERATOR_CHOICE",
+      "rationale": "Multiple real builds present (20260429-live1@c2f45889fe43, 20260509-live2@675d54e5653c); which is the intended prod version is a human release decision, not an agent guess."
+    },
+    {
+      "repo": "korepay",
+      "category": "MULTI_VERSION",
+      "declaredDeploys": [
+        "default/korepay-orchestrator(3)",
+        "korenet/korepay(1)",
+        "korenetprod/korenet-korepay(1)"
+      ],
+      "liveImagesNow": {
+        "default/korepay-orchestrator": "korepay:1.0.0",
+        "korenet/korepay": "korepay:7.7.7",
+        "korenetprod/korenet-korepay": "korepay:7.7.7"
+      },
+      "liveDistinctTags": [
+        "korepay:1.0.0",
+        "korepay:7.7.7"
+      ],
+      "stillSplitLive": true,
+      "recommendedGoodDigest": "1.0.0@5b19348dc1d0",
+      "rationale": "Single real dated/semantic build (1.0.0) vs 2 stub candidate(s) \u2014 converge onto the real build."
+    },
+    {
+      "repo": "korepaymentmirror",
+      "category": "MULTI_VERSION",
+      "declaredDeploys": [
+        "default/korepaymentmirror(1)",
+        "korenet/korenet-akskoreneet-korepaymentmirror(1)"
+      ],
+      "liveImagesNow": {
+        "default/korepaymentmirror": "korepaymentmirror:7.7.7",
+        "korenet/korenet-akskoreneet-korepaymentmirror": "korepaymentmirror:20260429-live1"
+      },
+      "liveDistinctTags": [
+        "korepaymentmirror:20260429-live1",
+        "korepaymentmirror:7.7.7"
+      ],
+      "stillSplitLive": true,
+      "recommendedGoodDigest": "20260429-live1@b97f77961730",
+      "rationale": "Single real dated/semantic build (20260429-live1) vs 1 stub candidate(s) \u2014 converge onto the real build."
+    },
+    {
+      "repo": "korequantum",
+      "category": "MULTI_VERSION",
+      "declaredDeploys": [
+        "default/korequantum(3)",
+        "korenet/korenet-akskoreneet-korequantum(3)",
+        "korenet/korequantum(3)",
+        "korenetprod/korenet-korequantum(3)"
+      ],
+      "liveImagesNow": {
+        "default/korequantum": "korequantum:77.7.28",
+        "korenet/korenet-akskoreneet-korequantum": "korequantum:77.7.7",
+        "korenet/korequantum": "korequantum:7.7.7",
+        "korenetprod/korenet-korequantum": "korequantum:7.7.7"
+      },
+      "liveDistinctTags": [
+        "korequantum:7.7.7",
+        "korequantum:77.7.28",
+        "korequantum:77.7.7"
+      ],
+      "stillSplitLive": true,
+      "recommendedGoodDigest": "77.7.28@5f7c36551538",
+      "rationale": "Single real dated/semantic build (77.7.28) vs 2 stub candidate(s) \u2014 converge onto the real build."
+    },
+    {
+      "repo": "korevault-credit-reconciliation",
+      "category": "MULTI_VERSION",
+      "declaredDeploys": [
+        "default/korevault-credit-reconciliation(1)",
+        "korenet/korevault-credit-reconciliation(1)",
+        "korenetprod/korenet-korevault-credit-reconciliation(0)"
+      ],
+      "liveImagesNow": {
+        "default/korevault-credit-reconciliation": "korevault-credit-reconciliation:7.7.7",
+        "korenet/korevault-credit-reconciliation": "korevault-credit-reconciliation:7.7.7",
+        "korenetprod/korenet-korevault-credit-reconciliation": "korevault-credit-reconciliation:7.7.7"
+      },
+      "liveDistinctTags": [
+        "korevault-credit-reconciliation:7.7.7"
+      ],
+      "stillSplitLive": false,
+      "recommendedGoodDigest": "NEEDS_REAL_BUILD",
+      "rationale": "All candidate digests are the shared placeholder stub; convergence picks which stub and fixes nothing. Requires a real image build first."
+    },
+    {
+      "repo": "kors-golive",
+      "category": "MULTI_VERSION",
+      "declaredDeploys": [
+        "default/kors-golive(1)",
+        "korenet/kors-golive(1)"
+      ],
+      "liveImagesNow": {
+        "default/kors-golive": "kors-golive:golive-discovery-fix-20260607",
+        "korenet/kors-golive": "kors-golive:full-20260607"
+      },
+      "liveDistinctTags": [
+        "kors-golive:full-20260607",
+        "kors-golive:golive-discovery-fix-20260607"
+      ],
+      "stillSplitLive": true,
+      "recommendedGoodDigest": "OPERATOR_CHOICE",
+      "rationale": "Multiple real builds present (golive-discovery-fix-20260607@8f01c1302f00, full-20260607@979a8640fb06); which is the intended prod version is a human release decision, not an agent guess."
+    },
+    {
+      "repo": "ledger-monitor",
+      "category": "NO_DEPLOY",
+      "declaredDeploys": [],
+      "liveImagesNow": {},
+      "liveDistinctTags": [],
+      "stillSplitLive": false,
+      "recommendedGoodDigest": "NEEDS_REAL_BUILD",
+      "rationale": "All candidate digests are the shared placeholder stub; convergence picks which stub and fixes nothing. Requires a real image build first."
+    },
+    {
+      "repo": "moneysupply",
+      "category": "MULTI_VERSION",
+      "declaredDeploys": [
+        "default/moneysupply(1)",
+        "korenet/korenet-akskoreneet-moneysupply(1)"
+      ],
+      "liveImagesNow": {
+        "default/moneysupply": "moneysupply:7.7.3",
+        "korenet/korenet-akskoreneet-moneysupply": "moneysupply:77.7.7"
+      },
+      "liveDistinctTags": [
+        "moneysupply:7.7.3",
+        "moneysupply:77.7.7"
+      ],
+      "stillSplitLive": true,
+      "recommendedGoodDigest": "7.7.3@b4a70f81a846",
+      "rationale": "Single real dated/semantic build (7.7.3) vs 1 stub candidate(s) \u2014 converge onto the real build."
+    },
+    {
+      "repo": "network-token-service",
+      "category": "STUB_SHARED",
+      "declaredDeploys": [
+        "default/network-token-service(10)",
+        "korenet/korenet-akskoreneet-network-token-service(10)",
+        "korenetprod/korenet-network-token-service(0)"
+      ],
+      "liveImagesNow": {
+        "default/network-token-service": "network-token-service:7.7.7",
+        "korenet/korenet-akskoreneet-network-token-service": "network-token-service:77.7.7",
+        "korenetprod/korenet-network-token-service": "network-token-service:7.7.7"
+      },
+      "liveDistinctTags": [
+        "network-token-service:7.7.7",
+        "network-token-service:77.7.7"
+      ],
+      "stillSplitLive": true,
+      "recommendedGoodDigest": "NEEDS_REAL_BUILD",
+      "rationale": "All candidate digests are the shared placeholder stub; convergence picks which stub and fixes nothing. Requires a real image build first."
+    },
+    {
+      "repo": "onofframp",
+      "category": "MULTI_VERSION",
+      "declaredDeploys": [
+        "default/onofframp(1)",
+        "korenet/korenet-akskoreneet-onofframp(1)",
+        "korenet/onofframp(1)",
+        "korenetprod/korenet-onofframp(0)"
+      ],
+      "liveImagesNow": {
+        "default/onofframp": "onofframp:7.7.7",
+        "korenet/korenet-akskoreneet-onofframp": "onofframp:77.7.7",
+        "korenet/onofframp": "onofframp:7.7.7",
+        "korenetprod/korenet-onofframp": "onofframp:7.7.7"
+      },
+      "liveDistinctTags": [
+        "onofframp:7.7.7",
+        "onofframp:77.7.7"
+      ],
+      "stillSplitLive": true,
+      "recommendedGoodDigest": "NEEDS_REAL_BUILD",
+      "rationale": "All candidate digests are the shared placeholder stub; convergence picks which stub and fixes nothing. Requires a real image build first."
+    },
+    {
+      "repo": "paylocksx",
+      "category": "MULTI_VERSION",
+      "declaredDeploys": [
+        "default/paylocksx(1)",
+        "korenet/korenet-akskoreneet-paylocksx(1)"
+      ],
+      "liveImagesNow": {
+        "default/paylocksx": "paylocksx:7.7.7",
+        "korenet/korenet-akskoreneet-paylocksx": "paylocksx:20260429-live1"
+      },
+      "liveDistinctTags": [
+        "paylocksx:20260429-live1",
+        "paylocksx:7.7.7"
+      ],
+      "stillSplitLive": true,
+      "recommendedGoodDigest": "20260429-live1@b41dbde2ed0b",
+      "rationale": "Single real dated/semantic build (20260429-live1) vs 1 stub candidate(s) \u2014 converge onto the real build."
+    },
+    {
+      "repo": "paymentdiagnostics",
+      "category": "MULTI_VERSION",
+      "declaredDeploys": [
+        "default/paymentdiagnostics(1)",
+        "korenet/korenet-akskoreneet-paymentdiagnostics(1)"
+      ],
+      "liveImagesNow": {
+        "default/paymentdiagnostics": "paymentdiagnostics:7.7.7",
+        "korenet/korenet-akskoreneet-paymentdiagnostics": "paymentdiagnostics:20260429-live1"
+      },
+      "liveDistinctTags": [
+        "paymentdiagnostics:20260429-live1",
+        "paymentdiagnostics:7.7.7"
+      ],
+      "stillSplitLive": true,
+      "recommendedGoodDigest": "20260429-live1@e6ac11634447",
+      "rationale": "Single real dated/semantic build (20260429-live1) vs 1 stub candidate(s) \u2014 converge onto the real build."
+    },
+    {
+      "repo": "sentinel-enforce",
+      "category": "MULTI_VERSION",
+      "declaredDeploys": [
+        "default/korenet-sentinel-enforce(1)",
+        "korenet/korenet-akskoreneet-sentinel-enforce(1)"
+      ],
+      "liveImagesNow": {
+        "default/korenet-sentinel-enforce": "sentinel-enforce:api-live-health-d60e107910",
+        "korenet/korenet-akskoreneet-sentinel-enforce": "sentinel-enforce:77.7.7"
+      },
+      "liveDistinctTags": [
+        "sentinel-enforce:77.7.7",
+        "sentinel-enforce:api-live-health-d60e107910"
+      ],
+      "stillSplitLive": true,
+      "recommendedGoodDigest": "api-live-health-d60e107910@8e7233090284",
+      "rationale": "Single real dated/semantic build (api-live-health-d60e107910) vs 1 stub candidate(s) \u2014 converge onto the real build."
+    },
+    {
+      "repo": "sentinel-inbound-worker",
+      "category": "STUB_SHARED",
+      "declaredDeploys": [
+        "korenet/korenet-akskoreneet-sentinel-inbound-worker(10)",
+        "korenet/sentinel-inbound-worker(2)",
+        "korenetprod/korenet-sentinel-inbound-worker(0)"
+      ],
+      "liveImagesNow": {
+        "korenet/korenet-akskoreneet-sentinel-inbound-worker": "sentinel-inbound-worker:77.7.7",
+        "korenet/sentinel-inbound-worker": "sentinel-inbound-worker:7.7.7",
+        "korenetprod/korenet-sentinel-inbound-worker": "sentinel-inbound-worker:7.7.7"
+      },
+      "liveDistinctTags": [
+        "sentinel-inbound-worker:7.7.7",
+        "sentinel-inbound-worker:77.7.7"
+      ],
+      "stillSplitLive": true,
+      "recommendedGoodDigest": "NEEDS_REAL_BUILD",
+      "rationale": "All candidate digests are the shared placeholder stub; convergence picks which stub and fixes nothing. Requires a real image build first."
+    },
+    {
+      "repo": "sentinel-ledger-finality",
+      "category": "MULTI_VERSION",
+      "declaredDeploys": [
+        "default/sentinel-ledger-finality(1)",
+        "korenet/sentinel-ledger-finality(1)",
+        "korenetprod/korenet-sentinel-ledger-finality(1)"
+      ],
+      "liveImagesNow": {
+        "default/sentinel-ledger-finality": "sentinel-ledger-finality:7.7.7",
+        "korenet/sentinel-ledger-finality": "sentinel-ledger-finality:7.7.7",
+        "korenetprod/korenet-sentinel-ledger-finality": "sentinel-ledger-finality:7.7.7"
+      },
+      "liveDistinctTags": [
+        "sentinel-ledger-finality:7.7.7"
+      ],
+      "stillSplitLive": false,
+      "recommendedGoodDigest": "NEEDS_REAL_BUILD",
+      "rationale": "All candidate digests are the shared placeholder stub; convergence picks which stub and fixes nothing. Requires a real image build first."
+    }
+  ]
+}

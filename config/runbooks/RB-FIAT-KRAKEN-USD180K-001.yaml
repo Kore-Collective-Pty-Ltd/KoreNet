@@ -1,0 +1,170 @@
+runbookId: RB-FIAT-KRAKEN-USD180K-001
+version: "1.1.0"
+status: EXECUTABLE
+title: USD 180,000 fiat wire to Kraken -> buy USDT -> deliver to cosignatory multisig
+risk: CRITICAL
+confirmationPhrase: "CONFIRM RUNBOOK EXECUTION: RB-FIAT-KRAKEN-USD180K-001"
+
+contract:
+  movesMoney: true
+  submitsBankInstructions: true
+  mutatesBalances: true
+  createsNonZeroBalance: true
+  unlocksVault: false
+  raisesLimits: false
+  idempotent: false
+  pnrPreflightRequired: true
+  approvalEnvelopeRequired: true
+  executionIntentRequired: true
+  dualApprovalRequired: true
+  killSwitchClearRequired: true
+  dryRunByDefault: false
+  rollbackOnFailure: true
+  transportResponseProvesCredit: false
+  submittedOutcome: UNKNOWN_PENDING_BANK_INQUIRY
+  notes: >-
+    Funds the institutional Kraken account with USD 180,000 by fiat wire,
+    converts the full credit to USDT, and withdraws it to the estate
+    cosignatory multisig. The USDT then arms seed-plan entry
+    kusdv2-usdt-bid-v3-500 - real dollar bid liquidity under the existing
+    50M KUSDv2 offer, making the Uniswap V3 pool a two-sided market with
+    verifiable dollar support.
+
+  observeOnly: false
+  amendedBy: owner-directive-2026-11-22
+  executablePosture: live-production
+requiredParameters:
+  - executionIntentObject
+  - amount                  # "180000.00" USD
+  - sourceVaultId           # REQUIRED - owner names the KoreNet-evidenced funding vault/nostro
+  - sourceAccount           # REQUIRED - debtor account at the sending bank
+  - sourceBankBic           # REQUIRED - sending bank BIC
+  - krakenDepositInstructions   # REQUIRED - evidence object: bank name, coords, reference code
+                                # pulled fresh from the owner's Kraken Funding page.
+                                # NEVER fabricated; Kraken generates per-account.
+  - wireReference           # Kraken-issued deposit reference (mandatory - missing ref delays credit)
+optionalParameters: [execute, dryRunOnly, usdtLimitPrice, executionDate]
+
+executionIntent:
+  runbookId: RB-FIAT-KRAKEN-USD180K-001
+  requestedAction: FIAT_USD180K_TO_KRAKEN_USDT_MULTISIG
+
+topology:
+  corridor: ESTATE-BANK -> KRAKEN-FIAT-FUNDING -> ETHEREUM-MAINNET
+  source:
+    vault: null                 # owner-supplied at arm time
+    account: null               # owner-supplied at arm time
+    bankBic: null               # owner-supplied at arm time
+    note: >-
+      No debtor coordinates are assumed. The funding account must be a
+      KoreNet-evidenced account holding >= USD 180k + wire fee headroom.
+  rail1_fiatWire:
+    asset: USD 180,000.00
+    mechanism: bank wire per Kraken-generated deposit instructions
+    channel: >-
+      Owner/cosignatory bank portal submission OR the bank-rail module
+      evidenced for the named source account. SWIFT MT103 + bank debit
+      advice captured as evidence. Transport ack != credit.
+    destination: krakenDepositInstructions (verified against the live
+      Kraken Funding page at preflight - coordinates are owner-sourced
+      evidence, not agent-supplied values)
+  rail2_convert:
+    venue: Kraken via exchangeliquidity module (default ns, image 77.7.8-bridge)
+    orders:
+      - { pair: "USDT/USD", side: buy, type: market, volume: "computed from credited USD less fee reserve" }
+    endpoints:
+      - GET  /api/v1/exchange/kraken/balance/ZUSD
+      - POST /api/v1/exchange/kraken/order
+      - GET  /api/v1/exchange/kraken/order/{orderId}
+  rail3_deliver:
+    venue: Kraken withdrawal (whitelisted key required)
+    asset: USDT
+    network: ethereum (ERC20)
+    address: "0xaf3e508335c7853ba433fa2543fa22db8cfbcec5"   # cosignatory multisig
+    note: >-
+      If the multisig is not yet a whitelisted Kraken withdrawal address,
+      the owner registers the address key in Kraken UI before EXECUTE -
+      whitelisting has a security hold period.
+  downstream:
+    seedPlanEntry: kusdv2-usdt-bid-v3-500 (config/liquidity/seed-plan.v1.yaml)
+    watcher: KoreNet.Blockchain/scripts/watch-univ3-usdt-fills.js
+
+knownIssues:
+  - >-
+    Kraken fiat deposit instructions are per-account and rotated by funding
+    method; they MUST be pulled from the live Kraken UI at preflight and
+    sealed as evidence. Stale or assumed coordinates can send USD to a
+    wrong bank.
+  - >-
+    Kraken requires the deposit reference string on the wire; an incorrect
+    reference causes manual credit delay. wireReference is mandatory.
+  - >-
+    USDT withdrawal to an Ethereum address requires the address to be
+    whitelisted on the Kraken account (owner action + hold period).
+  - >-
+    Kraken API Withdraw scope was last reported enabled but unverified
+    (RB-DV-BTC-KRAKEN-ETH-001 knownIssue) - re-verify at PREFLIGHT.
+  - >-
+    The USDT bought this way is estate-purchased inventory, not Tether-desk
+    supply. Reporting must say exactly that: self-funded two-sided pool.
+
+phases:
+  - id: PREFLIGHT
+    steps:
+      - PNR armed + dual approval envelope + kill-switch clear.
+      - "Owner supplies: sourceVaultId/account/bankBic + Kraken deposit instructions + wireReference."
+      - "Verify source account evidences >= USD 180k + fees (statement/ledger read)."
+      - "Verify Kraken creds live: GET /api/v1/exchange/kraken/balance/ZUSD returns success."
+      - "Verify Withdraw scope + multisig withdrawal key registered (or register + wait hold)."
+      - "Seal preflight evidence: source account snapshot, deposit instructions, reference."
+  - id: INSTRUCT
+    steps:
+      - "Submit USD 180,000.00 wire per verified Kraken instructions with the mandatory reference."
+      - "Capture submission evidence: MT103/bank reference, timestamp, fee."
+      - "Record as UNKNOWN_PENDING_BANK_INQUIRY until credit confirmed."
+  - id: CREDIT
+    steps:
+      - "POLL kraken/balance/ZUSD until credited amount >= 180,000 minus wire fees."
+      - "Reconcile bank debit advice vs Kraken credit; variance > 1% halts for inquiry."
+  - id: CONVERT
+    steps:
+      - "Quote USDT/USD; present net USDT quantity to owner if >1.5% off par."
+      - "BUY USDT with full credited USD (market) -> record orderId + fill."
+  - id: DELIVER
+    steps:
+      - "WITHDRAW all net USDT (erc20) to 0xaf3e5083...cec5 via whitelisted key."
+      - "Record Kraken withdrawalId -> Ethereum txHash; confirm receipt on-chain."
+  - id: EVIDENCE
+    steps:
+      - "Seal evidence pack: wire advice, Kraken credit, order fill, withdrawal, eth tx."
+      - "Update seed-plan entry to PENDING; watcher detects USDT arrival."
+      - "Classify USDT in backing register as ESTATE-PURCHASED (fiat-funded)."
+
+refuses:
+  - Wiring to any coordinates not evidenced from the live Kraken Funding page.
+  - Omitting or altering the Kraken wire reference.
+  - Sourcing from an account not evidenced at PREFLIGHT.
+  - Buying an asset other than USDT, or withdrawing to any non-multisig address.
+  - Marking the wire 'sent' on transport ack alone; only bank debit + Kraken credit count.
+  - Arming the bid-side seed entry before the multisig USDT balance verifies non-zero.
+
+postConditions:
+  - Kraken residual: fees/dust only.
+  - Multisig holds purchased USDT on Ethereum; txHash sealed.
+  - kusdv2-usdt-bid-v3-500 armed with the actual received amount.
+  - Pool becomes two-sided on next governed engine run.
+
+notThisRunbook:
+  - BTC->ETH conversion (RB-DV-BTC-KRAKEN-ETH-001).
+  - Uniswap seeding execution (seed-engine under RB-DEX-LIQUIDITY-USDT-V3-001 lineage).
+  - Any EFT/ZAR rail; this is USD wire to an exchange.
+
+implementation:
+  executionPath: bank-portal-ceremony OR evidenced bank-rail module + exchangeliquidity-svc
+  moduleEndpoints: /api/v1/exchange/kraken/*
+  evidenceDir: KoreNet.Blockchain/evidence/ethereum-estate + deployments/
+
+errorRouting:
+  vault: korenet-vault-errors
+  infrastructure: korenet-infrastructure-errors
+  payments: korenet-payment-errors

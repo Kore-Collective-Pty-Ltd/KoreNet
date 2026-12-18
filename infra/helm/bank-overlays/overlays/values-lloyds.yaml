@@ -1,0 +1,48 @@
+# Lloyds Banking Group - United Kingdom
+# Bank Profile Overlay for KoreNet Deployment
+
+bankProfile:
+  code: "LLOYDS"
+  name: "Lloyds Banking Group"
+  swiftCode: "LOYDGB2L"
+  country: "GB"
+  currency: "GBP"
+  regulator: "FCA"
+  timezone: "Europe/London"
+
+banks:
+  lloyds:
+    enabled: true
+    name: "Lloyds Banking Group"
+    swiftCode: "LOYDGB2L"
+    country: "GB"
+    currency: "GBP"
+    rtgsEnabled: true
+    achEnabled: true
+    config:
+      apiEndpoint: "https://api.lloydsbank.com"
+      ledgerModel: "CORRESPONDENT"
+      accountingStandard: "IFRS"
+      settlementWindow: "T+0"
+
+sentinelThresholds:
+  singleTransaction: 20000000
+  dailyAggregate: 100000000
+  tier1Alert: 2000000
+  tier2Alert: 10000000
+  tier3Alert: 20000000
+  tier4Alert: 100000000
+
+paymentRails:
+  - type: "FASTER_PAYMENTS"
+    enabled: true
+    priority: 1
+  - type: "BACS"
+    enabled: true
+    priority: 2
+  - type: "CHAPS"
+    enabled: true
+    priority: 3
+  - type: "SWIFT"
+    enabled: true
+    priority: 4

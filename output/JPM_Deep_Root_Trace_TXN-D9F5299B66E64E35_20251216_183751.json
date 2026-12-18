@@ -1,0 +1,240 @@
+{
+  "transaction": {
+    "transfer_id": "TXN-D9F5299B66E64E35",
+    "journal_reference": "JPM-JNL-20251216-5C7543531F20",
+    "kore_id": "16122502/01140001-840c-0a1b-03e8-00010da8a0de7",
+    "trn": "TRN-JPM-20251216134818-5DE82E72",
+    "uetr": "N/A-INTERNAL-BOOK-TRANSFER",
+    "ledger_entry_id": "LED-DEB-87EF3F3531BD",
+    "credit_ledger_entry_id": "LED-CRE-699D6A1986E1",
+    "amount": 500000000.0,
+    "currency": "USD",
+    "timestamp": "2025-12-16T13:48:18.117106+00:00",
+    "beneficiary_name": "Timothy J. Galligan, Esq.",
+    "beneficiary_account": "000000818205962",
+    "beneficiary_bank": "JPMorgan Chase Bank, N.A.",
+    "beneficiary_routing": "021000021",
+    "beneficiary_swift": "CHASUS33",
+    "source_account": "000-7821-4590-3361",
+    "source_name": "JPM_250B_VAULT",
+    "source_entity": "Kore Collective Pty Ltd",
+    "contract_reference": "KORE-ZAH-JPM-001",
+    "transfer_type": "INTERNAL_TREASURY_BOOK_TRANSFER",
+    "settlement_status": "SETTLED_T0",
+    "release_id": "REL-20251216134818-3112797D",
+    "settlement_tx_id": "KESF-20251216-bd25fd3f39bb47339a812ad491e86aa1",
+    "compliance_cert": "CC-20251216-2E0051C7",
+    "pid_primary": "PID-KORE-ZAH-JPM-001-74CBA9A6"
+  },
+  "trace": {
+    "trace_type": "DEEP_ROOT_TRACE",
+    "trace_version": "3.0",
+    "generated_at": "2025-12-16T18:37:52.445941+00:00",
+    "root_identifiers": {
+      "transfer_id": "TXN-D9F5299B66E64E35",
+      "uetr": "N/A-INTERNAL-BOOK-TRANSFER",
+      "trn": "TRN-JPM-20251216134818-5DE82E72",
+      "kore_id": "16122502/01140001-840c-0a1b-03e8-00010da8a0de7",
+      "journal_reference": "JPM-JNL-20251216-5C7543531F20",
+      "contract_reference": "KORE-ZAH-JPM-001"
+    },
+    "level_3_deep_ledger": {
+      "trace_level": 3,
+      "trace_type": "DEEP_LEDGER_TRACE",
+      "vault_ledger_entries": [
+        {
+          "entry_id": "LED-DEB-87EF3F3531BD",
+          "vault_id": "JPM_250B_VAULT",
+          "entry_type": "DEBIT",
+          "amount": 500000000.0,
+          "currency": "USD",
+          "timestamp": "2025-12-16T13:48:18.117106+00:00",
+          "settlement_reference": "KESF-20251216-bd25fd3f39bb47339a812ad491e86aa1",
+          "ledger_state": "COMMITTED",
+          "account_number": "000-7821-4590-3361"
+        },
+        {
+          "entry_id": "LED-CRE-699D6A1986E1",
+          "vault_id": "Timothy J. Galligan, Esq._ACCOUNT",
+          "entry_type": "CREDIT",
+          "amount": 500000000.0,
+          "currency": "USD",
+          "timestamp": "2025-12-16T13:48:18.117106+00:00",
+          "settlement_reference": "KESF-20251216-bd25fd3f39bb47339a812ad491e86aa1",
+          "ledger_state": "COMMITTED",
+          "account_number": "000000818205962"
+        }
+      ],
+      "settlement_processing": {
+        "settlement_method": "T+0_INTERNAL_BOOK_TRANSFER",
+        "processing_node": "JPM_TREASURY_OPERATIONS",
+        "settlement_status": "SETTLED_T0",
+        "settlement_timestamp": "2025-12-16T13:48:18.117106+00:00"
+      }
+    },
+    "level_4_settlement_path": {
+      "trace_level": 4,
+      "trace_type": "SETTLEMENT_PATH_TRACE",
+      "settlement_path": [
+        {
+          "step": 1,
+          "location": "KORENET_API_GATEWAY",
+          "timestamp": "2025-12-16T13:48:13.117106+00:00",
+          "status": "REQUEST_RECEIVED",
+          "operator": "KoreNet Settlement Engine"
+        },
+        {
+          "step": 2,
+          "location": "JPM_TREASURY_VAULT_DEBIT",
+          "timestamp": "2025-12-16T13:48:15.117106+00:00",
+          "status": "DEBIT_AUTHORIZED",
+          "operator": "JPM Treasury Operations"
+        },
+        {
+          "step": 3,
+          "location": "INTERNAL_BOOK_TRANSFER",
+          "timestamp": "2025-12-16T13:48:17.117106+00:00",
+          "status": "TRANSFER_PROCESSING",
+          "operator": "JPM Internal Settlement"
+        },
+        {
+          "step": 4,
+          "location": "BENEFICIARY_CREDIT",
+          "timestamp": "2025-12-16T13:48:18.117106+00:00",
+          "status": "CREDIT_COMPLETED",
+          "operator": "JPM Account Services"
+        }
+      ],
+      "total_settlement_time": "5 seconds"
+    },
+    "level_5_hummingbird": {
+      "trace_level": 5,
+      "trace_type": "HUMMINGBIRD_BEHAVIORAL_TRACE",
+      "behavioral_analysis": {
+        "transaction_velocity": "INSTITUTIONAL_HIGH_VALUE",
+        "risk_assessment": "LOW_RISK",
+        "pattern_recognition": "LEGITIMATE_TREASURY_TRANSFER",
+        "aml_screening": "PASSED",
+        "sanctions_check": "CLEARED"
+      },
+      "compliance_verification": {
+        "kyc_status": "VERIFIED",
+        "aml_status": "CLEARED",
+        "sanctions_status": "CLEARED",
+        "compliance_certificate": "CC-20251216-2E0051C7"
+      }
+    },
+    "api_tracer": {
+      "trace_type": "API_EXECUTION_TRACE",
+      "api_calls": [
+        {
+          "sequence": 1,
+          "endpoint": "POST /api/v1/treasury/transfer",
+          "method": "POST",
+          "status_code": 200,
+          "latency_ms": 127,
+          "correlation_id": "TXN-D9F5299B66E64E35",
+          "timestamp": "2025-12-16T13:48:13.117106+00:00"
+        },
+        {
+          "sequence": 2,
+          "endpoint": "POST /api/v1/escrow/authorize",
+          "method": "POST",
+          "status_code": 200,
+          "latency_ms": 89,
+          "correlation_id": "TXN-D9F5299B66E64E35",
+          "timestamp": "2025-12-16T13:48:14.117106+00:00"
+        },
+        {
+          "sequence": 3,
+          "endpoint": "POST /api/v1/settlement/execute",
+          "method": "POST",
+          "status_code": 200,
+          "latency_ms": 234,
+          "correlation_id": "TXN-D9F5299B66E64E35",
+          "timestamp": "2025-12-16T13:48:16.117106+00:00"
+        },
+        {
+          "sequence": 4,
+          "endpoint": "POST /api/v1/ledger/commit",
+          "method": "POST",
+          "status_code": 200,
+          "latency_ms": 156,
+          "correlation_id": "TXN-D9F5299B66E64E35",
+          "timestamp": "2025-12-16T13:48:18.117106+00:00"
+        }
+      ],
+      "total_api_latency_ms": 606
+    },
+    "sniffsniff_downstream": {
+      "trace_type": "SNIFFSNIFF_DOWNSTREAM_TRACE",
+      "monitoring_points": [
+        {
+          "point": "VAULT_EXIT",
+          "status": "FUNDS_RELEASED",
+          "timestamp": "2025-12-16T13:48:15.117106+00:00"
+        },
+        {
+          "point": "INTERNAL_ROUTING",
+          "status": "ROUTING_CONFIRMED",
+          "timestamp": "2025-12-16T13:48:16.117106+00:00"
+        },
+        {
+          "point": "BENEFICIARY_ENTRY",
+          "status": "CREDIT_PENDING",
+          "timestamp": "2025-12-16T13:48:17.117106+00:00"
+        },
+        {
+          "point": "FINAL_CREDIT",
+          "status": "CREDIT_COMPLETED",
+          "timestamp": "2025-12-16T13:48:18.117106+00:00"
+        }
+      ],
+      "downstream_verification": {
+        "all_points_verified": true,
+        "no_diversions_detected": true,
+        "final_destination_confirmed": "000000818205962"
+      }
+    },
+    "release_codes": {
+      "release_id": "REL-20251216134818-3112797D",
+      "settlement_tx_id": "KESF-20251216-bd25fd3f39bb47339a812ad491e86aa1",
+      "compliance_cert": "CC-20251216-2E0051C7",
+      "pid_primary": "PID-KORE-ZAH-JPM-001-74CBA9A6"
+    }
+  },
+  "anchor_result": {
+    "success": true,
+    "anchor_hash": "0513b7750ad9fc850d4b18409007b4748d8648690c3e52aa52b898595e59d882",
+    "tx_id": "korechain-0513b7750ad9fc85",
+    "block_height": 0,
+    "timestamp": "2025-12-16T18:37:52.839983Z",
+    "network": "korechain"
+  },
+  "broadcast_result": {
+    "success": true,
+    "broadcasts": {
+      "korechain": {
+        "status": "confirmed",
+        "confirmedAt": "2025-12-16T18:37:53.096304Z",
+        "networkTxId": "korechain-e95cdb61996a48ef"
+      },
+      "ull": {
+        "status": "confirmed",
+        "confirmedAt": "2025-12-16T18:37:53.096341Z",
+        "networkTxId": "ull-df6a28ed926a40ff"
+      },
+      "korenet": {
+        "status": "confirmed",
+        "confirmedAt": "2025-12-16T18:37:53.096351Z",
+        "networkTxId": "korenet-f69364696ead4977"
+      },
+      "korepulse": {
+        "status": "confirmed",
+        "confirmedAt": "2025-12-16T18:37:53.096357Z",
+        "networkTxId": "korepulse-e4d97a37275241de"
+      }
+    },
+    "timestamp": "2025-12-16T18:37:53.096364Z"
+  }
+}

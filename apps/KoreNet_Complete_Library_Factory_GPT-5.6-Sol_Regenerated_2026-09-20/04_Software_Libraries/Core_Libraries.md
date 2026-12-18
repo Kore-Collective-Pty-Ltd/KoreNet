@@ -1,0 +1,21 @@
+# Core_Libraries
+
+- KoreNet.Common
+- KoreNet.Config
+- KoreNet.Auth
+- KoreNet.Security
+- KoreNet.Data
+- KoreNet.Contracts
+- KoreNet.Events
+- KoreNet.Messaging
+- KoreNet.Observability
+- KoreNet.Diagnostics
+- KoreNet.Health
+- KoreNet.Validation
+- KoreNet.Serialization
+- KoreNet.Resilience
+- KoreNet.Idempotency
+- KoreNet.Correlation
+- KoreNet.FeatureFlags
+- KoreNet.Tenant
+- KoreNet.Jurisdiction

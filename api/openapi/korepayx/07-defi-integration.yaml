@@ -1,0 +1,204 @@
+# KorePayX API - Part 7: DeFi Integration
+
+paths:
+  # DeFi Integration
+  /defi/protocols:
+    get:
+      tags: [DeFi Integration]
+      summary: Get DeFi protocols
+      description: Retrieve supported DeFi protocols and their status
+      operationId: getDeFiProtocols
+      parameters:
+        - name: protocol_type
+          in: query
+          schema:
+            type: string
+            enum: [lending, dex, yield_farming, liquidity_mining, staking]
+        - name: blockchain
+          in: query
+          schema:
+            type: string
+      responses:
+        '200':
+          description: DeFi protocols retrieved
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DeFiProtocolsResponse'
+
+  /defi/yield-farming:
+    post:
+      tags: [DeFi Integration]
+      summary: Start yield farming
+      description: Start yield farming position in DeFi protocol
+      operationId: startYieldFarming
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/YieldFarmingRequest'
+      responses:
+        '201':
+          description: Yield farming position created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/YieldFarmingResponse'
+
+  /defi/lending:
+    post:
+      tags: [DeFi Integration]
+      summary: Create lending position
+      description: Create lending position in DeFi protocol
+      operationId: createLendingPosition
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/DeFiLendingRequest'
+      responses:
+        '201':
+          description: Lending position created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DeFiLendingResponse'
+
+  /defi/swaps:
+    post:
+      tags: [DeFi Integration]
+      summary: Execute DeFi swap
+      description: Execute token swap through DeFi protocols
+      operationId: executeDeFiSwap
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/DeFiSwapRequest'
+      responses:
+        '202':
+          description: DeFi swap initiated
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DeFiSwapResponse'
+
+components:
+  schemas:
+    # DeFi Integration Schemas
+    DeFiProtocolsResponse:
+      type: object
+      properties:
+        protocols:
+          type: array
+          items:
+            $ref: '#/components/schemas/DeFiProtocol'
+
+    DeFiProtocol:
+      type: object
+      properties:
+        protocol_id:
+          type: string
+        name:
+          type: string
+        protocol_type:
+          type: string
+        blockchain:
+          type: string
+        tvl:
+          type: number
+        apy_range:
+          type: object
+        risk_rating:
+          type: string
+
+    YieldFarmingRequest:
+      type: object
+      required:
+        - protocol_id
+        - token_pair
+        - amount
+      properties:
+        protocol_id:
+          type: string
+        token_pair:
+          type: string
+        amount:
+          type: number
+        duration:
+          type: string
+
+    YieldFarmingResponse:
+      type: object
+      properties:
+        position_id:
+          type: string
+        estimated_apy:
+          type: number
+        start_time:
+          type: string
+          format: date-time
+        status:
+          type: string
+
+    DeFiLendingRequest:
+      type: object
+      required:
+        - protocol_id
+        - asset
+        - amount
+      properties:
+        protocol_id:
+          type: string
+        asset:
+          type: string
+        amount:
+          type: number
+        lending_type:
+          type: string
+          enum: [supply, borrow]
+
+    DeFiLendingResponse:
+      type: object
+      properties:
+        lending_position_id:
+          type: string
+        interest_rate:
+          type: number
+        collateral_ratio:
+          type: number
+        status:
+          type: string
+
+    DeFiSwapRequest:
+      type: object
+      required:
+        - from_token
+        - to_token
+        - amount
+      properties:
+        from_token:
+          type: string
+        to_token:
+          type: string
+        amount:
+          type: number
+        slippage_tolerance:
+          type: number
+        deadline:
+          type: integer
+
+    DeFiSwapResponse:
+      type: object
+      properties:
+        swap_id:
+          type: string
+        estimated_output:
+          type: number
+        transaction_hash:
+          type: string
+        status:
+          type: string

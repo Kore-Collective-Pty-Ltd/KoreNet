@@ -1,0 +1,63 @@
+# KoreNet Omega 20 — Incident Pattern Intelligence GraphQL schema.
+# Read-only. Mirrors the Strawberry schema exposed at /graphql (ipi/graphql_schema.py).
+# Recurrence, MTTR and driver-score values are serialized as exact decimal strings.
+
+input IncidentInput {
+  id: String!
+  service: String!
+  category: String!
+  startedAt: String!
+  severity: String! = "MEDIUM"
+  resolvedAt: String
+  runbookLinked: Boolean! = false
+}
+
+type IncidentClusterType {
+  clusterKey: String!
+  service: String!
+  category: String!
+  occurrenceCount: Int!
+  resolvedCount: Int!
+  openCount: Int!
+  recurrenceRate: String!
+  meanMttrMinutes: String!
+  medianMttrMinutes: String!
+  mttrDriverScore: String!
+  trend: String!
+  hasRunbook: Boolean!
+  status: String!
+}
+
+type IncidentPatternType {
+  target: String!
+  patternType: String!
+  severity: String!
+  detail: String!
+}
+
+type RunbookProposalType {
+  runbookId: String!
+  target: String!
+  rationale: String!
+  expectedOutcome: String!
+  confirmationPhrase: String!
+  executionTool: String!
+  correlationId: String!
+}
+
+type PatternReportType {
+  correlationId: String!
+  incidentCount: Int!
+  clusterCount: Int!
+  chronicCount: Int!
+  failingCount: Int!
+  allClustersHealthy: Boolean!
+  clusters: [IncidentClusterType!]!
+  patterns: [IncidentPatternType!]!
+  proposals: [RunbookProposalType!]!
+}
+
+type Query {
+  clusters(incidents: [IncidentInput!]!): [IncidentClusterType!]!
+  patternReport(incidents: [IncidentInput!]!): PatternReportType!
+}

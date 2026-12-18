@@ -1,0 +1,118 @@
+apiVersion: v2
+name: korenet-multi
+description: KoreNet Multi-Cluster Topology Umbrella — 4-tier dispatch across 41 clusters
+type: application
+version: 7.7.7
+appVersion: "7.7.7"
+
+# ─────────────────────────────────────────────────────────────────────────────
+# Tier 1  — akskoreneet (eastus, THE main cluster)
+# ─────────────────────────────────────────────────────────────────────────────
+dependencies:
+  - name: korenet-core
+    version: 0.1.0
+    repository: "file://charts/korenet-core"
+    condition: korenet-core.enabled
+
+  - name: korenet-payments
+    version: 0.1.0
+    repository: "file://charts/korenet-payments"
+    condition: korenet-payments.enabled
+
+  - name: korenet-korenation
+    version: 0.1.0
+    repository: "file://charts/korenet-korenation"
+    condition: korenet-korenation.enabled
+
+  - name: korenet-dashboards
+    version: 0.1.0
+    repository: "file://charts/korenet-dashboards"
+    condition: korenet-dashboards.enabled
+
+  - name: korenet-recon
+    version: 0.1.0
+    repository: "file://charts/korenet-recon"
+    condition: korenet-recon.enabled
+
+  - name: korenet-omniview
+    version: 0.1.0
+    repository: "file://charts/korenet-omniview"
+    condition: korenet-omniview.enabled
+
+  - name: korenet-ai
+    version: 0.1.0
+    repository: "file://charts/korenet-ai"
+    condition: korenet-ai.enabled
+
+  - name: korenet-integrations
+    version: 0.1.0
+    repository: "file://charts/korenet-integrations"
+    condition: korenet-integrations.enabled
+
+# ─────────────────────────────────────────────────────────────────────────────
+# Tier 2  — akskoreneet-SouithAfricaNorth (southafricanorth)
+# ─────────────────────────────────────────────────────────────────────────────
+  - name: korenet-blockchain
+    version: 0.1.0
+    repository: "file://charts/korenet-blockchain"
+    condition: korenet-blockchain.enabled
+
+  - name: korenet-crypto
+    version: 0.1.0
+    repository: "file://charts/korenet-crypto"
+    condition: korenet-crypto.enabled
+
+  - name: korenet-bonds
+    version: 0.1.0
+    repository: "file://charts/korenet-bonds"
+    condition: korenet-bonds.enabled
+
+  - name: korenet-africa
+    version: 0.1.0
+    repository: "file://charts/korenet-africa"
+    condition: korenet-africa.enabled
+
+# ─────────────────────────────────────────────────────────────────────────────
+# Control Plane — dual-homed: akskoreneet + akskoreneet-SouithAfricaNorth
+#                 sidecar injected on ALL pods in ALL clusters
+# ─────────────────────────────────────────────────────────────────────────────
+  - name: korenet-controlplane
+    version: 0.1.0
+    repository: "file://charts/korenet-controlplane"
+    condition: korenet-controlplane.enabled
+
+# ─────────────────────────────────────────────────────────────────────────────
+# Universal — DaemonSet/Deployment on ALL 41 clusters
+# ─────────────────────────────────────────────────────────────────────────────
+  - name: korenet-validators
+    version: 0.1.0
+    repository: "file://charts/korenet-validators"
+    condition: korenet-validators.enabled
+
+  - name: korenet-bridges
+    version: 0.1.0
+    repository: "file://charts/korenet-bridges"
+    condition: korenet-bridges.enabled
+
+# ─────────────────────────────────────────────────────────────────────────────
+# Regional pins
+# ─────────────────────────────────────────────────────────────────────────────
+  - name: korenet-correspondent
+    version: 0.1.0
+    repository: "file://charts/korenet-correspondent"
+    condition: korenet-correspondent.enabled
+
+  - name: korenet-settlement
+    version: 0.1.0
+    repository: "file://charts/korenet-settlement"
+    condition: korenet-settlement.enabled
+
+  - name: korenet-sentinel
+    version: 0.1.0
+    repository: "file://charts/korenet-sentinel"
+    condition: korenet-sentinel.enabled
+
+  - name: korenet-essl
+    version: 0.1.0
+    repository: "file://charts/korenet-essl"
+    condition: korenet-essl.enabled

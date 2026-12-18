@@ -1,0 +1,28 @@
+replicaCount: 1
+
+image:
+  repository: korenetsaacr.azurecr.io/omegaomega-korenet-portal
+  tag: "7.7.7"
+  pullPolicy: IfNotPresent
+
+service:
+  type: ClusterIP
+  port: 80
+
+ingress:
+  enabled: true
+  className: ""
+  hosts:
+    - host: omega-portal.korenet.cloud
+      paths:
+        - path: /
+          pathType: Prefix
+  tls:
+    - secretName: omega-portal-korenet-cloud-tls
+      hosts:
+        - omega-portal.korenet.cloud
+
+resources: {}
+nodeSelector: {}
+tolerations: []
+affinity: {}

@@ -1,0 +1,1567 @@
+diff --git a/services/ncd-portal/_portal.js b/services/ncd-portal/_portal.js
+index 3cdf7bb..b3ed7c6 100644
+--- a/services/ncd-portal/_portal.js
++++ b/services/ncd-portal/_portal.js
+@@ -581,6 +581,7 @@ function buildEditFormHtml(m) {
+   html += '</div><div class="form-row">';
+   html += _editInp('pof_issuer_lei', 'Issuer LEI', 'text', m);
+   html += '<div></div></div></div>';
++  html += '<div id="edit-evidence-mapping">' + renderEvidenceMapping(m) + '</div>';
+   html += '<div class="form-section"><h3>Instrument Terms</h3><div class="form-row">';
+   html += '<div><label style="display:block;font-size:11px;color:#8b949e;text-transform:uppercase;letter-spacing:1px;margin-bottom:5px;font-weight:600">Instrument Type</label>'
+     + '<select id="edit-instrument_type" style="width:100%;background:#0d1117;border:1px solid #30363d;border-radius:6px;color:#e6edf3;padding:8px 10px;font-size:13px">'
+@@ -746,6 +747,75 @@ function _editChecked(id) {
+   var el = document.getElementById(id);
+   return el ? !!el.checked : false;
+ }
++function renderEvidenceMapping(instrument) {
++  var mapping = instrument.evidence_mapping || {};
++  var html = '<div class="form-section"><h3>Funding &amp; Settlement Mapping</h3><p>'
++    + escHtml(mapping.status || 'NOT MAPPED') + ' | ' + escHtml(mapping.verification_status || 'UNVERIFIED')
++    + ' | Version ' + escHtml(String(mapping.version || 0)) + '</p><div class="form-row">';
++  html += _editInp('connector_id', 'Provider Connector ID', 'text', mapping);
++  html += _editInp('provider_transaction_id', 'Provider Transaction ID', 'text', mapping);
++  html += _editInp('settlement_id', 'Settlement Record ID', 'text', mapping);
++  html += '</div><button type="button" class="btn" onclick="submitEvidenceMapping(&quot;propose&quot;)">Submit Mapping</button>';
++  if (mapping.status === 'PENDING_REVIEW') {
++    html += '<button type="button" class="btn" onclick="submitEvidenceMapping(&quot;approve&quot;)">Approve Mapping</button>';
++    html += '<button type="button" class="btn" onclick="submitEvidenceMapping(&quot;reject&quot;)">Reject Mapping</button>';
++  }
++  return html + '</div>';
++}
++async function submitEvidenceMapping(action) {
++  if (!_editingNcdId || !_editingInstrument) return;
++  var mapping = _editingInstrument.evidence_mapping || {};
++  if (action !== 'propose' && ['connector_id','provider_transaction_id','settlement_id'].some(function(field) {
++    return document.getElementById('edit-' + field).value.trim() !== mapping[field];
++  })) { alert('Source IDs have changed. Submit a new mapping proposal before review.'); return; }
++  var body = {action: action, expected_version: mapping.version || 0};
++  if (action === 'propose') {
++    ['connector_id','provider_transaction_id','settlement_id'].forEach(function(field) {
++      body[field] = document.getElementById('edit-' + field).value.trim();
++    });
++  } else if (!confirm(action.toUpperCase() + ' mapping version ' + body.expected_version + '? Provider verification remains outstanding.')) return;
++  var panel = document.getElementById('edit-evidence-mapping');
++  panel.querySelectorAll('button').forEach(function(button) { button.disabled = true; });
++  try {
++    var response = await fetch('/api/instruments/' + encodeURIComponent(_editingNcdId) + '/evidence-mapping', {
++      method: 'POST', headers: {'Content-Type': 'application/json', 'X-Requested-With': 'XMLHttpRequest'}, body: JSON.stringify(body)
++    });
++    var result = await ncdSaveResponse(response);
++    if (!result.success) { alert(ncdSaveError(result)); return; }
++    _editingInstrument.evidence_mapping = result.mapping;
++    panel.innerHTML = renderEvidenceMapping(_editingInstrument);
++    loadRegistry();
++  } catch (error) {
++    alert('Mapping outcome could not be confirmed. Reload the record before retrying.');
++  } finally {
++    panel.querySelectorAll('button').forEach(function(button) { button.disabled = false; });
++  }
++}
++async function ncdSaveResponse(response) {
++  var correlationId = response.headers.get('X-Correlation-ID') || response.headers.get('X-Request-ID');
++  try {
++    var result = await response.json();
++    if (!result || typeof result !== 'object' || Array.isArray(result)) throw new Error('Invalid response');
++    result.success = response.ok === true && result.success === true && result.status !== 'BLOCKED';
++    result.correlationId = result.correlationId || correlationId;
++    return result;
++  } catch (error) {
++    return {success: false, message: 'Save request returned HTTP ' + response.status + '. Reload the record or contact support.', correlationId: correlationId};
++  }
++}
++function ncdSaveError(result) {
++  var labels = {fundsEvidenceLinked: 'Funding Evidence', euroclearVerification: 'Euroclear Verification',
++    euroclearReferenceMatches: 'Euroclear Reference Match', cinsMatchesIsinCountry: 'CINS matching the ISIN country'};
++  var validation = result.validationResults || {};
++  var failedChecks = validation.failedChecks;
++  var missing = Array.isArray(result.missing) ? result.missing : Object.keys(labels).filter(function(key) {
++    return Array.isArray(failedChecks) ? failedChecks.includes(key) : validation[key] === false;
++  }).map(function(key) { return labels[key]; });
++  var message = typeof result.message === 'string' ? result.message : result.error;
++  return [typeof message === 'string' ? message : 'Save could not be completed. Please retry or contact support.',
++    missing.length ? 'Requirements: ' + missing.join(', ') : '',
++    result.correlationId ? 'Correlation ID: ' + result.correlationId : ''].filter(Boolean).join('; ');
++}
+ async function saveInstrument() {
+   if (!_editingNcdId || !_editingInstrument) return;
+   var orig = _editingInstrument;
+@@ -787,7 +857,11 @@ async function saveInstrument() {
+         if (!idVal) continue;
+         var sResp = await fetch('/api/identifiers/search?q=' + encodeURIComponent(idVal)
+           + '&type=' + idType + '&exclude_ncd_id=' + encodeURIComponent(_editingNcdId));
+-        var sResult = await sResp.json();
++        var sResult = await ncdSaveResponse(sResp);
++        if (!sResult.success) {
++          alert(ncdSaveError(sResult));
++          return;
++        }
+         if (sResult.success && sResult.found) {
+           alert('Identifier conflict: ' + idType.toUpperCase() + ' ' + idVal + ' is already registered.');
+           return;
+@@ -796,9 +870,9 @@ async function saveInstrument() {
+       var oResp = await fetch('/api/instruments/' + encodeURIComponent(_editingNcdId) + '/override-identifiers', {
+         method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(idPayload)
+       });
+-      var oResult = await oResp.json();
++      var oResult = await ncdSaveResponse(oResp);
+       if (!oResult.success) {
+-        alert('Identifier override failed: ' + (oResult.error || 'Unknown error'));
++        alert(ncdSaveError(oResult));
+         return;
+       }
+     }
+@@ -807,15 +881,12 @@ async function saveInstrument() {
+       headers: {'Content-Type': 'application/json'},
+       body: JSON.stringify(data)
+     });
+-    var result = await resp.json();
++    var result = await ncdSaveResponse(resp);
+     if (result.success) {
+       closeEditModal();
+       loadRegistry();
+     } else {
+-      var missing = result.missing || Object.keys(result.validationResults || {}).filter(function(key) { return result.validationResults[key] === false; });
+-      alert([result.message || result.error || 'Save could not be completed. Please retry or contact support.',
+-        missing.length ? 'Requirements: ' + missing.join(', ') : '',
+-        result.correlationId ? 'Correlation ID: ' + result.correlationId : ''].filter(Boolean).join('; '));
++      alert(ncdSaveError(result));
+     }
+   } catch(err) {
+     alert('Save failed: ' + err.message);
+@@ -1126,12 +1197,12 @@ async function saveDeposit() {
+       headers: {'Content-Type': 'application/json'},
+       body: JSON.stringify(data)
+     });
+-    var result = await resp.json();
++    var result = await ncdSaveResponse(resp);
+     if (result.success) {
+       closeDepositModal();
+       loadRegistry();
+     } else {
+-      alert('Update failed: ' + (result.error || 'Unknown error'));
++      alert(ncdSaveError(result));
+     }
+   } catch(err) {
+     alert('Update failed: ' + err.message);
+diff --git a/services/ncd-portal/_portal_runtime.js b/services/ncd-portal/_portal_runtime.js
+index d79c6d4..ae0f368 100644
+--- a/services/ncd-portal/_portal_runtime.js
++++ b/services/ncd-portal/_portal_runtime.js
+@@ -786,6 +786,7 @@ function buildEditFormHtml(m) {
+   html += '</div><div class="form-row">';
+   html += _editInp('pof_issuer_lei', 'Issuer LEI', 'text', m);
+   html += '<div></div></div></div>';
++  html += '<div id="edit-evidence-mapping">' + renderEvidenceMapping(m) + '</div>';
+   html += '<div class="form-section"><h3>Instrument Terms</h3><div class="form-row">';
+   html += '<div><label style="display:block;font-size:11px;color:#8b949e;text-transform:uppercase;letter-spacing:1px;margin-bottom:5px;font-weight:600">Instrument Type</label>'
+     + '<select id="edit-instrument_type" style="width:100%;background:#0d1117;border:1px solid #30363d;border-radius:6px;color:#e6edf3;padding:8px 10px;font-size:13px">'
+@@ -960,6 +961,75 @@ function collectEditIdentifierPayload() {
+     cins_immutable: !!(document.getElementById('edit-cins_immutable') || {}).checked,
+   };
+ }
++function renderEvidenceMapping(instrument) {
++  var mapping = instrument.evidence_mapping || {};
++  var html = '<div class="form-section"><h3>Funding &amp; Settlement Mapping</h3><p>'
++    + escHtml(mapping.status || 'NOT MAPPED') + ' | ' + escHtml(mapping.verification_status || 'UNVERIFIED')
++    + ' | Version ' + escHtml(String(mapping.version || 0)) + '</p><div class="form-row">';
++  html += _editInp('connector_id', 'Provider Connector ID', 'text', mapping);
++  html += _editInp('provider_transaction_id', 'Provider Transaction ID', 'text', mapping);
++  html += _editInp('settlement_id', 'Settlement Record ID', 'text', mapping);
++  html += '</div><button type="button" class="btn" onclick="submitEvidenceMapping(&quot;propose&quot;)">Submit Mapping</button>';
++  if (mapping.status === 'PENDING_REVIEW') {
++    html += '<button type="button" class="btn" onclick="submitEvidenceMapping(&quot;approve&quot;)">Approve Mapping</button>';
++    html += '<button type="button" class="btn" onclick="submitEvidenceMapping(&quot;reject&quot;)">Reject Mapping</button>';
++  }
++  return html + '</div>';
++}
++async function submitEvidenceMapping(action) {
++  if (!_editingNcdId || !_editingInstrument) return;
++  var mapping = _editingInstrument.evidence_mapping || {};
++  if (action !== 'propose' && ['connector_id','provider_transaction_id','settlement_id'].some(function(field) {
++    return document.getElementById('edit-' + field).value.trim() !== mapping[field];
++  })) { alert('Source IDs have changed. Submit a new mapping proposal before review.'); return; }
++  var body = {action: action, expected_version: mapping.version || 0};
++  if (action === 'propose') {
++    ['connector_id','provider_transaction_id','settlement_id'].forEach(function(field) {
++      body[field] = document.getElementById('edit-' + field).value.trim();
++    });
++  } else if (!confirm(action.toUpperCase() + ' mapping version ' + body.expected_version + '? Provider verification remains outstanding.')) return;
++  var panel = document.getElementById('edit-evidence-mapping');
++  panel.querySelectorAll('button').forEach(function(button) { button.disabled = true; });
++  try {
++    var response = await fetch('/api/instruments/' + encodeURIComponent(_editingNcdId) + '/evidence-mapping', {
++      method: 'POST', headers: {'Content-Type': 'application/json', 'X-Requested-With': 'XMLHttpRequest'}, body: JSON.stringify(body)
++    });
++    var result = await ncdSaveResponse(response);
++    if (!result.success) { alert(ncdSaveError(result)); return; }
++    _editingInstrument.evidence_mapping = result.mapping;
++    panel.innerHTML = renderEvidenceMapping(_editingInstrument);
++    loadRegistry();
++  } catch (error) {
++    alert('Mapping outcome could not be confirmed. Reload the record before retrying.');
++  } finally {
++    panel.querySelectorAll('button').forEach(function(button) { button.disabled = false; });
++  }
++}
++async function ncdSaveResponse(response) {
++  var correlationId = response.headers.get('X-Correlation-ID') || response.headers.get('X-Request-ID');
++  try {
++    var result = await response.json();
++    if (!result || typeof result !== 'object' || Array.isArray(result)) throw new Error('Invalid response');
++    result.success = response.ok === true && result.success === true && result.status !== 'BLOCKED';
++    result.correlationId = result.correlationId || correlationId;
++    return result;
++  } catch (error) {
++    return {success: false, message: 'Save request returned HTTP ' + response.status + '. Reload the record or contact support.', correlationId: correlationId};
++  }
++}
++function ncdSaveError(result) {
++  var labels = {fundsEvidenceLinked: 'Funding Evidence', euroclearVerification: 'Euroclear Verification',
++    euroclearReferenceMatches: 'Euroclear Reference Match', cinsMatchesIsinCountry: 'CINS matching the ISIN country'};
++  var validation = result.validationResults || {};
++  var failedChecks = validation.failedChecks;
++  var missing = Array.isArray(result.missing) ? result.missing : Object.keys(labels).filter(function(key) {
++    return Array.isArray(failedChecks) ? failedChecks.includes(key) : validation[key] === false;
++  }).map(function(key) { return labels[key]; });
++  var message = typeof result.message === 'string' ? result.message : result.error;
++  return [typeof message === 'string' ? message : 'Save could not be completed. Please retry or contact support.',
++    missing.length ? 'Requirements: ' + missing.join(', ') : '',
++    result.correlationId ? 'Correlation ID: ' + result.correlationId : ''].filter(Boolean).join('; ');
++}
+ function _editChecked(id) {
+   var el = document.getElementById(id);
+   return el ? !!el.checked : false;
+@@ -1012,7 +1082,11 @@ async function saveInstrument() {
+         if (!idVal) continue;
+         var sResp = await fetch('/api/identifiers/search?q=' + encodeURIComponent(idVal)
+           + '&type=' + idType + '&exclude_ncd_id=' + encodeURIComponent(_editingNcdId));
+-        var sResult = await sResp.json();
++        var sResult = await ncdSaveResponse(sResp);
++        if (!sResult.success) {
++          alert(ncdSaveError(sResult));
++          return;
++        }
+         if (sResult.success && sResult.found) {
+           alert('Identifier conflict: ' + idType.toUpperCase() + ' ' + idVal + ' is already registered.');
+           return;
+@@ -1021,9 +1095,9 @@ async function saveInstrument() {
+       var oResp = await fetch('/api/instruments/' + encodeURIComponent(_editingNcdId) + '/override-identifiers', {
+         method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(idPayload)
+       });
+-      var oResult = await oResp.json();
++      var oResult = await ncdSaveResponse(oResp);
+       if (!oResult.success) {
+-        alert('Identifier override failed: ' + (oResult.error || 'Unknown error'));
++        alert(ncdSaveError(oResult));
+         return;
+       }
+     }
+@@ -1032,15 +1106,12 @@ async function saveInstrument() {
+       headers: {'Content-Type': 'application/json'},
+       body: JSON.stringify(data)
+     });
+-    var result = await resp.json();
++    var result = await ncdSaveResponse(resp);
+     if (result.success) {
+       closeEditModal();
+       loadRegistry();
+     } else {
+-      var missing = result.missing || Object.keys(result.validationResults || {}).filter(function(key) { return result.validationResults[key] === false; });
+-      alert([result.message || result.error || 'Save could not be completed. Please retry or contact support.',
+-        missing.length ? 'Requirements: ' + missing.join(', ') : '',
+-        result.correlationId ? 'Correlation ID: ' + result.correlationId : ''].filter(Boolean).join('; '));
++      alert(ncdSaveError(result));
+     }
+   } catch(err) {
+     alert('Save failed: ' + err.message);
+@@ -1354,12 +1425,12 @@ async function saveDeposit() {
+       headers: {'Content-Type': 'application/json'},
+       body: JSON.stringify(data)
+     });
+-    var result = await resp.json();
++    var result = await ncdSaveResponse(resp);
+     if (result.success) {
+       closeDepositModal();
+       loadRegistry();
+     } else {
+-      alert('Update failed: ' + (result.error || 'Unknown error'));
++      alert(ncdSaveError(result));
+     }
+   } catch(err) {
+     alert('Update failed: ' + err.message);
+diff --git a/services/ncd-portal/app.py b/services/ncd-portal/app.py
+index 90f699e..b145562 100644
+--- a/services/ncd-portal/app.py
++++ b/services/ncd-portal/app.py
+@@ -80,7 +80,10 @@ from identifier_registry import (  # noqa: E402
+ from ncd_update_guard import (  # noqa: E402
+     ProtectedAssetBoundaryViolation,
+     identifiers_are_valid,
++    invalidate_stale_evidence_mapping,
+     save_failure_contract,
++    save_input_errors,
++    transition_evidence_mapping,
+     validate_instrument_registration,
+     validate_single_instrument_transition,
+ )
+@@ -176,7 +179,7 @@ def _handle_uncaught_error(exc):
+                 "severity": "HIGH",
+                 "path": getattr(request, "path", ""),
+                 "method": getattr(request, "method", ""),
+-                "error": str(exc),
++                "error": "NCD save failed" if request.endpoint in {"api_update_instrument", "api_override_identifiers", "api_repair_identifiers", "api_generate"} else str(exc),
+                 "type": type(exc).__name__,
+             }
+         )
+@@ -301,16 +304,10 @@ def _sync_holder_contact_fields(record: dict) -> dict:
+ 
+ 
+ def _post_edit_instrument_sync(instrument: dict) -> dict:
+-    """Lightweight post-edit sync: beneficiary normalize, CRM enrich, global publish."""
+-    inst = _sync_holder_contact_fields(
++    """Prepare the candidate record without publishing an unvalidated update."""
++    return _sync_holder_contact_fields(
+         _resolve_beneficiary_fields(_apply_locked_pack_policy(instrument))
+     )
+-    if inst.get("isin"):
+-        try:
+-            _identifier_registry().publish_public("isin", inst["isin"], inst)
+-        except Exception as ex:
+-            print(f"[Registry] Global ISIN sync after edit failed: {ex}")
+-    return inst
+ 
+ 
+ def _finalize_instrument_sovereign_stack(
+@@ -2823,6 +2820,11 @@ def _save_registry(instruments: list, *, allow_bulk: bool = False) -> None:
+                 }
+             )
+ 
++        for changed_id in changed_ids:
++            candidate = after_by_id.get(changed_id)
++            if candidate is not None:
++                invalidate_stale_evidence_mapping(candidate)
++
+         if _pg_registry_enabled():
+             from korenet_infrastructure.persistence import ncd_dashboard_store
+ 
+@@ -2904,6 +2906,8 @@ def _save_registry(instruments: list, *, allow_bulk: bool = False) -> None:
+             finally:
+                 if os.path.exists(temp_path):
+                     os.remove(temp_path)
++    except ProtectedAssetBoundaryViolation:
++        raise
+     except Exception as _e:
+         # ProtectedAssetBoundaryViolation.__str__ is a bare label, so without the
+         # guard's own failedChecks list every distinct failure looks identical.
+@@ -2943,6 +2947,7 @@ def _save_single_instrument_update(
+     """Validate and atomically persist exactly one selected instrument."""
+     ncd_id = str(target_before.get("ncd_id") or "")
+     try:
++        mapping_invalidated = invalidate_stale_evidence_mapping(target_after)
+         validation = validate_single_instrument_transition(
+             before_registry,
+             after_registry,
+@@ -2950,6 +2955,7 @@ def _save_single_instrument_update(
+             euroclear_verifier=require_verified_custody_registration,
+             allow_identifier_change=allow_identifier_change,
+         )
++        validation["evidenceMappingInvalidated"] = mapping_invalidated
+         revision = _new_revision(target_before, operation, actor)
+         if _pg_registry_enabled():
+             from korenet_infrastructure.persistence import ncd_dashboard_store
+@@ -4782,7 +4788,8 @@ function buildEditFormHtml(m) {
+   html += '</div><div class="form-row">';
+   html += _editInp('pof_issuer_lei', 'Issuer LEI', 'text', m);
+   html += '<div></div></div></div>';
+-  html += '<div class="form-section"><h3>Instrument Terms</h3><div class="form-row">';
++    html += '<div id="edit-evidence-mapping">' + renderEvidenceMapping(m) + '</div>';
++    html += '<div class="form-section"><h3>Instrument Terms</h3><div class="form-row">';
+   html += '<div><label style="display:block;font-size:11px;color:#8b949e;text-transform:uppercase;letter-spacing:1px;margin-bottom:5px;font-weight:600">Instrument Type</label>'
+     + '<select id="edit-instrument_type" style="width:100%;background:#0d1117;border:1px solid #30363d;border-radius:6px;color:#e6edf3;padding:8px 10px;font-size:13px">'
+     + ['NCD','CORPORATE_NCD','SOVEREIGN_SURETY','CORPORATE_SURETY','PROMISSORY_BOND','TREASURY_BILL'].map(function(t) {
+@@ -4969,6 +4976,75 @@ function collectEditIdentifierPayload() {
+     cins_immutable: !!(document.getElementById('edit-cins_immutable') || {}).checked,
+   };
+ }
++function renderEvidenceMapping(instrument) {
++    var mapping = instrument.evidence_mapping || {};
++    var html = '<div class="form-section"><h3>Funding &amp; Settlement Mapping</h3><p>'
++        + escHtml(mapping.status || 'NOT MAPPED') + ' | ' + escHtml(mapping.verification_status || 'UNVERIFIED')
++        + ' | Version ' + escHtml(String(mapping.version || 0)) + '</p><div class="form-row">';
++    html += _editInp('connector_id', 'Provider Connector ID', 'text', mapping);
++    html += _editInp('provider_transaction_id', 'Provider Transaction ID', 'text', mapping);
++    html += _editInp('settlement_id', 'Settlement Record ID', 'text', mapping);
++    html += '</div><button type="button" class="btn" onclick="submitEvidenceMapping(&quot;propose&quot;)">Submit Mapping</button>';
++    if (mapping.status === 'PENDING_REVIEW') {
++        html += '<button type="button" class="btn" onclick="submitEvidenceMapping(&quot;approve&quot;)">Approve Mapping</button>';
++        html += '<button type="button" class="btn" onclick="submitEvidenceMapping(&quot;reject&quot;)">Reject Mapping</button>';
++    }
++    return html + '</div>';
++}
++async function submitEvidenceMapping(action) {
++    if (!_editingNcdId || !_editingInstrument) return;
++    var mapping = _editingInstrument.evidence_mapping || {};
++    if (action !== 'propose' && ['connector_id','provider_transaction_id','settlement_id'].some(function(field) {
++        return document.getElementById('edit-' + field).value.trim() !== mapping[field];
++    })) { alert('Source IDs have changed. Submit a new mapping proposal before review.'); return; }
++    var body = {action: action, expected_version: mapping.version || 0};
++    if (action === 'propose') {
++        ['connector_id','provider_transaction_id','settlement_id'].forEach(function(field) {
++            body[field] = document.getElementById('edit-' + field).value.trim();
++        });
++    } else if (!confirm(action.toUpperCase() + ' mapping version ' + body.expected_version + '? Provider verification remains outstanding.')) return;
++    var panel = document.getElementById('edit-evidence-mapping');
++    panel.querySelectorAll('button').forEach(function(button) { button.disabled = true; });
++    try {
++        var response = await fetch('/api/instruments/' + encodeURIComponent(_editingNcdId) + '/evidence-mapping', {
++            method: 'POST', headers: {'Content-Type': 'application/json', 'X-Requested-With': 'XMLHttpRequest'}, body: JSON.stringify(body)
++        });
++        var result = await ncdSaveResponse(response);
++        if (!result.success) { alert(ncdSaveError(result)); return; }
++        _editingInstrument.evidence_mapping = result.mapping;
++        panel.innerHTML = renderEvidenceMapping(_editingInstrument);
++        loadRegistry();
++    } catch (error) {
++        alert('Mapping outcome could not be confirmed. Reload the record before retrying.');
++    } finally {
++        panel.querySelectorAll('button').forEach(function(button) { button.disabled = false; });
++    }
++}
++async function ncdSaveResponse(response) {
++    var correlationId = response.headers.get('X-Correlation-ID') || response.headers.get('X-Request-ID');
++    try {
++        var result = await response.json();
++        if (!result || typeof result !== 'object' || Array.isArray(result)) throw new Error('Invalid response');
++        result.success = response.ok === true && result.success === true && result.status !== 'BLOCKED';
++        result.correlationId = result.correlationId || correlationId;
++        return result;
++    } catch (error) {
++        return {success: false, message: 'Save request returned HTTP ' + response.status + '. Reload the record or contact support.', correlationId: correlationId};
++    }
++}
++function ncdSaveError(result) {
++    var labels = {fundsEvidenceLinked: 'Funding Evidence', euroclearVerification: 'Euroclear Verification',
++        euroclearReferenceMatches: 'Euroclear Reference Match', cinsMatchesIsinCountry: 'CINS matching the ISIN country'};
++    var validation = result.validationResults || {};
++    var failedChecks = validation.failedChecks;
++    var missing = Array.isArray(result.missing) ? result.missing : Object.keys(labels).filter(function(key) {
++        return Array.isArray(failedChecks) ? failedChecks.includes(key) : validation[key] === false;
++    }).map(function(key) { return labels[key]; });
++    var message = typeof result.message === 'string' ? result.message : result.error;
++    return [typeof message === 'string' ? message : 'Save could not be completed. Please retry or contact support.',
++        missing.length ? 'Requirements: ' + missing.join(', ') : '',
++        result.correlationId ? 'Correlation ID: ' + result.correlationId : ''].filter(Boolean).join('; ');
++}
+ function _editChecked(id) {
+   var el = document.getElementById(id);
+   return el ? !!el.checked : false;
+@@ -5022,7 +5098,11 @@ async function saveInstrument() {
+         if (!idVal) continue;
+         var sResp = await fetch('/api/identifiers/search?q=' + encodeURIComponent(idVal)
+           + '&type=' + idType + '&exclude_ncd_id=' + encodeURIComponent(_editingNcdId));
+-        var sResult = await sResp.json();
++                var sResult = await ncdSaveResponse(sResp);
++                if (!sResult.success) {
++                    alert(ncdSaveError(sResult));
++                    return;
++                }
+         if (sResult.success && sResult.found) {
+           alert('Identifier conflict: ' + idType.toUpperCase() + ' ' + idVal + ' is already registered.');
+           return;
+@@ -5031,9 +5111,9 @@ async function saveInstrument() {
+       var oResp = await fetch('/api/instruments/' + encodeURIComponent(_editingNcdId) + '/override-identifiers', {
+         method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(idPayload)
+       });
+-      var oResult = await oResp.json();
++    var oResult = await ncdSaveResponse(oResp);
+       if (!oResult.success) {
+-        alert('Identifier override failed: ' + (oResult.error || 'Unknown error'));
++        alert(ncdSaveError(oResult));
+         return;
+       }
+     }
+@@ -5042,15 +5122,12 @@ async function saveInstrument() {
+       headers: {'Content-Type': 'application/json'},
+       body: JSON.stringify(data)
+     });
+-    var result = await resp.json();
++        var result = await ncdSaveResponse(resp);
+     if (result.success) {
+       closeEditModal();
+       loadRegistry();
+     } else {
+-            var missing = result.missing || Object.keys(result.validationResults || {}).filter(function(key) { return result.validationResults[key] === false; });
+-            alert([result.message || result.error || 'Save could not be completed. Please retry or contact support.',
+-                missing.length ? 'Requirements: ' + missing.join(', ') : '',
+-                result.correlationId ? 'Correlation ID: ' + result.correlationId : ''].filter(Boolean).join('; '));
++            alert(ncdSaveError(result));
+     }
+   } catch(err) {
+     alert('Save failed: ' + err.message);
+@@ -5404,12 +5481,12 @@ async function saveDeposit() {
+       headers: {'Content-Type': 'application/json'},
+       body: JSON.stringify(data)
+     });
+-    var result = await resp.json();
++        var result = await ncdSaveResponse(resp);
+     if (result.success) {
+       closeDepositModal();
+       loadRegistry();
+     } else {
+-      alert('Update failed: ' + (result.error || 'Unknown error'));
++    alert(ncdSaveError(result));
+     }
+   } catch(err) {
+     alert('Update failed: ' + err.message);
+@@ -6703,6 +6780,13 @@ def api_update_instrument(ncd_id):
+     data = request.get_json()
+     if not isinstance(data, dict) or not data:
+         return jsonify({"success": False, "error": "No data provided"}), 400
++    input_errors = save_input_errors(data)
++    if input_errors:
++        return jsonify({
++            "success": False, "message": "Validation failed",
++            "missing": list(input_errors.values()),
++            "validationResults": {field: False for field in input_errors},
++        }), 400
+     try:
+         if "amount" in data and Decimal(str(data["amount"])) <= 0:
+             raise ValueError("amount must be greater than zero")
+@@ -6910,17 +6994,69 @@ def api_update_instrument(ncd_id):
+                         ),
+                         409,
+                     )
++                warnings = []
++                if instrument.get("isin"):
++                    try:
++                        _identifier_registry().publish_public("isin", instrument["isin"], instrument)
++                    except Exception as exc:
++                        g.ncd_exception_type = type(exc).__name__
++                        warnings.append({
++                            "code": "NCD-SYNC-001",
++                            "message": "NCD saved, but identifier index synchronization failed. Do not repeat the save; contact support with the correlation ID.",
++                        })
+                 _publish_event("INSTRUMENT_UPDATED", instrument)
+                 return jsonify(
+                     {
+                         "success": True,
+                         "instrument": instrument,
+                         "validationResults": validation,
++                        "warnings": warnings,
+                     }
+                 )
+     return jsonify({"success": False, "error": "Instrument not found"}), 404
+ 
+ 
++@app.route("/api/instruments/<ncd_id>/evidence-mapping", methods=["GET", "POST"])
++@require_role("admin", "superadmin", "ncd_admin")
++def api_evidence_mapping(ncd_id):
++    identity = getattr(g, "_auth_user", {}) or {}
++    subject = identity.get("sub")
++    tenant = identity.get("tenant")
++    if getattr(g, "_auth_method", "") != "m365" or not subject or tenant != "c44685be-fd01-4433-a3b6-c46d3e11b82c":
++        return jsonify({"success": False, "message": "A tenant-authenticated M365 human session is required for evidence mapping"}), 403
++    actor = _hashlib.sha256(f"{tenant}:{subject}".encode()).hexdigest()
++    if request.method == "POST" and request.headers.get("X-Requested-With") != "XMLHttpRequest":
++        return jsonify({"success": False, "message": "A same-site JSON mapping request is required"}), 403
++    if request.method == "POST" and request.headers.get("Origin") and request.headers["Origin"].rstrip("/") != request.host_url.rstrip("/"):
++        return jsonify({"success": False, "message": "Cross-origin mapping requests are not permitted"}), 403
++    body = request.get_json(silent=True) if request.method == "POST" else None
++    if request.method == "POST" and not isinstance(body, dict):
++        return jsonify({"success": False, "message": "A mapping object is required"}), 400
++    with _registry_lock:
++        before = _load_registry()
++        matches = [item for item in before if item.get("ncd_id") == ncd_id]
++        if len(matches) != 1:
++            return jsonify({"success": False, "message": "Exactly one instrument must match"}), 409
++        original = matches[0]
++        if request.method == "GET":
++            return jsonify({"success": True, "mapping": original.get("evidence_mapping"), "instrument_kore_id": original.get("instrument_kore_id"), "message": "Evidence mapping retrieved"})
++        try:
++            mapping = transition_evidence_mapping(original, body, actor, datetime.now(timezone.utc).isoformat())
++        except PermissionError as exc:
++            return jsonify({"success": False, "message": str(exc)}), 403
++        except ValueError as exc:
++            return jsonify({"success": False, "message": str(exc)}), 409
++        after = json.loads(json.dumps(before, default=str))
++        candidate = next(item for item in after if item.get("ncd_id") == ncd_id)
++        candidate["evidence_mapping"] = mapping
++        try:
++            _save_single_instrument_update(before, after, original, candidate,
++                operation="EVIDENCE_MAPPING_" + body["action"].upper(), actor=actor)
++        except ProtectedAssetBoundaryViolation as exc:
++            return jsonify({"success": False, "validationResults": exc.validation_results}), 409
++    return jsonify({"success": True, "mapping": mapping, "message": "Evidence mapping recorded; provider verification remains outstanding"})
++
++
+ @app.route("/api/instruments/<ncd_id>/revisions")
+ def api_instrument_revisions(ncd_id):
+     """List rollback points for exactly one selected instrument."""
+@@ -7720,8 +7856,8 @@ def add_security_headers(response):
+ @app.after_request
+ def normalize_ncd_save_response(response):
+     if request.endpoint not in {
+-        "api_update_instrument", "api_override_identifiers", "api_repair_identifiers"
+-    } or request.method not in {"PUT", "POST"}:
++        "api_update_instrument", "api_override_identifiers", "api_repair_identifiers", "api_generate", "api_evidence_mapping"
++    } or request.method not in {"PUT", "POST", "GET"}:
+         return response
+     correlation_id = getattr(g, "request_id", None) or "NCD-" + uuid.uuid4().hex
+     response.headers["X-Correlation-ID"] = correlation_id
+@@ -7734,8 +7870,11 @@ def normalize_ncd_save_response(response):
+         payload = save_failure_contract(payload, correlation_id, response.status_code)
+         event_type = "NCD.SaveFailed" if response.status_code >= 500 else "NCD.ValidationFailed"
+     else:
+-        payload.update(status="SUCCESS", message="NCD saved successfully", correlationId=correlation_id)
++        payload.update(status="SUCCESS", correlationId=correlation_id)
++        payload.setdefault("message", "NCD saved successfully")
+         event_type = "NCD.Saved"
++        if request.endpoint == "api_evidence_mapping":
++            event_type = "NCD.EvidenceMappingRead" if request.method == "GET" else "NCD.EvidenceMappingRecorded"
+     submitted = request.get_json(silent=True)
+     submitted = submitted if isinstance(submitted, dict) else {}
+     event = {
+@@ -7757,6 +7896,24 @@ def normalize_ncd_save_response(response):
+     logging.log(logging.ERROR if failed else logging.INFO, json.dumps(event, default=str))
+     _audit_log(event_type, event["actorHash"], event)
+     _publish_event(event_type, event)
++    sync_failed = any(item.get("code") == "NCD-SYNC-001" for item in payload.get("warnings", []) if isinstance(item, dict))
++    if sync_failed:
++        sync_event = {**event, "eventType": "NCD.SyncFailed", "severity": "HIGH"}
++        logging.error(json.dumps(sync_event, default=str))
++        _audit_log("NCD.SyncFailed", event["actorHash"], sync_event)
++        _publish_event("NCD.SyncFailed", sync_event)
++    if failed or sync_failed:
++        observer = globals().get("_obs")
++        if observer is not None:
++            observer.logger.error(
++                "Identifier index synchronization failed after save" if sync_failed else payload["message"],
++                operation="NCD.SyncFailed" if sync_failed else event_type,
++                category="infrastructure" if sync_failed or response.status_code >= 500 else "compliance",
++                correlationId=correlation_id, causationId=correlation_id,
++                tenantId=event["tenantId"], ncd_id=event["ncd_id"],
++            )
++        else:
++            logging.error(json.dumps({**event, "eventType": "NCD.ErrorRoutingUnavailable"}))
+     response.set_data(json.dumps(payload, default=str))
+     response.content_type = "application/json"
+     return response
+diff --git a/services/ncd-portal/ncd_update_guard.py b/services/ncd-portal/ncd_update_guard.py
+index 3987dad..6a8e75e 100644
+--- a/services/ncd-portal/ncd_update_guard.py
++++ b/services/ncd-portal/ncd_update_guard.py
+@@ -5,6 +5,7 @@ from __future__ import annotations
+ from copy import deepcopy
+ from dataclasses import dataclass
+ from decimal import Decimal, InvalidOperation
++import re
+ from typing import Any, Callable
+ 
+ from identifier_registry import (
+@@ -103,6 +104,7 @@ def save_failure_contract(payload: dict[str, Any], correlation_id: str, status_c
+     return {
+         "success": False,
+         "status": "BLOCKED",
++        **{key: payload[key] for key in ("transaction", "rollback", "reason") if key in payload and status_code < 500},
+         "code": "NCD-SAVE-001" if status_code >= 500 else "NCD-VAL-001",
+         "message": message,
+         "error": message,
+@@ -112,6 +114,115 @@ def save_failure_contract(payload: dict[str, Any], correlation_id: str, status_c
+     }
+ 
+ 
++def save_input_errors(data: dict[str, Any]) -> dict[str, str]:
++    errors = {}
++    for field, label in {
++        "bank_name": "Bank name", "issuer_name": "Issuer", "bank_jurisdiction": "Jurisdiction"
++    }.items():
++        if field in data and (not isinstance(data[field], str) or not data[field].strip()):
++            errors[field] = f"{label} must be provided as non-empty text"
++    for field, label in {"swift_code": "SWIFT/BIC", "beneficiary_swift_code": "Beneficiary SWIFT/BIC"}.items():
++        if field not in data:
++            continue
++        value = data[field]
++        if field == "beneficiary_swift_code" and value in (None, ""):
++            continue
++        if not isinstance(value, str) or not re.fullmatch(r"[A-Z]{4}[A-Z]{2}[A-Z0-9]{2}([A-Z0-9]{3})?", value.strip().upper()):
++            errors[field] = f"{label} must be a valid 8 or 11 character code"
++    for field in ("amount", "deposit_amount", "coupon_rate", "period_years"):
++        if field not in data:
++            continue
++        try:
++            value = Decimal(str(data[field]))
++        except (InvalidOperation, ValueError):
++            errors[field] = f"{field} must be a finite number"
++            continue
++        if not value.is_finite():
++            errors[field] = f"{field} must be a finite number"
++        elif field == "amount" and value <= 0:
++            errors[field] = "amount must be greater than zero"
++        elif field == "deposit_amount" and value < 0:
++            errors[field] = "deposit_amount cannot be negative"
++        elif field == "coupon_rate" and not Decimal("0") <= value <= Decimal("100"):
++            errors[field] = "coupon_rate must be between 0 and 100"
++        elif field == "period_years" and (not 1 <= value <= 30 or value != value.to_integral_value()):
++            errors[field] = "period_years must be a whole number between 1 and 30"
++    for field in ("currency", "deposit_currency"):
++        if field in data and (not isinstance(data[field], str) or not re.fullmatch(r"[A-Z]{3}", data[field].strip().upper())):
++            errors[field] = f"{field} must be a three-letter currency code"
++    return errors
++
++
++def invalidate_stale_evidence_mapping(record: dict[str, Any]) -> bool:
++    mapping = record.get("evidence_mapping")
++    if not isinstance(mapping, dict) or mapping.get("status") not in {"APPROVED", "PENDING_REVIEW"}:
++        return False
++    binding = {field: record.get(field) for field in ("instrument_kore_id", "isin", "amount", "currency")}
++    if mapping.get("binding") == binding:
++        return False
++    version = mapping.get("version")
++    if type(version) is not int or version < 1:
++        raise ProtectedAssetBoundaryViolation({"outcome": "BLOCKED", "evidenceMappingVersionValid": False})
++    record["evidence_mapping"] = {
++        **mapping,
++        "status": "STALE",
++        "verification_status": "UNVERIFIED",
++        "version": version + 1,
++        "invalidation_reason": "Instrument binding changed; submit a new mapping proposal",
++    }
++    return True
++
++
++def transition_evidence_mapping(record: dict[str, Any], body: dict[str, Any], actor: str, timestamp: str) -> dict[str, Any]:
++    if not isinstance(actor, str) or not actor.strip():
++        raise PermissionError("An authenticated reviewer identity is required")
++    current = record.get("evidence_mapping", {})
++    if not isinstance(current, dict):
++        raise ValueError("Stored evidence mapping is malformed; contact support")
++    version = current.get("version", 0)
++    if type(version) is not int or version < 0 or (current and version == 0):
++        raise ValueError("Stored mapping version is invalid; contact support")
++    if type(body.get("expected_version")) is not int or body["expected_version"] != version:
++        raise ValueError("Mapping changed; reload before submitting")
++    binding = {field: record.get(field) for field in ("instrument_kore_id", "isin", "amount", "currency")}
++    if any(value is None or str(value).strip() == "" for value in binding.values()):
++        raise ValueError("KoreID, ISIN, amount and currency are required before mapping evidence")
++    action = body.get("action")
++    if action == "propose":
++        fields = {"connector_id", "provider_transaction_id", "settlement_id"}
++        if set(body) != fields | {"action", "expected_version"}:
++            raise ValueError("Provide only connector, provider transaction, settlement ID and expected version")
++        for field in fields:
++            if not isinstance(body[field], str) or not re.fullmatch(r"[A-Za-z0-9_.:-]{1,128}", body[field]):
++                raise ValueError(f"{field} must be a 1-128 character source identifier")
++        return {
++            **{field: body[field] for field in sorted(fields)},
++            "version": version + 1, "status": "PENDING_REVIEW", "binding": binding,
++            "proposed_by": actor, "proposed_at": timestamp,
++            "verification_status": "UNVERIFIED",
++        }
++    if action not in {"approve", "reject"} or set(body) != {"action", "expected_version"}:
++        raise ValueError("Review requires approve or reject and the expected version")
++    if current.get("status") != "PENDING_REVIEW":
++        raise ValueError("No pending evidence mapping to review")
++    if not isinstance(current.get("proposed_by"), str) or not current["proposed_by"].strip():
++        raise ValueError("Mapping proposer is missing; submit a new mapping proposal")
++    for field in ("connector_id", "provider_transaction_id", "settlement_id"):
++        value = current.get(field)
++        if not isinstance(value, str) or not re.fullmatch(r"[A-Za-z0-9_.:-]{1,128}", value):
++            raise ValueError("Stored source identifiers are invalid; submit a new mapping proposal")
++    if current.get("proposed_by") == actor:
++        raise PermissionError("A different authenticated user must review this mapping")
++    if current.get("binding") != binding:
++        raise ValueError("Instrument details changed; submit a new mapping proposal")
++    return {
++        **current, "version": version + 1,
++        "status": "APPROVED" if action == "approve" else "REJECTED",
++        "reviewed_by": actor, "reviewed_at": timestamp,
++        "verification_status": "UNVERIFIED",
++    }
++
++
+ def _clean(value: Any) -> str:
+     return str(value or "").strip().upper()
+ 
+@@ -152,7 +263,9 @@ def _funds_evidence(record: dict[str, Any]) -> bool:
+     except (InvalidOperation, ValueError):
+         return False
+     return (
+-        principal > 0
++        principal.is_finite()
++        and deposit.is_finite()
++        and principal > 0
+         and deposit == principal
+         and _clean(record.get("deposit_currency")) == _clean(record.get("currency"))
+         and _clean(record.get("deposit_status")) in _CONFIRMED_DEPOSIT_STATES
+diff --git a/tests/test_ncd_portal_html.py b/tests/test_ncd_portal_html.py
+index 385b24e..7844f61 100644
+--- a/tests/test_ncd_portal_html.py
++++ b/tests/test_ncd_portal_html.py
+@@ -11,6 +11,7 @@ every JS handler on the dashboard (tabs, registry load, KPIs, etc.).
+ 
+ from __future__ import annotations
+ 
++import ast
+ import importlib.util
+ import os
+ import re
+@@ -43,15 +44,187 @@ def test_ncd_sidecar_binds_its_own_readiness_port():
+     assert all(entry["containerPort"] != port for entry in containers["ncd-portal"]["ports"])
+ 
+ 
++@pytest.mark.parametrize("filename", ["app.py", "_portal.js", "_portal_runtime.js"])
++def test_save_error_formatter_exposes_requirements_and_correlation(filename):
++    node = shutil.which("node")
++    if not node:
++        pytest.skip("node binary unavailable")
++    with open(os.path.join(NCD_PORTAL_DIR, filename), encoding="utf-8-sig") as handle:
++        source = handle.read()
++    match = re.search(r"function ncdSaveError\(result\) \{.*?\n\}", source, re.S)
++    assert match
++    parser = re.search(r"async function ncdSaveResponse\(response\) \{.*?\n\}", source, re.S)
++    assert parser
++    scenario = """
++const assert = require('node:assert/strict');
++const blocked = ncdSaveError({message:'Validation failed', missing:['Funding Evidence','Euroclear Verification'], correlationId:'NCD-TEST'});
++assert.match(blocked, /Funding Evidence/);
++assert.match(blocked, /Euroclear Verification/);
++assert.match(blocked, /NCD-TEST/);
++assert.doesNotMatch(ncdSaveError({message:{expectedRecordCount:1}}), /object Object/);
++assert.doesNotMatch(ncdSaveError({}), /Unknown error/);
++assert.match(ncdSaveError({validationResults:{cinsMatchesIsinCountry:false}}), /CINS matching the ISIN country/);
++assert.doesNotMatch(ncdSaveError({validationResults:{crossRecordImpactDetected:false,cinsRequired:false}}), /Requirements/);
++const authoritative = ncdSaveError({validationResults:{cinsMatchesIsinCountry:false,fundsEvidenceLinked:false,failedChecks:['fundsEvidenceLinked']}});
++assert.match(authoritative, /Funding Evidence/);
++assert.doesNotMatch(authoritative, /CINS/);
++assert.doesNotMatch(ncdSaveError({validationResults:{cinsMatchesIsinCountry:false,failedChecks:[]}}), /Requirements/);
++assert.match(ncdSaveError({validationResults:{fundsEvidenceLinked:false,failedChecks:null}}), /Funding Evidence/);
++assert.doesNotMatch(ncdSaveError({missing:[],validationResults:{fundsEvidenceLinked:false,failedChecks:['fundsEvidenceLinked']}}), /Requirements/);
++(async () => {
++    const response = {status:502,ok:false,headers:{get:()=> 'NCD-PROXY'},json:async()=>{throw new Error('HTML response');}};
++    const parsed = await ncdSaveResponse(response);
++    assert.equal(parsed.success, false);
++    assert.match(ncdSaveError(parsed), /HTTP 502/);
++    assert.match(ncdSaveError(parsed), /NCD-PROXY/);
++    for (const body of [{success:'false'}, {success:'true'}, {success:1}, {status:'SUCCESS'}, {success:true,status:'BLOCKED'}]) {
++        const outcome = await ncdSaveResponse({ok:true,status:200,headers:{get:()=> 'NCD-TEST'},json:async()=>body});
++        assert.equal(outcome.success,false);
++    }
++    const valid = await ncdSaveResponse({ok:true,status:200,headers:{get:()=>null},json:async()=>({success:true})});
++    assert.equal(valid.success,true);
++    const failure = await ncdSaveResponse({ok:false,status:409,headers:{get:()=> 'NCD-TEST'},json:async()=>({success:true})});
++    assert.equal(failure.success,false);
++})().catch(error => {process.stderr.write(String(error));process.exitCode=1;});
++"""
++    result = subprocess.run([node, "-e", parser.group(0) + match.group(0) + scenario], capture_output=True, text=True, timeout=30)
++    assert result.returncode == 0, result.stderr
++    for function in ("saveInstrument", "saveDeposit"):
++        body = re.search(r"async function " + function + r"\(\) \{.*?\n\}", source, re.S)
++        assert body and "ncdSaveError(result)" in body.group(0)
++        assert "Unknown error" not in body.group(0)
++
++
++@pytest.mark.parametrize("filename", ["app.py", "_portal.js", "_portal_runtime.js"])
++def test_failed_identifier_search_never_submits_save(filename):
++        node = shutil.which("node")
++        if not node:
++                pytest.skip("node binary unavailable")
++        with open(os.path.join(NCD_PORTAL_DIR, filename), encoding="utf-8-sig") as handle:
++                source = handle.read()
++        if filename == "app.py":
++                source = next(item.value for item in ast.walk(ast.parse(source))
++                                            if isinstance(item, ast.Constant) and isinstance(item.value, str)
++                                            and "async function saveInstrument()" in item.value)
++        helpers = []
++        for name in ("ncdSaveResponse", "ncdSaveError", "saveInstrument"):
++                match = re.search(r"(?:async )?function " + name + r"\([^)]*\) \{.*?\n\}", source, re.S)
++                assert match
++                helpers.append(match.group(0))
++        scenario = """
++const assert = require('node:assert/strict');
++const _editingNcdId = 'TEST-NCD';
++const _editingInstrument = {isin:'US0378331005',cusip:'037833100',cins:'',instrument_type:'NCD'};
++const button = {disabled:false,textContent:'SAVE CHANGES'};
++const document = {querySelector:()=>button,getElementById:id=>id==='edit-isin'?{value:'US5949181045'}:null};
++const _editChecked = ()=>true;
++const collectEditIdentifierPayload = ()=>({});
++const alerts = [];
++const alert = message=>alerts.push(message);
++const closeEditModal = ()=>{throw new Error('Unexpected modal close');};
++const loadRegistry = ()=>{throw new Error('Unexpected registry refresh');};
++let calls = [];
++let searchResponse;
++const fetch = async (url,options)=>{calls.push({url,options});assert(!options,'No mutation allowed');return searchResponse;};
++(async()=>{
++    for (const kind of ['http','malformed','blocked']) {
++        calls = []; alerts.length = 0;
++        searchResponse = {ok:kind!=='http',status:kind==='http'?503:200,headers:{get:()=> 'SEARCH-CORRELATION'},json:async()=>{
++            if(kind==='malformed') throw new Error('HTML response');
++            return {success:false,status:'BLOCKED',message:'Identifier search unavailable'};
++        }};
++        await saveInstrument();
++        assert.equal(calls.length,1);
++        assert.match(calls[0].url,/^\\/api\\/identifiers\\/search/);
++        assert.equal(alerts.length,1);
++        assert.match(alerts[0],/SEARCH-CORRELATION/);
++        assert.equal(button.disabled,false);
++    }
++})().catch(error=>{process.stderr.write(String(error));process.exitCode=1;});
++"""
++        result = subprocess.run([node, "-e", "\n".join(helpers) + scenario], capture_output=True, text=True, timeout=30)
++        assert result.returncode == 0, result.stderr
++
++
++@pytest.mark.parametrize("filename", ["app.py", "_portal.js", "_portal_runtime.js"])
++def test_mapping_ui_actions_are_version_bound(filename):
++    with open(os.path.join(NCD_PORTAL_DIR, filename), encoding="utf-8-sig") as handle:
++        source = handle.read()
++    if filename == "app.py":
++        literals = [item.value for item in ast.walk(ast.parse(source)) if isinstance(item, ast.Constant) and isinstance(item.value, str)]
++        source = next(value for value in literals if "function renderEvidenceMapping" in value)
++    helpers = []
++    for name in ("renderEvidenceMapping", "submitEvidenceMapping"):
++        match = re.search(r"(?:async )?function " + name + r"\([^)]*\) \{.*?\n\}", source, re.S)
++        assert match
++        helpers.append(match.group(0))
++    scenario = """
++const assert = require('node:assert/strict');
++const _editingNcdId = 'NCD-1';
++const _editingInstrument = {evidence_mapping:{version:3,status:'PENDING_REVIEW',connector_id:'BANK',provider_transaction_id:'TX-1',settlement_id:'SET-1'}};
++const inputs = {'edit-connector_id':{value:'BANK'},'edit-provider_transaction_id':{value:'TX-1'},'edit-settlement_id':{value:'SET-1'}};
++const panel = {querySelectorAll:()=>[],innerHTML:''};
++const document = {getElementById:id=>id==='edit-evidence-mapping'?panel:inputs[id]};
++const escHtml = value=>String(value).replaceAll('<','&lt;');
++const _editInp = (field,label,type,record)=>label;
++const confirm = ()=>true;
++const alert = ()=>{};
++const loadRegistry = ()=>{};
++const ncdSaveResponse = async response=>response;
++const ncdSaveError = value=>value.message;
++const calls = [];
++const fetch = async (url,options)=>{calls.push(JSON.parse(options.body));return {success:true,mapping:{..._editingInstrument.evidence_mapping,status:'APPROVED',version:4}};};
++(async()=>{
++assert.match(renderEvidenceMapping(_editingInstrument), /UNVERIFIED/);
++assert.match(renderEvidenceMapping(_editingInstrument), /Approve Mapping/);
++await submitEvidenceMapping('approve');
++assert.deepEqual(calls[0],{action:'approve',expected_version:3});
++inputs['edit-connector_id'].value='OTHER';
++await submitEvidenceMapping('approve');
++assert.equal(calls.length,1);
++await submitEvidenceMapping('propose');
++assert.equal(calls[1].connector_id,'OTHER');
++assert.equal(calls[1].expected_version,4);
++assert(!('verification_status' in calls[1]));
++})().catch(error=>{process.stderr.write(String(error));process.exitCode=1;});
++"""
++    node = shutil.which("node")
++    if not node:
++        pytest.skip("node unavailable")
++    result = subprocess.run([node, "-e", "\n".join(helpers) + scenario], capture_output=True, text=True, timeout=30)
++    assert result.returncode == 0, result.stderr
++
++
++def test_complete_embedded_portal_script_parses_without_startup(tmp_path):
++    node = shutil.which("node")
++    if not node:
++        pytest.skip("node binary unavailable")
++    with open(os.path.join(NCD_PORTAL_DIR, "app.py"), encoding="utf-8-sig") as handle:
++        tree = ast.parse(handle.read())
++    templates = [item.value for item in ast.walk(tree)
++                 if isinstance(item, ast.Constant) and isinstance(item.value, str)
++                 and "function renderEvidenceMapping" in item.value and "<script>" in item.value]
++    assert len(templates) == 1
++    scripts = re.findall(r"<script>(.*?)</script>", templates[0], re.S)
++    assert scripts
++    for index, body in enumerate(scripts):
++        script = tmp_path / f"portal-{index}.js"
++        script.write_text(body, encoding="utf-8")
++        result = subprocess.run([node, "--check", str(script)], capture_output=True, text=True, timeout=30)
++        assert result.returncode == 0, result.stderr
++
++
+ @pytest.fixture(scope="module")
+-def ncd_app():
++def ncd_app(tmp_path_factory):
+     """Import services/ncd-portal/app.py as a Flask app fixture.
+ 
+     The hyphen in the directory name prevents normal package import, so we
+     load it explicitly from the file path. ``/data`` is created on import,
+     so make sure it exists and is writable.
+     """
+-    os.makedirs("/data/packs/cis_uploads", exist_ok=True)
++    data_dir = tmp_path_factory.mktemp("ncd-html-data")
++    os.environ["DATA_DIR"] = str(data_dir)
++    os.makedirs(data_dir / "packs" / "cis_uploads", exist_ok=True)
+     # Bypass auth so the test client can hit `/` without an M365 session.
+     os.environ.setdefault("AUTH_BYPASS_PATHS", "/,/auth,/static,/api,/health,/ready")
+ 
+diff --git a/tests/test_ncd_rollback_api.py b/tests/test_ncd_rollback_api.py
+index b77837f..d1aa683 100644
+--- a/tests/test_ncd_rollback_api.py
++++ b/tests/test_ncd_rollback_api.py
+@@ -1,9 +1,20 @@
+ from __future__ import annotations
+ 
++import ast
++import copy
++import hashlib
+ import importlib.util
++import json
++import logging
+ import os
++import re
+ import sys
++import threading
++import uuid
++from datetime import datetime, timezone
++from decimal import Decimal
+ from pathlib import Path
++from types import SimpleNamespace
+ 
+ import pytest
+ 
+@@ -13,6 +24,282 @@ SERVICE_KEY = "test-ncd-service-key"
+ SERVICE_HEADERS = {"X-KoreNet-Service-Key": SERVICE_KEY}
+ 
+ 
++@pytest.fixture
++def isolated_save_app():
++    from flask import Flask, g, jsonify, request
++
++    sys.path.insert(0, str(PORTAL_DIR))
++    from ncd_update_guard import ProtectedAssetBoundaryViolation, save_failure_contract, save_input_errors
++
++    tree = ast.parse((PORTAL_DIR / "app.py").read_text(encoding="utf-8-sig"))
++    names = {"api_update_instrument", "normalize_ncd_save_response", "_handle_uncaught_error", "_save_registry", "_post_edit_instrument_sync"}
++    nodes = [node for node in tree.body if isinstance(node, ast.FunctionDef) and node.name in names]
++    for node in nodes:
++        node.decorator_list = []
++    events = []
++    audits = []
++    saved = []
++    app = Flask("ncd-save-isolated")
++    namespace = {
++        "request": request, "g": g, "jsonify": jsonify, "Decimal": Decimal,
++        "re": re, "json": json, "uuid": uuid, "datetime": datetime, "timezone": timezone,
++        "logging": logging, "_hashlib": hashlib, "_registry_lock": threading.RLock(),
++        "ProtectedAssetBoundaryViolation": ProtectedAssetBoundaryViolation,
++        "save_failure_contract": save_failure_contract,
++        "save_input_errors": save_input_errors,
++        "_validate_swift_bic": lambda value: bool(re.fullmatch(r"[A-Z]{4}[A-Z]{2}[A-Z0-9]{2}([A-Z0-9]{3})?", value)),
++        "_load_registry": lambda: [copy.deepcopy(_record("NCD-1", "KORE-1", "current"))],
++        "_apply_locked_pack_policy": lambda record: record,
++        "_sync_holder_contact_fields": lambda record: record,
++        "_resolve_beneficiary_fields": lambda record: record,
++        "_identifier_registry": lambda: SimpleNamespace(publish_public=lambda *args: None),
++        "_authenticated_actor": lambda: "test-user",
++        "_audit_log": lambda *args: audits.append(args),
++        "_publish_event": lambda *args: events.append(args),
++        "_save_single_instrument_update": lambda *args, **kwargs: saved.append(args) or {"outcome": "ALLOW"},
++    }
++    exec(compile(ast.Module(body=nodes, type_ignores=[]), "ncd-save-slice", "exec"), namespace)
++    app.add_url_rule("/api/instruments/<ncd_id>", "api_update_instrument", namespace["api_update_instrument"], methods=["PUT"])
++    app.after_request(namespace["normalize_ncd_save_response"])
++    app.register_error_handler(Exception, namespace["_handle_uncaught_error"])
++    return app.test_client(), namespace, events, audits, saved
++
++
++@pytest.mark.parametrize("payload", [{"amount": 0}, {"currency": "US"}, {"isin": "changed"}, {"swift_code": "bad"}, {}])
++def test_save_failures_have_contract_and_correlation(isolated_save_app, payload):
++    client, _, events, audits, saved = isolated_save_app
++    response = client.put("/api/instruments/NCD-1", json=payload)
++    body = response.get_json()
++    assert response.status_code == 400
++    assert body["status"] == "BLOCKED"
++    assert body["correlationId"] == response.headers["X-Correlation-ID"]
++    assert body["code"] == "NCD-VAL-001"
++    assert events[-1][0] == "NCD.ValidationFailed"
++    assert audits[-1][2]["correlationId"] == body["correlationId"]
++    assert saved == []
++
++
++@pytest.mark.parametrize("payload", [
++    {"amount": "Infinity"}, {"amount": "NaN"}, {"amount": "sNaN"},
++    {"deposit_amount": "Infinity"}, {"deposit_amount": "NaN"},
++    {"period_years": 1.5}, {"period_years": True}, {"period_years": "Infinity"},
++    {"bank_jurisdiction": " "}, {"issuer_name": ""}, {"issuer_name": []},
++    {"swift_code": {}}, {"beneficiary_swift_code": []}, {"currency": []},
++])
++def test_invalid_input_is_rejected_before_registry_access(isolated_save_app, payload):
++    client, namespace, _, _, saved = isolated_save_app
++
++    def unexpected_read():
++        pytest.fail("Invalid input must not access the registry")
++
++    namespace["_load_registry"] = unexpected_read
++    response = client.put("/api/instruments/NCD-1", json=payload)
++    assert response.status_code == 400
++    assert response.get_json()["missing"]
++    assert response.get_json()["correlationId"]
++    assert saved == []
++
++
++def test_pre_save_validation_reports_all_invalid_fields(isolated_save_app):
++    client, _, _, _, saved = isolated_save_app
++    response = client.put("/api/instruments/NCD-1", json={"issuer_name": "", "bank_jurisdiction": " ", "amount": "NaN"})
++    body = response.get_json()
++    assert response.status_code == 400
++    assert set(body["validationResults"]) == {"issuer_name", "bank_jurisdiction", "amount"}
++    assert len(body["missing"]) == 3
++    assert saved == []
++
++
++def test_pre_save_validation_preserves_exact_amount(isolated_save_app):
++    client, _, _, _, saved = isolated_save_app
++    amount = "12345678901234567890.123456789"
++    response = client.put("/api/instruments/NCD-1", json={"amount": amount, "period_years": "5", "currency": " usd "})
++    assert response.status_code == 200
++    assert saved[0][3]["amount"] == amount
++    assert saved[0][3]["period_years"] == 5
++    assert saved[0][3]["currency"] == "USD"
++
++
++def test_malformed_save_is_json_with_correlation(isolated_save_app):
++    client, *_ = isolated_save_app
++    response = client.put("/api/instruments/NCD-1", data="{", content_type="application/json")
++    assert response.status_code == 400
++    assert response.get_json()["correlationId"]
++
++
++def test_guard_failure_returns_actionable_requirements(isolated_save_app):
++    client, namespace, events, _, _ = isolated_save_app
++
++    def reject(*args, **kwargs):
++        raise namespace["ProtectedAssetBoundaryViolation"]({"fundsEvidenceLinked": False, "euroclearVerification": False})
++
++    namespace["_save_single_instrument_update"] = reject
++    response = client.put("/api/instruments/NCD-1", json={"notes": "private note"})
++    assert response.status_code == 409
++    assert response.get_json()["missing"] == ["Euroclear Verification", "Funding Evidence"]
++    assert "private note" not in str(events)
++
++
++def test_database_failure_is_redacted_and_audited(isolated_save_app):
++    client, namespace, events, _, _ = isolated_save_app
++
++    def reject(*args, **kwargs):
++        raise RuntimeError("database password=secret")
++
++    namespace["_save_single_instrument_update"] = reject
++    response = client.put("/api/instruments/NCD-1", json={"notes": "changed"})
++    assert response.status_code == 500
++    assert "secret" not in response.get_data(as_text=True)
++    assert events[-1][0] == "NCD.SaveFailed"
++    assert events[-1][1]["exceptionType"] == "RuntimeError"
++
++
++def test_save_success_preserves_existing_response(isolated_save_app):
++    client, _, events, _, saved = isolated_save_app
++    response = client.put("/api/instruments/NCD-1", json={"notes": "changed"})
++    assert response.status_code == 200
++    assert response.get_json()["success"] is True
++    assert response.get_json()["status"] == "SUCCESS"
++    assert events[-1][0] == "NCD.Saved"
++    assert len(saved) == 1
++
++
++def test_registry_save_preserves_validation_exception(isolated_save_app):
++    _, namespace, _, _, _ = isolated_save_app
++    duplicate = _record("NCD-1", "KORE-1", "duplicate")
++    with pytest.raises(namespace["ProtectedAssetBoundaryViolation"]) as caught:
++        namespace["_save_registry"]([duplicate, duplicate])
++    assert caught.value.validation_results["singleRecordMatch"] is False
++
++
++def test_rejected_save_never_publishes_identifier_index(isolated_save_app):
++    client, namespace, _, _, _ = isolated_save_app
++    published = []
++    namespace["_identifier_registry"] = lambda: SimpleNamespace(publish_public=lambda *args: published.append(args))
++
++    def reject(*args, **kwargs):
++        raise namespace["ProtectedAssetBoundaryViolation"]({"fundsEvidenceLinked": False})
++
++    namespace["_save_single_instrument_update"] = reject
++    response = client.put("/api/instruments/NCD-1", json={"notes": "changed"})
++    assert response.status_code == 409
++    assert published == []
++
++
++def test_identifier_index_publication_follows_commit(isolated_save_app):
++    client, namespace, _, _, saved = isolated_save_app
++    published = []
++
++    def publish(*args):
++        assert len(saved) == 1
++        published.append(args)
++
++    namespace["_identifier_registry"] = lambda: SimpleNamespace(publish_public=publish)
++    response = client.put("/api/instruments/NCD-1", json={"notes": "changed"})
++    assert response.status_code == 200
++    assert len(published) == 1
++
++
++def test_index_failure_reports_committed_save_without_retry(isolated_save_app):
++    client, namespace, events, audits, saved = isolated_save_app
++
++    def reject(*args):
++        raise RuntimeError("private provider failure")
++
++    namespace["_identifier_registry"] = lambda: SimpleNamespace(publish_public=reject)
++    response = client.put("/api/instruments/NCD-1", json={"notes": "changed"})
++    body = response.get_json()
++    assert response.status_code == 200
++    assert body["success"] is True
++    assert body["warnings"][0]["code"] == "NCD-SYNC-001"
++    assert len(saved) == 1
++    assert "private provider failure" not in response.get_data(as_text=True)
++    assert events[-1][0] == "NCD.SyncFailed"
++    assert audits[-1][2]["correlationId"] == body["correlationId"]
++
++
++@pytest.fixture
++def mapping_client():
++    from flask import Flask, g, jsonify, request
++    sys.path.insert(0, str(ROOT / "services" / "shared"))
++    sys.path.insert(0, str(PORTAL_DIR))
++    from korenet_auth import require_role
++    from ncd_update_guard import transition_evidence_mapping, ProtectedAssetBoundaryViolation, save_failure_contract
++
++    tree = ast.parse((PORTAL_DIR / "app.py").read_text(encoding="utf-8-sig"))
++    functions = [item for item in tree.body if isinstance(item, ast.FunctionDef) and item.name in {"api_evidence_mapping", "normalize_ncd_save_response"}]
++    for function in functions:
++        function.decorator_list = []
++    records = [{**_record("NCD-1", "KORE-1", "current"), "amount": "100", "currency": "USD"}]
++    identity = {"sub": "maker", "tenant": "c44685be-fd01-4433-a3b6-c46d3e11b82c", "roles": ["ncd_admin"], "method": "m365"}
++    events = []
++
++    def save(before, after, *args, **kwargs):
++        assert before == records
++        records[:] = copy.deepcopy(after)
++
++    namespace = {
++        "request": request, "g": g, "jsonify": jsonify, "uuid": uuid, "json": json,
++        "_hashlib": hashlib, "datetime": datetime, "timezone": timezone, "logging": logging,
++        "_registry_lock": threading.RLock(), "_load_registry": lambda: copy.deepcopy(records),
++        "_save_single_instrument_update": save, "transition_evidence_mapping": transition_evidence_mapping,
++        "ProtectedAssetBoundaryViolation": ProtectedAssetBoundaryViolation, "save_failure_contract": save_failure_contract,
++        "_authenticated_actor": lambda: identity["sub"], "_audit_log": lambda *args: None,
++        "_publish_event": lambda *args: events.append(args),
++    }
++    exec(compile(ast.Module(body=functions, type_ignores=[]), "mapping-api", "exec"), namespace)
++    app = Flask("mapping-tests")
++
++    @app.before_request
++    def authenticate():
++        g._auth_user = identity
++        g._auth_method = identity["method"]
++
++    app.add_url_rule("/api/instruments/<ncd_id>/evidence-mapping", "api_evidence_mapping",
++        require_role("admin", "superadmin", "ncd_admin")(namespace["api_evidence_mapping"]), methods=["GET", "POST"])
++    app.after_request(namespace["normalize_ncd_save_response"])
++    return app.test_client(), identity, records, events
++
++
++def test_mapping_http_proposal_review_and_replay(mapping_client):
++    client, identity, records, events = mapping_client
++    path = "/api/instruments/NCD-1/evidence-mapping"
++    headers = {"X-Requested-With": "XMLHttpRequest"}
++    proposal = {"action": "propose", "expected_version": 0, "connector_id": "BANK", "provider_transaction_id": "TX-1", "settlement_id": "SET-1"}
++    response = client.post(path, json=proposal, headers=headers)
++    assert response.status_code == 200
++    assert response.json["mapping"]["status"] == "PENDING_REVIEW"
++    assert response.json["correlationId"]
++    review = {"action": "approve", "expected_version": 1}
++    assert client.post(path, json=review, headers=headers).status_code == 403
++    identity["sub"] = "checker"
++    response = client.post(path, json=review, headers=headers)
++    assert response.status_code == 200
++    assert records[0]["evidence_mapping"]["status"] == "APPROVED"
++    assert records[0]["evidence_mapping"]["verification_status"] == "UNVERIFIED"
++    assert client.post(path, json=review, headers=headers).status_code == 409
++    assert client.get(path).json["mapping"]["version"] == 2
++    assert any(event[0] == "NCD.EvidenceMappingRecorded" for event in events)
++
++
++@pytest.mark.parametrize("changes", [{"method": "service_key"}, {"tenant": "foreign"}, {"sub": ""}, {"roles": ["service"]}])
++def test_mapping_denies_nonhuman_foreign_or_unprivileged_identity(mapping_client, changes):
++    client, identity, records, _ = mapping_client
++    identity.update(changes)
++    response = client.post("/api/instruments/NCD-1/evidence-mapping", json={}, headers={"X-Requested-With": "XMLHttpRequest"})
++    assert response.status_code == 403
++    assert response.json["correlationId"]
++    assert "evidence_mapping" not in records[0]
++
++
++def test_mapping_denies_cross_origin_or_missing_request_header(mapping_client):
++    client, _, records, _ = mapping_client
++    path = "/api/instruments/NCD-1/evidence-mapping"
++    assert client.post(path, json={}).status_code == 403
++    assert client.post(path, json={}, headers={"X-Requested-With": "XMLHttpRequest", "Origin": "https://foreign.invalid"}).status_code == 403
++    assert "evidence_mapping" not in records[0]
++
++
+ @pytest.fixture(scope="module")
+ def portal_module():
+     os.environ["AUTH_SESSION_SECRET"] = "test-session-secret-32-characters-minimum"
+diff --git a/tests/test_ncd_single_instrument_isolation.py b/tests/test_ncd_single_instrument_isolation.py
+index 1163947..2a75579 100644
+--- a/tests/test_ncd_single_instrument_isolation.py
++++ b/tests/test_ncd_single_instrument_isolation.py
+@@ -17,7 +17,9 @@ sys.path.insert(0, str(ROOT / "services" / "ncd-portal"))
+ 
+ from ncd_update_guard import (  # noqa: E402
+     ProtectedAssetBoundaryViolation,
++    invalidate_stale_evidence_mapping,
+     save_failure_contract,
++    transition_evidence_mapping,
+     validate_instrument_registration,
+     validate_single_instrument_transition,
+ )
+@@ -112,6 +114,201 @@ def test_save_response_hook_preserves_redirects_and_emits_sanitized_events(statu
+             assert events[0][1]["payload"] == {"notes": "[REDACTED]"}
+ 
+ 
++def test_evidence_mapping_requires_independent_review_and_never_confirms_funding():
++    record = {**_us_record(), "amount": "100", "currency": "USD"}
++    proposal = {"action": "propose", "expected_version": 0, "connector_id": "BANK", "provider_transaction_id": "TX-1", "settlement_id": "SET-1"}
++    mapping = transition_evidence_mapping(record, proposal, "maker", "2026-09-12T00:00:00Z")
++    record["evidence_mapping"] = mapping
++    review = {"action": "approve", "expected_version": 1}
++    with pytest.raises(PermissionError):
++        transition_evidence_mapping(record, review, "maker", "2026-09-12T00:01:00Z")
++    approved = transition_evidence_mapping(record, review, "checker", "2026-09-12T00:01:00Z")
++    assert approved["status"] == "APPROVED"
++    assert approved["verification_status"] == "UNVERIFIED"
++    assert approved["version"] == 2
++    assert "fundingConfirmed" not in approved
++    with pytest.raises(ValueError, match="details changed"):
++        transition_evidence_mapping({**record, "amount": "101"}, review, "checker", "now")
++    with pytest.raises(ValueError, match="Mapping changed"):
++        transition_evidence_mapping(record, {**review, "expected_version": 0}, "checker", "now")
++    with pytest.raises(ValueError, match="Provide only"):
++        transition_evidence_mapping(record, {**proposal, "expected_version": 1, "verification_status": "VERIFIED"}, "maker", "now")
++
++
++def test_mapping_rejection_reproposal_and_approval_replay():
++    record = {**_us_record(), "amount": "100", "currency": "USD"}
++    proposal = {"action": "propose", "expected_version": 0, "connector_id": "BANK", "provider_transaction_id": "TX-1", "settlement_id": "SET-1"}
++    record["evidence_mapping"] = transition_evidence_mapping(record, proposal, "maker", "now")
++    record["evidence_mapping"] = transition_evidence_mapping(record, {"action": "reject", "expected_version": 1}, "checker", "now")
++    assert record["evidence_mapping"]["status"] == "REJECTED"
++    with pytest.raises(ValueError, match="No pending"):
++        transition_evidence_mapping(record, {"action": "approve", "expected_version": 2}, "checker", "now")
++    replacement = transition_evidence_mapping(record, {**proposal, "expected_version": 2, "provider_transaction_id": "TX-2"}, "maker", "now")
++    assert replacement["version"] == 3
++    assert replacement["status"] == "PENDING_REVIEW"
++    assert "reviewed_by" not in replacement
++    assert replacement["verification_status"] == "UNVERIFIED"
++
++
++@pytest.mark.parametrize("field,value", [("connector_id", "../bank"), ("provider_transaction_id", []), ("settlement_id", ""), ("expected_version", True)])
++def test_mapping_rejects_invalid_source_identifiers(field, value):
++    record = {**_us_record(), "amount": "100", "currency": "USD"}
++    proposal = {"action": "propose", "expected_version": 0, "connector_id": "BANK", "provider_transaction_id": "TX-1", "settlement_id": "SET-1", field: value}
++    with pytest.raises(ValueError):
++        transition_evidence_mapping(record, proposal, "maker", "now")
++
++
++@pytest.mark.parametrize("changes", [
++    {"version": True}, {"version": -1}, {"version": "1"}, {"version": 0},
++    {"proposed_by": None}, {"proposed_by": " "},
++    {"connector_id": "../bank"}, {"provider_transaction_id": []}, {"settlement_id": ""},
++])
++def test_mapping_review_rejects_corrupt_stored_proposal(changes):
++    record = {**_us_record(), "amount": "100", "currency": "USD"}
++    proposal = {"action": "propose", "expected_version": 0, "connector_id": "BANK", "provider_transaction_id": "TX-1", "settlement_id": "SET-1"}
++    record["evidence_mapping"] = {
++        **transition_evidence_mapping(record, proposal, "maker", "now"), **changes,
++    }
++    with pytest.raises(ValueError):
++        transition_evidence_mapping(record, {"action": "approve", "expected_version": 1}, "checker", "now")
++
++
++@pytest.mark.parametrize("mapping", [None, [], "", False])
++def test_mapping_does_not_reset_malformed_stored_state(mapping):
++    record = {**_us_record(), "amount": "100", "currency": "USD", "evidence_mapping": mapping}
++    proposal = {"action": "propose", "expected_version": 0, "connector_id": "BANK", "provider_transaction_id": "TX-1", "settlement_id": "SET-1"}
++    with pytest.raises(ValueError, match="malformed"):
++        transition_evidence_mapping(record, proposal, "maker", "now")
++
++
++def test_mapping_requires_nonempty_actor():
++    with pytest.raises(PermissionError):
++        transition_evidence_mapping({}, {}, "", "now")
++
++
++@pytest.mark.parametrize("status", ["APPROVED", "PENDING_REVIEW"])
++@pytest.mark.parametrize("field,value", [("amount", "101"), ("currency", "EUR"), ("isin", "US5949181045"), ("instrument_kore_id", "KORE-2")])
++def test_changed_binding_invalidates_mapping_once(status, field, value):
++    record = {**_us_record(), "amount": "100", "currency": "USD"}
++    binding = {key: record[key] for key in ("instrument_kore_id", "isin", "amount", "currency")}
++    record["evidence_mapping"] = {"status": status, "version": 2, "binding": binding, "proposed_by": "maker", "reviewed_by": "checker"}
++    record[field] = value
++    assert invalidate_stale_evidence_mapping(record) is True
++    mapping = record["evidence_mapping"]
++    assert mapping["status"] == "STALE"
++    assert mapping["version"] == 3
++    assert mapping["verification_status"] == "UNVERIFIED"
++    assert mapping["binding"] == binding
++    assert mapping["reviewed_by"] == "checker"
++    assert invalidate_stale_evidence_mapping(record) is False
++    assert record["evidence_mapping"]["version"] == 3
++
++
++def test_unrelated_edit_preserves_mapping_approval():
++    record = {**_us_record(), "amount": "100", "currency": "USD", "notes": "changed"}
++    record["evidence_mapping"] = {"status": "APPROVED", "version": 2,
++        "binding": {key: record[key] for key in ("instrument_kore_id", "isin", "amount", "currency")}}
++    assert invalidate_stale_evidence_mapping(record) is False
++    assert record["evidence_mapping"]["status"] == "APPROVED"
++
++
++def test_save_persists_stale_mapping_and_preserves_prior_revision(tmp_path):
++    import copy
++    import json
++    import os
++
++    source = ast.parse((ROOT / "services/ncd-portal/app.py").read_text(encoding="utf-8-sig"))
++    function = next(item for item in source.body if isinstance(item, ast.FunctionDef)
++                    and item.name == "_save_single_instrument_update")
++    original = {**_us_record(), "amount": "100", "currency": "USD"}
++    original["evidence_mapping"] = {
++        "status": "APPROVED", "version": 2, "reviewed_by": "checker",
++        "binding": {key: original[key] for key in ("instrument_kore_id", "isin", "amount", "currency")},
++    }
++    candidate = {**copy.deepcopy(original), "amount": "101"}
++    revisions = []
++    audits = []
++    registry_path = tmp_path / "registry.json"
++    namespace = {
++        "invalidate_stale_evidence_mapping": invalidate_stale_evidence_mapping,
++        "validate_single_instrument_transition": validate_single_instrument_transition,
++        "require_verified_custody_registration": lambda *_: False,
++        "ProtectedAssetBoundaryViolation": ProtectedAssetBoundaryViolation,
++        "_new_revision": lambda record, operation, actor: {"revision_id": "REV-TEST", "instrument": copy.deepcopy(record)},
++        "_pg_registry_enabled": lambda: False,
++        "_append_local_revision": revisions.append,
++        "_REGISTRY_FILE": str(registry_path), "os": os, "uuid": uuid, "json": json,
++        "_audit_log": lambda *args: audits.append(args),
++    }
++    exec(compile(ast.Module(body=[function], type_ignores=[]), "ncd-save-mapping", "exec"), namespace)
++    result = namespace["_save_single_instrument_update"](
++        [original], [candidate], original, candidate, operation="UPDATE_INSTRUMENT", actor="editor"
++    )
++    persisted = json.loads(registry_path.read_text())[0]
++    assert persisted["amount"] == "101"
++    assert persisted["evidence_mapping"]["status"] == "STALE"
++    assert persisted["evidence_mapping"]["version"] == 3
++    assert result["evidenceMappingInvalidated"] is True
++    assert revisions[0]["instrument"]["evidence_mapping"]["status"] == "APPROVED"
++    assert original["evidence_mapping"]["version"] == 2
++    assert audits[-1][2]["validationResults"]["evidenceMappingInvalidated"] is True
++
++
++@pytest.mark.parametrize("allow_bulk", [False, True])
++@pytest.mark.parametrize("postgres", [False, True])
++def test_registry_save_invalidates_only_changed_mapping(tmp_path, monkeypatch, allow_bulk, postgres):
++    import copy
++    import json
++    import os
++
++    tree = ast.parse((ROOT / "services/ncd-portal/app.py").read_text(encoding="utf-8-sig"))
++    function = next(item for item in tree.body if isinstance(item, ast.FunctionDef) and item.name == "_save_registry")
++    original = {**_us_record(), "amount": "100", "currency": "USD"}
++    original["evidence_mapping"] = {
++        "status": "APPROVED", "version": 2, "reviewed_by": "checker",
++        "binding": {key: original[key] for key in ("instrument_kore_id", "isin", "amount", "currency")},
++    }
++    unrelated = {**copy.deepcopy(original), "ncd_id": "NCD-2", "instrument_kore_id": "KORE-2"}
++    baseline = [original, unrelated]
++    candidates = copy.deepcopy(baseline)
++    candidates[0]["amount"] = "101"
++    persisted = []
++    revisions = []
++
++    def update(record, **kwargs):
++        assert kwargs["expected_instrument"] == original
++        persisted.append(copy.deepcopy(record))
++        return 1
++
++    monkeypatch.setattr(ncd_dashboard_store, "update_instrument", update)
++    monkeypatch.setattr(ncd_dashboard_store, "save_registry", lambda records: persisted.extend(copy.deepcopy(records)))
++    registry_path = tmp_path / "registry.json"
++    namespace = {
++        "_load_registry": lambda: copy.deepcopy(baseline),
++        "invalidate_stale_evidence_mapping": invalidate_stale_evidence_mapping,
++        "validate_single_instrument_transition": validate_single_instrument_transition,
++        "validate_instrument_registration": validate_instrument_registration,
++        "require_verified_custody_registration": lambda *_: False,
++        "ProtectedAssetBoundaryViolation": ProtectedAssetBoundaryViolation,
++        "_new_revision": lambda record, operation, actor: {"revision_id": "REV-TEST", "instrument": copy.deepcopy(record), "operation": operation, "actor": actor},
++        "_pg_registry_enabled": lambda: postgres, "_append_local_revision": revisions.append,
++        "_REGISTRY_FILE": str(registry_path), "os": os, "uuid": uuid, "json": json, "logging": logging,
++    }
++    exec(compile(ast.Module(body=[function], type_ignores=[]), "ncd-registry-save", "exec"), namespace)
++    namespace["_save_registry"](candidates, allow_bulk=allow_bulk)
++    if not postgres:
++        persisted = json.loads(registry_path.read_text())
++    assert persisted[0]["evidence_mapping"]["status"] == "STALE"
++    assert persisted[0]["evidence_mapping"]["version"] == 3
++    assert persisted[0]["evidence_mapping"]["verification_status"] == "UNVERIFIED"
++    assert candidates[1] == unrelated
++    if len(persisted) == 2:
++        assert persisted[1] == unrelated
++    assert original["evidence_mapping"]["status"] == "APPROVED"
++    if not postgres and not allow_bulk:
++        assert revisions[0]["instrument"] == original
++
++
+ def _euroclear_record() -> dict:
+     return {
+         **_us_record(),
+@@ -214,6 +411,29 @@ def test_euroclear_registration_requires_external_verification_and_fund_evidence
+     assert caught.value.validation_results["fundsEvidenceLinked"] is False
+ 
+ 
++def test_validator_reports_evidence_failures_without_waived_legacy_identifier_checks():
++    before = {**_euroclear_record(), "cusip": "594918104"}
++    after = {**before, "amount": "1000001.00"}
++    with pytest.raises(ProtectedAssetBoundaryViolation) as caught:
++        validate_single_instrument_transition(
++            [before], [after], "NCD-1", euroclear_verifier=lambda *_: False
++        )
++    validation = caught.value.validation_results
++    assert validation["cusipMatchesIsin"] is False
++    assert validation["identifierFieldsUnchanged"] is True
++    assert validation["failedChecks"] == [
++        "euroclearReferenceMatches", "euroclearVerification", "fundsEvidenceLinked"
++    ]
++    response = save_failure_contract({"validationResults": validation}, "NCD-TEST", 409)
++    assert "CUSIP matching the ISIN" not in response["missing"]
++    assert "Funding Evidence" in response["missing"]
++    allowed = validate_single_instrument_transition(
++        [before], [{**before, "notes": "unrelated correction"}], "NCD-1",
++        euroclear_verifier=lambda *_: False,
++    )
++    assert allowed["failedChecks"] == []
++
++
+ def test_euroclear_update_is_scoped_and_verified() -> None:
+     before = _euroclear_record()
+     after = {**before, "pof_euroclear_ref": "EC-ISSUED-2"}
+@@ -230,6 +450,14 @@ def test_euroclear_update_is_scoped_and_verified() -> None:
+     assert result["euroclearVerification"] is True
+ 
+ 
++@pytest.mark.parametrize("value", ["Infinity", "-Infinity", "NaN", "sNaN"])
++def test_nonfinite_funding_never_counts_as_evidence(value):
++    record = {**_euroclear_record(), "amount": value, "deposit_amount": value}
++    with pytest.raises(ProtectedAssetBoundaryViolation) as caught:
++        validate_instrument_registration(record, euroclear_verifier=lambda *_: True)
++    assert caught.value.validation_results["fundsEvidenceLinked"] is False
++
++
+ def test_euroclear_reference_cannot_survive_disabled_registration() -> None:
+     before = _euroclear_record()
+     after = {**before, "include_euroclear": False}

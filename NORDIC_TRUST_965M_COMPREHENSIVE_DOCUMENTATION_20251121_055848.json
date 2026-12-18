@@ -1,0 +1,90 @@
+{
+  "transaction_summary": {
+    "transaction_id": "b958205f-5740-41b0-9274-bd84e19e5db0",
+    "payment_id": "PROD-NORDIC-20251121-1763704413.556250",
+    "uetr": "939724f7-c960-49ff-92b4-9208f405aca7",
+    "amount": 965850000.0,
+    "currency": "USD",
+    "source_vault": "absa_sovereign",
+    "beneficiary_name": "Nordic Trust Alliance KB",
+    "beneficiary_account": "NTA392635429",
+    "bank_name": "JPMorgan Chase Bank, N.A.",
+    "bank_swift": "CHASUS33",
+    "bank_aba": "026708413",
+    "settlement_time": "2025-11-21T05:53:33.556250+00:00",
+    "settlement_type": "T+0",
+    "status": "COMPLETED"
+  },
+  "release_codes": {
+    "release_id": "REL-20251121-055848",
+    "settlement_transaction_id": "KESF-20251121-3a112e00-b10d-4b0c-b93c-02fced19ce3a",
+    "compliance_certificate_number": "CC-20251121-a522dfdd-a935-41e5-a978-7a90707d0d0b",
+    "pid_primary": "PID-03FFA5B2BC97",
+    "pid_secondary": "PID-DF73DC77223C",
+    "certificate_hash": "8e32dda485c795b5f8dba4497b1ec84952f0dfb3245b383ca3735f0334ffbef2",
+    "verification_hash": "a184151b00c3b9de92b66954c4907b8c6403b021392e5b325a294b8b3882446e",
+    "ull_broadcast_id": "ULL-20251121-112220F7",
+    "blockchain_anchor": "0x2807c342c7ee028314e0be7890513829315ab634faf142801a997643836b0d14"
+  },
+  "swift_messages": {
+    "mt103": "{1:F01CHASUS33AXXX0000000000}\n{2:I103CHASUS33XXXXN}\n{3:{{108:939724f7-c960-49ff-92b4-9208f405aca7}}{{121:b958205f-5740-41b0-9274-bd84e19e5db0}}}\n{4:\n:20:PROD-NORDIC-2025\n:23B:CRED\n:32A:260625USD965,850,000.00\n:50K:/NTA392635429\nNordic Trust Alliance KB\n121 S Orange Ave, Suite 1527, Orlando, FL 32801\n:52A:/026708413\nCHASUS33\n:59:/NTA392635429\nNordic Trust Alliance KB\n121 S Orange Ave, Suite 1527, Orlando, FL 32801\n:70:LOCAL BOOK TRANSFER ESCROW SETTLEMENT\n/UETR/939724f7-c960-49ff-92b4-9208f405aca7\n/REF/PROD-NORDIC-20251121-1763704413.556250\n:71A:OUR\n:72:/INS/URGENT T+0 SETTLEMENT\n/REC/ESCROW RELEASE WORKFLOW\n:86:/KORE/PROD-NORDIC-2025/VAL/260625/CHGS/OUR/RMT/LOCAL BOOK TRANSFER ESCROW SETTLEMENT\n-}}",
+    "pacs008": "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<Document xmlns=\"urn:iso:std:iso:20022:tech:xsd:pacs.008.001.08\">\n  <FIToFICstmrCdtTrf>\n    <GrpHdr>\n      <MsgId>PROD-NORDIC-20251121-1763704413.556250</MsgId>\n      <CreDtTm>2025-11-21T05:58:48.938796+00:00</CreDtTm>\n      <NbOfTxs>1</NbOfTxs>\n      <TtlIntrBkSttlmAmt Ccy=\"USD\">965850000.00</TtlIntrBkSttlmAmt>\n      <IntrBkSttlmDt>2026-06-25</IntrBkSttlmDt>\n    </GrpHdr>\n    <CdtTrfTxInf>\n      <PmtId>\n        <InstrId>b958205f-5740-41b0-9274-bd84e19e5db0</InstrId>\n        <EndToEndId>939724f7-c960-49ff-92b4-9208f405aca7</EndToEndId>\n        <TxId>PROD-NORDIC-20251121-1763704413.556250</TxId>\n        <UETR>939724f7-c960-49ff-92b4-9208f405aca7</UETR>\n      </PmtId>\n      <IntrBkSttlmAmt Ccy=\"USD\">965850000.00</IntrBkSttlmAmt>\n      <IntrBkSttlmDt>2026-06-25</IntrBkSttlmDt>\n      <SttlmTmIndctn>\n        <CdtDtTm>2025-11-21T05:53:33.556250+00:00</CdtDtTm>\n      </SttlmTmIndctn>\n      <InstgAgt>\n        <FinInstnId>\n          <BICFI>CHASUS33</BICFI>\n        </FinInstnId>\n      </InstgAgt>\n      <InstdAgt>\n        <FinInstnId>\n          <BICFI>CHASUS33</BICFI>\n        </FinInstnId>\n      </InstdAgt>\n      <Dbtr>\n        <Nm>ABSA Sovereign Vault</Nm>\n        <Id>\n          <OrgId>\n            <Othr>\n              <Id>absa_sovereign</Id>\n            </Othr>\n          </OrgId>\n        </Id>\n      </Dbtr>\n      <Cdtr>\n        <Nm>Nordic Trust Alliance KB</Nm>\n        <PstlAdr>\n          <AdrLine>121 S Orange Ave, Suite 1527, Orlando, FL 32801</AdrLine>\n        </PstlAdr>\n      </Cdtr>\n      <CdtrAcct>\n        <Id>\n          <Othr>\n            <Id>NTA392635429</Id>\n          </Othr>\n        </Id>\n      </CdtrAcct>\n      <RmtInf>\n        <Ustrd>LOCAL BOOK TRANSFER ESCROW SETTLEMENT WITH RELEASE WORKFLOW</Ustrd>\n      </RmtInf>\n    </CdtTrfTxInf>\n  </FIToFICstmrCdtTrf>\n</Document>"
+  },
+  "workflow_components": {
+    "kore_orchestrator": "EXECUTED",
+    "escrow_smart_contract": "KESF-20251121-3a112e00-b10d-4b0c-b93c-02fced19ce3a",
+    "kore_router": "LOCAL_BOOK_TRANSFER",
+    "lick_authentication": "VALIDATED",
+    "multisig_release": "APPROVED",
+    "t0_settlement": "COMPLETED"
+  },
+  "ull_broadcast": {
+    "broadcast_id": "ULL-20251121-112220F7",
+    "status": "VALIDATED",
+    "blockchain_anchor": "0x2807c342c7ee028314e0be7890513829315ab634faf142801a997643836b0d14",
+    "deed_of_assignment": "RECORDED",
+    "cross_ledger_validation": {
+      "korenet": "VALIDATED",
+      "swift": "VALIDATED",
+      "iso20022": "VALIDATED",
+      "blockchain": "VALIDATED",
+      "ull": "VALIDATED"
+    }
+  },
+  "proof_of_reserves": {
+    "certificate_number": "CC-20251121-a522dfdd-a935-41e5-a978-7a90707d0d0b",
+    "source_vault": "absa_sovereign",
+    "pre_transfer_balance": 10000000000.0,
+    "transfer_amount": 965850000.0,
+    "post_transfer_balance": 9034150000.0,
+    "reserve_adequacy": "CONFIRMED",
+    "certificate_hash": "8e32dda485c795b5f8dba4497b1ec84952f0dfb3245b383ca3735f0334ffbef2"
+  },
+  "kyc_compliance": {
+    "certificate_number": "CC-20251121-a522dfdd-a935-41e5-a978-7a90707d0d0b",
+    "beneficiary": "Nordic Trust Alliance KB",
+    "kyc_status": "VERIFIED",
+    "aml_status": "CLEARED",
+    "cft_status": "CLEARED",
+    "sanctions_screening": "PASSED",
+    "pep_screening": "PASSED",
+    "risk_level": "LOW"
+  },
+  "certificates": {
+    "settlement_completion": "KESF-20251121-3a112e00-b10d-4b0c-b93c-02fced19ce3a",
+    "regulatory_compliance": "CC-20251121-a522dfdd-a935-41e5-a978-7a90707d0d0b",
+    "proof_of_reserves": "8e32dda485c795b5f8dba4497b1ec849",
+    "kyc_compliance": "CC-20251121-a522dfdd-a935-41e5-a978-7a90707d0d0b",
+    "ull_broadcast": "ULL-20251121-112220F7"
+  },
+  "post_settlement_monitoring": {
+    "status": "ACTIVE",
+    "fund_location": "JPMorgan Chase Bank, N.A. - NTA392635429",
+    "availability": "IMMEDIATE",
+    "swift_gpi_tracking": "939724f7-c960-49ff-92b4-9208f405aca7",
+    "blockchain_monitoring": "0x2807c342c7ee028314e0be7890513829315ab634faf142801a997643836b0d14",
+    "monitoring_period_days": 90
+  },
+  "generated_at": "2025-11-21T05:58:48.938828+00:00",
+  "generated_by": "KoreNet Comprehensive Settlement System"
+}

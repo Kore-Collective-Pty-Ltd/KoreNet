@@ -1,0 +1,1130 @@
+{
+  "receiptId": "RCPT-KRN-2026-VS20260922211708",
+  "kind": "verification-suite",
+  "correlationId": "c0cfc63e-30c2-4907-9c24-8ba0789f0265",
+  "startedUtc": "2026-09-22T19:15:27.8320729Z",
+  "finishedUtc": "2026-09-22T19:17:08.9296317Z",
+  "readOnly": true,
+  "ingressIP": "172.191.98.135",
+  "clusterReachable": true,
+  "query": "GlobalPipelines KCM1 KCM2 CRM KoreBank NCD Treasury Trading Fabric Compliance SWIFT",
+  "counts": [
+    {
+      "FAIL": 5
+    },
+    {
+      "PASS": 5
+    },
+    {
+      "UNKNOWN": 2
+    }
+  ],
+  "results": [
+    {
+      "priority": 1,
+      "domain": "Deployment",
+      "key": "deployment-verification",
+      "tool": "Deployment Verification",
+      "status": "FAIL",
+      "evidence": {
+        "notReady": [
+          {
+            "workload": "korenet/fnb-edge",
+            "desired": 2,
+            "available": 0
+          },
+          {
+            "workload": "korenet/fnb-qa-harness",
+            "desired": 2,
+            "available": 0
+          },
+          {
+            "workload": "korenet/korenet-akskoreneet-koreorchestrator",
+            "desired": 2,
+            "available": 1
+          },
+          {
+            "workload": "korenet/ledger-dashboard",
+            "desired": 1,
+            "available": 0
+          }
+        ],
+        "notReadyCount": 4,
+        "deployments": 1548
+      },
+      "correlationId": "c0cfc63e-30c2-4907-9c24-8ba0789f0265",
+      "atUtc": "2026-09-22T19:15:47.4621939Z"
+    },
+    {
+      "priority": 1,
+      "domain": "Deployment",
+      "key": "version-verification",
+      "tool": "Version Verification",
+      "status": "UNKNOWN",
+      "evidence": {
+        "mutableImages": 1514,
+        "images": 1596,
+        "note": "Mutable tags are reported for review, not silently treated as verified versions.",
+        "immutableImages": 82,
+        "mutable": [
+          {
+            "workload": "app-routing-system/nginx",
+            "container": "controller",
+            "image": "mcr.microsoft.com/oss/v2/ingress-nginx/controller:v1.13.10-10",
+            "immutable": false
+          },
+          {
+            "workload": "argocd/argocd-applicationset-controller",
+            "container": "argocd-applicationset-controller",
+            "image": "quay.io/argoproj/argocd:v2.13.3",
+            "immutable": false
+          },
+          {
+            "workload": "argocd/argocd-dex-server",
+            "container": "dex",
+            "image": "ghcr.io/dexidp/dex:v2.41.1",
+            "immutable": false
+          },
+          {
+            "workload": "argocd/argocd-notifications-controller",
+            "container": "argocd-notifications-controller",
+            "image": "quay.io/argoproj/argocd:v2.13.3",
+            "immutable": false
+          },
+          {
+            "workload": "argocd/argocd-redis",
+            "container": "redis",
+            "image": "redis:7.0.15-alpine",
+            "immutable": false
+          },
+          {
+            "workload": "argocd/argocd-repo-server",
+            "container": "argocd-repo-server",
+            "image": "quay.io/argoproj/argocd:v2.13.3",
+            "immutable": false
+          },
+          {
+            "workload": "argocd/argocd-server",
+            "container": "argocd-server",
+            "image": "quay.io/argoproj/argocd:v2.13.3",
+            "immutable": false
+          },
+          {
+            "workload": "benjii-prime-staging/benjii-prime",
+            "container": "benjii-prime",
+            "image": "korenetsacr.azurecr.io/benjii-prime:9def2cfa9211",
+            "immutable": false
+          },
+          {
+            "workload": "bitcoin-core/korechain-validator",
+            "container": "validator",
+            "image": "korenetsacr.azurecr.io/korenet/korechain-validators:real-c3c2e6419446",
+            "immutable": false
+          },
+          {
+            "workload": "bitcoin-core/koreid",
+            "container": "koreid",
+            "image": "korenetsacr.azurecr.io/koreid:7.7.7",
+            "immutable": false
+          },
+          {
+            "workload": "bitcoin-core/korepulse",
+            "container": "korepulse",
+            "image": "korenetsacr.azurecr.io/korenet/korepulse:7.7.7",
+            "immutable": false
+          },
+          {
+            "workload": "bitcoin-core/korevalues",
+            "container": "korevalues",
+            "image": "korenetsacr.azurecr.io/korenet/korevalues:7.7.7",
+            "immutable": false
+          },
+          {
+            "workload": "bitcoin-core/stripehook",
+            "container": "stripehook",
+            "image": "korenetsacr.azurecr.io/stripehook:10.7.7",
+            "immutable": false
+          },
+          {
+            "workload": "bitcoin-supersonic/korechain-validator",
+            "container": "validator",
+            "image": "korenetsacr.azurecr.io/korenet/korechain-validators:real-c3c2e6419446",
+            "immutable": false
+          },
+          {
+            "workload": "bitcoin-supersonic/korepulse",
+            "container": "korepulse",
+            "image": "korenetsacr.azurecr.io/korenet/korepulse:7.7.7",
+            "immutable": false
+          },
+          {
+            "workload": "bitcoin-supersonic/korevalues",
+            "container": "korevalues",
+            "image": "korenetsacr.azurecr.io/korenet/korevalues:7.7.7",
+            "immutable": false
+          },
+          {
+            "workload": "bitcoin-supersonic/stripehook",
+            "container": "stripehook",
+            "image": "korenetsacr.azurecr.io/stripehook:10.7.7",
+            "immutable": false
+          },
+          {
+            "workload": "cert-manager/cert-manager",
+            "container": "cert-manager-controller",
+            "image": "quay.io/jetstack/cert-manager-controller:v1.13.3",
+            "immutable": false
+          },
+          {
+            "workload": "cert-manager/cert-manager-cainjector",
+            "container": "cert-manager-cainjector",
+            "image": "quay.io/jetstack/cert-manager-cainjector:v1.13.3",
+            "immutable": false
+          },
+          {
+            "workload": "cert-manager/cert-manager-webhook",
+            "container": "cert-manager-webhook",
+            "image": "quay.io/jetstack/cert-manager-webhook:v1.13.3",
+            "immutable": false
+          },
+          {
+            "workload": "default/acquisition-bond",
+            "container": "acquisition-bond",
+            "image": "korenetsacr.azurecr.io/acquisition-bond:77.7.7",
+            "immutable": false
+          },
+          {
+            "workload": "default/admin",
+            "container": "admin",
+            "image": "korenetsacr.azurecr.io/admin-portal:deploy-20260613-prime-infinity",
+            "immutable": false
+          },
+          {
+            "workload": "default/admin-portal",
+            "container": "admin-portal",
+            "image": "korenetsacr.azurecr.io/admin-portal:live-20260726",
+            "immutable": false
+          },
+          {
+            "workload": "default/afri-commodity-nexus",
+            "container": "afri-commodity-nexus",
+            "image": "korenetsacr.azurecr.io/korenet/afri-commodity-nexus:7.7.7",
+            "immutable": false
+          },
+          {
+            "workload": "default/afri-token",
+            "container": "afri-token",
+            "image": "korenetsacr.azurecr.io/korenet/afri-token:7.7.7",
+            "immutable": false
+          },
+          {
+            "workload": "default/africa-dashboard",
+            "container": "african-ai-sidecar",
+            "image": "korenetsacr.azurecr.io/korenet/african-ai-engine:2.0.3",
+            "immutable": false
+          },
+          {
+            "workload": "default/africa-dashboard",
+            "container": "africa-dashboard",
+            "image": "korenetsacr.azurecr.io/korenet/africa-dashboard:77.7.7",
+            "immutable": false
+          },
+          {
+            "workload": "default/african-ai-engine",
+            "container": "african-ai-engine",
+            "image": "korenetsacr.azurecr.io/korenet/african-ai-engine:2.0.3",
+            "immutable": false
+          },
+          {
+            "workload": "default/aile-dashboard",
+            "container": "african-ai-sidecar",
+            "image": "korenetsacr.azurecr.io/aile-dashboard:sso-20260625a",
+            "immutable": false
+          },
+          {
+            "workload": "default/aile-dashboard",
+            "container": "aile-dashboard",
+            "image": "korenetsacr.azurecr.io/aile-dashboard:apex-20260717-2",
+            "immutable": false
+          },
+          {
+            "workload": "default/alie",
+            "container": "african-ai-sidecar",
+            "image": "korenetsacr.azurecr.io/korenet/african-ai-engine:2.0.3",
+            "immutable": false
+          },
+          {
+            "workload": "default/alie",
+            "container": "alie",
+            "image": "korenetsacr.azurecr.io/korenet/alie:7.7.8",
+            "immutable": false
+          },
+          {
+            "workload": "default/apex-elite-console",
+            "container": "apex-elite-console",
+            "image": "korenetsacr.azurecr.io/apex-elite-console:apex-console-20260724-1",
+            "immutable": false
+          },
+          {
+            "workload": "default/apikoremesh",
+            "container": "apikoremesh",
+            "image": "korenetsacr.azurecr.io/apikoremesh:77.7.38",
+            "immutable": false
+          },
+          {
+            "workload": "default/artifact-writer",
+            "container": "artifact-writer",
+            "image": "korenetsacr.azurecr.io/korenet/artifact-writer:livefix-20260507-fix1",
+            "immutable": false
+          },
+          {
+            "workload": "default/atomic-settlement",
+            "container": "atomic-settlement",
+            "image": "korenetsacr.azurecr.io/atomic-settlement:corr-warn-20260714",
+            "immutable": false
+          },
+          {
+            "workload": "default/atomicswap",
+            "container": "atomicswap",
+            "image": "korenetsacr.azurecr.io/atomic-swap:77.7.38",
+            "immutable": false
+          },
+          {
+            "workload": "default/auth",
+            "container": "african-ai-sidecar",
+            "image": "korenetsacr.azurecr.io/korenet/african-ai-engine:2.0.3",
+            "immutable": false
+          },
+          {
+            "workload": "default/auth",
+            "container": "auth",
+            "image": "korenetsacr.azurecr.io/korenet/auth:7.7.7",
+            "immutable": false
+          },
+          {
+            "workload": "default/auth-dashboard",
+            "container": "african-ai-sidecar",
+            "image": "korenetsacr.azurecr.io/auth-dashboard:sso-20260625a",
+            "immutable": false
+          },
+          {
+            "workload": "default/auth-dashboard",
+            "container": "auth-dashboard",
+            "image": "korenetsacr.azurecr.io/auth-dashboard:apex-20260717-2",
+            "immutable": false
+          },
+          {
+            "workload": "default/autoheal-monitoring",
+            "container": "autoheal-monitoring",
+            "image": "korenetsacr.azurecr.io/korenet/autoheal-monitoring:77.7.7",
+            "immutable": false
+          },
+          {
+            "workload": "default/azure-eventgrid-integration",
+            "container": "azure-eventgrid-integration",
+            "image": "korenetsacr.azurecr.io/azure-event-grid-integration:77.7.38",
+            "immutable": false
+          },
+          {
+            "workload": "default/azureaifoundry",
+            "container": "african-ai-sidecar",
+            "image": "korenetsacr.azurecr.io/korenet/african-ai-engine:2.0.3",
+            "immutable": false
+          },
+          {
+            "workload": "default/azureaifoundry",
+            "container": "azureaifoundry",
+            "image": "korenetsacr.azurecr.io/korenet/azureaifoundry:7.7.7",
+            "immutable": false
+          },
+          {
+            "workload": "default/azureeventgrid-integration",
+            "container": "azureeventgrid-integration",
+            "image": "korenetsacr.azurecr.io/korenet/azureeventgrid-integration:real-20260805-1929",
+            "immutable": false
+          },
+          {
+            "workload": "default/balkc-ledger",
+            "container": "balkc-ledger",
+            "image": "korenetsacr.azurecr.io/korenet/balkc-ledger:7.7.7",
+            "immutable": false
+          },
+          {
+            "workload": "default/bank-dashboard",
+            "container": "african-ai-sidecar",
+            "image": "korenetsacr.azurecr.io/bank-dashboard:20260713-finalize-hop2",
+            "immutable": false
+          },
+          {
+            "workload": "default/bank-dashboard",
+            "container": "bank-dashboard",
+            "image": "korenetsacr.azurecr.io/bank-dashboard:live-20260726",
+            "immutable": false
+          },
+          {
+            "workload": "default/bank-onboarding",
+            "container": "bank-onboarding",
+            "image": "korenetsacr.azurecr.io/bank-onboarding:7.7.7",
+            "immutable": false
+          },
+          {
+            "workload": "default/bank-onboarding-enhanced",
+            "container": "bank-onboarding-enhanced",
+            "image": "korenetsacr.azurecr.io/bank-onboarding-enhanced:7.7.7",
+            "immutable": false
+          },
+          {
+            "workload": "default/banking",
+            "container": "banking",
+            "image": "korenetsacr.azurecr.io/banking-portal:deploy-20260608-final",
+            "immutable": false
+          },
+          {
+            "workload": "default/banking-module",
+            "container": "banking-module",
+            "image": "korenetsacr.azurecr.io/banking-module:20260703-sovereign-tier",
+            "immutable": false
+          },
+          {
+            "workload": "default/benjii",
+            "container": "african-ai-sidecar",
+            "image": "korenetsacr.azurecr.io/korenet/african-ai-engine:2.0.3",
+            "immutable": false
+          },
+          {
+            "workload": "default/benjii",
+            "container": "benjii",
+            "image": "korenetsacr.azurecr.io/benjii:77.7.28",
+            "immutable": false
+          },
+          {
+            "workload": "default/benjii-controlplane",
+            "container": "benjii-controlplane",
+            "image": "korenetsacr.azurecr.io/benjii-controlplane:memwire-fix-20260714",
+            "immutable": false
+          },
+          {
+            "workload": "default/benjii-dashboard",
+            "container": "african-ai-sidecar",
+            "image": "korenetsacr.azurecr.io/benjii-dashboard:sso-20260625a",
+            "immutable": false
+          },
+          {
+            "workload": "default/benjii-dashboard",
+            "container": "benjii-dashboard",
+            "image": "korenetsacr.azurecr.io/benjii-dashboard:apex-20260717-2",
+            "immutable": false
+          },
+          {
+            "workload": "default/benjii-prime",
+            "container": "benjii-prime",
+            "image": "korenetsacr.azurecr.io/benjii-prime:e9adbe029640",
+            "immutable": false
+          },
+          {
+            "workload": "default/bitcoin-node",
+            "container": "bitcoin-node",
+            "image": "korenetsacr.azurecr.io/korenet/api:7.7.7",
+            "immutable": false
+          },
+          {
+            "workload": "default/bitcoin-service",
+            "container": "controlcenter",
+            "image": "korenetsacr.azurecr.io/bitcoin-service:77.7.38",
+            "immutable": false
+          },
+          {
+            "workload": "default/bitcoinservice",
+            "container": "bitcoinservice",
+            "image": "korenetsacr.azurecr.io/korenet/bitcoinservice:7.7.7",
+            "immutable": false
+          },
+          {
+            "workload": "default/blockchain-monitor-grpc",
+            "container": "controlcenter",
+            "image": "korenetsacr.azurecr.io/blockchain-monitor:7.7.7",
+            "immutable": false
+          },
+          {
+            "workload": "default/blockchainmonitor",
+            "container": "blockchainmonitor",
+            "image": "korenetsacr.azurecr.io/blockchainmonitor:pg-persist-20260621",
+            "immutable": false
+          },
+          {
+            "workload": "default/blockchainswiftbridge",
+            "container": "blockchainswiftbridge",
+            "image": "korenetsacr.azurecr.io/blockchainswiftbridge:7.7.7",
+            "immutable": false
+          },
+          {
+            "workload": "default/bonds",
+            "container": "bonds",
+            "image": "korenetsacr.azurecr.io/bonds:7.7.7",
+            "immutable": false
+          },
+          {
+            "workload": "default/bridge-bsc-polygon",
+            "container": "bridge-bsc-polygon",
+            "image": "korenetsacr.azurecr.io/korenet/bridge-bsc-polygon:77.7.7",
+            "immutable": false
+          },
+          {
+            "workload": "default/bridge-eth-btc",
+            "container": "bridge-eth-btc",
+            "image": "korenetsacr.azurecr.io/korenet/bridge-eth-btc:7.7.7",
+            "immutable": false
+          },
+          {
+            "workload": "default/bridge-tron-eth",
+            "container": "bridge-tron-eth",
+            "image": "korenetsacr.azurecr.io/korenet/bridge-tron-eth:77.7.7",
+            "immutable": false
+          },
+          {
+            "workload": "default/btc-rpc",
+            "container": "controlcenter",
+            "image": "korenetsacr.azurecr.io/bitcoin-node:7.7.7",
+            "immutable": false
+          },
+          {
+            "workload": "default/bullion-backed-carbon",
+            "container": "bullion-backed-carbon",
+            "image": "korenetsacr.azurecr.io/korenet/bullion-backed-carbon:7.7.7",
+            "immutable": false
+          },
+          {
+            "workload": "default/business-suite-api",
+            "container": "business-suite-api",
+            "image": "korenetsacr.azurecr.io/business-suite-api:20260806-2110e7dd9694",
+            "immutable": false
+          },
+          {
+            "workload": "default/business-suite-portal",
+            "container": "business-suite-portal",
+            "image": "korenetsacr.azurecr.io/business-suite-portal:apex-20260717-2",
+            "immutable": false
+          },
+          {
+            "workload": "default/carbon-credits",
+            "container": "carbon-credits",
+            "image": "korenetsacr.azurecr.io/korenet/carbon-credits:77.7.7",
+            "immutable": false
+          },
+          {
+            "workload": "default/card-processor",
+            "container": "card-processor",
+            "image": "korenetsacr.azurecr.io/card-processor:77.7.38",
+            "immutable": false
+          },
+          {
+            "workload": "default/card-token-vault",
+            "container": "card-token-vault",
+            "image": "korenetsacr.azurecr.io/card-token-vault:77.7.38",
+            "immutable": false
+          },
+          {
+            "workload": "default/cardorchestrator",
+            "container": "controlcenter",
+            "image": "korenetsacr.azurecr.io/korecardorchestrator:7.7.7",
+            "immutable": false
+          },
+          {
+            "workload": "default/cardportal",
+            "container": "african-ai-sidecar",
+            "image": "korenetsacr.azurecr.io/korenet/african-ai-engine:2.0.3",
+            "immutable": false
+          },
+          {
+            "workload": "default/cardprocessor",
+            "container": "cardprocessor",
+            "image": "korenetsacr.azurecr.io/cardprocessor:bodyfix-20260622",
+            "immutable": false
+          },
+          {
+            "workload": "default/cardtokenvault",
+            "container": "cardtokenvault",
+            "image": "korenetsacr.azurecr.io/korenet/cardtokenvault:real-20260805-1841",
+            "immutable": false
+          },
+          {
+            "workload": "default/certifications",
+            "container": "certifications",
+            "image": "korenetsacr.azurecr.io/certifications:7.7.7",
+            "immutable": false
+          },
+          {
+            "workload": "default/command-dashboard",
+            "container": "african-ai-sidecar",
+            "image": "korenetsacr.azurecr.io/command-dashboard:sso-20260625a",
+            "immutable": false
+          },
+          {
+            "workload": "default/command-dashboard",
+            "container": "command-dashboard",
+            "image": "korenetsacr.azurecr.io/command-dashboard:live-20260725",
+            "immutable": false
+          },
+          {
+            "workload": "default/common-fabric",
+            "container": "common-fabric",
+            "image": "korenetsacr.azurecr.io/common-fabric:blockers-078e3b1",
+            "immutable": false
+          },
+          {
+            "workload": "default/community-projects-tax",
+            "container": "community-projects-tax",
+            "image": "korenetsacr.azurecr.io/korenet/community-projects-tax:77.7.7",
+            "immutable": false
+          },
+          {
+            "workload": "default/compliance-dashboard",
+            "container": "african-ai-sidecar",
+            "image": "korenetsacr.azurecr.io/korenet/african-ai-engine:2.0.3",
+            "immutable": false
+          },
+          {
+            "workload": "default/configmap-governance",
+            "container": "configmap-governance",
+            "image": "korenetsacr.azurecr.io/configmap-governance:77.7.7",
+            "immutable": false
+          },
+          {
+            "workload": "default/controlcenter",
+            "container": "controlcenter",
+            "image": "korenetsacr.azurecr.io/korenet/controlcenter:7.7.7",
+            "immutable": false
+          },
+          {
+            "workload": "default/controlcenter-frontend",
+            "container": "controlcenter-frontend",
+            "image": "korenetsacr.azurecr.io/controlcenter-frontend:deploy-20260602-retry2",
+            "immutable": false
+          },
+          {
+            "workload": "default/crypto",
+            "container": "crypto",
+            "image": "korenetsacr.azurecr.io/korenet/cryptohost:real-c3c2e6419446",
+            "immutable": false
+          },
+          {
+            "workload": "default/cryptohost-cryptohost-service",
+            "container": "cryptohost-service",
+            "image": "korenetsacr.azurecr.io/korenet/cryptohost-service:node-fix-20260612-0533",
+            "immutable": false
+          },
+          {
+            "workload": "default/cryptohostservice",
+            "container": "cryptohostservice",
+            "image": "korenetsacr.azurecr.io/korenet/cryptohostservice:real-20260805-1850",
+            "immutable": false
+          },
+          {
+            "workload": "default/customer-portal",
+            "container": "african-ai-sidecar",
+            "image": "korenetsacr.azurecr.io/customer-portal:sso-20260625a",
+            "immutable": false
+          },
+          {
+            "workload": "default/customer-portal",
+            "container": "customer-portal",
+            "image": "korenetsacr.azurecr.io/customer-portal:live-20260726",
+            "immutable": false
+          },
+          {
+            "workload": "default/deploy-job",
+            "container": "deploy-job",
+            "image": "korenetsacr.azurecr.io/korenet/deploy-job:77.7.7",
+            "immutable": false
+          },
+          {
+            "workload": "default/devinai-integration",
+            "container": "devinai-integration",
+            "image": "korenetsacr.azurecr.io/korenet/devinai-integration:real-20260801-0502",
+            "immutable": false
+          },
+          {
+            "workload": "default/dex-dashboard",
+            "container": "african-ai-sidecar",
+            "image": "korenetsacr.azurecr.io/dex-dashboard:sso-20260625a",
+            "immutable": false
+          },
+          {
+            "workload": "default/dex-dashboard",
+            "container": "dex-dashboard",
+            "image": "korenetsacr.azurecr.io/dex-dashboard:apex-20260717-2",
+            "immutable": false
+          },
+          {
+            "workload": "default/diamond-certification",
+            "container": "diamond-certification",
+            "image": "korenetsacr.azurecr.io/korenet/diamond-certification:77.7.7",
+            "immutable": false
+          },
+          {
+            "workload": "default/digitalbridge",
+            "container": "digitalbridge",
+            "image": "korenetsacr.azurecr.io/korenet/digitalbridge:77.7.7",
+            "immutable": false
+          }
+        ]
+      },
+      "correlationId": "c0cfc63e-30c2-4907-9c24-8ba0789f0265",
+      "atUtc": "2026-09-22T19:15:57.2907480Z"
+    },
+    {
+      "priority": 1,
+      "domain": "Publication",
+      "key": "publication-verification",
+      "tool": "Publication Verification",
+      "status": "UNKNOWN",
+      "evidence": {
+        "error": "The property 'ingress' cannot be found on this object. Verify that the property exists."
+      },
+      "correlationId": "c0cfc63e-30c2-4907-9c24-8ba0789f0265",
+      "atUtc": "2026-09-22T19:16:01.5029965Z"
+    },
+    {
+      "priority": 1,
+      "domain": "KCM1",
+      "key": "kcm1-health",
+      "tool": "KCM1 Health",
+      "status": "PASS",
+      "evidence": {
+        "path": "/health",
+        "httpCode": 200,
+        "host": "kcm1.korenet.cloud",
+        "note": "KCM1 launch/financial platform",
+        "timeMs": 56.0,
+        "ingress": "default/korenet-kcm1"
+      },
+      "correlationId": "c0cfc63e-30c2-4907-9c24-8ba0789f0265",
+      "atUtc": "2026-09-22T19:16:01.6410239Z"
+    },
+    {
+      "priority": 2,
+      "domain": "Search",
+      "key": "search-catalog-export",
+      "tool": "Search Catalog Export",
+      "status": "PASS",
+      "evidence": {
+        "errorOutput": null,
+        "host": "search.korenet.cloud",
+        "expectedRecords": 11,
+        "timeMs": 145.0,
+        "httpCode": 200,
+        "domains": [
+          {
+            "domain": "kcm1.korenet.cloud",
+            "indexed": true,
+            "catalogEntryPresent": true,
+            "searchVisible": true,
+            "lastIndexedTimestamp": "2026-08-28T23:10:46.464915+02:00",
+            "sourceRecordId": "PIPELINE-PROJECT-DOMAIN-KCM1",
+            "correlationId": "f448f273-db46-45fb-9a3e-2b38bd959a72",
+            "searchResultValidatorStatus": "PASS",
+            "errorOutput": null,
+            "status": "PASS"
+          },
+          {
+            "domain": "kcm2.korenet.cloud",
+            "indexed": true,
+            "catalogEntryPresent": true,
+            "searchVisible": true,
+            "lastIndexedTimestamp": "2026-08-28T23:10:46.464915+02:00",
+            "sourceRecordId": "PIPELINE-PROJECT-DOMAIN-KCM2",
+            "correlationId": "f448f273-db46-45fb-9a3e-2b38bd959a72",
+            "searchResultValidatorStatus": "PASS",
+            "errorOutput": null,
+            "status": "PASS"
+          },
+          {
+            "domain": "treasury.korenet.cloud",
+            "indexed": true,
+            "catalogEntryPresent": true,
+            "searchVisible": true,
+            "lastIndexedTimestamp": "2026-08-28T23:10:46.464915+02:00",
+            "sourceRecordId": "PIPELINE-PROJECT-DOMAIN-TREASURY",
+            "correlationId": "f448f273-db46-45fb-9a3e-2b38bd959a72",
+            "searchResultValidatorStatus": "PASS",
+            "errorOutput": null,
+            "status": "PASS"
+          },
+          {
+            "domain": "swift.korenet.cloud",
+            "indexed": true,
+            "catalogEntryPresent": true,
+            "searchVisible": true,
+            "lastIndexedTimestamp": "2026-08-28T23:10:46.464915+02:00",
+            "sourceRecordId": "PIPELINE-PROJECT-DOMAIN-SWIFT",
+            "correlationId": "f448f273-db46-45fb-9a3e-2b38bd959a72",
+            "searchResultValidatorStatus": "PASS",
+            "errorOutput": null,
+            "status": "PASS"
+          },
+          {
+            "domain": "crm.korenet.cloud",
+            "indexed": true,
+            "catalogEntryPresent": true,
+            "searchVisible": true,
+            "lastIndexedTimestamp": "2026-08-28T23:10:46.464915+02:00",
+            "sourceRecordId": "PIPELINE-PROJECT-DOMAIN-CRM",
+            "correlationId": "f448f273-db46-45fb-9a3e-2b38bd959a72",
+            "searchResultValidatorStatus": "PASS",
+            "errorOutput": null,
+            "status": "PASS"
+          },
+          {
+            "domain": "ncd.korenet.cloud",
+            "indexed": true,
+            "catalogEntryPresent": true,
+            "searchVisible": true,
+            "lastIndexedTimestamp": "2026-08-28T23:10:46.464915+02:00",
+            "sourceRecordId": "PIPELINE-PROJECT-DOMAIN-NCD",
+            "correlationId": "f448f273-db46-45fb-9a3e-2b38bd959a72",
+            "searchResultValidatorStatus": "PASS",
+            "errorOutput": null,
+            "status": "PASS"
+          },
+          {
+            "domain": "pog.korenet.cloud",
+            "indexed": true,
+            "catalogEntryPresent": true,
+            "searchVisible": true,
+            "lastIndexedTimestamp": "2026-08-28T23:10:46.464915+02:00",
+            "sourceRecordId": "PIPELINE-PROJECT-DOMAIN-POG",
+            "correlationId": "f448f273-db46-45fb-9a3e-2b38bd959a72",
+            "searchResultValidatorStatus": "PASS",
+            "errorOutput": null,
+            "status": "PASS"
+          },
+          {
+            "domain": "trading.korenet.cloud",
+            "indexed": true,
+            "catalogEntryPresent": true,
+            "searchVisible": true,
+            "lastIndexedTimestamp": "2026-08-28T23:10:46.464915+02:00",
+            "sourceRecordId": "PIPELINE-PROJECT-DOMAIN-TRADING",
+            "correlationId": "f448f273-db46-45fb-9a3e-2b38bd959a72",
+            "searchResultValidatorStatus": "PASS",
+            "errorOutput": null,
+            "status": "PASS"
+          },
+          {
+            "domain": "trading1.korenet.cloud",
+            "indexed": true,
+            "catalogEntryPresent": true,
+            "searchVisible": true,
+            "lastIndexedTimestamp": "2026-08-28T23:10:46.464915+02:00",
+            "sourceRecordId": "PIPELINE-PROJECT-DOMAIN-TRADING1",
+            "correlationId": "f448f273-db46-45fb-9a3e-2b38bd959a72",
+            "searchResultValidatorStatus": "PASS",
+            "errorOutput": null,
+            "status": "PASS"
+          },
+          {
+            "domain": "korebank.cloud",
+            "indexed": true,
+            "catalogEntryPresent": true,
+            "searchVisible": true,
+            "lastIndexedTimestamp": "2026-08-28T23:10:46.464915+02:00",
+            "sourceRecordId": "PIPELINE-PROJECT-DOMAIN-KOREBANK",
+            "correlationId": "f448f273-db46-45fb-9a3e-2b38bd959a72",
+            "searchResultValidatorStatus": "PASS",
+            "errorOutput": null,
+            "status": "PASS"
+          },
+          {
+            "domain": "verify.korenet.cloud",
+            "indexed": true,
+            "catalogEntryPresent": true,
+            "searchVisible": true,
+            "lastIndexedTimestamp": "2026-08-28T23:10:46.464915+02:00",
+            "sourceRecordId": "KORENET-DOMAIN-VERIFY-PORTAL",
+            "correlationId": "f448f273-db46-45fb-9a3e-2b38bd959a72",
+            "searchResultValidatorStatus": "PASS",
+            "errorOutput": null,
+            "status": "PASS"
+          }
+        ],
+        "actualRecords": 11,
+        "note": "exports and validates the authoritative Search catalog",
+        "path": "/api/v1/search/catalog"
+      },
+      "correlationId": "c0cfc63e-30c2-4907-9c24-8ba0789f0265",
+      "atUtc": "2026-09-22T19:16:01.9349266Z"
+    },
+    {
+      "priority": 2,
+      "domain": "Search",
+      "key": "search-index-health",
+      "tool": "Search Index Health",
+      "status": "PASS",
+      "evidence": {
+        "errorOutput": null,
+        "host": "search.korenet.cloud",
+        "expectedRecords": 11,
+        "timeMs": 38.0,
+        "httpCode": 200,
+        "domains": [
+          {
+            "domain": "kcm1.korenet.cloud",
+            "indexed": true,
+            "catalogEntryPresent": true,
+            "searchVisible": true,
+            "lastIndexedTimestamp": "2026-08-28T23:10:46.464915+02:00",
+            "sourceRecordId": "PIPELINE-PROJECT-DOMAIN-KCM1",
+            "correlationId": "bfbd0356-4ae7-4b7f-8387-15e7accd09d3",
+            "searchResultValidatorStatus": "PASS",
+            "errorOutput": null,
+            "status": "PASS"
+          },
+          {
+            "domain": "kcm2.korenet.cloud",
+            "indexed": true,
+            "catalogEntryPresent": true,
+            "searchVisible": true,
+            "lastIndexedTimestamp": "2026-08-28T23:10:46.464915+02:00",
+            "sourceRecordId": "PIPELINE-PROJECT-DOMAIN-KCM2",
+            "correlationId": "bfbd0356-4ae7-4b7f-8387-15e7accd09d3",
+            "searchResultValidatorStatus": "PASS",
+            "errorOutput": null,
+            "status": "PASS"
+          },
+          {
+            "domain": "treasury.korenet.cloud",
+            "indexed": true,
+            "catalogEntryPresent": true,
+            "searchVisible": true,
+            "lastIndexedTimestamp": "2026-08-28T23:10:46.464915+02:00",
+            "sourceRecordId": "PIPELINE-PROJECT-DOMAIN-TREASURY",
+            "correlationId": "bfbd0356-4ae7-4b7f-8387-15e7accd09d3",
+            "searchResultValidatorStatus": "PASS",
+            "errorOutput": null,
+            "status": "PASS"
+          },
+          {
+            "domain": "swift.korenet.cloud",
+            "indexed": true,
+            "catalogEntryPresent": true,
+            "searchVisible": true,
+            "lastIndexedTimestamp": "2026-08-28T23:10:46.464915+02:00",
+            "sourceRecordId": "PIPELINE-PROJECT-DOMAIN-SWIFT",
+            "correlationId": "bfbd0356-4ae7-4b7f-8387-15e7accd09d3",
+            "searchResultValidatorStatus": "PASS",
+            "errorOutput": null,
+            "status": "PASS"
+          },
+          {
+            "domain": "crm.korenet.cloud",
+            "indexed": true,
+            "catalogEntryPresent": true,
+            "searchVisible": true,
+            "lastIndexedTimestamp": "2026-08-28T23:10:46.464915+02:00",
+            "sourceRecordId": "PIPELINE-PROJECT-DOMAIN-CRM",
+            "correlationId": "bfbd0356-4ae7-4b7f-8387-15e7accd09d3",
+            "searchResultValidatorStatus": "PASS",
+            "errorOutput": null,
+            "status": "PASS"
+          },
+          {
+            "domain": "ncd.korenet.cloud",
+            "indexed": true,
+            "catalogEntryPresent": true,
+            "searchVisible": true,
+            "lastIndexedTimestamp": "2026-08-28T23:10:46.464915+02:00",
+            "sourceRecordId": "PIPELINE-PROJECT-DOMAIN-NCD",
+            "correlationId": "bfbd0356-4ae7-4b7f-8387-15e7accd09d3",
+            "searchResultValidatorStatus": "PASS",
+            "errorOutput": null,
+            "status": "PASS"
+          },
+          {
+            "domain": "pog.korenet.cloud",
+            "indexed": true,
+            "catalogEntryPresent": true,
+            "searchVisible": true,
+            "lastIndexedTimestamp": "2026-08-28T23:10:46.464915+02:00",
+            "sourceRecordId": "PIPELINE-PROJECT-DOMAIN-POG",
+            "correlationId": "bfbd0356-4ae7-4b7f-8387-15e7accd09d3",
+            "searchResultValidatorStatus": "PASS",
+            "errorOutput": null,
+            "status": "PASS"
+          },
+          {
+            "domain": "trading.korenet.cloud",
+            "indexed": true,
+            "catalogEntryPresent": true,
+            "searchVisible": true,
+            "lastIndexedTimestamp": "2026-08-28T23:10:46.464915+02:00",
+            "sourceRecordId": "PIPELINE-PROJECT-DOMAIN-TRADING",
+            "correlationId": "bfbd0356-4ae7-4b7f-8387-15e7accd09d3",
+            "searchResultValidatorStatus": "PASS",
+            "errorOutput": null,
+            "status": "PASS"
+          },
+          {
+            "domain": "trading1.korenet.cloud",
+            "indexed": true,
+            "catalogEntryPresent": true,
+            "searchVisible": true,
+            "lastIndexedTimestamp": "2026-08-28T23:10:46.464915+02:00",
+            "sourceRecordId": "PIPELINE-PROJECT-DOMAIN-TRADING1",
+            "correlationId": "bfbd0356-4ae7-4b7f-8387-15e7accd09d3",
+            "searchResultValidatorStatus": "PASS",
+            "errorOutput": null,
+            "status": "PASS"
+          },
+          {
+            "domain": "korebank.cloud",
+            "indexed": true,
+            "catalogEntryPresent": true,
+            "searchVisible": true,
+            "lastIndexedTimestamp": "2026-08-28T23:10:46.464915+02:00",
+            "sourceRecordId": "PIPELINE-PROJECT-DOMAIN-KOREBANK",
+            "correlationId": "bfbd0356-4ae7-4b7f-8387-15e7accd09d3",
+            "searchResultValidatorStatus": "PASS",
+            "errorOutput": null,
+            "status": "PASS"
+          },
+          {
+            "domain": "verify.korenet.cloud",
+            "indexed": true,
+            "catalogEntryPresent": true,
+            "searchVisible": true,
+            "lastIndexedTimestamp": "2026-08-28T23:10:46.464915+02:00",
+            "sourceRecordId": "KORENET-DOMAIN-VERIFY-PORTAL",
+            "correlationId": "bfbd0356-4ae7-4b7f-8387-15e7accd09d3",
+            "searchResultValidatorStatus": "PASS",
+            "errorOutput": null,
+            "status": "PASS"
+          }
+        ],
+        "actualRecords": 11,
+        "note": "validates per-domain index and visibility state",
+        "path": "/api/v1/search/catalog/health"
+      },
+      "correlationId": "c0cfc63e-30c2-4907-9c24-8ba0789f0265",
+      "atUtc": "2026-09-22T19:16:02.0087960Z"
+    },
+    {
+      "priority": 2,
+      "domain": "Search",
+      "key": "search-result-validator",
+      "tool": "Search Result Validator",
+      "status": "FAIL",
+      "evidence": {
+        "method": "GET",
+        "note": "read-only catalog result validation",
+        "readOnly": true,
+        "host": "search.korenet.cloud",
+        "checks": [
+          {
+            "query": "GlobalPipelines KCM1 KCM2 CRM KoreBank NCD Treasury Trading Fabric Compliance SWIFT",
+            "httpCode": 200,
+            "timeMs": 36.0,
+            "resultCount": 0,
+            "sourceRecordId": null,
+            "validatorStatus": "FAIL",
+            "status": "FAIL",
+            "errorOutput": null
+          }
+        ],
+        "query": "GlobalPipelines KCM1 KCM2 CRM KoreBank NCD Treasury Trading Fabric Compliance SWIFT",
+        "queriesSubmitted": 1
+      },
+      "correlationId": "c0cfc63e-30c2-4907-9c24-8ba0789f0265",
+      "atUtc": "2026-09-22T19:16:02.0876232Z"
+    },
+    {
+      "priority": 4,
+      "domain": "Fabric",
+      "key": "pipeline-health",
+      "tool": "Pipeline Health",
+      "status": "PASS",
+      "evidence": {
+        "path": "/health",
+        "httpCode": 200,
+        "host": "mcp-fabric-proxy.korenet.cloud",
+        "note": "data pipeline health",
+        "timeMs": 39.0,
+        "ingress": "korenet-copilot/mcp-fabric-proxy"
+      },
+      "correlationId": "c0cfc63e-30c2-4907-9c24-8ba0789f0265",
+      "atUtc": "2026-09-22T19:16:02.1591427Z"
+    },
+    {
+      "priority": 4,
+      "domain": "Fabric",
+      "key": "fabric-integration",
+      "tool": "Frontend/Backend Fabric Integration",
+      "status": "PASS",
+      "evidence": {
+        "path": "/health",
+        "httpCode": 200,
+        "host": "mcp-fabric-proxy.korenet.cloud",
+        "note": "FE/BE fabric integration bridge",
+        "timeMs": 35.0,
+        "ingress": "korenet-copilot/mcp-fabric-proxy"
+      },
+      "correlationId": "c0cfc63e-30c2-4907-9c24-8ba0789f0265",
+      "atUtc": "2026-09-22T19:16:02.2165202Z"
+    },
+    {
+      "priority": 8,
+      "domain": "Agents",
+      "key": "agent-status-monitor",
+      "tool": "Agent Status Monitor",
+      "status": "FAIL",
+      "evidence": {
+        "mcpPods": 175,
+        "fullyReady": 173,
+        "running": 174
+      },
+      "correlationId": "c0cfc63e-30c2-4907-9c24-8ba0789f0265",
+      "atUtc": "2026-09-22T19:16:37.6509051Z"
+    },
+    {
+      "priority": 8,
+      "domain": "Agents",
+      "key": "agent-evidence-collector",
+      "tool": "Agent Evidence Collector",
+      "status": "FAIL",
+      "evidence": {
+        "totalAgents": 175,
+        "notReadyList": [
+          "default/mcp-obs-coverage-intelligence-54fcf69967-jcjh8(Pending)",
+          "default/mcp-self-healing-b5b5f6546-v2w8w(Running)"
+        ],
+        "notReady": 2
+      },
+      "correlationId": "c0cfc63e-30c2-4907-9c24-8ba0789f0265",
+      "atUtc": "2026-09-22T19:17:08.8767664Z"
+    },
+    {
+      "priority": 8,
+      "domain": "Agents",
+      "key": "agent-verification-reporter",
+      "tool": "Agent Verification Reporter",
+      "status": "FAIL",
+      "evidence": {
+        "failing": 2,
+        "agentToolsSummarised": 2,
+        "basis": "derived from agent-status-monitor + agent-evidence-collector evidence"
+      },
+      "correlationId": "c0cfc63e-30c2-4907-9c24-8ba0789f0265",
+      "atUtc": "2026-09-22T19:17:08.9014330Z"
+    }
+  ],
+  "missingTools": [],
+  "operatingRules": [
+    "discovery-before-request",
+    "use-existing-capability-first",
+    "evidence-before-representation",
+    "continue-from-existing-chain",
+    "preserve-continuity",
+    "avoid-duplication",
+    "no-new-runbooks",
+    "no-duplicate-orchestrators"
+  ]
+}

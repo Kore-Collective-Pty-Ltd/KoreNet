@@ -1,0 +1,26 @@
+[
+  {
+    "account_id": "UNKNOWN_MIRROR_PROBE_001",
+    "freeze_reason": "UNAUTHORIZED_MIRRORING_ATTEMPT",
+    "amount_touched": "3000000000.00",
+    "freeze_timestamp": "2025-09-18T10:05:50.823487+00:00",
+    "lick_signature": "LICK_028CDCFC514675CDE9FBC242EE00A4E9",
+    "freeze_status": "IMMEDIATELY_FROZEN"
+  },
+  {
+    "account_id": "TRADING_PROBE_ALPHA_002",
+    "freeze_reason": "ATTEMPTED_SETTLEMENT_TRADING",
+    "amount_touched": "16000000000.00",
+    "freeze_timestamp": "2025-09-18T10:05:50.823509+00:00",
+    "lick_signature": "LICK_A6D872E00759FCA33374804CDFA725F1",
+    "freeze_status": "IMMEDIATELY_FROZEN"
+  },
+  {
+    "account_id": "HSBC_INTERNAL_HOLD_003",
+    "freeze_reason": "UNAUTHORIZED_SETTLEMENT_HOLD",
+    "amount_touched": "19999928997.00",
+    "freeze_timestamp": "2025-09-18T10:05:50.823519+00:00",
+    "lick_signature": "LICK_2E60F200A9EF4C65340A53B858421DDE",
+    "freeze_status": "IMMEDIATELY_FROZEN"
+  }
+]

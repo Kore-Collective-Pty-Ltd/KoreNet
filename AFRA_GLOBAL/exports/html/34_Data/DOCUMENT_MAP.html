@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'"><title>Data — DOCUMENT MAP</title><style>body{margin:0;background:#f4f1e9;color:#16201c;font:17px/1.65 Arial,sans-serif}
+header,main,footer{max-width:1000px;margin:auto;padding:24px}header{border-bottom:3px solid #cda349}
+h1,h2,h3,h4,h5,h6{font-family:Georgia,serif;color:#0c2c25;line-height:1.25;overflow-wrap:anywhere}
+h1{font-size:32px}h2{font-size:25px}h3{font-size:21px}a{color:#163f34;overflow-wrap:anywhere}
+a:focus-visible,[tabindex]:focus-visible{outline:3px solid #b85c38;outline-offset:3px}
+.table-scroll{overflow-x:auto}table{border-collapse:collapse;width:100%;font-size:15px;margin:16px 0}
+th{background:#163f34;color:#fffdf8;text-align:left}td,th{padding:9px;border:1px solid #cfc9bc;vertical-align:top;overflow-wrap:anywhere}
+blockquote{border-left:3px solid #163f34;margin-left:0;padding-left:18px}pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#e9e4d8;padding:16px}
+code{font-family:Arial,sans-serif}p,li,footer{overflow-wrap:anywhere}.identity{font-family:Georgia,serif;font-size:24px}
+@media(max-width:600px){header,main,footer{padding:16px}h1{font-size:28px}}
+@media print{body{background:white}.table-scroll{overflow:visible}thead{display:table-header-group}tr{break-inside:avoid}}
+</style></head><body><header><div class="identity">AFRA Global</div><div>KoreNation</div><p>INTERNAL DOCUMENT EXPORT | No approval, legal readiness or independent verification implied.</p><p>Source status: Source status not recorded</p><a href="../../../34_Data/DOCUMENT_MAP.md">Source manuscript: 34_Data/DOCUMENT_MAP.md</a></header><main><h1 id="data--document-map">Data — DOCUMENT MAP</h1>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Document table"><table><thead><tr><th scope="col">Field</th>
+<th scope="col">Value</th>
+</tr>
+</thead>
+<tbody><tr><td><strong>Title</strong></td>
+<td>Data — DOCUMENT MAP</td>
+</tr>
+<tr><td><strong>Document ID</strong></td>
+<td>AFRA-34-DOCUMENT_MAP</td>
+</tr>
+<tr><td><strong>Version</strong></td>
+<td>1.0.0</td>
+</tr>
+<tr><td><strong>Purpose</strong></td>
+<td>Show how documents here relate to each other and to the programme.</td>
+</tr>
+<tr><td><strong>Scope</strong></td>
+<td>Directory <code>34_Data</code></td>
+</tr>
+<tr><td><strong>Inherits</strong></td>
+<td><a href="../00_Programme_Governance/CHARTER_OF_ASSUMPTIONS.html">Charter of Assumptions</a> — Articles 3, 4.3, 4.4, 4.5, 5.1, 9.1</td>
+</tr>
+<tr><td><strong>Owner</strong></td>
+<td>Data Director</td>
+</tr>
+<tr><td><strong>Assurance</strong></td>
+<td>Chief Compliance Officer</td>
+</tr>
+<tr><td><strong>Generated</strong></td>
+<td>2026-09-08</td>
+</tr>
+</tbody>
+</table>
+</div><hr><h2 id="inheritance">Inheritance</h2>
+<p>Every document here inherits the<br>
+<a href="../00_Programme_Governance/CHARTER_OF_ASSUMPTIONS.html">Charter of Assumptions</a> — Articles 3, 4.3, 4.4, 4.5, 5.1, 9.1.</p>
+<pre><code>flowchart TD
+    C[Charter of Assumptions] --&gt; D34[Data]
+    D34 --&gt; X0[DATA_GOVERNANCE.md]
+    D34 --&gt; X1[DATA_CATALOGUE.md]
+    D34 --&gt; X2[SOURCE_LICENSING.md]
+    D34 --&gt; X3[DATA_QUALITY_STANDARD.md]
+    D34 --&gt; X4[DATA_LINEAGE.md]
+    D34 --&gt; X5[DATA_RESIDENCY_POLICY.md]
+    D34 --&gt; X6[REFERENCE_DATA_STANDARD.md]
+</code></pre><h2 id="upstream-flow">Upstream flow</h2>
+<pre><code>flowchart LR
+    D34[Data] --&gt; |consumes| U00[Programme Governance]
+</code></pre><h2 id="downstream-flow">Downstream flow</h2>
+<pre><code>flowchart LR
+    W08[Financial Models] --&gt; |consumes| D34[Data]
+    W16[Digital Transformation] --&gt; |consumes| D34[Data]
+    W18[Atlas] --&gt; |consumes| D34[Data]
+    W19[Geographic Information Systems] --&gt; |consumes| D34[Data]
+    W28[AI Operating System] --&gt; |consumes| D34[Data]
+    W33[Research] --&gt; |consumes| D34[Data]
+    W35[Dashboards] --&gt; |consumes| D34[Data]
+</code></pre><h2 id="document-relationships">Document relationships</h2>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Document table"><table><thead><tr><th scope="col">Document</th>
+<th scope="col">Depends on</th>
+<th scope="col">Feeds</th>
+</tr>
+</thead>
+<tbody><tr><td><code>DATA_GOVERNANCE.md</code></td>
+<td>Charter, upstream directories</td>
+<td>Downstream directories</td>
+</tr>
+<tr><td><code>DATA_CATALOGUE.md</code></td>
+<td>Charter, upstream directories</td>
+<td>Downstream directories</td>
+</tr>
+<tr><td><code>SOURCE_LICENSING.md</code></td>
+<td>Charter, upstream directories</td>
+<td>Downstream directories</td>
+</tr>
+<tr><td><code>DATA_QUALITY_STANDARD.md</code></td>
+<td>Charter, upstream directories</td>
+<td>Downstream directories</td>
+</tr>
+<tr><td><code>DATA_LINEAGE.md</code></td>
+<td>Charter, upstream directories</td>
+<td>Downstream directories</td>
+</tr>
+<tr><td><code>DATA_RESIDENCY_POLICY.md</code></td>
+<td>Charter, upstream directories</td>
+<td>Downstream directories</td>
+</tr>
+<tr><td><code>REFERENCE_DATA_STANDARD.md</code></td>
+<td>Charter, upstream directories</td>
+<td>Downstream directories</td>
+</tr>
+</tbody>
+</table>
+</div><h2 id="reading-order">Reading order</h2>
+<ol start="1"><li><p><code>README.md</code> — what this directory is</p>
+</li>
+<li><p><code>SCOPE.md</code> — what it does and does not cover</p>
+</li>
+<li><p><code>QUALITY_STANDARD.md</code> — the bar work must meet</p>
+</li>
+<li><p><code>DEPENDENCIES.md</code> — what must exist first</p>
+</li>
+<li><p>Programme deliverables, in the order listed in <code>INDEX.md</code></p>
+</li>
+</ol>
+</main><footer>Source SHA-256: 423559e81723eece25a7d7e3727ebed7fed1df6ff0e2da84004b5dd2c6077d1a<br>Export format version: 1.0.0. Images are linked, not fetched; diagram code is preserved, not executed. Source records retain their own evidence classifications.</footer></body></html>

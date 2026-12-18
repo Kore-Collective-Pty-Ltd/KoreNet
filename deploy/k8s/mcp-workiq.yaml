@@ -1,0 +1,342 @@
+# =============================================================================
+# KoreNet Work IQ MCP servers — Kubernetes manifests
+#
+# Four read-only Microsoft Graph MCP servers (Teams / Copilot / SharePoint /
+# OneDrive). Machine-to-machine boundary. Non-root, read-only root filesystem,
+# drop ALL caps, resource-limited, /healthz + /readyz. Reached mesh-internally
+# via ClusterIP and per-server mcp-workiq-<x>.korenet.cloud ingress.
+#
+# Prerequisites (operator, one-time, out-of-band):
+#   1. Images built + pushed: korenetsacr.azurecr.io/mcp/workiq-<x>:<tag>
+#      (see .github/workflows/build-workiq.yml).
+#   2. The shared korenet-copilot MCP identity (mcp-korenet-sa -> UAMI) must hold
+#      READ-ONLY Microsoft Graph application permissions with admin consent:
+#        Team.ReadBasic.All, Channel.ReadBasic.All, ChannelMessage.Read.All,
+#        TeamMember.Read.All, Sites.Read.All, Files.Read.All, User.Read.All.
+#      Without consent the servers deploy healthy but Graph calls return 403.
+#
+# Governance: READ-ONLY. These servers only issue Graph GET + the read-side
+# POST /search/query. No message send / file mutation / membership change —
+# those ride the fleet's gated Graph paths. No financial execution.
+# =============================================================================
+
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  annotations:
+    korenet.io/approved-replicas: "2"
+    korenet.io/scale-down-requires: "authenticated-human-instruction"
+  name: mcp-workiq-teams
+  namespace: korenet-copilot
+  labels: { app.kubernetes.io/name: mcp-workiq-teams, app.kubernetes.io/part-of: korenet-mcp }
+spec:
+  replicas: 2
+  selector: { matchLabels: { app: mcp-workiq-teams } }
+  template:
+    metadata:
+      labels: { app: mcp-workiq-teams, app.kubernetes.io/name: mcp-workiq-teams, azure.workload.identity/use: "true" }
+    spec:
+      serviceAccountName: mcp-korenet-sa
+      securityContext: { runAsNonRoot: true, runAsUser: 1000, fsGroup: 1000, seccompProfile: { type: RuntimeDefault } }
+      containers:
+        - name: mcp-workiq-teams
+          image: "korenetsacr.azurecr.io/mcp/workiq-teams:77.7.7@sha256:eff656daed68b692cb89d1c5969df2e9a60d09e56deb5af1725649ce0674fdc8"
+          imagePullPolicy: Always
+          ports: [{ name: health, containerPort: 8080, protocol: TCP }]
+          envFrom: [{ configMapRef: { name: mcp-common-config } }]
+          env: [{ name: MCP_HTTP_ENABLED, value: "true" }]
+          securityContext: { allowPrivilegeEscalation: false, readOnlyRootFilesystem: true, capabilities: { drop: [ALL] } }
+          resources: { requests: { cpu: "50m", memory: "128Mi" }, limits: { cpu: "500m", memory: "512Mi" } }
+          livenessProbe: { httpGet: { path: /healthz, port: health }, initialDelaySeconds: 15, periodSeconds: 20, failureThreshold: 3 }
+          readinessProbe: { httpGet: { path: /readyz, port: health }, initialDelaySeconds: 10, periodSeconds: 10, failureThreshold: 3 }
+          volumeMounts: [{ name: tmp, mountPath: /tmp }]
+      volumes: [{ name: tmp, emptyDir: {} }]
+---
+apiVersion: v1
+kind: Service
+metadata: { name: mcp-workiq-teams, namespace: korenet-copilot, labels: { app.kubernetes.io/name: mcp-workiq-teams, app.kubernetes.io/part-of: korenet-mcp } }
+spec: { selector: { app: mcp-workiq-teams }, type: ClusterIP, ports: [{ name: health, port: 8080, targetPort: health, protocol: TCP }] }
+---
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: mcp-workiq-teams
+  namespace: korenet-copilot
+  labels: { app.kubernetes.io/name: mcp-workiq-teams, app.kubernetes.io/part-of: korenet-mcp }
+  annotations:
+    nginx.ingress.kubernetes.io/affinity: cookie
+    nginx.ingress.kubernetes.io/affinity-mode: persistent
+    nginx.ingress.kubernetes.io/session-cookie-name: KORENET_AFFINITY
+    nginx.ingress.kubernetes.io/session-cookie-path: /
+    nginx.ingress.kubernetes.io/session-cookie-samesite: Lax
+    nginx.ingress.kubernetes.io/session-cookie-expires: "28800"
+    nginx.ingress.kubernetes.io/session-cookie-max-age: "28800"
+    nginx.ingress.kubernetes.io/ssl-redirect: "true"
+    nginx.ingress.kubernetes.io/force-ssl-redirect: "true"
+    nginx.ingress.kubernetes.io/backend-protocol: HTTP
+    nginx.ingress.kubernetes.io/auth-tls-secret: "korenet-copilot/korenet-client-mtls"
+    nginx.ingress.kubernetes.io/auth-tls-verify-client: "on"
+    nginx.ingress.kubernetes.io/auth-tls-verify-depth: "2"
+    nginx.ingress.kubernetes.io/auth-tls-pass-certificate-to-upstream: "true"
+    korenet.cloud/integration-boundary: "machine-to-machine"
+spec:
+  ingressClassName: nginx
+  tls: [{ hosts: [mcp-workiq-teams.korenet.cloud], secretName: wildcardcloudcert-fullchain }]
+  rules:
+    - host: mcp-workiq-teams.korenet.cloud
+      http: { paths: [{ path: /, pathType: Prefix, backend: { service: { name: mcp-workiq-teams, port: { number: 8080 } } } }] }
+
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  annotations:
+    korenet.io/approved-replicas: "2"
+    korenet.io/scale-down-requires: "authenticated-human-instruction"
+  name: mcp-workiq-copilot
+  namespace: korenet-copilot
+  labels: { app.kubernetes.io/name: mcp-workiq-copilot, app.kubernetes.io/part-of: korenet-mcp }
+spec:
+  replicas: 2
+  selector: { matchLabels: { app: mcp-workiq-copilot } }
+  template:
+    metadata:
+      labels: { app: mcp-workiq-copilot, app.kubernetes.io/name: mcp-workiq-copilot, azure.workload.identity/use: "true" }
+    spec:
+      serviceAccountName: mcp-korenet-sa
+      securityContext: { runAsNonRoot: true, runAsUser: 1000, fsGroup: 1000, seccompProfile: { type: RuntimeDefault } }
+      containers:
+        - name: mcp-workiq-copilot
+          image: "korenetsacr.azurecr.io/mcp/workiq-copilot:77.7.7@sha256:295f210e8bdfda60e56948be9f38a5395d8cc9cde96ea6069e24e2902f398cdf"
+          imagePullPolicy: Always
+          ports: [{ name: health, containerPort: 8080, protocol: TCP }]
+          envFrom: [{ configMapRef: { name: mcp-common-config } }]
+          env: [{ name: MCP_HTTP_ENABLED, value: "true" }]
+          securityContext: { allowPrivilegeEscalation: false, readOnlyRootFilesystem: true, capabilities: { drop: [ALL] } }
+          resources: { requests: { cpu: "50m", memory: "128Mi" }, limits: { cpu: "500m", memory: "512Mi" } }
+          livenessProbe: { httpGet: { path: /healthz, port: health }, initialDelaySeconds: 15, periodSeconds: 20, failureThreshold: 3 }
+          readinessProbe: { httpGet: { path: /readyz, port: health }, initialDelaySeconds: 10, periodSeconds: 10, failureThreshold: 3 }
+          volumeMounts: [{ name: tmp, mountPath: /tmp }]
+      volumes: [{ name: tmp, emptyDir: {} }]
+---
+apiVersion: v1
+kind: Service
+metadata: { name: mcp-workiq-copilot, namespace: korenet-copilot, labels: { app.kubernetes.io/name: mcp-workiq-copilot, app.kubernetes.io/part-of: korenet-mcp } }
+spec: { selector: { app: mcp-workiq-copilot }, type: ClusterIP, ports: [{ name: health, port: 8080, targetPort: health, protocol: TCP }] }
+---
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: mcp-workiq-copilot
+  namespace: korenet-copilot
+  labels: { app.kubernetes.io/name: mcp-workiq-copilot, app.kubernetes.io/part-of: korenet-mcp }
+  annotations:
+    nginx.ingress.kubernetes.io/affinity: cookie
+    nginx.ingress.kubernetes.io/affinity-mode: persistent
+    nginx.ingress.kubernetes.io/session-cookie-name: KORENET_AFFINITY
+    nginx.ingress.kubernetes.io/session-cookie-path: /
+    nginx.ingress.kubernetes.io/session-cookie-samesite: Lax
+    nginx.ingress.kubernetes.io/session-cookie-expires: "28800"
+    nginx.ingress.kubernetes.io/session-cookie-max-age: "28800"
+    nginx.ingress.kubernetes.io/ssl-redirect: "true"
+    nginx.ingress.kubernetes.io/force-ssl-redirect: "true"
+    nginx.ingress.kubernetes.io/backend-protocol: HTTP
+    nginx.ingress.kubernetes.io/auth-tls-secret: "korenet-copilot/korenet-client-mtls"
+    nginx.ingress.kubernetes.io/auth-tls-verify-client: "on"
+    nginx.ingress.kubernetes.io/auth-tls-verify-depth: "2"
+    nginx.ingress.kubernetes.io/auth-tls-pass-certificate-to-upstream: "true"
+    korenet.cloud/integration-boundary: "machine-to-machine"
+spec:
+  ingressClassName: nginx
+  tls: [{ hosts: [mcp-workiq-copilot.korenet.cloud], secretName: wildcardcloudcert-fullchain }]
+  rules:
+    - host: mcp-workiq-copilot.korenet.cloud
+      http: { paths: [{ path: /, pathType: Prefix, backend: { service: { name: mcp-workiq-copilot, port: { number: 8080 } } } }] }
+
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  annotations:
+    korenet.io/approved-replicas: "2"
+    korenet.io/scale-down-requires: "authenticated-human-instruction"
+  name: mcp-workiq-sharepoint
+  namespace: korenet-copilot
+  labels: { app.kubernetes.io/name: mcp-workiq-sharepoint, app.kubernetes.io/part-of: korenet-mcp }
+spec:
+  replicas: 2
+  selector: { matchLabels: { app: mcp-workiq-sharepoint } }
+  template:
+    metadata:
+      labels: { app: mcp-workiq-sharepoint, app.kubernetes.io/name: mcp-workiq-sharepoint, azure.workload.identity/use: "true" }
+    spec:
+      serviceAccountName: mcp-korenet-sa
+      securityContext: { runAsNonRoot: true, runAsUser: 1000, fsGroup: 1000, seccompProfile: { type: RuntimeDefault } }
+      containers:
+        - name: mcp-workiq-sharepoint
+          image: "korenetsacr.azurecr.io/mcp/workiq-sharepoint@sha256:604d1d44dde7865502fbab84b5e3797a3294770dce6032b7c4252bfb6587c557"
+          imagePullPolicy: Always
+          ports: [{ name: health, containerPort: 8080, protocol: TCP }]
+          envFrom: [{ configMapRef: { name: mcp-common-config } }]
+          env: [{ name: MCP_HTTP_ENABLED, value: "true" }]
+          securityContext: { allowPrivilegeEscalation: false, readOnlyRootFilesystem: true, capabilities: { drop: [ALL] } }
+          resources: { requests: { cpu: "50m", memory: "128Mi" }, limits: { cpu: "500m", memory: "512Mi" } }
+          livenessProbe: { httpGet: { path: /healthz, port: health }, initialDelaySeconds: 15, periodSeconds: 20, failureThreshold: 3 }
+          readinessProbe: { httpGet: { path: /readyz, port: health }, initialDelaySeconds: 10, periodSeconds: 10, failureThreshold: 3 }
+          volumeMounts: [{ name: tmp, mountPath: /tmp }]
+      volumes: [{ name: tmp, emptyDir: {} }]
+---
+apiVersion: v1
+kind: Service
+metadata: { name: mcp-workiq-sharepoint, namespace: korenet-copilot, labels: { app.kubernetes.io/name: mcp-workiq-sharepoint, app.kubernetes.io/part-of: korenet-mcp } }
+spec: { selector: { app: mcp-workiq-sharepoint }, type: ClusterIP, ports: [{ name: health, port: 8080, targetPort: health, protocol: TCP }] }
+---
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: mcp-workiq-sharepoint
+  namespace: korenet-copilot
+  labels: { app.kubernetes.io/name: mcp-workiq-sharepoint, app.kubernetes.io/part-of: korenet-mcp }
+  annotations:
+    nginx.ingress.kubernetes.io/affinity: cookie
+    nginx.ingress.kubernetes.io/affinity-mode: persistent
+    nginx.ingress.kubernetes.io/session-cookie-name: KORENET_AFFINITY
+    nginx.ingress.kubernetes.io/session-cookie-path: /
+    nginx.ingress.kubernetes.io/session-cookie-samesite: Lax
+    nginx.ingress.kubernetes.io/session-cookie-expires: "28800"
+    nginx.ingress.kubernetes.io/session-cookie-max-age: "28800"
+    nginx.ingress.kubernetes.io/ssl-redirect: "true"
+    nginx.ingress.kubernetes.io/force-ssl-redirect: "true"
+    nginx.ingress.kubernetes.io/backend-protocol: HTTP
+    nginx.ingress.kubernetes.io/auth-tls-secret: "korenet-copilot/korenet-client-mtls"
+    nginx.ingress.kubernetes.io/auth-tls-verify-client: "on"
+    nginx.ingress.kubernetes.io/auth-tls-verify-depth: "2"
+    nginx.ingress.kubernetes.io/auth-tls-pass-certificate-to-upstream: "true"
+    korenet.cloud/integration-boundary: "machine-to-machine"
+spec:
+  ingressClassName: nginx
+  tls: [{ hosts: [mcp-workiq-sharepoint.korenet.cloud], secretName: wildcardcloudcert-fullchain }]
+  rules:
+    - host: mcp-workiq-sharepoint.korenet.cloud
+      http: { paths: [{ path: /, pathType: Prefix, backend: { service: { name: mcp-workiq-sharepoint, port: { number: 8080 } } } }] }
+
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  annotations:
+    korenet.io/approved-replicas: "2"
+    korenet.io/scale-down-requires: "authenticated-human-instruction"
+  name: mcp-workiq-onedrive
+  namespace: korenet-copilot
+  labels: { app.kubernetes.io/name: mcp-workiq-onedrive, app.kubernetes.io/part-of: korenet-mcp }
+spec:
+  replicas: 2
+  selector: { matchLabels: { app: mcp-workiq-onedrive } }
+  template:
+    metadata:
+      labels: { app: mcp-workiq-onedrive, app.kubernetes.io/name: mcp-workiq-onedrive, azure.workload.identity/use: "true" }
+    spec:
+      serviceAccountName: mcp-korenet-sa
+      securityContext: { runAsNonRoot: true, runAsUser: 1000, fsGroup: 1000, seccompProfile: { type: RuntimeDefault } }
+      containers:
+        - name: mcp-workiq-onedrive
+          image: "korenetsacr.azurecr.io/mcp/workiq-onedrive:77.7.7@sha256:56bf2687b52ee516bf9650b4b4cfcfa1f985771902aad617f808f6dba0594f31"
+          imagePullPolicy: Always
+          ports: [{ name: health, containerPort: 8080, protocol: TCP }]
+          envFrom: [{ configMapRef: { name: mcp-common-config } }]
+          env: [{ name: MCP_HTTP_ENABLED, value: "true" }]
+          securityContext: { allowPrivilegeEscalation: false, readOnlyRootFilesystem: true, capabilities: { drop: [ALL] } }
+          resources: { requests: { cpu: "50m", memory: "128Mi" }, limits: { cpu: "500m", memory: "512Mi" } }
+          livenessProbe: { httpGet: { path: /healthz, port: health }, initialDelaySeconds: 15, periodSeconds: 20, failureThreshold: 3 }
+          readinessProbe: { httpGet: { path: /readyz, port: health }, initialDelaySeconds: 10, periodSeconds: 10, failureThreshold: 3 }
+          volumeMounts: [{ name: tmp, mountPath: /tmp }]
+      volumes: [{ name: tmp, emptyDir: {} }]
+---
+apiVersion: v1
+kind: Service
+metadata: { name: mcp-workiq-onedrive, namespace: korenet-copilot, labels: { app.kubernetes.io/name: mcp-workiq-onedrive, app.kubernetes.io/part-of: korenet-mcp } }
+spec: { selector: { app: mcp-workiq-onedrive }, type: ClusterIP, ports: [{ name: health, port: 8080, targetPort: health, protocol: TCP }] }
+---
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: mcp-workiq-onedrive
+  namespace: korenet-copilot
+  labels: { app.kubernetes.io/name: mcp-workiq-onedrive, app.kubernetes.io/part-of: korenet-mcp }
+  annotations:
+    nginx.ingress.kubernetes.io/affinity: cookie
+    nginx.ingress.kubernetes.io/affinity-mode: persistent
+    nginx.ingress.kubernetes.io/session-cookie-name: KORENET_AFFINITY
+    nginx.ingress.kubernetes.io/session-cookie-path: /
+    nginx.ingress.kubernetes.io/session-cookie-samesite: Lax
+    nginx.ingress.kubernetes.io/session-cookie-expires: "28800"
+    nginx.ingress.kubernetes.io/session-cookie-max-age: "28800"
+    nginx.ingress.kubernetes.io/ssl-redirect: "true"
+    nginx.ingress.kubernetes.io/force-ssl-redirect: "true"
+    nginx.ingress.kubernetes.io/backend-protocol: HTTP
+    nginx.ingress.kubernetes.io/auth-tls-secret: "korenet-copilot/korenet-client-mtls"
+    nginx.ingress.kubernetes.io/auth-tls-verify-client: "on"
+    nginx.ingress.kubernetes.io/auth-tls-verify-depth: "2"
+    nginx.ingress.kubernetes.io/auth-tls-pass-certificate-to-upstream: "true"
+    korenet.cloud/integration-boundary: "machine-to-machine"
+spec:
+  ingressClassName: nginx
+  tls: [{ hosts: [mcp-workiq-onedrive.korenet.cloud], secretName: wildcardcloudcert-fullchain }]
+  rules:
+    - host: mcp-workiq-onedrive.korenet.cloud
+      http: { paths: [{ path: /, pathType: Prefix, backend: { service: { name: mcp-workiq-onedrive, port: { number: 8080 } } } }] }
+
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: mcp-workiq-teams-pdb
+  namespace: korenet-copilot
+  annotations:
+    korenet.io/scale-down-requires: "authenticated-human-instruction"
+spec:
+  minAvailable: 1
+  selector:
+    matchLabels:
+      app: mcp-workiq-teams
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: mcp-workiq-copilot-pdb
+  namespace: korenet-copilot
+  annotations:
+    korenet.io/scale-down-requires: "authenticated-human-instruction"
+spec:
+  minAvailable: 1
+  selector:
+    matchLabels:
+      app: mcp-workiq-copilot
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: mcp-workiq-sharepoint-pdb
+  namespace: korenet-copilot
+  annotations:
+    korenet.io/scale-down-requires: "authenticated-human-instruction"
+spec:
+  minAvailable: 1
+  selector:
+    matchLabels:
+      app: mcp-workiq-sharepoint
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: mcp-workiq-onedrive-pdb
+  namespace: korenet-copilot
+  annotations:
+    korenet.io/scale-down-requires: "authenticated-human-instruction"
+spec:
+  minAvailable: 1
+  selector:
+    matchLabels:
+      app: mcp-workiq-onedrive

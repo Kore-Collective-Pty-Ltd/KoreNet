@@ -1,0 +1,204 @@
+# KorePayX API - Part 8: NFT Commerce
+
+paths:
+  # NFT Commerce
+  /nft/marketplaces:
+    get:
+      tags: [NFT Commerce]
+      summary: Get NFT marketplaces
+      description: Retrieve integrated NFT marketplaces
+      operationId: getNFTMarketplaces
+      parameters:
+        - name: blockchain
+          in: query
+          schema:
+            type: string
+        - name: category
+          in: query
+          schema:
+            type: string
+            enum: [art, gaming, music, sports, utility, metaverse]
+      responses:
+        '200':
+          description: NFT marketplaces retrieved
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/NFTMarketplacesResponse'
+
+  /nft/payments:
+    post:
+      tags: [NFT Commerce]
+      summary: Process NFT payment
+      description: Process payment for NFT purchase
+      operationId: processNFTPayment
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/NFTPaymentRequest'
+      responses:
+        '201':
+          description: NFT payment processed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/NFTPaymentResponse'
+
+  /nft/royalties:
+    get:
+      tags: [NFT Commerce]
+      summary: Get royalty payments
+      description: Retrieve NFT royalty payment information
+      operationId: getNFTRoyalties
+      parameters:
+        - name: creator_address
+          in: query
+          schema:
+            type: string
+        - name: collection_id
+          in: query
+          schema:
+            type: string
+        - name: time_period
+          in: query
+          schema:
+            type: string
+      responses:
+        '200':
+          description: NFT royalties retrieved
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/NFTRoyaltiesResponse'
+
+  /nft/fractionalization:
+    post:
+      tags: [NFT Commerce]
+      summary: Fractionalize NFT
+      description: Create fractionalized ownership of NFT
+      operationId: fractionalizeNFT
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/NFTFractionalizationRequest'
+      responses:
+        '201':
+          description: NFT fractionalization completed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/NFTFractionalizationResponse'
+
+components:
+  schemas:
+    # NFT Commerce Schemas
+    NFTMarketplacesResponse:
+      type: object
+      properties:
+        marketplaces:
+          type: array
+          items:
+            $ref: '#/components/schemas/NFTMarketplace'
+
+    NFTMarketplace:
+      type: object
+      properties:
+        marketplace_id:
+          type: string
+        name:
+          type: string
+        blockchain:
+          type: string
+        categories:
+          type: array
+          items:
+            type: string
+        fee_structure:
+          type: object
+
+    NFTPaymentRequest:
+      type: object
+      required:
+        - nft_id
+        - marketplace_id
+        - payment_method
+      properties:
+        nft_id:
+          type: string
+        marketplace_id:
+          type: string
+        payment_method:
+          type: object
+        buyer_address:
+          type: string
+
+    NFTPaymentResponse:
+      type: object
+      properties:
+        payment_id:
+          type: string
+        nft_transfer_hash:
+          type: string
+        status:
+          type: string
+        royalty_payments:
+          type: array
+          items:
+            type: object
+
+    NFTRoyaltiesResponse:
+      type: object
+      properties:
+        royalty_payments:
+          type: array
+          items:
+            $ref: '#/components/schemas/NFTRoyalty'
+        total_earned:
+          type: number
+
+    NFTRoyalty:
+      type: object
+      properties:
+        payment_id:
+          type: string
+        nft_id:
+          type: string
+        amount:
+          type: number
+        transaction_hash:
+          type: string
+        paid_at:
+          type: string
+          format: date-time
+
+    NFTFractionalizationRequest:
+      type: object
+      required:
+        - nft_id
+        - total_shares
+        - share_price
+      properties:
+        nft_id:
+          type: string
+        total_shares:
+          type: integer
+        share_price:
+          type: number
+        governance_rules:
+          type: object
+
+    NFTFractionalizationResponse:
+      type: object
+      properties:
+        fractionalization_id:
+          type: string
+        share_token_address:
+          type: string
+        total_shares_issued:
+          type: integer
+        status:
+          type: string

@@ -1,0 +1,163 @@
+{
+  "description": "KoreNet Omega 20 — Access & Entitlement Intelligence Event Grid schemas, expressed as CloudEvents 1.0 variants. AEI emits notification/insight events; it never emits an execution command. The runbook identifiers below are PROPOSED only and are actioned out of band via the gated runbook executor.",
+  "specversion": "1.0",
+  "source": "/korenet/omega20/access-intelligence",
+  "topic": "korenet-omega20-access",
+  "events": [
+    {
+      "type": "KoreNet.Access.ReportProduced",
+      "dataVersion": "1.0",
+      "description": "A LICK-signed access & entitlement intelligence report was produced.",
+      "cloudEvent": {
+        "specversion": "1.0",
+        "type": "KoreNet.Access.ReportProduced",
+        "source": "/korenet/omega20/access-intelligence",
+        "id": "uuid",
+        "time": "ISO8601",
+        "datacontenttype": "application/json",
+        "data": {
+          "correlationId": "uuid",
+          "identityCount": 0,
+          "allIdentitiesHealthy": true,
+          "failingCount": 0,
+          "proposalCount": 0,
+          "source": "request|upstream",
+          "timestamp": "ISO8601"
+        }
+      },
+      "dataSchema": {
+        "type": "object",
+        "required": ["correlationId", "identityCount", "timestamp"],
+        "properties": {
+          "correlationId": { "type": "string", "format": "uuid" },
+          "identityCount": { "type": "integer" },
+          "allIdentitiesHealthy": { "type": "boolean" },
+          "failingCount": { "type": "integer" },
+          "proposalCount": { "type": "integer" },
+          "source": { "type": "string", "enum": ["request", "upstream"] },
+          "timestamp": { "type": "string", "format": "date-time" }
+        }
+      }
+    },
+    {
+      "type": "KoreNet.Access.OverPrivilegedIdentity",
+      "dataVersion": "1.0",
+      "description": "An identity's unused/granted permission ratio is at/above the over-privilege threshold; revoke-unused proposed.",
+      "cloudEvent": {
+        "specversion": "1.0",
+        "type": "KoreNet.Access.OverPrivilegedIdentity",
+        "source": "/korenet/omega20/access-intelligence",
+        "id": "uuid",
+        "time": "ISO8601",
+        "datacontenttype": "application/json",
+        "data": {
+          "correlationId": "uuid",
+          "target": "user:alice",
+          "unusedRatio": "0.6000",
+          "unusedPermissionCount": 6,
+          "proposedRunbookId": "RB-AEI-REVOKE-UNUSED-PERM-001"
+        }
+      },
+      "dataSchema": {
+        "type": "object",
+        "required": ["correlationId", "target", "unusedRatio"],
+        "properties": {
+          "correlationId": { "type": "string", "format": "uuid" },
+          "target": { "type": "string" },
+          "unusedRatio": { "type": "string" },
+          "unusedPermissionCount": { "type": "integer" },
+          "proposedRunbookId": { "type": "string", "const": "RB-AEI-REVOKE-UNUSED-PERM-001" }
+        }
+      }
+    },
+    {
+      "type": "KoreNet.Access.DormantIdentity",
+      "dataVersion": "1.0",
+      "description": "An identity has been inactive at/above the dormancy threshold; disable proposed.",
+      "cloudEvent": {
+        "specversion": "1.0",
+        "type": "KoreNet.Access.DormantIdentity",
+        "source": "/korenet/omega20/access-intelligence",
+        "id": "uuid",
+        "time": "ISO8601",
+        "datacontenttype": "application/json",
+        "data": {
+          "correlationId": "uuid",
+          "target": "service:legacy-batch",
+          "daysInactive": 180,
+          "proposedRunbookId": "RB-AEI-DISABLE-DORMANT-001"
+        }
+      },
+      "dataSchema": {
+        "type": "object",
+        "required": ["correlationId", "target", "daysInactive"],
+        "properties": {
+          "correlationId": { "type": "string", "format": "uuid" },
+          "target": { "type": "string" },
+          "daysInactive": { "type": "integer" },
+          "proposedRunbookId": { "type": "string", "const": "RB-AEI-DISABLE-DORMANT-001" }
+        }
+      }
+    },
+    {
+      "type": "KoreNet.Access.MfaGap",
+      "dataVersion": "1.0",
+      "description": "A privileged identity lacks MFA; enforce-MFA proposed.",
+      "cloudEvent": {
+        "specversion": "1.0",
+        "type": "KoreNet.Access.MfaGap",
+        "source": "/korenet/omega20/access-intelligence",
+        "id": "uuid",
+        "time": "ISO8601",
+        "datacontenttype": "application/json",
+        "data": {
+          "correlationId": "uuid",
+          "target": "user:root-admin",
+          "privileged": true,
+          "proposedRunbookId": "RB-AEI-ENFORCE-MFA-001"
+        }
+      },
+      "dataSchema": {
+        "type": "object",
+        "required": ["correlationId", "target"],
+        "properties": {
+          "correlationId": { "type": "string", "format": "uuid" },
+          "target": { "type": "string" },
+          "privileged": { "type": "boolean" },
+          "proposedRunbookId": { "type": "string", "const": "RB-AEI-ENFORCE-MFA-001" }
+        }
+      }
+    },
+    {
+      "type": "KoreNet.Access.RbacDrift",
+      "dataVersion": "1.0",
+      "description": "An identity holds roles beyond its least-privilege baseline; rightsize-role proposed.",
+      "cloudEvent": {
+        "specversion": "1.0",
+        "type": "KoreNet.Access.RbacDrift",
+        "source": "/korenet/omega20/access-intelligence",
+        "id": "uuid",
+        "time": "ISO8601",
+        "datacontenttype": "application/json",
+        "data": {
+          "correlationId": "uuid",
+          "target": "user:alice",
+          "extraRoles": ["Owner"],
+          "missingRoles": [],
+          "proposedRunbookId": "RB-AEI-RIGHTSIZE-ROLE-001"
+        }
+      },
+      "dataSchema": {
+        "type": "object",
+        "required": ["correlationId", "target", "extraRoles"],
+        "properties": {
+          "correlationId": { "type": "string", "format": "uuid" },
+          "target": { "type": "string" },
+          "extraRoles": { "type": "array", "items": { "type": "string" } },
+          "missingRoles": { "type": "array", "items": { "type": "string" } },
+          "proposedRunbookId": { "type": "string", "const": "RB-AEI-RIGHTSIZE-ROLE-001" }
+        }
+      }
+    }
+  ]
+}

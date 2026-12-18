@@ -1,0 +1,96 @@
+{
+  "$schema": "https://raw.githubusercontent.com/cloudevents/spec/v1.0.2/cloudevents/formats/cloudevents.json",
+  "description": "KoreNet Omega 30 — Fraud Pattern Intelligence Event Grid schemas (CloudEvents 1.0). SHADOW-MODE: notification/insight events only; never blocks a session, holds funds, moves money, or executes. All actions remain PROPOSE-ONLY: each insight names the gated runbook a human fraud analyst may confirm via the runbook executor (which additionally enforces the PNR preflight gate). Delivered to Event Grid topic korenet-omega30-fraud; also mirrored to the Service Bus event topic (default sentinel-events).",
+  "specVersion": "1.0",
+  "cloudEventEnvelope": {
+    "specversion": "1.0",
+    "type": "KoreNet.Fraud.<Event>",
+    "source": "/korenet/omega30/fraud-intelligence",
+    "id": "uuid",
+    "subject": "fraud/<signal>/<account> | report/<correlationId>",
+    "time": "ISO8601",
+    "datacontenttype": "application/json",
+    "data": {}
+  },
+  "events": [
+    {
+      "type": "KoreNet.Fraud.ReportProduced",
+      "description": "A LICK-signed fraud report was produced (mirrors the fraud.report EventBus event).",
+      "subject": "report/<correlationId>",
+      "dataschema": {
+        "type": "object",
+        "required": ["correlationId", "subjectCount", "timestamp"],
+        "properties": {
+          "correlationId": { "type": "string", "format": "uuid" },
+          "subjectCount": { "type": "integer" },
+          "clear": { "type": "boolean" },
+          "blockReviewCount": { "type": "integer" },
+          "reviewCount": { "type": "integer" },
+          "proposalCount": { "type": "integer" },
+          "source": { "type": "string", "enum": ["request", "upstream"] },
+          "timestamp": { "type": "string", "format": "date-time" }
+        }
+      }
+    },
+    {
+      "type": "KoreNet.Fraud.AccountTakeoverSuspected",
+      "description": "An account-takeover pattern (unrecognised device + new beneficiary) was detected; step-up auth and a device-block REVIEW are proposed. Nothing is blocked.",
+      "subject": "fraud/ato/<account>",
+      "dataschema": {
+        "type": "object",
+        "required": ["correlationId", "account"],
+        "properties": {
+          "correlationId": { "type": "string", "format": "uuid" },
+          "account": { "type": "string" },
+          "score": { "type": "integer" },
+          "proposedRunbookId": { "type": "string", "const": "RB-FRAUD-BLOCK-DEVICE-REVIEW-001" }
+        }
+      }
+    },
+    {
+      "type": "KoreNet.Fraud.VelocityAnomaly",
+      "description": "A velocity anomaly (payment count over the sliding window at/above threshold) was detected; step-up auth and a velocity investigation are proposed.",
+      "subject": "fraud/velocity/<account>",
+      "dataschema": {
+        "type": "object",
+        "required": ["correlationId", "account"],
+        "properties": {
+          "correlationId": { "type": "string", "format": "uuid" },
+          "account": { "type": "string" },
+          "windowCount": { "type": "integer" },
+          "proposedRunbookId": { "type": "string", "const": "RB-FRAUD-INVESTIGATE-VELOCITY-001" }
+        }
+      }
+    },
+    {
+      "type": "KoreNet.Fraud.AmountAnomaly",
+      "description": "A payment amount at/above the baseline multiple was detected; a review hold is proposed. No funds are held by this service.",
+      "subject": "fraud/amount/<account>",
+      "dataschema": {
+        "type": "object",
+        "required": ["correlationId", "account"],
+        "properties": {
+          "correlationId": { "type": "string", "format": "uuid" },
+          "account": { "type": "string" },
+          "amount": { "type": "string" },
+          "proposedRunbookId": { "type": "string", "const": "RB-FRAUD-HOLD-REVIEW-001" }
+        }
+      }
+    },
+    {
+      "type": "KoreNet.Fraud.GeoAnomaly",
+      "description": "A geo anomaly (too many distinct countries or impossible travel between consecutive events) was detected; step-up auth is proposed.",
+      "subject": "fraud/geo/<account>",
+      "dataschema": {
+        "type": "object",
+        "required": ["correlationId", "account"],
+        "properties": {
+          "correlationId": { "type": "string", "format": "uuid" },
+          "account": { "type": "string" },
+          "countries": { "type": "integer" },
+          "proposedRunbookId": { "type": "string", "const": "RB-FRAUD-STEP-UP-AUTH-001" }
+        }
+      }
+    }
+  ]
+}

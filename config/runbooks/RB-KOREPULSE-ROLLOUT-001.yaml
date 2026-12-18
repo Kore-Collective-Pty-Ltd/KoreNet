@@ -1,0 +1,69 @@
+runbookId: RB-KOREPULSE-ROLLOUT-001
+version: "1.1.0"
+status: ACTIVE
+title: KorePulse Deterministic Helm Rollout
+risk: HIGH
+confirmationPhrase: "CONFIRM RUNBOOK EXECUTION: RB-KOREPULSE-ROLLOUT-001"
+
+contract:
+  movesMoney: false
+  setsCustomerVisible: true
+  idempotent: true
+  pnrPreflightRequired: true
+  approvalEnvelopeRequired: true
+  confirmationPhraseRequired: true
+  executionIntentRequired: true
+  autoRollbackOnFailure: true
+  dryRunByDefault: false
+  amendedBy: owner-directive-2026-11-22
+  executablePosture: live-production
+
+scope:
+  namespace: korenet
+  deployment: korenet-akskoreneet-korepulse
+  container: korepulse
+  service: korenet-akskoreneet-korepulse
+  canonicalIngress: korenet-akskoreneet-korepulse
+  legacyIngressRemovedAfterHealth: korepulse
+  publicHealthUrl: https://korepulse.korenet.cloud/health
+  argoApplicationMutation: forbidden
+
+requiredParameters:
+  - image
+  - chartSha256
+  - executionIntentObject
+
+optionalParameters:
+  - execute
+
+verification:
+  - image is an immutable korenetsacr.azurecr.io/korepulse digest
+  - reviewed KorePulse chart files match chartSha256
+  - Helm renders only the fixed Deployment Service and canonical Ingress
+  - server-side dry-run succeeds before mutation
+  - deployment rollout completes
+  - service port 8080 targets named port http and container port 8081
+  - internal /health returns HTTP 200 with status healthy
+  - public /health returns HTTP 200 with status healthy
+  - legacy duplicate ingress is removed only after canonical health succeeds
+  - internal and public health succeed after legacy ingress removal
+
+rollback:
+  trigger: anyMutationOrVerificationFailure
+  restoreExactly:
+    - deployment/korenet-akskoreneet-korepulse
+    - service/korenet-akskoreneet-korepulse
+    - ingress/korenet-akskoreneet-korepulse
+    - ingress/korepulse
+
+forbiddenCapabilities:
+  - Argo Application mutation
+  - Argo source revision or pin mutation
+  - resources outside the declared korenet scope
+  - payment or ledger mutation
+  - financial execution
+
+implementation:
+  executionPath: python-script
+  scriptPath: Scripts/rb_korepulse_rollout_001.py
+  chartPath: Infrastructure/helm/korenet-umbrella/charts/korepulse

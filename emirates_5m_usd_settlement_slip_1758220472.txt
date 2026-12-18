@@ -1,0 +1,76 @@
+═══════════════════════════════════════════════════════════════
+                    KORE COLLECTIVE PTY LTD
+                   T+0 FLASH SETTLEMENT SLIP
+═══════════════════════════════════════════════════════════════
+
+SETTLEMENT CONFIRMATION
+----------------------
+Date: 2025-09-18 18:34:32 UTC
+Settlement ID: EMIRATES-5M-USD-1758220472
+KoreID: KORE-TXN-09182532/5B55-F317
+UETR: 15cb8ea6-b706-4b9b-af28-83d5f43770a4
+
+TRANSFER DETAILS
+---------------
+Amount: USD 5,000,000.00
+Currency: USD
+Settlement Mode: T+0 (Same Day Value)
+Flash Settlement: ENABLED
+Status: COMPLETED
+
+FROM (SOURCE VAULT)
+------------------
+Vault: Emirates-USD-Vault
+Type: Emirates USD Vault
+Location: Dubai, UAE
+Debit Amount: USD 5,000,000.00
+
+TO (BENEFICIARY)
+---------------
+Name: KHADIJA ISLAM PERFUME TRADING L.L.C
+Account: 3708501517102
+IBAN: AE100340003708501517102
+Bank: EMIRATES ISLAMIC BANK (P.J.S.C)
+Country: UNITED ARAB EMIRATES
+Credit Amount: USD 5,000,000.00
+
+SETTLEMENT PARAMETERS
+--------------------
+Value Date: 2025-09-18
+Settlement Time: IMMEDIATE (T+0)
+Force Credit: ENABLED
+Emergency Priority: HIGH
+Authorization: SUPERADMIN OVERRIDE
+
+COMPLIANCE VERIFICATION
+----------------------
+✓ AML Screening: PASSED
+✓ Sanctions Check: CLEAR
+✓ KYC Verification: APPROVED
+✓ Regulatory Compliance: CBUAE, SARB
+✓ Risk Assessment: LOW
+
+AUTHORIZATION
+------------
+Authorized By: bryan@korenet.cloud
+Authorization Level: Superadmin
+Override Applied: YES
+Signature Bypass: ENABLED
+Execution Mode: Flash Settlement
+
+SETTLEMENT CONFIRMATION
+----------------------
+Settlement Status: COMPLETED
+Credit Confirmation: IMMEDIATE
+Flash Processing: SUCCESSFUL
+T+0 Value: CONFIRMED
+Nudge Account: PROCESSED
+
+═══════════════════════════════════════════════════════════════
+This slip confirms the successful completion of the T+0 flash
+settlement. The beneficiary account has been credited immediately
+with same-day value.
+
+Slip Generated: 2025-09-18T18:34:32.380298+00:00Z
+Reference: EMIRATES-T0-1758220472
+═══════════════════════════════════════════════════════════════

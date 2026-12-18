@@ -1,0 +1,61 @@
+{
+  "version": "Notebook/1.0",
+  "$schema": "https://github.com/Microsoft/Application-Insights-Workbooks/blob/master/schema/workbook.json",
+  "title": "Omega 30 — Liquidity Risk Intelligence",
+  "description": "Operational dashboard for omega30-liquidity-intelligence: report volume, worst-severity trend, breach/at-risk counts, and error routing.",
+  "items": [
+    {
+      "type": 1,
+      "content": {
+        "json": "# Liquidity Risk Intelligence\nSHADOW-MODE, read-only, PROPOSE-ONLY. LICK-signed reports. Metrics derive from structured `korenet_event` traces and `korenet-settlement-errors`."
+      }
+    },
+    {
+      "type": 3,
+      "name": "reports-over-time",
+      "content": {
+        "version": "KqlItem/1.0",
+        "query": "traces\n| where customDimensions.source == 'omega30-liquidity-intelligence'\n| extend evt = tostring(parse_json(tostring(customDimensions.message)).korenet_event.eventType)\n| where evt == 'liq.report'\n| summarize reports = count() by bin(timestamp, 1h)\n| render timechart",
+        "size": 0,
+        "title": "Reports generated (per hour)",
+        "timeContext": { "durationMs": 86400000 }
+      }
+    },
+    {
+      "type": 3,
+      "name": "worst-severity",
+      "content": {
+        "version": "KqlItem/1.0",
+        "query": "traces\n| where customDimensions.source == 'omega30-liquidity-intelligence'\n| extend d = parse_json(tostring(customDimensions.message)).korenet_event\n| where tostring(d.eventType) == 'liq.report'\n| extend sev = tostring(d.severity)\n| summarize count() by sev, bin(timestamp, 1h)\n| render columnchart",
+        "size": 0,
+        "title": "Worst severity trend",
+        "timeContext": { "durationMs": 86400000 }
+      }
+    },
+    {
+      "type": 3,
+      "name": "breach-counts",
+      "content": {
+        "version": "KqlItem/1.0",
+        "query": "traces\n| where customDimensions.source == 'omega30-liquidity-intelligence'\n| extend d = parse_json(tostring(customDimensions.message)).korenet_event.data\n| where isnotempty(d.positionCount)\n| summarize breach = sum(toint(d.breachCount)), atRisk = sum(toint(d.atRiskCount)) by bin(timestamp, 6h)\n| render areachart",
+        "size": 0,
+        "title": "Breach / At-risk positions",
+        "timeContext": { "durationMs": 604800000 }
+      }
+    },
+    {
+      "type": 3,
+      "name": "errors",
+      "content": {
+        "version": "KqlItem/1.0",
+        "query": "exceptions\n| where cloud_RoleName == 'omega30-liquidity-intelligence'\n| summarize count() by type, bin(timestamp, 1h)\n| render timechart",
+        "size": 0,
+        "title": "Routed errors",
+        "timeContext": { "durationMs": 86400000 }
+      }
+    }
+  ],
+  "fallbackResourceIds": [],
+  "styleSettings": {},
+  "fromTemplateId": "korenet-omega30-liquidity-intelligence"
+}

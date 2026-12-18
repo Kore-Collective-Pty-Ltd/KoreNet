@@ -1,0 +1,16 @@
+{
+  "name": "@korenet/ledger-device-adapter",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "test": "node --test ledger_adapter.test.mjs"
+  },
+  "dependencies": {
+    "@ledgerhq/hw-app-btc": "11.4.0",
+    "@ledgerhq/hw-transport-node-hid": "6.33.5"
+  }
+}

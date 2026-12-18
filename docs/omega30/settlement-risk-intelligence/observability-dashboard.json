@@ -1,0 +1,104 @@
+{
+  "displayName": "KoreNet Omega 30 — Settlement & Payment Risk Intelligence Observability",
+  "description": "Azure Monitor workbook / dashboard for the Settlement & Payment Risk Intelligence service (omega30-settlement-risk-intelligence). SHADOW-MODE, settles nothing. Panels are grounded in the setrisk.report AppEvent, /readyz readiness fields, FastAPI routes, CloudEvents insight events, and korenet-settlement-errors error codes. Telemetry via OpenTelemetry traces (setrisk/telemetry.py) to Application Insights.",
+  "appRoleName": "omega30-settlement-risk-intelligence",
+  "tiles": [
+    {
+      "title": "Settlement-risk reports produced (rate)",
+      "type": "timechart",
+      "query": "AppEvents | where Name == 'setrisk.report' | summarize count() by bin(TimeGenerated, 15m)"
+    },
+    {
+      "title": "All obligations clear (latest)",
+      "type": "stat",
+      "query": "AppEvents | where Name == 'setrisk.report' | top 1 by TimeGenerated desc | project tostring(Properties['allClear'])"
+    },
+    {
+      "title": "Herstatt-exposed obligations (latest)",
+      "type": "stat",
+      "query": "AppEvents | where Name == 'setrisk.report' | top 1 by TimeGenerated desc | project toint(Properties['herstattCount'])"
+    },
+    {
+      "title": "Total Herstatt exposure (latest)",
+      "type": "stat",
+      "query": "AppEvents | where Name == 'setrisk.report' | top 1 by TimeGenerated desc | project tostring(Properties['totalHerstattExposure'])"
+    },
+    {
+      "title": "CLS gaps (latest)",
+      "type": "stat",
+      "query": "AppEvents | where Name == 'setrisk.report' | top 1 by TimeGenerated desc | project toint(Properties['clsGapCount'])"
+    },
+    {
+      "title": "Critical obligations (latest)",
+      "type": "stat",
+      "query": "AppEvents | where Name == 'setrisk.report' | top 1 by TimeGenerated desc | project toint(Properties['criticalCount'])"
+    },
+    {
+      "title": "Herstatt exposure events (mitigate proposed)",
+      "type": "timechart",
+      "query": "AppEvents | where Name == 'KoreNet.SettlementRisk.HerstattExposureDetected' | summarize count() by bin(TimeGenerated, 1h)"
+    },
+    {
+      "title": "CLS gap events (route-to-CLS proposed)",
+      "type": "timechart",
+      "query": "AppEvents | where Name == 'KoreNet.SettlementRisk.CLSGapDetected' | summarize count() by bin(TimeGenerated, 1h)"
+    },
+    {
+      "title": "HIGH fail-forecast events (escalate proposed)",
+      "type": "timechart",
+      "query": "AppEvents | where Name == 'KoreNet.SettlementRisk.FailForecastHigh' | summarize count() by bin(TimeGenerated, 1h)"
+    },
+    {
+      "title": "Confirmation-chase events (chase proposed)",
+      "type": "timechart",
+      "query": "AppEvents | where Name == 'KoreNet.SettlementRisk.ConfirmationChase' | summarize count() by bin(TimeGenerated, 1h)"
+    },
+    {
+      "title": "Error rate by code (korenet-settlement-errors)",
+      "type": "barchart",
+      "query": "AppExceptions | where Properties['source'] == 'omega30-settlement-risk-intelligence' | summarize count() by tostring(Properties['error_code'])"
+    },
+    {
+      "title": "Request latency (p50/p95/p99)",
+      "type": "timechart",
+      "query": "AppRequests | where AppRoleName == 'omega30-settlement-risk-intelligence' | summarize percentiles(DurationMs, 50, 95, 99) by bin(TimeGenerated, 5m)"
+    },
+    {
+      "title": "Readiness (LICK signing / auth / persistence / upstream)",
+      "type": "stat",
+      "query": "AppRequests | where Url endswith '/readyz' | top 1 by TimeGenerated desc"
+    }
+  ],
+  "alerts": [
+    {
+      "name": "Settlement-risk error surge",
+      "condition": "count of korenet-settlement-errors from omega30-settlement-risk-intelligence > 10 in 5m",
+      "severity": 2
+    },
+    {
+      "name": "Settlement-risk upstream unreachable",
+      "condition": "errorCode == 'UPSTREAM_UNREACHABLE' occurs > 3 in 5m",
+      "severity": 2
+    },
+    {
+      "name": "Settlement-risk LICK signing disabled",
+      "condition": "readyz.lickSigning == false",
+      "severity": 1
+    },
+    {
+      "name": "Settlement-risk LICK key not provisioned",
+      "condition": "errorCode == 'LICK_KEY_NOT_PROVISIONED' occurs (any)",
+      "severity": 1
+    },
+    {
+      "name": "Herstatt principal exposure present",
+      "condition": "setrisk.report herstattCount > 0",
+      "severity": 2
+    },
+    {
+      "name": "Critical settlement obligation",
+      "condition": "setrisk.report criticalCount > 0",
+      "severity": 1
+    }
+  ]
+}

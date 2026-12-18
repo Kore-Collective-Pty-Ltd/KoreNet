@@ -1,0 +1,104 @@
+{
+  "description": "KoreNet Omega 20 - LIN (Data Lineage Intelligence) CloudEvents 1.0 schemas. Semantic events derived from a signed LineageReport. Gap-insight events for the four remediable gap classes map to exactly one propose-only remediation runbook; stale-propagation and single-point-dependency are advisory only (no runbook). LIN emits proposals only; it executes nothing.",
+  "specversion": "1.0",
+  "source": "korenet/omega20/lineage-intelligence",
+  "events": [
+    {
+      "type": "KoreNet.Lin.ReportProduced",
+      "description": "A LIN lineage report was produced and LICK-signed.",
+      "dataschema": "https://lineage.korenet.cloud/schemas/report-produced.json",
+      "data": {
+        "correlationId": "uuid",
+        "generatedAt": "ISO8601",
+        "assetCount": "integer",
+        "edgeCount": "integer",
+        "orphanCount": "integer",
+        "allAssetsReady": "boolean",
+        "failingCount": "integer",
+        "gapCount": "integer",
+        "proposalCount": "integer"
+      }
+    },
+    {
+      "type": "KoreNet.Lin.OrphanSourceDetected",
+      "description": "An asset has no upstream lineage and its type is not a recognised source; it is a candidate orphan dataset.",
+      "gapType": "orphan_source",
+      "proposedRunbook": "RB-LIN-ARCHIVE-ORPHAN-001",
+      "data": {
+        "correlationId": "uuid",
+        "assetId": "string",
+        "assetType": "string",
+        "severity": "LOW|MEDIUM|HIGH|CRITICAL",
+        "downstreamImpact": "integer",
+        "detail": "string"
+      }
+    },
+    {
+      "type": "KoreNet.Lin.OrphanSinkDetected",
+      "description": "An asset has no downstream consumers and its type is not a recognised terminal output; it may be unused.",
+      "gapType": "orphan_sink",
+      "proposedRunbook": "RB-LIN-DEPRECATE-UNUSED-001",
+      "data": {
+        "correlationId": "uuid",
+        "assetId": "string",
+        "assetType": "string",
+        "severity": "LOW|MEDIUM|HIGH|CRITICAL",
+        "inDegree": "integer",
+        "detail": "string"
+      }
+    },
+    {
+      "type": "KoreNet.Lin.BrokenLineageDetected",
+      "description": "An asset references a lineage neighbour that is absent from the inventory (dangling edge).",
+      "gapType": "broken_lineage",
+      "proposedRunbook": "RB-LIN-BACKFILL-UPSTREAM-001",
+      "data": {
+        "correlationId": "uuid",
+        "assetId": "string",
+        "severity": "LOW|MEDIUM|HIGH|CRITICAL",
+        "detail": "string"
+      }
+    },
+    {
+      "type": "KoreNet.Lin.UndocumentedAssetDetected",
+      "description": "An asset is undocumented; its lineage and ownership metadata are incomplete.",
+      "gapType": "undocumented",
+      "proposedRunbook": "RB-LIN-DOCUMENT-LINEAGE-001",
+      "data": {
+        "correlationId": "uuid",
+        "assetId": "string",
+        "severity": "LOW|MEDIUM|HIGH|CRITICAL",
+        "downstreamImpact": "integer",
+        "detail": "string"
+      }
+    },
+    {
+      "type": "KoreNet.Lin.StalePropagationDetected",
+      "description": "A stale asset continues to propagate to downstream consumers. Advisory only - no automated remediation runbook.",
+      "gapType": "stale_propagation",
+      "proposedRunbook": null,
+      "data": {
+        "correlationId": "uuid",
+        "assetId": "string",
+        "severity": "LOW|MEDIUM|HIGH|CRITICAL",
+        "outDegree": "integer",
+        "downstreamImpact": "integer",
+        "detail": "string"
+      }
+    },
+    {
+      "type": "KoreNet.Lin.SinglePointDependencyDetected",
+      "description": "An asset is the sole upstream for multiple consumers - a single point of dependency. Advisory only - no automated remediation runbook.",
+      "gapType": "single_point_dependency",
+      "proposedRunbook": null,
+      "data": {
+        "correlationId": "uuid",
+        "assetId": "string",
+        "severity": "LOW|MEDIUM|HIGH|CRITICAL",
+        "outDegree": "integer",
+        "downstreamImpact": "integer",
+        "detail": "string"
+      }
+    }
+  ]
+}

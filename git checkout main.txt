@@ -1,0 +1,7 @@
+git checkout main
+git fetch --all
+git merge origin/test
+git merge origin/<other-branch-names-if-needed>
+git add .
+git commit -m "Merge all changes from all branches into main"
+git push origin main

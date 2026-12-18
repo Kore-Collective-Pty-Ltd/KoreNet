@@ -1,0 +1,108 @@
+{
+  "requestId": "QUORUM-RB-OPERATIONAL-AUTHORITY-V1",
+  "runbookId": "RB-OPERATIONAL-AUTHORITY-V1",
+  "status": "REVOKED",
+  "createdUtc": "2026-07-07T00:20:00Z",
+  "quorumPolicy": {
+    "quorumSize": 5,
+    "distinctSignersRequired": true,
+    "selfApprovalAllowed": false,
+    "signatureScheme": "Ed25519-over-canonical-request",
+    "agentMayNotSign": true
+  },
+  "authorizedSigners": [
+    {
+      "signerId": "bryan-maiden",
+      "role": "sovereign-signer",
+      "publicKey": "wzVM4dGK/lsx9zJNGjpyOQeXO9NH3/RGziJHzqM6UTI="
+    },
+    {
+      "signerId": "guy",
+      "role": "sovereign-signer",
+      "publicKey": "I+aByfb8IdwU1YE5hoq86uLLLsbkow0gJyXoVI7FNUI="
+    },
+    {
+      "signerId": "zaheer",
+      "role": "sovereign-signer",
+      "publicKey": "KpCFDv6DXicv3z0n5xpzRKkn72UYS3iGEN0SN/ba4Qk="
+    },
+    {
+      "signerId": "buddy",
+      "role": "sovereign-signer",
+      "publicKey": "rHHf5Bt0V4rHMTQpbVfIuGB0OOeaHGXP5Ivfn/Gd6GA="
+    },
+    {
+      "signerId": "millicent",
+      "role": "sovereign-signer",
+      "publicKey": "3tNKLFw+bDSHwS4VEbkjVqSwFmZ1Cg8R0lBthhtSEiE="
+    }
+  ],
+  "canonicalPayloadFields": [
+    "requestId",
+    "runbookId",
+    "quorumPolicy",
+    "authorizedSigners"
+  ],
+  "signatures": [
+    {
+      "signerId": "bryan-maiden",
+      "signatureB64": "baUc9MX6rLPooERQMogYi8MPWnLxtscTc9LSYxThhxeb5jSbvvHXHMFZttv/wWUGFOv0a/RpT7YAS4YJ/w9+CQ==",
+      "signedUtc": "2026-07-06T23:03:43.492108Z"
+    },
+    {
+      "signerId": "zaheer",
+      "signatureB64": "GGKmS/DpQzkglF93bpn/LmqeKtN9tWq3yBXX2Q/DlqsE9sQwui+HqHSkn2lnR6ZBGJxnNNhSz3YNS8eCJxpoDA==",
+      "signedUtc": "2026-07-06T23:49:56.154372Z"
+    },
+    {
+      "signerId": "buddy",
+      "signatureB64": "X3VB1d+SBh0sWYjIk3DwiMGNeypYf/2mslfUwS62ptQsNIVARSzX06SjpEAUoRGYn4xf8nY3wgm4LPeDbIfJBQ==",
+      "signedUtc": "2026-07-06T23:50:09.50177Z"
+    },
+    {
+      "signerId": "millicent",
+      "signatureB64": "J/N1QYj543z9o3q3kA9d5EjwPwiInCtqEML+AK39ITsyHap5YzpiO4ZHfZt0R3Ta02eZB4XhYgtOunnc8u0LCw==",
+      "signedUtc": "2026-07-06T23:50:14.085608Z"
+    },
+    {
+      "signerId": "guy",
+      "signatureB64": "eIKuH288OSKS3ekOTg7nlTJn7kJY2CuQCqYC10CMsC1LLkIwT270mKFoAHACyJA1XIXKr21CzKoyhb5c0GckAg==",
+      "signedUtc": "2026-07-06T23:50:18.640977Z"
+    }
+  ],
+  "operationalDocuments": {
+    "note": "Human-readable governance payload this request authorizes. Provenance only (NOT part of the signed canonicalPayloadFields, consistent with the sovereign-quorum schema).",
+    "file": "operational.json",
+    "sha256": "d9933847500d4a3b7c2c8f0fe3a191f338f53ffc2d2b43664d8237466b133f5d",
+    "byteLength": 1611,
+    "documents": [
+      "operational_authority_confirmation",
+      "sealed_operational_authority"
+    ],
+    "issuer": "Board of Directors — Kore Collective Pty Ltd",
+    "authorizationStatus": "Unanimous (5/5)"
+  },
+  "instructions": [
+    "Each sovereign signer signs the canonical JSON of canonicalPayloadFields with their Ed25519 PRIVATE key (held only by them, in Key Vault koreconfigsa).",
+    "Canonicalization is compact-sorted JSON: json.dumps(payload, separators=(',',':'), sort_keys=True) over exactly the canonicalPayloadFields, in that field set.",
+    "The signer's Ed25519 PUBLIC key is published in their authorizedSigners entry; the verifier needs no private material.",
+    "This request has requestId/runbookId unique to the operational-authority confirmation; signatures from other runbooks (ARMED-V1, FULL-STACK-V1) DO NOT verify here.",
+    "Append an entry to signatures: { signerId, signatureB64, signedUtc }.",
+    "The executing agent MUST NOT generate, fabricate, or self-supply any signature, and holds no private keys.",
+    "Quorum is satisfied only when distinct, Ed25519-verified signatures >= quorumSize (5-of-5, unanimous)."
+  ],
+  "currentState": {
+    "signaturesPresent": 5,
+    "signaturesRequired": 5,
+    "quorumObtained": true
+  },
+  "registeredUpdatedUtc": "2026-07-07T00:20:00Z",
+  "revocation": {
+    "status": "REVOKED",
+    "revokedUtc": "2026-07-07T01:26:50.0550640Z",
+    "revokedByQuorum": "RB-OPERATIONAL-AUTHORITY-REVOKE-V1",
+    "revokedByRequest": "QUORUM-RB-OPERATIONAL-AUTHORITY-REVOKE-V1",
+    "reason": "Cancelled by Primary Signatory (Bryan Maiden); revoked 5/5 by the board. The instrument referred to as the 'benjii contract' is void going forward.",
+    "note": "Original signatures preserved for audit; they are historical facts and are not deleted."
+  }
+}

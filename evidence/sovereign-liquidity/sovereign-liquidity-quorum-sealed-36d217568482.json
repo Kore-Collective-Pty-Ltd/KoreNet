@@ -1,0 +1,15 @@
+{
+  "canonical_sha256": "36d2175684826bea3bd0d4369d9fe59efabcafc3f62775d9813146e2991b4908",
+  "evidence": {
+    "approvalCount": 39,
+    "approvedCount": 39,
+    "correlationId": "sl-prod-deploy-20260615-0d4f612e",
+    "phaseQuorumSha256": "db1a84cef442ee0e3014a722ab8c7054d62cbe1ca140042d3acb97e5185cd296",
+    "reSealLick": true,
+    "rosterSha256": "44631f957fe0ad8a437f0619c2ebdb1c519d0cc8b14600c65c986f22757b83bc",
+    "runbookId": "sovereign-liquidity-quorum-finalize-v1",
+    "sealedAt": "2026-06-15T02:55:07Z",
+    "spendable": false
+  },
+  "lick_signature_hex": "2610fdb4eea2b3008bcc90c461004900113db80b06302cbd3ba8bf4cd3e27026"
+}

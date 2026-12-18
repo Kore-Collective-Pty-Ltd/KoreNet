@@ -1,0 +1,60 @@
+# KoreNet Rails — Tenant Configuration
+# Tenant: Middle East Bank Kenya Ltd
+# Subdomain: middle-east-bank-kenya.korenet.cloud
+# Generated: May 27, 2026
+
+tenant:
+  id: middle-east-bank-kenya
+  name: "Middle East Bank Kenya Ltd"
+  type: "Commercial Bank"
+  subdomain: middle-east-bank-kenya.korenet.cloud
+  registration: "Kore Collective (Pty) Ltd · 2020/118214/07"
+  swift_code:        MIEKKENA
+  branch_code:       "000350"
+  jurisdiction:      CBK
+  regulatory_tier:   TIER_1_INSTITUTIONAL
+  weekly_limit:      "500000000.00"
+  settlement_currency: KES
+
+endpoints:
+  portal: https://korenet.cloud
+  rails:  https://middle-east-bank-kenya.korenet.cloud
+  api:    https://api.korenet.cloud
+  oauth:  https://auth.korenet.cloud
+  token_url: https://auth.korenet.cloud/oauth2/token
+  jwks_url: https://auth.korenet.cloud/.well-known/jwks.json
+  openid_configuration: https://auth.korenet.cloud/.well-known/openid-configuration
+
+oauth2:
+  grant_type: client_credentials
+  client_id: "mi_8c1be2b4e70ae2d88e97706d5c04058e"
+  client_secret: REDACTED_PROVIDED_AT_BUILD_FROM_KEY_VAULT
+  audience:
+    - https://api.korenet.cloud
+    - https://middle-east-bank-kenya.korenet.cloud
+  scope: "rails:read rails:write transfers:read transfers:write vault:read ledger:read sentinel:read kip:submit vault:write vault:pair transfers:bulk compliance:read"
+
+mtls:
+  enabled: true
+  client_certificate: certificates/middle-east-bank-kenya-client.crt
+  client_key:         certificates/middle-east-bank-kenya-client.key
+  client_bundle_pem:  certificates/middle-east-bank-kenya-client.pem
+  client_bundle_pfx:  certificates/middle-east-bank-kenya-client.pfx
+  client_fullchain:   certificates/middle-east-bank-kenya-client.fullchain.pem
+  pfx_passphrase:     "REDACTED_PROVIDED_AT_BUILD_FROM_KEY_VAULT"
+  issuing_ca:         certificates/korenet-issuing-ca.crt
+  sha256_fingerprint: "0F:7C:96:77:36:51:7E:AB:D7:AE:28:71:8D:BF:4C:F1:9A:24:C1:67:29:A6:F6:A2:09:6A:1C:37:1C:EA:3A:29"
+  sha1_fingerprint:   "CC:7B:FF:42:EA:E1:74:3F:B7:B4:E1:55:2D:26:0A:67:F7:20:2C:E6"
+  subject_dn:         "KE, ST = Nairobi, L = Nairobi, O = KoreNet Rails, OU = Middle East Bank Kenya Ltd, CN = middle-east-bank-kenya.korenet.cloud, emailAddress = ops@middle-east-bank-kenya.korenet.cloud"
+  valid_from:         "May 27, 2026"
+  valid_until:        "May 27, 2027"
+
+security:
+  jwt_algorithm: HS256
+  jwt_kid: korenet-rails-hs256-g1
+  jwt_secret_env: MIDDLE_EAST_BANK_KENYA_JWT_SECRET
+  bearer_token_env: MIDDLE_EAST_BANK_KENYA_JWT
+  fail_closed: true
+  lick_signing: required
+  sentinel_tier: B
+  signatories_required: 2

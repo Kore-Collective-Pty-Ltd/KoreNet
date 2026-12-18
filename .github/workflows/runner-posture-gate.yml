@@ -1,0 +1,48 @@
+name: Runner posture gate (github-hosted-default)
+
+# Enforces the runner posture declared in
+# config/fleet/benjii-prime-control-plane-integration.option3.yaml. Owner
+# decision 2026-09-22 changed that posture to github-hosted-default; this gate
+# was NOT removed with it. It still fails the PR if a job declares no explicit
+# runner, uses an unresolvable runner expression, or retains a self-hosted
+# runner without an entry in .github/runner-posture-exemptions.yml.
+
+on:
+  pull_request:
+    paths:
+      - ".github/workflows/**"
+      - ".github/runner-posture-exemptions.yml"
+      - "config/fleet/benjii-prime-control-plane-integration.option3.yaml"
+      - "config/fleet/quantum-sovereign-mesh-topology.option3.yaml"
+      - "infra/agent-registry/agents.yaml"
+      - "Scripts/validate_self_hosted_runners.py"
+      - "Scripts/validate_control_plane_contract.py"
+  workflow_dispatch: {}
+
+permissions:
+  contents: read
+
+concurrency:
+  group: runner-posture-gate-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  validate-runner-posture:
+    name: Validate runner posture
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: |
+            /*
+            !/global_sovereign_binder_output/
+          sparse-checkout-cone-mode: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install validator deps
+        run: pip install pyyaml
+      - name: Enforce declared runner posture
+        run: python Scripts/validate_self_hosted_runners.py
+      - name: Validate control-plane contract consistency
+        run: python Scripts/validate_control_plane_contract.py

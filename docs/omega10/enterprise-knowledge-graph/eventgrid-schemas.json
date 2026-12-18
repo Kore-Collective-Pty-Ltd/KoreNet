@@ -1,0 +1,61 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "KoreNet Omega 10 EKG — Event Grid event schemas",
+  "description": "CloudEvents 1.0 schemas for EKG events published to Azure Event Grid for downstream consumers (FabricIQ, analytics, The Scribe).",
+  "eventGridTopic": "korenet-omega10-events",
+  "cloudEventsVersion": "1.0",
+  "events": [
+    {
+      "type": "korenet.ekg.graph.ingested",
+      "description": "Emitted when a graph snapshot is ingested/projected.",
+      "schema": {
+        "type": "object",
+        "required": ["id", "source", "type", "time", "specversion", "data"],
+        "properties": {
+          "id": { "type": "string" },
+          "source": { "type": "string", "const": "omega10-enterprise-knowledge-graph" },
+          "type": { "type": "string", "const": "korenet.ekg.graph.ingested" },
+          "time": { "type": "string", "format": "date-time" },
+          "specversion": { "type": "string", "const": "1.0" },
+          "data": {
+            "type": "object",
+            "required": ["correlationId", "nodeCount", "edgeCount"],
+            "properties": {
+              "correlationId": { "type": "string", "format": "uuid" },
+              "nodesApplied": { "type": "integer" },
+              "edgesApplied": { "type": "integer" },
+              "edgesDropped": { "type": "integer" },
+              "nodeCount": { "type": "integer" },
+              "edgeCount": { "type": "integer" }
+            }
+          }
+        }
+      }
+    },
+    {
+      "type": "korenet.ekg.entity.resolution",
+      "description": "Emitted after a master entity-resolution pass.",
+      "schema": {
+        "type": "object",
+        "required": ["id", "source", "type", "time", "specversion", "data"],
+        "properties": {
+          "id": { "type": "string" },
+          "source": { "type": "string", "const": "omega10-enterprise-knowledge-graph" },
+          "type": { "type": "string", "const": "korenet.ekg.entity.resolution" },
+          "time": { "type": "string", "format": "date-time" },
+          "specversion": { "type": "string", "const": "1.0" },
+          "data": {
+            "type": "object",
+            "required": ["correlationId", "merged", "candidates", "dryRun"],
+            "properties": {
+              "correlationId": { "type": "string", "format": "uuid" },
+              "merged": { "type": "integer" },
+              "candidates": { "type": "integer" },
+              "dryRun": { "type": "boolean" }
+            }
+          }
+        }
+      }
+    }
+  ]
+}
