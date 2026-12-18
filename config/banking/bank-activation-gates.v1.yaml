@@ -110,3 +110,19 @@ banks:
     connector: { module: efg_lu_connector, class: EfgLuConnector }
   SN-BANK-BH-SGBD:
     connector: { module: sgbd_bh_connector, class: SgbdBhConnector }
+
+  # Registry-only institutions: no connector or bank acceptance is evidenced.
+  SN-BANK-ZA-DISCOVERY:
+    connector: null
+  SN-BANK-ZA-EML-MUTUAL:
+    connector: null
+  SN-BANK-ZA-GRINDROD:
+    connector: null
+  SN-BANK-ZA-RMB:
+    connector: null
+  SN-BANK-ZA-SASFIN:
+    connector: null
+  SN-BANK-ZA-STANLIB:
+    connector: null
+  SN-BANK-ZA-UBANK:
+    connector: null
