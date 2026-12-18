@@ -62,6 +62,27 @@ spec:
   selector:
     app: korenet-infrastructure-fastapi
 ---
+# Shared NEXUS audit-chain storage. The FastAPI deployment runs multiple pods
+# and uvicorn workers; NexusFabric merges every anchor through this RWX volume
+# so replicas do not fork the hash chain. The volume is small because records
+# contain operational audit metadata only (no customer or payment payloads).
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: korenet-infrastructure-fastapi-nexus
+  namespace: default
+  labels:
+    app: korenet-infrastructure-fastapi
+    app.kubernetes.io/component: fastapi-gateway
+    app.kubernetes.io/part-of: korenet-api
+spec:
+  accessModes:
+  - ReadWriteMany
+  storageClassName: azurefile-csi
+  resources:
+    requests:
+      storage: 1Gi
+---
 # Mirrors the live, Ready template (SQL Server persistence, schema created
 # out-of-band: KORENET_SKIP_SQL_SCHEMA_ON_BOOT=1, identity
 # korenet-infra-fastapi-wi). Without the skip flag, pods crash on boot with
@@ -102,6 +123,8 @@ spec:
         app.kubernetes.io/part-of: korenet-api
         azure.workload.identity/use: 'true'
     spec:
+      securityContext:
+        fsGroup: 1001
       serviceAccountName: korenet-infra-fastapi-wi
       terminationGracePeriodSeconds: 30
       initContainers:
@@ -713,11 +736,58 @@ spec:
               name: korenet-secrets
         - name: UNIFIED_SETTLEMENT_RAIL_DISPATCHER
           value: 'true'
+        # NEXUS integration plane. NEXUS_FABRIC_URL and SOVEREIGN_GATEWAY_URL
+        # intentionally point back at this FastAPI service because the receivers
+        # are mounted in korenet_infrastructure/api/app.py. The shared RWX file
+        # below is the cross-replica audit-chain backing store.
+        - name: BENJII_NEXUS_AUDIT_PATH
+          value: /var/lib/korenet-nexus/nexus-audit.json
+        - name: NEXUS_FABRIC_URL
+          value: http://korenet-infrastructure-fastapi.default.svc.cluster.local:8000
+        - name: SOVEREIGN_GATEWAY_URL
+          value: http://korenet-infrastructure-fastapi.default.svc.cluster.local:8000
+        - name: NEXUS_HUB_URL
+          value: http://korenet-infrastructure-fastapi.default.svc.cluster.local:8000
+        - name: BENJII_TWIN_FEDERATION_URL
+          value: http://korenet-infrastructure-fastapi.default.svc.cluster.local:8000
+        - name: NEXUS_HUB_INVENTORY_PATH
+          value: /app/config/fleet/service-inventory.option3.yaml
+        - name: FABRIC_PROXY_URL
+          value: http://mcp-fabric-proxy.korenet-copilot.svc.cluster.local:8080/mcp
+        - name: BENJII_PRIME_MESH_URL
+          value: http://benjii-prime.default.svc.cluster.local
+        # Q.U.E.S.T. client material for the write-through bridge into
+        # benjii-prime. These reference the existing benjii-prime secrets in-place;
+        # no secret value is copied into the manifest.
+        - name: BENJII_PRIME_JWT_SECRET
+          valueFrom:
+            secretKeyRef:
+              key: KORENET_JWT_SECRET
+              name: benjii-prime-secrets
+              optional: true
+        - name: BENJII_PRIME_LICK_HMAC_KEY
+          valueFrom:
+            secretKeyRef:
+              key: KORENET_LICK_HMAC_KEY
+              name: benjii-prime-secrets
+              optional: true
+        - name: BENJII_PRIME_JWT_ALGORITHM
+          value: HS256
+        - name: BENJII_PRIME_JWT_ISSUER
+          value: https://auth.korenet.cloud
+        - name: BENJII_PRIME_JWT_AUDIENCE
+          value: korenet-fleet
+        - name: AFRI_COMMODITY_NEXUS_URL
+          value: http://korenet-afri-commodity-nexus.default.svc.cluster.local
+        - name: AFRICA_DASHBOARD_URL
+          value: http://africa-dashboard.default.svc.cluster.local
         volumeMounts:
         - mountPath: /app/MSTeamsNotification.Module/TeamsAgentManifests
           name: fleet-manifests-work
         - mountPath: /app/infra/agent-registry
           name: korenet-agent-registry
+        - mountPath: /var/lib/korenet-nexus
+          name: nexus-audit
         resources:
           limits:
             cpu: '1'
@@ -767,6 +837,9 @@ spec:
       volumes:
       - emptyDir: {}
         name: fleet-manifests-work
+      - name: nexus-audit
+        persistentVolumeClaim:
+          claimName: korenet-infrastructure-fastapi-nexus
       - configMap:
           defaultMode: 420
           name: fleet-agent-manifests-1
