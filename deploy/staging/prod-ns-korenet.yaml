@@ -24977,7 +24977,7 @@ items:
               name: korenet-topology-hydration
           - configMapRef:
               name: korenet-uv-hydration
-          image: korenetsacr.azurecr.io/escrow:92aa1d8bce09c45e378999abcb4901eb58ffbfc3@sha256:c1814f433b1edcd8726be9a00217b59caba61fbe4e7789e7256e1b3d934f775c
+          image: korenetsacr.azurecr.io/escrow:77.7.7@sha256:fa1b451d09fc832539421b589a37b1939e7012abbf7e4c610e868ecdad0d52c9
           imagePullPolicy: Always
           name: escrow
           ports:
@@ -150102,7 +150102,7 @@ items:
       korenet.io/approved-replicas: "2"
       korenet.io/scale-down-requires: "human-instruction"
       kubectl.kubernetes.io/last-applied-configuration: |
-        {"apiVersion":"apps/v1","kind":"Deployment","metadata":{"annotations":{},"labels":{"app":"korenet-portal","korenet.cloud/component":"tenant-portal"},"name":"korenet-portal","namespace":"korenet"},"spec":{"replicas":2,"revisionHistoryLimit":5,"selector":{"matchLabels":{"app":"korenet-portal"}},"strategy":{"rollingUpdate":{"maxSurge":1,"maxUnavailable":0},"type":"RollingUpdate"},"template":{"metadata":{"labels":{"app":"korenet-portal","korenet.cloud/component":"tenant-portal"}},"spec":{"affinity":{"podAntiAffinity":{"preferredDuringSchedulingIgnoredDuringExecution":[{"podAffinityTerm":{"labelSelector":{"matchLabels":{"app":"korenet-portal"}},"topologyKey":"kubernetes.io/hostname"},"weight":100}]}},"containers":[{"env":[{"name":"KORENET_SESSION_SECRET","valueFrom":{"secretKeyRef":{"key":"KORENET_SESSION_SECRET","name":"korenet-portal-session"}}},{"name":"KORENET_PORTAL_OPERATOR_PHILIP_PASSWORD","valueFrom":{"secretKeyRef":{"key":"PHILIP_PASSWORD","name":"korenet-portal-operators","optional":true}}}],"image":"korenetsaacr.azurecr.io/korenet-portal:7.7.14-operator-philip-20260613","imagePullPolicy":"IfNotPresent","livenessProbe":{"failureThreshold":3,"httpGet":{"path":"/healthz","port":"http"},"initialDelaySeconds":15,"periodSeconds":15,"timeoutSeconds":3},"name":"portal","ports":[{"containerPort":8080,"name":"http"}],"readinessProbe":{"failureThreshold":3,"httpGet":{"path":"/healthz","port":"http"},"initialDelaySeconds":3,"periodSeconds":5,"timeoutSeconds":2},"resources":{"limits":{"cpu":"500m","memory":"512Mi"},"requests":{"cpu":"50m","memory":"128Mi"}},"securityContext":{"allowPrivilegeEscalation":false,"capabilities":{"drop":["ALL"]},"readOnlyRootFilesystem":false,"runAsNonRoot":true,"runAsUser":10001}}],"imagePullSecrets":[{"name":"acr-pull-secret"}]}}}}
+        {"apiVersion":"apps/v1","kind":"Deployment","metadata":{"annotations":{},"labels":{"app":"korenet-portal","korenet.cloud/component":"tenant-portal"},"name":"korenet-portal","namespace":"korenet"},"spec":{"replicas":2,"revisionHistoryLimit":5,"selector":{"matchLabels":{"app":"korenet-portal"}},"strategy":{"rollingUpdate":{"maxSurge":1,"maxUnavailable":0},"type":"RollingUpdate"},"template":{"metadata":{"labels":{"app":"korenet-portal","korenet.cloud/component":"tenant-portal"}},"spec":{"affinity":{"podAntiAffinity":{"preferredDuringSchedulingIgnoredDuringExecution":[{"podAffinityTerm":{"labelSelector":{"matchLabels":{"app":"korenet-portal"}},"topologyKey":"kubernetes.io/hostname"},"weight":100}]}},"containers":[{"env":[{"name":"KORENET_SESSION_SECRET","valueFrom":{"secretKeyRef":{"key":"KORENET_SESSION_SECRET","name":"korenet-portal-session"}}},{"name":"KORENET_PORTAL_OPERATOR_PHILIP_PASSWORD","valueFrom":{"secretKeyRef":{"key":"PHILIP_PASSWORD","name":"korenet-portal-operators","optional":true}}}],"image":"korenetsacr.azurecr.io/korenet-portal:7.7.14-operator-philip-20260613","imagePullPolicy":"IfNotPresent","livenessProbe":{"failureThreshold":3,"httpGet":{"path":"/healthz","port":"http"},"initialDelaySeconds":15,"periodSeconds":15,"timeoutSeconds":3},"name":"portal","ports":[{"containerPort":8080,"name":"http"}],"readinessProbe":{"failureThreshold":3,"httpGet":{"path":"/healthz","port":"http"},"initialDelaySeconds":3,"periodSeconds":5,"timeoutSeconds":2},"resources":{"limits":{"cpu":"500m","memory":"512Mi"},"requests":{"cpu":"50m","memory":"128Mi"}},"securityContext":{"allowPrivilegeEscalation":false,"capabilities":{"drop":["ALL"]},"readOnlyRootFilesystem":false,"runAsNonRoot":true,"runAsUser":10001}}],"imagePullSecrets":[{"name":"acr-pull-secret"}]}}}}
     creationTimestamp: "2026-05-02T04:53:45Z"
     generation: 21
     labels:
@@ -215301,8 +215301,8 @@ items:
           ssi_ref: KORE-FNB-TREASURY-ZAR-001
           swift_bic: FIRNZAJJ
           bank_name: First National Bank
-          account_ref: "62890547123"
-          treasury_account_id: SOV-FIRNZAJJ-62890547123
+          account_ref: "62792142095"
+          treasury_account_id: SOV-FIRNZAJJ-62792142095
           nostro_ref: NOSTRO-FNB-ZAR-001
           liquidity_pool_id: POOL-FIRNZAJJ
 
@@ -215388,8 +215388,8 @@ items:
           ssi_ref: KORE-FNB-TREASURY-ZAR-001
           swift_bic: FIRNZAJJ
           bank_name: First National Bank
-          account_ref: "62890547123"
-          treasury_account_id: SOV-FIRNZAJJ-62890547123
+          account_ref: "62792142095"
+          treasury_account_id: SOV-FIRNZAJJ-62792142095
           nostro_ref: NOSTRO-FNB-ZAR-001
           liquidity_pool_id: POOL-FIRNZAJJ
 
@@ -216048,8 +216048,8 @@ items:
           bank: First National Bank
           vault_id: FIRNZAJJ_CORRIDOR
           currency: ZAR
-          account_ref: "62890547123"
-          treasury_account_id: SOV-FIRNZAJJ-62890547123
+          account_ref: "62792142095"
+          treasury_account_id: SOV-FIRNZAJJ-62792142095
           ssi_ref: KORE-FNB-TREASURY-ZAR-001
           nostro_ref: NOSTRO-FNB-ZAR-001
           liquidity_pool_id: POOL-FIRNZAJJ
@@ -216223,7 +216223,7 @@ items:
         - swift: FIRNZAJJ
           vault_id: FIRNZAJJ_CORRIDOR
           currency: ZAR
-          account_ref: "62890547123"
+          account_ref: "62792142095"
           kore_id: KORE-NOSTRO-FIRNZAJJ-ZAR
           nostro_ref: NOSTRO-FNB-ZAR-001
           ssi_ref: KORE-FNB-TREASURY-ZAR-001
@@ -216735,8 +216735,8 @@ items:
           ssi_ref: KORE-FNB-TREASURY-ZAR-001
           swift_bic: FIRNZAJJ
           bank_name: First National Bank
-          account_ref: "62890547123"
-          treasury_account_id: SOV-FIRNZAJJ-62890547123
+          account_ref: "62792142095"
+          treasury_account_id: SOV-FIRNZAJJ-62792142095
           nostro_ref: NOSTRO-FNB-ZAR-001
           liquidity_pool_id: POOL-FIRNZAJJ
 
