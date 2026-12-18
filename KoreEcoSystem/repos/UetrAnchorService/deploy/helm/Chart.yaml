@@ -1,7 +1,0 @@
-apiVersion: v2
-name: uetranchorservice
-description: Helm chart for UetrAnchorService service
-type: application
-version: 7.7.7
-appVersion: "7.7.7"
-dependencies: []

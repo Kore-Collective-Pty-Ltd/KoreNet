@@ -1,6 +1,0 @@
-apiVersion: v2
-name: transaction-gate
-description: KoreNet Transaction Gate - Governance enforcement middleware for money-moving operations
-type: application
-version: 7.7.7
-appVersion: "7.7.7"

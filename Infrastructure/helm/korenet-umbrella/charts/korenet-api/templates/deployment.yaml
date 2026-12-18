@@ -136,16 +136,6 @@ spec:
               value: {{ .Values.zeroTrust.enabled | quote }}
             - name: Fleet__ManifestsRoot
               value: "/app/MSTeamsNotification.Module/TeamsAgentManifests"
-            - name: Fleet__HeartbeatStore
-              value: {{ (.Values.fleet.heartbeatStore | default "Redis") | quote }}
-            - name: Fleet__HeartbeatConsumer__Enabled
-              value: {{ .Values.fleet.heartbeatConsumer.enabled | quote }}
-            - name: Fleet__HeartbeatConsumer__ServiceBusNamespaceFqdn
-              value: {{ (.Values.fleet.heartbeatConsumer.serviceBusNamespaceFqdn | default "korenet-servicebus-premium.servicebus.windows.net") | quote }}
-            - name: Fleet__HeartbeatConsumer__HeartbeatTopic
-              value: {{ (.Values.fleet.heartbeatConsumer.heartbeatTopic | default "sentinel-events") | quote }}
-            - name: Fleet__HeartbeatConsumer__SubscriptionName
-              value: {{ (.Values.fleet.heartbeatConsumer.subscriptionName | default "korenet-fleet-heartbeat-consumer") | quote }}
             - name: KORE_LICK_HMAC_KEY
               valueFrom:
                 secretKeyRef:
@@ -651,6 +641,10 @@ spec:
                 secretKeyRef:
                   name: {{ include "korenet-api.vectorZuluSecretName" . }}
                   key: AGENT_AUTH_KEY
+            {{- if (.Values.fleetJwt | default dict).enabled }}
+            - name: JWT_FLEET_PUBLIC_KEY_FILE
+              value: /mnt/fleet-jwt/fleet-jwt-public-key.pem
+            {{- end }}
             {{- if (.Values.swiftGpi | default dict).enabled }}
             - name: SwiftGpi__ApiKey
               valueFrom:
@@ -757,6 +751,11 @@ spec:
               mountPath: /mnt/vector-zulu-credentials
               readOnly: true
             {{- end }}
+            {{- if (.Values.fleetJwt | default dict).enabled }}
+            - name: fleet-jwt-public-key-store
+              mountPath: /mnt/fleet-jwt
+              readOnly: true
+            {{- end }}
             {{- if and .Values.trueLayerCredentials.enabled .Values.trueLayerCredentials.useKeyVaultCsi }}
             - name: truelayer-credentials-store
               mountPath: /mnt/truelayer-credentials
@@ -852,6 +851,14 @@ spec:
             readOnly: true
             volumeAttributes:
               secretProviderClass: {{ include "korenet-api.fullname" . }}-vector-zulu-credentials
+        {{- end }}
+        {{- if (.Values.fleetJwt | default dict).enabled }}
+        - name: fleet-jwt-public-key-store
+          csi:
+            driver: secrets-store.csi.k8s.io
+            readOnly: true
+            volumeAttributes:
+              secretProviderClass: {{ include "korenet-api.fullname" . }}-fleet-jwt-public-key
         {{- end }}
         {{- if and .Values.trueLayerCredentials.enabled .Values.trueLayerCredentials.useKeyVaultCsi }}
         - name: truelayer-credentials-store

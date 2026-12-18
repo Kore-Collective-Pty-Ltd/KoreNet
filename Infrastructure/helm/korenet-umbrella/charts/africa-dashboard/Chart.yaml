@@ -1,7 +1,0 @@
-apiVersion: v2
-name: africa-dashboard
-description: Africa Dashboard - KoreNet Africa Regional Dashboard
-type: application
-version: 7.7.7
-appVersion: "7.7.7"
-category: dashboards

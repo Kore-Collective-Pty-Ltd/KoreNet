@@ -1,5 +1,0 @@
-apiVersion: v2
-name: cross-vault-arbitrage
-description: KoreNet Cross Vault Arbitrage Service
-version: 7.7.7
-appVersion: "7.7.7"

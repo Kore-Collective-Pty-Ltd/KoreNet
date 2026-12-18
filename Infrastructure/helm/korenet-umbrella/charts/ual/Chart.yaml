@@ -1,7 +1,0 @@
-apiVersion: v2
-name: ual
-description: UAL (Universal Abstraction Layer) - Unified facade to all KoreNet Universal services - Military-Sovereign Omniversal Universal Integration
-type: application
-version: 7.7.7
-appVersion: "7.7.7"
-category: financial

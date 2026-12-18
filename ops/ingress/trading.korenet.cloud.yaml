@@ -1,3 +1,0 @@
-# The canonical trading.korenet.cloud Ingress is owned by
-# deploy/k8s/tier-one-trading/deployment.yaml. Keep this file as an ownership
-# marker so legacy automation cannot recreate the former korenet-api route.
