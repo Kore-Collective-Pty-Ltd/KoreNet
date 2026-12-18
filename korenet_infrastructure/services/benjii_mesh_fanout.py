@@ -370,7 +370,9 @@ class MeshFanout:
                     "localAnchorOnly": not bool(resp.get("externallyAnchored")),
                 }
                 if not synced:
-                    self._emit_failure(plane, "korechain-anchor-rejected", correlation_id)
+                    self._emit_failure(
+                        plane, "korechain-anchor-rejected", correlation_id
+                    )
                     out["error"] = "korechain-anchor-rejected"
                 return out
             return {"plane": plane, "synced": True, "response": resp}

@@ -150,7 +150,9 @@ class BenjiiTwinFederation:
     def _refresh_unlocked(self) -> None:
         if not self._persist_path:
             return
-        self.restore(read_json_state(self._persist_path, {"version": 1, "instances": {}}))
+        self.restore(
+            read_json_state(self._persist_path, {"version": 1, "instances": {}})
+        )
 
     def _write_unlocked(self) -> None:
         if self._persist_path:
