@@ -1,4 +1,4 @@
-﻿using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Mvc;
 using KoreNet.API.Helpers;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.AspNetCore.Authorization;
@@ -36,6 +36,24 @@ namespace KoreNet.API.Controllers
             _visibilityService = visibilityService;
             _atomicSettlementService = atomicSettlementService;
             _bankDocumentRetrievalService = bankDocumentRetrievalService;
+        }
+
+        /// <summary>
+        /// Execution-path input hardening. The MCP layer validates its own schema, but this
+        /// controller is also reachable directly through the cluster/ingress — validation must
+        /// hold at the API boundary itself. Fail-closed with 400 on junk execution requests:
+        /// empty settlement reference, negative legs, or a zero-value total (a zero-amount
+        /// "settlement" is never a real execution — it is noise or probing).
+        /// </summary>
+        private static string? ValidateExecutionAmounts(string? settlementId, decimal obligeeAmount, decimal lenderAmount)
+        {
+            if (string.IsNullOrWhiteSpace(settlementId))
+                return "settlementId is required for execution.";
+            if (obligeeAmount < 0 || lenderAmount < 0)
+                return "Negative settlement legs are not executable.";
+            if (obligeeAmount + lenderAmount <= 0)
+                return "Zero-value atomic settlement requests are not executable — refusing to create empty settlement records.";
+            return null;
         }
 
         // ── Rail-Specific Settlement ──
@@ -96,7 +114,10 @@ namespace KoreNet.API.Controllers
         [HttpPost("atomic")]
         public async Task<IActionResult> ExecuteAtomicSettlement([FromBody] AtomicSettlementExecutionRequest request, CancellationToken ct)
         {
-            var result = await _atomicSettlementService.ExecuteAtomicSettlementAsync(request, ct);
+            var validationError = ValidateExecutionAmounts(request?.SettlementId, request?.ObligeeAmount ?? 0, request?.LenderAmount ?? 0);
+            if (validationError != null)
+                return BadRequest(new { success = false, error = validationError, status = "REJECTED_VALIDATION" });
+            var result = await _atomicSettlementService.ExecuteAtomicSettlementAsync(request!, ct);
             return result.Success ? Ok(result) : StatusCode(502, result);
         }
         [HttpPost("atomic/legacy")]
@@ -105,6 +126,9 @@ namespace KoreNet.API.Controllers
             [FromQuery] decimal obligeeAmount,
             [FromQuery] decimal lenderAmount)
         {
+            var validationError = ValidateExecutionAmounts(settlementId, obligeeAmount, lenderAmount);
+            if (validationError != null)
+                return BadRequest(new { success = false, error = validationError, status = "REJECTED_VALIDATION" });
             var result = await _atomicSettlementService.ExecuteAtomicSettlementAsync(settlementId, obligeeAmount, lenderAmount);
             return result.Success ? Ok(result) : StatusCode(502, result);
         }
