@@ -29,10 +29,14 @@ def canonical():
     return load_registry(REGISTRY), load_matrix(MATRIX)
 
 
-def test_full_canonical_node_inventory_is_reconciled_without_evidence_invention(canonical):
+def test_full_canonical_node_inventory_is_reconciled_without_evidence_invention(
+    canonical,
+):
     registry, matrix = canonical
     assert len(registry["nodes"]) == len(matrix["nodes"]) == 40
-    assert matrix["summary"]["byCertification"] == {"NOT_CERTIFIED": len(registry["nodes"])}
+    assert matrix["summary"]["byCertification"] == {
+        "NOT_CERTIFIED": len(registry["nodes"])
+    }
     assert reconcile_matrix(registry, matrix) == []
     findings = certification_gap_findings(registry, matrix)
     external_nodes = {
@@ -193,7 +197,9 @@ def test_mqsga_work_orders_and_matrix_are_independently_gated(canonical):
     orders = [
         to_work_order(f, registry) for f in certification_gap_findings(*canonical)
     ]
-    assert len(orders) == sum(n.get("hosting") != "EXTERNAL_OPERATOR" for n in registry["nodes"])
+    assert len(orders) == sum(
+        n.get("hosting") != "EXTERNAL_OPERATOR" for n in registry["nodes"]
+    )
     assert all(w["mqsga"]["required"] for w in orders)
     assert all(len(w["mqsga"]["requiredGates"]) == 16 for w in orders)
     assert all(
@@ -236,7 +242,10 @@ def test_certified_claim_and_rebalanced_summary_cannot_bypass_mqsga(canonical):
     registry, matrix = canonical
     forged = json.loads(json.dumps(matrix))
     forged["nodes"][0]["certification"] = "CERTIFIED"
-    forged["summary"]["byCertification"] = {"CERTIFIED": 1, "NOT_CERTIFIED": len(registry["nodes"]) - 1}
+    forged["summary"]["byCertification"] = {
+        "CERTIFIED": 1,
+        "NOT_CERTIFIED": len(registry["nodes"]) - 1,
+    }
     findings = reconcile_matrix(registry, forged)
     assert len(findings) == 1
     assert findings[0].code == "CERTIFICATION_MATRIX_STALE"
