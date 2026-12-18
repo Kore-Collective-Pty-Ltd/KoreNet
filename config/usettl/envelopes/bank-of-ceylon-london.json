@@ -75,7 +75,7 @@
     },
     {
       "ref": "config/usettl/pairing-manifests/bank-of-ceylon-london.json",
-      "sha256": "b6a7712a7ff24a362f2524de82e795ad5f8b7aa9dda41910992dcdbd7b7a5b1a",
+      "sha256": "62b97e306a52bc7d96a7e8beafc16648177057e1ca3e3021c892af818ca0f00b",
       "kind": "ksscp-pairing-manifest"
     },
     {
@@ -95,15 +95,15 @@
   "routing": {
     "subject": "usettl.member.node.state",
     "partitionKey": "bank-of-ceylon-london",
-    "namespace": "korenet-servicebus-premium",
+    "namespace": "korenet-servicebus",
     "topic": "usettl-member-events",
     "messageIdSource": "eventId",
     "publishState": "PUBLISHABLE",
     "topicNote": "Provisioned by infra/bicep/usettl-member-servicebus.bicep; publish receipts are recorded under artifacts/usettl/member-envelope-publish."
   },
-  "eventId": "e9a95b06-ee39-5d87-83b2-757a8259a002",
-  "eventTimeUtc": "2026-12-18T04:22:56Z",
-  "correlationId": "02ea1dd8-82a9-544c-b8ba-28eafe44501d",
-  "runId": "76cc7c42-2db9-567e-8697-01832f558108",
-  "idempotencyKey": "12e2abaee7163affc249f51071e8e7919087b70b2454fadc577c236eef45801f"
+  "eventId": "7a6f15c5-f0ad-5f83-82c9-055d66ade133",
+  "eventTimeUtc": "2026-12-01T10:23:37Z",
+  "correlationId": "51fbacfd-ab8e-548d-876c-e6085141bab5",
+  "runId": "b4bb66ec-8ad9-5c7e-bb0b-f5bf07d2d755",
+  "idempotencyKey": "27d7a2056afb23f7961b0e03b8677778a19dc984adab3e5126b24174fc2a653b"
 }

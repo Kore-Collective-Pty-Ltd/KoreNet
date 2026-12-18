@@ -14,8 +14,7 @@ contract:
   confirmationPhraseRequired: true
   dualApprovalRequired: true
   failClosed: true
-  dryRunByDefault: false
-  executionIntentRequired: true
+  dryRunByDefault: true
   rollbackOnFailure: true
   executable: true
 

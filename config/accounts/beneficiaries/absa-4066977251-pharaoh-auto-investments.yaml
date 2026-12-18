@@ -1,0 +1,51 @@
+# Beneficiary Linked Account - Absa 4066977251
+# PHAROAH AUTO INVESTMENTS - paired vault, PENDING
+#
+# Source: prior KoreNet settlement pack generate_pharaohs_auto_59675999_final_pack.py
+# (PHAROAH AUTO INVESTMENTS, Absa 4066977251, branch 632005, ABSAZAJJ,
+# December 2025 payment R59,675,999). Details carried forward from that
+# instruction; bank-side verification still outstanding.
+#
+# Zero balance. The vault is credited only from settled payments, each entry
+# keyed to the bank-issued reference of that payment.
+
+beneficiaryId: BEN-ABSAZAJJ-4066977251
+beneficiaryRef: ABSAZAJJ-4066977251-PHAROAH-AUTO
+status: PENDING_VERIFICATION
+
+accountHolder:
+  fullName: "PHAROAH AUTO INVESTMENTS"
+  entityType: COMPANY
+  kycStatus: PENDING
+  amlStatus: PENDING
+  sanctionsScreening: PENDING
+
+account:
+  accountNumber: "4066977251"
+  accountName: "PHAROAH AUTO INVESTMENTS"
+  accountType: CURRENT
+  accountClass: BENEFICIARY_PAYOUT
+  currency: ZAR
+  bankName: "Absa Bank Limited"
+  swiftCode: ABSAZAJJ
+  bic: ABSAZAJJ
+  branchCode: "632005"          # Absa universal branch code
+  country: ZA
+
+vault:
+  vaultId: PHARAOHAUTO_ABSAZAJJ_VAULT
+  vaultName: "PHAROAH AUTO INVESTMENTS - Absa"
+  currency: ZAR
+  status: PENDING
+  openingBalance: 0
+  pairedAccountNumber: "4066977251"
+  fundingPolicy: BANK_REFERENCED_SETTLEMENT_ONLY
+  entries: []
+
+trustProfile:
+  trusted: false
+  approvedPayout: false
+
+ledgerSync:
+  syncTargets: [ULL, UBL, CoreLedger, KoreLedger, BeneficiaryLedger, ComplianceLedger]
+  visibilityState: UNVERIFIED

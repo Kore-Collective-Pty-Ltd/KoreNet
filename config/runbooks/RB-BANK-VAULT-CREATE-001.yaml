@@ -75,7 +75,7 @@ notThisRunbook:
 
 implementation:
   executionPath: python-script
-  scriptPath: retired/pg-scripts/rb_bank_vault_create_001.py
+  scriptPath: Scripts/rb_bank_vault_create_001.py
 
 errorRouting:
   vault: korenet-vault-errors
