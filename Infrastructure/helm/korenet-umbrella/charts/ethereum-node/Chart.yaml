@@ -1,7 +1,0 @@
-apiVersion: v2
-name: ethereum-node
-description: Ethereum Node - Ethereum Full Node Service
-type: application
-version: 7.7.7
-appVersion: "7.7.7"
-category: blockchain

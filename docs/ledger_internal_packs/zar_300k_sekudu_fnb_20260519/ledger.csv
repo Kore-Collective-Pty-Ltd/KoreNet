@@ -1,2 +1,0 @@
-entry_id,recorded_at_utc,entry_type,amount,currency,beneficiary_name,beneficiary_bank,beneficiary_account,beneficiary_account_masked,method,payment_purpose,internal_approval_ref,bank_reference,bank_pop_filenames,bank_statement_line_ref,evidence_status,row_sha256
-INT-LED-20260519-A33F2A43,2026-05-19T13:18:16.006044+00:00,CREDIT,300000.00,ZAR,Daniel Sekudu,FNB,63068325498,****5498,UNSPECIFIED,UNSPECIFIED,UNSPECIFIED,"Kore Collective for ledger beneficiary",,,PENDING_BANK_EVIDENCE,45e77c68c041f6792e18b87f702418b49c209ef6b67055e2cc135e2dd6bd4384

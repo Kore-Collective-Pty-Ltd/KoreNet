@@ -1,2 +1,0 @@
-# GENERATED build manifest — detected third-party imports.
-# Produced by Scripts/remediate_estate_gaps.py; review pins before release.

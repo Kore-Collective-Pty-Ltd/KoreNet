@@ -1,7 +1,0 @@
-apiVersion: v2
-name: ledger-layers
-description: KoreNet Ledger Layers - SLT/DLT/BEL Orchestrated Ledger Layer Service
-type: application
-version: 7.7.7
-appVersion: "7.7.7"
-category: financial
