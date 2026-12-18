@@ -7,11 +7,11 @@
   "sourceRecordType": "usettl-member-bank-root",
   "category": "usettl-membership",
   "subcategory": "member-node-state",
-  "entityOrCustomerId": "DEUTDEFF",
+  "entityOrCustomerId": "DEUTDEDB",
   "koreId": null,
   "relationshipIds": [
     "BAP-DEUTDEDB-KORE-DE-001",
-    "DEUTDEFF"
+    "DEUTDEDB"
   ],
   "projectId": "usettl-member-registry",
   "releaseId": "777.1.1",
@@ -22,7 +22,7 @@
   "evidenceState": "WAITING_FOR_SOURCE",
   "memberNode": {
     "state": "BLOCKED",
-    "institutionId": "DEUTDEFF",
+    "institutionId": "DEUTDEDB",
     "nodeId": "deutsche-bank",
     "pairingId": "BAP-DEUTDEDB-KORE-DE-001",
     "signoffEvidenceRefs": [],
@@ -37,7 +37,7 @@
   "payload": {
     "member": {
       "bankNodeId": "deutsche-bank",
-      "bic": "DEUTDEFF",
+      "bic": "DEUTDEDB",
       "bankName": "Deutsche Bank",
       "jurisdiction": "DE",
       "membership": "ADMITTED",
@@ -69,13 +69,13 @@
   "evidenceRefs": [
     {
       "ref": "config/usettl/member-bank-roots.json",
-      "sha256": "cbd48d1040b76611122d8625444172bf8e289ac08a79bda5d32505070b27d397",
+      "sha256": "e94af6deda749c6e533f11c182fea6c8cfb683e927e7e427d31450e12dadbb8e",
       "kind": "usettl-member-registry",
       "pointer": "/members/24"
     },
     {
       "ref": "config/usettl/pairing-manifests/deutsche-bank.json",
-      "sha256": "0aaf4f29340080ed50b0dac91f325f1073612b04973f84be2b603bf6037a2cc2",
+      "sha256": "6a4f8b3fb34f3fbbd29c85d83ffe6293c2e8bc2e9466ed1b33583e2fb225963a",
       "kind": "ksscp-pairing-manifest"
     },
     {
@@ -101,9 +101,9 @@
     "publishState": "PUBLISHABLE",
     "topicNote": "Provisioned by infra/bicep/usettl-member-servicebus.bicep; publish receipts are recorded under artifacts/usettl/member-envelope-publish."
   },
-  "eventId": "c9211b00-4099-52ff-b164-67b5bb17da75",
-  "eventTimeUtc": "2026-12-16T14:21:39Z",
-  "correlationId": "57b36b28-1b31-5c46-8b95-c26b4cd83b0f",
-  "runId": "c9e09664-a069-5ba7-beb4-ee6af1840100",
-  "idempotencyKey": "090730a7dd7db84ff07abc5b4ca121279293f70afe234efcb6de8c9920eea872"
+  "eventId": "5c3db004-28ab-5d38-b4ba-e05e3584ead8",
+  "eventTimeUtc": "2026-12-18T04:22:56Z",
+  "correlationId": "02ea1dd8-82a9-544c-b8ba-28eafe44501d",
+  "runId": "76cc7c42-2db9-567e-8697-01832f558108",
+  "idempotencyKey": "6bd4fc387969adbb3dbf663ac71c0a5279cce0f64fec4baf2a2dd48a317d5173"
 }

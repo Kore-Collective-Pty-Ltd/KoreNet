@@ -273,7 +273,8 @@ nodes:
     institution:
       bic: DISCZAJJ
       country: ZA
-    # Candidate wiring key: discovery (not provisioned; no live map entry)
+    # Repository wiring map only; no provisioned bank connection is evidenced.
+    wiringKey: discovery
     status: CONNECTOR_MISSING
     capabilities:
       statementRead: NONE
@@ -292,7 +293,8 @@ nodes:
     institution:
       bic: GRIDZAJJ
       country: ZA
-    # Candidate wiring key: grindrod (not provisioned; no live map entry)
+    # Repository wiring map only; no provisioned bank connection is evidenced.
+    wiringKey: grindrod
     status: CONNECTOR_MISSING
     capabilities:
       statementRead: NONE
@@ -311,7 +313,8 @@ nodes:
     institution:
       bic: SASFZAJJ
       country: ZA
-    # Candidate wiring key: sasfin (not provisioned; no live map entry)
+    # Repository wiring map only; no provisioned bank connection is evidenced.
+    wiringKey: sasfin
     status: CONNECTOR_MISSING
     capabilities:
       statementRead: NONE
@@ -330,7 +333,8 @@ nodes:
     institution:
       bic: UBANZAJJ
       country: ZA
-    # Candidate wiring key: ubank (not provisioned; no live map entry)
+    # Repository wiring map only; no provisioned bank connection is evidenced.
+    wiringKey: ubank
     status: CONNECTOR_MISSING
     capabilities:
       statementRead: NONE
@@ -349,7 +353,8 @@ nodes:
     institution:
       bic: EMLMZAJJ
       country: ZA
-    # Candidate wiring key: eml-mutual (not provisioned; no live map entry)
+    # Repository wiring map only; no provisioned bank connection is evidenced.
+    wiringKey: eml-mutual
     status: CONNECTOR_MISSING
     capabilities:
       statementRead: NONE
@@ -368,7 +373,8 @@ nodes:
     institution:
       bic: SLIBZAJJ
       country: ZA
-    # Candidate wiring key: stanlib (not provisioned; no live map entry)
+    # Repository wiring map only; no provisioned bank connection is evidenced.
+    wiringKey: stanlib
     status: CONNECTOR_MISSING
     capabilities:
       statementRead: NONE
