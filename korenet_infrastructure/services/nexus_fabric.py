@@ -26,6 +26,8 @@ from contextlib import contextmanager
 from datetime import datetime, timezone
 from typing import Any, Callable, Dict, Iterator, List, Optional
 
+from .shared_state_store import interprocess_file_lock, write_json_state_atomic
+
 logger = logging.getLogger("KoreNet.NexusFabric")
 
 SOURCE = "nexus-fabric"
@@ -36,32 +38,9 @@ GENESIS_HASH = "0" * 64
 
 @contextmanager
 def _exclusive_file_lock(path: str) -> Iterator[None]:
-    """Cross-process advisory lock for the shared audit snapshot."""
-    lock_path = f"{path}.lock"
-    os.makedirs(os.path.dirname(os.path.abspath(path)), exist_ok=True)
-    with open(lock_path, "a+b") as fh:
-        if os.name == "nt":
-            import msvcrt
-
-            fh.seek(0, os.SEEK_END)
-            if fh.tell() == 0:
-                fh.write(b"\0")
-                fh.flush()
-            fh.seek(0)
-            msvcrt.locking(fh.fileno(), msvcrt.LK_LOCK, 1)
-            try:
-                yield
-            finally:
-                fh.seek(0)
-                msvcrt.locking(fh.fileno(), msvcrt.LK_UNLCK, 1)
-        else:
-            import fcntl
-
-            fcntl.flock(fh.fileno(), fcntl.LOCK_EX)
-            try:
-                yield
-            finally:
-                fcntl.flock(fh.fileno(), fcntl.LOCK_UN)
+    """Cross-process lock for the shared audit snapshot."""
+    with interprocess_file_lock(path):
+        yield
 
 
 def _now_iso() -> str:
@@ -184,13 +163,18 @@ class NexusFabric:
                 try:
                     with _exclusive_file_lock(self._persist_path):
                         self._load_persisted_chain()
-                        record = self._append_unlocked(
-                            audit,
-                            audit_id=audit_id,
-                            correlation_id=correlation_id,
-                            received_at=now,
-                        )
-                        self._persist()
+                        persisted = [dict(r) for r in self._chain]
+                        try:
+                            record = self._append_unlocked(
+                                audit,
+                                audit_id=audit_id,
+                                correlation_id=correlation_id,
+                                received_at=now,
+                            )
+                            self._persist()
+                        except Exception:
+                            self._chain = persisted
+                            raise
                 except Exception as exc:
                     self._emit(
                         "nexus.anchor.failed",
@@ -283,12 +267,10 @@ class NexusFabric:
         if not self._persist_path:
             return
         try:
-            tmp = f"{self._persist_path}.tmp"
-            with open(tmp, "w", encoding="utf-8") as fh:
-                json.dump(
-                    {"version": 1, "chain": self._chain}, fh, separators=(",", ":")
-                )
-            os.replace(tmp, self._persist_path)
+            write_json_state_atomic(
+                self._persist_path,
+                {"version": 1, "chain": self._chain},
+            )
         except Exception as exc:  # fail-closed
             self._emit(
                 "nexus.persist.failed",

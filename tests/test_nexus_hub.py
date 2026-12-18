@@ -248,3 +248,15 @@ def test_api_catalog_registration_event_and_afri_status(client: TestClient):
 
     graph = client.get("/api/v1/nexus/hub/graph").json()
     assert graph["operational"] is True
+
+
+def test_benjii_federation_catalog_carries_global_receiver_url_honestly():
+    hub = _hub()
+    twin = hub.get("benjii-twin-federation")
+    assert twin is not None
+    assert twin["metadata"]["globalFederationUrl"] == (
+        "https://fastapi.korenet.cloud/api/v1/benjii/twin"
+    )
+    assert twin["metadata"]["discoveryPath"] == "/api/v1/benjii/twin/federation"
+    assert twin["metadata"]["externalGeneralBenjiiConnection"] == "UNVERIFIED"
+    assert twin["metadata"]["receiverIsNotExternalIdentityEvidence"] is True

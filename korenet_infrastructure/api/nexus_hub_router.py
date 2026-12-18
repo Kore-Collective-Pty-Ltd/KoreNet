@@ -16,12 +16,17 @@ from fastapi import APIRouter, HTTPException, Query
 from pydantic import BaseModel, Field
 
 from ..services.nexus_hub import NexusHub
+from ..services.servicebus_event_sink import get_servicebus_event_sink
 from .benjii_twin_router import get_mesh_fanout
 from .nexus_fabric_router import get_nexus
 
 nexus_hub_router = APIRouter(prefix="/api/v1/nexus/hub", tags=["NEXUS Hub"])
 
-_hub = NexusHub(nexus=get_nexus(), mesh_fanout=get_mesh_fanout())
+_hub = NexusHub(
+    nexus=get_nexus(),
+    mesh_fanout=get_mesh_fanout(),
+    event_sink=get_servicebus_event_sink(),
+)
 
 
 def get_hub() -> NexusHub:

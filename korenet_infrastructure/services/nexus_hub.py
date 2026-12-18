@@ -253,7 +253,7 @@ class NexusHub:
                     "kind": "mesh-plane",
                     "domain": "nexus-integration",
                     "endpoint": endpoint,
-                    "healthPath": "/health",
+                    "healthPath": plane.get("healthPath", "/health"),
                     "capabilities": [plane["kind"], "memory-fanout"],
                     "dependencies": (
                         ["mcp-fabric-proxy"] if plane["name"] != "nexus-fabric" else []
@@ -334,6 +334,16 @@ class NexusHub:
                 "capabilities": ["twin-registration", "memory-fanout", "vectormesh"],
                 "dependencies": ["nexus-fabric", "sovereign-gateway"],
                 "dependencySource": "benjii-federation-contract",
+                "metadata": {
+                    "globalFederationUrl": env_url("BENJII_GLOBAL_FEDERATION_URL")
+                    or "https://fastapi.korenet.cloud/api/v1/benjii/twin",
+                    "discoveryPath": "/api/v1/benjii/twin/federation",
+                    "externalGeneralBenjiiConnection": "UNVERIFIED",
+                    "externalGeneralBenjiiEnrollment": (
+                        "config/federation/general-benjii-external-enrollment.v1.yaml"
+                    ),
+                    "receiverIsNotExternalIdentityEvidence": True,
+                },
                 "source": "nexus-core",
             },
             {
