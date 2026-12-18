@@ -178,13 +178,20 @@ class CertificationMatrixTests(TestCase):
         self.assertEqual(external["track"], "EXTERNAL_OPERATOR")
         self.assertEqual(external["engineeringEvidenceDimensions"], [])
         self.assertIn("Federation", external["independentEvidenceDimensions"])
-        self.assertEqual(matrix["summary"]["byCertification"], {"NOT_CERTIFIED": len(REGISTRY["nodes"])})
+        self.assertEqual(
+            matrix["summary"]["byCertification"],
+            {"NOT_CERTIFIED": len(REGISTRY["nodes"])},
+        )
 
     def test_all_mqsga_audits_are_not_inferred_from_registry(self):
         matrix = gen.build(REGISTRY)
         self.assertEqual(
             matrix["mqsga"]["summary"],
-            {"required": len(REGISTRY["nodes"]), "notEvidenced": len(REGISTRY["nodes"]), "independentlyVerified": 0},
+            {
+                "required": len(REGISTRY["nodes"]),
+                "notEvidenced": len(REGISTRY["nodes"]),
+                "independentlyVerified": 0,
+            },
         )
         self.assertEqual(
             list(gen.registry_validator.MQSGA_GATES), matrix["mqsga"]["gates"]
