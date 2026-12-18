@@ -45,6 +45,7 @@ jobs:
             /.github/workflows/runbook-executor-bootstrap-rollout.yml
             /Tools/runbook-executor/package.json
             /Tools/runbook-executor/package-lock.json
+            /Scripts/pnr_preflight_check.py
             /deploy/k8s/mcp-runbook-executor/
             /Infrastructure/rbac/korenet-api-rollout-executor-rbac.yaml
           sparse-checkout-cone-mode: false
