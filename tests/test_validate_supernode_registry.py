@@ -43,14 +43,18 @@ class SuperNodeRegistryTests(TestCase):
         wiring = validator._load(ROOT / REGISTRY["sources"]["bankWiring"])["nodes"]
         for node in REGISTRY["nodes"]:
             key = node.get("wiringKey")
-            if key not in {
-                "discovery",
-                "grindrod",
-                "sasfin",
-                "ubank",
-                "eml-mutual",
-                "stanlib",
-            } or node["status"] != "CONNECTOR_MISSING":
+            if (
+                key
+                not in {
+                    "discovery",
+                    "grindrod",
+                    "sasfin",
+                    "ubank",
+                    "eml-mutual",
+                    "stanlib",
+                }
+                or node["status"] != "CONNECTOR_MISSING"
+            ):
                 continue
             with self.subTest(node=node["id"]):
                 declared = wiring[key]

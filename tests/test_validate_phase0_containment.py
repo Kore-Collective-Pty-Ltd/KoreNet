@@ -150,6 +150,7 @@ def test_rejects_non_boolean_literal_even_under_runbook_disable_prefix(
         for item in findings
     )
 
+
 def _lick_control(deployment: Path, hpa: Path):
     return next(
         finding
