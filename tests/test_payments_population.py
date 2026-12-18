@@ -2,7 +2,7 @@
 
 Exercises build_population_plan (READ-ONLY plan) and PopulationExecutor
 (dry-run by default; actual inserts guarded and idempotent) with an in-memory
-fake reader and a fake async SQL connection (``_AsyncSqlConn`` surface).
+fake reader and a fake asyncpg connection.
 """
 
 import asyncio
@@ -48,7 +48,7 @@ def _rec(uetr, store, amount=None, currency="USD", status="PENDING"):
 
 
 class FakeConnection:
-    """Fake async SQL connection recording calls; simulates the NOT EXISTS claim."""
+    """Fake asyncpg-shaped connection recording calls; simulates the NOT EXISTS claim."""
 
     def __init__(self, existing_uetrs: set[str] | None = None):
         self._existing = set(existing_uetrs or set())
@@ -268,7 +268,7 @@ def test_execute_rejects_non_exact_amounts_before_sql(amount):
 def test_migration_enforces_exact_amount_checks_for_new_writes():
     migration = (
         __import__("pathlib")
-        .Path("retired/pg-deploy-db-migrations/20260720_payments_convergence_backfill.sql")
+        .Path("db/migrations/20260720_payments_convergence_backfill.sql")
         .read_text(encoding="utf-8")
     )
 
@@ -283,7 +283,7 @@ def test_migration_enforces_exact_amount_checks_for_new_writes():
 def test_migration_seeds_duplicate_safe_uetr_claim_registry():
     migration = (
         __import__("pathlib")
-        .Path("retired/pg-deploy-db-migrations/20260720_payments_convergence_backfill.sql")
+        .Path("db/migrations/20260720_payments_convergence_backfill.sql")
         .read_text(encoding="utf-8")
     )
 

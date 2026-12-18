@@ -279,16 +279,7 @@ def test_missing_database_configuration_refuses(monkeypatch) -> None:
         ),
     )
     monkeypatch.setenv("KOREID_ALLOCATION_PATH", "/tmp/whatever.csv")
-    for var in (
-        "KORENET_SQL_CONNECTION_STRING",
-        "SQL_CONNECTION_STRING",
-        "ConnectionStrings__SqlConnection",
-        "ConnectionStrings__FabricSqlDb",
-        "ConnectionStrings__KoreNetDb",
-        "SQL_SERVER",
-        "SQL_DATABASE",
-    ):
-        monkeypatch.delenv(var, raising=False)
+    monkeypatch.delenv("KORENET_PG_CONNECTION_STRING", raising=False)
 
     with pytest.raises(SystemExit):
         backfill.main()

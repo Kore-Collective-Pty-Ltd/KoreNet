@@ -142,3 +142,30 @@ def test_api_register_without_koreid_is_422(fed_client: TestClient):
     )
     assert resp.status_code == 422, resp.text
     assert resp.json()["detail"]["quarantined"] is True
+
+
+def test_api_federation_discovery_exposes_global_url_honestly(
+    fed_client: TestClient, monkeypatch: pytest.MonkeyPatch
+):
+    monkeypatch.delenv("BENJII_GLOBAL_FEDERATION_URL", raising=False)
+    resp = fed_client.get("/api/v1/benjii/twin/federation")
+    assert resp.status_code == 200, resp.text
+    body = resp.json()
+    assert body["globalUrl"] == "https://fastapi.korenet.cloud/api/v1/benjii/twin"
+    assert body["endpoints"]["register"].endswith("/api/v1/benjii/twin/register")
+    assert body["authentication"]["permission"] == "nexus:admin"
+    assert body["externalGeneralBenjii"]["connection"] == "UNVERIFIED"
+    assert body["externalGeneralBenjii"]["status"] == "NOT_VERIFIED"
+
+
+def test_api_federation_discovery_honours_configured_global_url(
+    fed_client: TestClient, monkeypatch: pytest.MonkeyPatch
+):
+    monkeypatch.setenv(
+        "BENJII_GLOBAL_FEDERATION_URL", "https://federation.example.test/benjii/twin/"
+    )
+    body = fed_client.get("/api/v1/benjii/twin/federation").json()
+    assert body["globalUrl"] == "https://federation.example.test/benjii/twin"
+    assert body["endpoints"]["alignment"] == (
+        "https://federation.example.test/benjii/twin/alignment"
+    )

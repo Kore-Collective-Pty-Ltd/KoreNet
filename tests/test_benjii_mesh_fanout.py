@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import json
 from typing import Any, Dict, List
 
 from korenet_infrastructure.services.benjii_mesh_fanout import MeshFanout
@@ -56,29 +57,64 @@ def test_fanout_mirrors_to_configured_planes():
     assert "nexus-fabric" in not_conf
 
 
-def test_fanout_routes_through_fabric_proxy_gate_and_signs():
+def test_fanout_posts_directly_and_mirrors_consolidated_audit_to_fabric():
     seen: List[Dict[str, Any]] = []
+    fabric_calls: List[Dict[str, Any]] = []
 
     def fake(url, payload, headers, timeout):
         seen.append({"url": url, "payload": payload, "headers": headers})
         return {"ok": True}
 
+    class FakeFabricBinding:
+        def execute(self, *, entity, operation, payload, correlation_id, required):
+            fabric_calls.append(
+                {
+                    "entity": entity,
+                    "operation": operation,
+                    "payload": payload,
+                    "correlation_id": correlation_id,
+                    "required": required,
+                }
+            )
+            return {
+                "ok": True,
+                "correlationId": correlation_id,
+                "result": {"stored": True},
+            }
+
     env = {
         "KOREMESH_URL": "http://koremesh.local",
-        "FABRIC_PROXY_URL": "http://fabric-proxy.local",
+        "FABRIC_PROXY_URL": "http://mcp-fabric-proxy.local/mcp",
         "KORE_LICK_HMAC_KEY": "dev-lick-key",
     }
-    fo = MeshFanout(transport=fake, env=env)
+    fo = MeshFanout(transport=fake, env=env, fabric_binding=FakeFabricBinding())
     rep = fo.planes_report()
-    assert rep["fabricProxyGate"] is True
+    assert rep["fabricMirrorConfigured"] is True
     assert rep["lickSigned"] is True
     out = fo.fan_out(_entry())
-    assert out["planes"][0]["viaFabricProxy"] is True
-    # routed through the fabric-proxy mirror endpoint, LICK-signed
-    assert seen[0]["url"].endswith("/api/v1/fabric/mirror")
-    assert seen[0]["payload"]["targetUrl"].endswith("/api/v1/mesh/store")
+
+    # Plane traffic is direct: fabric-proxy is an MCP write gate, not an HTTP relay.
+    assert seen[0]["url"] == "http://koremesh.local/api/v1/mesh/store"
+    assert "targetUrl" not in seen[0]["payload"]
+    assert "viaFabricProxy" not in out["planes"][0]
     assert "X-Kore-LICK-Signature" in seen[0]["headers"]
     assert "X-Correlation-Id" in seen[0]["headers"]
+
+    assert out["fabricMirror"]["ok"] is True
+    assert len(fabric_calls) == 1
+    assert fabric_calls[0]["entity"] == "memory/m1"
+    assert fabric_calls[0]["operation"] == "sql.execute"
+    assert fabric_calls[0]["required"] is False
+    sql_payload = fabric_calls[0]["payload"]
+    assert sql_payload["sql"].startswith("INSERT INTO [fabric].[audit_events]")
+    assert "$7" in sql_payload["sql"]
+    params = sql_payload["parameters"]
+    assert params[1] == "mesh.mirror"
+    assert params[2] == "m1"
+    details = json.loads(params[6])
+    assert "text" not in details
+    assert len(details["fanoutSha256"]) == 64
+    assert len(params[6]) <= 255  # live fabric.audit_events.details_json ceiling
 
 
 def test_fanout_failclosed_per_plane():
@@ -206,3 +242,93 @@ def test_monitor_probes_configured_planes():
     assert states["koremesh"] == "up"
     assert states["globalmesh"] == "down"
     assert states["nexus-fabric"] == "not-configured"
+
+
+def test_korechain_anchor_uses_live_api_contract_and_honest_finality_fields():
+    seen = []
+
+    def fake(url, payload, headers, timeout):
+        seen.append({"url": url, "payload": payload})
+        return {
+            "success": True,
+            "anchorHash": "a" * 64,
+            "txId": "korechain-" + "a" * 16,
+            "blockHeight": 7,
+            "timestamp": "2026-12-18T00:00:00Z",
+            "uetr": payload["uetr"],
+            "trn": payload["trn"],
+            "network": "korechain",
+            "anchorType": "LOCAL_HASH_CHAIN",
+            "externallyAnchored": False,
+            "durable": True,
+        }
+
+    fo = MeshFanout(
+        transport=fake,
+        env={"KORECHAIN_ANCHOR_URL": "http://korechain-api.default.svc:8080"},
+    )
+    out = fo.fan_out(_entry())
+    plane = [r for r in out["planes"] if r["plane"] == "korechain"][0]
+    assert seen[0]["url"] == "http://korechain-api.default.svc:8080/api/v1/anchor"
+    payload = seen[0]["payload"]
+    assert "anchor" not in payload
+    assert payload["uetr"] == "m1"
+    assert payload["trn"] == "memory-m1"
+    assert payload["koreId"] == GOOD_KOREID
+    assert payload["metadata"]["memoryId"] == "m1"
+    assert len(payload["metadata"]["textSha256"]) == 64
+    assert plane["synced"] is True
+    assert plane["anchorType"] == "LOCAL_HASH_CHAIN"
+    assert plane["externallyAnchored"] is False
+    assert plane["localAnchorOnly"] is True
+
+
+def test_monitor_uses_plane_specific_health_paths():
+    seen = []
+
+    def health(url, timeout):
+        seen.append(url)
+        return {"status": 200}
+
+    fo = MeshFanout(
+        health_transport=health,
+        env={
+            "SOVEREIGN_GATEWAY_URL": "http://fastapi.local:8000",
+            "NEXUS_FABRIC_URL": "http://fastapi.local:8000",
+            "KORECHAIN_ANCHOR_URL": "http://korechain.local:8080",
+        },
+    )
+    rep = fo.monitor()
+    assert rep["up"] == 3
+    assert "http://fastapi.local:8000/api/v1/gateway/health" in seen
+    assert "http://fastapi.local:8000/api/v1/nexus/health" in seen
+    assert "http://korechain.local:8080/health" in seen
+
+
+def test_default_health_probe_carries_lick_service_auth(monkeypatch):
+    import urllib.request
+
+    captured = {}
+
+    class FakeResponse:
+        status = 200
+
+        def __enter__(self):
+            return self
+
+        def __exit__(self, exc_type, exc, tb):
+            return False
+
+    def fake_urlopen(req, timeout):
+        captured["headers"] = dict(req.headers)
+        return FakeResponse()
+
+    monkeypatch.setattr(urllib.request, "urlopen", fake_urlopen)
+    fo = MeshFanout(env={"KORE_LICK_HMAC_KEY": "dev-lick-key"})
+    assert fo._signed_health("http://nexus.local/api/v1/nexus/health", 1.0) == {
+        "status": 200
+    }
+    headers = {k.lower(): v for k, v in captured["headers"].items()}
+    assert headers.get("x-lick-sig")
+    assert headers.get("x-lick-ts")
+    assert headers.get("x-lick-variant") == "sovereign"
