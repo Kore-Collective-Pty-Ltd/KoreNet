@@ -1,8 +1,0 @@
-{
-  "id": "txn-example-0001",
-  "amount": 1000,
-  "currency": "USD",
-  "from": "acct-123",
-  "to": "acct-456",
-  "narrative": "Test transaction for Universal LICK"
-}

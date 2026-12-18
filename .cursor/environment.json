@@ -1,3 +1,0 @@
-{
-  "install": "export PATH=\"$HOME/.local/bin:$PATH\"; if command -v az >/dev/null 2>&1; then az extension add --name azure-devops --yes 2>/dev/null || true; fi; echo 'Deploy: ADO portal pipeline korenet-api-go-live-deploy (no PAT files)'"
-}

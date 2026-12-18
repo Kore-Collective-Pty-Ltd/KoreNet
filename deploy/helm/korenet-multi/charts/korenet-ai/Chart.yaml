@@ -1,6 +1,0 @@
-apiVersion: v2
-name: korenet-ai
-description: KoreNet AI Service — Tier 1 (akskoreneet)
-type: application
-version: 7.7.7
-appVersion: "7.7.7"

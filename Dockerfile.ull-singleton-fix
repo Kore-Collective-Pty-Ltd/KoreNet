@@ -1,6 +1,0 @@
-# Binary overlay: DI lifetime fix for ULL in-memory state services
-# (IAzureGlobalValidatorNetwork, ICBDCIntegrationService,
-# IGlobalBankingIntegrationService scoped -> singleton).
-FROM korenetsacr.azurecr.io/korenet/api@sha256:3bf9205613c68085ea888b13d9028602efcf1e7dec11b234443b68a0d8c9d1fe
-COPY KoreNet.API/bin/Release/net10.0/KoreNet.API.dll /app/KoreNet.API.dll
-COPY Common.Fabric/bin/Release/net10.0/Common.Fabric.dll /app/Common.Fabric.dll

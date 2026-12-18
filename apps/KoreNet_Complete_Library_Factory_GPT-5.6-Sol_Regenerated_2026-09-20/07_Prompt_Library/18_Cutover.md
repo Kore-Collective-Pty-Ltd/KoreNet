@@ -1,3 +1,0 @@
-# KoreNet Prompt — 18_Cutover
-
-FREEZE → SNAPSHOT → VERIFY → APPROVE → ACTIVATE → TEST → RECONCILE → ATTEST → CERTIFY → SEAL, with rollback.

@@ -1,6 +1,0 @@
-apiVersion: v2
-name: elite-bank
-description: KoreNet Elite Bank Portal - Rails & Bank Management
-type: application
-version: 7.7.7
-appVersion: "7.7.7"

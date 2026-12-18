@@ -1,6 +1,0 @@
-apiVersion: v2
-name: korecardorchestrator
-description: Universal KoreCard Orchestrator with AI/ML and cross-module integration
-type: application
-version: 7.7.7
-appVersion: "7.7.7"
