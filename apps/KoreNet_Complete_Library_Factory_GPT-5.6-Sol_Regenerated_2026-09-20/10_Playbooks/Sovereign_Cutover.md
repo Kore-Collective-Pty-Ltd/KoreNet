@@ -1,3 +1,0 @@
-# Playbook — Sovereign_Cutover
-
-FREEZE → SNAPSHOT → VERIFY → APPROVE → ACTIVATE → TEST → RECONCILE → ATTEST → CERTIFY → SEAL.

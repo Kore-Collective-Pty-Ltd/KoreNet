@@ -1,7 +1,7 @@
 {
   "name": "mcp-atomic-settlement-server",
   "version": "1.0.0",
-  "description": "KoreNet MCP server — atomic settlement read-only observability and gated runbook proposal tools",
+  "description": "KoreNet MCP server \u00e2\u20ac\u201d atomic settlement read-only observability and gated runbook proposal tools",
   "main": "dist/index.js",
   "scripts": {
     "build": "tsc",
@@ -33,5 +33,12 @@
   },
   "engines": {
     "node": ">=20"
+  },
+  "jest": {
+    "preset": "ts-jest",
+    "testEnvironment": "node",
+    "testMatch": [
+      "<rootDir>/src/**/*.test.ts"
+    ]
   }
 }

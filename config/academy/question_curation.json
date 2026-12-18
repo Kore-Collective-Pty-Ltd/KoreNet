@@ -1,5 +1,0 @@
-{
- "schema": "korenet.academy-question-curation/v1",
- "policy": "A generated question becomes exam-eligible only when an approved decision's fingerprint matches the question's current fingerprint. Any stem/option change produces a new fingerprint and revokes eligibility (CURATED_STALE_APPROVAL). Decisions are human/policy acts — record reviewer and decidedAt; never let a generator write approvals.",
- "decisions": []
-}

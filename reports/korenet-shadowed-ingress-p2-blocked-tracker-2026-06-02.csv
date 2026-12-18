@@ -1,6 +1,0 @@
-snapshot_date,host,phase,decision_status,missing_dark_classification,blocking_reason,prerequisite_owner,prerequisite_action,target_unblock_date_utc,current_status,last_review_utc,notes
-2026-06-02,admin-backend.korenet.cloud,P2-Blocked,blocked-missing-service,missing-no-backend,No backend service deployed,,Build and deploy service backend + health endpoint,,blocked,,
-2026-06-02,cardgateway.korenet.cloud,P2-Blocked,blocked-missing-service,missing-no-backend,No backend service deployed,,Build and deploy service backend + health endpoint,,blocked,,
-2026-06-02,correspondence.korenet.cloud,P2-Blocked,blocked-missing-service,missing-no-backend,No backend service deployed,,Build and deploy service backend + health endpoint,,blocked,,
-2026-06-02,security.korenet.cloud,P2-Blocked,blocked-missing-service,missing-no-backend,No backend service deployed,,Build and deploy service backend + health endpoint,,blocked,,
-2026-06-02,virtualcards.korenet.cloud,P2-Blocked,blocked-missing-service,missing-no-backend,No backend service deployed,,Build and deploy service backend + health endpoint,,blocked,,

@@ -1,7 +1,0 @@
-apiVersion: v2
-name: deploy-job
-description: Deploy Job - Deployment Orchestration Job
-type: application
-version: 7.7.7
-appVersion: "7.7.7"
-category: jobs

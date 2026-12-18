@@ -1,6 +1,0 @@
-apiVersion: v2
-name: korechain-api
-description: KoreChain API Service
-type: application
-version: 7.7.7
-appVersion: "7.7.7"

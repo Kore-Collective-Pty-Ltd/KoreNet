@@ -1,3 +1,0 @@
-<Project>
-  <!-- Empty targets shadow so the repo-root Directory.Build.targets does not run for this MAUI app. -->
-</Project>
