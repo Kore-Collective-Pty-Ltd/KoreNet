@@ -1,5 +1,5 @@
 # Publishes repaired bank-bound events to rail-events on the namespace
-# reachable via EDGE_INSTRUCTION_BUS_URL (korenet-servicebus) — the live
+# reachable via EDGE_INSTRUCTION_BUS_URL (korenet-servicebus-premium) — the live
 # bank-agent delivery channel. Runs inside a *-agent-node pod.
 import json, os, sys
 from azure.servicebus import ServiceBusClient, ServiceBusMessage

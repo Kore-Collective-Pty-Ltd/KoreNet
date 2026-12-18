@@ -36,7 +36,7 @@ RUN wget https://dot.net/v1/dotnet-install.sh -O /tmp/dotnet-install.sh \
 # pymssql connects to the SQL Server estate for script execution and
 # __EFMigrationsHistory drift reconciliation (SQL 2714 repair).
 # The runtime tool install also resolves a package missing
-# DotnetToolSettings.xml and fails, crashlooping the pod —
+# DotnetToolSettings.xml and fails, crashlooping the pod â€”
 # preinstall with an explicit symlink into PATH.
 ENV PATH="/root/.dotnet/tools:${PATH}"
 RUN dotnet tool install --global dotnet-ef --version 10.0.3 \
@@ -50,9 +50,16 @@ RUN pip install --no-cache-dir \
     requests \
     azure-storage-blob
 
-# Bake the repository source tree. Build context MUST be the repo root:
+# Bake the repository source tree. Build context MUST be the complete repo
+# root, not a hand-filtered project closure. Runtime 'dotnet ef' builds span
+# transitive project references and Content/None copy items; an incomplete
+# closure surfaces only as generic 'Build failed' errors inside the job.
+# Preferred local-context form:
 #   az acr build -r korenetsacr -f Infrastructure/migration-runner/Dockerfile \
 #       -t korenet/migration-runner:<tag> .
+# For large local trees use ACR remote source / task build against the pushed
+# commit instead of packing the local checkout, while preserving this same
+# complete-root context contract.
 # The runner executes 'dotnet ef database update' for every project in
 # EF_PROJECTS and applies SQL/Python scripts discovered under SCRIPTS_DIR,
 # which defaults to /app/korenet - the repo root baked here. Without this the

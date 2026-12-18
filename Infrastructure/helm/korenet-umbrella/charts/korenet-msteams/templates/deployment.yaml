@@ -6,6 +6,7 @@ metadata:
   annotations:
     argocd.argoproj.io/sync-options: Replace=true
 spec:
+  revisionHistoryLimit: {{ .Values.revisionHistoryLimit | default 2 }}
   {{- if not .Values.autoscaling.enabled }}
   replicas: {{ .Values.replicaCount }}
   {{- end }}
@@ -49,7 +50,7 @@ spec:
             # so that Kubernetes last-one-wins semantics keep the
             # critical secret-backed env vars below authoritative).
             {{- if and .Values.env (kindIs "slice" .Values.env) }}
-{{- $reservedEnv := dict "ASPNETCORE_URLS" true "AzureServiceBus__BondConnectionString" true "AzureServiceBus__ConnectionString" true "BotAgents__13__AppId" true "BotAgents__13__AppPassword" true "BotAgents__13__Name" true "ConnectionStrings__FabricDb" true "ConnectionStrings__FabricSqlDb" true "ConnectionStrings__PostgresConnection" true "ConnectionStrings__Redis" true "DATABASE_CONNECTION_STRING" true "Events__ServiceBus__BondConnectionString" true "FABRIC_DB_PROVIDER" true "JWT__SecretKey" true "KORE_DB_PROVIDER" true "MicrosoftGraph__ClientId" true "MicrosoftGraph__ClientSecret" true "MicrosoftGraph__TenantId" true "POSTGRES_CONNECTION_STRING" true "REDIS_CONNECTION_STRING" true "SERVICEBUS_CONNECTION_STRING" true "SERVICE_BUS_BOND_NAMESPACE" true}}
+{{- $reservedEnv := dict "ASPNETCORE_URLS" true "AzureServiceBus__BondConnectionString" true "AzureServiceBus__ConnectionString" true "BotAgents__13__AppId" true "BotAgents__13__AppPassword" true "BotAgents__13__Name" true "ConnectionStrings__FabricDb" true "ConnectionStrings__FabricSqlDb" true "ConnectionStrings__Redis" true "DATABASE_CONNECTION_STRING" true "Events__ServiceBus__BondConnectionString" true "FABRIC_DB_PROVIDER" true "JWT__SecretKey" true "KORE_DB_PROVIDER" true "MicrosoftGraph__ClientId" true "MicrosoftGraph__ClientSecret" true "MicrosoftGraph__TenantId" true "REDIS_CONNECTION_STRING" true "SERVICEBUS_CONNECTION_STRING" true "SERVICE_BUS_BOND_NAMESPACE" true}}
             {{- range $item := .Values.env }}
             {{- if not (hasKey $reservedEnv $item.name) }}
             {{- toYaml (list $item) | nindent 12 }}
@@ -111,7 +112,7 @@ spec:
                   key: azure-servicebus-bond-connection-string
                   optional: true
             - name: SERVICE_BUS_BOND_NAMESPACE
-              value: "korenet-sbus-alias.servicebus.windows.net"
+              value: "korenet-servicebus-premium.servicebus.windows.net"
             - name: JWT__SecretKey
               valueFrom:
                 secretKeyRef:
@@ -125,13 +126,8 @@ spec:
             - name: ConnectionStrings__FabricDb
               valueFrom:
                 secretKeyRef:
-                  name: korenet-postgres-conn
-                  key: ConnectionStrings__FabricDb
-            - name: ConnectionStrings__PostgresConnection
-              valueFrom:
-                secretKeyRef:
                   name: korenet-secrets
-                  key: postgres-connection-string
+                  key: database-connection-string
             - name: ConnectionStrings__FabricSqlDb
               valueFrom:
                 secretKeyRef:
@@ -141,11 +137,6 @@ spec:
               value: sqlserver
             - name: FABRIC_DB_PROVIDER
               value: sqlserver
-            - name: POSTGRES_CONNECTION_STRING
-              valueFrom:
-                secretKeyRef:
-                  name: korenet-secrets
-                  key: postgres-connection-string
             - name: MicrosoftGraph__TenantId
               valueFrom:
                 secretKeyRef:

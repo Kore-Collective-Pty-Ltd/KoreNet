@@ -60,6 +60,8 @@ jobs:
         run: |
           set -euo pipefail
           export KWF_TEST_SQL="Server=127.0.0.1,${SQL_TEST_PORT};User Id=sa;Password=${SQL_TEST_PASSWORD};Encrypt=True;TrustServerCertificate=True;Connection Timeout=15"
+          # Each kwf_it_* database is created by the gated startup migration path.
+          export KORENET_STARTUP_MIGRATIONS=true
           dotnet test KoreWorkflow.Fabric.Module.Tests/KoreWorkflow.Fabric.Module.Tests.csproj \
             --configuration Release --nologo --logger trx --results-directory TestResults/workflow-fabric
           test -z "$(find TestResults/workflow-fabric -name '*.trx' -exec grep -l 'outcome="NotExecuted"' {} +)" \

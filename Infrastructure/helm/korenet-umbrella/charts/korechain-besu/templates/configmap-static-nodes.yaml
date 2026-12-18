@@ -1,0 +1,10 @@
+{{- if (.Values.p2p | default dict).staticNodes }}
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: {{ include "korechain-besu.fullname" . }}-static-nodes
+  labels:
+    {{- include "korechain-besu.labels" . | nindent 4 }}
+data:
+  static-nodes.json: {{ toJson .Values.p2p.staticNodes | quote }}
+{{- end }}

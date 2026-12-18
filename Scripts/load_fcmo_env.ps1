@@ -80,9 +80,9 @@ if ($sbConn) {
     $env:BOND_SERVICEBUS_CONNECTION_STRING   = $sbConn
     $env:OPS_SERVICEBUS_CONNECTION_STRING    = $sbConn
 }
-$env:SERVICE_BUS_NAMESPACE_FQDN = "korenet-servicebus.servicebus.windows.net"
-$env:SERVICE_BUS_NAMESPACE      = "korenet-servicebus"
-$env:AZURE_SERVICEBUS_NAMESPACE = "korenet-servicebus.servicebus.windows.net"
+$env:SERVICE_BUS_NAMESPACE_FQDN = "korenet-servicebus-premium.servicebus.windows.net"
+$env:SERVICE_BUS_NAMESPACE      = "korenet-servicebus-premium"
+$env:AZURE_SERVICEBUS_NAMESPACE = "korenet-servicebus-premium.servicebus.windows.net"
 
 $ehConn = Get-KvSecretOptional @(
     "EVENTHUB-CONNECTION-STRING",

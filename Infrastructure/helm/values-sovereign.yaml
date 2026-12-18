@@ -103,8 +103,8 @@ global:
   messaging:
     azureServiceBus:
       enabled: true
-      namespace: korenet-servicebus
-      endpoint: korenet-servicebus.servicebus.windows.net
+      namespace: korenet-servicebus-premium
+      endpoint: korenet-servicebus-premium.servicebus.windows.net
       premiumTier: true
       cmkEncryption: true
       cmkKeyName: KORE-SERVICEBUS-ENCRYPTION-KEY

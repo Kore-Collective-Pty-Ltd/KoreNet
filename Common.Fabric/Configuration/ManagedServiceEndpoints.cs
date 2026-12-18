@@ -12,7 +12,7 @@ namespace Common.Fabric.Configuration
         public const string SqlHost = "korenet-sql-san-prod.database.windows.net";
         public const int SqlPort = 1433;
 
-        public const string ServiceBusNamespace = "korenet-sbus-alias.servicebus.windows.net";
+        public const string ServiceBusNamespace = "korenet-servicebus-premium.servicebus.windows.net";
         public const int ServiceBusHttpsPort = 443;
         public const int ServiceBusAmqpTlsPort = 5671;
 

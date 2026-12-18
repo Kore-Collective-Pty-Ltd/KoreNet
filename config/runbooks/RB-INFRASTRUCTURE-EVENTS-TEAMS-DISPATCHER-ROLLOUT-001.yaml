@@ -19,7 +19,7 @@ contract:
 
 fixedTarget:
   resourceGroup: korenetprod
-  namespace: korenet-servicebus
+  namespace: korenet-servicebus-premium
   topic: korenet-infrastructure-events
   subscription: teams-dispatcher-live-v2
   kubernetesNamespace: default

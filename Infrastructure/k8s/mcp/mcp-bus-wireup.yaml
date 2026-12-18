@@ -40,9 +40,9 @@ data:
   QUANTUM_MODE: "true"
   WORLD_MODE: "true"
 
-  # ── Primary MCP Service Bus (korenet-servicebus) ─────────────────────
-  SERVICE_BUS_NAMESPACE_FQDN: "korenet-servicebus.servicebus.windows.net"
-  SERVICE_BUS_NAMESPACE: "korenet-servicebus"
+  # ── Primary MCP Service Bus (korenet-servicebus-premium) ─────────────────────
+  SERVICE_BUS_NAMESPACE_FQDN: "korenet-servicebus-premium.servicebus.windows.net"
+  SERVICE_BUS_NAMESPACE: "korenet-servicebus-premium"
 
   # ── MCP SB topics — control plane + sovereign ─────────────────────────────
   SB_TOPIC_SENTINEL_EVENTS: "sentinel-events"
@@ -84,8 +84,8 @@ data:
   SB_TOPIC_INFRASTRUCTURE_ERRORS: "korenet-infrastructure-errors"
   SB_TOPIC_VAULT_ERRORS: "korenet-vault-errors"
 
-  # ── Operational SB namespace (korenet-servicebus — settlement/payment ops) ─
-  OPS_SERVICE_BUS_NAMESPACE_FQDN: "korenet-servicebus.servicebus.windows.net"
+  # ── Operational SB namespace (korenet-servicebus-premium — settlement/payment ops) ─
+  OPS_SERVICE_BUS_NAMESPACE_FQDN: "korenet-servicebus-premium.servicebus.windows.net"
   OPS_SB_TOPIC_PAYMENTS_SA_TRANSACTIONS: "payments-sa-transactions"
   OPS_SB_TOPIC_PAYMENTS_SA_SETTLEMENT: "payments-sa-settlement"
   OPS_SB_TOPIC_PAYMENTS_SA_COMPLIANCE: "payments-sa-compliance"
@@ -195,7 +195,7 @@ metadata:
     version: "7.7.7"
 data:
   # ── Inbound: Graph → SB (Teams messages/events delivered to SB) ───────────
-  GRAPH_INBOUND_SB_NAMESPACE: "korenet-servicebus.servicebus.windows.net"
+  GRAPH_INBOUND_SB_NAMESPACE: "korenet-servicebus-premium.servicebus.windows.net"
   GRAPH_INBOUND_SB_TOPIC: "korenet-graph-events"
 
   # ── Outbound: SB → Graph → Teams (SB events bridged to Teams channels) ────

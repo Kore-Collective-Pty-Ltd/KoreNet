@@ -57,9 +57,12 @@ pdb:
   minAvailable: 1
 
 secretEnv:
-  - name: Data__PostgresConnectionString
-    secretName: korenet-correspondent-secrets
-    secretKey: postgres-connection-string
+  - name: KORENET_SQL_CONNECTION_STRING
+    secretName: korenet-secrets
+    secretKey: database-connection-string
+  - name: ConnectionStrings__FabricDb
+    secretName: korenet-secrets
+    secretKey: database-connection-string
 
 livenessProbe:
   httpGet:
