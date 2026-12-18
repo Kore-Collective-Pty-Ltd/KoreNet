@@ -132,7 +132,7 @@ spec:
         - sh
         - -c
         - set -eu && rm -rf /tmp/fleet-manifests/* && for partdir in /tmp/fleet-manifest-parts/*/; do for f in "$partdir"*__*; do [ -e "$f" ] || continue; base="$(basename "$f")"; folder="${base%%__*}"; key="${base#*__}"; name="${key%_*}.${key##*_}"; mkdir -p "/tmp/fleet-manifests/$folder"; cp "$f" "/tmp/fleet-manifests/$folder/$name"; done; done
-        image: korenetsacr.azurecr.io/korenet/korenet-infrastructure-fastapi@sha256:8af8d1fd37617e010ff7558ab1e1837129cf7e067af588b676f849d166831d6a
+        image: korenetsacr.azurecr.io/korenet/korenet-infrastructure-fastapi@sha256:e90d5d19f4f420ba2561bedf4ef592e05b9ebf238240e0e4ed48a17d80b61f83
         imagePullPolicy: IfNotPresent
         name: sync-fleet-manifests
         volumeMounts:
@@ -155,7 +155,7 @@ spec:
           readOnly: true
       containers:
       - name: korenet-infrastructure-fastapi
-        image: korenetsacr.azurecr.io/korenet/korenet-infrastructure-fastapi@sha256:baf310a478975699c6fba96d85790043bb33736808bd12f5ac8bd4a542168ba8
+        image: korenetsacr.azurecr.io/korenet/korenet-infrastructure-fastapi@sha256:e90d5d19f4f420ba2561bedf4ef592e05b9ebf238240e0e4ed48a17d80b61f83
         imagePullPolicy: IfNotPresent
         ports:
         - containerPort: 8000
@@ -737,10 +737,11 @@ spec:
         - name: UNIFIED_SETTLEMENT_RAIL_DISPATCHER
           value: 'true'
         # NEXUS integration plane. NEXUS_FABRIC_URL and SOVEREIGN_GATEWAY_URL
-        # intentionally point back at this FastAPI service because the receivers
-        # are mounted in korenet_infrastructure/api/app.py. The shared RWX volume
-        # below is the cross-replica backing store for the audit chain plus the
-        # small federation/vector/gateway control-state documents.
+        # use the pod-local receiver instead of hairpinning through Service load
+        # balancing: an ingest must never fan out into a mixed-version peer during
+        # a rolling upgrade. Cross-replica coherence comes from the shared RWX
+        # volume below, not from the loopback hop. Hub/federation URLs stay on the
+        # service address because they are discovery/inventory endpoints.
         - name: BENJII_NEXUS_AUDIT_PATH
           value: /var/lib/korenet-nexus/nexus-audit.json
         - name: BENJII_VECTORMESH_PATH
@@ -750,9 +751,9 @@ spec:
         - name: SOVEREIGN_GATEWAY_STATE_PATH
           value: /var/lib/korenet-nexus/sovereign-gateway.json
         - name: NEXUS_FABRIC_URL
-          value: http://korenet-infrastructure-fastapi.default.svc.cluster.local:8000
+          value: http://127.0.0.1:8000
         - name: SOVEREIGN_GATEWAY_URL
-          value: http://korenet-infrastructure-fastapi.default.svc.cluster.local:8000
+          value: http://127.0.0.1:8000
         - name: NEXUS_HUB_URL
           value: http://korenet-infrastructure-fastapi.default.svc.cluster.local:8000
         - name: BENJII_TWIN_FEDERATION_URL
