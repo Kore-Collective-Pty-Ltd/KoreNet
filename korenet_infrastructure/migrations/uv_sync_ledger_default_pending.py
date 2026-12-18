@@ -16,7 +16,7 @@ import logging
 from datetime import datetime, timezone
 
 from korenet_infrastructure.persistence.sync_ledger_schema import (
-    sql_connect,
+    asyncpg_connect,
     resolve_sql_connection_string,
 )
 
@@ -24,7 +24,7 @@ logger = logging.getLogger(__name__)
 
 
 async def _run(conn_str: str) -> dict:
-    conn = await sql_connect(conn_str)
+    conn = await asyncpg_connect(conn_str)
     applied: list[str] = []
     skipped: list[str] = []
     try:

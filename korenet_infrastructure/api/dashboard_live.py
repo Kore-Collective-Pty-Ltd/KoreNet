@@ -524,6 +524,391 @@ def _superadmin_tenants() -> Dict[str, Any]:
     }
 
 
+# ---------------------------------------------------------------------------
+# Ledger dashboard — SQL-backed truth/finality/reporting reads (mcp-ledger).
+#
+# These handlers back ledger_getTruthState / ledger_getReportingSnapshot /
+# ledger_getFinalityStatus. They are READ-ONLY aggregates over the canonical
+# Azure SQL stores (korenet_fabric): settlement_transactions and
+# ledger_finality.transactions, mirroring the .NET LedgerMonitoringController
+# queries. Fail-closed doctrine: a missing/unreachable DB raises
+# ProductionLiveError (honest FAIL_GATE) — a failed optional count is reported
+# as null with an explicit UNAVAILABLE marker, never as a fabricated zero.
+# ---------------------------------------------------------------------------
+
+_LEDGER_TRUTH_NOTE = (
+    "read/report surface; counts are real SQL aggregates over the named "
+    "store, but no rail/ledger/bank verification evidence is held here — "
+    "verification claims require upstream evidence"
+)
+
+# Case-insensitive terminal failure statuses in settlement_transactions.status.
+_LEDGER_FAILED_STATES = (
+    "failed",
+    "rejected",
+    "returned",
+    "reversed",
+    "cancelled",
+    "exception",
+    "error",
+)
+
+# Canonical finality aggregate — mirrors KoreNet.API LedgerMonitoringController
+# GET /api/v1/ledger/finality exactly (same table, same columns).
+_LEDGER_FINALITY_SQL = (
+    "SELECT COUNT(*) AS total, "
+    "SUM(CASE WHEN SettledAt IS NOT NULL THEN 1 ELSE 0 END) AS settled, "
+    "SUM(CASE WHEN PostedAt IS NOT NULL THEN 1 ELSE 0 END) AS posted, "
+    "SUM(CASE WHEN AvailableAt IS NOT NULL THEN 1 ELSE 0 END) AS available, "
+    "SUM(CASE WHEN SpendableAt IS NOT NULL THEN 1 ELSE 0 END) AS spendable, "
+    "SUM(CASE WHEN IsInViolation = 1 THEN 1 ELSE 0 END) AS inViolation, "
+    "SUM(CASE WHEN IsFrozen = 1 THEN 1 ELSE 0 END) AS frozen, "
+    "SUM(CASE WHEN LickSignature IS NULL OR LickSignature = '' THEN 1 ELSE 0 END) AS unsigned, "
+    "SUM(CASE WHEN StateChainHash IS NULL OR StateChainHash = '' THEN 1 ELSE 0 END) AS missingChainHash, "
+    "COUNT(DISTINCT Uetr) AS distinctUetrs "
+    "FROM ledger_finality.transactions"
+)
+
+
+def _ledger_db_conninfo() -> Optional[tuple]:
+    """Resolve (raw_connstr, database) for the ledger/settlement fabric DB.
+
+    Uses the canonical SQL env precedence via resolve_sql_connection_string.
+    Never hardcodes credentials. Mirrors korenet_tools_router.
+    """
+    from korenet_infrastructure.persistence.sync_ledger_schema import (
+        resolve_sql_connection_string,
+    )
+
+    raw = resolve_sql_connection_string()
+    if not raw:
+        return None
+    fabric_db = os.environ.get("KORENET_DB_FABRIC", "korenet_fabric")
+    return raw, fabric_db
+
+
+def _ledger_connect():
+    """Open a pyodbc connection to the fabric DB (fail-closed)."""
+    from korenet_infrastructure.persistence.sync_ledger_schema import pyodbc_connect
+
+    info = _ledger_db_conninfo()
+    if info is None:
+        raise ProductionLiveError(
+            "Ledger SQL connection string not configured "
+            "(KORENET_SQL_CONNECTION_STRING resolution chain empty)"
+        )
+    raw, fabric_db = info
+    return pyodbc_connect(raw, database=fabric_db)
+
+
+def _ledger_fetchone(conn: Any, sql: str) -> Optional[Dict[str, Any]]:
+    cur = conn.cursor()
+    cur.execute(sql)
+    row = cur.fetchone()
+    if row is None:
+        return None
+    cols = [d[0] for d in cur.description]
+    return dict(zip(cols, row))
+
+
+def _ledger_fetchall(conn: Any, sql: str) -> List[Dict[str, Any]]:
+    cur = conn.cursor()
+    cur.execute(sql)
+    rows = cur.fetchall()
+    cols = [d[0] for d in cur.description]
+    return [dict(zip(cols, r)) for r in rows]
+
+
+def _ledger_count(conn: Any, tables: List[str], where: str = "") -> Dict[str, Any]:
+    """COUNT(*) over the first resolvable candidate table.
+
+    Returns {"count": int|None, "state": ..., "table": ...}. None + UNAVAILABLE
+    when every candidate fails (missing table/column) — never a fabricated zero.
+    """
+    error: Optional[str] = None
+    for table in tables:
+        sql = f"SELECT COUNT(*) AS c FROM {table}"
+        if where:
+            sql += f" WHERE {where}"
+        try:
+            row = _ledger_fetchone(conn, sql)
+            return {
+                "count": int(row["c"] or 0) if row else 0,
+                "state": "REPORTED",
+                "table": table,
+            }
+        except Exception as exc:  # noqa: BLE001 - try next candidate schema
+            error = str(exc)
+    return {"count": None, "state": "UNAVAILABLE", "table": None, "error": error}
+
+
+def _num(value: Any) -> int:
+    """Coerce a SQL aggregate to int; NULL sums over empty sets are real zeros."""
+    if value is None:
+        return 0
+    return int(value)
+
+
+def _ledger_finality_status() -> Dict[str, Any]:
+    """Finality aggregate over ledger_finality.transactions (.NET parity)."""
+    conn = _ledger_connect()
+    try:
+        try:
+            row = _ledger_fetchone(conn, _LEDGER_FINALITY_SQL)
+        except Exception as exc:  # noqa: BLE001
+            raise ProductionLiveError(
+                f"ledger_finality.transactions aggregate query failed: {exc}"
+            ) from exc
+        if row is None:
+            raise ProductionLiveError("ledger_finality aggregate returned no row")
+
+        total = _num(row.get("total"))
+        settled = _num(row.get("settled"))
+        in_violation = _num(row.get("inViolation"))
+        frozen = _num(row.get("frozen"))
+        unsigned = _num(row.get("unsigned"))
+        missing_chain = _num(row.get("missingChainHash"))
+        return {
+            "source": "ledger_finality.transactions",
+            "total": total,
+            "settled": settled,
+            "posted": _num(row.get("posted")),
+            "available": _num(row.get("available")),
+            "spendable": _num(row.get("spendable")),
+            "notSettled": total - settled,
+            "inViolation": in_violation,
+            "frozen": frozen,
+            "unsigned": unsigned,
+            "missingChainHash": missing_chain,
+            "distinctUetrs": _num(row.get("distinctUetrs")),
+            "finalityIntegrityClean": total > 0
+            and in_violation == 0
+            and frozen == 0
+            and unsigned == 0
+            and missing_chain == 0,
+            "truthNote": _LEDGER_TRUTH_NOTE,
+        }
+    finally:
+        conn.close()
+
+
+def _failed_states_sql(column: str = "status") -> str:
+    quoted = ", ".join(f"'{state}'" for state in _LEDGER_FAILED_STATES)
+    return f"LOWER({column}) IN ({quoted})"
+
+
+def _not_failed_states_sql(column: str = "status") -> str:
+    quoted = ", ".join(f"'{state}'" for state in _LEDGER_FAILED_STATES)
+    return f"LOWER({column}) NOT IN ({quoted})"
+
+
+def _ledger_truth_state() -> Dict[str, Any]:
+    """Settlement truth state over the canonical settlement pipeline stores.
+
+    Mirrors the SettlementTruthStatus shape (total/settled/pending/failed,
+    rate, average settlement time, amounts) backed by settlement_transactions,
+    plus the APO state distribution over ledger_finality.transactions.
+    Partitions cleanly: settled (settled_at set) / failed (unsettled + terminal
+    failure status) / pending (everything else) — no double counting.
+    """
+    failed_sql = _failed_states_sql()
+    not_failed_sql = _not_failed_states_sql()
+    truth_sql = (
+        "SELECT COUNT(*) AS total, "
+        "SUM(CASE WHEN settled_at IS NOT NULL THEN 1 ELSE 0 END) AS settled, "
+        f"SUM(CASE WHEN settled_at IS NULL AND {failed_sql} THEN 1 ELSE 0 END) AS failed, "
+        f"SUM(CASE WHEN settled_at IS NULL AND (status IS NULL OR {not_failed_sql}) THEN 1 ELSE 0 END) AS pending, "
+        "SUM(CASE WHEN settled_at IS NOT NULL AND reconciled_at IS NOT NULL THEN 1 ELSE 0 END) AS settled_reconciled, "
+        "AVG(CASE WHEN settled_at IS NOT NULL AND created_at IS NOT NULL "
+        "THEN CAST(DATEDIFF(SECOND, created_at, settled_at) AS FLOAT) END) AS avg_settle_seconds "
+        "FROM settlement_transactions"
+    )
+    amounts_sql = (
+        "SELECT currency, "
+        "SUM(CASE WHEN settled_at IS NOT NULL THEN amount ELSE 0 END) AS settled_amount, "
+        f"SUM(CASE WHEN settled_at IS NULL AND (status IS NULL OR {not_failed_sql}) THEN amount ELSE 0 END) AS pending_amount, "
+        "COUNT(*) AS txns "
+        "FROM settlement_transactions GROUP BY currency"
+    )
+    states_sql = (
+        "SELECT CurrentState AS state, COUNT(*) AS txns "
+        "FROM ledger_finality.transactions GROUP BY CurrentState"
+    )
+
+    conn = _ledger_connect()
+    try:
+        try:
+            row = _ledger_fetchone(conn, truth_sql)
+        except Exception as exc:  # noqa: BLE001
+            raise ProductionLiveError(
+                f"settlement_transactions truth aggregate query failed: {exc}"
+            ) from exc
+        if row is None:
+            raise ProductionLiveError("settlement truth aggregate returned no row")
+
+        total = _num(row.get("total"))
+        settled = _num(row.get("settled"))
+        failed = _num(row.get("failed"))
+        pending = _num(row.get("pending"))
+        settled_reconciled = _num(row.get("settled_reconciled"))
+        avg_seconds = row.get("avg_settle_seconds")
+
+        amounts: List[Dict[str, Any]] = []
+        amounts_error: Optional[str] = None
+        try:
+            for amount_row in _ledger_fetchall(conn, amounts_sql):
+                amounts.append(
+                    {
+                        "currency": amount_row.get("currency"),
+                        "settledAmount": float(amount_row.get("settled_amount") or 0),
+                        "pendingAmount": float(amount_row.get("pending_amount") or 0),
+                        "transactions": _num(amount_row.get("txns")),
+                    }
+                )
+        except Exception as exc:  # noqa: BLE001 - optional enrichment
+            amounts_error = str(exc)
+
+        finality_states: List[Dict[str, Any]] = []
+        finality_states_error: Optional[str] = None
+        try:
+            for state_row in _ledger_fetchall(conn, states_sql):
+                finality_states.append(
+                    {
+                        "state": state_row.get("state"),
+                        "transactions": _num(state_row.get("txns")),
+                    }
+                )
+        except Exception as exc:  # noqa: BLE001 - optional enrichment
+            finality_states_error = str(exc)
+
+        result: Dict[str, Any] = {
+            "source": "settlement_transactions+ledger_finality.transactions",
+            "totalTransactions": total,
+            "settledTransactions": settled,
+            "pendingTransactions": pending,
+            "failedTransactions": failed,
+            "settlementRate": (settled / total) if total > 0 else None,
+            "settlementRateState": "REPORTED" if total > 0 else "NO_POPULATION",
+            "averageSettlementTimeSeconds": (
+                float(avg_seconds) if avg_seconds is not None else None
+            ),
+            "settledReconciledCount": settled_reconciled,
+            "settledUnreconciledCount": max(0, settled - settled_reconciled),
+            "amountsByCurrency": amounts,
+            "finalityStates": finality_states,
+            "truthNote": _LEDGER_TRUTH_NOTE,
+        }
+        if amounts_error:
+            result["amountsByCurrencyState"] = "UNAVAILABLE"
+            result["amountsByCurrencyError"] = amounts_error
+        if finality_states_error:
+            result["finalityStatesState"] = "UNAVAILABLE"
+            result["finalityStatesError"] = finality_states_error
+        return result
+    finally:
+        conn.close()
+
+
+def _ledger_reporting_snapshot() -> Dict[str, Any]:
+    """Reporting snapshot — ledger pipeline counters (.NET monitoring parity).
+
+    Mirrors KoreNet.API LedgerMonitoringController GET /api/v1/ledger/monitoring:
+    posted/settled/synced/anchored/verified/compliance/schema-reject/beneficiary
+    counters. Each counter is independently sourced; failures are null +
+    UNAVAILABLE, never fabricated zeros.
+    """
+    conn = _ledger_connect()
+    try:
+        settlement_tables = [
+            "settlement_transactions",
+            "fabric.settlement_transactions",
+            "dbo.settlement_transactions",
+        ]
+        posted = _ledger_count(conn, settlement_tables, "gl_posted = 1")
+        settled = _ledger_count(conn, settlement_tables, "settled_at IS NOT NULL")
+        synced = _ledger_count(conn, settlement_tables, "reconciled_at IS NOT NULL")
+        unmapped = _ledger_count(
+            conn,
+            settlement_tables,
+            "account_number IS NULL OR LTRIM(RTRIM(account_number)) = ''",
+        )
+        anchored = _ledger_count(
+            conn, ["fabric.kore_id_anchors", "dbo.kore_id_anchors", "kore_id_anchors"]
+        )
+        verified = _ledger_count(
+            conn,
+            [
+                "fabric.fabric_ledger_reconciliations",
+                "dbo.fabric_ledger_reconciliations",
+                "fabric_ledger_reconciliations",
+            ],
+        )
+        compliance = _ledger_count(
+            conn,
+            ["certification.compliance_violations", "dbo.compliance_violations"],
+        )
+        schema_rejects = _ledger_count(conn, ["dbo.mlg_rejections", "mlg_rejections"])
+
+        def _c(section: Dict[str, Any]) -> Optional[int]:
+            return section.get("count")
+
+        unavailable = [
+            name
+            for name, section in (
+                ("posted", posted),
+                ("settled", settled),
+                ("synced", synced),
+                ("beneficiaryUnmapped", unmapped),
+                ("anchored", anchored),
+                ("verified", verified),
+                ("complianceBlocked", compliance),
+                ("schemaReject", schema_rejects),
+            )
+            if section.get("state") != "REPORTED"
+        ]
+
+        if _c(posted) is not None and _c(settled) is not None:
+            ledger_healthy: Optional[bool] = bool(
+                (_c(posted) or 0) > 0 and (_c(settled) or 0) > 0
+            )
+            health_state = "REPORTED"
+        else:
+            ledger_healthy = None
+            health_state = "UNAVAILABLE"
+
+        return {
+            "source": "settlement_transactions+fabric control tables",
+            "postedCount": _c(posted),
+            "settledCount": _c(settled),
+            "syncedCount": _c(synced),
+            "anchoredCount": _c(anchored),
+            "verifiedCount": _c(verified),
+            "complianceBlockedCount": _c(compliance),
+            "schemaRejectCount": _c(schema_rejects),
+            "beneficiaryUnmappedCount": _c(unmapped),
+            "ledgerHealthy": ledger_healthy,
+            "ledgerHealthyState": health_state,
+            "counterStates": {
+                "posted": posted.get("state"),
+                "settled": settled.get("state"),
+                "synced": synced.get("state"),
+                "anchored": anchored.get("state"),
+                "verified": verified.get("state"),
+                "complianceBlocked": compliance.get("state"),
+                "schemaReject": schema_rejects.get("state"),
+                "beneficiaryUnmapped": unmapped.get("state"),
+            },
+            "unavailableCounters": unavailable,
+            "snapshotAt": datetime.now(timezone.utc).isoformat(),
+            "truthNote": _LEDGER_TRUTH_NOTE,
+        }
+    finally:
+        conn.close()
+
+
+
+
+
 def _generic_list(domain: str, key: str = "items") -> Dict[str, Any]:
     return {key: [], "total": 0, "domain": domain, "source": "live-empty-registry"}
 
@@ -836,6 +1221,14 @@ _register("bank-dashboard", "onboarding/queue", lambda **_: _bank_onboarding_que
 _register("bank-dashboard", "connectivity/status", lambda **_: _bank_connectivity_status())
 _register("bank-dashboard", "nostro/coverage", lambda **_: _bank_nostro_coverage())
 _register("bank-dashboard", "transactions/recent", lambda **_: _bank_recent_transactions())
+
+# Ledger dashboard — SQL-backed truth/finality/reporting reads consumed by
+# mcp-ledger-server (ledger_getTruthState / ledger_getReportingSnapshot /
+# ledger_getFinalityStatus). Read-only aggregates over the canonical Azure SQL
+# stores; fail-closed (ProductionLiveError) when the fabric DB is unreachable.
+_register("ledger-dashboard", "truth/state", lambda **_: _ledger_truth_state())
+_register("ledger-dashboard", "reporting/snapshot", lambda **_: _ledger_reporting_snapshot())
+_register("ledger-dashboard", "finality/status", lambda **_: _ledger_finality_status())
 
 _register("vault-dashboard", "status", lambda **_: _vault_status())
 _register("vault-dashboard", "overview", lambda **_: _vault_overview())
