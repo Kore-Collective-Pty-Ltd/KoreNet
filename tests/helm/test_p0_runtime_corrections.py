@@ -206,11 +206,7 @@ def test_sovereign_gateway_enables_dedicated_bob_readiness_binding():
 
 def test_bob_readiness_client_uses_workload_identity_entra_bearer():
     source = (
-        ROOT
-        / "Tools"
-        / "mcp-sovereign-gateway-server"
-        / "src"
-        / "executorRead.ts"
+        ROOT / "Tools" / "mcp-sovereign-gateway-server" / "src" / "executorRead.ts"
     ).read_text(encoding="utf-8")
 
     assert "WorkloadIdentityCredential" in source
@@ -221,9 +217,9 @@ def test_bob_readiness_client_uses_workload_identity_entra_bearer():
 
 
 def test_bob_mcp_http_transport_fail_closed_entra_source_and_config_are_present():
-    auth_source = (ROOT / "Tools" / "mcp-bob-server" / "src" / "entraAuth.ts").read_text(
-        encoding="utf-8"
-    )
+    auth_source = (
+        ROOT / "Tools" / "mcp-bob-server" / "src" / "entraAuth.ts"
+    ).read_text(encoding="utf-8")
     index_source = (ROOT / "Tools" / "mcp-bob-server" / "src" / "index.ts").read_text(
         encoding="utf-8"
     )
