@@ -74,7 +74,11 @@ def parse_catalogue(path: Path) -> list[dict]:
     ]
     source = path.read_text(encoding="utf-8")
     for entry in entries:
-        pattern = r'\bE\(\s*"' + re.escape(entry["catalogueId"]) + r'",(?:(?!\bE\()[\s\S])*?implementedBy:\s*null'
+        pattern = (
+            r'\bE\(\s*"'
+            + re.escape(entry["catalogueId"])
+            + r'",(?:(?!\bE\()[\s\S])*?implementedBy:\s*null'
+        )
         if re.search(pattern, source):
             entry["registeredService"] = None
     if not entries:
@@ -265,7 +269,8 @@ def build(bindings: dict, registry: dict, snapshot: dict) -> dict:
             "repositoryCatalogue": len(catalogue),
             "deployedCatalogue": len(live),
             "sourceReportedConverged": bool(snapshot.get("converged")),
-            "liveConverged": bool(snapshot.get("converged")) and set(live) == repo_ids
+            "liveConverged": bool(snapshot.get("converged"))
+            and set(live) == repo_ids
             and all(row["certification"] == CERTIFIED for row in rows),
             "byCertification": dict(sorted(counts.items())),
             "byLiveState": dict(sorted(states.items())),
