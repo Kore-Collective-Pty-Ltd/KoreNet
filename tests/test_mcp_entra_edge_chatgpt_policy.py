@@ -121,12 +121,41 @@ def test_every_gateway_tool_is_classified():
 
 def test_no_prohibited_tier_tool_is_exposed():
     policy = chatgpt_policy.load_policy(POLICY_FILE)
-    prohibited = {"UNBOUNDED_PROXY", "FINANCIAL_EXECUTION"}
+    prohibited = chatgpt_policy.PROHIBITED_TIERS
     exposed = [t for t in policy.tools if policy.is_exposed(t)]
     assert exposed
     assert not [
         t for t in exposed if policy.tier_of(t) in prohibited
     ], "prohibited-tier tools must never reach ChatGPT (rule XX.12)"
+
+
+def test_review_required_tools_stay_denied_and_unlisted():
+    policy = chatgpt_policy.load_policy(POLICY_FILE)
+    pending = {name for name, tier in policy.tools.items() if tier == "REVIEW_REQUIRED"}
+    assert {
+        "executor.readiness",
+        "omega.probe",
+        "settlement.posting_requirements",
+    } <= pending
+    assert all(not policy.decide(_call(name)).allowed for name in pending)
+    response = {"result": {"tools": [{"name": name} for name in sorted(pending)]}}
+    filtered, removed = policy.filter_tools_list(response)
+    assert filtered["result"]["tools"] == []
+    assert set(removed) == pending
+
+
+def test_older_policy_without_review_tier_retains_default_denial(tmp_path):
+    def remove_review_tier(raw):
+        raw["tiers"].pop("REVIEW_REQUIRED")
+        raw["tools"] = {
+            name: tier
+            for name, tier in raw["tools"].items()
+            if tier != "REVIEW_REQUIRED"
+        }
+
+    policy = chatgpt_policy.load_policy(_write(tmp_path, remove_review_tier))
+    assert policy.tier_of("executor.readiness") == chatgpt_policy.UNCLASSIFIED
+    assert not policy.decide(_call("executor.readiness")).allowed
 
 
 def _write(tmp_path, mutate):
@@ -146,6 +175,8 @@ def _write(tmp_path, mutate):
         lambda r: r.update(allowedMethods=["initialize"]),
         lambda r: r["tiers"]["UNBOUNDED_PROXY"].update(exposed=True),
         lambda r: r["tiers"]["FINANCIAL_EXECUTION"].update(prohibited=False),
+        lambda r: r["tiers"]["REVIEW_REQUIRED"].update(exposed=True),
+        lambda r: r["tiers"]["REVIEW_REQUIRED"].update(prohibited=False, exposed=True),
         lambda r: r["tiers"].pop("FINANCIAL_EXECUTION"),
         lambda r: r["tiers"]["READ"].pop("exposed"),
         lambda r: r["tools"].update({"korenet.discover": "NO_SUCH_TIER"}),

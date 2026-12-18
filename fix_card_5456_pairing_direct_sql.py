@@ -19,8 +19,8 @@ raise RuntimeError(
     "before use."
 )
 
-import subprocess
 import json
+import subprocess
 import time
 from datetime import datetime, timezone
 
@@ -118,12 +118,12 @@ class CardPairingDirectSQL:
         signers = '{"BW Maiden","General Benjii"}'
 
         sql = f"""
-        INSERT INTO \\\"BankAccountPairings\\\" 
-        (\\\"Id\\\", \\\"VaultId\\\", \\\"BankName\\\", \\\"AccountNumber\\\", 
-         \\\"AuthorizedSigners\\\", \\\"CreatedAt\\\", \\\"EscrowEnabled\\\", 
+        INSERT INTO \\\"BankAccountPairings\\\"
+        (\\\"Id\\\", \\\"VaultId\\\", \\\"BankName\\\", \\\"AccountNumber\\\",
+         \\\"AuthorizedSigners\\\", \\\"CreatedAt\\\", \\\"EscrowEnabled\\\",
          \\\"LedgerSyncEnabled\\\", \\\"STPEnabled\\\", \\\"KoreId\\\", \\\"VaultKoreId\\\")
-        VALUES 
-        ('{pairing_id}', '{self.vault_id}', '{self.bank_name}', '{account_number}', 
+        VALUES
+        ('{pairing_id}', '{self.vault_id}', '{self.bank_name}', '{account_number}',
          '{signers}', NOW(), true, true, true, '{kore_id}', '{vault_kore_id}');
         """
 

@@ -106,20 +106,28 @@ def _first_executable(tree: ast.Module) -> ast.stmt:
         and isinstance(body[0].value.value, str)
     ):
         body = body[1:]
-    while body and isinstance(body[0], ast.ImportFrom) and body[0].module == "__future__":
+    while (
+        body and isinstance(body[0], ast.ImportFrom) and body[0].module == "__future__"
+    ):
         body = body[1:]
     assert body, "module has no executable statement"
     return body[0]
 
 
 def _raise_message(node: ast.stmt) -> str:
-    assert isinstance(node, ast.Raise), f"first statement is {type(node).__name__}, not raise"
+    assert isinstance(
+        node, ast.Raise
+    ), f"first statement is {type(node).__name__}, not raise"
     exc = node.exc
-    assert isinstance(exc, ast.Call) and exc.args, "guard must raise an exception call with a message"
+    assert (
+        isinstance(exc, ast.Call) and exc.args
+    ), "guard must raise an exception call with a message"
     name = getattr(exc.func, "id", None)
     assert name in {"RuntimeError", "SystemExit"}, f"guard raises {name}"
     msg = exc.args[0]
-    assert isinstance(msg, ast.Constant) and isinstance(msg.value, str), "guard message must be a literal"
+    assert isinstance(msg, ast.Constant) and isinstance(
+        msg.value, str
+    ), "guard message must be a literal"
     return msg.value
 
 
@@ -168,14 +176,22 @@ sys.stderr.write("IMPORTS=" + json.dumps(_imports) + "\nEXC=NONE\n")
 sys.exit(0)
 """
 
-_SCRUB_PREFIXES = ("KORENET_", "PG", "POSTGRES", "DATABASE_", "FABRIC_", "AZURE_", "SQL", "MSSQL", "LICK_")
+_SCRUB_PREFIXES = (
+    "KORENET_",
+    "PG",
+    "POSTGRES",
+    "DATABASE_",
+    "FABRIC_",
+    "AZURE_",
+    "SQL",
+    "MSSQL",
+    "LICK_",
+)
 
 
 def _network_free_env() -> dict[str, str]:
     env = {
-        k: v
-        for k, v in os.environ.items()
-        if not k.upper().startswith(_SCRUB_PREFIXES)
+        k: v for k, v in os.environ.items() if not k.upper().startswith(_SCRUB_PREFIXES)
     }
     # Any HTTP client that ignores the socket patch still cannot reach anything.
     for key in ("HTTP_PROXY", "HTTPS_PROXY", "http_proxy", "https_proxy", "ALL_PROXY"):
@@ -212,15 +228,21 @@ def _assert_fails_closed(target: Path, tmp_path: Path, *, new_guard: bool) -> No
     imports_line = next(
         (ln for ln in proc.stderr.splitlines() if ln.startswith("IMPORTS=")), None
     )
-    exc_line = next((ln for ln in proc.stderr.splitlines() if ln.startswith("EXC=")), "")
+    exc_line = next(
+        (ln for ln in proc.stderr.splitlines() if ln.startswith("EXC=")), ""
+    )
     assert imports_line is not None, proc.stderr
     assert "NETWORK_OR_PROCESS_TOUCHED" not in proc.stderr, proc.stderr
     assert "RETIRED" in exc_line, exc_line
     if new_guard:
         assert NEW_GUARD_PREFIX in exc_line, exc_line
-    imported = [m for m in json.loads(imports_line[len("IMPORTS="):]) if m != "__future__"]
+    imported = [
+        m for m in json.loads(imports_line[len("IMPORTS=") :]) if m != "__future__"
+    ]
     assert not imported, f"{target.name} imported {imported} before the guard fired"
-    assert not any(workdir.iterdir()), f"{target.name} wrote files before the guard fired"
+    assert not any(
+        workdir.iterdir()
+    ), f"{target.name} wrote files before the guard fired"
 
 
 def test_harness_detects_a_late_guard(tmp_path: Path) -> None:
