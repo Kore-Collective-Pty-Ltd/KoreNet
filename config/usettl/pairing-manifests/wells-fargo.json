@@ -1,0 +1,53 @@
+{
+  "manifestVersion": "1.0",
+  "revocationState": "Active",
+  "pairingId": "BAP-WFBIUS6S-KORE-TREASURY-US-001",
+  "bankNodeId": "wells-fargo",
+  "edgeNodeId": "wells-fargo-agent-node",
+  "bankTenantId": "WFBIUS6S-TENANT",
+  "koreTenantId": "KORE-COLLECTIVE-PTY-LTD",
+  "trustAnchorId": "TA-BAP-WFBIUS6S-KORE-TREASURY-US-001",
+  "mandateId": "MANDATE-WFBIUS6S-WORLDCONV-001",
+  "delegationId": "DEL-BAP-WFBIUS6S-KORE-TREASURY-US-001",
+  "pairingCertificate": "KSSCP-CERT-BAP-WFBIUS6S-KORE-TREASURY-US-001",
+  "allowedOperations": [
+    "PAYMENT_INSTRUCTION",
+    "DELIVERY_STATUS",
+    "GPI_TRACK",
+    "LEDGER_SYNC",
+    "RECONCILIATION",
+    "SETTLEMENT_CONFIRM",
+    "INSTRUCTION_INGEST"
+  ],
+  "allowedMessageTypes": [
+    "PAYMENT",
+    "SETTLEMENT",
+    "LEDGER",
+    "RECONCILIATION",
+    "TREASURY",
+    "OPS",
+    "TECHNICAL",
+    "SECURITY",
+    "GOVERNANCE",
+    "COMPLIANCE"
+  ],
+  "allowedLedgerScopes": [
+    "settlement",
+    "reconciliation",
+    "nostro",
+    "vostro"
+  ],
+  "allowedSettlementScopes": [
+    "swift-mx",
+    "pacs008",
+    "rtn",
+    "gpi"
+  ],
+  "allowedCommunicationScopes": [
+    "treasury",
+    "ops"
+  ],
+  "jurisdiction": "US",
+  "issuedAt": "2026-12-11T14:30:55+00:00",
+  "expiresAt": "2027-12-11T00:00:00Z"
+}

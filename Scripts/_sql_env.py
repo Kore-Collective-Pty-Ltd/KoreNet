@@ -206,7 +206,8 @@ def _pick_sql_driver() -> str:
     import pyodbc
 
     installed = [
-        d for d in pyodbc.drivers()
+        d
+        for d in pyodbc.drivers()
         if re.match(r"(?i)^ODBC Driver \d+ for SQL Server$", d)
     ]
     if not installed:
@@ -214,35 +215,66 @@ def _pick_sql_driver() -> str:
             "FAIL-CLOSED: no 'ODBC Driver NN for SQL Server' installed "
             f"(have: {pyodbc.drivers()!r})"
         )
-    return sorted(installed, key=lambda d: int(re.search(r"\d+", d).group()), reverse=True)[0]
+    return sorted(
+        installed, key=lambda d: int(re.search(r"\d+", d).group()), reverse=True
+    )[0]
 
 
 def _aad_access_token() -> str:
     """Resolve an Azure AD access token for database.windows.net.
 
     Order: KORENET_SQL_ACCESS_TOKEN env var, then `az account get-access-token`
-    on the CLI PATH. Returns "" when neither yields a token (fail-open — the
-    caller decides whether token auth is required).
+    on the CLI PATH, then azure-identity's DefaultAzureCredential (workload
+    identity in AKS pods, which have no az CLI). Returns "" when none yields a
+    token (fail-open — the caller decides whether token auth is required).
     """
     token = _nonempty(os.environ.get("KORENET_SQL_ACCESS_TOKEN"))
     if token:
         return token
     az = shutil.which("az")
-    if not az:
+    if az:
+        try:
+            import subprocess
+
+            out = subprocess.run(
+                [
+                    az,
+                    "account",
+                    "get-access-token",
+                    "--resource",
+                    "https://database.windows.net",
+                    "--query",
+                    "accessToken",
+                    "-o",
+                    "tsv",
+                ],
+                capture_output=True,
+                text=True,
+                timeout=60,
+            )
+            if out.returncode == 0 and _nonempty(out.stdout):
+                return _nonempty(out.stdout)
+        except Exception:
+            pass
+    return _azure_identity_token()
+
+
+def _azure_identity_token() -> str:
+    if not (
+        os.environ.get("AZURE_FEDERATED_TOKEN_FILE")
+        or os.environ.get("IDENTITY_ENDPOINT")
+        or os.environ.get("MSI_ENDPOINT")
+    ):
         return ""
     try:
-        import subprocess, json as _json
+        from azure.identity import DefaultAzureCredential
 
-        out = subprocess.run(
-            [az, "account", "get-access-token", "--resource",
-             "https://database.windows.net", "--query", "accessToken", "-o", "tsv"],
-            capture_output=True, text=True, timeout=60,
+        credential = DefaultAzureCredential(exclude_interactive_browser_credential=True)
+        return _nonempty(
+            credential.get_token("https://database.windows.net/.default").token
         )
-        if out.returncode == 0:
-            return _nonempty(out.stdout)
     except Exception:
-        pass
-    return ""
+        return ""
 
 
 _SQL_COPT_SS_ACCESS_TOKEN = 1256
@@ -254,8 +286,11 @@ def _token_attrs_before(token: str):
     import struct
 
     tok_bytes = token.encode("utf-16-le")
-    return {_SQL_COPT_SS_ACCESS_TOKEN: struct.pack(
-        f"<I{len(tok_bytes)}s", len(tok_bytes), tok_bytes)}
+    return {
+        _SQL_COPT_SS_ACCESS_TOKEN: struct.pack(
+            f"<I{len(tok_bytes)}s", len(tok_bytes), tok_bytes
+        )
+    }
 
 
 def _translate_dollar(sql: str, params):
@@ -559,9 +594,13 @@ def connect(
         attrs_before = _token_attrs_before(token)
         if "Encrypt=" not in odbc:
             odbc += ";Encrypt=yes"
-    conn = pyodbc.connect(odbc, timeout=timeout, autocommit=autocommit,
-                          attrs_before=attrs_before) if attrs_before else \
-        pyodbc.connect(odbc, timeout=timeout, autocommit=autocommit)
+    conn = (
+        pyodbc.connect(
+            odbc, timeout=timeout, autocommit=autocommit, attrs_before=attrs_before
+        )
+        if attrs_before
+        else pyodbc.connect(odbc, timeout=timeout, autocommit=autocommit)
+    )
     try:
         conn.add_output_converter(_SQL_SS_TIMESTAMPOFFSET, _decode_timestamptz)
     except Exception:

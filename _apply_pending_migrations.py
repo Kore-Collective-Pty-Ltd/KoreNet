@@ -72,8 +72,6 @@ MIGRATION_IDS = [
 # PostgreSQL-only artifacts (retired/pg-fabric-migrations and the live mirrors in
 # db/postgres/migrations) are deliberately outside this SQL Server applier.
 STRUCTURAL_BACKFILL = [
-    "20260115_AddTeamsIntegrationSchema",
-    "20260115_AddTeamsIntegrationSchema.mssql",
     "20260613000001_AddFabricCryptoRelayWithdrawals",
     "20260731000001_AddBusinessSuiteEventStoreIndexes",
     "20260813000001_AddVaultOwnershipStructure",
@@ -88,10 +86,14 @@ MIGRATION_IDS = MIGRATION_IDS + STRUCTURAL_BACKFILL
 # script is neither applied nor deferred, so a new migration cannot be silently skipped.
 DEFERRED_MIGRATIONS: dict[str, str] = {
     "20260918000001_AddBankRailSequenceOrdering": "adds bank shadow-ledger ordering constraints and uniqueness; requires base-schema, duplicate and writer compatibility review",
+    "20260914000001_AddBankRailAgentNode": "adds bank-rail ledger tables and mutation guards; requires bank writer and role review",
     "20260910000100_KoreIdDurableEntanglements.mssql": "adds entanglement mutation guards; requires writer and lifecycle review",
     "20260910000200_KoreIdEntanglementOutbox.mssql": "backfills outbox rows from existing entanglements; requires replay and delivery review",
+    "20260115_AddTeamsIntegrationSchema": "PostgreSQL reference; the SQL Server twin is handled by the governed Teams R1 review release runbook",
+    "20260115_AddTeamsIntegrationSchema.mssql": "handled by the governed Teams R1 review release runbook",
     "20260914_TeamsApprovalDurability": "adds approval uniqueness constraints, nonce and outbox persistence; requires duplicate and approval lifecycle review",
     "20260914_TeamsApprovalDurability.mssql": "adds approval uniqueness constraints, nonce and outbox persistence (Azure SQL twin); requires duplicate and approval lifecycle review",
+    "20261011000001_WidenTreasuryTransferId.mssql": "widens treasury transfer identifiers and rebuilds the primary key; requires writer compatibility and deploy-window review",
     "20260918000002_ShadowLedgerAmountNumeric": "converts monetary column types; LedgerEntryEntity already declares numeric(28,8) decimal and both writer and reader use decimal, so the live double precision column is the only half still unconverted and it rounds every write until this lands; held back because ledger DDL runs through the governed gate, not because the application is unready",
     "20260608180000_ActivateKoreOneBlackCard": "writes rows (1 DML) - card activation",
     "20260608193000_ActivateInvestecDebitCard": "writes rows (1 DML) - card activation",

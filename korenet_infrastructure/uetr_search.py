@@ -4,6 +4,7 @@ Wired to EventBus (Azure Service Bus), Graph API, Transaction Store (Azure SQL).
 No stubs, no simulations, no fallbacks.
 """
 
+import json
 import logging
 import os
 import uuid
@@ -231,7 +232,7 @@ async def search_by_uetr(uetr: str, source: str = "engines_router") -> UetrSearc
                           settlement_status AS kore_status, amount, currency,
                           customer_name AS beneficiary_name,
                           account_number AS beneficiary_account,
-                          JSON_VALUE(metadata, '$.senderBic') AS sender_bic,
+                          metadata,
                           bank_swift AS beneficiary_bic
                    FROM fabric.settlement_transactions
                    WHERE (CAST(uetr AS NVARCHAR(64)) IN ({placeholders})
@@ -247,8 +248,21 @@ async def search_by_uetr(uetr: str, source: str = "engines_router") -> UetrSearc
                 currency = row["currency"]
                 beneficiary_name = row["beneficiary_name"]
                 beneficiary_account = row["beneficiary_account"]
-                sender_bic = row["sender_bic"]
+                sender_bic = None
                 beneficiary_bic = row["beneficiary_bic"]
+                # metadata is raw JSON text — parse defensively; a malformed
+                # payload must not fail the whole lookup (JSON_VALUE throws
+                # 13609 on invalid JSON and previously broke every search).
+                try:
+                    meta = row["metadata"]
+                    if isinstance(meta, (bytes, bytearray)):
+                        meta = meta.decode("utf-8", "replace")
+                    if isinstance(meta, str) and meta.strip():
+                        parsed = json.loads(meta)
+                        if isinstance(parsed, dict):
+                            sender_bic = parsed.get("senderBic") or parsed.get("sender_bic")
+                except Exception:
+                    sender_bic = None
         finally:
             await conn.close()
     except Exception as ex:

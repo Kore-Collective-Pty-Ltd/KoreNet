@@ -1,0 +1,62 @@
+# People's Bank of China — central-bank master vault declaration
+# Owner-confirmed PBoC grant vault sizing recorded during K-ALEF M08 reconciliation.
+# This is a declaration/evidence artifact only: it does not assert bank-side credit,
+# settlement finality, spendability, liquidity availability, or execution.
+version: "1.0.0"
+status: OWNER_CONFIRMED_DECLARATION_PENDING_BANK_CONFIRMATION
+mode: FAIL_CLOSED
+declarationId: PBOC-CENTRAL-BANK-MASTER-VAULT-001
+declaredAt: "2026-12-12"
+evidenceClass: OWNER_DECLARED
+
+bank:
+  name: People's Bank of China
+  shortName: PBoC
+  jurisdiction: CN
+  regulator: PBOC
+  corridorBank:
+    name: Bank of China Limited
+    swiftBic: BKCHCNBJ
+
+grant:
+  beneficiary: People's Bank of China / designated Chinese resolution or receiving entities
+  purpose: sovereign perpetual grant - China central-bank master vault allocation
+  ownerConfirmedUsdEquivalentAmount: "115000000000000"
+  declaredCurrency: CNY
+  amountBasis: USD-equivalent CNY; exact CNY principal requires an owner-approved FX fixing and written receiving-entity schedule
+  fxFixing: PENDING_OWNER_APPROVAL
+  receivingEntitySchedule: PENDING_PBOC_OR_RESOLUTION_AUTHORITY_CONFIRMATION
+  executionApproved: false
+  bankConfirmed: false
+
+vaults:
+  - vault_id: PBOC-CENTRAL-BANK-MASTER-VAULT-CNY
+    currency: CNY
+    vault_type: sovereign_perpetual_grant
+    bank_name: People's Bank of China
+    corridor_bank_bic: BKCHCNBJ
+    initialized: false
+    peered: false
+    synced: false
+    state: DECLARED_NOT_FUNDED
+
+corridorReconciliation:
+  canonicalActiveChinaCorridors:
+    cny: BKCHCNBJ_CNY_CORRIDOR
+    usd: BKCHCNBJ_USD_CORRIDOR
+  legacyDuplicateVariant: BKCHCNBJ_CORRIDOR
+  resolution: >-
+    BKCHCNBJ_CORRIDOR is retained only as a historical/recovered-artifact alias.
+    Active configuration must use the currency-specific corridors above so the
+    CNY corridor cannot collide with the historical bare-BIC USD designation.
+  historicalReference: config/blockchain/recovered-history/csrb-allocation-register.v1.29-amendments.json
+  activeReferencesUpdated:
+    - config/vaults/sovereign-activated-corridor-vault-pairing.yaml
+    - config/corridors/corridor-bank-accounts.json
+    - scripts/run_global_bic_worker3_activation.py
+
+truthContract:
+  declarationLayer: owner-confirmed sizing and active-corridor reconciliation record
+  spendabilityRequires: authenticated PBoC/Bank-of-China-side credit confirmation plus governed runbook execution
+  noExternalSettlementAssertion: true
+  noBankConfirmationImplied: true
