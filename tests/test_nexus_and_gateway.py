@@ -10,6 +10,8 @@ from korenet_infrastructure.api import nexus_fabric_router as nexus_mod
 from korenet_infrastructure.api import sovereign_gateway_router as gw_mod
 from korenet_infrastructure.api.nexus_fabric_router import nexus_fabric_router
 from korenet_infrastructure.api.sovereign_gateway_router import sovereign_gateway_router
+from korenet_infrastructure.services.benjii_twin_federation import BenjiiTwinFederation
+from korenet_infrastructure.services.benjii_vectormesh import BenjiiVectorMesh
 from korenet_infrastructure.services.nexus_fabric import GENESIS_HASH, NexusFabric
 from korenet_infrastructure.services.sovereign_gateway import (
     SovereignGateway,
@@ -175,3 +177,126 @@ def test_mounted_receivers_accept_fanout_lick_signature(
     accepted = client.post("/api/v1/nexus/audit", content=body, headers=headers)
     assert accepted.status_code == 200, accepted.text
     assert accepted.json()["height"] == 1
+
+
+# --------------------------------------------------------------------------- #
+# Cross-process shared state (multi-pod / multi-worker coherence)
+# --------------------------------------------------------------------------- #
+
+
+def test_twin_federation_persistent_state_merges_instances(tmp_path):
+    path = str(tmp_path / "federation.json")
+    first = BenjiiTwinFederation(persist_path=path)
+    second = BenjiiTwinFederation(persist_path=path)
+
+    first.register(
+        instance_id="alpha",
+        endpoint="http://alpha.local",
+        kore_id=GOOD_KOREID,
+    )
+    second.register(
+        instance_id="beta",
+        endpoint="http://beta.local",
+        kore_id="KID-benjii-beta-01",
+    )
+
+    assert first.get("beta") is not None
+    assert second.get("alpha") is not None
+    snap = first.alignment_snapshot()
+    assert sorted(snap["aligned"]) == ["alpha", "beta"]
+
+
+def test_vectormesh_persistent_state_merges_instances(tmp_path):
+    path = str(tmp_path / "vectormesh.json")
+    first = BenjiiVectorMesh(persist_path=path)
+    second = BenjiiVectorMesh(persist_path=path)
+
+    r1 = first.ingest(
+        instance_id="alpha",
+        kore_id=GOOD_KOREID,
+        aligned=True,
+        entries=[{"text": "alpha fact", "kind": "semantic"}],
+    )
+    r2 = second.ingest(
+        instance_id="beta",
+        kore_id="KID-benjii-beta-01",
+        aligned=True,
+        entries=[{"text": "beta fact", "kind": "semantic"}],
+    )
+
+    stats = first.stats()
+    assert stats["recallableEntries"] == 2
+    assert stats["auditedEntries"] == 2
+    assert set(stats["contributingInstances"]) == {"alpha", "beta"}
+    assert first.lineage(r1["memoryIds"][0])["depth"] == 1
+    assert second.lineage(r2["memoryIds"][0])["depth"] == 1
+
+
+def test_sovereign_gateway_persistent_state_merges_instances(tmp_path):
+    path = str(tmp_path / "gateway.json")
+    first = SovereignGateway(persist_path=path)
+    second = SovereignGateway(persist_path=path)
+
+    accepted = first.mirror(_env("m-alpha"))
+    rejected = second.mirror(_env("m-bad", koreId=None))
+
+    assert accepted["accepted"] is True
+    assert rejected["accepted"] is False
+    stats = second.stats()
+    assert stats["accepted"] == 1
+    assert stats["rejected"] == 1
+    assert stats["durable"] is True
+    assert first.stats()["accepted"] == 1
+
+
+def test_servicebus_event_sink_publishes_only_audited_events(monkeypatch):
+    import sys
+    import types
+
+    from korenet_infrastructure.services.servicebus_event_sink import (
+        ServiceBusEventSink,
+    )
+
+    messages = []
+
+    class FakeMessage:
+        def __init__(self, body, *, subject=None, correlation_id=None):
+            self.body = body
+            self.subject = subject
+            self.correlation_id = correlation_id
+
+    class FakeSender:
+        def send_messages(self, message):
+            messages.append(message)
+
+    class FakeClient:
+        def get_topic_sender(self, topic):
+            assert topic == "korenet-infrastructure-errors"
+            return FakeSender()
+
+    fake_sb = types.ModuleType("azure.servicebus")
+    fake_sb.ServiceBusMessage = FakeMessage
+    monkeypatch.setitem(sys.modules, "azure.servicebus", fake_sb)
+
+    sink = ServiceBusEventSink(client_factory=FakeClient)
+    sink({"eventType": "ignored", "correlationId": "c0"})
+    assert messages == []
+    sink(
+        {
+            "eventType": "mesh.fanout.failed",
+            "correlationId": "c1",
+            "auditTopic": "korenet-infrastructure-errors",
+            "data": {"plane": "korechain"},
+        }
+    )
+    assert len(messages) == 1
+    assert messages[0].subject == "mesh.fanout.failed"
+    assert messages[0].correlation_id == "c1"
+    assert "korechain" in messages[0].body
+
+
+def test_nexus_router_mounts_require_dedicated_scope():
+    from pathlib import Path
+
+    app_src = Path("korenet_infrastructure/api/app.py").read_text(encoding="utf-8")
+    assert app_src.count('require_permission("nexus:admin")') >= 4

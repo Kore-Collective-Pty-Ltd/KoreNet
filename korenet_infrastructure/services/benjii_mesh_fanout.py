@@ -58,36 +58,42 @@ PLANES: List[Dict[str, str]] = [
         "name": "koremesh",
         "env": "KOREMESH_URL",
         "path": "/api/v1/mesh/store",
+        "healthPath": "/health",
         "kind": "store",
     },
     {
         "name": "globalmesh",
         "env": "GLOBALMESH_URL",
         "path": "/api/v1/mesh/store",
+        "healthPath": "/health",
         "kind": "store",
     },
     {
         "name": "knowledge-graph",
         "env": "KNOWLEDGE_GRAPH_URL",
         "path": "/api/v1/kg/upsert",
+        "healthPath": "/health",
         "kind": "graph",
     },
     {
         "name": "sovereign-gateway",
         "env": "SOVEREIGN_GATEWAY_URL",
         "path": "/api/v1/gateway/mirror",
+        "healthPath": "/api/v1/gateway/health",
         "kind": "gateway",
     },
     {
         "name": "korechain",
         "env": "KORECHAIN_ANCHOR_URL",
-        "path": "/api/v1/chain/anchor",
+        "path": "/api/v1/anchor",
+        "healthPath": "/health",
         "kind": "anchor",
     },
     {
         "name": "control-plane",
         "env": "CONTROL_PLANE_URL",
         "path": "/api/v1/mirror",
+        "healthPath": "/health",
         "kind": "store",
     },
     # NEXUS is intentionally LAST: it aggregates the results of all preceding
@@ -96,6 +102,7 @@ PLANES: List[Dict[str, str]] = [
         "name": "nexus-fabric",
         "env": "NEXUS_FABRIC_URL",
         "path": "/api/v1/nexus/audit",
+        "healthPath": "/api/v1/nexus/health",
         "kind": "nexus",
     },
 ]
@@ -158,7 +165,7 @@ class MeshFanout:
         fabric_binding: Optional[Any] = None,
     ) -> None:
         self._transport = transport or _urllib_transport
-        self._health_transport = health_transport or _urllib_health
+        self._health_transport = health_transport or self._signed_health
         self._timeout = timeout
         self._event_sink = event_sink
         self._env = env if env is not None else dict(os.environ)
@@ -196,6 +203,7 @@ class MeshFanout:
                     "kind": p["kind"],
                     "configured": bool(base),
                     "endpoint": (base + p["path"]) if base else None,
+                    "healthEndpoint": (base + p["healthPath"]) if base else None,
                 }
             )
         return out
@@ -251,6 +259,15 @@ class MeshFanout:
             "x-lick-variant": "sovereign",
         }
 
+    def _signed_health(self, url: str, timeout: float) -> Dict[str, Any]:
+        """GET a plane health endpoint with fleet LICK service authentication."""
+        headers = self._sign(b"")
+        req = urllib.request.Request(url, method="GET", headers=headers)
+        with urllib.request.urlopen(
+            req, timeout=timeout
+        ) as resp:  # nosec B310 - internal svc URLs
+            return {"status": getattr(resp, "status", 200)}
+
     def _emit_failure(self, plane: str, error: str, correlation_id: str) -> None:
         event = {
             "eventType": "mesh.fanout.failed",
@@ -290,12 +307,26 @@ class MeshFanout:
                 "correlationId": correlation_id,
             }
         if plane_kind == "anchor":
+            memory_id = str(entry.get("memoryId") or "")
+            text = str(entry.get("text") or "")
             return {
-                "anchor": {
-                    "memoryId": entry.get("memoryId"),
-                    "koreId": entry.get("koreId"),
+                "uetr": memory_id,
+                "trn": f"memory-{memory_id}",
+                "koreId": entry.get("koreId"),
+                "metadata": {
+                    "plane": "benjii-vectormesh",
+                    "memoryId": memory_id,
+                    "kind": entry.get("kind"),
+                    "textSha256": hashlib.sha256(text.encode("utf-8")).hexdigest(),
+                    "correlationId": correlation_id,
                 },
-                "correlationId": correlation_id,
+                "artifacts": [
+                    {
+                        "type": "vectormesh-memory",
+                        "memoryId": memory_id,
+                        "sha256": hashlib.sha256(text.encode("utf-8")).hexdigest(),
+                    }
+                ],
             }
         if plane_kind == "gateway":
             # Sovereign gateway: validated mirror. Carries a validation stamp so
@@ -328,6 +359,22 @@ class MeshFanout:
         headers = {"X-Correlation-Id": correlation_id, **self._sign(body)}
         try:
             resp = self._transport(url, payload, headers, self._timeout)
+            if plane == "korechain" and isinstance(resp, dict):
+                synced = bool(resp.get("success"))
+                out = {
+                    "plane": plane,
+                    "synced": synced,
+                    "response": resp,
+                    "anchorType": resp.get("anchorType"),
+                    "externallyAnchored": bool(resp.get("externallyAnchored")),
+                    "localAnchorOnly": not bool(resp.get("externallyAnchored")),
+                }
+                if not synced:
+                    self._emit_failure(
+                        plane, "korechain-anchor-rejected", correlation_id
+                    )
+                    out["error"] = "korechain-anchor-rejected"
+                return out
             return {"plane": plane, "synced": True, "response": resp}
         except Exception as exc:  # fail-closed
             self._emit_failure(plane, str(exc), correlation_id)
@@ -527,7 +574,7 @@ class MeshFanout:
 
     # -- monitoring ------------------------------------------------------- #
     def monitor(self) -> Dict[str, Any]:
-        """Read-only health probe of every configured plane (GET <base>/health)."""
+        """Read-only health probe of every configured plane at its declared health path."""
         statuses: List[Dict[str, Any]] = []
         for p in PLANES:
             base = (self._env.get(p["env"]) or "").strip().rstrip("/")
@@ -535,7 +582,7 @@ class MeshFanout:
                 statuses.append({"plane": p["name"], "state": "not-configured"})
                 continue
             try:
-                res = self._health_transport(base + "/health", self._timeout)
+                res = self._health_transport(base + p["healthPath"], self._timeout)
                 statuses.append({"plane": p["name"], "state": "up", "detail": res})
             except Exception as exc:
                 statuses.append(
