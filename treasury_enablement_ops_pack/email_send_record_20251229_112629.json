@@ -1,0 +1,54 @@
+{
+  "executionId": "2a08505d-a7ea-4f3e-b489-f35a08d44b22",
+  "timestamp": "2025-12-29T13:47:43.837500+00:00",
+  "status": "PREPARED_FOR_MANUAL_SEND",
+  "recipient": "treasury.ops@investec.co.za",
+  "cc": "jarrett.geldenhuys@investec.com",
+  "bcc": "bryan@korecollective.co.za",
+  "subject": "Treasury Account Enablement - Ops Action Required - Sole Signatory - Kore Collective Pty Ltd",
+  "reference": "TREAS-EN-INVESTEC-20251229_112629",
+  "payload": {
+    "country": "South Africa",
+    "countryCode": "ZA",
+    "institutionName": "Investec Bank Limited",
+    "requestType": "TreasuryOps",
+    "priorityLevel": "High",
+    "requestorIdentity": "Bryan Wayne Maiden",
+    "requestorEmail": "bryan@korecollective.co.za",
+    "recipientEmail": "treasury.ops@investec.co.za",
+    "ccEmail": "jarrett.geldenhuys@investec.com",
+    "subject": "Treasury Account Enablement - Ops Action Required - Sole Signatory - Kore Collective Pty Ltd",
+    "reference": "TREAS-EN-INVESTEC-20251229_112629",
+    "entityName": "Kore Collective Pty Ltd",
+    "registrationNumber": "2020/118214/07",
+    "accountNumber": "7778979940",
+    "soleSignatory": "Bryan Wayne Maiden",
+    "signatoryTitle": "Governor",
+    "currencies": [
+      "ZAR",
+      "USD",
+      "EUR",
+      "GBP"
+    ],
+    "fundClassification": "Sovereign Funds",
+    "requiredActions": [
+      "Reclassify funds to operational treasury funds",
+      "Enable sole signatory mandate",
+      "Enable full internet banking (admin + transactional)",
+      "Enable Treasury Ops visibility",
+      "Issue Investec Business Debit Card",
+      "Issue KoreOne Global Black Works Elite Card",
+      "Remove maker-checker requirements",
+      "Assign named Ops owner"
+    ],
+    "slaAcknowledgement": "4 business hours",
+    "slaCompletion": "48 business hours",
+    "attachments": [
+      "Treasury Account Setup & Operational Enablement Letter",
+      "Sole Signatory Declaration",
+      "Make Funds Usable Annex",
+      "Bank Execution Checklist"
+    ]
+  },
+  "instructions": "Copy email from 05_Ops_Action_Email file and send via ops@korenet.cloud"
+}

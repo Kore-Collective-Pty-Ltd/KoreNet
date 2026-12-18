@@ -1,0 +1,93 @@
+{
+  "kip_resync": {
+    "operationId": "KIPR-98c608fcab5a496c832dbf063fd076b7",
+    "status": "QUEUED"
+  },
+  "settlement": null,
+  "ull_broadcast": {
+    "koreId": "KORE-b64d8a08-6662-4d24-801e-7ccefd7227d7",
+    "status": "failed",
+    "success": false,
+    "broadcastedAt": "2025-11-25T06:12:09.7399145Z",
+    "systemResults": [
+      {
+        "systemName": "KoreNetwork",
+        "status": "broadcasted",
+        "broadcastedAt": "2025-11-25T06:12:09.7499362Z",
+        "messageId": "MSG-KORENETWORK-20251125061209-524c50459ccc410aafb649f13c03c68d",
+        "errorMessage": null
+      },
+      {
+        "systemName": "KorePulse",
+        "status": "broadcasted",
+        "broadcastedAt": "2025-11-25T06:12:09.7636914Z",
+        "messageId": "MSG-KOREPULSE-20251125061209-cc051e1e7e2243b79398592cccd0f8d3",
+        "errorMessage": null
+      },
+      {
+        "systemName": "KoreGuard",
+        "status": "broadcasted",
+        "broadcastedAt": "2025-11-25T06:12:09.7643993Z",
+        "messageId": "MSG-KOREGUARD-20251125061209-abb66d1ca6bc4999862f89776503d275",
+        "errorMessage": null
+      },
+      {
+        "systemName": "KoreRouter",
+        "status": "broadcasted",
+        "broadcastedAt": "2025-11-25T06:12:09.765021Z",
+        "messageId": "MSG-KOREROUTER-20251125061209-adb906ff72c24b9b8f8e062bf76e9852",
+        "errorMessage": null
+      },
+      {
+        "systemName": "KoreSettlement",
+        "status": "broadcasted",
+        "broadcastedAt": "2025-11-25T06:12:09.7656289Z",
+        "messageId": "MSG-KORESETTLEMENT-20251125061209-6da273476e0f41668e6bdde25bf62058",
+        "errorMessage": null
+      },
+      {
+        "systemName": "BALKC",
+        "status": "broadcasted",
+        "broadcastedAt": "2025-11-25T06:12:09.7661916Z",
+        "messageId": "MSG-BALKC-20251125061209-687d75cf33944ad69dc4168738cbe998",
+        "errorMessage": null
+      },
+      {
+        "systemName": "KoreLedger",
+        "status": "broadcasted",
+        "broadcastedAt": "2025-11-25T06:12:09.7666506Z",
+        "messageId": "MSG-KORELEDGER-20251125061209-835b8335f3a649318d718c2d25784620",
+        "errorMessage": null
+      },
+      {
+        "systemName": "KoreOracle",
+        "status": "broadcasted",
+        "broadcastedAt": "2025-11-25T06:12:09.7671021Z",
+        "messageId": "MSG-KOREORACLE-20251125061209-83dbec7346de4e8f8e5dd5dbf955ab9b",
+        "errorMessage": null
+      },
+      {
+        "systemName": "KoreOrchestrator",
+        "status": "broadcasted",
+        "broadcastedAt": "2025-11-25T06:12:09.7675001Z",
+        "messageId": "MSG-KOREORCHESTRATOR-20251125061209-80210df34f5f42bcaea2c178df58cb35",
+        "errorMessage": null
+      },
+      {
+        "systemName": "ULL",
+        "status": "broadcasted",
+        "broadcastedAt": "2025-11-25T06:12:09.7681183Z",
+        "messageId": "MSG-ULL-20251125061209-6720d6e0a5f14c18a74eb82d798e0b96",
+        "errorMessage": null
+      }
+    ],
+    "txHash": null,
+    "errors": [
+      "ULL broadcast failed: Response status code does not indicate success: 503 (Service Temporarily Unavailable)."
+    ]
+  },
+  "release_workflow": {
+    "operationId": "REL-5afe2af8037243ec82d679ea5a9e45ad",
+    "status": "QUEUED"
+  }
+}

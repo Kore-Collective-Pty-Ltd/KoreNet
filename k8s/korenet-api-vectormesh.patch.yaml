@@ -1,0 +1,59 @@
+# =====================================================================
+# KoreNet FastAPI — VectorMesh durability + fan-out patch (GATED, NOT applied)
+#
+# This is a STRATEGIC-MERGE PATCH for the FastAPI deployment. Because it is a
+# partial spec, apply it with `kubectl patch --patch-file` (NOT `kubectl apply`,
+# which would clobber unlisted fields). The PersistentVolumeClaim lives in the
+# companion full manifest (k8s/korenet-api-vectormesh-durable.yaml) and IS
+# applied with `kubectl apply`.
+#
+# Gated operator sequence (supervised — the agent does NOT run these):
+#   kubectl -n korenet get deploy | grep -i fastapi          # confirm real name
+#   kubectl -n korenet apply -f k8s/korenet-api-vectormesh-durable.yaml  # PVC doc
+#   kubectl -n korenet patch deploy <fastapi-deploy> \
+#       --patch-file k8s/korenet-api-vectormesh.patch.yaml
+#   kubectl -n korenet rollout status deploy/<fastapi-deploy>
+# Verify: GET /api/v1/benjii/twin/memory/fanout/health ; GET /api/v1/nexus/verify
+# =====================================================================
+spec:
+  template:
+    spec:
+      volumes:
+        - name: vectormesh-durable
+          persistentVolumeClaim:
+            claimName: korenet-api-vectormesh
+      containers:
+        - name: korenet-infrastructure-fastapi # <-- confirm container name
+          env:
+            - name: BENJII_VECTORMESH_PATH
+              value: "/data/vectormesh/corpus.json"
+            - name: BENJII_NEXUS_AUDIT_PATH
+              value: "/data/vectormesh/nexus-audit.json"
+            - name: BENJII_PRIME_MESH_URL
+              value: "http://benjii-prime.default.svc.cluster.local:80"
+            - name: FABRIC_PROXY_URL
+              value: "http://mcp-fabric-proxy.korenet-copilot.svc.cluster.local:8080"
+            - name: KOREMESH_URL
+              value: "http://koremesh.korenet.svc.cluster.local:80"
+            - name: GLOBALMESH_URL
+              value: "http://globalmesh.korenet.svc.cluster.local:5023"
+            - name: KNOWLEDGE_GRAPH_URL
+              value: "http://mcp-knowledge-graph.korenet-copilot.svc.cluster.local:8080"
+            - name: SOVEREIGN_GATEWAY_URL
+              value: "http://korenet-sovereign-core.default.svc.cluster.local:80"
+            - name: KORECHAIN_ANCHOR_URL
+              value: "http://benjii-prime.default.svc.cluster.local:80"
+            - name: CONTROL_PLANE_URL
+              value: "http://mcp-control-plane.korenet-copilot.svc.cluster.local:8080"
+            # NEXUS_FABRIC_URL intentionally unset (no dedicated service; realized
+            # via fabric-proxy + KoreChain anchor). Set only if a NEXUS receiver
+            # service is stood up (e.g. the in-app /api/v1/nexus/audit endpoint).
+            - name: KORE_LICK_HMAC_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: korenet-secrets
+                  key: KORE-LICK-HMAC-KEY
+                  optional: true
+          volumeMounts:
+            - name: vectormesh-durable
+              mountPath: /data/vectormesh

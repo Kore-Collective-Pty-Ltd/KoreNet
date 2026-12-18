@@ -1,0 +1,14 @@
+{
+  "_comment": "Copy into module appsettings [byte 0x97] managed Azure only; no in-cluster Redis/Postgres/RabbitMQ pods.",
+  "ConnectionStrings": {
+    "FabricDb": "${ConnectionStrings__FabricDb}",
+    "Redis": "${REDIS_CONNECTION_STRING}",
+    "ServiceBus": "${SERVICEBUS_CONNECTION_STRING}"
+  },
+  "Messaging": {
+    "ServiceBus": "${SERVICEBUS_CONNECTION_STRING}"
+  },
+  "Redis": {
+    "ConnectionString": "${REDIS_CONNECTION_STRING}"
+  }
+}

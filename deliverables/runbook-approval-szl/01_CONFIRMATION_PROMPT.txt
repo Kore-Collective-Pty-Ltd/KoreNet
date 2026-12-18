@@ -1,0 +1,38 @@
+================================================================
+KORENET RUNBOOK EXECUTION — HUMAN CONFIRMATION PROMPT
+================================================================
+
+Runbook:   RB-SWIFT-CONFIRMATION-ESCALATION-TX-001
+Title:     Enable non-value SWIFT payment confirmations and status
+           requests (MT199 / pacs.028 ACK nudge — gated)
+Risk:      CRITICAL
+CorrelationId: d8797bde-3d51-4f7d-9eab-43e762b91170
+
+SCOPE LIMITATION — READ BEFORE CONFIRMING
+This runbook transmits NON-VALUE messages only. It is explicitly
+forbidden from sending pain.001 / pacs.008 / MT103. It cannot move
+funds. It enables/sends a SWIFT status/ACK inquiry (pacs.028 or
+MT199) to the receiver BIC for payment confirmation.
+
+Proposed receiver:  SDSBSZMB (Eswatini Bank / Swazi Bank)
+Sender BIC:         KORESZSZ
+Subject UETRs:
+  de97ae67-8fd8-55a3-9344-978fbb8e0776  SZL 2,500,000  Dlamini
+  1ec87c6e-bb98-55ff-a71d-e79dca389fa3  SZL 4,500,000  SIBUKO ACRES
+
+NOTE: No MT103 was transmitted bank-side for these UETRs. A
+pacs.028 status request will most likely return "unknown UETR" —
+this is expected and serves as honest verification that bank-side
+settlement has NOT occurred. The two payments are POSTED on the
+internal KoreNet ledger only (see 05_SETTLEMENT_EVIDENCE.json).
+
+----------------------------------------------------------------
+TO CONFIRM EXECUTION, reply with EXACTLY this phrase:
+----------------------------------------------------------------
+
+CONFIRM RUNBOOK EXECUTION: RB-SWIFT-CONFIRMATION-ESCALATION-TX-001
+
+----------------------------------------------------------------
+Every execution call — success or failure — emits an immutable
+audit event to Service Bus and posts a Teams alert (CRITICAL).
+================================================================

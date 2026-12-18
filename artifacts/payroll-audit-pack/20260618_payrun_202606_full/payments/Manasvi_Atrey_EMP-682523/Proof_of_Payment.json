@@ -1,0 +1,29 @@
+{
+  "success": true,
+  "documentType": "PROOF_OF_PAYMENT",
+  "documentId": "POP-BF83592B",
+  "bankSide": "sender",
+  "uetr": "32541c6d-ecec-48e1-b588-eb30658af9e1",
+  "koreId": "EPR-EPR-RB-20260607211128-BCB3D24B-EMP-682523",
+  "senderAccount": "62792142095",
+  "senderAccountNumber": "62792142095",
+  "beneficiaryAccount": "OM880180010650653204017",
+  "beneficiaryAccountNumber": "OM880180010650653204017",
+  "issuedBy": "Kore Collective (Pty) Ltd",
+  "bankStamp": "Kore Collective - AUTHORIZED PAYROLL",
+  "bankConnector": "FNB-SA-ZA",
+  "amount": "51600.00",
+  "currency": "USD",
+  "beneficiaryName": "Manasvi Atrey",
+  "transactionRef": "EFT-EMP-682523-202606",
+  "status": "PAYMENT CONFIRMED AND APPLIED",
+  "issuedAt": "2026-06-18T17:18:47Z",
+  "sovereignMode": true,
+  "sovereignSeal": {
+    "sealId": "SEAL-POP-BF83592B",
+    "authority": "KoreNet Sovereign Authority",
+    "status": "STAMPED_AND_SEALED",
+    "sealHash": "b55d4fdc6f96184aea33102fe361a49041e4b27552b741e0797ad5968c925efc",
+    "lickVersion": "V6"
+  }
+}

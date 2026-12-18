@@ -1,0 +1,50 @@
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  annotations:
+    korenet.cloud/zero-trust: enabled
+    kubernetes.io/ingress.class: nginx
+    nginx.ingress.kubernetes.io/affinity: cookie
+    nginx.ingress.kubernetes.io/affinity-mode: persistent
+    nginx.ingress.kubernetes.io/auth-response-headers: X-Correlation-Id,X-Zero-Trust-RequestId,X-LICK-Validated
+    nginx.ingress.kubernetes.io/auth-snippet: |-
+      proxy_set_header X-Zero-Trust-Probe "sovereign-gate";
+      proxy_set_header X-Original-URI $request_uri;
+    nginx.ingress.kubernetes.io/auth-url: http://korenet-infrastructure-fastapi.default.svc.cluster.local:8000/api/v1/health
+    nginx.ingress.kubernetes.io/enable-modsecurity: "true"
+    nginx.ingress.kubernetes.io/force-ssl-redirect: "true"
+    nginx.ingress.kubernetes.io/limit-connections: "20"
+    nginx.ingress.kubernetes.io/limit-rps: "50"
+    nginx.ingress.kubernetes.io/session-cookie-expires: "28800"
+    nginx.ingress.kubernetes.io/session-cookie-max-age: "28800"
+    nginx.ingress.kubernetes.io/session-cookie-name: KORENET_AFFINITY
+    nginx.ingress.kubernetes.io/session-cookie-path: /
+    nginx.ingress.kubernetes.io/session-cookie-samesite: Lax
+    nginx.ingress.kubernetes.io/ssl-redirect: "true"
+  creationTimestamp: "2026-12-08T03:30:53Z"
+  generation: 1
+  name: korenet-governance
+  namespace: default
+  resourceVersion: "1589965646"
+  uid: fd9f71f2-9a65-4080-911a-4a7075d69f72
+spec:
+  ingressClassName: nginx
+  rules:
+  - host: governance.korenet.cloud
+    http:
+      paths:
+      - backend:
+          service:
+            name: governance-dashboard
+            port:
+              number: 80
+        path: /
+        pathType: Prefix
+  tls:
+  - hosts:
+    - governance.korenet.cloud
+    secretName: wildcardcloudcert-fullchain
+status:
+  loadBalancer:
+    ingress:
+    - ip: 172.191.98.135

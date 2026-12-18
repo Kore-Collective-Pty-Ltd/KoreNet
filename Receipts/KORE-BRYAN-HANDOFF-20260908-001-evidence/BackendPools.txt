@@ -1,0 +1,12 @@
+Observed backend pool: Kubernetes Service default/ncd-portal.
+Source: kubectl_get(service/ncd-portal), context akskoreneet.
+Service resourceVersion: 720703834.
+Selector: app=ncd-portal.
+ClusterIP: 10.0.92.25.
+Port/targetPort: TCP 8080/8080.
+Endpoint targets: ncd-portal-0, ncd-portal-1.
+Ingress class: nginx.
+Ingress host: ncd.korenet.cloud.
+Ingress reported address: 172.191.98.135.
+Application Gateway backend pools: NOT_APPLICABLE_TO_DISCOVERED_ROUTE.
+See BackendHealth-Summary.txt for readiness changes and scope limitations.

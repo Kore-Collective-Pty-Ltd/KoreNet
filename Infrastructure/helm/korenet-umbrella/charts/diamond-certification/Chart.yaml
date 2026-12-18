@@ -1,0 +1,7 @@
+apiVersion: v2
+name: diamond-certification
+description: Diamond Certification - Diamond Authentication & Certification
+type: application
+version: 7.7.7
+appVersion: "7.7.7"
+category: security

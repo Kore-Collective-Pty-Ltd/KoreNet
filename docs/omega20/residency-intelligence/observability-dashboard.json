@@ -1,0 +1,63 @@
+{
+  "displayName": "KoreNet Omega 20 — Data Residency & Sovereignty Intelligence Observability",
+  "description": "Azure Monitor workbook / dashboard definition for the Data Residency & Sovereignty Intelligence service.",
+  "tiles": [
+    {
+      "title": "Residency reports produced (rate)",
+      "type": "timechart",
+      "query": "AppEvents | where Name == 'res.report.generated' | summarize count() by bin(TimeGenerated, 15m)"
+    },
+    {
+      "title": "All assets compliant (latest)",
+      "type": "stat",
+      "query": "AppEvents | where Name == 'res.report.generated' | top 1 by TimeGenerated desc | project tostring(Properties['allAssetsCompliant'])"
+    },
+    {
+      "title": "Violation count over time",
+      "type": "timechart",
+      "query": "AppEvents | where Name == 'res.report.generated' | summarize sum(toint(Properties['violationCount'])) by bin(TimeGenerated, 1h)"
+    },
+    {
+      "title": "Asset residency violations",
+      "type": "timechart",
+      "query": "AppEvents | where Name == 'KoreNet.Residency.AssetViolation' | summarize count() by bin(TimeGenerated, 1h)"
+    },
+    {
+      "title": "Cross-border flows detected",
+      "type": "timechart",
+      "query": "AppEvents | where Name == 'KoreNet.Residency.CrossBorderFlowDetected' | summarize count() by bin(TimeGenerated, 1h)"
+    },
+    {
+      "title": "Policy gaps by proposed runbook",
+      "type": "barchart",
+      "query": "AppEvents | where Name == 'KoreNet.Residency.PolicyGap' | summarize count() by tostring(Properties['proposedRunbookId'])"
+    },
+    {
+      "title": "Service started events",
+      "type": "timechart",
+      "query": "AppEvents | where Name == 'res.service.started' | summarize count() by bin(TimeGenerated, 1h)"
+    },
+    {
+      "title": "Error rate by code (korenet-infrastructure-errors)",
+      "type": "barchart",
+      "query": "AppExceptions | where Properties['source'] == 'omega20-residency-intelligence' | summarize count() by tostring(Properties['errorCode'])"
+    },
+    {
+      "title": "Request latency (p50/p95/p99)",
+      "type": "timechart",
+      "query": "AppRequests | where AppRoleName == 'omega20-residency-intelligence' | summarize percentiles(DurationMs, 50, 95, 99) by bin(TimeGenerated, 5m)"
+    },
+    {
+      "title": "Readiness (LICK signing + auth + upstream + persistence)",
+      "type": "stat",
+      "query": "AppRequests | where Url endswith '/readyz' | top 1 by TimeGenerated desc"
+    }
+  ],
+  "alerts": [
+    { "name": "RES error surge", "condition": "count of korenet-infrastructure-errors from omega20-residency-intelligence > 10 in 5m", "severity": 2 },
+    { "name": "RES upstream unreachable", "condition": "errorCode == 'UPSTREAM_UNREACHABLE' occurs > 3 in 5m", "severity": 2 },
+    { "name": "RES LICK signing disabled", "condition": "readyz.lickEnabled == false", "severity": 1 },
+    { "name": "Residency asset violation", "condition": "AssetViolation occurs (any)", "severity": 2 },
+    { "name": "Cross-border flow detected", "condition": "CrossBorderFlowDetected occurs (any)", "severity": 2 }
+  ]
+}

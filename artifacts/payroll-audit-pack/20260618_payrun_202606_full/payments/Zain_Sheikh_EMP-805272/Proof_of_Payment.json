@@ -1,0 +1,29 @@
+{
+  "success": true,
+  "documentType": "PROOF_OF_PAYMENT",
+  "documentId": "POP-D73E68CD",
+  "bankSide": "sender",
+  "uetr": "9972f587-c3b5-43a8-8c5c-0ee232855d89",
+  "koreId": "EPR-EPR-RB-20260607211128-BCB3D24B-EMP-805272",
+  "senderAccount": "62792142095",
+  "senderAccountNumber": "62792142095",
+  "beneficiaryAccount": "GB47TRWI60846475421082",
+  "beneficiaryAccountNumber": "GB47TRWI60846475421082",
+  "issuedBy": "Kore Collective (Pty) Ltd",
+  "bankStamp": "Kore Collective - AUTHORIZED PAYROLL",
+  "bankConnector": "FNB-SA-ZA",
+  "amount": "41350.00",
+  "currency": "GBP",
+  "beneficiaryName": "Zain Sheikh",
+  "transactionRef": "EFT-EMP-805272-202606",
+  "status": "PAYMENT CONFIRMED AND APPLIED",
+  "issuedAt": "2026-06-18T17:19:11Z",
+  "sovereignMode": true,
+  "sovereignSeal": {
+    "sealId": "SEAL-POP-D73E68CD",
+    "authority": "KoreNet Sovereign Authority",
+    "status": "STAMPED_AND_SEALED",
+    "sealHash": "8994c975b9e87e11f831301d0cbd9c94bdcf222f0254b99ff619d59d0c9b7ac6",
+    "lickVersion": "V6"
+  }
+}

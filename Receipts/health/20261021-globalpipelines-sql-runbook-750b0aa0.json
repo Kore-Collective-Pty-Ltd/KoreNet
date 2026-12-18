@@ -1,0 +1,88 @@
+{
+  "schema": "korenet.prepared-runbook-request/v1",
+  "correlationId": "750b0aa0-a190-46b2-a44d-9b2f883c40c0",
+  "causationId": "3172386e-5b29-48c8-86fb-397e59d9cc3f",
+  "status": "TARGET_DEPLOYED_HEALTHY_EXECUTION_AUDIT_INCOMPLETE",
+  "reconciliationReceipt": "Receipts/health/20261022-sql-rollout-reconciliation-750b0aa0.json",
+  "runbookId": "RB-GLOBALPIPELINES-ROLLOUT-001",
+  "confirmationPhrase": "CONFIRM RUNBOOK EXECUTION: RB-GLOBALPIPELINES-ROLLOUT-001",
+  "confirmationReceivedForThisDigest": true,
+  "approvalEnvelopeMinted": true,
+  "executionAttempted": true,
+  "productionModified": true,
+  "parameters": {
+    "executionIntentObject": {
+      "runbookId": "RB-GLOBALPIPELINES-ROLLOUT-001",
+      "requestedAction": "ROLL_OUT_GLOBALPIPELINES_SHADOW_SERVICE",
+      "movesMoney": false,
+      "financialExecution": false,
+      "verificationOnly": false
+    },
+    "image": "korenetsacr.azurecr.io/korenet/globalpipelines@sha256:b12a9f81244ca0c8c7de5990eff57b5b345e8aaa8cddb2aa06d862a1b3cc02e5",
+    "manifestSha256": "551b0960145184f62381b76413a8e86f1f371a63e4f6bfa4981ca2ca578ee8cb",
+    "execute": true
+  },
+  "baseline": {
+    "context": "akskoreneet",
+    "namespace": "korenet-copilot",
+    "deployment": "globalpipelines",
+    "container": "globalpipelines",
+    "generation": 97,
+    "observedGeneration": 97,
+    "desired": 1,
+    "ready": 1,
+    "currentImage": "korenetsacr.azurecr.io/korenet/globalpipelines@sha256:b886b363ffde2acda30fafed154d7b8f3d3435393cbcf68fa5278d3fed520e5b",
+    "executorImage": "korenetsacr.azurecr.io/mcp/runbook-executor@sha256:42a277357d36dbbced07bb41050315e5d3df9336390075fc1352405470677cd8",
+    "executorHandlerSha256": "01aa946848161699492589da86734cd3812f3910c440a110d2f6d3c6e6d3d107",
+    "artifactReceiptRoot": "C:/Users/BryanMaiden/AppData/Local/Temp/globalpipelines-sql-runbook-03ef01bbf15a4956a47c80581dba1d6b"
+  },
+  "pnrLastObserved": {
+    "verdict": "READY",
+    "armed": true,
+    "killSwitchArmed": false,
+    "correlationId": "403fde36-8be4-44b1-b5ad-82cf7796b286",
+    "mustBeRecheckedByExecutor": true
+  },
+  "candidateEvidence": {
+    "receipt": "Receipts/health/20261021-sql-remediation-3172386e.json",
+    "sourceKind": "Single-file overlay on the immutable serving base",
+    "sourceSnapshot": "snapshot-sha256-0c74eeea607c7646ae71fe2b630de73cc9b27a9fd8c2ae6036848374f45ccd23",
+    "sqlHelperSha256": "6af604c87b81785f4ae06743651fec5b1c60c9a61ed351054e86d7801b56028a",
+    "testsPassed": 89,
+    "testsSkipped": 1,
+    "liveSqlTimeoutRecoveryEstablished": false
+  },
+  "executionRequirements": [
+    "Exact operator confirmation for this new target digest",
+    "Fresh RS256 approval bound to these exact parameters and this correlationId",
+    "Passing server-side PNR preflight with kill-switch clear",
+    "Reconcile any concurrent target or executor image change before signing or submission",
+    "Never reuse the prior completed rollout approval or replay a cancelled call without reconciling server outcome"
+  ],
+  "rollback": {
+    "implementedBy": "Registered GlobalPipeline rollout handler",
+    "baselineImage": "korenetsacr.azurecr.io/korenet/globalpipelines@sha256:b886b363ffde2acda30fafed154d7b8f3d3435393cbcf68fa5278d3fed520e5b",
+    "resources": [
+      "SecretProviderClass/globalpipelines-keyvault",
+      "Deployment/globalpipelines",
+      "Service/globalpipelines"
+    ],
+    "onFailure": "Restore snapshotted prior resources when the registered rollout/readiness gate fails",
+    "limitation": "The existing readiness gate does not establish that all core domains are healthy"
+  },
+  "postDeploymentVerification": [
+    "Desired, updated, ready and available replicas agree; observed generation equals generation",
+    "Serving pod imageID equals the approved candidate digest",
+    "Existing configuration and financial runtime flags are preserved",
+    "Publication, SQL cycle-state persistence and managed storage remain healthy",
+    "Cycles advance without any manual cycle trigger",
+    "Read /readyz coreBlockers; report any remaining HYT00 errors without claiming SQL recovery or changing financial data",
+    "Read durable execution phase and verify its result hash before declaring the runbook completed"
+  ],
+  "scopeExclusions": [
+    "PCF deployment or schema activation",
+    "Payment, settlement, ledger or bank instruction execution",
+    "Identity, RBAC or secret changes",
+    "Broad fleet promotion or certification override"
+  ]
+}

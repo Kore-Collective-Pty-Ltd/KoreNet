@@ -1,0 +1,121 @@
+{
+  "employeeId": "EMP-015",
+  "fullName": "Michael Joseph Iuliuicci",
+  "folder": "Michael_Joseph_Iuliuicci_EMP-015",
+  "paymentStatus": "SETTLED",
+  "paymentRail": "SWIFT_MX",
+  "bankAck": null,
+  "grossAmount": 75543.0,
+  "netPay": 58923.54,
+  "currency": "USD",
+  "creditLineConfirmation": {
+    "creditLineId": "CL-EMP-015-R-202606",
+    "bankName": "Morgan Stanley Bank, N.A.",
+    "bankSwift": "MSNYUS33",
+    "creditLimit": "67762.07",
+    "coverageRatio": "115.0%",
+    "issuedAt": "2026-06-20T13:17:12Z",
+    "bankConfirmationId": "CLCONF-MP-015-B22DF843",
+    "bankReference": "BK-REF-06A2C978330A",
+    "bankStamp": "MORGAN STANLEY BANK, N.A. - STAMPED AND SEALED"
+  },
+  "tokensIssued": {
+    "m1Token": "M1-EMP-015-USD",
+    "creditLineTokens": [
+      "CLT-DISB-MP-015-348CFD33",
+      "CLT-STAT-MP-015-C7D6F2F4"
+    ],
+    "disbursementTokens": [
+      "CLT-DISB-MP-015-348CFD33"
+    ],
+    "statutoryTokens": [
+      "CLT-STAT-MP-015-C7D6F2F4"
+    ]
+  },
+  "ledgerCredit": {
+    "ledgerId": "KORE-PAYROLL-202606",
+    "postingRef": "PAY-EMP-015-CPR-202606",
+    "korechainAnchor": "9f5f8675e90a4e7817d3bd9b96802233eacaaf884d4f7544acd8baa57e62f93c",
+    "uetr": "a7aa9420-676b-704c-b021-b10d8fcf2b29",
+    "debitAccount": "PAYROLL-TREASURY",
+    "creditAccount": "BENEFICIARY-EMP-015",
+    "amount": 58923.54,
+    "currency": "USD",
+    "status": "BALANCED"
+  },
+  "nostroReconciliation": {
+    "reconId": "RECON-NOSTRO-EMP-015",
+    "sourceNostro": "NOSTRO-FNB-ZAR-PRIMARY",
+    "corridorNostro": "NOSTRO-STD-ZAR-001",
+    "debitAccount": "62792142095",
+    "corridorAccount": "421058796",
+    "employeeCredit": 75543.0,
+    "currency": "USD",
+    "status": "BALANCED",
+    "bankAck": null
+  },
+  "vaultReconciliation": {
+    "pairingChain": [
+      "FNB_ZAR_NOMFC_PRIMARY",
+      "STANDBANK_ZAR_CORRIDOR",
+      "EMPLOYEE_ACCOUNT"
+    ],
+    "executionStatus": "CREDITED",
+    "runbookId": "EPR-RB-20260607211128-BCB3D24B"
+  },
+  "finalityCertificate": {
+    "certificateId": "FIN-CERT-62CFB1325EFE",
+    "isFinal": true,
+    "settlementFinality": "IRREVOCABLE",
+    "uetr": "a7aa9420-676b-704c-b021-b10d8fcf2b29"
+  },
+  "m1TokenReconciliation": {
+    "employeeId": "EMP-015",
+    "fullName": "Michael Joseph Iuliuicci",
+    "currency": "USD",
+    "grossAmount": 75543.0,
+    "netPay": 58923.54,
+    "settledAmount": 58923.54,
+    "availableM1": 58923.54,
+    "expectedM1": 58923.54,
+    "m1Delta": 0.0,
+    "m1PolicyMode": "M1_LEDGER",
+    "paymentStatus": "SETTLED",
+    "paymentCohort": "FLEET_250",
+    "rail": "SWIFT_MX",
+    "paymentReconciliationStatus": "MATCHED",
+    "beneficiaryBankReconciliation": {
+      "status": "FULL_BANK_CREDIT",
+      "settledAmount": 58923.54,
+      "beneficiaryBankCredit": 58923.54,
+      "outstandingBalance": 0.0,
+      "availableM1": 58923.54,
+      "m1ReducedBy": 0.0,
+      "currency": "USD",
+      "employeeId": "EMP-015",
+      "uetr": "",
+      "beneficiaryAccount": "",
+      "beneficiaryBic": "",
+      "bankName": null,
+      "source": "ASSUMED_FULL_BANK_CREDIT",
+      "evidence": "korenet_settlement_equals_beneficiary_credit",
+      "notes": "No partial beneficiary bank credit recorded; M1 availability equals settled amount.",
+      "koreNetSettlementStatus": "SETTLED",
+      "bankAck": null
+    },
+    "creditLineId": "CL-EMP-015-R-202606",
+    "creditLineTokens": [
+      "CLT-DISB-MP-015-348CFD33",
+      "CLT-STAT-MP-015-C7D6F2F4"
+    ],
+    "bankReference": "BK-REF-06A2C978330A",
+    "bankConfirmationId": "CLCONF-MP-015-B22DF843",
+    "bankStamp": "MORGAN STANLEY BANK, N.A. - STAMPED AND SEALED",
+    "finalityCertificateId": "FIN-CERT-62CFB1325EFE",
+    "uetr": "a7aa9420-676b-704c-b021-b10d8fcf2b29",
+    "status": "MATCHED",
+    "issues": []
+  },
+  "reconciliationStatus": "MATCHED",
+  "issues": []
+}

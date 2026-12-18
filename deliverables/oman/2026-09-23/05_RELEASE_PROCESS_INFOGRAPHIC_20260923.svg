@@ -1,0 +1,187 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="1580" viewBox="0 0 1200 1580" font-family="Georgia, 'Times New Roman', serif">
+  <defs>
+    <linearGradient id="hdr" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#0d2a3a"/>
+      <stop offset="100%" stop-color="#14506b"/>
+    </linearGradient>
+    <linearGradient id="gold" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#c9a227"/>
+      <stop offset="50%" stop-color="#f0d67a"/>
+      <stop offset="100%" stop-color="#c9a227"/>
+    </linearGradient>
+    <marker id="arrow" markerWidth="10" markerHeight="10" refX="9" refY="3" orient="auto">
+      <path d="M0,0 L0,6 L9,3 z" fill="#14506b"/>
+    </marker>
+    <marker id="arrowStop" markerWidth="10" markerHeight="10" refX="9" refY="3" orient="auto">
+      <path d="M0,0 L0,6 L9,3 z" fill="#a33"/>
+    </marker>
+  </defs>
+
+  <rect width="1200" height="1580" fill="#f7f5ef"/>
+
+  <!-- Header -->
+  <rect x="0" y="0" width="1200" height="128" fill="url(#hdr)"/>
+  <rect x="0" y="124" width="1200" height="4" fill="url(#gold)"/>
+  <text x="48" y="52" fill="#f0d67a" font-size="26" letter-spacing="3">KORENATION</text>
+  <text x="48" y="82" fill="#ffffff" font-size="30" font-weight="bold">Oman Fund-Release Process</text>
+  <text x="48" y="108" fill="#bcd6e2" font-size="15">Kore Collective (Pty) Ltd · reg 2020/118214/07 · ref KRN-OM-MOF-20260923-001</text>
+  <text x="1152" y="60" fill="#f0d67a" font-size="13" text-anchor="end">OMEGA_FULL</text>
+  <text x="1152" y="80" fill="#bcd6e2" font-size="13" text-anchor="end">OmegaFinal</text>
+  <text x="1152" y="104" fill="#bcd6e2" font-size="13" text-anchor="end">23 Sep 2026</text>
+
+  <!-- Intro -->
+  <text x="48" y="168" fill="#0d2a3a" font-size="16">Eleven steps. Each depends on the one before it. Step 2 decides whether any of the rest happens.</text>
+
+  <!-- GATE 0 banner -->
+  <rect x="48" y="192" width="1104" height="76" rx="6" fill="#fdf3f3" stroke="#a33" stroke-width="2"/>
+  <text x="70" y="222" fill="#a33" font-size="19" font-weight="bold">GATE 0 — the threshold question</text>
+  <text x="70" y="248" fill="#5a2020" font-size="15">Form F-6: does an account or entitlement exist at Sohar International Bank in KCPL's name or to KCPL's order?</text>
+  <text x="70" y="264" fill="#5a2020" font-size="14" font-style="italic">A negative answer closes the matter and is accepted without further correspondence.</text>
+
+  <!-- Steps -->
+  <g font-size="15">
+    <!-- Step 1 -->
+    <rect x="48" y="296" width="1104" height="62" rx="6" fill="#ffffff" stroke="#14506b" stroke-width="1.5"/>
+    <circle cx="82" cy="327" r="19" fill="#14506b"/><text x="82" y="333" fill="#fff" font-size="17" text-anchor="middle" font-weight="bold">1</text>
+    <text x="118" y="320" fill="#0d2a3a" font-size="17" font-weight="bold">Issue the letter and annexes</text>
+    <text x="118" y="344" fill="#40525c">Ministry of Finance · copied to Central Bank of Oman and Sohar International Bank</text>
+    <text x="1132" y="333" fill="#7a8a93" font-size="13" text-anchor="end">Annex 00–05</text>
+
+    <!-- Step 2 -->
+    <rect x="48" y="372" width="1104" height="62" rx="6" fill="#fdf3f3" stroke="#a33" stroke-width="2"/>
+    <circle cx="82" cy="403" r="19" fill="#a33"/><text x="82" y="409" fill="#fff" font-size="17" text-anchor="middle" font-weight="bold">2</text>
+    <text x="118" y="396" fill="#5a2020" font-size="17" font-weight="bold">Bank answers the threshold question</text>
+    <text x="118" y="420" fill="#6a3030">If NO — the process ends here, cleanly. If YES — the account particulars and restrictions are disclosed.</text>
+    <text x="1132" y="409" fill="#a33" font-size="13" text-anchor="end">Form F-6</text>
+
+    <!-- Step 3 -->
+    <rect x="48" y="448" width="1104" height="62" rx="6" fill="#ffffff" stroke="#14506b" stroke-width="1.5"/>
+    <circle cx="82" cy="479" r="19" fill="#14506b"/><text x="82" y="485" fill="#fff" font-size="17" text-anchor="middle" font-weight="bold">3</text>
+    <text x="118" y="472" fill="#0d2a3a" font-size="17" font-weight="bold">Submit account opening and KYC pack</text>
+    <text x="118" y="496" fill="#40525c">Corporate profile · beneficial ownership and PEP · signatories · source of funds and origin of wealth</text>
+    <text x="1132" y="485" fill="#7a8a93" font-size="13" text-anchor="end">F-1 F-2 F-3 F-4</text>
+
+    <!-- Step 4 -->
+    <rect x="48" y="524" width="1104" height="62" rx="6" fill="#ffffff" stroke="#14506b" stroke-width="1.5"/>
+    <circle cx="82" cy="555" r="19" fill="#14506b"/><text x="82" y="561" fill="#fff" font-size="17" text-anchor="middle" font-weight="bold">4</text>
+    <text x="118" y="548" fill="#0d2a3a" font-size="17" font-weight="bold">Customer due diligence and screening</text>
+    <text x="118" y="572" fill="#40525c">CDD · enhanced due diligence · sanctions, PEP and adverse media. This step decides the outcome.</text>
+    <text x="1132" y="555" fill="#7a8a93" font-size="13" text-anchor="end">Bank compliance</text>
+
+    <!-- Step 5 -->
+    <rect x="48" y="600" width="1104" height="62" rx="6" fill="#ffffff" stroke="#14506b" stroke-width="1.5"/>
+    <circle cx="82" cy="631" r="19" fill="#14506b"/><text x="82" y="637" fill="#fff" font-size="17" text-anchor="middle" font-weight="bold">5</text>
+    <text x="118" y="624" fill="#0d2a3a" font-size="17" font-weight="bold">Account opened · IBAN issued</text>
+    <text x="118" y="648" fill="#40525c">The first point at which anything is capable of holding or moving value</text>
+
+    <!-- Step 6 -->
+    <rect x="48" y="676" width="1104" height="62" rx="6" fill="#ffffff" stroke="#14506b" stroke-width="1.5"/>
+    <circle cx="82" cy="707" r="19" fill="#14506b"/><text x="82" y="713" fill="#fff" font-size="17" text-anchor="middle" font-weight="bold">6</text>
+    <text x="118" y="700" fill="#0d2a3a" font-size="17" font-weight="bold">Payment mandate executed</text>
+    <text x="118" y="724" fill="#40525c">The only instrument that authorises a debit · maker-checker and signing limits registered</text>
+
+    <!-- Step 7 -->
+    <rect x="48" y="752" width="1104" height="62" rx="6" fill="#fffaf0" stroke="#c9a227" stroke-width="2"/>
+    <circle cx="82" cy="783" r="19" fill="#c9a227"/><text x="82" y="789" fill="#fff" font-size="17" text-anchor="middle" font-weight="bold">7</text>
+    <text x="118" y="776" fill="#0d2a3a" font-size="17" font-weight="bold">Central Bank no-objection</text>
+    <text x="118" y="800" fill="#40525c">Applied for at the upper bound of the envelope so a later increase needs no fresh application</text>
+    <text x="1132" y="791" fill="#8a6d14" font-size="14" text-anchor="end" font-weight="bold">USD 500,000,000</text>
+
+    <!-- Step 8 -->
+    <rect x="48" y="828" width="1104" height="62" rx="6" fill="#ffffff" stroke="#14506b" stroke-width="1.5"/>
+    <circle cx="82" cy="859" r="19" fill="#14506b"/><text x="82" y="865" fill="#fff" font-size="17" text-anchor="middle" font-weight="bold">8</text>
+    <text x="118" y="852" fill="#0d2a3a" font-size="17" font-weight="bold">Beneficiary registered · cooling-off observed</text>
+    <text x="118" y="876" fill="#40525c">Destination captured and verified out of band before any value is sent</text>
+    <text x="1132" y="865" fill="#7a8a93" font-size="13" text-anchor="end">Form F-5</text>
+
+    <!-- Step 9 -->
+    <rect x="48" y="904" width="1104" height="62" rx="6" fill="#ffffff" stroke="#14506b" stroke-width="1.5"/>
+    <circle cx="82" cy="935" r="19" fill="#14506b"/><text x="82" y="941" fill="#fff" font-size="17" text-anchor="middle" font-weight="bold">9</text>
+    <text x="118" y="928" fill="#0d2a3a" font-size="17" font-weight="bold">Connectivity and statement feed certified</text>
+    <text x="118" y="952" fill="#40525c">Transport trust · channel credentials · confirmation feed and the full status-code catalogue</text>
+    <text x="1132" y="941" fill="#7a8a93" font-size="13" text-anchor="end">Annex 03</text>
+
+    <!-- Step 10 -->
+    <rect x="48" y="980" width="1104" height="62" rx="6" fill="#ffffff" stroke="#14506b" stroke-width="1.5"/>
+    <circle cx="82" cy="1011" r="19" fill="#14506b"/><text x="82" y="1017" fill="#fff" font-size="16" text-anchor="middle" font-weight="bold">10</text>
+    <text x="118" y="1004" fill="#0d2a3a" font-size="17" font-weight="bold">Nominal test transfer, reconciled end to end</text>
+    <text x="118" y="1028" fill="#40525c">Proven against an authenticated statement before any material value moves</text>
+
+    <!-- Step 11 -->
+    <rect x="48" y="1056" width="1104" height="70" rx="6" fill="#f0f7f2" stroke="#2e7d4f" stroke-width="2"/>
+    <circle cx="82" cy="1091" r="19" fill="#2e7d4f"/><text x="82" y="1097" fill="#fff" font-size="16" text-anchor="middle" font-weight="bold">11</text>
+    <text x="118" y="1082" fill="#14472c" font-size="17" font-weight="bold">Tranche released · settlement ACK received</text>
+    <text x="118" y="1106" fill="#2c4a38">T-1 bank wire USD 250m – 500m · T-2 digital asset not less than USD 20m equivalent, subject to Central Bank permission</text>
+    <text x="1132" y="1091" fill="#2e7d4f" font-size="13" text-anchor="end">Form F-10</text>
+  </g>
+
+  <!-- connectors -->
+  <g stroke="#14506b" stroke-width="2" marker-end="url(#arrow)">
+    <line x1="600" y1="358" x2="600" y2="370"/>
+    <line x1="600" y1="434" x2="600" y2="446"/>
+    <line x1="600" y1="510" x2="600" y2="522"/>
+    <line x1="600" y1="586" x2="600" y2="598"/>
+    <line x1="600" y1="662" x2="600" y2="674"/>
+    <line x1="600" y1="738" x2="600" y2="750"/>
+    <line x1="600" y1="814" x2="600" y2="826"/>
+    <line x1="600" y1="890" x2="600" y2="902"/>
+    <line x1="600" y1="966" x2="600" y2="978"/>
+    <line x1="600" y1="1042" x2="600" y2="1054"/>
+  </g>
+
+  <!-- ACK ladder -->
+  <rect x="48" y="1156" width="540" height="248" rx="6" fill="#ffffff" stroke="#14506b" stroke-width="1.5"/>
+  <text x="70" y="1186" fill="#0d2a3a" font-size="18" font-weight="bold">An early ACK is not money</text>
+  <text x="70" y="1208" fill="#40525c" font-size="14">Six different events. Only one creates a balance.</text>
+  <g font-size="14">
+    <rect x="70" y="1224" width="496" height="26" rx="3" fill="#f2f5f7"/>
+    <text x="84" y="1242" fill="#40525c">RECEIPT — the bank has the instruction</text>
+    <text x="552" y="1242" fill="#a33" text-anchor="end">no</text>
+    <rect x="70" y="1254" width="496" height="26" rx="3" fill="#f2f5f7"/>
+    <text x="84" y="1272" fill="#40525c">VALIDATION — it is well-formed</text>
+    <text x="552" y="1272" fill="#a33" text-anchor="end">no</text>
+    <rect x="70" y="1284" width="496" height="26" rx="3" fill="#f2f5f7"/>
+    <text x="84" y="1302" fill="#40525c">ACCEPTANCE — accepted for processing</text>
+    <text x="552" y="1302" fill="#a33" text-anchor="end">no</text>
+    <rect x="70" y="1314" width="496" height="26" rx="3" fill="#e6f2ea"/>
+    <text x="84" y="1332" fill="#14472c" font-weight="bold">SETTLEMENT — on an authenticated statement</text>
+    <text x="552" y="1332" fill="#2e7d4f" text-anchor="end" font-weight="bold">YES</text>
+    <rect x="70" y="1344" width="496" height="26" rx="3" fill="#f2f5f7"/>
+    <text x="84" y="1362" fill="#40525c">REJECTION / RETURN</text>
+    <text x="552" y="1362" fill="#a33" text-anchor="end">no</text>
+  </g>
+  <text x="70" y="1392" fill="#7a8a93" font-size="13" font-style="italic">Enforced in code: a pain.002 cannot set funds_credited.</text>
+
+  <!-- Direction of travel -->
+  <rect x="612" y="1156" width="540" height="248" rx="6" fill="#ffffff" stroke="#14506b" stroke-width="1.5"/>
+  <text x="634" y="1186" fill="#0d2a3a" font-size="18" font-weight="bold">Attribution runs one way</text>
+  <text x="634" y="1208" fill="#40525c" font-size="14">The bank ledger is authoritative. Always.</text>
+
+  <rect x="634" y="1228" width="200" height="66" rx="5" fill="#eef4f7" stroke="#14506b" stroke-width="1.5"/>
+  <text x="734" y="1254" fill="#0d2a3a" font-size="14" text-anchor="middle" font-weight="bold">Common account</text>
+  <text x="734" y="1275" fill="#40525c" font-size="13" text-anchor="middle">bank-confirmed</text>
+
+  <rect x="930" y="1228" width="200" height="66" rx="5" fill="#f7f5ef" stroke="#c9a227" stroke-width="1.5"/>
+  <text x="1030" y="1254" fill="#0d2a3a" font-size="14" text-anchor="middle" font-weight="bold">Vault subledger</text>
+  <text x="1030" y="1275" fill="#40525c" font-size="13" text-anchor="middle">memorandum record</text>
+
+  <line x1="838" y1="1250" x2="924" y2="1250" stroke="#2e7d4f" stroke-width="2.5" marker-end="url(#arrow)"/>
+  <text x="881" y="1242" fill="#2e7d4f" font-size="12" text-anchor="middle" font-weight="bold">permitted</text>
+
+  <line x1="924" y1="1278" x2="838" y2="1278" stroke="#a33" stroke-width="2.5" stroke-dasharray="6 4"/>
+  <line x1="874" y1="1268" x2="890" y2="1288" stroke="#a33" stroke-width="3"/>
+  <line x1="890" y1="1268" x2="874" y2="1288" stroke="#a33" stroke-width="3"/>
+  <text x="881" y="1305" fill="#a33" font-size="12" text-anchor="middle" font-weight="bold">never</text>
+
+  <text x="634" y="1338" fill="#40525c" font-size="14">Bank-confirmed money may be attributed to a vault for</text>
+  <text x="634" y="1356" fill="#40525c" font-size="14">reporting and reconciliation.</text>
+  <text x="634" y="1380" fill="#a33" font-size="14" font-weight="bold">A vault record can never become money in an account.</text>
+
+  <!-- Footer -->
+  <rect x="0" y="1436" width="1200" height="144" fill="#0d2a3a"/>
+  <rect x="0" y="1436" width="1200" height="3" fill="url(#gold)"/>
+  <text x="48" y="1474" fill="#f0d67a" font-size="15" font-weight="bold">This document is a request. It is not evidence of funds.</text>
+  <text x="48" y="1500" fill="#bcd6e2" font-size="14">No account, balance, entitlement, approval or transfer is asserted by this pack. Every figure shown is an amount requested,</text>
+  <text x="48" y="1520" fill="#bcd6e2" font-size="14">subject to the outcome of Gate 0 and to Central Bank approval.</text>
+  <text x="48" y="1552" fill="#7f9aa8" font-size="13">KoreNation · Kore Collective (Pty) Ltd · reg 2020/118214/07 · KRN-OM-MOF-20260923-001 · OMEGA_FULL · OmegaFinal</text>
+</svg>

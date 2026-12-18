@@ -1,0 +1,49 @@
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: card-manager-graph-repair
+  namespace: korenet
+rules:
+  - apiGroups: ["apps"]
+    resources: ["deployments"]
+    resourceNames: ["korenet-akskoreneet-korevirtualcardmanager"]
+    verbs: ["get", "watch", "patch"]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: card-manager-graph-repair
+  namespace: korenet
+subjects:
+  - kind: ServiceAccount
+    name: mcp-runbook-executor-sa
+    namespace: korenet-copilot
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: Role
+  name: card-manager-graph-repair
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: card-manager-argo-observe
+  namespace: argocd
+rules:
+  - apiGroups: ["argoproj.io"]
+    resources: ["applications"]
+    resourceNames: ["korenet-akskoreneet"]
+    verbs: ["get"]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: card-manager-argo-observe
+  namespace: argocd
+subjects:
+  - kind: ServiceAccount
+    name: mcp-runbook-executor-sa
+    namespace: korenet-copilot
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: Role
+  name: card-manager-argo-observe

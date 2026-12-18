@@ -1,0 +1,140 @@
+﻿---
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: apikoremesh-sa
+  namespace: default
+  labels:
+    app.kubernetes.io/name: apikoremesh
+    app.kubernetes.io/part-of: korenet
+  annotations:
+    azure.workload.identity/client-id: "${WORKLOAD_IDENTITY_CLIENT_ID}"
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: apikoremesh
+  namespace: default
+  labels:
+    app: apikoremesh
+    app.kubernetes.io/name: apikoremesh
+    app.kubernetes.io/part-of: korenet
+    app.kubernetes.io/component: apikoremesh
+    korenet.io/layer: layer4
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: apikoremesh
+  strategy:
+    type: RollingUpdate
+    rollingUpdate:
+      maxUnavailable: 0
+      maxSurge: 1
+  template:
+    metadata:
+      labels:
+        app: apikoremesh
+        app.kubernetes.io/name: apikoremesh
+        app.kubernetes.io/part-of: korenet
+        azure.workload.identity/use: "true"
+      annotations:
+        prometheus.io/scrape: "true"
+        prometheus.io/port: "5022"
+        prometheus.io/path: "/metrics"
+    spec:
+      serviceAccountName: apikoremesh-sa
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 1000
+        runAsGroup: 1000
+        fsGroup: 1000
+        seccompProfile:
+          type: RuntimeDefault
+      topologySpreadConstraints:
+        - maxSkew: 1
+          topologyKey: kubernetes.io/hostname
+          whenUnsatisfiable: DoNotSchedule
+          labelSelector:
+            matchLabels:
+              app: apikoremesh
+      containers:
+        - name: apikoremesh
+          image: korenetsacr.azurecr.io/apikoremesh:latest
+          imagePullPolicy: Always
+          ports:
+            - name: http
+              containerPort: 5022
+              protocol: TCP
+
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: ["ALL"]
+          envFrom:
+            - secretRef:
+                name: korenet-secrets
+                optional: false
+          env:
+            - name: ASPNETCORE_ENVIRONMENT
+              value: "Production"
+            - name: ASPNETCORE_HTTP_PORTS
+              value: "5022"
+          resources:
+            requests:
+              cpu: "200m"
+              memory: "256Mi"
+            limits:
+              cpu: "1000m"
+              memory: "1Gi"
+          livenessProbe:
+            httpGet:
+              path: /health/live
+              port: 5022
+            initialDelaySeconds: 30
+            periodSeconds: 20
+            failureThreshold: 3
+            timeoutSeconds: 5
+          readinessProbe:
+            httpGet:
+              path: /health/ready
+              port: 5022
+            initialDelaySeconds: 15
+            periodSeconds: 10
+            failureThreshold: 3
+            timeoutSeconds: 5
+          startupProbe:
+            httpGet:
+              path: /health/ready
+              port: 5022
+            initialDelaySeconds: 20
+            periodSeconds: 10
+            failureThreshold: 18
+            timeoutSeconds: 5
+          volumeMounts:
+            - name: tmp-dir
+              mountPath: /tmp
+      volumes:
+        - name: tmp-dir
+          emptyDir: {}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: apikoremesh
+  namespace: default
+  labels:
+    app: apikoremesh
+    app.kubernetes.io/name: apikoremesh
+    app.kubernetes.io/part-of: korenet
+spec:
+  selector:
+    app: apikoremesh
+  ports:
+    - name: http
+      port: 5022
+      targetPort: 5022
+      protocol: TCP
+
+  type: ClusterIP

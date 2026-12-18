@@ -1,0 +1,31 @@
+{
+  "success": true,
+  "documentType": "PACS008_FI_CREDIT_TRANSFER",
+  "documentId": "PACS008-0455651C",
+  "bankSide": "sender",
+  "uetr": "17dc4c9a-8bb3-4ca5-bfe8-196c8214f5b0",
+  "koreId": "EPR-EPR-RB-20260607211128-BCB3D24B-EMP-753139",
+  "senderAccount": "62792142095",
+  "senderAccountNumber": "62792142095",
+  "beneficiaryAccount": "7054564542",
+  "beneficiaryAccountNumber": "7054564542",
+  "issuedBy": "Kore Collective (Pty) Ltd",
+  "bankStamp": "Kore Collective - AUTHORIZED PAYROLL",
+  "bankConnector": "FNB-SA-ZA",
+  "amount": "65500.00",
+  "currency": "USD",
+  "beneficiaryName": "Abigail C Bozeman",
+  "transactionRef": "EFT-EMP-753139-202606",
+  "status": "PAYMENT CONFIRMED AND APPLIED",
+  "issuedAt": "2026-06-18T17:19:00Z",
+  "sovereignMode": true,
+  "sovereignSeal": {
+    "sealId": "SEAL-PACS008-0455651C",
+    "authority": "KoreNet Sovereign Authority",
+    "status": "STAMPED_AND_SEALED",
+    "sealHash": "004acb2603f88bb44f00be010244990508e235406dc145f3477cd1bb39371a34",
+    "lickVersion": "V6"
+  },
+  "iso20022Xml": "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n\n<Document xmlns=\"urn:iso:std:iso:20022:tech:xsd:pacs.008.001.08\">\n\n  <FIToFICstmrCdtTrf>\n\n    <GrpHdr>\n\n      <MsgId>EFT-EMP-753139-202606</MsgId>\n\n      <CreDtTm>2026-06-18T17:19:00</CreDtTm>\n\n      <NbOfTxs>1</NbOfTxs>\n\n      <CtrlSum>65500.00</CtrlSum>\n\n    </GrpHdr>\n\n    <CdtTrfTxInf>\n\n      <PmtId>\n\n        <InstrId>EFT-EMP-753139-202606</InstrId>\n\n        <EndToEndId>EPR-EPR-RB-20260607211128-BCB3D24B-EMP-753139</EndToEndId>\n\n        <UETR>17dc4c9a-8bb3-4ca5-bfe8-196c8214f5b0</UETR>\n\n      </PmtId>\n\n      <IntrBkSttlmAmt Ccy=\"USD\">65500.00</IntrBkSttlmAmt>\n\n      <DbtrAgt><FinInstnId><BICFI>FIRNZAJJ</BICFI></FinInstnId></DbtrAgt>\n\n      <CdtrAgt><FinInstnId><BICFI>NFCUUS33XXX</BICFI></FinInstnId></CdtrAgt>\n\n      <Dbtr><Nm>KORE COLLECTIVE (PTY) LTD</Nm></Dbtr>\n\n      <DbtrAcct><Id><Othr><Id>62792142095</Id></Othr></Id></DbtrAcct>\n      <Cdtr><Nm>Abigail C Bozeman</Nm></Cdtr>\n\n      <CdtrAcct><Id><Othr><Id>7054564542</Id></Othr></Id></CdtrAcct>\n      <RmtInf><Ustrd>Emergency payroll EPR-RB-20260607211128-BCB3D24B</Ustrd></RmtInf>\n\n    </CdtTrfTxInf>\n\n  </FIToFICstmrCdtTrf>\n\n</Document>",
+  "messageType": "pacs.008.001.08"
+}

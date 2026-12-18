@@ -1,0 +1,114 @@
+apiVersion: korenet.runbooks/v1
+kind: SovereignRunbook
+metadata:
+  id: RB-UNIFIED-ORCH-LIVE-ENABLE-001
+  name: Unified Orchestrator — Live Enablement (Armable variant)
+  version: 1.0.0
+  derivesFrom: RB-MASTER-SOVEREIGN-FULL-STACK-V1-ARMABLE
+  note: >
+    Gated arming path to run SovereignStackUnifiedOrchestrator with LIVE effect
+    (settlement finalisation, ledger truth, ledger merge, UETR/account/recon
+    writes). Ships UN-ARMED. No agent may arm or execute it. Arming is a human
+    action through the gated runbook executor after every gate below is met.
+
+spec:
+  # ---- SHIPS UN-ARMED (invariant) ----
+  mode: shadowMode
+  executeMode: false        # ships false; only a human flips this out-of-band
+  armed: false              # ships false; this file NEVER sets it true
+  armable: true
+  phase23Executable: false
+
+  target:
+    component: SovereignStackUnifiedOrchestrator
+    module: korenet_infrastructure.orchestration.sovereign_stack_unified_orchestrator
+    entrypoint: "_main() perpetual loop (13 cycles / cadence SOVEREIGN_ORCHESTRATOR_CYCLE_S)"
+
+  doctrine:
+    failClosed: true
+    fabricFirst: true
+    eventBusRequired: true
+    correlationIdRequired: true
+    irreversibleActions: true   # LIVE enablement mutates settlement + ledger state
+
+  confirmationPhrase: "CONFIRM RUNBOOK EXECUTION: RB-UNIFIED-ORCH-LIVE-ENABLE-001"
+
+  # ---- CYCLES CLASSIFIED BY EFFECT ----
+  cycleClassification:
+    irreversible:
+      - { id: 10, name: settlement_finalisation, effect: "SETTLED -> FINALIZED / FINAL_SETTLED (settlement state)" }
+      - { id: 12, name: ledger_truth,            effect: "computes + anchors ledger_hash (immutable truth)" }
+      - { id: 5,  name: ledger_merge,            effect: "multi-ledger merge + ULL sync (requires GLOBAL_SYNC_*)" }
+    stateMutating:
+      - { id: 6,  name: uetr,                    effect: "backfills UETRs on Transactions" }
+      - { id: 9,  name: account_unification,     effect: "merges duplicate Accounts" }
+      - { id: 11, name: reconciliation,          effect: "marks legs reconciled / orphaned" }
+      - { id: 13, name: instrument_validation,   effect: "sets isin_validated on ncd_issuances" }
+    sideEffecting:
+      - { id: 1,  name: migrations }
+      - { id: 2,  name: topology }
+      - { id: 3,  name: aiml }
+      - { id: 4,  name: hydration }
+      - { id: 7,  name: uv_sync }
+      - { id: 8,  name: rails }
+
+  # ---- REQUIRED LIVE CONFIG (applied ONLY at arm time, by a human) ----
+  liveConfig:
+    appliedBy: HUMAN_OPERATOR_VIA_GATED_EXECUTOR   # never an agent, never this file
+    secretsFrom: keyVaultViaWorkloadIdentity        # never inline
+    keys:
+      - KORENET_PG_CONNECTION_STRING   # enables cycles 6,9,10,11,12,13
+      - GLOBAL_SYNC_RAILS_ENDPOINT     # enables cycle 5 (ledger_merge)
+      - GLOBAL_SYNC_UV_ENDPOINT
+      - GLOBAL_SYNC_LEDGER_ENDPOINT
+      - GLOBAL_SYNC_UETR_FILE
+      - SERVICE_BUS_NAMESPACE_FQDN     # enables result publication
+      - LICK_HMAC_KEY
+
+  # ---- THE GATED ARMING TRANSITION ----
+  armingTransition:
+    performedBy: HUMAN_OPERATOR_VIA_GATED_EXECUTOR
+    autoArm: false
+    onAnyGateFail: FAIL_CLOSED
+    requiresAllOf:
+      - id: shadow-evidence
+        task: "Shadow rehearsal PASS with 0 writes, liveEffect=false (RB-UNIFIED-ORCH-SHADOW-001)"
+        machineCheckable: true
+        evidenceRef: docs/runbooks/evidence/SHADOW_RUN_EVIDENCE_RB-UNIFIED-ORCH-SHADOW-001_20260726T045729Z.json
+        evidenceHash: "58f6c5d028e61522374a712308ceba86ba07e5ef32a8fc2f5438fb81c7e69c97"
+      - id: readiness-green
+        task: "docs/runbooks/tools/golive_readiness_check.py exits 0 (control planes + PNR green)"
+        machineCheckable: true
+      - id: pnr-armed
+        task: "PNR preflight returns state=Armed AND killSwitchArmed=false at execution time"
+        machineCheckable: true
+      - id: quorum-approved
+        task: "GO-LIVE quorum APPROVE >= 3 distinct Ed25519 sovereign signers (agentMayNotSign=true)"
+        machineCheckable: false
+        quorumRef: signer/QUORUM_REQUEST_RB-MASTER-SOVEREIGN-FULL-STACK-V1-ARMABLE.json
+      - id: executemode-flip
+        task: "Human sets executeMode=true in the controlled execution context (out-of-band)"
+        machineCheckable: false
+      - id: confirmation-phrase
+        task: "Human supplies the exact confirmationPhrase to runbooks.execute"
+        machineCheckable: false
+    effect: >
+      With ALL gates satisfied, a human operator supplies the confirmation
+      phrase to the gated runbook executor (runbooks.execute), which performs
+      its OWN PNR preflight + fail-closed checks and only then applies liveConfig
+      and starts the orchestrator with live effect. Every cycle emits an EventBus
+      event (korenet-infrastructure-events) with correlationId + LICK signature;
+      the Scribe anchors the decision on KoreChain.
+    rollback:
+      killSwitch: "human-triggered scale-to-zero / disarm, always available"
+      disarmAuthority: "Sovereign signer or GBCC chair"
+
+  outputs:
+    transport: eventbus
+    topics: [korenet-infrastructure-events, quest-decision-log]
+    envelopeFields: [correlationId, causationId, runbookId, mode, armed, timestamp]
+
+  finalState:
+    runbookStatus: REGISTERED_READY_FOR_SHADOW
+    armed: false
+    armableWhen: ALL_ARMING_GATES_SATISFIED_BY_HUMANS

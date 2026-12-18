@@ -1,0 +1,21 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: mcp-bob-config
+  namespace: korenet-copilot
+  labels:
+    app.kubernetes.io/name: mcp-bob
+    app.kubernetes.io/part-of: korenet-mcp
+data:
+  MCP_HTTP_ENABLED: "true"
+  HEALTH_PORT: "8080"
+  BOB_REPO_ROOT: "/repo"
+  BOB_PWSH: "pwsh"
+  BOB_VERIFY_TIMEOUT_MS: "180000"
+  BOB_EXECUTOR_CLIENT_CERT_FILE: "/var/run/bob-executor/tls.crt"
+  BOB_EXECUTOR_CLIENT_KEY_FILE: "/var/run/bob-executor/tls.key"
+  BOB_EXECUTOR_CA_FILE: "/var/run/bob-executor/ca.crt"
+  BOB_EXECUTOR_TOKEN_FILE: "/var/run/bob-executor/token"
+  KORENET_TENANT_ID: "c44685be-fd01-4433-a3b6-c46d3e11b82c"
+  KEY_VAULT_NAME: "koreconfigsa"
+  AZURE_CONFIG_DIR: "/tmp/.azure"

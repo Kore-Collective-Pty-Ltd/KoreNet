@@ -1,0 +1,36 @@
+global:
+  registry: korenetsacr.azurecr.io
+  namespace: korenet
+  imagePullSecrets:
+    - name: acr-pull-secret
+
+  services:
+    # ─── HELM-SCALE policy ─────────────────────────────────────────────────
+    # Scaled up by default, human-only scale-down. Approved floor for every
+    # umbrella service: replicaCount >= 2 (clamped in the deployment/HPA/PDB
+    # templates). Scale-down below floor requires authenticated human
+    # instruction; workloads carry korenet.io/approved-replicas +
+    # korenet.io/scale-down-requires annotations.
+    defaults:
+      replicaCount: 2
+      pdbMinAvailable: 1
+      port: 8080
+      autoscaling:
+        minReplicas: 2
+        maxReplicas: 6
+      resources:
+        requests:
+          cpu: 100m
+          memory: 256Mi
+        limits:
+          cpu: 1000m
+          memory: 1Gi
+
+    chartedImages: {}  # populated by bob_the_builder_orchestrator.py
+
+  workloadPolicy:
+    allowHeavy: true
+    allowMedium: true
+    allowLight: true
+
+  secretsCatalog: {}  # populated by bob_the_builder_orchestrator.py

@@ -1,0 +1,64 @@
+{
+  "name": "korenet-blockchain",
+  "version": "7.7.7",
+  "description": "KoreNet Blockchain Treasury Management System",
+  "main": "Scripts/deploy.js",
+  "scripts": {
+    "compile": "hardhat compile",
+    "sync:registry": "node Scripts/sync-blockchain-registry.js",
+    "readiness:korechain": "hardhat run --network korechain Scripts/check-deployment-readiness.js",
+    "deploy:korebtc-bridge": "hardhat run --network korechain Scripts/deploy-korebtc-bridge.js",
+    "deploy:lockmint-bridge": "hardhat run --network korechain Scripts/deploy-lockmint-bridge.js",
+    "deploy:external-contracts": "hardhat run --network korechain Scripts/deploy-external-contracts.js",
+    "deploy:testnet": "hardhat run --network polygon-mumbai Scripts/deploy.js",
+    "deploy:mainnet": "hardhat run --network polygon Scripts/deploy.js",
+    "deploy:ethereum": "hardhat run --network ethereum Scripts/deploy.js",
+    "deploy:bsc": "hardhat run --network bsc Scripts/deploy.js",
+    "deploy:private-pairs": "hardhat run Scripts/deploy-private-korestable-pairs.js",
+    "preflight:private-pairs": "node Scripts/preflight-private-korestable-pairs.js",
+    "ready:private-pairs": "node Scripts/ready-private-korestable-pairs.js",
+    "status:private-pairs": "node Scripts/status-private-korestable-pairs.js",
+    "smoke:private-pairs": "hardhat run Scripts/smoke-private-korestable-pairs.js",
+    "deploy:dual-wallets": "hardhat run Scripts/deploy-dual-master-wallets.js",
+    "deploy:dual-wallets:testnet": "hardhat run --network polygon-mumbai Scripts/deploy-dual-master-wallets.js",
+    "deploy:dual-wallets:mainnet": "hardhat run --network polygon Scripts/deploy-dual-master-wallets.js",
+    "deploy:dual-wallets:ethereum": "hardhat run --network ethereum Scripts/deploy-dual-master-wallets.js",
+    "deploy:dual-wallets:tron": "hardhat run --network tron Scripts/deploy-dual-master-wallets-tron.js",
+    "deploy:dual-wallets:tron-shasta": "hardhat run --network tron-shasta Scripts/deploy-dual-master-wallets-tron.js",
+    "deploy:dual-wallets:tron-api": "node Scripts/deploy-dual-master-wallets-tron-api.js",
+    "compile:tron-guide": "node Scripts/compile-tron-contracts.js",
+    "manage:dual-wallets": "hardhat run Scripts/manage-dual-master-wallets.js",
+    "test:dual-wallets": "hardhat run Scripts/test-dual-master-wallets.js",
+    "transfer-ownership": "hardhat run Scripts/setOwner.js",
+    "deploy-split": "hardhat run Scripts/deploy-split.js",
+    "test": "hardhat test",
+    "verify": "hardhat verify",
+    "node": "hardhat node",
+    "clean": "hardhat clean"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Kore-Collective-Pty-Ltd/KoreNet.git"
+  },
+  "author": "Kore Collective",
+  "license": "MIT",
+  "devDependencies": {
+    "@nomicfoundation/hardhat-ethers": "^3.0.0",
+    "@nomicfoundation/hardhat-toolbox": "^4.0.0",
+    "@openzeppelin/contracts": "^4.9.0",
+    "@openzeppelin/hardhat-upgrades": "^3.0.0",
+    "chai": "^4.3.0",
+    "dotenv": "^16.3.1",
+    "ethers": "^6.8.0",
+    "hardhat": "^2.19.0",
+    "mocha": "^10.2.0"
+  },
+  "dependencies": {
+    "@openzeppelin/contracts-upgradeable": "^4.9.0"
+  },
+  "keywords": [],
+  "bugs": {
+    "url": "https://github.com/Kore-Collective-Pty-Ltd/KoreNet/issues"
+  },
+  "homepage": "https://github.com/Kore-Collective-Pty-Ltd/KoreNet#readme"
+}

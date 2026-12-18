@@ -1,0 +1,60 @@
+# KoreNet Rails — Tenant Configuration
+# Tenant: HSBC Bank plc
+# Subdomain: hsbc-uk.korenet.cloud
+# Generated: May 27, 2026
+
+tenant:
+  id: hsbc-uk
+  name: "HSBC Bank plc"
+  type: "Commercial Bank"
+  subdomain: hsbc-uk.korenet.cloud
+  registration: "Kore Collective (Pty) Ltd · 2020/118214/07"
+  swift_code:        HBUKGB4B
+  branch_code:       "000001"
+  jurisdiction:      GLOBAL
+  regulatory_tier:   TIER_1_INSTITUTIONAL
+  weekly_limit:      "500000000.00"
+  settlement_currency: GBP
+
+endpoints:
+  portal: https://korenet.cloud
+  rails:  https://hsbc-uk.korenet.cloud
+  api:    https://api.korenet.cloud
+  oauth:  https://auth.korenet.cloud
+  token_url: https://auth.korenet.cloud/oauth2/token
+  jwks_url: https://auth.korenet.cloud/.well-known/jwks.json
+  openid_configuration: https://auth.korenet.cloud/.well-known/openid-configuration
+
+oauth2:
+  grant_type: client_credentials
+  client_id: "hs_91f0e5f4afa644189d49f1dd85e7f3fb"
+  client_secret: REDACTED_PROVIDED_AT_BUILD_FROM_KEY_VAULT
+  audience:
+    - https://api.korenet.cloud
+    - https://hsbc-uk.korenet.cloud
+  scope: "rails:read rails:write transfers:read transfers:write vault:read ledger:read sentinel:read kip:submit vault:write vault:pair transfers:bulk compliance:read"
+
+mtls:
+  enabled: true
+  client_certificate: certificates/hsbc-uk-client.crt
+  client_key:         certificates/hsbc-uk-client.key
+  client_bundle_pem:  certificates/hsbc-uk-client.pem
+  client_bundle_pfx:  certificates/hsbc-uk-client.pfx
+  client_fullchain:   certificates/hsbc-uk-client.fullchain.pem
+  pfx_passphrase:     "REDACTED_PROVIDED_AT_BUILD_FROM_KEY_VAULT"
+  issuing_ca:         certificates/korenet-issuing-ca.crt
+  sha256_fingerprint: "01:6A:CE:11:A1:55:51:0F:93:D3:C7:43:5A:10:8E:8A:8D:FA:EF:31:17:4E:23:B1:89:EB:82:A8:26:90:54:FC"
+  sha1_fingerprint:   "0F:0F:02:C4:B8:D6:FC:74:85:7E:09:44:0B:8B:F9:6A:01:44:6A:2A"
+  subject_dn:         "US, ST = New York, L = New York, O = KoreNet Rails, OU = HSBC Bank plc, CN = hsbc-uk.korenet.cloud, emailAddress = ops@hsbc-uk.korenet.cloud"
+  valid_from:         "May 27, 2026"
+  valid_until:        "May 27, 2027"
+
+security:
+  jwt_algorithm: HS256
+  jwt_kid: korenet-rails-hs256-g1
+  jwt_secret_env: HSBC_UK_JWT_SECRET
+  bearer_token_env: HSBC_UK_JWT
+  fail_closed: true
+  lick_signing: required
+  sentinel_tier: B
+  signatories_required: 2

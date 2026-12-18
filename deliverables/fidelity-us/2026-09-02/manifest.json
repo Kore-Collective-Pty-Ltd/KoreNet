@@ -1,0 +1,18 @@
+{
+  "schema": "korenation.fidelity-us-proposal/v1",
+  "issueDate": "2026-09-02",
+  "counterparty": "Fidelity Institutional - exact legal entity pending confirmation",
+  "status": "proposal-only",
+  "documents": [
+    {
+      "filename": "KORENATION_FIDELITY_US_ALL_IN_ONE_MASTER_SOVEREIGN_PROPOSAL_20260902.md",
+      "sha256": "3F6959C8B64AAE6790FCD6430721A2F35FC09AB26A650E2C7840680F185966FD",
+      "sizeBytes": 17201
+    },
+    {
+      "filename": "KORENATION_FIDELITY_US_ALL_IN_ONE_MASTER_SOVEREIGN_PROPOSAL_20260902.pdf",
+      "sha256": "F50062D97DB72FD0B0C96D4F30D517CCD3C3503DBAF2A30114341D29EF9D5432",
+      "sizeBytes": 518530
+    }
+  ]
+}

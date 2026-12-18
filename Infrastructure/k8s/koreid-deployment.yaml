@@ -1,0 +1,172 @@
+apiVersion: apps/v1
+
+kind: Deployment
+
+metadata:
+  annotations:
+    korenet.io/approved-replicas: "2"
+    korenet.io/scale-down-requires: "human-instruction"
+
+  name: koreid
+
+  namespace: korenet
+
+  labels:
+
+    app: koreid
+
+    version: "7.7.7"
+
+spec:
+
+  replicas: 2
+
+  selector:
+
+    matchLabels:
+
+      app: koreid
+
+  template:
+
+    metadata:
+
+      labels:
+
+        app: koreid
+
+        version: "7.7.7"
+
+    spec:
+
+      containers:
+
+      - name: koreid
+
+        image: korenetsacr.azurecr.io/korenet/koreid:77.7.7@sha256:6a3918e3fc936ecee1cb309d3003dc05a42203472114bc9782f76dc30af02571
+
+        ports:
+
+        - containerPort: 5005
+
+        env:
+
+        - name: ASPNETCORE_ENVIRONMENT
+
+          value: "Production"
+
+        - name: ASPNETCORE_URLS
+
+          value: "http://+:5005"
+
+        - name: ConnectionStrings__FabricDb
+
+          valueFrom:
+
+            secretKeyRef:
+
+              name: korenet-secrets
+
+              key: database-connection-string
+
+        livenessProbe:
+
+          httpGet:
+
+            path: /health/live
+
+            port: 5005
+
+          initialDelaySeconds: 15
+
+          periodSeconds: 10
+
+        readinessProbe:
+
+          httpGet:
+
+            path: /health/ready
+
+            port: 5005
+
+          initialDelaySeconds: 3
+
+          periodSeconds: 5
+
+        resources:
+
+          requests:
+
+            memory: "256Mi"
+
+            cpu: "250m"
+
+          limits:
+
+            memory: "512Mi"
+
+            cpu: "500m"
+
+        securityContext:
+
+          seccompProfile:
+
+            type: RuntimeDefault
+
+        volumeMounts:
+
+        - name: tmp
+
+          mountPath: /tmp
+
+      volumes:
+
+      - name: tmp
+
+        emptyDir: {}
+
+---
+
+apiVersion: v1
+
+kind: Service
+
+metadata:
+
+  name: koreid
+
+  namespace: korenet
+
+  labels:
+
+    app: koreid
+
+spec:
+
+  selector:
+
+    app: koreid
+
+  ports:
+
+  - name: http
+
+    port: 5005
+
+    targetPort: 5005
+
+  type: ClusterIP
+
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: koreid-pdb
+  namespace: korenet
+  annotations:
+    korenet.io/scale-down-requires: "human-instruction"
+spec:
+  minAvailable: 1
+  selector:
+    matchLabels:
+      app: koreid

@@ -1,0 +1,180 @@
+# Rtn.Module — Rail Terminal Node fleet agent (OmegaFinal production profile)
+# Consumes bank.transaction.visible / chain.tx.indexed / rtn.swift.inbound,
+# verifies claims against independent evidence, seals envelopes with a
+# Key Vault RSA-HSM key + PQ layer. No secrets in this manifest: the pod
+# authenticates to Key Vault and messaging via the managed identity bound
+# to the service account.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: rtn-agent
+  namespace: korenet
+  labels:
+    app: rtn-agent
+    tier: omega-final
+spec:
+  replicas: 2          # failover pair — subscriptions are idempotent
+  selector:
+    matchLabels:
+      app: rtn-agent
+  template:
+    metadata:
+      labels:
+        app: rtn-agent
+      annotations:
+        azure.workload.identity/use: "true"
+    spec:
+      serviceAccountName: rtn-agent-sa   # federated to a managed identity with
+                                         # Key Vault Crypto Officer on the
+                                         # envelope key (sign/verify only)
+      containers:
+        - name: rtn-agent
+          image: korenetsacr.azurecr.io/korenet/rtn-module:1.0.0
+          imagePullPolicy: IfNotPresent
+          env:
+            - name: DOTNET_ENVIRONMENT
+              value: Production
+            - name: Azure__VaultUri
+              value: "https://korenet-vault.vault.azure.net"
+            - name: Rtn__EnvelopeKeyId
+              value: "rtn-envelope-signing"   # Key Vault key name (RSA-HSM)
+            - name: Rtn__Profile
+              value: OMEGA_FINAL
+            - name: Messaging__ServiceBusNamespace
+              value: "korenet-bus.servicebus.windows.net"
+            - name: Messaging__EventHubNamespace
+              value: "korenet-events.servicebus.windows.net"
+            # bridge evidence surfaces — gRPC KoreBridge + BTC bridge REST
+            - name: KoreBridge__Address
+              value: "https://korebridge.korenet.svc.cluster.local:443"
+            - name: BitcoinService__BaseUrl
+              value: "https://bitcoin-service.korenet.svc.cluster.local"
+            # wider fleet (FleetBridgeEvidenceSource probes these)
+            - name: Bridges__korenet-bridges__BaseUrl
+              value: "https://korenet-bridges.korenet.svc.cluster.local"
+            - name: Bridges__koresafe__BaseUrl
+              value: "https://koresafe-wallets.korenet.svc.cluster.local"
+            - name: Bridges__valebridge__BaseUrl
+              value: "https://vale.korenet.cloud"
+            - name: Bridges__swiftbridge__BaseUrl
+              value: "https://blockchainswiftbridge.korenet.svc.cluster.local"
+            - name: Bridges__lifebridge__BaseUrl
+              value: "https://life-orchestrator.korenet.svc.cluster.local"
+            - name: Bridges__ledgerbridge__BaseUrl
+              value: "https://ledger-core.korenet.svc.cluster.local"
+            - name: Bridges__continentalbridge__BaseUrl
+              value: "https://continental-hub.korenet.svc.cluster.local"
+            # estate evidence surfaces (EstateEvidenceSource probes
+            # Estate:<TAG>:BaseUrl first; unset tags fall back to each
+            # component's sweep-verified service endpoint — the values
+            # below are the verified endpoints from the 2026-10-06 live
+            # in-cluster sweep)
+            - name: Estate__KORECHAIN_API__BaseUrl
+              value: "http://korechain-api.korenet.svc.cluster.local:8080"
+            - name: Estate__KORECHAIN_RPC__BaseUrl
+              value: "http://korechain-rpc.default.svc.cluster.local:80"
+            - name: Estate__BTC_RPC__BaseUrl
+              value: "http://btc-rpc.default.svc.cluster.local:80"
+            - name: Estate__BLOCKSCOUT__BaseUrl
+              value: "http://korenet-akskoreneet-korechain-blockscout-backend.korenet.svc.cluster.local:4000"
+            - name: Estate__KOREROUTER__BaseUrl
+              value: "http://korerouter.korenet.svc.cluster.local:80"
+            - name: Estate__KOREORACLE__BaseUrl
+              value: "http://koreoracle.korenet.svc.cluster.local:8080"
+            - name: Estate__BANK_NODE__BaseUrl
+              value: "http://bank-node.korenet.svc.cluster.local:8080"
+            - name: Estate__BANKING__BaseUrl
+              value: "http://banking-module.korenet.svc.cluster.local:80"
+            # EDGE unset — 56 edge agents each probed at their own
+            # registered endpoint (edge-*-*.korenet.svc.cluster.local:80)
+            - name: Estate__CARDGW__BaseUrl
+              value: "http://korecardgateway.default.svc.cluster.local:8080"
+            # CARDS unset — 14 card components each probed at their own
+            # live-verified endpoint (estate VerifiedSvc map)
+            - name: Estate__JPMGW__BaseUrl
+              value: "http://kore-jpm-gateway-v2.korenet.svc.cluster.local:8080"
+            - name: Estate__ETERNALGW__BaseUrl
+              value: "http://eternal-gateway.kore-gateway.svc.cluster.local:80"
+            - name: Estate__SWIFTGW__BaseUrl
+              value: "http://swift-gateway.default.svc.cluster.local:8080"
+            - name: Estate__REGGW__BaseUrl
+              value: "http://korenet-regulatory-gateway.default.svc.cluster.local:80"
+            - name: Estate__KOREPIPELINE__BaseUrl
+              value: "http://korepipeline.default.svc.cluster.local:80"
+            - name: Estate__KOREPULSE__BaseUrl
+              value: "http://korepulse.korenet.svc.cluster.local:8080"
+            - name: Estate__KORESETTLEMENT__BaseUrl
+              value: "http://koresettlement.default.svc.cluster.local:80"
+            - name: Estate__ATOMIC__BaseUrl
+              value: "http://atomic-settlement.default.svc.cluster.local:80"
+            - name: Estate__UNISETTLE__BaseUrl
+              value: "http://universal-settlement.korenet.svc.cluster.local:8080"
+            - name: Estate__SETTLEAUTH__BaseUrl
+              value: "http://settlement-authority.korenet.svc.cluster.local:80"
+            - name: Estate__SETTLECLEAR__BaseUrl
+              value: "http://korenet-settlement-clearing.default.svc.cluster.local:80"
+            - name: Estate__PAYRECON__BaseUrl
+              value: "http://paymentreconciliation.korenet.svc.cluster.local:80"
+            - name: Estate__RECON__BaseUrl
+              value: "http://korenet-akskoreneet-reconciliation-cron.korenet.svc.cluster.local:80"
+            - name: Estate__CORRIDOR__BaseUrl
+              value: "http://korenet-akskoreneet-corridor-management.korenet.svc.cluster.local:80"
+            - name: Estate__TOGGLES__BaseUrl
+              value: "http://togglemanagement.default.svc.cluster.local:80"
+            - name: Estate__KOREVAULT__BaseUrl
+              value: "http://korevault.default.svc.cluster.local:8080"
+            - name: Estate__CARDVAULT__BaseUrl
+              value: "http://cardtokenvault.default.svc.cluster.local:80"
+            - name: Estate__KIPVAULT__BaseUrl
+              value: "http://vault.kip-system.svc.cluster.local:8200"
+            - name: Estate__AZVAULT__BaseUrl
+              value: "https://korenet-genesis-hsm.vault.azure.net"
+            - name: Estate__CTRLPLANE__BaseUrl
+              value: "http://benjii-controlplane.default.svc.cluster.local:80"
+            - name: Estate__ARGOCD__BaseUrl
+              value: "https://argocd-server.argocd.svc.cluster.local:443"
+            - name: Estate__KOREMESH__BaseUrl
+              value: "http://koremesh.korenet.svc.cluster.local:80"
+            - name: Estate__GLOBALMESH__BaseUrl
+              value: "http://globalmesh.korenet.svc.cluster.local:5023"
+            - name: Estate__SATMESH__BaseUrl
+              value: "http://satellitemesh.default.svc.cluster.local:80"
+            - name: Estate__COMPMESH__BaseUrl
+              value: "http://mcp-compliance-mesh.default.svc.cluster.local:80"
+            - name: Estate__KG__BaseUrl
+              value: "http://omega10-enterprise-knowledge-graph.default.svc.cluster.local:80"
+            - name: Estate__EDGEGRAPH__BaseUrl
+              value: "http://mcp-knowledge-graph.korenet-copilot.svc.cluster.local:8080"
+            - name: Estate__LEDGERTRUTH__BaseUrl
+              value: "http://korenet-akskoreneet-ledger-truth.korenet.svc.cluster.local:80"
+            - name: Estate__AUTOHEAL__BaseUrl
+              value: "http://korenet-akskoreneet-autoheal-monitoring.korenet.svc.cluster.local:80"
+            - name: Estate__SENTINEL__BaseUrl
+              value: "http://sentinel.default.svc.cluster.local:8080"
+            - name: Estate__MONITORING__BaseUrl
+              value: "http://korenet-akskoreneet-monitoring.korenet.svc.cluster.local:5029"
+            - name: Estate__KOREID__BaseUrl
+              value: "http://koreid.default.svc.cluster.local:80"
+            - name: Estate__LICK__BaseUrl
+              value: "http://lick-controller.kip-system.svc.cluster.local:8080"
+            - name: Messaging__EventGridTopic
+              value: "korenet-grid.eastus-1.eventgrid.azure.net"
+          resources:
+            requests:
+              memory: "256Mi"
+              cpu: "100m"
+            limits:
+              memory: "512Mi"
+              cpu: "500m"
+          # worker has no HTTP listener; liveness = process + bus heartbeat
+          # (agent publishes rtn.agent.heartbeat telemetry every cycle)
+      imagePullSecrets:
+        - name: acr-credentials
+---
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: rtn-agent-sa
+  namespace: korenet
+  annotations:
+    azure.workload.identity/client-id: "<rtn-agent-managed-identity-client-id>"

@@ -1,0 +1,113 @@
+﻿apiVersion: apps/v1
+kind: Deployment
+metadata:
+  annotations:
+    korenet.io/approved-replicas: "2"
+    korenet.io/scale-down-requires: "authenticated-human-instruction"
+  name: mcp-korenet
+  namespace: korenet-copilot
+  labels:
+    app.kubernetes.io/name: mcp-korenet
+    app.kubernetes.io/version: "1.0.0"
+    app.kubernetes.io/part-of: korenet-mcp
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: mcp-korenet
+  template:
+    metadata:
+      labels:
+        app: mcp-korenet
+        app.kubernetes.io/name: mcp-korenet
+        azure.workload.identity/use: "true"
+    spec:
+      serviceAccountName: mcp-korenet-sa
+
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 1000
+        fsGroup: 1000
+        seccompProfile:
+          type: RuntimeDefault
+
+      containers:
+        - name: mcp-korenet
+          image: "korenetsacr.azurecr.io/mcp/korenet:77.7.8@sha256:fbf4ece459d203249874acd2103533524d6402e81515d82e312bf9c4f1779b98"
+          imagePullPolicy: Always
+
+          ports:
+            - name: health
+              containerPort: 8080
+              protocol: TCP
+
+          envFrom:
+            - configMapRef:
+                name: mcp-common-config
+
+          env:
+            - name: KORENET_JWT_SECRET
+              valueFrom:
+                secretKeyRef:
+                  name: korenet-api-jwt
+                  key: jwt-secret
+
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: [ALL]
+
+          resources:
+            requests:
+              cpu: "100m"
+              memory: "128Mi"
+            limits:
+              cpu: "500m"
+              memory: "512Mi"
+
+          livenessProbe:
+            httpGet:
+              path: /healthz
+              port: health
+            initialDelaySeconds: 15
+            periodSeconds: 20
+            failureThreshold: 3
+
+          readinessProbe:
+            httpGet:
+              path: /readyz
+              port: health
+            initialDelaySeconds: 10
+            periodSeconds: 10
+            failureThreshold: 3
+
+          volumeMounts:
+            - name: tmp
+              mountPath: /tmp
+
+      volumes:
+        - name: tmp
+          emptyDir: {}
+
+      topologySpreadConstraints:
+        - maxSkew: 1
+          topologyKey: kubernetes.io/hostname
+          whenUnsatisfiable: DoNotSchedule
+          labelSelector:
+            matchLabels:
+              app: mcp-korenet
+
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: mcp-korenet-pdb
+  namespace: korenet-copilot
+  annotations:
+    korenet.io/scale-down-requires: "authenticated-human-instruction"
+spec:
+  minAvailable: 1
+  selector:
+    matchLabels:
+      app: mcp-korenet

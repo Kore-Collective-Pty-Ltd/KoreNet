@@ -1,0 +1,59 @@
+{
+  "schema": "korenet.country-grant-proposal-pack/v1",
+  "generatedDate": "2026-08-13",
+  "proposalStatus": "CONDITIONAL PROPOSAL - NO FUNDS COMMITTED OR DISBURSED",
+  "country": "Vietnam",
+  "iso2": "VN",
+  "iso3": "VNM",
+  "region": "Asia",
+  "capital": "Hanoi",
+  "centralBank": "State Bank of Vietnam",
+  "currency": "VND",
+  "configuredFxRate": "24500.0",
+  "proposedGrantUsd": "50000000000.00",
+  "calculatedLocalEquivalent": "1225000000000000.00",
+  "registryPath": "korenet_infrastructure/sovereign/global_nations_registry.py",
+  "registrySha256": "8fdbba0e4e62cf2efbfbb0eed12bb20d0162ad9efa70875df0f77d12d32c986e",
+  "fundsCommitted": false,
+  "fundsDisbursed": false,
+  "credentialsIssued": false,
+  "bankInstructionCreated": false,
+  "documents": [
+    {
+      "filename": "00_Cover_Letter.pdf",
+      "title": "Sovereign Development Proposal Cover Letter",
+      "sha256": "32a0871b8b86bfb461356d8711b4ffed387c5c3fcec322c735c3d35bb7f3d1f6",
+      "sizeBytes": 3758
+    },
+    {
+      "filename": "01_Executive_Grant_Proposal.pdf",
+      "title": "Executive Grant Proposal",
+      "sha256": "f39bf057a1121937d209b9e2f763cef4f58c834f0cb05d584c64544755f3d10b",
+      "sizeBytes": 4115
+    },
+    {
+      "filename": "02_Country_and_Funding_Profile.pdf",
+      "title": "Country and Funding Profile",
+      "sha256": "4abbdfe450d732e5bc4bb9138667d1e257093c20d8db300814266acd4b964d09",
+      "sizeBytes": 3829
+    },
+    {
+      "filename": "03_Technical_and_Security_Overview.pdf",
+      "title": "Technical and Security Overview",
+      "sha256": "a7878054b40371feac084f3f80bccd657ed45eb8007ddda1b69fe2883aa45c47",
+      "sizeBytes": 3914
+    },
+    {
+      "filename": "04_Governance_Due_Diligence_and_Controls.pdf",
+      "title": "Governance, Due Diligence and Controls",
+      "sha256": "09ae08cf1daacc4719188d8d0acd28bac14bb339be894fb1bf841a9d8ec68ce6",
+      "sizeBytes": 3808
+    },
+    {
+      "filename": "05_Implementation_and_Onboarding_Plan.pdf",
+      "title": "Implementation and Onboarding Plan",
+      "sha256": "67daea76f164f577741ee455b5533ca75261b4693e3141a859376b68d523911b",
+      "sizeBytes": 4952
+    }
+  ]
+}

@@ -1,0 +1,121 @@
+{
+  "employeeId": "EMP-954948",
+  "fullName": "Tandeka Toni",
+  "folder": "Tandeka_Toni_EMP-954948",
+  "paymentStatus": "SETTLED",
+  "paymentRail": "PASA",
+  "bankAck": "ACK-GPI-831825FDD36E",
+  "grossAmount": 798800.0,
+  "netPay": 599100.0,
+  "currency": "ZAR",
+  "creditLineConfirmation": {
+    "creditLineId": "CL-EMP-954948-R-202606",
+    "bankName": "First National Bank",
+    "bankSwift": "FIRNZAJJ",
+    "creditLimit": "688965.00",
+    "coverageRatio": "115.0%",
+    "issuedAt": "2026-06-20T13:17:16Z",
+    "bankConfirmationId": "CLCONF-954948-E716B07E",
+    "bankReference": "BK-REF-F05F34DD2181",
+    "bankStamp": "FIRST NATIONAL BANK - STAMPED AND SEALED"
+  },
+  "tokensIssued": {
+    "m1Token": "M1-EMP-954948-ZAR",
+    "creditLineTokens": [
+      "CLT-DISB-954948-A13666AD",
+      "CLT-STAT-954948-01F94340"
+    ],
+    "disbursementTokens": [
+      "CLT-DISB-954948-A13666AD"
+    ],
+    "statutoryTokens": [
+      "CLT-STAT-954948-01F94340"
+    ]
+  },
+  "ledgerCredit": {
+    "ledgerId": "KORE-PAYROLL-202606",
+    "postingRef": "PAY-EMP-954948-CPR-202606",
+    "korechainAnchor": "06444e5927d8c3b98aae91e384d925868535cb4709f1d459033bc5d1ced2b149",
+    "uetr": "84e65e11-5442-5d74-b7f6-94393e399298",
+    "debitAccount": "PAYROLL-TREASURY",
+    "creditAccount": "BENEFICIARY-EMP-954948",
+    "amount": 599100.0,
+    "currency": "ZAR",
+    "status": "BALANCED"
+  },
+  "nostroReconciliation": {
+    "reconId": "RECON-NOSTRO-EMP-954948",
+    "sourceNostro": "NOSTRO-FNB-ZAR-PRIMARY",
+    "corridorNostro": "NOSTRO-STD-ZAR-001",
+    "debitAccount": "62792142095",
+    "corridorAccount": "421058796",
+    "employeeCredit": 798800.0,
+    "currency": "ZAR",
+    "status": "BALANCED",
+    "bankAck": "ACK-GPI-831825FDD36E"
+  },
+  "vaultReconciliation": {
+    "pairingChain": [
+      "FNB_ZAR_NOMFC_PRIMARY",
+      "STANDBANK_ZAR_CORRIDOR",
+      "EMPLOYEE_ACCOUNT"
+    ],
+    "executionStatus": "CREDITED",
+    "runbookId": "EPR-RB-20260607211128-BCB3D24B"
+  },
+  "finalityCertificate": {
+    "certificateId": "FIN-CERT-EDB57595095C",
+    "isFinal": true,
+    "settlementFinality": "IRREVOCABLE",
+    "uetr": "84e65e11-5442-5d74-b7f6-94393e399298"
+  },
+  "m1TokenReconciliation": {
+    "employeeId": "EMP-954948",
+    "fullName": "Tandeka Toni",
+    "currency": "ZAR",
+    "grossAmount": 798800.0,
+    "netPay": 599100.0,
+    "settledAmount": 599100.0,
+    "availableM1": 599100.0,
+    "expectedM1": 599100.0,
+    "m1Delta": 0.0,
+    "m1PolicyMode": "M1_LEDGER",
+    "paymentStatus": "SETTLED",
+    "paymentCohort": "FLEET_250",
+    "rail": "PASA",
+    "paymentReconciliationStatus": "MATCHED",
+    "beneficiaryBankReconciliation": {
+      "status": "FULL_BANK_CREDIT",
+      "settledAmount": 599100.0,
+      "beneficiaryBankCredit": 599100.0,
+      "outstandingBalance": 0.0,
+      "availableM1": 599100.0,
+      "m1ReducedBy": 0.0,
+      "currency": "ZAR",
+      "employeeId": "EMP-954948",
+      "uetr": "",
+      "beneficiaryAccount": "",
+      "beneficiaryBic": "",
+      "bankName": null,
+      "source": "ASSUMED_FULL_BANK_CREDIT",
+      "evidence": "korenet_settlement_equals_beneficiary_credit",
+      "notes": "No partial beneficiary bank credit recorded; M1 availability equals settled amount.",
+      "koreNetSettlementStatus": "SETTLED",
+      "bankAck": null
+    },
+    "creditLineId": "CL-EMP-954948-R-202606",
+    "creditLineTokens": [
+      "CLT-DISB-954948-A13666AD",
+      "CLT-STAT-954948-01F94340"
+    ],
+    "bankReference": "BK-REF-F05F34DD2181",
+    "bankConfirmationId": "CLCONF-954948-E716B07E",
+    "bankStamp": "FIRST NATIONAL BANK - STAMPED AND SEALED",
+    "finalityCertificateId": "FIN-CERT-EDB57595095C",
+    "uetr": "84e65e11-5442-5d74-b7f6-94393e399298",
+    "status": "MATCHED",
+    "issues": []
+  },
+  "reconciliationStatus": "MATCHED",
+  "issues": []
+}

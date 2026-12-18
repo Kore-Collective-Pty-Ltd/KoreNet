@@ -1,0 +1,52 @@
+# KoreNet Omega 30 — Counterparty & Credit Risk Intelligence GraphQL schema.
+# Read-only / SHADOW-MODE. Mirrors the Strawberry schema exposed at /graphql
+# (cpty/graphql_schema.py). Field names are camelCase (Strawberry default
+# snake_case -> camelCase conversion). Monetary totals are Float here (the engine
+# computes exact Decimal; the GraphQL surface casts to float()). No PII is exposed
+# — account identifiers only.
+
+"""A single laundering-risk-signal hit with its weight and explanation."""
+type TypologyHitType {
+  """Typology: limit-breach | near-limit | rating-downgrade | watch-list."""
+  risk-signal: String!
+  """Score weight contributed by this risk-signal."""
+  weight: Int!
+  """Human-readable explanation of the match."""
+  detail: String!
+}
+
+"""Per-counterparty laundering-risk-signal assessment (account identifier only; no PII)."""
+type SubjectAlertType {
+  account: String!
+  """Subject status: CLEAR | MONITOR | ALERT."""
+  status: String!
+  """Capped weighted risk-signal score (0..100)."""
+  score: Int!
+  txnCount: Int!
+  """Total inbound (credit) amount over the window."""
+  inboundTotal: Float!
+  """Total outbound (debit) amount over the window."""
+  outboundTotal: Float!
+  risk-signals: [TypologyHitType!]!
+}
+
+"""A LICK-signed Counterparty report over an upstream monitoring snapshot."""
+type AmlReportType {
+  correlationId: String!
+  counterpartyCount: Int!
+  """True only when every counterparty scored CLEAR."""
+  clear: Boolean!
+  alertCount: Int!
+  monitorCount: Int!
+  """Per-counterparty results (ALERT first, then MONITOR, then CLEAR)."""
+  counterparties: [SubjectAlertType!]!
+}
+
+type Query {
+  """
+  Pull the live upstream monitoring snapshot, score credit-risk signals per
+  counterparty, and return the report. Resolves via UpstreamClient.snapshot ->
+  AmlEngine.analyze. SHADOW-MODE: files nothing, freezes nothing.
+  """
+  cptyReport: AmlReportType!
+}

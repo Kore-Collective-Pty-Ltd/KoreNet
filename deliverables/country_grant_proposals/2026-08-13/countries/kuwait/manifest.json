@@ -1,0 +1,59 @@
+{
+  "schema": "korenet.country-grant-proposal-pack/v1",
+  "generatedDate": "2026-08-13",
+  "proposalStatus": "CONDITIONAL PROPOSAL - NO FUNDS COMMITTED OR DISBURSED",
+  "country": "Kuwait",
+  "iso2": "KW",
+  "iso3": "KWT",
+  "region": "Asia",
+  "capital": "Kuwait City",
+  "centralBank": "Central Bank of Kuwait",
+  "currency": "KWD",
+  "configuredFxRate": "0.308",
+  "proposedGrantUsd": "50000000000.00",
+  "calculatedLocalEquivalent": "15400000000.00",
+  "registryPath": "korenet_infrastructure/sovereign/global_nations_registry.py",
+  "registrySha256": "8fdbba0e4e62cf2efbfbb0eed12bb20d0162ad9efa70875df0f77d12d32c986e",
+  "fundsCommitted": false,
+  "fundsDisbursed": false,
+  "credentialsIssued": false,
+  "bankInstructionCreated": false,
+  "documents": [
+    {
+      "filename": "00_Cover_Letter.pdf",
+      "title": "Sovereign Development Proposal Cover Letter",
+      "sha256": "b04d068b66fa1f2e668004250192307134ef7ffb8cd3babacec07cfb16333cba",
+      "sizeBytes": 3757
+    },
+    {
+      "filename": "01_Executive_Grant_Proposal.pdf",
+      "title": "Executive Grant Proposal",
+      "sha256": "3d6574eca04117540f839f13d75c52106a478cb651082a8327a65c2c51cd0d9a",
+      "sizeBytes": 4109
+    },
+    {
+      "filename": "02_Country_and_Funding_Profile.pdf",
+      "title": "Country and Funding Profile",
+      "sha256": "c97503d8faf7336d8ecef978f5deeaade5258516a4de75afe86d9a7c67f1aa88",
+      "sizeBytes": 3819
+    },
+    {
+      "filename": "03_Technical_and_Security_Overview.pdf",
+      "title": "Technical and Security Overview",
+      "sha256": "55998090a99a01f5fa9f0ed1f759056cfb7fc087799febfd9176d02de707b3b0",
+      "sizeBytes": 3912
+    },
+    {
+      "filename": "04_Governance_Due_Diligence_and_Controls.pdf",
+      "title": "Governance, Due Diligence and Controls",
+      "sha256": "b5efe67c8d20b8e904de1c39ef0f4e1add968cbd9f8555a18c2118992a2b0792",
+      "sizeBytes": 3808
+    },
+    {
+      "filename": "05_Implementation_and_Onboarding_Plan.pdf",
+      "title": "Implementation and Onboarding Plan",
+      "sha256": "07d07ac42cc086efbf891fdcd4ba899283e69be878cefda8643ac6caf314f7a6",
+      "sizeBytes": 4951
+    }
+  ]
+}

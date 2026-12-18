@@ -1,0 +1,10 @@
+global:
+  imageTag: "7.7.7"
+  registry: "korenetsacr.azurecr.io"
+
+features:
+  payments: true
+  blockchain: false
+
+endpoints:
+  apiBase: "http://localhost:8081/api/v1"

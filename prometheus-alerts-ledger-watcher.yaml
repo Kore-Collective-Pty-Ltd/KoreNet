@@ -1,0 +1,339 @@
+# KoreNet Ledger Watcher - Prometheus Alert Rules
+# Apply: kubectl apply -f prometheus-alerts-ledger-watcher.yaml
+
+apiVersion: monitoring.coreos.com/v1
+kind: PrometheusRule
+metadata:
+  name: korenet-ledger-watcher-alerts
+  namespace: korenet-ledger-watcher
+  labels:
+    app.kubernetes.io/name: korenet-ledger-watcher
+    app.kubernetes.io/component: settlement
+    prometheus: kube-prometheus
+    role: alert-rules
+spec:
+  groups:
+    - name: korenet-ledger-watcher.critical
+      interval: 30s
+      rules:
+        # Service Availability
+        - alert: LedgerWatcherDown
+          expr: up{job="korenet-ledger-watcher"} == 0
+          for: 1m
+          labels:
+            severity: critical
+            service: korenet-ledger-watcher
+            runbook_url: "https://runbooks.korenet.internal/ledger-watcher/service-down"
+          annotations:
+            summary: "KoreNet Ledger Watcher service is down"
+            description: "The KoreNet Ledger Watcher service has been down for more than 1 minute on instance {{ $labels.instance }}"
+            action: "Check pod status, logs, and restart if necessary"
+        
+        # Transaction Processing Failures
+        - alert: HighTransactionFailureRate
+          expr: |
+            (
+              rate(korenet_tx_failed_total[5m]) / 
+              (rate(korenet_tx_posted_total[5m]) + rate(korenet_tx_failed_total[5m]))
+            ) > 0.1
+          for: 2m
+          labels:
+            severity: critical
+            service: korenet-ledger-watcher
+            runbook_url: "https://runbooks.korenet.internal/ledger-watcher/high-failure-rate"
+          annotations:
+            summary: "High transaction failure rate detected"
+            description: "Transaction failure rate is {{ $value | humanizePercentage }} over the last 5 minutes"
+            action: "Check API connectivity, authentication, and error logs"
+        
+        # Dual Authorization Issues
+        - alert: DualAuthFailure
+          expr: increase(korenet_tx_failed_total{failure_reason="dual_auth_error"}[5m]) > 0
+          for: 0m
+          labels:
+            severity: critical
+            service: korenet-ledger-watcher
+            runbook_url: "https://runbooks.korenet.internal/ledger-watcher/dual-auth-failure"
+          annotations:
+            summary: "Dual authorization failure detected"
+            description: "{{ $value }} transactions failed due to dual authorization errors in the last 5 minutes"
+            action: "Verify Bryan and Benjii signature keys in Azure Key Vault"
+        
+        # High-Value Transaction Monitoring
+        - alert: HighValueTransactionStuck
+          expr: |
+            korenet_pending_tx_count > 0 and 
+            rate(korenet_tx_posted_total{dual_auth="required"}[10m]) == 0
+          for: 5m
+          labels:
+            severity: critical
+            service: korenet-ledger-watcher
+            runbook_url: "https://runbooks.korenet.internal/ledger-watcher/high-value-stuck"
+          annotations:
+            summary: "High-value transactions appear to be stuck"
+            description: "{{ $value }} transactions are pending but no high-value transactions have been processed in 10 minutes"
+            action: "Check dual authorization system and high-value transaction processing pipeline"
+        
+        # API Connectivity
+        - alert: APIConnectivityIssue
+          expr: |
+            rate(korenet_api_response_time_seconds_count{status_code!~"2..|3.."}[5m]) > 0.5
+          for: 3m
+          labels:
+            severity: critical
+            service: korenet-ledger-watcher
+            runbook_url: "https://runbooks.korenet.internal/ledger-watcher/api-connectivity"
+          annotations:
+            summary: "API connectivity issues detected"
+            description: "High rate of non-2xx/3xx responses: {{ $value }} errors/sec over 5 minutes"
+            action: "Check network connectivity to KoreNet and Livinci APIs"
+    
+    - name: korenet-ledger-watcher.warning
+      interval: 60s
+      rules:
+        # Processing Delays
+        - alert: TransactionProcessingDelay
+          expr: |
+            histogram_quantile(0.95, 
+              rate(korenet_tx_processing_duration_seconds_bucket[10m])
+            ) > 60
+          for: 5m
+          labels:
+            severity: warning
+            service: korenet-ledger-watcher
+            runbook_url: "https://runbooks.korenet.internal/ledger-watcher/processing-delay"
+          annotations:
+            summary: "Transaction processing delays detected"
+            description: "95th percentile processing time is {{ $value }}s, exceeding 60s threshold"
+            action: "Monitor system resources and external API response times"
+        
+        # Retry Rate Monitoring
+        - alert: HighRetryRate
+          expr: rate(korenet_tx_retries_total[10m]) > 2
+          for: 5m
+          labels:
+            severity: warning
+            service: korenet-ledger-watcher
+            runbook_url: "https://runbooks.korenet.internal/ledger-watcher/high-retry-rate"
+          annotations:
+            summary: "High retry rate detected"
+            description: "Retry rate is {{ $value }} retries/sec over the last 10 minutes"
+            action: "Check API reliability and network stability"
+        
+        # Memory Usage
+        - alert: HighMemoryUsage
+          expr: |
+            (
+              container_memory_working_set_bytes{container="ledger-watcher"} / 
+              container_spec_memory_limit_bytes{container="ledger-watcher"}
+            ) > 0.8
+          for: 5m
+          labels:
+            severity: warning
+            service: korenet-ledger-watcher
+            runbook_url: "https://runbooks.korenet.internal/ledger-watcher/high-memory"
+          annotations:
+            summary: "High memory usage in ledger watcher"
+            description: "Memory usage is {{ $value | humanizePercentage }} of the limit"
+            action: "Monitor for memory leaks and consider increasing memory limits"
+        
+        # CPU Usage
+        - alert: HighCPUUsage
+          expr: |
+            rate(container_cpu_usage_seconds_total{container="ledger-watcher"}[5m]) > 0.8
+          for: 10m
+          labels:
+            severity: warning
+            service: korenet-ledger-watcher
+            runbook_url: "https://runbooks.korenet.internal/ledger-watcher/high-cpu"
+          annotations:
+            summary: "High CPU usage in ledger watcher"
+            description: "CPU usage is {{ $value | humanizePercentage }} over the last 5 minutes"
+            action: "Monitor processing load and consider scaling up"
+        
+        # Pending Transaction Backlog
+        - alert: TransactionBacklog
+          expr: korenet_pending_tx_count > 100
+          for: 10m
+          labels:
+            severity: warning
+            service: korenet-ledger-watcher
+            runbook_url: "https://runbooks.korenet.internal/ledger-watcher/transaction-backlog"
+          annotations:
+            summary: "Large transaction backlog detected"
+            description: "{{ $value }} transactions are pending processing"
+            action: "Consider scaling up the service or investigate processing bottlenecks"
+        
+        # Reconciliation Failures
+        - alert: ReconciliationFailures
+          expr: increase(korenet_tx_failed_total{failure_reason="reconciliation_failed"}[15m]) > 5
+          for: 0m
+          labels:
+            severity: warning
+            service: korenet-ledger-watcher
+            runbook_url: "https://runbooks.korenet.internal/ledger-watcher/reconciliation-failures"
+          annotations:
+            summary: "Multiple reconciliation failures detected"
+            description: "{{ $value }} reconciliation failures in the last 15 minutes"
+            action: "Check KoreNet reconciliation API status and data consistency"
+        
+        # Vault Operations Issues
+        - alert: VaultOperationFailures
+          expr: increase(korenet_tx_failed_total{failure_reason="vault_operations_failed"}[15m]) > 3
+          for: 0m
+          labels:
+            severity: warning
+            service: korenet-ledger-watcher
+            runbook_url: "https://runbooks.korenet.internal/ledger-watcher/vault-failures"
+          annotations:
+            summary: "KoreVault operation failures detected"
+            description: "{{ $value }} vault operation failures in the last 15 minutes"
+            action: "Check KoreVault API connectivity and service status"
+    
+    - name: korenet-ledger-watcher.info
+      interval: 120s
+      rules:
+        # Transaction Volume Monitoring
+        - alert: HighTransactionVolume
+          expr: rate(korenet_tx_discovered_total[1h]) > 1000
+          for: 15m
+          labels:
+            severity: info
+            service: korenet-ledger-watcher
+            runbook_url: "https://runbooks.korenet.internal/ledger-watcher/high-volume"
+          annotations:
+            summary: "High transaction volume detected"
+            description: "Transaction discovery rate is {{ $value }} tx/sec over the last hour"
+            action: "Monitor system capacity and consider scaling if sustained"
+        
+        # Successful Processing Rate
+        - alert: LowTransactionThroughput
+          expr: rate(korenet_tx_posted_total[30m]) < 0.1
+          for: 30m
+          labels:
+            severity: info
+            service: korenet-ledger-watcher
+            runbook_url: "https://runbooks.korenet.internal/ledger-watcher/low-throughput"
+          annotations:
+            summary: "Low transaction processing throughput"
+            description: "Transaction processing rate is {{ $value }} tx/sec over 30 minutes"
+            action: "Verify if low volume is expected or investigate processing issues"
+        
+        # API Response Time Degradation
+        - alert: APIResponseTimeDegradation
+          expr: |
+            histogram_quantile(0.95, 
+              rate(korenet_api_response_time_seconds_bucket[15m])
+            ) > 5
+          for: 10m
+          labels:
+            severity: info
+            service: korenet-ledger-watcher
+            runbook_url: "https://runbooks.korenet.internal/ledger-watcher/api-slow"
+          annotations:
+            summary: "API response times are degrading"
+            description: "95th percentile API response time is {{ $value }}s"
+            action: "Monitor external API performance and network latency"
+        
+        # Service Restart Detection
+        - alert: ServiceRestarted
+          expr: increase(process_start_time_seconds[5m]) > 0
+          for: 0m
+          labels:
+            severity: info
+            service: korenet-ledger-watcher
+            runbook_url: "https://runbooks.korenet.internal/ledger-watcher/service-restart"
+          annotations:
+            summary: "Ledger watcher service has restarted"
+            description: "The ledger watcher service restarted on {{ $labels.instance }}"
+            action: "Review restart reason and ensure service stability"
+---
+# Alert Manager Configuration for KoreNet Ledger Watcher
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: alertmanager-korenet-ledger-config
+  namespace: korenet-ledger-watcher
+  labels:
+    app.kubernetes.io/name: korenet-ledger-watcher
+    app.kubernetes.io/component: monitoring
+data:
+  alertmanager.yml: |
+    global:
+      smtp_smarthost: 'smtp.korenet.internal:587'
+      smtp_from: 'alerts@korenet.internal'
+      smtp_auth_username: 'alertmanager'
+      smtp_auth_password: '${SMTP_PASSWORD}'
+    
+    route:
+      group_by: ['alertname', 'service']
+      group_wait: 30s
+      group_interval: 5m
+      repeat_interval: 12h
+      receiver: 'default'
+      routes:
+        # Critical alerts go to immediate notification channels
+        - match:
+            severity: critical
+          receiver: 'critical-alerts'
+          group_wait: 10s
+          repeat_interval: 1h
+        
+        # Warning alerts get standard handling
+        - match:
+            severity: warning
+          receiver: 'warning-alerts'
+          group_wait: 2m
+          repeat_interval: 4h
+        
+        # Info alerts get minimal notification
+        - match:
+            severity: info
+          receiver: 'info-alerts'
+          group_wait: 10m
+          repeat_interval: 24h
+    
+    receivers:
+      - name: 'default'
+        webhook_configs:
+          - url: '${TEAMS_WEBHOOK_URL}'
+            send_resolved: true
+      
+      - name: 'critical-alerts'
+        email_configs:
+          - to: 'bryan@korenet.internal,benjii@korenet.internal,sre-oncall@korenet.internal'
+            subject: '🚨 CRITICAL: KoreNet Ledger Watcher Alert'
+            body: |
+              Critical alert detected in KoreNet Ledger Watcher:
+              
+              {{ range .Alerts }}
+              Alert: {{ .Annotations.summary }}
+              Description: {{ .Annotations.description }}
+              Action Required: {{ .Annotations.action }}
+              Runbook: {{ .Annotations.runbook_url }}
+              
+              Instance: {{ .Labels.instance }}
+              Timestamp: {{ .StartsAt }}
+              {{ end }}
+        
+        webhook_configs:
+          - url: '${TEAMS_WEBHOOK_URL}'
+            send_resolved: true
+        
+        pagerduty_configs:
+          - service_key: '${PAGERDUTY_SERVICE_KEY}'
+            description: 'KoreNet Ledger Watcher Critical Alert'
+            details:
+              summary: '{{ .GroupLabels.alertname }}'
+              source: 'KoreNet Ledger Watcher'
+              severity: 'critical'
+      
+      - name: 'warning-alerts'
+        webhook_configs:
+          - url: '${TEAMS_WEBHOOK_URL}'
+            send_resolved: true
+      
+      - name: 'info-alerts'
+        webhook_configs:
+          - url: '${TEAMS_WEBHOOK_URL}'
+            send_resolved: true

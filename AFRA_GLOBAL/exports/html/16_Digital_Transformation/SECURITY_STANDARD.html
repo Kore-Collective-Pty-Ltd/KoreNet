@@ -1,0 +1,435 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'"><title>Security Standard</title><style>body{margin:0;background:#f4f1e9;color:#16201c;font:17px/1.65 Arial,sans-serif}
+header,main,footer{max-width:1000px;margin:auto;padding:24px}header{border-bottom:3px solid #cda349}
+h1,h2,h3,h4,h5,h6{font-family:Georgia,serif;color:#0c2c25;line-height:1.25;overflow-wrap:anywhere}
+h1{font-size:32px}h2{font-size:25px}h3{font-size:21px}a{color:#163f34;overflow-wrap:anywhere}
+a:focus-visible,[tabindex]:focus-visible{outline:3px solid #b85c38;outline-offset:3px}
+.table-scroll{overflow-x:auto}table{border-collapse:collapse;width:100%;font-size:15px;margin:16px 0}
+th{background:#163f34;color:#fffdf8;text-align:left}td,th{padding:9px;border:1px solid #cfc9bc;vertical-align:top;overflow-wrap:anywhere}
+blockquote{border-left:3px solid #163f34;margin-left:0;padding-left:18px}pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#e9e4d8;padding:16px}
+code{font-family:Arial,sans-serif}p,li,footer{overflow-wrap:anywhere}.identity{font-family:Georgia,serif;font-size:24px}
+@media(max-width:600px){header,main,footer{padding:16px}h1{font-size:28px}}
+@media print{body{background:white}.table-scroll{overflow:visible}thead{display:table-header-group}tr{break-inside:avoid}}
+</style></head><body><header><div class="identity">AFRA Global</div><div>KoreNation</div><p>INTERNAL DOCUMENT EXPORT | No approval, legal readiness or independent verification implied.</p><p>Source status: DRAFT - proposed controls, not a security certification</p><a href="../../../16_Digital_Transformation/SECURITY_STANDARD.md">Source manuscript: 16_Digital_Transformation/SECURITY_STANDARD.md</a></header><main><h1 id="security-standard">Security Standard</h1>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Document table"><table><thead><tr><th scope="col">Field</th>
+<th scope="col">Value</th>
+</tr>
+</thead>
+<tbody><tr><td>Title</td>
+<td>AFRA Global - Digital Security Standard</td>
+</tr>
+<tr><td>Document ID</td>
+<td>AFRA-16-SECURITY-STANDARD</td>
+</tr>
+<tr><td>Version</td>
+<td>1.0.0</td>
+</tr>
+<tr><td>Status</td>
+<td>DRAFT - proposed controls, not a security certification</td>
+</tr>
+<tr><td>Prepared</td>
+<td>2026-09-08</td>
+</tr>
+<tr><td>Purpose</td>
+<td>Specify verifiable protection, detection, incident and recovery controls for digital services.</td>
+</tr>
+<tr><td>Scope</td>
+<td>Digital service security and privacy interfaces; excludes changing AI governance or asserting deployed controls.</td>
+</tr>
+<tr><td>Inherits</td>
+<td><a href="../00_Programme_Governance/CHARTER_OF_ASSUMPTIONS.html">Charter</a>, Articles 2.5, 3, 5, 4.7 and 9.3</td>
+</tr>
+<tr><td>Accountable role</td>
+<td>Chief Technology Officer; service/control owners must be appointed</td>
+</tr>
+<tr><td>Assurance</td>
+<td>Independent Security and Audit reviewers</td>
+</tr>
+<tr><td>Classification</td>
+<td>INTERNAL requirements; ASSUMPTION proposed implementation controls</td>
+</tr>
+<tr><td>Review</td>
+<td>Before adoption and release; incident, threat, dependency or data-use change</td>
+</tr>
+</tbody>
+</table>
+</div><h2 id="dependencies">DEPENDENCIES</h2>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Document table"><table><thead><tr><th scope="col">Input</th>
+<th scope="col">Evidence needed</th>
+<th scope="col">Failure response</th>
+</tr>
+</thead>
+<tbody><tr><td>Service and data inventory</td>
+<td>Purpose, owner, criticality, recipients, residency and retention</td>
+<td>Do not process on an assumed legal basis</td>
+</tr>
+<tr><td>Human access authority</td>
+<td>Named role grants, delegation, conflicts and revocation route</td>
+<td>Deny protected actions with unknown authority</td>
+</tr>
+<tr><td>Incident and recovery arrangements</td>
+<td>Verified contacts, permitted containment and independently tested recovery</td>
+<td>Hold reliance on untested recovery</td>
+</tr>
+<tr><td>Supplier assurance</td>
+<td>Scope-specific evidence and contract rights</td>
+<td>Record supplier claim separately from verification</td>
+</tr>
+</tbody>
+</table>
+</div><h2 id="references">REFERENCES</h2>
+<ul><li><p><a href="DIGITAL_STRATEGY.html">Digital strategy</a>: service boundaries and acceptance.</p>
+</li>
+<li><p><a href="../29_Operations/INCIDENT_MANAGEMENT.html">Incident management</a>: operational incident coordination.</p>
+</li>
+<li><p><a href="../29_Operations/BUSINESS_CONTINUITY.html">Business continuity</a>: recovery and acceptance evidence.</p>
+</li>
+<li><p><a href="QUALITY_STANDARD.html">QUALITY_STANDARD.md</a>: fail-closed security and residency.</p>
+</li>
+</ul>
+<h2 id="approvals">APPROVALS</h2>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Document table"><table><thead><tr><th scope="col">Decision</th>
+<th scope="col">Proposed role</th>
+<th scope="col">Status</th>
+<th scope="col">Evidence</th>
+</tr>
+</thead>
+<tbody><tr><td>Control design</td>
+<td>Chief Technology Officer and privacy reviewer</td>
+<td>PENDING</td>
+<td>Threat/data-flow review</td>
+</tr>
+<tr><td>Independent assurance</td>
+<td>Security and Audit</td>
+<td>PENDING</td>
+<td>Test scope, findings and disposition</td>
+</tr>
+<tr><td>Adoption</td>
+<td>Programme Owner</td>
+<td>PENDING</td>
+<td>Version-specific decision</td>
+</tr>
+</tbody>
+</table>
+</div><p>This draft neither appoints security officers nor attests credentials, certificates, regulatory compliance or operating readiness.</p>
+<h2 id="revision-history">REVISION HISTORY</h2>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Document table"><table><thead><tr><th scope="col">Version</th>
+<th scope="col">Date</th>
+<th scope="col">Author</th>
+<th scope="col">Change</th>
+</tr>
+</thead>
+<tbody><tr><td>1.0.0</td>
+<td>2026-09-08</td>
+<td>GitHub Copilot</td>
+<td>Proposed control matrix, incident interface and security verification form</td>
+</tr>
+</tbody>
+</table>
+</div><h2 id="cross-references">CROSS REFERENCES</h2>
+<ul><li><p><a href="DIGITAL_IDENTITY.html">Digital identity</a>: verification and recovery.</p>
+</li>
+<li><p><a href="PAYMENT_RAILS.html">Payment rails</a>: human financial separation and uncertain outcomes.</p>
+</li>
+<li><p><a href="CONNECTIVITY_PROGRAMME.html">Connectivity programme</a>: shared devices and offline custody.</p>
+</li>
+<li><p><a href="DIGITAL_INCLUSION.html">Digital inclusion</a>: accessible security alternatives.</p>
+</li>
+</ul>
+<h2 id="appendices">APPENDICES</h2>
+<h3 id="a-threat-review-and-control-matrix">A. Threat Review and Control Matrix</h3>
+<p>PROPOSED / ASSUMPTION: assess participant harm, confidentiality, integrity, availability and misleading evidence at each trust boundary. Basis: Charter P5/P6, S4 and RISK-07. Review these control choices before adoption. Use actual service data-flow diagrams, not an assumed technology deployment.</p>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Document table"><table><thead><tr><th scope="col">Control</th>
+<th scope="col">Required design behaviour</th>
+<th scope="col">Verification evidence</th>
+</tr>
+</thead>
+<tbody><tr><td>Least privilege</td>
+<td>Authorise server-side by tenant, purpose, role, record and action; deny unknown scope</td>
+<td>Cross-tenant, expired grant and unauthorised-action negative tests</td>
+</tr>
+<tr><td>Human financial separation</td>
+<td>Bind distinct maker, approver and executor to valid delegation and payload</td>
+<td>Self-approval, changed payload and role-conflict tests</td>
+</tr>
+<tr><td>Authentication and recovery</td>
+<td>Approved strong methods with accessible assisted alternatives; recovery no weaker than necessary identity assurance</td>
+<td>Lost-factor and shared-device tests; no passwords in case notes</td>
+</tr>
+<tr><td>Data minimisation</td>
+<td>Field-level purpose, lawful basis, residency and retention; restrict sensitive evidence</td>
+<td>Approved inventory and attempted prohibited transfer test</td>
+</tr>
+<tr><td>Secure transport and storage</td>
+<td>Approved cryptographic configuration, protected key custody and access-managed records</td>
+<td>Configuration review and independent verification; no secrets in documentation</td>
+</tr>
+<tr><td>Input and interface integrity</td>
+<td>Typed schemas, bounded inputs, authenticated callbacks and replay handling</td>
+<td>Malformed, duplicate, out-of-order and tampered-message tests</td>
+</tr>
+<tr><td>Audit</td>
+<td>Versioned decisions, actors and correlation; detect missing/altered records</td>
+<td>Trace a journey and a failed decision; test evidence access boundaries</td>
+</tr>
+<tr><td>Dependency/change control</td>
+<td>Reviewed provenance, supported components, rollback and exit</td>
+<td>Change manifest, test report and restoration evidence</td>
+</tr>
+<tr><td>Detection and continuity</td>
+<td>Monitor failed access, integrity faults and missing telemetry; preserve safe service access</td>
+<td>Detection exercise and independently checked recovery</td>
+</tr>
+</tbody>
+</table>
+</div><p>Do not assign a certification label based on this matrix. A control can be DESIGNED, TESTED_FOR_SCOPE, FAILED, UNKNOWN or EXPIRED; those states do not imply an external audit opinion. Exceptions cannot waive mandatory Charter protections or change AI permissions. Ordinary authenticated human workflows are not subject to newly invented AI gates.</p>
+<h3 id="b-release-and-access-workflow">B. Release and Access Workflow</h3>
+<ol start="1"><li><p>Service owner submits version, trust boundaries, data inventory, dependencies and intended users.</p>
+</li>
+<li><p>Security reviewer records threats, mitigations, test scope and residual risks; privacy/counsel reviews jurisdiction-specific obligations and transfers.</p>
+</li>
+<li><p>Access custodian assigns named human roles only on evidenced authority, with expiry/review and a tested revocation route. Grant review is independent where duties conflict.</p>
+</li>
+<li><p>Test both permitted and prohibited actions, including dependency failure and unavailable authority. Unknown mandatory control state holds the affected protected action.</p>
+</li>
+<li><p>Independent assurance reviewer records findings and retests fixes. The applicable human authority decides release within evidenced scope, not by counting green boxes.</p>
+</li>
+<li><p>Reassess after material change; revoke obsolete access and reconcile grants against actual role needs. Never infer lawful permissions from a successful login.</p>
+</li>
+</ol>
+<h3 id="c-incident-and-exception-instrument">C. Incident and Exception Instrument</h3>
+<p>Record incident_id, correlationId, causationId, eventType, timestampUtc, discovered_at with source zone, service/version, affected data category/scope, reporter role, observed evidence, uncertainty, severity basis, containment authority, actions, decision times, notification-law assessment, recovery tests and independent closure. General alerts contain only safe references, not personal or credential content.</p>
+<p>On suspected compromise, preserve evidence, restrict the affected operation through authorised operational controls, and route to verified incident contacts. Assess required external notifications with competent human counsel/incident authority using applicable deadlines; no universal deadline is invented here. Urgent protection does not wait for a dashboard update. Failed notification remains open with an alternate verified route and acknowledgement requirement.</p>
+<p>If audit persistence fails, do not falsely certify a protected decision as recorded or successful. Hold new affected protected actions under the adopted service design, preserve a controlled incident receipt where lawful, reconcile externally uncertain outcomes and restore evidence before declaring recovery. This is not a new AI authority rule. Keep safe assisted intake available without bypassing access controls.</p>
+<h3 id="d-verification-form-and-limits">D. Verification Form and Limits</h3>
+<p>One test record contains control_id, service/version, test-data classification, preconditions, expected result, observed result, evidence locator/hash, tester, independent reviewer, defect, remediation owner, retest date and disposition. Negative tests include access to another tenant, revoked account, replayed callback, malicious input, unlawful export, lost shared device and tampered audit record. Recovery tests prove restored data, permissions and unresolved-case accounting, not merely process uptime.</p>
+<p>Acceptance requires complete mandatory evidence, reviewed residual risks, successful scoped tests and a human adoption/release decision. Actual key custody, authentication provider, notification rules, retention periods, incident staffing, threat inventory and certification status cannot be determined from this design. Request their records before operational reliance.# Security Standard</p>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Document table"><table><thead><tr><th scope="col">Field</th>
+<th scope="col">Value</th>
+</tr>
+</thead>
+<tbody><tr><td>Title</td>
+<td>AFRA Global - Digital Service Security Standard</td>
+</tr>
+<tr><td>Document ID</td>
+<td>AFRA-16-SECURITY-STANDARD</td>
+</tr>
+<tr><td>Version</td>
+<td>1.0.0</td>
+</tr>
+<tr><td>Status</td>
+<td>DRAFT - proposed technical assurance instrument; not a certification</td>
+</tr>
+<tr><td>Prepared</td>
+<td>2026-09-08</td>
+</tr>
+<tr><td>Purpose</td>
+<td>Specify testable protections for programme digital services and their evidence.</td>
+</tr>
+<tr><td>Scope</td>
+<td>Access, data, interfaces, supply chain, incident response and recovery; excludes AI authority changes, live configuration changes and financial execution.</td>
+</tr>
+<tr><td>Inherits</td>
+<td><a href="../00_Programme_Governance/CHARTER_OF_ASSUMPTIONS.html">Charter</a>, Articles 2.5, 3, 5, RISK-07 and 9.3</td>
+</tr>
+<tr><td>Accountable role</td>
+<td>Chief Technology Officer; proposed responsibility</td>
+</tr>
+<tr><td>Assurance</td>
+<td>Security and Audit independent of implementation</td>
+</tr>
+<tr><td>Classification</td>
+<td>INTERNAL protections; ASSUMPTION for proposed technical controls</td>
+</tr>
+<tr><td>Review trigger</td>
+<td>Before adoption/release; threat, dependency, data-use or jurisdiction change</td>
+</tr>
+</tbody>
+</table>
+</div><h2 id="dependencies-1">DEPENDENCIES</h2>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Document table"><table><thead><tr><th scope="col">Input</th>
+<th scope="col">Required evidence</th>
+<th scope="col">Hold condition</th>
+</tr>
+</thead>
+<tbody><tr><td>Service and data inventory</td>
+<td>Purpose, assets, trust boundaries, lawful basis, residency and owners</td>
+<td>Unmapped sensitive processing cannot be accepted</td>
+</tr>
+<tr><td>Human roles</td>
+<td>Authenticated identity, scoped delegation, conflicts and independent cover</td>
+<td>Unknown authority denies the affected protected operation</td>
+</tr>
+<tr><td>Supplier/system interfaces</td>
+<td>Accepted contract, support and security evidence</td>
+<td>No reliance on unverified control claims</td>
+</tr>
+<tr><td>Response and recovery</td>
+<td>Verified contacts, lawful record custody, tested restore and continuity</td>
+<td>No assertion of resilience from a backup setting alone</td>
+</tr>
+</tbody>
+</table>
+</div><h2 id="references-1">REFERENCES</h2>
+<ul><li><p><a href="../00_Programme_Governance/CHARTER_OF_ASSUMPTIONS.html">Charter</a>: privacy, separation, national law and fail-closed controls.</p>
+</li>
+<li><p><a href="SCOPE.html">SCOPE.md</a> and <a href="QUALITY_STANDARD.html">QUALITY_STANDARD.md</a>: security and resilience acceptance.</p>
+</li>
+<li><p><a href="../29_Operations/OPERATIONS_MANUAL.html">Operations manual</a>: activation and operational evidence.</p>
+</li>
+<li><p><a href="../29_Operations/INCIDENT_MANAGEMENT.html">Incident management</a> and <a href="../29_Operations/BUSINESS_CONTINUITY.html">Business continuity</a>: response ownership.</p>
+</li>
+</ul>
+<h2 id="approvals-1">APPROVALS</h2>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Document table"><table><thead><tr><th scope="col">Review</th>
+<th scope="col">Proposed role</th>
+<th scope="col">Status</th>
+<th scope="col">Required evidence</th>
+</tr>
+</thead>
+<tbody><tr><td>Technical control design</td>
+<td>Chief Technology Officer</td>
+<td>PENDING</td>
+<td>Threat model and control tests</td>
+</tr>
+<tr><td>Independent security/privacy assurance</td>
+<td>Security and Audit with privacy/legal review</td>
+<td>PENDING</td>
+<td>Findings and accepted disposition</td>
+</tr>
+<tr><td>Adoption</td>
+<td>Programme Owner</td>
+<td>PENDING</td>
+<td>Version-specific decision</td>
+</tr>
+</tbody>
+</table>
+</div><p>No security certificate, deployed control, secret store or staffed response function is evidenced by this draft.</p>
+<h2 id="revision-history-1">REVISION HISTORY</h2>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Document table"><table><thead><tr><th scope="col">Version</th>
+<th scope="col">Date</th>
+<th scope="col">Author</th>
+<th scope="col">Change</th>
+</tr>
+</thead>
+<tbody><tr><td>1.0.0</td>
+<td>2026-09-08</td>
+<td>GitHub Copilot</td>
+<td>Proposed control matrix, exceptions and assurance forms</td>
+</tr>
+</tbody>
+</table>
+</div><h2 id="cross-references-1">CROSS REFERENCES</h2>
+<ul><li><p><a href="DIGITAL_IDENTITY.html">DIGITAL_IDENTITY.md</a>: identity scope and recovery.</p>
+</li>
+<li><p><a href="PAYMENT_RAILS.html">PAYMENT_RAILS.md</a>: human approval binding and reconciliation.</p>
+</li>
+<li><p><a href="CONNECTIVITY_PROGRAMME.html">CONNECTIVITY_PROGRAMME.md</a>: shared devices and offline queues.</p>
+</li>
+<li><p><a href="DIGITAL_INCLUSION.html">DIGITAL_INCLUSION.md</a>: accessible authentication alternatives.</p>
+</li>
+</ul>
+<h2 id="appendices-1">APPENDICES</h2>
+<h3 id="a-threat-and-control-matrix">A. Threat and Control Matrix</h3>
+<p>Treat this matrix as proposed acceptance criteria, not evidence that controls exist. Implement through separately authorised engineering procedures. It leaves existing AI governance unchanged and does not impose AI gates on authenticated human workflows.</p>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Document table"><table><thead><tr><th scope="col">Threat/boundary</th>
+<th scope="col">Required design behaviour</th>
+<th scope="col">Verification evidence</th>
+</tr>
+</thead>
+<tbody><tr><td>Impersonation or stolen session</td>
+<td>Approved strong authentication for risk-sensitive actions; accessible recovery; expiry and revocation</td>
+<td>Invalid, expired and revoked-session tests; recovery abuse tests</td>
+</tr>
+<tr><td>Cross-tenant disclosure</td>
+<td>Server-side tenant, purpose and object authorisation on every protected request</td>
+<td>Negative tests for read, search, export, attachment and indirect-reference paths</td>
+</tr>
+<tr><td>Conflicted human financial decision</td>
+<td>Authenticated RBAC/delegations and distinct maker, approver and executor; version-bound approval</td>
+<td>Self-approval, executor conflict, expired delegation and changed-payload tests</td>
+</tr>
+<tr><td>Data exposure</td>
+<td>Minimum fields; protected transport/storage; lawful residency including backups, logs and suppliers</td>
+<td>Data-flow review and export/access test</td>
+</tr>
+<tr><td>Secret exposure</td>
+<td>Approved managed secret references, rotation and revocation; no secret values in documents, clients or logs</td>
+<td>Scan and rotation/revocation test; record references only</td>
+</tr>
+<tr><td>Forged/replayed integration event</td>
+<td>Authenticate origin; validate schema, freshness and event identity; idempotent processing</td>
+<td>Forged, duplicated, out-of-order and malformed event tests</td>
+</tr>
+<tr><td>Unsafe input</td>
+<td>Structured parsers, bounded input and parameterised queries; no dynamic execution of user text</td>
+<td>Invalid encoding, oversized payload and schema rejection tests</td>
+</tr>
+<tr><td>Supplier compromise</td>
+<td>Versioned dependencies, provenance, vulnerability review, least privilege and tested exit</td>
+<td>Component inventory, review findings and rollback/exit test</td>
+</tr>
+<tr><td>Silent failure or lost audit</td>
+<td>Structured error evidence with correlation and protected durable delivery</td>
+<td>Simulated audit/notification outage and recovery reconciliation</td>
+</tr>
+<tr><td>Recovery failure</td>
+<td>Protected, residency-compliant backups and tested recovery with business acceptance</td>
+<td>Restore exercise with source comparison and unresolved defects</td>
+</tr>
+</tbody>
+</table>
+</div><p>No universal timeout, retention duration, algorithm choice, availability target or numeric risk threshold is adopted by this document. Record the applicable approved configuration and its basis. Where a required security control cannot be evaluated, fail the affected protected action under RISK-07; keep lawful support and incident routes available.</p>
+<h3 id="b-release-assurance-workflow">B. Release Assurance Workflow</h3>
+<ol start="1"><li><p>Service owner identifies assets, users, adversarial misuse cases, data flows, dependencies and human decisions. Include logs, exports, cached content and assisted devices in the boundary map.</p>
+</li>
+<li><p>Privacy/legal reviewer confirms purpose, lawful basis, residence and transfer constraints. Authentication does not authorise new data use.</p>
+</li>
+<li><p>Implementer maps each threat to a control, configuration reference, owner and failure behaviour. No credential values enter the review pack.</p>
+</li>
+<li><p>Tester exercises successful and negative paths in an isolated authorised environment. Use labelled fixtures, not live participant data unless specifically lawful and approved.</p>
+</li>
+<li><p>Independent reviewer examines observations, not only test pass summaries. Unresolved mandatory failures hold the affected release. A risk acceptance cannot waive a Charter requirement.</p>
+</li>
+<li><p>Human release authority records the exact version, scope and conditions. Deployment and AI governance remain outside this document. A changed boundary reopens affected assurance checks.</p>
+</li>
+</ol>
+<h3 id="c-audit-and-exception-contract">C. Audit and Exception Contract</h3>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Document table"><table><thead><tr><th scope="col">Field</th>
+<th scope="col">Validation/use</th>
+</tr>
+</thead>
+<tbody><tr><td>event_id, eventType</td>
+<td>Unique event reference and controlled type</td>
+</tr>
+<tr><td>correlationId, causationId</td>
+<td>Trace the user case/change and triggering event; null causation only for a recorded root event</td>
+</tr>
+<tr><td>timestampUtc, source_time</td>
+<td>Preserve event/receipt distinction and source zone</td>
+</tr>
+<tr><td>actor_ref, actor_kind, authority_ref</td>
+<td>Restricted identity reference; distinguish human, service and AI/automation</td>
+</tr>
+<tr><td>scope, operation, object_ref</td>
+<td>Tenant/purpose and protected target without direct personal identifiers</td>
+</tr>
+<tr><td>decision, reason_code</td>
+<td>ALLOWED / DENIED / ERROR / UNKNOWN with specific control reason</td>
+</tr>
+<tr><td>evidence_ref, record_version</td>
+<td>Immutable source/version reference; integrity alone does not prove external truth</td>
+</tr>
+<tr><td>delivery_state</td>
+<td>Pending/acknowledged/error routing receipts; no fictitious notification success</td>
+</tr>
+</tbody>
+</table>
+</div><p>Caught errors require structured logs and mapped error/audit routing with correlation and severity; sensitive incident details stay in the restricted case store. If the event or notification path fails, retain a durable protected pending record, invoke the verified alternate contact and reconcile acknowledgements later. Where required financial approval/audit evidence cannot be recorded, hold that affected action; do not silently proceed or fabricate a receipt.</p>
+<p>Exception form: control ID; asset/version; observed failure; evidence; affected users/actions; containment; lawful fallback; responsible human; escalation/contact receipt; next review; corrective change; independent retest; closure authority. UNKNOWN is not an exception approval. No exception grants broader agent tools or weakens existing AI gates.</p>
+<h3 id="d-incident-and-recovery-handoff">D. Incident and Recovery Handoff</h3>
+<p>Use the adopted Operations incident procedure and verified local protection routes. Preserve evidence, contain affected access through authorised operators, assess participant harm and legal notification requirements with competent reviewers, and record actual notifications. A suspected data incident does not establish a breach or identity compromise without evidence; document confidence and alternatives.</p>
+<p>Restore in an isolated controlled environment. Compare record identities, versions, audit continuity, access restrictions and pending operations. Reconcile any uncertain payment state through Finance before resuming the affected workflow. Record actual recovery observations against the adopted target, with targets remaining UNSET where not approved.</p>
+<h3 id="e-acceptance-form">E. Acceptance Form</h3>
+<p>Required fields: service/version; threat model reference; control/configuration references; lawful data boundary; test environment; scenario and expected result; observed result/evidence; tester; independent reviewer; findings; corrections/retests; release decision; effective scope; review trigger. Exercise denied access without revealing object existence, stale permissions, unavailable policy store, offline device loss, duplicate messages, log redaction and full restoration. A test not executed is NOT TESTED, never PASS. Actual security posture cannot be determined from this standard alone.</p>
+</main><footer>Source SHA-256: 753bc5f6fe952b4c0b79d367b3aaaf0dc7e7691ec696ed8b30abd0be7bb7412b<br>Export format version: 1.0.0. Images are linked, not fetched; diagram code is preserved, not executed. Source records retain their own evidence classifications.</footer></body></html>

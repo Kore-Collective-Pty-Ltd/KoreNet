@@ -1,0 +1,13 @@
+global:
+  services:
+    defaults:
+      replicaCount: 4
+      autoscaling:
+        minReplicas: 4
+        maxReplicas: 20
+  workloadPolicy:
+    allowHeavy: true
+    allowMedium: true
+    allowLight: true
+  rollout:
+    maxConcurrency: 5

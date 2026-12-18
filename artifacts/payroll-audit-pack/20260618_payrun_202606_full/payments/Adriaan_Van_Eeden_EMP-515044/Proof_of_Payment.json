@@ -1,0 +1,29 @@
+{
+  "success": true,
+  "documentType": "PROOF_OF_PAYMENT",
+  "documentId": "POP-426470D8",
+  "bankSide": "sender",
+  "uetr": "d7a72ae0-2967-4ac5-a740-6fdd8c2d5d6d",
+  "koreId": "EPR-EPR-RB-20260607211128-BCB3D24B-EMP-515044",
+  "senderAccount": "62792142095",
+  "senderAccountNumber": "62792142095",
+  "beneficiaryAccount": "1611053941",
+  "beneficiaryAccountNumber": "1611053941",
+  "issuedBy": "Kore Collective (Pty) Ltd",
+  "bankStamp": "Kore Collective - AUTHORIZED PAYROLL",
+  "bankConnector": "FNB-SA-ZA",
+  "amount": "812200.00",
+  "currency": "ZAR",
+  "beneficiaryName": "Adriaan Van Eeden",
+  "transactionRef": "EFT-EMP-515044-202606",
+  "status": "PAYMENT CONFIRMED AND APPLIED",
+  "issuedAt": "2026-06-18T17:17:57Z",
+  "sovereignMode": true,
+  "sovereignSeal": {
+    "sealId": "SEAL-POP-426470D8",
+    "authority": "KoreNet Sovereign Authority",
+    "status": "STAMPED_AND_SEALED",
+    "sealHash": "e1ec1b58b333612da5966c2dd5add509dfff924d823d37df312cec89503eb370",
+    "lickVersion": "V6"
+  }
+}

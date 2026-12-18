@@ -1,0 +1,126 @@
+{
+  "operation_id": "LIFT-20251113-F76DB82F",
+  "operation_type": "INVISIBILITY_BLANKET_LIFT",
+  "timestamp": "2025-11-13T09:04:49.411554+00:00",
+  "transaction_reference": "PAY-20251113-6F75CDE9",
+  "uetr": "ccb064dc-80ad-400c-ab04-74672b07e859",
+  "kore_id": "13112509/c8235080e7654125",
+  "status": "BLANKET_LIFTED",
+  "visibility_status": "CUSTOMER_FACING_APPROVED",
+  "approval_details": {
+    "approved_by": "Bryan Maiden",
+    "approval_authority": "KoreNet Operations Director",
+    "approval_method": "UNIVERSAL_LICK_SIGNATURE",
+    "approval_timestamp": "2025-11-13T09:04:49.411554+00:00",
+    "customer_facing_approved": true,
+    "public_display_enabled": true
+  },
+  "universal_lick_signature": "0588656e8bea32dda26febbdfe02ad7aa84988aac17ef53a5a3da691041f6f89",
+  "transaction_details": {
+    "transaction_id": "PAY-20251113-6F75CDE9",
+    "uetr": "ccb064dc-80ad-400c-ab04-74672b07e859",
+    "kore_id": "13112509/c8235080e7654125",
+    "amount": "200000000.00 USD",
+    "beneficiary": "CONSUMMATE INVESTMENTS LLC",
+    "beneficiary_account": "828221611",
+    "bank": "JPM Chase Private"
+  },
+  "blanket_lift_stages": [
+    {
+      "stage": "1_AUTHENTICATION",
+      "status": "COMPLETED",
+      "timestamp": "2025-11-13T09:04:49.411554+00:00",
+      "details": {
+        "authentication_method": "UNIVERSAL_LICK_SIGNATURE",
+        "signature_verified": true,
+        "authority_confirmed": true
+      }
+    },
+    {
+      "stage": "2_VISIBILITY_UNLOCK",
+      "status": "COMPLETED",
+      "timestamp": "2025-11-13T09:04:49.411554+00:00",
+      "details": {
+        "previous_state": "INVISIBLE",
+        "new_state": "VISIBLE",
+        "visibility_level": "CUSTOMER_FACING"
+      }
+    },
+    {
+      "stage": "3_CUSTOMER_FACING_APPROVAL",
+      "status": "COMPLETED",
+      "timestamp": "2025-11-13T09:04:49.411554+00:00",
+      "details": {
+        "approval_granted": true,
+        "display_authorization": "APPROVED",
+        "public_access_enabled": true
+      }
+    },
+    {
+      "stage": "4_TRANSACTION_ACTIVATION",
+      "status": "COMPLETED",
+      "timestamp": "2025-11-13T09:04:49.411554+00:00",
+      "details": {
+        "transaction_state": "ACTIVE",
+        "executable": true,
+        "spendable": true,
+        "customer_visible": true
+      }
+    },
+    {
+      "stage": "5_ULL_BROADCAST",
+      "status": "COMPLETED",
+      "timestamp": "2025-11-13T09:04:49.411554+00:00",
+      "details": {
+        "broadcast_systems": [
+          "KoreNetwork",
+          "KorePulse",
+          "KoreGuard",
+          "KoreRouter",
+          "KoreSettlement"
+        ],
+        "broadcast_status": "SUCCESS",
+        "visibility_update_confirmed": true
+      }
+    }
+  ],
+  "post_lift_status": {
+    "transaction_visible": true,
+    "customer_facing_approved": true,
+    "executable": true,
+    "spendable": true,
+    "public_display_enabled": true,
+    "blanket_removed": true
+  },
+  "visibility_state": "SPENDABLE",
+  "truthful_pipeline": true,
+  "ledger_merge": "CONSENSUS",
+  "node_desk_status": "FINAL",
+  "repaired_at": "2026-03-12T09:36:31.712429+00:00",
+  "sweep_status": "SWEPT",
+  "sweep_timestamp": "2026-03-12T09:36:31.859640+00:00",
+  "sweep_reissue": true,
+  "force_local_post": true,
+  "force_local_post_timestamp": "2026-03-12T10:25:01.142938+00:00",
+  "local_post_status": "FORCE_POSTED",
+  "local_post_method": "GFO_AFTER_REPAIR",
+  "last_mile_closing": true,
+  "last_mile_closing_timestamp": "2026-03-12T10:25:01.142938+00:00",
+  "last_mile_status": "CLOSED",
+  "last_mile_sequence": "GFO -> FORCE_POST -> LAST_MILE -> CLOSED",
+  "gfo_applied": true,
+  "gfo_timestamp": "2026-03-12T10:25:01.142938+00:00",
+  "gfo_operation": "FORCE_POST_AFTER_REPAIR",
+  "gfo_status": "COMPLETED",
+  "gfo_sequence": "REPAIR -> GFO -> FORCE_POST -> LAST_MILE_CLOSE",
+  "visibility_visible": true,
+  "visibility_visible_timestamp": "2026-03-12T10:56:04.707701+00:00",
+  "visibility_dependable": true,
+  "visibility_dependable_timestamp": "2026-03-12T10:56:04.707701+00:00",
+  "visibility_available": true,
+  "visibility_available_timestamp": "2026-03-12T10:56:04.707701+00:00",
+  "visibility_spendable": true,
+  "visibility_spendable_timestamp": "2026-03-12T10:56:04.707701+00:00",
+  "visibility_pipeline_progression": "VISIBLE -> DEPENDABLE -> AVAILABLE -> SPENDABLE",
+  "visibility_pipeline_complete": true
+}

@@ -1,0 +1,32 @@
+{
+  "document_type": "BANK_REMITTANCE_SLIP",
+  "bank": "ABSA Bank Limited",
+  "slip_number": "REM-20251223-FF4AAD",
+  "bank_reference": "ABSA251223A5249DF5",
+  "generation_timestamp": "2025-12-23T15:51:43.539819+00:00",
+  "transaction": {
+    "escrow_id": "ESC-FNB-INT-20251215-D3BECFB1",
+    "uetr": "013b68f1-2cc7-4e75-85d6-3ce122ca3f3f",
+    "trn": "FNB-INT-20251215-FB56",
+    "amount": 950000000.0,
+    "currency": "ZAR",
+    "value_date": "2025-12-15",
+    "payment_type": "DOMESTIC_EFT",
+    "status": "SUCCESSFUL"
+  },
+  "remitter": {
+    "account_name": "ABSA Treasury Operations",
+    "account_number": "4092847561",
+    "bank": "ABSA Bank Limited",
+    "branch_code": "632005",
+    "swift": "ABSAZAJJ"
+  },
+  "beneficiary": {
+    "account_name": "Mshindi Bingwa Group Holdings",
+    "account_number": "63101835734",
+    "bank": "First National Bank",
+    "branch_code": "250655",
+    "swift": "FIRNZAJJ"
+  },
+  "pdf_path": "ABSA_Remittance_Slip_ESC-FNB-INT-20251215-D3BECFB1_20251223_155143.pdf"
+}

@@ -1,0 +1,196 @@
+# BankEvidenceAccessProfile registry — Master Addendum §2-§5, §63
+#
+# Honest capability classification per bank. A channel binding existing
+# (e.g. KSSCP SFTP feed coordinates) is NOT authorisation: endpoint material,
+# credentials, scopes and account permissions must all be proven before a
+# capability reports AVAILABLE_AUTHORISED (§5 readiness chain).
+#
+# Capability statuses (§4):
+#   AVAILABLE_AUTHORISED | AVAILABLE_SCOPE_MISSING | AVAILABLE_CREDENTIAL_MISSING
+#   AVAILABLE_NETWORK_BLOCKED | BANK_APPROVAL_REQUIRED | NOT_SUPPORTED | UNKNOWN
+#
+# Secret material never appears here — credentialReference/certificateReference
+# are reference NAMES (env var / Key Vault refs), never values.
+version: "1.0"
+profile: BankEvidenceAccessProfile
+modifiedBy: devin/omegafinal-evidence-fabric
+
+# Shared posture: KSSCP feed catalog binds SFTP statement channels for 46
+# banks, all PROVISIONED_AWAITING_ENDPOINT — merged automatically by the
+# registry so STATEMENTS/NOSTRO/TRANSACTION_HISTORY classify
+# AVAILABLE_CREDENTIAL_MISSING unless the entry below overrides.
+banks:
+  - bank: FNB
+    displayName: "FirstRand / FNB"
+    environment: PRODUCTION
+    bankAgent: fnb-agent-node
+    bankNode: fnb-bank-node
+    edgeNode: fnb-edge
+    authenticationMethod: SFTP_KEY
+    credentialReference: "KSSCP_FEED_FNB_SFTP_*"
+    networkPath: SFTP
+    authorisedScopes: []
+    capabilities:
+      STATEMENTS: AVAILABLE_CREDENTIAL_MISSING   # feed bound, host/user/key env pending
+      NOSTRO: AVAILABLE_CREDENTIAL_MISSING
+      TRANSACTION_HISTORY: AVAILABLE_CREDENTIAL_MISSING
+      PAYMENT_STATUS: BANK_APPROVAL_REQUIRED
+      BANK_ACKNOWLEDGEMENT: BANK_APPROVAL_REQUIRED
+      SETTLEMENT_STATUS: BANK_APPROVAL_REQUIRED
+      GL_ENTRY: BANK_APPROVAL_REQUIRED
+      CUSTOMER_LEDGER: BANK_APPROVAL_REQUIRED
+      LEDGER_BALANCE: BANK_APPROVAL_REQUIRED
+      AVAILABLE_BALANCE: BANK_APPROVAL_REQUIRED
+      HOLDS: BANK_APPROVAL_REQUIRED
+      VALUE_DATE: AVAILABLE_CREDENTIAL_MISSING   # derivable from statement feed
+      SUSPENSE: UNKNOWN
+      RETURNS: UNKNOWN
+      REVERSALS: UNKNOWN
+      RECONCILIATION: UNKNOWN
+      CASE_STATUS: UNKNOWN
+    opsMessaging: UNKNOWN
+    productionReady: false
+  - bank: STANDARD_BANK
+    displayName: "Standard Bank of South Africa"
+    environment: PRODUCTION
+    bankAgent: bank-agent-node
+    authenticationMethod: SFTP_KEY
+    credentialReference: "KSSCP_FEED_STANDARD_BANK_SFTP_*"
+    networkPath: SFTP
+    capabilities:
+      STATEMENTS: AVAILABLE_CREDENTIAL_MISSING
+      NOSTRO: AVAILABLE_CREDENTIAL_MISSING
+      TRANSACTION_HISTORY: AVAILABLE_CREDENTIAL_MISSING
+      PAYMENT_STATUS: BANK_APPROVAL_REQUIRED    # H2H integration nearest to live
+      BANK_ACKNOWLEDGEMENT: BANK_APPROVAL_REQUIRED
+      SETTLEMENT_STATUS: BANK_APPROVAL_REQUIRED
+      GL_ENTRY: BANK_APPROVAL_REQUIRED
+      CUSTOMER_LEDGER: BANK_APPROVAL_REQUIRED
+      AVAILABLE_BALANCE: BANK_APPROVAL_REQUIRED
+      LEDGER_BALANCE: BANK_APPROVAL_REQUIRED
+      HOLDS: UNKNOWN
+      RECONCILIATION: UNKNOWN
+    opsMessaging: UNKNOWN
+    productionReady: false
+  - bank: ABSA
+    displayName: "Absa Bank Limited"
+    authenticationMethod: SFTP_KEY
+    credentialReference: "KSSCP_FEED_ABSA_SFTP_*"
+    networkPath: SFTP
+    capabilities:
+      PAYMENT_STATUS: BANK_APPROVAL_REQUIRED
+      BANK_ACKNOWLEDGEMENT: BANK_APPROVAL_REQUIRED
+      SETTLEMENT_STATUS: BANK_APPROVAL_REQUIRED
+      GL_ENTRY: BANK_APPROVAL_REQUIRED
+      CUSTOMER_LEDGER: BANK_APPROVAL_REQUIRED
+      AVAILABLE_BALANCE: UNKNOWN
+      HOLDS: UNKNOWN
+      RECONCILIATION: UNKNOWN
+    opsMessaging: UNKNOWN
+    productionReady: false
+  - bank: INV
+    displayName: "Investec"
+    authenticationMethod: SFTP_KEY
+    credentialReference: "KSSCP_FEED_INV_SFTP_*"
+    networkPath: SFTP
+    capabilities:
+      PAYMENT_STATUS: BANK_APPROVAL_REQUIRED
+      GL_ENTRY: BANK_APPROVAL_REQUIRED
+      CUSTOMER_LEDGER: BANK_APPROVAL_REQUIRED
+      AVAILABLE_BALANCE: BANK_APPROVAL_REQUIRED   # Investec exposes API banking; approval pending
+      HOLDS: UNKNOWN
+      RECONCILIATION: UNKNOWN
+    opsMessaging: UNKNOWN
+    productionReady: false
+  - bank: JPM
+    displayName: "JPMorgan Chase"
+    authenticationMethod: SFTP_KEY
+    credentialReference: "KSSCP_FEED_JPM_SFTP_*"
+    networkPath: SFTP
+    capabilities:
+      PAYMENT_STATUS: BANK_APPROVAL_REQUIRED
+      SETTLEMENT_STATUS: BANK_APPROVAL_REQUIRED
+      GL_ENTRY: BANK_APPROVAL_REQUIRED
+      NOSTRO: AVAILABLE_CREDENTIAL_MISSING
+      CUSTOMER_LEDGER: BANK_APPROVAL_REQUIRED
+      AVAILABLE_BALANCE: BANK_APPROVAL_REQUIRED
+      HOLDS: UNKNOWN
+      RECONCILIATION: UNKNOWN
+    opsMessaging: UNKNOWN
+    productionReady: false
+  - bank: WFC
+    displayName: "Wells Fargo"
+    authenticationMethod: SFTP_KEY
+    credentialReference: "KSSCP_FEED_WFC_SFTP_*"
+    networkPath: SFTP
+    capabilities:
+      PAYMENT_STATUS: BANK_APPROVAL_REQUIRED
+      SETTLEMENT_STATUS: BANK_APPROVAL_REQUIRED
+      GL_ENTRY: BANK_APPROVAL_REQUIRED
+      CUSTOMER_LEDGER: BANK_APPROVAL_REQUIRED
+      AVAILABLE_BALANCE: BANK_APPROVAL_REQUIRED
+      NOSTRO: AVAILABLE_CREDENTIAL_MISSING
+      RECONCILIATION: UNKNOWN
+    opsMessaging: UNKNOWN
+    productionReady: false
+  - bank: BOFA
+    displayName: "Bank of America"
+    authenticationMethod: SFTP_KEY
+    credentialReference: "KSSCP_FEED_BOFA_SFTP_*"
+    networkPath: SFTP
+    capabilities:
+      PAYMENT_STATUS: BANK_APPROVAL_REQUIRED
+      SETTLEMENT_STATUS: BANK_APPROVAL_REQUIRED
+      GL_ENTRY: BANK_APPROVAL_REQUIRED
+      CUSTOMER_LEDGER: BANK_APPROVAL_REQUIRED
+      AVAILABLE_BALANCE: BANK_APPROVAL_REQUIRED
+      NOSTRO: AVAILABLE_CREDENTIAL_MISSING
+      RECONCILIATION: UNKNOWN
+    opsMessaging: UNKNOWN
+    productionReady: false
+
+  - bank: SGBD
+    displayName: "Singapore Gulf Bank (Bahrain)"
+    environment: PRODUCTION
+    authenticationMethod: NONE           # no channel binding yet
+    credentialReference: null
+    networkPath: NONE
+    capabilities:
+      STATEMENTS: NOT_SUPPORTED          # no statement feed; wildcard
+      NOSTRO: NOT_SUPPORTED              #   authority entries apply —
+      TRANSACTION_HISTORY: NOT_SUPPORTED #   proof = camt.053/MT940-family
+      PAYMENT_STATUS: NOT_SUPPORTED      #   inward rows correlated by UETR
+      BANK_ACKNOWLEDGEMENT: NOT_SUPPORTED
+      SETTLEMENT_STATUS: NOT_SUPPORTED
+      GL_ENTRY: NOT_SUPPORTED
+      CUSTOMER_LEDGER: NOT_SUPPORTED
+      AVAILABLE_BALANCE: NOT_SUPPORTED
+      HOLDS: UNKNOWN
+      RECONCILIATION: UNKNOWN
+    opsMessaging: UNKNOWN
+    productionReady: false
+    note: >-
+      Onboarded 2026-10-21 for owner-directed USD 10m payout
+      RB-INVESTEC-SGBD-MASCON-USD10000000-001 (UETR
+      480f3760-60a4-4e78-b2f3-66ab732fecc9). No SGB bank agent / edge /
+      statement channel exists — inbound credit evidence for that UETR can
+      only arrive via settlement.inward_confirmations /
+      inward_statement_entries (wildcard authority in
+      bank-evidence-authority.v1.yaml) or SWIFT gpi UETR tracker.
+      Watch registered against the UETR; nothing here asserts live access.
+
+# §7 — evidence readers must never hold payment-initiation permission.
+identitySeparation:
+  paymentExecutionIdentity: separate
+  evidenceReadIdentity: separate
+  rule: "EVIDENCE_READ_IDENTITY carries no payment-initiation scope"
+
+# §14 network requirements are validated, never weakened.
+networkPolicy:
+  prefer: [PRIVATE_ENDPOINT, VPN, SFTP, INTERNET_TLS_1_3]
+  rule: "no bank security boundary is weakened to gain observability"
+
+# §13 credential monitoring — expiry/auth-failure surfaces as KRPT events.
+credentialMonitoring:
+  expiryAlert: KRPT.BEV.CREDENTIAL_EXPIRING
+  authFailureAlert: KRPT.BEV.AUTH_FAILURE

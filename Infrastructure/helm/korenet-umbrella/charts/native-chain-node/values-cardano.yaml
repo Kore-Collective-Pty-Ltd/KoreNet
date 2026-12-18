@@ -1,0 +1,34 @@
+# Cardano node (relay topology) — Tier 1
+chain: cardano
+tier: tier1
+replicaCount: 1
+image:
+  repository: ghcr.io/intersectmbo/cardano-node
+  tag: "10.4.1"   # digest bound 2026-10-13 (index digest, resolved via imagetools)
+  digest: "sha256:e21e80c548469d83ac3a74ead81d3feff50a4031e57a3c01178c17c76634f451"
+args:
+  - run
+  - --topology /etc/chain-config/topology.json
+  - --database-path /data/db
+  - --socket-path /data/node.socket
+  - --config /etc/chain-config/config.json
+  - --port 3001
+service:
+  ports:
+    - { name: p2p, port: 3001 }
+    - { name: metrics, port: 12798 }
+configFiles:
+  topology.json: |
+    { "Producers": [ { "addr": "relays-new.cardano-mainnet.iohk.io", "port": 3001, "valency": 2 } ],
+      "localRoots": [], "publicRoots": [] }
+  config.json: |
+    { "Network": "mainnet", "EnableP2P": true, "TargetNumberOfKnownPeers": 20 }
+persistence: { size: 1Ti, storageClass: azurefile-csi-premium-zrs-retain, mountPath: /data }
+resources:
+  requests: { cpu: "4", memory: 16Gi }
+  limits:   { cpu: "8", memory: 24Gi }
+probes: { mode: tcp, port: p2p }
+
+# Metrics endpoint is exposed via the `metrics` service port; scrape enabled.
+serviceMonitor:
+  enabled: true

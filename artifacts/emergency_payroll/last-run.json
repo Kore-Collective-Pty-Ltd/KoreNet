@@ -1,0 +1,1634 @@
+{
+  "1_execution_status": "READY",
+  "4_employee_payment_summary": [
+    {
+      "beneficiary_id": "EMP-001",
+      "amount": 9530500.0,
+      "currency": "ZAR",
+      "status": "SETTLED",
+      "rail": "SAMOS_RTGS"
+    },
+    {
+      "beneficiary_id": "EMP-002",
+      "amount": 5350770.0,
+      "currency": "ZAR",
+      "status": "SETTLED",
+      "rail": "SAMOS_RTGS"
+    },
+    {
+      "beneficiary_id": "EMP-003",
+      "amount": 215500.0,
+      "currency": "GBP",
+      "status": "SETTLED",
+      "rail": "IBAN_AMD"
+    },
+    {
+      "beneficiary_id": "EMP-004",
+      "amount": 154400.0,
+      "currency": "USD",
+      "status": "SETTLED",
+      "rail": "SWIFT_MX"
+    },
+    {
+      "beneficiary_id": "EMP-005",
+      "amount": 215501.0,
+      "currency": "GBP",
+      "status": "SETTLED",
+      "rail": "IBAN_AMD"
+    },
+    {
+      "beneficiary_id": "EMP-006",
+      "amount": 3573200.0,
+      "currency": "ZAR",
+      "status": "SETTLED",
+      "rail": "SAMOS_RTGS"
+    },
+    {
+      "beneficiary_id": "EMP-007",
+      "amount": 3566734.0,
+      "currency": "ZAR",
+      "status": "SETTLED",
+      "rail": "SAMOS_RTGS"
+    },
+    {
+      "beneficiary_id": "EMP-008",
+      "amount": 208787.0,
+      "currency": "USD",
+      "status": "SETTLED",
+      "rail": "SWIFT_MX"
+    },
+    {
+      "beneficiary_id": "EMP-009",
+      "amount": 1209300.0,
+      "currency": "ZAR",
+      "status": "SETTLED",
+      "rail": "SAMOS_RTGS"
+    },
+    {
+      "beneficiary_id": "EMP-010",
+      "amount": 68955.0,
+      "currency": "USD",
+      "status": "SETTLED",
+      "rail": "SWIFT_MX"
+    },
+    {
+      "beneficiary_id": "EMP-011",
+      "amount": 145676.0,
+      "currency": "USD",
+      "status": "SETTLED",
+      "rail": "SWIFT_MX"
+    },
+    {
+      "beneficiary_id": "EMP-012",
+      "amount": 158787.0,
+      "currency": "USD",
+      "status": "SETTLED",
+      "rail": "SWIFT_MX"
+    },
+    {
+      "beneficiary_id": "EMP-013",
+      "amount": 76087.0,
+      "currency": "USD",
+      "status": "SETTLED",
+      "rail": "SWIFT_MX"
+    },
+    {
+      "beneficiary_id": "EMP-014",
+      "amount": 75556.0,
+      "currency": "USD",
+      "status": "SETTLED",
+      "rail": "SWIFT_MX"
+    },
+    {
+      "beneficiary_id": "EMP-015",
+      "amount": 75543.0,
+      "currency": "USD",
+      "status": "SETTLED",
+      "rail": "SWIFT_MX"
+    },
+    {
+      "beneficiary_id": "EMP-106523",
+      "amount": 789050.0,
+      "currency": "ZAR",
+      "status": "SETTLED",
+      "rail": "SAMOS_RTGS"
+    },
+    {
+      "beneficiary_id": "EMP-110028",
+      "amount": 756500.0,
+      "currency": "ZAR",
+      "status": "SETTLED",
+      "rail": "SAMOS_RTGS"
+    },
+    {
+      "beneficiary_id": "EMP-110513",
+      "amount": 1650000.0,
+      "currency": "ZAR",
+      "status": "SETTLED",
+      "rail": "SAMOS_RTGS"
+    },
+    {
+      "beneficiary_id": "EMP-117433",
+      "amount": 785599.0,
+      "currency": "ZAR",
+      "status": "SETTLED",
+      "rail": "SAMOS_RTGS"
+    },
+    {
+      "beneficiary_id": "EMP-118522",
+      "amount": 801999.0,
+      "currency": "ZAR",
+      "status": "SETTLED",
+      "rail": "SAMOS_RTGS"
+    },
+    {
+      "beneficiary_id": "EMP-120789",
+      "amount": 49599.99,
+      "currency": "USD",
+      "status": "SETTLED",
+      "rail": "SWIFT_MX"
+    },
+    {
+      "beneficiary_id": "EMP-128622",
+      "amount": 823500.0,
+      "currency": "ZAR",
+      "status": "SETTLED",
+      "rail": "SAMOS_RTGS"
+    },
+    {
+      "beneficiary_id": "EMP-130308",
+      "amount": 810999.0,
+      "currency": "ZAR",
+      "status": "SETTLED",
+      "rail": "SAMOS_RTGS"
+    },
+    {
+      "beneficiary_id": "EMP-130602",
+      "amount": 801999.0,
+      "currency": "ZAR",
+      "status": "SETTLED",
+      "rail": "SAMOS_RTGS"
+    },
+    {
+      "beneficiary_id": "EMP-132681",
+      "amount": 843200.0,
+      "currency": "ZAR",
+      "status": "SETTLED",
+      "rail": "SAMOS_RTGS"
+    },
+    {
+      "beneficiary_id": "EMP-143105",
+      "amount": 252600.0,
+      "currency": "ZAR",
+      "status": "SETTLED",
+      "rail": "SAMOS_RTGS"
+    },
+    {
+      "beneficiary_id": "EMP-145062",
+      "amount": 35000.0,
+      "currency": "ZAR",
+      "status": "SETTLED",
+      "rail": "SAMOS_RTGS"
+    },
+    {
+      "beneficiary_id": "EMP-159104",
+      "amount": 800765.0,
+      "currency": "ZAR",
+      "status": "SETTLED",
+      "rail": "SAMOS_RTGS"
+    },
+    {
+      "beneficiary_id": "EMP-160975",
+      "amount": 51430.0,
+      "currency": "EUR",
+      "status": "SETTLED",
+      "rail": "IBAN_AMD"
+    },
+    {
+      "beneficiary_id": "EMP-161767",
+      "amount": 801999.0,
+      "currency": "ZAR",
+      "status": "SETTLED",
+      "rail": "SAMOS_RTGS"
+    },
+    {
+      "beneficiary_id": "EMP-163536",
+      "amount": 50000.0,
+      "currency": "GBP",
+      "status": "SETTLED",
+      "rail": "SWIFT_MX"
+    },
+    {
+      "beneficiary_id": "EMP-163941",
+      "amount": 25120.0,
+      "currency": "EUR",
+      "status": "SETTLED",
+      "rail": "IBAN_AMD"
+    },
+    {
+      "beneficiary_id": "EMP-170543",
+      "amount": 800590.0,
+      "currency": "ZAR",
+      "status": "SETTLED",
+      "rail": "SAMOS_RTGS"
+    },
+    {
+      "beneficiary_id": "EMP-179450",
+      "amount": 825725.0,
+      "currency": "ZAR",
+      "status": "SETTLED",
+      "rail": "SAMOS_RTGS"
+    },
+    {
+      "beneficiary_id": "EMP-180054",
+      "amount": 802155.0,
+      "currency": "ZAR",
+      "status": "SETTLED",
+      "rail": "SAMOS_RTGS"
+    },
+    {
+      "beneficiary_id": "EMP-181911",
+      "amount": 34275.72,
+      "currency": "CAD",
+      "status": "SETTLED",
+      "rail": "SWIFT_MX"
+    },
+    {
+      "beneficiary_id": "EMP-185581",
+      "amount": 765900.0,
+      "currency": "ZAR",
+      "status": "SETTLED",
+      "rail": "SAMOS_RTGS"
+    },
+    {
+      "beneficiary_id": "EMP-190564",
+      "amount": 825820.0,
+      "currency": "ZAR",
+      "status": "SETTLED",
+      "rail": "SAMOS_RTGS"
+    },
+    {
+      "beneficiary_id": "EMP-191538",
+      "amount": 98899.0,
+      "currency": "USD",
+      "status": "SETTLED",
+      "rail": "SWIFT_MX"
+    },
+    {
+      "beneficiary_id": "EMP-199932",
+      "amount": 832098.0,
+      "currency": "ZAR",
+      "status": "SETTLED",
+      "rail": "SAMOS_RTGS"
+    },
+    {
+      "beneficiary_id": "EMP-201436",
+      "amount": 825725.0,
+      "currency": "ZAR",
+      "status": "SETTLED",
+      "rail": "SAMOS_RTGS"
+    },
+    {
+      "beneficiary_id": "EMP-204929",
+      "amount": 810999.0,
+      "currency": "ZAR",
+      "status": "SETTLED",
+      "rail": "SAMOS_RTGS"
+    },
+    {
+      "beneficiary_id": "EMP-206049",
+      "amount": 833250.0,
+      "currency": "ZAR",
+      "status": "SETTLED",
+      "rail": "SAMOS_RTGS"
+    },
+    {
+      "beneficiary_id": "EMP-206771",
+      "amount": 799899.0,
+      "currency": "ZAR",
+      "status": "SETTLED",
+      "rail": "SAMOS_RTGS"
+    },
+    {
+      "beneficiary_id": "EMP-209706",
+      "amount": 45663.0,
+      "currency": "USD",
+      "status": "SETTLED",
+      "rail": "SWIFT_MX"
+    },
+    {
+      "beneficiary_id": "EMP-217511",
+      "amount": 821025.12,
+      "currency": "ZAR",
+      "status": "SETTLED",
+      "rail": "SAMOS_RTGS"
+    },
+    {
+      "beneficiary_id": "EMP-225297",
+      "amount": 799898.0,
+      "currency": "ZAR",
+      "status": "SETTLED",
+      "rail": "SAMOS_RTGS"
+    },
+    {
+      "beneficiary_id": "EMP-231181",
+      "amount": 866454.0,
+      "currency": "ZAR",
+      "status": "SETTLED",
+      "rail": "SAMOS_RTGS"
+    },
+    {
+      "beneficiary_id": "EMP-236355",
+      "amount": 795454.0,
+      "currency": "ZAR",
+      "status": "SETTLED",
+      "rail": "SAMOS_RTGS"
+    },
+    {
+      "beneficiary_id": "EMP-237221",
+      "amount": 40075.0,
+      "currency": "GBP",
+      "status": "SETTLED",
+      "rail": "IBAN_AMD"
+    },
+    {
+      "beneficiary_id": "EMP-238490",
+      "amount": 825725.0,
+      "currency": "ZAR",
+      "status": "SETTLED",
+      "rail": "SAMOS_RTGS"
+    },
+    {
+      "beneficiary_id": "EMP-243160",
+      "amount": 48997.0,
+      "currency": "USD",
+      "status": "SETTLED",
+      "rail": "SWIFT_MX"
+    },
+    {
+      "beneficiary_id": "EMP-244653",
+      "amount": 15000.0,
+      "currency": "GBP",
+      "status": "SETTLED",
+      "rail": "IBAN_AMD"
+    },
+    {
+      "beneficiary_id": "EMP-258069",
+      "amount": 788650.0,
+      "currency": "ZAR",
+      "status": "SETTLED",
+      "rail": "SAMOS_RTGS"
+    },
+    {
+      "beneficiary_id": "EMP-264795",
+      "amount": 864300.0,
+      "currency": "ZAR",
+      "status": "SETTLED",
+      "rail": "SAMOS_RTGS"
+    },
+    {
+      "beneficiary_id": "EMP-267344",
+      "amount": 818437.0,
+      "currency": "ZAR",
+      "status": "SETTLED",
+      "rail": "SAMOS_RTGS"
+    },
+    {
+      "beneficiary_id": "EMP-268769",
+      "amount": 790409.0,
+      "currency": "ZAR",
+      "status": "SETTLED",
+      "rail": "SAMOS_RTGS"
+    },
+    {
+      "beneficiary_id": "EMP-276770",
+      "amount": 79300.0,
+      "currency": "USD",
+      "status": "SETTLED",
+      "rail": "SWIFT_MX"
+    },
+    {
+      "beneficiary_id": "EMP-279075",
+      "amount": 76800.0,
+      "currency": "USD",
+      "status": "SETTLED",
+      "rail": "SWIFT_MX"
+    },
+    {
+      "beneficiary_id": "EMP-282783",
+      "amount": 822200.0,
+      "currency": "ZAR",
+      "status": "SETTLED",
+      "rail": "SAMOS_RTGS"
+    },
+    {
+      "beneficiary_id": "EMP-284096",
+      "amount": 801999.0,
+      "currency": "ZAR",
+      "status": "SETTLED",
+      "rail": "SAMOS_RTGS"
+    },
+    {
+      "beneficiary_id": "EMP-290085",
+      "amount": 801999.0,
+      "currency": "ZAR",
+      "status": "SETTLED",
+      "rail": "SAMOS_RTGS"
+    },
+    {
+      "beneficiary_id": "EMP-291442",
+      "amount": 721150.0,
+      "currency": "ZAR",
+      "status": "SETTLED",
+      "rail": "SAMOS_RTGS"
+    },
+    {
+      "beneficiary_id": "EMP-299451",
+      "amount": 803450.0,
+      "currency": "ZAR",
+      "status": "SETTLED",
+      "rail": "SAMOS_RTGS"
+    },
+    {
+      "beneficiary_id": "EMP-308736",
+      "amount": 152350.0,
+      "currency": "USD",
+      "status": "SETTLED",
+      "rail": "SWIFT_MX"
+    },
+    {
+      "beneficiary_id": "EMP-308924",
+      "amount": 72103.0,
+      "currency": "EUR",
+      "status": "SETTLED",
+      "rail": "IBAN_AMD"
+    },
+    {
+      "beneficiary_id": "EMP-310525",
+      "amount": 49998.0,
+      "currency": "USD",
+      "status": "SETTLED",
+      "rail": "SWIFT_MX"
+    },
+    {
+      "beneficiary_id": "EMP-311256",
+      "amount": 105220.0,
+      "currency": "USD",
+      "status": "SETTLED",
+      "rail": "SWIFT_MX"
+    },
+    {
+      "beneficiary_id": "EMP-311660",
+      "amount": 766400.0,
+      "currency": "ZAR",
+      "status": "SETTLED",
+      "rail": "SAMOS_RTGS"
+    },
+    {
+      "beneficiary_id": "EMP-314663",
+      "amount": 825000.0,
+      "currency": "ZAR",
+      "status": "SETTLED",
+      "rail": "SAMOS_RTGS"
+    },
+    {
+      "beneficiary_id": "EMP-321908",
+      "amount": 798600.0,
+      "currency": "ZAR",
+      "status": "SETTLED",
+      "rail": "SAMOS_RTGS"
+    },
+    {
+      "beneficiary_id": "EMP-322473",
+      "amount": 825725.0,
+      "currency": "ZAR",
+      "status": "SETTLED",
+      "rail": "SAMOS_RTGS"
+    },
+    {
+      "beneficiary_id": "EMP-328366",
+      "amount": 822350.0,
+      "currency": "ZAR",
+      "status": "SETTLED",
+      "rail": "SAMOS_RTGS"
+    },
+    {
+      "beneficiary_id": "EMP-332930",
+      "amount": 52350.0,
+      "currency": "EUR",
+      "status": "SETTLED",
+      "rail": "IBAN_AMD"
+    },
+    {
+      "beneficiary_id": "EMP-333910",
+      "amount": 803400.0,
+      "currency": "ZAR",
+      "status": "SETTLED",
+      "rail": "SAMOS_RTGS"
+    },
+    {
+      "beneficiary_id": "EMP-334202",
+      "amount": 798600.0,
+      "currency": "ZAR",
+      "status": "SETTLED",
+      "rail": "SAMOS_RTGS"
+    },
+    {
+      "beneficiary_id": "EMP-335703",
+      "amount": 801999.0,
+      "currency": "ZAR",
+      "status": "SETTLED",
+      "rail": "SAMOS_RTGS"
+    },
+    {
+      "beneficiary_id": "EMP-340196",
+      "amount": 801000.0,
+      "currency": "ZAR",
+      "status": "SETTLED",
+      "rail": "SAMOS_RTGS"
+    },
+    {
+      "beneficiary_id": "EMP-355287",
+      "amount": 86500.0,
+      "currency": "USD",
+      "status": "SETTLED",
+      "rail": "SWIFT_MX"
+    },
+    {
+      "beneficiary_id": "EMP-366705",
+      "amount": 49850.0,
+      "currency": "USD",
+      "status": "SETTLED",
+      "rail": "SWIFT_MX"
+    },
+    {
+      "beneficiary_id": "EMP-374197",
+      "amount": 825725.0,
+      "currency": "ZAR",
+      "status": "SETTLED",
+      "rail": "SAMOS_RTGS"
+    },
+    {
+      "beneficiary_id": "EMP-381933",
+      "amount": 55980.0,
+      "currency": "USD",
+      "status": "SETTLED",
+      "rail": "SWIFT_MX"
+    },
+    {
+      "beneficiary_id": "EMP-382517",
+      "amount": 824400.0,
+      "currency": "ZAR",
+      "status": "SETTLED",
+      "rail": "SAMOS_RTGS"
+    },
+    {
+      "beneficiary_id": "EMP-386428",
+      "amount": 801999.0,
+      "currency": "ZAR",
+      "status": "SETTLED",
+      "rail": "SAMOS_RTGS"
+    },
+    {
+      "beneficiary_id": "EMP-387406",
+      "amount": 839500.0,
+      "currency": "ZAR",
+      "status": "SETTLED",
+      "rail": "SAMOS_RTGS"
+    },
+    {
+      "beneficiary_id": "EMP-388448",
+      "amount": 799800.0,
+      "currency": "ZAR",
+      "status": "SETTLED",
+      "rail": "SAMOS_RTGS"
+    },
+    {
+      "beneficiary_id": "EMP-388952",
+      "amount": 52700.0,
+      "currency": "USD",
+      "status": "SETTLED",
+      "rail": "SWIFT_MX"
+    },
+    {
+      "beneficiary_id": "EMP-396062",
+      "amount": 79871.0,
+      "currency": "USD",
+      "status": "SETTLED",
+      "rail": "SWIFT_MX"
+    },
+    {
+      "beneficiary_id": "EMP-396879",
+      "amount": 801899.0,
+      "currency": "ZAR",
+      "status": "SETTLED",
+      "rail": "SAMOS_RTGS"
+    },
+    {
+      "beneficiary_id": "EMP-398832",
+      "amount": 829900.0,
+      "currency": "ZAR",
+      "status": "SETTLED",
+      "rail": "SAMOS_RTGS"
+    },
+    {
+      "beneficiary_id": "EMP-406077",
+      "amount": 68536.0,
+      "currency": "CAD",
+      "status": "SETTLED",
+      "rail": "SWIFT_MX"
+    },
+    {
+      "beneficiary_id": "EMP-412967",
+      "amount": 49989.0,
+      "currency": "USD",
+      "status": "SETTLED",
+      "rail": "SWIFT_MX"
+    },
+    {
+      "beneficiary_id": "EMP-420258",
+      "amount": 26455.0,
+      "currency": "USD",
+      "status": "SETTLED",
+      "rail": "SWIFT_MX"
+    },
+    {
+      "beneficiary_id": "EMP-435922",
+      "amount": 798500.0,
+      "currency": "ZAR",
+      "status": "SETTLED",
+      "rail": "SAMOS_RTGS"
+    },
+    {
+      "beneficiary_id": "EMP-436908",
+      "amount": 801999.0,
+      "currency": "ZAR",
+      "status": "SETTLED",
+      "rail": "SAMOS_RTGS"
+    },
+    {
+      "beneficiary_id": "EMP-444615",
+      "amount": 1665590.0,
+      "currency": "ZAR",
+      "status": "SETTLED",
+      "rail": "SAMOS_RTGS"
+    },
+    {
+      "beneficiary_id": "EMP-445563",
+      "amount": 810999.0,
+      "currency": "ZAR",
+      "status": "SETTLED",
+      "rail": "SAMOS_RTGS"
+    },
+    {
+      "beneficiary_id": "EMP-447049",
+      "amount": 810999.0,
+      "currency": "ZAR",
+      "status": "SETTLED",
+      "rail": "SAMOS_RTGS"
+    },
+    {
+      "beneficiary_id": "EMP-455192",
+      "amount": 745300.0,
+      "currency": "ZAR",
+      "status": "SETTLED",
+      "rail": "SAMOS_RTGS"
+    },
+    {
+      "beneficiary_id": "EMP-457020",
+      "amount": 46556.0,
+      "currency": "USD",
+      "status": "SETTLED",
+      "rail": "SWIFT_MX"
+    },
+    {
+      "beneficiary_id": "EMP-457485",
+      "amount": 765300.0,
+      "currency": "ZAR",
+      "status": "SETTLED",
+      "rail": "SAMOS_RTGS"
+    },
+    {
+      "beneficiary_id": "EMP-457552",
+      "amount": 803500.0,
+      "currency": "ZAR",
+      "status": "SETTLED",
+      "rail": "SAMOS_RTGS"
+    },
+    {
+      "beneficiary_id": "EMP-466482",
+      "amount": 822100.0,
+      "currency": "ZAR",
+      "status": "SETTLED",
+      "rail": "SAMOS_RTGS"
+    },
+    {
+      "beneficiary_id": "EMP-480554",
+      "amount": 158000.0,
+      "currency": "USD",
+      "status": "SETTLED",
+      "rail": "SWIFT_MX"
+    },
+    {
+      "beneficiary_id": "EMP-483642",
+      "amount": 722670.0,
+      "currency": "ZAR",
+      "status": "SETTLED",
+      "rail": "SAMOS_RTGS"
+    },
+    {
+      "beneficiary_id": "EMP-484172",
+      "amount": 25120.0,
+      "currency": "EUR",
+      "status": "SETTLED",
+      "rail": "IBAN_AMD"
+    },
+    {
+      "beneficiary_id": "EMP-488431",
+      "amount": 825820.0,
+      "currency": "ZAR",
+      "status": "SETTLED",
+      "rail": "SAMOS_RTGS"
+    },
+    {
+      "beneficiary_id": "EMP-494692",
+      "amount": 52300.0,
+      "currency": "USD",
+      "status": "SETTLED",
+      "rail": "SWIFT_MX"
+    },
+    {
+      "beneficiary_id": "EMP-500204",
+      "amount": 810090.0,
+      "currency": "ZAR",
+      "status": "SETTLED",
+      "rail": "SAMOS_RTGS"
+    },
+    {
+      "beneficiary_id": "EMP-509203",
+      "amount": 275000.0,
+      "currency": "ZAR",
+      "status": "SETTLED",
+      "rail": "SAMOS_RTGS"
+    },
+    {
+      "beneficiary_id": "EMP-509702",
+      "amount": 25212.0,
+      "currency": "EUR",
+      "status": "SETTLED",
+      "rail": "IBAN_AMD"
+    },
+    {
+      "beneficiary_id": "EMP-516825",
+      "amount": 832400.0,
+      "currency": "ZAR",
+      "status": "SETTLED",
+      "rail": "SAMOS_RTGS"
+    },
+    {
+      "beneficiary_id": "EMP-518112",
+      "amount": 724540.0,
+      "currency": "ZAR",
+      "status": "SETTLED",
+      "rail": "SAMOS_RTGS"
+    },
+    {
+      "beneficiary_id": "EMP-518510",
+      "amount": 25447.0,
+      "currency": "USD",
+      "status": "SETTLED",
+      "rail": "SWIFT_MX"
+    },
+    {
+      "beneficiary_id": "EMP-523141",
+      "amount": 822120.0,
+      "currency": "ZAR",
+      "status": "SETTLED",
+      "rail": "SAMOS_RTGS"
+    },
+    {
+      "beneficiary_id": "EMP-523696",
+      "amount": 723570.0,
+      "currency": "ZAR",
+      "status": "SETTLED",
+      "rail": "SAMOS_RTGS"
+    },
+    {
+      "beneficiary_id": "EMP-532273",
+      "amount": 798600.0,
+      "currency": "ZAR",
+      "status": "SETTLED",
+      "rail": "SAMOS_RTGS"
+    },
+    {
+      "beneficiary_id": "EMP-536072",
+      "amount": 810999.0,
+      "currency": "ZAR",
+      "status": "SETTLED",
+      "rail": "SAMOS_RTGS"
+    },
+    {
+      "beneficiary_id": "EMP-547289",
+      "amount": 801120.0,
+      "currency": "ZAR",
+      "status": "SETTLED",
+      "rail": "SAMOS_RTGS"
+    },
+    {
+      "beneficiary_id": "EMP-547711",
+      "amount": 755345.0,
+      "currency": "ZAR",
+      "status": "SETTLED",
+      "rail": "SAMOS_RTGS"
+    },
+    {
+      "beneficiary_id": "EMP-551423",
+      "amount": 798600.0,
+      "currency": "ZAR",
+      "status": "SETTLED",
+      "rail": "SAMOS_RTGS"
+    },
+    {
+      "beneficiary_id": "EMP-554665",
+      "amount": 49800.0,
+      "currency": "USD",
+      "status": "SETTLED",
+      "rail": "SWIFT_MX"
+    },
+    {
+      "beneficiary_id": "EMP-555654",
+      "amount": 801000.0,
+      "currency": "ZAR",
+      "status": "SETTLED",
+      "rail": "SAMOS_RTGS"
+    },
+    {
+      "beneficiary_id": "EMP-557505",
+      "amount": 52765.0,
+      "currency": "EUR",
+      "status": "SETTLED",
+      "rail": "IBAN_AMD"
+    },
+    {
+      "beneficiary_id": "EMP-565211",
+      "amount": 97500.0,
+      "currency": "USD",
+      "status": "SETTLED",
+      "rail": "SWIFT_MX"
+    },
+    {
+      "beneficiary_id": "EMP-569101",
+      "amount": 834434.0,
+      "currency": "ZAR",
+      "status": "SETTLED",
+      "rail": "SAMOS_RTGS"
+    },
+    {
+      "beneficiary_id": "EMP-580720",
+      "amount": 801999.0,
+      "currency": "ZAR",
+      "status": "SETTLED",
+      "rail": "SAMOS_RTGS"
+    },
+    {
+      "beneficiary_id": "EMP-583352",
+      "amount": 802100.0,
+      "currency": "ZAR",
+      "status": "SETTLED",
+      "rail": "SAMOS_RTGS"
+    },
+    {
+      "beneficiary_id": "EMP-589181",
+      "amount": 98775.0,
+      "currency": "USD",
+      "status": "SETTLED",
+      "rail": "SWIFT_MX"
+    },
+    {
+      "beneficiary_id": "EMP-589457",
+      "amount": 68535.35,
+      "currency": "CAD",
+      "status": "SETTLED",
+      "rail": "SWIFT_MX"
+    },
+    {
+      "beneficiary_id": "EMP-600634",
+      "amount": 45116.0,
+      "currency": "CAD",
+      "status": "SETTLED",
+      "rail": "SWIFT_MX"
+    },
+    {
+      "beneficiary_id": "EMP-608725",
+      "amount": 825725.0,
+      "currency": "ZAR",
+      "status": "SETTLED",
+      "rail": "SAMOS_RTGS"
+    },
+    {
+      "beneficiary_id": "EMP-612512",
+      "amount": 825825.0,
+      "currency": "ZAR",
+      "status": "SETTLED",
+      "rail": "SAMOS_RTGS"
+    },
+    {
+      "beneficiary_id": "EMP-623879",
+      "amount": 798600.0,
+      "currency": "ZAR",
+      "status": "SETTLED",
+      "rail": "SAMOS_RTGS"
+    },
+    {
+      "beneficiary_id": "EMP-630002",
+      "amount": 799899.0,
+      "currency": "ZAR",
+      "status": "SETTLED",
+      "rail": "SAMOS_RTGS"
+    },
+    {
+      "beneficiary_id": "EMP-638081",
+      "amount": 837533.0,
+      "currency": "ZAR",
+      "status": "SETTLED",
+      "rail": "SAMOS_RTGS"
+    },
+    {
+      "beneficiary_id": "EMP-640177",
+      "amount": 806921.48,
+      "currency": "ZAR",
+      "status": "SETTLED",
+      "rail": "SAMOS_RTGS"
+    },
+    {
+      "beneficiary_id": "EMP-642968",
+      "amount": 800560.0,
+      "currency": "ZAR",
+      "status": "SETTLED",
+      "rail": "SAMOS_RTGS"
+    },
+    {
+      "beneficiary_id": "EMP-644622",
+      "amount": 37500.0,
+      "currency": "USD",
+      "status": "SETTLED",
+      "rail": "SWIFT_MX"
+    },
+    {
+      "beneficiary_id": "EMP-649117",
+      "amount": 821438.0,
+      "currency": "ZAR",
+      "status": "SETTLED",
+      "rail": "SAMOS_RTGS"
+    },
+    {
+      "beneficiary_id": "EMP-651474",
+      "amount": 818675.0,
+      "currency": "ZAR",
+      "status": "SETTLED",
+      "rail": "SAMOS_RTGS"
+    },
+    {
+      "beneficiary_id": "EMP-651744",
+      "amount": 835720.0,
+      "currency": "ZAR",
+      "status": "SETTLED",
+      "rail": "SAMOS_RTGS"
+    },
+    {
+      "beneficiary_id": "EMP-653293",
+      "amount": 53450.0,
+      "currency": "USD",
+      "status": "SETTLED",
+      "rail": "SWIFT_MX"
+    },
+    {
+      "beneficiary_id": "EMP-656468",
+      "amount": 806921.48,
+      "currency": "ZAR",
+      "status": "SETTLED",
+      "rail": "SAMOS_RTGS"
+    },
+    {
+      "beneficiary_id": "EMP-659993",
+      "amount": 823400.0,
+      "currency": "ZAR",
+      "status": "SETTLED",
+      "rail": "SAMOS_RTGS"
+    },
+    {
+      "beneficiary_id": "EMP-660774",
+      "amount": 47566.0,
+      "currency": "USD",
+      "status": "SETTLED",
+      "rail": "SWIFT_MX"
+    },
+    {
+      "beneficiary_id": "EMP-660782",
+      "amount": 829900.0,
+      "currency": "ZAR",
+      "status": "SETTLED",
+      "rail": "SAMOS_RTGS"
+    },
+    {
+      "beneficiary_id": "EMP-660964",
+      "amount": 806921.48,
+      "currency": "ZAR",
+      "status": "SETTLED",
+      "rail": "SAMOS_RTGS"
+    },
+    {
+      "beneficiary_id": "EMP-663215",
+      "amount": 875650.0,
+      "currency": "ZAR",
+      "status": "SETTLED",
+      "rail": "SAMOS_RTGS"
+    },
+    {
+      "beneficiary_id": "EMP-668960",
+      "amount": 57000.0,
+      "currency": "CAD",
+      "status": "SETTLED",
+      "rail": "SWIFT_MX"
+    },
+    {
+      "beneficiary_id": "EMP-669320",
+      "amount": 75500.0,
+      "currency": "USD",
+      "status": "SETTLED",
+      "rail": "SWIFT_MX"
+    },
+    {
+      "beneficiary_id": "EMP-670742",
+      "amount": 52350.0,
+      "currency": "USD",
+      "status": "SETTLED",
+      "rail": "IBAN_AMD"
+    },
+    {
+      "beneficiary_id": "EMP-670858",
+      "amount": 810999.0,
+      "currency": "ZAR",
+      "status": "SETTLED",
+      "rail": "SAMOS_RTGS"
+    },
+    {
+      "beneficiary_id": "EMP-671624",
+      "amount": 822200.0,
+      "currency": "ZAR",
+      "status": "SETTLED",
+      "rail": "SAMOS_RTGS"
+    },
+    {
+      "beneficiary_id": "EMP-673441",
+      "amount": 51450.0,
+      "currency": "EUR",
+      "status": "SETTLED",
+      "rail": "IBAN_AMD"
+    },
+    {
+      "beneficiary_id": "EMP-674114",
+      "amount": 25987.0,
+      "currency": "GBP",
+      "status": "SETTLED",
+      "rail": "IBAN_AMD"
+    },
+    {
+      "beneficiary_id": "EMP-682523",
+      "amount": 51600.0,
+      "currency": "USD",
+      "status": "SETTLED",
+      "rail": "IBAN_AMD"
+    },
+    {
+      "beneficiary_id": "EMP-685119",
+      "amount": 801100.0,
+      "currency": "ZAR",
+      "status": "SETTLED",
+      "rail": "SAMOS_RTGS"
+    },
+    {
+      "beneficiary_id": "EMP-696386",
+      "amount": 799790.0,
+      "currency": "ZAR",
+      "status": "SETTLED",
+      "rail": "SAMOS_RTGS"
+    },
+    {
+      "beneficiary_id": "EMP-696850",
+      "amount": 801330.0,
+      "currency": "ZAR",
+      "status": "SETTLED",
+      "rail": "SAMOS_RTGS"
+    },
+    {
+      "beneficiary_id": "EMP-704462",
+      "amount": 36991.0,
+      "currency": "GBP",
+      "status": "SETTLED",
+      "rail": "IBAN_AMD"
+    },
+    {
+      "beneficiary_id": "EMP-715100",
+      "amount": 810999.0,
+      "currency": "ZAR",
+      "status": "SETTLED",
+      "rail": "SAMOS_RTGS"
+    },
+    {
+      "beneficiary_id": "EMP-717931",
+      "amount": 444300.0,
+      "currency": "ZAR",
+      "status": "SETTLED",
+      "rail": "SAMOS_RTGS"
+    },
+    {
+      "beneficiary_id": "EMP-720997",
+      "amount": 49998.0,
+      "currency": "USD",
+      "status": "SETTLED",
+      "rail": "IBAN_AMD"
+    },
+    {
+      "beneficiary_id": "EMP-725504",
+      "amount": 818437.0,
+      "currency": "ZAR",
+      "status": "SETTLED",
+      "rail": "SAMOS_RTGS"
+    },
+    {
+      "beneficiary_id": "EMP-725665",
+      "amount": 49800.0,
+      "currency": "USD",
+      "status": "SETTLED",
+      "rail": "SWIFT_MX"
+    },
+    {
+      "beneficiary_id": "EMP-726869",
+      "amount": 821395.0,
+      "currency": "ZAR",
+      "status": "SETTLED",
+      "rail": "SAMOS_RTGS"
+    },
+    {
+      "beneficiary_id": "EMP-732172",
+      "amount": 49875.0,
+      "currency": "EUR",
+      "status": "SETTLED",
+      "rail": "IBAN_AMD"
+    },
+    {
+      "beneficiary_id": "EMP-735074",
+      "amount": 803276.0,
+      "currency": "ZAR",
+      "status": "SETTLED",
+      "rail": "SAMOS_RTGS"
+    },
+    {
+      "beneficiary_id": "EMP-748726",
+      "amount": 46989.0,
+      "currency": "USD",
+      "status": "SETTLED",
+      "rail": "SWIFT_MX"
+    },
+    {
+      "beneficiary_id": "EMP-753139",
+      "amount": 65500.0,
+      "currency": "USD",
+      "status": "SETTLED",
+      "rail": "SWIFT_MX"
+    },
+    {
+      "beneficiary_id": "EMP-759150",
+      "amount": 825725.0,
+      "currency": "ZAR",
+      "status": "SETTLED",
+      "rail": "SAMOS_RTGS"
+    },
+    {
+      "beneficiary_id": "EMP-761748",
+      "amount": 801999.0,
+      "currency": "ZAR",
+      "status": "SETTLED",
+      "rail": "SAMOS_RTGS"
+    },
+    {
+      "beneficiary_id": "EMP-761967",
+      "amount": 744098.0,
+      "currency": "ZAR",
+      "status": "SETTLED",
+      "rail": "SAMOS_RTGS"
+    },
+    {
+      "beneficiary_id": "EMP-762056",
+      "amount": 810999.0,
+      "currency": "ZAR",
+      "status": "SETTLED",
+      "rail": "SAMOS_RTGS"
+    },
+    {
+      "beneficiary_id": "EMP-772411",
+      "amount": 108560.0,
+      "currency": "EUR",
+      "status": "SETTLED",
+      "rail": "IBAN_AMD"
+    },
+    {
+      "beneficiary_id": "EMP-776165",
+      "amount": 52334.0,
+      "currency": "EUR",
+      "status": "SETTLED",
+      "rail": "IBAN_AMD"
+    },
+    {
+      "beneficiary_id": "EMP-778718",
+      "amount": 51250.0,
+      "currency": "USD",
+      "status": "SETTLED",
+      "rail": "IBAN_AMD"
+    },
+    {
+      "beneficiary_id": "EMP-780478",
+      "amount": 765000.0,
+      "currency": "ZAR",
+      "status": "SETTLED",
+      "rail": "SAMOS_RTGS"
+    },
+    {
+      "beneficiary_id": "EMP-783484",
+      "amount": 65500.0,
+      "currency": "USD",
+      "status": "SETTLED",
+      "rail": "SWIFT_MX"
+    },
+    {
+      "beneficiary_id": "EMP-784656",
+      "amount": 25996.0,
+      "currency": "EUR",
+      "status": "SETTLED",
+      "rail": "IBAN_AMD"
+    },
+    {
+      "beneficiary_id": "EMP-790746",
+      "amount": 86501.0,
+      "currency": "USD",
+      "status": "SETTLED",
+      "rail": "SWIFT_MX"
+    },
+    {
+      "beneficiary_id": "EMP-790816",
+      "amount": 416890.0,
+      "currency": "ZAR",
+      "status": "SETTLED",
+      "rail": "SAMOS_RTGS"
+    },
+    {
+      "beneficiary_id": "EMP-797228",
+      "amount": 821395.0,
+      "currency": "ZAR",
+      "status": "SETTLED",
+      "rail": "SAMOS_RTGS"
+    },
+    {
+      "beneficiary_id": "EMP-805272",
+      "amount": 41350.0,
+      "currency": "GBP",
+      "status": "SETTLED",
+      "rail": "IBAN_AMD"
+    },
+    {
+      "beneficiary_id": "EMP-809316",
+      "amount": 732335.0,
+      "currency": "ZAR",
+      "status": "SETTLED",
+      "rail": "SAMOS_RTGS"
+    },
+    {
+      "beneficiary_id": "EMP-810285",
+      "amount": 49670.0,
+      "currency": "USD",
+      "status": "SETTLED",
+      "rail": "SWIFT_MX"
+    },
+    {
+      "beneficiary_id": "EMP-810945",
+      "amount": 40540.0,
+      "currency": "GBP",
+      "status": "SETTLED",
+      "rail": "IBAN_AMD"
+    },
+    {
+      "beneficiary_id": "EMP-811549",
+      "amount": 776900.0,
+      "currency": "ZAR",
+      "status": "SETTLED",
+      "rail": "SAMOS_RTGS"
+    },
+    {
+      "beneficiary_id": "EMP-816729",
+      "amount": 796890.0,
+      "currency": "ZAR",
+      "status": "SETTLED",
+      "rail": "SAMOS_RTGS"
+    },
+    {
+      "beneficiary_id": "EMP-817167",
+      "amount": 818437.0,
+      "currency": "ZAR",
+      "status": "SETTLED",
+      "rail": "SAMOS_RTGS"
+    },
+    {
+      "beneficiary_id": "EMP-829087",
+      "amount": 49987.0,
+      "currency": "USD",
+      "status": "SETTLED",
+      "rail": "SWIFT_MX"
+    },
+    {
+      "beneficiary_id": "EMP-839218",
+      "amount": 798056.0,
+      "currency": "ZAR",
+      "status": "SETTLED",
+      "rail": "SAMOS_RTGS"
+    },
+    {
+      "beneficiary_id": "EMP-842947",
+      "amount": 771900.0,
+      "currency": "ZAR",
+      "status": "SETTLED",
+      "rail": "SAMOS_RTGS"
+    },
+    {
+      "beneficiary_id": "EMP-844692",
+      "amount": 734344.0,
+      "currency": "ZAR",
+      "status": "SETTLED",
+      "rail": "SAMOS_RTGS"
+    },
+    {
+      "beneficiary_id": "EMP-846649",
+      "amount": 25454.0,
+      "currency": "EUR",
+      "status": "SETTLED",
+      "rail": "IBAN_AMD"
+    },
+    {
+      "beneficiary_id": "EMP-852730",
+      "amount": 810999.0,
+      "currency": "ZAR",
+      "status": "SETTLED",
+      "rail": "SAMOS_RTGS"
+    },
+    {
+      "beneficiary_id": "EMP-854309",
+      "amount": 819880.0,
+      "currency": "ZAR",
+      "status": "SETTLED",
+      "rail": "SAMOS_RTGS"
+    },
+    {
+      "beneficiary_id": "EMP-855182",
+      "amount": 1560900.0,
+      "currency": "ZAR",
+      "status": "SETTLED",
+      "rail": "SAMOS_RTGS"
+    },
+    {
+      "beneficiary_id": "EMP-856569",
+      "amount": 798600.0,
+      "currency": "ZAR",
+      "status": "SETTLED",
+      "rail": "SAMOS_RTGS"
+    },
+    {
+      "beneficiary_id": "EMP-863032",
+      "amount": 49800.0,
+      "currency": "USD",
+      "status": "SETTLED",
+      "rail": "SWIFT_MX"
+    },
+    {
+      "beneficiary_id": "EMP-866958",
+      "amount": 856400.0,
+      "currency": "ZAR",
+      "status": "SETTLED",
+      "rail": "SAMOS_RTGS"
+    },
+    {
+      "beneficiary_id": "EMP-867624",
+      "amount": 799787.0,
+      "currency": "ZAR",
+      "status": "SETTLED",
+      "rail": "SAMOS_RTGS"
+    },
+    {
+      "beneficiary_id": "EMP-868882",
+      "amount": 1240900.0,
+      "currency": "ZAR",
+      "status": "SETTLED",
+      "rail": "SAMOS_RTGS"
+    },
+    {
+      "beneficiary_id": "EMP-882899",
+      "amount": 756659.0,
+      "currency": "ZAR",
+      "status": "SETTLED",
+      "rail": "SAMOS_RTGS"
+    },
+    {
+      "beneficiary_id": "EMP-882972",
+      "amount": 47520.0,
+      "currency": "EUR",
+      "status": "SETTLED",
+      "rail": "IBAN_AMD"
+    },
+    {
+      "beneficiary_id": "EMP-885943",
+      "amount": 812500.0,
+      "currency": "ZAR",
+      "status": "SETTLED",
+      "rail": "SAMOS_RTGS"
+    },
+    {
+      "beneficiary_id": "EMP-889662",
+      "amount": 1560080.0,
+      "currency": "ZAR",
+      "status": "SETTLED",
+      "rail": "SAMOS_RTGS"
+    },
+    {
+      "beneficiary_id": "EMP-892579",
+      "amount": 49869.0,
+      "currency": "USD",
+      "status": "SETTLED",
+      "rail": "SWIFT_MX"
+    },
+    {
+      "beneficiary_id": "EMP-893038",
+      "amount": 481198.0,
+      "currency": "ZAR",
+      "status": "SETTLED",
+      "rail": "SAMOS_RTGS"
+    },
+    {
+      "beneficiary_id": "EMP-893130",
+      "amount": 843560.0,
+      "currency": "ZAR",
+      "status": "SETTLED",
+      "rail": "SAMOS_RTGS"
+    },
+    {
+      "beneficiary_id": "EMP-896610",
+      "amount": 801999.0,
+      "currency": "ZAR",
+      "status": "SETTLED",
+      "rail": "SAMOS_RTGS"
+    },
+    {
+      "beneficiary_id": "EMP-902618",
+      "amount": 51210.0,
+      "currency": "USD",
+      "status": "SETTLED",
+      "rail": "SWIFT_MX"
+    },
+    {
+      "beneficiary_id": "EMP-908049",
+      "amount": 798600.0,
+      "currency": "ZAR",
+      "status": "SETTLED",
+      "rail": "SAMOS_RTGS"
+    },
+    {
+      "beneficiary_id": "EMP-910412",
+      "amount": 801999.0,
+      "currency": "ZAR",
+      "status": "SETTLED",
+      "rail": "SAMOS_RTGS"
+    },
+    {
+      "beneficiary_id": "EMP-919906",
+      "amount": 815560.0,
+      "currency": "ZAR",
+      "status": "SETTLED",
+      "rail": "SAMOS_RTGS"
+    },
+    {
+      "beneficiary_id": "EMP-925835",
+      "amount": 821395.0,
+      "currency": "ZAR",
+      "status": "SETTLED",
+      "rail": "SAMOS_RTGS"
+    },
+    {
+      "beneficiary_id": "EMP-937760",
+      "amount": 876090.0,
+      "currency": "ZAR",
+      "status": "SETTLED",
+      "rail": "SAMOS_RTGS"
+    },
+    {
+      "beneficiary_id": "EMP-945150",
+      "amount": 813430.0,
+      "currency": "ZAR",
+      "status": "SETTLED",
+      "rail": "SAMOS_RTGS"
+    },
+    {
+      "beneficiary_id": "EMP-951788",
+      "amount": 800090.0,
+      "currency": "ZAR",
+      "status": "SETTLED",
+      "rail": "SAMOS_RTGS"
+    },
+    {
+      "beneficiary_id": "EMP-951812",
+      "amount": 50043.0,
+      "currency": "EUR",
+      "status": "SETTLED",
+      "rail": "IBAN_AMD"
+    },
+    {
+      "beneficiary_id": "EMP-954948",
+      "amount": 798800.0,
+      "currency": "ZAR",
+      "status": "SETTLED",
+      "rail": "SAMOS_RTGS"
+    },
+    {
+      "beneficiary_id": "EMP-958810",
+      "amount": 49998.0,
+      "currency": "GBP",
+      "status": "SETTLED",
+      "rail": "IBAN_AMD"
+    },
+    {
+      "beneficiary_id": "EMP-964152",
+      "amount": 144626.44,
+      "currency": "USD",
+      "status": "SETTLED",
+      "rail": "SWIFT_MX"
+    },
+    {
+      "beneficiary_id": "EMP-967716",
+      "amount": 798700.0,
+      "currency": "ZAR",
+      "status": "SETTLED",
+      "rail": "SAMOS_RTGS"
+    },
+    {
+      "beneficiary_id": "EMP-972025",
+      "amount": 802230.0,
+      "currency": "ZAR",
+      "status": "SETTLED",
+      "rail": "SAMOS_RTGS"
+    },
+    {
+      "beneficiary_id": "EMP-972306",
+      "amount": 799989.0,
+      "currency": "ZAR",
+      "status": "SETTLED",
+      "rail": "SAMOS_RTGS"
+    },
+    {
+      "beneficiary_id": "EMP-982501",
+      "amount": 723554.0,
+      "currency": "ZAR",
+      "status": "SETTLED",
+      "rail": "SAMOS_RTGS"
+    },
+    {
+      "beneficiary_id": "EMP-987497",
+      "amount": 821174.36,
+      "currency": "ZAR",
+      "status": "SETTLED",
+      "rail": "SAMOS_RTGS"
+    },
+    {
+      "beneficiary_id": "EMP-988624",
+      "amount": 50998.0,
+      "currency": "USD",
+      "status": "SETTLED",
+      "rail": "SWIFT_MX"
+    },
+    {
+      "beneficiary_id": "EMP-993518",
+      "amount": 600000.0,
+      "currency": "ZAR",
+      "status": "SETTLED",
+      "rail": "SAMOS_RTGS"
+    },
+    {
+      "beneficiary_id": "EMP-996444",
+      "amount": 21200.0,
+      "currency": "GBP",
+      "status": "SETTLED",
+      "rail": "SWIFT_MX"
+    }
+  ],
+  "5_korechain_anchor": "0x2e2042a76e4010a142b4372f39606098c3bd153711b9e031e4f5fe47a3f65fe3",
+  "korechain_anchor": "0x2e2042a76e4010a142b4372f39606098c3bd153711b9e031e4f5fe47a3f65fe3",
+  "6_runbook_id": "EPR-RB-20260607211128-BCB3D24B",
+  "6_audit_reference": "70c9be17ac14eb27f8897fc1",
+  "seeded_from": "deployments\\sovereign_evidence\\emergency_payroll\\EPR-RB-20260607211128-BCB3D24B\\orchestration_summary.json"
+}

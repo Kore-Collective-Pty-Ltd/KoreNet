@@ -1,0 +1,200 @@
+{
+  "info": {
+    "name": "KoreNet Open Banking API",
+    "description": "Comprehensive Open Banking API with regional compliance and settlement relay",
+    "version": "2.0.0"
+  },
+  "auth": {
+    "type": "bearer",
+    "bearer": [
+      {
+        "key": "token",
+        "value": "{{jwt_token}}",
+        "type": "string"
+      }
+    ]
+  },
+  "variable": [
+    {
+      "key": "base_url",
+      "value": "https://api.korenet.cloud/api/open-banking"
+    },
+    {
+      "key": "jwt_token",
+      "value": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9..."
+    }
+  ],
+  "item": [
+    {
+      "name": "Regional Compliance",
+      "item": [
+        {
+          "name": "Get UK Compliance Info",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/regions/UK/compliance",
+              "host": ["{{base_url}}"],
+              "path": ["regions", "UK", "compliance"]
+            }
+          }
+        },
+        {
+          "name": "Get EU Compliance Info",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/regions/EU/compliance",
+              "host": ["{{base_url}}"],
+              "path": ["regions", "EU", "compliance"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Account Information",
+      "item": [
+        {
+          "name": "Get Account Information",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"consentId\": \"uk_consent_12345\",\n  \"fromDate\": \"2025-01-01T00:00:00Z\",\n  \"toDate\": \"2025-07-02T23:59:59Z\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/account-information/accounts",
+              "host": ["{{base_url}}"],
+              "path": ["account-information", "accounts"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Payment Initiation",
+      "item": [
+        {
+          "name": "Initiate Payment",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"consentId\": \"uk_payment_consent_67890\",\n  \"debtorAccountId\": \"acc_uk_001\",\n  \"creditorAccountId\": \"acc_uk_002\",\n  \"amount\": 1000.00,\n  \"currency\": \"GBP\",\n  \"reference\": \"Open Banking Test Payment\",\n  \"remittanceInformation\": \"Test payment via Open Banking API\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/payment-initiation/payments",
+              "host": ["{{base_url}}"],
+              "path": ["payment-initiation", "payments"]
+            }
+          }
+        },
+        {
+          "name": "Get Payment Status",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/payment-initiation/payments/{{payment_id}}/status",
+              "host": ["{{base_url}}"],
+              "path": ["payment-initiation", "payments", "{{payment_id}}", "status"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Consent Management",
+      "item": [
+        {
+          "name": "Authorize Consent",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"consentId\": \"uk_consent_auth_12345\",\n  \"userId\": \"test-user-123\",\n  \"authenticationMethod\": \"sca_biometric\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/consent/authorize",
+              "host": ["{{base_url}}"],
+              "path": ["consent", "authorize"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Settlement Webhooks",
+      "item": [
+        {
+          "name": "Settlement Webhook",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"eventType\": \"payment_completed\",\n  \"paymentId\": \"uk_test_payment_123\",\n  \"status\": \"completed\",\n  \"settlementReference\": \"OB_UK_20250702_12345678\",\n  \"timestamp\": \"2025-07-02T03:46:00Z\",\n  \"signature\": \"test_webhook_signature_12345\",\n  \"data\": {\n    \"amount\": 1000.00,\n    \"currency\": \"GBP\",\n    \"completedAt\": \"2025-07-02T03:46:00Z\"\n  }\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/webhooks/settlement",
+              "host": ["{{base_url}}"],
+              "path": ["webhooks", "settlement"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Callable Vault Insurance",
+      "item": [
+        {
+          "name": "Create Callable Vault with Insurance",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"custodianId\": \"barclays-institutional-custody\",\n  \"vaultAmount\": 10000000.00,\n  \"vaultPurpose\": \"sovereign_treasury_operations\",\n  \"additionalRequirements\": {\n    \"insuranceCoverage\": \"comprehensive\",\n    \"suretyBondType\": \"sovereign_grade\",\n    \"notarisationLevel\": \"supreme_court\"\n  }\n}"
+            },
+            "url": {
+              "raw": "https://api.korenet.cloud/api/onboarding/create-callable-vault",
+              "host": ["https://api.korenet.cloud"],
+              "path": ["api", "onboarding", "create-callable-vault"]
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

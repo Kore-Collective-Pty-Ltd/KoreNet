@@ -1,0 +1,12 @@
+{
+  "name": "TokenLaunch.Module",
+  "kind": "module",
+  "registerPath": "TokenLaunch.Module",
+  "manifestPath": "Infrastructure/helm/korenet-umbrella/charts/token-launch",
+  "hasK8s": true,
+  "manifestSha256": "c8e0beed044db75983de138a346b7a7adaa8253211f5a9e5a343e360ab866626",
+  "imageRef": ["korenetsacr.azurecr.io/korenet-api:77.7.7"],
+  "imageDigest": "sha256:fe6c8fa02bcf3c21a73cbfa65fca6c1426273113b4265e26b948b59724b7fe2f",
+  "verdict": "WAVE-READY",
+  "notes": "Umbrella chart token-launch (Deployment+Service+Ingress, host token-launch.korenet.cloud, env TOKEN_LAUNCH_ENABLED) is the authored manifest set; image resolves to shared korenet-api:77.7.7 OCI index digest via az acr manifest list-metadata."
+}

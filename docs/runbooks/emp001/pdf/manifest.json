@@ -1,0 +1,33 @@
+{
+  "status": "DRAFT_UNSIGNED_NON_EXECUTABLE",
+  "generatedFrom": [
+    {
+      "source": "docs/runbooks/emp001/EMP001_OPERATIONS_RUNBOOK.md",
+      "sourceSha256": "b9dbfe719dd0ff43e0058807bc3e6b574262986e61fc4624bba45d9bc9ace46a",
+      "pdf": "docs/runbooks/emp001/pdf/EMP001_OPERATIONS_RUNBOOK.pdf",
+      "pdfSha256": "ce4988173046dcc6ded4bea526efcb59cc247cf037e8b25e0e341f32fe40e5c7",
+      "sizeBytes": 7848
+    },
+    {
+      "source": "docs/runbooks/emp001/EMP001_TECHNICAL_GUIDE.md",
+      "sourceSha256": "82edeb0e1c672ff605a202f828cce25850ec77199cf62a5754558c556bf4611d",
+      "pdf": "docs/runbooks/emp001/pdf/EMP001_TECHNICAL_GUIDE.pdf",
+      "pdfSha256": "72921d5721a4927a55b8c1d77d0167c852c49cfe3f61a14379e1696f9ade7f8e",
+      "sizeBytes": 7545
+    },
+    {
+      "source": "docs/runbooks/emp001/EMP001_EXECUTIVE_OVERVIEW.md",
+      "sourceSha256": "54dddbf7f99caa404df14a3348a50ab00370b36d7ab3a834696c83e192a1d549",
+      "pdf": "docs/runbooks/emp001/pdf/EMP001_EXECUTIVE_OVERVIEW.pdf",
+      "pdfSha256": "4255f7e2ab69a0ac319ebf91d02a9cf27bd85a7a02f2df378ffc24751ac5daf8",
+      "sizeBytes": 5137
+    },
+    {
+      "source": "docs/runbooks/emp001/EMP001_BANKER_GUIDE.md",
+      "sourceSha256": "ab8b29651a67906a5ce1c2880c7fdfe927b93df6eb3bc99a42f9c0cba40385cc",
+      "pdf": "docs/runbooks/emp001/pdf/EMP001_BANKER_GUIDE.pdf",
+      "pdfSha256": "58832768b458045393854eb104426619e2ee89471b1e1d781c042fb3c410c5fe",
+      "sizeBytes": 5360
+    }
+  ]
+}

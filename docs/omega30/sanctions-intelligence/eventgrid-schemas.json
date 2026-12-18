@@ -1,0 +1,96 @@
+{
+  "$schema": "https://raw.githubusercontent.com/cloudevents/spec/v1.0.2/cloudevents/formats/cloudevents.json",
+  "description": "KoreNet Omega 30 — Sanctions & Watchlist Screening Intelligence Event Grid schemas (CloudEvents 1.0). SHADOW-MODE: notification/insight events only; never an execution command, block, hold, freeze, rejection, or filing. All actions remain PROPOSE-ONLY: each insight names the gated runbook a human compliance officer may confirm via the runbook executor (which additionally enforces the PNR preflight gate). Party names (PII) are never included — only party identifiers and public watchlist labels. Delivered to Event Grid topic korenet-omega30-sanc; also mirrored to the Service Bus event topic (default sentinel-events).",
+  "specVersion": "1.0",
+  "cloudEventEnvelope": {
+    "specversion": "1.0",
+    "type": "KoreNet.Sanc.<Event>",
+    "source": "/korenet/omega30/sanctions-intelligence",
+    "id": "uuid",
+    "subject": "sanc/party/<party> | report/<correlationId>",
+    "time": "ISO8601",
+    "datacontenttype": "application/json",
+    "data": {}
+  },
+  "events": [
+    {
+      "type": "KoreNet.Sanc.ReportProduced",
+      "description": "A LICK-signed sanctions-screening report was produced (mirrors the sanc.report EventBus event). Counts only.",
+      "subject": "report/<correlationId>",
+      "dataschema": {
+        "type": "object",
+        "required": ["correlationId", "partyCount", "timestamp"],
+        "properties": {
+          "correlationId": { "type": "string", "format": "uuid" },
+          "partyCount": { "type": "integer" },
+          "clear": { "type": "boolean" },
+          "hitCount": { "type": "integer" },
+          "reviewCount": { "type": "integer" },
+          "proposalCount": { "type": "integer" },
+          "source": { "type": "string", "enum": ["request", "upstream"] },
+          "timestamp": { "type": "string", "format": "date-time" }
+        }
+      }
+    },
+    {
+      "type": "KoreNet.Sanc.PartyHit",
+      "description": "A party scored HIT (confirmed watchlist match); escalation for a compliance-officer decision is proposed.",
+      "subject": "sanc/party/<party>",
+      "dataschema": {
+        "type": "object",
+        "required": ["correlationId", "party", "score"],
+        "properties": {
+          "correlationId": { "type": "string", "format": "uuid" },
+          "party": { "type": "string", "description": "party identifier only; no PII" },
+          "score": { "type": "string", "description": "exact decimal (0..100) as string" },
+          "sources": { "type": "array", "items": { "type": "string", "enum": ["ofac", "un", "eu", "hmt", "other"] } },
+          "proposedRunbookId": { "type": "string", "const": "RB-SANC-PROPOSE-ESCALATE-HIT-001" }
+        }
+      }
+    },
+    {
+      "type": "KoreNet.Sanc.PartyReview",
+      "description": "A party scored REVIEW (potential match); analyst adjudication is proposed.",
+      "subject": "sanc/party/<party>",
+      "dataschema": {
+        "type": "object",
+        "required": ["correlationId", "party", "score"],
+        "properties": {
+          "correlationId": { "type": "string", "format": "uuid" },
+          "party": { "type": "string" },
+          "score": { "type": "string" },
+          "proposedRunbookId": { "type": "string", "const": "RB-SANC-REVIEW-POTENTIAL-001" }
+        }
+      }
+    },
+    {
+      "type": "KoreNet.Sanc.PotentialFalsePositive",
+      "description": "A potential (non-confirmed) match is present on a party; clearing it as a false positive is proposed for analyst confirmation.",
+      "subject": "sanc/party/<party>",
+      "dataschema": {
+        "type": "object",
+        "required": ["correlationId", "party"],
+        "properties": {
+          "correlationId": { "type": "string", "format": "uuid" },
+          "party": { "type": "string" },
+          "proposedRunbookId": { "type": "string", "const": "RB-SANC-CLEAR-FALSE-POSITIVE-001" }
+        }
+      }
+    },
+    {
+      "type": "KoreNet.Sanc.HighSeverityHit",
+      "description": "A confirmed HIT against a high-severity list (OFAC/UN); escalation for a human regulatory-filing DECISION is proposed. No report is filed by this service.",
+      "subject": "sanc/party/<party>",
+      "dataschema": {
+        "type": "object",
+        "required": ["correlationId", "party", "sources"],
+        "properties": {
+          "correlationId": { "type": "string", "format": "uuid" },
+          "party": { "type": "string" },
+          "sources": { "type": "array", "items": { "type": "string", "enum": ["ofac", "un"] } },
+          "proposedRunbookId": { "type": "string", "const": "RB-SANC-FILE-SAR-REVIEW-001" }
+        }
+      }
+    }
+  ]
+}

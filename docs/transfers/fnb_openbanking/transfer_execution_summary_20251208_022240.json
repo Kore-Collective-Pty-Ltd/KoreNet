@@ -1,0 +1,168 @@
+{
+  "executionTimestamp": "2025-12-08T02:22:40.672289Z",
+  "mode": "PRODUCTION",
+  "paymentType": "BANK_PAYMENT",
+  "orchestrator": "FSO",
+  "settlementType": "T+0",
+  "paymentRail": "DOMESTIC_EFT",
+  "koreId": "12082501/FE133867-D762-42C0-A2A5-0C7CA17B98E4",
+  "uetr": "8b681940-6493-409c-a1f2-361f94bc11ea",
+  "trn": "FNB-OB-20251208-7D7C",
+  "source": {
+    "accountName": "Kore Collective Pty Ltd - FNB Treasury",
+    "accountNumber": "62924580218",
+    "bankName": "First National Bank",
+    "swiftCode": "FIRNZAJJ",
+    "branchCode": "250655",
+    "branchName": "FNB Business Banking",
+    "bankAddress": "FNB Bank City, Simmonds Street, Johannesburg, South Africa",
+    "currency": "ZAR",
+    "accountType": "Commercial Treasury Account",
+    "coreledgerId": "KC-CORELEDGER-FNB-TREASURY"
+  },
+  "beneficiary": {
+    "accountName": "Bryan Wayne Maiden",
+    "accountNumber": "63143136273",
+    "bankName": "First National Bank",
+    "swiftCode": "FIRNZAJJ",
+    "branchCode": "250655",
+    "bankAddress": "FNB Bank City, Simmonds Street, Johannesburg, South Africa",
+    "accountHolder": "Bryan Wayne Maiden",
+    "currency": "ZAR",
+    "accountType": "Cheques Account"
+  },
+  "amount": {
+    "value": 60000.0,
+    "currency": "ZAR",
+    "formatted": "ZAR 60,000.00"
+  },
+  "reference": "KC-FNB-TREASURY-BWM-T0",
+  "purpose": "Treasury Distribution - T+0 Settlement",
+  "paymentResult": {
+    "status": "COMPLETED",
+    "paymentId": "12082501/FE133867-D762-42C0-A2A5-0C7CA17B98E4",
+    "koreId": "12082501/FE133867-D762-42C0-A2A5-0C7CA17B98E4",
+    "uetr": "8b681940-6493-409c-a1f2-361f94bc11ea",
+    "trn": "FNB-OB-20251208-7D7C",
+    "mt103Message": "{1:F01FIRNZAJJXXXX0000000000}\n{2:I103FIRNZAJJXXXXN}\n{3:{108:8b681940-6493-409c-a1f2-361f94bc11ea}}\n{4:\n:20:FNB-OB-20251208-7D7C\n:23B:CRED\n:32A:260625ZAR60000.00\n:33B:ZAR60000.00\n:50K:/62924580218\nKore Collective Pty Ltd - FNB Treasury\n70 Kruger Street President Park AH,\n:52A:FIRNZAJJ\n:53A:FIRNZAJJ\n:57A:FIRNZAJJ\n:59:/63143136273\nBryan Wayne Maiden\nFNB Bank City, Simmonds Street, Joh\n:70:KC-FNB-TREASURY-BWM-T0\n12082501/FE133867-D762-42C0-A2A5-0C7CA17B98E4\n:71A:OUR\n:72:/ACK/REQUEST ACKNOWLEDGMENT\n/REC/DOMESTIC EFT T+0 SETTLEMENT\n:86:/KORE/FNB-OB-20251208-7D7C/VAL/260625/CHGS/OUR/RMT/KC-FNB-TREASURY-BWM-T0\n-}\n{5:{MAC:00000000}{CHK:000000000000}}",
+    "message": "Payment executed via FNB OpenBanking",
+    "executionMethod": "FSO_ORCHESTRATOR",
+    "timestamp": "2025-12-08T02:22:40.672289Z",
+    "orchestrator": "FSO",
+    "rail": "DOMESTIC_EFT"
+  },
+  "settlementResult": {
+    "status": "SETTLED",
+    "settlementId": "FNB-SETTLE-20251208022240-8b681940",
+    "koreId": "12082501/FE133867-D762-42C0-A2A5-0C7CA17B98E4",
+    "uetr": "8b681940-6493-409c-a1f2-361f94bc11ea",
+    "message": "T+0 settlement completed",
+    "executionMethod": "IMMEDIATE",
+    "timestamp": "2025-12-08T02:22:40.672289Z"
+  },
+  "uvResult": {
+    "trackingId": "UV-12082501/FE133867-D762-42C0-A2A5-0C7CA17B98E4",
+    "status": "SYNCED",
+    "syncTargets": [
+      "omnivision",
+      "korePulse",
+      "koreGuard",
+      "koreRouter",
+      "koreSettlement",
+      "ull",
+      "masterVault",
+      "balkc",
+      "coreLedger",
+      "escrowContract"
+    ],
+    "timestamp": "2025-12-08T02:22:40.672289Z"
+  },
+  "escrowResult": {
+    "escrowId": "ESC-20251208022240-FE133867",
+    "contractHash": "5a7844f6792e1c4d0abb6d686dc3af97be0d56522f85e6f7aac18b158bfe8906",
+    "status": "RELEASED",
+    "releaseConditionsMet": {
+      "BANK_CREDIT_CONFIRMATION": true,
+      "LICK_SIGNATURE_VALID": true,
+      "UV_SYNC_COMPLETE": true
+    },
+    "releasedAt": "2025-12-08T02:22:40.673222Z"
+  },
+  "customerRelease": {
+    "releaseId": "CREL-20251208022240-136273",
+    "status": "RELEASED_TO_CUSTOMER",
+    "fundsAvailability": "IMMEDIATE",
+    "visibilityStatus": "SPENDABLE"
+  },
+  "lickAuthentication": {
+    "algorithm": "HMAC-SHA256",
+    "keySource": "Sovereign LICK",
+    "signatures": {
+      "authentication": "d374436f6d3b08de40760c6cb7eeea6d",
+      "payment": "6056df98428603a1f2245d791ade5b09",
+      "settlement": "7b6c668bd94ad5c1ea882333255a3926",
+      "broadcast": "05f79e80a7b33e02862beb10f44332f9"
+    }
+  },
+  "digitalSignatures": [
+    {
+      "signatory": "BW Maiden Governor",
+      "status": "SIGNED"
+    },
+    {
+      "signatory": "General Benjii",
+      "status": "SIGNED"
+    },
+    {
+      "signatory": "Kore Society Sovereign DAO Cooperative",
+      "status": "SIGNED"
+    },
+    {
+      "signatory": "Notary Public",
+      "status": "SIGNED"
+    }
+  ],
+  "webhookUrl": "https://api.korenet.cloud/api/open-banking/webhooks/fnb",
+  "visibility_state": "SPENDABLE",
+  "node_desk_status": "FINAL",
+  "pasa_rail_crossed": true,
+  "requires_pasa_crossing": true,
+  "ledger_merge": "CONSENSUS",
+  "force_local_post": true,
+  "force_local_post_timestamp": "2026-03-12T10:02:31.646562+00:00",
+  "local_post_status": "FORCE_POSTED",
+  "local_post_method": "GFO_AFTER_PASA",
+  "pasa_crossing_confirmed": "2026-03-12T10:02:31.646562+00:00",
+  "pasa_post_sequence": "PASA_CROSSED -> FORCE_LOCAL_POST -> SPENDABLE",
+  "gfo_applied": true,
+  "gfo_timestamp": "2026-03-12T10:02:31.646572+00:00",
+  "gfo_operation": "FORCE_POST_AFTER_REPAIR",
+  "gfo_status": "COMPLETED",
+  "gfo_sequence": "REPAIR -> GFO -> FORCE_POST -> LAST_MILE_CLOSE",
+  "last_mile_closing": true,
+  "last_mile_closing_timestamp": "2026-03-12T10:02:31.646576+00:00",
+  "last_mile_status": "CLOSED",
+  "last_mile_sequence": "GFO -> FORCE_POST -> LAST_MILE -> CLOSED",
+  "truthful_pipeline": true,
+  "truthful_pipeline_timestamp": "2026-03-12T10:02:31.646579+00:00",
+  "sweep_status": "SWEPT",
+  "sweep_timestamp": "2026-03-12T10:02:31.646579+00:00",
+  "ledger_merge_strategy": "UseLowestStatus_RequireConsensus",
+  "governance_layers": "12_Banking_3_Omega",
+  "sentinel_mode": "AUTONOMOUS",
+  "release_gate": true,
+  "resync_pass": 2,
+  "resync_timestamp": "2026-03-12T10:02:31.646579+00:00",
+  "resync_version": "7.7.7",
+  "resync_note": "Full resync pass 2 — force local post + GFO after repair + last mile closing",
+  "visibility_visible": true,
+  "visibility_visible_timestamp": "2026-03-12T10:02:31.646579+00:00",
+  "visibility_dependable": true,
+  "visibility_dependable_timestamp": "2026-03-12T10:02:31.646579+00:00",
+  "visibility_available": true,
+  "visibility_available_timestamp": "2026-03-12T10:02:31.646579+00:00",
+  "visibility_spendable": true,
+  "visibility_spendable_timestamp": "2026-03-12T10:02:31.646579+00:00",
+  "visibility_pipeline_progression": "VISIBLE -> DEPENDABLE -> AVAILABLE -> SPENDABLE",
+  "visibility_pipeline_complete": true
+}

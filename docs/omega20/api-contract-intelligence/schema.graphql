@@ -1,0 +1,43 @@
+# KoreNet Omega 20 — API Contract Intelligence GraphQL schema.
+# Read-only. Mirrors the Strawberry schema exposed at /graphql
+# (api/graphql_schema.py). Field names are camelCase because Strawberry applies
+# its default snake_case -> camelCase name conversion.
+
+"""A single classified operation change between the current surface and its baseline."""
+type OperationChangeType {
+  """The operationId of the changed operation."""
+  operationId: String!
+  """HTTP method of the operation."""
+  method: String!
+  """URL path template of the operation."""
+  path: String!
+  """Change classification: NONE | ADDITIVE | DEPRECATION | BREAKING."""
+  changeType: String!
+  """Status derived from the change type: PASS | WARN | FAIL."""
+  status: String!
+  """Downstream consumers impacted by a breaking or deprecating change."""
+  impactedConsumers: [String!]!
+  """Human-readable explanation of the change."""
+  rationale: String!
+}
+
+"""A LICK-signed API-contract report over an upstream snapshot."""
+type ContractReportType {
+  correlationId: String!
+  """Number of operations in the current surface."""
+  operationCount: Int!
+  """True only when zero breaking changes were detected."""
+  allCompatible: Boolean!
+  """Number of BREAKING operation changes."""
+  breakingCount: Int!
+  """Per-operation change classifications (FAIL first, then WARN, then PASS)."""
+  changes: [OperationChangeType!]!
+}
+
+type Query {
+  """
+  Pull the live upstream contract snapshot, classify every operation change, and
+  return the report. Resolves via UpstreamClient.snapshot -> ContractEngine.analyze.
+  """
+  contractReport: ContractReportType!
+}

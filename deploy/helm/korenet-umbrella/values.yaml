@@ -1,0 +1,21 @@
+# Default values for KoreNet umbrella deployment
+image:
+  repository: korenet
+  tag: 77.7.7
+  pullPolicy: IfNotPresent
+
+env:
+  BUS__FULLYQUALIFIEDNAMESPACE: ""
+  BUS__TOPICEVENTS: korenet-events
+  KORENET_SQL_CONNECTION_STRING: ""
+  ConnectionStrings__FabricDb: ""
+  KEYVAULT__VAULTURI: ""
+  EXECUTION__ENABLED: true
+  ALIE__MIN_CORRIDOR_TRUST_SCORE: 70
+  ALIE__AMOUNT_BAND_THRESHOLDS:
+    SMALL: 60
+    MEDIUM: 70
+    LARGE: 80
+    XL: 85
+
+# Add more values as needed for workers, rollups, etc.

@@ -1,0 +1,30 @@
+{
+  "success": true,
+  "documentType": "RTGS_SAMOS_CONFIRMATION",
+  "documentId": "EFT-B62880C4",
+  "bankSide": "sender",
+  "uetr": "536ecd1c-65e6-4926-9ad8-e01009c539c6",
+  "koreId": "EPR-EPR-RB-20260607211128-BCB3D24B-EMP-608725",
+  "senderAccount": "62792142095",
+  "senderAccountNumber": "62792142095",
+  "beneficiaryAccount": "4121267084",
+  "beneficiaryAccountNumber": "4121267084",
+  "issuedBy": "Kore Collective (Pty) Ltd",
+  "bankStamp": "Kore Collective - AUTHORIZED PAYROLL",
+  "bankConnector": "FNB-SA-ZA",
+  "amount": "825725.00",
+  "currency": "ZAR",
+  "beneficiaryName": "Zelmari Botha",
+  "transactionRef": "EFT-EMP-608725-202606",
+  "status": "PAYMENT CONFIRMED AND APPLIED",
+  "issuedAt": "2026-06-18T17:18:17Z",
+  "sovereignMode": true,
+  "sovereignSeal": {
+    "sealId": "SEAL-EFT-B62880C4",
+    "authority": "KoreNet Sovereign Authority",
+    "status": "STAMPED_AND_SEALED",
+    "sealHash": "0e9eec02c1a0ba6ebb0c575c0f3431c10534c3a8c612a3ad1f4f13c99b572488",
+    "lickVersion": "V6"
+  },
+  "messageType": "RTGS_SAMOS"
+}

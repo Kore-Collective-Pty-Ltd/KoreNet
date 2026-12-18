@@ -1,0 +1,377 @@
+{
+  "success": true,
+  "final_status": "POSTED_AND_RELEASED",
+  "escrow_id": "ESC-HIREONEVET-20251027-586CF048",
+  "settlement_id": "SETTLE-2B-USD-20251027-2FB87A65",
+  "uetr": "3535cfaa-38f5-4a8a-a88b-b58152bf4303",
+  "kore_id": "KORE-TXN-68febf7e-F701964C",
+  "transaction_reference": "PAY-20251027-D522",
+  "escrow_address": "0x3cb866f4cb1744e99466ba4a7772e2e5",
+  "contract_hash": "b5704e00a407895e5dd397b8ff6a441d379309f1020da4a85ceb2d2a4f30a066",
+  "treasury_hold_id": "HOLD-fc22838c70a6",
+  "swift_reference": "SWIFT-0b5d9938d16f",
+  "bank_instruction_reference": "INST-152cb19ea4ad",
+  "client_portal_ref": "PORTAL-0c806bbf0ed3",
+  "audit_log_id": "AUDIT-0cc2f194973d",
+  "results": {
+    "pre_execution_checks": {
+      "all_passed": true,
+      "checks": {
+        "kyc_aml_clearance": {
+          "passed": true,
+          "status": "CLEARED",
+          "doc_id": "KYC-9d02f079",
+          "entity": "Hire One Vet",
+          "verified_by": "compliance@korenet.cloud",
+          "timestamp": "2025-10-27T00:40:30.328777+00:00"
+        },
+        "sanctions_screening": {
+          "passed": true,
+          "status": "CLEARED",
+          "lists_checked": [
+            "OFAC",
+            "UN",
+            "EU",
+            "FATF"
+          ],
+          "entity": "Hire One Vet",
+          "contact": "Bob Beringer",
+          "timestamp": "2025-10-27T00:40:30.328787+00:00"
+        },
+        "source_of_funds": {
+          "passed": true,
+          "status": "APPROVED",
+          "doc_id": "SOF-3355fa5b",
+          "source": "INVESTEC-NOSTRO-MARJORIE-20B",
+          "verified_by": "compliance@korenet.cloud",
+          "timestamp": "2025-10-27T00:40:30.328796+00:00"
+        },
+        "treasury_balance": {
+          "passed": true,
+          "available_balance": 20000000000.0,
+          "reserved": true,
+          "hold_id": "HOLD-29f764a0bab9",
+          "source_vault": "INVESTEC-NOSTRO-MARJORIE-20B",
+          "timestamp": "2025-10-27T00:40:30.328803+00:00"
+        },
+        "board_approval": {
+          "passed": true,
+          "status": "APPROVED",
+          "approvers": [
+            "BW Maiden Governor",
+            "General Benjii",
+            "Kore Society Sovereign DAO Cooperative",
+            "Notary Public"
+          ],
+          "doc_id": "BOARD-APPROVAL-36c906cc",
+          "timestamp": "2025-10-27T00:40:30.328809+00:00"
+        },
+        "correspondent_bank": {
+          "passed": true,
+          "bank": "Chase Bank",
+          "swift_code": "CHASUS33",
+          "same_day_credit": true,
+          "posting_rules": "T+0 subject to cut-off times",
+          "confirmed_by": "chase.correspondent@jpmorgan.com",
+          "timestamp": "2025-10-27T00:40:30.328812+00:00"
+        },
+        "swift_uetr_enabled": {
+          "passed": true,
+          "uetr": "3535cfaa-38f5-4a8a-a88b-b58152bf4303",
+          "swift_enabled": true,
+          "tracking_enabled": true,
+          "timestamp": "2025-10-27T00:40:30.328814+00:00"
+        }
+      },
+      "timestamp": "2025-10-27T00:40:30.328826+00:00"
+    },
+    "escrow_contract": {
+      "escrow_id": "ESC-HIREONEVET-20251027-586CF048",
+      "escrow_address": "0x3cb866f4cb1744e99466ba4a7772e2e5",
+      "contract_hash": "b5704e00a407895e5dd397b8ff6a441d379309f1020da4a85ceb2d2a4f30a066",
+      "chain": "ethereum",
+      "amount": 2000000000.0,
+      "currency": "USD",
+      "beneficiary": "701988997",
+      "release_conditions": [
+        "bank_credit_confirmation_received",
+        "treasury_release_approved",
+        "client_portal_visibility_flag_set",
+        "four_party_digital_notarization_complete"
+      ],
+      "multisig_required": 4,
+      "signers": [
+        "BW Maiden Governor",
+        "General Benjii",
+        "Kore Society Sovereign DAO Cooperative",
+        "Notary Public"
+      ],
+      "created_at": "2025-10-27T00:40:30.328845+00:00"
+    },
+    "treasury_reserve": {
+      "treasury_hold_id": "HOLD-fc22838c70a6",
+      "amount": 2000000000.0,
+      "currency": "USD",
+      "source_account": "INVESTEC-NOSTRO-MARJORIE-20B",
+      "escrow_id": "ESC-HIREONEVET-20251027-586CF048",
+      "status": "RESERVED",
+      "hold_type": "ESCROW_PENDING",
+      "timestamp": "2025-10-27T00:40:30.328858+00:00"
+    },
+    "payment_instruction": {
+      "instruction_id": "INST-152cb19ea4ad",
+      "payment_type": "HIGH_VALUE_RTGS_WIRE",
+      "amount": 2000000000.0,
+      "currency": "USD",
+      "value_date": "T+0",
+      "ordering_customer": {
+        "name": "KoreNet INF-01-SOV Vault Custody",
+        "account": "INVESTEC-NOSTRO-MARJORIE-20B",
+        "bank": "Investec Bank Limited",
+        "swift": "IVESZAJJXXX"
+      },
+      "beneficiary": {
+        "account_name": "Hire One Vet",
+        "account_number": "701988997",
+        "routing_number": "111000614",
+        "bank_name": "Chase Bank",
+        "swift_code": "CHASUS33",
+        "contact": {
+          "name": "Bob Beringer",
+          "email": "bob@hireonevet.com",
+          "phone": "+27 73 8555959"
+        }
+      },
+      "transaction_reference": "PAY-20251027-D522",
+      "uetr": "3535cfaa-38f5-4a8a-a88b-b58152bf4303",
+      "kore_id": "KORE-TXN-68febf7e-F701964C",
+      "escrow_id": "ESC-HIREONEVET-20251027-586CF048",
+      "remittance_info": [
+        "Escrow settlement \u2014 client funds deposit, visible & spendable on posting",
+        "KoreID: KORE-TXN-68febf7e-F701964C",
+        "Escrow: ESC-HIREONEVET-20251027-586CF048"
+      ],
+      "charge_details": "OUR",
+      "priority": "URGENT",
+      "timestamp": "2025-10-27T00:40:30.328872+00:00"
+    },
+    "swift_dispatch": {
+      "swift_reference": "SWIFT-0b5d9938d16f",
+      "message_type": "MT103",
+      "uetr": "3535cfaa-38f5-4a8a-a88b-b58152bf4303",
+      "transaction_reference": "PAY-20251027-D522",
+      "value_date": "251027",
+      "currency": "USD",
+      "amount": 2000000000.0,
+      "ordering_institution": "IVESZAJJXXX",
+      "beneficiary_institution": "CHASUS33",
+      "beneficiary_account": "701988997",
+      "beneficiary_name": "Hire One Vet",
+      "remittance_info": "Escrow settlement \u2014 client funds deposit, visible & spendable on posting / KoreID: KORE-TXN-68febf7e-F701964C",
+      "charge_details": "OUR",
+      "ack_request": "/ACK/REQUEST ACKNOWLEDGMENT",
+      "status": "DISPATCHED",
+      "timestamp": "2025-10-27T00:40:30.328896+00:00"
+    },
+    "bank_credit_confirmation": {
+      "credit_confirmed": true,
+      "bank": "Chase Bank",
+      "posting_status": "POSTED",
+      "beneficiary_account": "701988997",
+      "amount": 2000000000.0,
+      "currency": "USD",
+      "confirmation_time": "2025-10-27T00:40:32.329088+00:00"
+    },
+    "multisig_release": {
+      "release_id": "REL-a25a31e02aba",
+      "escrow_id": "ESC-HIREONEVET-20251027-586CF048",
+      "signatures": [
+        {
+          "authority": "BW Maiden Governor",
+          "email": "bryan@korecollective.co.za",
+          "signature": "8f8e9245b2e4d8b7224d61a9eb58856fd83ef2fc8442c403d92caf56fd1d2786",
+          "timestamp": "2025-10-27T00:40:32.329227+00:00"
+        },
+        {
+          "authority": "General Benjii",
+          "email": "bryan@korecollective.co.za",
+          "signature": "b0a7e65c4ed28a92958bda3ff13da4696a38d1295c28541fa29d3f5374ab5b5d",
+          "timestamp": "2025-10-27T00:40:32.329240+00:00"
+        },
+        {
+          "authority": "Kore Society Sovereign DAO Cooperative",
+          "email": "bryan@korecollective.co.za",
+          "signature": "aceba606ea671a94d94c7133c5dbe2bf2e0616058133ecb3447c16e1326b2c63",
+          "timestamp": "2025-10-27T00:40:32.329247+00:00"
+        },
+        {
+          "authority": "Notary Public",
+          "email": "bryan@korecollective.co.za",
+          "signature": "76b0ee266fd81c78ebb3b2c89fc2f89f54a6e322887764cec8ccb035ca538da5",
+          "timestamp": "2025-10-27T00:40:32.329252+00:00"
+        }
+      ],
+      "signatures_obtained": 4,
+      "signatures_required": 4,
+      "status": "APPROVED",
+      "timestamp": "2025-10-27T00:40:32.329257+00:00"
+    },
+    "client_portal": {
+      "client_portal_ref": "PORTAL-0c806bbf0ed3",
+      "beneficiary": "Hire One Vet",
+      "account_number": "701988997",
+      "funds_visible": true,
+      "funds_spendable": true,
+      "available_balance": 2000000000.0,
+      "currency": "USD",
+      "timestamp": "2025-10-27T00:40:32.329284+00:00"
+    },
+    "audit_trail": {
+      "audit_log_id": "AUDIT-0cc2f194973d",
+      "escrow_id": "ESC-HIREONEVET-20251027-586CF048",
+      "settlement_id": "SETTLE-2B-USD-20251027-2FB87A65",
+      "lick_signature": "c758a54f49b13122cc147a957b1c3c50d050b4d2bf933c86052c1c325b2220ae",
+      "blockchain_anchor": "0x696595edc3674628ad6a312d554b2ba3",
+      "immutable": true,
+      "timestamp": "2025-10-27T00:40:32.329336+00:00"
+    },
+    "documentation": {
+      "document_type": "COMPREHENSIVE_ESCROW_SETTLEMENT",
+      "pdf_filename": "escrow_settlement_2b_usd_hireonevet_20251027_004032.pdf",
+      "escrow_id": "ESC-HIREONEVET-20251027-586CF048",
+      "settlement_id": "SETTLE-2B-USD-20251027-2FB87A65",
+      "uetr": "3535cfaa-38f5-4a8a-a88b-b58152bf4303",
+      "kore_id": "KORE-TXN-68febf7e-F701964C",
+      "transaction_reference": "PAY-20251027-D522",
+      "amount": 2000000000.0,
+      "currency": "USD",
+      "beneficiary": {
+        "account_name": "Hire One Vet",
+        "account_number": "701988997",
+        "routing_number": "111000614",
+        "bank_name": "Chase Bank",
+        "swift_code": "CHASUS33",
+        "contact": {
+          "name": "Bob Beringer",
+          "email": "bob@hireonevet.com",
+          "phone": "+27 73 8555959"
+        }
+      },
+      "ordering_customer": {
+        "name": "KoreNet INF-01-SOV Vault Custody",
+        "account": "INVESTEC-NOSTRO-MARJORIE-20B",
+        "bank": "Investec Bank Limited",
+        "swift": "IVESZAJJXXX"
+      },
+      "sections_included": [
+        "MT103_CONFIRMATION",
+        "PACS008_MESSAGE",
+        "PAYMENT_SLIP",
+        "DEEP_LEDGER_TRACE_L3_L4",
+        "HUMMINGBIRD_TRACE_L2_L5",
+        "SNIFFSNIFF_TRACE_L2_L5",
+        "DEEP_DOWNSTREAM_TRACE",
+        "SENDER_LEDGER",
+        "RECEIVER_LEDGER",
+        "AML_COMPLIANCE",
+        "CERTIFICATIONS",
+        "PID_CODES",
+        "COMPLIANCE_CERTIFICATE",
+        "OTT_DOCUMENT",
+        "REMITTANCE_ADVICE",
+        "RELEASE_NOTES",
+        "DIGITAL_NOTARIZATION"
+      ],
+      "digital_signatures": [
+        {
+          "authority": "BW Maiden Governor",
+          "email": "bryan@korecollective.co.za"
+        },
+        {
+          "authority": "General Benjii",
+          "email": "bryan@korecollective.co.za"
+        },
+        {
+          "authority": "Kore Society Sovereign DAO Cooperative",
+          "email": "bryan@korecollective.co.za"
+        },
+        {
+          "authority": "Notary Public",
+          "email": "bryan@korecollective.co.za"
+        }
+      ],
+      "bank_branding": "CHASE_BANK",
+      "letterhead": "KORE_COLLECTIVE",
+      "timestamp": "2025-10-27T00:40:32.329378+00:00"
+    },
+    "notifications": {
+      "treasury": {
+        "recipient": "treasury@korenet.cloud",
+        "subject": "Escrow Settlement Completed: ESC-HIREONEVET-20251027-586CF048",
+        "status": "SENT"
+      },
+      "legal": {
+        "recipient": "legal@korenet.cloud",
+        "subject": "Escrow Settlement Completed: ESC-HIREONEVET-20251027-586CF048",
+        "status": "SENT"
+      },
+      "compliance": {
+        "recipient": "compliance@korenet.cloud",
+        "subject": "Escrow Settlement Completed: ESC-HIREONEVET-20251027-586CF048",
+        "status": "SENT"
+      },
+      "client": {
+        "recipient": "bob@hireonevet.com",
+        "subject": "Funds Available: $2,000,000,000.00 USD",
+        "uetr": "3535cfaa-38f5-4a8a-a88b-b58152bf4303",
+        "portal_access": true,
+        "status": "SENT"
+      }
+    },
+    "ull_broadcast": {
+      "broadcast_id": "ULL-BC-20251027004032-b90641f7",
+      "settlement_id": "SETTLE-2B-USD-20251027-2FB87A65",
+      "escrow_id": "ESC-HIREONEVET-20251027-586CF048",
+      "targets": {
+        "KoreNetwork": "SUCCESS",
+        "KorePulse": "SUCCESS",
+        "KoreGuard": "SUCCESS",
+        "KoreRouter": "SUCCESS",
+        "KoreSettlement": "SUCCESS",
+        "MasterVault": "SUCCESS"
+      },
+      "timestamp": "2025-10-27T00:40:32.329770+00:00"
+    }
+  },
+  "visibility_state": "SPENDABLE",
+  "truthful_pipeline": true,
+  "ledger_merge": "CONSENSUS",
+  "node_desk_status": "FINAL",
+  "repaired_at": "2026-03-12T09:36:31.734892+00:00",
+  "sweep_status": "SWEPT",
+  "sweep_timestamp": "2026-03-12T09:36:31.959403+00:00",
+  "sweep_reissue": true,
+  "force_local_post": true,
+  "force_local_post_timestamp": "2026-03-12T10:25:01.142938+00:00",
+  "local_post_status": "FORCE_POSTED",
+  "local_post_method": "GFO_AFTER_REPAIR",
+  "last_mile_closing": true,
+  "last_mile_closing_timestamp": "2026-03-12T10:25:01.142938+00:00",
+  "last_mile_status": "CLOSED",
+  "last_mile_sequence": "GFO -> FORCE_POST -> LAST_MILE -> CLOSED",
+  "gfo_applied": true,
+  "gfo_timestamp": "2026-03-12T10:25:01.142938+00:00",
+  "gfo_operation": "FORCE_POST_AFTER_REPAIR",
+  "gfo_status": "COMPLETED",
+  "gfo_sequence": "REPAIR -> GFO -> FORCE_POST -> LAST_MILE_CLOSE",
+  "visibility_visible": true,
+  "visibility_visible_timestamp": "2026-03-12T10:56:04.707701+00:00",
+  "visibility_dependable": true,
+  "visibility_dependable_timestamp": "2026-03-12T10:56:04.707701+00:00",
+  "visibility_available": true,
+  "visibility_available_timestamp": "2026-03-12T10:56:04.707701+00:00",
+  "visibility_spendable": true,
+  "visibility_spendable_timestamp": "2026-03-12T10:56:04.707701+00:00",
+  "visibility_pipeline_progression": "VISIBLE -> DEPENDABLE -> AVAILABLE -> SPENDABLE",
+  "visibility_pipeline_complete": true
+}

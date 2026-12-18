@@ -1,0 +1,121 @@
+{
+  "employeeId": "EMP-163536",
+  "fullName": "Wafa Iqbal",
+  "folder": "Wafa_Iqbal_EMP-163536",
+  "paymentStatus": "SETTLED",
+  "paymentRail": "SWIFT_MX",
+  "bankAck": null,
+  "grossAmount": 50000.0,
+  "netPay": 39000.0,
+  "currency": "GBP",
+  "creditLineConfirmation": {
+    "creditLineId": "CL-EMP-163536-R-202606",
+    "bankName": "Correspondent Banking Partner",
+    "bankSwift": "CHASUS33",
+    "creditLimit": "44850.00",
+    "coverageRatio": "115.0%",
+    "issuedAt": "2026-06-20T13:17:13Z",
+    "bankConfirmationId": "CLCONF-163536-6A9EFF7E",
+    "bankReference": "BK-REF-26FC4125BBE2",
+    "bankStamp": "CORRESPONDENT BANKING PARTNER - STAMPED AND SEALED"
+  },
+  "tokensIssued": {
+    "m1Token": "M1-EMP-163536-GBP",
+    "creditLineTokens": [
+      "CLT-DISB-163536-88318EFE",
+      "CLT-STAT-163536-1441354B"
+    ],
+    "disbursementTokens": [
+      "CLT-DISB-163536-88318EFE"
+    ],
+    "statutoryTokens": [
+      "CLT-STAT-163536-1441354B"
+    ]
+  },
+  "ledgerCredit": {
+    "ledgerId": "KORE-PAYROLL-202606",
+    "postingRef": "PAY-EMP-163536-CPR-202606",
+    "korechainAnchor": "bb9a6a2f99d76f6958bd10177fe8b12329b4c6be55017000e5f0a27041bee3d7",
+    "uetr": "64059ad7-5d17-dafe-c2a9-757089211bec",
+    "debitAccount": "PAYROLL-TREASURY",
+    "creditAccount": "BENEFICIARY-EMP-163536",
+    "amount": 39000.0,
+    "currency": "GBP",
+    "status": "BALANCED"
+  },
+  "nostroReconciliation": {
+    "reconId": "RECON-NOSTRO-EMP-163536",
+    "sourceNostro": "NOSTRO-FNB-ZAR-PRIMARY",
+    "corridorNostro": "NOSTRO-STD-ZAR-001",
+    "debitAccount": "62792142095",
+    "corridorAccount": "421058796",
+    "employeeCredit": 50000.0,
+    "currency": "GBP",
+    "status": "BALANCED",
+    "bankAck": null
+  },
+  "vaultReconciliation": {
+    "pairingChain": [
+      "FNB_ZAR_NOMFC_PRIMARY",
+      "STANDBANK_ZAR_CORRIDOR",
+      "EMPLOYEE_ACCOUNT"
+    ],
+    "executionStatus": "CREDITED",
+    "runbookId": "EPR-RB-20260607211128-BCB3D24B"
+  },
+  "finalityCertificate": {
+    "certificateId": "FIN-CERT-4D2EF90F6A57",
+    "isFinal": true,
+    "settlementFinality": "IRREVOCABLE",
+    "uetr": "64059ad7-5d17-dafe-c2a9-757089211bec"
+  },
+  "m1TokenReconciliation": {
+    "employeeId": "EMP-163536",
+    "fullName": "Wafa Iqbal",
+    "currency": "GBP",
+    "grossAmount": 50000.0,
+    "netPay": 39000.0,
+    "settledAmount": 39000.0,
+    "availableM1": 39000.0,
+    "expectedM1": 39000.0,
+    "m1Delta": 0.0,
+    "m1PolicyMode": "M1_LEDGER",
+    "paymentStatus": "SETTLED",
+    "paymentCohort": "FLEET_250",
+    "rail": "SWIFT_MX",
+    "paymentReconciliationStatus": "MATCHED",
+    "beneficiaryBankReconciliation": {
+      "status": "FULL_BANK_CREDIT",
+      "settledAmount": 39000.0,
+      "beneficiaryBankCredit": 39000.0,
+      "outstandingBalance": 0.0,
+      "availableM1": 39000.0,
+      "m1ReducedBy": 0.0,
+      "currency": "GBP",
+      "employeeId": "EMP-163536",
+      "uetr": "",
+      "beneficiaryAccount": "",
+      "beneficiaryBic": "",
+      "bankName": null,
+      "source": "ASSUMED_FULL_BANK_CREDIT",
+      "evidence": "korenet_settlement_equals_beneficiary_credit",
+      "notes": "No partial beneficiary bank credit recorded; M1 availability equals settled amount.",
+      "koreNetSettlementStatus": "SETTLED",
+      "bankAck": null
+    },
+    "creditLineId": "CL-EMP-163536-R-202606",
+    "creditLineTokens": [
+      "CLT-DISB-163536-88318EFE",
+      "CLT-STAT-163536-1441354B"
+    ],
+    "bankReference": "BK-REF-26FC4125BBE2",
+    "bankConfirmationId": "CLCONF-163536-6A9EFF7E",
+    "bankStamp": "CORRESPONDENT BANKING PARTNER - STAMPED AND SEALED",
+    "finalityCertificateId": "FIN-CERT-4D2EF90F6A57",
+    "uetr": "64059ad7-5d17-dafe-c2a9-757089211bec",
+    "status": "MATCHED",
+    "issues": []
+  },
+  "reconciliationStatus": "MATCHED",
+  "issues": []
+}

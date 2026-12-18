@@ -1,0 +1,33 @@
+{
+  "eventType": "rmb_fnb.compliance_bible.local_build",
+  "correlationId": "4884eac2-afe7-4d15-9aa0-86e85deeb4ba",
+  "causationId": "owner-sa-compliance-bible-20260910",
+  "timestampUtc": "2026-09-10T19:48:23.552973+00:00",
+  "status": "COMPLETE DISCUSSION DRAFT / NOT LEGAL ADVICE",
+  "chapters": 10,
+  "pages": 13,
+  "statutes": [
+    "Financial Intelligence Centre Act 38 of 2001",
+    "Banks Act 94 of 1990; Financial Sector Regulation Act 9 of 2017",
+    "Exchange Control Regulations, 1961, as amended; SARB Financial Surveillance Department",
+    "Financial Advisory and Intermediary Services Act 37 of 2002",
+    "National Payment System Act 78 of 1998",
+    "Companies Act 71 of 2008; King IV Report on Corporate Governance",
+    "Protection of Personal Information Act 4 of 2013",
+    "Income Tax Act 58 of 1962; Tax Administration Act 28 of 2011; Unemployment Insurance Contributions Act 4 of 2002",
+    "Prevention and Combating of Corrupt Activities Act 12 of 2004; Prevention of Organised Crime Act 121 of 1998",
+    "National Credit Act 34 of 2005; Competition Act 89 of 1998"
+  ],
+  "outputs": {
+    "SOUTH_AFRICA_COMPLIANCE_BIBLE.pdf": {
+      "path": "C:\\Code\\korenetnew\\deliverables\\rmb-fnb-jv\\2026-09-10\\SOUTH_AFRICA_COMPLIANCE_BIBLE.pdf",
+      "sha256": "0b7276a82b57b84378af3c9a361d236386653b758c65059b3bfbd605615ff3fc",
+      "bytes": 1057937
+    },
+    "SOUTH_AFRICA_COMPLIANCE_BIBLE.md": {
+      "path": "C:\\Code\\korenetnew\\deliverables\\rmb-fnb-jv\\2026-09-10\\SOUTH_AFRICA_COMPLIANCE_BIBLE.md",
+      "sha256": "b2bff36a2c980c1ed5291594fecd902d7173d8fccc8a0f6fa807d99028f0b336",
+      "bytes": 13090
+    }
+  }
+}

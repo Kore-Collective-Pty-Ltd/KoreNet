@@ -1,0 +1,83 @@
+# Standard Bank Operational Treasury H2H Intra-company Liquidity — value date 2026-10-01
+# RB-STANDARD-BANK-OP-TREASURY-H2H-INTRACOMPANY-LIQUIDITY-6030000000-20261001
+#
+# Reissue of the 2026-06-03 plan with value date 2026-10-01. Same 15-leg
+# hash-locked beneficiary set totalling ZAR 6,060,000,000 from the Standard Bank
+# operational treasury account (SBZAZAJJ) via host-to-host ISO 20022.
+#
+# INTEGRITY GUARDRAILS (non-negotiable):
+#  - Beneficiary account numbers are hash-locked in the committed plan; raw
+#    accounts are supplied only at execution and verified by SHA-256.
+#  - Dry-run by default: without parameters.transfers the dispatcher validates
+#    the draft and records READY evidence only.
+#  - Live batch dispatch routes through the Standard Bank H2H orchestrator
+#    (bank agent owned channel) and requires STANDARD_BANK_ISO20022_LIVE=1
+#    plus sovereign-stack OAuth credentials; skipDispatch/evidenceOnly keep
+#    the run to validation + evidence.
+#  - No execution without the exact confirmation phrase, RS256 approval
+#    envelope, PNR armed, kill-switch clear.
+#  - valueDate in parameters must equal the plan valueDate (2026-10-01).
+
+runbookId: RB-STANDARD-BANK-OP-TREASURY-H2H-INTRACOMPANY-LIQUIDITY-6030000000-20261001
+title: Standard Bank Operational Treasury H2H Intra-company Liquidity 6.06B (2026-10-01)
+version: "1.0.0"
+risk: CRITICAL
+confirmationPhrase: "CONFIRM RUNBOOK EXECUTION: RB-STANDARD-BANK-OP-TREASURY-H2H-INTRACOMPANY-LIQUIDITY-6030000000-20261001"
+supersedes: RB-STANDARD-BANK-OP-TREASURY-H2H-INTRACOMPANY-LIQUIDITY-6030000000-20260603
+
+phases:
+  preflight:
+    name: Gate and plan verification
+    requires:
+      - exact_confirmation_phrase
+      - signed_approval_envelope
+      - pnr_go_live_armed
+      - pnr_kill_switch_clear
+      - plan_artifacts_present        # deployments/sovereign_evidence/standard_bank_..._20261001/
+      - value_date_matches_plan       # parameters.valueDate must equal 2026-10-01
+    forbids:
+      - raw_account_persistence
+      - value_date_override
+
+  execute:
+    name: Hash-verify transfers and dispatch
+    note: Dry-run unless parameters.transfers supplies all 15 accounts.
+    steps:
+      - id: verify_transfers
+        description: SHA-256 verify each supplied accountNumber against the plan hash.
+      - id: h2h_dispatch
+        description: On SUBMITTED, dispatch the batch via
+                     korenet_infrastructure.sovereign.standard_bank_h2h_orchestrator
+                     (KoreNet API /standardbank/iso20022/h2h/liquidity-batch) unless
+                     skipDispatch/evidenceOnly is set.
+      - id: record_execution
+        description: Write redacted execution evidence under the sovereign evidence dir.
+
+  postflight:
+    name: Evidence
+    emits:
+      - execution_summary
+      - h2h_dispatch_result
+      - audit_trail_entry
+
+parameters:
+  required:
+    - executionIntentObject
+  optional:
+    - transfers
+    - valueDate          # must equal 2026-10-01 when supplied
+    - feeBearer          # must equal OUR when supplied
+    - dryRun
+    - skipDispatch       # verify + record only, no bank dispatch
+    - sourceAccount      # defaults to STANDARD_BANK_OPERATIONAL_TREASURY_ACCOUNT env
+    - waitForAcks
+    - ackTimeoutSeconds
+    - pollIntervalSeconds
+    - includeOmegaUltra
+
+guardrails:
+  customer_visible_requires: independent_bank_credit_confirmation
+  prohibited:
+    - "Writing raw account numbers to artifacts or logs"
+    - "Proceeding past preflight on hash mismatch"
+    - "Asserting bank delivery without H2H acknowledgement evidence"

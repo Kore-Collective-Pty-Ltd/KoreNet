@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<KoreNetLedgerDeposit xmlns="urn:korenet:ledger:deposit:1.0">
+  <IssuedAt>2026-05-26T19:11:13.721231+00:00</IssuedAt>
+  <DepositStatus>CERTIFIED_ON_FILE_PENDING_MERGE</DepositStatus>
+  <KoreId>KORE-LEDGER-SB-MARINEF-5BUSD-20260526-805D7C5F</KoreId>
+  <UETR>64251382-011e-454e-b048-ef2ddc4c2d11</UETR>
+  <TransactionReference>SB-TREASURY-5BUSD-20260526-805D7C5F</TransactionReference>
+  <MergeReference>MERGE-SMBC-4108061-20260526-805D7C5F</MergeReference>
+  <LedgerPostReference>LPOST-SB-5BUSD-20260526-805D7C5F</LedgerPostReference>
+  <Currency>USD</Currency>
+  <InstructedAmount>5000000000.00</InstructedAmount>
+  <OriginatorBIC>SBZAZAJJ</OriginatorBIC>
+  <OriginatorTreasury>Standard Bank Treasury</OriginatorTreasury>
+  <BeneficiaryName>Marine Foundation</BeneficiaryName>
+  <BeneficiaryAccount>4108061</BeneficiaryAccount>
+  <BeneficiaryBranch>200</BeneficiaryBranch>
+  <BeneficiaryBIC>SMBCJPJT</BeneficiaryBIC>
+  <VerificationHash>67ec2e283445f84a87c4575671cf2d0664be5585e4664cef229d819c5c8402b8</VerificationHash>
+  <BlockchainAnchor>d1c4ac57fac433e11c85c89f0c57dbc391ad13595cae97ee57e491ff9943f577</BlockchainAnchor>
+</KoreNetLedgerDeposit>

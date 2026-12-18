@@ -1,0 +1,21 @@
+{
+  "canonical_sha256": "219424c7b229279de4bb7eceafc8ea677e6618c4c5c893800b3fd4e36e7340a6",
+  "evidence": {
+    "api_detail": "skipped",
+    "api_ok": false,
+    "checks": [
+      "from vault present: FNB_ZAR_NOMFC_PRIMARY",
+      "to vault present: WFBIUS6S_CORRIDOR"
+    ],
+    "direction": "HUB_TO_CORRIDOR",
+    "failures": [],
+    "from_vault_id": "FNB_ZAR_NOMFC_PRIMARY",
+    "local_ok": true,
+    "pairing_id": "PAIR-WFBIUS6S",
+    "source": "activated.primaryCorridors",
+    "status": "RESOLVED_LOCAL",
+    "timestamp_utc": "2026-06-18T18:19:57Z",
+    "to_vault_id": "WFBIUS6S_CORRIDOR"
+  },
+  "lick_signature_hex": "3d5295c604b6a25331a91811408716428551185b654202c49d86615f13398064"
+}

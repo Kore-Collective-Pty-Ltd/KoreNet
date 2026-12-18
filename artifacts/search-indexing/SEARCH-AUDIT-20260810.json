@@ -1,0 +1,45 @@
+{
+  "deliverable": "Search Audit Output",
+  "auditId": "SEARCH-AUDIT-f01f8cd4-a750-41ba-b151-8089f34642c4",
+  "correlationId": "38c18591-d0fa-4960-bdc8-edd794e39740",
+  "generatedUtc": "2026-08-10T18:48:42.020868+00:00",
+  "incidentStatus": "OPEN_AWAITING_GOVERNED_ROLLOUT",
+  "verifiedLiveFacts": {
+    "affectedDomainCount": 10,
+    "liveCatalogRouteCount": 0,
+    "azureSearchServiceCount": 4,
+    "azureSearchIndexCount": 4,
+    "koresearchIndexCount": 0,
+    "nvidiasearchnewIndexCount": 0,
+    "reachableSiteCount": 9,
+    "unreachableSites": [
+      "korebank.cloud"
+    ]
+  },
+  "calculation": "Counts are recomputed from the attached sanitized Azure Search, live API route, domain GET, and local receipt records.",
+  "confidence": "High",
+  "limitations": [
+    "The repaired Search image has not been deployed.",
+    "A production PASS requires the governed rollout and a new live receipt.",
+    "Site reachability is not treated as Search visibility."
+  ],
+  "sources": {
+    "azureSearchExport": {
+      "sha256": "35c355ab4e32a46bfd3517c7c47432d7d7d2a43300fb4ebc40fd8fff0b2c5beb",
+      "source": "Azure AI Search data plane api-version=2025-09-01"
+    },
+    "domainHealth": {
+      "sha256": "e4254d6853fe0dc7efd03283325b82761d12de3832ef1530167cee40d7ba343e",
+      "source": "HTTPS GET for each affected domain"
+    },
+    "liveSearchSurface": {
+      "sha256": "32b890749d8b4659322faed97a1896aa778b8dde952723c8cc1542b895d01fb2",
+      "source": "https://search.korenet.cloud/status and /openapi.json"
+    },
+    "localRepairReceipt": {
+      "sha256": "f16b7ab47064feca3efdf71b3319c948f5940a5d90f0e996b7dcf0f9cc8c34d6",
+      "receiptId": "RCPT-KRN-2026-VS20260810203811",
+      "correlationId": "a1ea26d2-8742-4671-8df3-4319ab8961bf"
+    }
+  }
+}

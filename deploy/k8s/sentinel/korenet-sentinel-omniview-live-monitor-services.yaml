@@ -1,0 +1,42 @@
+# Stable short names expected by default-namespace ExternalName bridges and fleet config.
+apiVersion: v1
+kind: Service
+metadata:
+  name: sentinel-omniview
+  namespace: korenet
+  labels:
+    app.kubernetes.io/name: sentinel-omniview
+    app.kubernetes.io/component: omniview-alias
+spec:
+  type: ClusterIP
+  ports:
+    - name: http
+      port: 80
+      targetPort: 8080
+      protocol: TCP
+  selector:
+    app.kubernetes.io/instance: korenet-akskoreneet
+    app.kubernetes.io/name: sentinel-omniview
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: sentinel-live-monitor
+  namespace: korenet
+  labels:
+    app.kubernetes.io/name: sentinel-live-monitor
+    app.kubernetes.io/component: monitor-alias
+spec:
+  type: ClusterIP
+  ports:
+    - name: http
+      port: 80
+      targetPort: 8080
+      protocol: TCP
+    - name: grpc
+      port: 50051
+      targetPort: 50051
+      protocol: TCP
+  selector:
+    app.kubernetes.io/instance: korenet-akskoreneet
+    app.kubernetes.io/name: sentinel-live-monitor

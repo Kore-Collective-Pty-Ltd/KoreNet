@@ -1,0 +1,60 @@
+# Least-privilege RBAC for RB-FNB-EDGE-DEPLOY-001.
+#
+# Scoped to the three fnb-edge resources in the korenet namespace. Deliberately
+# grants no access to secrets, configmaps or ingresses: the runbook must not be
+# able to publish the edge or read credential material, only stand the dormant
+# workload up and verify it fails closed.
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: fnb-edge-deploy-executor
+  namespace: korenet
+  labels:
+    app.kubernetes.io/name: mcp-runbook-executor
+    app.kubernetes.io/part-of: korenet-mcp
+rules:
+  # create cannot be constrained by resourceNames; the name is fixed in the
+  # runbook's fixedScope and the manifest is hash-bound before any apply.
+  - apiGroups: ["apps"]
+    resources: ["deployments"]
+    verbs: ["create"]
+  - apiGroups: ["apps"]
+    resources: ["deployments"]
+    resourceNames: ["fnb-edge"]
+    verbs: ["get", "update", "patch", "delete"]
+  - apiGroups: ["apps"]
+    resources: ["deployments/status"]
+    resourceNames: ["fnb-edge"]
+    verbs: ["get"]
+  - apiGroups: [""]
+    resources: ["services", "serviceaccounts"]
+    verbs: ["create"]
+  - apiGroups: [""]
+    resources: ["services", "serviceaccounts"]
+    resourceNames: ["fnb-edge"]
+    verbs: ["get", "update", "patch", "delete"]
+  # Pod read for rollout evidence; create/delete for the short-lived in-cluster
+  # probe that proves /readyz fails closed.
+  - apiGroups: [""]
+    resources: ["pods"]
+    verbs: ["get", "list", "create", "delete"]
+  - apiGroups: [""]
+    resources: ["pods/log"]
+    verbs: ["get"]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: fnb-edge-deploy-executor
+  namespace: korenet
+  labels:
+    app.kubernetes.io/name: mcp-runbook-executor
+    app.kubernetes.io/part-of: korenet-mcp
+subjects:
+  - kind: ServiceAccount
+    name: mcp-runbook-executor-sa
+    namespace: korenet-copilot
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: Role
+  name: fnb-edge-deploy-executor

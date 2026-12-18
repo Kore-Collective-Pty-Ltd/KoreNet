@@ -1,0 +1,75 @@
+{
+  "receiptId": "RCPT-KRN-2026-VS20260825122011",
+  "kind": "verification-suite",
+  "correlationId": "d32c2801-4820-490f-b8e9-f7a8c54530f1",
+  "startedUtc": "2026-08-25T10:20:11.5627763Z",
+  "finishedUtc": "2026-08-25T10:20:11.8680055Z",
+  "readOnly": true,
+  "ingressIP": "172.191.98.135",
+  "clusterReachable": false,
+  "query": "",
+  "counts": {
+    "PASS": 3
+  },
+  "results": [
+    {
+      "priority": 1,
+      "domain": "KCM1",
+      "key": "kcm1-health",
+      "tool": "KCM1 Health",
+      "status": "PASS",
+      "evidence": {
+        "path": "/health",
+        "httpCode": 200,
+        "timeMs": 60.0,
+        "ingress": null,
+        "host": "kcm1.korenet.cloud",
+        "note": "KCM1 launch/financial platform"
+      },
+      "correlationId": "d32c2801-4820-490f-b8e9-f7a8c54530f1",
+      "atUtc": "2026-08-25T10:20:11.7605516Z"
+    },
+    {
+      "priority": 2,
+      "domain": "Search",
+      "key": "correlation-id-tracker",
+      "tool": "Correlation ID Tracker",
+      "status": "PASS",
+      "evidence": {
+        "minted": true,
+        "correlationId": "d32c2801-4820-490f-b8e9-f7a8c54530f1",
+        "propagatedToResults": true
+      },
+      "correlationId": "d32c2801-4820-490f-b8e9-f7a8c54530f1",
+      "atUtc": "2026-08-25T10:20:11.7788184Z"
+    },
+    {
+      "priority": 3,
+      "domain": "Banking",
+      "key": "banking-site-validator",
+      "tool": "Banking Site Validator",
+      "status": "PASS",
+      "evidence": {
+        "path": "/health",
+        "httpCode": 200,
+        "timeMs": 42.0,
+        "ingress": null,
+        "host": "korebank.korenet.cloud",
+        "note": "banking site availability"
+      },
+      "correlationId": "d32c2801-4820-490f-b8e9-f7a8c54530f1",
+      "atUtc": "2026-08-25T10:20:11.8520913Z"
+    }
+  ],
+  "missingTools": [],
+  "operatingRules": [
+    "discovery-before-request",
+    "use-existing-capability-first",
+    "evidence-before-representation",
+    "continue-from-existing-chain",
+    "preserve-continuity",
+    "avoid-duplication",
+    "no-new-runbooks",
+    "no-duplicate-orchestrators"
+  ]
+}

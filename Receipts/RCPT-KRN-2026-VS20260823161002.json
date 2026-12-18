@@ -1,0 +1,146 @@
+{
+  "receiptId": "RCPT-KRN-2026-VS20260823161002",
+  "kind": "verification-suite",
+  "correlationId": "fef794ce-2240-44e3-9331-89e05037accb",
+  "startedUtc": "2026-08-23T14:09:59.0796217Z",
+  "finishedUtc": "2026-08-23T14:10:02.9129977Z",
+  "readOnly": true,
+  "ingressIP": "172.191.98.135",
+  "clusterReachable": true,
+  "query": "Verify today's human payroll readiness and bank/vault approval visibility without executing payments",
+  "counts": {
+    "PASS": 7
+  },
+  "results": [
+    {
+      "priority": 1,
+      "domain": "KCM1",
+      "key": "kcm1-health",
+      "tool": "KCM1 Health",
+      "status": "PASS",
+      "evidence": {
+        "ingress": "default/korenet-kcm1",
+        "note": "KCM1 launch/financial platform",
+        "host": "kcm1.korenet.cloud",
+        "httpCode": 200,
+        "path": "/health",
+        "timeMs": 33.0
+      },
+      "correlationId": "fef794ce-2240-44e3-9331-89e05037accb",
+      "atUtc": "2026-08-23T14:10:02.4260285Z"
+    },
+    {
+      "priority": 1,
+      "domain": "Payroll",
+      "key": "payroll-readiness",
+      "tool": "Payroll Readiness",
+      "status": "PASS",
+      "evidence": {
+        "ingress": "default/crm-portal",
+        "note": "payroll readiness surface",
+        "host": "crm.korenet.cloud",
+        "httpCode": 200,
+        "path": "/health",
+        "timeMs": 38.0
+      },
+      "correlationId": "fef794ce-2240-44e3-9331-89e05037accb",
+      "atUtc": "2026-08-23T14:10:02.5259732Z"
+    },
+    {
+      "priority": 1,
+      "domain": "Payroll",
+      "key": "employee-record-checker",
+      "tool": "Employee Record Checker",
+      "status": "PASS",
+      "evidence": {
+        "ingress": "default/crm-portal",
+        "note": "employee record store reachability (counts require auth)",
+        "host": "crm.korenet.cloud",
+        "httpCode": 200,
+        "path": "/health",
+        "timeMs": 38.0
+      },
+      "correlationId": "fef794ce-2240-44e3-9331-89e05037accb",
+      "atUtc": "2026-08-23T14:10:02.5901315Z"
+    },
+    {
+      "priority": 1,
+      "domain": "Payroll",
+      "key": "benefits-link-checker",
+      "tool": "Benefits Link Checker",
+      "status": "PASS",
+      "evidence": {
+        "ingress": "default/crm-portal",
+        "note": "benefits links surface",
+        "host": "crm.korenet.cloud",
+        "httpCode": 200,
+        "path": "/health",
+        "timeMs": 35.0
+      },
+      "correlationId": "fef794ce-2240-44e3-9331-89e05037accb",
+      "atUtc": "2026-08-23T14:10:02.6497290Z"
+    },
+    {
+      "priority": 3,
+      "domain": "Banking",
+      "key": "banking-site-validator",
+      "tool": "Banking Site Validator",
+      "status": "PASS",
+      "evidence": {
+        "ingress": "korenet/bank-dashboard",
+        "note": "banking site availability",
+        "host": "bank.korenet.cloud",
+        "httpCode": 200,
+        "path": "/health",
+        "timeMs": 33.0
+      },
+      "correlationId": "fef794ce-2240-44e3-9331-89e05037accb",
+      "atUtc": "2026-08-23T14:10:02.7178248Z"
+    },
+    {
+      "priority": 7,
+      "domain": "Compliance",
+      "key": "role-verification",
+      "tool": "Role Verification",
+      "status": "PASS",
+      "evidence": {
+        "ingress": "korenet/korenet-akskoreneet-auth",
+        "note": "identity/role surface",
+        "host": "auth.korenet.cloud",
+        "httpCode": 200,
+        "path": "/health",
+        "timeMs": 51.0
+      },
+      "correlationId": "fef794ce-2240-44e3-9331-89e05037accb",
+      "atUtc": "2026-08-23T14:10:02.8045236Z"
+    },
+    {
+      "priority": 7,
+      "domain": "Compliance",
+      "key": "kyc-aml-status",
+      "tool": "KYC/AML Status",
+      "status": "PASS",
+      "evidence": {
+        "ingress": "korenet/korenet-akskoreneet-compliance",
+        "note": "KYC/AML surface",
+        "host": "compliance.korenet.cloud",
+        "httpCode": 200,
+        "path": "/health",
+        "timeMs": 40.0
+      },
+      "correlationId": "fef794ce-2240-44e3-9331-89e05037accb",
+      "atUtc": "2026-08-23T14:10:02.8773033Z"
+    }
+  ],
+  "missingTools": [],
+  "operatingRules": [
+    "discovery-before-request",
+    "use-existing-capability-first",
+    "evidence-before-representation",
+    "continue-from-existing-chain",
+    "preserve-continuity",
+    "avoid-duplication",
+    "no-new-runbooks",
+    "no-duplicate-orchestrators"
+  ]
+}

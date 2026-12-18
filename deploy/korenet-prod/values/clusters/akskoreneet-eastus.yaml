@@ -1,0 +1,40 @@
+# Cluster: akskoreneet | Region: eastus | Class: m (medium)
+# Primary production cluster in East US
+global:
+  clusterName: akskoreneet
+  clusterClass: m
+  region: eastus
+  environment: production
+
+ingress:
+  enabled: true
+  className: nginx
+  annotations:
+    nginx.ingress.kubernetes.io/ssl-redirect: "true"
+    nginx.ingress.kubernetes.io/force-ssl-redirect: "true"
+  hosts:
+    api: "api.korenet.cloud"
+    bankApi: "bank-api.korenet.cloud"
+    command: "command.korenet.cloud"
+    treasury: "treasury.korenet.cloud"
+    vault: "vault.korenet.cloud"
+    settlement: "settlement.korenet.cloud"
+    openbanking: "openbanking.korenet.cloud"
+    bond: "bond.korenet.cloud"
+    crypto: "crypto.korenet.cloud"
+    one: "one.korenet.cloud"
+    globalmesh: "globalmesh.korenet.cloud"
+    governance: "governance.korenet.cloud"
+    compliance: "compliance.korenet.cloud"
+    security: "security.korenet.cloud"
+
+ingress-nginx:
+  controller:
+    service:
+      loadBalancerIP: "172.191.98.135"
+      annotations:
+        service.beta.kubernetes.io/azure-load-balancer-resource-group: "MC_korenetprod_akskoreneet_eastus"
+
+networking:
+  loadBalancerIP: "172.191.98.135"
+  serviceType: "LoadBalancer"

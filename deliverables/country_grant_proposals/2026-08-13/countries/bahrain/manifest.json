@@ -1,0 +1,59 @@
+{
+  "schema": "korenet.country-grant-proposal-pack/v1",
+  "generatedDate": "2026-08-13",
+  "proposalStatus": "CONDITIONAL PROPOSAL - NO FUNDS COMMITTED OR DISBURSED",
+  "country": "Bahrain",
+  "iso2": "BH",
+  "iso3": "BHR",
+  "region": "Asia",
+  "capital": "Manama",
+  "centralBank": "Central Bank of Bahrain",
+  "currency": "BHD",
+  "configuredFxRate": "0.376",
+  "proposedGrantUsd": "50000000000.00",
+  "calculatedLocalEquivalent": "18800000000.00",
+  "registryPath": "korenet_infrastructure/sovereign/global_nations_registry.py",
+  "registrySha256": "8fdbba0e4e62cf2efbfbb0eed12bb20d0162ad9efa70875df0f77d12d32c986e",
+  "fundsCommitted": false,
+  "fundsDisbursed": false,
+  "credentialsIssued": false,
+  "bankInstructionCreated": false,
+  "documents": [
+    {
+      "filename": "00_Cover_Letter.pdf",
+      "title": "Sovereign Development Proposal Cover Letter",
+      "sha256": "f4ab263308513dfbe2ab12a0fe0d1f26a120c406f4ffe63b350455afdcca33ec",
+      "sizeBytes": 3760
+    },
+    {
+      "filename": "01_Executive_Grant_Proposal.pdf",
+      "title": "Executive Grant Proposal",
+      "sha256": "064f929e29d426058d921d39f444c8dcbc604b5e6362066a659288f8e45aa95b",
+      "sizeBytes": 4109
+    },
+    {
+      "filename": "02_Country_and_Funding_Profile.pdf",
+      "title": "Country and Funding Profile",
+      "sha256": "a66710515030f139c64632be9441d8052f03bf08bc4f5adeb58350d9d5ba1648",
+      "sizeBytes": 3819
+    },
+    {
+      "filename": "03_Technical_and_Security_Overview.pdf",
+      "title": "Technical and Security Overview",
+      "sha256": "6f3d0e240913dc91f55b064ac35365001ad8c194ef5b0789d706f0c7233a830c",
+      "sizeBytes": 3916
+    },
+    {
+      "filename": "04_Governance_Due_Diligence_and_Controls.pdf",
+      "title": "Governance, Due Diligence and Controls",
+      "sha256": "1ec81ad8a25bc150accce9c175bcb0a5dc4845d3c02a1612d9d5beb630ad24e7",
+      "sizeBytes": 3814
+    },
+    {
+      "filename": "05_Implementation_and_Onboarding_Plan.pdf",
+      "title": "Implementation and Onboarding Plan",
+      "sha256": "d9609ae8d9d252c0cccd39992768ce5bbe03e452effe38fbfaeed52e61bcbad7",
+      "sizeBytes": 4948
+    }
+  ]
+}

@@ -1,0 +1,73 @@
+{
+  "description": "KoreNet Omega 10 — ASF Azure Service Bus (EventBus) message schemas. Event topic: sentinel-events. Error topic: korenet-infrastructure-errors. Every message carries correlationId + severity + source.",
+  "topics": {
+    "sentinel-events": {
+      "direction": "publish",
+      "subscription": "korenet-asf-consumer",
+      "messages": [
+        {
+          "subject": "asf.factory.report",
+          "contentType": "application/json",
+          "applicationProperties": {
+            "severity": "LOW",
+            "source": "omega10-autonomous-software-factory"
+          },
+          "body": {
+            "korenet_event": {
+              "eventType": "asf.factory.report",
+              "correlationId": "uuid",
+              "severity": "LOW",
+              "source": "omega10-autonomous-software-factory",
+              "timestamp": "ISO8601",
+              "data": {
+                "overallDeliveryHealth": "number",
+                "pipelineCount": "integer",
+                "proposalCount": "integer",
+                "doraBand": "ELITE|HIGH|MEDIUM|LOW|null"
+              }
+            }
+          }
+        }
+      ]
+    },
+    "korenet-infrastructure-errors": {
+      "direction": "publish",
+      "description": "All caught errors route here (NO_SILENT_FAILURES).",
+      "messages": [
+        {
+          "subject": "<ERROR_CODE>",
+          "contentType": "application/json",
+          "applicationProperties": {
+            "severity": "HIGH",
+            "source": "omega10-autonomous-software-factory",
+            "errorCode": "string"
+          },
+          "body": {
+            "correlationId": "uuid",
+            "causationId": "uuid|null",
+            "severity": "LOW|MEDIUM|HIGH|CRITICAL",
+            "topic": "korenet-infrastructure-errors",
+            "source": "omega10-autonomous-software-factory",
+            "component": "omega10-autonomous-software-factory",
+            "timestamp": "ISO8601",
+            "error": {
+              "code": "string",
+              "message": "string",
+              "category": "infrastructure"
+            },
+            "context": {}
+          }
+        }
+      ]
+    }
+  },
+  "errorCodes": [
+    "LICK_KEY_NOT_PROVISIONED",
+    "JWT_MISSING",
+    "JWT_INVALID",
+    "JWT_KEY_NOT_PROVISIONED",
+    "UPSTREAM_NOT_CONFIGURED",
+    "UPSTREAM_HTTP_ERROR",
+    "UPSTREAM_UNREACHABLE"
+  ]
+}

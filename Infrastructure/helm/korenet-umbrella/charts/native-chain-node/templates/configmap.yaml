@@ -1,0 +1,12 @@
+{{- if and .Values.enabled .Values.configFiles }}
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: {{ include "native-chain-node.fullname" . }}-config
+  labels: {{ include "native-chain-node.labels" . | nindent 4 }}
+data:
+  {{- range $name, $content := .Values.configFiles }}
+  {{ $name }}: |
+    {{- $content | nindent 4 }}
+  {{- end }}
+{{- end }}

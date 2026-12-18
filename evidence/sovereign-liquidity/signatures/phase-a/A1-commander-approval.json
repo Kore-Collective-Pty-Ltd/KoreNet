@@ -1,0 +1,24 @@
+{
+  "status": "APPROVED",
+  "notes": "Attested per signed role form in evidence/signatures/ (Commander)",
+  "artifactRef": "vault-charter-vii-x.pdf",
+  "artifactHash": "db9b06e1560fc013b5d9a60ede0d12277812a60ce1c1a7b0d4c77c613e560235",
+  "signerId": "bm2026",
+  "checkpointId": "A1",
+  "role": "Commander",
+  "signerName": "Bryan Wayne Maiden",
+  "policyVersion": "1.0.0",
+  "multisigTxRef": "MSIG-A1-bm2026",
+  "phase": "phase-a",
+  "timestamp": "2026-06-18T10:34:19Z",
+  "correlationId": "e19d8754-dba6-4388-b485-7bc52e6374e0",
+  "requiredQuorum": {
+    "rule": "2-of-3-distinct",
+    "type": "phase-minimum",
+    "roles": [
+      "Commander",
+      "Operator"
+    ]
+  },
+  "approvalWindow": "sl-preflight-20260613-482917"
+}

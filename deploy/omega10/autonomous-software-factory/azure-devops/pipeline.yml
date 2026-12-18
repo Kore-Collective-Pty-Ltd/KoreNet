@@ -1,0 +1,120 @@
+# KoreNet Omega 10 — Autonomous Software Factory (Azure DevOps, WIF only).
+trigger:
+  branches:
+    include: [main]
+  paths:
+    include:
+      - services/omega10/autonomous-software-factory/*
+      - Tools/mcp-software-factory-server/*
+      - deploy/omega10/autonomous-software-factory/*
+
+pr:
+  paths:
+    include:
+      - services/omega10/autonomous-software-factory/*
+      - Tools/mcp-software-factory-server/*
+
+variables:
+  acrName: korenetsacr
+  resourceGroup: korenetprod
+  aksCluster: akskoreneet
+  asfImage: omega10-autonomous-software-factory
+  mcpImage: mcp-software-factory-server
+  azureServiceConnection: korenet-oidc-federated
+  imageTag: '1.0.0-$(Build.BuildId)'
+
+stages:
+  - stage: Test
+    displayName: Test & Lint
+    jobs:
+      - job: Python
+        pool:
+          vmImage: ubuntu-latest
+        steps:
+          - task: UsePythonVersion@0
+            inputs:
+              versionSpec: '3.11'
+          - script: |
+              cd services/omega10/autonomous-software-factory
+              python -m pip install --upgrade pip
+              pip install -r requirements.txt
+              pip install pytest black isort
+              black --check asf tests
+              isort --check-only --profile black asf tests
+            displayName: Install + lint
+          - script: |
+              cd services/omega10/autonomous-software-factory
+              export ASF_LICK_ALLOW_DEV_KEY=true ASF_AUTH_ENFORCE=false PYTHONPATH=$PWD
+              pytest tests/ -q --junitxml=$(Build.ArtifactStagingDirectory)/pytest.xml
+            displayName: Unit tests
+          - task: PublishTestResults@2
+            condition: always()
+            inputs:
+              testResultsFiles: '$(Build.ArtifactStagingDirectory)/pytest.xml'
+              testRunTitle: 'ASF Python tests'
+      - job: Mcp
+        pool:
+          vmImage: ubuntu-latest
+        steps:
+          - task: NodeTool@0
+            inputs:
+              versionSpec: '20.x'
+          - script: |
+              cd Tools/mcp-software-factory-server
+              npm install --ignore-scripts
+              npm run build
+              npm run lint
+            displayName: Build + lint MCP server
+
+  - stage: Build
+    displayName: Build & Push Images
+    dependsOn: Test
+    condition: and(succeeded(), ne(variables['Build.Reason'], 'PullRequest'))
+    jobs:
+      - job: AcrBuild
+        pool:
+          vmImage: ubuntu-latest
+        steps:
+          - task: AzureCLI@2
+            inputs:
+              azureSubscription: $(azureServiceConnection)
+              scriptType: bash
+              scriptLocation: inlineScript
+              inlineScript: |
+                az acr build --registry $(acrName) \
+                  --image $(asfImage):$(imageTag) \
+                  --file services/omega10/autonomous-software-factory/Dockerfile \
+                  services/omega10/autonomous-software-factory
+                az acr build --registry $(acrName) \
+                  --image $(mcpImage):$(imageTag) \
+                  --file Tools/mcp-software-factory-server/Dockerfile \
+                  Tools/mcp-software-factory-server
+
+  - stage: Deploy
+    displayName: Deploy to AKS
+    dependsOn: Build
+    condition: and(succeeded(), eq(variables['Build.SourceBranch'], 'refs/heads/main'))
+    jobs:
+      - deployment: Rollout
+        environment: production
+        pool:
+          vmImage: ubuntu-latest
+        strategy:
+          runOnce:
+            deploy:
+              steps:
+                - task: AzureCLI@2
+                  inputs:
+                    azureSubscription: $(azureServiceConnection)
+                    scriptType: bash
+                    scriptLocation: inlineScript
+                    inlineScript: |
+                      az aks get-credentials -g $(resourceGroup) -n $(aksCluster) --overwrite-existing
+                      kubectl set image deployment/omega10-autonomous-software-factory \
+                        asf=$(acrName).azurecr.io/$(asfImage):$(imageTag) -n default
+                      kubectl set image deployment/mcp-software-factory \
+                        mcp=$(acrName).azurecr.io/$(mcpImage):$(imageTag) -n default
+                      kubectl rollout status deployment/omega10-autonomous-software-factory -n default --timeout=180s || \
+                        { kubectl rollout undo deployment/omega10-autonomous-software-factory -n default; exit 1; }
+                      kubectl rollout status deployment/mcp-software-factory -n default --timeout=180s || \
+                        { kubectl rollout undo deployment/mcp-software-factory -n default; exit 1; }

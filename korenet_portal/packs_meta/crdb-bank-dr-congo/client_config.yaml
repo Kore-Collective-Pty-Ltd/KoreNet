@@ -1,0 +1,62 @@
+# KoreNet Rails — Tenant Configuration
+# Tenant: Crdb Bank Dr Congo
+# Subdomain: crdb-bank-dr-congo.korenet.cloud
+# Generated: May 27, 2026
+
+tenant:
+  id: crdb-bank-dr-congo
+  name: "Crdb Bank Dr Congo"
+  type: "Commercial Bank"
+  subdomain: crdb-bank-dr-congo.korenet.cloud
+  registration: "Kore Collective (Pty) Ltd · 2020/118214/07"
+  swift_code:        CORUCD3L
+  branch_code:       "000070"
+  jurisdiction:      BCC
+  regulatory_tier:   TIER_1_INSTITUTIONAL
+  weekly_limit:      "500000000.00"
+  settlement_currency: CDF
+  country:           CD
+  country_name:      "Democratic Republic of the Congo"
+
+endpoints:
+  portal: https://korenet.cloud
+  rails:  https://crdb-bank-dr-congo.korenet.cloud
+  api:    https://api.korenet.cloud
+  oauth:  https://auth.korenet.cloud
+  token_url: https://auth.korenet.cloud/oauth2/token
+  jwks_url: https://auth.korenet.cloud/.well-known/jwks.json
+  openid_configuration: https://auth.korenet.cloud/.well-known/openid-configuration
+
+oauth2:
+  grant_type: client_credentials
+  client_id: "cr_929e68f28334c1bb737839adcbe72389"
+  client_secret: REDACTED_PROVIDED_AT_BUILD_FROM_KEY_VAULT
+  audience:
+    - https://api.korenet.cloud
+    - https://crdb-bank-dr-congo.korenet.cloud
+  scope: "rails:read rails:write transfers:read transfers:write vault:read ledger:read sentinel:read kip:submit vault:write vault:pair transfers:bulk compliance:read"
+
+mtls:
+  enabled: true
+  client_certificate: certificates/crdb-bank-dr-congo-client.crt
+  client_key:         certificates/crdb-bank-dr-congo-client.key
+  client_bundle_pem:  certificates/crdb-bank-dr-congo-client.pem
+  client_bundle_pfx:  certificates/crdb-bank-dr-congo-client.pfx
+  client_fullchain:   certificates/crdb-bank-dr-congo-client.fullchain.pem
+  pfx_passphrase:     "REDACTED_PROVIDED_AT_BUILD_FROM_KEY_VAULT"
+  issuing_ca:         certificates/korenet-issuing-ca.crt
+  sha256_fingerprint: "13:32:32:72:14:EF:88:A8:EB:FD:15:0A:53:50:48:C3:E5:93:6B:FE:30:33:58:91:BD:70:79:6A:FD:EB:C5:38"
+  sha1_fingerprint:   "7E:4F:AE:81:FA:17:E4:C2:1F:AF:C6:67:34:1A:16:7A:2B:00:07:63"
+  subject_dn:         "CD, ST = Republic, L = Republic, O = KoreNet Rails, OU = Crdb Bank Dr Congo, CN = crdb-bank-dr-congo.korenet.cloud, emailAddress = ops@crdb-bank-dr-congo.korenet.cloud"
+  valid_from:         "May 27, 2026"
+  valid_until:        "May 27, 2027"
+
+security:
+  jwt_algorithm: HS256
+  jwt_kid: korenet-rails-hs256-g1
+  jwt_secret_env: CRDB_BANK_DR_CONGO_JWT_SECRET
+  bearer_token_env: CRDB_BANK_DR_CONGO_JWT
+  fail_closed: true
+  lick_signing: required
+  sentinel_tier: B
+  signatories_required: 2

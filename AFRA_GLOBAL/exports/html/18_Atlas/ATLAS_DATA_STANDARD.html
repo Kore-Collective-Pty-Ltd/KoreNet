@@ -1,0 +1,347 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'"><title>Atlas Data Standard</title><style>body{margin:0;background:#f4f1e9;color:#16201c;font:17px/1.65 Arial,sans-serif}
+header,main,footer{max-width:1000px;margin:auto;padding:24px}header{border-bottom:3px solid #cda349}
+h1,h2,h3,h4,h5,h6{font-family:Georgia,serif;color:#0c2c25;line-height:1.25;overflow-wrap:anywhere}
+h1{font-size:32px}h2{font-size:25px}h3{font-size:21px}a{color:#163f34;overflow-wrap:anywhere}
+a:focus-visible,[tabindex]:focus-visible{outline:3px solid #b85c38;outline-offset:3px}
+.table-scroll{overflow-x:auto}table{border-collapse:collapse;width:100%;font-size:15px;margin:16px 0}
+th{background:#163f34;color:#fffdf8;text-align:left}td,th{padding:9px;border:1px solid #cfc9bc;vertical-align:top;overflow-wrap:anywhere}
+blockquote{border-left:3px solid #163f34;margin-left:0;padding-left:18px}pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#e9e4d8;padding:16px}
+code{font-family:Arial,sans-serif}p,li,footer{overflow-wrap:anywhere}.identity{font-family:Georgia,serif;font-size:24px}
+@media(max-width:600px){header,main,footer{padding:16px}h1{font-size:28px}}
+@media print{body{background:white}.table-scroll{overflow:visible}thead{display:table-header-group}tr{break-inside:avoid}}
+</style></head><body><header><div class="identity">AFRA Global</div><div>KoreNation</div><p>INTERNAL DOCUMENT EXPORT | No approval, legal readiness or independent verification implied.</p><p>Source status: DRAFT — pending Owner approval</p><a href="../../../18_Atlas/ATLAS_DATA_STANDARD.md">Source manuscript: 18_Atlas/ATLAS_DATA_STANDARD.md</a></header><main><h1 id="atlas-data-standard">Atlas Data Standard</h1>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Document table"><table><thead><tr><th scope="col">Field</th>
+<th scope="col">Value</th>
+</tr>
+</thead>
+<tbody><tr><td><strong>Title</strong></td>
+<td>Atlas Data Standard — Rules Governing Every Volume</td>
+</tr>
+<tr><td><strong>Document ID</strong></td>
+<td>AFRA-18-ATLAS-DATA-STANDARD</td>
+</tr>
+<tr><td><strong>Version</strong></td>
+<td>1.0.0</td>
+</tr>
+<tr><td><strong>Status</strong></td>
+<td>DRAFT — pending Owner approval</td>
+</tr>
+<tr><td><strong>Purpose</strong></td>
+<td>Set the binding rules for how atlas data is sourced, classified, rendered and described.</td>
+</tr>
+<tr><td><strong>Scope</strong></td>
+<td>All seven atlas volumes and every plate. Excludes licence terms (<a href="../34_Data/SOURCE_LICENSING.html">../34_Data/SOURCE_LICENSING.md</a>).</td>
+</tr>
+<tr><td><strong>Inherits</strong></td>
+<td><a href="../00_Programme_Governance/CHARTER_OF_ASSUMPTIONS.html">Charter of Assumptions</a> — Articles 3, 4.3, 4.4, 9.1</td>
+</tr>
+<tr><td><strong>Owner</strong></td>
+<td>Data Director</td>
+</tr>
+<tr><td><strong>Assurance</strong></td>
+<td>Research Lead</td>
+</tr>
+<tr><td><strong>Generated</strong></td>
+<td>2026-09-08</td>
+</tr>
+</tbody>
+</table>
+</div><hr><h2 id="1-the-standard-in-one-rule">1. THE STANDARD IN ONE RULE</h2>
+<p><strong>An atlas figure is a claim about the world.</strong> It carries the same evidence<br>
+burden as any other claim in this programme, and the fact that it appears in a<br>
+table or on a map does not reduce that burden.</p>
+<p>Maps and tables are unusually persuasive. A number in a chart reads as measured<br>
+even when it was estimated, and a country shaded on a map reads as known even when<br>
+its data is absent. Everything below exists because of that asymmetry.</p>
+<hr><h2 id="2-sourcing">2. SOURCING</h2>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Document table"><table><thead><tr><th scope="col">ID</th>
+<th scope="col">Rule</th>
+</tr>
+</thead>
+<tbody><tr><td>S-1</td>
+<td>Every dataset is licensed <strong>for the use made of it</strong> before ingest (ATL-01)</td>
+</tr>
+<tr><td>S-2</td>
+<td>Every figure cites publisher, series identifier and vintage (ATL-02)</td>
+</tr>
+<tr><td>S-3</td>
+<td>Licence terms are read from the publisher&#x27;s own page, never from recall</td>
+</tr>
+<tr><td>S-4</td>
+<td>A licence unverified within 12 months is treated as unverified</td>
+</tr>
+<tr><td>S-5</td>
+<td>Reachability is <strong>not</strong> permission — HTTP 200 establishes nothing about rights</td>
+</tr>
+</tbody>
+</table>
+</div><h3 id="21-enforced-in-tooling">2.1 Enforced in tooling</h3>
+<p><code>brand.Source</code> requires publisher, series, vintage <strong>and</strong> licence. <code>brand.chart()</code><br>
+raises <code>UnsourcedChartError</code> without one. A plate cannot be produced from an<br>
+unlicensed or unsourced dataset even by mistake.</p>
+<hr><h2 id="3-generation-not-transcription">3. GENERATION, NOT TRANSCRIPTION</h2>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Document table"><table><thead><tr><th scope="col">ID</th>
+<th scope="col">Rule</th>
+</tr>
+</thead>
+<tbody><tr><td>G-1</td>
+<td>Atlas documents are <strong>generated from the licensed store</strong>, never hand-typed</td>
+</tr>
+<tr><td>G-2</td>
+<td>A figure typed by a person is a figure that can drift from its source</td>
+</tr>
+<tr><td>G-3</td>
+<td>Generators are idempotent; re-running reproduces the document exactly</td>
+</tr>
+<tr><td>G-4</td>
+<td>The vintage recorded in each volume identifies the retrieval that produced it</td>
+</tr>
+</tbody>
+</table>
+</div><hr><h2 id="4-missing-data">4. MISSING DATA</h2>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Document table"><table><thead><tr><th scope="col">ID</th>
+<th scope="col">Rule</th>
+</tr>
+</thead>
+<tbody><tr><td>M-1</td>
+<td>Missing data is shown as missing. <strong>Never</strong> rendered as zero (ATL-08)</td>
+</tr>
+<tr><td>M-2</td>
+<td>Null and zero are distinct at ingest, in storage, in aggregation and in render</td>
+</tr>
+<tr><td>M-3</td>
+<td>Charts render absence as a hatched panel, not an empty bar</td>
+</tr>
+<tr><td>M-4</td>
+<td>Aggregates sum only the figures held, and say so</td>
+</tr>
+<tr><td>M-5</td>
+<td>No interpolation across countries without a labelled method (ATL-07)</td>
+</tr>
+</tbody>
+</table>
+</div><h3 id="41-coverage-is-counted-by-country-not-by-null">4.1 Coverage is counted by country, not by null</h3>
+<p>The ingest uses the World Bank <code>mrnev</code> parameter, which returns <strong>only non-null<br>
+observations</strong>. A null count would therefore always read zero and would say<br>
+nothing about coverage.</p>
+<p>Coverage is reported as <em>countries with data / countries in the volume</em>. A country<br>
+absent from a series has no data for it.</p>
+<hr><h2 id="5-classification">5. CLASSIFICATION</h2>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Document table"><table><thead><tr><th scope="col">ID</th>
+<th scope="col">Rule</th>
+</tr>
+</thead>
+<tbody><tr><td>C-1</td>
+<td>Two classifications are carried: the programme&#x27;s <strong>continent</strong> convention and the publisher&#x27;s <strong>region</strong></td>
+</tr>
+<tr><td>C-2</td>
+<td>Neither is presented as the truth; where they disagree, the disagreement is shown</td>
+</tr>
+<tr><td>C-3</td>
+<td>Publisher regions are read from the ingested reference at build time, <strong>never hardcoded</strong></td>
+</tr>
+<tr><td>C-4</td>
+<td>Continent sets are a convention for organising the atlas — <strong>not</strong> a geographic or political ruling</td>
+</tr>
+<tr><td>C-5</td>
+<td>Every build proves the convention is total (no unassigned country) and disjoint (no overlap)</td>
+</tr>
+</tbody>
+</table>
+</div><h3 id="51-why-c-3-is-a-rule-and-not-a-preference">5.1 Why C-3 is a rule and not a preference</h3>
+<p>The World Bank renamed <em>&quot;Middle East &amp; North Africa&quot;</em> to <em>&quot;Middle East, North<br>
+Africa, Afghanistan &amp; Pakistan&quot;</em>, moving two South Asian countries into it. Code<br>
+matching the old string returns nothing — <strong>silently</strong>. It does not raise; it<br>
+reads as no data.</p>
+<h3 id="52-why-c-5-is-checked-on-every-build">5.2 Why C-5 is checked on every build</h3>
+<p>An unassigned country vanishes from every volume without error. An overlapping one<br>
+is counted twice in every aggregate. Both are cheap to check and expensive to<br>
+discover late.</p>
+<hr><h2 id="6-boundaries-and-maps">6. BOUNDARIES AND MAPS</h2>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Document table"><table><thead><tr><th scope="col">ID</th>
+<th scope="col">Rule</th>
+</tr>
+</thead>
+<tbody><tr><td>B-1</td>
+<td>One declared authoritative boundary source, named on every map (ATL-03)</td>
+</tr>
+<tr><td>B-2</td>
+<td>Disputed boundaries shown <strong>as disputed</strong>; the programme takes no position (ATL-04)</td>
+</tr>
+<tr><td>B-3</td>
+<td>WGS 84 (EPSG:4326) unless a national grid is required and declared (ATL-06)</td>
+</tr>
+<tr><td>B-4</td>
+<td>Boundary versions are pinned and reproducible</td>
+</tr>
+<tr><td>B-5</td>
+<td>No map implies programme jurisdiction over any territory (ATL-09)</td>
+</tr>
+<tr><td>B-6</td>
+<td>A source absent from the publisher&#x27;s list is recorded as absent, without comment</td>
+</tr>
+</tbody>
+</table>
+</div><h3 id="61-on-b-2-and-b-6">6.1 On B-2 and B-6</h3>
+<p>Silently resolving a disputed boundary makes a political claim the programme has<br>
+no standing to make. Equally, a country absent from a source&#x27;s list is a fact about<br>
+that source&#x27;s coverage — recorded plainly, with no inference drawn about status.</p>
+<hr><h2 id="7-description">7. DESCRIPTION</h2>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Document table"><table><thead><tr><th scope="col">ID</th>
+<th scope="col">Rule</th>
+</tr>
+</thead>
+<tbody><tr><td>D-1</td>
+<td>Every volume states what it <strong>cannot</strong> show, and why</td>
+</tr>
+<tr><td>D-2</td>
+<td>Conflicting sources are reported as <code>DISPUTED</code>, not resolved (Article 3.3)</td>
+</tr>
+<tr><td>D-3</td>
+<td>The most likely misuse of each volume is named explicitly</td>
+</tr>
+<tr><td>D-4</td>
+<td>Observation years are shown, not harmonised</td>
+</tr>
+<tr><td>D-5</td>
+<td>Aggregates state that they are sums of held figures, not estimates</td>
+</tr>
+</tbody>
+</table>
+</div><h3 id="71-the-named-misuse">7.1 The named misuse</h3>
+<p>Every volume names disaggregating a national figure to a province and presenting<br>
+it as measured. That is the most probable misuse of national-level data in a<br>
+programme that operates provincially, and naming it is cheaper than correcting it<br>
+afterwards.</p>
+<hr><h2 id="8-what-would-breach-this-standard">8. WHAT WOULD BREACH THIS STANDARD</h2>
+<ol start="1"><li><p>A figure with no cited publisher, series and vintage.</p>
+</li>
+<li><p>A zero standing in for an absence.</p>
+</li>
+<li><p>A hardcoded publisher region name.</p>
+</li>
+<li><p>A hand-typed figure in a generated volume.</p>
+</li>
+<li><p>A map with an unnamed boundary source.</p>
+</li>
+<li><p>A disputed boundary drawn as settled.</p>
+</li>
+<li><p>A provincial claim derived from a national figure.</p>
+</li>
+<li><p>A licence assumed from reachability.</p>
+</li>
+</ol>
+<hr><h2 id="dependencies">DEPENDENCIES</h2>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Document table"><table><thead><tr><th scope="col">Dependency</th>
+<th scope="col">Source</th>
+</tr>
+</thead>
+<tbody><tr><td>Charter Articles 3, 4.3, 4.4, 9.1</td>
+<td><code>00_Programme_Governance</code></td>
+</tr>
+<tr><td>Licence terms</td>
+<td><a href="../34_Data/SOURCE_LICENSING.html">../34_Data/SOURCE_LICENSING.md</a></td>
+</tr>
+<tr><td>Source availability</td>
+<td><a href="../34_Data/EXTENDED_SOURCE_REGISTER.html">../34_Data/EXTENDED_SOURCE_REGISTER.md</a></td>
+</tr>
+<tr><td>Classification</td>
+<td><code>_tooling/regions.py</code></td>
+</tr>
+<tr><td>Enforcement</td>
+<td><code>_tooling/brand.py</code>, <code>_tooling/make_atlas.py</code></td>
+</tr>
+</tbody>
+</table>
+</div><h2 id="references">REFERENCES</h2>
+<ol start="1"><li><p><a href="../00_Programme_Governance/CHARTER_OF_ASSUMPTIONS.html">Charter of Assumptions</a></p>
+</li>
+<li><p><a href="SOURCE_LICENCE_REGISTER.html">SOURCE_LICENCE_REGISTER.md</a></p>
+</li>
+<li><p><a href="GLOBAL_ATLAS.html">GLOBAL_ATLAS.md</a></p>
+</li>
+<li><p><a href="../34_Data/DATA_CATALOGUE.html">../34_Data/DATA_CATALOGUE.md</a></p>
+</li>
+</ol>
+<h2 id="approvals">APPROVALS</h2>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Document table"><table><thead><tr><th scope="col">Role</th>
+<th scope="col">Name</th>
+<th scope="col">Status</th>
+<th scope="col">Date</th>
+</tr>
+</thead>
+<tbody><tr><td>Programme Owner</td>
+<td>Bryan Wayne Maiden</td>
+<td>PENDING</td>
+<td>—</td>
+</tr>
+<tr><td>Data Director</td>
+<td>—</td>
+<td>PENDING</td>
+<td>—</td>
+</tr>
+<tr><td>Research Lead</td>
+<td>—</td>
+<td>PENDING</td>
+<td>—</td>
+</tr>
+</tbody>
+</table>
+</div><h2 id="revision-history">REVISION HISTORY</h2>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Document table"><table><thead><tr><th scope="col">Version</th>
+<th scope="col">Date</th>
+<th scope="col">Author</th>
+<th scope="col">Change</th>
+</tr>
+</thead>
+<tbody><tr><td>1.0.0</td>
+<td>2026-09-08</td>
+<td>Benjii Prime</td>
+<td>Initial standard</td>
+</tr>
+</tbody>
+</table>
+</div><h2 id="cross-references">CROSS REFERENCES</h2>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Document table"><table><thead><tr><th scope="col">Target</th>
+<th scope="col">Relationship</th>
+</tr>
+</thead>
+<tbody><tr><td><a href="GLOBAL_ATLAS.html">GLOBAL_ATLAS.md</a></td>
+<td>Governed by this standard</td>
+</tr>
+<tr><td><a href="SOURCE_LICENCE_REGISTER.html">SOURCE_LICENCE_REGISTER.md</a></td>
+<td>Per-volume licence position</td>
+</tr>
+<tr><td><a href="../19_GIS/README.html">../19_GIS/README.md</a></td>
+<td>Implements §6</td>
+</tr>
+<tr><td><a href="../34_Data/DATA_CATALOGUE.html">../34_Data/DATA_CATALOGUE.md</a></td>
+<td>Source coverage</td>
+</tr>
+</tbody>
+</table>
+</div><h2 id="appendix-a--the-three-failures-this-standard-was-written-against">APPENDIX A — THE THREE FAILURES THIS STANDARD WAS WRITTEN AGAINST</h2>
+<p>All three were encountered in building these volumes, and none raised an error.</p>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Document table"><table><thead><tr><th scope="col">#</th>
+<th scope="col">Failure</th>
+<th scope="col">Rule</th>
+</tr>
+</thead>
+<tbody><tr><td>1</td>
+<td>A publisher&#x27;s region string carried trailing whitespace, so an exact-match filter returned <strong>zero</strong> while 48 countries sat in the data</td>
+<td>C-3, and normalise at ingest</td>
+</tr>
+<tr><td>2</td>
+<td>A publisher <strong>renamed</strong> a region, silently breaking any hardcoded match</td>
+<td>C-3, §5.1</td>
+</tr>
+<tr><td>3</td>
+<td>A parser fault made a healthy API look dead, twice</td>
+<td>Inspect the raw payload before recording a source as failing</td>
+</tr>
+</tbody>
+</table>
+</div><p>Each looked like <em>missing data</em> rather than <em>broken code</em>. That is the failure<br>
+mode this standard is built to catch.</p>
+</main><footer>Source SHA-256: 3652b76c3da4fc06bf6b57ec950259762659cc6c02e70d1001c6b2a288d11628<br>Export format version: 1.0.0. Images are linked, not fetched; diagram code is preserved, not executed. Source records retain their own evidence classifications.</footer></body></html>

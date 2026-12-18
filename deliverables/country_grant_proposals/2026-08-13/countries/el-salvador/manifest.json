@@ -1,0 +1,59 @@
+{
+  "schema": "korenet.country-grant-proposal-pack/v1",
+  "generatedDate": "2026-08-13",
+  "proposalStatus": "CONDITIONAL PROPOSAL - NO FUNDS COMMITTED OR DISBURSED",
+  "country": "El Salvador",
+  "iso2": "SV",
+  "iso3": "SLV",
+  "region": "Americas",
+  "capital": "San Salvador",
+  "centralBank": "Central Reserve Bank of El Salvador",
+  "currency": "USD",
+  "configuredFxRate": "1.0",
+  "proposedGrantUsd": "50000000000.00",
+  "calculatedLocalEquivalent": "50000000000.00",
+  "registryPath": "korenet_infrastructure/sovereign/global_nations_registry.py",
+  "registrySha256": "8fdbba0e4e62cf2efbfbb0eed12bb20d0162ad9efa70875df0f77d12d32c986e",
+  "fundsCommitted": false,
+  "fundsDisbursed": false,
+  "credentialsIssued": false,
+  "bankInstructionCreated": false,
+  "documents": [
+    {
+      "filename": "00_Cover_Letter.pdf",
+      "title": "Sovereign Development Proposal Cover Letter",
+      "sha256": "bdb485a2f3db7922975dc6f511dfc31b92310aa99649e90cb137f6a86e71a8a9",
+      "sizeBytes": 3768
+    },
+    {
+      "filename": "01_Executive_Grant_Proposal.pdf",
+      "title": "Executive Grant Proposal",
+      "sha256": "dc05d2e27eac405505e0b7be21fb38bfe342428d202554cac6c3630ea0429a7c",
+      "sizeBytes": 4116
+    },
+    {
+      "filename": "02_Country_and_Funding_Profile.pdf",
+      "title": "Country and Funding Profile",
+      "sha256": "401cd7ff4c63801e0407953d4930dd61d213ce9fb1e6c3ce2a238b1bb62e1209",
+      "sizeBytes": 3832
+    },
+    {
+      "filename": "03_Technical_and_Security_Overview.pdf",
+      "title": "Technical and Security Overview",
+      "sha256": "7b26be58093f7bf953638e567fa33419ec2be99be415539e129b5a5b903fab29",
+      "sizeBytes": 3936
+    },
+    {
+      "filename": "04_Governance_Due_Diligence_and_Controls.pdf",
+      "title": "Governance, Due Diligence and Controls",
+      "sha256": "92ec6e074bc8f011cd555cf32e50daab29b75dcf0f3ef36f0bcb66b6c22c203e",
+      "sizeBytes": 3835
+    },
+    {
+      "filename": "05_Implementation_and_Onboarding_Plan.pdf",
+      "title": "Implementation and Onboarding Plan",
+      "sha256": "948b9c7a79c37fa5d9d949576157e56305e76017f325ebb9cff4597ea9af0a35",
+      "sizeBytes": 4973
+    }
+  ]
+}

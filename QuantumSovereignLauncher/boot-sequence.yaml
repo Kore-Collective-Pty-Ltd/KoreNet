@@ -1,0 +1,338 @@
+# Quantum Sovereign Global System Launcher — Boot Sequence Configuration
+# 10-layer dependency graph for full sovereign stack orchestration
+
+version: "7.7.7"
+name: "QuantumSovereignLauncher"
+pnr_preflight_url: ""  # Set via PNR_PREFLIGHT_URL env var in production
+servicebus_topic: "korenet-infrastructure-errors"
+
+layers:
+  - layer: 0
+    name: "Secrets & Prerequisites"
+    description: "Validate secrets, namespaces, RBAC before any service starts"
+    parallel: true
+    gate_timeout_seconds: 60
+    services: []  # Handled by prerequisites.py pre-flight check
+
+  - layer: 1
+    name: "Persistence Foundation"
+    description: "Database, message bus, and data fabric — all services depend on these"
+    parallel: true
+    gate_timeout_seconds: 180
+    services:
+      - name: fabric-data
+        namespace: default
+        health_port: 8080
+        health_path: /health
+        timeout_seconds: 120
+        replicas: 1
+      - name: korenet-api
+        namespace: default
+        health_port: 8080
+        health_path: /health
+        timeout_seconds: 180
+        replicas: 2
+        critical: true
+
+  - layer: 2
+    name: "Core Observability & Security"
+    description: "Sentinel ecosystem + Control Plane"
+    parallel: true
+    gate_timeout_seconds: 300
+    services:
+      - name: sentinel
+        namespace: default
+        health_probe: none
+        timeout_seconds: 60
+        replicas: 1
+      - name: sentinel-api
+        namespace: default
+        health_port: 80
+        health_path: /health
+        timeout_seconds: 90
+        replicas: 2
+      - name: sentinel-forceclear-engine
+        namespace: default
+        health_probe: none
+        timeout_seconds: 60
+        replicas: 1
+      - name: sentinel-forceclear-service
+        namespace: default
+        health_probe: none
+        timeout_seconds: 60
+        replicas: 1
+      - name: sentinel-inbound-worker
+        namespace: default
+        health_probe: none
+        timeout_seconds: 60
+        replicas: 1
+      - name: sentinel-krpt-api
+        namespace: default
+        health_port: 80
+        health_path: /health
+        timeout_seconds: 90
+        replicas: 2
+      - name: sentinel-live-monitor
+        namespace: default
+        health_probe: none  # african-ai-engine: no health endpoint
+        timeout_seconds: 60
+        replicas: 2
+      - name: sentinel-omniview
+        namespace: default
+        health_probe: none  # african-ai-engine: no health endpoint
+        timeout_seconds: 60
+        replicas: 2
+      - name: sentinel-module
+        namespace: default
+        health_probe: none
+        timeout_seconds: 60
+        replicas: 1
+      - name: sentinel-ledger-finality
+        namespace: default
+        health_probe: none
+        timeout_seconds: 60
+        replicas: 1
+      - name: sentinelcli
+        namespace: default
+        health_probe: none  # go daemon: no liveness probe configured in deployment
+        timeout_seconds: 60
+        replicas: 1
+
+  - layer: 3
+    name: "MCP Tool Servers"
+    description: "Model Context Protocol servers — observability + state-changing tools"
+    parallel: true
+    gate_timeout_seconds: 300
+    services:
+      - name: mcp-korenet
+        namespace: korenet-copilot
+        health_port: 8080
+        health_path: /healthz
+        timeout_seconds: 30
+        replicas: 1
+        critical: false
+      - name: mcp-eventbus
+        namespace: korenet-copilot
+        health_port: 8080
+        health_path: /healthz
+        timeout_seconds: 30
+        replicas: 1
+        critical: false
+      - name: mcp-graph
+        namespace: korenet-copilot
+        health_port: 8080
+        health_path: /healthz
+        timeout_seconds: 30
+        replicas: 1
+        critical: false
+      - name: mcp-koreoracle
+        namespace: korenet-copilot
+        health_port: 8080
+        health_path: /healthz
+        timeout_seconds: 30
+        replicas: 1
+        critical: false
+        pnr_gated: true
+        critical: false
+      - name: mcp-github
+        namespace: korenet-copilot
+        health_port: 8080
+        health_path: /healthz
+        timeout_seconds: 30
+        replicas: 1
+        critical: false
+      - name: mcp-runbook-executor
+        namespace: korenet-copilot
+        health_port: 8080
+        health_path: /healthz
+        timeout_seconds: 30
+        replicas: 1
+        critical: false
+      - name: mcp-ull
+        namespace: korenet-copilot
+        health_port: 8080
+        health_path: /healthz
+        timeout_seconds: 30
+        replicas: 1
+        critical: false
+      - name: mcp-settlement
+        namespace: korenet-copilot
+        health_port: 8080
+        health_path: /healthz
+        timeout_seconds: 30
+        replicas: 1
+        critical: false
+      - name: mcp-atomic-settlement
+        namespace: korenet-copilot
+        health_port: 8080
+        health_path: /healthz
+        timeout_seconds: 30
+        replicas: 1
+        critical: false
+      - name: mcp-escrow
+        namespace: korenet-copilot
+        deployment_name: mcp-escrow-smart-contracts
+        health_port: 8080
+        health_path: /health/live
+        timeout_seconds: 30
+        replicas: 1
+        critical: false
+
+  - layer: 4
+    name: "Payment & Settlement"
+    description: "Core payment processing, settlement, and escrow services"
+    parallel: true
+    gate_timeout_seconds: 300
+    services:
+      - name: gbcc
+        namespace: default
+        health_port: 8080
+        health_path: /health
+        timeout_seconds: 120
+        replicas: 2
+      - name: gbcc-transaction-flow
+        namespace: default
+        health_port: 8080
+        health_path: /health
+        timeout_seconds: 120
+        replicas: 1
+      - name: korenet-akskoreneet-koreops
+        namespace: korenet
+        deployment_name: korenet-akskoreneet-koreops
+        health_probe: none
+        timeout_seconds: 60
+        replicas: 1
+        critical: false
+      - name: korepay
+        namespace: default
+        health_port: 80
+        health_path: /health
+        timeout_seconds: 120
+        replicas: 1
+        critical: false
+      - name: koresettlement
+        namespace: default
+        health_port: 80
+        health_path: /health
+        timeout_seconds: 120
+        replicas: 1
+        critical: false
+
+  - layer: 5
+    name: "Blockchain & Ledger"
+    description: "KoreChain, ULL anchoring, and ledger services"
+    parallel: true
+    gate_timeout_seconds: 300
+    services:
+      - name: korenet-akskoreneet-sentinel-sa
+        namespace: korenet
+        deployment_name: korenet-akskoreneet-sentinel-sa
+        health_port: 8080
+        health_path: /health
+        timeout_seconds: 120
+        replicas: 2
+        critical: false
+      - name: ull
+        namespace: default
+        health_probe: none
+        timeout_seconds: 60
+        replicas: 1
+        critical: false
+
+  - layer: 6
+    name: "Routing & Bridges"
+    description: "KoreBridge, KoreRouter, KoreOracle — cross-corridor routing"
+    parallel: true
+    gate_timeout_seconds: 180
+    services:
+      - name: korenet-akskoreneet-sentinel-inbound-worker
+        namespace: korenet
+        deployment_name: korenet-akskoreneet-sentinel-inbound-worker
+        health_probe: none
+        timeout_seconds: 60
+        replicas: 10
+        critical: false
+
+  - layer: 7
+    name: "Identity & Tenant"
+    description: "KoreID, tenant provisioning, authentication"
+    parallel: true
+    gate_timeout_seconds: 180
+    services:
+      - name: korenet-akskoreneet-sentinel-persona
+        namespace: korenet
+        deployment_name: korenet-akskoreneet-sentinel-persona
+        health_probe: none
+        timeout_seconds: 60
+        replicas: 1
+        critical: false
+
+  - layer: 8
+    name: "Portals & Dashboards"
+    description: "Admin, SuperAdmin, Banking, Cards, Treasury portals"
+    parallel: true
+    gate_timeout_seconds: 300
+    services:
+      - name: superadmin-dashboard
+        namespace: default
+        deployment_name: korenet-superadmin-dashboard
+        health_port: 80
+        health_path: /
+        expected_status: 302
+        timeout_seconds: 60
+        replicas: 1
+        critical: false
+      - name: admin-portal
+        namespace: default
+        health_probe: none
+        timeout_seconds: 60
+        replicas: 1
+        critical: false
+      - name: sentinel-dashboard
+        namespace: default
+        health_port: 80
+        health_path: /health
+        timeout_seconds: 60
+        replicas: 1
+        critical: false
+      - name: gbcc-dashboard
+        namespace: default
+        health_port: 8080
+        health_path: /health
+        timeout_seconds: 60
+        replicas: 1
+        critical: false
+
+  - layer: 9
+    name: "AI/ML & Advanced"
+    description: "LiVinci Codex, Azure AI Foundry, advanced analytics"
+    parallel: true
+    gate_timeout_seconds: 180
+    services:
+      - name: korenet-azureaifoundry
+        namespace: default
+        health_probe: none
+        timeout_seconds: 60
+        replicas: 1
+        critical: false
+      - name: jurist
+        namespace: default
+        health_probe: none
+        timeout_seconds: 90
+        replicas: 1
+        critical: false
+
+  - layer: 10
+    name: "Agent Fleet & Monitoring"
+    description: "37 sovereign agents, fleet heartbeat, MASS correlation"
+    parallel: true
+    gate_timeout_seconds: 120
+    services:
+      - name: korenet-akskoreneet-sentinel-worker
+        namespace: korenet
+        deployment_name: korenet-akskoreneet-sentinel-worker
+        health_probe: none
+        timeout_seconds: 60
+        replicas: 1
+        critical: false
+

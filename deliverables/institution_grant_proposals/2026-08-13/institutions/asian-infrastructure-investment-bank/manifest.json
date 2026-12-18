@@ -1,0 +1,57 @@
+{
+  "schema": "korenet.institution-grant-proposal-pack/v1",
+  "generatedDate": "2026-08-13",
+  "proposalStatus": "CONDITIONAL PROPOSAL - NO FUNDS COMMITTED OR DISBURSED",
+  "institution": "Asian Infrastructure Investment Bank",
+  "abbreviation": "AIIB",
+  "registryType": "Development Finance",
+  "registryHeadquarters": "Beijing",
+  "currency": "USD",
+  "configuredFxRate": "1.0",
+  "proposedGrantUsd": "100000000000.00",
+  "calculatedCurrencyEquivalent": "100000000000.00",
+  "registryPath": "korenet_infrastructure/sovereign/global_nations_registry.py",
+  "registrySha256": "8fdbba0e4e62cf2efbfbb0eed12bb20d0162ad9efa70875df0f77d12d32c986e",
+  "fundsCommitted": false,
+  "fundsDisbursed": false,
+  "credentialsIssued": false,
+  "bankInstructionCreated": false,
+  "documents": [
+    {
+      "filename": "00_Cover_Letter.pdf",
+      "title": "Institutional Development Proposal Cover Letter",
+      "sha256": "a77bdb350cbe38a97541a438ab60aeff8e149c97382d7c0285bf26117609505a",
+      "sizeBytes": 3727
+    },
+    {
+      "filename": "01_Executive_Institution_Proposal.pdf",
+      "title": "Executive Institution Grant Proposal",
+      "sha256": "9682f031fbe1de7984d21077533fc871716a53058e21760c4ff7d97e95e6b353",
+      "sizeBytes": 4130
+    },
+    {
+      "filename": "02_Institution_and_Funding_Profile.pdf",
+      "title": "Institution and Funding Profile",
+      "sha256": "29974a4991fa78f6458cb84ae478429d9eeb7b8e8131b3e0a6b871833e6d6311",
+      "sizeBytes": 3726
+    },
+    {
+      "filename": "03_Technical_Integration_Overview.pdf",
+      "title": "Technical Integration Overview",
+      "sha256": "c0526edffccc0e35397f8bb18c2f183a63b5358773922309d4c756cc6003950c",
+      "sizeBytes": 3920
+    },
+    {
+      "filename": "04_Governance_Due_Diligence_and_Controls.pdf",
+      "title": "Governance, Due Diligence and Controls",
+      "sha256": "eecfbdbdaa6ac4496f30c0409df8e6dc482ea9e0eec6fe3b38d469ff7d77a36b",
+      "sizeBytes": 3774
+    },
+    {
+      "filename": "05_Implementation_and_Engagement_Plan.pdf",
+      "title": "Implementation and Engagement Plan",
+      "sha256": "61bd6ac915031a6ccf42e047628ccf5d8dee0e73dca9dfa8fb80a0234750f807",
+      "sizeBytes": 4971
+    }
+  ]
+}

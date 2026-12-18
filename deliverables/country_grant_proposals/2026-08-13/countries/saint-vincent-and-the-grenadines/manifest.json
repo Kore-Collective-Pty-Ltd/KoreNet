@@ -1,0 +1,59 @@
+{
+  "schema": "korenet.country-grant-proposal-pack/v1",
+  "generatedDate": "2026-08-13",
+  "proposalStatus": "CONDITIONAL PROPOSAL - NO FUNDS COMMITTED OR DISBURSED",
+  "country": "Saint Vincent and the Grenadines",
+  "iso2": "VC",
+  "iso3": "VCT",
+  "region": "Americas",
+  "capital": "Kingstown",
+  "centralBank": "Eastern Caribbean Central Bank",
+  "currency": "XCD",
+  "configuredFxRate": "2.7",
+  "proposedGrantUsd": "50000000000.00",
+  "calculatedLocalEquivalent": "135000000000.00",
+  "registryPath": "korenet_infrastructure/sovereign/global_nations_registry.py",
+  "registrySha256": "8fdbba0e4e62cf2efbfbb0eed12bb20d0162ad9efa70875df0f77d12d32c986e",
+  "fundsCommitted": false,
+  "fundsDisbursed": false,
+  "credentialsIssued": false,
+  "bankInstructionCreated": false,
+  "documents": [
+    {
+      "filename": "00_Cover_Letter.pdf",
+      "title": "Sovereign Development Proposal Cover Letter",
+      "sha256": "b9edfc2715567b9acbeca19dfa608bf1022fdb5495bba1ff2babdf17e112b858",
+      "sizeBytes": 3824
+    },
+    {
+      "filename": "01_Executive_Grant_Proposal.pdf",
+      "title": "Executive Grant Proposal",
+      "sha256": "f23cb8cc5490ef6fc4bbeed511e1312f8f11f22e49ece9ee3cd2beae90696f3c",
+      "sizeBytes": 4176
+    },
+    {
+      "filename": "02_Country_and_Funding_Profile.pdf",
+      "title": "Country and Funding Profile",
+      "sha256": "f259cbf4bcf5132bff1b133a98d353e06a35903f0946351fb8459e83f0d58078",
+      "sizeBytes": 3887
+    },
+    {
+      "filename": "03_Technical_and_Security_Overview.pdf",
+      "title": "Technical and Security Overview",
+      "sha256": "280901970e750993f80b6b6fb8ac456570fcdf74f4126ed20e1195d54ebd70b0",
+      "sizeBytes": 3982
+    },
+    {
+      "filename": "04_Governance_Due_Diligence_and_Controls.pdf",
+      "title": "Governance, Due Diligence and Controls",
+      "sha256": "4ff0a9d83d4a35e99230522603902980ae9e59885a93d378e0128497847854dd",
+      "sizeBytes": 3880
+    },
+    {
+      "filename": "05_Implementation_and_Onboarding_Plan.pdf",
+      "title": "Implementation and Onboarding Plan",
+      "sha256": "f14603ffadae5c38c91ffc98b2dcf183731e8c85a39f1105b59a85fe716f3bf4",
+      "sizeBytes": 5042
+    }
+  ]
+}

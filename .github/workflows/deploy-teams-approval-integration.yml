@@ -1,0 +1,133 @@
+name: Deploy Teams Approval Integration to AKS
+
+on:
+  workflow_dispatch:
+    inputs:
+      image_tag:
+        description: 'Container image tag (defaults to the source commit)'
+        required: false
+        default: ''
+      cluster_target:
+        description: 'Target AKS cluster'
+        required: false
+        default: 'akskoreneet'
+        type: choice
+        options:
+          - akskoreneet
+          - akskoreneet-australiaeast
+          - akskoreneet-southafricanorth
+      namespace:
+        description: 'Kubernetes namespace'
+        required: false
+        default: 'korenet'
+      migration_namespace:
+        description: 'Namespace containing the existing migration-runner CronJob'
+        required: false
+        default: 'korenet-prod'
+
+permissions:
+  contents: read
+  id-token: write
+
+env:
+  REGISTRY: korenetsacr.azurecr.io
+  ACR_NAME: korenetsacr
+  IMAGE_NAME: korenet/approvals-host
+  DOCKERFILE: src/modules/KoreNet.Approvals/KoreNet.Approvals.Host/Dockerfile
+  RESOURCE_GROUP: korenetprod
+  CHART_PATH: Infrastructure/helm/korenet-umbrella/charts/teams-approval-integration
+  RELEASE_NAME: korenet-teams-approval-integration
+
+jobs:
+  deploy:
+    name: Deploy Teams Approval Integration
+    runs-on: ubuntu-latest
+    environment: production
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          sparse-checkout: |
+            /*
+            !/global_sovereign_binder_output/
+          sparse-checkout-cone-mode: false
+          fetch-depth: 1
+
+      - name: Azure Login (OIDC)
+        uses: azure/login@v2
+        with:
+          client-id: ${{ secrets.AZURE_CLIENT_ID }}
+          tenant-id: ${{ secrets.AZURE_TENANT_ID }}
+          subscription-id: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
+
+      - name: Install Helm
+        uses: azure/setup-helm@v4
+        with:
+          version: 'v3.14.0'
+
+      - name: Build Dedicated Approvals Host Image
+        id: image
+        shell: bash
+        run: |
+          set -euo pipefail
+          TAG="${{ inputs.image_tag }}"
+          if [ -z "$TAG" ]; then TAG="${GITHUB_SHA}"; fi
+          echo "tag=$TAG" >> "$GITHUB_OUTPUT"
+          az acr build \
+            --registry "${{ env.ACR_NAME }}" \
+            --image "${{ env.IMAGE_NAME }}:${TAG}" \
+            --file "${{ env.DOCKERFILE }}" \
+            .
+
+      - name: Azure Login (OIDC) - Refresh Before Deploy
+        uses: azure/login@v2
+        with:
+          client-id: ${{ secrets.AZURE_CLIENT_ID }}
+          tenant-id: ${{ secrets.AZURE_TENANT_ID }}
+          subscription-id: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
+
+      - name: Set AKS Context
+        uses: azure/aks-set-context@v4
+        with:
+          resource-group: ${{ env.RESOURCE_GROUP }}
+          cluster-name: ${{ inputs.cluster_target }}
+
+      - name: Run Existing EF Migration Runner
+        shell: bash
+        run: |
+          set -euo pipefail
+          MIGRATION_JOB="migration-runner-approvals-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}"
+          kubectl get cronjob/migration-runner -n "${{ inputs.migration_namespace }}"
+          kubectl create job "$MIGRATION_JOB" \
+            --from=cronjob/migration-runner \
+            -n "${{ inputs.migration_namespace }}"
+          if ! kubectl wait --for=condition=complete "job/$MIGRATION_JOB" \
+            -n "${{ inputs.migration_namespace }}" --timeout=900s; then
+            kubectl logs "job/$MIGRATION_JOB" -n "${{ inputs.migration_namespace }}" --all-containers=true || true
+            exit 1
+          fi
+
+      - name: Helm Upgrade / Install
+        run: |
+          helm upgrade --install ${{ env.RELEASE_NAME }} \
+            ${{ env.CHART_PATH }} \
+            --namespace ${{ inputs.namespace }} \
+            --create-namespace \
+            --set image.repository=${{ env.REGISTRY }}/${{ env.IMAGE_NAME }} \
+            --set image.tag=${{ steps.image.outputs.tag }} \
+            --wait \
+            --timeout 300s
+
+      - name: Verify Deployment Rollout
+        run: |
+          kubectl rollout status deployment/${{ env.RELEASE_NAME }} \
+            --namespace ${{ inputs.namespace }} \
+            --timeout=180s
+
+      - name: Health Check
+        shell: bash
+        run: |
+          set -euo pipefail
+          kubectl get --raw \
+            "/api/v1/namespaces/${{ inputs.namespace }}/services/http:${{ env.RELEASE_NAME }}-teams-approval-integration:8080/proxy/health/ready"

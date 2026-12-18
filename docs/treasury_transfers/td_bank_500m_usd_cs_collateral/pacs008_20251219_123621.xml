@@ -1,0 +1,123 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Document xmlns="urn:iso:std:iso:20022:tech:xsd:pacs.008.001.08">
+  <FIToFICstmrCdtTrf>
+    <GrpHdr>
+      <MsgId>PACS008-20251219123621-69F27A</MsgId>
+      <CreDtTm>2025-12-19T12:36:21.479167+00:00</CreDtTm>
+      <NbOfTxs>1</NbOfTxs>
+      <SttlmInf>
+        <SttlmMtd>INDA</SttlmMtd>
+        <SttlmAcct>
+          <Id>
+            <Othr>
+              <Id>NOSTRO-USD-001</Id>
+            </Othr>
+          </Id>
+        </SttlmAcct>
+      </SttlmInf>
+    </GrpHdr>
+    <CdtTrfTxInf>
+      <PmtId>
+        <InstrId>INSTR-7D884D9125</InstrId>
+        <EndToEndId>024dade8-e7d7-457d-a050-db9286543bef</EndToEndId>
+        <TxId>TXN-F5093132AB4E</TxId>
+        <UETR>024dade8-e7d7-457d-a050-db9286543bef</UETR>
+      </PmtId>
+      <PmtTpInf>
+        <InstrPrty>HIGH</InstrPrty>
+        <ClrChanl>RTGS</ClrChanl>
+        <SvcLvl>
+          <Cd>G001</Cd>
+        </SvcLvl>
+        <LclInstrm>
+          <Prtry>SWIFT_GPI</Prtry>
+        </LclInstrm>
+      </PmtTpInf>
+      <IntrBkSttlmAmt Ccy="USD">500000000.00</IntrBkSttlmAmt>
+      <IntrBkSttlmDt>2026-06-25</IntrBkSttlmDt>
+      <SttlmTmIndctn>
+        <DbtDtTm>2025-12-19T12:36:21.479167+00:00</DbtDtTm>
+      </SttlmTmIndctn>
+      <SttlmTmReq>
+        <CLSTm>17:00:00</CLSTm>
+      </SttlmTmReq>
+      <InstdAmt Ccy="USD">500000000.00</InstdAmt>
+      <ChrgBr>DEBT</ChrgBr>
+      <InstgAgt>
+        <FinInstnId>
+          <BICFI>SBZAZAJJ</BICFI>
+          <Nm>Standard Bank of South Africa</Nm>
+        </FinInstnId>
+      </InstgAgt>
+      <InstdAgt>
+        <FinInstnId>
+          <BICFI>TDOMCATTTOR</BICFI>
+          <Nm>TD Bank N.A.</Nm>
+        </FinInstnId>
+      </InstdAgt>
+      <IntrmyAgt1>
+        <FinInstnId>
+          <BICFI>CITIUS33</BICFI>
+          <Nm>Citibank N.A.</Nm>
+        </FinInstnId>
+      </IntrmyAgt1>
+      <IntrmyAgt2>
+        <FinInstnId>
+          <BICFI>CHASUS33</BICFI>
+          <Nm>JPMorgan Chase Bank N.A.</Nm>
+        </FinInstnId>
+      </IntrmyAgt2>
+      <Dbtr>
+        <Nm>Kore Collective Treasury</Nm>
+        <PstlAdr>
+          <Ctry>ZA</Ctry>
+        </PstlAdr>
+        <Id>
+          <OrgId>
+            <Othr>
+              <Id>2020/118214/07</Id>
+            </Othr>
+          </OrgId>
+        </Id>
+      </Dbtr>
+      <DbtrAcct>
+        <Id>
+          <Othr>
+            <Id>KORE-TREASURY-USD-001</Id>
+          </Othr>
+        </Id>
+        <Ccy>USD</Ccy>
+      </DbtrAcct>
+      <DbtrAgt>
+        <FinInstnId>
+          <BICFI>SBZAZAJJ</BICFI>
+        </FinInstnId>
+      </DbtrAgt>
+      <CdtrAgt>
+        <FinInstnId>
+          <BICFI>TDOMCATTTOR</BICFI>
+          <Nm>TD Bank N.A.</Nm>
+        </FinInstnId>
+      </CdtrAgt>
+      <Cdtr>
+        <Nm>CS Collateral SPV LLC</Nm>
+        <PstlAdr>
+          <Ctry>US</Ctry>
+          <AdrLine>1701 Route 70 East, Cherry Hill, NJ 08034</AdrLine>
+        </PstlAdr>
+      </Cdtr>
+      <CdtrAcct>
+        <Id>
+          <Othr>
+            <Id>4424494542</Id>
+          </Othr>
+        </Id>
+      </CdtrAcct>
+      <RmtInf>
+        <Ustrd>Treasury Transfer - KoreID: KORE-TD-252426FED0F3</Ustrd>
+        <Ustrd>UETR: 024dade8-e7d7-457d-a050-db9286543bef</Ustrd>
+        <Ustrd>Transfer ID: TD-BANK-20251219123621-6D24DE82</Ustrd>
+      </RmtInf>
+    </CdtTrfTxInf>
+  </FIToFICstmrCdtTrf>
+</Document>

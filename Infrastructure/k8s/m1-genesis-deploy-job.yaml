@@ -1,0 +1,98 @@
+# DEPLOY_JOB payload for RB-KORECHAIN-MONETARY-REDEPLOY-001.
+#
+# Runs Scripts/deploy-m1-genesis.js inside the genesis block window
+# (must complete before block 7). The script deploys KoreStableV2,
+# KoreSovereignV2 and MonetaryLayerV2 from contracts_v2, wires
+# CONTROLLER_ROLE, and publishes evidence to the ConfigMap named by
+# EVIDENCE_CONFIGMAP_NAME.
+#
+# The runbook references this manifest by sha256 from the evidence store
+# (deployJobManifestSha256); do not edit after sealing - any change means
+# a new evidence document and a new pin.
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: m1-genesis-deployer
+  namespace: korenet
+  labels:
+    app.kubernetes.io/part-of: korechain-genesis
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: m1-genesis-deployer
+  namespace: korenet
+rules:
+  - apiGroups: [""]
+    resources: ["configmaps"]
+    resourceNames: ["m1-genesis-deploy-evidence"]
+    verbs: ["get", "patch"]
+  - apiGroups: [""]
+    resources: ["configmaps"]
+    verbs: ["create"]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: m1-genesis-deployer
+  namespace: korenet
+subjects:
+  - kind: ServiceAccount
+    name: m1-genesis-deployer
+    namespace: korenet
+roleRef:
+  kind: Role
+  name: m1-genesis-deployer
+  apiGroup: rbac.authorization.k8s.io
+---
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: m1-genesis-deploy
+  namespace: korenet
+  labels:
+    app.kubernetes.io/part-of: korechain-genesis
+spec:
+  backoffLimit: 0
+  activeDeadlineSeconds: 120
+  ttlSecondsAfterFinished: 86400
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/part-of: korechain-genesis
+        job-name: m1-genesis-deploy
+    spec:
+      serviceAccountName: m1-genesis-deployer
+      restartPolicy: Never
+      containers:
+        - name: deployer
+          image: korenetsacr.azurecr.io/korechain-deployer:7.7.7-estate4@sha256:2f6e71b072a9755a24e9c4b1a44761cd5cbca76759f16be9b6760f19fb4266b8
+          imagePullPolicy: IfNotPresent
+          command: ["npx", "hardhat", "run", "Scripts/deploy-m1-genesis.js", "--config", "hardhat-v2.config.js", "--network", "korechain"]
+          env:
+            - name: KORECHAIN_RPC_URL
+              valueFrom:
+                secretKeyRef:
+                  name: korechain-genesis-deploy
+                  key: rpcUrl
+            - name: KORECHAIN_DEPLOYER_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: korechain-genesis-deploy
+                  key: deployerKey
+            - name: MONETARY_ADMIN_ADDRESS
+              valueFrom:
+                secretKeyRef:
+                  name: korechain-genesis-deploy
+                  key: adminAddress
+            - name: EVIDENCE_CONFIGMAP_NAME
+              value: "m1-genesis-deploy-evidence"
+            - name: EVIDENCE_CONFIGMAP_NAMESPACE
+              value: "korenet"
+          resources:
+            requests:
+              cpu: "250m"
+              memory: "512Mi"
+            limits:
+              cpu: "1"
+              memory: "1Gi"

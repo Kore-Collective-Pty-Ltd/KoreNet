@@ -1,0 +1,53 @@
+{
+  "release": "20261114T120900Z",
+  "bank": "IDBI Bank Limited",
+  "slug": "idbi",
+  "generated": "2026-11-14T12:09:22.515343+00:00",
+  "files": [
+    {
+      "path": "documents/00_START_HERE.pdf",
+      "bytes": 3110,
+      "sha256": "2902c68392e29acb500cc4a29fb641996500458c2b539172d599534d8b965d9d"
+    },
+    {
+      "path": "documents/03_USETTLE_MEMBERSHIP.pdf",
+      "bytes": 3112,
+      "sha256": "d844d052370f77d89c811ae191bcbd24c507235c241ddb687b79b9f2dfcc8a0c"
+    },
+    {
+      "path": "documents/05_MANIFEST_AND_CREDENTIAL_REQUIREMENTS.pdf",
+      "bytes": 2695,
+      "sha256": "3134a3cc0cd5b2ce1763ec6188fff55a55a0fdb61ecc2657cb72e0f9bf2db7a0"
+    },
+    {
+      "path": "documents/09_USD10M_CROSSING_INSTRUCTION.pdf",
+      "bytes": 3016,
+      "sha256": "94c8dc23c8c1efa5d1ee2f84b4d25a823b99a99bb01b54caa3f1d89c7a786b12"
+    },
+    {
+      "path": "rails/rails.production.yaml",
+      "bytes": 707,
+      "sha256": "54fbd314c09c7607c226dc1eaf7815194f2b3f23ddf54aa9172cf61e203185d6"
+    },
+    {
+      "path": "rails/rails.sandbox.yaml",
+      "bytes": 284,
+      "sha256": "8687e25922632164531298b0804a1419ca7a872f27f8b903f36d4ebf8051b679"
+    },
+    {
+      "path": "templates/onboarding_state.json",
+      "bytes": 1091,
+      "sha256": "7dc2223680bd42bd903860a0346040d1aa292794f74e19b9ae6fc6547d24abc4"
+    },
+    {
+      "path": "templates/tenant_request.json",
+      "bytes": 397,
+      "sha256": "6f5c2c57cb5599d5e0f3de82dc591753c810014135afd4db784b1f4e50d89aaa"
+    },
+    {
+      "path": "usettl/idbi-pairing-manifest.json",
+      "bytes": 1205,
+      "sha256": "8862205b4f2cbc69d8a8d68cf789970c0a740dbcb5de5939552bb0fd950b5573"
+    }
+  ]
+}

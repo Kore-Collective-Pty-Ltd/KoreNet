@@ -1,0 +1,14 @@
+{
+  "version": 1,
+  "algorithm": "RS256",
+  "authorityId": "bryan-maiden",
+  "authorityRole": "sovereign-signer",
+  "sourceChannel": "sovereign-quorum-approvals",
+  "runbookId": "RB-UNIFIED-ORCH-LIVE-ENABLE-001",
+  "correlationId": "bf82bd08-7b9d-4b09-8f9f-1ca15a9e0df3",
+  "parametersSha256": "229fe29ca1b4544a2b1f6c8e01e511ed35ffc6a2d16fcf026e136f1000b8ac16",
+  "nonce": "VhXdfpCjRmuDagnjFPyycH49qnwC80elmo-xBAuqQrk",
+  "issuedAt": "2026-10-27T16:56:43.609Z",
+  "expiresAt": "2026-10-27T17:01:43.609Z",
+  "signature": "Q1lSIlaDIe36FbO1ZU50Et+0+PWnoeppcCiYVgWteC8H1jBloWTI4s2RlznleAS3LrHwppuUtyDZOTib5k7kAA8/4aH1lAAircXer4Q3s1vA2MSz+y5mntTvrAxwtbzQop/ZOpJls4ix0IAFbnhJEWxqr+q40tSGcY5FlDTeClMHW29JfJiSFtynVwOg381wSnaEo3MbbGEMMU6jQpHDd1nHEPIlKWXeGdSAcbWhR8ErmlJUa/ko6RuubZ3t8JdLOXdfqNvMblldOK39nFMd4XWqTAAL6kcEQPAXUVjBsehlYyI4xfxmyaXot/1gCRXpdFwNeLKrjLF90O/FmAluvfH7AG1KTYppNbH8LLpguTdLvVKuNHMFNqLEqqSClBpJosFszcrXkt1YLsqBy3jIxlzQK9AFGZsAI0fOCMccfqVJT4ZM/5bNgwRMGtUA5WUFBBk6qfGPPlmdxOc+MIt35e9nJWaTzGUVC5Nkaa54ViyRJX22t6+VgYsD5T+btzZ+FJIZR0v2OUkSydNQp+69WBHJ07KkyqJtNF8wabWvRNiq7QFR9yuj6m+ARcyDM49Vz41+qtHB0sjBU6jvCDqs3N6Xb2r1I8rWgsL5TxsIPwl9C2VdFZ9v+IdPZ2QoUWMvrSEUf0L8k2BnXkmoEoP0cjBxWMulQwf5JbD34UQ/HIs="
+}

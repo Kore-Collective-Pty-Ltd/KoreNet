@@ -1,0 +1,93 @@
+replicaCount: 1
+image:
+  repository: korenetsacr.azurecr.io/korenet-api
+  pullPolicy: Always
+  tag: "20261201-282d5a977e"
+nameOverride: ''
+fullnameOverride: ''
+serviceAccount:
+  create: true
+  annotations: {}
+  name: ''
+podAnnotations: {}
+podSecurityContext:
+  fsGroup: 2000
+securityContext:
+  capabilities:
+    drop:
+    - ALL
+  readOnlyRootFilesystem: false
+  runAsNonRoot: true
+  runAsUser: 1000
+service:
+  type: ClusterIP
+  http:
+    port: 80
+    targetPort: 8080
+  grpc:
+    port: 50051
+    targetPort: 50051
+ingress:
+  enabled: true
+  className: nginx
+  host: benjii-commandcenter.korenet.cloud
+  annotations:
+    nginx.ingress.kubernetes.io/ssl-redirect: 'true'
+    nginx.ingress.kubernetes.io/force-ssl-redirect: 'true'
+    nginx.ingress.kubernetes.io/backend-protocol: HTTP
+    nginx.ingress.kubernetes.io/enable-http2: 'true'
+  hosts:
+  - host: benjii-commandcenter.korenet.cloud
+    paths:
+    - path: /
+      pathType: Prefix
+  tls:
+  - secretName: wildcardcloudcert-fullchain
+    hosts:
+    - benjii-commandcenter.korenet.cloud
+resources:
+  limits:
+    cpu: 500m
+    memory: 4Gi
+  requests:
+    cpu: 100m
+    memory: 128Mi
+env:
+  - name: SweepWorkers__AckRetrieval__Enabled
+    value: "false"
+  - name: ASPNETCORE_ENVIRONMENT
+    value: Production
+  - name: BENJII_COMMANDCENTER_ENABLED
+    value: "true"
+  # GBCC reads configuration["FabricData:ApiEndpoint"] etc. FIRST — the
+  # FABRIC_DATA_* / KORECHAIN_API_ENDPOINT vars are only fallbacks and are
+  # shadowed by appsettings.json. The .NET-binding (__) vars below are the
+  # ones that actually take effect. The fabric/korechain REST contract is
+  # served by the mcp-sovereign-gateway facade (real liveness + command
+  # store, LICK-verified) because no dedicated fabric backend exists.
+  - name: FabricData__ApiEndpoint
+    value: "http://mcp-sovereign-gateway.korenet-copilot.svc.cluster.local:8080/api/v1"
+  - name: FabricData__GrpcEndpoint
+    value: "http://fabric-data.default.svc.cluster.local:50051"
+  - name: KoreChain__ApiEndpoint
+    value: "http://mcp-sovereign-gateway.korenet-copilot.svc.cluster.local:8080/api/v1/korechain"
+  # GBCC signs HMAC(UTF8(LICK:HmacSecret), "\n"+ts) — the facade verifies
+  # with the same key material (korenet-secrets/UNIVERSAL_LICK_HMAC_KEY).
+  - name: LICK__HmacSecret
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: UNIVERSAL_LICK_HMAC_KEY
+        optional: false
+  - name: FABRIC_DATA_API_ENDPOINT
+    value: "http://mcp-sovereign-gateway.korenet-copilot.svc.cluster.local:8080/api/v1"
+  - name: FABRIC_DATA_GRPC_ENDPOINT
+    value: "http://fabric-data.default.svc.cluster.local:50051"
+  - name: KORE_LICK_HMAC_KEY
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: UNIVERSAL_LICK_HMAC_KEY
+        optional: true
+  - name: KORECHAIN_API_ENDPOINT
+    value: "http://mcp-sovereign-gateway.korenet-copilot.svc.cluster.local:8080/api/v1/korechain"

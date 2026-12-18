@@ -1,0 +1,108 @@
+{
+  "receiptId": "RCPT-KRN-2026-VS20260723225527",
+  "kind": "verification-suite",
+  "correlationId": "65ddae44-d18b-40b6-835d-9ff0ed7f07b5",
+  "startedUtc": "2026-07-23T20:55:23.1853332Z",
+  "finishedUtc": "2026-07-23T20:55:27.1695802Z",
+  "readOnly": true,
+  "ingressIP": "172.191.98.135",
+  "clusterReachable": true,
+  "query": "independent engineer production readiness verification 2026-07-23",
+  "counts": {
+    "PASS": 4
+  },
+  "results": [
+    {
+      "priority": 2,
+      "domain": "Search",
+      "key": "search-bar-visibility",
+      "tool": "Search Bar Visibility",
+      "status": "PASS",
+      "evidence": {
+        "httpCode": 200,
+        "timeMs": 36.0,
+        "note": "search OpenAPI/UI surface (entry of the flow)",
+        "path": "/docs",
+        "ingress": "default/search-events",
+        "host": "search.korenet.cloud"
+      },
+      "correlationId": "65ddae44-d18b-40b6-835d-9ff0ed7f07b5",
+      "atUtc": "2026-07-23T20:55:26.8254473Z"
+    },
+    {
+      "priority": 2,
+      "domain": "Search",
+      "key": "global-search-verify",
+      "tool": "Global Search Verification",
+      "status": "PASS",
+      "evidence": {
+        "httpCode": 200,
+        "timeMs": 36.0,
+        "note": "global search API reachability",
+        "path": "/status",
+        "ingress": "default/search-events",
+        "host": "search.korenet.cloud"
+      },
+      "correlationId": "65ddae44-d18b-40b6-835d-9ff0ed7f07b5",
+      "atUtc": "2026-07-23T20:55:26.9123666Z"
+    },
+    {
+      "priority": 2,
+      "domain": "Search",
+      "key": "search-index-health",
+      "tool": "Search Index Health",
+      "status": "PASS",
+      "evidence": {
+        "httpCode": 200,
+        "timeMs": 49.0,
+        "note": "search index backend readiness",
+        "path": "/readyz",
+        "ingress": "default/search-events",
+        "host": "search.korenet.cloud"
+      },
+      "correlationId": "65ddae44-d18b-40b6-835d-9ff0ed7f07b5",
+      "atUtc": "2026-07-23T20:55:26.9964194Z"
+    },
+    {
+      "priority": 2,
+      "domain": "Search",
+      "key": "search-result-validator",
+      "tool": "Search Result Validator",
+      "status": "PASS",
+      "evidence": {
+        "readOnly": true,
+        "note": "live query POST intentionally not invoked by read-only verification",
+        "query": "independent engineer production readiness verification 2026-07-23",
+        "checks": [
+          {
+            "path": "/status",
+            "httpCode": 200,
+            "timeMs": 37.0,
+            "status": "PASS"
+          },
+          {
+            "path": "/recent?limit=1",
+            "httpCode": 200,
+            "timeMs": 32.0,
+            "status": "PASS"
+          }
+        ],
+        "querySubmitted": false,
+        "host": "search.korenet.cloud"
+      },
+      "correlationId": "65ddae44-d18b-40b6-835d-9ff0ed7f07b5",
+      "atUtc": "2026-07-23T20:55:27.1470606Z"
+    }
+  ],
+  "missingTools": [],
+  "operatingRules": [
+    "discovery-before-request",
+    "use-existing-capability-first",
+    "evidence-before-representation",
+    "continue-from-existing-chain",
+    "preserve-continuity",
+    "avoid-duplication",
+    "no-new-runbooks",
+    "no-duplicate-orchestrators"
+  ]
+}

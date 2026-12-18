@@ -1,0 +1,21 @@
+{
+  "canonical_sha256": "c1019469d2e291554d032942c13094aa567af584dc8c79e30e5e6defd65ebf7c",
+  "evidence": {
+    "api_detail": "skipped",
+    "api_ok": false,
+    "checks": [
+      "from vault present: CITIUS33_USD_CORRIDOR",
+      "to vault present: RABONL2U_CORRIDOR"
+    ],
+    "direction": "HUB_TO_CORRIDOR",
+    "failures": [],
+    "from_vault_id": "CITIUS33_USD_CORRIDOR",
+    "local_ok": true,
+    "pairing_id": "PAIR-RABONL2U",
+    "source": "activated.primaryCorridors",
+    "status": "RESOLVED_LOCAL",
+    "timestamp_utc": "2026-06-18T18:19:57Z",
+    "to_vault_id": "RABONL2U_CORRIDOR"
+  },
+  "lick_signature_hex": "f3b03a2fe69509cd351b8dc159d851169a089100a3fda519c8e01c8184cf6442"
+}

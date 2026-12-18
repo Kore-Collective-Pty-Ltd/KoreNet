@@ -1,0 +1,58 @@
+
+SWIFT MT103 SINGLE CUSTOMER CREDIT TRANSFER
+==========================================
+
+:20:DIXON-1B-ZAR-1758218126
+:23B:CRED
+:32A:260625ZAR1,000,000,000.00
+:50K:KORENET VAULT SYSTEM
+/63172234460
+KORENET FINANCIAL SERVICES
+JOHANNESBURG, SOUTH AFRICA
+:53B:/KORENETVXXX
+:57A:FIRNZAJJ
+:59:/6304 2640 359
+Dixon Attorneys
+First National Bank – Hatfield
+HATFIELD, SOUTH AFRICA
+:70:BLC-001
+KORE-TXN-1EC8767A-735E
+T+0 FORCE CREDIT SETTLEMENT
+:71A:OUR
+:72:/ACK/REQUEST ACKNOWLEDGMENT
+/UETR/906ca52c-bfb1-4344-8d45-eb96e221698a
+
+TRANSACTION SUMMARY:
+- Transfer ID: DIXON-1B-ZAR-1758218126
+- KoreID: KORE-TXN-1EC8767A-735E
+- UETR: 906ca52c-bfb1-4344-8d45-eb96e221698a
+- Amount: ZAR 1,000,000,000.00
+- Source Account: 63172234460
+- Settlement Mode: T+0 (Same Day)
+- Force Credit: APPLIED
+- Priority: HIGH
+- Status: COMPLETED
+
+BENEFICIARY INFORMATION:
+- Name: Dixon Attorneys
+- Account: 6304 2640 359
+- Bank: First National Bank – Hatfield
+- Branch Code: 250 655
+- SWIFT Code: FIRNZAJJ
+- Reference: BLC-001
+
+COMPLIANCE STATUS:
+- SARB Compliance: VERIFIED
+- FIC Verification: PASSED
+- AML Screening: CLEARED
+- Sanctions Check: PASSED
+- Risk Assessment: LOW_RISK
+
+AUTHORIZATION:
+- Approved Execution: True
+- Auto-Approval: True
+- Requested By: bryan@korenet.cloud
+
+Generated: 2025-09-18T17:55:26.062892Z
+Digital Signature: KoreNet SWIFT Processing System
+:86:/KORE/DIXON-1B-ZAR-1758218126/VAL/260625/CHGS/OUR/RMT/BLC-001

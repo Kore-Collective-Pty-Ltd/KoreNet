@@ -1,0 +1,10 @@
+{
+  "sourceSha": "5ca3a169caed2b1a3cdd55ddb8d0cc6da1a84ff4",
+  "manifestSha256": "71e957103808f638280272865a1163e2ac95cec08a5fadadfc05e4b0f659aed7",
+  "execute": true,
+  "executionIntentObject": {
+    "runbookId": "RB-FNB-R1-BINDING-RBAC-APPLY-001",
+    "requestedAction": "APPLY_FNB_R1_BINDING_READ_RBAC",
+    "financialExecution": false
+  }
+}

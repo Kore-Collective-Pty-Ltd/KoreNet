@@ -1,0 +1,127 @@
+{
+  "generationTimestamp": "2026-03-18T11:17:18.007234+00:00",
+  "company": {
+    "name": "Kore Collective Pty Ltd",
+    "registrationNumber": "2020/118214/07",
+    "address": "70 Kruger Street President Park AH, Midrand, Gauteng, 1685, South Africa"
+  },
+  "bank": {
+    "bankName": "Standard Bank of South Africa Limited",
+    "bankShortName": "Standard Bank",
+    "swiftCode": "SBZAZAJJ",
+    "branchCode": "051001",
+    "branchName": "Standard Bank Corporate",
+    "bankAddress": "5 Simmonds Street, Johannesburg, 2001, South Africa",
+    "bankRegulator": "South African Reserve Bank (SARB)",
+    "bankLEI": "4GI05Z0I8SK0NZ1E7P70"
+  },
+  "mandateLetters": [
+    {
+      "filename": "docs/mandate_letters/standard_bank_kore_ops/Mandate_Letter_Wow_Nondabula_KORE-OPS-1-STD_20260318_111717.pdf",
+      "officer": "Wow Nondabula",
+      "account_id": "KORE-OPS-1-STD",
+      "account_number": "000411071",
+      "kore_id": "18032601/1A704817-5F87-49D9-B2E9-6DFE",
+      "uetr": "6022185f-b06f-49cd-be3b-00354c163174",
+      "trn": "KC-STD-PAY-20260318-8421",
+      "reference": "KC-MANDATE-20260318-C7D10AFC",
+      "payment_amount": 5000000.0,
+      "payment_currency": "ZAR",
+      "beneficiary": "Bryan Wayne Maiden",
+      "beneficiary_account": "63143136273",
+      "beneficiary_bank": "First National Bank",
+      "clearance": "IMMEDIATE"
+    },
+    {
+      "filename": "docs/mandate_letters/standard_bank_kore_ops/Mandate_Letter_Chuma_Ntonga_KORE-OPS-2-STD_20260318_111717.pdf",
+      "officer": "Chuma Ntonga",
+      "account_id": "KORE-OPS-2-STD",
+      "account_number": "000411072",
+      "kore_id": "18032601/6CFE555A-4300-4E8B-B8C1-E6BD",
+      "uetr": "45de53a9-660a-4e1e-b5d5-ebb309f6f681",
+      "trn": "KC-STD-PAY-20260318-73C6",
+      "reference": "KC-MANDATE-20260318-D22E781C",
+      "payment_amount": 5000000.0,
+      "payment_currency": "ZAR",
+      "beneficiary": "Bryan Wayne Maiden",
+      "beneficiary_account": "63143136273",
+      "beneficiary_bank": "First National Bank",
+      "clearance": "IMMEDIATE"
+    }
+  ],
+  "paymentInstruction": {
+    "beneficiary": "Bryan Wayne Maiden",
+    "beneficiaryAccount": "63143136273",
+    "beneficiaryBank": "First National Bank",
+    "beneficiarySwift": "FIRNZAJJ",
+    "amount": 5000000.0,
+    "currency": "ZAR",
+    "amountFormatted": "ZAR 5,000,000.00 (Five Million South African Rand)",
+    "clearance": "IMMEDIATE",
+    "reference": "KORE COLLECTIVE - BW MAIDEN PAYMENT",
+    "purpose": "Payment to Director - BW Maiden"
+  },
+  "officers": [
+    {
+      "name": "Wow Nondabula",
+      "title": "Standard Bank Banker",
+      "phone": "074 555 8308",
+      "assignedAccount": "KORE-OPS-1-STD"
+    },
+    {
+      "name": "Chuma Ntonga",
+      "title": "Standard Bank Banker",
+      "assignedAccount": "KORE-OPS-2-STD"
+    }
+  ],
+  "authentication": {
+    "lickVariants": [
+      "any",
+      "uv",
+      "omni-view",
+      "omega-celestial",
+      "omega-ultra-sovereign-universal",
+      "omega-celestial-sovereign-quantum",
+      "omega-ultra-prime-infinity+++",
+      "primeval-grandmaster",
+      "genesis",
+      "celestial-sovereign-quantum",
+      "totality-imax-global-audit-korenation-koreiso",
+      "transcendental",
+      "passport",
+      "symbolic",
+      "world",
+      "expert",
+      "military"
+    ],
+    "uvModes": [
+      "UNIVERSAL",
+      "SOVEREIGN",
+      "CELESTIAL",
+      "OMNIVERSAL",
+      "QUANTUM",
+      "MILITARY"
+    ],
+    "omniVisionVariants": [
+      "STANDARD",
+      "DEEP_TRACE",
+      "HUMMINGBIRD",
+      "SNIFFSNIFF",
+      "DOWNSTREAM",
+      "LEDGER_LEVEL_2",
+      "LEDGER_LEVEL_3",
+      "LEDGER_LEVEL_4",
+      "LEDGER_LEVEL_5",
+      "DEEP_ROOT",
+      "BEHAVIORAL",
+      "CELESTIAL",
+      "QUANTUM"
+    ]
+  },
+  "authorizedSignatories": [
+    "BW Maiden",
+    "Kore Society Sovereign DAO Cooperative",
+    "General Benjii",
+    "Notary Public"
+  ]
+}

@@ -1,0 +1,42 @@
+{
+  "generator": "PAYPACK777_v7.7.7_LOCKED",
+  "meta": {
+    "correlation_id": "98a7a0ee-e598-4413-99f4-e87b6fa837bf",
+    "settlement_date": "2026-10-05",
+    "resync_date": "2026-10-09",
+    "resync_logs": [
+      "resync_zar_2x200k_out.txt",
+      "resync_zar_2x200k_out_leg2_tail.txt"
+    ],
+    "backfill_sql": "deliverables/paypack777-zar-2x200k/backfill_resync_zar_2x200k_20261009_tsql.sql",
+    "template": "PAYPACK777_v7.7.7_LOCKED"
+  },
+  "generated_at": "2026-10-10T19:06:29.697684",
+  "output_directory": "deliverables/paypack777-zar-2x200k",
+  "results": [
+    {
+      "payment": "ZAR Settlement - KMS Mogomotsi (TymeBank)",
+      "transfer_id": "MX-20261005-ZAR200K-KMS-MOGOMOTSI",
+      "uetr": "882b07d7-41eb-46b8-ad12-20a5e42c929d",
+      "kore_id": "KORE-TXN-31D9775A-9DC0",
+      "trn": "MX-20261005-MOGOMOTSI200K",
+      "pdf": "deliverables/paypack777-zar-2x200k/PAY_PACK_v777_MX-20261005-ZAR200K-KMS-MOGOMOTSI.pdf",
+      "mt103": "deliverables/paypack777-zar-2x200k/MT103_MX-20261005-ZAR200K-KMS-MOGOMOTSI.txt",
+      "mt950": "deliverables/paypack777-zar-2x200k/MT950_MX-20261005-ZAR200K-KMS-MOGOMOTSI.txt",
+      "pacs008": "deliverables/paypack777-zar-2x200k/PACS008_MX-20261005-ZAR200K-KMS-MOGOMOTSI.xml",
+      "status": "GENERATED"
+    },
+    {
+      "payment": "ZAR Settlement - LSM Distributors (FNB)",
+      "transfer_id": "MX-20261005-ZAR200K-LSM-PORSCHE",
+      "uetr": "db3b375d-5d33-40c4-85cb-a103d71a63db",
+      "kore_id": "KORE-TXN-309AB37D-8D37",
+      "trn": "MX-20261005-PORSCHE200K",
+      "pdf": "deliverables/paypack777-zar-2x200k/PAY_PACK_v777_MX-20261005-ZAR200K-LSM-PORSCHE.pdf",
+      "mt103": "deliverables/paypack777-zar-2x200k/MT103_MX-20261005-ZAR200K-LSM-PORSCHE.txt",
+      "mt950": "deliverables/paypack777-zar-2x200k/MT950_MX-20261005-ZAR200K-LSM-PORSCHE.txt",
+      "pacs008": "deliverables/paypack777-zar-2x200k/PACS008_MX-20261005-ZAR200K-LSM-PORSCHE.xml",
+      "status": "GENERATED"
+    }
+  ]
+}

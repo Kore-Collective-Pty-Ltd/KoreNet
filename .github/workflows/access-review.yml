@@ -1,0 +1,52 @@
+---
+name: Access Review
+on:
+  schedule:
+    - cron: '0 0 1 * *'  # monthly
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  id-token: write
+
+jobs:
+  review:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          sparse-checkout: |
+            /*
+            !/global_sovereign_binder_output/
+          sparse-checkout-cone-mode: false
+
+      - name: List GitHub repo collaborators
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh api repos/${{ github.repository }}/collaborators --paginate --jq '.[].login' || echo "Unable to list collaborators (requires admin access)"
+
+      - name: Azure Login (OIDC)
+        uses: azure/login@v2
+        with:
+          client-id: ${{ secrets.AZURE_CLIENT_ID }}
+          tenant-id: ${{ secrets.AZURE_TENANT_ID }}
+          subscription-id: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
+
+      - name: Get AKS credentials
+        run: |
+          az aks get-credentials --resource-group korenetprod --name akskoreneet --overwrite-existing
+
+      - name: Install kubelogin
+        uses: azure/use-kubelogin@v1
+        with:
+          kubelogin-version: 'v0.0.30'
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+
+      - name: Convert kubeconfig for non-interactive auth
+        run: kubelogin convert-kubeconfig -l azurecli
+
+      - name: List Kubernetes RBAC users
+        run: kubectl get clusterrolebinding -o yaml

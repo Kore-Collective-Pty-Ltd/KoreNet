@@ -1,0 +1,53 @@
+{
+  "schemaVersion": 1,
+  "status": "COMPLETED_WITH_FINDINGS",
+  "releaseCleared": false,
+  "image": "korenetsacr.azurecr.io/mcp/runbook-executor@sha256:4cfec809a5ed75e474957be1038d5e226cece9725fa5690d044fb600a29e9549",
+  "platformManifest": "sha256:8c01d9ae4f2b4d4f23efca0a694da80a81ca2a37389de996b625c5cf34a187a5",
+  "configurationDigest": "sha256:9bea2e9b66c2a4e68285667a182ccc1ee2a6751b5f80c6ada6edbc68cdc71e37",
+  "imageAndLayerBindingVerified": true,
+  "scannerImage": "sha256:bcc376de8d77cfe086a917230e818dc9f8528e3c852f7b1aff648949b6258d1c",
+  "scannerVersion": "0.69.3",
+  "containerName": "redis-client-scan-retry-d14ef4b0",
+  "startedAtUtc": "2026-09-18T18:03:56.147459187Z",
+  "finishedAtUtc": "2026-09-18T18:13:05.419465901Z",
+  "exitCode": 0,
+  "oomKilled": false,
+  "network": "none",
+  "databaseUpdatedAtUtc": "2026-09-17T19:08:59.467565357Z",
+  "databaseNextUpdateUtc": "2026-09-18T19:08:59.467565106Z",
+  "reportCreatedAtUtc": "2026-09-18T18:13:05.271302988Z",
+  "reportPath": "C:/Users/BryanMaiden/AppData/Local/Temp/redis-client-security-d14ef4b084ed42d1a0c66eca74dca005/vulnerabilities-retry.json",
+  "archivePath": "C:/Users/BryanMaiden/AppData/Local/Temp/redis-client-security-d14ef4b084ed42d1a0c66eca74dca005/candidate.tar",
+  "reportSha256": "725b936184d88f46017bfaa149c9109664b6a2c53b66cc10a54f6354171aa0c2",
+  "severityOccurrences": {
+    "CRITICAL": 19,
+    "HIGH": 209,
+    "MEDIUM": 315,
+    "LOW": 188,
+    "UNKNOWN": 5
+  },
+  "uniqueVulnerabilityIds": 374,
+  "highCriticalWithReportedFix": 101,
+  "highCriticalWithoutReportedFix": 127,
+  "countingMethod": "Each Vulnerabilities entry across all Results is one package occurrence; unique vulnerability identifiers are counted separately. Node and Python calculations agreed.",
+  "affectedHighCriticalComponents": ["Debian 12.13 packages", "Node.js packages", "Helm", "kubelogin", "Terraform"],
+  "firstAttempt": {
+    "executionId": "180fe64b-436b-48b8-97ea-c75306504046",
+    "status": "FAILED_ANALYSIS_TIMEOUT",
+    "failedAtUtc": "2026-09-18T18:03:17Z",
+    "reportProduced": false
+  },
+  "retryExecutionId": "047b3c0d-847e-4981-83f1-03d69c2cbe6a",
+  "retryTimeout": "15m",
+  "retryParallelism": 2,
+  "limitations": [
+    "Scanner package findings do not establish runtime exploitability.",
+    "Reported fixed versions have not been installed or compatibility-tested by this scan.",
+    "No findings were suppressed and no security waiver was granted.",
+    "Scan used the recorded cached database with updates disabled; this is not a live-feed assessment."
+  ],
+  "humanSecurityReviewRequired": true,
+  "deploymentPerformed": false,
+  "redisReconciliationExecuted": false
+}

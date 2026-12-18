@@ -1,0 +1,38 @@
+runbookId: RB-MISSING-IMAGE-REMEDIATION-001
+title: Missing Image Canonical Digest Remediation
+version: "1.1.0"
+risk: HIGH
+confirmationPhrase: "CONFIRM RUNBOOK EXECUTION: RB-MISSING-IMAGE-REMEDIATION-001"
+scriptPath: Scripts/rb_missing_image_remediation_001.py
+contractPath: config/releases/missing-image-remediation.v1.json
+workflowPath: .github/workflows/missing-image-remediation.yml
+scope:
+  clusters:
+    - akskoreneet
+    - akskoreneet-australiaeast
+    - akskoreneet-canadacentral
+    - akskoreneet-eastus2
+  deployments: 19
+  excludedScaledZero: 7
+  excludedHistoricalJobs: 5
+  blockedRepositories: 27
+safety:
+  dryRunDefault: false
+  amendedBy: owner-directive-2026-11-22
+  executablePosture: live-production
+  immutableDigestsRequired: true
+  currentImageDriftCheckRequired: true
+  allTargetsPreflightBeforeMutation: true
+  sequentialRollout: true
+  exactImageRollback: true
+  pnrPreflightRequired: true
+  approvalEnvelopeRequired: true
+  movesMoney: false
+  setsCustomerVisible: true
+requiredParameters:
+  - sourceSha
+  - contractSha256
+  - executionIntentObject
+optionalParameters:
+  - execute
+  - timeoutSeconds

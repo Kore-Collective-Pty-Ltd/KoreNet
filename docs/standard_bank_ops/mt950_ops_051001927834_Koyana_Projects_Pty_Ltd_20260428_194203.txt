@@ -1,0 +1,82 @@
+--------------------------------------------------------------------
+  SWIFT MT950 — Account Statement (Operational)
+  Standard Bank of South Africa Limited
+  SWIFT BIC: SBZAZAJJXXX
+  Branch Code: 051001 — Standard Bank Corporate Centre
+  5 Simmonds Street, Johannesburg, 2001, South Africa
+  FSP: 11287  |  LEI: 549300GCZG3UFMVNIE29
+  SARB Regulated — Republic of South Africa
+--------------------------------------------------------------------
+
+:20:MT950-STDBANK-OPS-20260428-CDE7E8C8
+:25:051001927834
+:28C:00001/001
+:60F:C260428ZAR10000000,
+
+  Statement Period : 2026-04-01 to 2026-04-28
+  Generated        : 28/04/2026 19:42:05 UTC
+  Account Holder   : Koyana Projects Pty Ltd
+  Account Number   : 051001927834
+  Account Type     : Business Current Account
+  Account Category : OPERATIONAL
+  Currency         : ZAR
+  APO State        : SPENDABLE
+
+--------------------------------------------------------------------
+  ACCOUNT DETAILS
+--------------------------------------------------------------------
+
+  Account ID       : STDBANK-OPS-002
+  Account Number   : 051001927834
+  Account Holder   : Koyana Projects Pty Ltd
+  Branch Code      : 051001
+  SWIFT Code       : SBZAZAJJ
+  Bank             : Standard Bank of South Africa Limited
+  Relationship Mgr : James Sobel
+  Bank Officer     : Precious Ndlovu
+  Vault ID         : STANDARD-BANK-SOVEREIGN-PERPETUAL-20251203
+  Status           : ACTIVE
+
+--------------------------------------------------------------------
+  BALANCES
+--------------------------------------------------------------------
+
+:62F:C260428ZAR10000000,
+  Current Balance          : ZAR 10,000,000.00
+  Credit Line              : ZAR 25,000,000.00
+  Credit Line Type         : Business Overdraft
+  Available (incl. credit) : ZAR 35,000,000.00
+
+:64:C260428ZAR10000000,
+  Available Balance        : ZAR 10,000,000.00
+
+:65:C260428ZAR10000000,
+  Forward Available Balance: ZAR 10,000,000.00
+
+--------------------------------------------------------------------
+  AUTHENTICATION & CONNECTOR METADATA
+--------------------------------------------------------------------
+  Retrieved Via    : StandardBankConnector (Banking Rail)
+  Connector Type   : STANDARD_BANK_BANKING_CONNECTOR
+  API Base         : https://api.standardbank.co.za/open-banking/v3.1
+  Channel          : API_GATEWAY
+  LICK Variants    : 30 (all validated)
+  UV Variants      : 17 (all acknowledged)
+  UV Modes         : STANDARD, ENHANCED, SOVEREIGN, OMEGA, OMNI_VIEW, UNIVERSAL, OMNIVISION, CELESTIAL, BLACK_SCREENS_ENHANCED_HIRES
+  Quantum Protocol : KYBER-1024 (Sovereign)
+  nMTLS            : SUPERADMIN_UNIVERSAL (ECDSA P-384)
+  SuperAdmin       : OVERRIDE ACTIVE
+  Sovereign Auth   : SEALED
+  Statement Ref    : MT950-STDBANK-OPS-20260428-CDE7E8C8
+--------------------------------------------------------------------
+
+  Entity           : Kore Collective Pty Ltd
+  Registration     : 2020/118214/07
+  LEI              : 549300KXVHWBKXQFZH00
+
+  ════════════════════════════════════════════════════════════════════
+  STANDARD BANK OF SOUTH AFRICA LIMITED — OFFICIAL BANK STATEMENT
+  This statement is issued by Standard Bank of South Africa Limited
+  (Reg: 1962/000738/06) | FSP: 11287
+  SARB Regulated | 5 Simmonds Street, Johannesburg, 2001, South Africa
+  ════════════════════════════════════════════════════════════════════

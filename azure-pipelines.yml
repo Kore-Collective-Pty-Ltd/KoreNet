@@ -1,0 +1,180 @@
+trigger:
+  branches:
+    include:
+      - main
+      - master
+
+pr:
+  branches:
+    include:
+      - main
+      - master
+
+variables:
+  - name: runDeploy
+    value: 'false'
+  - name: AKS_NAMESPACE
+    value: 'korenet'
+  - name: HELM_RELEASE_NAME
+    value: 'korenet'
+  - name: ACR_NAME
+    value: 'korenetsaacr'
+  - name: IMAGE_TAG
+    value: '7.7.7'
+pool:
+  vmImage: 'ubuntu-latest'
+
+stages:
+  - stage: Validate
+    displayName: 'Validate - Compile, Test, Lint, Template'
+    jobs:
+      - job: DotNetBuild
+        displayName: 'Build and Test .NET Solution'
+        steps:
+          - task: UseDotNet@2
+            displayName: 'Install .NET 9 SDK'
+            inputs:
+              version: '9.0.x'
+              includePreviewVersions: false
+
+          - script: |
+              dotnet restore src/KoreNet.Ops.Domain/KoreNet.Ops.Domain.csproj
+              dotnet restore src/KoreNet.Ops.Dashboard/KoreNet.Ops.Dashboard.csproj
+              dotnet restore src/KoreNet.Ops.Workers/KoreNet.Ops.Workers.csproj
+              dotnet restore tests/KoreNet.Connectors.Certification.Tests/KoreNet.Connectors.Certification.Tests.csproj
+              dotnet restore KoreNet.Correspondent.sln
+            displayName: 'Restore NuGet packages'
+
+          - script: |
+              dotnet build src/KoreNet.Ops.Domain/KoreNet.Ops.Domain.csproj --configuration Release --no-restore
+              dotnet build src/KoreNet.Ops.Dashboard/KoreNet.Ops.Dashboard.csproj --configuration Release --no-restore
+              dotnet build src/KoreNet.Ops.Workers/KoreNet.Ops.Workers.csproj --configuration Release --no-restore
+              dotnet build KoreNet.Correspondent.sln --configuration Release --no-restore
+            displayName: 'Build projects'
+
+          - script: |
+              dotnet test tests/KoreNet.Connectors.Certification.Tests/KoreNet.Connectors.Certification.Tests.csproj --configuration Release --no-restore --logger trx --results-directory $(Agent.TempDirectory)/TestResults
+              dotnet test KoreNet.Correspondent.sln --configuration Release --no-restore --logger trx --results-directory $(Agent.TempDirectory)/TestResults
+            displayName: 'Run certification tests'
+
+          - task: PublishTestResults@2
+            condition: succeededOrFailed()
+            inputs:
+              testResultsFormat: 'VSTest'
+              testResultsFiles: '$(Agent.TempDirectory)/TestResults/*.trx'
+              failTaskOnFailedTests: true
+
+          - script: |
+              dotnet format src/KoreNet.Ops.Domain/KoreNet.Ops.Domain.csproj --verify-no-changes
+              dotnet format src/KoreNet.Ops.Dashboard/KoreNet.Ops.Dashboard.csproj --verify-no-changes
+              dotnet format src/KoreNet.Ops.Workers/KoreNet.Ops.Workers.csproj --verify-no-changes
+            displayName: 'Lint check (dotnet format)'
+
+      - job: BicepValidate
+        displayName: 'Validate Bicep Templates'
+        steps:
+          - script: |
+              az bicep build --file infra/bicep/ops-superstack.bicep --stdout > /dev/null
+            displayName: 'Compile Bicep'
+
+      - job: TerraformValidate
+        displayName: 'Validate Terraform'
+        steps:
+          - script: |
+              cd infra/terraform
+              terraform init -backend=false
+              terraform validate
+            displayName: 'Terraform validate'
+
+      - job: HelmValidate
+        displayName: 'Validate Helm Charts'
+        steps:
+          - script: |
+              helm lint infra/helm/korenet-ops
+              helm lint infra/helm/kore-orchestrator
+              helm lint infra/helm/korenet-sentinel
+              helm lint deploy/korenet-correspondent
+            displayName: 'Helm lint'
+
+          - script: |
+              helm template korenet infra/helm/korenet-ops > /dev/null
+              helm template korenet infra/helm/kore-orchestrator > /dev/null
+              helm template korenet infra/helm/korenet-sentinel > /dev/null
+              helm template korenet deploy/korenet-correspondent > /dev/null
+            displayName: 'Helm template'
+
+      - job: PlaceholderScan
+        displayName: 'Scan for Forbidden Placeholders'
+        steps:
+          - script: |
+              FORBIDDEN="TODO|NotImplementedException|PLACEHOLDER|STUB|MOCK|FAKE|SIMULATE"
+              FOUND=$(grep -rn --include="*.cs" --include="*.bicep" --include="*.tf" --include="*.yaml" --include="*.yml" -E "$FORBIDDEN" src/ infra/ tests/ || true)
+              if [ -n "$FOUND" ]; then
+                echo "##vso[task.logissue type=error]Forbidden placeholder text detected:"
+                echo "$FOUND"
+                exit 1
+              fi
+              echo "No forbidden placeholders found."
+            displayName: 'Scan for placeholders'
+
+  - stage: Deploy
+    displayName: 'Deploy to AKS'
+    dependsOn: Validate
+    condition: |
+      and(
+        succeeded(),
+        eq(variables['runDeploy'], 'true'),
+        or(
+          eq(variables['Build.SourceBranch'], 'refs/heads/main'),
+          eq(variables['Build.SourceBranch'], 'refs/heads/master')
+        ),
+        ne(variables['Build.Reason'], 'PullRequest')
+      )
+    jobs:
+      - deployment: DeployToAKS
+        displayName: 'Deploy Umbrella Chart to AKS'
+        environment: 'korenet-production'
+        strategy:
+          runOnce:
+            deploy:
+              steps:
+                - checkout: self
+
+                - task: AzureCLI@2
+                  displayName: 'OIDC Login and Get AKS Credentials'
+                  inputs:
+                    azureSubscription: '$(AZURE_SUBSCRIPTION)'
+                    scriptType: 'bash'
+                    scriptLocation: 'inlineScript'
+                    inlineScript: |
+                      az aks get-credentials \
+                        --resource-group $(AKS_RESOURCE_GROUP) \
+                        --name $(AKS_CLUSTER_NAME) \
+                        --overwrite-existing
+
+                - script: |
+                    helm dependency build infra/helm/korenet-umbrella
+                  displayName: 'Build Helm dependencies'
+
+                - script: |
+                    helm upgrade --install $(HELM_RELEASE_NAME) infra/helm/korenet-umbrella \
+                      --namespace $(AKS_NAMESPACE) \
+                      --create-namespace \
+                      --set global.imageTag=$(IMAGE_TAG) \
+                      --wait \
+                      --timeout 600s
+                  displayName: 'Install umbrella chart'
+
+                - script: |
+                    kubectl rollout status deployment/$(HELM_RELEASE_NAME)-ops-api -n $(AKS_NAMESPACE) --timeout=300s
+                    kubectl rollout status deployment/$(HELM_RELEASE_NAME)-ops-workers -n $(AKS_NAMESPACE) --timeout=300s
+                    kubectl rollout status deployment/$(HELM_RELEASE_NAME)-orchestrator -n $(AKS_NAMESPACE) --timeout=300s
+                    kubectl rollout status deployment/$(HELM_RELEASE_NAME)-sentinel -n $(AKS_NAMESPACE) --timeout=300s
+                  displayName: 'Wait for rollout'
+
+                - task: PublishBuildArtifacts@1
+                  displayName: 'Publish Helm artifacts'
+                  inputs:
+                    PathtoPublish: 'infra/helm'
+                    ArtifactName: 'helm-charts'
+                    publishLocation: 'Container'

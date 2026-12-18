@@ -1,0 +1,14 @@
+{
+  "sourceSha": "18facb5bb97825ee2cb642c46d08706d3661d3fa",
+  "execute": true,
+  "timeoutSeconds": 3600,
+  "executionIntentObject": {
+    "runbookId": "RB-GLOBALPIPELINES-IMAGE-BUILD-001",
+    "requestedAction": "BUILD_GLOBALPIPELINES_IMAGES",
+    "verificationOnly": false,
+    "movesMoney": false,
+    "financialExecution": false,
+    "deploymentPerformed": false,
+    "reason": "Build reviewed current-main executor containing Sentinel recovery; build companion GlobalPipelines image only as required by the fixed workflow. Deploy neither image."
+  }
+}

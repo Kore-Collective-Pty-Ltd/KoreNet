@@ -1,0 +1,59 @@
+{
+  "schema": "korenet.country-grant-proposal-pack/v1",
+  "generatedDate": "2026-08-13",
+  "proposalStatus": "CONDITIONAL PROPOSAL - NO FUNDS COMMITTED OR DISBURSED",
+  "country": "Bosnia and Herzegovina",
+  "iso2": "BA",
+  "iso3": "BIH",
+  "region": "Europe",
+  "capital": "Sarajevo",
+  "centralBank": "Central Bank of Bosnia and Herzegovina",
+  "currency": "BAM",
+  "configuredFxRate": "1.82",
+  "proposedGrantUsd": "50000000000.00",
+  "calculatedLocalEquivalent": "91000000000.00",
+  "registryPath": "korenet_infrastructure/sovereign/global_nations_registry.py",
+  "registrySha256": "8fdbba0e4e62cf2efbfbb0eed12bb20d0162ad9efa70875df0f77d12d32c986e",
+  "fundsCommitted": false,
+  "fundsDisbursed": false,
+  "credentialsIssued": false,
+  "bankInstructionCreated": false,
+  "documents": [
+    {
+      "filename": "00_Cover_Letter.pdf",
+      "title": "Sovereign Development Proposal Cover Letter",
+      "sha256": "4d04fdb68611e87e0019f5db7c657a5c8e260fb6ec8a72002d137a8edb09ec48",
+      "sizeBytes": 3793
+    },
+    {
+      "filename": "01_Executive_Grant_Proposal.pdf",
+      "title": "Executive Grant Proposal",
+      "sha256": "92f82cdbe86141a17e3b19a99aad407292b8aa9a0db4971bada5c849ca8fb256",
+      "sizeBytes": 4141
+    },
+    {
+      "filename": "02_Country_and_Funding_Profile.pdf",
+      "title": "Country and Funding Profile",
+      "sha256": "442778df1499713079c67796e440ce0d7645f6706f68d5a68381c6e243f40642",
+      "sizeBytes": 3853
+    },
+    {
+      "filename": "03_Technical_and_Security_Overview.pdf",
+      "title": "Technical and Security Overview",
+      "sha256": "ae06eb92df064d27163126b8abed9a8288a4ea7ead882a27d0a42ff6f9a87c09",
+      "sizeBytes": 3947
+    },
+    {
+      "filename": "04_Governance_Due_Diligence_and_Controls.pdf",
+      "title": "Governance, Due Diligence and Controls",
+      "sha256": "bb7d708b6d6ec6b409c6eae9a043a3c2c0ece81c67179ac77d39ae2dfc16b2ec",
+      "sizeBytes": 3851
+    },
+    {
+      "filename": "05_Implementation_and_Onboarding_Plan.pdf",
+      "title": "Implementation and Onboarding Plan",
+      "sha256": "68a445ea37d6cf5fdc3b27813f154321eb09aff19e70b5d755fcb055e3f19b4d",
+      "sizeBytes": 4997
+    }
+  ]
+}

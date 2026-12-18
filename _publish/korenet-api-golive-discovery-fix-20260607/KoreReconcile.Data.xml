@@ -1,0 +1,281 @@
+<?xml version="1.0"?>
+<doc>
+    <assembly>
+        <name>KoreReconcile.Data</name>
+    </assembly>
+    <members>
+        <member name="T:KoreReconcile.Data.Entities.CorridorConfigurationEntity">
+            <summary>
+            Entity for storing corridor-specific SLA and configuration settings.
+            </summary>
+        </member>
+        <member name="T:KoreReconcile.Data.Entities.DuplicateGuardEntity">
+            <summary>
+            Entity for tracking duplicate detection and idempotency locks.
+            Idempotency key: SHA256 hash of (UETR | Amount | Currency | ValueDate | BeneficiaryKey)
+            </summary>
+        </member>
+        <member name="T:KoreReconcile.Data.Entities.DuplicateGuardStatuses">
+            <summary>
+            Duplicate guard status values.
+            </summary>
+        </member>
+        <member name="T:KoreReconcile.Data.Entities.ReconcileEvidenceEntity">
+            <summary>
+            Entity for storing evidence records that support state transitions.
+            Every transition must store evidence with source type, bank, payload, and timestamp.
+            </summary>
+        </member>
+        <member name="T:KoreReconcile.Data.Entities.EvidenceTypes">
+            <summary>
+            Evidence types for reconciliation.
+            </summary>
+        </member>
+        <member name="T:KoreReconcile.Data.Entities.SourceTypes">
+            <summary>
+            Source types for evidence.
+            </summary>
+        </member>
+        <member name="T:KoreReconcile.Data.Entities.ReconcileIncidentEntity">
+            <summary>
+            Entity for tracking reconciliation incidents that require escalation or manual intervention.
+            </summary>
+        </member>
+        <member name="T:KoreReconcile.Data.Entities.IncidentSeverities">
+            <summary>
+            Incident severity levels.
+            </summary>
+        </member>
+        <member name="T:KoreReconcile.Data.Entities.IncidentStatuses">
+            <summary>
+            Incident status values.
+            </summary>
+        </member>
+        <member name="T:KoreReconcile.Data.Entities.IncidentCategoriesDb">
+            <summary>
+            Incident categories.
+            </summary>
+        </member>
+        <member name="T:KoreReconcile.Data.Entities.EscalationTargets">
+            <summary>
+            Escalation targets.
+            </summary>
+        </member>
+        <member name="T:KoreReconcile.Data.Entities.EscalationChannels">
+            <summary>
+            Escalation channels.
+            </summary>
+        </member>
+        <member name="T:KoreReconcile.Data.Entities.EscalationDeliveryStatuses">
+            <summary>
+            Escalation delivery statuses.
+            </summary>
+        </member>
+        <member name="T:KoreReconcile.Data.Entities.ReconcileIncidentHistoryEntity">
+            <summary>
+            Entity for tracking incident history and audit trail.
+            </summary>
+        </member>
+        <member name="T:KoreReconcile.Data.Entities.IncidentHistoryActionTypes">
+            <summary>
+            Incident history action types.
+            </summary>
+        </member>
+        <member name="T:KoreReconcile.Data.Entities.ReconcileLegEntity">
+            <summary>
+            Entity for tracking individual bank legs (sender, correspondent, beneficiary) in a reconciliation transaction.
+            </summary>
+        </member>
+        <member name="T:KoreReconcile.Data.Entities.ReconcilePollRunEntity">
+            <summary>
+            Entity for tracking poll runs and their outcomes.
+            Each poll run queries bank connectors for status updates.
+            </summary>
+        </member>
+        <member name="T:KoreReconcile.Data.Entities.PollTypes">
+            <summary>
+            Poll types for reconciliation.
+            </summary>
+        </member>
+        <member name="T:KoreReconcile.Data.Entities.PollOutcomes">
+            <summary>
+            Poll outcomes for reconciliation.
+            </summary>
+        </member>
+        <member name="T:KoreReconcile.Data.Entities.ReconcileTransactionEntity">
+            <summary>
+            Entity for tracking reconciliation transactions with canonical UETR and internal correlation.
+            </summary>
+        </member>
+        <member name="T:KoreReconcile.Data.Migrations.InitialCreate">
+            <inheritdoc />
+        </member>
+        <member name="M:KoreReconcile.Data.Migrations.InitialCreate.Up(Microsoft.EntityFrameworkCore.Migrations.MigrationBuilder)">
+            <inheritdoc />
+        </member>
+        <member name="M:KoreReconcile.Data.Migrations.InitialCreate.Down(Microsoft.EntityFrameworkCore.Migrations.MigrationBuilder)">
+            <inheritdoc />
+        </member>
+        <member name="M:KoreReconcile.Data.Migrations.InitialCreate.BuildTargetModel(Microsoft.EntityFrameworkCore.ModelBuilder)">
+            <inheritdoc />
+        </member>
+        <member name="T:KoreReconcile.Data.Migrations.EFSyncUpdate">
+            <inheritdoc />
+        </member>
+        <member name="M:KoreReconcile.Data.Migrations.EFSyncUpdate.Up(Microsoft.EntityFrameworkCore.Migrations.MigrationBuilder)">
+            <inheritdoc />
+        </member>
+        <member name="M:KoreReconcile.Data.Migrations.EFSyncUpdate.Down(Microsoft.EntityFrameworkCore.Migrations.MigrationBuilder)">
+            <inheritdoc />
+        </member>
+        <member name="M:KoreReconcile.Data.Migrations.EFSyncUpdate.BuildTargetModel(Microsoft.EntityFrameworkCore.ModelBuilder)">
+            <inheritdoc />
+        </member>
+        <member name="T:KoreReconcile.Data.Migrations.WorldExpertEnhancement">
+            <inheritdoc />
+        </member>
+        <member name="M:KoreReconcile.Data.Migrations.WorldExpertEnhancement.Up(Microsoft.EntityFrameworkCore.Migrations.MigrationBuilder)">
+            <inheritdoc />
+        </member>
+        <member name="M:KoreReconcile.Data.Migrations.WorldExpertEnhancement.Down(Microsoft.EntityFrameworkCore.Migrations.MigrationBuilder)">
+            <inheritdoc />
+        </member>
+        <member name="M:KoreReconcile.Data.Migrations.WorldExpertEnhancement.BuildTargetModel(Microsoft.EntityFrameworkCore.ModelBuilder)">
+            <inheritdoc />
+        </member>
+        <member name="T:KoreReconcile.Data.Migrations.AzurePostgreSQLUpdate">
+            <inheritdoc />
+        </member>
+        <member name="M:KoreReconcile.Data.Migrations.AzurePostgreSQLUpdate.Up(Microsoft.EntityFrameworkCore.Migrations.MigrationBuilder)">
+            <inheritdoc />
+        </member>
+        <member name="M:KoreReconcile.Data.Migrations.AzurePostgreSQLUpdate.Down(Microsoft.EntityFrameworkCore.Migrations.MigrationBuilder)">
+            <inheritdoc />
+        </member>
+        <member name="M:KoreReconcile.Data.Migrations.AzurePostgreSQLUpdate.BuildTargetModel(Microsoft.EntityFrameworkCore.ModelBuilder)">
+            <inheritdoc />
+        </member>
+        <member name="T:KoreReconcile.Data.Migrations.ProductionSync_20260217034012">
+            <inheritdoc />
+        </member>
+        <member name="M:KoreReconcile.Data.Migrations.ProductionSync_20260217034012.Up(Microsoft.EntityFrameworkCore.Migrations.MigrationBuilder)">
+            <inheritdoc />
+        </member>
+        <member name="M:KoreReconcile.Data.Migrations.ProductionSync_20260217034012.Down(Microsoft.EntityFrameworkCore.Migrations.MigrationBuilder)">
+            <inheritdoc />
+        </member>
+        <member name="M:KoreReconcile.Data.Migrations.ProductionSync_20260217034012.BuildTargetModel(Microsoft.EntityFrameworkCore.ModelBuilder)">
+            <inheritdoc />
+        </member>
+        <member name="T:KoreReconcile.Data.Migrations.ProductionSync_20260217">
+            <inheritdoc />
+        </member>
+        <member name="M:KoreReconcile.Data.Migrations.ProductionSync_20260217.Up(Microsoft.EntityFrameworkCore.Migrations.MigrationBuilder)">
+            <inheritdoc />
+        </member>
+        <member name="M:KoreReconcile.Data.Migrations.ProductionSync_20260217.Down(Microsoft.EntityFrameworkCore.Migrations.MigrationBuilder)">
+            <inheritdoc />
+        </member>
+        <member name="M:KoreReconcile.Data.Migrations.ProductionSync_20260217.BuildTargetModel(Microsoft.EntityFrameworkCore.ModelBuilder)">
+            <inheritdoc />
+        </member>
+        <member name="T:KoreReconcile.Data.Migrations.PendingModelSync_ReconcileDbContext">
+            <inheritdoc />
+        </member>
+        <member name="M:KoreReconcile.Data.Migrations.PendingModelSync_ReconcileDbContext.Up(Microsoft.EntityFrameworkCore.Migrations.MigrationBuilder)">
+            <inheritdoc />
+        </member>
+        <member name="M:KoreReconcile.Data.Migrations.PendingModelSync_ReconcileDbContext.Down(Microsoft.EntityFrameworkCore.Migrations.MigrationBuilder)">
+            <inheritdoc />
+        </member>
+        <member name="M:KoreReconcile.Data.Migrations.PendingModelSync_ReconcileDbContext.BuildTargetModel(Microsoft.EntityFrameworkCore.ModelBuilder)">
+            <inheritdoc />
+        </member>
+        <member name="T:KoreReconcile.Data.ReconcileDbContext">
+            <summary>
+            Entity Framework Core DbContext for the KoreReconcile module.
+            Manages reconciliation transactions, legs, evidence, incidents, and configuration.
+            </summary>
+        </member>
+        <member name="T:KoreReconcile.Data.Repositories.IReconcileTransactionRepository">
+            <summary>
+            Repository interface for ReconcileTransaction entities.
+            </summary>
+        </member>
+        <member name="T:KoreReconcile.Data.Repositories.IReconcileLegRepository">
+            <summary>
+            Repository interface for ReconcileLeg entities.
+            </summary>
+        </member>
+        <member name="T:KoreReconcile.Data.Repositories.IReconcileEvidenceRepository">
+            <summary>
+            Repository interface for ReconcileEvidence entities.
+            </summary>
+        </member>
+        <member name="T:KoreReconcile.Data.Repositories.IReconcilePollRunRepository">
+            <summary>
+            Repository interface for ReconcilePollRun entities.
+            </summary>
+        </member>
+        <member name="T:KoreReconcile.Data.Repositories.IReconcileIncidentRepository">
+            <summary>
+            Repository interface for ReconcileIncident entities.
+            </summary>
+        </member>
+        <member name="T:KoreReconcile.Data.Repositories.IReconcileIncidentHistoryRepository">
+            <summary>
+            Repository interface for ReconcileIncidentHistory entities.
+            </summary>
+        </member>
+        <member name="T:KoreReconcile.Data.Repositories.IDuplicateGuardRepository">
+            <summary>
+            Repository interface for DuplicateGuard entities.
+            </summary>
+        </member>
+        <member name="T:KoreReconcile.Data.Repositories.ICorridorConfigurationRepository">
+            <summary>
+            Repository interface for CorridorConfiguration entities.
+            </summary>
+        </member>
+        <member name="T:KoreReconcile.Data.Repositories.ReconcileLegRepository">
+            <summary>
+            Repository implementation for ReconcileLeg entities.
+            </summary>
+        </member>
+        <member name="T:KoreReconcile.Data.Repositories.ReconcileEvidenceRepository">
+            <summary>
+            Repository implementation for ReconcileEvidence entities.
+            </summary>
+        </member>
+        <member name="T:KoreReconcile.Data.Repositories.ReconcilePollRunRepository">
+            <summary>
+            Repository implementation for ReconcilePollRun entities.
+            </summary>
+        </member>
+        <member name="T:KoreReconcile.Data.Repositories.ReconcileIncidentRepository">
+            <summary>
+            Repository implementation for ReconcileIncident entities.
+            </summary>
+        </member>
+        <member name="T:KoreReconcile.Data.Repositories.ReconcileIncidentHistoryRepository">
+            <summary>
+            Repository implementation for ReconcileIncidentHistory entities.
+            </summary>
+        </member>
+        <member name="T:KoreReconcile.Data.Repositories.DuplicateGuardRepository">
+            <summary>
+            Repository implementation for DuplicateGuard entities.
+            </summary>
+        </member>
+        <member name="T:KoreReconcile.Data.Repositories.CorridorConfigurationRepository">
+            <summary>
+            Repository implementation for CorridorConfiguration entities.
+            </summary>
+        </member>
+        <member name="T:KoreReconcile.Data.Repositories.ReconcileTransactionRepository">
+            <summary>
+            Repository implementation for ReconcileTransaction entities.
+            </summary>
+        </member>
+    </members>
+</doc>

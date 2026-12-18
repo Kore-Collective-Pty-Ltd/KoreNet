@@ -1,0 +1,30 @@
+# KoreNet Omega 20 — Config Drift Intelligence ingress (mTLS-enforced, internal fleet consumers).
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: omega20-config-drift-intelligence
+  namespace: default
+  annotations:
+    nginx.ingress.kubernetes.io/backend-protocol: "HTTP"
+    nginx.ingress.kubernetes.io/auth-tls-verify-client: "on"
+    nginx.ingress.kubernetes.io/auth-tls-secret: "default/korenet-client-mtls"
+    nginx.ingress.kubernetes.io/auth-tls-verify-depth: "2"
+    nginx.ingress.kubernetes.io/ssl-redirect: "true"
+    cert-manager.io/cluster-issuer: "letsencrypt-prod"
+spec:
+  ingressClassName: nginx
+  tls:
+    - hosts:
+        - configdrift.korenet.cloud
+      secretName: configdrift-korenet-tls
+  rules:
+    - host: configdrift.korenet.cloud
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: omega20-config-drift-intelligence
+                port:
+                  number: 80

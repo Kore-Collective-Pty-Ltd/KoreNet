@@ -1,0 +1,59 @@
+{
+  "schema": "korenet.country-grant-proposal-pack/v1",
+  "generatedDate": "2026-08-13",
+  "proposalStatus": "CONDITIONAL PROPOSAL - NO FUNDS COMMITTED OR DISBURSED",
+  "country": "Djibouti",
+  "iso2": "DJ",
+  "iso3": "DJI",
+  "region": "Africa",
+  "capital": "Djibouti",
+  "centralBank": "Central Bank of Djibouti",
+  "currency": "DJF",
+  "configuredFxRate": "177.72",
+  "proposedGrantUsd": "50000000000.00",
+  "calculatedLocalEquivalent": "8886000000000.00",
+  "registryPath": "korenet_infrastructure/sovereign/global_nations_registry.py",
+  "registrySha256": "8fdbba0e4e62cf2efbfbb0eed12bb20d0162ad9efa70875df0f77d12d32c986e",
+  "fundsCommitted": false,
+  "fundsDisbursed": false,
+  "credentialsIssued": false,
+  "bankInstructionCreated": false,
+  "documents": [
+    {
+      "filename": "00_Cover_Letter.pdf",
+      "title": "Sovereign Development Proposal Cover Letter",
+      "sha256": "347ad9d3d2d3dce50adefc434aa63c8d2e9cb952617ac9873ff3c8837edcd794",
+      "sizeBytes": 3759
+    },
+    {
+      "filename": "01_Executive_Grant_Proposal.pdf",
+      "title": "Executive Grant Proposal",
+      "sha256": "1073e99a37407448e03b377f6218aab7e025a1e6fe24e5f4edf25c093be9bc59",
+      "sizeBytes": 4107
+    },
+    {
+      "filename": "02_Country_and_Funding_Profile.pdf",
+      "title": "Country and Funding Profile",
+      "sha256": "126d40eed17ab994dffa7cdf303ad81ed236cf003f6af85d0d2843102edcffc6",
+      "sizeBytes": 3818
+    },
+    {
+      "filename": "03_Technical_and_Security_Overview.pdf",
+      "title": "Technical and Security Overview",
+      "sha256": "ef5e21100a2defa1ee912d9f547a4fc995c2c97df9637977351d8c27f0b7a4f4",
+      "sizeBytes": 3912
+    },
+    {
+      "filename": "04_Governance_Due_Diligence_and_Controls.pdf",
+      "title": "Governance, Due Diligence and Controls",
+      "sha256": "e4cc5946ec39f56c19b83d0420c431ddb89ffd5a488f271536763b0c6359f5e0",
+      "sizeBytes": 3811
+    },
+    {
+      "filename": "05_Implementation_and_Onboarding_Plan.pdf",
+      "title": "Implementation and Onboarding Plan",
+      "sha256": "62b79b44d1a01e4ea701d882e79273e9ded3fe5537771aa8447e78529c668828",
+      "sizeBytes": 4949
+    }
+  ]
+}

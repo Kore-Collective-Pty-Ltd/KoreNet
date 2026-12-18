@@ -1,0 +1,124 @@
+# Runbook - GFS v1 FIAT_CREDIT instruction to ACEUDO / Global Africa Bank (GAB)
+# for the Kore Collective USD 9,500,000.00 payment to Cyrus Technology (Pty) Ltd.
+#
+# Source: KORE_USD_RECEIVING_DETAILS_20261102 (Rev 3 beneficiary activation
+# pack). GAB and Capitec confirmed activation of the beneficiary reference.
+#
+# An accepted API instruction does not confirm receipt of funds. Beneficiary
+# credit requires the agreed external settlement route plus settlement
+# evidence and GAB's independent verification
+# (AceudoGabH2HClient.assess_beneficiary_credit).
+
+runbookId: RB-ACEUDO-GAB-FIAT-CREDIT-001
+version: "1.1.0"
+status: EXECUTABLE
+risk: CRITICAL
+title: GAB GFS API v1 FIAT_CREDIT instruction - USD 9,500,000.00 to Cyrus Technology
+description: >-
+  Registers the USD 9,500,000.00 FIAT_CREDIT instruction on the GAB GFS API v1
+  host-to-host channel for beneficiary ledger reference
+  GAB-LGR-CYRUS-USD-201516062407 (Cyrus Technology (Pty) Ltd, 2015/160624/07).
+  Registration only; USD delivery follows the separately agreed settlement
+  route and is verified by GAB before ledger credit.
+confirmationPhrase: "CONFIRM RUNBOOK EXECUTION: RB-ACEUDO-GAB-FIAT-CREDIT-001"
+
+contract:
+  movesMoney: true
+  submitsBankInstructions: true
+  mutatesBalances: false
+  setsCustomerVisible: false
+  fabricFirst: true
+  directDatabaseWrites: prohibited
+  idempotent: true
+  pnrPreflightRequired: true
+  approvalEnvelopeRequired: true
+  confirmationPhraseRequired: true
+  dualApprovalRequired: true
+  killSwitchClearRequired: true
+  dryRunDefault: false
+  failClosed: true
+
+  observeOnly: false
+  executionIntentRequired: true
+  dryRunByDefault: false
+  rollbackOnFailure: true
+  amendedBy: owner-directive-2026-11-22
+  executablePosture: live-production
+scope:
+  externalReference: "KORE-CYRUS-USD-9500000-20261102-01"
+  idempotencyKey: "KORE_CYRUS_USD_9500000_20261102_01"
+  instructionType: "FIAT_CREDIT"
+  currency: "USD"
+  declaredAmount: "9500000.00"
+  beneficiaryAccountNumber: "GAB-LGR-CYRUS-USD-201516062407"
+  beneficiaryName: "Cyrus Technology (Pty) Ltd"
+  beneficiaryRegistration: "2015/160624/07"
+  senderInstitutionId: "KORE-COLLECTIVE-PTY-LTD"
+  settlementRoute:
+    bank: "Capitec Bank Limited"
+    swift: "CABLZAJJ"
+    accountNumber: "1053638477"
+    usdCorrespondent: "Standard Chartered Bank, New York - SCBLUS33"
+
+channel:
+  institution: "ACEUDO trading as Global Africa Bank (GAB)"
+  integrationType: HOST_TO_HOST
+  api: GFS API v1
+  endpoint: https://h2h.aceudo.co.za
+  port: 443
+  transport: HTTPS via Cloudflare Tunnel
+  retiredDirectIp: 102.209.13.81   # do not connect by IP
+  client: korenet_infrastructure/banking_rails/aceudo_gab_h2h.py
+  endpoints:
+    submitInstruction: POST /api/v1/fiat/instructions
+    instructionStatus: GET /api/v1/fiat/instructions/{instructionId}
+    submitSettlementEvidence: POST /api/v1/fiat/settlement-evidence
+    settlementStatus: GET /api/v1/fiat/settlements/{instructionId}
+    transactionStatus: GET /api/v1/fiat/transactions/{instructionId}
+    reconciliation: GET /api/v1/reconciliation/{instructionId}
+
+prerequisites:
+  - "GAB confirmed activation of GAB-LGR-CYRUS-USD-201516062407 (confirmed by owner 2026-11-07)"
+  - GAB has provisioned the KoreNet sender (public key + key ID registered)
+  - Sender credential received over the agreed secure channel and stored in Key Vault
+  - "GAB access policy for sender KORE-COLLECTIVE-PTY-LTD: USD only, minimum USD 1,000,000.00"
+  - Agreed external funding mechanism, credited currency and receipt-verification arrangements recorded
+  - "Probe verdict REACHABLE_AUTH_ENFORCED on the day of submission"
+  - Payload fingerprint from `build-fiat-credit` bound into the approval envelope
+
+secrets:
+  keyVault:
+    - ACEUDO-GAB-H2H-SENDER-ID
+    - ACEUDO-GAB-H2H-KEY-ID
+    - ACEUDO-GAB-H2H-SIGNING-KEY-PEM
+    - ACEUDO-GAB-H2H-API-CREDENTIAL
+
+steps:
+  - id: probe
+    action: python -m korenet_infrastructure.banking_rails.aceudo_gab_h2h probe
+    expect: REACHABLE_AUTH_ENFORCED
+  - id: build
+    action: >-
+      python -m korenet_infrastructure.banking_rails.aceudo_gab_h2h build-fiat-credit
+      --external-reference KORE-CYRUS-USD-9500000-20261102-01 --amount 9500000.00
+      --currency USD --beneficiary-account GAB-LGR-CYRUS-USD-201516062407
+    expect: payload fingerprint recorded in the approval envelope
+  - id: submit
+    action: >-
+      python -m korenet_infrastructure.banking_rails.aceudo_gab_h2h submit-fiat-credit
+      --payload-json <payload.json> --idempotency-key KORE_CYRUS_USD_9500000_20261102_01
+      --authorization-json <approval.json>
+    gate: approval envelope bound to the payload fingerprint, maker != checker, PNR armed, kill-switch clear
+    expect: HTTP 202 and instructionId; retain instructionId, externalReference, settlementId, reconciliationId, correlation IDs
+  - id: status
+    action: python -m korenet_infrastructure.banking_rails.aceudo_gab_h2h instruction <instructionId>
+  - id: evidence
+    action: >-
+      POST /api/v1/fiat/settlement-evidence with the actual bank/provider
+      reference once the external USD transfer settles
+    expect: GAB verifies and reconciles the external receipt before ledger credit
+  - id: verify-credit
+    action: AceudoGabH2HClient.assess_beneficiary_credit
+    expect: BENEFICIARY_CREDIT_VERIFIED only with an independent statement line
+
+onAmbiguousOutcome: query instruction status; never resubmit under a new Idempotency-Key

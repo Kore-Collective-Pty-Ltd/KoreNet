@@ -1,0 +1,59 @@
+{
+  "schema": "korenet.country-grant-proposal-pack/v1",
+  "generatedDate": "2026-08-13",
+  "proposalStatus": "CONDITIONAL PROPOSAL - NO FUNDS COMMITTED OR DISBURSED",
+  "country": "Iceland",
+  "iso2": "IS",
+  "iso3": "ISL",
+  "region": "Europe",
+  "capital": "Reykjavik",
+  "centralBank": "Central Bank of Iceland",
+  "currency": "ISK",
+  "configuredFxRate": "138.0",
+  "proposedGrantUsd": "50000000000.00",
+  "calculatedLocalEquivalent": "6900000000000.00",
+  "registryPath": "korenet_infrastructure/sovereign/global_nations_registry.py",
+  "registrySha256": "8fdbba0e4e62cf2efbfbb0eed12bb20d0162ad9efa70875df0f77d12d32c986e",
+  "fundsCommitted": false,
+  "fundsDisbursed": false,
+  "credentialsIssued": false,
+  "bankInstructionCreated": false,
+  "documents": [
+    {
+      "filename": "00_Cover_Letter.pdf",
+      "title": "Sovereign Development Proposal Cover Letter",
+      "sha256": "cc39165fe744f280c2d3d94e50173c64de4cf8f684f6e126e0f62c346b406e6a",
+      "sizeBytes": 3768
+    },
+    {
+      "filename": "01_Executive_Grant_Proposal.pdf",
+      "title": "Executive Grant Proposal",
+      "sha256": "4bc5db3f1cce0b467b916d5fe6d34e5283fc89d553508e7ef1dc39d5b0496b80",
+      "sizeBytes": 4121
+    },
+    {
+      "filename": "02_Country_and_Funding_Profile.pdf",
+      "title": "Country and Funding Profile",
+      "sha256": "84a75a722f368165f52fe1d73a90185f05679fd237d36fc8ac0b1c231b3de53c",
+      "sizeBytes": 3829
+    },
+    {
+      "filename": "03_Technical_and_Security_Overview.pdf",
+      "title": "Technical and Security Overview",
+      "sha256": "e6978b6f426d68966b4d32e081463299a50ccf7bd9bc0489f674d00ae1318d08",
+      "sizeBytes": 3923
+    },
+    {
+      "filename": "04_Governance_Due_Diligence_and_Controls.pdf",
+      "title": "Governance, Due Diligence and Controls",
+      "sha256": "ed6f723dce6718a717fb5932ee4c32e77521e3821530695f2a61f1e60d22a55e",
+      "sizeBytes": 3806
+    },
+    {
+      "filename": "05_Implementation_and_Onboarding_Plan.pdf",
+      "title": "Implementation and Onboarding Plan",
+      "sha256": "28f5e332c6bbb7a5bf5ced3d907245ee0e853d93219e1fb1906b1143cad16faf",
+      "sizeBytes": 4957
+    }
+  ]
+}

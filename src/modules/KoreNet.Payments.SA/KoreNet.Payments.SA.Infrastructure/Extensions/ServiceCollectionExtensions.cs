@@ -1,0 +1,76 @@
+using KoreNet.Payments.SA.Application.Services;
+using KoreNet.Payments.SA.Core.Interfaces;
+using KoreNet.Payments.SA.Infrastructure.Outbox;
+using KoreNet.Payments.SA.Infrastructure.Persistence;
+using KoreNet.Payments.SA.Infrastructure.Persistence.Repositories;
+using KoreNet.Payments.SA.Infrastructure.Workers;
+using KoreNet.Persistence.SqlServer.Extensions;
+using KoreNet.Persistence.SqlServer.Interceptors;
+using KoreNet.Persistence.SqlServer.MultiTenancy;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Configuration;
+using Microsoft.Extensions.DependencyInjection;
+using KoreNet.Common.Persistence;
+
+namespace KoreNet.Payments.SA.Infrastructure.Extensions;
+
+public static class ServiceCollectionExtensions
+{
+    public static IServiceCollection AddPaymentsSAInfrastructure(
+        this IServiceCollection services,
+        IConfiguration configuration)
+    {
+        services.AddSingleton<ITenantContextAccessor, TenantContextAccessor>();
+        services.AddScoped<AuditInterceptor>();
+        services.AddScoped<DomainEventInterceptor>();
+
+        var connectionString = configuration.GetConnectionString("PaymentsSA")
+            ?? configuration.GetConnectionString("FabricSqlDb")
+            ?? Environment.GetEnvironmentVariable("KORENET_SQL_CONNECTION_STRING");
+
+        services.AddDbContext<PaymentsSADbContext>((sp, options) =>
+        {
+            options.UseKoreDb(connectionString, configuration, sqlserver: sqlOptions =>
+            {
+                sqlOptions.MigrationsHistoryTable("__EFMigrationsHistory", "payments_sa");
+                sqlOptions.EnableRetryOnFailure(
+                    maxRetryCount: 5,
+                    maxRetryDelay: TimeSpan.FromSeconds(30),
+                    errorNumbersToAdd: null);
+                sqlOptions.CommandTimeout(30);
+            });
+
+            var auditInterceptor = sp.GetRequiredService<AuditInterceptor>();
+            var domainEventInterceptor = sp.GetRequiredService<DomainEventInterceptor>();
+            options.AddInterceptors(auditInterceptor, domainEventInterceptor);
+        });
+
+        services.AddScoped<IPaymentsUnitOfWork, PaymentsUnitOfWork>();
+        services.AddScoped<ITransactionRepository, TransactionRepository>();
+        services.AddScoped<IClearingConfirmationRepository, ClearingConfirmationRepository>();
+        services.AddScoped<IComplianceEventRepository, ComplianceEventRepository>();
+        services.AddScoped<IVisibilityStateLogRepository, VisibilityStateLogRepository>();
+
+        services.AddScoped<TransactionService>();
+        services.AddScoped<TransactionQueryService>();
+        services.AddScoped<ISettlementReconciler, SettlementReconcilerService>();
+        services.AddScoped<IPostingEscalationService, PostingEscalationService>();
+
+        services.AddSingleton(new OutboxProcessorOptions
+        {
+            PollingIntervalSeconds = configuration.GetValue("Outbox:PollingIntervalSeconds", 5),
+            BatchSize = configuration.GetValue("Outbox:BatchSize", 100),
+            MaxRetries = configuration.GetValue("Outbox:MaxRetries", 5),
+            ErrorBackoffSeconds = configuration.GetValue("Outbox:ErrorBackoffSeconds", 30)
+        });
+        services.AddHostedService<OutboxProcessorWorker>();
+        services.AddHostedService<VisibilityPipelineWorker>();
+
+        services.AddHealthChecks()
+            .AddDbContextCheck<PaymentsSADbContext>(
+                name: "payments-sa-db",
+                tags: new[] { "ready", "db" });
+
+        return services;
+    }
+}

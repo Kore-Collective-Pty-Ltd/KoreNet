@@ -1,0 +1,37 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://korenet.cloud/schemas/power-automate/sovereign-signature.request.schema.json",
+  "title": "KoreNet sovereign signature request",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "agentId",
+    "signer",
+    "title",
+    "details",
+    "documentName",
+    "documentSha256",
+    "signatureType",
+    "correlationId"
+  ],
+  "properties": {
+    "agentId": { "type": "string", "minLength": 1, "maxLength": 128 },
+    "signer": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["displayName", "id"],
+      "properties": {
+        "displayName": { "const": "Bryan" },
+        "id": { "const": "b4847d85-c1dd-47b0-8dd3-926d0b1b2038" }
+      }
+    },
+    "title": { "type": "string", "minLength": 1, "maxLength": 256 },
+    "details": { "type": "string", "minLength": 1, "maxLength": 10000 },
+    "documentName": { "type": "string", "minLength": 1, "maxLength": 256 },
+    "documentSha256": { "type": "string", "pattern": "^[a-f0-9]{64}$" },
+    "signatureType": { "enum": ["HMAC", "ES"] },
+    "itemLink": { "type": ["string", "null"], "format": "uri", "maxLength": 2048 },
+    "correlationId": { "type": "string", "format": "uuid" },
+    "causationId": { "type": ["string", "null"], "maxLength": 128 }
+  }
+}

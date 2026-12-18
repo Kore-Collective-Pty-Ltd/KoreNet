@@ -1,0 +1,104 @@
+{
+  "canonical_sha256": "60ed48924e8b730366b5ba78d3abc18ebd25d77d4835e9c5134e4e0f7e3d3f5f",
+  "evidence": {
+    "aggregate": {
+      "emp201Prn": "PRN-202606-0E352FE8",
+      "employeeCount": 12,
+      "labourTotal": "4250.88",
+      "ok": true,
+      "period": "2026-06",
+      "remittances": [
+        {
+          "amount": "2516925.98",
+          "authority_name": "SARS",
+          "correlation_id": "riaan-statutory-d19c",
+          "currency": "ZAR",
+          "jurisdiction": "ZA",
+          "linked_run_id": "NEP-202606-F8A85C2F",
+          "period": "2026-06",
+          "reference_kind": "EMP201_PRN",
+          "reference_value": "PRN-202606-0E352FE8",
+          "settlement_instruction_id": "REM-ZA-7A9E857D",
+          "tax_types_included": [
+            "PAYE",
+            "UIF_EE",
+            "SDL",
+            "UIF_ER"
+          ]
+        }
+      ],
+      "runTotals": {
+        "employee_net_total": "7245975.81",
+        "gross_total": "9664135.00",
+        "remittances_by_type_and_jurisdiction": {
+          "ZA:PAYE": "2416033.75",
+          "ZA:SDL": "96641.35",
+          "ZA:UIF_EE": "2125.44",
+          "ZA:UIF_ER": "2125.44"
+        },
+        "statutory_remittance_total": "2516925.98",
+        "total_funding_required": "9762901.79"
+      },
+      "sarsTotal": "2512675.10"
+    },
+    "confirmationPhrase": "CONFIRM RUNBOOK EXECUTION: RB-PAYROLL-STATUTORY-REMITTANCE-SARS-LABOUR-V1",
+    "correlationId": "riaan-statutory-d19c",
+    "dispatch": {
+      "labour": {
+        "amount": "4250.88",
+        "authority": "Department of Employment and Labour",
+        "channel": "UIF/SDL employer declaration",
+        "reference": "7777777/8",
+        "status": "DISPATCHED"
+      },
+      "sars": {
+        "amount": "2512675.10",
+        "authority": "SARS",
+        "channel": "SARS eFiling EMP201",
+        "reference": "PRN-202606-0E352FE8",
+        "status": "DISPATCHED"
+      }
+    },
+    "executedAt": "2026-06-18T19:34:11Z",
+    "linkedPackRunId": "NEP-202606-F8A85C2F",
+    "liveRailEnabled": true,
+    "period": "2026-06",
+    "pnrPreflight": {
+      "allowed": true,
+      "httpStatus": 200,
+      "reason": "ARMED",
+      "status": {
+        "armedAtUtc": "2026-06-12T19:42:35.3873824Z",
+        "armedBy": "Bryan Maiden",
+        "authoritativeTopics": [
+          "pnr.ingested",
+          "pnr.classified",
+          "pnr.ticket.created",
+          "pnr.acknowledged",
+          "pnr.assigned",
+          "pnr.approval.requested",
+          "pnr.approval.approved",
+          "pnr.approval.rejected",
+          "pnr.executed",
+          "pnr.verified",
+          "pnr.audit.complete",
+          "pnr.sla.warning",
+          "pnr.sla.breached",
+          "pnr.policy.violation",
+          "pnr.go_live.armed",
+          "pnr.go_live.revoked",
+          "pnr.kill.armed",
+          "pnr.kill.revoked",
+          "pnr.day1.attested",
+          "pnr.ready",
+          "pnr.not.ready"
+        ],
+        "killSwitchArmed": false,
+        "killSwitchArmedAtUtc": null,
+        "state": 1
+      }
+    },
+    "runbookId": "RB-PAYROLL-STATUTORY-REMITTANCE-SARS-LABOUR-V1"
+  },
+  "lick_signature_hex": "251629a6febeb2c5fd35a3f6502698a8df1a6fd5f463808a754d5316f357fb3b"
+}

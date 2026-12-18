@@ -1,0 +1,48 @@
+# D A Ford ("Buddy") — Investec beneficiary
+# Source: Investec Account Confirmation letter (bank-issued PDF, owner-provided)
+
+beneficiaryId: BEN-IVES-50019537656
+status: ACTIVE
+approvalAuthority: SOVEREIGN_TREASURY_OPS
+
+accountHolder:
+  fullName: "David Andrew Ford"   # full legal name confirmed by owner 2026-09-27
+  preferredName: "Buddy Ford"
+  employeeId: "EMP-002"
+  sovereignId: "sovereign/payroll/EMP-002"   # payroll treaty manifest — KYC identity anchored
+  kycStatus: VERIFIED
+  amlStatus: CLEAR
+  sanctionsScreening: CLEAR
+
+account:
+  accountNumber: "50019537656"
+  accountName: "D A Ford"
+  accountClass: BENEFICIARY_PAYOUT
+  currency: ZAR
+  bankName: "Investec Bank Limited"
+  swiftCode: IVESZAJJ
+  branchCode: "580105"            # Investec universal branch code
+  country: ZA
+  internationalAccount: "1100548488358"   # offshore/international account on same letter
+
+trustProfile:
+  trusted: true
+  allowedRails:
+    - INTRA_BANK_BOOK_TRANSFER   # same-bank to nostro 50023258486 — instant, 24/7
+    - SAMOS_RTGS
+    - PASA_EFT
+
+sourceNostro:
+  bank: "Investec Bank Limited"
+  accountNumber: "50023258486"
+  pairingId: PAIR-KCSA-INVESTEC-NOSTRO-58486
+
+ledgerSync:
+  syncTargets: [ULL, UBL, CoreLedger, KoreLedger, BeneficiaryLedger, ComplianceLedger]
+  visibilityState: SPENDABLE
+
+notes: >
+  Onboarded 2026-09-27 from bank-issued Investec account confirmation PDF
+  (glyph-obfuscated text layer; details read off by owner). Domestic account
+  50019537656 shares the 500x nostro series — same-bank settlement. Full legal
+  name confirmed by owner: David Andrew Ford.

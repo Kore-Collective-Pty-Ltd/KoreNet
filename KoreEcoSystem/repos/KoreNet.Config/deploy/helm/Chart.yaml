@@ -1,0 +1,7 @@
+apiVersion: v2
+name: korenet.config
+description: Helm chart for KoreNet.Config service
+type: application
+version: 7.7.7
+appVersion: "7.7.7"
+dependencies: []
