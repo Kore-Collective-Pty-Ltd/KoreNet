@@ -19,6 +19,7 @@ from korenet_infrastructure.koresafe.wallet_provisioner import (
     KoreSafeWalletProvisioner,
     ProvisionedWalletSet,
     derive_btc_bech32_address,
+    derive_cosmos_bech32_address,
     derive_tron_address,
 )
 
@@ -145,6 +146,18 @@ def test_btc_bech32_derivation_is_deterministic() -> None:
     assert addr1 == addr2
     assert addr1.startswith("bc1q")
     assert len(addr1) == 42
+
+
+def test_cosmos_bech32_derivation_for_amitis_is_deterministic() -> None:
+    pk = bytes.fromhex(
+        "4c0883a69102937d6231471b5dbb6204fe5129617082792ae468d01a3f362318"
+    )
+    addr1 = derive_cosmos_bech32_address(pk, hrp="amitis")
+    addr2 = derive_cosmos_bech32_address(pk, hrp="amitis")
+    assert addr1 == addr2
+    assert addr1.startswith("amitis1")
+    assert len(addr1) == 45
+    assert addr1 == "amitis1nduq8yy8h4nr7g9vuuglzklqatmaquq98zgj4d"
 
 
 # --------------------------------------------------------------------------- #
