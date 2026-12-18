@@ -13,6 +13,12 @@ Creates two pairings:
 2. Vault 1560706447 → Account 1560706447 (vault-as-account)
 """
 
+raise RuntimeError(
+    "RETIRED (fail-closed): ungated card pairing write. "
+    "Rebuild as a gated runbook (CONFIRM RUNBOOK EXECUTION + PNR preflight) "
+    "before use."
+)
+
 import subprocess
 import json
 import time

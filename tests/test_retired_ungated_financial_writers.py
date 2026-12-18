@@ -248,6 +248,13 @@ def test_harness_detects_a_late_guard(tmp_path: Path) -> None:
     assert "NETWORK_OR_PROCESS_TOUCHED" in proc.stderr, proc.stderr
 
 
+def test_retired_gl_mapping_contains_no_executable_sql() -> None:
+    path = REPO_ROOT / "retired/pg-scripts-TransactionRealignment/sql/apply_mapping.sql"
+    lines = path.read_text(encoding="utf-8").splitlines()
+    assert lines and lines[0].startswith("-- RETIRED (fail-closed):")
+    assert all(not line.strip() or line.lstrip().startswith("--") for line in lines)
+
+
 def _first_shell_commands(text: str) -> list[str]:
     lines = text.splitlines()
     assert lines and lines[0].startswith("#!"), "missing shebang"
