@@ -43,7 +43,7 @@ env:
     valueFrom:
       secretKeyRef:
         name: korenet-secrets
-        key: ConnectionStrings__PostgresConnection
+        key: database-connection-string
   - name: LICK__HmacKey
     valueFrom:
       secretKeyRef:

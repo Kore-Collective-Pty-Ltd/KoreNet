@@ -26,6 +26,73 @@ from fencing import (  # noqa: E402
 )
 
 
+def test_sql_connector_strips_spn_credentials_and_uses_entra_token(monkeypatch):
+    import types
+
+    calls = []
+
+    class Connection:
+        pass
+
+    def connect(connstr, **kwargs):
+        calls.append((connstr, kwargs))
+        return Connection()
+
+    class Provider:
+        def token_struct(self):
+            return b"token-struct"
+
+    fake_pyodbc = types.SimpleNamespace(connect=connect)
+    monkeypatch.setitem(sys.modules, "pyodbc", fake_pyodbc)
+    monkeypatch.setattr(fencing, "_sql_token_provider", lambda: Provider())
+
+    conn = fencing._pyodbc_connect(
+        "Driver={ODBC Driver 18 for SQL Server};Server=tcp:fixture,1433;"
+        "Database=fixture;Authentication=ActiveDirectoryServicePrincipal;"
+        "UID=client-id;PWD=secret",
+        timeout=10,
+        autocommit=True,
+    )
+
+    assert isinstance(conn, Connection)
+    connstr, kwargs = calls[0]
+    assert "UID=" not in connstr
+    assert "PWD=" not in connstr
+    assert "Authentication=" not in connstr
+    assert "secret" not in connstr
+    assert kwargs["attrs_before"] == {fencing._SQL_COPT_SS_ACCESS_TOKEN: b"token-struct"}
+
+
+def test_sql_connector_keeps_sql_password_auth(monkeypatch):
+    import types
+
+    calls = []
+
+    def connect(connstr, **kwargs):
+        calls.append((connstr, kwargs))
+        return object()
+
+    monkeypatch.setitem(sys.modules, "pyodbc", types.SimpleNamespace(connect=connect))
+    fencing._pyodbc_connect(
+        "Server=fixture;Database=fixture;Authentication=SqlPassword;UID=u;PWD=p",
+        timeout=10,
+        autocommit=True,
+    )
+    connstr, kwargs = calls[0]
+    assert "UID=u" in connstr
+    assert "PWD=p" in connstr
+    assert "attrs_before" not in kwargs
+
+
+def test_sql_lease_schema_creation_is_lazy(monkeypatch):
+    def fail_if_startup_connects(self):
+        raise AssertionError("SQL lease store connected during construction")
+
+    monkeypatch.setattr(fencing.SqlLeaseStore, "_ensure_table", fail_if_startup_connects)
+    store = fencing.SqlLeaseStore("Server=fixture;Database=fixture;UID=u;PWD=p")
+    assert store is not None
+
+
 # --------------------------------------------------------------------- leases
 
 

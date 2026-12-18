@@ -1054,7 +1054,7 @@
         "dependencies": {
           "Azure.Identity": "[1.14.2, )",
           "Azure.Messaging.ServiceBus": "[7.18.2, )",
-          "Google.Protobuf": "[3.28.3, )",
+          "Google.Protobuf": "[3.36.2, )",
           "Grpc.Net.Client": "[2.71.0, )",
           "Microsoft.ApplicationInsights": "[2.22.0, )",
           "Microsoft.Bcl.Cryptography": "[10.0.16, )",

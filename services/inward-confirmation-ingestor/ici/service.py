@@ -12,7 +12,13 @@ from typing import Optional
 
 from .config import Settings
 from .events import emit_error, emit_event
-from .models import AckSource, InwardConfirmation, InwardStatement, SystemAck, payload_hash
+from .models import (
+    AckSource,
+    InwardConfirmation,
+    InwardStatement,
+    SystemAck,
+    payload_hash,
+)
 from .parsers import (
     ParseError,
     parse_bank_api_statement,
@@ -155,6 +161,7 @@ def capture_message(
     raw: str,
     correlation_id: str,
     explicit_uetr: Optional[str] = None,
+    reporting_bank: str = "",
 ) -> CaptureResult:
     """Parse and capture a genuine inbound UETR-correlated confirmation."""
     parser = _CONFIRMATION_PARSERS.get(source)
@@ -170,9 +177,13 @@ def capture_message(
             correlation_id=correlation_id,
         )
         raise
-    return _persist_and_emit(
-        settings, store, replace(conf, raw_payload=raw), correlation_id
-    )
+    conf = replace(conf, raw_payload=raw)
+    if reporting_bank:
+        # The scoped SQL feed is the delivery record. Avoid the legacy best-effort topic.
+        return CaptureResult(
+            conf, store.capture_scoped_confirmation(conf, reporting_bank)
+        )
+    return _persist_and_emit(settings, store, conf, correlation_id)
 
 
 class StatementCaptureResult:
@@ -301,9 +312,7 @@ def capture_system_ack(
         emit_error(
             settings,
             code="SWIFT_MESSAGE_ABORTED",
-            message=(
-                f"{source.value} abort: the original message was NOT delivered"
-            ),
+            message=(f"{source.value} abort: the original message was NOT delivered"),
             correlation_id=correlation_id,
         )
     return SystemAckCaptureResult(ack, is_new)

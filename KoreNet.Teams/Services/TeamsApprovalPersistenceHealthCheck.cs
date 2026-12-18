@@ -21,7 +21,11 @@ public sealed class TeamsApprovalPersistenceHealthCheck(IServiceScopeFactory sco
             var deadline = DateTime.UtcNow.AddMinutes(-5);
             if (await database.TeamsApprovalOutbox.AnyAsync(entry => (!entry.BusDelivered || !entry.TeamsDelivered)
                 && entry.CreatedAt < deadline, cancellationToken))
-                return HealthCheckResult.Unhealthy("Approval notifications are overdue; durable records retained");
+                // Overdue notification rows are a data backlog (durable records retained), not a
+                // service-health failure. Unhealthy here gates /health probe endpoints and
+                // crash-loops the very consumers that drain the outbox. Degraded keeps the
+                // signal in health output and monitoring without failing probe gates.
+                return HealthCheckResult.Degraded("Approval notifications are overdue; durable records retained");
             return HealthCheckResult.Healthy("Approval persistence available");
         }
         catch (Exception) when (!cancellationToken.IsCancellationRequested)

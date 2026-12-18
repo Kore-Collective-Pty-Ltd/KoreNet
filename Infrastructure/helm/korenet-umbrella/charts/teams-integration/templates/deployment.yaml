@@ -45,6 +45,8 @@ spec:
               containerPort: 50051
               protocol: TCP
           env:
+            - name: Teams__ApprovalPersistence__ExpectedDatabase
+              value: KoreNetProd
             # Operator-supplied extras from .Values.env (rendered FIRST
             # so that Kubernetes last-one-wins semantics keep the
             # critical secret-backed env vars below authoritative).
@@ -98,11 +100,6 @@ spec:
                 secretKeyRef:
                   name: korenet-secrets
                   key: MicrosoftGraph__ClientId
-            - name: AZURE_CLIENT_SECRET
-              valueFrom:
-                secretKeyRef:
-                  name: korenet-secrets
-                  key: MicrosoftGraph__ClientSecret
             - name: ConnectionStrings__ServiceBus
               valueFrom:
                 secretKeyRef:

@@ -13,6 +13,14 @@ public class USettleAdapter : RouteAdapterBase
     public override string Provider => "USETTLE";
     public override IReadOnlyList<string> RequiredRoutingAttributes => [];
 
+    /// <summary>
+    /// USETTLE internal transfer is for intra-Kore settlement between Kore
+    /// members — it never substitutes for an external bank rail, so fallback
+    /// to USETTLE can never silently change the nature of a bank payment.
+    /// </summary>
+    public override bool IsEligible(CanonicalTransfer t) =>
+        !string.IsNullOrWhiteSpace(t.Beneficiary.KoreId);
+
     protected override Task<AdapterSubmissionResult> DispatchExternalAsync(
         CanonicalTransfer transfer, CancellationToken ct) =>
         DispatchViaGatewayAsync(transfer, ct);

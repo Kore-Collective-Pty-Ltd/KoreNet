@@ -40,7 +40,7 @@ fi
 
 # Restrict substitution to our own variables so nothing else in the manifest
 # can be accidentally expanded.
-VARS='${MCP_BRAIN_TENANT_ID} ${MCP_BRAIN_PGHOST} ${MCP_BRAIN_PGDATABASE} ${MCP_BRAIN_PGUSER} ${MCP_BRAIN_SERVICE_BUS_FQDN}'
+VARS='${MCP_BRAIN_TENANT_ID} ${MCP_BRAIN_SERVICE_BUS_FQDN}'
 
-echo "Applying Brain Layer (pgHost=${MCP_BRAIN_PGHOST}) ${DRY_RUN:+[dry-run]}"
+echo "Applying Brain Layer ${DRY_RUN:+[dry-run]}"
 envsubst "${VARS}" < "${MANIFEST}" | kubectl apply ${DRY_RUN} -f -

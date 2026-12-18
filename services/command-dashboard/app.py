@@ -22,6 +22,7 @@ import sys as _sys
 _shared = _os.path.join(_os.path.dirname(__file__), "..", "shared")
 if _shared not in _sys.path:
     _sys.path.insert(0, _shared)
+import truth_panel  # noqa: E402
 from ai_chat_popout import register as register_ai_chat_popout  # noqa: E402
 from fabricated_write_guard import unimplemented_write  # noqa: E402
 from korenet_no_stubs import reject_synthetic  # noqa: E402
@@ -46,7 +47,10 @@ CORS(app)
 def _fail_closed_synthetic_ops():
     if request.method == "OPTIONS":
         return None
-    if request.path.startswith("/api/v1/ops/") and request.path != "/api/v1/ops/reconcile":
+    if (
+        request.path.startswith("/api/v1/ops/")
+        and request.path != "/api/v1/ops/reconcile"
+    ):
         return reject_synthetic(request.path)
     return None
 
@@ -724,7 +728,11 @@ window.korePanel=function(res,cls){
 # ──── Orchestration Pipeline Page ────
 @app.route("/orchestration")
 def orchestration_page():
-    body = truth_panel.unverified_panel('Orchestration Pipeline', service='command-dashboard', dependency='module telemetry source (no upstream API wired)')
+    body = truth_panel.unverified_panel(
+        "Orchestration Pipeline",
+        service="command-dashboard",
+        dependency="module telemetry source (no upstream API wired)",
+    )
     return _page("Orchestration Pipeline", "/orchestration", body)
 
 
@@ -1206,7 +1214,15 @@ def omega_ultra_profile():
 
 @app.route("/health/ready")
 def ready():
-    return jsonify({"status": "ready", "service": 'command-dashboard', "scope": "process_only", "checks": {}, "blocked": None})
+    return jsonify(
+        {
+            "status": "ready",
+            "service": "command-dashboard",
+            "scope": "process_only",
+            "checks": {},
+            "blocked": None,
+        }
+    )
 
 
 @app.before_request

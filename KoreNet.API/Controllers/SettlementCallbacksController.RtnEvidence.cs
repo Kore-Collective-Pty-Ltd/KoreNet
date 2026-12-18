@@ -378,34 +378,6 @@ namespace KoreNet.API.Controllers
             }
         }
 
-        /// <summary>
-        /// Scope binding for bank-authored evidence. Evidence may update only the
-        /// transfer whose value and identifiers it names; contradictions are retained
-        /// for reconciliation and never mutate state. Fields absent from the callback
-        /// or transfer schema cannot be validated here, but present fields must agree.
-        /// </summary>
-        private static List<string> ValidateRtnEvidenceScope(
-            RtnEvidenceCallbackRequest request, TreasuryTransfer transfer)
-        {
-            var errors = new List<string>();
-            if (!string.IsNullOrWhiteSpace(request.Uetr)
-                && !string.IsNullOrWhiteSpace(transfer.Uetr)
-                && !string.Equals(request.Uetr, transfer.Uetr, StringComparison.OrdinalIgnoreCase))
-            {
-                errors.Add("UETR_MISMATCH");
-            }
-            if (request.Amount.HasValue && request.Amount.Value != transfer.Amount)
-            {
-                errors.Add("AMOUNT_MISMATCH");
-            }
-            if (!string.IsNullOrWhiteSpace(request.Currency)
-                && !string.Equals(request.Currency, transfer.Currency, StringComparison.OrdinalIgnoreCase))
-            {
-                errors.Add("CURRENCY_MISMATCH");
-            }
-            return errors;
-        }
-
         private static string? NormalizeRtnClass(string? rtnClass)
         {
             if (string.IsNullOrWhiteSpace(rtnClass))

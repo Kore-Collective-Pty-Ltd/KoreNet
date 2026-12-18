@@ -9,7 +9,7 @@ contract:
   pnrPreflightRequired: true
   approvalEnvelopeRequired: true
   executionIntentRequired: true
-  dryRunByDefault: true
+  dryRunByDefault: false
   rollbackOnFailure: false
   amendedBy: owner-directive-2026-12-04
   executablePosture: live-production-after-executor-image-contains-this-script
@@ -22,7 +22,7 @@ contract:
 registration:
   registered: true
   executable: true
-  disabledForExecution: false
+  disabledForExecution: true
   directExecutionSupported: true
   implementationStatus: READY_IN_SOURCE
   preparationApproved: true

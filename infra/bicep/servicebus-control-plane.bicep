@@ -1,7 +1,7 @@
 // ============================================================
 // KoreNet Control Plane — Service Bus Topics + Subscriptions
 // ============================================================
-// Provisions all required topics on korenet-servicebus with:
+// Provisions all required topics on korenet-servicebus-premium with:
 //   - DLQ enabled on each subscription
 //   - Managed Identity send/receive roles
 //   - No hardcoded secrets
@@ -9,7 +9,7 @@
 // ============================================================
 
 @description('Name of the existing Service Bus namespace')
-param serviceBusNamespaceName string = 'korenet-servicebus'
+param serviceBusNamespaceName string = 'korenet-servicebus-premium'
 
 @description('Principal ID of the managed identity that needs publish access')
 param controlPlaneManagedIdentityPrincipalId string

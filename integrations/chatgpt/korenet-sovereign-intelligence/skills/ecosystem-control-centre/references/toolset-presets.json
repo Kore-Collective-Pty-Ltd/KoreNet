@@ -1,0 +1,100 @@
+{
+  "version": "1.0.0",
+  "kind": "INTENT_PRESETS_NOT_NATIVE_HOST_SETTINGS",
+  "activation": "Discover real tools, resolve current revision and request a bounded session palette; presets do not expand permissions.",
+  "presets": [
+    {
+      "id": "executive",
+      "title": "Executive and command view",
+      "domains": [
+        "command",
+        "missions",
+        "mqsga",
+        "assurance"
+      ],
+      "intents": [
+        "identity and presence",
+        "mission status",
+        "readiness and evidence gaps"
+      ]
+    },
+    {
+      "id": "identity-security",
+      "title": "Identity and security",
+      "domains": [
+        "administration",
+        "identity"
+      ],
+      "intents": [
+        "Entra sign-in",
+        "role/permission diagnostics",
+        "KoreID lifecycle",
+        "Key Vault metadata"
+      ]
+    },
+    {
+      "id": "treasury",
+      "title": "Treasury and settlement",
+      "domains": [
+        "rails",
+        "custody",
+        "credit",
+        "funding"
+      ],
+      "intents": [
+        "available versus reserved liquidity",
+        "pre-settlement readiness",
+        "facility headroom",
+        "authoritative receipts and reconciliation"
+      ]
+    },
+    {
+      "id": "markets",
+      "title": "Trading and instruments",
+      "domains": [
+        "trading",
+        "instruments",
+        "chains",
+        "monetary"
+      ],
+      "intents": [
+        "market and custody observations",
+        "instrument lifecycle",
+        "mainnet coverage",
+        "asset/supply identities"
+      ]
+    },
+    {
+      "id": "workflow",
+      "title": "BPMN and collaboration",
+      "domains": [
+        "teams",
+        "workflow",
+        "business",
+        "missions"
+      ],
+      "intents": [
+        "inbox/outbox",
+        "approvals and signing",
+        "CRM hydration",
+        "worker checkpoints"
+      ]
+    },
+    {
+      "id": "improvement",
+      "title": "K-ALEF and assurance",
+      "domains": [
+        "kalef",
+        "quest",
+        "mqsga",
+        "assurance"
+      ],
+      "intents": [
+        "candidate evaluation",
+        "rehearsal evidence",
+        "approval expiry",
+        "release and rollback"
+      ]
+    }
+  ]
+}

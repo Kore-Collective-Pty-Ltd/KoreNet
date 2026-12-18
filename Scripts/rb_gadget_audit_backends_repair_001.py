@@ -28,7 +28,7 @@ NAMESPACE = "default"
 SUBSCRIPTION = "5ebb02ce-71f3-409b-91d3-e33bd7352b03"
 TOPIC_SCOPE = (
     f"/subscriptions/{SUBSCRIPTION}/resourceGroups/korenetprod/providers/"
-    "Microsoft.ServiceBus/namespaces/korenet-servicebus/topics/"
+    "Microsoft.ServiceBus/namespaces/korenet-servicebus-premium/topics/"
 )
 SENDER_ROLE = f"/subscriptions/{SUBSCRIPTION}/providers/Microsoft.Authorization/roleDefinitions/69a216fc-b8fb-44d8-bc22-1f3c2cd27a39"
 OMEGA_PRINCIPAL = "b884de8d-38bf-4beb-b2dd-a5b630fabbac"

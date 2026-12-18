@@ -4,22 +4,27 @@ from __future__ import annotations
 
 import logging
 import uuid
-from typing import Any, Dict, Optional
+from typing import Any, Dict, List, Optional
 
-from fastapi import APIRouter, Body, Depends, HTTPException, Request
-from pydantic import BaseModel, ConfigDict
+from fastapi import APIRouter, Body, Depends, HTTPException, Query, Request
+from pydantic import BaseModel, ConfigDict, Field
 
 from korenet_infrastructure.banking_rails.base import (
     BankingRailType,
     PaymentRequest,
     PaymentStatus,
 )
-from korenet_infrastructure.banking_rails.rail_dispatcher import RailDispatcher, SA_BANK_REGISTRY
+from korenet_infrastructure.banking_rails.rail_dispatcher import (
+    SA_BANK_REGISTRY,
+    RailDispatcher,
+)
+from korenet_infrastructure.banking_rails.rail_evidence import RailEvidenceService
 from korenet_infrastructure.uetr import canonical_uetr
 
 logger = logging.getLogger("KoreNet.RailsRouter")
 
 rails_router = APIRouter(prefix="/api/v1/rails", tags=["Banking Rails"])
+rail_evidence_router = APIRouter(prefix="/api/v1/rails", tags=["Rail Evidence Health"])
 swift_pacs_router = APIRouter(prefix="/api/v1/swift-pacs", tags=["SWIFT PACS"])
 transfer_router = APIRouter(prefix="/api/Transfer", tags=["Transfer Compat"])
 
@@ -34,6 +39,68 @@ _SUCCESS_STATUSES = {
 
 def _rail_dispatcher(request: Request) -> Optional[RailDispatcher]:
     return getattr(request.app.state, "rail_dispatcher", None)
+
+
+def _evidence_database() -> Any:
+    """Select the real configured persistence backend for rail evidence.
+
+    Production currently uses Azure SQL even though legacy environment variable
+    names sometimes retain ``PG`` for compatibility. Detect that explicitly so
+    evidence is persisted to the real database rather than attempting to parse
+    a SQL Server connection string as PostgreSQL.
+    """
+    import os
+
+    pg_like = os.environ.get("KORENET_PG_CONNECTION_STRING", "")
+    sql_like = os.environ.get("KORENET_SQL_CONNECTION_STRING", "")
+    provider = (
+        (
+            os.environ.get("KORE_DB_PROVIDER")
+            or os.environ.get("FABRIC_DB_PROVIDER")
+            or ""
+        )
+        .strip()
+        .lower()
+    )
+    sql_server_connstring = (
+        "database.windows.net" in pg_like.lower()
+        or "authentication=" in pg_like.lower()
+    )
+    if sql_like and (provider == "sqlserver" or sql_server_connstring):
+        from korenet_infrastructure.persistence.rail_evidence_store import (
+            RailEvidenceSqlStore,
+        )
+
+        return RailEvidenceSqlStore(schema="monitoring")
+
+    from korenet_infrastructure.persistence import get_database
+
+    return get_database(module="monitoring")
+
+
+def _rail_evidence_service(
+    request: Request,
+    dispatcher: Optional[RailDispatcher],
+) -> RailEvidenceService:
+    """Return the app-scoped evidence service bound to the live dispatcher."""
+    service = getattr(request.app.state, "rail_evidence_service", None)
+    connectors = dispatcher.connector_objects() if dispatcher is not None else {}
+    if service is None:
+        service = RailEvidenceService(
+            connectors,
+            database=_evidence_database(),
+        )
+        request.app.state.rail_evidence_service = service
+    else:
+        service.set_connectors(connectors)
+    return service
+
+
+class RailEvidenceProbeRequest(BaseModel):
+    model_config = ConfigDict(populate_by_name=True)
+
+    bics: Optional[List[str]] = Field(default=None, max_length=400)
+    includeRoundTrip: bool = False
 
 
 class RtgsPaymentRequest(BaseModel):
@@ -78,7 +145,9 @@ def _payment_request_from_rails_body(
     urgency: str = "urgent",
 ) -> PaymentRequest:
     ref = body.reference.strip() or f"PAY-{uuid.uuid4().hex[:12].upper()}"
-    beneficiary_branch = body.beneficiaryBranch or _branch_for_bic(body.destinationBankBic)
+    beneficiary_branch = body.beneficiaryBranch or _branch_for_bic(
+        body.destinationBankBic
+    )
     sender_branch = body.sourceBranch or _branch_for_bic(body.sourceBankBic)
     return PaymentRequest(
         kore_id=ref,
@@ -115,7 +184,11 @@ def _rail_result_response(
     if uetr != expected_uetr:
         raise HTTPException(
             status_code=502,
-            detail={"error": "RAIL_UETR_MISMATCH", "expected": expected_uetr, "observed": uetr},
+            detail={
+                "error": "RAIL_UETR_MISMATCH",
+                "expected": expected_uetr,
+                "observed": uetr,
+            },
         )
     # Bank acknowledgement is reported verbatim from the connector. An empty
     # string means the rail dispatched but returned no ack — downstream
@@ -133,7 +206,11 @@ def _rail_result_response(
         "paymentId": payment_id,
         "PaymentId": payment_id,
         "railType": rail_type,
-        "status": response.status.value if hasattr(response.status, "value") else str(response.status),
+        "status": (
+            response.status.value
+            if hasattr(response.status, "value")
+            else str(response.status)
+        ),
         "uetr": uetr,
         "Uetr": uetr,
         "bankAck": ack,
@@ -156,12 +233,20 @@ def _dispatch_or_fail(
     if dispatcher is None:
         raise HTTPException(
             status_code=503,
-            detail={"error": "RAIL_DISPATCHER_DISABLED", "message": "Rail dispatcher not enabled"},
+            detail={
+                "error": "RAIL_DISPATCHER_DISABLED",
+                "message": "Rail dispatcher not enabled",
+            },
         )
-    if not dispatcher._initialized:  # noqa: SLF001 - operational guard for payroll dispatch
+    if (
+        not dispatcher._initialized
+    ):  # noqa: SLF001 - operational guard for payroll dispatch
         raise HTTPException(
             status_code=503,
-            detail={"error": "RAIL_DISPATCHER_NOT_INITIALIZED", "message": "Call initialize() first"},
+            detail={
+                "error": "RAIL_DISPATCHER_NOT_INITIALIZED",
+                "message": "Call initialize() first",
+            },
         )
 
     # W15-VAULT-RELEASE: every money-moving endpoint in this router
@@ -188,7 +273,9 @@ def _dispatch_or_fail(
             status_code=422,
             detail={
                 **payload,
-                "message": response.status_message or response.error_message or "Rail dispatch rejected",
+                "message": response.status_message
+                or response.error_message
+                or "Rail dispatch rejected",
             },
         )
     return payload
@@ -229,6 +316,120 @@ def rails_dispatch_history(
         return {"history": []}
     history = dispatcher.get_dispatch_history()
     return {"total": len(history), "history": history}
+
+
+@rail_evidence_router.get("/evidence-health")
+def rail_evidence_health(
+    request: Request,
+    refresh: bool = Query(
+        False, description="Run live non-financial probes before responding"
+    ),
+    bic: Optional[str] = Query(None, description="Optional BIC filter"),
+    include_round_trip: bool = Query(
+        False, description="Enable configured valueless technical round-trip probes"
+    ),
+    dispatcher: Optional[RailDispatcher] = Depends(_rail_dispatcher),
+) -> Dict[str, Any]:
+    """Evidence-based rail health built from transport/auth/application/round-trip proof.
+
+    Unlike ``/health``, this endpoint does not treat cached connector flags or
+    KoreNet self-health as rail evidence. Refresh probes are non-financial:
+    they may resolve DNS, open TCP/TLS sessions, request OAuth tokens, read
+    readiness endpoints, and invoke explicitly configured zero-value technical
+    probes. They never submit payment instructions.
+    """
+    if dispatcher is None:
+        raise HTTPException(
+            status_code=503,
+            detail={
+                "error": "RAIL_DISPATCHER_DISABLED",
+                "message": "Rail dispatcher not enabled",
+            },
+        )
+    service = _rail_evidence_service(request, dispatcher)
+    bics = [bic.upper()] if bic else None
+    return service.summary(
+        refresh=refresh,
+        bics=bics,
+        include_round_trip=include_round_trip,
+    )
+
+
+@rail_evidence_router.post("/evidence-health/probe")
+def rail_evidence_probe(
+    request: Request,
+    body: RailEvidenceProbeRequest,
+    dispatcher: Optional[RailDispatcher] = Depends(_rail_dispatcher),
+) -> Dict[str, Any]:
+    """Run explicit live evidence probes for all or selected rail connectors."""
+    if dispatcher is None:
+        raise HTTPException(
+            status_code=503,
+            detail={
+                "error": "RAIL_DISPATCHER_DISABLED",
+                "message": "Rail dispatcher not enabled",
+            },
+        )
+    service = _rail_evidence_service(request, dispatcher)
+    bics = [item.upper() for item in body.bics] if body.bics else None
+    if bics:
+        missing = [item for item in bics if item not in dispatcher.connector_objects()]
+        if missing:
+            raise HTTPException(
+                status_code=404,
+                detail={"error": "RAIL_CONNECTOR_NOT_FOUND", "bics": missing},
+            )
+    return service.probe_many(bics, include_round_trip=body.includeRoundTrip)
+
+
+@rail_evidence_router.get("/evidence-health/{bic}")
+def rail_evidence_for_bic(
+    request: Request,
+    bic: str,
+    dispatcher: Optional[RailDispatcher] = Depends(_rail_dispatcher),
+) -> Dict[str, Any]:
+    """Return latest persisted evidence for one bank connector."""
+    if dispatcher is None:
+        raise HTTPException(
+            status_code=503,
+            detail={
+                "error": "RAIL_DISPATCHER_DISABLED",
+                "message": "Rail dispatcher not enabled",
+            },
+        )
+    service = _rail_evidence_service(request, dispatcher)
+    evidence = service.latest(bic.upper())
+    if evidence is None:
+        raise HTTPException(
+            status_code=404,
+            detail={"error": "RAIL_EVIDENCE_NOT_FOUND", "bankBic": bic.upper()},
+        )
+    return evidence
+
+
+@rail_evidence_router.get("/evidence-health/{bic}/history")
+def rail_evidence_history_for_bic(
+    request: Request,
+    bic: str,
+    limit: int = Query(20, ge=1, le=200),
+    dispatcher: Optional[RailDispatcher] = Depends(_rail_dispatcher),
+) -> Dict[str, Any]:
+    """Return immutable evidence history for one bank connector."""
+    if dispatcher is None:
+        raise HTTPException(
+            status_code=503,
+            detail={
+                "error": "RAIL_DISPATCHER_DISABLED",
+                "message": "Rail dispatcher not enabled",
+            },
+        )
+    service = _rail_evidence_service(request, dispatcher)
+    history = service.history(bic.upper(), limit=limit)
+    return {
+        "bankBic": bic.upper(),
+        "total": len(history),
+        "history": history,
+    }
 
 
 @rails_router.post("/rtgs")
@@ -342,9 +543,19 @@ def generate_pacs008(
     reference would satisfy downstream bank-ack gates dishonestly.
     """
     dispatcher = _rail_dispatcher(request)
-    uetr = canonical_uetr(str(body.get("uetr") or body.get("Uetr") or ""))
-    kore_id = str(body.get("koreId") or body.get("messageId") or f"PACS-{uuid.uuid4().hex[:12].upper()}")
-    amount = float(body.get("amount") or 0)
+    try:
+        uetr = canonical_uetr(str(body.get("uetr") or body.get("Uetr") or ""))
+        amount = float(body.get("amount") or 0)
+    except (TypeError, ValueError) as exc:
+        raise HTTPException(
+            status_code=422,
+            detail={"error": "INVALID_PACS008_REQUEST", "message": str(exc)},
+        ) from exc
+    kore_id = str(
+        body.get("koreId")
+        or body.get("messageId")
+        or f"PACS-{uuid.uuid4().hex[:12].upper()}"
+    )
     currency = str(body.get("currency") or "EUR")
 
     if not (dispatcher and dispatcher._initialized):  # noqa: SLF001
@@ -368,21 +579,33 @@ def generate_pacs008(
     pay_req = PaymentRequest(
         kore_id=kore_id,
         uetr=uetr,
-        sender_bic=str(body.get("senderBic") or body.get("sourceBankBic") or "FIRNZAJJ"),
-        sender_account=str(body.get("senderAccount") or body.get("sourceAccountId") or ""),
-        sender_name=str(body.get("senderName") or body.get("debtorName") or "Kore Collective"),
-        beneficiary_bic=str(body.get("beneficiaryBic") or body.get("destinationBankBic") or ""),
+        sender_bic=str(
+            body.get("senderBic") or body.get("sourceBankBic") or "FIRNZAJJ"
+        ),
+        sender_account=str(
+            body.get("senderAccount") or body.get("sourceAccountId") or ""
+        ),
+        sender_name=str(
+            body.get("senderName") or body.get("debtorName") or "Kore Collective"
+        ),
+        beneficiary_bic=str(
+            body.get("beneficiaryBic") or body.get("destinationBankBic") or ""
+        ),
         beneficiary_account=str(
             body.get("beneficiaryAccount") or body.get("destinationAccountId") or ""
         ),
-        beneficiary_name=str(body.get("beneficiaryName") or body.get("creditorName") or ""),
+        beneficiary_name=str(
+            body.get("beneficiaryName") or body.get("creditorName") or ""
+        ),
         amount=amount,
         currency=currency,
         payment_reference=str(body.get("reference") or kore_id),
         rail_type=BankingRailType.SWIFT_PACS008,
     )
     try:
-        message = swift._generate_pacs008(pay_req)  # noqa: SLF001 - payroll needs canonical generator
+        message = swift._generate_pacs008(
+            pay_req
+        )  # noqa: SLF001 - payroll needs canonical generator
     except Exception as exc:  # noqa: BLE001
         logger.exception("pacs008 generation via SWIFT connector failed")
         raise HTTPException(
@@ -493,7 +716,9 @@ def _normalize_iban_transfer_body(body: Dict[str, Any]) -> Dict[str, Any]:
             or body.get("Bic")
             or ""
         ),
-        "BeneficiaryName": body.get("BeneficiaryName") or body.get("beneficiaryName") or "",
+        "BeneficiaryName": body.get("BeneficiaryName")
+        or body.get("beneficiaryName")
+        or "",
         "Amount": float(body.get("Amount") or body.get("amount") or 0),
         "Currency": str(body.get("Currency") or body.get("currency") or "EUR").upper(),
         "Reference": (
@@ -507,9 +732,15 @@ def _normalize_iban_transfer_body(body: Dict[str, Any]) -> Dict[str, Any]:
         "ApprovedExecution": bool(
             body.get("ApprovedExecution", body.get("approvedExecution", False))
         ),
-        "GenerateMt103": bool(body.get("GenerateMt103", body.get("generateMt103", True))),
-        "GeneratePain001": bool(body.get("GeneratePain001", body.get("generatePain001", False))),
-        "UrgentPayment": bool(body.get("UrgentPayment", body.get("urgentPayment", False))),
+        "GenerateMt103": bool(
+            body.get("GenerateMt103", body.get("generateMt103", True))
+        ),
+        "GeneratePain001": bool(
+            body.get("GeneratePain001", body.get("generatePain001", False))
+        ),
+        "UrgentPayment": bool(
+            body.get("UrgentPayment", body.get("urgentPayment", False))
+        ),
         "FlashSettle": bool(body.get("FlashSettle", body.get("flashSettle", False))),
     }
 

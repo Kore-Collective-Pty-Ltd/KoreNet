@@ -12,7 +12,7 @@ config:
   KORENET_JWT_ISSUER: "https://auth.korenet.cloud"
   KORENET_JWT_AUDIENCE: "korenet-fleet"
   # Real Azure Service Bus (no in-process fallback). Reached via the pod's
-  # Workload Identity (Service Bus Data Sender on korenet-servicebus). The
+  # Workload Identity (Service Bus Data Sender on korenet-servicebus-premium). The
   # runtime fails closed on boot if the bus is unreachable.
   BENJII_REQUIRE_SERVICE_BUS: "true"
   SERVICE_BUS_NAMESPACE_FQDN: "korenet-sbus-alias.servicebus.windows.net"
@@ -24,10 +24,9 @@ config:
   FABRIC_PROXY_URL: "https://fabric-proxy-mcp.korenet.cloud"
   # Read-only sql-mcp endpoint (schema/read discovery; read-only SELECT).
   # ClusterIP service — the public ingress requires client mTLS the reader
-  # does not present. SqlMcpReader reads SQL_MCP_URL; POSTGRES_MCP_URL is the
+  # does not present. SqlMcpReader reads SQL_MCP_URL; SQL_MCP_URL is the
   # pre-rename alias kept for older images.
   SQL_MCP_URL: "http://mcp-sql.korenet-copilot.svc.cluster.local:8080/mcp"
-  POSTGRES_MCP_URL: "http://mcp-sql.korenet-copilot.svc.cluster.local:8080/mcp"
   # Microsoft Graph / Teams surface (operational alert routing; Teams IDs are
   # non-secret identifiers — Graph auth is via the pod's Workload Identity).
   TEAMS_TEAM_ID: "fd2498ac-c240-4ec7-b2a6-c553fc2ab7a4"
@@ -78,7 +77,7 @@ canary:
   steps: [100]
 
 # Workload Identity: benjii-prime uses the fleet default-ns WI (VERIFIED to reach
-# korenet-servicebus ? benjii.bus.connected). Enables the real Azure Service Bus.
+# korenet-servicebus-premium ? benjii.bus.connected). Enables the real Azure Service Bus.
 serviceAccount:
   create: true
   name: "benjii-prime"
