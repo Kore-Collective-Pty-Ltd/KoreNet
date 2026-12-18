@@ -362,6 +362,10 @@ class HealthResponse(BaseModel):
 from korenet_infrastructure.api.autonomous_operator_router import (
     autonomous_operator_router,
 )
+from korenet_infrastructure.api.benjii_twin_router import benjii_twin_router
+from korenet_infrastructure.api.nexus_fabric_router import nexus_fabric_router
+from korenet_infrastructure.api.nexus_hub_router import nexus_hub_router
+from korenet_infrastructure.api.sovereign_gateway_router import sovereign_gateway_router
 from korenet_infrastructure.api.engines_router import router as engines_router
 from korenet_infrastructure.api.fleet_heartbeat_router import fleet_heartbeat_router
 from korenet_infrastructure.api.intel_snapshot_router import intel_snapshot_router
@@ -2639,6 +2643,27 @@ def create_app(
         logger.warning("rail dispatcher injection into unified settlement failed: %s", _rd_exc)
 
     # ── Sovereign Engines Router ─────────────────────────────────
+    # ── NEXUS Quantum Sovereign Mesh Fabric ──────────────────────
+    # The audit receiver, validated sovereign mirror, and Benjii fan-out/twin
+    # federation are sensitive cross-plane surfaces. They are mounted behind the
+    # standard auth contract; fleet callers authenticate with x-lick-sig/x-lick-ts.
+    app.include_router(
+        nexus_fabric_router,
+        dependencies=[Depends(auth_mw.require_auth)],
+    )
+    app.include_router(
+        sovereign_gateway_router,
+        dependencies=[Depends(auth_mw.require_auth)],
+    )
+    app.include_router(
+        nexus_hub_router,
+        dependencies=[Depends(auth_mw.require_auth)],
+    )
+    app.include_router(
+        benjii_twin_router,
+        dependencies=[Depends(auth_mw.require_auth)],
+    )
+
     app.include_router(engines_router, dependencies=[Depends(auth_mw.require_auth)])
 
     # ── UETR Search Router (top-level, not nested under engines) ──

@@ -37,7 +37,7 @@ class AuditRequest(BaseModel):
 
 
 @nexus_fabric_router.post("/audit")
-async def anchor_audit(req: AuditRequest) -> Dict[str, Any]:
+def anchor_audit(req: AuditRequest) -> Dict[str, Any]:
     audit = req.model_dump()
     correlation_id = audit.pop("correlationId", None)
     return _nexus.anchor(audit, correlation_id=correlation_id)
