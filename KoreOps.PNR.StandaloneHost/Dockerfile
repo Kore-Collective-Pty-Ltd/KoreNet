@@ -7,7 +7,6 @@ FROM mcr.microsoft.com/dotnet/sdk:10.0 AS build
 WORKDIR /src
 COPY ["Directory.Build.props", "./"]
 COPY ["Directory.Build.targets", "./"]
-COPY ["NuGet.Config", "./"]
 COPY ["KoreOps.PNR.StandaloneHost/KoreOps.PNR.StandaloneHost.csproj", "KoreOps.PNR.StandaloneHost/"]
 COPY ["KoreOps.PNR.Module/KoreOps.PNR.Module.csproj", "KoreOps.PNR.Module/"]
 COPY ["Common.Fabric/Common.Fabric.csproj", "Common.Fabric/"]

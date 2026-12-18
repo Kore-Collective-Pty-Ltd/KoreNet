@@ -2,7 +2,7 @@
 
 Which gaps can be worked simultaneously, and which must not be
 
-**Generated:** 2026-12-06T05:36:30Z  
+**Generated:** 2026-12-12T19:37:33Z  
 **Method:** brownfield assessment. Every statement below is traceable to a repository path or a measured value recorded in `Scripts/omega_gap_matrix/`.  
 **Runtime verification:** not performed by this assessment. `deployable` means a deployment artifact exists, never that a service is running correctly.
 
@@ -75,7 +75,6 @@ Everything requiring an external party or a structural ownership decision. Start
 | G-P0-010 — Bank rail credentials are placeholders — only Standard Bank H2H is provisioned | P0 | REUSE | LOW | - | - | EXTERNAL |
 | G-P1-008 — Genesis chain cannot run end to end and has produced zero runs | P1 | EXTEND | HIGH | G-P0-007 | - | ENGINEERING |
 | G-P1-010 — HSM signing path is provisioned as IaC but never applied or wired | P1 | EXTEND | HIGH | G-P0-011 | - | OPERATOR |
-| G-P1-013 — Three services have zero implementation behind live public hostnames | P1 | DEPRECATE | MEDIUM | G-P0-003 | - | HUMAN |
 | G-P2-001 — 15 families have no owning component directory (17 assessed; F28 and F57 gained owners since) | P2 | REFACTOR | HIGH | G-P0-009 | - | ENGINEERING |
 | G-P2-002 — Six components carry a build manifest with no source (was 52; the rest was packaging) | P2 | DEPRECATE | LOW | - | - | ENGINEERING |
 | G-P2-009 — Oracle price integrity and bridge finality are asserted, not independently proven | P2 | EXTEND | HIGH | - | - | ENGINEERING |
@@ -88,7 +87,6 @@ Make the platform operable and recoverable. Depends on Wave 0 because you cannot
 |---|---|---|---|---|---|---|
 | G-P1-002 — 27 CronJobs duplicated across default/korenet/korenetprod, defeating an operator disable | P1 | REPAIR | MEDIUM | - | - | OPERATOR |
 | G-P1-003 — Deployment topology is split-brain: ~103 stray Helm releases shadow the ArgoCD umbrella | P1 | MIGRATE | VERY_HIGH | G-P0-003 | G-P1-006 | HUMAN |
-| G-P1-006 — Ingress hostname ownership is contested — oldest claimant wins, silently | P1 | REPAIR | HIGH | G-P1-003 | G-P1-007 | ENGINEERING |
 | G-P1-009 — Microsoft Fabric substrate exists but carries no pipelines, warehouses or dataflows | P1 | EXTEND | MEDIUM | G-P0-009 | - | ENGINEERING |
 | G-P1-011 — Only 205 of 730 components carry tests; 425 are referenced in CI | P1 | EXTEND | VERY_HIGH | - | G-P2-008 | ENGINEERING |
 | G-P1-012 — Duplicate component identities across the tree (8 name-collision groups) | P1 | MIGRATE | MEDIUM | - | - | ENGINEERING |
@@ -104,7 +102,6 @@ Make governance claims checkable rather than asserted. Depends on Wave 1 for ide
 |---|---|---|---|---|---|---|
 | G-P0-021 — Agents assert governance and verification they cannot support | P0 | CREATE | HIGH | - | G-P2-007 | ENGINEERING |
 | G-P1-004 — Runbook registration does not imply an executable handler | P1 | REFACTOR | MEDIUM | - | - | ENGINEERING |
-| G-P1-005 — Shadow-mode rehearsal evidence is not measured — arming can proceed on a config override | P1 | CREATE | HIGH | - | - | HUMAN |
 | G-P2-004 — GodMode bypass counting still inflates completion in 70 orchestrators | P2 | REPAIR | HIGH | - | - | ENGINEERING |
 | G-P2-007 — Agent tool grants and hub visibility can widen without a corresponding gate change | P2 | EXTEND | MEDIUM | G-P0-021 | - | ENGINEERING |
 

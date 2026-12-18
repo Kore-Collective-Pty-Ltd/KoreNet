@@ -14,7 +14,7 @@ serviceAccount:
   annotations: {}
   name: koretradex
 serviceBus:
-  namespaceFqdn: korenet-servicebus-premium.servicebus.windows.net
+  namespaceFqdn: korenet-sbus-alias.servicebus.windows.net
 podAnnotations:
   kore.korenet.cloud/mtls-policy: "strict"
 podSecurityContext:

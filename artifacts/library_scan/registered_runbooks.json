@@ -9184,6 +9184,35 @@
    "note": "Auto-registered from discovered script. disabledForExecution; handler/image inclusion and arming unverified. Inert until individually armed by owner. Generic script dispatch wired via SCRIPT_RUNBOOK_SCRIPTS; handler in image."
   },
   {
+   "runbookId": "RB-OMEGA777-BARCGB22-TOKENISATION-KEYGEN-001",
+   "title": "OMEGA777 Barclays Tokenisation Vault KoreChain + Amitis Keygen",
+   "registered": true,
+   "disabledForExecution": false,
+   "eligibleOnlyAfterArming": true,
+   "executionIntentRequired": true,
+   "executable": true,
+   "verificationOnly": false,
+   "executionPath": "Scripts/rb_omega777_barcgb22_tokenisation_keygen_001.py",
+   "requiredParams": [
+    "executionIntentObject"
+   ],
+   "optionalParams": [
+    "execute",
+    "dry_run",
+    "keygenConfirmation"
+   ],
+   "movesMoney": false,
+   "setsCustomerVisible": false,
+   "pnrPreflightRequired": true,
+   "approvalEnvelopeRequired": true,
+   "directExecutionSupported": false,
+   "risk": "CRITICAL",
+   "specPath": "config/runbooks/RB-OMEGA777-BARCGB22-TOKENISATION-KEYGEN-001.yaml",
+   "registrationStatus": "REGISTERED",
+   "implementationStatus": "READY",
+   "note": "Auto-registered from discovered script. disabledForExecution; handler/image inclusion and arming unverified. Inert until individually armed by owner. Generic script dispatch wired via SCRIPT_RUNBOOK_SCRIPTS; handler in image."
+  },
+  {
    "runbookId": "RB-CITI-BOFA-MLG-IOLTA-001",
    "title": "Citi Bofa Mlg Iolta 001",
    "registered": true,
@@ -10975,5 +11004,5 @@
    "note": "Delivers two distinct Imperial Family in Japan / Koichi Tsuda SMBC joint-escrow holds (ALLOC-212 and ALLOC-213, USD 100T each) to the SMBC bank-agent-node subledger. No beneficiary payout, escrow release, external rail dispatch, or external SMBC core-credit assertion. Fixed by sealed v1.28; conflicting existing holds fail closed."
   }
  ],
- "count": 434
+ "count": 435
 }

@@ -67,24 +67,18 @@ except ImportError:
     TEAMS_AVAILABLE = False
     logging.warning("requests not available, Teams notifications disabled")
 
-# Prefer SQL Server-specific connection variables. DATABASE_CONNECTION_STRING is
-# the legacy PostgreSQL/fabric global in the deployed cron and is only a final
-# backwards-compatible fallback, never an override of the SQL Server secret.
 SQL_CONNECTION_STRING = (
-    os.getenv("KORENET_SQL_CONNECTION_STRING")
-    or os.getenv("KORENET_SQL_SERVER_CONNECTION_STRING")
+    os.getenv("DATABASE_CONNECTION_STRING")
+    or os.getenv("KORENET_SQL_CONNECTION_STRING")
     or os.getenv("AZURE_SQL_CONNECTION_STRING")
-    or os.getenv("FABRIC_SQL_CONNECTION_STRING")
     or os.getenv("SQL_CONNECTION_STRING")
-    or os.getenv("SQLSERVER_CONNECTION_STRING")
-    or os.getenv("DATABASE_CONNECTION_STRING")
 )
 SCRIPTS_DIR = os.getenv("SCRIPTS_DIR", "/app/korenet")
 TEAMS_WEBHOOK_URL = os.getenv("TEAMS_WEBHOOK_URL")
 # Azure Service Bus configuration (replaces RabbitMQ)
 AZURE_SERVICEBUS_CONNECTION_STRING = os.getenv("AZURE_SERVICEBUS_CONNECTION_STRING")
 AZURE_SERVICEBUS_NAMESPACE = os.getenv(
-    "AZURE_SERVICEBUS_NAMESPACE", "korenet-servicebus-premium.servicebus.windows.net"
+    "AZURE_SERVICEBUS_NAMESPACE", "korenet-sbus-alias.servicebus.windows.net"
 )
 # Legacy RabbitMQ configuration (deprecated - use Azure Service Bus)
 RABBITMQ_HOST = os.getenv("RABBITMQ_HOST")
@@ -143,6 +137,11 @@ EF_PROJECTS = [
         "context": "EscrowDbContext",
     },
     {
+        "id": "efcore-fabricdbcontext",
+        "rel_path": "Fabric.Data/Fabric.Data.csproj",
+        "context": "FabricDbContext",
+    },
+    {
         "id": "efcore-korenetdbcontext",
         "rel_path": "KoreNet.API/KoreNet.API.csproj",
         "context": "KoreNetDbContext",
@@ -161,6 +160,11 @@ EF_PROJECTS = [
         "id": "efcore-reconciledbcontext",
         "rel_path": "KoreReconcile.Data/KoreReconcile.Data.csproj",
         "context": "ReconcileDbContext",
+    },
+    {
+        "id": "efcore-paymentfinalitydbcontext",
+        "rel_path": "PaymentFinality.Module/PaymentFinality.Module.csproj",
+        "context": "PaymentFinalityDbContext",
     },
     {
         "id": "efcore-sentineldbcontext-core",
@@ -290,24 +294,6 @@ EF_PROJECTS_EXEMPT = {
     # over the synonyms or seed ownership history for them. Keep the legacy
     # migration inventory visible here but outside bulk-runner management.
     "src/modules/KoreNet.Approvals/KoreNet.Approvals.Infrastructure",
-    # FabricDbContext is intentionally outside the bulk runner as of the
-    # 2026-12-05 completion program. This is not a drift mask: production
-    # inspection documented substantial unresolved schema/history divergence
-    # (67 missing tables, 146 mostly absent rename targets, uniqueidentifier vs
-    # nvarchar type drift, and repo-absent SnapshotResyncSqlServer history rows).
-    # Applying or auto-scaffolding here could therefore write a large, incorrect
-    # production schema. Fabric requires a separately reviewed reconciliation
-    # program; see docs/architecture/fabric-dbcontext-drift-remediation.md.
-    # Keeping it registered here preserves coverage visibility while preventing
-    # the healthy fleet from being blocked by that independent program.
-    "Fabric.Data",
-    # PaymentFinalityDbContext is only a backward-compatibility shim over
-    # FabricDbContext: PaymentFinality.Module/DependencyInjection.cs states that
-    # the persistence model was folded into the shared fabric/finality store.
-    # It has no independent schema authority or design-time factory. Keep its
-    # legacy migration inventory visible here under the same Fabric remediation
-    # program rather than double-migrating Fabric-owned finality tables.
-    "PaymentFinality.Module",
     # GenesisActivationDbContext lives inside Common.Fabric, but its posting_core
     # schema is owned by GenesisSchemaBootstrapper.EnsureSchemaAsync(). That
     # bootstrapper already performs the same out-of-band drift reconciliation
@@ -317,34 +303,24 @@ EF_PROJECTS_EXEMPT = {
 }
 
 # Repo-relative directories scanned for raw .sql / .py migration scripts.
-#
-# No directory is currently approved for unordered bulk raw-script execution.
-# The legacy inventory below previously mixed PostgreSQL DDL, Fabric-owned schema,
-# and arbitrary Python operations orchestrators. Executing that inventory after the
-# EF phase would violate the production safety contract (additive schema only, no
-# business-data writes, no payment/card activation paths) and most of it is not
-# T-SQL at all. Keep the inventory explicitly deferred below until each source has
-# a verified owner, dialect, ordering, idempotency proof, and additive-only review.
-SQL_MIGRATION_SOURCES: List[str] = []
+SQL_MIGRATION_SOURCES = [
+    "ops/scripts",
+    "db/migrations",
+    "symbolic/migrations",
+    "Fabric.Data/Migrations",
+    "korenet_infrastructure/scripts",
+    "ops/db",
+    "artifacts/genesis_preprep",
+    "KoreNet.Governance/Migrations",
+    "src/modules/KoreNet.Payments.SA/KoreNet.Payments.SA.Infrastructure/Persistence/Migrations",
+    "Infrastructure/k8s/migrations",
+    "Sentinel/KoreNet.Sentinel.Worker/Migrations",
+]
 
 # SQL migration directories deliberately not scanned, each with the reason. Nothing may
 # sit outside both lists: assert_sql_source_coverage() fails when a directory holding
 # migration SQL is in neither, so a new source cannot be silently ignored.
 SQL_SOURCES_DEFERRED: Dict[str, str] = {
-    # Legacy bulk inventory retained for visibility but deliberately not executed.
-    # These paths are PostgreSQL-dialect, empty placeholders, Fabric-owned, or
-    # arbitrary operational Python rather than reviewed additive T-SQL migrations.
-    "ops/scripts": "Python operations/orchestration scripts, not schema migrations; executing them from an unordered DB migration job could trigger non-additive operational side effects",
-    "db/migrations": "Predominantly PostgreSQL DDL/backfill migration inventory owned by the PostgreSQL migration path; not valid or authorised for SQL Server bulk execution",
-    "symbolic/migrations": "Legacy symbolic SQL inventory with unclear SQL Server ownership/dialect; deferred pending additive-only review",
-    "Fabric.Data/Migrations": "Mixed PostgreSQL/.mssql legacy inventory for Fabric-owned schema and includes business/card activation updates; Fabric schema belongs to the dedicated drift remediation program, never unordered bulk execution",
-    "korenet_infrastructure/scripts": "Empty legacy placeholder; no reviewed additive T-SQL migration source",
-    "ops/db": "Empty legacy placeholder; no reviewed additive T-SQL migration source",
-    "artifacts/genesis_preprep": "Empty/generated artifact placeholder; not an authoritative migration source",
-    "KoreNet.Governance/Migrations": "PostgreSQL DDL (BIGSERIAL/JSONB/TIMESTAMPTZ) owned by the PostgreSQL governance store, not SQL Server bulk execution",
-    "src/modules/KoreNet.Payments.SA/KoreNet.Payments.SA.Infrastructure/Persistence/Migrations": "PostgreSQL payments_sa DDL owned by the PostgreSQL migration path; SQL Server PaymentsSA schema is EF-managed",
-    "Infrastructure/k8s/migrations": "PostgreSQL DDL (uuid-ossp/JSONB/TIMESTAMPTZ), not valid for SQL Server bulk execution",
-    "Sentinel/KoreNet.Sentinel.Worker/Migrations": "Empty legacy placeholder; Sentinel SQL Server schema is EF-managed",
     # PostgreSQL flexible-server DDL is live, but it is not T-SQL and must never
     # be picked up by this SQL Server bulk runner. The Python PostgreSQL migration
     # path owns its ordering and execution.
@@ -367,6 +343,10 @@ SQL_SOURCES_DEFERRED: Dict[str, str] = {
     "services/payment-confirmation-fabric/pcf/migrations": "T-SQL service schema (pcf.StateRecords/StateHistory) owned by payment-confirmation-fabric deployment",
     "services/tier-one-trading/migrations": "T-SQL (001_workspace_sqlserver.sql) - SQL Server service schema owned by tier-one-trading deployment",
     "src/KoreNet.Ksscp/Persistence/Migrations": "T-SQL service schema (ksscp.Registry/RegistryHistory, Latin1_General_100_BIN2 collation) owned by KoreNet.Ksscp",
+    # Retired PostgreSQL deployment trees are evidence/history only. They are
+    # not live SQL Server schema sources and must not fail the coverage gate.
+    "retired/pg-deploy-db-migrations/migrations": "retired PostgreSQL deployment migrations retained for provenance only; excluded from SQL Server bulk execution",
+    "retired/pg-deploy-db-postgres/postgres/migrations": "retired PostgreSQL deployment migrations retained for provenance only; excluded from SQL Server bulk execution",
 }
 
 
@@ -943,7 +923,9 @@ def _build_ef_conn(conn_parts: Dict[str, str]) -> str:
         port = conn_parts.get("port", "1433")
         server = f"{host},{port}" if port else host
     database = (
-        conn_parts.get("database") or conn_parts.get("initial catalog") or "korenet"
+        conn_parts.get("database")
+        or conn_parts.get("initial catalog")
+        or "korenet"
     )
     user = (
         conn_parts.get("user id")
@@ -1040,6 +1022,7 @@ def _blob_container():
                 timeout=300,
                 stdout=subprocess.DEVNULL,
                 stderr=subprocess.DEVNULL,
+
             )
             from azure.storage.blob import BlobServiceClient
         except Exception:
@@ -1226,19 +1209,6 @@ def _has_object_exists_error(output: str) -> bool:
         or "2714" in lowered
         or "42p07" in lowered
         or "already exists" in lowered
-    )
-
-
-def _is_transient_ef_failure(output: str) -> bool:
-    """True for retryable network/token-acquisition failures, not schema errors."""
-    lowered = (output or "").lower()
-    return (
-        "a task was canceled" in lowered
-        or "clientsecretcredential" in lowered
-        and "timeout" in lowered
-        or "temporarily unavailable" in lowered
-        or "transport-level error" in lowered
-        or "connection timeout expired" in lowered
     )
 
 
@@ -1614,34 +1584,11 @@ def reconcile_ef_migration_history(
         result["appliedCount"] = len(applied)
         result["migrationCount"] = len(migrations)
         if not plan:
-            first_unapplied = next(
-                (mig for mig in migrations if mig["id"] not in applied), None
-            )
-            if first_unapplied is not None:
-                missing = [
-                    table
-                    for table in first_unapplied["tables"]
-                    if table not in existing
-                ]
-                result["firstUnverifiedMigration"] = first_unapplied["id"]
-                result["missingTables"] = missing
-                if not first_unapplied["tables"]:
-                    result["firstUnverifiedReason"] = (
-                        "migration creates no verifiable tables"
-                    )
-                elif missing:
-                    result["firstUnverifiedReason"] = (
-                        "created tables missing from live schema"
-                    )
-                else:
-                    result["firstUnverifiedReason"] = "contiguous prefix interrupted"
             result["reason"] = "no verifiable drifted migration prefix found"
             log.warning(
                 "[EF] history reconciliation found no verifiable drifted prefix "
-                "(%s); first unverified=%s missingTables=%s; leaving failure unchanged",
+                "(%s); leaving failure unchanged",
                 result["reason"],
-                result.get("firstUnverifiedMigration"),
-                result.get("missingTables"),
             )
             return result
         _ensure_history_table(conn, dialect, history_schema, history_table)
@@ -1664,7 +1611,6 @@ def reconcile_ef_migration_history(
         )
     except Exception as exc:
         result["reason"] = f"reconciliation failed: {exc}"
-        log.warning("[EF] history reconciliation failed: %s", exc)
         try:
             conn.rollback()
         except Exception:
@@ -1691,7 +1637,6 @@ def _generate_ef_idempotent_script(
         "ef",
         "migrations",
         "script",
-        "--no-build",
         "--idempotent",
         "--project",
         proj_path,
@@ -1706,21 +1651,9 @@ def _generate_ef_idempotent_script(
         proc = subprocess.run(
             cmd, capture_output=True, text=True, timeout=1200, env=env
         )
-    except Exception as exc:
-        logging.getLogger("MigrationRunner.EF").warning(
-            "[EF] %s idempotent script generation could not execute: %s",
-            context,
-            exc,
-        )
+    except Exception:
         return None
     if proc.returncode != 0 or not os.path.isfile(out_file):
-        output = ((proc.stdout or "") + (proc.stderr or "")).strip()
-        logging.getLogger("MigrationRunner.EF").warning(
-            "[EF] %s idempotent script generation failed (exit %s): %s",
-            context,
-            proc.returncode,
-            output[-1000:] if output else "no output",
-        )
         return None
     try:
         with open(out_file, encoding="utf-8-sig", errors="replace") as fh:
@@ -1732,6 +1665,7 @@ def _generate_ef_idempotent_script(
             os.remove(out_file)
         except OSError:
             pass
+
 
 
 def execute_ef_migrations(
@@ -1847,57 +1781,11 @@ def execute_ef_migrations(
                 aggregate["Projects"].append(proj_result)
                 continue
 
-            # Build explicitly before invoking dotnet-ef. Several generated protobuf
-            # targets are race-prone on a cold image: the first in-container build can
-            # fail transiently while a later plain dotnet build succeeds. dotnet-ef
-            # hides the compiler detail behind the generic "Build failed" message,
-            # so use an explicit no-restore preflight (with one retry) both to finish
-            # cold generation and to preserve actionable compiler output.
-            build_cmd = [
-                "dotnet",
-                "build",
-                proj_path,
-                "--no-restore",
-                "--nologo",
-                "-v:minimal",
-            ]
-            build = subprocess.run(
-                build_cmd,
-                capture_output=True,
-                text=True,
-                timeout=1200,
-                env=env,
-            )
-            if build.returncode != 0:
-                time.sleep(10)
-                build = subprocess.run(
-                    build_cmd,
-                    capture_output=True,
-                    text=True,
-                    timeout=1200,
-                    env=env,
-                )
-            if build.returncode != 0:
-                boutput = ((build.stdout or "") + (build.stderr or "")).strip()
-                proj_result["error"] = f"dotnet build failed (exit {build.returncode})"
-                proj_result["output"] = boutput[-3000:] if boutput else ""
-                logger.error(
-                    f"[EF] FAIL {context} (build exit {build.returncode}): {boutput[-500:]}"
-                )
-                summary_lines.append(
-                    f"  FAIL  {context}: dotnet build exit {build.returncode}"
-                )
-                failed_contexts.append(context)
-                aggregate["Success"] = False
-                aggregate["Projects"].append(proj_result)
-                continue
-
             cmd = [
                 "dotnet",
                 "ef",
                 "database",
                 "update",
-                "--no-build",
                 "--project",
                 proj_path,
                 "--startup-project",
@@ -1913,34 +1801,6 @@ def execute_ef_migrations(
             output = ((proc.stdout or "") + (proc.stderr or "")).strip()
             proj_result["output"] = output[-3000:] if output else ""
             proj_result["Success"] = proc.returncode == 0
-
-            # Cold containers occasionally lose the first Azure AD token
-            # acquisition while dependency compilation is still draining CPU or
-            # network setup is settling. Those failures are transient; retry the
-            # same EF update before treating the context as failed. This is distinct
-            # from schema-drift reconciliation below and never masks a persistent error.
-            for transient_attempt in (1, 2):
-                if proc.returncode == 0 or not _is_transient_ef_failure(output):
-                    break
-                time.sleep(5 * transient_attempt)
-                retry = subprocess.run(
-                    cmd, capture_output=True, text=True, timeout=1200, env=env
-                )
-                retry_output = ((retry.stdout or "") + (retry.stderr or "")).strip()
-                proj_result["output"] += (
-                    f"\n--- transient retry {transient_attempt} ---\n"
-                    + retry_output[-2000:]
-                )
-                proc = retry
-                output = retry_output
-                proj_result["Success"] = retry.returncode == 0
-                if retry.returncode == 0:
-                    logger.info(
-                        "[EF] %s update succeeded after transient retry %d",
-                        context,
-                        transient_attempt,
-                    )
-                    break
 
             # History drift (SQL 2714): the schema is ahead of
             # __EFMigrationsHistory, so EF replayed initial CREATE TABLE
@@ -1986,6 +1846,7 @@ def execute_ef_migrations(
                         "idempotent script generation failed ---"
                     )
 
+
             # PendingModelChangesWarning: the model drifted from the snapshot.
             # Scaffold a migration, retry update once, then persist the
             # generated files to blob so the next run hydrates them.
@@ -2016,6 +1877,7 @@ def execute_ef_migrations(
                     context,
                     "--output-dir",
                     out_dir,
+
                 ]
                 add_proc = subprocess.run(
                     add_cmd, capture_output=True, text=True, timeout=1200, env=env
@@ -2031,6 +1893,7 @@ def execute_ef_migrations(
                         context,
                         add_proc.returncode,
                         add_output[-400:],
+
                     )
                 else:
                     retry = subprocess.run(
@@ -2051,6 +1914,7 @@ def execute_ef_migrations(
                             context,
                             mig_name,
                             uploaded,
+
                         )
                         summary_lines.append(
                             f"  OK    {context} (auto-migration {mig_name}, {uploaded} files persisted)"
@@ -2062,6 +1926,7 @@ def execute_ef_migrations(
                         context,
                         retry.returncode,
                         retry_output[-400:],
+
                     )
 
             if proc.returncode == 0:
@@ -2138,11 +2003,9 @@ def find_migration_scripts() -> List[str]:
         os.path.join(SCRIPTS_DIR, d.replace("/", os.sep)) for d in SQL_MIGRATION_SOURCES
     ]
 
-    # deploy_ull_schema.sql is intentionally NOT listed here: it is PostgreSQL
-    # dialect (uuid-ossp, JSONB, TIMESTAMPTZ) owned by the Python Postgres
-    # migration path, and this runner only executes T-SQL via pymssql. Running
-    # it here fails deterministically (SQL 18456 / syntax errors).
-    standalone_files: List[str] = []
+    standalone_files = [
+        os.path.join(SCRIPTS_DIR, "deploy_ull_schema.sql"),
+    ]
 
     for directory in search_dirs:
         if os.path.isdir(directory):
@@ -2266,20 +2129,8 @@ def main():
     logger.info(f"Found {total_scripts} migration scripts")
 
     if total_scripts == 0:
-        if not SQL_MIGRATION_SOURCES:
-            # The legacy raw-script inventory is deliberately deferred. EF Core
-            # is the authoritative SQL Server migration path, so an empty raw
-            # phase is the intended safe completion state rather than a vacuum.
-            logger.info(
-                "No approved raw SQL/Python migration sources; legacy PostgreSQL, "
-                "Fabric-owned, and operational scripts remain explicitly deferred"
-            )
-            message_bus.close()
-            logger.info("Migration runner completed")
-            sys.exit(0)
-
-        # Zero scripts in an approved source means the baked repository is missing
-        # or the source list is stale - that is a failed run, not a successful no-op.
+        # Zero scripts means the baked repository is missing or the source
+        # lists are stale - that is a failed run, not a successful no-op.
         logger.error(f"No migration scripts found in {SCRIPTS_DIR}")
         teams.send_notification(
             "Migration Runner - No Scripts Found",

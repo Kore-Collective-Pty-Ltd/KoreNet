@@ -65,6 +65,7 @@ public class StandardBankIso20022OrchestrationServiceTests
             Mock.Of<IISO20022OrchestratorService>(),
             Mock.Of<KoreNet.API.Services.StandardBank.IStandardBankBankAckPersister>(),
             Mock.Of<ITreasuryReservationService>(),
+            Omega777TestStack.Boundary(),
             new ConfigurationBuilder().Build(),
             NullLogger<StandardBankIso20022OrchestrationService>.Instance);
 

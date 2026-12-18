@@ -1,8 +1,8 @@
 # Implementation prompts
 
-_Generated 2026-12-06T05:36:30Z._
+_Generated 2026-12-12T19:37:33Z._
 
-One repository-specific implementation prompt per open P0, P1 and P2 gap (38 prompts). Each is scoped to this codebase — no generic instructions.
+One repository-specific implementation prompt per open P0, P1 and P2 gap (35 prompts). Each is scoped to this codebase — no generic instructions.
 
 | Gap | Severity | Wave | Closable by | Prompt |
 |---|---|---|---|---|
@@ -25,14 +25,11 @@ One repository-specific implementation prompt per open P0, P1 and P2 gap (38 pro
 | G-P1-002 — 27 CronJobs duplicated across default/korenet/korenetprod, defeating an operator disable | P1 | 4 | OPERATOR | [G-P1-002.md](implementation-prompts/G-P1-002.md) |
 | G-P1-003 — Deployment topology is split-brain: ~103 stray Helm releases shadow the ArgoCD umbrella | P1 | 4 | HUMAN | [G-P1-003.md](implementation-prompts/G-P1-003.md) |
 | G-P1-004 — Runbook registration does not imply an executable handler | P1 | 5 | ENGINEERING | [G-P1-004.md](implementation-prompts/G-P1-004.md) |
-| G-P1-005 — Shadow-mode rehearsal evidence is not measured — arming can proceed on a config override | P1 | 5 | HUMAN | [G-P1-005.md](implementation-prompts/G-P1-005.md) |
-| G-P1-006 — Ingress hostname ownership is contested — oldest claimant wins, silently | P1 | 4 | ENGINEERING | [G-P1-006.md](implementation-prompts/G-P1-006.md) |
 | G-P1-008 — Genesis chain cannot run end to end and has produced zero runs | P1 | 3 | ENGINEERING | [G-P1-008.md](implementation-prompts/G-P1-008.md) |
 | G-P1-009 — Microsoft Fabric substrate exists but carries no pipelines, warehouses or dataflows | P1 | 4 | ENGINEERING | [G-P1-009.md](implementation-prompts/G-P1-009.md) |
 | G-P1-010 — HSM signing path is provisioned as IaC but never applied or wired | P1 | 3 | OPERATOR | [G-P1-010.md](implementation-prompts/G-P1-010.md) |
 | G-P1-011 — Only 205 of 730 components carry tests; 425 are referenced in CI | P1 | 4 | ENGINEERING | [G-P1-011.md](implementation-prompts/G-P1-011.md) |
 | G-P1-012 — Duplicate component identities across the tree (8 name-collision groups) | P1 | 4 | ENGINEERING | [G-P1-012.md](implementation-prompts/G-P1-012.md) |
-| G-P1-013 — Three services have zero implementation behind live public hostnames | P1 | 3 | HUMAN | [G-P1-013.md](implementation-prompts/G-P1-013.md) |
 | G-P1-014 — Disaster recovery is undeclared and untested for critical financial systems | P1 | 4 | ENGINEERING | [G-P1-014.md](implementation-prompts/G-P1-014.md) |
 | G-P1-015 — Event replay and idempotency are not demonstrated on the settlement event path | P1 | 6 | ENGINEERING | [G-P1-015.md](implementation-prompts/G-P1-015.md) |
 | G-P1-017 — Kubernetes secret projection rides an over-privileged shared identity | P1 | 1 | OPERATOR | [G-P1-017.md](implementation-prompts/G-P1-017.md) |

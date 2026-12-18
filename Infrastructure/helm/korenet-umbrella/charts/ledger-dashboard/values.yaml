@@ -65,6 +65,8 @@ serviceAccount:
 # or signing configuration is absent (Program.cs PRODUCTION-ENFORCEMENT gates),
 # so every key below is required for the container to reach a listening state.
 env:
+  - name: SweepWorkers__AckRetrieval__Enabled
+    value: "false"
   - name: VECTOR_ZULU_JWT_SECRET
     valueFrom:
       secretKeyRef:

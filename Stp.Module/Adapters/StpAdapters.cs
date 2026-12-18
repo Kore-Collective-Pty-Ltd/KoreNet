@@ -8,6 +8,7 @@ namespace Stp.Module.Adapters;
 /// </summary>
 public class USettleAdapter : RouteAdapterBase
 {
+    public USettleAdapter(IRailGateway? gateway = null) : base(gateway) { }
     public override string Rail => StpRails.USETTLE;
     public override string Provider => "USETTLE";
     public override IReadOnlyList<string> RequiredRoutingAttributes => [];
@@ -22,8 +23,7 @@ public class USettleAdapter : RouteAdapterBase
 
     protected override Task<AdapterSubmissionResult> DispatchExternalAsync(
         CanonicalTransfer transfer, CancellationToken ct) =>
-        Task.FromResult(AdapterSubmissionResult.Accepted(
-            $"USETTLE-{transfer.PaymentId}", "PROVIDER_REF"));
+        DispatchViaGatewayAsync(transfer, ct);
 }
 
 /// <summary>
@@ -35,6 +35,7 @@ public class USettleAdapter : RouteAdapterBase
 /// </summary>
 public class Iso20022Adapter : RouteAdapterBase
 {
+    public Iso20022Adapter(IRailGateway? gateway = null) : base(gateway) { }
     public static readonly string[] SupportedMessageFamilies =
         ["pain.001", "pacs.008", "pacs.002", "camt.053", "camt.054", "sese.023", "sese.024"];
 
@@ -50,7 +51,7 @@ public class Iso20022Adapter : RouteAdapterBase
 
     protected override Task<AdapterSubmissionResult> DispatchExternalAsync(
         CanonicalTransfer transfer, CancellationToken ct) =>
-        Task.FromResult(AdapterSubmissionResult.Accepted(Guid.NewGuid().ToString(), "UETR"));
+        DispatchViaGatewayAsync(transfer, ct);
 }
 
 /// <summary>
@@ -63,7 +64,8 @@ public class DltAdapter : RouteAdapterBase
     /// <summary>Approved network → minimum confirmations before finality.</summary>
     private readonly IReadOnlyDictionary<string, int> _networkFinality;
 
-    public DltAdapter(IReadOnlyDictionary<string, int>? networkFinality = null)
+    public DltAdapter(IReadOnlyDictionary<string, int>? networkFinality = null, IRailGateway? gateway = null)
+        : base(gateway)
     {
         _networkFinality = networkFinality ?? new Dictionary<string, int>(StringComparer.OrdinalIgnoreCase)
         {
@@ -90,82 +92,97 @@ public class DltAdapter : RouteAdapterBase
 
     protected override Task<AdapterSubmissionResult> DispatchExternalAsync(
         CanonicalTransfer transfer, CancellationToken ct) =>
-        Task.FromResult(AdapterSubmissionResult.Accepted(
-            $"0x{transfer.IdempotencyKey.GetHashCode():x16}", "TX_HASH"));
+        DispatchViaGatewayAsync(transfer, ct);
 }
 
 public class AchAdapter : RouteAdapterBase
 {
+    public AchAdapter(IRailGateway? gateway = null) : base(gateway) { }
     public override string Rail => StpRails.ACH;
     public override string Provider => "ACH";
     public override IReadOnlyList<string> RequiredRoutingAttributes => ["abaRoutingNumber", "accountNumber"];
-    protected override Task<AdapterSubmissionResult> DispatchExternalAsync(CanonicalTransfer t, CancellationToken ct) =>
-        Task.FromResult(AdapterSubmissionResult.Accepted($"ACH-{t.PaymentId}", "PROVIDER_REF"));
+    protected override Task<AdapterSubmissionResult> DispatchExternalAsync(
+        CanonicalTransfer transfer, CancellationToken ct) =>
+        DispatchViaGatewayAsync(transfer, ct);
 }
 
 public class FedwireAdapter : RouteAdapterBase
 {
+    public FedwireAdapter(IRailGateway? gateway = null) : base(gateway) { }
     public override string Rail => StpRails.FEDWIRE;
     public override string Provider => "FEDWIRE";
     public override IReadOnlyList<string> RequiredRoutingAttributes => ["fedAba", "beneficiaryAccount"];
-    protected override Task<AdapterSubmissionResult> DispatchExternalAsync(CanonicalTransfer t, CancellationToken ct) =>
-        Task.FromResult(AdapterSubmissionResult.Accepted(Guid.NewGuid().ToString(), "UETR"));
+    protected override Task<AdapterSubmissionResult> DispatchExternalAsync(
+        CanonicalTransfer transfer, CancellationToken ct) =>
+        DispatchViaGatewayAsync(transfer, ct);
 }
 
 public class EftAdapter : RouteAdapterBase
 {
+    public EftAdapter(IRailGateway? gateway = null) : base(gateway) { }
     public override string Rail => StpRails.EFT;
     public override string Provider => "EFT";
     public override IReadOnlyList<string> RequiredRoutingAttributes => ["branchCode", "accountNumber"];
-    protected override Task<AdapterSubmissionResult> DispatchExternalAsync(CanonicalTransfer t, CancellationToken ct) =>
-        Task.FromResult(AdapterSubmissionResult.Accepted($"EFT-{t.PaymentId}", "PROVIDER_REF"));
+    protected override Task<AdapterSubmissionResult> DispatchExternalAsync(
+        CanonicalTransfer transfer, CancellationToken ct) =>
+        DispatchViaGatewayAsync(transfer, ct);
 }
 
 public class PayShapAdapter : RouteAdapterBase
 {
+    public PayShapAdapter(IRailGateway? gateway = null) : base(gateway) { }
     public override string Rail => StpRails.PAYSHAP;
     public override string Provider => "PAYSHAP";
     public override IReadOnlyList<string> RequiredRoutingAttributes => ["payShapProxyOrAccount"];
-    protected override Task<AdapterSubmissionResult> DispatchExternalAsync(CanonicalTransfer t, CancellationToken ct) =>
-        Task.FromResult(AdapterSubmissionResult.Accepted($"SHAP-{t.PaymentId}", "PROVIDER_REF"));
+    protected override Task<AdapterSubmissionResult> DispatchExternalAsync(
+        CanonicalTransfer transfer, CancellationToken ct) =>
+        DispatchViaGatewayAsync(transfer, ct);
 }
 
 public class SamosRtgsAdapter : RouteAdapterBase
 {
+    public SamosRtgsAdapter(IRailGateway? gateway = null) : base(gateway) { }
     public override string Rail => StpRails.SAMOS_RTGS;
     public override string Provider => "SAMOS";
     public override IReadOnlyList<string> RequiredRoutingAttributes => ["settlementBankBic", "beneficiaryAccount"];
-    protected override Task<AdapterSubmissionResult> DispatchExternalAsync(CanonicalTransfer t, CancellationToken ct) =>
-        Task.FromResult(AdapterSubmissionResult.Accepted($"SAMOS-{t.PaymentId}", "PROVIDER_REF"));
+    protected override Task<AdapterSubmissionResult> DispatchExternalAsync(
+        CanonicalTransfer transfer, CancellationToken ct) =>
+        DispatchViaGatewayAsync(transfer, ct);
 }
 
 public class SwiftCbprPlusAdapter : RouteAdapterBase
 {
+    public SwiftCbprPlusAdapter(IRailGateway? gateway = null) : base(gateway) { }
     public override string Rail => StpRails.SWIFT_CBPR_PLUS;
     public override string Provider => "SWIFT";
     public override IReadOnlyList<string> RequiredRoutingAttributes => ["creditorAgentBic", "creditorAccount"];
     public override bool IsEligible(CanonicalTransfer t) =>
         t.Destination.Kind == ApprovedDestination.Kinds.BankAccount;
-    protected override Task<AdapterSubmissionResult> DispatchExternalAsync(CanonicalTransfer t, CancellationToken ct) =>
-        Task.FromResult(AdapterSubmissionResult.Accepted(Guid.NewGuid().ToString(), "UETR"));
+    protected override Task<AdapterSubmissionResult> DispatchExternalAsync(
+        CanonicalTransfer transfer, CancellationToken ct) =>
+        DispatchViaGatewayAsync(transfer, ct);
 }
 
 public class BankBookTransferAdapter : RouteAdapterBase
 {
+    public BankBookTransferAdapter(IRailGateway? gateway = null) : base(gateway) { }
     public override string Rail => StpRails.BANK_BOOK_TRANSFER;
     public override string Provider => "KOREBOOK";
     public override IReadOnlyList<string> RequiredRoutingAttributes => ["accountNumber"];
-    protected override Task<AdapterSubmissionResult> DispatchExternalAsync(CanonicalTransfer t, CancellationToken ct) =>
-        Task.FromResult(AdapterSubmissionResult.Accepted($"BOOK-{t.PaymentId}", "PROVIDER_REF"));
+    protected override Task<AdapterSubmissionResult> DispatchExternalAsync(
+        CanonicalTransfer transfer, CancellationToken ct) =>
+        DispatchViaGatewayAsync(transfer, ct);
 }
 
 public class ApprovedPartnerBankAdapter : RouteAdapterBase
 {
     private readonly string _partnerId;
-    public ApprovedPartnerBankAdapter(string partnerId = "PARTNER") => _partnerId = partnerId;
+    public ApprovedPartnerBankAdapter(string partnerId = "PARTNER", IRailGateway? gateway = null)
+        : base(gateway) => _partnerId = partnerId;
     public override string Rail => StpRails.APPROVED_PARTNER_BANK;
     public override string Provider => _partnerId;
     public override IReadOnlyList<string> RequiredRoutingAttributes => ["partnerAccountRef"];
-    protected override Task<AdapterSubmissionResult> DispatchExternalAsync(CanonicalTransfer t, CancellationToken ct) =>
-        Task.FromResult(AdapterSubmissionResult.Accepted($"{_partnerId}-{t.PaymentId}", "PROVIDER_REF"));
+    protected override Task<AdapterSubmissionResult> DispatchExternalAsync(
+        CanonicalTransfer transfer, CancellationToken ct) =>
+        DispatchViaGatewayAsync(transfer, ct);
 }

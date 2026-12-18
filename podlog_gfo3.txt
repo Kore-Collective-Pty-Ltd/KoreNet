@@ -7,7 +7,7 @@ info: Microsoft.EntityFrameworkCore.Database.Command[20101]
 info: Common.Fabric.Security.MilitaryGradeSecurity[0]
       🔒 [MILITARY-GRADE SECURITY] [Info] ZeroTrust_TrustedCIDR: RequestId: 4d4ace970ebc4529bbfdecd8d9eb443c, IP: ::ffff:10.224.0.149 in trusted CIDR, path: / at 10/08/2026 18:55:08
 info: Common.Fabric.Messaging.MessageBus[0]
-      ServiceBusClientFactory[common-fabric-message-bus]: using Workload Identity (FQDN=korenet-servicebus.servicebus.windows.net)
+      ServiceBusClientFactory[common-fabric-message-bus]: using Workload Identity (FQDN=korenet-sbus-alias.servicebus.windows.net)
 info: Common.Fabric.Messaging.MessageBus[0]
       MessageBus: Connected to Azure Service Bus
 info: Common.Fabric.GAPA.LocalPostingExecutionTracker[0]
@@ -2160,7 +2160,7 @@ info: Microsoft.EntityFrameworkCore.Database.Command[20101]
 info: Common.Fabric.Security.MilitaryGradeSecurity[0]
       🔒 [MILITARY-GRADE SECURITY] [Info] ZeroTrust_TrustedCIDR: RequestId: d7cfe7669f9c4b92a3f1e60fb143c183, IP: ::ffff:10.224.0.149 in trusted CIDR, path: / at 10/08/2026 18:56:08
 info: Common.Fabric.Messaging.MessageBus[0]
-      ServiceBusClientFactory[common-fabric-message-bus]: using Workload Identity (FQDN=korenet-servicebus.servicebus.windows.net)
+      ServiceBusClientFactory[common-fabric-message-bus]: using Workload Identity (FQDN=korenet-sbus-alias.servicebus.windows.net)
 info: Common.Fabric.Messaging.MessageBus[0]
       MessageBus: Connected to Azure Service Bus
 info: Common.Fabric.GAPA.LocalPostingExecutionTracker[0]

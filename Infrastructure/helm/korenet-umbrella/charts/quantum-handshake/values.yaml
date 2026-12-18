@@ -80,8 +80,8 @@ nodeSelector: {}
 tolerations: []
 affinity: {}
 env:
-  - name: MessageBus__NamespaceFqdn
-    value: korenet-servicebus-premium.servicebus.windows.net
+  - name: SweepWorkers__AckRetrieval__Enabled
+    value: "false"
   - name: LICK__HmacKey
     valueFrom:
       secretKeyRef:

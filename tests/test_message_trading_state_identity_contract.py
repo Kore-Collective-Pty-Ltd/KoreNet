@@ -144,7 +144,7 @@ def test_koremessages_chart_lints_and_renders_workload_identity_contract() -> No
 def test_koretradex_chart_lints_and_renders_without_client_secret() -> None:
     chart = str(TRADING_CHART)
     client_id = "00000000-0000-4000-8000-000000000002"
-    namespace_fqdn = "korenet-servicebus-premium.servicebus.windows.net"
+    namespace_fqdn = "korenet-sbus-alias.servicebus.windows.net"
 
     _helm("lint", chart, "--set-string", f"serviceAccount.clientId={client_id}",
           "--set-string", f"serviceBus.namespaceFqdn={namespace_fqdn}")

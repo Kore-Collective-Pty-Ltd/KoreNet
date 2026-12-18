@@ -98,9 +98,9 @@ if [[ -n "${SB_CONN}" ]]; then
     export BOND_SERVICEBUS_CONNECTION_STRING="${SB_CONN}"
     export OPS_SERVICEBUS_CONNECTION_STRING="${SB_CONN}"
 fi
-export SERVICE_BUS_NAMESPACE_FQDN="korenet-servicebus-premium.servicebus.windows.net"
-export SERVICE_BUS_NAMESPACE="korenet-servicebus-premium"
-export AZURE_SERVICEBUS_NAMESPACE="korenet-servicebus-premium.servicebus.windows.net"
+export SERVICE_BUS_NAMESPACE_FQDN="korenet-sbus-alias.servicebus.windows.net"
+export SERVICE_BUS_NAMESPACE="korenet-servicebus"
+export AZURE_SERVICEBUS_NAMESPACE="korenet-sbus-alias.servicebus.windows.net"
 
 EH_CONN=$(_kv_optional "EVENTHUB-CONNECTION-STRING")
 if [[ -n "${EH_CONN}" ]]; then

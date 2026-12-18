@@ -860,13 +860,13 @@ def main():
             },
         },
         {
-            "name": "Pair BW Maiden Card (REDACTED_CARD_DATA)",
+            "name": "Pair BW Maiden Card (400738XXXXXX9972)",
             "endpoint": "vault/pair-existing-card",
             "data": {
                 "vaultId": "KORE_FNB_VAULT",
-                "cardNumber": "REDACTED_CARD_DATA",
+                "cardNumber": "400738XXXXXX9972",
                 "expiryDate": "11/28",
-                "cvv": "005",
+                "cvv": "***",
                 "cardholderName": "BW Maiden",
                 "cardType": "business_debit",
                 "primaryFundingSource": True,
@@ -877,13 +877,13 @@ def main():
             },
         },
         {
-            "name": "Pair E JOUBERT Card (REDACTED_CARD_DATA)",
+            "name": "Pair E JOUBERT Card (470724XXXXXX5186)",
             "endpoint": "vault/pair-existing-card",
             "data": {
                 "vaultId": "KORE_FNB_VAULT",
-                "cardNumber": "REDACTED_CARD_DATA",
+                "cardNumber": "470724XXXXXX5186",
                 "expiryDate": "10/25",
-                "cvv": "456",
+                "cvv": "***",
                 "cardholderName": "ABD E JOUBERT",
                 "cardType": "fnb_private_wealth_debit",
                 "primaryFundingSource": True,
@@ -955,7 +955,7 @@ def main():
                 "endpoint": "vault/process-card-transaction",
                 "data": {
                     "vaultId": vault_id,
-                    "cardNumber": "REDACTED_CARD_DATA",
+                    "cardNumber": "400738XXXXXX9972",
                     "amount": 1000000.0,
                     "currency": "ZAR",
                     "transactionType": "CARD_LOAD",
@@ -969,7 +969,7 @@ def main():
                 "endpoint": "vault/process-card-transaction",
                 "data": {
                     "vaultId": vault_id,
-                    "cardNumber": "REDACTED_CARD_DATA",
+                    "cardNumber": "470724XXXXXX5186",
                     "amount": 1000000.0,
                     "currency": "ZAR",
                     "transactionType": "CARD_LOAD",
@@ -1147,7 +1147,7 @@ def main():
                 "endpoint": "vault/process-card-transaction",
                 "data": {
                     "vaultId": vault_id,
-                    "cardNumber": "REDACTED_CARD_DATA",
+                    "cardNumber": "400738XXXXXX9972",
                     "amount": 5000.0,
                     "currency": "USD",
                     "transactionType": "CARD_PAYMENT",
@@ -1162,7 +1162,7 @@ def main():
                 "endpoint": "vault/process-card-transaction",
                 "data": {
                     "vaultId": vault_id,
-                    "cardNumber": "REDACTED_CARD_DATA",
+                    "cardNumber": "470724XXXXXX5186",
                     "amount": 5000.0,
                     "currency": "USD",
                     "transactionType": "CARD_PAYMENT",
