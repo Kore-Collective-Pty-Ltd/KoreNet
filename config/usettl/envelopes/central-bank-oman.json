@@ -64,13 +64,13 @@
   "evidenceRefs": [
     {
       "ref": "config/usettl/member-bank-roots.json",
-      "sha256": "cbd48d1040b76611122d8625444172bf8e289ac08a79bda5d32505070b27d397",
+      "sha256": "e94af6deda749c6e533f11c182fea6c8cfb683e927e7e427d31450e12dadbb8e",
       "kind": "usettl-member-registry",
       "pointer": "/members/18"
     },
     {
       "ref": "config/desired-state/cluster-uaenorth.banks.json",
-      "sha256": "f789ffa99d87ef9a12275b3bcfe53756bf50419da4f63177a2029096fdef5443",
+      "sha256": "b77f9bb298a731cf7fbb00cc3370ce9c6ed7ede11ec39122c6bb087a1b0ebc2d",
       "kind": "desired-state-bank-desk",
       "pointer": "Components[Name=central-bank-oman-agent-node]"
     }
@@ -91,9 +91,9 @@
     "publishState": "PUBLISHABLE",
     "topicNote": "Provisioned by infra/bicep/usettl-member-servicebus.bicep; publish receipts are recorded under artifacts/usettl/member-envelope-publish."
   },
-  "eventId": "270a1864-3996-5d7e-95d1-80351f906b2c",
-  "eventTimeUtc": "2026-12-16T14:21:39Z",
-  "correlationId": "57b36b28-1b31-5c46-8b95-c26b4cd83b0f",
-  "runId": "c9e09664-a069-5ba7-beb4-ee6af1840100",
-  "idempotencyKey": "f59b82fd79589d371a4868e7f6319cb6f44af959f2b805f9c05d06baa2561915"
+  "eventId": "9a51c592-54f5-5ed9-ba47-1476ca2e9412",
+  "eventTimeUtc": "2026-12-18T04:22:56Z",
+  "correlationId": "02ea1dd8-82a9-544c-b8ba-28eafe44501d",
+  "runId": "76cc7c42-2db9-567e-8697-01832f558108",
+  "idempotencyKey": "fabd463774daec1b85e257bbc42936b79bbffc350ec38c7dae0eec9b8d852807"
 }

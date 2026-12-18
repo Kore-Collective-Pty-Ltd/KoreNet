@@ -7,6 +7,12 @@ Uses kubectl to execute SQL directly against the PostgreSQL database.
 NO MOCKS OR SIMULATIONS - Production mode only
 """
 
+raise RuntimeError(
+    "RETIRED (fail-closed): ungated vault registration write. "
+    "Rebuild as a gated runbook (CONFIRM RUNBOOK EXECUTION + PNR preflight) "
+    "before use."
+)
+
 import json
 import os
 import subprocess

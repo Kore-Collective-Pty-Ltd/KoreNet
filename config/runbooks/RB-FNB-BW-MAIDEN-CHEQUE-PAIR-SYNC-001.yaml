@@ -53,8 +53,8 @@ persistence:
   autoApproval: false
   escrowEnabled: false
 implementation:
-  executionPath: fixed-scope-atomic-postgres
-  scriptPath: retired/pg-scripts/rb_fnb_bw_maiden_cheque_pair_sync_001.py
+  executionPath: fixed-scope-atomic-azure-sql
+  scriptPath: Scripts/rb_fnb_bw_maiden_cheque_pair_sync_001.py
   registrationStatus: ACTIVE
   implementationStatus: READY
   disableEnv: RUNBOOK_DISABLE_FNB_BW_MAIDEN_CHEQUE_PAIR_SYNC

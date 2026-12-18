@@ -1730,7 +1730,7 @@ function createMcpServer(): McpServer {
 
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   (mcpServer.tool as any)(
-    'treasury.transaction_status', 'treasury.finality_status',
+    'treasury.transaction_status',
     'Look up a transaction in the Fabric transaction store by UETR (or ROUTE-{routeId}). Read-only; internal state is never presented as bank-side finality.',
     { uetr: z.string().min(1).max(120), correlationId: z.string().uuid().optional() },
     async ({ uetr, correlationId }: { uetr: string; correlationId?: string }) => {
@@ -1746,26 +1746,10 @@ function createMcpServer(): McpServer {
   (mcpServer.tool as any)(
     'treasury.finality_status',
     'Look up canonical PaymentFinality status by UETR. Read-only; reports the KoreNet finality state machine and separately never claims bank-side beneficiary credit.',
-    { uetr: z.string().min(1).max(120), correlationId: z.string().uuid().optional() },
+    { uetr: z.string().uuid(), correlationId: z.string().uuid().optional() },
     async ({ uetr, correlationId }: { uetr: string; correlationId?: string }) => {
       const corrId = correlationId ?? uuidv4();
-      return tool('treasury.finality_status', corrId, async () => {
-        const result = await gatewayRequest(
-          'GET',
-          `/api/v1/finality/uetr/${encodeURIComponent(uetr.trim())}`,
-          null,
-          corrId
-        );
-        return toolResult(
-          corrId,
-          'INTERNAL_AUTHORITATIVE',
-          'payment-finality',
-          '/api/v1/finality/uetr/{uetr}',
-          'ALLOW_READ',
-          'canonical KoreNet PaymentFinality state; external bank evidence remains separately classified',
-          result
-        );
-      }, { uetr });
+      return tool('treasury.finality_status', corrId, () => treasuryFinalityStatus(uetr, corrId));
     }
   );
 
@@ -2587,8 +2571,7 @@ async function restDispatch(name: string, args: Record<string, unknown>, corrId:
       return toolResult(corrId, 'LOCAL_IMPLEMENTATION', 'korenet-api', '/api/v1/fabric/query', 'ALLOW_READ', 'fabric transaction-store query; external bank evidence is a separate layer',
         await gatewayRequest('GET', `/api/v1/fabric/query?uetr=${encodeURIComponent(String(args.uetr ?? ''))}`, null, corrId));
     case 'treasury.finality_status':
-      return toolResult(corrId, 'INTERNAL_AUTHORITATIVE', 'payment-finality', '/api/v1/finality/uetr/{uetr}', 'ALLOW_READ', 'canonical KoreNet PaymentFinality state; external bank evidence remains separately classified',
-        await gatewayRequest('GET', `/api/v1/finality/uetr/${encodeURIComponent(String(args.uetr ?? '').trim())}`, null, corrId));
+      return treasuryFinalityStatus(args.uetr, corrId);
     case 'governance.pnr_status':
       return toolResult(corrId, 'LOCAL_IMPLEMENTATION', 'korenet-api', '/api/v1/governance/pnr/status', 'ALLOW_READ', 'PNR health via gateway',
         await gatewayRequest('GET', '/api/v1/governance/pnr/status', null, corrId));

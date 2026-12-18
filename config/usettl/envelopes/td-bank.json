@@ -70,9 +70,9 @@
   "evidenceRefs": [
     {
       "ref": "config/usettl/member-bank-roots.json",
-      "sha256": "cbd48d1040b76611122d8625444172bf8e289ac08a79bda5d32505070b27d397",
+      "sha256": "e94af6deda749c6e533f11c182fea6c8cfb683e927e7e427d31450e12dadbb8e",
       "kind": "usettl-member-registry",
-      "pointer": "/members/66"
+      "pointer": "/members/67"
     },
     {
       "ref": "config/usettl/pairing-manifests/td-bank.json",
@@ -81,7 +81,7 @@
     },
     {
       "ref": "config/desired-state/cluster-canadacentral.banks.json",
-      "sha256": "e362e88f87d5e3c4719673d08ee78b143eeeccb37ca5572787d266c72cb59e13",
+      "sha256": "5d11ba84636b31f9499dcf4d7aab291d2057ee33b25dcd9ea5f82936a9a1822b",
       "kind": "desired-state-bank-desk",
       "pointer": "Components[Name=td-bank-agent-node]"
     }
@@ -102,9 +102,9 @@
     "publishState": "PUBLISHABLE",
     "topicNote": "Provisioned by infra/bicep/usettl-member-servicebus.bicep; publish receipts are recorded under artifacts/usettl/member-envelope-publish."
   },
-  "eventId": "d20bc810-4ed0-5423-8f59-a6b8924a764b",
-  "eventTimeUtc": "2026-12-16T14:21:39Z",
-  "correlationId": "57b36b28-1b31-5c46-8b95-c26b4cd83b0f",
-  "runId": "c9e09664-a069-5ba7-beb4-ee6af1840100",
-  "idempotencyKey": "ae24f84bafb2a85b73640f229f6fad73d6a10d9071f3b3c05f95a164b01b714b"
+  "eventId": "f30c4a2a-dc74-59c4-b7cc-cd56e30ab34e",
+  "eventTimeUtc": "2026-12-18T04:22:56Z",
+  "correlationId": "02ea1dd8-82a9-544c-b8ba-28eafe44501d",
+  "runId": "76cc7c42-2db9-567e-8697-01832f558108",
+  "idempotencyKey": "86a8c1caf49dee96ca769d2a144480e3636f596664cecd146a0fe84eb8c2a8bb"
 }
