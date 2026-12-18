@@ -42,8 +42,11 @@ jobs:
       - uses: actions/checkout@v4
         with:
           sparse-checkout: |
-            /*
-            !/global_sovereign_binder_output/
+            /.github/workflows/runbook-executor-bootstrap-rollout.yml
+            /Tools/runbook-executor/package.json
+            /Tools/runbook-executor/package-lock.json
+            /deploy/k8s/mcp-runbook-executor/
+            /Infrastructure/rbac/korenet-api-rollout-executor-rbac.yaml
           sparse-checkout-cone-mode: false
 
       - name: Validate immutable image and bootstrap confirmation
