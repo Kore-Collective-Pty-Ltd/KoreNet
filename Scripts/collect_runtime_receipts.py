@@ -22,18 +22,103 @@ from urllib import request as urlrequest
 from urllib.error import HTTPError, URLError
 
 TARGETS = [
-    {"serviceName": "CRM", "namespace": "default", "kind": "deployment", "name": "crm-portal", "container": "crm-portal", "host": "crm.korenet.cloud"},
-    {"serviceName": "KCM1", "namespace": "default", "kind": "deployment", "name": "kcm1-frontend", "container": "kcm1-frontend", "host": "kcm1.korenet.cloud"},
-    {"serviceName": "KCM2", "namespace": "default", "kind": "deployment", "name": "cardportal", "container": "cardportal", "host": "kcm2.korenet.cloud"},
-    {"serviceName": "Cards", "namespace": "korenet", "kind": "deployment", "name": "cards-portal", "container": "cards-portal", "host": "cards.korenet.cloud"},
-    {"serviceName": "Treasury", "namespace": "default", "kind": "deployment", "name": "treasury", "container": "treasury", "host": "treasury.korenet.cloud"},
-    {"serviceName": "NCD", "namespace": "default", "kind": "statefulset", "name": "ncd-portal", "container": "ncd-portal", "host": "ncd.korenet.cloud"},
-    {"serviceName": "Wise", "namespace": "korenet", "kind": "deployment", "name": "korenet-akskoreneet-wise", "container": "wise", "host": "wise.korenet.cloud"},
-    {"serviceName": "Payroll", "namespace": "default", "kind": "deployment", "name": "crm-portal", "container": "crm-portal", "host": "crm.korenet.cloud", "logicalModule": "crm-portal payroll employee-loading"},
-    {"serviceName": "Benjii Prime", "namespace": "default", "kind": "deployment", "name": "benjii-prime", "container": "benjii-prime", "host": "benjii-prime.korenet.cloud"},
-    {"serviceName": "KoreLedger", "namespace": "default", "kind": "deployment", "name": "koreledger", "container": "koreledger", "host": "ledger.korenet.cloud"},
-    {"serviceName": "EventBus", "namespace": "korenet-copilot", "kind": "deployment", "name": "mcp-eventbus", "container": "mcp-eventbus", "host": None},
-    {"serviceName": "Fabric Gateway", "namespace": "korenet", "kind": "deployment", "name": "fabric-data", "container": "fabric-data", "host": "fabric.korenet.cloud"},
+    {
+        "serviceName": "CRM",
+        "namespace": "default",
+        "kind": "deployment",
+        "name": "crm-portal",
+        "container": "crm-portal",
+        "host": "crm.korenet.cloud",
+    },
+    {
+        "serviceName": "KCM1",
+        "namespace": "default",
+        "kind": "deployment",
+        "name": "kcm1-frontend",
+        "container": "kcm1-frontend",
+        "host": "kcm1.korenet.cloud",
+    },
+    {
+        "serviceName": "KCM2",
+        "namespace": "default",
+        "kind": "deployment",
+        "name": "cardportal",
+        "container": "cardportal",
+        "host": "kcm2.korenet.cloud",
+    },
+    {
+        "serviceName": "Cards",
+        "namespace": "korenet",
+        "kind": "deployment",
+        "name": "cards-portal",
+        "container": "cards-portal",
+        "host": "cards.korenet.cloud",
+    },
+    {
+        "serviceName": "Treasury",
+        "namespace": "default",
+        "kind": "deployment",
+        "name": "treasury",
+        "container": "treasury",
+        "host": "treasury.korenet.cloud",
+    },
+    {
+        "serviceName": "NCD",
+        "namespace": "default",
+        "kind": "statefulset",
+        "name": "ncd-portal",
+        "container": "ncd-portal",
+        "host": "ncd.korenet.cloud",
+    },
+    {
+        "serviceName": "Wise",
+        "namespace": "korenet",
+        "kind": "deployment",
+        "name": "korenet-akskoreneet-wise",
+        "container": "wise",
+        "host": "wise.korenet.cloud",
+    },
+    {
+        "serviceName": "Payroll",
+        "namespace": "default",
+        "kind": "deployment",
+        "name": "crm-portal",
+        "container": "crm-portal",
+        "host": "crm.korenet.cloud",
+        "logicalModule": "crm-portal payroll employee-loading",
+    },
+    {
+        "serviceName": "Benjii Prime",
+        "namespace": "default",
+        "kind": "deployment",
+        "name": "benjii-prime",
+        "container": "benjii-prime",
+        "host": "benjii-prime.korenet.cloud",
+    },
+    {
+        "serviceName": "KoreLedger",
+        "namespace": "default",
+        "kind": "deployment",
+        "name": "koreledger",
+        "container": "koreledger",
+        "host": "ledger.korenet.cloud",
+    },
+    {
+        "serviceName": "EventBus",
+        "namespace": "korenet-copilot",
+        "kind": "deployment",
+        "name": "mcp-eventbus",
+        "container": "mcp-eventbus",
+        "host": None,
+    },
+    {
+        "serviceName": "Fabric Gateway",
+        "namespace": "korenet",
+        "kind": "deployment",
+        "name": "fabric-data",
+        "container": "fabric-data",
+        "host": "fabric.korenet.cloud",
+    },
 ]
 
 DIGEST_RE = re.compile(r"sha256:[a-f0-9]{64}")
@@ -60,18 +145,31 @@ def split_image(image: str) -> dict[str, str | None]:
         repository, tag = without_digest, None
     registry = repository.split("/", 1)[0] if "/" in repository else None
     repo_path = repository.split("/", 1)[1] if "/" in repository else repository
-    return {"registry": registry, "repository": repository, "repositoryPath": repo_path, "tag": tag, "digest": digest}
+    return {
+        "registry": registry,
+        "repository": repository,
+        "repositoryPath": repo_path,
+        "tag": tag,
+        "digest": digest,
+    }
 
 
 def selector_query(selector: dict[str, str]) -> str:
     return ",".join(f"{key}={value}" for key, value in sorted((selector or {}).items()))
 
 
-def kubectl_json(context: str, namespace: str, args: list[str]) -> tuple[dict[str, Any] | None, str | None]:
+def kubectl_json(
+    context: str, namespace: str, args: list[str]
+) -> tuple[dict[str, Any] | None, str | None]:
     cmd = ["kubectl", "--context", context, "-n", namespace, "get", *args, "-o", "json"]
     proc = subprocess.run(cmd, capture_output=True, text=True, timeout=30)
     if proc.returncode != 0:
-        return None, proc.stderr.strip() or proc.stdout.strip() or f"kubectl exited {proc.returncode}"
+        return (
+            None,
+            proc.stderr.strip()
+            or proc.stdout.strip()
+            or f"kubectl exited {proc.returncode}",
+        )
     try:
         return json.loads(proc.stdout), None
     except json.JSONDecodeError as exc:
@@ -97,13 +195,22 @@ def workload_key(namespace: str | None, kind: str | None, name: str | None) -> s
     return f"{namespace}/{kind}/{name}".lower()
 
 
-def workload_container_image(workload: dict[str, Any], container_name: str) -> str | None:
-    containers = ((((workload.get("spec") or {}).get("template") or {}).get("spec") or {}).get("containers") or [])
-    container = next((item for item in containers if item.get("name") == container_name), containers[0] if containers else {})
+def workload_container_image(
+    workload: dict[str, Any], container_name: str
+) -> str | None:
+    containers = (
+        ((workload.get("spec") or {}).get("template") or {}).get("spec") or {}
+    ).get("containers") or []
+    container = next(
+        (item for item in containers if item.get("name") == container_name),
+        containers[0] if containers else {},
+    )
     return container.get("image")
 
 
-def load_deployment_receipt_evidence(directory: Path | None) -> dict[str, dict[str, Any]]:
+def load_deployment_receipt_evidence(
+    directory: Path | None,
+) -> dict[str, dict[str, Any]]:
     """Load shallow pipeline rollout receipts and their captured workload snapshots.
 
     These receipts are evidence of a historical rollout observation, not proof that the
@@ -124,7 +231,10 @@ def load_deployment_receipt_evidence(directory: Path | None) -> dict[str, dict[s
     for path, data in parsed:
         site = str(data.get("site") or "").upper()
         if site and data.get("status") and (data.get("host") or data.get("workload")):
-            entry = evidence.setdefault(site, {"receipt": data, "receiptPath": str(path), "capturedWorkloads": {}})
+            entry = evidence.setdefault(
+                site,
+                {"receipt": data, "receiptPath": str(path), "capturedWorkloads": {}},
+            )
             if "deployment-receipt" in path.name or not entry.get("receipt"):
                 entry["receipt"] = data
                 entry["receiptPath"] = str(path)
@@ -132,7 +242,9 @@ def load_deployment_receipt_evidence(directory: Path | None) -> dict[str, dict[s
         if data.get("kind") not in {"Deployment", "StatefulSet"}:
             continue
         metadata = data.get("metadata") or {}
-        key = workload_key(metadata.get("namespace"), data.get("kind"), metadata.get("name"))
+        key = workload_key(
+            metadata.get("namespace"), data.get("kind"), metadata.get("name")
+        )
         for entry in evidence.values():
             if path.parent == Path(entry["receiptPath"]).parent:
                 entry["capturedWorkloads"][key] = {"path": str(path), "workload": data}
@@ -153,7 +265,11 @@ def assess_deployment_receipt(
     site = deployment_site_for_service(target["serviceName"])
     entry = deployment_evidence.get(site)
     if not entry:
-        return {"status": "NOT_AVAILABLE", "site": site, "reason": "no deployment rollout receipt supplied for service"}
+        return {
+            "status": "NOT_AVAILABLE",
+            "site": site,
+            "reason": "no deployment rollout receipt supplied for service",
+        }
     key = workload_key(target["namespace"], target["kind"], target["name"])
     captured = (entry.get("capturedWorkloads") or {}).get(key)
     receipt = entry.get("receipt") or {}
@@ -166,20 +282,29 @@ def assess_deployment_receipt(
         "healthPass": receipt.get("healthPass"),
     }
     if not captured:
-        result.update({"status": "INCOMPLETE", "reason": "rollout receipt lacks a captured workload snapshot for target"})
+        result.update(
+            {
+                "status": "INCOMPLETE",
+                "reason": "rollout receipt lacks a captured workload snapshot for target",
+            }
+        )
         return result
     captured_image = workload_container_image(captured["workload"], target["container"])
-    result.update({
-        "capturedWorkloadPath": captured.get("path"),
-        "capturedImage": captured_image,
-        "liveImage": live_image,
-        "capturedImageDigest": extract_digest(captured_image),
-    })
+    result.update(
+        {
+            "capturedWorkloadPath": captured.get("path"),
+            "capturedImage": captured_image,
+            "liveImage": live_image,
+            "capturedImageDigest": extract_digest(captured_image),
+        }
+    )
     if captured_image and captured_image == live_image:
         result["status"] = "PASS_CURRENT"
     elif captured_image:
         result["status"] = "STALE"
-        result["reason"] = "captured rollout image reference differs from current live image reference"
+        result["reason"] = (
+            "captured rollout image reference differs from current live image reference"
+        )
     else:
         result["status"] = "INCOMPLETE"
         result["reason"] = "captured workload snapshot lacks the target container image"
@@ -195,24 +320,49 @@ def receipt_matches_image(receipt: dict[str, Any], image: str) -> bool:
     return receipt_repo == image_repo
 
 
-def matching_build_receipts(receipts: list[dict[str, Any]], image: str) -> list[dict[str, Any]]:
+def matching_build_receipts(
+    receipts: list[dict[str, Any]], image: str
+) -> list[dict[str, Any]]:
     matches = [receipt for receipt in receipts if receipt_matches_image(receipt, image)]
     return sorted(matches, key=lambda item: item.get("timestampUtc", ""), reverse=True)
 
 
 def resolve_acr_tag(image: str, timeout: int = 20) -> tuple[str | None, str | None]:
     parts = split_image(image)
-    if parts["digest"] or not parts["tag"] or not parts["registry"] or not parts["repositoryPath"]:
+    if (
+        parts["digest"]
+        or not parts["tag"]
+        or not parts["registry"]
+        or not parts["repositoryPath"]
+    ):
         return parts["digest"], None
     registry = str(parts["registry"]).split(".", 1)[0]
     image_ref = f"{parts['repositoryPath']}:{parts['tag']}"
     az_executable = shutil.which("az")
     if not az_executable:
         return None, "az executable not found on PATH"
-    cmd = [az_executable, "acr", "repository", "show", "--name", registry, "--image", image_ref, "--query", "digest", "-o", "tsv"]
+    cmd = [
+        az_executable,
+        "acr",
+        "repository",
+        "show",
+        "--name",
+        registry,
+        "--image",
+        image_ref,
+        "--query",
+        "digest",
+        "-o",
+        "tsv",
+    ]
     proc = subprocess.run(cmd, capture_output=True, text=True, timeout=timeout)
     if proc.returncode != 0:
-        return None, proc.stderr.strip() or proc.stdout.strip() or f"az exited {proc.returncode}"
+        return (
+            None,
+            proc.stderr.strip()
+            or proc.stdout.strip()
+            or f"az exited {proc.returncode}",
+        )
     digest = proc.stdout.strip()
     if not DIGEST_RE.fullmatch(digest):
         return None, f"unexpected ACR digest response for {image_ref}: {digest!r}"
@@ -234,7 +384,9 @@ def commit_from_tag(tag: str | None) -> str | None:
     for candidate in candidates:
         if len(candidate) == 40:
             return candidate
-        proc = subprocess.run(["git", "rev-parse", candidate], capture_output=True, text=True, timeout=10)
+        proc = subprocess.run(
+            ["git", "rev-parse", candidate], capture_output=True, text=True, timeout=10
+        )
         if proc.returncode == 0:
             value = proc.stdout.strip().splitlines()[0]
             if re.fullmatch(r"[a-f0-9]{40}", value) and value.startswith(candidate):
@@ -256,15 +408,42 @@ def resolve_acr_image_metadata(image: str, timeout: int = 30) -> dict[str, Any]:
     registry = str(parts["registry"]).split(".", 1)[0]
     repository = str(parts["repositoryPath"])
     if parts["digest"]:
-        cmd = [az_executable, "acr", "manifest", "list-metadata", "--registry", registry, "--name", repository, "--orderby", "time_desc", "--top", "100", "-o", "json"]
+        cmd = [
+            az_executable,
+            "acr",
+            "manifest",
+            "list-metadata",
+            "--registry",
+            registry,
+            "--name",
+            repository,
+            "--orderby",
+            "time_desc",
+            "--top",
+            "100",
+            "-o",
+            "json",
+        ]
         proc = subprocess.run(cmd, capture_output=True, text=True, timeout=timeout)
         if proc.returncode != 0:
-            return {"digest": parts["digest"], "tags": [], "error": proc.stderr.strip() or proc.stdout.strip() or f"az exited {proc.returncode}"}
+            return {
+                "digest": parts["digest"],
+                "tags": [],
+                "error": proc.stderr.strip()
+                or proc.stdout.strip()
+                or f"az exited {proc.returncode}",
+            }
         try:
             manifests = json.loads(proc.stdout)
         except json.JSONDecodeError as exc:
-            return {"digest": parts["digest"], "tags": [], "error": f"invalid ACR metadata JSON: {exc}"}
-        match = next((item for item in manifests if item.get("digest") == parts["digest"]), None)
+            return {
+                "digest": parts["digest"],
+                "tags": [],
+                "error": f"invalid ACR metadata JSON: {exc}",
+            }
+        match = next(
+            (item for item in manifests if item.get("digest") == parts["digest"]), None
+        )
         return {
             "digest": parts["digest"],
             "tags": (match or {}).get("tags") or [],
@@ -273,7 +452,11 @@ def resolve_acr_image_metadata(image: str, timeout: int = 30) -> dict[str, Any]:
             "error": None if match else "digest not found in first 100 ACR manifests",
         }
     digest, error = resolve_acr_tag(image, timeout=timeout)
-    return {"digest": digest, "tags": [parts["tag"]] if parts.get("tag") else [], "error": error}
+    return {
+        "digest": digest,
+        "tags": [parts["tag"]] if parts.get("tag") else [],
+        "error": error,
+    }
 
 
 def probe_health(host: str | None, timeout: float = 8.0) -> dict[str, Any]:
@@ -283,7 +466,13 @@ def probe_health(host: str | None, timeout: float = 8.0) -> dict[str, Any]:
     try:
         with urlrequest.urlopen(url, timeout=timeout) as response:
             body = response.read(4096).decode("utf-8", "replace")
-            return {"status": "PASS" if response.status == 200 else "FAIL", "url": url, "httpStatus": response.status, "bodySha256Length": len(body), "bodyExcerpt": body[:1000]}
+            return {
+                "status": "PASS" if response.status == 200 else "FAIL",
+                "url": url,
+                "httpStatus": response.status,
+                "bodySha256Length": len(body),
+                "bodyExcerpt": body[:1000],
+            }
     except HTTPError as exc:
         return {"status": "FAIL", "url": url, "httpStatus": exc.code, "error": str(exc)}
     except (URLError, TimeoutError, OSError) as exc:
@@ -291,42 +480,64 @@ def probe_health(host: str | None, timeout: float = 8.0) -> dict[str, Any]:
 
 
 def owner_uids(obj: dict[str, Any]) -> set[str]:
-    return {str(owner.get("uid")) for owner in ((obj.get("metadata") or {}).get("ownerReferences") or []) if owner.get("uid")}
+    return {
+        str(owner.get("uid"))
+        for owner in ((obj.get("metadata") or {}).get("ownerReferences") or [])
+        if owner.get("uid")
+    }
 
 
-def replicasets_for_deployment(workload: dict[str, Any], replicasets: list[dict[str, Any]]) -> list[dict[str, Any]]:
+def replicasets_for_deployment(
+    workload: dict[str, Any], replicasets: list[dict[str, Any]]
+) -> list[dict[str, Any]]:
     workload_uid = str((workload.get("metadata") or {}).get("uid"))
     return [rs for rs in replicasets if workload_uid in owner_uids(rs)]
 
 
-def pods_for_workload(workload: dict[str, Any], workload_kind: str, pods: list[dict[str, Any]], replicasets: list[dict[str, Any]]) -> list[dict[str, Any]]:
+def pods_for_workload(
+    workload: dict[str, Any],
+    workload_kind: str,
+    pods: list[dict[str, Any]],
+    replicasets: list[dict[str, Any]],
+) -> list[dict[str, Any]]:
     workload_uid = str((workload.get("metadata") or {}).get("uid"))
     if workload_kind.lower() == "deployment":
-        allowed_rs_uids = {str((rs.get("metadata") or {}).get("uid")) for rs in replicasets_for_deployment(workload, replicasets)}
+        allowed_rs_uids = {
+            str((rs.get("metadata") or {}).get("uid"))
+            for rs in replicasets_for_deployment(workload, replicasets)
+        }
         return [pod for pod in pods if owner_uids(pod) & allowed_rs_uids]
     return [pod for pod in pods if workload_uid in owner_uids(pod)]
 
 
-def runtime_container_statuses(pods: list[dict[str, Any]], container_name: str) -> list[dict[str, Any]]:
+def runtime_container_statuses(
+    pods: list[dict[str, Any]], container_name: str
+) -> list[dict[str, Any]]:
     rows = []
     for pod in pods:
         statuses = (pod.get("status") or {}).get("containerStatuses") or []
-        status = next((item for item in statuses if item.get("name") == container_name), None)
-        rows.append({
-            "podName": (pod.get("metadata") or {}).get("name"),
-            "podUid": (pod.get("metadata") or {}).get("uid"),
-            "phase": (pod.get("status") or {}).get("phase"),
-            "podStartTime": (pod.get("status") or {}).get("startTime"),
-            "containerReady": bool(status and status.get("ready")),
-            "restartCount": (status or {}).get("restartCount"),
-            "imageID": (status or {}).get("imageID"),
-            "runtimeDigest": extract_digest((status or {}).get("imageID")),
-        })
+        status = next(
+            (item for item in statuses if item.get("name") == container_name), None
+        )
+        rows.append(
+            {
+                "podName": (pod.get("metadata") or {}).get("name"),
+                "podUid": (pod.get("metadata") or {}).get("uid"),
+                "phase": (pod.get("status") or {}).get("phase"),
+                "podStartTime": (pod.get("status") or {}).get("startTime"),
+                "containerReady": bool(status and status.get("ready")),
+                "restartCount": (status or {}).get("restartCount"),
+                "imageID": (status or {}).get("imageID"),
+                "runtimeDigest": extract_digest((status or {}).get("imageID")),
+            }
+        )
     return rows
 
 
 def observed_runtime_start_time(pods: list[dict[str, Any]]) -> str | None:
-    starts = sorted(filter(None, [(pod.get("status") or {}).get("startTime") for pod in pods]))
+    starts = sorted(
+        filter(None, [(pod.get("status") or {}).get("startTime") for pod in pods])
+    )
     return starts[0] if starts else None
 
 
@@ -360,7 +571,9 @@ def evaluate_receipt(
             "readinessStatus": "NOT_VERIFIED",
             "sourceRuntimeDrift": None,
             "correlationId": correlation_id,
-            "evidenceSource": {"kubernetes": f"{target['namespace']}/{target['kind']}/{target['name']}"},
+            "evidenceSource": {
+                "kubernetes": f"{target['namespace']}/{target['kind']}/{target['name']}"
+            },
             "verificationTimestampUtc": verification_time,
             "verificationStatus": "BLOCKED",
             "blockingReason": workload_error or "workload not found",
@@ -370,7 +583,10 @@ def evaluate_receipt(
     template = spec.get("template") or {}
     template_spec = template.get("spec") or {}
     containers = template_spec.get("containers") or []
-    container = next((item for item in containers if item.get("name") == target["container"]), containers[0] if containers else {})
+    container = next(
+        (item for item in containers if item.get("name") == target["container"]),
+        containers[0] if containers else {},
+    )
     image = container.get("image") or ""
     spec_digest = extract_digest(image)
     artifact_digest = spec_digest or acr_digest
@@ -396,8 +612,15 @@ def evaluate_receipt(
     ready_replicas = status.get("readyReplicas") or 0
     updated_replicas = status.get("updatedReplicas") or 0
     available_replicas = status.get("availableReplicas") or 0
-    all_containers_ready = bool(rows) and all(row["containerReady"] and row["phase"] == "Running" for row in rows)
-    rollout_ready = bool(desired is not None and ready_replicas == desired and updated_replicas == desired and available_replicas == desired)
+    all_containers_ready = bool(rows) and all(
+        row["containerReady"] and row["phase"] == "Running" for row in rows
+    )
+    rollout_ready = bool(
+        desired is not None
+        and ready_replicas == desired
+        and updated_replicas == desired
+        and available_replicas == desired
+    )
     readiness = "PASS" if rollout_ready and all_containers_ready else "FAIL"
     health = "PASS" if all_containers_ready else "FAIL"
     if health_probe:
@@ -405,12 +628,18 @@ def evaluate_receipt(
         if probe_status == "PASS":
             probe_body = str(health_probe.get("bodyExcerpt") or "").lower()
             if "process_liveness" in probe_body or "no dependency checks" in probe_body:
-                evidence_issues.append("public health endpoint is process-liveness only and does not verify dependencies or business readiness")
+                evidence_issues.append(
+                    "public health endpoint is process-liveness only and does not verify dependencies or business readiness"
+                )
         elif probe_status == "NOT_CHECKED":
-            evidence_issues.append(health_probe.get("reason", "health endpoint not checked"))
+            evidence_issues.append(
+                health_probe.get("reason", "health endpoint not checked")
+            )
         else:
             health = "FAIL"
-            evidence_issues.append(f"public health probe failed: {health_probe.get('httpStatus') or health_probe.get('error')}")
+            evidence_issues.append(
+                f"public health probe failed: {health_probe.get('httpStatus') or health_probe.get('error')}"
+            )
 
     matched_receipts = matching_build_receipts(build_receipts, image)
     matching_exact = [r for r in matched_receipts if r.get("digest") == artifact_digest]
@@ -427,20 +656,32 @@ def evaluate_receipt(
         commit_sha = build_receipt.get("sourceSha") or commit_sha
         build_id = build_receipt.get("workflowRunId")
     if latest_receipt and not build_receipt:
-        evidence_issues.append("latest matching build receipt digest does not match the deployed artifact digest")
+        evidence_issues.append(
+            "latest matching build receipt digest does not match the deployed artifact digest"
+        )
     if not commit_sha:
         evidence_issues.append("commit SHA not evidenced")
     if not build_id:
         evidence_issues.append("build ID not evidenced for deployed artifact digest")
     if deployment_receipt and deployment_receipt.get("status") == "PASS_CURRENT":
-        evidence_issues.append("deployment receipt is current but shallow: immutable deployment id, timestamp, and artifact digest are not recorded by the pipeline receipt")
+        evidence_issues.append(
+            "deployment receipt is current but shallow: immutable deployment id, timestamp, and artifact digest are not recorded by the pipeline receipt"
+        )
     elif deployment_receipt and deployment_receipt.get("status") == "STALE":
-        evidence_issues.append("supplied deployment receipt is stale: it does not match the current live image reference")
+        evidence_issues.append(
+            "supplied deployment receipt is stale: it does not match the current live image reference"
+        )
     elif deployment_receipt and deployment_receipt.get("status") == "INCOMPLETE":
-        evidence_issues.append(f"supplied deployment receipt is incomplete: {deployment_receipt.get('reason')}")
+        evidence_issues.append(
+            f"supplied deployment receipt is incomplete: {deployment_receipt.get('reason')}"
+        )
     else:
-        evidence_issues.append("deployment execution receipt unavailable; Kubernetes rollout observation is not deployment proof")
-    evidence_issues.append("authenticated production readback not performed by read-only collector")
+        evidence_issues.append(
+            "deployment execution receipt unavailable; Kubernetes rollout observation is not deployment proof"
+        )
+    evidence_issues.append(
+        "authenticated production readback not performed by read-only collector"
+    )
 
     if readiness == "FAIL" or health == "FAIL" or drift == 1:
         verification_status = "FAILED"
@@ -489,7 +730,14 @@ def evaluate_receipt(
     }
 
 
-def collect(context: str, targets: list[dict[str, Any]], build_receipt_dir: Path | None, resolve_acr: bool, http_probe: bool, deployment_receipt_dir: Path | None = None) -> dict[str, Any]:
+def collect(
+    context: str,
+    targets: list[dict[str, Any]],
+    build_receipt_dir: Path | None,
+    resolve_acr: bool,
+    http_probe: bool,
+    deployment_receipt_dir: Path | None = None,
+) -> dict[str, Any]:
     verification_time = utcnow()
     receipts = load_build_receipts(build_receipt_dir)
     deployment_evidence = load_deployment_receipt_evidence(deployment_receipt_dir)
@@ -497,28 +745,49 @@ def collect(context: str, targets: list[dict[str, Any]], build_receipt_dir: Path
     output = []
     for target in targets:
         correlation_id = str(uuid.uuid4())
-        workload, workload_error = kubectl_json(context, target["namespace"], [f"{target['kind']}/{target['name']}"])
+        workload, workload_error = kubectl_json(
+            context, target["namespace"], [f"{target['kind']}/{target['name']}"]
+        )
         pods: list[dict[str, Any]] = []
         if workload and not workload_error:
-            selector = ((workload.get("spec") or {}).get("selector") or {}).get("matchLabels") or {}
+            selector = ((workload.get("spec") or {}).get("selector") or {}).get(
+                "matchLabels"
+            ) or {}
             label_query = selector_query(selector)
-            pod_list, pod_error = kubectl_json(context, target["namespace"], ["pods", "-l", label_query]) if label_query else (None, "workload selector missing")
+            pod_list, pod_error = (
+                kubectl_json(context, target["namespace"], ["pods", "-l", label_query])
+                if label_query
+                else (None, "workload selector missing")
+            )
             candidate_pods = (pod_list or {}).get("items") or []
             replicasets: list[dict[str, Any]] = []
             if target["kind"].lower() == "deployment" and label_query:
-                rs_list, rs_error = kubectl_json(context, target["namespace"], ["replicasets", "-l", label_query])
+                rs_list, rs_error = kubectl_json(
+                    context, target["namespace"], ["replicasets", "-l", label_query]
+                )
                 if rs_list:
                     replicasets = rs_list.get("items") or []
                 elif rs_error:
                     workload_error = rs_error
             if pod_list:
-                pods = pods_for_workload(workload, target["kind"], candidate_pods, replicasets)
+                pods = pods_for_workload(
+                    workload, target["kind"], candidate_pods, replicasets
+                )
             elif pod_error:
                 workload_error = pod_error
         image = ""
         if workload:
-            containers = (((workload.get("spec") or {}).get("template") or {}).get("spec") or {}).get("containers") or []
-            container = next((item for item in containers if item.get("name") == target["container"]), containers[0] if containers else {})
+            containers = (
+                ((workload.get("spec") or {}).get("template") or {}).get("spec") or {}
+            ).get("containers") or []
+            container = next(
+                (
+                    item
+                    for item in containers
+                    if item.get("name") == target["container"]
+                ),
+                containers[0] if containers else {},
+            )
             image = container.get("image") or ""
         acr_metadata = None
         acr_digest = None
@@ -529,38 +798,81 @@ def collect(context: str, targets: list[dict[str, Any]], build_receipt_dir: Path
             acr_metadata = acr_metadata_cache[image]
             acr_digest = acr_metadata.get("digest")
             acr_error = acr_metadata.get("error")
-        probe = probe_health(target.get("host")) if http_probe else {"status": "NOT_CHECKED", "reason": "HTTP probe disabled"}
-        deployment_receipt = assess_deployment_receipt(target, image, deployment_evidence) if workload else None
-        output.append(evaluate_receipt(target, workload, workload_error, pods, receipts, verification_time, correlation_id, probe, acr_digest, acr_error, acr_metadata, deployment_receipt))
+        probe = (
+            probe_health(target.get("host"))
+            if http_probe
+            else {"status": "NOT_CHECKED", "reason": "HTTP probe disabled"}
+        )
+        deployment_receipt = (
+            assess_deployment_receipt(target, image, deployment_evidence)
+            if workload
+            else None
+        )
+        output.append(
+            evaluate_receipt(
+                target,
+                workload,
+                workload_error,
+                pods,
+                receipts,
+                verification_time,
+                correlation_id,
+                probe,
+                acr_digest,
+                acr_error,
+                acr_metadata,
+                deployment_receipt,
+            )
+        )
     return {
         "generatedAtUtc": verification_time,
         "environment": "production",
         "collector": "Scripts/collect_runtime_receipts.py",
         "clusterContext": context,
-        "requiredIntegrityChecks": ["artifactDigest == runtimeDigest", "sourceRuntimeDrift == 0", "healthStatus == PASS", "readinessStatus == PASS"],
+        "requiredIntegrityChecks": [
+            "artifactDigest == runtimeDigest",
+            "sourceRuntimeDrift == 0",
+            "healthStatus == PASS",
+            "readinessStatus == PASS",
+        ],
         "receipts": output,
     }
 
 
 def main(argv: list[str] | None = None) -> int:
-    parser = argparse.ArgumentParser(description="Collect read-only production runtime receipts")
+    parser = argparse.ArgumentParser(
+        description="Collect read-only production runtime receipts"
+    )
     parser.add_argument("--context", default="akskoreneet")
     parser.add_argument("--output", type=Path)
     parser.add_argument("--build-receipt-dir", type=Path)
     parser.add_argument("--deployment-receipt-dir", type=Path)
     parser.add_argument("--resolve-acr", action="store_true")
     parser.add_argument("--http-probe", action="store_true")
-    parser.add_argument("--include-not-applicable", action="store_true", help="Include explicit KCM2/Payroll/SuperNodes applicability notes")
+    parser.add_argument(
+        "--include-not-applicable",
+        action="store_true",
+        help="Include explicit KCM2/Payroll/SuperNodes applicability notes",
+    )
     args = parser.parse_args(argv)
 
     targets = list(TARGETS)
-    result = collect(args.context, targets, args.build_receipt_dir, args.resolve_acr, args.http_probe, args.deployment_receipt_dir)
+    result = collect(
+        args.context,
+        targets,
+        args.build_receipt_dir,
+        args.resolve_acr,
+        args.http_probe,
+        args.deployment_receipt_dir,
+    )
     if args.include_not_applicable:
-        result.setdefault("applicabilityNotes", []).append({
-            "serviceName": "SuperNodes",
-            "verificationStatus": "BLOCKED",
-            "reason": "SuperNodes are registry/control-plane participants, not a single production Kubernetes workload; use config/supernodes certification evidence. Canonical matrix currently requires separate review and must not be inferred from pod readiness.",
-        })
+        result.setdefault("applicabilityNotes", []).append(
+            {
+                "serviceName": "SuperNodes",
+                "verificationStatus": "BLOCKED",
+                "reason": "SuperNodes are registry/control-plane participants, not a single production Kubernetes workload; use config/supernodes certification evidence. Canonical matrix currently requires separate review and must not be inferred from pod readiness.",
+            }
+        )
     text = json.dumps(result, indent=2, sort_keys=True) + "\n"
     if args.output:
         args.output.parent.mkdir(parents=True, exist_ok=True)
