@@ -414,7 +414,7 @@ spec:
               name: korenet-fastapi-governance-probe
               key: FLEET_GOVERNANCE_PROBE_KEY
         - name: KORECHAIN_ANCHOR_URL
-          value: http://korechain-api.default.svc.cluster.local:8080/api/v1/anchor
+          value: http://korechain-api.default.svc.cluster.local:8080
         - name: KORENET_TREASURY_CLEARING_ENABLED
           value: '1'
         - name: KORENET_CORS_ORIGINS
@@ -738,10 +738,17 @@ spec:
           value: 'true'
         # NEXUS integration plane. NEXUS_FABRIC_URL and SOVEREIGN_GATEWAY_URL
         # intentionally point back at this FastAPI service because the receivers
-        # are mounted in korenet_infrastructure/api/app.py. The shared RWX file
-        # below is the cross-replica audit-chain backing store.
+        # are mounted in korenet_infrastructure/api/app.py. The shared RWX volume
+        # below is the cross-replica backing store for the audit chain plus the
+        # small federation/vector/gateway control-state documents.
         - name: BENJII_NEXUS_AUDIT_PATH
           value: /var/lib/korenet-nexus/nexus-audit.json
+        - name: BENJII_VECTORMESH_PATH
+          value: /var/lib/korenet-nexus/benjii-vectormesh.json
+        - name: BENJII_TWIN_FEDERATION_STATE_PATH
+          value: /var/lib/korenet-nexus/benjii-twin-federation.json
+        - name: SOVEREIGN_GATEWAY_STATE_PATH
+          value: /var/lib/korenet-nexus/sovereign-gateway.json
         - name: NEXUS_FABRIC_URL
           value: http://korenet-infrastructure-fastapi.default.svc.cluster.local:8000
         - name: SOVEREIGN_GATEWAY_URL
@@ -750,6 +757,11 @@ spec:
           value: http://korenet-infrastructure-fastapi.default.svc.cluster.local:8000
         - name: BENJII_TWIN_FEDERATION_URL
           value: http://korenet-infrastructure-fastapi.default.svc.cluster.local:8000
+        # Canonical internet-facing discovery/receiver base for Benjii twins.
+        # fastapi.korenet.cloud reaches this service directly; the application
+        # still enforces nexus:admin through LICK/JWT/API-key authentication.
+        - name: BENJII_GLOBAL_FEDERATION_URL
+          value: https://fastapi.korenet.cloud/api/v1/benjii/twin
         - name: NEXUS_HUB_INVENTORY_PATH
           value: /app/config/fleet/service-inventory.option3.yaml
         - name: FABRIC_PROXY_URL
