@@ -29,8 +29,7 @@
     "runtimeConnectivityVerified": false,
     "live": false,
     "blockedReasons": [
-      "PAIRING_MANIFEST_PAIRING_ID_MISMATCH",
-      "PAIRING_MANIFEST_HAS_NO_BANK_SIGNATURE",
+      "NO_PAIRING_MANIFEST_ON_DISK",
       "BANK_RUNTIME_CONNECTIVITY_NOT_VERIFIED"
     ],
     "agentNode": "investec-agent-node"
@@ -50,13 +49,7 @@
       "registryEvidenceLabel": "signed-manifest"
     },
     "pairingManifest": {
-      "present": true,
-      "ref": "config/usettl/pairing-manifests/investec.json",
-      "pairingId": "BAP-IVESZAJJ-KORE-TREASURY-ZA-001",
-      "issuedAt": "2026-12-11T14:30:55+00:00",
-      "expiresAt": "2027-12-11T00:00:00Z",
-      "bankSignaturePresent": false,
-      "bankSignatureVerification": "ABSENT"
+      "present": false
     },
     "agentNodeDesk": {
       "declared": true,
@@ -70,14 +63,9 @@
   "evidenceRefs": [
     {
       "ref": "config/usettl/member-bank-roots.json",
-      "sha256": "cbd48d1040b76611122d8625444172bf8e289ac08a79bda5d32505070b27d397",
+      "sha256": "e94af6deda749c6e533f11c182fea6c8cfb683e927e7e427d31450e12dadbb8e",
       "kind": "usettl-member-registry",
-      "pointer": "/members/41"
-    },
-    {
-      "ref": "config/usettl/pairing-manifests/investec.json",
-      "sha256": "9d5a38e7ed90bde4f9d81e15696a8be12ef0b908cb812abed4dcbb30291505da",
-      "kind": "ksscp-pairing-manifest"
+      "pointer": "/members/42"
     },
     {
       "ref": "config/desired-state/cluster-sa-southafricanorth.banks.json",
@@ -102,9 +90,9 @@
     "publishState": "PUBLISHABLE",
     "topicNote": "Provisioned by infra/bicep/usettl-member-servicebus.bicep; publish receipts are recorded under artifacts/usettl/member-envelope-publish."
   },
-  "eventId": "5f0784fe-b086-5efd-959d-20e747f2c656",
-  "eventTimeUtc": "2026-12-16T14:21:39Z",
-  "correlationId": "57b36b28-1b31-5c46-8b95-c26b4cd83b0f",
-  "runId": "c9e09664-a069-5ba7-beb4-ee6af1840100",
-  "idempotencyKey": "ee7eb7a7a616ef2ff1c8eb53a6f5394a97969d07cd8c9fe9b694dc2e0718df1a"
+  "eventId": "0481a777-a4ed-58cb-8f69-8f59a6b37aba",
+  "eventTimeUtc": "2026-12-18T04:22:56Z",
+  "correlationId": "02ea1dd8-82a9-544c-b8ba-28eafe44501d",
+  "runId": "76cc7c42-2db9-567e-8697-01832f558108",
+  "idempotencyKey": "044f70eff0b6ccf0d40367a0d9f32f688afae344afdd98459004c7683aa3e3d2"
 }
