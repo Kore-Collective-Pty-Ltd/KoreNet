@@ -40,8 +40,11 @@ import uuid
 from datetime import datetime, timezone
 from typing import Any, Dict, List, Optional
 
+from .abn_amro_connector import ABNAmroConnector
 from .absa_connector import ABSAConnector
+from .agent_node_connector import AgentNodeConnector, agent_node_url_for
 from .bank_zero_connector import BankZeroConnector
+from .barclays_connector import BarclaysConnector
 from .base import (
     BankingRailConnector,
     BankingRailType,
@@ -61,14 +64,11 @@ from .clearstream_connector import ClearstreamConnector
 from .credential_guard import scrub_credential_env
 from .csob_sk_connector import CsobSkConnector
 from .desjardins_connector import DesjardinsConnector
-from .agent_node_connector import AgentNodeConnector, agent_node_url_for
-from .barclays_connector import BarclaysConnector
 from .deutsche_bank_connector import DeutscheBankConnector
 from .euroclear_connector import EuroclearConnector
 from .fnb_connector import FNBConnector
 from .goldman_sachs_connector import GoldmanSachsConnector
 from .hsbc_canada_connector import HSBCCanadaConnector
-from .abn_amro_connector import ABNAmroConnector
 from .international_connector import INTERNATIONAL_BANK_REGISTRY, InternationalConnector
 from .investec_connector import InvestecConnector
 from .jpmorgan_connector import JPMorganConnector
@@ -292,9 +292,7 @@ def _resolve_bank_credentials(bic: str, base: Dict[str, Any]) -> Dict[str, Any]:
         # rail falls back to the generic pair / fails closed exactly like a
         # REPLACE_ME sentinel. Logs env names + rule names only, never
         # values, and never raises for one bank's bad credential set.
-        scrub_credential_env(
-            env, scope=f"rail-dispatch:{bic}", only_prefixes=[prefix]
-        )
+        scrub_credential_env(env, scope=f"rail-dispatch:{bic}", only_prefixes=[prefix])
     registry = SA_BANK_REGISTRY.get(bic, {})
     overrides = {
         "client_id": env.get(f"{prefix}_CLIENT_ID") if prefix else None,
@@ -319,9 +317,7 @@ def _resolve_bank_credentials(bic: str, base: Dict[str, Any]) -> Dict[str, Any]:
             else None
         )
         or registry.get("auth_url"),
-        "agent_node_url": (
-            env.get(f"{prefix}_AGENT_NODE_URL") if prefix else None
-        )
+        "agent_node_url": (env.get(f"{prefix}_AGENT_NODE_URL") if prefix else None)
         or (
             agent_node_url_for(registry["agent_node_slug"])
             if registry.get("agent_node_slug")
@@ -811,49 +807,83 @@ class RailDispatcher:
             # mesh-forward creditor lookup only consults this map, so without
             # them the beneficiary-side agent node never sees the inbound leg
             # and no CREDIT_EVIDENCE can be classified.
-            "SBZAZAJJ": "standardbank", "CABLZAJJ": "capitec",
-            "FIRNZAJJ": "fnb-bank", "ABSAZAJJ": "absa",
-            "NEDSZAJJ": "nedbank", "IVESZAJJ": "investec",
-            "CBZAZAJJ": "tymebank", "ZERMZAJJ": "zerobank",
+            "SBZAZAJJ": "standardbank",
+            "CABLZAJJ": "capitec",
+            "FIRNZAJJ": "fnb-bank",
+            "ABSAZAJJ": "absa",
+            "NEDSZAJJ": "nedbank",
+            "IVESZAJJ": "investec",
+            "CBZAZAJJ": "tymebank",
+            "ZERMZAJJ": "zerobank",
             "SANLZAJJ": "stanlib",
             # Southern Africa (ZA + neighbours)
-            "AFRCZAJJ": "african-bank", "BIDVZAJJ": "bidvest", "DISCZAJJ": "discovery",
+            "AFRCZAJJ": "african-bank",
+            "BIDVZAJJ": "bidvest",
+            "DISCZAJJ": "discovery",
             "LOYDZA2X": "discovery",
-            "EMLMZAJJ": "eml-mutual", "GRIDZAJJ": "grindrod", "ITHLZAJJ": "ithala",
-            "LISAZAJJ": "mercantile", "POSKZAJJ": "postbank", "SARBZAJP": "sarb",
-            "SASFZAJJ": "sasfin", "UBANZAJJ": "ubank",
+            "EMLMZAJJ": "eml-mutual",
+            "GRIDZAJJ": "grindrod",
+            "ITHLZAJJ": "ithala",
+            "LISAZAJJ": "mercantile",
+            "POSKZAJJ": "postbank",
+            "SARBZAJP": "sarb",
+            "SASFZAJJ": "sasfin",
+            "UBANZAJJ": "ubank",
             # Uganda
-            "BARCUGKX": "absa-uganda", "UGBAUGKA": "bank-of-uganda",
-            "CITIUGKA": "citibank-uganda", "DFCUUGKA": "dfcu-uganda",
-            "EQBLUGKA": "equity-uganda", "SBICUGKX": "stanbic-uganda",
+            "BARCUGKX": "absa-uganda",
+            "UGBAUGKA": "bank-of-uganda",
+            "CITIUGKA": "citibank-uganda",
+            "DFCUUGKA": "dfcu-uganda",
+            "EQBLUGKA": "equity-uganda",
+            "SBICUGKX": "stanbic-uganda",
             # UK / Europe / Nordics
-            "HBUKGB4B": "hsbc-uk", "LOYDGB2L": "lloyds", "INGBNL2A": "ing",
-            "RABONL2U": "rabobank", "DEUTDEFF": "deutsche-bank",
-            "EFGBLULL": "efg", "CEKOSKBX": "csob-sk",
+            "HBUKGB4B": "hsbc-uk",
+            "LOYDGB2L": "lloyds",
+            "INGBNL2A": "ing",
+            "RABONL2U": "rabobank",
+            "DEUTDEFF": "deutsche-bank",
+            "EFGBLULL": "efg",
+            "CEKOSKBX": "csob-sk",
             # North America
-            "BOFAUS3N": "bank-of-america", "IRVTUS3N": "bny-mellon",
-            "CSCHUS6S": "charles-schwab-ny", "CITIUS33": "citibank-ny",
-            "TRUSUS33": "truist", "TDOMCATT": "td-bank",
+            "BOFAUS3N": "bank-of-america",
+            "IRVTUS3N": "bny-mellon",
+            "CSCHUS6S": "charles-schwab-ny",
+            "CITIUS33": "citibank-ny",
+            "TRUSUS33": "truist",
+            "TDOMCATT": "td-bank",
             # Middle East / Asia-Pacific
-            "EBILAEAD": "emirates-nbd", "SGBDBHB2": "sgbd",
-            "BNORPHMM": "bdo", "BKCHCNBJ": "bank-of-china",
-            "HSBCHKHH": "hsbc-hong-kong", "MHCBJPJT": "mizuho",
-            "BOTKJPJT": "mufg", "SMBCJPJT": "smbc",
-            "ANZBAU3M": "anz", "CTBAAU2S": "commonwealth-bank",
+            "EBILAEAD": "emirates-nbd",
+            "SGBDBHB2": "sgbd",
+            "BNORPHMM": "bdo",
+            "BKCHCNBJ": "bank-of-china",
+            "HSBCHKHH": "hsbc-hong-kong",
+            "MHCBJPJT": "mizuho",
+            "BOTKJPJT": "mufg",
+            "SMBCJPJT": "smbc",
+            "ANZBAU3M": "anz",
+            "CTBAAU2S": "commonwealth-bank",
             "WPACAU2S": "westpac",
             # Switzerland
-            "UBSWCHZH": "ubs", "ZKBKCHZZ": "zurich-kantonalbank",
+            "UBSWCHZH": "ubs",
+            "ZKBKCHZZ": "zurich-kantonalbank",
             # Asset management (live BIC differs from SA registry SANLZAJJ)
             "SLIBZAJJ": "stanlib",
             # Global rollout — new RTNs deployed for held-account banks and
             # regional anchors (BW/NA/ZM/MZ/AO/MU/MV/ZW/TG + securities CSDs).
-            "FMBZBWGA": "fnb-botswana", "MEBLAEAD": "emirates-islamic",
-            "BNDCCAMM": "national-bank-canada", "CIBCCATT": "cibc",
-            "RBZWZWHAXXX": "rbz", "MGTCBEBEECL": "euroclear",
-            "DAKVDEFFXXX": "clearstream", "ECOCTGTG": "ecobank-togo",
-            "SBICZMLX": "stanbic-zambia", "FIRNNANX": "fnb-namibia",
-            "BIMOMZMX": "bim-mozambique", "BAODAOLU": "bai-angola",
-            "MCBLMUMU": "mcb-mauritius", "BMLBMVMV": "bml-maldives",
+            "FMBZBWGA": "fnb-botswana",
+            "MEBLAEAD": "emirates-islamic",
+            "BNDCCAMM": "national-bank-canada",
+            "CIBCCATT": "cibc",
+            "RBZWZWHAXXX": "rbz",
+            "MGTCBEBEECL": "euroclear",
+            "DAKVDEFFXXX": "clearstream",
+            "ECOCTGTG": "ecobank-togo",
+            "SBICZMLX": "stanbic-zambia",
+            "FIRNNANX": "fnb-namibia",
+            "BIMOMZMX": "bim-mozambique",
+            "BAODAOLU": "bai-angola",
+            "MCBLMUMU": "mcb-mauritius",
+            "BMLBMVMV": "bml-maldives",
             "WFBIUS6S": "wells-fargo",
             # Correspondent network
             "BOMLAEAD": "mashreq",
@@ -1516,12 +1546,20 @@ class RailDispatcher:
         if pid_source:
             leg_payment_id = f"RDP:{pid_source}"
         else:
-            eco = "|".join([
-                sender_bic, beneficiary_bic, request.beneficiary_account,
-                f"{request.amount:.2f}", request.currency,
-                request.payment_reference, request.rail_type.value,
-            ])
-            leg_payment_id = "RDP-ECO:" + hashlib.sha256(eco.encode("utf-8")).hexdigest()[:24]
+            eco = "|".join(
+                [
+                    sender_bic,
+                    beneficiary_bic,
+                    request.beneficiary_account,
+                    f"{request.amount:.2f}",
+                    request.currency,
+                    request.payment_reference,
+                    request.rail_type.value,
+                ]
+            )
+            leg_payment_id = (
+                "RDP-ECO:" + hashlib.sha256(eco.encode("utf-8")).hexdigest()[:24]
+            )
         leg_instruction = {
             "rail": "banking_rails.dispatch_payment",
             "rail_type": request.rail_type.value,
@@ -1540,9 +1578,12 @@ class RailDispatcher:
         }
         guard = idem.new_payment_guard()
         claim, claim_err = idem.claim_or_none(
-            guard, leg_payment_id, leg_instruction, channel="rail_dispatcher")
+            guard, leg_payment_id, leg_instruction, channel="rail_dispatcher"
+        )
         if claim is None or getattr(claim, "status", None) != "proceed":
-            cstatus = getattr(claim, "status", "error") if claim is not None else "error"
+            cstatus = (
+                getattr(claim, "status", "error") if claim is not None else "error"
+            )
             return PaymentResponse(
                 kore_id=request.kore_id,
                 uetr=request.uetr,
@@ -1560,8 +1601,13 @@ class RailDispatcher:
         try:
             response = sender_connector.initiate_payment(request)
         except ValueError as exc:
-            idem.finish_leg(guard, leg_payment_id, leg_instruction,
-                            idem.STATUS_REJECTED, detail=str(exc))
+            idem.finish_leg(
+                guard,
+                leg_payment_id,
+                leg_instruction,
+                idem.STATUS_REJECTED,
+                detail=str(exc),
+            )
             return PaymentResponse(
                 kore_id=request.kore_id,
                 uetr=request.uetr,
@@ -1572,9 +1618,13 @@ class RailDispatcher:
                 error_message=str(exc),
             )
         except Exception as exc:  # noqa: BLE001 - post-claim failure is indeterminate
-            idem.finish_leg(guard, leg_payment_id, leg_instruction,
-                            idem.STATUS_INDETERMINATE,
-                            detail=f"initiate_payment raised {type(exc).__name__}: {exc}")
+            idem.finish_leg(
+                guard,
+                leg_payment_id,
+                leg_instruction,
+                idem.STATUS_INDETERMINATE,
+                detail=f"initiate_payment raised {type(exc).__name__}: {exc}",
+            )
             raise
 
         # Stamp the actual per-transaction transport on the response. Connector
@@ -1589,11 +1639,16 @@ class RailDispatcher:
         # REJECTED is a definitive refusal; FAILED/TIMEOUT/CANCELLED are
         # ambiguous post-submit -> indeterminate (never auto-resubmit).
         _accepted = {
-            PaymentStatus.CREATED, PaymentStatus.VALIDATING,
-            PaymentStatus.AUTHORIZED, PaymentStatus.SUBMITTED,
-            PaymentStatus.DISPATCHED, PaymentStatus.ACKNOWLEDGED,
-            PaymentStatus.PROCESSING, PaymentStatus.SETTLING,
-            PaymentStatus.SETTLED, PaymentStatus.CONFIRMED,
+            PaymentStatus.CREATED,
+            PaymentStatus.VALIDATING,
+            PaymentStatus.AUTHORIZED,
+            PaymentStatus.SUBMITTED,
+            PaymentStatus.DISPATCHED,
+            PaymentStatus.ACKNOWLEDGED,
+            PaymentStatus.PROCESSING,
+            PaymentStatus.SETTLING,
+            PaymentStatus.SETTLED,
+            PaymentStatus.CONFIRMED,
             PaymentStatus.COMPLETED,
         }
         if response.status == PaymentStatus.REJECTED:
@@ -1602,8 +1657,13 @@ class RailDispatcher:
             _outcome = idem.STATUS_ACKNOWLEDGED
         else:
             _outcome = idem.STATUS_INDETERMINATE
-        idem.finish_leg(guard, leg_payment_id, leg_instruction, _outcome,
-                        detail=f"status={response.status.value} rail_status={response.rail_status}")
+        idem.finish_leg(
+            guard,
+            leg_payment_id,
+            leg_instruction,
+            _outcome,
+            detail=f"status={response.status.value} rail_status={response.rail_status}",
+        )
 
         # Record dispatch
         dispatch_record = {
@@ -1759,8 +1819,7 @@ class RailDispatcher:
                 now = time.monotonic()
                 if (
                     state["sig"] != sig
-                    or (now - state["last_emit"])
-                    >= _STATEMENT_FAIL_HEARTBEAT_SECONDS
+                    or (now - state["last_emit"]) >= _STATEMENT_FAIL_HEARTBEAT_SECONDS
                 ):
                     state["sig"] = sig
                     state["last_emit"] = now
@@ -1872,6 +1931,16 @@ class RailDispatcher:
         return {
             bic: connector.health_check() for bic, connector in self._connectors.items()
         }
+
+    def connector_objects(self) -> Dict[str, BankingRailConnector]:
+        """Return registered connector objects for read-only evidence probing.
+
+        The returned mapping is a shallow copy so callers cannot mutate the
+        dispatcher registry itself. Connector objects remain the live objects;
+        evidence probes read configuration/identity fields but must not invoke
+        payment submission methods.
+        """
+        return dict(self._connectors)
 
     def get_dispatch_history(self) -> List[Dict[str, Any]]:
         """Get dispatch history."""

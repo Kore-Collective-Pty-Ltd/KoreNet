@@ -78,11 +78,6 @@ env:
     value: Production
   - name: DOTNET_ENVIRONMENT
     value: Production
-  - name: POSTGRES_CONNECTION_STRING
-    valueFrom:
-      secretKeyRef:
-        name: korenet-secrets
-        key: postgres-connection-string
   - name: ConnectionStrings__FabricSqlDb
     valueFrom:
       secretKeyRef:
@@ -103,7 +98,7 @@ env:
         name: korenet-secrets
         key: redis-connection-string
   - name: SERVICE_BUS_NAMESPACE
-    value: korenet-servicebus
+    value: korenet-servicebus-premium
   - name: KEY_VAULT_URI
     value: https://koreconfigsa.vault.azure.net
   - name: LICK_VARIANT

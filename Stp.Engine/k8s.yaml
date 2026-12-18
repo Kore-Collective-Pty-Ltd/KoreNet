@@ -1,0 +1,100 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: stp-engine
+  namespace: default
+  labels:
+    app: stp-engine
+    tier: settlement
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: stp-engine
+  template:
+    metadata:
+      labels:
+        app: stp-engine
+    spec:
+      containers:
+        - name: stp-engine
+          image: korenetsacr.azurecr.io/stp-engine:7.8.0@sha256:2c4e27de19956f9fb944c78e21893b7d5878eac60e7615bb997e389054cc8277
+          imagePullPolicy: Always
+          ports:
+            - name: http
+              containerPort: 8080
+          envFrom:
+            - secretRef:
+                name: korenet-secrets
+          env:
+            - name: ASPNETCORE_URLS
+              value: http://+:8080
+            - name: Messaging__ServiceBus__ConnectionString
+              valueFrom:
+                secretKeyRef:
+                  name: korenet-secrets
+                  key: SERVICEBUS_CONNECTION_STRING
+            - name: Messaging__EncryptionKey
+              valueFrom:
+                secretKeyRef:
+                  name: korenet-secrets
+                  key: encryption-key
+            - name: DLT_ANCHOR_GATEWAY_URL
+              value: http://blockchainswiftbridge.default.svc.cluster.local:80
+            - name: USETTLE_GATEWAY_URL
+              value: http://korenet-rails.default.svc.cluster.local:80
+            - name: ISO20022_GATEWAY_URL
+              value: http://korenet-rails.default.svc.cluster.local:80
+            - name: DLT_GATEWAY_URL
+              value: http://blockchainswiftbridge.default.svc.cluster.local:80
+            - name: ACH_GATEWAY_URL
+              value: http://korenet-rails.default.svc.cluster.local:80
+            - name: FEDWIRE_GATEWAY_URL
+              value: http://korenet-rails.default.svc.cluster.local:80
+            - name: EFT_GATEWAY_URL
+              value: http://rtgs-connector.default.svc.cluster.local:8080
+            - name: PAYSHAP_GATEWAY_URL
+              value: http://korenet-api.default.svc.cluster.local:8080
+            - name: SAMOS_RTGS_GATEWAY_URL
+              value: http://rtgs-connector.default.svc.cluster.local:8080
+            - name: SWIFT_CBPR_PLUS_GATEWAY_URL
+              value: http://swift-gateway.default.svc.cluster.local:8080
+            - name: BANK_BOOK_TRANSFER_GATEWAY_URL
+              value: http://korenet-api.default.svc.cluster.local:8080
+            - name: APPROVED_PARTNER_BANK_GATEWAY_URL
+              value: http://korenet-rails.default.svc.cluster.local:80
+          readinessProbe:
+            httpGet:
+              path: /healthz
+              port: 8080
+            initialDelaySeconds: 15
+            periodSeconds: 10
+          livenessProbe:
+            httpGet:
+              path: /healthz
+              port: 8080
+            initialDelaySeconds: 30
+            periodSeconds: 20
+          resources:
+            requests:
+              cpu: 250m
+              memory: 512Mi
+            limits:
+              cpu: "1"
+              memory: 1Gi
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: stp-engine
+  namespace: default
+  labels:
+    app: stp-engine
+spec:
+  type: ClusterIP
+  ports:
+    - name: http
+      port: 80
+      targetPort: 8080
+  selector:
+    app: stp-engine

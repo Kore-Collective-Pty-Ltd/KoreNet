@@ -14,7 +14,9 @@ spec:
   template:
     metadata:
       labels: {{ include "node-management.selectorLabels" . | nindent 8 }}
+        azure.workload.identity/use: "true"
     spec:
+      serviceAccountName: korenet-deploy
       {{- with .Values.imagePullSecrets }}
       imagePullSecrets:
         {{- toYaml . | nindent 8 }}
@@ -31,6 +33,8 @@ spec:
               containerPort: 50051
               protocol: TCP
           env:
+            - name: Teams__ApprovalPersistence__ExpectedDatabase
+              value: KoreNetProd
             # Operator-supplied extras from .Values.env (rendered FIRST
             # so that Kubernetes last-one-wins semantics keep the
             # critical secret-backed env vars below authoritative).
@@ -112,21 +116,6 @@ spec:
                 secretKeyRef:
                   name: korenet-secrets
                   key: UNIVERSAL_LICK_HMAC_KEY
-            - name: AZURE_TENANT_ID
-              valueFrom:
-                secretKeyRef:
-                  name: korenet-secrets
-                  key: azure-tenant-id
-            - name: AZURE_CLIENT_ID
-              valueFrom:
-                secretKeyRef:
-                  name: korenet-secrets
-                  key: azure-client-id
-            - name: AZURE_CLIENT_SECRET
-              valueFrom:
-                secretKeyRef:
-                  name: korenet-secrets
-                  key: MicrosoftGraph__ClientSecret
             - name: POSTGRES_CONNECTION_STRING
               valueFrom:
                 secretKeyRef:

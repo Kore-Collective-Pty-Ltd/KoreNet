@@ -531,12 +531,12 @@ class CRMManager:
         self._store = None
         try:
             from korenet_infrastructure.services.crm_persistence import (
-                CRMPostgresStore,
+                CRMSqlStore,
                 get_crm_dsn,
             )
 
             if get_crm_dsn():
-                self._store = CRMPostgresStore()
+                self._store = CRMSqlStore()
         except Exception:  # pragma: no cover - dev fallback
             logger.exception("CRMManager: DB store init failed; in-memory only")
             self._store = None

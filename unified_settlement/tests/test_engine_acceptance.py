@@ -1,4 +1,5 @@
 """Acceptance tests for unified_settlement — mapped to spec.acceptanceTests."""
+
 from __future__ import annotations
 
 import sys
@@ -8,21 +9,30 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 
 from unified_settlement.compliance import ScreenResult, StaticComplianceProvider
-from unified_settlement.engine import (InMemoryKoreLedger,
-                                       StaticEvidenceVerifier,
-                                       UnifiedSettlementEngine,
-                                       SettlementInstruction)
+from unified_settlement.engine import (
+    InMemoryKoreLedger,
+    SettlementInstruction,
+    StaticEvidenceVerifier,
+    UnifiedSettlementEngine,
+)
 from unified_settlement.errors import SettlementBlocked
 from unified_settlement.idempotency import IdempotencyStore
-from unified_settlement.pacs008 import (parse_pacs008_dict, parse_pacs008_xml,
-                                        resolve_parties,
-                                        validate_pacs008_schema)
-from unified_settlement.registries import (AssetRecord, BankRoot,
-                                           BankRootRegistry, BridgeRecord,
-                                           ContractRecord, DLTNetwork,
-                                           DLTRegistry)
+from unified_settlement.pacs008 import (
+    parse_pacs008_dict,
+    parse_pacs008_xml,
+    resolve_parties,
+    validate_pacs008_schema,
+)
+from unified_settlement.registries import (
+    AssetRecord,
+    BankRoot,
+    BankRootRegistry,
+    BridgeRecord,
+    ContractRecord,
+    DLTNetwork,
+    DLTRegistry,
+)
 from unified_settlement.spec import load_spec
-
 
 PACS008_XML = """<?xml version="1.0" encoding="UTF-8"?>
 <Document xmlns="urn:iso:std:iso:20022:tech:xsd:pacs.008.001.08">
@@ -58,63 +68,109 @@ PACS008_XML = """<?xml version="1.0" encoding="UTF-8"?>
 
 
 def _engine(**kwargs):
-    bank = BankRootRegistry([
-        BankRoot(bank_bic="SBNKZAJJ", bank_name="Standard Bank",
-                 identity_verified=True, network_eligible=True,
-                 route_verified=True, compliance_approved=True,
-                 routing_enabled=True, jurisdiction="ZA",
-                 account_verified_ids=["TOKENIZED-ACC-42"],
-                 routes=["SWIFT", "RTGS"], liquidity_score=0.9,
-                 settlement_speed_minutes=30, cost_score=0.5),
-    ])
-    dlt = DLTRegistry(
-        networks=[DLTNetwork(network_id="ETH-MAINNET", chain_or_ledger_id="1",
-                             active=True, monitoring_enabled=True,
-                             reconciliation_adapter=True,
-                             finality_policy={"type": "confirmations", "count": 12},
-                             settlement_models=["DLT_NATIVE_ASSET"])],
-        assets=[AssetRecord(asset_id="USDC", network_id="ETH-MAINNET",
-                            issuer_identity="Circle", issuer_verified=True,
-                            decimals=6, contract_address="0xa0b86a33e6a2f9b1",
-                            token_standard="ERC20")],
-        contracts=[ContractRecord(network_id="ETH-MAINNET",
-                                  contract_address="0xa0b86a33e6a2f9b1",
-                                  code_hash="hash-abc",
-                                  verified=True, current_code_hash="hash-abc")],
-        bridges=[BridgeRecord(bridge_id="bridge-eth-poly", source_network="ETH-MAINNET",
-                              destination_network="POLYGON", verified=True,
-                              liquidity_ok=True, contract_verified=True)],
+    bank = BankRootRegistry(
+        [
+            BankRoot(
+                bank_bic="SBNKZAJJ",
+                bank_name="Standard Bank",
+                identity_verified=True,
+                network_eligible=True,
+                route_verified=True,
+                compliance_approved=True,
+                routing_enabled=True,
+                jurisdiction="ZA",
+                account_verified_ids=["TOKENIZED-ACC-42"],
+                routes=["SWIFT", "RTGS"],
+                liquidity_score=0.9,
+                settlement_speed_minutes=30,
+                cost_score=0.5,
+            ),
+        ]
     )
-    spec = load_spec().with_overrides({
-        "scope": {"productionActivation": True},
-        "paymentSubmission": {"enabled": True},
-    })
+    dlt = DLTRegistry(
+        networks=[
+            DLTNetwork(
+                network_id="ETH-MAINNET",
+                chain_or_ledger_id="1",
+                active=True,
+                monitoring_enabled=True,
+                reconciliation_adapter=True,
+                finality_policy={"type": "confirmations", "count": 12},
+                settlement_models=["DLT_NATIVE_ASSET"],
+            )
+        ],
+        assets=[
+            AssetRecord(
+                asset_id="USDC",
+                network_id="ETH-MAINNET",
+                issuer_identity="Circle",
+                issuer_verified=True,
+                decimals=6,
+                contract_address="0xa0b86a33e6a2f9b1",
+                token_standard="ERC20",
+            )
+        ],
+        contracts=[
+            ContractRecord(
+                network_id="ETH-MAINNET",
+                contract_address="0xa0b86a33e6a2f9b1",
+                code_hash="hash-abc",
+                verified=True,
+                current_code_hash="hash-abc",
+            )
+        ],
+        bridges=[
+            BridgeRecord(
+                bridge_id="bridge-eth-poly",
+                source_network="ETH-MAINNET",
+                destination_network="POLYGON",
+                verified=True,
+                liquidity_ok=True,
+                contract_verified=True,
+            )
+        ],
+    )
+    spec = load_spec().with_overrides(
+        {
+            "scope": {"productionActivation": True},
+            "paymentSubmission": {"enabled": True},
+        }
+    )
     kwargs.setdefault("spec", spec)
     kwargs.setdefault("bank_registry", bank)
     kwargs.setdefault("dlt_registry", dlt)
-    kwargs.setdefault("compliance", StaticComplianceProvider(
-        party_outcomes={
-            "Beneficiary Corp": {
-                "LEGAL_ENTITY": ScreenResult(check="LEGAL_ENTITY", passed=True),
-                "KYC": ScreenResult(check="KYC", passed=True),
-                "SANCTIONS": ScreenResult(check="SANCTIONS", passed=True),
-                "PEP": ScreenResult(check="PEP", passed=True),
-                "ADVERSE_MEDIA": ScreenResult(check="ADVERSE_MEDIA", passed=True),
+    kwargs.setdefault(
+        "compliance",
+        StaticComplianceProvider(
+            party_outcomes={
+                "Beneficiary Corp": {
+                    "LEGAL_ENTITY": ScreenResult(check="LEGAL_ENTITY", passed=True),
+                    "KYC": ScreenResult(check="KYC", passed=True),
+                    "SANCTIONS": ScreenResult(check="SANCTIONS", passed=True),
+                    "PEP": ScreenResult(check="PEP", passed=True),
+                    "ADVERSE_MEDIA": ScreenResult(check="ADVERSE_MEDIA", passed=True),
+                },
+                "Economic Beneficiary Corp": {
+                    "LEGAL_ENTITY": ScreenResult(check="LEGAL_ENTITY", passed=True),
+                    "SANCTIONS": ScreenResult(check="SANCTIONS", passed=True),
+                },
+                "DLT beneficiary": {
+                    "LEGAL_ENTITY": ScreenResult(check="LEGAL_ENTITY", passed=True),
+                    "KYC": ScreenResult(check="KYC", passed=True),
+                    "SANCTIONS": ScreenResult(check="SANCTIONS", passed=True),
+                    "PEP": ScreenResult(check="PEP", passed=True),
+                    "ADVERSE_MEDIA": ScreenResult(check="ADVERSE_MEDIA", passed=True),
+                },
             },
-            "Economic Beneficiary Corp": {
-                "LEGAL_ENTITY": ScreenResult(check="LEGAL_ENTITY", passed=True),
-                "SANCTIONS": ScreenResult(check="SANCTIONS", passed=True),
-            },
-            "DLT beneficiary": {
-                "LEGAL_ENTITY": ScreenResult(check="LEGAL_ENTITY", passed=True),
-                "KYC": ScreenResult(check="KYC", passed=True),
-                "SANCTIONS": ScreenResult(check="SANCTIONS", passed=True),
-                "PEP": ScreenResult(check="PEP", passed=True),
-                "ADVERSE_MEDIA": ScreenResult(check="ADVERSE_MEDIA", passed=True),
-            },
-        },
-        account_owner_ok=True, wallet_ok=True, source_of_funds_ok=True))
-    kwargs.setdefault("evidence_verifier", StaticEvidenceVerifier(trusted_sources=["bank-api", "node-1"]))
+            account_owner_ok=True,
+            wallet_ok=True,
+            source_of_funds_ok=True,
+        ),
+    )
+    kwargs.setdefault(
+        "evidence_verifier",
+        StaticEvidenceVerifier(trusted_sources=["bank-api", "node-1"]),
+    )
     kwargs.setdefault("ledger", InMemoryKoreLedger())
     return UnifiedSettlementEngine(**kwargs)
 
@@ -163,20 +219,26 @@ class TestPacs008Parser(unittest.TestCase):
         creditor must not replace creditor or its account."""
         doc = parse_pacs008_xml(PACS008_XML)
         p = resolve_parties(doc.transactions[0])
-        self.assertNotEqual(p.settlement_account.account_id,
-                            p.economic_beneficiary.name)
+        self.assertNotEqual(
+            p.settlement_account.account_id, p.economic_beneficiary.name
+        )
         self.assertFalse(p.settlement_account.is_wallet)
 
     def test_wallet_never_overrides_identity(self):
         """WALLET_ADDRESS_DOES_NOT_OVERRIDE_CREDITOR_IDENTITY — a wallet
         address is an endpoint, not a party."""
-        doc = parse_pacs008_dict({
-            "CdtTrfTxInf": {
-                "PmtId": {"EndToEndId": "E2E-1"},
-                "IntrBkSttlmAmt": {"Value": "1", "Ccy": "USD"},
-                "Cdtr": {"Nm": "Beneficiary Corp"},
-                "CdtrAcct": {"Id": {"Othr": {"Id": "0xabc123", "SchmeNm": {"Prtry": "DLT"}}}},
-            }})
+        doc = parse_pacs008_dict(
+            {
+                "CdtTrfTxInf": {
+                    "PmtId": {"EndToEndId": "E2E-1"},
+                    "IntrBkSttlmAmt": {"Value": "1", "Ccy": "USD"},
+                    "Cdtr": {"Nm": "Beneficiary Corp"},
+                    "CdtrAcct": {
+                        "Id": {"Othr": {"Id": "0xabc123", "SchmeNm": {"Prtry": "DLT"}}}
+                    },
+                }
+            }
+        )
         tx = doc.transactions[0]
         self.assertTrue(tx.creditor_account.is_wallet)
         p = resolve_parties(tx)
@@ -187,6 +249,7 @@ class TestPacs008Parser(unittest.TestCase):
         """POSITIONAL_LINE_86_ASSUMPTION_IS_REJECTED — the module exposes no
         positional parsing API."""
         from unified_settlement import pacs008
+
         with self.assertRaises(AssertionError):
             pacs008.detect_positional_line_parsing_usage()
 
@@ -196,19 +259,30 @@ class TestEngineFlow(unittest.TestCase):
 
     def test_valid_pacs008_passes_schema(self):
         engine = _engine()
-        res = engine.ingest(SettlementInstruction(origin="ISO20022", payload=PACS008_XML))
+        res = engine.ingest(
+            SettlementInstruction(origin="ISO20022", payload=PACS008_XML)
+        )
         self.assertEqual(res.state, "PARTIES_RESOLVED")
 
     def test_unsupported_version_blocked(self):
         engine = _engine()
-        ins = SettlementInstruction(origin="ISO20022",
-                                    payload={"Document": {"FIToFICstmrCdtTrf": {
-                                        "GrpHdr": {"MsgId": "X"},
-                                        "CdtTrfTxInf": {"PmtId": {"EndToEndId": "E"},
-                                                        "IntrBkSttlmAmt": {"Value": "1", "Ccy": "USD"},
-                                                        "Cdtr": {"Nm": "B"},
-                                                        "CdtrAcct": {"Id": {"Othr": {"Id": "a"}}}},
-                                        "AppHdr": {"MsgDefIdr": "pacs.009"}}}})
+        ins = SettlementInstruction(
+            origin="ISO20022",
+            payload={
+                "Document": {
+                    "FIToFICstmrCdtTrf": {
+                        "GrpHdr": {"MsgId": "X"},
+                        "CdtTrfTxInf": {
+                            "PmtId": {"EndToEndId": "E"},
+                            "IntrBkSttlmAmt": {"Value": "1", "Ccy": "USD"},
+                            "Cdtr": {"Nm": "B"},
+                            "CdtrAcct": {"Id": {"Othr": {"Id": "a"}}},
+                        },
+                        "AppHdr": {"MsgDefIdr": "pacs.009"},
+                    }
+                }
+            },
+        )
         ins.payload = ins.payload  # no change; just ensure type
         engine.accepted_pacs008_versions = ["pacs.008.001.08"]
         res = engine.ingest(ins)
@@ -219,19 +293,30 @@ class TestEngineFlow(unittest.TestCase):
         """UNVERIFIED_BENEFICIARY_IS_BLOCKED."""
         engine = _engine()
         ins = _ingest(engine)
-        engine.compliance = StaticComplianceProvider(party_outcomes={})  # all fail closed
+        engine.compliance = StaticComplianceProvider(
+            party_outcomes={}
+        )  # all fail closed
         res = engine.verify_beneficiary(ins.payment_id)
         self.assertEqual(res.state, "REVIEW")
-        self.assertTrue(any(e.error_code == "IDENTITY_VERIFICATION_FAILED"
-                            for e in engine.error_router.emitted))
+        self.assertTrue(
+            any(
+                e.error_code == "IDENTITY_VERIFICATION_FAILED"
+                for e in engine.error_router.emitted
+            )
+        )
 
     def test_unverified_account_blocked(self):
         """UNVERIFIED_ACCOUNT_OR_WALLET_IS_BLOCKED."""
         engine = _engine()
         ins = _ingest(engine)
         engine.compliance = StaticComplianceProvider(
-            party_outcomes={"Beneficiary Corp": {"LEGAL_ENTITY": ScreenResult(check="L", passed=True)}},
-            account_owner_ok=False)
+            party_outcomes={
+                "Beneficiary Corp": {
+                    "LEGAL_ENTITY": ScreenResult(check="L", passed=True)
+                }
+            },
+            account_owner_ok=False,
+        )
         res = engine.verify_beneficiary(ins.payment_id)
         self.assertEqual(res.state, "REVIEW")
 
@@ -242,21 +327,34 @@ class TestEngineFlow(unittest.TestCase):
         ins = _ingest(engine)
         res = engine.select_route(ins.payment_id)
         self.assertEqual(res.state, "REVIEW")
-        self.assertTrue(any(e.error_code == "UNKNOWN_BANK_ROOT"
-                            for e in engine.error_router.emitted))
+        self.assertTrue(
+            any(
+                e.error_code == "UNKNOWN_BANK_ROOT" for e in engine.error_router.emitted
+            )
+        )
 
     def test_unresolved_sanctions_blocked(self):
         """UNRESOLVED_SANCTIONS_MATCH_IS_BLOCKED."""
         engine = _engine()
         ins = _ingest(engine)
         engine.compliance = StaticComplianceProvider(
-            party_outcomes={"Beneficiary Corp": {
-                "LEGAL_ENTITY": ScreenResult(check="L", passed=True),
-                "SANCTIONS": ScreenResult(check="S", passed=False, potential_match=True),
-            }})
+            party_outcomes={
+                "Beneficiary Corp": {
+                    "LEGAL_ENTITY": ScreenResult(check="L", passed=True),
+                    "SANCTIONS": ScreenResult(
+                        check="S", passed=False, potential_match=True
+                    ),
+                }
+            }
+        )
         res = engine.verify_beneficiary(ins.payment_id)
         self.assertEqual(res.state, "REVIEW")
-        self.assertTrue(any(e.error_code == "SANCTIONS_POTENTIAL" for e in engine.error_router.emitted))
+        self.assertTrue(
+            any(
+                e.error_code == "SANCTIONS_POTENTIAL"
+                for e in engine.error_router.emitted
+            )
+        )
 
     def test_duplicate_payment_blocked(self):
         """DUPLICATE_PAYMENT_IS_BLOCKED."""
@@ -266,7 +364,11 @@ class TestEngineFlow(unittest.TestCase):
         ins2 = SettlementInstruction(origin="ISO20022", payload=PACS008_XML)
         res = engine.ingest(ins2)
         self.assertEqual(res.state, "REVIEW")
-        self.assertTrue(any(e.error_code == "DUPLICATE_PAYMENT" for e in engine.error_router.emitted))
+        self.assertTrue(
+            any(
+                e.error_code == "DUPLICATE_PAYMENT" for e in engine.error_router.emitted
+            )
+        )
 
     def test_route_selected_without_submission(self):
         """VERIFIED_ROUTE_CAN_BE_SELECTED_WITHOUT_AUTOMATIC_SUBMISSION."""
@@ -292,7 +394,9 @@ class TestEngineFlow(unittest.TestCase):
         auth_id = engine._pending_auth_get(ins.payment_id)
         # change the stored route externally
         engine.routes[ins.payment_id].route_type = "ACH"
-        ok, reason = engine.authorizations.validate(auth_id, engine._auth_fields(engine.instructions[ins.payment_id]))
+        ok, reason = engine.authorizations.validate(
+            auth_id, engine._auth_fields(engine.instructions[ins.payment_id])
+        )
         self.assertFalse(ok)
         self.assertIn("invalidated", reason)
 
@@ -304,10 +408,16 @@ class TestEngineFlow(unittest.TestCase):
             "currency": lambda ins: setattr(ins, "expected_currency_or_asset", "EUR"),
             "asset": lambda ins: setattr(ins, "dlt_asset_id", "USDT"),
             "network": lambda ins: setattr(ins, "dlt_network_id", "POLYGON"),
-            "beneficiary": lambda ins: setattr(ins.parties.settlement_beneficiary, "name", "Other Corp"),
-            "beneficiary_account": lambda ins: setattr(ins.parties.settlement_account, "account_id", "TOKENIZED-ACC-99"),
+            "beneficiary": lambda ins: setattr(
+                ins.parties.settlement_beneficiary, "name", "Other Corp"
+            ),
+            "beneficiary_account": lambda ins: setattr(
+                ins.parties.settlement_account, "account_id", "TOKENIZED-ACC-99"
+            ),
             "wallet": lambda ins: setattr(ins, "wallet_address", "0xdeadbeef"),
-            "smart_contract": lambda ins: setattr(ins, "dlt_contract_address", "0xother"),
+            "smart_contract": lambda ins: setattr(
+                ins, "dlt_contract_address", "0xother"
+            ),
         }
         for field, mutate in mutations.items():
             with self.subTest(field=field):
@@ -334,7 +444,9 @@ class TestEngineFlow(unittest.TestCase):
         engine.select_route(ins.payment_id)
         engine.request_authorization(ins.payment_id, maker="m1", checker="c1")
         # make bank gateway reject
-        engine.bank_gateway = type("G", (), {"submit": lambda self, r, i: {"accepted": False}})()
+        engine.bank_gateway = type(
+            "G", (), {"submit": lambda self, r, i: {"accepted": False}}
+        )()
         res = engine.submit(ins.payment_id)
         self.assertEqual(res.state, "REVIEW")
         # route stays unchanged — no automatic fallback
@@ -344,30 +456,49 @@ class TestEngineFlow(unittest.TestCase):
         """FAILED_DLT_ROUTE_DOES_NOT_AUTOMATICALLY_SWITCH_NETWORKS."""
         engine = _engine()
         ins = SettlementInstruction(
-            origin="DLT", dlt_network_id="ETH-MAINNET",
-            dlt_transaction_hash="0xdeadbeef", dlt_asset_id="USDC",
-            dlt_amount="100", dlt_source_address="0xsrc",
-            dlt_destination_address="0xdst")
+            origin="DLT",
+            dlt_network_id="ETH-MAINNET",
+            dlt_transaction_hash="0xdeadbeef",
+            dlt_asset_id="USDC",
+            dlt_amount="100",
+            dlt_source_address="0xsrc",
+            dlt_destination_address="0xdst",
+        )
         engine.ingest(ins)
         engine.verify_beneficiary(ins.payment_id)
         engine.approve_compliance(ins.payment_id)
         engine.select_route(ins.payment_id)
         engine.request_authorization(ins.payment_id, maker="m", checker="c")
-        engine.dlt_gateway = type("G", (), {"broadcast": lambda self, r, i: {
-            "transaction_hash": "", "network_id": "", "accepted": False}})()
+        engine.dlt_gateway = type(
+            "G",
+            (),
+            {
+                "broadcast": lambda self, r, i: {
+                    "transaction_hash": "",
+                    "network_id": "",
+                    "accepted": False,
+                }
+            },
+        )()
         res = engine.submit(ins.payment_id)
         self.assertEqual(res.state, "REVIEW")
         self.assertEqual(engine.routes[ins.payment_id].route_type, "DLT_NATIVE")
-        self.assertEqual(engine.instructions[ins.payment_id].dlt_network_id, "ETH-MAINNET")
+        self.assertEqual(
+            engine.instructions[ins.payment_id].dlt_network_id, "ETH-MAINNET"
+        )
 
     def test_tx_hash_alone_not_settled(self):
         """TRANSACTION_HASH_ALONE_DOES_NOT_CREATE_SETTLED_STATUS."""
         engine = _engine()
         ins = SettlementInstruction(
-            origin="DLT", dlt_network_id="ETH-MAINNET",
-            dlt_transaction_hash="0xdeadbeef", dlt_asset_id="USDC",
-            dlt_amount="100", dlt_source_address="0xsrc",
-            dlt_destination_address="0xdst")
+            origin="DLT",
+            dlt_network_id="ETH-MAINNET",
+            dlt_transaction_hash="0xdeadbeef",
+            dlt_asset_id="USDC",
+            dlt_amount="100",
+            dlt_source_address="0xsrc",
+            dlt_destination_address="0xdst",
+        )
         engine.ingest(ins)
         # just having a tx hash means nothing
         self.assertNotEqual(engine.state_of(ins.payment_id), "SETTLED")
@@ -376,22 +507,35 @@ class TestEngineFlow(unittest.TestCase):
         """MEMPOOL_PRESENCE_DOES_NOT_CREATE_SETTLED_STATUS."""
         engine = _engine()
         ins = SettlementInstruction(
-            origin="DLT", dlt_network_id="ETH-MAINNET",
-            dlt_transaction_hash="0xdeadbeef", dlt_asset_id="USDC",
-            dlt_amount="100", dlt_source_address="0xsrc",
-            dlt_destination_address="0xdst")
+            origin="DLT",
+            dlt_network_id="ETH-MAINNET",
+            dlt_transaction_hash="0xdeadbeef",
+            dlt_asset_id="USDC",
+            dlt_amount="100",
+            dlt_source_address="0xsrc",
+            dlt_destination_address="0xdst",
+        )
         engine.ingest(ins)
         engine.verify_beneficiary(ins.payment_id)
         engine.approve_compliance(ins.payment_id)
         engine.select_route(ins.payment_id)
         engine.request_authorization(ins.payment_id, maker="m", checker="c")
-        engine.dlt_gateway = type("G", (), {"broadcast": lambda self, r, i: {
-            "transaction_hash": "0xdeadbeef", "network_id": "ETH-MAINNET",
-            "accepted": True}})()
+        engine.dlt_gateway = type(
+            "G",
+            (),
+            {
+                "broadcast": lambda self, r, i: {
+                    "transaction_hash": "0xdeadbeef",
+                    "network_id": "ETH-MAINNET",
+                    "accepted": True,
+                }
+            },
+        )()
         engine.submit(ins.payment_id)
         # finality provider says mempool-only
-        engine.finality_provider = type("F", (), {"evaluate": lambda self, n, h, e: {
-            "status": "MEMPOOL_ONLY"}})()
+        engine.finality_provider = type(
+            "F", (), {"evaluate": lambda self, n, h, e: {"status": "MEMPOOL_ONLY"}}
+        )()
         res = engine.evaluate_dlt_finality(ins.payment_id)
         self.assertEqual(res.state, "SETTLEMENT_PENDING")
         self.assertNotEqual(res.state, "SETTLED")
@@ -400,23 +544,44 @@ class TestEngineFlow(unittest.TestCase):
         """NETWORK_SPECIFIC_FINALITY_IS_REQUIRED."""
         engine = _engine()
         ins = SettlementInstruction(
-            origin="DLT", dlt_network_id="ETH-MAINNET",
-            dlt_transaction_hash="0xdeadbeef", dlt_asset_id="USDC",
-            dlt_amount="100", dlt_source_address="0xsrc",
-            dlt_destination_address="0xdst")
+            origin="DLT",
+            dlt_network_id="ETH-MAINNET",
+            dlt_transaction_hash="0xdeadbeef",
+            dlt_asset_id="USDC",
+            dlt_amount="100",
+            dlt_source_address="0xsrc",
+            dlt_destination_address="0xdst",
+        )
         engine.ingest(ins)
         engine.verify_beneficiary(ins.payment_id)
         engine.approve_compliance(ins.payment_id)
         engine.select_route(ins.payment_id)
         engine.request_authorization(ins.payment_id, maker="m", checker="c")
-        engine.dlt_gateway = type("G", (), {"broadcast": lambda self, r, i: {
-            "transaction_hash": "0xdeadbeef", "network_id": "ETH-MAINNET",
-            "accepted": True}})()
+        engine.dlt_gateway = type(
+            "G",
+            (),
+            {
+                "broadcast": lambda self, r, i: {
+                    "transaction_hash": "0xdeadbeef",
+                    "network_id": "ETH-MAINNET",
+                    "accepted": True,
+                }
+            },
+        )()
         engine.submit(ins.payment_id)
         # finality provider returns FINAL — but only because network policy
         # demanded 12 confirmations and provider honored it
-        engine.finality_provider = type("F", (), {"evaluate": lambda self, n, h, e: {
-            "status": "FINAL", "confirmations": 12, "policy_satisfied": True}})()
+        engine.finality_provider = type(
+            "F",
+            (),
+            {
+                "evaluate": lambda self, n, h, e: {
+                    "status": "FINAL",
+                    "confirmations": 12,
+                    "policy_satisfied": True,
+                }
+            },
+        )()
         res = engine.evaluate_dlt_finality(ins.payment_id)
         self.assertIn("finality confirmed", res.detail)
 
@@ -424,101 +589,176 @@ class TestEngineFlow(unittest.TestCase):
         """CHAIN_REORGANIZATION_SUSPENDS_SETTLEMENT."""
         engine = _engine()
         ins = SettlementInstruction(
-            origin="DLT", dlt_network_id="ETH-MAINNET",
-            dlt_transaction_hash="0xdeadbeef", dlt_asset_id="USDC",
-            dlt_amount="100", dlt_source_address="0xsrc",
-            dlt_destination_address="0xdst")
+            origin="DLT",
+            dlt_network_id="ETH-MAINNET",
+            dlt_transaction_hash="0xdeadbeef",
+            dlt_asset_id="USDC",
+            dlt_amount="100",
+            dlt_source_address="0xsrc",
+            dlt_destination_address="0xdst",
+        )
         engine.ingest(ins)
         engine.verify_beneficiary(ins.payment_id)
         engine.approve_compliance(ins.payment_id)
         engine.select_route(ins.payment_id)
         engine.request_authorization(ins.payment_id, maker="m", checker="c")
-        engine.dlt_gateway = type("G", (), {"broadcast": lambda self, r, i: {
-            "transaction_hash": "0xdeadbeef", "network_id": "ETH-MAINNET",
-            "accepted": True}})()
+        engine.dlt_gateway = type(
+            "G",
+            (),
+            {
+                "broadcast": lambda self, r, i: {
+                    "transaction_hash": "0xdeadbeef",
+                    "network_id": "ETH-MAINNET",
+                    "accepted": True,
+                }
+            },
+        )()
         engine.submit(ins.payment_id)
-        engine.finality_provider = type("F", (), {"evaluate": lambda self, n, h, e: {
-            "status": "REORG", "detail": "3-block reorg"}})()
+        engine.finality_provider = type(
+            "F",
+            (),
+            {
+                "evaluate": lambda self, n, h, e: {
+                    "status": "REORG",
+                    "detail": "3-block reorg",
+                }
+            },
+        )()
         res = engine.evaluate_dlt_finality(ins.payment_id)
         self.assertEqual(res.state, "REVIEW")
-        self.assertTrue(any(e.error_code == "CHAIN_REORGANIZATION"
-                            for e in engine.error_router.emitted))
+        self.assertTrue(
+            any(
+                e.error_code == "CHAIN_REORGANIZATION"
+                for e in engine.error_router.emitted
+            )
+        )
 
     def test_bridge_requires_both_finality(self):
         """BRIDGE_REQUIRES_SOURCE_AND_DESTINATION_FINALITY."""
         engine = _engine()
         ins = SettlementInstruction(
-            origin="DLT", dlt_network_id="ETH-MAINNET",
-            dlt_transaction_hash="0xdeadbeef", dlt_asset_id="USDC",
-            dlt_amount="100", dlt_source_address="0xsrc",
-            dlt_destination_address="0xdst", dlt_bridge_id="bridge-eth-poly")
+            origin="DLT",
+            dlt_network_id="ETH-MAINNET",
+            dlt_transaction_hash="0xdeadbeef",
+            dlt_asset_id="USDC",
+            dlt_amount="100",
+            dlt_source_address="0xsrc",
+            dlt_destination_address="0xdst",
+            dlt_bridge_id="bridge-eth-poly",
+        )
         engine.ingest(ins)
         engine.verify_beneficiary(ins.payment_id)
         engine.approve_compliance(ins.payment_id)
         res = engine.select_route(ins.payment_id, bridge_id="bridge-eth-poly")
         self.assertEqual(res.route.route_type, "DLT_BRIDGE")
         engine.request_authorization(ins.payment_id, maker="m", checker="c")
-        engine.dlt_gateway = type("G", (), {"broadcast": lambda self, r, i: {
-            "transaction_hash": "0xdeadbeef", "network_id": "ETH-MAINNET",
-            "accepted": True}})()
+        engine.dlt_gateway = type(
+            "G",
+            (),
+            {
+                "broadcast": lambda self, r, i: {
+                    "transaction_hash": "0xdeadbeef",
+                    "network_id": "ETH-MAINNET",
+                    "accepted": True,
+                }
+            },
+        )()
         engine.submit(ins.payment_id)
         # bridge evidence missing destination finality
-        res = engine.record_bridge_settlement(ins.payment_id, {
-            "SOURCE_CHAIN_TRANSACTION": "0xdeadbeef",
-            "BRIDGE_ACCEPTANCE": True,
-            "SOURCE_FINALITY": True,
-        })
+        res = engine.record_bridge_settlement(
+            ins.payment_id,
+            {
+                "SOURCE_CHAIN_TRANSACTION": "0xdeadbeef",
+                "BRIDGE_ACCEPTANCE": True,
+                "SOURCE_FINALITY": True,
+            },
+        )
         self.assertEqual(res.state, "REVIEW")
 
     def test_dvp_requires_both_legs(self):
         """DVP_REQUIRES_CASH_AND_SECURITY_LEGS."""
         engine = _engine()
         ins = SettlementInstruction(
-            origin="DLT", dlt_network_id="ETH-MAINNET",
-            dlt_transaction_hash="0xdeadbeef", dlt_asset_id="USDC",
-            dlt_amount="100", dlt_source_address="0xsrc",
+            origin="DLT",
+            dlt_network_id="ETH-MAINNET",
+            dlt_transaction_hash="0xdeadbeef",
+            dlt_asset_id="USDC",
+            dlt_amount="100",
+            dlt_source_address="0xsrc",
             dlt_destination_address="0xdst",
             dlt_settlement_model="DELIVERY_VERSUS_PAYMENT",
-            dlt_leg_counterparties={"leg_states": {"SECURITY_LEG": "FINAL",
-                                                    "CASH_LEG": "PENDING"}})
+            dlt_leg_counterparties={
+                "leg_states": {"SECURITY_LEG": "FINAL", "CASH_LEG": "PENDING"}
+            },
+        )
         engine.ingest(ins)
         engine.verify_beneficiary(ins.payment_id)
         engine.approve_compliance(ins.payment_id)
         engine.select_route(ins.payment_id)
         engine.request_authorization(ins.payment_id, maker="m", checker="c")
-        engine.dlt_gateway = type("G", (), {"broadcast": lambda self, r, i: {
-            "transaction_hash": "0xdeadbeef", "network_id": "ETH-MAINNET",
-            "accepted": True}})()
+        engine.dlt_gateway = type(
+            "G",
+            (),
+            {
+                "broadcast": lambda self, r, i: {
+                    "transaction_hash": "0xdeadbeef",
+                    "network_id": "ETH-MAINNET",
+                    "accepted": True,
+                }
+            },
+        )()
         engine.submit(ins.payment_id)
-        engine.finality_provider = type("F", (), {"evaluate": lambda self, n, h, e: {
-            "status": "FINAL"}})()
+        engine.finality_provider = type(
+            "F", (), {"evaluate": lambda self, n, h, e: {"status": "FINAL"}}
+        )()
         res = engine.evaluate_dlt_finality(ins.payment_id)
         self.assertEqual(res.state, "REVIEW")
-        self.assertTrue(any(e.error_code == "PARTIAL_LEG_FINALITY"
-                            for e in engine.error_router.emitted))
+        self.assertTrue(
+            any(
+                e.error_code == "PARTIAL_LEG_FINALITY"
+                for e in engine.error_router.emitted
+            )
+        )
 
     def test_pvp_requires_both_legs(self):
         """PVP_REQUIRES_BOTH_PAYMENT_LEGS."""
         engine = _engine()
         ins = SettlementInstruction(
-            origin="DLT", dlt_network_id="ETH-MAINNET",
-            dlt_transaction_hash="0xdeadbeef", dlt_asset_id="USDC",
-            dlt_amount="100", dlt_source_address="0xsrc",
+            origin="DLT",
+            dlt_network_id="ETH-MAINNET",
+            dlt_transaction_hash="0xdeadbeef",
+            dlt_asset_id="USDC",
+            dlt_amount="100",
+            dlt_source_address="0xsrc",
             dlt_destination_address="0xdst",
             dlt_settlement_model="PAYMENT_VERSUS_PAYMENT",
-            dlt_leg_counterparties={"leg_states": {"FIRST_PAYMENT_LEG": "FINAL",
-                                                  "SECOND_PAYMENT_LEG": "FINAL"}})
+            dlt_leg_counterparties={
+                "leg_states": {
+                    "FIRST_PAYMENT_LEG": "FINAL",
+                    "SECOND_PAYMENT_LEG": "FINAL",
+                }
+            },
+        )
         engine.ingest(ins)
         engine.verify_beneficiary(ins.payment_id)
         engine.approve_compliance(ins.payment_id)
         engine.select_route(ins.payment_id)
         engine.request_authorization(ins.payment_id, maker="m", checker="c")
-        engine.dlt_gateway = type("G", (), {"broadcast": lambda self, r, i: {
-            "transaction_hash": "0xdeadbeef", "network_id": "ETH-MAINNET",
-            "accepted": True}})()
+        engine.dlt_gateway = type(
+            "G",
+            (),
+            {
+                "broadcast": lambda self, r, i: {
+                    "transaction_hash": "0xdeadbeef",
+                    "network_id": "ETH-MAINNET",
+                    "accepted": True,
+                }
+            },
+        )()
         engine.submit(ins.payment_id)
-        engine.finality_provider = type("F", (), {"evaluate": lambda self, n, h, e: {
-            "status": "FINAL"}})()
+        engine.finality_provider = type(
+            "F", (), {"evaluate": lambda self, n, h, e: {"status": "FINAL"}}
+        )()
         res = engine.evaluate_dlt_finality(ins.payment_id)
         self.assertIn("finality confirmed", res.detail)
 
@@ -530,19 +770,39 @@ class TestEngineFlow(unittest.TestCase):
         engine.approve_compliance(ins.payment_id)
         engine.select_route(ins.payment_id)
         engine.request_authorization(ins.payment_id, maker="m", checker="c")
-        engine.bank_gateway = type("G", (), {"submit": lambda self, r, i: {
-            "accepted": True, "submission_reference": "sub-1",
-            "acceptance_reference": "ack-1", "source": "bank-api",
-            "timestamp": "2026-11-07T10:00:00Z"}})()
+        engine.bank_gateway = type(
+            "G",
+            (),
+            {
+                "submit": lambda self, r, i: {
+                    "accepted": True,
+                    "submission_reference": "sub-1",
+                    "acceptance_reference": "ack-1",
+                    "source": "bank-api",
+                    "timestamp": "2026-11-07T10:00:00Z",
+                }
+            },
+        )()
         engine.submit(ins.payment_id)
-        res = engine.record_external_settlement(ins.payment_id, {
-            "reference": "ext-1", "source": "untrusted-source",
-            "timestamp": "2026-11-07T10:00:00Z",
-            "amount_match": True, "currency_match": True,
-            "settlement_beneficiary_match": True, "value_date_match": True,
-        })
+        res = engine.record_external_settlement(
+            ins.payment_id,
+            {
+                "reference": "ext-1",
+                "source": "untrusted-source",
+                "timestamp": "2026-11-07T10:00:00Z",
+                "amount_match": True,
+                "currency_match": True,
+                "settlement_beneficiary_match": True,
+                "value_date_match": True,
+            },
+        )
         self.assertEqual(res.state, "REVIEW")
-        self.assertTrue(any(e.error_code == "UNAUTHENTICATED_SOURCE" for e in engine.error_router.emitted))
+        self.assertTrue(
+            any(
+                e.error_code == "UNAUTHENTICATED_SOURCE"
+                for e in engine.error_router.emitted
+            )
+        )
 
     def test_internal_ledger_cannot_self_attest(self):
         """INTERNAL_LEDGER_ENTRY_CANNOT_SELF_ATTEST_EXTERNAL_SETTLEMENT."""
@@ -552,8 +812,16 @@ class TestEngineFlow(unittest.TestCase):
         engine.approve_compliance(ins.payment_id)
         engine.select_route(ins.payment_id)
         engine.request_authorization(ins.payment_id, maker="m", checker="c")
-        engine.bank_gateway = type("G", (), {"submit": lambda self, r, i: {
-            "accepted": True, "submission_reference": "sub-1"}})()
+        engine.bank_gateway = type(
+            "G",
+            (),
+            {
+                "submit": lambda self, r, i: {
+                    "accepted": True,
+                    "submission_reference": "sub-1",
+                }
+            },
+        )()
         engine.submit(ins.payment_id)
         # an internal ledger entry alone does not produce settled status
         self.assertNotEqual(engine.state_of(ins.payment_id), "SETTLED")
@@ -566,13 +834,181 @@ class TestEngineFlow(unittest.TestCase):
         engine.approve_compliance(ins.payment_id)
         engine.select_route(ins.payment_id)
         engine.request_authorization(ins.payment_id, maker="m", checker="c")
-        engine.bank_gateway = type("G", (), {"submit": lambda self, r, i: {
-            "accepted": True, "submission_reference": "sub-1"}})()
+        engine.bank_gateway = type(
+            "G",
+            (),
+            {
+                "submit": lambda self, r, i: {
+                    "accepted": True,
+                    "submission_reference": "sub-1",
+                }
+            },
+        )()
         engine.submit(ins.payment_id)
-        # skip record_external_settlement — reconcile must fail
+        # A matching internal entry cannot replace independent bank confirmation.
+        engine.ledger.record_entry(
+            {
+                "payment_id": ins.payment_id,
+                "amount": "100.00",
+                "currency": "USD",
+                "beneficiary_endpoint_token": "TOKENIZED-ACC-42",
+            }
+        )
         res = engine.reconcile(ins.payment_id)
-        self.assertEqual(res.state, "REVIEW")
-        self.assertTrue(any(e.error_code == "RECONCILIATION_FAILURE" for e in engine.error_router.emitted))
+        self.assertEqual(res.state, "SETTLEMENT_PENDING")
+        self.assertEqual(res.error_code, "AWAITING_BANK_CONFIRMATION")
+        self.assertFalse(res.settled)
+
+    def test_production_bank_wait_rejects_static_source_verifier(self):
+        engine = _engine(require_authenticated_bank_evidence=True)
+        ins = _ingest(engine)
+        engine.verify_beneficiary(ins.payment_id)
+        engine.approve_compliance(ins.payment_id)
+        engine.select_route(ins.payment_id)
+        engine.request_authorization(ins.payment_id, maker="m", checker="c")
+        engine.bank_gateway = type(
+            "G",
+            (),
+            {
+                "submit": lambda self, r, i: {
+                    "accepted": True,
+                    "submission_reference": "sub-1",
+                }
+            },
+        )()
+        self.assertEqual(engine.submit(ins.payment_id).state, "SETTLEMENT_PENDING")
+        result = engine.record_external_settlement(
+            ins.payment_id,
+            {
+                "reference": "asserted-bank-ref",
+                "source": "bank-api",
+                "timestamp": "2026-11-07T10:00:00Z",
+                "amount_match": True,
+                "currency_match": True,
+                "settlement_beneficiary_match": True,
+                "value_date_match": True,
+            },
+        )
+        self.assertEqual(result.state, "SETTLEMENT_PENDING")
+        self.assertEqual(result.error_code, "BANK_EVIDENCE_PROVIDER_UNAVAILABLE")
+        self.assertFalse(engine.reconcile(ins.payment_id).settled)
+
+    def test_production_ingest_rejects_conflicting_instruction_metadata(self):
+        for fields in (
+            {"uetr": "fixture-other-uetr"},
+            {"end_to_end_id": "fixture-other-reference"},
+            {"expected_currency_or_asset": "EUR"},
+            {"expected_amount": "101"},
+            {"expected_amount": "invalid"},
+        ):
+            with self.subTest(fields=fields):
+                engine = _engine(require_authenticated_bank_evidence=True)
+                instruction = SettlementInstruction(
+                    origin="ISO20022", payload=PACS008_XML, **fields
+                )
+                result = engine.ingest(instruction)
+                self.assertIn(result.state, ("REVIEW", "BLOCKED"))
+                self.assertTrue(
+                    any(
+                        event.error_code == "INSTRUCTION_TERMS_CONFLICT"
+                        for event in engine.error_router.emitted
+                    )
+                )
+
+    def test_production_bank_credit_requires_exact_customer_evidence(self):
+        class FixtureVerifier:
+            def authenticate(self, source, payload):
+                return source == "fixture-bank"
+
+        engine = _engine(
+            require_authenticated_bank_evidence=True,
+            evidence_verifier=FixtureVerifier(),
+        )
+        ins = _ingest(engine)
+        engine.verify_beneficiary(ins.payment_id)
+        engine.approve_compliance(ins.payment_id)
+        engine.select_route(ins.payment_id)
+        engine.request_authorization(ins.payment_id, maker="m", checker="c")
+        engine.bank_gateway = type(
+            "G",
+            (),
+            {
+                "submit": lambda self, r, i: {
+                    "accepted": True,
+                    "submission_reference": "sub-1",
+                }
+            },
+        )()
+        self.assertEqual(engine.submit(ins.payment_id).state, "SETTLEMENT_PENDING")
+        inst = engine.instructions[ins.payment_id]
+        evidence = {
+            "reference": "fixture-verified-ref",
+            "source": "fixture-bank",
+            "timestamp": "2026-11-07T10:00:00Z",
+            "amount_match": True,
+            "currency_match": True,
+            "settlement_beneficiary_match": True,
+            "value_date_match": True,
+            "amount": "100.00",
+            "currency": "USD",
+            "uetr": inst.uetr,
+            "beneficiary_endpoint_token": "TOKENIZED-ACC-42",
+            "customer_credit_confirmed": True,
+            "funds_available": True,
+        }
+        for altered in (
+            {"funds_available": False},
+            {"customer_credit_confirmed": False},
+            {"beneficiary_endpoint_token": "other-account"},
+            {"uetr": "other-payment"},
+        ):
+            result = engine.record_external_settlement(
+                ins.payment_id, {**evidence, **altered}
+            )
+            self.assertEqual(result.state, "SETTLEMENT_PENDING")
+            self.assertEqual(result.error_code, "BANK_CUSTOMER_CREDIT_UNVERIFIED")
+        inst.settlement_beneficiary_token = "other-account"
+        result = engine.record_external_settlement(
+            ins.payment_id, {**evidence, "beneficiary_endpoint_token": "other-account"}
+        )
+        self.assertEqual(result.error_code, "BANK_CUSTOMER_CREDIT_UNVERIFIED")
+        inst.settlement_beneficiary_token = ""
+        result = engine.record_external_settlement(ins.payment_id, evidence)
+        self.assertEqual(result.state, "RECONCILIATION_PENDING")
+
+        ledger_entry = {
+            "payment_id": ins.payment_id,
+            "uetr": inst.uetr,
+            "amount": "100.00",
+            "currency": "USD",
+            "beneficiary_endpoint_token": "TOKENIZED-ACC-42",
+            "external_reference": "fixture-verified-ref",
+        }
+        for field in (
+            "uetr",
+            "amount",
+            "currency",
+            "beneficiary_endpoint_token",
+            "external_reference",
+        ):
+            with self.subTest(missing=field):
+                engine.ledger.record_entry(
+                    {k: v for k, v in ledger_entry.items() if k != field}
+                )
+                self.assertFalse(engine.reconcile(ins.payment_id).settled)
+        for altered in (
+            {"uetr": "other-payment"},
+            {"amount": "99.99"},
+            {"amount": "nan"},
+            {"currency": "EUR"},
+            {"beneficiary_endpoint_token": "other-account"},
+            {"external_reference": "other-reference"},
+        ):
+            with self.subTest(altered=altered):
+                engine.ledger.record_entry({**ledger_entry, **altered})
+                self.assertFalse(engine.reconcile(ins.payment_id).settled)
+        engine.ledger.record_entry(ledger_entry)
+        self.assertTrue(engine.reconcile(ins.payment_id).settled)
 
     def test_settled_requires_reconciliation(self):
         """SETTLED_REQUIRES_KORELEDGER_RECONCILIATION."""
@@ -582,25 +1018,43 @@ class TestEngineFlow(unittest.TestCase):
         engine.approve_compliance(ins.payment_id)
         engine.select_route(ins.payment_id)
         engine.request_authorization(ins.payment_id, maker="m", checker="c")
-        engine.bank_gateway = type("G", (), {"submit": lambda self, r, i: {
-            "accepted": True, "submission_reference": "sub-1"}})()
+        engine.bank_gateway = type(
+            "G",
+            (),
+            {
+                "submit": lambda self, r, i: {
+                    "accepted": True,
+                    "submission_reference": "sub-1",
+                }
+            },
+        )()
         engine.submit(ins.payment_id)
-        engine.record_external_settlement(ins.payment_id, {
-            "reference": "ext-1", "source": "bank-api",
-            "timestamp": "2026-11-07T10:00:00Z",
-            "amount_match": True, "currency_match": True,
-            "settlement_beneficiary_match": True, "value_date_match": True,
-            "amount": "100.00", "currency": "USD",
-        })
+        engine.record_external_settlement(
+            ins.payment_id,
+            {
+                "reference": "ext-1",
+                "source": "bank-api",
+                "timestamp": "2026-11-07T10:00:00Z",
+                "amount_match": True,
+                "currency_match": True,
+                "settlement_beneficiary_match": True,
+                "value_date_match": True,
+                "amount": "100.00",
+                "currency": "USD",
+            },
+        )
         res = engine.reconcile(ins.payment_id)
         self.assertEqual(res.state, "REVIEW")
         # now record matching ledger entry and reconcile again
-        engine.ledger.record_entry({
-            "payment_id": ins.payment_id,
-            "amount": "100.00", "currency": "USD",
-            "beneficiary_endpoint_token": "TOKENIZED-ACC-42",
-            "external_reference": engine._pending_auth_get(ins.payment_id),
-        })
+        engine.ledger.record_entry(
+            {
+                "payment_id": ins.payment_id,
+                "amount": "100.00",
+                "currency": "USD",
+                "beneficiary_endpoint_token": "TOKENIZED-ACC-42",
+                "external_reference": "ext-1",
+            }
+        )
         res2 = engine.reconcile(ins.payment_id)
         self.assertEqual(res2.state, "SETTLED")
         self.assertTrue(res2.settled)
@@ -609,8 +1063,10 @@ class TestEngineFlow(unittest.TestCase):
         """ERRORS_REACH_EVENTBUS / ERRORS_REACH_APPROPRIATE_TEAMS_CHANNEL."""
         events = []
         teams = []
-        engine = _engine(event_bus=lambda t, p: events.append((t, p)),
-                         teams=lambda c, p: teams.append((c, p)))
+        engine = _engine(
+            event_bus=lambda t, p: events.append((t, p)),
+            teams=lambda c, p: teams.append((c, p)),
+        )
         ins = _ingest(engine)
         engine.compliance = StaticComplianceProvider(party_outcomes={})
         engine.verify_beneficiary(ins.payment_id)
@@ -636,61 +1092,105 @@ class TestDltFlow(unittest.TestCase):
     def test_unknown_network_blocked(self):
         engine = _engine()
         ins = SettlementInstruction(
-            origin="DLT", dlt_network_id="UNKNOWN-CHAIN",
-            dlt_transaction_hash="0x1", dlt_asset_id="USDC",
-            dlt_amount="1", dlt_source_address="0xa",
-            dlt_destination_address="0xb")
+            origin="DLT",
+            dlt_network_id="UNKNOWN-CHAIN",
+            dlt_transaction_hash="0x1",
+            dlt_asset_id="USDC",
+            dlt_amount="1",
+            dlt_source_address="0xa",
+            dlt_destination_address="0xb",
+        )
         res = engine.ingest(ins)
         self.assertEqual(res.state, "REVIEW")
-        self.assertTrue(any(e.error_code == "UNKNOWN_DLT_NETWORK" for e in engine.error_router.emitted))
+        self.assertTrue(
+            any(
+                e.error_code == "UNKNOWN_DLT_NETWORK"
+                for e in engine.error_router.emitted
+            )
+        )
 
     def test_unknown_asset_blocked(self):
         engine = _engine()
         ins = SettlementInstruction(
-            origin="DLT", dlt_network_id="ETH-MAINNET",
-            dlt_transaction_hash="0x1", dlt_asset_id="UNKNOWN-TOKEN",
-            dlt_amount="1", dlt_source_address="0xa",
-            dlt_destination_address="0xb")
+            origin="DLT",
+            dlt_network_id="ETH-MAINNET",
+            dlt_transaction_hash="0x1",
+            dlt_asset_id="UNKNOWN-TOKEN",
+            dlt_amount="1",
+            dlt_source_address="0xa",
+            dlt_destination_address="0xb",
+        )
         res = engine.ingest(ins)
         self.assertEqual(res.state, "REVIEW")
-        self.assertTrue(any(e.error_code == "UNKNOWN_ASSET" for e in engine.error_router.emitted))
+        self.assertTrue(
+            any(e.error_code == "UNKNOWN_ASSET" for e in engine.error_router.emitted)
+        )
 
     def test_dlt_full_flow(self):
         engine = _engine()
         ins = SettlementInstruction(
-            origin="DLT", dlt_network_id="ETH-MAINNET",
-            dlt_transaction_hash="0xdeadbeef", dlt_asset_id="USDC",
-            dlt_amount="100", dlt_source_address="0xsrc",
-            dlt_destination_address="0xdst", wallet_address="0xdst")
+            origin="DLT",
+            dlt_network_id="ETH-MAINNET",
+            dlt_transaction_hash="0xdeadbeef",
+            dlt_asset_id="USDC",
+            dlt_amount="100",
+            dlt_source_address="0xsrc",
+            dlt_destination_address="0xdst",
+            wallet_address="0xdst",
+        )
         engine.ingest(ins)
         engine.verify_beneficiary(ins.payment_id)
         engine.approve_compliance(ins.payment_id)
         engine.select_route(ins.payment_id)
         engine.request_authorization(ins.payment_id, maker="m", checker="c")
-        engine.dlt_gateway = type("G", (), {"broadcast": lambda self, r, i: {
-            "transaction_hash": "0xdeadbeef", "network_id": "ETH-MAINNET",
-            "accepted": True}})()
+        engine.dlt_gateway = type(
+            "G",
+            (),
+            {
+                "broadcast": lambda self, r, i: {
+                    "transaction_hash": "0xdeadbeef",
+                    "network_id": "ETH-MAINNET",
+                    "accepted": True,
+                }
+            },
+        )()
         engine.submit(ins.payment_id)
-        engine.finality_provider = type("F", (), {"evaluate": lambda self, n, h, e: {
-            "status": "FINAL", "confirmations": 12}})()
+        engine.finality_provider = type(
+            "F",
+            (),
+            {
+                "evaluate": lambda self, n, h, e: {
+                    "status": "FINAL",
+                    "confirmations": 12,
+                }
+            },
+        )()
         res = engine.evaluate_dlt_finality(ins.payment_id)
         self.assertIn("finality confirmed", res.detail)
-        engine.record_dlt_settlement_evidence(ins.payment_id, {
-            "NETWORK_ID": "ETH-MAINNET",
-            "TRANSACTION_HASH_OR_LEDGER_REFERENCE": "0xdeadbeef",
-            "ASSET_ID": "USDC", "SETTLEMENT_AMOUNT": "100",
-            "SOURCE_ENDPOINT": "0xsrc", "DESTINATION_ENDPOINT": "0xdst",
-            "BLOCK_OR_LEDGER_REFERENCE": "block-123",
-            "SETTLEMENT_TIMESTAMP": "2026-11-07T10:00:00Z",
-            "FINALITY_EVIDENCE": "12 confirmations",
-            "EVIDENCE_HASH": "hash",
-            "source": "node-1",
-        })
-        engine.ledger.record_entry({
-            "payment_id": ins.payment_id,
-            "amount": "100", "currency": "USDC",
-            "beneficiary_endpoint_token": "0xdst",
-        })
+        engine.record_dlt_settlement_evidence(
+            ins.payment_id,
+            {
+                "NETWORK_ID": "ETH-MAINNET",
+                "TRANSACTION_HASH_OR_LEDGER_REFERENCE": "0xdeadbeef",
+                "ASSET_ID": "USDC",
+                "SETTLEMENT_AMOUNT": "100",
+                "SOURCE_ENDPOINT": "0xsrc",
+                "DESTINATION_ENDPOINT": "0xdst",
+                "BLOCK_OR_LEDGER_REFERENCE": "block-123",
+                "SETTLEMENT_TIMESTAMP": "2026-11-07T10:00:00Z",
+                "FINALITY_EVIDENCE": "12 confirmations",
+                "EVIDENCE_HASH": "hash",
+                "source": "node-1",
+            },
+        )
+        engine.ledger.record_entry(
+            {
+                "payment_id": ins.payment_id,
+                "amount": "100",
+                "currency": "USDC",
+                "beneficiary_endpoint_token": "0xdst",
+            }
+        )
         res = engine.reconcile(ins.payment_id)
         self.assertEqual(res.state, "SETTLED")
 
@@ -699,10 +1199,12 @@ class TestProductionGate(unittest.TestCase):
     def test_submission_blocked_when_disabled(self):
         """paymentSubmission.enabled=false blocks submission."""
         engine = _engine()
-        engine.spec = engine.spec.with_overrides({
-            "paymentSubmission": {"enabled": False},
-            "scope": {"productionActivation": True},
-        })
+        engine.spec = engine.spec.with_overrides(
+            {
+                "paymentSubmission": {"enabled": False},
+                "scope": {"productionActivation": True},
+            }
+        )
         ins = _ingest(engine)
         engine.verify_beneficiary(ins.payment_id)
         engine.approve_compliance(ins.payment_id)
@@ -710,15 +1212,22 @@ class TestProductionGate(unittest.TestCase):
         engine.request_authorization(ins.payment_id, maker="m", checker="c")
         res = engine.submit(ins.payment_id)
         self.assertEqual(res.state, "REVIEW")
-        self.assertTrue(any(e.error_code == "PAYMENT_SUBMISSION_DISABLED" for e in engine.error_router.emitted))
+        self.assertTrue(
+            any(
+                e.error_code == "PAYMENT_SUBMISSION_DISABLED"
+                for e in engine.error_router.emitted
+            )
+        )
 
     def test_submission_blocked_without_production(self):
         """productionActivation=false blocks submission even if enabled."""
         engine = _engine()
-        engine.spec = engine.spec.with_overrides({
-            "paymentSubmission": {"enabled": True},
-            "scope": {"productionActivation": False},
-        })
+        engine.spec = engine.spec.with_overrides(
+            {
+                "paymentSubmission": {"enabled": True},
+                "scope": {"productionActivation": False},
+            }
+        )
         ins = _ingest(engine)
         engine.verify_beneficiary(ins.payment_id)
         engine.approve_compliance(ins.payment_id)
@@ -726,7 +1235,12 @@ class TestProductionGate(unittest.TestCase):
         engine.request_authorization(ins.payment_id, maker="m", checker="c")
         res = engine.submit(ins.payment_id)
         self.assertEqual(res.state, "REVIEW")
-        self.assertTrue(any(e.error_code == "PRODUCTION_NOT_ACTIVATED" for e in engine.error_router.emitted))
+        self.assertTrue(
+            any(
+                e.error_code == "PRODUCTION_NOT_ACTIVATED"
+                for e in engine.error_router.emitted
+            )
+        )
 
 
 class TestLiveFireActivation(unittest.TestCase):
@@ -734,16 +1248,28 @@ class TestLiveFireActivation(unittest.TestCase):
     HARDKORE_TEAM only."""
 
     def _engine_default_spec(self):
-        bank = BankRootRegistry([
-            BankRoot(bank_bic="SBNKZAJJ", bank_name="Standard Bank",
-                     identity_verified=True, network_eligible=True,
-                     route_verified=True, compliance_approved=True,
-                     routing_enabled=True, jurisdiction="ZA",
-                     account_verified_ids=["TOKENIZED-ACC-42"],
-                     routes=["SWIFT"], liquidity_score=0.9,
-                     settlement_speed_minutes=30, cost_score=0.5)])
+        bank = BankRootRegistry(
+            [
+                BankRoot(
+                    bank_bic="SBNKZAJJ",
+                    bank_name="Standard Bank",
+                    identity_verified=True,
+                    network_eligible=True,
+                    route_verified=True,
+                    compliance_approved=True,
+                    routing_enabled=True,
+                    jurisdiction="ZA",
+                    account_verified_ids=["TOKENIZED-ACC-42"],
+                    routes=["SWIFT"],
+                    liquidity_score=0.9,
+                    settlement_speed_minutes=30,
+                    cost_score=0.5,
+                )
+            ]
+        )
         return UnifiedSettlementEngine(
-            spec=load_spec(), bank_registry=bank,
+            spec=load_spec(),
+            bank_registry=bank,
             compliance=StaticComplianceProvider(
                 party_outcomes={
                     "Beneficiary Corp": {
@@ -756,9 +1282,12 @@ class TestLiveFireActivation(unittest.TestCase):
                     "Economic Beneficiary Corp": {
                         "LEGAL_ENTITY": ScreenResult(check="L", passed=True),
                         "SANCTIONS": ScreenResult(check="S", passed=True),
-                    }}),
+                    },
+                }
+            ),
             evidence_verifier=StaticEvidenceVerifier(trusted_sources=["bank-api"]),
-            ledger=InMemoryKoreLedger())
+            ledger=InMemoryKoreLedger(),
+        )
 
     def _drive(self, engine):
         ins = SettlementInstruction(origin="ISO20022", payload=PACS008_XML)
@@ -767,8 +1296,16 @@ class TestLiveFireActivation(unittest.TestCase):
         engine.approve_compliance(ins.payment_id)
         engine.select_route(ins.payment_id)
         engine.request_authorization(ins.payment_id, maker="m", checker="c")
-        engine.bank_gateway = type("G", (), {"submit": lambda self, r, i: {
-            "accepted": True, "submission_reference": "s"}})()
+        engine.bank_gateway = type(
+            "G",
+            (),
+            {
+                "submit": lambda self, r, i: {
+                    "accepted": True,
+                    "submission_reference": "s",
+                }
+            },
+        )()
         return ins
 
     def test_unactivated_actor_cannot_submit(self):
@@ -776,25 +1313,33 @@ class TestLiveFireActivation(unittest.TestCase):
         ins = self._drive(engine)
         res = engine.submit(ins.payment_id, actor="SOME_AGENT")
         self.assertEqual(res.state, "REVIEW")
-        self.assertTrue(any(e.error_code == "PAYMENT_SUBMISSION_DISABLED"
-                            for e in engine.error_router.emitted))
+        self.assertTrue(
+            any(
+                e.error_code == "PAYMENT_SUBMISSION_DISABLED"
+                for e in engine.error_router.emitted
+            )
+        )
 
     def test_no_actor_cannot_submit(self):
         engine = self._engine_default_spec()
         ins = self._drive(engine)
         res = engine.submit(ins.payment_id)
         self.assertEqual(res.state, "REVIEW")
-        self.assertTrue(any(e.error_code == "PAYMENT_SUBMISSION_DISABLED"
-                            for e in engine.error_router.emitted))
+        self.assertTrue(
+            any(
+                e.error_code == "PAYMENT_SUBMISSION_DISABLED"
+                for e in engine.error_router.emitted
+            )
+        )
 
     def test_benjii_prime_can_submit(self):
-        for actor in ("BENJII_PRIME", "KORENET_PRIME", "HARDKORE_TEAM",
-                      "Benjii Prime"):
+        for actor in ("BENJII_PRIME", "KORENET_PRIME", "HARDKORE_TEAM", "Benjii Prime"):
             engine = self._engine_default_spec()
             ins = self._drive(engine)
             res = engine.submit(ins.payment_id, actor=actor)
-            self.assertEqual(res.state, "SETTLEMENT_PENDING",
-                             f"{actor} should be able to submit")
+            self.assertEqual(
+                res.state, "SETTLEMENT_PENDING", f"{actor} should be able to submit"
+            )
 
     def test_live_fire_still_requires_authorization(self):
         engine = self._engine_default_spec()
@@ -803,20 +1348,35 @@ class TestLiveFireActivation(unittest.TestCase):
         engine.verify_beneficiary(ins.payment_id)
         engine.approve_compliance(ins.payment_id)
         engine.select_route(ins.payment_id)
-        engine.bank_gateway = type("G", (), {"submit": lambda self, r, i: {
-            "accepted": True, "submission_reference": "s"}})()
+        engine.bank_gateway = type(
+            "G",
+            (),
+            {
+                "submit": lambda self, r, i: {
+                    "accepted": True,
+                    "submission_reference": "s",
+                }
+            },
+        )()
         # no request_authorization call — live-fire actor still gated
         res = engine.submit(ins.payment_id, actor="BENJII_PRIME")
         self.assertEqual(res.state, "REVIEW")
-        self.assertTrue(any(e.error_code == "PRESUBMISSION_AUTHORIZATION_VALID"
-                            for e in engine.error_router.emitted))
+        self.assertTrue(
+            any(
+                e.error_code == "PRESUBMISSION_AUTHORIZATION_VALID"
+                for e in engine.error_router.emitted
+            )
+        )
 
 
 class TestProductionWiring(unittest.TestCase):
     def test_coreledger_sync_requires_live_fire_actor(self):
         from fastapi import HTTPException
+
         from korenet_infrastructure.api.unified_settlement_router import (
-            ActorRequest, coreledger_sync)
+            ActorRequest,
+            coreledger_sync,
+        )
 
         with self.assertRaises(HTTPException) as ctx:
             coreledger_sync(ActorRequest(actor="OPS_USER"))
@@ -825,22 +1385,34 @@ class TestProductionWiring(unittest.TestCase):
     def test_coreledger_sync_uses_engine_ledger_and_persists_gate(self):
         from types import SimpleNamespace
         from unittest.mock import patch
+
         from korenet_infrastructure.api import unified_settlement_router as router
 
         engine = SimpleNamespace(ledger=SimpleNamespace(record_entry=lambda e: None))
-        connector = SimpleNamespace(durable=True, sync=lambda retry_blocked=False: {
-            "durable": True, "retry_blocked": retry_blocked})
+        connector = SimpleNamespace(
+            durable=True,
+            sync=lambda retry_blocked=False: {
+                "durable": True,
+                "retry_blocked": retry_blocked,
+            },
+        )
         old_connector = router._connector
         try:
             router._connector = None
-            with patch.object(router, "_engine_instance", return_value=engine), \
-                    patch("unified_settlement.korenet_wiring.CoreLedgerBankConnector") as factory:
+            with (
+                patch.object(router, "_engine_instance", return_value=engine),
+                patch(
+                    "unified_settlement.korenet_wiring.CoreLedgerBankConnector"
+                ) as factory,
+            ):
                 factory.return_value = connector
                 self.assertIs(router._coreledger_connector(), connector)
                 factory.assert_called_once_with(ledger=engine.ledger, gateway=None)
                 out = router.coreledger_sync(
-                    router.ActorRequest(actor="BENJII_PRIME"), retry_blocked=True,
-                    x_kore_actor=None)
+                    router.ActorRequest(actor="BENJII_PRIME"),
+                    retry_blocked=True,
+                    x_kore_actor=None,
+                )
             self.assertEqual(out, {"durable": True, "retry_blocked": True})
         finally:
             router._connector = old_connector
@@ -848,12 +1420,23 @@ class TestProductionWiring(unittest.TestCase):
     def test_dlt_hash_adoption_rejects_third_party_transaction(self):
         from types import SimpleNamespace
         from unittest.mock import patch
+
         from unified_settlement.korenet_wiring import KoreChainDLTGateway
         from unified_settlement.routing import RouteCandidate
 
         dest = "0x000000000000000000000000000000000000dEaD"
         sender = "0x000000000000000000000000000000000000c0De"
         attacker = "0x000000000000000000000000000000000000bAd"
+
+        queried_hashes = []
+
+        class FixtureWeb3:
+            @staticmethod
+            def to_checksum_address(value):
+                if not isinstance(value, str) or len(value) != 42:
+                    raise ValueError("invalid fixture address")
+                int(value[2:], 16)
+                return value.lower()
 
         class Eth:
             chain_id = 7777
@@ -864,29 +1447,40 @@ class TestProductionWiring(unittest.TestCase):
 
             @staticmethod
             def get_transaction(tx_hash):
-                return {"from": attacker, "to": dest,
-                        "value": 10 ** 18, "input": "0x"}
+                queried_hashes.append(tx_hash)
+                return {"from": attacker, "to": dest, "value": 10**18, "input": "0x"}
 
         gateway = KoreChainDLTGateway()
         gateway._w3 = SimpleNamespace(eth=Eth())
         gateway._resolve_account = lambda: SimpleNamespace(
             address=sender,
-            sign_transaction=lambda tx: self.fail("must not broadcast a duplicate"))
+            sign_transaction=lambda tx: self.fail("must not broadcast a duplicate"),
+        )
         instruction = SettlementInstruction(
-            origin="DLT", payment_id="DLT-PAY-1",
+            origin="DLT",
+            payment_id="DLT-PAY-1",
             dlt_destination_address=dest,
-            dlt_amount="1", dlt_transaction_hash="0xabc")
-        with patch.dict("os.environ", {"KORECHAIN_SETTLEMENT_TOKEN": ""}):
+            dlt_amount="1",
+            dlt_transaction_hash="0xabc",
+        )
+        with (
+            patch.dict("os.environ", {"KORECHAIN_SETTLEMENT_TOKEN": ""}),
+            patch.dict(sys.modules, {"web3": SimpleNamespace(Web3=FixtureWeb3)}),
+        ):
             result = gateway.broadcast(
-                RouteCandidate(route_type="DLT_NATIVE"), instruction)
+                RouteCandidate(route_type="DLT_NATIVE"), instruction
+            )
 
+        self.assertEqual(queried_hashes, ["0xabc"])
         self.assertFalse(result["accepted"])
         self.assertEqual(result["transaction_hash"], "0xabc")
         self.assertIn("DLT_TX_ADOPTION_FAILED", result["error"])
 
     def test_rail_dispatcher_rejects_synthetic_dispatch(self):
         from korenet_infrastructure.banking_rails.base import (
-            PaymentResponse, PaymentStatus)
+            PaymentResponse,
+            PaymentStatus,
+        )
         from unified_settlement.korenet_wiring import RailDispatcherBankGateway
         from unified_settlement.routing import RouteCandidate
 
@@ -895,17 +1489,20 @@ class TestProductionWiring(unittest.TestCase):
                 return PaymentResponse(
                     status=PaymentStatus.DISPATCHED,
                     rail_reference="SYNTHETIC-RAIL-1",
-                    raw_response={"synthetic": True})
+                    raw_response={"synthetic": True},
+                )
 
         result = RailDispatcherBankGateway(dispatcher=Dispatcher()).submit(
             RouteCandidate(route_type="SEPA", root_reference="ABNANL2AXXX"),
             SettlementInstruction(
-                origin="ISO20022", payment_id="BANK-PAY-1",
+                origin="ISO20022",
+                payment_id="BANK-PAY-1",
                 expected_amount="10.00",
-                expected_currency_or_asset="EUR"))
+                expected_currency_or_asset="EUR",
+            ),
+        )
         self.assertFalse(result["accepted"])
         self.assertIn("SYNTHETIC_DISPATCH_REJECTED", result["error"])
-
 
 
 if __name__ == "__main__":

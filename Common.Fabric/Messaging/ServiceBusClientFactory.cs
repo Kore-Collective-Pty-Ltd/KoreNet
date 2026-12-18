@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using Azure.Core;
 using Azure.Identity;
 using Azure.Messaging.ServiceBus;
 using Common.Fabric.Configuration;
@@ -118,8 +119,8 @@ namespace Common.Fabric.Messaging
             {
                 return TryConstruct(
                     () => options.ClientOptions is null
-                        ? new ServiceBusClient(fqdn, new DefaultAzureCredential())
-                        : new ServiceBusClient(fqdn, new DefaultAzureCredential(), options.ClientOptions),
+                        ? new ServiceBusClient(fqdn, CreateTokenCredential())
+                        : new ServiceBusClient(fqdn, CreateTokenCredential(), options.ClientOptions),
                     logger,
                     options.ClientLabel,
                     mode: "Workload Identity",
@@ -177,8 +178,8 @@ namespace Common.Fabric.Messaging
             {
                 return TryConstruct(
                     () => clientOptions is null
-                        ? new ServiceBusClient(namespaceFqdn, new DefaultAzureCredential())
-                        : new ServiceBusClient(namespaceFqdn, new DefaultAzureCredential(), clientOptions),
+                        ? new ServiceBusClient(namespaceFqdn, CreateTokenCredential())
+                        : new ServiceBusClient(namespaceFqdn, CreateTokenCredential(), clientOptions),
                     logger,
                     clientLabel,
                     mode: "Workload Identity",
@@ -203,6 +204,11 @@ namespace Common.Fabric.Messaging
                 "connection string supplied; client disabled",
                 clientLabel);
             return null;
+        }
+
+        private static TokenCredential CreateTokenCredential()
+        {
+            return global::Common.Fabric.Security.AzureCredentialFactory.Create();
         }
 
         private static ServiceBusClient? TryConstruct(

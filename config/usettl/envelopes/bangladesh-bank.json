@@ -75,7 +75,7 @@
     },
     {
       "ref": "config/usettl/pairing-manifests/bangladesh-bank.json",
-      "sha256": "898a168a2084c25cd3070545784ff1c56950c555584fd835a4f587c7bf219157",
+      "sha256": "8376d8e74088e369ab18639259d79f464f8e7c1cf1156db59ddc1402927f2f81",
       "kind": "ksscp-pairing-manifest"
     },
     {
@@ -95,15 +95,15 @@
   "routing": {
     "subject": "usettl.member.node.state",
     "partitionKey": "bangladesh-bank",
-    "namespace": "korenet-servicebus",
+    "namespace": "korenet-servicebus-premium",
     "topic": "usettl-member-events",
     "messageIdSource": "eventId",
     "publishState": "PUBLISHABLE",
     "topicNote": "Provisioned by infra/bicep/usettl-member-servicebus.bicep; publish receipts are recorded under artifacts/usettl/member-envelope-publish."
   },
-  "eventId": "2dbfd5e4-a1e8-5dfd-b2cf-f6f6fb2a6edd",
-  "eventTimeUtc": "2026-12-01T10:23:37Z",
-  "correlationId": "51fbacfd-ab8e-548d-876c-e6085141bab5",
-  "runId": "b4bb66ec-8ad9-5c7e-bb0b-f5bf07d2d755",
-  "idempotencyKey": "364d67d5b1e161f58667e36a3865ec3f06ab7592195ce0bf0ce5c16b0ea3438d"
+  "eventId": "7e166723-3fbb-58b7-afb1-f0334bdda931",
+  "eventTimeUtc": "2026-12-18T04:22:56Z",
+  "correlationId": "02ea1dd8-82a9-544c-b8ba-28eafe44501d",
+  "runId": "76cc7c42-2db9-567e-8697-01832f558108",
+  "idempotencyKey": "fb27c2a0fc096c4a96b42179c295518ecafb55828fe50bbb8e536eabfed8efae"
 }
