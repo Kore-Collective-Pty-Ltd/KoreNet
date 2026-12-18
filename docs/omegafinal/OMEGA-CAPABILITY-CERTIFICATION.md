@@ -4,9 +4,6 @@
 > Certification is derived from the live OmegaOmega end-state evaluator snapshot,
 > never self-asserted. A capability is CERTIFIED only when the evaluator reports
 > `Certified` with independently `Verified` evidence and no blockers or findings.
-> The evaluator's live state is internal attainment evidence; sovereign certification
-> additionally requires non-probe provenance, a distinct verifier identity and a
-> sealed independent MQSGA audit reference.
 
 - Evidence snapshot: `config/supernodes/omega-endstate-evidence.v1.json` (read-only GET of `https://omega-portal.korenet.cloud` at 2026-12-17T05:16:33Z)
 - Host SuperNode: `SN-CORE-OMEGA-ENDSTATE`
@@ -35,7 +32,7 @@
 | ALL | KoreNet platform engineering (AKS cluster admin) — owner approval required (RBAC) | recovery_verified is unmet for every entry (probe result recovery:no-owner-chain, container posture 401): the portal ServiceAccount cannot read its own pod -> ReplicaSet -> Deployment chain. Needs a namespaced read-only Role (get pods/replicasets/deployments) bound to that ServiceAccount, then a recorded rollout/rollback recovery drill. |
 | ALL | Bryan Maiden / OMEGAFINAL Certification Authority (independent human verifier) | Certified requires independently verified evidence and an MQSGA audit reference per entry; all 76 live records are probe-sourced with no mqsgaAuditId. Needs verifier attestation via the authenticated /omega/evidence verification endpoint. |
 | ALL | KoreNet engineering / CI | config/certification/omega-certification-evidence.v1.json records all 16 release checks (BUILD..AUDIT) as NOT_RUN; needs run artefacts for the deployed portal image. |
-| OMEGA-A17, OMEGA-A18, OMEGA-A19, OMEGA-A20, OMEGA-A21, OMEGA-A22, OMEGA-A23, OMEGA-A24, OMEGA-A25, OMEGA-A26, OMEGA-A27, OMEGA-A28, OMEGA-A29, OMEGA-A30, OMEGA-A31 | KoreNet platform engineering (deployment) | OmegaInfinityPrime, OmegaFederation, OmegaMemory, OmegaCommand, OmegaTopology and the ten world-expert/enterprise advanced capabilities are in the repository catalogue (91 entries) but not in the deployed portal snapshot (76 entries; probe 404). Needs a portal image built from current main rolled out through the governed deploy path. |
+| OMEGA-A17 | KoreNet platform engineering (deployment) | OmegaInfinityPrime is in the repository catalogue (77 entries) but not in the deployed portal (76 entries; probe 404). Needs a portal image built from current main rolled out through the governed deploy path. |
 | OMEGASETTLEMENT, OMEGA-44, OMEGA-35, OMEGALIQUIDITY | Each bank (see SUPERNODE-CERTIFICATION-MATRIX.md blockers) | Internal probes cannot certify settlement, finality, bank onboarding or liquidity for institutional nodes; bank-authored SETTLEMENT_FINALITY / INSTITUTION_AGREEMENT evidence is required. |
 | OMEGAORCHESTRATION | Operator of the original external General Benjii (unidentified) | SN-AI-GENERAL-BENJII-EXTERNAL stays NOT_VERIFIED; internal Benjii Prime does not satisfy it. Needs tenant/project, agent ID, endpoint, OAuth audience/scopes and memory grant from the external operator. |
 
@@ -56,107 +53,112 @@
 | SN-BANK-ZA-ITHALA | 0/3 | OMEGASETTLEMENT, OMEGALIQUIDITY, OMEGA-35 |
 | SN-BANK-ZA-TYMEBANK | 0/3 | OMEGASETTLEMENT, OMEGALIQUIDITY, OMEGA-35 |
 | SN-BANK-ZA-BANKZERO | 0/3 | OMEGASETTLEMENT, OMEGALIQUIDITY, OMEGA-35 |
+| SN-BANK-ZA-RMB | 0/3 | OMEGASETTLEMENT, OMEGALIQUIDITY, OMEGA-35 |
+| SN-BANK-ZA-DISCOVERY | 0/3 | OMEGASETTLEMENT, OMEGALIQUIDITY, OMEGA-35 |
+| SN-BANK-ZA-GRINDROD | 0/3 | OMEGASETTLEMENT, OMEGALIQUIDITY, OMEGA-35 |
+| SN-BANK-ZA-SASFIN | 0/3 | OMEGASETTLEMENT, OMEGALIQUIDITY, OMEGA-35 |
+| SN-BANK-ZA-UBANK | 0/3 | OMEGASETTLEMENT, OMEGALIQUIDITY, OMEGA-35 |
+| SN-BANK-ZA-EML-MUTUAL | 0/3 | OMEGASETTLEMENT, OMEGALIQUIDITY, OMEGA-35 |
+| SN-BANK-ZA-STANLIB | 0/3 | OMEGASETTLEMENT, OMEGALIQUIDITY, OMEGA-35 |
 | SN-BANK-SK-CSOB | 0/3 | OMEGASETTLEMENT, OMEGALIQUIDITY, OMEGA-35 |
 | SN-BANK-LU-EFG | 0/3 | OMEGASETTLEMENT, OMEGALIQUIDITY, OMEGA-35 |
 | SN-BANK-BH-SGBD | 0/3 | OMEGASETTLEMENT, OMEGALIQUIDITY, OMEGA-35 |
-| SN-CORE-KOREID | 0/4 | OMEGA-28, OMEGA-A23, OMEGA-A27, OMEGA-A28 |
-| SN-CORE-OMNIVIEW | 0/2 | OMEGA-A04, OMEGA-A20 |
-| SN-CORE-SENTINEL | 0/4 | OMEGA-26, OMEGA-A23, OMEGA-A27, OMEGA-A28 |
-| SN-CORE-KOREORACLE | 0/2 | OMEGA-A06, OMEGA-A29 |
-| SN-CHAIN-KORECHAIN | 0/4 | OMEGA-36, OMEGA-44, OMEGA-A25, OMEGA-A30 |
-| SN-TREASURY-KOREVAULTS | 0/3 | OMEGALEDGER, OMEGA-24, OMEGA-A26 |
-| SN-SETTLE-PCF | 0/3 | OMEGASETTLEMENT, OMEGA-44, OMEGA-A26 |
-| SN-CORE-OMEGAPRIME | 0/3 | OMEGA-04, OMEGA-A22, OMEGA-A31 |
-| SN-CORE-KOREMESH | 0/3 | OMEGA-10, OMEGA-21, OMEGA-A21 |
+| SN-CORE-KOREID | 0/1 | OMEGA-28 |
+| SN-CORE-OMNIVIEW | 0/1 | OMEGA-A04 |
+| SN-CORE-SENTINEL | 0/1 | OMEGA-26 |
+| SN-CORE-KOREORACLE | 0/1 | OMEGA-A06 |
+| SN-CHAIN-KORECHAIN | 0/2 | OMEGA-36, OMEGA-44 |
+| SN-TREASURY-KOREVAULTS | 0/2 | OMEGALEDGER, OMEGA-24 |
+| SN-SETTLE-PCF | 0/2 | OMEGASETTLEMENT, OMEGA-44 |
+| SN-CORE-OMEGAPRIME | 0/1 | OMEGA-04 |
+| SN-CORE-KOREMESH | 0/2 | OMEGA-10, OMEGA-21 |
 | SN-CORE-OMEGA-ENDSTATE | 0/91 | all catalogue entries |
-| SN-AI-BENJII-PRIME | 0/4 | OMEGAORCHESTRATION, OMEGA-A18, OMEGA-A19, OMEGA-A24 |
-| SN-AI-INSPECTOR-GADGET | 0/2 | OMEGA-48, OMEGA-A27 |
-| SN-AI-VECTORMESH | 0/4 | OMEGAINTELLIGENCE, OMEGA-A19, OMEGA-A24, OMEGA-A29 |
-| SN-AI-GENERAL-BENJII-EXTERNAL | 0/2 | OMEGAORCHESTRATION, OMEGA-A18 |
-| SN-AI-CHATGPT | 0/1 | OMEGA-A18 |
-| SN-AI-COPILOT-TEAMS | 0/1 | OMEGA-A18 |
+| SN-AI-BENJII-PRIME | 0/1 | OMEGAORCHESTRATION |
+| SN-AI-INSPECTOR-GADGET | 0/1 | OMEGA-48 |
+| SN-AI-VECTORMESH | 0/1 | OMEGAINTELLIGENCE |
+| SN-AI-GENERAL-BENJII-EXTERNAL | 0/1 | OMEGAORCHESTRATION |
 
 ## Capabilities
 
 | ID | Name | Tier | Live state | Certification | Reasons |
 |---|---|---|---|---|---|
-| OMEGA-01 | OmegaTranscendental | 20 | Certified | NOT_CERTIFIED | evidence is internal probe output, not independent certification evidence; independent verifier identity missing; sealed MQSGA audit reference missing |
-| OMEGA-02 | OmegaCelestial | 20 | Certified | NOT_CERTIFIED | evidence is internal probe output, not independent certification evidence; independent verifier identity missing; sealed MQSGA audit reference missing |
-| OMEGA-03 | OmegaUltra | 20 | Certified | NOT_CERTIFIED | evidence is internal probe output, not independent certification evidence; independent verifier identity missing; sealed MQSGA audit reference missing |
-| OMEGA-04 | OmegaPrime | 20 | Certified | NOT_CERTIFIED | evidence is internal probe output, not independent certification evidence; independent verifier identity missing; sealed MQSGA audit reference missing |
-| OMEGA-05 | Omega777 | 20 | Certified | NOT_CERTIFIED | evidence is internal probe output, not independent certification evidence; independent verifier identity missing; sealed MQSGA audit reference missing |
-| OMEGA-06 | OmegaUnification | 20 | Certified | NOT_CERTIFIED | evidence is internal probe output, not independent certification evidence; independent verifier identity missing; sealed MQSGA audit reference missing |
-| OMEGA-07 | OmegaConvergence | 20 | Certified | NOT_CERTIFIED | evidence is internal probe output, not independent certification evidence; independent verifier identity missing; sealed MQSGA audit reference missing |
-| OMEGA-08 | OmegaGenesis | 20 | Certified | NOT_CERTIFIED | evidence is internal probe output, not independent certification evidence; independent verifier identity missing; sealed MQSGA audit reference missing |
-| OMEGA-09 | OmegaContinuum | 20 | Certified | NOT_CERTIFIED | evidence is internal probe output, not independent certification evidence; independent verifier identity missing; sealed MQSGA audit reference missing |
-| OMEGA-10 | OmegaNexus | 20 | Certified | NOT_CERTIFIED | evidence is internal probe output, not independent certification evidence; independent verifier identity missing; sealed MQSGA audit reference missing |
-| OMEGA-11 | OmegaSingularity | 20 | Certified | NOT_CERTIFIED | evidence is internal probe output, not independent certification evidence; independent verifier identity missing; sealed MQSGA audit reference missing |
-| OMEGA-12 | OmegaResonance | 20 | Certified | NOT_CERTIFIED | evidence is internal probe output, not independent certification evidence; independent verifier identity missing; sealed MQSGA audit reference missing |
-| OMEGA-13 | OmegaOmniscience | 20 | Certified | NOT_CERTIFIED | evidence is internal probe output, not independent certification evidence; independent verifier identity missing; sealed MQSGA audit reference missing |
-| OMEGA-14 | OmegaSymmetry | 20 | Certified | NOT_CERTIFIED | evidence is internal probe output, not independent certification evidence; independent verifier identity missing; sealed MQSGA audit reference missing |
-| OMEGA-15 | OmegaEternity | 20 | Certified | NOT_CERTIFIED | evidence is internal probe output, not independent certification evidence; independent verifier identity missing; sealed MQSGA audit reference missing |
-| OMEGA-16 | OmegaEquilibrium | 20 | Certified | NOT_CERTIFIED | evidence is internal probe output, not independent certification evidence; independent verifier identity missing; sealed MQSGA audit reference missing |
-| OMEGA-17 | OmegaSynthesis | 20 | Certified | NOT_CERTIFIED | evidence is internal probe output, not independent certification evidence; independent verifier identity missing; sealed MQSGA audit reference missing |
-| OMEGA-18 | OmegaAutogenesis | 20 | Certified | NOT_CERTIFIED | evidence is internal probe output, not independent certification evidence; independent verifier identity missing; sealed MQSGA audit reference missing |
-| OMEGAAUTONOMY | OmegaAutonomy | 20 | Certified | NOT_CERTIFIED | evidence is internal probe output, not independent certification evidence; independent verifier identity missing; sealed MQSGA audit reference missing |
-| OMEGAINTELLIGENCE | OmegaIntelligence | 20 | Certified | NOT_CERTIFIED | evidence is internal probe output, not independent certification evidence; independent verifier identity missing; sealed MQSGA audit reference missing |
-| OMEGATRUST | OmegaTrust | 20 | Certified | NOT_CERTIFIED | evidence is internal probe output, not independent certification evidence; independent verifier identity missing; sealed MQSGA audit reference missing |
-| OMEGASECURITY | OmegaSecurity | 20 | Certified | NOT_CERTIFIED | evidence is internal probe output, not independent certification evidence; independent verifier identity missing; sealed MQSGA audit reference missing |
-| OMEGAGOVERNANCE | OmegaGovernance | 20 | Certified | NOT_CERTIFIED | evidence is internal probe output, not independent certification evidence; independent verifier identity missing; sealed MQSGA audit reference missing |
-| OMEGALEDGER | OmegaLedger | 20 | Certified | NOT_CERTIFIED | evidence is internal probe output, not independent certification evidence; independent verifier identity missing; sealed MQSGA audit reference missing |
-| OMEGASETTLEMENT | OmegaSettlement | 20 | Certified | NOT_CERTIFIED | evidence is internal probe output, not independent certification evidence; independent verifier identity missing; sealed MQSGA audit reference missing |
-| OMEGALIQUIDITY | OmegaLiquidity | 20 | Certified | NOT_CERTIFIED | evidence is internal probe output, not independent certification evidence; independent verifier identity missing; sealed MQSGA audit reference missing |
-| OMEGAORCHESTRATION | OmegaOrchestration | 20 | Certified | NOT_CERTIFIED | evidence is internal probe output, not independent certification evidence; independent verifier identity missing; sealed MQSGA audit reference missing |
-| OMEGAASSURANCE | OmegaAssurance | 20 | Certified | NOT_CERTIFIED | evidence is internal probe output, not independent certification evidence; independent verifier identity missing; sealed MQSGA audit reference missing |
-| OMEGA-19 | OmegaFull | 20 | Certified | NOT_CERTIFIED | evidence is internal probe output, not independent certification evidence; independent verifier identity missing; sealed MQSGA audit reference missing |
-| OMEGA-20 | OmegaFinal | 20 | Certified | NOT_CERTIFIED | evidence is internal probe output, not independent certification evidence; independent verifier identity missing; sealed MQSGA audit reference missing |
-| OMEGA-21 | OmegaFabric | 30 | Certified | NOT_CERTIFIED | evidence is internal probe output, not independent certification evidence; independent verifier identity missing; sealed MQSGA audit reference missing |
-| OMEGA-22 | OmegaEdge | 30 | Certified | NOT_CERTIFIED | evidence is internal probe output, not independent certification evidence; independent verifier identity missing; sealed MQSGA audit reference missing |
-| OMEGA-23 | OmegaGateway | 30 | Certified | NOT_CERTIFIED | evidence is internal probe output, not independent certification evidence; independent verifier identity missing; sealed MQSGA audit reference missing |
-| OMEGA-24 | OmegaWallet | 30 | Certified | NOT_CERTIFIED | evidence is internal probe output, not independent certification evidence; independent verifier identity missing; sealed MQSGA audit reference missing |
-| OMEGA-25 | OmegaPipeline | 30 | Certified | NOT_CERTIFIED | evidence is internal probe output, not independent certification evidence; independent verifier identity missing; sealed MQSGA audit reference missing |
-| OMEGA-26 | OmegaSentinel | 30 | Certified | NOT_CERTIFIED | evidence is internal probe output, not independent certification evidence; independent verifier identity missing; sealed MQSGA audit reference missing |
-| OMEGA-27 | OmegaWorkflow | 30 | Certified | NOT_CERTIFIED | evidence is internal probe output, not independent certification evidence; independent verifier identity missing; sealed MQSGA audit reference missing |
-| OMEGA-28 | OmegaIdentity | 30 | Certified | NOT_CERTIFIED | evidence is internal probe output, not independent certification evidence; independent verifier identity missing; sealed MQSGA audit reference missing |
-| OMEGA-29 | OmegaBusiness | 30 | Certified | NOT_CERTIFIED | evidence is internal probe output, not independent certification evidence; independent verifier identity missing; sealed MQSGA audit reference missing |
-| OMEGA-30 | OmegaCertification | 30 | Certified | NOT_CERTIFIED | evidence is internal probe output, not independent certification evidence; independent verifier identity missing; sealed MQSGA audit reference missing |
-| OMEGA-31 | OmegaTruth | 40 | Certified | NOT_CERTIFIED | evidence is internal probe output, not independent certification evidence; independent verifier identity missing; sealed MQSGA audit reference missing |
-| OMEGA-32 | OmegaRipples | 40 | Certified | NOT_CERTIFIED | evidence is internal probe output, not independent certification evidence; independent verifier identity missing; sealed MQSGA audit reference missing |
-| OMEGA-33 | OmegaHarmonics | 40 | Certified | NOT_CERTIFIED | evidence is internal probe output, not independent certification evidence; independent verifier identity missing; sealed MQSGA audit reference missing |
-| OMEGA-34 | OmegaMerge | 40 | Certified | NOT_CERTIFIED | evidence is internal probe output, not independent certification evidence; independent verifier identity missing; sealed MQSGA audit reference missing |
-| OMEGA-35 | OmegaBankFactory | 40 | Certified | NOT_CERTIFIED | evidence is internal probe output, not independent certification evidence; independent verifier identity missing; sealed MQSGA audit reference missing |
-| OMEGA-36 | OmegaNodes | 40 | Certified | NOT_CERTIFIED | evidence is internal probe output, not independent certification evidence; independent verifier identity missing; sealed MQSGA audit reference missing |
-| OMEGA-37 | OmegaControl | 40 | Certified | NOT_CERTIFIED | evidence is internal probe output, not independent certification evidence; independent verifier identity missing; sealed MQSGA audit reference missing |
-| OMEGA-38 | OmegaConfig | 40 | Certified | NOT_CERTIFIED | evidence is internal probe output, not independent certification evidence; independent verifier identity missing; sealed MQSGA audit reference missing |
-| OMEGA-39 | OmegaDeploy | 40 | Certified | NOT_CERTIFIED | evidence is internal probe output, not independent certification evidence; independent verifier identity missing; sealed MQSGA audit reference missing |
-| OMEGA-40 | OmegaStress | 40 | Certified | NOT_CERTIFIED | evidence is internal probe output, not independent certification evidence; independent verifier identity missing; sealed MQSGA audit reference missing |
-| OMEGA-41 | OmegaDigitalTwin | 50 | Certified | NOT_CERTIFIED | evidence is internal probe output, not independent certification evidence; independent verifier identity missing; sealed MQSGA audit reference missing |
-| OMEGA-42 | OmegaCausality | 50 | Certified | NOT_CERTIFIED | evidence is internal probe output, not independent certification evidence; independent verifier identity missing; sealed MQSGA audit reference missing |
-| OMEGA-43 | OmegaPredict | 50 | Certified | NOT_CERTIFIED | evidence is internal probe output, not independent certification evidence; independent verifier identity missing; sealed MQSGA audit reference missing |
-| OMEGA-44 | OmegaFinality | 50 | Certified | NOT_CERTIFIED | evidence is internal probe output, not independent certification evidence; independent verifier identity missing; sealed MQSGA audit reference missing |
-| OMEGA-45 | OmegaRecovery | 50 | Certified | NOT_CERTIFIED | evidence is internal probe output, not independent certification evidence; independent verifier identity missing; sealed MQSGA audit reference missing |
-| OMEGA-46 | OmegaCommerce | 50 | Certified | NOT_CERTIFIED | evidence is internal probe output, not independent certification evidence; independent verifier identity missing; sealed MQSGA audit reference missing |
-| OMEGA-47 | OmegaAcademy | 50 | Certified | NOT_CERTIFIED | evidence is internal probe output, not independent certification evidence; independent verifier identity missing; sealed MQSGA audit reference missing |
-| OMEGA-48 | OmegaAudit | 50 | Certified | NOT_CERTIFIED | evidence is internal probe output, not independent certification evidence; independent verifier identity missing; sealed MQSGA audit reference missing |
-| OMEGA-49 | OmegaSynchrony | 50 | Certified | NOT_CERTIFIED | evidence is internal probe output, not independent certification evidence; independent verifier identity missing; sealed MQSGA audit reference missing |
-| OMEGA-50 | OmegaEvolution | 50 | Certified | NOT_CERTIFIED | evidence is internal probe output, not independent certification evidence; independent verifier identity missing; sealed MQSGA audit reference missing |
-| OMEGA-A01 | OmegaCelestial | 60 | Certified | NOT_CERTIFIED | evidence is internal probe output, not independent certification evidence; independent verifier identity missing; sealed MQSGA audit reference missing |
-| OMEGA-A02 | OmegaTranscendental | 60 | Certified | NOT_CERTIFIED | evidence is internal probe output, not independent certification evidence; independent verifier identity missing; sealed MQSGA audit reference missing |
-| OMEGA-A03 | OmegaAbsolute | 60 | Certified | NOT_CERTIFIED | evidence is internal probe output, not independent certification evidence; independent verifier identity missing; sealed MQSGA audit reference missing |
-| OMEGA-A04 | OmegaOmniVision | 60 | Certified | NOT_CERTIFIED | evidence is internal probe output, not independent certification evidence; independent verifier identity missing; sealed MQSGA audit reference missing |
-| OMEGA-A05 | OmegaResonance | 60 | Certified | NOT_CERTIFIED | evidence is internal probe output, not independent certification evidence; independent verifier identity missing; sealed MQSGA audit reference missing |
-| OMEGA-A06 | OmegaHorizon | 60 | Certified | NOT_CERTIFIED | evidence is internal probe output, not independent certification evidence; independent verifier identity missing; sealed MQSGA audit reference missing |
-| OMEGA-A07 | OmegaSingularity | 60 | Certified | NOT_CERTIFIED | evidence is internal probe output, not independent certification evidence; independent verifier identity missing; sealed MQSGA audit reference missing |
-| OMEGA-A08 | OmegaSovereign | 60 | Certified | NOT_CERTIFIED | evidence is internal probe output, not independent certification evidence; independent verifier identity missing; sealed MQSGA audit reference missing |
-| OMEGA-A09 | OmegaRegenesis | 60 | Certified | NOT_CERTIFIED | evidence is internal probe output, not independent certification evidence; independent verifier identity missing; sealed MQSGA audit reference missing |
-| OMEGA-A10 | OmegaEternal | 60 | Certified | NOT_CERTIFIED | evidence is internal probe output, not independent certification evidence; independent verifier identity missing; sealed MQSGA audit reference missing |
-| OMEGA-A11 | OmegaMetamorphosis | 60 | Certified | NOT_CERTIFIED | evidence is internal probe output, not independent certification evidence; independent verifier identity missing; sealed MQSGA audit reference missing |
-| OMEGA-A12 | OmegaCoherence | 60 | Certified | NOT_CERTIFIED | evidence is internal probe output, not independent certification evidence; independent verifier identity missing; sealed MQSGA audit reference missing |
-| OMEGA-A13 | OmegaVanguard | 60 | Certified | NOT_CERTIFIED | evidence is internal probe output, not independent certification evidence; independent verifier identity missing; sealed MQSGA audit reference missing |
-| OMEGA-A14 | OmegaQuorum | 60 | Certified | NOT_CERTIFIED | evidence is internal probe output, not independent certification evidence; independent verifier identity missing; sealed MQSGA audit reference missing |
-| OMEGA-A15 | OmegaOmega | 60 | Certified | NOT_CERTIFIED | evidence is internal probe output, not independent certification evidence; independent verifier identity missing; sealed MQSGA audit reference missing |
-| OMEGA-A16 | OmegaInfinity | 60 | Certified | NOT_CERTIFIED | evidence is internal probe output, not independent certification evidence; independent verifier identity missing; sealed MQSGA audit reference missing |
-| OMEGA-A17 | OmegaInfinityPrime | 60 | Certified | NOT_CERTIFIED | evidence is internal probe output, not independent certification evidence; independent verifier identity missing; sealed MQSGA audit reference missing |
+| OMEGA-01 | OmegaTranscendental | 20 | Certified | NOT_CERTIFIED | evidence is internal probe output, not independent certification evidence; MQSGA audit reference is missing |
+| OMEGA-02 | OmegaCelestial | 20 | Certified | NOT_CERTIFIED | evidence is internal probe output, not independent certification evidence; MQSGA audit reference is missing |
+| OMEGA-03 | OmegaUltra | 20 | Certified | NOT_CERTIFIED | evidence is internal probe output, not independent certification evidence; MQSGA audit reference is missing |
+| OMEGA-04 | OmegaPrime | 20 | Certified | NOT_CERTIFIED | evidence is internal probe output, not independent certification evidence; MQSGA audit reference is missing |
+| OMEGA-05 | Omega777 | 20 | Certified | NOT_CERTIFIED | evidence is internal probe output, not independent certification evidence; MQSGA audit reference is missing |
+| OMEGA-06 | OmegaUnification | 20 | Certified | NOT_CERTIFIED | evidence is internal probe output, not independent certification evidence; MQSGA audit reference is missing |
+| OMEGA-07 | OmegaConvergence | 20 | Certified | NOT_CERTIFIED | evidence is internal probe output, not independent certification evidence; MQSGA audit reference is missing |
+| OMEGA-08 | OmegaGenesis | 20 | Certified | NOT_CERTIFIED | evidence is internal probe output, not independent certification evidence; MQSGA audit reference is missing |
+| OMEGA-09 | OmegaContinuum | 20 | Certified | NOT_CERTIFIED | evidence is internal probe output, not independent certification evidence; MQSGA audit reference is missing |
+| OMEGA-10 | OmegaNexus | 20 | Certified | NOT_CERTIFIED | evidence is internal probe output, not independent certification evidence; MQSGA audit reference is missing |
+| OMEGA-11 | OmegaSingularity | 20 | Certified | NOT_CERTIFIED | evidence is internal probe output, not independent certification evidence; MQSGA audit reference is missing |
+| OMEGA-12 | OmegaResonance | 20 | Certified | NOT_CERTIFIED | evidence is internal probe output, not independent certification evidence; MQSGA audit reference is missing |
+| OMEGA-13 | OmegaOmniscience | 20 | Certified | NOT_CERTIFIED | evidence is internal probe output, not independent certification evidence; MQSGA audit reference is missing |
+| OMEGA-14 | OmegaSymmetry | 20 | Certified | NOT_CERTIFIED | evidence is internal probe output, not independent certification evidence; MQSGA audit reference is missing |
+| OMEGA-15 | OmegaEternity | 20 | Certified | NOT_CERTIFIED | evidence is internal probe output, not independent certification evidence; MQSGA audit reference is missing |
+| OMEGA-16 | OmegaEquilibrium | 20 | Certified | NOT_CERTIFIED | evidence is internal probe output, not independent certification evidence; MQSGA audit reference is missing |
+| OMEGA-17 | OmegaSynthesis | 20 | Certified | NOT_CERTIFIED | evidence is internal probe output, not independent certification evidence; MQSGA audit reference is missing |
+| OMEGA-18 | OmegaAutogenesis | 20 | Certified | NOT_CERTIFIED | evidence is internal probe output, not independent certification evidence; MQSGA audit reference is missing |
+| OMEGAAUTONOMY | OmegaAutonomy | 20 | Certified | NOT_CERTIFIED | evidence is internal probe output, not independent certification evidence; MQSGA audit reference is missing |
+| OMEGAINTELLIGENCE | OmegaIntelligence | 20 | Certified | NOT_CERTIFIED | evidence is internal probe output, not independent certification evidence; MQSGA audit reference is missing |
+| OMEGATRUST | OmegaTrust | 20 | Certified | NOT_CERTIFIED | evidence is internal probe output, not independent certification evidence; MQSGA audit reference is missing |
+| OMEGASECURITY | OmegaSecurity | 20 | Certified | NOT_CERTIFIED | evidence is internal probe output, not independent certification evidence; MQSGA audit reference is missing |
+| OMEGAGOVERNANCE | OmegaGovernance | 20 | Certified | NOT_CERTIFIED | evidence is internal probe output, not independent certification evidence; MQSGA audit reference is missing |
+| OMEGALEDGER | OmegaLedger | 20 | Certified | NOT_CERTIFIED | evidence is internal probe output, not independent certification evidence; MQSGA audit reference is missing |
+| OMEGASETTLEMENT | OmegaSettlement | 20 | Certified | NOT_CERTIFIED | evidence is internal probe output, not independent certification evidence; MQSGA audit reference is missing |
+| OMEGALIQUIDITY | OmegaLiquidity | 20 | Certified | NOT_CERTIFIED | evidence is internal probe output, not independent certification evidence; MQSGA audit reference is missing |
+| OMEGAORCHESTRATION | OmegaOrchestration | 20 | Certified | NOT_CERTIFIED | evidence is internal probe output, not independent certification evidence; MQSGA audit reference is missing |
+| OMEGAASSURANCE | OmegaAssurance | 20 | Certified | NOT_CERTIFIED | evidence is internal probe output, not independent certification evidence; MQSGA audit reference is missing |
+| OMEGA-19 | OmegaFull | 20 | Certified | NOT_CERTIFIED | evidence is internal probe output, not independent certification evidence; MQSGA audit reference is missing |
+| OMEGA-20 | OmegaFinal | 20 | Certified | NOT_CERTIFIED | evidence is internal probe output, not independent certification evidence; MQSGA audit reference is missing |
+| OMEGA-21 | OmegaFabric | 30 | Certified | NOT_CERTIFIED | evidence is internal probe output, not independent certification evidence; MQSGA audit reference is missing |
+| OMEGA-22 | OmegaEdge | 30 | Certified | NOT_CERTIFIED | evidence is internal probe output, not independent certification evidence; MQSGA audit reference is missing |
+| OMEGA-23 | OmegaGateway | 30 | Certified | NOT_CERTIFIED | evidence is internal probe output, not independent certification evidence; MQSGA audit reference is missing |
+| OMEGA-24 | OmegaWallet | 30 | Certified | NOT_CERTIFIED | evidence is internal probe output, not independent certification evidence; MQSGA audit reference is missing |
+| OMEGA-25 | OmegaPipeline | 30 | Certified | NOT_CERTIFIED | evidence is internal probe output, not independent certification evidence; MQSGA audit reference is missing |
+| OMEGA-26 | OmegaSentinel | 30 | Certified | NOT_CERTIFIED | evidence is internal probe output, not independent certification evidence; MQSGA audit reference is missing |
+| OMEGA-27 | OmegaWorkflow | 30 | Certified | NOT_CERTIFIED | evidence is internal probe output, not independent certification evidence; MQSGA audit reference is missing |
+| OMEGA-28 | OmegaIdentity | 30 | Certified | NOT_CERTIFIED | evidence is internal probe output, not independent certification evidence; MQSGA audit reference is missing |
+| OMEGA-29 | OmegaBusiness | 30 | Certified | NOT_CERTIFIED | evidence is internal probe output, not independent certification evidence; MQSGA audit reference is missing |
+| OMEGA-30 | OmegaCertification | 30 | Certified | NOT_CERTIFIED | evidence is internal probe output, not independent certification evidence; MQSGA audit reference is missing |
+| OMEGA-31 | OmegaTruth | 40 | Certified | NOT_CERTIFIED | evidence is internal probe output, not independent certification evidence; MQSGA audit reference is missing |
+| OMEGA-32 | OmegaRipples | 40 | Certified | NOT_CERTIFIED | evidence is internal probe output, not independent certification evidence; MQSGA audit reference is missing |
+| OMEGA-33 | OmegaHarmonics | 40 | Certified | NOT_CERTIFIED | evidence is internal probe output, not independent certification evidence; MQSGA audit reference is missing |
+| OMEGA-34 | OmegaMerge | 40 | Certified | NOT_CERTIFIED | evidence is internal probe output, not independent certification evidence; MQSGA audit reference is missing |
+| OMEGA-35 | OmegaBankFactory | 40 | Certified | NOT_CERTIFIED | evidence is internal probe output, not independent certification evidence; MQSGA audit reference is missing |
+| OMEGA-36 | OmegaNodes | 40 | Certified | NOT_CERTIFIED | evidence is internal probe output, not independent certification evidence; MQSGA audit reference is missing |
+| OMEGA-37 | OmegaControl | 40 | Certified | NOT_CERTIFIED | evidence is internal probe output, not independent certification evidence; MQSGA audit reference is missing |
+| OMEGA-38 | OmegaConfig | 40 | Certified | NOT_CERTIFIED | evidence is internal probe output, not independent certification evidence; MQSGA audit reference is missing |
+| OMEGA-39 | OmegaDeploy | 40 | Certified | NOT_CERTIFIED | evidence is internal probe output, not independent certification evidence; MQSGA audit reference is missing |
+| OMEGA-40 | OmegaStress | 40 | Certified | NOT_CERTIFIED | evidence is internal probe output, not independent certification evidence; MQSGA audit reference is missing |
+| OMEGA-41 | OmegaDigitalTwin | 50 | Certified | NOT_CERTIFIED | evidence is internal probe output, not independent certification evidence; MQSGA audit reference is missing |
+| OMEGA-42 | OmegaCausality | 50 | Certified | NOT_CERTIFIED | evidence is internal probe output, not independent certification evidence; MQSGA audit reference is missing |
+| OMEGA-43 | OmegaPredict | 50 | Certified | NOT_CERTIFIED | evidence is internal probe output, not independent certification evidence; MQSGA audit reference is missing |
+| OMEGA-44 | OmegaFinality | 50 | Certified | NOT_CERTIFIED | evidence is internal probe output, not independent certification evidence; MQSGA audit reference is missing |
+| OMEGA-45 | OmegaRecovery | 50 | Certified | NOT_CERTIFIED | evidence is internal probe output, not independent certification evidence; MQSGA audit reference is missing |
+| OMEGA-46 | OmegaCommerce | 50 | Certified | NOT_CERTIFIED | evidence is internal probe output, not independent certification evidence; MQSGA audit reference is missing |
+| OMEGA-47 | OmegaAcademy | 50 | Certified | NOT_CERTIFIED | evidence is internal probe output, not independent certification evidence; MQSGA audit reference is missing |
+| OMEGA-48 | OmegaAudit | 50 | Certified | NOT_CERTIFIED | evidence is internal probe output, not independent certification evidence; MQSGA audit reference is missing |
+| OMEGA-49 | OmegaSynchrony | 50 | Certified | NOT_CERTIFIED | evidence is internal probe output, not independent certification evidence; MQSGA audit reference is missing |
+| OMEGA-50 | OmegaEvolution | 50 | Certified | NOT_CERTIFIED | evidence is internal probe output, not independent certification evidence; MQSGA audit reference is missing |
+| OMEGA-A01 | OmegaCelestial | 60 | Certified | NOT_CERTIFIED | evidence is internal probe output, not independent certification evidence; MQSGA audit reference is missing |
+| OMEGA-A02 | OmegaTranscendental | 60 | Certified | NOT_CERTIFIED | evidence is internal probe output, not independent certification evidence; MQSGA audit reference is missing |
+| OMEGA-A03 | OmegaAbsolute | 60 | Certified | NOT_CERTIFIED | evidence is internal probe output, not independent certification evidence; MQSGA audit reference is missing |
+| OMEGA-A04 | OmegaOmniVision | 60 | Certified | NOT_CERTIFIED | evidence is internal probe output, not independent certification evidence; MQSGA audit reference is missing |
+| OMEGA-A05 | OmegaResonance | 60 | Certified | NOT_CERTIFIED | evidence is internal probe output, not independent certification evidence; MQSGA audit reference is missing |
+| OMEGA-A06 | OmegaHorizon | 60 | Certified | NOT_CERTIFIED | evidence is internal probe output, not independent certification evidence; MQSGA audit reference is missing |
+| OMEGA-A07 | OmegaSingularity | 60 | Certified | NOT_CERTIFIED | evidence is internal probe output, not independent certification evidence; MQSGA audit reference is missing |
+| OMEGA-A08 | OmegaSovereign | 60 | Certified | NOT_CERTIFIED | evidence is internal probe output, not independent certification evidence; MQSGA audit reference is missing |
+| OMEGA-A09 | OmegaRegenesis | 60 | Certified | NOT_CERTIFIED | evidence is internal probe output, not independent certification evidence; MQSGA audit reference is missing |
+| OMEGA-A10 | OmegaEternal | 60 | Certified | NOT_CERTIFIED | evidence is internal probe output, not independent certification evidence; MQSGA audit reference is missing |
+| OMEGA-A11 | OmegaMetamorphosis | 60 | Certified | NOT_CERTIFIED | evidence is internal probe output, not independent certification evidence; MQSGA audit reference is missing |
+| OMEGA-A12 | OmegaCoherence | 60 | Certified | NOT_CERTIFIED | evidence is internal probe output, not independent certification evidence; MQSGA audit reference is missing |
+| OMEGA-A13 | OmegaVanguard | 60 | Certified | NOT_CERTIFIED | evidence is internal probe output, not independent certification evidence; MQSGA audit reference is missing |
+| OMEGA-A14 | OmegaQuorum | 60 | Certified | NOT_CERTIFIED | evidence is internal probe output, not independent certification evidence; MQSGA audit reference is missing |
+| OMEGA-A15 | OmegaOmega | 60 | Certified | NOT_CERTIFIED | evidence is internal probe output, not independent certification evidence; MQSGA audit reference is missing |
+| OMEGA-A16 | OmegaInfinity | 60 | Certified | NOT_CERTIFIED | evidence is internal probe output, not independent certification evidence; MQSGA audit reference is missing |
+| OMEGA-A17 | OmegaInfinityPrime | 60 | Certified | NOT_CERTIFIED | evidence is internal probe output, not independent certification evidence; MQSGA audit reference is missing |
 | OMEGA-A18 | OmegaFederation | 60 | not deployed | NOT_CERTIFIED | not deployed: absent from the live end-state evaluator |
 | OMEGA-A19 | OmegaMemory | 60 | not deployed | NOT_CERTIFIED | not deployed: absent from the live end-state evaluator |
 | OMEGA-A20 | OmegaCommand | 60 | not deployed | NOT_CERTIFIED | not deployed: absent from the live end-state evaluator |

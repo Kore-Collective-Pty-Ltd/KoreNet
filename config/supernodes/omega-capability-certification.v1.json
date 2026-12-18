@@ -143,54 +143,6 @@
     ],
     "OmegaInfinity": [
       "OMEGA-A16"
-    ],
-    "OmegaFederation": [
-      "OMEGA-A18"
-    ],
-    "OmegaMemory": [
-      "OMEGA-A19"
-    ],
-    "OmegaCommand": [
-      "OMEGA-A20"
-    ],
-    "OmegaTopology": [
-      "OMEGA-A21"
-    ],
-    "OmegaEnterprise": [
-      "OMEGA-A22"
-    ],
-    "OmegaQuantum": [
-      "OMEGA-A23"
-    ],
-    "OmegaAI": [
-      "OMEGA-A24"
-    ],
-    "OmegaBlockchain": [
-      "OMEGA-A25"
-    ],
-    "OmegaFinancialEngineering": [
-      "OMEGA-A26"
-    ],
-    "OmegaGlobalCompliance": [
-      "OMEGA-A27"
-    ],
-    "OmegaAdvancedSecurity": [
-      "OMEGA-A28"
-    ],
-    "OmegaPredictiveAnalytics": [
-      "OMEGA-A29"
-    ],
-    "OmegaCrossChain": [
-      "OMEGA-A30"
-    ],
-    "OmegaSupreme": [
-      "OMEGA-A31"
-    ],
-    "OmegaSovereign": [
-      "OMEGA-A08"
-    ],
-    "OmegaEternal": [
-      "OMEGA-A10"
     ]
   },
   "capabilities": [
@@ -203,8 +155,7 @@
       "certification": "NOT_CERTIFIED",
       "reasons": [
         "evidence is internal probe output, not independent certification evidence",
-        "independent verifier identity missing",
-        "sealed MQSGA audit reference missing"
+        "MQSGA audit reference is missing"
       ]
     },
     {
@@ -216,8 +167,7 @@
       "certification": "NOT_CERTIFIED",
       "reasons": [
         "evidence is internal probe output, not independent certification evidence",
-        "independent verifier identity missing",
-        "sealed MQSGA audit reference missing"
+        "MQSGA audit reference is missing"
       ]
     },
     {
@@ -229,8 +179,7 @@
       "certification": "NOT_CERTIFIED",
       "reasons": [
         "evidence is internal probe output, not independent certification evidence",
-        "independent verifier identity missing",
-        "sealed MQSGA audit reference missing"
+        "MQSGA audit reference is missing"
       ]
     },
     {
@@ -242,8 +191,7 @@
       "certification": "NOT_CERTIFIED",
       "reasons": [
         "evidence is internal probe output, not independent certification evidence",
-        "independent verifier identity missing",
-        "sealed MQSGA audit reference missing"
+        "MQSGA audit reference is missing"
       ]
     },
     {
@@ -255,8 +203,7 @@
       "certification": "NOT_CERTIFIED",
       "reasons": [
         "evidence is internal probe output, not independent certification evidence",
-        "independent verifier identity missing",
-        "sealed MQSGA audit reference missing"
+        "MQSGA audit reference is missing"
       ]
     },
     {
@@ -268,8 +215,7 @@
       "certification": "NOT_CERTIFIED",
       "reasons": [
         "evidence is internal probe output, not independent certification evidence",
-        "independent verifier identity missing",
-        "sealed MQSGA audit reference missing"
+        "MQSGA audit reference is missing"
       ]
     },
     {
@@ -281,8 +227,7 @@
       "certification": "NOT_CERTIFIED",
       "reasons": [
         "evidence is internal probe output, not independent certification evidence",
-        "independent verifier identity missing",
-        "sealed MQSGA audit reference missing"
+        "MQSGA audit reference is missing"
       ]
     },
     {
@@ -294,8 +239,7 @@
       "certification": "NOT_CERTIFIED",
       "reasons": [
         "evidence is internal probe output, not independent certification evidence",
-        "independent verifier identity missing",
-        "sealed MQSGA audit reference missing"
+        "MQSGA audit reference is missing"
       ]
     },
     {
@@ -307,8 +251,7 @@
       "certification": "NOT_CERTIFIED",
       "reasons": [
         "evidence is internal probe output, not independent certification evidence",
-        "independent verifier identity missing",
-        "sealed MQSGA audit reference missing"
+        "MQSGA audit reference is missing"
       ]
     },
     {
@@ -320,8 +263,7 @@
       "certification": "NOT_CERTIFIED",
       "reasons": [
         "evidence is internal probe output, not independent certification evidence",
-        "independent verifier identity missing",
-        "sealed MQSGA audit reference missing"
+        "MQSGA audit reference is missing"
       ]
     },
     {
@@ -333,8 +275,7 @@
       "certification": "NOT_CERTIFIED",
       "reasons": [
         "evidence is internal probe output, not independent certification evidence",
-        "independent verifier identity missing",
-        "sealed MQSGA audit reference missing"
+        "MQSGA audit reference is missing"
       ]
     },
     {
@@ -346,8 +287,7 @@
       "certification": "NOT_CERTIFIED",
       "reasons": [
         "evidence is internal probe output, not independent certification evidence",
-        "independent verifier identity missing",
-        "sealed MQSGA audit reference missing"
+        "MQSGA audit reference is missing"
       ]
     },
     {
@@ -359,8 +299,7 @@
       "certification": "NOT_CERTIFIED",
       "reasons": [
         "evidence is internal probe output, not independent certification evidence",
-        "independent verifier identity missing",
-        "sealed MQSGA audit reference missing"
+        "MQSGA audit reference is missing"
       ]
     },
     {
@@ -372,8 +311,7 @@
       "certification": "NOT_CERTIFIED",
       "reasons": [
         "evidence is internal probe output, not independent certification evidence",
-        "independent verifier identity missing",
-        "sealed MQSGA audit reference missing"
+        "MQSGA audit reference is missing"
       ]
     },
     {
@@ -385,8 +323,7 @@
       "certification": "NOT_CERTIFIED",
       "reasons": [
         "evidence is internal probe output, not independent certification evidence",
-        "independent verifier identity missing",
-        "sealed MQSGA audit reference missing"
+        "MQSGA audit reference is missing"
       ]
     },
     {
@@ -398,8 +335,7 @@
       "certification": "NOT_CERTIFIED",
       "reasons": [
         "evidence is internal probe output, not independent certification evidence",
-        "independent verifier identity missing",
-        "sealed MQSGA audit reference missing"
+        "MQSGA audit reference is missing"
       ]
     },
     {
@@ -411,8 +347,7 @@
       "certification": "NOT_CERTIFIED",
       "reasons": [
         "evidence is internal probe output, not independent certification evidence",
-        "independent verifier identity missing",
-        "sealed MQSGA audit reference missing"
+        "MQSGA audit reference is missing"
       ]
     },
     {
@@ -424,8 +359,7 @@
       "certification": "NOT_CERTIFIED",
       "reasons": [
         "evidence is internal probe output, not independent certification evidence",
-        "independent verifier identity missing",
-        "sealed MQSGA audit reference missing"
+        "MQSGA audit reference is missing"
       ]
     },
     {
@@ -437,8 +371,7 @@
       "certification": "NOT_CERTIFIED",
       "reasons": [
         "evidence is internal probe output, not independent certification evidence",
-        "independent verifier identity missing",
-        "sealed MQSGA audit reference missing"
+        "MQSGA audit reference is missing"
       ]
     },
     {
@@ -450,8 +383,7 @@
       "certification": "NOT_CERTIFIED",
       "reasons": [
         "evidence is internal probe output, not independent certification evidence",
-        "independent verifier identity missing",
-        "sealed MQSGA audit reference missing"
+        "MQSGA audit reference is missing"
       ]
     },
     {
@@ -463,8 +395,7 @@
       "certification": "NOT_CERTIFIED",
       "reasons": [
         "evidence is internal probe output, not independent certification evidence",
-        "independent verifier identity missing",
-        "sealed MQSGA audit reference missing"
+        "MQSGA audit reference is missing"
       ]
     },
     {
@@ -476,8 +407,7 @@
       "certification": "NOT_CERTIFIED",
       "reasons": [
         "evidence is internal probe output, not independent certification evidence",
-        "independent verifier identity missing",
-        "sealed MQSGA audit reference missing"
+        "MQSGA audit reference is missing"
       ]
     },
     {
@@ -489,8 +419,7 @@
       "certification": "NOT_CERTIFIED",
       "reasons": [
         "evidence is internal probe output, not independent certification evidence",
-        "independent verifier identity missing",
-        "sealed MQSGA audit reference missing"
+        "MQSGA audit reference is missing"
       ]
     },
     {
@@ -502,8 +431,7 @@
       "certification": "NOT_CERTIFIED",
       "reasons": [
         "evidence is internal probe output, not independent certification evidence",
-        "independent verifier identity missing",
-        "sealed MQSGA audit reference missing"
+        "MQSGA audit reference is missing"
       ]
     },
     {
@@ -515,8 +443,7 @@
       "certification": "NOT_CERTIFIED",
       "reasons": [
         "evidence is internal probe output, not independent certification evidence",
-        "independent verifier identity missing",
-        "sealed MQSGA audit reference missing"
+        "MQSGA audit reference is missing"
       ]
     },
     {
@@ -528,8 +455,7 @@
       "certification": "NOT_CERTIFIED",
       "reasons": [
         "evidence is internal probe output, not independent certification evidence",
-        "independent verifier identity missing",
-        "sealed MQSGA audit reference missing"
+        "MQSGA audit reference is missing"
       ]
     },
     {
@@ -541,8 +467,7 @@
       "certification": "NOT_CERTIFIED",
       "reasons": [
         "evidence is internal probe output, not independent certification evidence",
-        "independent verifier identity missing",
-        "sealed MQSGA audit reference missing"
+        "MQSGA audit reference is missing"
       ]
     },
     {
@@ -554,8 +479,7 @@
       "certification": "NOT_CERTIFIED",
       "reasons": [
         "evidence is internal probe output, not independent certification evidence",
-        "independent verifier identity missing",
-        "sealed MQSGA audit reference missing"
+        "MQSGA audit reference is missing"
       ]
     },
     {
@@ -567,8 +491,7 @@
       "certification": "NOT_CERTIFIED",
       "reasons": [
         "evidence is internal probe output, not independent certification evidence",
-        "independent verifier identity missing",
-        "sealed MQSGA audit reference missing"
+        "MQSGA audit reference is missing"
       ]
     },
     {
@@ -580,8 +503,7 @@
       "certification": "NOT_CERTIFIED",
       "reasons": [
         "evidence is internal probe output, not independent certification evidence",
-        "independent verifier identity missing",
-        "sealed MQSGA audit reference missing"
+        "MQSGA audit reference is missing"
       ]
     },
     {
@@ -593,8 +515,7 @@
       "certification": "NOT_CERTIFIED",
       "reasons": [
         "evidence is internal probe output, not independent certification evidence",
-        "independent verifier identity missing",
-        "sealed MQSGA audit reference missing"
+        "MQSGA audit reference is missing"
       ]
     },
     {
@@ -606,8 +527,7 @@
       "certification": "NOT_CERTIFIED",
       "reasons": [
         "evidence is internal probe output, not independent certification evidence",
-        "independent verifier identity missing",
-        "sealed MQSGA audit reference missing"
+        "MQSGA audit reference is missing"
       ]
     },
     {
@@ -619,8 +539,7 @@
       "certification": "NOT_CERTIFIED",
       "reasons": [
         "evidence is internal probe output, not independent certification evidence",
-        "independent verifier identity missing",
-        "sealed MQSGA audit reference missing"
+        "MQSGA audit reference is missing"
       ]
     },
     {
@@ -632,8 +551,7 @@
       "certification": "NOT_CERTIFIED",
       "reasons": [
         "evidence is internal probe output, not independent certification evidence",
-        "independent verifier identity missing",
-        "sealed MQSGA audit reference missing"
+        "MQSGA audit reference is missing"
       ]
     },
     {
@@ -645,8 +563,7 @@
       "certification": "NOT_CERTIFIED",
       "reasons": [
         "evidence is internal probe output, not independent certification evidence",
-        "independent verifier identity missing",
-        "sealed MQSGA audit reference missing"
+        "MQSGA audit reference is missing"
       ]
     },
     {
@@ -658,8 +575,7 @@
       "certification": "NOT_CERTIFIED",
       "reasons": [
         "evidence is internal probe output, not independent certification evidence",
-        "independent verifier identity missing",
-        "sealed MQSGA audit reference missing"
+        "MQSGA audit reference is missing"
       ]
     },
     {
@@ -671,8 +587,7 @@
       "certification": "NOT_CERTIFIED",
       "reasons": [
         "evidence is internal probe output, not independent certification evidence",
-        "independent verifier identity missing",
-        "sealed MQSGA audit reference missing"
+        "MQSGA audit reference is missing"
       ]
     },
     {
@@ -684,8 +599,7 @@
       "certification": "NOT_CERTIFIED",
       "reasons": [
         "evidence is internal probe output, not independent certification evidence",
-        "independent verifier identity missing",
-        "sealed MQSGA audit reference missing"
+        "MQSGA audit reference is missing"
       ]
     },
     {
@@ -697,8 +611,7 @@
       "certification": "NOT_CERTIFIED",
       "reasons": [
         "evidence is internal probe output, not independent certification evidence",
-        "independent verifier identity missing",
-        "sealed MQSGA audit reference missing"
+        "MQSGA audit reference is missing"
       ]
     },
     {
@@ -710,8 +623,7 @@
       "certification": "NOT_CERTIFIED",
       "reasons": [
         "evidence is internal probe output, not independent certification evidence",
-        "independent verifier identity missing",
-        "sealed MQSGA audit reference missing"
+        "MQSGA audit reference is missing"
       ]
     },
     {
@@ -723,8 +635,7 @@
       "certification": "NOT_CERTIFIED",
       "reasons": [
         "evidence is internal probe output, not independent certification evidence",
-        "independent verifier identity missing",
-        "sealed MQSGA audit reference missing"
+        "MQSGA audit reference is missing"
       ]
     },
     {
@@ -736,8 +647,7 @@
       "certification": "NOT_CERTIFIED",
       "reasons": [
         "evidence is internal probe output, not independent certification evidence",
-        "independent verifier identity missing",
-        "sealed MQSGA audit reference missing"
+        "MQSGA audit reference is missing"
       ]
     },
     {
@@ -749,8 +659,7 @@
       "certification": "NOT_CERTIFIED",
       "reasons": [
         "evidence is internal probe output, not independent certification evidence",
-        "independent verifier identity missing",
-        "sealed MQSGA audit reference missing"
+        "MQSGA audit reference is missing"
       ]
     },
     {
@@ -762,8 +671,7 @@
       "certification": "NOT_CERTIFIED",
       "reasons": [
         "evidence is internal probe output, not independent certification evidence",
-        "independent verifier identity missing",
-        "sealed MQSGA audit reference missing"
+        "MQSGA audit reference is missing"
       ]
     },
     {
@@ -775,8 +683,7 @@
       "certification": "NOT_CERTIFIED",
       "reasons": [
         "evidence is internal probe output, not independent certification evidence",
-        "independent verifier identity missing",
-        "sealed MQSGA audit reference missing"
+        "MQSGA audit reference is missing"
       ]
     },
     {
@@ -788,8 +695,7 @@
       "certification": "NOT_CERTIFIED",
       "reasons": [
         "evidence is internal probe output, not independent certification evidence",
-        "independent verifier identity missing",
-        "sealed MQSGA audit reference missing"
+        "MQSGA audit reference is missing"
       ]
     },
     {
@@ -801,8 +707,7 @@
       "certification": "NOT_CERTIFIED",
       "reasons": [
         "evidence is internal probe output, not independent certification evidence",
-        "independent verifier identity missing",
-        "sealed MQSGA audit reference missing"
+        "MQSGA audit reference is missing"
       ]
     },
     {
@@ -814,8 +719,7 @@
       "certification": "NOT_CERTIFIED",
       "reasons": [
         "evidence is internal probe output, not independent certification evidence",
-        "independent verifier identity missing",
-        "sealed MQSGA audit reference missing"
+        "MQSGA audit reference is missing"
       ]
     },
     {
@@ -827,8 +731,7 @@
       "certification": "NOT_CERTIFIED",
       "reasons": [
         "evidence is internal probe output, not independent certification evidence",
-        "independent verifier identity missing",
-        "sealed MQSGA audit reference missing"
+        "MQSGA audit reference is missing"
       ]
     },
     {
@@ -840,8 +743,7 @@
       "certification": "NOT_CERTIFIED",
       "reasons": [
         "evidence is internal probe output, not independent certification evidence",
-        "independent verifier identity missing",
-        "sealed MQSGA audit reference missing"
+        "MQSGA audit reference is missing"
       ]
     },
     {
@@ -853,8 +755,7 @@
       "certification": "NOT_CERTIFIED",
       "reasons": [
         "evidence is internal probe output, not independent certification evidence",
-        "independent verifier identity missing",
-        "sealed MQSGA audit reference missing"
+        "MQSGA audit reference is missing"
       ]
     },
     {
@@ -866,8 +767,7 @@
       "certification": "NOT_CERTIFIED",
       "reasons": [
         "evidence is internal probe output, not independent certification evidence",
-        "independent verifier identity missing",
-        "sealed MQSGA audit reference missing"
+        "MQSGA audit reference is missing"
       ]
     },
     {
@@ -879,8 +779,7 @@
       "certification": "NOT_CERTIFIED",
       "reasons": [
         "evidence is internal probe output, not independent certification evidence",
-        "independent verifier identity missing",
-        "sealed MQSGA audit reference missing"
+        "MQSGA audit reference is missing"
       ]
     },
     {
@@ -892,8 +791,7 @@
       "certification": "NOT_CERTIFIED",
       "reasons": [
         "evidence is internal probe output, not independent certification evidence",
-        "independent verifier identity missing",
-        "sealed MQSGA audit reference missing"
+        "MQSGA audit reference is missing"
       ]
     },
     {
@@ -905,8 +803,7 @@
       "certification": "NOT_CERTIFIED",
       "reasons": [
         "evidence is internal probe output, not independent certification evidence",
-        "independent verifier identity missing",
-        "sealed MQSGA audit reference missing"
+        "MQSGA audit reference is missing"
       ]
     },
     {
@@ -918,8 +815,7 @@
       "certification": "NOT_CERTIFIED",
       "reasons": [
         "evidence is internal probe output, not independent certification evidence",
-        "independent verifier identity missing",
-        "sealed MQSGA audit reference missing"
+        "MQSGA audit reference is missing"
       ]
     },
     {
@@ -931,8 +827,7 @@
       "certification": "NOT_CERTIFIED",
       "reasons": [
         "evidence is internal probe output, not independent certification evidence",
-        "independent verifier identity missing",
-        "sealed MQSGA audit reference missing"
+        "MQSGA audit reference is missing"
       ]
     },
     {
@@ -944,8 +839,7 @@
       "certification": "NOT_CERTIFIED",
       "reasons": [
         "evidence is internal probe output, not independent certification evidence",
-        "independent verifier identity missing",
-        "sealed MQSGA audit reference missing"
+        "MQSGA audit reference is missing"
       ]
     },
     {
@@ -957,8 +851,7 @@
       "certification": "NOT_CERTIFIED",
       "reasons": [
         "evidence is internal probe output, not independent certification evidence",
-        "independent verifier identity missing",
-        "sealed MQSGA audit reference missing"
+        "MQSGA audit reference is missing"
       ]
     },
     {
@@ -970,8 +863,7 @@
       "certification": "NOT_CERTIFIED",
       "reasons": [
         "evidence is internal probe output, not independent certification evidence",
-        "independent verifier identity missing",
-        "sealed MQSGA audit reference missing"
+        "MQSGA audit reference is missing"
       ]
     },
     {
@@ -983,8 +875,7 @@
       "certification": "NOT_CERTIFIED",
       "reasons": [
         "evidence is internal probe output, not independent certification evidence",
-        "independent verifier identity missing",
-        "sealed MQSGA audit reference missing"
+        "MQSGA audit reference is missing"
       ]
     },
     {
@@ -996,8 +887,7 @@
       "certification": "NOT_CERTIFIED",
       "reasons": [
         "evidence is internal probe output, not independent certification evidence",
-        "independent verifier identity missing",
-        "sealed MQSGA audit reference missing"
+        "MQSGA audit reference is missing"
       ]
     },
     {
@@ -1009,8 +899,7 @@
       "certification": "NOT_CERTIFIED",
       "reasons": [
         "evidence is internal probe output, not independent certification evidence",
-        "independent verifier identity missing",
-        "sealed MQSGA audit reference missing"
+        "MQSGA audit reference is missing"
       ]
     },
     {
@@ -1022,8 +911,7 @@
       "certification": "NOT_CERTIFIED",
       "reasons": [
         "evidence is internal probe output, not independent certification evidence",
-        "independent verifier identity missing",
-        "sealed MQSGA audit reference missing"
+        "MQSGA audit reference is missing"
       ]
     },
     {
@@ -1035,8 +923,7 @@
       "certification": "NOT_CERTIFIED",
       "reasons": [
         "evidence is internal probe output, not independent certification evidence",
-        "independent verifier identity missing",
-        "sealed MQSGA audit reference missing"
+        "MQSGA audit reference is missing"
       ]
     },
     {
@@ -1048,8 +935,7 @@
       "certification": "NOT_CERTIFIED",
       "reasons": [
         "evidence is internal probe output, not independent certification evidence",
-        "independent verifier identity missing",
-        "sealed MQSGA audit reference missing"
+        "MQSGA audit reference is missing"
       ]
     },
     {
@@ -1061,8 +947,7 @@
       "certification": "NOT_CERTIFIED",
       "reasons": [
         "evidence is internal probe output, not independent certification evidence",
-        "independent verifier identity missing",
-        "sealed MQSGA audit reference missing"
+        "MQSGA audit reference is missing"
       ]
     },
     {
@@ -1074,8 +959,7 @@
       "certification": "NOT_CERTIFIED",
       "reasons": [
         "evidence is internal probe output, not independent certification evidence",
-        "independent verifier identity missing",
-        "sealed MQSGA audit reference missing"
+        "MQSGA audit reference is missing"
       ]
     },
     {
@@ -1087,8 +971,7 @@
       "certification": "NOT_CERTIFIED",
       "reasons": [
         "evidence is internal probe output, not independent certification evidence",
-        "independent verifier identity missing",
-        "sealed MQSGA audit reference missing"
+        "MQSGA audit reference is missing"
       ]
     },
     {
@@ -1100,8 +983,7 @@
       "certification": "NOT_CERTIFIED",
       "reasons": [
         "evidence is internal probe output, not independent certification evidence",
-        "independent verifier identity missing",
-        "sealed MQSGA audit reference missing"
+        "MQSGA audit reference is missing"
       ]
     },
     {
@@ -1113,8 +995,7 @@
       "certification": "NOT_CERTIFIED",
       "reasons": [
         "evidence is internal probe output, not independent certification evidence",
-        "independent verifier identity missing",
-        "sealed MQSGA audit reference missing"
+        "MQSGA audit reference is missing"
       ]
     },
     {
@@ -1126,8 +1007,7 @@
       "certification": "NOT_CERTIFIED",
       "reasons": [
         "evidence is internal probe output, not independent certification evidence",
-        "independent verifier identity missing",
-        "sealed MQSGA audit reference missing"
+        "MQSGA audit reference is missing"
       ]
     },
     {
@@ -1139,8 +1019,7 @@
       "certification": "NOT_CERTIFIED",
       "reasons": [
         "evidence is internal probe output, not independent certification evidence",
-        "independent verifier identity missing",
-        "sealed MQSGA audit reference missing"
+        "MQSGA audit reference is missing"
       ]
     },
     {
@@ -1152,8 +1031,7 @@
       "certification": "NOT_CERTIFIED",
       "reasons": [
         "evidence is internal probe output, not independent certification evidence",
-        "independent verifier identity missing",
-        "sealed MQSGA audit reference missing"
+        "MQSGA audit reference is missing"
       ]
     },
     {
@@ -1165,8 +1043,7 @@
       "certification": "NOT_CERTIFIED",
       "reasons": [
         "evidence is internal probe output, not independent certification evidence",
-        "independent verifier identity missing",
-        "sealed MQSGA audit reference missing"
+        "MQSGA audit reference is missing"
       ]
     },
     {
@@ -1178,8 +1055,7 @@
       "certification": "NOT_CERTIFIED",
       "reasons": [
         "evidence is internal probe output, not independent certification evidence",
-        "independent verifier identity missing",
-        "sealed MQSGA audit reference missing"
+        "MQSGA audit reference is missing"
       ]
     },
     {
@@ -1191,8 +1067,7 @@
       "certification": "NOT_CERTIFIED",
       "reasons": [
         "evidence is internal probe output, not independent certification evidence",
-        "independent verifier identity missing",
-        "sealed MQSGA audit reference missing"
+        "MQSGA audit reference is missing"
       ]
     },
     {
@@ -1482,6 +1357,76 @@
       ]
     },
     {
+      "node": "SN-BANK-ZA-RMB",
+      "applicable": 3,
+      "certified": 0,
+      "capabilities": [
+        "OMEGASETTLEMENT",
+        "OMEGALIQUIDITY",
+        "OMEGA-35"
+      ]
+    },
+    {
+      "node": "SN-BANK-ZA-DISCOVERY",
+      "applicable": 3,
+      "certified": 0,
+      "capabilities": [
+        "OMEGASETTLEMENT",
+        "OMEGALIQUIDITY",
+        "OMEGA-35"
+      ]
+    },
+    {
+      "node": "SN-BANK-ZA-GRINDROD",
+      "applicable": 3,
+      "certified": 0,
+      "capabilities": [
+        "OMEGASETTLEMENT",
+        "OMEGALIQUIDITY",
+        "OMEGA-35"
+      ]
+    },
+    {
+      "node": "SN-BANK-ZA-SASFIN",
+      "applicable": 3,
+      "certified": 0,
+      "capabilities": [
+        "OMEGASETTLEMENT",
+        "OMEGALIQUIDITY",
+        "OMEGA-35"
+      ]
+    },
+    {
+      "node": "SN-BANK-ZA-UBANK",
+      "applicable": 3,
+      "certified": 0,
+      "capabilities": [
+        "OMEGASETTLEMENT",
+        "OMEGALIQUIDITY",
+        "OMEGA-35"
+      ]
+    },
+    {
+      "node": "SN-BANK-ZA-EML-MUTUAL",
+      "applicable": 3,
+      "certified": 0,
+      "capabilities": [
+        "OMEGASETTLEMENT",
+        "OMEGALIQUIDITY",
+        "OMEGA-35"
+      ]
+    },
+    {
+      "node": "SN-BANK-ZA-STANLIB",
+      "applicable": 3,
+      "certified": 0,
+      "capabilities": [
+        "OMEGASETTLEMENT",
+        "OMEGALIQUIDITY",
+        "OMEGA-35"
+      ]
+    },
+    {
       "node": "SN-BANK-SK-CSOB",
       "applicable": 3,
       "certified": 0,
@@ -1513,93 +1458,78 @@
     },
     {
       "node": "SN-CORE-KOREID",
-      "applicable": 4,
+      "applicable": 1,
       "certified": 0,
       "capabilities": [
-        "OMEGA-28",
-        "OMEGA-A23",
-        "OMEGA-A27",
-        "OMEGA-A28"
+        "OMEGA-28"
       ]
     },
     {
       "node": "SN-CORE-OMNIVIEW",
-      "applicable": 2,
+      "applicable": 1,
       "certified": 0,
       "capabilities": [
-        "OMEGA-A04",
-        "OMEGA-A20"
+        "OMEGA-A04"
       ]
     },
     {
       "node": "SN-CORE-SENTINEL",
-      "applicable": 4,
+      "applicable": 1,
       "certified": 0,
       "capabilities": [
-        "OMEGA-26",
-        "OMEGA-A23",
-        "OMEGA-A27",
-        "OMEGA-A28"
+        "OMEGA-26"
       ]
     },
     {
       "node": "SN-CORE-KOREORACLE",
-      "applicable": 2,
+      "applicable": 1,
       "certified": 0,
       "capabilities": [
-        "OMEGA-A06",
-        "OMEGA-A29"
+        "OMEGA-A06"
       ]
     },
     {
       "node": "SN-CHAIN-KORECHAIN",
-      "applicable": 4,
+      "applicable": 2,
       "certified": 0,
       "capabilities": [
         "OMEGA-36",
-        "OMEGA-44",
-        "OMEGA-A25",
-        "OMEGA-A30"
+        "OMEGA-44"
       ]
     },
     {
       "node": "SN-TREASURY-KOREVAULTS",
-      "applicable": 3,
+      "applicable": 2,
       "certified": 0,
       "capabilities": [
         "OMEGALEDGER",
-        "OMEGA-24",
-        "OMEGA-A26"
+        "OMEGA-24"
       ]
     },
     {
       "node": "SN-SETTLE-PCF",
-      "applicable": 3,
+      "applicable": 2,
       "certified": 0,
       "capabilities": [
         "OMEGASETTLEMENT",
-        "OMEGA-44",
-        "OMEGA-A26"
+        "OMEGA-44"
       ]
     },
     {
       "node": "SN-CORE-OMEGAPRIME",
-      "applicable": 3,
+      "applicable": 1,
       "certified": 0,
       "capabilities": [
-        "OMEGA-04",
-        "OMEGA-A22",
-        "OMEGA-A31"
+        "OMEGA-04"
       ]
     },
     {
       "node": "SN-CORE-KOREMESH",
-      "applicable": 3,
+      "applicable": 2,
       "certified": 0,
       "capabilities": [
         "OMEGA-10",
-        "OMEGA-21",
-        "OMEGA-A21"
+        "OMEGA-21"
       ]
     },
     {
@@ -1702,58 +1632,34 @@
     },
     {
       "node": "SN-AI-BENJII-PRIME",
-      "applicable": 4,
+      "applicable": 1,
       "certified": 0,
       "capabilities": [
-        "OMEGAORCHESTRATION",
-        "OMEGA-A18",
-        "OMEGA-A19",
-        "OMEGA-A24"
+        "OMEGAORCHESTRATION"
       ]
     },
     {
       "node": "SN-AI-INSPECTOR-GADGET",
-      "applicable": 2,
+      "applicable": 1,
       "certified": 0,
       "capabilities": [
-        "OMEGA-48",
-        "OMEGA-A27"
+        "OMEGA-48"
       ]
     },
     {
       "node": "SN-AI-VECTORMESH",
-      "applicable": 4,
+      "applicable": 1,
       "certified": 0,
       "capabilities": [
-        "OMEGAINTELLIGENCE",
-        "OMEGA-A19",
-        "OMEGA-A24",
-        "OMEGA-A29"
+        "OMEGAINTELLIGENCE"
       ]
     },
     {
       "node": "SN-AI-GENERAL-BENJII-EXTERNAL",
-      "applicable": 2,
-      "certified": 0,
-      "capabilities": [
-        "OMEGAORCHESTRATION",
-        "OMEGA-A18"
-      ]
-    },
-    {
-      "node": "SN-AI-CHATGPT",
       "applicable": 1,
       "certified": 0,
       "capabilities": [
-        "OMEGA-A18"
-      ]
-    },
-    {
-      "node": "SN-AI-COPILOT-TEAMS",
-      "applicable": 1,
-      "certified": 0,
-      "capabilities": [
-        "OMEGA-A18"
+        "OMEGAORCHESTRATION"
       ]
     }
   ],
@@ -1774,9 +1680,9 @@
       "requirement": "config/certification/omega-certification-evidence.v1.json records all 16 release checks (BUILD..AUDIT) as NOT_RUN; needs run artefacts for the deployed portal image."
     },
     {
-      "capability": "OMEGA-A17, OMEGA-A18, OMEGA-A19, OMEGA-A20, OMEGA-A21, OMEGA-A22, OMEGA-A23, OMEGA-A24, OMEGA-A25, OMEGA-A26, OMEGA-A27, OMEGA-A28, OMEGA-A29, OMEGA-A30, OMEGA-A31",
+      "capability": "OMEGA-A17",
       "owner": "KoreNet platform engineering (deployment)",
-      "requirement": "OmegaInfinityPrime, OmegaFederation, OmegaMemory, OmegaCommand, OmegaTopology and the ten world-expert/enterprise advanced capabilities are in the repository catalogue (91 entries) but not in the deployed portal snapshot (76 entries; probe 404). Needs a portal image built from current main rolled out through the governed deploy path."
+      "requirement": "OmegaInfinityPrime is in the repository catalogue (77 entries) but not in the deployed portal (76 entries; probe 404). Needs a portal image built from current main rolled out through the governed deploy path."
     },
     {
       "capability": "OMEGASETTLEMENT, OMEGA-44, OMEGA-35, OMEGALIQUIDITY",
