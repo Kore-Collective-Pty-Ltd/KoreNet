@@ -35,7 +35,7 @@ data:
   ACM_VELOCITY_MAX_TXNS: "10"
   ACM_VELOCITY_WINDOW_MINUTES: "60"
   ACM_HIGH_RISK_JURISDICTIONS: "IR,KP,SY,CU,RU"
-  SERVICE_BUS_NAMESPACE_FQDN: "korenet-servicebus-premium.servicebus.windows.net"
+  SERVICE_BUS_NAMESPACE_FQDN: "korenet-sbus-alias.servicebus.windows.net"
   HEALTH_PORT: "8080"
 ---
 apiVersion: secrets-store.csi.x-k8s.io/v1
@@ -233,7 +233,7 @@ spec:
             - name: ACM_API_BASE_URL
               value: "http://omega10-compliance-mesh.default.svc.cluster.local"
             - name: SERVICE_BUS_NAMESPACE_FQDN
-              value: "korenet-servicebus-premium.servicebus.windows.net"
+              value: "korenet-sbus-alias.servicebus.windows.net"
             - name: HEALTH_PORT
               value: "8080"
             - name: JWT_ISSUANCE_CALLER_TOKEN_FILE

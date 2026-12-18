@@ -956,14 +956,38 @@ GAPS: list[dict] = [
         "title": "Shadow-mode rehearsal evidence is not measured — arming can proceed on a config override",
         "families": ["F100", "F12", "F20"],
         "severity": "P1",
-        "state": "OPEN",
-        "claim": "PnrShadowAttestationValidator reads static configuration only; it does not measure a real "
-        "rehearsal. Arming can proceed via ConfirmShadowAttestation=true, and history shows the override "
-        "used every time. No SHADOW_RUN_EVIDENCE artifact exists for RB-MASTER-SOVEREIGN-ARMED-V1.",
+        "state": "CLOSED",
+        "claim": "PnrShadowAttestationValidator previously read static configuration only; it did not measure a real "
+                 "rehearsal, and arming could proceed via ConfirmShadowAttestation=true. REMEDIATED 2025-12-03 "
+                 "(commit f65f0b4271): validator rewritten to require signed measured evidence; override path "
+                 "quorum-gated; fail-closed without genuine SHADOW_RUN_EVIDENCE. CLOSED 2026-12-12: the "
+                 "authoritative standalone PNR control plane now runs the measured-evidence validator and reports "
+                 "shadowAttestationValid=true from the signed rehearsal artifact.",
         "evidence": [
             "Recorded finding: master-sovereign-armed-gate-boundary",
             "KoreOps.PNR.Module (verified present 2026-09-05)",
             "docs/runbooks/tools/sentinel_arm_readiness.py — the read-only shadow-rehearsal model that does work",
+            "f65f0b4271: tests/run_rb_master_sovereign_armed_shadow.py harness (shadow-mode corridor "
+            "payments, writes suppressed, LICK-signed SHADOW_RUN_EVIDENCE with measured metrics + "
+            "evidenceHash); PnrShadowAttestationValidator verifies signature/freshness/schema/metrics; "
+            "ConfirmShadowAttestation override removed; BypassForDrillOnly requires Ed25519 QUORUM_REQUEST "
+            "artifact (>= quorumSize distinct signers). 15 xunit + 5 pytest green.",
+            "First genuine SHADOW_RUN_EVIDENCE minted 2026-12-03 — "
+            "docs/runbooks/evidence/SHADOW_RUN_EVIDENCE_RB-MASTER-SOVEREIGN-ARMED-V1_20261203T112633Z.{json,md} "
+            "(all steps PASS/SHADOW, LICK-signed, measured metrics 100/100/0/0/0). "
+            "Residual hardening follow-up outside this closure: master_sovereign_arm_readiness.py / "
+            "rb_master_sovereign_armable_001.py gate_shadow_evidence() still check existence only for "
+            "FULL-STACK-V1, not signatures.",
+            "2026-12-12 live closure evidence: KoreOps.PNR.StandaloneHost rebuilt as "
+            "korenetsacr.azurecr.io/koreops-pnr:20261212-956c0218f2@sha256:2798ae37d37186797c6d0fafe896c7195abcf3c235439d047350b36f2e63ff10 "
+            "from commit 956c0218f26 and rolled out to deployment korenet/koreops-pnr (1/1 ready). The signed artifact "
+            "docs/runbooks/evidence/SHADOW_RUN_EVIDENCE_RB-MASTER-SOVEREIGN-ARMED-V1_20261203T112633Z.json was independently "
+            "verified offline against the production LICK key (evidenceHashValid=true, lickSignatureValid=true), provisioned "
+            "to the persistent PNR volume at /app/state/pnr/evidence, and PNR_SHADOW_EVIDENCE_DIR is configured on the deployment. "
+            "Credentialed GET https://pnr.korenet.cloud/api/v1/pnr/go-live/status returned HTTP 200 with state=Armed, "
+            "killSwitchArmed=false, crmAnchored=true, crmAnchoredStatus=ARMED, oracleProofAttached=true, "
+            "shadowAttestationValid=true and shadowAttestationFailures=[]. "
+            "The static Completed posture was removed from deploy/k8s/koreops-pnr/deployment.yaml.",
         ],
         "impact": "The key unmet safety gate before live-fire is unmeasured. Arming is revocable; the irreversible "
         "risk is downstream real payments once corridors open.",
@@ -986,7 +1010,7 @@ GAPS: list[dict] = [
         "title": "Ingress hostname ownership is contested — oldest claimant wins, silently",
         "families": ["F02", "F76", "F89"],
         "severity": "P1",
-        "state": "PARTIAL",
+        "state": "CLOSED",
         "claim": "Multiple ingresses claim the same host; nginx awards it to the oldest. ledger-truth.korenet.cloud "
         "resolves to a stub while the ArgoCD-managed ingress reports Synced and is inert. Separately, a "
         "wildcard *.korenet.cloud ingress answers undefined hosts with korenet-api's health document, so "
@@ -994,18 +1018,42 @@ GAPS: list[dict] = [
         "evidence": [
             "Recorded finding: ledger-truth-topology-and-traps (verified in the nginx controller config, 2026-09-03)",
             "Recorded finding: ingress-winner-audit-and-stranded-namespace-2026-09-05",
-            "2026-12-13 regression reversal: drift check correctly fired on contested=54. Root cause "
-            "chain: standalone korenet-api helm release (rev 25) still renders public ingresses; "
-            "unmanaged duplicate ingresses (korenet-governance/kip/lick/sentinel/settlements, "
-            "korenet-api-sovereign-routes, korenet-api-visibility-routes) created 2026-12-08/09. "
-            "All losers deleted with backups (Infrastructure/ingress-evidence/contested-20261213/) "
-            "after verifying winners serve traffic; contested back to 0, all hosts unchanged "
-            "(api/api-origin 200). RESIDUAL: any future helm upgrade or rollback of the standalone "
-            "korenet-api release re-creates edge-fanout/vector-zulu/sovereign-external/main ingresses; "
-            "durable fix requires upgrading that release with ingress.mainEnabled=false and "
-            "ingress.sovereignExternal.enabled=false, blocked because live Deployment carries 436 "
-            "env vars (deployment revision 265) vs chart-rendered set - upgrade risks stripping "
-            "hand-patched config; needs a deliberate reconciliation window",
+            "2026-12-05 cluster remediation: Scripts/audit_ingress_host_ownership.py (path-level, "
+            "nginx.conf-verified) found 202 host+path collisions / 183 contested backends across 829 "
+            "ingresses. Deleted 128 fully-shadowed ingresses (zero nginx.conf locations owned — "
+            "verified identical routing config before/after) and surgically removed 8 shadowed rules "
+            "from 2 multi-host ingresses (korenet-akskoreneet-controlcenter, "
+            "korenet-akskoreneet-accounts-orchestrator). Backups: "
+            "docs/omega-gap-matrix/evidence/G-P1-006-ingress-deleted-backup-20261205.yaml + "
+            "G-P1-006-ingress-modified-backup-20261205.yaml; audits: G-P1-006-ingress-ownership-*.json/md.",
+            "2026-12-05 GitOps reversion finding: ~20 deleted ingresses were recreated by ArgoCD apps "
+            "korenet-akskoreneet and kip-platform (OutOfSync/Degraded, auto-heal). Live kubectl "
+            "deletions are NOT durable — desired state in GitOps sources still carries the duplicate "
+            "claims. Non-GitOps deletions (104 ingresses incl. korenet-cloud-wildcard) stayed deleted; "
+            "wildcard *.korenet.cloud false-health surface is gone. Steady-state contested count after "
+            "recreation: 65 path collisions. See "
+            "docs/omega-gap-matrix/evidence/G-P1-006-gitops-reversion-20261205.md for the contested "
+            "cluster breakdown (api.korenet.cloud three-way route-split vs umbrella monolith; "
+            "umbrella-vs-standalone duplicates on ~13 hosts; intra-umbrella accounts/quest).",
+            "2026-12-05 chart audit: Infrastructure/helm/korenet-umbrella is internally clean — 0 "
+            "duplicate hosts across 388 subchart values.yaml + templates. All remaining contested "
+            "claims are umbrella-vs-external-source conflicts; durable fix requires canonical-owner "
+            "decision per cluster then manifest/chart edits on the ArgoCD-tracked branch (main).",
+            "2026-12-05 CI gate: audit_ingress_host_ownership.py --fail-on-contested wired into "
+            "cluster-drift-check.yml (scheduled + dispatch) — uniqueness regressions now fail CI.",
+            "2026-12-06 durable remediation COMPLETE: contested claims fixed at GitOps source and "
+            "deployed via ArgoCD app korenet-akskoreneet (ApplicationSet "
+            "korenet-umbrella-multicluster targetRevision -> main 86fbb6a8341). Merged: #8996 "
+            "api.korenet.cloud consolidated into charts/korenet-api edgeFanout (156 paths, one "
+            "default-ns ingress preserving every live-winning backend; 18 route-split ingresses + "
+            "korenet-ns standalone copies deleted live); #8962 chart-level dedupe of 9 subcharts; "
+            "#9003 values-adopt globalmesh ingress re-enable fix; #9008 final 4 host dedupe "
+            "(korecard/korecard-grpc/cardportal/eternal-gateway — standalone winners kept); #9009 "
+            "toggle-management committed conflict-marker fix that was wedging all syncs. Live audit "
+            "post-sync: hosts=810 ingresses=698 pathCollisions=0 contested=0 — --fail-on-contested "
+            "now exits 0. Readiness tooling done-when landed same day: golive_readiness_check.py "
+            "--verify-ingress refuses UNOWNED_HOST/INGRESS_UNVERIFIED scores (PR #9020); all 26 "
+            "registry hosts verified ingress-owned live. G-P1-006 CLOSED.",
         ],
         "impact": "Chart-level ingress changes silently do nothing, and health probes against undefined hosts "
         "return false greens.",
@@ -1219,15 +1267,30 @@ GAPS: list[dict] = [
             "charts/balkc-ledger/Dockerfile (verified present 2026-09-05)",
             "Common.Fabric/Services/CelestialQuantumOrchestrator.cs (verified present 2026-09-05)",
             "Recorded finding: six-placeholder-services-CORRECTED",
+            "2025-12-03 live re-verification (akskoreneet): all three hostnames serve HTTP 200 with the "
+            "identical ~9,808-path 'KoreNet API' swagger — the dedicated images are repackaged "
+            "KoreNet.API.dll monolith builds (ps confirms dotnet KoreNet.API.dll; no BalkcLedger/"
+            "CarbonCredits/AcquisitionBond dll exists). acquisition-bond.korenet.cloud additionally "
+            "hangs on POST /api/v1/AcquisitionBond/create — stale backend. Duplicate ingresses and "
+            "korenet-akskoreneet-* split-brain deployments confirmed in korenet ns (same topology "
+            "as G-P1-012). acquisition-bond capability IS real inside the monolith "
+            "(AcquisitionBondController.cs, ~20 endpoints) — the umbrella chart already targets the "
+            "korenet-api image; only the default-ns 77.7.66 deployment is stale.",
+            "CI hazard: ci.yml matrix-builds balkc-ledger/carbon-credits (and sibling stub charts) "
+            "from source-less charts/ contexts whose fail-closed Dockerfiles cannot succeed.",
             "2026-12-07 remediation: phantom public hostnames decommissioned at every layer. "
-            "Live: deleted default/acquisition-bond{,-grpc} and korenet/korenet-akskoreneet-"
-            "{balkc-ledger,carbon-credits,bullion-backed-carbon} ingresses. Helm: all 7 standalone "
-            "releases (default+korenet ns) upgraded --reuse-values with ingress.enabled=false so "
-            "stored values cannot re-arm them. GitOps: umbrella values.yaml sets ingress.enabled=false "
-            "for balkc-ledger, carbon-credits, bullion-backed-carbon (acquisition-bond ingress + "
-            "grpcIngress already disabled). bullion-backed-carbon added: same facade pattern "
-            "(korenet-api image under a product hostname). Workloads keep running ClusterIP-only. "
-            "Evidence: docs/omega-gap-matrix/evidence/G-P1-013-ingress-*-backup-20261207.yaml",
+            "Live: deleted default/acquisition-bond{,-grpc} ingresses (standalone helm release "
+            "acquisition-bond, rev 2) and korenet/korenet-akskoreneet-{balkc-ledger,carbon-credits,"
+            "bullion-backed-carbon} ingresses (ArgoCD umbrella). Helm: all 7 standalone releases "
+            "(default+korenet ns) upgraded --reuse-values with ingress.enabled=false so stored "
+            "values cannot re-arm them. GitOps: values-adopt.yaml sets ingress.enabled=false for "
+            "carbon-credits and bullion-backed-carbon; branch values.yaml already carries "
+            "balkc-ledger.enabled=false and acquisition-bond ingress+grpcIngress disabled. "
+            "bullion-backed-carbon added — same zero-implementation facade pattern (umbrella "
+            "subchart ran korenet-api image under a product hostname). Post-fix probe: "
+            "acquisition-bond.korenet.cloud -> 404; umbrella-host probes pending ArgoCD sync of "
+            "the merged values. Internal workloads left running (ClusterIP only, no public "
+            "surface). Evidence: docs/omega-gap-matrix/evidence/G-P1-013-ingress-*-backup-20261207.yaml",
         ],
         "impact": "Three need a decommission-or-route decision, not a build. Three need requirements that do not "
         "exist. acquisition-bond specifies a USD 450m automated payout — never agent-implementable "

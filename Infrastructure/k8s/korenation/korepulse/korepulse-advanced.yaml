@@ -229,7 +229,12 @@ spec:
         - name: REDIS_ENDPOINT
           value: "korenet-redis.redis.cache.windows.net:6380"
         - name: SERVICEBUS_ENDPOINT
-          value: "korenet-servicebus-premium.servicebus.windows.net"
+          value: "korenet-sbus-alias.servicebus.windows.net"
+        - name: POSTGRESQL_CONNECTION_STRING
+          valueFrom:
+            secretKeyRef:
+              name: korepulse-db-credentials
+              key: connection-string
         - name: AZURE_KEY_VAULT_URI
           value: "https://wildcardcloudcert.vault.azure.net/"
         - name: TLS_CERT_SECRET_NAME

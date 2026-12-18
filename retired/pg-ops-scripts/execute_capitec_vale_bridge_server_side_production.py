@@ -942,7 +942,7 @@ def main():
     print("🚀 CAPITEC VALE BRIDGE 3M ZAR - SERVER-SIDE PRODUCTION EXECUTION")
     print("=" * 80)
 
-    print("💳 Card: REDACTED_CARD_DATA (Kore Collective, Mr. BW Maiden)")
+    print("💳 Card: 401600XXXXXX5456 (Kore Collective, Mr. BW Maiden)")
     print("💰 Amount: 3,000,000 ZAR")
     print("🌉 Bridge: Vale Liquidity Bridge (Multi-bank)")
     print("=" * 80)
@@ -995,9 +995,9 @@ def main():
 
         print("\n🔧 STEP 6: PAIR CAPITEC BUSINESS CARD")
         card_pairing = {
-            "cardNumber": "REDACTED_CARD_DATA",
+            "cardNumber": "401600XXXXXX5456",
             "expiryDate": "05/30",
-            "cvv": "835",
+            "cvv": "***",
             "cardholderName": "KORE COLLECTIVE, MR. BW MAIDEN",
             "vaultId": "KV-MASTER-EUR-500B",
             "bridgeId": bridge_id,

@@ -53,6 +53,8 @@ resources:
     cpu: 100m
     memory: 128Mi
 env:
+  - name: SweepWorkers__AckRetrieval__Enabled
+    value: "false"
   - name: ASPNETCORE_ENVIRONMENT
     value: Production
   - name: KRAKEN_ENABLED

@@ -47,8 +47,8 @@ global:
     # Azure Service Bus - replaces RabbitMQ
     azureServiceBus:
       enabled: true
-      namespace: korenet-servicebus-premium
-      endpoint: korenet-servicebus-premium.servicebus.windows.net
+      namespace: korenet-servicebus
+      endpoint: korenet-sbus-alias.servicebus.windows.net
       # Connection string sourced from Azure Key Vault: koreconfigsa/ServiceBus-ConnectionString
     rabbitmq:
       enabled: false
@@ -140,7 +140,7 @@ redis:
   enabled: false
   # Connection string sourced from Azure Key Vault: koreconfigsa/Redis-ConnectionString
 
-# Azure Service Bus - korenet-servicebus-premium.servicebus.windows.net
+# Azure Service Bus - korenet-sbus-alias.servicebus.windows.net
 # No in-cluster RabbitMQ - using Azure managed service
 rabbitmq:
   enabled: false

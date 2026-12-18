@@ -97,7 +97,7 @@ export async function authenticateSentinelCredentials(kubectl: SentinelCommand):
   const properties = parseServiceBusConnectionString(connection);
   const endpoint = new URL(properties.endpoint);
   if (endpoint.protocol !== 'sb:' || endpoint.port || endpoint.username || endpoint.password
-    || !['korenet-servicebus-premium.servicebus.windows.net', 'korenet-prod.servicebus.windows.net'].includes(properties.fullyQualifiedNamespace)) throw new Error('Service Bus namespace outside approved scope');
+    || !['korenet-sbus-alias.servicebus.windows.net', 'korenet-prod.servicebus.windows.net'].includes(properties.fullyQualifiedNamespace)) throw new Error('Service Bus namespace outside approved scope');
   const bus = new ServiceBusAdministrationClient(connection);
   await bus.getNamespaceProperties({ abortSignal: AbortSignal.timeout(15_000) });
 }

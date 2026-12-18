@@ -95,7 +95,7 @@ spec:
             - name: SOVEREIGN_ORCHESTRATOR_CYCLE_S
               value: "60"
             - name: SERVICE_BUS_NAMESPACE_FQDN
-              value: korenet-servicebus-premium.servicebus.windows.net
+              value: korenet-sbus-alias.servicebus.windows.net
             - name: LICK_HMAC_KEY
               valueFrom:
                 secretKeyRef:

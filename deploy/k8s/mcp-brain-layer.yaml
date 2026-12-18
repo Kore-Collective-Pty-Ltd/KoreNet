@@ -51,6 +51,35 @@ spec:
 apiVersion: secrets-store.csi.x-k8s.io/v1
 kind: SecretProviderClass
 metadata:
+  name: mcp-sovereign-signing-pki-issuer
+  namespace: korenet-copilot
+  labels:
+    app.kubernetes.io/name: mcp-sovereign-signing
+    app.kubernetes.io/part-of: korenet-mcp
+spec:
+  provider: azure
+  parameters:
+    usePodIdentity: "false"
+    clientID: "ec1afaf7-4fd5-4fb3-95e4-4d1fada2ab72"
+    keyvaultName: koreconfigsa
+    tenantId: "${MCP_BRAIN_TENANT_ID}"
+    objects: |
+      array:
+        - |
+          objectName: mtls-ca-g3-cert
+          objectType: secret
+          objectAlias: ca.crt
+          filePermission: "0444"
+        - |
+          objectName: mtls-ca-g3-key
+          objectType: secret
+          objectAlias: ca.key
+          filePermission: "0444"
+
+---
+apiVersion: secrets-store.csi.x-k8s.io/v1
+kind: SecretProviderClass
+metadata:
   name: mcp-vectormesh-keyvault
   namespace: korenet-copilot
   labels:
@@ -1214,72 +1243,54 @@ spec:
         seccompProfile:
           type: RuntimeDefault
       containers:
-      - name: mcp-sovereign-signing
-        image: korenetsacr.azurecr.io/mcp/sovereign-signing@sha256:36b05223bd1722756dc45c25918b9177fd38887ed23f85d1292d8345de70bab3
-        imagePullPolicy: Always
-        ports:
-        - name: health
-          containerPort: 8080
-          protocol: TCP
-        env:
-        - name: MCP_HTTP_ENABLED
-          value: 'true'
-        - name: HEALTH_PORT
-          value: '8080'
-        - name: SERVICE_BUS_NAMESPACE_FQDN
-          value: korenet-servicebus-premium.servicebus.windows.net
-        - name: LICK_HMAC_KEY
-          valueFrom:
-            secretKeyRef:
-              name: kore-lick-hmac
-              key: KORE_LICK_HMAC_KEY
-        - name: SIGNING_ED25519_PRIVATE_KEY_PEM
-          valueFrom:
-            secretKeyRef:
-              name: mcp-signing-ed25519
-              key: private.pem
-        securityContext:
-          allowPrivilegeEscalation: false
-          readOnlyRootFilesystem: true
-          capabilities:
-            drop:
-            - ALL
-        resources:
-          requests:
-            cpu: 50m
-            memory: 96Mi
-          limits:
-            cpu: 300m
-            memory: 256Mi
-        livenessProbe:
-          httpGet:
-            path: /healthz
-            port: health
-          initialDelaySeconds: 10
-          periodSeconds: 20
-          failureThreshold: 3
-        readinessProbe:
-          httpGet:
-            path: /readyz
-            port: health
-          initialDelaySeconds: 5
-          periodSeconds: 10
-          failureThreshold: 3
-        volumeMounts:
-        - name: tmp
-          mountPath: /tmp
-        - name: signing-keyvault
-          mountPath: /mnt/secrets-store
-          readOnly: true
+        - name: mcp-sovereign-signing
+          image: "korenetsacr.azurecr.io/mcp/sovereign-signing@sha256:b7d49d7312da5bee9a01ccadedbcc26fad0a77557a22c9425dd2b1c197e29118"
+          imagePullPolicy: Always
+          ports: [{ name: health, containerPort: 8080, protocol: TCP }]
+          env:
+            - name: MCP_HTTP_ENABLED
+              value: "true"
+            - name: HEALTH_PORT
+              value: "8080"
+            - name: SERVICE_BUS_NAMESPACE_FQDN
+              value: "korenet-sbus-alias.servicebus.windows.net"
+            - name: LICK_HMAC_KEY
+              valueFrom: { secretKeyRef: { name: kore-lick-hmac, key: KORE_LICK_HMAC_KEY } }
+            - name: SIGNING_ED25519_PRIVATE_KEY_PEM
+              valueFrom: { secretKeyRef: { name: mcp-signing-ed25519, key: private.pem } }
+            # PKI issuer — signs leaf client-cert CSRs off the G3 CA mounted
+            # below (SecretProviderClass mcp-sovereign-signing-pki-issuer).
+            # Issuer refuses to sign if the mounted CA SKI does not match.
+            - name: PKI_ISSUER_ENABLED
+              value: "true"
+            - name: PKI_ISSUER_CA_CERT_FILE
+              value: /var/run/pki-issuer/ca.crt
+            - name: PKI_ISSUER_CA_KEY_FILE
+              value: /var/run/pki-issuer/ca.key
+            - name: PKI_ISSUER_EXPECTED_CA_SKI
+              value: "DD:DD:AD:95:6F:2E:0E:FC:37:94:DB:A7:16:B1:3E:3F:CA:47:AF:C9"
+            - name: PKI_ISSUER_MAX_DAYS
+              value: "825"
+          securityContext: { allowPrivilegeEscalation: false, readOnlyRootFilesystem: true, capabilities: { drop: [ALL] } }
+          resources: { requests: { cpu: "50m", memory: "96Mi" }, limits: { cpu: "300m", memory: "256Mi" } }
+          livenessProbe: { httpGet: { path: /healthz, port: health }, initialDelaySeconds: 10, periodSeconds: 20, failureThreshold: 3 }
+          readinessProbe: { httpGet: { path: /readyz, port: health }, initialDelaySeconds: 5, periodSeconds: 10, failureThreshold: 3 }
+          volumeMounts:
+            - { name: tmp, mountPath: /tmp }
+            - { name: signing-keyvault, mountPath: /mnt/secrets-store, readOnly: true }
+            - { name: pki-issuer-ca, mountPath: /var/run/pki-issuer, readOnly: true }
       volumes:
-      - name: tmp
-        emptyDir: {}
-      - name: signing-keyvault
-        csi:
-          driver: secrets-store.csi.k8s.io
-          readOnly: true
-          volumeAttributes:
-            secretProviderClass: mcp-sovereign-signing-keyvault
+        - { name: tmp, emptyDir: {} }
+        - name: signing-keyvault
+          csi:
+            driver: secrets-store.csi.k8s.io
+            readOnly: true
+            volumeAttributes: { secretProviderClass: mcp-sovereign-signing-keyvault }
+        - name: pki-issuer-ca
+          csi:
+            driver: secrets-store.csi.k8s.io
+            readOnly: true
+            volumeAttributes: { secretProviderClass: mcp-sovereign-signing-pki-issuer }
 ---
 apiVersion: v1
 kind: Service

@@ -30,7 +30,7 @@ import type {
 } from "../../core/ports";
 
 export interface ServiceBusConfig {
-  /** e.g. korenet-servicebus-premium.servicebus.windows.net */
+  /** e.g. korenet-sbus-alias.servicebus.windows.net */
   readonly fullyQualifiedNamespace: string;
   readonly credential?: TokenCredential;
 }

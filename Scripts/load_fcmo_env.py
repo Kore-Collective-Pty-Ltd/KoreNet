@@ -72,9 +72,9 @@ _STATIC_DEFAULTS: dict[str, str] = {
     "SOVEREIGN_EVIDENCE_RUNS_DIR": "deployments/sovereign_evidence/full_chain_runs",
     "AZURE_KEYVAULT_URL": "https://koreconfigsa.vault.azure.net",
     "ACR_REGISTRY": "korenetsacr.azurecr.io",
-    "SERVICE_BUS_NAMESPACE_FQDN": "korenet-servicebus-premium.servicebus.windows.net",
-    "SERVICE_BUS_NAMESPACE": "korenet-servicebus-premium",
-    "AZURE_SERVICEBUS_NAMESPACE": "korenet-servicebus-premium.servicebus.windows.net",
+    "SERVICE_BUS_NAMESPACE_FQDN": "korenet-sbus-alias.servicebus.windows.net",
+    "SERVICE_BUS_NAMESPACE": "korenet-servicebus",
+    "AZURE_SERVICEBUS_NAMESPACE": "korenet-sbus-alias.servicebus.windows.net",
     "KORENET_EVENTHUB_NAME": "korenet-infrastructure-errors",
 }
 

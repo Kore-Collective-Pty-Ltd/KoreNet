@@ -99,7 +99,7 @@ spec:
             # so no additional RBAC is required — only this FQDN. With it set, the
             # /api/v1/controlplane/bindings EventBus target reports connected=True.
             - name: SERVICE_BUS_NAMESPACE_FQDN
-              value: "korenet-servicebus-premium.servicebus.windows.net"
+              value: "korenet-sbus-alias.servicebus.windows.net"
             # Canonical status/lifecycle event topic (benjii_eventbus TOPICS
             # "infrastructure_status"). Overrides the app's sentinel-events default so
             # _event_sink publishes here; the topic carries the fleet-standard consumer
