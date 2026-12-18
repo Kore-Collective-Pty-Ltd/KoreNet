@@ -1,0 +1,37 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+  <PropertyGroup>
+    <GenerateDocumentationFile>true</GenerateDocumentationFile>
+    <NoWarn>$(NoWarn);1591</NoWarn>
+    <TargetFramework>net10.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <RootNamespace>BankOnboarding.Module</RootNamespace>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="Microsoft.AspNetCore.OpenApi" Version="10.0.3" />
+    <PackageReference Include="Swashbuckle.AspNetCore" Version="10.1.4" />
+    <PackageReference Include="Microsoft.EntityFrameworkCore" Version="10.0.3" />
+    <PackageReference Include="Microsoft.EntityFrameworkCore.SqlServer" Version="10.0.3" />
+    <PackageReference Include="Microsoft.Extensions.Caching.StackExchangeRedis" Version="10.0.3" />
+    <PackageReference Include="OpenTelemetry.Exporter.OpenTelemetryProtocol" Version="1.15.3" />
+    <PackageReference Include="OpenTelemetry.Extensions.Hosting" Version="1.15.3" />
+    <PackageReference Include="OpenTelemetry.Instrumentation.AspNetCore" Version="1.12.0" />
+    <PackageReference Include="OpenTelemetry.Instrumentation.Http" Version="1.12.0" />
+    <PackageReference Include="System.IdentityModel.Tokens.Jwt" Version="8.19.1" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="../Common.Fabric/Common.Fabric.csproj" />
+    <ProjectReference Include="../Fabric.Data/Fabric.Data.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <!-- Source-linked from KoreNet.API so this module and the API compile the SAME
+         implementation; nothing is forked or reimplemented. -->
+    <Compile Include="../KoreNet.API/Services/BankOnboarding/*.cs" Link="Services/%(Filename).cs" />
+    <Compile Include="../KoreNet.API/Models/BankOnboarding/*.cs" Link="Models/%(Filename).cs" />
+    <Compile Include="../KoreNet.API/Services/Sovereign/SovereignSignoffOverrideService.cs" Link="Services/Sovereign/SovereignSignoffOverrideService.cs" />
+    <Compile Include="../KoreNet.API/Services/Sovereign/SovereignStackOverrideService.cs" Link="Services/Sovereign/SovereignStackOverrideService.cs" />
+    <Compile Include="../KoreNet.API/Services/Sovereign/SovereignSignatureGateTypes.cs" Link="Services/Sovereign/SovereignSignatureGateTypes.cs" />
+    <Compile Include="../KoreNet.API/Infrastructure/SovereignFailGate.cs" Link="Infrastructure/SovereignFailGate.cs" />
+    <Compile Include="../KoreNet.API/Infrastructure/SovereignAuditPassportSupport.cs" Link="Infrastructure/SovereignAuditPassportSupport.cs" />
+  </ItemGroup>
+</Project>

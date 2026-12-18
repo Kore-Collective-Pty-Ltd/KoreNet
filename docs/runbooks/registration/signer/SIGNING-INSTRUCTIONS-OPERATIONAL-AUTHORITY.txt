@@ -1,0 +1,62 @@
+KORE COLLECTIVE PTY LTD — OPERATIONAL AUTHORITY QUORUM (5-of-5)
+Ed25519 SOVEREIGN SIGNING — CONFIDENTIAL, AUTHORIZED DIRECTORS ONLY
+==================================================================
+
+WHAT THIS IS
+  The sovereign 5-of-5 quorum for the operational-authority governance
+  documents (Board Resolution + Provisional Operational License). Each director
+  signs with THEIR OWN Ed25519 private key held in Azure Key Vault 'koreconfigsa'
+  — no shared keys, no passwords typed anywhere. Signatures are true
+  non-repudiation: the verifier only ever needs the published PUBLIC keys.
+
+  Runbook under review : RB-OPERATIONAL-AUTHORITY-V1  (5-of-5 quorum)
+  Authorized signers   : bryan-maiden, guy, zaheer, buddy, millicent
+  Operational docs SHA-256 (provenance, in the request):
+      d9933847500d4a3b7c2c8f0fe3a191f338f53ffc2d2b43664d8237466b133f5d
+
+FILES IN THIS PACKAGE
+  korenet-signer.exe                              the signing tool (Windows)
+  QUORUM_REQUEST_RB-OPERATIONAL-AUTHORITY-V1.json the request to sign
+  SIGNING-INSTRUCTIONS-OPERATIONAL-AUTHORITY.txt  this file
+
+PREREQUISITES
+  - Windows. No Python, no Azure CLI, no environment variables required.
+  - Your own KoreNet Azure account (you will sign in interactively). The tool
+    fetches YOUR key from Key Vault 'koreconfigsa'; the private key never leaves
+    the vault / your machine and is never printed or logged.
+
+STEP 1 — CHECK CURRENT STATUS (read-only, offline, no sign-in)
+    korenet-signer.exe verify --request QUORUM_REQUEST_RB-OPERATIONAL-AUTHORITY-V1.json
+  Shows which signers are verified and whether the 5-of-5 quorum is reached.
+
+STEP 2 — SIGN (replace <your-signer-id> with YOUR exact id)
+    korenet-signer.exe sign --signer <your-signer-id> --request QUORUM_REQUEST_RB-OPERATIONAL-AUTHORITY-V1.json --vault koreconfigsa
+
+  Valid ids: bryan-maiden | guy | zaheer | buddy | millicent
+  - A browser / device-code prompt asks you to sign in with your KoreNet Azure
+    account. This authenticates you to Key Vault 'koreconfigsa'.
+  - The tool checks that the public key derived from YOUR Key Vault key matches
+    the public key published for you in the request. If they differ, it REFUSES
+    to sign (fail-closed).
+  - On success it writes  <your-signer-id>.sig.json  in this folder.
+
+STEP 3 — RETURN YOUR SIGNATURE
+  Email or upload ONLY your  <your-signer-id>.sig.json  to the administrator
+  (Bryan). It contains your PUBLIC signature — never your private key.
+
+ADMINISTRATOR — COLLATION
+  1. Merge each returned <signer>.sig.json into the "signatures" array of
+     QUORUM_REQUEST_RB-OPERATIONAL-AUTHORITY-V1.json.
+  2. Run:  korenet-signer.exe verify --request QUORUM_REQUEST_RB-OPERATIONAL-AUTHORITY-V1.json
+  3. When 5 distinct Ed25519-verified signatures are present,
+     "quorum reached : True".
+
+SECURITY NOTES
+  - Only the named human signer, using their own Key Vault key, can produce a
+    valid signature. The signing agent may NOT sign on anyone's behalf and holds
+    no private keys.
+  - Signatures are Ed25519 over the canonical request fields
+    (requestId, runbookId, quorumPolicy, authorizedSigners). Changing the signer
+    set or any published public key invalidates every existing signature.
+  - This package contains NO secrets. The .sig.json files are public signatures.
+  - Status at packaging time: bryan-maiden signed (1/5, verified).

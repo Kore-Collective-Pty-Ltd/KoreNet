@@ -1,0 +1,296 @@
+{
+  "_instructions": "Fill each record: status PASS or FAIL, source (where the evidence lives), detail, reference. Do NOT edit a record to PASS without the corresponding external evidence existing. Leave records out entirely for checks with no evidence -- absence is fail-closed.",
+  "receipt": {
+    "releaseId": "KORE-CARDS-KCM1-KCM2-CRM-FINAL-PUBLICATION-CHECKLIST-001",
+    "buildId": "",
+    "imageDigest": "",
+    "deploymentRunId": "",
+    "rollbackReference": "",
+    "correlationId": ""
+  },
+  "checks": {
+    "BUILD_ID_RECORDED": {
+      "status": "",
+      "source": "",
+      "detail": ""
+    },
+    "IMAGE_DIGEST_RECORDED": {
+      "status": "",
+      "source": "",
+      "detail": ""
+    },
+    "CONFIGURATION_BACKUP_COMPLETE": {
+      "status": "",
+      "source": "",
+      "detail": ""
+    },
+    "ROLLBACK_REFERENCE_RECORDED": {
+      "status": "",
+      "source": "",
+      "detail": ""
+    },
+    "SOURCE_TO_RUNTIME_DRIFT_CHECK_PASS": {
+      "status": "",
+      "source": "",
+      "detail": ""
+    },
+    "ENTRA_IDENTITY_PASS": {
+      "status": "",
+      "source": "",
+      "detail": ""
+    },
+    "RBAC_LEAST_PRIVILEGE_PASS": {
+      "status": "",
+      "source": "",
+      "detail": ""
+    },
+    "PRIVILEGED_MFA_PASS": {
+      "status": "",
+      "source": "",
+      "detail": ""
+    },
+    "PAN_TOKENIZED_OR_ENCRYPTED_IN_APPROVED_VAULT_ONLY": {
+      "status": "",
+      "source": "",
+      "detail": ""
+    },
+    "CVV_NOT_RETAINED": {
+      "status": "",
+      "source": "",
+      "detail": ""
+    },
+    "NO_PAN_CVV_PIN_KEYS_OR_TOKENS_IN_CRM_LOGS_EVENTS_OR_GENERAL_UI": {
+      "status": "",
+      "source": "",
+      "detail": ""
+    },
+    "HSM_KMS_CONTROLS_PASS": {
+      "status": "",
+      "source": "",
+      "detail": ""
+    },
+    "SINGLE_CANONICAL_CARD_ID": {
+      "status": "",
+      "source": "",
+      "detail": ""
+    },
+    "CRM_REFERENCE_ONLY": {
+      "status": "",
+      "source": "",
+      "detail": ""
+    },
+    "KCM1_NO_SEPARATE_CARD_LEDGER": {
+      "status": "",
+      "source": "",
+      "detail": ""
+    },
+    "KCM2_CANNOT_CREATE_AUTHORITATIVE_BALANCE": {
+      "status": "",
+      "source": "",
+      "detail": ""
+    },
+    "CARD_STATE_CONSISTENT_ACROSS_FOUR_SURFACES": {
+      "status": "",
+      "source": "",
+      "detail": ""
+    },
+    "CORRELATION_ID_PROPAGATION_100_PERCENT": {
+      "status": "",
+      "source": "",
+      "detail": ""
+    },
+    "IDEMPOTENCY_PASS": {
+      "status": "",
+      "source": "",
+      "detail": ""
+    },
+    "DUPLICATE_ECONOMIC_TRANSACTIONS_ZERO": {
+      "status": "",
+      "source": "",
+      "detail": ""
+    },
+    "EVENTBUS_PUBLISH_RECEIVE_ACK_PASS": {
+      "status": "",
+      "source": "",
+      "detail": ""
+    },
+    "NO_SILENT_EVENT_FAILURES": {
+      "status": "",
+      "source": "",
+      "detail": ""
+    },
+    "RECEIPT_ID_PRESENT": {
+      "status": "",
+      "source": "",
+      "detail": ""
+    },
+    "AUDIT_ID_PRESENT": {
+      "status": "",
+      "source": "",
+      "detail": ""
+    },
+    "CORRELATION_ID_PRESENT": {
+      "status": "",
+      "source": "",
+      "detail": ""
+    },
+    "ACTOR_ID_PRESENT": {
+      "status": "",
+      "source": "",
+      "detail": ""
+    },
+    "TIMESTAMP_PRESENT": {
+      "status": "",
+      "source": "",
+      "detail": ""
+    }
+  },
+  "programs": {
+    "GBC-AG-CARDS": {
+      "checks": {
+        "LEGAL_ISSUER_IDENTIFIED": {
+          "status": "",
+          "source": "",
+          "detail": ""
+        },
+        "REGULATORY_STATUS_VERIFIED": {
+          "status": "",
+          "source": "",
+          "detail": ""
+        },
+        "BIN_IIN_SPONSOR_OR_ASSIGNMENT_VERIFIED": {
+          "status": "",
+          "source": "",
+          "detail": ""
+        },
+        "KORENET_CONTRACTUAL_PROGRAM_ROLE_VERIFIED": {
+          "status": "",
+          "source": "",
+          "detail": ""
+        },
+        "PROGRAM_ID_VERIFIED": {
+          "status": "",
+          "source": "",
+          "detail": ""
+        },
+        "CARD_NETWORK_ATTESTATION_OR_CERTIFICATION_VERIFIED": {
+          "status": "",
+          "source": "",
+          "detail": ""
+        },
+        "ISSUER_PROCESSOR_CONNECTIVITY_PASS": {
+          "status": "",
+          "source": "",
+          "detail": ""
+        },
+        "SETTLEMENT_ACCOUNT_VERIFIED": {
+          "status": "",
+          "source": "",
+          "detail": ""
+        },
+        "FUNDING_SOURCE_VERIFIED": {
+          "status": "",
+          "source": "",
+          "detail": ""
+        },
+        "ROYAL_VAULT_BINDING_VERIFIED_WHERE_USED": {
+          "status": "",
+          "source": "",
+          "detail": ""
+        },
+        "CARDS_VAULT_BINDING_VERIFIED": {
+          "status": "",
+          "source": "",
+          "detail": ""
+        },
+        "AUTHORIZATION_TEST_PASS": {
+          "status": "",
+          "source": "",
+          "detail": ""
+        },
+        "DECLINE_TEST_PASS": {
+          "status": "",
+          "source": "",
+          "detail": ""
+        },
+        "REVERSAL_TEST_PASS": {
+          "status": "",
+          "source": "",
+          "detail": ""
+        },
+        "REFUND_TEST_PASS": {
+          "status": "",
+          "source": "",
+          "detail": ""
+        },
+        "CLEARING_TEST_PASS": {
+          "status": "",
+          "source": "",
+          "detail": ""
+        },
+        "EXTERNAL_SETTLEMENT_RECEIPT_PRESENT": {
+          "status": "",
+          "source": "",
+          "detail": ""
+        },
+        "KORELEDGER_POSTING_VERIFIED": {
+          "status": "",
+          "source": "",
+          "detail": ""
+        },
+        "KCM2_RECONCILIATION_PASS": {
+          "status": "",
+          "source": "",
+          "detail": ""
+        },
+        "UNEXPLAINED_VARIANCE_EQUALS_0_00": {
+          "status": "",
+          "source": "",
+          "detail": ""
+        }
+      },
+      "vaultFunding": {
+        "FUNDING_SOURCE_ID_PRESENT": {
+          "status": "",
+          "source": "",
+          "detail": ""
+        },
+        "CURRENCY_VERIFIED": {
+          "status": "",
+          "source": "",
+          "detail": ""
+        },
+        "CLEARED_AVAILABLE_BALANCE_VERIFIED": {
+          "status": "",
+          "source": "",
+          "detail": ""
+        },
+        "BALANCE_TIMESTAMP_PRESENT": {
+          "status": "",
+          "source": "",
+          "detail": ""
+        },
+        "SOURCE_OF_FUNDS_EVIDENCE_VERIFIED": {
+          "status": "",
+          "source": "",
+          "detail": ""
+        },
+        "AUTHORITATIVE_LEDGER_OR_BANK_REFERENCE_PRESENT": {
+          "status": "",
+          "source": "",
+          "detail": ""
+        },
+        "ROYAL_VAULT_TO_CARDS_VAULT_ALLOCATION_RECEIPT_PRESENT": {
+          "status": "",
+          "source": "",
+          "detail": ""
+        },
+        "RECONCILE_BEFORE_USE_PASS": {
+          "status": "",
+          "source": "",
+          "detail": ""
+        }
+      }
+    }
+  }
+}

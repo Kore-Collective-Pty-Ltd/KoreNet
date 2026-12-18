@@ -1,0 +1,301 @@
+name: Vault Oracle — Ethereum Mainnet Deploy
+
+# Deploys KoreNet.Blockchain/contracts/oracle/VaultReserveOracle.sol to Ethereum
+# mainnet and verifies its source on Etherscan. Keys come from Key Vault via
+# Azure OIDC at run time and are never written to disk, logs or job outputs.
+#
+# Default mode is dry-run (gas estimate only, nothing broadcast). A live deploy
+# requires mode=deploy AND the exact confirmation phrase. The run fails closed if
+# the Key Vault key does not control `expected_deployer`.
+
+on:
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: "dry-run (estimate only) | deploy (broadcast to mainnet) | verify-only (existing oracle)"
+        type: choice
+        options: [dry-run, deploy, verify-only]
+        default: dry-run
+      confirm:
+        description: "Required for deploy: DEPLOY VAULT ORACLE TO ETHEREUM MAINNET"
+        required: false
+        default: ""
+      deployer_key_secret:
+        description: "Key Vault secret holding the deployer private key"
+        type: choice
+        options: [ETHEREUM-PRIVATE-KEY, oracle-deployer-wallet, KORECHAIN-DEPLOYER-KEY]
+        default: ETHEREUM-PRIVATE-KEY
+      expected_deployer:
+        description: "Address the deployer key must control (fail closed on mismatch)"
+        default: "0xF20C7A7EC13B326736DD34AeB036D4978f17FFc4"
+      admin_address:
+        description: "Oracle DEFAULT_ADMIN / AUDIT / PAUSER (mainnet KUSDv2 admin)"
+        default: "0xEd157eFd7Bba38dB1e615409aD0125124D6ee49E"
+      reporter_address:
+        description: "ORACLE_REPORTER_ROLE grantee (granted only if deployer is admin; otherwise recorded as pending)"
+        default: "0xe0A1A06668779f998fd21293c7EEa7e7c7f0EaC1"
+      max_fee_gwei:
+        description: "Hard cap on maxFeePerGas (gwei)"
+        default: "2.0"
+      oracle_address:
+        description: "verify-only: existing VaultReserveOracle address"
+        required: false
+        default: ""
+      correlationId:
+        description: "Correlation id (defaults to the run id)"
+        required: false
+        default: ""
+
+permissions:
+  contents: read
+  id-token: write
+
+concurrency:
+  group: vault-oracle-ethereum-mainnet
+  cancel-in-progress: false
+
+env:
+  KEYVAULT_NAME: ${{ vars.KEYVAULT_NAME }}
+  SERVICE_BUS_NAMESPACE: korenet-servicebus
+  ETHEREUM_RPC_URL: https://ethereum-rpc.publicnode.com
+  TARGET_CHAIN_ID: "1"
+  KUSDV2_ADDRESS: "0x199A47637Bb6E5e6E7c3b7241A69A5Bf1996bba1"
+  CONFIRM_PHRASE: "DEPLOY VAULT ORACLE TO ETHEREUM MAINNET"
+  CORRELATION_ID: ${{ inputs.correlationId || format('vault-oracle-eth-{0}-{1}', github.run_id, github.run_attempt) }}
+
+jobs:
+  vault-oracle:
+    runs-on: ubuntu-latest
+    environment: production
+    timeout-minutes: 30
+    defaults:
+      run:
+        shell: bash
+        working-directory: KoreNet.Blockchain
+    steps:
+      - name: Validate inputs and confirmation gate
+        working-directory: .
+        env:
+          MODE: ${{ inputs.mode }}
+          CONFIRM: ${{ inputs.confirm }}
+          EXPECTED_DEPLOYER: ${{ inputs.expected_deployer }}
+          ADMIN: ${{ inputs.admin_address }}
+          REPORTER: ${{ inputs.reporter_address }}
+          ORACLE: ${{ inputs.oracle_address }}
+          MAX_FEE: ${{ inputs.max_fee_gwei }}
+        run: |
+          set -euo pipefail
+          addr='^0x[0-9a-fA-F]{40}$'
+          [[ "$EXPECTED_DEPLOYER" =~ $addr ]] || { echo "::error::expected_deployer is not a 0x address"; exit 1; }
+          [[ "$ADMIN" =~ $addr ]] || { echo "::error::admin_address is not a 0x address"; exit 1; }
+          [[ -z "$REPORTER" || "$REPORTER" =~ $addr ]] || { echo "::error::reporter_address is not a 0x address"; exit 1; }
+          [[ "$MAX_FEE" =~ ^[0-9]+(\.[0-9]+)?$ ]] || { echo "::error::max_fee_gwei must be numeric"; exit 1; }
+          [[ -n "$KEYVAULT_NAME" ]] || { echo "::error::repository variable KEYVAULT_NAME is unset"; exit 1; }
+          if [[ "$MODE" == "deploy" && "$CONFIRM" != "$CONFIRM_PHRASE" ]]; then
+            echo "::error::mode=deploy requires confirm to equal exactly: $CONFIRM_PHRASE"; exit 1
+          fi
+          if [[ "$MODE" == "verify-only" && ! "$ORACLE" =~ $addr ]]; then
+            echo "::error::mode=verify-only requires oracle_address"; exit 1
+          fi
+          # A re-run of a deploy attempt could broadcast a second contract; use
+          # verify-only with the evidence's oracle address instead.
+          if [[ "$MODE" == "deploy" && "$GITHUB_RUN_ATTEMPT" != "1" ]]; then
+            echo "::error::deploy re-runs are blocked; dispatch mode=verify-only with the deployed oracle_address"; exit 1
+          fi
+          echo "{\"event\":\"vault_oracle_workflow_start\",\"correlationId\":\"$CORRELATION_ID\",\"mode\":\"$MODE\",\"severity\":\"INFO\",\"source\":\"vault-oracle-ethereum-deploy\"}"
+
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: |
+            /*
+            !/global_sovereign_binder_output/
+          sparse-checkout-cone-mode: false
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: KoreNet.Blockchain/package-lock.json
+
+      - name: Install dependencies
+        run: npm ci --no-audit --no-fund
+
+      - name: Azure login (OIDC)
+        uses: azure/login@7184910d9eb2b1c5e48f7073824a90609bb9b6d6
+        with:
+          client-id: ${{ vars.AZURE_CLIENT_ID }}
+          tenant-id: ${{ vars.AZURE_TENANT_ID }}
+          subscription-id: ${{ vars.AZURE_SUBSCRIPTION_ID }}
+
+      - name: Preflight — deployer key must control expected_deployer
+        if: inputs.mode != 'verify-only'
+        env:
+          SECRET_NAME: ${{ inputs.deployer_key_secret }}
+          EXPECTED_DEPLOYER: ${{ inputs.expected_deployer }}
+          MAX_FEE_GWEI: ${{ inputs.max_fee_gwei }}
+        run: |
+          set -euo pipefail
+          DEPLOYER_PRIVATE_KEY="$(az keyvault secret show --vault-name "$KEYVAULT_NAME" --name "$SECRET_NAME" --query value -o tsv | tr -d '[:space:]')"
+          echo "::add-mask::$DEPLOYER_PRIVATE_KEY"
+          echo "::add-mask::${DEPLOYER_PRIVATE_KEY#0x}"
+          export DEPLOYER_PRIVATE_KEY
+          node -e '
+            const { ethers } = require("ethers");
+            const raw = process.env.DEPLOYER_PRIVATE_KEY;
+            if (!/^(0x)?[0-9a-fA-F]{64}$/.test(raw)) {
+              console.error(`::error::secret ${process.env.SECRET_NAME} is not a raw 32-byte hex private key`);
+              process.exit(1);
+            }
+            const w = new ethers.Wallet(raw.startsWith("0x") ? raw : `0x${raw}`);
+            const want = ethers.getAddress(process.env.EXPECTED_DEPLOYER);
+            (async () => {
+              const p = new ethers.JsonRpcProvider(process.env.ETHEREUM_RPC_URL);
+              const bal = await p.getBalance(w.address);
+              console.log(JSON.stringify({ event: "vault_oracle_preflight", correlationId: process.env.CORRELATION_ID,
+                secret: process.env.SECRET_NAME, derivedDeployer: w.address, expectedDeployer: want,
+                balanceEth: ethers.formatEther(bal), maxFeeGwei: process.env.MAX_FEE_GWEI }));
+              if (w.address !== want) {
+                console.error(`::error::key in ${process.env.SECRET_NAME} controls ${w.address}, not ${want}; refusing to deploy`);
+                process.exit(1);
+              }
+              // Deploy (~3.2M gas incl. buffer) must fit under the fee cap.
+              const need = 3_300_000n * ethers.parseUnits(process.env.MAX_FEE_GWEI, "gwei");
+              if (bal < need) {
+                console.error(`::error::deployer balance ${ethers.formatEther(bal)} ETH < worst case ${ethers.formatEther(need)} ETH at the fee cap`);
+                process.exit(1);
+              }
+            })().catch((e) => { console.error(`::error::${e.shortMessage || e.message}`); process.exit(1); });
+          '
+
+      - name: Deploy VaultReserveOracle (${{ inputs.mode }})
+        id: deploy
+        if: inputs.mode != 'verify-only'
+        env:
+          SECRET_NAME: ${{ inputs.deployer_key_secret }}
+          ORACLE_ADMIN_ADDRESS: ${{ inputs.admin_address }}
+          ORACLE_REPORTER_ADDRESS: ${{ inputs.reporter_address }}
+          MAX_FEE_GWEI: ${{ inputs.max_fee_gwei }}
+          DEPLOY_DRY_RUN: ${{ inputs.mode == 'dry-run' && 'true' || 'false' }}
+          EVIDENCE_FILE: ${{ github.workspace }}/KoreNet.Blockchain/deployments/vault-oracle-1-${{ github.run_id }}.json
+        run: |
+          set -euo pipefail
+          DEPLOYER_PRIVATE_KEY="$(az keyvault secret show --vault-name "$KEYVAULT_NAME" --name "$SECRET_NAME" --query value -o tsv | tr -d '[:space:]')"
+          echo "::add-mask::$DEPLOYER_PRIVATE_KEY"
+          echo "::add-mask::${DEPLOYER_PRIVATE_KEY#0x}"
+          export DEPLOYER_PRIVATE_KEY
+          node scripts/deploy-vault-oracle.js
+          if [[ "$DEPLOY_DRY_RUN" != "true" ]]; then
+            test -s "$EVIDENCE_FILE" || { echo "::error::deploy finished without an evidence file"; exit 1; }
+            ORACLE="$(node -p 'require(process.env.EVIDENCE_FILE).oracle')"
+            [[ "$ORACLE" =~ ^0x[0-9a-fA-F]{40}$ ]] || { echo "::error::evidence has no oracle address"; exit 1; }
+            echo "oracle=$ORACLE" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Upload deploy evidence
+        if: always() && inputs.mode == 'deploy'
+        uses: actions/upload-artifact@v4
+        with:
+          name: vault-oracle-ethereum-evidence-${{ github.run_id }}
+          path: KoreNet.Blockchain/deployments/vault-oracle-1-${{ github.run_id }}.json
+          if-no-files-found: warn
+          retention-days: 90
+
+      - name: Verify source on Etherscan
+        if: inputs.mode != 'dry-run'
+        env:
+          ORACLE: ${{ steps.deploy.outputs.oracle || inputs.oracle_address }}
+          ADMIN: ${{ inputs.admin_address }}
+        run: |
+          set -euo pipefail
+          ETHERSCAN_V2_API_KEY="$(az keyvault secret show --vault-name "$KEYVAULT_NAME" --name Etherscan-API-Key --query value -o tsv | tr -d '[:space:]')"
+          echo "::add-mask::$ETHERSCAN_V2_API_KEY"
+          export ETHERSCAN_V2_API_KEY
+          npx hardhat compile --quiet
+          # Etherscan can lag a freshly mined contract; retry before failing.
+          for attempt in 1 2 3 4 5 6; do
+            if out="$(npx hardhat verify --network ethereum "$ORACLE" "$ADMIN" "$KUSDV2_ADDRESS" 2>&1)"; then
+              echo "$out"; exit 0
+            fi
+            echo "$out" | tail -n 5
+            if echo "$out" | grep -Eqi "already (been )?verified"; then exit 0; fi
+            sleep $((attempt * 20))
+          done
+          echo "::error::Etherscan verification failed for $ORACLE"; exit 1
+
+      - name: Summary
+        if: success()
+        env:
+          MODE: ${{ inputs.mode }}
+          ORACLE: ${{ steps.deploy.outputs.oracle || inputs.oracle_address }}
+        run: |
+          {
+            echo "### VaultReserveOracle — Ethereum mainnet ($MODE)"
+            echo "- correlationId: \`$CORRELATION_ID\`"
+            if [[ -n "$ORACLE" ]]; then
+              echo "- oracle: [\`$ORACLE\`](https://etherscan.io/address/$ORACLE#code)"
+            else
+              echo "- dry run only: nothing was broadcast"
+            fi
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Route failure to EventBus and Teams
+        if: failure()
+        working-directory: .
+        env:
+          MODE: ${{ inputs.mode }}
+          TEAMS_WEBHOOK_URL: ${{ secrets.TEAMS_WEBHOOK_URL }}
+        run: |
+          set -euo pipefail
+          SERVICEBUS_TOKEN="$(az account get-access-token --resource https://servicebus.azure.net --query accessToken -o tsv 2>/dev/null || true)"
+          if [[ -n "$SERVICEBUS_TOKEN" ]]; then echo "::add-mask::$SERVICEBUS_TOKEN"; fi
+          if [[ -n "$TEAMS_WEBHOOK_URL" ]]; then echo "::add-mask::$TEAMS_WEBHOOK_URL"; fi
+          export SERVICEBUS_TOKEN
+          python3 - <<'PY'
+          import json, os, urllib.request
+          from datetime import datetime, timezone
+          cid = os.environ["CORRELATION_ID"]
+          mode = os.environ["MODE"]
+          run_url = f"{os.environ['GITHUB_SERVER_URL']}/{os.environ['GITHUB_REPOSITORY']}/actions/runs/{os.environ['GITHUB_RUN_ID']}"
+          event = {
+              "correlationId": cid,
+              "severity": "HIGH",
+              "topic": "korenet-infrastructure-errors",
+              "source": "vault-oracle-ethereum-deploy",
+              "timestamp": datetime.now(timezone.utc).isoformat(),
+              "error": {"code": "VAULT_ORACLE_ETH_DEPLOY_FAILED",
+                        "message": f"VaultReserveOracle Ethereum mainnet workflow failed (mode={mode})",
+                        "category": "infrastructure"},
+              "context": {"repository": os.environ["GITHUB_REPOSITORY"], "runId": os.environ["GITHUB_RUN_ID"],
+                          "runAttempt": os.environ["GITHUB_RUN_ATTEMPT"], "chainId": 1, "runUrl": run_url},
+          }
+          errors = []
+          try:
+              token = os.environ.get("SERVICEBUS_TOKEN")
+              if not token:
+                  raise RuntimeError("no Azure token")
+              req = urllib.request.Request(
+                  f"https://{os.environ['SERVICE_BUS_NAMESPACE']}.servicebus.windows.net/korenet-infrastructure-errors/messages",
+                  data=json.dumps(event, separators=(",", ":")).encode(), method="POST",
+                  headers={"Authorization": "Bearer " + token, "Content-Type": "application/json",
+                           "BrokerProperties": json.dumps({"CorrelationId": cid, "Label": "VAULT_ORACLE_ETH_DEPLOY_FAILED"})})
+              with urllib.request.urlopen(req, timeout=30) as r:
+                  if r.status not in (200, 201):
+                      raise RuntimeError(f"status {r.status}")
+          except Exception as e:
+              errors.append(f"EventBus: {e}")
+          try:
+              hook = os.environ.get("TEAMS_WEBHOOK_URL")
+              if not hook:
+                  raise RuntimeError("TEAMS_WEBHOOK_URL secret not available")
+              msg = {"text": f"HIGH: VaultReserveOracle Ethereum mainnet workflow failed (mode={mode}). CorrelationId: {cid}. Run: {run_url}"}
+              req = urllib.request.Request(hook, data=json.dumps(msg).encode(), method="POST",
+                                           headers={"Content-Type": "application/json"})
+              with urllib.request.urlopen(req, timeout=30) as r:
+                  if not 200 <= r.status < 300:
+                      raise RuntimeError(f"status {r.status}")
+          except Exception as e:
+              errors.append(f"Teams: {e}")
+          print(json.dumps({"event": "failure_routed", "correlationId": cid, "errors": errors}))
+          if errors:
+              raise RuntimeError("; ".join(errors))
+          PY

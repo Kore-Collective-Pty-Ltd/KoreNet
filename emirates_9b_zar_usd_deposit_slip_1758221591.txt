@@ -1,0 +1,60 @@
+═══════════════════════════════════════════════════════════════
+                    KORE COLLECTIVE PTY LTD
+                        DEPOSIT SLIP
+                  EMIRATES 9B ZAR-TO-USD
+═══════════════════════════════════════════════════════════════
+
+DEPOSIT CONFIRMATION
+Date: 2025-09-18 18:53:11 UTC
+Deposit ID: EMIRATES-9B-ZAR-USD-1758221591
+Reference: EMIRATES-9B-ZAR-USD-T0
+
+ACCOUNT DETAILS
+Account Holder: KHADIJA ISLAM PERFUME TRADING L.L.C
+Account Number: 3708501517102
+IBAN: AE100340003708501517102
+Bank: EMIRATES ISLAMIC BANK (P.J.S.C)
+SWIFT Code: MEBLAEADXXX
+Country: UNITED ARAB EMIRATES
+
+DEPOSIT AMOUNT
+Original Currency: ZAR
+Original Amount: 9,000,000,000.00
+Exchange Rate: 18.5
+Converted Currency: USD
+Converted Amount: 486,486,486.49
+Value Date: 2025-09-18
+Settlement: T+0 (Same Day)
+
+SOURCE DETAILS
+Source Account: 63172234460
+Source Bank: First National Bank
+Source Vault: FNB-ZAR-Vault
+Destination Vault: Emirates-USD-Vault
+Transfer Type: Currency Conversion + Flash Settlement
+Priority: Emergency
+Authorization: Superadmin Override
+
+VERIFICATION
+✓ Source Amount Verified: ZAR 9,000,000,000.00
+✓ Conversion Rate Applied: 18.5
+✓ Converted Amount: USD 486,486,486.49
+✓ Account Verified: 3708501517102
+✓ Settlement Confirmed: T+0
+✓ Deposit Completed: IMMEDIATE
+
+AUTHORIZATION
+Authorized By: system@korenet.cloud
+Authorization Level: Superadmin
+Digital Signature: APPLIED
+Timestamp: 2025-09-18T18:53:11.561074+00:00Z
+Conversion Approved: YES
+
+═══════════════════════════════════════════════════════════════
+This deposit slip confirms the successful conversion of 9B ZAR
+to USD and credit to the specified Emirates account with
+immediate settlement (T+0).
+
+Security Features: Watermark, Digital Signature, QR Code
+Verification: https://verify.korenet.cloud/EMIRATES-9B-ZAR-USD-1758221591
+═══════════════════════════════════════════════════════════════

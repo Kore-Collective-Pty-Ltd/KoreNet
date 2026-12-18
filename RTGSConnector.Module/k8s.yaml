@@ -1,0 +1,180 @@
+﻿---
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: rtgs-connector-sa
+  namespace: default
+  labels:
+    app.kubernetes.io/name: rtgs-connector
+    app.kubernetes.io/part-of: korenet
+  annotations:
+    azure.workload.identity/client-id: "${WORKLOAD_IDENTITY_CLIENT_ID}"
+---
+apiVersion: secrets-store.csi.x-k8s.io/v1
+kind: SecretProviderClass
+metadata:
+  name: rtgs-private-peer-credentials
+  namespace: default
+spec:
+  provider: azure
+  parameters:
+    usePodIdentity: "false"
+    clientID: "${WORKLOAD_IDENTITY_CLIENT_ID}"
+    keyvaultName: "${KEY_VAULT_NAME}"
+    tenantId: "${AZURE_TENANT_ID}"
+    objects: |
+      array:
+        - |
+          objectName: RTGS-CLIENT-CERT-PFX
+          objectType: secret
+          filePermission: "0440"
+        - |
+          objectName: RTGS-CLIENT-CERT-PASSWORD
+          objectType: secret
+          filePermission: "0440"
+        - |
+          objectName: RTGS-PRIVATE-ENDPOINT
+          objectType: secret
+          filePermission: "0440"
+        - |
+          objectName: RTGS-PRIVATE-CLIENT-ID
+          objectType: secret
+          filePermission: "0440"
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: rtgs-connector
+  namespace: default
+  labels:
+    app: rtgs-connector
+    app.kubernetes.io/name: rtgs-connector
+    app.kubernetes.io/part-of: korenet
+    app.kubernetes.io/component: rtgs-connector
+    korenet.io/layer: layer4
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: rtgs-connector
+  strategy:
+    type: RollingUpdate
+    rollingUpdate:
+      maxUnavailable: 0
+      maxSurge: 1
+  template:
+    metadata:
+      labels:
+        app: rtgs-connector
+        app.kubernetes.io/name: rtgs-connector
+        app.kubernetes.io/part-of: korenet
+        azure.workload.identity/use: "true"
+      annotations:
+        prometheus.io/scrape: "true"
+        prometheus.io/port: "8080"
+        prometheus.io/path: "/metrics"
+    spec:
+      serviceAccountName: rtgs-connector-sa
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 1000
+        runAsGroup: 1000
+        fsGroup: 1000
+        seccompProfile:
+          type: RuntimeDefault
+      topologySpreadConstraints:
+        - maxSkew: 1
+          topologyKey: kubernetes.io/hostname
+          whenUnsatisfiable: DoNotSchedule
+          labelSelector:
+            matchLabels:
+              app: rtgs-connector
+      containers:
+        - name: rtgs-connector
+          image: korenetsacr.azurecr.io/rtgs-connector:latest
+          imagePullPolicy: Always
+          ports:
+            - name: http
+              containerPort: 8080
+              protocol: TCP
+
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: ["ALL"]
+          envFrom:
+            - secretRef:
+                name: korenet-secrets
+                optional: false
+          env:
+            - name: ASPNETCORE_ENVIRONMENT
+              value: "Production"
+            - name: ASPNETCORE_HTTP_PORTS
+              value: "8080"
+          resources:
+            requests:
+              cpu: "200m"
+              memory: "256Mi"
+            limits:
+              cpu: "1000m"
+              memory: "1Gi"
+          livenessProbe:
+            httpGet:
+              path: /health/live
+              port: 8080
+            initialDelaySeconds: 30
+            periodSeconds: 20
+            failureThreshold: 3
+            timeoutSeconds: 5
+          readinessProbe:
+            httpGet:
+              path: /health/ready
+              port: 8080
+            initialDelaySeconds: 15
+            periodSeconds: 10
+            failureThreshold: 3
+            timeoutSeconds: 5
+          startupProbe:
+            httpGet:
+              path: /health/ready
+              port: 8080
+            initialDelaySeconds: 20
+            periodSeconds: 10
+            failureThreshold: 18
+            timeoutSeconds: 5
+          volumeMounts:
+            - name: private-peer-credentials
+              mountPath: /mnt/secrets-store
+              readOnly: true
+            - name: tmp-dir
+              mountPath: /tmp
+      volumes:
+        - name: private-peer-credentials
+          csi:
+            driver: secrets-store.csi.k8s.io
+            readOnly: true
+            volumeAttributes:
+              secretProviderClass: rtgs-private-peer-credentials
+        - name: tmp-dir
+          emptyDir: {}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: rtgs-connector
+  namespace: default
+  labels:
+    app: rtgs-connector
+    app.kubernetes.io/name: rtgs-connector
+    app.kubernetes.io/part-of: korenet
+spec:
+  selector:
+    app: rtgs-connector
+  ports:
+    - name: http
+      port: 8080
+      targetPort: 8080
+      protocol: TCP
+
+  type: ClusterIP

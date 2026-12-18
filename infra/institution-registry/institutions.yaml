@@ -1,0 +1,634 @@
+# Unified KoreNet institution registry — control planes, kingdoms, countries, and
+# institution-class defaults. Banks/regulators/correspondents are merged at runtime
+# from korenet_infrastructure/genesis/banks_regulators_genesis_orchestrator.py.
+version: "7.7.7"
+schema: institution-registry/v1
+
+institution_types:
+  - bank
+  - central_bank
+  - regulator
+  - correspondent
+  - clearing
+  - messaging_network
+  - country
+  - kingdom
+  - control_plane
+  - institution
+
+defaults:
+  bpm_process_key: SOVEREIGN_INSTITUTION_FLOW
+  inbound_topic_pattern: "institution.{id}.inbound"
+  outbound_topic_pattern: "institution.{id}.outbound"
+  teams_channel_slug_pattern: "institution-{slug}"
+
+control_planes:
+  - id: KORENET
+    type: control_plane
+    name: KoreNet API
+    base_url: https://api.korenet.cloud
+    health: /health
+    inbound_topics: [korenet-infrastructure-events, agent-fleet-events]
+    outbound_topics: [quest-decision-log, korenet-registry-events]
+    bpm_process_key: KORENET_OPS_FLOW
+    teams_channel: korenet-ops
+    entra_app_role: KoreNet.Ops.Operator
+  - id: KOREOPS
+    type: control_plane
+    name: KoreOps
+    base_url: https://koreops.korenet.cloud
+    health: /health
+    inbound_topics: [operations-events, korenet-ops-events]
+    outbound_topics: [korenet-ops-events, quest-decision-log]
+    bpm_process_key: KOREOPS_COMMAND_FLOW
+    teams_channel: korenet-ops
+  - id: GBCC
+    type: control_plane
+    name: Global Broadcast Command Centre
+    base_url: https://api.korenet.cloud/api/gbcc
+    health: /health
+    inbound_topics: [gbcc-events, gbcc-ops-events, arming-transitions]
+    outbound_topics: [gbcc-ops-events, control-plane-events]
+    bpm_process_key: GBCC_AUTHORITY_FLOW
+    teams_channel: korenet-gbcc
+  - id: GBA
+    type: control_plane
+    name: Global Banking Automaton
+    base_url: https://api.korenet.cloud
+    health: /health
+    inbound_topics: [rail-events, connector-events, korenet-infrastructure-events]
+    outbound_topics: [rail-events, korenet-topology-sync]
+    bpm_process_key: GBA_RAIL_FLOW
+    teams_channel: topology-sync
+  - id: KORS
+    type: control_plane
+    name: KORS Go-Live
+    base_url: https://pnr.korenet.cloud
+    health: /health
+    inbound_topics: [enforcement-events, korenet-registry-events]
+    outbound_topics: [enforcement-events, quest-decision-log]
+    bpm_process_key: KORS_GOLIVE_FLOW
+    teams_channel: life-kors
+  - id: SENTINEL
+    type: control_plane
+    name: Sentinel
+    base_url: https://sentinel.korenet.cloud
+    health: /health
+    inbound_topics: [security-events, sentinel-alerts, sentinel-events]
+    outbound_topics: [sentinel-alerts, enforcement-events]
+    bpm_process_key: SENTINEL_EXECUTE_FLOW
+    teams_channel: sentinel-alerts
+  - id: FLEET
+    type: control_plane
+    name: Copilot Agent Fleet
+    base_url: https://api.korenet.cloud/api/v1/fleet
+    health: /governance/agents
+    inbound_topics: [agent-fleet-events, bot-events]
+    outbound_topics: [agent-fleet-events, quest-decision-log]
+    bpm_process_key: FLEET_ROUTE_FLOW
+    teams_channel: agent-fleet-status
+  - id: FABRIC
+    type: control_plane
+    name: Microsoft Fabric MCP Gateway
+    base_url: https://mcp-fabric-proxy.korenet.cloud
+    health: /health
+    grpc_url: https://mcp-fabric-proxy.korenet.cloud:443
+    inbound_topics: [korenet-infrastructure-events, artifact-generated]
+    outbound_topics: [artifact-generated, korenet-registry-events]
+    bpm_process_key: FABRIC_WRITE_FLOW
+    teams_channel: fabric-ops
+  - id: MICROSOFT_FABRIC
+    type: control_plane
+    name: Microsoft Fabric Integration
+    base_url: https://fabric.korenet.cloud
+    health: /health
+    grpc_url: https://fabric.data.korenet.cloud:443
+    inbound_topics: [artifact-generated, korenet-infrastructure-events]
+    outbound_topics: [artifact-generated, ledger-events]
+    bpm_process_key: MICROSOFT_FABRIC_SYNC_FLOW
+    teams_channel: fabric-ops
+  - id: FABRIC_DATA
+    type: control_plane
+    name: Fabric Data gRPC Plane
+    base_url: https://fabric.data.korenet.cloud
+    health: /health
+    grpc_url: https://fabric.data.korenet.cloud:443
+    inbound_topics: [ledger-events, middleware-events]
+    outbound_topics: [artifact-generated, settlement-events]
+    bpm_process_key: FABRIC_DATA_GRPC_FLOW
+    teams_channel: fabric-ops
+  - id: SIGNALR
+    type: control_plane
+    name: SignalR Real-Time Integration
+    base_url: https://signalr.korenet.cloud
+    health: /health
+    grpc_url: https://signalr.korenet.cloud:443
+    inbound_topics: [broadcast-events, korenet-broadcast-events, teams-events]
+    outbound_topics: [broadcast-events, agent-fleet-events]
+    bpm_process_key: SIGNALR_BROADCAST_FLOW
+    teams_channel: broadcast-feed
+  - id: GRPC_MESH
+    type: control_plane
+    name: Sovereign gRPC Transport Mesh
+    base_url: https://teams-grpc.korenet.cloud
+    health: /health
+    grpc_endpoints:
+      - https://teams-grpc.korenet.cloud:443
+      - https://fabric.data.korenet.cloud:443
+      - https://signalr.korenet.cloud:443
+      - https://koreops.korenet.cloud:443
+    inbound_topics: [middleware-events, control-plane-events, grpc-events]
+    outbound_topics: [control-plane-events, korenet-infrastructure-events]
+    bpm_process_key: GRPC_STREAM_FLOW
+    teams_channel: sovereign-dashboard
+  - id: INFINITY_MESH
+    type: control_plane
+    name: Global Infinity Mesh
+    base_url: https://api.korenet.cloud
+    health: /api/v1/infinity-mesh/health
+    inbound_topics: [global-infinity-mesh-events, korenet-infrastructure-events, agent-fleet-events]
+    outbound_topics: [global-infinity-mesh-events, korenet-broadcast-events, control-plane-events]
+    bpm_process_key: INFINITY_MESH_ACTIVATION_FLOW
+    teams_channel: sovereign-dashboard
+    agent_slug: global-infinity-mesh
+  - id: INFINITY_VORTEX
+    type: control_plane
+    name: Infinity Vortex Core
+    base_url: https://api.korenet.cloud
+    health: /api/v1/infinity-vortex/health
+    inbound_topics: [infinity-vortex-events, settlement-events, korenet-infrastructure-events]
+    outbound_topics: [infinity-vortex-events, ledger-events, control-plane-events]
+    bpm_process_key: INFINITY_VORTEX_CHANNEL_FLOW
+    teams_channel: sovereign-dashboard
+  - id: GLOBAL_MESH
+    type: control_plane
+    name: GlobalMesh Coordination
+    base_url: https://globalmesh.korenet.cloud
+    health: /health
+    api_url: https://api.korenet.cloud/api/GlobalMesh
+    inbound_topics: [global-mesh-events, korenet-topology-sync, korenet-broadcast-events]
+    outbound_topics: [global-mesh-events, control-plane-events, korenet-infrastructure-events]
+    bpm_process_key: GLOBAL_MESH_SYNC_FLOW
+    teams_channel: sovereign-dashboard
+  - id: QUANTUM_SATELLITE_MESH
+    type: control_plane
+    name: Quantum Satellite Mesh
+    base_url: https://korequantum.korenet.cloud
+    health: /health
+    grpc_url: https://korequantum-grpc.korenet.cloud:443
+    inbound_topics: [quantum-satellite-mesh-events, agent-fleet-events, security-events]
+    outbound_topics: [quantum-satellite-mesh-events, korenet-infrastructure-events, broadcast-events]
+    bpm_process_key: QUANTUM_SATELLITE_LINK_FLOW
+    teams_channel: agent-fleet-status
+    agent_slug: quantum-satellite-mesh
+  - id: ULL
+    type: control_plane
+    name: Universal Liquidity Ledger
+    base_url: https://ull.korenet.cloud
+    health: /health
+    api_url: https://api.korenet.cloud/api/v1/ull
+    inbound_topics: [ull-events, ledger-events, korenet-infrastructure-events]
+    outbound_topics: [ull-events, ledger-events, control-plane-events]
+    bpm_process_key: ULL_BROADCAST_FLOW
+    teams_channel: sovereign-dashboard
+  - id: VAULTS
+    type: control_plane
+    name: Sovereign Vault Stack
+    base_url: https://api.korenet.cloud
+    health: /api/Vault/health
+    inbound_topics: [vault-events, korenet-vault-errors, settlement-events]
+    outbound_topics: [vault-events, ledger-events, control-plane-events]
+    bpm_process_key: VAULT_SYNC_FLOW
+    teams_channel: treasury-hub
+  - id: ROYAL_VAULTS
+    type: control_plane
+    name: Royal Dragon Vault Cluster
+    base_url: https://api.korenet.cloud
+    health: /api/v1/sovereign-vaults/health
+    config_path: config/vaults/royal-dragon-vault-cluster.yaml
+    inbound_topics: [royal-vault-events, vault-events, royal.treasury.settled]
+    outbound_topics: [royal-vault-events, vault-events, korenet-registry-events]
+    bpm_process_key: ROYAL_VAULT_SYNC_FLOW
+    teams_channel: kore-nation
+    agent_slug: eternal-dragon-kingdom
+  - id: CORPORATE_VAULTS
+    type: control_plane
+    name: Corporate Vault Tier
+    base_url: https://api.korenet.cloud
+    health: /api/v1/sovereign-vaults/health
+    config_path: config/vaults/vault-ecosystem-registry.yaml
+    inbound_topics: [corporate-vault-events, vault-events, settlement-events]
+    outbound_topics: [corporate-vault-events, vault-events, ledger-events]
+    bpm_process_key: CORPORATE_VAULT_SYNC_FLOW
+    teams_channel: treasury-hub
+  - id: SOVEREIGN_VAULTS
+    type: control_plane
+    name: Country Sovereign Treasury Vaults
+    base_url: https://api.korenet.cloud
+    health: /api/v1/sovereign-vaults/health
+    api_url: https://api.korenet.cloud/sovereign/vaults
+    inbound_topics: [sovereign-vault-events, vault-events, sovereign.operation.executed]
+    outbound_topics: [sovereign-vault-events, vault-events, korenet-registry-events]
+    bpm_process_key: SOVEREIGN_VAULT_SYNC_FLOW
+    teams_channel: kingdom-sovereign
+  - id: KORECHAIN
+    type: control_plane
+    name: KoreChain Anchor Layer
+    base_url: https://korechain.korenet.cloud
+    health: /health
+    api_url: https://api.korenet.cloud/api/v1/korechain
+    inbound_topics: [ledger-events, korenet-infrastructure-events, settlement-events]
+    outbound_topics: [ledger-events, control-plane-events]
+    bpm_process_key: KORECHAIN_ANCHOR_FLOW
+    teams_channel: sovereign-dashboard
+  - id: INFINITY_ACCOUNTS
+    type: control_plane
+    name: Infinity Accounts
+    base_url: https://api.korenet.cloud
+    health: /api/infinity-account/health
+    inbound_topics: [korenet-registry-events, settlement-events, ledger-events]
+    outbound_topics: [korenet-registry-events, vault-events]
+    bpm_process_key: INFINITY_ACCOUNT_FLOW
+    teams_channel: treasury-hub
+  - id: INFINITY_FOUNDATION_ACCOUNTS
+    type: control_plane
+    name: Infinity Foundation Accounts (4ONE7)
+    base_url: https://api.korenet.cloud
+    health: /api/v1/sovereign-ledger/foundation/health
+    config_path: config/pnr/4one7-infinity-foundation-accounts.yaml
+    inbound_topics: [korenet-registry-events, vault-events, institution-bpm-events]
+    outbound_topics: [korenet-registry-events, ledger-events]
+    bpm_process_key: INFINITY_FOUNDATION_SYNC_FLOW
+    teams_channel: kore-nation
+  - id: OMEGA_ACCOUNTS
+    type: control_plane
+    name: Omega Ultra Accounts
+    base_url: https://api.korenet.cloud
+    health: /api/omega-ultra/health
+    inbound_topics: [korenet-registry-events, settlement-events, enforcement-events]
+    outbound_topics: [korenet-registry-events, ledger-events]
+    bpm_process_key: OMEGA_ACCOUNT_FLOW
+    teams_channel: sovereign-dashboard
+  - id: OMEGA777_ACCOUNTS
+    type: control_plane
+    name: Omega777 Global Accounts
+    base_url: https://api.korenet.cloud
+    health: /api/v1/omega777/health
+    inbound_topics: [omega777-mesh-events, ledger-events, control-plane-events]
+    outbound_topics: [omega777-mesh-events, settlement-events, korenet-infrastructure-events]
+    bpm_process_key: OMEGA777_ACTIVATION_FLOW
+    teams_channel: sovereign-dashboard
+  - id: TOPOLOGY
+    type: control_plane
+    name: Global Topology Orchestrator
+    base_url: https://api.korenet.cloud
+    health: /api/v1/sovereign-topology/health
+    inbound_topics: [korenet-topology-sync, connector-events, corridor-events]
+    outbound_topics: [korenet-topology-sync, control-plane-events]
+    bpm_process_key: TOPOLOGY_DEPLOY_FLOW
+    teams_channel: topology-sync
+  - id: HYDRATION
+    type: control_plane
+    name: Sovereign Hydration Orchestrator
+    base_url: https://api.korenet.cloud
+    health: /api/v1/sovereign-topology/health
+    inbound_topics: [nostro-events, vault-events, korenet-infrastructure-events]
+    outbound_topics: [nostro-events, vault-events, ledger-events]
+    bpm_process_key: HYDRATION_FULL_FLOW
+    teams_channel: topology-sync
+  - id: TOGGLES
+    type: control_plane
+    name: Corridor and Ledger Toggle Control
+    base_url: https://api.korenet.cloud
+    health: /api/v1/sovereign-topology/toggles
+    inbound_topics: [toggle-events, corridor-events, rail-events]
+    outbound_topics: [toggle-events, control-plane-events]
+    bpm_process_key: TOGGLE_SYNC_FLOW
+    teams_channel: topology-sync
+  - id: NOSTRO_VOSTRO
+    type: control_plane
+    name: Nostro/Vostro Reconciliation
+    base_url: https://api.korenet.cloud
+    health: /api/v1/sovereign-treasury-rails/health
+    inbound_topics: [nostro-events, korenet-nostro-sync]
+    outbound_topics: [nostro-events, korenet-nostro-sync, settlement-events]
+    bpm_process_key: NOSTRO_VOSTRO_RECON_FLOW
+    teams_channel: treasury-hub
+  - id: SETTLEMENT_POSTING_QUEUE
+    type: control_plane
+    name: Settlement Posting Queue
+    base_url: https://api.korenet.cloud
+    health: /api/v1/payment-settlement-queue-r241/dashboard
+    inbound_topics: [settlement-events, ledger-events]
+    outbound_topics: [settlement-events, quest-decision-log]
+    bpm_process_key: SETTLEMENT_POSTING_FLOW
+    teams_channel: treasury-hub
+  - id: SUSPENSE_ACCOUNTS
+    type: control_plane
+    name: Suspense Account Control
+    base_url: https://api.korenet.cloud
+    health: /api/v1/sovereign-treasury-rails/health
+    inbound_topics: [ledger-events, korenet-payment-errors]
+    outbound_topics: [ledger-events, compliance-events]
+    bpm_process_key: SUSPENSE_CLEARING_FLOW
+    teams_channel: treasury-hub
+  - id: CORRESPONDENT_ACCOUNTS
+    type: control_plane
+    name: Correspondent Banking Mesh
+    base_url: https://api.korenet.cloud
+    health: /api/v1/sovereign-treasury-rails/health
+    inbound_topics: [connector-events, corridor-events, rail-events]
+    outbound_topics: [connector-events, korenet-topology-sync]
+    bpm_process_key: CORRESPONDENT_ROUTING_FLOW
+    teams_channel: topology-sync
+  - id: TREASURY_ACCOUNTS
+    type: control_plane
+    name: Treasury Account Stack
+    base_url: https://api.korenet.cloud
+    health: /api/v1/sovereign-treasury-rails/health
+    inbound_topics: [ledger-events, vault-events, settlement-events]
+    outbound_topics: [ledger-events, treasury-events]
+    bpm_process_key: TREASURY_ACCOUNT_SYNC_FLOW
+    teams_channel: treasury-hub
+  - id: VALE_LIQUIDITY_BRIDGE
+    type: control_plane
+    name: Vale Liquidity Bridge
+    base_url: https://vale.korenet.cloud
+    health: /health
+    api_url: https://api.korenet.cloud/api/bridge/vale
+    inbound_topics: [settlement-events, rail-events, ledger-events]
+    outbound_topics: [settlement-events, korenet-infrastructure-events]
+    bpm_process_key: VALE_LIQUIDITY_ROUTE_FLOW
+    teams_channel: treasury-hub
+  - id: KORENATION
+    type: control_plane
+    name: KoreNation
+    base_url: https://api.korenet.cloud
+    health: /health
+    inbound_topics: [korenet-registry-events, sovereign.genesis.complete]
+    outbound_topics: [korenet-registry-events, sovereign-goLive.armed]
+    bpm_process_key: KORENATION_GOVERNANCE_FLOW
+    teams_channel: kore-nation
+  - id: TEAMS
+    type: control_plane
+    name: Microsoft Teams Integration
+    base_url: https://teams-bot.korenet.cloud
+    health: /health
+    inbound_topics: [teams-events, korenet-graph-events]
+    outbound_topics: [teams-events, escalation-events]
+    bpm_process_key: TEAMS_APPROVAL_FLOW
+    teams_channel: korenet-ops
+  - id: ENTRA
+    type: control_plane
+    name: Microsoft Entra ID
+    base_url: https://login.microsoftonline.com
+    health: /common/v2.0/.well-known/openid-configuration
+    inbound_topics: [identity-events]
+    outbound_topics: [korenet-accreditation-events]
+    bpm_process_key: ENTRA_CONSENT_FLOW
+    teams_channel: compliance-reports
+
+countries:
+  - id: ZA
+    type: country
+    name: Republic of South Africa
+    jurisdiction: ZA
+    central_bank_id: SARB
+    regulator_ids: [SARB, FSB, FATF]
+    teams_channel: compliance-reports
+    bpm_process_key: COUNTRY_ZA_FLOW
+  - id: US
+    type: country
+    name: United States of America
+    jurisdiction: US
+    teams_channel: compliance-reports
+    bpm_process_key: COUNTRY_US_FLOW
+  - id: GB
+    type: country
+    name: United Kingdom
+    jurisdiction: GB
+    teams_channel: compliance-reports
+    bpm_process_key: COUNTRY_GB_FLOW
+
+kingdoms:
+  - id: ETERNAL_DRAGON_KINGDOM
+    type: kingdom
+    name: Eternal Dragon Kingdom
+    jurisdiction: SOVEREIGN
+    agent_slug: eternal-dragon-kingdom
+    teams_channel: kore-nation
+    inbound_topics: [royal.treasury.settled, settlement.state.changed]
+    outbound_topics: [korenet-registry-events, agent-fleet-events]
+    bpm_process_key: KINGDOM_TREASURY_FLOW
+  - id: ONE_KORE_KINGDOM
+    type: kingdom
+    name: One Kore Sovereign Kingdom
+    jurisdiction: SOVEREIGN
+    agent_slug: sovereign-cloud
+    teams_channel: korehq-command
+    inbound_topics: [sovereign.operation.executed, agent-fleet-events]
+    outbound_topics: [sovereign.genesis.complete, quest-decision-log]
+    bpm_process_key: KINGDOM_SOVEREIGN_FLOW
+
+vault_tiers:
+  - id: ROYAL_DRAGON_CLUSTER
+    type: vault_tier
+    name: Royal Dragon Vault Mandates
+    tier: royal
+    config_path: config/vaults/royal-dragon-vault-cluster.yaml
+    vault_count: 13
+    teams_channel: kore-nation
+    inbound_topics: [royal-vault-events, royal.treasury.settled]
+    outbound_topics: [royal-vault-events, vault-events]
+    bpm_process_key: ROYAL_VAULT_SYNC_FLOW
+  - id: CORPORATE_VAULT_TIER
+    type: vault_tier
+    name: Corporate Vault Seed Registry
+    tier: corporate
+    config_path: config/vaults/vault-ecosystem-registry.yaml
+    teams_channel: treasury-hub
+    inbound_topics: [corporate-vault-events, vault-events]
+    outbound_topics: [corporate-vault-events, settlement-events]
+    bpm_process_key: CORPORATE_VAULT_SYNC_FLOW
+  - id: SOVEREIGN_TREASURY_TIER
+    type: vault_tier
+    name: African Sovereign Treasury Vaults
+    tier: sovereign
+    vault_count: 54
+    teams_channel: kingdom-sovereign
+    inbound_topics: [sovereign-vault-events, sovereign.operation.executed]
+    outbound_topics: [sovereign-vault-events, korenet-registry-events]
+    bpm_process_key: SOVEREIGN_VAULT_SYNC_FLOW
+
+bpm_flows:
+  bank_escalation:
+    states: [opened, evidence_pack, treasury_approval, compliance_approval, sentinel_execute, bank_notify, closed]
+    initial_state: opened
+    terminal_states: [closed]
+    requires_teams_approval: true
+    control_planes: [GBCC, SENTINEL, TEAMS, KOREOPS]
+  gbcc_command:
+    states: [received, lick_verified, authority_check, dispatched, acknowledged, closed]
+    initial_state: received
+    terminal_states: [closed]
+    control_planes: [GBCC, SENTINEL, FLEET]
+  sentinel_execute:
+    states: [queued, human_gate, lick_signed, executed, audit_published, closed]
+    initial_state: queued
+    terminal_states: [closed]
+    control_planes: [SENTINEL, GBCC, TEAMS]
+  cross_institution_approval:
+    states: [intake, bpm_task, dual_approval, route_to_agent, fabric_write, eventbus_publish, closed]
+    initial_state: intake
+    terminal_states: [closed]
+    control_planes: [FLEET, FABRIC, MICROSOFT_FABRIC, TEAMS, KORENET, BPM]
+  signalr_broadcast:
+    states: [compose, signalr_publish, teams_mirror, ack, closed]
+    initial_state: compose
+    terminal_states: [closed]
+    control_planes: [SIGNALR, TEAMS, FLEET, GRPC_MESH]
+  fabric_grpc_sync:
+    states: [connect, grpc_stream, fabric_write, lakehouse_commit, audit, closed]
+    initial_state: connect
+    terminal_states: [closed]
+    control_planes: [FABRIC_DATA, MICROSOFT_FABRIC, FABRIC, GRPC_MESH]
+  grpc_stream:
+    states: [dial, tls_handshake, stream_open, message_exchange, stream_close, closed]
+    initial_state: dial
+    terminal_states: [closed]
+    control_planes: [GRPC_MESH, FABRIC_DATA, SIGNALR, TEAMS]
+  infinity_mesh_activation:
+    states: [init, register_nodes, propagate_signal, lick_seal, eventbus_publish, closed]
+    initial_state: init
+    terminal_states: [closed]
+    control_planes: [INFINITY_MESH, GLOBAL_MESH, FLEET, SIGNALR]
+  infinity_vortex_channel:
+    states: [activate_core, channel_payment, omega_validate, seal_vortex, audit, closed]
+    initial_state: activate_core
+    terminal_states: [closed]
+    control_planes: [INFINITY_VORTEX, INFINITY_MESH, GBCC, SENTINEL]
+  global_mesh_sync:
+    states: [health_check, region_register, sync, broadcast, ack, closed]
+    initial_state: health_check
+    terminal_states: [closed]
+    control_planes: [GLOBAL_MESH, INFINITY_MESH, GRPC_MESH, TEAMS]
+  quantum_satellite_link:
+    states: [probe_quantum, link_satellite, handshake, fleet_notify, feed_active, closed]
+    initial_state: probe_quantum
+    terminal_states: [closed]
+    control_planes: [QUANTUM_SATELLITE_MESH, FLEET, SENTINEL, SIGNALR]
+  ull_broadcast:
+    states: [init_nodes, sync_ledgers, merge, integrate, unify, broadcast, closed]
+    initial_state: init_nodes
+    terminal_states: [closed]
+    control_planes: [ULL, VAULTS, KORECHAIN, INFINITY_ACCOUNTS, OMEGA777_ACCOUNTS]
+  vault_sync:
+    states: [audit, deposit_sync, lock_check, settlement_route, korechain_anchor, closed]
+    initial_state: audit
+    terminal_states: [closed]
+    control_planes: [VAULTS, ROYAL_VAULTS, CORPORATE_VAULTS, SOVEREIGN_VAULTS, KORECHAIN, ULL, INFINITY_ACCOUNTS]
+  royal_vault_sync:
+    states: [load_cluster, crown_gate, deposit_sync, korechain_anchor, fleet_notify, closed]
+    initial_state: load_cluster
+    terminal_states: [closed]
+    control_planes: [ROYAL_VAULTS, VAULTS, KORECHAIN, ETERNAL_DRAGON_KINGDOM]
+  corporate_vault_sync:
+    states: [load_registry, reconcile, deposit_sync, settlement_route, closed]
+    initial_state: load_registry
+    terminal_states: [closed]
+    control_planes: [CORPORATE_VAULTS, VAULTS, TREASURY_ACCOUNTS, KORECHAIN]
+  sovereign_vault_sync:
+    states: [initialize_treasury, country_probe, deposit_sync, lock_check, closed]
+    initial_state: initialize_treasury
+    terminal_states: [closed]
+    control_planes: [SOVEREIGN_VAULTS, VAULTS, ULL, KORECHAIN, HYDRATION]
+  sovereign_vault_tiers_stack:
+    states: [royal, corporate, sovereign, cross_integrate, ledger_anchor, closed]
+    initial_state: royal
+    terminal_states: [closed]
+    control_planes: [ROYAL_VAULTS, CORPORATE_VAULTS, SOVEREIGN_VAULTS, VAULTS, KORECHAIN, ULL, INFINITY_ACCOUNTS]
+  korechain_anchor:
+    states: [health_check, anchor_payload, verify, ledger_commit, closed]
+    initial_state: health_check
+    terminal_states: [closed]
+    control_planes: [KORECHAIN, VAULTS, ULL, OMEGA777_ACCOUNTS]
+  infinity_account_drawdown:
+    states: [health_check, lick_verify, drawdown_execute, vault_release, closed]
+    initial_state: health_check
+    terminal_states: [closed]
+    control_planes: [INFINITY_ACCOUNTS, VAULTS, GBCC, SENTINEL]
+  infinity_foundation_sync:
+    states: [load_catalogue, sync_local, sync_global_banks, eventbus_publish, closed]
+    initial_state: load_catalogue
+    terminal_states: [closed]
+    control_planes: [INFINITY_FOUNDATION_ACCOUNTS, VAULTS, INFINITY_ACCOUNTS, KORENATION]
+  omega_account_ops:
+    states: [readiness_check, visibility_report, bank_letter, krpt_pending, closed]
+    initial_state: readiness_check
+    terminal_states: [closed]
+    control_planes: [OMEGA_ACCOUNTS, SENTINEL, GBCC, TEAMS]
+  omega777_activation:
+    states: [activate_mesh, issue_directive, propagate_nodes, seal_state, closed]
+    initial_state: activate_mesh
+    terminal_states: [closed]
+    control_planes: [OMEGA777_ACCOUNTS, INFINITY_MESH, GLOBAL_MESH, ULL]
+  sovereign_ledger_stack:
+    states: [ull, vaults, royal_vaults, corporate_vaults, sovereign_vaults, korechain, infinity, foundation, omega, omega777, closed]
+    initial_state: ull
+    terminal_states: [closed]
+    control_planes: [ULL, VAULTS, ROYAL_VAULTS, CORPORATE_VAULTS, SOVEREIGN_VAULTS, KORECHAIN, INFINITY_ACCOUNTS, INFINITY_FOUNDATION_ACCOUNTS, OMEGA_ACCOUNTS, OMEGA777_ACCOUNTS, INFINITY_MESH, GLOBAL_MESH]
+  topology_deploy:
+    states: [deploy_regions, deploy_sa, sync_mesh, broadcast, closed]
+    initial_state: deploy_regions
+    terminal_states: [closed]
+    control_planes: [TOPOLOGY, GLOBAL_MESH, GBA, TOGGLES]
+  topology_hydrate_full:
+    states: [vault_hydrate, pool_hydrate, nostro_hydrate, ecosystem_gate, closed]
+    initial_state: vault_hydrate
+    terminal_states: [closed]
+    control_planes: [HYDRATION, TOPOLOGY, NOSTRO_VOSTRO, VAULTS]
+  toggle_sync:
+    states: [load_toggles, corridor_activate, ledger_toggle_apply, audit, closed]
+    initial_state: load_toggles
+    terminal_states: [closed]
+    control_planes: [TOGGLES, TOPOLOGY, GBA, GRPC_MESH]
+  nostro_vostro_reconcile:
+    states: [register_nostro, register_vostro, reconcile, nostro_sync, closed]
+    initial_state: register_nostro
+    terminal_states: [closed]
+    control_planes: [NOSTRO_VOSTRO, VAULTS, SETTLEMENT_POSTING_QUEUE, ULL]
+  settlement_posting_queue:
+    states: [enqueue, priority_sort, post, reconcile, closed]
+    initial_state: enqueue
+    terminal_states: [closed]
+    control_planes: [SETTLEMENT_POSTING_QUEUE, KORECHAIN, LEDGER, SENTINEL]
+  suspense_clearing:
+    states: [detect, hold, investigate, release_or_write_off, closed]
+    initial_state: detect
+    terminal_states: [closed]
+    control_planes: [SUSPENSE_ACCOUNTS, SENTINEL, GBCC, TREASURY_ACCOUNTS]
+  correspondent_routing:
+    states: [mesh_build, rail_select, route, ack, closed]
+    initial_state: mesh_build
+    terminal_states: [closed]
+    control_planes: [CORRESPONDENT_ACCOUNTS, GBA, TOPOLOGY, TOGGLES]
+  treasury_account_sync:
+    states: [provision, ledger_post, vault_pair, audit, closed]
+    initial_state: provision
+    terminal_states: [closed]
+    control_planes: [TREASURY_ACCOUNTS, VAULTS, INFINITY_ACCOUNTS, KORECHAIN]
+  vale_liquidity_route:
+    states: [probe_vale, route, payout, status_check, closed]
+    initial_state: probe_vale
+    terminal_states: [closed]
+    control_planes: [VALE_LIQUIDITY_BRIDGE, TREASURY_ACCOUNTS, SETTLEMENT_POSTING_QUEUE, GBCC]
+  sovereign_treasury_rails_stack:
+    states: [nostro, vostro, settlement_queue, suspense, correspondent, treasury, vale, closed]
+    initial_state: nostro
+    terminal_states: [closed]
+    control_planes: [NOSTRO_VOSTRO, SETTLEMENT_POSTING_QUEUE, SUSPENSE_ACCOUNTS, CORRESPONDENT_ACCOUNTS, TREASURY_ACCOUNTS, VALE_LIQUIDITY_BRIDGE, ULL, VAULTS]
+  sovereign_full_wiring:
+    states: [topology, hydration, toggles, treasury_rails, ledger_stack, vault_tiers, meshes, closed]
+    initial_state: topology
+    terminal_states: [closed]
+    control_planes: [TOPOLOGY, HYDRATION, TOGGLES, NOSTRO_VOSTRO, SETTLEMENT_POSTING_QUEUE, SUSPENSE_ACCOUNTS, CORRESPONDENT_ACCOUNTS, TREASURY_ACCOUNTS, VALE_LIQUIDITY_BRIDGE, ULL, VAULTS, ROYAL_VAULTS, CORPORATE_VAULTS, SOVEREIGN_VAULTS, KORECHAIN, INFINITY_MESH, GLOBAL_MESH, INFINITY_ACCOUNTS, OMEGA777_ACCOUNTS]

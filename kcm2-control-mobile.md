@@ -1,0 +1,62 @@
+- generic [ref=f1e2] [box=0,0,780,1809]:
+  - banner [ref=f1e3] [box=0,0,780,96]:
+    - generic [ref=f1e4] [box=16,0,748,92]:
+      - generic [ref=f1e5] [box=16,18,233,55]:
+        - generic [ref=f1e6] [box=16,18,233,17]: Internal operational platform
+        - heading "KCM2" [level=1] [ref=f1e7] [box=16,36,233,38]
+      - navigation "KCM2 navigation" [ref=f1e8] [box=337,35,427,22]:
+        - link "Overview" [ref=f1e9] [cursor=pointer] [box=337,35,64,22]:
+          - /url: /
+        - link "Cards" [ref=f1e10] [cursor=pointer] [box=416,35,38,22]:
+          - /url: /mycards
+        - link "Payments" [ref=f1e11] [cursor=pointer] [box=470,35,66,22]:
+          - /url: /payments
+        - link "Vaults" [ref=f1e12] [cursor=pointer] [box=552,35,41,22]:
+          - /url: /vaults
+        - link "Control Center" [ref=f1e13] [cursor=pointer] [box=609,35,99,22]:
+          - /url: /control-center
+        - link "KCM1" [ref=f1e14] [cursor=pointer] [box=724,35,40,22]:
+          - /url: https://kcm1.korenet.cloud
+  - main [ref=f1e15] [box=16,96,748,1643]:
+    - region "Fleet, topology and recovery evidence" [ref=f1e16] [box=16,128,748,163]:
+      - generic [ref=f1e17] [box=16,128,476,163]:
+        - generic [ref=f1e18] [box=16,128,476,17]: Operational control
+        - heading "Fleet, topology and recovery evidence" [level=2] [ref=f1e19] [box=16,151,476,82]
+        - paragraph [ref=f1e20] [box=16,245,476,47]: Correlated portal status, local capabilities, integration topology and governed recovery proposals.
+      - generic [ref=f1e21] [box=524,128,240,138]:
+        - generic [ref=f1e22] [box=524,128,240,64]
+        - generic [ref=f1e25] [box=524,202,240,64]
+    - generic [ref=f1e28] [box=16,315,748,45]:
+      - button "Refresh evidence" [ref=f1e29] [cursor=pointer] [box=16,315,157,45]
+      - generic [ref=f1e30] [box=599,328,165,20]: Awaiting correlated snapshot
+    - region [ref=f1e31] [box=16,384,748,232]:
+      - generic [ref=f1e32] [box=42,410,696,17]: Portal estate
+      - heading "Portal mesh" [level=2] [ref=f1e33] [box=42,433,696,43]
+      - article [ref=f1e35] [box=44,494,346,93]:
+        - strong [ref=f1e36] [box=60,510,314,23]: Snapshot
+        - generic [ref=f1e37] [box=60,534,314,19]: CHECKING
+        - generic [ref=f1e38] [box=60,552,314,19]: Awaiting evidence
+    - region [ref=f1e39] [box=16,640,748,300]:
+      - generic [ref=f1e40] [box=42,666,696,17]: Local service
+      - heading "Capabilities and governance" [level=2] [ref=f1e41] [box=42,689,696,43]
+      - generic [ref=f1e42] [box=42,748,696,166]:
+        - heading "Local capabilities" [level=3] [ref=f1e44] [box=60,771,314,31]
+        - heading "Control domains" [level=3] [ref=f1e46] [box=407,771,314,31]
+        - heading "Governance" [level=3] [ref=f1e48] [box=60,853,314,31]
+    - region [ref=f1e49] [box=16,964,748,232]:
+      - generic [ref=f1e50] [box=42,990,696,17]: Integration fabric
+      - heading "Unified integration topology" [level=2] [ref=f1e51] [box=42,1013,696,43]
+      - article [ref=f1e53] [box=44,1074,346,93]:
+        - strong [ref=f1e54] [box=60,1090,314,23]: Topology
+        - generic [ref=f1e55] [box=60,1114,314,19]: CHECKING
+        - generic [ref=f1e56] [box=60,1132,314,19]: Awaiting evidence
+    - region [ref=f1e57] [box=16,1220,748,190]:
+      - generic [ref=f1e58] [box=42,1246,696,17]: Recovery posture
+      - heading "Integration gaps" [level=2] [ref=f1e59] [box=42,1268,696,43]
+      - generic [ref=f1e60] [box=42,1328,696,55]: overview HTTP 404
+    - region [ref=f1e61] [box=16,1433,748,242]:
+      - generic [ref=f1e62] [box=42,1459,696,17]: Governed recovery
+      - heading "Autoheal proposal" [level=2] [ref=f1e63] [box=42,1482,696,43]
+      - button "Prepare proposal from current gaps" [ref=f1e64] [cursor=pointer] [box=42,1537,296,45]
+      - generic [ref=f1e65] [box=42,1598,696,51]: No proposal prepared.
+  - contentinfo [ref=f1e66] [box=16,1739,748,70]: KCM2 Control Center

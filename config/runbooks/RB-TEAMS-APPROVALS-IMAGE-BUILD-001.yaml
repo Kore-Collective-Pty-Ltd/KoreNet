@@ -1,0 +1,50 @@
+runbookId: RB-TEAMS-APPROVALS-IMAGE-BUILD-001
+version: "1.1.0"
+status: ACTIVE
+title: Dedicated KoreNet Approvals Host Immutable Image Build
+risk: HIGH
+confirmationPhrase: "CONFIRM RUNBOOK EXECUTION: RB-TEAMS-APPROVALS-IMAGE-BUILD-001"
+
+contract:
+  movesMoney: false
+  deploysResources: false
+  buildsImages: true
+  sourceMustEqualMainHead: true
+  immutableDigestOutputRequired: true
+  approvalEnvelopeRequired: true
+  pnrPreflightRequired: true
+  executionIntentRequired: true
+  dryRunByDefault: false
+  amendedBy: owner-directive-2026-11-22
+  executablePosture: live-production
+
+requiredParameters:
+  - sourceSha
+  - executionIntentObject
+
+optionalParameters:
+  - execute
+  - timeoutSeconds
+
+executionIntent:
+  runbookId: RB-TEAMS-APPROVALS-IMAGE-BUILD-001
+  requestedAction: BUILD_KORENET_APPROVALS_HOST_IMAGE
+  movesMoney: false
+  deploymentPerformed: false
+
+outputs:
+  - approvalsHostImageDigest
+  - workflowRunId
+  - workflowRunUrl
+
+implementation:
+  executionPath: github-workflow-dispatch
+  workflowPath: .github/workflows/teams-approvals-image-build.yml
+  scriptPath: Scripts/rb_teams_approvals_image_build_001.py
+
+boundaries:
+  - builds only src/modules/KoreNet.Approvals/KoreNet.Approvals.Host/Dockerfile
+  - runs the complete dedicated approvals host test project and NuGet vulnerability gates
+  - emits a correlation-bound immutable digest receipt
+  - performs no EF migration, Kubernetes, AKS, Helm, Entra, Graph, payment, settlement, ledger, or rollout mutation
+  - does not invoke or broaden .github/workflows/deploy-teams-approval-integration.yml

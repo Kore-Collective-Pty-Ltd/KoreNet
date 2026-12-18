@@ -1,0 +1,1282 @@
+{
+  "nodes": [
+    {
+      "code": "KCA",
+      "name": "KoreNet Certified Associate",
+      "family": "Foundations",
+      "level": 1,
+      "level_name": "Foundation",
+      "schools": [
+        "foundations",
+        "software-engineering",
+        "cloud-infrastructure"
+      ],
+      "practical": false
+    },
+    {
+      "code": "KCP",
+      "name": "KoreNet Certified Practitioner",
+      "family": "Foundations",
+      "level": 2,
+      "level_name": "Practitioner",
+      "schools": [
+        "foundations",
+        "operations",
+        "support"
+      ],
+      "practical": false
+    },
+    {
+      "code": "KCD",
+      "name": "KoreNet Certified Developer",
+      "family": "Engineering",
+      "level": 3,
+      "level_name": "Professional",
+      "schools": [
+        "software-engineering"
+      ],
+      "practical": true
+    },
+    {
+      "code": "KCIE",
+      "name": "KoreNet Certified Integration Engineer",
+      "family": "Engineering",
+      "level": 3,
+      "level_name": "Professional",
+      "schools": [
+        "bridges",
+        "software-engineering",
+        "iso20022"
+      ],
+      "practical": true
+    },
+    {
+      "code": "KCDSE",
+      "name": "KoreNet Certified DevSecOps Engineer",
+      "family": "Engineering",
+      "level": 3,
+      "level_name": "Professional",
+      "schools": [
+        "software-engineering",
+        "security",
+        "cloud-infrastructure"
+      ],
+      "practical": true
+    },
+    {
+      "code": "KCCE",
+      "name": "KoreNet Certified Cloud Engineer",
+      "family": "Infrastructure",
+      "level": 3,
+      "level_name": "Professional",
+      "schools": [
+        "cloud-infrastructure"
+      ],
+      "practical": true
+    },
+    {
+      "code": "KCPE",
+      "name": "KoreNet Certified Platform Engineer",
+      "family": "Infrastructure",
+      "level": 4,
+      "level_name": "Advanced Professional",
+      "schools": [
+        "cloud-infrastructure",
+        "nodes",
+        "operations"
+      ],
+      "practical": true
+    },
+    {
+      "code": "KCKE",
+      "name": "KoreNet Certified Kubernetes Engineer",
+      "family": "Infrastructure",
+      "level": 3,
+      "level_name": "Professional",
+      "schools": [
+        "cloud-infrastructure"
+      ],
+      "practical": true
+    },
+    {
+      "code": "KCBIS",
+      "name": "KoreNet Certified Banking Integration Specialist",
+      "family": "Banking",
+      "level": 3,
+      "level_name": "Professional",
+      "schools": [
+        "banking-payments",
+        "bridges"
+      ],
+      "practical": true
+    },
+    {
+      "code": "KCPS",
+      "name": "KoreNet Certified Payment Specialist",
+      "family": "Banking",
+      "level": 3,
+      "level_name": "Professional",
+      "schools": [
+        "banking-payments",
+        "iso20022"
+      ],
+      "practical": true
+    },
+    {
+      "code": "KCSS",
+      "name": "KoreNet Certified Settlement Specialist",
+      "family": "Banking",
+      "level": 3,
+      "level_name": "Professional",
+      "schools": [
+        "universal-settlement",
+        "ledgers"
+      ],
+      "practical": true
+    },
+    {
+      "code": "KCTS",
+      "name": "KoreNet Certified Treasury Specialist",
+      "family": "Banking",
+      "level": 3,
+      "level_name": "Professional",
+      "schools": [
+        "treasury",
+        "korevault"
+      ],
+      "practical": true
+    },
+    {
+      "code": "KCLS",
+      "name": "KoreNet Certified Ledger Specialist",
+      "family": "Ledger",
+      "level": 3,
+      "level_name": "Professional",
+      "schools": [
+        "ledgers"
+      ],
+      "practical": true
+    },
+    {
+      "code": "KCRS",
+      "name": "KoreNet Certified Reconciliation Specialist",
+      "family": "Ledger",
+      "level": 3,
+      "level_name": "Professional",
+      "schools": [
+        "ledgers",
+        "universal-settlement"
+      ],
+      "practical": true
+    },
+    {
+      "code": "KCIP",
+      "name": "KoreNet Certified ISO 20022 Practitioner",
+      "family": "ISO 20022",
+      "level": 2,
+      "level_name": "Practitioner",
+      "schools": [
+        "iso20022",
+        "banking-payments"
+      ],
+      "practical": false
+    },
+    {
+      "code": "KCIPRO",
+      "name": "KoreNet Certified ISO 20022 Professional",
+      "family": "ISO 20022",
+      "level": 3,
+      "level_name": "Professional",
+      "schools": [
+        "iso20022",
+        "banking-payments"
+      ],
+      "practical": true
+    },
+    {
+      "code": "KCIA",
+      "name": "KoreNet Certified ISO 20022 Architect",
+      "family": "ISO 20022",
+      "level": 5,
+      "level_name": "Architect",
+      "schools": [
+        "iso20022",
+        "universal-settlement",
+        "bridges"
+      ],
+      "practical": true
+    },
+    {
+      "code": "KCSP",
+      "name": "KoreNet Certified Security Professional",
+      "family": "Security",
+      "level": 3,
+      "level_name": "Professional",
+      "schools": [
+        "security"
+      ],
+      "practical": true
+    },
+    {
+      "code": "KCSA",
+      "name": "KoreNet Certified Security Architect",
+      "family": "Security",
+      "level": 5,
+      "level_name": "Architect",
+      "schools": [
+        "security",
+        "cloud-infrastructure",
+        "korevault"
+      ],
+      "practical": true
+    },
+    {
+      "code": "KCCP",
+      "name": "KoreNet Certified Compliance Professional",
+      "family": "Compliance",
+      "level": 3,
+      "level_name": "Professional",
+      "schools": [
+        "compliance"
+      ],
+      "practical": false
+    },
+    {
+      "code": "KCTA",
+      "name": "KoreNet Certified Technology Auditor",
+      "family": "Audit",
+      "level": 3,
+      "level_name": "Professional",
+      "schools": [
+        "audit",
+        "compliance"
+      ],
+      "practical": true
+    },
+    {
+      "code": "KCSSA",
+      "name": "KoreNet Certified Sovereign Systems Auditor",
+      "family": "Audit",
+      "level": 5,
+      "level_name": "Architect",
+      "schools": [
+        "audit",
+        "sovereign",
+        "ledgers"
+      ],
+      "practical": true
+    },
+    {
+      "code": "KCAAE",
+      "name": "KoreNet Certified AI Agent Engineer",
+      "family": "Agentic AI",
+      "level": 3,
+      "level_name": "Professional",
+      "schools": [
+        "agent-systems",
+        "ai-ml"
+      ],
+      "practical": true
+    },
+    {
+      "code": "KCMAA",
+      "name": "KoreNet Certified Multi-Agent Architect",
+      "family": "Agentic AI",
+      "level": 5,
+      "level_name": "Architect",
+      "schools": [
+        "agent-systems",
+        "ai-ml",
+        "quantum"
+      ],
+      "practical": true
+    },
+    {
+      "code": "KCSOA",
+      "name": "KoreNet Certified Solution Architect",
+      "family": "Architecture",
+      "level": 5,
+      "level_name": "Architect",
+      "schools": [
+        "software-engineering",
+        "cloud-infrastructure",
+        "bridges",
+        "data"
+      ],
+      "practical": true
+    },
+    {
+      "code": "KCEA",
+      "name": "KoreNet Certified Enterprise Architect",
+      "family": "Architecture",
+      "level": 6,
+      "level_name": "Master Architect",
+      "schools": [
+        "foundations",
+        "banking-payments",
+        "ledgers",
+        "security",
+        "data"
+      ],
+      "practical": true
+    },
+    {
+      "code": "KCSVA",
+      "name": "KoreNet Certified Sovereign Architect",
+      "family": "Architecture",
+      "level": 7,
+      "level_name": "Sovereign / Global Architecture",
+      "schools": [
+        "sovereign",
+        "nodes",
+        "korevault",
+        "compliance"
+      ],
+      "practical": true
+    },
+    {
+      "code": "KCGSA",
+      "name": "KoreNet Certified Global Systems Architect",
+      "family": "Architecture",
+      "level": 7,
+      "level_name": "Sovereign / Global Architecture",
+      "schools": [
+        "sovereign",
+        "quantum",
+        "omega",
+        "korechain"
+      ],
+      "practical": true
+    },
+    {
+      "code": "OCO",
+      "name": "Omega Certified Operator",
+      "family": "Omega",
+      "level": 2,
+      "level_name": "Practitioner",
+      "schools": [
+        "omega",
+        "operations"
+      ],
+      "practical": false
+    },
+    {
+      "code": "OCE",
+      "name": "Omega Certified Engineer",
+      "family": "Omega",
+      "level": 3,
+      "level_name": "Professional",
+      "schools": [
+        "omega",
+        "software-engineering"
+      ],
+      "practical": true
+    },
+    {
+      "code": "OCA",
+      "name": "Omega Certified Architect",
+      "family": "Omega",
+      "level": 5,
+      "level_name": "Architect",
+      "schools": [
+        "omega",
+        "quantum",
+        "sovereign"
+      ],
+      "practical": true
+    },
+    {
+      "code": "KCCS",
+      "name": "KoreNet Certified KoreChain Specialist",
+      "family": "KoreChain",
+      "level": 3,
+      "level_name": "Professional",
+      "schools": [
+        "korechain",
+        "isdo"
+      ],
+      "practical": true
+    },
+    {
+      "code": "KCVS",
+      "name": "KoreNet Certified Vault Specialist",
+      "family": "KoreVault",
+      "level": 3,
+      "level_name": "Professional",
+      "schools": [
+        "korevault",
+        "security"
+      ],
+      "practical": true
+    },
+    {
+      "code": "KCNE",
+      "name": "KoreNet Certified Node Engineer",
+      "family": "Nodes",
+      "level": 3,
+      "level_name": "Professional",
+      "schools": [
+        "nodes",
+        "cloud-infrastructure"
+      ],
+      "practical": true
+    },
+    {
+      "code": "KCDE",
+      "name": "KoreNet Certified Data Engineer",
+      "family": "Data",
+      "level": 3,
+      "level_name": "Professional",
+      "schools": [
+        "data"
+      ],
+      "practical": true
+    },
+    {
+      "code": "KMA",
+      "name": "KoreNet Master Architect",
+      "family": "Master",
+      "level": 7,
+      "level_name": "Sovereign / Global Architecture",
+      "schools": [
+        "foundations",
+        "sovereign",
+        "universal-settlement",
+        "security",
+        "agent-systems"
+      ],
+      "practical": true
+    },
+    {
+      "code": "KMSE",
+      "name": "KoreNet Master Systems Engineer",
+      "family": "Master",
+      "level": 6,
+      "level_name": "Master Architect",
+      "schools": [
+        "software-engineering",
+        "cloud-infrastructure",
+        "operations",
+        "nodes"
+      ],
+      "practical": true
+    },
+    {
+      "code": "KMQSA",
+      "name": "KoreNet Master Quantum Sovereign Architect",
+      "family": "Master",
+      "level": 7,
+      "level_name": "Sovereign / Global Architecture",
+      "schools": [
+        "quantum",
+        "sovereign",
+        "omega",
+        "korechain"
+      ],
+      "practical": true
+    }
+  ],
+  "edges": [
+    {
+      "from": "KCA",
+      "to": "KCP",
+      "kind": "prerequisite"
+    },
+    {
+      "from": "KCP",
+      "to": "KCD",
+      "kind": "prerequisite"
+    },
+    {
+      "from": "KCP",
+      "to": "KCIE",
+      "kind": "prerequisite"
+    },
+    {
+      "from": "KCP",
+      "to": "KCDSE",
+      "kind": "prerequisite"
+    },
+    {
+      "from": "KCP",
+      "to": "KCCE",
+      "kind": "prerequisite"
+    },
+    {
+      "from": "KCCE",
+      "to": "KCPE",
+      "kind": "prerequisite"
+    },
+    {
+      "from": "KCP",
+      "to": "KCKE",
+      "kind": "prerequisite"
+    },
+    {
+      "from": "KCP",
+      "to": "KCBIS",
+      "kind": "prerequisite"
+    },
+    {
+      "from": "KCP",
+      "to": "KCPS",
+      "kind": "prerequisite"
+    },
+    {
+      "from": "KCPS",
+      "to": "KCSS",
+      "kind": "prerequisite"
+    },
+    {
+      "from": "KCPS",
+      "to": "KCTS",
+      "kind": "prerequisite"
+    },
+    {
+      "from": "KCP",
+      "to": "KCLS",
+      "kind": "prerequisite"
+    },
+    {
+      "from": "KCLS",
+      "to": "KCRS",
+      "kind": "prerequisite"
+    },
+    {
+      "from": "KCA",
+      "to": "KCIP",
+      "kind": "prerequisite"
+    },
+    {
+      "from": "KCIP",
+      "to": "KCIPRO",
+      "kind": "prerequisite"
+    },
+    {
+      "from": "KCIPRO",
+      "to": "KCIA",
+      "kind": "prerequisite"
+    },
+    {
+      "from": "KCP",
+      "to": "KCSP",
+      "kind": "prerequisite"
+    },
+    {
+      "from": "KCSP",
+      "to": "KCSA",
+      "kind": "prerequisite"
+    },
+    {
+      "from": "KCP",
+      "to": "KCCP",
+      "kind": "prerequisite"
+    },
+    {
+      "from": "KCP",
+      "to": "KCTA",
+      "kind": "prerequisite"
+    },
+    {
+      "from": "KCTA",
+      "to": "KCSSA",
+      "kind": "prerequisite"
+    },
+    {
+      "from": "KCP",
+      "to": "KCAAE",
+      "kind": "prerequisite"
+    },
+    {
+      "from": "KCAAE",
+      "to": "KCMAA",
+      "kind": "prerequisite"
+    },
+    {
+      "from": "KCD",
+      "to": "KCSOA",
+      "kind": "prerequisite"
+    },
+    {
+      "from": "KCCE",
+      "to": "KCSOA",
+      "kind": "prerequisite"
+    },
+    {
+      "from": "KCSOA",
+      "to": "KCEA",
+      "kind": "prerequisite"
+    },
+    {
+      "from": "KCEA",
+      "to": "KCSVA",
+      "kind": "prerequisite"
+    },
+    {
+      "from": "KCEA",
+      "to": "KCGSA",
+      "kind": "prerequisite"
+    },
+    {
+      "from": "KCA",
+      "to": "OCO",
+      "kind": "prerequisite"
+    },
+    {
+      "from": "OCO",
+      "to": "OCE",
+      "kind": "prerequisite"
+    },
+    {
+      "from": "OCE",
+      "to": "OCA",
+      "kind": "prerequisite"
+    },
+    {
+      "from": "KCP",
+      "to": "KCCS",
+      "kind": "prerequisite"
+    },
+    {
+      "from": "KCP",
+      "to": "KCVS",
+      "kind": "prerequisite"
+    },
+    {
+      "from": "KCP",
+      "to": "KCNE",
+      "kind": "prerequisite"
+    },
+    {
+      "from": "KCP",
+      "to": "KCDE",
+      "kind": "prerequisite"
+    },
+    {
+      "from": "KCSVA",
+      "to": "KMA",
+      "kind": "prerequisite"
+    },
+    {
+      "from": "KCGSA",
+      "to": "KMA",
+      "kind": "prerequisite"
+    },
+    {
+      "from": "KCPE",
+      "to": "KMSE",
+      "kind": "prerequisite"
+    },
+    {
+      "from": "KCDSE",
+      "to": "KMSE",
+      "kind": "prerequisite"
+    },
+    {
+      "from": "KMA",
+      "to": "KMQSA",
+      "kind": "prerequisite"
+    },
+    {
+      "from": "OCA",
+      "to": "KMQSA",
+      "kind": "prerequisite"
+    },
+    {
+      "from": "KCD",
+      "to": "KCIE",
+      "kind": "lateral"
+    },
+    {
+      "from": "KCIE",
+      "to": "KCDSE",
+      "kind": "lateral"
+    },
+    {
+      "from": "KCCE",
+      "to": "KCKE",
+      "kind": "lateral"
+    },
+    {
+      "from": "KCKE",
+      "to": "KCPE",
+      "kind": "lateral"
+    },
+    {
+      "from": "KCBIS",
+      "to": "KCPS",
+      "kind": "lateral"
+    },
+    {
+      "from": "KCSS",
+      "to": "KCTS",
+      "kind": "lateral"
+    },
+    {
+      "from": "KCSVA",
+      "to": "KCGSA",
+      "kind": "lateral"
+    },
+    {
+      "from": "KMSE",
+      "to": "KMA",
+      "kind": "lateral"
+    }
+  ],
+  "generated_at": "2026-11-02T11:21:19.213677+00:00",
+  "certifications": [
+    {
+      "code": "KCA",
+      "name": "KoreNet Certified Associate",
+      "family": "Foundations",
+      "level": 1,
+      "schools": [
+        "foundations",
+        "software-engineering",
+        "cloud-infrastructure"
+      ],
+      "requires": [],
+      "practical": false
+    },
+    {
+      "code": "KCP",
+      "name": "KoreNet Certified Practitioner",
+      "family": "Foundations",
+      "level": 2,
+      "schools": [
+        "foundations",
+        "operations",
+        "support"
+      ],
+      "requires": [
+        "KCA"
+      ],
+      "practical": false
+    },
+    {
+      "code": "KCD",
+      "name": "KoreNet Certified Developer",
+      "family": "Engineering",
+      "level": 3,
+      "schools": [
+        "software-engineering"
+      ],
+      "requires": [
+        "KCP"
+      ],
+      "practical": true
+    },
+    {
+      "code": "KCIE",
+      "name": "KoreNet Certified Integration Engineer",
+      "family": "Engineering",
+      "level": 3,
+      "schools": [
+        "bridges",
+        "software-engineering",
+        "iso20022"
+      ],
+      "requires": [
+        "KCP"
+      ],
+      "practical": true
+    },
+    {
+      "code": "KCDSE",
+      "name": "KoreNet Certified DevSecOps Engineer",
+      "family": "Engineering",
+      "level": 3,
+      "schools": [
+        "software-engineering",
+        "security",
+        "cloud-infrastructure"
+      ],
+      "requires": [
+        "KCP"
+      ],
+      "practical": true
+    },
+    {
+      "code": "KCCE",
+      "name": "KoreNet Certified Cloud Engineer",
+      "family": "Infrastructure",
+      "level": 3,
+      "schools": [
+        "cloud-infrastructure"
+      ],
+      "requires": [
+        "KCP"
+      ],
+      "practical": true
+    },
+    {
+      "code": "KCPE",
+      "name": "KoreNet Certified Platform Engineer",
+      "family": "Infrastructure",
+      "level": 4,
+      "schools": [
+        "cloud-infrastructure",
+        "nodes",
+        "operations"
+      ],
+      "requires": [
+        "KCCE"
+      ],
+      "practical": true
+    },
+    {
+      "code": "KCKE",
+      "name": "KoreNet Certified Kubernetes Engineer",
+      "family": "Infrastructure",
+      "level": 3,
+      "schools": [
+        "cloud-infrastructure"
+      ],
+      "requires": [
+        "KCP"
+      ],
+      "practical": true
+    },
+    {
+      "code": "KCBIS",
+      "name": "KoreNet Certified Banking Integration Specialist",
+      "family": "Banking",
+      "level": 3,
+      "schools": [
+        "banking-payments",
+        "bridges"
+      ],
+      "requires": [
+        "KCP"
+      ],
+      "practical": true
+    },
+    {
+      "code": "KCPS",
+      "name": "KoreNet Certified Payment Specialist",
+      "family": "Banking",
+      "level": 3,
+      "schools": [
+        "banking-payments",
+        "iso20022"
+      ],
+      "requires": [
+        "KCP"
+      ],
+      "practical": true
+    },
+    {
+      "code": "KCSS",
+      "name": "KoreNet Certified Settlement Specialist",
+      "family": "Banking",
+      "level": 3,
+      "schools": [
+        "universal-settlement",
+        "ledgers"
+      ],
+      "requires": [
+        "KCPS"
+      ],
+      "practical": true
+    },
+    {
+      "code": "KCTS",
+      "name": "KoreNet Certified Treasury Specialist",
+      "family": "Banking",
+      "level": 3,
+      "schools": [
+        "treasury",
+        "korevault"
+      ],
+      "requires": [
+        "KCPS"
+      ],
+      "practical": true
+    },
+    {
+      "code": "KCLS",
+      "name": "KoreNet Certified Ledger Specialist",
+      "family": "Ledger",
+      "level": 3,
+      "schools": [
+        "ledgers"
+      ],
+      "requires": [
+        "KCP"
+      ],
+      "practical": true
+    },
+    {
+      "code": "KCRS",
+      "name": "KoreNet Certified Reconciliation Specialist",
+      "family": "Ledger",
+      "level": 3,
+      "schools": [
+        "ledgers",
+        "universal-settlement"
+      ],
+      "requires": [
+        "KCLS"
+      ],
+      "practical": true
+    },
+    {
+      "code": "KCIP",
+      "name": "KoreNet Certified ISO 20022 Practitioner",
+      "family": "ISO 20022",
+      "level": 2,
+      "schools": [
+        "iso20022",
+        "banking-payments"
+      ],
+      "requires": [
+        "KCA"
+      ],
+      "practical": false
+    },
+    {
+      "code": "KCIPRO",
+      "name": "KoreNet Certified ISO 20022 Professional",
+      "family": "ISO 20022",
+      "level": 3,
+      "schools": [
+        "iso20022",
+        "banking-payments"
+      ],
+      "requires": [
+        "KCIP"
+      ],
+      "practical": true
+    },
+    {
+      "code": "KCIA",
+      "name": "KoreNet Certified ISO 20022 Architect",
+      "family": "ISO 20022",
+      "level": 5,
+      "schools": [
+        "iso20022",
+        "universal-settlement",
+        "bridges"
+      ],
+      "requires": [
+        "KCIPRO"
+      ],
+      "practical": true
+    },
+    {
+      "code": "KCSP",
+      "name": "KoreNet Certified Security Professional",
+      "family": "Security",
+      "level": 3,
+      "schools": [
+        "security"
+      ],
+      "requires": [
+        "KCP"
+      ],
+      "practical": true
+    },
+    {
+      "code": "KCSA",
+      "name": "KoreNet Certified Security Architect",
+      "family": "Security",
+      "level": 5,
+      "schools": [
+        "security",
+        "cloud-infrastructure",
+        "korevault"
+      ],
+      "requires": [
+        "KCSP"
+      ],
+      "practical": true
+    },
+    {
+      "code": "KCCP",
+      "name": "KoreNet Certified Compliance Professional",
+      "family": "Compliance",
+      "level": 3,
+      "schools": [
+        "compliance"
+      ],
+      "requires": [
+        "KCP"
+      ],
+      "practical": false
+    },
+    {
+      "code": "KCTA",
+      "name": "KoreNet Certified Technology Auditor",
+      "family": "Audit",
+      "level": 3,
+      "schools": [
+        "audit",
+        "compliance"
+      ],
+      "requires": [
+        "KCP"
+      ],
+      "practical": true
+    },
+    {
+      "code": "KCSSA",
+      "name": "KoreNet Certified Sovereign Systems Auditor",
+      "family": "Audit",
+      "level": 5,
+      "schools": [
+        "audit",
+        "sovereign",
+        "ledgers"
+      ],
+      "requires": [
+        "KCTA"
+      ],
+      "practical": true
+    },
+    {
+      "code": "KCAAE",
+      "name": "KoreNet Certified AI Agent Engineer",
+      "family": "Agentic AI",
+      "level": 3,
+      "schools": [
+        "agent-systems",
+        "ai-ml"
+      ],
+      "requires": [
+        "KCP"
+      ],
+      "practical": true
+    },
+    {
+      "code": "KCMAA",
+      "name": "KoreNet Certified Multi-Agent Architect",
+      "family": "Agentic AI",
+      "level": 5,
+      "schools": [
+        "agent-systems",
+        "ai-ml",
+        "quantum"
+      ],
+      "requires": [
+        "KCAAE"
+      ],
+      "practical": true
+    },
+    {
+      "code": "KCSOA",
+      "name": "KoreNet Certified Solution Architect",
+      "family": "Architecture",
+      "level": 5,
+      "schools": [
+        "software-engineering",
+        "cloud-infrastructure",
+        "bridges",
+        "data"
+      ],
+      "requires": [
+        "KCD",
+        "KCCE"
+      ],
+      "practical": true
+    },
+    {
+      "code": "KCEA",
+      "name": "KoreNet Certified Enterprise Architect",
+      "family": "Architecture",
+      "level": 6,
+      "schools": [
+        "foundations",
+        "banking-payments",
+        "ledgers",
+        "security",
+        "data"
+      ],
+      "requires": [
+        "KCSOA"
+      ],
+      "practical": true
+    },
+    {
+      "code": "KCSVA",
+      "name": "KoreNet Certified Sovereign Architect",
+      "family": "Architecture",
+      "level": 7,
+      "schools": [
+        "sovereign",
+        "nodes",
+        "korevault",
+        "compliance"
+      ],
+      "requires": [
+        "KCEA"
+      ],
+      "practical": true
+    },
+    {
+      "code": "KCGSA",
+      "name": "KoreNet Certified Global Systems Architect",
+      "family": "Architecture",
+      "level": 7,
+      "schools": [
+        "sovereign",
+        "quantum",
+        "omega",
+        "korechain"
+      ],
+      "requires": [
+        "KCEA"
+      ],
+      "practical": true
+    },
+    {
+      "code": "OCO",
+      "name": "Omega Certified Operator",
+      "family": "Omega",
+      "level": 2,
+      "schools": [
+        "omega",
+        "operations"
+      ],
+      "requires": [
+        "KCA"
+      ],
+      "practical": false
+    },
+    {
+      "code": "OCE",
+      "name": "Omega Certified Engineer",
+      "family": "Omega",
+      "level": 3,
+      "schools": [
+        "omega",
+        "software-engineering"
+      ],
+      "requires": [
+        "OCO"
+      ],
+      "practical": true
+    },
+    {
+      "code": "OCA",
+      "name": "Omega Certified Architect",
+      "family": "Omega",
+      "level": 5,
+      "schools": [
+        "omega",
+        "quantum",
+        "sovereign"
+      ],
+      "requires": [
+        "OCE"
+      ],
+      "practical": true
+    },
+    {
+      "code": "KCCS",
+      "name": "KoreNet Certified KoreChain Specialist",
+      "family": "KoreChain",
+      "level": 3,
+      "schools": [
+        "korechain",
+        "isdo"
+      ],
+      "requires": [
+        "KCP"
+      ],
+      "practical": true
+    },
+    {
+      "code": "KCVS",
+      "name": "KoreNet Certified Vault Specialist",
+      "family": "KoreVault",
+      "level": 3,
+      "schools": [
+        "korevault",
+        "security"
+      ],
+      "requires": [
+        "KCP"
+      ],
+      "practical": true
+    },
+    {
+      "code": "KCNE",
+      "name": "KoreNet Certified Node Engineer",
+      "family": "Nodes",
+      "level": 3,
+      "schools": [
+        "nodes",
+        "cloud-infrastructure"
+      ],
+      "requires": [
+        "KCP"
+      ],
+      "practical": true
+    },
+    {
+      "code": "KCDE",
+      "name": "KoreNet Certified Data Engineer",
+      "family": "Data",
+      "level": 3,
+      "schools": [
+        "data"
+      ],
+      "requires": [
+        "KCP"
+      ],
+      "practical": true
+    },
+    {
+      "code": "KMA",
+      "name": "KoreNet Master Architect",
+      "family": "Master",
+      "level": 7,
+      "schools": [
+        "foundations",
+        "sovereign",
+        "universal-settlement",
+        "security",
+        "agent-systems"
+      ],
+      "requires": [
+        "KCSVA",
+        "KCGSA"
+      ],
+      "practical": true
+    },
+    {
+      "code": "KMSE",
+      "name": "KoreNet Master Systems Engineer",
+      "family": "Master",
+      "level": 6,
+      "schools": [
+        "software-engineering",
+        "cloud-infrastructure",
+        "operations",
+        "nodes"
+      ],
+      "requires": [
+        "KCPE",
+        "KCDSE"
+      ],
+      "practical": true
+    },
+    {
+      "code": "KMQSA",
+      "name": "KoreNet Master Quantum Sovereign Architect",
+      "family": "Master",
+      "level": 7,
+      "schools": [
+        "quantum",
+        "sovereign",
+        "omega",
+        "korechain"
+      ],
+      "requires": [
+        "KMA",
+        "OCA"
+      ],
+      "practical": true
+    }
+  ]
+}

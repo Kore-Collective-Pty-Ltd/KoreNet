@@ -1,0 +1,45 @@
+{
+  "mapping_schema": {
+    "version": "2.0",
+    "description": "Blockchain to SWIFT ISO20022 Transformation",
+    "transformations": {
+      "txid": {
+        "iso_path": "FIToFICstmrCdtTrf.CdtTrfTxInf.PmtId.EndToEndId",
+        "transform": "BTX_{value}",
+        "required": true
+      },
+      "uetr": {
+        "iso_path": "FIToFICstmrCdtTrf.CdtTrfTxInf.PmtId.TxId",
+        "transform": "UETR_{value}",
+        "required": true
+      },
+      "sender": {
+        "iso_path": "FIToFICstmrCdtTrf.CdtTrfTxInf.Dbtr.Nm",
+        "required": true
+      },
+      "receiver": {
+        "iso_path": "FIToFICstmrCdtTrf.CdtTrfTxInf.Cdtr.Nm",
+        "required": true
+      },
+      "amount": {
+        "iso_path": "FIToFICstmrCdtTrf.CdtTrfTxInf.Amt.InstdAmt.__text",
+        "required": true
+      },
+      "currency": {
+        "iso_path": "FIToFICstmrCdtTrf.CdtTrfTxInf.Amt.InstdAmt._Ccy",
+        "required": true
+      },
+      "bridge_type": {
+        "iso_path": "FIToFICstmrCdtTrf.CdtTrfTxInf.PmtTpInf.LclInstrm.Prtry",
+        "transform": "BLOCKCHAIN_BRIDGE_{value}",
+        "required": false
+      }
+    }
+  },
+  "validation_rules": {
+    "txid_format": "^[a-fA-F0-9]{64}$",
+    "uetr_format": "^[a-fA-F0-9]{8}-[a-fA-F0-9]{4}-[a-fA-F0-9]{4}-[a-fA-F0-9]{4}-[a-fA-F0-9]{12}$",
+    "amount_positive": true,
+    "timestamp_recency": 300
+  }
+}

@@ -1,0 +1,49 @@
+# RB-MCP-GENESIS-ROLLOUT-001 — least-privilege grant for the Genesis MCP
+# image-only rollout adapter (Tools/runbook-executor/src/genesisMcpRolloutRunbook.ts).
+#
+# Scope is exactly what the adapter reads and writes:
+#   - get/patch on the single Deployment korenet-copilot/mcp-genesis (JSON Patch
+#     with `test` preconditions on uid/resourceVersion/spec, then image replace).
+#   - get/list on ReplicaSets and Pods to resolve ownership and read
+#     status.podIP / containerStatuses for per-replica attestation.
+# No pods/portforward, no exec, no secrets, no ingress, no other Deployment.
+#
+# Applying RBAC is a gated change; this file declares the grant for review.
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: mcp-genesis-rollout-executor
+  namespace: korenet-copilot
+  labels:
+    app.kubernetes.io/name: mcp-runbook-executor
+    app.kubernetes.io/part-of: korenet-mcp
+    korenet.cloud/runbook: RB-MCP-GENESIS-ROLLOUT-001
+rules:
+  - apiGroups: ["apps"]
+    resources: ["deployments"]
+    resourceNames: ["mcp-genesis"]
+    verbs: ["get", "patch"]
+  - apiGroups: ["apps"]
+    resources: ["replicasets"]
+    verbs: ["get", "list"]
+  - apiGroups: [""]
+    resources: ["pods"]
+    verbs: ["get", "list"]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: mcp-genesis-rollout-executor
+  namespace: korenet-copilot
+  labels:
+    app.kubernetes.io/name: mcp-runbook-executor
+    app.kubernetes.io/part-of: korenet-mcp
+    korenet.cloud/runbook: RB-MCP-GENESIS-ROLLOUT-001
+subjects:
+  - kind: ServiceAccount
+    name: mcp-runbook-executor-sa
+    namespace: korenet-copilot
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: Role
+  name: mcp-genesis-rollout-executor

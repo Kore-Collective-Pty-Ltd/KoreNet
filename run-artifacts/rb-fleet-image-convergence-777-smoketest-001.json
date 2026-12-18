@@ -1,0 +1,52 @@
+{
+ "runbookId": "RB-FLEET-IMAGE-CONVERGENCE-777-001",
+ "correlationId": "smoketest-001",
+ "verificationOnly": true,
+ "batchOffset": 0,
+ "batchSize": 5,
+ "targetsTotal": 1440,
+ "skippedBlocked": [
+  "default/mesh repo=korenet/mesh",
+  "default/quest repo=korenet/quest",
+  "default/stablecoin repo=korenet/stablecoin",
+  "korenet/agent-heartbeat repo=korenet/agent-heartbeat"
+ ],
+ "zeroReplica": [],
+ "results": [
+  {
+   "deployment": "benjii-prime-staging/benjii-prime",
+   "planned": {
+    "benjii-prime": "korenetsacr.azurecr.io/benjii-prime:77.7.7@sha256:85aebf84ca5d7643cf8e2e0104b7c2429dc0d6158d2f072cb3d78aff3198c649"
+   },
+   "status": "PLANNED"
+  },
+  {
+   "deployment": "bitcoin-core/korechain-validator",
+   "planned": {
+    "validator": "korenetsacr.azurecr.io/korenet/korechain-validators:77.7.7@sha256:999c363168abe4989b58e241d89086e8203da10b5457e57a8ecb0c5728aa8bd1"
+   },
+   "status": "PLANNED"
+  },
+  {
+   "deployment": "bitcoin-core/koreid",
+   "planned": {
+    "koreid": "korenetsacr.azurecr.io/koreid:77.7.7@sha256:e8af651c11927ba4e4d5a5d566b2cff07fb9f353d12da733312f8115c54670ee"
+   },
+   "status": "PLANNED"
+  },
+  {
+   "deployment": "bitcoin-core/korepulse",
+   "planned": {
+    "korepulse": "korenetsacr.azurecr.io/korenet/korepulse:77.7.7@sha256:e840f777a7d946ee3df00e515ed15296ed1e76810e4416afea0d53eeb73c5e9e"
+   },
+   "status": "PLANNED"
+  },
+  {
+   "deployment": "bitcoin-core/korevalues",
+   "planned": {
+    "korevalues": "korenetsacr.azurecr.io/korenet/korevalues:77.7.7@sha256:e840f777a7d946ee3df00e515ed15296ed1e76810e4416afea0d53eeb73c5e9e"
+   },
+   "status": "PLANNED"
+  }
+ ]
+}

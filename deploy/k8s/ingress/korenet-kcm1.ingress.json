@@ -1,0 +1,50 @@
+{
+  "apiVersion": "networking.k8s.io/v1",
+  "kind": "Ingress",
+  "metadata": {
+    "annotations": {
+      "nginx.ingress.kubernetes.io/affinity": "cookie",
+      "nginx.ingress.kubernetes.io/affinity-mode": "persistent",
+      "nginx.ingress.kubernetes.io/backend-protocol": "HTTP",
+      "nginx.ingress.kubernetes.io/session-cookie-expires": "28800",
+      "nginx.ingress.kubernetes.io/session-cookie-max-age": "28800",
+      "nginx.ingress.kubernetes.io/session-cookie-name": "KORENET_AFFINITY",
+      "nginx.ingress.kubernetes.io/session-cookie-path": "/",
+      "nginx.ingress.kubernetes.io/session-cookie-samesite": "Lax"
+    },
+    "name": "korenet-kcm1",
+    "namespace": "default"
+  },
+  "spec": {
+    "ingressClassName": "nginx",
+    "rules": [
+      {
+        "host": "kcm1.korenet.cloud",
+        "http": {
+          "paths": [
+            {
+              "backend": {
+                "service": {
+                  "name": "kcm1-frontend",
+                  "port": {
+                    "number": 80
+                  }
+                }
+              },
+              "path": "/",
+              "pathType": "Prefix"
+            }
+          ]
+        }
+      }
+    ],
+    "tls": [
+      {
+        "hosts": [
+          "kcm1.korenet.cloud"
+        ],
+        "secretName": "wildcardcloudcert-fullchain"
+      }
+    ]
+  }
+}

@@ -1,0 +1,93 @@
+replicaCount: 1
+image:
+  repository: korenetsacr.azurecr.io/korenet/approvals-host
+  # ACR build df88f, tag 7.7.8-actor-fix (approver-actor fix).
+  digest: "sha256:47d4598fe51871154bdfa7c1519dd2ebaf4c912c8f08232c15132a03a3ae3b5a"
+  tag: "9ccc3f589e95f527a12015664fd9cd19074893d9"
+  pullPolicy: Always
+serviceAccount:
+  create: false
+  name: korenet-deploy
+service:
+  type: ClusterIP
+  port: 8080
+ingress:
+  enabled: false
+  className: nginx
+  annotations: {}
+  hosts: []
+  tls: []
+resources:
+  requests:
+    cpu: 100m
+    memory: 256Mi
+  limits:
+    cpu: 500m
+    memory: 2Gi
+autoscaling:
+  enabled: false
+  minReplicas: 2
+  maxReplicas: 5
+  targetCPUUtilizationPercentage: 75
+secretProvider:
+  enabled: true
+  keyVaultName: koreconfigsa
+  tenantId: c44685be-fd01-4433-a3b6-c46d3e11b82c
+  userAssignedIdentityID: 71ab2b92-a0c1-4c66-a3c7-868df99a822b
+env:
+  - name: ASPNETCORE_ENVIRONMENT
+    value: Production
+  - name: ApprovalsConsumer__TopicName
+    value: korenet-graph-events
+  - name: ApprovalsConsumer__SubscriptionName
+    value: teams-approval-integration
+  - name: ApprovalsConsumer__RequireLickSignature
+    value: "true"
+  - name: KORENET_SQL_CONNECTION_STRING
+    valueFrom:
+      secretKeyRef:
+        name: teams-approval-integration-secrets
+        key: KORENET_SQL_CONNECTION_STRING
+  - name: ConnectionStrings__FabricSqlDb
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: database-connection-string
+  - name: KORE_DB_PROVIDER
+    value: sqlserver
+  - name: FABRIC_DB_PROVIDER
+    value: sqlserver
+  - name: APPROVALS_SERVICEBUS_CONNECTION_STRING
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: SERVICEBUS_CONNECTION_STRING
+  - name: KORE_LICK_HMAC_KEY
+    valueFrom:
+      secretKeyRef:
+        name: teams-approval-integration-secrets
+        key: KORE_LICK_HMAC_KEY
+  - name: JWT__SecretKey
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: jwt-secret
+  - name: Azure__Storage__ConnectionString
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: storage-connection-string
+  - name: ConnectionStrings__SqlServerConnection
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: sql-connection-string
+probes:
+  readiness:
+    path: /health/ready
+    initialDelaySeconds: 10
+    periodSeconds: 10
+  liveness:
+    path: /health/live
+    initialDelaySeconds: 15
+    periodSeconds: 30

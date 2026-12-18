@@ -1,0 +1,60 @@
+# KoreNet Rails — Tenant Configuration
+# Tenant: Dyer And Blair Investment Bank Limited
+# Subdomain: dyer-blair-investment-bank.korenet.cloud
+# Generated: May 27, 2026
+
+tenant:
+  id: dyer-blair-investment-bank
+  name: "Dyer And Blair Investment Bank Limited"
+  type: "Commercial Bank"
+  subdomain: dyer-blair-investment-bank.korenet.cloud
+  registration: "Kore Collective (Pty) Ltd · 2020/118214/07"
+  swift_code:        DYBRKEN1
+  branch_code:       "000180"
+  jurisdiction:      CBK
+  regulatory_tier:   TIER_1_INSTITUTIONAL
+  weekly_limit:      "500000000.00"
+  settlement_currency: KES
+
+endpoints:
+  portal: https://korenet.cloud
+  rails:  https://dyer-blair-investment-bank.korenet.cloud
+  api:    https://api.korenet.cloud
+  oauth:  https://auth.korenet.cloud
+  token_url: https://auth.korenet.cloud/oauth2/token
+  jwks_url: https://auth.korenet.cloud/.well-known/jwks.json
+  openid_configuration: https://auth.korenet.cloud/.well-known/openid-configuration
+
+oauth2:
+  grant_type: client_credentials
+  client_id: "dy_3d42487542b10ab94fb9e252c7907327"
+  client_secret: REDACTED_PROVIDED_AT_BUILD_FROM_KEY_VAULT
+  audience:
+    - https://api.korenet.cloud
+    - https://dyer-blair-investment-bank.korenet.cloud
+  scope: "rails:read rails:write transfers:read transfers:write vault:read ledger:read sentinel:read kip:submit vault:write vault:pair transfers:bulk compliance:read"
+
+mtls:
+  enabled: true
+  client_certificate: certificates/dyer-blair-investment-bank-client.crt
+  client_key:         certificates/dyer-blair-investment-bank-client.key
+  client_bundle_pem:  certificates/dyer-blair-investment-bank-client.pem
+  client_bundle_pfx:  certificates/dyer-blair-investment-bank-client.pfx
+  client_fullchain:   certificates/dyer-blair-investment-bank-client.fullchain.pem
+  pfx_passphrase:     "REDACTED_PROVIDED_AT_BUILD_FROM_KEY_VAULT"
+  issuing_ca:         certificates/korenet-issuing-ca.crt
+  sha256_fingerprint: "1A:8F:88:7A:0C:D2:15:4A:7F:61:6F:69:3A:25:EA:1E:D7:24:D0:D5:6D:A3:37:D4:DB:FB:C4:7C:04:F9:EE:21"
+  sha1_fingerprint:   "89:48:26:F5:94:A7:69:19:B2:D5:67:C9:2D:9C:46:96:92:5D:DC:E3"
+  subject_dn:         "KE, ST = Nairobi, L = Nairobi, O = KoreNet Rails, OU = Dyer And Blair Investment Bank Limited, CN = dyer-blair-investment-bank.korenet.cloud, emailAddress = ops@dyer-blair-investment-bank.korenet.cloud"
+  valid_from:         "May 27, 2026"
+  valid_until:        "May 27, 2027"
+
+security:
+  jwt_algorithm: HS256
+  jwt_kid: korenet-rails-hs256-g1
+  jwt_secret_env: DYER_BLAIR_INVESTMENT_BANK_JWT_SECRET
+  bearer_token_env: DYER_BLAIR_INVESTMENT_BANK_JWT
+  fail_closed: true
+  lick_signing: required
+  sentinel_tier: B
+  signatories_required: 2

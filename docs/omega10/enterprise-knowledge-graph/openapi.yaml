@@ -1,0 +1,211 @@
+openapi: 3.1.0
+info:
+  title: KoreNet Omega 10 — Enterprise Knowledge Graph
+  version: 1.0.0
+  description: >
+    Read-only unified knowledge graph over KoreNet operational/business
+    entities. Node retrieval, neighbourhood, depth-limited traversal,
+    shortest-path, type-filtered subgraphs, keyword semantic search, and master
+    entity resolution. Projection-only — never mutates KoreNet domain state.
+    Every authoritative response is a LICK-signed envelope with a correlationId.
+    Errors route to `korenet-infrastructure-errors`.
+  license:
+    name: Proprietary — Kore Collective (Pty) Ltd
+servers:
+  - url: https://ekg.korenet.cloud
+    description: Production (mTLS + JWT enforced)
+security:
+  - bearerAuth: []
+tags:
+  - name: graph
+    description: Read-only graph queries
+  - name: control
+    description: Ingest / project / resolution control operations
+paths:
+  /healthz:
+    get: { summary: Liveness, operationId: getHealth, security: [], x-ms-visibility: internal, responses: { '200': { description: healthy } } }
+  /readyz:
+    get: { summary: Readiness, operationId: getReady, security: [], x-ms-visibility: internal, responses: { '200': { description: ready }, '503': { description: not ready } } }
+  /api/v1/ekg/node/{nodeId}:
+    get:
+      tags: [graph]
+      summary: Retrieve a node by canonical id
+      operationId: getNode
+      parameters:
+        - name: nodeId
+          in: path
+          required: true
+          schema: { type: string }
+        - $ref: '#/components/parameters/correlationId'
+      responses:
+        '200': { description: Signed node result, content: { application/json: { schema: { $ref: '#/components/schemas/SignedResult' } } } }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+  /api/v1/ekg/neighborhood/{nodeId}:
+    get:
+      tags: [graph]
+      summary: Retrieve a node's neighbourhood
+      operationId: getNeighborhood
+      parameters:
+        - name: nodeId
+          in: path
+          required: true
+          schema: { type: string }
+        - $ref: '#/components/parameters/correlationId'
+      responses:
+        '200': { description: Signed neighbourhood, content: { application/json: { schema: { $ref: '#/components/schemas/SignedResult' } } } }
+  /api/v1/ekg/traverse:
+    get:
+      tags: [graph]
+      summary: Depth-limited BFS traversal
+      operationId: traverse
+      parameters:
+        - { name: start, in: query, required: true, schema: { type: string } }
+        - { name: depth, in: query, schema: { type: integer, default: 2, minimum: 1, maximum: 6 } }
+        - { name: edge_type, in: query, schema: { type: array, items: { type: string } } }
+        - { name: directed, in: query, schema: { type: boolean, default: true } }
+        - $ref: '#/components/parameters/correlationId'
+      responses:
+        '200': { description: Signed subgraph, content: { application/json: { schema: { $ref: '#/components/schemas/SignedResult' } } } }
+  /api/v1/ekg/path:
+    get:
+      tags: [graph]
+      summary: Unweighted shortest path between two nodes
+      operationId: shortestPath
+      parameters:
+        - { name: source, in: query, required: true, schema: { type: string } }
+        - { name: target, in: query, required: true, schema: { type: string } }
+        - { name: directed, in: query, schema: { type: boolean, default: true } }
+        - $ref: '#/components/parameters/correlationId'
+      responses:
+        '200': { description: Signed path, content: { application/json: { schema: { $ref: '#/components/schemas/SignedResult' } } } }
+  /api/v1/ekg/subgraph:
+    get:
+      tags: [graph]
+      summary: Type-filtered subgraph
+      operationId: subgraph
+      parameters:
+        - { name: node_type, in: query, required: true, schema: { type: array, items: { type: string } } }
+        - $ref: '#/components/parameters/correlationId'
+      responses:
+        '200': { description: Signed subgraph, content: { application/json: { schema: { $ref: '#/components/schemas/SignedResult' } } } }
+  /api/v1/ekg/search:
+    get:
+      tags: [graph]
+      summary: Keyword semantic search
+      operationId: search
+      parameters:
+        - { name: q, in: query, required: true, schema: { type: string } }
+        - { name: node_type, in: query, schema: { type: array, items: { type: string } } }
+        - { name: limit, in: query, schema: { type: integer, default: 20, minimum: 1, maximum: 200 } }
+        - $ref: '#/components/parameters/correlationId'
+      responses:
+        '200': { description: Signed search result, content: { application/json: { schema: { $ref: '#/components/schemas/SignedResult' } } } }
+  /api/v1/ekg/stats:
+    get:
+      tags: [graph]
+      summary: Graph statistics
+      operationId: stats
+      parameters:
+        - $ref: '#/components/parameters/correlationId'
+      responses:
+        '200': { description: Signed stats, content: { application/json: { schema: { $ref: '#/components/schemas/SignedResult' } } } }
+  /api/v1/ekg/ingest:
+    post:
+      tags: [control]
+      summary: Ingest a caller-supplied graph snapshot (projection)
+      operationId: ingest
+      parameters:
+        - { name: persist, in: query, schema: { type: boolean, default: true } }
+        - $ref: '#/components/parameters/correlationId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/GraphSnapshot' }
+      responses:
+        '200': { description: Signed ingest summary, content: { application/json: { schema: { $ref: '#/components/schemas/SignedResult' } } } }
+  /api/v1/ekg/project:
+    post:
+      tags: [control]
+      summary: Project KoreNet observability into the graph (read-only upstream)
+      operationId: project
+      parameters:
+        - { name: persist, in: query, schema: { type: boolean, default: true } }
+        - $ref: '#/components/parameters/correlationId'
+      responses:
+        '200': { description: Signed projection summary, content: { application/json: { schema: { $ref: '#/components/schemas/SignedResult' } } } }
+        '503': { $ref: '#/components/responses/FailClosed' }
+  /api/v1/ekg/resolve:
+    post:
+      tags: [control]
+      summary: Master entity resolution (dry-run by default)
+      operationId: resolve
+      parameters:
+        - { name: dry_run, in: query, schema: { type: boolean, default: true } }
+        - { name: persist, in: query, schema: { type: boolean, default: false } }
+        - $ref: '#/components/parameters/correlationId'
+      responses:
+        '200': { description: Signed resolution result, content: { application/json: { schema: { $ref: '#/components/schemas/SignedResult' } } } }
+components:
+  securitySchemes:
+    bearerAuth: { type: http, scheme: bearer, bearerFormat: JWT }
+  parameters:
+    correlationId:
+      name: x-correlation-id
+      in: header
+      required: false
+      schema: { type: string, format: uuid }
+  responses:
+    Unauthorized: { description: JWT missing or invalid, content: { application/json: { schema: { $ref: '#/components/schemas/Error' } } } }
+    FailClosed: { description: Fail-closed (upstream not configured / missing security material), content: { application/json: { schema: { $ref: '#/components/schemas/Error' } } } }
+  schemas:
+    Error:
+      type: object
+      properties:
+        detail:
+          type: object
+          properties:
+            error: { type: string }
+            message: { type: string }
+            correlationId: { type: string, format: uuid }
+    LickSignature:
+      type: object
+      properties:
+        signature: { type: string }
+        timestamp: { type: string }
+        nonce: { type: string }
+        keyId: { type: string }
+        algorithm: { type: string, enum: [HMAC-SHA256] }
+    SignedResult:
+      type: object
+      properties:
+        correlationId: { type: string, format: uuid }
+        generatedAt: { type: string, format: date-time }
+        kind: { type: string, enum: [node, neighborhood, traverse, shortestPath, subgraph, search, stats, ingest, resolution] }
+        result: { type: object, description: "Kind-specific payload (Node, Neighborhood, Subgraph, PathResult, SearchResult, GraphStats, ResolutionResult)." }
+        lickSignature: { $ref: '#/components/schemas/LickSignature' }
+    Node:
+      type: object
+      properties:
+        id: { type: string }
+        type: { type: string, enum: [SERVICE, CORRIDOR, BANK, AGENT, SETTLEMENT, INCIDENT, TOPIC, NODE, CURRENCY, RUNBOOK, UNKNOWN] }
+        name: { type: string }
+        labels: { type: array, items: { type: string } }
+        properties: { type: object }
+        source: { type: string }
+        updatedAt: { type: string, format: date-time }
+    Edge:
+      type: object
+      properties:
+        id: { type: string }
+        type: { type: string, enum: [DEPENDS_ON, ROUTES_THROUGH, SETTLES_IN, OPERATED_BY, AFFECTED_BY, PUBLISHES_TO, CONSUMES_FROM, RUNS_ON, DENOMINATED_IN, REMEDIATED_BY, RELATED_TO] }
+        sourceId: { type: string }
+        targetId: { type: string }
+        weight: { type: number }
+        properties: { type: object }
+    GraphSnapshot:
+      type: object
+      properties:
+        capturedAt: { type: string, format: date-time }
+        nodes: { type: array, items: { $ref: '#/components/schemas/Node' } }
+        edges: { type: array, items: { $ref: '#/components/schemas/Edge' } }

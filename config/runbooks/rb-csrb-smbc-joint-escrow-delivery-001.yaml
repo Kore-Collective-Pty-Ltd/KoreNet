@@ -1,0 +1,151 @@
+runbookId: RB-CSRB-SMBC-JOINT-ESCROW-DELIVERY-001
+title: CSRB Imperial Japan SMBC Joint Escrow Delivery — ALLOC-212 and ALLOC-213
+version: "1.0.0"
+status: EXECUTABLE
+risk: CRITICAL
+contract:
+  movesMoney: true
+  observeOnly: false
+  pnrPreflightRequired: true
+  approvalEnvelopeRequired: true
+  executionIntentRequired: true
+  dryRunByDefault: false
+  rollbackOnFailure: false
+  amendedBy: owner-directive-2026-12-04
+  executablePosture: live-production-after-executor-image-contains-this-script
+  truthBoundary: >-
+    Delivers two distinct escrow holds to the bank-side SMBC subledger through
+    the BANK_DELEGATED SMBC bank agent. Owner terminology: bank involvement is
+    bank-side; member-side means KoreNet-side. This is not a beneficiary payout,
+    not an escrow release, and not a SWIFT/Fedwire/Zengin dispatch.
+
+registration:
+  registered: true
+  executable: true
+  disabledForExecution: true
+  directExecutionSupported: true
+  implementationStatus: READY_IN_SOURCE
+  preparationApproved: true
+  executionApproved: false
+  blockedReason: >-
+    Registered and executable through the governed executor after the executor
+    runtime image is rebuilt/redeployed with this script and config. Live
+    execution still requires PNR armed, kill-switch clear, exact confirmation
+    phrase, execution intent, and a parameter-bound RS256 approval envelope.
+
+implementation:
+  script: Scripts/rb_csrb_smbc_joint_escrow_delivery_001.py
+  dispatcher: Tools/runbook-executor/src/index.ts
+  dispatcherChangesApplied: true
+  allocationRegisterRef: config/blockchain/csrb-allocation-register.v1.28-amendments.json
+  allocationRegisterSealSha256: bd9fe24b317b73feb2be8d44a5e6ff6aa31401e33b1bcc61a964ab3d147e3ee7
+  pairingDeclarationRef: config/vaults/smbc-koichi-joint-escrow-vault-pairing.yaml
+  pairingManifestRef: config/usettl/pairing-manifests/smbc.json
+  beneficiaryRef: config/accounts/beneficiaries/smbc-2265267429-koichi-tsuda.yaml
+  bankNodeBaseUrlCluster: http://smbc-agent-node.korenet.svc.cluster.local:8080
+  bankNodeBaseUrlPublicObservation: https://smbc-agent-node.korenet.cloud
+  runtimePrerequisites:
+    - executor runtime image rebuilt and redeployed after payload manifest inclusion
+    - sealed v1.28 register hash verified exactly
+    - SMBC pairing manifest Active with treasury scope and INSTRUCTION_INGEST operation
+    - SMBC bank-agent-node /health reachable
+    - POST /api/v1/bank/block forwards evidence successfully to inward-confirmation-ingestor
+    - GET /api/v1/bank/blocks readback confirms both holdIds ACTIVE
+
+effects:
+  imageOnly: false
+  deploys: false
+  movesMoney: true
+  genesisActivation: false
+  registryMutation: false
+  secretMutation: false
+  rbacMutation: false
+  databaseMutation: true
+  ingressMutation: false
+
+scope:
+  sovereignBeneficiary: Imperial Family in Japan
+  accountBeneficiary: Koichi Tsuda
+  beneficiaryAccountMasked: "226-****7429"
+  bank: Sumitomo Mitsui Banking Corporation
+  branch: Akabane Branch
+  bic: SMBCJPJT
+  corridor: Japan / Imperial Family in Japan
+  priorCustodialCorridor: Bank of Japan / BOJPJPJT
+  allocations:
+    - allocationId: ALLOC-212
+      amount: "100000000000000"
+      currency: USD
+      escrowVaultId: CSRB-USD-SMBC-JOINT-ESCROW-ALLOC-212
+      subledgerId: SUBLEDGER-SMBCJPJT-KOICHI-ALLOC-212-USD
+      holdId: CSRB-SMBC-ESCROW-ALLOC-212
+    - allocationId: ALLOC-213
+      amount: "100000000000000"
+      currency: USD
+      escrowVaultId: CSRB-USD-SMBC-JOINT-ESCROW-ALLOC-213
+      subledgerId: SUBLEDGER-SMBCJPJT-KOICHI-ALLOC-213-USD
+      holdId: CSRB-SMBC-ESCROW-ALLOC-213
+  distinctEscrows: true
+  beneficiaryPayoutIncluded: false
+  usd1tTrancheIncluded: false
+  releaseOfEscrowIncluded: false
+  externalBankRailDispatchIncluded: false
+
+parametersSchema:
+  type: object
+  additionalProperties: false
+  required: [executionIntentObject]
+  properties:
+    execute:
+      type: boolean
+      default: false
+    correlationId:
+      type: string
+    executionIntentObject:
+      type: object
+      additionalProperties: false
+      required: [runbookId, requestedAction, movesMoney, verificationOnly, executeMode]
+      properties:
+        runbookId:
+          const: RB-CSRB-SMBC-JOINT-ESCROW-DELIVERY-001
+        requestedAction:
+          const: DELIVER_SMBC_JOINT_ESCROWS_TO_BANK_SUBLEDGER
+        movesMoney:
+          const: true
+        verificationOnly:
+          const: false
+        executeMode:
+          const: true
+
+failurePolicy:
+  mode: FAIL_CLOSED
+  tamperEvidence: refuse-before-write
+  registerHashMismatch: refuse-before-write
+  mergedEscrowDetected: refuse-before-write
+  beneficiaryMismatch: refuse-before-write
+  pairingInactiveOrWrongScope: refuse-before-write
+  nodeUnreachable: refuse-before-write
+  postRejected: stop-immediately-report-partial-state-if-any
+  readbackMissingHold: fail-closed-and-require-reconciliation
+  automaticRollback: false
+  rollbackReason: >-
+    Holds are financial state and evidence-bearing. The runbook does not
+    silently reverse a partial delivery. A partial/unknown outcome must be
+    reconciled by a human-approved recovery runbook.
+
+idempotency:
+  holdIds:
+    ALLOC-212: CSRB-SMBC-ESCROW-ALLOC-212
+    ALLOC-213: CSRB-SMBC-ESCROW-ALLOC-213
+  behavior: >-
+    Deterministic holdIds make repeat delivery idempotent at the bank node.
+    The script compares every returned field and refuses on conflicting
+    existing state instead of overwriting it.
+
+notes: >-
+  Owner instruction 2026-12-04 clarified that these are two different escrows
+  and that ALLOC-212/213 are the Imperial Family in Japan account, distinct
+  from the completed Marine Foundation SMBC escrows. This runbook implements
+  escrow delivery of both 100T allocations to the SMBC bank-node subledger. It
+  intentionally excludes the previously discussed USD 1T beneficiary tranche;
+  that remains a separate post-handshake payment specification.

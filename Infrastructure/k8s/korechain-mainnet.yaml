@@ -1,0 +1,291 @@
+# KoreChain MainNet (chainId 7777) - 3-signer Clique validator set.
+# Provisioned by Scripts/provision_korechain_mainnet.ps1 which generates the
+# nodekey/deployer secrets (never committed) and applies this file.
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: korechain-mainnet
+  labels:
+    app.kubernetes.io/part-of: korechain-mainnet
+---
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: korechain-validator
+  namespace: korechain-mainnet
+---
+# NOTE: korechain-static-nodes ConfigMap is deliberately NOT in this manifest -
+# it is created by Scripts/provision_korechain_mainnet.ps1 with real enode IDs
+# addressed via the pinned ClusterIPs below. Keeping it out of this file stops
+# kubectl apply from clobbering real enodes with placeholders.
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: korechain-validator
+  namespace: korechain-mainnet
+  labels:
+    app.kubernetes.io/name: korechain-validator
+spec:
+  clusterIP: None
+  selector:
+    app.kubernetes.io/name: korechain-validator
+  ports:
+    - name: p2p
+      port: 30303
+      targetPort: 30303
+    - name: p2p-udp
+      port: 30303
+      targetPort: 30303
+      protocol: UDP
+---
+# Per-validator pinned-ClusterIP services. Besu 25.x rejects DNS hostnames in
+# static-nodes enodes (IP literals only), so peering is addressed through these
+# immutable service IPs instead of pod DNS names.
+apiVersion: v1
+kind: Service
+metadata:
+  name: korechain-validator-0
+  namespace: korechain-mainnet
+spec:
+  clusterIP: 10.0.200.10
+  selector:
+    statefulset.kubernetes.io/pod-name: korechain-validator-0
+  ports:
+    - name: p2p
+      port: 30303
+      targetPort: 30303
+    - name: p2p-udp
+      port: 30303
+      targetPort: 30303
+      protocol: UDP
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: korechain-validator-1
+  namespace: korechain-mainnet
+spec:
+  clusterIP: 10.0.200.11
+  selector:
+    statefulset.kubernetes.io/pod-name: korechain-validator-1
+  ports:
+    - name: p2p
+      port: 30303
+      targetPort: 30303
+    - name: p2p-udp
+      port: 30303
+      targetPort: 30303
+      protocol: UDP
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: korechain-validator-2
+  namespace: korechain-mainnet
+spec:
+  clusterIP: 10.0.200.12
+  selector:
+    statefulset.kubernetes.io/pod-name: korechain-validator-2
+  ports:
+    - name: p2p
+      port: 30303
+      targetPort: 30303
+    - name: p2p-udp
+      port: 30303
+      targetPort: 30303
+      protocol: UDP
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: korechain-rpc
+  namespace: korechain-mainnet
+  labels:
+    app.kubernetes.io/name: korechain-rpc
+spec:
+  selector:
+    app.kubernetes.io/name: korechain-validator
+  ports:
+    - name: http
+      port: 8545
+      targetPort: 8545
+    - name: ws
+      port: 8546
+      targetPort: 8546
+---
+apiVersion: apps/v1
+kind: StatefulSet
+metadata:
+  annotations:
+    korenet.io/approved-replicas: "3"
+    korenet.io/scale-down-requires: "human-instruction"
+  name: korechain-validator
+  namespace: korechain-mainnet
+spec:
+  serviceName: korechain-validator
+  replicas: 3
+  podManagementPolicy: Parallel
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: korechain-validator
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: korechain-validator
+    spec:
+      serviceAccountName: korechain-validator
+      initContainers:
+        - name: select-nodekey
+          image: busybox:1.36
+          command:
+            - sh
+            - -c
+            - |
+              ORDINAL=${HOSTNAME##*-}
+              if [ ! -s /nodekeys/key${ORDINAL} ] || [ ! -s /nodekeys/address${ORDINAL} ]; then
+                echo "nodekey/address for ordinal ${ORDINAL} missing - fail closed" >&2
+                exit 1
+              fi
+              KEY=$(tr -d ' \r\n' < /nodekeys/key${ORDINAL})
+              case "$KEY" in 0x*) ;; *) KEY="0x${KEY}" ;; esac
+              printf '%s' "$KEY" > /work/nodekey
+              chmod 444 /work/nodekey
+              printf 'miner-coinbase="%s"\n' "$(cat /nodekeys/address${ORDINAL})" > /work/besu-config.toml
+              # Besu defaults sync-min-peers=5; this Clique set has only 3 validators,
+              # so post-restart besu deadlocks in "waiting for sync target" and never
+              # resumes mining (observed 2026-11-11 -> 2026-11-17 stall at block 260).
+              printf 'sync-min-peers=2\n' >> /work/besu-config.toml
+              mkdir -p /data/korechain777 && chmod 777 /data/korechain777
+              echo "validator ${ORDINAL} nodekey selected, coinbase $(cat /nodekeys/address${ORDINAL})"
+          volumeMounts:
+            - name: nodekeys
+              mountPath: /nodekeys
+              readOnly: true
+            - name: work
+              mountPath: /work
+            - name: data
+              mountPath: /data
+      containers:
+        - name: besu
+          image: hyperledger/besu:25.5.0
+          imagePullPolicy: IfNotPresent
+          env:
+            - name: BESU_GENESIS_FILE
+              value: /etc/besu/genesis/genesis.json
+            - name: BESU_DATA_PATH
+              value: /data/korechain777
+            - name: BESU_NODE_PRIVATE_KEY_FILE
+              value: /work/nodekey
+            - name: BESU_CONFIG_FILE
+              value: /work/besu-config.toml
+            - name: BESU_STATIC_NODES_FILE
+              value: /etc/besu/peers/static-nodes.json
+            - name: BESU_MINER_ENABLED
+              value: "true"
+            - name: BESU_P2P_ENABLED
+              value: "true"
+            - name: BESU_P2P_PORT
+              value: "30303"
+            - name: BESU_P2P_HOST
+              valueFrom:
+                fieldRef:
+                  fieldPath: status.podIP
+            - name: BESU_RPC_HTTP_ENABLED
+              value: "true"
+            - name: BESU_RPC_HTTP_API
+              value: ETH,NET,WEB3,CLIQUE,TXPOOL,TRACE,PERM,ADMIN
+            - name: BESU_RPC_HTTP_CORS_ORIGINS
+              value: all
+            - name: BESU_HOST_ALLOWLIST
+              value: '*'
+            - name: BESU_RPC_WS_ENABLED
+              value: "true"
+            - name: BESU_RPC_WS_API
+              value: ETH,NET,WEB3,CLIQUE,TXPOOL,TRACE
+            - name: BESU_MIN_GAS_PRICE
+              value: "0"
+          ports:
+            - containerPort: 8545
+              name: rpc-http
+            - containerPort: 8546
+              name: rpc-ws
+            - containerPort: 30303
+              name: p2p
+          readinessProbe:
+            httpGet:
+              path: /liveness
+              port: 8545
+            initialDelaySeconds: 15
+            periodSeconds: 10
+          volumeMounts:
+            - name: genesis
+              mountPath: /etc/besu/genesis
+              readOnly: true
+            - name: peers
+              mountPath: /etc/besu/peers
+              readOnly: true
+            - name: work
+              mountPath: /work
+            - name: data
+              mountPath: /data
+          # No resource requests/limits - mirrors the existing korechain-besu STS,
+          # which is the only posture that schedules on this saturated cluster.
+          resources: {}
+      volumes:
+        - name: genesis
+          configMap:
+            name: korechain-genesis
+        - name: peers
+          configMap:
+            name: korechain-static-nodes
+        - name: nodekeys
+          secret:
+            secretName: korechain-validator-keys
+        - name: work
+          emptyDir: {}
+  volumeClaimTemplates:
+    - metadata:
+        name: data
+      spec:
+        accessModes: ["ReadWriteOnce"]
+        storageClassName: managed-csi-premium
+        resources:
+          requests:
+            storage: 100Gi
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: korechain-validator
+  namespace: korechain-mainnet
+spec:
+  maxUnavailable: 1
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: korechain-validator
+---
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: korechain-rpc
+  namespace: korechain-mainnet
+  annotations:
+    nginx.ingress.kubernetes.io/ssl-redirect: "true"
+spec:
+  ingressClassName: nginx
+  rules:
+    - host: rpc.korenet.cloud
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: korechain-rpc
+                port:
+                  number: 8545
+  tls:
+    - secretName: wildcardcloudcert-fullchain
+      hosts:
+        - rpc.korenet.cloud

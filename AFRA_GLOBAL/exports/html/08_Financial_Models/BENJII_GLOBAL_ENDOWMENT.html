@@ -1,0 +1,183 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'"><title>Benjii Global Endowment Model Specification</title><style>body{margin:0;background:#f4f1e9;color:#16201c;font:17px/1.65 Arial,sans-serif}
+header,main,footer{max-width:1000px;margin:auto;padding:24px}header{border-bottom:3px solid #cda349}
+h1,h2,h3,h4,h5,h6{font-family:Georgia,serif;color:#0c2c25;line-height:1.25;overflow-wrap:anywhere}
+h1{font-size:32px}h2{font-size:25px}h3{font-size:21px}a{color:#163f34;overflow-wrap:anywhere}
+a:focus-visible,[tabindex]:focus-visible{outline:3px solid #b85c38;outline-offset:3px}
+.table-scroll{overflow-x:auto}table{border-collapse:collapse;width:100%;font-size:15px;margin:16px 0}
+th{background:#163f34;color:#fffdf8;text-align:left}td,th{padding:9px;border:1px solid #cfc9bc;vertical-align:top;overflow-wrap:anywhere}
+blockquote{border-left:3px solid #163f34;margin-left:0;padding-left:18px}pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#e9e4d8;padding:16px}
+code{font-family:Arial,sans-serif}p,li,footer{overflow-wrap:anywhere}.identity{font-family:Georgia,serif;font-size:24px}
+@media(max-width:600px){header,main,footer{padding:16px}h1{font-size:28px}}
+@media print{body{background:white}.table-scroll{overflow:visible}thead{display:table-header-group}tr{break-inside:avoid}}
+</style></head><body><header><div class="identity">AFRA Global</div><div>KoreNation</div><p>INTERNAL DOCUMENT EXPORT | No approval, legal readiness or independent verification implied.</p><p>Source status: INTERNAL DRAFT - design only; model run blocked</p><a href="../../../08_Financial_Models/BENJII_GLOBAL_ENDOWMENT.md">Source manuscript: 08_Financial_Models/BENJII_GLOBAL_ENDOWMENT.md</a></header><main><h1 id="benjii-global-endowment-model-specification">Benjii Global Endowment Model Specification</h1>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Document table"><table><thead><tr><th scope="col">Field</th>
+<th scope="col">Value</th>
+</tr>
+</thead>
+<tbody><tr><td>Title</td>
+<td>Benjii Global Endowment Model Specification</td>
+</tr>
+<tr><td>Document ID</td>
+<td>AFRA-08-BENJII-GLOBAL-ENDOWMENT</td>
+</tr>
+<tr><td>Version</td>
+<td>1.0.0</td>
+</tr>
+<tr><td>Status</td>
+<td>INTERNAL DRAFT - design only; model run blocked</td>
+</tr>
+<tr><td>Prepared</td>
+<td>2026-09-08</td>
+</tr>
+<tr><td>Owner</td>
+<td>Finance Director</td>
+</tr>
+<tr><td>Assurance</td>
+<td>Audit Branch; review pending</td>
+</tr>
+<tr><td>Inherits</td>
+<td><a href="../00_Programme_Governance/CHARTER_OF_ASSUMPTIONS.html">Charter of Assumptions</a>, Articles 4, 6.1 and 8</td>
+</tr>
+</tbody>
+</table>
+</div><h2 id="purpose">PURPOSE</h2>
+<p>Specify a segregated corpus-and-yield engine that can be independently implemented and reconciled. This document inherits the Charter and does not establish an endowment, assert assets or confer investment authority on Benjii Prime.</p>
+<h2 id="scope">SCOPE</h2>
+<p>Per-fund, per-currency capital preservation, yield availability, operating capacity, distribution capacity and reinvestment. <code>INTERNAL</code>: INV-01 is UNSET in the Charter. <code>UNSET</code>: verified opening balances, cash yields, allocations, costs and approvals have not been supplied for this model. Their existence or amount cannot be determined from this specification. All equations and timing choices are <code>ASSUMPTION - PROPOSED DESIGN</code>, pending adoption; no actual outputs or returns are presented.</p>
+<h2 id="dependencies">DEPENDENCIES</h2>
+<p>Inherit the full input schema, decimal contract, blocked-input semantics and hierarchy rules in <a href="MODEL_GOVERNANCE.html">MODEL_GOVERNANCE.md</a>. Require FUND-01..05, INV-01..06, INFL-01..03, CUR-03, CAP-01..08, SUS-01..06 and REIN-01..05 evidence. Each fund&#x27;s country inflation reference and currency must be approved; a global average is not a substitute.</p>
+<h2 id="references">REFERENCES</h2>
+<ul><li><p><a href="../00_Programme_Governance/CHARTER_OF_ASSUMPTIONS.html">Charter of Assumptions</a>: corpus, yield and sustainability doctrine.</p>
+</li>
+<li><p><a href="QUALITY_STANDARD.html">QUALITY_STANDARD.md</a>: no invented return; independent rebuild.</p>
+</li>
+</ul>
+<h2 id="approvals">APPROVALS</h2>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Document table"><table><thead><tr><th scope="col">Role</th>
+<th scope="col">Required decision</th>
+<th scope="col">Status</th>
+</tr>
+</thead>
+<tbody><tr><td>Finance Director</td>
+<td>Validate cash/valuation separation and cost assumptions</td>
+<td>PENDING</td>
+</tr>
+<tr><td>Audit Branch</td>
+<td>Rebuild waterfall and challenge restriction tagging</td>
+<td>PENDING</td>
+</tr>
+<tr><td>Programme Owner</td>
+<td>Adopt design and any new Charter assumptions</td>
+<td>PENDING</td>
+</tr>
+<tr><td>Accounting/legal reviewer</td>
+<td>Confirm fund terms, recognition and custody basis</td>
+<td>PENDING</td>
+</tr>
+</tbody>
+</table>
+</div><h2 id="revision-history">REVISION HISTORY</h2>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Document table"><table><thead><tr><th scope="col">Version</th>
+<th scope="col">Date</th>
+<th scope="col">Change</th>
+<th scope="col">Authority</th>
+</tr>
+</thead>
+<tbody><tr><td>1.0.0</td>
+<td>2026-09-08</td>
+<td>Symbolic endowment waterfall and failure controls</td>
+<td>Draft only</td>
+</tr>
+</tbody>
+</table>
+</div><h2 id="cross-references">CROSS REFERENCES</h2>
+<p><a href="MODEL_GOVERNANCE.html">MODEL_GOVERNANCE.md</a> owns common rules. The <a href="../00_Programme_Governance/DECISION_LOG.html">decision log</a> records eventual approvals. Downstream allocation consumes only approved yield capacity, not replicated corpus.</p>
+<h2 id="appendices">APPENDICES</h2>
+<h3 id="a-variable-dictionary-and-input-records">A. Variable Dictionary and Input Records</h3>
+<p>All amounts are exact decimals in the fund&#x27;s local currency; each field also carries parameter ID, source record, period, restriction, evidence class and approval under the common schema.</p>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Document table"><table><thead><tr><th scope="col">Symbol / proposed ID</th>
+<th scope="col">Definition</th>
+<th scope="col">Required source</th>
+</tr>
+</thead>
+<tbody><tr><td>C0 / MD-CORPUS-OPEN</td>
+<td>Opening corpus fair value, excluding yield cash</td>
+<td>Custodian statement reconciled to fund records</td>
+</tr>
+<tr><td>F0 / MD-REAL-FLOOR</td>
+<td>Opening protected capital floor in current prices</td>
+<td>Corpus history and approved inflation basis</td>
+</tr>
+<tr><td>Y0 / MD-YIELD-OPEN</td>
+<td>Unspent, unrestricted liquid yield cash, separate from corpus</td>
+<td>Bank/custody cash and yield provenance</td>
+</tr>
+<tr><td>K / FUND-02, MD-CORPUS-RECEIPT</td>
+<td>Bank-confirmed contribution legally restricted to corpus</td>
+<td>Receipt and restriction evidence</td>
+</tr>
+<tr><td>U / MD-CAPITAL-MOVEMENT</td>
+<td>Signed valuation/capital movement excluding K, yield and reinvestment</td>
+<td>Custody bridge; negative values permitted</td>
+</tr>
+<tr><td>J / MD-CASH-YIELD</td>
+<td>Net realised investment yield cash credited in period</td>
+<td>Income/gains and fee reconciliation; not total return</td>
+</tr>
+<tr><td>pi / INFL-01</td>
+<td>Fund-specific country price change for period</td>
+<td>Approved index observations</td>
+</tr>
+<tr><td>Oreq / MD-OPERATING-DUE</td>
+<td>Operating amounts due; may not be silently reduced</td>
+<td>Approved accrual/cash obligation schedule</td>
+</tr>
+<tr><td>kappa / MD-COST-CAP</td>
+<td>Operating cap ratio of positive current net cash yield</td>
+<td>SUS-02 resolution; proposed denominator pending adoption</td>
+</tr>
+<tr><td>s, W / INV-05, INV-06</td>
+<td>Approved period spending fraction and smoothing months</td>
+<td>Board resolution and period conversion</td>
+</tr>
+<tr><td>S / MD-SMOOTHED-CORPUS</td>
+<td>Mean of approved W prior closing corpus values</td>
+<td>Complete same-basis history; no zero-padding</td>
+</tr>
+<tr><td>Breq / MD-BENEFIT-DUE</td>
+<td>Benefit obligations due this period</td>
+<td>Funded cohort schedule and restriction checks</td>
+</tr>
+<tr><td>Lfuture / MD-YIELD-RESERVE</td>
+<td>Yield cash reserved for later due commitments</td>
+<td>SUS-03 months and unique reservation schedule</td>
+</tr>
+</tbody>
+</table>
+</div><p>No verified input entries supplied. Restricted yield uses a separate instance; restrictions cannot be relaxed by aggregation. Negative J is a cash investment loss and reduces availability; if it exceeds Y0, report a cash funding deficit, not a negative distribution.</p>
+<h3 id="b-waterfall-definitions">B. Waterfall Definitions</h3>
+<p>Proposed timing: K arrives at period end, earns no current-period return and receives no current-period inflation uplift. Actual intra-period receipts require dated subperiod modelling; do not silently apply the end-period convention to them.</p>
+<p><code>Cpre = C0 + K + U</code></p>
+<p><code>Fpre = F0 * (1 + pi) + K</code></p>
+<p><code>Ypre = Y0 + J</code></p>
+<p><code>H = max(0, Fpre - Cpre)</code></p>
+<p><code>Rpres = min(max(0,Ypre), H)</code></p>
+<p><code>PreservationGap = H - Rpres</code></p>
+<p><code>Ocap = kappa * max(0,J)</code></p>
+<p>If Ypre is negative or PreservationGap positive, distribution capacity is zero, intake pauses and the unresolved cost/benefit obligations are disclosed in full. This is a calculated failure state once inputs are sourced, not a claim of a current failure.</p>
+<p>When preservation passes: <code>Ocapacity = min(Oreq, Ocap, max(0,Ypre-Rpres))</code>; <code>OperatingGap = Oreq-Ocapacity</code>. For design comparison, this is capacity, not a reduction of amounts legally due. A positive OperatingGap blocks release and new intake. Do not delete the unpaid liability.</p>
+<p><code>Scap = s*S</code></p>
+<p><code>Dcapacity = min(Breq, Scap, max(0,Ypre-Rpres-Ocapacity-Lfuture))</code></p>
+<p><code>BenefitGap = Breq-Dcapacity</code></p>
+<p>No capacity may be released unless preservation and operating checks pass, cash is lawful and liquid, country/cohort eligibility passes and full-horizon coverage is independently evidenced. Insufficient yield means reductions or pause under UBI-02 with explicit obligation/communication review, never corpus or borrowing support.</p>
+<p>For a feasible design period, designate approved uses <code>O &lt;= Ocapacity</code> and <code>D &lt;= Dcapacity</code>. Neither is an instruction. <code>Rgrowth = max(0,Ypre-Rpres-O-D-Lfuture)</code>; <code>Yclose = Ypre-Rpres-O-D-Rgrowth</code>; <code>Cclose = Cpre+Rpres+Rgrowth</code>; <code>Fclose = Fpre+Rgrowth</code>. Preservation reinvestment repairs the existing floor; growth reinvestment raises the future protected base. The floor cannot be reduced by a distribution or valuation loss.</p>
+<p>The coexistence of liquidity retention and reinvestment requires a documented policy identifying Lfuture as reserved yield, not discretionary distributable surplus. Until that policy is adopted, retention/reinvestment allocation is blocked rather than silently chosen.</p>
+<h3 id="c-reconciliation-and-unit-tests">C. Reconciliation and Unit Tests</h3>
+<p>The fund identity is <code>Cclose+Yclose = C0+Y0+K+U+J-O-D</code>. Rpres and Rgrowth are internal transfers and must cancel. Reconcile J to cash income plus realised gains less separately identified investment cash fees; reconcile U so realised gains included in J are not also included in capital appreciation. If an approved net total-return path is used, reconcile <code>U+J</code> to its investment P&amp;L with timing adjustments and do not subtract fees twice.</p>
+<p>Keep yield receivables and accrued expenses in an accounting bridge; a receivable is not Ypre. Translate stocks at closing FX and flows at their approved flow basis, with an explicit translation residual. Monthly custody reconciliation follows CAP-07; actual/reporting labels remain distinct from forecasts.</p>
+<p>Independent tests: no income and no prior yield gives no distribution capacity; negative capital movement increases the preservation gap; contributions increase corpus but never yield capacity; internal reinvestment leaves combined assets unchanged; missing smoothing observations block rather than shorten W; restricted yield never funds another restriction; insufficient liquidity is not cured by illiquid unrealised gains. These are algebraic tests, not fabricated numeric examples.</p>
+<h3 id="d-sensitivity-stress-and-review-form">D. Sensitivity, Stress and Review Form</h3>
+<p>Sensitivity dimensions: approved real-return path, inflation path, cash-yield share, spending fraction, smoothing window, operating cost path and reserve months. Supply approved alternatives with parameter IDs; quantify changes in preservation gap, operating gap, benefit gap and first infeasible period only after the run gate passes. Joint stress: valuation loss with positive inflation and delayed cash income; test whether the reserve remains available without corpus sale for spending. Reverse stress searches the approved loss/delay grid for the first failure, preserving the grid resolution.</p>
+<p>Review form: fund/legal owner/currency/restriction; opening statements; capital receipt evidence; price series; approved return and cash-yield decomposition; smoothing history; obligations; reserve allocation; source classifications; independent waterfall reconstruction; unresolved reconciliation items; downside findings; adoption and publication approvals. UNSET controls produce no forecast or capacity assertion.</p>
+</main><footer>Source SHA-256: bcd7d457a8b42a7375cf74add09db1f2a4798709a492beca4a4b3e9abcb15b85<br>Export format version: 1.0.0. Images are linked, not fetched; diagram code is preserved, not executed. Source records retain their own evidence classifications.</footer></body></html>

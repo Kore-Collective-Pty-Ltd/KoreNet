@@ -1,0 +1,25 @@
+global:
+  environment: "production"
+  region: "japaneast"
+  imageTag: "7.7.7"
+
+ingress:
+  enabled: true
+  className: nginx
+  annotations:
+    nginx.ingress.kubernetes.io/ssl-redirect: "true"
+    nginx.ingress.kubernetes.io/force-ssl-redirect: "true"
+  hosts:
+    api: "api-japaneast.korenet.cloud"
+    command: "command-japaneast.korenet.cloud"
+    treasury: "treasury-japaneast.korenet.cloud"
+    vault: "vault-japaneast.korenet.cloud"
+    settlement: "settlement-japaneast.korenet.cloud"
+    openbanking: "openbanking-japaneast.korenet.cloud"
+    bond: "bond-japaneast.korenet.cloud"
+    crypto: "crypto-japaneast.korenet.cloud"
+    one: "one-japaneast.korenet.cloud"
+    globalmesh: "globalmesh-japaneast.korenet.cloud"
+    governance: "governance-japaneast.korenet.cloud"
+    compliance: "compliance-japaneast.korenet.cloud"
+    security: "security-japaneast.korenet.cloud"

@@ -1,0 +1,29 @@
+{
+  "agentSlug": "benjii-prime",
+  "botId": "8d24ea6f-a117-424c-88e9-1cbf04b67cd3",
+  "displayName": "Benjii Prime",
+  "correlationId": "d14abfdb-3134-4ec5-aa9a-0d417a65d4a6",
+  "provisionedAt": "2026-11-24T23:21:48.307326+00:00",
+  "lickSignerId": "benjii-prime",
+  "lickHmacKeyRef": "agents/benjii-prime/lick-hmac-key",
+  "jwtAudience": "korenet-fleet",
+  "mtlsCommonName": "KoreNet-SuperAdmin-Universal-benjii-prime",
+  "mtlsFingerprintSha256": "BD4EC843B16A3652CACDE891FBE02FD88BE3FC9CB745E533D73B95843B50607B",
+  "mtlsIssuer": "CN=KoreNet Issuing CA G1 (korenet-issuing-ca-g1, koreconfigsa)",
+  "status": "provisioned",
+  "channels": {
+    "githubCopilot": true,
+    "teamsAgents365": true,
+    "azureBotService": true
+  },
+  "errorTopics": [
+    "korenet-settlement-errors",
+    "korenet-compliance-errors",
+    "korenet-infrastructure-errors"
+  ],
+  "domainTopics": [
+    "settlement.route.decided",
+    "settlement.state.changed",
+    "prime.orchestration.cycle"
+  ]
+}

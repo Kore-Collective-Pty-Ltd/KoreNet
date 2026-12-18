@@ -1,0 +1,79 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ include "microsoftfabric-integration.fullname" . }}
+  labels: {{ include "microsoftfabric-integration.labels" . | nindent 4 }}
+    orchestration: military
+    category: {{ .Values.category | default "general" }}
+spec:
+  {{- if not .Values.autoscaling.enabled }}
+  replicas: {{ .Values.replicaCount }}
+  {{- end }}
+  selector:
+    matchLabels: {{ include "microsoftfabric-integration.selectorLabels" . | nindent 6 }}
+  template:
+    metadata:
+      labels: {{ include "microsoftfabric-integration.selectorLabels" . | nindent 8 }}
+        orchestration: military
+        personas: enabled
+        azure.workload.identity/use: "true"
+    spec:
+      serviceAccountName: {{ .Values.serviceAccount.name }}
+      automountServiceAccountToken: false
+      containers:
+      - name: {{ .Chart.Name }}
+        image: "{{ .Values.image.repository }}{{- if (.Values.image | default dict).digest }}@{{ .Values.image.digest }}{{- else }}:{{ .Values.image.tag }}{{- end }}"
+        imagePullPolicy: {{ .Values.image.pullPolicy }}
+        ports:
+        - name: http
+          containerPort: 8080
+          protocol: TCP
+        - name: grpc
+          containerPort: 50051
+          protocol: TCP
+        env:
+{{- $reservedEnv := dict "MESSAGING_ENCRYPTION_KEY" true "SERVICEBUS_CONNECTION_STRING" true }}
+            {{- range $item := .Values.env }}
+            {{- if not (hasKey $reservedEnv $item.name) }}
+            {{- toYaml (list $item) | nindent 10 }}
+            {{- end }}
+            {{- end }}
+          - name: SERVICEBUS_CONNECTION_STRING
+            valueFrom:
+              secretKeyRef:
+                name: korenet-secrets
+                key: SERVICEBUS_CONNECTION_STRING
+          - name: MESSAGING_ENCRYPTION_KEY
+            valueFrom:
+              secretKeyRef:
+                name: korenet-secrets
+                key: encryption-key
+        envFrom:
+          - configMapRef:
+              name: korenet-topology-hydration
+          - configMapRef:
+              name: korenet-uv-hydration
+        resources:
+          {{- toYaml .Values.resources | nindent 10 }}
+        livenessProbe:
+          httpGet:
+            path: /health/live
+            port: http
+        readinessProbe:
+          httpGet:
+            path: /health/ready
+            port: http
+        volumeMounts:
+          - name: krpt-config
+            mountPath: /config/krpt
+            readOnly: true
+          - name: sentinel-config
+            mountPath: /config/sentinel
+            readOnly: true
+      volumes:
+        - name: krpt-config
+          configMap:
+            name: korenet-krpt-yaml
+        - name: sentinel-config
+          configMap:
+            name: korenet-sentinel-yaml

@@ -1,0 +1,120 @@
+{
+  "receipt_type": "runbook_registration_receipt",
+  "receipt_id": "KORE-RUNBOOK-REC-20260722-112501-BENJII-ISSUE-CHARTER",
+  "registration_status": "PREPARED_FOR_RUNBOOK_INSERTION",
+  "live_runbook_write_executed_by_copilot": false,
+  "reason_live_write_not_executed": "No authorized runbook-write or SharePoint document-edit tool was exposed in this session.",
+  "command_centre": "Benjii Prime",
+  "prepared_for": [
+    "Guy Vandal",
+    "Bryan Maiden"
+  ],
+  "prepared_by": "Copilot coordination record",
+  "date_time_prepared": "2026-07-22T11:25:01-04:00",
+  "source_basis": {
+    "chat_record": "complete_current_conversation_context",
+    "m365_runbook_records_found": [
+      "BRYAN_Launch_Runbook_Update_Register 3.docx",
+      "BRYAN_Launch_Runbook_Update_Register_READY_TO_START.docx",
+      "BRYAN_Launch_Runbook_Update_Register_Fleet_Architecture.docx",
+      "KCM1_Payroll_Readiness_Runbook_Correction 2.docx"
+    ],
+    "workspace_pages_visible": [
+      "Benjii AI Platform",
+      "KoreNet VIP Portal",
+      "KCM1 Trading — KoreTradeX (shadow-mode)"
+    ]
+  },
+  "registration_entry": {
+    "deployment_and_issue_charter": {
+      "status": "ACTIVE",
+      "command_centre": "Benjii Prime",
+      "purpose": "Coordinate investigations, organize evidence, track remediation, verify results, and report status.",
+      "working_model": {
+        "bob_the_builder": {
+          "role": "investigate_and_coordinate"
+        },
+        "engineer": {
+          "role": "plan_and_support_repairs"
+        },
+        "compliance": {
+          "role": "preserve_evidence_and_audit"
+        },
+        "copilot": {
+          "role": "organize_track_document_and_report",
+          "authority": "none"
+        },
+        "bryan_maiden": {
+          "role": "operational_authority"
+        },
+        "millicent": {
+          "role": "administration_and_compliance"
+        }
+      },
+      "workflow": [
+        "identify_issue",
+        "collect_evidence",
+        "assess_impact",
+        "assign_recommended_owner",
+        "track_remediation",
+        "verify_fix",
+        "update_runbook",
+        "report_status"
+      ],
+      "current_snapshot": {
+        "benjii_prime": "ONLINE",
+        "vip_portal": "VISIBLE",
+        "trading_portal": "VISIBLE_SHADOW_MODE",
+        "compliance_review": "ACTIVE",
+        "evidence_chain": "PRESERVED",
+        "kcm1": "AWAITING_VERIFICATION"
+      },
+      "reporting_rule": {
+        "bob_reports_findings": true,
+        "engineer_reports_findings": true,
+        "compliance_reports_findings": true,
+        "copilot_consolidates_and_reports": true,
+        "copilot_reports_status_to_guy": true
+      },
+      "governance": {
+        "evidence_before_representation": true,
+        "preserve_chain_of_custody": true,
+        "document_all_findings": true,
+        "operational_approval_required": true,
+        "bryan_retains_operational_authority": true,
+        "millicent_retains_administration_and_compliance": true,
+        "copilot_exercises_operational_authority": false,
+        "copilot_deploys_production_changes": false,
+        "copilot_approves_changes": false
+      }
+    }
+  },
+  "current_verified_workspace_visibility": {
+    "benjii_ai_platform": "OPEN_VISIBLE",
+    "vip_portal": "OPEN_VISIBLE",
+    "kcm1_trading": "OPEN_VISIBLE_SHADOW_MODE"
+  },
+  "not_yet_verified": [
+    "KCM1 backend recovery",
+    "Azure backend health",
+    "Repository verification",
+    "Deployment receipt verification",
+    "Database connectivity",
+    "Trading signal trunks",
+    "Department status lights",
+    "Global search visibility across every department"
+  ],
+  "evidence_control": {
+    "chain_preserved": true,
+    "no_false_100_percent_certification": true,
+    "no_unverified_backend_pass_claimed": true,
+    "no_money_movement_authority_claimed": true,
+    "no_kore_id_issuance_authority_claimed": true
+  },
+  "runbook_insert_recommendation": {
+    "target_runbook_family": "BRYAN Launch Runbook Update Register",
+    "recommended_section": "Deployment and Issue Charter / Issue Management / Benjii Prime Coordination",
+    "recommended_status": "ACTIVE_PREPARED_RECORD_AWAITING_AUTHORIZED_RUNBOOK_WRITEBACK",
+    "next_human_action": "Bryan or Millicent may insert this receipt into the controlled runbook record if accepted."
+  }
+}

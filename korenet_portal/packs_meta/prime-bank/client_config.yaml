@@ -1,0 +1,60 @@
+# KoreNet Rails — Tenant Configuration
+# Tenant: Prime Bank Ltd.
+# Subdomain: prime-bank.korenet.cloud
+# Generated: May 27, 2026
+
+tenant:
+  id: prime-bank
+  name: "Prime Bank Ltd."
+  type: "Commercial Bank"
+  subdomain: prime-bank.korenet.cloud
+  registration: "Kore Collective (Pty) Ltd · 2020/118214/07"
+  swift_code:        PRIEKENX
+  branch_code:       "000400"
+  jurisdiction:      CBK
+  regulatory_tier:   TIER_1_INSTITUTIONAL
+  weekly_limit:      "500000000.00"
+  settlement_currency: KES
+
+endpoints:
+  portal: https://korenet.cloud
+  rails:  https://prime-bank.korenet.cloud
+  api:    https://api.korenet.cloud
+  oauth:  https://auth.korenet.cloud
+  token_url: https://auth.korenet.cloud/oauth2/token
+  jwks_url: https://auth.korenet.cloud/.well-known/jwks.json
+  openid_configuration: https://auth.korenet.cloud/.well-known/openid-configuration
+
+oauth2:
+  grant_type: client_credentials
+  client_id: "pr_85bef17edee2cddc1b079a71d80a6e04"
+  client_secret: REDACTED_PROVIDED_AT_BUILD_FROM_KEY_VAULT
+  audience:
+    - https://api.korenet.cloud
+    - https://prime-bank.korenet.cloud
+  scope: "rails:read rails:write transfers:read transfers:write vault:read ledger:read sentinel:read kip:submit vault:write vault:pair transfers:bulk compliance:read"
+
+mtls:
+  enabled: true
+  client_certificate: certificates/prime-bank-client.crt
+  client_key:         certificates/prime-bank-client.key
+  client_bundle_pem:  certificates/prime-bank-client.pem
+  client_bundle_pfx:  certificates/prime-bank-client.pfx
+  client_fullchain:   certificates/prime-bank-client.fullchain.pem
+  pfx_passphrase:     "REDACTED_PROVIDED_AT_BUILD_FROM_KEY_VAULT"
+  issuing_ca:         certificates/korenet-issuing-ca.crt
+  sha256_fingerprint: "51:E4:D3:FF:E2:51:84:B7:68:4F:6E:7F:07:7C:68:8E:09:60:87:2F:57:BA:32:BE:8A:79:60:28:79:E9:6F:0C"
+  sha1_fingerprint:   "61:BD:2D:8A:CE:D2:2A:AA:58:76:B2:A0:6E:7B:E3:7E:78:81:EF:C4"
+  subject_dn:         "KE, ST = Nairobi, L = Nairobi, O = KoreNet Rails, OU = Prime Bank Ltd., CN = prime-bank.korenet.cloud, emailAddress = ops@prime-bank.korenet.cloud"
+  valid_from:         "May 27, 2026"
+  valid_until:        "May 27, 2027"
+
+security:
+  jwt_algorithm: HS256
+  jwt_kid: korenet-rails-hs256-g1
+  jwt_secret_env: PRIME_BANK_JWT_SECRET
+  bearer_token_env: PRIME_BANK_JWT
+  fail_closed: true
+  lick_signing: required
+  sentinel_tier: B
+  signatories_required: 2

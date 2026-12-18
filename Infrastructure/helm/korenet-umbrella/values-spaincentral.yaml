@@ -1,0 +1,25 @@
+global:
+  environment: "production"
+  region: "spaincentral"
+  imageTag: "7.7.7"
+
+ingress:
+  enabled: true
+  className: nginx
+  annotations:
+    nginx.ingress.kubernetes.io/ssl-redirect: "true"
+    nginx.ingress.kubernetes.io/force-ssl-redirect: "true"
+  hostMap:
+    api: "api-spaincentral.korenet.cloud"
+    command: "command-spaincentral.korenet.cloud"
+    treasury: "treasury-spaincentral.korenet.cloud"
+    vault: "vault-spaincentral.korenet.cloud"
+    settlement: "settlement-spaincentral.korenet.cloud"
+    openbanking: "openbanking-spaincentral.korenet.cloud"
+    bond: "bond-spaincentral.korenet.cloud"
+    crypto: "crypto-spaincentral.korenet.cloud"
+    one: "one-spaincentral.korenet.cloud"
+    globalmesh: "globalmesh-spaincentral.korenet.cloud"
+    governance: "governance-spaincentral.korenet.cloud"
+    compliance: "compliance-spaincentral.korenet.cloud"
+    security: "security-spaincentral.korenet.cloud"

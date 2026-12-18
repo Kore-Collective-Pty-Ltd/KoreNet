@@ -1,0 +1,16 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: governance
+  namespace: default
+  labels:
+    app: governance
+spec:
+  type: ClusterIP
+  selector:
+    app: governance
+  ports:
+    - name: http
+      port: 80
+      targetPort: 8080
+      protocol: TCP

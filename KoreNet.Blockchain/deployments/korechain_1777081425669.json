@@ -1,0 +1,21 @@
+{
+  "network": {
+    "name": "korechain",
+    "chainId": 7777
+  },
+  "deployer": "0x64C2462272D5A7ABe445446a31b6c08e6FEEbB31",
+  "timestamp": "2026-04-25T01:41:03.187Z",
+  "contracts": {
+    "KoreStable": "0x6738D1199059e19890eAf40Ac5e6934c8C3bfb30",
+    "SplitForwarder": "0xe246FF87c72C33f67D30715C7e84E4Be555D4696",
+    "MasterWallet": "0x41Ae9724C79103254EfBb76C940403d8228260f3",
+    "KoreVault": "0xC232C9b118585B2F78B48281bd3eF14A397c8fFc",
+    "KoreNow": "0x99EA27A5E2Bc6f5fbaB49861c8244dCb12e2e5F3",
+    "KoreNetIntegrated": "0x0fd0A2C4f19c921535B968647A4514C31226E74C",
+    "CentralBankEscrowSystem": "0x9B59d935862F19ce0b15963AF9e2440869a2d1D7",
+    "KoreNetProofOfFundsRegistry": "0xc6a7eE5c81137385F14A9B07aECD99Bf9B707221",
+    "RegulatoryRegistrationSystem": "0xf5dA6EC8cefC368BC2D2bb215FD93c92c1e689F6",
+    "ABSANostroConnector": "0x32C93bcCAcB3023ec8FcaDb3a1bc37fFa5969911",
+    "LedgerSynchronizationSystem": "0xB0e38532603ea70B1e276e12E655986dEDb10F3F"
+  }
+}

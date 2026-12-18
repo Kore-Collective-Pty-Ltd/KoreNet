@@ -1,0 +1,62 @@
+# =============================================================================
+# KoreAcademy - HorizontalPodAutoscaler
+# =============================================================================
+# Scales the KoreAcademy portal (services/koreacademy) between 2 and 8 replicas
+# on CPU and memory utilisation. The floor of 2 preserves the PodDisruptionBudget
+# (minAvailable: 1) during voluntary disruptions and rolling updates; the ceiling
+# of 8 bounds spend on the 300m CPU / 256Mi limits set in the Deployment.
+#
+# Stabilisation windows are asymmetric: scale UP quickly (60s) to absorb exam /
+# enrollment bursts, scale DOWN slowly (300s) to avoid flapping after spikes.
+# =============================================================================
+apiVersion: autoscaling/v2
+kind: HorizontalPodAutoscaler
+metadata:
+  name: koreacademy
+  namespace: default
+  labels:
+    app: koreacademy
+    app.kubernetes.io/name: koreacademy
+    app.kubernetes.io/part-of: korenet
+    component: autoscaling
+spec:
+  scaleTargetRef:
+    apiVersion: apps/v1
+    kind: Deployment
+    name: koreacademy
+  minReplicas: 2
+  maxReplicas: 8
+  metrics:
+    - type: Resource
+      resource:
+        name: cpu
+        target:
+          type: Utilization
+          averageUtilization: 70
+    - type: Resource
+      resource:
+        name: memory
+        # 85% of the 128Mi request (~109Mi). The fully-loaded portal idles around
+        # ~90Mi (72% of request), so this leaves headroom to avoid scaling at rest
+        # while still reacting to genuine memory pressure under load.
+        target:
+          type: Utilization
+          averageUtilization: 85
+  behavior:
+    scaleUp:
+      stabilizationWindowSeconds: 60
+      policies:
+        - type: Percent
+          value: 100
+          periodSeconds: 60
+        - type: Pods
+          value: 2
+          periodSeconds: 60
+      selectPolicy: Max
+    scaleDown:
+      stabilizationWindowSeconds: 300
+      policies:
+        - type: Percent
+          value: 50
+          periodSeconds: 60
+      selectPolicy: Max

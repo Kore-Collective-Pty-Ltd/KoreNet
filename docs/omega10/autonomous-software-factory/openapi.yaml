@@ -1,0 +1,336 @@
+openapi: 3.1.0
+info:
+  title: KoreNet Omega 10 — Autonomous Software Factory (ASF)
+  version: 1.0.0
+  description: >
+    Read-only / propose-only software-delivery intelligence. Ingests a delivery
+    snapshot (CI workflow runs, pull requests, test results, deployments) and
+    returns LICK-signed intelligence: pipeline health, flaky-test detection, PR
+    risk scoring, DORA metrics, deployment readiness, and PROPOSE-ONLY
+    pipeline/PR/deploy runbooks. Merges, deploys, and triggers nothing.
+  contact:
+    name: KoreNet Platform Engineering
+    url: https://korenet.cloud
+servers:
+  - url: https://asf.korenet.cloud
+    description: Production (mTLS, internal fleet consumers)
+security:
+  - bearerAuth: []
+paths:
+  /health:
+    get:
+      operationId: getHealth
+      summary: Liveness probe
+      security: []
+      responses:
+        '200':
+          description: Service healthy
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Health' }
+  /readyz:
+    get:
+      operationId: getReadiness
+      summary: Readiness probe
+      security: []
+      responses:
+        '200':
+          description: Service ready
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Readiness' }
+  /api/v1/asf/analyze:
+    post:
+      operationId: analyzeSnapshot
+      summary: Analyze a supplied delivery snapshot
+      parameters:
+        - $ref: '#/components/parameters/CorrelationId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/SnapshotBody' }
+      responses:
+        '200':
+          description: LICK-signed factory report
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/FactoryReport' }
+        '401': { $ref: '#/components/responses/Error' }
+        '503': { $ref: '#/components/responses/Error' }
+  /api/v1/asf/report:
+    get:
+      operationId: reportFromUpstream
+      summary: Pull the live delivery snapshot and produce a factory report
+      parameters:
+        - $ref: '#/components/parameters/CorrelationId'
+        - name: window_days
+          in: query
+          schema: { type: number, default: 7 }
+        - name: environments
+          in: query
+          schema: { type: string }
+          description: Comma-separated environment names.
+      responses:
+        '200':
+          description: LICK-signed factory report
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/FactoryReport' }
+        '503': { $ref: '#/components/responses/Error' }
+  /api/v1/asf/pipelines:
+    post:
+      operationId: scorePipelines
+      summary: Pipeline health scoring from CI workflow runs
+      parameters:
+        - $ref: '#/components/parameters/CorrelationId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/PipelineBody' }
+      responses:
+        '200':
+          description: Pipeline health (LICK-signed)
+          content:
+            application/json:
+              schema: { type: object }
+  /api/v1/asf/flaky:
+    post:
+      operationId: detectFlaky
+      summary: Flaky-test detection from test results
+      parameters:
+        - $ref: '#/components/parameters/CorrelationId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/FlakyBody' }
+      responses:
+        '200':
+          description: Flaky tests (LICK-signed)
+          content:
+            application/json:
+              schema: { type: object }
+  /api/v1/asf/pr-risk:
+    post:
+      operationId: scorePrRisk
+      summary: Pull-request risk scoring
+      parameters:
+        - $ref: '#/components/parameters/CorrelationId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/RiskBody' }
+      responses:
+        '200':
+          description: PR risks (LICK-signed)
+          content:
+            application/json:
+              schema: { type: object }
+  /api/v1/asf/dora:
+    post:
+      operationId: computeDora
+      summary: DORA delivery metrics
+      parameters:
+        - $ref: '#/components/parameters/CorrelationId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/DoraBody' }
+      responses:
+        '200':
+          description: DORA metrics (LICK-signed)
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/DoraMetrics' }
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+  parameters:
+    CorrelationId:
+      name: X-Correlation-Id
+      in: header
+      required: false
+      schema: { type: string, format: uuid }
+  responses:
+    Error:
+      description: Error
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/ErrorEnvelope' }
+  schemas:
+    Health:
+      type: object
+      properties:
+        status: { type: string }
+        service: { type: string }
+        version: { type: string }
+    Readiness:
+      type: object
+      properties:
+        status: { type: string }
+        lickSigning: { type: boolean }
+        authEnforced: { type: boolean }
+        persistence: { type: boolean }
+        upstreamConfigured: { type: boolean }
+    WorkflowRun:
+      type: object
+      required: [id, name]
+      properties:
+        id: { type: string }
+        name: { type: string }
+        conclusion:
+          type: string
+          enum: [success, failure, cancelled, timed_out, skipped, neutral]
+        branch: { type: string }
+        headSha: { type: string }
+        durationSeconds: { type: number }
+    PullRequest:
+      type: object
+      required: [number]
+      properties:
+        number: { type: integer }
+        title: { type: string }
+        author: { type: string }
+        additions: { type: integer }
+        deletions: { type: integer }
+        changedFiles: { type: integer }
+        reviewCount: { type: integer }
+        approved: { type: boolean }
+        testsPassed: { type: [boolean, 'null'] }
+    TestResult:
+      type: object
+      required: [id, name]
+      properties:
+        id: { type: string }
+        name: { type: string }
+        workflowRunId: { type: string }
+        outcome: { type: string, enum: [pass, fail, skip] }
+        durationMs: { type: number }
+    Deployment:
+      type: object
+      required: [id]
+      properties:
+        id: { type: string }
+        environment: { type: string }
+        sha: { type: string }
+        status: { type: string, enum: [success, failure] }
+        leadTimeSeconds: { type: [number, 'null'] }
+        restoreSeconds: { type: [number, 'null'] }
+    SnapshotBody:
+      type: object
+      properties:
+        workflowRuns: { type: array, items: { $ref: '#/components/schemas/WorkflowRun' } }
+        pullRequests: { type: array, items: { $ref: '#/components/schemas/PullRequest' } }
+        testResults: { type: array, items: { $ref: '#/components/schemas/TestResult' } }
+        deployments: { type: array, items: { $ref: '#/components/schemas/Deployment' } }
+        windowDays: { type: number }
+        environments: { type: array, items: { type: string } }
+    PipelineBody:
+      type: object
+      properties:
+        workflowRuns: { type: array, items: { $ref: '#/components/schemas/WorkflowRun' } }
+    FlakyBody:
+      type: object
+      properties:
+        testResults: { type: array, items: { $ref: '#/components/schemas/TestResult' } }
+    RiskBody:
+      type: object
+      properties:
+        pullRequests: { type: array, items: { $ref: '#/components/schemas/PullRequest' } }
+    DoraBody:
+      type: object
+      properties:
+        deployments: { type: array, items: { $ref: '#/components/schemas/Deployment' } }
+        windowDays: { type: number }
+    PipelineHealth:
+      type: object
+      properties:
+        name: { type: string }
+        totalRuns: { type: integer }
+        successRate: { type: number }
+        failureRate: { type: number }
+        meanDurationSeconds: { type: number }
+        status: { type: string, enum: [HEALTHY, DEGRADED, FAILING] }
+    FlakyTest:
+      type: object
+      properties:
+        name: { type: string }
+        runs: { type: integer }
+        passes: { type: integer }
+        failures: { type: integer }
+        flakiness: { type: number }
+        classification: { type: string, enum: [STABLE, FLAKY, FAILING] }
+    PrRisk:
+      type: object
+      properties:
+        number: { type: integer }
+        riskScore: { type: number }
+        band: { type: string, enum: [LOW, MEDIUM, HIGH, CRITICAL] }
+        factors: { type: object, additionalProperties: { type: number } }
+        recommendation: { type: string }
+    DoraMetrics:
+      type: object
+      properties:
+        deploymentFrequencyPerDay: { type: number }
+        meanLeadTimeSeconds: { type: [number, 'null'] }
+        changeFailureRate: { type: number }
+        meanTimeToRestoreSeconds: { type: [number, 'null'] }
+        deploymentFrequencyBand: { type: string }
+        leadTimeBand: { type: string }
+        changeFailureBand: { type: string }
+        restoreTimeBand: { type: string }
+        overallBand: { type: string, enum: [ELITE, HIGH, MEDIUM, LOW] }
+    DeploymentReadiness:
+      type: object
+      properties:
+        environment: { type: string }
+        ready: { type: boolean }
+        score: { type: number }
+        blockers: { type: array, items: { type: string } }
+    RunbookProposal:
+      type: object
+      properties:
+        runbookId: { type: string }
+        target: { type: string }
+        rationale: { type: string }
+        expectedOutcome: { type: string }
+        confirmationPhrase: { type: string }
+        executionTool: { type: string }
+        correlationId: { type: string }
+    FactoryReport:
+      type: object
+      properties:
+        correlationId: { type: string }
+        generatedAt: { type: string, format: date-time }
+        overallDeliveryHealth: { type: number }
+        pipelines: { type: array, items: { $ref: '#/components/schemas/PipelineHealth' } }
+        flakyTests: { type: array, items: { $ref: '#/components/schemas/FlakyTest' } }
+        prRisks: { type: array, items: { $ref: '#/components/schemas/PrRisk' } }
+        dora: { $ref: '#/components/schemas/DoraMetrics' }
+        readiness: { type: array, items: { $ref: '#/components/schemas/DeploymentReadiness' } }
+        proposals: { type: array, items: { $ref: '#/components/schemas/RunbookProposal' } }
+        lickSignature: { $ref: '#/components/schemas/LickSignature' }
+    LickSignature:
+      type: object
+      properties:
+        signature: { type: string }
+        timestamp: { type: string }
+        nonce: { type: string }
+        keyId: { type: string }
+        algorithm: { type: string }
+    ErrorEnvelope:
+      type: object
+      properties:
+        error:
+          type: object
+          properties:
+            code: { type: string }
+            message: { type: string }
+        correlationId: { type: string }

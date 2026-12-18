@@ -1,0 +1,31 @@
+{
+  "canonical_sha256": "0d3f48efe78e970dced0d4bfed3d95060f75ecc710d408aebcf1601ce4cdfbde",
+  "evidence": {
+    "correlationId": "e19d8754-dba6-4388-b485-7bc52e6374e0",
+    "dryRun": false,
+    "execId": "1901A4CDBC8C68BC",
+    "overallStatus": "PRODUCTION_CLOSED",
+    "phase": "summary",
+    "phasesCompleted": [
+      "phase0",
+      "phase1",
+      "phase2",
+      "phase3",
+      "phase4",
+      "phase4_5",
+      "phase5",
+      "phase6",
+      "phase7",
+      "phase8",
+      "phase9",
+      "phase9.5",
+      "phase10"
+    ],
+    "policyVersion": "1.0.0",
+    "runbookId": "sovereign-liquidity-production-deploy-v1",
+    "spendable": true,
+    "status": "ATTESTED",
+    "timestamp": "2026-06-18T10:34:17Z"
+  },
+  "lick_signature_hex": "5667ccc8a1fc37b93c635de7090be0ec9676789fc7eda00d379c6a73929d1cd8"
+}

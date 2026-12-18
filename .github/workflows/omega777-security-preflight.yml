@@ -1,0 +1,70 @@
+name: Omega777 source-security preflight (not a certification)
+on:
+  pull_request:
+    paths:
+      - "Scripts/certification/**"
+      - ".github/workflows/omega777-security-preflight.yml"
+      - "config/krpt/**"
+      - "KoreNet.Common/Krpt/**"
+      - "KoreNet.Krpt.Tests/**"
+      - "KoreNet.API/Program.cs"
+      - "KoreNet.API/Services/SniffSniffAiService.cs"
+      - "KoreNet.API/Services/ValeLiquidityBridge*.cs"
+      - "Escrow.Module/**"
+      - "Fabric.Data/Data/FabricDbContext*"
+      - "Hummingbird.Module/**"
+      - "SniffSniff.Module/**"
+      - "korenet_infrastructure/services/global_ledger_merge_sync_orchestrator.py"
+      - "infra/sovereign-cloud/**"
+      - "docs/operations/**"
+  push:
+    branches:
+      - "feat/krpt-reservation-production-convergence-20261108"
+    paths:
+      - "Scripts/certification/**"
+      - ".github/workflows/omega777-security-preflight.yml"
+      - "docs/operations/**"
+permissions:
+  contents: read
+jobs:
+  security-source-preflight:
+    name: Inspector Gadget / Frontliners / Sniff Sniff / Hummingbird (static)
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout proposed source
+        uses: actions/checkout@v4
+        with:
+          sparse-checkout: |
+            /*
+            !/global_sovereign_binder_output/
+          sparse-checkout-cone-mode: false
+      - name: Setup Python for read-only analysis
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Validate preflight Python syntax
+        run: python -m py_compile Scripts/certification/omega777_security_preflight.py
+      - name: Generate fail-closed source audit
+        shell: bash
+        run: |
+          python Scripts/certification/omega777_security_preflight.py \
+            --repo . --out omega777-security-preflight.json
+      - name: Retain source findings even when blockers fail the preflight
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: omega777-security-preflight
+          path: omega777-security-preflight.json
+          if-no-files-found: warn
+          retention-days: 30
+      - name: Publish caution in workflow summary
+        if: always()
+        shell: bash
+        run: |
+          {
+            echo "### Omega777 static security preflight"
+            echo "Static checks are not a production deployment, penetration test,"
+            echo "agent-swarm execution, bank-originated finality evidence or independent MQSGA certificate."
+            echo "Failures or missing external evidence mean **NOT CERTIFIED**."
+          } >> "$GITHUB_STEP_SUMMARY"

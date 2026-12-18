@@ -1,0 +1,6 @@
+apiVersion: v2
+name: korenet-core
+description: KoreNet Core Service — primary API gateway and auth (Tier 1)
+type: application
+version: 7.7.7
+appVersion: "7.7.7"

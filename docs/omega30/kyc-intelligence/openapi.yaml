@@ -1,0 +1,312 @@
+openapi: 3.1.0
+info:
+  title: KoreNet Omega 30 — KYC / CDD Lifecycle Intelligence
+  version: 1.0.0
+  description: >
+    SHADOW-MODE, read-only, PROPOSE-ONLY intelligence for the KYC/CDD lifecycle:
+    re-KYC review cadence (risk-based cycles), identity-document expiry,
+    risk-rating drift, and enhanced-due-diligence (EDD) triggers. Reports are
+    LICK-signed (HMAC-SHA256). This service onboards nothing, offboards nothing,
+    and moves no money — it only PROPOSES governed runbooks a human must confirm
+    via the runbook-executor. PII-minimised: only opaque customer references,
+    day-count metadata, document types, and EDD trigger labels are processed.
+servers:
+  - url: https://kyc.korenet.cloud
+    description: Production (mTLS, internal fleet consumers)
+  - url: http://omega30-kyc-intelligence.default.svc.cluster.local
+    description: In-cluster service URL
+tags:
+  - name: ops
+    description: Liveness and readiness probes.
+  - name: kyc
+    description: KYC/CDD lifecycle analysis endpoints.
+paths:
+  /health:
+    get:
+      tags: [ops]
+      summary: Liveness probe
+      operationId: getHealth
+      responses:
+        '200':
+          description: Service is alive.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/HealthResponse' }
+  /readyz:
+    get:
+      tags: [ops]
+      summary: Readiness probe
+      operationId: getReadyz
+      responses:
+        '200':
+          description: Service is ready.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ReadyResponse' }
+  /api/v1/kyc/analyze:
+    post:
+      tags: [kyc]
+      summary: Analyze a supplied KYC/CDD case snapshot
+      operationId: analyzeSnapshot
+      security: [{ bearerAuth: [] }]
+      parameters: [{ $ref: '#/components/parameters/CorrelationId' }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/SnapshotBody' }
+      responses:
+        '200':
+          description: LICK-signed KYC report.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/KycReport' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '500': { $ref: '#/components/responses/ServerError' }
+  /api/v1/kyc/report:
+    get:
+      tags: [kyc]
+      summary: Fetch the upstream KYC snapshot and analyze it
+      operationId: getReport
+      security: [{ bearerAuth: [] }]
+      parameters: [{ $ref: '#/components/parameters/CorrelationId' }]
+      responses:
+        '200':
+          description: LICK-signed report from live upstream cases.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/KycReport' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '502': { $ref: '#/components/responses/UpstreamError' }
+  /api/v1/kyc/cases:
+    post:
+      tags: [kyc]
+      summary: Score a supplied list of KYC/CDD cases
+      operationId: scoreCases
+      security: [{ bearerAuth: [] }]
+      parameters: [{ $ref: '#/components/parameters/CorrelationId' }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/SnapshotBody' }
+      responses:
+        '200':
+          description: LICK-signed KYC report.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/KycReport' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+  /api/v1/kyc/reviews:
+    post:
+      tags: [kyc]
+      summary: Re-KYC due/overdue cases + schedule-review proposals
+      operationId: reviews
+      security: [{ bearerAuth: [] }]
+      parameters: [{ $ref: '#/components/parameters/CorrelationId' }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/SnapshotBody' }
+      responses:
+        '200':
+          description: Due/overdue cases + schedule-review proposals.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ReviewsResponse' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+  /api/v1/kyc/edd:
+    post:
+      tags: [kyc]
+      summary: EDD-required cases + initiate-EDD proposals
+      operationId: edd
+      security: [{ bearerAuth: [] }]
+      parameters: [{ $ref: '#/components/parameters/CorrelationId' }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/SnapshotBody' }
+      responses:
+        '200':
+          description: EDD-required cases + initiate-EDD proposals.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/EddResponse' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+      description: RS256 Q.U.E.S.T. JWT (fail-closed when KYC_AUTH_ENFORCE=true).
+  parameters:
+    CorrelationId:
+      name: X-Correlation-Id
+      in: header
+      required: false
+      schema: { type: string, format: uuid }
+  responses:
+    Unauthorized:
+      description: Missing or invalid JWT.
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/Error' }
+    ServerError:
+      description: Analysis failed (routed to korenet-compliance-errors).
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/Error' }
+    UpstreamError:
+      description: Upstream KYC API unreachable or invalid (fail-closed).
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/Error' }
+  schemas:
+    HealthResponse:
+      type: object
+      required: [status, service, version]
+      properties:
+        status: { type: string, example: ok }
+        service: { type: string }
+        version: { type: string }
+    ReadyResponse:
+      type: object
+      required: [status, service, version, lick_signing, persistence, event_bus, auth_enforced]
+      properties:
+        status: { type: string, example: ready }
+        service: { type: string }
+        version: { type: string }
+        lick_signing: { type: boolean }
+        persistence: { type: boolean }
+        event_bus: { type: boolean }
+        auth_enforced: { type: boolean }
+    RiskRating:
+      type: string
+      enum: [LOW, MEDIUM, HIGH]
+    CaseStatus:
+      type: string
+      enum: [OK, REVIEW_DUE, REVIEW_OVERDUE, DOC_EXPIRING, DOC_EXPIRED, EDD_REQUIRED]
+    Severity:
+      type: string
+      enum: [OK, WARNING, CRITICAL]
+    KycDocument:
+      type: object
+      required: [docType]
+      properties:
+        docType: { type: string }
+        expiresInDays: { type: integer, nullable: true, description: negative = expired }
+    KycCase:
+      type: object
+      required: [customer]
+      properties:
+        customer: { type: string, description: Opaque customer reference (no PII) }
+        riskRating: { $ref: '#/components/schemas/RiskRating' }
+        priorRiskRating: { $ref: '#/components/schemas/RiskRating' }
+        lastReviewedDaysAgo: { type: integer, minimum: 0, nullable: true }
+        documents:
+          type: array
+          items: { $ref: '#/components/schemas/KycDocument' }
+        eddTriggers:
+          type: array
+          items: { type: string }
+        eddCompleted: { type: boolean, default: false }
+    SnapshotBody:
+      type: object
+      properties:
+        cases:
+          type: array
+          items: { $ref: '#/components/schemas/KycCase' }
+    CaseAssessment:
+      type: object
+      properties:
+        customer: { type: string }
+        status: { $ref: '#/components/schemas/CaseStatus' }
+        severity: { $ref: '#/components/schemas/Severity' }
+        riskRating: { $ref: '#/components/schemas/RiskRating' }
+        riskElevated: { type: boolean }
+        reviewCycleDays: { type: integer }
+        daysToReview: { type: integer, nullable: true }
+        reviewProgress: { type: string, nullable: true, description: Exact Decimal ratio }
+        minDocDaysToExpiry: { type: integer, nullable: true }
+        eddTriggers:
+          type: array
+          items: { type: string }
+        reasons:
+          type: array
+          items: { type: string }
+    RunbookProposal:
+      type: object
+      properties:
+        runbookId:
+          type: string
+          enum: [RB-KYC-SCHEDULE-REVIEW-001, RB-KYC-REQUEST-DOCUMENT-001, RB-KYC-INITIATE-EDD-001]
+        target: { type: string }
+        rationale: { type: string }
+        expectedOutcome: { type: string }
+        confirmationPhrase: { type: string }
+        executionTool: { type: string, example: runbooks_execute }
+        correlationId: { type: string, format: uuid }
+    LickSignature:
+      type: object
+      properties:
+        signature: { type: string }
+        timestamp: { type: string }
+        nonce: { type: string }
+        keyId: { type: string }
+        algorithm: { type: string, example: HMAC-SHA256 }
+    KycReport:
+      type: object
+      properties:
+        correlationId: { type: string, format: uuid }
+        generatedAt: { type: string, format: date-time }
+        caseCount: { type: integer }
+        clear: { type: boolean }
+        reviewDueCount: { type: integer }
+        reviewOverdueCount: { type: integer }
+        docExpiringCount: { type: integer }
+        docExpiredCount: { type: integer }
+        eddRequiredCount: { type: integer }
+        worstSeverity: { $ref: '#/components/schemas/Severity' }
+        cases:
+          type: array
+          items: { $ref: '#/components/schemas/CaseAssessment' }
+        proposals:
+          type: array
+          items: { $ref: '#/components/schemas/RunbookProposal' }
+        lickSignature: { $ref: '#/components/schemas/LickSignature' }
+    ReviewsResponse:
+      type: object
+      properties:
+        correlationId: { type: string, format: uuid }
+        generatedAt: { type: string, format: date-time }
+        reviewDueCount: { type: integer }
+        reviewOverdueCount: { type: integer }
+        cases:
+          type: array
+          items: { $ref: '#/components/schemas/CaseAssessment' }
+        proposals:
+          type: array
+          items: { $ref: '#/components/schemas/RunbookProposal' }
+    EddResponse:
+      type: object
+      properties:
+        correlationId: { type: string, format: uuid }
+        generatedAt: { type: string, format: date-time }
+        eddRequiredCount: { type: integer }
+        cases:
+          type: array
+          items: { $ref: '#/components/schemas/CaseAssessment' }
+        proposals:
+          type: array
+          items: { $ref: '#/components/schemas/RunbookProposal' }
+    Error:
+      type: object
+      properties:
+        error:
+          type: object
+          properties:
+            code: { type: string }
+            message: { type: string }

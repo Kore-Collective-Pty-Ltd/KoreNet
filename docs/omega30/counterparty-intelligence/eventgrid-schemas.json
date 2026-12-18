@@ -1,0 +1,97 @@
+{
+  "$schema": "https://raw.githubusercontent.com/cloudevents/spec/v1.0.2/cloudevents/formats/cloudevents.json",
+  "description": "KoreNet Omega 30 — Counterparty & Credit Risk Intelligence Event Grid schemas (CloudEvents 1.0). SHADOW-MODE: notification/insight events only; never an execution command, filing, or freeze. All actions remain PROPOSE-ONLY: each insight names the gated runbook a human compliance officer may confirm via the runbook executor (which additionally enforces the PNR preflight gate). PII is never included — only account identifiers. Delivered to Event Grid topic korenet-omega30-cpty; also mirrored to the Service Bus event topic (default sentinel-events).",
+  "specVersion": "1.0",
+  "cloudEventEnvelope": {
+    "specversion": "1.0",
+    "type": "KoreNet.Aml.<Event>",
+    "source": "/korenet/omega30/counterparty-intelligence",
+    "id": "uuid",
+    "counterparty": "cpty/account/<account> | report/<correlationId>",
+    "time": "ISO8601",
+    "datacontenttype": "application/json",
+    "data": {}
+  },
+  "events": [
+    {
+      "type": "KoreNet.Aml.ReportProduced",
+      "description": "A LICK-signed Counterparty report was produced (mirrors the cpty.report EventBus event). Counts only.",
+      "counterparty": "report/<correlationId>",
+      "dataschema": {
+        "type": "object",
+        "required": ["correlationId", "counterpartyCount", "timestamp"],
+        "properties": {
+          "correlationId": { "type": "string", "format": "uuid" },
+          "counterpartyCount": { "type": "integer" },
+          "clear": { "type": "boolean" },
+          "alertCount": { "type": "integer" },
+          "monitorCount": { "type": "integer" },
+          "proposalCount": { "type": "integer" },
+          "source": { "type": "string", "enum": ["request", "upstream"] },
+          "timestamp": { "type": "string", "format": "date-time" }
+        }
+      }
+    },
+    {
+      "type": "KoreNet.Aml.SubjectAlert",
+      "description": "A counterparty scored ALERT across one or more credit-risk signals; a credit-review draft is proposed for human review.",
+      "counterparty": "cpty/account/<account>",
+      "dataschema": {
+        "type": "object",
+        "required": ["correlationId", "account", "score", "risk-signals"],
+        "properties": {
+          "correlationId": { "type": "string", "format": "uuid" },
+          "account": { "type": "string", "description": "account identifier only; no PII" },
+          "score": { "type": "integer" },
+          "risk-signals": { "type": "array", "items": { "type": "string" } },
+          "proposedRunbookId": { "type": "string", "const": "RB-Counterparty-PROPOSE-credit-review-001" }
+        }
+      }
+    },
+    {
+      "type": "KoreNet.Aml.SubjectMonitor",
+      "description": "A counterparty scored MONITOR; enhanced monitoring is proposed.",
+      "counterparty": "cpty/account/<account>",
+      "dataschema": {
+        "type": "object",
+        "required": ["correlationId", "account", "score"],
+        "properties": {
+          "correlationId": { "type": "string", "format": "uuid" },
+          "account": { "type": "string" },
+          "score": { "type": "integer" },
+          "risk-signals": { "type": "array", "items": { "type": "string" } },
+          "proposedRunbookId": { "type": "string", "const": "RB-Counterparty-ENHANCED-MONITORING-001" }
+        }
+      }
+    },
+    {
+      "type": "KoreNet.Aml.MuleNetworkSignal",
+      "description": "Known watch-list links detected for a counterparty; a network investigation is proposed.",
+      "counterparty": "cpty/account/<account>",
+      "dataschema": {
+        "type": "object",
+        "required": ["correlationId", "account"],
+        "properties": {
+          "correlationId": { "type": "string", "format": "uuid" },
+          "account": { "type": "string" },
+          "proposedRunbookId": { "type": "string", "const": "RB-Counterparty-INVESTIGATE-NETWORK-001" }
+        }
+      }
+    },
+    {
+      "type": "KoreNet.Aml.SevereCombinedTypology",
+      "description": "Severe combined risk-signals (limit-breach+rating-downgrade, or watch-list) on an ALERT counterparty; escalation for a human freeze DECISION is proposed. No freeze is applied by this service.",
+      "counterparty": "cpty/account/<account>",
+      "dataschema": {
+        "type": "object",
+        "required": ["correlationId", "account", "risk-signals"],
+        "properties": {
+          "correlationId": { "type": "string", "format": "uuid" },
+          "account": { "type": "string" },
+          "risk-signals": { "type": "array", "items": { "type": "string" } },
+          "proposedRunbookId": { "type": "string", "const": "RB-Counterparty-FREEZE-REVIEW-001" }
+        }
+      }
+    }
+  ]
+}

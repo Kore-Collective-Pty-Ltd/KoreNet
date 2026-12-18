@@ -1,0 +1,1161 @@
+openapi: 3.0.3
+info:
+  title: KoreNet API Gateway
+  description: |
+    KoreNet PASSPORT Financial Settlement System - Main API Gateway
+    
+    This is the primary API gateway for the KoreNet financial settlement platform, providing secure access to:
+    - Authentication and authorization services
+    - Payment processing and settlement
+    - Vault operations and asset management
+    - Compliance and regulatory reporting
+    - Real-time monitoring and analytics
+    
+    ## Security
+    All endpoints require Bearer token authentication unless otherwise specified.
+    
+    ## Rate Limiting
+    - Standard rate limit: 1000 requests/hour per API key
+    - Premium rate limit: 10000 requests/hour per API key
+    - Settlement operations: 100 requests/minute per account
+  version: 2024.1
+  contact:
+    name: KoreNet API Support
+    url: https://api.korenet.cloud/support
+    email: api-support@korenet.cloud
+  license:
+    name: Commercial
+    url: https://korenet.cloud/license
+
+servers:
+  - url: https://api.korenet.cloud/v1
+    description: Production server
+  - url: https://staging-api.korenet.cloud/v1
+    description: Staging server
+  - url: https://dev-api.korenet.cloud/v1
+    description: Development server
+
+security:
+  - bearerAuth: []
+  - apiKeyAuth: []
+
+tags:
+  - name: Authentication
+    description: Authentication and authorization operations
+  - name: Payments
+    description: Payment processing and management
+  - name: Settlement
+    description: Settlement engine operations
+  - name: Vaults
+    description: Vault operations and asset management
+  - name: Compliance
+    description: Compliance and regulatory operations
+  - name: OpenBanking
+    description: Open Banking API implementations
+  - name: Monitoring
+    description: System monitoring and health checks
+  - name: Webhooks
+    description: Webhook management and notifications
+
+paths:
+  # Authentication Endpoints
+  /auth/login:
+    post:
+      tags: [Authentication]
+      summary: Authenticate user
+      description: Authenticate user and return JWT token
+      operationId: loginUser
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/LoginRequest'
+      responses:
+        '200':
+          description: Authentication successful
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AuthResponse'
+        '401':
+          description: Authentication failed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '429':
+          description: Too many requests
+      security: []
+
+  /auth/refresh:
+    post:
+      tags: [Authentication]
+      summary: Refresh authentication token
+      description: Refresh JWT token using refresh token
+      operationId: refreshToken
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RefreshRequest'
+      responses:
+        '200':
+          description: Token refreshed successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AuthResponse'
+        '401':
+          description: Invalid refresh token
+      security: []
+
+  # Payment Endpoints
+  /payments:
+    post:
+      tags: [Payments]
+      summary: Initiate payment
+      description: Initiate a new payment transaction
+      operationId: initiatePayment
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PaymentRequest'
+      responses:
+        '202':
+          description: Payment initiated successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaymentResponse'
+        '400':
+          description: Invalid payment request
+        '403':
+          description: Insufficient permissions
+        '422':
+          description: Payment validation failed
+
+    get:
+      tags: [Payments]
+      summary: List payments
+      description: Retrieve list of payments for authenticated user
+      operationId: listPayments
+      parameters:
+        - name: limit
+          in: query
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 100
+            default: 20
+        - name: offset
+          in: query
+          schema:
+            type: integer
+            minimum: 0
+            default: 0
+        - name: status
+          in: query
+          schema:
+            type: string
+            enum: [PENDING, PROCESSING, COMPLETED, FAILED, CANCELLED]
+        - name: from_date
+          in: query
+          schema:
+            type: string
+            format: date-time
+        - name: to_date
+          in: query
+          schema:
+            type: string
+            format: date-time
+      responses:
+        '200':
+          description: Payments retrieved successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaymentList'
+
+  /payments/{paymentId}:
+    get:
+      tags: [Payments]
+      summary: Get payment details
+      description: Retrieve details of a specific payment
+      operationId: getPayment
+      parameters:
+        - name: paymentId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          description: Payment details retrieved
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Payment'
+        '404':
+          description: Payment not found
+
+  /payments/{paymentId}/cancel:
+    post:
+      tags: [Payments]
+      summary: Cancel payment
+      description: Cancel a pending payment
+      operationId: cancelPayment
+      parameters:
+        - name: paymentId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          description: Payment cancelled successfully
+        '400':
+          description: Payment cannot be cancelled
+        '404':
+          description: Payment not found
+
+  # Settlement Endpoints
+  /settlement/calculate:
+    post:
+      tags: [Settlement]
+      summary: Calculate settlement
+      description: Calculate net settlement for a batch of transactions
+      operationId: calculateSettlement
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SettlementCalculationRequest'
+      responses:
+        '200':
+          description: Settlement calculated successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SettlementCalculationResponse'
+
+  /settlement/execute:
+    post:
+      tags: [Settlement]
+      summary: Execute settlement
+      description: Execute settlement on blockchain
+      operationId: executeSettlement
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SettlementExecutionRequest'
+      responses:
+        '202':
+          description: Settlement execution initiated
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SettlementExecutionResponse'
+
+  # Vault Endpoints
+  /vaults:
+    get:
+      tags: [Vaults]
+      summary: List vaults
+      description: List all vaults accessible to the user
+      operationId: listVaults
+      responses:
+        '200':
+          description: Vaults retrieved successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/VaultList'
+
+    post:
+      tags: [Vaults]
+      summary: Create vault
+      description: Create a new vault
+      operationId: createVault
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/VaultCreateRequest'
+      responses:
+        '201':
+          description: Vault created successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Vault'
+
+  /vaults/{vaultId}/balance:
+    get:
+      tags: [Vaults]
+      summary: Get vault balance
+      description: Get current balance of a vault
+      operationId: getVaultBalance
+      parameters:
+        - name: vaultId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          description: Vault balance retrieved
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/VaultBalance'
+
+  /vaults/{vaultId}/transfer:
+    post:
+      tags: [Vaults]
+      summary: Vault transfer
+      description: Transfer funds between vaults
+      operationId: vaultTransfer
+      parameters:
+        - name: vaultId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/VaultTransferRequest'
+      responses:
+        '202':
+          description: Transfer initiated
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/VaultTransferResponse'
+
+  # Open Banking Endpoints
+  /open-banking/accounts:
+    get:
+      tags: [OpenBanking]
+      summary: Get accounts
+      description: Get list of bank accounts (Open Banking API)
+      operationId: getAccounts
+      responses:
+        '200':
+          description: Accounts retrieved successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OpenBankingAccountsResponse'
+
+  /open-banking/accounts/{accountId}/balance:
+    get:
+      tags: [OpenBanking]
+      summary: Get account balance
+      description: Get balance for specific account (Open Banking API)
+      operationId: getAccountBalance
+      parameters:
+        - name: accountId
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Balance retrieved successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OpenBankingBalanceResponse'
+
+  /open-banking/accounts/{accountId}/transactions:
+    get:
+      tags: [OpenBanking]
+      summary: Get account transactions
+      description: Get transactions for specific account (Open Banking API)
+      operationId: getAccountTransactions
+      parameters:
+        - name: accountId
+          in: path
+          required: true
+          schema:
+            type: string
+        - name: from_booking_date_time
+          in: query
+          schema:
+            type: string
+            format: date-time
+        - name: to_booking_date_time
+          in: query
+          schema:
+            type: string
+            format: date-time
+      responses:
+        '200':
+          description: Transactions retrieved successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OpenBankingTransactionsResponse'
+
+  # Compliance Endpoints
+  /compliance/aml-check:
+    post:
+      tags: [Compliance]
+      summary: AML screening
+      description: Perform Anti-Money Laundering screening
+      operationId: amlCheck
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AMLCheckRequest'
+      responses:
+        '200':
+          description: AML check completed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AMLCheckResponse'
+
+  /compliance/sanctions-check:
+    post:
+      tags: [Compliance]
+      summary: Sanctions screening
+      description: Perform sanctions list screening
+      operationId: sanctionsCheck
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SanctionsCheckRequest'
+      responses:
+        '200':
+          description: Sanctions check completed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SanctionsCheckResponse'
+
+  # Monitoring Endpoints
+  /health:
+    get:
+      tags: [Monitoring]
+      summary: Health check
+      description: Check system health status
+      operationId: healthCheck
+      responses:
+        '200':
+          description: System is healthy
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HealthResponse'
+      security: []
+
+  /metrics:
+    get:
+      tags: [Monitoring]
+      summary: System metrics
+      description: Get system performance metrics
+      operationId: getMetrics
+      responses:
+        '200':
+          description: Metrics retrieved successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MetricsResponse'
+
+  # Webhook Endpoints
+  /webhooks:
+    post:
+      tags: [Webhooks]
+      summary: Create webhook
+      description: Create a new webhook subscription
+      operationId: createWebhook
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/WebhookRequest'
+      responses:
+        '201':
+          description: Webhook created successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Webhook'
+
+    get:
+      tags: [Webhooks]
+      summary: List webhooks
+      description: List all webhook subscriptions
+      operationId: listWebhooks
+      responses:
+        '200':
+          description: Webhooks retrieved successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WebhookList'
+
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+    
+    apiKeyAuth:
+      type: apiKey
+      in: header
+      name: X-API-Key
+
+  schemas:
+    # Authentication Schemas
+    LoginRequest:
+      type: object
+      required:
+        - username
+        - password
+      properties:
+        username:
+          type: string
+        password:
+          type: string
+          format: password
+        mfa_token:
+          type: string
+          description: Multi-factor authentication token
+
+    RefreshRequest:
+      type: object
+      required:
+        - refresh_token
+      properties:
+        refresh_token:
+          type: string
+
+    AuthResponse:
+      type: object
+      properties:
+        access_token:
+          type: string
+        refresh_token:
+          type: string
+        token_type:
+          type: string
+          example: "Bearer"
+        expires_in:
+          type: integer
+          example: 3600
+        user_id:
+          type: string
+          format: uuid
+        permissions:
+          type: array
+          items:
+            type: string
+
+    # Payment Schemas
+    PaymentRequest:
+      type: object
+      required:
+        - amount
+        - currency
+        - from_account
+        - to_account
+      properties:
+        amount:
+          type: number
+          format: decimal
+          minimum: 0.01
+        currency:
+          type: string
+          enum: [USD, EUR, GBP, ZAR, UGX, KES, NGN]
+        from_account:
+          type: string
+        to_account:
+          type: string
+        reference:
+          type: string
+          maxLength: 255
+        description:
+          type: string
+          maxLength: 500
+        metadata:
+          type: object
+          additionalProperties: true
+
+    PaymentResponse:
+      type: object
+      properties:
+        payment_id:
+          type: string
+          format: uuid
+        status:
+          type: string
+          enum: [PENDING, PROCESSING, COMPLETED, FAILED, CANCELLED]
+        created_at:
+          type: string
+          format: date-time
+        estimated_completion:
+          type: string
+          format: date-time
+
+    Payment:
+      type: object
+      properties:
+        payment_id:
+          type: string
+          format: uuid
+        amount:
+          type: number
+          format: decimal
+        currency:
+          type: string
+        from_account:
+          type: string
+        to_account:
+          type: string
+        reference:
+          type: string
+        description:
+          type: string
+        status:
+          type: string
+          enum: [PENDING, PROCESSING, COMPLETED, FAILED, CANCELLED]
+        created_at:
+          type: string
+          format: date-time
+        updated_at:
+          type: string
+          format: date-time
+        completed_at:
+          type: string
+          format: date-time
+        metadata:
+          type: object
+        fees:
+          type: number
+          format: decimal
+        exchange_rate:
+          type: number
+          format: decimal
+
+    PaymentList:
+      type: object
+      properties:
+        payments:
+          type: array
+          items:
+            $ref: '#/components/schemas/Payment'
+        total:
+          type: integer
+        limit:
+          type: integer
+        offset:
+          type: integer
+        has_more:
+          type: boolean
+
+    # Settlement Schemas
+    SettlementCalculationRequest:
+      type: object
+      required:
+        - batch_id
+        - transactions
+      properties:
+        batch_id:
+          type: string
+        transactions:
+          type: array
+          items:
+            $ref: '#/components/schemas/SettlementTransaction'
+
+    SettlementTransaction:
+      type: object
+      required:
+        - transaction_id
+        - amount
+        - currency
+        - sender_account
+        - receiver_account
+      properties:
+        transaction_id:
+          type: string
+        amount:
+          type: number
+          format: decimal
+        currency:
+          type: string
+        sender_account:
+          type: string
+        receiver_account:
+          type: string
+        timestamp:
+          type: string
+          format: date-time
+
+    SettlementCalculationResponse:
+      type: object
+      properties:
+        batch_id:
+          type: string
+        net_settlements:
+          type: array
+          items:
+            $ref: '#/components/schemas/NetSettlement'
+        total_volume:
+          type: number
+          format: decimal
+        transaction_count:
+          type: integer
+
+    NetSettlement:
+      type: object
+      properties:
+        account:
+          type: string
+        net_amount:
+          type: number
+          format: decimal
+        currency:
+          type: string
+        settlement_type:
+          type: string
+          enum: [DEBIT, CREDIT]
+
+    SettlementExecutionRequest:
+      type: object
+      required:
+        - batch_id
+        - net_settlements
+      properties:
+        batch_id:
+          type: string
+        net_settlements:
+          type: array
+          items:
+            $ref: '#/components/schemas/NetSettlement'
+
+    SettlementExecutionResponse:
+      type: object
+      properties:
+        settlement_id:
+          type: string
+          format: uuid
+        status:
+          type: string
+          enum: [PROCESSING, COMPLETED, FAILED]
+        blockchain_tx_hash:
+          type: string
+        estimated_confirmation:
+          type: string
+          format: date-time
+
+    # Vault Schemas
+    VaultCreateRequest:
+      type: object
+      required:
+        - name
+        - currency
+        - vault_type
+      properties:
+        name:
+          type: string
+        currency:
+          type: string
+        vault_type:
+          type: string
+          enum: [OPERATIONAL, SETTLEMENT, RESERVE]
+        metadata:
+          type: object
+
+    Vault:
+      type: object
+      properties:
+        vault_id:
+          type: string
+          format: uuid
+        name:
+          type: string
+        currency:
+          type: string
+        vault_type:
+          type: string
+        status:
+          type: string
+          enum: [ACTIVE, SUSPENDED, CLOSED]
+        created_at:
+          type: string
+          format: date-time
+        metadata:
+          type: object
+
+    VaultList:
+      type: object
+      properties:
+        vaults:
+          type: array
+          items:
+            $ref: '#/components/schemas/Vault'
+
+    VaultBalance:
+      type: object
+      properties:
+        vault_id:
+          type: string
+          format: uuid
+        available_balance:
+          type: number
+          format: decimal
+        reserved_balance:
+          type: number
+          format: decimal
+        total_balance:
+          type: number
+          format: decimal
+        currency:
+          type: string
+        last_updated:
+          type: string
+          format: date-time
+
+    VaultTransferRequest:
+      type: object
+      required:
+        - to_vault_id
+        - amount
+        - currency
+      properties:
+        to_vault_id:
+          type: string
+          format: uuid
+        amount:
+          type: number
+          format: decimal
+          minimum: 0.01
+        currency:
+          type: string
+        reference:
+          type: string
+
+    VaultTransferResponse:
+      type: object
+      properties:
+        transfer_id:
+          type: string
+          format: uuid
+        status:
+          type: string
+          enum: [PENDING, COMPLETED, FAILED]
+        created_at:
+          type: string
+          format: date-time
+
+    # Open Banking Schemas
+    OpenBankingAccountsResponse:
+      type: object
+      properties:
+        accounts:
+          type: array
+          items:
+            $ref: '#/components/schemas/OpenBankingAccount'
+
+    OpenBankingAccount:
+      type: object
+      properties:
+        account_id:
+          type: string
+        iban:
+          type: string
+        msisdn:
+          type: string
+        currency:
+          type: string
+        account_type:
+          type: string
+        account_sub_type:
+          type: string
+        nickname:
+          type: string
+        account:
+          type: array
+          items:
+            $ref: '#/components/schemas/AccountIdentification'
+
+    AccountIdentification:
+      type: object
+      properties:
+        scheme_name:
+          type: string
+        identification:
+          type: string
+        name:
+          type: string
+
+    OpenBankingBalanceResponse:
+      type: object
+      properties:
+        account_id:
+          type: string
+        balance:
+          type: array
+          items:
+            $ref: '#/components/schemas/Balance'
+
+    Balance:
+      type: object
+      properties:
+        account_id:
+          type: string
+        amount:
+          $ref: '#/components/schemas/Amount'
+        credit_debit_indicator:
+          type: string
+          enum: [Credit, Debit]
+        type:
+          type: string
+        date_time:
+          type: string
+          format: date-time
+
+    Amount:
+      type: object
+      properties:
+        amount:
+          type: string
+        currency:
+          type: string
+
+    OpenBankingTransactionsResponse:
+      type: object
+      properties:
+        account_id:
+          type: string
+        transaction:
+          type: array
+          items:
+            $ref: '#/components/schemas/Transaction'
+
+    Transaction:
+      type: object
+      properties:
+        account_id:
+          type: string
+        transaction_id:
+          type: string
+        transaction_reference:
+          type: string
+        amount:
+          $ref: '#/components/schemas/Amount'
+        credit_debit_indicator:
+          type: string
+          enum: [Credit, Debit]
+        status:
+          type: string
+        booking_date_time:
+          type: string
+          format: date-time
+        value_date_time:
+          type: string
+          format: date-time
+        transaction_information:
+          type: string
+
+    # Compliance Schemas
+    AMLCheckRequest:
+      type: object
+      required:
+        - customer_id
+        - transaction_amount
+        - transaction_currency
+      properties:
+        customer_id:
+          type: string
+        transaction_amount:
+          type: number
+          format: decimal
+        transaction_currency:
+          type: string
+        destination_country:
+          type: string
+
+    AMLCheckResponse:
+      type: object
+      properties:
+        check_id:
+          type: string
+          format: uuid
+        risk_score:
+          type: integer
+          minimum: 0
+          maximum: 100
+        risk_level:
+          type: string
+          enum: [LOW, MEDIUM, HIGH, CRITICAL]
+        status:
+          type: string
+          enum: [APPROVED, REJECTED, MANUAL_REVIEW]
+        alerts:
+          type: array
+          items:
+            type: string
+
+    SanctionsCheckRequest:
+      type: object
+      required:
+        - entity_name
+      properties:
+        entity_name:
+          type: string
+        country:
+          type: string
+        identification_number:
+          type: string
+
+    SanctionsCheckResponse:
+      type: object
+      properties:
+        check_id:
+          type: string
+          format: uuid
+        status:
+          type: string
+          enum: [CLEAR, MATCH, POTENTIAL_MATCH]
+        matches:
+          type: array
+          items:
+            $ref: '#/components/schemas/SanctionsMatch'
+
+    SanctionsMatch:
+      type: object
+      properties:
+        list_name:
+          type: string
+        entity_name:
+          type: string
+        match_score:
+          type: number
+          format: decimal
+        additional_info:
+          type: string
+
+    # Webhook Schemas
+    WebhookRequest:
+      type: object
+      required:
+        - url
+        - events
+      properties:
+        url:
+          type: string
+          format: uri
+        events:
+          type: array
+          items:
+            type: string
+            enum: 
+              - payment.created
+              - payment.completed
+              - payment.failed
+              - settlement.completed
+              - vault.transfer.completed
+        secret:
+          type: string
+          description: Secret for webhook signature verification
+
+    Webhook:
+      type: object
+      properties:
+        webhook_id:
+          type: string
+          format: uuid
+        url:
+          type: string
+          format: uri
+        events:
+          type: array
+          items:
+            type: string
+        status:
+          type: string
+          enum: [ACTIVE, INACTIVE]
+        created_at:
+          type: string
+          format: date-time
+
+    WebhookList:
+      type: object
+      properties:
+        webhooks:
+          type: array
+          items:
+            $ref: '#/components/schemas/Webhook'
+
+    # Common Schemas
+    HealthResponse:
+      type: object
+      properties:
+        status:
+          type: string
+          enum: [UP, DOWN, DEGRADED]
+        version:
+          type: string
+        timestamp:
+          type: string
+          format: date-time
+        services:
+          type: object
+          additionalProperties:
+            type: string
+            enum: [UP, DOWN]
+
+    MetricsResponse:
+      type: object
+      properties:
+        requests_per_second:
+          type: number
+        average_response_time:
+          type: number
+        error_rate:
+          type: number
+        active_connections:
+          type: integer
+        system_load:
+          type: number
+
+    ErrorResponse:
+      type: object
+      properties:
+        error:
+          type: string
+        message:
+          type: string
+        code:
+          type: integer
+        timestamp:
+          type: string
+          format: date-time
+        request_id:
+          type: string
+          format: uuid

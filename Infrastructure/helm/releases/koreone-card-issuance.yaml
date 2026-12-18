@@ -1,0 +1,20 @@
+enabled: true
+replicaCount: 1
+image:
+  repository: korenetsacr.azurecr.io/korecard
+  tag: "77.7.7@sha256:cc6888b562ffac4e861a9a67bd9bb8cca14e35cd92d7009ab2eb4b6a44d8c435"
+  pullPolicy: Always
+env:
+  ASPNETCORE_ENVIRONMENT: Production
+  BLOCKCHAIN_MODE: PRODUCTION
+  SOVEREIGN_MODE: 'true'
+  CARD_TIER: KoreOne-Global-Black-Mastercard-World-Elite
+resources:
+  limits:
+    cpu: 1000m
+    memory: 2Gi
+  requests:
+    cpu: 250m
+    memory: 512Mi
+helmInstance: korenet-akskoreneet
+fullnameOverride: korenet-akskoreneet-koreone-card-issuance

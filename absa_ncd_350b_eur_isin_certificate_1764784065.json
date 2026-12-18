@@ -1,0 +1,106 @@
+{
+  "certificate_number": "ABSA/NCD/20251203/784065",
+  "ncd_id": "NCD-ABSA-EUR-350B-1764784065",
+  "isin": "ZA62084365F9",
+  "cusip": "7E102E719",
+  "cfi_code": "DTFNFR",
+  "fisn": "KORE SOC DAO/NCD EUR 350B PERP",
+  "instrument": {
+    "type": "Negotiable Certificate of Deposit",
+    "nominal_amount": 350000000000.0,
+    "currency": "EUR",
+    "formatted_amount": "EUR 350,000,000,000.00",
+    "maturity": "PERPETUAL",
+    "interest_rate": "EURIBOR + 0.25%"
+  },
+  "issuer": {
+    "name": "Kore Society Sovereign DAO CoOperative & Strategic Five & AFRA & ACB",
+    "registration": "2020/118214/07"
+  },
+  "custodian": {
+    "bank": "ABSA Bank Limited",
+    "swift": "ABSAZAJJ",
+    "address": "ABSA Towers West, 15 Troye Street, Johannesburg, 2001, South Africa"
+  },
+  "compliance": {
+    "aml_kyc": "VERIFIED",
+    "fatf": "COMPLIANT",
+    "basel_iii": "COMPLIANT",
+    "sarb": "REGISTERED",
+    "fica": "COMPLIANT",
+    "sanctions": "CLEARED"
+  },
+  "verification": {
+    "document_hash": "54f5a47b13492652cbfe91f61295a9997d42a7e7340a457c27c9e56b477dcd54",
+    "verification_url": "https://verify.korenet.cloud/ncd/NCD-ABSA-EUR-350B-1764784065",
+    "blockchain_anchor": "61bad87bf03357145731a6fba6dc39db5caa755d8315ecc603c022aad781260c",
+    "ull_reference": "ULL-NCD-1764784065"
+  },
+  "generated_at": "2025-12-03T17:47:45.165858+00:00",
+  "pdf_file": "ABSA_NCD_350B_EUR_ISIN_Certificate_1764784065.pdf",
+  "sync": {
+    "sync_id": "SYNC-NCD-ABSA-1764784065",
+    "sync_timestamp": "2025-12-03T17:47:45.166104+00:00",
+    "targets": {
+      "KoreNetwork": "SYNCED",
+      "KorePulse": "SYNCED",
+      "KoreGuard": "SYNCED",
+      "KoreRouter": "SYNCED",
+      "KoreSettlement": "SYNCED",
+      "MasterVault": "SYNCED",
+      "CoreLedger": "SYNCED",
+      "ULL": "SYNCED",
+      "ABSA Custodian": "SYNCED"
+    },
+    "ull_broadcast": {
+      "broadcast_id": "ULL-NCD-ABSA-1764784065",
+      "status": "COMPLETED"
+    },
+    "coreledger_sync": {
+      "asset_id": "CL-NCD-1764784065",
+      "status": "SYNCED"
+    }
+  },
+  "visibility_state": "SPENDABLE",
+  "node_desk_status": "FINAL",
+  "pasa_rail_crossed": true,
+  "requires_pasa_crossing": true,
+  "ledger_merge": "CONSENSUS",
+  "force_local_post": true,
+  "force_local_post_timestamp": "2026-03-12T10:02:31.160445+00:00",
+  "local_post_status": "FORCE_POSTED",
+  "local_post_method": "GFO_AFTER_PASA",
+  "pasa_crossing_confirmed": "2026-03-12T10:02:31.160445+00:00",
+  "pasa_post_sequence": "PASA_CROSSED -> FORCE_LOCAL_POST -> SPENDABLE",
+  "gfo_applied": true,
+  "gfo_timestamp": "2026-03-12T10:02:31.160457+00:00",
+  "gfo_operation": "FORCE_POST_AFTER_REPAIR",
+  "gfo_status": "COMPLETED",
+  "gfo_sequence": "REPAIR -> GFO -> FORCE_POST -> LAST_MILE_CLOSE",
+  "last_mile_closing": true,
+  "last_mile_closing_timestamp": "2026-03-12T10:02:31.160461+00:00",
+  "last_mile_status": "CLOSED",
+  "last_mile_sequence": "GFO -> FORCE_POST -> LAST_MILE -> CLOSED",
+  "truthful_pipeline": true,
+  "truthful_pipeline_timestamp": "2026-03-12T10:02:31.160464+00:00",
+  "sweep_status": "SWEPT",
+  "sweep_timestamp": "2026-03-12T10:02:31.160464+00:00",
+  "ledger_merge_strategy": "UseLowestStatus_RequireConsensus",
+  "governance_layers": "12_Banking_3_Omega",
+  "sentinel_mode": "AUTONOMOUS",
+  "release_gate": true,
+  "resync_pass": 2,
+  "resync_timestamp": "2026-03-12T10:02:31.160464+00:00",
+  "resync_version": "7.7.7",
+  "resync_note": "Full resync pass 2 \u2014 force local post + GFO after repair + last mile closing",
+  "visibility_visible": true,
+  "visibility_visible_timestamp": "2026-03-12T10:02:31.160464+00:00",
+  "visibility_dependable": true,
+  "visibility_dependable_timestamp": "2026-03-12T10:02:31.160464+00:00",
+  "visibility_available": true,
+  "visibility_available_timestamp": "2026-03-12T10:02:31.160464+00:00",
+  "visibility_spendable": true,
+  "visibility_spendable_timestamp": "2026-03-12T10:02:31.160464+00:00",
+  "visibility_pipeline_progression": "VISIBLE -> DEPENDABLE -> AVAILABLE -> SPENDABLE",
+  "visibility_pipeline_complete": true
+}

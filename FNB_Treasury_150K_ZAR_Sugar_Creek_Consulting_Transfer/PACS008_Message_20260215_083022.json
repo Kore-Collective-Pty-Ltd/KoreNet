@@ -1,0 +1,30 @@
+{
+  "message_type": "pacs.008.001.08",
+  "group_header": {
+    "message_id": "TRN202602150830223C6C6F",
+    "creation_date_time": "2026-02-15T08:30:22.123413+00:00",
+    "settlement_method": "CLRG",
+    "total_amount": {
+      "currency": "ZAR",
+      "amount": 150000.0
+    }
+  },
+  "credit_transfer": {
+    "payment_id": {
+      "uetr": "26cafeba-b848-429b-9d3a-7c243eee64d4",
+      "end_to_end_id": "26cafeba-b848-429b-9d3a-7c243eee64d4"
+    },
+    "debtor": {
+      "name": "Kore Collective Pty Ltd - FNB Treasury",
+      "account": "62792142095"
+    },
+    "creditor": {
+      "name": "Sugar Creek Consulting",
+      "account": "63061661401"
+    },
+    "remittance_info": "Deposit on consulting | KORE-TXN-15022608/A13A0AAA"
+  },
+  "kore_id": "KORE-TXN-15022608/A13A0AAA",
+  "uetr": "26cafeba-b848-429b-9d3a-7c243eee64d4",
+  "status": "ACCP"
+}

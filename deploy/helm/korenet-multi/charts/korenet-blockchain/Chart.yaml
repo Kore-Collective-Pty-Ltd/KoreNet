@@ -1,0 +1,6 @@
+apiVersion: v2
+name: korenet-blockchain
+description: KoreNet Blockchain Service — Tier 2 (akskoreneet-SouithAfricaNorth)
+type: application
+version: 7.7.7
+appVersion: "7.7.7"

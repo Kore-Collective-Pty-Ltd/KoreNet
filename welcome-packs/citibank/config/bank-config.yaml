@@ -1,0 +1,37 @@
+bank:
+  name: "Citibank, N.A."
+  swiftCode: "CITIUS33"
+  branchCode: "021000089"
+  country: "US"
+  currency: "USD"
+  jurisdiction: "OCC"
+  riskClass: "HIGH"
+  slaPostingMaxHours: 24
+  earlyEscalationEnabled: false
+  
+integration:
+  apiEndpoint: "https://api.korenet.cloud"
+  vaultType: "INSTITUTIONAL"
+  complianceLevel: "TIER_1_GLOBAL"
+  weeklyLimit: 5000000000.00
+  dailyLimit: 1500000000.00
+  singleTransactionLimit: 500000000.00
+  multiSigThreshold: 3
+  
+paymentRails:
+  - type: "FEDWIRE"
+    enabled: true
+  - type: "ACH"
+    enabled: true
+  - type: "SWIFT"
+    enabled: true
+  - type: "CHIPS"
+    enabled: true
+
+regulators:
+  - "OCC"
+  - "FED"
+
+branding:
+  primaryColorHex: "#003B70"
+  secondaryColorHex: "#FFFFFF"

@@ -1,0 +1,163 @@
+syntax = "proto3";
+
+option csharp_namespace = "GSSC.Module.Protos";
+
+package gssc;
+
+service GSSCGrpc {
+  rpc GetHealth (GSSCHealthRequest) returns (GSSCHealthReply);
+  rpc GetSRI (SRIRequest) returns (SRIReply);
+  rpc GetMode (ModeRequest) returns (ModeReply);
+  rpc IngestSignal (GSSCIngestSignalRequest) returns (GSSCIngestSignalReply);
+  rpc RunStabilityLoop (StabilityLoopRequest) returns (StabilityLoopReply);
+  rpc GetDashboard (GSSCDashboardRequest) returns (GSSCDashboardReply);
+  rpc EvaluateControlLoops (ControlLoopRequest) returns (ControlLoopReply);
+  rpc ExecuteDecision (ExecuteDecisionRequest) returns (ExecuteDecisionReply);
+  rpc GetPolicyMatrix (PolicyMatrixRequest) returns (PolicyMatrixReply);
+  rpc RunSimulations (SimulationRequest) returns (SimulationReply);
+}
+
+message GSSCHealthRequest {}
+
+message GSSCHealthReply {
+  bool is_healthy = 1;
+  string version = 2;
+  string module = 3;
+  string current_mode = 4;
+  double current_sri = 5;
+  string risk_tier = 6;
+  int32 pending_decisions = 7;
+  int32 active_directives = 8;
+  int32 open_incidents = 9;
+  string timestamp = 10;
+}
+
+message SRIRequest {}
+
+message SRIReply {
+  string index_id = 1;
+  double overall_score = 2;
+  double asset_risk_score = 3;
+  double liquidity_health_score = 4;
+  double rail_reliability_score = 5;
+  double dependency_fragility_score = 6;
+  double identity_anomaly_score = 7;
+  double sovereign_constraint_score = 8;
+  string risk_tier = 9;
+  map<string, double> components = 10;
+  string computed_at = 11;
+}
+
+message ModeRequest {}
+
+message ModeReply {
+  string mode_id = 1;
+  string mode = 2;
+  string previous_mode = 3;
+  string trigger_reason = 4;
+  double sri_at_transition = 5;
+  string authorized_by = 6;
+  string transitioned_at = 7;
+}
+
+message GSSCIngestSignalRequest {
+  string source = 1;
+  string signal_type = 2;
+  string category = 3;
+  double value = 4;
+  string unit = 5;
+  string severity = 6;
+  string asset_id = 7;
+  string entity_id = 8;
+  string rail_id = 9;
+  string jurisdiction = 10;
+  map<string, string> metadata = 11;
+}
+
+message GSSCIngestSignalReply {
+  bool success = 1;
+  string signal_id = 2;
+}
+
+message StabilityLoopRequest {}
+
+message StabilityLoopReply {
+  bool success = 1;
+  string message = 2;
+}
+
+message GSSCDashboardRequest {}
+
+message GSSCDashboardReply {
+  SRIReply current_sri = 1;
+  ModeReply current_mode = 2;
+  repeated SRIReply sri_timeline = 3;
+  int32 active_incidents = 4;
+  int32 pending_decisions = 5;
+  int32 active_directives = 6;
+}
+
+message ControlLoopRequest {}
+
+message ControlLoopReply {
+  repeated DecisionProto decisions = 1;
+}
+
+message DecisionProto {
+  string decision_id = 1;
+  string decision_type = 2;
+  string control_loop = 3;
+  string condition = 4;
+  repeated string recommended_actions = 5;
+  string reasoning = 6;
+  string status = 7;
+  double sri_at_decision = 8;
+}
+
+message ExecuteDecisionRequest {
+  string decision_id = 1;
+}
+
+message ExecuteDecisionReply {
+  bool success = 1;
+  repeated DirectiveProto directives = 2;
+}
+
+message DirectiveProto {
+  string directive_id = 1;
+  string target_subsystem = 2;
+  string directive_type = 3;
+  string status = 4;
+  bool is_reversible = 5;
+}
+
+message PolicyMatrixRequest {}
+
+message PolicyMatrixReply {
+  repeated PolicyEntryProto entries = 1;
+}
+
+message PolicyEntryProto {
+  string condition = 1;
+  string required_mode = 2;
+  repeated string allowed_action_types = 3;
+  string description = 4;
+}
+
+message SimulationRequest {}
+
+message SimulationReply {
+  repeated SimulationResultProto results = 1;
+  int32 passed = 2;
+  int32 total = 3;
+}
+
+message SimulationResultProto {
+  string scenario_name = 1;
+  bool passed = 2;
+  string actual_mode = 3;
+  repeated string actual_actions = 4;
+  double final_sri = 5;
+  string failure_reason = 6;
+  double duration_ms = 7;
+}

@@ -1,0 +1,6 @@
+# values-prod-brazilsouth.yaml — Brazil South cluster overrides for Umbrella Control Plane
+# Cluster: akskoreneet-brazilsouth
+# Use with: helm upgrade --install umbrella-controlplane . -n korenet-umbrella -f values-prod-endpoints.yaml -f values-prod-brazilsouth.yaml
+
+workloadIdentity:
+  userAssignedIdentityID: "858ce6db-bcbf-475c-8ee0-e4a89ded87d5"

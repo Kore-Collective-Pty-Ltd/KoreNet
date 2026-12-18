@@ -1,0 +1,2553 @@
+{
+ "generated": "2026-10-06T20:45:33.230425+00:00",
+ "itemCount": 174,
+ "note": "Definitions + Teams/Copilot packages. Catalog publish verified 2026-09-29: 53/53 @ 77777.7.8.",
+ "items": [
+  {
+   "LibraryItemId": "LIB-AGENT-CD386E26A224",
+   "Name": "admiral-togo",
+   "Type": "AGENT_DEFINITION",
+   "Repository": "KoreNetFinal/KoreNet",
+   "Path": ".github/agents/admiral-togo.agent.md",
+   "Version": "0.0.0",
+   "Status": "DISCOVERED",
+   "CertificationStatus": "UNCERTIFIED",
+   "LastValidated": "2026-10-06T20:45:33.230425+00:00",
+   "Tags": [
+    "vscode-agent"
+   ]
+  },
+  {
+   "LibraryItemId": "LIB-AGENT-884F71852F1D",
+   "Name": "ananzi",
+   "Type": "AGENT_DEFINITION",
+   "Repository": "KoreNetFinal/KoreNet",
+   "Path": ".github/agents/ananzi.agent.md",
+   "Version": "0.0.0",
+   "Status": "DISCOVERED",
+   "CertificationStatus": "UNCERTIFIED",
+   "LastValidated": "2026-10-06T20:45:33.230425+00:00",
+   "Tags": [
+    "vscode-agent"
+   ]
+  },
+  {
+   "LibraryItemId": "LIB-AGENT-56682F0047EE",
+   "Name": "anna",
+   "Type": "AGENT_DEFINITION",
+   "Repository": "KoreNetFinal/KoreNet",
+   "Path": ".github/agents/anna.agent.md",
+   "Version": "0.0.0",
+   "Status": "DISCOVERED",
+   "CertificationStatus": "UNCERTIFIED",
+   "LastValidated": "2026-10-06T20:45:33.230425+00:00",
+   "Tags": [
+    "vscode-agent"
+   ]
+  },
+  {
+   "LibraryItemId": "LIB-AGENT-DF5A93D878E6",
+   "Name": "automation-architect",
+   "Type": "AGENT_DEFINITION",
+   "Repository": "KoreNetFinal/KoreNet",
+   "Path": ".github/agents/automation-architect.agent.md",
+   "Version": "0.0.0",
+   "Status": "DISCOVERED",
+   "CertificationStatus": "UNCERTIFIED",
+   "LastValidated": "2026-10-06T20:45:33.230425+00:00",
+   "Tags": [
+    "vscode-agent"
+   ]
+  },
+  {
+   "LibraryItemId": "LIB-AGENT-1495F3675A8E",
+   "Name": "autonomous-operator",
+   "Type": "AGENT_DEFINITION",
+   "Repository": "KoreNetFinal/KoreNet",
+   "Path": ".github/agents/autonomous-operator.agent.md",
+   "Version": "0.0.0",
+   "Status": "DISCOVERED",
+   "CertificationStatus": "UNCERTIFIED",
+   "LastValidated": "2026-10-06T20:45:33.230425+00:00",
+   "Tags": [
+    "vscode-agent"
+   ]
+  },
+  {
+   "LibraryItemId": "LIB-AGENT-0E165EF22B72",
+   "Name": "benjii-prime",
+   "Type": "AGENT_DEFINITION",
+   "Repository": "KoreNetFinal/KoreNet",
+   "Path": ".github/agents/benjii-prime.agent.md",
+   "Version": "0.0.0",
+   "Status": "DISCOVERED",
+   "CertificationStatus": "UNCERTIFIED",
+   "LastValidated": "2026-10-06T20:45:33.230425+00:00",
+   "Tags": [
+    "vscode-agent"
+   ]
+  },
+  {
+   "LibraryItemId": "LIB-AGENT-DE6EB0FB9D68",
+   "Name": "bob-the-builder",
+   "Type": "AGENT_DEFINITION",
+   "Repository": "KoreNetFinal/KoreNet",
+   "Path": ".github/agents/bob-the-builder.agent.md",
+   "Version": "0.0.0",
+   "Status": "DISCOVERED",
+   "CertificationStatus": "UNCERTIFIED",
+   "LastValidated": "2026-10-06T20:45:33.230425+00:00",
+   "Tags": [
+    "vscode-agent"
+   ]
+  },
+  {
+   "LibraryItemId": "LIB-AGENT-FF88373D103E",
+   "Name": "bryan-fury",
+   "Type": "AGENT_DEFINITION",
+   "Repository": "KoreNetFinal/KoreNet",
+   "Path": ".github/agents/bryan-fury.agent.md",
+   "Version": "0.0.0",
+   "Status": "DISCOVERED",
+   "CertificationStatus": "UNCERTIFIED",
+   "LastValidated": "2026-10-06T20:45:33.230425+00:00",
+   "Tags": [
+    "vscode-agent"
+   ]
+  },
+  {
+   "LibraryItemId": "LIB-AGENT-07530A2B5F72",
+   "Name": "builder-agent",
+   "Type": "AGENT_DEFINITION",
+   "Repository": "KoreNetFinal/KoreNet",
+   "Path": ".github/agents/builder-agent.agent.md",
+   "Version": "0.0.0",
+   "Status": "DISCOVERED",
+   "CertificationStatus": "UNCERTIFIED",
+   "LastValidated": "2026-10-06T20:45:33.230425+00:00",
+   "Tags": [
+    "vscode-agent"
+   ]
+  },
+  {
+   "LibraryItemId": "LIB-AGENT-8C2B2CF9B181",
+   "Name": "bunny",
+   "Type": "AGENT_DEFINITION",
+   "Repository": "KoreNetFinal/KoreNet",
+   "Path": ".github/agents/bunny.agent.md",
+   "Version": "0.0.0",
+   "Status": "DISCOVERED",
+   "CertificationStatus": "UNCERTIFIED",
+   "LastValidated": "2026-10-06T20:45:33.230425+00:00",
+   "Tags": [
+    "vscode-agent"
+   ]
+  },
+  {
+   "LibraryItemId": "LIB-AGENT-455C22BA3A85",
+   "Name": "captain-balto",
+   "Type": "AGENT_DEFINITION",
+   "Repository": "KoreNetFinal/KoreNet",
+   "Path": ".github/agents/captain-balto.agent.md",
+   "Version": "0.0.0",
+   "Status": "DISCOVERED",
+   "CertificationStatus": "UNCERTIFIED",
+   "LastValidated": "2026-10-06T20:45:33.230425+00:00",
+   "Tags": [
+    "vscode-agent"
+   ]
+  },
+  {
+   "LibraryItemId": "LIB-AGENT-FE06D12310B9",
+   "Name": "captain-benton",
+   "Type": "AGENT_DEFINITION",
+   "Repository": "KoreNetFinal/KoreNet",
+   "Path": ".github/agents/captain-benton.agent.md",
+   "Version": "0.0.0",
+   "Status": "DISCOVERED",
+   "CertificationStatus": "UNCERTIFIED",
+   "LastValidated": "2026-10-06T20:45:33.230425+00:00",
+   "Tags": [
+    "vscode-agent"
+   ]
+  },
+  {
+   "LibraryItemId": "LIB-AGENT-9200F9D04E88",
+   "Name": "chain-index-agent",
+   "Type": "AGENT_DEFINITION",
+   "Repository": "KoreNetFinal/KoreNet",
+   "Path": ".github/agents/chain-index-agent.agent.md",
+   "Version": "0.0.0",
+   "Status": "DISCOVERED",
+   "CertificationStatus": "UNCERTIFIED",
+   "LastValidated": "2026-10-06T20:45:33.230425+00:00",
+   "Tags": [
+    "vscode-agent"
+   ]
+  },
+  {
+   "LibraryItemId": "LIB-AGENT-ADEF3D34FE3F",
+   "Name": "copilot-prime",
+   "Type": "AGENT_DEFINITION",
+   "Repository": "KoreNetFinal/KoreNet",
+   "Path": ".github/agents/copilot-prime.agent.md",
+   "Version": "0.0.0",
+   "Status": "DISCOVERED",
+   "CertificationStatus": "UNCERTIFIED",
+   "LastValidated": "2026-10-06T20:45:33.230425+00:00",
+   "Tags": [
+    "vscode-agent"
+   ]
+  },
+  {
+   "LibraryItemId": "LIB-AGENT-D511831BA337",
+   "Name": "corridor-agent",
+   "Type": "AGENT_DEFINITION",
+   "Repository": "KoreNetFinal/KoreNet",
+   "Path": ".github/agents/corridor-agent.agent.md",
+   "Version": "0.0.0",
+   "Status": "DISCOVERED",
+   "CertificationStatus": "UNCERTIFIED",
+   "LastValidated": "2026-10-06T20:45:33.230425+00:00",
+   "Tags": [
+    "vscode-agent"
+   ]
+  },
+  {
+   "LibraryItemId": "LIB-AGENT-088D301778BA",
+   "Name": "csob-sk-bank",
+   "Type": "AGENT_DEFINITION",
+   "Repository": "KoreNetFinal/KoreNet",
+   "Path": ".github/agents/csob-sk-bank.agent.md",
+   "Version": "0.0.0",
+   "Status": "DISCOVERED",
+   "CertificationStatus": "UNCERTIFIED",
+   "LastValidated": "2026-10-06T20:45:33.230425+00:00",
+   "Tags": [
+    "vscode-agent"
+   ]
+  },
+  {
+   "LibraryItemId": "LIB-AGENT-7F35F0D9F418",
+   "Name": "csob-sk-edge",
+   "Type": "AGENT_DEFINITION",
+   "Repository": "KoreNetFinal/KoreNet",
+   "Path": ".github/agents/csob-sk-edge.agent.md",
+   "Version": "0.0.0",
+   "Status": "DISCOVERED",
+   "CertificationStatus": "UNCERTIFIED",
+   "LastValidated": "2026-10-06T20:45:33.230425+00:00",
+   "Tags": [
+    "vscode-agent"
+   ]
+  },
+  {
+   "LibraryItemId": "LIB-AGENT-0DE3AD4E08DB",
+   "Name": "csob-sk-rail",
+   "Type": "AGENT_DEFINITION",
+   "Repository": "KoreNetFinal/KoreNet",
+   "Path": ".github/agents/csob-sk-rail.agent.md",
+   "Version": "0.0.0",
+   "Status": "DISCOVERED",
+   "CertificationStatus": "UNCERTIFIED",
+   "LastValidated": "2026-10-06T20:45:33.230425+00:00",
+   "Tags": [
+    "vscode-agent"
+   ]
+  },
+  {
+   "LibraryItemId": "LIB-AGENT-91058B1CC478",
+   "Name": "deployer-agent",
+   "Type": "AGENT_DEFINITION",
+   "Repository": "KoreNetFinal/KoreNet",
+   "Path": ".github/agents/deployer-agent.agent.md",
+   "Version": "0.0.0",
+   "Status": "DISCOVERED",
+   "CertificationStatus": "UNCERTIFIED",
+   "LastValidated": "2026-10-06T20:45:33.230425+00:00",
+   "Tags": [
+    "vscode-agent"
+   ]
+  },
+  {
+   "LibraryItemId": "LIB-AGENT-AF2DC0E460FD",
+   "Name": "emperor-satoshi",
+   "Type": "AGENT_DEFINITION",
+   "Repository": "KoreNetFinal/KoreNet",
+   "Path": ".github/agents/emperor-satoshi.agent.md",
+   "Version": "0.0.0",
+   "Status": "DISCOVERED",
+   "CertificationStatus": "UNCERTIFIED",
+   "LastValidated": "2026-10-06T20:45:33.230425+00:00",
+   "Tags": [
+    "vscode-agent"
+   ]
+  },
+  {
+   "LibraryItemId": "LIB-AGENT-8A30E2906044",
+   "Name": "eternal-dragon-kingdom",
+   "Type": "AGENT_DEFINITION",
+   "Repository": "KoreNetFinal/KoreNet",
+   "Path": ".github/agents/eternal-dragon-kingdom.agent.md",
+   "Version": "0.0.0",
+   "Status": "DISCOVERED",
+   "CertificationStatus": "UNCERTIFIED",
+   "LastValidated": "2026-10-06T20:45:33.230425+00:00",
+   "Tags": [
+    "vscode-agent"
+   ]
+  },
+  {
+   "LibraryItemId": "LIB-AGENT-3FAD3301959B",
+   "Name": "frontliners",
+   "Type": "AGENT_DEFINITION",
+   "Repository": "KoreNetFinal/KoreNet",
+   "Path": ".github/agents/frontliners.agent.md",
+   "Version": "0.0.0",
+   "Status": "DISCOVERED",
+   "CertificationStatus": "UNCERTIFIED",
+   "LastValidated": "2026-10-06T20:45:33.230425+00:00",
+   "Tags": [
+    "vscode-agent"
+   ]
+  },
+  {
+   "LibraryItemId": "LIB-AGENT-D822716DADAC",
+   "Name": "graph-agent",
+   "Type": "AGENT_DEFINITION",
+   "Repository": "KoreNetFinal/KoreNet",
+   "Path": ".github/agents/graph-agent.agent.md",
+   "Version": "0.0.0",
+   "Status": "DISCOVERED",
+   "CertificationStatus": "UNCERTIFIED",
+   "LastValidated": "2026-10-06T20:45:33.230425+00:00",
+   "Tags": [
+    "vscode-agent"
+   ]
+  },
+  {
+   "LibraryItemId": "LIB-AGENT-196EED5C882D",
+   "Name": "hachiko",
+   "Type": "AGENT_DEFINITION",
+   "Repository": "KoreNetFinal/KoreNet",
+   "Path": ".github/agents/hachiko.agent.md",
+   "Version": "0.0.0",
+   "Status": "DISCOVERED",
+   "CertificationStatus": "UNCERTIFIED",
+   "LastValidated": "2026-10-06T20:45:33.230425+00:00",
+   "Tags": [
+    "vscode-agent"
+   ]
+  },
+  {
+   "LibraryItemId": "LIB-AGENT-AA369F0725AE",
+   "Name": "hardkore-team",
+   "Type": "AGENT_DEFINITION",
+   "Repository": "KoreNetFinal/KoreNet",
+   "Path": ".github/agents/hardkore-team.agent.md",
+   "Version": "0.0.0",
+   "Status": "DISCOVERED",
+   "CertificationStatus": "UNCERTIFIED",
+   "LastValidated": "2026-10-06T20:45:33.230425+00:00",
+   "Tags": [
+    "vscode-agent"
+   ]
+  },
+  {
+   "LibraryItemId": "LIB-AGENT-4FA5CAC3D4FD",
+   "Name": "hummingbird",
+   "Type": "AGENT_DEFINITION",
+   "Repository": "KoreNetFinal/KoreNet",
+   "Path": ".github/agents/hummingbird.agent.md",
+   "Version": "0.0.0",
+   "Status": "DISCOVERED",
+   "CertificationStatus": "UNCERTIFIED",
+   "LastValidated": "2026-10-06T20:45:33.230425+00:00",
+   "Tags": [
+    "vscode-agent"
+   ]
+  },
+  {
+   "LibraryItemId": "LIB-AGENT-460609FF8DB3",
+   "Name": "hydration-agent",
+   "Type": "AGENT_DEFINITION",
+   "Repository": "KoreNetFinal/KoreNet",
+   "Path": ".github/agents/hydration-agent.agent.md",
+   "Version": "0.0.0",
+   "Status": "DISCOVERED",
+   "CertificationStatus": "UNCERTIFIED",
+   "LastValidated": "2026-10-06T20:45:33.230425+00:00",
+   "Tags": [
+    "vscode-agent"
+   ]
+  },
+  {
+   "LibraryItemId": "LIB-AGENT-AE25B2CBF7D9",
+   "Name": "inspector-gadget",
+   "Type": "AGENT_DEFINITION",
+   "Repository": "KoreNetFinal/KoreNet",
+   "Path": ".github/agents/inspector-gadget.agent.md",
+   "Version": "0.0.0",
+   "Status": "DISCOVERED",
+   "CertificationStatus": "UNCERTIFIED",
+   "LastValidated": "2026-10-06T20:45:33.230425+00:00",
+   "Tags": [
+    "vscode-agent"
+   ]
+  },
+  {
+   "LibraryItemId": "LIB-AGENT-6E381880CD54",
+   "Name": "invisible-force",
+   "Type": "AGENT_DEFINITION",
+   "Repository": "KoreNetFinal/KoreNet",
+   "Path": ".github/agents/invisible-force.agent.md",
+   "Version": "0.0.0",
+   "Status": "DISCOVERED",
+   "CertificationStatus": "UNCERTIFIED",
+   "LastValidated": "2026-10-06T20:45:33.230425+00:00",
+   "Tags": [
+    "vscode-agent"
+   ]
+  },
+  {
+   "LibraryItemId": "LIB-AGENT-43D0601E35EC",
+   "Name": "invisible-hand",
+   "Type": "AGENT_DEFINITION",
+   "Repository": "KoreNetFinal/KoreNet",
+   "Path": ".github/agents/invisible-hand.agent.md",
+   "Version": "0.0.0",
+   "Status": "DISCOVERED",
+   "CertificationStatus": "UNCERTIFIED",
+   "LastValidated": "2026-10-06T20:45:33.230425+00:00",
+   "Tags": [
+    "vscode-agent"
+   ]
+  },
+  {
+   "LibraryItemId": "LIB-AGENT-C463C680C22B",
+   "Name": "king-kong",
+   "Type": "AGENT_DEFINITION",
+   "Repository": "KoreNetFinal/KoreNet",
+   "Path": ".github/agents/king-kong.agent.md",
+   "Version": "0.0.0",
+   "Status": "DISCOVERED",
+   "CertificationStatus": "UNCERTIFIED",
+   "LastValidated": "2026-10-06T20:45:33.230425+00:00",
+   "Tags": [
+    "vscode-agent"
+   ]
+  },
+  {
+   "LibraryItemId": "LIB-AGENT-1BAECAEFCA3B",
+   "Name": "kore-ops-01",
+   "Type": "AGENT_DEFINITION",
+   "Repository": "KoreNetFinal/KoreNet",
+   "Path": ".github/agents/kore-ops-01.agent.md",
+   "Version": "0.0.0",
+   "Status": "DISCOVERED",
+   "CertificationStatus": "UNCERTIFIED",
+   "LastValidated": "2026-10-06T20:45:33.230425+00:00",
+   "Tags": [
+    "vscode-agent"
+   ]
+  },
+  {
+   "LibraryItemId": "LIB-AGENT-C1766B2D5059",
+   "Name": "koredoctor",
+   "Type": "AGENT_DEFINITION",
+   "Repository": "KoreNetFinal/KoreNet",
+   "Path": ".github/agents/koredoctor.agent.md",
+   "Version": "0.0.0",
+   "Status": "DISCOVERED",
+   "CertificationStatus": "UNCERTIFIED",
+   "LastValidated": "2026-10-06T20:45:33.230425+00:00",
+   "Tags": [
+    "vscode-agent"
+   ]
+  },
+  {
+   "LibraryItemId": "LIB-AGENT-FFBD31DF437E",
+   "Name": "korehq",
+   "Type": "AGENT_DEFINITION",
+   "Repository": "KoreNetFinal/KoreNet",
+   "Path": ".github/agents/korehq.agent.md",
+   "Version": "0.0.0",
+   "Status": "DISCOVERED",
+   "CertificationStatus": "UNCERTIFIED",
+   "LastValidated": "2026-10-06T20:45:33.230425+00:00",
+   "Tags": [
+    "vscode-agent"
+   ]
+  },
+  {
+   "LibraryItemId": "LIB-AGENT-A0DB4B585C2D",
+   "Name": "koremesh",
+   "Type": "AGENT_DEFINITION",
+   "Repository": "KoreNetFinal/KoreNet",
+   "Path": ".github/agents/koremesh.agent.md",
+   "Version": "0.0.0",
+   "Status": "DISCOVERED",
+   "CertificationStatus": "UNCERTIFIED",
+   "LastValidated": "2026-10-06T20:45:33.230425+00:00",
+   "Tags": [
+    "vscode-agent"
+   ]
+  },
+  {
+   "LibraryItemId": "LIB-AGENT-2DFBFAD8AF8C",
+   "Name": "korenet-fleet",
+   "Type": "AGENT_DEFINITION",
+   "Repository": "KoreNetFinal/KoreNet",
+   "Path": ".github/agents/korenet-fleet.agent.md",
+   "Version": "0.0.0",
+   "Status": "DISCOVERED",
+   "CertificationStatus": "UNCERTIFIED",
+   "LastValidated": "2026-10-06T20:45:33.230425+00:00",
+   "Tags": [
+    "vscode-agent"
+   ]
+  },
+  {
+   "LibraryItemId": "LIB-AGENT-77C5CBB70591",
+   "Name": "krypto",
+   "Type": "AGENT_DEFINITION",
+   "Repository": "KoreNetFinal/KoreNet",
+   "Path": ".github/agents/krypto.agent.md",
+   "Version": "0.0.0",
+   "Status": "DISCOVERED",
+   "CertificationStatus": "UNCERTIFIED",
+   "LastValidated": "2026-10-06T20:45:33.230425+00:00",
+   "Tags": [
+    "vscode-agent"
+   ]
+  },
+  {
+   "LibraryItemId": "LIB-AGENT-C769B0C0FE8E",
+   "Name": "lex",
+   "Type": "AGENT_DEFINITION",
+   "Repository": "KoreNetFinal/KoreNet",
+   "Path": ".github/agents/lex.agent.md",
+   "Version": "0.0.0",
+   "Status": "DISCOVERED",
+   "CertificationStatus": "UNCERTIFIED",
+   "LastValidated": "2026-10-06T20:45:33.230425+00:00",
+   "Tags": [
+    "vscode-agent"
+   ]
+  },
+  {
+   "LibraryItemId": "LIB-AGENT-4DB3AF9B2CBA",
+   "Name": "liquidity-agent",
+   "Type": "AGENT_DEFINITION",
+   "Repository": "KoreNetFinal/KoreNet",
+   "Path": ".github/agents/liquidity-agent.agent.md",
+   "Version": "0.0.0",
+   "Status": "DISCOVERED",
+   "CertificationStatus": "UNCERTIFIED",
+   "LastValidated": "2026-10-06T20:45:33.230425+00:00",
+   "Tags": [
+    "vscode-agent"
+   ]
+  },
+  {
+   "LibraryItemId": "LIB-AGENT-4F0ABD889024",
+   "Name": "liquidity-oracle-agent",
+   "Type": "AGENT_DEFINITION",
+   "Repository": "KoreNetFinal/KoreNet",
+   "Path": ".github/agents/liquidity-oracle-agent.agent.md",
+   "Version": "0.0.0",
+   "Status": "DISCOVERED",
+   "CertificationStatus": "UNCERTIFIED",
+   "LastValidated": "2026-10-06T20:45:33.230425+00:00",
+   "Tags": [
+    "vscode-agent"
+   ]
+  },
+  {
+   "LibraryItemId": "LIB-AGENT-CA0216595FC9",
+   "Name": "livinci-codex",
+   "Type": "AGENT_DEFINITION",
+   "Repository": "KoreNetFinal/KoreNet",
+   "Path": ".github/agents/livinci-codex.agent.md",
+   "Version": "0.0.0",
+   "Status": "DISCOVERED",
+   "CertificationStatus": "UNCERTIFIED",
+   "LastValidated": "2026-10-06T20:45:33.230425+00:00",
+   "Tags": [
+    "vscode-agent"
+   ]
+  },
+  {
+   "LibraryItemId": "LIB-AGENT-A914794485C5",
+   "Name": "livinci",
+   "Type": "AGENT_DEFINITION",
+   "Repository": "KoreNetFinal/KoreNet",
+   "Path": ".github/agents/livinci.agent.md",
+   "Version": "0.0.0",
+   "Status": "DISCOVERED",
+   "CertificationStatus": "UNCERTIFIED",
+   "LastValidated": "2026-10-06T20:45:33.230425+00:00",
+   "Tags": [
+    "vscode-agent"
+   ]
+  },
+  {
+   "LibraryItemId": "LIB-AGENT-7FEB6F7D768E",
+   "Name": "lord-vader",
+   "Type": "AGENT_DEFINITION",
+   "Repository": "KoreNetFinal/KoreNet",
+   "Path": ".github/agents/lord-vader.agent.md",
+   "Version": "0.0.0",
+   "Status": "DISCOVERED",
+   "CertificationStatus": "UNCERTIFIED",
+   "LastValidated": "2026-10-06T20:45:33.230425+00:00",
+   "Tags": [
+    "vscode-agent"
+   ]
+  },
+  {
+   "LibraryItemId": "LIB-AGENT-87E237C22307",
+   "Name": "mass",
+   "Type": "AGENT_DEFINITION",
+   "Repository": "KoreNetFinal/KoreNet",
+   "Path": ".github/agents/mass.agent.md",
+   "Version": "0.0.0",
+   "Status": "DISCOVERED",
+   "CertificationStatus": "UNCERTIFIED",
+   "LastValidated": "2026-10-06T20:45:33.230425+00:00",
+   "Tags": [
+    "vscode-agent"
+   ]
+  },
+  {
+   "LibraryItemId": "LIB-AGENT-1986031405C8",
+   "Name": "morrison",
+   "Type": "AGENT_DEFINITION",
+   "Repository": "KoreNetFinal/KoreNet",
+   "Path": ".github/agents/morrison.agent.md",
+   "Version": "0.0.0",
+   "Status": "DISCOVERED",
+   "CertificationStatus": "UNCERTIFIED",
+   "LastValidated": "2026-10-06T20:45:33.230425+00:00",
+   "Tags": [
+    "vscode-agent"
+   ]
+  },
+  {
+   "LibraryItemId": "LIB-AGENT-43E0C46824D6",
+   "Name": "omegafinal-certification-authority",
+   "Type": "AGENT_DEFINITION",
+   "Repository": "KoreNetFinal/KoreNet",
+   "Path": ".github/agents/omegafinal-certification-authority.agent.md",
+   "Version": "0.0.0",
+   "Status": "DISCOVERED",
+   "CertificationStatus": "UNCERTIFIED",
+   "LastValidated": "2026-10-06T20:45:33.230425+00:00",
+   "Tags": [
+    "vscode-agent"
+   ]
+  },
+  {
+   "LibraryItemId": "LIB-AGENT-EA244B5EFBBD",
+   "Name": "omegafinal-librarian",
+   "Type": "AGENT_DEFINITION",
+   "Repository": "KoreNetFinal/KoreNet",
+   "Path": ".github/agents/omegafinal-librarian.agent.md",
+   "Version": "0.0.0",
+   "Status": "DISCOVERED",
+   "CertificationStatus": "UNCERTIFIED",
+   "LastValidated": "2026-10-06T20:45:33.230425+00:00",
+   "Tags": [
+    "vscode-agent"
+   ]
+  },
+  {
+   "LibraryItemId": "LIB-AGENT-DFE53D4FD818",
+   "Name": "omegafinal-training-director",
+   "Type": "AGENT_DEFINITION",
+   "Repository": "KoreNetFinal/KoreNet",
+   "Path": ".github/agents/omegafinal-training-director.agent.md",
+   "Version": "0.0.0",
+   "Status": "DISCOVERED",
+   "CertificationStatus": "UNCERTIFIED",
+   "LastValidated": "2026-10-06T20:45:33.230425+00:00",
+   "Tags": [
+    "vscode-agent"
+   ]
+  },
+  {
+   "LibraryItemId": "LIB-AGENT-882E7216573B",
+   "Name": "orchestrator",
+   "Type": "AGENT_DEFINITION",
+   "Repository": "KoreNetFinal/KoreNet",
+   "Path": ".github/agents/orchestrator.agent.md",
+   "Version": "0.0.0",
+   "Status": "DISCOVERED",
+   "CertificationStatus": "UNCERTIFIED",
+   "LastValidated": "2026-10-06T20:45:33.230425+00:00",
+   "Tags": [
+    "vscode-agent"
+   ]
+  },
+  {
+   "LibraryItemId": "LIB-AGENT-9C2C06FAC21E",
+   "Name": "quantum-satellite-mesh",
+   "Type": "AGENT_DEFINITION",
+   "Repository": "KoreNetFinal/KoreNet",
+   "Path": ".github/agents/quantum-satellite-mesh.agent.md",
+   "Version": "0.0.0",
+   "Status": "DISCOVERED",
+   "CertificationStatus": "UNCERTIFIED",
+   "LastValidated": "2026-10-06T20:45:33.230425+00:00",
+   "Tags": [
+    "vscode-agent"
+   ]
+  },
+  {
+   "LibraryItemId": "LIB-AGENT-5C3A650C85A8",
+   "Name": "sentinel",
+   "Type": "AGENT_DEFINITION",
+   "Repository": "KoreNetFinal/KoreNet",
+   "Path": ".github/agents/sentinel.agent.md",
+   "Version": "0.0.0",
+   "Status": "DISCOVERED",
+   "CertificationStatus": "UNCERTIFIED",
+   "LastValidated": "2026-10-06T20:45:33.230425+00:00",
+   "Tags": [
+    "vscode-agent"
+   ]
+  },
+  {
+   "LibraryItemId": "LIB-AGENT-7633A0271D9F",
+   "Name": "settlement-reconciliation-agent",
+   "Type": "AGENT_DEFINITION",
+   "Repository": "KoreNetFinal/KoreNet",
+   "Path": ".github/agents/settlement-reconciliation-agent.agent.md",
+   "Version": "0.0.0",
+   "Status": "DISCOVERED",
+   "CertificationStatus": "UNCERTIFIED",
+   "LastValidated": "2026-10-06T20:45:33.230425+00:00",
+   "Tags": [
+    "vscode-agent"
+   ]
+  },
+  {
+   "LibraryItemId": "LIB-AGENT-22DA1E17D37D",
+   "Name": "smart-contract-auditor",
+   "Type": "AGENT_DEFINITION",
+   "Repository": "KoreNetFinal/KoreNet",
+   "Path": ".github/agents/smart-contract-auditor.agent.md",
+   "Version": "0.0.0",
+   "Status": "DISCOVERED",
+   "CertificationStatus": "UNCERTIFIED",
+   "LastValidated": "2026-10-06T20:45:33.230425+00:00",
+   "Tags": [
+    "vscode-agent"
+   ]
+  },
+  {
+   "LibraryItemId": "LIB-AGENT-2F56832AD2DB",
+   "Name": "sniff-sniff",
+   "Type": "AGENT_DEFINITION",
+   "Repository": "KoreNetFinal/KoreNet",
+   "Path": ".github/agents/sniff-sniff.agent.md",
+   "Version": "0.0.0",
+   "Status": "DISCOVERED",
+   "CertificationStatus": "UNCERTIFIED",
+   "LastValidated": "2026-10-06T20:45:33.230425+00:00",
+   "Tags": [
+    "vscode-agent"
+   ]
+  },
+  {
+   "LibraryItemId": "LIB-AGENT-741BF2693012",
+   "Name": "sovereign-cloud",
+   "Type": "AGENT_DEFINITION",
+   "Repository": "KoreNetFinal/KoreNet",
+   "Path": ".github/agents/sovereign-cloud.agent.md",
+   "Version": "0.0.0",
+   "Status": "DISCOVERED",
+   "CertificationStatus": "UNCERTIFIED",
+   "LastValidated": "2026-10-06T20:45:33.230425+00:00",
+   "Tags": [
+    "vscode-agent"
+   ]
+  },
+  {
+   "LibraryItemId": "LIB-AGENT-2B073CB3BD65",
+   "Name": "the-commander",
+   "Type": "AGENT_DEFINITION",
+   "Repository": "KoreNetFinal/KoreNet",
+   "Path": ".github/agents/the-commander.agent.md",
+   "Version": "0.0.0",
+   "Status": "DISCOVERED",
+   "CertificationStatus": "UNCERTIFIED",
+   "LastValidated": "2026-10-06T20:45:33.230425+00:00",
+   "Tags": [
+    "vscode-agent"
+   ]
+  },
+  {
+   "LibraryItemId": "LIB-AGENT-FC0F9A75F76C",
+   "Name": "the-dominatrix",
+   "Type": "AGENT_DEFINITION",
+   "Repository": "KoreNetFinal/KoreNet",
+   "Path": ".github/agents/the-dominatrix.agent.md",
+   "Version": "0.0.0",
+   "Status": "DISCOVERED",
+   "CertificationStatus": "UNCERTIFIED",
+   "LastValidated": "2026-10-06T20:45:33.230425+00:00",
+   "Tags": [
+    "vscode-agent"
+   ]
+  },
+  {
+   "LibraryItemId": "LIB-AGENT-59358A111FA6",
+   "Name": "the-jurist",
+   "Type": "AGENT_DEFINITION",
+   "Repository": "KoreNetFinal/KoreNet",
+   "Path": ".github/agents/the-jurist.agent.md",
+   "Version": "0.0.0",
+   "Status": "DISCOVERED",
+   "CertificationStatus": "UNCERTIFIED",
+   "LastValidated": "2026-10-06T20:45:33.230425+00:00",
+   "Tags": [
+    "vscode-agent"
+   ]
+  },
+  {
+   "LibraryItemId": "LIB-AGENT-B7BA1C52E842",
+   "Name": "the-oracle",
+   "Type": "AGENT_DEFINITION",
+   "Repository": "KoreNetFinal/KoreNet",
+   "Path": ".github/agents/the-oracle.agent.md",
+   "Version": "0.0.0",
+   "Status": "DISCOVERED",
+   "CertificationStatus": "UNCERTIFIED",
+   "LastValidated": "2026-10-06T20:45:33.230425+00:00",
+   "Tags": [
+    "vscode-agent"
+   ]
+  },
+  {
+   "LibraryItemId": "LIB-AGENT-D679CF7E7AF2",
+   "Name": "the-scribe",
+   "Type": "AGENT_DEFINITION",
+   "Repository": "KoreNetFinal/KoreNet",
+   "Path": ".github/agents/the-scribe.agent.md",
+   "Version": "0.0.0",
+   "Status": "DISCOVERED",
+   "CertificationStatus": "UNCERTIFIED",
+   "LastValidated": "2026-10-06T20:45:33.230425+00:00",
+   "Tags": [
+    "vscode-agent"
+   ]
+  },
+  {
+   "LibraryItemId": "LIB-AGENT-3873CB812D4E",
+   "Name": "the-tart",
+   "Type": "AGENT_DEFINITION",
+   "Repository": "KoreNetFinal/KoreNet",
+   "Path": ".github/agents/the-tart.agent.md",
+   "Version": "0.0.0",
+   "Status": "DISCOVERED",
+   "CertificationStatus": "UNCERTIFIED",
+   "LastValidated": "2026-10-06T20:45:33.230425+00:00",
+   "Tags": [
+    "vscode-agent"
+   ]
+  },
+  {
+   "LibraryItemId": "LIB-AGENT-C5351088A85E",
+   "Name": "tokoloshe",
+   "Type": "AGENT_DEFINITION",
+   "Repository": "KoreNetFinal/KoreNet",
+   "Path": ".github/agents/tokoloshe.agent.md",
+   "Version": "0.0.0",
+   "Status": "DISCOVERED",
+   "CertificationStatus": "UNCERTIFIED",
+   "LastValidated": "2026-10-06T20:45:33.230425+00:00",
+   "Tags": [
+    "vscode-agent"
+   ]
+  },
+  {
+   "LibraryItemId": "LIB-AGENT-ACD30D9D2C4F",
+   "Name": "topology-agent",
+   "Type": "AGENT_DEFINITION",
+   "Repository": "KoreNetFinal/KoreNet",
+   "Path": ".github/agents/topology-agent.agent.md",
+   "Version": "0.0.0",
+   "Status": "DISCOVERED",
+   "CertificationStatus": "UNCERTIFIED",
+   "LastValidated": "2026-10-06T20:45:33.230425+00:00",
+   "Tags": [
+    "vscode-agent"
+   ]
+  },
+  {
+   "LibraryItemId": "LIB-AGENT-CDAA9787E4F9",
+   "Name": "worker-swarm",
+   "Type": "AGENT_DEFINITION",
+   "Repository": "KoreNetFinal/KoreNet",
+   "Path": ".github/agents/worker-swarm.agent.md",
+   "Version": "0.0.0",
+   "Status": "DISCOVERED",
+   "CertificationStatus": "UNCERTIFIED",
+   "LastValidated": "2026-10-06T20:45:33.230425+00:00",
+   "Tags": [
+    "vscode-agent"
+   ]
+  },
+  {
+   "LibraryItemId": "LIB-AGENT-5D126422C2AB",
+   "Name": "admiral-togo-copilot-manifest-v77777.7.8.zip",
+   "Type": "AGENT_PACKAGE",
+   "Repository": "KoreNetFinal/KoreNet",
+   "Path": "MSTeamsNotification.Module/TeamsAgentManifests/production_zips/admiral-togo-copilot-manifest-v77777.7.8.zip",
+   "Version": "77777.7.8",
+   "Status": "PUBLISHED",
+   "CertificationStatus": "VALIDATED",
+   "LastValidated": "2026-09-29",
+   "Tags": [
+    "teams-catalog",
+    "org-published"
+   ]
+  },
+  {
+   "LibraryItemId": "LIB-AGENT-A5B3952A6D5E",
+   "Name": "admiral-togo-copilot-manifest-v90.0.0.zip",
+   "Type": "AGENT_PACKAGE",
+   "Repository": "KoreNetFinal/KoreNet",
+   "Path": "MSTeamsNotification.Module/TeamsAgentManifests/production_zips/admiral-togo-copilot-manifest-v90.0.0.zip",
+   "Version": "77777.7.8",
+   "Status": "PUBLISHED",
+   "CertificationStatus": "VALIDATED",
+   "LastValidated": "2026-09-29",
+   "Tags": [
+    "teams-catalog",
+    "org-published"
+   ]
+  },
+  {
+   "LibraryItemId": "LIB-AGENT-C1D2E8379065",
+   "Name": "ananzi-copilot-manifest-v77777.7.8.zip",
+   "Type": "AGENT_PACKAGE",
+   "Repository": "KoreNetFinal/KoreNet",
+   "Path": "MSTeamsNotification.Module/TeamsAgentManifests/production_zips/ananzi-copilot-manifest-v77777.7.8.zip",
+   "Version": "77777.7.8",
+   "Status": "PUBLISHED",
+   "CertificationStatus": "VALIDATED",
+   "LastValidated": "2026-09-29",
+   "Tags": [
+    "teams-catalog",
+    "org-published"
+   ]
+  },
+  {
+   "LibraryItemId": "LIB-AGENT-489C83E8DF67",
+   "Name": "ananzi-copilot-manifest-v90.0.0.zip",
+   "Type": "AGENT_PACKAGE",
+   "Repository": "KoreNetFinal/KoreNet",
+   "Path": "MSTeamsNotification.Module/TeamsAgentManifests/production_zips/ananzi-copilot-manifest-v90.0.0.zip",
+   "Version": "77777.7.8",
+   "Status": "PUBLISHED",
+   "CertificationStatus": "VALIDATED",
+   "LastValidated": "2026-09-29",
+   "Tags": [
+    "teams-catalog",
+    "org-published"
+   ]
+  },
+  {
+   "LibraryItemId": "LIB-AGENT-F2713A5C5B26",
+   "Name": "anna-copilot-manifest-v77777.7.8.zip",
+   "Type": "AGENT_PACKAGE",
+   "Repository": "KoreNetFinal/KoreNet",
+   "Path": "MSTeamsNotification.Module/TeamsAgentManifests/production_zips/anna-copilot-manifest-v77777.7.8.zip",
+   "Version": "77777.7.8",
+   "Status": "PUBLISHED",
+   "CertificationStatus": "VALIDATED",
+   "LastValidated": "2026-09-29",
+   "Tags": [
+    "teams-catalog",
+    "org-published"
+   ]
+  },
+  {
+   "LibraryItemId": "LIB-AGENT-81690F38C13F",
+   "Name": "anna-copilot-manifest-v90.0.0.zip",
+   "Type": "AGENT_PACKAGE",
+   "Repository": "KoreNetFinal/KoreNet",
+   "Path": "MSTeamsNotification.Module/TeamsAgentManifests/production_zips/anna-copilot-manifest-v90.0.0.zip",
+   "Version": "77777.7.8",
+   "Status": "PUBLISHED",
+   "CertificationStatus": "VALIDATED",
+   "LastValidated": "2026-09-29",
+   "Tags": [
+    "teams-catalog",
+    "org-published"
+   ]
+  },
+  {
+   "LibraryItemId": "LIB-AGENT-BADA9AF7EC5A",
+   "Name": "autonomous-operator-copilot-manifest-v77777.7.8.zip",
+   "Type": "AGENT_PACKAGE",
+   "Repository": "KoreNetFinal/KoreNet",
+   "Path": "MSTeamsNotification.Module/TeamsAgentManifests/production_zips/autonomous-operator-copilot-manifest-v77777.7.8.zip",
+   "Version": "77777.7.8",
+   "Status": "PUBLISHED",
+   "CertificationStatus": "VALIDATED",
+   "LastValidated": "2026-09-29",
+   "Tags": [
+    "teams-catalog",
+    "org-published"
+   ]
+  },
+  {
+   "LibraryItemId": "LIB-AGENT-DC5FE3041CED",
+   "Name": "autonomous-operator-copilot-manifest-v90.0.0.zip",
+   "Type": "AGENT_PACKAGE",
+   "Repository": "KoreNetFinal/KoreNet",
+   "Path": "MSTeamsNotification.Module/TeamsAgentManifests/production_zips/autonomous-operator-copilot-manifest-v90.0.0.zip",
+   "Version": "77777.7.8",
+   "Status": "PUBLISHED",
+   "CertificationStatus": "VALIDATED",
+   "LastValidated": "2026-09-29",
+   "Tags": [
+    "teams-catalog",
+    "org-published"
+   ]
+  },
+  {
+   "LibraryItemId": "LIB-AGENT-43D96F666C03",
+   "Name": "benjii-prime-copilot-manifest-v77777.7.8.zip",
+   "Type": "AGENT_PACKAGE",
+   "Repository": "KoreNetFinal/KoreNet",
+   "Path": "MSTeamsNotification.Module/TeamsAgentManifests/production_zips/benjii-prime-copilot-manifest-v77777.7.8.zip",
+   "Version": "77777.7.8",
+   "Status": "PUBLISHED",
+   "CertificationStatus": "VALIDATED",
+   "LastValidated": "2026-09-29",
+   "Tags": [
+    "teams-catalog",
+    "org-published"
+   ]
+  },
+  {
+   "LibraryItemId": "LIB-AGENT-7A58696EB402",
+   "Name": "benjii-prime-copilot-manifest-v90.0.0.zip",
+   "Type": "AGENT_PACKAGE",
+   "Repository": "KoreNetFinal/KoreNet",
+   "Path": "MSTeamsNotification.Module/TeamsAgentManifests/production_zips/benjii-prime-copilot-manifest-v90.0.0.zip",
+   "Version": "77777.7.8",
+   "Status": "PUBLISHED",
+   "CertificationStatus": "VALIDATED",
+   "LastValidated": "2026-09-29",
+   "Tags": [
+    "teams-catalog",
+    "org-published"
+   ]
+  },
+  {
+   "LibraryItemId": "LIB-AGENT-0E894AFDEA10",
+   "Name": "benjii-prime-copilot-manifest-v90014.0.0.zip",
+   "Type": "AGENT_PACKAGE",
+   "Repository": "KoreNetFinal/KoreNet",
+   "Path": "MSTeamsNotification.Module/TeamsAgentManifests/production_zips/benjii-prime-copilot-manifest-v90014.0.0.zip",
+   "Version": "77777.7.8",
+   "Status": "PUBLISHED",
+   "CertificationStatus": "VALIDATED",
+   "LastValidated": "2026-09-29",
+   "Tags": [
+    "teams-catalog",
+    "org-published"
+   ]
+  },
+  {
+   "LibraryItemId": "LIB-AGENT-0D8137FD2D20",
+   "Name": "bob-the-builder-copilot-manifest-v77777.7.8.zip",
+   "Type": "AGENT_PACKAGE",
+   "Repository": "KoreNetFinal/KoreNet",
+   "Path": "MSTeamsNotification.Module/TeamsAgentManifests/production_zips/bob-the-builder-copilot-manifest-v77777.7.8.zip",
+   "Version": "77777.7.8",
+   "Status": "PUBLISHED",
+   "CertificationStatus": "VALIDATED",
+   "LastValidated": "2026-09-29",
+   "Tags": [
+    "teams-catalog",
+    "org-published"
+   ]
+  },
+  {
+   "LibraryItemId": "LIB-AGENT-5E008946824E",
+   "Name": "bob-the-builder-copilot-manifest-v90.0.0.zip",
+   "Type": "AGENT_PACKAGE",
+   "Repository": "KoreNetFinal/KoreNet",
+   "Path": "MSTeamsNotification.Module/TeamsAgentManifests/production_zips/bob-the-builder-copilot-manifest-v90.0.0.zip",
+   "Version": "77777.7.8",
+   "Status": "PUBLISHED",
+   "CertificationStatus": "VALIDATED",
+   "LastValidated": "2026-09-29",
+   "Tags": [
+    "teams-catalog",
+    "org-published"
+   ]
+  },
+  {
+   "LibraryItemId": "LIB-AGENT-50700FED7464",
+   "Name": "bob-the-builder-copilot-manifest-v90014.0.0.zip",
+   "Type": "AGENT_PACKAGE",
+   "Repository": "KoreNetFinal/KoreNet",
+   "Path": "MSTeamsNotification.Module/TeamsAgentManifests/production_zips/bob-the-builder-copilot-manifest-v90014.0.0.zip",
+   "Version": "77777.7.8",
+   "Status": "PUBLISHED",
+   "CertificationStatus": "VALIDATED",
+   "LastValidated": "2026-09-29",
+   "Tags": [
+    "teams-catalog",
+    "org-published"
+   ]
+  },
+  {
+   "LibraryItemId": "LIB-AGENT-4A526781B606",
+   "Name": "bryan-fury-copilot-manifest-v77777.7.8.zip",
+   "Type": "AGENT_PACKAGE",
+   "Repository": "KoreNetFinal/KoreNet",
+   "Path": "MSTeamsNotification.Module/TeamsAgentManifests/production_zips/bryan-fury-copilot-manifest-v77777.7.8.zip",
+   "Version": "77777.7.8",
+   "Status": "PUBLISHED",
+   "CertificationStatus": "VALIDATED",
+   "LastValidated": "2026-09-29",
+   "Tags": [
+    "teams-catalog",
+    "org-published"
+   ]
+  },
+  {
+   "LibraryItemId": "LIB-AGENT-EFBBCDFECC16",
+   "Name": "bryan-fury-copilot-manifest-v90.0.0.zip",
+   "Type": "AGENT_PACKAGE",
+   "Repository": "KoreNetFinal/KoreNet",
+   "Path": "MSTeamsNotification.Module/TeamsAgentManifests/production_zips/bryan-fury-copilot-manifest-v90.0.0.zip",
+   "Version": "77777.7.8",
+   "Status": "PUBLISHED",
+   "CertificationStatus": "VALIDATED",
+   "LastValidated": "2026-09-29",
+   "Tags": [
+    "teams-catalog",
+    "org-published"
+   ]
+  },
+  {
+   "LibraryItemId": "LIB-AGENT-1F29E744BFE3",
+   "Name": "bunny-copilot-manifest-v77777.7.8.zip",
+   "Type": "AGENT_PACKAGE",
+   "Repository": "KoreNetFinal/KoreNet",
+   "Path": "MSTeamsNotification.Module/TeamsAgentManifests/production_zips/bunny-copilot-manifest-v77777.7.8.zip",
+   "Version": "77777.7.8",
+   "Status": "PUBLISHED",
+   "CertificationStatus": "VALIDATED",
+   "LastValidated": "2026-09-29",
+   "Tags": [
+    "teams-catalog",
+    "org-published"
+   ]
+  },
+  {
+   "LibraryItemId": "LIB-AGENT-F081419B970C",
+   "Name": "bunny-copilot-manifest-v90.0.0.zip",
+   "Type": "AGENT_PACKAGE",
+   "Repository": "KoreNetFinal/KoreNet",
+   "Path": "MSTeamsNotification.Module/TeamsAgentManifests/production_zips/bunny-copilot-manifest-v90.0.0.zip",
+   "Version": "77777.7.8",
+   "Status": "PUBLISHED",
+   "CertificationStatus": "VALIDATED",
+   "LastValidated": "2026-09-29",
+   "Tags": [
+    "teams-catalog",
+    "org-published"
+   ]
+  },
+  {
+   "LibraryItemId": "LIB-AGENT-025876D17C64",
+   "Name": "captain-balto-copilot-manifest-v77777.7.8.zip",
+   "Type": "AGENT_PACKAGE",
+   "Repository": "KoreNetFinal/KoreNet",
+   "Path": "MSTeamsNotification.Module/TeamsAgentManifests/production_zips/captain-balto-copilot-manifest-v77777.7.8.zip",
+   "Version": "77777.7.8",
+   "Status": "PUBLISHED",
+   "CertificationStatus": "VALIDATED",
+   "LastValidated": "2026-09-29",
+   "Tags": [
+    "teams-catalog",
+    "org-published"
+   ]
+  },
+  {
+   "LibraryItemId": "LIB-AGENT-99645F5F7B2B",
+   "Name": "captain-balto-copilot-manifest-v90.0.0.zip",
+   "Type": "AGENT_PACKAGE",
+   "Repository": "KoreNetFinal/KoreNet",
+   "Path": "MSTeamsNotification.Module/TeamsAgentManifests/production_zips/captain-balto-copilot-manifest-v90.0.0.zip",
+   "Version": "77777.7.8",
+   "Status": "PUBLISHED",
+   "CertificationStatus": "VALIDATED",
+   "LastValidated": "2026-09-29",
+   "Tags": [
+    "teams-catalog",
+    "org-published"
+   ]
+  },
+  {
+   "LibraryItemId": "LIB-AGENT-32F82F759B04",
+   "Name": "captain-benton-copilot-manifest-v77777.7.8.zip",
+   "Type": "AGENT_PACKAGE",
+   "Repository": "KoreNetFinal/KoreNet",
+   "Path": "MSTeamsNotification.Module/TeamsAgentManifests/production_zips/captain-benton-copilot-manifest-v77777.7.8.zip",
+   "Version": "77777.7.8",
+   "Status": "PUBLISHED",
+   "CertificationStatus": "VALIDATED",
+   "LastValidated": "2026-09-29",
+   "Tags": [
+    "teams-catalog",
+    "org-published"
+   ]
+  },
+  {
+   "LibraryItemId": "LIB-AGENT-E3B1386BD7E5",
+   "Name": "captain-benton-copilot-manifest-v90.0.0.zip",
+   "Type": "AGENT_PACKAGE",
+   "Repository": "KoreNetFinal/KoreNet",
+   "Path": "MSTeamsNotification.Module/TeamsAgentManifests/production_zips/captain-benton-copilot-manifest-v90.0.0.zip",
+   "Version": "77777.7.8",
+   "Status": "PUBLISHED",
+   "CertificationStatus": "VALIDATED",
+   "LastValidated": "2026-09-29",
+   "Tags": [
+    "teams-catalog",
+    "org-published"
+   ]
+  },
+  {
+   "LibraryItemId": "LIB-AGENT-BD7ECA6DEF1E",
+   "Name": "chain-index-agent-copilot-manifest-v77777.7.8.zip",
+   "Type": "AGENT_PACKAGE",
+   "Repository": "KoreNetFinal/KoreNet",
+   "Path": "MSTeamsNotification.Module/TeamsAgentManifests/production_zips/chain-index-agent-copilot-manifest-v77777.7.8.zip",
+   "Version": "77777.7.8",
+   "Status": "PUBLISHED",
+   "CertificationStatus": "VALIDATED",
+   "LastValidated": "2026-09-29",
+   "Tags": [
+    "teams-catalog",
+    "org-published"
+   ]
+  },
+  {
+   "LibraryItemId": "LIB-AGENT-1AD9054898DC",
+   "Name": "chain-index-agent-copilot-manifest-v90.0.0.zip",
+   "Type": "AGENT_PACKAGE",
+   "Repository": "KoreNetFinal/KoreNet",
+   "Path": "MSTeamsNotification.Module/TeamsAgentManifests/production_zips/chain-index-agent-copilot-manifest-v90.0.0.zip",
+   "Version": "77777.7.8",
+   "Status": "PUBLISHED",
+   "CertificationStatus": "VALIDATED",
+   "LastValidated": "2026-09-29",
+   "Tags": [
+    "teams-catalog",
+    "org-published"
+   ]
+  },
+  {
+   "LibraryItemId": "LIB-AGENT-A7AAF0ADD193",
+   "Name": "copilot-prime-copilot-manifest-v77777.7.8.zip",
+   "Type": "AGENT_PACKAGE",
+   "Repository": "KoreNetFinal/KoreNet",
+   "Path": "MSTeamsNotification.Module/TeamsAgentManifests/production_zips/copilot-prime-copilot-manifest-v77777.7.8.zip",
+   "Version": "77777.7.8",
+   "Status": "PUBLISHED",
+   "CertificationStatus": "VALIDATED",
+   "LastValidated": "2026-09-29",
+   "Tags": [
+    "teams-catalog",
+    "org-published"
+   ]
+  },
+  {
+   "LibraryItemId": "LIB-AGENT-08AB9575DA5B",
+   "Name": "copilot-prime-copilot-manifest-v90.0.0.zip",
+   "Type": "AGENT_PACKAGE",
+   "Repository": "KoreNetFinal/KoreNet",
+   "Path": "MSTeamsNotification.Module/TeamsAgentManifests/production_zips/copilot-prime-copilot-manifest-v90.0.0.zip",
+   "Version": "77777.7.8",
+   "Status": "PUBLISHED",
+   "CertificationStatus": "VALIDATED",
+   "LastValidated": "2026-09-29",
+   "Tags": [
+    "teams-catalog",
+    "org-published"
+   ]
+  },
+  {
+   "LibraryItemId": "LIB-AGENT-1C01E7DBDC9F",
+   "Name": "copilot-prime-copilot-manifest-v90014.0.0.zip",
+   "Type": "AGENT_PACKAGE",
+   "Repository": "KoreNetFinal/KoreNet",
+   "Path": "MSTeamsNotification.Module/TeamsAgentManifests/production_zips/copilot-prime-copilot-manifest-v90014.0.0.zip",
+   "Version": "77777.7.8",
+   "Status": "PUBLISHED",
+   "CertificationStatus": "VALIDATED",
+   "LastValidated": "2026-09-29",
+   "Tags": [
+    "teams-catalog",
+    "org-published"
+   ]
+  },
+  {
+   "LibraryItemId": "LIB-AGENT-951409719C6B",
+   "Name": "corridor-agent-copilot-manifest-v77777.7.8.zip",
+   "Type": "AGENT_PACKAGE",
+   "Repository": "KoreNetFinal/KoreNet",
+   "Path": "MSTeamsNotification.Module/TeamsAgentManifests/production_zips/corridor-agent-copilot-manifest-v77777.7.8.zip",
+   "Version": "77777.7.8",
+   "Status": "PUBLISHED",
+   "CertificationStatus": "VALIDATED",
+   "LastValidated": "2026-09-29",
+   "Tags": [
+    "teams-catalog",
+    "org-published"
+   ]
+  },
+  {
+   "LibraryItemId": "LIB-AGENT-94EE677E7D58",
+   "Name": "corridor-agent-copilot-manifest-v90.0.0.zip",
+   "Type": "AGENT_PACKAGE",
+   "Repository": "KoreNetFinal/KoreNet",
+   "Path": "MSTeamsNotification.Module/TeamsAgentManifests/production_zips/corridor-agent-copilot-manifest-v90.0.0.zip",
+   "Version": "77777.7.8",
+   "Status": "PUBLISHED",
+   "CertificationStatus": "VALIDATED",
+   "LastValidated": "2026-09-29",
+   "Tags": [
+    "teams-catalog",
+    "org-published"
+   ]
+  },
+  {
+   "LibraryItemId": "LIB-AGENT-3487838B4F1A",
+   "Name": "emperor-satoshi-copilot-manifest-v77777.7.8.zip",
+   "Type": "AGENT_PACKAGE",
+   "Repository": "KoreNetFinal/KoreNet",
+   "Path": "MSTeamsNotification.Module/TeamsAgentManifests/production_zips/emperor-satoshi-copilot-manifest-v77777.7.8.zip",
+   "Version": "77777.7.8",
+   "Status": "PUBLISHED",
+   "CertificationStatus": "VALIDATED",
+   "LastValidated": "2026-09-29",
+   "Tags": [
+    "teams-catalog",
+    "org-published"
+   ]
+  },
+  {
+   "LibraryItemId": "LIB-AGENT-0D12DE638D91",
+   "Name": "emperor-satoshi-copilot-manifest-v90.0.0.zip",
+   "Type": "AGENT_PACKAGE",
+   "Repository": "KoreNetFinal/KoreNet",
+   "Path": "MSTeamsNotification.Module/TeamsAgentManifests/production_zips/emperor-satoshi-copilot-manifest-v90.0.0.zip",
+   "Version": "77777.7.8",
+   "Status": "PUBLISHED",
+   "CertificationStatus": "VALIDATED",
+   "LastValidated": "2026-09-29",
+   "Tags": [
+    "teams-catalog",
+    "org-published"
+   ]
+  },
+  {
+   "LibraryItemId": "LIB-AGENT-2BC28EB60010",
+   "Name": "eternal-dragon-kingdom-copilot-manifest-v77777.7.8.zip",
+   "Type": "AGENT_PACKAGE",
+   "Repository": "KoreNetFinal/KoreNet",
+   "Path": "MSTeamsNotification.Module/TeamsAgentManifests/production_zips/eternal-dragon-kingdom-copilot-manifest-v77777.7.8.zip",
+   "Version": "77777.7.8",
+   "Status": "PUBLISHED",
+   "CertificationStatus": "VALIDATED",
+   "LastValidated": "2026-09-29",
+   "Tags": [
+    "teams-catalog",
+    "org-published"
+   ]
+  },
+  {
+   "LibraryItemId": "LIB-AGENT-D05FCB527526",
+   "Name": "eternal-dragon-kingdom-copilot-manifest-v90.0.0.zip",
+   "Type": "AGENT_PACKAGE",
+   "Repository": "KoreNetFinal/KoreNet",
+   "Path": "MSTeamsNotification.Module/TeamsAgentManifests/production_zips/eternal-dragon-kingdom-copilot-manifest-v90.0.0.zip",
+   "Version": "77777.7.8",
+   "Status": "PUBLISHED",
+   "CertificationStatus": "VALIDATED",
+   "LastValidated": "2026-09-29",
+   "Tags": [
+    "teams-catalog",
+    "org-published"
+   ]
+  },
+  {
+   "LibraryItemId": "LIB-AGENT-FA59ED7A72BE",
+   "Name": "frontliners-copilot-manifest-v77777.7.8.zip",
+   "Type": "AGENT_PACKAGE",
+   "Repository": "KoreNetFinal/KoreNet",
+   "Path": "MSTeamsNotification.Module/TeamsAgentManifests/production_zips/frontliners-copilot-manifest-v77777.7.8.zip",
+   "Version": "77777.7.8",
+   "Status": "PUBLISHED",
+   "CertificationStatus": "VALIDATED",
+   "LastValidated": "2026-09-29",
+   "Tags": [
+    "teams-catalog",
+    "org-published"
+   ]
+  },
+  {
+   "LibraryItemId": "LIB-AGENT-B011A96B6930",
+   "Name": "frontliners-copilot-manifest-v90.0.0.zip",
+   "Type": "AGENT_PACKAGE",
+   "Repository": "KoreNetFinal/KoreNet",
+   "Path": "MSTeamsNotification.Module/TeamsAgentManifests/production_zips/frontliners-copilot-manifest-v90.0.0.zip",
+   "Version": "77777.7.8",
+   "Status": "PUBLISHED",
+   "CertificationStatus": "VALIDATED",
+   "LastValidated": "2026-09-29",
+   "Tags": [
+    "teams-catalog",
+    "org-published"
+   ]
+  },
+  {
+   "LibraryItemId": "LIB-AGENT-23E024AD2C35",
+   "Name": "graph-agent-copilot-manifest-v77777.7.8.zip",
+   "Type": "AGENT_PACKAGE",
+   "Repository": "KoreNetFinal/KoreNet",
+   "Path": "MSTeamsNotification.Module/TeamsAgentManifests/production_zips/graph-agent-copilot-manifest-v77777.7.8.zip",
+   "Version": "77777.7.8",
+   "Status": "PUBLISHED",
+   "CertificationStatus": "VALIDATED",
+   "LastValidated": "2026-09-29",
+   "Tags": [
+    "teams-catalog",
+    "org-published"
+   ]
+  },
+  {
+   "LibraryItemId": "LIB-AGENT-D60FD8D66317",
+   "Name": "graph-agent-copilot-manifest-v90.0.0.zip",
+   "Type": "AGENT_PACKAGE",
+   "Repository": "KoreNetFinal/KoreNet",
+   "Path": "MSTeamsNotification.Module/TeamsAgentManifests/production_zips/graph-agent-copilot-manifest-v90.0.0.zip",
+   "Version": "77777.7.8",
+   "Status": "PUBLISHED",
+   "CertificationStatus": "VALIDATED",
+   "LastValidated": "2026-09-29",
+   "Tags": [
+    "teams-catalog",
+    "org-published"
+   ]
+  },
+  {
+   "LibraryItemId": "LIB-AGENT-C296A65F7DF5",
+   "Name": "hachiko-copilot-manifest-v77777.7.8.zip",
+   "Type": "AGENT_PACKAGE",
+   "Repository": "KoreNetFinal/KoreNet",
+   "Path": "MSTeamsNotification.Module/TeamsAgentManifests/production_zips/hachiko-copilot-manifest-v77777.7.8.zip",
+   "Version": "77777.7.8",
+   "Status": "PUBLISHED",
+   "CertificationStatus": "VALIDATED",
+   "LastValidated": "2026-09-29",
+   "Tags": [
+    "teams-catalog",
+    "org-published"
+   ]
+  },
+  {
+   "LibraryItemId": "LIB-AGENT-A503413BF0CB",
+   "Name": "hachiko-copilot-manifest-v90.0.0.zip",
+   "Type": "AGENT_PACKAGE",
+   "Repository": "KoreNetFinal/KoreNet",
+   "Path": "MSTeamsNotification.Module/TeamsAgentManifests/production_zips/hachiko-copilot-manifest-v90.0.0.zip",
+   "Version": "77777.7.8",
+   "Status": "PUBLISHED",
+   "CertificationStatus": "VALIDATED",
+   "LastValidated": "2026-09-29",
+   "Tags": [
+    "teams-catalog",
+    "org-published"
+   ]
+  },
+  {
+   "LibraryItemId": "LIB-AGENT-A2E019100E94",
+   "Name": "hardkore-team-copilot-manifest-v77777.7.8.zip",
+   "Type": "AGENT_PACKAGE",
+   "Repository": "KoreNetFinal/KoreNet",
+   "Path": "MSTeamsNotification.Module/TeamsAgentManifests/production_zips/hardkore-team-copilot-manifest-v77777.7.8.zip",
+   "Version": "77777.7.8",
+   "Status": "PUBLISHED",
+   "CertificationStatus": "VALIDATED",
+   "LastValidated": "2026-09-29",
+   "Tags": [
+    "teams-catalog",
+    "org-published"
+   ]
+  },
+  {
+   "LibraryItemId": "LIB-AGENT-52B9ED05C322",
+   "Name": "hardkore-team-copilot-manifest-v90.0.0.zip",
+   "Type": "AGENT_PACKAGE",
+   "Repository": "KoreNetFinal/KoreNet",
+   "Path": "MSTeamsNotification.Module/TeamsAgentManifests/production_zips/hardkore-team-copilot-manifest-v90.0.0.zip",
+   "Version": "77777.7.8",
+   "Status": "PUBLISHED",
+   "CertificationStatus": "VALIDATED",
+   "LastValidated": "2026-09-29",
+   "Tags": [
+    "teams-catalog",
+    "org-published"
+   ]
+  },
+  {
+   "LibraryItemId": "LIB-AGENT-7CB6BDCA2C75",
+   "Name": "hardkore-team-copilot-manifest-v90014.0.0.zip",
+   "Type": "AGENT_PACKAGE",
+   "Repository": "KoreNetFinal/KoreNet",
+   "Path": "MSTeamsNotification.Module/TeamsAgentManifests/production_zips/hardkore-team-copilot-manifest-v90014.0.0.zip",
+   "Version": "77777.7.8",
+   "Status": "PUBLISHED",
+   "CertificationStatus": "VALIDATED",
+   "LastValidated": "2026-09-29",
+   "Tags": [
+    "teams-catalog",
+    "org-published"
+   ]
+  },
+  {
+   "LibraryItemId": "LIB-AGENT-CF6DA2AD61CD",
+   "Name": "hummingbird-copilot-manifest-v77777.7.8.zip",
+   "Type": "AGENT_PACKAGE",
+   "Repository": "KoreNetFinal/KoreNet",
+   "Path": "MSTeamsNotification.Module/TeamsAgentManifests/production_zips/hummingbird-copilot-manifest-v77777.7.8.zip",
+   "Version": "77777.7.8",
+   "Status": "PUBLISHED",
+   "CertificationStatus": "VALIDATED",
+   "LastValidated": "2026-09-29",
+   "Tags": [
+    "teams-catalog",
+    "org-published"
+   ]
+  },
+  {
+   "LibraryItemId": "LIB-AGENT-C5A5C94012F7",
+   "Name": "hummingbird-copilot-manifest-v90.0.0.zip",
+   "Type": "AGENT_PACKAGE",
+   "Repository": "KoreNetFinal/KoreNet",
+   "Path": "MSTeamsNotification.Module/TeamsAgentManifests/production_zips/hummingbird-copilot-manifest-v90.0.0.zip",
+   "Version": "77777.7.8",
+   "Status": "PUBLISHED",
+   "CertificationStatus": "VALIDATED",
+   "LastValidated": "2026-09-29",
+   "Tags": [
+    "teams-catalog",
+    "org-published"
+   ]
+  },
+  {
+   "LibraryItemId": "LIB-AGENT-43EB2EF51AB5",
+   "Name": "hydration-agent-copilot-manifest-v77777.7.8.zip",
+   "Type": "AGENT_PACKAGE",
+   "Repository": "KoreNetFinal/KoreNet",
+   "Path": "MSTeamsNotification.Module/TeamsAgentManifests/production_zips/hydration-agent-copilot-manifest-v77777.7.8.zip",
+   "Version": "77777.7.8",
+   "Status": "PUBLISHED",
+   "CertificationStatus": "VALIDATED",
+   "LastValidated": "2026-09-29",
+   "Tags": [
+    "teams-catalog",
+    "org-published"
+   ]
+  },
+  {
+   "LibraryItemId": "LIB-AGENT-55CA5125B6F5",
+   "Name": "hydration-agent-copilot-manifest-v90.0.0.zip",
+   "Type": "AGENT_PACKAGE",
+   "Repository": "KoreNetFinal/KoreNet",
+   "Path": "MSTeamsNotification.Module/TeamsAgentManifests/production_zips/hydration-agent-copilot-manifest-v90.0.0.zip",
+   "Version": "77777.7.8",
+   "Status": "PUBLISHED",
+   "CertificationStatus": "VALIDATED",
+   "LastValidated": "2026-09-29",
+   "Tags": [
+    "teams-catalog",
+    "org-published"
+   ]
+  },
+  {
+   "LibraryItemId": "LIB-AGENT-08519A2DD144",
+   "Name": "inspector-gadget-copilot-manifest-v77777.7.8.zip",
+   "Type": "AGENT_PACKAGE",
+   "Repository": "KoreNetFinal/KoreNet",
+   "Path": "MSTeamsNotification.Module/TeamsAgentManifests/production_zips/inspector-gadget-copilot-manifest-v77777.7.8.zip",
+   "Version": "77777.7.8",
+   "Status": "PUBLISHED",
+   "CertificationStatus": "VALIDATED",
+   "LastValidated": "2026-09-29",
+   "Tags": [
+    "teams-catalog",
+    "org-published"
+   ]
+  },
+  {
+   "LibraryItemId": "LIB-AGENT-7175C1B419E0",
+   "Name": "inspector-gadget-copilot-manifest-v90.0.0.zip",
+   "Type": "AGENT_PACKAGE",
+   "Repository": "KoreNetFinal/KoreNet",
+   "Path": "MSTeamsNotification.Module/TeamsAgentManifests/production_zips/inspector-gadget-copilot-manifest-v90.0.0.zip",
+   "Version": "77777.7.8",
+   "Status": "PUBLISHED",
+   "CertificationStatus": "VALIDATED",
+   "LastValidated": "2026-09-29",
+   "Tags": [
+    "teams-catalog",
+    "org-published"
+   ]
+  },
+  {
+   "LibraryItemId": "LIB-AGENT-F34F1A0CC446",
+   "Name": "invisible-force-copilot-manifest-v77777.7.8.zip",
+   "Type": "AGENT_PACKAGE",
+   "Repository": "KoreNetFinal/KoreNet",
+   "Path": "MSTeamsNotification.Module/TeamsAgentManifests/production_zips/invisible-force-copilot-manifest-v77777.7.8.zip",
+   "Version": "77777.7.8",
+   "Status": "PUBLISHED",
+   "CertificationStatus": "VALIDATED",
+   "LastValidated": "2026-09-29",
+   "Tags": [
+    "teams-catalog",
+    "org-published"
+   ]
+  },
+  {
+   "LibraryItemId": "LIB-AGENT-10266C058499",
+   "Name": "invisible-force-copilot-manifest-v90.0.0.zip",
+   "Type": "AGENT_PACKAGE",
+   "Repository": "KoreNetFinal/KoreNet",
+   "Path": "MSTeamsNotification.Module/TeamsAgentManifests/production_zips/invisible-force-copilot-manifest-v90.0.0.zip",
+   "Version": "77777.7.8",
+   "Status": "PUBLISHED",
+   "CertificationStatus": "VALIDATED",
+   "LastValidated": "2026-09-29",
+   "Tags": [
+    "teams-catalog",
+    "org-published"
+   ]
+  },
+  {
+   "LibraryItemId": "LIB-AGENT-FAB05F10BCBB",
+   "Name": "invisible-hand-copilot-manifest-v77777.7.8.zip",
+   "Type": "AGENT_PACKAGE",
+   "Repository": "KoreNetFinal/KoreNet",
+   "Path": "MSTeamsNotification.Module/TeamsAgentManifests/production_zips/invisible-hand-copilot-manifest-v77777.7.8.zip",
+   "Version": "77777.7.8",
+   "Status": "PUBLISHED",
+   "CertificationStatus": "VALIDATED",
+   "LastValidated": "2026-09-29",
+   "Tags": [
+    "teams-catalog",
+    "org-published"
+   ]
+  },
+  {
+   "LibraryItemId": "LIB-AGENT-D4F36A2E2BCF",
+   "Name": "invisible-hand-copilot-manifest-v90.0.0.zip",
+   "Type": "AGENT_PACKAGE",
+   "Repository": "KoreNetFinal/KoreNet",
+   "Path": "MSTeamsNotification.Module/TeamsAgentManifests/production_zips/invisible-hand-copilot-manifest-v90.0.0.zip",
+   "Version": "77777.7.8",
+   "Status": "PUBLISHED",
+   "CertificationStatus": "VALIDATED",
+   "LastValidated": "2026-09-29",
+   "Tags": [
+    "teams-catalog",
+    "org-published"
+   ]
+  },
+  {
+   "LibraryItemId": "LIB-AGENT-CA6EF4B02132",
+   "Name": "king-kong-copilot-manifest-v77777.7.8.zip",
+   "Type": "AGENT_PACKAGE",
+   "Repository": "KoreNetFinal/KoreNet",
+   "Path": "MSTeamsNotification.Module/TeamsAgentManifests/production_zips/king-kong-copilot-manifest-v77777.7.8.zip",
+   "Version": "77777.7.8",
+   "Status": "PUBLISHED",
+   "CertificationStatus": "VALIDATED",
+   "LastValidated": "2026-09-29",
+   "Tags": [
+    "teams-catalog",
+    "org-published"
+   ]
+  },
+  {
+   "LibraryItemId": "LIB-AGENT-76B24F5A975A",
+   "Name": "king-kong-copilot-manifest-v90.0.0.zip",
+   "Type": "AGENT_PACKAGE",
+   "Repository": "KoreNetFinal/KoreNet",
+   "Path": "MSTeamsNotification.Module/TeamsAgentManifests/production_zips/king-kong-copilot-manifest-v90.0.0.zip",
+   "Version": "77777.7.8",
+   "Status": "PUBLISHED",
+   "CertificationStatus": "VALIDATED",
+   "LastValidated": "2026-09-29",
+   "Tags": [
+    "teams-catalog",
+    "org-published"
+   ]
+  },
+  {
+   "LibraryItemId": "LIB-AGENT-65D8E1089D0B",
+   "Name": "kore-ops-01-copilot-manifest-v77777.7.8.zip",
+   "Type": "AGENT_PACKAGE",
+   "Repository": "KoreNetFinal/KoreNet",
+   "Path": "MSTeamsNotification.Module/TeamsAgentManifests/production_zips/kore-ops-01-copilot-manifest-v77777.7.8.zip",
+   "Version": "77777.7.8",
+   "Status": "PUBLISHED",
+   "CertificationStatus": "VALIDATED",
+   "LastValidated": "2026-09-29",
+   "Tags": [
+    "teams-catalog",
+    "org-published"
+   ]
+  },
+  {
+   "LibraryItemId": "LIB-AGENT-6A39D4E60191",
+   "Name": "kore-ops-01-copilot-manifest-v90.0.0.zip",
+   "Type": "AGENT_PACKAGE",
+   "Repository": "KoreNetFinal/KoreNet",
+   "Path": "MSTeamsNotification.Module/TeamsAgentManifests/production_zips/kore-ops-01-copilot-manifest-v90.0.0.zip",
+   "Version": "77777.7.8",
+   "Status": "PUBLISHED",
+   "CertificationStatus": "VALIDATED",
+   "LastValidated": "2026-09-29",
+   "Tags": [
+    "teams-catalog",
+    "org-published"
+   ]
+  },
+  {
+   "LibraryItemId": "LIB-AGENT-62ADF2E8FDA5",
+   "Name": "koredoctor-copilot-manifest-v77777.7.8.zip",
+   "Type": "AGENT_PACKAGE",
+   "Repository": "KoreNetFinal/KoreNet",
+   "Path": "MSTeamsNotification.Module/TeamsAgentManifests/production_zips/koredoctor-copilot-manifest-v77777.7.8.zip",
+   "Version": "77777.7.8",
+   "Status": "PUBLISHED",
+   "CertificationStatus": "VALIDATED",
+   "LastValidated": "2026-09-29",
+   "Tags": [
+    "teams-catalog",
+    "org-published"
+   ]
+  },
+  {
+   "LibraryItemId": "LIB-AGENT-D54EE106AD53",
+   "Name": "koredoctor-copilot-manifest-v90.0.0.zip",
+   "Type": "AGENT_PACKAGE",
+   "Repository": "KoreNetFinal/KoreNet",
+   "Path": "MSTeamsNotification.Module/TeamsAgentManifests/production_zips/koredoctor-copilot-manifest-v90.0.0.zip",
+   "Version": "77777.7.8",
+   "Status": "PUBLISHED",
+   "CertificationStatus": "VALIDATED",
+   "LastValidated": "2026-09-29",
+   "Tags": [
+    "teams-catalog",
+    "org-published"
+   ]
+  },
+  {
+   "LibraryItemId": "LIB-AGENT-375251C0CDD1",
+   "Name": "korehq-copilot-manifest-v77777.7.8.zip",
+   "Type": "AGENT_PACKAGE",
+   "Repository": "KoreNetFinal/KoreNet",
+   "Path": "MSTeamsNotification.Module/TeamsAgentManifests/production_zips/korehq-copilot-manifest-v77777.7.8.zip",
+   "Version": "77777.7.8",
+   "Status": "PUBLISHED",
+   "CertificationStatus": "VALIDATED",
+   "LastValidated": "2026-09-29",
+   "Tags": [
+    "teams-catalog",
+    "org-published"
+   ]
+  },
+  {
+   "LibraryItemId": "LIB-AGENT-DE1257C10F5B",
+   "Name": "korehq-copilot-manifest-v90.0.0.zip",
+   "Type": "AGENT_PACKAGE",
+   "Repository": "KoreNetFinal/KoreNet",
+   "Path": "MSTeamsNotification.Module/TeamsAgentManifests/production_zips/korehq-copilot-manifest-v90.0.0.zip",
+   "Version": "77777.7.8",
+   "Status": "PUBLISHED",
+   "CertificationStatus": "VALIDATED",
+   "LastValidated": "2026-09-29",
+   "Tags": [
+    "teams-catalog",
+    "org-published"
+   ]
+  },
+  {
+   "LibraryItemId": "LIB-AGENT-9D3C4CBE7690",
+   "Name": "koremesh-copilot-manifest-v77777.7.8.zip",
+   "Type": "AGENT_PACKAGE",
+   "Repository": "KoreNetFinal/KoreNet",
+   "Path": "MSTeamsNotification.Module/TeamsAgentManifests/production_zips/koremesh-copilot-manifest-v77777.7.8.zip",
+   "Version": "77777.7.8",
+   "Status": "PUBLISHED",
+   "CertificationStatus": "VALIDATED",
+   "LastValidated": "2026-09-29",
+   "Tags": [
+    "teams-catalog",
+    "org-published"
+   ]
+  },
+  {
+   "LibraryItemId": "LIB-AGENT-809408FD5E65",
+   "Name": "koremesh-copilot-manifest-v90.0.0.zip",
+   "Type": "AGENT_PACKAGE",
+   "Repository": "KoreNetFinal/KoreNet",
+   "Path": "MSTeamsNotification.Module/TeamsAgentManifests/production_zips/koremesh-copilot-manifest-v90.0.0.zip",
+   "Version": "77777.7.8",
+   "Status": "PUBLISHED",
+   "CertificationStatus": "VALIDATED",
+   "LastValidated": "2026-09-29",
+   "Tags": [
+    "teams-catalog",
+    "org-published"
+   ]
+  },
+  {
+   "LibraryItemId": "LIB-AGENT-BCDE8E37281F",
+   "Name": "korenet-fleet-copilot-manifest-v77777.7.8.zip",
+   "Type": "AGENT_PACKAGE",
+   "Repository": "KoreNetFinal/KoreNet",
+   "Path": "MSTeamsNotification.Module/TeamsAgentManifests/production_zips/korenet-fleet-copilot-manifest-v77777.7.8.zip",
+   "Version": "77777.7.8",
+   "Status": "PUBLISHED",
+   "CertificationStatus": "VALIDATED",
+   "LastValidated": "2026-09-29",
+   "Tags": [
+    "teams-catalog",
+    "org-published"
+   ]
+  },
+  {
+   "LibraryItemId": "LIB-AGENT-87FD2CBEBE04",
+   "Name": "korenet-fleet-copilot-manifest-v90.0.0.zip",
+   "Type": "AGENT_PACKAGE",
+   "Repository": "KoreNetFinal/KoreNet",
+   "Path": "MSTeamsNotification.Module/TeamsAgentManifests/production_zips/korenet-fleet-copilot-manifest-v90.0.0.zip",
+   "Version": "77777.7.8",
+   "Status": "PUBLISHED",
+   "CertificationStatus": "VALIDATED",
+   "LastValidated": "2026-09-29",
+   "Tags": [
+    "teams-catalog",
+    "org-published"
+   ]
+  },
+  {
+   "LibraryItemId": "LIB-AGENT-C48C5BDD4BF4",
+   "Name": "krypto-copilot-manifest-v77777.7.8.zip",
+   "Type": "AGENT_PACKAGE",
+   "Repository": "KoreNetFinal/KoreNet",
+   "Path": "MSTeamsNotification.Module/TeamsAgentManifests/production_zips/krypto-copilot-manifest-v77777.7.8.zip",
+   "Version": "77777.7.8",
+   "Status": "PUBLISHED",
+   "CertificationStatus": "VALIDATED",
+   "LastValidated": "2026-09-29",
+   "Tags": [
+    "teams-catalog",
+    "org-published"
+   ]
+  },
+  {
+   "LibraryItemId": "LIB-AGENT-C2E0AE078B22",
+   "Name": "krypto-copilot-manifest-v90.0.0.zip",
+   "Type": "AGENT_PACKAGE",
+   "Repository": "KoreNetFinal/KoreNet",
+   "Path": "MSTeamsNotification.Module/TeamsAgentManifests/production_zips/krypto-copilot-manifest-v90.0.0.zip",
+   "Version": "77777.7.8",
+   "Status": "PUBLISHED",
+   "CertificationStatus": "VALIDATED",
+   "LastValidated": "2026-09-29",
+   "Tags": [
+    "teams-catalog",
+    "org-published"
+   ]
+  },
+  {
+   "LibraryItemId": "LIB-AGENT-4D91ED145B58",
+   "Name": "lex-copilot-manifest-v77777.7.8.zip",
+   "Type": "AGENT_PACKAGE",
+   "Repository": "KoreNetFinal/KoreNet",
+   "Path": "MSTeamsNotification.Module/TeamsAgentManifests/production_zips/lex-copilot-manifest-v77777.7.8.zip",
+   "Version": "77777.7.8",
+   "Status": "PUBLISHED",
+   "CertificationStatus": "VALIDATED",
+   "LastValidated": "2026-09-29",
+   "Tags": [
+    "teams-catalog",
+    "org-published"
+   ]
+  },
+  {
+   "LibraryItemId": "LIB-AGENT-ED363E520A38",
+   "Name": "lex-copilot-manifest-v90.0.0.zip",
+   "Type": "AGENT_PACKAGE",
+   "Repository": "KoreNetFinal/KoreNet",
+   "Path": "MSTeamsNotification.Module/TeamsAgentManifests/production_zips/lex-copilot-manifest-v90.0.0.zip",
+   "Version": "77777.7.8",
+   "Status": "PUBLISHED",
+   "CertificationStatus": "VALIDATED",
+   "LastValidated": "2026-09-29",
+   "Tags": [
+    "teams-catalog",
+    "org-published"
+   ]
+  },
+  {
+   "LibraryItemId": "LIB-AGENT-0C478836196C",
+   "Name": "liquidity-agent-copilot-manifest-v77777.7.8.zip",
+   "Type": "AGENT_PACKAGE",
+   "Repository": "KoreNetFinal/KoreNet",
+   "Path": "MSTeamsNotification.Module/TeamsAgentManifests/production_zips/liquidity-agent-copilot-manifest-v77777.7.8.zip",
+   "Version": "77777.7.8",
+   "Status": "PUBLISHED",
+   "CertificationStatus": "VALIDATED",
+   "LastValidated": "2026-09-29",
+   "Tags": [
+    "teams-catalog",
+    "org-published"
+   ]
+  },
+  {
+   "LibraryItemId": "LIB-AGENT-3A690EBEE7B8",
+   "Name": "liquidity-agent-copilot-manifest-v90.0.0.zip",
+   "Type": "AGENT_PACKAGE",
+   "Repository": "KoreNetFinal/KoreNet",
+   "Path": "MSTeamsNotification.Module/TeamsAgentManifests/production_zips/liquidity-agent-copilot-manifest-v90.0.0.zip",
+   "Version": "77777.7.8",
+   "Status": "PUBLISHED",
+   "CertificationStatus": "VALIDATED",
+   "LastValidated": "2026-09-29",
+   "Tags": [
+    "teams-catalog",
+    "org-published"
+   ]
+  },
+  {
+   "LibraryItemId": "LIB-AGENT-5B5468B0CE5C",
+   "Name": "liquidity-oracle-agent-copilot-manifest-v77777.7.8.zip",
+   "Type": "AGENT_PACKAGE",
+   "Repository": "KoreNetFinal/KoreNet",
+   "Path": "MSTeamsNotification.Module/TeamsAgentManifests/production_zips/liquidity-oracle-agent-copilot-manifest-v77777.7.8.zip",
+   "Version": "77777.7.8",
+   "Status": "PUBLISHED",
+   "CertificationStatus": "VALIDATED",
+   "LastValidated": "2026-09-29",
+   "Tags": [
+    "teams-catalog",
+    "org-published"
+   ]
+  },
+  {
+   "LibraryItemId": "LIB-AGENT-EC33D7087FC0",
+   "Name": "liquidity-oracle-agent-copilot-manifest-v90.0.0.zip",
+   "Type": "AGENT_PACKAGE",
+   "Repository": "KoreNetFinal/KoreNet",
+   "Path": "MSTeamsNotification.Module/TeamsAgentManifests/production_zips/liquidity-oracle-agent-copilot-manifest-v90.0.0.zip",
+   "Version": "77777.7.8",
+   "Status": "PUBLISHED",
+   "CertificationStatus": "VALIDATED",
+   "LastValidated": "2026-09-29",
+   "Tags": [
+    "teams-catalog",
+    "org-published"
+   ]
+  },
+  {
+   "LibraryItemId": "LIB-AGENT-92B8D81BB2FF",
+   "Name": "livinci-codex-copilot-manifest-v77777.7.8.zip",
+   "Type": "AGENT_PACKAGE",
+   "Repository": "KoreNetFinal/KoreNet",
+   "Path": "MSTeamsNotification.Module/TeamsAgentManifests/production_zips/livinci-codex-copilot-manifest-v77777.7.8.zip",
+   "Version": "77777.7.8",
+   "Status": "PUBLISHED",
+   "CertificationStatus": "VALIDATED",
+   "LastValidated": "2026-09-29",
+   "Tags": [
+    "teams-catalog",
+    "org-published"
+   ]
+  },
+  {
+   "LibraryItemId": "LIB-AGENT-6A2F813C1E43",
+   "Name": "livinci-codex-copilot-manifest-v90.0.0.zip",
+   "Type": "AGENT_PACKAGE",
+   "Repository": "KoreNetFinal/KoreNet",
+   "Path": "MSTeamsNotification.Module/TeamsAgentManifests/production_zips/livinci-codex-copilot-manifest-v90.0.0.zip",
+   "Version": "77777.7.8",
+   "Status": "PUBLISHED",
+   "CertificationStatus": "VALIDATED",
+   "LastValidated": "2026-09-29",
+   "Tags": [
+    "teams-catalog",
+    "org-published"
+   ]
+  },
+  {
+   "LibraryItemId": "LIB-AGENT-2F6AD42F25AB",
+   "Name": "livinci-copilot-manifest-v77777.7.8.zip",
+   "Type": "AGENT_PACKAGE",
+   "Repository": "KoreNetFinal/KoreNet",
+   "Path": "MSTeamsNotification.Module/TeamsAgentManifests/production_zips/livinci-copilot-manifest-v77777.7.8.zip",
+   "Version": "77777.7.8",
+   "Status": "PUBLISHED",
+   "CertificationStatus": "VALIDATED",
+   "LastValidated": "2026-09-29",
+   "Tags": [
+    "teams-catalog",
+    "org-published"
+   ]
+  },
+  {
+   "LibraryItemId": "LIB-AGENT-6E687C345536",
+   "Name": "livinci-copilot-manifest-v90.0.0.zip",
+   "Type": "AGENT_PACKAGE",
+   "Repository": "KoreNetFinal/KoreNet",
+   "Path": "MSTeamsNotification.Module/TeamsAgentManifests/production_zips/livinci-copilot-manifest-v90.0.0.zip",
+   "Version": "77777.7.8",
+   "Status": "PUBLISHED",
+   "CertificationStatus": "VALIDATED",
+   "LastValidated": "2026-09-29",
+   "Tags": [
+    "teams-catalog",
+    "org-published"
+   ]
+  },
+  {
+   "LibraryItemId": "LIB-AGENT-A0BEF788949A",
+   "Name": "lord-vader-copilot-manifest-v77777.7.8.zip",
+   "Type": "AGENT_PACKAGE",
+   "Repository": "KoreNetFinal/KoreNet",
+   "Path": "MSTeamsNotification.Module/TeamsAgentManifests/production_zips/lord-vader-copilot-manifest-v77777.7.8.zip",
+   "Version": "77777.7.8",
+   "Status": "PUBLISHED",
+   "CertificationStatus": "VALIDATED",
+   "LastValidated": "2026-09-29",
+   "Tags": [
+    "teams-catalog",
+    "org-published"
+   ]
+  },
+  {
+   "LibraryItemId": "LIB-AGENT-A52DDF416E29",
+   "Name": "lord-vader-copilot-manifest-v90.0.0.zip",
+   "Type": "AGENT_PACKAGE",
+   "Repository": "KoreNetFinal/KoreNet",
+   "Path": "MSTeamsNotification.Module/TeamsAgentManifests/production_zips/lord-vader-copilot-manifest-v90.0.0.zip",
+   "Version": "77777.7.8",
+   "Status": "PUBLISHED",
+   "CertificationStatus": "VALIDATED",
+   "LastValidated": "2026-09-29",
+   "Tags": [
+    "teams-catalog",
+    "org-published"
+   ]
+  },
+  {
+   "LibraryItemId": "LIB-AGENT-05355C349B78",
+   "Name": "mass-copilot-manifest-v77777.7.8.zip",
+   "Type": "AGENT_PACKAGE",
+   "Repository": "KoreNetFinal/KoreNet",
+   "Path": "MSTeamsNotification.Module/TeamsAgentManifests/production_zips/mass-copilot-manifest-v77777.7.8.zip",
+   "Version": "77777.7.8",
+   "Status": "PUBLISHED",
+   "CertificationStatus": "VALIDATED",
+   "LastValidated": "2026-09-29",
+   "Tags": [
+    "teams-catalog",
+    "org-published"
+   ]
+  },
+  {
+   "LibraryItemId": "LIB-AGENT-1650C6BE8BE2",
+   "Name": "mass-copilot-manifest-v90.0.0.zip",
+   "Type": "AGENT_PACKAGE",
+   "Repository": "KoreNetFinal/KoreNet",
+   "Path": "MSTeamsNotification.Module/TeamsAgentManifests/production_zips/mass-copilot-manifest-v90.0.0.zip",
+   "Version": "77777.7.8",
+   "Status": "PUBLISHED",
+   "CertificationStatus": "VALIDATED",
+   "LastValidated": "2026-09-29",
+   "Tags": [
+    "teams-catalog",
+    "org-published"
+   ]
+  },
+  {
+   "LibraryItemId": "LIB-AGENT-2DB9E3750C61",
+   "Name": "morrison-copilot-manifest-v77777.7.8.zip",
+   "Type": "AGENT_PACKAGE",
+   "Repository": "KoreNetFinal/KoreNet",
+   "Path": "MSTeamsNotification.Module/TeamsAgentManifests/production_zips/morrison-copilot-manifest-v77777.7.8.zip",
+   "Version": "77777.7.8",
+   "Status": "PUBLISHED",
+   "CertificationStatus": "VALIDATED",
+   "LastValidated": "2026-09-29",
+   "Tags": [
+    "teams-catalog",
+    "org-published"
+   ]
+  },
+  {
+   "LibraryItemId": "LIB-AGENT-27AA1F6B23F5",
+   "Name": "morrison-copilot-manifest-v90.0.0.zip",
+   "Type": "AGENT_PACKAGE",
+   "Repository": "KoreNetFinal/KoreNet",
+   "Path": "MSTeamsNotification.Module/TeamsAgentManifests/production_zips/morrison-copilot-manifest-v90.0.0.zip",
+   "Version": "77777.7.8",
+   "Status": "PUBLISHED",
+   "CertificationStatus": "VALIDATED",
+   "LastValidated": "2026-09-29",
+   "Tags": [
+    "teams-catalog",
+    "org-published"
+   ]
+  },
+  {
+   "LibraryItemId": "LIB-AGENT-1AABF87C05E6",
+   "Name": "orchestrator-copilot-manifest-v77777.7.8.zip",
+   "Type": "AGENT_PACKAGE",
+   "Repository": "KoreNetFinal/KoreNet",
+   "Path": "MSTeamsNotification.Module/TeamsAgentManifests/production_zips/orchestrator-copilot-manifest-v77777.7.8.zip",
+   "Version": "77777.7.8",
+   "Status": "PUBLISHED",
+   "CertificationStatus": "VALIDATED",
+   "LastValidated": "2026-09-29",
+   "Tags": [
+    "teams-catalog",
+    "org-published"
+   ]
+  },
+  {
+   "LibraryItemId": "LIB-AGENT-D42843B3C538",
+   "Name": "orchestrator-copilot-manifest-v90.0.0.zip",
+   "Type": "AGENT_PACKAGE",
+   "Repository": "KoreNetFinal/KoreNet",
+   "Path": "MSTeamsNotification.Module/TeamsAgentManifests/production_zips/orchestrator-copilot-manifest-v90.0.0.zip",
+   "Version": "77777.7.8",
+   "Status": "PUBLISHED",
+   "CertificationStatus": "VALIDATED",
+   "LastValidated": "2026-09-29",
+   "Tags": [
+    "teams-catalog",
+    "org-published"
+   ]
+  },
+  {
+   "LibraryItemId": "LIB-AGENT-76C7DC9F8F35",
+   "Name": "quantum-satellite-mesh-copilot-manifest-v77777.7.8.zip",
+   "Type": "AGENT_PACKAGE",
+   "Repository": "KoreNetFinal/KoreNet",
+   "Path": "MSTeamsNotification.Module/TeamsAgentManifests/production_zips/quantum-satellite-mesh-copilot-manifest-v77777.7.8.zip",
+   "Version": "77777.7.8",
+   "Status": "PUBLISHED",
+   "CertificationStatus": "VALIDATED",
+   "LastValidated": "2026-09-29",
+   "Tags": [
+    "teams-catalog",
+    "org-published"
+   ]
+  },
+  {
+   "LibraryItemId": "LIB-AGENT-81EA0B92F76E",
+   "Name": "quantum-satellite-mesh-copilot-manifest-v90.0.0.zip",
+   "Type": "AGENT_PACKAGE",
+   "Repository": "KoreNetFinal/KoreNet",
+   "Path": "MSTeamsNotification.Module/TeamsAgentManifests/production_zips/quantum-satellite-mesh-copilot-manifest-v90.0.0.zip",
+   "Version": "77777.7.8",
+   "Status": "PUBLISHED",
+   "CertificationStatus": "VALIDATED",
+   "LastValidated": "2026-09-29",
+   "Tags": [
+    "teams-catalog",
+    "org-published"
+   ]
+  },
+  {
+   "LibraryItemId": "LIB-AGENT-90D8760D0D24",
+   "Name": "sentinel-copilot-manifest-v77777.7.8.zip",
+   "Type": "AGENT_PACKAGE",
+   "Repository": "KoreNetFinal/KoreNet",
+   "Path": "MSTeamsNotification.Module/TeamsAgentManifests/production_zips/sentinel-copilot-manifest-v77777.7.8.zip",
+   "Version": "77777.7.8",
+   "Status": "PUBLISHED",
+   "CertificationStatus": "VALIDATED",
+   "LastValidated": "2026-09-29",
+   "Tags": [
+    "teams-catalog",
+    "org-published"
+   ]
+  },
+  {
+   "LibraryItemId": "LIB-AGENT-9B8D8DCE86B0",
+   "Name": "sentinel-copilot-manifest-v90.0.0.zip",
+   "Type": "AGENT_PACKAGE",
+   "Repository": "KoreNetFinal/KoreNet",
+   "Path": "MSTeamsNotification.Module/TeamsAgentManifests/production_zips/sentinel-copilot-manifest-v90.0.0.zip",
+   "Version": "77777.7.8",
+   "Status": "PUBLISHED",
+   "CertificationStatus": "VALIDATED",
+   "LastValidated": "2026-09-29",
+   "Tags": [
+    "teams-catalog",
+    "org-published"
+   ]
+  },
+  {
+   "LibraryItemId": "LIB-AGENT-3BEA4746C978",
+   "Name": "settlement-reconciliation-agent-copilot-manifest-v77777.7.8.zip",
+   "Type": "AGENT_PACKAGE",
+   "Repository": "KoreNetFinal/KoreNet",
+   "Path": "MSTeamsNotification.Module/TeamsAgentManifests/production_zips/settlement-reconciliation-agent-copilot-manifest-v77777.7.8.zip",
+   "Version": "77777.7.8",
+   "Status": "PUBLISHED",
+   "CertificationStatus": "VALIDATED",
+   "LastValidated": "2026-09-29",
+   "Tags": [
+    "teams-catalog",
+    "org-published"
+   ]
+  },
+  {
+   "LibraryItemId": "LIB-AGENT-1AC6EE41619D",
+   "Name": "settlement-reconciliation-agent-copilot-manifest-v90.0.0.zip",
+   "Type": "AGENT_PACKAGE",
+   "Repository": "KoreNetFinal/KoreNet",
+   "Path": "MSTeamsNotification.Module/TeamsAgentManifests/production_zips/settlement-reconciliation-agent-copilot-manifest-v90.0.0.zip",
+   "Version": "77777.7.8",
+   "Status": "PUBLISHED",
+   "CertificationStatus": "VALIDATED",
+   "LastValidated": "2026-09-29",
+   "Tags": [
+    "teams-catalog",
+    "org-published"
+   ]
+  },
+  {
+   "LibraryItemId": "LIB-AGENT-896CF02AB996",
+   "Name": "sniff-sniff-copilot-manifest-v77777.7.8.zip",
+   "Type": "AGENT_PACKAGE",
+   "Repository": "KoreNetFinal/KoreNet",
+   "Path": "MSTeamsNotification.Module/TeamsAgentManifests/production_zips/sniff-sniff-copilot-manifest-v77777.7.8.zip",
+   "Version": "77777.7.8",
+   "Status": "PUBLISHED",
+   "CertificationStatus": "VALIDATED",
+   "LastValidated": "2026-09-29",
+   "Tags": [
+    "teams-catalog",
+    "org-published"
+   ]
+  },
+  {
+   "LibraryItemId": "LIB-AGENT-24FD254AF898",
+   "Name": "sniff-sniff-copilot-manifest-v90.0.0.zip",
+   "Type": "AGENT_PACKAGE",
+   "Repository": "KoreNetFinal/KoreNet",
+   "Path": "MSTeamsNotification.Module/TeamsAgentManifests/production_zips/sniff-sniff-copilot-manifest-v90.0.0.zip",
+   "Version": "77777.7.8",
+   "Status": "PUBLISHED",
+   "CertificationStatus": "VALIDATED",
+   "LastValidated": "2026-09-29",
+   "Tags": [
+    "teams-catalog",
+    "org-published"
+   ]
+  },
+  {
+   "LibraryItemId": "LIB-AGENT-A87F09AE6BE3",
+   "Name": "sovereign-cloud-copilot-manifest-v77777.7.8.zip",
+   "Type": "AGENT_PACKAGE",
+   "Repository": "KoreNetFinal/KoreNet",
+   "Path": "MSTeamsNotification.Module/TeamsAgentManifests/production_zips/sovereign-cloud-copilot-manifest-v77777.7.8.zip",
+   "Version": "77777.7.8",
+   "Status": "PUBLISHED",
+   "CertificationStatus": "VALIDATED",
+   "LastValidated": "2026-09-29",
+   "Tags": [
+    "teams-catalog",
+    "org-published"
+   ]
+  },
+  {
+   "LibraryItemId": "LIB-AGENT-3A9FDA9EFA3B",
+   "Name": "sovereign-cloud-copilot-manifest-v90.0.0.zip",
+   "Type": "AGENT_PACKAGE",
+   "Repository": "KoreNetFinal/KoreNet",
+   "Path": "MSTeamsNotification.Module/TeamsAgentManifests/production_zips/sovereign-cloud-copilot-manifest-v90.0.0.zip",
+   "Version": "77777.7.8",
+   "Status": "PUBLISHED",
+   "CertificationStatus": "VALIDATED",
+   "LastValidated": "2026-09-29",
+   "Tags": [
+    "teams-catalog",
+    "org-published"
+   ]
+  },
+  {
+   "LibraryItemId": "LIB-AGENT-36A2E8599899",
+   "Name": "the-commander-copilot-manifest-v77777.7.8.zip",
+   "Type": "AGENT_PACKAGE",
+   "Repository": "KoreNetFinal/KoreNet",
+   "Path": "MSTeamsNotification.Module/TeamsAgentManifests/production_zips/the-commander-copilot-manifest-v77777.7.8.zip",
+   "Version": "77777.7.8",
+   "Status": "PUBLISHED",
+   "CertificationStatus": "VALIDATED",
+   "LastValidated": "2026-09-29",
+   "Tags": [
+    "teams-catalog",
+    "org-published"
+   ]
+  },
+  {
+   "LibraryItemId": "LIB-AGENT-43BD0BA9D26F",
+   "Name": "the-commander-copilot-manifest-v90.0.0.zip",
+   "Type": "AGENT_PACKAGE",
+   "Repository": "KoreNetFinal/KoreNet",
+   "Path": "MSTeamsNotification.Module/TeamsAgentManifests/production_zips/the-commander-copilot-manifest-v90.0.0.zip",
+   "Version": "77777.7.8",
+   "Status": "PUBLISHED",
+   "CertificationStatus": "VALIDATED",
+   "LastValidated": "2026-09-29",
+   "Tags": [
+    "teams-catalog",
+    "org-published"
+   ]
+  },
+  {
+   "LibraryItemId": "LIB-AGENT-0F89F8181632",
+   "Name": "the-dominatrix-copilot-manifest-v77777.7.8.zip",
+   "Type": "AGENT_PACKAGE",
+   "Repository": "KoreNetFinal/KoreNet",
+   "Path": "MSTeamsNotification.Module/TeamsAgentManifests/production_zips/the-dominatrix-copilot-manifest-v77777.7.8.zip",
+   "Version": "77777.7.8",
+   "Status": "PUBLISHED",
+   "CertificationStatus": "VALIDATED",
+   "LastValidated": "2026-09-29",
+   "Tags": [
+    "teams-catalog",
+    "org-published"
+   ]
+  },
+  {
+   "LibraryItemId": "LIB-AGENT-99B073F0D0C6",
+   "Name": "the-dominatrix-copilot-manifest-v90.0.0.zip",
+   "Type": "AGENT_PACKAGE",
+   "Repository": "KoreNetFinal/KoreNet",
+   "Path": "MSTeamsNotification.Module/TeamsAgentManifests/production_zips/the-dominatrix-copilot-manifest-v90.0.0.zip",
+   "Version": "77777.7.8",
+   "Status": "PUBLISHED",
+   "CertificationStatus": "VALIDATED",
+   "LastValidated": "2026-09-29",
+   "Tags": [
+    "teams-catalog",
+    "org-published"
+   ]
+  },
+  {
+   "LibraryItemId": "LIB-AGENT-40BB6EC5DFA9",
+   "Name": "the-jurist-copilot-manifest-v77777.7.8.zip",
+   "Type": "AGENT_PACKAGE",
+   "Repository": "KoreNetFinal/KoreNet",
+   "Path": "MSTeamsNotification.Module/TeamsAgentManifests/production_zips/the-jurist-copilot-manifest-v77777.7.8.zip",
+   "Version": "77777.7.8",
+   "Status": "PUBLISHED",
+   "CertificationStatus": "VALIDATED",
+   "LastValidated": "2026-09-29",
+   "Tags": [
+    "teams-catalog",
+    "org-published"
+   ]
+  },
+  {
+   "LibraryItemId": "LIB-AGENT-64F5A83A2718",
+   "Name": "the-jurist-copilot-manifest-v90.0.0.zip",
+   "Type": "AGENT_PACKAGE",
+   "Repository": "KoreNetFinal/KoreNet",
+   "Path": "MSTeamsNotification.Module/TeamsAgentManifests/production_zips/the-jurist-copilot-manifest-v90.0.0.zip",
+   "Version": "77777.7.8",
+   "Status": "PUBLISHED",
+   "CertificationStatus": "VALIDATED",
+   "LastValidated": "2026-09-29",
+   "Tags": [
+    "teams-catalog",
+    "org-published"
+   ]
+  },
+  {
+   "LibraryItemId": "LIB-AGENT-E3D0A095201F",
+   "Name": "the-oracle-copilot-manifest-v77777.7.8.zip",
+   "Type": "AGENT_PACKAGE",
+   "Repository": "KoreNetFinal/KoreNet",
+   "Path": "MSTeamsNotification.Module/TeamsAgentManifests/production_zips/the-oracle-copilot-manifest-v77777.7.8.zip",
+   "Version": "77777.7.8",
+   "Status": "PUBLISHED",
+   "CertificationStatus": "VALIDATED",
+   "LastValidated": "2026-09-29",
+   "Tags": [
+    "teams-catalog",
+    "org-published"
+   ]
+  },
+  {
+   "LibraryItemId": "LIB-AGENT-422DC7017199",
+   "Name": "the-oracle-copilot-manifest-v90.0.0.zip",
+   "Type": "AGENT_PACKAGE",
+   "Repository": "KoreNetFinal/KoreNet",
+   "Path": "MSTeamsNotification.Module/TeamsAgentManifests/production_zips/the-oracle-copilot-manifest-v90.0.0.zip",
+   "Version": "77777.7.8",
+   "Status": "PUBLISHED",
+   "CertificationStatus": "VALIDATED",
+   "LastValidated": "2026-09-29",
+   "Tags": [
+    "teams-catalog",
+    "org-published"
+   ]
+  },
+  {
+   "LibraryItemId": "LIB-AGENT-04676EBB82C2",
+   "Name": "the-scribe-copilot-manifest-v77777.7.8.zip",
+   "Type": "AGENT_PACKAGE",
+   "Repository": "KoreNetFinal/KoreNet",
+   "Path": "MSTeamsNotification.Module/TeamsAgentManifests/production_zips/the-scribe-copilot-manifest-v77777.7.8.zip",
+   "Version": "77777.7.8",
+   "Status": "PUBLISHED",
+   "CertificationStatus": "VALIDATED",
+   "LastValidated": "2026-09-29",
+   "Tags": [
+    "teams-catalog",
+    "org-published"
+   ]
+  },
+  {
+   "LibraryItemId": "LIB-AGENT-531E005AB059",
+   "Name": "the-scribe-copilot-manifest-v90.0.0.zip",
+   "Type": "AGENT_PACKAGE",
+   "Repository": "KoreNetFinal/KoreNet",
+   "Path": "MSTeamsNotification.Module/TeamsAgentManifests/production_zips/the-scribe-copilot-manifest-v90.0.0.zip",
+   "Version": "77777.7.8",
+   "Status": "PUBLISHED",
+   "CertificationStatus": "VALIDATED",
+   "LastValidated": "2026-09-29",
+   "Tags": [
+    "teams-catalog",
+    "org-published"
+   ]
+  },
+  {
+   "LibraryItemId": "LIB-AGENT-7234A2E2D218",
+   "Name": "the-tart-copilot-manifest-v77777.7.8.zip",
+   "Type": "AGENT_PACKAGE",
+   "Repository": "KoreNetFinal/KoreNet",
+   "Path": "MSTeamsNotification.Module/TeamsAgentManifests/production_zips/the-tart-copilot-manifest-v77777.7.8.zip",
+   "Version": "77777.7.8",
+   "Status": "PUBLISHED",
+   "CertificationStatus": "VALIDATED",
+   "LastValidated": "2026-09-29",
+   "Tags": [
+    "teams-catalog",
+    "org-published"
+   ]
+  },
+  {
+   "LibraryItemId": "LIB-AGENT-9074A4F56F14",
+   "Name": "the-tart-copilot-manifest-v90.0.0.zip",
+   "Type": "AGENT_PACKAGE",
+   "Repository": "KoreNetFinal/KoreNet",
+   "Path": "MSTeamsNotification.Module/TeamsAgentManifests/production_zips/the-tart-copilot-manifest-v90.0.0.zip",
+   "Version": "77777.7.8",
+   "Status": "PUBLISHED",
+   "CertificationStatus": "VALIDATED",
+   "LastValidated": "2026-09-29",
+   "Tags": [
+    "teams-catalog",
+    "org-published"
+   ]
+  },
+  {
+   "LibraryItemId": "LIB-AGENT-E22BE00CE5FB",
+   "Name": "tokoloshe-copilot-manifest-v77777.7.8.zip",
+   "Type": "AGENT_PACKAGE",
+   "Repository": "KoreNetFinal/KoreNet",
+   "Path": "MSTeamsNotification.Module/TeamsAgentManifests/production_zips/tokoloshe-copilot-manifest-v77777.7.8.zip",
+   "Version": "77777.7.8",
+   "Status": "PUBLISHED",
+   "CertificationStatus": "VALIDATED",
+   "LastValidated": "2026-09-29",
+   "Tags": [
+    "teams-catalog",
+    "org-published"
+   ]
+  },
+  {
+   "LibraryItemId": "LIB-AGENT-109D15262B5D",
+   "Name": "tokoloshe-copilot-manifest-v90.0.0.zip",
+   "Type": "AGENT_PACKAGE",
+   "Repository": "KoreNetFinal/KoreNet",
+   "Path": "MSTeamsNotification.Module/TeamsAgentManifests/production_zips/tokoloshe-copilot-manifest-v90.0.0.zip",
+   "Version": "77777.7.8",
+   "Status": "PUBLISHED",
+   "CertificationStatus": "VALIDATED",
+   "LastValidated": "2026-09-29",
+   "Tags": [
+    "teams-catalog",
+    "org-published"
+   ]
+  },
+  {
+   "LibraryItemId": "LIB-AGENT-612679B5F77D",
+   "Name": "topology-agent-copilot-manifest-v77777.7.8.zip",
+   "Type": "AGENT_PACKAGE",
+   "Repository": "KoreNetFinal/KoreNet",
+   "Path": "MSTeamsNotification.Module/TeamsAgentManifests/production_zips/topology-agent-copilot-manifest-v77777.7.8.zip",
+   "Version": "77777.7.8",
+   "Status": "PUBLISHED",
+   "CertificationStatus": "VALIDATED",
+   "LastValidated": "2026-09-29",
+   "Tags": [
+    "teams-catalog",
+    "org-published"
+   ]
+  },
+  {
+   "LibraryItemId": "LIB-AGENT-BF53107B6827",
+   "Name": "topology-agent-copilot-manifest-v90.0.0.zip",
+   "Type": "AGENT_PACKAGE",
+   "Repository": "KoreNetFinal/KoreNet",
+   "Path": "MSTeamsNotification.Module/TeamsAgentManifests/production_zips/topology-agent-copilot-manifest-v90.0.0.zip",
+   "Version": "77777.7.8",
+   "Status": "PUBLISHED",
+   "CertificationStatus": "VALIDATED",
+   "LastValidated": "2026-09-29",
+   "Tags": [
+    "teams-catalog",
+    "org-published"
+   ]
+  }
+ ]
+}

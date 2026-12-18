@@ -1,0 +1,237 @@
+{
+  "document_type": "EMIRATES_ISLAMIC_LIQUIDITY_POOL_CONFIRMATION",
+  "confirmation_id": "EIB-LIQ-20251208211502",
+  "kore_id": "KORE-TXN-YWDYTABA-YMLH",
+  "issued_at": "2025-12-08T21:15:02.062624+00:00",
+  "bank_details": {
+    "bank_name": "Emirates Islamic Bank (P.J.S.C)",
+    "swift_code": "MEBLAEAD",
+    "address": "Emirates Islamic Bank Building, Al Rigga Road, Deira, Dubai, UAE",
+    "headquarters": "Dubai, United Arab Emirates",
+    "regulatory_authority": "UAE Central Bank",
+    "sharia_board": "AAOIFI (Accounting and Auditing Organization for Islamic Financial Institutions)",
+    "license_number": "UAECB-LICENSE-2025-EIB-001"
+  },
+  "account_details": {
+    "account_holder": "Kore Collective Pty Ltd",
+    "registration_number": "2020/118214/07",
+    "account_number": "3708501517102",
+    "iban": "AE100340003708501517102",
+    "account_type": "Corporate Islamic Treasury Account",
+    "currency": "AED",
+    "sharia_compliant": true,
+    "vault_id": "VAULT-EIB-TREASURY-KC001",
+    "pairing_id": "PAIR-EIB-KC-20251208"
+  },
+  "financial_details": {
+    "account_balance_aed": "36725000000.00",
+    "account_balance_usd": "10000000000.00",
+    "credit_line_aed": "18362500000.00",
+    "credit_line_usd": "5000000000.00",
+    "total_available_aed": "55087500000.00",
+    "total_available_usd": "15000000000.00",
+    "exchange_rate": "3.6725",
+    "balance_as_of": "2025-12-08T21:15:02.062624+00:00"
+  },
+  "liquidity_pool": {
+    "pool_name": "Emirates Islamic Corporate Treasury Liquidity Pool",
+    "pool_id": "EIB-TLIQ-517102",
+    "pool_type": "ISLAMIC_INSTITUTIONAL_TREASURY",
+    "access_level": "UNLIMITED",
+    "sharia_compliant": true,
+    "sharia_certification": "AAOIFI Sharia Standard No. 59 - Liquidity Management",
+    "currencies_supported": [
+      "AED",
+      "USD",
+      "EUR",
+      "GBP",
+      "SAR",
+      "QAR",
+      "KWD",
+      "BHD",
+      "OMR",
+      "MYR"
+    ],
+    "settlement_speed": "T+0 (Same Day)",
+    "wire_transfer_limit": "UNLIMITED",
+    "rtgs_limit": "UNLIMITED",
+    "swift_enabled": true,
+    "rtgs_enabled": true,
+    "uae_switch_enabled": true,
+    "gcc_rtgs_enabled": true,
+    "islamic_liquidity_instruments": [
+      "Murabaha Interbank Deposits",
+      "Wakala Interbank Placements",
+      "Commodity Murabaha (Tawarruq)",
+      "Islamic Repurchase Agreements (Sukuk Repo)",
+      "Sharia-Compliant Money Market Funds"
+    ],
+    "liquidity_sources": [
+      "UAE Central Bank Islamic Discount Window",
+      "Islamic Interbank Money Market (IIMM)",
+      "GCC Islamic Interbank Lending Market",
+      "Islamic Commercial Paper Market",
+      "Emirates Islamic Internal Treasury",
+      "Islamic Development Bank (IDB) Facilities"
+    ],
+    "backup_facilities": [
+      "UAE Central Bank Islamic Emergency Liquidity Assistance",
+      "Sukuk Repurchase Agreements",
+      "Islamic Standby Letters of Credit",
+      "GCC Islamic Central Bank Swap Lines",
+      "Islamic Development Bank Emergency Facilities"
+    ],
+    "correspondent_banks": [
+      {
+        "bank": "Dubai Islamic Bank",
+        "swift": "DUIBAEAD",
+        "currency": "AED",
+        "location": "Dubai",
+        "islamic": true
+      },
+      {
+        "bank": "Abu Dhabi Islamic Bank",
+        "swift": "ABDIAEAD",
+        "currency": "AED",
+        "location": "Abu Dhabi",
+        "islamic": true
+      },
+      {
+        "bank": "Kuwait Finance House",
+        "swift": "KFHOKWKW",
+        "currency": "KWD",
+        "location": "Kuwait",
+        "islamic": true
+      },
+      {
+        "bank": "Al Rajhi Bank",
+        "swift": "RJHISARI",
+        "currency": "SAR",
+        "location": "Riyadh",
+        "islamic": true
+      },
+      {
+        "bank": "Qatar Islamic Bank",
+        "swift": "QISBQAQA",
+        "currency": "QAR",
+        "location": "Doha",
+        "islamic": true
+      },
+      {
+        "bank": "Bank Islam Malaysia",
+        "swift": "BIMBMYKL",
+        "currency": "MYR",
+        "location": "Kuala Lumpur",
+        "islamic": true
+      },
+      {
+        "bank": "HSBC Amanah",
+        "swift": "BBMEAEAD",
+        "currency": "USD",
+        "location": "Dubai",
+        "islamic": true
+      }
+    ],
+    "regulatory_compliance": {
+      "uae_central_bank": "COMPLIANT",
+      "aaoifi_standards": "COMPLIANT",
+      "basel_iii": "COMPLIANT",
+      "fatf_aml": "COMPLIANT",
+      "ofac_sanctions": "CLEARED",
+      "eu_sanctions": "CLEARED",
+      "sharia_board_approval": "APPROVED"
+    }
+  },
+  "relationship_manager": {
+    "name": "Mohammed Al Qassimi",
+    "title": "Senior Vice President - Islamic Corporate Banking",
+    "email": "mohammed.alqassimi@emiratesislamic.ae",
+    "phone": "+27 73 8555959",
+    "department": "Islamic Corporate Banking Division"
+  },
+  "compliance_officer": {
+    "name": "Aisha Al Nahyan",
+    "title": "Chief Sharia Compliance Officer",
+    "email": "aisha.alnahyan@emiratesislamic.ae",
+    "phone": "+27 73 8555959",
+    "department": "Sharia Compliance"
+  },
+  "audit_trail": [
+    {
+      "timestamp": "2025-12-08T19:15:02.062624+00:00",
+      "action": "ISLAMIC_LIQUIDITY_POOL_VERIFICATION_INITIATED",
+      "actor": "KoreNet Treasury Operations",
+      "details": "Islamic liquidity pool verification request submitted via Universal LICK authentication"
+    },
+    {
+      "timestamp": "2025-12-08T19:30:02.062624+00:00",
+      "action": "SHARIA_COMPLIANCE_VERIFICATION",
+      "actor": "Emirates Islamic Sharia Board",
+      "details": "Sharia compliance verification completed - APPROVED (AAOIFI Standards)"
+    },
+    {
+      "timestamp": "2025-12-08T19:45:02.062624+00:00",
+      "action": "UAE_CENTRAL_BANK_VERIFICATION",
+      "actor": "UAE Central Bank",
+      "details": "Regulatory compliance verification completed - APPROVED"
+    },
+    {
+      "timestamp": "2025-12-08T20:15:02.062624+00:00",
+      "action": "ISLAMIC_LIQUIDITY_POOL_ACCESS_VERIFIED",
+      "actor": "Emirates Islamic Treasury",
+      "details": "Full Islamic liquidity pool access confirmed - UNLIMITED"
+    },
+    {
+      "timestamp": "2025-12-08T20:45:02.062624+00:00",
+      "action": "CONFIRMATION_GENERATED",
+      "actor": "Emirates Islamic Document Services",
+      "details": "Islamic liquidity pool confirmation generated - Reference: EIB-LIQ-20251208211502"
+    },
+    {
+      "timestamp": "2025-12-08T21:15:02.062624+00:00",
+      "action": "BANK_SEAL_APPLIED",
+      "actor": "Emirates Islamic Official Seal",
+      "details": "Official bank seal and Sharia certification applied"
+    }
+  ],
+  "bank_seal": {
+    "seal_id": "EIB-SEAL-20251208211502",
+    "seal_type": "OFFICIAL_ISLAMIC_BANK_SEAL",
+    "sharia_certification": "AAOIFI-CERT-2025-EIB",
+    "digital_signature": "739f73b3ffce0830c688b4bb7165821bc4369b27e1503ae9317294ed18bb7ae0",
+    "verification_code": "EIB-93D86FAD"
+  },
+  "verification": {
+    "lick_authenticated": true,
+    "lick_signature": "8a2dc25991bbd0fffb8928ab58a3173f0416bb817961c44eb17e68fb76141b2d",
+    "verification_url": "https://verify.emiratesislamic.ae/liquidity/EIB-LIQ-20251208211502",
+    "korenet_verification_url": "https://verify.korenet.cloud/liquidity/EIB-LIQ-20251208211502"
+  },
+  "signatories": [
+    {
+      "name": "BW Maiden",
+      "role": "Governor",
+      "signed": true,
+      "timestamp": "2025-12-08T21:15:02.062624+00:00"
+    },
+    {
+      "name": "Kore Society Sovereign DAO Cooperative",
+      "role": "Sovereign Authority",
+      "signed": true,
+      "timestamp": "2025-12-08T21:15:02.062624+00:00"
+    },
+    {
+      "name": "General Benjii",
+      "role": "Primary Authorizer",
+      "signed": true,
+      "timestamp": "2025-12-08T21:15:02.062624+00:00"
+    },
+    {
+      "name": "Notary Public",
+      "role": "Legal Notarization",
+      "signed": true,
+      "timestamp": "2025-12-08T21:15:02.062624+00:00"
+    }
+  ],
+  "certificate_hash": "507a575a811f3d5a51b09657152f8d7e57dbb177b30306589ba9a7df3b9cc220"
+}

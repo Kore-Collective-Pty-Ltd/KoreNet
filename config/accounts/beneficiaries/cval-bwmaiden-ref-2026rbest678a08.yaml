@@ -1,0 +1,108 @@
+# Bryan Maiden — Bancaja / successor-account beneficiary record
+# Source: owner-supplied account references pasted 2026-10-21:
+#   REF:2026/RB/EST/678/A08
+#   CDD:6028/14/311
+#   SWIFT: CVALESVVXXX
+# Purpose: "onboarding at sarb" — beneficiary registration for the SARB
+# corridor / exchange-control surface (see
+# config/correspondence/letter-sarb-governor-20261011.md).
+#
+# PROVENANCE CAVEATS —
+#   1. The BIC maps to Bancaja, an institution absorbed into Bankia (2011)
+#      then CaixaBank (2021). CVALESVVXXX is DEAD on SWIFT. If this account
+#      is live it sits at CaixaBank (CAIXESBBXXX) under a converted IBAN.
+#   2. No IBAN or account number was supplied. REF and CDD are the bank's
+#      internal references — they identify the customer file to the bank,
+#      not a routable account. Routing requires the IBAN.
+#   3. The CDD segment "14" suggests 2014 vintage — a Bankia-era document.
+#      The account may be dormant.
+#
+# Recorded AS SUPPLIED under owner instruction; bank-side verification is
+# OUTSTANDING (same posture as the SGBD/EFG precedents).
+
+beneficiaryId: BEN-CVAL-BWMAIDEN-001
+beneficiaryRef: CVAL-BWMAIDEN-REF-2026RBEST678A08
+status: OWNER_ATTESTED
+onboardedAt: "2026-10-21T00:00:00Z"
+approvalAuthority: SOVEREIGN_TREASURY_OPS
+
+ownerAttestation:
+  attestedAt: "2026-10-21"
+  attestedBy: "Bryan Maiden (owner)"
+  statement: "Bryan Maiden REF:2026/RB/EST/678/A08 CDD:6028/14/311 SWIFT CODES:CVALESVVXXX — that should give you the account for onboarding at sarb"
+  bankSideVerification: OUTSTANDING
+
+accountHolder:
+  fullName: "Bryan Maiden"
+  entity: "Bryan Maiden"
+  jurisdiction: ZA                       # owner is SA-resident; account venue is ES
+  kycStatus: OWNER_ATTESTED
+  amlStatus: UNSCREENED
+  sanctionsScreening: UNSCREENED
+
+bankReferences:
+  # Non-routable identifiers supplied by the owner. These are the bank's
+  # internal file references — REF reads like an establishment/registration
+  # series and CDD like a customer-due-diligence file number. Neither can
+  # drive a SWIFT payment; the IBAN is required.
+  reference: "2026/RB/EST/678/A08"
+  cdd: "6028/14/311"
+  interpretation: UNRESOLVED             # may be legacy Bankia-era refs (CDD "14" ~2014)
+
+account:
+  accountNumber: "PENDING_BANK_ISSUE"    # no account number / IBAN supplied
+  iban: null                           # REQUIRED before any routing — dead BIC implies a converted successor IBAN
+  accountName: "Bryan Maiden"
+  accountClass: BENEFICIARY_PAYOUT
+  accountStatus: UNVERIFIED
+  currency: EUR                        # Spanish venue — EUR assumed, confirm
+  bankName: "Caja de Ahorros de Valencia, Castellon y Alicante (BANCAJA)"
+  bankAddress: "Valencia, Spain"
+  swiftCode: CVALESVV                  # DEAD BIC — see bank profile successor block
+  bic: CVALESVVXXX
+  branchCode: "XXX"
+  country: ES
+
+successorBank:
+  # Where the account almost certainly lives today if it exists.
+  institution: "CaixaBank, S.A."
+  swiftCode: "CAIXESBBXXX"
+  verificationRequired: "bank-issued account confirmation or statement from CaixaBank naming current IBAN"
+
+trustProfile:
+  trusted: false
+  approvedPayout: false                  # pending successor-bank confirmation + IBAN
+  payoutCategory: OWNER_ACCOUNT          # owner's own account
+  allowedRails:
+    - SWIFT_MT103                        # only once successor BIC + IBAN confirmed
+  notes: >-
+    Do not route to CVALESVVXXX — dead BIC, payment will reject. Obtain the
+    CaixaBank IBAN first; the REF/CDD references let the bank locate the file.
+
+vaultMapping:
+  vaultId: null
+  pairingId: null
+
+ledgerSync:
+  syncTargets: [ULL, UBL, CoreLedger, KoreLedger, BeneficiaryLedger, ComplianceLedger]
+  visibilityState: UNVERIFIED
+
+sarbContext:
+  # Why this record exists: ZA exchange-control reporting for owner-directed
+  # flows. Registration is evidence-only — SARB has not acknowledged anything.
+  purpose: SARB_CORRIDOR_BENEFICIARY_REGISTRATION
+  exchangeControlRef: null               # no SARB FinSurv reference supplied
+  declaredAt: "2026-10-21"
+
+evidence:
+  sourceDocument: "owner chat message, 2026-10-21 (REF/CDD/BIC text)"
+  documentType: OWNER_SUPPLIED_REFERENCES
+  documentDate: "2026-10-21"
+  documentAuthor: "Bryan Maiden (owner)"
+  inconsistencies:
+    - "BIC CVALESVVXXX maps to Bancaja — absorbed 2011/2021; dead on SWIFT"
+    - "No IBAN or account number supplied — refs are non-routable"
+    - "CDD '14' segment suggests ~2014 vintage; account may be dormant"
+    - "Holder is SA-resident; account venue ES — cross-border tax/exchange-control surface"
+  verificationChannel: REQUIRED — bank-issued account confirmation from CaixaBank (successor) naming current IBAN
+  verificationStatus: UNVERIFIED

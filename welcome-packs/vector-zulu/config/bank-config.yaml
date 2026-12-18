@@ -1,0 +1,172 @@
+# KoreNet Rails — Vector Zulu Tenant Vault Configuration
+# Tenant: Vector Zulu
+# Classification: SOVEREIGN · INSTITUTIONAL GRADE · LICK-SIGNED · FAIL-CLOSED
+# Generated: April 30, 2026
+
+tenant:
+  id: vector-zulu
+  name: "Vector Zulu"
+  subdomain: vector.korenet.cloud
+  registration: "Kore Collective (Pty) Ltd · 2020/118214/07"
+  admin_level: FULL_ADMIN
+  sentinel_tier: A
+
+vaults:
+  usd:
+    currency: USD
+    amount: 50000000000
+    amount_display: "50,000,000,000.00 USD"
+    type: SOVEREIGN_INSTITUTIONAL
+    status: ACTIVE
+    stp_enabled: true
+    ledger_sync: true
+    escrow_enabled: true
+    kore_router: true
+    t0_settlement: true
+    infinity_features: true
+    fail_closed: true
+    lick_signing: required
+    blockchain_anchoring: KoreChain
+
+  usdt_erc20:
+    currency: USDT
+    token_standard: ERC-20
+    contract_address: "0xdAC17F958D2ee523a2206206994597C13D831ec7"
+    amount: 25000000000
+    amount_display: "25,000,000,000.00 USDT"
+    type: SOVEREIGN_INSTITUTIONAL
+    status: ACTIVE
+    stp_enabled: true
+    ledger_sync: true
+    kore_router: true
+    t0_settlement: true
+    infinity_features: true
+    fail_closed: true
+    lick_signing: required
+    blockchain_anchoring: KoreChain
+
+  btc:
+    currency: BTC
+    amount: 5000
+    amount_display: "5,000.00000000 BTC"
+    type: SOVEREIGN_INSTITUTIONAL
+    status: ACTIVE
+    stp_enabled: true
+    ledger_sync: true
+    kore_router: true
+    t0_settlement: true
+    infinity_features: true
+    fail_closed: true
+    lick_signing: required
+    blockchain_anchoring: KoreChain
+
+admin:
+  level: FULL_ADMIN
+  roles:
+    - superadmin
+    - vault_admin
+    - transfer_admin
+    - ledger_admin
+    - sentinel_admin
+    - kip_admin
+    - compliance_admin
+    - treasury_admin
+    - crypto_admin
+  permissions:
+    - "vault:create"
+    - "vault:read"
+    - "vault:write"
+    - "vault:delete"
+    - "vault:fund"
+    - "vault:withdraw"
+    - "vault:pair"
+    - "vault:dissolve"
+    - "transfer:execute"
+    - "transfer:read"
+    - "transfer:write"
+    - "transfer:cancel"
+    - "ledger:read"
+    - "ledger:write"
+    - "ledger:reconcile"
+    - "sentinel:read"
+    - "sentinel:write"
+    - "sentinel:configure"
+    - "sentinel:override"
+    - "kip:submit"
+    - "kip:approve"
+    - "kip:reject"
+    - "rails:read"
+    - "rails:write"
+    - "compliance:read"
+    - "compliance:write"
+    - "compliance:approve"
+    - "treasury:read"
+    - "treasury:write"
+    - "treasury:approve"
+    - "crypto:custody"
+    - "crypto:transfer"
+    - "crypto:sign"
+    - "blockchain:anchor"
+    - "blockchain:verify"
+    - "admin:tenant"
+    - "admin:users"
+    - "admin:roles"
+    - "admin:audit"
+  scopes:
+    - "rails:read"
+    - "rails:write"
+    - "transfers:read"
+    - "transfers:write"
+    - "vault:read"
+    - "vault:write"
+    - "vault:admin"
+    - "ledger:read"
+    - "ledger:write"
+    - "sentinel:read"
+    - "sentinel:write"
+    - "sentinel:admin"
+    - "kip:submit"
+    - "kip:approve"
+    - "compliance:read"
+    - "compliance:write"
+    - "treasury:read"
+    - "treasury:write"
+    - "crypto:custody"
+    - "crypto:transfer"
+    - "blockchain:anchor"
+    - "blockchain:verify"
+    - "admin:full"
+
+security:
+  multi_sig_threshold: 2
+  authorized_signers:
+    - "General Benjii"
+    - "BW Maiden"
+    - "settlement.executor@korenet.vip"
+    - "vector-zulu-admin@korenet.cloud"
+  sentinel_tier: A
+  fail_closed: true
+  lick_signing: required
+  korechain_anchoring: true
+  quorum: "4-Signatory (Maiden / Governor / Kore Society DAO / General Benjii)"
+
+endpoints:
+  rails: https://vector.korenet.cloud
+  api: https://api.korenet.cloud
+  vault_api: https://vault.korenet.cloud/v1
+  oauth: https://auth.korenet.cloud
+  token_url: https://auth.korenet.cloud/oauth2/token
+  jwks_url: https://auth.korenet.cloud/.well-known/jwks.json
+
+network:
+  allowed_ips:
+    - "172.58.51.253"
+    - "63.245.138.38"
+    - "20.110.146.47"
+  note: "Vector Zulu authorised IPs — whitelisted April 30, 2026; 20.110.146.47 added June 7, 2026"
+
+support:
+  onboarding: onboarding@korenet.cloud
+  technical: dev-support@korenet.cloud
+  security: security@korenet.cloud
+  emergency: emergency@korenet.cloud

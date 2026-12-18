@@ -1,0 +1,94 @@
+# KoreNet Omega 10 — Treasury Operating System CI.
+# Images and deployments are handled only by the governed Treasury mirror runbooks.
+name: omega10-tos-ci
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'services/omega10/treasury-os/**'
+      - 'services/koretreasury/**'
+      - 'Tools/mcp-treasury-os-server/**'
+      - 'deploy/omega10/treasury-os/**'
+      - '.github/workflows/omega10-tos-cicd.yml'
+  pull_request:
+    paths:
+      - 'services/omega10/treasury-os/**'
+      - 'services/koretreasury/**'
+      - 'Tools/mcp-treasury-os-server/**'
+
+permissions:
+  contents: read
+
+jobs:
+  test-python:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: services/omega10/treasury-os
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: |
+            /*
+            !/global_sovereign_binder_output/
+          sparse-checkout-cone-mode: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+          pip install pytest black isort
+      - name: Lint (black + isort)
+        run: |
+          black --check tos app.py tests
+          isort --check-only --profile black tos app.py tests
+      - name: Unit tests
+        env:
+          TOS_LICK_ALLOW_DEV_KEY: 'true'
+          TOS_AUTH_ENFORCE: 'false'
+        run: pytest tests/ -q
+
+  build-mcp:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: Tools/mcp-treasury-os-server
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: |
+            /*
+            !/global_sovereign_binder_output/
+          sparse-checkout-cone-mode: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - run: npm install --ignore-scripts
+      - run: npm run build
+      - run: npm run lint
+
+  test-koretreasury:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: services/koretreasury
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: |
+            /*
+            !/global_sovereign_binder_output/
+          sparse-checkout-cone-mode: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+          pip install pytest
+      - name: Mirror tests
+        run: pytest test_mirror.py test_api.py -q

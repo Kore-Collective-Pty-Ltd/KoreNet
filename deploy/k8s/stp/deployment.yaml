@@ -1,0 +1,136 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  annotations:
+    korenet.io/approved-replicas: "2"
+    korenet.io/scale-down-requires: "authenticated-human-instruction"
+    korenet.io/handoff: "KORE-NO-INTERNAL-HOLDS-STP-FIX-001"
+  name: stp-module
+  namespace: korenet
+  labels:
+    app: stp-module
+    component: stp-service
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: stp-module
+  template:
+    metadata:
+      labels:
+        app: stp-module
+        component: stp-service
+        azure.workload.identity/use: "true"
+    spec:
+      serviceAccountName: korenet-akskoreneet-korenet-api
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 1000
+        fsGroup: 1000
+      containers:
+        - name: stp-module
+          image: korenetsacr.azurecr.io/stp-module:8.5.1@sha256:091a32360e8f2faf3e27a4b9e66b15d0673dae25d8ba4fd3f43db067f1050f30
+          imagePullPolicy: Always
+          ports:
+            - containerPort: 8080
+              name: http
+          env:
+            # Service Bus — event publication (state transitions, settlement
+            # results, reconciliation results, operational errors)
+            - name: SERVICEBUS_CONNECTION_STRING
+              valueFrom:
+                secretKeyRef:
+                  name: korenet-secrets
+                  key: azure-servicebus-connection-string
+            - name: AZURE_SERVICEBUS_CONNECTION_STRING
+              valueFrom:
+                secretKeyRef:
+                  name: korenet-secrets
+                  key: azure-servicebus-connection-string
+            # Messaging encryption (production-enforced by KoreNet.Messaging)
+            - name: Messaging__EncryptionKey
+              valueFrom:
+                secretKeyRef:
+                  name: korenet-secrets
+                  key: encryption-key
+            - name: MESSAGING_ENCRYPTION_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: korenet-secrets
+                  key: encryption-key
+            # Azure SQL — durable STP persistence (transfers, KoreLedger,
+            # route certification registry). Fail-closed when absent.
+            - name: KORENET_SQL_CONNECTION_STRING
+              valueFrom:
+                secretKeyRef:
+                  name: korenet-secrets
+                  key: KORENET_SQL_CONNECTION_STRING
+            - name: ConnectionStrings__FabricSqlDb
+              valueFrom:
+                secretKeyRef:
+                  name: korenet-secrets
+                  key: ConnectionStrings__FabricSqlDb
+            # LICK HMAC — fleet-internal authentication to the korenet-api
+            # monolith (compliance engine, vault, treasury, payments pipeline)
+            - name: UNIVERSAL_LICK_HMAC_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: korenet-secrets
+                  key: UNIVERSAL_LICK_HMAC_KEY
+            - name: KORE_LICK_HMAC_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: korenet-secrets
+                  key: KORE_LICK_HMAC_KEY
+            - name: LICK__HmacKey
+              valueFrom:
+                secretKeyRef:
+                  name: korenet-secrets
+                  key: KORE_LICK_HMAC_KEY
+            # Fleet service JWT — scoped-endpoint auth to the korenet-api
+            # monolith (compliance engine, vault, treasury). HS256 minted
+            # in-pod, 300s lifetime, never persisted.
+            - name: KORENET_JWT_SECRET
+              valueFrom:
+                secretKeyRef:
+                  name: korenet-secrets
+                  key: KORENET_JWT_SECRET
+            - name: JWT_SECRET
+              valueFrom:
+                secretKeyRef:
+                  name: korenet-secrets
+                  key: KORENET_JWT_SECRET
+          readinessProbe:
+            httpGet:
+              path: /healthz
+              port: 8080
+            initialDelaySeconds: 5
+            periodSeconds: 10
+          livenessProbe:
+            httpGet:
+              path: /healthz
+              port: 8080
+            initialDelaySeconds: 15
+            periodSeconds: 20
+          resources:
+            requests:
+              cpu: 100m
+              memory: 256Mi
+            limits:
+              cpu: 500m
+              memory: 512Mi
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: stp-module
+  namespace: korenet
+  labels:
+    app: stp-module
+spec:
+  selector:
+    app: stp-module
+  ports:
+    - name: http
+      port: 80
+      targetPort: 8080

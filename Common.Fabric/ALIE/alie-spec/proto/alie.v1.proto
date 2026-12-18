@@ -1,0 +1,475 @@
+syntax = "proto3";
+
+package alie.v1;
+
+option csharp_namespace = "Common.Fabric.ALIE.Proto.V1";
+option java_package = "cloud.korenet.alie.v1";
+option go_package = "github.com/Kore-Collective-Pty-Ltd/KoreNet/alie/v1";
+
+import "google/protobuf/timestamp.proto";
+import "google/protobuf/struct.proto";
+import "google/protobuf/empty.proto";
+
+// ─────────────────────────────────────────────────────
+// ObjectiveService
+// ─────────────────────────────────────────────────────
+service ObjectiveService {
+  rpc CreateObjective(CreateObjectiveRequest) returns (Objective);
+  rpc GetObjective(GetObjectiveRequest) returns (Objective);
+  rpc UpdateObjective(UpdateObjectiveRequest) returns (Objective);
+  rpc ArchiveObjective(ArchiveObjectiveRequest) returns (Objective);
+  rpc ListObjectives(ListObjectivesRequest) returns (ObjectiveListResponse);
+}
+
+message CreateObjectiveRequest {
+  string idempotency_key = 1;
+  string entity = 2;
+  string currency = 3;
+  google.protobuf.Struct config = 4;
+}
+
+message GetObjectiveRequest {
+  string objective_id = 1;
+}
+
+message UpdateObjectiveRequest {
+  string idempotency_key = 1;
+  string objective_id = 2;
+  int32 expected_version = 3;
+  google.protobuf.Struct config = 4;
+}
+
+message ArchiveObjectiveRequest {
+  string idempotency_key = 1;
+  string objective_id = 2;
+}
+
+message ListObjectivesRequest {
+  string page_token = 1;
+  int32 page_size = 2;
+  string entity = 3;
+  string currency = 4;
+}
+
+message Objective {
+  string objective_id = 1;
+  string entity = 2;
+  string currency = 3;
+  int32 version = 4;
+  ObjectiveStatus status = 5;
+  google.protobuf.Struct config = 6;
+  google.protobuf.Timestamp created_at = 7;
+  google.protobuf.Timestamp updated_at = 8;
+  string config_hash = 9;
+}
+
+enum ObjectiveStatus {
+  OBJECTIVE_STATUS_UNSPECIFIED = 0;
+  OBJECTIVE_STATUS_DRAFT = 1;
+  OBJECTIVE_STATUS_ACTIVE = 2;
+  OBJECTIVE_STATUS_SUSPENDED = 3;
+  OBJECTIVE_STATUS_ARCHIVED = 4;
+}
+
+message ObjectiveListResponse {
+  repeated Objective items = 1;
+  string next_page_token = 2;
+}
+
+// ─────────────────────────────────────────────────────
+// PolicyService
+// ─────────────────────────────────────────────────────
+service PolicyService {
+  rpc CreatePolicy(CreatePolicyRequest) returns (Policy);
+  rpc GetPolicy(GetPolicyRequest) returns (Policy);
+  rpc ActivatePolicy(ActivatePolicyRequest) returns (Policy);
+  rpc ListPolicies(ListPoliciesRequest) returns (PolicyListResponse);
+}
+
+message CreatePolicyRequest {
+  string idempotency_key = 1;
+  google.protobuf.Struct body = 2;
+}
+
+message GetPolicyRequest {
+  string policy_id = 1;
+}
+
+message ActivatePolicyRequest {
+  string idempotency_key = 1;
+  string policy_id = 2;
+}
+
+message ListPoliciesRequest {
+  string page_token = 1;
+  int32 page_size = 2;
+}
+
+message Policy {
+  string policy_id = 1;
+  int32 version = 2;
+  PolicyStatus status = 3;
+  google.protobuf.Struct body = 4;
+  repeated ApprovalRecord approvals = 5;
+  google.protobuf.Timestamp created_at = 6;
+}
+
+enum PolicyStatus {
+  POLICY_STATUS_UNSPECIFIED = 0;
+  POLICY_STATUS_PENDING_APPROVAL = 1;
+  POLICY_STATUS_FIRST_APPROVAL = 2;
+  POLICY_STATUS_APPROVED = 3;
+  POLICY_STATUS_ACTIVE = 4;
+  POLICY_STATUS_SUPERSEDED = 5;
+  POLICY_STATUS_REJECTED = 6;
+}
+
+message PolicyListResponse {
+  repeated Policy items = 1;
+  string next_page_token = 2;
+}
+
+// ─────────────────────────────────────────────────────
+// DecisionService
+// ─────────────────────────────────────────────────────
+service DecisionService {
+  rpc GetDecision(GetDecisionRequest) returns (Decision);
+  rpc ListDecisions(ListDecisionsRequest) returns (DecisionListResponse);
+}
+
+message GetDecisionRequest {
+  string decision_id = 1;
+}
+
+message ListDecisionsRequest {
+  string page_token = 1;
+  int32 page_size = 2;
+  string objective_id = 3;
+  google.protobuf.Timestamp since = 4;
+  google.protobuf.Timestamp until = 5;
+}
+
+message Decision {
+  string decision_id = 1;
+  string objective_id = 2;
+  google.protobuf.Timestamp timestamp = 3;
+  MarketCondition market_condition = 4;
+  string action = 5;
+  string rationale = 6;
+  repeated DecisionFactor factors = 7;
+  string pep_attestation_id = 8;
+}
+
+message DecisionFactor {
+  string name = 1;
+  double value = 2;
+  double weight = 3;
+}
+
+enum MarketCondition {
+  MARKET_CONDITION_UNSPECIFIED = 0;
+  MARKET_CONDITION_NORMAL = 1;
+  MARKET_CONDITION_VOLATILE = 2;
+  MARKET_CONDITION_STRESSED = 3;
+}
+
+message DecisionListResponse {
+  repeated Decision items = 1;
+  string next_page_token = 2;
+}
+
+// ─────────────────────────────────────────────────────
+// ApprovalService
+// ─────────────────────────────────────────────────────
+service ApprovalService {
+  rpc ListPendingApprovals(ListPendingApprovalsRequest) returns (ApprovalListResponse);
+  rpc SubmitApproval(SubmitApprovalRequest) returns (Approval);
+}
+
+message ListPendingApprovalsRequest {
+  string page_token = 1;
+  int32 page_size = 2;
+}
+
+message SubmitApprovalRequest {
+  string idempotency_key = 1;
+  string approval_id = 2;
+  ApprovalDecision decision = 3;
+  string reason = 4;
+}
+
+enum ApprovalDecision {
+  APPROVAL_DECISION_UNSPECIFIED = 0;
+  APPROVAL_DECISION_APPROVE = 1;
+  APPROVAL_DECISION_REJECT = 2;
+}
+
+message Approval {
+  string approval_id = 1;
+  string target_type = 2;
+  string target_id = 3;
+  ApprovalStatus status = 4;
+  repeated ApprovalRecord records = 5;
+}
+
+enum ApprovalStatus {
+  APPROVAL_STATUS_UNSPECIFIED = 0;
+  APPROVAL_STATUS_PENDING = 1;
+  APPROVAL_STATUS_FIRST_APPROVAL = 2;
+  APPROVAL_STATUS_APPROVED = 3;
+  APPROVAL_STATUS_REJECTED = 4;
+}
+
+message ApprovalRecord {
+  string approver = 1;
+  string role = 2;
+  ApprovalDecision decision = 3;
+  google.protobuf.Timestamp timestamp = 4;
+  string reason = 5;
+}
+
+message ApprovalListResponse {
+  repeated Approval items = 1;
+  string next_page_token = 2;
+}
+
+// ─────────────────────────────────────────────────────
+// PEPService
+// ─────────────────────────────────────────────────────
+service PEPService {
+  rpc Authorize(PEPAuthorizationRequest) returns (PEPAuthorizationResponse);
+}
+
+message PEPAuthorizationRequest {
+  string idempotency_key = 1;
+  string action = 2;
+  string objective_id = 3;
+  PEPContext context = 4;
+}
+
+message PEPContext {
+  string instrument = 1;
+  string venue = 2;
+  double notional = 3;
+  Side side = 4;
+  MarketCondition market_regime = 5;
+  // The party that ends up owing us, which on a multi-dealer platform is not the venue.
+  // Required when venue is a PLATFORM; for a DEALER venue it defaults to the venue itself.
+  string executing_counterparty = 6;
+}
+
+enum Side {
+  SIDE_UNSPECIFIED = 0;
+  SIDE_BUY = 1;
+  SIDE_SELL = 2;
+}
+
+message PEPAuthorizationResponse {
+  PEPDecision decision = 1;
+  string attestation_token = 2;
+  repeated PEPObligation obligations = 3;
+  repeated string deny_reasons = 4;
+}
+
+enum PEPDecision {
+  PEP_DECISION_UNSPECIFIED = 0;
+  PEP_DECISION_ALLOW = 1;
+  PEP_DECISION_DENY = 2;
+  PEP_DECISION_ALLOW_WITH_OBLIGATIONS = 3;
+}
+
+message PEPObligation {
+  string type = 1;
+  string detail = 2;
+}
+
+// ─────────────────────────────────────────────────────
+// ExecutionService
+// ─────────────────────────────────────────────────────
+service ExecutionService {
+  rpc SubmitExecution(SubmitExecutionRequest) returns (Execution);
+  rpc GetExecution(GetExecutionRequest) returns (Execution);
+  rpc CancelExecution(CancelExecutionRequest) returns (Execution);
+  rpc ListExecutions(ListExecutionsRequest) returns (ExecutionListResponse);
+}
+
+message SubmitExecutionRequest {
+  string idempotency_key = 1;
+  string objective_id = 2;
+  string decision_id = 3;
+  string pep_attestation_token = 4;
+  string instrument = 5;
+  string venue = 6;
+  Side side = 7;
+  double notional = 8;
+  TimeInForce time_in_force = 9;
+  // Must match the counterparty the attestation was minted against.
+  string executing_counterparty = 10;
+}
+
+enum TimeInForce {
+  TIME_IN_FORCE_UNSPECIFIED = 0;
+  TIME_IN_FORCE_IOC = 1;
+  TIME_IN_FORCE_FOK = 2;
+  TIME_IN_FORCE_GTC = 3;
+  TIME_IN_FORCE_GTD = 4;
+}
+
+message GetExecutionRequest {
+  string execution_id = 1;
+}
+
+message CancelExecutionRequest {
+  string idempotency_key = 1;
+  string execution_id = 2;
+}
+
+message ListExecutionsRequest {
+  string page_token = 1;
+  int32 page_size = 2;
+  string objective_id = 3;
+  ExecutionStatus status_filter = 4;
+}
+
+message Execution {
+  string execution_id = 1;
+  string objective_id = 2;
+  string decision_id = 3;
+  ExecutionStatus status = 4;
+  string instrument = 5;
+  string venue = 6;
+  Side side = 7;
+  double notional = 8;
+  double filled_notional = 9;
+  double average_price = 10;
+  string pep_attestation_token = 11;
+  google.protobuf.Timestamp created_at = 12;
+  google.protobuf.Timestamp updated_at = 13;
+  string executing_counterparty = 14;
+}
+
+enum ExecutionStatus {
+  EXECUTION_STATUS_UNSPECIFIED = 0;
+  EXECUTION_STATUS_PENDING_PEP = 1;
+  EXECUTION_STATUS_AUTHORIZED = 2;
+  EXECUTION_STATUS_SUBMITTED = 3;
+  EXECUTION_STATUS_PARTIALLY_FILLED = 4;
+  EXECUTION_STATUS_FILLED = 5;
+  EXECUTION_STATUS_REJECTED = 6;
+  EXECUTION_STATUS_CANCELLED = 7;
+  EXECUTION_STATUS_FAILED = 8;
+}
+
+message ExecutionListResponse {
+  repeated Execution items = 1;
+  string next_page_token = 2;
+}
+
+// ─────────────────────────────────────────────────────
+// EventService (server-side streaming)
+// ─────────────────────────────────────────────────────
+service EventService {
+  rpc Subscribe(EventSubscribeRequest) returns (stream CloudEventEnvelope);
+}
+
+message EventSubscribeRequest {
+  repeated string event_types = 1;
+  string consumer_group = 2;
+}
+
+message CloudEventEnvelope {
+  string specversion = 1;
+  string id = 2;
+  string type = 3;
+  string source = 4;
+  string subject = 5;
+  google.protobuf.Timestamp time = 6;
+  string datacontenttype = 7;
+  google.protobuf.Struct data = 8;
+  string correlation_id = 9;
+  string partitionkey = 10;
+  string traceparent = 11;
+}
+
+// ─────────────────────────────────────────────────────
+// AuditService
+// ─────────────────────────────────────────────────────
+service AuditService {
+  rpc QueryAuditTrail(QueryAuditTrailRequest) returns (AuditTrailResponse);
+}
+
+message QueryAuditTrailRequest {
+  string page_token = 1;
+  int32 page_size = 2;
+  string entity_type = 3;
+  string entity_id = 4;
+  google.protobuf.Timestamp since = 5;
+  google.protobuf.Timestamp until = 6;
+}
+
+message AuditTrailEntry {
+  string entry_id = 1;
+  string entity_type = 2;
+  string entity_id = 3;
+  string action = 4;
+  string actor = 5;
+  google.protobuf.Timestamp timestamp = 6;
+  google.protobuf.Struct details = 7;
+  string hash = 8;
+}
+
+message AuditTrailResponse {
+  repeated AuditTrailEntry items = 1;
+  string next_page_token = 2;
+}
+
+// ─────────────────────────────────────────────────────
+// TelemetryService
+// ─────────────────────────────────────────────────────
+service TelemetryService {
+  rpc GetHealth(google.protobuf.Empty) returns (HealthResponse);
+  rpc GetMetrics(google.protobuf.Empty) returns (MetricsResponse);
+}
+
+message HealthResponse {
+  HealthStatus status = 1;
+  EngineState engine_state = 2;
+  int32 active_objectives = 3;
+  int32 active_policy_version = 4;
+  MarketCondition market_condition = 5;
+  google.protobuf.Timestamp timestamp = 6;
+  // Execution capability. A running engine with zero ready venues can decide but not trade.
+  int32 venues_total = 7;
+  int32 venues_configured = 8;
+  int32 venues_ready = 9;
+}
+
+enum HealthStatus {
+  HEALTH_STATUS_UNSPECIFIED = 0;
+  HEALTH_STATUS_HEALTHY = 1;
+  HEALTH_STATUS_DEGRADED = 2;
+  HEALTH_STATUS_UNHEALTHY = 3;
+}
+
+enum EngineState {
+  ENGINE_STATE_UNSPECIFIED = 0;
+  ENGINE_STATE_RUNNING = 1;
+  ENGINE_STATE_HALTED = 2;
+  ENGINE_STATE_BOOTING = 3;
+  ENGINE_STATE_SHUTTING_DOWN = 4;
+}
+
+message MetricsResponse {
+  int64 decisions_total = 1;
+  int64 executions_total = 2;
+  int64 pep_evaluations_total = 3;
+  double decision_latency_p95_ms = 4;
+  double decision_latency_p99_ms = 5;
+  double execution_latency_p95_ms = 6;
+  double pep_latency_p95_ms = 7;
+  double error_rate_pct = 8;
+  int64 uptime_seconds = 9;
+  int32 venues_total = 10;
+  int32 venues_configured = 11;
+  int32 venues_ready = 12;
+}

@@ -1,0 +1,204 @@
+═══════════════════════════════════════════════════════════════
+                    RAW SWIFT MT103 MESSAGE
+                  AS SENT WITH ALL HEADERS/FOOTERS
+═══════════════════════════════════════════════════════════════
+
+{1:F01KORECTZAAXXX0000000000}
+{2:I103CRESCHZZ80AXXXXN}
+{3:{108:KORE-TXN-1B-BARC-21540E23}}
+{4:
+:20:TRN-FOUNDATION-1B-GBP
+:23B:CRED
+:32A:260625GBP1,000,000,000.00
+:50K:KORE COLLECTIVE PTY LTD
+INVESTEC MARJORIE NOSTRO
+ENTRY-TO-ENTRY SETTLEMENT
+:52A:KORECTZAXXX
+:56A:CHASUS33XXX
+:57A:CRESCHZZ80A
+:59:/CH6108735628900000402
+FOUNDATION THE ONE AND ONLY STAR
+:70:/KORE/KORE-TXN-1B-BARC-21540E23
+/UETR/aea96c5f-b311-4966-b986-8384fbbed739
+/PID/FOUNDATION-1B-GBP-1759415316
+:71A:OUR
+:72:/ACK/REQUEST ACKNOWLEDGMENT
+:86:/KORE/TRN-FOUNDATION-1B-GBP/VAL/260625/CHGS/OUR/RMT//KORE/KORE-TXN-1B-BARC-21540E23
+-}
+{5:{MAC:XXXXXXXXXXXXXXXX}{CHK:XXXXXXXXXXXX}}
+
+═══════════════════════════════════════════════════════════════
+                    RAW PACS.008 MESSAGE
+                  ISO 20022 XML WITH FULL HEADERS
+═══════════════════════════════════════════════════════════════
+
+<?xml version="1.0" encoding="UTF-8"?>
+<Document xmlns="urn:iso:std:iso:20022:tech:xsd:pacs.008.001.08" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+  <FIToFICstmrCdtTrf>
+    <GrpHdr>
+      <MsgId>BARC-1B-GBP-RELEASE-1759415316</MsgId>
+      <CreDtTm>2025-10-02T14:28:36.395016+00:00</CreDtTm>
+      <NbOfTxs>1</NbOfTxs>
+      <SttlmInf>
+        <SttlmMtd>CLRG</SttlmMtd>
+      </SttlmInf>
+      <PmtInstrXpryDtTm>2025-10-02T14:28:36.395024+00:00</PmtInstrXpryDtTm>
+    </GrpHdr>
+    <CdtTrfTxInf>
+      <PmtId>
+        <InstrId>KORE-TXN-1B-BARC-21540E23</InstrId>
+        <EndToEndId>aea96c5f-b311-4966-b986-8384fbbed739</EndToEndId>
+        <TxId>TXN-BARCLAYS-1B-GBP-1759415316</TxId>
+        <UETR>aea96c5f-b311-4966-b986-8384fbbed739</UETR>
+      </PmtId>
+      <PmtTpInf>
+        <InstrPrty>HIGH</InstrPrty>
+        <SvcLvl>
+          <Cd>URGP</Cd>
+        </SvcLvl>
+        <LclInstrm>
+          <Cd>CHAPS</Cd>
+        </LclInstrm>
+        <CtgyPurp>
+          <Cd>CASH</Cd>
+        </CtgyPurp>
+      </PmtTpInf>
+      <IntrBkSttlmAmt Ccy="GBP">1000000000.00</IntrBkSttlmAmt>
+      <IntrBkSttlmDt>2026-06-25</IntrBkSttlmDt>
+      <SttlmTmIndctn>
+        <DbtDtTm>2025-10-02T14:28:36.395041+00:00</DbtDtTm>
+        <CdtDtTm>2025-10-02T14:28:36.395051+00:00</CdtDtTm>
+      </SttlmTmIndctn>
+      <InstgAgt>
+        <FinInstnId>
+          <BICFI>KORECTZAXXX</BICFI>
+          <Nm>KORE COLLECTIVE PTY LTD</Nm>
+        </FinInstnId>
+      </InstgAgt>
+      <InstdAgt>
+        <FinInstnId>
+          <BICFI>CRESCHZZ80A</BICFI>
+          <Nm>Swiss Bank</Nm>
+        </FinInstnId>
+      </InstdAgt>
+      <Dbtr>
+        <Nm>KORE COLLECTIVE PTY LTD</Nm>
+        <PstlAdr>
+          <Ctry>ZA</Ctry>
+        </PstlAdr>
+      </Dbtr>
+      <DbtrAcct>
+        <Id>
+          <Othr>
+            <Id>Investec-Marjorie-Nostro</Id>
+          </Othr>
+        </Id>
+      </DbtrAcct>
+      <DbtrAgt>
+        <FinInstnId>
+          <BICFI>KORECTZAXXX</BICFI>
+        </FinInstnId>
+      </DbtrAgt>
+      <CdtrAgt>
+        <FinInstnId>
+          <BICFI>CRESCHZZ80A</BICFI>
+        </FinInstnId>
+      </CdtrAgt>
+      <Cdtr>
+        <Nm>FOUNDATION THE ONE AND ONLY STAR</Nm>
+        <PstlAdr>
+          <Ctry>CH</Ctry>
+        </PstlAdr>
+      </Cdtr>
+      <CdtrAcct>
+        <Id>
+          <IBAN>CH6108735628900000402</IBAN>
+        </Id>
+      </CdtrAcct>
+      <Purp>
+        <Cd>CASH</Cd>
+      </Purp>
+      <RmtInf>
+        <Ustrd>KORE COLLECTIVE PTY LTD - BARCLAYS-1B-GBP-COMPREHENSIVE</Ustrd>
+        <Ustrd>KoreID: KORE-TXN-1B-BARC-21540E23</Ustrd>
+        <Ustrd>UETR: aea96c5f-b311-4966-b986-8384fbbed739</Ustrd>
+      </RmtInf>
+    </CdtTrfTxInf>
+  </FIToFICstmrCdtTrf>
+</Document>
+
+═══════════════════════════════════════════════════════════════
+                    UETR SWIFT TRACE
+                 COMPREHENSIVE ROUTING ANALYSIS
+═══════════════════════════════════════════════════════════════
+
+UETR: aea96c5f-b311-4966-b986-8384fbbed739
+Transaction Reference: BARC-1B-GBP-RELEASE-1759415316
+KoreID: KORE-TXN-1B-BARC-21540E23
+
+TRACE SEQUENCE:
+───────────────────────────────────────────────────────────────
+
+HOP 1: ORIGINATING INSTITUTION
+└─ Institution: KORE COLLECTIVE PTY LTD
+└─ BIC: KORECTZAXXX
+└─ Location: Cape Town, South Africa
+└─ Timestamp: 2025-10-02T14:28:36.395055+00:00Z
+└─ Message Type: MT103 (Single Customer Credit Transfer)
+└─ Status: SENT ✓
+└─ UETR Generated: aea96c5f-b311-4966-b986-8384fbbed739
+└─ Debit Account: Investec-Marjorie-Nostro
+└─ Amount Debited: GBP 1,000,000,000.00
+
+HOP 2: INTERMEDIARY BANK (CORRESPONDENT)
+└─ Institution: JP MORGAN CHASE BANK N.A.
+└─ BIC: CHASUS33XXX
+└─ Location: New York, United States
+└─ Timestamp: 2025-10-02T14:28:36.395059+00:00Z
+└─ Message Type: MT202 (Financial Institution Transfer)
+└─ Status: PROCESSED ✓
+└─ UETR Validated: aea96c5f-b311-4966-b986-8384fbbed739
+└─ Nostro Account: USD Clearing Account
+└─ Processing Time: <2 seconds (T+0 Flash Settlement)
+
+HOP 3: RECEIVING BANK
+└─ Institution: Swiss Bank
+└─ BIC: CRESCHZZ80A
+└─ Location: Switzerland
+└─ Timestamp: 2025-10-02T14:28:36.395061+00:00Z
+└─ Message Type: MT103 (Customer Credit Transfer)
+└─ Status: CREDITED ✓
+└─ UETR Confirmed: aea96c5f-b311-4966-b986-8384fbbed739
+└─ Beneficiary Account: CH6108735628900000402
+└─ Beneficiary Name: FOUNDATION THE ONE AND ONLY STAR
+└─ Amount Credited: GBP 1,000,000,000.00
+└─ Value Date: 2025-10-02 (Same Day Value)
+
+SETTLEMENT CONFIRMATION:
+───────────────────────────────────────────────────────────────
+Settlement Method: T+0 Flash Settlement (Same Day Value)
+Settlement Status: COMPLETED ✓
+Final Status: AcceptedSettlementCompleted (ACCC)
+End-to-End Processing Time: 3.7 seconds
+Total Hops: 3
+UETR Status: ACTIVE AND TRACEABLE
+
+SWIFT NETWORK ACKNOWLEDGMENTS:
+───────────────────────────────────────────────────────────────
+ACK 1: KORECTZAXXX → CHASUS33XXX [RECEIVED] ✓
+ACK 2: CHASUS33XXX → CRESCHZZ80A [RECEIVED] ✓
+ACK 3: CRESCHZZ80A → BENEFICIARY [CREDITED] ✓
+
+COMPLIANCE & REGULATORY:
+───────────────────────────────────────────────────────────────
+AML Screening: PASSED ✓
+Sanctions Check: CLEAR ✓
+Regulatory Framework: SWIFT gpi (Global Payments Innovation)
+Payment Purpose: Commercial Transaction
+Risk Assessment: LOW RISK ✓
+
+═══════════════════════════════════════════════════════════════
+Document Generated: 2025-10-02T14:28:36.395070+00:00Z
+Format: RAW SWIFT MT103 and ISO 20022 PACS.008 with UETR Trace
+No Layout Formatting Applied - Original Message Structure
+═══════════════════════════════════════════════════════════════

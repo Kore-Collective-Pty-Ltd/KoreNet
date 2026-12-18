@@ -1,0 +1,332 @@
+[
+  {
+    "ctx": "akskoreneet-eastus2",
+    "outcome": "FAILED",
+    "error": "Error: unable to build kubernetes objects from release manifest: [resource mapping not found for name: \"korenet-umbrella-stripehook\" namespace: \"korenet-umbrella\" from \"\": no matches for kind \"Canary\" in version \"flagger.app/v1beta1\"",
+    "duration": 66
+  },
+  {
+    "ctx": "akskoreneet-francecentral",
+    "outcome": "FAILED",
+    "error": "Error: unable to build kubernetes objects from release manifest: [resource mapping not found for name: \"korenet-umbrella-stripehook\" namespace: \"korenet-umbrella\" from \"\": no matches for kind \"Canary\" in version \"flagger.app/v1beta1\"",
+    "duration": 78
+  },
+  {
+    "ctx": "akskoreneet-germanywestcentral",
+    "outcome": "FAILED",
+    "error": "Error: unable to build kubernetes objects from release manifest: [resource mapping not found for name: \"korenet-umbrella-stripehook\" namespace: \"korenet-umbrella\" from \"\": no matches for kind \"Canary\" in version \"flagger.app/v1beta1\"",
+    "duration": 79
+  },
+  {
+    "ctx": "akskoreneet-centralindia",
+    "outcome": "FAILED",
+    "error": "Error: unable to build kubernetes objects from release manifest: [resource mapping not found for name: \"korenet-umbrella-stripehook\" namespace: \"korenet-umbrella\" from \"\": no matches for kind \"Canary\" in version \"flagger.app/v1beta1\"",
+    "duration": 91
+  },
+  {
+    "ctx": "akskoreneet-eastus",
+    "outcome": "SUCCESS",
+    "error": "",
+    "duration": 92
+  },
+  {
+    "ctx": "akskoreneet-swedencentral",
+    "outcome": "FAILED",
+    "error": "Error: unable to build kubernetes objects from release manifest: [resource mapping not found for name: \"korenet-umbrella-stripehook\" namespace: \"korenet-umbrella\" from \"\": no matches for kind \"Canary\" in version \"flagger.app/v1beta1\"",
+    "duration": 74
+  },
+  {
+    "ctx": "akskoreneet-westus3",
+    "outcome": "FAILED",
+    "error": "Error: unable to build kubernetes objects from release manifest: [resource mapping not found for name: \"korenet-umbrella-stripehook\" namespace: \"korenet-umbrella\" from \"\": no matches for kind \"Canary\" in version \"flagger.app/v1beta1\"",
+    "duration": 66
+  },
+  {
+    "ctx": "akskoreneet-canadacentral",
+    "outcome": "SUCCESS",
+    "error": "",
+    "duration": 198
+  },
+  {
+    "ctx": "akskorenet-australiacentral",
+    "outcome": "FAILED",
+    "error": "Error: unable to build kubernetes objects from release manifest: [resource mapping not found for name: \"korenet-umbrella-stripehook\" namespace: \"korenet-umbrella\" from \"\": no matches for kind \"Canary\" in version \"flagger.app/v1beta1\"",
+    "duration": 75
+  },
+  {
+    "ctx": "akskorenet-australiasoutheast",
+    "outcome": "FAILED",
+    "error": "Error: unable to build kubernetes objects from release manifest: [resource mapping not found for name: \"korenet-umbrella-stripehook\" namespace: \"korenet-umbrella\" from \"\": no matches for kind \"Canary\" in version \"flagger.app/v1beta1\"",
+    "duration": 77
+  },
+  {
+    "ctx": "akskoreneet-brazilsouth",
+    "outcome": "FAILED",
+    "error": "Error: release: already exists",
+    "duration": 237
+  },
+  {
+    "ctx": "akskoreneet-westus",
+    "outcome": "SUCCESS",
+    "error": "",
+    "duration": 159
+  },
+  {
+    "ctx": "akskoreneet-westeurope",
+    "outcome": "SUCCESS",
+    "error": "",
+    "duration": 181
+  },
+  {
+    "ctx": "akskorenet-austriaeast",
+    "outcome": "FAILED",
+    "error": "Error: unable to build kubernetes objects from release manifest: [resource mapping not found for name: \"korenet-umbrella-stripehook\" namespace: \"korenet-umbrella\" from \"\": no matches for kind \"Canary\" in version \"flagger.app/v1beta1\"",
+    "duration": 69
+  },
+  {
+    "ctx": "akskoreneet-japaneast",
+    "outcome": "FAILED",
+    "error": "Error: release: already exists",
+    "duration": 279
+  },
+  {
+    "ctx": "akskorenet-belgiumcentral",
+    "outcome": "FAILED",
+    "error": "Error: unable to build kubernetes objects from release manifest: [resource mapping not found for name: \"korenet-umbrella-stripehook\" namespace: \"korenet-umbrella\" from \"\": no matches for kind \"Canary\" in version \"flagger.app/v1beta1\"",
+    "duration": 70
+  },
+  {
+    "ctx": "akskorenet-canadaeast",
+    "outcome": "FAILED",
+    "error": "Error: unable to build kubernetes objects from release manifest: [resource mapping not found for name: \"korenet-umbrella-stripehook\" namespace: \"korenet-umbrella\" from \"\": no matches for kind \"Canary\" in version \"flagger.app/v1beta1\"",
+    "duration": 65
+  },
+  {
+    "ctx": "akskoreneet-australiaeast",
+    "outcome": "FAILED",
+    "error": "Error: release: already exists",
+    "duration": 316
+  },
+  {
+    "ctx": "akskorenet-chilecentral",
+    "outcome": "FAILED",
+    "error": "Error: unable to build kubernetes objects from release manifest: [resource mapping not found for name: \"korenet-umbrella-stripehook\" namespace: \"korenet-umbrella\" from \"\": no matches for kind \"Canary\" in version \"flagger.app/v1beta1\"",
+    "duration": 72
+  },
+  {
+    "ctx": "akskorenet-centralindia",
+    "outcome": "FAILED",
+    "error": "Error: unable to build kubernetes objects from release manifest: [resource mapping not found for name: \"korenet-umbrella-stripehook\" namespace: \"korenet-umbrella\" from \"\": no matches for kind \"Canary\" in version \"flagger.app/v1beta1\"",
+    "duration": 84
+  },
+  {
+    "ctx": "akskorenet-brazilsouth",
+    "outcome": "FAILED",
+    "error": "Error: unable to continue with install: ConfigMap \"korenet-enterprise-config\" in namespace \"korenet\" exists and cannot be imported into the current release: invalid ownership metadata; annotation validation error: key \"meta.helm.sh/release-name\" must equal \"korenet-umbrella\": current value is \"korenet\"; annotation validation error: key \"meta.helm.sh/release-namespace\" must equal \"korenet-umbrella\": current value is \"korenet\"",
+    "duration": 99
+  },
+  {
+    "ctx": "akskorenet-denmarkeast",
+    "outcome": "FAILED",
+    "error": "Error: unable to build kubernetes objects from release manifest: [resource mapping not found for name: \"korenet-umbrella-stripehook\" namespace: \"korenet-umbrella\" from \"\": no matches for kind \"Canary\" in version \"flagger.app/v1beta1\"",
+    "duration": 69
+  },
+  {
+    "ctx": "akskorenet-eastus2",
+    "outcome": "FAILED",
+    "error": "Error: unable to continue with install: ConfigMap \"korenet-enterprise-config\" in namespace \"korenet\" exists and cannot be imported into the current release: invalid ownership metadata; annotation validation error: key \"meta.helm.sh/release-name\" must equal \"korenet-umbrella\": current value is \"korenet\"; annotation validation error: key \"meta.helm.sh/release-namespace\" must equal \"korenet-umbrella\": current value is \"korenet\"",
+    "duration": 58
+  },
+  {
+    "ctx": "akskorenet-eastasia",
+    "outcome": "FAILED",
+    "error": "Error: unable to build kubernetes objects from release manifest: [resource mapping not found for name: \"korenet-umbrella-stripehook\" namespace: \"korenet-umbrella\" from \"\": no matches for kind \"Canary\" in version \"flagger.app/v1beta1\"",
+    "duration": 82
+  },
+  {
+    "ctx": "akskorenet-francecentral",
+    "outcome": "FAILED",
+    "error": "Error: unable to continue with install: ConfigMap \"korenet-enterprise-config\" in namespace \"korenet\" exists and cannot be imported into the current release: invalid ownership metadata; annotation validation error: key \"meta.helm.sh/release-name\" must equal \"korenet-umbrella\": current value is \"korenet\"; annotation validation error: key \"meta.helm.sh/release-namespace\" must equal \"korenet-umbrella\": current value is \"korenet\"",
+    "duration": 86
+  },
+  {
+    "ctx": "akskorenet-germanywestcentral",
+    "outcome": "FAILED",
+    "error": "Error: unable to build kubernetes objects from release manifest: [resource mapping not found for name: \"korenet-umbrella-stripehook\" namespace: \"korenet-umbrella\" from \"\": no matches for kind \"Canary\" in version \"flagger.app/v1beta1\"",
+    "duration": 82
+  },
+  {
+    "ctx": "akskoreneet-southafricanorth",
+    "outcome": "FAILED",
+    "error": "Error: release: already exists",
+    "duration": 347
+  },
+  {
+    "ctx": "akskorenet-italynorth",
+    "outcome": "FAILED",
+    "error": "Error: unable to build kubernetes objects from release manifest: [resource mapping not found for name: \"korenet-umbrella-stripehook\" namespace: \"korenet-umbrella\" from \"\": no matches for kind \"Canary\" in version \"flagger.app/v1beta1\"",
+    "duration": 85
+  },
+  {
+    "ctx": "akskorenet-israelcentral",
+    "outcome": "FAILED",
+    "error": "Error: unable to build kubernetes objects from release manifest: [resource mapping not found for name: \"korenet-umbrella-stripehook\" namespace: \"korenet-umbrella\" from \"\": no matches for kind \"Canary\" in version \"flagger.app/v1beta1\"",
+    "duration": 89
+  },
+  {
+    "ctx": "akskorenet-japanwest",
+    "outcome": "FAILED",
+    "error": "Error: unable to build kubernetes objects from release manifest: [resource mapping not found for name: \"korenet-umbrella-stripehook\" namespace: \"korenet-umbrella\" from \"\": no matches for kind \"Canary\" in version \"flagger.app/v1beta1\"",
+    "duration": 94
+  },
+  {
+    "ctx": "akskorenet-indonesiacentral",
+    "outcome": "FAILED",
+    "error": "Error: unable to build kubernetes objects from release manifest: [resource mapping not found for name: \"korenet-umbrella-stripehook\" namespace: \"korenet-umbrella\" from \"\": no matches for kind \"Canary\" in version \"flagger.app/v1beta1\"",
+    "duration": 101
+  },
+  {
+    "ctx": "akskorenet-koreacentral",
+    "outcome": "FAILED",
+    "error": "Error: unable to build kubernetes objects from release manifest: [resource mapping not found for name: \"korenet-umbrella-stripehook\" namespace: \"korenet-umbrella\" from \"\": no matches for kind \"Canary\" in version \"flagger.app/v1beta1\"",
+    "duration": 96
+  },
+  {
+    "ctx": "akskoreneet-northeu",
+    "outcome": "FAILED",
+    "error": "level=WARN msg=\"upgrade failed\" name=korenet-umbrella error=\"conflict occurred while applying object korenet-umbrella/korenet-umbrella-approvals apps/v1, Kind=Deployment: Apply failed with 1 conflict: conflict with \\\"kube-controller-manager\\\" with subresource \\\"scale\\\" using apps/v1: .spec.replicas && conflict occurred while applying object korenet-umbrella/bank-onboarding apps/v1, Kind=Deployment: Apply failed with 1 conflict: conflict with \\\"kube-controller-manager\\\" with subresource \\\"scale\\\" using apps/v1: .spec.replicas && conflict occurred while applying object korenet-umbrella/korenet-umbrella-bankserv-sa apps/v1, Kind=Deployment: Apply failed with 1 conflict: conflict with \\\"kube-controller-manager\\\" with subresource \\\"scale\\\" using apps/v1: .spec.replicas && conflict occurred while applying object korenet-umbrella/korenet-umbrella-cases apps/v1, Kind=Deployment: Apply failed with 1 conflict: conflict with \\\"kube-controller-manager\\\" with subresource \\\"scale\\\" using apps/v1: .spec.replicas && conflict occurred while applying object korenet-umbrella/korenet-umbrella-channel-sa apps/v1, Kind=Deployment: Apply failed with 1 conflict: conflict with \\\"kube-controller-manager\\\" with subresource \\\"scale\\\" using apps/v1: .spec.replicas && conflict occurred while applying object korenet-umbrella/korenet-umbrella-clearing-sa apps/v1, Kind=Deployment: Apply failed with 1 conflict: conflict with \\\"kube-controller-manager\\\" with subresource \\\"scale\\\" using apps/v1: .spec.replicas && conflict occurred while applying object korenet-umbrella/command-dashboard apps/v1, Kind=Deployment: Apply failed with 1 conflict: conflict with \\\"kube-controller-manager\\\" with subresource \\\"scale\\\" using apps/v1: .spec.replicas && conflict occurred while applying object korenet-umbrella/korenet-umbrella-compliance-sa apps/v1, Kind=Deployment: Apply failed with 1 conflict: conflict with \\\"kube-controller-manager\\\" with subresource \\\"scale\\\" using apps/v1: .spec.replicas && conflict occurred while applying object korenet-umbrella/configmap-governance apps/v1, Kind=Deployment: Apply failed with 1 conflict: conflict with \\\"kube-controller-manager\\\" with subresource \\\"scale\\\" using apps/v1: .spec.replicas && conflict occurred while applying object korenet-umbrella/korenet-umbrella-glcontrol-sa apps/v1, Kind=Deployment: Apply failed with 1 conflict: conflict with \\\"kube-controller-manager\\\" with subresource \\\"scale\\\" using apps/v1: .spec.replicas && conflict occurred while applying object korenet-umbrella/module-registry apps/v1, Kind=Deployment: Apply failed with 1 conflict: conflict with \\\"kube-controller-manager\\\" with subresource \\\"scale\\\" using apps/v1: .spec.replicas && conflict occurred while applying object korenet-umbrella/korenet-umbrella-network-token-service apps/v1, Kind=Deployment: Apply failed with 1 conflict: conflict with \\\"kube-controller-manager\\\" with subresource \\\"scale\\\" using apps/v1: .spec.replicas && conflict occurred while applying object korenet-umbrella/onboarding-portal apps/v1, Kind=Deployment: Apply failed with 1 conflict: conflict with \\\"kube-controller-manager\\\" with subresource \\\"scale\\\" using apps/v1: .spec.replicas && conflict occurred while applying object korenet-umbrella/rail-maturity-scoring apps/v1, Kind=Deployment: Apply failed with 1 conflict: conflict with \\\"kube-controller-manager\\\" with subresource \\\"scale\\\" using apps/v1: .spec.replicas && conflict occurred while applying object korenet-umbrella/rails-provisioning apps/v1, Kind=Deployment: Apply failed with 1 conflict: conflict with \\\"kube-controller-manager\\\" with subresource \\\"scale\\\" using apps/v1: .spec.replicas && conflict occurred while applying object korenet-umbrella/reporting-platform apps/v1, Kind=Deployment: Apply failed with 1 conflict: conflict with \\\"kube-controller-manager\\\" with subresource \\\"scale\\\" using apps/v1: .spec.replicas && conflict occurred while applying object korenet-umbrella/sentinel-chat apps/v1, Kind=Deployment: Apply failed with 1 conflict: conflict with \\\"kube-controller-manager\\\" with subresource \\\"scale\\\" using apps/v1: .spec.replicas && conflict occurred while applying object korenet-umbrella/sre-monitoring apps/v1, Kind=Deployment: Apply failed with 1 conflict: conflict with \\\"kube-controller-manager\\\" with subresource \\\"scale\\\" using apps/v1: .spec.replicas && conflict occurred while applying object korenet-umbrella/tenant-identity apps/v1, Kind=Deployment: Apply failed with 1 conflict: conflict with \\\"kube-controller-manager\\\" with subresource \\\"scale\\\" using apps/v1: .spec.replicas && conflict occurred while applying object korenet-umbrella/tenant-provisioning apps/v1, Kind=Deployment: Apply failed with 1 conflict: conflict with \\\"kube-controller-manager\\\" with subresource \\\"scale\\\" using apps/v1: .spec.replicas && conflict occurred while applying object korenet-umbrella/korenet-umbrella-treasury-sa apps/v1, Kind=Deployment: Apply failed with 1 conflict: conflict with \\\"kube-controller-manager\\\" with subresource \\\"scale\\\" using apps/v1: .spec.replicas && conflict occurred while applying object korenet-umbrella/universal-settlement apps/v1, Kind=Deployment: Apply failed with 1 conflict: conflict with \\\"kube-controller-manager\\\" with subresource \\\"scale\\\" using apps/v1: .spec.replicas && conflict occurred while applying object korenet-umbrella/korenet-umbrella-visibility-engine-sa apps/v1, Kind=Deployment: Apply failed with 1 conflict: conflict with \\\"kube-controller-manager\\\" with subresource \\\"scale\\\" using apps/v1: .spec.replicas\"; Error: UPGRADE FAILED: conflict occurred while applying object korenet-umbrella/korenet-umbrella-approvals apps/v1, Kind=Deployment: Apply failed with 1 conflict: conflict with \"kube-controller-manager\" with subresource \"scale\" using apps/v1: .spec.replicas && conflict occurred while applying object korenet-umbrella/bank-onboarding apps/v1, Kind=Deployment: Apply failed with 1 conflict: conflict with \"kube-controller-manager\" with subresource \"scale\" using apps/v1: .spec.replicas && conflict occurred while applying object korenet-umbrella/korenet-umbrella-bankserv-sa apps/v1, Kind=Deployment: Apply failed with 1 conflict: conflict with \"kube-controller-manager\" with subresource \"scale\" using apps/v1: .spec.replicas && conflict occurred while applying object korenet-umbrella/korenet-umbrella-cases apps/v1, Kind=Deployment: Apply failed with 1 conflict: conflict with \"kube-controller-manager\" with subresource \"scale\" using apps/v1: .spec.replicas && conflict occurred while applying object korenet-umbrella/korenet-umbrella-channel-sa apps/v1, Kind=Deployment: Apply failed with 1 conflict: conflict with \"kube-controller-manager\" with subresource \"scale\" using apps/v1: .spec.replicas && conflict occurred while applying object korenet-umbrella/korenet-umbrella-clearing-sa apps/v1, Kind=Deployment: Apply failed with 1 conflict: conflict with \"kube-controller-manager\" with subresource \"scale\" using apps/v1: .spec.replicas && conflict occurred while applying object korenet-umbrella/command-dashboard apps/v1, Kind=Deployment: Apply failed with 1 conflict: conflict with \"kube-controller-manager\" with subresource \"scale\" using apps/v1: .spec.replicas && conflict occurred while applying object korenet-umbrella/korenet-umbrella-compliance-sa apps/v1, Kind=Deployment: Apply failed with 1 conflict: conflict with \"kube-controller-manager\" with subresource \"scale\" using apps/v1: .spec.replicas && conflict occurred while applying object korenet-umbrella/configmap-governance apps/v1, Kind=Deployment: Apply failed with 1 conflict: conflict with \"kube-controller-manager\" with subresource \"scale\" using apps/v1: .spec.replicas && conflict occurred while applying object korenet-umbrella/korenet-umbrella-glcontrol-sa apps/v1, Kind=Deployment: Apply failed with 1 conflict: conflict with \"kube-controller-manager\" with subresource \"scale\" using apps/v1: .spec.replicas && conflict occurred while applying object korenet-umbrella/module-registry apps/v1, Kind=Deployment: Apply failed with 1 conflict: conflict with \"kube-controller-manager\" with subresource \"scale\" using apps/v1: .spec.replicas && conflict occurred while applying object korenet-umbrella/korenet-umbrella-network-token-service apps/v1, Kind=Deployment: Apply failed with 1 conflict: conflict with \"kube-controller-manager\" with subresource \"scale\" using apps/v1: .spec.replicas && conflict occurred while applying object korenet-umbrella/onboarding-portal apps/v1, Kind=Deployment: Apply failed with 1 conflict: conflict with \"kube-controller-manager\" with subresource \"scale\" using apps/v1: .spec.replicas && conflict occurred while applying object korenet-umbrella/rail-maturity-scoring apps/v1, Kind=Deployment: Apply failed with 1 conflict: conflict with \"kube-controller-manager\" with subresource \"scale\" using apps/v1: .spec.replicas && conflict occurred while applying object korenet-umbrella/rails-provisioning apps/v1, Kind=Deployment: Apply failed with 1 conflict: conflict with \"kube-controller-manager\" with subresource \"scale\" using apps/v1: .spec.replicas && conflict occurred while applying object korenet-umbrella/reporting-platform apps/v1, Kind=Deployment: Apply failed with 1 conflict: conflict with \"kube-controller-manager\" with subresource \"scale\" using apps/v1: .spec.replicas && conflict occurred while applying object korenet-umbrella/sentinel-chat apps/v1, Kind=Deployment: Apply failed with 1 conflict: conflict with \"kube-controller-manager\" with subresource \"scale\" using apps/v1: .spec.replicas && conflict occurred while applying object korenet-umbrella/sre-monitoring apps/v1, Kind=Deployment: Apply failed with 1 conflict: conflict with \"kube-controller-manager\" with subresource \"scale\" using apps/v1: .spec.replicas && conflict occurred while applying object korenet-umbrella/tenant-identity apps/v1, Kind=Deployment: Apply failed with 1 conflict: conflict with \"kube-controller-manager\" with subresource \"scale\" using apps/v1: .spec.replicas && conflict occurred while applying object korenet-umbrella/tenant-provisioning apps/v1, Kind=Deployment: Apply failed with 1 conflict: conflict with \"kube-controller-manager\" with subresource \"scale\" using apps/v1: .spec.replicas && conflict occurred while applying object korenet-umbrella/korenet-umbrella-treasury-sa apps/v1, Kind=Deployment: Apply failed with 1 conflict: conflict with \"kube-controller-manager\" with subresource \"scale\" using apps/v1: .spec.replicas && conflict occurred while applying object korenet-umbrella/universal-settlement apps/v1, Kind=Deployment: Apply failed with 1 conflict: conflict with \"kube-controller-manager\" with subresource \"scale\" using apps/v1: .spec.replicas && conflict occurred while applying object korenet-umbrella/korenet-umbrella-visibility-engine-sa apps/v1, Kind=Deployment: Apply failed with 1 conflict: conflict with \"kube-controller-manager\" with subresource \"scale\" using apps/v1: .spec.replicas",
+    "duration": 456
+  },
+  {
+    "ctx": "akskorenet-koreasouth",
+    "outcome": "FAILED",
+    "error": "Error: unable to build kubernetes objects from release manifest: [resource mapping not found for name: \"korenet-umbrella-stripehook\" namespace: \"korenet-umbrella\" from \"\": no matches for kind \"Canary\" in version \"flagger.app/v1beta1\"",
+    "duration": 97
+  },
+  {
+    "ctx": "akskorenet-mexicocentral",
+    "outcome": "FAILED",
+    "error": "Error: unable to build kubernetes objects from release manifest: [resource mapping not found for name: \"korenet-umbrella-stripehook\" namespace: \"korenet-umbrella\" from \"\": no matches for kind \"Canary\" in version \"flagger.app/v1beta1\"",
+    "duration": 70
+  },
+  {
+    "ctx": "akskorenet-malaysiawest",
+    "outcome": "FAILED",
+    "error": "Error: unable to build kubernetes objects from release manifest: [resource mapping not found for name: \"korenet-umbrella-stripehook\" namespace: \"korenet-umbrella\" from \"\": no matches for kind \"Canary\" in version \"flagger.app/v1beta1\"",
+    "duration": 91
+  },
+  {
+    "ctx": "akskorenet-norwayeast",
+    "outcome": "FAILED",
+    "error": "Error: unable to build kubernetes objects from release manifest: [resource mapping not found for name: \"korenet-umbrella-stripehook\" namespace: \"korenet-umbrella\" from \"\": no matches for kind \"Canary\" in version \"flagger.app/v1beta1\"",
+    "duration": 77
+  },
+  {
+    "ctx": "akskorenet-newzealandnorth",
+    "outcome": "FAILED",
+    "error": "Error: unable to build kubernetes objects from release manifest: [resource mapping not found for name: \"korenet-umbrella-stripehook\" namespace: \"korenet-umbrella\" from \"\": no matches for kind \"Canary\" in version \"flagger.app/v1beta1\"",
+    "duration": 85
+  },
+  {
+    "ctx": "akskorenet-polandcentral",
+    "outcome": "FAILED",
+    "error": "Error: unable to build kubernetes objects from release manifest: [resource mapping not found for name: \"korenet-umbrella-stripehook\" namespace: \"korenet-umbrella\" from \"\": no matches for kind \"Canary\" in version \"flagger.app/v1beta1\"",
+    "duration": 78
+  },
+  {
+    "ctx": "akskorenet-qatarcentral",
+    "outcome": "FAILED",
+    "error": "Error: unable to build kubernetes objects from release manifest: [resource mapping not found for name: \"korenet-umbrella-stripehook\" namespace: \"korenet-umbrella\" from \"\": no matches for kind \"Canary\" in version \"flagger.app/v1beta1\"",
+    "duration": 83
+  },
+  {
+    "ctx": "akskorenet-spaincentral",
+    "outcome": "FAILED",
+    "error": "Error: unable to build kubernetes objects from release manifest: [resource mapping not found for name: \"korenet-umbrella-stripehook\" namespace: \"korenet-umbrella\" from \"\": no matches for kind \"Canary\" in version \"flagger.app/v1beta1\"",
+    "duration": 76
+  },
+  {
+    "ctx": "akskorenet-swedencentral",
+    "outcome": "FAILED",
+    "error": "Error: unable to build kubernetes objects from release manifest: [resource mapping not found for name: \"korenet-umbrella-stripehook\" namespace: \"korenet-umbrella\" from \"\": no matches for kind \"Canary\" in version \"flagger.app/v1beta1\"",
+    "duration": 79
+  },
+  {
+    "ctx": "akskorenet-southindia",
+    "outcome": "FAILED",
+    "error": "Error: unable to build kubernetes objects from release manifest: [resource mapping not found for name: \"korenet-umbrella-stripehook\" namespace: \"korenet-umbrella\" from \"\": no matches for kind \"Canary\" in version \"flagger.app/v1beta1\"",
+    "duration": 92
+  },
+  {
+    "ctx": "akskorenet-switzerlandnorth",
+    "outcome": "FAILED",
+    "error": "Error: unable to build kubernetes objects from release manifest: [resource mapping not found for name: \"korenet-umbrella-stripehook\" namespace: \"korenet-umbrella\" from \"\": no matches for kind \"Canary\" in version \"flagger.app/v1beta1\"",
+    "duration": 78
+  },
+  {
+    "ctx": "akskorenet-westcentralus",
+    "outcome": "FAILED",
+    "error": "Error: unable to build kubernetes objects from release manifest: [resource mapping not found for name: \"korenet-umbrella-stripehook\" namespace: \"korenet-umbrella\" from \"\": no matches for kind \"Canary\" in version \"flagger.app/v1beta1\"",
+    "duration": 71
+  },
+  {
+    "ctx": "akskorenet-southafricanorth",
+    "outcome": "FAILED",
+    "error": "Error: unable to continue with install: ConfigMap \"korenet-enterprise-config\" in namespace \"korenet\" exists and cannot be imported into the current release: invalid ownership metadata; annotation validation error: key \"meta.helm.sh/release-name\" must equal \"korenet-umbrella\": current value is \"korenet\"; annotation validation error: key \"meta.helm.sh/release-namespace\" must equal \"korenet-umbrella\": current value is \"korenet\"",
+    "duration": 137
+  },
+  {
+    "ctx": "akskorenet-ukwest",
+    "outcome": "FAILED",
+    "error": "Error: unable to build kubernetes objects from release manifest: [resource mapping not found for name: \"korenet-umbrella-stripehook\" namespace: \"korenet-umbrella\" from \"\": no matches for kind \"Canary\" in version \"flagger.app/v1beta1\"",
+    "duration": 74
+  },
+  {
+    "ctx": "akskorenetnorth",
+    "outcome": "FAILED",
+    "error": "Error: unable to continue with install: ConfigMap \"korenet-enterprise-config\" in namespace \"korenet\" exists and cannot be imported into the current release: invalid ownership metadata; annotation validation error: key \"meta.helm.sh/release-name\" must equal \"korenet-umbrella\": current value is \"korenet\"; annotation validation error: key \"meta.helm.sh/release-namespace\" must equal \"korenet-umbrella\": current value is \"korenet\"",
+    "duration": 69
+  },
+  {
+    "ctx": "akskorenetsouth",
+    "outcome": "FAILED",
+    "error": "Error: unable to continue with install: ConfigMap \"korenet-enterprise-config\" in namespace \"korenet\" exists and cannot be imported into the current release: invalid ownership metadata; annotation validation error: key \"meta.helm.sh/release-name\" must equal \"korenet-umbrella\": current value is \"korenet\"; annotation validation error: key \"meta.helm.sh/release-namespace\" must equal \"korenet-umbrella\": current value is \"korenet\"",
+    "duration": 71
+  },
+  {
+    "ctx": "akskorenetwest2",
+    "outcome": "FAILED",
+    "error": "Error: unable to continue with install: ConfigMap \"korenet-enterprise-config\" in namespace \"korenet\" exists and cannot be imported into the current release: invalid ownership metadata; annotation validation error: key \"meta.helm.sh/release-name\" must equal \"korenet-umbrella\": current value is \"korenet\"; annotation validation error: key \"meta.helm.sh/release-namespace\" must equal \"korenet-umbrella\": current value is \"korenet\"",
+    "duration": 82
+  },
+  {
+    "ctx": "akskorenetwest3",
+    "outcome": "FAILED",
+    "error": "Error: unable to continue with install: ConfigMap \"korenet-enterprise-config\" in namespace \"korenet\" exists and cannot be imported into the current release: invalid ownership metadata; annotation validation error: key \"meta.helm.sh/release-name\" must equal \"korenet-umbrella\": current value is \"korenet\"; annotation validation error: key \"meta.helm.sh/release-namespace\" must equal \"korenet-umbrella\": current value is \"korenet\"",
+    "duration": 73
+  },
+  {
+    "ctx": "akskorenetasia",
+    "outcome": "FAILED",
+    "error": "Error: UPGRADE FAILED: create: failed to create: secrets \"sh.helm.release.v1.korenet-umbrella.v2\" is forbidden: unable to create new content in namespace korenet-umbrella because it is being terminated",
+    "duration": 166
+  },
+  {
+    "ctx": "akskorenetcentral",
+    "outcome": "SUCCESS",
+    "error": "",
+    "duration": 264
+  },
+  {
+    "ctx": "akskorenet-uksouth",
+    "outcome": "SUCCESS",
+    "error": "",
+    "duration": 351
+  },
+  {
+    "ctx": "akskorenet-uaenorth",
+    "outcome": "SUCCESS",
+    "error": "",
+    "duration": 444
+  }
+]

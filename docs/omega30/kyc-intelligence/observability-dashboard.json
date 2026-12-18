@@ -1,0 +1,61 @@
+{
+  "version": "Notebook/1.0",
+  "$schema": "https://github.com/Microsoft/Application-Insights-Workbooks/blob/master/schema/workbook.json",
+  "title": "Omega 30 — KYC / CDD Lifecycle Intelligence",
+  "description": "Operational dashboard for omega30-kyc-intelligence: report volume, worst-severity trend, EDD/review/document counts, and error routing.",
+  "items": [
+    {
+      "type": 1,
+      "content": {
+        "json": "# KYC / CDD Lifecycle Intelligence\nSHADOW-MODE, read-only, PROPOSE-ONLY. LICK-signed reports. Metrics derive from structured `korenet_event` traces and `korenet-compliance-errors`."
+      }
+    },
+    {
+      "type": 3,
+      "name": "reports-over-time",
+      "content": {
+        "version": "KqlItem/1.0",
+        "query": "traces\n| where customDimensions.source == 'omega30-kyc-intelligence'\n| extend evt = tostring(parse_json(tostring(customDimensions.message)).korenet_event.eventType)\n| where evt == 'kyc.report'\n| summarize reports = count() by bin(timestamp, 1h)\n| render timechart",
+        "size": 0,
+        "title": "Reports generated (per hour)",
+        "timeContext": { "durationMs": 86400000 }
+      }
+    },
+    {
+      "type": 3,
+      "name": "worst-severity",
+      "content": {
+        "version": "KqlItem/1.0",
+        "query": "traces\n| where customDimensions.source == 'omega30-kyc-intelligence'\n| extend d = parse_json(tostring(customDimensions.message)).korenet_event\n| where tostring(d.eventType) == 'kyc.report'\n| extend sev = tostring(d.severity)\n| summarize count() by sev, bin(timestamp, 1h)\n| render columnchart",
+        "size": 0,
+        "title": "Worst severity trend",
+        "timeContext": { "durationMs": 86400000 }
+      }
+    },
+    {
+      "type": 3,
+      "name": "lifecycle-counts",
+      "content": {
+        "version": "KqlItem/1.0",
+        "query": "traces\n| where customDimensions.source == 'omega30-kyc-intelligence'\n| extend d = parse_json(tostring(customDimensions.message)).korenet_event.data\n| where isnotempty(d.caseCount)\n| summarize edd = sum(toint(d.eddRequiredCount)), overdue = sum(toint(d.reviewOverdueCount)), docExpired = sum(toint(d.docExpiredCount)) by bin(timestamp, 6h)\n| render areachart",
+        "size": 0,
+        "title": "EDD-required / Review-overdue / Doc-expired",
+        "timeContext": { "durationMs": 604800000 }
+      }
+    },
+    {
+      "type": 3,
+      "name": "errors",
+      "content": {
+        "version": "KqlItem/1.0",
+        "query": "exceptions\n| where cloud_RoleName == 'omega30-kyc-intelligence'\n| summarize count() by type, bin(timestamp, 1h)\n| render timechart",
+        "size": 0,
+        "title": "Routed errors",
+        "timeContext": { "durationMs": 86400000 }
+      }
+    }
+  ],
+  "fallbackResourceIds": [],
+  "styleSettings": {},
+  "fromTemplateId": "korenet-omega30-kyc-intelligence"
+}

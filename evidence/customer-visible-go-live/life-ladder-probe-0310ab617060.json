@@ -1,0 +1,92 @@
+{
+  "canonical_sha256": "0310ab61706021d1655fb897465e2ffd4dd3f3e122bb4825fbfca806a81e741f",
+  "evidence": {
+    "allGreen": false,
+    "armedForCutover": false,
+    "blockingFindings": [
+      "I (Identity): azure-servicebus-bond-connection-string missing in korenet-secrets",
+      "I (Identity): Fleet WI labels: 0/4 service accounts",
+      "I (Identity): Primary API deployment korenet-api ZeroTrust__Enabled is not true",
+      "F (Finality): Fleet governance overallStatus DEGRADED",
+      "F (Finality): Fleet governance dry-run success=false"
+    ],
+    "correlationId": "fddadbfd-b76f-41d1-8e0f-35857b9f13b8",
+    "evidencePath": "",
+    "lifeLadder": {
+      "E": "GREEN",
+      "F": "RED",
+      "I": "RED",
+      "L": "GREEN"
+    },
+    "rungs": [
+      {
+        "findings": [],
+        "healthy": true,
+        "metrics": {
+          "account_attestation_present": true,
+          "halted_reason": null,
+          "kip_session_id": "KIP-STD-20260617-34F1948C",
+          "kip_success": true,
+          "ledger_drift_detected": false
+        },
+        "name": "Liquidity",
+        "rung": "L",
+        "status": "GREEN"
+      },
+      {
+        "findings": [
+          "azure-servicebus-bond-connection-string missing in korenet-secrets",
+          "Fleet WI labels: 0/4 service accounts",
+          "Primary API deployment korenet-api ZeroTrust__Enabled is not true"
+        ],
+        "healthy": false,
+        "metrics": {
+          "bond_secret_present": false,
+          "fleet_workload_identity_sa_count": 0,
+          "fleet_workload_identity_sa_required": 4,
+          "zero_trust_korenet-api": null,
+          "zero_trust_korenet-korenet-api": null
+        },
+        "name": "Identity",
+        "rung": "I",
+        "status": "RED"
+      },
+      {
+        "findings": [
+          "Fleet governance overallStatus DEGRADED",
+          "Fleet governance dry-run success=false"
+        ],
+        "healthy": false,
+        "metrics": {
+          "fleet_agents_active": 15,
+          "fleet_agents_total": 15,
+          "governance_detail": "{\"success\":false,\"dryRun\":true,\"correlationId\":\"fddadbfd-b76f-41d1-8e0f-35857b9f13b8\",\"health\":{\"overallStatus\":\"DEGRADED\",\"routableCount\":0,\"totalCount\":15},\"agentSummary\":[{\"agentId\":\"\",\"name\":\"\",\"status\":\"ACTIVE\",\"routable\":false,\"manifestHealthy\":false},{\"agentId\":\"\",\"name\":\"\",\"status\":\"ACTIVE\",\"routable\":false,\"manifestHealthy\":false},{\"agentId\":\"\",\"name\":\"\",\"status\":\"ACTIVE\",\"routable\":false,\"manifestHealthy\":false},{\"agentId\":\"\",\"name\":\"\",\"status\":\"ACTIVE\",\"routable\":false,\"manifestHealth",
+          "governance_fail_closed": true,
+          "governance_http_code": 200,
+          "governance_overall_status": "DEGRADED",
+          "governance_success": false,
+          "korechain_anchor_present": true,
+          "last_runbook_id": "EPR-RB-20260607211128-BCB3D24B",
+          "recent_settled_count": 232
+        },
+        "name": "Finality",
+        "rung": "F",
+        "status": "RED"
+      },
+      {
+        "findings": [],
+        "healthy": true,
+        "metrics": {
+          "copilot_manifest_dirs": 43,
+          "genesis_block_07_hash_configured": false,
+          "lick_hmac_key": "present"
+        },
+        "name": "Evidence",
+        "rung": "E",
+        "status": "GREEN"
+      }
+    ],
+    "timestampUtc": "2026-06-17T08:23:34Z"
+  },
+  "lick_signature_hex": "9ca118ed6e7aa9f179efd672ac171a682b19a96c42a0b4bd93ba39452519168d"
+}

@@ -1,0 +1,18 @@
+# Bank of America - account profile (USD correspondent)
+bankCode: BANK_OF_
+bankName: "Bank of America, N.A."
+swiftCode: "BOFAUS3N"
+baseCurrency: "USD"
+ledgerModelType: "NOSTRO_VOSTRO"
+edgeNodeId: edge-bank-of-america-eastus
+accounts:
+  - accountId: "SOV-BOFAUS3N-4881349780280985"
+    accountName: "Bank of America Treasury Corridor"
+    accountClass: "TREASURY"
+    currency: "USD"
+    corridorVaultId: "BOFAUS3N_CORRIDOR"
+ledgerSyncTargets: ["ULL", "UBL", "CoreLedger", "KoreLedger", "TreasuryLedger"]
+complianceStatus:
+  kycStatus: "PENDING"
+  amlStatus: "PENDING"
+  sanctionsScreening: "PENDING"

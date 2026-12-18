@@ -1,0 +1,73 @@
+{
+  "displayName": "KoreNet Omega 20 - Dependency & Supply-Chain Intelligence Observability",
+  "description": "Azure Monitor workbook / dashboard definition for the omega20-supplychain-intelligence service. Panels are derived from the real emitted bus event (sci.report), the CloudEvents insight types (KoreNet.SupplyChain.*), the /readyz probe, request latency, and the korenet-infrastructure-errors routing.",
+  "tiles": [
+    {
+      "title": "Supply-chain reports produced (rate)",
+      "type": "timechart",
+      "query": "AppEvents | where Name == 'sci.report' | summarize count() by bin(TimeGenerated, 15m)"
+    },
+    {
+      "title": "All components healthy (latest)",
+      "type": "stat",
+      "query": "AppEvents | where Name == 'sci.report' | top 1 by TimeGenerated desc | project tostring(Properties['allComponentsHealthy'])"
+    },
+    {
+      "title": "Failing components over time",
+      "type": "timechart",
+      "query": "AppEvents | where Name == 'sci.report' | summarize avg(toint(Properties['failingCount'])) by bin(TimeGenerated, 1h)"
+    },
+    {
+      "title": "Component-FAIL events",
+      "type": "timechart",
+      "query": "AppEvents | where Name == 'KoreNet.SupplyChain.ComponentFailed' | summarize count() by bin(TimeGenerated, 1h)"
+    },
+    {
+      "title": "SBOM changes",
+      "type": "timechart",
+      "query": "AppEvents | where Name == 'KoreNet.SupplyChain.SbomChanged' | summarize count() by bin(TimeGenerated, 1h)"
+    },
+    {
+      "title": "Remediation proposals by runbook",
+      "type": "barchart",
+      "query": "AppEvents | where Name == 'KoreNet.SupplyChain.RemediationProposed' | summarize count() by tostring(Properties['proposedRunbookId'])"
+    },
+    {
+      "title": "Error rate by code (korenet-infrastructure-errors)",
+      "type": "barchart",
+      "query": "AppExceptions | where Properties['source'] == 'omega20-supplychain-intelligence' | summarize count() by tostring(Properties['errorCode'])"
+    },
+    {
+      "title": "Request latency (p50/p95/p99)",
+      "type": "timechart",
+      "query": "AppRequests | where AppRoleName == 'omega20-supplychain-intelligence' | summarize percentiles(DurationMs, 50, 95, 99) by bin(TimeGenerated, 5m)"
+    },
+    {
+      "title": "Readiness (LICK signing + upstream configured)",
+      "type": "stat",
+      "query": "AppRequests | where Url endswith '/readyz' | top 1 by TimeGenerated desc"
+    }
+  ],
+  "alerts": [
+    {
+      "name": "SCI error surge",
+      "condition": "count of korenet-infrastructure-errors from omega20-supplychain-intelligence > 10 in 5m",
+      "severity": 2
+    },
+    {
+      "name": "SCI upstream unreachable",
+      "condition": "errorCode == 'UPSTREAM_UNREACHABLE' occurs > 3 in 5m",
+      "severity": 2
+    },
+    {
+      "name": "SCI LICK signing disabled",
+      "condition": "readyz.lickSigning == false",
+      "severity": 1
+    },
+    {
+      "name": "Component failed (KEV / denied license / CVE ceiling / unattested)",
+      "condition": "KoreNet.SupplyChain.ComponentFailed occurs (any)",
+      "severity": 2
+    }
+  ]
+}

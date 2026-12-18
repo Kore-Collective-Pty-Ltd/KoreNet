@@ -1,0 +1,77 @@
+{
+  "description": "KoreNet Omega 20 — OBS (Observability Coverage Intelligence) CloudEvents 1.0 schemas. OBS emits notification/insight events; it never emits an execution command. Gap-insight events carry the proposed runbook id a human must confirm via runbooks_execute.",
+  "specversion": "1.0",
+  "source": "korenet/omega20/obs-coverage-intelligence",
+  "events": [
+    {
+      "type": "KoreNet.Obs.ReportProduced",
+      "specversion": "1.0",
+      "datacontenttype": "application/json",
+      "description": "A LICK-signed observability coverage report was produced.",
+      "dataschema": {
+        "type": "object",
+        "required": ["correlationId", "entityCount", "allEntitiesCovered", "time"],
+        "properties": {
+          "correlationId": { "type": "string", "format": "uuid" },
+          "entityCount": { "type": "integer" },
+          "allEntitiesCovered": { "type": "boolean" },
+          "failingCount": { "type": "integer" },
+          "gapCount": { "type": "integer" },
+          "proposalCount": { "type": "integer" },
+          "origin": { "type": "string", "enum": ["request", "upstream"] },
+          "time": { "type": "string", "format": "date-time" }
+        }
+      }
+    },
+    {
+      "type": "KoreNet.Obs.MissingPillarDetected",
+      "specversion": "1.0",
+      "datacontenttype": "application/json",
+      "description": "A core observability pillar (traces or logs) is missing for an entity; instrumentation runbook proposed.",
+      "dataschema": {
+        "type": "object",
+        "required": ["correlationId", "entityName", "pillar", "severity"],
+        "properties": {
+          "correlationId": { "type": "string", "format": "uuid" },
+          "entityName": { "type": "string" },
+          "pillar": { "type": "string", "enum": ["traces", "metrics", "logs"] },
+          "severity": { "type": "string", "enum": ["LOW", "MEDIUM", "HIGH", "CRITICAL"] },
+          "proposedRunbookId": { "type": "string", "enum": ["RB-OBS-ADD-TRACING-001", "RB-OBS-BACKFILL-LOGS-001"] }
+        }
+      }
+    },
+    {
+      "type": "KoreNet.Obs.AlertingBlindspotDetected",
+      "specversion": "1.0",
+      "datacontenttype": "application/json",
+      "description": "An entity emits telemetry but has no alert rule; failures will not page anyone. Add-alert-rule runbook proposed.",
+      "dataschema": {
+        "type": "object",
+        "required": ["correlationId", "entityName", "severity"],
+        "properties": {
+          "correlationId": { "type": "string", "format": "uuid" },
+          "entityName": { "type": "string" },
+          "sloLinked": { "type": "boolean" },
+          "severity": { "type": "string", "enum": ["HIGH", "CRITICAL"] },
+          "proposedRunbookId": { "type": "string", "const": "RB-OBS-ADD-ALERT-RULE-001" }
+        }
+      }
+    },
+    {
+      "type": "KoreNet.Obs.DashboardGapDetected",
+      "specversion": "1.0",
+      "datacontenttype": "application/json",
+      "description": "An entity emits telemetry but has no dashboard; add-dashboard runbook proposed.",
+      "dataschema": {
+        "type": "object",
+        "required": ["correlationId", "entityName", "severity"],
+        "properties": {
+          "correlationId": { "type": "string", "format": "uuid" },
+          "entityName": { "type": "string" },
+          "severity": { "type": "string", "enum": ["LOW", "MEDIUM"] },
+          "proposedRunbookId": { "type": "string", "const": "RB-OBS-ADD-DASHBOARD-001" }
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,60 @@
+{
+  "report_id": "HOLD_REPORT_06CEB6D23AB34D03",
+  "report_timestamp": "2025-09-18T10:05:50.823824+00:00",
+  "settlement_amount": "19999928997.00",
+  "currency": "USD",
+  "unauthorized_holds_detected": [
+    {
+      "hold_id": "HSBC_UNAUTHORIZED_HOLD_001",
+      "placed_by": "HSBC_INTERNAL_HOLD_003",
+      "hold_amount": "19999928997.00",
+      "hold_timestamp": "2025-09-17T10:01:45Z",
+      "hold_reason_claimed": "INTERNAL_REVIEW_WITHOUT_AUTHORIZATION",
+      "actual_reason": "UNAUTHORIZED_SETTLEMENT_RETENTION",
+      "severity": "CRITICAL",
+      "regulatory_violation": true
+    }
+  ],
+  "blacklisted_parties": [
+    {
+      "party_id": "UNKNOWN_MIRROR_PROBE_001",
+      "blacklist_reason": "UNAUTHORIZED_SETTLEMENT_MIRRORING",
+      "blacklist_timestamp": "2025-09-18T10:05:50.823832+00:00",
+      "permanent_ban": true,
+      "regulatory_reporting_required": true
+    },
+    {
+      "party_id": "TRADING_PROBE_ALPHA_002",
+      "blacklist_reason": "ATTEMPTED_SETTLEMENT_TRADING",
+      "blacklist_timestamp": "2025-09-18T10:05:50.823835+00:00",
+      "permanent_ban": true,
+      "regulatory_reporting_required": true
+    },
+    {
+      "party_id": "HSBC_INTERNAL_HOLD_003",
+      "blacklist_reason": "UNAUTHORIZED_SETTLEMENT_HOLD",
+      "blacklist_timestamp": "2025-09-18T10:05:50.823838+00:00",
+      "permanent_ban": false,
+      "suspension_period": "90_DAYS",
+      "regulatory_reporting_required": true,
+      "escalation_to_hkma": true
+    }
+  ],
+  "regulatory_notifications": {
+    "hkma_notification": {
+      "notification_id": "HKMA_F1567F5DD1164757",
+      "timestamp": "2025-09-18T10:05:50.823848+00:00",
+      "violation_type": "UNAUTHORIZED_SETTLEMENT_HOLD",
+      "bank_involved": "HSBC_HONG_KONG",
+      "amount": "19999928997.00",
+      "action_required": "IMMEDIATE_INVESTIGATION"
+    },
+    "pboc_notification": {
+      "notification_id": "PBOC_C106215A712E4F61",
+      "timestamp": "2025-09-18T10:05:50.823855+00:00",
+      "violation_type": "CROSS_BORDER_SETTLEMENT_INTERFERENCE",
+      "amount": "19999928997.00",
+      "action_required": "REGULATORY_ENFORCEMENT"
+    }
+  }
+}

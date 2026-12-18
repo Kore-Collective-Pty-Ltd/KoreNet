@@ -1,0 +1,53 @@
+INBOUND FUNDS — LOCATE & APPLY (SUSPENSE / UNAPPLIED) REQUEST
+=================================================================
+TO:        Standard Bank of South Africa — Treasury Operations / Incoming Funds
+FROM:      Kore Collective (Pty) Ltd — Reg 2020/118214/07
+DATE:      2026-07-16
+RE:        Inbound credit reportedly received but not yet reflected on account
+           020739273 — request to locate in suspense/unapplied and apply.
+AMOUNT:    ZAR 2,720,007,000.00
+
+CONTEXT
+-----------------------------------------------------------------
+We are advised that value for the amount below has arrived (reported confirmed
+by National Treasury). It is NOT yet reflected on the beneficiary statement.
+We request that Standard Bank locate the received value in its incoming/
+suspense/unapplied-funds records and apply it to the beneficiary account.
+
+A gpi Tracker "trace" alone will not apply funds and does not resolve for an
+intrabank/unapplied item; this is an incoming-funds allocation investigation.
+
+BENEFICIARY (to be credited)
+-----------------------------------------------------------------
+Name             : INNOVATORS & TRAIL BLAZERS HOLDINGS
+Account          : 020739273  (Standard Bank, branch 011842, SBZAZAJJ)
+Expected value   : ZAR 2,720,007,000.00
+Expected date    : on/around 2026-07-16
+
+KEY MATCHING REFERENCES WE HOLD (internal)
+-----------------------------------------------------------------
+KoreID           : KORE-STB-C0DA407176EA
+TRN              : TRN20260716090600
+UETR (if a real SWIFT message was transmitted): 805107d0-19e5-4a98-8561-c1a09270309f
+
+EVIDENCE REQUIRED TO DRIVE THE ALLOCATION (please advise / we will supply)
+-----------------------------------------------------------------
+To locate and apply the funds, Standard Bank will match against the actual rail
+receipt. Please confirm which of the following exists so we can supply it:
+  1. SAMOS / SARB RTGS settlement reference for the incoming leg.
+  2. Inbound SWIFT MT103 / pacs.008 + its gpi UETR (with sending-bank
+     transmission confirmation).
+  3. National Treasury's confirmation of arrival — the reference/advice NT
+     issued (this is the primary key; we will forward it on request).
+
+QUESTIONS
+-----------------------------------------------------------------
+1. Do you hold any incoming/unapplied value ~ZAR 2,720,007,000.00 dated on/around
+   2026-07-16 pending allocation?
+2. If yes: what matching reference is required to apply it to 020739273?
+3. If no incoming value is held: please confirm none is present, so we can take
+   it up with the sending party / National Treasury.
+
+Please respond with the factual position only.
+
+Kore Collective (Pty) Ltd — operations@korenet.cloud

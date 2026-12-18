@@ -1,0 +1,12 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/UetrAnchorService.Api/UetrAnchorService.Api.csproj" />
+    <Project Path="src/UetrAnchorService.Core/UetrAnchorService.Core.csproj" />
+    <Project Path="src/UetrAnchorService.Infrastructure/UetrAnchorService.Infrastructure.csproj" />
+    <Project Path="src/UetrAnchorService.Service/UetrAnchorService.Service.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/UetrAnchorService.IntegrationTests/UetrAnchorService.IntegrationTests.csproj" />
+    <Project Path="tests/UetrAnchorService.UnitTests/UetrAnchorService.UnitTests.csproj" />
+  </Folder>
+</Solution>

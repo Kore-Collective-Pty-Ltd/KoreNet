@@ -1,0 +1,48 @@
+{
+  "generatedAtUtc": "2026-09-14T12:58:30.757703+00:00",
+  "commit": "d7051a48d08f89e6e28ca34f044767a835ebd40c",
+  "imageId": "sha256:8a7b5d8cd5557bbe252b19d230ba31b5e088df98bf919cc72963984585993cd0",
+  "localTag": "korenet-review/korenet-api:commit-d7051a48d08f",
+  "sourceOverlays": [],
+  "buildExitCode": 0,
+  "runtimeUser": "10001",
+  "entrypoint": [
+    "dotnet",
+    "KoreNet.API.dll"
+  ],
+  "brandingSha256": "5ae62b962c830cf343205abbd8cbbe479baf8f94cfed7da53241ccd8f172edca",
+  "aspnetOpenApiDependency": [
+    "Microsoft.AspNetCore.OpenApi/10.0.11"
+  ],
+  "guardTestsPassed": 45,
+  "middlewareTestsPassed": 12,
+  "scanCounts": {
+    "MEDIUM": 17,
+    "LOW": 5
+  },
+  "scannerReportedFixableFindings": 0,
+  "database": {
+    "Version": 2,
+    "NextUpdate": "2026-09-14T19:03:02.879390028Z",
+    "UpdatedAt": "2026-09-13T19:03:02.879390299Z",
+    "DownloadedAt": "2026-09-14T00:50:32.146250725Z"
+  },
+  "evidenceSha256": {
+    ".tmp\\api-committed-d7051a48d08f.receipt.json": "be5fc1a3a897218eb48f52c2a743f8efbda6a8278e12f410111c725189fcad8b",
+    ".tmp/api-commit-d7051a48d08f-scan.json": "64cae973121ffdb24a975680922bf38a2961e63c1e8d7763a5eb78bed6e2ac0c",
+    ".tmp/api-commit-d7051a48d08f-sbom.json": "8c8d04a1d26791b30122f95eadcb7f4e9e612df7f184449c2dac2ea634ac7fd7",
+    ".tmp/api-clean-build-guards.xml": "a34789e129949fee2519231189d0bad6c77a689d7af5bf1c505ce59980a9c3a6",
+    ".tmp/openapi-registration-tests/openapi-registration.trx": "afa4093fa2312286075939571cf64328546626477d80a8e96ba9daa0783c8fd3",
+    ".tmp/os-trivy-cache/db/metadata.json": "cb36935cb6b69e6f8c6e8029bd575e32acdda594d7946d216013e6476f709fb4"
+  },
+  "limitations": [
+    "Full API runtime and live dependency tests remain unverified",
+    "17 medium and 5 low OS findings remain; no fixed version reported by the cached database",
+    "Historical credential inventory tests were not part of the focused run",
+    "Existing tracked backup files are not removed by the new ignore rules",
+    "No new rollout approval, registry push, source push or deployment performed"
+  ],
+  "certificationGranted": false,
+  "registryPushed": false,
+  "deploymentPerformed": false
+}

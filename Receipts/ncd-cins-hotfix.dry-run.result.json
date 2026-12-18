@@ -1,0 +1,20 @@
+{
+  "runbookId": "RB-NCD-PORTAL-STATEFULSET-ROLLOUT-001",
+  "correlationId": "14fe77ab-c72d-4b1f-b98e-c023f899d783",
+  "status": "COMPLETED",
+  "mode": "DRY_RUN",
+  "exitCode": 0,
+  "executedAt": "2026-09-18T18:30:58.282Z",
+  "parametersSha256": "03a62e2e792f4e7700caf133061b2c58c3541427bb621798cc8fc24d3404d1bb",
+  "observedImage": "korenetsacr.azurecr.io/korenet/ncd-portal:fe2da55e2a41351a63b10cd936d196ef4fbc8ad0",
+  "targetImage": "korenetsacr.azurecr.io/korenet/ncd-portal:04631e18aaacf88fa5ceba8d58a380de1618bcce",
+  "approvalAcceptedAt": "2026-09-18T18:30:52.192Z",
+  "approvalEnvelopeSha256": "6d4a86530f1f5ed616d5f3e6f4a9c26566a336d2a572af16539f16f843ac87e5",
+  "approvalNonceSha256": "372d13fb55c86bd6c92a9ec15af21ac038e4fe2503a4b6f843a4742605b54574",
+  "completionReceiptSha256": "8afb5b10f631ce3f4da3ba48dcc1061cabbdc597247ee3cc8274d0f80a0aaa02",
+  "completedAt": "2026-09-18T18:30:58.283Z",
+  "receiptSource": "runbooks_execute response; digest references, not a copy of the full signed receipt",
+  "approvalConsumed": true,
+  "deploymentPerformed": false,
+  "liveErrorResolutionVerified": false
+}

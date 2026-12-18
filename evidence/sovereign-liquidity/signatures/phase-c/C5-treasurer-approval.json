@@ -1,0 +1,24 @@
+{
+  "status": "APPROVED",
+  "notes": "Attested per signed role form in evidence/signatures/ (Treasurer)",
+  "artifactRef": "vaults/deployed-vs-reserved-v1.json",
+  "artifactHash": "95f58f2cddab9926d061001affeafe8642525ad8b33b3beb88b7b86df26e3aee",
+  "signerId": "gv2026",
+  "checkpointId": "C5",
+  "role": "Treasurer",
+  "signerName": "Guy R Vandal",
+  "policyVersion": "1.0.0",
+  "multisigTxRef": "MSIG-C5-gv2026",
+  "phase": "phase-c",
+  "timestamp": "2026-06-18T10:34:19Z",
+  "correlationId": "e19d8754-dba6-4388-b485-7bc52e6374e0",
+  "requiredQuorum": {
+    "rule": "2-of-3-distinct",
+    "type": "phase-minimum",
+    "roles": [
+      "Treasurer",
+      "Commander"
+    ]
+  },
+  "approvalWindow": "sl-preflight-20260613-482917"
+}

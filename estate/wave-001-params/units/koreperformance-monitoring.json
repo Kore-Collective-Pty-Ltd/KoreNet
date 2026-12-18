@@ -1,0 +1,12 @@
+{
+  "name": "KorePerformance.Monitoring",
+  "kind": "module",
+  "registerPath": "KorePerformance.Monitoring",
+  "manifestPath": "KorePerformance.Monitoring",
+  "hasK8s": true,
+  "manifestSha256": "4865f88cb851429f044e67249c6955905b15b68b5f08d9a923f08f947d2842e7",
+  "imageRef": ["korenetsacr.azurecr.io/koreperformance-monitoring:latest"],
+  "imageDigest": null,
+  "verdict": "NO-IMAGE",
+  "notes": "k8s.yaml has Deployment+Service+SA but repository 'koreperformance-monitoring' not found in korenetsacr; image never pushed."
+}

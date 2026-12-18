@@ -1,0 +1,130 @@
+# Reusable KoreNet governance gate — called by every enhancement pipeline.
+# Enforces the shared substrate §6 controls: OPA policy tests, Bicep what-if,
+# secret scanning, and event-schema compatibility. OIDC-only (no long-lived secrets).
+#
+# Usage from a caller workflow:
+#   jobs:
+#     gate:
+#       uses: ./.github/workflows/_reusable-governance-gate.yml
+#       with:
+#         run-bicep-whatif: false        # set true when infra/main.bicep exists
+#         azure-client-id: ${{ vars.OIDC_CLIENT_ID }}
+#         azure-tenant-id: ${{ vars.TENANT_ID }}
+#         azure-subscription-id: ${{ vars.SUBSCRIPTION_ID }}
+#         azure-resource-group: ${{ vars.RG }}
+#       secrets: inherit
+name: _reusable-governance-gate
+
+on:
+  workflow_call:
+    inputs:
+      policy-path:
+        description: OPA policy directory to test + format-check.
+        type: string
+        default: policy
+      run-bicep-whatif:
+        description: Run `az deployment group what-if` against infra/main.bicep.
+        type: boolean
+        default: false
+      run-schema-check:
+        description: Run the event-schema compatibility check (enhancement #84).
+        type: boolean
+        default: false
+      azure-client-id:
+        description: OIDC application client ID. Required when run-bicep-whatif is true.
+        type: string
+        default: ""
+      azure-tenant-id:
+        description: Microsoft Entra tenant ID. Required when run-bicep-whatif is true.
+        type: string
+        default: ""
+      azure-subscription-id:
+        description: Azure subscription ID. Required when run-bicep-whatif is true.
+        type: string
+        default: ""
+      azure-resource-group:
+        description: Azure resource group containing the deployment. Required when run-bicep-whatif is true.
+        type: string
+        default: ""
+
+permissions:
+  id-token: write        # OIDC federated credential only
+  contents: read
+
+jobs:
+  gate:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Free runner disk
+        shell: bash
+        run: |
+          # Same ENOSPC guard as the deploy Test Suite: the runner image's
+          # preinstalled toolchains consume most of the 14GB disk.
+          sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /usr/local/share/powershell 2>/dev/null || true
+          sudo rm -rf /opt/hostedtoolcache/dotnet 2>/dev/null || true
+          docker image prune -af 2>/dev/null || true
+
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          # The gate only evaluates the OPA policy bundle (plus infra/Scripts
+          # for the optional what-if and schema-check steps). Checking out the
+          # full ~187k-file tree exhausted runner disk: the runner died
+          # mid-checkout on every main push since 2026-12-01T10:37Z with no
+          # step ever reporting, blocking every pipeline that calls this gate.
+          sparse-checkout: |
+            ${{ inputs.policy-path }}
+            infra
+            Scripts
+          sparse-checkout-cone-mode: true
+
+      - name: Setup OPA
+        uses: open-policy-agent/setup-opa@v2
+        with:
+          version: latest
+
+      - name: OPA policy tests (deny-by-default, obligations)
+        run: opa test "${{ inputs.policy-path }}" -v
+
+      - name: OPA format check
+        run: opa fmt --fail --diff "${{ inputs.policy-path }}"
+
+      # Secret scanning is enforced repo-wide by .github/workflows/security.yml
+      # (org-licensed). This gate intentionally does not duplicate it.
+
+      - name: Validate Azure what-if inputs
+        if: ${{ inputs.run-bicep-whatif }}
+        shell: bash
+        env:
+          AZURE_CLIENT_ID: ${{ inputs['azure-client-id'] }}
+          AZURE_TENANT_ID: ${{ inputs['azure-tenant-id'] }}
+          AZURE_SUBSCRIPTION_ID: ${{ inputs['azure-subscription-id'] }}
+          AZURE_RESOURCE_GROUP: ${{ inputs['azure-resource-group'] }}
+        run: |
+          for name in AZURE_CLIENT_ID AZURE_TENANT_ID AZURE_SUBSCRIPTION_ID AZURE_RESOURCE_GROUP; do
+            if [ -z "${!name}" ]; then
+              echo "::error::$name is required when run-bicep-whatif is true"
+              exit 1
+            fi
+          done
+
+      - name: Azure login (OIDC)
+        if: ${{ inputs.run-bicep-whatif }}
+        uses: azure/login@v2
+        with:
+          client-id: ${{ inputs['azure-client-id'] }}
+          tenant-id: ${{ inputs['azure-tenant-id'] }}
+          subscription-id: ${{ inputs['azure-subscription-id'] }}
+
+      - name: Bicep what-if
+        if: ${{ inputs.run-bicep-whatif }}
+        run: az deployment group what-if -g "${{ inputs['azure-resource-group'] }}" -f infra/main.bicep
+
+      - name: Event schema compatibility check
+        if: ${{ inputs.run-schema-check }}
+        run: |
+          if [ -x ./Scripts/schema-compat-check.sh ]; then
+            ./Scripts/schema-compat-check.sh
+          else
+            echo "::warning::Scripts/schema-compat-check.sh not present yet (enhancement #84 Phase 1)"
+          fi

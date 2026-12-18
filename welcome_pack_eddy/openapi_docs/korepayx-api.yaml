@@ -1,0 +1,2317 @@
+openapi: 3.0.3
+info:
+  title: KorePayX API
+  description: |
+    KoreNet KorePayX API - Next-Generation Extended Payment Platform
+    
+    KorePayX is the advanced evolution of KorePay, providing next-generation payment processing capabilities with enhanced features:
+    
+    ## Enhanced Features
+    - **Quantum-Safe Security**: Post-quantum cryptographic payment protection
+    - **AI-Powered Optimization**: Machine learning driven payment routing and risk assessment
+    - **Cross-Chain Integration**: Seamless integration with multiple blockchain networks
+    - **Dynamic Fee Optimization**: Real-time fee optimization based on network conditions
+    - **Advanced Tokenization**: Multi-level tokenization with hierarchical key management
+    - **Predictive Analytics**: Predictive fraud detection and customer behavior analysis
+    
+    ## Extended Capabilities
+    - **Multi-Rail Processing**: Simultaneous processing across multiple payment rails
+    - **Smart Contract Payments**: Automated payments via smart contracts
+    - **Embedded Finance**: White-label payment solutions for embedding in any platform
+    - **API-First Architecture**: Comprehensive API ecosystem for developers
+    - **Real-Time Treasury**: Integrated treasury management and cash optimization
+    - **Regulatory Automation**: Automated compliance and regulatory reporting
+    
+    ## Innovation Areas
+    - **Central Bank Digital Currencies (CBDCs)**: Native support for digital currencies
+    - **Decentralized Finance (DeFi)**: Integration with DeFi protocols and yield farming
+    - **Non-Fungible Token (NFT) Payments**: Specialized NFT payment and marketplace support
+    - **Internet of Things (IoT) Payments**: Micropayments for IoT devices and services
+    - **Voice Commerce**: Voice-activated payment processing
+    - **Biometric Authentication**: Advanced biometric payment verification
+  version: 2.1.8
+  contact:
+    name: KorePayX Innovation Team
+    url: https://korepayx.korenet.cloud/developers
+    email: innovation@korepayx.korenet.cloud
+
+servers:
+  - url: https://api.korepayx.korenet.cloud/v2
+    description: Production KorePayX server
+  - url: https://quantum.korepayx.korenet.cloud/v2
+    description: Quantum-safe processing environment
+  - url: https://sandbox.korepayx.korenet.cloud/v2
+    description: Sandbox environment
+
+security:
+  - korePayXAuth: []
+
+tags:
+  - name: Quantum Payments
+    description: Quantum-safe payment processing
+  - name: AI Optimization
+    description: AI-powered payment optimization
+  - name: Cross-Chain
+    description: Blockchain and cross-chain operations
+  - name: Smart Contracts
+    description: Smart contract payment automation
+  - name: Advanced Analytics
+    description: Predictive analytics and insights
+  - name: Embedded Finance
+    description: White-label embedded solutions
+  - name: CBDC Operations
+    description: Central Bank Digital Currency support
+  - name: DeFi Integration
+    description: Decentralized Finance protocols
+  - name: NFT Commerce
+    description: NFT payment and marketplace services
+  - name: IoT Payments
+    description: Internet of Things micropayments
+  - name: Biometric Auth
+    description: Biometric authentication services
+  - name: Regulatory Automation
+    description: Automated compliance and reporting
+
+paths:
+  # Quantum Payments
+  /quantum/payments:
+    post:
+      tags: [Quantum Payments]
+      summary: Process quantum-safe payment
+      description: Process payment with post-quantum cryptographic security
+      operationId: processQuantumPayment
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/QuantumPaymentRequest'
+      responses:
+        '201':
+          description: Quantum payment processed successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/QuantumPaymentResponse'
+
+  /quantum/keys:
+    get:
+      tags: [Quantum Payments]
+      summary: Get quantum key status
+      description: Retrieve status of quantum-resistant keys
+      operationId: getQuantumKeyStatus
+      responses:
+        '200':
+          description: Quantum key status retrieved
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/QuantumKeyStatusResponse'
+
+    post:
+      tags: [Quantum Payments]
+      summary: Generate quantum keys
+      description: Generate new quantum-resistant key pairs
+      operationId: generateQuantumKeys
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/QuantumKeyGenerationRequest'
+      responses:
+        '201':
+          description: Quantum keys generated successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/QuantumKeyGenerationResponse'
+
+  /quantum/verify:
+    post:
+      tags: [Quantum Payments]
+      summary: Verify quantum signature
+      description: Verify quantum-resistant digital signature
+      operationId: verifyQuantumSignature
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/QuantumVerificationRequest'
+      responses:
+        '200':
+          description: Quantum signature verification completed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/QuantumVerificationResponse'
+
+  # AI Optimization
+  /ai/routing-optimization:
+    post:
+      tags: [AI Optimization]
+      summary: Get AI-optimized routing
+      description: Get AI-powered payment routing recommendations
+      operationId: getAIRoutingOptimization
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AIRoutingRequest'
+      responses:
+        '200':
+          description: AI routing optimization completed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AIRoutingResponse'
+
+  /ai/fraud-prediction:
+    post:
+      tags: [AI Optimization]
+      summary: Predict fraud risk
+      description: Get AI-powered fraud risk prediction
+      operationId: predictFraudRisk
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/FraudPredictionRequest'
+      responses:
+        '200':
+          description: Fraud prediction completed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/FraudPredictionResponse'
+
+  /ai/customer-insights:
+    get:
+      tags: [AI Optimization]
+      summary: Get customer insights
+      description: Retrieve AI-generated customer behavior insights
+      operationId: getCustomerInsights
+      parameters:
+        - name: customer_id
+          in: query
+          required: true
+          schema:
+            type: string
+        - name: insight_type
+          in: query
+          schema:
+            type: string
+            enum: [spending_patterns, risk_profile, lifetime_value, churn_risk]
+      responses:
+        '200':
+          description: Customer insights retrieved
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CustomerInsightsResponse'
+
+  /ai/market-analysis:
+    get:
+      tags: [AI Optimization]
+      summary: Get market analysis
+      description: Retrieve AI-powered market analysis and predictions
+      operationId: getMarketAnalysis
+      parameters:
+        - name: market
+          in: query
+          schema:
+            type: string
+        - name: time_horizon
+          in: query
+          schema:
+            type: string
+            enum: [1h, 1d, 1w, 1m, 3m, 6m]
+      responses:
+        '200':
+          description: Market analysis retrieved
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MarketAnalysisResponse'
+
+  # Cross-Chain Operations
+  /cross-chain/bridges:
+    get:
+      tags: [Cross-Chain]
+      summary: Get available bridges
+      description: Retrieve available cross-chain bridges
+      operationId: getAvailableBridges
+      parameters:
+        - name: source_chain
+          in: query
+          schema:
+            type: string
+        - name: target_chain
+          in: query
+          schema:
+            type: string
+        - name: token_type
+          in: query
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Available bridges retrieved
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CrossChainBridgesResponse'
+
+  /cross-chain/transfer:
+    post:
+      tags: [Cross-Chain]
+      summary: Execute cross-chain transfer
+      description: Execute cross-chain token transfer
+      operationId: executeCrossChainTransfer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CrossChainTransferRequest'
+      responses:
+        '202':
+          description: Cross-chain transfer initiated
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CrossChainTransferResponse'
+
+  /cross-chain/status/{transfer_id}:
+    get:
+      tags: [Cross-Chain]
+      summary: Get transfer status
+      description: Get status of cross-chain transfer
+      operationId: getCrossChainTransferStatus
+      parameters:
+        - name: transfer_id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Transfer status retrieved
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CrossChainStatusResponse'
+
+  /cross-chain/liquidity:
+    get:
+      tags: [Cross-Chain]
+      summary: Get liquidity pools
+      description: Retrieve cross-chain liquidity pool information
+      operationId: getCrossChainLiquidity
+      parameters:
+        - name: chain
+          in: query
+          schema:
+            type: string
+        - name: token_pair
+          in: query
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Liquidity pools retrieved
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LiquidityPoolsResponse'
+
+  # Smart Contracts
+  /smart-contracts/deploy:
+    post:
+      tags: [Smart Contracts]
+      summary: Deploy payment contract
+      description: Deploy smart contract for automated payments
+      operationId: deployPaymentContract
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ContractDeploymentRequest'
+      responses:
+        '201':
+          description: Contract deployed successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ContractDeploymentResponse'
+
+  /smart-contracts/{contract_id}/execute:
+    post:
+      tags: [Smart Contracts]
+      summary: Execute contract payment
+      description: Execute payment through smart contract
+      operationId: executeContractPayment
+      parameters:
+        - name: contract_id
+          in: path
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ContractExecutionRequest'
+      responses:
+        '202':
+          description: Contract execution initiated
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ContractExecutionResponse'
+
+  /smart-contracts/templates:
+    get:
+      tags: [Smart Contracts]
+      summary: Get contract templates
+      description: Retrieve available smart contract templates
+      operationId: getContractTemplates
+      parameters:
+        - name: category
+          in: query
+          schema:
+            type: string
+            enum: [escrow, subscription, marketplace, vesting, governance]
+        - name: blockchain
+          in: query
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Contract templates retrieved
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ContractTemplatesResponse'
+
+  /smart-contracts/{contract_id}/monitor:
+    get:
+      tags: [Smart Contracts]
+      summary: Monitor contract events
+      description: Monitor smart contract events and transactions
+      operationId: monitorContractEvents
+      parameters:
+        - name: contract_id
+          in: path
+          required: true
+          schema:
+            type: string
+        - name: event_type
+          in: query
+          schema:
+            type: string
+        - name: from_block
+          in: query
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: Contract events retrieved
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ContractEventsResponse'
+
+  # Advanced Analytics
+  /analytics/predictive:
+    post:
+      tags: [Advanced Analytics]
+      summary: Generate predictive analytics
+      description: Generate predictive analytics for payment trends
+      operationId: generatePredictiveAnalytics
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PredictiveAnalyticsRequest'
+      responses:
+        '200':
+          description: Predictive analytics generated
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PredictiveAnalyticsResponse'
+
+  /analytics/anomaly-detection:
+    post:
+      tags: [Advanced Analytics]
+      summary: Detect payment anomalies
+      description: Detect anomalies in payment patterns
+      operationId: detectPaymentAnomalies
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AnomalyDetectionRequest'
+      responses:
+        '200':
+          description: Anomaly detection completed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AnomalyDetectionResponse'
+
+  /analytics/behavioral-analysis:
+    get:
+      tags: [Advanced Analytics]
+      summary: Get behavioral analysis
+      description: Retrieve customer behavioral analysis
+      operationId: getBehavioralAnalysis
+      parameters:
+        - name: customer_segment
+          in: query
+          schema:
+            type: string
+        - name: analysis_period
+          in: query
+          schema:
+            type: string
+        - name: behavior_type
+          in: query
+          schema:
+            type: string
+            enum: [spending, frequency, seasonality, channel_preference]
+      responses:
+        '200':
+          description: Behavioral analysis retrieved
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BehavioralAnalysisResponse'
+
+  # Embedded Finance
+  /embed/sdk-config:
+    get:
+      tags: [Embedded Finance]
+      summary: Get SDK configuration
+      description: Retrieve SDK configuration for embedded payments
+      operationId: getSDKConfiguration
+      parameters:
+        - name: platform
+          in: query
+          schema:
+            type: string
+            enum: [web, mobile, native]
+        - name: integration_type
+          in: query
+          schema:
+            type: string
+            enum: [checkout, wallet, marketplace, subscription]
+      responses:
+        '200':
+          description: SDK configuration retrieved
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SDKConfigurationResponse'
+
+  /embed/whitelabel:
+    post:
+      tags: [Embedded Finance]
+      summary: Create white-label solution
+      description: Create customized white-label payment solution
+      operationId: createWhiteLabelSolution
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/WhiteLabelRequest'
+      responses:
+        '201':
+          description: White-label solution created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WhiteLabelResponse'
+
+  /embed/marketplace:
+    post:
+      tags: [Embedded Finance]
+      summary: Setup marketplace payments
+      description: Setup multi-party marketplace payment processing
+      operationId: setupMarketplacePayments
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/MarketplaceSetupRequest'
+      responses:
+        '201':
+          description: Marketplace payments setup completed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MarketplaceSetupResponse'
+
+  # CBDC Operations
+  /cbdc/support:
+    get:
+      tags: [CBDC Operations]
+      summary: Get CBDC support
+      description: Retrieve supported Central Bank Digital Currencies
+      operationId: getCBDCSupport
+      parameters:
+        - name: country
+          in: query
+          schema:
+            type: string
+        - name: cbdc_status
+          in: query
+          schema:
+            type: string
+            enum: [pilot, launched, planned]
+      responses:
+        '200':
+          description: CBDC support information retrieved
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CBDCSupportResponse'
+
+  /cbdc/wallets:
+    get:
+      tags: [CBDC Operations]
+      summary: Get CBDC wallets
+      description: Retrieve CBDC wallet information and balances
+      operationId: getCBDCWallets
+      parameters:
+        - name: cbdc_type
+          in: query
+          schema:
+            type: string
+        - name: wallet_status
+          in: query
+          schema:
+            type: string
+            enum: [active, inactive, suspended]
+      responses:
+        '200':
+          description: CBDC wallets retrieved
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CBDCWalletsResponse'
+
+  /cbdc/transactions:
+    post:
+      tags: [CBDC Operations]
+      summary: Process CBDC transaction
+      description: Process Central Bank Digital Currency transaction
+      operationId: processCBDCTransaction
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CBDCTransactionRequest'
+      responses:
+        '201':
+          description: CBDC transaction processed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CBDCTransactionResponse'
+
+  # DeFi Integration
+  /defi/protocols:
+    get:
+      tags: [DeFi Integration]
+      summary: Get DeFi protocols
+      description: Retrieve supported DeFi protocols and their status
+      operationId: getDeFiProtocols
+      parameters:
+        - name: protocol_type
+          in: query
+          schema:
+            type: string
+            enum: [lending, dex, yield_farming, liquidity_mining, staking]
+        - name: blockchain
+          in: query
+          schema:
+            type: string
+      responses:
+        '200':
+          description: DeFi protocols retrieved
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DeFiProtocolsResponse'
+
+  /defi/yield-farming:
+    post:
+      tags: [DeFi Integration]
+      summary: Start yield farming
+      description: Start yield farming position in DeFi protocol
+      operationId: startYieldFarming
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/YieldFarmingRequest'
+      responses:
+        '201':
+          description: Yield farming position created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/YieldFarmingResponse'
+
+  /defi/lending:
+    post:
+      tags: [DeFi Integration]
+      summary: Create lending position
+      description: Create lending position in DeFi protocol
+      operationId: createLendingPosition
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/DeFiLendingRequest'
+      responses:
+        '201':
+          description: Lending position created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DeFiLendingResponse'
+
+  /defi/swaps:
+    post:
+      tags: [DeFi Integration]
+      summary: Execute DeFi swap
+      description: Execute token swap through DeFi protocols
+      operationId: executeDeFiSwap
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/DeFiSwapRequest'
+      responses:
+        '202':
+          description: DeFi swap initiated
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DeFiSwapResponse'
+
+  # NFT Commerce
+  /nft/marketplaces:
+    get:
+      tags: [NFT Commerce]
+      summary: Get NFT marketplaces
+      description: Retrieve integrated NFT marketplaces
+      operationId: getNFTMarketplaces
+      parameters:
+        - name: blockchain
+          in: query
+          schema:
+            type: string
+        - name: category
+          in: query
+          schema:
+            type: string
+            enum: [art, gaming, music, sports, utility, metaverse]
+      responses:
+        '200':
+          description: NFT marketplaces retrieved
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/NFTMarketplacesResponse'
+
+  /nft/payments:
+    post:
+      tags: [NFT Commerce]
+      summary: Process NFT payment
+      description: Process payment for NFT purchase
+      operationId: processNFTPayment
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/NFTPaymentRequest'
+      responses:
+        '201':
+          description: NFT payment processed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/NFTPaymentResponse'
+
+  /nft/royalties:
+    get:
+      tags: [NFT Commerce]
+      summary: Get royalty payments
+      description: Retrieve NFT royalty payment information
+      operationId: getNFTRoyalties
+      parameters:
+        - name: creator_address
+          in: query
+          schema:
+            type: string
+        - name: collection_id
+          in: query
+          schema:
+            type: string
+        - name: time_period
+          in: query
+          schema:
+            type: string
+      responses:
+        '200':
+          description: NFT royalties retrieved
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/NFTRoyaltiesResponse'
+
+  /nft/fractionalization:
+    post:
+      tags: [NFT Commerce]
+      summary: Fractionalize NFT
+      description: Create fractionalized ownership of NFT
+      operationId: fractionalizeNFT
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/NFTFractionalizationRequest'
+      responses:
+        '201':
+          description: NFT fractionalization completed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/NFTFractionalizationResponse'
+
+  # IoT Payments
+  /iot/devices:
+    get:
+      tags: [IoT Payments]
+      summary: Get IoT devices
+      description: Retrieve registered IoT devices for payments
+      operationId: getIoTDevices
+      parameters:
+        - name: device_type
+          in: query
+          schema:
+            type: string
+            enum: [sensor, vehicle, appliance, wearable, industrial]
+        - name: status
+          in: query
+          schema:
+            type: string
+            enum: [active, inactive, maintenance, offline]
+      responses:
+        '200':
+          description: IoT devices retrieved
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/IoTDevicesResponse'
+
+  /iot/micropayments:
+    post:
+      tags: [IoT Payments]
+      summary: Process micropayment
+      description: Process micropayment for IoT service
+      operationId: processIoTMicropayment
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/IoTMicropaymentRequest'
+      responses:
+        '201':
+          description: IoT micropayment processed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/IoTMicropaymentResponse'
+
+  /iot/billing:
+    get:
+      tags: [IoT Payments]
+      summary: Get IoT billing
+      description: Retrieve IoT device usage and billing information
+      operationId: getIoTBilling
+      parameters:
+        - name: device_id
+          in: query
+          schema:
+            type: string
+        - name: billing_period
+          in: query
+          schema:
+            type: string
+        - name: aggregation
+          in: query
+          schema:
+            type: string
+            enum: [daily, weekly, monthly, real_time]
+      responses:
+        '200':
+          description: IoT billing information retrieved
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/IoTBillingResponse'
+
+  # Biometric Authentication
+  /biometric/enroll:
+    post:
+      tags: [Biometric Auth]
+      summary: Enroll biometric
+      description: Enroll biometric data for payment authentication
+      operationId: enrollBiometric
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/BiometricEnrollmentRequest'
+      responses:
+        '201':
+          description: Biometric enrollment completed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BiometricEnrollmentResponse'
+
+  /biometric/authenticate:
+    post:
+      tags: [Biometric Auth]
+      summary: Authenticate with biometrics
+      description: Authenticate payment using biometric data
+      operationId: authenticateBiometric
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/BiometricAuthRequest'
+      responses:
+        '200':
+          description: Biometric authentication completed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BiometricAuthResponse'
+
+  /biometric/templates:
+    get:
+      tags: [Biometric Auth]
+      summary: Get biometric templates
+      description: Retrieve registered biometric templates
+      operationId: getBiometricTemplates
+      parameters:
+        - name: user_id
+          in: query
+          required: true
+          schema:
+            type: string
+        - name: biometric_type
+          in: query
+          schema:
+            type: string
+            enum: [fingerprint, face, voice, iris, palm]
+      responses:
+        '200':
+          description: Biometric templates retrieved
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BiometricTemplatesResponse'
+
+  # Regulatory Automation
+  /regulatory/compliance-check:
+    post:
+      tags: [Regulatory Automation]
+      summary: Run compliance check
+      description: Automatically run regulatory compliance checks
+      operationId: runComplianceCheck
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ComplianceCheckRequest'
+      responses:
+        '200':
+          description: Compliance check completed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ComplianceCheckResponse'
+
+  /regulatory/reports:
+    get:
+      tags: [Regulatory Automation]
+      summary: Get regulatory reports
+      description: Retrieve automated regulatory reports
+      operationId: getRegulatoryReports
+      parameters:
+        - name: jurisdiction
+          in: query
+          schema:
+            type: string
+        - name: regulation_type
+          in: query
+          schema:
+            type: string
+            enum: [aml, kyc, psd2, gdpr, fatca, crs]
+        - name: report_period
+          in: query
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Regulatory reports retrieved
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RegulatoryReportsResponse'
+
+    post:
+      tags: [Regulatory Automation]
+      summary: Generate regulatory report
+      description: Generate automated regulatory report
+      operationId: generateRegulatoryReport
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RegulatoryReportRequest'
+      responses:
+        '202':
+          description: Regulatory report generation initiated
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RegulatoryReportResponse'
+
+  /regulatory/monitoring:
+    get:
+      tags: [Regulatory Automation]
+      summary: Get compliance monitoring
+      description: Retrieve real-time compliance monitoring status
+      operationId: getComplianceMonitoring
+      responses:
+        '200':
+          description: Compliance monitoring status retrieved
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ComplianceMonitoringResponse'
+
+components:
+  securitySchemes:
+    korePayXAuth:
+      type: apiKey
+      in: header
+      name: X-KorePayX-Token
+
+  schemas:
+    # Quantum Payment Schemas
+    QuantumPaymentRequest:
+      type: object
+      required:
+        - amount
+        - currency
+        - payment_method
+        - quantum_security_level
+      properties:
+        amount:
+          type: number
+        currency:
+          type: string
+        payment_method:
+          type: object
+        quantum_security_level:
+          type: string
+          enum: [standard, enhanced, maximum]
+        post_quantum_algorithms:
+          type: array
+          items:
+            type: string
+            enum: [kyber, dilithium, sphincs, falcon]
+
+    QuantumPaymentResponse:
+      type: object
+      properties:
+        id:
+          type: string
+        status:
+          type: string
+        quantum_signature:
+          type: string
+        security_level:
+          type: string
+        algorithm_used:
+          type: string
+        created_at:
+          type: string
+          format: date-time
+
+    QuantumKeyStatusResponse:
+      type: object
+      properties:
+        keys:
+          type: array
+          items:
+            $ref: '#/components/schemas/QuantumKey'
+        total_active:
+          type: integer
+        rotation_schedule:
+          type: string
+
+    QuantumKey:
+      type: object
+      properties:
+        key_id:
+          type: string
+        algorithm:
+          type: string
+        status:
+          type: string
+          enum: [active, inactive, compromised, expired]
+        created_at:
+          type: string
+          format: date-time
+        expires_at:
+          type: string
+          format: date-time
+
+    QuantumKeyGenerationRequest:
+      type: object
+      required:
+        - algorithm
+        - key_usage
+      properties:
+        algorithm:
+          type: string
+          enum: [kyber, dilithium, sphincs, falcon]
+        key_usage:
+          type: string
+          enum: [signing, encryption, key_agreement]
+        security_level:
+          type: integer
+          enum: [128, 192, 256]
+
+    QuantumKeyGenerationResponse:
+      type: object
+      properties:
+        key_id:
+          type: string
+        public_key:
+          type: string
+        algorithm:
+          type: string
+        security_level:
+          type: integer
+        status:
+          type: string
+
+    QuantumVerificationRequest:
+      type: object
+      required:
+        - signature
+        - message
+        - public_key
+      properties:
+        signature:
+          type: string
+        message:
+          type: string
+        public_key:
+          type: string
+        algorithm:
+          type: string
+
+    QuantumVerificationResponse:
+      type: object
+      properties:
+        verification_result:
+          type: boolean
+        algorithm_used:
+          type: string
+        security_level:
+          type: integer
+        verification_timestamp:
+          type: string
+          format: date-time
+
+    # AI Optimization Schemas
+    AIRoutingRequest:
+      type: object
+      required:
+        - payment_details
+      properties:
+        payment_details:
+          type: object
+        historical_data_window:
+          type: string
+        optimization_goals:
+          type: array
+          items:
+            type: string
+            enum: [success_rate, cost, speed, reliability]
+
+    AIRoutingResponse:
+      type: object
+      properties:
+        recommended_routes:
+          type: array
+          items:
+            $ref: '#/components/schemas/AIRoute'
+        confidence_score:
+          type: number
+        reasoning:
+          type: string
+        alternative_routes:
+          type: array
+          items:
+            $ref: '#/components/schemas/AIRoute'
+
+    AIRoute:
+      type: object
+      properties:
+        processor:
+          type: string
+        predicted_success_rate:
+          type: number
+        estimated_cost:
+          type: number
+        estimated_processing_time:
+          type: number
+        risk_score:
+          type: number
+
+    FraudPredictionRequest:
+      type: object
+      required:
+        - transaction_data
+      properties:
+        transaction_data:
+          type: object
+        customer_history:
+          type: object
+        device_fingerprint:
+          type: string
+        behavioral_patterns:
+          type: object
+
+    FraudPredictionResponse:
+      type: object
+      properties:
+        fraud_probability:
+          type: number
+        risk_factors:
+          type: array
+          items:
+            $ref: '#/components/schemas/RiskFactor'
+        recommendation:
+          type: string
+          enum: [approve, review, decline, challenge]
+        confidence_level:
+          type: number
+
+    RiskFactor:
+      type: object
+      properties:
+        factor_name:
+          type: string
+        impact_score:
+          type: number
+        description:
+          type: string
+
+    CustomerInsightsResponse:
+      type: object
+      properties:
+        customer_id:
+          type: string
+        insights:
+          type: array
+          items:
+            $ref: '#/components/schemas/CustomerInsight'
+        generated_at:
+          type: string
+          format: date-time
+
+    CustomerInsight:
+      type: object
+      properties:
+        insight_type:
+          type: string
+        value:
+          type: object
+        confidence:
+          type: number
+        trend:
+          type: string
+
+    MarketAnalysisResponse:
+      type: object
+      properties:
+        market:
+          type: string
+        analysis_timestamp:
+          type: string
+          format: date-time
+        predictions:
+          type: array
+          items:
+            $ref: '#/components/schemas/MarketPrediction'
+        trends:
+          type: array
+          items:
+            $ref: '#/components/schemas/MarketTrend'
+
+    MarketPrediction:
+      type: object
+      properties:
+        metric:
+          type: string
+        predicted_value:
+          type: number
+        confidence_interval:
+          type: object
+        time_horizon:
+          type: string
+
+    MarketTrend:
+      type: object
+      properties:
+        trend_name:
+          type: string
+        direction:
+          type: string
+          enum: [up, down, stable]
+        strength:
+          type: number
+
+    # Cross-Chain Schemas
+    CrossChainBridgesResponse:
+      type: object
+      properties:
+        bridges:
+          type: array
+          items:
+            $ref: '#/components/schemas/CrossChainBridge'
+        supported_tokens:
+          type: array
+          items:
+            type: string
+
+    CrossChainBridge:
+      type: object
+      properties:
+        bridge_id:
+          type: string
+        name:
+          type: string
+        source_chain:
+          type: string
+        target_chain:
+          type: string
+        fee_percentage:
+          type: number
+        estimated_time:
+          type: string
+        security_rating:
+          type: string
+
+    CrossChainTransferRequest:
+      type: object
+      required:
+        - source_chain
+        - target_chain
+        - token
+        - amount
+        - recipient_address
+      properties:
+        source_chain:
+          type: string
+        target_chain:
+          type: string
+        token:
+          type: string
+        amount:
+          type: number
+        recipient_address:
+          type: string
+        bridge_preference:
+          type: string
+
+    CrossChainTransferResponse:
+      type: object
+      properties:
+        transfer_id:
+          type: string
+        status:
+          type: string
+        source_transaction_hash:
+          type: string
+        estimated_completion:
+          type: string
+          format: date-time
+
+    CrossChainStatusResponse:
+      type: object
+      properties:
+        transfer_id:
+          type: string
+        status:
+          type: string
+          enum: [pending, confirmed, bridging, completed, failed]
+        source_confirmation_count:
+          type: integer
+        target_transaction_hash:
+          type: string
+        completion_time:
+          type: string
+          format: date-time
+
+    LiquidityPoolsResponse:
+      type: object
+      properties:
+        pools:
+          type: array
+          items:
+            $ref: '#/components/schemas/LiquidityPool'
+
+    LiquidityPool:
+      type: object
+      properties:
+        pool_id:
+          type: string
+        token_pair:
+          type: string
+        total_liquidity:
+          type: number
+        volume_24h:
+          type: number
+        fee_tier:
+          type: number
+        apy:
+          type: number
+
+    # Smart Contract Schemas
+    ContractDeploymentRequest:
+      type: object
+      required:
+        - contract_type
+        - blockchain
+        - parameters
+      properties:
+        contract_type:
+          type: string
+          enum: [escrow, subscription, marketplace, vesting, governance]
+        blockchain:
+          type: string
+        parameters:
+          type: object
+        deployment_options:
+          type: object
+
+    ContractDeploymentResponse:
+      type: object
+      properties:
+        contract_id:
+          type: string
+        contract_address:
+          type: string
+        transaction_hash:
+          type: string
+        status:
+          type: string
+        deployment_cost:
+          type: number
+
+    ContractExecutionRequest:
+      type: object
+      required:
+        - function_name
+        - parameters
+      properties:
+        function_name:
+          type: string
+        parameters:
+          type: object
+        gas_limit:
+          type: integer
+        gas_price:
+          type: number
+
+    ContractExecutionResponse:
+      type: object
+      properties:
+        execution_id:
+          type: string
+        transaction_hash:
+          type: string
+        status:
+          type: string
+        estimated_confirmation_time:
+          type: string
+
+    ContractTemplatesResponse:
+      type: object
+      properties:
+        templates:
+          type: array
+          items:
+            $ref: '#/components/schemas/ContractTemplate'
+
+    ContractTemplate:
+      type: object
+      properties:
+        template_id:
+          type: string
+        name:
+          type: string
+        category:
+          type: string
+        description:
+          type: string
+        supported_blockchains:
+          type: array
+          items:
+            type: string
+        parameters:
+          type: object
+
+    ContractEventsResponse:
+      type: object
+      properties:
+        events:
+          type: array
+          items:
+            $ref: '#/components/schemas/ContractEvent'
+
+    ContractEvent:
+      type: object
+      properties:
+        event_id:
+          type: string
+        event_type:
+          type: string
+        block_number:
+          type: integer
+        transaction_hash:
+          type: string
+        event_data:
+          type: object
+        timestamp:
+          type: string
+          format: date-time
+
+    # Advanced Analytics Schemas
+    PredictiveAnalyticsRequest:
+      type: object
+      required:
+        - prediction_type
+        - data_sources
+      properties:
+        prediction_type:
+          type: string
+          enum: [payment_trends, fraud_risk, customer_behavior, market_conditions]
+        data_sources:
+          type: array
+          items:
+            type: string
+        time_horizon:
+          type: string
+        confidence_level:
+          type: number
+
+    PredictiveAnalyticsResponse:
+      type: object
+      properties:
+        prediction_id:
+          type: string
+        predictions:
+          type: array
+          items:
+            $ref: '#/components/schemas/Prediction'
+        model_accuracy:
+          type: number
+        generated_at:
+          type: string
+          format: date-time
+
+    Prediction:
+      type: object
+      properties:
+        metric:
+          type: string
+        predicted_value:
+          type: number
+        confidence_interval:
+          type: object
+        factors:
+          type: array
+          items:
+            type: string
+
+    AnomalyDetectionRequest:
+      type: object
+      required:
+        - data_stream
+        - detection_sensitivity
+      properties:
+        data_stream:
+          type: string
+        detection_sensitivity:
+          type: string
+          enum: [low, medium, high]
+        time_window:
+          type: string
+
+    AnomalyDetectionResponse:
+      type: object
+      properties:
+        anomalies:
+          type: array
+          items:
+            $ref: '#/components/schemas/Anomaly'
+        baseline_metrics:
+          type: object
+        detection_timestamp:
+          type: string
+          format: date-time
+
+    Anomaly:
+      type: object
+      properties:
+        anomaly_id:
+          type: string
+        anomaly_type:
+          type: string
+        severity:
+          type: string
+        description:
+          type: string
+        detected_at:
+          type: string
+          format: date-time
+        affected_metrics:
+          type: array
+          items:
+            type: string
+
+    BehavioralAnalysisResponse:
+      type: object
+      properties:
+        analysis_id:
+          type: string
+        patterns:
+          type: array
+          items:
+            $ref: '#/components/schemas/BehavioralPattern'
+        insights:
+          type: array
+          items:
+            type: string
+
+    BehavioralPattern:
+      type: object
+      properties:
+        pattern_type:
+          type: string
+        frequency:
+          type: number
+        strength:
+          type: number
+        trend:
+          type: string
+
+    # Embedded Finance Schemas
+    SDKConfigurationResponse:
+      type: object
+      properties:
+        sdk_version:
+          type: string
+        configuration:
+          type: object
+        api_endpoints:
+          type: object
+        customization_options:
+          type: object
+
+    WhiteLabelRequest:
+      type: object
+      required:
+        - brand_name
+        - customization_options
+      properties:
+        brand_name:
+          type: string
+        customization_options:
+          type: object
+        feature_set:
+          type: array
+          items:
+            type: string
+        integration_preferences:
+          type: object
+
+    WhiteLabelResponse:
+      type: object
+      properties:
+        solution_id:
+          type: string
+        api_keys:
+          type: object
+        customization_urls:
+          type: object
+        status:
+          type: string
+
+    MarketplaceSetupRequest:
+      type: object
+      required:
+        - marketplace_type
+        - participant_roles
+      properties:
+        marketplace_type:
+          type: string
+          enum: [two_sided, multi_sided, b2b, b2c]
+        participant_roles:
+          type: array
+          items:
+            type: string
+        fee_structure:
+          type: object
+        settlement_preferences:
+          type: object
+
+    MarketplaceSetupResponse:
+      type: object
+      properties:
+        marketplace_id:
+          type: string
+        participant_onboarding:
+          type: object
+        payment_flows:
+          type: object
+        status:
+          type: string
+
+    # CBDC Schemas
+    CBDCSupportResponse:
+      type: object
+      properties:
+        supported_cbdcs:
+          type: array
+          items:
+            $ref: '#/components/schemas/CBDCInfo'
+
+    CBDCInfo:
+      type: object
+      properties:
+        cbdc_code:
+          type: string
+        country:
+          type: string
+        central_bank:
+          type: string
+        status:
+          type: string
+        launch_date:
+          type: string
+          format: date
+        features:
+          type: array
+          items:
+            type: string
+
+    CBDCWalletsResponse:
+      type: object
+      properties:
+        wallets:
+          type: array
+          items:
+            $ref: '#/components/schemas/CBDCWallet'
+
+    CBDCWallet:
+      type: object
+      properties:
+        wallet_id:
+          type: string
+        cbdc_type:
+          type: string
+        balance:
+          type: number
+        status:
+          type: string
+        last_transaction:
+          type: string
+          format: date-time
+
+    CBDCTransactionRequest:
+      type: object
+      required:
+        - cbdc_type
+        - amount
+        - recipient
+      properties:
+        cbdc_type:
+          type: string
+        amount:
+          type: number
+        recipient:
+          type: string
+        transaction_type:
+          type: string
+          enum: [transfer, payment, exchange]
+
+    CBDCTransactionResponse:
+      type: object
+      properties:
+        transaction_id:
+          type: string
+        status:
+          type: string
+        cbdc_reference:
+          type: string
+        settlement_time:
+          type: string
+          format: date-time
+
+    # DeFi Integration Schemas
+    DeFiProtocolsResponse:
+      type: object
+      properties:
+        protocols:
+          type: array
+          items:
+            $ref: '#/components/schemas/DeFiProtocol'
+
+    DeFiProtocol:
+      type: object
+      properties:
+        protocol_id:
+          type: string
+        name:
+          type: string
+        protocol_type:
+          type: string
+        blockchain:
+          type: string
+        tvl:
+          type: number
+        apy_range:
+          type: object
+        risk_rating:
+          type: string
+
+    YieldFarmingRequest:
+      type: object
+      required:
+        - protocol_id
+        - token_pair
+        - amount
+      properties:
+        protocol_id:
+          type: string
+        token_pair:
+          type: string
+        amount:
+          type: number
+        duration:
+          type: string
+
+    YieldFarmingResponse:
+      type: object
+      properties:
+        position_id:
+          type: string
+        estimated_apy:
+          type: number
+        start_time:
+          type: string
+          format: date-time
+        status:
+          type: string
+
+    DeFiLendingRequest:
+      type: object
+      required:
+        - protocol_id
+        - asset
+        - amount
+      properties:
+        protocol_id:
+          type: string
+        asset:
+          type: string
+        amount:
+          type: number
+        lending_type:
+          type: string
+          enum: [supply, borrow]
+
+    DeFiLendingResponse:
+      type: object
+      properties:
+        lending_position_id:
+          type: string
+        interest_rate:
+          type: number
+        collateral_ratio:
+          type: number
+        status:
+          type: string
+
+    DeFiSwapRequest:
+      type: object
+      required:
+        - from_token
+        - to_token
+        - amount
+      properties:
+        from_token:
+          type: string
+        to_token:
+          type: string
+        amount:
+          type: number
+        slippage_tolerance:
+          type: number
+        deadline:
+          type: integer
+
+    DeFiSwapResponse:
+      type: object
+      properties:
+        swap_id:
+          type: string
+        estimated_output:
+          type: number
+        transaction_hash:
+          type: string
+        status:
+          type: string
+
+    # NFT Commerce Schemas
+    NFTMarketplacesResponse:
+      type: object
+      properties:
+        marketplaces:
+          type: array
+          items:
+            $ref: '#/components/schemas/NFTMarketplace'
+
+    NFTMarketplace:
+      type: object
+      properties:
+        marketplace_id:
+          type: string
+        name:
+          type: string
+        blockchain:
+          type: string
+        categories:
+          type: array
+          items:
+            type: string
+        fee_structure:
+          type: object
+
+    NFTPaymentRequest:
+      type: object
+      required:
+        - nft_id
+        - marketplace_id
+        - payment_method
+      properties:
+        nft_id:
+          type: string
+        marketplace_id:
+          type: string
+        payment_method:
+          type: object
+        buyer_address:
+          type: string
+
+    NFTPaymentResponse:
+      type: object
+      properties:
+        payment_id:
+          type: string
+        nft_transfer_hash:
+          type: string
+        status:
+          type: string
+        royalty_payments:
+          type: array
+          items:
+            type: object
+
+    NFTRoyaltiesResponse:
+      type: object
+      properties:
+        royalty_payments:
+          type: array
+          items:
+            $ref: '#/components/schemas/NFTRoyalty'
+        total_earned:
+          type: number
+
+    NFTRoyalty:
+      type: object
+      properties:
+        payment_id:
+          type: string
+        nft_id:
+          type: string
+        amount:
+          type: number
+        transaction_hash:
+          type: string
+        paid_at:
+          type: string
+          format: date-time
+
+    NFTFractionalizationRequest:
+      type: object
+      required:
+        - nft_id
+        - total_shares
+        - share_price
+      properties:
+        nft_id:
+          type: string
+        total_shares:
+          type: integer
+        share_price:
+          type: number
+        governance_rules:
+          type: object
+
+    NFTFractionalizationResponse:
+      type: object
+      properties:
+        fractionalization_id:
+          type: string
+        share_token_address:
+          type: string
+        total_shares_issued:
+          type: integer
+        status:
+          type: string
+
+    # IoT Payment Schemas
+    IoTDevicesResponse:
+      type: object
+      properties:
+        devices:
+          type: array
+          items:
+            $ref: '#/components/schemas/IoTDevice'
+
+    IoTDevice:
+      type: object
+      properties:
+        device_id:
+          type: string
+        device_type:
+          type: string
+        status:
+          type: string
+        last_payment:
+          type: string
+          format: date-time
+        balance:
+          type: number
+        usage_metrics:
+          type: object
+
+    IoTMicropaymentRequest:
+      type: object
+      required:
+        - device_id
+        - service_type
+        - usage_amount
+      properties:
+        device_id:
+          type: string
+        service_type:
+          type: string
+        usage_amount:
+          type: number
+        rate_per_unit:
+          type: number
+
+    IoTMicropaymentResponse:
+      type: object
+      properties:
+        payment_id:
+          type: string
+        amount:
+          type: number
+        status:
+          type: string
+        transaction_hash:
+          type: string
+
+    IoTBillingResponse:
+      type: object
+      properties:
+        device_id:
+          type: string
+        billing_period:
+          type: string
+        usage_summary:
+          type: object
+        total_charges:
+          type: number
+        payment_history:
+          type: array
+          items:
+            type: object
+
+    # Biometric Authentication Schemas
+    BiometricEnrollmentRequest:
+      type: object
+      required:
+        - user_id
+        - biometric_type
+        - biometric_data
+      properties:
+        user_id:
+          type: string
+        biometric_type:
+          type: string
+          enum: [fingerprint, face, voice, iris, palm]
+        biometric_data:
+          type: string
+        quality_score:
+          type: number
+
+    BiometricEnrollmentResponse:
+      type: object
+      properties:
+        enrollment_id:
+          type: string
+        template_id:
+          type: string
+        quality_score:
+          type: number
+        status:
+          type: string
+
+    BiometricAuthRequest:
+      type: object
+      required:
+        - user_id
+        - biometric_type
+        - biometric_data
+      properties:
+        user_id:
+          type: string
+        biometric_type:
+          type: string
+        biometric_data:
+          type: string
+        transaction_context:
+          type: object
+
+    BiometricAuthResponse:
+      type: object
+      properties:
+        authentication_result:
+          type: boolean
+        confidence_score:
+          type: number
+        liveness_check:
+          type: boolean
+        authentication_timestamp:
+          type: string
+          format: date-time
+
+    BiometricTemplatesResponse:
+      type: object
+      properties:
+        templates:
+          type: array
+          items:
+            $ref: '#/components/schemas/BiometricTemplate'
+
+    BiometricTemplate:
+      type: object
+      properties:
+        template_id:
+          type: string
+        biometric_type:
+          type: string
+        enrollment_date:
+          type: string
+          format: date
+        status:
+          type: string
+        last_used:
+          type: string
+          format: date-time
+
+    # Regulatory Automation Schemas
+    ComplianceCheckRequest:
+      type: object
+      required:
+        - transaction_data
+        - jurisdictions
+      properties:
+        transaction_data:
+          type: object
+        jurisdictions:
+          type: array
+          items:
+            type: string
+        regulations:
+          type: array
+          items:
+            type: string
+
+    ComplianceCheckResponse:
+      type: object
+      properties:
+        check_id:
+          type: string
+        overall_status:
+          type: string
+          enum: [compliant, non_compliant, requires_review]
+        jurisdiction_results:
+          type: array
+          items:
+            $ref: '#/components/schemas/JurisdictionResult'
+        recommendations:
+          type: array
+          items:
+            type: string
+
+    JurisdictionResult:
+      type: object
+      properties:
+        jurisdiction:
+          type: string
+        status:
+          type: string
+        applicable_regulations:
+          type: array
+          items:
+            type: string
+        violations:
+          type: array
+          items:
+            type: string
+
+    RegulatoryReportsResponse:
+      type: object
+      properties:
+        reports:
+          type: array
+          items:
+            $ref: '#/components/schemas/RegulatoryReport'
+
+    RegulatoryReport:
+      type: object
+      properties:
+        report_id:
+          type: string
+        regulation_type:
+          type: string
+        jurisdiction:
+          type: string
+        report_period:
+          type: string
+        status:
+          type: string
+        generated_at:
+          type: string
+          format: date-time
+        download_url:
+          type: string
+
+    RegulatoryReportRequest:
+      type: object
+      required:
+        - regulation_type
+        - jurisdiction
+        - report_period
+      properties:
+        regulation_type:
+          type: string
+        jurisdiction:
+          type: string
+        report_period:
+          type: string
+        custom_filters:
+          type: object
+
+    RegulatoryReportResponse:
+      type: object
+      properties:
+        report_id:
+          type: string
+        status:
+          type: string
+        estimated_completion:
+          type: string
+          format: date-time
+
+    ComplianceMonitoringResponse:
+      type: object
+      properties:
+        monitoring_status:
+          type: string
+        active_rules:
+          type: integer
+        recent_alerts:
+          type: array
+          items:
+            $ref: '#/components/schemas/ComplianceAlert'
+        compliance_score:
+          type: number
+
+    ComplianceAlert:
+      type: object
+      properties:
+        alert_id:
+          type: string
+        regulation:
+          type: string
+        severity:
+          type: string
+        description:
+          type: string
+        triggered_at:
+          type: string
+          format: date-time

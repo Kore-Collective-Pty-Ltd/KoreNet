@@ -1,0 +1,94 @@
+{
+  "description": "KoreNet Omega 20 — DR (Backup & DR Readiness Intelligence) CloudEvents 1.0 schemas. Semantic events derived from a signed ReadinessReport. Gap-insight events map to exactly one propose-only remediation runbook. DR emits proposals only; it executes nothing.",
+  "specversion": "1.0",
+  "source": "korenet/omega20/dr-intelligence",
+  "events": [
+    {
+      "type": "KoreNet.Dr.ReportProduced",
+      "description": "A DR readiness report was produced and LICK-signed.",
+      "dataschema": "https://dr.korenet.cloud/schemas/report-produced.json",
+      "data": {
+        "correlationId": "uuid",
+        "generatedAt": "ISO8601",
+        "resourceCount": "integer",
+        "allResourcesReady": "boolean",
+        "failingCount": "integer",
+        "gapCount": "integer",
+        "proposalCount": "integer"
+      }
+    },
+    {
+      "type": "KoreNet.Dr.StaleBackupDetected",
+      "description": "A protected resource's backup is stale relative to its configured frequency.",
+      "gapType": "stale_backup",
+      "proposedRunbook": "RB-DR-TRIGGER-BACKUP-001",
+      "data": {
+        "correlationId": "uuid",
+        "resourceName": "string",
+        "tier": "string",
+        "severity": "LOW|MEDIUM|HIGH|CRITICAL",
+        "backupAgeHours": "decimal-string",
+        "detail": "string"
+      }
+    },
+    {
+      "type": "KoreNet.Dr.RpoBreachDetected",
+      "description": "Implied recovery point exceeds the resource's RPO target.",
+      "gapType": "rpo_breach",
+      "proposedRunbook": "RB-DR-TIGHTEN-SCHEDULE-001",
+      "data": {
+        "correlationId": "uuid",
+        "resourceName": "string",
+        "tier": "string",
+        "severity": "LOW|MEDIUM|HIGH|CRITICAL",
+        "impliedRpoMinutes": "decimal-string",
+        "detail": "string"
+      }
+    },
+    {
+      "type": "KoreNet.Dr.RestoreDrillGapDetected",
+      "description": "No restore drill recorded, or the last drill is overdue.",
+      "gapType": "no_drill|stale_drill",
+      "proposedRunbook": "RB-DR-SCHEDULE-DRILL-001",
+      "data": {
+        "correlationId": "uuid",
+        "resourceName": "string",
+        "tier": "string",
+        "severity": "LOW|MEDIUM|HIGH|CRITICAL",
+        "hasDrill": "boolean",
+        "drillAgeDays": "decimal-string|null",
+        "detail": "string"
+      }
+    },
+    {
+      "type": "KoreNet.Dr.RtoReadinessGapDetected",
+      "description": "No replica configured, or RTO readiness is below the ready floor.",
+      "gapType": "no_replica|rto_gap",
+      "proposedRunbook": "RB-DR-ADD-REPLICA-001",
+      "data": {
+        "correlationId": "uuid",
+        "resourceName": "string",
+        "tier": "string",
+        "severity": "LOW|MEDIUM|HIGH|CRITICAL",
+        "hasReplica": "boolean",
+        "rtoTargetMinutes": "integer",
+        "detail": "string"
+      }
+    },
+    {
+      "type": "KoreNet.Dr.RetentionShortDetected",
+      "description": "Retention is shorter than the required compliance window.",
+      "gapType": "retention_short",
+      "proposedRunbook": "RB-DR-EXTEND-RETENTION-001",
+      "data": {
+        "correlationId": "uuid",
+        "resourceName": "string",
+        "tier": "string",
+        "severity": "LOW|MEDIUM|HIGH|CRITICAL",
+        "retentionDays": "integer",
+        "retentionRequiredDays": "integer",
+        "detail": "string"
+      }
+    }
+  ]
+}

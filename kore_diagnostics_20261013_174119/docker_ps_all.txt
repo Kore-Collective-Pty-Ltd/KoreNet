@@ -1,0 +1,7 @@
+=== docker ps on docker hosts ===
+----- gpu-node-01 -----
+ssh: Could not resolve hostname gpu-node-01: Name or service not known
+ssh to gpu-node-01 failed
+----- gpu-node-02 -----
+ssh: Could not resolve hostname gpu-node-02: Name or service not known
+ssh to gpu-node-02 failed

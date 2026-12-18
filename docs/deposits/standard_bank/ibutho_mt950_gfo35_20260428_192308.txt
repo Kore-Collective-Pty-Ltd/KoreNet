@@ -1,0 +1,81 @@
+--------------------------------------------------------------------
+  SWIFT MT950 — Account Statement
+  Standard Bank of South Africa Limited
+  SWIFT BIC: SBZAZAJJXXX
+  Branch Code: 051001 — Standard Bank Corporate Centre
+  5 Simmonds Street, Johannesburg, 2001, South Africa
+  FSP: 11287  |  LEI: 549300GCZG3UFMVNIE29
+  SARB Regulated — Republic of South Africa
+  Reg No: 1962/000738/06  |  VAT: 4100105461
+--------------------------------------------------------------------
+
+:20:MT950-GFO35-20260428-73311886
+:25:05100727463
+:28C:00001/001
+:60F:C260428ZAR1500000000000,
+
+  Statement Period : 2026-04-01 to 2026-04-28
+  Generated        : 28/04/2026 19:23:08 UTC
+  Account Holder   : Kore Collective Pty Ltd
+  Account Number   : 05100727463
+  Account ID       : STDBANK-GFO-STAGE-35
+  Stage            : Government Finance Operations — Stage 35
+  Account Type     : SOVEREIGN_TREASURY
+  Currency         : ZAR
+
+--------------------------------------------------------------------
+  TRANSACTIONS
+--------------------------------------------------------------------
+
+:61:260428260428DR500000000000,NTRE
+  // STDBANK-GFO35-IBUTHO-500B-20260428-F5E1
+  GFO STAGE 35 TREASURY TRANSFER — LEDGER DEPOSIT
+  DEST   : IBUTHO DEFENSE TECHNOLOGY PTY LTD
+  ACCT   : 420929371
+  BRANCH : SANDTON CITY  |  008105
+  REF    : T+0 SOVEREIGN TREASURY TRANSFER — GFO35
+  AMOUNT : ZAR 500,000,000,000
+  MODE   : T+0 IMMEDIATE SETTLEMENT
+
+--------------------------------------------------------------------
+  CORRESPONDING CREDIT — DESTINATION ACCOUNT
+--------------------------------------------------------------------
+
+:61:260428260428CR500000000000,NTRE
+  // STDBANK-GFO35-IBUTHO-500B-20260428-F5E1-CR
+  CREDIT TO: IBUTHO DEFENSE TECHNOLOGY PTY LTD
+  ACCT   : 420929371
+  BRANCH : SANDTON CITY  (008105)
+  SWIFT  : SBZAZAJJXXX
+  REG NO : 2025/482395/07
+  SOURCE : Government Finance Operations — Stage 35
+
+--------------------------------------------------------------------
+  BALANCES
+--------------------------------------------------------------------
+
+:62F:C260428ZAR1000000000000,
+  Closing Ledger Balance   : ZAR 1,000,000,000,000
+  Opening Balance (GFO35)  : ZAR 1,500,000,000,000
+  Total Debits             : ZAR 500,000,000,000
+  Total Credits            : ZAR 0
+
+:64:C260428ZAR1000000000000,
+  Available Balance        : ZAR 1,000,000,000,000
+
+:65:C260428ZAR1000000000000,
+  Forward Available Balance: ZAR 1,000,000,000,000
+
+--------------------------------------------------------------------
+  KoreNet Metadata
+--------------------------------------------------------------------
+  CoreLedger ID    : KC-CORELEDGER-STDBANK-GFO35-TREASURY
+  Perpetual Vault  : STANDARD-BANK-SOVEREIGN-PERPETUAL-20251203
+  Transfer Stage   : GFO-STAGE-35
+  GFO Stage No.    : 35
+  Settlement Mode  : T+0
+  LICK Variants    : 30 (all validated)
+  UV Modes         : STANDARD, ENHANCED, SOVEREIGN, OMEGA, OMNI_VIEW, UNIVERSAL, OMNIVISION, CELESTIAL, BLACK_SCREENS_ENHANCED_HIRES
+  BSEHIRES         : ACTIVATED — 4K-ULTRA-SOVEREIGN
+  Quantum Session  : MT950-GFO35-20260428-73311886
+--------------------------------------------------------------------

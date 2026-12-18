@@ -1,0 +1,402 @@
+# KorePayX API - Part 5: Smart Contracts & Advanced Analytics
+
+paths:
+  # Smart Contracts
+  /smart-contracts/deploy:
+    post:
+      tags: [Smart Contracts]
+      summary: Deploy payment contract
+      description: Deploy smart contract for automated payments
+      operationId: deployPaymentContract
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ContractDeploymentRequest'
+      responses:
+        '201':
+          description: Contract deployed successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ContractDeploymentResponse'
+
+  /smart-contracts/{contract_id}/execute:
+    post:
+      tags: [Smart Contracts]
+      summary: Execute contract payment
+      description: Execute payment through smart contract
+      operationId: executeContractPayment
+      parameters:
+        - name: contract_id
+          in: path
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ContractExecutionRequest'
+      responses:
+        '202':
+          description: Contract execution initiated
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ContractExecutionResponse'
+
+  /smart-contracts/templates:
+    get:
+      tags: [Smart Contracts]
+      summary: Get contract templates
+      description: Retrieve available smart contract templates
+      operationId: getContractTemplates
+      parameters:
+        - name: category
+          in: query
+          schema:
+            type: string
+            enum: [escrow, subscription, marketplace, vesting, governance]
+        - name: blockchain
+          in: query
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Contract templates retrieved
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ContractTemplatesResponse'
+
+  /smart-contracts/{contract_id}/monitor:
+    get:
+      tags: [Smart Contracts]
+      summary: Monitor contract events
+      description: Monitor smart contract events and transactions
+      operationId: monitorContractEvents
+      parameters:
+        - name: contract_id
+          in: path
+          required: true
+          schema:
+            type: string
+        - name: event_type
+          in: query
+          schema:
+            type: string
+        - name: from_block
+          in: query
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: Contract events retrieved
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ContractEventsResponse'
+
+  # Advanced Analytics
+  /analytics/predictive:
+    post:
+      tags: [Advanced Analytics]
+      summary: Generate predictive analytics
+      description: Generate predictive analytics for payment trends
+      operationId: generatePredictiveAnalytics
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PredictiveAnalyticsRequest'
+      responses:
+        '200':
+          description: Predictive analytics generated
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PredictiveAnalyticsResponse'
+
+  /analytics/anomaly-detection:
+    post:
+      tags: [Advanced Analytics]
+      summary: Detect payment anomalies
+      description: Detect anomalies in payment patterns
+      operationId: detectPaymentAnomalies
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AnomalyDetectionRequest'
+      responses:
+        '200':
+          description: Anomaly detection completed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AnomalyDetectionResponse'
+
+  /analytics/behavioral-analysis:
+    get:
+      tags: [Advanced Analytics]
+      summary: Get behavioral analysis
+      description: Retrieve customer behavioral analysis
+      operationId: getBehavioralAnalysis
+      parameters:
+        - name: customer_segment
+          in: query
+          schema:
+            type: string
+        - name: analysis_period
+          in: query
+          schema:
+            type: string
+        - name: behavior_type
+          in: query
+          schema:
+            type: string
+            enum: [spending, frequency, seasonality, channel_preference]
+      responses:
+        '200':
+          description: Behavioral analysis retrieved
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BehavioralAnalysisResponse'
+
+components:
+  schemas:
+    # Smart Contract Schemas
+    ContractDeploymentRequest:
+      type: object
+      required:
+        - contract_type
+        - blockchain
+        - parameters
+      properties:
+        contract_type:
+          type: string
+          enum: [escrow, subscription, marketplace, vesting, governance]
+        blockchain:
+          type: string
+        parameters:
+          type: object
+        deployment_options:
+          type: object
+
+    ContractDeploymentResponse:
+      type: object
+      properties:
+        contract_id:
+          type: string
+        contract_address:
+          type: string
+        transaction_hash:
+          type: string
+        status:
+          type: string
+        deployment_cost:
+          type: number
+
+    ContractExecutionRequest:
+      type: object
+      required:
+        - function_name
+        - parameters
+      properties:
+        function_name:
+          type: string
+        parameters:
+          type: object
+        gas_limit:
+          type: integer
+        gas_price:
+          type: number
+
+    ContractExecutionResponse:
+      type: object
+      properties:
+        execution_id:
+          type: string
+        transaction_hash:
+          type: string
+        status:
+          type: string
+        estimated_confirmation_time:
+          type: string
+
+    ContractTemplatesResponse:
+      type: object
+      properties:
+        templates:
+          type: array
+          items:
+            $ref: '#/components/schemas/ContractTemplate'
+
+    ContractTemplate:
+      type: object
+      properties:
+        template_id:
+          type: string
+        name:
+          type: string
+        category:
+          type: string
+        description:
+          type: string
+        supported_blockchains:
+          type: array
+          items:
+            type: string
+        parameters:
+          type: object
+
+    ContractEventsResponse:
+      type: object
+      properties:
+        events:
+          type: array
+          items:
+            $ref: '#/components/schemas/ContractEvent'
+
+    ContractEvent:
+      type: object
+      properties:
+        event_id:
+          type: string
+        event_type:
+          type: string
+        block_number:
+          type: integer
+        transaction_hash:
+          type: string
+        event_data:
+          type: object
+        timestamp:
+          type: string
+          format: date-time
+
+    # Advanced Analytics Schemas
+    PredictiveAnalyticsRequest:
+      type: object
+      required:
+        - prediction_type
+        - data_sources
+      properties:
+        prediction_type:
+          type: string
+          enum: [payment_trends, fraud_risk, customer_behavior, market_conditions]
+        data_sources:
+          type: array
+          items:
+            type: string
+        time_horizon:
+          type: string
+        confidence_level:
+          type: number
+
+    PredictiveAnalyticsResponse:
+      type: object
+      properties:
+        prediction_id:
+          type: string
+        predictions:
+          type: array
+          items:
+            $ref: '#/components/schemas/Prediction'
+        model_accuracy:
+          type: number
+        generated_at:
+          type: string
+          format: date-time
+
+    Prediction:
+      type: object
+      properties:
+        metric:
+          type: string
+        predicted_value:
+          type: number
+        confidence_interval:
+          type: object
+        factors:
+          type: array
+          items:
+            type: string
+
+    AnomalyDetectionRequest:
+      type: object
+      required:
+        - data_stream
+        - detection_sensitivity
+      properties:
+        data_stream:
+          type: string
+        detection_sensitivity:
+          type: string
+          enum: [low, medium, high]
+        time_window:
+          type: string
+
+    AnomalyDetectionResponse:
+      type: object
+      properties:
+        anomalies:
+          type: array
+          items:
+            $ref: '#/components/schemas/Anomaly'
+        baseline_metrics:
+          type: object
+        detection_timestamp:
+          type: string
+          format: date-time
+
+    Anomaly:
+      type: object
+      properties:
+        anomaly_id:
+          type: string
+        anomaly_type:
+          type: string
+        severity:
+          type: string
+        description:
+          type: string
+        detected_at:
+          type: string
+          format: date-time
+        affected_metrics:
+          type: array
+          items:
+            type: string
+
+    BehavioralAnalysisResponse:
+      type: object
+      properties:
+        analysis_id:
+          type: string
+        patterns:
+          type: array
+          items:
+            $ref: '#/components/schemas/BehavioralPattern'
+        insights:
+          type: array
+          items:
+            type: string
+
+    BehavioralPattern:
+      type: object
+      properties:
+        pattern_type:
+          type: string
+        frequency:
+          type: number
+        strength:
+          type: number
+        trend:
+          type: string

@@ -1,0 +1,45 @@
+{
+  "document_id": "DOC-FF53ED0F",
+  "document_type": "Treasury Deposit Confirmation - CoreLedger",
+  "deposit_id": "DEP-SCHWAB-1766465713",
+  "kore_id": "23122501/7055C159-8F78-4E9B-B1CB-4C10",
+  "uetr": "00a4e5d6-374e-47c3-8cad-8b706b93837a",
+  "trn": "DEP-20251223-25F3",
+  "escrow_id": "ESC-SCHWAB-20251223-CDC62314",
+  "coreledger_posting_id": "CL-17287EC4E51B",
+  "amount": 1000000000000.0,
+  "formatted_amount": "USD 1.00 Trillion",
+  "currency": "USD",
+  "account": {
+    "name": "Charles Schwab Treasury - Kore Collective Pty Ltd",
+    "bank": "Charles Schwab & Co., Inc.",
+    "swift": "CSCHUS6S",
+    "routing": "101205681"
+  },
+  "signatory": {
+    "name": "Bryan Wayne Maiden",
+    "title": "Governor",
+    "organization": "Kore Collective Pty Ltd",
+    "dateOfBirth": "1975-06-25",
+    "passport": "A10475783",
+    "telephone": "+27738555959",
+    "email": "bryan@korecollective.co.za"
+  },
+  "authorized_signers": [
+    "Bryan Wayne Maiden",
+    "General Benjii",
+    "Kore Society Sovereign DAO Cooperative",
+    "Notary Public"
+  ],
+  "blockchain_anchor": "3e6dc4e0732ab2de0b443346297d9929d4d2b38a9352563bb7056c235f2690da",
+  "settlement_type": "T+0",
+  "status": "COMPLETED",
+  "created_at": "2025-12-23T04:55:14.601476+00:00",
+  "digital_signatures": {
+    "primary": "Bryan Wayne Maiden - Governor",
+    "secondary": "General Benjii - COO",
+    "sovereign": "Kore Society Sovereign DAO Cooperative",
+    "notary": "Notary Public"
+  },
+  "pdf_path": "/home/ubuntu/repos/KoreNet/docs/deposits/charles_schwab/charles_schwab_1t_usd_deposit_1766465713.pdf"
+}

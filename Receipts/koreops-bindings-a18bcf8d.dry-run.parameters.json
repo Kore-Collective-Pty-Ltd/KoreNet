@@ -1,0 +1,26 @@
+{
+  "phase": "bindings",
+  "execute": false,
+  "mountCredentialBindings": false,
+  "bindingReferences": {
+    "issuanceId": "a18bcf8d48a0460ab288e257d40c692a",
+    "jwtVersion": "e223c119c54d4bd08a65bfa569ed0c43",
+    "aesVersion": "3d7cf777b73f42649b3198a15f0d57ff",
+    "bearerId": "854e22dac8ad46fa9c0c9a645560d496",
+    "bearerVersion": "61ae7a16c6f1491180033b0e6135b54b"
+  },
+  "sourceCommit": "33ac13d4505f4b2626748a794d7c27b438aed63e",
+  "serviceAccountName": "mcp-readonly-sa",
+  "credentials": {
+    "postgres": { "name": "mcp-postgres-db", "key": "POSTGRES_CONNECTION_STRING" },
+    "jwt": { "name": "koreops-a18bcf8d48a0460ab288e257d40c692a-backend", "key": "jwt-signing-key" },
+    "serviceBus": { "name": "mcp-bus-secrets", "key": "BOND_SERVICEBUS_CONNECTION_STRING" },
+    "encryption": { "name": "koreops-a18bcf8d48a0460ab288e257d40c692a-backend", "key": "aes256-key" },
+    "bearer": { "name": "koreops-854e22dac8ad46fa9c0c9a645560d496-mcp", "key": "mcp-bearer" }
+  },
+  "executionIntentObject": {
+    "runbookId": "RB-KOREOPS-READONLY-ROLLOUT-001",
+    "requestedAction": "DEPLOY_INTERNAL_KOREOPS",
+    "movesMoney": false
+  }
+}

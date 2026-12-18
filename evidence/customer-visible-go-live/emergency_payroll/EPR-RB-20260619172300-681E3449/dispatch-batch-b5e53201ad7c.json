@@ -1,0 +1,143 @@
+{
+  "canonical_sha256": "b5e53201ad7cabd26b859c050c6fbcc4977720c2df929f5a60ba2d06118f3216",
+  "evidence": {
+    "iban_amd_batch_ref": "IBAN-AMD-BATCH-EPR-RB-20260619172300-681E3449",
+    "parallel_batch_id": "PB-A67603575D",
+    "parallel_tier": "PARALLEL_250",
+    "pasa_batch_ref": "PASA-BATCH-EPR-RB-20260619172300-681E3449",
+    "payments": [
+      {
+        "bank_ack": "",
+        "beneficiary_id": "EMP-159585",
+        "detail": "{\"detail\":\"Not Found\"}",
+        "duration_ms": 347,
+        "eft_reference": "PASA-BATCH-EPR-RB-20260619172300-681E3449-EMP-159585",
+        "seal_hash": "e1998c24cbebe33071ac8fef89638e0bbc18964f7c23fcc2cd93f333647781fe",
+        "success": false,
+        "worker_id": 0
+      },
+      {
+        "bank_ack": "",
+        "beneficiary_id": "EMP-167835",
+        "detail": "{\"detail\":\"Not Found\"}",
+        "duration_ms": 297,
+        "eft_reference": "PASA-BATCH-EPR-RB-20260619172300-681E3449-EMP-167835",
+        "seal_hash": "a21ea3d49bf8545a1e8c6fd3b72a4e59bddedee8805eee1aa235133412213616",
+        "success": false,
+        "worker_id": 1
+      },
+      {
+        "bank_ack": "",
+        "beneficiary_id": "EMP-315487",
+        "detail": "{\"detail\":\"Not Found\"}",
+        "duration_ms": 104,
+        "eft_reference": "PASA-BATCH-EPR-RB-20260619172300-681E3449-EMP-315487",
+        "seal_hash": "13d91a601b7037fe17ea32e18c02dafd01b2af1bffa2099431fb3530bfd98049",
+        "success": false,
+        "worker_id": 2
+      },
+      {
+        "bank_ack": "",
+        "beneficiary_id": "EMP-387890",
+        "detail": "{\"detail\":\"Not Found\"}",
+        "duration_ms": 296,
+        "eft_reference": "PASA-BATCH-EPR-RB-20260619172300-681E3449-EMP-387890",
+        "seal_hash": "9c42e312114e3e0bdb1b2c2e4f754da26bade09fef80b1ade134170b9a2164a1",
+        "success": false,
+        "worker_id": 3
+      },
+      {
+        "bank_ack": "",
+        "beneficiary_id": "EMP-451950",
+        "detail": "{\"detail\":\"Not Found\"}",
+        "duration_ms": 346,
+        "eft_reference": "PASA-BATCH-EPR-RB-20260619172300-681E3449-EMP-451950",
+        "seal_hash": "c4de875baa7fcb8e15f882b6a048a894097c0c35ae0a3c409d94062fcde5f670",
+        "success": false,
+        "worker_id": 4
+      },
+      {
+        "bank_ack": "",
+        "beneficiary_id": "EMP-484554",
+        "detail": "{\"detail\":\"Not Found\"}",
+        "duration_ms": 193,
+        "eft_reference": "PASA-BATCH-EPR-RB-20260619172300-681E3449-EMP-484554",
+        "seal_hash": "1f51fab914fd1713ccb3658f62abf78e74da93a4513cac2483f11b9ef19e7001",
+        "success": false,
+        "worker_id": 5
+      },
+      {
+        "bank_ack": "",
+        "beneficiary_id": "EMP-515044",
+        "detail": "{\"detail\":\"Not Found\"}",
+        "duration_ms": 293,
+        "eft_reference": "PASA-BATCH-EPR-RB-20260619172300-681E3449-EMP-515044",
+        "seal_hash": "a937250cea8c39e67d280cfddea79af0b780523ba38fe93b016eb4390433ec59",
+        "success": false,
+        "worker_id": 6
+      },
+      {
+        "bank_ack": "",
+        "beneficiary_id": "EMP-518155",
+        "detail": "{\"detail\":\"Not Found\"}",
+        "duration_ms": 342,
+        "eft_reference": "PASA-BATCH-EPR-RB-20260619172300-681E3449-EMP-518155",
+        "seal_hash": "ee3967d79024bd5bb74bf341774fee0ad86763e4b28842bdd5f6f0d4dc163264",
+        "success": false,
+        "worker_id": 7
+      },
+      {
+        "bank_ack": "",
+        "beneficiary_id": "EMP-618936",
+        "detail": "{\"detail\":\"Not Found\"}",
+        "duration_ms": 291,
+        "eft_reference": "PASA-BATCH-EPR-RB-20260619172300-681E3449-EMP-618936",
+        "seal_hash": "cb33fc6d781709717d914a9176625ff01da77f517d0420000f1ffc2f45857166",
+        "success": false,
+        "worker_id": 8
+      },
+      {
+        "bank_ack": "",
+        "beneficiary_id": "EMP-826071",
+        "detail": "{\"detail\":\"Not Found\"}",
+        "duration_ms": 341,
+        "eft_reference": "PASA-BATCH-EPR-RB-20260619172300-681E3449-EMP-826071",
+        "seal_hash": "4be6e07225403ab0985b84899ccd80af92292b0da24788e3318c88494be71dd4",
+        "success": false,
+        "worker_id": 9
+      },
+      {
+        "bank_ack": "",
+        "beneficiary_id": "EMP-923811",
+        "detail": "{\"detail\":\"Not Found\"}",
+        "duration_ms": 267,
+        "eft_reference": "PASA-BATCH-EPR-RB-20260619172300-681E3449-EMP-923811",
+        "seal_hash": "47563f4ac256f2c801c878540d9e6b5acc8553ab86d85532e6b6a45918cfce4f",
+        "success": false,
+        "worker_id": 10
+      },
+      {
+        "bank_ack": "",
+        "beneficiary_id": "EMP-940133",
+        "detail": "{\"detail\":\"Not Found\"}",
+        "duration_ms": 290,
+        "eft_reference": "PASA-BATCH-EPR-RB-20260619172300-681E3449-EMP-940133",
+        "seal_hash": "70527e5d641208c16e962dda41bc0743b89d0067d72be132a55f1a1364bbfd96",
+        "success": false,
+        "worker_id": 11
+      },
+      {
+        "bank_ack": "",
+        "beneficiary_id": "EMP-669744",
+        "detail": "{\"detail\":{\"message\":\"\"}}",
+        "duration_ms": 86,
+        "eft_reference": "IBAN-AMD-BATCH-EPR-RB-20260619172300-681E3449-EMP-669744",
+        "seal_hash": "c0b79ee6a300d1f4bbd7cdbbd2d788f47bbda6955d199a1b8257703c14c157a2",
+        "success": false,
+        "worker_id": 0
+      }
+    ],
+    "swift_mx_batch_ref": "SWIFT-MX-BATCH-EPR-RB-20260619172300-681E3449"
+  },
+  "lick_signature_hex": "45cb0db01504f5ef4143b5900160a0a3ae5dac60d18bb8f94f9d81a7f4b9d9d3"
+}

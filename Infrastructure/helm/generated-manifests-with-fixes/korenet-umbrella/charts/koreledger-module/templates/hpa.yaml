@@ -1,0 +1,26 @@
+---
+# Source: korenet-umbrella/charts/koreledger/templates/hpa.yaml
+apiVersion: autoscaling/v2
+kind: HorizontalPodAutoscaler
+metadata:
+  name: korenet-koreledger
+  labels:
+    helm.sh/chart: koreledger-1.0.0
+    app.kubernetes.io/name: koreledger
+    app.kubernetes.io/instance: korenet
+    app.kubernetes.io/version: "1.0.8"
+    app.kubernetes.io/managed-by: Helm
+spec:
+  scaleTargetRef:
+    apiVersion: apps/v1
+    kind: Deployment
+    name: korenet-koreledger
+  minReplicas: 1
+  maxReplicas: 3
+  metrics:
+    - type: Resource
+      resource:
+        name: cpu
+        target:
+          type: Utilization
+          averageUtilization: 80

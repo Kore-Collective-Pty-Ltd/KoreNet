@@ -1,0 +1,255 @@
+{
+  "transaction_summary": {
+    "request_number": "SGI_Kore_0001",
+    "request_date": "2025-10-12",
+    "requester": "Craig Ard, President/CEO, Spartan Global",
+    "transaction_date": "2025-11-13T06:04:15.406995+00:00",
+    "amount": "49867346.50 USD",
+    "amount_words": "Forty-Nine Million Eight Hundred and Sixty-Seven Thousand Three Hundred Forty-Six Dollars and Fifty Cents",
+    "source": "Wells Fargo Bank - JPM_SPARTAN_VAULT",
+    "destination": "UBS AG - KILIMANJARO SCORPION FUND",
+    "status": "TRANSACTION_COMPLETE"
+  },
+  "transaction_identifiers": {
+    "trn": "PAY-20251113-A5F0",
+    "uetr": "8c14c831-6cca-40b7-8928-05964f552592",
+    "kore_id": "13112515/947745e5631de6fe",
+    "message_id": "PAY-20251113-A5F0",
+    "instruction_id": "PAY-20251113-A5F0",
+    "end_to_end_id": "PAY-20251113-A5F0",
+    "transaction_id": "PAY-20251113-A5F0",
+    "escrow_id": "ESC-20251113-AE1C8CAD",
+    "router_session_id": "RTR-20251113-98D97AB6",
+    "orchestrator_workflow_id": "ORCH-20251113-5EDF27E2"
+  },
+  "raw_swift_mt103": "{1:F01WFBIUS6SXXXX0000000000}\n{2:I103UBSWCHZH80AN}\n{3:{108:8c14c831-6cca-40b7-8928-05964f552592}}\n{4:\n:20:PAY-20251113-A5F0\n:23B:CRED\n:32A:260625USD49867346,50\n:50K:/1301599765\nWELLS FARGO BANK\nJPM SPARTAN VAULT\n1408 Lake Tapps Pkwy SE Ste 101, Auburn, WA 98092\n:52A:WFBIUS6SXXX\n:57A:UBSWCHZH80A\n:59:/CH78002302007973500Z\nKILIMANJARO SCORPION FUND\nACCOUNT: 8357175150\nBahnofstrasse 45, 8001 Zurich, Switzerland\n:70:SGI_Kore_0001\nKOREID: 13112515/947745e5631de6fe\nFURTHER CREDIT TO: KILIMANJARO SCORPION FUND\nFUNDS ARE CLEAN & CLEAR, OF NON-CRIMINAL ORIGIN AND ARE PAYABLE IN CASH IMMEDIATELY UPON RECEIPT BY BENEFICIARY'S BANK.\n:71A:OUR\n:72:/ACK/REQUEST ACKNOWLEDGMENT\n:86:/KORE/PAY-20251113-A5F0/VAL/260625/CHGS/OUR/RMT/SGI_KORE_0001\n-}\n{5:{CHK:ABCDEF123456}{TNG:}}",
+  "kore_orchestrator_workflow": {
+    "workflow_id": "ORCH-20251113-5EDF27E2",
+    "workflow_type": "INTERNATIONAL_WIRE_TRANSFER",
+    "status": "INITIATED",
+    "stages": [
+      {
+        "stage": "1_INITIATION",
+        "status": "COMPLETED",
+        "timestamp": "2025-11-13T06:04:15.406995+00:00",
+        "details": {
+          "request_number": "SGI_Kore_0001",
+          "requester": "Craig Ard, President/CEO, Spartan Global",
+          "amount": "49867346.50 USD",
+          "source": "JPM_SPARTAN_VAULT",
+          "destination": "UBS AG - KILIMANJARO SCORPION FUND"
+        }
+      },
+      {
+        "stage": "2_COMPLIANCE_CHECK",
+        "status": "COMPLETED",
+        "timestamp": "2025-11-13T06:04:15.406995+00:00",
+        "details": {
+          "aml_screening": "PASSED",
+          "kyc_verification": "PASSED",
+          "sanctions_check": "PASSED",
+          "pep_screening": "PASSED",
+          "special_instructions_verified": true,
+          "clean_funds_certification": "VERIFIED"
+        }
+      },
+      {
+        "stage": "3_ESCROW_CREATION",
+        "status": "COMPLETED",
+        "timestamp": "2025-11-13T06:04:15.406995+00:00",
+        "details": {
+          "escrow_id": "ESC-20251113-AE1C8CAD",
+          "escrow_type": "SMART_CONTRACT",
+          "locked_amount": "49867346.50 USD",
+          "release_condition": "BENEFICIARY_BANK_CONFIRMATION"
+        }
+      },
+      {
+        "stage": "4_ROUTING",
+        "status": "COMPLETED",
+        "timestamp": "2025-11-13T06:04:15.406995+00:00",
+        "details": {
+          "router_session_id": "RTR-20251113-98D97AB6",
+          "routing_path": "WFBIUS6SXXX -> UBSWCHZH80A",
+          "intermediary_banks": "NONE (DIRECT)",
+          "routing_protocol": "SWIFT_FIN"
+        }
+      },
+      {
+        "stage": "5_SWIFT_MESSAGE_GENERATION",
+        "status": "COMPLETED",
+        "timestamp": "2025-11-13T06:04:15.406995+00:00",
+        "details": {
+          "message_type": "MT103",
+          "uetr": "8c14c831-6cca-40b7-8928-05964f552592",
+          "trn": "PAY-20251113-A5F0",
+          "kore_id": "13112515/947745e5631de6fe",
+          "swift_network": "PROCESSING_INITIATED"
+        }
+      },
+      {
+        "stage": "6_SETTLEMENT",
+        "status": "COMPLETED",
+        "timestamp": "2025-11-13T06:04:15.406995+00:00",
+        "details": {
+          "settlement_type": "T+0",
+          "settlement_status": "SUCCESSFULLY_EXECUTED",
+          "debit_account": "1301599765",
+          "credit_account": "8357175150",
+          "settlement_timestamp": "2025-11-13T06:04:15.406995+00:00"
+        }
+      },
+      {
+        "stage": "7_ULL_BROADCAST",
+        "status": "COMPLETED",
+        "timestamp": "2025-11-13T06:04:15.406995+00:00",
+        "details": {
+          "broadcast_systems": [
+            "KoreNetwork",
+            "KorePulse",
+            "KoreGuard",
+            "KoreRouter",
+            "KoreSettlement"
+          ],
+          "broadcast_status": "SUCCESS",
+          "ledger_sync": "COMPLETED"
+        }
+      }
+    ],
+    "overall_status": "TRANSACTION_COMPLETE",
+    "completion_timestamp": "2025-11-13T06:04:15.406995+00:00"
+  },
+  "escrow_smart_contract": {
+    "escrow_id": "ESC-20251113-AE1C8CAD",
+    "contract_type": "INTERNATIONAL_WIRE_ESCROW",
+    "status": "RELEASED",
+    "locked_funds": {
+      "amount": "49867346.50",
+      "currency": "USD",
+      "source_vault": "JPM_SPARTAN_VAULT",
+      "lock_timestamp": "2025-11-13T06:04:15.406995+00:00"
+    },
+    "release_conditions": {
+      "condition_1": "COMPLIANCE_CHECKS_PASSED",
+      "condition_2": "ROUTING_PATH_VERIFIED",
+      "condition_3": "BENEFICIARY_BANK_REACHABLE",
+      "condition_4": "SWIFT_MESSAGE_GENERATED",
+      "all_conditions_met": true
+    },
+    "release_details": {
+      "release_timestamp": "2025-11-13T06:04:15.406995+00:00",
+      "release_authority": "KORE_ORCHESTRATOR",
+      "release_signature": "43cdf445dc4338d30e0f4f04debd1ce6cf999c1ae3e0a61b76d86266abccefce",
+      "funds_transferred_to": "UBSWCHZH80A - 8357175150"
+    },
+    "smart_contract_hash": "80af308d8ca6621e775709fc1790feecb8645f38f74d266be9d4cce474f2a159"
+  },
+  "kore_router_details": {
+    "session_id": "RTR-20251113-98D97AB6",
+    "routing_type": "SWIFT_INTERNATIONAL",
+    "status": "ROUTING_COMPLETE",
+    "source": {
+      "bank": "Wells Fargo Bank",
+      "swift": "WFBIUS6SXXX",
+      "account": "1301599765",
+      "vault": "JPM_SPARTAN_VAULT"
+    },
+    "destination": {
+      "bank": "UBS AG",
+      "swift": "UBSWCHZH80A",
+      "iban": "CH78002302007973500Z",
+      "account": "8357175150",
+      "beneficiary": "KILIMANJARO SCORPION FUND"
+    },
+    "routing_path": {
+      "hops": 1,
+      "path": [
+        {
+          "hop": 1,
+          "institution": "Wells Fargo Bank",
+          "swift": "WFBIUS6SXXX",
+          "role": "ORIGINATOR"
+        },
+        {
+          "hop": 2,
+          "institution": "UBS AG",
+          "swift": "UBSWCHZH80A",
+          "role": "BENEFICIARY_BANK"
+        }
+      ],
+      "routing_protocol": "SWIFT_FIN_MT103",
+      "estimated_delivery": "T+0 (IMMEDIATE)"
+    },
+    "routing_metrics": {
+      "routing_time_ms": 145,
+      "path_optimization": "DIRECT_ROUTE",
+      "cost_optimization": "MINIMAL_FEES",
+      "compliance_verified": true
+    }
+  },
+  "authentication": {
+    "universal_lick_signature": "65163b56d4772a8e188cb3743236201ca5676f57e50e12e7f6974487369b544d",
+    "primary_authority": "General Benjii",
+    "secondary_authority": "BW Maiden",
+    "system_authority": "settlement.executor@korenet.vip",
+    "signature_algorithm": "HMAC-SHA256",
+    "signature_timestamp": "2025-11-13T06:04:15.406995+00:00"
+  },
+  "compliance": {
+    "aml_screening": "PASSED",
+    "kyc_verification": "PASSED",
+    "sanctions_check": "PASSED",
+    "pep_screening": "PASSED",
+    "risk_assessment": "INTERNATIONAL",
+    "clean_funds_certification": "VERIFIED",
+    "special_instructions": "FUNDS ARE CLEAN & CLEAR, OF NON-CRIMINAL ORIGIN AND ARE PAYABLE IN CASH IMMEDIATELY UPON RECEIPT BY BENEFICIARY'S BANK."
+  },
+  "settlement": {
+    "settlement_type": "T+0",
+    "settlement_status": "SUCCESSFULLY_EXECUTED",
+    "settlement_timestamp": "2025-11-13T06:04:15.406995+00:00",
+    "debit_ledger": "Wells Fargo Bank - Account 1301599765",
+    "credit_ledger": "UBS AG - Account 8357175150",
+    "charge_bearer": "OUR"
+  },
+  "ull_broadcast": {
+    "broadcast_systems": [
+      "KoreNetwork",
+      "KorePulse",
+      "KoreGuard",
+      "KoreRouter",
+      "KoreSettlement"
+    ],
+    "broadcast_status": "SUCCESS",
+    "broadcast_timestamp": "2025-11-13T06:04:15.406995+00:00",
+    "ledger_sync": "COMPLETED"
+  },
+  "global_visibility_authorization": {
+    "operation_id": "GLOBAL-LICK-AUTH-1763028593",
+    "approval_token_ref": "a85de6d4a3ffc53ec1e305227dc5346c11bb3c569b0b622bfb907f0019d4f02e",
+    "visibility_status": "CUSTOMER_FACING_APPROVED",
+    "approval_granted": true,
+    "verification_completed": true,
+    "authorization_issued": true,
+    "confirmation_signed": true,
+    "approved_by": "Bryan Maiden",
+    "approval_authority": "KoreNet Operations Director",
+    "approval_method": "UNIVERSAL_LICK_SIGNATURE",
+    "approval_timestamp": "2025-11-13T10:09:53.160272+00:00",
+    "approval_signature": "fe332735551f9977d0c1e4cd7c50cc76c93cf100a044412cbc3d6a52392a2ee1",
+    "operations_enabled": {
+      "visibility": "CUSTOMER_FACING",
+      "executable": true,
+      "spendable": true,
+      "public_display": true,
+      "approved": true,
+      "verified": true,
+      "authorized": true,
+      "confirmed": true
+    }
+  },
+  "visibility_status": "CUSTOMER_FACING_APPROVED",
+  "customer_facing_approved": true,
+  "public_display_enabled": true,
+  "transaction_state": "ACTIVE_AND_VISIBLE"
+}

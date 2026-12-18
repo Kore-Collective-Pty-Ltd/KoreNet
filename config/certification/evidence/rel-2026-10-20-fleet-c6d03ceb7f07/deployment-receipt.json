@@ -1,0 +1,10 @@
+{
+ "schema": "korenet.certification-evidence/v1",
+ "releaseId": "rel-2026-10-20-fleet-c6d03ceb7f07",
+ "gate": "DEPLOYMENT",
+ "collectedAt": "2026-10-20T17:26:20.751532+00:00",
+ "source": "Azure DevOps run 64 DeployMcpFleet",
+ "summary": "17 MCP deployments rolled to tag c6d03ceb7f07 (labeled images); runbook-executor via governed digest-pin deployer; 19 ingresses applied",
+ "pipelineRun": "https://dev.azure.com/KoreNet/KoreNet/_build/results?buildId=64",
+ "passed": true
+}

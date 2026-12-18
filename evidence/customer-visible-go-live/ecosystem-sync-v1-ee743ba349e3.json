@@ -1,0 +1,49 @@
+{
+  "canonical_sha256": "ee743ba349e3032812c2ce0bc70b1f6b90ae92b21a6914782446d65dc4dc8e61",
+  "evidence": {
+    "calls": [
+      {
+        "body": {
+          "error_count": 7,
+          "errors": [
+            "could not convert string to float: '5%'",
+            "could not convert string to float: '5%'",
+            "could not convert string to float: '5%'",
+            "could not convert string to float: '5%'",
+            "could not convert string to float: '5%'",
+            "could not convert string to float: '5%'",
+            "could not convert string to float: '5%'"
+          ],
+          "fetched": 371,
+          "ok": true,
+          "upserted": 364
+        },
+        "detail": null,
+        "endpoint": "/api/sync/ncd-instruments",
+        "httpStatus": 200,
+        "ok": true
+      },
+      {
+        "body": {
+          "as_at": "2026-06-17T21:05:12.072041+00:00",
+          "status": "ok",
+          "synced": 115
+        },
+        "detail": null,
+        "endpoint": "/api/users/sync-m365",
+        "httpStatus": 200,
+        "ok": true
+      }
+    ],
+    "correlationId": "SOV-CUSTOMER-VISIBLE-GO-LIVE-V1",
+    "crmBase": "https://crm.korenet.cloud",
+    "executeMode": true,
+    "phase": "phase6-ecosystem-sync",
+    "policyVersion": "1.0.0",
+    "runbookId": "RB-CUSTOMER-VISIBLE-FULL-STACK-GO-LIVE-V1",
+    "sovereignProfile": "omega777 omega ultra godmode eternal life genesis supreme satoshi apex sovereign quantum global audit",
+    "status": "ATTESTED",
+    "timestamp": "2026-06-17T21:05:12Z"
+  },
+  "lick_signature_hex": "6dc39c38c88a89a532a5530fba51596a516b1c6601015f9f666054c6299246d0"
+}

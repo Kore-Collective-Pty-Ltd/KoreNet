@@ -1,0 +1,81 @@
+{
+  "description": "KoreNet Omega 20 — DR (Backup & DR Readiness Intelligence) Azure Monitor / Application Insights dashboard definition. Observes DR itself. AppRoleName filter: omega20-dr-intelligence.",
+  "title": "Platform DR Readiness Intelligence — Service Health",
+  "dataSource": { "type": "ApplicationInsights", "appRoleName": "omega20-dr-intelligence" },
+  "variables": {
+    "timeRange": { "default": "P1D" }
+  },
+  "panels": [
+    {
+      "id": "report-rate",
+      "title": "Reports produced (rate)",
+      "type": "timechart",
+      "query": "AppEvents | where Name == 'dr.report' | summarize count() by bin(TimeGenerated, 15m)"
+    },
+    {
+      "id": "all-resources-ready",
+      "title": "All-resources-ready %",
+      "type": "stat",
+      "query": "AppEvents | where Name == 'dr.report' | extend ready = tobool(Properties['allResourcesReady']) | summarize readyPct = 100.0 * countif(ready == true) / count()"
+    },
+    {
+      "id": "failing-trend",
+      "title": "Failing resources (trend)",
+      "type": "timechart",
+      "query": "AppEvents | where Name == 'dr.report' | extend failing = toint(Properties['failingCount']) | summarize max(failing) by bin(TimeGenerated, 15m)"
+    },
+    {
+      "id": "gap-proposal-counts",
+      "title": "Gaps and proposals per report",
+      "type": "timechart",
+      "query": "AppEvents | where Name == 'dr.report' | extend gaps = toint(Properties['gapCount']), proposals = toint(Properties['proposalCount']) | summarize avg(gaps), avg(proposals) by bin(TimeGenerated, 15m)"
+    },
+    {
+      "id": "route-latency",
+      "title": "Per-route latency (p50/p95)",
+      "type": "timechart",
+      "query": "AppRequests | where AppRoleName == 'omega20-dr-intelligence' | summarize percentile(DurationMs, 50), percentile(DurationMs, 95) by bin(TimeGenerated, 5m), Name"
+    },
+    {
+      "id": "route-error-rate",
+      "title": "Per-route error rate",
+      "type": "timechart",
+      "query": "AppRequests | where AppRoleName == 'omega20-dr-intelligence' | summarize errPct = 100.0 * countif(Success == false) / count() by bin(TimeGenerated, 5m), Name"
+    },
+    {
+      "id": "readyz",
+      "title": "Readiness (/readyz)",
+      "type": "stat",
+      "query": "AppRequests | where AppRoleName == 'omega20-dr-intelligence' and Name endswith '/readyz' | summarize okPct = 100.0 * countif(Success == true) / count()"
+    },
+    {
+      "id": "error-events",
+      "title": "DR error events by code",
+      "type": "barchart",
+      "query": "AppExceptions | where AppRoleName == 'omega20-dr-intelligence' | summarize count() by tostring(Properties['errorCode'])"
+    }
+  ],
+  "alerts": [
+    {
+      "name": "dr-failing-resource",
+      "description": "A DR report flagged one or more FAILING resources.",
+      "severity": 2,
+      "query": "AppEvents | where Name == 'dr.report' | extend failing = toint(Properties['failingCount']) | where failing > 0",
+      "threshold": { "operator": "GreaterThan", "value": 0 }
+    },
+    {
+      "name": "dr-error-rate-high",
+      "description": "DR route error rate exceeded threshold.",
+      "severity": 2,
+      "query": "AppRequests | where AppRoleName == 'omega20-dr-intelligence' | summarize errPct = 100.0 * countif(Success == false) / count()",
+      "threshold": { "operator": "GreaterThan", "value": 5 }
+    },
+    {
+      "name": "dr-not-ready",
+      "description": "DR /readyz failing (LICK signing, auth, persistence or upstream not ready).",
+      "severity": 1,
+      "query": "AppRequests | where AppRoleName == 'omega20-dr-intelligence' and Name endswith '/readyz' and Success == false",
+      "threshold": { "operator": "GreaterThan", "value": 0 }
+    }
+  ]
+}

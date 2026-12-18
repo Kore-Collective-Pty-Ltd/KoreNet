@@ -1,0 +1,1768 @@
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: mcp-brain-sa
+  namespace: korenet-copilot
+  labels:
+    app.kubernetes.io/name: mcp-brain
+    app.kubernetes.io/part-of: korenet-mcp
+  annotations:
+    azure.workload.identity/client-id: ec1afaf7-4fd5-4fb3-95e4-4d1fada2ab72
+    azure.workload.identity/tenant-id: ${MCP_BRAIN_TENANT_ID}
+automountServiceAccountToken: false
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: mcp-brain-config
+  namespace: korenet-copilot
+  labels:
+    app.kubernetes.io/name: mcp-brain
+    app.kubernetes.io/part-of: korenet-mcp
+data:
+  MCP_HTTP_ENABLED: 'true'
+  HEALTH_PORT: '8080'
+  SERVICE_BUS_NAMESPACE_FQDN: ${MCP_BRAIN_SERVICE_BUS_FQDN}
+---
+apiVersion: secrets-store.csi.x-k8s.io/v1
+kind: SecretProviderClass
+metadata:
+  name: mcp-sovereign-signing-keyvault
+  namespace: korenet-copilot
+  labels:
+    app.kubernetes.io/name: mcp-sovereign-signing
+    app.kubernetes.io/part-of: korenet-mcp
+spec:
+  provider: azure
+  parameters:
+    usePodIdentity: 'false'
+    useVMManagedIdentity: 'false'
+    clientID: ec1afaf7-4fd5-4fb3-95e4-4d1fada2ab72
+    keyvaultName: koreconfigsa
+    tenantId: ${MCP_BRAIN_TENANT_ID}
+    objects: "array:\n  - |\n    objectName: mcp-sovereign-signing-ed25519-private-pem\n    objectType: secret\n"
+  secretObjects:
+  - secretName: mcp-signing-ed25519
+    type: Opaque
+    data:
+    - objectName: mcp-sovereign-signing-ed25519-private-pem
+      key: private.pem
+---
+apiVersion: secrets-store.csi.x-k8s.io/v1
+kind: SecretProviderClass
+metadata:
+  name: mcp-sovereign-signing-pki-issuer
+  namespace: korenet-copilot
+  labels:
+    app.kubernetes.io/name: mcp-sovereign-signing
+    app.kubernetes.io/part-of: korenet-mcp
+spec:
+  provider: azure
+  parameters:
+    usePodIdentity: "false"
+    clientID: "ec1afaf7-4fd5-4fb3-95e4-4d1fada2ab72"
+    keyvaultName: koreconfigsa
+    tenantId: "${MCP_BRAIN_TENANT_ID}"
+    objects: |
+      array:
+        - |
+          objectName: mtls-ca-g3-cert
+          objectType: secret
+          objectAlias: ca.crt
+          filePermission: "0444"
+        - |
+          objectName: mtls-ca-g3-key
+          objectType: secret
+          objectAlias: ca.key
+          filePermission: "0444"
+
+---
+apiVersion: secrets-store.csi.x-k8s.io/v1
+kind: SecretProviderClass
+metadata:
+  name: mcp-vectormesh-keyvault
+  namespace: korenet-copilot
+  labels:
+    app.kubernetes.io/name: mcp-vectormesh
+    app.kubernetes.io/part-of: korenet-mcp
+spec:
+  provider: azure
+  parameters:
+    usePodIdentity: 'false'
+    useVMManagedIdentity: 'false'
+    clientID: ec1afaf7-4fd5-4fb3-95e4-4d1fada2ab72
+    keyvaultName: koreconfigsa
+    tenantId: ${MCP_BRAIN_TENANT_ID}
+    objects: "array:\n  - |\n    objectName: FabricDb-ConnectionString\n    objectType: secret\n"
+  secretObjects:
+  - secretName: mcp-vectormesh-db
+    type: Opaque
+    data:
+    - objectName: FabricDb-ConnectionString
+      key: database-connection-string
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  annotations:
+    korenet.io/approved-replicas: '3'
+    korenet.io/scale-down-requires: authenticated-human-instruction
+  name: mcp-memory
+  namespace: korenet-copilot
+  labels:
+    app.kubernetes.io/name: mcp-memory
+    app.kubernetes.io/part-of: korenet-mcp
+spec:
+  replicas: 3
+  selector:
+    matchLabels:
+      app: mcp-memory
+  template:
+    metadata:
+      labels:
+        app: mcp-memory
+        app.kubernetes.io/name: mcp-memory
+        azure.workload.identity/use: 'true'
+    spec:
+      serviceAccountName: mcp-brain-sa
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 1000
+        fsGroup: 1000
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+      - name: mcp-memory
+        image: korenetsacr.azurecr.io/mcp/memory@sha256:74550faeebd22f540355e3ab340a5716d04366c5ae0ccab2d228f9d9336b2ff0
+        imagePullPolicy: Always
+        ports:
+        - name: health
+          containerPort: 8080
+          protocol: TCP
+        envFrom:
+        - configMapRef:
+            name: mcp-brain-config
+        - secretRef:
+            name: mcp-brain-db
+        securityContext:
+          allowPrivilegeEscalation: false
+          readOnlyRootFilesystem: true
+          capabilities:
+            drop:
+            - ALL
+        resources:
+          requests:
+            cpu: 100m
+            memory: 160Mi
+          limits:
+            cpu: 500m
+            memory: 512Mi
+        livenessProbe:
+          httpGet:
+            path: /healthz
+            port: health
+          initialDelaySeconds: 15
+          periodSeconds: 20
+          failureThreshold: 3
+        readinessProbe:
+          httpGet:
+            path: /readyz
+            port: health
+          initialDelaySeconds: 10
+          periodSeconds: 10
+          failureThreshold: 3
+        volumeMounts:
+        - name: tmp
+          mountPath: /tmp
+      volumes:
+      - name: tmp
+        emptyDir: {}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: mcp-memory
+  namespace: korenet-copilot
+  labels:
+    app.kubernetes.io/name: mcp-memory
+    app.kubernetes.io/part-of: korenet-mcp
+spec:
+  selector:
+    app: mcp-memory
+  type: ClusterIP
+  ports:
+  - name: health
+    port: 8080
+    targetPort: health
+    protocol: TCP
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: mcp-memory
+  namespace: korenet-copilot
+  labels:
+    app.kubernetes.io/name: mcp-memory
+    app.kubernetes.io/part-of: korenet-mcp
+spec:
+  minAvailable: 2
+  selector:
+    matchLabels:
+      app: mcp-memory
+---
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: mcp-memory
+  namespace: korenet-copilot
+  labels:
+    app.kubernetes.io/name: mcp-memory
+    app.kubernetes.io/part-of: korenet-mcp
+  annotations:
+    nginx.ingress.kubernetes.io/affinity: cookie
+    nginx.ingress.kubernetes.io/affinity-mode: persistent
+    nginx.ingress.kubernetes.io/session-cookie-name: KORENET_AFFINITY
+    nginx.ingress.kubernetes.io/session-cookie-path: /
+    nginx.ingress.kubernetes.io/session-cookie-samesite: Lax
+    nginx.ingress.kubernetes.io/session-cookie-expires: '28800'
+    nginx.ingress.kubernetes.io/session-cookie-max-age: '28800'
+    nginx.ingress.kubernetes.io/ssl-redirect: 'true'
+    nginx.ingress.kubernetes.io/force-ssl-redirect: 'true'
+    nginx.ingress.kubernetes.io/backend-protocol: HTTP
+    nginx.ingress.kubernetes.io/auth-tls-secret: korenet-copilot/korenet-client-mtls
+    nginx.ingress.kubernetes.io/auth-tls-verify-client: 'on'
+    nginx.ingress.kubernetes.io/auth-tls-verify-depth: '2'
+    nginx.ingress.kubernetes.io/auth-tls-pass-certificate-to-upstream: 'true'
+    korenet.cloud/integration-boundary: machine-to-machine
+spec:
+  ingressClassName: nginx
+  tls:
+  - hosts:
+    - mcp-memory.korenet.cloud
+    secretName: wildcardcloudcert-fullchain
+  rules:
+  - host: mcp-memory.korenet.cloud
+    http:
+      paths:
+      - path: /
+        pathType: Prefix
+        backend:
+          service:
+            name: mcp-memory
+            port:
+              number: 8080
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  annotations:
+    korenet.io/approved-replicas: '2'
+    korenet.io/scale-down-requires: authenticated-human-instruction
+  name: mcp-genesis
+  namespace: korenet-copilot
+  labels:
+    app.kubernetes.io/name: mcp-genesis
+    app.kubernetes.io/part-of: korenet-mcp
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: mcp-genesis
+  template:
+    metadata:
+      labels:
+        app: mcp-genesis
+        app.kubernetes.io/name: mcp-genesis
+        azure.workload.identity/use: 'true'
+    spec:
+      serviceAccountName: mcp-brain-sa
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 1000
+        fsGroup: 1000
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+      - name: mcp-genesis
+        image: korenetsacr.azurecr.io/mcp/genesis@sha256:7627e814dbe2d2e60ca881c368673635a7861d57f53ea679fc8661afe9459313
+        imagePullPolicy: Always
+        ports:
+        - name: health
+          containerPort: 8080
+          protocol: TCP
+        envFrom:
+        - configMapRef:
+            name: mcp-brain-config
+        - secretRef:
+            name: mcp-brain-db
+        securityContext:
+          allowPrivilegeEscalation: false
+          readOnlyRootFilesystem: true
+          capabilities:
+            drop:
+            - ALL
+        resources:
+          requests:
+            cpu: 100m
+            memory: 128Mi
+          limits:
+            cpu: 500m
+            memory: 512Mi
+        livenessProbe:
+          httpGet:
+            path: /healthz
+            port: health
+          initialDelaySeconds: 15
+          periodSeconds: 20
+          failureThreshold: 3
+        readinessProbe:
+          httpGet:
+            path: /readyz
+            port: health
+          initialDelaySeconds: 10
+          periodSeconds: 10
+          failureThreshold: 3
+        volumeMounts:
+        - name: tmp
+          mountPath: /tmp
+      volumes:
+      - name: tmp
+        emptyDir: {}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: mcp-genesis
+  namespace: korenet-copilot
+  labels:
+    app.kubernetes.io/name: mcp-genesis
+    app.kubernetes.io/part-of: korenet-mcp
+spec:
+  selector:
+    app: mcp-genesis
+  type: ClusterIP
+  ports:
+  - name: health
+    port: 8080
+    targetPort: health
+    protocol: TCP
+---
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: mcp-genesis
+  namespace: korenet-copilot
+  labels:
+    app.kubernetes.io/name: mcp-genesis
+    app.kubernetes.io/part-of: korenet-mcp
+  annotations:
+    nginx.ingress.kubernetes.io/affinity: cookie
+    nginx.ingress.kubernetes.io/affinity-mode: persistent
+    nginx.ingress.kubernetes.io/session-cookie-name: KORENET_AFFINITY
+    nginx.ingress.kubernetes.io/session-cookie-path: /
+    nginx.ingress.kubernetes.io/session-cookie-samesite: Lax
+    nginx.ingress.kubernetes.io/session-cookie-expires: '28800'
+    nginx.ingress.kubernetes.io/session-cookie-max-age: '28800'
+    nginx.ingress.kubernetes.io/ssl-redirect: 'true'
+    nginx.ingress.kubernetes.io/force-ssl-redirect: 'true'
+    nginx.ingress.kubernetes.io/backend-protocol: HTTP
+    nginx.ingress.kubernetes.io/auth-tls-secret: korenet-copilot/korenet-client-mtls
+    nginx.ingress.kubernetes.io/auth-tls-verify-client: 'on'
+    nginx.ingress.kubernetes.io/auth-tls-verify-depth: '2'
+    nginx.ingress.kubernetes.io/auth-tls-pass-certificate-to-upstream: 'true'
+    korenet.cloud/integration-boundary: machine-to-machine
+spec:
+  ingressClassName: nginx
+  tls:
+  - hosts:
+    - mcp-genesis.korenet.cloud
+    secretName: wildcardcloudcert-fullchain
+  rules:
+  - host: mcp-genesis.korenet.cloud
+    http:
+      paths:
+      - path: /
+        pathType: Prefix
+        backend:
+          service:
+            name: mcp-genesis
+            port:
+              number: 8080
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  annotations:
+    korenet.io/approved-replicas: '2'
+    korenet.io/scale-down-requires: authenticated-human-instruction
+  name: mcp-economic-brain
+  namespace: korenet-copilot
+  labels:
+    app.kubernetes.io/name: mcp-economic-brain
+    app.kubernetes.io/part-of: korenet-mcp
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: mcp-economic-brain
+  template:
+    metadata:
+      labels:
+        app: mcp-economic-brain
+        app.kubernetes.io/name: mcp-economic-brain
+        azure.workload.identity/use: 'true'
+    spec:
+      serviceAccountName: mcp-brain-sa
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 1000
+        fsGroup: 1000
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+      - name: mcp-economic-brain
+        image: korenetsacr.azurecr.io/mcp/economic-brain@sha256:5c1c881e881c6c8f6d0fa911c92e01f62adc5c2ae357730bacbb64185d8ce86a
+        imagePullPolicy: Always
+        ports:
+        - name: health
+          containerPort: 8080
+          protocol: TCP
+        envFrom:
+        - configMapRef:
+            name: mcp-brain-config
+        - secretRef:
+            name: mcp-brain-db
+        securityContext:
+          allowPrivilegeEscalation: false
+          readOnlyRootFilesystem: true
+          capabilities:
+            drop:
+            - ALL
+        resources:
+          requests:
+            cpu: 100m
+            memory: 128Mi
+          limits:
+            cpu: 500m
+            memory: 512Mi
+        livenessProbe:
+          httpGet:
+            path: /healthz
+            port: health
+          initialDelaySeconds: 15
+          periodSeconds: 20
+          failureThreshold: 3
+        readinessProbe:
+          httpGet:
+            path: /readyz
+            port: health
+          initialDelaySeconds: 10
+          periodSeconds: 10
+          failureThreshold: 3
+        volumeMounts:
+        - name: tmp
+          mountPath: /tmp
+      volumes:
+      - name: tmp
+        emptyDir: {}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: mcp-economic-brain
+  namespace: korenet-copilot
+  labels:
+    app.kubernetes.io/name: mcp-economic-brain
+    app.kubernetes.io/part-of: korenet-mcp
+spec:
+  selector:
+    app: mcp-economic-brain
+  type: ClusterIP
+  ports:
+  - name: health
+    port: 8080
+    targetPort: health
+    protocol: TCP
+---
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: mcp-economic-brain
+  namespace: korenet-copilot
+  labels:
+    app.kubernetes.io/name: mcp-economic-brain
+    app.kubernetes.io/part-of: korenet-mcp
+  annotations:
+    nginx.ingress.kubernetes.io/affinity: cookie
+    nginx.ingress.kubernetes.io/affinity-mode: persistent
+    nginx.ingress.kubernetes.io/session-cookie-name: KORENET_AFFINITY
+    nginx.ingress.kubernetes.io/session-cookie-path: /
+    nginx.ingress.kubernetes.io/session-cookie-samesite: Lax
+    nginx.ingress.kubernetes.io/session-cookie-expires: '28800'
+    nginx.ingress.kubernetes.io/session-cookie-max-age: '28800'
+    nginx.ingress.kubernetes.io/ssl-redirect: 'true'
+    nginx.ingress.kubernetes.io/force-ssl-redirect: 'true'
+    nginx.ingress.kubernetes.io/backend-protocol: HTTP
+    nginx.ingress.kubernetes.io/auth-tls-secret: korenet-copilot/korenet-client-mtls
+    nginx.ingress.kubernetes.io/auth-tls-verify-client: 'on'
+    nginx.ingress.kubernetes.io/auth-tls-verify-depth: '2'
+    nginx.ingress.kubernetes.io/auth-tls-pass-certificate-to-upstream: 'true'
+    korenet.cloud/integration-boundary: machine-to-machine
+spec:
+  ingressClassName: nginx
+  tls:
+  - hosts:
+    - mcp-economic-brain.korenet.cloud
+    secretName: wildcardcloudcert-fullchain
+  rules:
+  - host: mcp-economic-brain.korenet.cloud
+    http:
+      paths:
+      - path: /
+        pathType: Prefix
+        backend:
+          service:
+            name: mcp-economic-brain
+            port:
+              number: 8080
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  annotations:
+    korenet.io/approved-replicas: '2'
+    korenet.io/scale-down-requires: authenticated-human-instruction
+  name: mcp-dream
+  namespace: korenet-copilot
+  labels:
+    app.kubernetes.io/name: mcp-dream
+    app.kubernetes.io/part-of: korenet-mcp
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: mcp-dream
+  template:
+    metadata:
+      labels:
+        app: mcp-dream
+        app.kubernetes.io/name: mcp-dream
+        azure.workload.identity/use: 'true'
+    spec:
+      serviceAccountName: mcp-brain-sa
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 1000
+        fsGroup: 1000
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+      - name: mcp-dream
+        image: korenetsacr.azurecr.io/mcp/dream@sha256:333465f7b469b8c380e252f588f3ff9c0464a5a5991e777b72a61034e9366f84
+        imagePullPolicy: Always
+        ports:
+        - name: health
+          containerPort: 8080
+          protocol: TCP
+        envFrom:
+        - configMapRef:
+            name: mcp-brain-config
+        - secretRef:
+            name: mcp-brain-db
+        securityContext:
+          allowPrivilegeEscalation: false
+          readOnlyRootFilesystem: true
+          capabilities:
+            drop:
+            - ALL
+        resources:
+          requests:
+            cpu: 100m
+            memory: 128Mi
+          limits:
+            cpu: 750m
+            memory: 768Mi
+        livenessProbe:
+          httpGet:
+            path: /healthz
+            port: health
+          initialDelaySeconds: 15
+          periodSeconds: 20
+          failureThreshold: 3
+        readinessProbe:
+          httpGet:
+            path: /readyz
+            port: health
+          initialDelaySeconds: 10
+          periodSeconds: 10
+          failureThreshold: 3
+        volumeMounts:
+        - name: tmp
+          mountPath: /tmp
+      volumes:
+      - name: tmp
+        emptyDir: {}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: mcp-dream
+  namespace: korenet-copilot
+  labels:
+    app.kubernetes.io/name: mcp-dream
+    app.kubernetes.io/part-of: korenet-mcp
+spec:
+  selector:
+    app: mcp-dream
+  type: ClusterIP
+  ports:
+  - name: health
+    port: 8080
+    targetPort: health
+    protocol: TCP
+---
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: mcp-dream
+  namespace: korenet-copilot
+  labels:
+    app.kubernetes.io/name: mcp-dream
+    app.kubernetes.io/part-of: korenet-mcp
+  annotations:
+    nginx.ingress.kubernetes.io/affinity: cookie
+    nginx.ingress.kubernetes.io/affinity-mode: persistent
+    nginx.ingress.kubernetes.io/session-cookie-name: KORENET_AFFINITY
+    nginx.ingress.kubernetes.io/session-cookie-path: /
+    nginx.ingress.kubernetes.io/session-cookie-samesite: Lax
+    nginx.ingress.kubernetes.io/session-cookie-expires: '28800'
+    nginx.ingress.kubernetes.io/session-cookie-max-age: '28800'
+    nginx.ingress.kubernetes.io/ssl-redirect: 'true'
+    nginx.ingress.kubernetes.io/force-ssl-redirect: 'true'
+    nginx.ingress.kubernetes.io/backend-protocol: HTTP
+    nginx.ingress.kubernetes.io/auth-tls-secret: korenet-copilot/korenet-client-mtls
+    nginx.ingress.kubernetes.io/auth-tls-verify-client: 'on'
+    nginx.ingress.kubernetes.io/auth-tls-verify-depth: '2'
+    nginx.ingress.kubernetes.io/auth-tls-pass-certificate-to-upstream: 'true'
+    korenet.cloud/integration-boundary: machine-to-machine
+spec:
+  ingressClassName: nginx
+  tls:
+  - hosts:
+    - mcp-dream.korenet.cloud
+    secretName: wildcardcloudcert-fullchain
+  rules:
+  - host: mcp-dream.korenet.cloud
+    http:
+      paths:
+      - path: /
+        pathType: Prefix
+        backend:
+          service:
+            name: mcp-dream
+            port:
+              number: 8080
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  annotations:
+    korenet.io/approved-replicas: '2'
+    korenet.io/scale-down-requires: authenticated-human-instruction
+  name: mcp-coordinator
+  namespace: korenet-copilot
+  labels:
+    app.kubernetes.io/name: mcp-coordinator
+    app.kubernetes.io/part-of: korenet-mcp
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: mcp-coordinator
+  template:
+    metadata:
+      labels:
+        app: mcp-coordinator
+        app.kubernetes.io/name: mcp-coordinator
+        azure.workload.identity/use: 'true'
+    spec:
+      serviceAccountName: mcp-brain-sa
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 1000
+        fsGroup: 1000
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+      - name: mcp-coordinator
+        image: korenetsacr.azurecr.io/mcp/coordinator@sha256:91e7cee27907bb2088e5d580c90b89bf94aed61775e741e6dcf883fb8204a40b
+        imagePullPolicy: Always
+        ports:
+        - name: health
+          containerPort: 8080
+          protocol: TCP
+        envFrom:
+        - configMapRef:
+            name: mcp-brain-config
+        - secretRef:
+            name: mcp-brain-db
+        securityContext:
+          allowPrivilegeEscalation: false
+          readOnlyRootFilesystem: true
+          capabilities:
+            drop:
+            - ALL
+        resources:
+          requests:
+            cpu: 100m
+            memory: 128Mi
+          limits:
+            cpu: 500m
+            memory: 512Mi
+        livenessProbe:
+          httpGet:
+            path: /healthz
+            port: health
+          initialDelaySeconds: 15
+          periodSeconds: 20
+          failureThreshold: 3
+        readinessProbe:
+          httpGet:
+            path: /readyz
+            port: health
+          initialDelaySeconds: 10
+          periodSeconds: 10
+          failureThreshold: 3
+        volumeMounts:
+        - name: tmp
+          mountPath: /tmp
+      volumes:
+      - name: tmp
+        emptyDir: {}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: mcp-coordinator
+  namespace: korenet-copilot
+  labels:
+    app.kubernetes.io/name: mcp-coordinator
+    app.kubernetes.io/part-of: korenet-mcp
+spec:
+  selector:
+    app: mcp-coordinator
+  type: ClusterIP
+  ports:
+  - name: health
+    port: 8080
+    targetPort: health
+    protocol: TCP
+---
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: mcp-coordinator
+  namespace: korenet-copilot
+  labels:
+    app.kubernetes.io/name: mcp-coordinator
+    app.kubernetes.io/part-of: korenet-mcp
+  annotations:
+    nginx.ingress.kubernetes.io/affinity: cookie
+    nginx.ingress.kubernetes.io/affinity-mode: persistent
+    nginx.ingress.kubernetes.io/session-cookie-name: KORENET_AFFINITY
+    nginx.ingress.kubernetes.io/session-cookie-path: /
+    nginx.ingress.kubernetes.io/session-cookie-samesite: Lax
+    nginx.ingress.kubernetes.io/session-cookie-expires: '28800'
+    nginx.ingress.kubernetes.io/session-cookie-max-age: '28800'
+    nginx.ingress.kubernetes.io/ssl-redirect: 'true'
+    nginx.ingress.kubernetes.io/force-ssl-redirect: 'true'
+    nginx.ingress.kubernetes.io/backend-protocol: HTTP
+    nginx.ingress.kubernetes.io/auth-tls-secret: korenet-copilot/korenet-client-mtls
+    nginx.ingress.kubernetes.io/auth-tls-verify-client: 'on'
+    nginx.ingress.kubernetes.io/auth-tls-verify-depth: '2'
+    nginx.ingress.kubernetes.io/auth-tls-pass-certificate-to-upstream: 'true'
+    korenet.cloud/integration-boundary: machine-to-machine
+spec:
+  ingressClassName: nginx
+  tls:
+  - hosts:
+    - mcp-coordinator.korenet.cloud
+    secretName: wildcardcloudcert-fullchain
+  rules:
+  - host: mcp-coordinator.korenet.cloud
+    http:
+      paths:
+      - path: /
+        pathType: Prefix
+        backend:
+          service:
+            name: mcp-coordinator
+            port:
+              number: 8080
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  annotations:
+    korenet.io/approved-replicas: '2'
+    korenet.io/scale-down-requires: authenticated-human-instruction
+  name: mcp-knowledge-graph
+  namespace: korenet-copilot
+  labels:
+    app.kubernetes.io/name: mcp-knowledge-graph
+    app.kubernetes.io/part-of: korenet-mcp
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: mcp-knowledge-graph
+  template:
+    metadata:
+      labels:
+        app: mcp-knowledge-graph
+        app.kubernetes.io/name: mcp-knowledge-graph
+        azure.workload.identity/use: 'true'
+    spec:
+      serviceAccountName: mcp-brain-sa
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 1000
+        fsGroup: 1000
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+      - name: mcp-knowledge-graph
+        image: korenetsacr.azurecr.io/mcp/knowledge-graph@sha256:949e0fc5b0c2179c67c32cb5ca9853970b3a79d6ee5d862ed0c077836de0af30
+        imagePullPolicy: Always
+        ports:
+        - name: health
+          containerPort: 8080
+          protocol: TCP
+        envFrom:
+        - configMapRef:
+            name: mcp-brain-config
+        - secretRef:
+            name: mcp-brain-db
+        securityContext:
+          allowPrivilegeEscalation: false
+          readOnlyRootFilesystem: true
+          capabilities:
+            drop:
+            - ALL
+        resources:
+          requests:
+            cpu: 100m
+            memory: 128Mi
+          limits:
+            cpu: 500m
+            memory: 512Mi
+        livenessProbe:
+          httpGet:
+            path: /healthz
+            port: health
+          initialDelaySeconds: 15
+          periodSeconds: 20
+          failureThreshold: 3
+        readinessProbe:
+          httpGet:
+            path: /readyz
+            port: health
+          initialDelaySeconds: 10
+          periodSeconds: 10
+          failureThreshold: 3
+        volumeMounts:
+        - name: tmp
+          mountPath: /tmp
+      volumes:
+      - name: tmp
+        emptyDir: {}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: mcp-knowledge-graph
+  namespace: korenet-copilot
+  labels:
+    app.kubernetes.io/name: mcp-knowledge-graph
+    app.kubernetes.io/part-of: korenet-mcp
+spec:
+  selector:
+    app: mcp-knowledge-graph
+  type: ClusterIP
+  ports:
+  - name: health
+    port: 8080
+    targetPort: health
+    protocol: TCP
+---
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: mcp-knowledge-graph
+  namespace: korenet-copilot
+  labels:
+    app.kubernetes.io/name: mcp-knowledge-graph
+    app.kubernetes.io/part-of: korenet-mcp
+  annotations:
+    nginx.ingress.kubernetes.io/affinity: cookie
+    nginx.ingress.kubernetes.io/affinity-mode: persistent
+    nginx.ingress.kubernetes.io/session-cookie-name: KORENET_AFFINITY
+    nginx.ingress.kubernetes.io/session-cookie-path: /
+    nginx.ingress.kubernetes.io/session-cookie-samesite: Lax
+    nginx.ingress.kubernetes.io/session-cookie-expires: '28800'
+    nginx.ingress.kubernetes.io/session-cookie-max-age: '28800'
+    nginx.ingress.kubernetes.io/ssl-redirect: 'true'
+    nginx.ingress.kubernetes.io/force-ssl-redirect: 'true'
+    nginx.ingress.kubernetes.io/backend-protocol: HTTP
+    nginx.ingress.kubernetes.io/auth-tls-secret: korenet-copilot/korenet-client-mtls
+    nginx.ingress.kubernetes.io/auth-tls-verify-client: 'on'
+    nginx.ingress.kubernetes.io/auth-tls-verify-depth: '2'
+    nginx.ingress.kubernetes.io/auth-tls-pass-certificate-to-upstream: 'true'
+    korenet.cloud/integration-boundary: machine-to-machine
+spec:
+  ingressClassName: nginx
+  tls:
+  - hosts:
+    - mcp-knowledge-graph.korenet.cloud
+    secretName: wildcardcloudcert-fullchain
+  rules:
+  - host: mcp-knowledge-graph.korenet.cloud
+    http:
+      paths:
+      - path: /
+        pathType: Prefix
+        backend:
+          service:
+            name: mcp-knowledge-graph
+            port:
+              number: 8080
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  annotations:
+    korenet.io/approved-replicas: '2'
+    korenet.io/scale-down-requires: authenticated-human-instruction
+  name: mcp-presence
+  namespace: korenet-copilot
+  labels:
+    app.kubernetes.io/name: mcp-presence
+    app.kubernetes.io/part-of: korenet-mcp
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: mcp-presence
+  template:
+    metadata:
+      labels:
+        app: mcp-presence
+        app.kubernetes.io/name: mcp-presence
+        azure.workload.identity/use: 'true'
+    spec:
+      serviceAccountName: mcp-brain-sa
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 1000
+        fsGroup: 1000
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+      - name: mcp-presence
+        image: korenetsacr.azurecr.io/mcp/presence@sha256:af42f4f661cbdc35e551649d84ff20fe5caed6bd1e4ff1f2f481f13a379376eb
+        imagePullPolicy: Always
+        ports:
+        - name: health
+          containerPort: 8080
+          protocol: TCP
+        envFrom:
+        - configMapRef:
+            name: mcp-brain-config
+        - secretRef:
+            name: mcp-brain-db
+        securityContext:
+          allowPrivilegeEscalation: false
+          readOnlyRootFilesystem: true
+          capabilities:
+            drop:
+            - ALL
+        resources:
+          requests:
+            cpu: 100m
+            memory: 128Mi
+          limits:
+            cpu: 500m
+            memory: 512Mi
+        livenessProbe:
+          httpGet:
+            path: /healthz
+            port: health
+          initialDelaySeconds: 15
+          periodSeconds: 20
+          failureThreshold: 3
+        readinessProbe:
+          httpGet:
+            path: /readyz
+            port: health
+          initialDelaySeconds: 10
+          periodSeconds: 10
+          timeoutSeconds: 5
+          failureThreshold: 3
+        volumeMounts:
+        - name: tmp
+          mountPath: /tmp
+      volumes:
+      - name: tmp
+        emptyDir: {}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: mcp-presence
+  namespace: korenet-copilot
+  labels:
+    app.kubernetes.io/name: mcp-presence
+    app.kubernetes.io/part-of: korenet-mcp
+spec:
+  selector:
+    app: mcp-presence
+  type: ClusterIP
+  ports:
+  - name: health
+    port: 8080
+    targetPort: health
+    protocol: TCP
+---
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: mcp-presence
+  namespace: korenet-copilot
+  labels:
+    app.kubernetes.io/name: mcp-presence
+    app.kubernetes.io/part-of: korenet-mcp
+  annotations:
+    nginx.ingress.kubernetes.io/affinity: cookie
+    nginx.ingress.kubernetes.io/affinity-mode: persistent
+    nginx.ingress.kubernetes.io/session-cookie-name: KORENET_AFFINITY
+    nginx.ingress.kubernetes.io/session-cookie-path: /
+    nginx.ingress.kubernetes.io/session-cookie-samesite: Lax
+    nginx.ingress.kubernetes.io/session-cookie-expires: '28800'
+    nginx.ingress.kubernetes.io/session-cookie-max-age: '28800'
+    nginx.ingress.kubernetes.io/ssl-redirect: 'true'
+    nginx.ingress.kubernetes.io/force-ssl-redirect: 'true'
+    nginx.ingress.kubernetes.io/backend-protocol: HTTP
+    nginx.ingress.kubernetes.io/auth-tls-secret: korenet-copilot/korenet-client-mtls
+    nginx.ingress.kubernetes.io/auth-tls-verify-client: 'on'
+    nginx.ingress.kubernetes.io/auth-tls-verify-depth: '2'
+    nginx.ingress.kubernetes.io/auth-tls-pass-certificate-to-upstream: 'true'
+    korenet.cloud/integration-boundary: machine-to-machine
+spec:
+  ingressClassName: nginx
+  tls:
+  - hosts:
+    - mcp-presence.korenet.cloud
+    secretName: wildcardcloudcert-fullchain
+  rules:
+  - host: mcp-presence.korenet.cloud
+    http:
+      paths:
+      - path: /
+        pathType: Prefix
+        backend:
+          service:
+            name: mcp-presence
+            port:
+              number: 8080
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  annotations:
+    korenet.io/approved-replicas: '2'
+    korenet.io/scale-down-requires: authenticated-human-instruction
+  name: mcp-intent
+  namespace: korenet-copilot
+  labels:
+    app.kubernetes.io/name: mcp-intent
+    app.kubernetes.io/part-of: korenet-mcp
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: mcp-intent
+  template:
+    metadata:
+      labels:
+        app: mcp-intent
+        app.kubernetes.io/name: mcp-intent
+        azure.workload.identity/use: 'true'
+    spec:
+      serviceAccountName: mcp-brain-sa
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 1000
+        fsGroup: 1000
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+      - name: mcp-intent
+        image: korenetsacr.azurecr.io/mcp/intent@sha256:61778610273ca7e9b5854aac24fd6f40c877ab10588c652dcdb6281854275de0
+        imagePullPolicy: Always
+        ports:
+        - name: health
+          containerPort: 8080
+          protocol: TCP
+        envFrom:
+        - configMapRef:
+            name: mcp-brain-config
+        - secretRef:
+            name: mcp-brain-db
+        securityContext:
+          allowPrivilegeEscalation: false
+          readOnlyRootFilesystem: true
+          capabilities:
+            drop:
+            - ALL
+        resources:
+          requests:
+            cpu: 100m
+            memory: 128Mi
+          limits:
+            cpu: 500m
+            memory: 512Mi
+        livenessProbe:
+          httpGet:
+            path: /healthz
+            port: health
+          initialDelaySeconds: 15
+          periodSeconds: 20
+          failureThreshold: 3
+        readinessProbe:
+          httpGet:
+            path: /readyz
+            port: health
+          initialDelaySeconds: 10
+          periodSeconds: 10
+          failureThreshold: 3
+        volumeMounts:
+        - name: tmp
+          mountPath: /tmp
+      volumes:
+      - name: tmp
+        emptyDir: {}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: mcp-intent
+  namespace: korenet-copilot
+  labels:
+    app.kubernetes.io/name: mcp-intent
+    app.kubernetes.io/part-of: korenet-mcp
+spec:
+  selector:
+    app: mcp-intent
+  type: ClusterIP
+  ports:
+  - name: health
+    port: 8080
+    targetPort: health
+    protocol: TCP
+---
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: mcp-intent
+  namespace: korenet-copilot
+  labels:
+    app.kubernetes.io/name: mcp-intent
+    app.kubernetes.io/part-of: korenet-mcp
+  annotations:
+    nginx.ingress.kubernetes.io/affinity: cookie
+    nginx.ingress.kubernetes.io/affinity-mode: persistent
+    nginx.ingress.kubernetes.io/session-cookie-name: KORENET_AFFINITY
+    nginx.ingress.kubernetes.io/session-cookie-path: /
+    nginx.ingress.kubernetes.io/session-cookie-samesite: Lax
+    nginx.ingress.kubernetes.io/session-cookie-expires: '28800'
+    nginx.ingress.kubernetes.io/session-cookie-max-age: '28800'
+    nginx.ingress.kubernetes.io/ssl-redirect: 'true'
+    nginx.ingress.kubernetes.io/force-ssl-redirect: 'true'
+    nginx.ingress.kubernetes.io/backend-protocol: HTTP
+    nginx.ingress.kubernetes.io/auth-tls-secret: korenet-copilot/korenet-client-mtls
+    nginx.ingress.kubernetes.io/auth-tls-verify-client: 'on'
+    nginx.ingress.kubernetes.io/auth-tls-verify-depth: '2'
+    nginx.ingress.kubernetes.io/auth-tls-pass-certificate-to-upstream: 'true'
+    korenet.cloud/integration-boundary: machine-to-machine
+spec:
+  ingressClassName: nginx
+  tls:
+  - hosts:
+    - mcp-intent.korenet.cloud
+    secretName: wildcardcloudcert-fullchain
+  rules:
+  - host: mcp-intent.korenet.cloud
+    http:
+      paths:
+      - path: /
+        pathType: Prefix
+        backend:
+          service:
+            name: mcp-intent
+            port:
+              number: 8080
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  annotations:
+    korenet.io/approved-replicas: '3'
+    korenet.io/scale-down-requires: authenticated-human-instruction
+  name: mcp-sovereign-signing
+  namespace: korenet-copilot
+  labels:
+    app.kubernetes.io/name: mcp-sovereign-signing
+    app.kubernetes.io/part-of: korenet-mcp
+spec:
+  replicas: 3
+  selector:
+    matchLabels:
+      app: mcp-sovereign-signing
+  template:
+    metadata:
+      labels:
+        app: mcp-sovereign-signing
+        app.kubernetes.io/name: mcp-sovereign-signing
+        azure.workload.identity/use: 'true'
+    spec:
+      serviceAccountName: mcp-brain-sa
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 1000
+        fsGroup: 1000
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: mcp-sovereign-signing
+          image: "korenetsacr.azurecr.io/mcp/sovereign-signing@sha256:b7d49d7312da5bee9a01ccadedbcc26fad0a77557a22c9425dd2b1c197e29118"
+          imagePullPolicy: Always
+          ports: [{ name: health, containerPort: 8080, protocol: TCP }]
+          env:
+            - name: MCP_HTTP_ENABLED
+              value: "true"
+            - name: HEALTH_PORT
+              value: "8080"
+            - name: SERVICE_BUS_NAMESPACE_FQDN
+              value: "korenet-sbus-alias.servicebus.windows.net"
+            - name: LICK_HMAC_KEY
+              valueFrom: { secretKeyRef: { name: kore-lick-hmac, key: KORE_LICK_HMAC_KEY } }
+            - name: SIGNING_ED25519_PRIVATE_KEY_PEM
+              valueFrom: { secretKeyRef: { name: mcp-signing-ed25519, key: private.pem } }
+            # PKI issuer — signs leaf client-cert CSRs off the G3 CA mounted
+            # below (SecretProviderClass mcp-sovereign-signing-pki-issuer).
+            # Issuer refuses to sign if the mounted CA SKI does not match.
+            - name: PKI_ISSUER_ENABLED
+              value: "true"
+            - name: PKI_ISSUER_CA_CERT_FILE
+              value: /var/run/pki-issuer/ca.crt
+            - name: PKI_ISSUER_CA_KEY_FILE
+              value: /var/run/pki-issuer/ca.key
+            - name: PKI_ISSUER_EXPECTED_CA_SKI
+              value: "DD:DD:AD:95:6F:2E:0E:FC:37:94:DB:A7:16:B1:3E:3F:CA:47:AF:C9"
+            - name: PKI_ISSUER_MAX_DAYS
+              value: "825"
+          securityContext: { allowPrivilegeEscalation: false, readOnlyRootFilesystem: true, capabilities: { drop: [ALL] } }
+          resources: { requests: { cpu: "50m", memory: "96Mi" }, limits: { cpu: "300m", memory: "256Mi" } }
+          livenessProbe: { httpGet: { path: /healthz, port: health }, initialDelaySeconds: 10, periodSeconds: 20, failureThreshold: 3 }
+          readinessProbe: { httpGet: { path: /readyz, port: health }, initialDelaySeconds: 5, periodSeconds: 10, failureThreshold: 3 }
+          volumeMounts:
+            - { name: tmp, mountPath: /tmp }
+            - { name: signing-keyvault, mountPath: /mnt/secrets-store, readOnly: true }
+            - { name: pki-issuer-ca, mountPath: /var/run/pki-issuer, readOnly: true }
+      volumes:
+        - { name: tmp, emptyDir: {} }
+        - name: signing-keyvault
+          csi:
+            driver: secrets-store.csi.k8s.io
+            readOnly: true
+            volumeAttributes: { secretProviderClass: mcp-sovereign-signing-keyvault }
+        - name: pki-issuer-ca
+          csi:
+            driver: secrets-store.csi.k8s.io
+            readOnly: true
+            volumeAttributes: { secretProviderClass: mcp-sovereign-signing-pki-issuer }
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: mcp-sovereign-signing
+  namespace: korenet-copilot
+  labels:
+    app.kubernetes.io/name: mcp-sovereign-signing
+    app.kubernetes.io/part-of: korenet-mcp
+spec:
+  selector:
+    app: mcp-sovereign-signing
+  type: ClusterIP
+  sessionAffinity: ClientIP
+  ports:
+  - name: health
+    port: 8080
+    targetPort: health
+    protocol: TCP
+---
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: mcp-sovereign-signing
+  namespace: korenet-copilot
+  labels:
+    app.kubernetes.io/name: mcp-sovereign-signing
+    app.kubernetes.io/part-of: korenet-mcp
+  annotations:
+    nginx.ingress.kubernetes.io/affinity: cookie
+    nginx.ingress.kubernetes.io/affinity-mode: persistent
+    nginx.ingress.kubernetes.io/session-cookie-name: KORENET_AFFINITY
+    nginx.ingress.kubernetes.io/session-cookie-path: /
+    nginx.ingress.kubernetes.io/session-cookie-samesite: Lax
+    nginx.ingress.kubernetes.io/session-cookie-expires: '28800'
+    nginx.ingress.kubernetes.io/session-cookie-max-age: '28800'
+    nginx.ingress.kubernetes.io/ssl-redirect: 'true'
+    nginx.ingress.kubernetes.io/force-ssl-redirect: 'true'
+    nginx.ingress.kubernetes.io/backend-protocol: HTTP
+    nginx.ingress.kubernetes.io/auth-tls-secret: korenet-copilot/korenet-client-mtls
+    nginx.ingress.kubernetes.io/auth-tls-verify-client: 'on'
+    nginx.ingress.kubernetes.io/auth-tls-verify-depth: '2'
+    nginx.ingress.kubernetes.io/auth-tls-pass-certificate-to-upstream: 'true'
+    korenet.cloud/integration-boundary: machine-to-machine
+spec:
+  ingressClassName: nginx
+  tls:
+  - hosts:
+    - mcp-sovereign-signing.korenet.cloud
+    secretName: wildcardcloudcert-fullchain
+  rules:
+  - host: mcp-sovereign-signing.korenet.cloud
+    http:
+      paths:
+      - path: /
+        pathType: Prefix
+        backend:
+          service:
+            name: mcp-sovereign-signing
+            port:
+              number: 8080
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  annotations:
+    korenet.io/approved-replicas: '2'
+    korenet.io/scale-down-requires: authenticated-human-instruction
+  name: mcp-simulation
+  namespace: korenet-copilot
+  labels:
+    app.kubernetes.io/name: mcp-simulation
+    app.kubernetes.io/part-of: korenet-mcp
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: mcp-simulation
+  template:
+    metadata:
+      labels:
+        app: mcp-simulation
+        app.kubernetes.io/name: mcp-simulation
+        azure.workload.identity/use: 'true'
+    spec:
+      serviceAccountName: mcp-brain-sa
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 1000
+        fsGroup: 1000
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+      - name: mcp-simulation
+        image: korenetsacr.azurecr.io/mcp/simulation@sha256:4da677aa05953ecb600d59ab64dd59866ad9c979542500f4093b9309408b1915
+        imagePullPolicy: Always
+        ports:
+        - name: health
+          containerPort: 8080
+          protocol: TCP
+        envFrom:
+        - configMapRef:
+            name: mcp-brain-config
+        - secretRef:
+            name: mcp-brain-db
+        securityContext:
+          allowPrivilegeEscalation: false
+          readOnlyRootFilesystem: true
+          capabilities:
+            drop:
+            - ALL
+        resources:
+          requests:
+            cpu: 100m
+            memory: 128Mi
+          limits:
+            cpu: 500m
+            memory: 512Mi
+        livenessProbe:
+          httpGet:
+            path: /healthz
+            port: health
+          initialDelaySeconds: 15
+          periodSeconds: 20
+          failureThreshold: 3
+        readinessProbe:
+          httpGet:
+            path: /readyz
+            port: health
+          initialDelaySeconds: 10
+          periodSeconds: 10
+          failureThreshold: 3
+        volumeMounts:
+        - name: tmp
+          mountPath: /tmp
+      volumes:
+      - name: tmp
+        emptyDir: {}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: mcp-simulation
+  namespace: korenet-copilot
+  labels:
+    app.kubernetes.io/name: mcp-simulation
+    app.kubernetes.io/part-of: korenet-mcp
+spec:
+  selector:
+    app: mcp-simulation
+  type: ClusterIP
+  ports:
+  - name: health
+    port: 8080
+    targetPort: health
+    protocol: TCP
+---
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: mcp-simulation
+  namespace: korenet-copilot
+  labels:
+    app.kubernetes.io/name: mcp-simulation
+    app.kubernetes.io/part-of: korenet-mcp
+  annotations:
+    nginx.ingress.kubernetes.io/affinity: cookie
+    nginx.ingress.kubernetes.io/affinity-mode: persistent
+    nginx.ingress.kubernetes.io/session-cookie-name: KORENET_AFFINITY
+    nginx.ingress.kubernetes.io/session-cookie-path: /
+    nginx.ingress.kubernetes.io/session-cookie-samesite: Lax
+    nginx.ingress.kubernetes.io/session-cookie-expires: '28800'
+    nginx.ingress.kubernetes.io/session-cookie-max-age: '28800'
+    nginx.ingress.kubernetes.io/ssl-redirect: 'true'
+    nginx.ingress.kubernetes.io/force-ssl-redirect: 'true'
+    nginx.ingress.kubernetes.io/backend-protocol: HTTP
+    nginx.ingress.kubernetes.io/auth-tls-secret: korenet-copilot/korenet-client-mtls
+    nginx.ingress.kubernetes.io/auth-tls-verify-client: 'on'
+    nginx.ingress.kubernetes.io/auth-tls-verify-depth: '2'
+    nginx.ingress.kubernetes.io/auth-tls-pass-certificate-to-upstream: 'true'
+    korenet.cloud/integration-boundary: machine-to-machine
+spec:
+  ingressClassName: nginx
+  tls:
+  - hosts:
+    - mcp-simulation.korenet.cloud
+    secretName: wildcardcloudcert-fullchain
+  rules:
+  - host: mcp-simulation.korenet.cloud
+    http:
+      paths:
+      - path: /
+        pathType: Prefix
+        backend:
+          service:
+            name: mcp-simulation
+            port:
+              number: 8080
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  annotations:
+    korenet.io/approved-replicas: '2'
+    korenet.io/scale-down-requires: authenticated-human-instruction
+  name: mcp-vectormesh
+  namespace: korenet-copilot
+  labels:
+    app.kubernetes.io/name: mcp-vectormesh
+    app.kubernetes.io/part-of: korenet-mcp
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: mcp-vectormesh
+  template:
+    metadata:
+      labels:
+        app: mcp-vectormesh
+        app.kubernetes.io/name: mcp-vectormesh
+        azure.workload.identity/use: 'true'
+    spec:
+      serviceAccountName: mcp-brain-sa
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 1000
+        fsGroup: 1000
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+      - name: mcp-vectormesh
+        image: korenetsacr.azurecr.io/mcp/vectormesh@sha256:1f38cddd9ff8b35dcb8763e8d1a2c26db71fdd9181313b315acf1d14afcf6bab
+        imagePullPolicy: Always
+        ports:
+        - name: health
+          containerPort: 8080
+          protocol: TCP
+        envFrom:
+        - configMapRef:
+            name: mcp-brain-config
+        - secretRef:
+            name: mcp-vectormesh-db
+        securityContext:
+          allowPrivilegeEscalation: false
+          readOnlyRootFilesystem: true
+          capabilities:
+            drop:
+            - ALL
+        resources:
+          requests:
+            cpu: 100m
+            memory: 160Mi
+          limits:
+            cpu: 500m
+            memory: 512Mi
+        livenessProbe:
+          httpGet:
+            path: /healthz
+            port: health
+          initialDelaySeconds: 15
+          periodSeconds: 20
+          failureThreshold: 3
+        readinessProbe:
+          httpGet:
+            path: /readyz
+            port: health
+          initialDelaySeconds: 10
+          periodSeconds: 10
+          failureThreshold: 3
+        volumeMounts:
+        - name: tmp
+          mountPath: /tmp
+        - name: vectormesh-keyvault
+          mountPath: /mnt/secrets-store
+          readOnly: true
+      volumes:
+      - name: tmp
+        emptyDir: {}
+      - name: vectormesh-keyvault
+        csi:
+          driver: secrets-store.csi.k8s.io
+          readOnly: true
+          volumeAttributes:
+            secretProviderClass: mcp-vectormesh-keyvault
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: mcp-vectormesh
+  namespace: korenet-copilot
+  labels:
+    app.kubernetes.io/name: mcp-vectormesh
+    app.kubernetes.io/part-of: korenet-mcp
+spec:
+  selector:
+    app: mcp-vectormesh
+  type: ClusterIP
+  sessionAffinity: ClientIP
+  ports:
+  - name: health
+    port: 8080
+    targetPort: health
+    protocol: TCP
+---
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: mcp-vectormesh
+  namespace: korenet-copilot
+  labels:
+    app.kubernetes.io/name: mcp-vectormesh
+    app.kubernetes.io/part-of: korenet-mcp
+  annotations:
+    nginx.ingress.kubernetes.io/affinity: cookie
+    nginx.ingress.kubernetes.io/affinity-mode: persistent
+    nginx.ingress.kubernetes.io/session-cookie-name: KORENET_AFFINITY
+    nginx.ingress.kubernetes.io/session-cookie-path: /
+    nginx.ingress.kubernetes.io/session-cookie-samesite: Lax
+    nginx.ingress.kubernetes.io/session-cookie-expires: '28800'
+    nginx.ingress.kubernetes.io/session-cookie-max-age: '28800'
+    nginx.ingress.kubernetes.io/ssl-redirect: 'true'
+    nginx.ingress.kubernetes.io/force-ssl-redirect: 'true'
+    nginx.ingress.kubernetes.io/backend-protocol: HTTP
+    nginx.ingress.kubernetes.io/auth-tls-secret: korenet-copilot/korenet-client-mtls
+    nginx.ingress.kubernetes.io/auth-tls-verify-client: 'on'
+    nginx.ingress.kubernetes.io/auth-tls-verify-depth: '2'
+    nginx.ingress.kubernetes.io/auth-tls-pass-certificate-to-upstream: 'true'
+    korenet.cloud/integration-boundary: machine-to-machine
+spec:
+  ingressClassName: nginx
+  tls:
+  - hosts:
+    - mcp-vectormesh.korenet.cloud
+    secretName: wildcardcloudcert-fullchain
+  rules:
+  - host: mcp-vectormesh.korenet.cloud
+    http:
+      paths:
+      - path: /
+        pathType: Prefix
+        backend:
+          service:
+            name: mcp-vectormesh
+            port:
+              number: 8080
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: mcp-genesis-pdb
+  namespace: korenet-copilot
+  annotations:
+    korenet.io/scale-down-requires: authenticated-human-instruction
+spec:
+  minAvailable: 1
+  selector:
+    matchLabels:
+      app: mcp-genesis
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: mcp-economic-brain-pdb
+  namespace: korenet-copilot
+  annotations:
+    korenet.io/scale-down-requires: authenticated-human-instruction
+spec:
+  minAvailable: 1
+  selector:
+    matchLabels:
+      app: mcp-economic-brain
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: mcp-dream-pdb
+  namespace: korenet-copilot
+  annotations:
+    korenet.io/scale-down-requires: authenticated-human-instruction
+spec:
+  minAvailable: 1
+  selector:
+    matchLabels:
+      app: mcp-dream
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: mcp-coordinator-pdb
+  namespace: korenet-copilot
+  annotations:
+    korenet.io/scale-down-requires: authenticated-human-instruction
+spec:
+  minAvailable: 1
+  selector:
+    matchLabels:
+      app: mcp-coordinator
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: mcp-knowledge-graph-pdb
+  namespace: korenet-copilot
+  annotations:
+    korenet.io/scale-down-requires: authenticated-human-instruction
+spec:
+  minAvailable: 1
+  selector:
+    matchLabels:
+      app: mcp-knowledge-graph
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: mcp-presence-pdb
+  namespace: korenet-copilot
+  annotations:
+    korenet.io/scale-down-requires: authenticated-human-instruction
+spec:
+  minAvailable: 1
+  selector:
+    matchLabels:
+      app: mcp-presence
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: mcp-intent-pdb
+  namespace: korenet-copilot
+  annotations:
+    korenet.io/scale-down-requires: authenticated-human-instruction
+spec:
+  minAvailable: 1
+  selector:
+    matchLabels:
+      app: mcp-intent
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: mcp-sovereign-signing-pdb
+  namespace: korenet-copilot
+  annotations:
+    korenet.io/scale-down-requires: authenticated-human-instruction
+spec:
+  minAvailable: 2
+  selector:
+    matchLabels:
+      app: mcp-sovereign-signing
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: mcp-simulation-pdb
+  namespace: korenet-copilot
+  annotations:
+    korenet.io/scale-down-requires: authenticated-human-instruction
+spec:
+  minAvailable: 1
+  selector:
+    matchLabels:
+      app: mcp-simulation
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: mcp-vectormesh-pdb
+  namespace: korenet-copilot
+  annotations:
+    korenet.io/scale-down-requires: authenticated-human-instruction
+spec:
+  minAvailable: 1
+  selector:
+    matchLabels:
+      app: mcp-vectormesh

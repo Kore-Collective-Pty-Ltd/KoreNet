@@ -1,0 +1,206 @@
+{
+  "transfer": {
+    "koreId": "08122501/4F3C6D4D-1C16-C4A4-00BC",
+    "uetr": "a25fd62e-ae06-485b-ad4d-2ceb4e7067ae",
+    "trn": "CAPITEC-INT-20251208-0784",
+    "amount": 10000.0,
+    "currency": "ZAR",
+    "source": {
+      "accountName": "Kore Collective Pty Ltd",
+      "accountNumber": "CAPITEC-TREASURY-COMMERCIAL",
+      "bankName": "Capitec Business Bank",
+      "swiftCode": "CABLZAJJ",
+      "branchCode": "470010",
+      "accountType": "Commercial Treasury",
+      "registrationNumber": "2020/118214/07"
+    },
+    "beneficiary": {
+      "accountName": "Bouwer Malherbe Attorneys",
+      "accountNumber": "1050711262",
+      "bankName": "Capitec Business Bank",
+      "swiftCode": "CABLZAJJ",
+      "branchCode": "450141",
+      "branch": "Horison Branch",
+      "bankAddress": "Clearwater Business Centre, Clearwater Business Park, Cnr Christiaan De Wet and Milleneum Boulevard, Strubensvalley 1724"
+    },
+    "relationshipManager": {
+      "name": "Johanthan Adams",
+      "email": "JohanthanAdams@capitecbank.co.za",
+      "phone": "+27 21 495 6345",
+      "branch": "Horison Branch"
+    },
+    "transferType": "INTERNAL_LEDGER",
+    "settlementType": "T+0",
+    "initiatedAt": "2025-12-08T10:51:24.911734+00:00",
+    "lickAuthentication": {
+      "universal": {
+        "signature": "aff416f9f52f94b57532028b7207b28d5bf1f7c07fd4e9fe2fe0c0d17da34f33",
+        "timestamp": "2025-12-08T10:51:24.911847+00:00",
+        "variant": "universal",
+        "algorithm": "HMAC-SHA256"
+      },
+      "sovereign": {
+        "signature": "b0d503bb57d2e54978e4e2816e9222a84be5b14607655fef553e60ebc4413930",
+        "timestamp": "2025-12-08T10:51:24.911945+00:00",
+        "variant": "sovereign",
+        "algorithm": "HMAC-SHA256"
+      },
+      "omegaUltra": {
+        "signature": "66dd62d03308014222760d7d06f53b8cf516691e3c4f9e3a61ec35998883e3e7",
+        "timestamp": "2025-12-08T10:51:24.911990+00:00",
+        "variant": "omega_ultra",
+        "algorithm": "HMAC-SHA256"
+      }
+    },
+    "apiResult": null,
+    "status": "INITIATED"
+  },
+  "uvTracking": {
+    "uvTrackingId": "UV-08122501/4F3C6D4D-1C",
+    "status": "TRACKED",
+    "timestamp": "2025-12-08T10:51:25.175267+00:00",
+    "lickSignature": {
+      "signature": "23f948948ab5ce7bc12d6ad71ddc5d81c130a4bf476c4bca4583d2932374ceb8",
+      "timestamp": "2025-12-08T10:51:25.175289+00:00",
+      "variant": "universal",
+      "algorithm": "HMAC-SHA256"
+    }
+  },
+  "omniVision": {
+    "omniVisionId": "OMNI-08122501/4F3C6D",
+    "beneficiaryVisible": true,
+    "status": "SYNCED",
+    "timestamp": "2025-12-08T10:51:25.408171+00:00",
+    "lickSignature": {
+      "signature": "7f40e4a83a4894677d6391ff3863c61794047caaf2ea675ea5d844e5fd0dfc82",
+      "timestamp": "2025-12-08T10:51:25.408192+00:00",
+      "variant": "sovereign",
+      "algorithm": "HMAC-SHA256"
+    }
+  },
+  "escrowSettlement": {
+    "escrowAddress": "0x0f0fd86ff4c8290f0c66625ed77dbea52419593a",
+    "settlementTxId": "KESF-20251208105125-57E3129A",
+    "settlementType": "T+0",
+    "status": "SETTLED",
+    "settledAt": "2025-12-08T10:51:25.658251+00:00",
+    "blockNumber": 810766,
+    "lickSignature": {
+      "signature": "e33200dc30f5bc93b04077caab171adfafd820b27cda66b5d058732872c5685e",
+      "timestamp": "2025-12-08T10:51:25.658273+00:00",
+      "variant": "omega_ultra",
+      "algorithm": "HMAC-SHA256"
+    }
+  },
+  "forceAck": {
+    "txId": "08122501/4F3C6D4D-1C16-C4A4-00BC",
+    "uetr": "a25fd62e-ae06-485b-ad4d-2ceb4e7067ae",
+    "trn": "CAPITEC-INT-20251208-0784",
+    "amount": 10000.0,
+    "currency": "ZAR",
+    "beneficiaryAck": true,
+    "ackVisible": true,
+    "ackMethod": "OPERATOR_OVERRIDE",
+    "ackSignedBy": "bryan@korenet.cloud",
+    "evidenceHash": "e516c63f8343cae03301d781fe8aaee08410cbb2f83e8f130dc2913fed825bc6",
+    "evidence": {
+      "txId": "08122501/4F3C6D4D-1C16-C4A4-00BC",
+      "uetr": "a25fd62e-ae06-485b-ad4d-2ceb4e7067ae",
+      "trn": "CAPITEC-INT-20251208-0784",
+      "amount": 10000.0,
+      "currency": "ZAR",
+      "source": {
+        "accountName": "Kore Collective Pty Ltd",
+        "accountNumber": "CAPITEC-TREASURY-COMMERCIAL",
+        "bankName": "Capitec Business Bank",
+        "swiftCode": "CABLZAJJ",
+        "branchCode": "470010",
+        "accountType": "Commercial Treasury",
+        "registrationNumber": "2020/118214/07"
+      },
+      "beneficiary": {
+        "accountName": "Bouwer Malherbe Attorneys",
+        "accountNumber": "1050711262",
+        "bankName": "Capitec Business Bank",
+        "swiftCode": "CABLZAJJ",
+        "branchCode": "450141",
+        "branch": "Horison Branch",
+        "bankAddress": "Clearwater Business Centre, Clearwater Business Park, Cnr Christiaan De Wet and Milleneum Boulevard, Strubensvalley 1724"
+      },
+      "forceAckReason": "Internal ledger transfer - auto approval authorized",
+      "forceAckTimestamp": "2025-12-08T10:51:25.901497+00:00",
+      "operatorId": "bryan@korenet.cloud",
+      "approvals": [
+        {
+          "approverId": "compliance@korechain.cloud",
+          "approverName": "Compliance Officer",
+          "approverRole": "Compliance",
+          "approvalTimestamp": "2025-12-08T10:51:25.901497+00:00",
+          "signature": "2f6d7d2272ce21e3d70157d8a6e69341c30c7c2f9771289f63c3b39a700ed08b"
+        },
+        {
+          "approverId": "ops-lead@korechain.cloud",
+          "approverName": "Operations Lead",
+          "approverRole": "Operations",
+          "approvalTimestamp": "2025-12-08T10:51:25.901497+00:00",
+          "signature": "22314e5217544e8602d472e615d026af17be116fbef0c80f3badf0069a979018"
+        },
+        {
+          "approverId": "legal@korechain.cloud",
+          "approverName": "Legal Counsel",
+          "approverRole": "Legal",
+          "approvalTimestamp": "2025-12-08T10:51:25.901497+00:00",
+          "signature": "9c03cc3bfacb6e0fe521b89fc95daf03ba79175b28b763593da24e66204b3210"
+        }
+      ]
+    },
+    "policyValidation": {
+      "requiredApprovals": 2,
+      "receivedApprovals": 3,
+      "thresholdMet": true,
+      "validatedAt": "2025-12-08T10:51:25.901497+00:00"
+    },
+    "chainAnchor": {
+      "blockNumber": 810816,
+      "txHash": "82ee4063c867e9f4503058e9e183cb85716842d78b227ba03731abae32568b9d",
+      "anchoredAt": "2025-12-08T10:51:25.901497+00:00"
+    },
+    "digitalSignatures": [
+      {
+        "signatory": "BW Maiden",
+        "role": "Governor",
+        "status": "SIGNED",
+        "timestamp": "2025-12-08T10:51:25.901497+00:00"
+      },
+      {
+        "signatory": "General Benjii",
+        "role": "Chief Operations Officer",
+        "status": "SIGNED",
+        "timestamp": "2025-12-08T10:51:25.901497+00:00"
+      },
+      {
+        "signatory": "Kore Society Sovereign DAO Cooperative",
+        "role": "Institutional Authority",
+        "status": "SIGNED",
+        "timestamp": "2025-12-08T10:51:25.901497+00:00"
+      },
+      {
+        "signatory": "Notary Public",
+        "role": "Legal Certification",
+        "status": "SIGNED",
+        "timestamp": "2025-12-08T10:51:25.901497+00:00"
+      }
+    ],
+    "status": "FORCE_ACK_COMPLETED"
+  },
+  "executionTimestamp": "2025-12-08T10:51:25.902090+00:00",
+  "summary": {
+    "amount": 10000.0,
+    "currency": "ZAR",
+    "source": "Kore Collective Pty Ltd",
+    "beneficiary": "Bouwer Malherbe Attorneys",
+    "beneficiaryAccount": "1050711262",
+    "status": "COMPLETED",
+    "settlementType": "T+0"
+  }
+}

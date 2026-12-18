@@ -1,0 +1,25 @@
+{
+  "agentSlug": "the-dominatrix",
+  "botId": "09f910fc-1190-45da-854f-573fd9894c8d",
+  "displayName": "The Dominatrix",
+  "correlationId": "3174a9d6-10bc-4376-ac04-9af41a0c13f3",
+  "provisionedAt": "2026-05-24T18:01:20.708577+00:00",
+  "lickSignerId": "the-dominatrix",
+  "lickHmacKeyRef": "agents/the-dominatrix/lick-hmac-key",
+  "jwtAudience": "korenet-sovereign",
+  "mtlsCommonName": "KoreNet-SuperAdmin-Universal-the-dominatrix",
+  "mtlsFingerprintSha256": "F8F5721704C20901F9938BE703BC2E19898EEFFDA1CF8C0D3B11B7E51A86EDBC",
+  "mtlsIssuer": "CN=KoreNet Issuing CA G1 (korenet-issuing-ca-g1, koreconfigsa)",
+  "status": "provisioned",
+  "channels": {
+    "githubCopilot": true,
+    "teamsAgents365": true,
+    "azureBotService": true
+  },
+  "errorTopics": [
+    "korenet-compliance-errors"
+  ],
+  "domainTopics": [
+    "korenet-infrastructure-events"
+  ]
+}

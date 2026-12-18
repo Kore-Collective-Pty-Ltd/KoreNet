@@ -1,0 +1,64 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "KoreNet Omega 10 AIC — Event Grid event schemas",
+  "description": "CloudEvents 1.0 schemas for AIC events published to Azure Event Grid for downstream consumers (Sentinel, MASS, The Scribe, analytics).",
+  "eventGridTopic": "korenet-omega10-events",
+  "cloudEventsVersion": "1.0",
+  "events": [
+    {
+      "type": "korenet.aic.report.generated",
+      "description": "Emitted whenever AIC produces an incident report.",
+      "schema": {
+        "type": "object",
+        "required": ["id", "source", "type", "time", "specversion", "data"],
+        "properties": {
+          "id": { "type": "string" },
+          "source": { "type": "string", "const": "omega10-incident-commander" },
+          "type": { "type": "string", "const": "korenet.aic.report.generated" },
+          "time": { "type": "string", "format": "date-time" },
+          "specversion": { "type": "string", "const": "1.0" },
+          "data": {
+            "type": "object",
+            "required": ["correlationId", "incidents", "openCount", "sev1Count"],
+            "properties": {
+              "correlationId": { "type": "string", "format": "uuid" },
+              "incidents": { "type": "integer" },
+              "openCount": { "type": "integer" },
+              "sev1Count": { "type": "integer" },
+              "reviews": { "type": "integer" },
+              "totalValueAtRisk": { "type": "string" }
+            }
+          }
+        }
+      }
+    },
+    {
+      "type": "korenet.aic.incident.sev1",
+      "description": "Emitted when AIC detects one or more SEV1 incidents in a report.",
+      "schema": {
+        "type": "object",
+        "required": ["id", "source", "type", "time", "specversion", "data"],
+        "properties": {
+          "id": { "type": "string" },
+          "source": { "type": "string", "const": "omega10-incident-commander" },
+          "type": { "type": "string", "const": "korenet.aic.incident.sev1" },
+          "time": { "type": "string", "format": "date-time" },
+          "specversion": { "type": "string", "const": "1.0" },
+          "data": {
+            "type": "object",
+            "required": ["correlationId", "incidentId", "severity", "category"],
+            "properties": {
+              "correlationId": { "type": "string", "format": "uuid" },
+              "incidentId": { "type": "string" },
+              "severity": { "type": "string", "const": "SEV1" },
+              "category": { "type": "string" },
+              "commanderRole": { "type": "string" },
+              "affectedServices": { "type": "array", "items": { "type": "string" } },
+              "valueAtRisk": { "type": "string" }
+            }
+          }
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,60 @@
+{
+  "$schema": "https://schema.management.azure.com/schemas/2019-06-01-preview/eventgridSchema.json",
+  "description": "KoreNet Omega 10 — Cross-Agent Collective Intelligence Event Grid schemas. CCI emits notification/insight events; it never emits an execution command.",
+  "topic": "korenet-omega10-cci",
+  "events": [
+    {
+      "eventType": "KoreNet.CCI.CollectiveReportProduced",
+      "dataVersion": "1.0",
+      "description": "A LICK-signed collective intelligence report was produced.",
+      "dataSchema": {
+        "type": "object",
+        "required": ["correlationId", "overallConfidence", "consensusCount", "timestamp"],
+        "properties": {
+          "correlationId": { "type": "string", "format": "uuid" },
+          "overallConfidence": { "type": "number" },
+          "consensusCount": { "type": "integer" },
+          "clusterCount": { "type": "integer" },
+          "routeCount": { "type": "integer" },
+          "proposalCount": { "type": "integer" },
+          "source": { "type": "string", "enum": ["request", "upstream"] },
+          "timestamp": { "type": "string", "format": "date-time" }
+        }
+      }
+    },
+    {
+      "eventType": "KoreNet.CCI.ConsensusNonDecisive",
+      "dataVersion": "1.0",
+      "description": "A proposal failed to reach decisive consensus; escalation proposed.",
+      "dataSchema": {
+        "type": "object",
+        "required": ["correlationId", "proposalId", "topic", "consensusStrength", "quorum"],
+        "properties": {
+          "correlationId": { "type": "string", "format": "uuid" },
+          "proposalId": { "type": "string" },
+          "topic": { "type": "string" },
+          "consensusStrength": { "type": "number" },
+          "quorum": { "type": "number" },
+          "dissentingAgents": { "type": "array", "items": { "type": "string" } },
+          "proposedRunbookId": { "type": "string", "const": "RB-COLLECTIVE-ESCALATE-001" }
+        }
+      }
+    },
+    {
+      "eventType": "KoreNet.CCI.CapabilityRouteProposed",
+      "dataVersion": "1.0",
+      "description": "A capability route ranked a top agent; assignment proposed (propose-only).",
+      "dataSchema": {
+        "type": "object",
+        "required": ["correlationId", "capability", "topAgentId"],
+        "properties": {
+          "correlationId": { "type": "string", "format": "uuid" },
+          "capability": { "type": "string" },
+          "topAgentId": { "type": "string" },
+          "score": { "type": "number" },
+          "proposedRunbookId": { "type": "string", "const": "RB-CAPABILITY-ASSIGN-001" }
+        }
+      }
+    }
+  ]
+}

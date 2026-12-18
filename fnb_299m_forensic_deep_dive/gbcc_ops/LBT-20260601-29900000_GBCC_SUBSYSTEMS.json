@@ -1,0 +1,162 @@
+{
+  "gbccSession": {
+    "orchestrator": "gbcc_session",
+    "runId": "ea0b3b7e-b29c-4227-8c10-8a5a2fdc660c",
+    "mode": "RECONCILE",
+    "status": "COMPLETED",
+    "success": true,
+    "evidence": {
+      "mode": "RECONCILE",
+      "run_id": "ea0b3b7e-b29c-4227-8c10-8a5a2fdc660c",
+      "gbcc_arming_complete": true,
+      "gbcc_authority_registered": true,
+      "gbcc_ops_enabled": true,
+      "compliance_framework": [
+        "FATF",
+        "BASEL_III",
+        "BCBS_239"
+      ],
+      "sovereign_api": "https://api.korenet.cloud"
+    },
+    "lickSignature": "c802b3bc006aec0d3d4f7c0305e36c9d06858c01489ff5db11b072a3036641d2",
+    "investigatorId": "admiral-togo",
+    "investigatorName": "Admiral Togo"
+  },
+  "clearingEngine": {
+    "item": {
+      "item_id": "PAY-aed5df55a4f5",
+      "name": "GBCC-CLEAR-LBT-20260601-29900000",
+      "category": "DOMESTIC_ZAR",
+      "description": "GBCC clearing record UETR 0787cb5b-bd68-5964-a0cd-22959beeb41c",
+      "value": 29900000.0,
+      "priority": 1,
+      "status": "CLEARED",
+      "metadata": {
+        "paymentId": "LBT-20260601-29900000",
+        "uetr": "0787cb5b-bd68-5964-a0cd-22959beeb41c",
+        "koreId": "KORE-TXN-C017DBE2-E64C",
+        "amount": 29900000.0,
+        "currency": "ZAR",
+        "correspondentBic": "FIRNZAJJXXX",
+        "rail": "FNB_LOCAL_BOOK"
+      },
+      "created_at": "2026-06-13T08:47:52.793149+00:00",
+      "updated_at": "2026-06-13T08:47:52.793152+00:00"
+    },
+    "dashboard": {
+      "service": "PaymentGBCCClearingEngine",
+      "total": 1,
+      "operation_count": 1,
+      "initialized_at": "2026-06-13T08:47:52.793082+00:00",
+      "items": [
+        {
+          "item_id": "PAY-aed5df55a4f5",
+          "name": "GBCC-CLEAR-LBT-20260601-29900000",
+          "category": "DOMESTIC_ZAR",
+          "description": "GBCC clearing record UETR 0787cb5b-bd68-5964-a0cd-22959beeb41c",
+          "value": 29900000.0,
+          "priority": 1,
+          "status": "CLEARED",
+          "metadata": {
+            "paymentId": "LBT-20260601-29900000",
+            "uetr": "0787cb5b-bd68-5964-a0cd-22959beeb41c",
+            "koreId": "KORE-TXN-C017DBE2-E64C",
+            "amount": 29900000.0,
+            "currency": "ZAR",
+            "correspondentBic": "FIRNZAJJXXX",
+            "rail": "FNB_LOCAL_BOOK"
+          },
+          "created_at": "2026-06-13T08:47:52.793149+00:00",
+          "updated_at": "2026-06-13T08:47:52.793152+00:00"
+        }
+      ],
+      "status_breakdown": {
+        "CLEARED": 1
+      }
+    },
+    "finding": "CLEARED"
+  },
+  "settlementBridge": {
+    "item": {
+      "item_id": "PAY-1f4a2709fc37",
+      "name": "GBCC-BRIDGE-LBT-20260601-29900000",
+      "category": "SETTLEMENT_BRIDGE",
+      "description": "FNB local book settlement bridge",
+      "value": 29900000.0,
+      "priority": 1,
+      "status": "SETTLED",
+      "metadata": {
+        "paymentId": "LBT-20260601-29900000",
+        "uetr": "0787cb5b-bd68-5964-a0cd-22959beeb41c",
+        "koreId": "KORE-TXN-C017DBE2-E64C",
+        "amount": 29900000.0,
+        "currency": "ZAR",
+        "correspondentBic": "FIRNZAJJXXX",
+        "rail": "FNB_LOCAL_BOOK"
+      },
+      "created_at": "2026-06-13T08:47:52.793175+00:00",
+      "updated_at": "2026-06-13T08:47:52.793178+00:00"
+    },
+    "dashboard": {
+      "service": "PaymentGBCCSettlementBridge",
+      "total": 1,
+      "operation_count": 1,
+      "initialized_at": "2026-06-13T08:47:52.793097+00:00",
+      "items": [
+        {
+          "item_id": "PAY-1f4a2709fc37",
+          "name": "GBCC-BRIDGE-LBT-20260601-29900000",
+          "category": "SETTLEMENT_BRIDGE",
+          "description": "FNB local book settlement bridge",
+          "value": 29900000.0,
+          "priority": 1,
+          "status": "SETTLED",
+          "metadata": {
+            "paymentId": "LBT-20260601-29900000",
+            "uetr": "0787cb5b-bd68-5964-a0cd-22959beeb41c",
+            "koreId": "KORE-TXN-C017DBE2-E64C",
+            "amount": 29900000.0,
+            "currency": "ZAR",
+            "correspondentBic": "FIRNZAJJXXX",
+            "rail": "FNB_LOCAL_BOOK"
+          },
+          "created_at": "2026-06-13T08:47:52.793175+00:00",
+          "updated_at": "2026-06-13T08:47:52.793178+00:00"
+        }
+      ],
+      "status_breakdown": {
+        "SETTLED": 1
+      }
+    },
+    "finding": "SETTLED"
+  },
+  "riskPoolManager": {
+    "dashboard": {
+      "service": "PaymentGBCCRiskPoolManager",
+      "total": 0,
+      "operation_count": 0,
+      "initialized_at": "2026-06-13T08:47:52.793104+00:00",
+      "items": [],
+      "status_breakdown": {}
+    },
+    "posture": "NO_BREACH"
+  },
+  "liquidityFacility": {
+    "dashboard": {
+      "service": "PaymentGBCCLiquidityFacility",
+      "total": 0,
+      "operation_count": 0,
+      "initialized_at": "2026-06-13T08:47:52.793107+00:00",
+      "items": [],
+      "status_breakdown": {}
+    },
+    "posture": "ADEQUATE"
+  },
+  "complianceFrameworks": [
+    "FATF",
+    "BASEL_III",
+    "BCBS_239",
+    "SARB_NPSD"
+  ],
+  "collectedAt": "2026-06-13T08:47:52.793342+00:00"
+}
