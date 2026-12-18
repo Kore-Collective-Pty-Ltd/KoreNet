@@ -30,9 +30,7 @@ INSERT INTO @schemas (name) VALUES
     (N'evidence'),        -- immutable evidence artefacts and provenance
     (N'certification'),   -- evidence-derived certification state
     (N'attestation'),     -- signed attestations, LICK anchors
-    (N'operations'),      -- control plane, runbooks, operational audit
-    (N'fabric'),          -- ported KoreNet.API direct-ADO compatibility surface
-    (N'railsync');        -- rail synchronization projections and canonical payment state
+    (N'operations');      -- control plane, runbooks, operational audit
 
 DECLARE @name sysname, @sql nvarchar(max), @created int = 0, @existing int = 0;
 
