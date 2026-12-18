@@ -1,0 +1,44 @@
+# KoreOne card-program human-approval gates — deployment wiring patch.
+#
+# Binds Gate A (BIN production go-live) and Gate B (card activation) in
+# teams-integration (Teams.Integration.Module) to the accountable authority.
+#
+#   - CardProgramGates__AuthorizedApproverAadId — Entra object id of Bryan Maiden
+#     (bryan@korenet.cloud), the only identity whose APPROVE satisfies a gate.
+#   - CardProgramGates__ProgramIds__0 — KoreOne program watched by the workflow
+#     monitor (program code used by KoreOneCardIssuanceService).
+#   - RequestedByAadId is left unset: requests are raised by the requesting agent
+#     id, so the approver can never be the requester (separation of duties).
+#
+# Prerequisites (fail-closed until done):
+#   1. Fabric.Data/Migrations/20261213_TeamsCardProgramGates.mssql.sql applied
+#      to KoreNetProd.
+#   2. Real evidence-register, BIN deployment-route, processor and lifecycle
+#      adapters registered. Until then every gate evaluates BLOCKED and
+#      execution is refused.
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  annotations:
+    korenet.io/approved-replicas: "2"
+    korenet.io/scale-down-requires: "authenticated-human-instruction"
+  name: teams-integration
+  namespace: default
+spec:
+  replicas: 2
+  template:
+    spec:
+      containers:
+        - name: teams-integration
+          env:
+            - name: CardProgramGates__AuthorizedApproverAadId
+              value: b4847d85-c1dd-47b0-8dd3-926d0b1b2038
+            - name: CardProgramGates__AuthorizedApproverDisplayName
+              value: Bryan Maiden
+            - name: CardProgramGates__ProgramIds__0
+              value: KOREONE_GLOBAL_BLACK_WE
+            - name: CardProgramGates__MonitorEnabled
+              value: "true"
+            - name: CardProgramGates__MonitorIntervalSeconds
+              value: "300"
