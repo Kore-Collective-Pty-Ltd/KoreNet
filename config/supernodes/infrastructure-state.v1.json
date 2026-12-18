@@ -7,10 +7,10 @@
     "placement": "config/supernodes/cluster-placement.v1.yaml"
   },
   "summary": {
-    "nodes": 33,
+    "nodes": 40,
     "active": 0,
     "byCurrentStage": {
-      "CLASSIFICATION": 19,
+      "CLASSIFICATION": 26,
       "NOT_STARTED": 1,
       "REGISTRATION": 13
     }
@@ -2018,6 +2018,1175 @@
     },
     {
       "id": "SN-BANK-ZA-BANKZERO",
+      "class": "D",
+      "category": "INSTITUTIONAL",
+      "hosting": "KORENET_HOSTED_BANK_FACING",
+      "status": "CONNECTOR_MISSING",
+      "deployableByFactory": true,
+      "currentStage": "CLASSIFICATION",
+      "nextStage": "PROVISIONING",
+      "waitingOn": {
+        "owner": "Engineering",
+        "detail": "no connector exists"
+      },
+      "onboarding": [
+        {
+          "stage": "DISCOVERY",
+          "result": "PASS",
+          "detail": "",
+          "missing": [],
+          "owner": "Engineering"
+        },
+        {
+          "stage": "CLASSIFICATION",
+          "result": "PASS",
+          "detail": "class D",
+          "missing": [],
+          "owner": "Engineering"
+        },
+        {
+          "stage": "PROVISIONING",
+          "result": "FAIL",
+          "detail": "no connector exists",
+          "missing": [],
+          "owner": "Engineering"
+        },
+        {
+          "stage": "REGISTRATION",
+          "result": "PASS",
+          "detail": "canonical registry record",
+          "missing": [],
+          "owner": "Engineering"
+        },
+        {
+          "stage": "IDENTITY_ISSUANCE",
+          "result": "NOT_EVIDENCED",
+          "detail": "needs ENROLLMENT",
+          "missing": [
+            "ENROLLMENT"
+          ],
+          "owner": "Engineering (KoreID / Entra workload identity)"
+        },
+        {
+          "stage": "CERTIFICATE_ATTESTATION",
+          "result": "NOT_EVIDENCED",
+          "detail": "needs CREDENTIAL_VALIDATION or BANK_STATEMENT",
+          "missing": [
+            "CREDENTIAL_VALIDATION"
+          ],
+          "owner": "Engineering (Key Vault certificate issuance)"
+        },
+        {
+          "stage": "TRUST_ENROLLMENT",
+          "result": "NOT_EVIDENCED",
+          "detail": "needs TRUST_RELATIONSHIP",
+          "missing": [
+            "TRUST_RELATIONSHIP"
+          ],
+          "owner": "Engineering (KSSCP trust fabric)"
+        },
+        {
+          "stage": "HANDSHAKE",
+          "result": "NOT_EVIDENCED",
+          "detail": "needs BIDIRECTIONAL_CONNECTIVITY or BANK_STATEMENT",
+          "missing": [
+            "BIDIRECTIONAL_CONNECTIVITY"
+          ],
+          "owner": "Engineering"
+        },
+        {
+          "stage": "CAPABILITY_NEGOTIATION",
+          "result": "NOT_EVIDENCED",
+          "detail": "needs DATA_CONTRACT",
+          "missing": [
+            "DATA_CONTRACT"
+          ],
+          "owner": "Engineering"
+        },
+        {
+          "stage": "TOPOLOGY_INTEGRATION",
+          "result": "NOT_EVIDENCED",
+          "detail": "needs SERVICE_INTEGRATION",
+          "missing": [
+            "SERVICE_INTEGRATION"
+          ],
+          "owner": "Engineering (KoreMesh)"
+        },
+        {
+          "stage": "SECURITY_VALIDATION",
+          "result": "NOT_EVIDENCED",
+          "detail": "needs AUDIT_TRAIL",
+          "missing": [
+            "AUDIT_TRAIL"
+          ],
+          "owner": "Security and Compliance"
+        },
+        {
+          "stage": "INSTITUTIONAL_AUTHORIZATION",
+          "result": "NOT_EVIDENCED",
+          "detail": "needs INSTITUTION_AGREEMENT",
+          "missing": [
+            "INSTITUTION_AGREEMENT"
+          ],
+          "owner": "Institution (bank)"
+        },
+        {
+          "stage": "PRODUCTION_READINESS",
+          "result": "NOT_EVIDENCED",
+          "detail": "needs OBSERVABILITY+EVENT_DELIVERY+FAILOVER_TEST",
+          "missing": [
+            "EVENT_DELIVERY",
+            "FAILOVER_TEST",
+            "OBSERVABILITY"
+          ],
+          "owner": "Engineering"
+        },
+        {
+          "stage": "ACTIVATION",
+          "result": "NOT_EVIDENCED",
+          "detail": "needs PRODUCTION_ACCEPTANCE",
+          "missing": [
+            "PRODUCTION_ACCEPTANCE"
+          ],
+          "owner": "Institution (bank)"
+        }
+      ],
+      "operate": [
+        {
+          "stage": "CONTINUOUS_MONITORING",
+          "result": "N/A",
+          "detail": "node not active"
+        },
+        {
+          "stage": "RECONCILIATION",
+          "result": "N/A",
+          "detail": "node not active"
+        },
+        {
+          "stage": "UPGRADE",
+          "result": "N/A",
+          "detail": "node not active"
+        },
+        {
+          "stage": "RECOVERY",
+          "result": "N/A",
+          "detail": "node not active"
+        }
+      ],
+      "exit": [
+        {
+          "stage": "CONTROLLED_RETIREMENT",
+          "result": "N/A",
+          "detail": "no retirement decision recorded",
+          "missing": [],
+          "owner": "Bryan (owner)"
+        }
+      ]
+    },
+    {
+      "id": "SN-BANK-ZA-RMB",
+      "class": "D",
+      "category": "INSTITUTIONAL",
+      "hosting": "KORENET_HOSTED_BANK_FACING",
+      "status": "CONNECTOR_MISSING",
+      "deployableByFactory": true,
+      "currentStage": "CLASSIFICATION",
+      "nextStage": "PROVISIONING",
+      "waitingOn": {
+        "owner": "Engineering",
+        "detail": "no connector exists"
+      },
+      "onboarding": [
+        {
+          "stage": "DISCOVERY",
+          "result": "PASS",
+          "detail": "",
+          "missing": [],
+          "owner": "Engineering"
+        },
+        {
+          "stage": "CLASSIFICATION",
+          "result": "PASS",
+          "detail": "class D",
+          "missing": [],
+          "owner": "Engineering"
+        },
+        {
+          "stage": "PROVISIONING",
+          "result": "FAIL",
+          "detail": "no connector exists",
+          "missing": [],
+          "owner": "Engineering"
+        },
+        {
+          "stage": "REGISTRATION",
+          "result": "PASS",
+          "detail": "canonical registry record",
+          "missing": [],
+          "owner": "Engineering"
+        },
+        {
+          "stage": "IDENTITY_ISSUANCE",
+          "result": "NOT_EVIDENCED",
+          "detail": "needs ENROLLMENT",
+          "missing": [
+            "ENROLLMENT"
+          ],
+          "owner": "Engineering (KoreID / Entra workload identity)"
+        },
+        {
+          "stage": "CERTIFICATE_ATTESTATION",
+          "result": "NOT_EVIDENCED",
+          "detail": "needs CREDENTIAL_VALIDATION or BANK_STATEMENT",
+          "missing": [
+            "CREDENTIAL_VALIDATION"
+          ],
+          "owner": "Engineering (Key Vault certificate issuance)"
+        },
+        {
+          "stage": "TRUST_ENROLLMENT",
+          "result": "NOT_EVIDENCED",
+          "detail": "needs TRUST_RELATIONSHIP",
+          "missing": [
+            "TRUST_RELATIONSHIP"
+          ],
+          "owner": "Engineering (KSSCP trust fabric)"
+        },
+        {
+          "stage": "HANDSHAKE",
+          "result": "NOT_EVIDENCED",
+          "detail": "needs BIDIRECTIONAL_CONNECTIVITY or BANK_STATEMENT",
+          "missing": [
+            "BIDIRECTIONAL_CONNECTIVITY"
+          ],
+          "owner": "Engineering"
+        },
+        {
+          "stage": "CAPABILITY_NEGOTIATION",
+          "result": "NOT_EVIDENCED",
+          "detail": "needs DATA_CONTRACT",
+          "missing": [
+            "DATA_CONTRACT"
+          ],
+          "owner": "Engineering"
+        },
+        {
+          "stage": "TOPOLOGY_INTEGRATION",
+          "result": "NOT_EVIDENCED",
+          "detail": "needs SERVICE_INTEGRATION",
+          "missing": [
+            "SERVICE_INTEGRATION"
+          ],
+          "owner": "Engineering (KoreMesh)"
+        },
+        {
+          "stage": "SECURITY_VALIDATION",
+          "result": "NOT_EVIDENCED",
+          "detail": "needs AUDIT_TRAIL",
+          "missing": [
+            "AUDIT_TRAIL"
+          ],
+          "owner": "Security and Compliance"
+        },
+        {
+          "stage": "INSTITUTIONAL_AUTHORIZATION",
+          "result": "NOT_EVIDENCED",
+          "detail": "needs INSTITUTION_AGREEMENT",
+          "missing": [
+            "INSTITUTION_AGREEMENT"
+          ],
+          "owner": "Institution (bank)"
+        },
+        {
+          "stage": "PRODUCTION_READINESS",
+          "result": "NOT_EVIDENCED",
+          "detail": "needs OBSERVABILITY+EVENT_DELIVERY+FAILOVER_TEST",
+          "missing": [
+            "EVENT_DELIVERY",
+            "FAILOVER_TEST",
+            "OBSERVABILITY"
+          ],
+          "owner": "Engineering"
+        },
+        {
+          "stage": "ACTIVATION",
+          "result": "NOT_EVIDENCED",
+          "detail": "needs PRODUCTION_ACCEPTANCE",
+          "missing": [
+            "PRODUCTION_ACCEPTANCE"
+          ],
+          "owner": "Institution (bank)"
+        }
+      ],
+      "operate": [
+        {
+          "stage": "CONTINUOUS_MONITORING",
+          "result": "N/A",
+          "detail": "node not active"
+        },
+        {
+          "stage": "RECONCILIATION",
+          "result": "N/A",
+          "detail": "node not active"
+        },
+        {
+          "stage": "UPGRADE",
+          "result": "N/A",
+          "detail": "node not active"
+        },
+        {
+          "stage": "RECOVERY",
+          "result": "N/A",
+          "detail": "node not active"
+        }
+      ],
+      "exit": [
+        {
+          "stage": "CONTROLLED_RETIREMENT",
+          "result": "N/A",
+          "detail": "no retirement decision recorded",
+          "missing": [],
+          "owner": "Bryan (owner)"
+        }
+      ]
+    },
+    {
+      "id": "SN-BANK-ZA-DISCOVERY",
+      "class": "D",
+      "category": "INSTITUTIONAL",
+      "hosting": "KORENET_HOSTED_BANK_FACING",
+      "status": "CONNECTOR_MISSING",
+      "deployableByFactory": true,
+      "currentStage": "CLASSIFICATION",
+      "nextStage": "PROVISIONING",
+      "waitingOn": {
+        "owner": "Engineering",
+        "detail": "no connector exists"
+      },
+      "onboarding": [
+        {
+          "stage": "DISCOVERY",
+          "result": "PASS",
+          "detail": "",
+          "missing": [],
+          "owner": "Engineering"
+        },
+        {
+          "stage": "CLASSIFICATION",
+          "result": "PASS",
+          "detail": "class D",
+          "missing": [],
+          "owner": "Engineering"
+        },
+        {
+          "stage": "PROVISIONING",
+          "result": "FAIL",
+          "detail": "no connector exists",
+          "missing": [],
+          "owner": "Engineering"
+        },
+        {
+          "stage": "REGISTRATION",
+          "result": "PASS",
+          "detail": "canonical registry record",
+          "missing": [],
+          "owner": "Engineering"
+        },
+        {
+          "stage": "IDENTITY_ISSUANCE",
+          "result": "NOT_EVIDENCED",
+          "detail": "needs ENROLLMENT",
+          "missing": [
+            "ENROLLMENT"
+          ],
+          "owner": "Engineering (KoreID / Entra workload identity)"
+        },
+        {
+          "stage": "CERTIFICATE_ATTESTATION",
+          "result": "NOT_EVIDENCED",
+          "detail": "needs CREDENTIAL_VALIDATION or BANK_STATEMENT",
+          "missing": [
+            "CREDENTIAL_VALIDATION"
+          ],
+          "owner": "Engineering (Key Vault certificate issuance)"
+        },
+        {
+          "stage": "TRUST_ENROLLMENT",
+          "result": "NOT_EVIDENCED",
+          "detail": "needs TRUST_RELATIONSHIP",
+          "missing": [
+            "TRUST_RELATIONSHIP"
+          ],
+          "owner": "Engineering (KSSCP trust fabric)"
+        },
+        {
+          "stage": "HANDSHAKE",
+          "result": "NOT_EVIDENCED",
+          "detail": "needs BIDIRECTIONAL_CONNECTIVITY or BANK_STATEMENT",
+          "missing": [
+            "BIDIRECTIONAL_CONNECTIVITY"
+          ],
+          "owner": "Engineering"
+        },
+        {
+          "stage": "CAPABILITY_NEGOTIATION",
+          "result": "NOT_EVIDENCED",
+          "detail": "needs DATA_CONTRACT",
+          "missing": [
+            "DATA_CONTRACT"
+          ],
+          "owner": "Engineering"
+        },
+        {
+          "stage": "TOPOLOGY_INTEGRATION",
+          "result": "NOT_EVIDENCED",
+          "detail": "needs SERVICE_INTEGRATION",
+          "missing": [
+            "SERVICE_INTEGRATION"
+          ],
+          "owner": "Engineering (KoreMesh)"
+        },
+        {
+          "stage": "SECURITY_VALIDATION",
+          "result": "NOT_EVIDENCED",
+          "detail": "needs AUDIT_TRAIL",
+          "missing": [
+            "AUDIT_TRAIL"
+          ],
+          "owner": "Security and Compliance"
+        },
+        {
+          "stage": "INSTITUTIONAL_AUTHORIZATION",
+          "result": "NOT_EVIDENCED",
+          "detail": "needs INSTITUTION_AGREEMENT",
+          "missing": [
+            "INSTITUTION_AGREEMENT"
+          ],
+          "owner": "Institution (bank)"
+        },
+        {
+          "stage": "PRODUCTION_READINESS",
+          "result": "NOT_EVIDENCED",
+          "detail": "needs OBSERVABILITY+EVENT_DELIVERY+FAILOVER_TEST",
+          "missing": [
+            "EVENT_DELIVERY",
+            "FAILOVER_TEST",
+            "OBSERVABILITY"
+          ],
+          "owner": "Engineering"
+        },
+        {
+          "stage": "ACTIVATION",
+          "result": "NOT_EVIDENCED",
+          "detail": "needs PRODUCTION_ACCEPTANCE",
+          "missing": [
+            "PRODUCTION_ACCEPTANCE"
+          ],
+          "owner": "Institution (bank)"
+        }
+      ],
+      "operate": [
+        {
+          "stage": "CONTINUOUS_MONITORING",
+          "result": "N/A",
+          "detail": "node not active"
+        },
+        {
+          "stage": "RECONCILIATION",
+          "result": "N/A",
+          "detail": "node not active"
+        },
+        {
+          "stage": "UPGRADE",
+          "result": "N/A",
+          "detail": "node not active"
+        },
+        {
+          "stage": "RECOVERY",
+          "result": "N/A",
+          "detail": "node not active"
+        }
+      ],
+      "exit": [
+        {
+          "stage": "CONTROLLED_RETIREMENT",
+          "result": "N/A",
+          "detail": "no retirement decision recorded",
+          "missing": [],
+          "owner": "Bryan (owner)"
+        }
+      ]
+    },
+    {
+      "id": "SN-BANK-ZA-GRINDROD",
+      "class": "D",
+      "category": "INSTITUTIONAL",
+      "hosting": "KORENET_HOSTED_BANK_FACING",
+      "status": "CONNECTOR_MISSING",
+      "deployableByFactory": true,
+      "currentStage": "CLASSIFICATION",
+      "nextStage": "PROVISIONING",
+      "waitingOn": {
+        "owner": "Engineering",
+        "detail": "no connector exists"
+      },
+      "onboarding": [
+        {
+          "stage": "DISCOVERY",
+          "result": "PASS",
+          "detail": "",
+          "missing": [],
+          "owner": "Engineering"
+        },
+        {
+          "stage": "CLASSIFICATION",
+          "result": "PASS",
+          "detail": "class D",
+          "missing": [],
+          "owner": "Engineering"
+        },
+        {
+          "stage": "PROVISIONING",
+          "result": "FAIL",
+          "detail": "no connector exists",
+          "missing": [],
+          "owner": "Engineering"
+        },
+        {
+          "stage": "REGISTRATION",
+          "result": "PASS",
+          "detail": "canonical registry record",
+          "missing": [],
+          "owner": "Engineering"
+        },
+        {
+          "stage": "IDENTITY_ISSUANCE",
+          "result": "NOT_EVIDENCED",
+          "detail": "needs ENROLLMENT",
+          "missing": [
+            "ENROLLMENT"
+          ],
+          "owner": "Engineering (KoreID / Entra workload identity)"
+        },
+        {
+          "stage": "CERTIFICATE_ATTESTATION",
+          "result": "NOT_EVIDENCED",
+          "detail": "needs CREDENTIAL_VALIDATION or BANK_STATEMENT",
+          "missing": [
+            "CREDENTIAL_VALIDATION"
+          ],
+          "owner": "Engineering (Key Vault certificate issuance)"
+        },
+        {
+          "stage": "TRUST_ENROLLMENT",
+          "result": "NOT_EVIDENCED",
+          "detail": "needs TRUST_RELATIONSHIP",
+          "missing": [
+            "TRUST_RELATIONSHIP"
+          ],
+          "owner": "Engineering (KSSCP trust fabric)"
+        },
+        {
+          "stage": "HANDSHAKE",
+          "result": "NOT_EVIDENCED",
+          "detail": "needs BIDIRECTIONAL_CONNECTIVITY or BANK_STATEMENT",
+          "missing": [
+            "BIDIRECTIONAL_CONNECTIVITY"
+          ],
+          "owner": "Engineering"
+        },
+        {
+          "stage": "CAPABILITY_NEGOTIATION",
+          "result": "NOT_EVIDENCED",
+          "detail": "needs DATA_CONTRACT",
+          "missing": [
+            "DATA_CONTRACT"
+          ],
+          "owner": "Engineering"
+        },
+        {
+          "stage": "TOPOLOGY_INTEGRATION",
+          "result": "NOT_EVIDENCED",
+          "detail": "needs SERVICE_INTEGRATION",
+          "missing": [
+            "SERVICE_INTEGRATION"
+          ],
+          "owner": "Engineering (KoreMesh)"
+        },
+        {
+          "stage": "SECURITY_VALIDATION",
+          "result": "NOT_EVIDENCED",
+          "detail": "needs AUDIT_TRAIL",
+          "missing": [
+            "AUDIT_TRAIL"
+          ],
+          "owner": "Security and Compliance"
+        },
+        {
+          "stage": "INSTITUTIONAL_AUTHORIZATION",
+          "result": "NOT_EVIDENCED",
+          "detail": "needs INSTITUTION_AGREEMENT",
+          "missing": [
+            "INSTITUTION_AGREEMENT"
+          ],
+          "owner": "Institution (bank)"
+        },
+        {
+          "stage": "PRODUCTION_READINESS",
+          "result": "NOT_EVIDENCED",
+          "detail": "needs OBSERVABILITY+EVENT_DELIVERY+FAILOVER_TEST",
+          "missing": [
+            "EVENT_DELIVERY",
+            "FAILOVER_TEST",
+            "OBSERVABILITY"
+          ],
+          "owner": "Engineering"
+        },
+        {
+          "stage": "ACTIVATION",
+          "result": "NOT_EVIDENCED",
+          "detail": "needs PRODUCTION_ACCEPTANCE",
+          "missing": [
+            "PRODUCTION_ACCEPTANCE"
+          ],
+          "owner": "Institution (bank)"
+        }
+      ],
+      "operate": [
+        {
+          "stage": "CONTINUOUS_MONITORING",
+          "result": "N/A",
+          "detail": "node not active"
+        },
+        {
+          "stage": "RECONCILIATION",
+          "result": "N/A",
+          "detail": "node not active"
+        },
+        {
+          "stage": "UPGRADE",
+          "result": "N/A",
+          "detail": "node not active"
+        },
+        {
+          "stage": "RECOVERY",
+          "result": "N/A",
+          "detail": "node not active"
+        }
+      ],
+      "exit": [
+        {
+          "stage": "CONTROLLED_RETIREMENT",
+          "result": "N/A",
+          "detail": "no retirement decision recorded",
+          "missing": [],
+          "owner": "Bryan (owner)"
+        }
+      ]
+    },
+    {
+      "id": "SN-BANK-ZA-SASFIN",
+      "class": "D",
+      "category": "INSTITUTIONAL",
+      "hosting": "KORENET_HOSTED_BANK_FACING",
+      "status": "CONNECTOR_MISSING",
+      "deployableByFactory": true,
+      "currentStage": "CLASSIFICATION",
+      "nextStage": "PROVISIONING",
+      "waitingOn": {
+        "owner": "Engineering",
+        "detail": "no connector exists"
+      },
+      "onboarding": [
+        {
+          "stage": "DISCOVERY",
+          "result": "PASS",
+          "detail": "",
+          "missing": [],
+          "owner": "Engineering"
+        },
+        {
+          "stage": "CLASSIFICATION",
+          "result": "PASS",
+          "detail": "class D",
+          "missing": [],
+          "owner": "Engineering"
+        },
+        {
+          "stage": "PROVISIONING",
+          "result": "FAIL",
+          "detail": "no connector exists",
+          "missing": [],
+          "owner": "Engineering"
+        },
+        {
+          "stage": "REGISTRATION",
+          "result": "PASS",
+          "detail": "canonical registry record",
+          "missing": [],
+          "owner": "Engineering"
+        },
+        {
+          "stage": "IDENTITY_ISSUANCE",
+          "result": "NOT_EVIDENCED",
+          "detail": "needs ENROLLMENT",
+          "missing": [
+            "ENROLLMENT"
+          ],
+          "owner": "Engineering (KoreID / Entra workload identity)"
+        },
+        {
+          "stage": "CERTIFICATE_ATTESTATION",
+          "result": "NOT_EVIDENCED",
+          "detail": "needs CREDENTIAL_VALIDATION or BANK_STATEMENT",
+          "missing": [
+            "CREDENTIAL_VALIDATION"
+          ],
+          "owner": "Engineering (Key Vault certificate issuance)"
+        },
+        {
+          "stage": "TRUST_ENROLLMENT",
+          "result": "NOT_EVIDENCED",
+          "detail": "needs TRUST_RELATIONSHIP",
+          "missing": [
+            "TRUST_RELATIONSHIP"
+          ],
+          "owner": "Engineering (KSSCP trust fabric)"
+        },
+        {
+          "stage": "HANDSHAKE",
+          "result": "NOT_EVIDENCED",
+          "detail": "needs BIDIRECTIONAL_CONNECTIVITY or BANK_STATEMENT",
+          "missing": [
+            "BIDIRECTIONAL_CONNECTIVITY"
+          ],
+          "owner": "Engineering"
+        },
+        {
+          "stage": "CAPABILITY_NEGOTIATION",
+          "result": "NOT_EVIDENCED",
+          "detail": "needs DATA_CONTRACT",
+          "missing": [
+            "DATA_CONTRACT"
+          ],
+          "owner": "Engineering"
+        },
+        {
+          "stage": "TOPOLOGY_INTEGRATION",
+          "result": "NOT_EVIDENCED",
+          "detail": "needs SERVICE_INTEGRATION",
+          "missing": [
+            "SERVICE_INTEGRATION"
+          ],
+          "owner": "Engineering (KoreMesh)"
+        },
+        {
+          "stage": "SECURITY_VALIDATION",
+          "result": "NOT_EVIDENCED",
+          "detail": "needs AUDIT_TRAIL",
+          "missing": [
+            "AUDIT_TRAIL"
+          ],
+          "owner": "Security and Compliance"
+        },
+        {
+          "stage": "INSTITUTIONAL_AUTHORIZATION",
+          "result": "NOT_EVIDENCED",
+          "detail": "needs INSTITUTION_AGREEMENT",
+          "missing": [
+            "INSTITUTION_AGREEMENT"
+          ],
+          "owner": "Institution (bank)"
+        },
+        {
+          "stage": "PRODUCTION_READINESS",
+          "result": "NOT_EVIDENCED",
+          "detail": "needs OBSERVABILITY+EVENT_DELIVERY+FAILOVER_TEST",
+          "missing": [
+            "EVENT_DELIVERY",
+            "FAILOVER_TEST",
+            "OBSERVABILITY"
+          ],
+          "owner": "Engineering"
+        },
+        {
+          "stage": "ACTIVATION",
+          "result": "NOT_EVIDENCED",
+          "detail": "needs PRODUCTION_ACCEPTANCE",
+          "missing": [
+            "PRODUCTION_ACCEPTANCE"
+          ],
+          "owner": "Institution (bank)"
+        }
+      ],
+      "operate": [
+        {
+          "stage": "CONTINUOUS_MONITORING",
+          "result": "N/A",
+          "detail": "node not active"
+        },
+        {
+          "stage": "RECONCILIATION",
+          "result": "N/A",
+          "detail": "node not active"
+        },
+        {
+          "stage": "UPGRADE",
+          "result": "N/A",
+          "detail": "node not active"
+        },
+        {
+          "stage": "RECOVERY",
+          "result": "N/A",
+          "detail": "node not active"
+        }
+      ],
+      "exit": [
+        {
+          "stage": "CONTROLLED_RETIREMENT",
+          "result": "N/A",
+          "detail": "no retirement decision recorded",
+          "missing": [],
+          "owner": "Bryan (owner)"
+        }
+      ]
+    },
+    {
+      "id": "SN-BANK-ZA-UBANK",
+      "class": "D",
+      "category": "INSTITUTIONAL",
+      "hosting": "KORENET_HOSTED_BANK_FACING",
+      "status": "CONNECTOR_MISSING",
+      "deployableByFactory": true,
+      "currentStage": "CLASSIFICATION",
+      "nextStage": "PROVISIONING",
+      "waitingOn": {
+        "owner": "Engineering",
+        "detail": "no connector exists"
+      },
+      "onboarding": [
+        {
+          "stage": "DISCOVERY",
+          "result": "PASS",
+          "detail": "",
+          "missing": [],
+          "owner": "Engineering"
+        },
+        {
+          "stage": "CLASSIFICATION",
+          "result": "PASS",
+          "detail": "class D",
+          "missing": [],
+          "owner": "Engineering"
+        },
+        {
+          "stage": "PROVISIONING",
+          "result": "FAIL",
+          "detail": "no connector exists",
+          "missing": [],
+          "owner": "Engineering"
+        },
+        {
+          "stage": "REGISTRATION",
+          "result": "PASS",
+          "detail": "canonical registry record",
+          "missing": [],
+          "owner": "Engineering"
+        },
+        {
+          "stage": "IDENTITY_ISSUANCE",
+          "result": "NOT_EVIDENCED",
+          "detail": "needs ENROLLMENT",
+          "missing": [
+            "ENROLLMENT"
+          ],
+          "owner": "Engineering (KoreID / Entra workload identity)"
+        },
+        {
+          "stage": "CERTIFICATE_ATTESTATION",
+          "result": "NOT_EVIDENCED",
+          "detail": "needs CREDENTIAL_VALIDATION or BANK_STATEMENT",
+          "missing": [
+            "CREDENTIAL_VALIDATION"
+          ],
+          "owner": "Engineering (Key Vault certificate issuance)"
+        },
+        {
+          "stage": "TRUST_ENROLLMENT",
+          "result": "NOT_EVIDENCED",
+          "detail": "needs TRUST_RELATIONSHIP",
+          "missing": [
+            "TRUST_RELATIONSHIP"
+          ],
+          "owner": "Engineering (KSSCP trust fabric)"
+        },
+        {
+          "stage": "HANDSHAKE",
+          "result": "NOT_EVIDENCED",
+          "detail": "needs BIDIRECTIONAL_CONNECTIVITY or BANK_STATEMENT",
+          "missing": [
+            "BIDIRECTIONAL_CONNECTIVITY"
+          ],
+          "owner": "Engineering"
+        },
+        {
+          "stage": "CAPABILITY_NEGOTIATION",
+          "result": "NOT_EVIDENCED",
+          "detail": "needs DATA_CONTRACT",
+          "missing": [
+            "DATA_CONTRACT"
+          ],
+          "owner": "Engineering"
+        },
+        {
+          "stage": "TOPOLOGY_INTEGRATION",
+          "result": "NOT_EVIDENCED",
+          "detail": "needs SERVICE_INTEGRATION",
+          "missing": [
+            "SERVICE_INTEGRATION"
+          ],
+          "owner": "Engineering (KoreMesh)"
+        },
+        {
+          "stage": "SECURITY_VALIDATION",
+          "result": "NOT_EVIDENCED",
+          "detail": "needs AUDIT_TRAIL",
+          "missing": [
+            "AUDIT_TRAIL"
+          ],
+          "owner": "Security and Compliance"
+        },
+        {
+          "stage": "INSTITUTIONAL_AUTHORIZATION",
+          "result": "NOT_EVIDENCED",
+          "detail": "needs INSTITUTION_AGREEMENT",
+          "missing": [
+            "INSTITUTION_AGREEMENT"
+          ],
+          "owner": "Institution (bank)"
+        },
+        {
+          "stage": "PRODUCTION_READINESS",
+          "result": "NOT_EVIDENCED",
+          "detail": "needs OBSERVABILITY+EVENT_DELIVERY+FAILOVER_TEST",
+          "missing": [
+            "EVENT_DELIVERY",
+            "FAILOVER_TEST",
+            "OBSERVABILITY"
+          ],
+          "owner": "Engineering"
+        },
+        {
+          "stage": "ACTIVATION",
+          "result": "NOT_EVIDENCED",
+          "detail": "needs PRODUCTION_ACCEPTANCE",
+          "missing": [
+            "PRODUCTION_ACCEPTANCE"
+          ],
+          "owner": "Institution (bank)"
+        }
+      ],
+      "operate": [
+        {
+          "stage": "CONTINUOUS_MONITORING",
+          "result": "N/A",
+          "detail": "node not active"
+        },
+        {
+          "stage": "RECONCILIATION",
+          "result": "N/A",
+          "detail": "node not active"
+        },
+        {
+          "stage": "UPGRADE",
+          "result": "N/A",
+          "detail": "node not active"
+        },
+        {
+          "stage": "RECOVERY",
+          "result": "N/A",
+          "detail": "node not active"
+        }
+      ],
+      "exit": [
+        {
+          "stage": "CONTROLLED_RETIREMENT",
+          "result": "N/A",
+          "detail": "no retirement decision recorded",
+          "missing": [],
+          "owner": "Bryan (owner)"
+        }
+      ]
+    },
+    {
+      "id": "SN-BANK-ZA-EML-MUTUAL",
+      "class": "D",
+      "category": "INSTITUTIONAL",
+      "hosting": "KORENET_HOSTED_BANK_FACING",
+      "status": "CONNECTOR_MISSING",
+      "deployableByFactory": true,
+      "currentStage": "CLASSIFICATION",
+      "nextStage": "PROVISIONING",
+      "waitingOn": {
+        "owner": "Engineering",
+        "detail": "no connector exists"
+      },
+      "onboarding": [
+        {
+          "stage": "DISCOVERY",
+          "result": "PASS",
+          "detail": "",
+          "missing": [],
+          "owner": "Engineering"
+        },
+        {
+          "stage": "CLASSIFICATION",
+          "result": "PASS",
+          "detail": "class D",
+          "missing": [],
+          "owner": "Engineering"
+        },
+        {
+          "stage": "PROVISIONING",
+          "result": "FAIL",
+          "detail": "no connector exists",
+          "missing": [],
+          "owner": "Engineering"
+        },
+        {
+          "stage": "REGISTRATION",
+          "result": "PASS",
+          "detail": "canonical registry record",
+          "missing": [],
+          "owner": "Engineering"
+        },
+        {
+          "stage": "IDENTITY_ISSUANCE",
+          "result": "NOT_EVIDENCED",
+          "detail": "needs ENROLLMENT",
+          "missing": [
+            "ENROLLMENT"
+          ],
+          "owner": "Engineering (KoreID / Entra workload identity)"
+        },
+        {
+          "stage": "CERTIFICATE_ATTESTATION",
+          "result": "NOT_EVIDENCED",
+          "detail": "needs CREDENTIAL_VALIDATION or BANK_STATEMENT",
+          "missing": [
+            "CREDENTIAL_VALIDATION"
+          ],
+          "owner": "Engineering (Key Vault certificate issuance)"
+        },
+        {
+          "stage": "TRUST_ENROLLMENT",
+          "result": "NOT_EVIDENCED",
+          "detail": "needs TRUST_RELATIONSHIP",
+          "missing": [
+            "TRUST_RELATIONSHIP"
+          ],
+          "owner": "Engineering (KSSCP trust fabric)"
+        },
+        {
+          "stage": "HANDSHAKE",
+          "result": "NOT_EVIDENCED",
+          "detail": "needs BIDIRECTIONAL_CONNECTIVITY or BANK_STATEMENT",
+          "missing": [
+            "BIDIRECTIONAL_CONNECTIVITY"
+          ],
+          "owner": "Engineering"
+        },
+        {
+          "stage": "CAPABILITY_NEGOTIATION",
+          "result": "NOT_EVIDENCED",
+          "detail": "needs DATA_CONTRACT",
+          "missing": [
+            "DATA_CONTRACT"
+          ],
+          "owner": "Engineering"
+        },
+        {
+          "stage": "TOPOLOGY_INTEGRATION",
+          "result": "NOT_EVIDENCED",
+          "detail": "needs SERVICE_INTEGRATION",
+          "missing": [
+            "SERVICE_INTEGRATION"
+          ],
+          "owner": "Engineering (KoreMesh)"
+        },
+        {
+          "stage": "SECURITY_VALIDATION",
+          "result": "NOT_EVIDENCED",
+          "detail": "needs AUDIT_TRAIL",
+          "missing": [
+            "AUDIT_TRAIL"
+          ],
+          "owner": "Security and Compliance"
+        },
+        {
+          "stage": "INSTITUTIONAL_AUTHORIZATION",
+          "result": "NOT_EVIDENCED",
+          "detail": "needs INSTITUTION_AGREEMENT",
+          "missing": [
+            "INSTITUTION_AGREEMENT"
+          ],
+          "owner": "Institution (bank)"
+        },
+        {
+          "stage": "PRODUCTION_READINESS",
+          "result": "NOT_EVIDENCED",
+          "detail": "needs OBSERVABILITY+EVENT_DELIVERY+FAILOVER_TEST",
+          "missing": [
+            "EVENT_DELIVERY",
+            "FAILOVER_TEST",
+            "OBSERVABILITY"
+          ],
+          "owner": "Engineering"
+        },
+        {
+          "stage": "ACTIVATION",
+          "result": "NOT_EVIDENCED",
+          "detail": "needs PRODUCTION_ACCEPTANCE",
+          "missing": [
+            "PRODUCTION_ACCEPTANCE"
+          ],
+          "owner": "Institution (bank)"
+        }
+      ],
+      "operate": [
+        {
+          "stage": "CONTINUOUS_MONITORING",
+          "result": "N/A",
+          "detail": "node not active"
+        },
+        {
+          "stage": "RECONCILIATION",
+          "result": "N/A",
+          "detail": "node not active"
+        },
+        {
+          "stage": "UPGRADE",
+          "result": "N/A",
+          "detail": "node not active"
+        },
+        {
+          "stage": "RECOVERY",
+          "result": "N/A",
+          "detail": "node not active"
+        }
+      ],
+      "exit": [
+        {
+          "stage": "CONTROLLED_RETIREMENT",
+          "result": "N/A",
+          "detail": "no retirement decision recorded",
+          "missing": [],
+          "owner": "Bryan (owner)"
+        }
+      ]
+    },
+    {
+      "id": "SN-BANK-ZA-STANLIB",
       "class": "D",
       "category": "INSTITUTIONAL",
       "hosting": "KORENET_HOSTED_BANK_FACING",
@@ -5538,12 +6707,19 @@
     "SN-BANK-ZA-BIDVEST",
     "SN-BANK-ZA-CAPITEC",
     "SN-BANK-ZA-CAPITEC-BUSINESS",
+    "SN-BANK-ZA-DISCOVERY",
+    "SN-BANK-ZA-EML-MUTUAL",
     "SN-BANK-ZA-FNB",
+    "SN-BANK-ZA-GRINDROD",
     "SN-BANK-ZA-INVESTEC",
     "SN-BANK-ZA-ITHALA",
     "SN-BANK-ZA-NEDBANK",
+    "SN-BANK-ZA-RMB",
+    "SN-BANK-ZA-SASFIN",
     "SN-BANK-ZA-STANDARDBANK",
+    "SN-BANK-ZA-STANLIB",
     "SN-BANK-ZA-TYMEBANK",
+    "SN-BANK-ZA-UBANK",
     "SN-CHAIN-KORECHAIN",
     "SN-CORE-KOREID",
     "SN-CORE-KOREORACLE",
@@ -5715,6 +6891,90 @@
       },
       {
         "from": "SN-BANK-ZA-BANKZERO",
+        "to": "CP-KOREFABRIC-WRITE-GATE",
+        "kind": "WRITE_GATE",
+        "observed": false
+      },
+      {
+        "from": "SN-BANK-ZA-RMB",
+        "to": "SN-CORE-KOREMESH",
+        "kind": "COORDINATED_BY",
+        "observed": false
+      },
+      {
+        "from": "SN-BANK-ZA-RMB",
+        "to": "CP-KOREFABRIC-WRITE-GATE",
+        "kind": "WRITE_GATE",
+        "observed": false
+      },
+      {
+        "from": "SN-BANK-ZA-DISCOVERY",
+        "to": "SN-CORE-KOREMESH",
+        "kind": "COORDINATED_BY",
+        "observed": false
+      },
+      {
+        "from": "SN-BANK-ZA-DISCOVERY",
+        "to": "CP-KOREFABRIC-WRITE-GATE",
+        "kind": "WRITE_GATE",
+        "observed": false
+      },
+      {
+        "from": "SN-BANK-ZA-GRINDROD",
+        "to": "SN-CORE-KOREMESH",
+        "kind": "COORDINATED_BY",
+        "observed": false
+      },
+      {
+        "from": "SN-BANK-ZA-GRINDROD",
+        "to": "CP-KOREFABRIC-WRITE-GATE",
+        "kind": "WRITE_GATE",
+        "observed": false
+      },
+      {
+        "from": "SN-BANK-ZA-SASFIN",
+        "to": "SN-CORE-KOREMESH",
+        "kind": "COORDINATED_BY",
+        "observed": false
+      },
+      {
+        "from": "SN-BANK-ZA-SASFIN",
+        "to": "CP-KOREFABRIC-WRITE-GATE",
+        "kind": "WRITE_GATE",
+        "observed": false
+      },
+      {
+        "from": "SN-BANK-ZA-UBANK",
+        "to": "SN-CORE-KOREMESH",
+        "kind": "COORDINATED_BY",
+        "observed": false
+      },
+      {
+        "from": "SN-BANK-ZA-UBANK",
+        "to": "CP-KOREFABRIC-WRITE-GATE",
+        "kind": "WRITE_GATE",
+        "observed": false
+      },
+      {
+        "from": "SN-BANK-ZA-EML-MUTUAL",
+        "to": "SN-CORE-KOREMESH",
+        "kind": "COORDINATED_BY",
+        "observed": false
+      },
+      {
+        "from": "SN-BANK-ZA-EML-MUTUAL",
+        "to": "CP-KOREFABRIC-WRITE-GATE",
+        "kind": "WRITE_GATE",
+        "observed": false
+      },
+      {
+        "from": "SN-BANK-ZA-STANLIB",
+        "to": "SN-CORE-KOREMESH",
+        "kind": "COORDINATED_BY",
+        "observed": false
+      },
+      {
+        "from": "SN-BANK-ZA-STANLIB",
         "to": "CP-KOREFABRIC-WRITE-GATE",
         "kind": "WRITE_GATE",
         "observed": false
@@ -5921,6 +7181,34 @@
       },
       {
         "node": "SN-BANK-ZA-BANKZERO",
+        "gap": "no class C/B SuperNode registered; falls back to root"
+      },
+      {
+        "node": "SN-BANK-ZA-RMB",
+        "gap": "no class C/B SuperNode registered; falls back to root"
+      },
+      {
+        "node": "SN-BANK-ZA-DISCOVERY",
+        "gap": "no class C/B SuperNode registered; falls back to root"
+      },
+      {
+        "node": "SN-BANK-ZA-GRINDROD",
+        "gap": "no class C/B SuperNode registered; falls back to root"
+      },
+      {
+        "node": "SN-BANK-ZA-SASFIN",
+        "gap": "no class C/B SuperNode registered; falls back to root"
+      },
+      {
+        "node": "SN-BANK-ZA-UBANK",
+        "gap": "no class C/B SuperNode registered; falls back to root"
+      },
+      {
+        "node": "SN-BANK-ZA-EML-MUTUAL",
+        "gap": "no class C/B SuperNode registered; falls back to root"
+      },
+      {
+        "node": "SN-BANK-ZA-STANLIB",
         "gap": "no class C/B SuperNode registered; falls back to root"
       },
       {
