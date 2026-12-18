@@ -893,6 +893,28 @@ class TestEngineFlow(unittest.TestCase):
         self.assertEqual(result.error_code, "BANK_EVIDENCE_PROVIDER_UNAVAILABLE")
         self.assertFalse(engine.reconcile(ins.payment_id).settled)
 
+    def test_production_ingest_rejects_conflicting_instruction_metadata(self):
+        for fields in (
+            {"uetr": "fixture-other-uetr"},
+            {"end_to_end_id": "fixture-other-reference"},
+            {"expected_currency_or_asset": "EUR"},
+            {"expected_amount": "101"},
+            {"expected_amount": "invalid"},
+        ):
+            with self.subTest(fields=fields):
+                engine = _engine(require_authenticated_bank_evidence=True)
+                instruction = SettlementInstruction(
+                    origin="ISO20022", payload=PACS008_XML, **fields
+                )
+                result = engine.ingest(instruction)
+                self.assertIn(result.state, ("REVIEW", "BLOCKED"))
+                self.assertTrue(
+                    any(
+                        event.error_code == "INSTRUCTION_TERMS_CONFLICT"
+                        for event in engine.error_router.emitted
+                    )
+                )
+
     def test_production_bank_credit_requires_exact_customer_evidence(self):
         class FixtureVerifier:
             def authenticate(self, source, payload):
@@ -945,26 +967,47 @@ class TestEngineFlow(unittest.TestCase):
             )
             self.assertEqual(result.state, "SETTLEMENT_PENDING")
             self.assertEqual(result.error_code, "BANK_CUSTOMER_CREDIT_UNVERIFIED")
+        inst.settlement_beneficiary_token = "other-account"
+        result = engine.record_external_settlement(
+            ins.payment_id, {**evidence, "beneficiary_endpoint_token": "other-account"}
+        )
+        self.assertEqual(result.error_code, "BANK_CUSTOMER_CREDIT_UNVERIFIED")
+        inst.settlement_beneficiary_token = ""
         result = engine.record_external_settlement(ins.payment_id, evidence)
         self.assertEqual(result.state, "RECONCILIATION_PENDING")
-        engine.ledger.record_entry(
-            {
-                "payment_id": ins.payment_id,
-                "amount": "100.00",
-                "currency": "USD",
-                "beneficiary_endpoint_token": "TOKENIZED-ACC-42",
-            }
-        )
-        self.assertFalse(engine.reconcile(ins.payment_id).settled)
-        engine.ledger.record_entry(
-            {
-                "payment_id": ins.payment_id,
-                "amount": "100.00",
-                "currency": "USD",
-                "beneficiary_endpoint_token": "TOKENIZED-ACC-42",
-                "external_reference": "fixture-verified-ref",
-            }
-        )
+
+        ledger_entry = {
+            "payment_id": ins.payment_id,
+            "uetr": inst.uetr,
+            "amount": "100.00",
+            "currency": "USD",
+            "beneficiary_endpoint_token": "TOKENIZED-ACC-42",
+            "external_reference": "fixture-verified-ref",
+        }
+        for field in (
+            "uetr",
+            "amount",
+            "currency",
+            "beneficiary_endpoint_token",
+            "external_reference",
+        ):
+            with self.subTest(missing=field):
+                engine.ledger.record_entry(
+                    {k: v for k, v in ledger_entry.items() if k != field}
+                )
+                self.assertFalse(engine.reconcile(ins.payment_id).settled)
+        for altered in (
+            {"uetr": "other-payment"},
+            {"amount": "99.99"},
+            {"amount": "nan"},
+            {"currency": "EUR"},
+            {"beneficiary_endpoint_token": "other-account"},
+            {"external_reference": "other-reference"},
+        ):
+            with self.subTest(altered=altered):
+                engine.ledger.record_entry({**ledger_entry, **altered})
+                self.assertFalse(engine.reconcile(ins.payment_id).settled)
+        engine.ledger.record_entry(ledger_entry)
         self.assertTrue(engine.reconcile(ins.payment_id).settled)
 
     def test_settled_requires_reconciliation(self):
@@ -1385,6 +1428,16 @@ class TestProductionWiring(unittest.TestCase):
         sender = "0x000000000000000000000000000000000000c0De"
         attacker = "0x000000000000000000000000000000000000bAd"
 
+        queried_hashes = []
+
+        class FixtureWeb3:
+            @staticmethod
+            def to_checksum_address(value):
+                if not isinstance(value, str) or len(value) != 42:
+                    raise ValueError("invalid fixture address")
+                int(value[2:], 16)
+                return value.lower()
+
         class Eth:
             chain_id = 7777
 
@@ -1394,6 +1447,7 @@ class TestProductionWiring(unittest.TestCase):
 
             @staticmethod
             def get_transaction(tx_hash):
+                queried_hashes.append(tx_hash)
                 return {"from": attacker, "to": dest, "value": 10**18, "input": "0x"}
 
         gateway = KoreChainDLTGateway()
@@ -1409,11 +1463,15 @@ class TestProductionWiring(unittest.TestCase):
             dlt_amount="1",
             dlt_transaction_hash="0xabc",
         )
-        with patch.dict("os.environ", {"KORECHAIN_SETTLEMENT_TOKEN": ""}):
+        with (
+            patch.dict("os.environ", {"KORECHAIN_SETTLEMENT_TOKEN": ""}),
+            patch.dict(sys.modules, {"web3": SimpleNamespace(Web3=FixtureWeb3)}),
+        ):
             result = gateway.broadcast(
                 RouteCandidate(route_type="DLT_NATIVE"), instruction
             )
 
+        self.assertEqual(queried_hashes, ["0xabc"])
         self.assertFalse(result["accepted"])
         self.assertEqual(result["transaction_hash"], "0xabc")
         self.assertIn("DLT_TX_ADOPTION_FAILED", result["error"])

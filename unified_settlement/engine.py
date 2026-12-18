@@ -417,6 +417,32 @@ class UnifiedSettlementEngine:
             )
         tx = doc.transactions[0]
         ins.transaction = tx
+        if self.require_authenticated_bank_evidence:
+            # Caller metadata cannot redefine the canonical pacs.008 economics
+            # or identity that the bank submission and evidence must share.
+            conflicts = (
+                (ins.uetr, tx.uetr),
+                (ins.end_to_end_id, tx.end_to_end_id),
+                (ins.expected_currency_or_asset, tx.currency),
+            )
+            try:
+                amount_conflict = bool(ins.expected_amount) and (
+                    Decimal(str(ins.expected_amount)) != Decimal(str(tx.amount))
+                )
+            except (InvalidOperation, ValueError, TypeError):
+                amount_conflict = True
+            if amount_conflict or any(
+                supplied and original and supplied != original
+                for supplied, original in conflicts
+            ):
+                raise SettlementBlocked(
+                    "BLOCK_IF_SOURCE_FORMAT_INVALID",
+                    "INSTRUCTION_TERMS_CONFLICT",
+                    "request metadata conflicts with the validated pacs.008",
+                    category="SETTLEMENT",
+                    correlation_id=ins.correlation_id,
+                    payment_id=ins.payment_id,
+                )
         ins.end_to_end_id = ins.end_to_end_id or tx.end_to_end_id
         ins.uetr = ins.uetr or tx.uetr
         ins.tx_id = ins.tx_id or tx.tx_id
@@ -1559,32 +1585,79 @@ class UnifiedSettlementEngine:
         authenticated the entire evidence payload. A transport acknowledgement,
         internal balance, or correspondent credit is insufficient.
         """
-        account = ins.settlement_beneficiary_token or (
+        terms = self._bank_instruction_terms(ins)
+        if terms is None:
+            return False
+        account, uetr, expected_amount, currency = terms
+        try:
+            amount = Decimal(str(evidence.get("amount", "")))
+        except (InvalidOperation, ValueError, TypeError):
+            return False
+        return (
+            amount.is_finite()
+            and amount == expected_amount
+            and evidence.get("currency") == currency
+            and evidence.get("uetr") == uetr
+            and evidence.get("beneficiary_endpoint_token") == account
+            and evidence.get("customer_credit_confirmed") is True
+            and evidence.get("funds_available") is True
+        )
+
+    @staticmethod
+    def _bank_instruction_terms(ins: SettlementInstruction):
+        """Derive terms from the resolved original instruction, not request hints."""
+        tx = ins.transaction
+        account = (
             ins.parties.settlement_account.account_id
             if ins.parties and ins.parties.settlement_account
             else ""
         )
         if not (
-            account
-            and ins.uetr
-            and ins.expected_amount
-            and ins.expected_currency_or_asset
+            tx
+            and account
+            and tx.uetr
+            and ins.uetr == tx.uetr
+            and tx.currency
+            and ins.expected_currency_or_asset == tx.currency
         ):
-            return False
+            return None
+        if (
+            ins.settlement_beneficiary_token
+            and ins.settlement_beneficiary_token != account
+        ):
+            return None
         try:
-            amount = Decimal(str(evidence.get("amount", "")))
-            expected_amount = Decimal(str(ins.expected_amount))
+            amount = Decimal(str(tx.amount))
+            expected = Decimal(str(ins.expected_amount))
+        except (InvalidOperation, ValueError, TypeError):
+            return None
+        if not amount.is_finite() or not expected.is_finite() or amount <= 0:
+            return None
+        if amount != expected:
+            return None
+        return account, tx.uetr, amount, tx.currency
+
+    def _bank_ledger_terms_match(
+        self, ins: SettlementInstruction, entry: Dict[str, Any]
+    ) -> bool:
+        terms = self._bank_instruction_terms(ins)
+        if terms is None:
+            return False
+        account, uetr, expected_amount, currency = terms
+        try:
+            amount = Decimal(str(entry.get("amount", entry.get("AMOUNT", ""))))
         except (InvalidOperation, ValueError, TypeError):
             return False
         return (
             amount.is_finite()
-            and amount > 0
             and amount == expected_amount
-            and evidence.get("currency") == ins.expected_currency_or_asset
-            and evidence.get("uetr") == ins.uetr
-            and evidence.get("beneficiary_endpoint_token") == account
-            and evidence.get("customer_credit_confirmed") is True
-            and evidence.get("funds_available") is True
+            and entry.get("payment_id", entry.get("PAYMENT_ID")) == ins.payment_id
+            and entry.get("uetr", entry.get("UETR")) == uetr
+            and entry.get("currency", entry.get("CURRENCY")) == currency
+            and entry.get(
+                "beneficiary_endpoint_token", entry.get("BENEFICIARY_ENDPOINT_TOKEN")
+            )
+            == account
         )
 
     def _missing_evidence(
@@ -1669,8 +1742,15 @@ class UnifiedSettlementEngine:
                         correlation_id=ins.correlation_id,
                         payment_id=ins.payment_id,
                     )
-            except InvalidOperation:
-                pass
+            except (InvalidOperation, ValueError, TypeError):
+                raise SettlementBlocked(
+                    "BLOCK_IF_RECONCILIATION_FAILS",
+                    "AMOUNT_INVALID",
+                    "external amount is not a valid decimal",
+                    category="SETTLEMENT",
+                    correlation_id=ins.correlation_id,
+                    payment_id=ins.payment_id,
+                ) from None
         ccy = (
             evidence.get("currency")
             or evidence.get("currency_or_asset")
@@ -1870,6 +1950,15 @@ class UnifiedSettlementEngine:
                         "BLOCK_IF_RECONCILIATION_FAILS",
                         "BANK_RECONCILIATION_REFERENCE_MISMATCH",
                         "ledger must link the independently authenticated bank reference",
+                        category="SETTLEMENT",
+                        correlation_id=ins.correlation_id,
+                        payment_id=ins.payment_id,
+                    )
+                if not on_us and not self._bank_ledger_terms_match(ins, entry):
+                    raise SettlementBlocked(
+                        "BLOCK_IF_RECONCILIATION_FAILS",
+                        "BANK_RECONCILIATION_TERMS_MISMATCH",
+                        "ledger must match the bank-confirmed UETR, amount, currency and customer account",
                         category="SETTLEMENT",
                         correlation_id=ins.correlation_id,
                         payment_id=ins.payment_id,

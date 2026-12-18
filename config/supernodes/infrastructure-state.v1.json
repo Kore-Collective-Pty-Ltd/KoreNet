@@ -6914,21 +6914,9 @@
         "observed": false
       },
       {
-        "from": "SN-BANK-ZA-DISCOVERY",
-        "to": "CP-KOREFABRIC-WRITE-GATE",
-        "kind": "WRITE_GATE",
-        "observed": false
-      },
-      {
         "from": "SN-BANK-ZA-GRINDROD",
         "to": "SN-CORE-KOREMESH",
         "kind": "COORDINATED_BY",
-        "observed": false
-      },
-      {
-        "from": "SN-BANK-ZA-GRINDROD",
-        "to": "CP-KOREFABRIC-WRITE-GATE",
-        "kind": "WRITE_GATE",
         "observed": false
       },
       {
@@ -6938,21 +6926,9 @@
         "observed": false
       },
       {
-        "from": "SN-BANK-ZA-SASFIN",
-        "to": "CP-KOREFABRIC-WRITE-GATE",
-        "kind": "WRITE_GATE",
-        "observed": false
-      },
-      {
         "from": "SN-BANK-ZA-UBANK",
         "to": "SN-CORE-KOREMESH",
         "kind": "COORDINATED_BY",
-        "observed": false
-      },
-      {
-        "from": "SN-BANK-ZA-UBANK",
-        "to": "CP-KOREFABRIC-WRITE-GATE",
-        "kind": "WRITE_GATE",
         "observed": false
       },
       {
@@ -6962,21 +6938,9 @@
         "observed": false
       },
       {
-        "from": "SN-BANK-ZA-EML-MUTUAL",
-        "to": "CP-KOREFABRIC-WRITE-GATE",
-        "kind": "WRITE_GATE",
-        "observed": false
-      },
-      {
         "from": "SN-BANK-ZA-STANLIB",
         "to": "SN-CORE-KOREMESH",
         "kind": "COORDINATED_BY",
-        "observed": false
-      },
-      {
-        "from": "SN-BANK-ZA-STANLIB",
-        "to": "CP-KOREFABRIC-WRITE-GATE",
-        "kind": "WRITE_GATE",
         "observed": false
       },
       {
