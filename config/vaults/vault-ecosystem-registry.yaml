@@ -60,6 +60,28 @@ families:
     bridge: vale
     status: PENDING-KEYGEN
 
+  omega777_barclays_tokenisation_m1:
+    configRef: config/vaults/omega777-barclays-tokenisation-m1-vault.yaml
+    fleetAgent: krypto
+    type: operational
+    vaultClass: OMEGA777
+    bank: Barclays Bank PLC
+    chains: [korechain-mainnet, amitis-network]
+    assets: [USD, M1/KUSDv2, AMTS]
+    assetBindings:
+      M1:
+        tokenSymbol: KUSDv2
+        chain: korechain-mainnet
+        chainId: 7777
+        contract: "0x7AC4eD71F628501C596eeC7fC7Cc367bbe2a6df9"
+        decimals: 6
+      AMTS:
+        chain: amitis-network
+        chainIdText: amitis-network
+        nativeDenom: uamts
+    purpose: WORLD_BANK_TOKENISATION_M1_SYNC
+    status: DECLARATION_ONLY_PENDING_KEYGEN
+
 crossIntegrationTargets:
   - KoreChain
   - KoreBridge

@@ -117,6 +117,8 @@ class RtgsPaymentRequest(BaseModel):
     lickSignature: str = "SOVEREIGN_PAYROLL"
     beneficiaryBranch: str = ""
     sourceBranch: str = ""
+    transport: str = ""
+    railTransport: Optional[str] = None
 
 
 class PasaPaymentRequest(RtgsPaymentRequest):
@@ -161,7 +163,11 @@ def _payment_request_from_rails_body(
         payment_reference=ref,
         rail_type=rail_type,
         urgency=urgency,
-        metadata={"lickSignature": body.lickSignature},
+        transport=(body.railTransport or body.transport or ""),
+        metadata={
+            "lickSignature": body.lickSignature,
+            "rail_transport": body.railTransport or body.transport or "",
+        },
     )
 
 

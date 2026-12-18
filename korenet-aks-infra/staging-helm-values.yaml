@@ -49,7 +49,7 @@ korenet-api:
     - name: GrpcServices__FabricData
       value: "http://fabric-data.default.svc.cluster.local:5001"
     - name: MessageBus__Host
-      value: "korenet-servicebus-premium.servicebus.windows.net"
+      value: "korenet-sbus-alias.servicebus.windows.net"
     - name: MessageBus__Port
       value: "443"
     - name: SERVICEBUS_CONNECTION_STRING
@@ -134,7 +134,7 @@ fabric-data:
     - name: GRPC_PORT
       value: "50051"
     - name: MessageBus__Host
-      value: "korenet-servicebus-premium.servicebus.windows.net"
+      value: "korenet-sbus-alias.servicebus.windows.net"
     - name: MessageBus__Port
       value: "443"
     - name: SERVICEBUS_CONNECTION_STRING

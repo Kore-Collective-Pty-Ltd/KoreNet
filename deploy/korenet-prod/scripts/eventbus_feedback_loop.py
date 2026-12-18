@@ -29,7 +29,7 @@ logging.basicConfig(
 logger = logging.getLogger(__name__)
 
 SERVICE_BUS_NAMESPACE = os.getenv(
-    "SERVICE_BUS_NAMESPACE", "korenet-servicebus-premium.servicebus.windows.net"
+    "SERVICE_BUS_NAMESPACE", "korenet-sbus-alias.servicebus.windows.net"
 )
 TOPIC_NAME = os.getenv("ROLLOUT_TOPIC", "rollout-events")
 SUBSCRIPTION_NAME = os.getenv("ROLLOUT_SUBSCRIPTION", "feedback-loop")

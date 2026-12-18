@@ -36,7 +36,7 @@ data:
   EVENTCOMPLIANCE_AUTH_ENFORCE: "false"
   # Set to the namespace FQDN to fan control events onto the bus; the pod's
   # workload identity must hold "Azure Service Bus Data Sender" on the topic.
-  SERVICE_BUS_NAMESPACE_FQDN: "korenet-servicebus-premium.servicebus.windows.net"
+  SERVICE_BUS_NAMESPACE_FQDN: "korenet-sbus-alias.servicebus.windows.net"
   # Live ingestion (the consumer). Leave EVENTCOMPLIANCE_INPUT_TOPICS empty to run
   # API-only/shadow; set it to a comma-separated topic list to start the read-only
   # peek-lock consumer that feeds observed workflow events into reconciliation. The

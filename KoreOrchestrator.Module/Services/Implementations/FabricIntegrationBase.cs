@@ -29,7 +29,7 @@ public abstract class FabricIntegrationBase
     {
         _serviceName = serviceName;
         _logger = logger;
-        _serviceBusNamespace = "korenet-servicebus-premium.servicebus.windows.net";
+        _serviceBusNamespace = "korenet-sbus-alias.servicebus.windows.net";
 
         _grpcChannel = GrpcChannel.ForAddress(fabricGrpcEndpoint);
 

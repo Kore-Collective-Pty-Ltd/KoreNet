@@ -4,7 +4,7 @@ registry:
   requireRemoteDigest: true
 endpoints:
   workflowEngine: https://api.korenet.cloud
-  serviceBusNamespace: korenet-servicebus-premium.servicebus.windows.net
+  serviceBusNamespace: korenet-sbus-alias.servicebus.windows.net
   eventHubNamespace: korenet-eventhub-ns.servicebus.windows.net
   eventGridTopic: https://egt-benjii-prime.eastus-1.eventgrid.azure.net/api/events
   dependencyHealth: https://api.korenet.cloud/health/live,https://mcp-vectormesh.korenet.cloud/healthz

@@ -66,7 +66,7 @@ CSI_MOUNT = Path("/mnt/abnamro-swift-initiate")
 TIMEOUT_S = 120
 
 AUDIT_TOPIC = "korenet-payment-events"
-SB_NAMESPACE = "korenet-servicebus-premium.servicebus.windows.net"
+SB_NAMESPACE = "korenet-sbus-alias.servicebus.windows.net"
 
 # Corridor binding — the wire is fixed to this route by the runbook spec.
 SENDER_ACCOUNT = "SOV-ABNANL2A-487256901234"

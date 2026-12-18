@@ -924,7 +924,7 @@ spec:
                 name: bank-ledger-puller-config
             env:
             - name: FEEDBACK_SERVICEBUS_NAMESPACE
-              value: "korenet-servicebus-premium.servicebus.windows.net"
+              value: "korenet-sbus-alias.servicebus.windows.net"
             - name: BANK_SECRETS_DIR
               value: "/mnt/bank-secrets"
             - name: KORENET_MTLS_CLIENT_CERT

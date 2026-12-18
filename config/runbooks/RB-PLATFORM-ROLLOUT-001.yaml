@@ -7,7 +7,6 @@ confirmationPhrase: "CONFIRM RUNBOOK EXECUTION: RB-PLATFORM-ROLLOUT-001"
 
 contract:
   movesMoney: true
-  observeOnly: false
   setsCustomerVisible: false
   pnrPreflightRequired: true
   approvalEnvelopeRequired: true

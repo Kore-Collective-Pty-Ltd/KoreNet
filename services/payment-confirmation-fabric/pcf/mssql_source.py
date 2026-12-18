@@ -141,7 +141,7 @@ def _normalize_dsn(raw: str) -> str:
       - ODBC:   Driver={...};Server=...;Database=...;UID=...;PWD=...
       - ADO.NET: Server=tcp:h,1433;Database=d;User ID=u;Password=p;Encrypt=...
       - URL:    mssql[+pyodbc]://user:pass@host:port/db?driver=...&Encrypt=yes
-    Injects Driver (PCF_MSSQL_ODBC_DRIVER override), Encrypt=yes and
+    Injects Driver (PCF_MSSQL_ODBC_DRIVER override), Encrypt=Strict and
     ApplicationIntent=ReadOnly when absent. Fails closed on anything that
     does not look like a connection string.
     """
@@ -174,7 +174,7 @@ def _normalize_dsn(raw: str) -> str:
         dsn = f"Driver={{{os.environ.get(_DRIVER_ENV, _DEFAULT_DRIVER)}}};" + dsn
         low = dsn.lower()
     if "encrypt=" not in low:
-        dsn += ";Encrypt=yes"
+        dsn += ";Encrypt=Strict"
     if "applicationintent=" not in low and "application intent=" not in low:
         dsn += ";ApplicationIntent=ReadOnly"
     return dsn

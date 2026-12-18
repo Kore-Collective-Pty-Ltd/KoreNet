@@ -1,0 +1,127 @@
+# Keygen ceremony — RB-OMEGA777-BARCGB22-TOKENISATION-KEYGEN-001
+# Generates the KoreChain EVM and native Amitis Cosmos address key pair for
+# config/vaults/omega777-barclays-tokenisation-m1-vault.yaml. Private material
+# is pushed directly to Key Vault. Output is an address binding proposal that
+# must be owner-sealed into the vault declaration before funding or trading.
+runbookId: RB-OMEGA777-BARCGB22-TOKENISATION-KEYGEN-001
+title: OMEGA777 Barclays Tokenisation Vault KoreChain + Amitis Keygen
+version: "1.0.0"
+status: IMPLEMENTED
+risk: CRITICAL
+confirmationPhrase: "CONFIRM RUNBOOK EXECUTION: RB-OMEGA777-BARCGB22-TOKENISATION-KEYGEN-001"
+
+registration:
+  registered: true
+  executable: true
+  disabledForExecution: false
+  directExecutionSupported: true
+  implementationStatus: READY_IN_SOURCE
+  preparationApproved: true
+  executionApproved: false
+  production: true
+  blockedReason: >-
+    Generates live key material into Key Vault and proposes vault address
+    bindings that downstream funding/trading runbooks may trust. Requires the
+    exact confirmation phrase, parameter-bound secondary keygen confirmation,
+    signed approval envelope and passing PNR preflight; dry-run default. Manual
+    local execution may use CONFIRM_OMEGA777_BARCGB22_TOKENISATION_KEYGEN=YES.
+
+contract:
+  movesMoney: false
+  createsNonZeroBalance: false
+  unlocksVault: false
+  raisesLimits: false
+  idempotent: false
+  pnrPreflightRequired: true
+  approvalEnvelopeRequired: true
+  executionIntentRequired: true
+  dryRunByDefault: true
+  rollbackOnFailure: false
+
+effects:
+  imageOnly: false
+  deploys: false
+  movesMoney: false
+  genesisActivation: false
+  registryMutation: true
+  secretMutation: true
+  rbacMutation: false
+  databaseMutation: false
+  ingressMutation: false
+
+implementation:
+  executionPath: python-script
+  scriptPath: Scripts/rb_omega777_barcgb22_tokenisation_keygen_001.py
+  dispatcher: Tools/runbook-executor/src/index.ts
+  runtimePrerequisites:
+    - KORESAFE_VAULT_URL or KORECHAIN_SIGNER_VAULT_URL; default koreconfigsa
+    - Azure credential with secrets/set permission on the target Key Vault
+    - python deps: eth_account, cryptography or compatible RIPEMD160 provider
+    - exact confirmation phrase plus secondary keygen confirmation
+
+parametersSchema:
+  type: object
+  additionalProperties: false
+  required: [executionIntentObject]
+  properties:
+    vaultId:
+      const: OMEGA777-BARCGB22-TOKENISATION-M1
+    execute:
+      type: boolean
+      default: false
+    dry_run:
+      type: boolean
+      default: true
+    keygenConfirmation:
+      type: string
+      const: CONFIRM_OMEGA777_BARCGB22_TOKENISATION_KEYGEN=YES
+      description: >-
+        Required when execute=true through governed dispatcher dispatch. Because
+        the value is inside the signed parameter object, the approval envelope is
+        bound to this secondary confirmation as well as the execution intent.
+    executionIntentObject:
+      type: object
+      additionalProperties: false
+      required: [runbookId, requestedAction]
+      properties:
+        runbookId:
+          const: RB-OMEGA777-BARCGB22-TOKENISATION-KEYGEN-001
+        requestedAction:
+          const: GENERATE_BARCLAYS_TOKENISATION_ADDRESS_PAIR
+
+phases:
+  preflight:
+    name: Gate verification
+    requires:
+      - exact_confirmation_phrase
+      - pnr_armed_and_killswitch_clear
+      - signed_approval_envelope
+      - keyvault_reachable
+  execute:
+    name: Generate keys + push to Key Vault + emit binding proposal
+    note: >-
+      Separate secp256k1 keys are generated for KoreChain and Amitis. The
+      KoreChain address is EVM-compatible; the Amitis address is Cosmos SDK
+      bech32 with hrp amitis. No seed phrase or private key is emitted.
+  partialFailurePolicy:
+    name: Partial key-push reconciliation
+    note: >-
+      Automatic rollback is deliberately disabled. If one Key Vault push
+      succeeds and the other fails, the handler refuses the binding and leaves
+      any pushed secret untouched for owner-controlled reconciliation; deleting
+      or overwriting secret versions automatically could destroy custody
+      evidence or a pre-existing secret version.
+  postflight:
+    name: Binding proposal + owner seal
+    emits:
+      - binding_proposal
+      - evidence_pack
+      - audit_event
+    note: >-
+      Owner sealing of the proposed addresses into
+      config/vaults/omega777-barclays-tokenisation-m1-vault.yaml is required
+      before any funding, mint, transfer, integration activation or trading use.
+
+errorRouting:
+  vault: korenet-vault-errors
+  infrastructure: korenet-infrastructure-errors
