@@ -13,14 +13,20 @@ on:
       - 'Scripts/build_supernode_certification_matrix.py'
       - 'Scripts/build_bank_federation_readiness.py'
       - 'Scripts/build_omega_capability_certification.py'
+      - 'Scripts/supernode_infrastructure.py'
+      - 'Scripts/supernode_deployment_factory.py'
+      - 'Scripts/build_supernode_command_center.py'
       - 'KoreNet.OmegaEngine/EndState/OmegaCapabilityCatalogue.cs'
       - 'docs/omegafinal/SUPERNODE-CERTIFICATION-MATRIX.md'
       - 'docs/omegafinal/BANK-FEDERATION-READINESS.md'
       - 'docs/omegafinal/OMEGA-CAPABILITY-CERTIFICATION.md'
+      - 'docs/omegafinal/SUPERNODE-INFRASTRUCTURE.md'
       - 'tests/test_build_supernode_certification_matrix.py'
       - 'tests/test_build_bank_federation_readiness.py'
       - 'tests/test_build_omega_capability_certification.py'
       - 'tests/test_validate_supernode_registry.py'
+      - 'tests/test_supernode_infrastructure.py'
+      - 'tests/test_build_supernode_command_center.py'
   workflow_dispatch:
 
 permissions:
@@ -51,9 +57,11 @@ jobs:
           python Scripts/build_supernode_certification_matrix.py
           python Scripts/build_bank_federation_readiness.py
           python Scripts/build_omega_capability_certification.py
+          python Scripts/supernode_infrastructure.py
           python Scripts/build_supernode_certification_matrix.py --check
           python Scripts/build_bank_federation_readiness.py --check
           python Scripts/build_omega_capability_certification.py --check
+          python Scripts/supernode_infrastructure.py --check
       - name: Package only declared report outputs
         run: |
           python - <<'PY'
@@ -68,6 +76,8 @@ jobs:
               "docs/omegafinal/BANK-FEDERATION-READINESS.md",
               "config/supernodes/omega-capability-certification.v1.json",
               "docs/omegafinal/OMEGA-CAPABILITY-CERTIFICATION.md",
+              "config/supernodes/infrastructure-state.v1.json",
+              "docs/omegafinal/SUPERNODE-INFRASTRUCTURE.md",
           )
           changed = set(subprocess.check_output(
               ["git", "diff", "--name-only", "-z", "HEAD", "--", *allowed],
@@ -99,7 +109,13 @@ jobs:
       - name: Unit tests for evidence and activation contracts
         run: |
           set -euo pipefail
-          python -m unittest tests.test_validate_supernode_registry tests.test_build_supernode_certification_matrix tests.test_build_bank_federation_readiness tests.test_build_omega_capability_certification -v
+          python -m unittest -v \
+            tests.test_validate_supernode_registry \
+            tests.test_build_supernode_certification_matrix \
+            tests.test_build_bank_federation_readiness \
+            tests.test_build_omega_capability_certification \
+            tests.test_supernode_infrastructure \
+            tests.test_build_supernode_command_center
       - name: Require report outputs to be committed
         run: |
           python - <<'PY'
