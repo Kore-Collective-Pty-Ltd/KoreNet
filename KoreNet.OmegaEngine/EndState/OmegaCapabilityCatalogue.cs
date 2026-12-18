@@ -334,7 +334,16 @@ public static class OmegaCapabilityCatalogue
             "OMEGA-A30", ["KoreBridge.Module", "AtomicSwap.Module", "KoreNet.API/Services/WorldExpertService.cs"], ["OMEGA-A25", "OMEGA-23"]),
         E("OMEGA-A31", "OmegaSupreme", OmegaTier.Advanced,
             "Independent cross-domain synthesis and supreme readiness evaluation; never self-certifying",
-            "OMEGA-A31", dependencies: ["OMEGAASSURANCE", "OMEGA-A15", "OMEGA-A22", "OMEGA-A23", "OMEGA-A24", "OMEGA-A25", "OMEGA-A26", "OMEGA-A27", "OMEGA-A28", "OMEGA-A29", "OMEGA-A30"]),
+            "OMEGA-A31", discovered: ["KoreNet.OmegaEngine/Capabilities/OmegaWorldExpertCapabilities.cs", "KoreNet.OmegaEngine/Capabilities/Omega94Services.cs", "Tools/mcp-sovereign-gateway-server/src/omegaRead.ts"], dependencies: ["OMEGAASSURANCE", "OMEGA-A15", "OMEGA-A22", "OMEGA-A23", "OMEGA-A24", "OMEGA-A25", "OMEGA-A26", "OMEGA-A27", "OMEGA-A28", "OMEGA-A29", "OMEGA-A30"]),
+        E("OMEGA-A32", "OmegaCredit", OmegaTier.Advanced,
+            "UCAE mandate registry, facility lifecycle, borrower acceptance and institution-confirmed loan and overdraft evidence; no credit decisions or issuance",
+            implementedBy: "OMEGA-A32", discovered: ["KoreNet.OmegaEngine/Capabilities/Omega94Services.cs"], dependencies: ["OMEGAGOVERNANCE","OMEGALIQUIDITY","OMEGA-A08"]),
+        E("OMEGA-A33", "OmegaCollateral", OmegaTier.Advanced,
+            "Independent title, lien, valuation and encumbrance evidence for programmable balance sheets; no synthetic collateral or unilateral pledges",
+            implementedBy: "OMEGA-A33", discovered: ["KoreNet.OmegaEngine/Capabilities/Omega94Services.cs"], dependencies: ["OMEGALEDGER","OMEGATRUST"]),
+        E("OMEGA-A34", "OmegaExposure", OmegaTier.Advanced,
+            "Consolidated lender, borrower and group exposures, limits, utilization, concentration and stress; exclude double-counted contingent and undrawn exposures",
+            implementedBy: "OMEGA-A34", discovered: ["KoreNet.OmegaEngine/Capabilities/Omega94Services.cs"], dependencies: ["OMEGA-A32","OMEGA-A33","OMEGALIQUIDITY"]),
     ];
 
     private static OmegaCatalogueEntry E(
