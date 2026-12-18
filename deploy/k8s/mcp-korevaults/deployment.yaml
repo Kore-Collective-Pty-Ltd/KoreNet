@@ -52,7 +52,7 @@ spec:
             - name: KORENET_API_SCOPE
               value: api://korenet-api/.default
             - name: SERVICE_BUS_NAMESPACE_FQDN
-              value: korenet-servicebus-premium.servicebus.windows.net
+              value: korenet-sbus-alias.servicebus.windows.net
             - name: KORENET_SOURCE_ID
               value: mcp-korevaults-server
             - name: KORENET_CLIENT_CERT_FILE

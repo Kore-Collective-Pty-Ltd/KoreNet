@@ -1199,6 +1199,16 @@ namespace KoreNet.API.Services
                 "legal@korenet.cloud",
                 "compliance@korenet.cloud"
             };
+            // Notify the actual roster signers — they are the ones who must act.
+            foreach (var signer in EscrowSignerRoster.Load(_configuration, _logger))
+            {
+                if (!string.IsNullOrWhiteSpace(signer.SignerId)
+                    && signer.SignerId.Contains('@')
+                    && !recipients.Contains(signer.SignerId, StringComparer.OrdinalIgnoreCase))
+                {
+                    recipients.Add(signer.SignerId);
+                }
+            }
             if (!string.IsNullOrEmpty(request.Beneficiary.Contact.Email))
             {
                 recipients.Add(request.Beneficiary.Contact.Email);

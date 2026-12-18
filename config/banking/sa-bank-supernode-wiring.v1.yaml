@@ -9,7 +9,7 @@ description: >-
   connector and bank-issued credentials exist.
 
 serviceBus:
-  namespace: korenet-servicebus-premium.servicebus.windows.net
+  namespace: korenet-sbus-alias.servicebus.windows.net
   topic: rail-events
   pattern: "<bank>-supernode subscription; BANK_FACING nodes publish ACKNOWLEDGE_EVENT / statement callbacks back onto domain topics"
 

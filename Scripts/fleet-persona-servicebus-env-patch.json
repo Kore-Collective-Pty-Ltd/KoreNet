@@ -57,7 +57,7 @@
   {
     "op": "add",
     "path": "/spec/template/spec/containers/0/env/-",
-    "value": { "name": "MessageBus__Namespace", "value": "korenet-servicebus-premium.servicebus.windows.net" }
+    "value": { "name": "MessageBus__Namespace", "value": "korenet-sbus-alias.servicebus.windows.net" }
   },
   {
     "op": "add",

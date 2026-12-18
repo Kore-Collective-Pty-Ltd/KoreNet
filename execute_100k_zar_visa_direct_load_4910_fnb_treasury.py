@@ -9,7 +9,7 @@ Execute R100,000 ZAR Visa Direct Load to Card 491050XXXXXX8433
 ================================================================
 
 Source: FNB Treasury Account (Kore Collective)
-Target: Visa Card 491050XXXXXX8433 (01/31, CVV 559)
+Target: Visa Card 491050XXXXXX8433 (01/31, CVV ***)
 Amount: R100,000 ZAR
 Network: Visa Direct Push Funds
 Orchestration: Kore Orchestrator + Kore Router

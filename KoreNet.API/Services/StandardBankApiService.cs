@@ -27,6 +27,7 @@ public class StandardBankApiService : IStandardBankApiService
         StandardBankRail rail = StandardBankRail.H2H,
         CancellationToken ct = default)
     {
+        var posted = false;
         try
         {
             StandardBankApiCredentialResolver.EnsureRailTransmitReady(_configuration, rail);
@@ -57,6 +58,7 @@ public class StandardBankApiService : IStandardBankApiService
                 payment_type = request.PaymentType,
             };
 
+            posted = true;
             var response = await SendJsonAsync(HttpMethod.Post, initiatePath, payload, accessToken, idempotencyKey, rail, ct);
             var responseContent = await response.Content.ReadAsStringAsync(ct);
 
@@ -69,6 +71,7 @@ public class StandardBankApiService : IStandardBankApiService
                 return new StandardBankIso20022InitiationResult
                 {
                     Success = false,
+                    Transmitted = true,
                     Uetr = request.Uetr,
                     Error = $"Standard Bank H2H error ({response.StatusCode}): {responseContent}"
                 };
@@ -86,6 +89,7 @@ public class StandardBankApiService : IStandardBankApiService
                 return new StandardBankIso20022InitiationResult
                 {
                     Success = false,
+                    Transmitted = true,
                     Uetr = request.Uetr,
                     Error = "Standard Bank H2H response missing paymentId; submission outcome is UNKNOWN"
                 };
@@ -94,6 +98,7 @@ public class StandardBankApiService : IStandardBankApiService
             return new StandardBankIso20022InitiationResult
             {
                 Success = true,
+                Transmitted = true,
                 StandardBankPaymentId = paymentId,
                 Uetr = request.Uetr,
                 KoreId = request.KoreId,
@@ -107,6 +112,8 @@ public class StandardBankApiService : IStandardBankApiService
             return new StandardBankIso20022InitiationResult
             {
                 Success = false,
+                // A throw before the POST means nothing reached the bank; after it, the outcome is unknown.
+                Transmitted = posted ? null : false,
                 Uetr = request.Uetr,
                 Error = ex.Message
             };

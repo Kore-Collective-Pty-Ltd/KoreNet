@@ -39,7 +39,7 @@ global:
     hydration: "true"
 
   env:
-    BUS__FULLYQUALIFIEDNAMESPACE: "korenet-servicebus-premium.servicebus.windows.net"
+    BUS__FULLYQUALIFIEDNAMESPACE: "korenet-sbus-alias.servicebus.windows.net"
     BUS__TOPICEVENTS: "korenet-events"
     KEYVAULT__VAULTURI: "https://korenet-kv.vault.azure.net/"
     EXECUTION__ENABLED: "true"

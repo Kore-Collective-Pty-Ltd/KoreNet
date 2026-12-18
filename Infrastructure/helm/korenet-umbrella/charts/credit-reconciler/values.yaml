@@ -52,8 +52,8 @@ cronJob:
       cpu: 1000m
       memory: 2Gi
 env:
-  - name: Teams__ApprovalPersistence__ExpectedDatabase
-    value: KoreNetProd
+  - name: SweepWorkers__AckRetrieval__Enabled
+    value: "false"
   - name: LICK__HmacKey
     valueFrom:
       secretKeyRef:

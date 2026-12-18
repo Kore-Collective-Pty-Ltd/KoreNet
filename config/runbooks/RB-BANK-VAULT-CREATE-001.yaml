@@ -45,6 +45,13 @@ createPolicy:
   declarationRoot: config/vaults/
   currencyMustMatchDeclaration: true
   unknownCurrencyAccepted: false
+  nonIsoTokenCurrencyPolicy:
+    M1:
+      acceptedOnlyWithCanonicalAssetBinding: true
+      chainId: 7777
+      contract: "0x7AC4eD71F628501C596eeC7fC7Cc367bbe2a6df9"
+      tokenSymbol: KUSDv2
+      decimals: 6
 
 refuses:
   - Any parameter naming a balance, amount, credit or funding value.

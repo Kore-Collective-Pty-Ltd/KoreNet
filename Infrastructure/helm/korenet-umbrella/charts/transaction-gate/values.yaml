@@ -2,7 +2,7 @@ replicaCount: 1
 
 image:
     repository: korenetsacr.azurecr.io/korenet-api
-    tag: "20261210-oraclefix2"
+    tag: "20261201-282d5a977e"
 
 imagePullSecrets:
   - name: acr-secret

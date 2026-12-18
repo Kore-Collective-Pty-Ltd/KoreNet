@@ -6,9 +6,9 @@ items:
     SQL_SERVER: sql-korenet-staging-eus2.database.windows.net
     SQL_PORT: '1433'
     REDIS_HOST: korenet-redis.redis.cache.windows.net
-    REDIS_PORT: '6380'
-    REDIS_SSL: 'true'
-    SERVICEBUS_NAMESPACE: korenet-servicebus.servicebus.windows.net
+    REDIS_PORT: "6380"
+    REDIS_SSL: "true"
+    SERVICEBUS_NAMESPACE: korenet-sbus-alias.servicebus.windows.net
     SERVICEBUS_QUEUE_AUDIT: audit
     SERVICEBUS_QUEUE_DLQ: dlq
     SERVICEBUS_QUEUE_LICK_RECOVERY: lick-recovery
@@ -18,6 +18,8 @@ items:
   kind: ConfigMap
   metadata:
     annotations:
+      kubectl.kubernetes.io/last-applied-configuration: |
+        {"apiVersion":"v1","data":{"POSTGRES_DATABASE":"korenet_fabric","POSTGRES_HOST":"korenetprog.postgres.database.azure.com","POSTGRES_PORT":"5432","REDIS_HOST":"korenet-redis.redis.cache.windows.net","REDIS_PORT":"6380","REDIS_SSL":"true","SERVICEBUS_NAMESPACE":"korenet-sbus-alias.servicebus.windows.net","SERVICEBUS_QUEUE_AUDIT":"audit","SERVICEBUS_QUEUE_DLQ":"dlq","SERVICEBUS_QUEUE_LICK_RECOVERY":"lick-recovery","SERVICEBUS_QUEUE_NOTIFICATIONS":"notifications","SERVICEBUS_QUEUE_SETTLEMENTS":"settlements","SERVICEBUS_QUEUE_TRANSACTIONS":"transactions"},"kind":"ConfigMap","metadata":{"annotations":{},"name":"azure-servicebus-config","namespace":"default"}}
       meta.helm.sh/release-name: korenet
       meta.helm.sh/release-namespace: default
     labels:
@@ -3607,10 +3609,29 @@ items:
 - apiVersion: v1
   data:
     config: placeholder
-    secrets.json: "{\n  \"database\": {\n    \"host\": \"sql-korenet-staging-eus2.database.windows.net\",\n    \"port\": 5432,\n    \"database\": \"korenet\",\n    \"user\": \"${SQL_USER}\",\n    \"ssl\": true\n  },\n  \"redis\": {\n    \"host\": \"korenet-redis.redis.cache.windows.net\",\n    \"port\": 6380,\n    \"ssl\": true\n  },\n  \"servicebus\": {\n    \"namespace\": \"korenet-servicebus.servicebus.windows.net\"\n  }\n}\n"
+    secrets.json: |
+      {
+        "database": {
+          "host": "korenetprog.postgres.database.azure.com",
+          "port": 5432,
+          "database": "korenet",
+          "user": "${POSTGRES_USER}",
+          "ssl": true
+        },
+        "redis": {
+          "host": "korenet-redis.redis.cache.windows.net",
+          "port": 6380,
+          "ssl": true
+        },
+        "servicebus": {
+          "namespace": "korenet-sbus-alias.servicebus.windows.net"
+        }
+      }
   kind: ConfigMap
   metadata:
     annotations:
+      kubectl.kubernetes.io/last-applied-configuration: |
+        {"apiVersion":"v1","data":{"secrets.json":"{\n  \"database\": {\n    \"host\": \"korenetprog.postgres.database.azure.com\",\n    \"port\": 5432,\n    \"database\": \"korenet\",\n    \"user\": \"${POSTGRES_USER}\",\n    \"ssl\": true\n  },\n  \"redis\": {\n    \"host\": \"korenet-redis.redis.cache.windows.net\",\n    \"port\": 6380,\n    \"ssl\": true\n  },\n  \"servicebus\": {\n    \"namespace\": \"korenet-sbus-alias.servicebus.windows.net\"\n  }\n}\n"},"kind":"ConfigMap","metadata":{"annotations":{},"name":"koredoctor-config","namespace":"default"}}
       meta.helm.sh/release-name: korenet
       meta.helm.sh/release-namespace: default
     labels:
@@ -4049,10 +4070,10 @@ items:
     namespace: default
 - apiVersion: v1
   data:
-    ACB_ENABLED: 'true'
-    AFRA_ENABLED: 'true'
-    AZURE_SERVICEBUS_FQDN: korenet-servicebus.servicebus.windows.net
-    BINDER_ENABLED: 'true'
+    ACB_ENABLED: "true"
+    AFRA_ENABLED: "true"
+    AZURE_SERVICEBUS_FQDN: korenet-sbus-alias.servicebus.windows.net
+    BINDER_ENABLED: "true"
     BINDER_FORMAT: CINEMATIC_PDF
     BINDER_STYLE: SOVEREIGN_GENESIS
     BINDER_VOLUMES: '33'
@@ -4091,6 +4112,8 @@ items:
   kind: ConfigMap
   metadata:
     annotations:
+      kubectl.kubernetes.io/last-applied-configuration: |
+        {"apiVersion":"v1","data":{"ACB_ENABLED":"true","AFRA_ENABLED":"true","AZURE_SERVICEBUS_FQDN":"korenet-sbus-alias.servicebus.windows.net","BINDER_ENABLED":"true","BINDER_FORMAT":"CINEMATIC_PDF","BINDER_STYLE":"SOVEREIGN_GENESIS","BINDER_VOLUMES":"33","BIS_BASEL_V_ENABLED":"true","BOA_ENABLED":"true","FABRIC_DATA_URL":"http://fabric-data.korenet.svc:50051","FLOW_ENABLED":"true","FLOW_MODE":"FULL_EXECUTION","FLOW_PHASES":"11","FLOW_STEPS":"333","GATEWAY_ENABLED":"true","GENESIS_ENGINES":"7","GENESIS_INTEGRATIONS":"4","GENESIS_MODE":"SOVEREIGN","GENESIS_REGULATORS":"5","GENESIS_STEPS":"333","GENESIS_VERSION":"7.7.7","GENESIS_VOLUMES":"33","IDENTITY_EXTRUSION_ENABLED":"true","KRPT_ENABLED":"true","KRPT_URL":"http://krpt.korenet.svc:8080","LEDGER_ORACLE_ENABLED":"true","LIQUID_FIELD_ENABLED":"true","OMNIVIEW_ENABLED":"true","OMNIVIEW_URL":"http://omniview.korenet.svc:8080","POSTGRES_HOST":"korenetprog.postgres.database.azure.com","RAIL_SYMMETRY_ENABLED":"true","REDIS_HOST":"korenet-redis.redis.cache.windows.net","REGULATOR_MULTIFRAME_ENABLED":"true","SARB_ENABLED":"true","SENTINEL_ENABLED":"true","SENTINEL_URL":"http://sentinel.korenet.svc:8080","UNIVERSAL_VISIBILITY_ENABLED":"true","UVLICK_ENABLED":"true","UVLICK_URL":"http://lick.korenet.svc:8080"},"kind":"ConfigMap","metadata":{"labels":{"app.kubernetes.io/instance":"korenet","app.kubernetes.io/managed-by":"Helm","app.kubernetes.io/name":"jpm-genesis","app.kubernetes.io/part-of":"korenet","app.kubernetes.io/version":"7.7.7","genesis.korenet.cloud/mode":"sovereign","genesis.korenet.cloud/version":"7.7.7","helm.sh/chart":"jpm-genesis-7.7.7"},"name":"korenet-jpm-genesis-config","namespace":"default"}}
       meta.helm.sh/release-name: korenet
       meta.helm.sh/release-namespace: default
     labels:
@@ -4779,9 +4802,9 @@ items:
     SQL_PORT: '1433'
     SQL_ENCRYPT: require
     REDIS_HOST: korenet-redis.redis.cache.windows.net
-    REDIS_PORT: '6380'
-    REDIS_SSL: 'true'
-    SERVICEBUS_NAMESPACE: korenet-servicebus.servicebus.windows.net
+    REDIS_PORT: "6380"
+    REDIS_SSL: "true"
+    SERVICEBUS_NAMESPACE: korenet-sbus-alias.servicebus.windows.net
     SERVICEBUS_QUEUE_AUDIT: audit
     SERVICEBUS_QUEUE_DLQ: dlq
     SERVICEBUS_QUEUE_LICK_RECOVERY: lick-recovery
@@ -4791,6 +4814,8 @@ items:
   kind: ConfigMap
   metadata:
     annotations:
+      kubectl.kubernetes.io/last-applied-configuration: |
+        {"apiVersion":"v1","data":{"POSTGRES_DATABASE":"lickdb","POSTGRES_HOST":"korenetprog.postgres.database.azure.com","POSTGRES_PORT":"5432","POSTGRES_SSL_MODE":"require","REDIS_HOST":"korenet-redis.redis.cache.windows.net","REDIS_PORT":"6380","REDIS_SSL":"true","SERVICEBUS_NAMESPACE":"korenet-sbus-alias.servicebus.windows.net","SERVICEBUS_QUEUE_AUDIT":"audit","SERVICEBUS_QUEUE_DLQ":"dlq","SERVICEBUS_QUEUE_LICK_RECOVERY":"lick-recovery","SERVICEBUS_QUEUE_NOTIFICATIONS":"notifications","SERVICEBUS_QUEUE_SETTLEMENTS":"settlements","SERVICEBUS_QUEUE_TRANSACTIONS":"transactions"},"kind":"ConfigMap","metadata":{"annotations":{},"name":"lick-azure-config","namespace":"default"}}
       meta.helm.sh/release-name: lick
       meta.helm.sh/release-namespace: default
     labels:

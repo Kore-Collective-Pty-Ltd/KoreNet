@@ -500,3 +500,34 @@ _all_secrets.json
 **/.stubs/
 AFRA_GLOBAL
 AFRA_GLOBAL/
+.acr
+.acr-*
+.acr-api-ctx
+acr-build-ctx
+korenet-fresh
+korenet-fresh/
+korenet_portal
+korenet_portal/
+backup*
+backups
+
+# --- scratch build contexts + worktree snapshots (2026-12-16) ---
+# Nested repo copies used as ad-hoc docker build contexts; never COPYed by
+# any Dockerfile and the dominant remaining context bloat after the .acr rules.
+.tmp
+.tmp/
+.tmp/**
+.tmp-work
+.tmp-work/
+.tmp-work/**
+.tmp-ctx
+.tmp-ctx/
+.tmp-ctx/**
+.copilot
+.copilot/
+.copilot/**
+live-transaction-dashboard
+live-transaction-dashboard/
+global_sovereign_binder_output
+global_sovereign_binder_output/
+.acr-signoff-ctx
