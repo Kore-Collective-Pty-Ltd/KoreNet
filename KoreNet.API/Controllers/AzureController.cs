@@ -58,7 +58,7 @@ namespace KoreNet.API.Controllers
 
             try
             {
-                var credential = global::Common.Fabric.Security.AzureCredentialFactory.Create();
+                var credential = new DefaultAzureCredential();
                 var tokenReq   = new TokenRequestContext(new[] { "https://management.azure.com/.default" });
                 var token      = await credential.GetTokenAsync(tokenReq, ct);
 
@@ -108,7 +108,7 @@ namespace KoreNet.API.Controllers
             {
                 var subId = _config["Azure:SubscriptionId"] ?? Environment.GetEnvironmentVariable("AZURE_SUBSCRIPTION_ID");
 
-                var credential = global::Common.Fabric.Security.AzureCredentialFactory.Create();
+                var credential = new DefaultAzureCredential();
                 var tokenReq   = new TokenRequestContext(new[] { "https://management.azure.com/.default" });
                 var token      = await credential.GetTokenAsync(tokenReq, ct);
 

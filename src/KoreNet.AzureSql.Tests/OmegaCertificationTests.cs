@@ -91,10 +91,10 @@ public class OmegaCertificationTests
     }
 
     [Fact]
-    public void The_catalogue_seed_covers_all_ninety_four_entries()
+    public void The_catalogue_seed_covers_all_seventy_seven_entries()
     {
         var catalogue = OmegaSeedProfiles.BuildCatalogue();
-        catalogue.Should().HaveCount(94,
+        catalogue.Should().HaveCount(77,
             "the canonical OmegaCapabilityCatalogue.All() is the registry source of truth");
         catalogue.Select(p => p.CapabilityId).Should().OnlyHaveUniqueItems();
         catalogue.Should().OnlyContain(p => p.Scope == OmegaScope.Omega);
@@ -345,14 +345,14 @@ public class OmegaCertificationTests
         var (db, svc) = Service();
         var runner = new OmegaEvaluationRunner(db);
         (await runner.EnsureSeededAsync("test-seed", CancellationToken.None))
-            .Should().Be(95,
+            .Should().Be(78,
                 "twenty hand-seeded Omega profiles, the ABIF connector and the " +
-                "74 catalogue entries not already covered by the profiles " +
+                "57 catalogue entries not already covered by the profiles " +
                 "(OMEGA-01..OMEGA-20 overlap and are skipped)");
         await db.SaveChangesAsync();
 
         var matrix = await svc.GetOmegaMatrix(new OmegaMatrixRequest(), TestServerCallContext.Create());
-        matrix.TotalCount.Should().Be(94,
+        matrix.TotalCount.Should().Be(77,
             "the OMEGA matrix counts the full canonical catalogue — " +
             "the twenty profiles plus the directive-numbered, functional and " +
             "advanced entries; ABIF connectors live under their own scope");

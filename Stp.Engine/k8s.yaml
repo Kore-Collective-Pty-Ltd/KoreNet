@@ -18,7 +18,7 @@ spec:
     spec:
       containers:
         - name: stp-engine
-          image: korenetsacr.azurecr.io/stp-engine:7.8.0@sha256:2c4e27de19956f9fb944c78e21893b7d5878eac60e7615bb997e389054cc8277
+          image: korenetsacr.azurecr.io/stp-engine:7.7.7
           imagePullPolicy: Always
           ports:
             - name: http

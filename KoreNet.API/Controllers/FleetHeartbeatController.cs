@@ -17,12 +17,27 @@ namespace KoreNet.API.Controllers
         private readonly IFleetRegistry _fleetRegistry;
         private readonly IFleetHeartbeatStore _heartbeatStore;
 
-        private static string LivenessClass(string? source) =>
-            KoreNet.API.Services.Fleet.FleetHeartbeatLiveness.Classify(source);
-
+        /// <summary>
+        /// Sources that emit heartbeats on an agent's behalf rather than the
+        /// agent self-reporting. The dominant one is the msteams-notification
+        /// roster sweep: one service iterates the static BotAgents roster and
+        /// posts a heartbeat per entry — which proves the sweeper is alive, not
+        /// the agent. Such records are activity, never liveness.
+        /// </summary>
         private static readonly HashSet<string> SweptHeartbeatSources =
             new(StringComparer.OrdinalIgnoreCase)
             { "msteams-notification", "roster-sweep", "fleet-seed", "seed" };
+
+        private static string LivenessClass(string? source)
+        {
+            if (source is null) return "none";
+            if (source.StartsWith("roster-sweep:", StringComparison.OrdinalIgnoreCase)
+                || SweptHeartbeatSources.Contains(source))
+                return "roster-swept";   // emitted on the agent's behalf — NOT liveness
+            if (source.StartsWith("unverified:", StringComparison.OrdinalIgnoreCase))
+                return "unverified";     // anonymous claim — unprovenanced activity
+            return "agent-reported";     // the agent reported itself
+        }
 
         /// <summary>
         /// A heartbeat older than this is stale regardless of liveness class.
@@ -79,7 +94,7 @@ namespace KoreNet.API.Controllers
         }
 
         /// <summary>
-        /// (Slice F) Snapshot of the configured heartbeat store for every registered agent.
+        /// (Slice F) Snapshot of the in-memory heartbeat store for every registered agent.
         /// Read-only.  Returns one entry per agent in the fleet registry; agents that
         /// have not yet reported a heartbeat are returned with <c>lastHeartbeat=null</c>
         /// so consumers can distinguish "never seen" from "stale".
