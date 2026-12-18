@@ -152,6 +152,9 @@ public static class OmegaEngineServiceCollectionExtensions
         services.AddSingleton<IOmegaCapabilityService, OmegaPredictiveAnalyticsService>();
         services.AddSingleton<IOmegaCapabilityService, OmegaCrossChainService>();
         services.AddSingleton<IOmegaCapabilityService, OmegaSupremeService>();
+        services.AddSingleton<IOmegaCapabilityService, OmegaCreditService>();
+        services.AddSingleton<IOmegaCapabilityService, OmegaCollateralService>();
+        services.AddSingleton<IOmegaCapabilityService, OmegaExposureService>();
         return services;
     }
 

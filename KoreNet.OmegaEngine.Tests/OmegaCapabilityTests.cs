@@ -44,7 +44,7 @@ public class OmegaCapabilityTests
              "OMEGA-A16", "OMEGA-A17", "OMEGA-A18", "OMEGA-A19", "OMEGA-A20",
              "OMEGA-A21", "OMEGA-A22", "OMEGA-A23", "OMEGA-A24", "OMEGA-A25",
              "OMEGA-A26", "OMEGA-A27", "OMEGA-A28", "OMEGA-A29", "OMEGA-A30",
-             "OMEGA-A31"]);
+             "OMEGA-A31", "OMEGA-A32", "OMEGA-A33", "OMEGA-A34"]);
     }
 
     [Fact]
@@ -62,18 +62,18 @@ public class OmegaCapabilityTests
     }
 
     [Fact]
-    public void Canonical_catalogue_contains_exactly_81_capabilities()
+    public void Canonical_catalogue_contains_exactly_84_numbered_capabilities()
     {
         var entries = KoreNet.OmegaEngine.EndState.OmegaCapabilityCatalogue.All();
         var canonical = entries
             .Where(e => e.CatalogueId.StartsWith("OMEGA-", StringComparison.Ordinal))
             .ToList();
 
-        canonical.Should().HaveCount(81,
-            "the canonical capability surface is OMEGA-01..OMEGA-50 plus OMEGA-A01..OMEGA-A31");
+        canonical.Should().HaveCount(84,
+            "the canonical capability surface is OMEGA-01..OMEGA-50 plus OMEGA-A01..OMEGA-A34");
         canonical.Select(e => e.CatalogueId).Should().OnlyHaveUniqueItems();
-        entries.Should().HaveCount(91,
-            "ten functional-requirement entries are independently certifiable services beyond the 81 canonical capabilities");
+        entries.Should().HaveCount(94,
+            "ten functional-requirement entries are independently certifiable services beyond the 84 numbered capabilities");
     }
 
     [Fact]
@@ -1160,7 +1160,7 @@ public class OmegaCapabilityTests
         var caps = Registry().GetServices<IOmegaCapabilityService>().ToList();
         var probes = await OmegaProbeRunner.RunAllAsync(caps);
 
-        probes.Should().HaveCount(91);
+        probes.Should().HaveCount(94);
         probes.Select(p => p.CapabilityId).Should().BeInAscendingOrder();
         probes.Should().OnlyContain(p => p.EvidenceDigest.Length == 64,
             "every probe must commit to a sha256 digest the registry can store");
