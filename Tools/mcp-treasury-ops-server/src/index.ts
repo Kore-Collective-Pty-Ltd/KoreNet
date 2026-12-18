@@ -32,7 +32,6 @@ import { v4 as uuidv4 } from 'uuid';
 import { z } from 'zod';
 import { createToolFailureResult } from './toolFailureResult.js';
 import { mcpToolCall } from './mcpClient.js';
-import { sqlReadViaMcp, SQL_MCP_MAX_ROWS, type SqlParam } from './sqlRead.js';
 
 type StatefulMcpSession = { server: McpServer; transport: StreamableHTTPServerTransport };
 type Severity = 'LOW' | 'MEDIUM' | 'HIGH' | 'CRITICAL';
@@ -55,9 +54,7 @@ const LICK_HMAC_KEY_ENV = process.env['KORE_LICK_HMAC_KEY'];
 const KORENET_API_BASE_URL = (process.env['KORENET_API_URL'] ?? process.env['KORENET_API_BASE_URL'] ?? '').replace(/\/+$/, '');
 const KORENET_API_SCOPE = process.env['KORENET_API_SCOPE'] ?? (KORENET_API_BASE_URL ? `${KORENET_API_BASE_URL}/.default` : '');
 
-// Reads route ONLY through sql-mcp (Azure SQL). The retired POSTGRES_MCP_URL is
-// deliberately NOT honoured as a fallback — an unset SQL_MCP_URL fails closed.
-const SQL_MCP_URL = process.env['SQL_MCP_URL'];
+const SQL_MCP_URL = process.env['SQL_MCP_URL'] ?? process.env['POSTGRES_MCP_URL'];
 const FABRIC_PROXY_MCP_URL = process.env['FABRIC_PROXY_MCP_URL'];
 
 const SERVICE_BUS_NAMESPACE_FQDN = process.env['SERVICE_BUS_NAMESPACE_FQDN'];
@@ -270,8 +267,28 @@ async function korenetApi(method: 'GET' | 'POST', path: string, body: Record<str
 // ---------------------------------------------------------------------------
 // Read via mcp-sql ONLY; write via fabric-proxy-mcp ONLY
 // ---------------------------------------------------------------------------
-async function readViaSqlMcp(sql: string, params: SqlParam[], maxRows: number, correlationId: string): Promise<unknown> {
-  return sqlReadViaMcp({ sqlMcpUrl: SQL_MCP_URL, sql, params, maxRows, correlationId, timeoutMs: REQUEST_TIMEOUT_MS });
+const FORBIDDEN_SQL = /\b(INSERT|UPDATE|DELETE|MERGE|UPSERT|DROP|ALTER|CREATE|TRUNCATE|GRANT|REVOKE|COMMENT|CALL|DO|COPY|VACUUM|ANALYZE|REINDEX|REFRESH|LOCK|SET|RESET|PREPARE|EXECUTE|DEALLOCATE|LISTEN|NOTIFY|SECURITY|FUNCTION|PROCEDURE)\b/i;
+
+function assertReadOnlySql(sql: string): string {
+  const trimmed = sql.trim().replace(/;\s*$/, '');
+  if (!trimmed) throw new Error('sql is required');
+  if (trimmed.includes(';')) throw new Error('Only a single statement is permitted (no semicolons)');
+  const head = trimmed.replace(/^\(+/, '').trimStart().slice(0, 6).toUpperCase();
+  if (!(head.startsWith('SELECT') || head.startsWith('WITH'))) throw new Error('Only SELECT / WITH read queries are permitted');
+  if (FORBIDDEN_SQL.test(trimmed)) throw new Error('Query contains a forbidden write/DDL keyword; this server is read-only');
+  return trimmed;
+}
+
+async function postgresReadViaMcp(sql: string, params: unknown[], maxRows: number, correlationId: string): Promise<unknown> {
+  if (!SQL_MCP_URL) throw new Error('SQL_MCP_URL not configured — reads route through mcp-sql only (fail-closed)');
+  const safeSql = assertReadOnlySql(sql);
+  return mcpToolCall({
+    baseUrl: SQL_MCP_URL,
+    toolName: 'sql.query',
+    args: { sql: safeSql, params, maxRows, correlationId },
+    correlationId,
+    timeoutMs: REQUEST_TIMEOUT_MS,
+  });
 }
 
 async function fabricWriteViaProxy(
@@ -732,7 +749,7 @@ function createMcpServer(): McpServer {
 
   tool(
     'updateVerificationStatus',
-    'Transition a record from PENDING_FORMAL_CONFIRMATION to a confirmed state. STATE-CHANGING — routes through fabric-proxy-mcp only (no direct database writes), enforces optimistic concurrency (expected fromStatus), appends an audit event, and requires JWT + LICK-signed headers + formalVerificationEvidenceId + approvalReference. Returns newStatus, auditRecordId, timestamp and signed receipt.',
+    'Transition a record from PENDING_FORMAL_CONFIRMATION to a confirmed state. STATE-CHANGING — routes through fabric-proxy-mcp only (no direct PostgreSQL writes), enforces optimistic concurrency (expected fromStatus), appends an audit event, and requires JWT + LICK-signed headers + formalVerificationEvidenceId + approvalReference. Returns newStatus, auditRecordId, timestamp and signed receipt.',
     {
       targetRecordId: z.string().min(1),
       fromStatus: z.literal('PENDING_FORMAL_CONFIRMATION'),
@@ -956,37 +973,24 @@ function createMcpServer(): McpServer {
   );
 
   // ======================= 6. Data access =======================
-  // `sqlRead` is the canonical name; `postgresRead` is kept as a deprecated alias
-  // (identical schema + handler) so existing callers keep working after the
-  // PostgreSQL -> Azure SQL migration. Both route through sql-mcp only.
-  const sqlReadSchema = {
-    queryEnvelope: z.object({
-      sql: z.string().min(1),
-      parameters: z.array(z.union([z.string(), z.number(), z.boolean(), z.null()])).default([]),
-      maxRows: z.number().int().positive().max(SQL_MCP_MAX_ROWS).default(1000),
-      correlationId: z.string().min(1),
-    }),
-  };
-  const sqlReadHandler =
-    (operation: string) =>
-    async ({ queryEnvelope }: { queryEnvelope: { sql: string; parameters: SqlParam[]; maxRows: number; correlationId: string } }) => {
-      const { sql, parameters, maxRows, correlationId } = queryEnvelope;
-      return runTool(operation, correlationId, undefined, 'korenet-infrastructure-errors', async () => {
-        const rows = await readViaSqlMcp(sql, parameters, maxRows, correlationId);
-        return { status: 'PASS', extra: { routedVia: 'mcp-sql', result: rows } };
-      });
-    };
-  tool(
-    'sqlRead',
-    'Read-only operational state check against Azure SQL via sql-mcp ONLY (T-SQL dialect). Rejects any mutation/DDL statement. Body: { sql, parameters, maxRows }. READ-ONLY.',
-    sqlReadSchema,
-    sqlReadHandler('sqlRead'),
-  );
   tool(
     'postgresRead',
-    'DEPRECATED alias of sqlRead (PostgreSQL is retired). Read-only operational state check against Azure SQL via sql-mcp ONLY (T-SQL dialect). Rejects any mutation/DDL statement. Body: { sql, parameters, maxRows }. READ-ONLY.',
-    sqlReadSchema,
-    sqlReadHandler('postgresRead'),
+    'Read-only operational state check via mcp-sql ONLY. Rejects any mutation/DDL statement. Body: { sql, parameters, maxRows }. READ-ONLY.',
+    {
+      queryEnvelope: z.object({
+        sql: z.string().min(1),
+        parameters: z.array(z.union([z.string(), z.number(), z.boolean(), z.null()])).default([]),
+        maxRows: z.number().int().positive().max(5000).default(1000),
+        correlationId: z.string().min(1),
+      }),
+    },
+    async ({ queryEnvelope }: { queryEnvelope: { sql: string; parameters: unknown[]; maxRows: number; correlationId: string } }) => {
+      const { sql, parameters, maxRows, correlationId } = queryEnvelope;
+      return runTool('postgresRead', correlationId, undefined, 'korenet-infrastructure-errors', async () => {
+        const rows = await postgresReadViaMcp(sql, parameters, maxRows, correlationId);
+        return { status: 'PASS', extra: { routedVia: 'mcp-sql', result: rows } };
+      });
+    },
   );
 
   tool(
