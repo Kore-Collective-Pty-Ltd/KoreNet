@@ -183,6 +183,10 @@ def test_sovereign_gateway_enables_dedicated_bob_readiness_binding():
     volumes = {item["name"]: item for item in template_spec["volumes"]}
 
     assert env["KORENET_BOB_READ_ENABLED"]["value"] == "true"
+    assert (
+        env["KORENET_BOB_READ_ENTRA_AUDIENCE"]["value"]
+        == "b145aae8-d696-45db-b2f3-edb06cf75c32"
+    )
     assert env["KORENET_BOB_READ_CERT_FILE"]["value"] == "/mnt/bob-read-mtls/tls.crt"
     assert env["KORENET_BOB_READ_KEY_FILE"]["value"] == "/mnt/bob-read-mtls/tls.key"
     assert (
@@ -198,6 +202,43 @@ def test_sovereign_gateway_enables_dedicated_bob_readiness_binding():
         ("tls.crt", "tls.crt"),
         ("tls.key", "tls.key"),
     ]
+
+
+def test_bob_readiness_client_uses_workload_identity_entra_bearer():
+    source = (
+        ROOT
+        / "Tools"
+        / "mcp-sovereign-gateway-server"
+        / "src"
+        / "executorRead.ts"
+    ).read_text(encoding="utf-8")
+
+    assert "WorkloadIdentityCredential" in source
+    assert "KORENET_BOB_READ_ENTRA_AUDIENCE" in source
+    assert "b145aae8-d696-45db-b2f3-edb06cf75c32" in source
+    assert "authorization" in source
+    assert "Bearer ${await bearerToken()}" in source
+
+
+def test_bob_mcp_http_transport_fail_closed_entra_source_and_config_are_present():
+    auth_source = (ROOT / "Tools" / "mcp-bob-server" / "src" / "entraAuth.ts").read_text(
+        encoding="utf-8"
+    )
+    index_source = (ROOT / "Tools" / "mcp-bob-server" / "src" / "index.ts").read_text(
+        encoding="utf-8"
+    )
+    config = yaml.safe_load(
+        (ROOT / "deploy" / "k8s" / "mcp-bob" / "configmap.yaml").read_text(
+            encoding="utf-8"
+        )
+    )
+
+    assert "createEntraAuth" in index_source
+    assert "app.use('/mcp', createEntraAuth())" in index_source
+    assert "jwks fetch failed" in auth_source
+    assert "audience mismatch" in auth_source
+    assert config["data"]["ENTRA_TENANT_ID"] == "c44685be-fd01-4433-a3b6-c46d3e11b82c"
+    assert config["data"]["ENTRA_AUDIENCE"] == "b145aae8-d696-45db-b2f3-edb06cf75c32"
 
 
 def test_bob_readiness_certificate_is_dedicated_gateway_owned_g3_client_cert():
