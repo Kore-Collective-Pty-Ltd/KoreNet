@@ -1,6 +1,6 @@
 enabled: true
 registry: korenetsacr.azurecr.io
-tag: "20261201-282d5a977e"
+tag: "77.7.7"
 pullPolicy: Always
 imagePullSecrets:
   - name: acr-secret
@@ -17,6 +17,12 @@ productionEnv:
     value: "true"
   - name: STRICT_PRODUCTION
     value: "true"
+  - name: FABRIC_DB_PROVIDER
+    value: sqlserver
+  - name: KORE_DB_PROVIDER
+    value: sqlserver
+  - name: Teams__ApprovalPersistence__ExpectedDatabase
+    value: KoreNetProd
 modules:
   bryan:
     enabled: true
@@ -46,7 +52,7 @@ modules:
     enabled: true
     name: eternal-dragon
     image: eternal-dragon
-    digest: sha256:87facc68160503a31a9722f19ffd9e1386c0f017cd828c03f05562e5d77b1e56
+    digest: sha256:3b508ca36d0732363819d5622513051919aef3e5fff67a4f0fddf82d92ab55ef
     port: 8080
     ingressHost: eternal-dragon.korenet.cloud
     replicas: 2

@@ -1,9 +1,7 @@
 {
-  "manifestVersion": "1.0",
-  "revocationState": "Active",
   "pairingId": "BAP-SMBCJPJT-KORE-TREASURY-JP-001",
   "bankNodeId": "smbc",
-  "edgeNodeId": "agent-smbc",
+  "edgeNodeId": "smbc-agent-node",
   "bankTenantId": "SMBCJPJT-TENANT",
   "koreTenantId": "KORE-COLLECTIVE-PTY-LTD",
   "trustAnchorId": "TA-BAP-SMBCJPJT-KORE-TREASURY-JP-001",

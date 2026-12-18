@@ -1,0 +1,26 @@
+# Investec Bank Limited — bank-account beneficiary (sovereign treasury corridor)
+#
+# Generated from config/accounts/_bank_accounts_investec.yaml — the bank's own
+# treasury/nostro account KoreNet pays into. Account topology is registry
+# data; bank-side verification status inherited from the source file.
+
+beneficiaryId: BEN-IVESZAJJ-INVESTEC
+legalName: Investec Bank Limited
+accountTitle: Investec Bank Limited — Sovereign Treasury Corridor
+status: ACTIVE
+entityType: INSTITUTIONAL_BANK
+country: ZA
+
+provenance:
+  source: config/accounts/_bank_accounts_investec.yaml
+  verificationStatus: REGISTRY-DERIVED
+  independentlyVerified: false
+
+accounts:
+  - key: treasury-corridor
+    bank: Investec Bank Limited
+    swift: IVESZAJJ
+    accountNumber: "50023258486"
+    treasuryAccountId: SOV-IVESZAJJ-50023258486
+    accountClass: TREASURY
+    currency: ZAR

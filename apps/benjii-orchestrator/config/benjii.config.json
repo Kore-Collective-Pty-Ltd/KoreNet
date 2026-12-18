@@ -228,7 +228,7 @@
     },
     "integration": {
       "bidirectional": true,
-      "surfaces": ["VectorMesh", "Azure Service Bus", "Event Hub", "Event Grid", "SignalR", "Logic Apps", "KoreNet Fabric", "Microsoft Fabric", "gRPC", "REST", "HTTP", "HTTP2", "HTTPS", "SSH", "FTP", "TLS", "Azure Cache for Redis", "Azure Flexible PostgreSQL", "Grafana", "Prometheus", "Application Insights", "AI Foundry", "Microsoft Sentinel", "Entra/M365", "Agent365", "Azure", "GitHub", "Azure DevOps", "Playwright", "Teams", "KoreChain", "KoreOracle", "KoreRouter", "KoreNet APIs"],
+      "surfaces": ["VectorMesh", "Azure Service Bus", "Event Hub", "Event Grid", "SignalR", "Logic Apps", "KoreNet Fabric", "Microsoft Fabric", "gRPC", "REST", "HTTP", "HTTP2", "HTTPS", "SSH", "FTP", "TLS", "Azure Cache for Redis", "Azure SQL Database", "Grafana", "Prometheus", "Application Insights", "AI Foundry", "Microsoft Sentinel", "Entra/M365", "Agent365", "Azure", "GitHub", "Azure DevOps", "Playwright", "Teams", "KoreChain", "KoreOracle", "KoreRouter", "KoreNet APIs"],
       "surfacesAvailableAs": ["desktop app", "Teams agent (dedicated bot service)", "M365 Copilot agent", "partner APK"],
       "meshTwoWayWith": ["fleet", "Teams agent", "Copilot agent", "desktop app", "partner APK"]
     },

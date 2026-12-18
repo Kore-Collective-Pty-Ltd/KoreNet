@@ -1,6 +1,9 @@
 using System;
 using System.Net.Http;
 using System.Net.Http.Json;
+using System.Security.Cryptography;
+using System.Text;
+using System.Text.Json;
 using Microsoft.Extensions.Logging;
 using OmegaOmega.KoreNet.Core.Domain;
 using OmegaOmega.KoreNet.Core.Services;
@@ -35,6 +38,7 @@ public sealed class ApiVisibilityService : IVisibilityService
     private readonly HttpClient _httpClient;
     private readonly string _apiBaseUrl;
     private readonly bool _isConfigured;
+    private readonly string _lickHmacKey = string.Empty;
 
     // KoreNet API configuration
     private const string DefaultApiUrl = "https://api.korenet.cloud/api/v1";
@@ -46,8 +50,16 @@ public sealed class ApiVisibilityService : IVisibilityService
 
         try
         {
-            _apiBaseUrl = Environment.GetEnvironmentVariable("KORENET_API_URL") ?? DefaultApiUrl;
-            
+            _apiBaseUrl = Environment.GetEnvironmentVariable("KORENET_API_URL")
+                ?? Environment.GetEnvironmentVariable("KoreNet__Api__BaseUrl")
+                ?? DefaultApiUrl;
+
+            _lickHmacKey = Environment.GetEnvironmentVariable("KORE_LICK_HMAC_KEY") ?? string.Empty;
+            if (string.IsNullOrEmpty(_lickHmacKey))
+            {
+                _logger?.LogWarning("KORE_LICK_HMAC_KEY not configured - visibility API calls will be unsigned and rejected by the API");
+            }
+
             // Add authorization header if token is available
             var token = Environment.GetEnvironmentVariable("KORENET_API_TOKEN");
             if (!string.IsNullOrEmpty(token))
@@ -76,7 +88,7 @@ public sealed class ApiVisibilityService : IVisibilityService
 
         try
         {
-            var response = await _httpClient.GetAsync($"{_apiBaseUrl}/visibility/records", cancellationToken);
+            var response = await _httpClient.SendAsync(CreateSignedRequest(HttpMethod.Get, $"{_apiBaseUrl}/visibility/records"), cancellationToken);
             
             if (response.IsSuccessStatusCode)
             {
@@ -108,7 +120,7 @@ public sealed class ApiVisibilityService : IVisibilityService
 
         try
         {
-            var response = await _httpClient.GetAsync($"{_apiBaseUrl}/visibility/records?status={status}", cancellationToken);
+            var response = await _httpClient.SendAsync(CreateSignedRequest(HttpMethod.Get, $"{_apiBaseUrl}/visibility/records?status={status}"), cancellationToken);
             
             if (response.IsSuccessStatusCode)
             {
@@ -128,5 +140,21 @@ public sealed class ApiVisibilityService : IVisibilityService
             _logger?.LogError(ex, "Error fetching visibility records by status from API");
             return Array.Empty<VisibilityRecord>(); // Production: empty array return
         }
+    }
+    private HttpRequestMessage CreateSignedRequest(HttpMethod method, string url)
+    {
+        var request = new HttpRequestMessage(method, url);
+        var timestamp = DateTimeOffset.UtcNow.ToUnixTimeSeconds().ToString();
+        if (!string.IsNullOrEmpty(_lickHmacKey))
+        {
+            // Must match Common.Fabric.Security.LickHmac.ComputeHexHmac:
+            // HMAC-SHA256 hex over (canonicalJson + "\n" + timestamp); GET bodies are empty.
+            var dataToSign = "\n" + timestamp;
+            using var hmac = new HMACSHA256(Encoding.UTF8.GetBytes(_lickHmacKey));
+            var hash = hmac.ComputeHash(Encoding.UTF8.GetBytes(dataToSign));
+            request.Headers.Add("x-lick-ts", timestamp);
+            request.Headers.Add("x-lick-sig", Convert.ToHexString(hash).ToLowerInvariant());
+        }
+        return request;
     }
 }

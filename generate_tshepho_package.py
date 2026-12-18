@@ -58,7 +58,7 @@ card_details = {
     "portalAccess": {
         "portalUrl": "https://cards.korenet.cloud",
         "username": holder_email,
-        "initialPassword": "KoreOne2024!",
+        "initialPassword": "REDACTED_ROTATE",
         "passwordChangeRequired": True,
         "apiBaseUrl": "https://korecard.korenet.cloud/v1",
         "rateLimit": "1000 requests/hour",

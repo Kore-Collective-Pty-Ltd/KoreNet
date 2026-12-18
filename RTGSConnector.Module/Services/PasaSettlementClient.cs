@@ -48,12 +48,15 @@ public sealed class PasaSettlementClient : IPasaSettlementClient
         _ledger = ledger;
         _events = events;
         _log = log;
+        // No placeholder default: a guessed public URL would receive live payment
+        // instructions it cannot understand — leaking payment data and fabricating
+        // meaningless transport outcomes. Unconfigured rail access must fail closed.
         _submitEndpoint = cfg["PASA_SUBMIT_ENDPOINT"]
                        ?? Environment.GetEnvironmentVariable("PASA_SUBMIT_ENDPOINT")
-                       ?? "https://pasa.co.za/universal/pacs008";
+                       ?? "";
         _nodeDeskEndpoint = cfg["PASA_NODEDESK_ENDPOINT"]
                        ?? Environment.GetEnvironmentVariable("PASA_NODEDESK_ENDPOINT")
-                       ?? "https://pasa.co.za/universal/nodedesk";
+                       ?? "";
         _nodeDeskTimeoutSec = int.TryParse(cfg["PASA_NODEDESK_TIMEOUT_SEC"], out var t) ? t : 90;
         _nodeDeskPollMs     = int.TryParse(cfg["PASA_NODEDESK_POLL_MS"],     out var p) ? p : 2000;
         _clientId = cfg["PASA_CLIENT_ID"]
@@ -63,6 +66,20 @@ public sealed class PasaSettlementClient : IPasaSettlementClient
     public async Task<PasaSettlementResponse> SettleAsync(PasaSettlementRequest req, CancellationToken ct = default)
     {
         Validate(req);
+
+        // Settlement execution is deliberately decoupled from the HTTP request lifetime:
+        // once validation passes and the instruction is accepted, the pipeline must run
+        // to its evidenced terminal state even if the caller disconnects or its deadline
+        // expires. The SQL ledger — not the HTTP response — is the authoritative outcome
+        // channel; downstream reconciliation resolves from it. Cancelling mid-flight
+        // would strand every execution in fabricated ambiguity.
+        ct = CancellationToken.None;
+
+        // Fail closed when no real rail endpoint is configured — a deterministic
+        // pre-submission non-execution (compensation path records FAILED and releases
+        // the execution gate), never a submission to a placeholder address.
+        if (string.IsNullOrWhiteSpace(_submitEndpoint))
+            throw new RailNotProvisionedException("PASA_SUBMIT_ENDPOINT is not configured; refusing to dispatch payment instructions to an unprovisioned rail endpoint.");
 
         // GUARD — payment-identity dedupe: UETR + instruction hash may never settle
         // twice across retries, concurrent callers, delayed callbacks or failover.
@@ -82,6 +99,15 @@ public sealed class PasaSettlementClient : IPasaSettlementClient
                 false, DateTime.UtcNow, gate.Detail);
         }
 
+        // Compensation discipline: anything that fails BEFORE the rail dispatch is a
+        // deterministic non-execution — the ledger must record FAILED and the truth-guard
+        // gate must be released as failed, or a transient infrastructure blip (event bus
+        // unreachable, DNS) would permanently brick this payment identity behind a leaked
+        // in-flight gate and a VISIBLE record that never progresses. After the dispatch
+        // the outcome is genuinely ambiguous and only the indeterminate path applies.
+        var submitted = false;
+        try
+        {
         var messageId = $"PASA-{DateTime.UtcNow:yyyyMMddHHmmss}-{req.Uetr[..8]}";
         var pacs008   = Pacs008Builder.BuildPasa(req, messageId, DateTime.UtcNow);
 
@@ -94,10 +120,10 @@ public sealed class PasaSettlementClient : IPasaSettlementClient
             ApoState.VISIBLE, null, created, created,
             JsonSerializer.Serialize(req)));
 
-        await _events.PublishAsync("rtgs-events", "pasa.submitted", new
+        await PublishSafeAsync("rtgs-events", "pasa.submitted", new
         {
             uetr = req.Uetr, messageId, nodeDeskId = req.NodeDeskId, lick
-        });
+        }, req.Uetr);
 
         var client = _http.CreateClient("pasa");
         using var submit = new HttpRequestMessage(HttpMethod.Post, _submitEndpoint)
@@ -118,6 +144,7 @@ public sealed class PasaSettlementClient : IPasaSettlementClient
         HttpResponseMessage resp;
         try
         {
+            submitted = true; // point of no return — beyond here only indeterminate semantics
             resp = await client.SendAsync(submit, ct);
         }
         catch (Exception ex)
@@ -152,12 +179,12 @@ public sealed class PasaSettlementClient : IPasaSettlementClient
             await _ledger.UpdateStateAsync(req.Uetr, ApoState.UNKNOWN);
             // Ambiguous acknowledgement outcome — resubmission stays blocked until resolved with evidence.
             await RtgsTruthGuards.DuplicateExecutions.MarkIndeterminateAsync(executionId, ct);
-            await _events.PublishAsync("korenet-settlement-errors", "pasa.acknowledgement.unknown", new
+            await PublishSafeAsync("korenet-settlement-errors", "pasa.acknowledgement.unknown", new
             {
                 correlationId = req.Uetr, causationId = req.Uetr, timestampUtc = DateTime.UtcNow,
                 eventType = "pasa.acknowledgement.unknown", severity = "HIGH",
                 source = "rtgs-connector", outcome = "UNKNOWN", retryAllowed = false
-            });
+            }, req.Uetr);
             throw new InvalidOperationException("PASA acknowledgement invalid; outcome UNKNOWN; do not retry.", ex);
         }
 
@@ -179,10 +206,10 @@ public sealed class PasaSettlementClient : IPasaSettlementClient
 
         // promote VISIBLE -> DEPENDABLE (rail accepted)
         await _ledger.UpdateStateAsync(req.Uetr, ApoState.DEPENDABLE, pasaRef);
-        await _events.PublishAsync("rtgs-events", "pasa.accepted", new
+        await PublishSafeAsync("rtgs-events", "pasa.accepted", new
         {
             uetr = req.Uetr, pasaRef, state = ApoState.DEPENDABLE.ToString()
-        });
+        }, req.Uetr);
 
         // Node-desk crossing gate — crossing is transport evidence only. This client
         // has no authenticated beneficiary-account posting/availability proof, so it
@@ -202,12 +229,42 @@ public sealed class PasaSettlementClient : IPasaSettlementClient
         }
 
         await _ledger.UpdateStateAsync(req.Uetr, final, pasaRef);
-        await _events.PublishAsync("rtgs-events",
+        await PublishSafeAsync("rtgs-events",
             crossed ? "pasa.node_desk.crossed" : "pasa.node_desk.timeout",
-            new { uetr = req.Uetr, pasaRef, nodeDeskId = req.NodeDeskId, state = final.ToString(), beneficiaryCreditVerified = false, retryAllowed = false });
+            new { uetr = req.Uetr, pasaRef, nodeDeskId = req.NodeDeskId, state = final.ToString(), beneficiaryCreditVerified = false, retryAllowed = false }, req.Uetr);
 
         return new PasaSettlementResponse(req.Uetr, pasaRef!, final, crossed, DateTime.UtcNow,
             crossed ? "Node desk crossing observed; beneficiary-account credit and availability unverified. Reconcile; do not redispatch." : "Node desk crossing unconfirmed; beneficiary-account credit and availability unverified. Reconcile; do not redispatch.");
+        }
+        catch (Exception) when (!submitted)
+        {
+            // Pre-dispatch failure: nothing was ever sent to the rail. Record the
+            // deterministic non-execution honestly and release the execution gate as
+            // failed so a retry is safe — never leave a phantom in-flight execution.
+            try { await _ledger.UpdateStateAsync(req.Uetr, ApoState.FAILED); }
+            catch (Exception lex) { _log.LogError(lex, "compensation ledger write failed for {uetr}", req.Uetr); }
+            try { await RtgsTruthGuards.DuplicateExecutions.MarkFailedAsync(executionId, CancellationToken.None); }
+            catch (Exception gex) { _log.LogError(gex, "compensation gate release failed for {uetr}", req.Uetr); }
+            throw;
+        }
+    }
+
+    /// <summary>
+    /// Event publication is operational evidence downstream of the authoritative SQL
+    /// ledger — a Service Bus transport failure must never abort settlement execution
+    /// or corrupt ledger/guard state. Failures are error-logged with the UETR so the
+    /// missing emission is itself observable.
+    /// </summary>
+    private async Task PublishSafeAsync(string topic, string subject, object payload, string uetr)
+    {
+        try
+        {
+            await _events.PublishAsync(topic, subject, payload);
+        }
+        catch (Exception ex)
+        {
+            _log.LogError(ex, "event publication failed ({Subject}) for UETR {uetr} — ledger remains authoritative", subject, uetr);
+        }
     }
 
     private async Task<bool> AwaitNodeDeskCrossingAsync(string uetr, string nodeDeskId, HttpClient client, CancellationToken ct)

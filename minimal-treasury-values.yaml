@@ -17,8 +17,6 @@ treasury:
     pullPolicy: Always
 
 # Enable all services for production flawless distribution
-postgresql:
-  enabled: false
 redis:
   enabled: false
 rabbitmq:

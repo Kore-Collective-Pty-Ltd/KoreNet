@@ -4,6 +4,7 @@ metadata:
   name: {{ include "deployment-orchestrator.fullname" . }}
   labels: {{ include "deployment-orchestrator.labels" . | nindent 4 }}
 spec:
+  revisionHistoryLimit: {{ .Values.revisionHistoryLimit | default 2 }}
   replicas: {{ .Values.replicaCount }}
   selector:
     matchLabels: {{ include "deployment-orchestrator.selectorLabels" . | nindent 6 }}
@@ -29,7 +30,7 @@ spec:
               protocol: TCP
           env:
             {{- if and .Values.env (kindIs "slice" .Values.env) }}
-{{- $reservedEnv := dict "ConnectionStrings__FabricSqlDb" true "ConnectionStrings__PostgresConnection" true "DeploymentModules__BridgesBaseUrl" true "DeploymentModules__ChainsBaseUrl" true "DeploymentModules__SmartContractsBaseUrl" true "DeploymentModules__TokensBaseUrl" true "FABRIC_DB_PROVIDER" true "HMAC_KEY" true "JWT__SecretKey" true "KORE_DB_PROVIDER" true "LICK__HmacKey" true "POSTGRES_CONNECTION_STRING" true}}
+{{- $reservedEnv := dict "ConnectionStrings__FabricSqlDb" true "DeploymentModules__BridgesBaseUrl" true "DeploymentModules__ChainsBaseUrl" true "DeploymentModules__SmartContractsBaseUrl" true "DeploymentModules__TokensBaseUrl" true "FABRIC_DB_PROVIDER" true "HMAC_KEY" true "JWT__SecretKey" true "KORE_DB_PROVIDER" true "LICK__HmacKey" true }}
             {{- range $item := .Values.env }}
             {{- if not (hasKey $reservedEnv $item.name) }}
             {{- toYaml (list $item) | nindent 12 }}
@@ -59,11 +60,6 @@ spec:
                 secretKeyRef:
                   name: korenet-secrets
                   key: UNIVERSAL_LICK_HMAC_KEY
-            - name: ConnectionStrings__PostgresConnection
-              valueFrom:
-                secretKeyRef:
-                  name: korenet-secrets
-                  key: postgres-connection-string
             - name: ConnectionStrings__FabricSqlDb
               valueFrom:
                 secretKeyRef:
@@ -73,11 +69,6 @@ spec:
               value: sqlserver
             - name: FABRIC_DB_PROVIDER
               value: sqlserver
-            - name: POSTGRES_CONNECTION_STRING
-              valueFrom:
-                secretKeyRef:
-                  name: korenet-secrets
-                  key: postgres-connection-string
           resources:
             {{- toYaml .Values.resources | nindent 12 }}
       {{- with .Values.nodeSelector }}

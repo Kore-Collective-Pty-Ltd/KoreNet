@@ -1,9 +1,7 @@
 {
-  "manifestVersion": "1.0",
-  "revocationState": "Active",
   "pairingId": "BAP-GBCLAGAG-KORE-AG-USD-001",
   "bankNodeId": "global-bank-commerce",
-  "edgeNodeId": "agent-global-bank-commerce",
+  "edgeNodeId": "global-bank-commerce-agent-node",
   "bankTenantId": "GBCLAGAG-TENANT",
   "koreTenantId": "KORE-COLLECTIVE-PTY-LTD",
   "trustAnchorId": "TA-BAP-GBCLAGAG-KORE-AG-USD-001",

@@ -16,6 +16,7 @@ spec:
       labels: {{ include "transaction-gate.selectorLabels" . | nindent 8 }}
         azure.workload.identity/use: "true"
     spec:
+      serviceAccountName: korenet-deploy
       {{- with .Values.imagePullSecrets }}
       imagePullSecrets:
         {{- toYaml . | nindent 8 }}
@@ -75,17 +76,17 @@ spec:
               valueFrom:
                 secretKeyRef:
                   name: korenet-secrets
-                  key: DB_CONNECTION_STRING
+                  key: database-connection-string
             - name: ConnectionStrings__FabricDb
               valueFrom:
                 secretKeyRef:
-                  name: korenet-secrets
-                  key: fabric-pg-connection-string
+                  name: korenet-postgres-conn
+                  key: ConnectionStrings__FabricDb
             - name: ConnectionStrings__PostgresConnection
               valueFrom:
                 secretKeyRef:
                   name: korenet-secrets
-                  key: fabric-pg-connection-string
+                  key: postgres-connection-string
             - name: ConnectionStrings__FabricSqlDb
               valueFrom:
                 secretKeyRef:
@@ -109,7 +110,7 @@ spec:
               valueFrom:
                 secretKeyRef:
                   name: korenet-secrets
-                  key: fabric-pg-connection-string
+                  key: postgres-connection-string
             - name: ENCRYPTION_KEY
               valueFrom:
                 secretKeyRef:

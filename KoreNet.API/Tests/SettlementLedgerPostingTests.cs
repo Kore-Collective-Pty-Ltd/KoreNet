@@ -141,6 +141,11 @@ namespace KoreNet.API.Tests
             var transfer = Transfer("T-5");
             var ensured = await _sut.EnsureDispatchReservationAsync(transfer);
 
+            var held = await _context.TreasuryReservations.SingleAsync(r => r.ReservationId == ensured.ReservationId);
+            Assert.Equal(ReservationStatus.Reserved, held.Status);
+            Assert.Empty(_sut.DispatchLegPosts);
+            Assert.Empty(_sut.SettlementLegPosts);
+
             var committed = await _sut.CommitDispatchFundingAsync(
                 transfer, ensured.ReservationId!, ensured.AlreadyCommitted,
                 "INSTR-US-T-5", "uetr-5", "FNBZAJJ");
@@ -157,6 +162,10 @@ namespace KoreNet.API.Tests
             Assert.Single(_sut.DispatchLegPosts);
             Assert.True(await _sut.LegExistsAsync("INSTR-US-T-5", "DR"));
             Assert.True(await _sut.LegExistsAsync("INSTR-US-T-5", "CR"));
+            // A provisional in-transit debit/credit is not beneficiary posting.
+            Assert.Empty(_sut.SettlementLegPosts);
+            Assert.False(await _sut.LegExistsAsync("INSTR-US-T-5", "SETTLE-DR"));
+            Assert.False(await _sut.LegExistsAsync("INSTR-US-T-5", "SETTLE-CR"));
         }
 
         [Fact]

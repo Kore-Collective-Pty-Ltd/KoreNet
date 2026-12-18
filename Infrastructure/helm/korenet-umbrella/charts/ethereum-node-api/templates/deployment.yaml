@@ -37,6 +37,8 @@ spec:
               containerPort: 50051
               protocol: TCP
           env:
+            - name: Teams__ApprovalPersistence__ExpectedDatabase
+              value: KoreNetProd
             # Operator-supplied extras from .Values.env (rendered FIRST
             # so that Kubernetes last-one-wins semantics keep the
             # critical secret-backed env vars below authoritative).
@@ -91,24 +93,9 @@ spec:
                 secretKeyRef:
                   name: korenet-secrets
                   key: UNIVERSAL_LICK_HMAC_KEY
-            - name: AZURE_TENANT_ID
-              valueFrom:
-                secretKeyRef:
-                  name: korenet-secrets
-                  key: azure-tenant-id
-            - name: AZURE_CLIENT_ID
-              valueFrom:
-                secretKeyRef:
-                  name: korenet-secrets
-                  key: azure-client-id
             {{- if (.Values.workloadIdentity | default dict).enabled }}
             # Workload identity: DefaultAzureCredential must not see a client secret.
             {{- else }}
-            - name: AZURE_CLIENT_SECRET
-              valueFrom:
-                secretKeyRef:
-                  name: korenet-secrets
-                  key: MicrosoftGraph__ClientSecret
             {{- end }}
             - name: ENCRYPTION_KEY
               valueFrom:

@@ -1,6 +1,7 @@
 using System;
 using System.Security.Claims;
 using System.Text;
+using System.Threading;
 using System.Threading.Tasks;
 using Common.Fabric.Security;
 using Microsoft.AspNetCore.Authentication;
@@ -31,15 +32,18 @@ namespace KoreNet.API.Auth
         public const string SchemeName = "Lick";
 
         private readonly ILickSigner _lickSigner;
+        private readonly IFleetAgentLickKeyProvider? _fleetAgentKeys;
 
         public LickAuthenticationHandler(
             IOptionsMonitor<AuthenticationSchemeOptions> options,
             ILoggerFactory logger,
             System.Text.Encodings.Web.UrlEncoder encoder,
-            ILickSigner lickSigner)
+            ILickSigner lickSigner,
+            IFleetAgentLickKeyProvider? fleetAgentKeys = null)
             : base(options, logger, encoder)
         {
             _lickSigner = lickSigner;
+            _fleetAgentKeys = fleetAgentKeys;
         }
 
         protected override async Task<AuthenticateResult> HandleAuthenticateAsync()
@@ -53,12 +57,58 @@ namespace KoreNet.API.Auth
                 return AuthenticateResult.Fail("LICK timestamp is not a unix-seconds integer.");
 
             var body = await ReadBodyAsync();
-            if (!_lickSigner.Verify(body, ts, sig))
-                return AuthenticateResult.Fail("LICK signature verification failed.");
-
             var agent = Request.Headers["x-lick-agent"].FirstOrDefault()
                 ?? Request.Headers["x-lick-variant"].FirstOrDefault()
                 ?? "lick-service";
+
+            // Fleet self-heartbeats are required to be per-agent signed. Resolve
+            // the agent-specific key first; the legacy shared key remains only as
+            // a migration fallback for services that have not yet been re-keyed.
+            var perAgentKey = _fleetAgentKeys is null
+                ? null
+                : await _fleetAgentKeys.TryGetKeyAsync(agent, Request.HttpContext.RequestAborted);
+
+            // Fleet heartbeat ingress is the per-agent attestation boundary.
+            // For that route the path identity, signer identity and registry
+            // identity must agree, and the legacy fleet-wide key is not a valid
+            // fallback. Other pre-existing LICK callers retain the migration
+            // fallback below until they are separately re-keyed.
+            var pathParts = (Request.Path.Value ?? string.Empty).Split('/', StringSplitOptions.RemoveEmptyEntries);
+            var isFleetHeartbeat = pathParts.Length == 6 &&
+                string.Equals(pathParts[0], "api", StringComparison.OrdinalIgnoreCase) &&
+                string.Equals(pathParts[1], "v1", StringComparison.OrdinalIgnoreCase) &&
+                string.Equals(pathParts[2], "fleet", StringComparison.OrdinalIgnoreCase) &&
+                string.Equals(pathParts[3], "agents", StringComparison.OrdinalIgnoreCase) &&
+                string.Equals(pathParts[5], "heartbeat", StringComparison.OrdinalIgnoreCase);
+
+            if (isFleetHeartbeat)
+            {
+                var pathAgent = Uri.UnescapeDataString(pathParts[4]);
+                if (!string.Equals(pathAgent, agent, StringComparison.OrdinalIgnoreCase))
+                    return AuthenticateResult.Fail("Fleet heartbeat signer identity does not match the path agent identity.");
+                if (perAgentKey is null)
+                    return AuthenticateResult.Fail("Fleet heartbeat requires a resolvable per-agent LICK key.");
+            }
+
+            if (perAgentKey is not null)
+            {
+                var skewSeconds = int.TryParse(
+                    Environment.GetEnvironmentVariable("LICK_TIMESTAMP_SKEW_SECS"), out var configuredSkew)
+                    ? configuredSkew
+                    : 120;
+                var delta = Math.Abs(DateTimeOffset.UtcNow.ToUnixTimeSeconds() - ts);
+                if (delta > skewSeconds)
+                    return AuthenticateResult.Fail("Per-agent LICK timestamp is outside the allowed skew.");
+
+                var canonical = LickHmac.Canonicalize(body);
+                var expected = LickHmac.ComputeHexHmac(canonical, tsRaw, perAgentKey);
+                if (!LickHmac.EqualsSig(expected, sig))
+                    return AuthenticateResult.Fail("Per-agent LICK signature verification failed.");
+            }
+            else if (!isFleetHeartbeat && !_lickSigner.Verify(body, ts, sig))
+            {
+                return AuthenticateResult.Fail("LICK signature verification failed.");
+            }
 
             var identity = new ClaimsIdentity(SchemeName);
             identity.AddClaim(new Claim(ClaimTypes.Name, agent));

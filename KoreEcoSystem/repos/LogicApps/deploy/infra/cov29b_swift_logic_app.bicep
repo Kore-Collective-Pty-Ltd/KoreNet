@@ -32,7 +32,7 @@ param keyVaultName string = 'koreconfigsa'
 param lickHmacSecretName string = 'KORE-LICK-HMAC-KEY'
 
 @description('Service Bus namespace for audit events')
-param serviceBusNamespace string = 'korenet-servicebus'
+param serviceBusNamespace string = 'korenet-servicebus-premium'
 
 @description('Service Bus queue that receives COV-29B audit events')
 param serviceBusQueueName string = 'korenet-cov29b-audit'
