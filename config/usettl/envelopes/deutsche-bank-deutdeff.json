@@ -75,7 +75,7 @@
     },
     {
       "ref": "config/usettl/pairing-manifests/deutsche-bank-deutdeff.json",
-      "sha256": "969cea0d81fc186948ad94b1df877d935ab966833d99761e69a83ea7b5a67629",
+      "sha256": "3203f318eb08af3ac5d19a1a2feee3eb4da4e22cbb142adc93e74baa32a06508",
       "kind": "ksscp-pairing-manifest"
     },
     {
@@ -95,15 +95,15 @@
   "routing": {
     "subject": "usettl.member.node.state",
     "partitionKey": "deutsche-bank-deutdeff",
-    "namespace": "korenet-servicebus",
+    "namespace": "korenet-servicebus-premium",
     "topic": "usettl-member-events",
     "messageIdSource": "eventId",
     "publishState": "PUBLISHABLE",
     "topicNote": "Provisioned by infra/bicep/usettl-member-servicebus.bicep; publish receipts are recorded under artifacts/usettl/member-envelope-publish."
   },
-  "eventId": "9018110e-e10b-504e-9c4c-3c35288d404f",
-  "eventTimeUtc": "2026-12-01T10:23:37Z",
-  "correlationId": "51fbacfd-ab8e-548d-876c-e6085141bab5",
-  "runId": "b4bb66ec-8ad9-5c7e-bb0b-f5bf07d2d755",
-  "idempotencyKey": "04ebabdaa5ebd600a6af204dfe33fc143967896444c0e20fc1a3e1d7e8219978"
+  "eventId": "a5ad20a8-9bcd-5c40-83b9-7a44f4559c9d",
+  "eventTimeUtc": "2026-12-18T04:22:56Z",
+  "correlationId": "02ea1dd8-82a9-544c-b8ba-28eafe44501d",
+  "runId": "76cc7c42-2db9-567e-8697-01832f558108",
+  "idempotencyKey": "682889cdbcd6a80400744ef0e7b2a408dd2bea4a520ed2d02cf0be7252d9c573"
 }

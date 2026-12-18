@@ -44,7 +44,7 @@ public sealed class TeamsApprovalNotificationSink : ITeamsApprovalNotificationSi
         var webhook = configuration["Teams:ApprovalNotifications:WebhookUrl"] ?? configuration["TEAMS_WEBHOOK_URL"];
         var options = new ServiceBusClientOptions
         {
-            RetryOptions = new ServiceBusRetryOptions { MaxRetries = 0, TryTimeout = TimeSpan.FromSeconds(10) }
+            RetryOptions = new ServiceBusRetryOptions { MaxRetries = 2, TryTimeout = TimeSpan.FromSeconds(10) }
         };
         if (!string.IsNullOrWhiteSpace(connectionString))
             _bus = new ServiceBusClient(connectionString, options);
@@ -59,6 +59,25 @@ public sealed class TeamsApprovalNotificationSink : ITeamsApprovalNotificationSi
         _http = http;
         _sender = _bus.CreateSender("korenet-infrastructure-events");
         _errors = _bus.CreateSender("korenet-infrastructure-errors");
+    }
+
+    private static string? FirstConfiguredValue(IConfiguration configuration, params string[] keys)
+    {
+        foreach (var key in keys)
+        {
+            var value = configuration[key];
+            if (!string.IsNullOrWhiteSpace(value) && !IsUnresolvedPlaceholder(value))
+                return value;
+        }
+
+        return null;
+    }
+
+    private static bool IsUnresolvedPlaceholder(string value)
+    {
+        var trimmed = value.Trim();
+        return trimmed.StartsWith("${", StringComparison.Ordinal)
+            || trimmed.StartsWith("#{", StringComparison.Ordinal);
     }
 
     public Task SendBusAsync(TeamsApprovalOutboxEntry entry, CancellationToken cancellationToken) =>
@@ -150,9 +169,12 @@ public sealed class TeamsApprovalOutboxDispatcher(FabricDbContext database,
         }
         catch (Exception error) when (!cancellationToken.IsCancellationRequested)
         {
-            entry.LastError = $"{destination}:{error.GetType().Name}";
-            logger.LogError("Approval notification pending; source=teams-approval-outbox severity=HIGH timestampUtc={TimestampUtc} correlationId={CorrelationId} eventId={EventId} destination={Destination} errorType={ErrorType}",
-                DateTime.UtcNow, entry.CorrelationId, entry.Id, destination, error.GetType().Name);
+            var serviceBusReason = error is ServiceBusException serviceBusError
+                ? $":{serviceBusError.Reason}"
+                : string.Empty;
+            entry.LastError = $"{destination}:{error.GetType().Name}{serviceBusReason}";
+            logger.LogError("Approval notification pending; source=teams-approval-outbox severity=HIGH timestampUtc={TimestampUtc} correlationId={CorrelationId} eventId={EventId} destination={Destination} errorType={ErrorType} serviceBusReason={ServiceBusReason}",
+                DateTime.UtcNow, entry.CorrelationId, entry.Id, destination, error.GetType().Name, serviceBusReason);
             return false;
         }
     }
@@ -171,7 +193,7 @@ public sealed class TeamsApprovalOutboxWorker(IServiceScopeFactory scopes, ILogg
                 // a sync Dispose() throws InvalidOperationException every cycle.
                 await using var scope = scopes.CreateAsyncScope();
                 var dispatcher = scope.ServiceProvider.GetRequiredService<TeamsApprovalOutboxDispatcher>();
-                for (var count = 0; count < 20 && await dispatcher.DispatchOneAsync(stoppingToken); count++) { }
+                for (var count = 0; count < 100 && await dispatcher.DispatchOneAsync(stoppingToken); count++) { }
             }
             catch (Exception error) when (!stoppingToken.IsCancellationRequested)
             {

@@ -15,7 +15,7 @@ jobs:
   health-check:
     runs-on: ubuntu-latest
     timeout-minutes: 30
-    
+
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
@@ -24,7 +24,7 @@ jobs:
             /*
             !/global_sovereign_binder_output/
           sparse-checkout-cone-mode: false
-      
+
       - name: Azure Login
         uses: azure/login@v2
         with:
@@ -35,7 +35,7 @@ jobs:
               "subscriptionId": "${{ secrets.AZURE_SUBSCRIPTION_ID }}",
               "tenantId": "${{ secrets.AZURE_TENANT_ID }}"
             }
-      
+
       - name: Install dependencies
         run: |
           # Install kubectl with retry for transient network issues
@@ -44,7 +44,7 @@ jobs:
             curl -LO "https://dl.k8s.io/release/${KUBECTL_VERSION}/bin/linux/amd64/kubectl" && break || sleep 10
           done
           sudo install -o root -g root -m 0755 kubectl /usr/local/bin/kubectl || true
-          
+
           # Install kubelogin directly from GitHub releases (more reliable than az aks install-cli)
           KUBELOGIN_VERSION="v0.1.4"
           curl -LO "https://github.com/Azure/kubelogin/releases/download/${KUBELOGIN_VERSION}/kubelogin-linux-amd64.zip" || {
@@ -57,22 +57,26 @@ jobs:
             unzip -o kubelogin-linux-amd64.zip -d /tmp/kubelogin/
             sudo install -o root -g root -m 0755 /tmp/kubelogin/bin/linux_amd64/kubelogin /usr/local/bin/kubelogin
           fi
-          
+
           # Install helm
           curl https://raw.githubusercontent.com/helm/helm/main/scripts/get-helm-3 | bash
-          
-          # Install PostgreSQL client
+
+          # Install redis client tooling
           sudo apt-get update
-          sudo apt-get install -y postgresql-client redis-tools jq
-      
+          sudo apt-get install -y redis-tools jq
+
       - name: Configure AKS access
+        env:
+          AZURE_CLIENT_ID: ${{ secrets.AZURE_CLIENT_ID }}
+          AZURE_CLIENT_SECRET: ${{ secrets.AZURE_CLIENT_SECRET }}
+          AZURE_TENANT_ID: ${{ secrets.AZURE_TENANT_ID }}
         run: |
           az aks get-credentials \
             --resource-group korenetprod \
             --name akskoreneet \
             --overwrite-existing
           kubelogin convert-kubeconfig -l spn
-      
+
       - name: Run Infrastructure Health Check
         env:
           AZURE_CLIENT_ID: ${{ secrets.AZURE_CLIENT_ID }}
@@ -90,11 +94,10 @@ jobs:
           PAYLOCKX_API_KEY: ${{ secrets.PAYLOCKX_API_KEY }}
           RABBITMQ_PASSWORD: ${{ secrets.RABBITMQ_PASSWORD }}
           REDIS_PASSWORD: ${{ secrets.REDIS_PASSWORD }}
-          POSTGRES_PASSWORD: ${{ secrets.POSTGRES_PASSWORD }}
         run: |
           chmod +x ./Infrastructure/helm/fullfix.sh
           ./Infrastructure/helm/fullfix.sh
-      
+
       - name: Upload logs as artifact
         if: always()
         uses: actions/upload-artifact@v4
@@ -104,7 +107,7 @@ jobs:
             ./fullfix-ci.log
             ./fullfix.log
           retention-days: 30
-      
+
       - name: Send notification on failure
         if: failure()
         continue-on-error: true
@@ -122,7 +125,7 @@ jobs:
             }}]
           }')
           curl -X POST -H 'Content-Type: application/json' --data "${PAYLOAD}" "${WEBHOOK}" || true
-      
+
       - name: Send notification on success
         if: success()
         continue-on-error: true

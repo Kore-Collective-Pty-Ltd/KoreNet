@@ -58,12 +58,16 @@ class ReportStore:
             )
             raise
 
-    async def ping(self) -> bool:
-        """Readiness probe: a real SELECT 1 round-trip through the pool.
+    async def stop(self) -> None:
+        if self._pool is not None:
+            await self._pool.close()
+            self._pool = None
 
-        Returns True when persistence is disabled (nothing to depend on) or
-        the round-trip succeeds; False when the pool is absent or the query
-        fails. Never raises — the probe's job is to report, not to crash.
+    async def ping(self) -> bool:
+        """Readiness probe: True when the audit sink is reachable.
+
+        Persistence is optional — a disabled store is "ready"; an enabled
+        store whose pool is gone or unreachable is not.
         """
         if not self.enabled:
             return True
@@ -73,16 +77,8 @@ class ReportStore:
             async with self._pool.acquire() as conn:
                 await conn.execute("SELECT 1")
             return True
-        except Exception as exc:  # noqa: BLE001 - probe must not raise
-            logger.info(
-                json.dumps({"eventType": "delivery.pg.ping_failed", "reason": str(exc)})
-            )
+        except Exception:  # noqa: BLE001 - probe reports, never raises
             return False
-
-    async def stop(self) -> None:
-        if self._pool is not None:
-            await self._pool.close()
-            self._pool = None
 
     async def save(self, report: DeliveryReport) -> None:
         if self._pool is None:

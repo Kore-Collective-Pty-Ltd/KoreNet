@@ -291,6 +291,17 @@ class FlightRecorder:
 
     # ------------------------------------------------------------------ sink
     def _append_sink(self, ev: RecorderEvent) -> None:
+        # Durable authority first: append-only blob mirror (BLOB_IMMUTABLE target).
+        # Self-configures from env; never raises, degrades honestly.
+        try:
+            from . import blobsink
+
+            sink = blobsink.shared_sink()
+            if sink is not None:
+                safe_key = "".join(c if c.isalnum() or c in "-_" else "_" for c in self.payment_key)
+                sink.append(f"flight-recorder/{safe_key}.jsonl", json.dumps(ev.as_dict(), default=str))
+        except Exception:  # noqa: BLE001 — recorder never crashes the payment path
+            pass
         if not self._sink_active or not self._sink_dir:
             return
         try:

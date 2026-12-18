@@ -91,7 +91,7 @@ describe('KoreNet API deployment rollout adapter', () => {
     expect(source).not.toContain("parameters['namespace']");
     expect(source).not.toContain("parameters['deployment']");
     expect(source).toContain("'--dry-run=server'");
-    expect(source).toContain('https://api.korenet.cloud/api/health');
+    expect(source).toContain('https://api.korenet.cloud/health/ready');
     expect(source).toContain('rollbackImage is not attested by a Ready target deployment pod');
     expect(source).toContain("const VECTOR_ZULU_SECRET = 'korenet-api-vector-zulu-credentials'");
     expect(source).toContain("const AGENT_AUTH_SECRET = 'korenet-agent-auth-key'");

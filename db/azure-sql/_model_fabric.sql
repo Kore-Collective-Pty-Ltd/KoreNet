@@ -1,4 +1,16 @@
-﻿IF SCHEMA_ID(N'invariants') IS NULL EXEC(N'CREATE SCHEMA [invariants];');
+-- ============================================================================
+-- SUPERSEDED (2026-12-14, PR resync): this file is a historical model artifact.
+-- It lags the current EF entity model (missing newer entities) and described
+-- the pre-remediation PascalCase ops era. It is retained for provenance only.
+--
+-- Authoritative schema sources going forward:
+--   1. Fabric.Data/Migrations/FabricDbContextModelSnapshot.cs  (EF model truth)
+--   2. db/azure-sql/ numbered migration files                  (applied DDL)
+-- Do NOT use this file as a comparison authority for drift audits — doing so
+-- previously produced false missing-table/column claims.
+-- ============================================================================
+
+IF SCHEMA_ID(N'invariants') IS NULL EXEC(N'CREATE SCHEMA [invariants];');
 GO
 
 

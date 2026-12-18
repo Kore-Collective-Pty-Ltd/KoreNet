@@ -20,6 +20,7 @@ public sealed class SuperNodeCommandCenterServiceTests : IDisposable
         ["source"] = new JsonObject { ["registrySha256"] = "abc123", ["registry"] = "config/supernodes/supernode-registry.v1.yaml" },
         ["controls"] = new JsonObject { ["mutatingControls"] = new JsonArray(), ["approvalsRecordedInConsole"] = false },
         ["summary"] = new JsonObject { ["nodes"] = 1, ["byCertification"] = new JsonObject { ["NOT_CERTIFIED"] = 1 } },
+        ["omegaTopology"] = new JsonObject { ["schema"] = OmegaTopology.ExpectedSchema },
         ["nodes"] = new JsonArray
         {
             new JsonObject
@@ -86,6 +87,7 @@ public sealed class SuperNodeCommandCenterServiceTests : IDisposable
     [InlineData("nullSummary")]
     [InlineData("nullNodes")]
     [InlineData("nullNode")]
+    [InlineData("topologySchema")]
     public void RejectsSnapshotsThatAreNotTrustworthyReadOnlyViews(string defect)
     {
         var snapshot = ValidSnapshot();
@@ -102,6 +104,7 @@ public sealed class SuperNodeCommandCenterServiceTests : IDisposable
             case "nullSummary": snapshot["summary"] = null; break;
             case "nullNodes": snapshot["nodes"] = null; break;
             case "nullNode": snapshot["nodes"] = new JsonArray((JsonNode?)null); snapshot["summary"]!["nodes"] = 1; break;
+            case "topologySchema": snapshot["omegaTopology"]!["schema"] = "korenet.omega-topology/v0"; break;
         }
 
         var result = ServiceFor(snapshot.ToJsonString()).Load();
@@ -224,5 +227,13 @@ public sealed class SuperNodeCommandCenterServiceTests : IDisposable
         Assert.True(result.Available, result.Error);
         Assert.All(result.Snapshot!.Nodes, n => Assert.NotEqual("CERTIFIED", n.Certification));
         Assert.All(result.Snapshot.Approvals, a => Assert.NotEqual("APPROVED", a.State));
+        var topology = result.Snapshot.OmegaTopology;
+        Assert.NotNull(topology);
+        Assert.Equal(OmegaTopology.ExpectedSchema, topology!.Schema);
+        Assert.Equal(3, topology.SuperPlanes.Count(p => p.Id is "SUPER01" or "SUPER02" or "SUPER03"));
+        Assert.False(topology.SettlementConnectors.Rails.Quant.Enabled);
+        Assert.Equal("NONE", topology.SettlementConnectors.Rails.Quant.ExecutionAuthority);
+        Assert.True(topology.Kutg.CanonicalIdentity.AliasCount >= 21);
+        Assert.True(topology.Kutg.Finality.InternalEvidenceNeverFinal);
     }
 }
