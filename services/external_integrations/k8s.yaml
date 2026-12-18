@@ -50,7 +50,7 @@ spec:
           protocol: TCP
         env:
         - name: PYTHONPATH
-          value: "/app"
+          value: "/app:/app/services/database:/app/services/shared"
         - name: FABRIC_NETWORK_PATH
           value: "/app/fabric/network"
         - name: FABRIC_CHANNEL_NAME
