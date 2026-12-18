@@ -20,10 +20,11 @@ from fastapi import APIRouter, HTTPException
 from pydantic import BaseModel
 
 from ..services.nexus_fabric import NexusFabric
+from ..services.servicebus_event_sink import get_servicebus_event_sink
 
 nexus_fabric_router = APIRouter(prefix="/api/v1/nexus", tags=["NEXUS Fabric"])
 
-_nexus = NexusFabric()
+_nexus = NexusFabric(event_sink=get_servicebus_event_sink())
 
 
 def get_nexus() -> NexusFabric:
