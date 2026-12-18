@@ -42,7 +42,7 @@ tolerations: []
 affinity: {}
 sentinel:
   serviceBus:
-    namespace: korenet-sbus-alias.servicebus.windows.net
+    namespace: korenet-servicebus-premium.servicebus.windows.net
     topicName: sentinel-events
     subscriptionName: sentinel-worker
   fabricGrpc:
@@ -65,7 +65,7 @@ env:
   - name: DOTNET_ENVIRONMENT
     value: Production
   - name: ServiceBus__Namespace
-    value: korenet-sbus-alias.servicebus.windows.net
+    value: korenet-servicebus-premium.servicebus.windows.net
   - name: ServiceBus__TopicName
     value: sentinel-events
   - name: ServiceBus__SubscriptionName

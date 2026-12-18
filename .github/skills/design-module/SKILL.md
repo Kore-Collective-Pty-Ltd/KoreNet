@@ -6,7 +6,7 @@ argument-hint: module-name-and-domain
 ---
 # Design a Kore module / activation candidate
 
-Design the following module: ${input:module_name}
+Design the module named in the user's argument (module name and domain).
 
 Treat the request as either:
 - a new implementation module, or

@@ -29,7 +29,8 @@
     "runtimeConnectivityVerified": false,
     "live": false,
     "blockedReasons": [
-      "NO_PAIRING_MANIFEST_ON_DISK",
+      "PAIRING_MANIFEST_PAIRING_ID_MISMATCH",
+      "PAIRING_MANIFEST_HAS_NO_BANK_SIGNATURE",
       "BANK_RUNTIME_CONNECTIVITY_NOT_VERIFIED"
     ],
     "agentNode": "rbc-agent-node"
@@ -49,7 +50,13 @@
       "registryEvidenceLabel": "signed-manifest"
     },
     "pairingManifest": {
-      "present": false
+      "present": true,
+      "ref": "config/usettl/pairing-manifests/rbc.json",
+      "pairingId": "BAP-ROYCCAT2-KORE-TREASURY-CA-001",
+      "issuedAt": "2026-12-11T14:30:55+00:00",
+      "expiresAt": "2027-12-11T00:00:00Z",
+      "bankSignaturePresent": false,
+      "bankSignatureVerification": "ABSENT"
     },
     "agentNodeDesk": {
       "declared": true,
@@ -63,9 +70,14 @@
   "evidenceRefs": [
     {
       "ref": "config/usettl/member-bank-roots.json",
-      "sha256": "e94af6deda749c6e533f11c182fea6c8cfb683e927e7e427d31450e12dadbb8e",
+      "sha256": "cbd48d1040b76611122d8625444172bf8e289ac08a79bda5d32505070b27d397",
       "kind": "usettl-member-registry",
-      "pointer": "/members/56"
+      "pointer": "/members/55"
+    },
+    {
+      "ref": "config/usettl/pairing-manifests/rbc.json",
+      "sha256": "8d0f0fa59e74e1c8e7924013549eca2cacfac78a839e53979976a4f48328c3aa",
+      "kind": "ksscp-pairing-manifest"
     },
     {
       "ref": "config/desired-state/cluster-canadacentral.banks.json",
@@ -84,15 +96,15 @@
   "routing": {
     "subject": "usettl.member.node.state",
     "partitionKey": "rbc",
-    "namespace": "korenet-servicebus",
+    "namespace": "korenet-servicebus-premium",
     "topic": "usettl-member-events",
     "messageIdSource": "eventId",
     "publishState": "PUBLISHABLE",
     "topicNote": "Provisioned by infra/bicep/usettl-member-servicebus.bicep; publish receipts are recorded under artifacts/usettl/member-envelope-publish."
   },
-  "eventId": "4999356a-b0f9-541e-9eae-6f8fc575a040",
-  "eventTimeUtc": "2026-11-30T18:47:34Z",
-  "correlationId": "138718c3-7c9c-58b3-bf57-f60c78dbd97a",
-  "runId": "60167d82-2d0d-58cd-8d51-f576dd8e24be",
-  "idempotencyKey": "ac222ebf9f65ed73733b2a712c165c7ef31e9788638cccbb87727f30ede5c19d"
+  "eventId": "1525c86d-53f3-5fc0-8c5e-630386f3570b",
+  "eventTimeUtc": "2026-12-16T14:21:39Z",
+  "correlationId": "57b36b28-1b31-5c46-8b95-c26b4cd83b0f",
+  "runId": "c9e09664-a069-5ba7-beb4-ee6af1840100",
+  "idempotencyKey": "48b31ad3d65fd2292ebe3b88a858b8b39b669c6b36887688bd4611a8ff930ce9"
 }

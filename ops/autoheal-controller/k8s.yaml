@@ -56,7 +56,7 @@ spec:
               value: "60"
             # EventBus (best-effort audit): Service Bus via Workload Identity.
             - name: SERVICE_BUS_FQDN
-              value: "korenet-servicebus.servicebus.windows.net"
+              value: "korenet-servicebus-premium.servicebus.windows.net"
             # Teams alerts (best-effort): webhook secret synced from koreconfigsa/teams-webhook-url.
             - name: TEAMS_WEBHOOK_URL
               valueFrom:

@@ -263,7 +263,7 @@ namespace KoreNet.API.Controllers
                 failClosed,
                 auditTopic = "quest-decision-log",
                 auditSubscription = "audit-consumer",
-                serviceBusNamespace = "korenet-servicebus",
+                serviceBusNamespace = "korenet-servicebus-premium",
                 health = healthReport,
                 agentSummary = agents,
                 liveness = new

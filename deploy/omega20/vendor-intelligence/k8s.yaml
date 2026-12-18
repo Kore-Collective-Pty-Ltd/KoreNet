@@ -38,7 +38,7 @@ data:
   VEN_LICENSE_FAIL_SCORE: "0.7"
   VEN_LICENSE_WARN_SCORE: "0.9"
   VEN_UPSTREAM_TIMEOUT_SECONDS: "15"
-  SERVICE_BUS_NAMESPACE_FQDN: "korenet-servicebus.servicebus.windows.net"
+  SERVICE_BUS_NAMESPACE_FQDN: "korenet-servicebus-premium.servicebus.windows.net"
   HEALTH_PORT: "8080"
 ---
 apiVersion: secrets-store.csi.x-k8s.io/v1
@@ -66,7 +66,7 @@ spec:
           objectName: ven-lick-key
           objectType: secret
         - |
-          objectName: korenet-pg-connection-string
+          objectName: korenet-sql-connection-string
           objectType: secret
         - |
           objectName: teams-webhook-url
@@ -81,8 +81,8 @@ spec:
           key: KORENET_JWT_PUBLIC_KEY
         - objectName: ven-lick-key
           key: VEN_LICK_KEY
-        - objectName: korenet-pg-connection-string
-          key: KORENET_PG_CONNECTION_STRING
+        - objectName: korenet-sql-connection-string
+          key: KORENET_SQL_CONNECTION_STRING
         - objectName: teams-webhook-url
           key: TEAMS_WEBHOOK_URL
 ---
@@ -241,7 +241,7 @@ spec:
             - name: VEN_API_BASE_URL
               value: "http://omega20-vendor-intelligence.default.svc.cluster.local"
             - name: SERVICE_BUS_NAMESPACE_FQDN
-              value: "korenet-servicebus.servicebus.windows.net"
+              value: "korenet-servicebus-premium.servicebus.windows.net"
             - name: HEALTH_PORT
               value: "8080"
           envFrom:

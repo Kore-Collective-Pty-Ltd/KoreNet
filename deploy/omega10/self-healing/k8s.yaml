@@ -38,7 +38,7 @@ data:
   SHI_ANOMALY_Z_THRESHOLD: "3.5"
   SHI_EVENT_STALENESS_SECONDS: "300"
   SHI_CRASHLOOP_RESTART_THRESHOLD: "3"
-  SERVICE_BUS_NAMESPACE_FQDN: "korenet-servicebus.servicebus.windows.net"
+  SERVICE_BUS_NAMESPACE_FQDN: "korenet-servicebus-premium.servicebus.windows.net"
   HEALTH_PORT: "8080"
 ---
 apiVersion: secrets-store.csi.x-k8s.io/v1
@@ -66,7 +66,7 @@ spec:
           objectName: shi-lick-key
           objectType: secret
         - |
-          objectName: korenet-pg-connection-string
+          objectName: korenet-sql-connection-string
           objectType: secret
   secretObjects:
     - secretName: omega10-shi-secrets
@@ -78,8 +78,8 @@ spec:
           key: KORENET_JWT_PUBLIC_KEY
         - objectName: shi-lick-key
           key: SHI_LICK_KEY
-        - objectName: korenet-pg-connection-string
-          key: KORENET_PG_CONNECTION_STRING
+        - objectName: korenet-sql-connection-string
+          key: KORENET_SQL_CONNECTION_STRING
 ---
 apiVersion: apps/v1
 kind: Deployment
@@ -236,7 +236,7 @@ spec:
             - name: SHI_API_BASE_URL
               value: "http://omega10-self-healing.default.svc.cluster.local"
             - name: SERVICE_BUS_NAMESPACE_FQDN
-              value: "korenet-servicebus.servicebus.windows.net"
+              value: "korenet-servicebus-premium.servicebus.windows.net"
             - name: HEALTH_PORT
               value: "8080"
           envFrom:

@@ -224,7 +224,7 @@ perDeskSteps:
     values never printed or invented
   - >-
     Service Bus subscription <slug>-ledger-sync created on topic rail-events
-    (korenet-servicebus / korenetprod) if absent
+    (korenet-servicebus-premium / korenetprod) if absent
   - >-
     Deployment <name>-agent-node applied — env identical in shape to live
     desks (KORENET_EDGE_NODE_ID=agent-<slug>, KORENET_BANK_*, ICI_WEBHOOK_URL,
@@ -289,7 +289,7 @@ flags:
     aks-korenet-banks-westeurope; secrets copied cross-cluster, deployments
     recreated bank-agent-node:1.1.7, all verified 1/1; source namespaces
     deleted; Service Bus subscriptions are global on rail-events
-    (korenet-servicebus/korenetprod) so no SB change needed; LGT was already
+    (korenet-servicebus-premium/korenetprod) so no SB change needed; LGT was already
     westeurope.
   - >-
     OWNER DECISIONS 2026-11-28 — BIC/entity resolutions:
@@ -414,6 +414,6 @@ rollback:
     kubectl --context <cluster> delete deploy <name> -n <namespace>; delete
     ns <namespace>; az servicebus topic subscription delete -n
     <slug>-ledger-sync --topic-name rail-events --namespace-name
-    korenet-servicebus --resource-group korenetprod
+    korenet-servicebus-premium --resource-group korenetprod
   blastRadius: additive-only; no existing workload touched; each desk is
     isolated in its own bank-<bic> namespace

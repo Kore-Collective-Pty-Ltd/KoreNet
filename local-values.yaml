@@ -2,10 +2,10 @@ global:
   imageRegistry: ""
   imagePullSecrets: []
   storageClass: "standard"
-  
+
   certManager:
     enabled: true
-  
+
   domains:
     api: "api.korenet.local"
     command: "command.korenet.local"
@@ -16,24 +16,7 @@ global:
 
 namespace: korenet
 
-# Production uses Azure managed services; local helm must not deploy in-cluster Postgres
-postgresql:
-  enabled: false
-  auth:
-    postgresPassword: "korenet-local-dev"
-    database: "korenet"
-  primary:
-    persistence:
-      enabled: true
-      size: 8Gi
-    resources:
-      requests:
-        memory: "256Mi"
-        cpu: "100m"
-      limits:
-        memory: "512Mi"
-        cpu: "250m"
-
+# Production uses Azure managed services; no in-cluster database pods
 redis:
   enabled: false
   architecture: replication
@@ -221,17 +204,6 @@ smartcontract:
       cpu: "300m"
 
 globaldashboard:
-  enabled: true
-  replicaCount: 1
-  resources:
-    requests:
-      memory: "256Mi"
-      cpu: "100m"
-    limits:
-      memory: "512Mi"
-      cpu: "300m"
-
-:
   enabled: true
   replicaCount: 1
   resources:
@@ -452,17 +424,6 @@ quest:
       cpu: "300m"
 
 security:
-  enabled: true
-  replicaCount: 1
-  resources:
-    requests:
-      memory: "256Mi"
-      cpu: "100m"
-    limits:
-      memory: "512Mi"
-      cpu: "300m"
-
-smartcontract:
   enabled: true
   replicaCount: 1
   resources:
