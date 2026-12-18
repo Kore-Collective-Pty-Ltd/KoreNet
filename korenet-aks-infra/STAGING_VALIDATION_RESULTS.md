@@ -100,7 +100,7 @@ curl -I http://51.8.198.82 --connect-timeout 10
 **Connectivity Test**:
 ```bash
 kubectl run psql-test --image=postgres:16 --rm -it --restart=Never \
-  --env="PGPASSWORD=korenet_staging_password" \
+  --env="PGPASSWORD=<redacted:rotate>" \
   --command -- psql -h postgresql.default.svc.cluster.local -U korenet -d korenet -c "SELECT version();"
 ```
 **Result**: ✅ **PASS**
@@ -128,7 +128,7 @@ postgresql-0     1/1     Running   0          4m10s
 **Connectivity Test**:
 ```bash
 kubectl run redis-test --image=redis:7 --rm -it --restart=Never \
-  --command -- redis-cli -h redis-master.default.svc.cluster.local -a korenet_staging_password PING
+  --command -- redis-cli -h redis-master.default.svc.cluster.local -a <redacted:rotate> PING
 ```
 **Result**: ✅ **PASS**
 ```

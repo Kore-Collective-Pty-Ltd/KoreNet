@@ -3,18 +3,18 @@
 from __future__ import annotations
 
 import asyncio
+import json
 import os
+import re
+import struct
 import threading
 import time
 import uuid
-import struct
 from contextlib import asynccontextmanager
 from datetime import datetime, timedelta, timezone
 from typing import Any
 
 import pyodbc
-import re
-import json
 
 
 def _datetimeoffset(value: bytes) -> datetime:
@@ -85,9 +85,11 @@ def compile_query(
 
 def _utc_row(row: dict) -> dict:
     return {
-        key: value.replace(tzinfo=timezone.utc)
-        if isinstance(value, datetime) and value.tzinfo is None
-        else value
+        key: (
+            value.replace(tzinfo=timezone.utc)
+            if isinstance(value, datetime) and value.tzinfo is None
+            else value
+        )
         for key, value in row.items()
     }
 
@@ -101,7 +103,9 @@ def bind_values(values, order, arrays=()):
 
 
 class Connection:
-    def __init__(self, raw: Any, allowed_queries=None, naive_datetime_utc: bool = False):
+    def __init__(
+        self, raw: Any, allowed_queries=None, naive_datetime_utc: bool = False
+    ):
         self.raw = raw
         self.raw.add_output_converter(-155, _datetimeoffset)
         self.allowed_queries = allowed_queries
@@ -205,7 +209,10 @@ _ENTRA_LOCK = threading.Lock()
 def _entra_token_attrs() -> dict[int, bytes]:
     """SQL_COPT_SS_ACCESS_TOKEN attrs; token cached until 5 min before expiry."""
     with _ENTRA_LOCK:
-        if _ENTRA_TOKEN["token"] is None or time.time() > _ENTRA_TOKEN["expires_on"] - 300:
+        if (
+            _ENTRA_TOKEN["token"] is None
+            or time.time() > _ENTRA_TOKEN["expires_on"] - 300
+        ):
             from azure.identity import DefaultAzureCredential
 
             access = DefaultAzureCredential(
@@ -219,7 +226,13 @@ def _entra_token_attrs() -> dict[int, bytes]:
 
 
 class Pool:
-    def __init__(self, dsn: str, max_size: int = 10, allowed_queries=None, naive_datetime_utc: bool = False):
+    def __init__(
+        self,
+        dsn: str,
+        max_size: int = 10,
+        allowed_queries=None,
+        naive_datetime_utc: bool = False,
+    ):
         if type(max_size) is not int or max_size < 1:
             raise ValueError("SQL Server pool max_size must be a positive integer")
         self.dsn = dsn

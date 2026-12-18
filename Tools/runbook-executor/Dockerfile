@@ -3884,6 +3884,7 @@ RUN mkdir -p /payload && tr -d '\r' < /payload-manifest.txt > /payload-manifest.
 # COPY Scripts/rb_ttouch_tenant_onboard_001.py ./Scripts/rb_ttouch_tenant_onboard_001.py
 # COPY Scripts/rb_tyganpay_tenant_onboard_001.py ./Scripts/rb_tyganpay_tenant_onboard_001.py
 # COPY Scripts/rb_tygenpay_tenant_onboard_001.py ./Scripts/rb_tygenpay_tenant_onboard_001.py
+# COPY Scripts/rb_unified_orch_live_enable_001.py ./Scripts/rb_unified_orch_live_enable_001.py
 # COPY Scripts/rb_unified_memory_brain_convergence_001.py ./Scripts/rb_unified_memory_brain_convergence_001.py
 # COPY Scripts/rb_vault_attribute_confirmed_credit_001.py ./Scripts/rb_vault_attribute_confirmed_credit_001.py
 # COPY Scripts/rb_vault_attribute_confirmed_credit_001.py ./Scripts/rb_vault_attribute_confirmed_credit_001.py
@@ -4917,14 +4918,11 @@ RUN mkdir -p /payload && tr -d '\r' < /payload-manifest.txt > /payload-manifest.
 # COPY services/fnb-edge/k8s.yaml ./services/fnb-edge/k8s.yaml
 # COPY services/fnb-qa-harness/k8s.yaml ./services/fnb-qa-harness/k8s.yaml
 # COPY services/korekyc-register-sync/k8s.yaml ./services/korekyc-register-sync/k8s.yaml
-# COPY services/korenet-prime/keyvault.proposal.yaml ./services/korenet-prime/keyvault.proposal.yaml
-# COPY services/korenet-prime/production-config.proposal.yaml ./services/korenet-prime/production-config.proposal.yaml
 # COPY services/koreone-chip/schema/V001__chip_events.sql ./services/koreone-chip/schema/V001__chip_events.sql
 # COPY services/koreone-chip/schema/V002__chip_event_deliveries.sql ./services/koreone-chip/schema/V002__chip_event_deliveries.sql
 # COPY services/korepipeline/ingress.yaml ./services/korepipeline/ingress.yaml
 # COPY services/korepipeline/k8s.yaml ./services/korepipeline/k8s.yaml
 # COPY services/koretreasury/k8s.yaml ./services/koretreasury/k8s.yaml
-# COPY services/omegaprime/eventbus.proposal.yaml ./services/omegaprime/eventbus.proposal.yaml
 # COPY services/payment-confirmation-fabric/k8s.yaml ./services/payment-confirmation-fabric/k8s.yaml
 # COPY services/payment-confirmation-fabric/pcf/migrations/20261012_operational_state_v1.sql ./services/payment-confirmation-fabric/pcf/migrations/20261012_operational_state_v1.sql
 # COPY services/search-events/searchevents/pipeline-project-discovery-catalog.json ./services/search-events/searchevents/pipeline-project-discovery-catalog.json

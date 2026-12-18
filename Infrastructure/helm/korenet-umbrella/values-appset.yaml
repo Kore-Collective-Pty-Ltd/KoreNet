@@ -3095,6 +3095,8 @@ universal-settlement:
         name: korenet-secrets
   - name: ASPNETCORE_ENVIRONMENT
     value: Production
+  - name: MessageBus__NamespaceFqdn
+    value: ''
   - name: ConnectionStrings__SqlServerConnection
     valueFrom:
       secretKeyRef:
@@ -3223,6 +3225,8 @@ universal-settlement:
     value: 'true'
   - name: GRPC_ENABLED
     value: 'true'
+  - name: GRPC_EVENT_ENDPOINT
+    value: http://fabric-data.korenet.svc.cluster.local:50051
   - name: HTTP2_ENABLED
     value: 'true'
   - name: MTLS_ENABLED
@@ -8809,8 +8813,8 @@ module-registry:
     tag: "20261201-282d5a977e"
 omegaomega-korenet-portal:
   image:
-    repository: korenetsacr.azurecr.io/korenet-api
-    tag: "20261201-282d5a977e"
+    repository: korenetsacr.azurecr.io/omegaomega-korenet-portal
+    tag: "38ec8d81aed9cad9d8db9af71823704944593eb4"
   env:
   - name: Teams__ApprovalPersistence__ExpectedDatabase
     value: KoreNetProd
@@ -9132,7 +9136,7 @@ orchestration:
         name: korenet-secrets
         key: KORE-LICK-HMAC-KEY
   - name: AZURE_SERVICEBUS_NAMESPACE
-    value: korenet-servicebus
+    value: korenet-servicebus-premium
   - name: REDIS_HOST
     value: redis-korenet-cjyr25pvnbxgm.redis.cache.windows.net
   - name: REDIS_PORT

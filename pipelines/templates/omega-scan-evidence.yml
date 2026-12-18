@@ -1,0 +1,82 @@
+# omega-scan-evidence.yml — scan-to-certification chain (F11/MQSGA wave 3)
+#
+# Converts a trivy image scan into Omega certification evidence and drift:
+#   trivy JSON -> trivy_to_spec.py -> OmegaEvidenceClient -> certification store
+#
+# The certification gRPC service is ClusterIP-only by design — no public write
+# surface. This template therefore submits through a short-lived kubectl
+# port-forward from the pipeline agent (the same cluster credential the deploy
+# stages already use), rather than opening an ingress. The HMAC boundary still
+# authenticates the caller: port-forward is transport, not trust.
+#
+# Parameters:
+#   image         — full image ref incl. tag (korenetsacr.azurecr.io/x:1.2.3)
+#   capabilityId  — Omega capability the image implements (e.g. OMEGA-17)
+#   scanSeverity  — trivy severities to record (default HIGH,CRITICAL)
+#
+# Variables expected from the pipeline variable group:
+#   OMEGA-CERT-CALLER-HMAC-KEY-B64 — shared boundary key (secret; mirror of
+#                                    kip-vault-seal/cert-caller-hmac-key-b64)
+#   AKS-NAME / AKS-RESOURCE-GROUP  — target cluster for the port-forward
+#
+# Drift semantics: criticals open/refresh one SECURITY_VULNERABILITY signal per
+# image repository; a clean scan resolves it. Re-running this template is
+# idempotent — the store dedupes open signals server-side.
+
+parameters:
+  - name: image
+    type: string
+  - name: capabilityId
+    type: string
+  - name: scanSeverity
+    type: string
+    default: 'HIGH,CRITICAL'
+
+steps:
+  - task: CmdLine@2
+    displayName: 'Trivy scan (JSON) — ${{ parameters.image }}'
+    inputs:
+      script: |
+        trivy image --format json --output trivy-scan.json \
+          --severity ${{ parameters.scanSeverity }} \
+          ${{ parameters.image }}
+
+  - task: CmdLine@2
+    displayName: 'Convert scan to Omega evidence spec'
+    inputs:
+      script: |
+        python3 $(Build.SourcesDirectory)/Tools/omega-scan-spec/trivy_to_spec.py \
+          --capability-id ${{ parameters.capabilityId }} \
+          --image '${{ parameters.image }}' \
+          --report trivy-scan.json \
+          --scan-uri '$(Build.Repository.Uri)/pipelines/$(Build.BuildId)' \
+          --out omega-spec.json
+        cat omega-spec.json
+
+  - task: PublishBuildArtifacts@1
+    displayName: 'Publish scan evidence spec'
+    inputs:
+      PathtoPublish: 'omega-spec.json'
+      ArtifactName: 'omega-scan-spec-${{ parameters.capabilityId }}'
+
+  - task: CmdLine@2
+    displayName: 'Submit evidence + drift via cluster port-forward'
+    continueOnError: true
+    env:
+      OMEGA_CERT_CALLER: omega-scan-pipeline
+      OMEGA_CERT_CALLER_HMAC_KEY_B64: $(OMEGA-CERT-CALLER-HMAC-KEY-B64)
+    inputs:
+      script: |
+        set -e
+        az aks get-credentials --name '$(AKS-NAME)' --resource-group '$(AKS-RESOURCE-GROUP)' \
+          --overwrite-existing --only-show-errors
+        kubectl port-forward svc/korenet-azuresql-host 18081:8081 &
+        PF_PID=$!
+        trap 'kill $PF_PID 2>/dev/null || true' EXIT
+        # port-forward needs a moment to bind; fail the submission, not the build,
+        # if the cluster path is unavailable — evidence submission must never
+        # gate artifact delivery.
+        sleep 5
+        export OMEGA_CERTIFICATION_GRPC_ENDPOINT=http://localhost:18081
+        export OMEGA_EVIDENCE_SPEC=omega-spec.json
+        dotnet run --project $(Build.SourcesDirectory)/Tools/OmegaEvidenceClient/OmegaEvidenceClient.csproj

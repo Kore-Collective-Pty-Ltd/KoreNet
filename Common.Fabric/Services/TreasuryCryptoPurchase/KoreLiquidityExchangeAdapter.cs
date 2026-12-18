@@ -48,7 +48,7 @@ namespace Common.Fabric.Services.TreasuryCryptoPurchase
 
             var keyVaultName = configuration["Azure:KeyVault:Name"] ?? "koreconfigsa";
             var keyVaultUri = new Uri($"https://{keyVaultName}.vault.azure.net/");
-            _secretClient = new SecretClient(keyVaultUri, new DefaultAzureCredential());
+            _secretClient = new SecretClient(keyVaultUri, global::Common.Fabric.Security.AzureCredentialFactory.Create());
         }
 
         public async Task<decimal> GetLiquidityPoolBalanceAsync(string currency, CancellationToken ct = default)

@@ -1,0 +1,60 @@
+# K-ALEF CAMPAIGN CONVERGENCE — 2026-12-11
+# Regenerated 2026-12-13 (original lost with deleted korenet-kalef-mission-wt
+# worktree). Reconstructed from the owner directive's mission queue M01–M09.
+version: "1.0.0"
+status: REGENERATED_AUTHORITATIVE
+campaign: K-ALEF
+mergedAt: "2026-12-11"
+
+sourcesOfTruth:
+  - config/convergence/GO-LIVE-DIRECTIVE-OMEGA-777.yaml
+  - docs/handoff/HANDOFF-FROM-CONVERGENCE-SESSION-2026-12-11.md
+  - docs/fleet/FLEET-LIVENESS-LIFE-IS-KORENET-2026-12-10.md
+  - config/convergence/apex-totality-passport.yaml
+
+missionQueue:
+  - id: M01
+    name: API split-brain verification
+    order: 1
+    blocking: true
+    output: drift-matrix evidence file (no changes)
+    status: COMPLETED  # see drift matrix evidence
+  - id: M02
+    name: API unification design
+    order: 2
+    ownerApprovalRequired: true
+    output: docs/architecture/M02-API-UNIFICATION-DESIGN-2026-12-12.md
+    status: DESIGN_DRAFTED_PENDING_OWNER_APPROVAL
+  - id: M03
+    name: Heartbeat store + consumer repair
+    order: 3
+    status: COMPLETED  # bond-namespace consumer wiring + Redis store + image rollout
+  - id: M04
+    name: Agent self-report emitters (Workstream A)
+    order: 4
+    status: COMPLETED  # 56/56 agent-reported, 100%
+    note: hosted multi-bot runtime self-attestation for 53 agents; independent runtimes for benjii-prime, copilot-prime, kalef
+  - id: M05
+    name: LIFE Finality dual-plane (Workstream C)
+    order: 5
+    status: COMPLETED  # LIFE ladder all-GREEN, ratio 1.0
+  - id: M06
+    name: Per-bank engines readiness
+    order: 6
+    status: COMPLETED  # real conduit impls; 7 missing rail-events subscriptions created
+    note: standard-bank-eswatini-agent-node scaled 0 (pre-existing owner posture)
+  - id: M07
+    name: Live convergence seeding
+    order: 7
+    script: Scripts/world_convergence_handoff.py
+    status: SCRIPT_REGENERATED_PENDING_RUN
+    note: expects most mutating endpoints to fail until M02 lands — record honest evidence
+  - id: M08
+    name: China vault duplicate reconciliation
+    order: 8
+    status: COMPLETED  # commit 8ede1bf0f24; BKCHCNBJ_CNY_CORRIDOR canonical
+  - id: M09
+    name: GO LIVE verification gates (12)
+    order: 9
+    gateSource: config/convergence/GO-LIVE-DIRECTIVE-OMEGA-777.yaml#verificationGates
+    status: IN_PROGRESS

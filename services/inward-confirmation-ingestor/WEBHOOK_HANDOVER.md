@@ -222,3 +222,12 @@ Source contracts:
 [configuration](ici/config.py), [persistence](ici/store.py), [events](ici/events.py),
 [deployment and ingress](../../deploy/inward-confirmation-ingestor/k8s.yaml),
 [CRM desk defaults](../crm-portal/app.py).
+## Institution-scoped evidence feed candidate
+
+Apply SQL migration `002_scoped_confirmation_evidence_sqlserver.sql` before enabling this binding. Configure the server tenant, one canonical reporting BIC in `ICI_SCOPED_BANK_BIC`, and two different high-entropy secrets in `ICI_SCOPED_CAPTURE_KEY` and `ICI_SCOPED_READER_KEY`. Use independent keys for each tenant and bank binding. Keep the capture and reader credentials in separate trust groups. Serve this feed over authenticated TLS and restrict network access to approved institutional clients. Grant the service only the scoped table read and append access it requires.
+
+Send the exact UTF-8 source bytes to `POST /api/v1/institutional-evidence/{bank}/{message_type}`. Supply `X-Kore-Institution-Signature` with `sha256=<lowercase hex>` for the HMAC-SHA256 of the UTF-8 prefix `korenet.inward-evidence.v1\n{tenant}\ncapture\n{bank}\n{message_type}\n` followed by the original body bytes. The prefix uses LF separators and the canonical lowercase tenant UUID. The embedded UETR comes from the signed body. Retrying identical evidence reuses its event ID. A changed replay against the same bank, UETR, message type and source reference returns a conflict.
+
+Poll `GET /api/v1/institutional-evidence/{bank}?after=0&limit=100` using the reader key and the prefix `korenet.inward-evidence.v1\n{tenant}\nread\n{bank}\n{after}/{limit}/{issued}\n`. Send the same Unix seconds in `X-Kore-Issued-At`. The response contains allowlisted metadata in sequence order. Persist `nextCursor` per tenant and bank only after durable handling, and deduplicate by `eventId`. The reporting BIC identifies the authenticated submission binding. Downstream consumers must validate the evidence against the authorized instruction and verify destination posting independently.
+
+Source candidate scope covers bank-bound inward confirmation capture. Existing PCF, Oracle, Ledger Truth and Finality, ULL, Sentinel, Flight Recorder and UV consumers need their own scoped entitlement, cursor storage and verified adapters before convergence can be claimed.

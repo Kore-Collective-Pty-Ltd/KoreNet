@@ -172,7 +172,8 @@ describe('default KoreNet API rollout adapter', () => {
     expect(source).not.toContain("parameters['deployment']");
     expect(source).toContain("'--dry-run=server'");
     expect(source).toContain('rollbackImage is not attested by a Ready target deployment pod');
-    expect(source).toContain('http://korenet-api.default.svc.cluster.local:8080/health');
+    expect(source).toContain('http://korenet-korenet-api.default.svc.cluster.local:8080/health');
+    expect(source).toContain('https://api.korenet.cloud/health/ready');
     expect(source).toContain("const FNB_ACCOUNT_BINDINGS = ['FNB__TreasuryAccountId', 'FNB__CorporateAccountId']");
     expect(source).toContain("secretKeyRef: { name: 'korenet-secrets', key: name }");
     expect(source).toContain("{ name, $patch: 'delete' }");

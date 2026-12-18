@@ -577,9 +577,8 @@ class SARailConnector(BankingRailConnector):
             bypass_enabled = os.environ.get(
                 "KORENET_RAIL_FAIL_GATE_BYPASS", ""
             ).strip().lower() in ("1", "true", "yes", "on")
-            if (
-                bypass_enabled
-                and (api_result["status_code"] in unavailable_codes or rail_fail_gate)
+            if bypass_enabled and (
+                api_result["status_code"] in unavailable_codes or rail_fail_gate
             ):
                 logger.warning(
                     "SA rail API unavailable [%s]%s — proceeding with computed dispatch",
@@ -741,7 +740,14 @@ class SARailConnector(BankingRailConnector):
                     "ACCEPTED_SETTLEMENT_COMPLETED",
                     "SETTLEMENT_COMPLETED",
                 }
-                failed_statuses = {"RJCT", "RJCT_COMPLETED", "FAILED", "REJECTED", "CANC", "CANCELLED"}
+                failed_statuses = {
+                    "RJCT",
+                    "RJCT_COMPLETED",
+                    "FAILED",
+                    "REJECTED",
+                    "CANC",
+                    "CANCELLED",
+                }
                 if rail_status.upper() in completed_statuses:
                     response.status = PaymentStatus.SETTLED
                     response.rail_status = rail_status

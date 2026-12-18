@@ -15,7 +15,7 @@ namespace Fabric.Data.Entities
         public Guid Id { get; set; }
 
         [Required]
-        [StringLength(50)]
+        [StringLength(100)]
         public string TransferId { get; set; }= string.Empty;
 
         [Required]
@@ -163,7 +163,7 @@ namespace Fabric.Data.Entities
         public string EventId { get; set; }= string.Empty;
 
         [Required]
-        [StringLength(50)]
+        [StringLength(100)]
         public string TransferId { get; set; } = string.Empty;
 
         [Required]
@@ -206,7 +206,7 @@ namespace Fabric.Data.Entities
         public string ArtifactId { get; set; }= string.Empty;
 
         [Required]
-        [StringLength(50)]
+        [StringLength(100)]
         public string TransferId { get; set; } = string.Empty;
 
         [Required]
@@ -255,7 +255,7 @@ namespace Fabric.Data.Entities
         public string SnapshotId { get; set; }= string.Empty;
 
         [Required]
-        [StringLength(50)]
+        [StringLength(100)]
         public string TransferId { get; set; } = string.Empty;
 
         [Required]
@@ -303,7 +303,7 @@ namespace Fabric.Data.Entities
         public string NoteId { get; set; }= string.Empty;
 
         [Required]
-        [StringLength(50)]
+        [StringLength(100)]
         public string TransferId { get; set; } = string.Empty;
 
         [Required]

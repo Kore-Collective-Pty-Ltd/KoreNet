@@ -1,0 +1,53 @@
+{
+  "manifestVersion": "1.0",
+  "revocationState": "Active",
+  "pairingId": "BAP-IRVTUS3N-KORE-TREASURY-US-001",
+  "bankNodeId": "bny-mellon",
+  "edgeNodeId": "bny-mellon-agent-node",
+  "bankTenantId": "IRVTUS3N-TENANT",
+  "koreTenantId": "KORE-COLLECTIVE-PTY-LTD",
+  "trustAnchorId": "TA-BAP-IRVTUS3N-KORE-TREASURY-US-001",
+  "mandateId": "MANDATE-IRVTUS3N-WORLDCONV-001",
+  "delegationId": "DEL-BAP-IRVTUS3N-KORE-TREASURY-US-001",
+  "pairingCertificate": "KSSCP-CERT-BAP-IRVTUS3N-KORE-TREASURY-US-001",
+  "allowedOperations": [
+    "PAYMENT_INSTRUCTION",
+    "DELIVERY_STATUS",
+    "GPI_TRACK",
+    "LEDGER_SYNC",
+    "RECONCILIATION",
+    "SETTLEMENT_CONFIRM",
+    "INSTRUCTION_INGEST"
+  ],
+  "allowedMessageTypes": [
+    "PAYMENT",
+    "SETTLEMENT",
+    "LEDGER",
+    "RECONCILIATION",
+    "TREASURY",
+    "OPS",
+    "TECHNICAL",
+    "SECURITY",
+    "GOVERNANCE",
+    "COMPLIANCE"
+  ],
+  "allowedLedgerScopes": [
+    "settlement",
+    "reconciliation",
+    "nostro",
+    "vostro"
+  ],
+  "allowedSettlementScopes": [
+    "swift-mx",
+    "pacs008",
+    "rtn",
+    "gpi"
+  ],
+  "allowedCommunicationScopes": [
+    "treasury",
+    "ops"
+  ],
+  "jurisdiction": "US",
+  "issuedAt": "2026-12-11T14:30:55+00:00",
+  "expiresAt": "2027-12-11T00:00:00Z"
+}
