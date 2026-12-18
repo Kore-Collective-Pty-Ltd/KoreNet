@@ -28,8 +28,15 @@ import os
 import re
 import threading
 import uuid
+from contextlib import contextmanager
 from datetime import datetime, timezone
-from typing import Any, Callable, Dict, List, Optional
+from typing import Any, Callable, Dict, Iterator, List, Optional
+
+from .shared_state_store import (
+    interprocess_file_lock,
+    read_json_state,
+    write_json_state_atomic,
+)
 
 logger = logging.getLogger("KoreNet.BenjiiVectorMesh")
 
@@ -144,6 +151,55 @@ class BenjiiVectorMesh:
         with self._lock:
             return list(self._events)
 
+    # -- shared durable state --------------------------------------------- #
+    def _snapshot_unlocked(self) -> Dict[str, Any]:
+        return {
+            "version": 1,
+            "corpus": [dict(m) for m in self._corpus],
+            "audit": [dict(a) for a in self._audit],
+            "snapshotAt": _now_iso(),
+        }
+
+    def _refresh_unlocked(self) -> None:
+        if not self._persist_path:
+            return
+        self.restore(
+            read_json_state(
+                self._persist_path,
+                {"version": 1, "corpus": [], "audit": []},
+            )
+        )
+
+    def _write_unlocked(self) -> None:
+        if self._persist_path:
+            write_json_state_atomic(self._persist_path, self._snapshot_unlocked())
+
+    @contextmanager
+    def _read_tx(self) -> Iterator[None]:
+        with self._lock:
+            if not self._persist_path:
+                yield
+                return
+            with interprocess_file_lock(self._persist_path):
+                self._refresh_unlocked()
+                yield
+
+    @contextmanager
+    def _write_tx(self) -> Iterator[None]:
+        with self._lock:
+            if not self._persist_path:
+                yield
+                return
+            with interprocess_file_lock(self._persist_path):
+                self._refresh_unlocked()
+                before = self._snapshot_unlocked()
+                try:
+                    yield
+                    self._write_unlocked()
+                except Exception:
+                    self.restore(before)
+                    raise
+
     # -- ingest ----------------------------------------------------------- #
     def ingest(
         self,
@@ -166,7 +222,7 @@ class BenjiiVectorMesh:
         quarantined = 0
         ingested_ids: List[str] = []
 
-        with self._lock:
+        with self._write_tx():
             for e in entries:
                 text = str(e.get("text", "")).strip()
                 kind = str(e.get("kind", "semantic"))
@@ -229,7 +285,6 @@ class BenjiiVectorMesh:
                     "quarantined": quarantined,
                 },
             )
-        self._persist()
         # Fusion: write admissible entries through to the sovereign benjii-prime
         # VectorMesh (one corpus) when a bridge is configured. Best-effort.
         synced = 0
@@ -271,7 +326,7 @@ class BenjiiVectorMesh:
         """
         q = embed(query)
         now = _now_iso()
-        with self._lock:
+        with self._write_tx():
             scored = sorted(
                 self._corpus,
                 key=lambda m: (_cosine(q, m["embedding"]), m.get("reinforcement", 1)),
@@ -292,14 +347,12 @@ class BenjiiVectorMesh:
                 }
                 for m in top
             ]
-        if top:
-            self._persist()
         return {"query": query, "count": len(results), "results": results}
 
     # -- reinforcement / decay / lineage (dream-cycle semantics) ---------- #
     def reinforce(self, memory_id: str) -> Dict[str, Any]:
         """Explicitly strengthen a memory (increment reinforcement)."""
-        with self._lock:
+        with self._write_tx():
             for m in self._corpus:
                 if m["memoryId"] == memory_id:
                     m["reinforcement"] = m.get("reinforcement", 1) + 1
@@ -311,7 +364,6 @@ class BenjiiVectorMesh:
                     break
             else:
                 raise KeyError(f"memory '{memory_id}' not in recallable corpus")
-        self._persist()
         return result
 
     def decay_stale(
@@ -325,7 +377,7 @@ class BenjiiVectorMesh:
         """
         now = datetime.now(timezone.utc)
         evicted: List[str] = []
-        with self._lock:
+        with self._write_tx():
             kept: List[Dict[str, Any]] = []
             for m in self._corpus:
                 try:
@@ -349,7 +401,6 @@ class BenjiiVectorMesh:
             severity="LOW",
             data={"evicted": len(evicted)},
         )
-        self._persist()
         return {"evicted": len(evicted), "memoryIds": evicted}
 
     def distill_duplicates(self) -> Dict[str, Any]:
@@ -360,7 +411,7 @@ class BenjiiVectorMesh:
         repeated knowledge strengthens rather than bloats the corpus.
         """
         collapsed: List[str] = []
-        with self._lock:
+        with self._write_tx():
             groups: Dict[tuple, List[Dict[str, Any]]] = {}
             for m in self._corpus:
                 key = (m["kind"], " ".join(_TOKEN_RE.findall(m["text"].lower())))
@@ -383,12 +434,11 @@ class BenjiiVectorMesh:
             severity="LOW",
             data={"collapsed": len(collapsed)},
         )
-        self._persist()
         return {"collapsed": len(collapsed), "memoryIds": collapsed}
 
     def lineage(self, memory_id: str) -> Dict[str, Any]:
         """Return the supersession chain for a memory (newest -> oldest)."""
-        with self._lock:
+        with self._read_tx():
             index = {m["memoryId"]: m for m in self._corpus}
             chain: List[Dict[str, Any]] = []
             cur = index.get(memory_id)
@@ -412,13 +462,8 @@ class BenjiiVectorMesh:
     # -- durable persistence (production) --------------------------------- #
     def snapshot(self) -> Dict[str, Any]:
         """Full serializable state (for persistence / backup)."""
-        with self._lock:
-            return {
-                "version": 1,
-                "corpus": [dict(m) for m in self._corpus],
-                "audit": [dict(a) for a in self._audit],
-                "snapshotAt": _now_iso(),
-            }
+        with self._read_tx():
+            return self._snapshot_unlocked()
 
     def restore(self, snap: Dict[str, Any]) -> None:
         """Idempotently rehydrate state from a snapshot."""
@@ -450,8 +495,8 @@ class BenjiiVectorMesh:
         if not self._persist_path or not os.path.exists(self._persist_path):
             return
         try:
-            with open(self._persist_path, "r", encoding="utf-8") as fh:
-                self.restore(json.load(fh))
+            with self._read_tx():
+                pass
             self._emit(
                 "vectormesh.restored.v1",
                 correlation_id=str(uuid.uuid4()),
@@ -472,7 +517,7 @@ class BenjiiVectorMesh:
 
     # -- stats ------------------------------------------------------------ #
     def stats(self) -> Dict[str, Any]:
-        with self._lock:
+        with self._read_tx():
             by_kind: Dict[str, int] = {}
             for m in self._corpus:
                 by_kind[m["kind"]] = by_kind.get(m["kind"], 0) + 1

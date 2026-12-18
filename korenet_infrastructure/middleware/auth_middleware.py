@@ -552,6 +552,7 @@ class AuthMiddleware:
                             "alert:acknowledge", "alert:resolve",
                             "audit:read", "audit:export",
                             "user:manage",
+                            "nexus:admin",
                         ],
                         "auth_method": "lick",
                         "lick_variant": lick_variant,
