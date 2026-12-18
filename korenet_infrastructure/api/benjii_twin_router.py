@@ -38,8 +38,9 @@ _federation = BenjiiTwinFederation()
 
 # Process-wide shared VectorMesh memory corpus (STORE_ALL / TRAIN_ONLY_KOREID_VALID),
 # fused write-through to the sovereign benjii-prime mesh (BENJII_PRIME_MESH_URL),
-# fanned out across the ecosystem planes (KoreMesh/GlobalMesh/NEXUS/graph/gateway/
-# control planes via the fabric-proxy write-gate), durable when BENJII_VECTORMESH_PATH
+# fanned out across the configured ecosystem planes (KoreMesh/GlobalMesh/NEXUS/
+# graph/gateway/control planes), with the consolidated fan-out mirrored through
+# fabric-proxy MCP when FABRIC_PROXY_URL is set. Durable when BENJII_VECTORMESH_PATH
 # is set.
 _mesh_fanout = MeshFanout()
 _vectormesh = BenjiiVectorMesh(prime_bridge=PrimeMeshBridge(), mesh_fanout=_mesh_fanout)
@@ -53,6 +54,11 @@ def get_federation() -> BenjiiTwinFederation:
 def get_vectormesh() -> BenjiiVectorMesh:
     """Accessor so tests / callers can share the same VectorMesh instance."""
     return _vectormesh
+
+
+def get_mesh_fanout() -> MeshFanout:
+    """Accessor for the process-wide mesh fan-out plane configuration."""
+    return _mesh_fanout
 
 
 class RegisterRequest(BaseModel):
@@ -197,7 +203,7 @@ async def memory_reinforce(memory_id: str) -> Dict[str, Any]:
 
 
 @benjii_twin_router.post("/{instance_id}/memory")
-async def ingest_memory(instance_id: str, req: MemoryIngestRequest) -> Dict[str, Any]:
+def ingest_memory(instance_id: str, req: MemoryIngestRequest) -> Dict[str, Any]:
     """Sync memory from a twin into the shared VectorMesh.
 
     Only an ALIGNED instance with a valid KoreID trains the shared corpus
@@ -230,7 +236,7 @@ async def ingest_memory(instance_id: str, req: MemoryIngestRequest) -> Dict[str,
 
 
 @benjii_twin_router.post("/{instance_id}/memory/brain-fanin")
-async def brain_fanin(instance_id: str, req: BrainFanInRequest) -> Dict[str, Any]:
+def brain_fanin(instance_id: str, req: BrainFanInRequest) -> Dict[str, Any]:
     """Fan brain-layer (memory-mcp) records into the shared VectorMesh.
 
     Same KoreID-gated contract as /memory: only an ALIGNED instance trains the
