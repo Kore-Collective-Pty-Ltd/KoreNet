@@ -128,6 +128,11 @@ def test_api_gateway_mirror_and_reject(client: TestClient):
     ok = client.post("/api/v1/gateway/mirror", json={"envelope": _env()})
     assert ok.status_code == 200, ok.text
     mid = ok.json()["mirrorId"]
+    assert ok.json()["nexus"]["anchored"] is True
+    assert ok.json()["nexus"]["audit"]["height"] == 1
+    anchored = client.get("/api/v1/nexus/audit").json()["audits"][0]["audit"]
+    assert anchored["sovereignGatewayMirror"]["mirrorId"] == mid
+    assert "text" not in anchored["sovereignGatewayMirror"]
     assert client.get(f"/api/v1/gateway/mirrors/{mid}").status_code == 200
 
     bad = client.post("/api/v1/gateway/mirror", json={"envelope": _env(koreId=None)})
@@ -136,3 +141,37 @@ def test_api_gateway_mirror_and_reject(client: TestClient):
 
     health = client.get("/api/v1/gateway/health").json()
     assert health["accepted"] == 1 and health["rejected"] == 1
+
+
+def test_mounted_receivers_accept_fanout_lick_signature(
+    monkeypatch: pytest.MonkeyPatch,
+):
+    import json
+
+    from fastapi import Depends
+
+    from korenet_infrastructure.middleware.auth_middleware import AuthMiddleware
+    from korenet_infrastructure.services.benjii_mesh_fanout import MeshFanout
+
+    key = "integration-lick-key"
+    monkeypatch.setenv("KORE_LICK_HMAC_KEY", key)
+    monkeypatch.setattr(nexus_mod, "_nexus", NexusFabric())
+    monkeypatch.setattr(gw_mod, "_gateway", SovereignGateway())
+    auth = AuthMiddleware(auth_engine=None)
+    app = FastAPI()
+    app.include_router(nexus_fabric_router, dependencies=[Depends(auth.require_auth)])
+    app.include_router(
+        sovereign_gateway_router, dependencies=[Depends(auth.require_auth)]
+    )
+    client = TestClient(app)
+
+    payload = {"nexusAudit": {"memoryId": "m1", "planesSynced": 1}}
+    body = json.dumps(payload).encode("utf-8")
+    fanout = MeshFanout(env={"KORE_LICK_HMAC_KEY": key})
+    headers = {"Content-Type": "application/json", **fanout._sign(body)}
+
+    denied = client.post("/api/v1/nexus/audit", content=body)
+    assert denied.status_code == 401
+    accepted = client.post("/api/v1/nexus/audit", content=body, headers=headers)
+    assert accepted.status_code == 200, accepted.text
+    assert accepted.json()["height"] == 1

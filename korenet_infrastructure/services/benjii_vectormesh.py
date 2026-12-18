@@ -240,8 +240,9 @@ class BenjiiVectorMesh:
                 fresh = [m for m in self._corpus if m["memoryId"] in set(ingested_ids)]
             synced = self._prime_bridge.mirror_entries(fresh, kore_id=kore_id)
         # Fan-out: mirror admissible entries across the configured ecosystem
-        # planes (KoreMesh/GlobalMesh/NEXUS/graph/gateway/control planes) through
-        # the fabric-proxy write-gate. Best-effort, fail-closed.
+        # planes (KoreMesh/GlobalMesh/NEXUS/graph/gateway/control planes); the
+        # consolidated result is mirrored through the fabric-proxy MCP write-gate.
+        # Best-effort, fail-closed.
         fanned_out = 0
         if self._mesh_fanout is not None and getattr(
             self._mesh_fanout, "enabled", False
