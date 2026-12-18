@@ -1,0 +1,421 @@
+﻿2026-12-05T16:28:32.8232407Z Current runner version: '2.338.2'
+2026-12-05T16:28:32.8253074Z ##[group]Runner Image Provisioner
+2026-12-05T16:28:32.8253748Z Hosted Compute Agent
+2026-12-05T16:28:32.8254172Z Version: 20261111.635
+2026-12-05T16:28:32.8254579Z Commit: b8a594ea514ff44cadb5342986c68b1eac6e22ed
+2026-12-05T16:28:32.8255626Z Build Date: 2026-11-11T01:49:01Z
+2026-12-05T16:28:32.8256061Z Worker ID: {f58024bd-0f74-4748-8eea-cd822befcc83}
+2026-12-05T16:28:32.8256600Z Region: centralus
+2026-12-05T16:28:32.8256972Z Cloud: Azure
+2026-12-05T16:28:32.8257323Z ##[endgroup]
+2026-12-05T16:28:32.8258551Z ##[group]Operating System
+2026-12-05T16:28:32.8258947Z Ubuntu
+2026-12-05T16:28:32.8259380Z 26.04.1
+2026-12-05T16:28:32.8259726Z LTS
+2026-12-05T16:28:32.8260060Z ##[endgroup]
+2026-12-05T16:28:32.8260692Z ##[group]Runner Image
+2026-12-05T16:28:32.8261108Z Image: ubuntu-26.04
+2026-12-05T16:28:32.8261524Z Version: 20261129.15.1
+2026-12-05T16:28:32.8262347Z Included Software: https://github.com/actions/runner-images/blob/ubuntu26/20261129.15/images/ubuntu/Ubuntu2604-Readme.md
+2026-12-05T16:28:32.8263286Z Image Release: https://github.com/actions/runner-images/releases/tag/ubuntu26%2F20261129.15
+2026-12-05T16:28:32.8263909Z ##[endgroup]
+2026-12-05T16:28:32.8264716Z ##[group]GITHUB_TOKEN Permissions
+2026-12-05T16:28:32.8266449Z Contents: read
+2026-12-05T16:28:32.8266898Z Metadata: read
+2026-12-05T16:28:32.8267255Z Packages: read
+2026-12-05T16:28:32.8267633Z ##[endgroup]
+2026-12-05T16:28:32.8269197Z Secret source: Actions
+2026-12-05T16:28:32.8269774Z Cache mode: write
+2026-12-05T16:28:32.8270288Z Prepare workflow directory
+2026-12-05T16:28:32.8525764Z Prepare all required actions
+2026-12-05T16:28:32.8585091Z Getting action download info
+2026-12-05T16:28:33.0700326Z Download action repository 'actions/checkout@v4' (SHA:11d5960a326750d5838078e36cf38b85af677262)
+2026-12-05T16:28:33.1436759Z Download action repository 'azure/login@v2' (SHA:7184910d9eb2b1c5e48f7073824a90609bb9b6d6)
+2026-12-05T16:28:33.4602768Z Complete job name: docker-build-and-push
+2026-12-05T16:28:33.5161942Z ##[group]Run actions/checkout@v4
+2026-12-05T16:28:33.5162421Z with:
+2026-12-05T16:28:33.5163687Z   sparse-checkout: /Directory.Build.props
+/Directory.Build.targets
+/Directory.Packages.props
+/NuGet.config
+/global.json
+/KoreNet.Common/
+/KoreNet.Shared/
+/KoreNet.Config/
+/KoreNet.Auth/
+/KoreNet.Governance/
+/KoreNet.OmegaEngine/
+/KoreNet.Sentinel.Contracts/
+/RailSync.Contracts/
+/Fabric.Data/
+/Common.Fabric/
+/OmegaOmega.KoreNet.PortalModule/
+
+2026-12-05T16:28:33.5165152Z   sparse-checkout-cone-mode: false
+2026-12-05T16:28:33.5165510Z   repository: Kore-Collective-Pty-Ltd/KoreNet
+2026-12-05T16:28:33.5167722Z   token: ***
+2026-12-05T16:28:33.5167980Z   ssh-strict: true
+2026-12-05T16:28:33.5168253Z   ssh-user: git
+2026-12-05T16:28:33.5168526Z   persist-credentials: true
+2026-12-05T16:28:33.5168821Z   clean: true
+2026-12-05T16:28:33.5169079Z   fetch-depth: 1
+2026-12-05T16:28:33.5169342Z   fetch-tags: false
+2026-12-05T16:28:33.5169615Z   show-progress: true
+2026-12-05T16:28:33.5169922Z   lfs: false
+2026-12-05T16:28:33.5170181Z   submodules: false
+2026-12-05T16:28:33.5170447Z   set-safe-directory: true
+2026-12-05T16:28:33.5170748Z   allow-unsafe-pr-checkout: false
+2026-12-05T16:28:33.5171137Z ##[endgroup]
+2026-12-05T16:28:33.7513631Z Syncing repository: Kore-Collective-Pty-Ltd/KoreNet
+2026-12-05T16:28:33.7515909Z ##[group]Getting Git version info
+2026-12-05T16:28:33.7516597Z Working directory is '/home/runner/work/KoreNet/KoreNet'
+2026-12-05T16:28:33.7517654Z [command]/usr/bin/git version
+2026-12-05T16:28:33.7518170Z git version 2.56.1
+2026-12-05T16:28:33.7519844Z ##[endgroup]
+2026-12-05T16:28:33.7525326Z Temporarily overriding HOME='/home/runner/work/_temp/cc14d8fa-c768-4341-bd31-f78be335b81e' before making global git config changes
+2026-12-05T16:28:33.7529237Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-05T16:28:33.7530631Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/KoreNet/KoreNet
+2026-12-05T16:28:33.7599652Z Deleting the contents of '/home/runner/work/KoreNet/KoreNet'
+2026-12-05T16:28:33.7601283Z ##[group]Initializing the repository
+2026-12-05T16:28:33.7602195Z [command]/usr/bin/git init /home/runner/work/KoreNet/KoreNet
+2026-12-05T16:28:33.7693129Z hint: Using 'master' as the name for the initial branch. This default branch name
+2026-12-05T16:28:33.7694651Z hint: will change to "main" in Git 3.0. To configure the initial branch name
+2026-12-05T16:28:33.7695785Z hint: to use in all of your new repositories, which will suppress this warning,
+2026-12-05T16:28:33.7696278Z hint: call:
+2026-12-05T16:28:33.7696533Z hint:
+2026-12-05T16:28:33.7696878Z hint: 	git config --global init.defaultBranch <name>
+2026-12-05T16:28:33.7697268Z hint:
+2026-12-05T16:28:33.7697633Z hint: Names commonly chosen instead of 'master' are 'main', 'trunk' and
+2026-12-05T16:28:33.7698281Z hint: 'development'. The just-created branch can be renamed via this command:
+2026-12-05T16:28:33.7698842Z hint:
+2026-12-05T16:28:33.7699137Z hint: 	git branch -m <name>
+2026-12-05T16:28:33.7699456Z hint:
+2026-12-05T16:28:33.7699850Z hint: Disable this message with "git config set advice.defaultBranchName false"
+2026-12-05T16:28:33.7706193Z Initialized empty Git repository in /home/runner/work/KoreNet/KoreNet/.git/
+2026-12-05T16:28:33.7721844Z [command]/usr/bin/git remote add origin https://github.com/Kore-Collective-Pty-Ltd/KoreNet
+2026-12-05T16:28:33.7773642Z ##[endgroup]
+2026-12-05T16:28:33.7774544Z ##[group]Disabling automatic garbage collection
+2026-12-05T16:28:33.7775645Z [command]/usr/bin/git config --local gc.auto 0
+2026-12-05T16:28:33.7796952Z ##[endgroup]
+2026-12-05T16:28:33.7797792Z ##[group]Setting up auth
+2026-12-05T16:28:33.7801499Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-12-05T16:28:33.7831029Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-12-05T16:28:33.8237459Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-05T16:28:33.8269578Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-12-05T16:28:33.9172447Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-05T16:28:33.9175078Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2026-12-05T16:28:33.9177647Z [command]/usr/bin/git config --local http.https://github.com/.extraheader AUTHORIZATION: basic ***
+2026-12-05T16:28:33.9179749Z ##[endgroup]
+2026-12-05T16:28:33.9180574Z ##[group]Fetching the repository
+2026-12-05T16:28:33.9182230Z [command]/usr/bin/git -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --filter=blob:none --depth=1 origin +b597277332eae7051f9de81597f47d31d1ea7dc9:refs/remotes/origin/main
+2026-12-05T16:28:34.7605651Z From https://github.com/Kore-Collective-Pty-Ltd/KoreNet
+2026-12-05T16:28:34.7607680Z  * [new ref]           b597277332eae7051f9de81597f47d31d1ea7dc9 -> origin/main
+2026-12-05T16:28:34.7613125Z ##[endgroup]
+2026-12-05T16:28:34.7614503Z ##[group]Determining the checkout info
+2026-12-05T16:28:34.7616267Z ##[endgroup]
+2026-12-05T16:28:34.7617624Z ##[group]Setting up sparse checkout
+2026-12-05T16:28:34.7620247Z [command]/usr/bin/git config core.sparseCheckout true
+2026-12-05T16:28:34.7655453Z [command]/usr/bin/git rev-parse --git-path info/sparse-checkout
+2026-12-05T16:28:34.7677732Z .git/info/sparse-checkout
+2026-12-05T16:28:34.7685559Z ##[endgroup]
+2026-12-05T16:28:34.7687140Z ##[group]Checking out the ref
+2026-12-05T16:28:34.7698875Z [command]/usr/bin/git checkout --progress --force -B main refs/remotes/origin/main
+2026-12-05T16:28:38.2225554Z Updating files:   0% (1/1694)
+2026-12-05T16:28:38.2247101Z Updating files:   1% (17/1694)
+2026-12-05T16:28:38.2248004Z Updating files:   2% (34/1694)
+2026-12-05T16:28:38.2265266Z Updating files:   3% (51/1694)
+2026-12-05T16:28:38.2277797Z Updating files:   4% (68/1694)
+2026-12-05T16:28:38.2285185Z Updating files:   5% (85/1694)
+2026-12-05T16:28:38.2295573Z Updating files:   6% (102/1694)
+2026-12-05T16:28:38.2300751Z Updating files:   7% (119/1694)
+2026-12-05T16:28:38.2318336Z Updating files:   8% (136/1694)
+2026-12-05T16:28:38.2328958Z Updating files:   9% (153/1694)
+2026-12-05T16:28:38.2342363Z Updating files:  10% (170/1694)
+2026-12-05T16:28:38.2359224Z Updating files:  11% (187/1694)
+2026-12-05T16:28:38.2376048Z Updating files:  12% (204/1694)
+2026-12-05T16:28:38.2388601Z Updating files:  13% (221/1694)
+2026-12-05T16:28:38.2398624Z Updating files:  14% (238/1694)
+2026-12-05T16:28:38.2412342Z Updating files:  15% (255/1694)
+2026-12-05T16:28:38.2420297Z Updating files:  16% (272/1694)
+2026-12-05T16:28:38.2431126Z Updating files:  17% (288/1694)
+2026-12-05T16:28:38.2441161Z Updating files:  18% (305/1694)
+2026-12-05T16:28:38.2455392Z Updating files:  19% (322/1694)
+2026-12-05T16:28:38.2468619Z Updating files:  20% (339/1694)
+2026-12-05T16:28:38.2478692Z Updating files:  21% (356/1694)
+2026-12-05T16:28:38.2486750Z Updating files:  22% (373/1694)
+2026-12-05T16:28:38.2502347Z Updating files:  23% (390/1694)
+2026-12-05T16:28:38.2520405Z Updating files:  24% (407/1694)
+2026-12-05T16:28:38.2532992Z Updating files:  25% (424/1694)
+2026-12-05T16:28:38.2550722Z Updating files:  26% (441/1694)
+2026-12-05T16:28:38.2565099Z Updating files:  27% (458/1694)
+2026-12-05T16:28:38.2576714Z Updating files:  28% (475/1694)
+2026-12-05T16:28:38.2592070Z Updating files:  29% (492/1694)
+2026-12-05T16:28:38.2613227Z Updating files:  30% (509/1694)
+2026-12-05T16:28:38.2631210Z Updating files:  31% (526/1694)
+2026-12-05T16:28:38.2646669Z Updating files:  32% (543/1694)
+2026-12-05T16:28:38.2667394Z Updating files:  33% (560/1694)
+2026-12-05T16:28:38.2683501Z Updating files:  34% (576/1694)
+2026-12-05T16:28:38.2705045Z Updating files:  35% (593/1694)
+2026-12-05T16:28:38.2716862Z Updating files:  36% (610/1694)
+2026-12-05T16:28:38.2735521Z Updating files:  37% (627/1694)
+2026-12-05T16:28:38.2753238Z Updating files:  38% (644/1694)
+2026-12-05T16:28:38.2771645Z Updating files:  39% (661/1694)
+2026-12-05T16:28:38.2792196Z Updating files:  40% (678/1694)
+2026-12-05T16:28:38.2806829Z Updating files:  41% (695/1694)
+2026-12-05T16:28:38.2821771Z Updating files:  42% (712/1694)
+2026-12-05T16:28:38.2834998Z Updating files:  43% (729/1694)
+2026-12-05T16:28:38.2841482Z Updating files:  44% (746/1694)
+2026-12-05T16:28:38.2848715Z Updating files:  45% (763/1694)
+2026-12-05T16:28:38.2853367Z Updating files:  46% (780/1694)
+2026-12-05T16:28:38.2863914Z Updating files:  47% (797/1694)
+2026-12-05T16:28:38.2870125Z Updating files:  48% (814/1694)
+2026-12-05T16:28:38.2880695Z Updating files:  49% (831/1694)
+2026-12-05T16:28:38.2892424Z Updating files:  50% (847/1694)
+2026-12-05T16:28:38.2902030Z Updating files:  51% (864/1694)
+2026-12-05T16:28:38.2909998Z Updating files:  52% (881/1694)
+2026-12-05T16:28:38.2916992Z Updating files:  53% (898/1694)
+2026-12-05T16:28:38.2925305Z Updating files:  54% (915/1694)
+2026-12-05T16:28:38.2932540Z Updating files:  55% (932/1694)
+2026-12-05T16:28:38.2940003Z Updating files:  56% (949/1694)
+2026-12-05T16:28:38.2947989Z Updating files:  57% (966/1694)
+2026-12-05T16:28:38.2957199Z Updating files:  58% (983/1694)
+2026-12-05T16:28:38.3013811Z Updating files:  59% (1000/1694)
+2026-12-05T16:28:38.3062900Z Updating files:  60% (1017/1694)
+2026-12-05T16:28:38.3082619Z Updating files:  61% (1034/1694)
+2026-12-05T16:28:38.3094586Z Updating files:  62% (1051/1694)
+2026-12-05T16:28:38.3103764Z Updating files:  63% (1068/1694)
+2026-12-05T16:28:38.3109325Z Updating files:  64% (1085/1694)
+2026-12-05T16:28:38.3123635Z Updating files:  65% (1102/1694)
+2026-12-05T16:28:38.3136140Z Updating files:  66% (1119/1694)
+2026-12-05T16:28:38.3149539Z Updating files:  67% (1135/1694)
+2026-12-05T16:28:38.3158199Z Updating files:  68% (1152/1694)
+2026-12-05T16:28:38.3168193Z Updating files:  69% (1169/1694)
+2026-12-05T16:28:38.3175655Z Updating files:  70% (1186/1694)
+2026-12-05T16:28:38.3183660Z Updating files:  71% (1203/1694)
+2026-12-05T16:28:38.3191216Z Updating files:  72% (1220/1694)
+2026-12-05T16:28:38.3198397Z Updating files:  73% (1237/1694)
+2026-12-05T16:28:38.3210684Z Updating files:  74% (1254/1694)
+2026-12-05T16:28:38.3214656Z Updating files:  75% (1271/1694)
+2026-12-05T16:28:38.3221325Z Updating files:  76% (1288/1694)
+2026-12-05T16:28:38.3227390Z Updating files:  77% (1305/1694)
+2026-12-05T16:28:38.3234623Z Updating files:  78% (1322/1694)
+2026-12-05T16:28:38.3242912Z Updating files:  79% (1339/1694)
+2026-12-05T16:28:38.3249346Z Updating files:  80% (1356/1694)
+2026-12-05T16:28:38.3259549Z Updating files:  81% (1373/1694)
+2026-12-05T16:28:38.3271375Z Updating files:  82% (1390/1694)
+2026-12-05T16:28:38.3277275Z Updating files:  83% (1407/1694)
+2026-12-05T16:28:38.3284113Z Updating files:  84% (1423/1694)
+2026-12-05T16:28:38.3293776Z Updating files:  85% (1440/1694)
+2026-12-05T16:28:38.3302061Z Updating files:  86% (1457/1694)
+2026-12-05T16:28:38.3376706Z Updating files:  87% (1474/1694)
+2026-12-05T16:28:38.3383800Z Updating files:  88% (1491/1694)
+2026-12-05T16:28:38.3391926Z Updating files:  89% (1508/1694)
+2026-12-05T16:28:38.3399512Z Updating files:  90% (1525/1694)
+2026-12-05T16:28:38.3406737Z Updating files:  91% (1542/1694)
+2026-12-05T16:28:38.3414725Z Updating files:  92% (1559/1694)
+2026-12-05T16:28:38.3422627Z Updating files:  93% (1576/1694)
+2026-12-05T16:28:38.3432045Z Updating files:  94% (1593/1694)
+2026-12-05T16:28:38.3440627Z Updating files:  95% (1610/1694)
+2026-12-05T16:28:38.3451698Z Updating files:  96% (1627/1694)
+2026-12-05T16:28:38.3458204Z Updating files:  97% (1644/1694)
+2026-12-05T16:28:38.3466373Z Updating files:  98% (1661/1694)
+2026-12-05T16:28:38.3477596Z Updating files:  99% (1678/1694)
+2026-12-05T16:28:38.3479615Z Updating files: 100% (1694/1694)
+2026-12-05T16:28:38.3480301Z Updating files: 100% (1694/1694), done.
+2026-12-05T16:28:38.5304427Z Switched to a new branch 'main'
+2026-12-05T16:28:38.5315456Z branch 'main' set up to track 'origin/main'.
+2026-12-05T16:28:38.5355182Z ##[endgroup]
+2026-12-05T16:28:38.5412669Z [command]/usr/bin/git log -1 --format=%H
+2026-12-05T16:28:38.5449267Z b597277332eae7051f9de81597f47d31d1ea7dc9
+2026-12-05T16:28:38.5858682Z ##[group]Run azure/login@v2
+2026-12-05T16:28:38.5858923Z with:
+2026-12-05T16:28:38.5859996Z   creds: ***
+2026-12-05T16:28:38.5860201Z   enable-AzPSSession: false
+2026-12-05T16:28:38.5860425Z   environment: azurecloud
+2026-12-05T16:28:38.5860654Z   allow-no-subscriptions: false
+2026-12-05T16:28:38.5860931Z   audience: api://AzureADTokenExchange
+2026-12-05T16:28:38.5861198Z   auth-type: SERVICE_PRINCIPAL
+2026-12-05T16:28:38.5861427Z ##[endgroup]
+2026-12-05T16:28:38.6321794Z Running Azure CLI Login.
+2026-12-05T16:28:45.7299250Z [command]/usr/bin/az cloud set -n azurecloud
+2026-12-05T16:28:47.1719203Z Done setting cloud: "azurecloud"
+2026-12-05T16:28:47.1720688Z Note: Azure/login action also supports OIDC login mechanism. Refer https://github.com/azure/login#configure-a-service-principal-with-a-federated-credential-to-use-oidc-based-authentication for more details.
+2026-12-05T16:28:47.1747283Z Attempting Azure CLI login by using service principal with secret...
+2026-12-05T16:28:50.5776363Z Subscription is set successfully.
+2026-12-05T16:28:50.5794950Z Azure CLI login succeeds by using service principal with secret.
+2026-12-05T16:28:50.5930461Z ##[group]Run az acr login --name korenetsacr
+2026-12-05T16:28:50.5930964Z [36;1maz acr login --name korenetsacr[0m
+2026-12-05T16:28:50.5979752Z shell: /usr/bin/bash -e {0}
+2026-12-05T16:28:50.5980081Z ##[endgroup]
+2026-12-05T16:28:58.6362870Z Login Succeeded
+2026-12-05T16:28:58.8408503Z ##[group]Run IMAGE=korenetsacr.azurecr.io/omegaomega-korenet-portal:b597277332eae7051f9de81597f47d31d1ea7dc9
+2026-12-05T16:28:58.8409029Z [36;1mIMAGE=korenetsacr.azurecr.io/omegaomega-korenet-portal:b597277332eae7051f9de81597f47d31d1ea7dc9[0m
+2026-12-05T16:28:58.8409608Z [36;1mIMAGE_LATEST=korenetsacr.azurecr.io/omegaomega-korenet-portal:77777.7.7[0m
+2026-12-05T16:28:58.8409890Z [36;1mdocker build -t $IMAGE -t $IMAGE_LATEST \[0m
+2026-12-05T16:28:58.8410158Z [36;1m  -f OmegaOmega.KoreNet.PortalModule/deploy/docker/Dockerfile .[0m
+2026-12-05T16:28:58.8410410Z [36;1mdocker push $IMAGE[0m
+2026-12-05T16:28:58.8410580Z [36;1mdocker push $IMAGE_LATEST[0m
+2026-12-05T16:28:58.8440948Z shell: /usr/bin/bash -e {0}
+2026-12-05T16:28:58.8441131Z ##[endgroup]
+2026-12-05T16:28:59.4156550Z #0 building with "default" instance using docker driver
+2026-12-05T16:28:59.4156882Z 
+2026-12-05T16:28:59.4157024Z #1 [internal] load build definition from Dockerfile
+2026-12-05T16:28:59.4157483Z #1 transferring dockerfile: 2.92kB done
+2026-12-05T16:28:59.4158023Z #1 DONE 0.0s
+2026-12-05T16:28:59.4158142Z 
+2026-12-05T16:28:59.4158304Z #2 [internal] load metadata for mcr.microsoft.com/dotnet/sdk:10.0
+2026-12-05T16:28:59.4158643Z #2 DONE 0.1s
+2026-12-05T16:28:59.4158758Z 
+2026-12-05T16:28:59.4158943Z #3 [internal] load metadata for mcr.microsoft.com/dotnet/aspnet:10.0
+2026-12-05T16:28:59.5430683Z #3 DONE 0.1s
+2026-12-05T16:28:59.5431026Z 
+2026-12-05T16:28:59.5431478Z #4 [internal] load .dockerignore
+2026-12-05T16:28:59.5432002Z #4 transferring context: 2B done
+2026-12-05T16:28:59.5432260Z #4 DONE 0.0s
+2026-12-05T16:28:59.5432430Z 
+2026-12-05T16:28:59.5432882Z #5 [runtime 1/3] FROM mcr.microsoft.com/dotnet/aspnet:10.0@sha256:446dbac5f41166b69462c29c109999b5bfc893993c4fe112cfe4a25e953272c5
+2026-12-05T16:28:59.5433731Z #5 resolve mcr.microsoft.com/dotnet/aspnet:10.0@sha256:446dbac5f41166b69462c29c109999b5bfc893993c4fe112cfe4a25e953272c5 0.0s done
+2026-12-05T16:28:59.5434273Z #5 DONE 0.1s
+2026-12-05T16:28:59.5434420Z 
+2026-12-05T16:28:59.5435011Z #6 [build  1/32] FROM mcr.microsoft.com/dotnet/sdk:10.0@sha256:cf3f65c82e25016f002204a1940137934f5a368b4fa7084b6b744b08a4832eff
+2026-12-05T16:28:59.5435790Z #6 resolve mcr.microsoft.com/dotnet/sdk:10.0@sha256:cf3f65c82e25016f002204a1940137934f5a368b4fa7084b6b744b08a4832eff 0.0s done
+2026-12-05T16:29:00.3360493Z #6 sha256:af5a08f11e892e669270f482bdc7f45ff6d25cd7cfe7ea0a64892a1d00eb1748 534B / 534B 0.1s done
+2026-12-05T16:29:00.3361105Z #6 sha256:429067cf5b631f2892451abf3b26846d92b02b0d456c93d85774e8cbb0cdb317 3.15MB / 18.47MB 0.1s
+2026-12-05T16:29:00.3365367Z #6 sha256:a563cd92420bb94711c56e9dd12b1a0bca59c000ccbd991a708210e6c0904857 0B / 18.59MB
+2026-12-05T16:29:00.3365924Z #6 ...
+2026-12-05T16:29:00.3366037Z 
+2026-12-05T16:29:00.3366142Z #7 [internal] load build context
+2026-12-05T16:29:00.3366538Z #7 transferring context: 34.44MB 0.8s done
+2026-12-05T16:29:00.3366803Z #7 DONE 0.8s
+2026-12-05T16:29:00.3366907Z 
+2026-12-05T16:29:00.3367075Z #8 [build 26/32] COPY ./Fabric.Data/ ./Fabric.Data/
+2026-12-05T16:29:00.3367485Z #8 CACHED
+2026-12-05T16:29:00.3367594Z 
+2026-12-05T16:29:00.3368111Z #9 [build 19/32] RUN dotnet restore ./OmegaOmega.KoreNet.PortalModule/src/OmegaOmega.KoreNet.Portal/OmegaOmega.KoreNet.Portal.csproj
+2026-12-05T16:29:00.3368636Z #9 CACHED
+2026-12-05T16:29:00.3368883Z 
+2026-12-05T16:29:00.3369126Z #10 [build 13/32] COPY ./KoreNet.OmegaEngine/KoreNet.OmegaEngine.csproj ./KoreNet.OmegaEngine/
+2026-12-05T16:29:00.3369520Z #10 CACHED
+2026-12-05T16:29:00.3369765Z 
+2026-12-05T16:29:00.3369938Z #11 [build 29/32] COPY ./KoreNet.OmegaEngine/ ./KoreNet.OmegaEngine/
+2026-12-05T16:29:00.3370272Z #11 CACHED
+2026-12-05T16:29:00.3370536Z 
+2026-12-05T16:29:00.3370905Z #12 [build  3/32] COPY ./Directory.Build.props ./Directory.Build.targets ./Directory.Packages.props ./NuGet.config ./global.json ./
+2026-12-05T16:29:00.3371574Z #12 CACHED
+2026-12-05T16:29:00.3371687Z 
+2026-12-05T16:29:00.3371891Z #13 [build  6/32] COPY ./KoreNet.Config/KoreNet.Config.csproj ./KoreNet.Config/
+2026-12-05T16:29:00.3373066Z #13 CACHED
+2026-12-05T16:29:00.3373208Z 
+2026-12-05T16:29:00.3373375Z #14 [build 24/32] COPY ./KoreNet.Governance/ ./KoreNet.Governance/
+2026-12-05T16:29:00.3373854Z #14 CACHED
+2026-12-05T16:29:00.3373961Z 
+2026-12-05T16:29:00.3374151Z #15 [build  5/32] COPY ./KoreNet.Shared/KoreNet.Shared.csproj ./KoreNet.Shared/
+2026-12-05T16:29:00.3375038Z #15 CACHED
+2026-12-05T16:29:00.3375150Z 
+2026-12-05T16:29:00.3375495Z #16 [build 14/32] COPY ./OmegaOmega.KoreNet.PortalModule/OmegaOmega.KoreNet.sln ./OmegaOmega.KoreNet.PortalModule/
+2026-12-05T16:29:00.3376105Z #16 CACHED
+2026-12-05T16:29:00.3376217Z 
+2026-12-05T16:29:00.3376353Z #17 [build 23/32] COPY ./KoreNet.Auth/ ./KoreNet.Auth/
+2026-12-05T16:29:00.3376777Z #17 CACHED
+2026-12-05T16:29:00.3376890Z 
+2026-12-05T16:29:00.3377073Z #18 [build 11/32] COPY ./Common.Fabric/Common.Fabric.csproj ./Common.Fabric/
+2026-12-05T16:29:00.3377575Z #18 CACHED
+2026-12-05T16:29:00.3377683Z 
+2026-12-05T16:29:00.3377838Z #19 [build 27/32] COPY ./Common.Fabric/ ./Common.Fabric/
+2026-12-05T16:29:00.3378260Z #19 CACHED
+2026-12-05T16:29:00.3378367Z 
+2026-12-05T16:29:00.3378600Z #20 [build  8/32] COPY ./KoreNet.Governance/KoreNet.Governance.csproj ./KoreNet.Governance/
+2026-12-05T16:29:00.3379123Z #20 CACHED
+2026-12-05T16:29:00.3379235Z 
+2026-12-05T16:29:00.3379380Z #21 [build 20/32] COPY ./KoreNet.Common/ ./KoreNet.Common/
+2026-12-05T16:29:00.3379860Z #21 CACHED
+2026-12-05T16:29:00.3379955Z 
+2026-12-05T16:29:00.3380121Z #22 [build 10/32] COPY ./Fabric.Data/Fabric.Data.csproj ./Fabric.Data/
+2026-12-05T16:29:00.3380599Z #22 CACHED
+2026-12-05T16:29:00.3380674Z 
+2026-12-05T16:29:00.3380820Z #23 [build 28/32] COPY ./KoreNet.Sentinel.Contracts/ ./KoreNet.Sentinel.Contracts/
+2026-12-05T16:29:00.3381064Z #23 CACHED
+2026-12-05T16:29:00.3381244Z 
+2026-12-05T16:29:00.3381364Z #24 [build  7/32] COPY ./KoreNet.Auth/KoreNet.Auth.csproj ./KoreNet.Auth/
+2026-12-05T16:29:00.3381592Z #24 CACHED
+2026-12-05T16:29:00.3381662Z 
+2026-12-05T16:29:00.3381757Z #25 [build 22/32] COPY ./KoreNet.Config/ ./KoreNet.Config/
+2026-12-05T16:29:00.3382062Z #25 CACHED
+2026-12-05T16:29:00.3382130Z 
+2026-12-05T16:29:00.3382239Z #26 [build 25/32] COPY ./RailSync.Contracts/ ./RailSync.Contracts/
+2026-12-05T16:29:00.3382448Z #26 CACHED
+2026-12-05T16:29:00.3382519Z 
+2026-12-05T16:29:00.3382617Z #27 [build 21/32] COPY ./KoreNet.Shared/ ./KoreNet.Shared/
+2026-12-05T16:29:00.3382916Z #27 CACHED
+2026-12-05T16:29:00.3382985Z 
+2026-12-05T16:29:00.3383112Z #28 [build  4/32] COPY ./KoreNet.Common/KoreNet.Common.csproj ./KoreNet.Common/
+2026-12-05T16:29:00.3383381Z #28 CACHED
+2026-12-05T16:29:00.3383552Z 
+2026-12-05T16:29:00.3383938Z #29 [build 17/32] COPY ./OmegaOmega.KoreNet.PortalModule/src/OmegaOmega.KoreNet.Portal/OmegaOmega.KoreNet.Portal.csproj ./OmegaOmega.KoreNet.PortalModule/src/OmegaOmega.KoreNet.Portal/
+2026-12-05T16:29:00.3384516Z #29 CACHED
+2026-12-05T16:29:00.3384587Z 
+2026-12-05T16:29:00.3385207Z #30 [build 15/32] COPY ./OmegaOmega.KoreNet.PortalModule/src/OmegaOmega.KoreNet.Core/OmegaOmega.KoreNet.Core.csproj ./OmegaOmega.KoreNet.PortalModule/src/OmegaOmega.KoreNet.Core/
+2026-12-05T16:29:00.3385767Z #30 CACHED
+2026-12-05T16:29:00.3385839Z 
+2026-12-05T16:29:00.3386270Z #31 [build 16/32] COPY ./OmegaOmega.KoreNet.PortalModule/src/OmegaOmega.KoreNet.Infrastructure/OmegaOmega.KoreNet.Infrastructure.csproj ./OmegaOmega.KoreNet.PortalModule/src/OmegaOmega.KoreNet.Infrastructure/
+2026-12-05T16:29:00.3386924Z #31 CACHED
+2026-12-05T16:29:00.3386997Z 
+2026-12-05T16:29:00.3387474Z #32 [build 18/32] COPY ./OmegaOmega.KoreNet.PortalModule/tests/OmegaOmega.KoreNet.Tests/OmegaOmega.KoreNet.Tests.csproj ./OmegaOmega.KoreNet.PortalModule/tests/OmegaOmega.KoreNet.Tests/
+2026-12-05T16:29:00.3388057Z #32 CACHED
+2026-12-05T16:29:00.3388127Z 
+2026-12-05T16:29:00.3388292Z #33 [build  9/32] COPY ./RailSync.Contracts/RailSync.Contracts.csproj ./RailSync.Contracts/
+2026-12-05T16:29:00.3388554Z #33 CACHED
+2026-12-05T16:29:00.3388629Z 
+2026-12-05T16:29:00.3389123Z #34 [build 12/32] COPY ./KoreNet.Sentinel.Contracts/KoreNet.Sentinel.Contracts.csproj ./KoreNet.Sentinel.Contracts/
+2026-12-05T16:29:00.3389550Z #34 CACHED
+2026-12-05T16:29:00.3389624Z 
+2026-12-05T16:29:00.3389695Z #35 [build 30/32] COPY ./src/ ./src/
+2026-12-05T16:29:00.3395407Z #35 ERROR: failed to calculate checksum of ref z1h2eqsxzbio41wbmra77pvmv::f2tif4m27huspgvy0u2a6evru: "/src": not found
+2026-12-05T16:29:00.3396244Z 
+2026-12-05T16:29:00.3396353Z #36 [build  2/32] WORKDIR /src
+2026-12-05T16:29:00.3396759Z #36 CANCELED
+2026-12-05T16:29:00.3396877Z 
+2026-12-05T16:29:00.3397396Z #5 [runtime 1/3] FROM mcr.microsoft.com/dotnet/aspnet:10.0@sha256:446dbac5f41166b69462c29c109999b5bfc893993c4fe112cfe4a25e953272c5
+2026-12-05T16:29:00.3398204Z #5 sha256:7e1537ca5a2601058b1b2fea0aa6bf4b6d6dd03151e5a88013edab1bc87df188 3.62kB / 3.62kB 0.0s done
+2026-12-05T16:29:00.3398623Z #5 sha256:3e2e7f3bc6697093acf657e13e3ef6bfbf1e2f37709f136ad81b5a42d50263c4 155B / 155B 0.1s done
+2026-12-05T16:29:00.3399146Z #5 sha256:0906baaf687ace7be943351d8fde15c4cf4dfb56c77f0eb285bddc63e484983a 13.11MB / 13.11MB 0.6s done
+2026-12-05T16:29:00.3399670Z #5 sha256:5e3ee7264013ab44e3c6dfdc84de754194fdb625908fe2ee0980e9595de9ac53 13.63MB / 37.60MB 0.6s
+2026-12-05T16:29:00.3400080Z #5 sha256:4f8df5c99b9497d402cec9bb40454f6998169f1c064a7c9902a4d1f25733fb2d 19.59MB / 19.59MB 0.5s done
+2026-12-05T16:29:00.3400588Z #5 sha256:d201034a54c9cf72e0156ad37f93430957b15aa22a7c96a4beafb2a9d66217f4 29.79MB / 29.79MB 0.6s
+2026-12-05T16:29:00.4876744Z #5 sha256:5e3ee7264013ab44e3c6dfdc84de754194fdb625908fe2ee0980e9595de9ac53 34.60MB / 37.60MB 0.8s
+2026-12-05T16:29:00.4893616Z #5 ...
+2026-12-05T16:29:00.4893727Z 
+2026-12-05T16:29:00.4893805Z #37 [runtime 2/3] WORKDIR /app
+2026-12-05T16:29:00.4893984Z #37 CANCELED
+2026-12-05T16:29:01.0151320Z ------
+2026-12-05T16:29:01.0175482Z  > [build 30/32] COPY ./src/ ./src/:
+2026-12-05T16:29:01.0176013Z ------
+2026-12-05T16:29:01.0210089Z Dockerfile:41
+2026-12-05T16:29:01.0210671Z --------------------
+2026-12-05T16:29:01.0211559Z   39 |     COPY ./KoreNet.Sentinel.Contracts/ ./KoreNet.Sentinel.Contracts/
+2026-12-05T16:29:01.0212181Z   40 |     COPY ./KoreNet.OmegaEngine/ ./KoreNet.OmegaEngine/
+2026-12-05T16:29:01.0212908Z   41 | >>> COPY ./src/ ./src/
+2026-12-05T16:29:01.0213505Z   42 |     COPY ./OmegaOmega.KoreNet.PortalModule/ ./OmegaOmega.KoreNet.PortalModule/
+2026-12-05T16:29:01.0214297Z   43 |     
+2026-12-05T16:29:01.0214667Z --------------------
+2026-12-05T16:29:01.0215911Z ERROR: failed to build: failed to solve: failed to compute cache key: failed to calculate checksum of ref z1h2eqsxzbio41wbmra77pvmv::f2tif4m27huspgvy0u2a6evru: "/src": not found
+2026-12-05T16:29:01.0287856Z ##[error]Process completed with exit code 1.
+2026-12-05T16:29:01.0378658Z Post job cleanup.
+2026-12-05T16:29:01.0750418Z Clearing azure cli accounts from the local cache.
+2026-12-05T16:29:01.0756365Z [command]/usr/bin/az account clear
+2026-12-05T16:29:01.5652552Z Post job cleanup.
+2026-12-05T16:29:01.6383011Z [command]/usr/bin/git version
+2026-12-05T16:29:01.6422623Z git version 2.56.1
+2026-12-05T16:29:01.6451340Z Temporarily overriding HOME='/home/runner/work/_temp/51e2003d-8e14-45d7-810f-c389f8a52b28' before making global git config changes
+2026-12-05T16:29:01.6454017Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-05T16:29:01.6455844Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/KoreNet/KoreNet
+2026-12-05T16:29:01.6495449Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-12-05T16:29:01.6539874Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-12-05T16:29:01.7098647Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-05T16:29:01.7132482Z http.https://github.com/.extraheader
+2026-12-05T16:29:01.7141573Z [command]/usr/bin/git config --local --unset-all http.https://github.com/.extraheader
+2026-12-05T16:29:01.7180275Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-12-05T16:29:01.7720032Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-05T16:29:01.7758791Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2026-12-05T16:29:01.8534570Z Cleaning up orphan processes
+2026-12-05T16:29:01.8842249Z ##[warning]Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/checkout@v4, azure/login@v2. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/

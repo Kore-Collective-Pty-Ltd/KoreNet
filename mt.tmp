@@ -1,0 +1,1184 @@
+f172055d15e662c41ec8244d474487484e4e1726
+AGENTS.md
+Bryan_Maiden_Infinity_Black_Card_Package/CARD_DETAILS_COMPLETE.txt
+Bryan_Maiden_Infinity_Black_Card_Package/QUICK_REFERENCE.txt
+Bryan_Maiden_Infinity_Black_Card_Package/card_package_complete.json
+Common.Fabric/Configuration/ManagedServiceEndpoints.cs
+FX.Module/packages.lock.json
+Infrastructure/blockchain/korenet-ecosystem-integration.yaml
+Infrastructure/edge-nodes/configs/african-bank.yaml
+Infrastructure/edge-nodes/configs/discovery.yaml
+Infrastructure/edge-nodes/configs/eml-mutual.yaml
+Infrastructure/edge-nodes/configs/grindrod.yaml
+Infrastructure/edge-nodes/configs/ithala.yaml
+Infrastructure/edge-nodes/configs/mercantile.yaml
+Infrastructure/edge-nodes/configs/postbank.yaml
+Infrastructure/edge-nodes/configs/sarb.yaml
+Infrastructure/edge-nodes/configs/sasfin.yaml
+Infrastructure/edge-nodes/configs/standardchartered.yaml
+Infrastructure/edge-nodes/configs/stanlib.yaml
+Infrastructure/edge-nodes/configs/tymebank.yaml
+Infrastructure/edge-nodes/configs/ubank.yaml
+Infrastructure/edge-nodes/configs/zerobank.yaml
+Infrastructure/helm/benjii-prime/values-production.yaml
+Infrastructure/helm/cross-integration-values.yaml
+Infrastructure/helm/fullfix.sh
+Infrastructure/helm/korenet-umbrella/charts/activation/values.yaml
+Infrastructure/helm/korenet-umbrella/charts/bank-onboarding-enhanced/values.yaml
+Infrastructure/helm/korenet-umbrella/charts/bitcoin-service/values.yaml
+Infrastructure/helm/korenet-umbrella/charts/central-orchestration/values.yaml
+Infrastructure/helm/korenet-umbrella/charts/compliance-dashboard/values.yaml
+Infrastructure/helm/korenet-umbrella/charts/credit-reconciler/values.yaml
+Infrastructure/helm/korenet-umbrella/charts/fabric-data/values.yaml
+Infrastructure/helm/korenet-umbrella/charts/fleet-persona-modules/templates/workloads.yaml
+Infrastructure/helm/korenet-umbrella/charts/fleet-persona-modules/values.yaml
+Infrastructure/helm/korenet-umbrella/charts/frontend-server/templates/deployment.yaml
+Infrastructure/helm/korenet-umbrella/charts/frontend-server/values.yaml
+Infrastructure/helm/korenet-umbrella/charts/gbcc/values.yaml
+Infrastructure/helm/korenet-umbrella/charts/genesis-reconcile/values.yaml
+Infrastructure/helm/korenet-umbrella/charts/genesisblock07/values.yaml
+Infrastructure/helm/korenet-umbrella/charts/inspectorgadget/values.yaml
+Infrastructure/helm/korenet-umbrella/charts/jpm-genesis/values.yaml
+Infrastructure/helm/korenet-umbrella/charts/jpm-primeval-source/values.yaml
+Infrastructure/helm/korenet-umbrella/charts/kore-jpm-callback-unifier/values.yaml
+Infrastructure/helm/korenet-umbrella/charts/kore-reconcile/values.yaml
+Infrastructure/helm/korenet-umbrella/charts/korebridge/values.yaml
+Infrastructure/helm/korenet-umbrella/charts/koreiso20022-module/values.yaml
+Infrastructure/helm/korenet-umbrella/charts/korenet-api/templates/deployment.yaml
+Infrastructure/helm/korenet-umbrella/charts/korenet-api/values.yaml
+Infrastructure/helm/korenet-umbrella/charts/korenet-msteams/templates/deployment.yaml
+Infrastructure/helm/korenet-umbrella/charts/korenet-msteams/values.yaml
+Infrastructure/helm/korenet-umbrella/charts/korenet-v13-api/values.yaml
+Infrastructure/helm/korenet-umbrella/charts/koreone-card-issuance/values.yaml
+Infrastructure/helm/korenet-umbrella/charts/koreswiftnet/values.yaml
+Infrastructure/helm/korenet-umbrella/charts/koretradex/values.yaml
+Infrastructure/helm/korenet-umbrella/charts/korevault-credit-reconciliation/values.yaml
+Infrastructure/helm/korenet-umbrella/charts/ledger-core/values.yaml
+Infrastructure/helm/korenet-umbrella/charts/ledger-layers/values.yaml
+Infrastructure/helm/korenet-umbrella/charts/lick/values.yaml
+Infrastructure/helm/korenet-umbrella/charts/omega-engine/values.yaml
+Infrastructure/helm/korenet-umbrella/charts/one-dashboard/values.yaml
+Infrastructure/helm/korenet-umbrella/charts/orchestration/values.yaml
+Infrastructure/helm/korenet-umbrella/charts/posting/values.yaml
+Infrastructure/helm/korenet-umbrella/charts/quantum-handshake/values.yaml
+Infrastructure/helm/korenet-umbrella/charts/quest/values.yaml
+Infrastructure/helm/korenet-umbrella/charts/regulatory-gateway/values.yaml
+Infrastructure/helm/korenet-umbrella/charts/sentinel-dashboard/values.yaml
+Infrastructure/helm/korenet-umbrella/charts/sentinel-ledger-finality/values.yaml
+Infrastructure/helm/korenet-umbrella/charts/sentinel-live-monitor/values.yaml
+Infrastructure/helm/korenet-umbrella/charts/sentinel-worker/values.yaml
+Infrastructure/helm/korenet-umbrella/charts/settlements-dashboard/values.yaml
+Infrastructure/helm/korenet-umbrella/charts/sovereign-core/values.yaml
+Infrastructure/helm/korenet-umbrella/charts/teams-integration/values.yaml
+Infrastructure/helm/korenet-umbrella/charts/topology/templates/deployment.yaml
+Infrastructure/helm/korenet-umbrella/charts/topology/values.yaml
+Infrastructure/helm/korenet-umbrella/charts/transaction-gate/templates/deployment.yaml
+Infrastructure/helm/korenet-umbrella/charts/transaction-gate/values.yaml
+Infrastructure/helm/korenet-umbrella/charts/treasury/values.yaml
+Infrastructure/helm/korenet-umbrella/minimal-treasury-values.yaml
+Infrastructure/helm/korenet-umbrella/override-values.yaml
+Infrastructure/helm/korenet-umbrella/templates/migration-runner-config.yaml
+Infrastructure/helm/korenet-umbrella/values-adopt.yaml
+Infrastructure/helm/korenet-umbrella/values-appset.yaml
+Infrastructure/helm/korenet-umbrella/values-omniversal-all-services.yaml
+Infrastructure/helm/korenet-umbrella/values-prod.yaml
+Infrastructure/helm/korenet-umbrella/values.yaml
+Infrastructure/helm/prod-values-akskoreneet-scoped-upgrade.yaml
+Infrastructure/helm/prod-values-akskoreneet.yaml
+Infrastructure/helm/releases/fabric-data.yaml
+Infrastructure/helm/values-sovereign.yaml
+Infrastructure/k8s/benjii-prime/benjii-prime-secrets.template.yaml
+Infrastructure/k8s/ingress/api-health-fastapi-routes.yaml
+Infrastructure/k8s/korenation/cross-module-orchestration.yaml
+Infrastructure/k8s/korenation/e2e-monitoring/e2e-transaction-monitor.yaml
+Infrastructure/k8s/korenation/escrow/escrow-smartcontract.yaml
+Infrastructure/k8s/korenation/koreid/koreid-integration.yaml
+Infrastructure/k8s/korenation/korenow/korenow-settlement.yaml
+Infrastructure/k8s/korenation/koreoracle/koreoracle-data-feeds.yaml
+Infrastructure/k8s/korenation/korepassport/korepassport-identity.yaml
+Infrastructure/k8s/korenation/korepulse/korepulse-advanced.yaml
+Infrastructure/k8s/korenation/korerouter/korerouter-routing.yaml
+Infrastructure/k8s/korenation/one-korenet/one-unified-platform.yaml
+Infrastructure/k8s/korenation/personas/ai-personas.yaml
+Infrastructure/k8s/korenation/security/military-grade-security.yaml
+Infrastructure/k8s/korenation/universal-settlement/universal-settlement.yaml
+Infrastructure/k8s/mcp-vectormesh-deployment.yaml
+Infrastructure/k8s/mcp/mcp-bus-wireup.yaml
+Infrastructure/k8s/regional-spine/westus2/k-deploy-korenet-akskoreneet-korebridge.yaml
+Infrastructure/koredoctor/manifests/configmap.yaml
+Infrastructure/kubernetes/enhanced-toolbox-deployment.yaml
+Infrastructure/migration-runner/migration_runner.py
+Infrastructure/qhs-production/9-helm-values-qhs.yaml
+InternationalReceptors.Module/Config/InternationalReceptorsConfig.cs
+KoreNation.Module/packages.lock.json
+KoreNet.API/Controllers/SettlementCallbacksController.RtnEvidence.cs
+KoreNet.API/Services/InMemoryPdfJobQueue.cs
+KoreNet.API/Workers/AckRetrievalWorker.cs
+KoreNet.API/appsettings.Production.json
+KoreNet.JPM.Totality/helm/kore-jpm-callback-unifier/values.yaml
+KoreNet.JPM.Totality/helm/kore-jpm-gateway-v2/values.yaml
+KoreNet.JPM.Totality/helm/kore-jpm-liquidity-turbine/values.yaml
+KoreNet.Teams/Services/TeamsApprovalOutbox.cs
+KoreOrchestrator.Module/Controllers/DashboardController.cs
+KoreOrchestrator.Module/Program.cs
+KoreOrchestrator.Module/Services/Implementations/AfriCommodityNexusIntegrationService.cs
+KoreOrchestrator.Module/Services/Implementations/ApiKoreMeshIntegrationService.cs
+KoreOrchestrator.Module/Services/Implementations/CommonwealthReserveTreasuryService.cs
+KoreOrchestrator.Module/Services/Implementations/ComplianceIntegrationService.cs
+KoreOrchestrator.Module/Services/Implementations/FabricIntegrationBase.cs
+KoreOrchestrator.Module/Services/Implementations/GetBackIntegrationService.cs
+KoreOrchestrator.Module/Services/Implementations/GlobalMeshIntegrationService.cs
+KoreOrchestrator.Module/Services/Implementations/GlobalPassportIntegrationService.cs
+KoreOrchestrator.Module/Services/Implementations/GovernanceIntegrationService.cs
+KoreOrchestrator.Module/Services/Implementations/ITTIntegrationService.cs
+KoreOrchestrator.Module/Services/Implementations/KESFIntegrationService.cs
+KoreOrchestrator.Module/Services/Implementations/KoreDoctorIntegrationService.cs
+KoreOrchestrator.Module/Services/Implementations/KoreGuardIntegrationService.cs
+KoreOrchestrator.Module/Services/Implementations/KoreHQIntegrationService.cs
+KoreOrchestrator.Module/Services/Implementations/KoreNationIntegrationService.cs
+KoreOrchestrator.Module/Services/Implementations/KoreNowIntegrationService.cs
+KoreOrchestrator.Module/Services/Implementations/KorePulseIntegrationService.cs
+KoreOrchestrator.Module/Services/Implementations/KoreSocietyIntegrationService.cs
+KoreOrchestrator.Module/Services/Implementations/MASSIntegrationService.cs
+KoreOrchestrator.Module/Services/Implementations/OneKoreIntegrationService.cs
+KoreOrchestrator.Module/Services/Implementations/PortalIntegrationService.cs
+KoreOrchestrator.Module/Services/Implementations/QuestIntegrationService.cs
+KoreOrchestrator.Module/Services/Implementations/RRRIntegrationService.cs
+KoreOrchestrator.Module/Services/Implementations/ReleaseIntegrationService.cs
+KoreOrchestrator.Module/Services/Implementations/SaharaSandsIntegrationService.cs
+KoreOrchestrator.Module/Services/Implementations/SymbolicIntegrationService.cs
+KoreOrchestrator.Module/Services/Implementations/TreasuryHubOrchestrationService.cs
+KoreOrchestrator.Module/Services/Implementations/TreasuryIntegrationService.cs
+KoreOrchestrator.Module/Services/Implementations/WatchdogIntegrationService.cs
+KoreWorkflow.Fabric.Module/k8s.yaml
+MessagingRail.Adapters.Module/Services/MessagingRailObApiGatewayService.cs
+POP_probes_KORE777P26_20261121.md
+Receipts/health/20261206-kore-card-ecosystem-golive-determination.json
+Scripts/activate_personal_premiere_cards.py
+Scripts/fcmo_env.sh
+Scripts/fleet-persona-servicebus-env-patch.json
+Scripts/load_fcmo_env.ps1
+Scripts/load_fcmo_env.py
+Scripts/omega_gap_matrix/gap_catalog.py
+Scripts/probe_wave1_treasury_journal.py
+Scripts/rb_abnamro_swift_initiate_001.py
+Scripts/rb_gadget_audit_backends_repair_001.py
+Scripts/rb_koretradex_operational_rollout_001.py
+Scripts/rb_search_discovery_catalog_rollout_001.py
+Scripts/rb_sovereign_attestations_001.py
+Scripts/rb_truelayer_payment_initiate_001.py
+Scripts/trigger_payshap_r3000.ps1
+Sentinel.Module.Tests/ServiceBusChannelFactoryTests.cs
+Stp.Module/Services/ReconciliationEngine.cs
+Stp.Module/Services/StpOrchestrator.cs
+Tools/benjii-controlplane/src/infrastructure/eventbus/serviceBusEventBus.ts
+Tools/runbook-executor/Dockerfile
+Tools/runbook-executor/runtime-payload-manifest.txt
+Tools/runbook-executor/src/korsPrerequisiteRepairRunbook.test.ts
+Tools/runbook-executor/src/runbookFailureResult.test.ts
+Tools/runbook-executor/src/sentinelRecoveryRunbook.test.ts
+Tools/runbook-executor/src/sentinelRecoveryRunbook.ts
+UAL.Module/appsettings.json
+VAULT_TO_CARD_FUNDING_DEPLOYMENT_STATUS.md
+_cluster_patches/settlement-module-servicebus-env.json
+_manifests/settlement-module.yaml
+apps/benjii-orchestrator/config/benjii.config.json
+capitec_commercial_treasury_confirmation_1764772322.json
+comprehensive_card_resync_production.py
+config/banking/sa-bank-supernode-wiring.v1.yaml
+config/escrow/escrow-signers.roster.json
+config/fleet/universal-node-runtime.omegafinal.yaml
+config/messaging/korenet-bus-registry.yaml
+config/runbooks/RB-MCP-RUNBOOK-EXECUTOR-ROLLOUT-2026-06-03.yaml
+config/runbooks/RB-PLATFORM-ROLLOUT-001.yaml
+config/runbooks/approval-mint-allowlist.txt
+create_tyme_sovereign_perpetual_vault_comprehensive.py
+deploy/event-compliance-monitor/k8s.yaml
+deploy/golden-age-system/k8s.yaml
+deploy/helm/korenet-multi/values.yaml
+deploy/k8s/apply-brain-layer.sh
+deploy/k8s/banking-module-api.yaml
+deploy/k8s/configmaps/mcp-config.yaml
+deploy/k8s/globalpipelines/deployment.yaml
+deploy/k8s/korenet-eventbus-configmap.yaml
+deploy/k8s/koreops-pnr/deployment.yaml
+deploy/k8s/mcp-brain-layer.yaml
+deploy/k8s/mcp-korevaults/deployment.yaml
+deploy/k8s/mcp-logicapps-deployment.yaml
+deploy/k8s/mcp-skills-testing.yaml
+deploy/k8s/mcp-treasury-ops/configmap.yaml
+deploy/k8s/mcp-verification.yaml
+deploy/k8s/tier-one-trading/deployment.yaml
+deploy/korenet-prod/scripts/eventbus_feedback_loop.py
+deploy/modular-api/korenet-workers-deploy.yaml
+deploy/omega10/autonomous-software-factory/k8s.yaml
+deploy/omega10/collective-intelligence/k8s.yaml
+deploy/omega10/compliance-mesh/k8s.yaml
+deploy/omega10/enterprise-knowledge-graph/k8s.yaml
+deploy/omega10/self-healing/k8s.yaml
+deploy/omega10/settlement-intelligence/k8s.yaml
+deploy/omega10/treasury-os/k8s.yaml
+deploy/omega20/access-intelligence/k8s.yaml
+deploy/omega20/api-contract-intelligence/k8s.yaml
+deploy/omega20/capacity-intelligence/k8s.yaml
+deploy/omega20/carbon-intelligence/k8s.yaml
+deploy/omega20/config-drift-intelligence/k8s.yaml
+deploy/omega20/data-quality-intelligence/k8s.yaml
+deploy/omega20/dr-intelligence/k8s.yaml
+deploy/omega20/finops-intelligence/k8s.yaml
+deploy/omega20/incident-pattern-intelligence/k8s.yaml
+deploy/omega20/lineage-intelligence/k8s.yaml
+deploy/omega20/network-intelligence/k8s.yaml
+deploy/omega20/obs-coverage-intelligence/k8s.yaml
+deploy/omega20/release-intelligence/k8s.yaml
+deploy/omega20/residency-intelligence/k8s.yaml
+deploy/omega20/resilience-intelligence/k8s.yaml
+deploy/omega20/secrets-intelligence/k8s.yaml
+deploy/omega20/slo-intelligence/k8s.yaml
+deploy/omega20/supplychain-intelligence/k8s.yaml
+deploy/omega20/treasury-efficiency-intelligence/k8s.yaml
+deploy/omega20/vendor-intelligence/k8s.yaml
+deploy/omega30/aml-intelligence/k8s.yaml
+deploy/omega30/counterparty-intelligence/k8s.yaml
+deploy/omega30/fraud-intelligence/k8s.yaml
+deploy/omega30/kyc-intelligence/k8s.yaml
+deploy/omega30/liquidity-intelligence/k8s.yaml
+deploy/omega30/recon-intelligence/k8s.yaml
+deploy/omega30/regreporting-intelligence/k8s.yaml
+deploy/omega30/sanctions-intelligence/k8s.yaml
+deploy/omega30/settlement-risk-intelligence/k8s.yaml
+deploy/omega30/surveillance-intelligence/k8s.yaml
+deploy/omega40/churn-intelligence/k8s.yaml
+deploy/omega40/corridor-intelligence/k8s.yaml
+deploy/omega40/cx-intelligence/k8s.yaml
+deploy/omega40/delivery-intelligence/k8s.yaml
+deploy/search-events/k8s.yaml
+deploy/staging/prod-configmap.yaml
+deploy/staging/prod-ns-korenet-copilot.yaml
+docs/bank-onboarding/MEP001_EXECUTION_STATE.md
+enhanced_genesis_orchestration_results_20251231_032600.json
+execute_100k_zar_visa_direct_load_4910_fnb_treasury.py
+execute_20b_fund_release_operations.py
+execute_all_six_grpc_internal.py
+execute_all_six_server_side.sh
+execute_all_six_with_bypass_token.sh
+execute_bofa_treasury_10m_usd_media_law_group_iolta_pay_pack_v777.py
+execute_bofa_treasury_30k_usd_cibc_guy_vandal_lynx_slip.py
+execute_bofa_treasury_50k_each_delta_energis_millicent_bozeman_gfo_777_t0.py
+execute_capitec_bank_connector_payshap.py
+execute_capitec_treasury_3k_zar_fnb_payshap.py
+execute_capitec_vale_bridge_3m_zar_comprehensive.py
+execute_card_5456_comprehensive_repair.py
+execute_card_5456_kcsa_vault_comprehensive_pairing.py
+execute_comprehensive_kore_fnb_vault_operations.py
+execute_infinite_power_zaheer_vault_card_operations.py
+execute_kip_resync_gfo777_finalize_bozeman_delta_energis.py
+execute_kore_fnb_vault_grpc.py
+execute_mt199_swift_trace_bozeman_pnc_uetr_7581c215.py
+execute_production_card_funding_via_korenet.py
+execute_sarah_card_production_funding.py
+execute_transfers_server_side_standard_lick.sh
+execute_transfers_superadmin.sh
+execute_transfers_via_api.sh
+execute_vale_dual_card_comprehensive_pairing.py
+execute_wells_fargo_80m_usd.py
+fix_card_5456_pairing_grpc.py
+fix_ssl_and_execute_production_loads.py
+fund_tyme_card_server_side.py
+fund_wise_card_100m_with_pdf.py
+generate_barclays_jpm_treasury_full_cis_origin_proof_of_funds.py
+generate_card_5456_kip_report.py
+generate_consolidated_sa_treasury_confirmations_pdf.py
+generate_hsbc_uk_pops_with_post_settlement_monitoring.py
+generate_kcsa_capitec_vault_status_audit.py
+generate_korenow_whitepaper.py
+generate_kyc_proof_of_funds_reserves_origin.py
+generate_sa_commercial_treasury_confirmations_pdf.py
+generate_trade_kyc_barclays_treasury.py
+generate_trade_kyc_comprehensive_all_treasury.py
+investec_card_issuance_results_20260405_085519.json
+k8s/configmap.yaml
+kore_diagnostics_20261013_174119/kubectl_describe.txt
+korenet-aks-infra/staging-helm-values.yaml
+korenet_deploy_package/config/values.yaml
+korenet_infrastructure/banking_rails/deploy/cronjob.yaml
+korenet_infrastructure/banking_rails/rail_dispatcher.py
+korenet_infrastructure/banking_rails/sa_rail_connector.py
+korenet_infrastructure/messaging/bus_registry.py
+korenet_infrastructure/middleware/event_bus_connector.py
+korenet_infrastructure/ml_feedback/config.py
+korenet_infrastructure/ml_feedback/deploy/cronjob.yaml
+manifests/control-plane/korenet-control-plane.yaml
+ops/autoheal-controller/k8s.yaml
+pair-vault-card.py
+pair_kcsa_vault_capitec_1m_eur.py
+pair_tyme_card_production.py
+pair_wise_card_2b_vault.py
+repair_card_5456_absa_vault_grpc_lick.py
+repair_card_5456_to_absa_vault_comprehensive.py
+rerun_18_payments_gfo_777_full_t0.py
+resync_kcsa_capitec_card_auto_approval.py
+retired/pg-misc-cluster-dumps/mf.json
+retired/pg-misc-cluster-dumps/mf2.json
+retired/pg-misc-cluster-dumps/mf3.json
+retired/pg-ops-scripts/execute_capitec_vale_bridge_server_side_production.py
+retired/pg-ops-scripts/execute_kore_fnb_vault_server_side.py
+send_r3000_paymentssa_and_capitecconnector.py
+services/bank-core-gateway/gateway/app.py
+services/bank-core-gateway/gateway/institutions.json
+services/benjii-prime/k8s.yaml
+services/chat-gateway/k8s/deployment.yaml
+services/command-dashboard/app.py
+services/finalisation-orchestrator/config.py
+services/finalisation-orchestrator/deploy/finalisation-orchestrator.yaml
+services/finalisation-orchestrator/fencing.py
+services/fnb-agent-node/tests/test_fnb_observability_consistency.py
+services/fnb-agent-node/tests/test_fnb_readiness_depth.py
+services/korecert/k8s.yaml
+services/koreiso/k8s.yaml
+services/koreliquidity-intel/k8s.yaml
+services/korenet-prime/production-config.proposal.yaml
+services/korerecon-ops/k8s.yaml
+services/koresettle/k8s.yaml
+services/koretradex-platform/k8s.yaml
+services/koretreasury-foundation/k8s.yaml
+services/omegaprime/eventbus.proposal.yaml
+services/payment-confirmation-reconciler/fencing.py
+services/payment-confirmation-reconciler/k8s.yaml
+services/shared/fencing.py
+services/signing-portal/Dockerfile
+services/signing-portal/k8s.yaml
+src/KoreNet.Messaging/packages.lock.json
+statements_settlements_20261124_191255/manifest.json
+tests/orchestration/test_globalpipelines_orchestrator.py
+tests/test_api_health_ingress_contract.py
+tests/test_bus_registry.py
+tests/test_mcp_korevaults_deployment_contract.py
+tests/test_message_trading_state_identity_contract.py
+tests/test_rb_bank_vault_create_001.py
+tests/test_state_identity_helm_values.py
+umbrella-services/docker-compose.yaml
+vault_sync_and_release_operations.py
+verify_and_fund_tyme_card_production.py
+verify_production_card_status.py
+
+Auto-merging .dockerignore
+Auto-merging AGENTS.md
+CONFLICT (content): Merge conflict in AGENTS.md
+Auto-merging Bryan_Maiden_Infinity_Black_Card_Package/CARD_DETAILS_COMPLETE.txt
+CONFLICT (content): Merge conflict in Bryan_Maiden_Infinity_Black_Card_Package/CARD_DETAILS_COMPLETE.txt
+Auto-merging Bryan_Maiden_Infinity_Black_Card_Package/QUICK_REFERENCE.txt
+CONFLICT (content): Merge conflict in Bryan_Maiden_Infinity_Black_Card_Package/QUICK_REFERENCE.txt
+Auto-merging Bryan_Maiden_Infinity_Black_Card_Package/card_package_complete.json
+CONFLICT (content): Merge conflict in Bryan_Maiden_Infinity_Black_Card_Package/card_package_complete.json
+Auto-merging Common.Fabric/Configuration/ManagedServiceEndpoints.cs
+CONFLICT (content): Merge conflict in Common.Fabric/Configuration/ManagedServiceEndpoints.cs
+Auto-merging Common.Fabric/Services/LedgerSyncOrchestrator.cs
+Auto-merging EmperorSatoshi.Module/Dockerfile
+Auto-merging EmperorSatoshi.Module/packages.lock.json
+Auto-merging FX.Module/packages.lock.json
+CONFLICT (content): Merge conflict in FX.Module/packages.lock.json
+Auto-merging GlobalMesh.Module/packages.lock.json
+Auto-merging Infrastructure/blockchain/korenet-ecosystem-integration.yaml
+CONFLICT (content): Merge conflict in Infrastructure/blockchain/korenet-ecosystem-integration.yaml
+Auto-merging Infrastructure/edge-nodes/configs/african-bank.yaml
+CONFLICT (content): Merge conflict in Infrastructure/edge-nodes/configs/african-bank.yaml
+Auto-merging Infrastructure/edge-nodes/configs/discovery.yaml
+CONFLICT (content): Merge conflict in Infrastructure/edge-nodes/configs/discovery.yaml
+Auto-merging Infrastructure/edge-nodes/configs/eml-mutual.yaml
+CONFLICT (content): Merge conflict in Infrastructure/edge-nodes/configs/eml-mutual.yaml
+Auto-merging Infrastructure/edge-nodes/configs/grindrod.yaml
+CONFLICT (content): Merge conflict in Infrastructure/edge-nodes/configs/grindrod.yaml
+Auto-merging Infrastructure/edge-nodes/configs/ithala.yaml
+CONFLICT (content): Merge conflict in Infrastructure/edge-nodes/configs/ithala.yaml
+Auto-merging Infrastructure/edge-nodes/configs/mercantile.yaml
+CONFLICT (content): Merge conflict in Infrastructure/edge-nodes/configs/mercantile.yaml
+Auto-merging Infrastructure/edge-nodes/configs/postbank.yaml
+CONFLICT (content): Merge conflict in Infrastructure/edge-nodes/configs/postbank.yaml
+Auto-merging Infrastructure/edge-nodes/configs/sarb.yaml
+CONFLICT (content): Merge conflict in Infrastructure/edge-nodes/configs/sarb.yaml
+Auto-merging Infrastructure/edge-nodes/configs/sasfin.yaml
+CONFLICT (content): Merge conflict in Infrastructure/edge-nodes/configs/sasfin.yaml
+Auto-merging Infrastructure/edge-nodes/configs/standardchartered.yaml
+CONFLICT (content): Merge conflict in Infrastructure/edge-nodes/configs/standardchartered.yaml
+Auto-merging Infrastructure/edge-nodes/configs/stanlib.yaml
+CONFLICT (content): Merge conflict in Infrastructure/edge-nodes/configs/stanlib.yaml
+Auto-merging Infrastructure/edge-nodes/configs/tymebank.yaml
+CONFLICT (content): Merge conflict in Infrastructure/edge-nodes/configs/tymebank.yaml
+Auto-merging Infrastructure/edge-nodes/configs/ubank.yaml
+CONFLICT (content): Merge conflict in Infrastructure/edge-nodes/configs/ubank.yaml
+Auto-merging Infrastructure/edge-nodes/configs/zerobank.yaml
+CONFLICT (content): Merge conflict in Infrastructure/edge-nodes/configs/zerobank.yaml
+Auto-merging Infrastructure/helm/benjii-prime/values-production.yaml
+CONFLICT (content): Merge conflict in Infrastructure/helm/benjii-prime/values-production.yaml
+Auto-merging Infrastructure/helm/cross-integration-values.yaml
+CONFLICT (content): Merge conflict in Infrastructure/helm/cross-integration-values.yaml
+Auto-merging Infrastructure/helm/fullfix.sh
+CONFLICT (content): Merge conflict in Infrastructure/helm/fullfix.sh
+Auto-merging Infrastructure/helm/korenet-umbrella/charts/activation/values.yaml
+CONFLICT (content): Merge conflict in Infrastructure/helm/korenet-umbrella/charts/activation/values.yaml
+Auto-merging Infrastructure/helm/korenet-umbrella/charts/admin/values.yaml
+Auto-merging Infrastructure/helm/korenet-umbrella/charts/approvals/values.yaml
+Auto-merging Infrastructure/helm/korenet-umbrella/charts/azureaifoundry/templates/deployment.yaml
+Auto-merging Infrastructure/helm/korenet-umbrella/charts/bank-onboarding-enhanced/values.yaml
+CONFLICT (content): Merge conflict in Infrastructure/helm/korenet-umbrella/charts/bank-onboarding-enhanced/values.yaml
+Auto-merging Infrastructure/helm/korenet-umbrella/charts/banks/values.yaml
+Auto-merging Infrastructure/helm/korenet-umbrella/charts/bankserv-sa/values.yaml
+Auto-merging Infrastructure/helm/korenet-umbrella/charts/bitcoin-service/values.yaml
+CONFLICT (content): Merge conflict in Infrastructure/helm/korenet-umbrella/charts/bitcoin-service/values.yaml
+Auto-merging Infrastructure/helm/korenet-umbrella/charts/cardportal/values.yaml
+Auto-merging Infrastructure/helm/korenet-umbrella/charts/cases/values.yaml
+Auto-merging Infrastructure/helm/korenet-umbrella/charts/celestial-quantum-orchestrator/values.yaml
+Auto-merging Infrastructure/helm/korenet-umbrella/charts/central-orchestration/values.yaml
+CONFLICT (content): Merge conflict in Infrastructure/helm/korenet-umbrella/charts/central-orchestration/values.yaml
+Auto-merging Infrastructure/helm/korenet-umbrella/charts/channel-sa/values.yaml
+Auto-merging Infrastructure/helm/korenet-umbrella/charts/clearing-sa/values.yaml
+Auto-merging Infrastructure/helm/korenet-umbrella/charts/compliance-dashboard/values.yaml
+CONFLICT (content): Merge conflict in Infrastructure/helm/korenet-umbrella/charts/compliance-dashboard/values.yaml
+Auto-merging Infrastructure/helm/korenet-umbrella/charts/credit-reconciler/values.yaml
+CONFLICT (content): Merge conflict in Infrastructure/helm/korenet-umbrella/charts/credit-reconciler/values.yaml
+Auto-merging Infrastructure/helm/korenet-umbrella/charts/credit-settlement/values.yaml
+Auto-merging Infrastructure/helm/korenet-umbrella/charts/fabric-data/values.yaml
+CONFLICT (content): Merge conflict in Infrastructure/helm/korenet-umbrella/charts/fabric-data/values.yaml
+Auto-merging Infrastructure/helm/korenet-umbrella/charts/fiatbridge/values.yaml
+Auto-merging Infrastructure/helm/korenet-umbrella/charts/flashmint/values.yaml
+Auto-merging Infrastructure/helm/korenet-umbrella/charts/fleet-persona-modules/templates/workloads.yaml
+CONFLICT (content): Merge conflict in Infrastructure/helm/korenet-umbrella/charts/fleet-persona-modules/templates/workloads.yaml
+Auto-merging Infrastructure/helm/korenet-umbrella/charts/fleet-persona-modules/values.yaml
+CONFLICT (content): Merge conflict in Infrastructure/helm/korenet-umbrella/charts/fleet-persona-modules/values.yaml
+Auto-merging Infrastructure/helm/korenet-umbrella/charts/forensic-pack/values.yaml
+Auto-merging Infrastructure/helm/korenet-umbrella/charts/frontend-server/templates/deployment.yaml
+CONFLICT (content): Merge conflict in Infrastructure/helm/korenet-umbrella/charts/frontend-server/templates/deployment.yaml
+Auto-merging Infrastructure/helm/korenet-umbrella/charts/frontend-server/values.yaml
+CONFLICT (content): Merge conflict in Infrastructure/helm/korenet-umbrella/charts/frontend-server/values.yaml
+Auto-merging Infrastructure/helm/korenet-umbrella/charts/gbcc/values.yaml
+CONFLICT (content): Merge conflict in Infrastructure/helm/korenet-umbrella/charts/gbcc/values.yaml
+Auto-merging Infrastructure/helm/korenet-umbrella/charts/genesis-reconcile/values.yaml
+CONFLICT (content): Merge conflict in Infrastructure/helm/korenet-umbrella/charts/genesis-reconcile/values.yaml
+Auto-merging Infrastructure/helm/korenet-umbrella/charts/genesisblock07/values.yaml
+CONFLICT (content): Merge conflict in Infrastructure/helm/korenet-umbrella/charts/genesisblock07/values.yaml
+Auto-merging Infrastructure/helm/korenet-umbrella/charts/glcontrol-sa/values.yaml
+Auto-merging Infrastructure/helm/korenet-umbrella/charts/globalmesh-dashboard/values.yaml
+Auto-merging Infrastructure/helm/korenet-umbrella/charts/inspectorgadget/values.yaml
+CONFLICT (content): Merge conflict in Infrastructure/helm/korenet-umbrella/charts/inspectorgadget/values.yaml
+Auto-merging Infrastructure/helm/korenet-umbrella/charts/international-receptors/templates/deployment.yaml
+Auto-merging Infrastructure/helm/korenet-umbrella/charts/itt-dashboard/templates/deployment.yaml
+Auto-merging Infrastructure/helm/korenet-umbrella/charts/jpm-genesis/values.yaml
+CONFLICT (content): Merge conflict in Infrastructure/helm/korenet-umbrella/charts/jpm-genesis/values.yaml
+Auto-merging Infrastructure/helm/korenet-umbrella/charts/jpm-primeval-source/values.yaml
+CONFLICT (content): Merge conflict in Infrastructure/helm/korenet-umbrella/charts/jpm-primeval-source/values.yaml
+Auto-merging Infrastructure/helm/korenet-umbrella/charts/kore-jpm-callback-unifier/values.yaml
+CONFLICT (content): Merge conflict in Infrastructure/helm/korenet-umbrella/charts/kore-jpm-callback-unifier/values.yaml
+Auto-merging Infrastructure/helm/korenet-umbrella/charts/kore-jpm-simulator-multiverse/values.yaml
+Auto-merging Infrastructure/helm/korenet-umbrella/charts/kore-reconcile/values.yaml
+CONFLICT (content): Merge conflict in Infrastructure/helm/korenet-umbrella/charts/kore-reconcile/values.yaml
+Auto-merging Infrastructure/helm/korenet-umbrella/charts/korebridge/values.yaml
+CONFLICT (content): Merge conflict in Infrastructure/helm/korenet-umbrella/charts/korebridge/values.yaml
+Auto-merging Infrastructure/helm/korenet-umbrella/charts/korecard/values.yaml
+Auto-merging Infrastructure/helm/korenet-umbrella/charts/korecrm/values.yaml
+Auto-merging Infrastructure/helm/korenet-umbrella/charts/koreiso20022-module/values.yaml
+CONFLICT (content): Merge conflict in Infrastructure/helm/korenet-umbrella/charts/koreiso20022-module/values.yaml
+Auto-merging Infrastructure/helm/korenet-umbrella/charts/korenet-api-client/values.yaml
+Auto-merging Infrastructure/helm/korenet-umbrella/charts/korenet-api/templates/deployment.yaml
+CONFLICT (content): Merge conflict in Infrastructure/helm/korenet-umbrella/charts/korenet-api/templates/deployment.yaml
+Auto-merging Infrastructure/helm/korenet-umbrella/charts/korenet-api/values.yaml
+CONFLICT (content): Merge conflict in Infrastructure/helm/korenet-umbrella/charts/korenet-api/values.yaml
+Auto-merging Infrastructure/helm/korenet-umbrella/charts/korenet-msteams/templates/deployment.yaml
+CONFLICT (content): Merge conflict in Infrastructure/helm/korenet-umbrella/charts/korenet-msteams/templates/deployment.yaml
+Auto-merging Infrastructure/helm/korenet-umbrella/charts/korenet-msteams/values.yaml
+CONFLICT (content): Merge conflict in Infrastructure/helm/korenet-umbrella/charts/korenet-msteams/values.yaml
+Auto-merging Infrastructure/helm/korenet-umbrella/charts/korenet-v13-api/values.yaml
+CONFLICT (content): Merge conflict in Infrastructure/helm/korenet-umbrella/charts/korenet-v13-api/values.yaml
+Auto-merging Infrastructure/helm/korenet-umbrella/charts/koreone-card-issuance/templates/deployment.yaml
+Auto-merging Infrastructure/helm/korenet-umbrella/charts/koreone-card-issuance/values.yaml
+CONFLICT (content): Merge conflict in Infrastructure/helm/korenet-umbrella/charts/koreone-card-issuance/values.yaml
+Auto-merging Infrastructure/helm/korenet-umbrella/charts/koreops/templates/deployment.yaml
+Auto-merging Infrastructure/helm/korenet-umbrella/charts/korerouter/values.yaml
+Auto-merging Infrastructure/helm/korenet-umbrella/charts/koresettlement/values.yaml
+Auto-merging Infrastructure/helm/korenet-umbrella/charts/koreswiftnet/values.yaml
+CONFLICT (content): Merge conflict in Infrastructure/helm/korenet-umbrella/charts/koreswiftnet/values.yaml
+Auto-merging Infrastructure/helm/korenet-umbrella/charts/koretradex/values.yaml
+CONFLICT (content): Merge conflict in Infrastructure/helm/korenet-umbrella/charts/koretradex/values.yaml
+Auto-merging Infrastructure/helm/korenet-umbrella/charts/korevault-credit-reconciliation/values.yaml
+CONFLICT (content): Merge conflict in Infrastructure/helm/korenet-umbrella/charts/korevault-credit-reconciliation/values.yaml
+Auto-merging Infrastructure/helm/korenet-umbrella/charts/korevault/values.yaml
+Auto-merging Infrastructure/helm/korenet-umbrella/charts/ledger-core/values.yaml
+CONFLICT (content): Merge conflict in Infrastructure/helm/korenet-umbrella/charts/ledger-core/values.yaml
+Auto-merging Infrastructure/helm/korenet-umbrella/charts/ledger-dashboard/values.yaml
+Auto-merging Infrastructure/helm/korenet-umbrella/charts/ledger-layers/values.yaml
+CONFLICT (content): Merge conflict in Infrastructure/helm/korenet-umbrella/charts/ledger-layers/values.yaml
+Auto-merging Infrastructure/helm/korenet-umbrella/charts/ledger-truth/values.yaml
+Auto-merging Infrastructure/helm/korenet-umbrella/charts/lick/values.yaml
+CONFLICT (content): Merge conflict in Infrastructure/helm/korenet-umbrella/charts/lick/values.yaml
+Auto-merging Infrastructure/helm/korenet-umbrella/charts/messagingrail-adapters/templates/deployment.yaml
+Auto-merging Infrastructure/helm/korenet-umbrella/charts/node-management/values.yaml
+Auto-merging Infrastructure/helm/korenet-umbrella/charts/nostro-management/values.yaml
+Auto-merging Infrastructure/helm/korenet-umbrella/charts/omega-engine/values.yaml
+CONFLICT (content): Merge conflict in Infrastructure/helm/korenet-umbrella/charts/omega-engine/values.yaml
+Auto-merging Infrastructure/helm/korenet-umbrella/charts/one-dashboard/values.yaml
+CONFLICT (content): Merge conflict in Infrastructure/helm/korenet-umbrella/charts/one-dashboard/values.yaml
+Auto-merging Infrastructure/helm/korenet-umbrella/charts/onekore/values.yaml
+Auto-merging Infrastructure/helm/korenet-umbrella/charts/optimization-engine/values.yaml
+Auto-merging Infrastructure/helm/korenet-umbrella/charts/orchestration/values.yaml
+CONFLICT (content): Merge conflict in Infrastructure/helm/korenet-umbrella/charts/orchestration/values.yaml
+Auto-merging Infrastructure/helm/korenet-umbrella/charts/paylockx-monitor/templates/deployment.yaml
+Auto-merging Infrastructure/helm/korenet-umbrella/charts/paymentreconciliation/values.yaml
+Auto-merging Infrastructure/helm/korenet-umbrella/charts/payments-sa/values.yaml
+Auto-merging Infrastructure/helm/korenet-umbrella/charts/posting/values.yaml
+CONFLICT (content): Merge conflict in Infrastructure/helm/korenet-umbrella/charts/posting/values.yaml
+Auto-merging Infrastructure/helm/korenet-umbrella/charts/quantum-handshake/values.yaml
+CONFLICT (content): Merge conflict in Infrastructure/helm/korenet-umbrella/charts/quantum-handshake/values.yaml
+Auto-merging Infrastructure/helm/korenet-umbrella/charts/quest/values.yaml
+CONFLICT (content): Merge conflict in Infrastructure/helm/korenet-umbrella/charts/quest/values.yaml
+Auto-merging Infrastructure/helm/korenet-umbrella/charts/rails/values.yaml
+Auto-merging Infrastructure/helm/korenet-umbrella/charts/regulatory-gateway/values.yaml
+CONFLICT (content): Merge conflict in Infrastructure/helm/korenet-umbrella/charts/regulatory-gateway/values.yaml
+Auto-merging Infrastructure/helm/korenet-umbrella/charts/security/values.yaml
+Auto-merging Infrastructure/helm/korenet-umbrella/charts/sentinel-dashboard/values.yaml
+CONFLICT (content): Merge conflict in Infrastructure/helm/korenet-umbrella/charts/sentinel-dashboard/values.yaml
+Auto-merging Infrastructure/helm/korenet-umbrella/charts/sentinel-ledger-finality/values.yaml
+CONFLICT (content): Merge conflict in Infrastructure/helm/korenet-umbrella/charts/sentinel-ledger-finality/values.yaml
+Auto-merging Infrastructure/helm/korenet-umbrella/charts/sentinel-live-monitor/values.yaml
+CONFLICT (content): Merge conflict in Infrastructure/helm/korenet-umbrella/charts/sentinel-live-monitor/values.yaml
+Auto-merging Infrastructure/helm/korenet-umbrella/charts/sentinel-worker/values.yaml
+CONFLICT (content): Merge conflict in Infrastructure/helm/korenet-umbrella/charts/sentinel-worker/values.yaml
+Auto-merging Infrastructure/helm/korenet-umbrella/charts/settlement-authority/values.yaml
+Auto-merging Infrastructure/helm/korenet-umbrella/charts/settlement-clearing/values.yaml
+Auto-merging Infrastructure/helm/korenet-umbrella/charts/settlements-dashboard/values.yaml
+CONFLICT (content): Merge conflict in Infrastructure/helm/korenet-umbrella/charts/settlements-dashboard/values.yaml
+Auto-merging Infrastructure/helm/korenet-umbrella/charts/smartcontract/values.yaml
+Auto-merging Infrastructure/helm/korenet-umbrella/charts/sovereign-core/values.yaml
+CONFLICT (content): Merge conflict in Infrastructure/helm/korenet-umbrella/charts/sovereign-core/values.yaml
+Auto-merging Infrastructure/helm/korenet-umbrella/charts/teams-integration/values.yaml
+CONFLICT (content): Merge conflict in Infrastructure/helm/korenet-umbrella/charts/teams-integration/values.yaml
+Auto-merging Infrastructure/helm/korenet-umbrella/charts/toggle-management/values.yaml
+Auto-merging Infrastructure/helm/korenet-umbrella/charts/topology/templates/deployment.yaml
+CONFLICT (content): Merge conflict in Infrastructure/helm/korenet-umbrella/charts/topology/templates/deployment.yaml
+Auto-merging Infrastructure/helm/korenet-umbrella/charts/topology/values.yaml
+CONFLICT (content): Merge conflict in Infrastructure/helm/korenet-umbrella/charts/topology/values.yaml
+Auto-merging Infrastructure/helm/korenet-umbrella/charts/transaction-gate/templates/deployment.yaml
+CONFLICT (content): Merge conflict in Infrastructure/helm/korenet-umbrella/charts/transaction-gate/templates/deployment.yaml
+Auto-merging Infrastructure/helm/korenet-umbrella/charts/transaction-gate/values.yaml
+CONFLICT (content): Merge conflict in Infrastructure/helm/korenet-umbrella/charts/transaction-gate/values.yaml
+Auto-merging Infrastructure/helm/korenet-umbrella/charts/treasury-assert/values.yaml
+Auto-merging Infrastructure/helm/korenet-umbrella/charts/treasury-sa/values.yaml
+Auto-merging Infrastructure/helm/korenet-umbrella/charts/treasury/values.yaml
+CONFLICT (content): Merge conflict in Infrastructure/helm/korenet-umbrella/charts/treasury/values.yaml
+Auto-merging Infrastructure/helm/korenet-umbrella/charts/unified-account-view/values.yaml
+Auto-merging Infrastructure/helm/korenet-umbrella/charts/universal-settlement/values.yaml
+Auto-merging Infrastructure/helm/korenet-umbrella/charts/validation/templates/deployment.yaml
+Auto-merging Infrastructure/helm/korenet-umbrella/charts/vip-portal/templates/deployment.yaml
+Auto-merging Infrastructure/helm/korenet-umbrella/charts/visibility-engine-sa/values.yaml
+Auto-merging Infrastructure/helm/korenet-umbrella/minimal-treasury-values.yaml
+CONFLICT (content): Merge conflict in Infrastructure/helm/korenet-umbrella/minimal-treasury-values.yaml
+Auto-merging Infrastructure/helm/korenet-umbrella/override-values.yaml
+CONFLICT (content): Merge conflict in Infrastructure/helm/korenet-umbrella/override-values.yaml
+Auto-merging Infrastructure/helm/korenet-umbrella/templates/migration-runner-config.yaml
+CONFLICT (content): Merge conflict in Infrastructure/helm/korenet-umbrella/templates/migration-runner-config.yaml
+Auto-merging Infrastructure/helm/korenet-umbrella/values-adopt.yaml
+CONFLICT (content): Merge conflict in Infrastructure/helm/korenet-umbrella/values-adopt.yaml
+Auto-merging Infrastructure/helm/korenet-umbrella/values-appset.yaml
+CONFLICT (content): Merge conflict in Infrastructure/helm/korenet-umbrella/values-appset.yaml
+Auto-merging Infrastructure/helm/korenet-umbrella/values-omniversal-all-services.yaml
+CONFLICT (content): Merge conflict in Infrastructure/helm/korenet-umbrella/values-omniversal-all-services.yaml
+Auto-merging Infrastructure/helm/korenet-umbrella/values-prod.yaml
+CONFLICT (content): Merge conflict in Infrastructure/helm/korenet-umbrella/values-prod.yaml
+Auto-merging Infrastructure/helm/korenet-umbrella/values.yaml
+CONFLICT (content): Merge conflict in Infrastructure/helm/korenet-umbrella/values.yaml
+Auto-merging Infrastructure/helm/prod-values-akskoreneet-scoped-upgrade.yaml
+CONFLICT (content): Merge conflict in Infrastructure/helm/prod-values-akskoreneet-scoped-upgrade.yaml
+Auto-merging Infrastructure/helm/prod-values-akskoreneet.yaml
+CONFLICT (content): Merge conflict in Infrastructure/helm/prod-values-akskoreneet.yaml
+Auto-merging Infrastructure/helm/releases/fabric-data.yaml
+CONFLICT (content): Merge conflict in Infrastructure/helm/releases/fabric-data.yaml
+Auto-merging Infrastructure/helm/values-sovereign.yaml
+CONFLICT (content): Merge conflict in Infrastructure/helm/values-sovereign.yaml
+Auto-merging Infrastructure/k8s/benjii-prime/benjii-prime-secrets.template.yaml
+CONFLICT (content): Merge conflict in Infrastructure/k8s/benjii-prime/benjii-prime-secrets.template.yaml
+CONFLICT (modify/delete): Infrastructure/k8s/ingress/api-health-fastapi-routes.yaml deleted in origin/main and modified in HEAD.  Version HEAD of Infrastructure/k8s/ingress/api-health-fastapi-routes.yaml left in tree.
+Auto-merging Infrastructure/k8s/korenation/cross-module-orchestration.yaml
+CONFLICT (content): Merge conflict in Infrastructure/k8s/korenation/cross-module-orchestration.yaml
+Auto-merging Infrastructure/k8s/korenation/e2e-monitoring/e2e-transaction-monitor.yaml
+CONFLICT (content): Merge conflict in Infrastructure/k8s/korenation/e2e-monitoring/e2e-transaction-monitor.yaml
+Auto-merging Infrastructure/k8s/korenation/escrow/escrow-smartcontract.yaml
+CONFLICT (content): Merge conflict in Infrastructure/k8s/korenation/escrow/escrow-smartcontract.yaml
+Auto-merging Infrastructure/k8s/korenation/koreid/koreid-integration.yaml
+CONFLICT (content): Merge conflict in Infrastructure/k8s/korenation/koreid/koreid-integration.yaml
+Auto-merging Infrastructure/k8s/korenation/korenow/korenow-settlement.yaml
+CONFLICT (content): Merge conflict in Infrastructure/k8s/korenation/korenow/korenow-settlement.yaml
+Auto-merging Infrastructure/k8s/korenation/koreoracle/koreoracle-data-feeds.yaml
+CONFLICT (content): Merge conflict in Infrastructure/k8s/korenation/koreoracle/koreoracle-data-feeds.yaml
+Auto-merging Infrastructure/k8s/korenation/korepassport/korepassport-identity.yaml
+CONFLICT (content): Merge conflict in Infrastructure/k8s/korenation/korepassport/korepassport-identity.yaml
+Auto-merging Infrastructure/k8s/korenation/korepulse/korepulse-advanced.yaml
+CONFLICT (content): Merge conflict in Infrastructure/k8s/korenation/korepulse/korepulse-advanced.yaml
+Auto-merging Infrastructure/k8s/korenation/korerouter/korerouter-routing.yaml
+CONFLICT (content): Merge conflict in Infrastructure/k8s/korenation/korerouter/korerouter-routing.yaml
+Auto-merging Infrastructure/k8s/korenation/one-korenet/one-unified-platform.yaml
+CONFLICT (content): Merge conflict in Infrastructure/k8s/korenation/one-korenet/one-unified-platform.yaml
+Auto-merging Infrastructure/k8s/korenation/personas/ai-personas.yaml
+CONFLICT (content): Merge conflict in Infrastructure/k8s/korenation/personas/ai-personas.yaml
+Auto-merging Infrastructure/k8s/korenation/security/military-grade-security.yaml
+CONFLICT (content): Merge conflict in Infrastructure/k8s/korenation/security/military-grade-security.yaml
+Auto-merging Infrastructure/k8s/korenation/universal-settlement/universal-settlement.yaml
+CONFLICT (content): Merge conflict in Infrastructure/k8s/korenation/universal-settlement/universal-settlement.yaml
+Auto-merging Infrastructure/k8s/mcp-vectormesh-deployment.yaml
+CONFLICT (content): Merge conflict in Infrastructure/k8s/mcp-vectormesh-deployment.yaml
+Auto-merging Infrastructure/k8s/mcp/mcp-bus-wireup.yaml
+CONFLICT (content): Merge conflict in Infrastructure/k8s/mcp/mcp-bus-wireup.yaml
+Auto-merging Infrastructure/k8s/regional-spine/westus2/k-deploy-korenet-akskoreneet-korebridge.yaml
+CONFLICT (content): Merge conflict in Infrastructure/k8s/regional-spine/westus2/k-deploy-korenet-akskoreneet-korebridge.yaml
+Auto-merging Infrastructure/koredoctor/manifests/configmap.yaml
+CONFLICT (content): Merge conflict in Infrastructure/koredoctor/manifests/configmap.yaml
+Auto-merging Infrastructure/kubernetes/enhanced-toolbox-deployment.yaml
+CONFLICT (content): Merge conflict in Infrastructure/kubernetes/enhanced-toolbox-deployment.yaml
+Auto-merging Infrastructure/migration-runner/README.md
+Auto-merging Infrastructure/migration-runner/migration_runner.py
+CONFLICT (content): Merge conflict in Infrastructure/migration-runner/migration_runner.py
+Auto-merging Infrastructure/qhs-production/9-helm-values-qhs.yaml
+CONFLICT (content): Merge conflict in Infrastructure/qhs-production/9-helm-values-qhs.yaml
+Auto-merging InternationalReceptors.Module/Config/InternationalReceptorsConfig.cs
+CONFLICT (content): Merge conflict in InternationalReceptors.Module/Config/InternationalReceptorsConfig.cs
+Auto-merging KOREISO_SUPERPAK_CONFIGURATION.yaml
+Auto-merging KoreLedger.Module/packages.lock.json
+Auto-merging KoreNation.Module/packages.lock.json
+CONFLICT (content): Merge conflict in KoreNation.Module/packages.lock.json
+Auto-merging KoreNet.API.Tests/packages.lock.json
+Auto-merging KoreNet.API/Controllers/SettlementCallbacksController.RtnEvidence.cs
+CONFLICT (content): Merge conflict in KoreNet.API/Controllers/SettlementCallbacksController.RtnEvidence.cs
+Auto-merging KoreNet.API/Program.cs
+Auto-merging KoreNet.API/Services/EscrowSettlementService.cs
+Auto-merging KoreNet.API/Services/InMemoryPdfJobQueue.cs
+CONFLICT (content): Merge conflict in KoreNet.API/Services/InMemoryPdfJobQueue.cs
+Auto-merging KoreNet.API/Workers/AckRetrievalWorker.cs
+CONFLICT (content): Merge conflict in KoreNet.API/Workers/AckRetrievalWorker.cs
+Auto-merging KoreNet.API/appsettings.Production.json
+CONFLICT (content): Merge conflict in KoreNet.API/appsettings.Production.json
+Auto-merging KoreNet.API/appsettings.json
+Auto-merging KoreNet.API/packages.lock.json
+Auto-merging KoreNet.JPM.Totality/helm/kore-jpm-callback-unifier/values.yaml
+CONFLICT (content): Merge conflict in KoreNet.JPM.Totality/helm/kore-jpm-callback-unifier/values.yaml
+Auto-merging KoreNet.JPM.Totality/helm/kore-jpm-gateway-v2/values.yaml
+CONFLICT (content): Merge conflict in KoreNet.JPM.Totality/helm/kore-jpm-gateway-v2/values.yaml
+Auto-merging KoreNet.JPM.Totality/helm/kore-jpm-liquidity-turbine/values.yaml
+CONFLICT (content): Merge conflict in KoreNet.JPM.Totality/helm/kore-jpm-liquidity-turbine/values.yaml
+Auto-merging KoreNet.OmegaEngine/EndState/OmegaCapabilityCatalogue.cs
+Auto-merging KoreNet.Teams/Services/TeamsApprovalOutbox.cs
+CONFLICT (content): Merge conflict in KoreNet.Teams/Services/TeamsApprovalOutbox.cs
+Auto-merging KoreOrchestrator.Module/Controllers/DashboardController.cs
+CONFLICT (content): Merge conflict in KoreOrchestrator.Module/Controllers/DashboardController.cs
+Auto-merging KoreOrchestrator.Module/Program.cs
+CONFLICT (content): Merge conflict in KoreOrchestrator.Module/Program.cs
+Auto-merging KoreOrchestrator.Module/Services/Implementations/AfriCommodityNexusIntegrationService.cs
+CONFLICT (content): Merge conflict in KoreOrchestrator.Module/Services/Implementations/AfriCommodityNexusIntegrationService.cs
+Auto-merging KoreOrchestrator.Module/Services/Implementations/ApiKoreMeshIntegrationService.cs
+CONFLICT (content): Merge conflict in KoreOrchestrator.Module/Services/Implementations/ApiKoreMeshIntegrationService.cs
+Auto-merging KoreOrchestrator.Module/Services/Implementations/CommonwealthReserveTreasuryService.cs
+CONFLICT (content): Merge conflict in KoreOrchestrator.Module/Services/Implementations/CommonwealthReserveTreasuryService.cs
+Auto-merging KoreOrchestrator.Module/Services/Implementations/ComplianceIntegrationService.cs
+CONFLICT (content): Merge conflict in KoreOrchestrator.Module/Services/Implementations/ComplianceIntegrationService.cs
+Auto-merging KoreOrchestrator.Module/Services/Implementations/FabricIntegrationBase.cs
+CONFLICT (content): Merge conflict in KoreOrchestrator.Module/Services/Implementations/FabricIntegrationBase.cs
+Auto-merging KoreOrchestrator.Module/Services/Implementations/GetBackIntegrationService.cs
+CONFLICT (content): Merge conflict in KoreOrchestrator.Module/Services/Implementations/GetBackIntegrationService.cs
+Auto-merging KoreOrchestrator.Module/Services/Implementations/GlobalMeshIntegrationService.cs
+CONFLICT (content): Merge conflict in KoreOrchestrator.Module/Services/Implementations/GlobalMeshIntegrationService.cs
+Auto-merging KoreOrchestrator.Module/Services/Implementations/GlobalPassportIntegrationService.cs
+CONFLICT (content): Merge conflict in KoreOrchestrator.Module/Services/Implementations/GlobalPassportIntegrationService.cs
+Auto-merging KoreOrchestrator.Module/Services/Implementations/GovernanceIntegrationService.cs
+CONFLICT (content): Merge conflict in KoreOrchestrator.Module/Services/Implementations/GovernanceIntegrationService.cs
+Auto-merging KoreOrchestrator.Module/Services/Implementations/ITTIntegrationService.cs
+CONFLICT (content): Merge conflict in KoreOrchestrator.Module/Services/Implementations/ITTIntegrationService.cs
+Auto-merging KoreOrchestrator.Module/Services/Implementations/KESFIntegrationService.cs
+CONFLICT (content): Merge conflict in KoreOrchestrator.Module/Services/Implementations/KESFIntegrationService.cs
+Auto-merging KoreOrchestrator.Module/Services/Implementations/KoreDoctorIntegrationService.cs
+CONFLICT (content): Merge conflict in KoreOrchestrator.Module/Services/Implementations/KoreDoctorIntegrationService.cs
+Auto-merging KoreOrchestrator.Module/Services/Implementations/KoreGuardIntegrationService.cs
+CONFLICT (content): Merge conflict in KoreOrchestrator.Module/Services/Implementations/KoreGuardIntegrationService.cs
+Auto-merging KoreOrchestrator.Module/Services/Implementations/KoreHQIntegrationService.cs
+CONFLICT (content): Merge conflict in KoreOrchestrator.Module/Services/Implementations/KoreHQIntegrationService.cs
+Auto-merging KoreOrchestrator.Module/Services/Implementations/KoreNationIntegrationService.cs
+CONFLICT (content): Merge conflict in KoreOrchestrator.Module/Services/Implementations/KoreNationIntegrationService.cs
+Auto-merging KoreOrchestrator.Module/Services/Implementations/KoreNowIntegrationService.cs
+CONFLICT (content): Merge conflict in KoreOrchestrator.Module/Services/Implementations/KoreNowIntegrationService.cs
+Auto-merging KoreOrchestrator.Module/Services/Implementations/KorePulseIntegrationService.cs
+CONFLICT (content): Merge conflict in KoreOrchestrator.Module/Services/Implementations/KorePulseIntegrationService.cs
+Auto-merging KoreOrchestrator.Module/Services/Implementations/KoreSocietyIntegrationService.cs
+CONFLICT (content): Merge conflict in KoreOrchestrator.Module/Services/Implementations/KoreSocietyIntegrationService.cs
+Auto-merging KoreOrchestrator.Module/Services/Implementations/MASSIntegrationService.cs
+CONFLICT (content): Merge conflict in KoreOrchestrator.Module/Services/Implementations/MASSIntegrationService.cs
+Auto-merging KoreOrchestrator.Module/Services/Implementations/OneKoreIntegrationService.cs
+CONFLICT (content): Merge conflict in KoreOrchestrator.Module/Services/Implementations/OneKoreIntegrationService.cs
+Auto-merging KoreOrchestrator.Module/Services/Implementations/PortalIntegrationService.cs
+CONFLICT (content): Merge conflict in KoreOrchestrator.Module/Services/Implementations/PortalIntegrationService.cs
+Auto-merging KoreOrchestrator.Module/Services/Implementations/QuestIntegrationService.cs
+CONFLICT (content): Merge conflict in KoreOrchestrator.Module/Services/Implementations/QuestIntegrationService.cs
+Auto-merging KoreOrchestrator.Module/Services/Implementations/RRRIntegrationService.cs
+CONFLICT (content): Merge conflict in KoreOrchestrator.Module/Services/Implementations/RRRIntegrationService.cs
+Auto-merging KoreOrchestrator.Module/Services/Implementations/ReleaseIntegrationService.cs
+CONFLICT (content): Merge conflict in KoreOrchestrator.Module/Services/Implementations/ReleaseIntegrationService.cs
+Auto-merging KoreOrchestrator.Module/Services/Implementations/SaharaSandsIntegrationService.cs
+CONFLICT (content): Merge conflict in KoreOrchestrator.Module/Services/Implementations/SaharaSandsIntegrationService.cs
+Auto-merging KoreOrchestrator.Module/Services/Implementations/SymbolicIntegrationService.cs
+CONFLICT (content): Merge conflict in KoreOrchestrator.Module/Services/Implementations/SymbolicIntegrationService.cs
+Auto-merging KoreOrchestrator.Module/Services/Implementations/TreasuryHubOrchestrationService.cs
+CONFLICT (content): Merge conflict in KoreOrchestrator.Module/Services/Implementations/TreasuryHubOrchestrationService.cs
+Auto-merging KoreOrchestrator.Module/Services/Implementations/TreasuryIntegrationService.cs
+CONFLICT (content): Merge conflict in KoreOrchestrator.Module/Services/Implementations/TreasuryIntegrationService.cs
+Auto-merging KoreOrchestrator.Module/Services/Implementations/WatchdogIntegrationService.cs
+CONFLICT (content): Merge conflict in KoreOrchestrator.Module/Services/Implementations/WatchdogIntegrationService.cs
+Auto-merging KoreRouter.Module/KoreRouter.Module.csproj
+Auto-merging KoreRouter.Module/packages.lock.json
+Auto-merging KoreSettlement.Module/KoreSettlement.Module.csproj
+Auto-merging KoreSettlement.Module/packages.lock.json
+Auto-merging KoreTunnel.Module/packages.lock.json
+Auto-merging KoreWorkflow.Fabric.Module/k8s.yaml
+CONFLICT (content): Merge conflict in KoreWorkflow.Fabric.Module/k8s.yaml
+Auto-merging LICK.Module/packages.lock.json
+Auto-merging MessagingRail.Adapters.Module/Services/MessagingRailObApiGatewayService.cs
+CONFLICT (content): Merge conflict in MessagingRail.Adapters.Module/Services/MessagingRailObApiGatewayService.cs
+Auto-merging POP_probes_KORE777P26_20261121.md
+CONFLICT (content): Merge conflict in POP_probes_KORE777P26_20261121.md
+Auto-merging PaymentConfirmationFabric.Module/packages.lock.json
+Auto-merging Receipts/health/20261206-kore-card-ecosystem-golive-determination.json
+CONFLICT (add/add): Merge conflict in Receipts/health/20261206-kore-card-ecosystem-golive-determination.json
+Auto-merging Scripts/activate_personal_premiere_cards.py
+CONFLICT (content): Merge conflict in Scripts/activate_personal_premiere_cards.py
+Auto-merging Scripts/fcmo_env.sh
+CONFLICT (content): Merge conflict in Scripts/fcmo_env.sh
+Auto-merging Scripts/fleet-persona-servicebus-env-patch.json
+CONFLICT (content): Merge conflict in Scripts/fleet-persona-servicebus-env-patch.json
+Auto-merging Scripts/load_fcmo_env.ps1
+CONFLICT (content): Merge conflict in Scripts/load_fcmo_env.ps1
+Auto-merging Scripts/load_fcmo_env.py
+CONFLICT (content): Merge conflict in Scripts/load_fcmo_env.py
+Auto-merging Scripts/omega_gap_matrix/gap_catalog.py
+CONFLICT (content): Merge conflict in Scripts/omega_gap_matrix/gap_catalog.py
+Auto-merging Scripts/probe_wave1_treasury_journal.py
+CONFLICT (content): Merge conflict in Scripts/probe_wave1_treasury_journal.py
+Auto-merging Scripts/rb_abnamro_swift_initiate_001.py
+CONFLICT (content): Merge conflict in Scripts/rb_abnamro_swift_initiate_001.py
+Auto-merging Scripts/rb_bank_vault_create_001.py
+Auto-merging Scripts/rb_gadget_audit_backends_repair_001.py
+CONFLICT (content): Merge conflict in Scripts/rb_gadget_audit_backends_repair_001.py
+Auto-merging Scripts/rb_koretradex_operational_rollout_001.py
+CONFLICT (content): Merge conflict in Scripts/rb_koretradex_operational_rollout_001.py
+Auto-merging Scripts/rb_search_discovery_catalog_rollout_001.py
+CONFLICT (content): Merge conflict in Scripts/rb_search_discovery_catalog_rollout_001.py
+Auto-merging Scripts/rb_sovereign_attestations_001.py
+CONFLICT (content): Merge conflict in Scripts/rb_sovereign_attestations_001.py
+Auto-merging Scripts/rb_truelayer_payment_initiate_001.py
+CONFLICT (content): Merge conflict in Scripts/rb_truelayer_payment_initiate_001.py
+Auto-merging Scripts/trigger_payshap_r3000.ps1
+CONFLICT (content): Merge conflict in Scripts/trigger_payshap_r3000.ps1
+Auto-merging Sentinel.LedgerFinality/packages.lock.json
+Auto-merging Sentinel.Module.Tests/ServiceBusChannelFactoryTests.cs
+CONFLICT (content): Merge conflict in Sentinel.Module.Tests/ServiceBusChannelFactoryTests.cs
+Auto-merging Sentinel.Module/packages.lock.json
+Auto-merging Stablecoin.Module/packages.lock.json
+Auto-merging Stp.Module/Adapters/StpAdapters.cs
+Auto-merging Stp.Module/Services/ReconciliationEngine.cs
+CONFLICT (content): Merge conflict in Stp.Module/Services/ReconciliationEngine.cs
+Auto-merging Stp.Module/Services/StpOrchestrator.cs
+CONFLICT (content): Merge conflict in Stp.Module/Services/StpOrchestrator.cs
+Auto-merging Stp.Module/Stp.Module.csproj
+Auto-merging Tools/benjii-controlplane/src/infrastructure/eventbus/serviceBusEventBus.ts
+CONFLICT (content): Merge conflict in Tools/benjii-controlplane/src/infrastructure/eventbus/serviceBusEventBus.ts
+Auto-merging Tools/runbook-executor/Dockerfile
+CONFLICT (content): Merge conflict in Tools/runbook-executor/Dockerfile
+Auto-merging Tools/runbook-executor/runtime-payload-manifest.txt
+CONFLICT (content): Merge conflict in Tools/runbook-executor/runtime-payload-manifest.txt
+Auto-merging Tools/runbook-executor/src/index.ts
+Auto-merging Tools/runbook-executor/src/korsPrerequisiteRepairRunbook.test.ts
+CONFLICT (content): Merge conflict in Tools/runbook-executor/src/korsPrerequisiteRepairRunbook.test.ts
+Auto-merging Tools/runbook-executor/src/runbookFailureResult.test.ts
+CONFLICT (content): Merge conflict in Tools/runbook-executor/src/runbookFailureResult.test.ts
+Auto-merging Tools/runbook-executor/src/scriptRunbookRegistry.ts
+Auto-merging Tools/runbook-executor/src/sentinelRecoveryRunbook.test.ts
+CONFLICT (content): Merge conflict in Tools/runbook-executor/src/sentinelRecoveryRunbook.test.ts
+Auto-merging Tools/runbook-executor/src/sentinelRecoveryRunbook.ts
+CONFLICT (content): Merge conflict in Tools/runbook-executor/src/sentinelRecoveryRunbook.ts
+Auto-merging UAL.Module/appsettings.json
+CONFLICT (content): Merge conflict in UAL.Module/appsettings.json
+Auto-merging VAULT_TO_CARD_FUNDING_DEPLOYMENT_STATUS.md
+CONFLICT (content): Merge conflict in VAULT_TO_CARD_FUNDING_DEPLOYMENT_STATUS.md
+Auto-merging _cluster_patches/settlement-module-servicebus-env.json
+CONFLICT (content): Merge conflict in _cluster_patches/settlement-module-servicebus-env.json
+Auto-merging _manifests/settlement-module.yaml
+CONFLICT (content): Merge conflict in _manifests/settlement-module.yaml
+Auto-merging apps/benjii-orchestrator/config/benjii.config.json
+CONFLICT (content): Merge conflict in apps/benjii-orchestrator/config/benjii.config.json
+Auto-merging artifacts/library_scan/registered_runbooks.json
+Auto-merging capitec_commercial_treasury_confirmation_1764772322.json
+CONFLICT (content): Merge conflict in capitec_commercial_treasury_confirmation_1764772322.json
+Auto-merging comprehensive_card_resync_production.py
+CONFLICT (content): Merge conflict in comprehensive_card_resync_production.py
+Auto-merging config/banking/sa-bank-supernode-wiring.v1.yaml
+CONFLICT (content): Merge conflict in config/banking/sa-bank-supernode-wiring.v1.yaml
+Auto-merging config/escrow/escrow-signers.roster.json
+CONFLICT (content): Merge conflict in config/escrow/escrow-signers.roster.json
+Auto-merging config/fleet/universal-node-runtime.omegafinal.yaml
+CONFLICT (content): Merge conflict in config/fleet/universal-node-runtime.omegafinal.yaml
+Auto-merging config/messaging/korenet-bus-registry.yaml
+CONFLICT (content): Merge conflict in config/messaging/korenet-bus-registry.yaml
+Auto-merging config/runbooks/RB-BANK-VAULT-CREATE-001.yaml
+Auto-merging config/runbooks/RB-MCP-RUNBOOK-EXECUTOR-ROLLOUT-2026-06-03.yaml
+CONFLICT (add/add): Merge conflict in config/runbooks/RB-MCP-RUNBOOK-EXECUTOR-ROLLOUT-2026-06-03.yaml
+Auto-merging config/runbooks/RB-PLATFORM-ROLLOUT-001.yaml
+CONFLICT (add/add): Merge conflict in config/runbooks/RB-PLATFORM-ROLLOUT-001.yaml
+Auto-merging config/runbooks/approval-mint-allowlist.txt
+CONFLICT (content): Merge conflict in config/runbooks/approval-mint-allowlist.txt
+Auto-merging create_tyme_sovereign_perpetual_vault_comprehensive.py
+CONFLICT (content): Merge conflict in create_tyme_sovereign_perpetual_vault_comprehensive.py
+Auto-merging deploy/event-compliance-monitor/k8s.yaml
+CONFLICT (content): Merge conflict in deploy/event-compliance-monitor/k8s.yaml
+Auto-merging deploy/golden-age-system/k8s.yaml
+CONFLICT (content): Merge conflict in deploy/golden-age-system/k8s.yaml
+Auto-merging deploy/helm/korenet-api/templates/deployment.yaml
+Auto-merging deploy/helm/korenet-multi/values.yaml
+CONFLICT (content): Merge conflict in deploy/helm/korenet-multi/values.yaml
+Auto-merging deploy/k8s/apply-brain-layer.sh
+CONFLICT (content): Merge conflict in deploy/k8s/apply-brain-layer.sh
+Auto-merging deploy/k8s/banking-module-api.yaml
+CONFLICT (content): Merge conflict in deploy/k8s/banking-module-api.yaml
+Auto-merging deploy/k8s/configmaps/mcp-config.yaml
+CONFLICT (content): Merge conflict in deploy/k8s/configmaps/mcp-config.yaml
+Auto-merging deploy/k8s/globalpipelines/deployment.yaml
+CONFLICT (content): Merge conflict in deploy/k8s/globalpipelines/deployment.yaml
+Auto-merging deploy/k8s/korenet-eventbus-configmap.yaml
+CONFLICT (content): Merge conflict in deploy/k8s/korenet-eventbus-configmap.yaml
+Auto-merging deploy/k8s/koreops-pnr/deployment.yaml
+CONFLICT (content): Merge conflict in deploy/k8s/koreops-pnr/deployment.yaml
+Auto-merging deploy/k8s/mcp-brain-layer.yaml
+CONFLICT (content): Merge conflict in deploy/k8s/mcp-brain-layer.yaml
+Auto-merging deploy/k8s/mcp-korevaults/deployment.yaml
+CONFLICT (content): Merge conflict in deploy/k8s/mcp-korevaults/deployment.yaml
+Auto-merging deploy/k8s/mcp-logicapps-deployment.yaml
+CONFLICT (content): Merge conflict in deploy/k8s/mcp-logicapps-deployment.yaml
+Auto-merging deploy/k8s/mcp-skills-testing.yaml
+CONFLICT (content): Merge conflict in deploy/k8s/mcp-skills-testing.yaml
+Auto-merging deploy/k8s/mcp-treasury-ops/configmap.yaml
+CONFLICT (content): Merge conflict in deploy/k8s/mcp-treasury-ops/configmap.yaml
+Auto-merging deploy/k8s/mcp-verification.yaml
+CONFLICT (content): Merge conflict in deploy/k8s/mcp-verification.yaml
+Auto-merging deploy/k8s/rendered/remediated-deployments.yaml
+Auto-merging deploy/k8s/tier-one-trading/deployment.yaml
+CONFLICT (content): Merge conflict in deploy/k8s/tier-one-trading/deployment.yaml
+Auto-merging deploy/korenet-prod/gitops/argocd-appset-multicluster.yaml
+Auto-merging deploy/korenet-prod/scripts/eventbus_feedback_loop.py
+CONFLICT (content): Merge conflict in deploy/korenet-prod/scripts/eventbus_feedback_loop.py
+Auto-merging deploy/modular-api/korenet-workers-deploy.yaml
+CONFLICT (content): Merge conflict in deploy/modular-api/korenet-workers-deploy.yaml
+Auto-merging deploy/omega10/autonomous-software-factory/k8s.yaml
+CONFLICT (content): Merge conflict in deploy/omega10/autonomous-software-factory/k8s.yaml
+Auto-merging deploy/omega10/collective-intelligence/k8s.yaml
+CONFLICT (content): Merge conflict in deploy/omega10/collective-intelligence/k8s.yaml
+Auto-merging deploy/omega10/compliance-mesh/k8s.yaml
+CONFLICT (content): Merge conflict in deploy/omega10/compliance-mesh/k8s.yaml
+Auto-merging deploy/omega10/enterprise-knowledge-graph/k8s.yaml
+CONFLICT (content): Merge conflict in deploy/omega10/enterprise-knowledge-graph/k8s.yaml
+Auto-merging deploy/omega10/self-healing/k8s.yaml
+CONFLICT (content): Merge conflict in deploy/omega10/self-healing/k8s.yaml
+Auto-merging deploy/omega10/settlement-intelligence/k8s.yaml
+CONFLICT (content): Merge conflict in deploy/omega10/settlement-intelligence/k8s.yaml
+Auto-merging deploy/omega10/treasury-os/k8s.yaml
+CONFLICT (content): Merge conflict in deploy/omega10/treasury-os/k8s.yaml
+Auto-merging deploy/omega20/access-intelligence/k8s.yaml
+CONFLICT (content): Merge conflict in deploy/omega20/access-intelligence/k8s.yaml
+Auto-merging deploy/omega20/api-contract-intelligence/k8s.yaml
+CONFLICT (content): Merge conflict in deploy/omega20/api-contract-intelligence/k8s.yaml
+Auto-merging deploy/omega20/capacity-intelligence/k8s.yaml
+CONFLICT (content): Merge conflict in deploy/omega20/capacity-intelligence/k8s.yaml
+Auto-merging deploy/omega20/carbon-intelligence/k8s.yaml
+CONFLICT (content): Merge conflict in deploy/omega20/carbon-intelligence/k8s.yaml
+Auto-merging deploy/omega20/config-drift-intelligence/k8s.yaml
+CONFLICT (content): Merge conflict in deploy/omega20/config-drift-intelligence/k8s.yaml
+Auto-merging deploy/omega20/data-quality-intelligence/k8s.yaml
+CONFLICT (content): Merge conflict in deploy/omega20/data-quality-intelligence/k8s.yaml
+Auto-merging deploy/omega20/dr-intelligence/k8s.yaml
+CONFLICT (content): Merge conflict in deploy/omega20/dr-intelligence/k8s.yaml
+Auto-merging deploy/omega20/finops-intelligence/k8s.yaml
+CONFLICT (content): Merge conflict in deploy/omega20/finops-intelligence/k8s.yaml
+Auto-merging deploy/omega20/incident-pattern-intelligence/k8s.yaml
+CONFLICT (content): Merge conflict in deploy/omega20/incident-pattern-intelligence/k8s.yaml
+Auto-merging deploy/omega20/lineage-intelligence/k8s.yaml
+CONFLICT (content): Merge conflict in deploy/omega20/lineage-intelligence/k8s.yaml
+Auto-merging deploy/omega20/network-intelligence/k8s.yaml
+CONFLICT (content): Merge conflict in deploy/omega20/network-intelligence/k8s.yaml
+Auto-merging deploy/omega20/obs-coverage-intelligence/k8s.yaml
+CONFLICT (content): Merge conflict in deploy/omega20/obs-coverage-intelligence/k8s.yaml
+Auto-merging deploy/omega20/release-intelligence/k8s.yaml
+CONFLICT (content): Merge conflict in deploy/omega20/release-intelligence/k8s.yaml
+Auto-merging deploy/omega20/residency-intelligence/k8s.yaml
+CONFLICT (content): Merge conflict in deploy/omega20/residency-intelligence/k8s.yaml
+Auto-merging deploy/omega20/resilience-intelligence/k8s.yaml
+CONFLICT (content): Merge conflict in deploy/omega20/resilience-intelligence/k8s.yaml
+Auto-merging deploy/omega20/secrets-intelligence/k8s.yaml
+CONFLICT (content): Merge conflict in deploy/omega20/secrets-intelligence/k8s.yaml
+Auto-merging deploy/omega20/slo-intelligence/k8s.yaml
+CONFLICT (content): Merge conflict in deploy/omega20/slo-intelligence/k8s.yaml
+Auto-merging deploy/omega20/supplychain-intelligence/k8s.yaml
+CONFLICT (content): Merge conflict in deploy/omega20/supplychain-intelligence/k8s.yaml
+Auto-merging deploy/omega20/treasury-efficiency-intelligence/k8s.yaml
+CONFLICT (content): Merge conflict in deploy/omega20/treasury-efficiency-intelligence/k8s.yaml
+Auto-merging deploy/omega20/vendor-intelligence/k8s.yaml
+CONFLICT (content): Merge conflict in deploy/omega20/vendor-intelligence/k8s.yaml
+Auto-merging deploy/omega30/aml-intelligence/k8s.yaml
+CONFLICT (content): Merge conflict in deploy/omega30/aml-intelligence/k8s.yaml
+Auto-merging deploy/omega30/counterparty-intelligence/k8s.yaml
+CONFLICT (content): Merge conflict in deploy/omega30/counterparty-intelligence/k8s.yaml
+Auto-merging deploy/omega30/fraud-intelligence/k8s.yaml
+CONFLICT (content): Merge conflict in deploy/omega30/fraud-intelligence/k8s.yaml
+Auto-merging deploy/omega30/kyc-intelligence/k8s.yaml
+CONFLICT (content): Merge conflict in deploy/omega30/kyc-intelligence/k8s.yaml
+Auto-merging deploy/omega30/liquidity-intelligence/k8s.yaml
+CONFLICT (content): Merge conflict in deploy/omega30/liquidity-intelligence/k8s.yaml
+Auto-merging deploy/omega30/recon-intelligence/k8s.yaml
+CONFLICT (content): Merge conflict in deploy/omega30/recon-intelligence/k8s.yaml
+Auto-merging deploy/omega30/regreporting-intelligence/k8s.yaml
+CONFLICT (content): Merge conflict in deploy/omega30/regreporting-intelligence/k8s.yaml
+Auto-merging deploy/omega30/sanctions-intelligence/k8s.yaml
+CONFLICT (content): Merge conflict in deploy/omega30/sanctions-intelligence/k8s.yaml
+Auto-merging deploy/omega30/settlement-risk-intelligence/k8s.yaml
+CONFLICT (content): Merge conflict in deploy/omega30/settlement-risk-intelligence/k8s.yaml
+Auto-merging deploy/omega30/surveillance-intelligence/k8s.yaml
+CONFLICT (content): Merge conflict in deploy/omega30/surveillance-intelligence/k8s.yaml
+Auto-merging deploy/omega40/churn-intelligence/k8s.yaml
+CONFLICT (content): Merge conflict in deploy/omega40/churn-intelligence/k8s.yaml
+Auto-merging deploy/omega40/corridor-intelligence/k8s.yaml
+CONFLICT (content): Merge conflict in deploy/omega40/corridor-intelligence/k8s.yaml
+Auto-merging deploy/omega40/cx-intelligence/k8s.yaml
+CONFLICT (content): Merge conflict in deploy/omega40/cx-intelligence/k8s.yaml
+Auto-merging deploy/omega40/delivery-intelligence/k8s.yaml
+CONFLICT (content): Merge conflict in deploy/omega40/delivery-intelligence/k8s.yaml
+Auto-merging deploy/search-events/k8s.yaml
+CONFLICT (content): Merge conflict in deploy/search-events/k8s.yaml
+Auto-merging deploy/staging/prod-configmap.yaml
+CONFLICT (content): Merge conflict in deploy/staging/prod-configmap.yaml
+Auto-merging deploy/staging/prod-deploy.yaml
+Auto-merging deploy/staging/prod-ns-korenet-copilot.yaml
+CONFLICT (content): Merge conflict in deploy/staging/prod-ns-korenet-copilot.yaml
+Auto-merging deploy/staging/prod-ns-korenet.yaml
+Auto-merging docs/bank-onboarding/MEP001_EXECUTION_STATE.md
+CONFLICT (content): Merge conflict in docs/bank-onboarding/MEP001_EXECUTION_STATE.md
+Auto-merging enhanced_genesis_orchestration_results_20251231_032600.json
+CONFLICT (content): Merge conflict in enhanced_genesis_orchestration_results_20251231_032600.json
+Auto-merging execute_100k_zar_visa_direct_load_4910_fnb_treasury.py
+CONFLICT (content): Merge conflict in execute_100k_zar_visa_direct_load_4910_fnb_treasury.py
+Auto-merging execute_20b_fund_release_operations.py
+CONFLICT (content): Merge conflict in execute_20b_fund_release_operations.py
+Auto-merging execute_all_six_grpc_internal.py
+CONFLICT (content): Merge conflict in execute_all_six_grpc_internal.py
+Auto-merging execute_all_six_server_side.sh
+CONFLICT (content): Merge conflict in execute_all_six_server_side.sh
+Auto-merging execute_all_six_with_bypass_token.sh
+CONFLICT (content): Merge conflict in execute_all_six_with_bypass_token.sh
+Auto-merging execute_bofa_treasury_10m_usd_media_law_group_iolta_pay_pack_v777.py
+CONFLICT (content): Merge conflict in execute_bofa_treasury_10m_usd_media_law_group_iolta_pay_pack_v777.py
+Auto-merging execute_bofa_treasury_30k_usd_cibc_guy_vandal_lynx_slip.py
+CONFLICT (content): Merge conflict in execute_bofa_treasury_30k_usd_cibc_guy_vandal_lynx_slip.py
+Auto-merging execute_bofa_treasury_50k_each_delta_energis_millicent_bozeman_gfo_777_t0.py
+CONFLICT (content): Merge conflict in execute_bofa_treasury_50k_each_delta_energis_millicent_bozeman_gfo_777_t0.py
+Auto-merging execute_capitec_bank_connector_payshap.py
+CONFLICT (content): Merge conflict in execute_capitec_bank_connector_payshap.py
+Auto-merging execute_capitec_treasury_3k_zar_fnb_payshap.py
+CONFLICT (content): Merge conflict in execute_capitec_treasury_3k_zar_fnb_payshap.py
+Auto-merging execute_capitec_vale_bridge_3m_zar_comprehensive.py
+CONFLICT (content): Merge conflict in execute_capitec_vale_bridge_3m_zar_comprehensive.py
+Auto-merging execute_card_5456_comprehensive_repair.py
+CONFLICT (content): Merge conflict in execute_card_5456_comprehensive_repair.py
+Auto-merging execute_card_5456_kcsa_vault_comprehensive_pairing.py
+CONFLICT (content): Merge conflict in execute_card_5456_kcsa_vault_comprehensive_pairing.py
+Auto-merging execute_comprehensive_kore_fnb_vault_operations.py
+CONFLICT (content): Merge conflict in execute_comprehensive_kore_fnb_vault_operations.py
+Auto-merging execute_infinite_power_zaheer_vault_card_operations.py
+CONFLICT (content): Merge conflict in execute_infinite_power_zaheer_vault_card_operations.py
+Auto-merging execute_kip_resync_gfo777_finalize_bozeman_delta_energis.py
+CONFLICT (content): Merge conflict in execute_kip_resync_gfo777_finalize_bozeman_delta_energis.py
+Auto-merging execute_kore_fnb_vault_grpc.py
+CONFLICT (content): Merge conflict in execute_kore_fnb_vault_grpc.py
+Auto-merging execute_mt199_swift_trace_bozeman_pnc_uetr_7581c215.py
+CONFLICT (content): Merge conflict in execute_mt199_swift_trace_bozeman_pnc_uetr_7581c215.py
+Auto-merging execute_production_card_funding_via_korenet.py
+CONFLICT (content): Merge conflict in execute_production_card_funding_via_korenet.py
+Auto-merging execute_sarah_card_production_funding.py
+CONFLICT (content): Merge conflict in execute_sarah_card_production_funding.py
+Auto-merging execute_transfers_server_side_standard_lick.sh
+CONFLICT (content): Merge conflict in execute_transfers_server_side_standard_lick.sh
+Auto-merging execute_transfers_superadmin.sh
+CONFLICT (content): Merge conflict in execute_transfers_superadmin.sh
+Auto-merging execute_transfers_via_api.sh
+CONFLICT (content): Merge conflict in execute_transfers_via_api.sh
+Auto-merging execute_vale_dual_card_comprehensive_pairing.py
+CONFLICT (content): Merge conflict in execute_vale_dual_card_comprehensive_pairing.py
+Auto-merging execute_wells_fargo_80m_usd.py
+CONFLICT (content): Merge conflict in execute_wells_fargo_80m_usd.py
+Auto-merging fix_card_5456_pairing_grpc.py
+CONFLICT (content): Merge conflict in fix_card_5456_pairing_grpc.py
+Auto-merging fix_ssl_and_execute_production_loads.py
+CONFLICT (content): Merge conflict in fix_ssl_and_execute_production_loads.py
+Auto-merging fund_tyme_card_server_side.py
+CONFLICT (content): Merge conflict in fund_tyme_card_server_side.py
+Auto-merging fund_wise_card_100m_with_pdf.py
+CONFLICT (content): Merge conflict in fund_wise_card_100m_with_pdf.py
+Auto-merging generate_barclays_jpm_treasury_full_cis_origin_proof_of_funds.py
+CONFLICT (content): Merge conflict in generate_barclays_jpm_treasury_full_cis_origin_proof_of_funds.py
+Auto-merging generate_card_5456_kip_report.py
+CONFLICT (content): Merge conflict in generate_card_5456_kip_report.py
+Auto-merging generate_consolidated_sa_treasury_confirmations_pdf.py
+CONFLICT (content): Merge conflict in generate_consolidated_sa_treasury_confirmations_pdf.py
+Auto-merging generate_hsbc_uk_pops_with_post_settlement_monitoring.py
+CONFLICT (content): Merge conflict in generate_hsbc_uk_pops_with_post_settlement_monitoring.py
+Auto-merging generate_kcsa_capitec_vault_status_audit.py
+CONFLICT (content): Merge conflict in generate_kcsa_capitec_vault_status_audit.py
+Auto-merging generate_korenow_whitepaper.py
+CONFLICT (content): Merge conflict in generate_korenow_whitepaper.py
+Auto-merging generate_kyc_proof_of_funds_reserves_origin.py
+CONFLICT (content): Merge conflict in generate_kyc_proof_of_funds_reserves_origin.py
+Auto-merging generate_sa_commercial_treasury_confirmations_pdf.py
+CONFLICT (content): Merge conflict in generate_sa_commercial_treasury_confirmations_pdf.py
+Auto-merging generate_trade_kyc_barclays_treasury.py
+CONFLICT (content): Merge conflict in generate_trade_kyc_barclays_treasury.py
+Auto-merging generate_trade_kyc_comprehensive_all_treasury.py
+CONFLICT (content): Merge conflict in generate_trade_kyc_comprehensive_all_treasury.py
+Auto-merging investec_card_issuance_results_20260405_085519.json
+CONFLICT (content): Merge conflict in investec_card_issuance_results_20260405_085519.json
+Auto-merging k8s/configmap.yaml
+CONFLICT (content): Merge conflict in k8s/configmap.yaml
+Auto-merging kore_diagnostics_20261013_174119/kubectl_describe.txt
+CONFLICT (content): Merge conflict in kore_diagnostics_20261013_174119/kubectl_describe.txt
+Auto-merging korenet-aks-infra/staging-helm-values.yaml
+CONFLICT (content): Merge conflict in korenet-aks-infra/staging-helm-values.yaml
+Auto-merging korenet_deploy_package/config/values.yaml
+CONFLICT (content): Merge conflict in korenet_deploy_package/config/values.yaml
+Auto-merging korenet_infrastructure/api/app.py
+Auto-merging korenet_infrastructure/api/rails_router.py
+Auto-merging korenet_infrastructure/banking_rails/deploy/cronjob.yaml
+CONFLICT (content): Merge conflict in korenet_infrastructure/banking_rails/deploy/cronjob.yaml
+Auto-merging korenet_infrastructure/banking_rails/rail_dispatcher.py
+CONFLICT (content): Merge conflict in korenet_infrastructure/banking_rails/rail_dispatcher.py
+Auto-merging korenet_infrastructure/banking_rails/sa_rail_connector.py
+CONFLICT (content): Merge conflict in korenet_infrastructure/banking_rails/sa_rail_connector.py
+Auto-merging korenet_infrastructure/messaging/bus_registry.py
+CONFLICT (content): Merge conflict in korenet_infrastructure/messaging/bus_registry.py
+Auto-merging korenet_infrastructure/middleware/event_bus_connector.py
+CONFLICT (content): Merge conflict in korenet_infrastructure/middleware/event_bus_connector.py
+Auto-merging korenet_infrastructure/ml_feedback/config.py
+CONFLICT (content): Merge conflict in korenet_infrastructure/ml_feedback/config.py
+Auto-merging korenet_infrastructure/ml_feedback/deploy/cronjob.yaml
+CONFLICT (content): Merge conflict in korenet_infrastructure/ml_feedback/deploy/cronjob.yaml
+Auto-merging manifests/control-plane/korenet-control-plane.yaml
+CONFLICT (content): Merge conflict in manifests/control-plane/korenet-control-plane.yaml
+Auto-merging ops/autoheal-controller/k8s.yaml
+CONFLICT (content): Merge conflict in ops/autoheal-controller/k8s.yaml
+Auto-merging pair-vault-card.py
+CONFLICT (content): Merge conflict in pair-vault-card.py
+Auto-merging pair_kcsa_vault_capitec_1m_eur.py
+CONFLICT (content): Merge conflict in pair_kcsa_vault_capitec_1m_eur.py
+Auto-merging pair_tyme_card_production.py
+CONFLICT (content): Merge conflict in pair_tyme_card_production.py
+Auto-merging pair_wise_card_2b_vault.py
+CONFLICT (content): Merge conflict in pair_wise_card_2b_vault.py
+Auto-merging repair_card_5456_absa_vault_grpc_lick.py
+CONFLICT (content): Merge conflict in repair_card_5456_absa_vault_grpc_lick.py
+Auto-merging repair_card_5456_to_absa_vault_comprehensive.py
+CONFLICT (content): Merge conflict in repair_card_5456_to_absa_vault_comprehensive.py
+Auto-merging rerun_18_payments_gfo_777_full_t0.py
+CONFLICT (content): Merge conflict in rerun_18_payments_gfo_777_full_t0.py
+Auto-merging resync_kcsa_capitec_card_auto_approval.py
+CONFLICT (content): Merge conflict in resync_kcsa_capitec_card_auto_approval.py
+Auto-merging retired/pg-misc-cluster-dumps/mf.json
+CONFLICT (content): Merge conflict in retired/pg-misc-cluster-dumps/mf.json
+Auto-merging retired/pg-misc-cluster-dumps/mf2.json
+CONFLICT (content): Merge conflict in retired/pg-misc-cluster-dumps/mf2.json
+Auto-merging retired/pg-misc-cluster-dumps/mf3.json
+CONFLICT (content): Merge conflict in retired/pg-misc-cluster-dumps/mf3.json
+Auto-merging retired/pg-misc-gfo_report_GFO-20251225220307/gfo_report_GFO-20251225220307.json
+Auto-merging retired/pg-misc-gfo_report_GFO-20251225223406/gfo_report_GFO-20251225223406.json
+Auto-merging retired/pg-misc-gfo_report_GFO-20260202123653/gfo_report_GFO-20260202123653.json
+Auto-merging retired/pg-ops-scripts/execute_capitec_vale_bridge_server_side_production.py
+CONFLICT (content): Merge conflict in retired/pg-ops-scripts/execute_capitec_vale_bridge_server_side_production.py
+Auto-merging retired/pg-ops-scripts/execute_kore_fnb_vault_server_side.py
+CONFLICT (content): Merge conflict in retired/pg-ops-scripts/execute_kore_fnb_vault_server_side.py
+Auto-merging send_r3000_paymentssa_and_capitecconnector.py
+CONFLICT (content): Merge conflict in send_r3000_paymentssa_and_capitecconnector.py
+Auto-merging services/bank-core-gateway/gateway/app.py
+CONFLICT (content): Merge conflict in services/bank-core-gateway/gateway/app.py
+Auto-merging services/bank-core-gateway/gateway/institutions.json
+CONFLICT (content): Merge conflict in services/bank-core-gateway/gateway/institutions.json
+Auto-merging services/benjii-prime/k8s.yaml
+CONFLICT (content): Merge conflict in services/benjii-prime/k8s.yaml
+Auto-merging services/chat-gateway/k8s/deployment.yaml
+CONFLICT (content): Merge conflict in services/chat-gateway/k8s/deployment.yaml
+Auto-merging services/command-dashboard/app.py
+CONFLICT (content): Merge conflict in services/command-dashboard/app.py
+Auto-merging services/crm-portal/sqlserver_store.py
+Auto-merging services/crm-portal/tests/test_sqlserver_store.py
+Auto-merging services/finalisation-orchestrator/config.py
+CONFLICT (content): Merge conflict in services/finalisation-orchestrator/config.py
+Auto-merging services/finalisation-orchestrator/deploy/finalisation-orchestrator.yaml
+CONFLICT (content): Merge conflict in services/finalisation-orchestrator/deploy/finalisation-orchestrator.yaml
+Auto-merging services/finalisation-orchestrator/fencing.py
+CONFLICT (content): Merge conflict in services/finalisation-orchestrator/fencing.py
+Auto-merging services/fnb-agent-node/tests/test_fnb_observability_consistency.py
+CONFLICT (content): Merge conflict in services/fnb-agent-node/tests/test_fnb_observability_consistency.py
+Auto-merging services/fnb-agent-node/tests/test_fnb_readiness_depth.py
+CONFLICT (content): Merge conflict in services/fnb-agent-node/tests/test_fnb_readiness_depth.py
+Auto-merging services/korecert/k8s.yaml
+CONFLICT (content): Merge conflict in services/korecert/k8s.yaml
+Auto-merging services/koreiso/k8s.yaml
+CONFLICT (content): Merge conflict in services/koreiso/k8s.yaml
+Auto-merging services/koreliquidity-intel/k8s.yaml
+CONFLICT (content): Merge conflict in services/koreliquidity-intel/k8s.yaml
+Auto-merging services/korenet-prime/production-config.proposal.yaml
+CONFLICT (content): Merge conflict in services/korenet-prime/production-config.proposal.yaml
+Auto-merging services/korerecon-ops/k8s.yaml
+CONFLICT (content): Merge conflict in services/korerecon-ops/k8s.yaml
+Auto-merging services/koresettle/k8s.yaml
+CONFLICT (content): Merge conflict in services/koresettle/k8s.yaml
+Auto-merging services/koretradex-platform/k8s.yaml
+CONFLICT (content): Merge conflict in services/koretradex-platform/k8s.yaml
+Auto-merging services/koretreasury-foundation/k8s.yaml
+CONFLICT (content): Merge conflict in services/koretreasury-foundation/k8s.yaml
+Auto-merging services/omegaprime/eventbus.proposal.yaml
+CONFLICT (content): Merge conflict in services/omegaprime/eventbus.proposal.yaml
+Auto-merging services/payment-confirmation-reconciler/fencing.py
+CONFLICT (content): Merge conflict in services/payment-confirmation-reconciler/fencing.py
+Auto-merging services/payment-confirmation-reconciler/k8s.yaml
+CONFLICT (content): Merge conflict in services/payment-confirmation-reconciler/k8s.yaml
+Auto-merging services/shared/fencing.py
+CONFLICT (content): Merge conflict in services/shared/fencing.py
+Auto-merging services/signing-portal/Dockerfile
+CONFLICT (content): Merge conflict in services/signing-portal/Dockerfile
+Auto-merging services/signing-portal/app.py
+Auto-merging services/signing-portal/k8s.yaml
+CONFLICT (content): Merge conflict in services/signing-portal/k8s.yaml
+Auto-merging src/KoreNet.Messaging/KoreNet.Messaging.csproj
+Auto-merging src/KoreNet.Messaging/packages.lock.json
+CONFLICT (content): Merge conflict in src/KoreNet.Messaging/packages.lock.json
+Auto-merging statements_settlements_20261124_191255/manifest.json
+CONFLICT (content): Merge conflict in statements_settlements_20261124_191255/manifest.json
+Auto-merging tests/orchestration/test_globalpipelines_orchestrator.py
+CONFLICT (content): Merge conflict in tests/orchestration/test_globalpipelines_orchestrator.py
+Auto-merging tests/test_api_health_ingress_contract.py
+CONFLICT (add/add): Merge conflict in tests/test_api_health_ingress_contract.py
+Auto-merging tests/test_bus_registry.py
+CONFLICT (content): Merge conflict in tests/test_bus_registry.py
+Auto-merging tests/test_mcp_korevaults_deployment_contract.py
+CONFLICT (content): Merge conflict in tests/test_mcp_korevaults_deployment_contract.py
+Auto-merging tests/test_message_trading_state_identity_contract.py
+CONFLICT (content): Merge conflict in tests/test_message_trading_state_identity_contract.py
+Auto-merging tests/test_rb_bank_vault_create_001.py
+CONFLICT (content): Merge conflict in tests/test_rb_bank_vault_create_001.py
+Auto-merging tests/test_sovereign_bank_router.py
+Auto-merging tests/test_state_identity_helm_values.py
+CONFLICT (content): Merge conflict in tests/test_state_identity_helm_values.py
+Auto-merging umbrella-services/docker-compose.yaml
+CONFLICT (content): Merge conflict in umbrella-services/docker-compose.yaml
+Auto-merging unified_settlement/korenet_wiring.py
+Auto-merging vault_sync_and_release_operations.py
+CONFLICT (content): Merge conflict in vault_sync_and_release_operations.py
+Auto-merging verify_and_fund_tyme_card_production.py
+CONFLICT (content): Merge conflict in verify_and_fund_tyme_card_production.py
+Auto-merging verify_production_card_status.py
+CONFLICT (content): Merge conflict in verify_production_card_status.py

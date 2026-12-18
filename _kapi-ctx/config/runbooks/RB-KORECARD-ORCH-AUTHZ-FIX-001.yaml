@@ -1,0 +1,67 @@
+runbookId: RB-KORECARD-ORCH-AUTHZ-FIX-001
+version: "1.0.0"
+status: ACTIVE
+title: Fix korecardorchestrator Missing UseAuthorization Middleware
+risk: HIGH
+confirmationPhrase: "CONFIRM RUNBOOK EXECUTION: RB-KORECARD-ORCH-AUTHZ-FIX-001"
+
+contract:
+  movesMoney: false
+  mutatesWorkloads: true
+  financialStateChange: false
+  idempotent: true
+  pnrPreflightRequired: true
+  approvalEnvelopeRequired: true
+  executionIntentRequired: true
+  dryRunByDefault: true
+  rollbackOnFailure: true
+  autoRollbackOnHealthGateMiss: true
+
+context: >-
+  Defect found 2026-11-15: all authorized endpoints on korecardorchestrator
+  (korenet ns, deploy korecardorchestrator, image serving module
+  KoreVirtualCardManager.Module) return HTTP 500 with
+  System.InvalidOperationException: "endpoint contains authorization metadata,
+  but a middleware was not found that supports authorization. Configure your
+  application startup by adding app.UseAuthorization() ... between
+  UseRouting() and UseEndpoints(...)". This breaks every card-pairing API
+  route (/api/v1/cards/*, /api/v1/paired-card/* proxied by card-pairing-portal).
+  Blocks RT-06 pairing verification and any card lifecycle operation.
+
+requiredParameters: [executionIntentObject, sourceRepoRef, targetImage]
+optionalParameters: [namespace, healthTimeoutSeconds, dryRun]
+
+executionIntent:
+  runbookId: RB-KORECARD-ORCH-AUTHZ-FIX-001
+  requestedAction: PATCH_USEAUTHORIZATION_REBUILD_ROLLOUT
+
+procedure:
+  - Locate KoreVirtualCardManager.Module / korecardorchestrator host source in KoreNet-src.
+  - Add app.UseAuthorization() between UseRouting() and UseEndpoints() in the module host startup, matching sibling modules' pattern.
+  - Add/adjust test asserting authorized endpoints return 401/200 rather than 500.
+  - Build image via governed pipeline; tag with commit SHA.
+  - Propose rollout via golive.proposeRolloutRunbook for service korecardorchestrator (namespace korenet).
+  - Execute only after human returns exact confirmation phrase; health-gated rolling update with autoRollbackOnFailure.
+  - Verify: GET /api/v1/cards/pairings returns 401 (unauth) or data (auth), never 500; /health stays healthy.
+
+refuses:
+  - kubectl set image / rollout restart outside runbook-executor.
+  - Proceeding while golive.getGoLiveReadiness is NOT-READY.
+  - Weakening or removing [Authorize] metadata to make the 500 disappear.
+  - Touching vault balances, pairing records, or cardholder data.
+
+postConditions:
+  - No endpoint throws MissingAuthMiddlewareException.
+  - Authorized card-pairing routes enforce auth correctly (401 unauthenticated).
+  - Rollout health gate green; previous ReplicaSet retained for rollback.
+  - Deployment receipt with image digest, revision, correlationId.
+
+implementation:
+  executionPath: code-change-plus-governed-rollout
+  notes: >-
+    Source likely under services/ or modules/ KoreVirtualCardManager.Module in
+    KoreNet-src. Follow pr-governance skill checklist for the PR.
+
+errorRouting:
+  infrastructure: korenet-infrastructure-errors
+  vault: korenet-vault-errors

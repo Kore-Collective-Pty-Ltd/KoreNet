@@ -164,7 +164,7 @@ global:
 
     port: 443
 
-    namespace: "korenet-servicebus-premium"
+    namespace: "korenet-servicebus"
 
 
 
@@ -1269,7 +1269,7 @@ bitcoin-node:
 
     rpcUser: bitcoin
 
-    rpcPassword: <redacted:rotate>
+    rpcPassword: bitcoin123
 
     walletName: kcsa-vault
 

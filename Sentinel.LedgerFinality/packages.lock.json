@@ -1033,7 +1033,7 @@
           "Azure.Security.KeyVault.Secrets": "[4.8.0, )",
           "Common.Fabric": "[1.0.0, )",
           "Fabric.Data": "[1.0.0, )",
-          "Google.Protobuf": "[3.36.2, )",
+          "Google.Protobuf": "[3.28.3, )",
           "Grpc.AspNetCore": "[2.66.0, )",
           "KoreNet.Messaging": "[7.7.7, )",
           "Microsoft.ApplicationInsights.AspNetCore": "[2.22.0, )",

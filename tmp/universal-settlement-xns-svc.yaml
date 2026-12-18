@@ -1,0 +1,12 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: universal-settlement-korenet-xns
+  namespace: default
+spec:
+  type: ExternalName
+  externalName: universal-settlement.korenet.svc.cluster.local
+  ports:
+    - name: http
+      port: 8080
+      targetPort: 8080

@@ -1,0 +1,109 @@
+{
+  "schemaVersion": "777.1.1",
+  "eventType": "usettl.member.node.state",
+  "eventVersion": 1,
+  "sourceSystem": "usettl",
+  "sourceRecordId": "bank-of-ceylon-london:BAP-BCEYGB2L-KORE-LDN-USD-001",
+  "sourceRecordType": "usettl-member-bank-root",
+  "category": "usettl-membership",
+  "subcategory": "member-node-state",
+  "entityOrCustomerId": "BCEYGB2L",
+  "koreId": null,
+  "relationshipIds": [
+    "BAP-BCEYGB2L-KORE-LDN-USD-001",
+    "BCEYGB2L"
+  ],
+  "projectId": "usettl-member-registry",
+  "releaseId": "777.1.1",
+  "releaseClass": "777",
+  "environment": "production",
+  "causationId": null,
+  "status": "ADMITTED",
+  "evidenceState": "WAITING_FOR_SOURCE",
+  "memberNode": {
+    "state": "BLOCKED",
+    "institutionId": "BCEYGB2L",
+    "nodeId": "bank-of-ceylon-london",
+    "pairingId": "BAP-BCEYGB2L-KORE-LDN-USD-001",
+    "signoffEvidenceRefs": [],
+    "runtimeConnectivityVerified": false,
+    "live": false,
+    "blockedReasons": [
+      "PAIRING_MANIFEST_HAS_NO_BANK_SIGNATURE",
+      "BANK_RUNTIME_CONNECTIVITY_NOT_VERIFIED"
+    ],
+    "agentNode": "bank-of-ceylon-london-agent-node"
+  },
+  "payload": {
+    "member": {
+      "bankNodeId": "bank-of-ceylon-london",
+      "bic": "BCEYGB2L",
+      "bankName": "Bank Of Ceylon London",
+      "jurisdiction": "GB",
+      "membership": "ADMITTED",
+      "pairingId": "BAP-BCEYGB2L-KORE-LDN-USD-001",
+      "routes": [
+        "SWIFT",
+        "RTGS"
+      ],
+      "registryEvidenceLabel": "signed-manifest"
+    },
+    "pairingManifest": {
+      "present": true,
+      "ref": "config/usettl/pairing-manifests/bank-of-ceylon-london.json",
+      "pairingId": "BAP-BCEYGB2L-KORE-LDN-USD-001",
+      "issuedAt": "2026-11-13T00:00:00Z",
+      "expiresAt": "2027-11-13T00:00:00Z",
+      "bankSignaturePresent": false,
+      "bankSignatureVerification": "ABSENT"
+    },
+    "agentNodeDesk": {
+      "declared": true,
+      "name": "bank-of-ceylon-london-agent-node",
+      "namespace": "bank-bceygb2l",
+      "cluster": "aks-korenet-banks-ukwest",
+      "deploymentEvidence": "LIVE_INVENTORY_RECORDED",
+      "note": "KoreNet-side agent node; does not imply bank control or bank runtime connectivity."
+    }
+  },
+  "evidenceRefs": [
+    {
+      "ref": "config/usettl/member-bank-roots.json",
+      "sha256": "e94af6deda749c6e533f11c182fea6c8cfb683e927e7e427d31450e12dadbb8e",
+      "kind": "usettl-member-registry",
+      "pointer": "/members/7"
+    },
+    {
+      "ref": "config/usettl/pairing-manifests/bank-of-ceylon-london.json",
+      "sha256": "62b97e306a52bc7d96a7e8beafc16648177057e1ca3e3021c892af818ca0f00b",
+      "kind": "ksscp-pairing-manifest"
+    },
+    {
+      "ref": "config/desired-state/cluster-ukwest.banks.json",
+      "sha256": "eda18e51e281b2d50c141862e344a681b4f46c56f9c2c9a3d8dcb00f4333c9da",
+      "kind": "desired-state-bank-desk",
+      "pointer": "Components[Name=bank-of-ceylon-london-agent-node]"
+    }
+  ],
+  "receiptRefs": [],
+  "security": {
+    "classification": "CONFIDENTIAL",
+    "containsSecrets": false,
+    "containsPii": false,
+    "signatureState": "UNSIGNED"
+  },
+  "routing": {
+    "subject": "usettl.member.node.state",
+    "partitionKey": "bank-of-ceylon-london",
+    "namespace": "korenet-servicebus",
+    "topic": "usettl-member-events",
+    "messageIdSource": "eventId",
+    "publishState": "PUBLISHABLE",
+    "topicNote": "Provisioned by infra/bicep/usettl-member-servicebus.bicep; publish receipts are recorded under artifacts/usettl/member-envelope-publish."
+  },
+  "eventId": "7a6f15c5-f0ad-5f83-82c9-055d66ade133",
+  "eventTimeUtc": "2026-12-01T10:23:37Z",
+  "correlationId": "51fbacfd-ab8e-548d-876c-e6085141bab5",
+  "runId": "b4bb66ec-8ad9-5c7e-bb0b-f5bf07d2d755",
+  "idempotencyKey": "27d7a2056afb23f7961b0e03b8677778a19dc984adab3e5126b24174fc2a653b"
+}

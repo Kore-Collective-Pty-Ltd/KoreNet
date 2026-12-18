@@ -1,0 +1,63 @@
+# Payment/vault orchestration spec for the four Sovereign Perpetual Grant Vaults
+# authorized by CSRB amendment v1.27 on 2026-11-28.
+runbookId: RB-CSRB-SOVEREIGN-PERPETUAL-GRANT-VAULTS-001
+confirmationPhrase: "CONFIRM RUNBOOK EXECUTION: RB-CSRB-SOVEREIGN-PERPETUAL-GRANT-VAULTS-001"
+
+source:
+  sourceVault: KCSA-MASTER-VAULT-OMEGA777
+  sourceBank: "Kore Collective (Pty) Ltd - CSRB KCSA Master Vault"
+  custodianBank: Standard Bank
+  custodianBankNode: standardbank
+  currency: USD
+
+settlement:
+  rail: internal-sovereign-node-desk
+  settlementMode: dlt-broadcast
+  executionScope: ALL_FOUR_VAULTS
+  bankPostingRequired: true
+  truthRequirement: "Local node-desk settlement and orchestration records are not bank-side credit evidence."
+
+allocations:
+  - allocationId: ALLOC-210
+    amount: "45000000000000"
+    currency: USD
+    beneficiaryName: Marine Foundation Account
+    beneficiaryBank: Sumitomo Mitsui Banking Corporation
+    bic: SMBCJPJT
+    bankNodeId: smbc
+    receivingVault: CSRB-USD-ALLOC-210
+    pairedWallet: SMBCJPJT-PAIRED-ALLOC-210
+  - allocationId: ALLOC-211
+    amount: "45000000000000"
+    currency: USD
+    beneficiaryName: Marine Foundation Account
+    beneficiaryBank: Sumitomo Mitsui Banking Corporation
+    bic: SMBCJPJT
+    bankNodeId: smbc
+    receivingVault: CSRB-USD-ALLOC-211
+    pairedWallet: SMBCJPJT-PAIRED-ALLOC-211
+  - allocationId: ALLOC-212
+    amount: "100000000000000"
+    currency: USD
+    beneficiaryName: Bank of Japan
+    beneficiaryBank: Bank of Japan
+    bic: BOJPJPJT
+    bankNodeId: boj
+    receivingVault: CSRB-USD-BOJ-ALLOC-212
+    pairedWallet: BOJPJPJT-PAIRED-ALLOC-212
+  - allocationId: ALLOC-213
+    amount: "100000000000000"
+    currency: USD
+    beneficiaryName: Bank of Japan
+    beneficiaryBank: Bank of Japan
+    bic: BOJPJPJT
+    bankNodeId: boj
+    receivingVault: CSRB-USD-BOJ-ALLOC-213
+    pairedWallet: BOJPJPJT-PAIRED-ALLOC-213
+
+evidenceContract:
+  submittedStatusRequires: "node-desk crossing id + external bank-post result where available"
+  debitStatusRequires: "CSRB/master-vault ledger debit evidence"
+  creditStatusRequires: "member ledger credit plus bank-side authenticated credit confirmation before spendability"
+  ambiguousStatus: UNKNOWN
+  documentsBeforeCreditConfirmation: "allowed only when labeled INSTRUCTION/LOCAL-LEDGER evidence, not bank POP"

@@ -1,0 +1,115 @@
+{
+  "kore_transfer_hold_management": {
+    "policy_id": "KORE-TRANSFER-HOLD-MANAGEMENT-V2",
+    "scope": "KORE_ORIGINATED_TRANSFERS",
+    "mode": "AUTO_CLEAR_RESOLVED_INTERNAL_HOLDS",
+
+    "objective": "Prevent valid Kore transfers from remaining blocked by stale internal holds",
+
+    "internal_operational_holds": {
+      "automatic_clear": true,
+      "types": [
+        "STALE_PROCESSING_HOLD",
+        "RECONCILIATION_PENDING",
+        "ROUTING_PENDING",
+        "RECIPIENT_CORRECTION_PENDING",
+        "DESIGNATED_ACCOUNT_APPROVAL_PENDING",
+        "FUNDING_CONFIRMATION_PENDING",
+        "TEMPORARY_PROVIDER_ERROR",
+        "RETRY_PENDING",
+        "WEBHOOK_PENDING"
+      ],
+      "clear_when": [
+        "UNDERLYING_CONDITION_RESOLVED",
+        "DESIGNATED_ACCOUNT_APPROVED",
+        "BENEFICIARY_VERIFIED",
+        "AVAILABLE_FUNDS_CONFIRMED",
+        "LEDGER_RECONCILED",
+        "PAYMENT_ROUTE_AVAILABLE",
+        "NO_DUPLICATE_TRANSFER",
+        "PROVIDER_STATE_ALLOWS_PROCESSING"
+      ]
+    },
+
+    "protected_holds": {
+      "automatic_clear": false,
+      "types": [
+        "SANCTIONS_HOLD",
+        "AML_HOLD",
+        "FRAUD_HOLD",
+        "LEGAL_HOLD",
+        "ACCOUNT_OWNERSHIP_HOLD",
+        "UNVERIFIED_BENEFICIARY",
+        "UNAPPROVED_DESIGNATED_ACCOUNT",
+        "INSUFFICIENT_FUNDS",
+        "DUPLICATE_PAYMENT",
+        "FROZEN_ACCOUNT"
+      ],
+      "release_rule": "RESOLVE_CAUSE_AND_RECORD_REQUIRED_APPROVAL"
+    },
+
+    "resume_rule": {
+      "operator": "ALL",
+      "conditions": [
+        "BENEFICIARY_VERIFIED",
+        "DESIGNATED_ACCOUNT_APPROVED",
+        "DESTINATION_LOCKED",
+        "SUFFICIENT_AVAILABLE_FUNDS",
+        "LEDGER_RECONCILED",
+        "NO_DUPLICATE_PAYMENT",
+        "NO_PROTECTED_HOLD",
+        "REQUIRED_APPROVALS_COMPLETE"
+      ],
+      "success_action": "CLEAR_INTERNAL_HOLD_AND_RESUME_TRANSFER",
+      "failure_action": "KEEP_HOLD_AND_RECORD_REASON"
+    },
+
+    "stale_hold_cleanup": {
+      "enabled": true,
+      "action": "REVALIDATE_HOLD",
+      "if_condition_resolved": "AUTO_CLEAR",
+      "if_condition_unresolved": "KEEP_HOLD",
+      "never_clear_without_revalidation": true
+    },
+
+    "posting_rule": {
+      "after_release": "POST_ONLY_TO_APPROVED_DESIGNATED_ACCOUNT",
+      "beneficial_account_holder_match_required": true,
+      "destination_change_after_approval": "INVALIDATE_APPROVAL_AND_STOP",
+      "fallback_account": "PROHIBITED"
+    },
+
+    "reconciliation": {
+      "required_before_close": true,
+      "checks": [
+        "KORE_PAYMENT_ID_MATCHED",
+        "CORRELATION_ID_MATCHED",
+        "BENEFICIARY_MATCHED",
+        "DESIGNATED_ACCOUNT_MATCHED",
+        "AUTHORIZED_AMOUNT_MATCHED",
+        "CURRENCY_MATCHED",
+        "PROVIDER_REFERENCE_CAPTURED",
+        "KORELEDGER_POSTING_MATCHED"
+      ]
+    },
+
+    "error_routing": {
+      "payment_topic": "korenet-payment-errors",
+      "payment_channel": "Payment Errors",
+      "settlement_channel": "Settlement Errors",
+      "compliance_channel": "Compliance Errors",
+      "silent_failure": false
+    },
+
+    "hard_rules": [
+      "STALE_INTERNAL_HOLDS_MUST_NOT_BLOCK_VALID_PAYMENTS",
+      "RESOLVED_OPERATIONAL_HOLDS_AUTO_CLEAR",
+      "PROTECTED_HOLDS_REQUIRE_CAUSE_RESOLUTION",
+      "NO_HOLD_RELEASE_CAN_REDIRECT_PAYMENT",
+      "DESTINATION_MUST_REMAIN_THE_APPROVED_DESIGNATED_ACCOUNT",
+      "NO_DUPLICATE_TRANSFER_ON_RESUME",
+      "EVERY_HOLD_CLEARANCE_IS_AUDITED",
+      "EVERY_RELEASED_TRANSFER_IS_RECONCILED"
+    ]
+  }
+}

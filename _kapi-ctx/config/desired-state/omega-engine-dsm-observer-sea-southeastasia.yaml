@@ -1,0 +1,72 @@
+# dsm-observer RBAC for aks-korenet-banks-southeastasia — OWNER-APPLIED.
+#
+# Context: the omega-engine live DSM feed evaluates manifest
+# dsm-bank-sea-southeastasia-v1 (config/desired-state/cluster-sea-southeastasia.banks.json)
+# but returns SNAPSHOT_UNAVAILABLE: the omega-engine-kubeconfig secret only
+# carries akskoreneet + aks-korenet-banks-southafricanorth contexts
+# (see docs/omega-master-directive/fleet/STUBS-RUNTIME.md B.2/B.3).
+#
+# This manifest replicates, verbatim, the dsm-observer identity already live
+# on aks-korenet-banks-southafricanorth (verified 2026-11-24: SA
+# korenet/dsm-observer + ClusterRole/ClusterRoleBinding dsm-observer granting
+# deployments get/list/watch cluster-wide). The southeastasia cluster has NO
+# dsm-observer SA today (verified: `kubectl --context
+# aks-korenet-banks-southeastasia get sa -A` shows only default SAs).
+#
+# Owner apply sequence (gated — creates identity + mints credential):
+#   1. kubectl --context aks-korenet-banks-southeastasia apply -f \
+#        config/desired-state/omega-engine-dsm-observer-sea-southeastasia.yaml
+#   2. Mint a read-only token for the SA, e.g.:
+#        kubectl --context aks-korenet-banks-southeastasia -n korenet \
+#          create token dsm-observer --duration=8760h
+#      (or issue a long-lived token per the SA's token-request policy —
+#       match however the southafricanorth dsm-observer token was minted)
+#   3. Substitute the token into the placeholder in
+#      config/desired-state/omega-engine-kubeconfig-sea-southeastasia.yaml
+#      and apply it to akskoreneet/default (replaces secret
+#      omega-engine-kubeconfig with the triple-context kubeconfig).
+#   4. Restart deployment/omega-engine on akskoreneet so the mounted
+#      kubeconfig is re-read, then confirm
+#      /omega/desired-state/reports shows dsm-bank-sea-southeastasia-v1
+#      evaluating instead of SNAPSHOT_UNAVAILABLE.
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: dsm-observer
+  namespace: korenet
+  labels:
+    app.kubernetes.io/component: dsm-observer
+    app.kubernetes.io/part-of: korenet
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRole
+metadata:
+  name: dsm-observer
+  labels:
+    app.kubernetes.io/component: dsm-observer
+    app.kubernetes.io/part-of: korenet
+rules:
+- apiGroups:
+  - apps
+  resources:
+  - deployments
+  verbs:
+  - get
+  - list
+  - watch
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRoleBinding
+metadata:
+  name: dsm-observer
+  labels:
+    app.kubernetes.io/component: dsm-observer
+    app.kubernetes.io/part-of: korenet
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: ClusterRole
+  name: dsm-observer
+subjects:
+- kind: ServiceAccount
+  name: dsm-observer
+  namespace: korenet

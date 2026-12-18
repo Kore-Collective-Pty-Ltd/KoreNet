@@ -1,0 +1,132 @@
+{
+  "schemaVersion": "1.0",
+  "artifactType": "release777-orchestrator-configuration",
+  "releaseClass": "777",
+  "orchestration": {
+    "service": "korenet-infrastructure-fastapi",
+    "publicGateway": "https://api.korenet.cloud",
+    "routePrefix": "/api/korenet/orchestrator/release777",
+    "cardContract": "config/releases/777-auto-orchestration-card.v1.json",
+    "supportedVerbs": [
+      "korenet.777.full.auto",
+      "korenet.777.status",
+      "korenet.777.bootstrap",
+      "korenet.777.auto_go_live"
+    ],
+    "operations": [
+      "validate",
+      "prepare",
+      "load",
+      "go_live_handoff"
+    ],
+    "defaultOperation": "validate"
+  },
+  "identity": {
+    "authorizedAadObjectId": "b4847d85-c1dd-47b0-8dd3-926d0b1b2038",
+    "authorizedUpn": "bryan@korenet.cloud",
+    "actorAadIdRequired": true,
+    "callerSuppliedActorIdentityTrusted": false,
+    "teamsBridgeInjectsActorAadId": true
+  },
+  "siteDiscovery": {
+    "authoritativeRegistries": [
+      "config/fleet/service-inventory.option3.yaml",
+      "config/fleet/portal-ecosystem-registry.yaml"
+    ],
+    "discoverRegisteredSites": true,
+    "explicitTargetsAreClosedInventory": false,
+    "onUnregisteredTarget": "hold_target_and_report",
+    "onDiscoveryFailure": "hold_global_site_update_gate"
+  },
+  "moduleEvidence": {
+    "required": true,
+    "acceptedReferenceTypes": [
+      "repo-relative-json-receipt",
+      "repo-relative-yaml-receipt"
+    ],
+    "structuredModuleIdentityRequired": true,
+    "release777ScopeRequired": true,
+    "positiveOutcomes": [
+      "pass",
+      "passed",
+      "ready",
+      "ok",
+      "success",
+      "succeeded",
+      "successful",
+      "healthy",
+      "validated",
+      "verified",
+      "complete",
+      "completed"
+    ],
+    "negativeOutcomesForceHold": [
+      "blocked",
+      "hold",
+      "fail",
+      "failed",
+      "failure",
+      "not_ready",
+      "error",
+      "unhealthy",
+      "degraded",
+      "rejected",
+      "rolled_back"
+    ],
+    "dryRunShadowOrProposalEvidenceAccepted": false,
+    "externalUnverifiableAssertionsAccepted": false,
+    "noSyntheticPass": true,
+    "requestedEnvironmentScopeRequired": true,
+    "productionEvidenceRequiredForProductionGoLive": true,
+    "autoDiscovery": {
+      "enabled": true,
+      "description": "when no caller-supplied evidence reference exists, the orchestrator performs a bounded read-only scan of repository evidence locations and validates every candidate with the same strict receipt rules; discovery never creates PASS by itself",
+      "directories": [
+        "deliverables",
+        "Receipts",
+        "receipts",
+        "docs/evidence"
+      ],
+      "excluded": [
+        "artifacts build-output tree",
+        "node_modules",
+        "bin/obj"
+      ],
+      "maxCandidatesPerModule": 25,
+      "ordering": "newest file first; the reported HOLD reason comes from the candidate that progressed furthest through validation",
+      "failureStages": [
+        "path",
+        "identity",
+        "semantics",
+        "structure",
+        "structuredIdentity",
+        "releaseScope",
+        "environment",
+        "mode",
+        "outcome"
+      ]
+    },
+    "receiptSchema": "config/releases/777/777_MODULE_READINESS_RECEIPT_SCHEMA.json"
+  },
+  "executionBoundary": {
+    "executedByCard": false,
+    "executedByApi": false,
+    "executedByTeamsBridge": false,
+    "executionSurface": "registered runbook-executor only",
+    "humanConfirmationPhraseFormat": "CONFIRM RUNBOOK EXECUTION: <runbookId>",
+    "pnrPreflightRequired": true,
+    "rollbackRequired": true,
+    "auditEventRequired": true,
+    "teamsNotificationRequired": true
+  },
+  "loadSources": {
+    "authoritativeArtifactDirectories": [
+      "config/releases",
+      "config/releases/777",
+      "artifacts/777",
+      "."
+    ],
+    "sharedDriveDiscovery": "not an authority unless a specific file is copied into the repository or otherwise represented by a verifiable signed receipt",
+    "filePresenceIsApprovalEvidence": false
+  }
+}

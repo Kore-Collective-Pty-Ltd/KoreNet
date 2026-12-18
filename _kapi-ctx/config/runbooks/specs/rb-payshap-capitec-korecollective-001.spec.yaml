@@ -1,0 +1,20 @@
+# Payment spec for RB-BANK-PAYOUT-GENERIC-001
+# PayShap instant EFT â€” Kore Collective Capitec Business 1053597150 â€” R3,000 tranche
+# BEN-KORE-COLLECTIVE-20251222-001 already onboarded at CABLZAJJ
+
+runbookId: RB-PAYSHAP-CAPITEC-KORECOLLECTIVE-001
+confirmationPhrase: "CONFIRM RUNBOOK EXECUTION: RB-PAYSHAP-CAPITEC-KORECOLLECTIVE-001"
+
+payment:
+  amount: "3000"
+  currency: ZAR
+  rail: PAYSHAP
+  reference: "KORENET-DIST-PAYSHAP-3000-KC-CAPITEC"
+  sourceVault: kcsa_vault
+  sourceBank: "Citibank N.A. (nostro held at Investec)"
+  sourceBic: CITIUS33              # account owner — instruction channel is Citi
+  sourceHeldAtBic: IVESZAJJ       # account venue — Investec holds the account
+  sourceAccount: "50023258486"
+
+beneficiary:
+  beneficiaryId: BEN-KORE-COLLECTIVE-20251222-001   # Kore Collective, Capitec 1053597150
