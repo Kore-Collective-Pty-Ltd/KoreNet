@@ -597,14 +597,71 @@ class MeshFanout:
             "planes": statuses,
         }
 
+    @staticmethod
+    def _plane_evidence(result: Dict[str, Any]) -> Dict[str, Any]:
+        """Project a plane result into safe operational evidence.
+
+        Plane responses are deliberately not echoed: downstream services may
+        include request material in their response bodies. The ingest API needs
+        enough evidence to prove/disprove synchronization without becoming a
+        memory-data side channel.
+        """
+        out = {
+            "plane": result.get("plane"),
+            "synced": bool(result.get("synced")),
+        }
+        for key in (
+            "reason",
+            "error",
+            "anchorType",
+            "externallyAnchored",
+            "localAnchorOnly",
+        ):
+            value = result.get(key)
+            if value is not None:
+                out[key] = value if isinstance(value, bool) else str(value)[:240]
+        return out
+
+    @staticmethod
+    def _fabric_evidence(result: Dict[str, Any]) -> Dict[str, Any]:
+        fabric = result.get("fabricMirror") or {}
+        out = {
+            "configured": bool(fabric.get("configured")),
+            "ok": bool(fabric.get("ok")),
+        }
+        for key in ("reason", "error", "correlationId"):
+            value = fabric.get(key)
+            if value is not None:
+                out[key] = str(value)[:240]
+        return out
+
     def fan_out_batch(
         self, entries: List[Dict[str, Any]], *, correlation_id: Optional[str] = None
     ) -> Dict[str, Any]:
-        """Fan out a batch; returns total plane-syncs across entries."""
+        """Fan out a batch; returns sync totals plus privacy-safe plane evidence."""
         if not self.enabled:
             return {"enabled": False, "entries": 0, "totalSynced": 0}
         correlation_id = correlation_id or str(uuid.uuid4())
         total = 0
+        results: List[Dict[str, Any]] = []
         for e in entries:
-            total += self.fan_out(e, correlation_id=correlation_id)["synced"]
-        return {"enabled": True, "entries": len(entries), "totalSynced": total}
+            result = self.fan_out(e, correlation_id=correlation_id)
+            synced = int(result.get("synced") or 0)
+            total += synced
+            results.append(
+                {
+                    "memoryId": e.get("memoryId"),
+                    "correlationId": result.get("correlationId", correlation_id),
+                    "synced": synced,
+                    "fabricMirror": self._fabric_evidence(result),
+                    "planes": [
+                        self._plane_evidence(r) for r in result.get("planes", [])
+                    ],
+                }
+            )
+        return {
+            "enabled": True,
+            "entries": len(entries),
+            "totalSynced": total,
+            "results": results,
+        }
