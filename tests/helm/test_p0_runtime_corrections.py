@@ -93,6 +93,18 @@ def test_ledger_core_public_ingress_uses_http_for_http_service_port():
     assert all(path["backend"]["service"]["port"]["number"] == 80 for path in paths)
 
 
+def test_ledger_services_pin_current_production_runtime_digest():
+    expected = (
+        "korenetsacr.azurecr.io/korenet-api@sha256:"
+        "7c676b80f51cf03993d7acdda6a4ac1c15f5403dbc878cf165d4c8708cdaece3"
+    )
+
+    for chart in ("ledger-core", "settlement-authority"):
+        deployment, _ = deployment_env(chart)
+        image = deployment["spec"]["template"]["spec"]["containers"][0]["image"]
+        assert image == expected
+
+
 def test_fabric_data_service_template_does_not_model_clusterip_externalname_hybrid():
     template = (CHARTS / "fabric-data" / "templates" / "service.yaml").read_text(
         encoding="utf-8"
