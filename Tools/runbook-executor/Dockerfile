@@ -3802,6 +3802,7 @@ RUN mkdir -p /payload && tr -d '\r' < /payload-manifest.txt > /payload-manifest.
 # COPY Scripts/rb_missing_image_remediation_001.py ./Scripts/rb_missing_image_remediation_001.py
 # COPY Scripts/rb_mtls_rotate_001.py ./Scripts/rb_mtls_rotate_001.py
 # COPY Scripts/rb_mtls_trust_bundle_rotate_001.py ./Scripts/rb_mtls_trust_bundle_rotate_001.py
+# COPY Scripts/rb_omega777_barcgb22_tokenisation_keygen_001.py ./Scripts/rb_omega777_barcgb22_tokenisation_keygen_001.py
 # COPY Scripts/rb_omega777_keygen_001.py ./Scripts/rb_omega777_keygen_001.py
 # COPY Scripts/rb_omega_control_plane_image_build_001.py ./Scripts/rb_omega_control_plane_image_build_001.py
 # COPY Scripts/rb_omegafinal_portal_search_bulk_rollout_001.py ./Scripts/rb_omegafinal_portal_search_bulk_rollout_001.py
@@ -4414,6 +4415,7 @@ RUN mkdir -p /payload && tr -d '\r' < /payload-manifest.txt > /payload-manifest.
 # COPY config/runbooks/RB-OMEGA-CONTROL-PLANE-IMAGE-BUILD-001.yaml ./config/runbooks/RB-OMEGA-CONTROL-PLANE-IMAGE-BUILD-001.yaml
 # COPY config/runbooks/RB-OMEGA-CONTROL-PLANE-ROLLOUT-001.yaml ./config/runbooks/RB-OMEGA-CONTROL-PLANE-ROLLOUT-001.yaml
 # COPY config/runbooks/RB-OMEGA-ENGINE-IMAGE-ROLLOUT-001.yaml ./config/runbooks/RB-OMEGA-ENGINE-IMAGE-ROLLOUT-001.yaml
+# COPY config/runbooks/RB-OMEGA777-BARCGB22-TOKENISATION-KEYGEN-001.yaml ./config/runbooks/RB-OMEGA777-BARCGB22-TOKENISATION-KEYGEN-001.yaml
 # COPY config/runbooks/RB-OMEGA-ORCHESTRATE-001.yaml ./config/runbooks/RB-OMEGA-ORCHESTRATE-001.yaml
 # COPY config/runbooks/RB-OMEGAFINAL-BRIDGE-ARENA-LEDGERLIVE-ROLLOUT-001.yaml ./config/runbooks/RB-OMEGAFINAL-BRIDGE-ARENA-LEDGERLIVE-ROLLOUT-001.yaml
 # COPY config/runbooks/RB-OMEGAFINAL-PORTAL-SEARCH-BULK-ROLLOUT-001.yaml ./config/runbooks/RB-OMEGAFINAL-PORTAL-SEARCH-BULK-ROLLOUT-001.yaml
@@ -4662,6 +4664,7 @@ RUN mkdir -p /payload && tr -d '\r' < /payload-manifest.txt > /payload-manifest.
 # COPY config/vaults/mizuho-multi-currency-corridors.yaml ./config/vaults/mizuho-multi-currency-corridors.yaml
 # COPY config/vaults/morgan-stanley-treasury-vault-pairing.yaml ./config/vaults/morgan-stanley-treasury-vault-pairing.yaml
 # COPY config/vaults/mufg-multi-currency-corridors.yaml ./config/vaults/mufg-multi-currency-corridors.yaml
+# COPY config/vaults/omega777-barclays-tokenisation-m1-vault.yaml ./config/vaults/omega777-barclays-tokenisation-m1-vault.yaml
 # COPY config/vaults/omega777-citibank-treasury-nostro-pairing.yaml ./config/vaults/omega777-citibank-treasury-nostro-pairing.yaml
 # COPY config/vaults/omega777-eib-nostro-pairing.yaml ./config/vaults/omega777-eib-nostro-pairing.yaml
 # COPY config/vaults/omega777-fnb-stdbank-nostro-pairing.yaml ./config/vaults/omega777-fnb-stdbank-nostro-pairing.yaml
@@ -4847,6 +4850,7 @@ RUN mkdir -p /payload && tr -d '\r' < /payload-manifest.txt > /payload-manifest.
 # COPY korenet_infrastructure/banking_rails/us_bancorp_connector.py ./korenet_infrastructure/banking_rails/us_bancorp_connector.py
 # COPY korenet_infrastructure/banking_rails/us_gl_journal.py ./korenet_infrastructure/banking_rails/us_gl_journal.py
 # COPY korenet_infrastructure/banking_rails/wells_fargo_connector.py ./korenet_infrastructure/banking_rails/wells_fargo_connector.py
+# COPY korenet_infrastructure/cosmos_address.py ./korenet_infrastructure/cosmos_address.py
 # COPY korenet_infrastructure/banking_rails/zig_rail_connector.py ./korenet_infrastructure/banking_rails/zig_rail_connector.py
 # COPY korenet_infrastructure/gates/autonomy_latch.py ./korenet_infrastructure/gates/autonomy_latch.py
 # COPY korenet_infrastructure/genesis/__init__.py ./korenet_infrastructure/genesis/__init__.py
@@ -4971,7 +4975,7 @@ RUN apt-get -o Acquire::Retries=5 update \
 # Azure SDK for the corridor.scored publish path (RB-CORRIDOR-RESCORE-001).
 # Binary wheels exist for cryptography/azure-identity so no build toolchain is
 # required. --break-system-packages is needed on PEP 668 Debian Python.
-RUN pip3 install --no-cache-dir --break-system-packages --quiet --progress-bar off azure-servicebus azure-identity azure-storage-blob==12.30.1 cryptography pyyaml eth-account==0.13.7 PyJWT reportlab pyodbc defusedxml==0.7.1 asyncpg==0.30.0
+RUN pip3 install --no-cache-dir --break-system-packages --quiet --progress-bar off azure-servicebus azure-identity azure-keyvault-secrets==4.9.0 azure-storage-blob==12.30.1 cryptography pyyaml eth-account==0.13.7 pycryptodome==3.23.0 PyJWT reportlab pyodbc defusedxml==0.7.1 asyncpg==0.30.0
 
 # Microsoft ODBC Driver for SQL Server — required by Scripts/korenet_mssql.py
 # (post-cutover Azure SQL lane used by CSRB funding and the eternal seal).
