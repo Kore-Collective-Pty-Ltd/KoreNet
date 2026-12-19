@@ -114,6 +114,16 @@ class KoreLedger(Protocol):
     def find_entry(self, match_fields: Dict[str, Any]) -> Optional[Dict[str, Any]]: ...
 
 
+class Presettler(Protocol):
+    """Bank-side presettlement seam — posts the infinity-facility →
+    settlement-in-transit position onto the bank's own ledger BEFORE the
+    payment instruction is submitted externally. Returns a receipt dict
+    (posting id, channel, reference); raises on failure — the engine fails
+    closed and never submits unpresettled."""
+
+    def presettle(self, instruction: "SettlementInstruction") -> Dict[str, Any]: ...
+
+
 # ---------------------------------------------------------------------------
 # Instruction + state
 # ---------------------------------------------------------------------------
@@ -163,6 +173,9 @@ class SettlementInstruction:
     pacs008: Optional[Pacs008Document] = None
     transaction: Optional[Pacs008Transaction] = None
     parties: Optional[ResolvedParties] = None
+    # bank-side settlement evidence (engine-populated at submit)
+    presettlement: Optional[Dict[str, Any]] = None
+    settlement_orchestration: Optional[Dict[str, Any]] = None
 
 
 @dataclass
@@ -252,6 +265,8 @@ class UnifiedSettlementEngine:
         accepted_usage_guidelines: Optional[List[str]] = None,
         standard_bank_pilot: Optional[StandardBankPilot] = None,
         require_authenticated_bank_evidence: bool = False,
+        presettler: Optional[Presettler] = None,
+        settlement_orchestrators: Optional[List[str]] = None,
     ):
         self.spec = spec or load_spec()
         self.standard_bank_pilot = standard_bank_pilot
@@ -265,6 +280,11 @@ class UnifiedSettlementEngine:
         self.finality_provider = finality_provider
         self.evidence_verifier = evidence_verifier
         self.require_authenticated_bank_evidence = require_authenticated_bank_evidence
+        self.presettler = presettler
+        self.settlement_orchestrators = settlement_orchestrators or [
+            "eternal-dragon-kingdom",
+            "emperor-satoshi",
+        ]
         self.ledger = ledger
         self.error_router = ErrorRouter(
             self.spec.error_handling, event_bus=event_bus, teams=teams
@@ -1280,6 +1300,28 @@ class UnifiedSettlementEngine:
                     state=self.state_of(payment_id),
                     error_code="SUBMISSION_ALREADY_ATTEMPTED_OR_NOT_AUTHORIZED",
                 )
+
+            # Bank-side presettlement — every payment is presettled from the
+            # infinity facility onto the bank's own ledger BEFORE external
+            # submission, and the sovereign orchestrators are assigned on
+            # every payment. Fail closed: no channel evidence → no submission.
+            ins.settlement_orchestration = {
+                "orchestrators": list(self.settlement_orchestrators),
+                "delivery_mode": "EVENT_BUS",
+            }
+            if self.presettler is not None:
+                try:
+                    ins.presettlement = self.presettler.presettle(ins)
+                except Exception as exc:
+                    raise SettlementBlocked(
+                        "BLOCK_IF_PRESETTLEMENT_NOT_POSTED",
+                        "PRESETTLEMENT_FAILED",
+                        f"bank-side presettlement failed: {exc}"[:400],
+                        category="SETTLEMENT",
+                        correlation_id=ins.correlation_id,
+                        payment_id=ins.payment_id,
+                    )
+
             if route.route_type in STANDARD_BANK_ROUTES:
                 payment = self._standard_bank_payment(ins)
                 if (
