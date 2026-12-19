@@ -145,11 +145,7 @@ deployment-orchestrator:
     fabricData: fabric-data.default.svc.cluster.local
     korenetApi: korenet-api.default.svc.cluster.local
     # Azure Service Bus - no in-cluster RabbitMQ
-<<<<<<< origin/main
     azureServiceBus: korenet-sbus-alias.servicebus.windows.net
-=======
-    azureServiceBus: korenet-servicebus-premium.servicebus.windows.net
->>>>>>> e825439803fa980310c513c4d8e9dcba54a47a0f
     # Azure Cache for Redis
     redisMaster: redis-korenet-cjyr25pvnbxgm.redis.cache.windows.net
     # Azure SQL
@@ -314,15 +310,9 @@ deployment-orchestrator:
     hooks: hooks.korenet.cloud
     elite: elite.korenet.cloud
   messageBus:
-<<<<<<< origin/main
     # Azure Service Bus - korenet-sbus-alias.servicebus.windows.net
     type: azureServiceBus
     connectionString: "Endpoint=sb://korenet-sbus-alias.servicebus.windows.net/;SharedAccessKeyName=RootManageSharedAccessKey"
-=======
-    # Azure Service Bus - korenet-servicebus-premium.servicebus.windows.net
-    type: azureServiceBus
-    connectionString: "Endpoint=sb://korenet-servicebus-premium.servicebus.windows.net/;SharedAccessKeyName=RootManageSharedAccessKey"
->>>>>>> e825439803fa980310c513c4d8e9dcba54a47a0f
     # Connection string sourced from Azure Key Vault: koreconfigsa/ServiceBus-ConnectionString
     namespace: korenet-servicebus-premium
     # Legacy RabbitMQ disabled - using Azure Service Bus
@@ -1008,11 +998,7 @@ azureSql:
   # Do not enable an in-cluster database release in this umbrella chart.
   enabled: false
 azureServiceBus:
-<<<<<<< origin/main
   # Azure Service Bus - korenet-sbus-alias.servicebus.windows.net
-=======
-  # Azure Service Bus - korenet-servicebus-premium.servicebus.windows.net
->>>>>>> e825439803fa980310c513c4d8e9dcba54a47a0f
   # Connection string sourced from Azure Key Vault: koreconfigsa/ServiceBus-ConnectionString
   enabled: true
   namespace: korenet-servicebus-premium
@@ -3009,11 +2995,7 @@ migrationRunnerCron:
   schedule: "0 2 * * *"
   image:
     repository: korenetsacr.azurecr.io/korenet/migration-runner
-<<<<<<< origin/main
     tag: "20261219-95c75db77e-resync2"
-=======
-    tag: "20261205-eb87091b2b-sqlserver"
->>>>>>> e825439803fa980310c513c4d8e9dcba54a47a0f
 
 workflow-job:
   enabled: true
