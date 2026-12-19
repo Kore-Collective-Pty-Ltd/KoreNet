@@ -24,6 +24,11 @@ public static class StpServiceCollectionExtensions
         services.AddSingleton<ReconciliationEngine>();
         services.AddSingleton<UnknownOutcomeResolver>();
         services.AddSingleton<RouteEngine>();
+        // Bank-side settlement extension: presettlement poster, bank-ack gate,
+        // sovereign orchestration (Eternal Dragon Kingdom + Emperor Satoshi).
+        services.AddSingleton<IBankSidePoster, InMemoryBankSidePoster>();
+        services.AddSingleton<IBankAckSource, StoreBankAckSource>();
+        services.AddSingleton<ISettlementOrchestratorAgents, ManifestSettlementOrchestratorAgents>();
         services.AddSingleton<StpOrchestrator>();
 
         // Eleven unified rail adapters (handoff routeEngine.supportedAdapters).
@@ -75,6 +80,13 @@ public static class StpServiceCollectionExtensions
         services.AddSingleton<ReconciliationEngine>();
         services.AddSingleton<UnknownOutcomeResolver>();
         services.AddSingleton<RouteEngine>();
+
+        // Bank-side settlement extension — real fleet bindings: bank GL/account
+        // posting seam with DLT failover, store+upstream bank-ack evidence, and
+        // Eternal Dragon Kingdom + Emperor Satoshi orchestration on every payment.
+        services.AddSingleton<IBankSidePoster, Stp.Module.Fleet.FleetBankSidePoster>();
+        services.AddSingleton<IBankAckSource, Stp.Module.Fleet.FleetBankAckSource>();
+        services.AddSingleton<ISettlementOrchestratorAgents, Stp.Module.Fleet.FleetSettlementOrchestratorAgents>();
         services.AddSingleton<StpOrchestrator>();
         services.AddHostedService<ReconciliationMonitor>();
 
