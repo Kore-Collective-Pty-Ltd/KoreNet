@@ -10,14 +10,15 @@ namespace Stp.Module.Fleet;
 /// Fleet bank-side settlement bindings — the real surfaces behind the
 /// bank-side extension:
 ///
-///   IBankSidePoster
-///     BANK_GL channel  → configured bank-side GL/account posting endpoint
-///                        (Stp:Fleet:BankSideGlEndpoint). Unavailable or
-///                        refusing → DLT failover.
-///     KORECHAIN_DLT    → korechain-settlement asset transfer from the
-///                        infinity/nostro facility to settlement-in-transit —
-///                        the owner-directed failover for both the API call
-///                        and the presettlement.
+///   IBankSidePoster — posts onto the ACTUAL bank's own ledger, in order:
+///     1. CORE_BANKING  → CoreBanking.Connectors posting/execute against the
+///                        bank's real core (Temenos/Finacle/Flexcube/…) via
+///                        Stp:Fleet:CoreBankingConnectorsUrl + BankSideConnectorId
+///                        (per-transfer override: RoutingAttributes
+///                        ["coreBankingConnectorId"]).
+///     2. BANK_GL       → configured generic bank-side GL endpoint
+///                        (Stp:Fleet:BankSideGlEndpoint).
+///     3. KORECHAIN_DLT → DLT failover when both bank seams are unoperable.
 ///
 ///   IBankAckSource
 ///     Store-backed verified ack (ingested via the STP API) plus an optional
@@ -47,7 +48,12 @@ public sealed class FleetBankSidePoster : IBankSidePoster
 
     public async Task<BankSidePostingReceipt> PostPresettlementAsync(CanonicalTransfer t, CancellationToken ct)
     {
-        // 1: bank-side GL/account posting — the primary channel.
+        // 1: the bank's own core ledger — the primary channel.
+        var core = await TryCoreBankingPostAsync(t, StpOpKinds.Presettlement,
+            _opt.InfinityFacilityAccountId, _opt.SettlementInTransitAccountId, ct);
+        if (core is not null) return core;
+
+        // 2: configured bank-side GL/account posting endpoint.
         if (!string.IsNullOrWhiteSpace(_opt.BankSideGlEndpoint))
         {
             try
@@ -110,6 +116,94 @@ public sealed class FleetBankSidePoster : IBankSidePoster
         return await PostDltPresettlementAsync(t, ct);
     }
 
+    /// <summary>
+    /// Post a settlement instruction through the bank's actual core banking
+    /// connector (CoreBanking.Connectors → the bank's own ledger). Returns the
+    /// receipt on POSTED, null when the channel is unconfigured or the bank
+    /// refused (caller falls through to the next channel), and throws on an
+    /// indeterminate posting state — a PENDING/HELD bank posting may still
+    /// complete, so failing over would double the position.
+    /// </summary>
+    private async Task<BankSidePostingReceipt?> TryCoreBankingPostAsync(
+        CanonicalTransfer t, string kind, string accountId, string? counterpartyAccount,
+        CancellationToken ct, BankAckEvidence? ack = null)
+    {
+        var connectorId = t.RoutingAttributes.TryGetValue("coreBankingConnectorId", out var routed)
+            && !string.IsNullOrWhiteSpace(routed) ? routed : _opt.BankSideConnectorId;
+        if (string.IsNullOrWhiteSpace(connectorId) || string.IsNullOrWhiteSpace(_opt.CoreBankingConnectorsUrl))
+            return null;
+
+        var url = $"{_opt.CoreBankingConnectorsUrl.TrimEnd('/')}/api/v1/connectors/" +
+                  $"{Uri.EscapeDataString(connectorId)}/posting/execute";
+        var resp = await _http.PostSignedAsync(url, new
+        {
+            accountId,
+            amount = t.Amount,
+            currency = t.Currency,
+            postingType = kind,
+            valueDate = DateTime.UtcNow.ToString("yyyy-MM-dd"),
+            reference = $"{kind}:{t.PaymentId}",
+            counterpartyAccount,
+            counterpartyName = t.Beneficiary.LegalName,
+            remittanceInfo = $"{kind} {t.PaymentId} corr {t.CorrelationId}" +
+                             (ack is not null ? $" bankRef {ack.BankReference}" : ""),
+            uetr = t.ExternalReference,
+            authorizedBy = "stp-settlement-pipeline",
+            paymentId = t.PaymentId,
+            executionId = $"{t.IdempotencyKey}-{kind.ToLowerInvariant()}"
+        }, t, ct);
+
+        if (!resp.IsSuccessStatusCode)
+        {
+            _log.LogWarning(
+                "core-banking posting {Kind} for {PaymentId} refused: HTTP {Status} — next channel",
+                kind, t.PaymentId, (int)resp.StatusCode);
+            return null;
+        }
+
+        var body = await resp.Content.ReadAsStringAsync(ct);
+        var doc = JsonSerializer.Deserialize<JsonElement>(body, FleetJson.Opts);
+        string? Str(params string[] names)
+        {
+            foreach (var n in names)
+                if (doc.TryGetProperty(n, out var v) && v.ValueKind == JsonValueKind.String)
+                    return v.GetString();
+            return null;
+        }
+        var success = doc.TryGetProperty("success", out var s) && s.ValueKind == JsonValueKind.True;
+        var state = Str("postingState", "posting_state", "state") ?? "UNKNOWN";
+        var txId = Str("transactionId", "transaction_id", "postingId", "posting_id");
+
+        if (success && string.Equals(state, "POSTED", StringComparison.OrdinalIgnoreCase))
+        {
+            _log.LogInformation(
+                "{Kind} for {PaymentId} POSTED on bank core {Connector} (tx {Tx})",
+                kind, t.PaymentId, connectorId, txId);
+            return new BankSidePostingReceipt
+            {
+                PostingId = txId ?? $"{kind}-{t.PaymentId}",
+                Kind = kind,
+                Channel = $"CORE_BANKING:{connectorId}",
+                Reference = txId ?? $"{kind}:{t.PaymentId}",
+                FacilityAccountId = _opt.InfinityFacilityAccountId,
+                SettlementAccountId = _opt.SettlementInTransitAccountId
+            };
+        }
+
+        if (!success || state is "REJECTED" or "REVERSED")
+        {
+            _log.LogWarning(
+                "core-banking posting {Kind} for {PaymentId} refused by {Connector}: {State} {Err}",
+                kind, t.PaymentId, connectorId, state, Str("errorMessage", "rejectReason", "error"));
+            return null;
+        }
+
+        // PENDING / HELD / SUSPENSE / UNKNOWN — the bank may still complete it.
+        throw new InvalidOperationException(
+            $"core-banking posting {kind} for {t.PaymentId} indeterminate on {connectorId}: {state}" +
+            (txId is not null ? $" (tx {txId})" : ""));
+    }
+
     private async Task<BankSidePostingReceipt> PostDltPresettlementAsync(CanonicalTransfer t, CancellationToken ct)
     {
         var asset = _opt.DltPresettlementAsset;
@@ -158,9 +252,14 @@ public sealed class FleetBankSidePoster : IBankSidePoster
 
     public async Task<BankSidePostingReceipt> PostBankCreditAsync(CanonicalTransfer t, BankAckEvidence ack, CancellationToken ct)
     {
-        // The verified bank ack IS the credit evidence — "after ack the bank
-        // credits". The GL/account posting mirrors that credit bank-side when
-        // the seam is operable; when it is not, the receipt honestly reports
+        // 1: the bank's own core ledger — settlement-in-transit → beneficiary.
+        var core = await TryCoreBankingPostAsync(t, StpOpKinds.BankCredit,
+            _opt.SettlementInTransitAccountId, t.Destination.Address, ct, ack);
+        if (core is not null) return core;
+
+        // 2: the verified bank ack IS the credit evidence — "after ack the
+        // bank credits". The GL/account posting mirrors that credit bank-side
+        // when a seam is operable; when none is, the receipt honestly reports
         // the ack-evidence channel rather than claiming a mirror post.
         if (string.IsNullOrWhiteSpace(_opt.BankSideGlEndpoint))
         {
@@ -209,10 +308,20 @@ public sealed class FleetBankSidePoster : IBankSidePoster
 
     public async Task ReleasePresettlementAsync(CanonicalTransfer t, CancellationToken ct)
     {
-        // GL-channel presettlements are reversed on the bank-side seam.
-        // KORECHAIN_DLT presettlements are NEVER auto-reversed — a chain
-        // reversal is a treasury operation, not a silent transaction; the
-        // release is evidence-logged for treasury instead.
+        // Bank-core presettlements are reversed on the bank's own ledger;
+        // generic GL-channel presettlements on that seam. KORECHAIN_DLT
+        // presettlements are NEVER auto-reversed — a chain reversal is a
+        // treasury operation, not a silent transaction; the release is
+        // evidence-logged for treasury instead. Best-effort throughout.
+        try
+        {
+            await TryCoreBankingPostAsync(t, StpOpKinds.PresettlementRelease,
+                _opt.SettlementInTransitAccountId, _opt.InfinityFacilityAccountId, ct);
+        }
+        catch (Exception ex)
+        {
+            _log.LogWarning(ex, "core-banking presettlement release failed for {PaymentId}", t.PaymentId);
+        }
         if (!string.IsNullOrWhiteSpace(_opt.BankSideGlEndpoint))
         {
             try
