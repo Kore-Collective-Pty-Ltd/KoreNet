@@ -5,6 +5,7 @@ using KoreNet.AzureSql.Entities.Omega;
 using KoreNet.AzureSql.Grpc;
 using KoreNet.AzureSql.Mqsga;
 using KoreNet.AzureSql.Omega;
+using KoreNet.AzureSql.Security;
 using KoreNet.AzureSql.Services;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging.Abstractions;
@@ -31,7 +32,8 @@ public class OmegaCertificationTests
         var db = new KoreNetSqlDbContext(options);
         var signer = new HmacOmegaSealSigner(SignerKey, signerId);
         return (db, new OmegaCertificationGrpcService(
-            db, signer, NullLogger<OmegaCertificationGrpcService>.Instance));
+            db, signer, NullLogger<OmegaCertificationGrpcService>.Instance,
+            new CertificationBoundarySecurity(null, failClosed: false)));
     }
 
     private static string Sha256Of(int i) => i.ToString("x64");
