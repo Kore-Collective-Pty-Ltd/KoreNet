@@ -79,7 +79,8 @@ namespace KoreNet.API.Controllers
                     memo: request.Memo,
                     idempotencyKey: request.IdempotencyKey ?? $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}",
                     bypassBitcoinCore: request.BypassBitcoinCore,
-                    useHotWallet: request.UseHotWallet
+                    useHotWallet: request.UseHotWallet,
+                    approvalRequestId: request.ApprovalRequestId
                 );
                 if (result.Success)
                 {
@@ -295,5 +296,8 @@ namespace KoreNet.API.Controllers
         public bool MfaVerified { get; set; }
         public bool ZeroTrustBypass { get; set; }
         public string SignedBy { get; set; }
+
+        /// <summary>Maker-checker approval authorising this exact withdrawal — required by the gate.</summary>
+        public string ApprovalRequestId { get; set; }
     }
 }
