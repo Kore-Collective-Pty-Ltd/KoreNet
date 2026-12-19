@@ -85,7 +85,17 @@ def _verify_lick(r: dict) -> tuple[bool, str]:
 
 
 def _institution(connector_id: str):
-    return _INSTITUTIONS.get(connector_id) or _INSTITUTIONS.get(connector_id.lower())
+    inst = _INSTITUTIONS.get(connector_id) or _INSTITUTIONS.get(connector_id.lower())
+    # Converged connector keys are kept as {"aliasOf": canonical} stubs so
+    # postings addressed to a forked key resolve to the canonical institution.
+    seen = {connector_id, connector_id.lower()}
+    while isinstance(inst, dict) and inst.get("aliasOf"):
+        target = inst["aliasOf"]
+        if target in seen:
+            return None
+        seen.add(target)
+        inst = _INSTITUTIONS.get(target) or _INSTITUTIONS.get(target.lower())
+    return inst
 
 
 def _resolve_vault(inst: dict, account_id: str, counterparty_account: str, posting_type: str) -> str | None:
