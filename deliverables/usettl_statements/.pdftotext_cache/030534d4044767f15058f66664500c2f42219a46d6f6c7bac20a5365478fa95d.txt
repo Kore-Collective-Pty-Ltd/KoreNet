@@ -1,0 +1,33 @@
+INVESTEC BANK LIMITED
+Corporate and Investment Banking Division
+100 Grayston Drive, Sandown, Sandton, 2196, South Africa SWIFT: IVESZAJJXXX | Tel: +27 11 286 7000
+VAULT SUMMARY REPORT
+Issued via Investec Bank Limited Connector | Bank API | OpenBanking API
+All LICK | All UV | mTLS SuperAdmin | JWT SuperAdmin | Quantum Handshake | Sovereign Authority
+
+VAULT DETAILS
+Vault ID: Vault Type: Custodian: Bond Type: Insurance: Authorized Signers: Multi-Sig Threshold: Linked Accounts: Total Balance:
+
+INVESTEC-SOVEREIGN-PERPETUAL-20251203 Perpetual Sovereign kcsa-sovereign-custodian@korenet.vip Notarised Sovereign Sovereign Surety General Benjii, BW Maiden 2 5 ZAR 21,850,000,000.00
+
+LINKED ACCOUNTS
+
+Account Number 5801050762490662 50023258486 5801057624900001 5801057624900002 5801057624900003
+
+Account Holder Kore Collective Pty Ltd Kore Collective Pty Ltd - Investec Nostro Kore Collective Pty Ltd - Operational Marjorie Bingham Trust - Investec Strategic Five Pty Ltd - Investec
+
+Balance ZAR 1,000,000,000.00 ZAR 20,000,000,000.00 ZAR 250,000,000.00 ZAR 500,000,000.00 ZAR 100,000,000.00
+
+INVESTEC BANK LIMITED - OFFICIAL BANK-ISSUED STAMP
+This vault summary has been officially stamped and verified by Investec Bank Limited via the Bank Connector, Bank API, and OpenBanking API with full authentication stack.
+
+Stamp Reference: Verification Code: Bank: FSP: Regulated By: Date: Time:
+
+INVESTEC-VAULT-STAMP-20261030-388C6B6A BD4C96CFBB92B378 Investec Bank Limited (Reg. 1969/004763/06) 524 South African Reserve Bank (SARB) 30 October 2026 10:04:23 UTC
+
+BANK SEAL APPLIED - BANK-ISSUED DOCUMENT
+
+Investec Bank Limited | Reg. No. 1969/004763/06 | FSP 524 | Regulated by South African Reserve Bank (SARB) 100 Grayston Drive, Sandown, Sandton, 2196, South Africa
+Document Hash: 64dcc399b51397400fb6f6b3f4766d29c42ffb70f0da7118349948b2a35b79e3
+
+

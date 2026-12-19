@@ -62,9 +62,6 @@ export const LoginPage: React.FC<LoginPageProps> = ({ onLogin }) => {
             <a href={m365Href} className="login-button login-button-m365">
               Sign in with Microsoft 365
             </a>
-            <a href={`${m365Href}&switch=1`} className="login-button login-button-m365">
-              Use a different Microsoft account
-            </a>
             <div className="login-divider"><span>or use KoreNet credentials</span></div>
           </>
         )}

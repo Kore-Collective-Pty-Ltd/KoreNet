@@ -8,6 +8,7 @@ metadata:
   annotations:
     argocd.argoproj.io/sync-options: Replace=true
 spec:
+  revisionHistoryLimit: {{ .Values.revisionHistoryLimit | default 2 }}
   {{- if not .Values.autoscaling.enabled }}
   replicas: {{ .Values.replicaCount }}
   {{- end }}
@@ -30,6 +31,7 @@ spec:
           ports:
             - containerPort: 8080
           env:
+<<<<<<< origin/main
             - name: Teams__ApprovalPersistence__ExpectedDatabase
               value: KoreNetProd
             - name: ConnectionStrings__KoreNetDb
@@ -37,12 +39,20 @@ spec:
                 secretKeyRef:
                   name: korenet-secrets
                   key: database-connection-string
+=======
+>>>>>>> e825439803fa980310c513c4d8e9dcba54a47a0f
             - name: ConnectionStrings__SqlServerConnection
               valueFrom:
                 secretKeyRef:
                   name: korenet-secrets
                   key: sql-connection-string
-
+            - name: Teams__ApprovalPersistence__ExpectedDatabase
+              value: KoreNetProd
+            - name: ConnectionStrings__KoreNetDb
+              valueFrom:
+                secretKeyRef:
+                  name: korenet-secrets
+                  key: database-connection-string
             - name: ASPNETCORE_URLS
               value: "http://+:8080"
             - name: Omega__SqlServer
@@ -116,13 +126,8 @@ spec:
             - name: ConnectionStrings__FabricDb
               valueFrom:
                 secretKeyRef:
-                  name: korenet-postgres-conn
-                  key: ConnectionStrings__FabricDb
-            - name: ConnectionStrings__PostgresConnection
-              valueFrom:
-                secretKeyRef:
                   name: korenet-secrets
-                  key: postgres-connection-string
+                  key: database-connection-string
             - name: ConnectionStrings__FabricSqlDb
               valueFrom:
                 secretKeyRef:
@@ -132,11 +137,6 @@ spec:
               value: sqlserver
             - name: FABRIC_DB_PROVIDER
               value: sqlserver
-            - name: POSTGRES_CONNECTION_STRING
-              valueFrom:
-                secretKeyRef:
-                  name: korenet-secrets
-                  key: postgres-connection-string
             - name: ENCRYPTION_KEY
               valueFrom:
                 secretKeyRef:

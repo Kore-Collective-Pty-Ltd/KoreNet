@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Close Standard Bank overdraft bank-side PENDING_ACTIVATION (SBZAZAJJ / 421058796).
+"""Close Standard Bank overdraft bank-side PENDING_ACTIVATION (SBZAZAJJ / REMOVED_SOURCE_ACCOUNT).
 
 POST bank-proxy overdraft activate + channel refresh + credit allocate with sovereign override.
 Evidence: deployments/sovereign_evidence/signoff_overrides/SBZAZAJJ/overdraft-activation-SOV-STD-OD-URGENT-20260521.json
@@ -8,6 +8,10 @@ Usage:
     python Scripts/fix_standard_bank_overdraft_urgent.py [--dry-run]
 """
 from __future__ import annotations
+
+raise RuntimeError(
+    "RETIRED: target treasury account removed; overdraft activation cannot run until a replacement account is re-onboarded and a new reviewed binding is approved."
+)
 
 import argparse
 import json
@@ -440,7 +444,7 @@ EVIDENCE = (
 )
 
 SWIFT = "SBZAZAJJ"
-ACCOUNT = "421058796"
+ACCOUNT = "REMOVED_SOURCE_ACCOUNT"
 OD_LIMIT = 50_000_000
 
 

@@ -1,0 +1,55 @@
+       ESWATINI DEVELOPMENT AND SAVINGS BANK
+
+                                    Corporate and Investment Banking Division
+
+                                                                                              SZ
+                                                                                  SWIFT: SDSBSZMB
+
+                      VAULT SUMMARY REPORT
+
+Issued via Eswatini Development And Savings Bank Connector | Bank API | OpenBanking API
+
+                            All LICK | All UV | mTLS SuperAdmin | JWT SuperAdmin | Quantum Handshake | Sovereign Authority
+
+VAULT DETAILS               SDSBSZMB_CORRIDOR
+                            Corridor Settlement
+      Vault ID:             kcsa-sovereign-custodian@korenet.vip
+      Vault Type:           Notarised Sovereign
+      Custodian:            Sovereign Surety
+      Bond Type:            Bryan Wayne Maiden, General Benjii
+      Insurance:            2
+      Authorized Signers:   3
+      Multi-Sig Threshold:  SZL 0.00
+      Linked Accounts:
+      Total Balance:
+
+LINKED ACCOUNTS
+
+Account Number              Account Holder                                              Balance
+                                                                                        SZL 0.00
+SDSBSZMB-TREASURY-SZKLore Collective Pty Ltd - Eswatini Development And Savings Bank    SZL 0.00
+                                                                                        SZL 0.00
+SDSBSZMB-SETTLEMENT-KSoZreL Collective Pty Ltd - Eswatini Development And Savings Bank
+
+SDSBSZMB-NOSTRO-SZL Kore Collective Pty Ltd - Eswatini Development And Savings Bank
+
+                           ESWATINI DEVELOPMENT AND SAVINGS BANK - OFFICIAL BANK-ISSUED STAMP
+
+This vault summary has been officially stamped and verified by Eswatini Development And Savings Bank via the Bank Connector, Bank API, and OpenBanking API with
+                                                                                                full authentication stack.
+
+Stamp Reference:            SDSBSZMB-VAULT-STAMP-20261030-6FC0F94D
+Verification Code:          A56FCB1E4B87C40B
+Bank:                       Eswatini Development And Savings Bank (Reg. N/A)
+FSP:                        N/A
+Regulated By:               National Regulator
+Date:                       30 October 2026
+Time:                       17:33:55 UTC
+
+                            BANK SEAL APPLIED - BANK-ISSUED DOCUMENT
+
+                            Eswatini Development And Savings Bank | Reg. No. N/A | FSP N/A | Regulated by National Regulator
+                                                                                              SZ
+
+                                Document Hash: 89b04986c3762ee53334fb71db49cec809a2be907daf3f1b4be006a3baa1522a
+

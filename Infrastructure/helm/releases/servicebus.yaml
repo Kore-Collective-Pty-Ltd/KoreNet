@@ -1,5 +1,13 @@
+<<<<<<< origin/main
 enabled: true
 connectionString: ${SERVICEBUS_CONNECTION_STRING}
 namespace: korenet-sbus-alias.servicebus.windows.net
 helmInstance: korenet-akskoreneet
 fullnameOverride: korenet-akskoreneet-servicebus
+=======
+enabled: true
+connectionString: ${SERVICEBUS_CONNECTION_STRING}
+namespace: korenet-servicebus-premium.servicebus.windows.net
+helmInstance: korenet-akskoreneet
+fullnameOverride: korenet-akskoreneet-servicebus
+>>>>>>> e825439803fa980310c513c4d8e9dcba54a47a0f

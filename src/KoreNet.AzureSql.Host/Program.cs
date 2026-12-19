@@ -3,6 +3,7 @@ using KoreNet.AzureSql;
 using KoreNet.AzureSql.Configuration;
 using KoreNet.AzureSql.Host;
 using KoreNet.AzureSql.Omega;
+using KoreNet.AzureSql.Security;
 using KoreNet.AzureSql.Services;
 using KoreNet.OmegaEngine.Extensions;
 using Microsoft.AspNetCore.Diagnostics.HealthChecks;
@@ -35,7 +36,25 @@ builder.Services.AddDbContext<KoreNetSqlDbContext>(o =>
         sql.EnableRetryOnFailure(3, TimeSpan.FromSeconds(5), null);
     }));
 
-builder.Services.AddGrpc(o => o.EnableDetailedErrors = builder.Environment.IsDevelopment());
+// F01 remediation: authenticated caller identity for the Omega/MQSGA mutation
+// boundary. Reads remain open; writes require the signed caller proof whenever
+// the HMAC key is configured, and always fail closed in Production when it is not.
+var certificationBoundarySecurity = CertificationBoundarySecurity.FromEnvironment(
+    builder.Environment.EnvironmentName);
+builder.Services.AddSingleton(certificationBoundarySecurity);
+if (!certificationBoundarySecurity.HmacKeyConfigured)
+{
+    Console.Error.WriteLine(
+        "{\"severity\":\"WARNING\",\"source\":\"korenet-azuresql-host\"," +
+        "\"message\":\"KORENET_CERT_CALLER_HMAC_KEY_B64 unset or invalid — " +
+        "Omega/MQSGA mutations fail closed in Production\"}");
+}
+
+builder.Services.AddGrpc(o =>
+{
+    o.EnableDetailedErrors = builder.Environment.IsDevelopment();
+    o.Interceptors.Add<CertificationBoundaryGrpcInterceptor>();
+});
 builder.Services.AddGrpcReflection();
 builder.Services.AddHealthChecks()
     .AddDbContextCheck<KoreNetSqlDbContext>("azure-sql");

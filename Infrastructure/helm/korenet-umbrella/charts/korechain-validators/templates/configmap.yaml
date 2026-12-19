@@ -23,7 +23,7 @@ data:
     rpcallowip=0.0.0.0/0
     rpcport=8332
     rpcuser=korenet
-    rpcpassword=<redacted:rotate>
+    rpcpassword=korenet_secure_rpc_password_change_in_production
 
     # Performance - Supersonic Mode
     dbcache=65536

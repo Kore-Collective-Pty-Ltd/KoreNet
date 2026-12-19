@@ -1,0 +1,166 @@
+                                         CITIBANK, N.A.
+
+                                       Corporate and Investment Banking Division
+
+                                                   388 Greenwich Street, New York, NY 10013, United States
+                                                               SWIFT: CITIUS33 | Tel: +1 212 559 1000
+
+                               OFFICIAL BANK STATEMENT
+
+                       Issued via Citibank, N.A. Connector | Bank API | OpenBanking API
+
+                       All LICK | All UV | mTLS SuperAdmin | JWT SuperAdmin | Quantum Handshake | Sovereign Authority
+
+DOCUMENT REFERENCE          CITIBANK_NY/STMT/20261030/85225684935/0F9A0793
+                            30102610/11647D4C-7C0E-476C-BB52-3405XX
+      Document Reference:   01 August 2026 to 30 October 2026
+      KoreID:               30 October 2026 at 10:04:23 UTC
+      Statement Period:     Kore Collective Pty Ltd (2020/118214/07)
+      Generated:            BANK VERIFIED - AUTHENTIC
+      Entity:
+      Verification Status:
+
+1. ACCOUNT INFORMATION
+
+Account Number:             85225684935
+Account Holder:             NEMSL -- Operational
+Account Type:               Operational Account
+Category:                   OPERATIONAL
+Bank:                       Citibank, N.A.
+SWIFT/BIC:                  CITIUS33
+Branch:                     Citibank Corporate Treasury -- New York
+Currency:                   USD
+Status:                     ACTIVE
+APO State:                  SPENDABLE
+
+2. CURRENT BALANCE & FINANCIAL SUMMARY
+
+Current Balance:            USD 1,000,000,000.00
+Credit Line:                USD 5,000,000,000.00 (Operational Facility)
+Total Available:            USD 6,000,000,000.00
+Liquidity Pool:             CITI-NEM-USD-POOL (USD 110,000,000,000.00)
+Vault Pairing:              CITIBANK-NEM-SOVEREIGN-PERPETUAL
+Holds/Encumbrances:         NONE
+Pending Transactions:       NONE
+
+3. STATEMENT PERIOD SUMMARY
+
+Period:                     01 August 2026 to 30 October 2026 (90 days)
+Opening Balance:            USD 1,000,000,000.00
+Total Credits:              USD 0.00
+Total Debits:                           USD 0.00
+Closing Balance:                        USD 1,000,000,000.00
+Statement Status:                       COMPLETE - NO TRANSACTIONS IN PERIOD
+
+4. ALL LICK AUTHENTICATION VARIANTS
+
+1.   any                                346901f0ebc37379ace8c4a5e4411d0a...
+                                        5077954e312408de70eb871405aa8db0...
+2.   uv                                 652df5b4df7b9341c14de3105c6beb53...
+                                        c0ce997566e150fe883b361915be8cc2...
+3.   omni_view                          829c9652222c4eb0f594295e4a7b5c9f...
+                                        2dd1b0460798718928464da72bec13fe...
+4.   omega_celestial                    3ace06538fe16d50ce5ef8f2c5ce2b4d...
+                                        ee04af5a9cd788d42f3e9be0807704da...
+5.   omega_quantum                      c96eed62656365a73eed6e6761237f48...
+                                        e75278397878ac8d4f12d2d082c2f401...
+6.   omega_ultra                        ca0c4233c0473349150d154fab81e2b8...
+                                        f2488fe5fb7af7a2282003f392b0fe51...
+7.   omega_omega                        16e9c4d9ca446682e464b9ce52e5065b...
+                                        73e18626078648ccde4c6710e8f23724...
+8.   omega_celestial_sovereign          700c15319e6aaf2d2fb8f855b1221145...
+                                        3ed7246df0a90f11e326dccb85715850...
+9.   omega_celestial_sovereign_quantum  0067e94f5219605b75912f7ab8d374a3...
+                                        3c39c83848a65384a904cd9d199e733c...
+10.  omega777                           06f36837795dc27b49fcdf9f58d8340e...
+                                        59a6361c9a8ce9cf92ef244ab6fecd77...
+11.  infinity_prime                     ac82d8daf0c42233ed0d69a4e6d581a1...
+                                        5c904fce670bf10eba9e74a42c4d27ff...
+12.  omega_ultra_prime_infinity         2d793252d18389812efd998610755569...
+                                        c68270e4f40bb86f442431a0520e2052...
+13.  omega_ultra_prime_infinity_plus    6695e022f950a9bff7ac86f84b1ed44e...
+                                        a91202d36460046e3766663c2cc64cf4...
+14.  universal                          de1d90a00cfa193dcbeca55b2297cf13...
+
+15.  sovereign
+
+16.  omega_ultra_sovereign_universal
+
+17.  primeval_grandmaster
+
+18.  global_world_expert
+
+19.  passport_symbolic
+
+20.  omniversal_multiversal
+
+21.  genesis
+
+22.  celestial_sovereign_quantum
+
+23.  celestial_ultra
+
+24.  transcendental
+
+25.  apex_sovereign
+
+26.  totality_imax_global_audit
+
+27.  korenation_koreiso
+
+5. SOVEREIGN AUTHORITY SEAL
+
+Seal ID:                                SOV-AUTH-0E80E01A4557
+Authorized By:                          BW Maiden / General Benjii
+Multi-Signature:                        True (2-of-2)
+Seal Hash:                              880d43caf1faa61be148afd47772fc183e131db7f47f170b64676f89df533a0a...
+Status:                                 SEALED
+
+                                                  CITIBANK, N.A. - OFFICIAL BANK-ISSUED STAMP
+
+This bank statement has been officially stamped and verified by Citibank, N.A. via the Bank Connector, Bank API, and OpenBanking API with full authentication stack.
+
+Stamp Reference:                        CITIBANK_NY-STMT-STAMP-20261030-8903A48E
+Verification Code:                      CE6146400DB5316D
+Bank:                                   Citibank, N.A. (Reg. OCC-Charter-1461)
+FSP:                                    N/A
+Regulated By:                           Office of the Comptroller of the Currency (OCC)
+Date:                                   30 October 2026
+Time:                                   10:04:23 UTC
+
+                                        BANK SEAL APPLIED - BANK-ISSUED DOCUMENT
+DIGITAL NOTARIZATION & AUTHORIZED SIGNATURES
+
+Name:                    Bryan Wayne Maiden
+Title:                   Governor & Sovereign Architect
+Role:                    BW Maiden Governor
+Signature ID:            SIG-BWM-001
+Digital Signature:       3ab602a945afde8512793ebba879c8dc2a96e539...
+Date:                    30 October 2026
+
+Name:                    Kore Society Sovereign DAO Cooperative
+Title:                   Sovereign Entity
+Role:                    DAO Cooperative
+Signature ID:            SIG-KSSDC-001
+Digital Signature:       fd0ca19285623ff6af54820c40aac1a5c69a3379...
+Date:                    30 October 2026
+
+Name:                    General Benjii
+Title:                   General & Security Officer
+Role:                    Security Authority
+Signature ID:            SIG-GBJ-001
+Digital Signature:       28bb209b7ef00f7471da5dbb15396fbb8ec40bed...
+Date:                    30 October 2026
+
+Name:                    Notary Public
+Title:                   Certified Notary Public
+Role:                    Digital Notary Public
+Signature ID:            SIG-NP-001
+Digital Signature:       40984de716f7d1327dcf202345886a7927605a4a...
+Date:                    30 October 2026
+
+                    Citibank, N.A. | Reg. No. OCC-Charter-1461 | FSP N/A | Regulated by Office of the Comptroller of the Currency (OCC)
+                                                           388 Greenwich Street, New York, NY 10013, United States
+
+                                  Document Hash: 707490616124d0207babd87fcf68c44db790bd4413487406398e00acd0b76231
+

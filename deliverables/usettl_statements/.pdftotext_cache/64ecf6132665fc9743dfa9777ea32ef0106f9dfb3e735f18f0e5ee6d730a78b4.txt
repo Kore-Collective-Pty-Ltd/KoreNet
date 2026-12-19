@@ -1,0 +1,167 @@
+                                 BARCLAYS BANK PLC
+
+                                      Corporate and Investment Banking Division
+
+                                              1 Churchill Place, Canary Wharf, London E14 5HP, United Kingdom
+                                                             SWIFT: BARCGB22 | Tel: +44 20 7116 1000
+
+                            OFFICIAL BANK STATEMENT
+
+                  Issued via Barclays Bank PLC Connector | Bank API | OpenBanking API
+
+                       All LICK | All UV | mTLS SuperAdmin | JWT SuperAdmin | Quantum Handshake | Sovereign Authority
+
+DOCUMENT REFERENCE          BARCLAYS/STMT/20261030/BARC-USD-NOSTRO-001/073AA5C0
+                            30102610/A6F110D8-AEA0-461B-9848-1E58XX
+      Document Reference:   01 August 2026 to 30 October 2026
+      KoreID:               30 October 2026 at 10:04:23 UTC
+      Statement Period:     Kore Collective Pty Ltd (2020/118214/07)
+      Generated:            BANK VERIFIED - AUTHENTIC
+      Entity:
+      Verification Status:
+
+1. ACCOUNT INFORMATION
+
+Account Number:             BARC-USD-NOSTRO-001
+Account Holder:             Kore Collective Pty Ltd - USD Nostro
+Account Type:               Nostro (USD Correspondent)
+Category:                   TREASURY
+Bank:                       Barclays Bank PLC
+SWIFT/BIC:                  BARCGB22
+Branch:                     Barclays Corporate Banking
+Currency:                   USD
+Status:                     ACTIVE
+APO State:                  SPENDABLE
+
+2. CURRENT BALANCE & FINANCIAL SUMMARY
+
+Current Balance:            USD 10,000,000,000.00
+Credit Line:                USD 30,000,000,000.00 (Nostro Correspondent Facility)
+Total Available:            USD 40,000,000,000.00
+Liquidity Pool:             BARC-USD-POOL (USD 50,000,000,000.00)
+Vault Pairing:              BARCLAYS-SOVEREIGN-PERPETUAL-20251203
+Holds/Encumbrances:         NONE
+Pending Transactions:       NONE
+
+3. STATEMENT PERIOD SUMMARY
+
+Period:                     01 August 2026 to 30 October 2026 (90 days)
+Opening Balance:            USD 10,000,000,000.00
+Total Credits:              USD 0.00
+Total Debits:                           USD 0.00
+Closing Balance:                        USD 10,000,000,000.00
+Statement Status:                       COMPLETE - NO TRANSACTIONS IN PERIOD
+
+4. ALL LICK AUTHENTICATION VARIANTS
+
+1.   any                                2b4c0467320a8196291e924bef6e732a...
+                                        d51b3609666b1adc302afcbea27b4ce8...
+2.   uv                                 15b9da751f7b313d5483d42f89614770...
+                                        702aa75262052612b35d0ae93490f366...
+3.   omni_view                          48db6c86ebf5c038421f11ae832ae666...
+                                        d5f597ac3e3a3fd2ba05cacdccaf8aae...
+4.   omega_celestial                    eea7fc1657a5a830d27b85c2925dd035...
+                                        caf7571e681c808dd2247763f3054609...
+5.   omega_quantum                      14132a2e14c399ea1dd00ed1a63ba839...
+                                        a5d18a24fcbdc4439d2e6f5db290c059...
+6.   omega_ultra                        323c42514aef5aadbd1d39c7d0955461...
+                                        669fc36abb24cfb43d492b70fea42c2e...
+7.   omega_omega                        9b5d9ab329a0326159aae299fbb57f37...
+                                        798c922af8416b4a18224e6a301a3ee5...
+8.   omega_celestial_sovereign          10d2e8f37674515c4f33995ade21766c...
+                                        34c60a0352134d8857e3a5bb4aa7b2f6...
+9.   omega_celestial_sovereign_quantum  d6febafa672554c7ed1727084a0ee18e...
+                                        f75984e60c3607525eded651be5e32ba...
+10.  omega777                           6c55c870d8d0dcf958b9ba223616bbf9...
+                                        1f09c21a4753448b87891028d73813ff...
+11.  infinity_prime                     154ad65647ae3bf048f03cf3c62b17d1...
+                                        bb7e65db6c7c424ed31d3da4161cc833...
+12.  omega_ultra_prime_infinity         2c0185f8b9dedb24dde727987af3fe55...
+                                        fa9dc8fa0dd63a1625731cc61ae6751a...
+13.  omega_ultra_prime_infinity_plus    c3e231243f74cc1a519ee35721431bf2...
+                                        23cdcda9773a2a45866d9799c33a9f69...
+14.  universal                          4debf09fed9d422f09337c5695bd1ef3...
+
+15.  sovereign
+
+16.  omega_ultra_sovereign_universal
+
+17.  primeval_grandmaster
+
+18.  global_world_expert
+
+19.  passport_symbolic
+
+20.  omniversal_multiversal
+
+21.  genesis
+
+22.  celestial_sovereign_quantum
+
+23.  celestial_ultra
+
+24.  transcendental
+
+25.  apex_sovereign
+
+26.  totality_imax_global_audit
+
+27.  korenation_koreiso
+
+5. SOVEREIGN AUTHORITY SEAL
+
+Seal ID:                                SOV-AUTH-A9BF0289A45E
+Authorized By:                          BW Maiden / General Benjii
+Multi-Signature:                        True (2-of-2)
+Seal Hash:                              9c324ae79dba0366791c5c8afdc68523727b52b311955b7ba1c007951db6af0b...
+Status:                                 SEALED
+
+                                            BARCLAYS BANK PLC - OFFICIAL BANK-ISSUED STAMP
+
+This bank statement has been officially stamped and verified by Barclays Bank PLC via the Bank Connector, Bank API, and OpenBanking API with full authentication
+                                                                                                          stack.
+
+Stamp Reference:                        BARCLAYS-STMT-STAMP-20261030-87A36EEB
+Verification Code:                      6B59DA6C671E2E0B
+Bank:                                   Barclays Bank PLC (Reg. 1026167)
+FSP:                                    N/A
+Regulated By:                           Financial Conduct Authority (FCA) / Prudential Regulation Authority (PRA)
+Date:                                   30 October 2026
+Time:                                   10:04:23 UTC
+                    BANK SEAL APPLIED - BANK-ISSUED DOCUMENT
+
+DIGITAL NOTARIZATION & AUTHORIZED SIGNATURES
+
+Name:               Bryan Wayne Maiden
+Title:              Governor & Sovereign Architect
+Role:               BW Maiden Governor
+Signature ID:       SIG-BWM-001
+Digital Signature:  3ab602a945afde8512793ebba879c8dc2a96e539...
+Date:               30 October 2026
+
+Name:               Kore Society Sovereign DAO Cooperative
+Title:              Sovereign Entity
+Role:               DAO Cooperative
+Signature ID:       SIG-KSSDC-001
+Digital Signature:  fd0ca19285623ff6af54820c40aac1a5c69a3379...
+Date:               30 October 2026
+
+Name:               General Benjii
+Title:              General & Security Officer
+Role:               Security Authority
+Signature ID:       SIG-GBJ-001
+Digital Signature:  28bb209b7ef00f7471da5dbb15396fbb8ec40bed...
+Date:               30 October 2026
+
+Name:               Notary Public
+Title:              Certified Notary Public
+Role:               Digital Notary Public
+Signature ID:       SIG-NP-001
+Digital Signature:  40984de716f7d1327dcf202345886a7927605a4a...
+Date:               30 October 2026
+
+Barclays Bank PLC | Reg. No. 1026167 | FSP N/A | Regulated by Financial Conduct Authority (FCA) / Prudential Regulation Authority (PRA)
+                                                1 Churchill Place, Canary Wharf, London E14 5HP, United Kingdom
+
+                             Document Hash: f674d9f7cf4c98c8882610e94777253aa371901e78b4a30d17d106ea92685077
+

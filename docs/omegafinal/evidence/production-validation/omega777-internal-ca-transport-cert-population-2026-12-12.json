@@ -1,0 +1,111 @@
+{
+  "timestampUtc": "2026-12-12T16:33:40Z",
+  "receiptVersion": "omega777-internal-ca-transport-cert-population-2026-12-12",
+  "operation": "populate-internal-ca-edge-client-certificates-into-koreconfigsa",
+  "source": "Existing internal-CA client certificate and key material already present in the South Africa edge cluster namespaces.",
+  "keyVault": "koreconfigsa",
+  "certificates": [
+    {
+      "label": "STANDARDBANK",
+      "namespace": "bank-sbzazajj",
+      "secret": "sbzazajj-client-cert",
+      "present": true,
+      "subject": "CN=korenet-edge-client-sbzazajj,OU=KoreNet Edge,O=Kore Collective Pty Ltd,C=ZA",
+      "issuer": "CN=KoreNet Bank-Edge Client CA,OU=KoreNet Treasury Operations,O=Kore Collective Pty Ltd,C=ZA",
+      "notAfter": "Nov 30 14:17:07 2028 GMT",
+      "certificateSha256": "A9:B1:4B:AC:40:B1:B9:7C:E0:27:37:AF:09:2D:80:26:88:DE:6C:DF:12:9D:05:57:FA:61:58:6A:44:1F:48:9C",
+      "pfxSha256": "11637abecf861998f904ec2124223cd410ad34dfcb4d8db29ecff6c353f2c028",
+      "pfxBytes": 4611
+    },
+    {
+      "label": "MERCANTILE",
+      "namespace": "bank-lisazajj",
+      "secret": "lisazajj-client-cert",
+      "present": true,
+      "subject": "CN=korenet-edge-client-lisazajj,OU=KoreNet Edge,O=Kore Collective Pty Ltd,C=ZA",
+      "issuer": "CN=KoreNet Bank-Edge Client CA,OU=KoreNet Treasury Operations,O=Kore Collective Pty Ltd,C=ZA",
+      "notAfter": "Nov 30 14:15:49 2028 GMT",
+      "certificateSha256": "CE:33:6D:EF:0E:0D:E5:24:EE:37:1D:9B:4C:19:22:95:35:1B:5B:3D:C5:4F:BA:03:05:FD:D1:49:2A:B0:4F:74",
+      "pfxSha256": "f9d92a71eda8987686815859e7a106188c0be6e2758b099e668d0e6e5a0850e1",
+      "pfxBytes": 4611
+    }
+  ],
+  "keyVaultResults": [
+    {
+      "name": "STANDARDBANK-TRANSPORT-CERT-PFX",
+      "set": true
+    },
+    {
+      "name": "STANDARDBANK-TRANSPORT-CERT-PASSWORD",
+      "set": true
+    },
+    {
+      "name": "MERCANTILE-TRANSPORT-CERT-PFX",
+      "set": true
+    },
+    {
+      "name": "MERCANTILE-TRANSPORT-CERT-PASSWORD",
+      "set": true
+    }
+  ],
+  "verification": [
+    {
+      "name": "STANDARDBANK-TRANSPORT-CERT-PFX",
+      "present": true,
+      "valueMatchesExport": true,
+      "sha256": "0f5c6d5800ab8ae97a91f247a92cadadf9eda753f534a2ad9c519e794c496a14",
+      "bytes": 6148
+    },
+    {
+      "name": "STANDARDBANK-TRANSPORT-CERT-PASSWORD",
+      "present": true,
+      "valueMatchesExport": true,
+      "sha256": "9058e15e32431adf699cbaaa06d60f65ea7f7d2ff6e5ab758dfba327a1c4ebc2",
+      "bytes": 48
+    },
+    {
+      "name": "MERCANTILE-TRANSPORT-CERT-PFX",
+      "present": true,
+      "valueMatchesExport": true,
+      "sha256": "1b726434ee61fce786f29560ea7f1d1d0e3551904e46ac2e593d2dce585b4943",
+      "bytes": 6148
+    },
+    {
+      "name": "MERCANTILE-TRANSPORT-CERT-PASSWORD",
+      "present": true,
+      "valueMatchesExport": true,
+      "sha256": "9058e15e32431adf699cbaaa06d60f65ea7f7d2ff6e5ab758dfba327a1c4ebc2",
+      "bytes": 48
+    }
+  ],
+  "pfxDecryptValidation": [
+    {
+      "label": "STANDARDBANK",
+      "subject": "C=ZA, O=Kore Collective Pty Ltd, OU=KoreNet Edge, CN=korenet-edge-client-sbzazajj",
+      "issuer": "C=ZA, O=Kore Collective Pty Ltd, OU=KoreNet Treasury Operations, CN=KoreNet Bank-Edge Client CA",
+      "passwordVerified": true
+    },
+    {
+      "label": "MERCANTILE",
+      "subject": "C=ZA, O=Kore Collective Pty Ltd, OU=KoreNet Edge, CN=korenet-edge-client-lisazajj",
+      "issuer": "C=ZA, O=Kore Collective Pty Ltd, OU=KoreNet Treasury Operations, CN=KoreNet Bank-Edge Client CA",
+      "passwordVerified": true
+    }
+  ],
+  "rollback": {
+    "action": "Delete the four created Key Vault secret versions/objects: STANDARDBANK-TRANSPORT-CERT-PFX, STANDARDBANK-TRANSPORT-CERT-PASSWORD, MERCANTILE-TRANSPORT-CERT-PFX, MERCANTILE-TRANSPORT-CERT-PASSWORD. These names were absent before this repair.",
+    "keys": [
+      "STANDARDBANK-TRANSPORT-CERT-PFX",
+      "STANDARDBANK-TRANSPORT-CERT-PASSWORD",
+      "MERCANTILE-TRANSPORT-CERT-PFX",
+      "MERCANTILE-TRANSPORT-CERT-PASSWORD"
+    ]
+  },
+  "limitations": [
+    "These are KoreNet internal-CA client certificates. They do not prove that Mercantile or Standard Bank trusts the KoreNet CA.",
+    "Populating the artifacts does not establish or certify bank-side connectivity and does not replace bank-issued QWAC/OBWAC or Cloudflare trust where required.",
+    "No bank credential, ledger, balance, payment, settlement, or transaction state was mutated."
+  ],
+  "financialMutation": false,
+  "credentialValuesPrinted": false
+}

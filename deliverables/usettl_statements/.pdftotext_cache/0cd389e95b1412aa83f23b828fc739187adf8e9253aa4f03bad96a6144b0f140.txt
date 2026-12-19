@@ -1,0 +1,167 @@
+                                  ABSA BANK LIMITED
+
+                                     Corporate and Investment Banking Division
+
+                                                                                         ZA
+                                                                              SWIFT: ABSAZAJJ
+
+                            OFFICIAL BANK STATEMENT
+
+                  Issued via Absa Bank Limited Connector | Bank API | OpenBanking API
+
+                       All LICK | All UV | mTLS SuperAdmin | JWT SuperAdmin | Quantum Handshake | Sovereign Authority
+
+DOCUMENT REFERENCE          ABSAZAJJ/STMT/20261030/ABSAZAJJ-TREASURY-ZAR/82809915
+                            30102610/D1CB9A17-674B-4E79-A434-D2C0XX
+      Document Reference:   01 August 2026 to 30 October 2026
+      KoreID:               30 October 2026 at 17:33:55 UTC
+      Statement Period:     Kore Collective Pty Ltd (2020/118214/07)
+      Generated:            BANK VERIFIED - AUTHENTIC
+      Entity:
+      Verification Status:
+
+1. ACCOUNT INFORMATION
+
+Account Number:             ABSAZAJJ-TREASURY-ZAR
+Account Holder:             Kore Collective Pty Ltd - Absa Bank Limited
+Account Type:               Treasury Account (ZAR)
+Category:                   TREASURY
+Bank:                       Absa Bank Limited
+SWIFT/BIC:                  ABSAZAJJ
+Branch:                     Head Office
+Currency:                   ZAR
+Status:                     ACTIVE
+APO State:                  SPENDABLE
+
+2. CURRENT BALANCE & FINANCIAL SUMMARY
+
+Current Balance:            ZAR 0.00
+Credit Line:                ZAR 0.00 (Facility)
+Total Available:            ZAR 0.00
+Liquidity Pool:             N/A (ZAR 0.00)
+Vault Pairing:              ABSAZAJJ_CORRIDOR
+Holds/Encumbrances:         NONE
+Pending Transactions:       NONE
+
+3. STATEMENT PERIOD SUMMARY
+
+Period:                     01 August 2026 to 30 October 2026 (90 days)
+Opening Balance:            ZAR 0.00
+Total Credits:              ZAR 0.00
+Total Debits:                           ZAR 0.00
+Closing Balance:                        ZAR 0.00
+Statement Status:                       COMPLETE - NO TRANSACTIONS IN PERIOD
+
+4. ALL LICK AUTHENTICATION VARIANTS
+
+1.   any                                8a6bbc1d35e9d536261f0f153ff202a0...
+                                        3edb85398eb850d7d33098b4511746bf...
+2.   uv                                 f8db7b7c0b2827c7d6ef1c98fceadb31...
+                                        874692e64750c51ccc8e61e0e0285b8d...
+3.   omni_view                          6e0f12db4485e5240893eaa4f55142cc...
+                                        c6fe073053b225c55dcbdcceaf92568d...
+4.   omega_celestial                    2a552a21707651668524c62eda9c2866...
+                                        686e106551229c3bfe89abb7d1b08d94...
+5.   omega_quantum                      33f1e1edd6ecdfcf6b303f4f047ba961...
+                                        8973c4e4526eb51c6f6e497f4e118473...
+6.   omega_ultra                        c06ea8319fc0ccdcc4e105487b4d4e72...
+                                        11b4eb96a3f33589049b585c0dfd3847...
+7.   omega_omega                        f08f43c55c390f9e79b8681343528bcb...
+                                        b5baec735c66b2b3889c403cecfd3c23...
+8.   omega_celestial_sovereign          dee09f7307cf68b85654050e6b83ccff...
+                                        72cbfd74fd11f1082127236efb472912...
+9.   omega_celestial_sovereign_quantum  add45d9fa77961e2496be77b8c37edec...
+                                        b6d72137a81c3b9a36137a902a2dfbc5...
+10.  omega777                           e9c9e82a2ebacedde4cb26812cb8f94e...
+                                        3a2436f475056c24f6101ad414916d7c...
+11.  infinity_prime                     b5d694ea6ab582de9d79a2dde80fcc40...
+                                        502ba2369e86063cfbf1d6d5b91432ca...
+12.  omega_ultra_prime_infinity         a3d1ffe50c30626683627fb458e9354e...
+                                        249ab691d58d0cdee8851e86f028df54...
+13.  omega_ultra_prime_infinity_plus    aff045804fdb4786c4ca99cf2257454a...
+                                        219a73c23bbaf0d3e2126daf40189d29...
+14.  universal                          9922941179f642dcfe95952f9a4a0e51...
+
+15.  sovereign
+
+16.  omega_ultra_sovereign_universal
+
+17.  primeval_grandmaster
+
+18.  global_world_expert
+
+19.  passport_symbolic
+
+20.  omniversal_multiversal
+
+21.  genesis
+
+22.  celestial_sovereign_quantum
+
+23.  celestial_ultra
+
+24.  transcendental
+
+25.  apex_sovereign
+
+26.  totality_imax_global_audit
+
+27.  korenation_koreiso
+
+5. SOVEREIGN AUTHORITY SEAL
+
+Seal ID:                                SOV-AUTH-228FF81CE9EA
+Authorized By:                          BW Maiden / General Benjii
+Multi-Signature:                        True (2-of-2)
+Seal Hash:                              7644e05eb1e3ea21d01c31239d2096fa99870c01ec5223088124bee7a8244a82...
+Status:                                 SEALED
+
+                                             ABSA BANK LIMITED - OFFICIAL BANK-ISSUED STAMP
+
+This bank statement has been officially stamped and verified by Absa Bank Limited via the Bank Connector, Bank API, and OpenBanking API with full authentication
+                                                                                                          stack.
+
+Stamp Reference:                        ABSAZAJJ-STMT-STAMP-20261030-DCAB1F6A
+Verification Code:                      E66C09F7FAEF1AA2
+Bank:                                   Absa Bank Limited (Reg. N/A)
+FSP:                                    N/A
+Regulated By:                           National Regulator
+Date:                                   30 October 2026
+Time:                                   17:33:55 UTC
+                    BANK SEAL APPLIED - BANK-ISSUED DOCUMENT
+
+DIGITAL NOTARIZATION & AUTHORIZED SIGNATURES
+
+Name:               Bryan Wayne Maiden
+Title:              Governor & Sovereign Architect
+Role:               BW Maiden Governor
+Signature ID:       SIG-BWM-001
+Digital Signature:  07ffedf5af029b734260931a6297a45550fcd153...
+Date:               30 October 2026
+
+Name:               Kore Society Sovereign DAO Cooperative
+Title:              Sovereign Entity
+Role:               DAO Cooperative
+Signature ID:       SIG-KSSDC-001
+Digital Signature:  fba0d65c957709aed06c232d668b4988ca976c6f...
+Date:               30 October 2026
+
+Name:               General Benjii
+Title:              General & Security Officer
+Role:               Security Authority
+Signature ID:       SIG-GBJ-001
+Digital Signature:  e616dda28cbfcc0d37f2ab3646f0fa8c07d2dfba...
+Date:               30 October 2026
+
+Name:               Notary Public
+Title:              Certified Notary Public
+Role:               Digital Notary Public
+Signature ID:       SIG-NP-001
+Digital Signature:  e4d7939438465062bb15972741b9064966e27e18...
+Date:               30 October 2026
+
+                                       Absa Bank Limited | Reg. No. N/A | FSP N/A | Regulated by National Regulator
+                                                                                          ZA
+
+                            Document Hash: 3efb7b17c4d1625cb5f5566976a86cb05aed03c338611b45ea9f68279367609a
+

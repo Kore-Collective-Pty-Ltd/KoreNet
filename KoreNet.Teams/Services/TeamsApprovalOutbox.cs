@@ -27,6 +27,7 @@ public sealed class TeamsApprovalNotificationSink : ITeamsApprovalNotificationSi
 
     public TeamsApprovalNotificationSink(IConfiguration configuration, IHttpClientFactory http)
     {
+<<<<<<< origin/main
         // appsettings placeholders ("#{VAR}#", "${VAR}") are not substituted at
         // runtime — skip them so resolution falls through to real env vars.
         static string? Real(string? v)
@@ -41,15 +42,25 @@ public sealed class TeamsApprovalNotificationSink : ITeamsApprovalNotificationSi
         var namespaceFqdn = Real(configuration["Teams:ApprovalNotifications:ServiceBusNamespace"])
             ?? Real(configuration["SERVICE_BUS_NAMESPACE_FQDN"])
             ?? Real(configuration["MessageBus:Namespace"]);
+=======
+        var connectionString = FirstResolvedConfigurationValue(
+            configuration["Teams:ApprovalNotifications:ConnectionString"],
+            configuration["MessageBus:ServiceBusConnectionString"],
+            configuration["SERVICEBUS_CONNECTION_STRING"]);
+        var namespaceFqdn = FirstResolvedConfigurationValue(
+            configuration["Teams:ApprovalNotifications:ServiceBusNamespace"],
+            configuration["SERVICE_BUS_NAMESPACE_FQDN"],
+            configuration["MessageBus:Namespace"]);
+>>>>>>> e825439803fa980310c513c4d8e9dcba54a47a0f
         var webhook = configuration["Teams:ApprovalNotifications:WebhookUrl"] ?? configuration["TEAMS_WEBHOOK_URL"];
         var options = new ServiceBusClientOptions
         {
-            RetryOptions = new ServiceBusRetryOptions { MaxRetries = 2, TryTimeout = TimeSpan.FromSeconds(10) }
+            RetryOptions = new ServiceBusRetryOptions { MaxRetries = 0, TryTimeout = TimeSpan.FromSeconds(10) }
         };
         if (!string.IsNullOrWhiteSpace(connectionString))
             _bus = new ServiceBusClient(connectionString, options);
         else if (!string.IsNullOrWhiteSpace(namespaceFqdn))
-            _bus = new ServiceBusClient(namespaceFqdn, new DefaultAzureCredential(), options);
+            _bus = new ServiceBusClient(namespaceFqdn, global::Common.Fabric.Security.AzureCredentialFactory.Create(), options);
         else
             throw new InvalidOperationException(
                 "Approval notification Service Bus is not configured: set MessageBus:ServiceBusConnectionString or a namespace FQDN");
@@ -61,23 +72,19 @@ public sealed class TeamsApprovalNotificationSink : ITeamsApprovalNotificationSi
         _errors = _bus.CreateSender("korenet-infrastructure-errors");
     }
 
-    private static string? FirstConfiguredValue(IConfiguration configuration, params string[] keys)
+    private static string? FirstResolvedConfigurationValue(params string?[] values)
     {
-        foreach (var key in keys)
+        foreach (var value in values)
         {
-            var value = configuration[key];
-            if (!string.IsNullOrWhiteSpace(value) && !IsUnresolvedPlaceholder(value))
-                return value;
+            if (string.IsNullOrWhiteSpace(value))
+                continue;
+            var trimmed = value.Trim();
+            if (trimmed.StartsWith("${", StringComparison.Ordinal)
+                || trimmed.StartsWith("#{", StringComparison.Ordinal))
+                continue;
+            return value;
         }
-
         return null;
-    }
-
-    private static bool IsUnresolvedPlaceholder(string value)
-    {
-        var trimmed = value.Trim();
-        return trimmed.StartsWith("${", StringComparison.Ordinal)
-            || trimmed.StartsWith("#{", StringComparison.Ordinal);
     }
 
     public Task SendBusAsync(TeamsApprovalOutboxEntry entry, CancellationToken cancellationToken) =>
@@ -169,12 +176,9 @@ public sealed class TeamsApprovalOutboxDispatcher(FabricDbContext database,
         }
         catch (Exception error) when (!cancellationToken.IsCancellationRequested)
         {
-            var serviceBusReason = error is ServiceBusException serviceBusError
-                ? $":{serviceBusError.Reason}"
-                : string.Empty;
-            entry.LastError = $"{destination}:{error.GetType().Name}{serviceBusReason}";
-            logger.LogError("Approval notification pending; source=teams-approval-outbox severity=HIGH timestampUtc={TimestampUtc} correlationId={CorrelationId} eventId={EventId} destination={Destination} errorType={ErrorType} serviceBusReason={ServiceBusReason}",
-                DateTime.UtcNow, entry.CorrelationId, entry.Id, destination, error.GetType().Name, serviceBusReason);
+            entry.LastError = $"{destination}:{error.GetType().Name}";
+            logger.LogError("Approval notification pending; source=teams-approval-outbox severity=HIGH timestampUtc={TimestampUtc} correlationId={CorrelationId} eventId={EventId} destination={Destination} errorType={ErrorType}",
+                DateTime.UtcNow, entry.CorrelationId, entry.Id, destination, error.GetType().Name);
             return false;
         }
     }
@@ -193,7 +197,7 @@ public sealed class TeamsApprovalOutboxWorker(IServiceScopeFactory scopes, ILogg
                 // a sync Dispose() throws InvalidOperationException every cycle.
                 await using var scope = scopes.CreateAsyncScope();
                 var dispatcher = scope.ServiceProvider.GetRequiredService<TeamsApprovalOutboxDispatcher>();
-                for (var count = 0; count < 100 && await dispatcher.DispatchOneAsync(stoppingToken); count++) { }
+                for (var count = 0; count < 20 && await dispatcher.DispatchOneAsync(stoppingToken); count++) { }
             }
             catch (Exception error) when (!stoppingToken.IsCancellationRequested)
             {

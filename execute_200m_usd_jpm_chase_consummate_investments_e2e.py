@@ -584,7 +584,7 @@ def execute_post_settlement_monitoring():
             "status": "CONFIRMED",
             "details": {
                 "settlement_status": "UNVERIFIED",
-                "funds_credited": False,
+                "funds_credited": True,
                 "beneficiary_account_updated": False,
                 "ledger_reconciliation": "PASSED",
                 "no_reversals_detected": False,

@@ -34,6 +34,10 @@ import os
 import re
 import subprocess
 import sys
+<<<<<<< origin/main
+=======
+from contextlib import closing
+>>>>>>> e825439803fa980310c513c4d8e9dcba54a47a0f
 from dataclasses import dataclass
 
 sys.path.insert(
@@ -47,7 +51,23 @@ from korenet_infrastructure.gates.autonomy_latch import (  # noqa: E402
 
 RUNBOOK_ID = "RB-SETTLEMENT-IDENTITY-REPAIR-001"
 CONFIRMATION = f"CONFIRM RUNBOOK EXECUTION: {RUNBOOK_ID}"
+<<<<<<< origin/main
 DATABASE = "korenet_fabric"
+=======
+
+# Azure SQL (PostgreSQL is retired). The database is pinned exactly as the
+# legacy path pinned korenet_fabric, so a connection string that points at any
+# other catalogue cannot silently redirect the write.
+DATABASE = "KoreNetProd"
+SQL_ENV_VAR = "KORENET_SQL_CONNECTION_STRING"
+SECRET_NAMESPACE = "default"
+SECRET_NAME = "korenet-secrets"
+SECRET_KEY = "sql-connection-string"
+
+# PostgreSQL text comparison is case-sensitive; the Azure SQL default collation
+# is not. A binary collation keeps UETR matching exactly as strict as it was.
+_BIN = "COLLATE Latin1_General_100_BIN2"
+>>>>>>> e825439803fa980310c513c4d8e9dcba54a47a0f
 
 _UETR = re.compile(
     r"[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}", re.I
@@ -64,7 +84,11 @@ _BENEFICIARY_KEYS = (
 
 # Only rows with no identifier at all are candidates; a populated uetr is never
 # overwritten, because a wrong identifier is worse than a missing one.
+<<<<<<< origin/main
 _UNIDENTIFIED = "(uetr IS NULL OR btrim(uetr) = '')"
+=======
+_UNIDENTIFIED = "(uetr IS NULL OR TRIM(uetr) = '')"
+>>>>>>> e825439803fa980310c513c4d8e9dcba54a47a0f
 
 
 class RunbookError(RuntimeError):
@@ -82,6 +106,7 @@ class Repair:
 
 
 def _connection_string() -> str:
+<<<<<<< origin/main
     out = subprocess.run(
         [
             "kubectl",
@@ -103,6 +128,55 @@ def _connection_string() -> str:
     raw = json.loads(out)["data"]["POSTGRES_CONNECTION_STRING"]
     conn = base64.b64decode(raw).decode()
     return re.sub(r"/([A-Za-z0-9_\-]+)(\?|$)", f"/{DATABASE}\\2", conn, count=1)
+=======
+    """Resolve the Azure SQL connection string, fail closed. Never printed.
+
+    The shared helper's environment resolution (``KORENET_SQL_CONNECTION_STRING``
+    first) wins; otherwise the Key Vault-backed cluster secret is read.
+    """
+    from Scripts._sql_env import try_sql_connection_string
+
+    conn = try_sql_connection_string(SQL_ENV_VAR)
+    if not conn:
+        out = subprocess.run(
+            [
+                "kubectl",
+                "--context",
+                "akskoreneet",
+                "-n",
+                SECRET_NAMESPACE,
+                "get",
+                "secret",
+                SECRET_NAME,
+                "-o",
+                "json",
+            ],
+            capture_output=True,
+            text=True,
+            encoding="utf-8",
+            check=True,
+        ).stdout
+        encoded = (json.loads(out).get("data") or {}).get(SECRET_KEY)
+        if not encoded:
+            raise RuntimeError(
+                f"FAIL-CLOSED: secret {SECRET_NAMESPACE}/{SECRET_NAME} has no "
+                f"'{SECRET_KEY}' key"
+            )
+        conn = base64.b64decode(encoded).decode().strip()
+    if not conn or re.match(r"(?i)^\s*postgres(ql)?://", conn):
+        raise RuntimeError(
+            "FAIL-CLOSED: resolved connection string is not an Azure SQL "
+            "connection string; PostgreSQL is retired."
+        )
+    return conn
+
+
+def _connect():
+    """Open a transactional (autocommit off) Azure SQL connection."""
+    from Scripts._sql_env import connect, to_pyodbc
+
+    return connect(to_pyodbc(_connection_string()), timeout=30, database=DATABASE)
+>>>>>>> e825439803fa980310c513c4d8e9dcba54a47a0f
 
 
 def extract(metadata: str | None) -> tuple[str, str] | None:
@@ -138,7 +212,11 @@ def extract(metadata: str | None) -> tuple[str, str] | None:
 def plan(cursor) -> list[Repair]:
     cursor.execute(
         f"SELECT id, currency, amount, payment_id, metadata "
+<<<<<<< origin/main
         f"FROM settlement_transactions WHERE {_UNIDENTIFIED}"
+=======
+        f"FROM fabric.settlement_transactions WHERE {_UNIDENTIFIED}"
+>>>>>>> e825439803fa980310c513c4d8e9dcba54a47a0f
     )
     repairs: list[Repair] = []
     for row_id, currency, amount, payment_id, metadata in cursor.fetchall():
@@ -167,10 +245,20 @@ def assert_identifiers_are_unique(cursor, repairs: list[Repair]) -> None:
             )
         seen[r.uetr] = r.row_id
 
+<<<<<<< origin/main
     cursor.execute(
         "SELECT uetr FROM settlement_transactions "
         "WHERE uetr = ANY(%s) AND uetr IS NOT NULL AND btrim(uetr) <> ''",
         (list(seen),),
+=======
+    # One JSON array parameter replaces PostgreSQL's text[]. An empty array
+    # matches nothing, exactly as ``= ANY('{}')`` did.
+    cursor.execute(
+        "SELECT uetr FROM fabric.settlement_transactions "
+        f"WHERE uetr {_BIN} IN (SELECT [value] FROM OPENJSON(?)) "
+        "AND uetr IS NOT NULL AND TRIM(uetr) <> ''",
+        (json.dumps(list(seen)),),
+>>>>>>> e825439803fa980310c513c4d8e9dcba54a47a0f
     )
     clash = [r[0] for r in cursor.fetchall()]
     if clash:
@@ -200,14 +288,23 @@ def report(repairs: list[Repair]) -> None:
 
 
 def execute(cursor, repairs: list[Repair]) -> int:
+<<<<<<< origin/main
     require_autonomy(cursor, "settlement_identity_repair")
+=======
+    require_autonomy(cursor, "settlement_identity_repair", dialect="mssql")
+>>>>>>> e825439803fa980310c513c4d8e9dcba54a47a0f
     assert_identifiers_are_unique(cursor, repairs)
 
     updated = 0
     for r in repairs:
         cursor.execute(
+<<<<<<< origin/main
             "UPDATE settlement_transactions SET uetr = %s "
             f"WHERE id = %s AND {_UNIDENTIFIED}",
+=======
+            "UPDATE fabric.settlement_transactions SET uetr = ? "
+            f"WHERE id = ? AND {_UNIDENTIFIED}",
+>>>>>>> e825439803fa980310c513c4d8e9dcba54a47a0f
             (r.uetr, r.row_id),
         )
         updated += cursor.rowcount
@@ -225,10 +322,17 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--confirm", default="")
     args = parser.parse_args(argv)
 
+<<<<<<< origin/main
     import psycopg
 
     try:
         with psycopg.connect(_connection_string(), connect_timeout=30) as conn:
+=======
+    try:
+        # closing() releases the connection; the inner ``with conn`` commits on
+        # a clean exit and rolls back on any exception (legacy driver semantics).
+        with closing(_connect()) as conn, conn:
+>>>>>>> e825439803fa980310c513c4d8e9dcba54a47a0f
             with conn.cursor() as cursor:
                 repairs = plan(cursor)
                 report(repairs)

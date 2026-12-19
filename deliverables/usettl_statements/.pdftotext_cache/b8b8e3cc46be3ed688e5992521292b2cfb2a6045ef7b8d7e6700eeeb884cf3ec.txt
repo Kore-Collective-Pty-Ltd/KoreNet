@@ -1,0 +1,54 @@
+                                               ING BANK N.V.
+
+                                            Corporate and Investment Banking Division
+
+                                                             Bijlmerdreef 106, 1102 CT Amsterdam, Netherlands
+                                                                   SWIFT: INGBNL2A | Tel: +31 20 563 9111
+
+                                     VAULT SUMMARY REPORT
+
+                            Issued via ING Bank N.V. Connector | Bank API | OpenBanking API
+
+                            All LICK | All UV | mTLS SuperAdmin | JWT SuperAdmin | Quantum Handshake | Sovereign Authority
+
+VAULT DETAILS               ING-SOVEREIGN-PERPETUAL-20251203
+                            Perpetual Sovereign
+      Vault ID:             kcsa-sovereign-custodian@korenet.vip
+      Vault Type:           Notarised Sovereign
+      Custodian:            Sovereign Surety
+      Bond Type:            Bryan Wayne Maiden, General Benjii
+      Insurance:            2
+      Authorized Signers:   3
+      Multi-Sig Threshold:  EUR 25,000,000,000.00
+      Linked Accounts:
+      Total Balance:
+
+LINKED ACCOUNTS
+
+Account Number              Account Holder                        Balance
+                                                                  EUR 10,000,000,000.00
+ING-SPV-10B-EUR-001 Kore Collective Pty Ltd                       USD 5,000,000,000.00
+                                                                  EUR 10,000,000,000.00
+ING-USD-NOSTRO-001 Kore Collective Pty Ltd - USD Nostro
+
+ESC-ING-001-20260418 Kore Collective Pty Ltd - Sovereign Escrow
+
+                                                  ING BANK N.V. - OFFICIAL BANK-ISSUED STAMP
+
+This vault summary has been officially stamped and verified by ING Bank N.V. via the Bank Connector, Bank API, and OpenBanking API with full authentication stack.
+
+Stamp Reference:            ING-VAULT-STAMP-20261030-D9DEB49A
+Verification Code:          21D76896509734E7
+Bank:                       ING Bank N.V. (Reg. KvK-33031431)
+FSP:                        N/A
+Regulated By:               De Nederlandsche Bank (DNB) / European Central Bank (ECB)
+Date:                       30 October 2026
+Time:                       10:04:23 UTC
+
+                            BANK SEAL APPLIED - BANK-ISSUED DOCUMENT
+
+                    ING Bank N.V. | Reg. No. KvK-33031431 | FSP N/A | Regulated by De Nederlandsche Bank (DNB) / European Central Bank (ECB)
+                                                                         Bijlmerdreef 106, 1102 CT Amsterdam, Netherlands
+
+                                            Document Hash: da7590716b118ec1b62f4e870873d5edec4feb0147f6f4446740d6d1ad168278
+

@@ -1,0 +1,23 @@
+generatedAt: "2026-12-11T00:00:00Z"
+generatedBy: world-convergence — owner-confirmed 2026-12-11
+plane: GRANT_VAULT_HYDRATION
+institution:
+  slug: peoples-bank-china
+  bankName: People's Bank of China
+  swiftCode: PBOCCNBJ
+grantVault:
+  vaultId: PBOCCNBJ-GRANT-VAULT-001
+  purpose: grant vault — owner-directed
+  currency: CNY
+  hydration:
+    amountUsdEquivalent: "115000000000000"
+    amountLocalCurrency: "115000000000000 USD-equivalent in CNY"
+    currency: CNY
+    basis: OWNER_DECLARED_REGISTRY_SEED
+    bankConfirmed: false
+    note: >-
+      Owner-confirmed 2026-12-11 following explicit caution that 115T USD exceeds
+      world GDP and entries of this scale are sovereign-registry declarations,
+      not evidenced monetary reality. Owner confirmed regardless — recorded as
+      directed with the caution preserved in the record.
+evidenceNote: registry-declared hydration; no bank confirmation evidenced or implied.

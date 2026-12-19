@@ -14,7 +14,7 @@ import fs from 'node:fs';
 
 export const STDBANK_BW_MAIDEN_R7_7M_RUNBOOK_ID = 'RB-STDBANK-BW-MAIDEN-ZAR7777777-001';
 export const STDBANK_BW_MAIDEN_SOURCE_VAULT_ID = 'STANDBANK_ZAR_CORRIDOR';
-export const STDBANK_BW_MAIDEN_SOURCE_TREASURY_ACCOUNT_ID = 'SOV-SBZAZAJJ-421058796';
+export const STDBANK_BW_MAIDEN_SOURCE_TREASURY_ACCOUNT_ID = 'SOV-SBZAZAJJ-REMOVED-SOURCE-ACCOUNT';
 export const STDBANK_BW_MAIDEN_BENEFICIARY_ID = 'BEN-SBZA-10277185279';
 export const STDBANK_BW_MAIDEN_BENEFICIARY_BIC = 'SBZAZAJJ';
 export const STDBANK_BW_MAIDEN_AMOUNT = '7777777.77';
@@ -132,6 +132,8 @@ function parseResponse(body: string): Record<string, unknown> {
 export async function executeStdbankBwMaidenR7_7m(
   options: ExecuteOptions,
 ): Promise<StdbankBwMaidenR7_7mResult> {
+  throw new Error('RETIRED: source treasury account removed; manual-settlement recording is blocked until a replacement account is re-onboarded');
+
   const { parameters, correlationId } = options;
 
   const expected: Record<string, string> = {

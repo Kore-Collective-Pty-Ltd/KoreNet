@@ -2,8 +2,13 @@
   "manifestVersion": "1.0",
   "revocationState": "Active",
   "pairingId": "BAP-GOLDUS33-KORE-TREASURY-US-001",
+<<<<<<< origin/main
   "bankNodeId": "goldman-sachs",
   "edgeNodeId": "goldman-sachs-agent-node",
+=======
+  "bankNodeId": "goldman",
+  "edgeNodeId": "goldman-agent-node",
+>>>>>>> e825439803fa980310c513c4d8e9dcba54a47a0f
   "bankTenantId": "GOLDUS33-TENANT",
   "koreTenantId": "KORE-COLLECTIVE-PTY-LTD",
   "trustAnchorId": "TA-BAP-GOLDUS33-KORE-TREASURY-US-001",

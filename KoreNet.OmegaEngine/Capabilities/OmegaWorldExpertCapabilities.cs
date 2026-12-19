@@ -55,7 +55,11 @@ public sealed class OmegaEnterpriseService : IOmegaCapabilityService
             foreach (var name in phase) remaining.Remove(name);
         }
         var blocked = report.NotReady.Concat(remaining).Distinct().Order().ToList();
+<<<<<<< origin/main
         return new(modules.Count > 0 && report.UnknownDependencies.Count == 0 && report.Cycles.Count == 0
+=======
+        return new(report.UnknownDependencies.Count == 0 && report.Cycles.Count == 0
+>>>>>>> e825439803fa980310c513c4d8e9dcba54a47a0f
             && blocked.Count == 0 && phases.SelectMany(p => p).Count() == modules.Count,
             phases, blocked);
     }
@@ -105,10 +109,15 @@ public sealed class OmegaQuantumService : IOmegaCapabilityService
         ["key-inventory", "rotation-evidence"], new Dictionary<string, string> { ["quantum.v1"] = "posture-report" });
 
     public sealed record KeyMaterial(string Id, string Algorithm, DateTimeOffset RotatedAt, bool HardwareProtected, bool HybridPqc);
+<<<<<<< origin/main
     public IReadOnlyList<string> Validate(IReadOnlyList<KeyMaterial> keys, DateTimeOffset now, TimeSpan maxRotationAge)
     {
         if (keys.Count == 0) return ["key-inventory-empty"];
         return keys.SelectMany(k =>
+=======
+    public IReadOnlyList<string> Validate(IReadOnlyList<KeyMaterial> keys, DateTimeOffset now, TimeSpan maxRotationAge) =>
+        keys.SelectMany(k =>
+>>>>>>> e825439803fa980310c513c4d8e9dcba54a47a0f
         {
             var f = new List<string>();
             if (!Approved.Contains(k.Algorithm) || !k.HybridPqc) f.Add($"{k.Id}: not-approved-hybrid-pqc");
@@ -117,7 +126,10 @@ public sealed class OmegaQuantumService : IOmegaCapabilityService
             if (now - k.RotatedAt > maxRotationAge) f.Add($"{k.Id}: rotation-stale");
             return f;
         }).Order().ToList();
+<<<<<<< origin/main
     }
+=======
+>>>>>>> e825439803fa980310c513c4d8e9dcba54a47a0f
 
     public Task<OmegaCapabilityProbe> ProbeAsync(CancellationToken ct = default)
     {
@@ -151,8 +163,13 @@ public sealed class OmegaAiService : IOmegaCapabilityService
         var denials = new List<string>();
         if (!models.TryGetValue(request.ModelId, out var m)) return new(false, ["model-not-registered"]);
         if (!m.ApprovedUseCases.Contains(request.UseCase)) denials.Add("use-case-not-approved");
+<<<<<<< origin/main
         if (!OmegaProbeDigest.IsSha256Hex(m.EvaluationDigest)) denials.Add("evaluation-evidence-missing");
         if (!OmegaProbeDigest.IsSha256Hex(m.TrainingLineageDigest)) denials.Add("training-lineage-missing");
+=======
+        if (m.EvaluationDigest?.Length != 64) denials.Add("evaluation-evidence-missing");
+        if (m.TrainingLineageDigest?.Length != 64) denials.Add("training-lineage-missing");
+>>>>>>> e825439803fa980310c513c4d8e9dcba54a47a0f
         if (m.External && (string.Equals(request.DataClassification, "secret", StringComparison.OrdinalIgnoreCase)
             || string.Equals(request.DataClassification, "bank-restricted", StringComparison.OrdinalIgnoreCase)))
             denials.Add("restricted-data-external-ai-forbidden");
@@ -198,7 +215,11 @@ public sealed class OmegaBlockchainService : IOmegaCapabilityService
             if (!c.Enabled) f.Add($"{c.ChainId}: disabled");
             if (c.ObservedHeight - c.LatestFinalizedHeight > 0) f.Add($"{c.ChainId}: observed-state-not-final");
             if (c.RequiredConfirmations < 1) f.Add($"{c.ChainId}: finality-policy-invalid");
+<<<<<<< origin/main
             if (!OmegaProbeDigest.IsSha256Hex(c.EvidenceDigest)) f.Add($"{c.ChainId}: evidence-missing");
+=======
+            if (c.EvidenceDigest?.Length != 64) f.Add($"{c.ChainId}: evidence-missing");
+>>>>>>> e825439803fa980310c513c4d8e9dcba54a47a0f
         }
         if (!string.Equals(bridge.FromChain, source.ChainId, StringComparison.Ordinal)
             || !string.Equals(bridge.ToChain, target.ChainId, StringComparison.Ordinal))
@@ -206,7 +227,11 @@ public sealed class OmegaBlockchainService : IOmegaCapabilityService
         if (!bridge.Healthy) f.Add($"{bridge.BridgeId}: unhealthy");
         if (!bridge.ProofVerificationEnabled) f.Add($"{bridge.BridgeId}: proof-verification-disabled");
         if (!bridge.ReplayProtectionEnabled) f.Add($"{bridge.BridgeId}: replay-protection-disabled");
+<<<<<<< origin/main
         if (!OmegaProbeDigest.IsSha256Hex(bridge.EvidenceDigest)) f.Add($"{bridge.BridgeId}: evidence-missing");
+=======
+        if (bridge.EvidenceDigest?.Length != 64) f.Add($"{bridge.BridgeId}: evidence-missing");
+>>>>>>> e825439803fa980310c513c4d8e9dcba54a47a0f
         return f.Order().ToList();
     }
 
@@ -275,6 +300,7 @@ public sealed class OmegaGlobalComplianceService : IOmegaCapabilityService
 
     public sealed record ControlEvidence(string Jurisdiction, string Framework, bool Required, string? EvidenceDigest,
         bool EvidenceCurrent, double ScreeningCoverage);
+<<<<<<< origin/main
     public IReadOnlyList<string> Gaps(IReadOnlyList<ControlEvidence> controls)
     {
         if (controls.Count == 0) return ["compliance-control-inventory-empty"];
@@ -288,6 +314,18 @@ public sealed class OmegaGlobalComplianceService : IOmegaCapabilityService
             return f;
         }).Order().ToList();
     }
+=======
+    public IReadOnlyList<string> Gaps(IReadOnlyList<ControlEvidence> controls) =>
+        controls.Where(c => c.Required).SelectMany(c =>
+        {
+            var f = new List<string>();
+            if (c.EvidenceDigest?.Length != 64) f.Add($"{c.Jurisdiction}/{c.Framework}: evidence-missing");
+            if (!c.EvidenceCurrent) f.Add($"{c.Jurisdiction}/{c.Framework}: evidence-stale");
+            if (!double.IsFinite(c.ScreeningCoverage) || c.ScreeningCoverage < 1.0)
+                f.Add($"{c.Jurisdiction}/{c.Framework}: screening-incomplete");
+            return f;
+        }).Order().ToList();
+>>>>>>> e825439803fa980310c513c4d8e9dcba54a47a0f
 
     public Task<OmegaCapabilityProbe> ProbeAsync(CancellationToken ct = default)
     {
@@ -309,6 +347,7 @@ public sealed class OmegaAdvancedSecurityService : IOmegaCapabilityService
         ["security-control-register", "control-evidence"], new Dictionary<string, string> { ["advsec.v1"] = "control-report" });
 
     public sealed record SecurityControl(string Name, bool Critical, bool Enabled, string? EvidenceDigest, DateTimeOffset ExpiresAt);
+<<<<<<< origin/main
     public IReadOnlyList<string> Validate(IReadOnlyList<SecurityControl> controls, DateTimeOffset now)
     {
         if (controls.Count == 0) return ["security-control-inventory-empty"];
@@ -321,6 +360,17 @@ public sealed class OmegaAdvancedSecurityService : IOmegaCapabilityService
             return c.Critical || f.Count > 0 ? f : [];
         }).Order().ToList();
     }
+=======
+    public IReadOnlyList<string> Validate(IReadOnlyList<SecurityControl> controls, DateTimeOffset now) =>
+        controls.SelectMany(c =>
+        {
+            var f = new List<string>();
+            if (!c.Enabled) f.Add($"{c.Name}: disabled");
+            if (c.EvidenceDigest?.Length != 64) f.Add($"{c.Name}: evidence-missing");
+            if (c.ExpiresAt <= now) f.Add($"{c.Name}: evidence-expired");
+            return c.Critical || f.Count > 0 ? f : [];
+        }).Order().ToList();
+>>>>>>> e825439803fa980310c513c4d8e9dcba54a47a0f
 
     public Task<OmegaCapabilityProbe> ProbeAsync(CancellationToken ct = default)
     {
@@ -350,10 +400,16 @@ public sealed class OmegaPredictiveAnalyticsService : IOmegaCapabilityService
         if (string.IsNullOrWhiteSpace(f.ModelVersion)) r.Add("model-version-missing");
         if (f.GeneratedAt > now) r.Add("forecast-in-future");
         if (now - f.GeneratedAt > maxAge) r.Add("forecast-stale");
+<<<<<<< origin/main
         if (f.EvidenceWindowEnd <= f.EvidenceWindowStart || f.EvidenceWindowEnd > f.GeneratedAt)
             r.Add("evidence-window-invalid");
         if (!(f.Lower <= f.Point && f.Point <= f.Upper)) r.Add("uncertainty-interval-invalid");
         if (!OmegaProbeDigest.IsSha256Hex(f.BacktestDigest)) r.Add("backtest-evidence-missing");
+=======
+        if (f.EvidenceWindowEnd <= f.EvidenceWindowStart) r.Add("evidence-window-invalid");
+        if (!(f.Lower <= f.Point && f.Point <= f.Upper)) r.Add("uncertainty-interval-invalid");
+        if (f.BacktestDigest?.Length != 64) r.Add("backtest-evidence-missing");
+>>>>>>> e825439803fa980310c513c4d8e9dcba54a47a0f
         return r.Order().ToList();
     }
 
@@ -383,6 +439,7 @@ public sealed class OmegaCrossChainService : IOmegaCapabilityService
 
     public RoutePlan Plan(string source, string target, decimal amount, IReadOnlyList<Hop> hops)
     {
+<<<<<<< origin/main
         if (amount <= 0 || string.IsNullOrWhiteSpace(source) || string.IsNullOrWhiteSpace(target)
             || string.Equals(source, target, StringComparison.Ordinal))
             return new(false, [], 0, []);
@@ -393,6 +450,12 @@ public sealed class OmegaCrossChainService : IOmegaCapabilityService
         var rejected = hops.Where(h => !Usable(h, amount))
             .Select(h => h.BridgeId).Order().ToList();
         var edges = hops.Where(h => Usable(h, amount)).ToList();
+=======
+        var rejected = hops.Where(h => !(h.Healthy && h.ProofVerified && h.ReplayProtected
+                && h.Liquidity >= amount && h.FeeBps >= 0 && h.LatencyMs >= 0))
+            .Select(h => h.BridgeId).Order().ToList();
+        var edges = hops.ExceptBy(rejected, h => h.BridgeId).ToList();
+>>>>>>> e825439803fa980310c513c4d8e9dcba54a47a0f
         var dist = new Dictionary<string, int>(StringComparer.Ordinal) { [source] = 0 };
         var prev = new Dictionary<string, (string Node, Hop Hop)>(StringComparer.Ordinal);
         var settled = new HashSet<string>(StringComparer.Ordinal);
@@ -442,9 +505,12 @@ public sealed class OmegaSupremeService : IOmegaCapabilityService
         "§4 world-expert capstone: independent cross-domain synthesis and supreme readiness evaluation",
         ["domain-verdicts", "independent-assurance"], new Dictionary<string, string> { ["supreme.v1"] = "readiness-verdict" });
 
+<<<<<<< origin/main
     public OmegaSupremeDependencyPlanner.Plan PlanDependencies(string target, IReadOnlySet<string> independentlyVerified) =>
         new OmegaSupremeDependencyPlanner().AssessCanonical(target, independentlyVerified);
 
+=======
+>>>>>>> e825439803fa980310c513c4d8e9dcba54a47a0f
     public sealed record DomainVerdict(string Domain, bool Complete, string? EvidenceDigest,
         string? IndependentAssessor, IReadOnlyList<string> Blockers);
     public sealed record SupremeVerdict(bool Ready, IReadOnlyList<string> Missing, IReadOnlyList<string> Domains);
@@ -455,7 +521,11 @@ public sealed class OmegaSupremeService : IOmegaCapabilityService
         {
             var f = new List<string>();
             if (!v.Complete) f.Add($"{v.Domain}: incomplete");
+<<<<<<< origin/main
             if (!OmegaProbeDigest.IsSha256Hex(v.EvidenceDigest)) f.Add($"{v.Domain}: evidence-missing");
+=======
+            if (v.EvidenceDigest?.Length != 64) f.Add($"{v.Domain}: evidence-missing");
+>>>>>>> e825439803fa980310c513c4d8e9dcba54a47a0f
             if (string.IsNullOrWhiteSpace(v.IndependentAssessor)) f.Add($"{v.Domain}: independent-assessor-missing");
             foreach (var b in v.Blockers) f.Add($"{v.Domain}: blocker:{b}");
             return f;
@@ -470,8 +540,11 @@ public sealed class OmegaSupremeService : IOmegaCapabilityService
 
     public Task<OmegaCapabilityProbe> ProbeAsync(CancellationToken ct = default)
     {
+<<<<<<< origin/main
         ct.ThrowIfCancellationRequested();
         var planner = new OmegaSupremeDependencyPlanner().SelfCheck();
+=======
+>>>>>>> e825439803fa980310c513c4d8e9dcba54a47a0f
         var d = new string('f', 64);
         var valid = Evaluate([
             new("quantum", true, d, "assurer-a", []), new("compliance", true, d, "assurer-b", []),
@@ -479,11 +552,20 @@ public sealed class OmegaSupremeService : IOmegaCapabilityService
         var invalid = Evaluate([
             new("quantum", true, d, "assurer-a", []), new("compliance", false, null, "assurer-a", ["audit-pending"]),
         ]);
+<<<<<<< origin/main
         var operational = planner.Operational && valid.Ready && !invalid.Ready && invalid.Missing.Contains("compliance: incomplete")
             && invalid.Missing.Contains("compliance: evidence-missing") && invalid.Missing.Contains("independent-assessor-diversity-insufficient");
         return Task.FromResult(new OmegaCapabilityProbe(Descriptor.CapabilityId, operational,
             new Dictionary<string, string> { ["ready"] = valid.Ready.ToString(), ["invalid_findings"] = invalid.Missing.Count.ToString(), ["dependency_plan_probe"] = planner.Operational.ToString() },
             operational ? [] : ["self-verification failed: supreme readiness accepted incomplete or non-independent evidence"],
             OmegaProbeDigest.Of(valid.Missing.Concat(invalid.Missing).Concat([valid.Ready.ToString(), planner.EvidenceDigest]))));
+=======
+        var operational = valid.Ready && !invalid.Ready && invalid.Missing.Contains("compliance: incomplete")
+            && invalid.Missing.Contains("compliance: evidence-missing") && invalid.Missing.Contains("independent-assessor-diversity-insufficient");
+        return Task.FromResult(new OmegaCapabilityProbe(Descriptor.CapabilityId, operational,
+            new Dictionary<string, string> { ["ready"] = valid.Ready.ToString(), ["invalid_findings"] = invalid.Missing.Count.ToString() },
+            operational ? [] : ["self-verification failed: supreme readiness accepted incomplete or non-independent evidence"],
+            OmegaProbeDigest.Of(valid.Missing.Concat(invalid.Missing).Concat([valid.Ready.ToString()]))));
+>>>>>>> e825439803fa980310c513c4d8e9dcba54a47a0f
     }
 }

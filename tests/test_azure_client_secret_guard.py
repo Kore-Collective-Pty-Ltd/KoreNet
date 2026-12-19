@@ -100,6 +100,7 @@ def test_scanner_still_finds_bindings():
     ), f"only {len(files)} charts mention AZURE_CLIENT_SECRET; the scan has probably broken"
 
 
+<<<<<<< origin/main
 def test_monetary_v2_evidence_models_the_guarded_pattern():
     """The positive fixture. If this regresses, the guard itself is meaningless."""
     path = f"{CHARTS}/monetary-v2-evidence/templates/deployment.yaml"
@@ -115,6 +116,23 @@ def test_monetary_v2_evidence_models_the_guarded_pattern():
     assert (
         "monetary-v2-evidence" not in unguarded_subcharts()
     ), "monetary-v2-evidence must stay the worked example of the guarded pattern"
+=======
+def test_korenet_api_models_the_guarded_pattern():
+    """The positive fixture. If this regresses, the guard itself is meaningless."""
+    path = f"{CHARTS}/omega-engine/templates/deployment.yaml"
+    blob = _blob(path)
+    assert blob, f"missing {path}"
+    matches = list(BINDING.finditer(blob))
+    assert (
+        matches
+    ), "omega-engine no longer binds AZURE_CLIENT_SECRET; re-point this fixture"
+    assert all(
+        _is_guarded(blob, m.start()) for m in matches
+    ), "omega-engine's AZURE_CLIENT_SECRET left the workloadIdentity.enabled else-arm"
+    assert (
+        "omega-engine" not in unguarded_subcharts()
+    ), "omega-engine must stay the worked example of the guarded pattern"
+>>>>>>> e825439803fa980310c513c4d8e9dcba54a47a0f
 
 
 def test_clearing_entry_is_not_a_binding():

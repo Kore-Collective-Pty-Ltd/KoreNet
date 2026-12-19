@@ -15,23 +15,7 @@ MAX_BYTES = 10 * 1024 * 1024
 def package_files():
     paths = [SRC / name for name in ("plugin.json", "mcp.json", "README.md")]
     paths += [SRC / "assets" / name for name in ("icon.png", "logo.png")]
-    # Keep the root-declared private App binding and all contained skill resources.
-    # Old SKILL.md-only packaging silently dropped routing, schemas and templates.
-    optional = (".app.json", ".mcp.json", ".codex-plugin/plugin.json")
-    paths += [SRC / name for name in optional if (SRC / name).is_file()]
-    allowed_suffixes = {".md", ".json", ".yaml", ".yml", ".py", ".txt"}
-    paths += sorted(
-        path
-        for path in (SRC / "skills").rglob("*")
-        if path.is_file()
-        and path.suffix in allowed_suffixes
-        and "__pycache__" not in path.parts
-    )
-    paths += sorted(
-        path
-        for path in (SRC / "connections").glob("*")
-        if path.is_file() and path.suffix in {".md", ".json"}
-    )
+    paths += sorted((SRC / "skills").glob("*/SKILL.md"))
     if not any(p.parent.parent.name == "skills" for p in paths):
         raise ValueError("Missing skills")
     for path in paths:

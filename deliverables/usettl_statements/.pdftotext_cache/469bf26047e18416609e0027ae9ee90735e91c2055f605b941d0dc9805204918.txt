@@ -1,0 +1,284 @@
+CONS ORT I U
+
+KORENET USETTL CONSORTIUM
+
+ACCOUNT
+
+&
+
+VAULT
+
+REGISTER -- SOVEREIGN-VAULT BASED · DOC-REF ISSUE -- supersedes prior statements · accts 0 · vaults
+
+U0 S· Tcr-DedEiUt 0T·SCinHstEr-0ACCTS-2026121E0T·
+
+FRUESSHE
+
+T
+
+T
+
+L
+
+Deutsche Bundesbank · node desks deutsche-bundesbank · BIC MARKDEFF · issued 2026-12-10T03:45Z
+
+KOREN
+
+1 · SOVEREIGN VAULT BASE
+Sovereign vault base -- NOT EVIDENCED in the inspected structured evidence.
+
+USETTL
+SEALED
+UST-DEUTSCHE-ACCTS-20261210
+
+CH E
+
+M · DEUTS
+
+2 · TREASURY ACCOUNTS
+
+Account / Vault
+NOT EVIDENCED
+
+Type
+NOT EVIDENCED
+
+CCY
+
+Balance
+
+NOT EVIDENCED NOT EVIDENCED
+
+Basis
+NOT EVIDENCED
+
+3 · NOSTRO ACCOUNTS
+
+Nostro
+NOT EVIDENCED
+
+Rail / Correspondent
+NOT EVIDENCED
+
+CCY
+
+Facility / Balance
+
+NOT EVIDENCED NOT EVIDENCED
+
+4 · VAULT INVENTORY
+
+Vault Id
+NOT EVIDENCED
+
+Type / custody
+NOT EVIDENCED
+
+Currency
+
+Balance
+
+NOT EVIDENCED NOT EVIDENCED
+
+Pairing state
+NOT EVIDENCED
+
+5 · ACCOUNT & DEPOSITING LOCATORS
+
+Account
+NOT EVIDENCED
+
+Ledger account
+NOT EVIDENCED
+
+Host / branch / routing
+NOT EVIDENCED
+
+Officer / pairing
+NOT EVIDENCED
+
+Evidence
+NOT EVIDENCED
+
+6 · CREDIT LINES & BANK-ISSUED FACILITIES
+
+Account
+NOT EVIDENCED
+
+Ledger account
+NOT EVIDENCED
+
+CCY
+NOT EVIDENCED
+
+Credit line
+NOT EVIDENCED
+
+Vault / pairing
+NOT EVIDENCED
+
+Status
+NOT EVIDENCED
+
+7 · INSTRUMENTS · KBOND · NOMFC · 4ONE7
+
+Context / item
+
+Bank / beneficiary / custodian evidence
+
+NO BANK-LINKED BOND/K BOND/NOMFC/4ONE7 INSTRUMENT ARTIFACT FOUND IN INDEXED SOURCES
+
+NOT EVIDENCED
+
+Identifiers
+NOT EVIDENCED
+
+Evidence
+NOT EVIDE NCED
+
+8 · NODE DESK & MEMBERSHIP
+
+Field USETTL membership ledger capabilities posting endpoint / contract posting account / paired vaults routes membership/pairing sources
+
+Value ADMITTED · signed-manifest · 2026-11-24T14:14:29.134Z post=True read=True sync=True -·0 SWIFT, SEPA, RTGS E001+E002+E003+E004+E005+E006
+
+9 · USETTL PAIRING MANIFEST
+
+Field pairingId bankNodeId edgeNodeId bankTenantId
+
+Value BAP-MARKDEFF-KORE-CENTRAL-DE-001 deutsche-bundesbank agent-deutsche-bundesbank MARKDEFF-TENANT
+
+Field koreTenantId trustAnchorId mandateId delegationId pairingCertificate jurisdiction issuedAt expiresAt alternate pairing identifiers pairingCertificate / certificate issue / expiry bank authorized officer Kore authorized officer
+
+Value KORE-COLLECTIVE-PTY-LTD TA-BAP-MARKDEFF-KORE-CENTRAL-DE-001 MANDATE-BAP-MARKDEFF-KORE-CENTRAL-DE-001 DEL-BAP-MARKDEFF-KORE-CENTRAL-DE-001 KSSCP-CERT-BAP-MARKDEFF-KORE-CENTRAL-DE-001 DE 2026-11-24T00:00:00Z 2027-11-24T00:00:00Z BAP-BELADEFF-KORE-CENTRAL-DE-001 KSSCP-CERT-BAP-MARKDEFF-KORE-CENTRAL-DE-001 2026-11-24T00:00:00Z / 2027-11-24T00:00:00Z NOT EVIDENCED IN USETTL MANIFEST (signature block present) NOT EVIDENCED IN USETTL MANIFEST (signature block present)
+
+9A · ADDITIONAL USETTL PAIRING MANIFESTS
+
+Node / source
+
+Pairing ID
+
+Bank node
+
+bundesbank / site\use ttl\banks\bundesbank\ USETTL_PAIRING_MANIFE ST_BUNDESBANK.docx
+
+BAP-BELADEFF-KORE-CENTRA bundesbank L-DE-001
+
+Membership
+REVOKED
+
+Certificate
+
+Issue / expiry
+
+Eviden ce
+
+KSSCP-CERT-BAP-BELADEFF-K 2026-11-24T00:00: E003
+
+ORE-CENTRAL-DE-001
+
+00Z / 2027-11-24T
+
+00:00:00Z
+
+10 · PERMITTED SCOPES & OUTSTANDING ITEMS
+
+Scope class Allowed operations
+Allowed message types
+Allowed ledger scopes Allowed settlement scopes Allowed communication scopes
+
+Permitted values evidenced PAYMENT_INSTRUCTION, DELIVERY_STATUS, GPI_TRACK, LEDGER_SYNC, RECONCILIATION, SETTLEMENT_CONFIRM, INSTRUCTION_INGEST PAYMENT, SETTLEMENT, LEDGER, RECONCILIATION, TREASURY, OPS, TECHNICAL, SECURITY, GOVERNANCE, COMPLIANCE settlement, reconciliation, nostro, vostro target2, tips, sepa, rtn, gpi treasury, ops
+
+Item Countersigned manifest Channel credentials Live channel enrolment Settlement / nostro coordinates Named technical contact Release obligation
+Release obligation
+
+Status / obligation exactly as evidenced COMPLETE - signed manifest on file OUTSTANDING - credentials missing OUTSTANDING OUTSTANDING - data missing OUTSTANDING release of at least USD 7,700,000.00 (or the corridor equivalent) through the paired channel by the member deadline release of at least USD 7,700,000.00 (or the corridor equivalent) through the paired channel by the member deadline
+
+11 · SIGNATORIES · OFFICERS · COUNTERSIGNATURES
+
+Kind
+
+Name / counterparty
+
+Title / role
+
+USETTL bank authorized officer
+
+NOT EVIDENCED IN USETTL MANIFEST (signature block present)
+
+pairing-manifest signature block
+
+USETTL Kore authorized officer
+
+NOT EVIDENCED IN USETTL MANIFEST (signature block present)
+
+pairing-manifest signature block
+
+Signature / seal / certificate evidence
+
+Evidence
+
+NOT EVIDENCED unless separately signed artifact is supplied
+
+E001+E00 2+E003+E 004+E005 +E006
+
+NOT EVIDENCED unless separately signed artifact is supplied
+
+E001+E00 2+E003+E 004+E005 +E006
+
+12 · VERIFICATION EVIDENCE LOCATORS
+
+Artifact / account
+
+Stamp reference
+
+Verification code (evidence locator only)
+
+Document hash / response
+
+Evidenc e
+
+NO BANK-EDGE PDF ARTIFACT EVIDENCED FOR THIS INSTITUTION
+
+NOT EVIDENCED
+
+NOT EVIDENCED
+
+NOT EVIDENCED
+
+NOT EVI DENCED
+
+Verification codes are document/evidence locators only. They do not authorise payment, release, clearing, settlement, debit, credit, redemption, or access to funds.
+
+13 · STATEMENT CONTROL & BIC EVIDENCE
+
+Field Statement ID Issued Payload SHA-256 BIC evidence audit Evidence posture
+
+Value USETTL-STMT-DEUTSCHE-BUNDESBANK-20261210_034514 2026-12-10 03:45:14 UTC 9c2600443d388437fb3760206d5d3d42456bb6acd826fbc257a0f531af3650ee MARKDEFF: ISO 9362 correspondent directory match: DEUTSCHE BUNDESBANK Consolidated evidence locator only; fabricated=false; missing fields are explicitly marked NOT EVIDENCED.
+
+14 · SOURCE EVIDENCE REGISTER
+
+Ref E001 E002 E003 E004 E005 E006 E007 E008
+
+Source artifact config/usettl/member-bank-roots.json site\usettl\banks\deutsche-bundesbank\USETTL_PAIRING_MANIFEST_DEUTSCHE_BUNDESBANK.docx site\usettl\banks\bundesbank\USETTL_PAIRING_MANIFEST_BUNDESBANK.docx site\usettl\banks\deutsche-bundesbank\01_PAIRING_MANIFEST.pdf site\usettl\banks\deutsche-bundesbank\USETTL_MANIFEST_DEUTSCHE_BUNDESBANK.pdf site\usettl\banks\bundesbank\USETTL_MANIFEST_BUNDESBANK.pdf config\vaults\omega777-nl-nostro-estate.v1.yaml config/accounts/correspondents/europe_west-4.json
+
+15 · CERTIFICATION & PROVENANCE
+This unified statement consolidates repository-resident USETTL membership, pairing, account, ledger, vault, credit-line, instrument and bank-edge evidence for locating accounts signed off on the KoreNet/USETTL ledger. It is an evidence register only. It is not a bank statement substitute, payment instruction, bank confirmation, settlement-finality certificate, funds-release demand, or authorisation to move funds. Fields marked NOT EVIDENCED were not found in the inspected evidence and have not been inferred. Verification references are evidence locators only, not payment authorisation or clearing codes.
+PROVENANCE: balances and facilities are reproduced only where present in structured repository, bank-edge, vault, NCD, nostro, or operation artifacts. Registry assertions and locally declared vault operations are not represented as bank-side finality. Account numbers shown are evidence locators, not newly invented bank-confirmed IBANs. Issued 2026-12-10 03:45:14 UTC. Payload SHA-256 9c2600443d388437fb3760206d5d3d42456bb6acd826fbc257a0f531af3650ee.
+
+KORENET USETTL Registrar
+
+Authorized signatory
+
+consortium seal applied 2026-12-10 03:45:14 UTC
+
+________________________________
+
+Kore Collective (Pty) Ltd
+
+Bank-side countersignature
+________________________________ Deutsche Bundesbank node desk
+
+SEALED · USETTL
+
+

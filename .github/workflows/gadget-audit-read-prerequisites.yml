@@ -154,7 +154,7 @@ jobs:
           python - <<'PY'
           import os, re
           from urllib.parse import urlparse
-          if os.environ['SERVICE_BUS_NAMESPACE_FQDN'] != 'korenet-servicebus.servicebus.windows.net':
+          if os.environ['SERVICE_BUS_NAMESPACE_FQDN'] != 'korenet-servicebus-premium.servicebus.windows.net':
               raise SystemExit('Audit transport configuration required')
           webhook = urlparse(os.environ['TEAMS_WEBHOOK_URL'])
           if webhook.scheme != 'https' or not webhook.hostname or webhook.username or webhook.password:

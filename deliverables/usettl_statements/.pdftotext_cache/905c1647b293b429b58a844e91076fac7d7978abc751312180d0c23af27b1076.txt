@@ -1,0 +1,264 @@
+L CONSORT
+
+KORENET USETTL CONSORTIUM
+
+ACCOUNT & VAULT REGISTER -- SOVEREIGN-VAULT BASED · DOC-REF UST-BANCO-ACCTS-20261210 ·EFTRESHU S E T T
+
+ISSUE -- supersedes prior statements · accts 0 · vaults 1 · credit 0 · instr 2
+
+N
+
+Banco Reservo · node desks banco-reservo · BIC NOT EVIDENCED · issued 2026-12-10T03:46Z
+
+KORE
+
+1 · SOVEREIGN VAULT BASE
+
+USETTL
+
+SEALED
+
+Vault base evidence -- VAULT-BANCO-RESERVO-A1A2DC8C · type NCD custody / settlement vault · structured NCD rUeSgTis-BtrAyNCO-ACCTS-20261210
+
+CO
+
+Source: docs\multi_bank_treasury_ncd\all_ncds_20251228_000021.json
+
+I UM · B AN
+
+2 · TREASURY ACCOUNTS
+
+Account / Vault
+NOT EVIDENCED
+
+Type
+NOT EVIDENCED
+
+CCY
+
+Balance
+
+NOT EVIDENCED NOT EVIDENCED
+
+Basis
+NOT EVIDENCED
+
+3 · NOSTRO ACCOUNTS
+
+Nostro
+NOT EVIDENCED
+
+Rail / Correspondent
+NOT EVIDENCED
+
+CCY
+
+Facility / Balance
+
+NOT EVIDENCED NOT EVIDENCED
+
+4 · VAULT INVENTORY
+
+Vault Id
+
+Type / custody
+
+VAULT-BANCO-RESERVO-A1 NCD custody / settlement vault A2DC8C
+
+Currency USD
+
+Balance
+NOT EVIDENCED
+
+Pairing state E001
+
+5 · ACCOUNT & DEPOSITING LOCATORS
+
+Account
+NOT EVIDENCED
+
+Ledger account
+NOT EVIDENCED
+
+Host / branch / routing
+NOT EVIDENCED
+
+Officer / pairing
+NOT EVIDENCED
+
+Evidence
+NOT EVIDENCED
+
+6 · CREDIT LINES & BANK-ISSUED FACILITIES
+
+Account
+NOT EVIDENCED
+
+Ledger account
+NOT EVIDENCED
+
+CCY
+NOT EVIDENCED
+
+Credit line
+NOT EVIDENCED
+
+Vault / pairing
+NOT EVIDENCED
+
+Status
+NOT EVIDENCED
+
+7 · INSTRUMENTS · KBOND · NOMFC · 4ONE7
+
+KEY INSTRUMENT IDENTIFIERS NCD-BANCO-RESERVO-20251228-F497EA · DOC24CE60149 · CLBK202512283452C4 ISIN-REG-B52CB55F3716 · CLEARSTREAM-NCD-BANCO-RESERVO-20251228 · 28122501/DB656A29-1887-4CED-AFD6-ACCB b7c7cb40-7776-4bd3-8cbf-f0834fbf7f41 · VAULT-BANCO-RESERVO-A1A2DC8C · e2f2d9a8f747d0c9030f1c1399e5d2ab1f8a750561c740c57b9d7f30ae8af431 TREASURY-KORE-COLLECTIVE · GBCC0C746CF0 · 1300000000000 640000000000 · 650000000000 · BARCLAYS-PLC-20251228-888555 EMIRATES-ISLAMI-20251228-E73D54 · PHILIPPINE-NATI-20251228-0D2EE5 · 260000000000 METROBANK-PHILI-20251228-054C90 · PHILIPPINE-BANK-20251228-88BCFB · 130000000000 STANDARD-BANK-20251228-6498DD · INVESTEC-20251228-D20819 · ZAFD7B0E9D52
+
+Context / item
+
+Bank / beneficiary / custodian evidence
+
+Identifiers
+
+Evidence
+
+Negotiable Certificate of Deposit (NCD) / bank-issued treasury instrument
+
+bank: Banco Reservo | beneficiaryBank: Banco Reservo | custodian: Clearstream Banking S.A. | owner: Kore Collective Pty Ltd | swift: ABCKKENA | bic: ABCKKENA | currency: USD | vault_id: VAULT-BANCO-RESERVO-A1A2DC8C | account_ref: CLEARSTREAM-NCD-BANCO-RESERVO-20251228 | state: REGISTERED | issuer: Banco Reservo | holder: Kore Collective Pty Ltd | principal: USD 130,000,000,000.00 | interest rate / term: 5.0% / 5y | issue / maturity: 2025-12-28T00:00:21.252890+00:00 / 2030-12-27T00:00:21.252890+00:00 | annual interest / maturity value: USD 6,500,000,000.00 / USD 162,500,000,000.00 | depository: Clearstream Banking S.A. / CEDELULLXXX | escrow: KESF-20251228-9bb589ca / signers 2 / roles Treasury, Legal | Structured NCD registry evidence; certificate PDFs are corroborating document locators. Values are registry-evidenced instrument principal/interest, not bank-confirmed cash balances.
+
+NCD-BANCO-RESERVO20251228-F497EA, DOC24CE60149, CLBK202512283452C4, ISIN-REG-B52CB55F3716, CLEARSTREAM-NCD-BA NCO-RESERVO-20251228 , 28122501/DB656A29-188 7-4CED-AFD6-ACCB, b7c 7cb40-7776-4bd3-8cbf-f083 4fbf7f41, VAULT-BANCO -RESERVO-A1A2DC8C, e 2f2d9a8f747d0c9030f1c139 9e5d2ab1f8a750561c740c5 7b9d7f30ae8af431
+
+E001+E00 2+E003
+
+Context / item
+
+Bank / beneficiary / custodian evidence
+
+Identifiers
+
+Evidence
+
+bank-linked bond/instrument/K BOND/NOMFC/4one7 evidence inventory (file-level evidence; values not inferred)
+
+"treasury_account": "BARC-TREASURY-KORE-COLLECTIVE" | "beneficiary": { | "swift_code": "HBUKGB4B", | "required_signers": 2, | "signer_roles": [ | "treasury_account": "BARC-TREASURY-KORE-COLLECTIVE" | "beneficiary": { | "swift_code": "WFBIUS6S", | Included regardless of beneficiary/custodian/name where the artifact references this institution.
+
+instrument, 20251228, 2020118214, TREASURYKORE-COLLECTIVE, GBCC0C746CF0, 1300000000000, 640000000000, 650000000000, BARCLAY S-PLC-20251228-888555, E MIRATES-ISLAMI-202512 28-E73D54, PHILIPPINENATI-20251228-0D2EE5, 260000000000, 52447661, METROBANK-PHILI-202 51228-054C90, PHILIPPIN E-BANK-20251228-88BCF B, 130000000000, STAND ARD-BANK-20251228-649 8DD, INVESTEC-2025122 8-D20819, ZAFD7B0E9D52, SINGAP ORE-20251228-B52D86, SI NGAPORE-20251228-370 A8D, KASIKORN-BANK20251228-A35646, CANTO NAL-20251228-A145B6, 11728243, 52000000000, GBCA7CF385E5, CHFE697052A6, CACB93F3E730, FIDELIT Y-USA-20251228-2F979E, USBD84AFCE61
+
+E004
+
+8 · NODE DESK & MEMBERSHIP
+
+Field USETTL membership ledger capabilities posting endpoint / contract posting account / paired vaults routes membership/pairing sources
+
+Value NOT EVIDENCED NOT EVIDENCED NOT EVIDENCED NOT EVIDENCED NOT EVIDENCED NOT EVIDENCED
+
+9 · USETTL PAIRING MANIFEST
+
+Field pairingId bankNodeId edgeNodeId bankTenantId koreTenantId trustAnchorId mandateId delegationId pairingCertificate jurisdiction issuedAt expiresAt alternate pairing identifiers pairingCertificate / certificate issue / expiry
+
+Value NOT EVIDENCED NOT EVIDENCED NOT EVIDENCED NOT EVIDENCED NOT EVIDENCED NOT EVIDENCED NOT EVIDENCED NOT EVIDENCED NOT EVIDENCED NOT EVIDENCED NOT EVIDENCED NOT EVIDENCED NOT EVIDENCED NOT EVIDENCED NOT EVIDENCED / NOT EVIDENCED
+
+Field bank authorized officer Kore authorized officer
+
+Value NOT EVIDENCED NOT EVIDENCED
+
+10 · PERMITTED SCOPES & OUTSTANDING ITEMS
+
+Scope class Allowed operations Allowed message types Allowed ledger scopes Allowed settlement scopes Allowed communication scopes
+
+Permitted values evidenced
+NOT EVIDENCED NOT EVIDENCED NOT EVIDENCED NOT EVIDENCED NOT EVIDENCED
+
+Item ALL OUTSTANDING ITEMS Release obligation
+
+Status / obligation exactly as evidenced NOT EVIDENCED -- no canonical USETTL outstanding-items schedule located
+NOT EVIDENCED
+
+11 · SIGNATORIES · OFFICERS · COUNTERSIGNATURES
+
+Kind
+
+Name / counterparty
+
+Title / role
+
+USETTL bank authorized officer
+USETTL Kore authorized officer
+
+NOT EVIDENCED NOT EVIDENCED
+
+pairing-manifest signature block pairing-manifest signature block
+
+Signature / seal / certificate evidence
+
+Evidence
+
+NOT EVIDENCED unless
+
+NOT EVIDE
+
+separately signed artifact is supplied NCED
+
+NOT EVIDENCED unless
+
+NOT EVIDE
+
+separately signed artifact is supplied NCED
+
+12 · VERIFICATION EVIDENCE LOCATORS
+
+Artifact / account
+
+Stamp reference
+
+Verification code (evidence locator only)
+
+Document hash / response
+
+Evidenc e
+
+NO BANK-EDGE PDF ARTIFACT EVIDENCED FOR THIS INSTITUTION
+
+NOT EVIDENCED
+
+NOT EVIDENCED
+
+NOT EVIDENCED
+
+NOT EVI DENCED
+
+Verification codes are document/evidence locators only. They do not authorise payment, release, clearing, settlement, debit, credit, redemption, or access to funds.
+
+13 · STATEMENT CONTROL & BIC EVIDENCE
+
+Field Statement ID Issued Payload SHA-256 BIC evidence audit Evidence posture
+
+Value USETTL-STMT-BANCO-RESERVO-20261210_034639 2026-12-10 03:46:39 UTC cc47d3d81c54920629f609e6f5ef8b57c85e208c39af28d1009fecd5a01aaeaf NOT EVIDENCED Consolidated evidence locator only; fabricated=false; missing fields are explicitly marked NOT EVIDENCED.
+
+14 · SOURCE EVIDENCE REGISTER
+
+Ref E001 E002 E003 E004
+
+Source artifact docs\multi_bank_treasury_ncd\all_ncds_20251228_000021.json docs\multi_bank_treasury_ncd\Banco_Reservo_130B_USD_NCD_Evidence_Status_Refresh_20260805_210512.pdf docs\multi_bank_treasury_ncd\Banco_Reservo_NCD_5Y_5PCT_20251228_000021.pdf docs\multi_bank_treasury_ncd\all_escrows_20251228_000021.json
+
+15 · CERTIFICATION & PROVENANCE
+This unified statement consolidates repository-resident USETTL membership, pairing, account, ledger, vault, credit-line, instrument and bank-edge evidence for locating accounts signed off on the KoreNet/USETTL ledger. It is an evidence register only. It is not a bank statement substitute, payment instruction, bank confirmation, settlement-finality certificate, funds-release demand, or authorisation to move funds. Fields marked NOT EVIDENCED were not found in the inspected evidence and have not been inferred. Verification references are evidence locators only, not payment authorisation or
+
+clearing codes.
+PROVENANCE: balances and facilities are reproduced only where present in structured repository, bank-edge, vault, NCD, nostro, or operation artifacts. Registry assertions and locally declared vault operations are not represented as bank-side finality. Account numbers shown are evidence locators, not newly invented bank-confirmed IBANs. Issued 2026-12-10 03:46:39 UTC. Payload SHA-256 cc47d3d81c54920629f609e6f5ef8b57c85e208c39af28d1009fecd5a01aaeaf.
+
+KORENET USETTL Registrar
+
+Authorized signatory
+
+consortium seal applied 2026-12-10 03:46:39 UTC
+
+________________________________
+
+Kore Collective (Pty) Ltd
+
+Bank-side countersignature
+________________________________ Banco Reservo node desk
+
+SEALED · USETTL
+
+
