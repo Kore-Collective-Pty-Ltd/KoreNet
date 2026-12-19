@@ -9808,6 +9808,11 @@ globalmesh:
   enabled: true
   ingress:
     enabled: true
+    hosts:
+      - host: globalmesh.korenet.cloud
+        paths:
+          - path: /
+            pathType: Prefix
 globalmesh-dashboard:
   enabled: true
   env:
