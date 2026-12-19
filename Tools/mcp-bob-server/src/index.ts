@@ -14,6 +14,7 @@ import { getArgoStatus, prepareFleetPromotion } from './operationsRuntime';
 import { executionSchema, executeOperations, operationsReadiness } from './executorClient';
 import { writeAudit } from './repositoryAudit';
 import { auditIngress } from './ingressAudit';
+import { createEntraAuth, entraAuthEnabled } from './entraAuth';
 
 type ToolDefinition = {
   key: string;
@@ -492,6 +493,12 @@ async function main(): Promise<void> {
   if (process.env['MCP_HTTP_ENABLED'] === 'true') {
     app.use(express.json());
     const sessions = new Map<string, StatefulMcpSession>();
+    if (entraAuthEnabled()) {
+      app.use('/mcp', createEntraAuth());
+      log('startup', 'LOW', 'Entra bearer auth enabled on /mcp', { tenantId: TENANT_ID });
+    } else {
+      log('startup', 'HIGH', 'Entra bearer auth NOT enabled on /mcp - set ENTRA_TENANT_ID + ENTRA_AUDIENCE', { tenantId: TENANT_ID });
+    }
     app.all('/mcp', async (req, res, next) => {
       try { await handleMcpHttpRequest(sessions, req, res); } catch (error: unknown) { next(error); }
     });
