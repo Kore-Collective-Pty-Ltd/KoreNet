@@ -158,6 +158,23 @@ public sealed class StpOrchestrator
         await PublishTransitionAsync(t, StpStates.ROUTED, ct);
         await _store.TransitionAsync(t.PaymentId, StpStates.SUBMITTED, ct);
         await PublishTransitionAsync(t, StpStates.SUBMITTED, ct);
+<<<<<<< origin/main
+
+        if (submission.Outcome == AdapterOutcomeKind.Unknown)
+        {
+            await _store.TransitionAsync(t.PaymentId, StpExceptionStates.RECONCILING, ct);
+            await PublishTransitionAsync(t, StpExceptionStates.RECONCILING, ct);
+            return new StpResult
+            {
+                Executed = false, PaymentId = t.PaymentId, CorrelationId = t.CorrelationId,
+                State = StpExceptionStates.RECONCILING,
+                SelectedRail = t.SelectedRail, SelectedProvider = t.SelectedProvider,
+                ExceptionDetail = submission.Detail ?? "external outcome unknown; reconciling"
+            };
+        }
+        await TransitionAsync(t, StpStates.FUNDED, ct);
+=======
+>>>>>>> e825439803fa980310c513c4d8e9dcba54a47a0f
 
         if (submission.Outcome == AdapterOutcomeKind.Unknown)
         {

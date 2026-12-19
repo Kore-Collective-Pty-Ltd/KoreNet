@@ -31,6 +31,32 @@ class PersistenceWiringTests(unittest.TestCase):
             ):
                 korenet_wiring.build_engine()
 
+<<<<<<< origin/main
+    def test_unarmed_bank_route_has_no_internal_fallback(self):
+        with (
+            mock.patch.object(
+                korenet_wiring, "SqlKoreLedger", return_value=mock.Mock()
+            ),
+            mock.patch.object(
+                korenet_wiring, "SqlIdempotencyStore", return_value=mock.Mock()
+            ),
+            mock.patch.object(
+                korenet_wiring.TrueLayerPayoutGateway, "enabled", return_value=False
+            ),
+            mock.patch.object(
+                korenet_wiring.RailDispatcherBankGateway, "enabled", return_value=False
+            ),
+            mock.patch.object(
+                korenet_wiring.KoreChainDLTGateway, "enabled", return_value=False
+            ),
+        ):
+            engine, gateway = korenet_wiring.build_engine()
+        self.assertIsNone(gateway)
+        self.assertIsNone(engine.bank_gateway)
+        self.assertTrue(engine.require_authenticated_bank_evidence)
+
+=======
+>>>>>>> e825439803fa980310c513c4d8e9dcba54a47a0f
     def test_unconfigured_state_store_is_not_durable_and_fails_closed(self):
         with mock.patch.object(
             korenet_wiring, "_sql_connection_string", return_value=""
@@ -158,6 +184,103 @@ class CoreLedgerDispatchSafetyTests(unittest.TestCase):
         self.assertEqual(report["unknown"], 1)
         self.assertEqual(report["dispatched"], 0)
 
+<<<<<<< origin/main
+    def test_only_atomic_retry_claim_winner_calls_gateway(self):
+        gateway = mock.Mock(source="TEST_RAIL")
+        gateway.submit.return_value = {"accepted": True}
+        connector = self._connector(gateway)
+        instruction = mock.Mock(payment_id="payment-retry", uetr="uetr-1")
+        candidate = mock.Mock()
+        candidate.__dict__ = {"route_type": "SEPA", "eligible": True}
+        # Model two workers that both observed the same pre-claim status,
+        # including a stale observation after the winning worker completes.
+        existing = {"status": "BLOCKED_NO_EXTERNAL_RAIL"}
+        with (
+            mock.patch.object(
+                connector,
+                "_settled_bank_instructions",
+                return_value=[(instruction, candidate)],
+            ),
+            mock.patch.object(connector, "_existing_dispatch", return_value=existing),
+            mock.patch.object(
+                connector, "_claim_blocked_retry", side_effect=[True, False]
+            ) as claim,
+            mock.patch.object(connector, "_complete_dispatch") as complete,
+        ):
+            winner = connector.sync(retry_blocked=True)
+            loser = connector.sync(retry_blocked=True)
+
+        self.assertEqual(claim.call_count, 2)
+        gateway.submit.assert_called_once_with(candidate, instruction)
+        complete.assert_called_once()
+        self.assertEqual(winner["dispatched"], 1)
+        self.assertEqual(loser["skipped"], 1)
+        self.assertEqual(loser["dispatched"], 0)
+
+    def test_retry_claim_requires_matching_sql_row(self):
+        connector = self._connector(None)
+        conn = mock.MagicMock()
+        cursor = conn.cursor.return_value.__enter__.return_value
+        cursor.fetchone.side_effect = [("payment-winner",), None]
+        with mock.patch.object(connector, "_connect", return_value=conn):
+            self.assertTrue(
+                connector._claim_blocked_retry("payment-winner", "u", "gw", {})
+            )
+            self.assertFalse(
+                connector._claim_blocked_retry("payment-loser", "u", "gw", {})
+            )
+        sql = cursor.execute.call_args.args[0]
+        self.assertIn("OUTPUT INSERTED.payment_id", sql)
+        self.assertIn(
+            "WHERE payment_id = ? AND status = 'BLOCKED_NO_EXTERNAL_RAIL'", sql
+        )
+        self.assertEqual(conn.commit.call_count, 2)
+
+    def test_no_rail_worker_cannot_overwrite_another_dispatch_intent(self):
+        connector = self._connector(None)
+        with (
+            mock.patch.object(connector, "_insert_intent", return_value=False),
+            mock.patch.object(connector, "_complete_dispatch") as complete,
+        ):
+            connector._record_blocked("payment-other", "uetr-1", {})
+        complete.assert_not_called()
+
+    def test_failed_outcome_claim_does_not_report_success(self):
+        connector = self._connector(None)
+        conn = mock.MagicMock()
+        cursor = conn.cursor.return_value.__enter__.return_value
+        cursor.fetchone.return_value = None
+        with mock.patch.object(connector, "_connect", return_value=conn):
+            with self.assertRaisesRegex(RuntimeError, "outcome write failed"):
+                connector._complete_dispatch(
+                    "payment-stale", "uetr-1", "gw", "DISPATCHED", {}
+                )
+        conn.rollback.assert_called_once()
+        conn.commit.assert_not_called()
+
+    def test_legacy_dispatch_skips_bank_confirmed_record(self):
+        import json
+
+        connector = self._connector(None)
+        conn = mock.MagicMock()
+        cursor = conn.cursor.return_value.__enter__.return_value
+        cursor.fetchall.return_value = [
+            (
+                json.dumps(
+                    {
+                        "state": "SETTLED",
+                        "external_refs": "bank-confirmed-reference",
+                        "route": {"route_type": "SWIFT", "eligible": True},
+                        "instruction": {"payment_id": "payment-already-credited"},
+                    }
+                ),
+            )
+        ]
+        with mock.patch.object(connector, "_connect", return_value=conn):
+            self.assertEqual(connector._settled_bank_instructions(), [])
+
+=======
+>>>>>>> e825439803fa980310c513c4d8e9dcba54a47a0f
     def test_dispatch_schema_is_canonical_sql_and_one_shot(self):
         schema = korenet_wiring.CoreLedgerBankConnector._SCHEMA
         self.assertIn("settlement.coreledger_bank_dispatches", schema)

@@ -66,6 +66,10 @@ jobs:
           sudo apt-get install -y redis-tools jq
 
       - name: Configure AKS access
+        env:
+          AZURE_CLIENT_ID: ${{ secrets.AZURE_CLIENT_ID }}
+          AZURE_CLIENT_SECRET: ${{ secrets.AZURE_CLIENT_SECRET }}
+          AZURE_TENANT_ID: ${{ secrets.AZURE_TENANT_ID }}
         run: |
           az aks get-credentials \
             --resource-group korenetprod \

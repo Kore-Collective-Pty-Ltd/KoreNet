@@ -48,10 +48,10 @@ the licence application must describe this control posture (see Annexure B).
 | Registration number | 2020/118214/07 |
 | FSP number (if already licensed for other products) | None |
 | Registered address | 169 Trichardts Street, Parkrand, Boksburg, 1459 |
-| Compliance officer | Thabiso Morrison Mokoena — thabso@korenet.cloud — `[REQUIRED — OWNER: FAIS compliance officer appointment/mandate letter]` |
+| Compliance officer | Thabiso Morrison Mokoena — thabiso@korenet.cloud — `[REQUIRED — OWNER: FAIS compliance officer appointment/mandate letter]` |
 | Key individuals (executive) | Bryan Wayne Maiden (ID 7506255091083, CEO) — sole director per CIPC COR14.3 — `[REQUIRED — OWNER: experience/qualifications per person]` |
 | External auditor | `[REQUIRED — OWNER]` |
-| Bank account (business) | `[REQUIRED — OWNER]` |
+| Bank account (business) | Kore Collective enterprise account |
 
 ## 4. Fit and proper / competency submissions
 

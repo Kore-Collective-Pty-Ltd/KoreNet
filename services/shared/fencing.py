@@ -193,11 +193,15 @@ def _uses_entra_token(conn_string: str) -> bool:
     parts = _connection_parts(conn_string)
     auth = re.sub(r"[\s_-]+", "", parts.get("authentication", "").lower())
     trusted = parts.get("trusted_connection", "").strip().lower()
+<<<<<<< origin/main
+    if auth in {"activedirectorypassword", "sqlpassword"} or trusted in {"yes", "true", "1"}:
+=======
     if auth in {"activedirectorypassword", "sqlpassword"} or trusted in {
         "yes",
         "true",
         "1",
     }:
+>>>>>>> e825439803fa980310c513c4d8e9dcba54a47a0f
         return False
     return bool(auth) or not parts.get("uid")
 
@@ -207,7 +211,12 @@ def _without_driver_auth(conn_string: str) -> str:
     return ";".join(
         item
         for item in conn_string.split(";")
+<<<<<<< origin/main
+        if item.strip()
+        and item.split("=", 1)[0].strip().lower() not in excluded
+=======
         if item.strip() and item.split("=", 1)[0].strip().lower() not in excluded
+>>>>>>> e825439803fa980310c513c4d8e9dcba54a47a0f
     )
 
 
@@ -461,6 +470,41 @@ class FileLeaseStore(LeaseStore):
         return LeaseRecord._from_doc(doc) if doc else None
 
 
+# SQL Server type -155 (SQL_SS_TIMESTAMPOFFSET / DATETIMEOFFSET) is not decoded
+# by pyodbc natively — without a converter every read of the lease/journal
+# tables fails with "ODBC SQL type -155 is not yet supported", which silently
+# breaks leader election (pcf-confirmation-watch incident 2026-12-07). Decode
+# the 20-byte SS_TIMESTAMPOFFSET_STRUCT manually.
+SQL_SS_TIMESTAMPOFFSET = -155
+
+
+def _decode_datetimeoffset(value):
+    import datetime
+    import struct
+
+    if value is None:
+        return None
+    year, month, day, hour, minute, second, fraction, tz_h, tz_m = struct.unpack(
+        "<hHHHHHIhh", value
+    )
+    offset = datetime.timezone(datetime.timedelta(hours=tz_h, minutes=tz_m))
+    return datetime.datetime(
+        year, month, day, hour, minute, second, fraction // 1000, tzinfo=offset
+    )
+
+
+def _pyodbc_connect(dsn):
+    import pyodbc
+
+    # Azure SQL serverless resume + service-principal token roundtrips make
+    # logins take 2-26s cold; a hardcoded 10s login timeout aborts mid-handshake
+    # (HYT00) even though the server is healthy. Default to 30s, env-overridable.
+    login_timeout = int(os.getenv("KORENET_SQL_LOGIN_TIMEOUT_S", "30"))
+    connection = pyodbc.connect(dsn, timeout=login_timeout, autocommit=True)
+    connection.add_output_converter(SQL_SS_TIMESTAMPOFFSET, _decode_datetimeoffset)
+    return connection
+
+
 class SqlLeaseStore(LeaseStore):
     """SQL Server lease store — the fence lives in the database.
 
@@ -480,6 +524,9 @@ class SqlLeaseStore(LeaseStore):
         self._table_lock = threading.Lock()
 
     def _connect(self):
+<<<<<<< origin/main
+        return _pyodbc_connect(self._dsn)
+=======
         return _pyodbc_connect(self._dsn, timeout=int(os.getenv("KORENET_SQL_LOGIN_TIMEOUT_S", "30")), autocommit=True)
 
     def _ensure_table_once(self) -> None:
@@ -489,6 +536,7 @@ class SqlLeaseStore(LeaseStore):
             if not self._table_ready:
                 self._ensure_table()
                 self._table_ready = True
+>>>>>>> e825439803fa980310c513c4d8e9dcba54a47a0f
 
     def _ensure_table(self) -> None:
         ddl = f"""
@@ -977,7 +1025,11 @@ class SqlSubmissionJournal(SubmissionJournal):
         self._ensure_table()
 
     def _connect(self):
+<<<<<<< origin/main
+        return _pyodbc_connect(self._dsn)
+=======
         return _pyodbc_connect(self._dsn, timeout=int(os.getenv("KORENET_SQL_LOGIN_TIMEOUT_S", "30")), autocommit=True)
+>>>>>>> e825439803fa980310c513c4d8e9dcba54a47a0f
 
     def _ensure_table(self) -> None:
         ddl = f"""

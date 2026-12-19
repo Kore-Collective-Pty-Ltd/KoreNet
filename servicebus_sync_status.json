@@ -1,7 +1,11 @@
 {
   "timestamp": "2025-12-25T21:36:28.134537+00:00",
   "migration_id": "4ddd1657-d57c-4a6e-9752-c204678746be",
+<<<<<<< origin/main
+  "service_bus_namespace": "korenet-sbus-alias.servicebus.windows.net",
+=======
   "service_bus_namespace": "korenet-servicebus-premium.servicebus.windows.net",
+>>>>>>> e825439803fa980310c513c4d8e9dcba54a47a0f
   "queues": [
     "settlements",
     "transactions",

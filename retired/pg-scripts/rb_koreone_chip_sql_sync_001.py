@@ -19,7 +19,7 @@ import chip_sql_migration as migration
 
 RUNBOOK_ID = "RB-KOREONE-CHIP-SQL-SYNC-001"
 CONFIRMATION = f"CONFIRM RUNBOOK EXECUTION: {RUNBOOK_ID}"
-BUS_FQDN = "korenet-servicebus.servicebus.windows.net"
+BUS_FQDN = "korenet-sbus-alias.servicebus.windows.net"
 REQUIRED = {"sqlServer", "database", "migrationSha256", "executionIntentObject"}
 DEPLOYMENT_PARAMETERS = {
     "chipImage",

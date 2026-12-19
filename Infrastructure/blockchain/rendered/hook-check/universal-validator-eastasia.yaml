@@ -314,7 +314,7 @@ spec:
             - { name: UNIVERSAL_DATA_PATH, value: /var/lib/universal }
             - { name: MAINNET_CATALOG_PATH, value: /etc/universal/mainnets-109.yaml }
             - { name: WORKFLOW_ENGINE_ENDPOINT, value: "https://api.korenet.cloud" }
-            - { name: SERVICE_BUS_NAMESPACE_FQDN, value: "korenet-servicebus.servicebus.windows.net" }
+            - { name: SERVICE_BUS_NAMESPACE_FQDN, value: "korenet-sbus-alias.servicebus.windows.net" }
             - { name: KoreNet__EventHub__Enabled, value: "true" }
             - { name: KoreNet__EventHub__FullyQualifiedNamespace, value: "korenet-eventhub-ns.servicebus.windows.net" }
             - { name: KoreNet__EventHub__SwallowPublishFailures, value: "false" }

@@ -24,6 +24,9 @@ public class StandardBankIso20022InitiationRequest
 public class StandardBankIso20022InitiationResult
 {
     public bool Success { get; set; }
+    /// <summary>True once the instruction reached the bank, false if it provably did not, null when
+    /// the outcome is unknown. Never evidence that the bank accepted or posted the payment.</summary>
+    public bool? Transmitted { get; set; }
     public string? StandardBankPaymentId { get; set; }
     public string? Uetr { get; set; }
     public string? KoreId { get; set; }

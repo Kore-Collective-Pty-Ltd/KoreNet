@@ -477,6 +477,10 @@ builder.Services.AddHttpClient<global::Common.Fabric.SettlementTruth.IPasaRailEx
 builder.Services.AddSingleton<global::Common.Fabric.SettlementTruth.CrossingEscrowEvidenceStore>();
 builder.Services.AddHttpClient<global::Common.Fabric.SettlementTruth.ICrossingEscrowClient, global::Common.Fabric.SettlementTruth.AtomicSettlementEscrowClient>();
 builder.Services.AddTransient<global::Common.Fabric.SettlementTruth.CrossingEscrowGate>();
+<<<<<<< origin/main
+// WI6: read-only CoreLedger/UETR evidence tracer. PCF is only consulted when its base URL is configured.
+=======
+>>>>>>> e825439803fa980310c513c4d8e9dcba54a47a0f
 if (!string.IsNullOrWhiteSpace(builder.Configuration[global::Common.Fabric.Finality.PaymentFinalityVectorClient.ConfigurationKey]))
     global::Common.Fabric.Finality.PaymentFinalityServiceCollectionExtensions.AddPaymentFinalityVectorClient(builder.Services, builder.Configuration);
 builder.Services.AddHttpClient("coreledger-trace", c => c.Timeout = TimeSpan.FromSeconds(10));
@@ -721,6 +725,7 @@ builder.Services.AddScoped<global::Common.Fabric.Services.IGlobalContextService,
 // Treasury SA Infrastructure - InfinityFundTreasuryService + repositories
 builder.Services.AddTreasurySaInfrastructure(builder.Configuration);
 builder.Services.AddScoped<CanonicalAtomicSettlementService, CanonicalAtomicSettlementImplementation>();
+builder.Services.AddScoped<KoreNet.API.Services.IGlAccountResolutionService, KoreNet.API.Services.GlAccountResolutionService>();
 builder.Services.AddScoped<KoreNet.API.Services.IAtomicSettlementService, KoreNet.API.Services.AtomicSettlementService>();
 builder.Services.AddScoped<KoreNet.API.Services.IBankDocumentRetrievalService, KoreNet.API.Services.BankDocumentRetrievalService>();
 builder.Services.AddScoped<KoreNet.API.Services.IRealTimeSettlementService, KoreNet.API.Services.RealTimeSettlementService>();
@@ -1234,6 +1239,31 @@ builder.Services.AddBankingLayers();
 // + OmegaMonitoringService background service + SentinelEscalationHandler
 var serviceBusAuthentication = KoreNet.Messaging.ServiceBus.ServiceBusAuthenticationConfiguration.Resolve(builder.Configuration);
 builder.Services.AddOmegaEngine(serviceBusAuthentication.ConnectionString, serviceBusAuthentication.NamespaceFqdn);
+// Omega777 final outbound execution boundary (OmegaSupreme route scope, OmegaAssurance
+// route conditions, OmegaSovereign mandate, OmegaEternal journal). Fail-closed defaults:
+// an unset release digest, no release trust and no mandate source block every transmission.
+builder.Services.AddOmega777ExecutionControls(o =>
+{
+    o.ReleaseDigest = builder.Configuration["Omega777:ReleaseDigest"]
+        ?? Environment.GetEnvironmentVariable("KORENET_RELEASE_DIGEST");
+    o.Environment = builder.Configuration["Omega777:Environment"]
+        ?? Environment.GetEnvironmentVariable("KORENET_ENVIRONMENT");
+    // Durable, replica-shared stores once migrations-sql/omega777-execution-controls.sql is applied.
+    if (string.Equals(builder.Configuration["Omega777:SqlStores"]
+            ?? Environment.GetEnvironmentVariable("OMEGA777_SQL_STORES"), "true", StringComparison.OrdinalIgnoreCase))
+    {
+        o.SqlConnectionFactory = _ => new Microsoft.Data.SqlClient.SqlConnection(koreNetSql.ConnectionString);
+    }
+    // H2H ISO 20022 banks expose authenticated pain.002/pacs.002 status polling; replay is not
+    // contractually de-duplicated, so ambiguous instructions resolve only through that enquiry.
+    o.RailRecoveryProfiles.Add(new KoreNet.OmegaEngine.Omega777.RailRecoveryProfile(
+        KoreNet.API.Services.Omega777.Omega777BankBoundary.Rail, SafeReplay: false, SupportsStatusEnquiry: true));
+});
+builder.Services.AddScoped<KoreNet.API.Services.Omega777.H2HBankStatusEnquiry>();
+builder.Services.AddSingleton<KoreNet.OmegaEngine.Omega777.IBankStatusEnquiry, KoreNet.API.Services.Omega777.ScopedBankStatusEnquiry>();
+builder.Services.AddHostedService<KoreNet.API.Services.Omega777.Omega777RecoveryWorker>();
+builder.Services.AddScoped<KoreNet.API.Services.Omega777.IOutboundInstructionContext, KoreNet.API.Services.Omega777.HttpOutboundInstructionContext>();
+builder.Services.AddScoped<KoreNet.API.Services.Omega777.Omega777BankBoundary>();
 // Transaction gate (SettlementReleaseGate + TransactionContextBuilder)
 builder.Services.AddTransactionGate();
 // KORE-TRANSFER-HOLD-MANAGEMENT-V2 — transfer hold management.
@@ -1541,6 +1571,25 @@ builder.Services.AddSingleton<IKoreChainClient>(sp =>
     var http = new HttpClient { BaseAddress = !string.IsNullOrWhiteSpace(opts.Endpoint) ? new Uri(opts.Endpoint) : null };
     return new KoreChainHttpClient(http, opts);
 });
+<<<<<<< origin/main
+
+// The KoreChain ledger facade client must reach the KoreChain ledger API (korechain-api
+// service serving /api/v1/anchor et al.), while KoreChain:Endpoint may point at the
+// in-process facade for facade consumers; the dedicated KoreChain:LedgerEndpoint key wins when set.
+builder.Services.AddSingleton(sp =>
+{
+    var cfgLedger = sp.GetRequiredService<IConfiguration>();
+    var ledgerOpts = new KoreChainOptions();
+    cfgLedger.GetSection("KoreChain").Bind(ledgerOpts);
+    var ledgerEndpoint = cfgLedger["KoreChain:LedgerEndpoint"];
+    if (!string.IsNullOrWhiteSpace(ledgerEndpoint))
+    {
+        ledgerOpts.Endpoint = ledgerEndpoint;
+    }
+    return ledgerOpts;
+});
+=======
+>>>>>>> e825439803fa980310c513c4d8e9dcba54a47a0f
 builder.Services.AddHttpClient<KoreNet.API.Services.KoreChain.IKoreChainLedgerClient, KoreNet.API.Services.KoreChain.KoreChainLedgerClient>();
 builder.Services.AddHttpClient("UniversalLedger", (sp, client) =>
 {
@@ -1681,6 +1730,9 @@ builder.Services.AddHttpClient("github", client =>
     client.Timeout = TimeSpan.FromSeconds(30);
 });
 builder.Services.AddSingleton<KoreNet.API.Services.Fleet.IFleetRegistry, KoreNet.API.Services.Fleet.JsonFleetRegistry>();
+<<<<<<< origin/main
+builder.Services.AddSingleton<KoreNet.API.Services.Fleet.IFleetHeartbeatStore, KoreNet.API.Services.Fleet.FleetHeartbeatStore>();
+=======
 builder.Services.AddSingleton<KoreNet.API.Services.Fleet.IFleetHeartbeatStore>(sp =>
 {
     var cfg = sp.GetRequiredService<IConfiguration>();
@@ -1703,6 +1755,7 @@ builder.Services.AddSingleton<KoreNet.API.Services.Fleet.IFleetHeartbeatStore>(s
     }
     return new KoreNet.API.Services.Fleet.FleetHeartbeatStore();
 });
+>>>>>>> e825439803fa980310c513c4d8e9dcba54a47a0f
 builder.Services.AddSingleton<KoreNet.API.Services.Fleet.IFabricFleetRouteStore, KoreNet.API.Services.Fleet.FabricFleetRouteStore>();
 builder.Services.AddSingleton<KoreNet.API.Services.Gateway.IFabricTransactionStoreQueryService, KoreNet.API.Services.Gateway.FabricTransactionStoreQueryService>();
 builder.Services.AddSingleton<KoreNet.API.Services.Fleet.IFleetCommunicationHealthService, KoreNet.API.Services.Fleet.FleetCommunicationHealthService>();
@@ -1955,6 +2008,13 @@ builder.Services.AddAuthorization(options =>
             KoreNet.API.Auth.LickAuthenticationHandler.SchemeName);
         p.RequireAuthenticatedUser();
     });
+<<<<<<< origin/main
+    // BondPortal money actions (contract class H): portal session token OR a
+    // user JWT OR a machine caller (ServiceAuth/LICK). Same shape as
+    // MachineOrUser plus the BondPortal scheme; AgentApiKey stays excluded so
+    // the read-only hub key can never move money.
+=======
+>>>>>>> e825439803fa980310c513c4d8e9dcba54a47a0f
     options.AddPolicy("BondPortalOrUser", p =>
     {
         p.AddAuthenticationSchemes(
@@ -2448,6 +2508,8 @@ builder.Services.AddHttpClient<KoreNet.API.Services.StandardBankApiService>()
     });
 builder.Services.AddScoped<KoreNet.API.Services.StandardBank.IStandardBankH2HOmegaUltraOrchestrator, KoreNet.API.Services.StandardBank.StandardBankH2HOmegaUltraOrchestrator>();
 builder.Services.AddScoped<KoreNet.API.Services.StandardBank.IStandardBankBankAckPersister, KoreNet.API.Services.StandardBank.StandardBankBankAckPersister>();
+builder.Services.AddScoped<KoreNet.API.Services.StandardBank.IStandardBankAckEvidenceIntake, KoreNet.API.Services.StandardBank.StandardBankAckEvidenceIntake>();
+builder.Services.AddHttpClient<KoreNet.API.Services.StandardBank.IStandardBankAckPcfPublisher, KoreNet.API.Services.StandardBank.StandardBankAckPcfPublisher>();
 builder.Services.AddScoped<KoreNet.API.Services.StandardBank.IStandardBankPortalCredentialsService, KoreNet.API.Services.StandardBank.StandardBankPortalCredentialsService>();
 builder.Services.AddScoped<KoreNet.API.Services.Fnb.IFnbPortalOmegaUltraOrchestrator, KoreNet.API.Services.Fnb.FnbPortalOmegaUltraOrchestrator>();
 builder.Services.AddScoped<KoreNet.API.Services.Fnb.IFnbPortalCredentialsService, KoreNet.API.Services.Fnb.FnbPortalCredentialsService>();
@@ -2563,6 +2625,12 @@ builder.Services.AddScoped<global::Common.Fabric.Compliance.IOfacScreeningServic
 builder.Services.AddScoped<global::Common.Fabric.Compliance.IUccFilingVerificationService, KoreNet.API.Services.Compliance.UccFilingVerificationService>();
 builder.Services.AddSingleton<global::Common.Fabric.Validators.IAzureGlobalValidatorNetwork, global::Common.Fabric.Validators.AzureGlobalValidatorNetwork>();
 builder.Services.AddSingleton<global::Common.Fabric.CBDC.ICBDCIntegrationService, global::Common.Fabric.CBDC.CBDCIntegrationService>();
+builder.Services.AddSingleton<global::Common.Fabric.ULL.IULLStateStore, global::Common.Fabric.ULL.RedisULLStateStore>();
+builder.Services.AddSingleton<global::Common.Fabric.ULL.IULLInstitutionRegistry, global::Common.Fabric.ULL.ULLInstitutionRegistry>();
+builder.Services.AddSingleton<global::Common.Fabric.ULL.IULLBankingChannelSource, global::Common.Fabric.ULL.BankProxyChannelSource>();
+builder.Services.AddSingleton<global::Common.Fabric.ULL.IULLLedgerIngestionService, global::Common.Fabric.ULL.ULLLedgerIngestionService>();
+builder.Services.AddHostedService<global::Common.Fabric.ULL.ULLLedgerIngestionWorker>();
+builder.Services.AddHostedService<global::Common.Fabric.ULL.ULLNetworkWorker>();
 // NOTE: ULLRepository excluded from Fabric.Data.dll (uses Common.Fabric.KoreChain → circular dep)
 // builder.Services.AddScoped<Fabric.Data.Repositories.IULLRepository, Fabric.Data.Repositories.ULLRepository>();
 builder.Services.AddScoped<global::Common.Fabric.Services.IFrontlinersDisasterResilienceService, global::Common.Fabric.Services.FrontlinersDisasterResilienceService>();
@@ -2866,6 +2934,67 @@ var jwtTvp = new TokenValidationParameters
     ValidateLifetime = true,
     ClockSkew = TimeSpan.FromMinutes(5)
 };
+// ── Fleet RS256 issuance tokens (jwt-issuance-service) ─────────────────────
+// The fleet uniform identity contract (config/fleet/quantum-sovereign-mesh-
+// topology.option3.yaml) is RS256, issuer https://auth.korenet.cloud, audience
+// korenet-fleet, signed by the jwt-issuance-service with a Key Vault-held
+// private key. The API verifies these tokens with the PUBLIC key only — no
+// symmetric secret is ever distributed to callers. The public key is delivered
+// non-sensitively (it is published on the issuer's JWKS endpoint) via either:
+//   JWT_FLEET_PUBLIC_KEY_PEM / JWT:FleetPublicKeyPem   — inline PEM (env/secret)
+//   JWT_FLEET_PUBLIC_KEY_FILE / JWT:FleetPublicKeyFile — PEM file (CSI mount)
+// If no key is configured the RS256 path is simply disabled and fleet tokens
+// fail validation in the default handler — fail-closed, never bypassed.
+System.Security.Cryptography.RSA? jwtFleetRsaPublicKey = null;
+var fleetPublicKeyPem = Environment.GetEnvironmentVariable("JWT_FLEET_PUBLIC_KEY_PEM")
+                        ?? builder.Configuration["JWT:FleetPublicKeyPem"];
+var fleetPublicKeyFile = Environment.GetEnvironmentVariable("JWT_FLEET_PUBLIC_KEY_FILE")
+                         ?? builder.Configuration["JWT:FleetPublicKeyFile"];
+if (string.IsNullOrWhiteSpace(fleetPublicKeyPem) && !string.IsNullOrWhiteSpace(fleetPublicKeyFile))
+{
+    try
+    {
+        fleetPublicKeyPem = System.IO.File.ReadAllText(fleetPublicKeyFile);
+    }
+    catch (Exception ex)
+    {
+        Log.Error(ex, "[JWT_FLEET_KEY_UNREADABLE] Fleet RS256 public key file {File} could not be read — fleet token validation disabled.", fleetPublicKeyFile);
+    }
+}
+if (!string.IsNullOrWhiteSpace(fleetPublicKeyPem))
+{
+    try
+    {
+        var rsa = System.Security.Cryptography.RSA.Create();
+        rsa.ImportFromPem(fleetPublicKeyPem);
+        jwtFleetRsaPublicKey = rsa;
+        Log.Information("[JWT_FLEET_KEY_LOADED] Fleet RS256 public key loaded — jwt-issuance-service tokens (iss https://auth.korenet.cloud) accepted on the default bearer scheme.");
+    }
+    catch (Exception ex)
+    {
+        Log.Error(ex, "[JWT_FLEET_KEY_INVALID] Fleet RS256 public key PEM could not be imported — fleet token validation disabled.");
+    }
+}
+else
+{
+    Log.Warning("[JWT_FLEET_KEY_MISSING] No fleet RS256 public key configured (JWT_FLEET_PUBLIC_KEY_PEM / JWT_FLEET_PUBLIC_KEY_FILE). jwt-issuance-service tokens will NOT validate on this instance.");
+}
+var jwtFleetIssuer = builder.Configuration["JWT:FleetIssuer"] ?? "https://auth.korenet.cloud";
+var jwtFleetAudiences = (builder.Configuration["JWT:FleetAudience"] ?? "korenet-fleet")
+    .Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
+if (jwtFleetAudiences.Length == 0) { jwtFleetAudiences = new[] { "korenet-fleet" }; }
+var jwtFleetTvp = new TokenValidationParameters
+{
+    ValidateIssuerSigningKey = true,
+    ValidateIssuer = true,
+    ValidIssuer = jwtFleetIssuer,
+    ValidateAudience = true,
+    ValidAudience = jwtFleetAudiences[0],
+    ValidAudiences = jwtFleetAudiences,
+    ValidateLifetime = true,
+    RequireExpirationTime = true,
+    ClockSkew = TimeSpan.FromMinutes(5)
+};
 var entraTenantId = builder.Configuration["KORENET_ENTRA_TENANT_ID"]
     ?? KoreNet.API.Authorization.NostroAuthorization.DefaultTenantId;
 var entraAudiences = KoreNet.API.Authorization.NostroAuthorization.ParseAudiences(
@@ -2903,7 +3032,11 @@ var vectorZuluJwtTvp = new TokenValidationParameters
 };
 // The handler exists but was never added to the pipeline, so every
 // [Authorize(AuthenticationSchemes = "Bearer,AgentApiKey")] silently fell back to JWT only.
+builder.Services.AddSingleton<KoreNet.API.Auth.ISovereignHealthProbeKeySource, KoreNet.API.Auth.SovereignHealthProbeKeySource>();
 builder.Services.AddAuthentication()
+    .AddScheme<Microsoft.AspNetCore.Authentication.AuthenticationSchemeOptions, KoreNet.API.Auth.SovereignHealthProbeAuthenticationHandler>(
+        KoreNet.API.Auth.SovereignHealthProbeAuthenticationHandler.SchemeName,
+        _ => { })
     .AddScheme<Microsoft.AspNetCore.Authentication.AuthenticationSchemeOptions, KoreNet.API.Auth.AgentApiKeyAuthenticationHandler>(
         KoreNet.API.Auth.AgentApiKeyAuthenticationHandler.SchemeName,
         _ => { })
@@ -2913,6 +3046,11 @@ builder.Services.AddAuthentication()
     .AddScheme<Microsoft.AspNetCore.Authentication.AuthenticationSchemeOptions, KoreNet.API.Auth.LickAuthenticationHandler>(
         KoreNet.API.Auth.LickAuthenticationHandler.SchemeName,
         _ => { })
+<<<<<<< origin/main
+    // Portal-session scheme (service-auth contract class H): validates the
+    // signed session token BondPortalController/authenticate issues.
+=======
+>>>>>>> e825439803fa980310c513c4d8e9dcba54a47a0f
     .AddScheme<Microsoft.AspNetCore.Authentication.AuthenticationSchemeOptions, KoreNet.API.Auth.BondPortalSessionAuthenticationHandler>(
         KoreNet.API.Auth.BondPortalSessionAuthenticationHandler.SchemeName,
         _ => { });
@@ -2937,7 +3075,15 @@ builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
                 var rawToken = authHeader["Bearer ".Length..].Trim();
                 try
                 {
+                    // HMAC path first — returns null for non-HS256 tokens.
                     var principal = global::Common.Fabric.Auth.JwtManualValidator.ValidateHmacToken(rawToken, jwtTvp);
+                    // Fleet RS256 path — jwt-issuance-service tokens verified
+                    // against the public key. Returns null for non-RS256 tokens
+                    // or when no fleet key is configured (fail-closed).
+                    if (principal == null && jwtFleetRsaPublicKey != null)
+                    {
+                        principal = global::Common.Fabric.Auth.JwtManualValidator.ValidateRsaToken(rawToken, jwtFleetTvp, jwtFleetRsaPublicKey);
+                    }
                     if (principal != null)
                     {
                         context.Principal = principal;
@@ -3823,6 +3969,34 @@ app.MapReverseProxy().RequireRateLimiting("ApiPolicy");
 app.MapPost("/api/open-banking/webhooks/settlement", async (HttpContext context) =>
 {
     context.Items["SkipAuth"] = true;
+    // Webhook signature contract: shared-secret timestamped HMAC
+    // (X-Webhook-Signature / X-Webhook-Timestamp over the raw body), enforced
+    // whenever OPEN_BANKING_WEBHOOK_SECRET / OpenBanking:WebhookSecret /
+    // Key Vault OPEN-BANKING-WEBHOOK-SECRET is provisioned.
+    var cfg = context.RequestServices.GetRequiredService<IConfiguration>();
+    var logger = context.RequestServices.GetRequiredService<ILoggerFactory>()
+        .CreateLogger("OpenBankingSettlementWebhook");
+    var secret = await KoreNet.API.Auth.WebhookSecretResolver.ResolveAsync(
+        "OPEN_BANKING_WEBHOOK_SECRET", "OpenBanking:WebhookSecret",
+        "OPEN-BANKING-WEBHOOK-SECRET", cfg, logger, context.RequestAborted);
+    var (outcome, _) = await KoreNet.API.Helpers.WebhookSignatureVerifier.VerifyAsync(
+        context.Request, secret, ct: context.RequestAborted);
+    switch (outcome)
+    {
+        case KoreNet.API.Helpers.WebhookSignatureVerifier.VerifyOutcome.SecretNotConfigured:
+            // TODO(owner): provision OPEN_BANKING_WEBHOOK_SECRET / Key Vault
+            // OPEN-BANKING-WEBHOOK-SECRET to fail closed on unsigned calls.
+            logger.LogWarning(
+                "Open-banking settlement webhook accepted WITHOUT signature verification: no secret configured");
+            break;
+        case KoreNet.API.Helpers.WebhookSignatureVerifier.VerifyOutcome.Valid:
+            break;
+        default:
+            context.Response.StatusCode = 401;
+            await context.Response.WriteAsync($"Webhook signature validation failed: {outcome}");
+            return;
+    }
+    context.Response.StatusCode = 200;
     await context.Response.WriteAsync("Webhook endpoint - authentication bypassed");
 }).AllowAnonymous();
 app.MapPost("/api/v1/webhooks/stripe-payment-webhook", async (HttpContext context, IStripeWebhookService stripeWebhookService) =>
@@ -3831,22 +4005,23 @@ app.MapPost("/api/v1/webhooks/stripe-payment-webhook", async (HttpContext contex
     var signature = context.Request.Headers["Stripe-Signature"].FirstOrDefault();
     if (string.IsNullOrEmpty(signature))
     {
-        context.Response.StatusCode = 400;
+        context.Response.StatusCode = 401;
         await context.Response.WriteAsync("Missing Stripe signature");
         return;
     }
     using var reader = new StreamReader(context.Request.Body);
     var payload = await reader.ReadToEndAsync();
+    // Fail closed: unsigned/invalidly-signed calls never reach processing.
     if (!await stripeWebhookService.ValidateWebhookSignatureAsync(payload, signature))
     {
-        context.Response.StatusCode = 400;
+        context.Response.StatusCode = 401;
         await context.Response.WriteAsync("Invalid signature");
         return;
     }
     try
     {
         var stripeEvent = Stripe.EventUtility.ConstructEvent(payload, signature,
-            context.RequestServices.GetRequiredService<IConfiguration>()["Stripe:WebhookSecret"]);
+            await stripeWebhookService.ResolveWebhookSecretAsync());
         await stripeWebhookService.ProcessWebhookEventAsync(stripeEvent, payload);
         context.Response.StatusCode = 200;
         await context.Response.WriteAsync("OK");

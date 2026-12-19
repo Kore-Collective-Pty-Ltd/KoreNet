@@ -1,0 +1,37 @@
+# MANUAL/EMERGENCY PATH ONLY — the canonical source is the helm chart:
+# Infrastructure/helm/korenet-umbrella/charts/korenet-api/templates/secret-provider-fleet-jwt.yaml
+# Apply this standalone manifest only when patching the live deployment directly
+# (e.g. before the next ArgoCD sync of the umbrella chart). The resource name is
+# identical to the helm-rendered one so a later helm sync adopts it cleanly.
+#
+# KoreNet API — fleet RS256 JWT verification key delivery.
+# The jwt-issuance-service (korenet-copilot namespace) signs fleet tokens with
+# the Key Vault-held private key jwt-rs256-private-key. The API needs ONLY the
+# public key (jwt-rs256-public-key) to verify them — a public key is
+# non-sensitive by construction (it is published on the issuer's
+# /.well-known/jwks.json endpoint), but delivering it through the same Key Vault
+# CSI pattern as the rest of the fleet keeps rotation automatic and provenance
+# identical.
+---
+apiVersion: secrets-store.csi.x-k8s.io/v1
+kind: SecretProviderClass
+metadata:
+  name: korenet-akskoreneet-korenet-api-fleet-jwt-public-key
+  namespace: korenet
+  labels:
+    app.kubernetes.io/name: korenet-api
+    app.kubernetes.io/part-of: korenet-fleet-auth
+spec:
+  provider: azure
+  parameters:
+    usePodIdentity: "false"
+    useVMManagedIdentity: "true"
+    userAssignedIdentityID: 71ab2b92-a0c1-4c66-a3c7-868df99a822b
+    keyvaultName: koreconfigsa
+    tenantId: c44685be-fd01-4433-a3b6-c46d3e11b82c
+    objects: |
+      array:
+        - |
+          objectName: jwt-rs256-public-key
+          objectType: secret
+          objectAlias: fleet-jwt-public-key.pem

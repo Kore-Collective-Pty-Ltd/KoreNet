@@ -2,7 +2,15 @@
 """
 Fix Card 5456 Pairing - Direct SQL Database Insert
 ==================================================
+<<<<<<< origin/main
+Capitec card 401600XXXXXX5456 is declining because pairing was done via
+=======
+<<<<<<<< origin/main:fix_card_5456_pairing_direct_sql.py
+Capitec card 401600XXXXXX5456 is declining because pairing was done via
+========
 Capitec card 4016000013075456 is declining because pairing was done via
+>>>>>>>> e825439803fa980310c513c4d8e9dcba54a47a0f:retired/pg-ops-scripts/fix_card_5456_pairing_direct_sql.py
+>>>>>>> e825439803fa980310c513c4d8e9dcba54a47a0f
 MorrisonHandler which only creates audit logs, not database records.
 
 This script creates BankAccountPairing records directly via SQL, bypassing
@@ -12,11 +20,29 @@ Creates two pairings:
 1. Vault 1560706447 → Account 1053597150 (card funding)
 2. Vault 1560706447 → Account 1560706447 (vault-as-account)
 """
+<<<<<<< origin/main
+
+import subprocess
+import json
+=======
+<<<<<<<< origin/main:fix_card_5456_pairing_direct_sql.py
+
+raise RuntimeError(
+    "RETIRED (fail-closed): ungated card pairing write. "
+    "Rebuild as a gated runbook (CONFIRM RUNBOOK EXECUTION + PNR preflight) "
+    "before use."
+)
+
+import json
+import subprocess
+========
 # RETIRED (fail-closed): ungated card-pairing write - no runbook executor gate. Reversible retirement.
 raise RuntimeError("RETIRED (fail-closed): ungated card-pairing write. Rebuild as a gated runbook (CONFIRM RUNBOOK EXECUTION + PNR preflight) before use.")
 
 import subprocess
 import json
+>>>>>>>> e825439803fa980310c513c4d8e9dcba54a47a0f:retired/pg-ops-scripts/fix_card_5456_pairing_direct_sql.py
+>>>>>>> e825439803fa980310c513c4d8e9dcba54a47a0f
 import time
 from datetime import datetime, timezone
 
@@ -114,12 +140,27 @@ class CardPairingDirectSQL:
         signers = '{"BW Maiden","General Benjii"}'
 
         sql = f"""
+<<<<<<< origin/main
+=======
+<<<<<<<< origin/main:fix_card_5456_pairing_direct_sql.py
+        INSERT INTO \\\"BankAccountPairings\\\"
+        (\\\"Id\\\", \\\"VaultId\\\", \\\"BankName\\\", \\\"AccountNumber\\\",
+         \\\"AuthorizedSigners\\\", \\\"CreatedAt\\\", \\\"EscrowEnabled\\\",
+         \\\"LedgerSyncEnabled\\\", \\\"STPEnabled\\\", \\\"KoreId\\\", \\\"VaultKoreId\\\")
+        VALUES
+        ('{pairing_id}', '{self.vault_id}', '{self.bank_name}', '{account_number}',
+========
+>>>>>>> e825439803fa980310c513c4d8e9dcba54a47a0f
         INSERT INTO \\\"BankAccountPairings\\\" 
         (\\\"Id\\\", \\\"VaultId\\\", \\\"BankName\\\", \\\"AccountNumber\\\", 
          \\\"AuthorizedSigners\\\", \\\"CreatedAt\\\", \\\"EscrowEnabled\\\", 
          \\\"LedgerSyncEnabled\\\", \\\"STPEnabled\\\", \\\"KoreId\\\", \\\"VaultKoreId\\\")
         VALUES 
         ('{pairing_id}', '{self.vault_id}', '{self.bank_name}', '{account_number}', 
+<<<<<<< origin/main
+=======
+>>>>>>>> e825439803fa980310c513c4d8e9dcba54a47a0f:retired/pg-ops-scripts/fix_card_5456_pairing_direct_sql.py
+>>>>>>> e825439803fa980310c513c4d8e9dcba54a47a0f
          '{signers}', NOW(), true, true, true, '{kore_id}', '{vault_kore_id}');
         """
 
@@ -258,7 +299,15 @@ class CardPairingDirectSQL:
         """Execute the complete pairing fix"""
         print("🔧 CARD 5456 PAIRING FIX - DIRECT SQL METHOD")
         print("=" * 60)
+<<<<<<< origin/main
+        print(f"Card: 401600XXXXXX5456 (****5456)")
+=======
+<<<<<<<< origin/main:fix_card_5456_pairing_direct_sql.py
+        print(f"Card: 401600XXXXXX5456 (****5456)")
+========
         print(f"Card: 4016000013075456 (****5456)")
+>>>>>>>> e825439803fa980310c513c4d8e9dcba54a47a0f:retired/pg-ops-scripts/fix_card_5456_pairing_direct_sql.py
+>>>>>>> e825439803fa980310c513c4d8e9dcba54a47a0f
         print(f"Issue: Missing BankAccountPairing database records")
         print(f"Fix: Direct SQL insert bypassing EF schema mismatch")
         print("=" * 60)

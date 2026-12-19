@@ -37,7 +37,10 @@ import os
 import re
 import subprocess
 import sys
+<<<<<<< origin/main
+=======
 from contextlib import closing
+>>>>>>> e825439803fa980310c513c4d8e9dcba54a47a0f
 from dataclasses import dataclass
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
@@ -50,6 +53,11 @@ from Scripts.rb_settlement_identity_repair_001 import extract  # noqa: E402
 
 RUNBOOK_ID = "RB-SETTLEMENT-SUPERSESSION-001"
 CONFIRMATION = f"CONFIRM RUNBOOK EXECUTION: {RUNBOOK_ID}"
+<<<<<<< origin/main
+DATABASE = "korenet_fabric"
+
+_UNIDENTIFIED = "(uetr IS NULL OR btrim(uetr) = '')"
+=======
 
 # Azure SQL (PostgreSQL is retired). The database is pinned exactly as the
 # legacy path pinned korenet_fabric, so a connection string that points at any
@@ -65,6 +73,7 @@ SECRET_KEY = "sql-connection-string"
 _BIN = "COLLATE Latin1_General_100_BIN2"
 
 _UNIDENTIFIED = "(uetr IS NULL OR TRIM(uetr) = '')"
+>>>>>>> e825439803fa980310c513c4d8e9dcba54a47a0f
 
 REASON = (
     "degraded TT duplicate of authoritative VFC leg; identical on all financial fields"
@@ -85,6 +94,30 @@ class Pair:
 
 
 def _connection_string() -> str:
+<<<<<<< origin/main
+    out = subprocess.run(
+        [
+            "kubectl",
+            "--context",
+            "akskoreneet",
+            "-n",
+            "korenet-copilot",
+            "get",
+            "secret",
+            "mcp-postgres-db",
+            "-o",
+            "json",
+        ],
+        capture_output=True,
+        text=True,
+        encoding="utf-8",
+        check=True,
+    ).stdout
+    raw = base64.b64decode(
+        json.loads(out)["data"]["POSTGRES_CONNECTION_STRING"]
+    ).decode()
+    return re.sub(r"/([A-Za-z0-9_\-]+)(\?|$)", f"/{DATABASE}\\2", raw, count=1)
+=======
     """Resolve the Azure SQL connection string, fail closed. Never printed.
 
     The shared helper's environment resolution (``KORENET_SQL_CONNECTION_STRING``
@@ -132,13 +165,18 @@ def _connect():
     from Scripts._sql_env import connect, to_pyodbc
 
     return connect(to_pyodbc(_connection_string()), timeout=30, database=DATABASE)
+>>>>>>> e825439803fa980310c513c4d8e9dcba54a47a0f
 
 
 def plan(cursor) -> tuple[list[Pair], list[str]]:
     """Return (exact pairs, notes about everything deliberately skipped)."""
     cursor.execute(
         f"SELECT id, currency, amount, created_at, metadata "
+<<<<<<< origin/main
+        f"FROM settlement_transactions WHERE {_UNIDENTIFIED}"
+=======
         f"FROM fabric.settlement_transactions WHERE {_UNIDENTIFIED}"
+>>>>>>> e825439803fa980310c513c4d8e9dcba54a47a0f
     )
     candidates = []
     for row_id, currency, amount, created_at, metadata in cursor.fetchall():
@@ -151,7 +189,11 @@ def plan(cursor) -> tuple[list[Pair], list[str]]:
     for row_id, currency, amount, created_at, uetr in candidates:
         cursor.execute(
             "SELECT id, currency, amount, created_at, payment_id "
+<<<<<<< origin/main
+            "FROM settlement_transactions WHERE uetr = %s AND id <> %s",
+=======
             f"FROM fabric.settlement_transactions WHERE uetr {_BIN} = ? AND id <> ?",
+>>>>>>> e825439803fa980310c513c4d8e9dcba54a47a0f
             (uetr, row_id),
         )
         twins = cursor.fetchall()
@@ -183,6 +225,12 @@ def assert_no_chains(cursor, pairs: list[Pair]) -> None:
             "itself superseded. Refusing - resolve the chain first."
         )
 
+<<<<<<< origin/main
+    cursor.execute(
+        "SELECT duplicate_id FROM kore_control.settlement_supersession "
+        "WHERE duplicate_id = ANY(%s::uuid[]) OR authoritative_id = ANY(%s::uuid[])",
+        ([p.duplicate_id for p in pairs], [p.authoritative_id for p in pairs]),
+=======
     # One JSON array parameter per id set replaces PostgreSQL's uuid[]: no
     # 2100-parameter ceiling, and a malformed id fails the CAST.
     cursor.execute(
@@ -195,6 +243,7 @@ def assert_no_chains(cursor, pairs: list[Pair]) -> None:
             json.dumps([p.duplicate_id for p in pairs]),
             json.dumps([p.authoritative_id for p in pairs]),
         ),
+>>>>>>> e825439803fa980310c513c4d8e9dcba54a47a0f
     )
     existing = [str(r[0]) for r in cursor.fetchall()]
     if existing:
@@ -222,6 +271,15 @@ def report(pairs: list[Pair], skipped: list[str]) -> None:
 
 
 def execute(cursor, pairs: list[Pair]) -> int:
+<<<<<<< origin/main
+    require_autonomy(cursor, "settlement_supersession")
+    assert_no_chains(cursor, pairs)
+    for p in pairs:
+        cursor.execute(
+            "INSERT INTO kore_control.settlement_supersession "
+            "(duplicate_id, authoritative_id, uetr, currency, amount, reason, recorded_by) "
+            "VALUES (%s, %s, %s, %s, %s, %s, %s)",
+=======
     require_autonomy(cursor, "settlement_supersession", dialect="mssql")
     assert_no_chains(cursor, pairs)
     for p in pairs:
@@ -232,6 +290,7 @@ def execute(cursor, pairs: list[Pair]) -> int:
             "(duplicate_id, authoritative_id, uetr, currency, amount, reason, "
             "recorded_at_utc, recorded_by) "
             "VALUES (?, ?, ?, ?, ?, ?, SYSUTCDATETIME(), ?)",
+>>>>>>> e825439803fa980310c513c4d8e9dcba54a47a0f
             (
                 p.duplicate_id,
                 p.authoritative_id,
@@ -251,10 +310,17 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--confirm", default="")
     args = parser.parse_args(argv)
 
+<<<<<<< origin/main
+    import psycopg
+
+    try:
+        with psycopg.connect(_connection_string(), connect_timeout=30) as conn:
+=======
     try:
         # closing() releases the connection; the inner ``with conn`` commits on
         # a clean exit and rolls back on any exception (legacy driver semantics).
         with closing(_connect()) as conn, conn:
+>>>>>>> e825439803fa980310c513c4d8e9dcba54a47a0f
             with conn.cursor() as cursor:
                 pairs, skipped = plan(cursor)
                 report(pairs, skipped)

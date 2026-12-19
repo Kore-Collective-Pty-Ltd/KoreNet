@@ -110,6 +110,7 @@ public partial class SovereignGlobalStackController : ControllerBase
         || global::Common.Fabric.Security.SovereignStackOverridePolicy.HasOverrideEnvironment();
 
     [HttpGet("health")]
+    [Authorize(AuthenticationSchemes = "Bearer,SovereignHealthProbe")]
     public async Task<IActionResult> Health(CancellationToken ct)
     {
         try

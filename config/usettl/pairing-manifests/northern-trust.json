@@ -2,8 +2,13 @@
   "manifestVersion": "1.0",
   "revocationState": "Active",
   "pairingId": "BAP-CNORUS44-KORE-TREASURY-US-001",
+<<<<<<< origin/main
+  "bankNodeId": "northern-trust",
+  "edgeNodeId": "northern-trust-agent-node",
+=======
   "bankNodeId": "northern",
   "edgeNodeId": "northern-agent-node",
+>>>>>>> e825439803fa980310c513c4d8e9dcba54a47a0f
   "bankTenantId": "CNORUS44-TENANT",
   "koreTenantId": "KORE-COLLECTIVE-PTY-LTD",
   "trustAnchorId": "TA-BAP-CNORUS44-KORE-TREASURY-US-001",

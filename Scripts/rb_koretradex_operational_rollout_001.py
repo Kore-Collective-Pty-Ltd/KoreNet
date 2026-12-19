@@ -187,7 +187,7 @@ def desired_backend_template(
     container["image"] = image
     desired_env = {
         "SERVICE_BUS_NAMESPACE_FQDN": {
-            "value": "korenet-servicebus.servicebus.windows.net"
+            "value": "korenet-sbus-alias.servicebus.windows.net"
         },
         "KORETRADEX_EVENT_TOPIC": {"value": "korenet-trade-events"},
         "KORETRADEX_REQUIRE_EVENTBUS": {"value": "true"},

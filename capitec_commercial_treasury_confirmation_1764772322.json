@@ -8,7 +8,11 @@
     "name": "Capitec Bank Limited",
     "swift_code": "CABLZAJJ",
     "branch_code": "470010",
+<<<<<<< origin/main
+    "account_number": "470010XXXXXX3202"
+=======
     "account_number": "4700101203143202"
+>>>>>>> e825439803fa980310c513c4d8e9dcba54a47a0f
   },
   "owner": {
     "name": "Kore Collective Pty Ltd",

@@ -14,6 +14,17 @@ import csv
 import hashlib
 import json
 import os
+<<<<<<< origin/main
+import sys
+from datetime import datetime, timezone
+
+import psycopg2
+
+RUNBOOK_ID = "RB-CRM-PAYROLL-KOREID-BACKFILL-001"
+REQUESTED_ACTION = "BACKFILL_CRM_PAYROLL_KOREID"
+TABLE = "public.crm_payroll_employees"
+EMPTY_KORE_ID = "NULLIF(TRIM(COALESCE(kore_id, '')), '') IS NULL"
+=======
 import re
 import sys
 from contextlib import closing
@@ -45,6 +56,7 @@ DATABASE = "KoreNetProd"
 # held to the end of the transaction blocks every concurrent writer (and every
 # other runbook taking this lock). Row-versioned readers are not blocked.
 LOCK_STATEMENT = f"SELECT COUNT_BIG(*) FROM {TABLE} WITH (TABLOCKX, HOLDLOCK)"
+>>>>>>> e825439803fa980310c513c4d8e9dcba54a47a0f
 
 
 def fail(message: str) -> None:
@@ -52,6 +64,33 @@ def fail(message: str) -> None:
     raise SystemExit(2)
 
 
+<<<<<<< origin/main
+def parse_connection_string(raw: str) -> dict[str, str]:
+    values = {}
+    for item in raw.split(";"):
+        if "=" not in item:
+            continue
+        key, value = item.split("=", 1)
+        values[key.strip().lower().replace(" ", "")] = value.strip()
+    result = {
+        "host": values.get("host") or values.get("server"),
+        "port": values.get("port", "5432"),
+        "dbname": values.get("database"),
+        "user": values.get("username") or values.get("userid") or values.get("user"),
+        "password": values.get("password"),
+        "sslmode": "require",
+    }
+    parsed = {key: value for key, value in result.items() if value}
+    if not all(parsed.get(key) for key in ("host", "dbname", "user")):
+        fail("Npgsql connection string is missing host, database, or user")
+    return parsed
+
+
+def connect_postgres(raw: str):
+    if raw.startswith(("postgres://", "postgresql://")) or ";" not in raw:
+        return psycopg2.connect(raw)
+    return psycopg2.connect(**parse_connection_string(raw))
+=======
 def resolve_connection_string() -> str:
     """Resolve the Azure SQL connection string, fail closed. Never printed."""
     raw = _sql_connstr_opt(SQL_ENV_VAR)
@@ -65,6 +104,7 @@ def resolve_connection_string() -> str:
 def connect_sql(raw: str):
     """Open a transactional (autocommit off) Azure SQL connection."""
     return _sql_connect(raw, autocommit=False, timeout=30, database=DATABASE)
+>>>>>>> e825439803fa980310c513c4d8e9dcba54a47a0f
 
 
 def load_mapping(path: str, expected_sha256: str) -> dict[str, str]:
@@ -119,11 +159,23 @@ def main() -> None:
     if not mapping_path:
         fail("KOREID_ALLOCATION_PATH is not configured")
 
+<<<<<<< origin/main
+    raw_connection = os.environ.get("KORENET_PG_CONNECTION_STRING", "").strip()
+    if not raw_connection:
+        fail("KORENET_PG_CONNECTION_STRING is not configured")
+=======
     raw_connection = resolve_connection_string()
+>>>>>>> e825439803fa980310c513c4d8e9dcba54a47a0f
 
     mapping = load_mapping(mapping_path, expected_sha256)
     now = datetime.now(timezone.utc).replace(tzinfo=None)
 
+<<<<<<< origin/main
+    with connect_postgres(raw_connection) as connection:
+        connection.autocommit = False
+        with connection.cursor() as cursor:
+            cursor.execute(f"LOCK TABLE {TABLE} IN SHARE ROW EXCLUSIVE MODE")
+=======
     # closing() releases the connection; the inner ``with connection`` commits on
     # a clean exit and rolls back on any exception, including fail()'s SystemExit.
     with closing(connect_sql(raw_connection)) as connection, connection:
@@ -131,14 +183,22 @@ def main() -> None:
         with connection.cursor() as cursor:
             cursor.execute(LOCK_STATEMENT)
             cursor.fetchone()
+>>>>>>> e825439803fa980310c513c4d8e9dcba54a47a0f
 
             # Only rows whose address maps to an issued identity and appears once.
             cursor.execute(
                 f"""
+<<<<<<< origin/main
+                SELECT lower(btrim(email)) AS email, count(*) AS rows
+                FROM {TABLE}
+                WHERE email IS NOT NULL AND {EMPTY_KORE_ID}
+                GROUP BY 1
+=======
                 SELECT {EMAIL_KEY} AS email, COUNT(*) AS [rows]
                 FROM {TABLE}
                 WHERE email IS NOT NULL AND {EMPTY_KORE_ID}
                 GROUP BY {EMAIL_KEY}
+>>>>>>> e825439803fa980310c513c4d8e9dcba54a47a0f
                 """
             )
             counts = {email: rows for email, rows in cursor.fetchall()}
@@ -161,7 +221,11 @@ def main() -> None:
                     f"{len(eligible)} rows currently eligible; re-measure before approving"
                 )
 
+<<<<<<< origin/main
+            cursor.execute(f"SELECT count(*) FROM {TABLE} WHERE NOT ({EMPTY_KORE_ID})")
+=======
             cursor.execute(f"SELECT COUNT(*) FROM {TABLE} WHERE NOT ({EMPTY_KORE_ID})")
+>>>>>>> e825439803fa980310c513c4d8e9dcba54a47a0f
             populated_before = cursor.fetchone()[0]
 
             if parameters.get("execute") is not True:
@@ -186,8 +250,13 @@ def main() -> None:
                 cursor.execute(
                     f"""
                     UPDATE {TABLE}
+<<<<<<< origin/main
+                    SET kore_id = %s, updated_at = %s
+                    WHERE lower(btrim(email)) = %s AND {EMPTY_KORE_ID}
+=======
                     SET kore_id = ?, updated_at = ?
                     WHERE {EMAIL_KEY} = ? AND {EMPTY_KORE_ID}
+>>>>>>> e825439803fa980310c513c4d8e9dcba54a47a0f
                     """,
                     (kore_id, now, email),
                 )
@@ -196,7 +265,11 @@ def main() -> None:
             if updated != expected_count:
                 fail(f"update affected {updated} rows, expected {expected_count}")
 
+<<<<<<< origin/main
+            cursor.execute(f"SELECT count(*) FROM {TABLE} WHERE NOT ({EMPTY_KORE_ID})")
+=======
             cursor.execute(f"SELECT COUNT(*) FROM {TABLE} WHERE NOT ({EMPTY_KORE_ID})")
+>>>>>>> e825439803fa980310c513c4d8e9dcba54a47a0f
             populated_after = cursor.fetchone()[0]
             if populated_after != populated_before + expected_count:
                 fail("populated-row count moved by more than the eligible set")
@@ -204,9 +277,15 @@ def main() -> None:
             # Every written value must be the mapped identity for that address.
             cursor.execute(
                 f"""
+<<<<<<< origin/main
+                SELECT lower(btrim(email)), kore_id
+                FROM {TABLE}
+                WHERE updated_at = %s AND NOT ({EMPTY_KORE_ID})
+=======
                 SELECT {EMAIL_KEY}, kore_id
                 FROM {TABLE}
                 WHERE updated_at = ? AND NOT ({EMPTY_KORE_ID})
+>>>>>>> e825439803fa980310c513c4d8e9dcba54a47a0f
                 """,
                 (now,),
             )

@@ -15,7 +15,11 @@ spec:
         - name: korenet-prime
           env:
             - name: SERVICE_BUS_NAMESPACE_FQDN
+<<<<<<< origin/main
+              value: korenet-sbus-alias.servicebus.windows.net
+=======
               value: korenet-servicebus.servicebus.windows.net
+>>>>>>> e825439803fa980310c513c4d8e9dcba54a47a0f
             - name: KORENET_PRIME_EVENT_TOPIC
               value: korenet-audit-events
             - name: KORENET_MEMORY_BACKEND_MODE
