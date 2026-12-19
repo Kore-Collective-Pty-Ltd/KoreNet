@@ -51,8 +51,7 @@ postConditions:
   - IsLocked is false; DailyLimit, PerTxLimit, WeeklyLimit equal the funded balance.
   - Balance, AvailableBalance and ReservedBalance are unchanged.
   - RegulatoryComplianceLevel remains QUARANTINED (bank confirmation still pending).
-  - The audit trail gains a BANK_VAULT_ACTIVATED_OWNER_DIRECTIVE event with
-    bankConfirmationPending: true.
+  - The audit trail gains a BANK_VAULT_ACTIVATED_OWNER_DIRECTIVE event with bankConfirmationPending true.
   - Any invariant breach rolls the transaction back and fails the runbook.
 
 notThisRunbook:

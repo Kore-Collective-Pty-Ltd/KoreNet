@@ -139,12 +139,16 @@ wallet:
         evidencePath: /var/lib/runbook-executor/evidence/omega777-barcgb22-tokenisation-keygen-exec-20261218T225038Z.json
       allocatedM1: 7777777777777.77
     amitis:
-      chain: amitis-network
+      chain: amitis-mainnet
+      chainId: 7778
       chainIdText: amitis-network
-      standard: Cosmos SDK secp256k1 bech32
+      standard: EVM secp256k1 (Besu clique-poa, remediated 2026-12-19 — see evidence/amitis-chain-contracts-deployment-20261219.json)
       hrp: amitis
       nativeDenom: uamts
+      denominationMapping: uamts ≡ wei (6-decimal display, matching M1 convention)
       deposit: amitis1qv9ueg3hx808tymh29vz5s4kngtya0p0utc75n
+      depositEvm: "0xe4e8a7b4461f72073550dc0723754fafd6319d7e"
+      depositEvmNote: same secp256k1 key as the bech32 address; EVM derivation is the operative address on chain 7778
       kvSecret: OMEGA777-BARCGB22-TOKENISATION-WALLET-001-amitis
       keygenCeremony:
         runbook: RB-OMEGA777-BARCGB22-TOKENISATION-KEYGEN-001
@@ -152,7 +156,12 @@ wallet:
         executedUtc: "2026-12-18T22:50:38Z"
         mode: EXECUTE
         keyPush: PUSHED
-      allocatedAMTS: 500000000000
+      allocatedAMTS: 777000000000
+      fundedAMTS: 777000000000
+      fundingTxHash: "0x6cc74511249199396759d38faf9497873dc1b820c0b34a6d0c4b42bffe40e912"
+      fundingBlock: 12
+      fundingVerifiedOnChain: true
+      fundingEvidence: evidence/amitis-chain-contracts-deployment-20261219.json
       note: Native Amitis participation address only; no M1 balance is asserted on Amitis.
 
 tokenisationSync:
