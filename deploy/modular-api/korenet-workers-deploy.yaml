@@ -615,7 +615,7 @@ spec:
         - name: ULL_ENDPOINT
           value: http://ull.korenet.svc:80
         - name: UniversalLedger__Endpoint
-          value: http://korenet-akskoreneet-ull.korenet.svc:80
+          value: http://ull.korenet.svc:80
         - name: UniversalLedger__HealthPath
           value: /health/ready
         - name: UniversalLedger__AutoSeedShadowLedger
