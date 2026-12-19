@@ -146,13 +146,17 @@ public sealed class BankDispatcherTests
                 .ThrowsAsync(new IOException("Audit unavailable"));
         var gate = new KoreNet.TransactionGate.SettlementReleaseGate(banking, omega, audit.Object,
             NullLogger<KoreNet.TransactionGate.SettlementReleaseGate>.Instance);
-        var context = new TransactionContext { TransactionId = "TEST-RELEASE", CorrelationId = "TEST-CORRELATION" };
+        // Unique TransactionId per scenario: the truth-guard decision ledger is
+        // process-wide and durable per paymentId+scope — a second, different-shaped
+        // decision for the same payment is a deliberate AUTHORITY_CONFLICTING fail-closed.
+        var context = new TransactionContext { TransactionId = $"TEST-RELEASE-{scenario}", CorrelationId = $"TEST-CORRELATION-{scenario}" };
         if (scenario == "audit-unavailable")
             await Assert.ThrowsAsync<IOException>(() => gate.RevalidateBeforeReleaseAsync(context));
         else
         {
             var verdict = await gate.RevalidateBeforeReleaseAsync(context);
-            Assert.Equal(allowed, verdict.Allowed);
+            Assert.True(allowed == verdict.Allowed,
+                $"verdict allowed={verdict.Allowed} decision={verdict.Decision} code={verdict.ReasonCode} reason={verdict.ReasonDescription}");
             Assert.Equal(context.TransactionId, verdict.TransactionId);
             Assert.True(verdict.IsRevalidation);
         }
@@ -273,7 +277,8 @@ public sealed class BankDispatcherTests
                 It.IsAny<int>(), It.IsAny<TimeSpan>(), It.IsAny<CancellationToken>())).ReturnsAsync(transfer);
         var dispatch = typeof(MovementOrchestratorWorker).GetMethod("DispatchOneAsync", BindingFlags.NonPublic | BindingFlags.Instance)!;
         await (Task)dispatch.Invoke(worker, new object[] { transfer, store.Object, recipients.Object,
-            new[] { rail.Object }, gate.Object, TimeSpan.FromMinutes(2), CancellationToken.None })!;
+            new[] { rail.Object }, gate.Object, Mock.Of<ISettlementLedgerPostingService>(),
+            TimeSpan.FromMinutes(2), CancellationToken.None })!;
         rail.Verify(provider => provider.DispatchAsync(transfer, It.IsAny<TreasuryRecipient>(), It.IsAny<CancellationToken>()),
             scenario == "fence-refused" || gateRefused ? Times.Never() : Times.Once());
         store.Verify(service => service.MarkDispatchUnknownAsync(transfer.TransferId, It.IsAny<CancellationToken>()),
