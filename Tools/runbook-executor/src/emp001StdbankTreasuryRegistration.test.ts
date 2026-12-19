@@ -45,7 +45,6 @@ describe('EMP-001 Standard Bank treasury runbook binding', () => {
     expect(spec.runbookId).toBe(RUNBOOK_ID);
     expect(spec.status).toBe('BLOCKED');
     expect(spec.confirmationPhrase).toBe(`CONFIRM RUNBOOK EXECUTION: ${RUNBOOK_ID}`);
-<<<<<<< origin/main
     // The bound script is deliberately retired (PostgreSQL-era); the spec
     // records the blocked posture until a KoreNetProd port is separately
     // reviewed — there is intentionally no live money path today.
@@ -80,26 +79,6 @@ describe('EMP-001 Standard Bank treasury runbook binding', () => {
     for (const variant of ['omegafinal', 'omegafull', 'omega777', 'omnivision', 'korechain', 'escrow-smart-contract']) {
       expect(src).toContain(`"${variant}"`);
     }
-=======
-    expect(spec.contract.executablePosture).toBe('blocked-retired-bound-script');
-    expect(spec.contract.movesMoney).toBe(true);
-    expect(spec.contract.pnrPreflightRequired).toBe(true);
-    expect(spec.contract.approvalEnvelopeRequired).toBe(true);
-    expect(spec.contract.executionIntentRequired).toBe(true);
-    expect(spec.phases.preflight.forbids).toEqual(
-      expect.arrayContaining([
-        expect.stringMatching(/kmirror_derived_fiat_visibility/i),
-        expect.stringMatching(/assumed_full_bank_credit/i),
-      ]),
-    );
-  });
-
-  test('handler is a retired stub — fails before any live contract applies', () => {
-    const src = readFileSync(resolve(ROOT, SCRIPT), 'utf8');
-    expect(src).toContain('RETIRED: PostgreSQL-era tool');
-    expect(src).toContain('KoreNetProd (Azure SQL) is authoritative');
-    expect(src.indexOf('RETIRED: PostgreSQL-era tool')).toBeLessThan(src.indexOf('def main'));
->>>>>>> e825439803fa980310c513c4d8e9dcba54a47a0f
   });
 
   const python = spawnSync('python', ['--version'], { encoding: 'utf8' });

@@ -363,11 +363,7 @@ def execute_card_repair():
     print("=" * 80)
     print()
 
-<<<<<<< origin/main
     card_number = "401600XXXXXX5456"
-=======
-    card_number = "4016000013075456"
->>>>>>> e825439803fa980310c513c4d8e9dcba54a47a0f
     card_last4 = "5456"
 
     target_vault_id = "ABSA-KORE-COLLECTIVE-2T-ZAR"

@@ -92,7 +92,6 @@ def test_both_executor_catalogs_advertise_optional_oauth_migration_hash() -> Non
     )
     assert len(entries) == 2
     assert all("'migration005Sha256'" in entry for entry in entries)
-<<<<<<< origin/main
     assert all("'migration007Sha256'" in entry for entry in entries)
     required_entries = re.findall(
         r"runbookId: CRM_SQL_SCHEMA_ALIGN_RUNBOOK_ID,[\s\S]*?requiredParams: \[([^\]]+)\]",
@@ -170,8 +169,6 @@ def test_card_pci_static_validation_rejects_out_of_scope_changes(
     )
     with pytest.raises(module.ValidationError, match="migration 007"):
         module.inspect_card_pci_migration(tmp_path)
-=======
->>>>>>> e825439803fa980310c513c4d8e9dcba54a47a0f
 
 
 @pytest.mark.parametrize(
@@ -502,7 +499,6 @@ def test_spec_contract() -> None:
     ):
         assert contract[key] is True, key
     assert contract["passwordAuthenticationAllowed"] is False
-<<<<<<< origin/main
     assert (
         spec["implementation"]["connectionBinding"]
         == "KORENET_CRM_SQL_CONNECTION_STRING"
@@ -514,9 +510,6 @@ def test_spec_contract() -> None:
         payroll["path"]
         == "services/crm-portal/migrations/008_crm_payroll_employees_id_default.sql"
     )
-=======
-    assert spec["implementation"]["connectionBinding"] == "KORENET_CRM_SQL_CONNECTION_STRING"
->>>>>>> e825439803fa980310c513c4d8e9dcba54a47a0f
 
 
 def test_executor_registers_discovers_dispatches_and_packages_runbook() -> None:
@@ -524,16 +517,12 @@ def test_executor_registers_discovers_dispatches_and_packages_runbook() -> None:
     registry = (ROOT / "Tools/runbook-executor/src/scriptRunbookRegistry.ts").read_text(
         encoding="utf-8"
     )
-<<<<<<< origin/main
     dockerfile = (ROOT / "Tools/runbook-executor/Dockerfile").read_text(
         encoding="utf-8"
     )
     manifest = (ROOT / "Tools/runbook-executor/runtime-payload-manifest.txt").read_text(
         encoding="utf-8"
     )
-=======
-    dockerfile = (ROOT / "Tools/runbook-executor/Dockerfile").read_text(encoding="utf-8")
->>>>>>> e825439803fa980310c513c4d8e9dcba54a47a0f
     stage = (ROOT / "Scripts/deploy/stage-runbook-executor-context.ps1").read_text(
         encoding="utf-8"
     )
@@ -552,11 +541,8 @@ def test_executor_registers_discovers_dispatches_and_packages_runbook() -> None:
         "config/runbooks/RB-CRM-SQL-SCHEMA-ALIGN-001.yaml",
         "services/crm-portal/migrations/002_crm_prod_alignment.sql",
         "services/crm-portal/migrations/004_crm_pnr_go_live_anchor.sql",
-<<<<<<< origin/main
         "services/crm-portal/migrations/007_crm_card_no_cvv_full_pan.sql",
         "services/crm-portal/migrations/008_crm_payroll_employees_id_default.sql",
-=======
->>>>>>> e825439803fa980310c513c4d8e9dcba54a47a0f
     ):
         assert f"COPY {path} ./{path}" in dockerfile
         assert f'"{path}"' in stage
@@ -795,7 +781,6 @@ def test_localdb_execute_applies_002_and_004_idempotently(localdb) -> None:
         "SELECT cusip, notes FROM crm.crm_enterprise_sovereign_ncd WHERE isin = N'ZAE000000001'"
     ).fetchone()) == ("CUSIP0001", "existing")
 
-<<<<<<< origin/main
     payroll_verify = event["verification"]["payrollEmployeeIdDefault"]
     assert payroll_verify["constraintCreated"] is True
     assert payroll_verify["constraintName"] == "DF_crm_payroll_employees_id"
@@ -949,9 +934,6 @@ def test_localdb_execute_applies_002_and_004_idempotently(localdb) -> None:
     code, rerun = module.run(
         _params(module, localdb, True), ROOT, "corr-rerun", _factory(localdb)
     )
-=======
-    code, rerun = module.run(_params(module, localdb, True), ROOT, "corr-rerun", _factory(localdb))
->>>>>>> e825439803fa980310c513c4d8e9dcba54a47a0f
     assert code == 0, rerun
     assert rerun["status"] == "PASS"
     assert rerun["verification"]["changes"] == {

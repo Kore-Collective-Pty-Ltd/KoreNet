@@ -33,13 +33,9 @@ from unified_settlement.engine import (  # noqa: E402
     UnifiedSettlementEngine,
 )
 from unified_settlement.korenet_wiring import (  # noqa: E402
-<<<<<<< origin/main
     SqlSettlementStore,
     build_engine,
 )
-=======
-    SqlSettlementStore, build_engine)
->>>>>>> e825439803fa980310c513c4d8e9dcba54a47a0f
 from unified_settlement.orchestrator import UnifiedSettlementOrchestrator  # noqa: E402
 from unified_settlement.spec import load_spec  # noqa: E402
 
@@ -224,16 +220,11 @@ def ingest(req: IngestRequest) -> Dict[str, Any]:
     engine = _engine_instance()
     res = engine.ingest(_instruction(req))
     _save(engine)
-<<<<<<< origin/main
     return {
         "payment_id": res.payment_id,
         "state": res.state,
         "error_code": res.error_code,
     }
-=======
-    return {"payment_id": res.payment_id, "state": res.state,
-            "error_code": res.error_code}
->>>>>>> e825439803fa980310c513c4d8e9dcba54a47a0f
 
 
 @unified_settlement_router.post("/{payment_id}/verify-beneficiary")
@@ -404,12 +395,8 @@ def coreledger_sync(
     connector = _coreledger_connector()
     if not connector.durable:
         raise HTTPException(
-<<<<<<< origin/main
             503, "canonical Azure SQL coreledger dispatch store is unavailable"
         )
-=======
-            503, "canonical Azure SQL coreledger dispatch store is unavailable")
->>>>>>> e825439803fa980310c513c4d8e9dcba54a47a0f
     return connector.sync(retry_blocked=retry_blocked)
 
 
@@ -418,10 +405,6 @@ def coreledger_dispatches(limit: int = 100) -> Dict[str, Any]:
     connector = _coreledger_connector()
     if not connector.durable:
         raise HTTPException(
-<<<<<<< origin/main
             503, "canonical Azure SQL coreledger dispatch store is unavailable"
         )
-=======
-            503, "canonical Azure SQL coreledger dispatch store is unavailable")
->>>>>>> e825439803fa980310c513c4d8e9dcba54a47a0f
     return connector.dispatches(limit=min(limit, 500))

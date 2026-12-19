@@ -85,11 +85,7 @@ ENTITY = {
 DIRECTOR_PRIMARY = {
     "full_name": "Bryan Wayne Maiden",
     "title": "Executive Director / CEO",
-<<<<<<< origin/main
     "id_number": "750625XXX1083",
-=======
-    "id_number": "7506255091083",
->>>>>>> e825439803fa980310c513c4d8e9dcba54a47a0f
     "passport_number": "A10475783",
     "passport_issue": "21 April 2023",
     "passport_expiry": "20 April 2033",
@@ -1048,20 +1044,12 @@ class KYCProofPDFGenerator:
             ["Date of Issue", "21 APR 2023"],
             ["Date of Expiry", "20 APR 2033"],
             ["Issuing Authority", "DEPT OF HOME AFFAIRS"],
-<<<<<<< origin/main
             ["ID Number", "750625XXX1083"],
-=======
-            ["ID Number", "7506255091083"],
->>>>>>> e825439803fa980310c513c4d8e9dcba54a47a0f
             [
                 "MRZ Line 1",
                 "PAZAFMAIDEN&lt;&lt;BRYAN&lt;WAYNE&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;",
             ],
-<<<<<<< origin/main
             ["MRZ Line 2", "A10475783ZAF7506257M3304204750625XXX108376"],
-=======
-            ["MRZ Line 2", "A10475783ZAF7506257M3304204750625509108376"],
->>>>>>> e825439803fa980310c513c4d8e9dcba54a47a0f
         ]
         elements.append(self.make_table(passport_data))
         elements.append(PageBreak())

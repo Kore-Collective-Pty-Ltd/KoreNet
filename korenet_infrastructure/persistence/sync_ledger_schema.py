@@ -968,11 +968,7 @@ def seed_service_sync_gates_sql(
 
 
 class UndefinedTableError(Exception):
-<<<<<<< origin/main
     """SQLSTATE 42S02 — table/view not found."""
-=======
-    """SQLSTATE 42S02 — table/view not found (legacy UndefinedTableError parity)."""
->>>>>>> e825439803fa980310c513c4d8e9dcba54a47a0f
 
 
 def _retranslate_error(exc: Exception):
@@ -1013,11 +1009,7 @@ async def _run_with_retry(fn, *, attempts: int = 4):
 
 
 class _AsyncSqlConn:
-<<<<<<< origin/main
     """Asynchronous SQL adapter over a synchronous pyodbc connection.
-=======
-    """Async adapter (legacy async-driver call surface) over a pyodbc connection.
->>>>>>> e825439803fa980310c513c4d8e9dcba54a47a0f
 
     Provides the ``fetch``/``fetchval``/``execute``/``executemany``/
     ``transaction()``/``close`` surface used by async callers. Positional
@@ -1163,11 +1155,7 @@ class _AsyncSqlConn:
 
 
 class _AsyncTxn:
-<<<<<<< origin/main
     """Minimal asynchronous transaction context over pyodbc."""
-=======
-    """Minimal async ``conn.transaction()`` stand-in over pyodbc."""
->>>>>>> e825439803fa980310c513c4d8e9dcba54a47a0f
 
     def __init__(self, wrapper: _AsyncSqlConn):
         self._wrapper = wrapper
@@ -1190,15 +1178,9 @@ class _AsyncTxn:
 async def sql_connect(raw: str, *, database: str | None = None, timeout: float = 60.0):
     """Compatibility shim: async call surface backed by pyodbc.
 
-<<<<<<< origin/main
     Returns an :class:`_AsyncSqlConn` with
     ``fetch``/``fetchval``/``execute``/``executemany``/``transaction()``.
     ``$n`` params are translated to ``?``.
-=======
-    Returns an :class:`_AsyncSqlConn` — an async wrapper with
-    ``fetch``/``fetchval``/``execute``/``executemany``/``transaction()`` so
-    ported callers keep working. ``$n`` params are translated to ``?``.
->>>>>>> e825439803fa980310c513c4d8e9dcba54a47a0f
     """
     conn = await _run_with_retry(lambda: pyodbc_connect(raw, database=database))
     return _AsyncSqlConn(conn)

@@ -58,7 +58,6 @@ CASES = [
     ("declaration outside root", {**VALID, "bankDeclarationRef": "config/accounts/x.yaml"}, {}, "must be a path under config/vaults/"),
     ("missing declaration file", {**VALID, "bankDeclarationRef": "config/vaults/no-such-bank.yaml"}, {}, "bank declaration not found"),
     ("valid params reach the db step", dict(VALID), {}, "KORENET_PG_CONNECTION_STRING is required"),
-<<<<<<< origin/main
     (
         "operational vault type reaches the db step",
         {
@@ -81,8 +80,6 @@ CASES = [
         {},
         "KORENET_PG_CONNECTION_STRING is required",
     ),
-=======
->>>>>>> e825439803fa980310c513c4d8e9dcba54a47a0f
 ]
 
 

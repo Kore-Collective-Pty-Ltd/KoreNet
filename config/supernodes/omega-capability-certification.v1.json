@@ -21,7 +21,6 @@
     }
   },
   "summary": {
-<<<<<<< origin/main
     "repositoryCatalogue": 94,
     "deployedCatalogue": 77,
     "sourceReportedConverged": true,
@@ -32,17 +31,6 @@
     "byLiveState": {
       "Certified": 77,
       "NotDeployed": 17
-=======
-    "repositoryCatalogue": 91,
-    "deployedCatalogue": 76,
-    "liveConverged": false,
-    "byCertification": {
-      "NOT_CERTIFIED": 91
-    },
-    "byLiveState": {
-      "NotDeployed": 15,
-      "Operational": 76
->>>>>>> e825439803fa980310c513c4d8e9dcba54a47a0f
     },
     "undeclaredDeployedEntries": []
   },
@@ -157,7 +145,6 @@
     "OmegaInfinity": [
       "OMEGA-A16"
     ],
-<<<<<<< origin/main
     "OmegaSupreme": [
       "OMEGA-A31"
     ],
@@ -170,8 +157,6 @@
     "OmegaExposure": [
       "OMEGA-A34"
     ],
-=======
->>>>>>> e825439803fa980310c513c4d8e9dcba54a47a0f
     "OmegaFederation": [
       "OMEGA-A18"
     ],
@@ -211,12 +196,6 @@
     "OmegaCrossChain": [
       "OMEGA-A30"
     ],
-<<<<<<< origin/main
-=======
-    "OmegaSupreme": [
-      "OMEGA-A31"
-    ],
->>>>>>> e825439803fa980310c513c4d8e9dcba54a47a0f
     "OmegaSovereign": [
       "OMEGA-A08"
     ],
@@ -1815,11 +1794,7 @@
     },
     {
       "node": "SN-CORE-OMEGA-ENDSTATE",
-<<<<<<< origin/main
       "applicable": 94,
-=======
-      "applicable": 91,
->>>>>>> e825439803fa980310c513c4d8e9dcba54a47a0f
       "certified": 0,
       "capabilities": [
         "OMEGA-01",
@@ -1912,14 +1887,10 @@
         "OMEGA-A28",
         "OMEGA-A29",
         "OMEGA-A30",
-<<<<<<< origin/main
         "OMEGA-A31",
         "OMEGA-A32",
         "OMEGA-A33",
         "OMEGA-A34"
-=======
-        "OMEGA-A31"
->>>>>>> e825439803fa980310c513c4d8e9dcba54a47a0f
       ]
     },
     {
@@ -1996,7 +1967,6 @@
       "requirement": "config/certification/omega-certification-evidence.v1.json records all 16 release checks (BUILD..AUDIT) as NOT_RUN; needs run artefacts for the deployed portal image."
     },
     {
-<<<<<<< origin/main
       "capability": "OMEGA-A18 through OMEGA-A34",
       "owner": "KoreNet platform engineering (deployment)",
       "requirement": "The recorded live snapshot covers 77 entries, not all 94 repository requirements. A governed rollout and exact release-specific evidence are required."
@@ -2005,11 +1975,6 @@
       "capability": "OMEGA-A31, OMEGA-A32, OMEGA-A33, OMEGA-A34",
       "owner": "KoreNet engineering and applicable independent institutional owners",
       "requirement": "Supreme and the three new source-level assessment services require CI, deployment and independent evidence before operational or certification claims. Institution-authored evidence, durable integration and authority remain required where applicable."
-=======
-      "capability": "OMEGA-A17, OMEGA-A18, OMEGA-A19, OMEGA-A20, OMEGA-A21, OMEGA-A22, OMEGA-A23, OMEGA-A24, OMEGA-A25, OMEGA-A26, OMEGA-A27, OMEGA-A28, OMEGA-A29, OMEGA-A30, OMEGA-A31",
-      "owner": "KoreNet platform engineering (deployment)",
-      "requirement": "OmegaInfinityPrime, OmegaFederation, OmegaMemory, OmegaCommand, OmegaTopology and the ten world-expert/enterprise advanced capabilities are in the repository catalogue (91 entries) but not in the deployed portal snapshot (76 entries; probe 404). Needs a portal image built from current main rolled out through the governed deploy path."
->>>>>>> e825439803fa980310c513c4d8e9dcba54a47a0f
     },
     {
       "capability": "OMEGASETTLEMENT, OMEGA-44, OMEGA-35, OMEGALIQUIDITY",
