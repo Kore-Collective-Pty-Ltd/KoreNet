@@ -4933,3 +4933,10 @@ config/usettl/pairing-manifests/smbc.json|config/usettl/pairing-manifests/smbc.j
 config/vaults/smbc-koichi-joint-escrow-vault-pairing.yaml|config/vaults/smbc-koichi-joint-escrow-vault-pairing.yaml
 config/accounts/beneficiaries/smbc-2265267429-koichi-tsuda.yaml|config/accounts/beneficiaries/smbc-2265267429-koichi-tsuda.yaml
 config/beneficiaries/koichi-tsuda-smbc.yaml|config/beneficiaries/koichi-tsuda-smbc.yaml
+Scripts/rb_bank_vault_fund_001.py|Scripts/rb_bank_vault_fund_001.py
+config/runbooks/RB-BANK-VAULT-FUND-001.yaml|config/runbooks/RB-BANK-VAULT-FUND-001.yaml
+config/blockchain/csrb-allocation-register.v1.29-amendments.json|config/blockchain/csrb-allocation-register.v1.29-amendments.json
+Scripts/rb_bank_vault_activate_001.py|Scripts/rb_bank_vault_activate_001.py
+config/runbooks/RB-BANK-VAULT-ACTIVATE-001.yaml|config/runbooks/RB-BANK-VAULT-ACTIVATE-001.yaml
+Scripts/rb_m1_mint_omega777_001.py|Scripts/rb_m1_mint_omega777_001.py
+config/runbooks/RB-M1-MINT-OMEGA777-001.yaml|config/runbooks/RB-M1-MINT-OMEGA777-001.yaml
