@@ -50,8 +50,8 @@ trueLayerCredentials:
 image:
   repository: korenetsacr.azurecr.io/korenet-api
   pullPolicy: Always
-  tag: "20261213-healthprobe-f5d25645aeb"
-  digest: 'sha256:535044d3dc151ff837af78915ed32724623dfb09c4b7590ae7f2e03876c5c3f0'
+  tag: "20261219-mailfix"
+  digest: 'sha256:266e05da90cd03fc0c3d28773854ed240c163dabeede940a42b7b6f2fe2cd64f'
   type: ClusterIP
 imagePullSecrets: []
 nameOverride: ''
@@ -153,6 +153,8 @@ ingress:
       - path: /api/rails
         pathType: Prefix
       - path: /api/ull
+        pathType: Prefix
+      - path: /api/v1/korechain
         pathType: Prefix
   className: nginx
   annotations:
@@ -302,6 +304,8 @@ env:
     value: Production
   - name: KORENET_FASTAPI_UPSTREAM
     value: http://korenet-infrastructure-fastapi.default.svc.cluster.local:8000
+  - name: KORECHAIN_API_ENDPOINT
+    value: http://korenet-akskoreneet-korenet-api.korenet.svc.cluster.local:8080/api/v1/korechain
   - name: UnifiedApi__FastApiUpstreamEnabled
     value: 'true'
   - name: Messaging__ServiceBus__ContinueOnMissingEntity
