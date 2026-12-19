@@ -2,7 +2,8 @@ enabled: true
 replicaCount: 1
 image:
   repository: korenetsacr.azurecr.io/korenet-api
-  tag: "77.7.7"
+  digest: "sha256:7c2f0562933c7f7d3cc6b44bbeb685045ee8da50f7531f489bee813b88db351a"
+  tag: "20261201-282d5a977e"
   pullPolicy: Always
 service:
   type: ClusterIP
@@ -30,6 +31,8 @@ ingress:
     hosts:
     - satellite-feed.korenet.cloud
 env:
+  - name: SweepWorkers__AckRetrieval__Enabled
+    value: "false"
   - name: LICK__HmacKey
     valueFrom:
       secretKeyRef:

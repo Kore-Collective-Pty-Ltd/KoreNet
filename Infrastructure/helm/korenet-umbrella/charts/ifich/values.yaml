@@ -1,6 +1,7 @@
 replicaCount: 1
 image:
   repository: korenetsacr.azurecr.io/ifich
+  digest: "sha256:b494a0012f7be4fecf81a50be8715f5b9897e20ac2f411a676f4d9d1a6b7664f"
   pullPolicy: Always
   tag: "77.7.7"
 nameOverride: ''

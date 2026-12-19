@@ -1,6 +1,7 @@
 replicaCount: 1
 image:
   repository: korenetsacr.azurecr.io/korenet-msteams
+  digest: "sha256:1e523d7c87f109c2d65911905dc564c3bade24eb557d4e7ab9a2b8e6e051a1f9"
   pullPolicy: Always
   tag: "77.7.7"
 imagePullSecrets: []
