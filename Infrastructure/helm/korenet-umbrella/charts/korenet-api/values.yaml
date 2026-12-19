@@ -796,7 +796,13 @@ env:
   - name: ULL_ENDPOINT
     value: http://ull.korenet.svc:80
   - name: UniversalLedger__Endpoint
-    value: http://korenet-akskoreneet-ull.korenet.svc:80
+    # Canonical in-cluster ULL endpoint. The previous value
+    # (http://korenet-akskoreneet-ull.korenet.svc:80) never resolved: the ULL
+    # release is named 'ull' (fullnameOverride: ull), so no
+    # 'korenet-akskoreneet-ull' service exists. Resolution chain in
+    # UniversalBlockchainLedgerBridgeService.cs reads UniversalLedger:Endpoint
+    # first, so this value shadows ULL_ENDPOINT and the code default.
+    value: http://ull.korenet.svc:80
   - name: UniversalLedger__HealthPath
     value: /health/ready
   - name: UniversalLedger__AutoSeedShadowLedger
