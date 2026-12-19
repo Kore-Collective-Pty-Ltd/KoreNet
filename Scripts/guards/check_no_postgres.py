@@ -43,6 +43,7 @@ ALLOWED_PREFIXES = (
     "config/certification/evidence/",  # certification evidence + SBOMs
     "deliverables/",  # generated deliverable packs
     "Receipts/",  # signed receipts/evidence
+    "evidence/",  # frozen operational evidence (same class as Receipts/ and artifacts/)
     "estate/korenet_module_registry.json",  # generated catalog of tracked file paths
     # pg2sql regression tests: they must name the retired drivers to assert absence.
     "tests/test_rb_settlement_supersession_runbooks_sql.py",
@@ -140,12 +141,6 @@ def is_scanned(path: str) -> bool:
 
 
 EXACT_NON_PERSISTENCE_LINES = {
-    # Frozen, anchored evidence: narrates the fail-closed psycopg attempt and its
-    # SQL remediation. Not a PG dependency; evidence cannot be edited.
-    (
-        "evidence/bank-vault-creation-usd-20261219.json",
-        '  "remediationNote": "First execution attempt (2026-12-19 ~07:4xZ) fail-closed correctly: script used psycopg2/PostgreSQL against public.\\"Vaults\\" but the fleet canonical store is Azure SQL fabric.Vaults. Remediated in commit 0d2c642b (pyodbc + canonical fabric schema, 15/15 harness tests), executor image rebuilt (ACR dfcs9) and rolled out 6/6 before this successful execution.",',
-    ),
     (
         "Scripts/dr_readiness_snapshot.py",
         '        f"/subscriptions/{subscription}/providers/Microsoft.DBforPostgreSQL"',
