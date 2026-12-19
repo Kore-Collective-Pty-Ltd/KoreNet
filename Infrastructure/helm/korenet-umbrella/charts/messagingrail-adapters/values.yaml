@@ -1,6 +1,7 @@
 replicaCount: 1
 image:
   repository: korenetsacr.azurecr.io/messagingrail-adapters
+  digest: "sha256:40d3c6111a81da770c02ab6fbe8c65e69de0f3fd13f855f90aefa9e8a1072a87"
   pullPolicy: Always
   tag: "77.7.7"
 nameOverride: ''

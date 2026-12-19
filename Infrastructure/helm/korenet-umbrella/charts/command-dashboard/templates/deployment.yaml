@@ -22,7 +22,7 @@ spec:
     spec:
       containers:
         - name: command-dashboard
-          image: "{{ .Values.image.repository }}:{{ .Values.image.tag }}"
+          image: "{{ .Values.image.repository }}{{- if (.Values.image | default dict).digest }}@{{ .Values.image.digest }}{{- else }}:{{ .Values.image.tag  }}{{- end }}"
           imagePullPolicy: {{ .Values.image.pullPolicy }}
           # The image's default CMD is not the Command Center UI — run the
           # Flask app explicitly (same invocation the african-ai sidecar uses)

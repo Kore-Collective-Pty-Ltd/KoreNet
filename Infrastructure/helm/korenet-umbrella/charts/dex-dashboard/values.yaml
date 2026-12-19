@@ -2,6 +2,7 @@ replicaCount: 1
 
 image:
   repository: korenetsacr.azurecr.io/dex-dashboard
+  digest: "sha256:a2ce2f82ddc87beacbac003287c445ddbf5b9af101fa8720bf5f6556823cfa2e"
   tag: "77.7.7"
   pullPolicy: Always
 

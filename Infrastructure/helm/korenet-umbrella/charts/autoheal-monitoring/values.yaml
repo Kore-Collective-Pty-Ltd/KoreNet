@@ -2,7 +2,8 @@ enabled: true
 replicaCount: 1
 image:
   repository: korenetsacr.azurecr.io/autoheal-monitoring
-  tag: "77.7.7"
+  digest: "sha256:06fa8063ee37640649a038e4e866bd6f77e1d09bfb3eacf3dc38feb1feb758cc"
+  tag: "sql-latest"
   pullPolicy: Always
 service:
   type: ClusterIP

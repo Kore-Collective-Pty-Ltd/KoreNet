@@ -2,6 +2,7 @@ replicaCount: 2
 
 image:
   repository: korenetsacr.azurecr.io/korenet-whitepapers
+  digest: "sha256:ba841b6402029d178a2caa042de27e15b7ad6563283e29b42e44407d03d320fc"
   pullPolicy: IfNotPresent
   tag: "2026.10.22"
 
