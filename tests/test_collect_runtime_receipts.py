@@ -8,6 +8,7 @@ from Scripts.collect_runtime_receipts import (
     evaluate_receipt,
     extract_digest,
     infer_commit_from_tag,
+    load_build_receipts,
     load_deployment_receipt_evidence,
     matching_build_receipts,
     pods_for_workload,
@@ -223,6 +224,232 @@ class RuntimeReceiptTests(unittest.TestCase):
             target, "registry.example/app:new", evidence
         )
         self.assertEqual(assessment["status"], "STALE")
+
+    def test_enriched_build_catalog_flattens_artifact_provenance(self):
+        digest = "sha256:" + "c" * 64
+        commit = "a" * 40
+        with tempfile.TemporaryDirectory() as tmp:
+            receipt_path = Path(tmp) / "crm-build.json"
+            receipt_path.write_text(
+                json.dumps(
+                    {
+                        "schemaVersion": "omega777.build-artifacts/v1",
+                        "site": "crm",
+                        "status": "BUILD_ARTIFACTS_RESOLVED",
+                        "correlationId": "korenet777-103",
+                        "registry": "korenetsacr.azurecr.io",
+                        "buildId": "103",
+                        "commitSha": commit,
+                        "resolutionTimestampUtc": "2026-01-01T00:00:00Z",
+                        "artifactDigests": [
+                            {
+                                "site": "crm",
+                                "repo": "crm-portal",
+                                "digest": digest,
+                                "tags": ["7.7.7"],
+                                "image": f"korenetsacr.azurecr.io/crm-portal@{digest}",
+                                "buildId": "103",
+                                "commitSha": commit,
+                                "resolutionTimestampUtc": "2026-01-01T00:00:01Z",
+                            }
+                        ],
+                    }
+                ),
+                encoding="utf-8",
+            )
+            rows = load_build_receipts(Path(tmp))
+        self.assertEqual(len(rows), 1)
+        row = rows[0]
+        self.assertEqual(row["buildId"], "103")
+        self.assertEqual(row["commitSha"], commit)
+        self.assertEqual(row["workflowRunId"], "103")
+        self.assertEqual(row["sourceSha"], commit)
+        self.assertEqual(row["resolutionTimestampUtc"], "2026-01-01T00:00:01Z")
+        matches = matching_build_receipts(
+            rows, f"korenetsacr.azurecr.io/crm-portal@{digest}"
+        )
+        self.assertEqual(matches, [row])
+
+    def test_legacy_build_catalog_is_consumed_without_inventing_provenance(self):
+        digest = "sha256:" + "d" * 64
+        with tempfile.TemporaryDirectory() as tmp:
+            (Path(tmp) / "crm-build.json").write_text(
+                json.dumps(
+                    {
+                        "site": "crm",
+                        "correlationId": "korenet777-103",
+                        "status": "BUILD_ARTIFACTS_RESOLVED",
+                        "productionMutation": False,
+                        "artifactDigests": [
+                            {"site": "crm", "repo": "crm-portal", "digest": digest, "tags": []}
+                        ],
+                    }
+                ),
+                encoding="utf-8",
+            )
+            rows = load_build_receipts(Path(tmp))
+        self.assertEqual(len(rows), 1)
+        self.assertIsNone(rows[0]["buildId"])
+        self.assertIsNone(rows[0]["commitSha"])
+        self.assertEqual(rows[0]["digest"], digest)
+
+    def test_evaluate_receipt_uses_canonical_build_id_and_commit_fields(self):
+        digest = "sha256:" + "1" * 64
+        commit = "f" * 40
+        target = {
+            "serviceName": "CRM",
+            "namespace": "default",
+            "kind": "deployment",
+            "name": "crm",
+            "container": "app",
+        }
+        image = f"registry.example/app@{digest}"
+        build_receipt = {
+            "digest": digest,
+            "image": image,
+            "buildId": "104",
+            "commitSha": commit,
+            "resolutionTimestampUtc": "2026-01-01T00:30:00Z",
+        }
+        result = evaluate_receipt(
+            target,
+            workload(image),
+            None,
+            [pod(digest), pod(digest)],
+            [build_receipt],
+            "2026-01-02T00:00:00Z",
+            "corr",
+            {"status": "NOT_CHECKED", "reason": "HTTP probe disabled"},
+        )
+        self.assertEqual(result["buildId"], "104")
+        self.assertEqual(result["commitSha"], commit)
+        self.assertEqual(result["evidenceSource"]["buildReceipt"], build_receipt)
+
+    def test_mutating_execution_receipt_wins_over_logical_site_readback(self):
+        digest = "sha256:" + "2" * 64
+
+        def receipt(site, mutating):
+            return {
+                "receiptType": "DEPLOYMENT_EXECUTION",
+                "site": site,
+                "deploymentName": "cardportal",
+                "namespace": "default",
+                "kind": "deployment",
+                "correlationId": "corr",
+                "buildId": "103",
+                "commitSha": "b" * 40,
+                "image": f"registry.example/cardportal@{digest}",
+                "imageDigest": digest,
+                "deployedImageDigest": digest,
+                "containers": [
+                    {
+                        "name": "cardportal",
+                        "image": f"registry.example/cardportal@{digest}",
+                        "imageDigest": digest,
+                    }
+                ],
+                "deploymentTimestampUtc": "2026-01-01T01:00:00Z",
+                "rolloutStatus": "VERIFIED" if not mutating else "ROLLOUT_COMPLETE",
+                "productionMutation": mutating,
+                "deploymentExecutionId": f"{site}-execution",
+            }
+
+        with tempfile.TemporaryDirectory() as tmp:
+            for site, mutating in (("KCM2", False), ("CARD", True)):
+                artifact_dir = Path(tmp) / site.lower()
+                artifact_dir.mkdir()
+                (artifact_dir / "execution.json").write_text(
+                    json.dumps(receipt(site, mutating)), encoding="utf-8"
+                )
+            evidence = load_deployment_receipt_evidence(Path(tmp))
+        target = {
+            "serviceName": "KCM2",
+            "namespace": "default",
+            "kind": "deployment",
+            "name": "cardportal",
+            "container": "cardportal",
+        }
+        assessment = assess_deployment_receipt(
+            target,
+            f"registry.example/cardportal@{digest}",
+            evidence,
+            expected_digest=digest,
+        )
+        self.assertEqual(assessment["status"], "PASS_CURRENT")
+        self.assertEqual(assessment["executionReceipt"]["site"], "CARD")
+
+    def test_structured_execution_receipt_populates_runtime_provenance(self):
+        digest = "sha256:" + "1" * 64
+        commit = "b" * 40
+        execution_receipt = {
+            "schemaVersion": "omega777.deployment-execution/v1",
+            "receiptType": "DEPLOYMENT_EXECUTION",
+            "site": "CRM",
+            "serviceName": "crm",
+            "deploymentName": "crm",
+            "namespace": "default",
+            "kind": "deployment",
+            "workloadRef": "default/deployment/crm",
+            "correlationId": "deploy-corr",
+            "buildId": "103",
+            "commitSha": commit,
+            "image": f"registry.example/app@{digest}",
+            "imageDigest": digest,
+            "deployedImageDigest": digest,
+            "containers": [
+                {"name": "app", "image": f"registry.example/app@{digest}", "imageDigest": digest}
+            ],
+            "deploymentExecutedAtUtc": "2026-01-01T01:00:00Z",
+            "deploymentTimestampUtc": "2026-01-01T01:00:00Z",
+            "rolloutStatus": "ROLLOUT_COMPLETE",
+            "status": "ROLLOUT_COMPLETE",
+            "productionMutation": True,
+            "deploymentExecutionId": "103:DeployCRM:default/deployment/crm",
+            "approval": {
+                "approvalStageName": "ProductionDeployApproval",
+                "approvalRunId": "103",
+                "executionStageName": "DeployCRM",
+            },
+        }
+        with tempfile.TemporaryDirectory() as tmp:
+            (Path(tmp) / "default-deploy-crm-execution-receipt.json").write_text(
+                json.dumps(execution_receipt), encoding="utf-8"
+            )
+            evidence = load_deployment_receipt_evidence(Path(tmp))
+        target = {
+            "serviceName": "CRM",
+            "namespace": "default",
+            "kind": "deployment",
+            "name": "crm",
+            "container": "app",
+        }
+        live_image = f"registry.example/app@{digest}"
+        assessment = assess_deployment_receipt(
+            target, live_image, evidence, expected_digest=digest
+        )
+        self.assertEqual(assessment["status"], "PASS_CURRENT")
+        self.assertEqual(assessment["deploymentTimestampUtc"], "2026-01-01T01:00:00Z")
+        result = evaluate_receipt(
+            target,
+            workload(live_image),
+            None,
+            [pod(digest), pod(digest)],
+            [],
+            "2026-01-02T00:00:00Z",
+            "corr",
+            {"status": "NOT_CHECKED", "reason": "HTTP probe disabled"},
+            deployment_receipt=assessment,
+        )
+        self.assertEqual(result["buildId"], "103")
+        self.assertEqual(result["commitSha"], commit)
+        self.assertEqual(result["deploymentTimestampUtc"], "2026-01-01T01:00:00Z")
+        self.assertEqual(
+            result["deploymentExecutionId"], "103:DeployCRM:default/deployment/crm"
+        )
+        self.assertNotIn(
+            "deployment receipt is current but shallow: immutable deployment id, timestamp, and artifact digest are not recorded by the pipeline receipt",
+            result["evidenceIssues"],
+        )
 
 
 if __name__ == "__main__":
