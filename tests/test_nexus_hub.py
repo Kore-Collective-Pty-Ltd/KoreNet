@@ -14,6 +14,7 @@ from korenet_infrastructure.middleware.auth_middleware import (
     _get_lick_key_bytes,
     _validate_lick_signature,
 )
+
 from korenet_infrastructure.services.benjii_mesh_fanout import MeshFanout
 from korenet_infrastructure.services.nexus_fabric import NexusFabric
 from korenet_infrastructure.services.nexus_hub import NexusHub
