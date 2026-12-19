@@ -183,3 +183,6 @@ infra/agent-registry/provision-results.json
 
 
 publication_gate_out/
+
+# payroll PII + bank coordinates — never commit
+config/payments/genesis-inaugural-2026/payroll-12m-schedule-FULL-LOCAL-ONLY.json
