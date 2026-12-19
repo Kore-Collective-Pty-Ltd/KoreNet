@@ -1,0 +1,16 @@
+bankCode: BB
+bankName: Bangladesh Bank
+swiftCode: BBLBBDDH
+institutionClass: CENTRAL_BANK
+jurisdiction:
+  country: BD
+  regulator: BB
+  region: APAC
+  timezone: Asia/Dhaka
+  complianceFrameworks:
+  - FATF
+  - Basel III
+ledgerModel:
+  type: FULL_RESERVE
+generatedBy: world-convergence-generator 2026-12-19
+evidenceNote: Registry-level institution record. No bank-side confirmation evidenced.
