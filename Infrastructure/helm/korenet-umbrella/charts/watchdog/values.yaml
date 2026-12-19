@@ -3,7 +3,6 @@ image:
   repository: korenetsacr.azurecr.io/watchdog
   pullPolicy: Always
   tag: "20261130-seedfix"
-  digest: sha256:32d37d36fd86604e08dc9bec7599293c8ac6a0fc424b332e0234132c10675760
 imagePullSecrets:
 - name: acr-secret
 nameOverride: ''

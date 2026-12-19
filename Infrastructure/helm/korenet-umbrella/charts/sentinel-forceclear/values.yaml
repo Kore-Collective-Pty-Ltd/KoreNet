@@ -6,7 +6,6 @@ service:
   replicaCount: 1
   image:
     repository: korenet/sentinel-forceclear-service
-    digest: "sha256:d22055945b51601a57efe1bd6a55d6ae40fff11dcdfa5c51e7860615184bdaf7"
     tag: 77.7.7
     pullPolicy: IfNotPresent
   resources:

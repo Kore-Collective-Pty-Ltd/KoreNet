@@ -2,7 +2,6 @@ enabled: true
 replicaCount: 1
 image:
   repository: korenetsacr.azurecr.io/koreai-integration
-  digest: "sha256:a69f5caceebfd5d640f313f038ce0f180c188b293137f659835c4a621d335361"
   tag: "merge-20261130-9683938334"
   pullPolicy: Always
 service:
