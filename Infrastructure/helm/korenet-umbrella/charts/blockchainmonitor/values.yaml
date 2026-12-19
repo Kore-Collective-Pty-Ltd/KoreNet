@@ -2,7 +2,8 @@ enabled: true
 replicaCount: 1
 image:
   repository: korenetsacr.azurecr.io/blockchainmonitor
-  tag: "77.7.7"
+  digest: "sha256:f7452f9466d7d9476b4006983c93e92464c09f3ccfc184d3f8882059496a242d"
+  tag: "20261201-gated"
   pullPolicy: Always
 service:
   type: ClusterIP

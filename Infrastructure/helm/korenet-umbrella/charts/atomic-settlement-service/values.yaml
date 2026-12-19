@@ -1,6 +1,7 @@
 replicaCount: 1
 image:
   repository: korenetsacr.azurecr.io/atomic-settlement-service
+  digest: "sha256:415deac984a0d1ca86adad0a76e044a28a7dcfd398e55c61d7e354e55a5fc830"
   pullPolicy: Always
   tag: "77.7.7"
 nameOverride: ''
