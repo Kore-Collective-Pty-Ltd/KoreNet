@@ -2,7 +2,7 @@ replicaCount: 1
 image:
   repository: korenetsacr.azurecr.io/quest-dashboard
   pullPolicy: Always
-  tag: "817f4a243a"
+  tag: "questrestore-e55764745e@sha256:791f50028f5a9459a47124d39facb5b3f38fab5bfe215d9988ec75cbfb913f8f"
 imagePullSecrets: []
 nameOverride: ''
 fullnameOverride: ''
@@ -71,19 +71,23 @@ startupProbe:
   failureThreshold: 12
   timeoutSeconds: 5
 ingress:
-  enabled: false
+  enabled: true
   className: nginx
   annotations: {}
   tls:
     - hosts:
         - quest.korenet.cloud
   hosts:
+    - host: quest.korenet.cloud
+      paths:
+        - path: /
+          pathType: Prefix
 metrics:
   enabled: false
   path: /metrics
   port: 9090
 autoscaling:
   enabled: false
-  minReplicas: 2
+  minReplicas: 1
   maxReplicas: 4
   targetCPUUtilizationPercentage: 80

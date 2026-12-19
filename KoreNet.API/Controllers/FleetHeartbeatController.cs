@@ -17,19 +17,12 @@ namespace KoreNet.API.Controllers
         private readonly IFleetRegistry _fleetRegistry;
         private readonly IFleetHeartbeatStore _heartbeatStore;
 
-        /// <summary>
-        /// Sources that emit heartbeats on an agent's behalf rather than the
-        /// agent self-reporting. The dominant one is the msteams-notification
-        /// roster sweep: one service iterates the static BotAgents roster and
-        /// posts a heartbeat per entry — which proves the sweeper is alive, not
-        /// the agent. Such records are activity, never liveness.
-        /// </summary>
+        private static string LivenessClass(string? source) =>
+            KoreNet.API.Services.Fleet.FleetHeartbeatLiveness.Classify(source);
+
         private static readonly HashSet<string> SweptHeartbeatSources =
             new(StringComparer.OrdinalIgnoreCase)
             { "msteams-notification", "roster-sweep", "fleet-seed", "seed" };
-
-        private static string LivenessClass(string? source) =>
-            FleetHeartbeatLiveness.Classify(source);
 
         /// <summary>
         /// A heartbeat older than this is stale regardless of liveness class.
@@ -45,12 +38,7 @@ namespace KoreNet.API.Controllers
         [HttpPost("{agentId}/heartbeat")]
         public IActionResult RecordHeartbeat(string agentId, CancellationToken ct = default)
         {
-            var requestedAgentId = agentId;
-            var agent = _fleetRegistry.Agents.FirstOrDefault(a =>
-                string.Equals(a.AgentId, requestedAgentId, StringComparison.OrdinalIgnoreCase)
-                || string.Equals(a.ShortName, requestedAgentId, StringComparison.OrdinalIgnoreCase)
-                || string.Equals(a.DisplayName, requestedAgentId, StringComparison.OrdinalIgnoreCase));
-            var canonicalAgentId = agent?.AgentId ?? requestedAgentId;
+            var agent = _fleetRegistry.Agents.FirstOrDefault(a => a.AgentId == agentId);
             var source = Request.Headers["X-Heartbeat-Source"].FirstOrDefault() ?? "external";
             // A caller declaring itself a proxy/sweep is honoured literally —
             // the record can never classify as liveness regardless of the
@@ -67,15 +55,14 @@ namespace KoreNet.API.Controllers
             if (int.TryParse(Request.Headers["X-Agent-Error-Count"].FirstOrDefault(), out var parsedErrors))
                 errorCount = parsedErrors;
 
-            _heartbeatStore.Record(canonicalAgentId, source, errorCount, load: 0.05f);
+            _heartbeatStore.Record(agentId, source, errorCount, load: 0.05f);
 
             if (agent is null)
             {
                 return Ok(new
                 {
-                    agentId = canonicalAgentId,
-                    requestedAgentId,
-                    shortName = canonicalAgentId,
+                    agentId,
+                    shortName = agentId,
                     lastHeartbeat = DateTime.UtcNow,
                     source,
                     unregistered = true
@@ -84,8 +71,7 @@ namespace KoreNet.API.Controllers
 
             return Ok(new
             {
-                agentId = canonicalAgentId,
-                requestedAgentId,
+                agentId,
                 shortName = agent.ShortName,
                 lastHeartbeat = DateTime.UtcNow,
                 source
@@ -93,7 +79,7 @@ namespace KoreNet.API.Controllers
         }
 
         /// <summary>
-        /// (Slice F) Snapshot of the in-memory heartbeat store for every registered agent.
+        /// (Slice F) Snapshot of the configured heartbeat store for every registered agent.
         /// Read-only.  Returns one entry per agent in the fleet registry; agents that
         /// have not yet reported a heartbeat are returned with <c>lastHeartbeat=null</c>
         /// so consumers can distinguish "never seen" from "stale".

@@ -1,2196 +1,1067 @@
-version: 7.7.7
-generatedAt: '2026-03-04T18:00:00Z'
+# KoreNet Global Nostro Account Registry
+# Defines all nostro/vostro account relationships across the banking network
+# Version: 7.7.7
+
+version: "7.7.7"
+generatedAt: "2026-03-04T18:00:00Z"
+
+# Nostro accounts held BY KoreNet AT correspondent banks
 nostroAccounts:
-- nostroId: NOSTRO-FNB-ZAR-001
-  bankCode: FNB
-  bankName: First National Bank
-  swiftCode: FIRNZAJJ
-  currency: ZAR
-  country: ZA
-  region: AFRICA
-  accountType: NOSTRO
-  status: ACTIVE
-  reconciliationMode: REAL_TIME
-  settlementWindow: SARB_SAMOS
-  limits:
-    minimumBalance: 1000000
-    maximumBalance: 999999999999
-    dailyTransactionLimit: 50000000000
-  authorizedSigners:
-  - BW Maiden Governor
-  - settlement.executor@korenet.vip
-- nostroId: NOSTRO-ABSA-ZAR-001
-  bankCode: ABSA
-  bankName: ABSA Bank
-  swiftCode: ABSAZAJJ
-  currency: ZAR
-  country: ZA
-  region: AFRICA
-  accountType: NOSTRO
-  status: ACTIVE
-  reconciliationMode: REAL_TIME
-  settlementWindow: SARB_SAMOS
-  limits:
-    minimumBalance: 1000000
-    maximumBalance: 999999999999
-    dailyTransactionLimit: 50000000000
-  authorizedSigners:
-  - BW Maiden Governor
-  - settlement.executor@korenet.vip
-- nostroId: NOSTRO-STD-ZAR-001
-  bankCode: STD
-  bankName: Standard Bank
-  swiftCode: SBZAZAJJ
-  currency: ZAR
-  country: ZA
-  region: AFRICA
-  accountType: NOSTRO
-  status: ACTIVE
-  reconciliationMode: REAL_TIME
-  settlementWindow: SARB_SAMOS
-  limits:
-    minimumBalance: 1000000
-    maximumBalance: 999999999999
-    dailyTransactionLimit: 50000000000
-  authorizedSigners:
-  - BW Maiden Governor
-  - settlement.executor@korenet.vip
-- nostroId: NOSTRO-STD-ZAR-002
-  bankCode: STD_INFINITY
-  bankName: Standard Bank (Infinity Account)
-  swiftCode: SBZAZAJJ
-  currency: ZAR
-  country: ZA
-  region: AFRICA
-  accountType: INFINITY
-  status: ACTIVE
-  reconciliationMode: REAL_TIME
-  settlementWindow: SARB_SAMOS
-  limits:
-    minimumBalance: 1000000
-    maximumBalance: 999999999999
-    dailyTransactionLimit: 50000000000
-  authorizedSigners:
-  - BW Maiden Governor
-  - settlement.executor@korenet.vip
-- nostroId: NOSTRO-NED-ZAR-001
-  bankCode: NED
-  bankName: Nedbank
-  swiftCode: NEDSZAJJ
-  currency: ZAR
-  country: ZA
-  region: AFRICA
-  accountType: NOSTRO
-  status: ACTIVE
-  reconciliationMode: REAL_TIME
-  settlementWindow: SARB_SAMOS
-  limits:
-    minimumBalance: 1000000
-    maximumBalance: 999999999999
-    dailyTransactionLimit: 50000000000
-  authorizedSigners:
-  - BW Maiden Governor
-  - settlement.executor@korenet.vip
-- nostroId: NOSTRO-CAP-ZAR-001
-  bankCode: CAP
-  bankName: Capitec Bank
-  swiftCode: CABLZAJJ
-  currency: ZAR
-  country: ZA
-  region: AFRICA
-  accountType: NOSTRO
-  status: ACTIVE
-  reconciliationMode: REAL_TIME
-  settlementWindow: SARB_SAMOS
-  limits:
-    minimumBalance: 500000
-    maximumBalance: 999999999999
-    dailyTransactionLimit: 25000000000
-  authorizedSigners:
-  - BW Maiden Governor
-  - settlement.executor@korenet.vip
-- nostroId: NOSTRO-INV-ZAR-001
-  bankCode: INV
-  bankName: Investec Bank
-  swiftCode: IVESZAJJ
-  currency: ZAR
-  country: ZA
-  region: AFRICA
-  accountType: NOSTRO
-  status: ACTIVE
-  reconciliationMode: REAL_TIME
-  settlementWindow: SARB_SAMOS
-  limits:
-    minimumBalance: 5000000
-    maximumBalance: 999999999999
-    dailyTransactionLimit: 100000000000
-  authorizedSigners:
-  - BW Maiden Governor
-  - settlement.executor@korenet.vip
-- nostroId: NOSTRO-INV-ZAR-002
-  bankCode: INVESTEC_NOMFC
-  bankName: Investec Bank Limited (NOMFC)
-  swiftCode: IVESZAJJ
-  currency: ZAR
-  country: ZA
-  region: AFRICA
-  accountType: NOSTRO
-  status: ACTIVE
-  reconciliationMode: REAL_TIME
-  settlementWindow: SARB_SAMOS
-  limits:
-    minimumBalance: 5000000
-    maximumBalance: 999999999999
-    dailyTransactionLimit: 100000000000
-  authorizedSigners:
-  - BW Maiden Governor
-  - settlement.executor@korenet.vip
-- nostroId: NOSTRO-TYME-ZAR-001
-  bankCode: TYME
-  bankName: TymeBank
-  swiftCode: CBZAZAJJ
-  currency: ZAR
-  country: ZA
-  region: AFRICA
-  accountType: NOSTRO
-  status: ACTIVE
-  reconciliationMode: REAL_TIME
-  settlementWindow: SARB_SAMOS
-  limits:
-    minimumBalance: 250000
-    maximumBalance: 50000000000
-    dailyTransactionLimit: 10000000000
-  authorizedSigners:
-  - BW Maiden Governor
-  - settlement.executor@korenet.vip
-- nostroId: NOSTRO-STANCHART-ZAR-001
-  bankCode: STANDARD_CHARTERED
-  bankName: Standard Chartered
-  swiftCode: SCBLGB2L
-  currency: ZAR
-  country: ZA
-  region: AFRICA
-  accountType: NOSTRO
-  status: ACTIVE
-  reconciliationMode: REAL_TIME
-  settlementWindow: SARB_SAMOS
-  limits:
-    minimumBalance: 2000000
-    maximumBalance: 999999999999
-    dailyTransactionLimit: 50000000000
-  authorizedSigners:
-  - BW Maiden Governor
-  - settlement.executor@korenet.vip
-- nostroId: NOSTRO-JPM-USD-001
-  bankCode: JPM
-  bankName: JPMorgan Chase
-  swiftCode: CHASUS33
-  currency: USD
-  country: US
-  region: AMERICAS
-  accountType: NOSTRO
-  status: ACTIVE
-  reconciliationMode: REAL_TIME
-  settlementWindow: FEDWIRE
-  limits:
-    minimumBalance: 10000000
-    maximumBalance: 999999999999
-    dailyTransactionLimit: 500000000000
-  authorizedSigners:
-  - BW Maiden Governor
-  - settlement.executor@korenet.vip
-- nostroId: NOSTRO-CITI-USD-001
-  bankCode: CITI
-  bankName: Citibank
-  swiftCode: CITIUS33
-  currency: USD
-  country: US
-  region: AMERICAS
-  accountType: NOSTRO
-  status: ACTIVE
-  reconciliationMode: REAL_TIME
-  settlementWindow: FEDWIRE
-  limits:
-    minimumBalance: 10000000
-    maximumBalance: 999999999999
-    dailyTransactionLimit: 500000000000
-  authorizedSigners:
-  - BW Maiden Governor
-  - settlement.executor@korenet.vip
-- nostroId: NOSTRO-MS-USD-001
-  bankCode: MS
-  bankName: Morgan Stanley Bank, N.A.
-  swiftCode: MSNYUS33
-  currency: USD
-  country: US
-  region: AMERICAS
-  accountType: NOSTRO
-  status: ACTIVE
-  reconciliationMode: REAL_TIME
-  settlementWindow: FEDWIRE
-  limits:
-    minimumBalance: 10000000
-    maximumBalance: 999999999999
-    dailyTransactionLimit: 500000000000
-  authorizedSigners:
-  - BW Maiden Governor
-  - Abbas Baqueri
-  - settlement.executor@korenet.vip
-- nostroId: NOSTRO-BOA-USD-001
-  bankCode: BOA
-  bankName: Bank of America
-  swiftCode: BOFAUS3N
-  currency: USD
-  country: US
-  region: AMERICAS
-  accountType: NOSTRO
-  status: ACTIVE
-  reconciliationMode: REAL_TIME
-  settlementWindow: FEDWIRE
-  limits:
-    minimumBalance: 10000000
-    maximumBalance: 999999999999
-    dailyTransactionLimit: 500000000000
-  authorizedSigners:
-  - BW Maiden Governor
-  - settlement.executor@korenet.vip
-- nostroId: NOSTRO-WF-USD-001
-  bankCode: WELLS_FARGO
-  bankName: Wells Fargo
-  swiftCode: WFBIUS6S
-  currency: USD
-  country: US
-  region: AMERICAS
-  accountType: NOSTRO
-  status: ACTIVE
-  reconciliationMode: REAL_TIME
-  settlementWindow: FEDWIRE
-  limits:
-    minimumBalance: 5000000
-    maximumBalance: 999999999999
-    dailyTransactionLimit: 250000000000
-  authorizedSigners:
-  - BW Maiden Governor
-  - settlement.executor@korenet.vip
-- nostroId: NOSTRO-GS-USD-001
-  bankCode: GOLDMAN_SACHS
-  bankName: Goldman Sachs
-  swiftCode: GOLDUS33
-  currency: USD
-  country: US
-  region: AMERICAS
-  accountType: NOSTRO
-  status: ACTIVE
-  reconciliationMode: REAL_TIME
-  settlementWindow: FEDWIRE
-  limits:
-    minimumBalance: 10000000
-    maximumBalance: 999999999999
-    dailyTransactionLimit: 500000000000
-  authorizedSigners:
-  - BW Maiden Governor
-  - settlement.executor@korenet.vip
-- nostroId: NOSTRO-RBC-CAD-001
-  bankCode: RBC
-  bankName: Royal Bank of Canada
-  swiftCode: ROYCCAT2
-  currency: CAD
-  country: CA
-  region: AMERICAS
-  accountType: NOSTRO
-  status: ACTIVE
-  reconciliationMode: REAL_TIME
-  settlementWindow: FEDWIRE
-  limits:
-    minimumBalance: 5000000
-    maximumBalance: 999999999999
-    dailyTransactionLimit: 100000000000
-  authorizedSigners:
-  - BW Maiden Governor
-  - settlement.executor@korenet.vip
-- nostroId: NOSTRO-TD-CAD-001
-  bankCode: TD_BANK
-  bankName: Toronto-Dominion Bank
-  swiftCode: TDOMCATT
-  currency: CAD
-  country: CA
-  region: AMERICAS
-  accountType: NOSTRO
-  status: ACTIVE
-  reconciliationMode: REAL_TIME
-  settlementWindow: FEDWIRE
-  limits:
-    minimumBalance: 5000000
-    maximumBalance: 999999999999
-    dailyTransactionLimit: 100000000000
-  authorizedSigners:
-  - BW Maiden Governor
-  - settlement.executor@korenet.vip
-- nostroId: NOSTRO-SCOT-CAD-001
-  bankCode: SCOTIABANK
-  bankName: Scotiabank
-  swiftCode: NOSCCAT2
-  currency: CAD
-  country: CA
-  region: AMERICAS
-  accountType: NOSTRO
-  status: ACTIVE
-  reconciliationMode: REAL_TIME
-  settlementWindow: FEDWIRE
-  limits:
-    minimumBalance: 5000000
-    maximumBalance: 999999999999
-    dailyTransactionLimit: 100000000000
-  authorizedSigners:
-  - BW Maiden Governor
-  - settlement.executor@korenet.vip
-- nostroId: NOSTRO-BMO-CAD-001
-  bankCode: BMO
-  bankName: Bank of Montreal
-  swiftCode: BOFMCAM2
-  currency: CAD
-  country: CA
-  region: AMERICAS
-  accountType: NOSTRO
-  status: ACTIVE
-  reconciliationMode: REAL_TIME
-  settlementWindow: FEDWIRE
-  limits:
-    minimumBalance: 5000000
-    maximumBalance: 999999999999
-    dailyTransactionLimit: 100000000000
-  authorizedSigners:
-  - BW Maiden Governor
-  - settlement.executor@korenet.vip
-- nostroId: NOSTRO-MS-USD-001
-  bankCode: MORGAN_STANLEY
-  bankName: Morgan Stanley
-  swiftCode: MSSTUS33
-  currency: USD
-  country: US
-  region: AMERICAS
-  accountType: NOSTRO
-  status: ACTIVE
-  reconciliationMode: REAL_TIME
-  settlementWindow: FEDWIRE
-  limits:
-    minimumBalance: 10000000
-    maximumBalance: 999999999999
-    dailyTransactionLimit: 500000000000
-  authorizedSigners:
-  - BW Maiden Governor
-  - settlement.executor@korenet.vip
-- nostroId: NOSTRO-BARC-GBP-001
-  bankCode: BARC
-  bankName: Barclays
-  swiftCode: BARCGB22
-  currency: GBP
-  country: GB
-  region: EMEA
-  accountType: NOSTRO
-  status: ACTIVE
-  reconciliationMode: REAL_TIME
-  settlementWindow: CHAPS
-  limits:
-    minimumBalance: 5000000
-    maximumBalance: 999999999999
-    dailyTransactionLimit: 250000000000
-  authorizedSigners:
-  - BW Maiden Governor
-  - settlement.executor@korenet.vip
-- nostroId: NOSTRO-HSBC-GBP-001
-  bankCode: HSBC
-  bankName: HSBC
-  swiftCode: MIDLGB22
-  currency: GBP
-  country: GB
-  region: EMEA
-  accountType: NOSTRO
-  status: ACTIVE
-  reconciliationMode: REAL_TIME
-  settlementWindow: CHAPS
-  limits:
-    minimumBalance: 10000000
-    maximumBalance: 999999999999
-    dailyTransactionLimit: 500000000000
-  authorizedSigners:
-  - BW Maiden Governor
-  - settlement.executor@korenet.vip
-- nostroId: NOSTRO-DB-EUR-001
-  bankCode: DEUTSCHE_BANK
-  bankName: Deutsche Bank
-  swiftCode: DEUTDEFF
-  currency: EUR
-  country: DE
-  region: EMEA
-  accountType: NOSTRO
-  status: ACTIVE
-  reconciliationMode: REAL_TIME
-  settlementWindow: TARGET2
-  limits:
-    minimumBalance: 10000000
-    maximumBalance: 999999999999
-    dailyTransactionLimit: 500000000000
-  authorizedSigners:
-  - BW Maiden Governor
-  - settlement.executor@korenet.vip
-- nostroId: NOSTRO-BNP-EUR-001
-  bankCode: BNP_PARIBAS
-  bankName: BNP Paribas
-  swiftCode: BNPAFRPP
-  currency: EUR
-  country: FR
-  region: EMEA
-  accountType: NOSTRO
-  status: ACTIVE
-  reconciliationMode: REAL_TIME
-  settlementWindow: TARGET2
-  limits:
-    minimumBalance: 10000000
-    maximumBalance: 999999999999
-    dailyTransactionLimit: 500000000000
-  authorizedSigners:
-  - BW Maiden Governor
-  - settlement.executor@korenet.vip
-- nostroId: NOSTRO-UBS-CHF-001
-  bankCode: UBS
-  bankName: UBS Group
-  swiftCode: UBSWCHZH
-  currency: CHF
-  country: CH
-  region: EMEA
-  accountType: NOSTRO
-  status: ACTIVE
-  reconciliationMode: REAL_TIME
-  settlementWindow: TARGET2
-  limits:
-    minimumBalance: 10000000
-    maximumBalance: 999999999999
-    dailyTransactionLimit: 500000000000
-  authorizedSigners:
-  - BW Maiden Governor
-  - settlement.executor@korenet.vip
-- nostroId: NOSTRO-CS-CHF-001
-  bankCode: CREDIT_SUISSE
-  bankName: Credit Suisse
-  swiftCode: CRESCHZZ
-  currency: CHF
-  country: CH
-  region: EMEA
-  accountType: NOSTRO
-  status: INACTIVE
-  reconciliationMode: REAL_TIME
-  settlementWindow: TARGET2
-  limits:
-    minimumBalance: 10000000
-    maximumBalance: 999999999999
-    dailyTransactionLimit: 500000000000
-  authorizedSigners:
-  - BW Maiden Governor
-  - settlement.executor@korenet.vip
-- nostroId: NOSTRO-ING-EUR-001
-  bankCode: ING
-  bankName: ING Bank
-  swiftCode: INGBNL2A
-  currency: EUR
-  country: NL
-  region: EMEA
-  accountType: NOSTRO
-  status: ACTIVE
-  reconciliationMode: REAL_TIME
-  settlementWindow: TARGET2
-  limits:
-    minimumBalance: 5000000
-    maximumBalance: 999999999999
-    dailyTransactionLimit: 250000000000
-  authorizedSigners:
-  - BW Maiden Governor
-  - settlement.executor@korenet.vip
-- nostroId: NOSTRO-SANT-EUR-001
-  bankCode: SANTANDER
-  bankName: Banco Santander
-  swiftCode: BSCHESMM
-  currency: EUR
-  country: ES
-  region: EMEA
-  accountType: NOSTRO
-  status: ACTIVE
-  reconciliationMode: REAL_TIME
-  settlementWindow: TARGET2
-  limits:
-    minimumBalance: 5000000
-    maximumBalance: 999999999999
-    dailyTransactionLimit: 250000000000
-  authorizedSigners:
-  - BW Maiden Governor
-  - settlement.executor@korenet.vip
-- nostroId: NOSTRO-SOCGEN-EUR-001
-  bankCode: SOCIETE_GENERALE
-  bankName: Societe Generale
-  swiftCode: SOGEFRPP
-  currency: EUR
-  country: FR
-  region: EMEA
-  accountType: NOSTRO
-  status: ACTIVE
-  reconciliationMode: REAL_TIME
-  settlementWindow: TARGET2
-  limits:
-    minimumBalance: 5000000
-    maximumBalance: 999999999999
-    dailyTransactionLimit: 250000000000
-  authorizedSigners:
-  - BW Maiden Governor
-  - settlement.executor@korenet.vip
-- nostroId: NOSTRO-UNICR-EUR-001
-  bankCode: UNICREDIT
-  bankName: UniCredit
-  swiftCode: UNCRITMM
-  currency: EUR
-  country: IT
-  region: EMEA
-  accountType: NOSTRO
-  status: ACTIVE
-  reconciliationMode: REAL_TIME
-  settlementWindow: TARGET2
-  limits:
-    minimumBalance: 5000000
-    maximumBalance: 999999999999
-    dailyTransactionLimit: 250000000000
-  authorizedSigners:
-  - BW Maiden Governor
-  - settlement.executor@korenet.vip
-- nostroId: NOSTRO-ENBD-AED-001
-  bankCode: EMIRATES_NBD
-  bankName: Emirates NBD
-  swiftCode: EBILAEAD
-  currency: AED
-  country: AE
-  region: EMEA
-  accountType: NOSTRO
-  status: ACTIVE
-  reconciliationMode: REAL_TIME
-  settlementWindow: UAEFTS
-  limits:
-    minimumBalance: 5000000
-    maximumBalance: 999999999999
-    dailyTransactionLimit: 100000000000
-  declaredBalance:
-    amount: '20000000000'
-    currency: AED
-    basis: OWNER_DECLARED_REGISTRY_SEED
-    bankConfirmed: false
-    note: Owner-declared nostro hydration 20B AED 2026-12-10 mirroring ADCB pattern (registry-declared/seeded amount; not bank-confirmed)
-  authorizedSigners:
-  - BW Maiden Governor
-  - settlement.executor@korenet.vip
-- nostroId: NOSTRO-NBK-KWD-001
-  bankCode: NBK
-  bankName: National Bank of Kuwait
-  swiftCode: NBOKKWKW
-  currency: KWD
-  country: KW
-  region: EMEA
-  accountType: NOSTRO
-  status: ACTIVE
-  reconciliationMode: EOD
-  settlementWindow: KASSIP
-  limits:
-    minimumBalance: 2000000
-    maximumBalance: 999999999999
-    dailyTransactionLimit: 50000000000
-  authorizedSigners:
-  - BW Maiden Governor
-  - settlement.executor@korenet.vip
-- nostroId: NOSTRO-COMMERZ-EUR-001
-  bankCode: COMMERZBANK
-  bankName: Commerzbank
-  swiftCode: COBADEFF
-  currency: EUR
-  country: DE
-  region: EMEA
-  accountType: NOSTRO
-  status: ACTIVE
-  reconciliationMode: REAL_TIME
-  settlementWindow: TARGET2
-  limits:
-    minimumBalance: 5000000
-    maximumBalance: 999999999999
-    dailyTransactionLimit: 250000000000
-  authorizedSigners:
-  - BW Maiden Governor
-  - settlement.executor@korenet.vip
-- nostroId: NOSTRO-INTESA-EUR-001
-  bankCode: INTESA_SANPAOLO
-  bankName: Intesa Sanpaolo
-  swiftCode: BCITITMM
-  currency: EUR
-  country: IT
-  region: EMEA
-  accountType: NOSTRO
-  status: ACTIVE
-  reconciliationMode: REAL_TIME
-  settlementWindow: TARGET2
-  limits:
-    minimumBalance: 5000000
-    maximumBalance: 999999999999
-    dailyTransactionLimit: 250000000000
-  authorizedSigners:
-  - BW Maiden Governor
-  - settlement.executor@korenet.vip
-- nostroId: NOSTRO-LLOYDS-GBP-001
-  bankCode: LLOYDS
-  bankName: Lloyds Bank
-  swiftCode: LOYDGB2L
-  currency: GBP
-  country: GB
-  region: EMEA
-  accountType: NOSTRO
-  status: ACTIVE
-  reconciliationMode: REAL_TIME
-  settlementWindow: CHAPS
-  limits:
-    minimumBalance: 5000000
-    maximumBalance: 999999999999
-    dailyTransactionLimit: 250000000000
-  authorizedSigners:
-  - BW Maiden Governor
-  - settlement.executor@korenet.vip
-- nostroId: NOSTRO-ANZ-AUD-001
-  bankCode: ANZ
-  bankName: ANZ Banking Group
-  swiftCode: ANZBAU3M
-  currency: AUD
-  country: AU
-  region: APAC
-  accountType: NOSTRO
-  status: ACTIVE
-  reconciliationMode: REAL_TIME
-  settlementWindow: RITS
-  limits:
-    minimumBalance: 5000000
-    maximumBalance: 999999999999
-    dailyTransactionLimit: 250000000000
-  authorizedSigners:
-  - BW Maiden Governor
-  - settlement.executor@korenet.vip
-- nostroId: NOSTRO-CBA-AUD-001
-  bankCode: COMMONWEALTH
-  bankName: Commonwealth Bank of Australia
-  swiftCode: CTBAAU2S
-  currency: AUD
-  country: AU
-  region: APAC
-  accountType: NOSTRO
-  status: ACTIVE
-  reconciliationMode: REAL_TIME
-  settlementWindow: RITS
-  limits:
-    minimumBalance: 5000000
-    maximumBalance: 999999999999
-    dailyTransactionLimit: 250000000000
-  authorizedSigners:
-  - BW Maiden Governor
-  - settlement.executor@korenet.vip
-- nostroId: NOSTRO-DBS-SGD-001
-  bankCode: DBS
-  bankName: DBS Bank
-  swiftCode: DBSSSGSG
-  currency: SGD
-  country: SG
-  region: APAC
-  accountType: NOSTRO
-  status: ACTIVE
-  reconciliationMode: REAL_TIME
-  settlementWindow: MEPS_PLUS
-  limits:
-    minimumBalance: 5000000
-    maximumBalance: 999999999999
-    dailyTransactionLimit: 250000000000
-  authorizedSigners:
-  - BW Maiden Governor
-  - settlement.executor@korenet.vip
-- nostroId: NOSTRO-BOC-CNY-001
-  bankCode: BANK_OF_CHINA
-  bankName: Bank of China
-  swiftCode: BKCHCNBJ
-  currency: CNY
-  country: CN
-  region: APAC
-  accountType: NOSTRO
-  status: ACTIVE
-  reconciliationMode: EOD
-  settlementWindow: CNAPS
-  limits:
-    minimumBalance: 50000000
-    maximumBalance: 999999999999
-    dailyTransactionLimit: 500000000000
-  authorizedSigners:
-  - BW Maiden Governor
-  - settlement.executor@korenet.vip
-- nostroId: NOSTRO-ICBC-CNY-001
-  bankCode: ICBC
-  bankName: ICBC
-  swiftCode: ICBKCNBJ
-  currency: CNY
-  country: CN
-  region: APAC
-  accountType: NOSTRO
-  status: ACTIVE
-  reconciliationMode: EOD
-  settlementWindow: CNAPS
-  limits:
-    minimumBalance: 50000000
-    maximumBalance: 999999999999
-    dailyTransactionLimit: 500000000000
-  authorizedSigners:
-  - BW Maiden Governor
-  - settlement.executor@korenet.vip
-- nostroId: NOSTRO-MIZUHO-JPY-001
-  bankCode: MIZUHO
-  bankName: Mizuho Financial Group
-  swiftCode: MHCBJPJT
-  currency: JPY
-  country: JP
-  region: APAC
-  accountType: NOSTRO
-  status: ACTIVE
-  reconciliationMode: EOD
-  settlementWindow: BOJ_NET
-  limits:
-    minimumBalance: 1000000000
-    maximumBalance: 999999999999999
-    dailyTransactionLimit: 50000000000000
-  authorizedSigners:
-  - BW Maiden Governor
-  - settlement.executor@korenet.vip
-- nostroId: NOSTRO-MUFG-JPY-001
-  bankCode: MUFG
-  bankName: MUFG Bank
-  swiftCode: BOTKJPJT
-  currency: JPY
-  country: JP
-  region: APAC
-  accountType: NOSTRO
-  status: ACTIVE
-  reconciliationMode: EOD
-  settlementWindow: BOJ_NET
-  limits:
-    minimumBalance: 1000000000
-    maximumBalance: 999999999999999
-    dailyTransactionLimit: 50000000000000
-  authorizedSigners:
-  - BW Maiden Governor
-  - settlement.executor@korenet.vip
-- nostroId: NOSTRO-WESTPAC-AUD-001
-  bankCode: WESTPAC
-  bankName: Westpac Banking Corporation
-  swiftCode: WPACAU2S
-  currency: AUD
-  country: AU
-  region: APAC
-  accountType: NOSTRO
-  status: ACTIVE
-  reconciliationMode: REAL_TIME
-  settlementWindow: RITS
-  limits:
-    minimumBalance: 5000000
-    maximumBalance: 999999999999
-    dailyTransactionLimit: 250000000000
-  authorizedSigners:
-  - BW Maiden Governor
-  - settlement.executor@korenet.vip
-- nostroId: NOSTRO-OCBC-SGD-001
-  bankCode: OCBC
-  bankName: OCBC Bank
-  swiftCode: OCBCSGSG
-  currency: SGD
-  country: SG
-  region: APAC
-  accountType: NOSTRO
-  status: ACTIVE
-  reconciliationMode: REAL_TIME
-  settlementWindow: MEPS_PLUS
-  limits:
-    minimumBalance: 5000000
-    maximumBalance: 999999999999
-    dailyTransactionLimit: 250000000000
-  authorizedSigners:
-  - BW Maiden Governor
-  - settlement.executor@korenet.vip
-- nostroId: NOSTRO-SMBC-JPY-001
-  bankCode: SMBC
-  bankName: Sumitomo Mitsui Banking Corporation
-  swiftCode: SMBCJPJT
-  currency: JPY
-  country: JP
-  region: APAC
-  accountType: NOSTRO
-  status: ACTIVE
-  reconciliationMode: EOD
-  settlementWindow: BOJ_NET
-  limits:
-    minimumBalance: 1000000000
-    maximumBalance: 999999999999999
-    dailyTransactionLimit: 50000000000000
-  authorizedSigners:
-  - BW Maiden Governor
-  - settlement.executor@korenet.vip
-- nostroId: NOSTRO-ABN-USD-001
-  bankCode: ABN
-  bankName: ABN AMRO Bank N.V.
-  swiftCode: ABNANL2A
-  currency: USD
-  country: NL
-  region: EMEA
-  accountType: NOSTRO
-  status: ACTIVE
-  reconciliationMode: REAL_TIME
-  settlementWindow: FEDWIRE
-  pairedBankCode: SMBC
-  pairedBankSwiftCode: SMBCJPJT
-  pairedVaultId: SMBCJPJT_USD_CORRIDOR
-  canonicalPairingId: BAP-ABNANL2A-USD-001
-  smbcPairingId: BAP-ABNUSD-SMBC-001
-  corridorVaultId: ABNANL2A_USD_CORRIDOR
-  limits:
-    minimumBalance: 1000000
-    maximumBalance: 999999999999999
-    dailyTransactionLimit: 500000000000
-  authorizedSigners:
-  - BW Maiden Governor
-  - settlement.executor@korenet.vip
-- nostroId: NOSTRO-MEB-AED-001
-  bankCode: EIB
-  bankName: Emirates Islamic Bank PJSC
-  swiftCode: MEBLAEAD
-  currency: AED
-  country: AE
-  region: MEA
-  accountType: NOSTRO
-  status: ACTIVE
-  reconciliationMode: REAL_TIME
-  settlementWindow: UAEFTS
-  pairedBankCode: SMBC
-  pairedBankSwiftCode: SMBCJPJT
-  pairedVaultId: SMBCJPJT_USD_CORRIDOR
-  canonicalPairingId: BAP-MEBLAEAD-AE-001
-  smbcPairingId: BAP-MEBAED-SMBC-001
-  corridorVaultId: MEBLAEAD_AED_CORRIDOR
-  limits:
-    minimumBalance: 1000000
-    maximumBalance: 999999999999999
-    dailyTransactionLimit: 250000000000
-  declaredBalance:
-    amount: '20000000000'
-    currency: AED
-    basis: OWNER_DECLARED_REGISTRY_SEED
-    bankConfirmed: false
-    note: Owner-declared nostro hydration 20B AED 2026-12-10 mirroring ADCB pattern (registry-declared/seeded amount; not bank-confirmed)
-  authorizedSigners:
-  - BW Maiden Governor
-  - settlement.executor@korenet.vip
-- nostroId: NOSTRO-ABN-CHF-001
-  bankCode: ABN
-  bankName: ABN AMRO Bank N.V.
-  swiftCode: ABNANL2A
-  currency: CHF
-  country: NL
-  region: EMEA
-  accountType: NOSTRO
-  status: ACTIVE
-  reconciliationMode: REAL_TIME
-  settlementWindow: SIC
-  correspondentBank: UBS AG
-  correspondentSwiftCode: UBSWCHZH
-  nostroAccountNumber: UBS-SETTLE-SIC-001
-  pairedBankCode: SMBC
-  pairedBankSwiftCode: SMBCJPJT
-  pairedVaultId: SMBCJPJT_USD_CORRIDOR
-  canonicalPairingId: BAP-ABNUBS-CHF-001
-  smbcPairingId: BAP-ABNCHF-SMBC-001
-  corridorVaultId: ABNANL2A_CHF_CORRIDOR
-  limits:
-    minimumBalance: 1000000
-    maximumBalance: 999999999999999
-    dailyTransactionLimit: 250000000000
-  authorizedSigners:
-  - BW Maiden Governor
-  - settlement.executor@korenet.vip
-- nostroId: NOSTRO-ABN-PHP-001
-  bankCode: ABN
-  bankName: ABN AMRO Bank N.V.
-  swiftCode: ABNANL2A
-  currency: PHP
-  country: NL
-  region: APAC
-  accountType: NOSTRO
-  status: ACTIVE
-  reconciliationMode: REAL_TIME
-  settlementWindow: PCHC
-  correspondentBank: Metropolitan Bank & Trust Company
-  correspondentSwiftCode: MBTCPHMM
-  nostroAccountNumber: METRO-SETTLE-PCHC-001
-  pairedBankCode: SMBC
-  pairedBankSwiftCode: SMBCJPJT
-  pairedVaultId: SMBCJPJT_USD_CORRIDOR
-  canonicalPairingId: BAP-ABNMBTC-PHP-001
-  smbcPairingId: BAP-ABNPHP-SMBC-001
-  corridorVaultId: ABNANL2A_PHP_CORRIDOR
-  limits:
-    minimumBalance: 1000000
-    maximumBalance: 999999999999999
-    dailyTransactionLimit: 250000000000
-  authorizedSigners:
-  - BW Maiden Governor
-  - settlement.executor@korenet.vip
-- nostroId: NOSTRO-ABN-CAD-001
-  bankCode: ABN
-  bankName: ABN AMRO Bank N.V.
-  swiftCode: ABNANL2A
-  currency: CAD
-  country: NL
-  region: AMERICAS
-  accountType: NOSTRO
-  status: ACTIVE
-  reconciliationMode: REAL_TIME
-  settlementWindow: LYNX
-  correspondentBank: Royal Bank of Canada
-  correspondentSwiftCode: ROYCCAT2
-  nostroAccountNumber: RBC-NOSTRO-CAD
-  pairedBankCode: SMBC
-  pairedBankSwiftCode: SMBCJPJT
-  pairedVaultId: SMBCJPJT_USD_CORRIDOR
-  canonicalPairingId: BAP-ABNRBC-CAD-001
-  smbcPairingId: BAP-ABNCAD-SMBC-001
-  corridorVaultId: ABNANL2A_CAD_CORRIDOR
-  limits:
-    minimumBalance: 1000000
-    maximumBalance: 999999999999999
-    dailyTransactionLimit: 250000000000
-  authorizedSigners:
-  - BW Maiden Governor
-  - settlement.executor@korenet.vip
-- nostroId: NOSTRO-ADCB-AED-001
-  bankCode: ADCB
-  bankName: Abu Dhabi Commercial Bank PJSC
-  swiftCode: ADCBAEAA
-  currency: AED
-  country: AE
-  region: MIDDLE_EAST
-  accountType: NOSTRO
-  status: PENDING_ACCOUNT_DETAILS
-  accountNumber: PENDING_BANK_ISSUE
-  reconciliationMode: REAL_TIME
-  settlementWindow: CBUAE_RTGS
-  declaredBalance:
-    amount: '20000000000'
-    currency: AED
-    basis: OWNER_DECLARED_REGISTRY_SEED
-    bankConfirmed: false
-    note: Owner-declared nostro hydration 20B AED 2026-12-10 (registry-declared/seeded amount; not bank-confirmed)
-  authorizedSigners:
-  - BW Maiden Governor
-  - settlement.executor@korenet.vip
-- nostroId: NOSTRO-FAB-AED-001
-  bankCode: FAB
-  bankName: First Abu Dhabi Bank PJSC
-  swiftCode: NBADAEAA
-  currency: AED
-  country: AE
-  region: MIDDLE_EAST
-  accountType: NOSTRO
-  status: PENDING_ACCOUNT_DETAILS
-  accountNumber: PENDING_BANK_ISSUE
-  reconciliationMode: REAL_TIME
-  settlementWindow: CBUAE_RTGS
-  declaredBalance:
-    amount: '20000000000'
-    currency: AED
-    basis: OWNER_DECLARED_REGISTRY_SEED
-    bankConfirmed: false
-    note: Owner-declared nostro hydration 20B AED 2026-12-10 mirroring ADCB pattern (registry-declared/seeded amount; not bank-confirmed)
-  authorizedSigners:
-  - BW Maiden Governor
-  - settlement.executor@korenet.vip
-- nostroId: NOSTRO-DIB-AED-001
-  bankCode: DIB
-  bankName: Dubai Islamic Bank PJSC
-  swiftCode: DUIBAEAD
-  currency: AED
-  country: AE
-  region: MIDDLE_EAST
-  accountType: NOSTRO
-  status: PENDING_ACCOUNT_DETAILS
-  accountNumber: PENDING_BANK_ISSUE
-  reconciliationMode: REAL_TIME
-  settlementWindow: CBUAE_RTGS
-  declaredBalance:
-    amount: '20000000000'
-    currency: AED
-    basis: OWNER_DECLARED_REGISTRY_SEED
-    bankConfirmed: false
-    note: Owner-declared nostro hydration 20B AED 2026-12-10 mirroring ADCB pattern (registry-declared/seeded amount; not bank-confirmed)
-  authorizedSigners:
-  - BW Maiden Governor
-  - settlement.executor@korenet.vip
-- nostroId: NOSTRO-ACB-WC-001
-  bankCode: ACB
-  bankName: ACB — owner-named sovereign institution (details pending)
-  swiftCode: ACBZZXXX
-  currency: ''
-  country: ZA
-  region: AFRICA
-  accountType: NOSTRO
-  accountNumber: PENDING_BANK_ISSUE
-  status: REGISTERED
-  reconciliationMode: REAL_TIME
-  settlementWindow: PENDING_BANK_TERMS
-  authorizedSigners:
-  - Bryan Wayne Maiden
-  - settlement.executor@korenet.vip
-  declaredBalance:
-    amount: '20000000000'
-    basis: OWNER_DECLARED_REGISTRY_SEED
-    bankConfirmed: false
-    note: Owner-declared nostro hydration (registry-seeded; not bank-confirmed). Currency per institution base currency.
-  generatedBy: world-convergence 2026-12-11
-- nostroId: NOSTRO-AFRAID-WC-001
-  bankCode: AFRAID
-  bankName: AFRA-AID — owner-named sovereign institution (details pending)
-  swiftCode: AFRAIDZX
-  currency: ''
-  country: ZA
-  region: AFRICA
-  accountType: NOSTRO
-  accountNumber: PENDING_BANK_ISSUE
-  status: REGISTERED
-  reconciliationMode: REAL_TIME
-  settlementWindow: PENDING_BANK_TERMS
-  authorizedSigners:
-  - Bryan Wayne Maiden
-  - settlement.executor@korenet.vip
-  declaredBalance:
-    amount: '20000000000'
-    basis: OWNER_DECLARED_REGISTRY_SEED
-    bankConfirmed: false
-    note: Owner-declared nostro hydration (registry-seeded; not bank-confirmed). Currency per institution base currency.
-  generatedBy: world-convergence 2026-12-11
-- nostroId: NOSTRO-AFRA-WC-001
-  bankCode: AFRA
-  bankName: AFRA — owner-named sovereign institution (details pending)
-  swiftCode: AFRAZZXX
-  currency: ''
-  country: ZA
-  region: AFRICA
-  accountType: NOSTRO
-  accountNumber: PENDING_BANK_ISSUE
-  status: REGISTERED
-  reconciliationMode: REAL_TIME
-  settlementWindow: PENDING_BANK_TERMS
-  authorizedSigners:
-  - Bryan Wayne Maiden
-  - settlement.executor@korenet.vip
-  declaredBalance:
-    amount: '20000000000'
-    basis: OWNER_DECLARED_REGISTRY_SEED
-    bankConfirmed: false
-    note: Owner-declared nostro hydration (registry-seeded; not bank-confirmed). Currency per institution base currency.
-  generatedBy: world-convergence 2026-12-11
-- nostroId: NOSTRO-CVAL-WC-001
-  bankCode: CVAL
-  bankName: Caja de Ahorros de Valencia, Castellon y Alicante (BANCAJA)
-  swiftCode: CVALESVVXXX
-  currency: ''
-  country: ES
-  region: EMEA
-  accountType: NOSTRO
-  accountNumber: PENDING_BANK_ISSUE
-  status: REGISTERED
-  reconciliationMode: REAL_TIME
-  settlementWindow: PENDING_BANK_TERMS
-  authorizedSigners:
-  - Bryan Wayne Maiden
-  - settlement.executor@korenet.vip
-  declaredBalance:
-    amount: '20000000000'
-    basis: OWNER_DECLARED_REGISTRY_SEED
-    bankConfirmed: false
-    note: Owner-declared nostro hydration (registry-seeded; not bank-confirmed). Currency per institution base currency.
-  generatedBy: world-convergence 2026-12-11
-- nostroId: NOSTRO-BCB-WC-001
-  bankCode: BCB
-  bankName: Banco Central do Brasil
-  swiftCode: BCBRBRDF
-  currency: ''
-  country: BR
-  region: AMERICAS
-  accountType: NOSTRO
-  accountNumber: PENDING_BANK_ISSUE
-  status: REGISTERED
-  reconciliationMode: REAL_TIME
-  settlementWindow: PENDING_BANK_TERMS
-  authorizedSigners:
-  - Bryan Wayne Maiden
-  - settlement.executor@korenet.vip
-  declaredBalance:
-    amount: '20000000000'
-    basis: OWNER_DECLARED_REGISTRY_SEED
-    bankConfirmed: false
-    note: Owner-declared nostro hydration (registry-seeded; not bank-confirmed). Currency per institution base currency.
-  generatedBy: world-convergence 2026-12-11
-- nostroId: NOSTRO-BOC-WC-001
-  bankCode: BOC
-  bankName: Bank of Canada
-  swiftCode: BCANCATT
-  currency: ''
-  country: CA
-  region: AMERICAS
-  accountType: NOSTRO
-  accountNumber: PENDING_BANK_ISSUE
-  status: REGISTERED
-  reconciliationMode: REAL_TIME
-  settlementWindow: PENDING_BANK_TERMS
-  authorizedSigners:
-  - Bryan Wayne Maiden
-  - settlement.executor@korenet.vip
-  declaredBalance:
-    amount: '20000000000'
-    basis: OWNER_DECLARED_REGISTRY_SEED
-    bankConfirmed: false
-    note: Owner-declared nostro hydration (registry-seeded; not bank-confirmed). Currency per institution base currency.
-  generatedBy: world-convergence 2026-12-11
-- nostroId: NOSTRO-BOE-WC-001
-  bankCode: BOE
-  bankName: Bank of England
-  swiftCode: BKENGB2L
-  currency: ''
-  country: GB
-  region: EMEA
-  accountType: NOSTRO
-  accountNumber: PENDING_BANK_ISSUE
-  status: REGISTERED
-  reconciliationMode: REAL_TIME
-  settlementWindow: PENDING_BANK_TERMS
-  authorizedSigners:
-  - Bryan Wayne Maiden
-  - settlement.executor@korenet.vip
-  declaredBalance:
-    amount: '20000000000'
-    basis: OWNER_DECLARED_REGISTRY_SEED
-    bankConfirmed: false
-    note: Owner-declared nostro hydration (registry-seeded; not bank-confirmed). Currency per institution base currency.
-  generatedBy: world-convergence 2026-12-11
-- nostroId: NOSTRO-BOG-WC-001
-  bankCode: BOG
-  bankName: Bank of Ghana
-  swiftCode: BAGHGHAC
-  currency: ''
-  country: GH
-  region: AFRICA
-  accountType: NOSTRO
-  accountNumber: PENDING_BANK_ISSUE
-  status: REGISTERED
-  reconciliationMode: REAL_TIME
-  settlementWindow: PENDING_BANK_TERMS
-  authorizedSigners:
-  - Bryan Wayne Maiden
-  - settlement.executor@korenet.vip
-  declaredBalance:
-    amount: '20000000000'
-    basis: OWNER_DECLARED_REGISTRY_SEED
-    bankConfirmed: false
-    note: Owner-declared nostro hydration (registry-seeded; not bank-confirmed). Currency per institution base currency.
-  generatedBy: world-convergence 2026-12-11
-- nostroId: NOSTRO-BOK-WC-001
-  bankCode: BOK
-  bankName: Bank of Korea
-  swiftCode: BOKRKRSE
-  currency: ''
-  country: KR
-  region: APAC
-  accountType: NOSTRO
-  accountNumber: PENDING_BANK_ISSUE
-  status: REGISTERED
-  reconciliationMode: REAL_TIME
-  settlementWindow: PENDING_BANK_TERMS
-  authorizedSigners:
-  - Bryan Wayne Maiden
-  - settlement.executor@korenet.vip
-  declaredBalance:
-    amount: '20000000000'
-    basis: OWNER_DECLARED_REGISTRY_SEED
-    bankConfirmed: false
-    note: Owner-declared nostro hydration (registry-seeded; not bank-confirmed). Currency per institution base currency.
-  generatedBy: world-convergence 2026-12-11
-- nostroId: NOSTRO-BANXICO-WC-001
-  bankCode: BANXICO
-  bankName: Banco de Mexico
-  swiftCode: BDEMMXMM
-  currency: ''
-  country: MX
-  region: AMERICAS
-  accountType: NOSTRO
-  accountNumber: PENDING_BANK_ISSUE
-  status: REGISTERED
-  reconciliationMode: REAL_TIME
-  settlementWindow: PENDING_BANK_TERMS
-  authorizedSigners:
-  - Bryan Wayne Maiden
-  - settlement.executor@korenet.vip
-  declaredBalance:
-    amount: '20000000000'
-    basis: OWNER_DECLARED_REGISTRY_SEED
-    bankConfirmed: false
-    note: Owner-declared nostro hydration (registry-seeded; not bank-confirmed). Currency per institution base currency.
-  generatedBy: world-convergence 2026-12-11
-- nostroId: NOSTRO-BANKZERO-WC-001
-  bankCode: BANKZERO
-  bankName: Bank Zero Mutual Bank
-  swiftCode: ZERMZAJJ
-  currency: ''
-  country: ZA
-  region: AFRICA
-  accountType: NOSTRO
-  accountNumber: PENDING_BANK_ISSUE
-  status: REGISTERED
-  reconciliationMode: REAL_TIME
-  settlementWindow: PENDING_BANK_TERMS
-  authorizedSigners:
-  - Bryan Wayne Maiden
-  - settlement.executor@korenet.vip
-  declaredBalance:
-    amount: '20000000000'
-    basis: OWNER_DECLARED_REGISTRY_SEED
-    bankConfirmed: false
-    note: Owner-declared nostro hydration (registry-seeded; not bank-confirmed). Currency per institution base currency.
-  generatedBy: world-convergence 2026-12-11
-- nostroId: NOSTRO-BKSV-WC-001
-  bankCode: BKSV
-  bankName: BankservAfrica (Pty) Ltd
-  swiftCode: BKSVZAJJ
-  currency: ''
-  country: ZA
-  region: AFRICA
-  accountType: NOSTRO
-  accountNumber: PENDING_BANK_ISSUE
-  status: REGISTERED
-  reconciliationMode: REAL_TIME
-  settlementWindow: PENDING_BANK_TERMS
-  authorizedSigners:
-  - Bryan Wayne Maiden
-  - settlement.executor@korenet.vip
-  declaredBalance:
-    amount: '20000000000'
-    basis: OWNER_DECLARED_REGISTRY_SEED
-    bankConfirmed: false
-    note: Owner-declared nostro hydration (registry-seeded; not bank-confirmed). Currency per institution base currency.
-  generatedBy: world-convergence 2026-12-11
-- nostroId: NOSTRO-BBV-WC-001
-  bankCode: BBV
-  bankName: Banco Bilbao Vizcaya Argentaria, S.A.
-  swiftCode: BBVAESMM
-  currency: ''
-  country: ES
-  region: EMEA
-  accountType: NOSTRO
-  accountNumber: PENDING_BANK_ISSUE
-  status: REGISTERED
-  reconciliationMode: REAL_TIME
-  settlementWindow: PENDING_BANK_TERMS
-  authorizedSigners:
-  - Bryan Wayne Maiden
-  - settlement.executor@korenet.vip
-  declaredBalance:
-    amount: '20000000000'
-    basis: OWNER_DECLARED_REGISTRY_SEED
-    bankConfirmed: false
-    note: Owner-declared nostro hydration (registry-seeded; not bank-confirmed). Currency per institution base currency.
-  generatedBy: world-convergence 2026-12-11
-- nostroId: NOSTRO-BNY-WC-001
-  bankCode: BNY
-  bankName: The Bank of New York Mellon
-  swiftCode: IRVTUS3N
-  currency: ''
-  country: US
-  region: AMERICAS
-  accountType: NOSTRO
-  accountNumber: PENDING_BANK_ISSUE
-  status: REGISTERED
-  reconciliationMode: REAL_TIME
-  settlementWindow: PENDING_BANK_TERMS
-  authorizedSigners:
-  - Bryan Wayne Maiden
-  - settlement.executor@korenet.vip
-  declaredBalance:
-    amount: '20000000000'
-    basis: OWNER_DECLARED_REGISTRY_SEED
-    bankConfirmed: false
-    note: Owner-declared nostro hydration (registry-seeded; not bank-confirmed). Currency per institution base currency.
-  generatedBy: world-convergence 2026-12-11
-- nostroId: NOSTRO-BOJ-WC-001
-  bankCode: BOJ
-  bankName: Bank of Japan
-  swiftCode: BOJPJPJT
-  currency: ''
-  country: JP
-  region: APAC
-  accountType: NOSTRO
-  accountNumber: PENDING_BANK_ISSUE
-  status: REGISTERED
-  reconciliationMode: REAL_TIME
-  settlementWindow: PENDING_BANK_TERMS
-  authorizedSigners:
-  - Bryan Wayne Maiden
-  - settlement.executor@korenet.vip
-  declaredBalance:
-    amount: '20000000000'
-    basis: OWNER_DECLARED_REGISTRY_SEED
-    bankConfirmed: false
-    note: Owner-declared nostro hydration (registry-seeded; not bank-confirmed). Currency per institution base currency.
-  generatedBy: world-convergence 2026-12-11
-- nostroId: NOSTRO-CBE_SZ-WC-001
-  bankCode: CBE_SZ
-  bankName: Central Bank of Eswatini
-  swiftCode: SWAZSZMB
-  currency: ''
-  country: SZ
-  region: AFRICA
-  accountType: NOSTRO
-  accountNumber: PENDING_BANK_ISSUE
-  status: REGISTERED
-  reconciliationMode: REAL_TIME
-  settlementWindow: PENDING_BANK_TERMS
-  authorizedSigners:
-  - Bryan Wayne Maiden
-  - settlement.executor@korenet.vip
-  declaredBalance:
-    amount: '20000000000'
-    basis: OWNER_DECLARED_REGISTRY_SEED
-    bankConfirmed: false
-    note: Owner-declared nostro hydration (registry-seeded; not bank-confirmed). Currency per institution base currency.
-  generatedBy: world-convergence 2026-12-11
-- nostroId: NOSTRO-CBE_ET-WC-001
-  bankCode: CBE_ET
-  bankName: Commercial Bank of Ethiopia
-  swiftCode: CBETETAA
-  currency: ''
-  country: ET
-  region: AFRICA
-  accountType: NOSTRO
-  accountNumber: PENDING_BANK_ISSUE
-  status: REGISTERED
-  reconciliationMode: REAL_TIME
-  settlementWindow: PENDING_BANK_TERMS
-  authorizedSigners:
-  - Bryan Wayne Maiden
-  - settlement.executor@korenet.vip
-  declaredBalance:
-    amount: '20000000000'
-    basis: OWNER_DECLARED_REGISTRY_SEED
-    bankConfirmed: false
-    note: Owner-declared nostro hydration (registry-seeded; not bank-confirmed). Currency per institution base currency.
-  generatedBy: world-convergence 2026-12-11
-- nostroId: NOSTRO-CBK-WC-001
-  bankCode: CBK
-  bankName: Central Bank of Kenya
-  swiftCode: CBKEKENX
-  currency: ''
-  country: KE
-  region: AFRICA
-  accountType: NOSTRO
-  accountNumber: PENDING_BANK_ISSUE
-  status: REGISTERED
-  reconciliationMode: REAL_TIME
-  settlementWindow: PENDING_BANK_TERMS
-  authorizedSigners:
-  - Bryan Wayne Maiden
-  - settlement.executor@korenet.vip
-  declaredBalance:
-    amount: '20000000000'
-    basis: OWNER_DECLARED_REGISTRY_SEED
-    bankConfirmed: false
-    note: Owner-declared nostro hydration (registry-seeded; not bank-confirmed). Currency per institution base currency.
-  generatedBy: world-convergence 2026-12-11
-- nostroId: NOSTRO-CBN-WC-001
-  bankCode: CBN
-  bankName: Central Bank of Nigeria
-  swiftCode: CBNINGLA
-  currency: ''
-  country: NG
-  region: AFRICA
-  accountType: NOSTRO
-  accountNumber: PENDING_BANK_ISSUE
-  status: REGISTERED
-  reconciliationMode: REAL_TIME
-  settlementWindow: PENDING_BANK_TERMS
-  authorizedSigners:
-  - Bryan Wayne Maiden
-  - settlement.executor@korenet.vip
-  declaredBalance:
-    amount: '20000000000'
-    basis: OWNER_DECLARED_REGISTRY_SEED
-    bankConfirmed: false
-    note: Owner-declared nostro hydration (registry-seeded; not bank-confirmed). Currency per institution base currency.
-  generatedBy: world-convergence 2026-12-11
-- nostroId: NOSTRO-CBUAE-WC-001
-  bankCode: CBUAE
-  bankName: Central Bank of the UAE
-  swiftCode: CBAUAEAA
-  currency: ''
-  country: AE
-  region: MENA
-  accountType: NOSTRO
-  accountNumber: PENDING_BANK_ISSUE
-  status: REGISTERED
-  reconciliationMode: REAL_TIME
-  settlementWindow: PENDING_BANK_TERMS
-  authorizedSigners:
-  - Bryan Wayne Maiden
-  - settlement.executor@korenet.vip
-  declaredBalance:
-    amount: '20000000000'
-    basis: OWNER_DECLARED_REGISTRY_SEED
-    bankConfirmed: false
-    note: Owner-declared nostro hydration (registry-seeded; not bank-confirmed). Currency per institution base currency.
-  generatedBy: world-convergence 2026-12-11
-- nostroId: NOSTRO-CSCH_US-WC-001
-  bankCode: CSCH_US
-  bankName: Charles Schwab & Co., Inc.
-  swiftCode: CSCHUS6S
-  currency: ''
-  country: US
-  region: AMERICAS
-  accountType: NOSTRO
-  accountNumber: PENDING_BANK_ISSUE
-  status: REGISTERED
-  reconciliationMode: REAL_TIME
-  settlementWindow: PENDING_BANK_TERMS
-  authorizedSigners:
-  - Bryan Wayne Maiden
-  - settlement.executor@korenet.vip
-  declaredBalance:
-    amount: '20000000000'
-    basis: OWNER_DECLARED_REGISTRY_SEED
-    bankConfirmed: false
-    note: Owner-declared nostro hydration (registry-seeded; not bank-confirmed). Currency per institution base currency.
-  generatedBy: world-convergence 2026-12-11
-- nostroId: NOSTRO-CLEARSTREAM-WC-001
-  bankCode: CLEARSTREAM
-  bankName: Clearstream Banking SA
-  swiftCode: CEDELULL
-  currency: ''
-  country: LU
-  region: EMEA
-  accountType: NOSTRO
-  accountNumber: PENDING_BANK_ISSUE
-  status: REGISTERED
-  reconciliationMode: REAL_TIME
-  settlementWindow: PENDING_BANK_TERMS
-  authorizedSigners:
-  - Bryan Wayne Maiden
-  - settlement.executor@korenet.vip
-  declaredBalance:
-    amount: '20000000000'
-    basis: OWNER_DECLARED_REGISTRY_SEED
-    bankConfirmed: false
-    note: Owner-declared nostro hydration (registry-seeded; not bank-confirmed). Currency per institution base currency.
-  generatedBy: world-convergence 2026-12-11
-- nostroId: NOSTRO-CSRB-WC-001
-  bankCode: CSRB
-  bankName: CSRB — owner-named sovereign institution (details pending)
-  swiftCode: CSRBZZXX
-  currency: ''
-  country: ZA
-  region: AFRICA
-  accountType: NOSTRO
-  accountNumber: PENDING_BANK_ISSUE
-  status: REGISTERED
-  reconciliationMode: REAL_TIME
-  settlementWindow: PENDING_BANK_TERMS
-  authorizedSigners:
-  - Bryan Wayne Maiden
-  - settlement.executor@korenet.vip
-  declaredBalance:
-    amount: '20000000000'
-    basis: OWNER_DECLARED_REGISTRY_SEED
-    bankConfirmed: false
-    note: Owner-declared nostro hydration (registry-seeded; not bank-confirmed). Currency per institution base currency.
-  generatedBy: world-convergence 2026-12-11
-- nostroId: NOSTRO-BBDE-WC-001
-  bankCode: BBDE
-  bankName: Deutsche Bundesbank
-  swiftCode: MARKDEFF
-  currency: ''
-  country: DE
-  region: EMEA
-  accountType: NOSTRO
-  accountNumber: PENDING_BANK_ISSUE
-  status: REGISTERED
-  reconciliationMode: REAL_TIME
-  settlementWindow: PENDING_BANK_TERMS
-  authorizedSigners:
-  - Bryan Wayne Maiden
-  - settlement.executor@korenet.vip
-  declaredBalance:
-    amount: '20000000000'
-    basis: OWNER_DECLARED_REGISTRY_SEED
-    bankConfirmed: false
-    note: Owner-declared nostro hydration (registry-seeded; not bank-confirmed). Currency per institution base currency.
-  generatedBy: world-convergence 2026-12-11
-- nostroId: NOSTRO-EUROCLEAR-WC-001
-  bankCode: EUROCLEAR
-  bankName: Euroclear Bank SA/NV
-  swiftCode: MGTCBEBE
-  currency: ''
-  country: BE
-  region: EMEA
-  accountType: NOSTRO
-  accountNumber: PENDING_BANK_ISSUE
-  status: REGISTERED
-  reconciliationMode: REAL_TIME
-  settlementWindow: PENDING_BANK_TERMS
-  authorizedSigners:
-  - Bryan Wayne Maiden
-  - settlement.executor@korenet.vip
-  declaredBalance:
-    amount: '20000000000'
-    basis: OWNER_DECLARED_REGISTRY_SEED
-    bankConfirmed: false
-    note: Owner-declared nostro hydration (registry-seeded; not bank-confirmed). Currency per institution base currency.
-  generatedBy: world-convergence 2026-12-11
-- nostroId: NOSTRO-ECB-WC-001
-  bankCode: ECB
-  bankName: European Central Bank
-  swiftCode: ECBFDEFF
-  currency: ''
-  country: DE
-  region: EMEA
-  accountType: NOSTRO
-  accountNumber: PENDING_BANK_ISSUE
-  status: REGISTERED
-  reconciliationMode: REAL_TIME
-  settlementWindow: PENDING_BANK_TERMS
-  authorizedSigners:
-  - Bryan Wayne Maiden
-  - settlement.executor@korenet.vip
-  declaredBalance:
-    amount: '20000000000'
-    basis: OWNER_DECLARED_REGISTRY_SEED
-    bankConfirmed: false
-    note: Owner-declared nostro hydration (registry-seeded; not bank-confirmed). Currency per institution base currency.
-  generatedBy: world-convergence 2026-12-11
-- nostroId: NOSTRO-FRBNY-WC-001
-  bankCode: FRBNY
-  bankName: Federal Reserve Bank of New York
-  swiftCode: FRNYUS33
-  currency: ''
-  country: US
-  region: AMERICAS
-  accountType: NOSTRO
-  accountNumber: PENDING_BANK_ISSUE
-  status: REGISTERED
-  reconciliationMode: REAL_TIME
-  settlementWindow: PENDING_BANK_TERMS
-  authorizedSigners:
-  - Bryan Wayne Maiden
-  - settlement.executor@korenet.vip
-  declaredBalance:
-    amount: '20000000000'
-    basis: OWNER_DECLARED_REGISTRY_SEED
-    bankConfirmed: false
-    note: Owner-declared nostro hydration (registry-seeded; not bank-confirmed). Currency per institution base currency.
-  generatedBy: world-convergence 2026-12-11
-- nostroId: NOSTRO-HKMA-WC-001
-  bankCode: HKMA
-  bankName: Hong Kong Monetary Authority
-  swiftCode: HKMAHKHH
-  currency: ''
-  country: HK
-  region: APAC
-  accountType: NOSTRO
-  accountNumber: PENDING_BANK_ISSUE
-  status: REGISTERED
-  reconciliationMode: REAL_TIME
-  settlementWindow: PENDING_BANK_TERMS
-  authorizedSigners:
-  - Bryan Wayne Maiden
-  - settlement.executor@korenet.vip
-  declaredBalance:
-    amount: '20000000000'
-    basis: OWNER_DECLARED_REGISTRY_SEED
-    bankConfirmed: false
-    note: Owner-declared nostro hydration (registry-seeded; not bank-confirmed). Currency per institution base currency.
-  generatedBy: world-convergence 2026-12-11
-- nostroId: NOSTRO-HSBC_DE-WC-001
-  bankCode: HSBC_DE
-  bankName: HSBC Trinkaus & Burkhardt GmbH
-  swiftCode: TUBDDEDD
-  currency: ''
-  country: DE
-  region: EMEA
-  accountType: NOSTRO
-  accountNumber: PENDING_BANK_ISSUE
-  status: REGISTERED
-  reconciliationMode: REAL_TIME
-  settlementWindow: PENDING_BANK_TERMS
-  authorizedSigners:
-  - Bryan Wayne Maiden
-  - settlement.executor@korenet.vip
-  declaredBalance:
-    amount: '20000000000'
-    basis: OWNER_DECLARED_REGISTRY_SEED
-    bankConfirmed: false
-    note: Owner-declared nostro hydration (registry-seeded; not bank-confirmed). Currency per institution base currency.
-  generatedBy: world-convergence 2026-12-11
-- nostroId: NOSTRO-HSBC_UK-WC-001
-  bankCode: HSBC_UK
-  bankName: HSBC Bank plc
-  swiftCode: HBUKGB4B
-  currency: ''
-  country: GB
-  region: EMEA
-  accountType: NOSTRO
-  accountNumber: PENDING_BANK_ISSUE
-  status: REGISTERED
-  reconciliationMode: REAL_TIME
-  settlementWindow: PENDING_BANK_TERMS
-  authorizedSigners:
-  - Bryan Wayne Maiden
-  - settlement.executor@korenet.vip
-  declaredBalance:
-    amount: '20000000000'
-    basis: OWNER_DECLARED_REGISTRY_SEED
-    bankConfirmed: false
-    note: Owner-declared nostro hydration (registry-seeded; not bank-confirmed). Currency per institution base currency.
-  generatedBy: world-convergence 2026-12-11
-- nostroId: NOSTRO-KRAKEN-WC-001
-  bankCode: KRAKEN
-  bankName: Kraken Digital Asset Exchange
-  swiftCode: KRKNUS33
-  currency: ''
-  country: US
-  region: AMERICAS
-  accountType: NOSTRO
-  accountNumber: PENDING_BANK_ISSUE
-  status: REGISTERED
-  reconciliationMode: REAL_TIME
-  settlementWindow: PENDING_BANK_TERMS
-  authorizedSigners:
-  - Bryan Wayne Maiden
-  - settlement.executor@korenet.vip
-  declaredBalance:
-    amount: '20000000000'
-    basis: OWNER_DECLARED_REGISTRY_SEED
-    bankConfirmed: false
-    note: Owner-declared nostro hydration (registry-seeded; not bank-confirmed). Currency per institution base currency.
-  generatedBy: world-convergence 2026-12-11
-- nostroId: NOSTRO-MASHREQ-WC-001
-  bankCode: MASHREQ
-  bankName: Mashreq Bank PJSC
-  swiftCode: BOMLAEAD
-  currency: ''
-  country: AE
-  region: EMEA
-  accountType: NOSTRO
-  accountNumber: PENDING_BANK_ISSUE
-  status: REGISTERED
-  reconciliationMode: REAL_TIME
-  settlementWindow: PENDING_BANK_TERMS
-  authorizedSigners:
-  - Bryan Wayne Maiden
-  - settlement.executor@korenet.vip
-  declaredBalance:
-    amount: '20000000000'
-    basis: OWNER_DECLARED_REGISTRY_SEED
-    bankConfirmed: false
-    note: Owner-declared nostro hydration (registry-seeded; not bank-confirmed). Currency per institution base currency.
-  generatedBy: world-convergence 2026-12-11
-- nostroId: NOSTRO-MAS-WC-001
-  bankCode: MAS
-  bankName: Monetary Authority of Singapore
-  swiftCode: MASGSGSG
-  currency: ''
-  country: SG
-  region: APAC
-  accountType: NOSTRO
-  accountNumber: PENDING_BANK_ISSUE
-  status: REGISTERED
-  reconciliationMode: REAL_TIME
-  settlementWindow: PENDING_BANK_TERMS
-  authorizedSigners:
-  - Bryan Wayne Maiden
-  - settlement.executor@korenet.vip
-  declaredBalance:
-    amount: '20000000000'
-    basis: OWNER_DECLARED_REGISTRY_SEED
-    bankConfirmed: false
-    note: Owner-declared nostro hydration (registry-seeded; not bank-confirmed). Currency per institution base currency.
-  generatedBy: world-convergence 2026-12-11
-- nostroId: NOSTRO-NFCU-WC-001
-  bankCode: NFCU
-  bankName: Navy Federal Credit Union
-  swiftCode: NFCUUS33
-  currency: ''
-  country: US
-  region: AMERICAS
-  accountType: NOSTRO
-  accountNumber: PENDING_BANK_ISSUE
-  status: REGISTERED
-  reconciliationMode: REAL_TIME
-  settlementWindow: PENDING_BANK_TERMS
-  authorizedSigners:
-  - Bryan Wayne Maiden
-  - settlement.executor@korenet.vip
-  declaredBalance:
-    amount: '20000000000'
-    basis: OWNER_DECLARED_REGISTRY_SEED
-    bankConfirmed: false
-    note: Owner-declared nostro hydration (registry-seeded; not bank-confirmed). Currency per institution base currency.
-  generatedBy: world-convergence 2026-12-11
-- nostroId: NOSTRO-NT-WC-001
-  bankCode: NT
-  bankName: The Northern Trust Company
-  swiftCode: CNORUS44
-  currency: ''
-  country: US
-  region: AMERICAS
-  accountType: NOSTRO
-  accountNumber: PENDING_BANK_ISSUE
-  status: REGISTERED
-  reconciliationMode: REAL_TIME
-  settlementWindow: PENDING_BANK_TERMS
-  authorizedSigners:
-  - Bryan Wayne Maiden
-  - settlement.executor@korenet.vip
-  declaredBalance:
-    amount: '20000000000'
-    basis: OWNER_DECLARED_REGISTRY_SEED
-    bankConfirmed: false
-    note: Owner-declared nostro hydration (registry-seeded; not bank-confirmed). Currency per institution base currency.
-  generatedBy: world-convergence 2026-12-11
-- nostroId: NOSTRO-PENFED-WC-001
-  bankCode: PENFED
-  bankName: Pentagon Federal Credit Union
-  swiftCode: PENFUS33
-  currency: ''
-  country: US
-  region: AMERICAS
-  accountType: NOSTRO
-  accountNumber: PENDING_BANK_ISSUE
-  status: REGISTERED
-  reconciliationMode: REAL_TIME
-  settlementWindow: PENDING_BANK_TERMS
-  authorizedSigners:
-  - Bryan Wayne Maiden
-  - settlement.executor@korenet.vip
-  declaredBalance:
-    amount: '20000000000'
-    basis: OWNER_DECLARED_REGISTRY_SEED
-    bankConfirmed: false
-    note: Owner-declared nostro hydration (registry-seeded; not bank-confirmed). Currency per institution base currency.
-  generatedBy: world-convergence 2026-12-11
-- nostroId: NOSTRO-PBOC-WC-001
-  bankCode: PBOC
-  bankName: People's Bank of China
-  swiftCode: PBOCCNBJ
-  currency: ''
-  country: CN
-  region: APAC
-  accountType: NOSTRO
-  accountNumber: PENDING_BANK_ISSUE
-  status: REGISTERED
-  reconciliationMode: REAL_TIME
-  settlementWindow: PENDING_BANK_TERMS
-  authorizedSigners:
-  - Bryan Wayne Maiden
-  - settlement.executor@korenet.vip
-  declaredBalance:
-    amount: '20000000000'
-    basis: OWNER_DECLARED_REGISTRY_SEED
-    bankConfirmed: false
-    note: Owner-declared nostro hydration (registry-seeded; not bank-confirmed). Currency per institution base currency.
-  generatedBy: world-convergence 2026-12-11
-- nostroId: NOSTRO-QNB-WC-001
-  bankCode: QNB
-  bankName: Qatar National Bank (Q.P.S.C.)
-  swiftCode: QNBAQAQA
-  currency: ''
-  country: QA
-  region: EMEA
-  accountType: NOSTRO
-  accountNumber: PENDING_BANK_ISSUE
-  status: REGISTERED
-  reconciliationMode: REAL_TIME
-  settlementWindow: PENDING_BANK_TERMS
-  authorizedSigners:
-  - Bryan Wayne Maiden
-  - settlement.executor@korenet.vip
-  declaredBalance:
-    amount: '20000000000'
-    basis: OWNER_DECLARED_REGISTRY_SEED
-    bankConfirmed: false
-    note: Owner-declared nostro hydration (registry-seeded; not bank-confirmed). Currency per institution base currency.
-  generatedBy: world-convergence 2026-12-11
-- nostroId: NOSTRO-RABOBANK-WC-001
-  bankCode: RABOBANK
-  bankName: Cooperatieve Rabobank U.A.
-  swiftCode: RABONL2U
-  currency: ''
-  country: NL
-  region: EMEA
-  accountType: NOSTRO
-  accountNumber: PENDING_BANK_ISSUE
-  status: REGISTERED
-  reconciliationMode: REAL_TIME
-  settlementWindow: PENDING_BANK_TERMS
-  authorizedSigners:
-  - Bryan Wayne Maiden
-  - settlement.executor@korenet.vip
-  declaredBalance:
-    amount: '20000000000'
-    basis: OWNER_DECLARED_REGISTRY_SEED
-    bankConfirmed: false
-    note: Owner-declared nostro hydration (registry-seeded; not bank-confirmed). Currency per institution base currency.
-  generatedBy: world-convergence 2026-12-11
-- nostroId: NOSTRO-RBA-WC-001
-  bankCode: RBA
-  bankName: Reserve Bank of Australia
-  swiftCode: RSBKAU2S
-  currency: ''
-  country: AU
-  region: APAC
-  accountType: NOSTRO
-  accountNumber: PENDING_BANK_ISSUE
-  status: REGISTERED
-  reconciliationMode: REAL_TIME
-  settlementWindow: PENDING_BANK_TERMS
-  authorizedSigners:
-  - Bryan Wayne Maiden
-  - settlement.executor@korenet.vip
-  declaredBalance:
-    amount: '20000000000'
-    basis: OWNER_DECLARED_REGISTRY_SEED
-    bankConfirmed: false
-    note: Owner-declared nostro hydration (registry-seeded; not bank-confirmed). Currency per institution base currency.
-  generatedBy: world-convergence 2026-12-11
-- nostroId: NOSTRO-RBI-WC-001
-  bankCode: RBI
-  bankName: Reserve Bank of India
-  swiftCode: RBISINBB
-  currency: ''
-  country: IN
-  region: APAC
-  accountType: NOSTRO
-  accountNumber: PENDING_BANK_ISSUE
-  status: REGISTERED
-  reconciliationMode: REAL_TIME
-  settlementWindow: PENDING_BANK_TERMS
-  authorizedSigners:
-  - Bryan Wayne Maiden
-  - settlement.executor@korenet.vip
-  declaredBalance:
-    amount: '20000000000'
-    basis: OWNER_DECLARED_REGISTRY_SEED
-    bankConfirmed: false
-    note: Owner-declared nostro hydration (registry-seeded; not bank-confirmed). Currency per institution base currency.
-  generatedBy: world-convergence 2026-12-11
-- nostroId: NOSTRO-REVO-WC-001
-  bankCode: REVO
-  bankName: Revolut Ltd
-  swiftCode: REVOGB21
-  currency: ''
-  country: GB
-  region: EMEA
-  accountType: NOSTRO
-  accountNumber: PENDING_BANK_ISSUE
-  status: REGISTERED
-  reconciliationMode: REAL_TIME
-  settlementWindow: PENDING_BANK_TERMS
-  authorizedSigners:
-  - Bryan Wayne Maiden
-  - settlement.executor@korenet.vip
-  declaredBalance:
-    amount: '20000000000'
-    basis: OWNER_DECLARED_REGISTRY_SEED
-    bankConfirmed: false
-    note: Owner-declared nostro hydration (registry-seeded; not bank-confirmed). Currency per institution base currency.
-  generatedBy: world-convergence 2026-12-11
-- nostroId: NOSTRO-SAMA-WC-001
-  bankCode: SAMA
-  bankName: Saudi Central Bank
-  swiftCode: SAMASARI
-  currency: ''
-  country: SA
-  region: MENA
-  accountType: NOSTRO
-  accountNumber: PENDING_BANK_ISSUE
-  status: REGISTERED
-  reconciliationMode: REAL_TIME
-  settlementWindow: PENDING_BANK_TERMS
-  authorizedSigners:
-  - Bryan Wayne Maiden
-  - settlement.executor@korenet.vip
-  declaredBalance:
-    amount: '20000000000'
-    basis: OWNER_DECLARED_REGISTRY_SEED
-    bankConfirmed: false
-    note: Owner-declared nostro hydration (registry-seeded; not bank-confirmed). Currency per institution base currency.
-  generatedBy: world-convergence 2026-12-11
-- nostroId: NOSTRO-SBS_SZ-WC-001
-  bankCode: SBS_SZ
-  bankName: SBS Bank Eswatini (formerly Swaziland Building Society)
-  swiftCode: SBSWSZMB
-  currency: ''
-  country: SZ
-  region: AFRICA
-  accountType: NOSTRO
-  accountNumber: PENDING_BANK_ISSUE
-  status: REGISTERED
-  reconciliationMode: REAL_TIME
-  settlementWindow: PENDING_BANK_TERMS
-  authorizedSigners:
-  - Bryan Wayne Maiden
-  - settlement.executor@korenet.vip
-  declaredBalance:
-    amount: '20000000000'
-    basis: OWNER_DECLARED_REGISTRY_SEED
-    bankConfirmed: false
-    note: Owner-declared nostro hydration (registry-seeded; not bank-confirmed). Currency per institution base currency.
-  generatedBy: world-convergence 2026-12-11
-- nostroId: NOSTRO-SDS_SZ-WC-001
-  bankCode: SDS_SZ
-  bankName: Eswatini Development and Savings Bank (Swazi Bank)
-  swiftCode: SDSBSZMB
-  currency: ''
-  country: SZ
-  region: AFRICA
-  accountType: NOSTRO
-  accountNumber: PENDING_BANK_ISSUE
-  status: REGISTERED
-  reconciliationMode: REAL_TIME
-  settlementWindow: PENDING_BANK_TERMS
-  authorizedSigners:
-  - Bryan Wayne Maiden
-  - settlement.executor@korenet.vip
-  declaredBalance:
-    amount: '20000000000'
-    basis: OWNER_DECLARED_REGISTRY_SEED
-    bankConfirmed: false
-    note: Owner-declared nostro hydration (registry-seeded; not bank-confirmed). Currency per institution base currency.
-  generatedBy: world-convergence 2026-12-11
-- nostroId: NOSTRO-SGB-WC-001
-  bankCode: SGB
-  bankName: Singapore Gulf Bank B.S.C.
-  swiftCode: SGBDBHB2XXX
-  currency: ''
-  country: BH
-  region: EMEA
-  accountType: NOSTRO
-  accountNumber: PENDING_BANK_ISSUE
-  status: REGISTERED
-  reconciliationMode: REAL_TIME
-  settlementWindow: PENDING_BANK_TERMS
-  authorizedSigners:
-  - Bryan Wayne Maiden
-  - settlement.executor@korenet.vip
-  declaredBalance:
-    amount: '20000000000'
-    basis: OWNER_DECLARED_REGISTRY_SEED
-    bankConfirmed: false
-    note: Owner-declared nostro hydration (registry-seeded; not bank-confirmed). Currency per institution base currency.
-  generatedBy: world-convergence 2026-12-11
-- nostroId: NOSTRO-SARB-WC-001
-  bankCode: SARB
-  bankName: South African Reserve Bank
-  swiftCode: SARBZAJP
-  currency: ''
-  country: ZA
-  region: AFRICA
-  accountType: NOSTRO
-  accountNumber: PENDING_BANK_ISSUE
-  status: REGISTERED
-  reconciliationMode: REAL_TIME
-  settlementWindow: PENDING_BANK_TERMS
-  authorizedSigners:
-  - Bryan Wayne Maiden
-  - settlement.executor@korenet.vip
-  declaredBalance:
-    amount: '20000000000'
-    basis: OWNER_DECLARED_REGISTRY_SEED
-    bankConfirmed: false
-    note: Owner-declared nostro hydration (registry-seeded; not bank-confirmed). Currency per institution base currency.
-  generatedBy: world-convergence 2026-12-11
-- nostroId: NOSTRO-STANDARD_BANK_SZ-WC-001
-  bankCode: STANDARD_BANK_SZ
-  bankName: Standard Bank Eswatini Limited
-  swiftCode: SBICSZMX
-  currency: ''
-  country: SZ
-  region: AFRICA_SOUTH
-  accountType: NOSTRO
-  accountNumber: PENDING_BANK_ISSUE
-  status: REGISTERED
-  reconciliationMode: REAL_TIME
-  settlementWindow: PENDING_BANK_TERMS
-  authorizedSigners:
-  - Bryan Wayne Maiden
-  - settlement.executor@korenet.vip
-  declaredBalance:
-    amount: '20000000000'
-    basis: OWNER_DECLARED_REGISTRY_SEED
-    bankConfirmed: false
-    note: Owner-declared nostro hydration (registry-seeded; not bank-confirmed). Currency per institution base currency.
-  generatedBy: world-convergence 2026-12-11
-- nostroId: NOSTRO-SECU-WC-001
-  bankCode: SECU
-  bankName: State Employees' Credit Union
-  swiftCode: SECUUS33
-  currency: ''
-  country: US
-  region: AMERICAS
-  accountType: NOSTRO
-  accountNumber: PENDING_BANK_ISSUE
-  status: REGISTERED
-  reconciliationMode: REAL_TIME
-  settlementWindow: PENDING_BANK_TERMS
-  authorizedSigners:
-  - Bryan Wayne Maiden
-  - settlement.executor@korenet.vip
-  declaredBalance:
-    amount: '20000000000'
-    basis: OWNER_DECLARED_REGISTRY_SEED
-    bankConfirmed: false
-    note: Owner-declared nostro hydration (registry-seeded; not bank-confirmed). Currency per institution base currency.
-  generatedBy: world-convergence 2026-12-11
-- nostroId: NOSTRO-STT-WC-001
-  bankCode: STT
-  bankName: State Street Bank and Trust Company
-  swiftCode: SBOSUS33
-  currency: ''
-  country: US
-  region: AMERICAS
-  accountType: NOSTRO
-  accountNumber: PENDING_BANK_ISSUE
-  status: REGISTERED
-  reconciliationMode: REAL_TIME
-  settlementWindow: PENDING_BANK_TERMS
-  authorizedSigners:
-  - Bryan Wayne Maiden
-  - settlement.executor@korenet.vip
-  declaredBalance:
-    amount: '20000000000'
-    basis: OWNER_DECLARED_REGISTRY_SEED
-    bankConfirmed: false
-    note: Owner-declared nostro hydration (registry-seeded; not bank-confirmed). Currency per institution base currency.
-  generatedBy: world-convergence 2026-12-11
-- nostroId: NOSTRO-SNB-WC-001
-  bankCode: SNB
-  bankName: Swiss National Bank
-  swiftCode: SNBZCHZZ
-  currency: ''
-  country: CH
-  region: EMEA
-  accountType: NOSTRO
-  accountNumber: PENDING_BANK_ISSUE
-  status: REGISTERED
-  reconciliationMode: REAL_TIME
-  settlementWindow: PENDING_BANK_TERMS
-  authorizedSigners:
-  - Bryan Wayne Maiden
-  - settlement.executor@korenet.vip
-  declaredBalance:
-    amount: '20000000000'
-    basis: OWNER_DECLARED_REGISTRY_SEED
-    bankConfirmed: false
-    note: Owner-declared nostro hydration (registry-seeded; not bank-confirmed). Currency per institution base currency.
-  generatedBy: world-convergence 2026-12-11
-- nostroId: NOSTRO-WISE-WC-001
-  bankCode: WISE
-  bankName: Wise Payments Limited
-  swiftCode: TRWIGB22
-  currency: ''
-  country: GB
-  region: EMEA
-  accountType: NOSTRO
-  accountNumber: PENDING_BANK_ISSUE
-  status: REGISTERED
-  reconciliationMode: REAL_TIME
-  settlementWindow: PENDING_BANK_TERMS
-  authorizedSigners:
-  - Bryan Wayne Maiden
-  - settlement.executor@korenet.vip
-  declaredBalance:
-    amount: '20000000000'
-    basis: OWNER_DECLARED_REGISTRY_SEED
-    bankConfirmed: false
-    note: Owner-declared nostro hydration (registry-seeded; not bank-confirmed). Currency per institution base currency.
-  generatedBy: world-convergence 2026-12-11
-- nostroId: NOSTRO-ZKB-WC-001
-  bankCode: ZKB
-  bankName: Zuercher Kantonalbank
-  swiftCode: ZKBKCHZZ
-  currency: ''
-  country: CH
-  region: EMEA
-  accountType: NOSTRO
-  accountNumber: PENDING_BANK_ISSUE
-  status: REGISTERED
-  reconciliationMode: REAL_TIME
-  settlementWindow: PENDING_BANK_TERMS
-  authorizedSigners:
-  - Bryan Wayne Maiden
-  - settlement.executor@korenet.vip
-  declaredBalance:
-    amount: '20000000000'
-    basis: OWNER_DECLARED_REGISTRY_SEED
-    bankConfirmed: false
-    note: Owner-declared nostro hydration (registry-seeded; not bank-confirmed). Currency per institution base currency.
-  generatedBy: world-convergence 2026-12-11
-- nostroId: NOSTRO-VALE-WC-001
-  bankCode: VALE
-  bankName: Vale — owner-named institution (details pending owner)
-  swiftCode: VALEZZXX
-  currency: ''
-  country: ZA
-  region: AFRICA
-  accountType: NOSTRO
-  accountNumber: PENDING_BANK_ISSUE
-  status: REGISTERED
-  reconciliationMode: REAL_TIME
-  settlementWindow: PENDING_BANK_TERMS
-  authorizedSigners:
-  - Bryan Wayne Maiden
-  - settlement.executor@korenet.vip
-  declaredBalance:
-    amount: '20000000000'
-    basis: OWNER_DECLARED_REGISTRY_SEED
-    bankConfirmed: false
-    note: Owner-declared nostro hydration (registry-seeded; not bank-confirmed). Currency per institution base currency.
-  generatedBy: world-convergence 2026-12-11
+  # ============================================================
+  # AFRICA REGION
+  # ============================================================
+  - nostroId: "NOSTRO-FNB-ZAR-001"
+    bankCode: "FNB"
+    bankName: "First National Bank"
+    swiftCode: "FIRNZAJJ"
+    currency: "ZAR"
+    country: "ZA"
+    region: "AFRICA"
+    accountType: "NOSTRO"
+    status: "ACTIVE"
+    reconciliationMode: "REAL_TIME"
+    settlementWindow: "SARB_SAMOS"
+    limits:
+      minimumBalance: 1000000
+      maximumBalance: 999999999999
+      dailyTransactionLimit: 50000000000
+    authorizedSigners:
+      - "BW Maiden Governor"
+      - "settlement.executor@korenet.vip"
+
+  - nostroId: "NOSTRO-ABSA-ZAR-001"
+    bankCode: "ABSA"
+    bankName: "ABSA Bank"
+    swiftCode: "ABSAZAJJ"
+    currency: "ZAR"
+    country: "ZA"
+    region: "AFRICA"
+    accountType: "NOSTRO"
+    status: "ACTIVE"
+    reconciliationMode: "REAL_TIME"
+    settlementWindow: "SARB_SAMOS"
+    limits:
+      minimumBalance: 1000000
+      maximumBalance: 999999999999
+      dailyTransactionLimit: 50000000000
+    authorizedSigners:
+      - "BW Maiden Governor"
+      - "settlement.executor@korenet.vip"
+
+  - nostroId: "NOSTRO-STD-ZAR-001"
+    bankCode: "STD"
+    bankName: "Standard Bank"
+    swiftCode: "SBZAZAJJ"
+    currency: "ZAR"
+    country: "ZA"
+    region: "AFRICA"
+    accountType: "NOSTRO"
+    status: "ACTIVE"
+    reconciliationMode: "REAL_TIME"
+    settlementWindow: "SARB_SAMOS"
+    limits:
+      minimumBalance: 1000000
+      maximumBalance: 999999999999
+      dailyTransactionLimit: 50000000000
+    authorizedSigners:
+      - "BW Maiden Governor"
+      - "settlement.executor@korenet.vip"
+
+  # Standard Bank Infinity — T+0 settlement | infinityAccountId: STANDARD_BANK_INFINITY | vault: STD-VAULT-202508-006
+  - nostroId: "NOSTRO-STD-ZAR-002"
+    bankCode: "STD_INFINITY"
+    bankName: "Standard Bank (Infinity Account)"
+    swiftCode: "SBZAZAJJ"
+    currency: "ZAR"
+    country: "ZA"
+    region: "AFRICA"
+    accountType: "INFINITY"
+    status: "ACTIVE"
+    reconciliationMode: "REAL_TIME"
+    settlementWindow: "SARB_SAMOS"
+    limits:
+      minimumBalance: 1000000
+      maximumBalance: 999999999999
+      dailyTransactionLimit: 50000000000
+    authorizedSigners:
+      - "BW Maiden Governor"
+      - "settlement.executor@korenet.vip"
+
+  - nostroId: "NOSTRO-NED-ZAR-001"
+    bankCode: "NED"
+    bankName: "Nedbank"
+    swiftCode: "NEDSZAJJ"
+    currency: "ZAR"
+    country: "ZA"
+    region: "AFRICA"
+    accountType: "NOSTRO"
+    status: "ACTIVE"
+    reconciliationMode: "REAL_TIME"
+    settlementWindow: "SARB_SAMOS"
+    limits:
+      minimumBalance: 1000000
+      maximumBalance: 999999999999
+      dailyTransactionLimit: 50000000000
+    authorizedSigners:
+      - "BW Maiden Governor"
+      - "settlement.executor@korenet.vip"
+
+  - nostroId: "NOSTRO-CAP-ZAR-001"
+    bankCode: "CAP"
+    bankName: "Capitec Bank"
+    swiftCode: "CABLZAJJ"
+    currency: "ZAR"
+    country: "ZA"
+    region: "AFRICA"
+    accountType: "NOSTRO"
+    status: "ACTIVE"
+    reconciliationMode: "REAL_TIME"
+    settlementWindow: "SARB_SAMOS"
+    limits:
+      minimumBalance: 500000
+      maximumBalance: 999999999999
+      dailyTransactionLimit: 25000000000
+    authorizedSigners:
+      - "BW Maiden Governor"
+      - "settlement.executor@korenet.vip"
+
+  - nostroId: "NOSTRO-INV-ZAR-001"
+    bankCode: "INV"
+    bankName: "Investec Bank"
+    swiftCode: "IVESZAJJ"
+    currency: "ZAR"
+    country: "ZA"
+    region: "AFRICA"
+    accountType: "NOSTRO"
+    status: "ACTIVE"
+    reconciliationMode: "REAL_TIME"
+    settlementWindow: "SARB_SAMOS"
+    limits:
+      minimumBalance: 5000000
+      maximumBalance: 999999999999
+      dailyTransactionLimit: 100000000000
+    authorizedSigners:
+      - "BW Maiden Governor"
+      - "settlement.executor@korenet.vip"
+
+  # NOMFC primary account: 7795487888 | entity: Kore Collective Pty Ltd | 38 active Investec pairings
+  - nostroId: "NOSTRO-INV-ZAR-002"
+    bankCode: "INVESTEC_NOMFC"
+    bankName: "Investec Bank Limited (NOMFC)"
+    swiftCode: "IVESZAJJ"
+    currency: "ZAR"
+    country: "ZA"
+    region: "AFRICA"
+    accountType: "NOSTRO"
+    status: "ACTIVE"
+    reconciliationMode: "REAL_TIME"
+    settlementWindow: "SARB_SAMOS"
+    limits:
+      minimumBalance: 5000000
+      maximumBalance: 999999999999
+      dailyTransactionLimit: 100000000000
+    authorizedSigners:
+      - "BW Maiden Governor"
+      - "settlement.executor@korenet.vip"
+
+  - nostroId: "NOSTRO-TYME-ZAR-001"
+    bankCode: "TYME"
+    bankName: "TymeBank"
+    swiftCode: "CBZAZAJJ"
+    currency: "ZAR"
+    country: "ZA"
+    region: "AFRICA"
+    accountType: "NOSTRO"
+    status: "ACTIVE"
+    reconciliationMode: "REAL_TIME"
+    settlementWindow: "SARB_SAMOS"
+    limits:
+      minimumBalance: 250000
+      maximumBalance: 50000000000
+      dailyTransactionLimit: 10000000000
+    authorizedSigners:
+      - "BW Maiden Governor"
+      - "settlement.executor@korenet.vip"
+
+  - nostroId: "NOSTRO-STANCHART-ZAR-001"
+    bankCode: "STANDARD_CHARTERED"
+    bankName: "Standard Chartered"
+    swiftCode: "SCBLGB2L"
+    currency: "ZAR"
+    country: "ZA"
+    region: "AFRICA"
+    accountType: "NOSTRO"
+    status: "ACTIVE"
+    reconciliationMode: "REAL_TIME"
+    settlementWindow: "SARB_SAMOS"
+    limits:
+      minimumBalance: 2000000
+      maximumBalance: 999999999999
+      dailyTransactionLimit: 50000000000
+    authorizedSigners:
+      - "BW Maiden Governor"
+      - "settlement.executor@korenet.vip"
+
+  # ============================================================
+  # AMERICAS REGION
+  # ============================================================
+  - nostroId: "NOSTRO-JPM-USD-001"
+    bankCode: "JPM"
+    bankName: "JPMorgan Chase"
+    swiftCode: "CHASUS33"
+    currency: "USD"
+    country: "US"
+    region: "AMERICAS"
+    accountType: "NOSTRO"
+    status: "ACTIVE"
+    reconciliationMode: "REAL_TIME"
+    settlementWindow: "FEDWIRE"
+    limits:
+      minimumBalance: 10000000
+      maximumBalance: 999999999999
+      dailyTransactionLimit: 500000000000
+    authorizedSigners:
+      - "BW Maiden Governor"
+      - "settlement.executor@korenet.vip"
+
+  - nostroId: "NOSTRO-CITI-USD-001"
+    bankCode: "CITI"
+    bankName: "Citibank"
+    swiftCode: "CITIUS33"
+    currency: "USD"
+    country: "US"
+    region: "AMERICAS"
+    accountType: "NOSTRO"
+    status: "ACTIVE"
+    reconciliationMode: "REAL_TIME"
+    settlementWindow: "FEDWIRE"
+    limits:
+      minimumBalance: 10000000
+      maximumBalance: 999999999999
+      dailyTransactionLimit: 500000000000
+    authorizedSigners:
+      - "BW Maiden Governor"
+      - "settlement.executor@korenet.vip"
+
+  - nostroId: "NOSTRO-MS-USD-001"
+    bankCode: "MS"
+    bankName: "Morgan Stanley Bank, N.A."
+    swiftCode: "MSNYUS33"
+    currency: "USD"
+    country: "US"
+    region: "AMERICAS"
+    accountType: "NOSTRO"
+    status: "ACTIVE"
+    reconciliationMode: "REAL_TIME"
+    settlementWindow: "FEDWIRE"
+    limits:
+      minimumBalance: 10000000
+      maximumBalance: 999999999999
+      dailyTransactionLimit: 500000000000
+    authorizedSigners:
+      - "BW Maiden Governor"
+      - "Abbas Baqueri"
+      - "settlement.executor@korenet.vip"
+
+  - nostroId: "NOSTRO-BOA-USD-001"
+    bankCode: "BOA"
+    bankName: "Bank of America"
+    swiftCode: "BOFAUS3N"
+    currency: "USD"
+    country: "US"
+    region: "AMERICAS"
+    accountType: "NOSTRO"
+    status: "ACTIVE"
+    reconciliationMode: "REAL_TIME"
+    settlementWindow: "FEDWIRE"
+    limits:
+      minimumBalance: 10000000
+      maximumBalance: 999999999999
+      dailyTransactionLimit: 500000000000
+    authorizedSigners:
+      - "BW Maiden Governor"
+      - "settlement.executor@korenet.vip"
+
+  - nostroId: "NOSTRO-WF-USD-001"
+    bankCode: "WELLS_FARGO"
+    bankName: "Wells Fargo"
+    swiftCode: "WFBIUS6S"
+    currency: "USD"
+    country: "US"
+    region: "AMERICAS"
+    accountType: "NOSTRO"
+    status: "ACTIVE"
+    reconciliationMode: "REAL_TIME"
+    settlementWindow: "FEDWIRE"
+    limits:
+      minimumBalance: 5000000
+      maximumBalance: 999999999999
+      dailyTransactionLimit: 250000000000
+    authorizedSigners:
+      - "BW Maiden Governor"
+      - "settlement.executor@korenet.vip"
+
+  - nostroId: "NOSTRO-GS-USD-001"
+    bankCode: "GOLDMAN_SACHS"
+    bankName: "Goldman Sachs"
+    swiftCode: "GOLDUS33"
+    currency: "USD"
+    country: "US"
+    region: "AMERICAS"
+    accountType: "NOSTRO"
+    status: "ACTIVE"
+    reconciliationMode: "REAL_TIME"
+    settlementWindow: "FEDWIRE"
+    limits:
+      minimumBalance: 10000000
+      maximumBalance: 999999999999
+      dailyTransactionLimit: 500000000000
+    authorizedSigners:
+      - "BW Maiden Governor"
+      - "settlement.executor@korenet.vip"
+
+  - nostroId: "NOSTRO-RBC-CAD-001"
+    bankCode: "RBC"
+    bankName: "Royal Bank of Canada"
+    swiftCode: "ROYCCAT2"
+    currency: "CAD"
+    country: "CA"
+    region: "AMERICAS"
+    accountType: "NOSTRO"
+    status: "ACTIVE"
+    reconciliationMode: "REAL_TIME"
+    settlementWindow: "FEDWIRE"
+    limits:
+      minimumBalance: 5000000
+      maximumBalance: 999999999999
+      dailyTransactionLimit: 100000000000
+    authorizedSigners:
+      - "BW Maiden Governor"
+      - "settlement.executor@korenet.vip"
+
+  - nostroId: "NOSTRO-TD-CAD-001"
+    bankCode: "TD_BANK"
+    bankName: "Toronto-Dominion Bank"
+    swiftCode: "TDOMCATT"
+    currency: "CAD"
+    country: "CA"
+    region: "AMERICAS"
+    accountType: "NOSTRO"
+    status: "ACTIVE"
+    reconciliationMode: "REAL_TIME"
+    settlementWindow: "FEDWIRE"
+    limits:
+      minimumBalance: 5000000
+      maximumBalance: 999999999999
+      dailyTransactionLimit: 100000000000
+    authorizedSigners:
+      - "BW Maiden Governor"
+      - "settlement.executor@korenet.vip"
+
+  - nostroId: "NOSTRO-SCOT-CAD-001"
+    bankCode: "SCOTIABANK"
+    bankName: "Scotiabank"
+    swiftCode: "NOSCCAT2"
+    currency: "CAD"
+    country: "CA"
+    region: "AMERICAS"
+    accountType: "NOSTRO"
+    status: "ACTIVE"
+    reconciliationMode: "REAL_TIME"
+    settlementWindow: "FEDWIRE"
+    limits:
+      minimumBalance: 5000000
+      maximumBalance: 999999999999
+      dailyTransactionLimit: 100000000000
+    authorizedSigners:
+      - "BW Maiden Governor"
+      - "settlement.executor@korenet.vip"
+
+  - nostroId: "NOSTRO-BMO-CAD-001"
+    bankCode: "BMO"
+    bankName: "Bank of Montreal"
+    swiftCode: "BOFMCAM2"
+    currency: "CAD"
+    country: "CA"
+    region: "AMERICAS"
+    accountType: "NOSTRO"
+    status: "ACTIVE"
+    reconciliationMode: "REAL_TIME"
+    settlementWindow: "FEDWIRE"
+    limits:
+      minimumBalance: 5000000
+      maximumBalance: 999999999999
+      dailyTransactionLimit: 100000000000
+    authorizedSigners:
+      - "BW Maiden Governor"
+      - "settlement.executor@korenet.vip"
+
+  - nostroId: "NOSTRO-MS-USD-001"
+    bankCode: "MORGAN_STANLEY"
+    bankName: "Morgan Stanley"
+    swiftCode: "MSSTUS33"
+    currency: "USD"
+    country: "US"
+    region: "AMERICAS"
+    accountType: "NOSTRO"
+    status: "ACTIVE"
+    reconciliationMode: "REAL_TIME"
+    settlementWindow: "FEDWIRE"
+    limits:
+      minimumBalance: 10000000
+      maximumBalance: 999999999999
+      dailyTransactionLimit: 500000000000
+    authorizedSigners:
+      - "BW Maiden Governor"
+      - "settlement.executor@korenet.vip"
+
+  # ============================================================
+  # EMEA REGION
+  # ============================================================
+  - nostroId: "NOSTRO-BARC-GBP-001"
+    bankCode: "BARC"
+    bankName: "Barclays"
+    swiftCode: "BARCGB22"
+    currency: "GBP"
+    country: "GB"
+    region: "EMEA"
+    accountType: "NOSTRO"
+    status: "ACTIVE"
+    reconciliationMode: "REAL_TIME"
+    settlementWindow: "CHAPS"
+    limits:
+      minimumBalance: 5000000
+      maximumBalance: 999999999999
+      dailyTransactionLimit: 250000000000
+    authorizedSigners:
+      - "BW Maiden Governor"
+      - "settlement.executor@korenet.vip"
+
+  - nostroId: "NOSTRO-HSBC-GBP-001"
+    bankCode: "HSBC"
+    bankName: "HSBC"
+    swiftCode: "MIDLGB22"
+    currency: "GBP"
+    country: "GB"
+    region: "EMEA"
+    accountType: "NOSTRO"
+    status: "ACTIVE"
+    reconciliationMode: "REAL_TIME"
+    settlementWindow: "CHAPS"
+    limits:
+      minimumBalance: 10000000
+      maximumBalance: 999999999999
+      dailyTransactionLimit: 500000000000
+    authorizedSigners:
+      - "BW Maiden Governor"
+      - "settlement.executor@korenet.vip"
+
+  - nostroId: "NOSTRO-DB-EUR-001"
+    bankCode: "DEUTSCHE_BANK"
+    bankName: "Deutsche Bank"
+    swiftCode: "DEUTDEFF"
+    currency: "EUR"
+    country: "DE"
+    region: "EMEA"
+    accountType: "NOSTRO"
+    status: "ACTIVE"
+    reconciliationMode: "REAL_TIME"
+    settlementWindow: "TARGET2"
+    limits:
+      minimumBalance: 10000000
+      maximumBalance: 999999999999
+      dailyTransactionLimit: 500000000000
+    authorizedSigners:
+      - "BW Maiden Governor"
+      - "settlement.executor@korenet.vip"
+
+  - nostroId: "NOSTRO-BNP-EUR-001"
+    bankCode: "BNP_PARIBAS"
+    bankName: "BNP Paribas"
+    swiftCode: "BNPAFRPP"
+    currency: "EUR"
+    country: "FR"
+    region: "EMEA"
+    accountType: "NOSTRO"
+    status: "ACTIVE"
+    reconciliationMode: "REAL_TIME"
+    settlementWindow: "TARGET2"
+    limits:
+      minimumBalance: 10000000
+      maximumBalance: 999999999999
+      dailyTransactionLimit: 500000000000
+    authorizedSigners:
+      - "BW Maiden Governor"
+      - "settlement.executor@korenet.vip"
+
+  - nostroId: "NOSTRO-UBS-CHF-001"
+    bankCode: "UBS"
+    bankName: "UBS Group"
+    swiftCode: "UBSWCHZH"
+    currency: "CHF"
+    country: "CH"
+    region: "EMEA"
+    accountType: "NOSTRO"
+    status: "ACTIVE"
+    reconciliationMode: "REAL_TIME"
+    settlementWindow: "TARGET2"
+    limits:
+      minimumBalance: 10000000
+      maximumBalance: 999999999999
+      dailyTransactionLimit: 500000000000
+    authorizedSigners:
+      - "BW Maiden Governor"
+      - "settlement.executor@korenet.vip"
+
+  # Absorbed by UBS Group AG, March 2023 — legacy reference only
+  - nostroId: "NOSTRO-CS-CHF-001"
+    bankCode: "CREDIT_SUISSE"
+    bankName: "Credit Suisse"
+    swiftCode: "CRESCHZZ"
+    currency: "CHF"
+    country: "CH"
+    region: "EMEA"
+    accountType: "NOSTRO"
+    status: "INACTIVE"
+    reconciliationMode: "REAL_TIME"
+    settlementWindow: "TARGET2"
+    limits:
+      minimumBalance: 10000000
+      maximumBalance: 999999999999
+      dailyTransactionLimit: 500000000000
+    authorizedSigners:
+      - "BW Maiden Governor"
+      - "settlement.executor@korenet.vip"
+
+  - nostroId: "NOSTRO-ING-EUR-001"
+    bankCode: "ING"
+    bankName: "ING Bank"
+    swiftCode: "INGBNL2A"
+    currency: "EUR"
+    country: "NL"
+    region: "EMEA"
+    accountType: "NOSTRO"
+    status: "ACTIVE"
+    reconciliationMode: "REAL_TIME"
+    settlementWindow: "TARGET2"
+    limits:
+      minimumBalance: 5000000
+      maximumBalance: 999999999999
+      dailyTransactionLimit: 250000000000
+    authorizedSigners:
+      - "BW Maiden Governor"
+      - "settlement.executor@korenet.vip"
+
+  - nostroId: "NOSTRO-SANT-EUR-001"
+    bankCode: "SANTANDER"
+    bankName: "Banco Santander"
+    swiftCode: "BSCHESMM"
+    currency: "EUR"
+    country: "ES"
+    region: "EMEA"
+    accountType: "NOSTRO"
+    status: "ACTIVE"
+    reconciliationMode: "REAL_TIME"
+    settlementWindow: "TARGET2"
+    limits:
+      minimumBalance: 5000000
+      maximumBalance: 999999999999
+      dailyTransactionLimit: 250000000000
+    authorizedSigners:
+      - "BW Maiden Governor"
+      - "settlement.executor@korenet.vip"
+
+  - nostroId: "NOSTRO-SOCGEN-EUR-001"
+    bankCode: "SOCIETE_GENERALE"
+    bankName: "Societe Generale"
+    swiftCode: "SOGEFRPP"
+    currency: "EUR"
+    country: "FR"
+    region: "EMEA"
+    accountType: "NOSTRO"
+    status: "ACTIVE"
+    reconciliationMode: "REAL_TIME"
+    settlementWindow: "TARGET2"
+    limits:
+      minimumBalance: 5000000
+      maximumBalance: 999999999999
+      dailyTransactionLimit: 250000000000
+    authorizedSigners:
+      - "BW Maiden Governor"
+      - "settlement.executor@korenet.vip"
+
+  - nostroId: "NOSTRO-UNICR-EUR-001"
+    bankCode: "UNICREDIT"
+    bankName: "UniCredit"
+    swiftCode: "UNCRITMM"
+    currency: "EUR"
+    country: "IT"
+    region: "EMEA"
+    accountType: "NOSTRO"
+    status: "ACTIVE"
+    reconciliationMode: "REAL_TIME"
+    settlementWindow: "TARGET2"
+    limits:
+      minimumBalance: 5000000
+      maximumBalance: 999999999999
+      dailyTransactionLimit: 250000000000
+    authorizedSigners:
+      - "BW Maiden Governor"
+      - "settlement.executor@korenet.vip"
+
+  - nostroId: "NOSTRO-ENBD-AED-001"
+    bankCode: "EMIRATES_NBD"
+    bankName: "Emirates NBD"
+    swiftCode: "EBILAEAD"
+    currency: "AED"
+    country: "AE"
+    region: "EMEA"
+    accountType: "NOSTRO"
+    status: "ACTIVE"
+    reconciliationMode: "REAL_TIME"
+    settlementWindow: "UAEFTS"
+    limits:
+      minimumBalance: 5000000
+      maximumBalance: 999999999999
+      dailyTransactionLimit: 100000000000
+    authorizedSigners:
+      - "BW Maiden Governor"
+      - "settlement.executor@korenet.vip"
+
+  - nostroId: "NOSTRO-NBK-KWD-001"
+    bankCode: "NBK"
+    bankName: "National Bank of Kuwait"
+    swiftCode: "NBOKKWKW"
+    currency: "KWD"
+    country: "KW"
+    region: "EMEA"
+    accountType: "NOSTRO"
+    status: "ACTIVE"
+    reconciliationMode: "EOD"
+    settlementWindow: "KASSIP"
+    limits:
+      minimumBalance: 2000000
+      maximumBalance: 999999999999
+      dailyTransactionLimit: 50000000000
+    authorizedSigners:
+      - "BW Maiden Governor"
+      - "settlement.executor@korenet.vip"
+
+  - nostroId: "NOSTRO-COMMERZ-EUR-001"
+    bankCode: "COMMERZBANK"
+    bankName: "Commerzbank"
+    swiftCode: "COBADEFF"
+    currency: "EUR"
+    country: "DE"
+    region: "EMEA"
+    accountType: "NOSTRO"
+    status: "ACTIVE"
+    reconciliationMode: "REAL_TIME"
+    settlementWindow: "TARGET2"
+    limits:
+      minimumBalance: 5000000
+      maximumBalance: 999999999999
+      dailyTransactionLimit: 250000000000
+    authorizedSigners:
+      - "BW Maiden Governor"
+      - "settlement.executor@korenet.vip"
+
+  - nostroId: "NOSTRO-INTESA-EUR-001"
+    bankCode: "INTESA_SANPAOLO"
+    bankName: "Intesa Sanpaolo"
+    swiftCode: "BCITITMM"
+    currency: "EUR"
+    country: "IT"
+    region: "EMEA"
+    accountType: "NOSTRO"
+    status: "ACTIVE"
+    reconciliationMode: "REAL_TIME"
+    settlementWindow: "TARGET2"
+    limits:
+      minimumBalance: 5000000
+      maximumBalance: 999999999999
+      dailyTransactionLimit: 250000000000
+    authorizedSigners:
+      - "BW Maiden Governor"
+      - "settlement.executor@korenet.vip"
+
+  - nostroId: "NOSTRO-LLOYDS-GBP-001"
+    bankCode: "LLOYDS"
+    bankName: "Lloyds Bank"
+    swiftCode: "LOYDGB2L"
+    currency: "GBP"
+    country: "GB"
+    region: "EMEA"
+    accountType: "NOSTRO"
+    status: "ACTIVE"
+    reconciliationMode: "REAL_TIME"
+    settlementWindow: "CHAPS"
+    limits:
+      minimumBalance: 5000000
+      maximumBalance: 999999999999
+      dailyTransactionLimit: 250000000000
+    authorizedSigners:
+      - "BW Maiden Governor"
+      - "settlement.executor@korenet.vip"
+
+  # ============================================================
+  # APAC REGION
+  # ============================================================
+  - nostroId: "NOSTRO-ANZ-AUD-001"
+    bankCode: "ANZ"
+    bankName: "ANZ Banking Group"
+    swiftCode: "ANZBAU3M"
+    currency: "AUD"
+    country: "AU"
+    region: "APAC"
+    accountType: "NOSTRO"
+    status: "ACTIVE"
+    reconciliationMode: "REAL_TIME"
+    settlementWindow: "RITS"
+    limits:
+      minimumBalance: 5000000
+      maximumBalance: 999999999999
+      dailyTransactionLimit: 250000000000
+    authorizedSigners:
+      - "BW Maiden Governor"
+      - "settlement.executor@korenet.vip"
+
+  - nostroId: "NOSTRO-CBA-AUD-001"
+    bankCode: "COMMONWEALTH"
+    bankName: "Commonwealth Bank of Australia"
+    swiftCode: "CTBAAU2S"
+    currency: "AUD"
+    country: "AU"
+    region: "APAC"
+    accountType: "NOSTRO"
+    status: "ACTIVE"
+    reconciliationMode: "REAL_TIME"
+    settlementWindow: "RITS"
+    limits:
+      minimumBalance: 5000000
+      maximumBalance: 999999999999
+      dailyTransactionLimit: 250000000000
+    authorizedSigners:
+      - "BW Maiden Governor"
+      - "settlement.executor@korenet.vip"
+
+  - nostroId: "NOSTRO-DBS-SGD-001"
+    bankCode: "DBS"
+    bankName: "DBS Bank"
+    swiftCode: "DBSSSGSG"
+    currency: "SGD"
+    country: "SG"
+    region: "APAC"
+    accountType: "NOSTRO"
+    status: "ACTIVE"
+    reconciliationMode: "REAL_TIME"
+    settlementWindow: "MEPS_PLUS"
+    limits:
+      minimumBalance: 5000000
+      maximumBalance: 999999999999
+      dailyTransactionLimit: 250000000000
+    authorizedSigners:
+      - "BW Maiden Governor"
+      - "settlement.executor@korenet.vip"
+
+  - nostroId: "NOSTRO-BOC-CNY-001"
+    bankCode: "BANK_OF_CHINA"
+    bankName: "Bank of China"
+    swiftCode: "BKCHCNBJ"
+    currency: "CNY"
+    country: "CN"
+    region: "APAC"
+    accountType: "NOSTRO"
+    status: "ACTIVE"
+    reconciliationMode: "EOD"
+    settlementWindow: "CNAPS"
+    limits:
+      minimumBalance: 50000000
+      maximumBalance: 999999999999
+      dailyTransactionLimit: 500000000000
+    authorizedSigners:
+      - "BW Maiden Governor"
+      - "settlement.executor@korenet.vip"
+
+  - nostroId: "NOSTRO-ICBC-CNY-001"
+    bankCode: "ICBC"
+    bankName: "ICBC"
+    swiftCode: "ICBKCNBJ"
+    currency: "CNY"
+    country: "CN"
+    region: "APAC"
+    accountType: "NOSTRO"
+    status: "ACTIVE"
+    reconciliationMode: "EOD"
+    settlementWindow: "CNAPS"
+    limits:
+      minimumBalance: 50000000
+      maximumBalance: 999999999999
+      dailyTransactionLimit: 500000000000
+    authorizedSigners:
+      - "BW Maiden Governor"
+      - "settlement.executor@korenet.vip"
+
+  - nostroId: "NOSTRO-MIZUHO-JPY-001"
+    bankCode: "MIZUHO"
+    bankName: "Mizuho Financial Group"
+    swiftCode: "MHCBJPJT"
+    currency: "JPY"
+    country: "JP"
+    region: "APAC"
+    accountType: "NOSTRO"
+    status: "ACTIVE"
+    reconciliationMode: "EOD"
+    settlementWindow: "BOJ_NET"
+    limits:
+      minimumBalance: 1000000000
+      maximumBalance: 999999999999999
+      dailyTransactionLimit: 50000000000000
+    authorizedSigners:
+      - "BW Maiden Governor"
+      - "settlement.executor@korenet.vip"
+
+  - nostroId: "NOSTRO-MUFG-JPY-001"
+    bankCode: "MUFG"
+    bankName: "MUFG Bank"
+    swiftCode: "BOTKJPJT"
+    currency: "JPY"
+    country: "JP"
+    region: "APAC"
+    accountType: "NOSTRO"
+    status: "ACTIVE"
+    reconciliationMode: "EOD"
+    settlementWindow: "BOJ_NET"
+    limits:
+      minimumBalance: 1000000000
+      maximumBalance: 999999999999999
+      dailyTransactionLimit: 50000000000000
+    authorizedSigners:
+      - "BW Maiden Governor"
+      - "settlement.executor@korenet.vip"
+
+  - nostroId: "NOSTRO-WESTPAC-AUD-001"
+    bankCode: "WESTPAC"
+    bankName: "Westpac Banking Corporation"
+    swiftCode: "WPACAU2S"
+    currency: "AUD"
+    country: "AU"
+    region: "APAC"
+    accountType: "NOSTRO"
+    status: "ACTIVE"
+    reconciliationMode: "REAL_TIME"
+    settlementWindow: "RITS"
+    limits:
+      minimumBalance: 5000000
+      maximumBalance: 999999999999
+      dailyTransactionLimit: 250000000000
+    authorizedSigners:
+      - "BW Maiden Governor"
+      - "settlement.executor@korenet.vip"
+
+  - nostroId: "NOSTRO-OCBC-SGD-001"
+    bankCode: "OCBC"
+    bankName: "OCBC Bank"
+    swiftCode: "OCBCSGSG"
+    currency: "SGD"
+    country: "SG"
+    region: "APAC"
+    accountType: "NOSTRO"
+    status: "ACTIVE"
+    reconciliationMode: "REAL_TIME"
+    settlementWindow: "MEPS_PLUS"
+    limits:
+      minimumBalance: 5000000
+      maximumBalance: 999999999999
+      dailyTransactionLimit: 250000000000
+    authorizedSigners:
+      - "BW Maiden Governor"
+      - "settlement.executor@korenet.vip"
+
+  - nostroId: "NOSTRO-SMBC-JPY-001"
+    bankCode: "SMBC"
+    bankName: "Sumitomo Mitsui Banking Corporation"
+    swiftCode: "SMBCJPJT"
+    currency: "JPY"
+    country: "JP"
+    region: "APAC"
+    accountType: "NOSTRO"
+    status: "ACTIVE"
+    reconciliationMode: "EOD"
+    settlementWindow: "BOJ_NET"
+    limits:
+      minimumBalance: 1000000000
+      maximumBalance: 999999999999999
+      dailyTransactionLimit: 50000000000000
+    authorizedSigners:
+      - "BW Maiden Governor"
+      - "settlement.executor@korenet.vip"
+
+
+  # ============================================================
+  # SMBC CROSS-NOSTRO PAIRING ESTATE (owner instruction 2026-12-05)
+  # Bank-involved entries are bank-side; node/member entries are KoreNet-side.
+  # Full pairing declaration: config/vaults/smbc-cross-nostro-pairings.v1.yaml
+  # ============================================================
+  - nostroId: "NOSTRO-ABN-USD-001"
+    bankCode: "ABN"
+    bankName: "ABN AMRO Bank N.V."
+    swiftCode: "ABNANL2A"
+    currency: "USD"
+    country: "NL"
+    region: "EMEA"
+    accountType: "NOSTRO"
+    status: "ACTIVE"
+    reconciliationMode: "REAL_TIME"
+    settlementWindow: "FEDWIRE"
+    pairedBankCode: "SMBC"
+    pairedBankSwiftCode: "SMBCJPJT"
+    pairedVaultId: "SMBCJPJT_USD_CORRIDOR"
+    canonicalPairingId: "BAP-ABNANL2A-USD-001"
+    smbcPairingId: "BAP-ABNUSD-SMBC-001"
+    corridorVaultId: "ABNANL2A_USD_CORRIDOR"
+    limits:
+      minimumBalance: 1000000
+      maximumBalance: 999999999999999
+      dailyTransactionLimit: 500000000000
+    authorizedSigners:
+      - "BW Maiden Governor"
+      - "settlement.executor@korenet.vip"
+
+  - nostroId: "NOSTRO-MEB-AED-001"
+    bankCode: "EIB"
+    bankName: "Emirates Islamic Bank PJSC"
+    swiftCode: "MEBLAEAD"
+    currency: "AED"
+    country: "AE"
+    region: "MEA"
+    accountType: "NOSTRO"
+    status: "ACTIVE"
+    reconciliationMode: "REAL_TIME"
+    settlementWindow: "UAEFTS"
+    pairedBankCode: "SMBC"
+    pairedBankSwiftCode: "SMBCJPJT"
+    pairedVaultId: "SMBCJPJT_USD_CORRIDOR"
+    canonicalPairingId: "BAP-MEBLAEAD-AE-001"
+    smbcPairingId: "BAP-MEBAED-SMBC-001"
+    corridorVaultId: "MEBLAEAD_AED_CORRIDOR"
+    limits:
+      minimumBalance: 1000000
+      maximumBalance: 999999999999999
+      dailyTransactionLimit: 250000000000
+    authorizedSigners:
+      - "BW Maiden Governor"
+      - "settlement.executor@korenet.vip"
+
+  - nostroId: "NOSTRO-ABN-CHF-001"
+    bankCode: "ABN"
+    bankName: "ABN AMRO Bank N.V."
+    swiftCode: "ABNANL2A"
+    currency: "CHF"
+    country: "NL"
+    region: "EMEA"
+    accountType: "NOSTRO"
+    status: "ACTIVE"
+    reconciliationMode: "REAL_TIME"
+    settlementWindow: "SIC"
+    correspondentBank: "UBS AG"
+    correspondentSwiftCode: "UBSWCHZH"
+    nostroAccountNumber: "UBS-SETTLE-SIC-001"
+    pairedBankCode: "SMBC"
+    pairedBankSwiftCode: "SMBCJPJT"
+    pairedVaultId: "SMBCJPJT_USD_CORRIDOR"
+    canonicalPairingId: "BAP-ABNUBS-CHF-001"
+    smbcPairingId: "BAP-ABNCHF-SMBC-001"
+    corridorVaultId: "ABNANL2A_CHF_CORRIDOR"
+    limits:
+      minimumBalance: 1000000
+      maximumBalance: 999999999999999
+      dailyTransactionLimit: 250000000000
+    authorizedSigners:
+      - "BW Maiden Governor"
+      - "settlement.executor@korenet.vip"
+
+  - nostroId: "NOSTRO-ABN-PHP-001"
+    bankCode: "ABN"
+    bankName: "ABN AMRO Bank N.V."
+    swiftCode: "ABNANL2A"
+    currency: "PHP"
+    country: "NL"
+    region: "APAC"
+    accountType: "NOSTRO"
+    status: "ACTIVE"
+    reconciliationMode: "REAL_TIME"
+    settlementWindow: "PCHC"
+    correspondentBank: "Metropolitan Bank & Trust Company"
+    correspondentSwiftCode: "MBTCPHMM"
+    nostroAccountNumber: "METRO-SETTLE-PCHC-001"
+    pairedBankCode: "SMBC"
+    pairedBankSwiftCode: "SMBCJPJT"
+    pairedVaultId: "SMBCJPJT_USD_CORRIDOR"
+    canonicalPairingId: "BAP-ABNMBTC-PHP-001"
+    smbcPairingId: "BAP-ABNPHP-SMBC-001"
+    corridorVaultId: "ABNANL2A_PHP_CORRIDOR"
+    limits:
+      minimumBalance: 1000000
+      maximumBalance: 999999999999999
+      dailyTransactionLimit: 250000000000
+    authorizedSigners:
+      - "BW Maiden Governor"
+      - "settlement.executor@korenet.vip"
+
+  - nostroId: "NOSTRO-ABN-CAD-001"
+    bankCode: "ABN"
+    bankName: "ABN AMRO Bank N.V."
+    swiftCode: "ABNANL2A"
+    currency: "CAD"
+    country: "NL"
+    region: "AMERICAS"
+    accountType: "NOSTRO"
+    status: "ACTIVE"
+    reconciliationMode: "REAL_TIME"
+    settlementWindow: "LYNX"
+    correspondentBank: "Royal Bank of Canada"
+    correspondentSwiftCode: "ROYCCAT2"
+    nostroAccountNumber: "RBC-NOSTRO-CAD"
+    pairedBankCode: "SMBC"
+    pairedBankSwiftCode: "SMBCJPJT"
+    pairedVaultId: "SMBCJPJT_USD_CORRIDOR"
+    canonicalPairingId: "BAP-ABNRBC-CAD-001"
+    smbcPairingId: "BAP-ABNCAD-SMBC-001"
+    corridorVaultId: "ABNANL2A_CAD_CORRIDOR"
+    limits:
+      minimumBalance: 1000000
+      maximumBalance: 999999999999999
+      dailyTransactionLimit: 250000000000
+    authorizedSigners:
+      - "BW Maiden Governor"
+      - "settlement.executor@korenet.vip"
+
+# ============================================================
+# RECONCILIATION SETTINGS
+# ============================================================
 reconciliation:
-  defaultMode: REAL_TIME
+  defaultMode: "REAL_TIME"
   schedules:
     realTime:
-      interval: PT1M
+      interval: "PT1M"
       tolerance: 0.01
     endOfDay:
-      time: '23:30'
-      timezone: UTC
+      time: "23:30"
+      timezone: "UTC"
       tolerance: 0.05
     weekly:
       dayOfWeek: 5
-      time: '18:00'
-      timezone: UTC
+      time: "18:00"
+      timezone: "UTC"
   alerting:
     mismatchThreshold: 0.01
     balanceAlertThreshold: 1000000
     notificationChannels:
-    - email
-    - slack
-    - sentinel
+      - "email"
+      - "slack"
+      - "sentinel"
   auditTrail:
     enabled: true
     retentionDays: 2555
     immutable: true
-lastConvergenceWiring: '2026-12-11T17:40:42+00:00'

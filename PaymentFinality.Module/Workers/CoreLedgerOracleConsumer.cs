@@ -1,13 +1,9 @@
 using System;
-using System.Text;
-using System.Text.Json;
 using System.Text.Json.Serialization;
 using System.Threading;
 using System.Threading.Tasks;
-using Azure.Messaging.ServiceBus;
 using Common.Fabric.Audit;
 using Common.Fabric.Messaging;
-using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
@@ -33,40 +29,15 @@ namespace PaymentFinality.Module.Workers
         private readonly IMessageBus _bus;
         private readonly IServiceScopeFactory _scopeFactory;
         private readonly ILogger<CoreLedgerOracleConsumer> _logger;
-        private readonly ServiceBusClient? _railEventsClient;
-        private readonly ServiceBusSender? _railEventsSender;
 
         public CoreLedgerOracleConsumer(
             IMessageBus bus,
             IServiceScopeFactory scopeFactory,
-            IConfiguration configuration,
             ILogger<CoreLedgerOracleConsumer> logger)
         {
             _bus = bus;
             _scopeFactory = scopeFactory;
             _logger = logger;
-
-            // rail-events is the bank-agent instruction plane and is deliberately plain JSON:
-            // the Python bank agents cannot decrypt Common.Fabric IMessageBus envelopes. Use
-            // the same WI-first client factory as the API publisher, but keep the encrypted
-            // IMessageBus for consuming core-ledger-entries.
-            var railEventsClient = ServiceBusClientFactory.Create(
-                configuration,
-                logger,
-                new ServiceBusClientFactoryOptions
-                {
-                    ConfigurationSection = "Events:ServiceBus",
-                    ClientLabel = "core-ledger-oracle-rail-events",
-                });
-            if (railEventsClient is null)
-            {
-                _logger.LogError("ORACLE: no Service Bus client available for plain rail-events publication; dispatch triggers will be audited but not delivered");
-            }
-            else
-            {
-                _railEventsClient = railEventsClient;
-                _railEventsSender = railEventsClient.CreateSender("rail-events");
-            }
         }
 
         protected override async Task ExecuteAsync(CancellationToken stoppingToken)
@@ -147,29 +118,22 @@ namespace PaymentFinality.Module.Workers
                 {
                     var instruction = new
                     {
-                        messageType = "PAYMENT_INSTRUCTION",
-                        eventType = "INSTRUCTION_DISPATCHED",
+                        eventType = "PAYMENT_INSTRUCTION",
                         bankId = evt.DebtorBank,
                         trn = evt.Trn,
                         koreId = evt.KoreId,
                         instructionId = evt.TransactionId,
-                        endToEndId = evt.TransactionId,
                         correlationId = evt.CorrelationId ?? evt.TransactionId,
-                        causationId = evt.OrchestrationId,
                         amount = evt.Amount,
                         currency = evt.Currency,
-                        debitAccountId = evt.DebitAccountId,
-                        creditAccountId = evt.CreditAccountId,
-                        vaultId = evt.VaultId,
                         debtorBank = evt.DebtorBank,
                         creditorBank = evt.CreditorBank,
                         rail = evt.Rail,
                         settlementRef = evt.SettlementRef,
                         source = "universal-settlement-oracle",
-                        orchestrationId = evt.OrchestrationId,
-                        dispatchedAt = DateTime.UtcNow
+                        orchestrationId = evt.OrchestrationId
                     };
-                    await PublishRailInstructionAsync(instruction, evt);
+                    await _bus.PublishAsync("rail-events", instruction, $"{evt.Trn}-dispatch");
                     await audit.LogAsync("OracleDispatchPublished", new
                     {
                         trn = evt.Trn,
@@ -185,29 +149,7 @@ namespace PaymentFinality.Module.Workers
             {
                 _logger.LogError(ex, "ORACLE: pickup processing failed for TRN {Trn}", evt.Trn);
                 await audit.LogAsync("OracleCoreLedgerPickupFailed", new { trn = evt.Trn, evt.TransactionId, error = ex.Message });
-                throw;
             }
-        }
-
-        private async Task PublishRailInstructionAsync(object instruction, CoreLedgerEntryEvent evt)
-        {
-            if (_railEventsSender is null)
-                throw new InvalidOperationException("rail-events plain publisher is not configured");
-
-            var bankId = evt.DebtorBank?.Trim().ToUpperInvariant();
-            if (string.IsNullOrWhiteSpace(bankId))
-                throw new InvalidOperationException("core-ledger entry has no debtorBank; rail-events instruction would be unattributable");
-
-            var message = new ServiceBusMessage(Encoding.UTF8.GetBytes(JsonSerializer.Serialize(instruction)))
-            {
-                Subject = "rail-events",
-                ContentType = "application/json",
-                MessageId = $"{evt.Trn}-dispatch",
-                CorrelationId = evt.CorrelationId ?? evt.TransactionId
-            };
-            message.ApplicationProperties["bankId"] = bankId;
-            EventEnvelopeStamping.Apply(message, instruction, "service:universal-settlement-oracle");
-            await _railEventsSender.SendMessageAsync(message);
         }
 
         private sealed class CoreLedgerEntryEvent
@@ -220,9 +162,6 @@ namespace PaymentFinality.Module.Workers
             [JsonPropertyName("correlationId")] public string? CorrelationId { get; set; }
             [JsonPropertyName("amount")] public decimal Amount { get; set; }
             [JsonPropertyName("currency")] public string? Currency { get; set; }
-            [JsonPropertyName("debitAccountId")] public string? DebitAccountId { get; set; }
-            [JsonPropertyName("creditAccountId")] public string? CreditAccountId { get; set; }
-            [JsonPropertyName("vaultId")] public string? VaultId { get; set; }
             [JsonPropertyName("debtorBank")] public string? DebtorBank { get; set; }
             [JsonPropertyName("creditorBank")] public string? CreditorBank { get; set; }
             [JsonPropertyName("rail")] public string? Rail { get; set; }

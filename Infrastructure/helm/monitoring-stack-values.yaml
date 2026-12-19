@@ -1,7 +1,7 @@
 
 grafana:
   enabled: true
-  adminPassword: "KoreNet2025Secure!"
+  adminPassword: "<redacted:rotate>"
   persistence:
     enabled: true
     size: 10Gi

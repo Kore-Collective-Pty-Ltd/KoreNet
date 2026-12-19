@@ -574,11 +574,7 @@ def _get_m365_scopes() -> list:
 # ──────────────────────────── Main Auth Blueprint ────────────────────────────
 
 
-def register_auth(
-    app: Flask,
-    service_name: str = "KoreNet Portal",
-    observability_service: str | None = None,
-) -> None:
+def register_auth(app: Flask, service_name: str = "KoreNet Portal") -> None:
     """Register authentication on a Flask app.
 
     Adds:
@@ -773,7 +769,7 @@ def register_auth(
             flow = msal_app.initiate_auth_code_flow(
                 scopes=_get_m365_scopes(),
                 redirect_uri=callback_url,
-                prompt="select_account",
+                prompt="select_account" if request.args.get("switch") == "1" else None,
             )
             # Persist the OAuth state cookie through the round-trip to
             # login.microsoftonline.com; a non-permanent cookie here is the
@@ -1073,7 +1069,7 @@ def register_auth(
         from korenet_observability import CorrelationContext as _CorCtx
         from korenet_observability import KoreObservability
 
-        _obs_service = observability_service or (
+        _obs_service = (
             service_name.lower()
             .replace(" ", "-")
             .replace("·", "")
@@ -1183,6 +1179,24 @@ def register_auth(
             return (
                 jsonify({"error": "unauthorized", "detail": "Authentication required"}),
                 401,
+            )
+
+        # Browser navigation reuses the existing Entra session when permitted.
+        if (
+            request.method == "GET"
+            and tenant_id
+            and client_id
+            and client_secret
+            and request.headers.get("Sec-Fetch-Dest", "document") == "document"
+            and "text/html" in request.headers.get("Accept", "")
+        ):
+            return redirect(
+                url_for(
+                    "korenet_auth.login_m365",
+                    next=_safe_ui_next_url(
+                        request.full_path if request.query_string else path
+                    ),
+                )
             )
 
         return redirect(f"/auth/login?next={path}")

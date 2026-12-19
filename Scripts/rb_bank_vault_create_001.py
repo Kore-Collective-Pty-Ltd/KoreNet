@@ -10,14 +10,27 @@ from __future__ import annotations
 
 import json
 import os
-import sys
 import re
+import sys
+from contextlib import closing
 from datetime import datetime, timezone
 from typing import Any
+
+_SCRIPTS_DIR = os.path.dirname(os.path.abspath(__file__))
+if _SCRIPTS_DIR not in sys.path:
+    sys.path.insert(0, _SCRIPTS_DIR)
+
+from _sql_env import connect as _sql_connect  # noqa: E402
+from _sql_env import try_sql_connection_string as _sql_connstr_opt  # noqa: E402
 
 RUNBOOK_ID = "RB-BANK-VAULT-CREATE-001"
 EXPECTED_PHRASE = f"CONFIRM RUNBOOK EXECUTION: {RUNBOOK_ID}"
 REQUESTED_ACTION = "CREATE_DECLARED_BANK_VAULT_ZERO_BALANCE"
+
+# Azure SQL (PostgreSQL is retired). The catalogue is pinned so a connection
+# string naming any other database cannot silently redirect the write.
+SQL_ENV_VAR = "KORENET_SQL_CONNECTION_STRING"
+DATABASE = "KoreNetProd"
 
 DECLARATION_ROOT = "config/vaults/"
 VAULT_ID_PATTERN = re.compile(r"^[A-Z0-9][A-Z0-9_-]{2,63}$")
@@ -65,39 +78,44 @@ VAULT_TYPES = {
     "operational": 7,
 }
 
+# ``ON CONFLICT ... DO NOTHING`` becomes an existence-guarded INSERT; the
+# key-range lock (UPDLOCK, HOLDLOCK) closes the check-then-insert race exactly
+# as the unique index did, and a case-variant key is skipped (rowcount 0, which
+# fails closed below) rather than duplicated. text[] columns are stored as JSON
+# arrays on Azure SQL, so the empty array literal is '[]'.
 INSERT_VAULT_SQL = r"""
-INSERT INTO fabric.Vaults (
-    Id, Balance, EncryptedOwnerId, VaultType, IsPayLockXVault, MultiSigThreshold,
-    AuthorizedSigners, WeeklyLimit, DailyLimit, PerTxLimit, CallableInsuranceBondId,
-    Jurisdiction, RegulatoryComplianceLevel, CreatedAt, LastModified, AuditTrail,
-    IsLocked, Currency, VaultName, PairedWallets, IssuedCards, OwnerId,
-    OrganizationType, EnableInfinityFeatures, EnableDrawdownManagement,
-    EnableImmediateSettlement, Custodian, IntegrationTags, SecondaryCustodians,
-    JointOwners, OwnershipTier, OwnershipEvidenceRef
+INSERT INTO fabric.[Vaults] (
+    [Id], [OwnerId], [Balance], [VaultType], [OrganizationType],
+    [IsPayLockXVault], [MultiSigThreshold], [AuthorizedSigners],
+    [WeeklyLimit], [DailyLimit], [PerTxLimit], [RegulatoryComplianceLevel],
+    [CreatedAt], [LastModified], [AuditTrail], [IsLocked], [Currency],
+    [VaultName], [PairedWallets], [IssuedCards], [IntegrationTags]
 )
-SELECT ?, 0, NULL, ?, 0, 1,
-       '[]', 0, 0, 0, NULL,
-       NULL, 'QUARANTINED', SYSUTCDATETIME(), SYSUTCDATETIME(), ?,
-       1, ?, ?, '[]', '[]', ?,
-       0, 0, 0,
-       0, '', ?, '[]',
-       '[]', 0, ''
-WHERE NOT EXISTS (SELECT 1 FROM fabric.Vaults WHERE Id = ?)
+SELECT
+    ?, ?, 0, ?, 0, 0, 1, N'[]', 0, 0, 0, N'QUARANTINED',
+    SYSUTCDATETIME(), SYSUTCDATETIME(), ?, 1, ?, ?, N'[]', N'[]', ?
+WHERE NOT EXISTS (
+    SELECT 1 FROM fabric.[Vaults] WITH (UPDLOCK, HOLDLOCK)
+    WHERE [Id] = ?
+)
 """
 
 INSERT_BALANCE_SQL = r"""
-INSERT INTO fabric.VaultBalances
-    (VaultId, Currency, AvailableBalance, ReservedBalance, UpdatedAt)
+INSERT INTO fabric.[VaultBalances]
+    ([VaultId], [Currency], [AvailableBalance], [ReservedBalance], [UpdatedAt])
 SELECT ?, ?, 0, 0, SYSUTCDATETIME()
-WHERE NOT EXISTS (SELECT 1 FROM fabric.VaultBalances WHERE VaultId = ?)
+WHERE NOT EXISTS (
+    SELECT 1 FROM fabric.[VaultBalances] WITH (UPDLOCK, HOLDLOCK)
+    WHERE [VaultId] = ?
+)
 """
 
 VERIFY_SQL = r"""
-SELECT v.Balance, v.IsLocked, v.Currency, v.DailyLimit, v.PerTxLimit,
-       v.WeeklyLimit, b.AvailableBalance, b.ReservedBalance
-  FROM fabric.Vaults v
-  JOIN fabric.VaultBalances b ON b.VaultId = v.Id
- WHERE v.Id = ?
+SELECT v.[Balance], v.[IsLocked], v.[Currency], v.[DailyLimit], v.[PerTxLimit],
+       v.[WeeklyLimit], b.[AvailableBalance], b.[ReservedBalance]
+  FROM fabric.[Vaults] v
+  JOIN fabric.[VaultBalances] b ON b.[VaultId] = v.[Id]
+ WHERE v.[Id] COLLATE Latin1_General_100_BIN2 = ?
 """
 
 
@@ -125,6 +143,14 @@ def emit(status: str, correlation_id: str, reason: str, **extra: Any) -> None:
 def fail(correlation_id: str, reason: str, **extra: Any) -> None:
     emit("FAILED", correlation_id, reason, **extra)
     raise SystemExit(1)
+
+
+def connect_sql(raw: str, correlation_id: str):
+    """Open a transactional (autocommit off) Azure SQL connection."""
+    try:
+        return _sql_connect(raw, autocommit=False, timeout=30, database=DATABASE)
+    except ImportError as exc:
+        fail(correlation_id, "pyodbc is required", error=str(exc))
 
 
 def parse_parameters(correlation_id: str) -> dict[str, Any]:
@@ -276,7 +302,7 @@ def resolve_declared_vault(
         "currency": currency,
         "vaultType": VAULT_TYPES[type_name],
         "vaultName": entry.get("vault_name") or entry.get("bank_name") or declaration.get("bank", {}).get("name") or vault_id,
-        "ownerId": parameters.get("ownerId") if isinstance(parameters.get("ownerId"), str) else str(declaration.get("ownerEntity") or ""),
+        "ownerId": parameters.get("ownerId") if isinstance(parameters.get("ownerId"), str) else "",
     }
 
 
@@ -287,126 +313,128 @@ def run() -> None:
     declaration = load_declaration(parameters, correlation_id)
     plan = resolve_declared_vault(declaration, parameters, correlation_id)
 
-    connection_string = os.environ.get("KORENET_PG_CONNECTION_STRING", "")
+    connection_string = _sql_connstr_opt(SQL_ENV_VAR)
     if not connection_string:
-        fail(correlation_id, "KORENET_PG_CONNECTION_STRING is required")
-    repo_root = os.environ.get("KORENET_REPO_ROOT", os.getcwd())
-    if repo_root not in sys.path:
-        sys.path.insert(0, repo_root)
-    try:
-        from korenet_infrastructure.persistence.sync_ledger_schema import pyodbc_connect
-    except ImportError as exc:
-        fail(correlation_id, "canonical pyodbc connector is required", error=str(exc))
-
-    connection = pyodbc_connect(connection_string, timeout=60)
-    try:
-        connection.autocommit = False
-        cursor = connection.cursor()
-        cursor.execute("SET TRANSACTION ISOLATION LEVEL SERIALIZABLE")
-        cursor.execute(
-            'SELECT 1 FROM fabric.Vaults WHERE Id = ?', (plan["vaultId"],)
+        fail(correlation_id, f"{SQL_ENV_VAR} is required")
+    if re.match(r"(?i)^\s*postgres(ql)?://", connection_string):
+        fail(
+            correlation_id,
+            "connection string is not an Azure SQL connection string; PostgreSQL is retired",
         )
-        already_exists = cursor.fetchone() is not None
 
-        if not should_execute:
-            emit(
-                "DRY_RUN",
-                correlation_id,
-                "vault creation plan generated",
-                alreadyExists=already_exists,
-                plan=plan,
+    # closing() releases the connection; the inner ``with connection`` commits on
+    # a clean exit and rolls back on any exception, including fail()'s SystemExit.
+    with closing(connect_sql(connection_string, correlation_id)) as connection, connection:
+        with connection.cursor() as cursor:
+            # SERIALIZABLE, as before. SQL Server has no session read-only mode;
+            # the dry-run path issues only a SELECT and always rolls back.
+            cursor.execute("SET TRANSACTION ISOLATION LEVEL SERIALIZABLE")
+            cursor.execute(
+                'SELECT 1 FROM fabric.[Vaults] WHERE [Id] COLLATE Latin1_General_100_BIN2 = ?',
+                (plan["vaultId"],),
             )
-            connection.rollback()
-            return
+            already_exists = cursor.fetchone() is not None
 
-        if already_exists:
-            connection.rollback()
+            if not should_execute:
+                emit(
+                    "DRY_RUN",
+                    correlation_id,
+                    "vault creation plan generated",
+                    alreadyExists=already_exists,
+                    plan=plan,
+                )
+                connection.rollback()
+                return
+
+            if already_exists:
+                connection.rollback()
+                emit(
+                    "COMPLETED",
+                    correlation_id,
+                    "vault already exists; nothing to create",
+                    createdVaults=0,
+                    vaultId=plan["vaultId"],
+                )
+                return
+
+            audit = json.dumps(
+                {
+                    "event": "BANK_VAULT_CREATED_ZERO_BALANCE_LOCKED",
+                    "correlationId": correlation_id,
+                    "swiftBic": plan["bic"],
+                    "declarationRef": parameters.get("bankDeclarationRef"),
+                },
+                separators=(",", ":"),
+            )
+            tags = [
+                "bank-vault-create",
+                "zero-balance",
+                "locked",
+                f"bic-{plan['bic'].lower()}",
+            ]
+            cursor.execute(
+                INSERT_VAULT_SQL,
+                (
+                    plan["vaultId"],
+                    plan["ownerId"],
+                    plan["vaultType"],
+                    audit,
+                    plan["currency"],
+                    plan["vaultName"],
+                    json.dumps(tags, separators=(",", ":")),
+                    plan["vaultId"],
+                ),
+            )
+            if cursor.rowcount != 1:
+                connection.rollback()
+                fail(correlation_id, "vault insert did not affect exactly one row")
+
+            cursor.execute(
+                INSERT_BALANCE_SQL,
+                (plan["vaultId"], plan["currency"], plan["vaultId"]),
+            )
+            if cursor.rowcount != 1:
+                connection.rollback()
+                fail(correlation_id, "balance insert did not affect exactly one row")
+
+            cursor.execute(VERIFY_SQL, (plan["vaultId"],))
+            row = cursor.fetchone()
+            if row is None:
+                connection.rollback()
+                fail(correlation_id, "created vault could not be read back")
+            balance, is_locked, currency, daily, per_tx, weekly, available, reserved = row
+            if (
+                balance != 0
+                or available != 0
+                or reserved != 0
+                or not is_locked
+                or currency != plan["currency"]
+                or daily != 0
+                or per_tx != 0
+                or weekly != 0
+            ):
+                connection.rollback()
+                fail(
+                    correlation_id,
+                    "post-create invariant failed",
+                    balance=balance,
+                    isLocked=is_locked,
+                    currency=currency,
+                    availableBalance=available,
+                    reservedBalance=reserved,
+                )
+
+            connection.commit()
             emit(
                 "COMPLETED",
                 correlation_id,
-                "vault already exists; nothing to create",
-                createdVaults=0,
+                "bank vault created locked at zero balance",
+                createdVaults=1,
                 vaultId=plan["vaultId"],
+                swiftBic=plan["bic"],
+                currency=plan["currency"],
+                isLocked=True,
             )
-            return
-
-        audit = json.dumps(
-            {
-                "event": "BANK_VAULT_CREATED_ZERO_BALANCE_LOCKED",
-                "correlationId": correlation_id,
-                "swiftBic": plan["bic"],
-                "declarationRef": parameters.get("bankDeclarationRef"),
-            },
-            separators=(",", ":"),
-        )
-        tags = [
-            "bank-vault-create",
-            "zero-balance",
-            "locked",
-            f"bic-{plan['bic'].lower()}",
-        ]
-        cursor.execute(
-            INSERT_VAULT_SQL,
-            (
-                plan["vaultId"],
-                plan["vaultType"],
-                audit,
-                plan["currency"],
-                plan["vaultName"],
-                plan["ownerId"],
-                json.dumps(tags),
-                plan["vaultId"],
-            ),
-        )
-        if cursor.rowcount != 1:
-            connection.rollback()
-            fail(correlation_id, "vault insert did not affect exactly one row")
-
-        cursor.execute(INSERT_BALANCE_SQL, (plan["vaultId"], plan["currency"], plan["vaultId"]))
-        if cursor.rowcount != 1:
-            connection.rollback()
-            fail(correlation_id, "balance insert did not affect exactly one row")
-
-        cursor.execute(VERIFY_SQL, (plan["vaultId"],))
-        row = cursor.fetchone()
-        if row is None:
-            connection.rollback()
-            fail(correlation_id, "created vault could not be read back")
-        balance, is_locked, currency, daily, per_tx, weekly, available, reserved = row
-        if (
-            balance != 0
-            or available != 0
-            or reserved != 0
-            or not is_locked
-            or currency != plan["currency"]
-            or daily != 0
-            or per_tx != 0
-            or weekly != 0
-        ):
-            connection.rollback()
-            fail(
-                correlation_id,
-                "post-create invariant failed",
-                balance=balance,
-                isLocked=is_locked,
-                currency=currency,
-                availableBalance=available,
-                reservedBalance=reserved,
-            )
-
-        connection.commit()
-        emit(
-            "COMPLETED",
-            correlation_id,
-            "bank vault created locked at zero balance",
-            createdVaults=1,
-            vaultId=plan["vaultId"],
-            swiftBic=plan["bic"],
-            currency=plan["currency"],
-            isLocked=True,
-        )
-    finally:
-        connection.close()
 
 
 if __name__ == "__main__":

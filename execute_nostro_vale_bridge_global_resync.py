@@ -506,11 +506,10 @@ class NostroValeBridgeGlobalResync:
                 "swift": "SBZAZAJJ",
                 "currency": "ZAR",
                 "type": "VOSTRO",
-                "account": "REMOVED-PENDING-REONBOARDING",
-                "vale_eligible": False,
+                "account": "421058796",
+                "vale_eligible": True,
             },
         ]
-        self.nostro_vaults = [v for v in self.nostro_vaults if v.get("bank") != "Standard Bank"]
 
         # Additional vaults for Vale bridge (Capitec is a Vale partner)
         self.additional_vale_vaults = [

@@ -1,5 +1,5 @@
 -- Insert Tyme card into production database using correct PascalCase table names
--- Card: 4847956084075078, Vault: 550e8400-e29b-41d4-a716-446655440000
+-- Card: 484795XXXXXX5078, Vault: 550e8400-e29b-41d4-a716-446655440000
 
 -- Insert card record
 INSERT INTO "CardRecords" (

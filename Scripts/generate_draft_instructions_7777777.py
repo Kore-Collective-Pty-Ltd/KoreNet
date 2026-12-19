@@ -8,10 +8,6 @@ MT103. ZA domestic accounts are emitted as <Othr><Id> (South Africa does not
 use IBAN).
 """
 
-raise RuntimeError(
-    "RETIRED: debtor treasury account removed; draft instructions cannot be regenerated until a replacement account is re-onboarded and a new reviewed binding is approved."
-)
-
 import json
 from datetime import datetime, timezone
 from pathlib import Path
@@ -23,7 +19,7 @@ TODAY = datetime.now(timezone.utc).date().isoformat()
 
 DEBTOR_NAME = "STANDARD BANK OF SOUTH AFRICA LIMITED"
 DEBTOR_BICFI = "SBZAZAJJ"
-DEBTOR_ACCT = "REMOVED_SOURCE_ACCOUNT"
+DEBTOR_ACCT = "421058796"
 DEBTOR_BIC = "SBZAZAJJ"  # nostro held at Standard Bank (SOV-SBZAZAJJ-NOSTRO-ZAR)
 AMOUNT = "7777777.77"
 

@@ -20,6 +20,7 @@ spec:
       labels:
         app: stp-module
         component: stp-service
+        azure.workload.identity/use: "true"
     spec:
       serviceAccountName: korenet-akskoreneet-korenet-api
       securityContext:
@@ -28,7 +29,7 @@ spec:
         fsGroup: 1000
       containers:
         - name: stp-module
-          image: korenetsacr.azurecr.io/stp-module:7.7.7@sha256:f4752452b8a317c64cafd42887826d70c0b99f75fa8e3a1634f4e40c297b4aac
+          image: korenetsacr.azurecr.io/stp-module:8.5.1@sha256:091a32360e8f2faf3e27a4b9e66b15d0673dae25d8ba4fd3f43db067f1050f30
           imagePullPolicy: Always
           ports:
             - containerPort: 8080
@@ -57,6 +58,48 @@ spec:
                 secretKeyRef:
                   name: korenet-secrets
                   key: encryption-key
+            # Azure SQL — durable STP persistence (transfers, KoreLedger,
+            # route certification registry). Fail-closed when absent.
+            - name: KORENET_SQL_CONNECTION_STRING
+              valueFrom:
+                secretKeyRef:
+                  name: korenet-secrets
+                  key: KORENET_SQL_CONNECTION_STRING
+            - name: ConnectionStrings__FabricSqlDb
+              valueFrom:
+                secretKeyRef:
+                  name: korenet-secrets
+                  key: ConnectionStrings__FabricSqlDb
+            # LICK HMAC — fleet-internal authentication to the korenet-api
+            # monolith (compliance engine, vault, treasury, payments pipeline)
+            - name: UNIVERSAL_LICK_HMAC_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: korenet-secrets
+                  key: UNIVERSAL_LICK_HMAC_KEY
+            - name: KORE_LICK_HMAC_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: korenet-secrets
+                  key: KORE_LICK_HMAC_KEY
+            - name: LICK__HmacKey
+              valueFrom:
+                secretKeyRef:
+                  name: korenet-secrets
+                  key: KORE_LICK_HMAC_KEY
+            # Fleet service JWT — scoped-endpoint auth to the korenet-api
+            # monolith (compliance engine, vault, treasury). HS256 minted
+            # in-pod, 300s lifetime, never persisted.
+            - name: KORENET_JWT_SECRET
+              valueFrom:
+                secretKeyRef:
+                  name: korenet-secrets
+                  key: KORENET_JWT_SECRET
+            - name: JWT_SECRET
+              valueFrom:
+                secretKeyRef:
+                  name: korenet-secrets
+                  key: KORENET_JWT_SECRET
           readinessProbe:
             httpGet:
               path: /healthz

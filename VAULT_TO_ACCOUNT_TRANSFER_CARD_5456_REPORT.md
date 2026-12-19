@@ -1,7 +1,7 @@
 # Vault to Account Transfer - Card 5456 Funding Report
 
 **Date**: October 8, 2025  
-**Card**: 4016000013075456 (****5456)  
+**Card**: 401600XXXXXX5456 (****5456)  
 **Vault**: 1560706447  
 **Account**: 1053597150  
 **Amount**: 1,000,000,000.00 ZAR
