@@ -24,7 +24,28 @@
     "exchange": "https://koreexchange.korenet.cloud"
    },
    "address": "0x6Bc64a1d9C066440Bd2dC2e1e0f1A584999651e7",
-   "addressStatus": "Production (verified on-chain 2026-11-02)"
+   "addressStatus": "Production (verified on-chain 2026-11-02)",
+   "chains": {
+    "korechain-7777": {
+     "address": "0x8acD7d74fAb15d673e029a2CabFFD2a818aab71b",
+     "deployBlock": 293,
+     "deployTxHash": "0x35500708c336e1bca8253db87573792c26a9f3aa8b1525433c2b0741889aa42f",
+     "monetaryLayer": "0x089eE185f26357ccaeb2F894e2dbdB0c1baC2c1f",
+     "dcM1Pair": "0x9b964106d3b340B2ABe0d6a10bfBD25D9651B8d1",
+     "admin": "0xfe0Df97e10f04CB100065334CD2117F01bAF6f90",
+     "note": "fresh fleet-administered instance; dormant 0x6Bc6 instance (foreign admin, supply 0) left untouched"
+    },
+    "amitis-7778": {
+     "address": "0x1f6C1AeE71f59946EbD0111C0ae6Eb058e96F4C1",
+     "deployBlock": 25,
+     "monetaryLayer": "0x6cbC84d710B9FD7Cd02aA4578375E4F2FcC3c162",
+     "dcM1Pair": "0x60Fb10605D9a3729351AD922B256b9452b444b9e",
+     "admin": "0x265552f4257fc4b89adcabd590aa94e49424b9e6"
+    },
+    "ethereum-mainnet": {
+     "status": "NOT_DEPLOYED 2026-12-19: no fleet key holds ETH on mainnet; registered address 0x6Bc64a1d has no mainnet code"
+    }
+   }
   },
   "KUSD": {
    "name": "KoreStable USD",
@@ -487,8 +508,8 @@
   "totalTokens": 4,
   "totalServices": 3,
   "allRegistered": true,
-  "lastUpdated": "2026-04-26T23:33:05.673Z"
+  "lastUpdated": "2026-12-19"
  },
- "lastVerifiedOnChain": "2026-11-02",
+ "lastVerifiedOnChain": "2026-12-19",
  "verifiedBlock": 178
 }

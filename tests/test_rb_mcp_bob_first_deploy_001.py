@@ -62,11 +62,11 @@ def test_manifest_and_workflow_are_fixed_and_fail_closed():
         encoding="utf-8"
     )
     assert (
-        "mcp/bob@sha256:1c955fa96afb49b5e2570e7ef58915541b4992ef61c509da8f3f2adae9066ef0"
+        "mcp/bob@sha256:8df77cecd40512ca1216ce6a38f46ec6b054f04dea5a27936a7f69f67d2fc9f2"
         in deployment
     )
     assert (
-        "EXPECTED_IMAGE: korenetsacr.azurecr.io/mcp/bob@sha256:1c955fa96afb49b5e2570e7ef58915541b4992ef61c509da8f3f2adae9066ef0"
+        "EXPECTED_IMAGE: korenetsacr.azurecr.io/mcp/bob@sha256:8df77cecd40512ca1216ce6a38f46ec6b054f04dea5a27936a7f69f67d2fc9f2"
         in workflow
     )
     assert 'auth-tls-verify-client: "on"' in (
