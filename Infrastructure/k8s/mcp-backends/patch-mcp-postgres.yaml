@@ -1,0 +1,49 @@
+# =============================================================================
+# Strategic-merge patch: mcp-postgres  (namespace: korenet-copilot)
+# -----------------------------------------------------------------------------
+# Adds:
+#   1. CSI volume that mounts the `mcp-backend-secrets` SecretProviderClass
+#      (this is what triggers the synced Kubernetes Secret to materialize).
+#   2. A read-only volumeMount.
+#   3. An env var sourced from the synced secret.
+#
+# Apply with:
+#   kubectl patch deploy mcp-postgres -n korenet-copilot \
+#     --type strategic --patch-file patch-mcp-postgres.yaml
+#
+# Rollback:
+#   kubectl rollout undo deploy/mcp-postgres -n korenet-copilot
+#
+# >>> TODO (OPS — confirm, do not assume) <<<
+# The env var NAME below (KORENET_PG_CONNECTION_STRING) is the conventional
+# KoreNet name, but the deployed image `mcp/postgres:1.0.0` is built OUTSIDE
+# this repo and its exact expected env var could NOT be verified here.
+# Confirm the precise variable the image reads for its Postgres connection and
+# adjust `name:` accordingly. The VALUE always comes from Key Vault — never inline.
+# =============================================================================
+spec:
+  template:
+    metadata:
+      labels:
+        azure.workload.identity/use: "true"
+    spec:
+      serviceAccountName: mcp-korenet-sa
+      volumes:
+        - name: mcp-backend-secrets
+          csi:
+            driver: secrets-store.csi.k8s.io
+            readOnly: true
+            volumeAttributes:
+              secretProviderClass: mcp-backend-secrets
+      containers:
+        - name: mcp-postgres
+          volumeMounts:
+            - name: mcp-backend-secrets
+              mountPath: /mnt/secrets-store
+              readOnly: true
+          env:
+            - name: KORENET_PG_CONNECTION_STRING   # TODO ops: confirm exact name for mcp/postgres:1.0.0
+              valueFrom:
+                secretKeyRef:
+                  name: mcp-backend-secrets
+                  key: KORENET_PG_CONNECTION_STRING

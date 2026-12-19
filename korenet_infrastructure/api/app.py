@@ -2741,6 +2741,17 @@ def create_app(
     app.include_router(payment_documentation_router)
     app.include_router(bank_docs_internal_router)
 
+    # Ops evidence pack generators — the .NET EvidencePackOpsController
+    # (api/v1/ops/evidence/*) is a pure forwarder onto these routes. The router
+    # existed but was never mounted, so every forwarded call — including the
+    # [AllowAnonymous] health probe — died with an upstream 404. Mounted WITHOUT
+    # a blanket auth dependency so GET /api/v1/ops/evidence/health stays public;
+    # the .NET gateway enforces [Authorize] on all non-health actions before
+    # forwarding, same posture as payment_documentation_router above.
+    from korenet_infrastructure.api.ops_evidence_router import ops_evidence_router
+
+    app.include_router(ops_evidence_router)
+
     # Bank Dashboard — overview/metrics/recent-transactions/connectivity-status
     # for mcp-bank-server; lives in api/fastapi, fail-closed impl. Import is
     # PYTHONPATH-independent (production sets PYTHONPATH=/app/api/fastapi:...,

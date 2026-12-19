@@ -1,0 +1,33 @@
+# Key Vault -> k8s secret sync for the Payment Confirmation Reconciler.
+#
+# Sources the operational Teams alert webhook from Azure Key Vault (koreconfigsa)
+# via the Secrets Store CSI driver, exactly like the sibling
+# inward-confirmation-ingestor. The webhook URL is a credential and is never
+# baked into a ConfigMap or image. Mounting the SPC volume in the deployment is
+# what triggers the CSI sync into the k8s secret referenced below.
+apiVersion: secrets-store.csi.x-k8s.io/v1
+kind: SecretProviderClass
+metadata:
+  name: payment-confirmation-reconciler-spc
+  namespace: default
+  labels:
+    app: payment-confirmation-reconciler
+spec:
+  provider: azure
+  parameters:
+    keyvaultName: koreconfigsa
+    tenantId: c44685be-fd01-4433-a3b6-c46d3e11b82c
+    usePodIdentity: "false"
+    useVMManagedIdentity: "true"
+    userAssignedIdentityID: 71ab2b92-a0c1-4c66-a3c7-868df99a822b
+    objects: |
+      array:
+        - |
+          objectName: teams-webhook-url
+          objectType: secret
+  secretObjects:
+    - secretName: payment-confirmation-reconciler-kv
+      type: Opaque
+      data:
+        - key: TEAMS_WEBHOOK_URL
+          objectName: teams-webhook-url

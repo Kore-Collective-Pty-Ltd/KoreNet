@@ -1,0 +1,43 @@
+# Deutsche approved pack runbook — RB-DEUTSCHE-APPROVED-PACK-001
+# Gated by exact confirmation phrase. Intended for approved pack orchestration.
+
+runbookId: RB-DEUTSCHE-APPROVED-PACK-001
+title: Deutsche Approved Pack Orchestration
+version: "1.0.0"
+risk: HIGH
+confirmationPhrase: "CONFIRM RUNBOOK EXECUTION: RB-DEUTSCHE-APPROVED-PACK-001"
+
+phases:
+  preflight:
+    name: Approval and gating verification
+    requires:
+      - exact_confirmation_phrase
+      - approval_ticket_present
+      - pnr_kill_switch_clear
+  execute:
+    name: Generate and publish Deutsche approved pack
+    endpoint: /api/v1/packs/deutsche/approved/execute
+    note: Skipped when parameters.dryRun is true
+  postflight:
+    name: Finality evidence and audit publication
+    emits:
+      - pack_manifest
+      - evidence_bundle
+      - settlement_finality_sitrep
+
+environment:
+  KORENET_API_URL: https://api.korenet.cloud
+  PNR_PREFLIGHT_URL: https://pnr.korenet.cloud
+  KORENET_SOVEREIGN_EVIDENCE_DIR: deployments/sovereign_evidence
+  auditTopic: korenet-infrastructure-errors
+  eventTopic: korenet-settlement-errors
+
+parameters:
+  required:
+    - approvalTicket
+    - packReference
+  optional:
+    - dryRun
+    - correlationId
+
+scriptPath: Scripts/execute_deutsche_approved_pack_001.py

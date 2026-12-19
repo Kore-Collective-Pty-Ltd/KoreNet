@@ -21,6 +21,7 @@ import yaml
 
 RUNBOOK_ID = "RB-SBS-ESWATINI-EDGE-OBSERVER-ROLLOUT-001"
 EXPECTED_PHRASE = f"CONFIRM RUNBOOK EXECUTION: {RUNBOOK_ID}"
+EXPECTED_REQUESTED_ACTION = "ROLLOUT_SBS_ESWATINI_EDGE_OBSERVER_SHADOW"
 AZURE_MANAGEMENT_SCOPE = "https://management.azure.com/.default"
 AZURE_MANAGEMENT_ENDPOINT = "https://management.azure.com"
 AKS_API_VERSION = "2024-10-01"
@@ -436,6 +437,18 @@ def validate_parameters(
         dns_zone_resource_id
     ):
         raise ValidationError("dnsZoneResourceId must identify the korenet.cloud zone")
+    intent = params.get("executionIntentObject")
+    if not isinstance(intent, dict):
+        raise ValidationError("executionIntentObject is required")
+    if intent.get("runbookId") not in (None, RUNBOOK_ID):
+        raise ValidationError("executionIntentObject.runbookId does not match this runbook")
+    if intent.get("requestedAction") != EXPECTED_REQUESTED_ACTION:
+        raise ValidationError(
+            f"executionIntentObject.requestedAction must be {EXPECTED_REQUESTED_ACTION}"
+        )
+    for flag in ("movesMoney", "financialExecution", "enablesPaymentRails", "linksVaults"):
+        if intent.get(flag) is not False:
+            raise ValidationError(f"executionIntentObject.{flag} must be false")
     bindings = params.get("bindings")
     if not isinstance(bindings, dict) or set(bindings) != set(BANKS):
         raise ValidationError(

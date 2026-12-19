@@ -1,0 +1,12 @@
+{
+  "bank": "ubs",
+  "stamp": "20261214T130924Z",
+  "zip": "KoreNation_UBS_Welcome_Pack_20261214T130924Z.zip",
+  "sha256": "853cdeffc80f279cc4a2eaaf452163ad503264c2fb73a53094e6f3432fc99423",
+  "fileCount": 24,
+  "membership": "FOUNDING",
+  "registeredMember": true,
+  "credentialScope": "sandbox-bootstrap",
+  "provenance": "LOCAL_IMPLEMENTATION",
+  "fabricated": false
+}

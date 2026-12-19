@@ -1,0 +1,1336 @@
+{
+ "wave": "universal-central-bank-5t",
+ "count": 190,
+ "recipients": [
+  {
+   "country": "AE",
+   "name": "CENTRAL BANK OF THE UAE",
+   "bic": "CBAUAEAA",
+   "allocation": "5T",
+   "uetr": "db2eb3e0-ad40-5cf8-8c0e-a60ff5d6c427"
+  },
+  {
+   "country": "AF",
+   "name": "AFGHANISTAN INTERNATIONAL BANK",
+   "bic": "AFIBAFKA",
+   "allocation": "5T",
+   "uetr": "15956319-2560-5966-9316-8b20f6f3ca58"
+  },
+  {
+   "country": "AG",
+   "name": "FIRSTCARIBBEAN INTERNATIONAL BANK (BARBADOS) LIMITED",
+   "bic": "FCIBAGAG",
+   "allocation": "5T",
+   "uetr": "4d81dc8b-6699-5750-a9f4-bf4369321e88"
+  },
+  {
+   "country": "AL",
+   "name": "BANK OF ALBANIA",
+   "bic": "STANALTA",
+   "allocation": "5T",
+   "uetr": "fbbcce6e-b7e0-55ef-a180-8c7382b76fb6"
+  },
+  {
+   "country": "AM",
+   "name": "CENTRAL BANK OF ARMENIA",
+   "bic": "CBRAAM22",
+   "allocation": "5T",
+   "uetr": "dbce4b77-fd49-547f-937b-02e0dc86e181"
+  },
+  {
+   "country": "AO",
+   "name": "BANK OF CHINA LIMITED LUANDA BRANCH",
+   "bic": "BKCHAOLU",
+   "allocation": "5T",
+   "uetr": "ee49f9fd-102b-5423-a399-48dac0d06adf"
+  },
+  {
+   "country": "AR",
+   "name": "BANK OF CHINA LIMITED SUCURSAL BUENOS AIRES",
+   "bic": "BKCHARBA",
+   "allocation": "5T",
+   "uetr": "cdd35e67-b201-5c28-9283-b6b2c5bb657a"
+  },
+  {
+   "country": "AS",
+   "name": "BANK OF HAWAII - AMERICAN SAMOA BRA NCH",
+   "bic": "BOHIASP1",
+   "allocation": "5T",
+   "uetr": "c436ccd2-9be3-5052-b76b-47e33f34ba48"
+  },
+  {
+   "country": "AT",
+   "name": "BANK OF CHINA (CENTRAL AND EASTERN EUROPE) LIMITED VIENNA BRANCH",
+   "bic": "BKCHATWW",
+   "allocation": "5T",
+   "uetr": "de6eaec3-8646-5f44-abda-7f00c9d9d026"
+  },
+  {
+   "country": "AU",
+   "name": "RESERVE BANK OF AUSTRALIA",
+   "bic": "RSBKAUFS",
+   "allocation": "5T",
+   "uetr": "fcc711d5-0cc6-5cd9-b7d1-b8e5e63fe0e2"
+  },
+  {
+   "country": "AZ",
+   "name": "CENTRAL BANK OF THE REPUBLIC OF AZERBAIJAN",
+   "bic": "NABZAZ2X",
+   "allocation": "5T",
+   "uetr": "b8064286-ebe4-550b-bbb2-661488f6705c"
+  },
+  {
+   "country": "BA",
+   "name": "CENTRAL BANK OF BOSNIA AND HERZEGOVINA",
+   "bic": "CBBSBA2A",
+   "allocation": "5T",
+   "uetr": "f03603bd-1879-5733-aded-411575eb01f0"
+  },
+  {
+   "country": "BB",
+   "name": "CENTRAL BANK OF BARBADOS",
+   "bic": "CBABBBBB",
+   "allocation": "5T",
+   "uetr": "8f7d5150-b9da-5979-a8ad-5e251a33fbc7"
+  },
+  {
+   "country": "BD",
+   "name": "NATIONAL BANK OF PAKISTAN",
+   "bic": "NBPABDDH",
+   "allocation": "5T",
+   "uetr": "2f797295-6942-5435-9efb-494c90db7db6"
+  },
+  {
+   "country": "BE",
+   "name": "STATE BANK OF INDIA",
+   "bic": "SBINBE2X",
+   "allocation": "5T",
+   "uetr": "bfbb4600-42ff-5024-bd96-025b1ecbea16"
+  },
+  {
+   "country": "BF",
+   "name": "BANK OF AFRICA - BURKINA FASO",
+   "bic": "AFRIBFBF",
+   "allocation": "5T",
+   "uetr": "7b9f08a0-71e3-5565-9ea8-db0c683ee6b5"
+  },
+  {
+   "country": "BG",
+   "name": "BULGARIAN NATIONAL BANK",
+   "bic": "BNBGBGSB",
+   "allocation": "5T",
+   "uetr": "ef67279d-54a1-5795-bf2b-71256db458c6"
+  },
+  {
+   "country": "BH",
+   "name": "CENTRAL BANK OF BAHRAIN",
+   "bic": "BMAGBHBA",
+   "allocation": "5T",
+   "uetr": "7fb764d3-eb5d-54e6-ab2a-e33f6636c39a"
+  },
+  {
+   "country": "BI",
+   "name": "BANK OF THE REPUBLIC OF BURUNDI",
+   "bic": "CBBBBIB1",
+   "allocation": "5T",
+   "uetr": "a03b7158-0dd3-53ae-ba83-1740acf7b54a"
+  },
+  {
+   "country": "BJ",
+   "name": "BANK OF AFRICA - BENIN",
+   "bic": "AFRIBJBJ",
+   "allocation": "5T",
+   "uetr": "3e32cc49-19cd-5cdd-8a7c-23c0eb22cf70"
+  },
+  {
+   "country": "BM",
+   "name": "THE BANK OF N.T. BUTTERFIELD AND SON LIMITED",
+   "bic": "BNTBBMHM",
+   "allocation": "5T",
+   "uetr": "7d991a82-d51b-53c7-8453-dadc3412e5ee"
+  },
+  {
+   "country": "BN",
+   "name": "BRUNEI DARUSSALAM CENTRAL BANK",
+   "bic": "AMBDBNBB",
+   "allocation": "5T",
+   "uetr": "a03f5583-4ea2-5d7c-975e-056604856182"
+  },
+  {
+   "country": "BO",
+   "name": "BANCO CENTRAL DE BOLIVIA",
+   "bic": "BCEBBOLP",
+   "allocation": "5T",
+   "uetr": "a39dbdef-7f87-5147-9b41-85c6bb5f8a18"
+  },
+  {
+   "country": "BR",
+   "name": "BANCO CENTRAL DO BRASIL",
+   "bic": "BCBRBRDF",
+   "allocation": "5T",
+   "uetr": "0720f39f-8ab6-53d2-8ad1-57cea87d6a79"
+  },
+  {
+   "country": "BS",
+   "name": "CENTRAL BANK OF THE BAHAMAS,THE",
+   "bic": "CBBHBSNS",
+   "allocation": "5T",
+   "uetr": "6cc28a8c-2b6c-56f9-a5ea-ace8e9963b8a"
+  },
+  {
+   "country": "BT",
+   "name": "BANK OF BHUTAN LIMITED",
+   "bic": "BHUBBTBT",
+   "allocation": "5T",
+   "uetr": "2c41f35e-8f55-5863-9cfd-45efc4e92f68"
+  },
+  {
+   "country": "BW",
+   "name": "BANK OF BOTSWANA",
+   "bic": "BBOTBWGX",
+   "allocation": "5T",
+   "uetr": "af462219-2ec2-5d47-ab1d-ac6e53e73075"
+  },
+  {
+   "country": "BY",
+   "name": "NATIONAL BANK OF REPUBLIC BELARUS",
+   "bic": "NBRBBY2X",
+   "allocation": "5T",
+   "uetr": "86e317cf-8e37-5a9f-8372-74d0af1a6abd"
+  },
+  {
+   "country": "BZ",
+   "name": "CENTRAL BANK OF BELIZE",
+   "bic": "CEBBBZBZ",
+   "allocation": "5T",
+   "uetr": "967f2319-c6c7-5812-85a0-bef506e61a87"
+  },
+  {
+   "country": "CA",
+   "name": "NATIONAL BANK FINANCIAL INC",
+   "bic": "LBGECAM1",
+   "allocation": "5T",
+   "uetr": "eb581031-8595-5faa-be4f-a8e171004760"
+  },
+  {
+   "country": "CD",
+   "name": "BANK OF AFRICA-RDC",
+   "bic": "AFRICDKS",
+   "allocation": "5T",
+   "uetr": "4ea04ef1-f218-566e-a0a7-d15f4d1a396a"
+  },
+  {
+   "country": "CH",
+   "name": "BANK OF CHINA LIMITED, GENEVA BRANCH",
+   "bic": "BKCHCHGE",
+   "allocation": "5T",
+   "uetr": "8b251a7a-8318-5726-a21f-8be8aee3ac82"
+  },
+  {
+   "country": "CI",
+   "name": "BANK OF AFRICA COTE D'IVOIRE",
+   "bic": "AFRICIAB",
+   "allocation": "5T",
+   "uetr": "9f6ade07-cced-5de0-ad14-c96d11c17516"
+  },
+  {
+   "country": "CK",
+   "name": "BANK OF THE COOK ISLANDS LIMITED",
+   "bic": "BCKICKCR",
+   "allocation": "5T",
+   "uetr": "9bc8c460-e3fa-58cf-a738-602ee1de3a78"
+  },
+  {
+   "country": "CL",
+   "name": "BANCO CENTRAL DE CHILE",
+   "bic": "BCECCLB1",
+   "allocation": "5T",
+   "uetr": "9a958d88-97b7-5a8c-b79f-69d34076bb58"
+  },
+  {
+   "country": "CN",
+   "name": "STATE BANK OF INDIA",
+   "bic": "SBINCNSH",
+   "allocation": "5T",
+   "uetr": "7f9510c7-21c9-5656-a6dd-eedc4312f609"
+  },
+  {
+   "country": "CR",
+   "name": "BANCO CENTRAL DE COSTA RICA",
+   "bic": "BCCRCRSJ",
+   "allocation": "5T",
+   "uetr": "1231fec8-4fb5-51ca-b8c1-8db285da0fa4"
+  },
+  {
+   "country": "CU",
+   "name": "BANCO CENTRAL DE CUBA",
+   "bic": "BCCUCUHH",
+   "allocation": "5T",
+   "uetr": "6e321dbb-3a61-5e11-8d3d-2f48fc63e87a"
+  },
+  {
+   "country": "CW",
+   "name": "FIRSTCARIBBEAN INTERNATIONAL BANK (CURACAO) N.V.",
+   "bic": "FCIBCWC2",
+   "allocation": "5T",
+   "uetr": "dfd3e640-79ac-5140-9636-7c42f11ef49e"
+  },
+  {
+   "country": "CY",
+   "name": "CENTRAL BANK OF CYPRUS",
+   "bic": "CBCYCY2N",
+   "allocation": "5T",
+   "uetr": "e758512e-c6e8-59b6-9411-606acf2c9e23"
+  },
+  {
+   "country": "CZ",
+   "name": "WESTERN UNION INTERNATIONAL BANK",
+   "bic": "WEUICZP1",
+   "allocation": "5T",
+   "uetr": "55b89b33-d83f-5930-8da2-1c3fa913103d"
+  },
+  {
+   "country": "DE",
+   "name": "EUROPEAN CENTRAL BANK",
+   "bic": "ECBFDEFF",
+   "allocation": "5T",
+   "uetr": "6bd8276a-7831-5ef4-b526-e34ffc7055be"
+  },
+  {
+   "country": "DJ",
+   "name": "CAC INTERNATIONAL BANK",
+   "bic": "CACDDJJD",
+   "allocation": "5T",
+   "uetr": "b7c76c80-c201-5554-a8ba-c7ba989db426"
+  },
+  {
+   "country": "DO",
+   "name": "CENTRAL BANK OF THE DOMINICAN REPUBLIC",
+   "bic": "BCRDDOSX",
+   "allocation": "5T",
+   "uetr": "039da033-31fd-515e-ac8d-315d9a5aa70c"
+  },
+  {
+   "country": "DZ",
+   "name": "BANK OF ALGERIA",
+   "bic": "BALGDZAL",
+   "allocation": "5T",
+   "uetr": "3da3cc5c-8911-561b-8ca5-1ef50633deeb"
+  },
+  {
+   "country": "EC",
+   "name": "BANCO CENTRAL DEL ECUADOR",
+   "bic": "BCENECEQ",
+   "allocation": "5T",
+   "uetr": "abc79f00-3b41-5fb7-9bf3-a4ec24c43dd4"
+  },
+  {
+   "country": "EE",
+   "name": "EESTI PANK (BANK OF ESTONIA)",
+   "bic": "EPBEEE2X",
+   "allocation": "5T",
+   "uetr": "0cc2e92d-2bbd-56d2-a5b6-d802ada4959d"
+  },
+  {
+   "country": "EG",
+   "name": "CENTRAL BANK OF EGYPT CAIRO",
+   "bic": "CBEGEGCA",
+   "allocation": "5T",
+   "uetr": "1eb3c88e-4b05-593d-9052-24c9e7d03585"
+  },
+  {
+   "country": "ER",
+   "name": "BANK OF ERITREA",
+   "bic": "BOERERAI",
+   "allocation": "5T",
+   "uetr": "8262da8e-feb3-51ea-add6-20ce6cda3b84"
+  },
+  {
+   "country": "ES",
+   "name": "NATIONAL BANK OF CUBA SA",
+   "bic": "BNACESM1",
+   "allocation": "5T",
+   "uetr": "ad3fc827-8428-53aa-8207-213d407777a0"
+  },
+  {
+   "country": "ET",
+   "name": "ADDIS INTERNATIONAL BANK S.C.",
+   "bic": "ABSCETAA",
+   "allocation": "5T",
+   "uetr": "d0338f17-54f1-56b5-bcb2-f202b2179559"
+  },
+  {
+   "country": "FI",
+   "name": "BANK OF ALAND P.L.C.",
+   "bic": "AABAFI22",
+   "allocation": "5T",
+   "uetr": "1b12f4bc-1f2a-5975-be80-b2624a820b3c"
+  },
+  {
+   "country": "FJ",
+   "name": "RESERVE BANK OF FIJI",
+   "bic": "RBFJFJFJ",
+   "allocation": "5T",
+   "uetr": "36ba271c-1c95-5dd7-9425-2dbac8c2177b"
+  },
+  {
+   "country": "FM",
+   "name": "BANK OF HAWAII - POHNPEI BRANCH",
+   "bic": "BOHIFMP1",
+   "allocation": "5T",
+   "uetr": "11801535-7877-5b94-aa4f-ed06ee337760"
+  },
+  {
+   "country": "FR",
+   "name": "NATIONAL BANK OF KUWAIT FRANCE SA",
+   "bic": "NBOKFRPP",
+   "allocation": "5T",
+   "uetr": "247c9936-44b2-59a1-8b88-834f1426ee68"
+  },
+  {
+   "country": "GB",
+   "name": "QATAR NATIONAL BANK (Q.P.S.C.)",
+   "bic": "QNBAGB2L",
+   "allocation": "5T",
+   "uetr": "1f115568-508c-53c4-8f15-e8be927dacb4"
+  },
+  {
+   "country": "GE",
+   "name": "NATIONAL BANK OF GEORGIA",
+   "bic": "BNLNGE22",
+   "allocation": "5T",
+   "uetr": "c6f09a60-7214-5e5e-9400-51b1285a5460"
+  },
+  {
+   "country": "GG",
+   "name": "NATIONAL BANK OF GREECE SA GUERNSEY BRANCH",
+   "bic": "ETHNGGS1",
+   "allocation": "5T",
+   "uetr": "22cc89a3-785d-5f9a-95d2-0c78b895d38a"
+  },
+  {
+   "country": "GH",
+   "name": "BANK OF GHANA",
+   "bic": "BAGHGHA3",
+   "allocation": "5T",
+   "uetr": "9f23c84f-8cd1-545c-8b90-36d680b38c8a"
+  },
+  {
+   "country": "GI",
+   "name": "GIBRALTAR INTERNATIONAL BANK LIMITED",
+   "bic": "GIBKGIGI",
+   "allocation": "5T",
+   "uetr": "c2b7635a-1d22-5231-aa6a-ddebd531bc62"
+  },
+  {
+   "country": "GM",
+   "name": "CENTRAL BANK OF THE GAMBIA",
+   "bic": "CBGAGMGM",
+   "allocation": "5T",
+   "uetr": "116ead5d-e67a-51d7-a4c1-d2c7deb9387e"
+  },
+  {
+   "country": "GN",
+   "name": "BANQUE CENTRALE DE LA REPUBLIQUE DE GUINEE",
+   "bic": "REPCGNGA",
+   "allocation": "5T",
+   "uetr": "67403915-d220-501e-a92e-f401990b73ad"
+  },
+  {
+   "country": "GR",
+   "name": "NATIONAL BANK OF GREECE SA",
+   "bic": "ETHNGRAA",
+   "allocation": "5T",
+   "uetr": "dcbe8da1-c672-5098-9646-3b283adeb749"
+  },
+  {
+   "country": "GU",
+   "name": "BANK OF GUAM",
+   "bic": "GMBKGUGU",
+   "allocation": "5T",
+   "uetr": "15091a96-fa48-5bc9-8380-893828ee2d5a"
+  },
+  {
+   "country": "GW",
+   "name": "BANQUE CENTRALE DES ETATS DE L'AFRIQUE DE L'OUEST",
+   "bic": "BCAOGWG1",
+   "allocation": "5T",
+   "uetr": "3a269da6-93cc-5c63-9acd-1db18185d767"
+  },
+  {
+   "country": "GY",
+   "name": "BANK OF GUYANA",
+   "bic": "GUBAGYGG",
+   "allocation": "5T",
+   "uetr": "ffbbe179-735a-57f0-9ade-314ed980173b"
+  },
+  {
+   "country": "HK",
+   "name": "NATIONAL BANK OF PAKISTAN HONG KONG",
+   "bic": "NBPAHKHH",
+   "allocation": "5T",
+   "uetr": "f7c83c51-9770-5c38-a0bf-4890fa62c6d3"
+  },
+  {
+   "country": "HN",
+   "name": "BANCO CENTRAL DE HONDURAS",
+   "bic": "BCEHHNTT",
+   "allocation": "5T",
+   "uetr": "e5acc1d1-3209-5ee3-be50-eb9d70f8de1c"
+  },
+  {
+   "country": "HR",
+   "name": "HRVATSKA NARODNA BANKA (CROATIAN NATIONAL BANK)",
+   "bic": "NBHRHR2X",
+   "allocation": "5T",
+   "uetr": "c8009c50-3e58-528b-9ceb-3634436ee61c"
+  },
+  {
+   "country": "HU",
+   "name": "BANK OF CHINA (CENTRAL AND EASTERN EUROPE) LIMITED",
+   "bic": "BKCHHUHB",
+   "allocation": "5T",
+   "uetr": "d2f11ec9-e1ee-5992-bc4f-7e396cbf82e7"
+  },
+  {
+   "country": "ID",
+   "name": "PT. BANK OF INDIA INDONESIA, TBK",
+   "bic": "BKIDIDJA",
+   "allocation": "5T",
+   "uetr": "c440082d-9019-5838-b283-0fbf3142ce01"
+  },
+  {
+   "country": "IE",
+   "name": "CENTRAL BANK OF IRELAND",
+   "bic": "IRCEIE2D",
+   "allocation": "5T",
+   "uetr": "b9adc449-d46f-58ea-ac0d-ffde36ca54fc"
+  },
+  {
+   "country": "IL",
+   "name": "STATE BANK OF INDIA",
+   "bic": "SBINILIT",
+   "allocation": "5T",
+   "uetr": "287b14e7-d957-59e9-8422-e91cdf3fe949"
+  },
+  {
+   "country": "IM",
+   "name": "ROYAL BANK OF CANADA",
+   "bic": "ROYCIMD1",
+   "allocation": "5T",
+   "uetr": "46a99463-fc01-5a91-87cc-3f650a167b7b"
+  },
+  {
+   "country": "IN",
+   "name": "CENTRAL BANK OF INDIA",
+   "bic": "CBININBB",
+   "allocation": "5T",
+   "uetr": "50e28746-33af-5719-a071-849dfdadf57e"
+  },
+  {
+   "country": "IQ",
+   "name": "CENTRAL BANK OF IRAQ",
+   "bic": "CBIRIQBA",
+   "allocation": "5T",
+   "uetr": "d804d6cb-818e-5e1c-8180-192ce0c22d0f"
+  },
+  {
+   "country": "IR",
+   "name": "BANK MARKAZI JOMHOURI ISLAMI IRAN (CENTRAL BANK OF IRAN)",
+   "bic": "BMJIIRT1",
+   "allocation": "5T",
+   "uetr": "f1f6c1b6-0c93-5612-b9b8-58530715c0aa"
+  },
+  {
+   "country": "IS",
+   "name": "CENTRAL BANK OF ICELAND",
+   "bic": "SISLISRE",
+   "allocation": "5T",
+   "uetr": "0fd3035b-af52-571a-8d23-01cafb3e8385"
+  },
+  {
+   "country": "IT",
+   "name": "BANK OF CHINA,MILAN BRANCH",
+   "bic": "BKCHITMM",
+   "allocation": "5T",
+   "uetr": "d3c171cb-d042-563d-9ed7-2c530e275d3e"
+  },
+  {
+   "country": "JE",
+   "name": "ROYAL BANK OF CANADA (CHANNEL ISLANDS) LIMITED",
+   "bic": "ROYCJESH",
+   "allocation": "5T",
+   "uetr": "9c3e59a7-2348-5e11-beac-c94d7982eaea"
+  },
+  {
+   "country": "JM",
+   "name": "BANK OF JAMAICA",
+   "bic": "BAJAJMKN",
+   "allocation": "5T",
+   "uetr": "b0abc526-8d82-56b9-a3ed-d75423abb482"
+  },
+  {
+   "country": "JO",
+   "name": "CENTRAL BANK OF JORDAN",
+   "bic": "CBJOJOA2",
+   "allocation": "5T",
+   "uetr": "46d8a4eb-cb06-5cf2-a360-6e90b1c3515f"
+  },
+  {
+   "country": "JP",
+   "name": "SHINKIN CENTRAL BANK",
+   "bic": "ZENBJPJT",
+   "allocation": "5T",
+   "uetr": "a873e839-a473-57a2-816c-afc60434eb72"
+  },
+  {
+   "country": "KE",
+   "name": "CENTRAL BANK OF KENYA",
+   "bic": "CBKEKENA",
+   "allocation": "5T",
+   "uetr": "41dccac7-119c-51d4-9a02-5522aa974c1b"
+  },
+  {
+   "country": "KG",
+   "name": "DEMIR KYRGYZ INTERNATIONAL BANK",
+   "bic": "DEMIKG22",
+   "allocation": "5T",
+   "uetr": "64c6c26e-bfaa-555a-8698-653dd062d99b"
+  },
+  {
+   "country": "KH",
+   "name": "NATIONAL BANK OF CAMBODIA",
+   "bic": "NCAMKHPP",
+   "allocation": "5T",
+   "uetr": "5dddf02b-722f-55a1-b141-6ded763af997"
+  },
+  {
+   "country": "KM",
+   "name": "BANQUE CENTRALE DES COMOROS",
+   "bic": "COCBKMKM",
+   "allocation": "5T",
+   "uetr": "9c86bf73-d308-5ce3-a010-c96c73f25e9f"
+  },
+  {
+   "country": "KN",
+   "name": "EASTERN CARIBBEAN CENTRAL BANK",
+   "bic": "ECCBKNSK",
+   "allocation": "5T",
+   "uetr": "62f686f8-0932-5948-8472-d315cea27705"
+  },
+  {
+   "country": "KP",
+   "name": "BANK OF EAST LAND",
+   "bic": "BOELKPP1",
+   "allocation": "5T",
+   "uetr": "d4033095-ae51-5200-b8f6-e705a70f6392"
+  },
+  {
+   "country": "KR",
+   "name": "STATE BANK OF INDIA",
+   "bic": "SBINKRSE",
+   "allocation": "5T",
+   "uetr": "c274b80b-49ff-57ff-83af-a72e8ee76394"
+  },
+  {
+   "country": "KW",
+   "name": "CENTRAL BANK OF KUWAIT",
+   "bic": "CBKUKWKW",
+   "allocation": "5T",
+   "uetr": "04b03af3-ab86-5df4-b0e7-357d44715f41"
+  },
+  {
+   "country": "KY",
+   "name": "GULF INTERNATIONAL BANK",
+   "bic": "GULFKYK1",
+   "allocation": "5T",
+   "uetr": "29195714-6020-5c0f-abe0-42e073855502"
+  },
+  {
+   "country": "KZ",
+   "name": "AB KAZAKHSTAN-ZIRAAT INTERNATIONAL BANK JSC",
+   "bic": "KZIBKZKA",
+   "allocation": "5T",
+   "uetr": "2010b42c-7929-5919-a6dc-4cf0e3fa7ce1"
+  },
+  {
+   "country": "LA",
+   "name": "BANK OF THE LAO P.D.R.",
+   "bic": "LPDRLALA",
+   "allocation": "5T",
+   "uetr": "585a2402-8c1a-5f0e-a89c-0066640c67ff"
+  },
+  {
+   "country": "LB",
+   "name": "NATIONAL BANK OF KUWAIT (LEBANON) SAL",
+   "bic": "NBOKLBBE",
+   "allocation": "5T",
+   "uetr": "48887cee-83ee-5fd0-9edf-99e590d13d9a"
+  },
+  {
+   "country": "LC",
+   "name": "FIRSTCARIBBEAN INTERNATIONAL BANK (BARBADOS) LIMITED",
+   "bic": "FCIBLCLC",
+   "allocation": "5T",
+   "uetr": "81b2499c-e8a6-5b24-acbd-ed99b8578755"
+  },
+  {
+   "country": "LK",
+   "name": "CENTRAL BANK OF SRI LANKA",
+   "bic": "CBCELKLS",
+   "allocation": "5T",
+   "uetr": "113b214e-e2c5-5f73-a0f1-f0b13b7fbc24"
+  },
+  {
+   "country": "LR",
+   "name": "CENTRAL BANK OF LIBERIA",
+   "bic": "CBLRLRLM",
+   "allocation": "5T",
+   "uetr": "e6ffcd5c-9b80-5931-a125-b34aef113753"
+  },
+  {
+   "country": "LS",
+   "name": "CENTRAL BANK OF LESOTHO",
+   "bic": "CBLELSMX",
+   "allocation": "5T",
+   "uetr": "47a015b0-0453-5747-bd4b-0ea212b02927"
+  },
+  {
+   "country": "LU",
+   "name": "BANQUE CENTRALE DU LUXEMBOURG",
+   "bic": "BCLXLULL",
+   "allocation": "5T",
+   "uetr": "f4962be1-c62a-5146-a262-134ab1881a21"
+  },
+  {
+   "country": "LV",
+   "name": "BANK OF LATVIA",
+   "bic": "LACBLV2X",
+   "allocation": "5T",
+   "uetr": "e6c9e50d-c75d-5ca2-b49f-3c73d7ea69f6"
+  },
+  {
+   "country": "LY",
+   "name": "CENTRAL BANK OF LIBYA",
+   "bic": "CBLJLYLY",
+   "allocation": "5T",
+   "uetr": "7ce584e2-a46d-5f30-9bf8-851fcbace9e8"
+  },
+  {
+   "country": "MA",
+   "name": "ATTIJARI INTERNATIONAL BANK S.A",
+   "bic": "AIBSMAMT",
+   "allocation": "5T",
+   "uetr": "cda0c308-f8dd-5585-98aa-b0280ef9e4c7"
+  },
+  {
+   "country": "MD",
+   "name": "THE NATIONAL BANK OF MOLDOVA",
+   "bic": "NBMDMD2X",
+   "allocation": "5T",
+   "uetr": "adfbf4b2-8786-5452-b0cc-05b05dcc4055"
+  },
+  {
+   "country": "ME",
+   "name": "CENTRALNA BANKA CRNE GORE (CENTRAL BANK OF MONTENEGRO)",
+   "bic": "CBCGMEB1",
+   "allocation": "5T",
+   "uetr": "1971571e-7045-508a-8fd2-8d373a82ffc5"
+  },
+  {
+   "country": "MG",
+   "name": "BANK OF AFRICA MADAGASCAR",
+   "bic": "AFRIMGMG",
+   "allocation": "5T",
+   "uetr": "6d4b6aaa-79a8-5c58-ae6a-e7104e0154b6"
+  },
+  {
+   "country": "MH",
+   "name": "BANK OF MARSHALL ISLANDS",
+   "bic": "BOMDMH22",
+   "allocation": "5T",
+   "uetr": "a3706b44-3585-56d6-b232-680b71d2bfb9"
+  },
+  {
+   "country": "MK",
+   "name": "NATIONAL BANK OF THE REPUBLIC OF NORTH MACEDONIA",
+   "bic": "NBRMMK2A",
+   "allocation": "5T",
+   "uetr": "bd438760-6336-5e15-a3d4-0e4b682086f5"
+  },
+  {
+   "country": "ML",
+   "name": "BANK OF AFRICA - MALI",
+   "bic": "AFRIMLBA",
+   "allocation": "5T",
+   "uetr": "74b82f6c-5ca2-5266-8639-55b44b863283"
+  },
+  {
+   "country": "MM",
+   "name": "CENTRAL BANK OF MYANMAR",
+   "bic": "CBMYMMMY",
+   "allocation": "5T",
+   "uetr": "bc64289d-ddd7-5607-9693-ed67d789db50"
+  },
+  {
+   "country": "MN",
+   "name": "BANK OF MONGOLIA (MONGOLBANK) THE CENTRAL BANK",
+   "bic": "BOMUMNUB",
+   "allocation": "5T",
+   "uetr": "d5b816a2-61e3-54c3-b68a-07007313f6a6"
+  },
+  {
+   "country": "MO",
+   "name": "LUSO INTERNATIONAL BANKING LIMITED",
+   "bic": "LUSOMOMX",
+   "allocation": "5T",
+   "uetr": "5368e8c7-a06d-56f3-9140-a30a80a53bb4"
+  },
+  {
+   "country": "MP",
+   "name": "BANK OF HAWAII",
+   "bic": "BOHIMPM1",
+   "allocation": "5T",
+   "uetr": "434e5176-172d-5fd9-80d1-025dc622a9cd"
+  },
+  {
+   "country": "MR",
+   "name": "INTERNATIONAL BANK OF MAURITANIA",
+   "bic": "IBMRMRMR",
+   "allocation": "5T",
+   "uetr": "a12734fe-1182-5f35-a982-861e9eca71cd"
+  },
+  {
+   "country": "MT",
+   "name": "CENTRAL BANK OF MALTA",
+   "bic": "MALTMTMT",
+   "allocation": "5T",
+   "uetr": "d06b024c-fcb6-57c0-9b3f-2a700e6cea37"
+  },
+  {
+   "country": "MU",
+   "name": "BANK OF MAURITIUS",
+   "bic": "COCUMUMU",
+   "allocation": "5T",
+   "uetr": "fc4c5629-6f82-5acc-85bc-2ed3c5a1d94e"
+  },
+  {
+   "country": "MV",
+   "name": "STATE BANK OF INDIA",
+   "bic": "SBINMVMV",
+   "allocation": "5T",
+   "uetr": "864c34d8-4e36-5438-b514-1d835a720253"
+  },
+  {
+   "country": "MW",
+   "name": "RESERVE BANK OF MALAWI",
+   "bic": "RBMAMWMR",
+   "allocation": "5T",
+   "uetr": "b1313eb6-ffbb-59c4-8714-a58d9c54ed26"
+  },
+  {
+   "country": "MX",
+   "name": "BANK OF CHINA MEXICO, SA, INSTITUCION DE BANCO MULTIPLE",
+   "bic": "BKCHMXMX",
+   "allocation": "5T",
+   "uetr": "b25fdcda-65e1-5648-9732-95b3f0a28e14"
+  },
+  {
+   "country": "MY",
+   "name": "INDIA INTERNATIONAL BANK (MALAYSIA) BERHAD",
+   "bic": "IIMBMYKL",
+   "allocation": "5T",
+   "uetr": "43eaf838-db37-5bcf-917b-a9f99678bcbb"
+  },
+  {
+   "country": "MZ",
+   "name": "STANDARD CHARTERED BANK OF MOZAMBIQUE",
+   "bic": "SCBLMZM1",
+   "allocation": "5T",
+   "uetr": "e9055050-9de8-532d-93bf-a515fc79c35c"
+  },
+  {
+   "country": "NA",
+   "name": "BANK OF NAMIBIA",
+   "bic": "CBKNNANA",
+   "allocation": "5T",
+   "uetr": "f0ba7bbe-7462-51e7-8ee4-92f4a0157baa"
+  },
+  {
+   "country": "NE",
+   "name": "NIGERIA INTERNATIONAL BANK",
+   "bic": "NIBANEN1",
+   "allocation": "5T",
+   "uetr": "1131d5c2-e86a-54fa-9896-46ffaf03a623"
+  },
+  {
+   "country": "NG",
+   "name": "CENTRAL BANK OF NIGERIA,ABUJA",
+   "bic": "CBNINGLA",
+   "allocation": "5T",
+   "uetr": "1bd29722-36ba-5a40-9c98-b5b87c5647a7"
+  },
+  {
+   "country": "NI",
+   "name": "BANCO CENTRAL DE NICARAGUA",
+   "bic": "BCNINIMA",
+   "allocation": "5T",
+   "uetr": "ef26fba6-5cb0-5170-9f06-3e9f332d6827"
+  },
+  {
+   "country": "NL",
+   "name": "NV SETTLEMENT BANK OF THE NETHERLANDS",
+   "bic": "SBNLNL2A",
+   "allocation": "5T",
+   "uetr": "43d11edd-8d1c-5d1e-99d1-1a24d2e006ec"
+  },
+  {
+   "country": "NO",
+   "name": "NORGES BANK",
+   "bic": "NBHKNOKA",
+   "allocation": "5T",
+   "uetr": "5eccae9f-22a4-5771-b321-4244c933bb6e"
+  },
+  {
+   "country": "NZ",
+   "name": "RESERVE BANK OF NEW ZEALAND",
+   "bic": "RBNZNZ2W",
+   "allocation": "5T",
+   "uetr": "790f3478-390c-55cb-9296-97e98824fdfc"
+  },
+  {
+   "country": "OM",
+   "name": "CENTRAL BANK OF OMAN GREATER MUTTRAH",
+   "bic": "CBOMOMRU",
+   "allocation": "5T",
+   "uetr": "39366bee-a57f-5bc9-92d9-93691709523a"
+  },
+  {
+   "country": "PA",
+   "name": "BANK OF CHINA",
+   "bic": "BKCHPAPA",
+   "allocation": "5T",
+   "uetr": "f90ce9db-3e13-592a-b62f-a446accfd103"
+  },
+  {
+   "country": "PE",
+   "name": "BANCO CENTRAL DE RESERVA DEL PERU",
+   "bic": "CRPEPEPL",
+   "allocation": "5T",
+   "uetr": "a31f1442-f2ac-5b07-9ff1-a7bb7f0452d3"
+  },
+  {
+   "country": "PG",
+   "name": "BANK OF PAPUA NEW GUINEA",
+   "bic": "BPNGPGPK",
+   "allocation": "5T",
+   "uetr": "74dd6d62-2e9b-5d00-b6f8-717d7dbd8a67"
+  },
+  {
+   "country": "PH",
+   "name": "PHILIPPINE NATIONAL BANK",
+   "bic": "PNBMPHMM",
+   "allocation": "5T",
+   "uetr": "cd53b81c-97b1-58b5-9424-f1eee2a3dbb7"
+  },
+  {
+   "country": "PK",
+   "name": "STATE BANK OF PAKISTAN",
+   "bic": "SBPPPKKA",
+   "allocation": "5T",
+   "uetr": "4050b927-adc0-569d-bad7-c01d2f7b3986"
+  },
+  {
+   "country": "PL",
+   "name": "NARODOWY BANK POLSKI",
+   "bic": "NBPLPLPA",
+   "allocation": "5T",
+   "uetr": "60bba77e-072f-5526-b4cd-0ff6c6062cd0"
+  },
+  {
+   "country": "PR",
+   "name": "ELITE INTERNATIONAL BANK",
+   "bic": "ELIRPRSJ",
+   "allocation": "5T",
+   "uetr": "86e36029-7354-5b76-bc34-699a7bf6fa27"
+  },
+  {
+   "country": "PW",
+   "name": "BANK OF HAWAII",
+   "bic": "BOHIPW21",
+   "allocation": "5T",
+   "uetr": "8933752d-de33-599d-8eac-5fba367342d8"
+  },
+  {
+   "country": "PY",
+   "name": "BANCO CENTRAL DEL PARAGUAY",
+   "bic": "BCPAPYPR",
+   "allocation": "5T",
+   "uetr": "c2de2e97-70ab-5182-b64a-372ffa3bc320"
+  },
+  {
+   "country": "QA",
+   "name": "QATAR CENTRAL BANK",
+   "bic": "QMAGQAQA",
+   "allocation": "5T",
+   "uetr": "c5926297-dd98-5d5c-9aa0-88dd8a754f95"
+  },
+  {
+   "country": "RO",
+   "name": "NATIONAL BANK OF ROMANIA",
+   "bic": "NBORROBU",
+   "allocation": "5T",
+   "uetr": "723c7e35-08b1-57aa-8d19-e975377cf88c"
+  },
+  {
+   "country": "RS",
+   "name": "NARODNA BANKA SRBIJE (NATIONAL BANK OF SERBIA - NBS)",
+   "bic": "NBSRRSBD",
+   "allocation": "5T",
+   "uetr": "c5646b93-dcfd-5bf8-8b99-5355f6c4bf66"
+  },
+  {
+   "country": "RU",
+   "name": "CENTRAL BANK OF RUSSIAN FEDERATION",
+   "bic": "CBRFRUMM",
+   "allocation": "5T",
+   "uetr": "143801cf-5403-5b0f-ae84-0808e78595bc"
+  },
+  {
+   "country": "RW",
+   "name": "THE NATIONAL BANK OF RWANDA",
+   "bic": "CBRWRWR1",
+   "allocation": "5T",
+   "uetr": "916821c4-0504-5448-87cc-9a5024ee2679"
+  },
+  {
+   "country": "SA",
+   "name": "SAUDI CENTRAL BANK",
+   "bic": "SAMASARI",
+   "allocation": "5T",
+   "uetr": "2ed868f6-0c4d-5f07-9dbf-24c15bbe59e1"
+  },
+  {
+   "country": "SB",
+   "name": "CENTRAL BANK OF THE SOLOMON ISLANDS",
+   "bic": "CBSISBSB",
+   "allocation": "5T",
+   "uetr": "7dfef8a3-41bf-5dcb-83c5-9e072769d476"
+  },
+  {
+   "country": "SC",
+   "name": "CENTRAL BANK OF SEYCHELLES",
+   "bic": "SSCBSCSC",
+   "allocation": "5T",
+   "uetr": "47a68748-5d74-5afe-b1b3-62e6431c5819"
+  },
+  {
+   "country": "SD",
+   "name": "CENTRAL BANK OF SUDAN",
+   "bic": "BSDNSDKH",
+   "allocation": "5T",
+   "uetr": "e1ee4d47-11a2-54a3-8132-22d5f36b3a2c"
+  },
+  {
+   "country": "SE",
+   "name": "SVERIGES RIKSBANK",
+   "bic": "RIKSSES3",
+   "allocation": "5T",
+   "uetr": "610002b8-af34-5525-81a2-cc3b4bb69452"
+  },
+  {
+   "country": "SG",
+   "name": "PHILIPPINE NATIONAL BANK-SINGAPORE",
+   "bic": "PNBMSGSG",
+   "allocation": "5T",
+   "uetr": "8c77126b-b14b-5fdc-9846-532b461602fc"
+  },
+  {
+   "country": "SH",
+   "name": "BANK OF ST. HELENA",
+   "bic": "BHELSHJJ",
+   "allocation": "5T",
+   "uetr": "0775f2b8-4f4b-5571-b8ea-e65918ab750c"
+  },
+  {
+   "country": "SI",
+   "name": "BANK OF SLOVENIA",
+   "bic": "BSLJSI2X",
+   "allocation": "5T",
+   "uetr": "0524c1a9-a841-5b18-b9a5-391bf9e70367"
+  },
+  {
+   "country": "SK",
+   "name": "NARODNA BANKA SLOVENSKA (NATIONAL BANK OF SLOVAKIA)",
+   "bic": "NBSBSKBX",
+   "allocation": "5T",
+   "uetr": "b43267f3-e8fb-5091-8dcb-84053bb90938"
+  },
+  {
+   "country": "SL",
+   "name": "BANK OF SIERRA LEONE",
+   "bic": "BSLESLFR",
+   "allocation": "5T",
+   "uetr": "3c103c69-14f0-5079-9038-0747a1d031bf"
+  },
+  {
+   "country": "SM",
+   "name": "BANCA CENTRALE DELLA REPUBBLICA DI SAN MARINO",
+   "bic": "ICSMSMSM",
+   "allocation": "5T",
+   "uetr": "8bac643a-75b5-5243-8483-35d57391e847"
+  },
+  {
+   "country": "SN",
+   "name": "BANK OF AFRICA-SENEGAL",
+   "bic": "AFRISNDA",
+   "allocation": "5T",
+   "uetr": "ec072173-3d43-5322-a438-e888b2acd661"
+  },
+  {
+   "country": "SO",
+   "name": "CENTRAL BANK OF SOMALIA THE HQ CENTRAL BANK OF SOMALIA",
+   "bic": "CBSOSOS2",
+   "allocation": "5T",
+   "uetr": "5a6c5742-8824-5bb5-9bd5-0f28eea7fe1e"
+  },
+  {
+   "country": "SS",
+   "name": "QATAR NATIONAL BANK QPSC",
+   "bic": "QNBASSJB",
+   "allocation": "5T",
+   "uetr": "4a8ee6b4-9dc7-58ed-9e51-6837ee0997f3"
+  },
+  {
+   "country": "ST",
+   "name": "BANCO CENTRAL DE SAO TOME E PRINCIPE",
+   "bic": "BNSTSTS1",
+   "allocation": "5T",
+   "uetr": "dc34cfb6-a2ce-539c-9fad-73035e696d26"
+  },
+  {
+   "country": "SV",
+   "name": "BANCO CENTRAL DE RESERVA DE EL SALVADOR",
+   "bic": "CENRSVSS",
+   "allocation": "5T",
+   "uetr": "320118fe-a567-5611-9f41-9a488b109315"
+  },
+  {
+   "country": "SX",
+   "name": "FIRSTCARIBBEAN INTERNATIONAL BANK (CAYMAN) LIMITED",
+   "bic": "FCIBSXSM",
+   "allocation": "5T",
+   "uetr": "4114d66d-4233-53ad-8aae-2327e15e5d3d"
+  },
+  {
+   "country": "SY",
+   "name": "CENTRAL BANK OF SYRIA",
+   "bic": "CBSYSYDA",
+   "allocation": "5T",
+   "uetr": "51c8234c-4512-555c-8543-1226dcadbe04"
+  },
+  {
+   "country": "SZ",
+   "name": "CENTRAL BANK OF ESWATINI",
+   "bic": "SWAZSZMB",
+   "allocation": "5T",
+   "uetr": "0be98bb7-a5cd-5fb3-bcde-e687aa48be48"
+  },
+  {
+   "country": "TC",
+   "name": "FIRSTCARIBBEAN INTERNATIONAL BANK (BAHAMAS) LIMITED",
+   "bic": "FCIBTCGP",
+   "allocation": "5T",
+   "uetr": "929acfb1-e234-58ae-a3fe-ab5634c7b4b9"
+  },
+  {
+   "country": "TG",
+   "name": "BANK OF AFRICA TOGO",
+   "bic": "AFRITGTG",
+   "allocation": "5T",
+   "uetr": "e231a5c5-3ff1-50e0-ad32-f620b548f096"
+  },
+  {
+   "country": "TH",
+   "name": "BANK OF THAILAND",
+   "bic": "BOTHTHBK",
+   "allocation": "5T",
+   "uetr": "de9504dd-302f-5663-b18e-0f4a7d4f822f"
+  },
+  {
+   "country": "TJ",
+   "name": "NATIONAL BANK OF TAJIKISTAN",
+   "bic": "NATJTJ22",
+   "allocation": "5T",
+   "uetr": "10d9df1c-19bd-5661-9c89-ed0712aa4acf"
+  },
+  {
+   "country": "TL",
+   "name": "BANCO CENTRAL DE TIMOR-LESTE",
+   "bic": "BCTLTLDI",
+   "allocation": "5T",
+   "uetr": "57c795cd-a660-5b56-9339-0d7c1e0fe53c"
+  },
+  {
+   "country": "TM",
+   "name": "CENTRAL BANK OF TURKMENISTAN",
+   "bic": "CBTUTM2A",
+   "allocation": "5T",
+   "uetr": "ca5d720a-3ef3-53d8-bcdd-fa452a940481"
+  },
+  {
+   "country": "TN",
+   "name": "ALUBAF INTERNATIONAL BANK TUNIS",
+   "bic": "ALUBTNTT",
+   "allocation": "5T",
+   "uetr": "66b56471-6213-58a5-9d66-f9989292ffbd"
+  },
+  {
+   "country": "TO",
+   "name": "NATIONAL RESERVE BANK OF TONGA",
+   "bic": "NRBTTONU",
+   "allocation": "5T",
+   "uetr": "e4763356-18ea-51a9-9280-b54a997aeacd"
+  },
+  {
+   "country": "TR",
+   "name": "BANK OF CHINA TURKEY A.S.",
+   "bic": "BKCHTRIS",
+   "allocation": "5T",
+   "uetr": "8ae47307-9e89-5276-a696-cc6f03bdf960"
+  },
+  {
+   "country": "TT",
+   "name": "CENTRAL BANK OF TRINIDAD AND TOBAGO",
+   "bic": "CBTTTTPS",
+   "allocation": "5T",
+   "uetr": "3b498839-b29c-5dc4-929b-0a5be972d19a"
+  },
+  {
+   "country": "TV",
+   "name": "NATIONAL BANK OF TUVALU",
+   "bic": "NABTTVTV",
+   "allocation": "5T",
+   "uetr": "814bc788-75d3-5167-b351-99436d16fa25"
+  },
+  {
+   "country": "TW",
+   "name": "CENTRAL BANK OF CHINA TAIPEI",
+   "bic": "CBCTTWTP",
+   "allocation": "5T",
+   "uetr": "65b34f11-a473-530c-8ade-db93299e964f"
+  },
+  {
+   "country": "TZ",
+   "name": "NATIONAL BANK OF COMMERCE",
+   "bic": "NLCBTZTX",
+   "allocation": "5T",
+   "uetr": "d37bdfaa-4f6f-5012-a48f-8ced2f05c957"
+  },
+  {
+   "country": "UA",
+   "name": "NATIONAL BANK OF UKRAINE",
+   "bic": "NBUAUAUX",
+   "allocation": "5T",
+   "uetr": "1f0d625a-340d-557c-935e-0e42f2406988"
+  },
+  {
+   "country": "UG",
+   "name": "BANK OF UGANDA",
+   "bic": "UGBAUGKA",
+   "allocation": "5T",
+   "uetr": "1dcdf19d-e23b-56b9-8b22-09bb3f8b2750"
+  },
+  {
+   "country": "US",
+   "name": "CENTRAL BANK",
+   "bic": "CBUTUS51",
+   "allocation": "5T",
+   "uetr": "f391e95d-3d8e-5aad-b53b-abed92789647"
+  },
+  {
+   "country": "UY",
+   "name": "BANCO CENTRAL DEL URUGUAY",
+   "bic": "CBCUUYMD",
+   "allocation": "5T",
+   "uetr": "99dacc93-28c6-5aa3-b98d-bc5fbf91fe8a"
+  },
+  {
+   "country": "UZ",
+   "name": "CENTRAL BANK OF THE REPUBLIC OF UZBEKISTAN",
+   "bic": "CBUZUZ22",
+   "allocation": "5T",
+   "uetr": "bced854c-669f-59e9-a12f-02178e9edc56"
+  },
+  {
+   "country": "VE",
+   "name": "BANCO CENTRAL DE VENEZUELA",
+   "bic": "BCVEVECA",
+   "allocation": "5T",
+   "uetr": "c8bb2cfe-afcd-5073-bedf-89d381e273de"
+  },
+  {
+   "country": "VG",
+   "name": "NATIONAL BANK OF THE VIRGIN ISLANDS LIMITED",
+   "bic": "NBVIVGVG",
+   "allocation": "5T",
+   "uetr": "2a29a1ef-7bfe-5e19-b7ed-cc51bada5b0a"
+  },
+  {
+   "country": "VN",
+   "name": "NATIONAL BANK OF VIETNAM",
+   "bic": "NABVVNV1",
+   "allocation": "5T",
+   "uetr": "8e629668-c1db-540c-aaec-1321ac3c377b"
+  },
+  {
+   "country": "VU",
+   "name": "RESERVE BANK OF VANUATU",
+   "bic": "RBVAVUVU",
+   "allocation": "5T",
+   "uetr": "2910bb88-3cee-543e-bec7-e3d9174c9eb7"
+  },
+  {
+   "country": "WS",
+   "name": "CENTRAL BANK OF SAMOA",
+   "bic": "CBSAWSWS",
+   "allocation": "5T",
+   "uetr": "c9def0ce-0cdb-5d71-be1c-66328deb2931"
+  },
+  {
+   "country": "XK",
+   "name": "CENTRAL BANK OF THE REPUBLIC OF KOSOVO",
+   "bic": "CBRKXKPR",
+   "allocation": "5T",
+   "uetr": "a26b6f42-1a8c-567d-9132-0495ee3cf125"
+  },
+  {
+   "country": "YE",
+   "name": "CENTRAL BANK OF YEMEN",
+   "bic": "CBYEYESA",
+   "allocation": "5T",
+   "uetr": "8554f321-41d0-5a87-b7bf-b7ebf7107b0c"
+  },
+  {
+   "country": "ZA",
+   "name": "SOUTH AFRICAN RESERVE BANK",
+   "bic": "SARBZAJH",
+   "allocation": "5T",
+   "uetr": "7903cc28-7228-54b4-84fd-a32722dadc87"
+  },
+  {
+   "country": "ZM",
+   "name": "BANK OF ZAMBIA",
+   "bic": "BAZAZMLA",
+   "allocation": "5T",
+   "uetr": "8a44a41c-df03-5c83-b34e-9ade5d0e7bbb"
+  },
+  {
+   "country": "ZW",
+   "name": "RESERVE BANK OF ZIMBABWE",
+   "bic": "REBZZWHB",
+   "allocation": "5T",
+   "uetr": "d2746a54-d833-52f5-bd6d-1751a3008c3f"
+  }
+ ]
+}

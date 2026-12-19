@@ -275,6 +275,5 @@ blockers:
       reports degraded/unverified until issued.
   - id: SCRIPT-NOT-IMPLEMENTED
     impact: >-
-      Scripts/rb_onboard_revogb21_001.py is not yet authored; runbook status is
-      PENDING_IMPLEMENTATION and must not be executed until the executor exists
-      and passes dry-run review.
+      Executor authored and run 2026-11-30; dry-run verified then executed
+      against live substrate (see implementation.scriptPath).

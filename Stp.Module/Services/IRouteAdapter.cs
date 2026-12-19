@@ -34,9 +34,18 @@ public sealed class AdapterSubmissionResult
     /// <summary>External evidence hash where the rail supplies one.</summary>
     public string? EvidenceHash { get; init; }
 
-    public static AdapterSubmissionResult Accepted(string externalRef, string kind, string? evidenceHash = null) =>
+    /// <summary>
+    /// True only when the rail's response carries authenticated evidence that
+    /// the payment is ALREADY settled externally (e.g. the monolith payments
+    /// pipeline reporting is_settled). Submission acceptance alone is NOT
+    /// external settlement — it never sets this flag.
+    /// </summary>
+    public bool ExternallySettled { get; init; }
+
+    public static AdapterSubmissionResult Accepted(string externalRef, string kind, string? evidenceHash = null, bool externallySettled = false) =>
         new() { Outcome = AdapterOutcome.Accepted, ExternalReference = externalRef,
-                ExternalReferenceKind = kind, EvidenceHash = evidenceHash };
+                ExternalReferenceKind = kind, EvidenceHash = evidenceHash,
+                ExternallySettled = externallySettled };
 
     public static AdapterSubmissionResult Rejected(string error) =>
         new() { Outcome = AdapterOutcome.Rejected, Error = error };

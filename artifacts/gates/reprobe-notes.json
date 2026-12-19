@@ -1,0 +1,27 @@
+{
+ "reprobeAtUtc": "2026-12-13T20:20:30Z",
+ "note": "re-probe ~2min after gate run for stale-state delta",
+ "G04_reprobe": {
+  "http": 200,
+  "total": 56,
+  "livenessClass": {
+   "none": 33,
+   "roster-swept": 23
+  },
+  "agentReported": 0
+ },
+ "G05_reprobe": {
+  "http": 200,
+  "success": false,
+  "failClosed": true,
+  "overallStatus": "HEALTHY",
+  "agentStatuses": {
+   "inactive": 55,
+   "active": 1
+  }
+ },
+ "G07_reprobe": {
+  "http": 200,
+  "body": "Healthy"
+ }
+}

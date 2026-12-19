@@ -93,6 +93,24 @@ namespace KoreNet.API.Models
     }
 
     /// <summary>
+    /// Request to create a maker-checker approval for a crypto withdrawal. The
+    /// venue (<c>vault</c> relay or <c>spectracoin</c> exchange) and network are
+    /// bound into the approval metadata so the withdrawal gate can only spend it
+    /// on the exact rail, asset, network, amount and destination it covered.
+    /// </summary>
+    public class CryptoWithdrawalApprovalCreateRequest
+    {
+        /// <summary>Withdrawal venue: "vault" (default) or "spectracoin".</summary>
+        public string? Venue { get; set; }
+        public string VaultId { get; set; } = string.Empty;
+        public string Cryptocurrency { get; set; } = string.Empty;
+        public string? Network { get; set; }
+        public decimal Amount { get; set; }
+        public string DestinationAddress { get; set; } = string.Empty;
+        public string? Reason { get; set; }
+    }
+
+    /// <summary>
     /// Authenticated KoreBank user request. Creates checker review only and never
     /// posts a ledger transaction or invokes a payment rail.
     /// </summary>

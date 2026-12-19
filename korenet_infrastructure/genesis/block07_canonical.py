@@ -107,6 +107,7 @@ class SignerAuthority:
     key_vault_ref: str
     certificate_thumbprint: Optional[str] = None
     certificate_pem: Optional[bytes] = None
+    public_key_pem: Optional[bytes] = None
     algorithm: str = "RS256"
 
     def __post_init__(self) -> None:
@@ -130,6 +131,10 @@ class SignerAuthority:
             not isinstance(self.certificate_pem, bytes) or not self.certificate_pem
         ):
             raise ValueError("SignerAuthority.certificate_pem must be nonempty bytes")
+        if self.public_key_pem is not None and (
+            not isinstance(self.public_key_pem, bytes) or not self.public_key_pem
+        ):
+            raise ValueError("SignerAuthority.public_key_pem must be nonempty bytes")
 
 
 @dataclass
@@ -645,6 +650,7 @@ def verify_sealed_block07(
     expected_previous_block: Optional[str] = None,
     signer_authority: Optional["SignerAuthority"] = None,
     cosigner_authority: Optional["SignerAuthority"] = None,
+    multisig_authorities: Optional[Sequence["SignerAuthority"]] = None,
 ) -> Block07VerificationResult:
     """Verify a persisted seal_phase envelope without granting canonical authority."""
     from korenet_infrastructure.sovereign._evidence import canonical_json as seal_json
@@ -784,6 +790,20 @@ def verify_sealed_block07(
                 cosigner_detail,
             )
         )
+    if multisig_authorities is not None or "signatures" in envelope:
+        multisig_status, multisig_detail = _check_multisig_quorum(
+            envelope,
+            multisig_authorities,
+            signature_status,
+        )
+        result.checks.append(
+            Block07Check(
+                "B07-20",
+                "Does the multi-signature quorum verify against trusted authorities?",
+                multisig_status,
+                multisig_detail,
+            )
+        )
     recorded_commitment = payload.get("canonical_commitment")
     result.checks.append(
         Block07Check(
@@ -800,6 +820,119 @@ def verify_sealed_block07(
     )
     result.canonical = False
     return result
+
+
+def _check_multisig_quorum(
+    envelope: Mapping[str, Any],
+    multisig_authorities: Optional[Sequence["SignerAuthority"]],
+    signature_status: CheckStatus,
+):
+    """N-of-N multi-signature quorum over the envelope's ``signatures`` entries.
+
+    Every declared authority must carry exactly one envelope signature that
+    verifies cryptographically. Envelope entries for undeclared keys are
+    witnesses — reported, never counted toward the quorum. Verification uses
+    the caller-pinned raw public key when present (the HSM trust model),
+    falling back to the pinned certificate otherwise.
+    """
+    if signature_status is CheckStatus.FAIL:
+        return CheckStatus.FAIL, "seal HMAC did not verify; multi-signature trust is moot"
+    entries = envelope.get("signatures")
+    if not isinstance(entries, list) or any(not isinstance(e, Mapping) for e in entries):
+        return CheckStatus.FAIL, "signatures must be a list of objects"
+    if not multisig_authorities:
+        return (
+            CheckStatus.UNRESOLVED,
+            "envelope carries signatures but no trusted multisig authorities were declared",
+        )
+    if len({a.key_id for a in multisig_authorities}) != len(multisig_authorities):
+        return CheckStatus.FAIL, "declared multisig authorities contain duplicate key_ids"
+
+    by_key: Dict[str, list] = {}
+    for entry in entries:
+        claimed = entry.get("key_id")
+        if isinstance(claimed, str) and claimed.strip():
+            by_key.setdefault(claimed.strip(), []).append(entry)
+
+    declared_keys = {a.key_id for a in multisig_authorities}
+    witnesses = sorted(k for k in by_key if k not in declared_keys)
+    problems: List[str] = []
+    unresolved: List[str] = []
+    verified: List[str] = []
+
+    for authority in multisig_authorities:
+        matches = by_key.get(authority.key_id, [])
+        if not matches:
+            problems.append(f"{authority.key_id}: no signature")
+            continue
+        if len(matches) > 1:
+            problems.append(f"{authority.key_id}: duplicate signatures")
+            continue
+        entry = matches[0]
+        if entry.get("algorithm") != authority.algorithm:
+            problems.append(f"{authority.key_id}: algorithm mismatch")
+            continue
+        claimed_ref = entry.get("key_vault_ref")
+        if isinstance(claimed_ref, str) and not hmac.compare_digest(
+            claimed_ref.strip(), authority.key_vault_ref
+        ):
+            problems.append(f"{authority.key_id}: vault ref mismatch")
+            continue
+        signature = entry.get("signature_base64")
+        if not isinstance(signature, str) or not signature:
+            problems.append(f"{authority.key_id}: missing or malformed signature")
+            continue
+        if signature_status is not CheckStatus.PASS:
+            unresolved.append(authority.key_id)
+            continue
+        try:
+            if authority.public_key_pem is not None:
+                from korenet_infrastructure.genesis.block07_signature import (
+                    verify_seal_signature_public_key,
+                )
+
+                verify_seal_signature_public_key(
+                    seal_signing_bytes(envelope, authority),
+                    signature,
+                    authority.public_key_pem,
+                    authority.algorithm,
+                )
+                verified.append(authority.key_id)
+            elif (
+                authority.certificate_pem is not None
+                and authority.certificate_thumbprint is not None
+            ):
+                from korenet_infrastructure.genesis.block07_signature import (
+                    verify_seal_signature,
+                )
+
+                verify_seal_signature(
+                    seal_signing_bytes(envelope, authority),
+                    signature,
+                    authority.certificate_pem,
+                    authority.certificate_thumbprint,
+                    authority.algorithm,
+                )
+                verified.append(authority.key_id)
+            else:
+                unresolved.append(authority.key_id)
+        except ImportError:
+            unresolved.append(authority.key_id)
+        except (ValueError, TypeError):
+            problems.append(f"{authority.key_id}: invalid signature")
+
+    if problems:
+        return CheckStatus.FAIL, "; ".join(problems)
+    if unresolved:
+        return (
+            CheckStatus.UNRESOLVED,
+            f"cannot cryptographically verify: {', '.join(sorted(unresolved))} "
+            "(no trusted key material or unverified HMAC)",
+        )
+    detail = f"{len(verified)}/{len(multisig_authorities)} quorum signatures verify"
+    if witnesses:
+        detail += f"; witness signatures present for undeclared keys: {', '.join(witnesses)}"
+    return CheckStatus.PASS, detail
 
 
 def _check_chain_linkage(

@@ -1,0 +1,31 @@
+runbookId: RB-API-REDIS-READ-RBAC-APPLY-001
+title: Install Approved Redis Verification Read Grants
+version: 1
+risk: HIGH
+implementation:
+  script: Scripts/rb_api_redis_read_rbac_apply_001.py
+  workflow: .github/workflows/api-redis-read-rbac-apply.yml
+  manifest: deploy/k8s/mcp-runbook-executor/rbac-api-redis-verification.yaml
+parameters:
+  required: [sourceSha, manifestSha256, executionIntentObject]
+  optional: [execute]
+  defaults:
+    execute: false
+contract:
+  confirmationPhrase: 'CONFIRM RUNBOOK EXECUTION: RB-API-REDIS-READ-RBAC-APPLY-001'
+  approvalEnvelopeRequired: true
+  pnrPreflightRequired: true
+  subject: system:serviceaccount:korenet-copilot:mcp-runbook-executor-sa
+  cluster: akskoreneet
+  objects: [Role/api-redis-verification, RoleBinding/api-redis-verification, ClusterRole/api-redis-cluster-identity, ClusterRoleBinding/api-redis-cluster-identity]
+  conflictingObjects: REFUSE_NO_OVERWRITE
+  partialFailure: Retain exact-scope created objects and report failure; no automatic deletion or overwrite.
+  readsRedisSecrets: false
+  activatesRedisRunbook: false
+  changesWorkloads: false
+  completion: Verify all four objects and both exact effective reads; workflow dispatch acceptance is not completion.
+prerequisites:
+  - Source, workflow, installer and approved manifest published together on main.
+  - OIDC identity authorized to create only the reviewed objects and perform authorization reviews.
+  - Service Bus and Teams result delivery configured.
+  - Separate executor rollout approval if the installer is not packaged and registered live.

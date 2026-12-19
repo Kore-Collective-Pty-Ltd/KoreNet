@@ -1,0 +1,53 @@
+runbookId: RB-KOREVAULTS-IMAGE-BUILD-001
+version: "1.0.0"
+status: ACTIVE
+title: KoreVaults MCP Immutable Image Build
+risk: HIGH
+confirmationPhrase: "CONFIRM RUNBOOK EXECUTION: RB-KOREVAULTS-IMAGE-BUILD-001"
+
+contract:
+  movesMoney: false
+  deploysResources: false
+  buildsImages: true
+  sourceMustEqualMainHead: true
+  immutableDigestOutputRequired: true
+  approvalEnvelopeRequired: true
+  pnrPreflightRequired: true
+  executionIntentRequired: true
+  dryRunByDefault: true
+
+requiredParameters:
+  - sourceSha
+  - executionIntentObject
+
+optionalParameters:
+  - execute
+  - timeoutSeconds
+
+executionIntent:
+  runbookId: RB-KOREVAULTS-IMAGE-BUILD-001
+  requestedAction: BUILD_KOREVAULTS_MCP_IMAGE
+  movesMoney: false
+  deploymentPerformed: false
+
+outputs:
+  - mcpImageDigest
+  - workflowRunId
+  - workflowRunUrl
+  - workflowRunAttempt
+  - correlationBoundBuildTag
+
+prerequisites:
+  - repository variable KORENET_RUNBOOK_DISPATCH_ACTOR identifies the trusted executor actor
+  - self-hosted runner can perform authenticated read-only PNR preflight against akskoreneet
+
+implementation:
+  executionPath: github-workflow-dispatch
+  workflowPath: .github/workflows/korevaults-image-build.yml
+  scriptPath: Scripts/rb_korevaults_image_build_001.py
+
+boundaries:
+  - builds only Tools/mcp-korevaults-server/Dockerfile
+  - emits correlation-bound immutable digest and source SHA receipt
+  - Kubernetes access is limited to authenticated PNR preflight reads and local port-forwarding
+  - performs no deployment, Entra, Graph, payment, settlement, ledger, or vault mutation

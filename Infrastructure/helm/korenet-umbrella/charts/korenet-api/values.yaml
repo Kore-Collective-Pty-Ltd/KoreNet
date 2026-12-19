@@ -766,8 +766,6 @@ env:
     value: http://koresettlement.korenet.svc:80
   - name: TREASURY_ENDPOINT
     value: http://treasury.korenet.svc:80
-  - name: ESCROW_ENDPOINT
-    value: http://escrow.korenet.svc:80
   - name: ULL_ENDPOINT
     value: http://ull.korenet.svc:80
   - name: UniversalLedger__Endpoint
