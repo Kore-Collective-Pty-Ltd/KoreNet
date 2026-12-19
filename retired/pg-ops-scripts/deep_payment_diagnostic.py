@@ -12,8 +12,11 @@ EXCLUSIONS:
 - receiving_bank_country = "HK"
 - bank_name contains "HSBC Hong Kong"
 """
+<<<<<<< origin/main
+=======
 # RETIRED (fail-closed): ungated settlement-replay write - no runbook executor gate. Reversible retirement.
 raise RuntimeError("RETIRED (fail-closed): ungated settlement-replay write. Rebuild as a gated runbook (CONFIRM RUNBOOK EXECUTION + PNR preflight) before use.")
+>>>>>>> e825439803fa980310c513c4d8e9dcba54a47a0f
 
 import os
 import sys

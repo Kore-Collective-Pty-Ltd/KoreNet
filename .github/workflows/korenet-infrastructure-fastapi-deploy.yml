@@ -75,7 +75,7 @@ jobs:
           KORENET_DEV_VOLATILE: "1"
         run: |
           . .venv/bin/activate
-          pytest tests/test_bank_onboarding_compat_routes.py tests/test_bank_documentation_api.py tests/test_bank_connector_api.py tests/test_vector_zulu_proxy_routes.py tests/test_power_automate_responsive_cards.py -q
+          pytest tests/test_bank_onboarding_compat_routes.py tests/test_bank_documentation_api.py tests/test_bank_connector_api.py tests/test_vector_zulu_proxy_routes.py tests/test_power_automate_responsive_cards.py tests/test_benjii_mesh_fanout.py tests/test_benjii_mesh_fusion.py tests/test_nexus_and_gateway.py tests/test_nexus_hub.py tests/test_benjii_twin_federation.py tests/test_benjii_vectormesh.py -q
 
   build-push:
     name: Build & push image
@@ -194,12 +194,45 @@ jobs:
           kubectl config current-context
 
       - name: Apply FastAPI deployment manifests
+        env:
+          IMAGE_REF: ${{ needs.build-push.outputs.image_ref }}
         run: |
           set -euo pipefail
           if [ -z "${FASTAPI_WORKLOAD_IDENTITY_CLIENT_ID}" ]; then
             echo "FASTAPI_WORKLOAD_IDENTITY_CLIENT_ID is required; refusing to reuse the shared default identity."
             exit 1
           fi
+          # Render the exact freshly-built image into every FastAPI container
+          # (main + init) before the first apply. Applying a manifest pinned to
+          # an older digest and only then running `kubectl set image` creates an
+          # intermediate old-image/new-config rollout; that mixed version boundary
+          # is what exposed the legacy NEXUS lock artifact during remediation.
+          python3 - <<'PY'
+          import os
+          import re
+          from pathlib import Path
+
+          image_ref = os.environ["IMAGE_REF"]
+          repo = re.escape(
+              f"{os.environ.get('REGISTRY', 'korenetsacr.azurecr.io')}/"
+              f"{os.environ.get('IMAGE_REPO', 'korenet/korenet-infrastructure-fastapi')}"
+          )
+          pattern = re.compile(
+              rf"(^\s*image:\s*){repo}(?:@sha256:[0-9a-f]{{64}}|:[^\s]+)\s*$",
+              re.MULTILINE,
+          )
+          for manifest in (
+              "Infrastructure/k8s/korenet-infrastructure-fastapi.yaml",
+              "Infrastructure/k8s/korenet-infrastructure-fastapi-default.yaml",
+          ):
+              path = Path(manifest)
+              text = path.read_text(encoding="utf-8")
+              rendered, count = pattern.subn(lambda match: match.group(1) + image_ref, text)
+              if count < 1:
+                  raise SystemExit(f"no FastAPI image reference rendered in {manifest}")
+              path.write_text(rendered, encoding="utf-8")
+              print(f"rendered {count} FastAPI image reference(s) in {manifest}: {image_ref}")
+          PY
           kubectl apply -f Infrastructure/k8s/korenet-infrastructure-fastapi.yaml
           kubectl apply -f Infrastructure/k8s/korenet-infrastructure-fastapi-default.yaml
           kubectl annotate serviceaccount korenet-infrastructure-fastapi -n korenet --overwrite \
@@ -222,6 +255,12 @@ jobs:
               echo "Updating ${DEPLOYMENT_NAME} in namespace ${NS} -> ${IMAGE_REF}"
               kubectl -n "${NS}" set image "deployment/${DEPLOYMENT_NAME}" \
                 "${CONTAINER_NAME}=${IMAGE_REF}"
+              DESIRED="$(kubectl -n "${NS}" get deployment "${DEPLOYMENT_NAME}" -o jsonpath='{.spec.replicas}')"
+              if [ "${DESIRED}" = "0" ]; then
+                echo "Deployment ${DEPLOYMENT_NAME} in ${NS} is intentionally scaled to 0; image updated, skipping rollout wait"
+                ROLLED=$((ROLLED + 1))
+                continue
+              fi
               if ! kubectl -n "${NS}" rollout status "deployment/${DEPLOYMENT_NAME}" --timeout=1000s; then
                 echo "Rollout failed in namespace ${NS}; collecting diagnostics and rolling back" >&2
                 kubectl -n "${NS}" describe "deployment/${DEPLOYMENT_NAME}" || true
@@ -293,12 +332,23 @@ jobs:
       - name: Apply bank-doc FastAPI ingress routes
         run: |
           set -euo pipefail
-          kubectl apply -f Infrastructure/k8s/ingress/api-bank-doc-fastapi-routes.yaml
-          kubectl apply -f Infrastructure/k8s/ingress/bankconnector-fastapi-routes.yaml
-          kubectl apply -f Infrastructure/k8s/ingress/orchestrator-wave1-fastapi-routes.yaml
-          kubectl apply -f Infrastructure/k8s/ingress/api-visibility-routes.yaml
-          kubectl apply -f Infrastructure/k8s/ingress/api-operator-onboarding-routes.yaml
-          kubectl apply -f Infrastructure/k8s/ingress/api-sovereign-csharp-routes.yaml
+          # Some route overlays are introduced by independent feature branches.
+          # Apply every overlay present in this revision without failing the core
+          # FastAPI rollout when an optional overlay has not merged yet.
+          for manifest in \
+            Infrastructure/k8s/ingress/api-bank-doc-fastapi-routes.yaml \
+            Infrastructure/k8s/ingress/bankconnector-fastapi-routes.yaml \
+            Infrastructure/k8s/ingress/orchestrator-wave1-fastapi-routes.yaml \
+            Infrastructure/k8s/ingress/api-visibility-routes.yaml \
+            Infrastructure/k8s/ingress/api-operator-onboarding-routes.yaml \
+            Infrastructure/k8s/ingress/api-sovereign-csharp-routes.yaml
+          do
+            if [[ -f "${manifest}" ]]; then
+              kubectl apply -f "${manifest}"
+            else
+              echo "Optional ingress overlay not present in this revision; skipping: ${manifest}"
+            fi
+          done
           kubectl annotate ingress korenet-api -n default --overwrite \
             nginx.ingress.kubernetes.io/enable-modsecurity=false \
             nginx.ingress.kubernetes.io/auth-tls-verify-client=off \

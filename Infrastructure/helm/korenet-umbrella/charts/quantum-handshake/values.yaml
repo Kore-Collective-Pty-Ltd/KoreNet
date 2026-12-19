@@ -26,7 +26,7 @@ securityContext:
 service:
   type: ClusterIP
   port: 5026
-  targetPort: 8080
+  targetPort: 5026
   name: http
 ingress:
   enabled: false
@@ -76,6 +76,8 @@ nodeSelector: {}
 tolerations: []
 affinity: {}
 env:
+  - name: SweepWorkers__AckRetrieval__Enabled
+    value: "false"
   - name: LICK__HmacKey
     valueFrom:
       secretKeyRef:

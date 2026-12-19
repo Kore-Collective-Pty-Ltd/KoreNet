@@ -3,6 +3,13 @@
 from __future__ import annotations
 
 import os
+<<<<<<< origin/main
+from functools import lru_cache
+
+from pydantic import Field
+from pydantic_settings import BaseSettings
+
+=======
 import re
 from functools import lru_cache
 from urllib.parse import quote_plus
@@ -86,6 +93,7 @@ def to_odbc_connection_string(raw: str, driver: str = DEFAULT_SQL_ODBC_DRIVER) -
         parts.append("Encrypt=yes")
     return ";".join(parts)
 
+>>>>>>> e825439803fa980310c513c4d8e9dcba54a47a0f
 
 class Settings(BaseSettings):
     model_config = {"env_prefix": "", "case_sensitive": False}
@@ -98,6 +106,13 @@ class Settings(BaseSettings):
     jwt_algorithm: str = Field(default="HS256")
     jwt_expiry_minutes: int = Field(default=60)
 
+<<<<<<< origin/main
+    postgres_host: str = Field(default="localhost")
+    postgres_port: int = Field(default=5432)
+    postgres_user: str = Field(default="essl")
+    postgres_password: str = Field(default="")
+    postgres_db: str = Field(default="essl")
+=======
     # Azure SQL (ADO.NET or ODBC form). Never defaulted: an unset value makes
     # sql_dsn / sql_dsn_sync fail closed instead of guessing credentials.
     sql_connection_string: str = Field(
@@ -109,6 +124,7 @@ class Settings(BaseSettings):
         ),
     )
     sql_odbc_driver: str = Field(default=DEFAULT_SQL_ODBC_DRIVER)
+>>>>>>> e825439803fa980310c513c4d8e9dcba54a47a0f
 
     neo4j_uri: str = Field(default="bolt://localhost:7687")
     neo4j_user: str = Field(default="neo4j")
@@ -148,6 +164,20 @@ class Settings(BaseSettings):
     appinsights_connection_string: str = Field(default="")
 
     @property
+<<<<<<< origin/main
+    def postgres_dsn(self) -> str:
+        return (
+            f"postgresql+asyncpg://{self.postgres_user}:{self.postgres_password}"
+            f"@{self.postgres_host}:{self.postgres_port}/{self.postgres_db}"
+        )
+
+    @property
+    def postgres_dsn_sync(self) -> str:
+        return (
+            f"postgresql://{self.postgres_user}:{self.postgres_password}"
+            f"@{self.postgres_host}:{self.postgres_port}/{self.postgres_db}"
+        )
+=======
     def sql_odbc_connection_string(self) -> str:
         return to_odbc_connection_string(self.sql_connection_string, self.sql_odbc_driver)
 
@@ -160,6 +190,7 @@ class Settings(BaseSettings):
     def sql_dsn_sync(self) -> str:
         """Sync SQLAlchemy URL (``mssql+pyodbc``) for Azure SQL (alembic, tooling)."""
         return f"mssql+pyodbc:///?odbc_connect={quote_plus(self.sql_odbc_connection_string)}"
+>>>>>>> e825439803fa980310c513c4d8e9dcba54a47a0f
 
     @property
     def is_production(self) -> bool:

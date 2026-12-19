@@ -84,15 +84,23 @@
   "routing": {
     "subject": "usettl.member.node.state",
     "partitionKey": "macquarie",
-    "namespace": "korenet-servicebus",
+    "namespace": "korenet-servicebus-premium",
     "topic": "usettl-member-events",
     "messageIdSource": "eventId",
     "publishState": "PUBLISHABLE",
     "topicNote": "Provisioned by infra/bicep/usettl-member-servicebus.bicep; publish receipts are recorded under artifacts/usettl/member-envelope-publish."
   },
+<<<<<<< origin/main
+  "eventId": "796e2c0b-09f6-571d-b238-57e68f6c5ca7",
+  "eventTimeUtc": "2026-12-18T04:22:56Z",
+  "correlationId": "02ea1dd8-82a9-544c-b8ba-28eafe44501d",
+  "runId": "76cc7c42-2db9-567e-8697-01832f558108",
+  "idempotencyKey": "f9a2c22dd28bc49575743853ef7473aae88be689378b6d0052c467c40a8c9258"
+=======
   "eventId": "8fff15fd-48bb-53ff-951c-49b817f86de6",
   "eventTimeUtc": "2026-12-01T10:23:37Z",
   "correlationId": "51fbacfd-ab8e-548d-876c-e6085141bab5",
   "runId": "b4bb66ec-8ad9-5c7e-bb0b-f5bf07d2d755",
   "idempotencyKey": "ad372581aa6350e31e6155daee6983aaa9387f858ed45605239a8bb89598655d"
+>>>>>>> e825439803fa980310c513c4d8e9dcba54a47a0f
 }

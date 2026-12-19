@@ -1,0 +1,127 @@
+name: Offline SuperNode Generated Reports
+
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - '.github/workflows/supernode-generated-reports.yml'
+      - 'config/supernodes/**'
+      - 'config/banking/**'
+      - 'config/banks/**'
+      - 'korenet_infrastructure/banking_rails/**'
+      - 'Scripts/validate_supernode_registry.py'
+      - 'Scripts/build_supernode_certification_matrix.py'
+      - 'Scripts/build_bank_federation_readiness.py'
+      - 'Scripts/build_omega_capability_certification.py'
+      - 'Scripts/supernode_infrastructure.py'
+      - 'Scripts/supernode_deployment_factory.py'
+      - 'Scripts/build_supernode_command_center.py'
+      - 'KoreNet.OmegaEngine/EndState/OmegaCapabilityCatalogue.cs'
+      - 'docs/omegafinal/SUPERNODE-CERTIFICATION-MATRIX.md'
+      - 'docs/omegafinal/BANK-FEDERATION-READINESS.md'
+      - 'docs/omegafinal/OMEGA-CAPABILITY-CERTIFICATION.md'
+      - 'docs/omegafinal/SUPERNODE-INFRASTRUCTURE.md'
+      - 'tests/test_build_supernode_certification_matrix.py'
+      - 'tests/test_build_bank_federation_readiness.py'
+      - 'tests/test_build_omega_capability_certification.py'
+      - 'tests/test_validate_supernode_registry.py'
+      - 'tests/test_supernode_infrastructure.py'
+      - 'tests/test_build_supernode_command_center.py'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  generated-reports:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          persist-credentials: false
+          sparse-checkout: |
+            /*
+            !/global_sovereign_binder_output/
+          sparse-checkout-cone-mode: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - name: Install YAML parser
+        run: python -m pip install --disable-pip-version-check PyYAML==6.0.3
+      - name: Regenerate derived reports from committed evidence only
+        run: |
+          set -euo pipefail
+          python Scripts/validate_supernode_registry.py
+          python Scripts/build_supernode_certification_matrix.py
+          python Scripts/build_bank_federation_readiness.py
+          python Scripts/build_omega_capability_certification.py
+          python Scripts/supernode_infrastructure.py
+          python Scripts/build_supernode_certification_matrix.py --check
+          python Scripts/build_bank_federation_readiness.py --check
+          python Scripts/build_omega_capability_certification.py --check
+          python Scripts/supernode_infrastructure.py --check
+      - name: Package only declared report outputs
+        run: |
+          python - <<'PY'
+          import json
+          import subprocess
+          from pathlib import Path
+
+          allowed = (
+              "config/supernodes/certification-matrix.v1.json",
+              "docs/omegafinal/SUPERNODE-CERTIFICATION-MATRIX.md",
+              "config/banking/bank-federation-readiness.v1.json",
+              "docs/omegafinal/BANK-FEDERATION-READINESS.md",
+              "config/supernodes/omega-capability-certification.v1.json",
+              "docs/omegafinal/OMEGA-CAPABILITY-CERTIFICATION.md",
+              "config/supernodes/infrastructure-state.v1.json",
+              "docs/omegafinal/SUPERNODE-INFRASTRUCTURE.md",
+          )
+          changed = set(subprocess.check_output(
+              ["git", "diff", "--name-only", "-z", "HEAD", "--", *allowed],
+              text=True,
+          ).rstrip("\0").split("\0"))
+          changed.discard("")
+          output = Path("generated-supernode-reports")
+          output.mkdir()
+          manifest = {
+              "head": subprocess.check_output(["git", "rev-parse", "HEAD"], text=True).strip(),
+              "tree": subprocess.check_output(["git", "rev-parse", "HEAD^{tree}"], text=True).strip(),
+              "paths": sorted(changed),
+          }
+          for path in manifest["paths"]:
+              source = Path(path)
+              assert path in allowed and source.is_file() and not source.is_symlink()
+              target = output / source
+              target.parent.mkdir(parents=True, exist_ok=True)
+              target.write_bytes(source.read_bytes())
+          (output / "manifest.json").write_text(json.dumps(manifest, indent=2) + "\n", encoding="utf-8")
+          print(f"Changed report files: {len(changed)}")
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: generated-supernode-reports
+          path: generated-supernode-reports/
+          retention-days: 7
+          if-no-files-found: error
+      - name: Unit tests for evidence and activation contracts
+        run: |
+          set -euo pipefail
+          python -m unittest -v \
+            tests.test_validate_supernode_registry \
+            tests.test_build_supernode_certification_matrix \
+            tests.test_build_bank_federation_readiness \
+            tests.test_build_omega_capability_certification \
+            tests.test_supernode_infrastructure \
+            tests.test_build_supernode_command_center
+      - name: Require report outputs to be committed
+        run: |
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          manifest = json.loads(Path("generated-supernode-reports/manifest.json").read_text(encoding="utf-8"))
+          if manifest["paths"]:
+              raise SystemExit("Generated report drift. Review the artifact and commit the derived outputs.")
+          PY

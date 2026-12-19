@@ -2,8 +2,13 @@
   "manifestVersion": "1.0",
   "revocationState": "Active",
   "pairingId": "BAP-IRVTUS3N-KORE-TREASURY-US-001",
+<<<<<<< origin/main
+  "bankNodeId": "bny-mellon",
+  "edgeNodeId": "bny-mellon-agent-node",
+=======
   "bankNodeId": "bny",
   "edgeNodeId": "bny-agent-node",
+>>>>>>> e825439803fa980310c513c4d8e9dcba54a47a0f
   "bankTenantId": "IRVTUS3N-TENANT",
   "koreTenantId": "KORE-COLLECTIVE-PTY-LTD",
   "trustAnchorId": "TA-BAP-IRVTUS3N-KORE-TREASURY-US-001",

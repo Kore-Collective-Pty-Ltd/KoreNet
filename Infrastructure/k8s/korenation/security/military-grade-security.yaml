@@ -250,7 +250,7 @@ spec:
         - name: REDIS_ENDPOINT
           value: "korenet-redis.redis.cache.windows.net:6380"
         - name: SERVICEBUS_ENDPOINT
-          value: "korenet-servicebus.servicebus.windows.net"
+          value: "korenet-sbus-alias.servicebus.windows.net"
         - name: KORECHAIN_AUDIT_ENDPOINT
           value: "korechain-validator-0.korenation:26657"
         - name: LICK_HMAC_SECRET

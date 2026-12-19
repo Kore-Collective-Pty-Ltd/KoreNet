@@ -3,7 +3,7 @@
   "revocationState": "Active",
   "pairingId": "BAP-BBLBBDDH-KORE-SOV-BD-001",
   "bankNodeId": "bangladesh-bank",
-  "edgeNodeId": "agent-bangladesh-bank",
+  "edgeNodeId": "bangladesh-bank-agent-node",
   "bankTenantId": "BBLBBDDH-TENANT",
   "koreTenantId": "KORE-COLLECTIVE-PTY-LTD",
   "trustAnchorId": "TA-BAP-BBLBBDDH-KORE-SOV-BD-001",

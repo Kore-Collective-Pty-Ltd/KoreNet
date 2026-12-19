@@ -2,7 +2,11 @@ enabled: true
 replicaCount: 1
 image:
   repository: korenetsacr.azurecr.io/korenet-api
+<<<<<<< origin/main
+  tag: "20261201-282d5a977e"
+=======
   tag: "d2217a076eba4b9a9d5b6e17a9da838cf1faccca787c1f76c1f27b788ffaa39d"
+>>>>>>> e825439803fa980310c513c4d8e9dcba54a47a0f
   digest: ""
   pullPolicy: Always
 imagePullSecrets:
@@ -54,6 +58,8 @@ grpcIngress:
     hosts:
     - koreaudit-grpc.korenet.cloud
 env:
+  - name: SweepWorkers__AckRetrieval__Enabled
+    value: "false"
   - name: LICK__HmacKey
     valueFrom:
       secretKeyRef:

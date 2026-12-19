@@ -1,6 +1,10 @@
 #!/usr/bin/env python3
 """
+<<<<<<< origin/main
+Pair vault svlt-bnbz-sov-0001 with Visa card 448386XXXXXX1286
+=======
 Pair vault svlt-bnbz-sov-0001 with Visa card 4483860087201286
+>>>>>>> e825439803fa980310c513c4d8e9dcba54a47a0f
 """
 
 import json
@@ -55,12 +59,21 @@ def create_vault_with_custom_id():
 
 
 def pair_visa_card(vault_id):
+<<<<<<< origin/main
+    """Pair Visa card 448386XXXXXX1286 with vault"""
+
+    card_payload = {
+        "cardNumber": "448386XXXXXX1286",
+        "expiryDate": "09/28",
+        "cvv": "***",
+=======
     """Pair Visa card 4483860087201286 with vault"""
 
     card_payload = {
         "cardNumber": "4483860087201286",
         "expiryDate": "09/28",
         "cvv": "680",
+>>>>>>> e825439803fa980310c513c4d8e9dcba54a47a0f
         "cardholderName": "Vault Holder",
         "cardType": "visa",
         "vaultLinked": True,
@@ -118,7 +131,11 @@ def verify_vault_card_pairing(vault_id):
 
 
 if __name__ == "__main__":
+<<<<<<< origin/main
+    print("🔗 Pairing vault svlt-bnbz-sov-0001 with Visa card 448386XXXXXX1286")
+=======
     print("🔗 Pairing vault svlt-bnbz-sov-0001 with Visa card 4483860087201286")
+>>>>>>> e825439803fa980310c513c4d8e9dcba54a47a0f
     print(f"API Endpoint: {API_BASE_URL}")
 
     vault_id = create_vault_with_custom_id()

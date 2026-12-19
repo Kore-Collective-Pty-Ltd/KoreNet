@@ -2,8 +2,13 @@
   "manifestVersion": "1.0",
   "revocationState": "Active",
   "pairingId": "BAP-SAMASARI-KORE-TREASURY-SA-001",
+<<<<<<< origin/main
+  "bankNodeId": "saudi-central-bank",
+  "edgeNodeId": "saudi-central-bank-agent-node",
+=======
   "bankNodeId": "saudi",
   "edgeNodeId": "saudi-agent-node",
+>>>>>>> e825439803fa980310c513c4d8e9dcba54a47a0f
   "bankTenantId": "SAMASARI-TENANT",
   "koreTenantId": "KORE-COLLECTIVE-PTY-LTD",
   "trustAnchorId": "TA-BAP-SAMASARI-KORE-TREASURY-SA-001",

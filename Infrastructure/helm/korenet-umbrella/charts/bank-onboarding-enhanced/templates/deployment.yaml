@@ -94,8 +94,18 @@ spec:
             - name: ConnectionStrings__FabricDb
               valueFrom:
                 secretKeyRef:
+<<<<<<< origin/main
+                  name: fabric-pg-connection
+                  key: connectionString
+            - name: ConnectionStrings__PostgresConnection
+              valueFrom:
+                secretKeyRef:
+                  name: korenet-secrets
+                  key: pg-real-connection-string
+=======
                   name: korenet-secrets
                   key: database-connection-string
+>>>>>>> e825439803fa980310c513c4d8e9dcba54a47a0f
             - name: ConnectionStrings__FabricSqlDb
               valueFrom:
                 secretKeyRef:
@@ -105,6 +115,14 @@ spec:
               value: sqlserver
             - name: FABRIC_DB_PROVIDER
               value: sqlserver
+<<<<<<< origin/main
+            - name: POSTGRES_CONNECTION_STRING
+              valueFrom:
+                secretKeyRef:
+                  name: korenet-secrets
+                  key: pg-real-connection-string
+=======
+>>>>>>> e825439803fa980310c513c4d8e9dcba54a47a0f
             - name: ENCRYPTION_KEY
               valueFrom:
                 secretKeyRef:

@@ -1,3 +1,254 @@
+<<<<<<< origin/main
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  annotations:
+    korenet.io/approved-replicas: "2"
+    korenet.io/scale-down-requires: "authenticated-human-instruction"
+  name: mcp-sovereign-gateway
+  namespace: korenet-copilot
+  labels:
+    app.kubernetes.io/name: mcp-sovereign-gateway
+    app.kubernetes.io/version: "1.0.0"
+    app.kubernetes.io/part-of: korenet-mcp
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: mcp-sovereign-gateway
+  template:
+    metadata:
+      labels:
+        app: mcp-sovereign-gateway
+        app.kubernetes.io/name: mcp-sovereign-gateway
+        azure.workload.identity/use: "true"
+    spec:
+      serviceAccountName: mcp-korenet-sa
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 1000
+        fsGroup: 1000
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: mcp-sovereign-gateway
+          image: "korenetsacr.azurecr.io/mcp/sovereign-gateway@sha256:05fe618e3ac6e2a612a36a0d3084dcbbd1c6d02fe83403baad7aee33c51a9fcb"
+          imagePullPolicy: Always
+          ports:
+            - name: health
+              containerPort: 8080
+              protocol: TCP
+          envFrom:
+            - configMapRef:
+                name: mcp-common-config
+          env:
+            - name: MCP_HTTP_ENABLED
+              value: "true"
+            # Enable only after the ingress has verified session affinity.
+            - name: MCP_HUB_DYNAMIC_ENABLED
+              value: "false"
+            # Canonical runbook Service differs from its public registry key.
+            - name: FLEET_MCP_RUNBOOK_URL
+              value: "http://mcp-runbook-executor.korenet-copilot.svc.cluster.local:8080/mcp"
+            - name: SOVEREIGN_GATEWAY_URL
+              value: "http://korenet-api.default.svc.cluster.local"
+            # SOVEREIGN_GATEWAY_API_KEY / SOVEREIGN_GATEWAY_TOKEN and
+            # SOVEREIGN_MCP_AUTH_TOKEN are injected from Key Vault via the
+            # Secrets Store CSI driver — never hardcoded here.
+            - name: SOVEREIGN_GATEWAY_API_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: mcp-sovereign-gateway-secrets
+                  key: agent-api-key
+            - name: SOVEREIGN_MCP_AUTH_TOKEN
+              valueFrom:
+                secretKeyRef:
+                  name: mcp-sovereign-gateway-secrets
+                  key: sovereign-mcp-auth-token
+            # QUEST signing material for benjii.ask (fleet JWT + LICK HMAC).
+            # Values mirror benjii-prime-secrets so QUEST accepts this service
+            # as a signed fleet caller on the delegate's gated paths.
+            - name: BENJII_JWT_SECRET
+              valueFrom:
+                secretKeyRef:
+                  name: mcp-sovereign-gateway-secrets
+                  key: benjii-jwt-secret
+            - name: BENJII_LICK_HMAC_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: mcp-sovereign-gateway-secrets
+                  key: benjii-lick-hmac-key
+            # Internal-authoritative General Benjii Command Center
+            # (GeneralBenjii.CommandCenter.Module, service `benjii`).
+            - name: GENERAL_BENJII_URL
+              value: "http://benjii.default.svc.cluster.local"
+            - name: GENERAL_BENJII_JWT_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: mcp-sovereign-gateway-secrets
+                  key: GENERAL_BENJII_JWT_KEY
+            # ChatGPT connector sovereign identity bundle — CA-issued client
+            # cert (KoreNet Issuing CA G1), stable KoreID, LICK HMAC key.
+            - name: CHATGPT_KOREID
+              valueFrom:
+                secretKeyRef:
+                  name: mcp-sovereign-gateway-secrets
+                  key: CHATGPT_KOREID
+            - name: CHATGPT_LICK_HMAC_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: mcp-sovereign-gateway-secrets
+                  key: CHATGPT_LICK_HMAC_KEY
+            - name: CHATGPT_CERT_THUMBPRINT
+              valueFrom:
+                secretKeyRef:
+                  name: mcp-sovereign-gateway-secrets
+                  key: CHATGPT_CERT_THUMBPRINT
+            # OAuth 2.1 — Microsoft Entra delegated-token acceptance.
+            # App reg: "KoreNet Sovereign Intelligence (ChatGPT)"; tokens are
+            # JWKS-validated (iss/aud/exp/RS256). Bearer remains as fallback.
+            - name: ENTRA_TENANT_ID
+              value: "c44685be-fd01-4433-a3b6-c46d3e11b82c"
+            - name: ENTRA_CLIENT_ID
+              value: "b145aae8-d696-45db-b2f3-edb06cf75c32"
+            # AKS webhook injects AZURE_FEDERATED_TOKEN_FILE. Entra app
+            # ENTRA_CLIENT_ID must trust this service account's OIDC subject.
+            # No OAuth client secret or Graph redirect-registration credential.
+            - name: OAUTH_REDIRECT_URIS
+              valueFrom:
+                configMapKeyRef:
+                  name: mcp-sovereign-oauth
+                  key: redirect-uris
+            - name: PUBLIC_BASE_URL
+              value: "https://mcp-sovereign.korenet.cloud"
+            # USettle Node Desk — USETTL pairing-manifest registry bundled
+            # in the image at ./config/usettl/pairing-manifests.
+            - name: NODE_DESK_REGISTRY_DIR
+              value: "./config/usettl/pairing-manifests"
+            - name: NODE_DESK_CROSSING_STORE_DIR
+              value: "/var/lib/nodedesk-crossings"
+            # Payroll connector — CRM service key for the read-only payroll.*
+            # tools (roster/policy summaries). Same secret the payroll
+            # runbook-executor jobs use; injected via secretKeyRef, never inline.
+            - name: PAYROLL_CRM_API_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: pnr-ops-auth
+                  key: CRM_PAYROLL_SERVICE_KEY
+                  optional: true
+            # Optional Teams notify relay — honest UNAVAILABLE when unset.
+            - name: TEAMS_NOTIFY_WEBHOOK
+              valueFrom:
+                secretKeyRef:
+                  name: mcp-sovereign-gateway-secrets
+                  key: teams-notify-webhook
+                  optional: true
+            # Fabric facade LICK key — must equal GBCC's signing key
+            # (korenet-secrets/UNIVERSAL_LICK_HMAC_KEY in the default ns).
+            - name: FABRIC_FACADE_LICK_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: mcp-sovereign-gateway-secrets
+                  key: fabric-facade-lick-key
+            # Dedicated read-only Bob executor readiness binding. The secret is
+            # gateway-owned mTLS material only; it is never Bob's downstream identity.
+            - name: KORENET_BOB_READ_ENABLED
+              value: "true"
+            - name: KORENET_BOB_READ_ENTRA_AUDIENCE
+              value: "b145aae8-d696-45db-b2f3-edb06cf75c32"
+            - name: KORENET_BOB_READ_CERT_FILE
+              value: "/mnt/bob-read-mtls/tls.crt"
+            - name: KORENET_BOB_READ_KEY_FILE
+              value: "/mnt/bob-read-mtls/tls.key"
+            - name: KORENET_BOB_READ_CA_FILE
+              value: "/etc/ssl/certs/ca-certificates.crt"
+            # GLOBAL_BENJII_FEDERATION_URL stays unset until a verified
+            # external authoritative endpoint exists (Omega777 §2.2).
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: [ALL]
+          resources:
+            requests:
+              cpu: "100m"
+              memory: "128Mi"
+            limits:
+              cpu: "500m"
+              memory: "512Mi"
+          livenessProbe:
+            httpGet:
+              path: /healthz
+              port: health
+            initialDelaySeconds: 15
+            periodSeconds: 20
+            failureThreshold: 3
+          readinessProbe:
+            httpGet:
+              path: /readyz
+              port: health
+            initialDelaySeconds: 10
+            periodSeconds: 10
+            failureThreshold: 3
+          volumeMounts:
+            - name: tmp
+              mountPath: /tmp
+            - name: nodedesk-crossings
+              mountPath: /var/lib/nodedesk-crossings
+            - name: bob-read-mtls
+              mountPath: /mnt/bob-read-mtls
+              readOnly: true
+      volumes:
+        - name: tmp
+          emptyDir: {}
+        - name: nodedesk-crossings
+          persistentVolumeClaim:
+            claimName: mcp-sovereign-gateway-crossings
+        - name: bob-read-mtls
+          secret:
+            secretName: mcp-sovereign-gateway-bob-read-mtls
+            optional: true
+            items:
+              - key: tls.crt
+                path: tls.crt
+              - key: tls.key
+                path: tls.key
+      topologySpreadConstraints:
+        - maxSkew: 1
+          topologyKey: kubernetes.io/hostname
+          whenUnsatisfiable: DoNotSchedule
+          labelSelector:
+            matchLabels:
+              app: mcp-sovereign-gateway
+
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: mcp-sovereign-gateway-pdb
+  namespace: korenet-copilot
+  annotations:
+    korenet.io/scale-down-requires: "authenticated-human-instruction"
+spec:
+  minAvailable: 1
+  selector:
+    matchLabels:
+      app: mcp-sovereign-gateway
+
+---
+# Shared local desk metadata only; retain and back up independently of pods.
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: mcp-sovereign-gateway-crossings
+  namespace: korenet-copilot
+spec:
+  accessModes: [ReadWriteMany]
+  storageClassName: azurefile-csi
+  resources:
+    requests:
+      storage: 1Gi
+=======
 apiVersion: apps/v1
 kind: Deployment
 metadata:
@@ -233,3 +484,4 @@ spec:
   resources:
     requests:
       storage: 1Gi
+>>>>>>> e825439803fa980310c513c4d8e9dcba54a47a0f

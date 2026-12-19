@@ -404,7 +404,10 @@ def _actions_module():
 _SUB = "/subscriptions/5ebb02ce-71f3-409b-91d3-e33bd7352b03/resourceGroups/korenetprod/providers"
 
 
+<<<<<<< origin/main
+=======
 
+>>>>>>> e825439803fa980310c513c4d8e9dcba54a47a0f
 def test_action_runbook_exits_nonzero_when_operation_fails(monkeypatch, capsys):
     actions = _actions_module()
     pem = "-----BEGIN CERTIFICATE-----\nMIIB\n-----END CERTIFICATE-----\n"

@@ -67,6 +67,8 @@ autoscaling:
 serviceMonitor:
   enabled: true
 env:
+  - name: SweepWorkers__AckRetrieval__Enabled
+    value: "false"
   - name: LICK__HmacKey
     valueFrom:
       secretKeyRef:
@@ -178,8 +180,16 @@ env:
       secretKeyRef:
         name: korenet-secrets
         key: database-connection-string
+<<<<<<< origin/main
+  - name: ConnectionStrings__PostgresConnection
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: postgres-connection-string
+=======
   - name: ConnectionStrings__FabricSqlDb
     valueFrom:
       secretKeyRef:
         name: korenet-secrets
         key: database-connection-string
+>>>>>>> e825439803fa980310c513c4d8e9dcba54a47a0f

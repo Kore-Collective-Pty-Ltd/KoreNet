@@ -6,9 +6,9 @@ image:
 nameOverride: ""
 fullnameOverride: ""
 serviceAccount:
-  create: true
+  create: false
   annotations: {}
-  name: ""
+  name: korenet-deploy
 podAnnotations: {}
 podSecurityContext:
   fsGroup: 2000
@@ -57,6 +57,8 @@ nodeSelector: {}
 tolerations: []
 affinity: {}
 env:
+  - name: SweepWorkers__AckRetrieval__Enabled
+    value: "false"
   - name: ASPNETCORE_ENVIRONMENT
     value: Production
   - name: BANKS_ENABLED
