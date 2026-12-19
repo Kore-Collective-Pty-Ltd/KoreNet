@@ -1,0 +1,158 @@
+{
+  "armed": false,
+  "correlationId": "CORR-RB-UNIFIED-ORCH-SHADOW-001-20260726T045729Z",
+  "cycles": [
+    {
+      "domain": "account_unification",
+      "errors": [],
+      "executed": true,
+      "itemsProcessed": 0,
+      "lickSignature": "03ac0d7d8ab6cc5c60c4859ff46698a74f71a075cf4d88cbb045912e8cfc5acc",
+      "status": "SKIPPED",
+      "writesPerformed": 0
+    },
+    {
+      "domain": "aiml",
+      "errors": [],
+      "executed": false,
+      "gateReason": "AiMlPipelineOrchestrator.run_inference_cycle() — model side effect",
+      "itemsProcessed": 0,
+      "lickSignature": "",
+      "status": "GATED_NOT_EXECUTED_IN_SHADOW",
+      "writesPerformed": 0
+    },
+    {
+      "domain": "hydration",
+      "errors": [],
+      "executed": false,
+      "gateReason": "AccountHydrationOrchestrator.hydrate() — vault/account write",
+      "itemsProcessed": 0,
+      "lickSignature": "",
+      "status": "GATED_NOT_EXECUTED_IN_SHADOW",
+      "writesPerformed": 0
+    },
+    {
+      "domain": "instrument_validation",
+      "errors": [],
+      "executed": true,
+      "itemsProcessed": 0,
+      "lickSignature": "6294e60dc772f6b1fae32e81e953b9cd496bc873f4798b6212c1858ce819c957",
+      "status": "SKIPPED",
+      "writesPerformed": 0
+    },
+    {
+      "domain": "ledger_merge",
+      "errors": [
+        "GLOBAL_SYNC_RAILS_ENDPOINT / UV / LEDGER / UETR_FILE not configured"
+      ],
+      "executed": true,
+      "itemsProcessed": 0,
+      "lickSignature": "7312b4bf6663e42895de0356253e5097c10baaed7cc83e4f1c7e435c7b078d05",
+      "status": "SKIPPED",
+      "writesPerformed": 0
+    },
+    {
+      "domain": "ledger_truth",
+      "errors": [],
+      "executed": true,
+      "itemsProcessed": 0,
+      "lickSignature": "214ae35b33336f3594bb713c3deebf3f54d90d3f2d420d71cd20df7d09d2d587",
+      "status": "SKIPPED",
+      "writesPerformed": 0
+    },
+    {
+      "domain": "migrations",
+      "errors": [],
+      "executed": false,
+      "gateReason": "runs schema migration (apply_migration) — write side effect",
+      "itemsProcessed": 0,
+      "lickSignature": "",
+      "status": "GATED_NOT_EXECUTED_IN_SHADOW",
+      "writesPerformed": 0
+    },
+    {
+      "domain": "rails",
+      "errors": [],
+      "executed": false,
+      "gateReason": "RailDispatcher.repair_routing_tables() — routing-table write",
+      "itemsProcessed": 0,
+      "lickSignature": "",
+      "status": "GATED_NOT_EXECUTED_IN_SHADOW",
+      "writesPerformed": 0
+    },
+    {
+      "domain": "reconciliation",
+      "errors": [],
+      "executed": true,
+      "itemsProcessed": 0,
+      "lickSignature": "6db1bd843910c12129ae82f3fbd207c0aecce4d9a8f09ef1f37e8d5aaefd8714",
+      "status": "SKIPPED",
+      "writesPerformed": 0
+    },
+    {
+      "domain": "settlement_finalisation",
+      "errors": [],
+      "executed": true,
+      "itemsProcessed": 0,
+      "lickSignature": "3b5ea41eb6f87b39851d01f03248c939ce56d554e00d63d2bc63514d4bef9ee5",
+      "status": "SKIPPED",
+      "writesPerformed": 0
+    },
+    {
+      "domain": "topology",
+      "errors": [],
+      "executed": false,
+      "gateReason": "TopologyHydrationOrchestrator.hydrate_all() — write side effect",
+      "itemsProcessed": 0,
+      "lickSignature": "",
+      "status": "GATED_NOT_EXECUTED_IN_SHADOW",
+      "writesPerformed": 0
+    },
+    {
+      "domain": "uetr",
+      "errors": [
+        "No PG DSN"
+      ],
+      "executed": true,
+      "itemsProcessed": 0,
+      "lickSignature": "ce16073c89bae76c27b3b0775eda4daf0d88e92721c15aab2e740e3bc6b5f7c2",
+      "status": "SKIPPED",
+      "writesPerformed": 0
+    },
+    {
+      "domain": "uv_sync",
+      "errors": [],
+      "executed": false,
+      "gateReason": "POST to ULL /sync — live HTTP side effect",
+      "itemsProcessed": 0,
+      "lickSignature": "",
+      "status": "GATED_NOT_EXECUTED_IN_SHADOW",
+      "writesPerformed": 0
+    }
+  ],
+  "environmentPosture": {
+    "globalSyncConfigured": false,
+    "note": "all live-effect env keys stripped before construction",
+    "pgDsnPresent": false,
+    "serviceBusPresent": false
+  },
+  "evidenceHash": "58f6c5d028e61522374a712308ceba86ba07e5ef32a8fc2f5438fb81c7e69c97",
+  "executeMode": false,
+  "failClosed": true,
+  "liveEffect": false,
+  "mode": "SHADOW_ONLY",
+  "overall": {
+    "allGatedOrSkipped": true,
+    "cyclesExecuted": 7,
+    "cyclesGated": 6,
+    "rehearsalResult": "PASS",
+    "totalWritesPerformed": 0
+  },
+  "runUtc": "2026-07-26T04:57:29.376381+00:00",
+  "runbookId": "RB-UNIFIED-ORCH-SHADOW-001",
+  "target": {
+    "component": "SovereignStackUnifiedOrchestrator",
+    "module": "korenet_infrastructure.orchestration.sovereign_stack_unified_orchestrator",
+    "totalCycles": 13
+  }
+}

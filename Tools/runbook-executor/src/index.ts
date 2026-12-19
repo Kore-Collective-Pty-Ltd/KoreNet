@@ -495,6 +495,8 @@ const SA_BANK_EDGE_OBSERVERS_ROLLOUT_RUNBOOK_ID =
   'RB-SA-BANK-EDGE-OBSERVERS-ROLLOUT-001';
 const SBS_ESWATINI_EDGE_OBSERVER_ROLLOUT_RUNBOOK_ID =
   'RB-SBS-ESWATINI-EDGE-OBSERVER-ROLLOUT-001';
+const CBE_ESWATINI_EDGE_OBSERVER_ROLLOUT_RUNBOOK_ID =
+  'RB-CBE-ESWATINI-EDGE-OBSERVER-ROLLOUT-001';
 const SA_BANK_EDGE_IMAGES_BUILD_RUNBOOK_ID =
   'RB-SA-BANK-EDGE-IMAGES-BUILD-001';
 const SA_BANK_EDGE_MSSQL_BOOTSTRAP_RUNBOOK_ID =
@@ -8085,8 +8087,12 @@ const EMERGENCY_PAYROLL_RUNBOOKS: RunbookRegistration[] = [
     ),
     eligibleOnlyAfterArming: true,
     executionIntentRequired: true,
+    pnrPreflightRequired: true,
+    approvalEnvelopeRequired: true,
     executable: true,
     executionPath: 'python-script',
+    confirmationPhrase: 'CONFIRM RUNBOOK EXECUTION: RB-SBS-ESWATINI-EDGE-OBSERVER-ROLLOUT-001',
+    scriptPath: 'Scripts/rb_sbs_eswatini_edge_observer_rollout_001.py',
     requiredParams: [
       'image',
       'bankServerImage',
@@ -8099,12 +8105,51 @@ const EMERGENCY_PAYROLL_RUNBOOKS: RunbookRegistration[] = [
     optionalParams: ['execute'],
     movesMoney: false,
     setsCustomerVisible: false,
+    idempotent: true,
+    autoRollbackOnFailure: true,
     directExecutionSupported: true,
     risk: 'HIGH',
     specPath: 'config/runbooks/RB-SBS-ESWATINI-EDGE-OBSERVER-ROLLOUT-001.yaml',
     registrationStatus: 'ACTIVE',
     implementationStatus: 'READY',
     note: 'DRY-RUN by default. Rolls out the SBS Bank Eswatini shadow-only EdgeNode observer, BIC-scoped read-only bank MCP server, and namespace-local mTLS gateway from immutable ACR digests. Verifies all 3 workloads before transactionally publishing the sbs.edge.korenet.cloud A record; DNS and Helm updates roll back on failure.',
+  },
+  {
+    runbookId: CBE_ESWATINI_EDGE_OBSERVER_ROLLOUT_RUNBOOK_ID,
+    title: 'Central Bank of Eswatini Observer, Bank MCP, and mTLS Gateway Rollout',
+    registered: true,
+    disabledForExecution: parseBooleanEnv(
+      'RUNBOOK_DISABLE_CBE_ESWATINI_EDGE_OBSERVER_ROLLOUT',
+      false
+    ),
+    eligibleOnlyAfterArming: true,
+    executionIntentRequired: true,
+    pnrPreflightRequired: true,
+    approvalEnvelopeRequired: true,
+    executable: true,
+    executionPath: 'python-script',
+    confirmationPhrase: 'CONFIRM RUNBOOK EXECUTION: RB-CBE-ESWATINI-EDGE-OBSERVER-ROLLOUT-001',
+    scriptPath: 'Scripts/rb_cbe_eswatini_edge_observer_rollout_001.py',
+    requiredParams: [
+      'image',
+      'bankServerImage',
+      'gatewayImage',
+      'serviceBusNamespaceFqdn',
+      'dnsZoneResourceId',
+      'bindings',
+      'executionIntentObject',
+    ],
+    optionalParams: ['execute'],
+    movesMoney: false,
+    setsCustomerVisible: false,
+    idempotent: true,
+    autoRollbackOnFailure: true,
+    directExecutionSupported: true,
+    risk: 'HIGH',
+    specPath: 'config/runbooks/RB-CBE-ESWATINI-EDGE-OBSERVER-ROLLOUT-001.yaml',
+    registrationStatus: 'ACTIVE',
+    implementationStatus: 'READY',
+    note: 'DRY-RUN by default. Rolls out the Central Bank of Eswatini shadow-only EdgeNode observer, BIC-scoped read-only bank MCP server, and namespace-local mTLS gateway from immutable ACR digests. Verifies all 3 workloads before transactionally publishing the cbe.edge.korenet.cloud A record; DNS and Helm updates roll back on failure.',
   },
   {
     runbookId: SA_BANK_EDGE_MSSQL_BOOTSTRAP_RUNBOOK_ID,
@@ -16834,6 +16879,16 @@ function createMcpServer(): McpServer {
       if (dispatched.status !== 'COMPLETED') {
         await publishAuditEvent(corrId, severity, 'korenet-infrastructure-errors', { event: 'RUNBOOK_EXECUTION_FAILED', runbookId, severity, status: dispatched.status, script: dispatched });
         throw new Error(`[RUNBOOK] ${runbookId} failed (exit ${dispatched.exitCode}). Review SBS Eswatini edge/bank-server rollout and rollback diagnostics.`);
+      }
+    } else if (runbookId === CBE_ESWATINI_EDGE_OBSERVER_ROLLOUT_RUNBOOK_ID) {
+      const dispatched = await dispatchSimplePythonRunbookAsync(
+        path.join('Scripts', 'rb_cbe_eswatini_edge_observer_rollout_001.py'), corrId,
+        confirmationPhrase, runbookId, parameters
+      );
+      result = { status: dispatched.status, message: buildRunbookExecutionMessage(CBE_ESWATINI_EDGE_OBSERVER_ROLLOUT_RUNBOOK_ID, dispatched), runbookId, correlationId: corrId, executedAt: new Date().toISOString(), script: dispatched };
+      if (dispatched.status !== 'COMPLETED') {
+        await publishAuditEvent(corrId, severity, 'korenet-infrastructure-errors', { event: 'RUNBOOK_EXECUTION_FAILED', runbookId, severity, status: dispatched.status, script: dispatched });
+        throw new Error(`[RUNBOOK] ${runbookId} failed (exit ${dispatched.exitCode}). Review CBE Eswatini edge/bank-server rollout and rollback diagnostics.`);
       }
     } else if (runbookId === SA_BANK_EDGE_MSSQL_BOOTSTRAP_RUNBOOK_ID) {
       const dispatched = await dispatchSimplePythonRunbookAsync(

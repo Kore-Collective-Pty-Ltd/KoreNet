@@ -1,0 +1,138 @@
+# KoreOps auto-remediation worker.
+#
+# Executes the armed operational grant (orchestration-agents.option3.yaml:
+# orchestrationGovernance.authorisedAuthorities.ops.autoRemediate): consumes
+# ops/infra/escalation events, restarts unhealthy workloads, audits every
+# decision. Financial events are audited and escalated, never acted on —
+# the boundary is in code (classify.py), not config.
+#
+# RBAC is ClusterRole because Service Bus events can name workloads in more
+# than one namespace; the namespace allowlist is enforced in worker.py.
+# The role grants only the two verbs the actuator uses — pods delete and
+# deployments get/patch — plus the reads needed to verify targets. It cannot
+# create, scale, exec, or touch secrets.
+#
+# Single replica, Recreate: duplicate consumers only add peek-lock
+# contention; cooldown/dedup state is in-memory by design.
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: koreops-autorem
+  namespace: korenet
+  labels:
+    app: koreops-autorem
+    azure.workload.identity/use: "true"
+  annotations:
+    azure.workload.identity/client-id: 6b76befb-f4aa-40b8-bf1a-b457d3dbb7f1
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRole
+metadata:
+  name: koreops-autorem
+  labels:
+    app: koreops-autorem
+rules:
+  - apiGroups: [""]
+    resources: ["pods"]
+    verbs: ["get", "list", "delete"]
+  - apiGroups: ["apps"]
+    resources: ["deployments"]
+    verbs: ["get", "list", "patch"]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRoleBinding
+metadata:
+  name: koreops-autorem
+  labels:
+    app: koreops-autorem
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: ClusterRole
+  name: koreops-autorem
+subjects:
+  - kind: ServiceAccount
+    name: koreops-autorem
+    namespace: korenet
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: koreops-autorem
+  namespace: korenet
+  labels:
+    app: koreops-autorem
+    version: "1.0.2"
+    layer: "operations"
+spec:
+  replicas: 1
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      app: koreops-autorem
+  template:
+    metadata:
+      labels:
+        app: koreops-autorem
+        version: "1.0.2"
+        azure.workload.identity/use: "true"
+    spec:
+      serviceAccountName: koreops-autorem
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 1000
+        fsGroup: 1000
+        seccompProfile:
+          type: RuntimeDefault
+      volumes:
+        - name: tmp
+          emptyDir:
+            medium: Memory
+            sizeLimit: 16Mi
+      containers:
+        - name: koreops-autorem
+          image: korenetsacr.azurecr.io/koreops-autorem:1.0.2
+          imagePullPolicy: IfNotPresent
+          command: ["python", "worker.py"]
+          readinessProbe:
+            exec:
+              command: ["python", "worker.py", "--check-ready"]
+            periodSeconds: 10
+            timeoutSeconds: 5
+            failureThreshold: 1
+          env:
+            - name: TMPDIR
+              value: /tmp
+            - name: SERVICE_BUS_NAMESPACE_FQDN
+              valueFrom:
+                configMapKeyRef:
+                  name: korenet-eventbus
+                  key: namespaceFqdn
+                  optional: true
+            - name: PNR_STATUS_URL
+              value: http://koreops-pnr.korenet.svc.cluster.local/api/v1/pnr/go-live/status
+            - name: PNR_STATUS_TOKEN
+              valueFrom:
+                secretKeyRef:
+                  name: pnr-ops-auth
+                  key: SENTINEL_BEARER
+                  optional: true
+            - name: AUTOREM_ARMED
+              value: "true"
+            - name: REMEDIATION_NAMESPACES
+              value: "korenet,default"
+          volumeMounts:
+            - name: tmp
+              mountPath: /tmp
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: ["ALL"]
+          resources:
+            requests:
+              cpu: "50m"
+              memory: "128Mi"
+            limits:
+              cpu: "300m"
+              memory: "384Mi"

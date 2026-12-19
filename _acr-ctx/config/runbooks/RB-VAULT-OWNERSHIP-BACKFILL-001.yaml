@@ -1,0 +1,222 @@
+runbookId: RB-VAULT-OWNERSHIP-BACKFILL-001
+version: "1.1.0"
+status: PROPOSED
+title: Vault Ownership and Custody Backfill
+risk: HIGH
+confirmationPhrase: "CONFIRM RUNBOOK EXECUTION: RB-VAULT-OWNERSHIP-BACKFILL-001"
+
+# Separates beneficial ownership from custody on vault records. Writes only to
+# ownership/custody metadata; balances, limits, signers and locks are untouched.
+#
+# Two independently gated phases:
+#   1 EVIDENCED_TIERS  - records with a governing instrument on file.
+#   2 SLUG_RESOLUTION  - records whose OwnerId held a platform tenant slug rather
+#                        than a legal entity. Entity-level evidenced only; these
+#                        rows are written with an empty OwnershipEvidenceRef and
+#                        must not be presented externally as proof of ownership.
+contract:
+  movesMoney: false
+  mutatesBalance: false
+  setsCustomerVisible: false
+  idempotent: true
+  pnrPreflightRequired: true
+  approvalEnvelopeRequired: true
+  executionIntentRequired: true
+  dryRunByDefault: true
+  rollbackOnFailure: true
+  # Phase 1 never writes a record without a governing instrument. Fail closed.
+  evidenceRefRequired: true
+  # Phase 2 is refused unless explicitly requested.
+  slugResolutionRequiresExplicitOptIn: true
+
+entitiesOfRecord:
+  operatingEntity:
+    legalName: Kore Collective Pty Ltd
+    tradingAs: KoreNet
+    registrationNumber: 2020/118214/07
+    jurisdiction: South Africa
+    note: >-
+      Named operatingEntity in the KoreNation charter and the only
+      company-registered entity in the group. KoreNet is a Kore Collective
+      product and trading name, so korenet-* and platform slugs resolve here.
+  foundationEntity:
+    legalName: The 4one7 Movement
+    tradingAs: "#NotOnMyF!@ckingContinent (NOMFC)"
+    registrationNumber: 228-159 NPO
+    registrationDate: "2019-05-17"
+    statute: Nonprofit Organisations Act, 1997
+    jurisdiction: South Africa
+    evidence: Certificate of Registration of Nonprofit Organization
+  platformLayer:
+    name: KoreNation
+    legalStatus: Sovereign Charter 2024
+    registryBacked: false
+    note: >-
+      Not a registered company and its recorded LEI is not a valid ISO 17442
+      identifier. Recorded as platform layer only; never written as legal owner.
+
+target:
+  table: Vaults
+  schemaMigration: 20260813000001_AddVaultOwnershipStructure
+
+allowedMutation:
+  - Vaults.OwnerId
+  - Vaults.JointOwners
+  - Vaults.Custodian
+  - Vaults.SecondaryCustodians
+  - Vaults.OwnershipTier
+  - Vaults.OwnershipEvidenceRef
+  - Vaults.AuditTrail (append-only)
+
+forbiddenMutation:
+  - Vaults.Balance
+  - Vaults.Currency
+  - Vaults.IsLocked
+  - Vaults.AuthorizedSigners
+  - Vaults.MultiSigThreshold
+  - Vaults.WeeklyLimit
+  - Vaults.DailyLimit
+  - Vaults.PerTxLimit
+
+requiredParameters:
+  - mappingWorkbookSha256
+  - evidenceManifestSha256
+  - executionIntentObject
+
+optionalParameters:
+  - execute
+  - tierFilter
+  - includeSlugResolution
+
+executionIntent:
+  runbookId: RB-VAULT-OWNERSHIP-BACKFILL-001
+  requestedAction: BACKFILL_VAULT_OWNERSHIP_AND_CUSTODY
+
+# Phase 1. Only tiers whose governing instrument is on file are in scope.
+scope:
+  includedTiers:
+    - InfinityVault
+    - InfinityFoundationAccount
+  excludedTiers:
+    - Unassigned
+    - TenantCustodied
+    - Corporate
+    - SystemInternal
+    - InfinityAccount
+  exclusionReason:
+    Unassigned: no governing instrument identified
+    TenantCustodied: no executed custody agreement with Vector Zulu on file
+    Corporate: no instrument referenced on the record
+    SystemInternal: platform-internal, no external ownership claim
+    InfinityAccount: no records classify to this tier
+
+# Phase 2. Refused unless includeSlugResolution is true. Corrects the defect
+# where OwnerId held an operator identifier instead of a legal entity. An
+# operator, tenant, bank or natural person is never a legal owner.
+slugResolution:
+  enabledBy: includeSlugResolution
+  appliesToTiers:
+    - Unassigned
+    - SystemInternal
+    - Corporate
+    - TenantCustodied
+  ownerId: Kore Collective Pty Ltd
+  ownershipEvidenceRef: ""
+  auditTrailNote: >-
+    slug-resolution: OwnerId held a platform tenant identifier. Entity resolved
+    from the KoreNation charter operatingEntity. Entity-level evidenced only -
+    no vault-level instrument on file.
+  slugClasses:
+    platform:
+      slugs: [system, standard, exchange, crypto, fiat, mirror, institutional,
+              infrastructure, settlement, liquidity, treasury, sovereign, master,
+              korenet, eternal-dragon-kingdom, kore society sovereign dao cooperative]
+      pattern: "^(korenet|kore)[-_]"
+      action: owner becomes operating entity, custodian unchanged
+    bank:
+      action: owner becomes operating entity, bank name written to Custodian
+    naturalPerson:
+      action: owner becomes operating entity, person written to Custodian
+      note: bw-maiden and bryan-maiden both resolve to Bryan Wayne Maiden
+    tenant:
+      slugs: [vector-zulu]
+      action: owner becomes operating entity, tenant written to Custodian
+      blockedBy: VZ-CUSTODY-AGREEMENT-ABSENT
+
+ownershipModel:
+  InfinityVault:
+    ownerId: The 4one7 Movement
+    jointOwners:
+      - Julius Bazan Divinagracia
+    custodian: Bryan Wayne Maiden
+    secondaryCustodians:
+      - Thabiso Morrison Mokoena
+    evidenceRef: "INVESTEC-CERT-103.357.777 (2025-11-15)"
+  InfinityFoundationAccount:
+    ownerId: The 4one7 Movement
+    jointOwners: []
+    custodian: ""
+    secondaryCustodians: []
+    evidenceRef: "JD-AUTH-INFINITY-GLOBAL-2025 / 228-159 NPO"
+
+blockers:
+  - id: INVESTEC-REGISTRATION-CONFLICT
+    severity: CRITICAL
+    detail: >-
+      Investec certificate 103.357.777 records the NPO as registered in the
+      Kingdom of the Philippine Islands. The South African registration
+      certificate (228-159 NPO, 17 May 2019) contradicts this. The certificate
+      must be corrected with Investec before it is relied on as evidence for the
+      InfinityVault tier.
+    blocksTiers: [InfinityVault]
+  - id: KYC-PENDING-JOINT-HOLDER
+    severity: HIGH
+    detail: >-
+      Julius Bazan Divinagracia and Thabiso Morrison Mokoena are KYC_PENDING in
+      KycGatingService. ValidateKycForSubmissionAsync returns false when any
+      required signatory is pending, which will fail-close bank submissions for
+      every affected vault.
+    blocksTiers: [InfinityVault]
+  - id: VZ-BALANCE-DRIFT-UNEXPLAINED
+    severity: MEDIUM
+    detail: >-
+      VZ-USD-VAULT was seeded at 50,000,000,000.00 USD; the latest snapshot reads
+      49,918,000,000.00 USD. The 82,000,000.00 USD difference has no audit trail
+      because AuditTrail was never populated.
+    blocksTiers: [TenantCustodied]
+  - id: VZ-CUSTODY-AGREEMENT-ABSENT
+    severity: HIGH
+    detail: >-
+      No executed custody or nominee agreement between Kore Collective Pty Ltd
+      and Vector Zulu is on file. Slug resolution may record Vector Zulu as
+      Custodian, but beneficial ownership of the VZ vaults is not evidenced and
+      OwnershipEvidenceRef stays empty until the agreement is executed.
+    blocksTiers: [TenantCustodied]
+
+verification:
+  - schemaMigrationApplied
+  - mappingWorkbookSha256Matches
+  - evidenceManifestSha256Matches
+  - everyPhase1RowHasNonEmptyOwnershipEvidenceRef
+  - everyWrittenRowHasNonEmptyOwnerId
+  - noBalanceColumnMutated
+  - noLockOrSignerColumnMutated
+  - balanceChecksumUnchanged
+  - rowCountUnchanged
+  - rowCountMatchesMappingScope
+  - auditTrailAppendedForEveryMutatedRow
+  - blockersResolvedOrTierExcluded
+  - noNaturalPersonRemainsInOwnerId
+
+rollback:
+  strategy: restore-exact-prechange-ownership-columns-from-presnapshot
+  trigger: any verification failure, blocker unresolved, or row count mismatch
+
+implementation:
+  executionPath: python-script
+  scriptPath: Scripts/rb_vault_ownership_backfill_001.py
+
+eventRouting:
+  success: korenet-infrastructure-events
+  failure: korenet-infrastructure-errors
+  compliance: korenet-compliance-errors

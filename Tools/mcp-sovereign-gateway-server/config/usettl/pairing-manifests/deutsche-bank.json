@@ -1,7 +1,7 @@
 {
   "pairingId": "BAP-DEUTDEDB-KORE-DE-001",
   "bankNodeId": "deutsche-bank",
-  "edgeNodeId": "agent-deutsche-bank",
+  "edgeNodeId": "deutsche-bank-agent-node",
   "bankTenantId": "DEUTDEDB-TENANT",
   "koreTenantId": "KORE-COLLECTIVE-PTY-LTD",
   "trustAnchorId": "TA-BAP-DEUTDEDB-KORE-DE-001",

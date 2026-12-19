@@ -1,0 +1,32 @@
+# Read-only access for the chat-gateway pod (SA chat-gateway-sa in korenet-copilot)
+# to list CronJob last-run status in the default namespace, powering the RAG
+# status board's Cron & Hydration view. get/list only — no write, no other verbs.
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: chat-gateway-cronjob-reader
+  namespace: default
+  labels:
+    app: chat-gateway
+    app.kubernetes.io/part-of: korenet-chat
+rules:
+  - apiGroups: ["batch"]
+    resources: ["cronjobs"]
+    verbs: ["get", "list"]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: chat-gateway-cronjob-reader
+  namespace: default
+  labels:
+    app: chat-gateway
+    app.kubernetes.io/part-of: korenet-chat
+subjects:
+  - kind: ServiceAccount
+    name: chat-gateway-sa
+    namespace: korenet-copilot
+roleRef:
+  kind: Role
+  name: chat-gateway-cronjob-reader
+  apiGroup: rbac.authorization.k8s.io

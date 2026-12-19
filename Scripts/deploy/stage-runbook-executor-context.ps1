@@ -48,6 +48,16 @@ Copy-RepoPath "Tools/runbook-executor/src" -Recurse
 Copy-RepoPath "Scripts" -Recurse
 Copy-RepoPath "runbooks" -Recurse
 Copy-RepoPath "config/runbooks" -Recurse
+Copy-RepoPath "config/blockchain/csrb-allocation-register.v1.27-amendments.json"
+Copy-RepoPath "config/blockchain/csrb-allocation-register.v1.28-amendments.json"
+Copy-RepoPath "config/usettl/pairing-manifests/smbc.json"
+Copy-RepoPath "config/usettl/pairing-manifests/sbs-eswatini.json"
+Copy-RepoPath "config/usettl/pairing-manifests/cbe-eswatini.json"
+Copy-RepoPath "config/usettl/pairing-manifests/sdsbszmb-swazi-bank.json"
+Copy-RepoPath "config/usettl/pairing-manifests/standard-bank-eswatini.json"
+Copy-RepoPath "config/vaults/smbc-koichi-joint-escrow-vault-pairing.yaml"
+Copy-RepoPath "config/accounts/beneficiaries/smbc-2265267429-koichi-tsuda.yaml"
+Copy-RepoPath "config/beneficiaries/koichi-tsuda-smbc.yaml"
 Copy-RepoPath "Infrastructure/helm/korenet-umbrella" -Recurse
 Copy-RepoPath "config/blockchain/genesis-monetary-layers.v1.json"
 Copy-RepoPath "korenet_infrastructure/persistence/sql_database.py"

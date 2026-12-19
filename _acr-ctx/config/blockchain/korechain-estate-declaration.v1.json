@@ -1,0 +1,433 @@
+{
+  "declarationVersion": "1.0.0",
+  "chain": {
+    "chainId": 7777,
+    "protocolVersion": "7.7.7",
+    "consensus": "clique-poa",
+    "blockPeriodSeconds": 5,
+    "anchorWindow": [
+      7,
+      14
+    ],
+    "replacesEvidenceDigest": "PENDING: sha256 of RB-KORECHAIN-EVIDENCE-ARCHIVE-001 output"
+  },
+  "admin": {
+    "model": "CONFIRMED: one superadmin (owner) + one per-domain superadmin; regular admin on the rest",
+    "defaultAdminAddress": "PENDING: superadmin address (new Key Vault-generated)",
+    "genesisCliqueSigners": [
+      "Zaheer",
+      "Bryan Maiden",
+      "Guy"
+    ],
+    "signerKeyPolicy": "create NEW addresses per signer, keys in Key Vault - replaces 0xf39Fd6e51aad88f6f4ce6ab8827279cfffb92266",
+    "ceremonySigners": {
+      "owner": "Bryan Maiden",
+      "coSigners": [
+        "Bryan Maiden (KoreSociety)",
+        "Zaheer Sheikh"
+      ]
+    }
+  },
+  "chainTopology": {
+    "decision": "CONFIRMED: 2-chain marking + separate testnet",
+    "mainnet": {
+      "name": "korechain-mainnet",
+      "chainId": 7777,
+      "state": "NEW genesis - claims 7777 (Block 07 spec pins chainId 7777)"
+    },
+    "archive": {
+      "name": "korechain-alpha-archive",
+      "chainId": 7777,
+      "state": "FROZEN - old production-alpha halted, state exported via RB-KORECHAIN-EVIDENCE-ARCHIVE-001, marked TESTNET-ARCHIVE, never restarted under 7777"
+    },
+    "testnet": {
+      "name": "korechain-testnet",
+      "chainId": 7770,
+      "state": "OPTIONAL fresh genesis, distinct chainId - do NOT resurrect old state"
+    },
+    "replayNote": "two live chains may never share chainId 7777 - replay surface. Old chain stays frozen; testnet gets own ID.",
+    "evm": "KoreStableV2 + estate on mainnet 7777",
+    "kbtc": {
+      "chain": "korebtc-mainnet - sovereign BTC signet fork (magic F0CE7777, federation 2-of-3)",
+      "forkSpec": "config/blockchain/korebtc-fork-spec.v1.json",
+      "evmSide": "WrappedKoreBTC + KoreBTCBridge deploy on mainnet 7777 Phase 4, threshold=2, admin=Superadmin",
+      "minBlocks": "peg-in/out min 6 confirmations; 101 bootstrap blocks before peg-ins open; watcher enforcement pending implementation",
+      "oldChain": "korebtc-alpha-archive - freezes with EVM archive, UTXO set not carried"
+    }
+  },
+  "phases": [
+    {
+      "phase": 0,
+      "name": "genesis-alloc",
+      "timing": "before block 1",
+      "contracts": [
+        {
+          "name": "KoreStableV2",
+          "symbol": "KUSDv2",
+          "role": "M1_CEREMONY_CRITICAL",
+          "sourcePath": "KoreNet.Blockchain/contracts_v2/KoreStableV2.sol",
+          "deployMode": "PREDEPLOYED_IN_GENESIS_ALLOC",
+          "decimals": 6,
+          "supply": {
+            "issuanceBaseUnits": "2500000000000000000000",
+            "intendedTotalTokens": 2500000000000000,
+            "confirmedSplit": "2Q LOCKED_SOVEREIGN_RESERVE + 0.5Q ECONOMY_FLOAT - owner confirmed",
+            "scheduleRef": "config/blockchain/kusdv2-supply-schedule.v1.json",
+            "note": "Burn-mint ratio 0.5:1 policy PENDING: contract-enforced vs operational.",
+            "replacesOnchain": {
+              "totalSupplyBaseUnits": "2000001005019999000000",
+              "lockedAtPrecompile0x7": "2000000000000000000000",
+              "effectiveCirculating": "~1005019999000000"
+            }
+          },
+          "expectedRuntimeCodeSha256": "e8d8b2391a5a4f221b237ea160475ae5a571f154d0c55a9cdf379ac3d3233cd9"
+        }
+      ]
+    },
+    {
+      "phase": 1,
+      "name": "monetary-foundation",
+      "timing": "post-ceremony, blocks 15+",
+      "deployOrder": 1,
+      "contracts": [
+        {
+          "name": "MonetaryLayerV2",
+          "role": "MINT_BURN_POLICY",
+          "sourcePath": "KoreNet.Blockchain/contracts_v2/MonetaryLayerV2.sol",
+          "decimals": null,
+          "supply": null,
+          "note": "PENDING_OWNER_DECISION: encode 0.5:1 mint-against-burn in contract (historical ran 1:1) or keep operational",
+          "expectedRuntimeCodeSha256": "17caea70beb86f4bae4da82b31740d74a290814602b2b5c96f290ad978e2bae2"
+        },
+        {
+          "name": "KoreTimelock",
+          "role": "GOVERNANCE_DELAY",
+          "sourcePath": "KoreNet.Blockchain/contracts_v2/KoreTimelock.sol",
+          "supply": null,
+          "expectedRuntimeCodeSha256": "3c2c28d7e435dab0823771f35e04398f4cef1dc1463a4527896a4f0f4f5c67ba"
+        },
+        {
+          "name": "DissolutionClaimRegistry",
+          "role": "CLAIMS",
+          "sourcePath": "korenet-fresh/KoreNet.Blockchain/contracts/monetary/DissolutionClaimRegistry.sol",
+          "supply": null
+        },
+        {
+          "name": "ReserveAttestationRegistry",
+          "role": "RESERVE_PROOF",
+          "sourcePath": "korenet-fresh/KoreNet.Blockchain/contracts/monetary/ReserveAttestationRegistry.sol",
+          "supply": null
+        }
+      ]
+    },
+    {
+      "phase": 2,
+      "name": "tokens",
+      "timing": "post-ceremony",
+      "deployOrder": 2,
+      "contracts": [
+        {
+          "name": "KoreSovereignV2",
+          "symbol": "KSOVv2",
+          "role": "SOVEREIGN_TOKEN",
+          "sourcePath": "KoreNet.Blockchain/contracts_v2/KoreSovereignV2.sol",
+          "decimals": 6,
+          "supply": {
+            "liveTotalTokens": 0,
+            "decision": "CONFIRMED: 5Q (M0 mirrors M1 at multiplier 1.0)",
+            "recommendedTokens": 5000000000000000
+          },
+          "expectedRuntimeCodeSha256": "d9bfa58f01d1d4de745c5d86edade58b454e1caad0a3e433795c3b4e220874bb"
+        },
+        {
+          "name": "KoreStableLegacy",
+          "symbol": "KUSD",
+          "role": "LEGACY_STABLE",
+          "sourcePath": "korenet-fresh/KoreNet.Blockchain/contracts/KoreStable.sol",
+          "decimals": 6,
+          "supply": {
+            "liveTotalTokens": 1010000,
+            "decision": "CONFIRMED: redeploy at 1,010,000"
+          }
+        },
+        {
+          "name": "AFRIToken",
+          "symbol": "AFRI",
+          "role": "NONPROFIT",
+          "sourcePath": "KoreNet.Blockchain/contracts_v2/AFRIToken.sol",
+          "altSource": "Infrastructure/helm/configmaps/nonprofit-tokens-config.yaml#token-smart-contracts.sol (AFRICoin, simpler impl)",
+          "decimals": 18,
+          "supply": {
+            "declaredTokens": 10000000000000,
+            "liveTokens": 10000,
+            "decision": "OWNER DECLARED: 10T initial supply - contract INITIAL_SUPPLY constant needs update from 2e9"
+          },
+          "expectedRuntimeCodeSha256": "c317122c980458134fb70516e0b888cc7f7049c3abd0a6fc67a8fe1e9ab18eef"
+        },
+        {
+          "name": "AFRAToken",
+          "symbol": "AFRA",
+          "role": "NONPROFIT_REGULATOR",
+          "sourcePath": "KoreNet.Blockchain/contracts_v2/AFRAToken.sol",
+          "altSource": "Infrastructure/helm/configmaps/nonprofit-tokens-config.yaml#token-smart-contracts.sol (AFRACoin, simpler impl)",
+          "decimals": 18,
+          "supply": {
+            "declaredTokens": 10000000000000,
+            "decision": "NEW DEPLOY at 10T matching AFRI - allocation labels pending owner naming"
+          },
+          "expectedRuntimeCodeSha256": "88c6659d2eaa8da820f7e246d6725dedb100e2f8b5675d0489beeb9bd70d4003"
+        },
+        {
+          "name": "FUXToken",
+          "symbol": "FUX",
+          "role": "NONPROFIT",
+          "sourcePath": "korenet-fresh/KoreNet.Blockchain/contracts/tokens/FUXToken.sol",
+          "decimals": 18,
+          "supply": {
+            "specTokens": 1000000000
+          }
+        },
+        {
+          "name": "HELPToken",
+          "symbol": "HELP",
+          "role": "NONPROFIT",
+          "sourcePath": "korenet-fresh/KoreNet.Blockchain/contracts/tokens/HELPToken.sol",
+          "decimals": 18,
+          "supply": {
+            "specTokens": 500000000
+          }
+        },
+        {
+          "name": "KoreCoin",
+          "symbol": "PENDING: verify symbol/decimals at compile",
+          "role": "CORE_TOKEN",
+          "sourcePath": "KoreNet.Blockchain/contracts_v2/KoreCoin.sol",
+          "decimals": null,
+          "supply": {
+            "decision": "CONFIRMED: 1000000000 (1B)"
+          },
+          "expectedRuntimeCodeSha256": "73ca1781fc2a3503b99b56e970e5d4fa533d515b24232829fee3ac54cd975dd4"
+        },
+        {
+          "name": "KoreSilver",
+          "role": "ASSET_TOKEN",
+          "sourcePath": "korenet-fresh/KoreNet.Blockchain/contracts/tokens/KoreSilver.sol",
+          "supply": {
+            "decision": "CONFIRMED: 1B interim, reserve-backed rebalance later"
+          }
+        },
+        {
+          "name": "KoreSovereignCoin",
+          "role": "SOVEREIGN_COIN",
+          "sourcePath": "korenet-fresh/KoreNet.Blockchain/contracts/tokens/KoreSovereignCoin.sol",
+          "supply": {
+            "decision": "CONFIRMED: deploy at 1B"
+          }
+        },
+        {
+          "name": "PaymentMirrorToken",
+          "role": "UETR_MIRROR",
+          "sourcePath": "korenet-fresh/KoreNet.Blockchain/contracts/tokens/PaymentMirrorToken.sol",
+          "supply": {
+            "decision": "PENDING: minted per-UETR at runtime; deploy empty"
+          }
+        },
+        {
+          "name": "KorePaymentMirror",
+          "role": "PAYMENT_MIRROR",
+          "sourcePath": "korenet-fresh/KoreNet.Blockchain/contracts/KorePaymentMirror.sol",
+          "supply": null
+        }
+      ]
+    },
+    {
+      "phase": 3,
+      "name": "infrastructure",
+      "timing": "post-ceremony",
+      "deployOrder": 3,
+      "contracts": [
+        {
+          "name": "MasterWallet",
+          "sourcePath": "korenet-fresh/KoreNet.Blockchain/contracts/MasterWallet.sol",
+          "role": "WALLET_CORE"
+        },
+        {
+          "name": "SplitForwarder",
+          "sourcePath": "korenet-fresh/KoreNet.Blockchain/contracts/SplitForwarder.sol",
+          "role": "PAYMENT_SPLIT"
+        },
+        {
+          "name": "KoreVault",
+          "sourcePath": "korenet-fresh/KoreNet.Blockchain/contracts/security/KoreVault.sol",
+          "role": "VAULT"
+        },
+        {
+          "name": "CentralBankEscrowSystem",
+          "sourcePath": "korenet-fresh/KoreNet.Blockchain/contracts/escrow/CentralBankEscrowSystem.sol",
+          "role": "ESCROW"
+        },
+        {
+          "name": "KoreNetIntegrated",
+          "sourcePath": "korenet-fresh/KoreNet.Blockchain/contracts/KoreNetIntegrated.sol",
+          "role": "UMBRELLA - deploy last in phase (references others)"
+        }
+      ]
+    },
+    {
+      "phase": 4,
+      "name": "bridges",
+      "timing": "post-ceremony",
+      "deployOrder": 4,
+      "contracts": [
+        {
+          "name": "WrappedKoreBTC",
+          "sourcePath": "korenet-fresh/KoreNet.Blockchain/contracts/korebtc/WrappedKoreBTC.sol",
+          "role": "WRAPPED_BTC",
+          "note": "no locked BTC on old chain - deploy empty"
+        },
+        {
+          "name": "KoreBTCBridge",
+          "sourcePath": "korenet-fresh/KoreNet.Blockchain/contracts/korebtc/KoreBTCBridge.sol",
+          "role": "BTC_BRIDGE"
+        },
+        {
+          "name": "WrappedAsset",
+          "sourcePath": "korenet-fresh/KoreNet.Blockchain/contracts/bridge/WrappedAsset.sol",
+          "role": "WRAPPED_ASSET"
+        },
+        {
+          "name": "EscrowVault",
+          "sourcePath": "korenet-fresh/KoreNet.Blockchain/contracts/bridge/EscrowVault.sol",
+          "role": "BRIDGE_ESCROW"
+        },
+        {
+          "name": "LockMintBridge",
+          "sourcePath": "korenet-fresh/KoreNet.Blockchain/contracts/bridge/LockMintBridge.sol",
+          "role": "LOCK_MINT",
+          "note": "deploy after wrapped assets + escrow"
+        }
+      ]
+    },
+    {
+      "phase": 5,
+      "name": "dex",
+      "timing": "post-ceremony",
+      "deployOrder": 5,
+      "contracts": [
+        {
+          "name": "PrivateKoreLiquidityFactory",
+          "sourcePath": "korenet-fresh/KoreNet.Blockchain/contracts/dex/PrivateKoreLiquidityFactory.sol",
+          "role": "PAIR_FACTORY"
+        },
+        {
+          "name": "PrivateKoreLiquidityPair",
+          "sourcePath": "korenet-fresh/KoreNet.Blockchain/contracts/dex/PrivateKoreLiquidityPair.sol",
+          "role": "PAIR_IMPL - created by factory, verify via factory events",
+          "note": "pair-formation float from KUSDv2 supply lands here"
+        }
+      ]
+    },
+    {
+      "phase": 6,
+      "name": "instruments-regulatory-sync",
+      "timing": "post-ceremony",
+      "deployOrder": 6,
+      "contracts": [
+        {
+          "name": "KoreBond",
+          "sourcePath": "korenet-fresh/KoreNet.Blockchain/contracts/instruments/KoreBond.sol",
+          "role": "BOND",
+          "note": "35 stale bond/instrument registry rows in Postgres need repoint via RB-KORECHAIN-CONTRACT-REGISTRY-001"
+        },
+        {
+          "name": "KoreCard",
+          "sourcePath": "korenet-fresh/KoreNet.Blockchain/contracts/instruments/KoreCard.sol",
+          "role": "CARD"
+        },
+        {
+          "name": "KoreUBI",
+          "sourcePath": "korenet-fresh/KoreNet.Blockchain/contracts/instruments/KoreUBI.sol",
+          "role": "UBI"
+        },
+        {
+          "name": "KoreNetProofOfFundsRegistry",
+          "sourcePath": "korenet-fresh/KoreNet.Blockchain/contracts/regulatory/KoreNetProofOfFundsRegistry.sol",
+          "role": "POF_REGISTRY"
+        },
+        {
+          "name": "RegulatoryRegistrationSystem",
+          "sourcePath": "korenet-fresh/KoreNet.Blockchain/contracts/regulatory/RegulatoryRegistrationSystem.sol",
+          "role": "REG_REGISTRY"
+        },
+        {
+          "name": "LedgerSynchronizationSystem",
+          "sourcePath": "korenet-fresh/KoreNet.Blockchain/contracts/sync/LedgerSynchronizationSystem.sol",
+          "role": "LEDGER_SYNC"
+        },
+        {
+          "name": "KoreDAO",
+          "sourcePath": "KoreNet.Blockchain/contracts_v2/KoreDAO.sol",
+          "role": "GOVERNANCE",
+          "expectedRuntimeCodeSha256": "1e16c628c03e7cb6318428a80a06e1c4dcaa76827c01a160953c7e901bf31c01"
+        }
+      ]
+    },
+    {
+      "phase": 7,
+      "name": "optional-deferred",
+      "decision": "CONFIRMED: INCLUDED in estate per owner",
+      "timing": "post-ceremony, lowest priority",
+      "deployOrder": 7,
+      "contracts": [
+        {
+          "name": "KoreNow",
+          "sourcePath": "korenet-fresh/KoreNet.Blockchain/contracts/performance/KoreNow.sol",
+          "role": "PERFORMANCE",
+          "decision": "PENDING_OWNER_DECISION: include or defer"
+        },
+        {
+          "name": "ABSANostroConnector",
+          "sourcePath": "korenet-fresh/KoreNet.Blockchain/contracts/banking/ABSANostroConnector.sol",
+          "role": "BANK_CONNECTOR",
+          "decision": "PENDING_OWNER_DECISION"
+        },
+        {
+          "name": "BillOfLadingEntry",
+          "sourcePath": "korenet-fresh/KoreNet.Blockchain/contracts/external/BillOfLadingEntry.sol",
+          "role": "NOTARY_ENTRY",
+          "decision": "PENDING_OWNER_DECISION"
+        },
+        {
+          "name": "GoldBackedTokenEntry",
+          "sourcePath": "korenet-fresh/KoreNet.Blockchain/contracts/external/GoldBackedTokenEntry.sol",
+          "role": "NOTARY_ENTRY",
+          "decision": "PENDING_OWNER_DECISION"
+        },
+        {
+          "name": "KoreChainNotaryEntry",
+          "sourcePath": "korenet-fresh/KoreNet.Blockchain/contracts/external/KoreChainNotaryEntry.sol",
+          "role": "NOTARY_ENTRY",
+          "decision": "PENDING_OWNER_DECISION"
+        },
+        {
+          "name": "KoreEscrowEntry",
+          "sourcePath": "korenet-fresh/KoreNet.Blockchain/contracts/external/KoreEscrowEntry.sol",
+          "role": "NOTARY_ENTRY",
+          "decision": "PENDING_OWNER_DECISION"
+        },
+        {
+          "name": "OmniversalEscrowEntry",
+          "sourcePath": "korenet-fresh/KoreNet.Blockchain/contracts/external/OmniversalEscrowEntry.sol",
+          "role": "NOTARY_ENTRY",
+          "decision": "PENDING_OWNER_DECISION"
+        }
+      ]
+    }
+  ],
+  "postDeployActions": [
+    "RB-KORECHAIN-CONTRACT-REGISTRY-001: repoint instrument_registry/bond_records/bond_issuances (35 rows), kore_asset_full, kore_network_full, crypto_wallets to new addresses",
+    "Helm env repoint: KORECHAIN_M1_ADDRESS and any contract-address envs",
+    "genesis anchor write via RB-BLOCK07-CANONICAL-VERIFY-001 anchorOnCanonical",
+    "deployment JSON manifests regeneration"
+  ]
+}

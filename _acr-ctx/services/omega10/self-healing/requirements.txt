@@ -1,0 +1,14 @@
+fastapi==0.115.6
+uvicorn[standard]==0.34.0
+pydantic==2.10.4
+httpx==0.28.1
+pyjwt[crypto]==2.10.1
+strawberry-graphql[fastapi]==0.253.0
+graphql-core==3.2.6
+azure-servicebus==7.12.3
+azure-identity==1.19.0
+pyodbc==5.2.0
+# Optional telemetry (import-guarded in shi/telemetry.py).
+opentelemetry-sdk==1.29.0
+opentelemetry-instrumentation-fastapi==0.50b0
+azure-monitor-opentelemetry-exporter==1.0.0b32

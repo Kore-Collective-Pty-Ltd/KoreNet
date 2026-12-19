@@ -1,0 +1,48 @@
+<?xml version="1.0" ?>
+<Document xmlns="urn:iso:std:iso:20022:tech:xsd:pacs.008.001.09">
+  <FIToFICstmrCdtTrf>
+    <GrpHdr>
+      <MsgId>PACS008-CFG-NCD-15BUSD-5Y-20260311-B8FF1EA6-20260311_171811</MsgId>
+      <CreDtTm>2026-03-11T17:18:11</CreDtTm>
+      <NbOfTxs>1</NbOfTxs>
+      <SttlmInf>
+        <SttlmMtd>CLRG</SttlmMtd>
+      </SttlmInf>
+    </GrpHdr>
+    <CdtTrfTxInf>
+      <PmtId>
+        <InstrId>CFG-NCD-15BUSD-5Y-20260311-B8FF1EA6</InstrId>
+        <EndToEndId>85e457c9-fea4-42d1-a1c1-c81b797cdba0</EndToEndId>
+        <UETR>85e457c9-fea4-42d1-a1c1-c81b797cdba0</UETR>
+      </PmtId>
+      <IntrBkSttlmAmt Ccy="USD">15000000000.00</IntrBkSttlmAmt>
+      <IntrBkSttlmDt>2026-06-25</IntrBkSttlmDt>
+      <Dbtr>
+        <Nm>Caisse Financial Group</Nm>
+      </Dbtr>
+      <DbtrAcct>
+        <Id>
+          <Othr>
+            <Id>CFG-TREASURY-USD-001</Id>
+          </Othr>
+        </Id>
+      </DbtrAcct>
+      <DbtrAgt>
+        <FinInstnId>
+          <BICFI>CAISFGXX</BICFI>
+        </FinInstnId>
+      </DbtrAgt>
+      <Cdtr>
+        <Nm>Albert Paul Vandal</Nm>
+      </Cdtr>
+      <CdtrAgt>
+        <FinInstnId>
+          <BICFI>CAISFGXX</BICFI>
+        </FinInstnId>
+      </CdtrAgt>
+      <RmtInf>
+        <Ustrd>NCD Issuance CFG-NCD-15BUSD-5Y-20260311-B8FF1EA6 ISIN CA1995402528 KORE-TXN-CFG2-20260311171811-C496FEA3</Ustrd>
+      </RmtInf>
+    </CdtTrfTxInf>
+  </FIToFICstmrCdtTrf>
+</Document>

@@ -80,6 +80,7 @@ using System.Linq;
 using global::Common.Fabric.KoreChain;
 using System;
 using Prometheus;
+using StackExchange.Redis;
 using OpenTelemetry.Resources;
 using OpenTelemetry.Trace;
 using QuestPDF.Infrastructure;
@@ -232,8 +233,13 @@ static bool ShouldProxyBankDocumentationToFastApi(PathString path)
         || value.StartsWith("/api/bank-docs", StringComparison.OrdinalIgnoreCase)
         || (value.StartsWith("/api/payments/v1", StringComparison.OrdinalIgnoreCase)
             && !value.Contains("/initiate", StringComparison.OrdinalIgnoreCase))
-        || value.StartsWith("/api/swift/v1/messages", StringComparison.OrdinalIgnoreCase)
-        || value.StartsWith("/api/accounts/v1", StringComparison.OrdinalIgnoreCase);
+        || value.StartsWith("/api/swift/v1/messages", StringComparison.OrdinalIgnoreCase);
+    // NOTE: /api/accounts/v1 is deliberately NOT proxied here. This middleware runs
+    // before endpoint routing, so listing it shadowed every action on
+    // AccountDocumentationController (statement-extract, health) — the upstream
+    // FastAPI returned its own 404/401 and the .NET controller never executed.
+    // The controller now owns its routes; any /api/accounts/v1 path it does not
+    // implement still falls through to FastAPI via the YARP catch-all.
 }
 static async Task ForwardHttpToFastApiAsync(HttpContext context, string fastApiUpstream)
 {
@@ -662,6 +668,17 @@ builder.Services.AddScoped<KoreNet.API.Services.Interfaces.IBankDocumentManageme
 builder.Services.AddScoped<KoreNet.API.Controllers.IKycReferenceService, KoreNet.API.Services.KycReferenceService>();
 // builder.Services.AddScoped<KoreNet.API.Services.IKipResyncOrchestrator, KoreNet.API.Services.KipResyncOrchestrator>(); // KipResyncOrchestrator excluded (duplicate)
 builder.Services.AddScoped<KoreNet.API.Services.ISettlementOrchestrator, KoreNet.API.Services.SettlementOrchestrator>();
+// Bank-side settlement extension: presettlement → bank-ack-gated credit →
+// release, posting onto the bank's own ledger via CoreBanking.Connectors
+// (same contract as the STP fleet bindings). Options bind from
+// BankSide:Settlement; empty URLs degrade honestly to the DLT/ack-evidence
+// channels — never a fabricated posting.
+builder.Services.Configure<KoreNet.API.Services.BankSideSettlementOptions>(
+    builder.Configuration.GetSection("BankSide:Settlement"));
+builder.Services.AddHttpClient("BankSideSettlement", client =>
+    client.Timeout = TimeSpan.FromSeconds(
+        builder.Configuration.GetValue<int>("BankSide:Settlement:HttpTimeoutSeconds", 30)));
+builder.Services.AddScoped<KoreNet.API.Services.BankSideSettlementService>();
 builder.Services.AddScoped<KoreNet.API.Services.UllBroadcastOrchestrator>();
 builder.Services.AddScoped<KoreNet.API.Services.IUllBroadcastOrchestrator, KoreNet.API.Services.LazyUllBroadcastOrchestrator>();
 builder.Services.AddScoped<KoreNet.API.Services.IM1SettlementStore, KoreNet.API.Services.M1SettlementStore>();
@@ -1154,6 +1171,7 @@ builder.Services.AddStackExchangeRedisCache(opts =>
     opts.Configuration = redisCs;
     opts.InstanceName  = "korenet:";
 });
+builder.Services.AddSingleton<IConnectionMultiplexer>(_ => ConnectionMultiplexer.Connect(redisCs));
 // RabbitMQ health check disabled - migrated to Azure Service Bus/Event Hub
 // var rabbitCs = builder.Configuration.GetConnectionString("RabbitMQ");
 // if (!string.IsNullOrWhiteSpace(rabbitCs))
@@ -1631,7 +1649,27 @@ builder.Services.AddHttpClient("github", client =>
     client.Timeout = TimeSpan.FromSeconds(30);
 });
 builder.Services.AddSingleton<KoreNet.API.Services.Fleet.IFleetRegistry, KoreNet.API.Services.Fleet.JsonFleetRegistry>();
-builder.Services.AddSingleton<KoreNet.API.Services.Fleet.IFleetHeartbeatStore, KoreNet.API.Services.Fleet.FleetHeartbeatStore>();
+builder.Services.AddSingleton<KoreNet.API.Services.Fleet.IFleetHeartbeatStore>(sp =>
+{
+    var cfg = sp.GetRequiredService<IConfiguration>();
+    var loggerFactory = sp.GetRequiredService<ILoggerFactory>();
+    var configured = cfg["Fleet:HeartbeatStore"] ?? "Redis";
+    if (!string.Equals(configured, "Memory", StringComparison.OrdinalIgnoreCase))
+    {
+        try
+        {
+            return new KoreNet.API.Services.Fleet.RedisFleetHeartbeatStore(
+                sp.GetRequiredService<IConnectionMultiplexer>(),
+                loggerFactory.CreateLogger<KoreNet.API.Services.Fleet.RedisFleetHeartbeatStore>());
+        }
+        catch (Exception ex)
+        {
+            loggerFactory.CreateLogger("FleetHeartbeatStore").LogWarning(
+                ex, "Redis fleet heartbeat store unavailable; falling back to in-memory store");
+        }
+    }
+    return new KoreNet.API.Services.Fleet.FleetHeartbeatStore();
+});
 builder.Services.AddSingleton<KoreNet.API.Services.Fleet.IFabricFleetRouteStore, KoreNet.API.Services.Fleet.FabricFleetRouteStore>();
 builder.Services.AddSingleton<KoreNet.API.Services.Gateway.IFabricTransactionStoreQueryService, KoreNet.API.Services.Gateway.FabricTransactionStoreQueryService>();
 builder.Services.AddSingleton<KoreNet.API.Services.Fleet.IFleetCommunicationHealthService, KoreNet.API.Services.Fleet.FleetCommunicationHealthService>();
@@ -2170,6 +2208,9 @@ builder.Services.AddHttpClient<KoreNet.API.Services.OkxService>(client =>
 });
 // SpectraCoin - OAuth2 crypto exchange: merchant orders, ERC-20/TRC-20 withdrawals, rates
 builder.Services.AddScoped<KoreNet.API.Services.ISpectraCoinService, KoreNet.API.Services.SpectraCoinService>();
+// Maker-checker gate in front of every crypto withdrawal that reaches the Fabric
+// relay, a chain or the SpectraCoin exchange — fail-closed: no approval, no send.
+builder.Services.AddScoped<KoreNet.API.Services.ICryptoWithdrawalApprovalGate, KoreNet.API.Services.CryptoWithdrawalApprovalGate>();
 builder.Services.AddHttpClient<KoreNet.API.Services.SpectraCoinService>(client =>
 {
     var baseUrl = builder.Configuration["Blockchain:Spectrocoin:BaseUrl"] ?? "https://spectrocoin.com/api/public";

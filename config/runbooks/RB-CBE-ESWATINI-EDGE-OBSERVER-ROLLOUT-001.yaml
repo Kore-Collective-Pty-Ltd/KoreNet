@@ -49,11 +49,18 @@ requiredParameters:
 optionalParameters:
   - execute
 
+executionIntent:
+  requestedAction: ROLLOUT_CBE_ESWATINI_EDGE_OBSERVER_SHADOW
+  movesMoney: false
+  financialExecution: false
+  enablesPaymentRails: false
+  linksVaults: false
+
 implementation:
   executionPath: python-script
   scriptPath: Scripts/rb_cbe_eswatini_edge_observer_rollout_001.py
   registrationStatus: ACTIVE
-  helmVersion: v4.2.3
+  helmVersion: v4.3.0
   imagePolicy: immutable-acr-digest-only
   minimumReplicasPerBank: 2
   workloadsPerBank: 3
@@ -68,7 +75,7 @@ implementation:
   executionPreconditions:
     - executor image contains checksum-verified Helm v4.2.3
     - executor needs least-privilege cross-cluster RBAC for the bank-swazszmb namespace
-    - CBE-scoped Workload Identity, PostgreSQL Entra principal (bank_swazszmb / r_bank_swazszmb), TLS and client-CA bindings
+    - CBE-scoped Workload Identity, Azure SQL Entra principal (bank_swazszmb / r_bank_swazszmb), TLS and client-CA bindings
     - CBE/FSRA licence reference is DEFERRED pending bank confirmation; shadow-mode rollout proceeds with bindings.cbe_eswatini.sarbLicenseReference omitted and the deployment renders bank.sarbLicense=UNVERIFIED-DEFERRED (owner amendment; non-shadow promotion remains blocked until a verified reference is supplied)
     - CBE-scoped API token Secret for the read-only bank server
     - CBE-scoped TLS certificate and client-CA Secrets for the mTLS gateway
