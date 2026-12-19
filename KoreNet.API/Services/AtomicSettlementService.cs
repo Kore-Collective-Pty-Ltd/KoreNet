@@ -46,7 +46,6 @@ namespace KoreNet.API.Services
         private readonly IHttpClientFactory _httpClientFactory;
         private readonly IConfiguration _configuration;
         private readonly CanonicalAtomicSettlementService _canonicalAtomicSettlementService;
-        private readonly IGlAccountResolutionService _glAccountResolution;
 
         /// <summary>
         /// Currency-to-bank mappings for resolving the nearest active operational treasury account.
@@ -90,8 +89,7 @@ namespace KoreNet.API.Services
             IKoreIdService koreIdService,
             IHttpClientFactory httpClientFactory,
             IConfiguration configuration,
-            CanonicalAtomicSettlementService canonicalAtomicSettlementService,
-            IGlAccountResolutionService glAccountResolution)
+            CanonicalAtomicSettlementService canonicalAtomicSettlementService)
         {
             _logger = logger;
             _auditTrail = auditTrail;
@@ -101,7 +99,6 @@ namespace KoreNet.API.Services
             _httpClientFactory = httpClientFactory;
             _configuration = configuration;
             _canonicalAtomicSettlementService = canonicalAtomicSettlementService;
-            _glAccountResolution = glAccountResolution;
         }
 
         // ── Rail-Specific Settlement (FedNow, RippleNet, CBDC) ──
@@ -704,79 +701,7 @@ namespace KoreNet.API.Services
                 // and we must NOT publish POSTED ledger events or a settlement ULL broadcast.
                 if (railSuccess)
                 {
-                    // Step 5: Resolve the GL account through the production fallback chain.
-                    // Resolution itself is fail-soft; even an unforeseen resolver failure is
-                    // converted to a provenance-marked suspense posting rather than blocking
-                    // the settlement posting path.
-                    GlAccountResolutionResult glResolution;
-                    try
-                    {
-                        glResolution = await _glAccountResolution.ResolveAsync(
-                            new GlAccountResolutionRequest
-                            {
-                                PaymentReference = request.SettlementId,
-                                BankCode = bankCode,
-                                BankAliases = new[] { request.SourceBankCode ?? string.Empty, bankCode },
-                                Currency = request.Currency,
-                                RequestedAccountReference = request.GlAccountOverride,
-                                CanonicalAccountCandidates = new[]
-                                {
-                                    new GlAccountCandidate(request.NostroAccountOverride ?? string.Empty, "payment-nostro-override"),
-                                    new GlAccountCandidate(request.TreasuryAccountOverride ?? string.Empty, "payment-treasury-override"),
-                                    new GlAccountCandidate(allocation.NostroAccountId ?? string.Empty, "infinity-allocation-nostro"),
-                                    new GlAccountCandidate(allocation.TreasuryAccountId ?? string.Empty, "infinity-allocation-treasury")
-                                }
-                            }, ct);
-                    }
-                    catch (Exception glEx)
-                    {
-                        _logger.LogError(glEx,
-                            "GL account resolution threw unexpectedly for settlement {SettlementId}; using provenance-marked suspense posting instead of blocking",
-                            request.SettlementId);
-                        var fallbackCurrency = string.IsNullOrWhiteSpace(request.Currency)
-                            ? string.Empty
-                            : request.Currency.Trim().ToUpperInvariant();
-                        var originalReference = request.GlAccountOverride
-                            ?? $"{request.SettlementId}|{bankCode}|{fallbackCurrency}";
-                        glResolution = new GlAccountResolutionResult
-                        {
-                            ResolvedAccountCode = GlAccountResolutionService.DefaultSuspenseAccountCode,
-                            ResolvedAccountName = GlAccountResolutionService.DefaultSuspenseAccountName,
-                            TierNumber = 4,
-                            ResolutionTier = "TIER_4_SUSPENSE",
-                            ResolutionSource = "constant:resolver-exception",
-                            OriginalAccountReference = originalReference,
-                            BankCode = bankCode,
-                            Currency = fallbackCurrency,
-                            Provenance = new[]
-                            {
-                                $"tier4: resolver threw {glEx.GetType().Name}; posting assigned to designated suspense account instead of blocking",
-                                "tier4: original reference retained for reconciliation"
-                            }
-                        };
-                    }
-
-                    auditTrail.Add($"[{DateTime.UtcNow:O}] GL account resolved: {glResolution.ResolvedAccountCode} via {glResolution.ResolutionTier} ({glResolution.ResolutionSource}); original={glResolution.OriginalAccountReference}");
-
-                    await _auditTrail.LogAsync("InfinityFundSettlementGlAccountResolved", new
-                    {
-                        transactionId,
-                        uetr,
-                        koreId,
-                        settlementId = request.SettlementId,
-                        bankCode,
-                        currency = request.Currency,
-                        glAccount = glResolution.ResolvedAccountCode,
-                        glAccountName = glResolution.ResolvedAccountName,
-                        glResolutionTier = glResolution.ResolutionTier,
-                        glResolutionTierNumber = glResolution.TierNumber,
-                        glResolutionSource = glResolution.ResolutionSource,
-                        originalGlAccountReference = glResolution.OriginalAccountReference,
-                        provenance = glResolution.Provenance
-                    });
-
-                    // Step 6: Post to ledgers. Every posting carries the selected GL account,
-                    // the exact tier that resolved it, and the original unresolved reference.
+                    // Step 5: Post to ledgers
                     foreach (var ledger in ledgerNames)
                     {
                         var postingId = $"POST-{ledger}-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
@@ -792,12 +717,6 @@ namespace KoreNet.API.Services
                             fromInfinityFunds = allocation.FromInfinityFunds,
                             fromAvailableFunds = allocation.FromAvailableFunds,
                             sourceBankCode = bankCode,
-                            glAccount = glResolution.ResolvedAccountCode,
-                            glResolutionTier = glResolution.ResolutionTier,
-                            glResolutionTierNumber = glResolution.TierNumber,
-                            originalGlAccountReference = glResolution.OriginalAccountReference,
-                            glResolutionSource = glResolution.ResolutionSource,
-                            glResolutionProvenance = glResolution.Provenance,
                             timestamp = DateTime.UtcNow
                         });
 
@@ -808,18 +727,12 @@ namespace KoreNet.API.Services
                             Amount = request.Amount,
                             Currency = request.Currency,
                             Status = "POSTED",
-                            PostedAt = DateTime.UtcNow,
-                            GlAccount = glResolution.ResolvedAccountCode,
-                            GlResolutionTier = glResolution.ResolutionTier,
-                            GlResolutionTierNumber = glResolution.TierNumber,
-                            OriginalGlAccountReference = glResolution.OriginalAccountReference,
-                            GlResolutionSource = glResolution.ResolutionSource,
-                            GlResolutionProvenance = glResolution.Provenance.ToList()
+                            PostedAt = DateTime.UtcNow
                         });
                     }
                     auditTrail.Add($"[{DateTime.UtcNow:O}] Posted to {ledgerNames.Length} ledgers");
 
-                    // Step 7: ULL broadcast
+                    // Step 6: ULL broadcast
                     await _messageBus.PublishAsync("korenet.ull.broadcast", new
                     {
                         type = "INFINITY_FUND_SETTLEMENT",
@@ -830,9 +743,6 @@ namespace KoreNet.API.Services
                         amount = request.Amount,
                         currency = request.Currency,
                         sourceBankCode = bankCode,
-                        glAccount = glResolution.ResolvedAccountCode,
-                        glResolutionTier = glResolution.ResolutionTier,
-                        originalGlAccountReference = glResolution.OriginalAccountReference,
                         status = railStatus,
                         timestamp = DateTime.UtcNow
                     });

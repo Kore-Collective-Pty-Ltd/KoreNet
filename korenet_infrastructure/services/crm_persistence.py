@@ -66,21 +66,22 @@ def _sql_dt_or_raw(value: Any) -> Any:
         return value
 
 
-class CRMSqlStore:
+class CRMPostgresStore:
     """Synchronous pyodbc-backed store for CRM entities.
 
-    Canonical Azure SQL CRM store backed by pyodbc.
+    The historical ``CRMPostgresStore`` name is retained so existing callers
+    keep resolving; the backend is Azure SQL via pyodbc.
     """
 
     def __init__(self, dsn: Optional[str] = None) -> None:
         self._dsn = (dsn or get_crm_dsn()).strip()
         if not self._dsn:
-            raise ValueError("CRMSqlStore requires a non-empty connection string")
+            raise ValueError("CRMPostgresStore requires a non-empty connection string")
         self._conn = None
         self._lock = threading.Lock()
         self._schema_ready = False
         self.ensure_schema()
-        logger.info("CRMSqlStore initialised (DB-backed CRM persistence active)")
+        logger.info("CRMPostgresStore initialised (DB-backed CRM persistence active)")
 
     # ------------------------------------------------------------------
     # connection management

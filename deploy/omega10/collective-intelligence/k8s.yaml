@@ -33,7 +33,7 @@ data:
   CCI_CONSENSUS_FLOOR: "0.66"
   CCI_DEFAULT_REPUTATION: "0.5"
   CCI_UPSTREAM_TIMEOUT_SECONDS: "10"
-  SERVICE_BUS_NAMESPACE_FQDN: "korenet-sbus-alias.servicebus.windows.net"
+  SERVICE_BUS_NAMESPACE_FQDN: "korenet-servicebus.servicebus.windows.net"
   HEALTH_PORT: "8080"
 ---
 apiVersion: secrets-store.csi.x-k8s.io/v1
@@ -61,7 +61,7 @@ spec:
           objectName: cci-lick-key
           objectType: secret
         - |
-          objectName: korenet-sql-connection-string
+          objectName: korenet-pg-connection-string
           objectType: secret
   secretObjects:
     - secretName: omega10-cci-secrets
@@ -73,8 +73,8 @@ spec:
           key: KORENET_JWT_PUBLIC_KEY
         - objectName: cci-lick-key
           key: CCI_LICK_KEY
-        - objectName: korenet-sql-connection-string
-          key: KORENET_SQL_CONNECTION_STRING
+        - objectName: korenet-pg-connection-string
+          key: KORENET_PG_CONNECTION_STRING
 ---
 apiVersion: apps/v1
 kind: Deployment
@@ -231,7 +231,7 @@ spec:
             - name: CCI_API_BASE_URL
               value: "http://omega10-collective-intelligence.default.svc.cluster.local"
             - name: SERVICE_BUS_NAMESPACE_FQDN
-              value: "korenet-sbus-alias.servicebus.windows.net"
+              value: "korenet-servicebus.servicebus.windows.net"
             - name: HEALTH_PORT
               value: "8080"
           envFrom:

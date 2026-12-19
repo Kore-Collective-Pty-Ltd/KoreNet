@@ -52,11 +52,7 @@ DETECTOR = "operations"
 
 BUILD_COMMAND = re.compile(
     r"\b(?:dotnet\s+(?:restore|build|publish|test|pack)"
-    # ``msbuild`` must be the invoked command, not a glued fragment of a
-    # path or identifier such as ``edge-msbuild``/``MSBUILDDEBUGPATH``: the
-    # failure-diagnostics finders that scan build-output directories were
-    # otherwise indistinguishable from a suppressed build step.
-    r"|(?<![-\w])msbuild"
+    r"|msbuild"
     r"|npm\s+(?:ci|install|run\s+build|test)"
     r"|yarn\s+(?:install|build|test)"
     r"|pnpm\s+(?:install|build|test)"

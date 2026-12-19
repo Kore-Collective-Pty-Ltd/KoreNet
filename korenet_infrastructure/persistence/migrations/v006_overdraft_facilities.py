@@ -83,7 +83,7 @@ CREATE TABLE {schema}.overdraft_releases (
     id UNIQUEIDENTIFIER PRIMARY KEY,
     release_ref NVARCHAR(128) UNIQUE NOT NULL,
     facility_id UNIQUEIDENTIFIER REFERENCES {schema}.overdraft_facilities(id) ON DELETE CASCADE,
-    drawdown_id UNIQUEIDENTIFIER REFERENCES {schema}.overdraft_drawdowns(id) ON DELETE NO ACTION,
+    drawdown_id UNIQUEIDENTIFIER REFERENCES {schema}.overdraft_drawdowns(id) ON DELETE SET NULL,
     amount NUMERIC(20,2) NOT NULL,
     auth_level NVARCHAR(64),
     lick_signature NVARCHAR(MAX),

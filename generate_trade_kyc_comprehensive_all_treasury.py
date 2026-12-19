@@ -71,7 +71,7 @@ DIRECTORS = [
     {
         "name": "Bryan Wayne Maiden",
         "title": "Executive Director / CEO",
-        "id_number": "750625XXX1083",
+        "id_number": "7506255091083",
         "passport_number": "A10475783",
         "passport_issue_date": "21 April 2023",
         "passport_expiry_date": "20 April 2033",
@@ -743,7 +743,7 @@ class ComprehensiveTradeKYCGenerator:
         <b>WHEREAS</b>, the Board of Directors deems it necessary and appropriate to authorize 
         specific individuals to execute trade transactions on behalf of the Company;<br/><br/>
         
-        <b>NOW, THEREFORE, BE IT RESOLVED</b>, that Bryan Wayne Maiden (ID: 750625XXX1083, 
+        <b>NOW, THEREFORE, BE IT RESOLVED</b>, that Bryan Wayne Maiden (ID: 7506255091083, 
         Passport: A10475783), in his capacity as Executive Director and Chief Executive Officer 
         of the Company, is hereby authorized to:<br/><br/>
         
@@ -864,7 +864,7 @@ class ComprehensiveTradeKYCGenerator:
 
         directors_data = [
             ["Name", "Type", "ID Number", "Appointment Date"],
-            ["MAIDEN, BRYAN WAYNE", "Director", "750625XXX1083", "09/03/2020"],
+            ["MAIDEN, BRYAN WAYNE", "Director", "7506255091083", "09/03/2020"],
             ["VAN HEERDEN, FRANCIS HENDRIKA", "Director", "8202060151085", "09/03/2020"],
         ]
 
@@ -905,7 +905,7 @@ class ComprehensiveTradeKYCGenerator:
             ["Given Names", "BRYAN WAYNE"],
             ["Nationality", "SOUTH AFRICAN / SUD AFRICAIN"],
             ["Date of Birth", "25 JUN 1975"],
-            ["ID Number", "750625XXX1083"],
+            ["ID Number", "7506255091083"],
             ["Sex", "M"],
             ["Place of Birth", "ZAF"],
             ["Date of Issue", "21 APR 2023"],
@@ -943,7 +943,7 @@ class ComprehensiveTradeKYCGenerator:
             ["Names", "BRYAN WAYNE"],
             ["Sex", "M"],
             ["Nationality", "RSA"],
-            ["Identity Number", "750625XXX1083"],
+            ["Identity Number", "7506255091083"],
             ["Date of Birth", "25 JUN 1975"],
             ["Country of Birth", "RSA"],
             ["Status", "CITIZEN"],
@@ -1179,7 +1179,7 @@ class ComprehensiveTradeKYCGenerator:
             ["_" * 35, "_" * 35],
             ["Bryan Wayne Maiden", "Francis Hendrika van Heerden"],
             ["Executive Director / CEO", "Non-Executive Director / COO"],
-            ["ID: 750625XXX1083", "ID: 8202060151085"],
+            ["ID: 7506255091083", "ID: 8202060151085"],
             [f"Date: {self.timestamp.strftime('%d %B %Y')}", f"Date: {self.timestamp.strftime('%d %B %Y')}"],
         ]
 

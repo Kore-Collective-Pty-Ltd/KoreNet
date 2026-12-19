@@ -19,7 +19,7 @@ contract:
 
 fixedTarget:
   resourceGroup: korenetprod
-  namespace: korenet-servicebus-premium
+  namespace: korenet-servicebus
   topic: korenet-graph-events
   subscription: teams-approval-integration
   approvalsPrincipalObjectId: 19dc8c12-c0f4-4c8c-ba62-8e8f14e0d0f1

@@ -29,7 +29,7 @@
     "runtimeConnectivityVerified": false,
     "live": false,
     "blockedReasons": [
-      "PAIRING_MANIFEST_HAS_NO_BANK_SIGNATURE",
+      "NO_PAIRING_MANIFEST_ON_DISK",
       "AGENT_NODE_DESK_DECLARED_NOT_OBSERVED",
       "BANK_RUNTIME_CONNECTIVITY_NOT_VERIFIED"
     ],
@@ -50,13 +50,7 @@
       "registryEvidenceLabel": "signed-manifest"
     },
     "pairingManifest": {
-      "present": true,
-      "ref": "config/usettl/pairing-manifests/standard-bank-eswatini.json",
-      "pairingId": "BAP-SBICSZMX-KORE-TREASURY-SZ-001",
-      "issuedAt": "2026-12-11T14:30:55+00:00",
-      "expiresAt": "2027-12-11T00:00:00Z",
-      "bankSignaturePresent": false,
-      "bankSignatureVerification": "ABSENT"
+      "present": false
     },
     "agentNodeDesk": {
       "declared": true,
@@ -75,11 +69,6 @@
       "pointer": "/members/64"
     },
     {
-      "ref": "config/usettl/pairing-manifests/standard-bank-eswatini.json",
-      "sha256": "b63f9c5498c17666b6d47e557afe11b17d08497a40bb4299716427f7843c801d",
-      "kind": "ksscp-pairing-manifest"
-    },
-    {
       "ref": "config/desired-state/cluster-sa-southafricanorth.banks.json",
       "sha256": "32d534d23492da7c3396a07d84607d66cee4ceee24c2cdfea376dd3b99d2e0d4",
       "kind": "desired-state-bank-desk",
@@ -96,15 +85,15 @@
   "routing": {
     "subject": "usettl.member.node.state",
     "partitionKey": "standard-bank-eswatini",
-    "namespace": "korenet-servicebus-premium",
+    "namespace": "korenet-servicebus",
     "topic": "usettl-member-events",
     "messageIdSource": "eventId",
     "publishState": "PUBLISHABLE",
     "topicNote": "Provisioned by infra/bicep/usettl-member-servicebus.bicep; publish receipts are recorded under artifacts/usettl/member-envelope-publish."
   },
-  "eventId": "8f99393f-e394-5e9b-b1ba-8250d0b7ac49",
-  "eventTimeUtc": "2026-12-18T04:22:56Z",
-  "correlationId": "02ea1dd8-82a9-544c-b8ba-28eafe44501d",
-  "runId": "76cc7c42-2db9-567e-8697-01832f558108",
-  "idempotencyKey": "458bff765079b404d3879b4aebe80997a87d979f7ed99d1142d84948bf184964"
+  "eventId": "4cb72138-a4e6-5f1a-ba6b-9fc210508c41",
+  "eventTimeUtc": "2026-11-29T13:07:38Z",
+  "correlationId": "19515f35-59be-5d33-aa7c-3fd7dedcc56d",
+  "runId": "feaaaa15-ef37-5aaf-84ee-6c146e53671a",
+  "idempotencyKey": "6e36cae2b83c07a4e0ed331eb3751673f76566b3518ce6160538747ad3ee50f0"
 }

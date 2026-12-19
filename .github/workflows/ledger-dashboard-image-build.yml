@@ -68,7 +68,7 @@ jobs:
         shell: bash
         env:
           AZURE_CONFIG_DIR: ${{ runner.temp }}/azcli-${{ github.run_id }}
-        run: az acr build -r "${ACR_NAME}" -t "ledger-dashboard:${SOURCE_SHA}" -f services/ledger-dashboard/Dockerfile services/ledger-dashboard
+        run: az acr build -r "${ACR_NAME}" -t "ledger-dashboard:${SOURCE_SHA}" -f Dockerfile services/ledger-dashboard
       - name: Emit immutable build receipt
         shell: bash
         env:

@@ -1,6 +1,5 @@
 using System.Text.Json;
 using Azure.Messaging.ServiceBus;
-using Common.Fabric.Messaging;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
 using KoreNet.SAPaymentVisibility.Module.Configuration;
@@ -109,7 +108,6 @@ public sealed class SAVisibilityEventPublisher : ISAVisibilityEventPublisher, IA
         message.ApplicationProperties["kore_id"] = koreId;
         message.ApplicationProperties["source"] = "sa-payment-visibility";
 
-        EventEnvelopeStamping.Apply(message, payload, "service:sa-payment-visibility-module"); // PUB-05
         try
         {
             await _sender.SendMessageAsync(message, ct);

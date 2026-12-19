@@ -2,7 +2,7 @@ replicaCount: 1
 image:
   repository: korenetsacr.azurecr.io/deploymentorchestrator
   pullPolicy: Always
-  tag: "zero-live-ee5a14451874-20261015004211-proto1"
+  tag: "77.7.7"
 nameOverride: ''
 fullnameOverride: ''
 podAnnotations: {}

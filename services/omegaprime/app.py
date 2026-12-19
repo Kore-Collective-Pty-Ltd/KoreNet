@@ -420,22 +420,6 @@ def get_agent(agent_id: str) -> Dict[str, Any]:
     return _call(_registry.get_agent, agent_id)
 
 
-# ---------------------------------------------------------- fleet control
-
-
-@app.get("/api/v1/fleet/overview")
-def fleet_overview(staleSeconds: int = 90) -> Dict[str, Any]:
-    """Wave 003: universal agent fleet control-plane snapshot — agents,
-    kernel workers (heartbeat staleness), work items, dead letters,
-    missions and the approval backlog. Read-only."""
-    return _call(_registry.fleet_overview, staleSeconds)
-
-
-@app.get("/api/v1/fleet/agents/{agent_id}")
-def fleet_agent_detail(agent_id: str) -> Dict[str, Any]:
-    return _call(_registry.fleet_agent_detail, agent_id)
-
-
 # ----------------------------------------------------- approval inbox
 
 

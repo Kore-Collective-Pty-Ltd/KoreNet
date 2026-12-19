@@ -6,7 +6,7 @@
     "_generator": {
       "name": "bicep",
       "version": "0.43.8.12551",
-      "templateHash": "13588650319957757943"
+      "templateHash": "17017593897973453564"
     }
   },
   "definitions": {
@@ -292,12 +292,7 @@
           "backendUrl": "https://kcm1.korenet.cloud",
           "contract": "wildcard",
           "openapi": null,
-          "domain": "payroll-readiness",
-          "serviceKey": "kcm1",
-          "aliases": [
-            "kcm1-frontend",
-            "kcm1-portal"
-          ]
+          "domain": "payroll-readiness"
         },
         {
           "id": "kcm2",
@@ -424,19 +419,6 @@
             "bank",
             "bank-dashboard",
             "bank-onboarding"
-          ]
-        },
-        {
-          "id": "service-benjii",
-          "displayName": "KoreNet benjii API",
-          "path": "ecosystem/benjii",
-          "backendUrl": "https://benjii.korenet.cloud",
-          "contract": "wildcard",
-          "openapi": null,
-          "domain": "portals",
-          "serviceKey": "benjii",
-          "aliases": [
-            "benjii-dashboard"
           ]
         },
         {
@@ -815,6 +797,19 @@
           ]
         },
         {
+          "id": "service-mcp-postgres",
+          "displayName": "KoreNet mcp-postgres API",
+          "path": "ecosystem/mcp-postgres",
+          "backendUrl": "https://mcp-postgres.korenet.cloud",
+          "contract": "wildcard",
+          "openapi": null,
+          "domain": "mcp-fleet",
+          "serviceKey": "mcp-postgres",
+          "aliases": [
+            "postgres-mcp"
+          ]
+        },
+        {
           "id": "service-mcp-redis",
           "displayName": "KoreNet mcp-redis API",
           "path": "ecosystem/mcp-redis",
@@ -825,19 +820,6 @@
           "serviceKey": "mcp-redis",
           "aliases": [
             "redis-mcp"
-          ]
-        },
-        {
-          "id": "service-mcp-sql",
-          "displayName": "KoreNet mcp-sql API",
-          "path": "ecosystem/mcp-sql",
-          "backendUrl": "https://mcp-sql.korenet.cloud",
-          "contract": "wildcard",
-          "openapi": null,
-          "domain": "mcp-fleet",
-          "serviceKey": "mcp-sql",
-          "aliases": [
-            "sql-mcp"
           ]
         },
         {
@@ -1028,19 +1010,6 @@
             "vault",
             "korevault",
             "korevaultdao"
-          ]
-        },
-        {
-          "id": "service-wise",
-          "displayName": "KoreNet wise API",
-          "path": "ecosystem/wise",
-          "backendUrl": "https://wise.korenet.cloud",
-          "contract": "wildcard",
-          "openapi": null,
-          "domain": "portals",
-          "serviceKey": "wise",
-          "aliases": [
-            "wise-portal"
           ]
         }
       ],
@@ -1070,12 +1039,7 @@
           "backendUrl": "https://kcm1.korenet.cloud",
           "contract": "wildcard",
           "openapi": null,
-          "domain": "payroll-readiness",
-          "serviceKey": "kcm1",
-          "aliases": [
-            "kcm1-frontend",
-            "kcm1-portal"
-          ]
+          "domain": "payroll-readiness"
         },
         {
           "id": "kcm2",
@@ -1202,19 +1166,6 @@
             "bank",
             "bank-dashboard",
             "bank-onboarding"
-          ]
-        },
-        {
-          "id": "service-benjii",
-          "displayName": "KoreNet benjii API",
-          "path": "ecosystem/benjii",
-          "backendUrl": "https://benjii.korenet.cloud",
-          "contract": "wildcard",
-          "openapi": null,
-          "domain": "portals",
-          "serviceKey": "benjii",
-          "aliases": [
-            "benjii-dashboard"
           ]
         },
         {
@@ -1593,6 +1544,19 @@
           ]
         },
         {
+          "id": "service-mcp-postgres",
+          "displayName": "KoreNet mcp-postgres API",
+          "path": "ecosystem/mcp-postgres",
+          "backendUrl": "https://mcp-postgres.korenet.cloud",
+          "contract": "wildcard",
+          "openapi": null,
+          "domain": "mcp-fleet",
+          "serviceKey": "mcp-postgres",
+          "aliases": [
+            "postgres-mcp"
+          ]
+        },
+        {
           "id": "service-mcp-redis",
           "displayName": "KoreNet mcp-redis API",
           "path": "ecosystem/mcp-redis",
@@ -1603,19 +1567,6 @@
           "serviceKey": "mcp-redis",
           "aliases": [
             "redis-mcp"
-          ]
-        },
-        {
-          "id": "service-mcp-sql",
-          "displayName": "KoreNet mcp-sql API",
-          "path": "ecosystem/mcp-sql",
-          "backendUrl": "https://mcp-sql.korenet.cloud",
-          "contract": "wildcard",
-          "openapi": null,
-          "domain": "mcp-fleet",
-          "serviceKey": "mcp-sql",
-          "aliases": [
-            "sql-mcp"
           ]
         },
         {
@@ -1807,25 +1758,12 @@
             "korevault",
             "korevaultdao"
           ]
-        },
-        {
-          "id": "service-wise",
-          "displayName": "KoreNet wise API",
-          "path": "ecosystem/wise",
-          "backendUrl": "https://wise.korenet.cloud",
-          "contract": "wildcard",
-          "openapi": null,
-          "domain": "portals",
-          "serviceKey": "wise",
-          "aliases": [
-            "wise-portal"
-          ]
         }
       ],
       "coverage": {
         "canonicalInventory": "config/fleet/service-inventory.option3.yaml",
-        "publicServiceCount": 56,
-        "apiCount": 61,
+        "publicServiceCount": 53,
+        "apiCount": 59,
         "requiredClasses": [
           "unified",
           "fastapi",

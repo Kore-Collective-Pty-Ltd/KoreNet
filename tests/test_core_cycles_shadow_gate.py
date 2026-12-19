@@ -18,7 +18,7 @@ from korenet_infrastructure.orchestration.sovereign_stack_unified_orchestrator i
 )
 
 # Placeholder ADO string: never dialled, every cycle connects via the patched
-# ``sql_connect`` (the pyodbc-backed SQL Server interface).
+# ``asyncpg_connect`` (the pyodbc-backed SQL Server shim).
 FAKE_SQL_DSN = "Server=tcp:fake.invalid,1433;Database=KoreNetTest"
 
 # Cycles that issue UPDATE/INSERT statements against the canonical stores.
@@ -75,7 +75,7 @@ def _patch_connect(
     async def _connect(*_args: object, **_kwargs: object) -> RecordingConnection:
         return conn
 
-    monkeypatch.setattr(orchestrator_module, "sql_connect", _connect)
+    monkeypatch.setattr(orchestrator_module, "asyncpg_connect", _connect)
     return conn
 
 

@@ -4,7 +4,6 @@ using System.Threading;
 using System.Threading.Tasks;
 using Microsoft.Extensions.Logging;
 using global::Common.Fabric.Audit;
-using global::Common.Fabric.Services;
 using KoreNet.API.Models;
 
 namespace KoreNet.API.Services
@@ -22,18 +21,15 @@ namespace KoreNet.API.Services
         private readonly ILogger<NotificationService> _logger;
         private readonly IAuditTrail _auditTrail;
         private readonly IConfiguration _configuration;
-        private readonly IEmailService _emailService;
 
         public NotificationService(
             ILogger<NotificationService> logger,
             IAuditTrail auditTrail,
-            IConfiguration configuration,
-            IEmailService emailService)
+            IConfiguration configuration)
         {
             _logger = logger;
             _auditTrail = auditTrail;
             _configuration = configuration;
-            _emailService = emailService;
         }
 
         public async Task SendEscrowInitiationNotificationAsync(
@@ -58,9 +54,6 @@ Purpose: {request.Purpose}
 Value Date: {request.ValueDate:yyyy-MM-dd}
 
 Status: Awaiting Treasury and Legal Sign-off for SWIFT Dispatch
-
-Sign off at: https://signing.korenet.cloud/ — Dashboard, 'Escrow settlements awaiting signature'.
-Roster signers sign under their own M365 identity; dual sign-off requires two distinct people.
 
 Required Actions:
 - Treasury Signer: Review and approve payment instruction
@@ -217,31 +210,7 @@ KoreNet Escrow Framework
             var smtpHost = _configuration["Notifications:SmtpHost"];
             if (string.IsNullOrEmpty(smtpHost))
             {
-                // No SMTP relay configured — fall back to Microsoft Graph sendMail
-                // (IEmailService → MicrosoftGraphEmailService) so notifications are
-                // not silently dropped. Result is logged, never faked. The Graph
-                // client throws on failure — notifications must never break the
-                // settlement flow that triggered them, so catch everything.
-                _logger.LogInformation("Notifications:SmtpHost not configured — sending '{Recipient}' via Graph email fallback", recipient);
-                try
-                {
-                    var graphResult = await _emailService.SendOpsEmailAsync(
-                        new[] { recipient }, subject, body, isHtml: false, ct);
-                    if (graphResult.Success)
-                    {
-                        _logger.LogInformation("Email sent via Graph fallback to {Recipient}: {Subject} ({MessageId})",
-                            recipient, subject, graphResult.MessageId);
-                    }
-                    else
-                    {
-                        _logger.LogError("Graph email fallback failed for {Recipient}: {Subject} — {Error}",
-                            recipient, subject, graphResult.ErrorMessage);
-                    }
-                }
-                catch (Exception ex)
-                {
-                    _logger.LogError(ex, "Graph email fallback threw for {Recipient}: {Subject}", recipient, subject);
-                }
+                _logger.LogWarning("Email notification to '{Recipient}' skipped: Notifications:SmtpHost not configured", recipient);
                 return;
             }
 

@@ -29,7 +29,7 @@ public abstract class FabricIntegrationBase
     {
         _serviceName = serviceName;
         _logger = logger;
-        _serviceBusNamespace = "korenet-sbus-alias.servicebus.windows.net";
+        _serviceBusNamespace = "korenet-servicebus.servicebus.windows.net";
 
         _grpcChannel = GrpcChannel.ForAddress(fabricGrpcEndpoint);
 
@@ -123,15 +123,14 @@ public abstract class FabricIntegrationBase
         
         await using var sender = _serviceBusClient.CreateSender(topicName);
 
-        var envelope = new
+        var message = JsonSerializer.Serialize(new
         {
             correlationId,
             eventType,
             serviceName = _serviceName,
             timestamp = DateTimeOffset.UtcNow.ToUnixTimeSeconds(),
             payload
-        };
-        var message = JsonSerializer.Serialize(envelope);
+        });
 
         var serviceBusMessage = new ServiceBusMessage(Encoding.UTF8.GetBytes(message))
         {
@@ -146,7 +145,6 @@ public abstract class FabricIntegrationBase
             }
         };
 
-        global::Common.Fabric.Messaging.EventEnvelopeStamping.Apply(serviceBusMessage, envelope, "service:kore-orchestrator-module"); // PUB-05
         await sender.SendMessageAsync(serviceBusMessage, ct);
 
         _logger.LogInformation("Published event to Azure Service Bus: {EventType} from {ServiceName}", eventType, _serviceName);

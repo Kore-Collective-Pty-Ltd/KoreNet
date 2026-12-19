@@ -2,7 +2,7 @@
  "image": "korenetsacr.azurecr.io/korenet-edge@sha256:76a07a8417a30fc3248f9356adc46bbf536eec6697e6d98048d198beb5f4d5f0",
  "bankServerImage": "korenetsacr.azurecr.io/mcp/bank@sha256:3037276add65db05bb8693a3619e519889241ceeed203e94e714f5752877341c",
  "gatewayImage": "korenetsacr.azurecr.io/korenet-edge-gateway@sha256:f71ac4f113fca1a96597e774865b604ec37b02fff9d86afc7399148f577698b7",
- "serviceBusNamespaceFqdn": "korenet-servicebus-premium.servicebus.windows.net",
+ "serviceBusNamespaceFqdn": "korenet-servicebus.servicebus.windows.net",
  "dnsZoneResourceId": "/subscriptions/5ebb02ce-71f3-409b-91d3-e33bd7352b03/resourceGroups/korenetprod/providers/Microsoft.Network/dnsZones/korenet.cloud",
  "bindings": {
   "sbs_eswatini": {

@@ -3,8 +3,8 @@
 Scopes:
   * ``session`` — ephemeral, TTL-oriented. Prefers Redis (native TTL); falls back
     to the in-memory backend when Redis is not configured.
-  * ``agent``   — per-agent durable. Prefers SQL Server; in-memory fallback.
-  * ``org``     — shared durable. Prefers SQL Server; in-memory fallback.
+  * ``agent``   — per-agent durable. Prefers Postgres; in-memory fallback.
+  * ``org``     — shared durable. Prefers Postgres; in-memory fallback.
 
 Recall is semantic when Azure OpenAI embeddings are configured (cosine ranking
 over stored vectors) and lexical (substring) otherwise. Every write stores an
@@ -23,9 +23,9 @@ from datetime import datetime, timezone
 from typing import Any, Dict, List, Optional, Tuple
 
 import embeddings
-from runtime import durable_required, report_failure
 
 import db
+from runtime import durable_required, report_failure
 
 VALID_SCOPES = ("session", "agent", "org")
 

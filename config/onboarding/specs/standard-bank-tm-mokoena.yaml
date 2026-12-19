@@ -4,9 +4,9 @@
 # tm Mokoena 335405991 and nset standard to sovereign and ntrustd topology".
 # See config/accounts/beneficiaries/standard-bank-335405991-tm-mokoena.yaml
 # for full provenance caveats (KYC_PENDING; bank-side verification outstanding).
-# The Standard Bank ZAR sovereign corridor treasury source has been removed
-# pending re-onboarding, so the vault funding binding is deferred. Topology
-# assignment per owner:
+# KoreNet already operates the Standard Bank ZAR sovereign corridor
+# (STANDBANK_ZAR_CORRIDOR / PAIR-SBZAZAJJ / SOV-SBZAZAJJ-421058796), so the
+# vault binding is concrete, not deferred. Topology assignment per owner:
 # SOVEREIGN tier, NTRUSTED profile ("sovereign and ntrustd topology").
 bank:
   code: STANDARD_BANK
@@ -29,11 +29,11 @@ vault:
   vaultId: STANDBANK_ZAR_CORRIDOR
   pairingId: PAIR-SBZAZAJJ
   poolId: POOL-SBZAZAJJ
-  treasuryAccountId: ""
+  treasuryAccountId: SOV-SBZAZAJJ-421058796
   edgeNodeId: edge-standardbank-southafricanorth
   nostroRef: NOSTRO-STD-ZAR-001
   ssiRef: KORE-STD-SETTLEMENT-ZAR-001
-  sovereignSeal: false
+  sovereignSeal: true
 
 beneficiary:
   beneficiaryId: BEN-SBZA-335405991

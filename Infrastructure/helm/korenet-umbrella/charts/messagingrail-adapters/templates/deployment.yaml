@@ -36,13 +36,6 @@ spec:
             - name: grpc
               containerPort: 50051
               protocol: TCP
-          envFrom:
-            {{- if .Values.envFrom }}
-            {{- toYaml .Values.envFrom | nindent 12 }}
-            {{- else }}
-            - secretRef:
-                name: korenet-secrets
-            {{- end }}
           env:
             # Operator-supplied extras from .Values.env (rendered FIRST
             # so that Kubernetes last-one-wins semantics keep the

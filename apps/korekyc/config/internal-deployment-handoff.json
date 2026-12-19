@@ -127,7 +127,7 @@
     "KYC_PRIVACY_NOTICE_FILE": "/config/privacy-notice.txt",
     "KYC_PRIVACY_NOTICE_VERSION": "2026-09-1",
     "KYC_RETENTION_DAYS": "365",
-    "KYC_SERVICEBUS_NAMESPACE": "korenet-servicebus-premium",
+    "KYC_SERVICEBUS_NAMESPACE": "korenet-servicebus",
     "immutableImageDigest": "sha256:09a26e7e2377b59fe00790cdab72169252509efb3998bb700b4547f0296eb5b0",
     "deploymentTarget": "aks/akskoreneet ns=default deploy=korekyc",
     "internalAccessPolicyReference": "Entra OIDC delegated Kyc.Access + Kyc.Applicant/Kyc.Reviewer app roles; ingress TLS wildcardcloudcert-fullchain",

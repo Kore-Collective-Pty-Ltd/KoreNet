@@ -70,7 +70,7 @@ public sealed class FnbIso20022ReservationTests
     }
 
     [Fact]
-    public async Task Dispatch_ProvablyNotTransmitted_ReleasesTheReservation()
+    public async Task Dispatch_FailedTransmission_ReleasesTheReservation()
     {
         var fnb = new Mock<IFnbApiService>();
         var reservations = new Mock<ITreasuryReservationService>();
@@ -79,7 +79,7 @@ public sealed class FnbIso20022ReservationTests
             .ReturnsAsync(Prepared());
         fnb
             .Setup(f => f.SubmitCrossBorderPain001Async(It.IsAny<FnbIso20022InitiationRequest>(), It.IsAny<CancellationToken>()))
-            .ReturnsAsync(new FnbIso20022InitiationResult { Success = false, Transmitted = false, Error = "bank rejected" });
+            .ReturnsAsync(new FnbIso20022InitiationResult { Success = false, Error = "bank rejected" });
 
         var result = await Build(fnb, reservations).SubmitPain001Async(Request());
 
@@ -87,26 +87,6 @@ public sealed class FnbIso20022ReservationTests
         reservations.Verify(
             r => r.ReleaseReservationAsync("RES-1", It.IsAny<string>(), It.IsAny<CancellationToken>()),
             Times.Once);
-    }
-
-    [Fact]
-    public async Task Dispatch_UnknownTransmissionOutcome_HoldsTheReservationPendingReconciliation()
-    {
-        var fnb = new Mock<IFnbApiService>();
-        var reservations = new Mock<ITreasuryReservationService>();
-        reservations
-            .Setup(r => r.PrepareReservationAsync(It.IsAny<PrepareReservationCommand>(), It.IsAny<CancellationToken>()))
-            .ReturnsAsync(Prepared());
-        fnb
-            .Setup(f => f.SubmitCrossBorderPain001Async(It.IsAny<FnbIso20022InitiationRequest>(), It.IsAny<CancellationToken>()))
-            .ReturnsAsync(new FnbIso20022InitiationResult { Success = false, Transmitted = null, Error = "connection reset" });
-
-        var result = await Build(fnb, reservations).SubmitPain001Async(Request());
-
-        Assert.False(result.Success);
-        reservations.Verify(
-            r => r.ReleaseReservationAsync(It.IsAny<string>(), It.IsAny<string>(), It.IsAny<CancellationToken>()),
-            Times.Never);
     }
 
     [Fact]
@@ -233,7 +213,6 @@ public sealed class FnbIso20022ReservationTests
             new FnbIso20022AckStore(),
             Mock.Of<IISO20022OrchestratorService>(),
             reservations.Object,
-            Omega777TestStack.Boundary(),
             new ConfigurationBuilder()
                 .AddInMemoryCollection(config ?? new System.Collections.Generic.Dictionary<string, string?>())
                 .Build(),

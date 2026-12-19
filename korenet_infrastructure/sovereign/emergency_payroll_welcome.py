@@ -12,6 +12,10 @@ import logging
 from pathlib import Path
 from typing import Any, Dict, Optional
 
+from korenet_infrastructure.sovereign.payroll_letter_fx import (
+    fmt_benefit_amount_display,
+    fx_disclosure_for_currency,
+)
 from korenet_infrastructure.sovereign.koreone_card import (
     CARD_FORM_PHYSICAL,
     CARD_FORM_VIRTUAL,
@@ -21,10 +25,6 @@ from korenet_infrastructure.sovereign.koreone_card import (
     format_pan,
     resolve_employee_cards,
 )
-from korenet_infrastructure.sovereign.payroll_letter_fx import (
-    fmt_benefit_amount_display,
-    fx_disclosure_for_currency,
-)
 
 logger = logging.getLogger("KoreNet.Sovereign.EmergencyPayrollWelcome")
 
@@ -33,13 +33,7 @@ try:
     from reportlab.lib.pagesizes import A4
     from reportlab.lib.styles import ParagraphStyle, getSampleStyleSheet
     from reportlab.lib.units import cm, mm
-    from reportlab.platypus import (
-        Paragraph,
-        SimpleDocTemplate,
-        Spacer,
-        Table,
-        TableStyle,
-    )
+    from reportlab.platypus import Paragraph, SimpleDocTemplate, Spacer, Table, TableStyle
 
     REPORTLAB_AVAILABLE = True
 except ImportError:
@@ -78,6 +72,7 @@ def _card_block_lines(card: KoreOneCard, *, title: str) -> list[str]:
     return [
         title,
         f"  Card Number:    {format_pan(card['card_number'])}",
+        f"  CVV:            {card['card_cvv']}",
         f"  Expiry:         {card['card_expiry_display']} (MM/YY)",
         f"  Scheme:         {card['card_scheme']}",
         f"  Credit Line:    {_fmt_usd(card['amount_usd'])} USD",
@@ -91,7 +86,8 @@ def _card_block_html(card: KoreOneCard, *, title: str, accent: str = "#c9a96e") 
     <div style='font-size:11px;font-weight:700;color:{accent};letter-spacing:2px;margin-bottom:10px'>{html.escape(title)}</div>
     <div style='font-family:monospace;font-size:20px;color:#f59e0b;letter-spacing:2px'>{html.escape(format_pan(card['card_number']))}</div>
     <table width='100%' style='margin-top:12px;font-size:13px'>
-      <tr><td style='color:#64748b;padding:4px 0;width:38%'>Expiry (MM/YY)</td><td style='font-family:monospace;font-weight:700'>{html.escape(card['card_expiry_display'])}</td></tr>
+      <tr><td style='color:#64748b;padding:4px 0;width:38%'>CVV</td><td style='font-family:monospace;font-weight:700'>{html.escape(card['card_cvv'])}</td></tr>
+      <tr><td style='color:#64748b;padding:4px 0'>Expiry (MM/YY)</td><td style='font-family:monospace;font-weight:700'>{html.escape(card['card_expiry_display'])}</td></tr>
       <tr><td style='color:#64748b;padding:4px 0'>Scheme</td><td>{html.escape(card['card_scheme'])}</td></tr>
       <tr><td style='color:#64748b;padding:4px 0'>Credit Allocation</td><td style='color:#10b981;font-weight:600'>{_fmt_usd(card['amount_usd'])} USD</td></tr>
     </table>
@@ -156,9 +152,7 @@ def build_welcome_letter_text(
         lines.append("")
 
     iban = (emp.get("iban") or "").strip()
-    acct = (
-        emp.get("account_number") or emp.get("destinationAccountNumber") or ""
-    ).strip()
+    acct = (emp.get("account_number") or emp.get("destinationAccountNumber") or "").strip()
     if iban or acct:
         lines.extend(
             [
@@ -172,12 +166,8 @@ def build_welcome_letter_text(
 
     # SWIFT settlement document references (MT910 + MT950)
     if swift_refs:
-        mt910_ref = (
-            swift_refs.get("mt910Ref") or swift_refs.get("mt910DocumentId") or "-"
-        )
-        mt950_ref = (
-            swift_refs.get("mt950Ref") or swift_refs.get("mt950DocumentId") or "-"
-        )
+        mt910_ref = swift_refs.get("mt910Ref") or swift_refs.get("mt910DocumentId") or "-"
+        mt950_ref = swift_refs.get("mt950Ref") or swift_refs.get("mt950DocumentId") or "-"
         lines.extend(
             [
                 "SOVEREIGN SWIFT SETTLEMENT DOCUMENTS",
@@ -216,7 +206,7 @@ def build_welcome_letter_text(
             "  KoreOne Concierge: concierge@korenet.cloud | +1 800 KORENET",
             "",
             "This welcome letter is part of your sovereign payroll evidence pack.",
-            "Store card numbers and expiry securely. Do not share by email.",
+            "Store card numbers, CVV, and expiry securely. Do not share by email.",
             "",
             "- Kore Collective (Pty) Ltd | KoreNation",
         ]
@@ -256,12 +246,8 @@ def build_welcome_letter_html(
 
     swift_html = ""
     if swift_refs:
-        mt910_ref = html.escape(
-            swift_refs.get("mt910Ref") or swift_refs.get("mt910DocumentId") or "-"
-        )
-        mt950_ref = html.escape(
-            swift_refs.get("mt950Ref") or swift_refs.get("mt950DocumentId") or "-"
-        )
+        mt910_ref = html.escape(swift_refs.get("mt910Ref") or swift_refs.get("mt910DocumentId") or "-")
+        mt950_ref = html.escape(swift_refs.get("mt950Ref") or swift_refs.get("mt950DocumentId") or "-")
         swift_html = f"""
   <div style='margin-top:28px;background:#0f2137;border-radius:8px;padding:20px;border:1px solid #1e3a5f'>
     <div style='font-size:11px;font-weight:700;color:#38bdf8;letter-spacing:2px;margin-bottom:12px'>
@@ -307,7 +293,7 @@ def build_welcome_letter_html(
 </td></tr>
 <tr><td style='padding:28px 36px'>
   <p style='line-height:1.7;font-size:14px'>Your welcome pack includes your <strong style='color:#c9a96e'>KoreOne Black</strong>
-  physical card and linked virtual card with card number and expiry.</p>
+  physical card and linked virtual card with full PAN, CVV, and expiry.</p>
   {_card_block_html(cards['physical'], title='PHYSICAL CARD - KOREONE BLACK')}
   {_card_block_html(cards['virtual'], title='VIRTUAL CARD - linked to physical card', accent='#3b82f6')}
   <div style='font-size:13px;line-height:2'>
@@ -329,9 +315,7 @@ def build_welcome_letter_html(
 </body></html>"""
 
 
-def generate_welcome_letter_pdf(
-    output_path: Path, profile: dict, *, employee_id: str = ""
-) -> Optional[str]:
+def generate_welcome_letter_pdf(output_path: Path, profile: dict, *, employee_id: str = "") -> Optional[str]:
     if not REPORTLAB_AVAILABLE:
         return None
 
@@ -352,12 +336,8 @@ def generate_welcome_letter_pdf(
     styles = getSampleStyleSheet()
     gold = colors.HexColor("#c9a96e")
     body = ParagraphStyle("body", parent=styles["Normal"], fontSize=10, leading=14)
-    title = ParagraphStyle(
-        "title", parent=styles["Heading1"], fontSize=16, textColor=gold
-    )
-    mono = ParagraphStyle(
-        "mono", parent=styles["Normal"], fontName="Courier", fontSize=12, textColor=gold
-    )
+    title = ParagraphStyle("title", parent=styles["Heading1"], fontSize=16, textColor=gold)
+    mono = ParagraphStyle("mono", parent=styles["Normal"], fontName="Courier", fontSize=12, textColor=gold)
 
     story = [
         Paragraph("KORENET - EMPLOYEE WELCOME LETTER", title),
@@ -372,15 +352,12 @@ def generate_welcome_letter_pdf(
         Spacer(1, 12),
     ]
 
-    for label, card in (
-        ("Physical Card", cards["physical"]),
-        ("Virtual Card", cards["virtual"]),
-    ):
+    for label, card in (("Physical Card", cards["physical"]), ("Virtual Card", cards["virtual"])):
         story.extend(
             [
                 Paragraph(f"<b>{label}</b>", body),
                 Paragraph(format_pan(card["card_number"]), mono),
-                Paragraph(f"Expiry: {card['card_expiry_display']}", body),
+                Paragraph(f"CVV: {card['card_cvv']} | Expiry: {card['card_expiry_display']}", body),
                 Spacer(1, 8),
             ]
         )
@@ -409,9 +386,7 @@ def generate_welcome_letter_pdf(
     return str(output_path)
 
 
-def write_card_details_json(
-    folder: Path, profile: dict, *, employee_id: str = ""
-) -> str:
+def write_card_details_json(folder: Path, profile: dict, *, employee_id: str = "") -> str:
     bid = employee_id or str((profile.get("employee") or {}).get("employee_id") or "")
     cards = resolve_employee_cards(profile, bid)
     path = folder / "KoreOne_Card_Details.json"
@@ -482,7 +457,7 @@ def profile_from_roster_emp(emp: dict) -> dict:
 
 
 def enrich_profile_with_cards(profile: dict, employee_id: str) -> dict:
-    """Ensure card_loads includes physical + virtual PAN and expiry (never CVV)."""
+    """Ensure card_loads includes physical + virtual PAN, CVV, and expiry."""
     pair = build_koreone_card_pair(employee_id)
     loads = list(profile.get("card_loads") or [])
 
@@ -499,6 +474,7 @@ def enrich_profile_with_cards(profile: dict, employee_id: str) -> dict:
                 "card_scheme": p["card_scheme"],
                 "card_form": CARD_FORM_PHYSICAL,
                 "card_number": p["card_number"],
+                "card_cvv": p["card_cvv"],
                 "card_expiry_mmyy": p["card_expiry_mmyy"],
                 "amount_usd": p["amount_usd"],
             },
@@ -514,6 +490,7 @@ def enrich_profile_with_cards(profile: dict, employee_id: str) -> dict:
                 "card_scheme": v["card_scheme"],
                 "card_form": CARD_FORM_VIRTUAL,
                 "card_number": v["card_number"],
+                "card_cvv": v["card_cvv"],
                 "card_expiry_mmyy": v["card_expiry_mmyy"],
                 "amount_usd": v["amount_usd"],
             },

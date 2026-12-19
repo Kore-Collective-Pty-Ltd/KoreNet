@@ -1,4 +1,3 @@
-{{- if .Values.enabled }}
 {{- if (.Values.isolation | default dict).networkPolicy.enabled }}
 apiVersion: networking.k8s.io/v1
 kind: NetworkPolicy
@@ -45,5 +44,4 @@ spec:
           port: 53
         - protocol: TCP
           port: 53
-{{- end }}
 {{- end }}

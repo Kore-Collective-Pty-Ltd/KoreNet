@@ -14,7 +14,7 @@ korenet-bond-servicebus/ledger-events/*-ledger-sync:
     (qgm.QGMAnchors / qgm.QGMAnchorLinks, GlobalReplayRunId-bound) and
     stamps qgmAnchorId into the delivered body;
   * emits repaired-events.json for the in-cluster publisher
-    (korenet-servicebus-premium/rail-events -> {bank}-ledger-sync -> ICI).
+    (korenet-servicebus/rail-events -> {bank}-ledger-sync -> ICI).
 
 No financial posting is implied: these are evidence requests and audit
 records. DLQ originals are only completed after delivery is verified.
@@ -35,7 +35,7 @@ import pyodbc
 RUN_ID = os.environ.get("REPLAY_RUN_ID", "SBR-" + datetime.now(timezone.utc).strftime("%Y%m%d-%H%M%S"))
 SOURCE_NS = "korenet-bond-servicebus"
 SOURCE_TOPIC = "ledger-events"
-TARGET_NS = "korenet-servicebus-premium"
+TARGET_NS = "korenet-servicebus"
 TARGET_TOPIC = "rail-events"
 SCHEMA_VERSION = "korenet.bank-event.v1"
 PRODUCER = "sb-dlq-repair"

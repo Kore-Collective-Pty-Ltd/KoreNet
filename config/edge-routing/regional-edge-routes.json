@@ -724,30 +724,6 @@
       ]
     },
     {
-      "edgeId": "edge-boj-japaneast",
-      "region": "apac",
-      "azureRegion": "japaneast",
-      "cluster": "akskoreneet",
-      "localEndpoint": "http://127.0.0.1:18137",
-      "productionEndpoint": "https://api.korenet.cloud",
-      "currency": "JPY",
-      "rtgs": "BOJ-RTGS",
-      "routingPriority": 69,
-      "corridorBank": "Bank of Japan",
-      "bic": "BOJPJPJT",
-      "branchCode": "",
-      "koreNetBankSlug": "boj",
-      "bankKey": "BOJ",
-      "currencies": [
-        "JPY",
-        "USD"
-      ],
-      "vaultIds": [
-        "BOJPJPJT_JPY_CORRIDOR",
-        "BOJPJPJT_USD_CORRIDOR"
-      ]
-    },
-    {
       "edgeId": "edge-standardbank-southafricanorth",
       "region": "south_africa",
       "azureRegion": "southafricanorth",
@@ -2306,20 +2282,6 @@
     },
     {
       "from": "edge-smbc-japaneast",
-      "to": "edge-usa-eastus",
-      "corridor": "APAC-US",
-      "rail": "SWIFT",
-      "latencyTargetMs": 200
-    },
-    {
-      "from": "edge-usa-eastus",
-      "to": "edge-boj-japaneast",
-      "corridor": "US-APAC",
-      "rail": "SWIFT",
-      "latencyTargetMs": 200
-    },
-    {
-      "from": "edge-boj-japaneast",
       "to": "edge-usa-eastus",
       "corridor": "APAC-US",
       "rail": "SWIFT",

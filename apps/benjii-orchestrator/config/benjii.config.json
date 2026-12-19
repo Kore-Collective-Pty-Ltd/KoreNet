@@ -107,7 +107,7 @@
   },
   "serverEnv": {
     "KORENET_API_BASE_URL": "https://api.korenet.cloud",
-    "SERVICE_BUS_NAMESPACE_FQDN": "korenet-sbus-alias.servicebus.windows.net",
+    "SERVICE_BUS_NAMESPACE_FQDN": "korenet-servicebus.servicebus.windows.net",
     "KOREORACLE_BASE_URL": "https://koreoracle.korenet.cloud",
     "KORE_ORACLE_ENDPOINT": "https://koreoracle.korenet.cloud",
     "TEAMS_TEAM_ID": "fd2498ac-c240-4ec7-b2a6-c553fc2ab7a4",

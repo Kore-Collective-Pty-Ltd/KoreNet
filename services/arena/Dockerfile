@@ -8,7 +8,6 @@ RUN dpkg -i /tmp/packages-microsoft-prod.deb \
 WORKDIR /app
 COPY services/arena/requirements.txt .
 RUN pip install --no-cache-dir -r requirements.txt
-COPY services/shared/agent_self_heartbeat.py /app/
 COPY services/arena/arena ./arena
 EXPOSE 8080
 CMD ["uvicorn", "arena.app:app", "--host", "0.0.0.0", "--port", "8080"]

@@ -41,16 +41,11 @@ spec:
               value: "{{ .Values.global.env.BUS__FULLYQUALIFIEDNAMESPACE }}"
             - name: BUS__TOPICEVENTS
               value: "{{ .Values.global.env.BUS__TOPICEVENTS }}"
-            - name: KORENET_SQL_CONNECTION_STRING
+            - name: DATA__POSTGRESCONNECTIONSTRING
               valueFrom:
                 secretKeyRef:
-                  name: {{ .Values.global.secrets.databaseSecretName }}
-                  key: {{ .Values.global.secrets.databaseSecretKey }}
-            - name: ConnectionStrings__FabricDb
-              valueFrom:
-                secretKeyRef:
-                  name: {{ .Values.global.secrets.databaseSecretName }}
-                  key: {{ .Values.global.secrets.databaseSecretKey }}
+                  name: {{ .Values.global.secrets.postgresSecretName }}
+                  key: {{ .Values.global.secrets.postgresSecretKey }}
             - name: KEYVAULT__VAULTURI
               value: "{{ .Values.global.env.KEYVAULT__VAULTURI }}"
             - name: EXECUTION__ENABLED

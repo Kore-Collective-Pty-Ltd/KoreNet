@@ -29,7 +29,6 @@ class MatchState(str, Enum):
     CURRENCY_BREAK = "CURRENCY_BREAK"
     VALUE_DATE_BREAK = "VALUE_DATE_BREAK"
     REFERENCE_BREAK = "REFERENCE_BREAK"
-    ACCOUNT_BREAK = "ACCOUNT_BREAK"
     FEE_VARIANCE = "FEE_VARIANCE"
     DUPLICATE = "DUPLICATE"
     UNKNOWN = "UNKNOWN"
@@ -139,15 +138,6 @@ def match(
         return MatchState.DUPLICATE, uetr_hits[0]
 
     e = uetr_hits[0]
-
-    # Account scope is part of the evidence identity. A UETR matching a
-    # booking on another account proves movement there — it never proves the
-    # instructed nostro/vostro leg. Missing account scope is a break, not a
-    # successful fuzzy match.
-    exp_acct = "".join(str(expected.account or "").split())
-    act_acct = "".join(str(e.get("account") or "").split())
-    if not exp_acct or not act_acct or act_acct != exp_acct:
-        return MatchState.ACCOUNT_BREAK, e
 
     exp_cur = expected.currency.upper()
     act_cur = str(e.get("currency") or "").upper()
