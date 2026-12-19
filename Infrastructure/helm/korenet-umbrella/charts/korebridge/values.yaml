@@ -1,6 +1,5 @@
 image:
   repository: korenetsacr.azurecr.io/korebridge
-  digest: "sha256:bfc68a229b4aa41641f537a26b68a6dd75aba749e5a57f15bd1e142dec09de3c"
   tag: "77.7.7"
   pullPolicy: Always
 replicaCount: 1

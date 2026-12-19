@@ -1,7 +1,6 @@
 replicaCount: 1
 image:
   repository: korenetsacr.azurecr.io/admin-portal
-  digest: "sha256:8c81458ef95238799683e0f6e13cb7452f246e3ba31d16127d2bfb695841da0c"
   pullPolicy: Always
   tag: "77.7.7"
 imagePullSecrets: []

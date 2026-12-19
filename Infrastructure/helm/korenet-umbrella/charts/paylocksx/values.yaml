@@ -1,7 +1,6 @@
 replicaCount: 1
 image:
   repository: korenetsacr.azurecr.io/paylocksx
-  digest: "sha256:ebdce9f7dd485a502197cc95da30f5f06d076f63206b1abeb1ba36dc2a044b9e"
   pullPolicy: Always
   tag: "77.7.7"
 nameOverride: ''

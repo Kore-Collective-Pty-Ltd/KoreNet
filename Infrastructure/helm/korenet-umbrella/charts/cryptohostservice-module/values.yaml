@@ -1,6 +1,5 @@
 image:
   repository: korenetsacr.azurecr.io/cryptohostservice.module
-  digest: "sha256:5b072fc58aeb44547847a0ca50b69c5ae0c4b6d2c5dcbc81f06669afbd61035a"
   tag: "77.7.7"
   pullPolicy: Always
 replicaCount: 1
