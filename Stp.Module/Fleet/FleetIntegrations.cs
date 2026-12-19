@@ -30,6 +30,34 @@ public sealed class FleetOptions
     public string EftRailKey { get; set; } = "PASA";
     public string SamosRailKey { get; set; } = "RTGS";
     public int HttpTimeoutSeconds { get; set; } = 30;
+
+    // ─── Bank-side settlement extension ────────────────────────────────────
+    /// <summary>
+    /// Bank-side GL/account posting seam — the endpoint that accepts
+    /// presettlement and bank-credit postings onto the bank's own books.
+    /// Empty = seam not operable → every presettlement fails over to DLT.
+    /// </summary>
+    public string BankSideGlEndpoint { get; set; } = "";
+
+    /// <summary>
+    /// Optional upstream bank-ack evidence surface (pain.002 / camt.054 /
+    /// MT910 ingestor). May contain {paymentId} and {externalRef} placeholders.
+    /// Empty = only ack evidence ingested via the STP API is honoured.
+    /// </summary>
+    public string BankAckEvidenceUrl { get; set; } = "";
+
+    /// <summary>
+    /// Optional agent-bus endpoint that accepts settlement-orchestration
+    /// directives for Eternal Dragon Kingdom + Emperor Satoshi. Empty = the
+    /// orchestration manifest is delivered via the settlement event bus only.
+    /// </summary>
+    public string SettlementOrchestratorUrl { get; set; } = "";
+
+    /// <summary>Infinity/nostro facility account the presettlement is drawn from.</summary>
+    public string InfinityFacilityAccountId { get; set; } = "infinity-nostro-facility";
+
+    /// <summary>KoreChain asset used for the DLT presettlement failover leg.</summary>
+    public string DltPresettlementAsset { get; set; } = "KORE";
 }
 
 internal static class FleetJson

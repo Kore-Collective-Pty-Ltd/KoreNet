@@ -17,6 +17,8 @@ namespace Stp.Module.Persistence;
 ///   dbo.stp_settlement_ref  — settlement receipt ids per payment
 ///   dbo.stp_koreledger      — KoreLedger postings (idempotent per paymentId)
 ///   dbo.stp_route           — route registry: certification evidence + enablement
+///   dbo.stp_settlement_ops  — bank-side settlement ops: presettlement, bank ack,
+///                             orchestration manifest, bank credit, release
 /// </summary>
 public static class SqlStpSchema
 {
@@ -81,6 +83,16 @@ CREATE TABLE dbo.stp_route (
     priority         INT NOT NULL DEFAULT 100,
     updated_at       DATETIME2 NOT NULL DEFAULT SYSUTCDATETIME(),
     CONSTRAINT pk_stp_route PRIMARY KEY (rail, provider)
+);
+
+IF OBJECT_ID(N'dbo.stp_settlement_ops', 'U') IS NULL
+CREATE TABLE dbo.stp_settlement_ops (
+    payment_id  NVARCHAR(64)  NOT NULL,
+    op_kind     NVARCHAR(32)  NOT NULL,
+    payload_json NVARCHAR(MAX) NOT NULL,
+    created_at  DATETIME2 NOT NULL DEFAULT SYSUTCDATETIME(),
+    updated_at  DATETIME2 NOT NULL DEFAULT SYSUTCDATETIME(),
+    CONSTRAINT pk_stp_settlement_ops PRIMARY KEY (payment_id, op_kind)
 );";
 }
 
@@ -307,6 +319,35 @@ IF NOT EXISTS (SELECT 1 FROM dbo.stp_settlement_ref WHERE payment_id=@pid AND re
         Db.Add(cmd, "pid", paymentId);
         Db.Add(cmd, "rid", recordId);
         await cmd.ExecuteNonQueryAsync(ct);
+    }
+
+    public async Task RecordSettlementOpAsync(string paymentId, string opKind, string payloadJson, CancellationToken ct)
+    {
+        await using var c = await OpenAsync();
+        const string sql = @"
+MERGE dbo.stp_settlement_ops WITH (HOLDLOCK) AS target
+USING (SELECT @pid AS payment_id, @kind AS op_kind) AS src
+    ON target.payment_id = src.payment_id AND target.op_kind = src.op_kind
+WHEN MATCHED THEN
+    UPDATE SET payload_json=@json, updated_at=SYSUTCDATETIME()
+WHEN NOT MATCHED THEN
+    INSERT (payment_id, op_kind, payload_json) VALUES (@pid, @kind, @json);";
+        await using var cmd = Db.Cmd(c, sql);
+        Db.Add(cmd, "pid", paymentId);
+        Db.Add(cmd, "kind", opKind);
+        Db.Add(cmd, "json", payloadJson);
+        await cmd.ExecuteNonQueryAsync(ct);
+    }
+
+    public async Task<string?> GetSettlementOpAsync(string paymentId, string opKind, CancellationToken ct)
+    {
+        await using var c = await OpenAsync();
+        await using var cmd = Db.Cmd(c,
+            "SELECT payload_json FROM dbo.stp_settlement_ops WHERE payment_id=@pid AND op_kind=@kind;");
+        Db.Add(cmd, "pid", paymentId);
+        Db.Add(cmd, "kind", opKind);
+        var result = await cmd.ExecuteScalarAsync(ct);
+        return result is string s ? s : null;
     }
 }
 

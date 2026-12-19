@@ -49,6 +49,9 @@ public sealed class StpException : Exception
 
     public static StpException NoRoute(string detail) =>
         new(StpExceptionStates.REJECT_NO_ROUTE, detail, nameof(CanonicalTransfer.PreferredRail));
+
+    public static StpException Presettlement(string detail) =>
+        new(StpExceptionStates.REJECT_PRESERTTLEMENT, detail, nameof(CanonicalTransfer.Funding));
 }
 
 /// <summary>Result envelope for an STP execution — never throws for expected exceptions.</summary>

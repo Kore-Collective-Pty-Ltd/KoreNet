@@ -97,6 +97,52 @@ public sealed class FakeComplianceScreener : IComplianceScreener
         Task.FromResult(Allowed ? ComplianceDecision.Allow : ComplianceDecision.Refuse("sanctions match"));
 }
 
+/// <summary>
+/// Configurable fake bank-ack source. Default behaviour returns a verified
+/// bank-issued ack matching the queried transfer (the happy path); tests
+/// disable it to exercise the presettled-awaiting-ack disposition.
+/// </summary>
+public sealed class FakeBankAckSource : IBankAckSource
+{
+    private readonly Dictionary<string, BankAckEvidence> _acks = new(StringComparer.Ordinal);
+
+    /// <summary>When set, called per query; return null for "no ack yet".</summary>
+    public Func<CanonicalTransfer, BankAckEvidence?>? AckProvider { get; set; }
+
+    /// <summary>Default: verified bank-issued ack matching the transfer.</summary>
+    public static BankAckEvidence MatchingAck(CanonicalTransfer t) => new()
+    {
+        PaymentId = t.PaymentId,
+        BankReference = $"BANKACK-{t.PaymentId}",
+        Channel = "PAIN002",
+        Amount = t.Amount,
+        Currency = t.Currency,
+        BeneficiaryId = t.Beneficiary.BeneficiaryId,
+        DestinationAddress = t.Destination.Address,
+        EvidenceHash = $"sha256-{t.PaymentId}",
+        BankIssued = true,
+        Verified = true
+    };
+
+    public Task<BankAckEvidence?> GetVerifiedAckAsync(CanonicalTransfer transfer, CancellationToken ct)
+    {
+        if (_acks.TryGetValue(transfer.PaymentId, out var stored))
+            return Task.FromResult<BankAckEvidence?>(stored.MatchesTransfer(transfer) ? stored : null);
+        var provider = AckProvider ?? MatchingAck;
+        return Task.FromResult(provider(transfer));
+    }
+
+    public Task<BankAckEvidence> RecordAckAsync(BankAckEvidence ack, CancellationToken ct)
+    {
+        if (!ack.BankIssued || string.IsNullOrWhiteSpace(ack.EvidenceHash))
+            throw new StpException(StpExceptionStates.REJECT_ROUTING_DATA,
+                "bank ack must be bank-issued with an evidence reference");
+        var verified = ack with { Verified = true };
+        _acks[verified.PaymentId] = verified;
+        return Task.FromResult(verified);
+    }
+}
+
 public sealed class FakeEventPublisher : IEventPublisher
 {
     public List<KoreNetEvent> Events { get; } = new();
@@ -266,6 +312,9 @@ public static class StpFixtures
         public FakeEventPublisher Publisher { get; } = new();
         public Dictionary<string, FakeAdapter> Adapters { get; } = new(StringComparer.OrdinalIgnoreCase);
         public USettleFinalityController Usettle { get; }
+        public InMemoryBankSidePoster BankSide { get; } = new();
+        public FakeBankAckSource AckSource { get; } = new();
+        public ManifestSettlementOrchestratorAgents OrchestratorAgents { get; } = new();
         public StpOrchestrator Orchestrator { get; }
 
         public Harness()
@@ -304,9 +353,11 @@ public static class StpFixtures
             Usettle = new USettleFinalityController(Ledger, NullLogger<USettleFinalityController>.Instance);
             var reconciliation = new ReconciliationEngine(Ledger, Usettle, NullLogger<ReconciliationEngine>.Instance);
             var engine = new RouteEngine(Routes, adapters);
-            var resolver = new UnknownOutcomeResolver(Usettle, Ledger, adapters, NullLogger<UnknownOutcomeResolver>.Instance);
+            var resolver = new UnknownOutcomeResolver(Usettle, Ledger, adapters,
+                NullLogger<UnknownOutcomeResolver>.Instance, AckSource);
             Orchestrator = new StpOrchestrator(
-                Store, controls, Funds, engine, Usettle, reconciliation, resolver, Publisher);
+                Store, controls, Funds, engine, Usettle, reconciliation, resolver,
+                BankSide, AckSource, OrchestratorAgents, Publisher);
         }
 
         public FakeAdapter AdapterFor(string rail) => Adapters[rail];

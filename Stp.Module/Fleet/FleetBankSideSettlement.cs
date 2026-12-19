@@ -1,0 +1,407 @@
+using System.Net.Http.Json;
+using System.Text.Json;
+using Microsoft.Extensions.Options;
+using Stp.Module.Models;
+using Stp.Module.Services;
+
+namespace Stp.Module.Fleet;
+
+/// <summary>
+/// Fleet bank-side settlement bindings — the real surfaces behind the
+/// bank-side extension:
+///
+///   IBankSidePoster
+///     BANK_GL channel  → configured bank-side GL/account posting endpoint
+///                        (Stp:Fleet:BankSideGlEndpoint). Unavailable or
+///                        refusing → DLT failover.
+///     KORECHAIN_DLT    → korechain-settlement asset transfer from the
+///                        infinity/nostro facility to settlement-in-transit —
+///                        the owner-directed failover for both the API call
+///                        and the presettlement.
+///
+///   IBankAckSource
+///     Store-backed verified ack (ingested via the STP API) plus an optional
+///     upstream bank-ack evidence surface (pain.002 / camt.054 / MT910
+///     ingestor) when Stp:Fleet:BankAckEvidenceUrl is configured.
+///
+///   ISettlementOrchestratorAgents
+///     Eternal Dragon Kingdom + Emperor Satoshi assigned on EVERY payment;
+///     delivered via the settlement event bus always, plus a directed
+///     agent-bus notify when Stp:Fleet:SettlementOrchestratorUrl is set.
+///
+/// Honesty rules (same discipline as the rail dispatchers):
+///   - a posting/ack/orchestration is only claimed with upstream evidence;
+///   - transport ambiguity never fabricates an outcome;
+///   - the DLT presettlement leg is a real facility→transit position move on
+///     the approved KoreChain network and is NEVER auto-reversed (reversal is
+///     a treasury operation, not a silent chain transaction).
+/// </summary>
+public sealed class FleetBankSidePoster : IBankSidePoster
+{
+    private readonly FleetHttp _http;
+    private readonly FleetOptions _opt;
+    private readonly ILogger<FleetBankSidePoster> _log;
+
+    public FleetBankSidePoster(FleetHttp http, IOptions<FleetOptions> opt, ILogger<FleetBankSidePoster> log)
+    { _http = http; _opt = opt.Value; _log = log; }
+
+    public async Task<BankSidePostingReceipt> PostPresettlementAsync(CanonicalTransfer t, CancellationToken ct)
+    {
+        // 1: bank-side GL/account posting — the primary channel.
+        if (!string.IsNullOrWhiteSpace(_opt.BankSideGlEndpoint))
+        {
+            try
+            {
+                var resp = await _http.PostSignedAsync(_opt.BankSideGlEndpoint, new
+                {
+                    kind = StpOpKinds.Presettlement,
+                    paymentId = t.PaymentId,
+                    correlationId = t.CorrelationId,
+                    idempotencyKey = $"{t.IdempotencyKey}-presettle",
+                    amount = t.Amount,
+                    currency = t.Currency,
+                    facilityAccountId = _opt.InfinityFacilityAccountId,
+                    settlementAccountId = _opt.SettlementInTransitAccountId,
+                    debtorAgentBic = t.RoutingAttributes.GetValueOrDefault("debtorAgentBic"),
+                    creditorAgentBic = t.RoutingAttributes.GetValueOrDefault("creditorAgentBic"),
+                    beneficiaryAccount = t.Destination.Address
+                }, t, ct);
+
+                if (resp.IsSuccessStatusCode)
+                {
+                    var body = await resp.Content.ReadAsStringAsync(ct);
+                    var doc = JsonSerializer.Deserialize<JsonElement>(body, FleetJson.Opts);
+                    var reference = FirstString(doc, "postingId", "posting_id", "entryId", "entry_id", "reference")
+                                    ?? $"GL-PRE-{t.PaymentId}";
+                    var postingId = FirstString(doc, "postingId", "posting_id", "id") ?? reference;
+                    return new BankSidePostingReceipt
+                    {
+                        PostingId = postingId,
+                        Kind = StpOpKinds.Presettlement,
+                        Channel = "BANK_GL",
+                        Reference = reference,
+                        FacilityAccountId = _opt.InfinityFacilityAccountId,
+                        SettlementAccountId = _opt.SettlementInTransitAccountId
+                    };
+                }
+
+                // Any non-success — refusal or indeterminate — falls through to
+                // the DLT failover. A presettlement is facility evidence, not
+                // the payment itself; the approved failover rail carries it.
+                _log.LogWarning(
+                    "bank-side GL presettlement HTTP {Status} for {PaymentId} — failing over to DLT",
+                    (int)resp.StatusCode, t.PaymentId);
+            }
+            catch (Exception ex) when (ex is HttpRequestException or TaskCanceledException or JsonException)
+            {
+                _log.LogWarning(ex,
+                    "bank-side GL presettlement unreachable for {PaymentId} — failing over to DLT",
+                    t.PaymentId);
+            }
+        }
+        else
+        {
+            _log.LogWarning(
+                "BankSideGlEndpoint not configured — presettlement for {PaymentId} goes straight to DLT failover",
+                t.PaymentId);
+        }
+
+        // 2: DLT failover — owner-directed failover for the presettlement.
+        return await PostDltPresettlementAsync(t, ct);
+    }
+
+    private async Task<BankSidePostingReceipt> PostDltPresettlementAsync(CanonicalTransfer t, CancellationToken ct)
+    {
+        var asset = _opt.DltPresettlementAsset;
+        try
+        {
+            var req = new
+            {
+                from_holder = _opt.InfinityFacilityAccountId,
+                to_holder = _opt.SettlementInTransitAccountId,
+                display_amount = t.Amount.ToString(System.Globalization.CultureInfo.InvariantCulture),
+                memo = $"PRESERTTLEMENT {t.PaymentId}"
+            };
+            var msg = new HttpRequestMessage(HttpMethod.Post,
+                $"{_opt.KoreChainSettlementUrl}/api/v1/assets/{Uri.EscapeDataString(asset)}/transfer")
+            { Content = JsonContent.Create(req) };
+            FleetHttp.AddCorrelationHeaders(msg, t, $"{t.IdempotencyKey}-presettle");
+            var resp = await _http.Create().SendAsync(msg, ct);
+            var body = await resp.Content.ReadAsStringAsync(ct);
+
+            if (!resp.IsSuccessStatusCode)
+                throw StpException.Presettlement(
+                    $"DLT presettlement failover failed: HTTP {(int)resp.StatusCode} {Trunc(body)}");
+
+            var doc = JsonSerializer.Deserialize<JsonElement>(body, FleetJson.Opts);
+            var txRef = FirstString(doc, "transactionHash", "txHash", "tx_hash", "correlationId")
+                        ?? $"KORECHAIN-PRE-{asset}-{t.PaymentId}";
+            _log.LogInformation(
+                "presettlement for {PaymentId} posted via KORECHAIN_DLT failover (asset {Asset}, ref {Ref})",
+                t.PaymentId, asset, txRef);
+            return new BankSidePostingReceipt
+            {
+                PostingId = $"PRESERT-DLT-{t.PaymentId}",
+                Kind = StpOpKinds.Presettlement,
+                Channel = "KORECHAIN_DLT",
+                Reference = txRef,
+                FacilityAccountId = _opt.InfinityFacilityAccountId,
+                SettlementAccountId = _opt.SettlementInTransitAccountId
+            };
+        }
+        catch (StpException) { throw; }
+        catch (Exception ex) when (ex is HttpRequestException or TaskCanceledException or JsonException)
+        {
+            throw StpException.Presettlement($"DLT presettlement failover unreachable: {ex.Message}");
+        }
+    }
+
+    public async Task<BankSidePostingReceipt> PostBankCreditAsync(CanonicalTransfer t, BankAckEvidence ack, CancellationToken ct)
+    {
+        // The verified bank ack IS the credit evidence — "after ack the bank
+        // credits". The GL/account posting mirrors that credit bank-side when
+        // the seam is operable; when it is not, the receipt honestly reports
+        // the ack-evidence channel rather than claiming a mirror post.
+        if (string.IsNullOrWhiteSpace(_opt.BankSideGlEndpoint))
+        {
+            return new BankSidePostingReceipt
+            {
+                PostingId = $"CREDIT-ACK-{t.PaymentId}",
+                Kind = StpOpKinds.BankCredit,
+                Channel = "BANK_ACK_EVIDENCE",
+                Reference = ack.BankReference
+            };
+        }
+
+        var resp = await _http.PostSignedAsync(_opt.BankSideGlEndpoint, new
+        {
+            kind = StpOpKinds.BankCredit,
+            paymentId = t.PaymentId,
+            correlationId = t.CorrelationId,
+            idempotencyKey = $"{t.IdempotencyKey}-credit",
+            amount = t.Amount,
+            currency = t.Currency,
+            bankReference = ack.BankReference,
+            ackChannel = ack.Channel,
+            acknowledgedAtUtc = ack.AcknowledgedAtUtc,
+            facilityAccountId = _opt.InfinityFacilityAccountId,
+            settlementAccountId = _opt.SettlementInTransitAccountId,
+            beneficiaryAccount = t.Destination.Address,
+            creditorAgentBic = t.RoutingAttributes.GetValueOrDefault("creditorAgentBic")
+        }, t, ct);
+
+        if (!resp.IsSuccessStatusCode)
+            throw new HttpRequestException(
+                $"bank credit posting refused: HTTP {(int)resp.StatusCode}");
+
+        var body = await resp.Content.ReadAsStringAsync(ct);
+        var doc = JsonSerializer.Deserialize<JsonElement>(body, FleetJson.Opts);
+        var reference = FirstString(doc, "postingId", "posting_id", "entryId", "entry_id", "reference")
+                        ?? $"GL-CR-{ack.BankReference}";
+        return new BankSidePostingReceipt
+        {
+            PostingId = FirstString(doc, "postingId", "posting_id", "id") ?? reference,
+            Kind = StpOpKinds.BankCredit,
+            Channel = "BANK_GL",
+            Reference = reference
+        };
+    }
+
+    public async Task ReleasePresettlementAsync(CanonicalTransfer t, CancellationToken ct)
+    {
+        // GL-channel presettlements are reversed on the bank-side seam.
+        // KORECHAIN_DLT presettlements are NEVER auto-reversed — a chain
+        // reversal is a treasury operation, not a silent transaction; the
+        // release is evidence-logged for treasury instead.
+        if (!string.IsNullOrWhiteSpace(_opt.BankSideGlEndpoint))
+        {
+            try
+            {
+                await _http.PostSignedAsync(_opt.BankSideGlEndpoint, new
+                {
+                    kind = StpOpKinds.PresettlementRelease,
+                    paymentId = t.PaymentId,
+                    correlationId = t.CorrelationId,
+                    idempotencyKey = $"{t.IdempotencyKey}-presettle-release",
+                    amount = t.Amount,
+                    currency = t.Currency
+                }, t, ct);
+            }
+            catch (Exception ex) when (ex is HttpRequestException or TaskCanceledException or JsonException)
+            {
+                _log.LogWarning(ex, "presettlement release posting unreachable for {PaymentId}", t.PaymentId);
+            }
+        }
+        await Task.CompletedTask;
+    }
+
+    private static string? FirstString(JsonElement doc, params string[] names)
+    {
+        foreach (var name in names)
+            if (doc.TryGetProperty(name, out var v) && v.ValueKind == JsonValueKind.String)
+                return v.GetString();
+        return null;
+    }
+
+    private static string Trunc(string s) => s.Length <= 200 ? s : s[..200];
+}
+
+/// <summary>
+/// Fleet bank ack source — store-backed verified evidence plus an optional
+/// upstream bank-ack evidence surface (pain.002 / camt.054 / MT910 ingestor
+/// behind Stp:Fleet:BankAckEvidenceUrl). Upstream evidence is re-verified and
+/// persisted through the same fail-closed ingest path; it is never trusted
+/// verbatim.
+/// </summary>
+public sealed class FleetBankAckSource : StoreBankAckSource
+{
+    private readonly FleetHttp _http;
+    private readonly FleetOptions _opt;
+    private readonly ILogger<FleetBankAckSource> _log;
+
+    public FleetBankAckSource(IStpStore store, FleetHttp http, IOptions<FleetOptions> opt,
+        ILogger<FleetBankAckSource> log)
+        : base(store)
+    { _http = http; _opt = opt.Value; _log = log; }
+
+    public override async Task<BankAckEvidence?> GetVerifiedAckAsync(CanonicalTransfer transfer, CancellationToken ct)
+    {
+        var stored = await base.GetVerifiedAckAsync(transfer, ct);
+        if (stored is not null) return stored;
+
+        if (string.IsNullOrWhiteSpace(_opt.BankAckEvidenceUrl)) return null;
+
+        // Upstream ack evidence — {paymentId} and {externalRef} placeholders
+        // are substituted; the response must still pass the same ingest
+        // verification (bank-issued + evidence reference) before it counts.
+        var url = _opt.BankAckEvidenceUrl
+            .Replace("{paymentId}", Uri.EscapeDataString(transfer.PaymentId))
+            .Replace("{externalRef}", Uri.EscapeDataString(transfer.ExternalReference ?? ""));
+        try
+        {
+            var resp = await _http.GetSignedAsync(url, ct);
+            if (!resp.IsSuccessStatusCode) return null;
+            var doc = await resp.Content.ReadFromJsonAsync<JsonElement>(FleetJson.Opts, ct);
+            var ack = MapAck(doc, transfer);
+            if (ack is null) return null;
+            var recorded = await RecordAckAsync(ack, ct);
+            return recorded.MatchesTransfer(transfer) ? recorded : null;
+        }
+        catch (Exception ex) when (ex is HttpRequestException or TaskCanceledException or JsonException)
+        {
+            _log.LogWarning(ex, "upstream bank-ack evidence unreachable for {PaymentId}", transfer.PaymentId);
+            return null;
+        }
+    }
+
+    private static BankAckEvidence? MapAck(JsonElement doc, CanonicalTransfer t)
+    {
+        string? Str(params string[] names)
+        {
+            foreach (var n in names)
+                if (doc.TryGetProperty(n, out var v) && v.ValueKind == JsonValueKind.String)
+                    return v.GetString();
+            return null;
+        }
+        var paymentId = Str("paymentId", "payment_id", "paymentReference", "payment_reference") ?? t.PaymentId;
+        var bankRef = Str("bankReference", "bank_reference", "ackReference", "ack_reference", "uetr", "reference");
+        var channel = Str("channel", "messageType", "message_type", "ackType", "ack_type");
+        if (string.IsNullOrWhiteSpace(bankRef) || string.IsNullOrWhiteSpace(channel)) return null;
+        var bankIssued = doc.TryGetProperty("bankIssued", out var bi) && bi.ValueKind == JsonValueKind.True
+                      || doc.TryGetProperty("bank_issued", out var bi2) && bi2.ValueKind == JsonValueKind.True;
+        return new BankAckEvidence
+        {
+            PaymentId = paymentId,
+            BankReference = bankRef!,
+            Channel = channel!,
+            Amount = doc.TryGetProperty("amount", out var a) && a.ValueKind == JsonValueKind.Number && a.TryGetDecimal(out var d) ? d : null,
+            Currency = Str("currency", "ccy"),
+            BeneficiaryId = Str("beneficiaryId", "beneficiary_id"),
+            DestinationAddress = Str("destinationAddress", "destination_address", "account", "accountNumber"),
+            AcknowledgedAtUtc = doc.TryGetProperty("acknowledgedAtUtc", out var at) && at.ValueKind == JsonValueKind.String
+                && DateTimeOffset.TryParse(at.GetString(), out var parsed) ? parsed : DateTimeOffset.UtcNow,
+            EvidenceHash = Str("evidenceHash", "evidence_hash", "signature", "messageHash", "message_hash"),
+            BankIssued = bankIssued
+        };
+    }
+}
+
+/// <summary>
+/// Fleet settlement orchestrator agents — Eternal Dragon Kingdom and Emperor
+/// Satoshi are assigned to orchestrate EVERY payment's settlement. Assignment
+/// is always recorded on the settlement manifest and published on the
+/// settlement event bus; when Stp:Fleet:SettlementOrchestratorUrl is
+/// configured a directed agent-bus notify is attempted and its receipt (or
+/// honest unavailability) is recorded on the manifest.
+/// </summary>
+public sealed class FleetSettlementOrchestratorAgents : ISettlementOrchestratorAgents
+{
+    private readonly FleetHttp _http;
+    private readonly FleetOptions _opt;
+    private readonly ILogger<FleetSettlementOrchestratorAgents> _log;
+
+    public FleetSettlementOrchestratorAgents(FleetHttp http, IOptions<FleetOptions> opt,
+        ILogger<FleetSettlementOrchestratorAgents> log)
+    { _http = http; _opt = opt.Value; _log = log; }
+
+    public async Task<SettlementOrchestrationManifest> AssignAsync(CanonicalTransfer t, CancellationToken ct)
+    {
+        if (string.IsNullOrWhiteSpace(_opt.SettlementOrchestratorUrl))
+        {
+            return new SettlementOrchestrationManifest
+            {
+                PaymentId = t.PaymentId,
+                CorrelationId = t.CorrelationId,
+                DeliveryMode = "EVENT_BUS"
+            };
+        }
+
+        try
+        {
+            var resp = await _http.PostSignedAsync(_opt.SettlementOrchestratorUrl, new
+            {
+                paymentId = t.PaymentId,
+                correlationId = t.CorrelationId,
+                idempotencyKey = $"{t.IdempotencyKey}-orchestrate",
+                amount = t.Amount,
+                currency = t.Currency,
+                beneficiary = t.Beneficiary.BeneficiaryId,
+                destination = t.Destination.Address,
+                orchestrators = SettlementOrchestrationManifest.SovereignOrchestrators
+            }, t, ct);
+
+            if (resp.IsSuccessStatusCode)
+            {
+                var body = await resp.Content.ReadAsStringAsync(ct);
+                var doc = JsonSerializer.Deserialize<JsonElement>(body, FleetJson.Opts);
+                string? Ref(string agent) =>
+                    doc.TryGetProperty(agent, out var v) && v.ValueKind == JsonValueKind.String ? v.GetString() : null;
+                return new SettlementOrchestrationManifest
+                {
+                    PaymentId = t.PaymentId,
+                    CorrelationId = t.CorrelationId,
+                    DeliveryMode = "AGENT_BUS",
+                    DragonDirectiveRef = Ref("eternal-dragon-kingdom") ?? Ref("dragonDirectiveRef"),
+                    SatoshiDirectiveRef = Ref("emperor-satoshi") ?? Ref("satoshiDirectiveRef")
+                };
+            }
+
+            _log.LogWarning(
+                "settlement orchestrator bus HTTP {Status} for {PaymentId} — manifest still recorded, event-bus delivery",
+                (int)resp.StatusCode, t.PaymentId);
+        }
+        catch (Exception ex) when (ex is HttpRequestException or TaskCanceledException or JsonException)
+        {
+            _log.LogWarning(ex,
+                "settlement orchestrator bus unreachable for {PaymentId} — manifest still recorded, event-bus delivery",
+                t.PaymentId);
+        }
+
+        return new SettlementOrchestrationManifest
+        {
+            PaymentId = t.PaymentId,
+            CorrelationId = t.CorrelationId,
+            DeliveryMode = "EVENT_BUS"
+        };
+    }
+}
