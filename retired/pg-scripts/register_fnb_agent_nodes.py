@@ -17,6 +17,15 @@ from __future__ import annotations
 import argparse
 import base64
 import json
+<<<<<<< origin/main
+import re
+import subprocess
+import uuid
+
+import psycopg2
+
+DATABASE = "korenet_fabric"
+=======
 import pathlib as _sqle_plib
 import subprocess
 import sys as _sqle_sys
@@ -37,6 +46,7 @@ SQL_SECRET_NAMESPACE = "default"
 SQL_SECRET_NAME = "korenet-secrets"
 SQL_SECRET_KEY = "sql-connection-string"
 
+>>>>>>> e825439803fa980310c513c4d8e9dcba54a47a0f
 TENANT_ID = "c44685be-fd01-4433-a3b6-c46d3e11b82c"
 ENVIRONMENT = "production"
 REGION = "southafricanorth"
@@ -93,6 +103,9 @@ VAULT_BINDING = {
 }
 
 
+<<<<<<< origin/main
+def connection_string() -> str:
+=======
 NODE_UPSERT_SQL = """
 MERGE railsync.bank_agent_node WITH (HOLDLOCK) AS t
 USING (
@@ -174,10 +187,21 @@ def connection_string() -> str:
     from_env = try_sql_connection_string()
     if from_env:
         return to_pyodbc(from_env)
+>>>>>>> e825439803fa980310c513c4d8e9dcba54a47a0f
     raw = subprocess.run(
         [
             "kubectl",
             "--context",
+<<<<<<< origin/main
+            "akskoreneet",
+            "-n",
+            "korenet-copilot",
+            "get",
+            "secret",
+            "mcp-postgres-db",
+            "-o",
+            "jsonpath={.data.POSTGRES_CONNECTION_STRING}",
+=======
             SQL_SECRET_CONTEXT,
             "-n",
             SQL_SECRET_NAMESPACE,
@@ -186,11 +210,16 @@ def connection_string() -> str:
             SQL_SECRET_NAME,
             "-o",
             f"jsonpath={{.data.{SQL_SECRET_KEY}}}",
+>>>>>>> e825439803fa980310c513c4d8e9dcba54a47a0f
         ],
         capture_output=True,
         text=True,
         check=True,
     ).stdout.strip()
+<<<<<<< origin/main
+    conn = base64.b64decode(raw).decode()
+    return re.sub(r"/([A-Za-z0-9_\-]+)(\?|$)", f"/{DATABASE}\\2", conn, count=1)
+=======
     if not raw:
         raise RuntimeError(
             f"FAIL-CLOSED: {SQL_SECRET_NAMESPACE}/{SQL_SECRET_NAME} has no "
@@ -207,6 +236,7 @@ def _permissions(value):
         except ValueError:
             return value
     return value
+>>>>>>> e825439803fa980310c513c4d8e9dcba54a47a0f
 
 
 def main() -> int:
@@ -226,10 +256,37 @@ def main() -> int:
         )
         return 0
 
+<<<<<<< origin/main
+    with psycopg2.connect(connection_string()) as conn, conn.cursor() as cur:
+        for node in NODES:
+            cur.execute(
+                """
+                INSERT INTO railsync.bank_agent_node (
+                    node_id, bank_id, bank_name, bank_swift, node_side, environment,
+                    region, tenant_id, cluster, namespace, protocol, api_version,
+                    capabilities, schema_versions, endpoint_host,
+                    credential_reference, certificate_reference,
+                    enabled, production_enabled
+                ) VALUES (
+                    %s,'FNB','First National Bank (FirstRand Bank Limited)','FIRNZAJJ',
+                    %s,%s,%s,%s,%s,%s,'korenet.bank-rail','v1',%s,%s,%s,%s,%s,
+                    true, false
+                )
+                ON CONFLICT (node_id) DO UPDATE SET
+                    capabilities = EXCLUDED.capabilities,
+                    schema_versions = EXCLUDED.schema_versions,
+                    cluster = EXCLUDED.cluster,
+                    namespace = EXCLUDED.namespace,
+                    credential_reference = EXCLUDED.credential_reference,
+                    certificate_reference = EXCLUDED.certificate_reference,
+                    enabled = EXCLUDED.enabled
+                """,
+=======
     with sql_connect(connection_string()) as conn, conn.cursor() as cur:
         for node in NODES:
             cur.execute(
                 NODE_UPSERT_SQL,
+>>>>>>> e825439803fa980310c513c4d8e9dcba54a47a0f
                 (
                     node["node_id"],
                     node["node_side"],
@@ -247,7 +304,20 @@ def main() -> int:
             )
 
         cur.execute(
+<<<<<<< origin/main
+            """
+            INSERT INTO railsync.bank_vault_binding (
+                binding_id, node_id, bank_id, vault_id, currency, environment,
+                ledger_reference, shadow_reference, settlement_context,
+                permissions, reconciliation_policy
+            ) VALUES (%s,%s,'FNB',%s,%s,%s,%s,%s,%s,%s,%s)
+            ON CONFLICT (node_id, vault_id, currency) DO UPDATE SET
+                permissions = EXCLUDED.permissions,
+                reconciliation_policy = EXCLUDED.reconciliation_policy
+            """,
+=======
             VAULT_BINDING_UPSERT_SQL,
+>>>>>>> e825439803fa980310c513c4d8e9dcba54a47a0f
             (
                 str(uuid.uuid4()),
                 KORENET_NODE_ID,
@@ -257,13 +327,24 @@ def main() -> int:
                 VAULT_BINDING["ledger_reference"],
                 VAULT_BINDING["shadow_reference"],
                 VAULT_BINDING["settlement_context"],
+<<<<<<< origin/main
+                VAULT_BINDING["permissions"],
+=======
                 # JSON array: railsync.bank_vault_binding.permissions is nvarchar
                 # and the bank_vault_binding_permissions trigger requires '['.
                 json.dumps(VAULT_BINDING["permissions"]),
+>>>>>>> e825439803fa980310c513c4d8e9dcba54a47a0f
                 json.dumps(VAULT_BINDING["reconciliation_policy"]),
             ),
         )
 
+<<<<<<< origin/main
+    with psycopg2.connect(connection_string()) as conn, conn.cursor() as cur:
+        cur.execute("SET TRANSACTION READ ONLY")
+        cur.execute(
+            "SELECT node_id, node_side, enabled, production_enabled, endpoint_host "
+            "FROM railsync.bank_agent_node WHERE bank_id='FNB' ORDER BY node_side"
+=======
     # Read-back. SQL Server has no SET TRANSACTION READ ONLY; the session only
     # issues SELECTs and is always rolled back, so nothing it does can persist.
     conn = sql_connect(connection_string())
@@ -272,6 +353,7 @@ def main() -> int:
         cur.execute(
             "SELECT node_id, node_side, [enabled], production_enabled, endpoint_host "
             "FROM railsync.bank_agent_node WHERE bank_id = N'FNB' ORDER BY node_side"
+>>>>>>> e825439803fa980310c513c4d8e9dcba54a47a0f
         )
         nodes = [
             dict(
@@ -283,6 +365,15 @@ def main() -> int:
             for r in cur.fetchall()
         ]
         cur.execute(
+<<<<<<< origin/main
+            "SELECT node_id, vault_id, currency, permissions "
+            "FROM railsync.bank_vault_binding WHERE bank_id='FNB'"
+        )
+        bindings = [
+            dict(zip(("nodeId", "vaultId", "currency", "permissions"), r))
+            for r in cur.fetchall()
+        ]
+=======
             "SELECT node_id, vault_id, currency, [permissions] "
             "FROM railsync.bank_vault_binding WHERE bank_id = N'FNB'"
         )
@@ -298,6 +389,7 @@ def main() -> int:
     finally:
         conn.rollback()
         conn.close()
+>>>>>>> e825439803fa980310c513c4d8e9dcba54a47a0f
 
     print(
         json.dumps({"nodes": nodes, "vaultBindings": bindings}, indent=2, default=str)

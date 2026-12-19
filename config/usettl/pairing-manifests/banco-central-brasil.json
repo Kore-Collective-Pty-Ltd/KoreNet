@@ -2,8 +2,13 @@
   "manifestVersion": "1.0",
   "revocationState": "Active",
   "pairingId": "BAP-BCBRBRDF-KORE-TREASURY-BR-001",
+<<<<<<< origin/main
+  "bankNodeId": "banco-central-brasil",
+  "edgeNodeId": "banco-central-brasil-agent-node",
+=======
   "bankNodeId": "banco",
   "edgeNodeId": "banco-agent-node",
+>>>>>>> e825439803fa980310c513c4d8e9dcba54a47a0f
   "bankTenantId": "BCBRBRDF-TENANT",
   "koreTenantId": "KORE-COLLECTIVE-PTY-LTD",
   "trustAnchorId": "TA-BAP-BCBRBRDF-KORE-TREASURY-BR-001",

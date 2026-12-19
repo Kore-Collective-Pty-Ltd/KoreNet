@@ -13,7 +13,9 @@ spec:
   template:
     metadata:
       labels: {{ include "admin.selectorLabels" . | nindent 8 }}
+        azure.workload.identity/use: "true"
     spec:
+      serviceAccountName: korenet-deploy
       containers:
       - name: {{ .Chart.Name }}
         image: "{{ .Values.image.repository }}:{{ .Values.image.tag }}"

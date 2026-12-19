@@ -50,7 +50,11 @@ fi
 
 # Generate secure passwords
 log_info "Generating secure passwords..."
+<<<<<<< origin/main
+POSTGRES_PASSWORD=$(openssl rand -base64 24 | tr -d "+/=")
+=======
 SQL_ADMIN_PASSWORD=$(openssl rand -base64 24 | tr -d "+/=")
+>>>>>>> e825439803fa980310c513c4d8e9dcba54a47a0f
 KUBERNETES_SP_SECRET=$(openssl rand -base64 32 | tr -d "+/=")
 log_success "Passwords generated successfully"
 
@@ -66,7 +70,11 @@ az deployment group validate \
     --template-file "$BICEP_TEMPLATE" \
     --parameters environmentName="production" \
     --parameters location="$LOCATION" \
+<<<<<<< origin/main
+    --parameters postgreSQLAdminPassword="$POSTGRES_PASSWORD" \
+=======
     --parameters sqlAdminPassword="$SQL_ADMIN_PASSWORD" \
+>>>>>>> e825439803fa980310c513c4d8e9dcba54a47a0f
     --parameters kubernetesServicePrincipalSecret="$KUBERNETES_SP_SECRET"
 
 if [ $? -ne 0 ]; then
@@ -82,7 +90,11 @@ az deployment group what-if \
     --template-file "$BICEP_TEMPLATE" \
     --parameters environmentName="production" \
     --parameters location="$LOCATION" \
+<<<<<<< origin/main
+    --parameters postgreSQLAdminPassword="$POSTGRES_PASSWORD" \
+=======
     --parameters sqlAdminPassword="$SQL_ADMIN_PASSWORD" \
+>>>>>>> e825439803fa980310c513c4d8e9dcba54a47a0f
     --parameters kubernetesServicePrincipalSecret="$KUBERNETES_SP_SECRET"
 
 if [ $? -ne 0 ]; then
@@ -109,7 +121,11 @@ az deployment group create \
     --template-file "$BICEP_TEMPLATE" \
     --parameters environmentName="production" \
     --parameters location="$LOCATION" \
+<<<<<<< origin/main
+    --parameters postgreSQLAdminPassword="$POSTGRES_PASSWORD" \
+=======
     --parameters sqlAdminPassword="$SQL_ADMIN_PASSWORD" \
+>>>>>>> e825439803fa980310c513c4d8e9dcba54a47a0f
     --parameters kubernetesServicePrincipalSecret="$KUBERNETES_SP_SECRET" \
     --verbose
 
@@ -144,7 +160,11 @@ log_info "Deployment Name: $DEPLOYMENT_NAME"
 echo ""
 log_info "📊 Deployed Resources:"
 log_info "  🏗️  AKS Cluster: $AKS_CLUSTER_NAME"
+<<<<<<< origin/main
+log_info "  🐘 PostgreSQL Server: $DATABASE_SERVER_NAME"
+=======
 log_info "  🗄️  Azure SQL Server: $DATABASE_SERVER_NAME"
+>>>>>>> e825439803fa980310c513c4d8e9dcba54a47a0f
 log_info "  🗃️  Redis Cache: $REDIS_CACHE_NAME"
 log_info "  🔐 Key Vault: $KEY_VAULT_NAME"
 log_info "  📦 Container Registry: $CONTAINER_REGISTRY"
@@ -176,7 +196,11 @@ cat > "$DEPLOYMENT_INFO_PATH" << EOF
   "deploymentTime": "$(date -u +"%Y-%m-%d %H:%M:%S UTC")",
   "outputs": $OUTPUTS,
   "credentials": {
+<<<<<<< origin/main
+    "postgreSQLPassword": "$POSTGRES_PASSWORD",
+=======
     "sqlAdminPassword": "$SQL_ADMIN_PASSWORD",
+>>>>>>> e825439803fa980310c513c4d8e9dcba54a47a0f
     "kubernetesSecret": "$KUBERNETES_SP_SECRET"
   }
 }

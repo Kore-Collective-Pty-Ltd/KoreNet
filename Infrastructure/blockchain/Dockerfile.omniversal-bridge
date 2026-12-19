@@ -1,3 +1,34 @@
+<<<<<<< origin/main
+# Omniversal bridge status service. Build with repository-root context:
+# docker build -f Infrastructure/docker/bridges/Dockerfile.omniversal-bridge .
+# Route calculation and transfer execution remain in the governed
+# UniversalBridges.Module; this service does not claim to execute transfers.
+FROM mcr.microsoft.com/dotnet/sdk:10.0 AS build
+WORKDIR /src
+
+COPY Directory.Build.props Directory.Build.targets Directory.Packages.props global.json ./
+COPY UniversalBridges.Service/UniversalBridges.Service.csproj UniversalBridges.Service/
+RUN dotnet restore UniversalBridges.Service/UniversalBridges.Service.csproj
+
+COPY UniversalBridges.Service/ UniversalBridges.Service/
+RUN dotnet publish UniversalBridges.Service/UniversalBridges.Service.csproj \
+    --configuration Release --no-restore --output /app/publish /p:UseAppHost=false
+
+FROM mcr.microsoft.com/dotnet/aspnet:10.0 AS runtime
+WORKDIR /app
+RUN apt-get update \
+    && apt-get install -y --no-install-recommends curl ca-certificates \
+    && rm -rf /var/lib/apt/lists/*
+COPY --from=build /app/publish/ ./
+ENV ASPNETCORE_ENVIRONMENT=Production \
+    BRIDGE_TYPE=omniversal
+USER 10001:10001
+EXPOSE 8080 50051 9090
+
+HEALTHCHECK --interval=30s --timeout=5s --start-period=20s --retries=3 \
+    CMD curl --fail --silent --show-error http://127.0.0.1:8080/health/live || exit 1
+ENTRYPOINT ["dotnet", "UniversalBridges.Service.dll"]
+=======
 # Omniversal Bridge Container - "Stargate"
 # Simultaneous multi-chain bridging between ANY blockchain networks
 # Supports: Bitcoin, Ethereum, BSC, Polygon, Tron, Avalanche, Arbitrum, KoreChain
@@ -68,3 +99,4 @@ HEALTHCHECK --interval=30s --timeout=10s --start-period=120s --retries=3 \
 # Start omniversal bridge
 ENTRYPOINT ["/usr/local/bin/entrypoint.sh"]
 CMD ["start"]
+>>>>>>> e825439803fa980310c513c4d8e9dcba54a47a0f

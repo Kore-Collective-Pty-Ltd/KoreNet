@@ -125,11 +125,15 @@ public class OmegaCertificationTests
     }
 
     [Fact]
-    public void The_catalogue_seed_covers_all_seventy_seven_entries()
+    public void The_catalogue_seed_covers_all_ninety_four_entries()
     {
         var catalogue = OmegaSeedProfiles.BuildCatalogue();
+<<<<<<< origin/main
+        catalogue.Should().HaveCount(94,
+=======
         var canonical = OmegaCapabilityCatalogue.All();
         catalogue.Should().HaveCount(canonical.Count,
+>>>>>>> e825439803fa980310c513c4d8e9dcba54a47a0f
             "the canonical OmegaCapabilityCatalogue.All() is the registry source of truth");
         catalogue.Select(p => p.CapabilityId).Should().BeEquivalentTo(
             canonical.Select(e => e.CatalogueId),
@@ -526,6 +530,16 @@ public class OmegaCertificationTests
             .Select(p => p.CapabilityId).ToHashSet();
         var overlap = canonical.Count(e => handSeededIds.Contains(e.CatalogueId));
         (await runner.EnsureSeededAsync("test-seed", CancellationToken.None))
+<<<<<<< origin/main
+            .Should().Be(95,
+                "twenty hand-seeded Omega profiles, the ABIF connector and the " +
+                "74 catalogue entries not already covered by the profiles " +
+                "(OMEGA-01..OMEGA-20 overlap and are skipped)");
+        await db.SaveChangesAsync();
+
+        var matrix = await svc.GetOmegaMatrix(new OmegaMatrixRequest(), TestServerCallContext.Create());
+        matrix.TotalCount.Should().Be(94,
+=======
             .Should().Be(21 + canonical.Count - overlap,
                 "twenty hand-seeded Omega profiles, the ABIF connector and the " +
                 "catalogue entries not already covered by the profiles " +
@@ -534,6 +548,7 @@ public class OmegaCertificationTests
 
         var matrix = await svc.GetOmegaMatrix(new OmegaMatrixRequest(), TestServerCallContext.Create());
         matrix.TotalCount.Should().Be(canonical.Count,
+>>>>>>> e825439803fa980310c513c4d8e9dcba54a47a0f
             "the OMEGA matrix counts the full canonical catalogue — " +
             "the twenty profiles plus the directive-numbered, functional and " +
             "advanced entries; ABIF connectors live under their own scope");

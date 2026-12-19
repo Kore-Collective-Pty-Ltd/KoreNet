@@ -31,13 +31,13 @@ def test_bridge_mirrors_admissible_ingest():
     calls: List[Dict[str, Any]] = []
 
     def fake_transport(
-        url: str, payload: Dict[str, Any], timeout: float
+        url: str, payload: Dict[str, Any], headers: Dict[str, str], timeout: float
     ) -> Dict[str, Any]:
         calls.append({"url": url, "payload": payload})
         return {"kore_id": payload["kore_id"], "verified": True}
 
     bridge = PrimeMeshBridge(
-        base_url="http://prime.local:8080", transport=fake_transport
+        base_url="http://prime.local:8080", transport=fake_transport, env={}
     )
     vm = BenjiiVectorMesh(prime_bridge=bridge)
     res = vm.ingest(
@@ -49,16 +49,67 @@ def test_bridge_mirrors_admissible_ingest():
     assert res["trained"] == 1
     assert res["primeSynced"] == 1
     assert calls[0]["url"].endswith("/api/v1/mesh/store")
-    assert calls[0]["payload"]["kore_id"] == GOOD_KOREID
+    assert calls[0]["payload"]["kore_id"].startswith("KID-MEM-MESH-")
+    assert calls[0]["payload"]["payload"]["lineageKoreId"] == GOOD_KOREID
+
+
+def test_bridge_quest_signature_matches_benjii_prime_contract():
+    import json
+    import os
+    import sys
+
+    sys.path.insert(
+        0, os.path.join(os.path.dirname(__file__), "..", "services", "shared")
+    )
+    from quest_security import QuestConfig, QuestValidator
+
+    seen: List[Dict[str, Any]] = []
+
+    def fake_transport(
+        url: str, payload: Dict[str, Any], headers: Dict[str, str], timeout: float
+    ) -> Dict[str, Any]:
+        seen.append({"payload": payload, "headers": headers})
+        return {"ok": True}
+
+    bridge = PrimeMeshBridge(
+        base_url="http://prime.local:8080",
+        transport=fake_transport,
+        env={
+            "BENJII_PRIME_JWT_SECRET": "quest-jwt-secret",
+            "BENJII_PRIME_LICK_HMAC_KEY": "quest-lick-secret",
+        },
+    )
+    out = bridge.store(GOOD_KOREID, {"memoryId": "m1", "text": "fact"})
+    assert out["synced"] is True
+    assert out["questSigned"] is True
+
+    body = json.dumps(seen[0]["payload"]).encode("utf-8")
+    validator = QuestValidator(
+        QuestConfig(
+            issuer="https://auth.korenet.cloud",
+            audience="korenet-fleet",
+            jwt_algorithm="HS256",
+            jwt_key="quest-jwt-secret",
+            lick_key_resolver=lambda agent_id: "quest-lick-secret",
+        )
+    )
+    ctx = validator.validate(seen[0]["headers"], body)
+    assert ctx["agent_id"] == "korenet-infrastructure-fastapi"
+    assert ctx["kore_id"] == seen[0]["payload"]["kore_id"]
 
 
 def test_bridge_failclosed_on_transport_error():
-    def boom(url: str, payload: Dict[str, Any], timeout: float) -> Dict[str, Any]:
+    def boom(
+        url: str, payload: Dict[str, Any], headers: Dict[str, str], timeout: float
+    ) -> Dict[str, Any]:
         raise RuntimeError("prime unreachable")
 
     events: List[Dict[str, Any]] = []
     bridge = PrimeMeshBridge(
-        base_url="http://prime.local:8080", transport=boom, event_sink=events.append
+        base_url="http://prime.local:8080",
+        transport=boom,
+        event_sink=events.append,
+        env={},
     )
     vm = BenjiiVectorMesh(prime_bridge=bridge)
     res = vm.ingest(

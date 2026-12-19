@@ -3,7 +3,7 @@
 // region, SKU and auth settings are never touched by this template.
 
 @description('Existing Service Bus namespace that hosts the Wise topics.')
-param serviceBusNamespaceName string = 'korenet-servicebus'
+param serviceBusNamespaceName string = 'korenet-servicebus-premium'
 
 @description('Subscription created on each Wise topic.')
 param subscriptionName string = 'korenet'

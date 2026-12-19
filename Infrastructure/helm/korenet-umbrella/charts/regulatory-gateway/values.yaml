@@ -47,6 +47,8 @@ health:
     path: /health/ready
     port: 8080
 env:
+  - name: SweepWorkers__AckRetrieval__Enabled
+    value: "false"
   - name: LICK__HmacKey
     valueFrom:
       secretKeyRef:

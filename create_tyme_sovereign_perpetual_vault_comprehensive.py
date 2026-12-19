@@ -46,10 +46,17 @@ TYME_BANK_CONFIG = {
 }
 
 CARD_CONFIG = {
+<<<<<<< origin/main
+    "pan": "484795XXXXXX5078",
+    "expiryMonth": "08",
+    "expiryYear": "28",
+    "cvv": "***",
+=======
     "pan": "4847956084075078",
     "expiryMonth": "08",
     "expiryYear": "28",
     "cvv": "711",
+>>>>>>> e825439803fa980310c513c4d8e9dcba54a47a0f
     "cardType": "VISA",
     "cardHolder": "KORE COLLECTIVE",
 }

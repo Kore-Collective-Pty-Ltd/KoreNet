@@ -35,6 +35,8 @@ rollback() calls are preserved for parity with pg_source error paths.
 from __future__ import annotations
 
 import os
+import threading
+import time
 import urllib.parse
 from typing import Any, Callable, Dict, List, Optional, Tuple
 
@@ -141,7 +143,7 @@ def _normalize_dsn(raw: str) -> str:
       - ODBC:   Driver={...};Server=...;Database=...;UID=...;PWD=...
       - ADO.NET: Server=tcp:h,1433;Database=d;User ID=u;Password=p;Encrypt=...
       - URL:    mssql[+pyodbc]://user:pass@host:port/db?driver=...&Encrypt=yes
-    Injects Driver (PCF_MSSQL_ODBC_DRIVER override), Encrypt=yes and
+    Injects Driver (PCF_MSSQL_ODBC_DRIVER override), Encrypt=Strict and
     ApplicationIntent=ReadOnly when absent. Fails closed on anything that
     does not look like a connection string.
     """
@@ -174,7 +176,7 @@ def _normalize_dsn(raw: str) -> str:
         dsn = f"Driver={{{os.environ.get(_DRIVER_ENV, _DEFAULT_DRIVER)}}};" + dsn
         low = dsn.lower()
     if "encrypt=" not in low:
-        dsn += ";Encrypt=yes"
+        dsn += ";Encrypt=Strict"
     if "applicationintent=" not in low and "application intent=" not in low:
         dsn += ";ApplicationIntent=ReadOnly"
     return dsn
@@ -182,6 +184,11 @@ def _normalize_dsn(raw: str) -> str:
 
 _TOKEN_SCOPE = "https://database.windows.net/.default"
 _ACCESS_TOKEN_ATTR = 1256  # SQL_COPT_SS_ACCESS_TOKEN
+_TOKEN_REFRESH_MARGIN_S = 300
+_TOKEN_LOCK = threading.Lock()
+_TOKEN_CREDENTIAL = None
+_TOKEN_ATTRS: Optional[dict] = None
+_TOKEN_EXPIRES_ON = 0.0
 
 
 def _needs_token(raw: str) -> bool:
@@ -195,15 +202,35 @@ def _needs_token(raw: str) -> bool:
 
 
 def _token_attrs() -> dict:
-    """Fetch a database token from the ambient credential (Workload Identity
-    in-cluster, az login locally) and pack it for the ODBC access-token attr."""
+    """Fetch and cache a database token for the ODBC access-token attr.
+
+    SQL logins only need the token while the connection is established.  The
+    credential already caches within an instance, but creating a fresh
+    DefaultAzureCredential for every probe discarded that cache and made each
+    Kubernetes readiness probe dependent on a synchronous Entra round trip.
+    Keep the packed token process-local until five minutes before expiry;
+    transient identity-plane latency must not make an otherwise healthy SQL
+    evidence store look unavailable.
+    """
+    global _TOKEN_ATTRS, _TOKEN_CREDENTIAL, _TOKEN_EXPIRES_ON
+
     import struct
 
     from azure.identity import DefaultAzureCredential
 
-    token = DefaultAzureCredential().get_token(_TOKEN_SCOPE).token
-    raw = token.encode("utf-16-le")
-    return {_ACCESS_TOKEN_ATTR: struct.pack(f"<I{len(raw)}s", len(raw), raw)}
+    with _TOKEN_LOCK:
+        now = time.time()
+        if _TOKEN_ATTRS is not None and _TOKEN_EXPIRES_ON - now > _TOKEN_REFRESH_MARGIN_S:
+            return dict(_TOKEN_ATTRS)
+        if _TOKEN_CREDENTIAL is None:
+            _TOKEN_CREDENTIAL = DefaultAzureCredential()
+        token = _TOKEN_CREDENTIAL.get_token(_TOKEN_SCOPE)
+        raw = token.token.encode("utf-16-le")
+        _TOKEN_ATTRS = {
+            _ACCESS_TOKEN_ATTR: struct.pack(f"<I{len(raw)}s", len(raw), raw)
+        }
+        _TOKEN_EXPIRES_ON = float(token.expires_on)
+        return dict(_TOKEN_ATTRS)
 
 
 def pyodbc_connect(raw: str, timeout_s: int = 15, normalize: bool = True, **extra):
@@ -325,11 +352,25 @@ READINESS_SQL = (
 )
 
 
+READINESS_BATCH_SQL = ";\n".join(READINESS_SQL)
+
+
 def check_read_schema(connection) -> None:
+    """Validate every evidence table and column in one SQL round trip.
+
+    The individual SELECT TOP (0) statements remain the schema contract in
+    READINESS_SQL.  Sending them as one batch preserves object and column
+    validation while avoiding eight extra network round trips on every
+    Kubernetes readiness probe.
+    """
     cursor = connection.cursor()
     try:
-        for statement in READINESS_SQL:
-            cursor.execute(statement)
+        cursor.execute(READINESS_BATCH_SQL)
+        # SQL Server executes a multi-statement batch progressively as result
+        # sets are consumed.  Drain every set so a missing object or column in
+        # any statement raises here rather than leaving the tail unvalidated.
+        while cursor.nextset():
+            pass
     finally:
         cursor.close()
 

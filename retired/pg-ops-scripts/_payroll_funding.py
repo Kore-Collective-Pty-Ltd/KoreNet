@@ -1,3 +1,8 @@
+<<<<<<< origin/main
+import os, psycopg2
+
+conn = psycopg2.connect(os.environ["PG_CONN"])
+=======
 import os
 import sys
 
@@ -6,6 +11,7 @@ from _sql_env import connect  # noqa: E402
 
 # Azure SQL; connection string from KORENET_SQL_CONNECTION_STRING (via _sql_env). Read-only.
 conn = connect(timeout=30)
+>>>>>>> e825439803fa980310c513c4d8e9dcba54a47a0f
 conn.set_session(readonly=True, autocommit=True)
 cur = conn.cursor()
 
@@ -24,6 +30,23 @@ def run(title, sql):
     print()
 
 run("payroll-related tables", """
+<<<<<<< origin/main
+SELECT table_schema, table_name FROM information_schema.tables
+WHERE table_name ILIKE '%payroll%' OR table_name ILIKE '%salar%' OR table_name ILIKE '%employee%'
+ORDER BY 1,2
+""")
+
+run("any account flagged as a payroll / disbursement funding account", """
+SELECT 'linked' AS src, id, account_name, bank_name, account_number, currency,
+       role, available_balance, is_reconciled::text
+FROM public.linked_bank_accounts
+WHERE role ILIKE '%payroll%' OR account_name ILIKE '%payroll%'
+UNION ALL
+SELECT 'nostro', nostro_account_id, bank_name, bank_name, account_number, currency,
+       account_role, current_balance, is_reconciled::text
+FROM public.nostro_accounts
+WHERE account_role ILIKE '%payroll%' OR account_number ILIKE '%payroll%'
+=======
 SELECT TABLE_SCHEMA AS table_schema, TABLE_NAME AS table_name FROM INFORMATION_SCHEMA.TABLES
 WHERE LOWER(TABLE_NAME) LIKE '%payroll%' OR LOWER(TABLE_NAME) LIKE '%salar%' OR LOWER(TABLE_NAME) LIKE '%employee%'
 ORDER BY 1,2
@@ -44,6 +67,7 @@ SELECT 'nostro', nostro_account_id, bank_name, bank_name, account_number, curren
        CASE is_reconciled WHEN 1 THEN 'true' WHEN 0 THEN 'false' END
 FROM fabric.nostro_accounts
 WHERE LOWER(account_role) LIKE '%payroll%' OR LOWER(account_number) LIKE '%payroll%'
+>>>>>>> e825439803fa980310c513c4d8e9dcba54a47a0f
 """)
 
 cur.close()

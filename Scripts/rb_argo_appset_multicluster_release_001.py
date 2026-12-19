@@ -268,9 +268,10 @@ def terminate_application_operation() -> None:
             f"Application operation termination failed: {detail(result)}"
         )
     # Automated sync operations exist only in .status.operationState - clearing
-    # spec.operation does not touch them. Mark any in-flight operation failed
-    # through the status subresource so the controller abandons it; otherwise a
-    # stuck operation blocks every subsequent sync indefinitely.
+    # spec.operation does not touch them. The Argo CD Application CRD in this
+    # cluster does not expose a status subresource, so patch the object itself;
+    # otherwise kubectl reports the application as NotFound and the release
+    # cannot abandon a stuck operation.
     app = application_state()
     operation = app.get("status", {}).get("operationState", {})
     if operation.get("phase") in {"Running", "Terminating"}:
@@ -295,7 +296,6 @@ def terminate_application_operation() -> None:
                 "-n",
                 APPSET_NAMESPACE,
                 "--type=merge",
-                "--subresource=status",
                 "--patch",
                 status_patch,
             ]

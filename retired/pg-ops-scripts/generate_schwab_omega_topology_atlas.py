@@ -4,8 +4,11 @@
 # truthNote: read/report surface; no dispatch, posting, credit or settlement evidence exists unless explicitly evidenced.
 """Charles Schwab (SCHWUS33) — full production deploy + OMEGA-tier topology
 atlas: all vaults, all account types, real account numbers + balances."""
+<<<<<<< origin/main
+=======
 # RETIRED (fail-closed): ungated vault write - no runbook executor gate. Reversible retirement.
 raise RuntimeError("RETIRED (fail-closed): ungated vault write. Rebuild as a gated runbook (CONFIRM RUNBOOK EXECUTION + PNR preflight) before use.")
+>>>>>>> e825439803fa980310c513c4d8e9dcba54a47a0f
 import os
 import psycopg2, psycopg2.extras, secrets, uuid, subprocess, hashlib, json
 from datetime import datetime, timezone

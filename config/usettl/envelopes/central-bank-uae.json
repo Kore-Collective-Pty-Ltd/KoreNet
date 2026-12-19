@@ -29,7 +29,8 @@
     "runtimeConnectivityVerified": false,
     "live": false,
     "blockedReasons": [
-      "NO_PAIRING_MANIFEST_ON_DISK",
+      "PAIRING_MANIFEST_PAIRING_ID_MISMATCH",
+      "PAIRING_MANIFEST_HAS_NO_BANK_SIGNATURE",
       "AGENT_NODE_DESK_DECLARED_NOT_OBSERVED",
       "BANK_RUNTIME_CONNECTIVITY_NOT_VERIFIED"
     ],
@@ -50,7 +51,13 @@
       "registryEvidenceLabel": "signed-manifest"
     },
     "pairingManifest": {
-      "present": false
+      "present": true,
+      "ref": "config/usettl/pairing-manifests/central-bank-uae.json",
+      "pairingId": "BAP-CBAUAEAA-KORE-TREASURY-AE-001",
+      "issuedAt": "2026-12-11T14:30:55+00:00",
+      "expiresAt": "2027-12-11T00:00:00Z",
+      "bankSignaturePresent": false,
+      "bankSignatureVerification": "ABSENT"
     },
     "agentNodeDesk": {
       "declared": true,
@@ -69,6 +76,11 @@
       "pointer": "/members/19"
     },
     {
+      "ref": "config/usettl/pairing-manifests/central-bank-uae.json",
+      "sha256": "5cf8d04b74345646bed95ba5c2461babde37726ed6ea2b8a1573f522fcbf61ba",
+      "kind": "ksscp-pairing-manifest"
+    },
+    {
       "ref": "config/desired-state/cluster-uaenorth.banks.json",
       "sha256": "b77f9bb298a731cf7fbb00cc3370ce9c6ed7ede11ec39122c6bb087a1b0ebc2d",
       "kind": "desired-state-bank-desk",
@@ -85,15 +97,23 @@
   "routing": {
     "subject": "usettl.member.node.state",
     "partitionKey": "central-bank-uae",
-    "namespace": "korenet-servicebus",
+    "namespace": "korenet-servicebus-premium",
     "topic": "usettl-member-events",
     "messageIdSource": "eventId",
     "publishState": "PUBLISHABLE",
     "topicNote": "Provisioned by infra/bicep/usettl-member-servicebus.bicep; publish receipts are recorded under artifacts/usettl/member-envelope-publish."
   },
+<<<<<<< origin/main
+  "eventId": "3256121b-9081-5d34-bb45-1d2e64a224b5",
+  "eventTimeUtc": "2026-12-18T04:22:56Z",
+  "correlationId": "02ea1dd8-82a9-544c-b8ba-28eafe44501d",
+  "runId": "76cc7c42-2db9-567e-8697-01832f558108",
+  "idempotencyKey": "35a7275a0738b233276a0fe5d33061cfcc5a6d1b94c855ef562ee9a38755baa9"
+=======
   "eventId": "30a3fda4-034d-518d-b7b4-44d1593ea1a6",
   "eventTimeUtc": "2026-12-01T10:23:37Z",
   "correlationId": "51fbacfd-ab8e-548d-876c-e6085141bab5",
   "runId": "b4bb66ec-8ad9-5c7e-bb0b-f5bf07d2d755",
   "idempotencyKey": "344aadf3f008d94216a932da9ad1428cadcb1dbe4a99443cca9d78e1bd75fe50"
+>>>>>>> e825439803fa980310c513c4d8e9dcba54a47a0f
 }

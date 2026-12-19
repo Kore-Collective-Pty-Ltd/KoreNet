@@ -127,7 +127,9 @@ def readyz():
     if POLICY is None:
         return _json(503, {"status": "not ready", "reason": POLICY_ERROR})
     if os.environ.get("ENTRA_OBO_CLIENT_SECRET_FILE") and not obo_secret():
-        return _json(503, {"status": "not ready", "reason": "OBO credential unavailable"})
+        return _json(
+            503, {"status": "not ready", "reason": "OBO credential unavailable"}
+        )
     return {"status": "ready", "policyVersion": POLICY.version}
 
 
@@ -429,9 +431,7 @@ async def delegated_workiq_call(message, assertion, oid, corr_id):
                     result["content"] = [
                         {
                             "type": "text",
-                            "text": json.dumps(
-                                {"authMode": "DELEGATED", "data": data}
-                            ),
+                            "text": json.dumps({"authMode": "DELEGATED", "data": data}),
                         }
                     ]
                     state = "DELEGATED_READ"
@@ -481,6 +481,9 @@ async def mcp_proxy(request: Request):
     token = auth[7:].strip()
     try:
         claims = verify_token(token)
+<<<<<<< origin/main
+    except Exception:
+=======
     except Exception as exc:
         try:
             unverified = jwt.decode(token, options={"verify_signature": False})
@@ -494,6 +497,7 @@ async def mcp_proxy(request: Request):
             )
         except Exception:
             log.warning("token rejected: %s", exc)
+>>>>>>> e825439803fa980310c513c4d8e9dcba54a47a0f
         audit("chatgpt.auth.denied", corr_id, reason="invalid bearer token")
         return oauth_challenge(corr_id, invalid=True)
 

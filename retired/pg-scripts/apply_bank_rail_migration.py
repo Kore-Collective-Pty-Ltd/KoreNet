@@ -1,3 +1,10 @@
+<<<<<<< origin/main
+"""Apply the bank-rail Agent.Node migration to korenet_fabric.
+
+Structural and idempotent. Creates no rows, moves no data, touches no existing
+table. Prints a before/after object inventory so the change is evidenced rather
+than asserted. Never prints the connection string.
+=======
 """Apply the bank-rail Agent.Node migration to Azure SQL (KoreNetProd).
 
 Structural and idempotent. Creates no rows, moves no data, touches no existing
@@ -16,6 +23,7 @@ PostgreSQL is retired. Schema sources, in order:
     UNIQUE idempotency key, single-posting filtered unique index, append-only
     triggers, CHECK constraints, FKs, column defaults) have NO counterpart in
     ``db/azure-sql``. Their T-SQL translation is ``GUARD_BATCHES`` below.
+>>>>>>> e825439803fa980310c513c4d8e9dcba54a47a0f
 
   python Scripts/apply_bank_rail_migration.py --check     # inspect only
   python Scripts/apply_bank_rail_migration.py --apply
@@ -31,6 +39,15 @@ import subprocess
 import sys
 from pathlib import Path
 
+<<<<<<< origin/main
+import psycopg2
+
+REPO_ROOT = Path(__file__).resolve().parents[1]
+MIGRATION = (
+    REPO_ROOT / "Fabric.Data" / "Migrations" / "20260914000001_AddBankRailAgentNode.sql"
+)
+DATABASE = "korenet_fabric"
+=======
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 from _sql_env import connect as _sql_connect  # noqa: E402
@@ -45,6 +62,7 @@ RETIRED_PG_MIGRATION = (
     / "20260914000001_AddBankRailAgentNode.sql"
 )
 DATABASE = "KoreNetProd"
+>>>>>>> e825439803fa980310c513c4d8e9dcba54a47a0f
 
 OBJECTS = (
     "railsync.bank_agent_node",
@@ -55,6 +73,10 @@ OBJECTS = (
     "railsync.bank_vault_binding",
 )
 
+<<<<<<< origin/main
+
+def connection_string() -> str:
+=======
 SCHEMA_BATCH = "IF SCHEMA_ID(N'railsync') IS NULL EXEC(N'CREATE SCHEMA [railsync];');"
 
 _TABLE_BLOCK = re.compile(
@@ -73,23 +95,37 @@ def connection_string() -> str:
     env_value = try_sql_connection_string()
     if env_value:
         return env_value
+>>>>>>> e825439803fa980310c513c4d8e9dcba54a47a0f
     raw = subprocess.run(
         [
             "kubectl",
             "--context",
             "akskoreneet",
             "-n",
+<<<<<<< origin/main
+            "korenet-copilot",
+            "get",
+            "secret",
+            "mcp-postgres-db",
+            "-o",
+            "jsonpath={.data.POSTGRES_CONNECTION_STRING}",
+=======
             "default",
             "get",
             "secret",
             "korenet-secrets",
             "-o",
             "jsonpath={.data.sql-connection-string}",
+>>>>>>> e825439803fa980310c513c4d8e9dcba54a47a0f
         ],
         capture_output=True,
         text=True,
         check=True,
     ).stdout.strip()
+<<<<<<< origin/main
+    conn = base64.b64decode(raw).decode()
+    return re.sub(r"/([A-Za-z0-9_\-]+)(\?|$)", f"/{DATABASE}\\2", conn, count=1)
+=======
     if not raw:
         raise RuntimeError(
             "FAIL-CLOSED: default/korenet-secrets has no sql-connection-string"
@@ -466,11 +502,24 @@ GUARD_BATCHES: tuple[str, ...] = (
 
 def migration_batches() -> list[str]:
     return table_batches() + list(GUARD_BATCHES)
+>>>>>>> e825439803fa980310c513c4d8e9dcba54a47a0f
 
 
 def inventory(cur) -> dict:
     out = {}
     for obj in OBJECTS:
+<<<<<<< origin/main
+        cur.execute("SELECT to_regclass(%s) IS NOT NULL", (obj,))
+        out[obj] = bool(cur.fetchone()[0])
+    cur.execute(
+        "SELECT indexname FROM pg_indexes WHERE schemaname='railsync' "
+        "AND indexname='bank_ledger_sync_single_posting_uq'"
+    )
+    out["index:bank_ledger_sync_single_posting_uq"] = cur.fetchone() is not None
+    cur.execute(
+        "SELECT tgname FROM pg_trigger WHERE tgname IN "
+        "('bank_shadow_ledger_no_delete','bank_shadow_ledger_immutable_observation')"
+=======
         cur.execute(
             "SELECT CASE WHEN OBJECT_ID(?, 'U') IS NOT NULL THEN 1 ELSE 0 END",
             (obj,),
@@ -487,15 +536,19 @@ def inventory(cur) -> dict:
         "WHERE parent_id = OBJECT_ID(N'railsync.bank_shadow_ledger') AND name IN "
         "(N'bank_shadow_ledger_no_delete', "
         "N'bank_shadow_ledger_immutable_observation')"
+>>>>>>> e825439803fa980310c513c4d8e9dcba54a47a0f
     )
     out["triggers"] = sorted(r[0] for r in cur.fetchall())
     return out
 
 
+<<<<<<< origin/main
+=======
 def _connect(conn_string: str):
     return _sql_connect(conn_string, autocommit=False, database=DATABASE)
 
 
+>>>>>>> e825439803fa980310c513c4d8e9dcba54a47a0f
 def main() -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("--apply", action="store_true")
@@ -506,13 +559,25 @@ def main() -> int:
 
     conn_string = connection_string()
 
+<<<<<<< origin/main
+    with psycopg2.connect(conn_string) as conn, conn.cursor() as cur:
+=======
     with _connect(conn_string) as conn, conn.cursor() as cur:
+>>>>>>> e825439803fa980310c513c4d8e9dcba54a47a0f
         before = inventory(cur)
     print("BEFORE:", json.dumps(before, indent=2))
 
     if args.check:
         return 0
 
+<<<<<<< origin/main
+    sql = MIGRATION.read_text(encoding="utf-8")
+    with psycopg2.connect(conn_string) as conn, conn.cursor() as cur:
+        cur.execute(sql)
+        conn.commit()
+
+    with psycopg2.connect(conn_string) as conn, conn.cursor() as cur:
+=======
     batches = migration_batches()  # fail-closed before touching the database
     with _connect(conn_string) as conn, conn.cursor() as cur:
         for batch in batches:
@@ -520,6 +585,7 @@ def main() -> int:
         conn.commit()
 
     with _connect(conn_string) as conn, conn.cursor() as cur:
+>>>>>>> e825439803fa980310c513c4d8e9dcba54a47a0f
         after = inventory(cur)
     print("AFTER:", json.dumps(after, indent=2))
 

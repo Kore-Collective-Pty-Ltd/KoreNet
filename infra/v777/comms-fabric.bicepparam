@@ -5,7 +5,7 @@
 using './comms-fabric.bicep'
 
 param environment = 'prod'
-param serviceBusNamespaceName = 'korenet-servicebus'
+param serviceBusNamespaceName = 'korenet-servicebus-premium'
 param eventHubSku = 'Standard'
 param eventHubCapacity = 1
 

@@ -50,7 +50,8 @@ public sealed class OmegaEternityService : IOmegaCapabilityService
         }
 
         return new ContinuityReport(
-            items.Count, missing, expiring, missing.Count == 0 && expiring.Count == 0);
+            items.Count, missing, expiring,
+            items.Count > 0 && missing.Count == 0 && expiring.Count == 0);
     }
 
     public Task<OmegaCapabilityProbe> ProbeAsync(CancellationToken ct = default)

@@ -46,6 +46,16 @@ def has_dsn() -> bool:
     return bool(adapter().resolve_dsn())
 
 
+<<<<<<< origin/main
+def connect_once(timeout_s: int = 15):
+    """Open one read-only provider connection without retrying.
+
+    This is used by the persistent readiness probe: once a connection is
+    established it is kept warm, while a reconnect may be retried by the
+    caller outside the latency-sensitive probe path when appropriate.
+    """
+    return adapter().connect(timeout_s=timeout_s)
+=======
 def connect(timeout_s: int = 15):
     """Open a read-only connection for the active provider. Fail closed.
 
@@ -62,6 +72,30 @@ def connect(timeout_s: int = 15):
     for attempt in range(max(1, attempts)):
         try:
             return adapter().connect(timeout_s=timeout_s)
+        except Exception as exc:  # noqa: BLE001 - re-raised after retries
+            last = exc
+            if attempt + 1 < attempts:
+                time.sleep(2 ** attempt)
+    raise last  # type: ignore[misc]
+>>>>>>> e825439803fa980310c513c4d8e9dcba54a47a0f
+
+
+def connect(timeout_s: int = 15):
+    """Open a read-only connection for the active provider. Fail closed.
+
+    korenet-sql-san-prod (South Africa North) intermittently exceeds the
+    login timeout from the eastus cluster — observed 2026-12-03 as repeated
+    HYT00 failures with TCP/1433 reachable. Retry the connect a bounded
+    number of times before failing closed; callers keep their existing
+    error paths.
+    """
+    import time
+
+    attempts = int(os.environ.get("PCF_SQL_CONNECT_ATTEMPTS", "3"))
+    last: Optional[Exception] = None
+    for attempt in range(max(1, attempts)):
+        try:
+            return connect_once(timeout_s=timeout_s)
         except Exception as exc:  # noqa: BLE001 - re-raised after retries
             last = exc
             if attempt + 1 < attempts:

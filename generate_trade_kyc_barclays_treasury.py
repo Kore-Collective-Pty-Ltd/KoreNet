@@ -337,7 +337,11 @@ def create_trade_kyc_pdf():
     director_data = [
         ["Full Name", "Bryan Wayne Maiden"],
         ["Title", "Chief Executive Officer / Director"],
+<<<<<<< origin/main
+        ["ID Number", "750625XXX1083"],
+=======
         ["ID Number", "7506255091083"],
+>>>>>>> e825439803fa980310c513c4d8e9dcba54a47a0f
         ["Passport Number", "A10475783"],
         ["Citizenship", "South Africa"],
         ["Date of Birth", "25 June 1975"],
@@ -392,9 +396,15 @@ def create_trade_kyc_pdf():
         ["Date of Issue", "21 APR 2023"],
         ["Date of Expiry", "20 APR 2033"],
         ["Authority", "DEPT OF HOME AFFAIRS"],
+<<<<<<< origin/main
+        ["ID Number", "750625XXX1083"],
+        ["MRZ Line 1", "PAZAFMAIDEN<<BRYAN<WAYNE<<<<<<<<<<<<<<<<<<<<<"],
+        ["MRZ Line 2", "A10475783ZAF7506257M3304204750625XXX108376"],
+=======
         ["ID Number", "7506255091083"],
         ["MRZ Line 1", "PAZAFMAIDEN<<BRYAN<WAYNE<<<<<<<<<<<<<<<<<<<<<"],
         ["MRZ Line 2", "A10475783ZAF7506257M3304204750625509108376"],
+>>>>>>> e825439803fa980310c513c4d8e9dcba54a47a0f
     ]
     
     passport_table = Table(passport_details, colWidths=[2*inch, 4.5*inch])

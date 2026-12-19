@@ -1,3 +1,30 @@
+<<<<<<< origin/main
+import asyncio, asyncpg, os
+
+DSN = os.environ["KORENET_PG_CONNECTION_STRING"]
+base = DSN.rsplit("/", 1)[0]
+if base.endswith("/postgres"):
+    base = base[: -len("/postgres")]
+fabric_dsn = base + "/korenet_fabric"
+
+
+async def run():
+    pool = await asyncpg.create_pool(
+        dsn=fabric_dsn, min_size=1, max_size=2, command_timeout=30, ssl="require"
+    )
+    async with pool.acquire() as c:
+        for schema, table in [
+            ("public", "Vaults"),
+            ("payments_sa", "transactions"),
+            ("public", "settlement_transactions"),
+            ("public", "nostro_transactions"),
+            ("korenet_payments", "cases"),
+            ("korenet", "vaults"),
+        ]:
+            rows = await c.fetch(
+                "SELECT column_name, data_type FROM information_schema.columns "
+                "WHERE table_schema=$1 AND table_name=$2 ORDER BY ordinal_position LIMIT 30",
+=======
 import sys
 from pathlib import Path
 
@@ -29,6 +56,7 @@ def run():
             rows = c.fetch(
                 "SELECT TOP (30) COLUMN_NAME AS column_name, DATA_TYPE AS data_type FROM INFORMATION_SCHEMA.COLUMNS "
                 "WHERE TABLE_SCHEMA=? AND TABLE_NAME=? ORDER BY ORDINAL_POSITION",
+>>>>>>> e825439803fa980310c513c4d8e9dcba54a47a0f
                 schema, table,
             )
             print(f"=== {schema}.{table} ===")
@@ -39,17 +67,33 @@ def run():
 
         # Sample a few rows from each key table
         for schema, table, col in [
+<<<<<<< origin/main
+            ("public", "Vaults", "*"),
+            ("payments_sa", "transactions", "*"),
+        ]:
+            rows = await c.fetch(
+                f'SELECT * FROM "{schema}"."{table}" LIMIT 2'
+=======
             ("fabric", "Vaults", "*"),
             ("payments_sa", "transactions", "*"),
         ]:
             rows = c.fetch(
                 f'SELECT TOP (2) * FROM {_q(schema)}.{_q(table)}'
+>>>>>>> e825439803fa980310c513c4d8e9dcba54a47a0f
             )
             print(f"\n=== SAMPLE {schema}.{table} ===")
             for r in rows:
                 print(dict(r))
+<<<<<<< origin/main
+
+    await pool.close()
+
+
+asyncio.run(run())
+=======
     finally:
         c.close()
 
 
 run()
+>>>>>>> e825439803fa980310c513c4d8e9dcba54a47a0f
