@@ -474,10 +474,13 @@ class MeshFanout:
         if not self._fabric_proxy:
             return {"configured": False, "ok": False, "reason": "not-configured"}
         text = str(entry.get("text") or "")
+        lane, sensitivity = self._fabric_lane(entry, text)
         payload = {
             "memoryId": entry.get("memoryId"),
             "koreId": entry.get("koreId"),
             "kind": entry.get("kind"),
+            "fabricLane": lane,
+            "sensitivity": sensitivity,
             "textSha256": hashlib.sha256(text.encode("utf-8")).hexdigest(),
             "planesSynced": sum(1 for r in plane_results if r.get("synced")),
             "planeStatuses": [
@@ -537,12 +540,119 @@ class MeshFanout:
                 "error": error,
                 "correlationId": result.get("correlationId", correlation_id),
             }
+        mirror_evidence = self._typed_mirror_row(
+            entry=entry,
+            memory_id=memory_id,
+            lane=lane,
+            sensitivity=sensitivity,
+            text=text,
+            plane_results=plane_results,
+            correlation_id=correlation_id,
+        )
         return {
             "configured": True,
             "ok": True,
+            "lane": lane,
+            "mirrorTable": mirror_evidence,
             "correlationId": result.get("correlationId", correlation_id),
             "result": result.get("result"),
         }
+
+    def _fabric_lane(self, entry: Dict[str, Any], text: str) -> tuple:
+        """Decide hash-only vs full-text for the fabric analytics mirror.
+
+        The full-text lane opens ONLY when the memory carries an explicit
+        sensitivity classification present in ``FABRIC_FULLTEXT_CLASSIFICATIONS``
+        (comma-separated env, default ``operational-public,analytics-export``)
+        and text is actually present. Everything else stays hash-only — the
+        analytics estate never receives raw memory text by default.
+        """
+        metadata = entry.get("metadata")
+        sensitivity = ""
+        if isinstance(metadata, dict):
+            sensitivity = (
+                str(metadata.get("sensitivity") or metadata.get("classification") or "")
+                .strip()
+                .lower()
+            )
+        allowlist = {
+            part.strip().lower()
+            for part in (
+                self._env.get("FABRIC_FULLTEXT_CLASSIFICATIONS")
+                or "operational-public,analytics-export"
+            ).split(",")
+            if part.strip()
+        }
+        if sensitivity and sensitivity in allowlist and text:
+            return "full-text", sensitivity
+        return "hash-only", sensitivity or None
+
+    def _typed_mirror_row(
+        self,
+        *,
+        entry: Dict[str, Any],
+        memory_id: str,
+        lane: str,
+        sensitivity: Optional[str],
+        text: str,
+        plane_results: List[Dict[str, Any]],
+        correlation_id: str,
+    ) -> Dict[str, Any]:
+        """Insert the typed analytics mirror row into fabric.mesh_memory_mirror.
+
+        Best-effort: the audit_events hash pointer (already written) is the
+        evidence of record; this row is the analytics copy. If the table is
+        not yet migrated the evidence says so honestly instead of failing the
+        fan-out. Raw text is inserted only on the full-text lane — and is
+        never copied into the evidence returned to callers either way.
+        """
+        plane_statuses = json.dumps(
+            [
+                {"plane": r.get("plane"), "synced": bool(r.get("synced"))}
+                for r in plane_results
+            ],
+            sort_keys=True,
+            separators=(",", ":"),
+        )
+        mirror_sql = {
+            "sql": (
+                "INSERT INTO [fabric].[mesh_memory_mirror] "
+                "([memory_id], [kore_id], [kind], [instance_id], [text_sha256], "
+                "[text_full], [sensitivity], [fabric_lane], [planes_synced], "
+                "[planes_total], [plane_statuses_json], [correlation_id]) "
+                "VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12)"
+            ),
+            "parameters": [
+                memory_id[:100],
+                str(entry.get("koreId") or "")[:128],
+                str(entry.get("kind") or "")[:32],
+                str(entry.get("instanceId") or "")[:128] or None,
+                hashlib.sha256(text.encode("utf-8")).hexdigest(),
+                text if lane == "full-text" else None,
+                sensitivity,
+                lane,
+                sum(1 for r in plane_results if r.get("synced")),
+                len(plane_results),
+                plane_statuses,
+                correlation_id[:64],
+            ],
+        }
+        try:
+            mirror_result = self._get_fabric_binding().execute(
+                entity=f"memory/{memory_id}",
+                operation="sql.execute",
+                payload=mirror_sql,
+                correlation_id=correlation_id,
+                required=False,
+            )
+        except Exception as exc:
+            return {"written": False, "reason": str(exc)[:160]}
+        if not mirror_result.get("ok"):
+            reason = str(mirror_result.get("error") or "mirror insert rejected")
+            if "Invalid object name" in reason or "mesh_memory_mirror" in reason:
+                reason = "mirror-table-not-migrated: " + reason
+            return {"written": False, "reason": reason[:160]}
+        return {"written": True, "lane": lane}
 
     def fan_out(
         self, entry: Dict[str, Any], *, correlation_id: Optional[str] = None
