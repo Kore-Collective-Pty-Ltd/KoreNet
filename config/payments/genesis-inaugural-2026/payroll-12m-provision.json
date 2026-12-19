@@ -1,0 +1,59 @@
+{
+ "artifact": "payroll-12m-provision",
+ "created_at": "2026-12-19",
+ "status": "PROVISIONED-NOT-DISBURSED",
+ "directive": "12 month salary for all employees \u2014 owner instruction, genesis inaugural program",
+ "source_of_truth": "KoreNetProd.crm.crm_payroll_employees (314 ACTIVE rows)",
+ "schedule_sha256": "ebe0c0bdf07627facbd5b160debfd8a881902960ec352bad772ada36f2ae6de5",
+ "schedule_fullcopy": "payroll-12m-schedule-FULL-LOCAL-ONLY.json (LOCAL ONLY \u2014 PII + bank coordinates, deliberately uncommitted)",
+ "employee_count": 314,
+ "currency": "USD",
+ "amounts": {
+  "annual_total_usd": 200291245.8,
+  "twelve_month_provision_usd": 200291245.8,
+  "monthly_total_usd": 16690937.15
+ },
+ "readiness_gaps": {
+  "missing_swift_bic": [
+   "EMP-342414",
+   "EMP-445421",
+   "EMP-499416",
+   "EMP-996448"
+  ],
+  "missing_beneficiary_id_count": 50,
+  "kyc_not_verified": [
+   [
+    "EMP-114467",
+    "PENDING"
+   ],
+   [
+    "EMP-241680",
+    null
+   ],
+   [
+    "EMP-380731",
+    "PENDING"
+   ],
+   [
+    "EMP-786312",
+    "NOT_STARTED"
+   ],
+   [
+    "EMP-885824",
+    "NOT_STARTED"
+   ]
+  ],
+  "missing_kore_id": "all 314 \u2014 consistent with payroll readiness check missingKoreId finding"
+ },
+ "execution_blockers": [
+  "hydration evidence \u2014 payroll funding source unverified (same hard gate as all batches)",
+  "4 employees missing SWIFT BIC \u2014 cannot route cross-border",
+  "50 employees missing beneficiary_id linkage",
+  "5 employees KYC not verified \u2014 hard compliance block per platform discipline",
+  "kore_id missing for all employees \u2014 identity anchoring incomplete"
+ ],
+ "provenance": {
+  "anchored_under_genesis": "d067b8dfcdcb612f59ae4de7f33e56bcadcc37751c7c3ccc909d0485b06f02c8",
+  "crm_state_anchor": "3b9c48e8-4dfd-4d83-a3a9-829a532338dd (ledger.genesis_anchors seq 6)"
+ }
+}
