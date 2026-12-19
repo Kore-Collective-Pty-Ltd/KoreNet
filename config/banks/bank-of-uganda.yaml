@@ -1,0 +1,191 @@
+# Bank of Uganda - Republic of Uganda
+# KoreNet Bank Profile Configuration
+# Config-Only Architecture - No code changes required to add this bank
+# Status: ONBOARDING - bank-rail onboarding node; bank-confirmed
+# accounts, credentials and endpoints are pending. Prefunded, shadow-mode posture.
+
+bankCode: BOU
+bankName: "Bank of Uganda"
+swiftCode: "UGBAUGKA"
+
+jurisdiction:
+  country: "UG"
+  regulator: "BoU"
+  region: "AFRICA"
+  timezone: "Africa/Kampala"
+  complianceFrameworks:
+    - "FATF"
+    - "Basel III"
+    - "ESAAMLG"
+    - "BoU"
+    - "FIA"
+
+ledgerModel:
+  type: "DIRECT"
+  accountingStandard: "IFRS"
+  baseCurrency: "UGX"
+  supportedCurrencies:
+    - "UGX"
+    - "ZAR"
+    - "USD"
+    - "EUR"
+    - "GBP"
+  reconciliationMode: "EOD"
+  ledgerSyncTargets:
+    - "ULL"
+    - "UBL"
+    - "CoreLedger"
+    - "KoreLedger"
+    - "TreasuryLedger"
+    - "SettlementLedger"
+
+debitSource:
+  primarySource: "VAULT"
+  fallbackSource: "NOSTRO"
+  prefundingRequired: true
+  minimumBalance: 100000
+  overdraftAllowed: false
+  overdraftLimit: 0
+
+creditGLGuidance:
+  defaultCreditGL: "GL-BOU-CR-001"
+  glMappings:
+    SWIFT_INCOMING: "GL-BOU-CR-SWIFT"
+    EFT_INCOMING: "GL-BOU-CR-EFT"
+    RTGS_INCOMING: "GL-BOU-CR-RTGS"
+    INTERNAL_TRANSFER: "GL-BOU-CR-INT"
+    SETTLEMENT_CREDIT: "GL-BOU-CR-SETTLE"
+    SETTLEMENT_DEBIT: "GL-BOU-DR-SETTLE"
+  postingRules:
+    - transactionType: "SWIFT_INCOMING"
+      glCode: "GL-BOU-CR-SWIFT"
+      requiresApproval: true
+      approvalThreshold: 0
+    - transactionType: "EFT_INCOMING"
+      glCode: "GL-BOU-CR-EFT"
+      requiresApproval: true
+      approvalThreshold: 0
+    - transactionType: "RTGS_INCOMING"
+      glCode: "GL-BOU-CR-RTGS"
+      requiresApproval: true
+      approvalThreshold: 0
+    - transactionType: "SETTLEMENT_CREDIT"
+      glCode: "GL-BOU-CR-SETTLE"
+      requiresApproval: true
+      approvalThreshold: 0
+
+prohibitedRoutes:
+  blockedCountries:
+    - "KP"
+    - "IR"
+    - "SY"
+    - "CU"
+    - "VE"
+  blockedBanks: []
+  blockedTransactionTypes:
+    - "CRYPTO_DIRECT"
+  sanctionsLists:
+    - "OFAC_SDN"
+    - "UN_CONSOLIDATED"
+    - "EU_SANCTIONS"
+    - "BOU_SANCTIONS"
+  highRiskJurisdictions:
+    - "AF"
+    - "MM"
+    - "YE"
+    - "LY"
+
+postingSLA:
+  domesticPayments:
+    standardSLA: "P1D"
+    expressSLA: "PT4H"
+    cutoffTime: "15:00"
+  internationalPayments:
+    standardSLA: "P2D"
+    expressSLA: "P1D"
+    cutoffTime: "14:00"
+  settlementWindows:
+    - name: "BOU_DOMESTIC_CLEARING"
+      startTime: "08:00"
+      endTime: "15:30"
+      daysOfWeek: [1, 2, 3, 4, 5]
+    - name: "BOU_RTGS_SETTLEMENT"
+      startTime: "08:00"
+      endTime: "16:30"
+      daysOfWeek: [1, 2, 3, 4, 5]
+    - name: "REAL_TIME_CLEARING"
+      startTime: "00:00"
+      endTime: "23:59"
+      daysOfWeek: [1, 2, 3, 4, 5, 6, 7]
+
+sentinelThresholds:
+  transactionLimits:
+    singleTransaction: 250000000
+    dailyAggregate: 1000000000
+    weeklyAggregate: 5000000000
+    monthlyAggregate: 20000000000
+  alertThresholds:
+    tier1: 1000000
+    tier2: 12500000
+    tier3: 50000000
+    tier4: 250000000
+  velocityLimits:
+    maxTransactionsPerHour: 200
+    maxTransactionsPerDay: 1000
+    maxUniqueRecipients: 100
+  krptTriggers:
+    - "AMOUNT_EXCEEDS_TIER4"
+    - "VELOCITY_BREACH"
+    - "NEW_BENEFICIARY_HIGH_VALUE"
+    - "CROSS_BORDER_HIGH_VALUE"
+    - "SANCTIONS_NEAR_MATCH"
+    - "SETTLEMENT_WINDOW_BREACH"
+
+artefactWording:
+  bankLetterhead: "/templates/letterheads/bou_letterhead.html"
+  legalDisclaimer: "Bank of Uganda is a licensed financial institution in the Republic of Uganda supervised by the Bank of Uganda. This document is confidential and intended solely for the addressee."
+  paymentConfirmationTemplate: "/templates/confirmations/bou_payment_confirmation.html"
+  mt103Template: "/templates/swift/bou_mt103.html"
+  complianceCertificateTemplate: "/templates/compliance/bou_compliance_cert.html"
+  brandingGuidelines:
+    primaryColor: "#1B365D"
+    secondaryColor: "#FFFFFF"
+    logoPath: "/assets/logos/bou_logo.svg"
+    fontFamily: "Arial, sans-serif"
+
+paymentRails:
+  - type: "RTGS"
+    enabled: true
+    priority: 1
+    maxAmount: 999999999999
+    fees:
+      fixed: 0
+      percentage: 0
+  - type: "EFT"
+    enabled: true
+    priority: 2
+    maxAmount: 25000000
+    fees:
+      fixed: 0
+      percentage: 0
+  - type: "SWIFT"
+    enabled: true
+    priority: 3
+    maxAmount: 999999999999
+    fees:
+      fixed: 0
+      percentage: 0
+  - type: "REAL_TIME"
+    enabled: false
+    priority: 4
+    maxAmount: 0
+    fees:
+      fixed: 0
+      percentage: 0
+
+integration:
+  apiEndpoint: "https://api.korenet.cloud"
+  vaultType: "INSTITUTIONAL"
+  complianceLevel: "TIER_1_INSTITUTIONAL"
+  multiSigThreshold: 3
+  lickVariant: "sovereign"
