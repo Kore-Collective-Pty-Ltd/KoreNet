@@ -161,6 +161,8 @@ spec:
             # gateway-owned mTLS material only; it is never Bob's downstream identity.
             - name: KORENET_BOB_READ_ENABLED
               value: "true"
+            - name: KORENET_BOB_READ_ENTRA_AUDIENCE
+              value: "b145aae8-d696-45db-b2f3-edb06cf75c32"
             - name: KORENET_BOB_READ_CERT_FILE
               value: "/mnt/bob-read-mtls/tls.crt"
             - name: KORENET_BOB_READ_KEY_FILE

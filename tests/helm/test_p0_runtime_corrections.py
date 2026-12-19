@@ -93,6 +93,18 @@ def test_ledger_core_public_ingress_uses_http_for_http_service_port():
     assert all(path["backend"]["service"]["port"]["number"] == 80 for path in paths)
 
 
+def test_ledger_services_pin_current_production_runtime_digest():
+    expected = (
+        "korenetsacr.azurecr.io/korenet-api@sha256:"
+        "7c676b80f51cf03993d7acdda6a4ac1c15f5403dbc878cf165d4c8708cdaece3"
+    )
+
+    for chart in ("ledger-core", "settlement-authority"):
+        deployment, _ = deployment_env(chart)
+        image = deployment["spec"]["template"]["spec"]["containers"][0]["image"]
+        assert image == expected
+
+
 def test_fabric_data_service_template_does_not_model_clusterip_externalname_hybrid():
     template = (CHARTS / "fabric-data" / "templates" / "service.yaml").read_text(
         encoding="utf-8"
@@ -183,6 +195,10 @@ def test_sovereign_gateway_enables_dedicated_bob_readiness_binding():
     volumes = {item["name"]: item for item in template_spec["volumes"]}
 
     assert env["KORENET_BOB_READ_ENABLED"]["value"] == "true"
+    assert (
+        env["KORENET_BOB_READ_ENTRA_AUDIENCE"]["value"]
+        == "b145aae8-d696-45db-b2f3-edb06cf75c32"
+    )
     assert env["KORENET_BOB_READ_CERT_FILE"]["value"] == "/mnt/bob-read-mtls/tls.crt"
     assert env["KORENET_BOB_READ_KEY_FILE"]["value"] == "/mnt/bob-read-mtls/tls.key"
     assert (
@@ -198,6 +214,42 @@ def test_sovereign_gateway_enables_dedicated_bob_readiness_binding():
         ("tls.crt", "tls.crt"),
         ("tls.key", "tls.key"),
     ]
+
+
+def test_bob_readiness_client_uses_workload_identity_entra_bearer():
+    source = (
+        ROOT / "Tools" / "mcp-sovereign-gateway-server" / "src" / "executorRead.ts"
+    ).read_text(encoding="utf-8")
+
+    assert "WorkloadIdentityCredential" in source
+    assert "KORENET_BOB_READ_ENTRA_AUDIENCE" in source
+    assert "b145aae8-d696-45db-b2f3-edb06cf75c32" in source
+    assert "authorization" in source
+    assert "Bearer ${await bearerToken()}" in source
+
+
+def test_bob_mcp_http_transport_fail_closed_entra_source_and_config_are_present():
+    auth_source = (
+        ROOT / "Tools" / "mcp-bob-server" / "src" / "entraAuth.ts"
+    ).read_text(encoding="utf-8")
+    index_source = (ROOT / "Tools" / "mcp-bob-server" / "src" / "index.ts").read_text(
+        encoding="utf-8"
+    )
+    config = yaml.safe_load(
+        (ROOT / "deploy" / "k8s" / "mcp-bob" / "configmap.yaml").read_text(
+            encoding="utf-8"
+        )
+    )
+
+    assert "createEntraAuth" in index_source
+    assert "app.use('/mcp', createEntraAuth())" in index_source
+    assert "jwks fetch failed" in auth_source
+    assert "audience mismatch" in auth_source
+    assert "https://login.microsoftonline.com/${tenantId}/v2.0" in auth_source
+    assert "audienceMatches(payload.aud)" in auth_source
+    assert "payload.sub" in auth_source
+    assert config["data"]["ENTRA_TENANT_ID"] == "c44685be-fd01-4433-a3b6-c46d3e11b82c"
+    assert config["data"]["ENTRA_AUDIENCE"] == "b145aae8-d696-45db-b2f3-edb06cf75c32"
 
 
 def test_bob_readiness_certificate_is_dedicated_gateway_owned_g3_client_cert():
