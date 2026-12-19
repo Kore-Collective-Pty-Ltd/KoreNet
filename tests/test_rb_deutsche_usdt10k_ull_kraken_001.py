@@ -80,8 +80,14 @@ def pass_gates(monkeypatch, tmp_path):
     for rel in rb.SOVEREIGN_EVIDENCE_ARTIFACTS.values():
         f = ev / rel
         f.parent.mkdir(parents=True, exist_ok=True)
-        f.write_text(json.dumps({"bankSlug": "deutsche-bank", "swiftBic": "DEUTDEFF",
-                                 "sovereignStackOverride": True}))
+        if "full-onboard" in rel:
+            content = {"bankSlug": "deutsche-bank", "swiftBic": "DEUTDEFF",
+                       "dryRun": False,
+                       "results": [{"slug": "deutsche-bank", "overallOk": True}]}
+        else:
+            content = {"bankSlug": "deutsche-bank", "swiftBic": "DEUTDEFF",
+                       "sovereignStackOverride": True}
+        f.write_text(json.dumps(content))
     yield
 
 
@@ -375,3 +381,66 @@ def test_readiness_ull_unreachable_fails_without_degraded(monkeypatch):
     assert gate["status"] == "FAIL"
     assert gate["probes"]["readiness"]["ok"] is False
     assert transport.posts() == []
+
+
+# --- dynamic sovereign evidence resolution (2026-12-19) -------------------------
+
+def _write_json(path, payload):
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(json.dumps(payload))
+
+
+def test_evidence_newest_artifact_wins(monkeypatch, tmp_path):
+    """A fresh genuine artifact must satisfy the gate even when the original
+    May correlation is absent or older."""
+    monkeypatch.setattr(rb, "EVIDENCE_DIR", tmp_path)
+    base = tmp_path / "full_bank_onboarding"
+    fresh = {"dryRun": False, "results": [{"slug": "deutsche-bank", "overallOk": True}]}
+    _write_json(base / "full-onboard-SOV-REVERIFY-20261219-DEUTSCHE.json", fresh)
+    _write_json(base / "board_signoffs" / "deutsche-bank-SOV-REVERIFY-20261219-DEUTSCHE.json",
+                {"bankSlug": "deutsche-bank", "swiftBic": "DEUTDEFF"})
+    _write_json(tmp_path / "global_activations" / "global-SOV-REVERIFY-20261219-DEUTSCHE.json",
+                {"dryRun": False})
+    gate = rb.check_sovereign_evidence({})
+    assert gate["status"] == "PASS", gate
+
+
+def test_evidence_rejects_dry_run_artifacts(monkeypatch, tmp_path):
+    """A dry-run onboarding report is evidence of nothing and must fail the gate."""
+    monkeypatch.setattr(rb, "EVIDENCE_DIR", tmp_path)
+    base = tmp_path / "full_bank_onboarding"
+    _write_json(base / "full-onboard-X.json",
+                {"dryRun": True, "results": [{"slug": "deutsche-bank", "overallOk": True}]})
+    _write_json(base / "board_signoffs" / "deutsche-bank-X.json",
+                {"bankSlug": "deutsche-bank", "swiftBic": "DEUTDEFF"})
+    _write_json(tmp_path / "global_activations" / "global-X.json", {"dryRun": False})
+    gate = rb.check_sovereign_evidence({})
+    assert gate["status"] == "FAIL"
+    assert gate["artifacts"]["fullOnboarding"]["valid"] is False
+
+
+def test_evidence_rejects_failed_onboarding(monkeypatch, tmp_path):
+    monkeypatch.setattr(rb, "EVIDENCE_DIR", tmp_path)
+    base = tmp_path / "full_bank_onboarding"
+    _write_json(base / "full-onboard-X.json",
+                {"dryRun": False, "results": [{"slug": "deutsche-bank", "overallOk": False}]})
+    _write_json(base / "board_signoffs" / "deutsche-bank-X.json",
+                {"bankSlug": "deutsche-bank", "swiftBic": "DEUTDEFF"})
+    _write_json(tmp_path / "global_activations" / "global-X.json", {"dryRun": False})
+    gate = rb.check_sovereign_evidence({})
+    assert gate["status"] == "FAIL"
+
+
+def test_evidence_correlation_pin(monkeypatch, tmp_path):
+    """The operator may pin a specific correlation; other artifacts are ignored."""
+    monkeypatch.setattr(rb, "EVIDENCE_DIR", tmp_path)
+    base = tmp_path / "full_bank_onboarding"
+    good = {"dryRun": False, "results": [{"slug": "deutsche-bank", "overallOk": True}]}
+    _write_json(base / "full-onboard-PINME.json", good)
+    _write_json(base / "full-onboard-OTHER.json", {"dryRun": True, "results": []})
+    _write_json(base / "board_signoffs" / "deutsche-bank-PINME.json",
+                {"bankSlug": "deutsche-bank", "swiftBic": "DEUTDEFF"})
+    _write_json(tmp_path / "global_activations" / "global-PINME.json", {"dryRun": False})
+    gate = rb.check_sovereign_evidence({"sovereignEvidenceCorrelation": "PINME"})
+    assert gate["status"] == "PASS", gate
+    assert "PINME" in gate["artifacts"]["fullOnboarding"]["path"]
