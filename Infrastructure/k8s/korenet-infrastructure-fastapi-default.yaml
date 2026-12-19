@@ -760,6 +760,11 @@ spec:
         # is a central graph authority, not a per-pod mirror.
         - name: KNOWLEDGE_GRAPH_URL
           value: http://omega10-enterprise-knowledge-graph.default.svc.cluster.local
+        # Dedicated memory replication mesh — the estate's purpose-built memory
+        # plane. Pod-local writes are safe: replicas converge through the mesh's
+        # own shared RWX log, so cross-pod fan-out is correct by design.
+        - name: MEMORY_MESH_URL
+          value: http://memory-mesh.default.svc.cluster.local
         - name: NEXUS_HUB_URL
           value: http://korenet-infrastructure-fastapi.default.svc.cluster.local:8000
         - name: BENJII_TWIN_FEDERATION_URL

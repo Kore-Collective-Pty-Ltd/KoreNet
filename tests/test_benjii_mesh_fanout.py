@@ -26,7 +26,7 @@ def test_fanout_disabled_when_no_planes_configured():
     assert fo.enabled is False
     rep = fo.planes_report()
     assert rep["configuredCount"] == 0
-    assert rep["totalPlanes"] == 7
+    assert rep["totalPlanes"] == 5
     # Honest: unconfigured planes report not-configured, never fabricated success.
     out = fo.fan_out_batch([_entry()])
     assert out == {"enabled": False, "entries": 0, "totalSynced": 0}
@@ -40,8 +40,8 @@ def test_fanout_mirrors_to_configured_planes():
         return {"ok": True}
 
     env = {
-        "KOREMESH_URL": "http://koremesh.local",
-        "GLOBALMESH_URL": "http://globalmesh.local",
+        "MEMORY_MESH_URL": "http://mesh.local",
+        "SOVEREIGN_GATEWAY_URL": "http://gateway.local",
         "KNOWLEDGE_GRAPH_URL": "http://kg.local",
     }
     fo = MeshFanout(transport=fake, env=env)
@@ -49,7 +49,7 @@ def test_fanout_mirrors_to_configured_planes():
     out = fo.fan_out(_entry())
     assert out["synced"] == 3
     synced_planes = {r["plane"] for r in out["planes"] if r.get("synced")}
-    assert synced_planes == {"koremesh", "globalmesh", "knowledge-graph"}
+    assert synced_planes == {"memory-mesh", "sovereign-gateway", "knowledge-graph"}
     # unconfigured planes present but not-configured
     not_conf = {
         r["plane"] for r in out["planes"] if r.get("reason") == "not-configured"
@@ -83,7 +83,7 @@ def test_fanout_posts_directly_and_mirrors_consolidated_audit_to_fabric():
             }
 
     env = {
-        "KOREMESH_URL": "http://koremesh.local",
+        "MEMORY_MESH_URL": "http://mesh.local",
         "FABRIC_PROXY_URL": "http://mcp-fabric-proxy.local/mcp",
         "KORE_LICK_HMAC_KEY": "dev-lick-key",
     }
@@ -94,7 +94,7 @@ def test_fanout_posts_directly_and_mirrors_consolidated_audit_to_fabric():
     out = fo.fan_out(_entry())
 
     # Plane traffic is direct: fabric-proxy is an MCP write gate, not an HTTP relay.
-    assert seen[0]["url"] == "http://koremesh.local/api/v1/mesh/store"
+    assert seen[0]["url"] == "http://mesh.local/api/v1/mesh/store"
     assert "targetUrl" not in seen[0]["payload"]
     assert "viaFabricProxy" not in out["planes"][0]
     assert "X-Kore-LICK-Signature" in seen[0]["headers"]
@@ -123,7 +123,7 @@ def test_fanout_failclosed_per_plane():
     def boom(url, payload, headers, timeout):
         raise RuntimeError("plane down")
 
-    env = {"KOREMESH_URL": "http://koremesh.local"}
+    env = {"MEMORY_MESH_URL": "http://mesh.local"}
     fo = MeshFanout(transport=boom, env=env, event_sink=events.append)
     out = fo.fan_out(_entry())
     assert out["synced"] == 0
@@ -139,8 +139,8 @@ def test_vectormesh_fans_out_admissible_ingest():
         return {"ok": True}
 
     env = {
-        "KOREMESH_URL": "http://koremesh.local",
-        "GLOBALMESH_URL": "http://globalmesh.local",
+        "MEMORY_MESH_URL": "http://mesh.local",
+        "SOVEREIGN_GATEWAY_URL": "http://gateway.local",
     }
     fo = MeshFanout(transport=fake, env=env)
     vm = BenjiiVectorMesh(mesh_fanout=fo)
@@ -156,7 +156,7 @@ def test_vectormesh_fans_out_admissible_ingest():
     assert res["fanout"]["results"][0]["memoryId"] == res["memoryIds"][0]
     assert {
         p["plane"] for p in res["fanout"]["results"][0]["planes"] if p["synced"]
-    } == {"koremesh", "globalmesh"}
+    } == {"memory-mesh", "sovereign-gateway"}
 
 
 def test_vectormesh_no_fanout_when_quarantined():
@@ -166,7 +166,7 @@ def test_vectormesh_no_fanout_when_quarantined():
         calls.append(url)
         return {"ok": True}
 
-    fo = MeshFanout(transport=fake, env={"KOREMESH_URL": "http://koremesh.local"})
+    fo = MeshFanout(transport=fake, env={"MEMORY_MESH_URL": "http://mesh.local"})
     vm = BenjiiVectorMesh(mesh_fanout=fo)
     res = vm.ingest(
         instance_id="b1", kore_id=None, aligned=False, entries=[{"text": "x"}]
@@ -188,8 +188,8 @@ def test_nexus_receives_consolidated_audit_last():
         return {"ok": True}
 
     env = {
-        "KOREMESH_URL": "http://koremesh.local",
-        "GLOBALMESH_URL": "http://globalmesh.local",
+        "MEMORY_MESH_URL": "http://mesh.local",
+        "SOVEREIGN_GATEWAY_URL": "http://gateway.local",
         "NEXUS_FABRIC_URL": "http://nexus.local",
     }
     fo = MeshFanout(transport=fake, env=env)
@@ -199,8 +199,11 @@ def test_nexus_receives_consolidated_audit_last():
     nexus_call = seen[-1]
     assert nexus_call["url"].endswith("/api/v1/nexus/audit")
     audit = nexus_call["payload"]["nexusAudit"]
-    assert audit["planesSynced"] == 2  # koremesh + globalmesh synced before nexus
-    assert {p["plane"] for p in audit["planeStatuses"]} >= {"koremesh", "globalmesh"}
+    assert audit["planesSynced"] == 2  # memory-mesh + gateway synced before nexus
+    assert {p["plane"] for p in audit["planeStatuses"]} >= {
+        "memory-mesh",
+        "sovereign-gateway",
+    }
 
 
 def test_sovereign_gateway_validates_before_mirror():
@@ -235,17 +238,17 @@ def test_monitor_probes_configured_planes():
         return {"status": 200}
 
     env = {
-        "KOREMESH_URL": "http://koremesh.local",
-        "GLOBALMESH_URL": "http://globalmesh.down",
+        "MEMORY_MESH_URL": "http://mesh.local",
+        "KNOWLEDGE_GRAPH_URL": "http://kg.down",
     }
     fo = MeshFanout(health_transport=health, env=env)
     rep = fo.monitor()
     assert rep["up"] == 1
     assert rep["down"] == 1
-    assert rep["notConfigured"] == 5  # remaining planes unset
+    assert rep["notConfigured"] == 3  # remaining planes unset
     states = {s["plane"]: s["state"] for s in rep["planes"]}
-    assert states["koremesh"] == "up"
-    assert states["globalmesh"] == "down"
+    assert states["memory-mesh"] == "up"
+    assert states["knowledge-graph"] == "down"
     assert states["nexus-fabric"] == "not-configured"
 
 
@@ -346,7 +349,7 @@ def test_fanout_batch_returns_privacy_safe_plane_evidence():
     fo = MeshFanout(
         transport=fake,
         env={
-            "KOREMESH_URL": "http://koremesh.local",
+            "MEMORY_MESH_URL": "http://mesh.local",
             "KORECHAIN_ANCHOR_URL": "http://korechain.local",
         },
     )
@@ -358,7 +361,7 @@ def test_fanout_batch_returns_privacy_safe_plane_evidence():
     assert evidence["memoryId"] == "m1"
     assert evidence["correlationId"] == "corr-1"
     assert "fabricMirror" in evidence
-    assert any(p["plane"] == "koremesh" and p["synced"] for p in evidence["planes"])
+    assert any(p["plane"] == "memory-mesh" and p["synced"] for p in evidence["planes"])
     serialized = json.dumps(evidence)
     assert "sensitive memory text" not in serialized
     assert "echo" not in serialized
