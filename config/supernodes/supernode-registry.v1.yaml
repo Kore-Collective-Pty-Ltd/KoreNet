@@ -252,6 +252,17 @@ nodes:
     capabilities: *bankCaps
     blockers:
       - { owner: Bank Zero, requirement: "API agreement and bank-issued credentials" }
+  - id: SN-BANK-ZA-RMB
+    displayName: Rand Merchant Bank
+    category: INSTITUTIONAL
+    hosting: KORENET_HOSTED_BANK_FACING
+    operator: Kore Collective Pty Ltd
+    institution: { bic: FIRNZAJJ, country: ZA, profile: config/accounts/rmb.yaml }
+    wiringKey: rmb
+    status: CONNECTOR_MISSING
+    capabilities: *bankCaps
+    blockers:
+      - { owner: RMB, requirement: "API agreement and bank-issued credentials" }
 
   # ------------------------------------------------------- banks (rest of world)
   - id: SN-BANK-ZA-DISCOVERY
