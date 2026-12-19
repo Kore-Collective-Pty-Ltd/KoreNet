@@ -1,0 +1,103 @@
+# RB-KORESAFE-MULTICHAIN-KEYGEN-001 — new KoreSafe wallet, three receiving legs
+# Owner instruction 2026-12-19: "setup the wallet" — new KoreSafe wallet with
+# USDT/ERC20, USDT/TRC20 and BTC addresses, paired to the owner's Infinity vault.
+#
+# Creates key material only. Moves no money. The wallet ID is pinned in the
+# script (one runbook, one wallet) and existing secrets are never overwritten.
+runbookId: RB-KORESAFE-MULTICHAIN-KEYGEN-001
+title: KoreSafe Multichain Wallet Keygen (ERC20 / TRC20 / BTC) + Infinity Vault Pairing Proposal
+version: "1.0.0"
+status: IMPLEMENTED
+risk: CRITICAL
+confirmationPhrase: "CONFIRM RUNBOOK EXECUTION: RB-KORESAFE-MULTICHAIN-KEYGEN-001"
+
+registration:
+  registered: true
+  executable: true
+  disabledForExecution: false
+  directExecutionSupported: true
+  implementationStatus: READY_IN_SOURCE
+  preparationApproved: true
+  executionApproved: false
+  production: true
+  blockedReason: >-
+    Generates live key material into koreconfigsa Key Vault. Executes only with
+    parameters.execute=true + exact confirmation phrase + PNR preflight +
+    signed approval envelope; dry-run otherwise.
+
+effects:
+  imageOnly: false
+  deploys: false
+  movesMoney: false           # keys + address/pairing proposals only
+  genesisActivation: false
+  registryMutation: true      # binding + pairing proposals (owner seals)
+  secretMutation: true        # three Key Vault secret writes, never overwrite
+  rbacMutation: false
+  databaseMutation: false
+  ingressMutation: false
+
+implementation:
+  script: Scripts/rb_koresafe_multichain_keygen_001.py
+  dispatcher: Tools/runbook-executor/src/scriptRunbookRegistry.ts
+  tests: tests/test_rb_koresafe_multichain_keygen_001.py
+  runtimePrerequisites:
+    - KORESAFE_VAULT_URL or KORECHAIN_SIGNER_VAULT_URL (default koreconfigsa)
+    - Workload identity with secrets/get + secrets/set on koreconfigsa
+    - "python deps: eth_account, coincurve, azure-identity, azure-keyvault-secrets (pycryptodome only where OpenSSL lacks ripemd160)"
+
+wallet:
+  walletId: KORESAFE-BWMAIDEN-INF-20261219
+  spec: config/vaults/koresafe-bwmaiden-infinity-wallet.yaml
+  legs:
+    - {chain: ethereum-mainnet, standard: ERC20, asset: USDT, kvSecret: KORESAFE-BWMAIDEN-INF-20261219-evm}
+    - {chain: tron-mainnet, standard: TRC20, asset: USDT, kvSecret: KORESAFE-BWMAIDEN-INF-20261219-tron}
+    - {chain: bitcoin-mainnet, asset: BTC, encodings: [P2WPKH, P2PKH], kvSecret: KORESAFE-BWMAIDEN-INF-20261219-btc}
+  pairedVaultProposal: KORE-VLT-INFINITY-F41C8DB1
+
+phases:
+  preflight:
+    requires:
+      - exact_confirmation_phrase
+      - pnr_armed_and_killswitch_clear
+      - signed_approval_envelope
+      - keyvault_reachable
+      - target_secrets_absent        # refuses to overwrite existing wallet keys
+  execute:
+    note: >-
+      One secp256k1 key per domain (evm, tron, btc). set_secret per domain;
+      fail closed on the first failed push — partial key sets are never bound.
+  postflight:
+    emits:
+      - binding_proposal             # addresses + kvSecret names, no key material
+      - pairing_proposal             # wallet -> KORE-VLT-INFINITY-F41C8DB1, PAIRING-PROPOSED
+      - evidence_pack                # deployments/sovereign_evidence/koresafe-multichain-keygen-*
+      - audit_event                  # korenet-vault-errors on refusal/failure
+    note: >-
+      Owner seals the proposed addresses and pairing into
+      config/vaults/koresafe-bwmaiden-infinity-wallet.yaml. Funding is a
+      separate gated runbook against a source that actually holds the assets.
+
+parametersSchema:
+  type: object
+  additionalProperties: false
+  required: [executionIntentObject]
+  properties:
+    execute:
+      type: boolean
+      default: false
+    dryRun:
+      type: boolean
+      default: true
+    executionIntentObject:
+      type: object
+      additionalProperties: false
+      required: [runbookId, requestedAction]
+      properties:
+        runbookId:
+          const: RB-KORESAFE-MULTICHAIN-KEYGEN-001
+        requestedAction:
+          const: GENERATE_AND_BIND_WALLET_ADDRESSES
+
+environment:
+  auditTopic: korenet-vault-errors
+  KORENET_SOVEREIGN_EVIDENCE_DIR: deployments/sovereign_evidence
