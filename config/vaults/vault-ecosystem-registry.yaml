@@ -80,7 +80,7 @@ families:
         chainIdText: amitis-network
         nativeDenom: uamts
     purpose: WORLD_BANK_TOKENISATION_M1_SYNC
-    status: DECLARATION_ONLY_PENDING_KEYGEN
+    status: KEYGEN_COMPLETE_PENDING_VERIFICATION
 
 crossIntegrationTargets:
   - KoreChain
