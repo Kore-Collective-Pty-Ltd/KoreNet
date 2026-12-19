@@ -54,7 +54,6 @@ AZURE_DNS_API_VERSION = "2018-05-01"
 DEFAULT_SUBSCRIPTION_ID = "5ebb02ce-71f3-409b-91d3-e33bd7352b03"
 DEFAULT_RESOURCE_GROUP = "rg-korenet-banks-southafricanorth"
 DEFAULT_CLUSTER_NAME = "aks-korenet-banks-southafricanorth"
-CHART = Path("Infrastructure/edge-nodes/helm/korenet-edge")
 
 # runbookId -> bank descriptor. Every onboarding spec in this family declares
 # the same workload pair: bank-agent-node deployment + edge-gateway deployment.
@@ -196,24 +195,6 @@ def run(args: list[str], *, input_text: str | None = None, timeout: int = 600,
         timeout=timeout, check=False, env=env,
     )
 
-
-
-def run_helm(args: list[str], *, timeout: int = 600) -> subprocess.CompletedProcess[str]:
-    return run(args, timeout=timeout, env={**os.environ, "HELM_DRIVER": "configmap"})
-
-
-def helm_arguments(namespace: str, release: str, image: str,
-                   service_bus_fqdn: str, dry_run: bool) -> list[str]:
-    command = [
-        "helm", "upgrade", "--install", release, str(CHART),
-        "--namespace", namespace, "--create-namespace",
-        "--set", f"image={image}",
-        "--set", f"serviceBus.namespaceFqdn={service_bus_fqdn}",
-        "--atomic", "--timeout", "10m",
-    ]
-    if dry_run:
-        command += ["--dry-run=server"]
-    return command
 
 
 def kubectl_arguments(kubeconfig: Path, *args: str) -> list[str]:
@@ -597,6 +578,7 @@ def onboarding_manifests(bank: dict[str, Any], resolved: dict[str, Any],
         }
 
     gateway_env = [
+        {"name": "PYTHONDONTWRITEBYTECODE", "value": "1"},
         {"name": "KORENET_EDGE_NODE_ID", "value": bank.get("edgeNodeId", f"edge-{slug}-southafricanorth")},
         {"name": "KORENET_EDGE_REGION", "value": "southafricanorth"},
         {"name": "KORENET_EDGE_UPSTREAM", "value": "https://api.korenet.cloud"},
@@ -611,8 +593,21 @@ def onboarding_manifests(bank: dict[str, Any], resolved: dict[str, Any],
     if pairing_config is not None:
         gateway_env.append({"name": "KORENET_PAIRING_MANIFEST", "value": "/etc/korenet/pairing/pairing.json"})
 
-    gateway_volumes = [{"name": "tmp", "emptyDir": {"sizeLimit": "128Mi"}}]
-    gateway_mounts = [{"name": "tmp", "mountPath": "/tmp"}]
+    gateway_volumes = [
+        {"name": "tmp", "emptyDir": {"sizeLimit": "128Mi"}},
+        {"name": "tls", "secret": {"secretName": tls_secret, "items": [
+            {"key": "tls.crt", "path": "tls.crt"},
+            {"key": "tls.key", "path": "tls.key"},
+        ]}},
+        {"name": "client-ca", "secret": {"secretName": client_ca_secret, "items": [
+            {"key": "ca.crt", "path": "ca.crt"},
+        ]}},
+    ]
+    gateway_mounts = [
+        {"name": "tmp", "mountPath": "/tmp"},
+        {"name": "tls", "mountPath": "/etc/korenet/tls", "readOnly": True},
+        {"name": "client-ca", "mountPath": "/etc/korenet/client-ca", "readOnly": True},
+    ]
     if pairing_config is not None:
         gateway_volumes.append({
             "name": "pairing",
@@ -656,22 +651,30 @@ def onboarding_manifests(bank: dict[str, Any], resolved: dict[str, Any],
                         "name": "edge-gateway",
                         "image": resolved["edgeGatewayImage"],
                         "imagePullPolicy": "IfNotPresent",
+                        "command": [
+                            "uvicorn", "edge_gateway.app:app",
+                            "--host", "0.0.0.0", "--port", "8443",
+                            "--ssl-certfile", "/etc/korenet/tls/tls.crt",
+                            "--ssl-keyfile", "/etc/korenet/tls/tls.key",
+                            "--ssl-ca-certs", "/etc/korenet/client-ca/ca.crt",
+                            "--ssl-cert-reqs", "2",
+                        ],
                         "env": gateway_env,
                         "securityContext": {
                             "allowPrivilegeEscalation": False,
                             "readOnlyRootFilesystem": True,
                             "capabilities": {"drop": ["ALL"]},
                         },
-                        "ports": [{"name": "http", "containerPort": 8080, "protocol": "TCP"}],
+                        "ports": [{"name": "https", "containerPort": 8443, "protocol": "TCP"}],
                         "livenessProbe": {
-                            "httpGet": {"path": "/health", "port": "http", "scheme": "HTTP"},
+                            "tcpSocket": {"port": "https"},
                             "initialDelaySeconds": 10,
                             "periodSeconds": 30,
                             "timeoutSeconds": 5,
                             "failureThreshold": 5,
                         },
                         "readinessProbe": {
-                            "httpGet": {"path": "/readyz", "port": "http", "scheme": "HTTP"},
+                            "tcpSocket": {"port": "https"},
                             "initialDelaySeconds": 5,
                             "periodSeconds": 10,
                             "timeoutSeconds": 5,
@@ -690,48 +693,17 @@ def onboarding_manifests(bank: dict[str, Any], resolved: dict[str, Any],
     gateway_service = {
         "apiVersion": "v1",
         "kind": "Service",
-        "metadata": {"name": gateway_name, "namespace": ns, "labels": gateway_labels},
-        "spec": {
-            "type": "ClusterIP",
-            "selector": gateway_labels,
-            "ports": [{"name": "https", "port": 443, "targetPort": "http", "protocol": "TCP"}],
-        },
-    }
-    gateway_ingress = {
-        "apiVersion": "networking.k8s.io/v1",
-        "kind": "Ingress",
         "metadata": {
             "name": gateway_name,
             "namespace": ns,
             "labels": gateway_labels,
-            "annotations": {
-                "nginx.ingress.kubernetes.io/ssl-redirect": "true",
-                "nginx.ingress.kubernetes.io/force-ssl-redirect": "true",
-                "nginx.ingress.kubernetes.io/backend-protocol": "HTTP",
-                "nginx.ingress.kubernetes.io/auth-tls-secret": f"{ns}/{client_ca_secret}",
-                "nginx.ingress.kubernetes.io/auth-tls-verify-client": "on",
-                "nginx.ingress.kubernetes.io/auth-tls-verify-depth": "2",
-                "nginx.ingress.kubernetes.io/proxy-connect-timeout": "30",
-                "nginx.ingress.kubernetes.io/proxy-read-timeout": "300",
-                "nginx.ingress.kubernetes.io/proxy-send-timeout": "300",
-            },
+            "annotations": {"service.beta.kubernetes.io/azure-load-balancer-internal": "false"},
         },
         "spec": {
-            "ingressClassName": "nginx",
-            "tls": [{"hosts": [bank["gatewayHost"]], "secretName": tls_secret}],
-            "rules": [{
-                "host": bank["gatewayHost"],
-                "http": {"paths": [{
-                    "path": "/",
-                    "pathType": "Prefix",
-                    "backend": {
-                        "service": {
-                            "name": gateway_name,
-                            "port": {"name": "https"},
-                        },
-                    },
-                }]},
-            }],
+            "type": "LoadBalancer",
+            "externalTrafficPolicy": "Local",
+            "selector": gateway_labels,
+            "ports": [{"name": "https", "port": 443, "targetPort": "https", "protocol": "TCP"}],
         },
     }
     manifests = [
@@ -741,7 +713,7 @@ def onboarding_manifests(bank: dict[str, Any], resolved: dict[str, Any],
     ]
     if pairing_config is not None:
         manifests.append(pairing_config)
-    manifests.extend([gateway_deployment, gateway_service, gateway_ingress])
+    manifests.extend([gateway_deployment, gateway_service])
     return manifests
 
 
@@ -830,27 +802,6 @@ def verify_rollout(kubeconfig: Path, namespace: str, deployment: str) -> dict[st
     return {"deployment": deployment, "readyAddresses": addresses}
 
 
-def verify_ingress(kubeconfig: Path, namespace: str, ingress_name: str,
-                   host: str, tls_secret: str, client_ca_secret: str) -> dict[str, object]:
-    doc = kubectl_json(kubeconfig, "get", "ingress", ingress_name, "-n", namespace)
-    spec = doc.get("spec", {})
-    annotations = doc.get("metadata", {}).get("annotations", {})
-    tls = spec.get("tls") or []
-    rules = spec.get("rules") or []
-    if not any(host in (entry.get("hosts") or []) and entry.get("secretName") == tls_secret
-               for entry in tls):
-        raise RuntimeError(f"ingress {ingress_name} does not bind TLS secret {tls_secret}")
-    if not any(rule.get("host") == host for rule in rules):
-        raise RuntimeError(f"ingress {ingress_name} does not publish host {host}")
-    expected_ca = f"{namespace}/{client_ca_secret}"
-    if annotations.get("nginx.ingress.kubernetes.io/auth-tls-secret") != expected_ca:
-        raise RuntimeError(f"ingress {ingress_name} does not bind client CA {client_ca_secret}")
-    if annotations.get("nginx.ingress.kubernetes.io/auth-tls-verify-client") != "on":
-        raise RuntimeError(f"ingress {ingress_name} does not require a client certificate")
-    return {"ingress": ingress_name, "host": host, "tlsSecret": tls_secret,
-            "clientCaSecret": client_ca_secret, "mtls": True}
-
-
 def dns_record_url(dns_zone_resource_id: str, host: str) -> str:
     host_label = host.removesuffix(".korenet.cloud")
     return (
@@ -884,17 +835,15 @@ def delete_dns_a_record(token: str, dns_zone_resource_id: str, host: str) -> Non
             raise
 
 
-def ingress_controller_ipv4(kubeconfig: Path) -> str:
-    doc = kubectl_json(
-        kubeconfig, "get", "service", "ingress-nginx-controller", "-n", "ingress-nginx"
-    )
+def gateway_load_balancer_ipv4(kubeconfig: Path, namespace: str, service: str) -> str:
+    doc = kubectl_json(kubeconfig, "get", "service", service, "-n", namespace)
     ingress = (
         doc.get("status", {}).get("loadBalancer", {}).get("ingress") or []
     )
     for item in ingress:
         if item.get("ip"):
             return item["ip"]
-    raise RuntimeError("ingress-nginx-controller has no external IPv4 yet")
+    raise RuntimeError(f"service {service} has no LoadBalancer IPv4 yet")
 
 
 def provision_registry_rows(endpoint: str, bank: dict[str, Any],
@@ -1045,20 +994,7 @@ def main() -> int:
                 verify_rollout(kubeconfig, ns, agent_deploy),
                 verify_rollout(kubeconfig, ns, gateway_deploy),
             ]
-            evidence["ingress"] = verify_ingress(
-                kubeconfig,
-                ns,
-                gateway_deploy,
-                bank["gatewayHost"],
-                _binding_secret(
-                    resolved["bindings"], "tls", bank.get("tlsSecret")
-                ),
-                _binding_secret(
-                    resolved["bindings"], "clientCa", bank.get("clientCaSecret")
-                ),
-            )
-
-            ipv4 = ingress_controller_ipv4(kubeconfig)
+            ipv4 = gateway_load_balancer_ipv4(kubeconfig, ns, gateway_deploy)
             dns_token = get_azure_management_token()
             write_dns_a_record(dns_token, resolved["dnsZoneResourceId"],
                                bank["gatewayHost"], ipv4)
@@ -1066,7 +1002,7 @@ def main() -> int:
             evidence["gatewayHost"] = {
                 "host": bank["gatewayHost"],
                 "ipv4": ipv4,
-                "tlsTermination": "ingress-nginx",
+                "tlsTermination": "edge-gateway-uvicorn",
                 "clientCaSecret": _binding_secret(
                     resolved["bindings"], "clientCa", bank.get("clientCaSecret")
                 ),
