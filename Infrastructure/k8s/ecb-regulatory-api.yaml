@@ -66,6 +66,26 @@ spec:
                 secretKeyRef:
                   name: korenet-secrets
                   key: azure-client-secret
+            - name: ConnectionStrings__PostgresConnection
+              valueFrom:
+                secretKeyRef:
+                  name: korenet-secrets
+                  key: postgres-connection-string
+            - name: POSTGRES_CONNECTION_STRING
+              valueFrom:
+                secretKeyRef:
+                  name: korenet-secrets
+                  key: postgres-connection-string
+            - name: ConnectionStrings__KoreNetDb
+              valueFrom:
+                secretKeyRef:
+                  name: korenet-secrets
+                  key: postgres-connection-string
+            - name: ConnectionStrings__FabricDb
+              valueFrom:
+                secretKeyRef:
+                  name: korenet-secrets
+                  key: postgres-connection-string
             - name: ConnectionStrings__DefaultConnection
               valueFrom:
                 secretKeyRef:

@@ -771,7 +771,7 @@ def register_auth(
             flow = msal_app.initiate_auth_code_flow(
                 scopes=_get_m365_scopes(),
                 redirect_uri=callback_url,
-                prompt="select_account" if request.args.get("switch") == "1" else None,
+                prompt="select_account",
             )
             # Persist the OAuth state cookie through the round-trip to
             # login.microsoftonline.com; a non-permanent cookie here is the
@@ -818,45 +818,13 @@ def register_auth(
 
         msal_app = _build_msal_app(tenant_id, client_id, client_secret)
         try:
-            result = None
-            _last_exc = None
-            for _attempt in range(2):
-                try:
-                    result = msal_app.acquire_token_by_auth_code_flow(flow, auth_response)
-                    break
-                except json.JSONDecodeError as exc:
-                    _last_exc = exc
-                    log.warning(
-                        "OAuth token endpoint returned non-JSON response (attempt %d): %s",
-                        _attempt + 1, exc,
-                    )
-                    if _attempt == 0:
-                        time.sleep(1.5)
-            if result is None:
-                raise _last_exc
-        except json.JSONDecodeError as exc:
-            log.warning("OAuth token endpoint returned non-JSON response after retry: %s", exc)
-            return redirect(
-                url_for(
-                    "korenet_auth.login_page",
-                    error="Sign-in provider returned an invalid response — please try again",
-                )
-            )
+            result = msal_app.acquire_token_by_auth_code_flow(flow, auth_response)
         except ValueError as exc:
-            _msg = str(exc).lower()
-            if "state" in _msg or "nonce" in _msg:
-                log.warning("OAuth callback validation failed: %s", exc)
-                return redirect(
-                    url_for(
-                        "korenet_auth.login_page",
-                        error="State mismatch — possible CSRF",
-                    )
-                )
-            log.warning("OAuth callback validation failed (non-state): %s", exc)
+            log.warning("OAuth callback validation failed: %s", exc)
             return redirect(
                 url_for(
                     "korenet_auth.login_page",
-                    error="Sign-in failed validation — please try again",
+                    error="State mismatch — possible CSRF",
                 )
             )
         except Exception as exc:
@@ -1178,24 +1146,6 @@ def register_auth(
             return (
                 jsonify({"error": "unauthorized", "detail": "Authentication required"}),
                 401,
-            )
-
-        # Browser navigation reuses the existing Entra session when permitted.
-        if (
-            request.method == "GET"
-            and tenant_id
-            and client_id
-            and client_secret
-            and request.headers.get("Sec-Fetch-Dest", "document") == "document"
-            and "text/html" in request.headers.get("Accept", "")
-        ):
-            return redirect(
-                url_for(
-                    "korenet_auth.login_m365",
-                    next=_safe_ui_next_url(
-                        request.full_path if request.query_string else path
-                    ),
-                )
             )
 
         return redirect(f"/auth/login?next={path}")

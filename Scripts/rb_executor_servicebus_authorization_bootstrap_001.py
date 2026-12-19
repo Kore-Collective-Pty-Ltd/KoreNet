@@ -30,7 +30,7 @@ ROLE_DEFINITION_ID = "090c5cfd-751d-490a-894a-3ce6f1109419"
 ROLE_NAME = "Azure Service Bus Data Owner"
 SCOPE = (
     f"/subscriptions/{SUBSCRIPTION_ID}/resourceGroups/korenetprod/"
-    "providers/Microsoft.ServiceBus/namespaces/korenet-servicebus-premium"
+    "providers/Microsoft.ServiceBus/namespaces/korenet-servicebus"
 )
 ASSIGNMENT_ID = str(
     uuid.uuid5(

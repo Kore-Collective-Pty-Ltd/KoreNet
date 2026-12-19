@@ -322,7 +322,7 @@ TopologyDeployment:
   DryRun: false
 
 # ─── BIC DIRECTORY POPULATION ────────────────────────────────────────────────
-# IHostedService: Loads ~45,000 banks from BicDirectoryRegistry into SQL Server
+# IHostedService: Loads ~45,000 banks from BicDirectoryRegistry into PostgreSQL
 # Deploys topology, hydrates, runs pre-genesis → genesis → post-genesis →
 # remediation → sweep → GBCC autonomous control → notifications
 # Production only — no dry runs, no batching, all real data simultaneously

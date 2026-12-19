@@ -47,7 +47,7 @@ from .securities import (
     SecuritiesInventoryRegistry,
 )
 from .store import LedgerStore
-from .store_sql import build_ledger_store
+from .store_pg import build_ledger_store
 from .stress import StressScenario, StressTestEngine
 from .sweep import EndOfDaySweepEngine, SweepPlan
 from .telemetry import TelemetryEmitter, build_error_bus_sink

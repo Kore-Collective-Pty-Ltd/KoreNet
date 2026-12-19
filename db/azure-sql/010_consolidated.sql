@@ -955,7 +955,7 @@ CREATE TABLE [crm].[crm_payments] (
 
 IF OBJECT_ID(N'crm.crm_payroll_employees', 'U') IS NULL
 CREATE TABLE [crm].[crm_payroll_employees] (
-    [id] uniqueidentifier NOT NULL CONSTRAINT [DF_crm_payroll_employees_id] DEFAULT (NEWID()),
+    [id] uniqueidentifier NOT NULL,
     [employee_id] nvarchar(max) NOT NULL,
     [full_name] nvarchar(max) NOT NULL,
     [position] nvarchar(max) NOT NULL,

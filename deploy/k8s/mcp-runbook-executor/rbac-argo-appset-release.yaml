@@ -9,7 +9,7 @@ rules:
     resourceNames: ["korenet-umbrella-multicluster"]
     verbs: ["get", "patch", "update"]
   - apiGroups: ["argoproj.io"]
-    resources: ["applications", "applications/status"]
+    resources: ["applications"]
     resourceNames: ["korenet-akskoreneet"]
     verbs: ["get", "patch"]
 ---

@@ -5,9 +5,6 @@
 -- DDL and translated to T-SQL. Idempotent: safe to re-apply.
 -- Applied to KoreNetProd; this file is the canonical record.
 
-IF NOT EXISTS (SELECT 1 FROM sys.schemas WHERE name='koreid_control') EXEC('CREATE SCHEMA [koreid_control]');
-GO
-
 -- ---------------------------------------------------------------------------
 -- koreid_control.forced_settlement_attempts
 -- Source: korenet_fabric.koreid_control.forced_settlement_attempts (0 rows)

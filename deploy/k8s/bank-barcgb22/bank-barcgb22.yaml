@@ -1,0 +1,15 @@
+apiVersion: v1
+kind: Namespace
+metadata:
+  annotations:
+      {"apiVersion":"v1","kind":"Namespace","metadata":{"annotations":{},"labels":{"app.kubernetes.io/part-of":"korenet-bank-edge","korenet.cloud/bank-bic":"barcgb22"},"name":"bank-barcgb22"}}
+  labels:
+    app.kubernetes.io/part-of: korenet-bank-edge
+    korenet.cloud/bank-bic: barcgb22
+    kubernetes.io/metadata.name: bank-barcgb22
+  name: bank-barcgb22
+spec:
+  finalizers:
+  - kubernetes
+status:
+  phase: Active

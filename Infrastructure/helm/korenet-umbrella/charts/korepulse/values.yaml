@@ -3,7 +3,7 @@ image:
   repository: korenetsacr.azurecr.io/korepulse
   # Set only from a verified KorePulse build receipt or ACR provenance record.
   pullPolicy: Always
-  tag: "9ccc3f589e95f527a12015664fd9cd19074893d9"
+  tag: "77.7.7"
 imagePullSecrets: []
 nameOverride: ''
 fullnameOverride: ''

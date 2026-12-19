@@ -72,9 +72,6 @@ namespace KoreNet.API.Models
         public string BeneficiaryName { get; set; } = string.Empty;
         public string? NostroAccountOverride { get; set; }
         public string? TreasuryAccountOverride { get; set; }
-        /// <summary>Optional payment-specific GL account override. When absent, GL posting
-        /// resolves through exact mapping → bank auto-resolution → currency default → suspense.</summary>
-        public string? GlAccountOverride { get; set; }
         public string SettlementRail { get; set; } = "SAMOS";
         public string Actor { get; set; } = "SYSTEM";
         public bool RunPrePaymentTest { get; set; } = true;
@@ -175,18 +172,6 @@ namespace KoreNet.API.Models
         public string Currency { get; set; } = string.Empty;
         public string Status { get; set; } = string.Empty;
         public DateTime PostedAt { get; set; }
-
-        /// <summary>GL account actually selected for the posting.</summary>
-        public string GlAccount { get; set; } = string.Empty;
-        /// <summary>Human/audit transparent resolution tier, for example TIER_2_BANK_AUTO_RESOLUTION.</summary>
-        public string GlResolutionTier { get; set; } = string.Empty;
-        public int GlResolutionTierNumber { get; set; }
-        /// <summary>Originally requested or unresolved payment/bank/currency reference.</summary>
-        public string OriginalGlAccountReference { get; set; } = string.Empty;
-        /// <summary>Backing source row/service/config that supplied the resolved account.</summary>
-        public string GlResolutionSource { get; set; } = string.Empty;
-        /// <summary>Ordered tier decisions and lookup outcomes; never hidden when fallback occurs.</summary>
-        public List<string> GlResolutionProvenance { get; set; } = new();
     }
 
     // ── Batch Settlement ──

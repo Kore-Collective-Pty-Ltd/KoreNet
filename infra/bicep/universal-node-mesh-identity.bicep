@@ -33,7 +33,7 @@ param acrName string = 'korenetsacr'
 param eventingResourceGroupName string = 'korenetprod'
 
 @description('Service Bus namespace used for canonical events.')
-param serviceBusNamespaceName string = 'korenet-servicebus-premium'
+param serviceBusNamespaceName string = 'korenet-servicebus'
 
 @description('Event Hubs namespace used for mirrored events.')
 param eventHubsNamespaceName string = 'korenet-eventhub-ns'

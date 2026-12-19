@@ -6,7 +6,6 @@ using System.Text.Json;
 using System.Threading;
 using System.Threading.Tasks;
 using Azure.Messaging.ServiceBus;
-using Common.Fabric.Messaging;
 using Common.Fabric.RetroOps.Models;
 using Microsoft.Extensions.Logging;
 
@@ -53,7 +52,6 @@ namespace Common.Fabric.RetroOps.DLQ
                     }
                 };
 
-                EventEnvelopeStamping.Apply(serviceBusMessage, message, "service:retroops-dlq");
                 await _sender.SendMessageAsync(serviceBusMessage, cancellationToken);
 
                 lock (_bufferLock)
@@ -95,8 +93,6 @@ namespace Common.Fabric.RetroOps.DLQ
                         CorrelationId = message.CorrelationId,
                         Subject = $"retro-ops-exception:{message.Stage}"
                     };
-
-                    EventEnvelopeStamping.Apply(serviceBusMessage, message, "service:retroops-dlq");
 
                     if (!batch.TryAddMessage(serviceBusMessage))
                     {

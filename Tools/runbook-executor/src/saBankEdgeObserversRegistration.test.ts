@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 
 describe('seven-bank shadow observer rollout registration', () => {
-  const source = readFileSync(join(__dirname, 'index.ts'), 'utf8').replace(/\r\n/g, '\n');
+  const source = readFileSync(join(__dirname, 'index.ts'), 'utf8');
   const repoRoot = resolve(__dirname, '../../..');
   const dockerfile = readFileSync(join(repoRoot, 'Tools/runbook-executor/Dockerfile'), 'utf8');
   const spec = readFileSync(

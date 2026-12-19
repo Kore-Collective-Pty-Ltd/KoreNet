@@ -1,5 +1,4 @@
 using System.Diagnostics;
-using Common.Fabric.Messaging;
 using System.Text.Json;
 using Azure.Messaging.ServiceBus;
 using KoreNet.Governance.Enums;
@@ -93,7 +92,6 @@ public sealed class SentinelEscalationHandler
             message.TimeToLive = TimeSpan.FromHours(24); // KillSwitch messages persist longer
         }
 
-        EventEnvelopeStamping.Apply(message, escalationPayload, "service:korenet-omegaengine"); // PUB-05
         await sender.SendMessageAsync(message, ct);
 
         _logger.LogCritical(
@@ -135,7 +133,6 @@ public sealed class SentinelEscalationHandler
         message.ApplicationProperties["Source"] = "KoreNet.GovernanceEngine";
         message.ApplicationProperties["Priority"] = "Critical";
 
-        EventEnvelopeStamping.Apply(message, krptPayload, "service:korenet-omegaengine"); // PUB-05
         await sender.SendMessageAsync(message, ct);
 
         _logger.LogCritical("KRPT trigger sent for {TransactionId} — {ReasonCode}", verdict.TransactionId, verdict.ReasonCode);

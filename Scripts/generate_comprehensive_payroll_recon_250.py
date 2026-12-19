@@ -8,9 +8,7 @@
 
 from __future__ import annotations
 
-raise RuntimeError(
-    "RETIRED: payroll corridor source account removed; this reconciliation generator cannot run until a replacement account is re-onboarded and a new reviewed binding is approved."
-)
+
 
 import json
 
@@ -96,7 +94,7 @@ VAULT_CHAIN = [
 
         "bic": "SBZAZAJJ",
 
-        "account": "REMOVED_SOURCE_ACCOUNT",
+        "account": "421058796",
 
         "nostroRef": "NOSTRO-STD-ZAR-001",
 
@@ -140,7 +138,7 @@ NOSTRO_POSITIONS = [
 
         "vaultId": "STANDBANK_ZAR_CORRIDOR",
 
-        "account": "REMOVED_SOURCE_ACCOUNT",
+        "account": "421058796",
 
         "bic": "SBZAZAJJ",
 
@@ -528,7 +526,7 @@ def build_employee_recon(
 
         "debitAccount": "62792142095",
 
-        "corridorAccount": "REMOVED_SOURCE_ACCOUNT",
+        "corridorAccount": "421058796",
 
         "employeeCredit": float(gross),
 

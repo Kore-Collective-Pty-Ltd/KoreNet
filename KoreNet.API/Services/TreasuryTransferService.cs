@@ -162,7 +162,6 @@ namespace KoreNet.API.Services
             var candidates = await _context.TreasuryTransfers
                 .Where(t =>
                     t.TransferType != KoreNet.API.Services.CoreLedger.CoreLedgerDeposits.TransferType &&
-                    t.TransferType != "CORE_LEDGER_POSTING" &&
                     (t.MovementStatus == "PENDING" ||
                      t.MovementStatus == "PROCESSING") &&
                     (t.ProcessingLeaseUntil == null || t.ProcessingLeaseUntil < now))

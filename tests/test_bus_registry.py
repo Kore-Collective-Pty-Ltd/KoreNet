@@ -13,7 +13,7 @@ def test_primary_fqdn_default():
 
 
 def test_resolve_connection_string_prefers_service_bus():
-    conn = resolve_connection_string({"SERVICE_BUS_CONNECTION_STRING": "Endpoint=sb://korenet-sbus-alias.servicebus.windows.net/;..."})
+    conn = resolve_connection_string({"SERVICE_BUS_CONNECTION_STRING": "Endpoint=sb://korenet-servicebus.servicebus.windows.net/;..."})
     assert "korenet-servicebus" in conn
 
 

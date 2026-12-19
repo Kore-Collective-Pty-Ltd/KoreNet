@@ -18,7 +18,6 @@ import random
 import re
 import time
 import uuid
-from decimal import Decimal
 from typing import Any, Dict, Optional
 
 import httpx
@@ -98,14 +97,6 @@ def _merged_event_fields(event: Dict[str, Any]) -> Dict[str, Any]:
     entry = event.get("entry")
     if isinstance(entry, dict):
         merged.update(entry)
-    # Replay/fan-out envelopes wrap the original event under "payload"
-    # (Scripts/fanout_rail_events.py, publish_rail_events.py). Merge it at low
-    # precedence so account/amount/reference fields buried one level down are
-    # still visible to identity extraction — the untouched wrapper remains the
-    # upstreamPayload either way.
-    payload = event.get("payload")
-    if isinstance(payload, dict):
-        merged.update(payload)
     merged.update({
         k: v for k, v in event.items()
         if k not in ("raw", "canonical", "entry")
@@ -119,16 +110,6 @@ def _first_text(fields: Dict[str, Any], *keys: str) -> str:
         if value is not None and str(value).strip():
             return str(value).strip()
     return ""
-
-
-def _exact_decimal_amount(value: Any) -> Any:
-    if value is None or isinstance(value, (str, bool)):
-        return value
-    if isinstance(value, (int, float, Decimal)):
-        decimal_value = Decimal(str(value))
-        if decimal_value.is_finite():
-            return format(decimal_value, "f")
-    return value
 
 
 def _event_type(fields: Dict[str, Any]) -> str:
@@ -249,12 +230,6 @@ def build_statement_doc(
     amount = raw.get("amount") if isinstance(raw, dict) else None
     if amount is None:
         amount = canonical.get("amount") or entry.get("amount")
-    if amount is None:
-        # Last resort: the merged field view — covers replay envelopes whose
-        # amount lives under "payload" and flat events that carry it at top
-        # level alongside account/direction.
-        amount = fields.get("amount")
-    amount = _exact_decimal_amount(amount)
     account = (
         canonical.get("account")
         or (raw.get("account") if isinstance(raw, dict) else None)
@@ -298,12 +273,7 @@ def build_statement_doc(
         or _fallback_statement_reference(bank_key, event, fields),
         "bankName": bank_key,
         "nodeId": node_id,
-        "currency": (
-            canonical.get("currency")
-            or entry.get("currency")
-            or fields.get("currency")
-            or ""
-        ),
+        "currency": canonical.get("currency") or entry.get("currency", ""),
         "entries": [entry_doc],
         "upstreamPayload": raw
         if isinstance(raw, str)
@@ -317,83 +287,14 @@ def sign(secret: str, body: bytes) -> str:
     ).hexdigest()
 
 
-# Mirrors the ingestor's mandatory bank-api contract
-# (ici.parsers.parse_bank_api_statement / _api_amount) closely enough to predict
-# a guaranteed 422 without spending the POST. The ingestor stays the authority —
-# this only decides whether a rail-events message is even a bank-api statement
-# observation worth forwarding.
-_DOC_MONEY_RE = re.compile(r"^-?\d+(?:\.\d+)?$")
-_DOC_INSTRUCTION_ECHO = "INSTRUCTION_ECHO"
-
-
-def statement_doc_error(doc: Dict[str, Any]) -> Optional[str]:
-    """Reason the ingestor would reject this statement doc, or None if valid.
-
-    rail-events is a broadcast firehose: per-bank subscriptions see payment
-    instructions, replay envelopes, statement summaries and alert events — most
-    of which are NOT bank-api statement observations and can never satisfy the
-    ingestor's strict contract (account + per-entry amount + CRDT/DBIT-or-echo
-    typing). Forwarding them only burns the delivery budget into the DLQ.
-    """
-    if not str(doc.get("account") or "").strip():
-        return "bank-api statement has no account"
-    if not str(doc.get("statementReference") or "").strip():
-        return "bank-api statement has no statementReference"
-    if not str(doc.get("bankName") or "").strip():
-        return "bank-api statement has no bankName"
-    entries = doc.get("entries")
-    if not isinstance(entries, list) or not entries:
-        return "bank-api statement has no entries"
-    for i, entry in enumerate(entries, start=1):
-        if not isinstance(entry, dict):
-            return f"bank-api entry {i} is not an object"
-        amount = entry.get("amount")
-        if amount is None or isinstance(amount, bool):
-            return f"bank-api entry {i} has no usable amount"
-        if isinstance(amount, float):
-            return (
-                f"bank-api entry {i} amount is a float; send the exact "
-                "decimal as a string"
-            )
-        if not _DOC_MONEY_RE.fullmatch(str(amount).strip().replace(",", "")):
-            return f"bank-api entry {i} has no usable amount"
-        cd = str(entry.get("creditDebit") or "").strip().upper()
-        is_echo = (
-            str(entry.get("transactionType") or "").strip().upper()
-            == _DOC_INSTRUCTION_ECHO
-        )
-        if is_echo:
-            if cd:
-                return (
-                    f"bank-api entry {i} instruction echo must not carry "
-                    "creditDebit"
-                )
-        elif cd not in ("CRDT", "DBIT"):
-            return (
-                f"bank-api entry {i} creditDebit must be CRDT or DBIT, "
-                f"got {cd!r}"
-            )
-    return None
-
-
 def post_statement(
-    ingestor_url: str,
-    event: Dict[str, Any],
-    cfg_bank_key: str,
-    node_id: str,
-    doc: Optional[Dict[str, Any]] = None,
+    ingestor_url: str, event: Dict[str, Any], cfg_bank_key: str, node_id: str
 ) -> Dict[str, Any]:
-    """Serialise + sign + POST. Raises on transport or ingestor error.
-
-    ``doc`` may carry a pre-built statement document (e.g. one already
-    validated by :func:`statement_doc_error`); when omitted it is built from
-    ``event`` exactly as before.
-    """
+    """Serialise + sign + POST. Raises on transport or ingestor error."""
     secret = os.environ.get("ICI_WEBHOOK_SECRET", "")
     if not secret:
         raise RuntimeError("ICI_WEBHOOK_SECRET not configured")
-    if doc is None:
-        doc = build_statement_doc(cfg_bank_key, node_id, event)
+    doc = build_statement_doc(cfg_bank_key, node_id, event)
     body = json.dumps(doc, separators=(",", ":"), sort_keys=True).encode("utf-8")
     correlation_id = str(uuid.uuid4())
     resp = _post_with_retry(

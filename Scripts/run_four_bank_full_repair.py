@@ -67,6 +67,16 @@ SIGNATORIES = [
 
 BANKS: List[Dict[str, str]] = [
     {
+        "bank": "Standard Bank",
+        "swift": "SBZAZAJJ",
+        "corridor": "STANDBANK_ZAR_CORRIDOR",
+        "account": "421058796",
+        "slug": "standard-bank",
+        "name": "Standard Bank of South Africa",
+        "country": "ZA",
+        "currency": "ZAR",
+    },
+    {
         "bank": "FNB",
         "swift": "FIRNZAJJ",
         "corridor": "FIRNZAJJ_CORRIDOR",

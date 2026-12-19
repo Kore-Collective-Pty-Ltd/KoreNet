@@ -33,7 +33,7 @@ Monitored by Sentinel Tier-B · 2-Signatory Quorum
 - `README.md` · `INSTRUCTIONS.md` · `QUICK_START.md` — integration guides.
 - `CREDENTIALS.txt` — env-var-friendly summary of every credential.
 - `client_config.yaml` — machine-readable tenant config.
-- `certificates/` — KoreNet mTLS CA G3 + 4096-bit RSA client cert
+- `certificates/` — KoreNet Issuing CA G1 + 4096-bit RSA client cert
   (`abn-amro-client.crt`, `.key`, `.pem`, `.pfx`, `.fullchain.pem`).
 - `openapi_docs/` — Core KoreNet specs + tenant rails spec.
 

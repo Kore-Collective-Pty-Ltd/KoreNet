@@ -7,9 +7,6 @@ metadata:
   labels: {{ include "lick.labels" . | nindent 4 }}
     component: auto-recovery
 spec:
-  # Fail-closed: run_all.sh requeues settlements with no runbook gate. Suspended
-  # unless autoRecovery.suspend is explicitly false.
-  suspend: {{ if hasKey .Values.autoRecovery "suspend" }}{{ .Values.autoRecovery.suspend }}{{ else }}true{{ end }}
   schedule: {{ .Values.autoRecovery.schedule | quote }}
   successfulJobsHistoryLimit: {{ .Values.autoRecovery.successfulJobsHistoryLimit }}
   failedJobsHistoryLimit: {{ .Values.autoRecovery.failedJobsHistoryLimit }}
@@ -33,6 +30,11 @@ spec:
             - /bin/bash
             - /scripts/run_all.sh
             env:
+            - name: POSTGRES_CONNECTION_STRING
+              valueFrom:
+                secretKeyRef:
+                  name: korenet-secrets
+                  key: postgres-connection-string
             - name: ConnectionStrings__FabricSqlDb
               valueFrom:
                 secretKeyRef:

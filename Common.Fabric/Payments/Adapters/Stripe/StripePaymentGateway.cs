@@ -21,7 +21,7 @@ namespace Common.Fabric.Payments.Adapters.Stripe
         public StripePaymentGateway(ILogger<StripePaymentGateway> logger)
         {
             _logger = logger;
-            _secretClient = new SecretClient(new Uri(VaultUri), global::Common.Fabric.Security.AzureCredentialFactory.Create());
+            _secretClient = new SecretClient(new Uri(VaultUri), new DefaultAzureCredential());
         }
 
         private async Task<string> GetApiKeyAsync(CancellationToken ct)

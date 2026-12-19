@@ -32,7 +32,7 @@ public static class DependencyInjectionExtensions
     public static IServiceCollection AddSentinelCore(this IServiceCollection services, IConfiguration configuration)
     {
         services.Configure<SentinelConfig>(configuration.GetSection("Sentinel"));
-        services.AddSingleton(provider =>
+        services.AddSingleton(provider => 
             configuration.GetSection("Sentinel").Get<SentinelConfig>() ?? new SentinelConfig());
 
         services.AddHttpClient<SentinelTriggerProcessor>(client =>
@@ -65,7 +65,7 @@ public static class DependencyInjectionExtensions
         services.AddScoped<IForceAccessService, ForceAccessService>();
         services.AddScoped<IInvisibleHandService, InvisibleHandService>();
         services.AddScoped<IMultiAgentOrchestrator, MultiAgentOrchestrator>();
-
+        
         services.AddScoped<KoreAIChecker, KoreAICheckerImpl>();
         services.AddHttpClient<ISniffSniffDetector, SniffSniffDetector>(client =>
         {
@@ -75,7 +75,7 @@ public static class DependencyInjectionExtensions
                 sniffUri = new Uri("https://watchdog.korenet.cloud/sniff");
             client.BaseAddress = sniffUri;
         });
-
+        
         services.AddScoped<IQuantumBarclaysService, QuantumBarclaysService>();
         services.AddScoped<IBarclaysQuantumService, BarclaysQuantumService>();
         services.AddScoped<ISmartContractBridgeService, SmartContractBridgeService>();
@@ -94,7 +94,7 @@ public static class DependencyInjectionExtensions
         services.AddScoped<IBankOfAmericaService, BankOfAmericaService>();
         services.AddScoped<ICapitecService, CapitecService>();
         services.AddScoped<IPaymentRoutingService, PaymentRoutingService>();
-
+        
         services.AddHttpClient<NowPaymentsService>(client =>
         {
             client.BaseAddress = new Uri("https://api.nowpayments.io");
@@ -112,7 +112,7 @@ public static class DependencyInjectionExtensions
         services.AddHttpClient<KCSASasginService>();
         services.AddHttpClient<BankOfAmericaService>();
         services.AddHttpClient<CapitecService>();
-
+        
         services.AddSingleton<IEnhancedKeyVaultMonitoringService, EnhancedKeyVaultMonitoringService>();
         services.TryAddSingleton<TokenCredential>(_ => new DefaultAzureCredential(
             new DefaultAzureCredentialOptions
@@ -140,7 +140,7 @@ public static class DependencyInjectionExtensions
         {
             services.AddHostedService(provider => provider.GetRequiredService<AutomatedSecretRotationService>());
         }
-
+        
         services.AddScoped<IKeyVaultService, KeyVaultService>();
         services.AddScoped<IBarclaysPdfService, BarclaysPdfService>();
 
@@ -158,13 +158,13 @@ public static class DependencyInjectionExtensions
         services.AddScoped<IHSBCDissolvedFundsService, HSBCDissolvedFundsService>();
         services.AddScoped<IPACSProcessingService, PACSProcessingService>();
         services.AddScoped<IKoreIDValidationService, KoreIDValidationService>();
-
+        
         services.AddScoped<IKoreConXService, KoreConXService>();
         services.AddSingleton<DefraudSniffAI>();
 
         services.AddScoped<MASSOrchestrationService>();
         services.AddHttpClient<MASSOrchestrationService>();
-
+        
         services.AddScoped<QuantumIntegrationService>();
         services.AddScoped<MASSAIDEService>();
         services.AddScoped<MASSSATService>();
@@ -177,29 +177,29 @@ public static class DependencyInjectionExtensions
         services.AddHttpClient<MASSFIATBRIDGEService>();
 
         services.Configure<MASSConfiguration>(configuration.GetSection("MASS"));
-
+        
         services.AddScoped<ISovereignBiometricService, SovereignBiometricService>();
-
+        
         services.AddScoped<Biometric.IMultiModalBiometricService, Biometric.MultiModalBiometricService>();
         services.AddHttpClient<Biometric.MultiModalBiometricService>();
-
+        
         services.AddScoped<Compliance.IComplianceIntegrationService, Compliance.ComplianceIntegrationService>();
         services.AddHttpClient<Compliance.ComplianceIntegrationService>();
-
+        
         services.AddScoped<Integration.IKoreNetEcosystemService, Integration.KoreNetEcosystemService>();
         services.AddHttpClient<Integration.KoreNetEcosystemService>();
-
+        
         services.AddScoped<Integration.IBankingIntegrationService, Integration.BankingIntegrationService>();
         services.AddHttpClient<Integration.BankingIntegrationService>();
-
-        services.AddScoped<Sentinel.Core.Services.Security.IPrivacyPreservingService, Sentinel.Core.Services.Security.PrivacyPreservingService>();
-
+        
+        services.AddScoped<Security.IPrivacyPreservingService, Security.PrivacyPreservingService>();
+        
         services.AddScoped<Blockchain.IBlockchainIntegrationService, Blockchain.BlockchainIntegrationService>();
         services.AddHttpClient<Blockchain.BlockchainIntegrationService>();
-
+        
         services.AddScoped<SmartContract.ISmartContractComplianceService, SmartContract.SmartContractComplianceService>();
         services.AddHttpClient<SmartContract.SmartContractComplianceService>();
-
+        
         services.AddScoped<Orchestration.IOrchestrationService, Orchestration.OrchestrationService>();
         services.AddScoped<Monitoring.IMonitoringService, Monitoring.MonitoringService>();
         services.AddScoped<Validation.IValidationService, Validation.ValidationService>();
@@ -262,22 +262,22 @@ public class KoreAICheckerImpl : KoreAIChecker
     public async Task<ApprovalResult> ValidateTriggerAsync(KrptTrigger trigger)
     {
         var riskAssessment = await _httpClient.PostAsJsonAsync(
-            $"{_config.WatchdogEndpoint}/assess",
+            $"{_config.WatchdogEndpoint}/assess", 
             new {
                 trigger.Type,
                 trigger.SignerId,
                 PayloadType = trigger.Payload.ValueKind.ToString()
             });
-
+        
         if (riskAssessment.IsSuccessStatusCode)
         {
-            return await riskAssessment.Content.ReadFromJsonAsync<ApprovalResult>()
+            return await riskAssessment.Content.ReadFromJsonAsync<ApprovalResult>() 
                 ?? new ApprovalResult { IsApproved = false, Reason = "Invalid response" };
         }
 
-        return new ApprovalResult
-        {
-            IsApproved = false,
+        return new ApprovalResult 
+        { 
+            IsApproved = false, 
             Reason = "Watchdog service unavailable",
             RiskScore = 1.0
         };

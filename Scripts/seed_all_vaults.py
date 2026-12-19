@@ -12,7 +12,6 @@ import os
 import re
 import sys
 from datetime import datetime, timezone
-from decimal import Decimal, InvalidOperation
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
@@ -89,43 +88,13 @@ def _load_rtn_corridor_vault_defs(seen_ids):
 
 
 def _num(value):
-    """Parse a numeric balance field exactly; returns 0 for non-numeric strings."""
+    """Parse a numeric balance field; returns 0 for non-numeric strings."""
     if value is None:
-        return Decimal("0")
+        return 0
     try:
-        return Decimal(str(value))
-    except (InvalidOperation, TypeError, ValueError):
-        return Decimal("0")
-
-
-def _limit(value, ratio: str):
-    """Calculate positive vault limits without binary-float cent drift."""
-    return Decimal(str(value)) * Decimal(ratio)
-
-
-VAULT_TYPE_VALUES = {
-    "standard": 0,
-    "paylockx": 1,
-    "institutional": 2,
-    "sovereign": 3,
-    "reserve": 4,
-    "perpetual": 5,
-    "callable": 6,
-    "operational": 7,
-}
-
-
-def _vault_type_value(value, *, default=1):
-    """Resolve a declaration vault type to the canonical Fabric enum value."""
-    if value is None:
-        return default
-    if isinstance(value, int) and 0 <= value <= 7:
-        return value
-    if isinstance(value, str):
-        key = value.strip().lower()
-        if key in VAULT_TYPE_VALUES:
-            return VAULT_TYPE_VALUES[key]
-    raise ValueError(f"unsupported vault type: {value!r}")
+        return float(value)
+    except (TypeError, ValueError):
+        return 0
 
 
 def _load_external_vault_defs(seen_ids):
@@ -170,7 +139,7 @@ def _load_external_vault_defs(seen_ids):
                     "name": reg.get("vaultName") or f"{vid} — {reg.get('bank', '')}",
                     "currency": currency,
                     "balance": balance,
-                    "type": _vault_type_value(reg.get("vaultType") or reg.get("vault_type")),
+                    "type": 1,
                     "owner": (reg.get("bank") or "korenet-registered")
                     .lower()
                     .replace(" ", "-"),
@@ -208,11 +177,7 @@ def _load_external_vault_defs(seen_ids):
                             "name": entry.get("vault_name") or vid,
                             "currency": entry.get("currency", "USD"),
                             "balance": balance,
-                            "type": _vault_type_value(
-                                entry.get("vault_type")
-                                or entry.get("vaultType")
-                                or doc.get("canonicalVaultType")
-                            ),
+                            "type": 1,
                             "owner": (entry.get("bank_name") or "korenet-paired")
                             .lower()
                             .replace(" ", "-"),
@@ -1437,8 +1402,8 @@ def seed_vaults():
                 """
                 UPDATE fabric.Vaults SET
                     VaultName = ?, Balance = ?, Currency = ?, LastModified = ?,
-                    IsLocked = COALESCE(CAST(? AS bit), IsLocked),
-                    RegulatoryComplianceLevel = COALESCE(CAST(? AS nvarchar(max)), RegulatoryComplianceLevel)
+                    IsLocked = COALESCE(?, IsLocked),
+                    RegulatoryComplianceLevel = COALESCE(?, RegulatoryComplianceLevel)
                 WHERE Id = ?;
                 IF @@ROWCOUNT = 0
                 INSERT INTO fabric.Vaults (Id, VaultName, Currency, Balance,
@@ -1471,9 +1436,9 @@ def seed_vaults():
                     0 if is_locked is None else (1 if is_locked else 0),
                     v["owner"],
                     compliance or "TIER_A",
-                    _limit(v["balance"], "0.1"),  # daily limit 10%
-                    _limit(v["balance"], "0.5"),  # weekly limit 50%
-                    _limit(v["balance"], "0.04"),  # per-tx limit 4%
+                    v["balance"] * 0.1,  # daily limit 10%
+                    v["balance"] * 0.5,  # weekly limit 50%
+                    v["balance"] * 0.04,  # per-tx limit 4%
                     now,
                     now,
                 ),
@@ -1488,9 +1453,7 @@ def seed_vaults():
             cur.execute(
                 """
                 UPDATE korenet.vaults SET
-                    vault_name = ?, balance = ?, currency = ?, last_modified = ?,
-                    is_locked = COALESCE(CAST(? AS bit), is_locked),
-                    regulatory_compliance_level = COALESCE(CAST(? AS nvarchar(100)), regulatory_compliance_level)
+                    vault_name = ?, balance = ?, currency = ?, last_modified = ?
                 WHERE id = ?;
                 IF @@ROWCOUNT = 0
                 INSERT INTO korenet.vaults (id, vault_name, currency, balance,
@@ -1500,7 +1463,7 @@ def seed_vaults():
                     enable_infinity_features, enable_drawdown_management,
                     enable_immediate_settlement, is_pay_lockx_vault,
                     custodian, created_at, last_modified)
-                VALUES (?, ?, ?, ?, ?, ?, ?, 0, 0, ?, 3,
+                VALUES (?, ?, ?, ?, ?, 0, ?, 0, 0, 'TIER_A', 3,
                     ?, ?, ?, 1, 1, 1, 0,
                     'KoreNet Custody', ?, ?)
             """,
@@ -1509,20 +1472,16 @@ def seed_vaults():
                     v["balance"],
                     v["currency"],
                     now,
-                    is_locked,
-                    compliance,
                     v["id"],
                     v["id"],
                     v["name"],
                     v["currency"],
                     v["balance"],
                     v["type"],
-                    0 if is_locked is None else (1 if is_locked else 0),
                     v["owner"],
-                    compliance or "TIER_A",
-                    _limit(v["balance"], "0.1"),
-                    _limit(v["balance"], "0.5"),
-                    _limit(v["balance"], "0.04"),
+                    v["balance"] * 0.1,
+                    v["balance"] * 0.5,
+                    v["balance"] * 0.04,
                     now,
                     now,
                 ),
