@@ -37,6 +37,8 @@ spec:
               containerPort: 50051
               protocol: TCP
           env:
+            - name: SweepWorkers__AckRetrieval__Enabled
+              value: "false"
             - name: ASPNETCORE_ENVIRONMENT
               value: {{ .Values.env.ASPNETCORE_ENVIRONMENT | quote }}
             - name: LICK_VARIANT

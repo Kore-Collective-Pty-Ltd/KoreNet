@@ -157,7 +157,11 @@ install_monitoring() {
             --set prometheus.prometheusSpec.retention=30d \
             --set grafana.persistence.enabled=true \
             --set grafana.persistence.size=10Gi \
+<<<<<<< origin/main
+            --set grafana.adminPassword=admin123 \
+=======
             --set grafana.adminPassword="${GRAFANA_ADMIN_PASSWORD:?GRAFANA_ADMIN_PASSWORD must be set from Key Vault}" \
+>>>>>>> e825439803fa980310c513c4d8e9dcba54a47a0f
             --wait --timeout=10m
         log_info "Monitoring stack installed successfully"
     else

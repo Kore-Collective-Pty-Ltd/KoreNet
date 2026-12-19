@@ -76,7 +76,7 @@
     },
     {
       "ref": "config/usettl/pairing-manifests/dev-bank-maldives.json",
-      "sha256": "2ad007f5584b8bdb75aee4cc2d44d1e35e65598b40df1a9c780383072c8acd9d",
+      "sha256": "ae75fb71d1bc1f30903313e81a7ebdc913ae567d8415cc00094685c0405771dc",
       "kind": "ksscp-pairing-manifest"
     },
     {
@@ -96,15 +96,15 @@
   "routing": {
     "subject": "usettl.member.node.state",
     "partitionKey": "dev-bank-maldives",
-    "namespace": "korenet-servicebus",
+    "namespace": "korenet-servicebus-premium",
     "topic": "usettl-member-events",
     "messageIdSource": "eventId",
     "publishState": "PUBLISHABLE",
     "topicNote": "Provisioned by infra/bicep/usettl-member-servicebus.bicep; publish receipts are recorded under artifacts/usettl/member-envelope-publish."
   },
-  "eventId": "4c1b5a61-e12a-5b4a-b2a5-270e4426ae1a",
-  "eventTimeUtc": "2026-12-08T05:23:33Z",
-  "correlationId": "128116e7-a6da-59c6-afb0-a5ae0bdb1b1f",
-  "runId": "a7341bcc-fb69-58aa-b475-85d96c427ef1",
-  "idempotencyKey": "1f5751c6e123e7f3613c0b6ee5d54079480e2a0d53c4e1244a1f68c54baf155e"
+  "eventId": "925294d1-bcde-5179-b20a-0a4c13235f85",
+  "eventTimeUtc": "2026-12-18T04:22:56Z",
+  "correlationId": "02ea1dd8-82a9-544c-b8ba-28eafe44501d",
+  "runId": "76cc7c42-2db9-567e-8697-01832f558108",
+  "idempotencyKey": "a754796b9dbb4dbd45a5fde03b0f637add9c9edba50b063ec63fdf782d23c194"
 }

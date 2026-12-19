@@ -378,6 +378,31 @@ def _load_dotenv() -> None:
 
 
 def _database_url() -> str | None:
+<<<<<<< origin/main
+    for key in (
+        "CRM_DATABASE_URL",
+        "KORENET_CRM_PG_CONNECTION_STRING",
+        "DATABASE_URL",
+        "KORENET_CRM_DATABASE_URL",
+        "POSTGRES_URL",
+    ):
+        val = os.environ.get(key, "").strip()
+        if val:
+            return val
+    return None
+
+
+async def _load_profile_from_crm(employee_id: str) -> dict | None:
+    import asyncpg
+
+    url = _database_url()
+    if not url:
+        return None
+    conn = await asyncpg.connect(url)
+    try:
+        emp = await conn.fetchrow(
+            "SELECT * FROM crm_payroll_employees WHERE employee_id=$1", employee_id
+=======
     """Azure SQL (crm schema) connection string, or None when unset (optional)."""
     val = os.environ.get("KORENET_CRM_SQL_CONNECTION_STRING", "").strip()
     if val:
@@ -400,21 +425,43 @@ async def _load_profile_from_crm(employee_id: str) -> dict | None:
     try:
         emp = conn.fetchrow(
             "SELECT * FROM crm.crm_payroll_employees WHERE employee_id=$1", employee_id
+>>>>>>> e825439803fa980310c513c4d8e9dcba54a47a0f
         )
         if not emp:
             return None
         emp_dict = {k: emp[k] for k in emp.keys()}
+<<<<<<< origin/main
+        ben_rows = await conn.fetch(
+=======
         ben_rows = conn.fetch(
+>>>>>>> e825439803fa980310c513c4d8e9dcba54a47a0f
             """SELECT eb.*, bs.name, bs.category, bs.description, bs.value_type,
                       bs.value_usd AS scheme_value_usd, bs.pct_salary, bs.token_amount,
                       bs.taxable, bs.eligibility,
                       COALESCE(eb.override_value, bs.value_usd) AS effective_value_usd
+<<<<<<< origin/main
+               FROM crm_employee_benefits eb
+               JOIN crm_benefit_schemes bs ON bs.scheme_code = eb.scheme_code
+=======
                FROM crm.crm_employee_benefits eb
                JOIN crm.crm_benefit_schemes bs ON bs.scheme_code = eb.scheme_code
+>>>>>>> e825439803fa980310c513c4d8e9dcba54a47a0f
                WHERE eb.employee_id = $1 AND eb.status = 'ACTIVE'
                ORDER BY bs.category, bs.name""",
             employee_id,
         )
+<<<<<<< origin/main
+        salary = float(emp_dict.get("salary_usd") or 0)
+        benefits = [dict(r) for r in ben_rows]
+        for row in benefits:
+            if row.get("value_type") == "PCT_SALARY":
+                row["effective_value_usd"] = round(
+                    salary * float(row.get("pct_salary") or 0) / 100, 2
+                )
+        return {"employee": emp_dict, "benefits": benefits}
+    finally:
+        await conn.close()
+=======
         salary = Decimal(str(emp_dict.get("salary_usd") or 0))
         benefits = [dict(r) for r in ben_rows]
         for row in benefits:
@@ -425,6 +472,7 @@ async def _load_profile_from_crm(employee_id: str) -> dict | None:
         return {"employee": emp_dict, "benefits": benefits}
     finally:
         conn.close()
+>>>>>>> e825439803fa980310c513c4d8e9dcba54a47a0f
 
 
 def _profile_from_payment_record(record: dict) -> dict:

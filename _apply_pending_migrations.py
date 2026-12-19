@@ -86,12 +86,17 @@ MIGRATION_IDS = MIGRATION_IDS + STRUCTURAL_BACKFILL
 # script is neither applied nor deferred, so a new migration cannot be silently skipped.
 DEFERRED_MIGRATIONS: dict[str, str] = {
     "20260918000001_AddBankRailSequenceOrdering": "adds bank shadow-ledger ordering constraints and uniqueness; requires base-schema, duplicate and writer compatibility review",
+<<<<<<< origin/main
+    "20260914000001_AddBankRailAgentNode": "adds bank-rail ledger tables and mutation guards; requires bank writer and role review",
+=======
+>>>>>>> e825439803fa980310c513c4d8e9dcba54a47a0f
     "20260910000100_KoreIdDurableEntanglements.mssql": "adds entanglement mutation guards; requires writer and lifecycle review",
     "20260910000200_KoreIdEntanglementOutbox.mssql": "backfills outbox rows from existing entanglements; requires replay and delivery review",
     "20260115_AddTeamsIntegrationSchema": "PostgreSQL reference; the SQL Server twin is handled by the governed Teams R1 review release runbook",
     "20260115_AddTeamsIntegrationSchema.mssql": "handled by the governed Teams R1 review release runbook",
     "20260914_TeamsApprovalDurability": "adds approval uniqueness constraints, nonce and outbox persistence; requires duplicate and approval lifecycle review",
     "20260914_TeamsApprovalDurability.mssql": "adds approval uniqueness constraints, nonce and outbox persistence (Azure SQL twin); requires duplicate and approval lifecycle review",
+    "20261011000001_WidenTreasuryTransferId.mssql": "widens treasury transfer identifiers and rebuilds the primary key; requires writer compatibility and deploy-window review",
     "20260918000002_ShadowLedgerAmountNumeric": "converts monetary column types; LedgerEntryEntity already declares numeric(28,8) decimal and both writer and reader use decimal, so the live double precision column is the only half still unconverted and it rounds every write until this lands; held back because ledger DDL runs through the governed gate, not because the application is unready",
     "20260608180000_ActivateKoreOneBlackCard": "writes rows (1 DML) - card activation",
     "20260608193000_ActivateInvestecDebitCard": "writes rows (1 DML) - card activation",
@@ -111,6 +116,8 @@ DEFERRED_MIGRATIONS: dict[str, str] = {
     "20261122_TeamsApprovalOutboxPendingIndexes.mssql": "adds filtered pending indexes on teams.teams_approval_outbox (ONLINE build on a live table); requires owner-approved apply on KoreNetProd",
     "20261126000001_AddPayLocksXStore": "STALE - PostgreSQL dialect; the T-SQL translation lives under Migrations/SqlServer/",
     "20261126000003_AddAtomicSwapStore": "STALE - PostgreSQL dialect; the T-SQL translation lives under Migrations/SqlServer/",
+    "20261218000001_AddGlAccountMappings": "STALE - PostgreSQL dialect; the T-SQL translation lives under Migrations/SqlServer/",
+    "20261218000002_WidenSettlementGlAccount": "STALE - PostgreSQL dialect; the T-SQL translation lives under Migrations/SqlServer/",
 }
 
 

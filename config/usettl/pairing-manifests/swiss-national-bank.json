@@ -2,8 +2,13 @@
   "manifestVersion": "1.0",
   "revocationState": "Active",
   "pairingId": "BAP-SNBZCHZZ-KORE-TREASURY-CH-001",
+<<<<<<< origin/main
+  "bankNodeId": "swiss-national-bank",
+  "edgeNodeId": "swiss-national-bank-agent-node",
+=======
   "bankNodeId": "swiss",
   "edgeNodeId": "swiss-agent-node",
+>>>>>>> e825439803fa980310c513c4d8e9dcba54a47a0f
   "bankTenantId": "SNBZCHZZ-TENANT",
   "koreTenantId": "KORE-COLLECTIVE-PTY-LTD",
   "trustAnchorId": "TA-BAP-SNBZCHZZ-KORE-TREASURY-CH-001",

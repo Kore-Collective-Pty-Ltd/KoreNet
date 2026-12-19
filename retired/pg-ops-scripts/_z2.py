@@ -1,3 +1,13 @@
+<<<<<<< origin/main
+import base64,json,re,subprocess,psycopg
+o=subprocess.run(["kubectl","--context","akskoreneet","-n","korenet-copilot","get","secret","mcp-postgres-db","-o","json"],capture_output=True,text=True,encoding="utf-8",check=True).stdout
+cs=base64.b64decode(json.loads(o)["data"]["POSTGRES_CONNECTION_STRING"]).decode()
+cs=re.sub(r"/([A-Za-z0-9_\-]+)(\?|$)","/korenet_fabric\\2",cs,count=1)
+D="(uetr IS NULL OR btrim(uetr)='') AND (bank_name IS NULL OR btrim(bank_name)='')"
+UETR=re.compile(r'\b[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\b',re.I)
+with psycopg.connect(cs,connect_timeout=30) as c, c.cursor() as cur:
+    cur.execute(f"SELECT id,payment_id,currency,amount,metadata FROM settlement_transactions WHERE {D}")
+=======
 import json,re,sys
 from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent / "Scripts"))
@@ -8,6 +18,7 @@ D="(uetr IS NULL OR LTRIM(RTRIM(uetr))='') AND (bank_name IS NULL OR LTRIM(RTRIM
 UETR=re.compile(r'\b[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\b',re.I)
 with connect(timeout=30) as c, c.cursor() as cur:
     cur.execute(f"SELECT id,payment_id,currency,amount,metadata FROM [fabric].[settlement_transactions] WHERE {D}")
+>>>>>>> e825439803fa980310c513c4d8e9dcba54a47a0f
     rows=cur.fetchall()
 recov=[];norec=[]
 for rid,pid,ccy,amt,meta in rows:

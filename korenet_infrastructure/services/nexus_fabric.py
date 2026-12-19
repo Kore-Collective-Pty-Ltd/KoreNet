@@ -22,8 +22,11 @@ import logging
 import os
 import threading
 import uuid
+from contextlib import contextmanager
 from datetime import datetime, timezone
-from typing import Any, Callable, Dict, List, Optional
+from typing import Any, Callable, Dict, Iterator, List, Optional
+
+from .shared_state_store import interprocess_file_lock, write_json_state_atomic
 
 logger = logging.getLogger("KoreNet.NexusFabric")
 
@@ -31,6 +34,13 @@ SOURCE = "nexus-fabric"
 INFRA_TOPIC = "korenet-infrastructure-errors"
 _PERSIST_ENV = "BENJII_NEXUS_AUDIT_PATH"
 GENESIS_HASH = "0" * 64
+
+
+@contextmanager
+def _exclusive_file_lock(path: str) -> Iterator[None]:
+    """Cross-process lock for the shared audit snapshot."""
+    with interprocess_file_lock(path):
+        yield
 
 
 def _now_iso() -> str:
@@ -62,6 +72,48 @@ class NexusFabric:
         ) or None
         if self._persist_path:
             self._rehydrate()
+
+    def _append_unlocked(
+        self,
+        audit: Dict[str, Any],
+        *,
+        audit_id: str,
+        correlation_id: str,
+        received_at: str,
+    ) -> Dict[str, Any]:
+        prev_hash = self._chain[-1]["hash"] if self._chain else GENESIS_HASH
+        body = {
+            "auditId": audit_id,
+            "correlationId": correlation_id,
+            "receivedAt": received_at,
+            "audit": audit,
+            "prevHash": prev_hash,
+        }
+        record = {**body, "hash": _hash_record(prev_hash, body)}
+        self._chain.append(record)
+        return record
+
+    def _load_persisted_chain(self) -> None:
+        if not self._persist_path or not os.path.exists(self._persist_path):
+            return
+        with open(self._persist_path, "r", encoding="utf-8") as fh:
+            self._chain = list(json.load(fh).get("chain", []))
+
+    def _refresh_from_persisted(self) -> None:
+        if not self._persist_path:
+            return
+        try:
+            with _exclusive_file_lock(self._persist_path):
+                self._load_persisted_chain()
+        except Exception as exc:
+            self._emit(
+                "nexus.refresh.failed",
+                correlation_id=str(uuid.uuid4()),
+                severity="HIGH",
+                audit_topic=INFRA_TOPIC,
+                data={"path": self._persist_path, "error": str(exc)},
+            )
+            raise RuntimeError("NEXUS audit persistence refresh failed") from exc
 
     # -- events ----------------------------------------------------------- #
     def _emit(
@@ -105,17 +157,40 @@ class NexusFabric:
         audit_id = str(uuid.uuid4())
         now = _now_iso()
         with self._lock:
-            prev_hash = self._chain[-1]["hash"] if self._chain else GENESIS_HASH
-            body = {
-                "auditId": audit_id,
-                "correlationId": correlation_id,
-                "receivedAt": now,
-                "audit": audit,
-                "prevHash": prev_hash,
-            }
-            record = {**body, "hash": _hash_record(prev_hash, body)}
-            self._chain.append(record)
-        self._persist()
+            if self._persist_path:
+                # Serialize with other replicas and always extend the newest
+                # on-disk head. This prevents per-pod in-memory split-brain.
+                try:
+                    with _exclusive_file_lock(self._persist_path):
+                        self._load_persisted_chain()
+                        persisted = [dict(r) for r in self._chain]
+                        try:
+                            record = self._append_unlocked(
+                                audit,
+                                audit_id=audit_id,
+                                correlation_id=correlation_id,
+                                received_at=now,
+                            )
+                            self._persist()
+                        except Exception:
+                            self._chain = persisted
+                            raise
+                except Exception as exc:
+                    self._emit(
+                        "nexus.anchor.failed",
+                        correlation_id=correlation_id,
+                        severity="HIGH",
+                        audit_topic=INFRA_TOPIC,
+                        data={"path": self._persist_path, "error": str(exc)},
+                    )
+                    raise RuntimeError("NEXUS audit anchor failed closed") from exc
+            else:
+                record = self._append_unlocked(
+                    audit,
+                    audit_id=audit_id,
+                    correlation_id=correlation_id,
+                    received_at=now,
+                )
         self._emit(
             "nexus.audit.anchored.v1",
             correlation_id=correlation_id,
@@ -133,6 +208,7 @@ class NexusFabric:
     # -- reads ------------------------------------------------------------ #
     def get(self, audit_id: str) -> Optional[Dict[str, Any]]:
         with self._lock:
+            self._refresh_from_persisted()
             for r in self._chain:
                 if r["auditId"] == audit_id:
                     return dict(r)
@@ -140,11 +216,13 @@ class NexusFabric:
 
     def list(self, *, limit: int = 50) -> List[Dict[str, Any]]:
         with self._lock:
+            self._refresh_from_persisted()
             return [dict(r) for r in self._chain[-limit:]][::-1]
 
     def verify_chain(self) -> Dict[str, Any]:
         """Verify the hash chain end to end (tamper-evidence)."""
         with self._lock:
+            self._refresh_from_persisted()
             prev = GENESIS_HASH
             for i, r in enumerate(self._chain):
                 if r["prevHash"] != prev:
@@ -170,6 +248,7 @@ class NexusFabric:
 
     def stats(self) -> Dict[str, Any]:
         with self._lock:
+            self._refresh_from_persisted()
             total_planes_synced = sum(
                 r["audit"].get("nexusAudit", {}).get("planesSynced", 0)
                 for r in self._chain
@@ -188,12 +267,10 @@ class NexusFabric:
         if not self._persist_path:
             return
         try:
-            tmp = f"{self._persist_path}.tmp"
-            with open(tmp, "w", encoding="utf-8") as fh:
-                json.dump(
-                    {"version": 1, "chain": self._chain}, fh, separators=(",", ":")
-                )
-            os.replace(tmp, self._persist_path)
+            write_json_state_atomic(
+                self._persist_path,
+                {"version": 1, "chain": self._chain},
+            )
         except Exception as exc:  # fail-closed
             self._emit(
                 "nexus.persist.failed",
@@ -202,14 +279,15 @@ class NexusFabric:
                 audit_topic=INFRA_TOPIC,
                 data={"path": self._persist_path, "error": str(exc)},
             )
+            raise RuntimeError("NEXUS audit persistence failed") from exc
 
     def _rehydrate(self) -> None:
         if not self._persist_path or not os.path.exists(self._persist_path):
             return
         try:
-            with open(self._persist_path, "r", encoding="utf-8") as fh:
-                self._chain = list(json.load(fh).get("chain", []))
-        except Exception as exc:  # fail-closed
+            with _exclusive_file_lock(self._persist_path):
+                self._load_persisted_chain()
+        except Exception as exc:  # fail-closed: report; writes remain refused
             self._emit(
                 "nexus.restore.failed",
                 correlation_id=str(uuid.uuid4()),

@@ -39,7 +39,10 @@ import os
 import re
 import subprocess
 import sys
+<<<<<<< origin/main
+=======
 from contextlib import closing
+>>>>>>> e825439803fa980310c513c4d8e9dcba54a47a0f
 from dataclasses import dataclass
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
@@ -51,6 +54,9 @@ from korenet_infrastructure.gates.autonomy_latch import (  # noqa: E402
 
 RUNBOOK_ID = "RB-SETTLEMENT-DUAL-RAIL-SUPERSESSION-001"
 CONFIRMATION = f"CONFIRM RUNBOOK EXECUTION: {RUNBOOK_ID}"
+<<<<<<< origin/main
+DATABASE = "korenet_fabric"
+=======
 
 # Azure SQL (PostgreSQL is retired). The database is pinned exactly as the
 # legacy path pinned korenet_fabric, so a connection string that points at any
@@ -65,6 +71,7 @@ SECRET_KEY = "sql-connection-string"
 # default collation is case-insensitive. A binary collation keeps the matching
 # predicates exactly as strict as they were.
 _BIN = "COLLATE Latin1_General_100_BIN2"
+>>>>>>> e825439803fa980310c513c4d8e9dcba54a47a0f
 
 # Seconds. Wide enough for the observed one-second gap, far too narrow to reach
 # the next-day repeat. The pair count is identical at 5s, 60s and 300s, so the
@@ -91,6 +98,46 @@ class Pair:
 
 
 def _connection_string() -> str:
+<<<<<<< origin/main
+    out = subprocess.run(
+        [
+            "kubectl",
+            "--context",
+            "akskoreneet",
+            "-n",
+            "korenet-copilot",
+            "get",
+            "secret",
+            "mcp-postgres-db",
+            "-o",
+            "json",
+        ],
+        capture_output=True,
+        text=True,
+        encoding="utf-8",
+        check=True,
+    ).stdout
+    raw = base64.b64decode(
+        json.loads(out)["data"]["POSTGRES_CONNECTION_STRING"]
+    ).decode()
+    return re.sub(r"/([A-Za-z0-9_\-]+)(\?|$)", f"/{DATABASE}\\2", raw, count=1)
+
+
+_MATCH = """
+SELECT k.id, o.id, k.currency, k.amount, k.account_number, k.customer_name,
+       k.bank_name, o.bank_name, o.uetr,
+       EXTRACT(EPOCH FROM (o.created_at - k.created_at)) AS gap
+FROM settlement_transactions k
+JOIN settlement_transactions o
+  ON  o.account_number = k.account_number
+ AND  o.currency       = k.currency
+ AND  o.amount         = k.amount
+ AND  o.id            <> k.id
+ AND  abs(EXTRACT(EPOCH FROM (o.created_at - k.created_at))) <= %s
+WHERE k.payment_id LIKE 'KORE%%'
+  AND o.payment_id LIKE 'OB-%%'
+  AND k.account_number IS NOT NULL AND btrim(k.account_number) <> ''
+=======
     """Resolve the Azure SQL connection string, fail closed. Never printed.
 
     The shared helper's environment resolution (``KORENET_SQL_CONNECTION_STRING``
@@ -156,6 +203,7 @@ JOIN fabric.settlement_transactions o
 WHERE k.payment_id {_BIN} LIKE 'KORE%'
   AND o.payment_id {_BIN} LIKE 'OB-%'
   AND k.account_number IS NOT NULL AND TRIM(k.account_number) <> ''
+>>>>>>> e825439803fa980310c513c4d8e9dcba54a47a0f
 """
 
 
@@ -211,6 +259,12 @@ def plan(cursor) -> tuple[list[Pair], list[str]]:
 
 def assert_recordable(cursor, pairs: list[Pair]) -> None:
     ids = [p.duplicate_id for p in pairs] + [p.authoritative_id for p in pairs]
+<<<<<<< origin/main
+    cursor.execute(
+        "SELECT duplicate_id, authoritative_id FROM kore_control.settlement_supersession "
+        "WHERE duplicate_id = ANY(%s::uuid[]) OR authoritative_id = ANY(%s::uuid[])",
+        (ids, ids),
+=======
     # One JSON array parameter replaces PostgreSQL's uuid[]: no 2100-parameter
     # ceiling, and a malformed id fails the CAST rather than being skipped.
     id_set = json.dumps(ids)
@@ -221,6 +275,7 @@ def assert_recordable(cursor, pairs: list[Pair]) -> None:
         "OR authoritative_id IN "
         "(SELECT CAST([value] AS uniqueidentifier) FROM OPENJSON(?))",
         (id_set, id_set),
+>>>>>>> e825439803fa980310c513c4d8e9dcba54a47a0f
     )
     existing = cursor.fetchall()
     if existing:
@@ -267,6 +322,15 @@ def report(pairs: list[Pair], skipped: list[str]) -> None:
 
 
 def execute(cursor, pairs: list[Pair]) -> int:
+<<<<<<< origin/main
+    require_autonomy(cursor, "settlement_dual_rail_supersession")
+    assert_recordable(cursor, pairs)
+    for p in pairs:
+        cursor.execute(
+            "INSERT INTO kore_control.settlement_supersession "
+            "(duplicate_id, authoritative_id, uetr, currency, amount, reason, recorded_by) "
+            "VALUES (%s, %s, %s, %s, %s, %s, %s)",
+=======
     require_autonomy(cursor, "settlement_dual_rail_supersession", dialect="mssql")
     assert_recordable(cursor, pairs)
     for p in pairs:
@@ -277,6 +341,7 @@ def execute(cursor, pairs: list[Pair]) -> int:
             "(duplicate_id, authoritative_id, uetr, currency, amount, reason, "
             "recorded_at_utc, recorded_by) "
             "VALUES (?, ?, ?, ?, ?, ?, SYSUTCDATETIME(), ?)",
+>>>>>>> e825439803fa980310c513c4d8e9dcba54a47a0f
             (
                 p.duplicate_id,
                 p.authoritative_id,
@@ -296,10 +361,17 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--confirm", default="")
     args = parser.parse_args(argv)
 
+<<<<<<< origin/main
+    import psycopg
+
+    try:
+        with psycopg.connect(_connection_string(), connect_timeout=30) as conn:
+=======
     try:
         # closing() releases the connection; the inner ``with conn`` commits on
         # a clean exit and rolls back on any exception (legacy driver semantics).
         with closing(_connect()) as conn, conn:
+>>>>>>> e825439803fa980310c513c4d8e9dcba54a47a0f
             with conn.cursor() as cursor:
                 pairs, skipped = plan(cursor)
                 report(pairs, skipped)

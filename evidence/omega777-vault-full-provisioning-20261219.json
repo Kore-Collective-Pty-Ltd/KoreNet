@@ -1,0 +1,86 @@
+{
+  "schemaVersion": 1,
+  "eventType": "OMEGA777_VAULT_FULLY_PROVISIONED_EVIDENCE",
+  "generatedUtc": "2026-12-19T12:10:00Z",
+  "vaultPairing": "OMEGA777-BARCGB22-TOKENISATION",
+  "operations": {
+    "funding": {
+      "runbookId": "RB-BANK-VAULT-FUND-001",
+      "correlationId": "c2ff3bba-bdaf-43ad-954e-dbb3e9744c8f",
+      "executedUtc": "2026-12-19T11:18:22Z",
+      "status": "COMPLETED",
+      "vaultId": "OMEGA777-BARCGB22-TOKENISATION-USD",
+      "amount": "7777777777777.77",
+      "currency": "USD",
+      "allocationId": "ALLOC-214",
+      "allocationRegisterVersion": "1.29.0",
+      "independentVerification": {
+        "fabricVaults": {
+          "Balance": "7777777777777.77"
+        },
+        "fabricVaultBalances": {
+          "Available": "7777777777777.77",
+          "Reserved": "0.00"
+        }
+      }
+    },
+    "activation": {
+      "runbookId": "RB-BANK-VAULT-ACTIVATE-001",
+      "correlationId": "6f35f856-1dc1-4434-b99b-0ffbb3b9bab1",
+      "executedUtc": "2026-12-19T11:41:55Z",
+      "status": "COMPLETED",
+      "vaultId": "OMEGA777-BARCGB22-TOKENISATION-USD",
+      "unlock": true,
+      "limits": {
+        "daily": "7777777777777.77",
+        "perTx": "7777777777777.77",
+        "weekly": "7777777777777.77"
+      },
+      "compliancePreserved": "QUARANTINED",
+      "bankConfirmationPending": true
+    },
+    "m1Mint": {
+      "runbookId": "RB-M1-MINT-OMEGA777-001",
+      "correlationId": "ab9e48fc-804d-4632-8149-95f08ef3c669",
+      "executedUtc": "2026-12-19T12:03:01Z",
+      "status": "COMPLETED",
+      "txHash": "0x064d1eb91622b26e71f7bb696e6fa86ac1f2a86f8efc048c9a0f4c5f8377ddca",
+      "blockNumber": 283,
+      "chainId": 7777,
+      "tokenContract": "0x7AC4eD71F628501C596eeC7fC7Cc367bbe2a6df9",
+      "tokenSymbol": "KUSDv2 carrier / M1 denomination",
+      "tokenDecimals": 6,
+      "mintFunction": "mint(address,uint256,string) selector 0xd3fc9864",
+      "provenance": "M1_ISSUANCE_OMEGA777-BARCGB22_RB-M1-MINT-OMEGA777-001_ab9e48fc",
+      "recipient": "0x5A2BD43E34cC7C5d626f139f41e55584ab07e74a",
+      "amountRaw": "7777777777777770000",
+      "amountM1": "7777777777777.77",
+      "fiatBackingVerifiedFirst": true,
+      "postMintVerification": {
+        "balanceRaw": "7777777777777770000",
+        "exactMatch": true,
+        "totalSupplyIncreaseExactlyMintAmount": true,
+        "method": "eth_call balanceOf at bound address + eth_getTransactionReceipt, independent replay 2026-12-19T12:09Z"
+      },
+      "mintAuthorityCustody": "koreconfigsa/KORECHAIN-M1-MINT-AUTHORITY-KEY (derived address matches chain authority; key material never in evidence)",
+      "hotfixDeployment": "configmap runbook-m1-mint-script-hotfix via governed lease patch"
+    },
+    "amitisCounterleg": {
+      "allocatedAmts": "500000000000",
+      "status": "DECLARED_UNVERIFIED",
+      "note": "amitis-validator in-cluster runs the korechain-validators image (not a raw Cosmos node); no LCD query surface discovered. Counterleg remains declared-not-verified."
+    }
+  },
+  "totalValuePosition": {
+    "fiatUsd": "7777777777777.77",
+    "m1OnKorechain": "7777777777777.77",
+    "amitisDeclared": "500000000000 AMTS",
+    "combinedUsdM1_1to1": "fiat and M1 legs match exactly at 7,777,777,777,777.77 each"
+  },
+  "honestBoundaries": [
+    "Bank-side (Barclays) confirmation remains an external dependency \u2014 not asserted anywhere.",
+    "Fiat vault is unlocked with limits at full balance but remains QUARANTINED pending that confirmation.",
+    "The Amitis counterleg is declared, not chain-verified.",
+    "KUSDv2 totalSupply pre-existing undocumented mints (94Q block 182 etc.) remain unreconciled in monetary docs \u2014 flagged separately."
+  ]
+}

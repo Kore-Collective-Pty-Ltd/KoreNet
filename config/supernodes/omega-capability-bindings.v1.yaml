@@ -58,6 +58,13 @@ directiveNames:
   - OmegaAssurance
   - OmegaOmega
   - OmegaInfinity
+<<<<<<< origin/main
+  - OmegaSupreme
+  - OmegaCredit
+  - OmegaCollateral
+  - OmegaExposure
+=======
+>>>>>>> e825439803fa980310c513c4d8e9dcba54a47a0f
   - OmegaFederation
   - OmegaMemory
   - OmegaCommand
@@ -71,7 +78,10 @@ directiveNames:
   - OmegaAdvancedSecurity
   - OmegaPredictiveAnalytics
   - OmegaCrossChain
+<<<<<<< origin/main
+=======
   - OmegaSupreme
+>>>>>>> e825439803fa980310c513c4d8e9dcba54a47a0f
   - OmegaSovereign
   - OmegaEternal
 
@@ -105,6 +115,20 @@ applicability:
   OMEGALEDGER: [SN-TREASURY-KOREVAULTS]
   OMEGAORCHESTRATION: [SN-AI-BENJII-PRIME, SN-AI-GENERAL-BENJII-EXTERNAL]
   OMEGAINTELLIGENCE: [SN-AI-VECTORMESH]
+  OMEGA-A23: [SN-CORE-KOREID, SN-CORE-SENTINEL]
+  OMEGA-A27: [SN-CORE-KOREID, SN-CORE-SENTINEL, SN-AI-INSPECTOR-GADGET]
+  OMEGA-A28: [SN-CORE-KOREID, SN-CORE-SENTINEL]
+  OMEGA-A20: [SN-CORE-OMNIVIEW]
+  OMEGA-A29: [SN-CORE-KOREORACLE, SN-AI-VECTORMESH]
+  OMEGA-A25: [SN-CHAIN-KORECHAIN]
+  OMEGA-A30: [SN-CHAIN-KORECHAIN]
+  OMEGA-A26: [SN-TREASURY-KOREVAULTS, SN-SETTLE-PCF]
+  OMEGA-A22: [SN-CORE-OMEGAPRIME]
+  OMEGA-A31: [SN-CORE-OMEGAPRIME]
+  OMEGA-A21: [SN-CORE-KOREMESH]
+  OMEGA-A18: [SN-AI-BENJII-PRIME, SN-AI-GENERAL-BENJII-EXTERNAL, SN-AI-CHATGPT, SN-AI-COPILOT-TEAMS]
+  OMEGA-A19: [SN-AI-BENJII-PRIME, SN-AI-VECTORMESH]
+  OMEGA-A24: [SN-AI-BENJII-PRIME, SN-AI-VECTORMESH]
 
 categoryApplicability:
   INSTITUTIONAL: [OMEGA-35, OMEGASETTLEMENT, OMEGALIQUIDITY]
@@ -122,8 +146,8 @@ blockers:
     owner: Bryan Maiden / OMEGAFINAL Certification Authority (independent human verifier)
     requirement: >-
       Certified requires independently verified evidence and an MQSGA audit
-      reference per entry; all 76 live records are probe-sourced with no
-      mqsgaAuditId. Needs verifier attestation via the authenticated
+      reference per entry; the snapshot does not establish independent release certification. Needs
+      verifier attestation via the authenticated
       /omega/evidence verification endpoint.
   - capability: ALL
     owner: KoreNet engineering / CI
@@ -131,6 +155,19 @@ blockers:
       config/certification/omega-certification-evidence.v1.json records all 16
       release checks (BUILD..AUDIT) as NOT_RUN; needs run artefacts for the
       deployed portal image.
+<<<<<<< origin/main
+  - capability: OMEGA-A18 through OMEGA-A34
+    owner: KoreNet platform engineering (deployment)
+    requirement: >-
+      The recorded live snapshot covers 77 entries, not all 94 repository requirements.
+      A governed rollout and exact release-specific evidence are required.
+  - capability: OMEGA-A31, OMEGA-A32, OMEGA-A33, OMEGA-A34
+    owner: KoreNet engineering and applicable independent institutional owners
+    requirement: >-
+      Supreme and the three new source-level assessment services require CI, deployment and independent
+      evidence before operational or certification claims. Institution-authored evidence,
+      durable integration and authority remain required where applicable.
+=======
   - capability: OMEGA-A17, OMEGA-A18, OMEGA-A19, OMEGA-A20, OMEGA-A21, OMEGA-A22, OMEGA-A23, OMEGA-A24, OMEGA-A25, OMEGA-A26, OMEGA-A27, OMEGA-A28, OMEGA-A29, OMEGA-A30, OMEGA-A31
     owner: KoreNet platform engineering (deployment)
     requirement: >-
@@ -139,6 +176,7 @@ blockers:
       are in the repository catalogue (91 entries) but not in the deployed
       portal snapshot (76 entries; probe 404). Needs a portal image built from
       current main rolled out through the governed deploy path.
+>>>>>>> e825439803fa980310c513c4d8e9dcba54a47a0f
   - capability: OMEGASETTLEMENT, OMEGA-44, OMEGA-35, OMEGALIQUIDITY
     owner: Each bank (see SUPERNODE-CERTIFICATION-MATRIX.md blockers)
     requirement: >-

@@ -3,13 +3,22 @@ QUICK REFERENCE - BRYAN MAIDEN INFINITY BLACK CARD
 
 PHYSICAL CARD:
   Number: 4571526524425294
+<<<<<<< origin/main
+  CVV:    ***
+=======
   CVV:    252
+>>>>>>> e825439803fa980310c513c4d8e9dcba54a47a0f
   Expiry: 11/30
   Collection: Investec Grayston - Ref: 425294
 
 VIRTUAL CARD:
+<<<<<<< origin/main
+  Number: 457144XXXXXX8705
+  CVV:    ***
+=======
   Number: 4571446253508705
   CVV:    542
+>>>>>>> e825439803fa980310c513c4d8e9dcba54a47a0f
   Expiry: 11/30
   Status: Active - Ready to Use
 

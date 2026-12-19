@@ -84,15 +84,23 @@
   "routing": {
     "subject": "usettl.member.node.state",
     "partitionKey": "lgt",
-    "namespace": "korenet-servicebus",
+    "namespace": "korenet-servicebus-premium",
     "topic": "usettl-member-events",
     "messageIdSource": "eventId",
     "publishState": "PUBLISHABLE",
     "topicNote": "Provisioned by infra/bicep/usettl-member-servicebus.bicep; publish receipts are recorded under artifacts/usettl/member-envelope-publish."
   },
+<<<<<<< origin/main
+  "eventId": "49789d39-2083-53db-801c-e3cd336e546b",
+  "eventTimeUtc": "2026-12-18T04:22:56Z",
+  "correlationId": "02ea1dd8-82a9-544c-b8ba-28eafe44501d",
+  "runId": "76cc7c42-2db9-567e-8697-01832f558108",
+  "idempotencyKey": "ce10468da70b835840c45a73d877b19582690360a963aca0b9c5112e94679403"
+=======
   "eventId": "81340689-e6c0-54ad-be35-8a9c53d36af7",
   "eventTimeUtc": "2026-12-01T10:23:37Z",
   "correlationId": "51fbacfd-ab8e-548d-876c-e6085141bab5",
   "runId": "b4bb66ec-8ad9-5c7e-bb0b-f5bf07d2d755",
   "idempotencyKey": "d286603ab51f16603f1407d2f21fd04f4bf92259c47d7a0778901cd836e41a42"
+>>>>>>> e825439803fa980310c513c4d8e9dcba54a47a0f
 }

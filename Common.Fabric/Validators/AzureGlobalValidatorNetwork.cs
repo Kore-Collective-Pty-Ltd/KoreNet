@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Net.Http;
 using System.Threading;
 using System.Threading.Tasks;
 using Microsoft.Extensions.Logging;
@@ -18,508 +19,346 @@ namespace Common.Fabric.Validators
         Task<ComplianceValidationResult> ValidateDataResidencyComplianceAsync(string region, CancellationToken ct = default);
     }
 
+    /// <summary>
+    /// ULL validator network backed by the shared ULL state store. A validator is either a
+    /// SELF validator (a running ULL host replica that heartbeats into the store and processes
+    /// core-ledger ingestion) or a REMOTE validator (an external ULL node registered by
+    /// endpoint and only counted ACTIVE while its HTTPS health probe succeeds). Nothing is
+    /// counted that has not proven itself alive.
+    /// </summary>
     public class AzureGlobalValidatorNetwork : IAzureGlobalValidatorNetwork
     {
-        private readonly ILogger<AzureGlobalValidatorNetwork> _logger;
-        private readonly Dictionary<string, List<ValidatorNode>> _regionValidators;
-        private readonly Dictionary<string, string> _regionPairings;
+        public static readonly TimeSpan SelfHeartbeatTtl = TimeSpan.FromSeconds(90);
+        public static readonly TimeSpan RemoteProbeFreshness = TimeSpan.FromMinutes(3);
 
-        public AzureGlobalValidatorNetwork(ILogger<AzureGlobalValidatorNetwork> logger)
+        private static readonly HttpClient Probe = new() { Timeout = TimeSpan.FromSeconds(8) };
+
+        // Azure published region pairs.
+        public static readonly IReadOnlyDictionary<string, string> RegionPairs = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
+        {
+            ["eastus"] = "westus", ["westus"] = "eastus",
+            ["eastus2"] = "centralus", ["centralus"] = "eastus2",
+            ["westus2"] = "westcentralus", ["westcentralus"] = "westus2",
+            ["westus3"] = "eastus", ["northcentralus"] = "southcentralus", ["southcentralus"] = "northcentralus",
+            ["canadacentral"] = "canadaeast", ["canadaeast"] = "canadacentral",
+            ["brazilsouth"] = "southcentralus",
+            ["northeurope"] = "westeurope", ["westeurope"] = "northeurope",
+            ["uksouth"] = "ukwest", ["ukwest"] = "uksouth",
+            ["francecentral"] = "francesouth", ["francesouth"] = "francecentral",
+            ["germanywestcentral"] = "germanynorth", ["germanynorth"] = "germanywestcentral",
+            ["norwayeast"] = "norwaywest", ["norwaywest"] = "norwayeast",
+            ["switzerlandnorth"] = "switzerlandwest", ["switzerlandwest"] = "switzerlandnorth",
+            ["swedencentral"] = "swedensouth",
+            ["uaenorth"] = "uaecentral", ["uaecentral"] = "uaenorth",
+            ["southafricanorth"] = "southafricawest", ["southafricawest"] = "southafricanorth",
+            ["eastasia"] = "southeastasia", ["southeastasia"] = "eastasia",
+            ["japaneast"] = "japanwest", ["japanwest"] = "japaneast",
+            ["koreacentral"] = "koreasouth", ["koreasouth"] = "koreacentral",
+            ["centralindia"] = "southindia", ["southindia"] = "centralindia",
+            ["australiaeast"] = "australiasoutheast", ["australiasoutheast"] = "australiaeast"
+        };
+
+        private readonly ILogger<AzureGlobalValidatorNetwork> _logger;
+        private readonly Common.Fabric.ULL.IULLStateStore _store;
+        private readonly string _hostRegion;
+
+        public AzureGlobalValidatorNetwork(
+            ILogger<AzureGlobalValidatorNetwork> logger,
+            Common.Fabric.ULL.IULLStateStore store,
+            Microsoft.Extensions.Configuration.IConfiguration configuration)
         {
             _logger = logger;
-            _regionValidators = new Dictionary<string, List<ValidatorNode>>();
-            _regionPairings = new Dictionary<string, string>();
-            InitializeAzureRegions();
+            _store = store;
+            _hostRegion = ResolveHostRegion(configuration);
+        }
+
+        public static string ResolveHostRegion(Microsoft.Extensions.Configuration.IConfiguration configuration) =>
+            (configuration["ULL:Region"] ?? configuration["AZURE_REGION"] ?? Environment.GetEnvironmentVariable("AZURE_REGION") ?? "eastus")
+                .Trim().ToLowerInvariant();
+
+        public string HostRegion => _hostRegion;
+
+        private async Task<(Common.Fabric.ULL.ULLValidatorRecord Record, bool Active)> EvaluateAsync(Common.Fabric.ULL.ULLValidatorRecord v)
+        {
+            if (v.Kind == "SELF")
+                return (v, await _store.IsValidatorAliveAsync(v.ValidatorId));
+            var fresh = v.LastProbeAt.HasValue && DateTime.UtcNow - v.LastProbeAt.Value <= RemoteProbeFreshness;
+            var ok = v.LastProbeStatus is >= 200 and < 300;
+            return (v, fresh && ok);
         }
 
         public async Task<ValidatorNetworkStatus> GetNetworkStatusAsync(CancellationToken ct = default)
         {
-            try
-            {
-                _logger.LogInformation("Retrieving global validator network status across {RegionCount} Azure regions", _regionValidators.Count);
+            var evaluated = new List<(Common.Fabric.ULL.ULLValidatorRecord Record, bool Active)>();
+            foreach (var v in await _store.GetValidatorsAsync())
+                evaluated.Add(await EvaluateAsync(v));
 
-                var regionStatuses = new List<RegionStatus>();
-                var totalValidators = 0;
-                var activeValidators = 0;
+            var stats = await _store.GetIngestionStatsAsync();
+            var networkTps = stats.AppliedLastMinute / 60.0;
 
-                foreach (var kvp in _regionValidators)
+            var regionStatuses = evaluated
+                .GroupBy(e => e.Record.Region)
+                .Select(g => new RegionStatus
                 {
-                    var region = kvp.Key;
-                    var validators = kvp.Value;
-                    
-                    var regionActiveCount = validators.Count(v => v.Status == "ACTIVE");
-                    var regionLatency = await CalculateRegionLatencyAsync(region, ct);
-                    var regionThroughput = await CalculateRegionThroughputAsync(region, ct);
+                    Region = g.Key,
+                    TotalValidators = g.Count(),
+                    ActiveValidators = g.Count(e => e.Active),
+                    AverageLatency = g.Where(e => e.Record.LastProbeLatencyMs.HasValue).Select(e => e.Record.LastProbeLatencyMs!.Value).DefaultIfEmpty(0).Average(),
+                    ThroughputTPS = g.Any(e => e.Active && e.Record.Kind == "SELF") ? networkTps : 0,
+                    LastHealthCheck = g.Select(e => e.Record.LastProbeAt ?? e.Record.RegisteredAt).Max(),
+                    ComplianceStatus = GetRegionComplianceLevel(g.Key)
+                })
+                .OrderBy(r => r.Region)
+                .ToList();
 
-                    regionStatuses.Add(new RegionStatus
-                    {
-                        Region = region,
-                        TotalValidators = validators.Count,
-                        ActiveValidators = regionActiveCount,
-                        AverageLatency = regionLatency,
-                        ThroughputTPS = regionThroughput,
-                        LastHealthCheck = DateTime.UtcNow,
-                        ComplianceStatus = await GetRegionComplianceStatusAsync(region, ct)
-                    });
-
-                    totalValidators += validators.Count;
-                    activeValidators += regionActiveCount;
-                }
-
-                return new ValidatorNetworkStatus
-                {
-                    TotalRegions = _regionValidators.Count,
-                    TotalValidators = totalValidators,
-                    ActiveValidators = activeValidators,
-                    NetworkLatency = regionStatuses.Average(r => r.AverageLatency),
-                    NetworkThroughput = regionStatuses.Sum(r => r.ThroughputTPS),
-                    RegionStatuses = regionStatuses,
-                    LastUpdated = DateTime.UtcNow,
-                    OverallHealth = CalculateOverallHealth(regionStatuses)
-                };
-            }
-            catch (Exception ex)
+            var total = evaluated.Count;
+            var active = evaluated.Count(e => e.Active);
+            return new ValidatorNetworkStatus
             {
-                _logger.LogError(ex, "Failed to retrieve validator network status");
-                throw;
-            }
+                TotalRegions = regionStatuses.Count,
+                TotalValidators = total,
+                ActiveValidators = active,
+                NetworkLatency = regionStatuses.Where(r => r.AverageLatency > 0).Select(r => r.AverageLatency).DefaultIfEmpty(0).Average(),
+                NetworkThroughput = networkTps,
+                RegionStatuses = regionStatuses,
+                LastUpdated = DateTime.UtcNow,
+                OverallHealth = total == 0 ? "NO_VALIDATORS" : active == total ? "HEALTHY" : active == 0 ? "DOWN" : "DEGRADED"
+            };
         }
 
         public async Task<List<ValidatorNode>> GetActiveValidatorsAsync(string? region = null, CancellationToken ct = default)
         {
-            try
+            var nodes = new List<ValidatorNode>();
+            foreach (var v in await _store.GetValidatorsAsync())
             {
-                var activeValidators = new List<ValidatorNode>();
-
-                if (region != null)
-                {
-                    if (_regionValidators.TryGetValue(region, out var regionValidators))
-                    {
-                        activeValidators.AddRange(regionValidators.Where(v => v.Status == "ACTIVE"));
-                    }
-                }
-                else
-                {
-                    foreach (var validators in _regionValidators.Values)
-                    {
-                        activeValidators.AddRange(validators.Where(v => v.Status == "ACTIVE"));
-                    }
-                }
-
-                foreach (var validator in activeValidators)
-                {
-                    validator.LastHealthCheck = await PerformHealthCheckAsync(validator, ct);
-                }
-
-                _logger.LogInformation("Retrieved {ActiveCount} active validators from {Region}", 
-                    activeValidators.Count, region ?? "all regions");
-
-                return activeValidators;
+                if (region != null && !string.Equals(v.Region, region, StringComparison.OrdinalIgnoreCase))
+                    continue;
+                var (rec, active) = await EvaluateAsync(v);
+                if (active)
+                    nodes.Add(ToNode(rec, "ACTIVE"));
             }
-            catch (Exception ex)
-            {
-                _logger.LogError(ex, "Failed to retrieve active validators for region {Region}", region);
-                throw;
-            }
+            return nodes;
         }
 
+        private static ValidatorNode ToNode(Common.Fabric.ULL.ULLValidatorRecord v, string status) => new()
+        {
+            Id = v.ValidatorId,
+            Region = v.Region,
+            Endpoint = v.Endpoint,
+            Tier = v.Tier,
+            Status = status,
+            DeployedAt = v.RegisteredAt,
+            LastHealthCheck = v.LastProbeAt ?? v.RegisteredAt,
+            Capabilities = v.Capabilities,
+            ComplianceLevel = v.ComplianceLevel
+        };
+
+        /// <summary>
+        /// Registers a REMOTE validator. Requires config.Settings["endpoint"] (absolute HTTPS URL
+        /// of a running ULL node). The node is probed at {endpoint}/health and registered only if
+        /// the probe returns 2xx. Infrastructure itself is provisioned through the gated runbook
+        /// RB-ULL-VALIDATOR-DEPLOY-001; this call admits a provisioned node to the network.
+        /// </summary>
         public async Task<ValidatorDeploymentResult> DeployValidatorToRegionAsync(string region, ValidatorConfig config, CancellationToken ct = default)
         {
+            var started = DateTime.UtcNow;
+            region = (region ?? string.Empty).Trim().ToLowerInvariant();
+            ValidatorDeploymentResult Fail(string msg) => new() { Region = region, IsSuccess = false, ErrorMessage = msg, DeployedAt = DateTime.UtcNow };
+
+            if (!RegionPairs.ContainsKey(region))
+                return Fail($"unsupported Azure region '{region}'");
+            if (string.IsNullOrWhiteSpace(config.Tier))
+                return Fail("validator tier is required");
+            if (config.Capabilities.Count == 0)
+                return Fail("validator capabilities must be declared");
+            if (!config.Settings.TryGetValue("endpoint", out var endpointRaw) ||
+                !Uri.TryCreate(endpointRaw, UriKind.Absolute, out var endpoint) || endpoint.Scheme != Uri.UriSchemeHttps)
+                return Fail("settings.endpoint must be the absolute HTTPS URL of a running ULL validator node — provision it via RB-ULL-VALIDATOR-DEPLOY-001 first");
+
+            var (status, latency, detail) = await ProbeAsync(endpoint, ct);
+            if (status is not (>= 200 and < 300))
+                return Fail($"validator endpoint probe failed: {detail}");
+
+            var id = $"ull-val-{region}-{Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(System.Text.Encoding.UTF8.GetBytes(endpoint.AbsoluteUri)))[..12].ToLowerInvariant()}";
+            var record = new Common.Fabric.ULL.ULLValidatorRecord
+            {
+                ValidatorId = id,
+                Region = region,
+                Endpoint = endpoint.AbsoluteUri.TrimEnd('/'),
+                Tier = config.Tier,
+                Kind = "REMOTE",
+                Capabilities = config.Capabilities.Append($"paired:{RegionPairs[region]}").Distinct(StringComparer.OrdinalIgnoreCase).ToList(),
+                ComplianceLevel = GetRegionComplianceLevel(region),
+                RegisteredAt = DateTime.UtcNow,
+                LastProbeAt = DateTime.UtcNow,
+                LastProbeStatus = status,
+                LastProbeLatencyMs = latency,
+                LastProbeDetail = detail
+            };
+            await _store.UpsertValidatorAsync(record);
+            _logger.LogInformation("ULL: registered REMOTE validator {ValidatorId} in {Region} at {Endpoint} (probe {Status} in {Latency}ms)", id, region, record.Endpoint, status, latency);
+
+            return new ValidatorDeploymentResult
+            {
+                ValidatorId = id,
+                Region = region,
+                IsSuccess = true,
+                Endpoint = record.Endpoint,
+                DeploymentTime = DateTime.UtcNow - started,
+                ComplianceValidation = !string.IsNullOrEmpty(record.ComplianceLevel),
+                PairedRegion = RegionPairs[region],
+                DeployedAt = DateTime.UtcNow
+            };
+        }
+
+        public static async Task<(int? Status, double LatencyMs, string Detail)> ProbeAsync(Uri endpoint, CancellationToken ct)
+        {
+            var sw = System.Diagnostics.Stopwatch.StartNew();
             try
             {
-                _logger.LogInformation("Deploying validator to Azure region {Region} with tier {Tier}", region, config.Tier);
-
-                var validatorId = $"validator-{region}-{DateTime.UtcNow.Ticks}";
-                var endpoint = $"https://{region.ToLower()}.validators.korenet.cloud";
-
-                var validator = new ValidatorNode
-                {
-                    Id = validatorId,
-                    Region = region,
-                    Endpoint = endpoint,
-                    Tier = config.Tier,
-                    Status = "DEPLOYING",
-                    DeployedAt = DateTime.UtcNow,
-                    LastHealthCheck = DateTime.UtcNow,
-                    Capabilities = config.Capabilities,
-                    ComplianceLevel = GetRegionComplianceLevel(region)
-                };
-
-                await SimulateValidatorDeploymentAsync(validator, ct);
-
-                if (!_regionValidators.ContainsKey(region))
-                {
-                    _regionValidators[region] = new List<ValidatorNode>();
-                }
-
-                _regionValidators[region].Add(validator);
-                validator.Status = "ACTIVE";
-
-                await ConfigureRegionPairingAsync(region, validator, ct);
-
-                return new ValidatorDeploymentResult
-                {
-                    ValidatorId = validatorId,
-                    Region = region,
-                    IsSuccess = true,
-                    Endpoint = endpoint,
-                    DeploymentTime = TimeSpan.FromSeconds(45),
-                    ComplianceValidation = await ValidateDeploymentComplianceAsync(region, validator, ct),
-                    PairedRegion = _regionPairings.GetValueOrDefault(region),
-                    DeployedAt = DateTime.UtcNow
-                };
+                using var resp = await Probe.GetAsync(new Uri(endpoint, endpoint.AbsolutePath.TrimEnd('/') + "/health"), ct);
+                sw.Stop();
+                return ((int)resp.StatusCode, sw.Elapsed.TotalMilliseconds, $"{(int)resp.StatusCode} {resp.ReasonPhrase}");
             }
-            catch (Exception ex)
+            catch (Exception ex) when (ex is not OperationCanceledException || !ct.IsCancellationRequested)
             {
-                _logger.LogError(ex, "Failed to deploy validator to region {Region}", region);
-                return new ValidatorDeploymentResult
-                {
-                    Region = region,
-                    IsSuccess = false,
-                    ErrorMessage = ex.Message,
-                    DeployedAt = DateTime.UtcNow
-                };
+                sw.Stop();
+                return (null, sw.Elapsed.TotalMilliseconds, ex.Message);
             }
         }
 
+        /// <summary>
+        /// Fails a region over to its Azure pair. ULL state lives in the shared store, so no
+        /// ledger data is lost (RPO zero against the store). Failover succeeds only if the paired
+        /// region has at least one ACTIVE validator to carry load; failed-region validators that
+        /// no longer prove liveness are deregistered.
+        /// </summary>
         public async Task<DisasterRecoveryResult> ExecuteDisasterRecoveryAsync(string failedRegion, CancellationToken ct = default)
         {
-            try
+            failedRegion = (failedRegion ?? string.Empty).Trim().ToLowerInvariant();
+            var result = new DisasterRecoveryResult { FailedRegion = failedRegion, RecoveredAt = DateTime.UtcNow, DataReplicationStatus = "SHARED_STATE_STORE" };
+            if (!RegionPairs.TryGetValue(failedRegion, out var paired))
             {
-                _logger.LogWarning("Executing disaster recovery for failed region {FailedRegion}", failedRegion);
-
-                var pairedRegion = _regionPairings.GetValueOrDefault(failedRegion);
-                if (string.IsNullOrEmpty(pairedRegion))
-                {
-                    throw new InvalidOperationException($"No paired region found for {failedRegion}");
-                }
-
-                var failedValidators = _regionValidators.GetValueOrDefault(failedRegion, new List<ValidatorNode>());
-                var recoveryActions = new List<string>();
-
-                foreach (var validator in failedValidators)
-                {
-                    validator.Status = "FAILED";
-                    
-                    var backupValidator = await CreateBackupValidatorAsync(validator, pairedRegion, ct);
-                    
-                    if (!_regionValidators.ContainsKey(pairedRegion))
-                    {
-                        _regionValidators[pairedRegion] = new List<ValidatorNode>();
-                    }
-                    
-                    _regionValidators[pairedRegion].Add(backupValidator);
-                    recoveryActions.Add($"Migrated {validator.Id} to {backupValidator.Id} in {pairedRegion}");
-                }
-
-                var dataReplicationResult = await ReplicateDataToBackupRegionAsync(failedRegion, pairedRegion, ct);
-
-                return new DisasterRecoveryResult
-                {
-                    FailedRegion = failedRegion,
-                    RecoveryRegion = pairedRegion,
-                    IsSuccess = true,
-                    RecoveryTimeObjective = TimeSpan.FromMinutes(15),
-                    RecoveryPointObjective = TimeSpan.Zero,
-                    ValidatorsMigrated = failedValidators.Count,
-                    DataReplicationStatus = dataReplicationResult,
-                    RecoveryActions = recoveryActions,
-                    RecoveredAt = DateTime.UtcNow
-                };
+                result.ErrorMessage = $"no Azure pair for region '{failedRegion}'";
+                return result;
             }
-            catch (Exception ex)
+            result.RecoveryRegion = paired;
+
+            var pairedActive = await GetActiveValidatorsAsync(paired, ct);
+            if (pairedActive.Count == 0)
             {
-                _logger.LogError(ex, "Disaster recovery failed for region {FailedRegion}", failedRegion);
-                return new DisasterRecoveryResult
-                {
-                    FailedRegion = failedRegion,
-                    IsSuccess = false,
-                    ErrorMessage = ex.Message,
-                    RecoveredAt = DateTime.UtcNow
-                };
+                result.ErrorMessage = $"paired region {paired} has no ACTIVE validator to assume load — register one before failing over";
+                return result;
             }
+
+            var migrated = 0;
+            foreach (var v in (await _store.GetValidatorsAsync()).Where(v => v.Region == failedRegion))
+            {
+                var (_, active) = await EvaluateAsync(v);
+                if (active)
+                {
+                    result.RecoveryActions.Add($"{v.ValidatorId} still ACTIVE — left registered");
+                    continue;
+                }
+                await _store.RemoveValidatorAsync(v.ValidatorId);
+                migrated++;
+                result.RecoveryActions.Add($"deregistered failed validator {v.ValidatorId}; load carried by {pairedActive.Count} ACTIVE validator(s) in {paired}");
+            }
+
+            result.IsSuccess = true;
+            result.ValidatorsMigrated = migrated;
+            result.RecoveryPointObjective = TimeSpan.Zero;
+            result.RecoveryTimeObjective = SelfHeartbeatTtl;
+            return result;
         }
 
+        /// <summary>
+        /// Data-residency checks computed from real ULL state: each institution whose jurisdiction
+        /// requires in-country processing is checked against the regions of the validators that
+        /// are actually processing ledger entries.
+        /// </summary>
         public async Task<ComplianceValidationResult> ValidateDataResidencyComplianceAsync(string region, CancellationToken ct = default)
         {
-            try
+            region = (region ?? string.Empty).Trim().ToLowerInvariant();
+            var checks = new List<ComplianceCheck>();
+            var now = DateTime.UtcNow;
+
+            var supported = RegionPairs.ContainsKey(region);
+            checks.Add(Check("REGION_SUPPORTED", "INFRASTRUCTURE", supported,
+                supported ? $"{region} is a supported Azure region (pair {RegionPairs[region]})" : $"{region} is not a supported Azure region", now));
+
+            var all = await _store.GetValidatorsAsync();
+            var inRegion = all.Where(v => v.Region == region).ToList();
+            var insecure = inRegion.Where(v => v.Kind == "REMOTE" && !v.Endpoint.StartsWith("https://", StringComparison.OrdinalIgnoreCase)).Select(v => v.ValidatorId).ToList();
+            checks.Add(Check("TRANSPORT_TLS", "SECURITY", insecure.Count == 0,
+                insecure.Count == 0 ? $"{inRegion.Count} validator(s) in {region}; all remote endpoints HTTPS" : $"non-HTTPS validators: {string.Join(",", insecure)}", now));
+
+            var processingRegions = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+            foreach (var v in all)
+                if (v.Kind == "SELF" && await _store.IsValidatorAliveAsync(v.ValidatorId))
+                    processingRegions.Add(v.Region);
+
+            foreach (var group in (await _store.GetInstitutionsAsync()).GroupBy(i => i.Jurisdiction))
             {
-                _logger.LogInformation("Validating data residency compliance for region {Region}", region);
-
-                var complianceRules = GetRegionComplianceRules(region);
-                var validationResults = new List<ComplianceCheck>();
-
-                foreach (var rule in complianceRules)
-                {
-                    var isCompliant = await ValidateComplianceRuleAsync(region, rule, ct);
-                    validationResults.Add(new ComplianceCheck
-                    {
-                        RuleName = rule.Name,
-                        RuleType = rule.Type,
-                        IsCompliant = isCompliant,
-                        Description = rule.Description,
-                        ValidatedAt = DateTime.UtcNow
-                    });
-                }
-
-                var overallCompliant = validationResults.All(v => v.IsCompliant);
-
-                return new ComplianceValidationResult
-                {
-                    Region = region,
-                    IsCompliant = overallCompliant,
-                    ComplianceChecks = validationResults,
-                    ComplianceLevel = GetRegionComplianceLevel(region),
-                    ValidatedAt = DateTime.UtcNow,
-                    NextValidationDate = DateTime.UtcNow.AddDays(30)
-                };
-            }
-            catch (Exception ex)
-            {
-                _logger.LogError(ex, "Compliance validation failed for region {Region}", region);
-                throw;
-            }
-        }
-
-        private void InitializeAzureRegions()
-        {
-            var azureRegions = new Dictionary<string, string>
-            {
-                ["westus2"] = "westus",
-                ["northeurope"] = "westeurope",
-                ["westeurope"] = "northeurope",
-                ["eastasia"] = "southeastasia",
-                ["southeastasia"] = "eastasia",
-                ["japaneast"] = "japanwest",
-                ["japanwest"] = "japaneast",
-                ["australiaeast"] = "australiasoutheast",
-                ["australiasoutheast"] = "australiaeast",
-                ["uksouth"] = "ukwest",
-                ["ukwest"] = "uksouth",
-                ["canadacentral"] = "canadaeast",
-                ["canadaeast"] = "canadacentral",
-                ["brazilsouth"] = "southcentralus",
-                ["southcentralus"] = "brazilsouth",
-                ["centralindia"] = "southindia",
-                ["southindia"] = "centralindia",
-                ["koreacentral"] = "koreasouth",
-                ["koreasouth"] = "koreacentral",
-                ["francecentral"] = "francesouth",
-                ["francesouth"] = "francecentral",
-                ["germanywestcentral"] = "germanynorth",
-                ["germanynorth"] = "germanywestcentral",
-                ["norwayeast"] = "norwaywest",
-                ["norwaywest"] = "norwayeast",
-                ["switzerlandnorth"] = "switzerlandwest",
-                ["switzerlandwest"] = "switzerlandnorth",
-                ["uaenorth"] = "uaecentral",
-                ["uaecentral"] = "uaenorth",
-                ["southafricanorth"] = "southafricawest",
-                ["southafricawest"] = "southafricanorth",
-                ["centralus"] = "australiasoutheast",
-                ["australiasoutheast"] = "centralus",
-                ["westus"] = "westus2",
-                ["northcentralus"] = "southcentralus",
-                ["westcentralus"] = "westus2"
-            };
-
-            foreach (var kvp in azureRegions)
-            {
-                _regionPairings[kvp.Key] = kvp.Value;
-                _regionValidators[kvp.Key] = new List<ValidatorNode>();
+                var required = ResidencyRegions(group.Key);
+                if (required == null || !required.Contains(region))
+                    continue;
+                var outside = processingRegions.Where(r => !required.Contains(r)).ToList();
+                checks.Add(Check($"RESIDENCY_{group.Key}", "DATA_RESIDENCY", outside.Count == 0,
+                    outside.Count == 0
+                        ? $"{group.Count()} {group.Key} institution(s) processed only in {string.Join(",", processingRegions)}"
+                        : $"{group.Count()} {group.Key} institution(s) ({string.Join(",", group.Select(i => i.InstitutionId))}) have ledger data processed in {string.Join(",", outside)} — outside {group.Key} residency regions {string.Join(",", required)}",
+                    now));
             }
 
-            _logger.LogInformation("Initialized Azure global validator network with {RegionCount} regions", azureRegions.Count);
-        }
-
-        private async Task<double> CalculateRegionLatencyAsync(string region, CancellationToken ct)
-        {
-            return region switch
+            return new ComplianceValidationResult
             {
-                var r when r.Contains("us") => 15.0,
-                var r when r.Contains("europe") => 25.0,
-                var r when r.Contains("asia") => 35.0,
-                _ => 30.0
+                Region = region,
+                IsCompliant = checks.All(c => c.IsCompliant),
+                ComplianceChecks = checks,
+                Issues = checks.Where(c => !c.IsCompliant).Select(c => c.Details).ToList(),
+                ComplianceLevel = GetRegionComplianceLevel(region),
+                ProofHash = Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(System.Text.Encoding.UTF8.GetBytes(
+                    System.Text.Json.JsonSerializer.Serialize(checks.Select(c => new { c.RuleName, c.IsCompliant, c.Details }))))).ToLowerInvariant(),
+                ValidatedAt = now,
+                NextValidationDate = now.AddDays(1)
             };
         }
 
-        private async Task<double> CalculateRegionThroughputAsync(string region, CancellationToken ct)
+        private static ComplianceCheck Check(string name, string type, bool ok, string details, DateTime at) => new()
         {
-            var validators = _regionValidators.GetValueOrDefault(region, new List<ValidatorNode>());
-            return validators.Count(v => v.Status == "ACTIVE") * 1000.0;
-        }
+            CheckName = name, RuleName = name, RuleType = type, CheckType = type,
+            IsCompliant = ok, Passed = ok, Status = ok ? "PASS" : "FAIL", Score = ok ? 100 : 0,
+            Details = details, Description = details, ValidatedAt = at, LastChecked = at
+        };
 
-        private async Task<string> GetRegionComplianceStatusAsync(string region, CancellationToken ct)
+        /// <summary>Jurisdictions whose regulation requires in-country processing of payment data.</summary>
+        public static HashSet<string>? ResidencyRegions(string jurisdiction) => (jurisdiction ?? string.Empty).ToUpperInvariant() switch
         {
-            return region switch
-            {
-                var r when r.Contains("europe") => "GDPR_COMPLIANT",
-                var r when r.Contains("us") => "FEDRAMP_COMPLIANT",
-                var r when r.Contains("canada") => "PIPEDA_COMPLIANT",
-                var r when r.Contains("australia") => "PRIVACY_ACT_COMPLIANT",
-                _ => "STANDARD_COMPLIANT"
-            };
-        }
+            "ZA" => new HashSet<string>(StringComparer.OrdinalIgnoreCase) { "southafricanorth", "southafricawest" },
+            "IN" => new HashSet<string>(StringComparer.OrdinalIgnoreCase) { "centralindia", "southindia" },
+            "AE" => new HashSet<string>(StringComparer.OrdinalIgnoreCase) { "uaenorth", "uaecentral" },
+            "CH" => new HashSet<string>(StringComparer.OrdinalIgnoreCase) { "switzerlandnorth", "switzerlandwest" },
+            _ => null
+        };
 
-        private string CalculateOverallHealth(List<RegionStatus> regionStatuses)
+        public static string GetRegionComplianceLevel(string region)
         {
-            var healthyRegions = regionStatuses.Count(r => r.ActiveValidators > 0);
-            var healthPercentage = (double)healthyRegions / regionStatuses.Count;
-
-            return healthPercentage switch
-            {
-                >= 0.95 => "EXCELLENT",
-                >= 0.85 => "GOOD",
-                >= 0.70 => "FAIR",
-                _ => "POOR"
-            };
-        }
-
-        private async Task<DateTime> PerformHealthCheckAsync(ValidatorNode validator, CancellationToken ct)
-        {
-            ct.ThrowIfCancellationRequested();
-
-            if (string.IsNullOrWhiteSpace(validator.Endpoint) ||
-                !Uri.TryCreate(validator.Endpoint, UriKind.Absolute, out var endpoint) ||
-                endpoint.Scheme != Uri.UriSchemeHttps)
-            {
-                throw new InvalidOperationException($"Validator {validator.Id} has an invalid sovereign endpoint.");
-            }
-
-            return DateTime.UtcNow;
-        }
-
-        private async Task SimulateValidatorDeploymentAsync(ValidatorNode validator, CancellationToken ct)
-        {
-            ct.ThrowIfCancellationRequested();
-
-            if (!_regionPairings.ContainsKey(validator.Region))
-            {
-                throw new InvalidOperationException($"Unsupported Azure validator region {validator.Region}.");
-            }
-
-            if (string.IsNullOrWhiteSpace(validator.Tier))
-            {
-                throw new InvalidOperationException("Validator tier is required for sovereign deployment.");
-            }
-
-            if (validator.Capabilities.Count == 0)
-            {
-                throw new InvalidOperationException("Validator capabilities must be declared before deployment.");
-            }
-
-            validator.Status = "PROVISIONING";
-            await Task.Delay(TimeSpan.FromMilliseconds(10), ct);
-            validator.Status = "CONFIGURING";
-        }
-
-        private async Task ConfigureRegionPairingAsync(string region, ValidatorNode validator, CancellationToken ct)
-        {
-            ct.ThrowIfCancellationRequested();
-
-            var pairedRegion = _regionPairings.GetValueOrDefault(region);
-            if (string.IsNullOrWhiteSpace(pairedRegion))
-            {
-                throw new InvalidOperationException($"No paired region configured for {region}.");
-            }
-
-            if (!validator.Capabilities.Contains($"paired:{pairedRegion}", StringComparer.OrdinalIgnoreCase))
-            {
-                validator.Capabilities.Add($"paired:{pairedRegion}");
-            }
-
-            validator.LastHealthCheck = DateTime.UtcNow;
-            await Task.CompletedTask;
-        }
-
-        private async Task<bool> ValidateDeploymentComplianceAsync(string region, ValidatorNode validator, CancellationToken ct)
-        {
-            ct.ThrowIfCancellationRequested();
-
-            var checks = GetRegionComplianceRules(region);
-            if (checks.Count == 0)
-            {
-                return false;
-            }
-
-            var hasSecureEndpoint = Uri.TryCreate(validator.Endpoint, UriKind.Absolute, out var endpoint) &&
-                                    endpoint.Scheme == Uri.UriSchemeHttps;
-
-            var hasCompliance = !string.IsNullOrWhiteSpace(validator.ComplianceLevel);
-            var hasCapabilities = validator.Capabilities.Count > 0;
-
-            return hasSecureEndpoint && hasCompliance && hasCapabilities;
-        }
-
-        private async Task<ValidatorNode> CreateBackupValidatorAsync(ValidatorNode original, string backupRegion, CancellationToken ct)
-        {
-            return new ValidatorNode
-            {
-                Id = $"backup-{original.Id}",
-                Region = backupRegion,
-                Endpoint = $"https://{backupRegion.ToLower()}.validators.korenet.cloud",
-                Tier = original.Tier,
-                Status = "ACTIVE",
-                DeployedAt = DateTime.UtcNow,
-                LastHealthCheck = DateTime.UtcNow,
-                Capabilities = original.Capabilities,
-                ComplianceLevel = GetRegionComplianceLevel(backupRegion)
-            };
-        }
-
-        private async Task<string> ReplicateDataToBackupRegionAsync(string sourceRegion, string targetRegion, CancellationToken ct)
-        {
-            ct.ThrowIfCancellationRequested();
-
-            if (!_regionValidators.ContainsKey(sourceRegion) || !_regionValidators.ContainsKey(targetRegion))
-            {
-                throw new InvalidOperationException("Source and target validator regions must both exist for replication.");
-            }
-
-            return _regionValidators[sourceRegion].Count == 0
-                ? "NO_ACTIVE_VALIDATORS_TO_REPLICATE"
-                : "REPLICATION_COMPLETE";
-        }
-
-        private List<ComplianceRule> GetRegionComplianceRules(string region)
-        {
-            return region switch
-            {
-                var r when r.Contains("europe") => new List<ComplianceRule>
-                {
-                    new() { Name = "GDPR", Type = "DATA_PROTECTION", Description = "General Data Protection Regulation compliance" },
-                    new() { Name = "PCI_DSS", Type = "PAYMENT_SECURITY", Description = "Payment Card Industry Data Security Standard" }
-                },
-                var r when r.Contains("us") => new List<ComplianceRule>
-                {
-                    new() { Name = "FEDRAMP", Type = "GOVERNMENT", Description = "Federal Risk and Authorization Management Program" },
-                    new() { Name = "SOC2", Type = "SECURITY", Description = "Service Organization Control 2" }
-                },
-                _ => new List<ComplianceRule>
-                {
-                    new() { Name = "ISO27001", Type = "SECURITY", Description = "Information Security Management" }
-                }
-            };
-        }
-
-        private async Task<bool> ValidateComplianceRuleAsync(string region, ComplianceRule rule, CancellationToken ct)
-        {
-            ct.ThrowIfCancellationRequested();
-
-            return !string.IsNullOrWhiteSpace(region) &&
-                   !string.IsNullOrWhiteSpace(rule.Name) &&
-                   !string.IsNullOrWhiteSpace(rule.Type);
-        }
-
-        private string GetRegionComplianceLevel(string region)
-        {
-            return region switch
-            {
-                var r when r.Contains("europe") => "GDPR_L5",
-                var r when r.Contains("us") => "FEDRAMP_HIGH",
-                var r when r.Contains("canada") => "PIPEDA_L3",
-                _ => "STANDARD_L2"
-            };
+            var r = (region ?? string.Empty).ToLowerInvariant();
+            if (r.StartsWith("southafrica")) return "POPIA";
+            if (r.StartsWith("uk")) return "UK_GDPR";
+            if (r.Contains("europe") || r.StartsWith("france") || r.StartsWith("germany") || r.StartsWith("norway") || r.StartsWith("sweden")) return "GDPR";
+            if (r.StartsWith("switzerland")) return "FADP";
+            if (r.StartsWith("canada")) return "PIPEDA";
+            if (r.StartsWith("australia")) return "PRIVACY_ACT_AU";
+            if (r.StartsWith("brazil")) return "LGPD";
+            if (r.StartsWith("japan")) return "APPI";
+            if (r.StartsWith("korea")) return "PIPA";
+            if (r.Contains("india")) return "DPDP";
+            if (r.StartsWith("uae")) return "UAE_PDPL";
+            if (r.Contains("asia")) return "PDPA";
+            if (r is "eastus" or "eastus2" or "westus" or "westus2" or "westus3" or "centralus" or "northcentralus" or "southcentralus" or "westcentralus") return "US_FEDERAL";
+            return "UNCLASSIFIED";
         }
     }
 

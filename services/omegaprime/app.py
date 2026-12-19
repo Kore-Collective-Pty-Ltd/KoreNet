@@ -446,6 +446,8 @@ def fleet_agent_detail(agent_id: str) -> Dict[str, Any]:
     return _call(_registry.fleet_agent_detail, agent_id)
 
 
+<<<<<<< origin/main
+=======
 # ------------------------------------------------- intelligence fleet (W012)
 
 
@@ -472,6 +474,7 @@ def intel_fleet_detail(service_id: str,
     return detail
 
 
+>>>>>>> e825439803fa980310c513c4d8e9dcba54a47a0f
 # ----------------------------------------------------- approval inbox
 
 

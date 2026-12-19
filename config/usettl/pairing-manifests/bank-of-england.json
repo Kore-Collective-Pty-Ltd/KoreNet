@@ -2,8 +2,13 @@
   "manifestVersion": "1.0",
   "revocationState": "Active",
   "pairingId": "BAP-BKENGB2L-KORE-TREASURY-GB-001",
+<<<<<<< origin/main
+  "bankNodeId": "bank-of-england",
+  "edgeNodeId": "bank-of-england-agent-node",
+=======
   "bankNodeId": "bank",
   "edgeNodeId": "bank-agent-node",
+>>>>>>> e825439803fa980310c513c4d8e9dcba54a47a0f
   "bankTenantId": "BKENGB2L-TENANT",
   "koreTenantId": "KORE-COLLECTIVE-PTY-LTD",
   "trustAnchorId": "TA-BAP-BKENGB2L-KORE-TREASURY-GB-001",

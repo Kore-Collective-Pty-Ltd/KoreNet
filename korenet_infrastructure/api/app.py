@@ -312,6 +312,10 @@ class PaymentRequest(BaseModel):
     banking_rail: Optional[str] = Field(
         default=None, description="Banking rail override"
     )
+    rail_transport: str = Field(
+        default="",
+        description="Per-transaction rail transport override: direct | agent-node | hybrid",
+    )
 
 
 class BICValidateRequest(BaseModel):
@@ -358,13 +362,17 @@ class HealthResponse(BaseModel):
 from korenet_infrastructure.api.autonomous_operator_router import (
     autonomous_operator_router,
 )
+from korenet_infrastructure.api.benjii_twin_router import benjii_twin_router
 from korenet_infrastructure.api.engines_router import router as engines_router
 from korenet_infrastructure.api.fleet_heartbeat_router import fleet_heartbeat_router
 from korenet_infrastructure.api.intel_snapshot_router import intel_snapshot_router
 from korenet_infrastructure.api.korenet_tools_router import korenet_tools_router
+from korenet_infrastructure.api.nexus_fabric_router import nexus_fabric_router
+from korenet_infrastructure.api.nexus_hub_router import nexus_hub_router
 from korenet_infrastructure.api.project_office_router import (
     router as project_office_router,
 )
+from korenet_infrastructure.api.sovereign_gateway_router import sovereign_gateway_router
 from korenet_infrastructure.api.uetr_search_router import uetr_search_router
 from korenet_infrastructure.api.virtual_card_readiness_router import (
     router as virtual_card_readiness_router,
@@ -2640,6 +2648,27 @@ def create_app(
         )
 
     # ── Sovereign Engines Router ─────────────────────────────────
+    # ── NEXUS Quantum Sovereign Mesh Fabric ──────────────────────
+    # The audit receiver, validated sovereign mirror, and Benjii fan-out/twin
+    # federation are sensitive cross-plane surfaces. They are mounted behind the
+    # standard auth contract; fleet callers authenticate with x-lick-sig/x-lick-ts.
+    app.include_router(
+        nexus_fabric_router,
+        dependencies=[Depends(auth_mw.require_permission("nexus:admin"))],
+    )
+    app.include_router(
+        sovereign_gateway_router,
+        dependencies=[Depends(auth_mw.require_permission("nexus:admin"))],
+    )
+    app.include_router(
+        nexus_hub_router,
+        dependencies=[Depends(auth_mw.require_permission("nexus:admin"))],
+    )
+    app.include_router(
+        benjii_twin_router,
+        dependencies=[Depends(auth_mw.require_permission("nexus:admin"))],
+    )
+
     app.include_router(engines_router, dependencies=[Depends(auth_mw.require_auth)])
 
     # ── UETR Search Router (top-level, not nested under engines) ──
@@ -2762,6 +2791,16 @@ def create_app(
     from bank_dashboard_endpoints import router as bank_dashboard_router
 
     app.include_router(bank_dashboard_router)
+
+    # Ledger Dashboard — truth/state, reporting/snapshot, finality/status and
+    # the status/overview/metrics reads consumed by mcp-ledger-server
+    # (ledger_getTruthState / ledger_getReportingSnapshot / ledger_getFinalityStatus).
+    # Lives in api/fastapi beside bank_dashboard_endpoints; same sys.path dir.
+    # Without this registration the router exists in the image but no route is
+    # bound — every mcp-ledger call returned 404 (fleet outage 2026-12-18).
+    from ledger_dashboard_endpoints import router as ledger_dashboard_router
+
+    app.include_router(ledger_dashboard_router)
 
     # Bank Root RACI — governance enforcement surface (read/evaluate only,
     # fail-closed). Lives in api/fastapi; same sys.path dir as bank dashboard.
@@ -3366,6 +3405,7 @@ def create_app(
             payment_type=request.payment_type,
             urgency=request.urgency,
             banking_rail=rail_enum,
+            rail_transport=request.rail_transport,
         )
 
         # Feature 5: Record payment event for monitoring

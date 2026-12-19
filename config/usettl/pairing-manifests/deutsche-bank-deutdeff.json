@@ -3,7 +3,7 @@
   "revocationState": "Active",
   "pairingId": "BAP-DEUTDEFF-KORE-DE-001",
   "bankNodeId": "deutsche-bank-deutdeff",
-  "edgeNodeId": "agent-deutsche-bank-deutdeff",
+  "edgeNodeId": "deutsche-bank-deutdeff-agent-node",
   "bankTenantId": "DEUTDEFF-TENANT",
   "koreTenantId": "KORE-COLLECTIVE-PTY-LTD",
   "trustAnchorId": "TA-BAP-DEUTDEFF-KORE-DE-001",

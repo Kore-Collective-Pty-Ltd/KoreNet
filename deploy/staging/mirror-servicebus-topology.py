@@ -21,7 +21,11 @@ from azure.core.exceptions import ResourceExistsError
 from azure.servicebus.management import ServiceBusAdministrationClient, TrueRuleFilter
 
 DEFAULT_SOURCES = (
+<<<<<<< origin/main
+    ("korenetprod", "korenet-servicebus-premium"),
+=======
     ("korenetprod", "korenet-servicebus"),
+>>>>>>> e825439803fa980310c513c4d8e9dcba54a47a0f
     ("korenetprod", "korenet-bond-servicebus"),
 )
 

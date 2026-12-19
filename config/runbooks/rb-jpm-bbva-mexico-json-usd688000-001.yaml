@@ -21,6 +21,14 @@ intent:
   destinationBank: BBVA Mexico
   destinationBicFromCustomerImage: BCMRMXMMXXX
   beneficiaryDetails: Verify independently through an approved secure channel
+<<<<<<< origin/main
+  requestedRouting: USETTL node desk crossing
+  requestedChannel: JPMorgan JSON payment order
+
+requiredBeforeRegistration:
+  - Independently verify beneficiary identity, account details and receiving-bank instructions.
+  - Verify JPMorgan and BBVA Mexico membership and crossing eligibility with the live Node Desk.
+=======
   requestedRouting: Correspondent crossing at JPMorgan (book transfer); JPMorgan is the only USETTL member involved
   requestedChannel: JPMorgan JSON payment order, rail BOOK_TRANSFER
   bookTransfer:
@@ -31,6 +39,7 @@ intent:
 requiredBeforeRegistration:
   - Independently verify beneficiary identity, account details and receiving-bank instructions.
   - Confirm from BBVA that JPMorgan holds its USD correspondent account, and obtain that account number.
+>>>>>>> e825439803fa980310c513c4d8e9dcba54a47a0f
   - Resolve the authorized source account and confirm available cleared funds.
   - Verify the JPMorgan production channel, entitlement and approved JSON payment-order contract.
   - Confirm the exact approved route, charges, value date and remittance details.

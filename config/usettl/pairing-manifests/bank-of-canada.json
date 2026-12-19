@@ -2,8 +2,13 @@
   "manifestVersion": "1.0",
   "revocationState": "Active",
   "pairingId": "BAP-BCANCATT-KORE-TREASURY-CA-001",
+<<<<<<< origin/main
+  "bankNodeId": "bank-of-canada",
+  "edgeNodeId": "bank-of-canada-agent-node",
+=======
   "bankNodeId": "bank",
   "edgeNodeId": "bank-agent-node",
+>>>>>>> e825439803fa980310c513c4d8e9dcba54a47a0f
   "bankTenantId": "BCANCATT-TENANT",
   "koreTenantId": "KORE-COLLECTIVE-PTY-LTD",
   "trustAnchorId": "TA-BAP-BCANCATT-KORE-TREASURY-CA-001",

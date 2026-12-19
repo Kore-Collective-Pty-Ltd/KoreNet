@@ -31,7 +31,7 @@ param(
     [string]$ResourceGroup      = 'korenetprod',
     [string]$AksCluster         = 'akskoreneet-eastus',
     [string]$AcrName            = 'korenetsacr',
-    [string]$ServiceBusNamespace = 'korenet-servicebus',
+    [string]$ServiceBusNamespace = 'korenet-servicebus-premium',
     [string]$Namespace          = 'korenet',
     [string]$OutputJson         = ''
 )

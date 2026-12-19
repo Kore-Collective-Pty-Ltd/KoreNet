@@ -349,7 +349,7 @@ dependencies:
 
   rabbitmq:
     enabled: false
-    host: "korenet-servicebus.servicebus.windows.net"
+    host: "korenet-sbus-alias.servicebus.windows.net"
     port: 443
     username: "qhs_user"
 

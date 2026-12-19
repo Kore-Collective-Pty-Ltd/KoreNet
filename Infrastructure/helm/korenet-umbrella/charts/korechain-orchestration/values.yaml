@@ -2,7 +2,11 @@ replicaCount: 1
 image:
   repository: korenetsacr.azurecr.io/korenet-api
   pullPolicy: Always
+<<<<<<< origin/main
+  tag: "20261201-282d5a977e"
+=======
   tag: "20261210-oraclefix1"
+>>>>>>> e825439803fa980310c513c4d8e9dcba54a47a0f
 nameOverride: ''
 fullnameOverride: ''
 serviceAccount:
@@ -53,6 +57,8 @@ resources:
     cpu: 100m
     memory: 128Mi
 env:
+  - name: SweepWorkers__AckRetrieval__Enabled
+    value: "false"
   - name: ASPNETCORE_ENVIRONMENT
     value: Production
   - name: KORECHAIN_ORCHESTRATION_ENABLED

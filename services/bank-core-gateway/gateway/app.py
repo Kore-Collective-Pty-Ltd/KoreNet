@@ -112,11 +112,15 @@ def _resolve_vault(
         return hit["vaultId"] if hit and hit.get("vaultId") else None
 
     if ptype == "CREDIT" and authorized_by.strip().lower() == "nodedesk":
+<<<<<<< origin/main
+        candidates = [inst.get("postingAccountId") or "", account_id, counterparty_account]
+=======
         candidates = [
             inst.get("postingAccountId") or "",
             account_id,
             counterparty_account,
         ]
+>>>>>>> e825439803fa980310c513c4d8e9dcba54a47a0f
     elif ptype == "CREDIT":
         candidates = [counterparty_account, account_id]
     else:
@@ -131,7 +135,11 @@ def _resolve_vault(
         vault_a = _resolve_one(account_id)
         vault_b = _resolve_one(counterparty_account)
         if vault_a and vault_b and vault_a != vault_b:
+<<<<<<< origin/main
+            raise AmbiguousCreditTarget(account_id, counterparty_account, vault_a, vault_b)
+=======
             raise AmbiguousCreditTarget()
+>>>>>>> e825439803fa980310c513c4d8e9dcba54a47a0f
 
     for acct_key in candidates:
         vault = _resolve_one(acct_key)
@@ -141,7 +149,19 @@ def _resolve_vault(
 
 
 class AmbiguousCreditTarget(Exception):
+<<<<<<< origin/main
+    def __init__(self, account_id, counterparty_account, vault_a, vault_b):
+        super().__init__(
+            f"Ambiguous credit target: accountId '{account_id}' -> {vault_a}, "
+            f"counterpartyAccount '{counterparty_account}' -> {vault_b}"
+        )
+        self.account_id = account_id
+        self.counterparty_account = counterparty_account
+        self.vault_a = vault_a
+        self.vault_b = vault_b
+=======
     pass
+>>>>>>> e825439803fa980310c513c4d8e9dcba54a47a0f
 
 
 def _vault_linkages(inst: dict) -> dict:
@@ -250,6 +270,20 @@ async def vault_linkages(connector_id: str):
     }
 
 
+@app.get("/api/v1/connectors/{connector_id}/vault-linkages")
+async def vault_linkages(connector_id: str):
+    inst = _institution(connector_id)
+    if not inst:
+        return _err(404, f"Connector '{connector_id}' not found")
+    return {
+        "success": True,
+        "connectorId": connector_id,
+        "linkageSemantics": "EVIDENCE_UNITY_ONLY",
+        "postingRouteAuthority": "accounts[accountRef].vaultId",
+        "vaultLinkages": _vault_linkages(inst),
+    }
+
+
 @app.post("/api/v1/connectors/{connector_id}/posting/execute")
 async def execute_posting(connector_id: str, request: Request):
     inst = _institution(connector_id)
@@ -274,10 +308,19 @@ async def execute_posting(connector_id: str, request: Request):
             posting_type,
             str(r.get("authorizedBy") or ""),
         )
+<<<<<<< origin/main
+    except AmbiguousCreditTarget as amb:
+        return _err(
+            422,
+            f"Posting blocked: ambiguous credit target — accountId '{amb.account_id}' resolves to "
+            f"{amb.vault_a} but counterpartyAccount '{amb.counterparty_account}' resolves to {amb.vault_b}. "
+            "Pass exactly one target key or make both keys resolve to the same vault.",
+=======
     except AmbiguousCreditTarget:
         return _err(
             422,
             "Posting blocked: ambiguous credit target. Pass exactly one target key or ensure both keys resolve to the same vault.",
+>>>>>>> e825439803fa980310c513c4d8e9dcba54a47a0f
             rejectReason="AMBIGUOUS_CREDIT_TARGET",
         )
     if not vault_id:
