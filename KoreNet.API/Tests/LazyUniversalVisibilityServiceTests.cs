@@ -46,6 +46,9 @@ public sealed class LazyUniversalVisibilityServiceTests
         services.AddScoped<IRailsProvisioningService, LazyRailsProvisioningService>();
         services.AddScoped<IRailsSyncService, LazyRailsSyncService>();
         services.AddScoped<IUllBroadcastOrchestrator, LazyUllBroadcastOrchestrator>();
+        services.AddSingleton<Microsoft.Extensions.Configuration.IConfiguration>(
+            new Microsoft.Extensions.Configuration.ConfigurationBuilder().Build());
+        services.AddSingleton<IM1SettlementStore, M1SettlementStore>();
         services.AddTransient<RailsController>();
         services.AddTransient<UllController>();
 
