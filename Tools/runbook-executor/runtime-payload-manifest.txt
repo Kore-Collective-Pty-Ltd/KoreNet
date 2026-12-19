@@ -4936,3 +4936,5 @@ config/beneficiaries/koichi-tsuda-smbc.yaml|config/beneficiaries/koichi-tsuda-sm
 Scripts/rb_bank_vault_fund_001.py|Scripts/rb_bank_vault_fund_001.py
 config/runbooks/RB-BANK-VAULT-FUND-001.yaml|config/runbooks/RB-BANK-VAULT-FUND-001.yaml
 config/blockchain/csrb-allocation-register.v1.29-amendments.json|config/blockchain/csrb-allocation-register.v1.29-amendments.json
+Scripts/rb_bank_vault_activate_001.py|Scripts/rb_bank_vault_activate_001.py
+config/runbooks/RB-BANK-VAULT-ACTIVATE-001.yaml|config/runbooks/RB-BANK-VAULT-ACTIVATE-001.yaml
