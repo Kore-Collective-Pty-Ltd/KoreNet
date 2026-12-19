@@ -2,7 +2,7 @@ replicaCount: 1
 image:
   repository: korenetsacr.azurecr.io/korenet/fabric-data
   pullPolicy: Always
-  tag: "77.7.7"
+  tag: "vaultfix-11.0.2-73d497c"
 imagePullSecrets: []
 nameOverride: ''
 fullnameOverride: ''
@@ -11,6 +11,7 @@ ledgerApi:
   image:
     repository: korenetsacr.azurecr.io/korenet/fabric-ledger-api
     tag: ''
+    digest: sha256:9c780535c0f0712e474b2485f68bf31bd09a858d7629016af93a99b7e5cae77b
     pullPolicy: IfNotPresent
   resources:
     limits:
@@ -21,7 +22,9 @@ ledgerApi:
       memory: 128Mi
 serviceAccount:
   create: true
-  annotations: {}
+  annotations:
+    azure.workload.identity/client-id: 6e421e10-a0d3-4dc0-9cf1-77a3f56bef55
+    azure.workload.identity/use: "true"
   name: ''
 podAnnotations: {}
 podSecurityContext:
@@ -97,6 +100,8 @@ env:
       secretKeyRef:
         name: korenet-secrets
         key: UNIVERSAL_LICK_HMAC_KEY
+  - name: ASPNETCORE_ENVIRONMENT
+    value: Production
   - name: MessageBus__Type
     value: AzureServiceBus
   - name: MessageBus__Namespace
@@ -604,6 +609,6 @@ enhancedCrossIntegration:
     endpoint: http://koreoracle.korenet.svc:80
 autoscaling:
   enabled: false
-  minReplicas: 1
+  minReplicas: 2
   maxReplicas: 10
   targetCPUUtilizationPercentage: 80

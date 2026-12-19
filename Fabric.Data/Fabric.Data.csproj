@@ -3,6 +3,7 @@
     <GenerateDocumentationFile>true</GenerateDocumentationFile>
     <NoWarn>$(NoWarn);1591;1570</NoWarn>
       <TargetFramework>net10.0</TargetFramework>
+      <ImplicitUsings>enable</ImplicitUsings>
       <PublishSingleFile>false</PublishSingleFile>
       <SelfContained>false</SelfContained>
       <!-- Only compile Data + Entities — Services/Repositories/Extensions have broken deps -->
