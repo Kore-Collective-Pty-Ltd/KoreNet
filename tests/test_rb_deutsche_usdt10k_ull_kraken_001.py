@@ -332,3 +332,46 @@ def test_classification_matrix():
 
 if __name__ == "__main__":
     sys.exit(pytest.main([__file__, "-v"]))
+
+
+# --- probe semantics corrections (2026-12-19) -----------------------------------
+
+def test_vault_balance_prefers_v1_vaults_endpoint(monkeypatch):
+    """The verified live read path /api/v1/vaults/{id} is tried first; when it
+    answers 200 the aggregated-balance fallback is never called."""
+    routes = green_routes()
+    routes[("GET", "api/v1/vaults/")] = (200, {"balance": 12240000000, "currency": "USDT"}, "ok")
+    del routes[("GET", "aggregated-balance")]
+    t = FakeTransport(routes)
+    result, code, _ = run_rb(params=valid_params(), transport=t, monkeypatch=monkeypatch)
+    gate = result["preflight"]["gates"]["sourceVaultBalance"]
+    assert gate["status"] == "PASS"
+    assert gate["balanceField"] == "balance"
+    assert gate["spendableUsdt"] == 12240000000
+    assert not any("aggregated-balance" in c["url"] for c in t.calls)
+
+
+def test_health_probe_shallow_ullreachability_not_gate_failure(monkeypatch):
+    """/health never performs the ULL reachability check server-side, so its
+    structural ullReachable:false must not fail the gate when readiness is green."""
+    routes = green_routes()
+    shallow = dict(HEALTH_OK, ullReachable=False)
+    routes[("GET", "blockchain-bridge/health")] = (200, shallow, "ok")
+    result, code, _ = run_rb(params=valid_params(), transport=FakeTransport(routes),
+                             monkeypatch=monkeypatch)
+    assert result["preflight"]["gates"]["ullBridgeHealth"]["status"] == "PASS"
+    assert result["status"] == "DRY_RUN_COMPLETE"
+
+
+def test_readiness_ull_unreachable_fails_without_degraded(monkeypatch):
+    """The deep readiness probe remains the reachability control: ullReachable:false
+    there fails the gate even when no degraded status string is present."""
+    routes = green_routes()
+    unreach = dict(HEALTH_OK, ullReachable=False)
+    routes[("GET", "blockchain-bridge/readiness")] = (200, unreach, "ok")
+    result, code, transport = run_rb(params=valid_params(), transport=FakeTransport(routes),
+                                     monkeypatch=monkeypatch)
+    gate = result["preflight"]["gates"]["ullBridgeHealth"]
+    assert gate["status"] == "FAIL"
+    assert gate["probes"]["readiness"]["ok"] is False
+    assert transport.posts() == []
