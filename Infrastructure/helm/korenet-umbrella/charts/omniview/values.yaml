@@ -1,7 +1,6 @@
 replicaCount: 1
 image:
   repository: korenetsacr.azurecr.io/omniview
-  digest: "sha256:a38486ae54b3628cb6db4236dfbcbd312b7a0816014b2d67ddbbda492d35c237"
   pullPolicy: Always
   tag: "77.7.7"
 imagePullSecrets:

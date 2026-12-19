@@ -1,7 +1,6 @@
 replicaCount: 1
 image:
   repository: korenetsacr.azurecr.io/elite-bank
-  digest: "sha256:2e4387968c04327b3fdb6475bcb61500524e27323f2882952f9529f4471eeee4"
   pullPolicy: Always
   tag: "77.7.7"
 imagePullSecrets:

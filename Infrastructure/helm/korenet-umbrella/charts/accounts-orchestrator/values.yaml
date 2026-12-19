@@ -1,7 +1,6 @@
 replicaCount: 1
 image:
   repository: korenetsacr.azurecr.io/accounts-orchestrator
-  digest: "sha256:8b96b0ed7a31e4fdc5d4cb124f3074e7ddce954205a89fda62bd3468561786ca"
   pullPolicy: Always
   tag: "77.7.7"
 imagePullSecrets: []

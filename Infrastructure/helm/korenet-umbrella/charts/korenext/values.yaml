@@ -1,7 +1,6 @@
 replicaCount: 1
 image:
   repository: korenetsacr.azurecr.io/korenext
-  digest: "sha256:dc4661abb48dcdf62612008f5528fe4321190e842380f4fa66d379e7779cdf44"
   pullPolicy: Always
   tag: "77.7.7"
 nameOverride: ''

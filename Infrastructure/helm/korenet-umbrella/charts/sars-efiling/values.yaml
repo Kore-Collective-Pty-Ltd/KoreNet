@@ -4,7 +4,6 @@ replicaCount: 2
 
 image:
   repository: korenetsacr.azurecr.io/sars-efiling
-  digest: "sha256:e5013fd7fff5621985c842ca1d7fd944584baa447b5a37f76f78e4e7c1f3663a"
   tag: "1.0.0"
   pullPolicy: IfNotPresent
 
