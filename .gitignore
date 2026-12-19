@@ -225,3 +225,7 @@ Tools/runbook-executor/tmp/
 # Never commit PFX passphrases
 **/PFX_PASSPHRASE*
 >>>>>>> origin/main
+
+# large local context archives — never commit
+ctx-sanctions.tar
+ctx-sanctions-v2.tar
