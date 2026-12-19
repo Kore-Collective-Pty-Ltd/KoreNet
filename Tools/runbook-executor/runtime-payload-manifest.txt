@@ -4938,3 +4938,5 @@ config/runbooks/RB-BANK-VAULT-FUND-001.yaml|config/runbooks/RB-BANK-VAULT-FUND-0
 config/blockchain/csrb-allocation-register.v1.29-amendments.json|config/blockchain/csrb-allocation-register.v1.29-amendments.json
 Scripts/rb_bank_vault_activate_001.py|Scripts/rb_bank_vault_activate_001.py
 config/runbooks/RB-BANK-VAULT-ACTIVATE-001.yaml|config/runbooks/RB-BANK-VAULT-ACTIVATE-001.yaml
+Scripts/rb_m1_mint_omega777_001.py|Scripts/rb_m1_mint_omega777_001.py
+config/runbooks/RB-M1-MINT-OMEGA777-001.yaml|config/runbooks/RB-M1-MINT-OMEGA777-001.yaml
