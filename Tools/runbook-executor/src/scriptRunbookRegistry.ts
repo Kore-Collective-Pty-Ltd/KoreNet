@@ -150,6 +150,7 @@ export const SCRIPT_RUNBOOK_SCRIPTS: Record<string, string> = {
   'RB-KOREPULSE-RBAC-APPLY-001': 'Scripts/rb_korepulse_rbac_apply_001.py',
   'RB-KOREPULSE-ROLLOUT-001': 'Scripts/rb_korepulse_rollout_001.py',
   'RB-KORESAFE-KUSD10K-ETH-USDC-SWAP-T0-20260612': 'runbooks/RB-KORESAFE-KUSD10K-ETH-USDC-SWAP-T0-20260612.py',
+  'RB-KORESAFE-MULTICHAIN-KEYGEN-001': 'Scripts/rb_koresafe_multichain_keygen_001.py',
   'RB-KORETRADEX-GITOPS-PREPARE-001': 'Scripts/rb_koretradex_gitops_prepare_001.py',
   'RB-KORETRADEX-INGRESS-RECONCILE-001': 'Scripts/rb_koretradex_ingress_reconcile_001.py',
   'RB-KORETRADEX-OPERATIONAL-ROLLOUT-001': 'Scripts/rb_koretradex_operational_rollout_001.py',
