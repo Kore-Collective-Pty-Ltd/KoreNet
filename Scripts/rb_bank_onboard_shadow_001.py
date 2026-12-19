@@ -62,6 +62,8 @@ BANKS: dict[str, dict[str, Any]] = {
     "RB-ONBOARD-SDSBSZMB-001": {
         "slug": "sdsbszmb", "bic": "SDSBSZMB", "bankCode": "SDS_SZ",
         "agentBankKey": "SDS",
+        "edgeNodeId": "sdsbszmb-swazi-bank-agent-node",
+        "pairingManifest": "config/usettl/pairing-manifests/sdsbszmb-swazi-bank.json",
         "legalName": "Eswatini Development and Savings Bank (Swazi Bank)",
         "namespace": "bank-sdsbszmb", "createNamespace": True,
         "gatewayHost": "sdsbszmb.edge.korenet.cloud",
@@ -78,6 +80,8 @@ BANKS: dict[str, dict[str, Any]] = {
     "RB-ACTIVATE-SBSWSZMB-001": {
         "slug": "sbswszmb", "bic": "SBSWSZMB", "bankCode": "SBS_SZ",
         "agentBankKey": "SBS",
+        "edgeNodeId": "sbs-eswatini-agent-node",
+        "pairingManifest": "config/usettl/pairing-manifests/sbs-eswatini.json",
         "legalName": "SBS Bank Eswatini",
         "namespace": "bank-sbswszmb", "createNamespace": False,
         "gatewayHost": "sbs.edge.korenet.cloud",
@@ -94,6 +98,8 @@ BANKS: dict[str, dict[str, Any]] = {
     "RB-ONBOARD-SBICSZMX-001": {
         "slug": "sbicszmx", "bic": "SBICSZMX", "bankCode": "STANDARD_BANK_SZ",
         "agentBankKey": "SBES",
+        "edgeNodeId": "standard-bank-eswatini-agent-node",
+        "pairingManifest": "config/usettl/pairing-manifests/standard-bank-eswatini.json",
         "legalName": "Standard Bank Eswatini",
         "namespace": "bank-sbicszmx", "createNamespace": True,
         "gatewayHost": "sbicszmx.edge.korenet.cloud",
@@ -568,62 +574,56 @@ def onboarding_manifests(bank: dict[str, Any], resolved: dict[str, Any],
         },
     }
 
-    nginx_config = f"""pid /tmp/nginx.pid;
-error_log /dev/stderr notice;
-events {{ worker_connections 1024; }}
-http {{
-  access_log /dev/stdout combined;
-  client_body_temp_path /tmp/client_temp;
-  proxy_temp_path /tmp/proxy_temp;
-  fastcgi_temp_path /tmp/fastcgi_temp;
-  uwsgi_temp_path /tmp/uwsgi_temp;
-  scgi_temp_path /tmp/scgi_temp;
-  server {{
-    listen 8080;
-    location = /healthz {{ access_log off; return 200 "healthy\\n"; }}
-    location / {{ return 404; }}
-  }}
-  server {{
-    listen 8443 ssl;
-    server_name {bank['gatewayHost']};
-    ssl_certificate /etc/nginx/tls/tls.crt;
-    ssl_certificate_key /etc/nginx/tls/tls.key;
-    ssl_client_certificate /etc/nginx/client-ca/ca.crt;
-    ssl_verify_client on;
-    ssl_verify_depth 2;
-    ssl_protocols TLSv1.2 TLSv1.3;
-    ssl_session_tickets off;
-    add_header Strict-Transport-Security "max-age=31536000" always;
-    add_header X-Content-Type-Options "nosniff" always;
-    location ^~ /api/v1/bank/ {{
-      proxy_pass http://{agent_name}:8080;
-      proxy_http_version 1.1;
-      proxy_set_header Host $host;
-      proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
-      proxy_set_header X-Forwarded-Proto https;
-      proxy_set_header X-Client-Certificate $ssl_client_escaped_cert;
-    }}
-    location ^~ /api/settlement/ {{
-      proxy_pass http://{agent_name}:8080;
-      proxy_http_version 1.1;
-      proxy_set_header Host $host;
-      proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
-      proxy_set_header X-Forwarded-Proto https;
-      proxy_set_header X-Client-Certificate $ssl_client_escaped_cert;
-    }}
-    location ^~ /mcp {{
-      return 503 '{{"status":"BANK_SURFACE_PENDING","bankConfirmed":false}}';
-    }}
-    location / {{ return 404; }}
-  }}
-}}
-"""
-    gateway_config = {
-        "apiVersion": "v1",
-        "kind": "ConfigMap",
-        "metadata": {"name": f"{gateway_name}-config", "namespace": ns, "labels": gateway_labels},
-        "data": {"nginx.conf": nginx_config},
-    }
+    bank_key = bank.get("agentBankKey", bank["bankCode"].split("_")[0])
+    pairing_config: dict[str, Any] | None = None
+    pairing_path = bank.get("pairingManifest")
+    if pairing_path:
+        manifest_file = Path(__file__).resolve().parents[1] / pairing_path
+        try:
+            pairing_manifest = json.loads(manifest_file.read_text(encoding="utf-8"))
+        except (OSError, json.JSONDecodeError) as exc:
+            raise ValidationError(f"pairing manifest is unreadable: {pairing_path}") from exc
+        if pairing_manifest.get("edgeNodeId") != bank.get("edgeNodeId"):
+            raise ValidationError("pairing manifest edgeNodeId does not match the bank descriptor")
+        pairing_config = {
+            "apiVersion": "v1",
+            "kind": "ConfigMap",
+            "metadata": {
+                "name": f"{gateway_name}-pairing",
+                "namespace": ns,
+                "labels": gateway_labels,
+            },
+            "data": {"pairing.json": json.dumps(pairing_manifest, separators=(",", ":"))},
+        }
+
+    gateway_env = [
+        {"name": "KORENET_EDGE_NODE_ID", "value": bank.get("edgeNodeId", f"edge-{slug}-southafricanorth")},
+        {"name": "KORENET_EDGE_REGION", "value": "southafricanorth"},
+        {"name": "KORENET_EDGE_UPSTREAM", "value": "https://api.korenet.cloud"},
+        {"name": "KORENET_BANK_SLUG", "value": slug},
+        {"name": "KORENET_BANK_KEY", "value": bank_key},
+        {"name": "KORENET_BANK_BIC", "value": bic},
+        {"name": "KORENET_BANK_NAME", "value": bank["legalName"]},
+        {"name": "ICI_WEBHOOK_URL", "value": "http://inward-confirmation-ingestor.default.svc.cluster.local"},
+        _secret_env("ICI_WEBHOOK_SECRET", agent_secret, "iciWebhookSecret"),
+        {"name": f"{bank_key}_COLLECTION_ENABLED", "value": "true"},
+    ]
+    if pairing_config is not None:
+        gateway_env.append({"name": "KORENET_PAIRING_MANIFEST", "value": "/etc/korenet/pairing/pairing.json"})
+
+    gateway_volumes = [{"name": "tmp", "emptyDir": {"sizeLimit": "128Mi"}}]
+    gateway_mounts = [{"name": "tmp", "mountPath": "/tmp"}]
+    if pairing_config is not None:
+        gateway_volumes.append({
+            "name": "pairing",
+            "configMap": {"name": f"{gateway_name}-pairing"},
+        })
+        gateway_mounts.append({
+            "name": "pairing",
+            "mountPath": "/etc/korenet/pairing",
+            "readOnly": True,
+        })
+
     gateway_deployment = {
         "apiVersion": "apps/v1",
         "kind": "Deployment",
@@ -643,59 +643,46 @@ http {{
             "template": {
                 "metadata": {"labels": gateway_labels},
                 "spec": {
+                    "serviceAccountName": service_account,
                     "automountServiceAccountToken": False,
                     "securityContext": {
                         "runAsNonRoot": True,
-                        "runAsUser": 101,
-                        "runAsGroup": 101,
-                        "fsGroup": 101,
+                        "runAsUser": 10001,
+                        "runAsGroup": 10001,
+                        "fsGroup": 10001,
                         "seccompProfile": {"type": "RuntimeDefault"},
                     },
                     "containers": [{
-                        "name": "mtls-gateway",
+                        "name": "edge-gateway",
                         "image": resolved["edgeGatewayImage"],
                         "imagePullPolicy": "IfNotPresent",
+                        "env": gateway_env,
                         "securityContext": {
                             "allowPrivilegeEscalation": False,
                             "readOnlyRootFilesystem": True,
                             "capabilities": {"drop": ["ALL"]},
                         },
-                        "ports": [
-                            {"name": "https", "containerPort": 8443, "protocol": "TCP"},
-                            {"name": "health", "containerPort": 8080, "protocol": "TCP"},
-                        ],
+                        "ports": [{"name": "http", "containerPort": 8080, "protocol": "TCP"}],
                         "livenessProbe": {
-                            "httpGet": {"path": "/healthz", "port": "health", "scheme": "HTTP"},
+                            "httpGet": {"path": "/health", "port": "http", "scheme": "HTTP"},
                             "initialDelaySeconds": 10,
-                            "periodSeconds": 15,
+                            "periodSeconds": 30,
+                            "timeoutSeconds": 5,
+                            "failureThreshold": 5,
                         },
                         "readinessProbe": {
-                            "httpGet": {"path": "/healthz", "port": "health", "scheme": "HTTP"},
+                            "httpGet": {"path": "/readyz", "port": "http", "scheme": "HTTP"},
                             "initialDelaySeconds": 5,
                             "periodSeconds": 10,
+                            "timeoutSeconds": 5,
                         },
                         "resources": {
                             "requests": {"cpu": "50m", "memory": "64Mi"},
                             "limits": {"cpu": "500m", "memory": "256Mi"},
                         },
-                        "volumeMounts": [
-                            {"name": "config", "mountPath": "/etc/nginx/nginx.conf", "subPath": "nginx.conf", "readOnly": True},
-                            {"name": "tls", "mountPath": "/etc/nginx/tls", "readOnly": True},
-                            {"name": "client-ca", "mountPath": "/etc/nginx/client-ca", "readOnly": True},
-                            {"name": "tmp", "mountPath": "/tmp"},
-                        ],
+                        "volumeMounts": gateway_mounts,
                     }],
-                    "volumes": [
-                        {"name": "config", "configMap": {"name": f"{gateway_name}-config"}},
-                        {"name": "tls", "secret": {"secretName": tls_secret, "items": [
-                            {"key": "tls.crt", "path": "tls.crt"},
-                            {"key": "tls.key", "path": "tls.key"},
-                        ]}},
-                        {"name": "client-ca", "secret": {"secretName": client_ca_secret, "items": [
-                            {"key": "ca.crt", "path": "ca.crt"},
-                        ]}},
-                        {"name": "tmp", "emptyDir": {"sizeLimit": "128Mi"}},
-                    ],
+                    "volumes": gateway_volumes,
                 },
             },
         },
@@ -703,27 +690,59 @@ http {{
     gateway_service = {
         "apiVersion": "v1",
         "kind": "Service",
+        "metadata": {"name": gateway_name, "namespace": ns, "labels": gateway_labels},
+        "spec": {
+            "type": "ClusterIP",
+            "selector": gateway_labels,
+            "ports": [{"name": "https", "port": 443, "targetPort": "http", "protocol": "TCP"}],
+        },
+    }
+    gateway_ingress = {
+        "apiVersion": "networking.k8s.io/v1",
+        "kind": "Ingress",
         "metadata": {
             "name": gateway_name,
             "namespace": ns,
             "labels": gateway_labels,
-            "annotations": {"service.beta.kubernetes.io/azure-load-balancer-internal": "false"},
+            "annotations": {
+                "nginx.ingress.kubernetes.io/ssl-redirect": "true",
+                "nginx.ingress.kubernetes.io/force-ssl-redirect": "true",
+                "nginx.ingress.kubernetes.io/backend-protocol": "HTTP",
+                "nginx.ingress.kubernetes.io/auth-tls-secret": f"{ns}/{client_ca_secret}",
+                "nginx.ingress.kubernetes.io/auth-tls-verify-client": "on",
+                "nginx.ingress.kubernetes.io/auth-tls-verify-depth": "2",
+                "nginx.ingress.kubernetes.io/proxy-connect-timeout": "30",
+                "nginx.ingress.kubernetes.io/proxy-read-timeout": "300",
+                "nginx.ingress.kubernetes.io/proxy-send-timeout": "300",
+            },
         },
         "spec": {
-            "type": "LoadBalancer",
-            "externalTrafficPolicy": "Local",
-            "selector": gateway_labels,
-            "ports": [{"name": "https", "port": 443, "targetPort": "https", "protocol": "TCP"}],
+            "ingressClassName": "nginx",
+            "tls": [{"hosts": [bank["gatewayHost"]], "secretName": tls_secret}],
+            "rules": [{
+                "host": bank["gatewayHost"],
+                "http": {"paths": [{
+                    "path": "/",
+                    "pathType": "Prefix",
+                    "backend": {
+                        "service": {
+                            "name": gateway_name,
+                            "port": {"name": "https"},
+                        },
+                    },
+                }]},
+            }],
         },
     }
-    return [
+    manifests = [
         service_account_doc,
         agent_deployment,
         agent_service,
-        gateway_config,
-        gateway_deployment,
-        gateway_service,
     ]
+    if pairing_config is not None:
+        manifests.append(pairing_config)
+    manifests.extend([gateway_deployment, gateway_service, gateway_ingress])
+    return manifests
 
 
 def kubectl_apply(kubeconfig: Path, manifest: Path,
@@ -811,6 +830,27 @@ def verify_rollout(kubeconfig: Path, namespace: str, deployment: str) -> dict[st
     return {"deployment": deployment, "readyAddresses": addresses}
 
 
+def verify_ingress(kubeconfig: Path, namespace: str, ingress_name: str,
+                   host: str, tls_secret: str, client_ca_secret: str) -> dict[str, object]:
+    doc = kubectl_json(kubeconfig, "get", "ingress", ingress_name, "-n", namespace)
+    spec = doc.get("spec", {})
+    annotations = doc.get("metadata", {}).get("annotations", {})
+    tls = spec.get("tls") or []
+    rules = spec.get("rules") or []
+    if not any(host in (entry.get("hosts") or []) and entry.get("secretName") == tls_secret
+               for entry in tls):
+        raise RuntimeError(f"ingress {ingress_name} does not bind TLS secret {tls_secret}")
+    if not any(rule.get("host") == host for rule in rules):
+        raise RuntimeError(f"ingress {ingress_name} does not publish host {host}")
+    expected_ca = f"{namespace}/{client_ca_secret}"
+    if annotations.get("nginx.ingress.kubernetes.io/auth-tls-secret") != expected_ca:
+        raise RuntimeError(f"ingress {ingress_name} does not bind client CA {client_ca_secret}")
+    if annotations.get("nginx.ingress.kubernetes.io/auth-tls-verify-client") != "on":
+        raise RuntimeError(f"ingress {ingress_name} does not require a client certificate")
+    return {"ingress": ingress_name, "host": host, "tlsSecret": tls_secret,
+            "clientCaSecret": client_ca_secret, "mtls": True}
+
+
 def dns_record_url(dns_zone_resource_id: str, host: str) -> str:
     host_label = host.removesuffix(".korenet.cloud")
     return (
@@ -844,15 +884,17 @@ def delete_dns_a_record(token: str, dns_zone_resource_id: str, host: str) -> Non
             raise
 
 
-def gateway_load_balancer_ipv4(kubeconfig: Path, namespace: str, service: str) -> str:
-    doc = kubectl_json(kubeconfig, "get", "service", service, "-n", namespace)
+def ingress_controller_ipv4(kubeconfig: Path) -> str:
+    doc = kubectl_json(
+        kubeconfig, "get", "service", "ingress-nginx-controller", "-n", "ingress-nginx"
+    )
     ingress = (
         doc.get("status", {}).get("loadBalancer", {}).get("ingress") or []
     )
     for item in ingress:
         if item.get("ip"):
             return item["ip"]
-    raise RuntimeError(f"service {service} has no LoadBalancer IPv4 yet")
+    raise RuntimeError("ingress-nginx-controller has no external IPv4 yet")
 
 
 def provision_registry_rows(endpoint: str, bank: dict[str, Any],
@@ -1003,13 +1045,32 @@ def main() -> int:
                 verify_rollout(kubeconfig, ns, agent_deploy),
                 verify_rollout(kubeconfig, ns, gateway_deploy),
             ]
+            evidence["ingress"] = verify_ingress(
+                kubeconfig,
+                ns,
+                gateway_deploy,
+                bank["gatewayHost"],
+                _binding_secret(
+                    resolved["bindings"], "tls", bank.get("tlsSecret")
+                ),
+                _binding_secret(
+                    resolved["bindings"], "clientCa", bank.get("clientCaSecret")
+                ),
+            )
 
-            ipv4 = gateway_load_balancer_ipv4(kubeconfig, ns, gateway_deploy)
+            ipv4 = ingress_controller_ipv4(kubeconfig)
             dns_token = get_azure_management_token()
             write_dns_a_record(dns_token, resolved["dnsZoneResourceId"],
                                bank["gatewayHost"], ipv4)
             mutations.append("dns")
-            evidence["gatewayHost"] = {"host": bank["gatewayHost"], "ipv4": ipv4}
+            evidence["gatewayHost"] = {
+                "host": bank["gatewayHost"],
+                "ipv4": ipv4,
+                "tlsTermination": "ingress-nginx",
+                "clientCaSecret": _binding_secret(
+                    resolved["bindings"], "clientCa", bank.get("clientCaSecret")
+                ),
+            }
 
             evidence["registryRows"] = provision_registry_rows(
                 resolved["railsProvisioningEndpoint"], bank, correlation_id
