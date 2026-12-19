@@ -234,10 +234,14 @@ probes:
       port: 8545
     initialDelaySeconds: 10
     periodSeconds: 10
+    timeoutSeconds: 1
+    successThreshold: 1
     failureThreshold: 6
   liveness:
     tcpSocket:
       port: 8545
     initialDelaySeconds: 60
     periodSeconds: 30
+    timeoutSeconds: 1
+    successThreshold: 1
     failureThreshold: 3

@@ -145,6 +145,8 @@ ingress:
         pathType: Prefix
       - path: /api/ull
         pathType: Prefix
+      - path: /api/v1/korechain
+        pathType: Prefix
   className: nginx
   annotations:
     nginx.ingress.kubernetes.io/ssl-redirect: 'true'
@@ -283,6 +285,8 @@ env:
     value: Production
   - name: KORENET_FASTAPI_UPSTREAM
     value: http://korenet-infrastructure-fastapi.default.svc.cluster.local:8000
+  - name: KORECHAIN_API_ENDPOINT
+    value: http://korenet-akskoreneet-korenet-api.korenet.svc.cluster.local:8080/api/v1/korechain
   - name: UnifiedApi__FastApiUpstreamEnabled
     value: 'true'
   - name: Messaging__ServiceBus__ContinueOnMissingEntity
