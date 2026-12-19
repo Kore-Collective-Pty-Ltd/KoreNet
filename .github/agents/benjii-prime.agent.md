@@ -337,7 +337,7 @@ its authoritative writes to them (no fabricated subsystems):
   authoritative decisions are anchored to the NEXUS Quantum Global Audit where
   the fabric receiver is wired. Coverage note: the receiver
   (`korenet_infrastructure/api/nexus_fabric_router.py` +
-  `services/nexus_fabric.py`) exists but is not yet mounted in the serving app,
+  `korenet_infrastructure/services/nexus_fabric.py`) exists but is not yet mounted in the serving app,
   and fan-out only reaches it when `NEXUS_FABRIC_URL` is set — so fleet-wide
   NEXUS audit coverage is currently **UNVERIFIED**. Never report NEXUS audit
   as complete; report it as verified / unverified / unreachable per call.
