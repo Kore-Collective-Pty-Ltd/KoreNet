@@ -92,6 +92,14 @@ public sealed class SettlementReceipt
     public required string ExternalReference { get; init; }
     public required string KoreLedgerEntryId { get; init; }
     public string? DltAnchor { get; init; }
+
+    /// <summary>
+    /// Bank-side credit posting id — set when a verified bank-issued ack
+    /// promoted the payment and the bank credit was posted to the
+    /// beneficiary GL/account. Null when no bank credit posting exists.
+    /// </summary>
+    public string? BankCreditPostingId { get; set; }
+
     public required string FinalityLevel { get; set; }
     public DateTimeOffset IssuedAtUtc { get; init; } = DateTimeOffset.UtcNow;
 }

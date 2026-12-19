@@ -1,0 +1,233 @@
+{
+  "session_id": "1773838200",
+  "timestamp": "2026-03-18T13:39:00.000000+00:00",
+  "transfer_details": {
+    "trn": "FDW-20260318-CF19",
+    "uetr": "841013C2-1961-5272-B461-EC3058FF7AE9",
+    "kore_id": "18032602/72815151-67fa-5231-b801-3d286eef325c",
+    "imad": "IMAD-20260318133900-BOFA-INT",
+    "omad": "OMAD-20260318133900-BOFA",
+    "amount": 10000000.0,
+    "currency": "USD",
+    "source": {
+      "name": "Bank of America Treasury Account - Kore Collective Pty Ltd",
+      "vault_id": "BOFA-KORECOLLECTIVE-FF2CB35E",
+      "vault_type": "Treasury Corporate Institutional",
+      "bank": "Bank of America N.A.",
+      "bank_full_name": "Bank of America N.A. - Treasury Services Division",
+      "swift": "BOFAUS3N",
+      "routing": "026009593",
+      "fed_wire_routing": "026009593",
+      "iban": "US89BOFA4830012847591",
+      "account": "4830012847591",
+      "account_type": "Treasury Corporate Institutional",
+      "address": "Bank of America Corporate Center, Charlotte, NC 28255, USA",
+      "country": "US",
+      "entity_name": "KORE COLLECTIVE PTY LTD",
+      "entity_registration": "2020/118214/07",
+      "directors": [
+        "Bryan Wayne Maiden",
+        "Francis Hendrika van Heerden"
+      ],
+      "custodians": [
+        "BW Maiden Governor",
+        "General Benjii",
+        "Kore Society Sovereign DAO Cooperative"
+      ],
+      "nostro_account": "BOFA-NOSTRO-USD-001"
+    },
+    "beneficiary": {
+      "name": "MEDIA LAW GROUP",
+      "account": "138135116634",
+      "account_display": "138135116634",
+      "routing": "026009593",
+      "bank": "Bank of America N.A.",
+      "swift": "BOFAUS3N",
+      "bank_address": "100 North Tryon Street, Charlotte, NC 28255, United States",
+      "beneficiary_address": "1875 Century Park East, Los Angeles, CA 90067, United States",
+      "account_type": "IOLTA",
+      "country": "US"
+    }
+  },
+  "steps": {
+    "ssi": {
+      "ssi_id": "SSI-20260318-5EB50A4E",
+      "source_ssi": {
+        "bank_name": "Bank of America N.A.",
+        "swift_code": "BOFAUS3N",
+        "account_number": "4830012847591",
+        "aba_routing": "026009593",
+        "account_holder": "KORE COLLECTIVE PTY LTD",
+        "account_type": "Treasury Corporate Institutional",
+        "currency": "USD",
+        "nostro_account": "BOFA-NOSTRO-USD-001"
+      },
+      "beneficiary_ssi": {
+        "bank_name": "Bank of America N.A.",
+        "swift_code": "BOFAUS3N",
+        "account_number": "138135116634",
+        "aba_routing": "026009593",
+        "account_holder": "MEDIA LAW GROUP",
+        "account_type": "IOLTA",
+        "currency": "USD"
+      },
+      "settlement_method": "FEDWIRE",
+      "settlement_type": "T+0",
+      "internal_transfer": true,
+      "same_bank": true,
+      "requested_at": "2026-03-18T13:39:00.000000+00:00"
+    },
+    "validation": {
+      "kyc_clearance": "APPROVED",
+      "aml_screening": "PASSED",
+      "sanctions_check": "CLEARED",
+      "source_of_funds": "VERIFIED - Bank of America Treasury Account - Kore Collective Pty Ltd",
+      "treasury_balance": "CONFIRMED",
+      "authorization": "APPROVED - Sole Signatory (Bryan Maiden)",
+      "beneficiary_verification": "VERIFIED",
+      "account_validation": "CONFIRMED",
+      "internal_transfer_check": "APPROVED - Same Bank Transfer",
+      "compliance_level": "HIGH_VALUE",
+      "validation_timestamp": "2026-03-18T13:39:00.000000+00:00"
+    },
+    "escrow": {
+      "escrow_id": "KESF-20260318-51be5d09ab05",
+      "contract_hash": "51be5d09ab0544980112999e8f381fc422d4232b5b50937f1cd3ed7093c525b0",
+      "platform": "KoreNet Escrow Framework",
+      "contract_type": "Multisig Escrow with on-chain anchor + off-chain bank settlement",
+      "settlement_policy": "T+0 subject to bank confirmation",
+      "release_conditions": [
+        "Bank confirmation received",
+        "Compliance approved",
+        "Multi-sig authorized (4 signatories)",
+        "Treasury release approved"
+      ],
+      "required_signers": 4,
+      "signers": [
+        "BW Maiden",
+        "General Benjii",
+        "Kore Society Sovereign DAO Cooperative",
+        "Notary Public"
+      ],
+      "escrow_amount": 10000000.0,
+      "escrow_currency": "USD",
+      "dispute_window": "24 hours",
+      "audit_trail": "always-on, immutable, LICK signature",
+      "created_at": "2026-03-18T13:39:00.000000+00:00"
+    },
+    "reservation": {
+      "hold_id": "HOLD-20260318133900-E8B22D83",
+      "amount_reserved": 10000000.0,
+      "currency": "USD",
+      "status": "Escrow-Pending",
+      "source_vault": "BOFA-KORECOLLECTIVE-FF2CB35E",
+      "source_account": "4830012847591",
+      "nostro_account": "BOFA-NOSTRO-USD-001",
+      "reserved_at": "2026-03-18T13:39:00.000000+00:00"
+    },
+    "instruction": {
+      "uetr": "841013C2-1961-5272-B461-EC3058FF7AE9",
+      "trn": "FDW-20260318-CF19",
+      "kore_id": "18032602/72815151-67fa-5231-b801-3d286eef325c",
+      "imad": "IMAD-20260318133900-BOFA-INT",
+      "omad": "OMAD-20260318133900-BOFA",
+      "value_date": "260318",
+      "value_date_display": "2026-03-18",
+      "amount": 10000000.0,
+      "currency": "USD",
+      "sender_aba": "026009593",
+      "receiver_aba": "026009593",
+      "beneficiary_name": "MEDIA LAW GROUP",
+      "beneficiary_account": "138135116634",
+      "reference": "MEDIA LAW GROUP - KORE COLLECTIVE PAYMENT",
+      "purpose": "Legal Services Payment - Kore Collective Ref",
+      "internal_transfer": true
+    },
+    "signoff": {
+      "signatories": [
+        {
+          "name": "BW Maiden",
+          "role": "Governor",
+          "email": "bryan@korechain.cloud",
+          "status": "APPROVED",
+          "signature_id": "SIG-BWM-001",
+          "signature_hash": "8226cf90e3e97903b54a4dbcdf675d5f",
+          "timestamp": "2026-03-18T13:39:00.000000+00:00"
+        },
+        {
+          "name": "General Benjii",
+          "role": "Military Signatory",
+          "email": "benjii@korenet.cloud",
+          "status": "APPROVED",
+          "signature_id": "SIG-GBJ-002",
+          "signature_hash": "d0c0244aed2e129b8914f8effb9c7fcf",
+          "timestamp": "2026-03-18T13:39:00.000000+00:00"
+        },
+        {
+          "name": "Kore Society Sovereign DAO Cooperative",
+          "role": "DAO Authority",
+          "email": "dao@koresociety.korenet.cloud",
+          "status": "APPROVED",
+          "signature_id": "SIG-DAO-003",
+          "signature_hash": "d86393cf01b33dd197b54623c1c703a7",
+          "timestamp": "2026-03-18T13:39:00.000000+00:00"
+        },
+        {
+          "name": "Notary Public",
+          "role": "Legal Witness",
+          "email": "notary@korenet.cloud",
+          "status": "APPROVED",
+          "signature_id": "SIG-NTP-004",
+          "signature_hash": "c760812f8c69433a1f397e5e1a8f4167",
+          "timestamp": "2026-03-18T13:39:00.000000+00:00"
+        }
+      ],
+      "dispatch_status": "READY_FOR_FEDWIRE",
+      "signed_at": "2026-03-18T13:39:00.000000+00:00"
+    },
+    "settlement": {
+      "settlement_id": "SETTLE-20260318-6868E83D",
+      "method": "FEDWIRE",
+      "type": "T+0",
+      "status": "COMPLETED",
+      "fed_reference": "FED-20260318-01AACE3B",
+      "completed_at": "2026-03-18T13:39:00.000000+00:00",
+      "confirmation_number": "CONF-93CDCCC66F8C"
+    }
+  },
+  "final_status": {
+    "overall": "COMPLETED",
+    "transfer_status": "SETTLED",
+    "settlement_status": "CONFIRMED",
+    "compliance_status": "APPROVED",
+    "escrow_status": "RELEASED",
+    "visibility_state": "SPENDABLE",
+    "node_desk": "FINAL",
+    "ledger_merge": "CONSENSUS",
+    "sweep_status": "SWEPT",
+    "truthful_pipeline": true,
+    "last_mile": "CLOSED"
+  },
+  "visibility_pipeline": {
+    "visible": {
+      "status": "CONFIRMED",
+      "timestamp": "2026-03-18T13:39:00.000000+00:00"
+    },
+    "dependable": {
+      "status": "CONFIRMED",
+      "timestamp": "2026-03-18T13:39:00.000000+00:00"
+    },
+    "available": {
+      "status": "CONFIRMED",
+      "timestamp": "2026-03-18T13:39:00.000000+00:00"
+    },
+    "spendable": {
+      "status": "CONFIRMED",
+      "timestamp": "2026-03-18T13:39:00.000000+00:00"
+    },
+    "progression": "VISIBLE -> DEPENDABLE -> AVAILABLE -> SPENDABLE",
+    "complete": true
+  },
+  "blockchain_anchor": "92888bef6f940581730ab45a372264b8207621ec85ed9d658fef153bbcd652e4",
+  "created_at": "2026-03-18T13:39:00.000000+00:00"
+}

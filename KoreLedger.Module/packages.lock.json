@@ -804,6 +804,11 @@
         "resolved": "13.0.3",
         "contentHash": "HrC5BXdl00IP9zeV+0Z848QWPAoCr9P3bDEZguI+gkLcBKAOxix/tLEAAHC+UvDNPv4a2d18lOReHMOagPa+zQ=="
       },
+      "Npgsql": {
+        "type": "Transitive",
+        "resolved": "10.0.0",
+        "contentHash": "xZAYhPOU2rUIFpV48xsqhCx9vXs6Y+0jX2LCoSEfDFYMw9jtAOUk3iQsCnDLrFIv9NT3JGMihn7nnuZsPKqJmA=="
+      },
       "OpenTelemetry": {
         "type": "Transitive",
         "resolved": "1.15.3",
@@ -1003,12 +1008,14 @@
           "KoreNet.Common": "[7.7.7, )",
           "Microsoft.ApplicationInsights": "[2.22.0, )",
           "Microsoft.AspNetCore.Authentication.JwtBearer": "[10.0.3, )",
+          "Microsoft.Bcl.Cryptography": "[10.0.16, )",
           "Microsoft.Data.SqlClient": "[6.1.3, )",
           "Microsoft.EntityFrameworkCore": "[10.0.3, )",
           "Microsoft.EntityFrameworkCore.Relational": "[10.0.3, )",
           "Microsoft.Graph": "[5.78.0, )",
           "Microsoft.Kiota.Abstractions": "[1.22.2, )",
           "Newtonsoft.Json": "[13.0.3, )",
+          "Npgsql": "[10.0.0, )",
           "OpenTelemetry": "[1.15.3, )",
           "OpenTelemetry.Api": "[1.15.3, )",
           "OpenTelemetry.Extensions.Hosting": "[1.15.3, )",
@@ -1020,6 +1027,7 @@
           "StackExchange.Redis": "[2.8.16, )",
           "Stripe.net": "[45.*, )",
           "System.IdentityModel.Tokens.Jwt": "[8.19.1, )",
+          "System.Security.Cryptography.Pkcs": "[10.0.16, )",
           "YamlDotNet": "[16.3.0, )"
         }
       },
@@ -1032,10 +1040,12 @@
           "Grpc.AspNetCore": "[2.66.0, )",
           "Grpc.AspNetCore.Server.Reflection": "[2.66.0, )",
           "KoreNet.Sentinel.Contracts": "[7.7.7, )",
+          "Microsoft.Bcl.Cryptography": "[10.0.16, )",
           "Microsoft.EntityFrameworkCore": "[10.0.3, )",
           "Microsoft.EntityFrameworkCore.Relational": "[10.0.3, )",
           "Microsoft.EntityFrameworkCore.SqlServer": "[10.0.3, )",
-          "RailSync.Contracts": "[7.7.7, )"
+          "RailSync.Contracts": "[7.7.7, )",
+          "System.Security.Cryptography.Pkcs": "[10.0.16, )"
         }
       },
       "korechain.validators": {
@@ -1043,20 +1053,24 @@
         "dependencies": {
           "Common.Fabric": "[1.0.0, )",
           "Microsoft.AspNetCore.OpenApi": "[10.0.11, )",
+          "Microsoft.Bcl.Cryptography": "[10.0.16, )",
           "Nethereum.Contracts": "[4.*, )",
           "Nethereum.RPC": "[4.*, )",
           "Nethereum.Util": "[4.*, )",
           "Nethereum.Web3": "[4.*, )",
           "Newtonsoft.Json": "[13.0.3, )",
-          "Swashbuckle.AspNetCore": "[10.2.3, )"
+          "Swashbuckle.AspNetCore": "[10.2.3, )",
+          "System.Security.Cryptography.Pkcs": "[10.0.16, )"
         }
       },
       "korenet.common": {
         "type": "Project",
         "dependencies": {
+          "Microsoft.Bcl.Cryptography": "[10.0.16, )",
           "Microsoft.Data.SqlClient": "[6.1.3, )",
           "Microsoft.EntityFrameworkCore.Relational": "[10.0.3, )",
-          "Microsoft.EntityFrameworkCore.SqlServer": "[10.0.3, )"
+          "Microsoft.EntityFrameworkCore.SqlServer": "[10.0.3, )",
+          "System.Security.Cryptography.Pkcs": "[10.0.16, )"
         }
       },
       "korenet.messaging": {
@@ -1064,7 +1078,7 @@
         "dependencies": {
           "Azure.Identity": "[1.14.2, )",
           "Azure.Messaging.ServiceBus": "[7.18.2, )",
-          "Google.Protobuf": "[3.28.3, )",
+          "Google.Protobuf": "[3.36.2, )",
           "Grpc.Net.Client": "[2.71.0, )",
           "Microsoft.ApplicationInsights": "[2.22.0, )",
           "Microsoft.IdentityModel.Tokens": "[8.19.1, )",

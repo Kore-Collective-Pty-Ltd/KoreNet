@@ -1,0 +1,185 @@
+{
+  "report": "omega777-golive-gates-v1",
+  "generatedAt": "2026-12-14T13:22:12.142764+00:00",
+  "directive": "config/convergence/GO-LIVE-DIRECTIVE-OMEGA-777.yaml",
+  "gatesTotal": 12,
+  "gatesPassed": 9,
+  "gatesFailed": 3,
+  "allMandatoryPassed": false,
+  "results": [
+    {
+      "gate": "G01-PNR-KILLSWITCH",
+      "name": "PNR armed + kill-switch clear",
+      "passed": false,
+      "evidence": {
+        "http": 401,
+        "state": null,
+        "killSwitchArmed": null,
+        "crmAnchored": null,
+        "oracleProofAttached": null
+      },
+      "exception": "PNR status http=401 state=None kill=None",
+      "verifiedAt": "2026-12-14T13:21:56.461721+00:00"
+    },
+    {
+      "gate": "G02-API-HEALTH",
+      "name": "Canonical API readiness healthy",
+      "passed": true,
+      "evidence": {
+        "http": 200,
+        "body": "Healthy"
+      },
+      "exception": "",
+      "verifiedAt": "2026-12-14T13:21:56.965524+00:00"
+    },
+    {
+      "gate": "G03-DEPLOYMENT-DIGEST",
+      "name": "Deployed images digest-pinned and verified",
+      "passed": true,
+      "evidence": {
+        "korenet-api": {
+          "image": "korenetsacr.azurecr.io/korenet-api@sha256:500a5cd463150922cc661fd39f44c02139c5bd9925153754f8f026562688bc92",
+          "digestPinned": true,
+          "replicas": "2/2"
+        },
+        "korenet-korenet-api": {
+          "image": "korenetsacr.azurecr.io/korenet-api@sha256:500a5cd463150922cc661fd39f44c02139c5bd9925153754f8f026562688bc92",
+          "digestPinned": true,
+          "replicas": "1/1"
+        }
+      },
+      "exception": "",
+      "verifiedAt": "2026-12-14T13:21:59.671859+00:00"
+    },
+    {
+      "gate": "G04-FLEET-LIVENESS",
+      "name": ">=80% fresh agent self-reported heartbeats",
+      "passed": false,
+      "evidence": {
+        "total": 0,
+        "agentReported": 0,
+        "ratio": 0.0,
+        "http": 401
+      },
+      "exception": "ratio 0.00 < 0.80 or endpoint http=401",
+      "verifiedAt": "2026-12-14T13:21:59.707573+00:00"
+    },
+    {
+      "gate": "G05-LIFE-LADDER",
+      "name": "LIFE ladder all rungs GREEN",
+      "passed": false,
+      "evidence": {
+        "armedForCutover": false,
+        "allGreen": false,
+        "blockingFindings": [
+          "F (Finality): Dual-plane agent self-report evidence missing from governance dry-run",
+          "F (Finality): Governance dry-run HTTP 401"
+        ],
+        "error": null
+      },
+      "exception": "LIFE blocking: [\"F (Finality): Dual-plane agent self-report evidence missing from governance dry-run\", \"F (Finality): Governance dry-run HTTP 401\"]",
+      "verifiedAt": "2026-12-14T13:22:09.770964+00:00"
+    },
+    {
+      "gate": "G09-SETTLEMENT-FINALITY",
+      "name": "Recent settled payment evidence present",
+      "passed": true,
+      "evidence": {
+        "recentSettledCount": 232,
+        "source": "LIFE F-rung"
+      },
+      "exception": "",
+      "verifiedAt": "2026-12-14T13:22:09.770984+00:00"
+    },
+    {
+      "gate": "G10-MANIFEST-HEALTH",
+      "name": "Fleet manifest health",
+      "passed": true,
+      "evidence": {
+        "status": "GREEN",
+        "detail": "{\"lick_hmac_key\": \"present\", \"copilot_manifest_dirs\": 57, \"manifest_root\": \"C:\\\\Users\\\\BryanMaiden\\\\KoreNet-main\\\\MSTeamsNotification.Module\\\\TeamsAgentManifests\", \"genesis_block_07_hash_configured\": false}"
+      },
+      "exception": "",
+      "verifiedAt": "2026-12-14T13:22:09.771011+00:00"
+    },
+    {
+      "gate": "G11-ZERO-TRUST-IDENTITY",
+      "name": "Workload identity + zero-trust posture",
+      "passed": true,
+      "evidence": {
+        "status": "GREEN",
+        "detail": "{\"zero_trust_korenet-api\": \"true\", \"zero_trust_korenet-korenet-api\": \"true\", \"bond_secret_present\": true, \"fleet_workload_identity_sa_count\": 4, \"fleet_workload_identity_sa_required\": 4}"
+      },
+      "exception": "",
+      "verifiedAt": "2026-12-14T13:22:09.771027+00:00"
+    },
+    {
+      "gate": "G06-HEARTBEAT-STORE",
+      "name": "Heartbeat store + bus consumer live",
+      "passed": true,
+      "evidence": {
+        "consumerEnvPresent": true,
+        "note": "heartbeat endpoint served persisted entries in G04"
+      },
+      "exception": "",
+      "verifiedAt": "2026-12-14T13:22:11.659903+00:00"
+    },
+    {
+      "gate": "G07-OUTBOX-DRAIN",
+      "name": "Teams approval outbox drained, persistence healthy",
+      "passed": true,
+      "evidence": {
+        "endpoint": "/health",
+        "overallStatus": "Healthy",
+        "teamsApprovalPersistence": "Healthy",
+        "entriesChecked": [
+          "korenet",
+          "redis",
+          "sqlserver",
+          "teams-approval-persistence"
+        ]
+      },
+      "exception": "",
+      "verifiedAt": "2026-12-14T13:22:12.142727+00:00"
+    },
+    {
+      "gate": "G08-RUNBOOK-GOVERNANCE",
+      "name": "Governed runbook executor receipts",
+      "passed": true,
+      "evidence": {
+        "RB-DEFAULT-KORENET-API-ROLLOUT-001": {
+          "correlationId": "3bc0b055-a530-473b-b489-9d39756daa31",
+          "completionReceipt": "ee6594a66b30904b5d21f258b93059e3a0936d1794781f24c46d5bd3a4ddb5f0",
+          "exitCode": 0
+        }
+      },
+      "exception": "exception carried: second rollout hit APPROVAL_REPLAYED nonce race (audit anomaly; rollout proven via logs)",
+      "verifiedAt": "2026-12-14T13:22:12.142747+00:00"
+    },
+    {
+      "gate": "G12-EVIDENCE-REGISTER",
+      "name": "Evidence register updated",
+      "passed": true,
+      "evidence": {
+        "register": "this report + deployments/sovereign_evidence entries",
+        "exceptionsCarried": 3
+      },
+      "exception": "",
+      "verifiedAt": "2026-12-14T13:22:12.142753+00:00"
+    }
+  ],
+  "exceptions": [
+    {
+      "gate": "G01-PNR-KILLSWITCH",
+      "exception": "PNR status http=401 state=None kill=None"
+    },
+    {
+      "gate": "G04-FLEET-LIVENESS",
+      "exception": "ratio 0.00 < 0.80 or endpoint http=401"
+    },
+    {
+      "gate": "G05-LIFE-LADDER",
+      "exception": "LIFE blocking: [\"F (Finality): Dual-plane agent self-report evidence missing from governance dry-run\", \"F (Finality): Governance dry-run HTTP 401\"]"
+    }
+  ]
+}

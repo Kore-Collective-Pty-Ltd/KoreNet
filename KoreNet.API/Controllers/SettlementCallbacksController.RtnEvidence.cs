@@ -247,6 +247,38 @@ namespace KoreNet.API.Controllers
             return null;
         }
 
+        /// <summary>
+        /// Scope guard: RTN evidence may only mutate the transfer it was
+        /// authorized for. Any economics or identifier the evidence carries
+        /// must equal the instruction of record — a mismatch conflicts and
+        /// mutates nothing.
+        /// </summary>
+        private static List<string> ValidateRtnEvidenceScope(
+            RtnEvidenceCallbackRequest request, TreasuryTransfer transfer)
+        {
+            var errors = new List<string>();
+
+            if (!string.IsNullOrWhiteSpace(request.Uetr)
+                && !string.IsNullOrWhiteSpace(transfer.Uetr)
+                && !string.Equals(request.Uetr.Trim(), transfer.Uetr.Trim(), StringComparison.OrdinalIgnoreCase))
+            {
+                errors.Add($"uetr '{request.Uetr}' does not match transfer uetr '{transfer.Uetr}'");
+            }
+
+            if (request.Amount is { } amount && amount != transfer.Amount)
+            {
+                errors.Add($"amount {amount} does not match transfer amount {transfer.Amount}");
+            }
+
+            if (!string.IsNullOrWhiteSpace(request.Currency)
+                && !string.Equals(request.Currency.Trim(), transfer.Currency.Trim(), StringComparison.OrdinalIgnoreCase))
+            {
+                errors.Add($"currency '{request.Currency}' does not match transfer currency '{transfer.Currency}'");
+            }
+
+            return errors;
+        }
+
         private static RtnFinalityProjectionInput BuildProjectionInput(
             RtnEvidenceCallbackRequest request, TreasuryTransfer transfer)
             => new()
