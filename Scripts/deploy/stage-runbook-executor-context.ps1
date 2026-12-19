@@ -51,6 +51,10 @@ Copy-RepoPath "config/runbooks" -Recurse
 Copy-RepoPath "config/blockchain/csrb-allocation-register.v1.27-amendments.json"
 Copy-RepoPath "config/blockchain/csrb-allocation-register.v1.28-amendments.json"
 Copy-RepoPath "config/usettl/pairing-manifests/smbc.json"
+Copy-RepoPath "config/usettl/pairing-manifests/sbs-eswatini.json"
+Copy-RepoPath "config/usettl/pairing-manifests/cbe-eswatini.json"
+Copy-RepoPath "config/usettl/pairing-manifests/sdsbszmb-swazi-bank.json"
+Copy-RepoPath "config/usettl/pairing-manifests/standard-bank-eswatini.json"
 Copy-RepoPath "config/vaults/smbc-koichi-joint-escrow-vault-pairing.yaml"
 Copy-RepoPath "config/accounts/beneficiaries/smbc-2265267429-koichi-tsuda.yaml"
 Copy-RepoPath "config/beneficiaries/koichi-tsuda-smbc.yaml"
@@ -414,11 +418,8 @@ Copy-RepoPath "db/migrations/2026_10_08_ledger_graph_materialization_mssql.sql"
 Copy-RepoPath "services/crm-portal/migrations/002_crm_prod_alignment.sql"
 Copy-RepoPath "services/crm-portal/migrations/004_crm_pnr_go_live_anchor.sql"
 Copy-RepoPath "services/crm-portal/migrations/005_crm_oauth_ephemera.sql"
-<<<<<<< origin/main
 Copy-RepoPath "services/crm-portal/migrations/007_crm_card_no_cvv_full_pan.sql"
 Copy-RepoPath "services/crm-portal/migrations/008_crm_payroll_employees_id_default.sql"
-=======
->>>>>>> e825439803fa980310c513c4d8e9dcba54a47a0f
 Copy-RepoPath "services/crm-portal/tools/crm_parity.py"
 Copy-RepoPath "services/crm-portal/main_schema.py"
 Copy-RepoPath "services/crm-portal/main_schema_contract.json"

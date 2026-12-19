@@ -175,11 +175,7 @@ PAYMENTS: List[Dict[str, Any]] = [
             "bank": "Bank of America Treasury",
             "bic": "BOFAUS3N",
             "aba": "026009593",
-<<<<<<< origin/main
             "account": "488134XXXXXX0985",
-=======
-            "account": "4881349780280985",
->>>>>>> e825439803fa980310c513c4d8e9dcba54a47a0f
         },
         "creditor": {
             "name": "Delta Energis LLC",
@@ -216,11 +212,7 @@ PAYMENTS: List[Dict[str, Any]] = [
             "bank": "Bank of America Treasury",
             "bic": "BOFAUS3N",
             "aba": "026009593",
-<<<<<<< origin/main
             "account": "488134XXXXXX0985",
-=======
-            "account": "4881349780280985",
->>>>>>> e825439803fa980310c513c4d8e9dcba54a47a0f
         },
         "creditor": {
             "name": "Millicent Bozeman",

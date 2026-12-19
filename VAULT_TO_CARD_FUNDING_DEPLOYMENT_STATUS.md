@@ -179,11 +179,7 @@ kubectl exec -n korenet-prod postgres-0 -- psql -U korenet -d korenet -c \
 
 ### Production Card
 - **Card ID:** card-5456
-<<<<<<< origin/main
 - **Card Number:** 401600XXXXXX5456 (ending 5456)
-=======
-- **Card Number:** 4016000013075456 (ending 5456)
->>>>>>> e825439803fa980310c513c4d8e9dcba54a47a0f
 - **Type:** Capitec Business Visa
 - **Holder:** KORE COLLECTIVE (PTY) LTD
 - **Daily Limit:** 10,000 ZAR
