@@ -330,7 +330,7 @@ def test_verification_suite_and_omegafinal_cover_requested_reports() -> None:
         "verify.getReceipt",
     }
     assert all(name in verification_source for name in operation_names)
-    assert all(name in omegafinal for name in operation_names)
+    assert all(name.replace(".", "_") in omegafinal for name in operation_names)
 
     requested_labels = {
         "Deployment Verification",

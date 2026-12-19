@@ -5,7 +5,7 @@ param(
     [string]$ApiBaseUrl,
     [string]$BearerToken = "",
     [string]$ApiKey = "",
-    [string]$ServiceBusNamespace = "korenet-servicebus-premium",
+    [string]$ServiceBusNamespace = "korenet-servicebus",
     [string]$ServiceBusResourceGroup = "korenetprod",
     [switch]$SkipServiceBus,
     [switch]$SkipGateProbe,

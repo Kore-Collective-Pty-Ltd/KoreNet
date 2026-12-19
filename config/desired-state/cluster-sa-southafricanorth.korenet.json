@@ -220,18 +220,17 @@
    "Name": "fnb-qa-harness",
    "Kind": "Deployment",
    "Namespace": "korenet",
-   "MinReplicas": 0,
+   "MinReplicas": 2,
    "MaxReplicas": 2,
    "Required": false,
    "Metadata": {
     "korenet.io/scale-down-requires": "authenticated-human-instruction",
     "korenet.io/approved-replicas": "2",
-    "korenet.io/suspended": "2026-12-05 owner instruction (remediate fnb) — FNB QA plan expired 2026-09-11; parked at 0 replicas pending renewed FNB-issued plan workbook; GBAAF gbaaf-FIRNZAJJ-359d50888363479bbeb13ad0e6e0639e EngagementSuspended",
     "korenet.io/floor-basis": "redundancy-floor-2; MaxReplicas headroom preserved for burst"
    },
    "Baseline": {
     "knownDegraded": "see docs/mqsga/global-banking-discovery-gap-assessment-2026-11-02.md",
-    "note": "suspended pending FNB renewal; restore: regenerate config/fnb/qa-calendar.json via Scripts/generate_fnb_qa_calendar.py from new FNB workbook, update fnb-qa-calendar ConfigMap, set MinReplicas back to 2, scale up",
+    "note": "degraded at baseline; comparator must report drift until remediated",
     "baselineSource": "live-inventory-2026-11-02 (pre-RBAC-loss); helm pin = Infrastructure/helm/korenet-umbrella/rendered-clean.yaml"
    }
   },

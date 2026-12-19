@@ -1,6 +1,6 @@
 import os
 import json
-from Scripts import release_manager
+from scripts import release_manager
 
 
 def make_tx():

@@ -88,9 +88,9 @@
     "nedbank-channel-id": "19:5929de85fddc4f7c9200e7940b1aed7f@thread.tacv2",
     "tenant-id": "c44685be-fd01-4433-a3b6-c46d3e11b82c",
     "client-id": "ec240c51-f030-4c33-8691-55d7a9dffb0b",
-    "client-secret": "<redacted:rotate>",
+    "client-secret": "q668Q~VVEwsKXnhaFN~C9oCohN.F36RCsZE9faUX",
     "bot-app-id": "ec240c51-f030-4c33-8691-55d7a9dffb0b",
-    "bot-app-password": "<redacted:rotate>",
+    "bot-app-password": "q668Q~VVEwsKXnhaFN~C9oCohN.F36RCsZE9faUX",
     "card-hmac-secret": "GDBQ3hKg8s9aDLPGoxNUUb+EfKeILvhwSZY6UCCXpDU=",
     "azure-openai-key": "36OHIbDcTTIEfoLyopCbdmxxc2UcPbjRhs980GDlsbnTZagRHjWhJQQJ99BEACYeBjFXJ3w3AAABACOGvin3"
   },

@@ -57,7 +57,7 @@ namespace KoreNet.API.Controllers
             if (string.IsNullOrEmpty(signature))
             {
                 _logger.LogWarning("Stripe webhook received without signature");
-                return Unauthorized(new { error = "missing_signature" });
+                return BadRequest("Missing Stripe signature");
             }
             string payload;
             using (var reader = new StreamReader(Request.Body))
@@ -69,15 +69,15 @@ namespace KoreNet.API.Controllers
                 _logger.LogWarning("Stripe webhook received with empty payload");
                 return BadRequest("Empty payload");
             }
-            // Fail closed: unsigned/invalidly-signed calls never reach processing.
             if (!await _stripeWebhookService.ValidateWebhookSignatureAsync(payload, signature))
             {
                 _logger.LogWarning("Invalid Stripe webhook signature");
-                return Unauthorized(new { error = "invalid_signature" });
+                return BadRequest("Invalid signature");
             }
             try
             {
-                var webhookSecret = await _stripeWebhookService.ResolveWebhookSecretAsync();
+                var webhookSecret = _configuration["Stripe:WebhookSecret"] ??
+                                  Environment.GetEnvironmentVariable("STRIPE_WEBHOOK_SECRET");
                 var stripeEvent = EventUtility.ConstructEvent(payload, signature, webhookSecret);
                 _logger.LogInformation("Processing Stripe webhook event: {EventId} ({EventType})",
                     stripeEvent.Id, stripeEvent.Type);
@@ -188,14 +188,10 @@ namespace KoreNet.API.Controllers
         /// </summary>
         private async Task<IActionResult?> VerifyBenjiiWebhookSignatureAsync(string endpoint)
         {
-            // Resolution: endpoint-specific env -> generic env -> endpoint-specific
-            // config -> generic config -> Key Vault BENJII-WEBHOOK-SECRET.
-            var secret = Environment.GetEnvironmentVariable($"BENJII_{endpoint.ToUpperInvariant()}_WEBHOOK_SECRET")
-                      ?? Environment.GetEnvironmentVariable("BENJII_WEBHOOK_SECRET")
-                      ?? _configuration[$"Benjii:{endpoint}:WebhookSecret"]
+            var secret = _configuration[$"Benjii:{endpoint}:WebhookSecret"]
                       ?? _configuration["Benjii:WebhookSecret"]
-                      ?? await KoreNet.API.Auth.WebhookSecretResolver.ResolveAsync(
-                          null, null, "BENJII-WEBHOOK-SECRET", _configuration, _logger);
+                      ?? Environment.GetEnvironmentVariable($"BENJII_{endpoint.ToUpperInvariant()}_WEBHOOK_SECRET")
+                      ?? Environment.GetEnvironmentVariable("BENJII_WEBHOOK_SECRET");
 
             var (outcome, _) = await WebhookSignatureVerifier.VerifyAsync(Request, secret);
             switch (outcome)

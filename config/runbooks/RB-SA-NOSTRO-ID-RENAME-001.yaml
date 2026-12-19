@@ -1,5 +1,5 @@
 runbookId: RB-SA-NOSTRO-ID-RENAME-001
-version: "1.1.0"
+version: "1.0.0"
 status: ACTIVE
 title: Rename TymeBank / Bank Zero Stable IDs To Their Correct BICs
 risk: CRITICAL
@@ -21,7 +21,7 @@ executionIntent:
   runbookId: RB-SA-NOSTRO-ID-RENAME-001
   requestedAction: RENAME_SA_NOSTRO_STABLE_IDS
   movesMoney: false
-mappingSha256: ff77900053c356cc25f5300c56375c73befc058f44e08ba00e93a8341601d6b1
+mappingSha256: 3e364ccaa95180c9489b10ce3983235594afc5dbef654a1c8bcfeed04c9adb56
 renamePolicy:
   reason: >-
     TymeBank's BIC is CBZAZAJJ and Bank Zero's is ZERMZAJJ (config/banks/*.yaml). Stable ids still
@@ -53,33 +53,17 @@ renamePolicy:
   vaultPrimaryKey: >-
     fabric.Vaults.Id is renamed by copying the row under the new id, repointing every referencing
     column, then deleting the old row, so foreign keys stay valid.
-  mergeIntoExistingVaults:
-    # Owner decision 2026-11-30: TymeBank already has a configured vault under the new id
-    # (custodian tymebank, multisig 3, zero limits). Keep it unchanged, repoint every reference
-    # to it and delete the empty legacy row. Refused unless the old balance is 0 and the
-    # currency and owner match.
-    - OMEGA777-NOSTRO-TYMEZAJJ-ZAR
-  preservedColumns:
-    # Owner decision 2026-11-30: past payment / settlement records keep the BIC or vault id they
-    # were sent with; hits are reported in the dry run, never rewritten.
-    - fabric.settlement_transactions.bank_swift
-    - payments.payment_instructions.creditor_bic
-    - payments.payment_instructions.debtor_account
-    - ledger_finality.transactions.ReceiverBankCode
   ordering: >-
     Run before any re-run of RB-VAULT-RECON-BACKFILL-001; its manifest now carries the new ids and
     would otherwise insert a second, empty vault.
 preConditions:
   - fabric.Vaults.Id exists.
-  - No unique column holds both an old id and its new id (fails closed; resolve manually), except
-    fabric.Vaults.Id for vaults listed in mergeIntoExistingVaults.
-  - Each merged old vault has balance 0 and the same currency and owner as the kept vault.
+  - No unique column holds both an old id and its new id (fails closed; resolve manually).
 postConditions:
   - No scanned column still holds an old id.
   - Each new id count equals its prior count plus the rows renamed.
-  - fabric.Vaults SUM(Balance) is unchanged; row count drops by exactly the merged vaults.
-  - Each renamed vault keeps its Balance, Currency, VaultType, IsLocked and OwnerId; each kept
-    vault of a merge is unchanged.
+  - fabric.Vaults row count and SUM(Balance) are unchanged.
+  - Each renamed vault keeps its Balance, Currency, VaultType, IsLocked and OwnerId.
   - Re-run changes nothing (NO_CHANGE).
   - After commit, an unlocked sweep of every scanned column finds no old id; otherwise the run
     reports RESIDUAL_OLD_IDS, exits non-zero, and a re-run repoints the late writes.

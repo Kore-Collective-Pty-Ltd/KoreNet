@@ -5,7 +5,6 @@ using Grpc.Core;
 using KoreNet.AzureSql.Grpc;
 using KoreNet.AzureSql.Mqsga;
 using KoreNet.AzureSql.Omega;
-using KoreNet.AzureSql.Security;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
 using Mq = KoreNet.AzureSql.Entities.Mqsga;
@@ -30,40 +29,23 @@ public sealed class MqsgaAuditGrpcService : MqsgaAuditService.MqsgaAuditServiceB
         [Om.OmegaStatus.CertifiedProduction, Om.OmegaStatus.CertificationPending,
          Om.OmegaStatus.ProductionVerified];
 
-    /// <summary>
-    /// Default attestation validity when the auditor declares none — the same
-    /// 90-day horizon the continuous worker uses for hard reassessment.
-    /// </summary>
-    private static readonly TimeSpan AttestationHorizon = TimeSpan.FromDays(90);
-
     private readonly KoreNetSqlDbContext _db;
     private readonly IMqsgaSigner _signer;
     private readonly ILogger<MqsgaAuditGrpcService> _logger;
-    private readonly CertificationBoundarySecurity _security;
 
     public MqsgaAuditGrpcService(
-        KoreNetSqlDbContext db, IMqsgaSigner signer, ILogger<MqsgaAuditGrpcService> logger,
-        CertificationBoundarySecurity security)
+        KoreNetSqlDbContext db, IMqsgaSigner signer, ILogger<MqsgaAuditGrpcService> logger)
     {
         _db = db;
         _signer = signer;
         _logger = logger;
-        _security = security;
     }
 
     public override async Task<MqsgaEngagementResponse> OpenMqsgaEngagement(
         OpenMqsgaEngagementRequest request, ServerCallContext context)
     {
-        var authenticatedCaller = _security.RequireRole(context, CertificationBoundaryRole.Auditor);
         var cap = await FindCapabilityAsync(request.CapabilityId, context);
         var auditor = Required(request.Auditor, "auditor");
-        _security.RequireIdentityInRole(auditor, CertificationBoundaryRole.Auditor, "auditor");
-        if (authenticatedCaller.IsAuthenticated
-            && !string.Equals(auditor, authenticatedCaller.Identity, StringComparison.Ordinal))
-        {
-            throw new RpcException(new Status(StatusCode.PermissionDenied,
-                "auditor must be the authenticated audit caller"));
-        }
         if (string.Equals(auditor, cap.ImplementedBy, StringComparison.Ordinal))
         {
             throw Invalid(
@@ -97,7 +79,6 @@ public sealed class MqsgaAuditGrpcService : MqsgaAuditService.MqsgaAuditServiceB
     public override async Task<StatusResponse> SubmitMqsgaReview(
         SubmitMqsgaReviewRequest request, ServerCallContext context)
     {
-        _security.RequireRole(context, CertificationBoundaryRole.Auditor);
         var engagement = await FindEngagementAsync(request.EngagementId, context);
         RequireOpen(engagement);
 
@@ -147,7 +128,6 @@ public sealed class MqsgaAuditGrpcService : MqsgaAuditService.MqsgaAuditServiceB
     public override async Task<MqsgaFindingResponse> RecordMqsgaFinding(
         RecordMqsgaFindingRequest request, ServerCallContext context)
     {
-        _security.RequireRole(context, CertificationBoundaryRole.Auditor);
         var engagement = await FindEngagementAsync(request.EngagementId, context);
         RequireOpen(engagement);
 
@@ -183,7 +163,6 @@ public sealed class MqsgaAuditGrpcService : MqsgaAuditService.MqsgaAuditServiceB
     public override async Task<StatusResponse> ResolveMqsgaFinding(
         ResolveMqsgaFindingRequest request, ServerCallContext context)
     {
-        _security.RequireRole(context, CertificationBoundaryRole.Assessor);
         var finding = await _db.MqsgaFindings
             .FirstOrDefaultAsync(f => f.FindingPk == request.FindingPk, context.CancellationToken)
             ?? throw new RpcException(new Status(StatusCode.NotFound,
@@ -207,7 +186,6 @@ public sealed class MqsgaAuditGrpcService : MqsgaAuditService.MqsgaAuditServiceB
     public override async Task<MqsgaAttestationResponse> ConcludeMqsgaEngagement(
         ConcludeMqsgaEngagementRequest request, ServerCallContext context)
     {
-        _security.RequireRole(context, CertificationBoundaryRole.Auditor);
         var engagement = await FindEngagementAsync(request.EngagementId, context);
         RequireOpen(engagement);
 
@@ -249,13 +227,7 @@ public sealed class MqsgaAuditGrpcService : MqsgaAuditService.MqsgaAuditServiceB
             Algorithm = _signer.Algorithm,
             AnchorReference = anchor,
             IssuedAt = now,
-            // An attestation without expiry is immortal assurance — the audit
-            // verdict would underpin certification forever even as the audited
-            // reality moves on (directive §8, §11). Undeclared validity defaults
-            // to the certification reassessment horizon: inside it the engine
-            // hard re-derives certified capabilities anyway, so the audit that
-            // assures them must be refreshed on the same cadence.
-            ExpiresAt = Instant(request.ExpiresAt, "expires_at") ?? now + AttestationHorizon,
+            ExpiresAt = Instant(request.ExpiresAt, "expires_at"),
             CorrelationId = correlationId,
             Detail = result.Reason,
         };

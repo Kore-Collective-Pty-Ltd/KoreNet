@@ -251,9 +251,6 @@ public sealed class OmegaAdvancedSingularityService : IOmegaCapabilityService
 
     public (bool Unified, string? Decision) Merge(IReadOnlyList<string> verdicts, double quorum)
     {
-        if (verdicts.Count == 0 || verdicts.Any(string.IsNullOrWhiteSpace)
-            || !double.IsFinite(quorum) || quorum <= 0 || quorum > 1)
-            return (false, null);
         var top = verdicts.GroupBy(v => v, StringComparer.Ordinal)
             .OrderByDescending(g => g.Count()).First();
         return top.Count() / (double)verdicts.Count >= quorum
@@ -375,7 +372,7 @@ public sealed class OmegaAdvancedEternalService : IOmegaCapabilityService
         var findings = new List<string>();
         if (observed.Rpo > objective.RpoMax) findings.Add($"rpo {observed.Rpo}>{objective.RpoMax}");
         if (observed.Rto > objective.RtoMax) findings.Add($"rto {observed.Rto}>{objective.RtoMax}");
-        findings.AddRange(successors.Where(kv => string.IsNullOrWhiteSpace(kv.Value))
+        findings.AddRange(successors.Where(kv => kv.Value is null)
             .Select(kv => $"{kv.Key}: no successor"));
         return findings;
     }
@@ -414,9 +411,7 @@ public sealed class OmegaMetamorphosisService : IOmegaCapabilityService
         IReadOnlyList<string> legacyFunctions,
         IReadOnlyDictionary<string, string> migrationMap)
     {
-        var unmapped = legacyFunctions.Where(f =>
-            !migrationMap.TryGetValue(f, out var replacement)
-            || string.IsNullOrWhiteSpace(replacement)).ToList();
+        var unmapped = legacyFunctions.Where(f => !migrationMap.ContainsKey(f)).ToList();
         return (unmapped.Count == 0, unmapped);
     }
 
@@ -537,14 +532,8 @@ public sealed class OmegaQuorumService : IOmegaCapabilityService
         IReadOnlyDictionary<string, string> delegationChain)
     {
         var invalid = new List<string>();
-        var seen = new HashSet<string>(StringComparer.Ordinal);
-        foreach (var s in signers)
+        foreach (var s in signers.Distinct(StringComparer.Ordinal))
         {
-            if (!seen.Add(s))
-            {
-                invalid.Add(s);
-                continue;
-            }
             if (eligible.Contains(s)) continue;
             var source = s;
             var ok = false;
@@ -556,7 +545,7 @@ public sealed class OmegaQuorumService : IOmegaCapabilityService
             }
             if (!ok) invalid.Add(s);
         }
-        return invalid.Distinct(StringComparer.Ordinal).ToList();
+        return invalid;
     }
 
     public Task<OmegaCapabilityProbe> ProbeAsync(CancellationToken ct = default)

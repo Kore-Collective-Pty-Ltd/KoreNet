@@ -58,31 +58,26 @@ spec:
                 secretKeyRef:
                   name: korenet-secrets
                   key: azure-servicebus-connection-string
-            - name: KORENET_SQL_CONNECTION_STRING
+            - name: POSTGRES_CONNECTION_STRING
               valueFrom:
                 secretKeyRef:
                   name: korenet-secrets
-                  key: korenet-sql-connection-string
-            - name: ConnectionStrings__SqlConnection
-              valueFrom:
-                secretKeyRef:
-                  name: korenet-secrets
-                  key: korenet-sql-connection-string
+                  key: postgres-connection-string
             - name: ConnectionStrings__FabricDb
               valueFrom:
                 secretKeyRef:
                   name: korenet-secrets
-                  key: korenet-sql-connection-string
-            - name: ConnectionStrings__FabricSqlDb
+                  key: postgres-connection-string
+            - name: ConnectionStrings__PostgresConnection
               valueFrom:
                 secretKeyRef:
                   name: korenet-secrets
-                  key: korenet-sql-connection-string
+                  key: postgres-connection-string
             - name: ConnectionStrings__DefaultConnection
               valueFrom:
                 secretKeyRef:
                   name: korenet-secrets
-                  key: korenet-sql-connection-string
+                  key: postgres-connection-string
             - name: DATABASE_CONNECTION_STRING
               valueFrom:
                 secretKeyRef:

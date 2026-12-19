@@ -10,7 +10,7 @@ import type { ApprovalReceiptSigner } from './approvalAcceptanceReceipt';
 import { checkPnrPreflight, type PreflightConfig } from './pnrPreflight';
 
 export const FABRIC_AMOUNT_MIGRATION_ID = 'RB-FABRICDB-AMOUNT-MIGRATE-001';
-export const FABRIC_AMOUNT_MIGRATION_SHA256 = 'da44e2ce97eed35fb47b695fb25e3aa603d9fc29c18c4d2056e17bfea690873d';
+export const FABRIC_AMOUNT_MIGRATION_SHA256 = 'c8e94ee83f56794b377d52913ef2cb03410b1d1edafed98182bcf7164fb9be47';
 export const FABRIC_AMOUNT_MIGRATION_NAME = '20260918000002_ShadowLedgerAmountNumeric';
 const artifactPath = `Fabric.Data/Migrations/SqlServer/${FABRIC_AMOUNT_MIGRATION_NAME}.sql`;
 const advisoryLockName = 'fabric-amount-migration-7140778';
@@ -50,15 +50,15 @@ export function fabricAmountMigrationBody(bytes: Buffer, expectedSha256: string)
     || bytes.length > 1024 * 1024 || hash(bytes) !== FABRIC_AMOUNT_MIGRATION_SHA256)
     throw new Error('Migration artifact must match the independently pinned version and request digest');
   const text = new TextDecoder('utf-8', { fatal: true, ignoreBOM: true }).decode(bytes).replace(/\r\n/g, '\n').trim();
-  const wrapper = text.match(/^BEGIN TRANSACTION;?\n/m);
-  const opening = wrapper && wrapper.index !== undefined ? wrapper.index : -1;
+  const opening = text === 'BEGIN TRANSACTION;' ? -1 : text.startsWith('BEGIN TRANSACTION;\n') ? 0
+    : text.indexOf('\nBEGIN TRANSACTION;\n') + 1;
   if (opening <= 0 || !text.endsWith('\nCOMMIT TRANSACTION;')) throw new Error('Unexpected reviewed transaction wrapper');
   // Everything before the wrapper must be commentary; a statement there would run outside the transaction.
   if (text.slice(0, opening).split('\n').some(line => line.trim() && !line.trimStart().startsWith('--')))
     throw new Error('Unexpected statement before the reviewed transaction wrapper');
+  const body = text.slice(opening + 'BEGIN TRANSACTION;\n'.length, -'\nCOMMIT TRANSACTION;'.length);
   // The reviewed artifact proves its own losslessness and refuses to re-round money.
   // Running a copy without that block would convert silently, so treat its absence as tampering.
-  const body = wrapper ? text.slice(opening + wrapper[0].length, -'\nCOMMIT TRANSACTION;'.length) : '';
   if (!body.includes('Refusing to convert') || !body.includes('numeric(28,8)'))
     throw new Error('Reviewed precision guard missing from migration artifact');
   return body;

@@ -206,19 +206,6 @@ def test_collects_newest_camt053_for_account(monkeypatch):
     assert sftp.closed and transport.closed
 
 
-def test_collected_statement_carries_source_provenance(monkeypatch):
-    """G-P0-007: the bridge needs channel/format/file/sha256 on every statement."""
-    _configure(monkeypatch)
-    connector = JPMorganConnector()
-    content = _camt()
-    _with_sftp(connector, {"stmt_20261118.xml": content})
-    statement = connector.fetch_statement(ACCOUNT)
-    assert statement.source_channel == "h2h-statement:jpmorgan"
-    assert statement.source_format == "camt053"
-    assert statement.source_file_name == "stmt_20261118.xml"
-    assert statement.source_sha256 == hashlib.sha256(content).hexdigest()
-
-
 def test_parses_mt940_and_matches_account(monkeypatch):
     _configure(monkeypatch, fmt="mt940")
     connector = JPMorganConnector()

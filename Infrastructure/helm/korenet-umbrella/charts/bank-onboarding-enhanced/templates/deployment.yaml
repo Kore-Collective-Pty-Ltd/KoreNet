@@ -17,7 +17,6 @@ spec:
   template:
     metadata:
       labels:
-        azure.workload.identity/use: "true"
         app: {{ .Chart.Name }}
         version: {{ .Chart.AppVersion }}
     spec:
@@ -66,6 +65,21 @@ spec:
                 secretKeyRef:
                   name: korenet-secrets
                   key: SERVICEBUS_CONNECTION_STRING
+            - name: AZURE_TENANT_ID
+              valueFrom:
+                secretKeyRef:
+                  name: korenet-secrets
+                  key: azure-tenant-id
+            - name: AZURE_CLIENT_ID
+              valueFrom:
+                secretKeyRef:
+                  name: korenet-secrets
+                  key: azure-client-id
+            - name: AZURE_CLIENT_SECRET
+              valueFrom:
+                secretKeyRef:
+                  name: korenet-secrets
+                  key: MicrosoftGraph__ClientSecret
             # M365/Entra federated SSO session + domain allow-list (added so
             # korenet_auth.py Flask sessions validate across replicas).
             - name: AUTH_SESSION_SECRET
@@ -93,13 +107,13 @@ spec:
             - name: ConnectionStrings__FabricDb
               valueFrom:
                 secretKeyRef:
-                  name: fabric-pg-connection
-                  key: connectionString
+                  name: korenet-postgres-conn
+                  key: ConnectionStrings__FabricDb
             - name: ConnectionStrings__PostgresConnection
               valueFrom:
                 secretKeyRef:
                   name: korenet-secrets
-                  key: pg-real-connection-string
+                  key: postgres-connection-string
             - name: ConnectionStrings__FabricSqlDb
               valueFrom:
                 secretKeyRef:
@@ -113,7 +127,7 @@ spec:
               valueFrom:
                 secretKeyRef:
                   name: korenet-secrets
-                  key: pg-real-connection-string
+                  key: postgres-connection-string
             - name: ENCRYPTION_KEY
               valueFrom:
                 secretKeyRef:

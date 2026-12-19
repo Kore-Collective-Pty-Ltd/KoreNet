@@ -15,7 +15,6 @@ RUN apt-get update \
 COPY korenet-prime/requirements.txt .
 RUN pip install --no-cache-dir -r requirements.txt
 ARG CACHEBUST=0
-COPY shared/agent_self_heartbeat.py /app/
 COPY korenet-prime/*.py /app/
 RUN useradd -m -u 1000 appuser
 USER appuser

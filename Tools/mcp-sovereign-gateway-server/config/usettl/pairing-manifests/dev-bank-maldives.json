@@ -1,6 +1,4 @@
 {
-  "manifestVersion": "1.0",
-  "revocationState": "Active",
   "pairingId": "BAP-DMADMVMV-KORE-DEV-MV-001",
   "bankNodeId": "dev-bank-maldives",
   "edgeNodeId": "agent-dev-bank-maldives",

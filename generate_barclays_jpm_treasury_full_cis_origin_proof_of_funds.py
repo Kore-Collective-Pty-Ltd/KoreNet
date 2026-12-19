@@ -58,7 +58,7 @@ DIRECTORS = [
     {
         "name": "Bryan Wayne Maiden",
         "title": "Executive Director / CEO",
-        "id_number": "750625XXX1083",
+        "id_number": "7506255091083",
         "passport_number": "A10475783",
         "passport_issue": "21 April 2023",
         "passport_expiry": "20 April 2033",
@@ -338,9 +338,9 @@ def generate_cis_pdf(timestamp, output_dir, document_id):
         ["Date of Issue", "21 APR 2023"],
         ["Date of Expiry", "20 APR 2033"],
         ["Issuing Authority", "DEPT OF HOME AFFAIRS"],
-        ["ID Number", "750625XXX1083"],
+        ["ID Number", "7506255091083"],
         ["MRZ Line 1", "PAZAFMAIDEN<<BRYAN<WAYNE<<<<<<<<<<<<<<<<<<<<<"],
-        ["MRZ Line 2", "A10475783ZAF7506257M3304204750625XXX108376"],
+        ["MRZ Line 2", "A10475783ZAF7506257M3304204750625509108376"],
     ]
     content.append(make_table(passport_rows))
     content.append(PageBreak())

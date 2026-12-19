@@ -55,7 +55,7 @@ declare -A CONTAINER_COMPATIBILITY=(
     ["mcr.microsoft.com/dotnet/runtime"]="8.0,9.0"
     ["mcr.microsoft.com/dotnet/sdk"]="8.0,9.0"
     ["node"]="18,20,22"
-    ["mcr.microsoft.com/mssql/server"]="2022"
+    ["postgres"]="15,16,17"
     ["redis"]="7"
     ["vault"]="1.17"
 )
@@ -616,7 +616,7 @@ create_dotnet_central_package_management() {
     <!-- Microsoft packages -->
     <PackageVersion Include="Microsoft.AspNetCore.App" Version="9.0.0" />
     <PackageVersion Include="Microsoft.EntityFrameworkCore" Version="9.0.0" />
-    <PackageVersion Include="Microsoft.EntityFrameworkCore.SqlServer" Version="9.0.0" />
+    <PackageVersion Include="Microsoft.EntityFrameworkCore.PostgreSQL" Version="9.0.0" />
     <PackageVersion Include="Microsoft.Extensions.Hosting" Version="9.0.0" />
     <PackageVersion Include="Microsoft.Extensions.Configuration" Version="9.0.0" />
     <PackageVersion Include="Microsoft.Extensions.DependencyInjection" Version="9.0.0" />
@@ -724,7 +724,7 @@ resolve_docker_conflicts() {
         sed -i.tmp 's/FROM mcr\.microsoft\.com\/dotnet\/aspnet:[0-9]\+\.[0-9]\+/FROM mcr.microsoft.com\/dotnet\/aspnet:9.0/g' "$dockerfile"
         sed -i.tmp 's/FROM mcr\.microsoft\.com\/dotnet\/sdk:[0-9]\+\.[0-9]\+/FROM mcr.microsoft.com\/dotnet\/sdk:9.0/g' "$dockerfile"
         sed -i.tmp 's/FROM node:[0-9]\+/FROM node:20/g' "$dockerfile"
-        # PostgreSQL retired (Azure SQL): no postgres base-image normalisation.
+        sed -i.tmp 's/FROM postgres:[0-9]\+/FROM postgres:16/g' "$dockerfile"
         sed -i.tmp 's/FROM redis:[0-9]\+/FROM redis:7/g' "$dockerfile"
         rm -f "$dockerfile.tmp"
         
@@ -740,7 +740,7 @@ resolve_docker_conflicts() {
         cp "$compose_file" "$compose_file.backup"
         
         # Update service images
-        # PostgreSQL retired (Azure SQL): no postgres service-image normalisation.
+        sed -i.tmp 's/postgres:[0-9]\+/postgres:16/g' "$compose_file"
         sed -i.tmp 's/redis:[0-9]\+/redis:7/g' "$compose_file"
         sed -i.tmp 's/node:[0-9]\+/node:20/g' "$compose_file"
         rm -f "$compose_file.tmp"
@@ -892,7 +892,7 @@ if command -v docker &> /dev/null; then
     docker pull mcr.microsoft.com/dotnet/aspnet:9.0 &>/dev/null || true
     docker pull mcr.microsoft.com/dotnet/sdk:9.0 &>/dev/null || true
     docker pull node:20 &>/dev/null || true
-    docker pull mcr.microsoft.com/mssql/server:2022-latest &>/dev/null || true
+    docker pull postgres:16 &>/dev/null || true
     docker pull redis:7 &>/dev/null || true
     success "Container images updated"
 fi

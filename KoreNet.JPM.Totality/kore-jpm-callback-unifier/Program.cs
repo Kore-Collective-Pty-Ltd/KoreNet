@@ -2,7 +2,6 @@ using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.IdentityModel.Tokens;
 using Microsoft.OpenApi;
 using System.Text;
-using KoreNet.JPM.CallbackUnifier.Endpoints;
 using KoreNet.JPM.CallbackUnifier.Services;
 using StackExchange.Redis;
 using KoreNet.Common.Persistence;
@@ -75,17 +74,12 @@ builder.Services.AddSingleton<IConnectionMultiplexer>(sp =>
 builder.Services.AddSingleton<ICallbackUnifierService, CallbackUnifierService>();
 builder.Services.AddSingleton<IWebhookService, WebhookService>();
 builder.Services.AddSingleton<INotificationService, NotificationService>();
-
-// Counterparty callback signature verification (HMAC-SHA256 over the verbatim body).
-// The secret is Key Vault-sourced via Callbacks__SigningSecret (or CALLBACK_SIGNING_SECRET).
-// Deliberately NOT required at startup: an absent secret yields SignatureVerdict.SecretUnavailable
-// and the ingress fails closed with 503 rather than crash-looping or accept-and-drop.
-// A present-but-short secret is rejected by the verifier constructor.
-builder.Services.AddSingleton<ICallbackSignatureVerifier>(_ =>
-    new HmacCallbackSignatureVerifier(
-        builder.Configuration["Callbacks:SigningSecret"]
-        ?? Environment.GetEnvironmentVariable("CALLBACK_SIGNING_SECRET")));
-
+builder.Services.AddSingleton<ICallbackArchive>(sp =>
+{
+    var cs = KoreDb.ResolveConnectionString(sp.GetRequiredService<IConfiguration>(), "CallbackArchiveDb")
+        ?? throw new InvalidOperationException("[KoreDb] No SQL Server connection string for callback archive.");
+    return new SqlCallbackArchive(sp.GetRequiredService<Microsoft.Extensions.Logging.ILogger<SqlCallbackArchive>>(), cs);
+});
 builder.Services.AddSingleton<ICallbackRouterService, CallbackRouterService>();
 builder.Services.AddSingleton<IRetryService, RetryService>();
 
@@ -125,7 +119,6 @@ app.UseAuthentication();
 app.UseAuthorization();
 
 app.MapControllers();
-app.MapCallbackIngress();
 app.MapGrpcService<CallbackUnifierGrpcService>();
 app.MapGrpcReflectionService();
 app.MapHealthChecks("/health");

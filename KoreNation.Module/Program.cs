@@ -6,8 +6,6 @@ using Microsoft.IdentityModel.Tokens;
 using Common.Fabric.Auth;
 using Common.Fabric.Security;
 using Common.Fabric.Audit;
-using Common.Fabric.Logging;
-using Common.Fabric.Services;
 using KoreNation.Module.Services;
 var builder = WebApplication.CreateBuilder(args);
 
@@ -44,28 +42,7 @@ builder.Services.AddCors(options =>
     });
 });
 
-var redisCs = builder.Configuration.GetConnectionString("Redis") ?? Environment.GetEnvironmentVariable("REDIS_CONNECTION_STRING");
-if (string.IsNullOrWhiteSpace(redisCs))
-{
-    throw new InvalidOperationException(
-        "Azure Cache for Redis is required for KoreNation registry persistence. Configure ConnectionStrings:Redis or REDIS_CONNECTION_STRING. In-memory distributed cache is not permitted.");
-}
-var redisConnection = new Lazy<Task<StackExchange.Redis.IConnectionMultiplexer>>(async () =>
-    await StackExchange.Redis.ConnectionMultiplexer.ConnectAsync(redisCs));
-builder.Services.AddSingleton<StackExchange.Redis.IConnectionMultiplexer>(_ => redisConnection.Value.GetAwaiter().GetResult());
-builder.Services.AddStackExchangeRedisCache(opts =>
-{
-    opts.ConnectionMultiplexerFactory = () => redisConnection.Value;
-    opts.InstanceName = "korenation:";
-});
-builder.Services.AddSingleton<IRegistryLock, RedisRegistryLock>();
-builder.Services.AddSingleton<RegistryStore>();
-builder.Services.AddSingleton(TimeProvider.System);
-
 builder.Services.AddScoped<IKoreNationService, KoreNationService>();
-builder.Services.AddSingleton<IKoreIdService, KoreIdService>();
-builder.Services.AddScoped<IAuditTrail, AuditTrail>();
-builder.Services.AddScoped<IStructuredLogger, StructuredLogger>();
 builder.Services.AddGrpc();
 builder.Services.AddGrpcReflection();
 builder.Services.AddHealthChecks();
@@ -93,7 +70,6 @@ app.UseAuthentication();
 app.UseAuthorization();
 app.MapControllers();
 app.MapHealthChecks("/health");
-app.MapGrpcService<KoreNationGrpcService>();
 
 app.MapGet("/", () => new
 {

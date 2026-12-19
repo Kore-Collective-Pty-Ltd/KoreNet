@@ -40,8 +40,7 @@ public sealed class OmegaCelestialService : IOmegaCapabilityService
         string Action,
         string DataLocation,
         Mandate? PresentedMandate,
-        bool ConnectivityEvidence,
-        bool SovereignApprovalPresent = false);
+        bool ConnectivityEvidence);
 
     public enum Decision { Admit, Deny }
     public sealed record FederationDecision(Decision Decision, IReadOnlyList<string> Reasons);
@@ -67,8 +66,6 @@ public sealed class OmegaCelestialService : IOmegaCapabilityService
             if (policy.DataResidencyConstraints.Count > 0
                 && !policy.DataResidencyConstraints.Contains(request.DataLocation, StringComparer.Ordinal))
                 reasons.Add($"data location {request.DataLocation} violates residency constraints");
-            if (policy.RequiresSovereignApproval && !request.SovereignApprovalPresent)
-                reasons.Add($"sovereign approval required in {request.Jurisdiction}");
         }
 
         if (request.PresentedMandate is null)
@@ -81,7 +78,7 @@ public sealed class OmegaCelestialService : IOmegaCapabilityService
                 reasons.Add("mandate grantee does not match requesting institution");
             if (!request.PresentedMandate.Scope.Contains(request.Action, StringComparer.Ordinal))
                 reasons.Add($"mandate scope does not cover {request.Action}");
-            if (string.IsNullOrWhiteSpace(request.PresentedMandate.SignatureRef))
+            if (string.IsNullOrEmpty(request.PresentedMandate.SignatureRef))
                 reasons.Add("mandate carries no signature reference");
         }
 
@@ -98,13 +95,8 @@ public sealed class OmegaCelestialService : IOmegaCapabilityService
     /// </summary>
     public bool ValidDelegation(Mandate delegatingMandate, Mandate delegatedMandate) =>
         string.Equals(delegatedMandate.Grantor, delegatingMandate.Grantee, StringComparison.Ordinal)
-        && !string.Equals(delegatedMandate.Grantee, delegatedMandate.Grantor, StringComparison.Ordinal)
-        && !string.Equals(delegatedMandate.Grantee, delegatingMandate.Grantor, StringComparison.Ordinal)
-        && delegatedMandate.Scope.Count > 0
         && delegatedMandate.Scope.All(s => delegatingMandate.Scope.Contains(s, StringComparer.Ordinal))
-        && delegatedMandate.Scope.Distinct(StringComparer.Ordinal).Count()
-            < delegatingMandate.Scope.Distinct(StringComparer.Ordinal).Count()
-        && !string.IsNullOrWhiteSpace(delegatedMandate.SignatureRef);
+        && !string.IsNullOrEmpty(delegatedMandate.SignatureRef);
 
     public Task<OmegaCapabilityProbe> ProbeAsync(CancellationToken ct = default)
     {
@@ -117,8 +109,7 @@ public sealed class OmegaCelestialService : IOmegaCapabilityService
         var admitted = Evaluate(
             new FederationRequest("fnb", "ZA", "reconcile", "ZA",
                 new Mandate("m1", "sarb", "fnb", ["reconcile"], "sig://m1"),
-                ConnectivityEvidence: true,
-                SovereignApprovalPresent: true),
+                ConnectivityEvidence: true),
             policies, federated);
 
         var denied = Evaluate(

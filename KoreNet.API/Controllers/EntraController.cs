@@ -206,7 +206,7 @@ namespace KoreNet.API.Controllers
 
         private GraphServiceClient BuildGraphClient()
         {
-            var credential = global::Common.Fabric.Security.AzureCredentialFactory.Create();
+            var credential = new DefaultAzureCredential();
             return new GraphServiceClient(credential, new[] { "https://graph.microsoft.com/.default" });
         }
 

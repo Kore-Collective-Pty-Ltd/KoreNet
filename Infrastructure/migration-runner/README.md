@@ -1,6 +1,6 @@
 # KoreNet Migration Runner v7.7.7
 
-Enhanced SQL Server migration runner with comprehensive orchestration capabilities.
+Enhanced PostgreSQL migration runner with comprehensive orchestration capabilities.
 
 ## Features
 
@@ -60,7 +60,7 @@ DRY_RUN: "false"               # Dry-run mode (test without executing)
 ENABLE_EF_MIGRATIONS: "true"   # Run dotnet ef orchestration before SQL/Python scripts
 EF_MIGRATION_NAME: ""          # Optional migration name for `dotnet ef migrations add` (empty skips add)
 # Azure Service Bus - replaces RabbitMQ
-AZURE_SERVICEBUS_NAMESPACE: "korenet-sbus-alias.servicebus.windows.net"
+AZURE_SERVICEBUS_NAMESPACE: "korenet-servicebus.servicebus.windows.net"
 AZURE_SERVICEBUS_PORT: "5671"
 # Azure Cache for Redis
 REDIS_HOST: "korenet-redis.redis.cache.windows.net"
@@ -68,43 +68,12 @@ REDIS_PORT: "6380"
 REDIS_SSL: "true"
 ```
 
-### Secrets (`migration-runner-sql`)
+### Secrets (`korenet-secrets`)
 ```yaml
-database-connection-string: "Server=tcp:<host>,1433;Database=KoreNetProd;Authentication=Active Directory Service Principal;User Id=<sp-client-id>;Password=<sp-secret>;Encrypt=True"
-TEAMS_WEBHOOK_URL: "https://hooks.teams.com/..." (optional, still read from korenet-secrets)
+DATABASE_CONNECTION_STRING: "Host=...;Port=5432;Database=korenet;Username=...;Password=..."
+RABBITMQ_PASSWORD: "..." (optional)
+TEAMS_WEBHOOK_URL: "https://hooks.teams.com/..." (optional)
 ```
-
-The migration runner uses a dedicated, runner-scoped `migration-runner-sql`
-secret rather than the shared `korenet-secrets` database key. The shared key is
-being converged toward workload identity for applications, while the cron runner
-has no workload-identity binding. Hydrate the dedicated secret out-of-band from
-approved service-principal material; never commit its value. This keeps the
-runner fail-closed and avoids changing database authentication for unrelated
-workloads.
-
-## Image build context contract
-
-The image build must use the **complete repository checkout** as the Docker
-context. Do not use a hand-curated or filtered project closure: the runner
-executes `dotnet ef database update` across many module projects, and those
-projects carry transitive project references plus `Content`/`None` copy items
-outside their immediate directories. A filtered closure that omits any of
-those files fails only at runtime with generic `dotnet ef` output such as
-`Build failed`.
-
-Use ACR's remote-source build path (or an equivalently complete pushed source
-context), with the Dockerfile path
-`Infrastructure/migration-runner/Dockerfile`. The Dockerfile intentionally
-contains `COPY . /app/korenet`; supplying anything less than the full repo root
-breaks that contract.
-
-A post-build smoke check must verify at minimum that these previously exposed
-failure cases can run `dotnet build` inside the image:
-
-- `BlockchainMonitor.Module/BlockchainMonitor.Module.csproj`
-- `Escrow.Module/Escrow.Module.csproj`
-- `src/KoreNet.Data/KoreNet.Data.csproj`
-- `src/modules/KoreNet.Payments.SA/KoreNet.Payments.SA.Infrastructure/KoreNet.Payments.SA.Infrastructure.csproj`
 
 ## Deployment
 
@@ -153,26 +122,22 @@ endpoints:
 
 ## Migration Scripts
 
-Raw `.sql` / `.py` bulk execution is currently **disabled by policy**: no repo
-directory is approved in `SQL_MIGRATION_SOURCES`. The former inventory mixed
-PostgreSQL DDL, Fabric-owned schema, arbitrary operations orchestrators, and
-payment/card business mutations. Unordered execution of that inventory would
-violate the production additive-only rail.
+The runner processes migration scripts from `/app/korenet` directory (baked into container):
+- `ops/scripts/*.sh`
+- `db/migrations/*.sql`
+- `symbolic/migrations/*.sql`
+- `Fabric.Data/Migrations/*.sql`
+- `deploy_ull_schema.sql`
 
-Those legacy paths remain explicitly visible in `SQL_SOURCES_DEFERRED` with
-per-source reasons. A path may return to `SQL_MIGRATION_SOURCES` only after
-dialect, ownership, ordering, idempotency, and additive-only review. EF Core is
-therefore the authoritative SQL Server migration path for this runner.
+Supported script types:
+- `.sql` - PostgreSQL scripts executed via `psql`
+- `.py` - Python scripts executed via `python3`
 
 ## EF Core Orchestration
 
-Before SQL/Python scripts run, the runner orchestrates `dotnet ef database update`
-for each project in `EF_PROJECTS`. `FabricDbContext` and the legacy `PaymentFinalityDbContext` shim are deliberately
-registered in `EF_PROJECTS_EXEMPT`: Fabric production schema/history drift is
-substantial and unresolved, and PaymentFinality persistence is folded into the
-shared fabric/finality store rather than independently owned. See
-`docs/architecture/fabric-dbcontext-drift-remediation.md`. These exemptions are
-explicit containment, not drift remediation.
+Before SQL/Python scripts run, the runner can orchestrate EF Core for `Fabric.Data`:
+- `dotnet ef migrations add <EF_MIGRATION_NAME>` (only when `EF_MIGRATION_NAME` is non-empty)
+- `dotnet ef database update`
 
 This behavior is enabled by default via `ENABLE_EF_MIGRATIONS=true`.
 
@@ -241,7 +206,7 @@ kubectl logs -n korenet-prod $POD
 └─────────────────────────────────────────────┘
          │              │              │
          ▼              ▼              ▼
-   SQL Server      RabbitMQ        Redis
+   PostgreSQL      RabbitMQ        Redis
    (required)      (optional)    (optional)
 ```
 

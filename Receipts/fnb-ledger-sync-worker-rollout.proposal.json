@@ -73,7 +73,7 @@
     "federationSubject": "system:serviceaccount:korenet:fnb-worker-local-runner",
     "federationAudience": "api://AzureADTokenExchange",
     "verifiedReferences": {
-      "serviceBusNamespace": "korenet-sbus-alias.servicebus.windows.net",
+      "serviceBusNamespace": "korenet-servicebus.servicebus.windows.net",
       "auditTopic": "korenet-infrastructure-errors",
       "nonceEndpoint": "https://koreconfigsa.table.core.windows.net",
       "nonceTable": "RunbookApprovalNonces",

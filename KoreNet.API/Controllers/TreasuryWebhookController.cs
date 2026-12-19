@@ -59,10 +59,7 @@ namespace KoreNet.API.Controllers
             if (string.IsNullOrEmpty(signature))
                 return Unauthorized(new { error = "Missing signature" });
 
-            // env -> config -> Key Vault TREASURY-WEBHOOK-SECRET.
-            var webhookSecret = await KoreNet.API.Auth.WebhookSecretResolver.ResolveAsync(
-                "TREASURY_WEBHOOK_SECRET", "Treasury:WebhookSecret",
-                "TREASURY-WEBHOOK-SECRET", _configuration, _logger, HttpContext.RequestAborted) ?? "";
+            var webhookSecret = _configuration["Treasury:WebhookSecret"] ?? Environment.GetEnvironmentVariable("TREASURY_WEBHOOK_SECRET") ?? "";
             if (string.IsNullOrWhiteSpace(webhookSecret))
             {
                 await _auditTrail.LogAsync("TreasuryWebhookSignatureInvalid", new

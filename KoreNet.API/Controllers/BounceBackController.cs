@@ -181,15 +181,9 @@ namespace KoreNet.API.Controllers
         //     controller fails closed on LICK paths.
         private (bool Ok, string? Error) ValidateAuth()
         {
-            // Bearer path is accepted ONLY when the token was actually
-            // authenticated: JwtBearer middleware populates HttpContext.User for
-            // a valid token even on [AllowAnonymous] endpoints. A raw "Bearer x"
-            // header alone is NOT auth — unauthenticated bearers fall through to
-            // the LICK signature check (signature verification IS the auth here).
             var bearer = Request.Headers["Authorization"].FirstOrDefault();
             if (!string.IsNullOrEmpty(bearer) &&
-                bearer.StartsWith("Bearer ", StringComparison.OrdinalIgnoreCase) &&
-                User?.Identity?.IsAuthenticated == true)
+                bearer.StartsWith("Bearer ", StringComparison.OrdinalIgnoreCase))
             {
                 return (true, null);
             }

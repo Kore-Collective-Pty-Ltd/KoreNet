@@ -131,7 +131,7 @@ spec:
               value: "korenet-fleet"
             # Workload Identity (DefaultAzureCredential); no connection string.
             - name: Fabric__Events__ServiceBusNamespace
-              value: "korenet-sbus-alias.servicebus.windows.net"
+              value: "korenet-servicebus.servicebus.windows.net"
           resources:
             requests:
               cpu: "100m"

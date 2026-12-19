@@ -6,7 +6,6 @@ from contextlib import closing
 import hashlib
 import json
 import os
-import time
 from decimal import Decimal
 
 
@@ -16,20 +15,6 @@ class StateConflict(RuntimeError):
 
 OPS_CASE_PREFIX = "OPS_CASE:"
 OPS_CASE_KIND = "BANK_OPERATIONS"
-
-
-def _connect_with_retry(connect):
-    """Retry SQL login establishment only; never retry a state mutation."""
-    attempts = int(os.environ.get("PCF_SQL_CONNECT_ATTEMPTS", "3"))
-    last = None
-    for attempt in range(max(1, attempts)):
-        try:
-            return connect()
-        except Exception as exc:  # noqa: BLE001 - re-raised after retries
-            last = exc
-            if attempt + 1 < attempts:
-                time.sleep(2 ** attempt)
-    raise last
 
 
 def encode(payload: dict) -> str:
@@ -50,21 +35,14 @@ class MssqlStateStore:
         self.report_error = report_error
         self.expected_database = expected_database
 
-    def check_ready(self, connection):
-        """Verify state database identity and schema on a caller-owned connection."""
-        cursor = connection.cursor()
-        try:
+    def assert_ready(self):
+        with closing(self.connect()) as connection:
+            cursor = connection.cursor()
             database = cursor.execute("SELECT DB_NAME()").fetchone()
             if not database or (self.expected_database is not None and database[0] != self.expected_database):
                 raise RuntimeError("PCF operational state database identity mismatch")
             cursor.execute("SELECT TOP (0) TenantId,Domain,RecordId,Version,Payload FROM pcf.StateRecords")
             cursor.execute("SELECT TOP (0) TenantId,Domain,RecordId,Version,OperationId,CorrelationId,PayloadHash,Payload FROM pcf.StateHistory")
-        finally:
-            cursor.close()
-
-    def assert_ready(self):
-        with closing(self.connect()) as connection:
-            self.check_ready(connection)
 
     def _decode(self, row):
         if len(row) != 4 or not isinstance(row[1], str) or row[1] != row[3]:
@@ -190,14 +168,8 @@ def from_env(report_error):
     database = os.environ.get("PCF_STATE_SQL_DATABASE", "KoreNetProd").strip()
     if not database:
         raise RuntimeError("PCF operational state database is required")
-    return MssqlStateStore(
-        lambda: _connect_with_retry(
-            lambda: pyodbc_connect(normalized, normalize=False, autocommit=False)
-        ),
-        tenant,
-        report_error,
-        expected_database=database,
-    )
+    return MssqlStateStore(lambda: pyodbc_connect(normalized, normalize=False, autocommit=False), tenant, report_error,
+                           expected_database=database)
 
 
 class MssqlCaseRegister:

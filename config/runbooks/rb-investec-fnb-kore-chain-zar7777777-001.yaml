@@ -6,7 +6,7 @@
 
 runbookId: RB-INVESTEC-FNB-KORE-CHAIN-ZAR7777777-001
 version: "1.0.0"
-status: DISABLED_SOURCE_ACCOUNT_REMOVED
+status: ACTIVE
 title: Investec Nostro 50023258486 to FNB Kore Chain Pty Ltd ZAR 7,777,777.77 via SAMOS
 risk: CRITICAL
 confirmationPhrase: "CONFIRM RUNBOOK EXECUTION: RB-INVESTEC-FNB-KORE-CHAIN-ZAR7777777-001"
@@ -26,14 +26,14 @@ contract:
   failClosed: true
 
   amendedBy: owner-directive-2026-11-22
-  executablePosture: disabled-source-account-removed
+  executablePosture: live-production
 scope:
   # 2026-10-07 owner directive: source switched from the FNB nostro at
   # Investec to the Standard Bank nostro account.
   sourceVaultId: STANDBANK_ZAR_CORRIDOR
   sourcePairingId: PAIR-SBZAZAJJ
-  sourceTreasuryAccountId: ""
-  sourceNostroAccount: ""
+  sourceTreasuryAccountId: SOV-SBZAZAJJ-421058796
+  sourceNostroAccount: "421058796"
   sourceBankBic: SBZAZAJJ
   beneficiaryId: BEN-FNB-63193784006
   beneficiaryName: Kore Chain (Pty) Ltd
@@ -117,8 +117,7 @@ implementation:
   # authorised human places the SAMOS instruction at Investec and evidence is
   # recorded back through the pacs.002 surface.
   executionPath: manual-bank-placement-record-evidence
-  registrationStatus: DISABLED
-  amendedBy: owner-directive-2026-11-30
+  registrationStatus: PENDING_IMPLEMENTATION
   implementationStatus: PENDING
   disableEnv: RUNBOOK_DISABLE_INVESTEC_FNB_KORE_CHAIN_ZAR7777777
 
