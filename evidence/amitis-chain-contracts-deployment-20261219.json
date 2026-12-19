@@ -1,0 +1,117 @@
+{
+  "operation": "AMITIS_CHAIN_REMEDIATION_AND_CONTRACT_DEPLOYMENT",
+  "completedUtc": "2026-12-19T12:43:42.841388Z",
+  "authority": "owner instruction: REMEDIATE IT / scope 2+3 / 777B amendment",
+  "chain": {
+    "name": "amitis-mainnet",
+    "chainId": 7778,
+    "consensus": "clique-poa",
+    "blockPeriodSeconds": 5,
+    "implementation": "hyperledger/besu:25.5.0 \u2014 3-validator statefulset mirroring korechain-mainnet pattern",
+    "namespace": "amitis-mainnet",
+    "rpcService": "amitis-rpc.amitis-mainnet.svc.cluster.local:8545",
+    "validators": [
+      {
+        "ordinal": 0,
+        "address": "0x9ef202a56273b96e8bbaecf9e8c8a689cce5f67c",
+        "keyCustody": "koreconfigsa/AMITIS-VALIDATOR-KEY-0"
+      },
+      {
+        "ordinal": 1,
+        "address": "0x80638afb8c6e2d10d2a14efe209bdcc6cc0c0ec5",
+        "keyCustody": "koreconfigsa/AMITIS-VALIDATOR-KEY-1"
+      },
+      {
+        "ordinal": 2,
+        "address": "0x7aca7b78d8d86ab4562672de8463ae6cf46269ef",
+        "keyCustody": "koreconfigsa/AMITIS-VALIDATOR-KEY-2"
+      }
+    ],
+    "deployer": {
+      "address": "0x265552f4257fc4b89adcabd590aa94e49424b9e6",
+      "keyCustody": "koreconfigsa/AMITIS-DEPLOYER-KEY + k8s amitis-mainnet/amitis-deployer"
+    },
+    "verified": {
+      "chainId": 7778,
+      "headBlock": 12,
+      "peers": 2,
+      "createEmptyBlocks": false
+    }
+  },
+  "contracts": {
+    "monetaryCore": {
+      "KoreStableV2_M1": {
+        "address": "0x581c063C8870b06B90393fE4094B58961713dc17",
+        "deployTxHash": "0x5c007257ba43f6a1118406fc4a5c4302e41f2a641a7801d923ec0cef5a658991",
+        "runtimeCodeSha256": "e8d8b2391a5a4f221b237ea160475ae5a571f154d0c55a9cdf379ac3d3233cd9",
+        "verifiedOnChain": "name=KoreStable v2 symbol=KUSDv2 decimals=6 totalSupply=0"
+      },
+      "KoreSovereignV2": {
+        "address": "0x7500E7E790C71eC27990d7F5F6DeA7801992c344",
+        "deployTxHash": "0xa1b2a3484e8b4e4e1b285dd1d79abb014405e132021cd6d718537ed6353b68e7",
+        "runtimeCodeSha256": "d9bfa58f01d1d4de745c5d86edade58b454e1caad0a3e433795c3b4e220874bb"
+      },
+      "MonetaryLayerV2": {
+        "address": "0x3A6485A6ea3c5cb01494922AEd1D6bde6Db78125",
+        "deployTxHash": "0xf5bc293d2b4ef00d29f782b8a86c359a5dd6f25f1d11505c25f6aeaa23dab74e",
+        "runtimeCodeSha256": "64e49e9efb5e506551cb35d5e9e54152bfd284d8a8d5654d48fb79086af800d1",
+        "wiring": "granted CONTROLLER_ROLE on KoreStableV2 + KoreSovereignV2"
+      },
+      "KoreTimelock": {
+        "address": "0xcd9F31A363B1064F208b51DBd98e986BD13F6c32",
+        "deployTxHash": "0x6b9aed38e3e19902c76c356dda1a1fca19c7ff71dc400a33ea0b0f99ea2fc117",
+        "runtimeCodeSha256": "3c2c28d7e435dab0823771f35e04398f4cef1dc1463a4527896a4f0f4f5c67ba"
+      }
+    },
+    "ecosystemTokens": {
+      "KoreCoin": {
+        "address": "0xc43a33B4BcA6C24Cc2bDEA332eD85Cfdf5792f02",
+        "block": 7,
+        "deployTxHash": "0x87361f7e69a983f56cd676e5dbf6d04ba4206373c0cf987c7e5a94e3c2c92601"
+      },
+      "AFRIToken": {
+        "address": "0xb91b1899385e0d70f9AE391Fc15176a2649faFCC",
+        "block": 8,
+        "deployTxHash": "0x1f6e598d7a0b7f1de1af0dff55cd6b7d4cf2e1c07799fc58a0803245e73372f4"
+      },
+      "AFRAToken": {
+        "address": "0xC9dEe79E86385Eff19c3702d16CbA031d57CA3E2",
+        "block": 9,
+        "deployTxHash": "0x92256e7e6da30b721b65ba3dac3e47b0e261ae773b2a0ab7fa0e6dbbddd5c59e"
+      },
+      "HELPToken": {
+        "address": "0xf964cfc7F964833AF3eFE2cff143a3DBf1Cc0dF3",
+        "block": 10,
+        "deployTxHash": "0xffc5fbe5aef4594562c376eec53882b4b8d11f74f2ca72ef17c2646d5e2e3ac6"
+      },
+      "FUXToken": {
+        "address": "0x037d4BA47C736B52af5C77c009C6A7C336827926",
+        "block": 11,
+        "deployTxHash": "0x703c47867988b9fb98556d42c137c69102f879c5f850eff9c1f13d1af28b6f0f"
+      }
+    },
+    "admin": "0x265552f4257fc4b89adcabd590aa94e49424b9e6 (amitis deployer, Key Vault custody)",
+    "deploymentMethod": "proven korenetsacr.azurecr.io/korechain-deployer:7.7.7-estate4 image \u2014 same artifact lineage as korechain-mainnet estate"
+  },
+  "vaultFunding": {
+    "vault": "OMEGA777-BARCGB22-TOKENISATION (amitis leg)",
+    "evmAddress": "0xe4e8a7b4461f72073550dc0723754fafd6319d7e",
+    "derivation": "EVM address derived from the same secp256k1 key as bech32 amitis1qv9ueg3hx808tymh29vz5s4kngtya0p0utc75n (KV OMEGA777-BARCGB22-TOKENISATION-WALLET-001-amitis); key material never exposed",
+    "amount": "777000000000 AMTS",
+    "denominationMapping": "uamts \u2261 wei (6-decimal display convention, matching M1): 777e9 AMTS \u00d7 1e6 = 777000000000000000 wei",
+    "amountWei": "777000000000000000",
+    "txHash": "0x6cc74511249199396759d38faf9497873dc1b820c0b34a6d0c4b42bffe40e912",
+    "block": 12,
+    "status": 1,
+    "postBalanceWei": "777000000000000000",
+    "verifiedExact": true,
+    "ownerAmendment": "owner amended 500B to 777B mid-execution; 777B is the funded amount"
+  },
+  "honestBoundaries": [
+    "M1 (KoreStableV2) totalSupply on amitis is ZERO \u2014 contracts deployed only; no Amitis M1 minting was instructed or performed",
+    "DC contract identity unresolved \u2014 no artifact or reference named DC exists anywhere in the repo or fleet config; not deployed",
+    "Amitis chain is EVM (Besu), NOT Cosmos-SDK \u2014 the royal-vault-amitis-kusdtv2.yaml declaration's Cosmos/bech32/wasm model does not match; the bech32 address and EVM address derive from the same key but differ in encoding",
+    "chain is cluster-internal only \u2014 no external ingress/rpc.korenet.cloud-style endpoint exists yet",
+    "genesis file lives in configmap amitis-genesis in-cluster; not yet committed as a repo artifact"
+  ]
+}

@@ -22,6 +22,17 @@ def _is_runbook_kill_switch_literal(name: str, value: str) -> bool:
     return name.startswith("RUNBOOK_DISABLE_") and value in ("true", "false")
 
 
+def _is_non_secret_config_literal(name: str, value: str) -> bool:
+    """Boolean flags are configuration, never secret material. File-reference
+    variables (``*_FILE``/``*_PATH``/``*_DIR``) whose value is an absolute path
+    point at mounted secret material rather than embedding it - the mounted-file
+    pattern is the correct secretless posture this control exists to enforce.
+    """
+    if value in ("true", "false"):
+        return True
+    return name.upper().endswith(("_FILE", "_PATH", "_DIR")) and value.startswith("/")
+
+
 @dataclass(frozen=True)
 class Finding:
     control: str
@@ -130,6 +141,7 @@ def validate_phase0(deployment_path: Path, hpa_path: Path) -> list[Finding]:
         and isinstance(item.get("value"), str)
         and item.get("value")
         and not _is_runbook_kill_switch_literal(name, item["value"])
+        and not _is_non_secret_config_literal(name, item["value"])
     )
     findings.append(
         Finding(

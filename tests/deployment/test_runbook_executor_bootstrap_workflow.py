@@ -2,6 +2,8 @@
 
 from pathlib import Path
 
+import yaml
+
 ROOT = Path(__file__).resolve().parents[2]
 WORKFLOW = ROOT / ".github/workflows/runbook-executor-bootstrap-rollout.yml"
 SELF_ROLLOUT_RBAC = ROOT / "deploy/k8s/mcp-runbook-executor/self-rollout-rbac.yaml"
@@ -188,6 +190,38 @@ def test_bootstrap_binds_globalpipelines_rollout_to_actual_executor_identity():
             "--as=system:serviceaccount:${NAMESPACE}:mcp-runbook-executor-sa"
         )
         >= 4
+    )
+
+
+def test_globalpipelines_rollout_rbac_scopes_existing_object_mutation():
+    docs = [
+        doc
+        for doc in yaml.safe_load_all(GLOBALPIPELINES_RBAC.read_text(encoding="utf-8"))
+        if doc
+    ]
+    role = next(doc for doc in docs if doc.get("kind") == "Role")
+
+    for resource, resource_name in (
+        ("deployments", "globalpipelines"),
+        ("services", "globalpipelines"),
+        ("secretproviderclasses", "globalpipelines-keyvault"),
+    ):
+        mutation_rules = [
+            rule
+            for rule in role["rules"]
+            if resource in rule.get("resources", [])
+            and any(
+                verb in rule.get("verbs", []) for verb in ("patch", "update", "delete")
+            )
+        ]
+        assert mutation_rules
+        assert all(
+            rule.get("resourceNames") == [resource_name] for rule in mutation_rules
+        )
+
+    assert any(
+        rule.get("resources") == ["deployments"] and rule.get("verbs") == ["create"]
+        for rule in role["rules"]
     )
 
 

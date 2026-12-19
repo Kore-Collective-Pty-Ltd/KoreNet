@@ -9704,6 +9704,11 @@ globalmesh:
   enabled: true
   ingress:
     enabled: true
+    hosts:
+      - host: globalmesh.korenet.cloud
+        paths:
+          - path: /
+            pathType: Prefix
   image:
     digest: sha256:7c2f0562933c7f7d3cc6b44bbeb685045ee8da50f7531f489bee813b88db351a
 globalmesh-dashboard:
