@@ -48,4 +48,14 @@ public sealed class MovementOrchestratorOptions
     /// Default 48h.
     /// </summary>
     public int SettlementTimeoutHours { get; set; } = 48;
+
+    /// <summary>
+    /// Whether each reconciliation cycle also sweeps DLQ'd transfers against the
+    /// settlement-truth decision ledger, flagging authority-conflict false-bricks
+    /// for manual release review (ReconciliationPermitted consumer). Default true.
+    /// </summary>
+    public bool DlqTruthGuardSweepEnabled { get; set; } = true;
+
+    /// <summary>How many DLQ'd transfers to classify per cycle. Default 200.</summary>
+    public int DlqTruthGuardSweepBatchSize { get; set; } = 200;
 }
