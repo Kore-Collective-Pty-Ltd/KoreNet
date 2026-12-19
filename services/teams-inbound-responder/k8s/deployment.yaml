@@ -16,22 +16,14 @@
 #
 #   2. RBAC (GATED): the Workload Identity behind `mcp-graph-sa`
 #      (SP objectId de95218f-d896-46d4-b41a-36334ec1fde6) currently has only
-<<<<<<< origin/main
 #      "Azure Service Bus Data Sender" on korenet-servicebus-premium. To CONSUME
-=======
-#      "Azure Service Bus Data Sender" on korenet-servicebus. To CONSUME
->>>>>>> e825439803fa980310c513c4d8e9dcba54a47a0f
 #      korenet-graph-events it also needs "Azure Service Bus Data Receiver"
 #      (precedent: korenet-deploy 19dc8c12 + mcp-eventbus ae94bf14):
 #        az role assignment create \
 #          --assignee-object-id de95218f-d896-46d4-b41a-36334ec1fde6 \
 #          --assignee-principal-type ServicePrincipal \
 #          --role "Azure Service Bus Data Receiver" \
-<<<<<<< origin/main
 #          --scope /subscriptions/5ebb02ce-71f3-409b-91d3-e33bd7352b03/resourceGroups/korenetprod/providers/Microsoft.ServiceBus/namespaces/korenet-servicebus-premium
-=======
-#          --scope /subscriptions/5ebb02ce-71f3-409b-91d3-e33bd7352b03/resourceGroups/korenetprod/providers/Microsoft.ServiceBus/namespaces/korenet-servicebus
->>>>>>> e825439803fa980310c513c4d8e9dcba54a47a0f
 #      Also confirm the app has Graph ChannelMessage.Read.All + ChannelMessage.Send
 #      (admin-consented). Data-plane RBAC propagation is ~5-10 min.
 #

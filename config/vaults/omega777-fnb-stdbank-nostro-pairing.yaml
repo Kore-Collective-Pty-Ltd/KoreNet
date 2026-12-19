@@ -38,11 +38,7 @@ vaults:
     pairings:
       - PAIR-OMG777-FNB-NOSTRO-001   # own-bank nostro (FIRNZAJJ 6250012345)
       - PAIR-OMG777-FNB-TREASURY-001 # treasury evidence link (FIRNZAJJ 62792142095); observe/unity only
-<<<<<<< origin/main
       - PAIR-OMG777-FNBXSB-58486    # cross-pair -> SBZAZAJJ 421058796
-=======
-      # Standard Bank cross-pair removed pending re-onboarding of a replacement treasury account.
->>>>>>> e825439803fa980310c513c4d8e9dcba54a47a0f
     # FIRNZAJJ systems authority revoked via MT199 dissolution notices
     # 2025-12-24 — sovereign ledger is the record; bank evidence optional.
     evidence_state: SOVEREIGN_ASSERTED
@@ -60,33 +56,21 @@ vaults:
     account_ref: ""
     nostro_ref: NOSTRO-SBSA-ZAR-001
     railsync_node: korenet.bank-rail.standardbank.production.southafricanorth
-<<<<<<< origin/main
     pairings:
       - PAIR-OMG777-SB-NOSTRO-001   # own-bank nostro (SBZAZAJJ 421058796)
       - PAIR-OMG777-SBXFNB-58486    # cross-pair -> FIRNZAJJ 6250012345
     evidence_state: UNVERIFIED_AT_BANK
-=======
-    pairings: []
-    evidence_state: REMOVED_PENDING_REONBOARDING
->>>>>>> e825439803fa980310c513c4d8e9dcba54a47a0f
 
 crossPairing:
   pairing_id: OMEGA777-FNB-SBSA-NOSTRO-PAIRING-001
   direction: BIDIRECTIONAL
   description: >
-<<<<<<< origin/main
     FNB OMEGA777 nostro vault is paired to the Standard Bank nostro
     (421058796) and the Standard Bank OMEGA777 nostro vault is paired to the
     FNB nostro (6250012345). Cross-pairing enables mirror-position
     reconciliation between the two ZAR nostro positions; it grants observe/
     reconcile scope only — no settlement or posting rights.
   settlement_mode: OBSERVE_ONLY
-=======
-    The Standard Bank nostro leg has been removed pending re-onboarding of a
-    replacement treasury account. Cross-pairing is disabled until the owner
-    authorises and evidences the replacement account.
-  settlement_mode: DISABLED
->>>>>>> e825439803fa980310c513c4d8e9dcba54a47a0f
 
 authorisers:
   ceo: Bryan Maiden

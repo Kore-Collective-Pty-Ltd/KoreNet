@@ -40,11 +40,7 @@ echo "Transfer 4: Wells Fargo 80M USD"
 curl -X POST "$API_URL/transfer/vault-to-vault" \
   -H "Content-Type: application/json" \
   -H "Authorization: Bearer $TOKEN" \
-<<<<<<< origin/main
   -d '{"fromVaultId":"INF-01-SOV","toVaultId":"WELLS-FARGO-IRON-HORSE-80M","amount":80000000,"currency":"USD","beneficiary":{"accountHolder":"IRON HORSE HOLDINGS LLC","swift":"WFBIUS6S","account":"409999XXXXXX6789"},"reference":"Wells Fargo Iron Horse 80M USD","uetr":"d3bafcbd-06a5-4b0e-9126-68b4c619cdad","settlementMode":"T+0","escrowEnabled":true}' \
-=======
-  -d '{"fromVaultId":"INF-01-SOV","toVaultId":"WELLS-FARGO-IRON-HORSE-80M","amount":80000000,"currency":"USD","beneficiary":{"accountHolder":"IRON HORSE HOLDINGS LLC","swift":"WFBIUS6S","account":"4099999123456789"},"reference":"Wells Fargo Iron Horse 80M USD","uetr":"d3bafcbd-06a5-4b0e-9126-68b4c619cdad","settlementMode":"T+0","escrowEnabled":true}' \
->>>>>>> e825439803fa980310c513c4d8e9dcba54a47a0f
   --max-time 30
 echo ""
 

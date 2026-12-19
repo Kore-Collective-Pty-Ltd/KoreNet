@@ -58,13 +58,10 @@ directiveNames:
   - OmegaAssurance
   - OmegaOmega
   - OmegaInfinity
-<<<<<<< origin/main
   - OmegaSupreme
   - OmegaCredit
   - OmegaCollateral
   - OmegaExposure
-=======
->>>>>>> e825439803fa980310c513c4d8e9dcba54a47a0f
   - OmegaFederation
   - OmegaMemory
   - OmegaCommand
@@ -78,10 +75,6 @@ directiveNames:
   - OmegaAdvancedSecurity
   - OmegaPredictiveAnalytics
   - OmegaCrossChain
-<<<<<<< origin/main
-=======
-  - OmegaSupreme
->>>>>>> e825439803fa980310c513c4d8e9dcba54a47a0f
   - OmegaSovereign
   - OmegaEternal
 
@@ -155,7 +148,6 @@ blockers:
       config/certification/omega-certification-evidence.v1.json records all 16
       release checks (BUILD..AUDIT) as NOT_RUN; needs run artefacts for the
       deployed portal image.
-<<<<<<< origin/main
   - capability: OMEGA-A18 through OMEGA-A34
     owner: KoreNet platform engineering (deployment)
     requirement: >-
@@ -167,16 +159,6 @@ blockers:
       Supreme and the three new source-level assessment services require CI, deployment and independent
       evidence before operational or certification claims. Institution-authored evidence,
       durable integration and authority remain required where applicable.
-=======
-  - capability: OMEGA-A17, OMEGA-A18, OMEGA-A19, OMEGA-A20, OMEGA-A21, OMEGA-A22, OMEGA-A23, OMEGA-A24, OMEGA-A25, OMEGA-A26, OMEGA-A27, OMEGA-A28, OMEGA-A29, OMEGA-A30, OMEGA-A31
-    owner: KoreNet platform engineering (deployment)
-    requirement: >-
-      OmegaInfinityPrime, OmegaFederation, OmegaMemory, OmegaCommand,
-      OmegaTopology and the ten world-expert/enterprise advanced capabilities
-      are in the repository catalogue (91 entries) but not in the deployed
-      portal snapshot (76 entries; probe 404). Needs a portal image built from
-      current main rolled out through the governed deploy path.
->>>>>>> e825439803fa980310c513c4d8e9dcba54a47a0f
   - capability: OMEGASETTLEMENT, OMEGA-44, OMEGA-35, OMEGALIQUIDITY
     owner: Each bank (see SUPERNODE-CERTIFICATION-MATRIX.md blockers)
     requirement: >-

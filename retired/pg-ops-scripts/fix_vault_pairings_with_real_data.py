@@ -2,11 +2,6 @@
 """
 Fix vault pairing data with correct regional information
 """
-<<<<<<< origin/main
-=======
-# RETIRED (fail-closed): ungated vault-pairing write - no runbook executor gate. Reversible retirement.
-raise RuntimeError("RETIRED (fail-closed): ungated vault-pairing write. Rebuild as a gated runbook (CONFIRM RUNBOOK EXECUTION + PNR preflight) before use.")
->>>>>>> e825439803fa980310c513c4d8e9dcba54a47a0f
 import hashlib
 import json
 import os

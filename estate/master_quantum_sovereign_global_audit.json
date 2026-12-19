@@ -1,6 +1,5 @@
 {
  "schema": "korenet.master-quantum-sovereign-global-audit/v1",
-<<<<<<< origin/main
  "generated": "2026-12-05T15:23:25.234439+00:00",
  "method": "Independent re-verification: every evidence path emitted by the registry was re-checked on disk; states are only honoured where evidence exists. PRODUCTION_VERIFIED is never self-asserted \u2014 it requires external sign-off.",
  "reconciliation": {
@@ -11,43 +10,22 @@
   "Source": 10554,
   "Deployment": {
    "deployConfigPresent": 525,
-=======
- "generated": "2026-12-07T03:32:57.709691+00:00",
- "method": "Independent re-verification: every evidence path emitted by the registry was re-checked on disk; states are only honoured where evidence exists. PRODUCTION_VERIFIED is never self-asserted \u2014 it requires external sign-off.",
- "reconciliation": {
-  "Existence": {
-   "checked": 10863,
-   "verified": 10863
-  },
-  "Source": 10503,
-  "Deployment": {
-   "deployConfigPresent": 524,
->>>>>>> e825439803fa980310c513c4d8e9dcba54a47a0f
    "deployedObservedK8s": 473,
    "readyReplicasObserved": 464
   },
   "Integration": {
-<<<<<<< origin/main
    "connectedSignal": 1133
-=======
-   "connectedSignal": 1129
->>>>>>> e825439803fa980310c513c4d8e9dcba54a47a0f
   },
   "Health": {
    "readyReplicasObserved": 464
   },
   "Security": {
-<<<<<<< origin/main
    "securedSignal": 1526
-=======
-   "securedSignal": 1522
->>>>>>> e825439803fa980310c513c4d8e9dcba54a47a0f
   },
   "Testing": {
    "testArtifactsPresent": 524
   },
   "Build": {
-<<<<<<< origin/main
    "buildableManifests": 542,
    "syntaxVerified": 10530,
    "pythonFilesChecked": 15471,
@@ -65,25 +43,6 @@
   },
   "OmegaFull": 10914,
   "OmegaFinal": 10914
-=======
-   "buildableManifests": 541,
-   "syntaxVerified": 10480,
-   "pythonFilesChecked": 15490,
-   "pythonFilesFailed": 0
-  },
-  "Documentation": {
-   "documented": 10743,
-   "generatedModuleDocs": 925
-  },
-  "Academy": {
-   "academyCovered": 10863
-  },
-  "Certification": {
-   "certificationCovered": 10863
-  },
-  "OmegaFull": 10863,
-  "OmegaFinal": 10863
->>>>>>> e825439803fa980310c513c4d8e9dcba54a47a0f
  },
  "integrityFindings": [],
  "integrityFindingCount": 0,
@@ -93,11 +52,7 @@
   "documentation": 98.9,
   "academy": 100.0,
   "tests": 4.8,
-<<<<<<< origin/main
   "deployedObserved": 4.3,
-=======
-  "deployedObserved": 4.4,
->>>>>>> e825439803fa980310c513c4d8e9dcba54a47a0f
   "auditIndexed": 8.7
  },
  "note": "No unit may mark itself COMPLETE on metadata alone. States above reflect evidence found on disk or in the live-observed K8s inventory snapshot (2026-11-08). PRODUCTION_VERIFIED count: 0 by policy \u2014 requires external verification pass."

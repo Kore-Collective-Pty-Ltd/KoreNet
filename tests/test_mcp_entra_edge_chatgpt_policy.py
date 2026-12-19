@@ -508,7 +508,6 @@ def test_unverified_external_benjii_query_is_blocked_before_internal_dispatch():
     assert "'BLOCKED_UNVERIFIED_IDENTITY'" in helper
     assert "fetch(" not in helper
     assert "!generalBenjiiConfigured() || !BENJII_LICK_HMAC_KEY" in helper
-<<<<<<< origin/main
 
 
 # --- Sovereign Identity Fabric delegated proof ----------------------------
@@ -672,5 +671,3 @@ def test_workiq_redacts_download_links(edge):
     module, _, _ = edge
     value = {"value": [{"@microsoft.graph.downloadUrl": "private", "name": "x"}]}
     assert module.delegated_workiq.redact_links(value) == {"value": [{"name": "x"}]}
-=======
->>>>>>> e825439803fa980310c513c4d8e9dcba54a47a0f

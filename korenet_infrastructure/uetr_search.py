@@ -247,11 +247,7 @@ async def search_by_uetr(uetr: str, source: str = "engines_router") -> UetrSearc
                 currency = row["currency"]
                 beneficiary_name = row["beneficiary_name"]
                 beneficiary_account = row["beneficiary_account"]
-<<<<<<< origin/main
                 sender_bic = None
-=======
-                sender_bic = row["sender_bic"]
->>>>>>> e825439803fa980310c513c4d8e9dcba54a47a0f
                 beneficiary_bic = row["beneficiary_bic"]
         finally:
             await conn.close()

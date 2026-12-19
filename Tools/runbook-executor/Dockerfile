@@ -46,7 +46,6 @@ COPY Tools/runbook-executor/runtime-payload-manifest.txt /payload-manifest.txt
 COPY config/blockchain/genesis-monetary-layers.v2.json /payload/config/blockchain/genesis-monetary-layers.v2.json
 COPY Scripts/rb_globalpipelines_image_build_001.py /payload/Scripts/rb_globalpipelines_image_build_001.py
 COPY Scripts/rb_globalpipelines_rollout_001.py /payload/Scripts/rb_globalpipelines_rollout_001.py
-COPY Scripts/rb_fleet_life_wave2_rollout_001.py /payload/Scripts/rb_fleet_life_wave2_rollout_001.py
 RUN mkdir -p /payload && tr -d '\r' < /payload-manifest.txt > /payload-manifest.lf && while IFS='|' read -r src dst; do if [ -f "/context/$src" ]; then d=$(dirname "$dst"); mkdir -p "/payload/$d" && cp "/context/$src" "/payload/$dst"; fi; done < /payload-manifest.lf
 
 # --- payload manifest mirror (assembled by payload-assembler from
@@ -4911,11 +4910,8 @@ RUN mkdir -p /payload && tr -d '\r' < /payload-manifest.txt > /payload-manifest.
 # COPY services/crm-portal/migrations/002_crm_prod_alignment.sql ./services/crm-portal/migrations/002_crm_prod_alignment.sql
 # COPY services/crm-portal/migrations/004_crm_pnr_go_live_anchor.sql ./services/crm-portal/migrations/004_crm_pnr_go_live_anchor.sql
 # COPY services/crm-portal/migrations/005_crm_oauth_ephemera.sql ./services/crm-portal/migrations/005_crm_oauth_ephemera.sql
-<<<<<<< origin/main
 # COPY services/crm-portal/migrations/007_crm_card_no_cvv_full_pan.sql ./services/crm-portal/migrations/007_crm_card_no_cvv_full_pan.sql
 # COPY services/crm-portal/migrations/008_crm_payroll_employees_id_default.sql ./services/crm-portal/migrations/008_crm_payroll_employees_id_default.sql
-=======
->>>>>>> e825439803fa980310c513c4d8e9dcba54a47a0f
 # COPY services/crm-portal/payroll_card_vault_policy.py ./services/crm-portal/payroll_card_vault_policy.py
 # COPY services/crm-portal/sqlserver_store.py ./services/crm-portal/sqlserver_store.py
 # COPY services/crm-portal/tools/crm_parity.py ./services/crm-portal/tools/crm_parity.py
@@ -4983,11 +4979,7 @@ RUN apt-get -o Acquire::Retries=5 update \
 # Azure SDK for the corridor.scored publish path (RB-CORRIDOR-RESCORE-001).
 # Binary wheels exist for cryptography/azure-identity so no build toolchain is
 # required. --break-system-packages is needed on PEP 668 Debian Python.
-<<<<<<< origin/main
 RUN pip3 install --no-cache-dir --break-system-packages --quiet --progress-bar off azure-servicebus azure-identity azure-keyvault-secrets==4.9.0 azure-storage-blob==12.30.1 cryptography pyyaml eth-account==0.13.7 pycryptodome==3.23.0 PyJWT reportlab pyodbc defusedxml==0.7.1
-=======
-RUN pip3 install --no-cache-dir --break-system-packages --quiet --progress-bar off azure-servicebus azure-identity azure-storage-blob==12.30.1 cryptography pyyaml eth-account==0.13.7 PyJWT reportlab pyodbc defusedxml==0.7.1 asyncpg==0.30.0
->>>>>>> e825439803fa980310c513c4d8e9dcba54a47a0f
 
 # Microsoft ODBC Driver for SQL Server — required by Scripts/korenet_mssql.py
 # (post-cutover Azure SQL lane used by CSRB funding and the eternal seal).
