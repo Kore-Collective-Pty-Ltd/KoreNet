@@ -85,7 +85,6 @@ using System;
 using Prometheus;
 using OpenTelemetry.Resources;
 using OpenTelemetry.Trace;
-using StackExchange.Redis;
 using QuestPDF.Infrastructure;
 QuestPDF.Settings.License = LicenseType.Community;
 var builder = WebApplication.CreateBuilder(args);
@@ -477,10 +476,7 @@ builder.Services.AddHttpClient<global::Common.Fabric.SettlementTruth.IPasaRailEx
 builder.Services.AddSingleton<global::Common.Fabric.SettlementTruth.CrossingEscrowEvidenceStore>();
 builder.Services.AddHttpClient<global::Common.Fabric.SettlementTruth.ICrossingEscrowClient, global::Common.Fabric.SettlementTruth.AtomicSettlementEscrowClient>();
 builder.Services.AddTransient<global::Common.Fabric.SettlementTruth.CrossingEscrowGate>();
-<<<<<<< origin/main
 // WI6: read-only CoreLedger/UETR evidence tracer. PCF is only consulted when its base URL is configured.
-=======
->>>>>>> e825439803fa980310c513c4d8e9dcba54a47a0f
 if (!string.IsNullOrWhiteSpace(builder.Configuration[global::Common.Fabric.Finality.PaymentFinalityVectorClient.ConfigurationKey]))
     global::Common.Fabric.Finality.PaymentFinalityServiceCollectionExtensions.AddPaymentFinalityVectorClient(builder.Services, builder.Configuration);
 builder.Services.AddHttpClient("coreledger-trace", c => c.Timeout = TimeSpan.FromSeconds(10));
@@ -1202,7 +1198,6 @@ builder.Services.AddStackExchangeRedisCache(opts =>
     opts.Configuration = redisCs;
     opts.InstanceName  = "korenet:";
 });
-builder.Services.AddSingleton<IConnectionMultiplexer>(_ => ConnectionMultiplexer.Connect(redisCs));
 // RabbitMQ health check disabled - migrated to Azure Service Bus/Event Hub
 // var rabbitCs = builder.Configuration.GetConnectionString("RabbitMQ");
 // if (!string.IsNullOrWhiteSpace(rabbitCs))
@@ -1571,7 +1566,6 @@ builder.Services.AddSingleton<IKoreChainClient>(sp =>
     var http = new HttpClient { BaseAddress = !string.IsNullOrWhiteSpace(opts.Endpoint) ? new Uri(opts.Endpoint) : null };
     return new KoreChainHttpClient(http, opts);
 });
-<<<<<<< origin/main
 
 // The KoreChain ledger facade client must reach the KoreChain ledger API (korechain-api
 // service serving /api/v1/anchor et al.), while KoreChain:Endpoint may point at the
@@ -1588,8 +1582,6 @@ builder.Services.AddSingleton(sp =>
     }
     return ledgerOpts;
 });
-=======
->>>>>>> e825439803fa980310c513c4d8e9dcba54a47a0f
 builder.Services.AddHttpClient<KoreNet.API.Services.KoreChain.IKoreChainLedgerClient, KoreNet.API.Services.KoreChain.KoreChainLedgerClient>();
 builder.Services.AddHttpClient("UniversalLedger", (sp, client) =>
 {
@@ -1730,32 +1722,7 @@ builder.Services.AddHttpClient("github", client =>
     client.Timeout = TimeSpan.FromSeconds(30);
 });
 builder.Services.AddSingleton<KoreNet.API.Services.Fleet.IFleetRegistry, KoreNet.API.Services.Fleet.JsonFleetRegistry>();
-<<<<<<< origin/main
 builder.Services.AddSingleton<KoreNet.API.Services.Fleet.IFleetHeartbeatStore, KoreNet.API.Services.Fleet.FleetHeartbeatStore>();
-=======
-builder.Services.AddSingleton<KoreNet.API.Services.Fleet.IFleetHeartbeatStore>(sp =>
-{
-    var cfg = sp.GetRequiredService<IConfiguration>();
-    var loggerFactory = sp.GetRequiredService<ILoggerFactory>();
-    var configured = cfg["Fleet:HeartbeatStore"] ?? "Redis";
-    if (!string.Equals(configured, "Memory", StringComparison.OrdinalIgnoreCase))
-    {
-        try
-        {
-            return new KoreNet.API.Services.Fleet.RedisFleetHeartbeatStore(
-                sp.GetRequiredService<IConnectionMultiplexer>(),
-                loggerFactory.CreateLogger<KoreNet.API.Services.Fleet.RedisFleetHeartbeatStore>());
-        }
-        catch (Exception ex)
-        {
-            loggerFactory.CreateLogger("FleetHeartbeatStore").LogWarning(
-                ex,
-                "Redis fleet heartbeat store unavailable; falling back to in-memory store");
-        }
-    }
-    return new KoreNet.API.Services.Fleet.FleetHeartbeatStore();
-});
->>>>>>> e825439803fa980310c513c4d8e9dcba54a47a0f
 builder.Services.AddSingleton<KoreNet.API.Services.Fleet.IFabricFleetRouteStore, KoreNet.API.Services.Fleet.FabricFleetRouteStore>();
 builder.Services.AddSingleton<KoreNet.API.Services.Gateway.IFabricTransactionStoreQueryService, KoreNet.API.Services.Gateway.FabricTransactionStoreQueryService>();
 builder.Services.AddSingleton<KoreNet.API.Services.Fleet.IFleetCommunicationHealthService, KoreNet.API.Services.Fleet.FleetCommunicationHealthService>();
@@ -2008,13 +1975,10 @@ builder.Services.AddAuthorization(options =>
             KoreNet.API.Auth.LickAuthenticationHandler.SchemeName);
         p.RequireAuthenticatedUser();
     });
-<<<<<<< origin/main
     // BondPortal money actions (contract class H): portal session token OR a
     // user JWT OR a machine caller (ServiceAuth/LICK). Same shape as
     // MachineOrUser plus the BondPortal scheme; AgentApiKey stays excluded so
     // the read-only hub key can never move money.
-=======
->>>>>>> e825439803fa980310c513c4d8e9dcba54a47a0f
     options.AddPolicy("BondPortalOrUser", p =>
     {
         p.AddAuthenticationSchemes(
@@ -3046,11 +3010,8 @@ builder.Services.AddAuthentication()
     .AddScheme<Microsoft.AspNetCore.Authentication.AuthenticationSchemeOptions, KoreNet.API.Auth.LickAuthenticationHandler>(
         KoreNet.API.Auth.LickAuthenticationHandler.SchemeName,
         _ => { })
-<<<<<<< origin/main
     // Portal-session scheme (service-auth contract class H): validates the
     // signed session token BondPortalController/authenticate issues.
-=======
->>>>>>> e825439803fa980310c513c4d8e9dcba54a47a0f
     .AddScheme<Microsoft.AspNetCore.Authentication.AuthenticationSchemeOptions, KoreNet.API.Auth.BondPortalSessionAuthenticationHandler>(
         KoreNet.API.Auth.BondPortalSessionAuthenticationHandler.SchemeName,
         _ => { });
@@ -3314,8 +3275,7 @@ var yarpRoutes = new[]
     {
         RouteId = "fastapi-api-catchall",
         ClusterId = "fastapi",
-        Match = new Yarp.ReverseProxy.Configuration.RouteMatch { Path = "/api/{**catch-all}" },
-        Order = 100
+        Match = new Yarp.ReverseProxy.Configuration.RouteMatch { Path = "/api/{**catch-all}" }
     },
     new Yarp.ReverseProxy.Configuration.RouteConfig
     {

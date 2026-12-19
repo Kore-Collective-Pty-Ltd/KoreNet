@@ -56,7 +56,7 @@ spec:
       containers:
         - name: host
           # Digest-pinned: a moving tag is not a deployable identity.
-          image: korenetsacr.azurecr.io/korenet-azuresql-host@sha256:4b6a30985320109356f6ff9b323d5e4f36daa1e1f696b283a102bc1749d0da03
+          image: korenetsacr.azurecr.io/korenet-azuresql-host@sha256:f1fc78c02e6e47ae798ce4c42bb22491557491ff1a3c75a130bee3a08d8c3630
           imagePullPolicy: IfNotPresent
           ports:
             - name: health
@@ -105,7 +105,6 @@ spec:
                   key: KORENET_CERT_CALLER_HMAC_KEY_B64
             - name: KORENET_CERT_ASSESSORS
               value: "mqsga-catalogue-seeder,mqsga-azure-devops"
-<<<<<<< origin/main
             # Role identities provisioned 2026-12-13 (owner instruction). The
             # independence structure is the control, not the names:
             #   producers  — pipeline systems that submit evidence and drift;
@@ -124,11 +123,6 @@ spec:
               value: "bryan-maiden"
             - name: KORENET_CERT_AUDITORS
               value: "mqsga-guy-vandal"
-=======
-            # KORENET_CERT_CERTIFIERS / KORENET_CERT_AUDITORS stay unset: an
-            # empty set fails closed until the independent auditor's real
-            # identities are provisioned — certification is never self-served.
->>>>>>> e825439803fa980310c513c4d8e9dcba54a47a0f
           securityContext:
             allowPrivilegeEscalation: false
             readOnlyRootFilesystem: true

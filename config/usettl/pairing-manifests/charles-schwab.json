@@ -2,13 +2,8 @@
   "manifestVersion": "1.0",
   "revocationState": "Active",
   "pairingId": "BAP-CSCHUS6S-KORE-TREASURY-US-001",
-<<<<<<< origin/main
   "bankNodeId": "charles-schwab",
   "edgeNodeId": "charles-schwab-agent-node",
-=======
-  "bankNodeId": "charles",
-  "edgeNodeId": "charles-agent-node",
->>>>>>> e825439803fa980310c513c4d8e9dcba54a47a0f
   "bankTenantId": "CSCHUS6S-TENANT",
   "koreTenantId": "KORE-COLLECTIVE-PTY-LTD",
   "trustAnchorId": "TA-BAP-CSCHUS6S-KORE-TREASURY-US-001",

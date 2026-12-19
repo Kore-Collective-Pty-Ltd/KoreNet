@@ -1,13 +1,8 @@
 replicaCount: 1
 
 image:
-<<<<<<< origin/main
   repository: korenetsacr.azurecr.io/korenet-api
   tag: "20261201-282d5a977e"
-=======
-  repository: korenetsacr.azurecr.io/korenet/topology
-  tag: "77.7.7"
->>>>>>> e825439803fa980310c513c4d8e9dcba54a47a0f
   pullPolicy: Always
 
 imagePullSecrets:

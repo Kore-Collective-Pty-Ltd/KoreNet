@@ -7,18 +7,11 @@
 
 - Evidence snapshot: `config/supernodes/omega-endstate-evidence.v1.json` (read-only GET of `https://omega-portal.korenet.cloud` at 2026-12-17T05:16:33Z)
 - Host SuperNode: `SN-CORE-OMEGA-ENDSTATE`
-<<<<<<< origin/main
 - Repository catalogue: 94 entries; deployed: 77
 - Source-reported snapshot convergence: **True**
 - Full repository convergence: **False**
 - Certification: NOT_CERTIFIED 94
 - Live state: Certified 77, NotDeployed 17
-=======
-- Repository catalogue: 91 entries; deployed: 76
-- Live converged: **False**
-- Certification: NOT_CERTIFIED 91
-- Live state: NotDeployed 15, Operational 76
->>>>>>> e825439803fa980310c513c4d8e9dcba54a47a0f
 
 ## Live integration probes
 
@@ -40,12 +33,8 @@
 | ALL | KoreNet platform engineering (AKS cluster admin) — owner approval required (RBAC) | recovery_verified is unmet for every entry (probe result recovery:no-owner-chain, container posture 401): the portal ServiceAccount cannot read its own pod -> ReplicaSet -> Deployment chain. Needs a namespaced read-only Role (get pods/replicasets/deployments) bound to that ServiceAccount, then a recorded rollout/rollback recovery drill. |
 | ALL | Bryan Maiden / OMEGAFINAL Certification Authority (independent human verifier) | Certified requires independently verified evidence and an MQSGA audit reference per entry; the snapshot does not establish independent release certification. Needs verifier attestation via the authenticated /omega/evidence verification endpoint. |
 | ALL | KoreNet engineering / CI | config/certification/omega-certification-evidence.v1.json records all 16 release checks (BUILD..AUDIT) as NOT_RUN; needs run artefacts for the deployed portal image. |
-<<<<<<< origin/main
 | OMEGA-A18 through OMEGA-A34 | KoreNet platform engineering (deployment) | The recorded live snapshot covers 77 entries, not all 94 repository requirements. A governed rollout and exact release-specific evidence are required. |
 | OMEGA-A31, OMEGA-A32, OMEGA-A33, OMEGA-A34 | KoreNet engineering and applicable independent institutional owners | Supreme and the three new source-level assessment services require CI, deployment and independent evidence before operational or certification claims. Institution-authored evidence, durable integration and authority remain required where applicable. |
-=======
-| OMEGA-A17, OMEGA-A18, OMEGA-A19, OMEGA-A20, OMEGA-A21, OMEGA-A22, OMEGA-A23, OMEGA-A24, OMEGA-A25, OMEGA-A26, OMEGA-A27, OMEGA-A28, OMEGA-A29, OMEGA-A30, OMEGA-A31 | KoreNet platform engineering (deployment) | OmegaInfinityPrime, OmegaFederation, OmegaMemory, OmegaCommand, OmegaTopology and the ten world-expert/enterprise advanced capabilities are in the repository catalogue (91 entries) but not in the deployed portal snapshot (76 entries; probe 404). Needs a portal image built from current main rolled out through the governed deploy path. |
->>>>>>> e825439803fa980310c513c4d8e9dcba54a47a0f
 | OMEGASETTLEMENT, OMEGA-44, OMEGA-35, OMEGALIQUIDITY | Each bank (see SUPERNODE-CERTIFICATION-MATRIX.md blockers) | Internal probes cannot certify settlement, finality, bank onboarding or liquidity for institutional nodes; bank-authored SETTLEMENT_FINALITY / INSTITUTION_AGREEMENT evidence is required. |
 | OMEGAORCHESTRATION | Operator of the original external General Benjii (unidentified) | SN-AI-GENERAL-BENJII-EXTERNAL stays NOT_VERIFIED; internal Benjii Prime does not satisfy it. Needs tenant/project, agent ID, endpoint, OAuth audience/scopes and memory grant from the external operator. |
 
@@ -85,11 +74,7 @@
 | SN-SETTLE-PCF | 0/3 | OMEGASETTLEMENT, OMEGA-44, OMEGA-A26 |
 | SN-CORE-OMEGAPRIME | 0/3 | OMEGA-04, OMEGA-A22, OMEGA-A31 |
 | SN-CORE-KOREMESH | 0/3 | OMEGA-10, OMEGA-21, OMEGA-A21 |
-<<<<<<< origin/main
 | SN-CORE-OMEGA-ENDSTATE | 0/94 | all catalogue entries |
-=======
-| SN-CORE-OMEGA-ENDSTATE | 0/91 | all catalogue entries |
->>>>>>> e825439803fa980310c513c4d8e9dcba54a47a0f
 | SN-AI-BENJII-PRIME | 0/4 | OMEGAORCHESTRATION, OMEGA-A18, OMEGA-A19, OMEGA-A24 |
 | SN-AI-INSPECTOR-GADGET | 0/2 | OMEGA-48, OMEGA-A27 |
 | SN-AI-VECTORMESH | 0/4 | OMEGAINTELLIGENCE, OMEGA-A19, OMEGA-A24, OMEGA-A29 |
@@ -101,7 +86,6 @@
 
 | ID | Name | Tier | Live state | Certification | Reasons |
 |---|---|---|---|---|---|
-<<<<<<< origin/main
 | OMEGA-01 | OmegaTranscendental | 20 | Certified | NOT_CERTIFIED | evidence is internal probe output, not independent certification evidence; MQSGA audit reference is missing |
 | OMEGA-02 | OmegaCelestial | 20 | Certified | NOT_CERTIFIED | evidence is internal probe output, not independent certification evidence; MQSGA audit reference is missing |
 | OMEGA-03 | OmegaUltra | 20 | Certified | NOT_CERTIFIED | evidence is internal probe output, not independent certification evidence; MQSGA audit reference is missing |
@@ -179,85 +163,6 @@
 | OMEGA-A15 | OmegaOmega | 60 | Certified | NOT_CERTIFIED | evidence is internal probe output, not independent certification evidence; MQSGA audit reference is missing |
 | OMEGA-A16 | OmegaInfinity | 60 | Certified | NOT_CERTIFIED | evidence is internal probe output, not independent certification evidence; MQSGA audit reference is missing |
 | OMEGA-A17 | OmegaInfinityPrime | 60 | Certified | NOT_CERTIFIED | evidence is internal probe output, not independent certification evidence; MQSGA audit reference is missing |
-=======
-| OMEGA-01 | OmegaTranscendental | 20 | Operational | NOT_CERTIFIED | live state is Operational, not Certified; unmet: recovery_verified |
-| OMEGA-02 | OmegaCelestial | 20 | Operational | NOT_CERTIFIED | live state is Operational, not Certified; unmet: recovery_verified |
-| OMEGA-03 | OmegaUltra | 20 | Operational | NOT_CERTIFIED | live state is Operational, not Certified; unmet: recovery_verified |
-| OMEGA-04 | OmegaPrime | 20 | Operational | NOT_CERTIFIED | live state is Operational, not Certified; unmet: recovery_verified |
-| OMEGA-05 | Omega777 | 20 | Operational | NOT_CERTIFIED | live state is Operational, not Certified; unmet: recovery_verified |
-| OMEGA-06 | OmegaUnification | 20 | Operational | NOT_CERTIFIED | live state is Operational, not Certified; unmet: recovery_verified |
-| OMEGA-07 | OmegaConvergence | 20 | Operational | NOT_CERTIFIED | live state is Operational, not Certified; unmet: recovery_verified |
-| OMEGA-08 | OmegaGenesis | 20 | Operational | NOT_CERTIFIED | live state is Operational, not Certified; unmet: recovery_verified |
-| OMEGA-09 | OmegaContinuum | 20 | Operational | NOT_CERTIFIED | live state is Operational, not Certified; unmet: recovery_verified |
-| OMEGA-10 | OmegaNexus | 20 | Operational | NOT_CERTIFIED | live state is Operational, not Certified; unmet: recovery_verified |
-| OMEGA-11 | OmegaSingularity | 20 | Operational | NOT_CERTIFIED | live state is Operational, not Certified; unmet: recovery_verified |
-| OMEGA-12 | OmegaResonance | 20 | Operational | NOT_CERTIFIED | live state is Operational, not Certified; unmet: recovery_verified |
-| OMEGA-13 | OmegaOmniscience | 20 | Operational | NOT_CERTIFIED | live state is Operational, not Certified; unmet: recovery_verified |
-| OMEGA-14 | OmegaSymmetry | 20 | Operational | NOT_CERTIFIED | live state is Operational, not Certified; unmet: recovery_verified |
-| OMEGA-15 | OmegaEternity | 20 | Operational | NOT_CERTIFIED | live state is Operational, not Certified; unmet: recovery_verified |
-| OMEGA-16 | OmegaEquilibrium | 20 | Operational | NOT_CERTIFIED | live state is Operational, not Certified; unmet: recovery_verified |
-| OMEGA-17 | OmegaSynthesis | 20 | Operational | NOT_CERTIFIED | live state is Operational, not Certified; unmet: recovery_verified |
-| OMEGA-18 | OmegaAutogenesis | 20 | Operational | NOT_CERTIFIED | live state is Operational, not Certified; unmet: recovery_verified |
-| OMEGAAUTONOMY | OmegaAutonomy | 20 | Operational | NOT_CERTIFIED | live state is Operational, not Certified; unmet: recovery_verified |
-| OMEGAINTELLIGENCE | OmegaIntelligence | 20 | Operational | NOT_CERTIFIED | live state is Operational, not Certified; unmet: recovery_verified |
-| OMEGATRUST | OmegaTrust | 20 | Operational | NOT_CERTIFIED | live state is Operational, not Certified; unmet: recovery_verified |
-| OMEGASECURITY | OmegaSecurity | 20 | Operational | NOT_CERTIFIED | live state is Operational, not Certified; unmet: recovery_verified |
-| OMEGAGOVERNANCE | OmegaGovernance | 20 | Operational | NOT_CERTIFIED | live state is Operational, not Certified; unmet: recovery_verified |
-| OMEGALEDGER | OmegaLedger | 20 | Operational | NOT_CERTIFIED | live state is Operational, not Certified; unmet: recovery_verified |
-| OMEGASETTLEMENT | OmegaSettlement | 20 | Operational | NOT_CERTIFIED | live state is Operational, not Certified; unmet: recovery_verified |
-| OMEGALIQUIDITY | OmegaLiquidity | 20 | Operational | NOT_CERTIFIED | live state is Operational, not Certified; unmet: recovery_verified |
-| OMEGAORCHESTRATION | OmegaOrchestration | 20 | Operational | NOT_CERTIFIED | live state is Operational, not Certified; unmet: recovery_verified |
-| OMEGAASSURANCE | OmegaAssurance | 20 | Operational | NOT_CERTIFIED | live state is Operational, not Certified; unmet: recovery_verified |
-| OMEGA-19 | OmegaFull | 20 | Operational | NOT_CERTIFIED | live state is Operational, not Certified; unmet: recovery_verified |
-| OMEGA-20 | OmegaFinal | 20 | Operational | NOT_CERTIFIED | live state is Operational, not Certified; unmet: recovery_verified |
-| OMEGA-21 | OmegaFabric | 30 | Operational | NOT_CERTIFIED | live state is Operational, not Certified; unmet: recovery_verified |
-| OMEGA-22 | OmegaEdge | 30 | Operational | NOT_CERTIFIED | live state is Operational, not Certified; unmet: recovery_verified |
-| OMEGA-23 | OmegaGateway | 30 | Operational | NOT_CERTIFIED | live state is Operational, not Certified; unmet: recovery_verified |
-| OMEGA-24 | OmegaWallet | 30 | Operational | NOT_CERTIFIED | live state is Operational, not Certified; unmet: recovery_verified |
-| OMEGA-25 | OmegaPipeline | 30 | Operational | NOT_CERTIFIED | live state is Operational, not Certified; unmet: recovery_verified |
-| OMEGA-26 | OmegaSentinel | 30 | Operational | NOT_CERTIFIED | live state is Operational, not Certified; unmet: recovery_verified |
-| OMEGA-27 | OmegaWorkflow | 30 | Operational | NOT_CERTIFIED | live state is Operational, not Certified; unmet: recovery_verified |
-| OMEGA-28 | OmegaIdentity | 30 | Operational | NOT_CERTIFIED | live state is Operational, not Certified; unmet: recovery_verified |
-| OMEGA-29 | OmegaBusiness | 30 | Operational | NOT_CERTIFIED | live state is Operational, not Certified; unmet: recovery_verified |
-| OMEGA-30 | OmegaCertification | 30 | Operational | NOT_CERTIFIED | live state is Operational, not Certified; unmet: recovery_verified |
-| OMEGA-31 | OmegaTruth | 40 | Operational | NOT_CERTIFIED | live state is Operational, not Certified; unmet: recovery_verified |
-| OMEGA-32 | OmegaRipples | 40 | Operational | NOT_CERTIFIED | live state is Operational, not Certified; unmet: recovery_verified |
-| OMEGA-33 | OmegaHarmonics | 40 | Operational | NOT_CERTIFIED | live state is Operational, not Certified; unmet: recovery_verified |
-| OMEGA-34 | OmegaMerge | 40 | Operational | NOT_CERTIFIED | live state is Operational, not Certified; unmet: recovery_verified |
-| OMEGA-35 | OmegaBankFactory | 40 | Operational | NOT_CERTIFIED | live state is Operational, not Certified; unmet: recovery_verified |
-| OMEGA-36 | OmegaNodes | 40 | Operational | NOT_CERTIFIED | live state is Operational, not Certified; unmet: recovery_verified |
-| OMEGA-37 | OmegaControl | 40 | Operational | NOT_CERTIFIED | live state is Operational, not Certified; unmet: recovery_verified |
-| OMEGA-38 | OmegaConfig | 40 | Operational | NOT_CERTIFIED | live state is Operational, not Certified; unmet: recovery_verified |
-| OMEGA-39 | OmegaDeploy | 40 | Operational | NOT_CERTIFIED | live state is Operational, not Certified; unmet: recovery_verified |
-| OMEGA-40 | OmegaStress | 40 | Operational | NOT_CERTIFIED | live state is Operational, not Certified; unmet: recovery_verified |
-| OMEGA-41 | OmegaDigitalTwin | 50 | Operational | NOT_CERTIFIED | live state is Operational, not Certified; unmet: recovery_verified |
-| OMEGA-42 | OmegaCausality | 50 | Operational | NOT_CERTIFIED | live state is Operational, not Certified; unmet: recovery_verified |
-| OMEGA-43 | OmegaPredict | 50 | Operational | NOT_CERTIFIED | live state is Operational, not Certified; unmet: recovery_verified |
-| OMEGA-44 | OmegaFinality | 50 | Operational | NOT_CERTIFIED | live state is Operational, not Certified; unmet: recovery_verified |
-| OMEGA-45 | OmegaRecovery | 50 | Operational | NOT_CERTIFIED | live state is Operational, not Certified; unmet: recovery_verified |
-| OMEGA-46 | OmegaCommerce | 50 | Operational | NOT_CERTIFIED | live state is Operational, not Certified; unmet: recovery_verified |
-| OMEGA-47 | OmegaAcademy | 50 | Operational | NOT_CERTIFIED | live state is Operational, not Certified; unmet: recovery_verified |
-| OMEGA-48 | OmegaAudit | 50 | Operational | NOT_CERTIFIED | live state is Operational, not Certified; unmet: recovery_verified |
-| OMEGA-49 | OmegaSynchrony | 50 | Operational | NOT_CERTIFIED | live state is Operational, not Certified; unmet: recovery_verified |
-| OMEGA-50 | OmegaEvolution | 50 | Operational | NOT_CERTIFIED | live state is Operational, not Certified; unmet: recovery_verified |
-| OMEGA-A01 | OmegaCelestial | 60 | Operational | NOT_CERTIFIED | live state is Operational, not Certified; unmet: recovery_verified |
-| OMEGA-A02 | OmegaTranscendental | 60 | Operational | NOT_CERTIFIED | live state is Operational, not Certified; unmet: recovery_verified |
-| OMEGA-A03 | OmegaAbsolute | 60 | Operational | NOT_CERTIFIED | live state is Operational, not Certified; unmet: recovery_verified |
-| OMEGA-A04 | OmegaOmniVision | 60 | Operational | NOT_CERTIFIED | live state is Operational, not Certified; unmet: recovery_verified |
-| OMEGA-A05 | OmegaResonance | 60 | Operational | NOT_CERTIFIED | live state is Operational, not Certified; unmet: recovery_verified |
-| OMEGA-A06 | OmegaHorizon | 60 | Operational | NOT_CERTIFIED | live state is Operational, not Certified; unmet: recovery_verified |
-| OMEGA-A07 | OmegaSingularity | 60 | Operational | NOT_CERTIFIED | live state is Operational, not Certified; unmet: recovery_verified |
-| OMEGA-A08 | OmegaSovereign | 60 | Operational | NOT_CERTIFIED | live state is Operational, not Certified; unmet: recovery_verified |
-| OMEGA-A09 | OmegaRegenesis | 60 | Operational | NOT_CERTIFIED | live state is Operational, not Certified; unmet: recovery_verified |
-| OMEGA-A10 | OmegaEternal | 60 | Operational | NOT_CERTIFIED | live state is Operational, not Certified; unmet: recovery_verified |
-| OMEGA-A11 | OmegaMetamorphosis | 60 | Operational | NOT_CERTIFIED | live state is Operational, not Certified; unmet: recovery_verified |
-| OMEGA-A12 | OmegaCoherence | 60 | Operational | NOT_CERTIFIED | live state is Operational, not Certified; unmet: recovery_verified |
-| OMEGA-A13 | OmegaVanguard | 60 | Operational | NOT_CERTIFIED | live state is Operational, not Certified; unmet: recovery_verified |
-| OMEGA-A14 | OmegaQuorum | 60 | Operational | NOT_CERTIFIED | live state is Operational, not Certified; unmet: recovery_verified |
-| OMEGA-A15 | OmegaOmega | 60 | Operational | NOT_CERTIFIED | live state is Operational, not Certified; unmet: recovery_verified |
-| OMEGA-A16 | OmegaInfinity | 60 | Operational | NOT_CERTIFIED | live state is Operational, not Certified; unmet: recovery_verified |
-| OMEGA-A17 | OmegaInfinityPrime | 60 | not deployed | NOT_CERTIFIED | not deployed: absent from the live end-state evaluator |
->>>>>>> e825439803fa980310c513c4d8e9dcba54a47a0f
 | OMEGA-A18 | OmegaFederation | 60 | not deployed | NOT_CERTIFIED | not deployed: absent from the live end-state evaluator |
 | OMEGA-A19 | OmegaMemory | 60 | not deployed | NOT_CERTIFIED | not deployed: absent from the live end-state evaluator |
 | OMEGA-A20 | OmegaCommand | 60 | not deployed | NOT_CERTIFIED | not deployed: absent from the live end-state evaluator |
@@ -272,9 +177,6 @@
 | OMEGA-A29 | OmegaPredictiveAnalytics | 60 | not deployed | NOT_CERTIFIED | not deployed: absent from the live end-state evaluator |
 | OMEGA-A30 | OmegaCrossChain | 60 | not deployed | NOT_CERTIFIED | not deployed: absent from the live end-state evaluator |
 | OMEGA-A31 | OmegaSupreme | 60 | not deployed | NOT_CERTIFIED | not deployed: absent from the live end-state evaluator |
-<<<<<<< origin/main
 | OMEGA-A32 | OmegaCredit | 60 | not deployed | NOT_CERTIFIED | not deployed: absent from the live end-state evaluator |
 | OMEGA-A33 | OmegaCollateral | 60 | not deployed | NOT_CERTIFIED | not deployed: absent from the live end-state evaluator |
 | OMEGA-A34 | OmegaExposure | 60 | not deployed | NOT_CERTIFIED | not deployed: absent from the live end-state evaluator |
-=======
->>>>>>> e825439803fa980310c513c4d8e9dcba54a47a0f

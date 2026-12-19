@@ -500,7 +500,6 @@ _all_secrets.json
 **/.stubs/
 AFRA_GLOBAL
 AFRA_GLOBAL/
-<<<<<<< origin/main
 .acr
 .acr-*
 .acr-api-ctx
@@ -532,5 +531,3 @@ live-transaction-dashboard/
 global_sovereign_binder_output
 global_sovereign_binder_output/
 .acr-signoff-ctx
-=======
->>>>>>> e825439803fa980310c513c4d8e9dcba54a47a0f
