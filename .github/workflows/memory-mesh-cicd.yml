@@ -91,12 +91,17 @@ jobs:
           sparse-checkout: |
             /deploy/memory-mesh/
           sparse-checkout-cone-mode: false
+      - uses: azure/use-kubelogin@v1
+        with:
+          kubelogin-version: v0.0.30
       - name: Azure login (OIDC)
         uses: azure/login@v2
         with:
           creds: ${{ secrets.AZURE_CREDENTIALS }}
       - name: Get AKS credentials
-        run: az aks get-credentials -g "$RESOURCE_GROUP" -n "$AKS_CLUSTER" --overwrite-existing
+        run: |
+          az aks get-credentials -g "$RESOURCE_GROUP" -n "$AKS_CLUSTER" --overwrite-existing
+          kubelogin convert-kubeconfig -l azurecli
       - name: Ensure manifests applied (idempotent)
         run: kubectl apply -f deploy/memory-mesh/k8s.yaml
       - name: Roll out new image
