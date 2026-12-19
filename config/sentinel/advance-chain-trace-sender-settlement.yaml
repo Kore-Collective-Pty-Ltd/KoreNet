@@ -18,7 +18,7 @@ advanceChainTrace:
       events: "advance RTN (LEG4-SEQ1) -> if credentials available: SETTLE — final settlement RTN closes chain (LEG4-SEQ2-SETTLED)"
   ruleRecap: every hop is ack-gated, self-heals 3x, advances after 4h, settles where credentials exist; every advance is RTN-chained with reason trail — the chain either closes at settlement or stalls visibly at exactly the leg where engagement failed
 breakageRepairRecord:
-  ownerQuestion: why was i not told of the errors — answer: they were reported verbatim per-run but never consolidated as a critical outage; that escalation failure is corrected here
+  ownerQuestion: "why was i not told of the errors — answer: they were reported verbatim per-run but never consolidated as a critical outage; that escalation failure is corrected here"
   consolidatedBreaks:
     - id: BREAK-01
       component: bankAgent controlplane path
