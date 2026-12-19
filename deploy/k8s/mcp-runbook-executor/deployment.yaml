@@ -388,6 +388,12 @@ spec:
             - name: RUNBOOK_DISABLE_RESERVE_ATTESTATION
               value: "false"
 
+            # Eligibility only for the reviewed, hash-bound Bob executor
+            # Key Vault mount adapter. Execution still requires signed approval,
+            # exact confirmation, PNR preflight, and the reviewed artifact hashes.
+            - name: RUNBOOK_ENABLE_BOB_EXECUTOR_KEYVAULT_MOUNT
+              value: "true"
+
             # Existing cert-manager-issued client identity for the exact-target
             # Bob rollout health gate. The files are mounted read-only below;
             # no certificate or private-key material is inline.
