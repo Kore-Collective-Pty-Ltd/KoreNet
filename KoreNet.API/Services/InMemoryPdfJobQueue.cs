@@ -21,8 +21,12 @@ namespace KoreNet.API.Services
         private readonly ConcurrentDictionary<string, byte> _localCache = new();
         private readonly bool _isConfigured;
 
-        // Azure Service Bus configuration
-        private const string ServiceBusNamespace = "korenet-sbus-alias.servicebus.windows.net";
+        // Azure Service Bus configuration — resolved from env so namespace migrations
+        // (e.g. korenet-servicebus -> korenet-sbus-alias) don't require a rebuild.
+        private static readonly string ServiceBusNamespace =
+            Environment.GetEnvironmentVariable("SERVICE_BUS_NAMESPACE_FQDN")
+            ?? Environment.GetEnvironmentVariable("MessageBus__Namespace")
+            ?? "korenet-sbus-alias.servicebus.windows.net";
         private const string QueueName = "pdf-generation";
 
         public ServiceBusPdfJobQueue(ILogger<ServiceBusPdfJobQueue>? logger = null)

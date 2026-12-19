@@ -25,7 +25,7 @@ test('recovery build is registered behind existing approval and arming gates', (
   expect(dispatch).toContain('korenet-infrastructure-errors');
   expect(index).toContain(`confirmationPhrase: 'CONFIRM RUNBOOK EXECUTION: ${runbookId}'`);
   const spec = read(`config/runbooks/${runbookId}.yaml`);
-  for (const field of ['approvalEnvelopeRequired: true', 'pnrPreflightRequired: true', 'dryRunByDefault: true', 'deploysResources: false']) {
+  for (const field of ['approvalEnvelopeRequired: true', 'pnrPreflightRequired: true', 'dryRunByDefault: false', 'amendedBy: owner-directive-2026-11-22', 'executablePosture: live-production', 'deploysResources: false']) {
     expect(spec).toContain(field);
   }
 });

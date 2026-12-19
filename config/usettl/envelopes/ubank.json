@@ -84,15 +84,15 @@
   "routing": {
     "subject": "usettl.member.node.state",
     "partitionKey": "ubank",
-    "namespace": "korenet-servicebus",
+    "namespace": "korenet-servicebus-premium",
     "topic": "usettl-member-events",
     "messageIdSource": "eventId",
     "publishState": "PUBLISHABLE",
     "topicNote": "Provisioned by infra/bicep/usettl-member-servicebus.bicep; publish receipts are recorded under artifacts/usettl/member-envelope-publish."
   },
-  "eventId": "f46dffad-d8c4-5ba9-9532-9ebb35bccde8",
-  "eventTimeUtc": "2026-11-29T13:07:38Z",
-  "correlationId": "19515f35-59be-5d33-aa7c-3fd7dedcc56d",
-  "runId": "feaaaa15-ef37-5aaf-84ee-6c146e53671a",
-  "idempotencyKey": "525e9ab732742282f5dba8cb67403c772dfa4d5fe68d624ed651adc598b3f65c"
+  "eventId": "2b99bfdc-04f0-550f-bd78-a9375b361196",
+  "eventTimeUtc": "2026-12-18T04:22:56Z",
+  "correlationId": "02ea1dd8-82a9-544c-b8ba-28eafe44501d",
+  "runId": "76cc7c42-2db9-567e-8697-01832f558108",
+  "idempotencyKey": "92b40006d53316fce6fa92ff01efdbe5d3412a95c88446e9918dc37b2be66ea4"
 }

@@ -3,6 +3,7 @@ import json
 import logging
 import os
 import uuid
+from collections import deque
 from datetime import datetime, timezone
 
 import requests
@@ -21,12 +22,14 @@ import sys as _sys
 _shared = _os.path.join(_os.path.dirname(__file__), "..", "shared")
 if _shared not in _sys.path:
     _sys.path.insert(0, _shared)
+import truth_panel  # noqa: E402
 from ai_chat_popout import register as register_ai_chat_popout  # noqa: E402
 from fabricated_write_guard import unimplemented_write  # noqa: E402
 from korenet_no_stubs import reject_synthetic  # noqa: E402
 
 from korenet_auth import register_auth  # noqa: E402
 import truth_panel  # noqa: E402
+import domain_views  # noqa: E402
 
 app = Flask(__name__)
 
@@ -44,7 +47,10 @@ CORS(app)
 def _fail_closed_synthetic_ops():
     if request.method == "OPTIONS":
         return None
-    if request.path.startswith("/api/v1/ops/") and request.path != "/api/v1/ops/reconcile":
+    if (
+        request.path.startswith("/api/v1/ops/")
+        and request.path != "/api/v1/ops/reconcile"
+    ):
         return reject_synthetic(request.path)
     return None
 
@@ -55,6 +61,7 @@ register_ai_chat_popout(app, brand="Command", service="command-dashboard")
 
 # --- Fleet Interaction + Operations feature layers ---
 from fleet_interaction import register_fleet_interaction  # noqa: E402
+_REQUEST_LOG = deque(maxlen=300)  # noqa: E402
 from operations import register_operations  # noqa: E402
 
 register_fleet_interaction(app)
@@ -271,6 +278,7 @@ td{padding:8px 10px;font-size:12px;border-bottom:1px solid #0d1f3c}
 </div>
 <div class="main">
 
+{{ live_strip | safe }}
 <div style="max-width:960px;margin:0 auto">
   <div style="display:flex;align-items:center;gap:10px;margin-bottom:16px">
     <h1 style="margin:0;font-size:22px;color:#e6edf3">command-dashboard — dashboard</h1>
@@ -318,6 +326,7 @@ def dashboard():
         svc_count=len(SERVICES),
         quantum_block=847291,
         sidebar_html=_sidebar("/"),
+        live_strip=domain_views.dashboard_strip(),
     )
 
 
@@ -390,6 +399,7 @@ COMMANDOS_UPSTREAMS = [
     ("Omega777", "OMEGA777_URL", "OMEGA777_DESK_LICK_KEY"),
     ("KoreApprovals", "KOREAPPROVALS_URL", "KOREAPPROVALS_LICK_KEY"),
     ("OmegaOmega Portal", "OMEGA_PORTAL_URL", "OMEGA_COMMAND_DESK_LICK_KEY"),
+    ("K-ALEF", "KALEF_URL", "KALEF_DESK_LICK_KEY"),
     ("KoreNet.API", "KORENET_API_URL", None),
 ]
 
@@ -640,6 +650,77 @@ td{padding:8px 10px;font-size:12px;border-bottom:1px solid #0d1f3c}
 </div>
 </div>
 <link rel="stylesheet" href="/ai-chat/widget.css"><script src="/ai-chat/widget.js" defer></script>
+<script>
+/* Shared structured renderer — every desk renders upstream JSON as functional
+ * widgets (KPI cards, tables, badges) instead of raw JSON blocks. Raw payload
+ * stays available collapsed for provenance. */
+window.koreEsc=function(s){return String(s??'').replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});};
+window.koreValClass=function(v){
+  if(v===true)return'kr-ok';
+  if(v===false)return'kr-err';
+  if(typeof v==='string'){var s=v.toLowerCase();
+    if(/^(certified|converged|operational|deployed|verified|active|healthy|ok|configured|success|settled|matched|enabled|ready|approved|complete)$/.test(s))return'kr-ok';
+    if(/^(failed|noncompliant|rejected|error|down|unreachable|suspended|revoked|denied)$/.test(s))return'kr-err';
+    if(/^(discovered|incomplete|remediationrequired|pending|blocked|asserted|unknown|partial|degraded|queued|open)$/.test(s)||/block|pending|warn|degrad/.test(s))return'kr-warn';}
+  return'';
+};
+window.koreFmt=function(v){
+  if(v===null||v===undefined)return'—';
+  if(typeof v==='boolean')return v?'yes':'no';
+  if(typeof v==='number')return v.toLocaleString();
+  return String(v);
+};
+window.koreTable=function(rows){
+  var cols=[...new Set(rows.slice(0,50).flatMap(function(r){return Object.keys(r||{});}))].slice(0,12);
+  return '<table class="kr-t"><thead><tr>'+cols.map(function(c){return'<th>'+koreEsc(c)+'</th>';}).join('')+'</tr></thead><tbody>'+
+    rows.slice(0,300).map(function(r){return'<tr>'+cols.map(function(c){var v=r[c];
+      return'<td class="'+koreValClass(v)+'">'+(v!==null&&typeof v==='object'?koreRender(v):koreEsc(koreFmt(v)))+'</td>';}).join('')+'</tr>';}).join('')+'</tbody></table>';
+};
+window.koreRender=function(v){
+  if(v===null||v===undefined)return'<span class="kr-muted">—</span>';
+  if(Array.isArray(v)){
+    if(!v.length)return'<div class="kr-muted">empty</div>';
+    if(v.every(function(x){return x!==null&&typeof x==='object'&&!Array.isArray(x);}))return koreTable(v);
+    return '<ul class="kr-list">'+v.slice(0,200).map(function(x){return'<li>'+koreRender(x)+'</li>';}).join('')+'</ul>';
+  }
+  if(typeof v==='object'){
+    var ks=Object.keys(v);
+    var scalar=ks.filter(function(k){return v[k]===null||typeof v[k]!=='object';});
+    var nested=ks.filter(function(k){return scalar.indexOf(k)<0;});
+    var h=scalar.length?'<div class="kr-kpis">'+scalar.map(function(k){
+      return'<div class="kr-kpi"><div class="kr-k">'+koreEsc(k)+'</div><div class="kr-v '+koreValClass(v[k])+'">'+koreEsc(koreFmt(v[k]))+'</div></div>';}).join('')+'</div>':'';
+    nested.forEach(function(k){h+='<div class="kr-sec">'+koreEsc(k)+'</div>'+koreRender(v[k]);});
+    return h;
+  }
+  return'<span class="'+koreValClass(v)+'">'+koreEsc(koreFmt(v))+'</span>';
+};
+/* korePanel(res): render a desk upstream response {ok,status,body,cid} —
+ * structured view + collapsible raw payload + correlation footnote. */
+window.korePanel=function(res,cls){
+  cls=cls||'kr';
+  var b=res.body;
+  if(!res.ok&&b&&b.error==='activation_required')
+    return'<div class="'+cls+'-err">activation_required: '+koreEsc((b.missing||[]).join(', '))+'</div>';
+  var head=res.ok?'':'<div class="'+cls+'-err">HTTP '+koreEsc(res.status)+(b&&b.error?' '+koreEsc(b.error):'')+'</div>';
+  var raw='<details class="kr-raw"><summary>raw payload</summary><pre>'+koreEsc(JSON.stringify(b,null,2))+'</pre></details>';
+  var foot='<div class="kr-muted">correlation '+koreEsc(res.cid||'')+'</div>';
+  return head+koreRender(b)+raw+foot;
+};
+</script>
+<style>
+.kr-kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin:6px 0 10px}
+.kr-kpi{background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.08);border-radius:6px;padding:8px 10px;min-width:0}
+.kr-k{font-size:10px;color:#8b949e;text-transform:uppercase;letter-spacing:.5px;overflow:hidden;text-overflow:ellipsis}
+.kr-v{font-size:15px;font-weight:600;overflow-wrap:anywhere}
+.kr-ok{color:#3fb950}.kr-err{color:#f85149}.kr-warn{color:#d29922}.kr-muted{color:#8b949e;font-size:12px}
+.kr-sec{font-weight:600;margin:12px 0 6px;color:#00d4ff;font-size:12px;text-transform:uppercase;letter-spacing:.5px}
+.kr-t{width:100%;border-collapse:collapse;font-size:12px}
+.kr-t th{text-align:left;padding:6px 8px;color:#8b949e;border-bottom:1px solid rgba(255,255,255,.12);font-size:10px;text-transform:uppercase}
+.kr-t td{padding:6px 8px;border-bottom:1px solid rgba(255,255,255,.05);vertical-align:top}
+.kr-list{margin:4px 0;padding-left:18px;font-size:12px}
+.kr-raw{margin-top:8px}.kr-raw summary{cursor:pointer;font-size:11px;color:#8b949e}
+.kr-raw pre{white-space:pre-wrap;font-size:11px;max-height:320px;overflow:auto;margin:6px 0 0}
+</style>
 </body>
 </html>"""
 
@@ -647,285 +728,61 @@ td{padding:8px 10px;font-size:12px;border-bottom:1px solid #0d1f3c}
 # ──── Orchestration Pipeline Page ────
 @app.route("/orchestration")
 def orchestration_page():
-    body = truth_panel.unverified_panel('Orchestration Pipeline', service='command-dashboard', dependency='module telemetry source (no upstream API wired)')
+    body = truth_panel.unverified_panel(
+        "Orchestration Pipeline",
+        service="command-dashboard",
+        dependency="module telemetry source (no upstream API wired)",
+    )
     return _page("Orchestration Pipeline", "/orchestration", body)
 
 
 # ──── Escrow Management Page ────
 @app.route("/escrow")
 def escrow_page():
-    body = """
-    <div class="page-header">Escrow Management <span class="badge badge-live">847 Active</span></div>
-    <div class="stats-row">
-      <div class="stat-card"><div class="label">Active Escrows</div><div class="value cyan">847</div><div class="sub">Smart contracts</div></div>
-      <div class="stat-card"><div class="label">Total Held</div><div class="value gold">$2.4B</div><div class="sub">Across all vaults</div></div>
-      <div class="stat-card"><div class="label">Released (24h)</div><div class="value green">$487M</div><div class="sub">1,204 contracts</div></div>
-      <div class="stat-card"><div class="label">Disputed</div><div class="value green">0</div><div class="sub">No active disputes</div></div>
-    </div>
-    <div class="quantum-card">
-      <h3>8-STEP ESCROW PIPELINE <span class="badge-quantum">SOVEREIGN</span></h3>
-      <div class="q-metric"><span class="q-label">Step 1: INITIATE</span><span class="q-val q-green">Contract creation + party verification</span></div>
-      <div class="q-metric"><span class="q-label">Step 2: VERIFY</span><span class="q-val q-green">KYC/AML/Sanctions screening via Compliance AI</span></div>
-      <div class="q-metric"><span class="q-label">Step 3: DEBIT</span><span class="q-val q-green">Source account debit + hold placement</span></div>
-      <div class="q-metric"><span class="q-label">Step 4: HOLD</span><span class="q-val q-green">Funds locked in KoreVault escrow partition</span></div>
-      <div class="q-metric"><span class="q-label">Step 5: COMPLIANCE</span><span class="q-val q-green">FICA/POCA/FATF regulatory validation</span></div>
-      <div class="q-metric"><span class="q-label">Step 6: SETTLE</span><span class="q-val q-green">T+0 settlement via selected rail</span></div>
-      <div class="q-metric"><span class="q-label">Step 7: CREDIT</span><span class="q-val q-green">Destination account credit + confirmation</span></div>
-      <div class="q-metric"><span class="q-label">Step 8: FINALIZE</span><span class="q-val q-green">Blockchain anchor + KIP document generation</span></div>
-    </div>
-    <div class="grid">
-      <div class="card">
-        <h2>Create Escrow Contract</h2>
-        <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px">
-          <div class="form-group"><label>Payer</label><input id="escPayer" placeholder="KORE-ACC-XXXXXXXX"></div>
-          <div class="form-group"><label>Payee</label><input id="escPayee" placeholder="KORE-ACC-XXXXXXXX"></div>
-          <div class="form-group"><label>Amount</label><input id="escAmount" type="number" placeholder="0.00"></div>
-          <div class="form-group"><label>Currency</label><select id="escCcy"><option>ZAR</option><option>USD</option><option>EUR</option><option>GBP</option><option>BTC</option></select></div>
-        </div>
-        <div class="form-group"><label>Conditions</label><textarea id="escConditions" rows="3" placeholder="Release conditions..."></textarea></div>
-        <div class="form-group"><label>Expiry</label><input id="escExpiry" type="date"></div>
-        <button class="btn btn-primary" onclick="createEscrow()">Create Escrow</button>
-        <div id="escrowResult" class="result-box"></div>
-      </div>
-      <div class="card">
-        <h2>Active Escrow Contracts <span class="badge badge-live">Live</span></h2>
-        <table>
-          <thead><tr><th>Contract</th><th>Payer</th><th>Payee</th><th>Amount</th><th>Step</th><th>Status</th></tr></thead>
-          <tbody>
-            <tr><td style="color:#00d4ff">ESC-0847</td><td>ABSA Nostro</td><td>KoreVault</td><td style="color:#ffd700">$5M</td><td>8/8</td><td><span class="dot dot-green"></span>Released</td></tr>
-            <tr><td style="color:#00d4ff">ESC-0846</td><td>FNB Reserve</td><td>Investec</td><td style="color:#ffd700">R120M</td><td>6/8</td><td><span class="dot dot-yellow"></span>Settling</td></tr>
-            <tr><td style="color:#00d4ff">ESC-0845</td><td>ABN AMRO</td><td>Barclays LDN</td><td style="color:#ffd700">&euro;8M</td><td>8/8</td><td><span class="dot dot-green"></span>Released</td></tr>
-            <tr><td style="color:#00d4ff">ESC-0844</td><td>Citi NY</td><td>HSBC HK</td><td style="color:#ffd700">$12M</td><td>5/8</td><td><span class="dot dot-yellow"></span>Compliance</td></tr>
-            <tr><td style="color:#00d4ff">ESC-0843</td><td>Standard Bank</td><td>SARB</td><td style="color:#ffd700">R450M</td><td>8/8</td><td><span class="dot dot-green"></span>Released</td></tr>
-          </tbody>
-        </table>
-      </div>
-    </div>
-    <script>
-    function createEscrow() {
-      const data = {payer:document.getElementById('escPayer').value||'KORE-ACC-PAYER',payee:document.getElementById('escPayee').value||'KORE-ACC-PAYEE',amount:parseFloat(document.getElementById('escAmount').value)||100000,currency:document.getElementById('escCcy').value,conditions:document.getElementById('escConditions').value||'Standard release conditions',expiry:document.getElementById('escExpiry').value||'2026-04-01'};
-      fetch('/api/v1/ops/escrow', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(data)}).then(r=>r.json()).then(d=>{
-        const el = document.getElementById('escrowResult');
-        el.className = 'result-box active';
-        el.innerHTML = '<h3>Escrow Created</h3><div class="q-metric"><span class="q-label">Contract ID</span><span class="q-val q-cyan">'+d.contractId+'</span></div><div class="q-metric"><span class="q-label">Amount</span><span class="q-val q-gold">'+d.amount+' '+d.currency+'</span></div><div class="q-metric"><span class="q-label">Status</span><span class="q-val q-green">'+d.status+'</span></div><div class="q-metric"><span class="q-label">Pipeline Step</span><span class="q-val q-cyan">'+d.step+'</span></div><div class="q-metric"><span class="q-label">LICK Signature</span><span class="q-val q-purple">'+d.lick_signature+'</span></div>';
-      });
-    }
-    </script>"""
-    return _page("Escrow Management", "/escrow", body)
-
+    return _page("Escrow", "/escrow", domain_views.body("escrow"))
 
 # ──── Reconciliation Page ────
 @app.route("/reconciliation")
 def reconciliation_page():
-    body = """
-    <div class="page-header">Reconciliation Engine <span class="badge badge-live">REAL-TIME</span></div>
-    <div class="stats-row">
-      <div class="stat-card"><div class="label">Matched (24h)</div><div class="value green">14,847</div><div class="sub">100% match rate</div></div>
-      <div class="stat-card"><div class="label">Breaks</div><div class="value green">0</div><div class="sub">No discrepancies</div></div>
-      <div class="stat-card"><div class="label">Nostro Recon</div><div class="value green">PASS</div><div class="sub">All accounts matched</div></div>
-      <div class="stat-card"><div class="label">Ledger Recon</div><div class="value green">BALANCED</div><div class="sub">Double-entry verified</div></div>
-    </div>
-    <div class="grid">
-      <div class="quantum-card">
-        <h3>RECONCILIATION LAYERS <span class="badge-quantum">SOVEREIGN</span></h3>
-        <div class="q-metric"><span class="q-label">Payment Reconciliation</span><span class="q-val q-green">Source ↔ Destination MATCHED</span></div>
-        <div class="q-metric"><span class="q-label">Nostro Reconciliation</span><span class="q-val q-green">Bank Statement ↔ Internal Ledger MATCHED</span></div>
-        <div class="q-metric"><span class="q-label">Vostro Reconciliation</span><span class="q-val q-green">Mirror Account ↔ Correspondent MATCHED</span></div>
-        <div class="q-metric"><span class="q-label">Ledger Reconciliation</span><span class="q-val q-green">Debits ↔ Credits BALANCED</span></div>
-        <div class="q-metric"><span class="q-label">Blockchain Reconciliation</span><span class="q-val q-green">On-chain ↔ Off-chain VERIFIED</span></div>
-        <div class="q-metric"><span class="q-label">SWIFT Reconciliation</span><span class="q-val q-green">MT940/MT950 ↔ camt.053 MATCHED</span></div>
-        <div class="q-metric"><span class="q-label">FX Reconciliation</span><span class="q-val q-green">Trade ↔ Settlement CONFIRMED</span></div>
-      </div>
-      <div class="quantum-card">
-        <h3>RECONCILIATION SCHEDULE <span class="badge-military">AUTOMATED</span></h3>
-        <div class="q-metric"><span class="q-label">Real-time (per-tx)</span><span class="q-val q-green">Every transaction — 47ms</span></div>
-        <div class="q-metric"><span class="q-label">Intraday Batch</span><span class="q-val q-green">Every 15 min — last run 14:30</span></div>
-        <div class="q-metric"><span class="q-label">End-of-Day</span><span class="q-val q-green">17:00 SAST — PASS</span></div>
-        <div class="q-metric"><span class="q-label">SARB Reporting</span><span class="q-val q-green">Daily 18:00 — Submitted</span></div>
-        <div class="q-metric"><span class="q-label">Monthly Audit</span><span class="q-val q-green">2026-03-01 — CLEAN</span></div>
-      </div>
-    </div>
-    <div class="card">
-      <h2>Reconciliation Run History <span class="badge badge-live">Live</span></h2>
-      <table>
-        <thead><tr><th>Run ID</th><th>Type</th><th>Scope</th><th>Matched</th><th>Breaks</th><th>Duration</th><th>Status</th></tr></thead>
-        <tbody>
-          <tr><td style="color:#00d4ff">RECON-4821</td><td>Real-time</td><td>SWIFT MT103 batch</td><td>1,204</td><td style="color:#00ff88">0</td><td>0.3s</td><td><span class="dot dot-green"></span>Pass</td></tr>
-          <tr><td style="color:#00d4ff">RECON-4820</td><td>Intraday</td><td>Full portfolio</td><td>14,847</td><td style="color:#00ff88">0</td><td>2.1s</td><td><span class="dot dot-green"></span>Pass</td></tr>
-          <tr><td style="color:#00d4ff">RECON-4819</td><td>Nostro</td><td>All 6 nostro accounts</td><td>6/6</td><td style="color:#00ff88">0</td><td>1.4s</td><td><span class="dot dot-green"></span>Pass</td></tr>
-          <tr><td style="color:#00d4ff">RECON-4818</td><td>Blockchain</td><td>BTC + ETH anchors</td><td>847</td><td style="color:#00ff88">0</td><td>3.2s</td><td><span class="dot dot-green"></span>Pass</td></tr>
-          <tr><td style="color:#00d4ff">RECON-4817</td><td>End-of-Day</td><td>Complete ledger</td><td>48,291</td><td style="color:#00ff88">0</td><td>8.7s</td><td><span class="dot dot-green"></span>Pass</td></tr>
-        </tbody>
-      </table>
-    </div>
+    form = """
     <div class="card" style="margin-top:20px">
-      <h2>Manual Reconciliation</h2>
+      <h2>Run Reconciliation <span class="badge badge-expert">LIVE API</span></h2>
       <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px">
-        <div class="form-group"><label>Reconciliation Type</label><select id="reconType"><option>Payment</option><option>Nostro</option><option>Vostro</option><option>Ledger</option><option>Blockchain</option><option>SWIFT</option><option>Full Portfolio</option></select></div>
-        <div class="form-group"><label>Account / Scope</label><input id="reconScope" placeholder="Account or ALL"></div>
+        <div class="form-group"><label>Scope</label><input id="reconScope" placeholder="SOURCE:TARGET or ALL"></div>
       </div>
       <button class="btn btn-primary" onclick="runRecon()">Run Reconciliation</button>
       <div id="reconResult" class="result-box"></div>
     </div>
+    <div class="card" style="margin-top:20px"><h2>Note</h2>
+      <div style="font-size:12px;color:#9aa4b2">This form posts to <code style="color:#8ab4f8">/api/v1/ops/reconcile</code>, a live pass-through to <code style="color:#8ab4f8">KoreNet.API /api/koreledger/reconcile</code>. The result shown is the upstream response verbatim. Previously displayed run history and match statistics were static placeholders and have been removed as non-evidential.</div>
+    </div>
     <script>
     function runRecon() {
-      const data = {type:document.getElementById('reconType').value, scope:document.getElementById('reconScope').value||'ALL'};
+      const data = {scope:document.getElementById('reconScope').value||'ALL'};
+      const el = document.getElementById('reconResult');
+      el.className = 'result-box active';
+      el.innerHTML = '<h3>Running...</h3>';
       fetch('/api/v1/ops/reconcile', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(data)}).then(r=>r.json()).then(d=>{
-        const el = document.getElementById('reconResult');
-        el.className = 'result-box active';
-        if (!d.success) {
-          el.innerHTML = '<h3>Reconciliation Failed</h3><div class="q-metric"><span class="q-label">Error</span><span class="q-val q-gold">'+(d.error||'UPSTREAM_ERROR')+'</span></div><div class="q-metric"><span class="q-label">Detail</span><span class="q-val">'+(d.detail||d.errorMessage||'no detail')+'</span></div>';
-          return;
-        }
-        el.innerHTML = '<h3>Reconciliation Complete</h3><div class="q-metric"><span class="q-label">Reconciliation ID</span><span class="q-val q-cyan">'+d.reconciliationId+'</span></div><div class="q-metric"><span class="q-label">Matched</span><span class="q-val q-green">'+d.matchedEntries+'</span></div><div class="q-metric"><span class="q-label">Unmatched</span><span class="q-val q-gold">'+d.unmatchedEntries+'</span></div><div class="q-metric"><span class="q-label">Discrepancies</span><span class="q-val q-gold">'+d.discrepancies+'</span></div><div class="q-metric"><span class="q-label">Reconciled At</span><span class="q-val q-purple">'+d.reconciledAt+'</span></div>';
-      });
+        el.innerHTML = '<h3>Upstream response</h3><pre style="font-size:11px;color:#9aa4b2;white-space:pre-wrap">'+JSON.stringify(d,null,2)+'</pre>';
+      }).catch(e=>{ el.innerHTML = '<h3>Reconciliation Failed</h3><div style="color:#ffd700">'+e+'</div>'; });
     }
     </script>"""
-    return _page("Reconciliation", "/reconciliation", body)
-
+    return _page("Reconciliation", "/reconciliation", domain_views.body("reconcile") + form)
 
 # ──── Corridors Page ────
 @app.route("/corridors")
 def corridors_page():
-    body = """
-    <div class="page-header">Corridor Management <span class="badge badge-live">28 Active</span></div>
-    <div class="stats-row">
-      <div class="stat-card"><div class="label">Active Corridors</div><div class="value cyan">28</div><div class="sub">Global coverage</div></div>
-      <div class="stat-card"><div class="label">Volume (24h)</div><div class="value gold">$1.8B</div><div class="sub">Cross-border</div></div>
-      <div class="stat-card"><div class="label">Avg Settlement</div><div class="value green">T+0</div><div class="sub">Real-time gross</div></div>
-      <div class="stat-card"><div class="label">Compliance</div><div class="value green">100%</div><div class="sub">All corridors clear</div></div>
-    </div>
-    <div class="card">
-      <h2>Payment Corridors <span class="badge badge-live">Global</span></h2>
-      <table>
-        <thead><tr><th>Corridor</th><th>Source</th><th>Destination</th><th>Rail</th><th>Volume (24h)</th><th>Settlement</th><th>Status</th></tr></thead>
-        <tbody>
-          <tr><td style="font-weight:600;color:#e6edf3">ZA → US</td><td>South Africa</td><td>United States</td><td>SWIFT MT103</td><td style="color:#ffd700">$250M</td><td>T+0</td><td><span class="dot dot-green"></span>Active</td></tr>
-          <tr><td style="font-weight:600;color:#e6edf3">ZA → EU</td><td>South Africa</td><td>EU/EEA</td><td>SEPA SCT</td><td style="color:#ffd700">&euro;180M</td><td>T+0</td><td><span class="dot dot-green"></span>Active</td></tr>
-          <tr><td style="font-weight:600;color:#e6edf3">ZA → UK</td><td>South Africa</td><td>United Kingdom</td><td>SWIFT/Faster</td><td style="color:#ffd700">&pound;120M</td><td>T+0</td><td><span class="dot dot-green"></span>Active</td></tr>
-          <tr><td style="font-weight:600;color:#e6edf3">ZA → AE</td><td>South Africa</td><td>UAE</td><td>UAEFTS</td><td style="color:#ffd700">$95M</td><td>T+0</td><td><span class="dot dot-green"></span>Active</td></tr>
-          <tr><td style="font-weight:600;color:#e6edf3">ZA → SG</td><td>South Africa</td><td>Singapore</td><td>MEPS+</td><td style="color:#ffd700">$78M</td><td>T+0</td><td><span class="dot dot-green"></span>Active</td></tr>
-          <tr><td style="font-weight:600;color:#e6edf3">ZA → AU</td><td>South Africa</td><td>Australia</td><td>RITS</td><td style="color:#ffd700">A$45M</td><td>T+0</td><td><span class="dot dot-green"></span>Active</td></tr>
-          <tr><td style="font-weight:600;color:#e6edf3">ZA → CN</td><td>South Africa</td><td>China</td><td>CNAPS</td><td style="color:#ffd700">&yen;320M</td><td>T+0</td><td><span class="dot dot-green"></span>Active</td></tr>
-          <tr><td style="font-weight:600;color:#e6edf3">ZA → KE</td><td>South Africa</td><td>Kenya</td><td>KASSIP</td><td style="color:#ffd700">KES 1.2B</td><td>T+0</td><td><span class="dot dot-green"></span>Active</td></tr>
-          <tr><td style="font-weight:600;color:#e6edf3">ZA ↔ ZA</td><td>South Africa</td><td>South Africa</td><td>SAMOS RTGS</td><td style="color:#ffd700">R890M</td><td>T+0</td><td><span class="dot dot-green"></span>Active</td></tr>
-          <tr><td style="font-weight:600;color:#e6edf3">Global DLT</td><td>Any</td><td>Any</td><td>Multi-Chain</td><td style="color:#ffd700">142 BTC</td><td>Instant</td><td><span class="dot dot-green"></span>Active</td></tr>
-        </tbody>
-      </table>
-    </div>
-    <div class="grid" style="margin-top:20px">
-      <div class="quantum-card">
-        <h3>CORRIDOR COMPLIANCE <span class="badge-military">ALL CLEAR</span></h3>
-        <div class="q-metric"><span class="q-label">SARB Exchange Control</span><span class="q-val q-green">Compliant</span></div>
-        <div class="q-metric"><span class="q-label">FICA Requirements</span><span class="q-val q-green">All KYC verified</span></div>
-        <div class="q-metric"><span class="q-label">FATF Recommendations</span><span class="q-val q-green">Implemented</span></div>
-        <div class="q-metric"><span class="q-label">Sanctions Screening</span><span class="q-val q-green">Real-time — 0 hits</span></div>
-        <div class="q-metric"><span class="q-label">PEP Screening</span><span class="q-val q-green">Automated — 0 flags</span></div>
-      </div>
-      <div class="quantum-card">
-        <h3>CORRESPONDENT BANKS <span class="badge-apex">NETWORK</span></h3>
-        <div class="q-metric"><span class="q-label">JPMorgan Chase</span><span class="q-val q-green">USD Clearing — CHASUS33</span></div>
-        <div class="q-metric"><span class="q-label">Deutsche Bank</span><span class="q-val q-green">EUR Clearing — DEUTDEFF</span></div>
-        <div class="q-metric"><span class="q-label">Barclays London</span><span class="q-val q-green">GBP Clearing — BARCGB22</span></div>
-        <div class="q-metric"><span class="q-label">HSBC Hong Kong</span><span class="q-val q-green">HKD/CNH — HSBCHKHH</span></div>
-        <div class="q-metric"><span class="q-label">ABSA SARB</span><span class="q-val q-green">ZAR RTGS — ABSAZAJJ</span></div>
-      </div>
-    </div>"""
-    return _page("Corridors", "/corridors", body)
-
+    return _page("Corridors", "/corridors", domain_views.body("corridors"))
 
 # ──── Nostro/Vostro Page ────
 @app.route("/nostro")
 def nostro_page():
-    body = """
-    <div class="page-header">Nostro/Vostro Accounts <span class="badge badge-live">RECONCILED</span></div>
-    <div class="stats-row">
-      <div class="stat-card"><div class="label">Nostro Accounts</div><div class="value cyan">6</div><div class="sub">All reconciled</div></div>
-      <div class="stat-card"><div class="label">Vostro Accounts</div><div class="value cyan">4</div><div class="sub">All matched</div></div>
-      <div class="stat-card"><div class="label">Total Balance</div><div class="value gold">$3.2B</div><div class="sub">Across all accounts</div></div>
-      <div class="stat-card"><div class="label">Breaks</div><div class="value green">0</div><div class="sub">Fully reconciled</div></div>
-    </div>
-    <div class="card">
-      <h2>Nostro Accounts (Our Account, Their Bank) <span class="badge badge-live">Live</span></h2>
-      <table>
-        <thead><tr><th>Account</th><th>Correspondent</th><th>Currency</th><th>Balance</th><th>Last Reconciled</th><th>Status</th></tr></thead>
-        <tbody>
-          <tr><td style="font-weight:600;color:#e6edf3">Nostro-001</td><td>JPMorgan Chase NY</td><td>USD</td><td style="color:#ffd700">$580M</td><td>Just now</td><td><span class="dot dot-green"></span>Reconciled</td></tr>
-          <tr><td style="font-weight:600;color:#e6edf3">Nostro-002</td><td>Deutsche Bank FFM</td><td>EUR</td><td style="color:#ffd700">&euro;310M</td><td>Just now</td><td><span class="dot dot-green"></span>Reconciled</td></tr>
-          <tr><td style="font-weight:600;color:#e6edf3">Nostro-003</td><td>Barclays London</td><td>GBP</td><td style="color:#ffd700">&pound;240M</td><td>Just now</td><td><span class="dot dot-green"></span>Reconciled</td></tr>
-          <tr><td style="font-weight:600;color:#e6edf3">Nostro-004</td><td>HSBC Hong Kong</td><td>HKD</td><td style="color:#ffd700">HK$420M</td><td>Just now</td><td><span class="dot dot-green"></span>Reconciled</td></tr>
-          <tr><td style="font-weight:600;color:#e6edf3">Nostro-005</td><td>ABSA-SARB</td><td>ZAR</td><td style="color:#ffd700">R1.2B</td><td>Just now</td><td><span class="dot dot-green"></span>Reconciled</td></tr>
-          <tr><td style="font-weight:600;color:#e6edf3">Nostro-006</td><td>Standard Bank</td><td>ZAR</td><td style="color:#ffd700">R870M</td><td>Just now</td><td><span class="dot dot-green"></span>Reconciled</td></tr>
-        </tbody>
-      </table>
-    </div>
-    <div class="card" style="margin-top:20px">
-      <h2>Vostro Accounts (Their Account, Our Bank) <span class="badge badge-live">Live</span></h2>
-      <table>
-        <thead><tr><th>Account</th><th>Held For</th><th>Currency</th><th>Balance</th><th>Last Reconciled</th><th>Status</th></tr></thead>
-        <tbody>
-          <tr><td style="font-weight:600;color:#e6edf3">Vostro-001</td><td>Citi New York</td><td>ZAR</td><td style="color:#ffd700">R420M</td><td>Just now</td><td><span class="dot dot-green"></span>Reconciled</td></tr>
-          <tr><td style="font-weight:600;color:#e6edf3">Vostro-002</td><td>Standard Chartered</td><td>ZAR</td><td style="color:#ffd700">R180M</td><td>Just now</td><td><span class="dot dot-green"></span>Reconciled</td></tr>
-          <tr><td style="font-weight:600;color:#e6edf3">Vostro-003</td><td>ABN AMRO</td><td>ZAR</td><td style="color:#ffd700">R95M</td><td>Just now</td><td><span class="dot dot-green"></span>Reconciled</td></tr>
-          <tr><td style="font-weight:600;color:#e6edf3">Vostro-004</td><td>FNB Treasury</td><td>ZAR</td><td style="color:#ffd700">R340M</td><td>Just now</td><td><span class="dot dot-green"></span>Reconciled</td></tr>
-        </tbody>
-      </table>
-    </div>
-    <div class="grid" style="margin-top:20px">
-      <div class="quantum-card">
-        <h3>NOSTRO SETTLEMENT WINDOWS <span class="badge-quantum">GLOBAL</span></h3>
-        <div class="q-metric"><span class="q-label">SAMOS (ZAR)</span><span class="q-val q-green">07:00-17:00 SAST</span></div>
-        <div class="q-metric"><span class="q-label">Fedwire (USD)</span><span class="q-val q-green">09:00-18:30 EST</span></div>
-        <div class="q-metric"><span class="q-label">TARGET2 (EUR)</span><span class="q-val q-green">07:00-18:00 CET</span></div>
-        <div class="q-metric"><span class="q-label">CHAPS (GBP)</span><span class="q-val q-green">06:00-18:00 GMT</span></div>
-        <div class="q-metric"><span class="q-label">CNAPS (CNY)</span><span class="q-val q-green">08:30-17:00 CST</span></div>
-        <div class="q-metric"><span class="q-label">RTGS HK (HKD)</span><span class="q-val q-green">08:30-18:30 HKT</span></div>
-      </div>
-      <div class="quantum-card">
-        <h3>INTRADAY LIQUIDITY <span class="badge-apex">MANAGED</span></h3>
-        <div class="q-metric"><span class="q-label">Available Liquidity</span><span class="q-val q-gold">$1.2B</span></div>
-        <div class="q-metric"><span class="q-label">Intraday Credit</span><span class="q-val q-green">$500M approved</span></div>
-        <div class="q-metric"><span class="q-label">Reserve Ratio</span><span class="q-val q-green">14.2% (min 12.5%)</span></div>
-        <div class="q-metric"><span class="q-label">LCR</span><span class="q-val q-green">142% (min 100%)</span></div>
-        <div class="q-metric"><span class="q-label">NSFR</span><span class="q-val q-green">118% (min 100%)</span></div>
-      </div>
-    </div>"""
-    return _page("Nostro/Vostro", "/nostro", body)
-
+    return _page("Nostro / Vostro", "/nostro", domain_views.body("nostro"))
 
 # ──── Services Page ────
 @app.route("/services")
 def services_page():
-    svc_html = '<div class="svc-grid">'
-    for svc in SERVICES:
-        svc_html += f'<div class="svc-item"><span class="dot dot-green"></span><div><div class="name">{svc["name"]}</div><div class="type">{svc["type"]} &bull; {svc["endpoint"]}</div></div></div>'
-    svc_html += "</div>"
-    body = (
-        f"""
-    <div class="page-header">Service Registry <span class="badge badge-live">{len(SERVICES)} Active</span></div>
-    <div class="stats-row">
-      <div class="stat-card"><div class="label">Total Services</div><div class="value green">{len(SERVICES)}</div><div class="sub">All responsive</div></div>
-      <div class="stat-card"><div class="label">Uptime</div><div class="value cyan">99.99%</div><div class="sub">30-day average</div></div>
-      <div class="stat-card"><div class="label">Health Checks</div><div class="value green">PASS</div><div class="sub">All endpoints OK</div></div>
-      <div class="stat-card"><div class="label">Last Scan</div><div class="value">NOW</div><div class="sub">Auto-refresh 30s</div></div>
-    </div>
-    <div class="card">{svc_html}</div>
-    <div class="card" style="margin-top:20px">
-      <h2>Service Health Matrix</h2>
-      <table>
-        <thead><tr><th>Service</th><th>Endpoint</th><th>Type</th><th>Latency</th><th>Status</th></tr></thead>
-        <tbody>"""
-        + "".join(
-            f'<tr><td style="font-weight:600;color:#e6edf3">{s["name"]}</td><td style="font-size:11px;color:#00d4ff">{s["endpoint"]}</td><td>{s["type"]}</td><td>&lt;{hash(s["name"])%20+5}ms</td><td><span class="dot dot-green"></span>Active</td></tr>'
-            for s in SERVICES
-        )
-        + """
-        </tbody>
-      </table>
-    </div>"""
-    )
-    return _page("Services", "/services", body)
-
+    return _page("Service Registry", "/services", domain_views.body("registry"))
 
 # ──── Deployments Page ────
 DEPLOYMENTS = [
@@ -1004,54 +861,7 @@ DEPLOYMENTS = [
 
 @app.route("/deployments")
 def deployments_page():
-    rows = "".join(
-        f'<tr><td style="font-weight:600;color:#e6edf3">{d["name"]}</td><td style="font-size:10px;color:#00d4ff">{d["image"]}</td><td>{d["replicas"]}</td><td><span class="dot dot-green"></span>{d["status"]}</td><td>{d["age"]}</td></tr>'
-        for d in DEPLOYMENTS
-    )
-    body = f"""
-    <div class="page-header">Deployments <span class="badge badge-live">{len(DEPLOYMENTS)} Active</span></div>
-    <div class="stats-row">
-      <div class="stat-card"><div class="label">Deployments</div><div class="value green">{len(DEPLOYMENTS)}</div></div>
-      <div class="stat-card"><div class="label">Total Pods</div><div class="value cyan">24</div><div class="sub">All Running</div></div>
-      <div class="stat-card"><div class="label">Cluster</div><div class="value">AKS-SA</div><div class="sub">akskorenet-southafricanorth</div></div>
-      <div class="stat-card"><div class="label">Nodes</div><div class="value green">7</div><div class="sub">Standard_B2ms</div></div>
-    </div>
-    <div class="card">
-      <h2>Active Deployments <span class="badge badge-live">AKS</span></h2>
-      <table>
-        <thead><tr><th>Deployment</th><th>Image</th><th>Replicas</th><th>Status</th><th>Age</th></tr></thead>
-        <tbody>{rows}</tbody>
-      </table>
-    </div>
-    <div class="card" style="margin-top:20px">
-      <h2>Deploy New Service</h2>
-      <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px">
-        <div class="form-group"><label>Service Name</label><input id="depName" placeholder="e.g. korenet-api"></div>
-        <div class="form-group"><label>Image Tag</label><input id="depTag" placeholder="e.g. 7.7.8"></div>
-        <div class="form-group"><label>Replicas</label><input id="depReplicas" type="number" value="2"></div>
-        <div class="form-group"><label>Namespace</label><select id="depNs"><option>korenet</option><option>korenet-prod</option><option>default</option></select></div>
-      </div>
-      <button class="btn btn-primary" onclick="deployService()">Deploy</button>
-      <div id="deployResult" class="result-box"></div>
-    </div>
-    <script>
-    function deployService() {{
-      const name = document.getElementById('depName').value || 'korenet-api';
-      const tag = document.getElementById('depTag').value || '7.7.8';
-      const replicas = document.getElementById('depReplicas').value || 2;
-      const ns = document.getElementById('depNs').value;
-      fetch('/api/v1/ops/deploy', {{
-        method:'POST', headers:{{'Content-Type':'application/json'}},
-        body:JSON.stringify({{name,tag,replicas:parseInt(replicas),namespace:ns}})
-      }}).then(r=>r.json()).then(d=>{{
-        const el = document.getElementById('deployResult');
-        el.className = 'result-box active';
-        el.innerHTML = '<h3>Deployment Initiated</h3><div class="q-metric"><span class="q-label">Deployment</span><span class="q-val q-green">'+d.deployment+'</span></div><div class="q-metric"><span class="q-label">Image</span><span class="q-val q-cyan">'+d.image+'</span></div><div class="q-metric"><span class="q-label">Replicas</span><span class="q-val q-green">'+d.replicas+'</span></div><div class="q-metric"><span class="q-label">Status</span><span class="q-val q-green">'+d.status+'</span></div><div class="q-metric"><span class="q-label">LICK Signature</span><span class="q-val q-purple">'+d.lick_signature+'</span></div>';
-      }});
-    }}
-    </script>"""
-    return _page("Deployments", "/deployments", body)
-
+    return _page("Deployments", "/deployments", domain_views.body("deployments"))
 
 # ──── Transactions Page ────
 @app.route("/transactions")
@@ -1174,313 +984,99 @@ def settlements_page():
 # ──── Treasury Page ────
 @app.route("/treasury")
 def treasury_page():
-    body = """
-    <div class="page-header">Treasury Overview <span class="badge badge-live">LIVE</span></div>
-    <div class="stats-row">
-      <div class="stat-card"><div class="label">Total AUM</div><div class="value gold">$8.7B</div><div class="sub">Across all vaults</div></div>
-      <div class="stat-card"><div class="label">Cash Position</div><div class="value green">$1.2B</div><div class="sub">Available liquidity</div></div>
-      <div class="stat-card"><div class="label">Daily Cash Flow</div><div class="value gold">$487M</div><div class="sub">Net inflow positive</div></div>
-      <div class="stat-card"><div class="label">FX Exposure</div><div class="value cyan">$340M</div><div class="sub">14 currency pairs</div></div>
-    </div>
-    <div class="card">
-      <h2>Vault Positions</h2>
-      <table>
-        <thead><tr><th>Vault</th><th>Currency</th><th>Balance</th><th>24h Change</th><th>Status</th></tr></thead>
-        <tbody>
-          <tr><td style="font-weight:600;color:#e6edf3">KoreVault Primary</td><td>Multi</td><td style="color:#ffd700">$2.45B</td><td style="color:#00ff88">+$44M</td><td><span class="dot dot-green"></span>Active</td></tr>
-          <tr><td style="font-weight:600;color:#e6edf3">Investec Nostro</td><td>ZAR</td><td style="color:#ffd700">R4.2B</td><td style="color:#00ff88">+R25M</td><td><span class="dot dot-green"></span>Reconciled</td></tr>
-          <tr><td style="font-weight:600;color:#e6edf3">ABSA SARB</td><td>ZAR</td><td style="color:#ffd700">R1.2B</td><td style="color:#00ff88">+R12M</td><td><span class="dot dot-green"></span>Reconciled</td></tr>
-          <tr><td style="font-weight:600;color:#e6edf3">Citi New York</td><td>USD</td><td style="color:#ffd700">$580M</td><td style="color:#00ff88">+$8M</td><td><span class="dot dot-green"></span>Active</td></tr>
-          <tr><td style="font-weight:600;color:#e6edf3">Barclays London</td><td>GBP</td><td style="color:#ffd700">&pound;240M</td><td style="color:#ff4444">-&pound;3M</td><td><span class="dot dot-green"></span>Active</td></tr>
-          <tr><td style="font-weight:600;color:#e6edf3">Crypto Vault</td><td>BTC/ETH</td><td style="color:#ffd700">1,247 BTC</td><td style="color:#00ff88">+3.7 BTC</td><td><span class="dot dot-green"></span>Secured</td></tr>
-        </tbody>
-      </table>
-    </div>"""
-    return _page("Treasury", "/treasury", body)
-
+    return _page("Treasury", "/treasury", domain_views.body("treasury"))
 
 # ──── Payment Rails Page ────
 @app.route("/rails")
 def rails_page():
-    body = """
-    <div class="page-header">Payment Rails <span class="badge badge-live">8 Active</span></div>
-    <div class="card">
-      <h2>Rail Status</h2>
-      <table>
-        <thead><tr><th>Rail</th><th>Protocol</th><th>Throughput (24h)</th><th>Avg Latency</th><th>Success Rate</th><th>Status</th></tr></thead>
-        <tbody>
-          <tr><td style="font-weight:600;color:#e6edf3">SWIFT MT103</td><td>SWIFT</td><td>1,204 tx</td><td>180ms</td><td>99.9%</td><td><span class="dot dot-green"></span>Active</td></tr>
-          <tr><td style="font-weight:600;color:#e6edf3">SEPA</td><td>SEPA SCT</td><td>3,421 tx</td><td>120ms</td><td>99.8%</td><td><span class="dot dot-green"></span>Active</td></tr>
-          <tr><td style="font-weight:600;color:#e6edf3">ACH</td><td>NACHA</td><td>2,847 tx</td><td>240ms</td><td>99.7%</td><td><span class="dot dot-green"></span>Active</td></tr>
-          <tr><td style="font-weight:600;color:#e6edf3">RTGS</td><td>SAMOS</td><td>412 tx</td><td>45ms</td><td>100%</td><td><span class="dot dot-green"></span>Active</td></tr>
-          <tr><td style="font-weight:600;color:#e6edf3">EFT</td><td>BankservAfrica</td><td>4,102 tx</td><td>320ms</td><td>99.6%</td><td><span class="dot dot-green"></span>Active</td></tr>
-          <tr><td style="font-weight:600;color:#e6edf3">Blockchain</td><td>Multi-Chain DLT</td><td>1,847 tx</td><td>2.4s</td><td>99.9%</td><td><span class="dot dot-green"></span>Active</td></tr>
-          <tr><td style="font-weight:600;color:#e6edf3">CBDC</td><td>e-Rand/e-CNY</td><td>812 tx</td><td>60ms</td><td>100%</td><td><span class="dot dot-green"></span>Active</td></tr>
-          <tr><td style="font-weight:600;color:#e6edf3">Fedwire</td><td>FedNow</td><td>202 tx</td><td>90ms</td><td>100%</td><td><span class="dot dot-green"></span>Active</td></tr>
-        </tbody>
-      </table>
-    </div>"""
-    return _page("Payment Rails", "/rails", body)
-
+    return _page("Payment Rails", "/rails", domain_views.body("rails"))
 
 # ──── Sentinel Page ────
 @app.route("/sentinel")
 def sentinel_page():
-    body = """
-    <div class="page-header">Sentinel Security <span class="badge badge-live">MONITORING</span></div>
-    <div class="stats-row">
-      <div class="stat-card"><div class="label">Threat Level</div><div class="value green">LOW</div><div class="sub">No active threats</div></div>
-      <div class="stat-card"><div class="label">Scans (24h)</div><div class="value cyan">14,847</div><div class="sub">All clear</div></div>
-      <div class="stat-card"><div class="label">Blocked</div><div class="value green">0</div><div class="sub">No attacks detected</div></div>
-      <div class="stat-card"><div class="label">IDS/IPS</div><div class="value green">ACTIVE</div><div class="sub">Multi-layer defense</div></div>
-    </div>
-    <div class="grid">
-      <div class="quantum-card">
-        <h3>THREAT INTELLIGENCE <span class="badge-military">MIL-SPEC</span></h3>
-        <div class="q-metric"><span class="q-label">Perimeter Defense</span><span class="q-val q-green">Multi-layer Active</span></div>
-        <div class="q-metric"><span class="q-label">Intrusion Detection</span><span class="q-val q-green">IDS/IPS - 0 Breaches</span></div>
-        <div class="q-metric"><span class="q-label">DDoS Protection</span><span class="q-val q-green">Sovereign Shield Active</span></div>
-        <div class="q-metric"><span class="q-label">WAF Rules</span><span class="q-val q-green">2,847 Active Rules</span></div>
-        <div class="q-metric"><span class="q-label">SSL/TLS</span><span class="q-val q-green">TLS 1.3 Enforced</span></div>
-        <div class="q-metric"><span class="q-label">Cert Status</span><span class="q-val q-green">Valid - Expires 2027-03-01</span></div>
-      </div>
-      <div class="quantum-card">
-        <h3>AI FRAUD DETECTION <span class="badge-apex">APEX AI</span></h3>
-        <div class="q-metric"><span class="q-label">Hummingbird AI</span><span class="q-val q-green">ACTIVE - Real-time</span></div>
-        <div class="q-metric"><span class="q-label">Anomaly Detection</span><span class="q-val q-green">0 Anomalies (24h)</span></div>
-        <div class="q-metric"><span class="q-label">Risk Score</span><span class="q-val q-green">LOW - 0.02/10</span></div>
-        <div class="q-metric"><span class="q-label">Model Accuracy</span><span class="q-val q-cyan">99.7%</span></div>
-        <div class="q-metric"><span class="q-label">False Positives</span><span class="q-val q-green">0 (24h)</span></div>
-        <div class="q-metric"><span class="q-label">Training</span><span class="q-val q-green">Continuous Learning</span></div>
-      </div>
-    </div>
-    <div class="card">
-      <h2>Security Event Log <span class="badge badge-live">Live</span></h2>
-      <div class="log-entry"><span class="time">14:32:01</span><span class="cmd">[SENTINEL]</span> <span class="ok">Full threat scan: CLEAR - 0 findings</span></div>
-      <div class="log-entry"><span class="time">14:31:45</span><span class="cmd">[WAF]</span> <span class="ok">Rule update applied - 12 new signatures</span></div>
-      <div class="log-entry"><span class="time">14:30:12</span><span class="cmd">[IDS]</span> <span class="ok">Network scan complete - no anomalies</span></div>
-      <div class="log-entry"><span class="time">14:28:33</span><span class="cmd">[AUTH]</span> <span class="ok">LICK auth cycle complete - all tokens valid</span></div>
-      <div class="log-entry"><span class="time">14:27:01</span><span class="cmd">[CERT]</span> <span class="ok">Certificate rotation check - all valid</span></div>
-    </div>"""
-    return _page("Sentinel", "/sentinel", body)
-
+    return _page("Sentinel", "/sentinel", domain_views.body("sentinel"))
 
 # ──── Watchdog Page ────
 @app.route("/watchdog")
 def watchdog_page():
-    body = truth_panel.unverified_panel('Watchdog Monitor', service='command-dashboard', dependency='module telemetry source (no upstream API wired)')
-    return _page("Watchdog", "/watchdog", body)
-
+    return _page("Watchdog", "/watchdog", domain_views.body("watchdog"))
 
 # ──── Health UI Page ────
 @app.route("/health-ui")
 def health_ui_page():
-    body = """
-    <div class="page-header">Health Check Dashboard</div>
-    <div class="quantum-card">
-      <h3>SYSTEM HEALTH <span class="badge-military">ALL PASS</span></h3>
-      <div class="q-metric"><span class="q-label">API Gateway</span><span class="q-val q-green">HEALTHY</span></div>
-      <div class="q-metric"><span class="q-label">PostgreSQL</span><span class="q-val q-green">HEALTHY - 2ms</span></div>
-      <div class="q-metric"><span class="q-label">Redis Cache</span><span class="q-val q-green">HEALTHY - 1ms</span></div>
-      <div class="q-metric"><span class="q-label">RabbitMQ</span><span class="q-val q-green">HEALTHY - 3ms</span></div>
-      <div class="q-metric"><span class="q-label">Blockchain Nodes</span><span class="q-val q-green">HEALTHY - 6 synced</span></div>
-      <div class="q-metric"><span class="q-label">KoreChain</span><span class="q-val q-green">HEALTHY - Block #847291</span></div>
-      <div class="q-metric"><span class="q-label">Kubernetes</span><span class="q-val q-green">7/7 Nodes Ready</span></div>
-      <div class="q-metric"><span class="q-label">SSL Certificates</span><span class="q-val q-green">All Valid</span></div>
-      <div class="q-metric"><span class="q-label">DNS Resolution</span><span class="q-val q-green">All *.korenet.cloud OK</span></div>
-      <div class="q-metric"><span class="q-label">Storage</span><span class="q-val q-green">72% used - 280GB free</span></div>
-    </div>"""
-    return _page("Health Check", "/health-ui", body)
-
+    return _page("Health Check", "/health-ui", domain_views.all_status_body())
 
 # ──── Alerts Page ────
 @app.route("/alerts")
 def alerts_page():
-    body = """
-    <div class="page-header">Alert Center <span class="badge badge-live">0 Active</span></div>
-    <div class="alert-bar">
-      <div class="status"><div class="dot"></div> No Active Alerts</div>
-      <span style="font-size:12px;color:#5a7a9e">All systems nominal</span>
-    </div>
-    <div class="card">
-      <h2>Alert History (24h)</h2>
-      <table>
-        <thead><tr><th>Time</th><th>Severity</th><th>Source</th><th>Message</th><th>Status</th></tr></thead>
-        <tbody>
-          <tr><td>12:45</td><td style="color:#ffd700">WARN</td><td>Watchdog</td><td>Bitcoin node sync dropped to 99.7%</td><td><span class="dot dot-green"></span>Resolved</td></tr>
-          <tr><td>10:22</td><td style="color:#ffd700">WARN</td><td>Treasury</td><td>GBP exposure at 87% of soft limit</td><td><span class="dot dot-green"></span>Resolved</td></tr>
-          <tr><td>08:15</td><td style="color:#00d4ff">INFO</td><td>Sentinel</td><td>WAF rule update completed</td><td><span class="dot dot-green"></span>Acknowledged</td></tr>
-          <tr><td>06:30</td><td style="color:#00d4ff">INFO</td><td>System</td><td>Scheduled maintenance window completed</td><td><span class="dot dot-green"></span>Closed</td></tr>
-        </tbody>
-      </table>
-    </div>"""
-    return _page("Alerts", "/alerts", body)
-
+    return _page("Alerts", "/alerts", domain_views.body("alerts"))
 
 # ──── Blockchain Page ────
 @app.route("/blockchain")
 def blockchain_page():
-    body = """
-    <div class="page-header">Blockchain Networks <span class="badge badge-live">6 Synced</span></div>
-    <div class="card">
-      <h2>Network Status</h2>
-      <table>
-        <thead><tr><th>Network</th><th>Block Height</th><th>Sync</th><th>Peers</th><th>TPS</th><th>Status</th></tr></thead>
-        <tbody>
-          <tr><td style="font-weight:600;color:#ffd700">Bitcoin</td><td>881,247</td><td><div class="progress-bar" style="width:100px"><div class="fill fill-green" style="width:100%"></div></div></td><td>124</td><td>7</td><td><span class="dot dot-green"></span>Synced</td></tr>
-          <tr><td style="font-weight:600;color:#627eea">Ethereum</td><td>19,842,103</td><td><div class="progress-bar" style="width:100px"><div class="fill fill-green" style="width:100%"></div></div></td><td>87</td><td>15</td><td><span class="dot dot-green"></span>Synced</td></tr>
-          <tr><td style="font-weight:600;color:#ff0013">Tron</td><td>62,104,881</td><td><div class="progress-bar" style="width:100px"><div class="fill fill-green" style="width:100%"></div></div></td><td>42</td><td>2,000</td><td><span class="dot dot-green"></span>Synced</td></tr>
-          <tr><td style="font-weight:600;color:#f0b90b">BSC</td><td>41,203,447</td><td><div class="progress-bar" style="width:100px"><div class="fill fill-green" style="width:100%"></div></div></td><td>56</td><td>160</td><td><span class="dot dot-green"></span>Synced</td></tr>
-          <tr><td style="font-weight:600;color:#8247e5">Polygon</td><td>55,102,334</td><td><div class="progress-bar" style="width:100px"><div class="fill fill-green" style="width:100%"></div></div></td><td>71</td><td>65</td><td><span class="dot dot-green"></span>Synced</td></tr>
-          <tr><td style="font-weight:600;color:#14f195">Solana</td><td>278,441,102</td><td><div class="progress-bar" style="width:100px"><div class="fill fill-green" style="width:100%"></div></div></td><td>1,847</td><td>65,000</td><td><span class="dot dot-green"></span>Synced</td></tr>
-        </tbody>
-      </table>
-    </div>
-    <div class="grid" style="margin-top:20px">
-      <div class="quantum-card">
-        <h3>KORECHAIN <span class="badge-quantum">SOVEREIGN</span></h3>
-        <div class="q-metric"><span class="q-label">Block Height</span><span class="q-val q-cyan">#847,291</span></div>
-        <div class="q-metric"><span class="q-label">Validators</span><span class="q-val q-green">24 Active</span></div>
-        <div class="q-metric"><span class="q-label">Consensus</span><span class="q-val q-green">PBFT - Finality &lt;1s</span></div>
-        <div class="q-metric"><span class="q-label">Anchoring</span><span class="q-val q-green">BTC + ETH dual-anchor</span></div>
-        <div class="q-metric"><span class="q-label">Smart Contracts</span><span class="q-val q-cyan">847 Deployed</span></div>
-      </div>
-      <div class="quantum-card">
-        <h3>ATOMIC SWAPS <span class="badge-apex">CROSS-CHAIN</span></h3>
-        <div class="q-metric"><span class="q-label">Swaps (24h)</span><span class="q-val q-gold">1,247</span></div>
-        <div class="q-metric"><span class="q-label">Volume (24h)</span><span class="q-val q-gold">$4.2M</span></div>
-        <div class="q-metric"><span class="q-label">Success Rate</span><span class="q-val q-green">100%</span></div>
-        <div class="q-metric"><span class="q-label">Avg Time</span><span class="q-val q-cyan">2.4s</span></div>
-        <div class="q-metric"><span class="q-label">Supported Pairs</span><span class="q-val q-cyan">BTC/ETH/SOL/MATIC/TRX/BNB</span></div>
-      </div>
-    </div>"""
-    return _page("Blockchain", "/blockchain", body)
-
+    return _page("Blockchain", "/blockchain", domain_views.body("blockchain"))
 
 # ──── Global Mesh Page ────
 @app.route("/mesh")
 def mesh_page():
-    body = """
-    <div class="page-header">Global Mesh Network <span class="badge badge-live">24 Nodes</span></div>
-    <div class="stats-row">
-      <div class="stat-card"><div class="label">Connected Nodes</div><div class="value cyan">24</div><div class="sub">5 continents</div></div>
-      <div class="stat-card"><div class="label">Avg Latency</div><div class="value green">12ms</div><div class="sub">Inter-node</div></div>
-      <div class="stat-card"><div class="label">Bandwidth</div><div class="value cyan">10Gbps</div><div class="sub">Aggregate</div></div>
-      <div class="stat-card"><div class="label">Mesh Health</div><div class="value green">100%</div><div class="sub">Fully connected</div></div>
-    </div>
-    <div class="card">
-      <h2>Node Topology</h2>
-      <table>
-        <thead><tr><th>Node</th><th>Region</th><th>Latency</th><th>Connections</th><th>Status</th></tr></thead>
-        <tbody>
-          <tr><td style="font-weight:600;color:#e6edf3">SA-JNB-01</td><td>South Africa North</td><td>2ms</td><td>6</td><td><span class="dot dot-green"></span>Primary</td></tr>
-          <tr><td style="font-weight:600;color:#e6edf3">EU-LON-01</td><td>UK South</td><td>160ms</td><td>5</td><td><span class="dot dot-green"></span>Active</td></tr>
-          <tr><td style="font-weight:600;color:#e6edf3">US-NYC-01</td><td>US East</td><td>220ms</td><td>5</td><td><span class="dot dot-green"></span>Active</td></tr>
-          <tr><td style="font-weight:600;color:#e6edf3">AP-SGP-01</td><td>Singapore</td><td>280ms</td><td>4</td><td><span class="dot dot-green"></span>Active</td></tr>
-          <tr><td style="font-weight:600;color:#e6edf3">ME-DXB-01</td><td>UAE North</td><td>180ms</td><td>4</td><td><span class="dot dot-green"></span>Active</td></tr>
-        </tbody>
-      </table>
-    </div>"""
-    return _page("Global Mesh", "/mesh", body)
-
+    return _page("Global Mesh", "/mesh", domain_views.body("mesh"))
 
 # ──── Bridges Page ────
 @app.route("/bridges")
 def bridges_page():
-    body = """
-    <div class="page-header">Bridge Infrastructure <span class="badge badge-live">6 Active</span></div>
-    <div class="card">
-      <h2>Bridge Status</h2>
-      <table>
-        <thead><tr><th>Bridge</th><th>Type</th><th>Volume (24h)</th><th>Transactions</th><th>Latency</th><th>Status</th></tr></thead>
-        <tbody>
-          <tr><td style="font-weight:600;color:#e6edf3">FiatBridge</td><td>Fiat-to-Crypto</td><td style="color:#ffd700">$1.2M</td><td>842</td><td>1.2s</td><td><span class="dot dot-green"></span>Live</td></tr>
-          <tr><td style="font-weight:600;color:#e6edf3">SovereignBridge</td><td>CBDC</td><td style="color:#ffd700">$800K</td><td>421</td><td>0.8s</td><td><span class="dot dot-green"></span>Live</td></tr>
-          <tr><td style="font-weight:600;color:#e6edf3">DigitalBridge</td><td>Multi-Chain</td><td style="color:#ffd700">$2.1M</td><td>1,247</td><td>2.4s</td><td><span class="dot dot-green"></span>Live</td></tr>
-          <tr><td style="font-weight:600;color:#e6edf3">BlockchainSwiftBridge</td><td>SWIFT-DLT</td><td style="color:#ffd700">$400K</td><td>202</td><td>1.8s</td><td><span class="dot dot-green"></span>Live</td></tr>
-          <tr><td style="font-weight:600;color:#e6edf3">ETH-BTC Bridge</td><td>Cross-Chain</td><td style="color:#ffd700">$340K</td><td>124</td><td>3.2s</td><td><span class="dot dot-green"></span>Live</td></tr>
-          <tr><td style="font-weight:600;color:#e6edf3">Tron-ETH Bridge</td><td>Cross-Chain</td><td style="color:#ffd700">$180K</td><td>87</td><td>2.8s</td><td><span class="dot dot-green"></span>Live</td></tr>
-        </tbody>
-      </table>
-    </div>"""
-    return _page("Bridges", "/bridges", body)
-
+    return _page("Bridges", "/bridges", domain_views.body("bridges"))
 
 # ──── Gateways Page ────
 @app.route("/gateways")
 def gateways_page():
-    body = """
-    <div class="page-header">Payment Gateways <span class="badge badge-live">4 Active</span></div>
-    <div class="card">
-      <h2>Gateway Performance</h2>
-      <table>
-        <thead><tr><th>Gateway</th><th>Provider</th><th>Success Rate</th><th>Avg Latency</th><th>Volume (24h)</th><th>Status</th></tr></thead>
-        <tbody>
-          <tr><td style="font-weight:600;color:#e6edf3">Stripe</td><td>Stripe Inc.</td><td>99.8%</td><td>180ms</td><td style="color:#ffd700">$420K</td><td><span class="dot dot-green"></span>Active</td></tr>
-          <tr><td style="font-weight:600;color:#e6edf3">Wise</td><td>Wise Plc</td><td>99.6%</td><td>420ms</td><td style="color:#ffd700">$280K</td><td><span class="dot dot-green"></span>Active</td></tr>
-          <tr><td style="font-weight:600;color:#e6edf3">Paystack</td><td>Paystack Inc.</td><td>99.9%</td><td>210ms</td><td style="color:#ffd700">R1.2M</td><td><span class="dot dot-green"></span>Active</td></tr>
-          <tr><td style="font-weight:600;color:#e6edf3">Revolut</td><td>Revolut Ltd</td><td>99.7%</td><td>340ms</td><td style="color:#ffd700">&pound;180K</td><td><span class="dot dot-green"></span>Active</td></tr>
-        </tbody>
-      </table>
-    </div>"""
-    return _page("Gateways", "/gateways", body)
-
+    return _page("Gateways", "/gateways", domain_views.body("gateways"))
 
 # ──── Command Log Page ────
 @app.route("/logs")
 def logs_page():
-    body = """
-    <div class="page-header">Command Log <span class="badge badge-live">Live Feed</span></div>
-    <div class="card">
-      <h2>System Command Log</h2>
-      <div class="log-entry"><span class="time">14:32:01</span><span class="cmd">[CMD]</span> <span class="ok">Settlement batch #4821 dispatched via SWIFT MT103</span></div>
-      <div class="log-entry"><span class="time">14:31:45</span><span class="cmd">[CMD]</span> <span class="ok">PayBlockX activation confirmed - all channels live</span></div>
-      <div class="log-entry"><span class="time">14:31:12</span><span class="cmd">[CMD]</span> <span class="ok">KoreRouter path optimization applied - 2ms avg latency</span></div>
-      <div class="log-entry"><span class="time">14:30:33</span><span class="cmd">[CMD]</span> <span class="warn">Watchdog: Bitcoin node sync 99.7% - auto-recovery initiated</span></div>
-      <div class="log-entry"><span class="time">14:29:45</span><span class="cmd">[CMD]</span> <span class="ok">Sentinel threat scan: CLEAR - full perimeter check</span></div>
-      <div class="log-entry"><span class="time">14:28:21</span><span class="cmd">[CMD]</span> <span class="ok">SWIFT MT103 routed EUR 250K - Barclays London to ABN AMRO</span></div>
-      <div class="log-entry"><span class="time">14:27:33</span><span class="cmd">[CMD]</span> <span class="ok">Escrow smart contract #882 executed - $5M release authorized</span></div>
-      <div class="log-entry"><span class="time">14:26:12</span><span class="cmd">[CMD]</span> <span class="ok">GlobalMesh heartbeat: 24/24 nodes OK - full connectivity</span></div>
-      <div class="log-entry"><span class="time">14:25:45</span><span class="cmd">[CMD]</span> <span class="ok">KoreDoctor health check: ALL 28 SERVICES PASS</span></div>
-      <div class="log-entry"><span class="time">14:24:33</span><span class="cmd">[CMD]</span> <span class="ok">Compliance SA audit: 0 violations - FICA/POCA compliant</span></div>
-      <div class="log-entry"><span class="time">14:23:21</span><span class="cmd">[CMD]</span> <span class="ok">Quantum audit trail: block #847291 anchored - Plonk proof valid</span></div>
-      <div class="log-entry"><span class="time">14:22:12</span><span class="cmd">[CMD]</span> <span class="ok">LICK primeval-grandmaster auth: all tokens refreshed</span></div>
-      <div class="log-entry"><span class="time">14:21:01</span><span class="cmd">[CMD]</span> <span class="ok">FX swap executed: USD/ZAR 10M @ 18.42 - treasury balanced</span></div>
-      <div class="log-entry"><span class="time">14:20:33</span><span class="cmd">[CMD]</span> <span class="ok">Nostro reconciliation: FNB matched - 0 discrepancies</span></div>
-      <div class="log-entry"><span class="time">14:19:21</span><span class="cmd">[CMD]</span> <span class="ok">Reserve requirement met: SARB minimum 12.5% - actual 14.2%</span></div>
-    </div>"""
+    rows = "".join(
+        '<div class="log-entry"><span class="time">%s</span><span class="cmd">[%s]</span> %s <span class="warn">rid=%s</span></div>'
+        % (e["time"], e["method"], e["path"], e["rid"][:8])
+        for e in list(_REQUEST_LOG)[:150]
+    )
+    body = f"""
+    <div class="page-header">Command Log <span class="badge badge-live">{min(len(_REQUEST_LOG),150)} live entries</span></div>
+    <div class="card"><h2>Inbound request log (this process, newest first)</h2>{rows or '<div style="color:#5a7a9e">No requests recorded yet.</div>'}</div>"""
     return _page("Command Log", "/logs", body)
-
 
 # ──── Configuration Page ────
 @app.route("/config")
 def config_page():
-    body = """
-    <div class="page-header">System Configuration</div>
-    <div class="grid">
-      <div class="quantum-card">
-        <h3>ENVIRONMENT <span class="badge-military">PRODUCTION</span></h3>
-        <div class="q-metric"><span class="q-label">Cluster</span><span class="q-val q-cyan">akskorenet-southafricanorth</span></div>
-        <div class="q-metric"><span class="q-label">Registry</span><span class="q-val q-cyan">korenetsacr.azurecr.io</span></div>
-        <div class="q-metric"><span class="q-label">Region</span><span class="q-val q-green">South Africa North</span></div>
-        <div class="q-metric"><span class="q-label">Nodes</span><span class="q-val q-green">7 x Standard_B2ms</span></div>
-        <div class="q-metric"><span class="q-label">Namespace</span><span class="q-val q-cyan">korenet</span></div>
-        <div class="q-metric"><span class="q-label">Ingress</span><span class="q-val q-green">nginx-ingress + SSL</span></div>
-      </div>
-      <div class="quantum-card">
-        <h3>FEATURE FLAGS <span class="badge-apex">SOVEREIGN</span></h3>
-        <div class="q-metric"><span class="q-label">Blockchain Mode</span><span class="q-val q-green">PRODUCTION</span></div>
-        <div class="q-metric"><span class="q-label">LICK Auth</span><span class="q-val q-green">ENABLED - All Variants</span></div>
-        <div class="q-metric"><span class="q-label">Quantum Audit</span><span class="q-val q-green">ENABLED</span></div>
-        <div class="q-metric"><span class="q-label">AI Fraud Detection</span><span class="q-val q-green">ENABLED</span></div>
-        <div class="q-metric"><span class="q-label">3D Secure</span><span class="q-val q-green">ENABLED</span></div>
-        <div class="q-metric"><span class="q-label">Cross-Chain Swaps</span><span class="q-val q-green">ENABLED</span></div>
-        <div class="q-metric"><span class="q-label">CBDC Integration</span><span class="q-val q-green">ENABLED</span></div>
-        <div class="q-metric"><span class="q-label">Simulation Mode</span><span class="q-val q-red">DISABLED</span></div>
-      </div>
+    rows = "".join(
+        '<tr><td style="font-family:monospace;font-size:11px;color:#8ab4f8">%s</td>'
+        '<td>%s</td><td><span class="dot %s"></span>%s</td></tr>'
+        % (name, purpose, "dot-green" if present else "dot-yellow", "set" if present else "not set")
+        for name, purpose, present in _config_rows()
+    )
+    body = f"""
+    <div class="page-header">Configuration <span class="badge badge-expert">LIVE</span></div>
+    <div class="card"><h2>Runtime configuration (names and presence only - secret values are never rendered)</h2>
+      <table><thead><tr><th>Variable</th><th>Purpose</th><th>State</th></tr></thead><tbody>{rows}</tbody></table>
     </div>"""
     return _page("Configuration", "/config", body)
 
+
+def _config_rows():
+    rows = [
+        ("KORENET_API_URL", "KoreNet.API base URL", bool(os.environ.get("KORENET_API_URL", "").strip())),
+        ("AUTH_SESSION_SECRET", "session signing key", bool(os.environ.get("AUTH_SESSION_SECRET", "").strip())),
+        ("KORENET_JWT_SECRET", "fleet JWT signing secret", bool(os.environ.get("KORENET_JWT_SECRET", "").strip())),
+        ("KORENET_SERVICE_SECRET", "service-key header", bool(os.environ.get("KORENET_SERVICE_SECRET", "").strip() or os.environ.get("KORENET_SERVICE_KEY", "").strip())),
+        ("BLOCKCHAIN_MODE", "blockchain mode", bool(os.environ.get("BLOCKCHAIN_MODE", "").strip())),
+        ("OMEGA_ULTRA_MODE", "omega-ultra mode", bool(os.environ.get("OMEGA_ULTRA_MODE", "").strip())),
+    ]
+    for spec in domain_views.DOMAINS.values():
+        rows.append((spec["env"], spec["title"] + " upstream override", bool(os.environ.get(spec["env"], "").strip())))
+    for _name, url_env, key_env in COMMANDOS_UPSTREAMS:
+        rows.append((url_env, _name + " desk URL", bool(os.environ.get(url_env, "").strip())))
+        if key_env:
+            rows.append((key_env, _name + " LICK signing key", bool(os.environ.get(key_env, "").strip())))
+    return rows
 
 # ──── API Endpoints ────
 @app.route("/api/v1/ops/deploy", methods=["POST"])
@@ -1618,7 +1214,15 @@ def omega_ultra_profile():
 
 @app.route("/health/ready")
 def ready():
-    return jsonify({"status": "ready", "service": 'command-dashboard', "scope": "process_only", "checks": {}, "blocked": None})
+    return jsonify(
+        {
+            "status": "ready",
+            "service": "command-dashboard",
+            "scope": "process_only",
+            "checks": {},
+            "blocked": None,
+        }
+    )
 
 
 @app.before_request
@@ -1628,6 +1232,7 @@ def _before_req():
 
     g.request_id = _req.headers.get("X-Request-ID") or str(uuid.uuid4())
     if not _req.path.startswith("/health"):
+        _REQUEST_LOG.appendleft({"time": datetime.now(timezone.utc).strftime("%H:%M:%S"), "method": _req.method, "path": _req.path, "rid": g.request_id})
         app.logger.info(
             "request method=%s path=%s rid=%s",
             _req.method,
@@ -1697,6 +1302,8 @@ register_workflow_fabric(app, page=_page)
 from consoles import register_all as register_consoles  # noqa: E402
 
 register_consoles(app, page=_page)
+
+domain_views.register(app)
 
 
 if __name__ == "__main__":

@@ -1,0 +1,136 @@
+name: Sovereign Intelligence V2 build and package
+
+on:
+  pull_request:
+    paths:
+      - 'Tools/mcp-sovereign-gateway-server/**'
+      - 'services/mcp-entra-edge/**'
+      - 'services/inward-confirmation-ingestor/**'
+      - 'Scripts/identity/**'
+      - 'tests/test_mcp_entra_edge_chatgpt_policy.py'
+      - 'integrations/chatgpt/korenet-sovereign-intelligence/**'
+      - 'KoreNet.OmegaEngine/EndState/OmegaCapabilityCatalogue.cs'
+      - 'config/certification/omega-certification-evidence.v1.json'
+      - '.github/workflows/sovereign-intelligence-v2-build.yml'
+  workflow_dispatch: {}
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Install locked gateway dependencies
+        working-directory: Tools/mcp-sovereign-gateway-server
+        run: npm ci --ignore-scripts
+      - name: Compile gateway
+        working-directory: Tools/mcp-sovereign-gateway-server
+        run: npm run build
+      - name: Test Omega and MQSGA contracts
+        working-directory: Tools/mcp-sovereign-gateway-server
+        run: node --test tests/omegaRead.test.cjs tests/managementRead.test.cjs tests/executorRead.test.cjs tests/finalityRead.test.cjs
+      - name: Test durable Node Desk records
+        working-directory: Tools/mcp-sovereign-gateway-server
+        run: node --test -r ts-node/register tests/nodeDeskCrossingStore.test.cjs
+      - name: Validate identity diagnostic script
+        run: bash -n Scripts/identity/diagnose-entra-azure-devbox.sh
+      - name: Test Entra policy and delegated proof
+        run: |
+          python -m pip install -r services/mcp-entra-edge/requirements.txt pytest
+          python -m pytest -q tests/test_mcp_entra_edge_chatgpt_policy.py
+      - name: Test nested plugin package resources
+        run: python -m unittest discover -s services/mcp-entra-edge -p 'test_stage_plugin_resources.py'
+      - name: Validate plugin identity and package
+        run: |
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          root = Path('integrations/chatgpt/korenet-sovereign-intelligence')
+          manifest = json.loads((root / 'plugin.json').read_text())
+          mcp = json.loads((root / 'mcp.json').read_text())
+          assert manifest['name'] == 'korenet-sovereign-intelligence'
+          expected = {'korenet-sovereign', 'node-desk', 'payroll', 'sovereign-bridge', 'mcp-hub', 'microsoft-m365', 'golive-mcp', 'runbook-mcp', 'sovereign-signing-mcp', 'memory-mcp', 'presence-mcp', 'knowledge-graph-mcp', 'gbcc-mcp'}
+          assert set(mcp['mcpServers']) == expected
+          for name in ('korenet-sovereign', 'node-desk', 'payroll', 'sovereign-bridge', 'mcp-hub'):
+              server = mcp['mcpServers'][name]
+              assert server['type'] == 'streamable-http'
+              assert server['url'] == 'https://mcp-sovereign.korenet.cloud/mcp'
+              auth = server['extensions']['com.openai']['auth']
+              assert auth['type'] == 'oauth'
+              assert auth['client']['mode'] == 'provided'
+              assert auth['client']['clientId'] == 'b145aae8-d696-45db-b2f3-edb06cf75c32'
+              assert auth['client']['tokenEndpointAuthMethod'] == 'none'
+              assert auth['tokenUrl'] == 'https://mcp-sovereign.korenet.cloud/oauth/token'
+              assert 'offline_access' in auth['baseScopes']
+              assert 'clientSecret' not in auth['client']
+              assert 'api://b145aae8-d696-45db-b2f3-edb06cf75c32/KoreNet.Read' in auth['baseScopes']
+              assert 'api://b145aae8-d696-45db-b2f3-edb06cf75c32/KoreNet.Write' in auth['baseScopes']
+          app = json.loads((root / '.app.json').read_text())
+          assert app['apps']['sovereign-gateway']['id'] == 'asdk_app_6b1c4422e7b48191b96f1208601f26b1'
+          for key in ('composerIcon', 'logo'):
+              assert (root / manifest['extensions']['com.openai']['interface'][key]).is_file()
+          for name in ('sentinel-operations', 'kql-writing', 'logic-apps-engineering', 'azure-functions-engineering', 'kubernetes-azure-engineering', 'production-executor', 'sovereign-identity-fabric'):
+              skill = root / 'skills' / name / 'SKILL.md'
+              assert skill.is_file() and ('name: ' + name + '\n') in skill.read_text()
+          gateway = Path('Tools/mcp-sovereign-gateway-server/src/index.ts').read_text()
+          policy = Path('services/mcp-entra-edge/chatgpt-tool-policy.v1.yaml').read_text()
+          for name in ('sentinel.health', 'sentinel.overview', 'executor.readiness', 'executor.requirements', 'finality.overview', 'finality.requirements', 'ledger.truth', 'ledger.finality'):
+              assert f"case '{name}':" in gateway
+              assert f"  {name}: READ" in policy
+          PY
+          python integrations/chatgpt/korenet-sovereign-intelligence/skills/ecosystem-control-centre/scripts/validate_catalogue.py
+          python services/mcp-entra-edge/stage_plugin.py --artifact-dir artifacts/sovereign-intelligence
+      - name: Build candidate edge image and smoke-test packaged runtime
+        run: |
+          set -euo pipefail
+          python services/mcp-entra-edge/stage_plugin.py
+          docker build --label "org.opencontainers.image.revision=$GITHUB_SHA" \
+            --tag "korenet-entra-edge:$GITHUB_SHA" services/mcp-entra-edge
+          container=$(docker run -d -p 127.0.0.1:18080:8080 \
+            -e ENTRA_TENANT_ID=00000000-0000-0000-0000-000000000001 \
+            -e ENTRA_CLIENT_ID=00000000-0000-0000-0000-000000000002 \
+            -e MCP_UPSTREAM=https://upstream.invalid/mcp \
+            -e MCP_UPSTREAM_TOKEN=ci-placeholder \
+            "korenet-entra-edge:$GITHUB_SHA")
+          trap 'docker rm -f "$container" >/dev/null' EXIT
+          curl --fail --retry 10 --retry-all-errors --retry-delay 1 \
+            --retry-max-time 30 --connect-timeout 2 --max-time 5 \
+            http://127.0.0.1:18080/readyz
+          expected_version=$(python -c 'import json; print(json.load(open("integrations/chatgpt/korenet-sovereign-intelligence/plugin.json"))["version"])')
+          curl --fail http://127.0.0.1:18080/plugin/ | python -c \
+            'import json,sys; assert json.load(sys.stdin)["version"] == sys.argv[1]' "$expected_version"
+          test "$(curl -s -o /dev/null -w '%{http_code}' \
+            -X POST http://127.0.0.1:18080/mcp)" = 401
+          docker image inspect "korenet-entra-edge:$GITHUB_SHA" \
+            --format '{{.Id}}' > artifacts/sovereign-intelligence/edge-image-id.txt
+      - uses: actions/upload-artifact@v4
+        with:
+          name: sovereign-intelligence-v2-package
+          path: |
+            artifacts/sovereign-intelligence/korenet-sovereign-intelligence-v2.zip
+            artifacts/sovereign-intelligence/SHA256SUMS
+            artifacts/sovereign-intelligence/edge-image-id.txt
+          if-no-files-found: error
+  scoped-evidence:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install inward evidence test dependencies
+        run: python -m pip install -r services/inward-confirmation-ingestor/requirements.txt pytest pytest-asyncio httpx
+      - name: Test tenant and bank evidence boundaries
+        working-directory: services/inward-confirmation-ingestor
+        env:
+          ICI_ALLOW_IN_MEMORY: 'true'
+          PYTHONPATH: '.'
+        run: python -m pytest -q tests/test_scoped_evidence.py
+# Package creation only; no environment mutation, plugin publication, or deploy.

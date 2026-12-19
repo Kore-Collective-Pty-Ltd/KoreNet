@@ -1,0 +1,6 @@
+interface:
+  display_name: "Fleet Collaboration"
+  short_description: "Agent conversations, knowledge and shared memory"
+  default_prompt: "Find a verified fleet agent and start a scoped two-way conversation with correlated replies."
+policy:
+  allow_implicit_invocation: true

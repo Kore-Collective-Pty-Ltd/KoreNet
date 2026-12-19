@@ -79,7 +79,7 @@ az deployment group create \
       logicAppName=korenet-cov29b-swift \
       keyVaultName=koreconfigsa \
       lickHmacSecretName=KORE-LICK-HMAC-KEY \
-      serviceBusNamespace=korenet-servicebus \
+      serviceBusNamespace=korenet-servicebus-premium \
       serviceBusQueueName=korenet-cov29b-audit \
       dServerBaseUrl=https://dserver.korenet.internal/api/payments \
       gatewayHmacSecretName=KORENET-SWIFTNET-GATEWAY-HMAC-KEY \

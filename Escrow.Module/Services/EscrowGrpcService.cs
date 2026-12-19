@@ -76,7 +76,8 @@ namespace Escrow.Module.Services;
         {
 
             var result = await _service.FundEscrowAsync(new Services.FundEscrowRequest(
-                request.EscrowId, (decimal)request.Amount, request.FunderId));
+                request.EscrowId, (decimal)request.Amount, request.FunderId,
+                string.IsNullOrWhiteSpace(request.SourceAccount) ? null : request.SourceAccount));
             return new Protos.FundEscrowResponse
             {
                 Success = result.Success,

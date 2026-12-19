@@ -114,9 +114,9 @@ COMMON_ENV=(
   "KORENET_SOVEREIGN_OVERRIDE_ALLOWED=1"
   "JWT__Issuer=korenet.cloud"
   "JWT__Audience=api.korenet.cloud"
-  "KORENET_ADMIN_PASSWORD=secretref:admin-password"
-  "KORENET_JWT_SECRET=secretref:jwt-secret"
-  "JWT__SecretKey=secretref:jwt-secret"
+  "KORENET_ADMIN_PASSWORD=${KORENET_ADMIN_PASSWORD:?KORENET_ADMIN_PASSWORD must be set from Key Vault}"
+  "KORENET_JWT_SECRET=${KORENET_JWT_SECRET:?KORENET_JWT_SECRET must be set from Key Vault}"
+  "JWT__SecretKey=${KORENET_JWT_SECRET:?KORENET_JWT_SECRET must be set from Key Vault}"
   "KORENET_SIGNING_KEY=secretref:signing-key"
 )
 

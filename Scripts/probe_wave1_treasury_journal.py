@@ -36,7 +36,7 @@ PROBE_AMOUNT = float(os.getenv("WAVE1_PROBE_AMOUNT", "1.00"))
 PAYLOAD: Dict[str, Any] = {
     "journalId": PROBE_JOURNAL_ID,
     "journalType": "INTERNAL_BANK_JOURNAL_ENTRY",
-    "sourceAccount": "4881349780280985",
+    "sourceAccount": "488134XXXXXX0985",
     "destinationAccount": "138135116634",
     "amount": PROBE_AMOUNT,
     "currency": "USD",
@@ -102,7 +102,7 @@ LEGS = [
 
 IN_CLUSTER_FALLBACK = os.getenv(
     "WAVE1_IN_CLUSTER_FASTAPI",
-    "http://korenet-infrastructure-fastapi.korenet.svc.cluster.local:8000",
+    "http://korenet-infrastructure-fastapi.default.svc.cluster.local:8000",
 )
 
 

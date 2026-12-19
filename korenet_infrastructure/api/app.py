@@ -103,7 +103,7 @@ from ..services.observability import ObservabilityManager
 from ..services.payment_monitor import AlertSeverity, AlertStatus, PaymentMonitor
 from ..services.payment_scheduler import PaymentScheduler
 from ..services.persistent_pipeline import PersistentPipeline
-from ..services.pg_round4_persistence import PGRound4Persistence
+from ..services.sql_round4_persistence import SqlRound4Persistence
 from ..services.pipeline_orchestrator import PipelineOrchestrator
 from ..services.rate_limiter import RateLimiter
 from ..services.reconciliation_scheduler import ReconciliationSchedulerManager
@@ -312,6 +312,10 @@ class PaymentRequest(BaseModel):
     banking_rail: Optional[str] = Field(
         default=None, description="Banking rail override"
     )
+    rail_transport: str = Field(
+        default="",
+        description="Per-transaction rail transport override: direct | agent-node | hybrid",
+    )
 
 
 class BICValidateRequest(BaseModel):
@@ -358,6 +362,10 @@ class HealthResponse(BaseModel):
 from korenet_infrastructure.api.autonomous_operator_router import (
     autonomous_operator_router,
 )
+from korenet_infrastructure.api.benjii_twin_router import benjii_twin_router
+from korenet_infrastructure.api.nexus_fabric_router import nexus_fabric_router
+from korenet_infrastructure.api.nexus_hub_router import nexus_hub_router
+from korenet_infrastructure.api.sovereign_gateway_router import sovereign_gateway_router
 from korenet_infrastructure.api.engines_router import router as engines_router
 from korenet_infrastructure.api.fleet_heartbeat_router import fleet_heartbeat_router
 from korenet_infrastructure.api.intel_snapshot_router import intel_snapshot_router
@@ -2635,6 +2643,27 @@ def create_app(
         logger.warning("rail dispatcher injection into unified settlement failed: %s", _rd_exc)
 
     # ── Sovereign Engines Router ─────────────────────────────────
+    # ── NEXUS Quantum Sovereign Mesh Fabric ──────────────────────
+    # The audit receiver, validated sovereign mirror, and Benjii fan-out/twin
+    # federation are sensitive cross-plane surfaces. They are mounted behind the
+    # standard auth contract; fleet callers authenticate with x-lick-sig/x-lick-ts.
+    app.include_router(
+        nexus_fabric_router,
+        dependencies=[Depends(auth_mw.require_permission("nexus:admin"))],
+    )
+    app.include_router(
+        sovereign_gateway_router,
+        dependencies=[Depends(auth_mw.require_permission("nexus:admin"))],
+    )
+    app.include_router(
+        nexus_hub_router,
+        dependencies=[Depends(auth_mw.require_permission("nexus:admin"))],
+    )
+    app.include_router(
+        benjii_twin_router,
+        dependencies=[Depends(auth_mw.require_permission("nexus:admin"))],
+    )
+
     app.include_router(engines_router, dependencies=[Depends(auth_mw.require_auth)])
 
     # ── UETR Search Router (top-level, not nested under engines) ──
@@ -2769,6 +2798,16 @@ def create_app(
 
     app.include_router(bank_dashboard_router)
 
+    # Ledger Dashboard — truth/state, reporting/snapshot, finality/status and
+    # the status/overview/metrics reads consumed by mcp-ledger-server
+    # (ledger_getTruthState / ledger_getReportingSnapshot / ledger_getFinalityStatus).
+    # Lives in api/fastapi beside bank_dashboard_endpoints; same sys.path dir.
+    # Without this registration the router exists in the image but no route is
+    # bound — every mcp-ledger call returned 404 (fleet outage 2026-12-18).
+    from ledger_dashboard_endpoints import router as ledger_dashboard_router
+
+    app.include_router(ledger_dashboard_router)
+
     # Bank Root RACI — governance enforcement surface (read/evaluate only,
     # fail-closed). Lives in api/fastapi; same sys.path dir as bank dashboard.
     from bank_root_raci_endpoints import router as bank_root_raci_router
@@ -2865,7 +2904,7 @@ def create_app(
     #
     # GATED: registered only when KORENET_TREASURY_CLEARING_ENABLED is truthy.
     # Default OFF in production because the clearing-instruction / queue / exception
-    # state is still in-memory (only the ledger is Postgres-backed), so it is not
+    # state is still in-memory (only the ledger is Azure SQL-backed), so it is not
     # yet safe across multiple replicas. Single-replica dev/staging may enable it.
     if os.environ.get("KORENET_TREASURY_CLEARING_ENABLED", "").strip().lower() in (
         "1",
@@ -2960,7 +2999,7 @@ def create_app(
     # R4-1: Vault Manager (real fund release/pairings logic)
     vault_manager_svc = VaultManager()
 
-    # R4-2: Persistent Pipeline (E2E payment with PostgreSQL persistence)
+    # R4-2: Persistent Pipeline (E2E payment with Azure SQL persistence)
     persistent_pipeline = PersistentPipeline(database=db)
 
     # R4-3: Redis Rate Limiter (distributed rate limiting)
@@ -2988,8 +3027,8 @@ def create_app(
     # R5-1: Real Redis rate limiting backend (Lua-scripted atomic operations)
     redis_rate_backend = RedisRateBackend()
 
-    # R5-2: PostgreSQL persistence for Round 4 services
-    pg_round4 = PGRound4Persistence(database=db)
+    # R5-2: SQL Server persistence for Round 4 services
+    sql_round4 = SqlRound4Persistence(database=db)
 
     # R5-3: Webhook retry worker (background retry from dead letter queue)
     webhook_retry = WebhookRetryWorker(delivery_engine=webhook_engine)
@@ -3372,6 +3411,7 @@ def create_app(
             payment_type=request.payment_type,
             urgency=request.urgency,
             banking_rail=rail_enum,
+            rail_transport=request.rail_transport,
         )
 
         # Feature 5: Record payment event for monitoring
@@ -6550,7 +6590,7 @@ def create_app(
             raise HTTPException(status_code=404, detail="Vault not found")
         return vault.to_dict()
 
-    # R4-2: Persistent Pipeline (E2E payment with PostgreSQL persistence)
+    # R4-2: Persistent Pipeline (E2E payment with Azure SQL persistence)
 
     class PersistentPaymentRequest(BaseModel):
         amount: float = Field(..., gt=0)
@@ -7155,44 +7195,44 @@ def create_app(
         """Get Redis rate backend dashboard data."""
         return redis_rate_backend.get_dashboard()
 
-    # R5-2: PostgreSQL Round 4 Persistence
+    # R5-2: SQL Server Round 4 Persistence
     @app.get(
-        "/api/v1/pg-round4/statistics",
-        tags=["PG Round4 Persistence"],
+        "/api/v1/sql-round4/statistics",
+        tags=["SQL Round4 Persistence"],
         dependencies=[Depends(auth_mw.require_auth)],
     )
-    def pg_round4_statistics() -> Dict[str, Any]:
-        """Get PostgreSQL Round 4 persistence statistics."""
-        return pg_round4.get_dashboard()
+    def sql_round4_statistics() -> Dict[str, Any]:
+        """Get SQL Server Round 4 persistence statistics."""
+        return sql_round4.get_dashboard()
 
     @app.get(
-        "/api/v1/pg-round4/vault-operations",
-        tags=["PG Round4 Persistence"],
+        "/api/v1/sql-round4/vault-operations",
+        tags=["SQL Round4 Persistence"],
         dependencies=[Depends(auth_mw.require_auth)],
     )
-    def pg_round4_vault_ops(limit: int = Query(default=50)) -> Dict[str, Any]:
+    def sql_round4_vault_ops(limit: int = Query(default=50)) -> Dict[str, Any]:
         """List persisted vault operations."""
-        ops = pg_round4.get_vault_operations(limit=limit)
+        ops = sql_round4.get_vault_operations(limit=limit)
         return {"total": len(ops), "operations": ops}
 
     @app.get(
-        "/api/v1/pg-round4/pipeline-executions",
-        tags=["PG Round4 Persistence"],
+        "/api/v1/sql-round4/pipeline-executions",
+        tags=["SQL Round4 Persistence"],
         dependencies=[Depends(auth_mw.require_auth)],
     )
-    def pg_round4_pipeline_execs(limit: int = Query(default=50)) -> Dict[str, Any]:
+    def sql_round4_pipeline_execs(limit: int = Query(default=50)) -> Dict[str, Any]:
         """List persisted pipeline executions."""
-        execs = pg_round4.get_pipeline_executions(limit=limit)
+        execs = sql_round4.get_pipeline_executions(limit=limit)
         return {"total": len(execs), "executions": execs}
 
     @app.get(
-        "/api/v1/pg-round4/compliance-results",
-        tags=["PG Round4 Persistence"],
+        "/api/v1/sql-round4/compliance-results",
+        tags=["SQL Round4 Persistence"],
         dependencies=[Depends(auth_mw.require_auth)],
     )
-    def pg_round4_compliance(limit: int = Query(default=50)) -> Dict[str, Any]:
+    def sql_round4_compliance(limit: int = Query(default=50)) -> Dict[str, Any]:
         """List persisted compliance results."""
-        results = pg_round4.get_compliance_results(limit=limit)
+        results = sql_round4.get_compliance_results(limit=limit)
         return {"total": len(results), "results": results}
 
     # R5-3: Webhook Retry Worker
@@ -8427,7 +8467,7 @@ def create_app(
             "cicd": cicd_manager.get_dashboard(),
             # Round 5 features
             "redis_rate_backend": redis_rate_backend.get_dashboard(),
-            "pg_round4": pg_round4.get_dashboard(),
+            "sql_round4": sql_round4.get_dashboard(),
             "webhook_retry": webhook_retry.get_dashboard(),
             "grpc_runtime": grpc_runtime.get_dashboard(),
             "tenant_middleware": tenant_middleware.get_dashboard(),
@@ -18362,7 +18402,7 @@ payment_link_mgr = _shared(
     _payments="List[LinkPayment]",
     _code_map="Dict[str, str]",
 )
-beneficiary_mgr = BeneficiaryManager()  # already CRMPostgresStore-backed when configured — left as-is
+beneficiary_mgr = BeneficiaryManager()  # already CRMSqlStore-backed when configured — left as-is
 settlement_netting = _shared(
     SettlementNettingEngine(), "settlement-netting",
     _sessions="Dict[str, NettingSession]",
@@ -74957,18 +74997,18 @@ async def fabric_query_route(
         ) from exc
 
 
-# ── postgres/* — postgres MCP (read-only schema discovery + SELECT) ──
+# ── sql/* — Azure SQL MCP (read-only schema discovery + SELECT) ──
 @app.get(
-    "/api/v1/postgres/schemas",
+    "/api/v1/sql/schemas",
     dependencies=[Depends(agent_plugin_auth_dependency)],
 )
-async def postgres_schemas():
-    """List non-system PostgreSQL schemas via postgres MCP. READ-ONLY."""
+async def sql_schemas():
+    """List non-system Azure SQL schemas via Azure SQL MCP. READ-ONLY."""
     correlation_id = str(uuid.uuid4())
     try:
         result = _mcp_call(
             _mcp_url_for("sql-mcp"),
-            "postgres_listSchemas",
+            "sql_listSchemas",
             {"correlationId": correlation_id},
             correlation_id,
         )
@@ -74985,16 +75025,16 @@ async def postgres_schemas():
 
 
 @app.get(
-    "/api/v1/postgres/tables",
+    "/api/v1/sql/tables",
     dependencies=[Depends(agent_plugin_auth_dependency)],
 )
-async def postgres_tables(schema: str = Query(default="public", min_length=1)):
-    """List tables and views within a schema via postgres MCP. READ-ONLY."""
+async def sql_tables(schema: str = Query(default="dbo", min_length=1)):
+    """List tables and views within a schema via Azure SQL MCP. READ-ONLY."""
     correlation_id = str(uuid.uuid4())
     try:
         result = _mcp_call(
             _mcp_url_for("sql-mcp"),
-            "postgres_listTables",
+            "sql_listTables",
             {"schema": schema, "correlationId": correlation_id},
             correlation_id,
         )
@@ -75011,19 +75051,19 @@ async def postgres_tables(schema: str = Query(default="public", min_length=1)):
 
 
 @app.get(
-    "/api/v1/postgres/table",
+    "/api/v1/sql/table",
     dependencies=[Depends(agent_plugin_auth_dependency)],
 )
-async def postgres_describe(
+async def sql_describe(
     table: str = Query(..., min_length=1),
-    schema: str = Query(default="public", min_length=1),
+    schema: str = Query(default="dbo", min_length=1),
 ):
-    """Describe a table (columns + indexes) via postgres MCP. READ-ONLY."""
+    """Describe a table (columns + indexes) via Azure SQL MCP. READ-ONLY."""
     correlation_id = str(uuid.uuid4())
     try:
         result = _mcp_call(
             _mcp_url_for("sql-mcp"),
-            "postgres_describeTable",
+            "sql_describeTable",
             {"table": table, "schema": schema, "correlationId": correlation_id},
             correlation_id,
         )
@@ -75045,13 +75085,13 @@ async def postgres_describe(
 
 
 @app.post(
-    "/api/v1/postgres/query",
+    "/api/v1/sql/query",
     dependencies=[Depends(agent_plugin_auth_dependency)],
 )
-async def postgres_query_route(payload: Dict[str, Any] = Body(default_factory=dict)):
-    """Run a read-only parameterized SELECT/WITH query via postgres MCP. READ-ONLY.
+async def sql_query_route(payload: Dict[str, Any] = Body(default_factory=dict)):
+    """Run a read-only parameterized SELECT/WITH query via Azure SQL MCP. READ-ONLY.
 
-    No DDL/DML/stored-procedures — the postgres MCP enforces this server-side.
+    No DDL/DML/stored-procedures — the Azure SQL MCP enforces this server-side.
     """
     correlation_id = payload.get("correlationId") or str(uuid.uuid4())
     sql = payload.get("sql") or payload.get("query")
@@ -75063,7 +75103,7 @@ async def postgres_query_route(payload: Dict[str, Any] = Body(default_factory=di
     try:
         result = _mcp_call(
             _mcp_url_for("sql-mcp"),
-            "postgres_query",
+            "sql_query",
             {
                 "sql": sql,
                 "params": params,

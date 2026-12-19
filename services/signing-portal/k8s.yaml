@@ -31,7 +31,9 @@ metadata:
   labels:
     app: signing-portal
   annotations:
-    azure.workload.identity/client-id: "${WORKLOAD_IDENTITY_CLIENT_ID}"
+    # Dedicated quorum-signing workload identity (secret-scoped KV grants on
+    # the five sovereign-signing-key-* secrets). See services/signing-portal/quorum_sign.py.
+    azure.workload.identity/client-id: "f959ac27-5411-49d2-b562-3ffccd4ab822"
 ---
 apiVersion: apps/v1
 kind: Deployment
@@ -40,7 +42,7 @@ metadata:
   namespace: default
   labels:
     app: signing-portal
-    version: "7.7.7"
+    version: "7.7.10"
 spec:
   # requires: single-active-leader — file-backed envelope store; writes are
   # now flock-guarded across gunicorn workers, but replicas have no shared
@@ -56,7 +58,7 @@ spec:
     metadata:
       labels:
         app: signing-portal
-        version: "7.7.7"
+        version: "7.7.10"
         azure.workload.identity/use: "true"
     spec:
       serviceAccountName: signing-portal-sa
@@ -68,7 +70,7 @@ spec:
           type: RuntimeDefault
       containers:
       - name: signing-portal
-        image: korenetsacr.azurecr.io/signing-portal@sha256:5fa2ff374495a70195b63aa8f3d95bf534c92892059e570e069c72276350d7bf
+        image: korenetsacr.azurecr.io/signing-portal:7.7.10
         imagePullPolicy: Always
         ports:
         - containerPort: 8080
@@ -82,7 +84,13 @@ spec:
         - name: SIGNING_MCP_URL
           value: "http://mcp-sovereign-signing.korenet-copilot.svc.cluster.local:8080/mcp"
         - name: SERVICE_BUS_NAMESPACE_FQDN
-          value: "korenet-servicebus.servicebus.windows.net"
+          value: "korenet-sbus-alias.servicebus.windows.net"
+        # Sovereign quorum bridge — workload identity token + KV are injected
+        # by the WI webhook (AZURE_TENANT_ID/CLIENT_ID/FEDERATED_TOKEN_FILE).
+        - name: AZURE_KEYVAULT_URI
+          value: "https://koreconfigsa.vault.azure.net"
+        - name: QUORUM_SIGNATURE_REGISTRY
+          value: "/data/quorum-signatures"
         # Shared Flask portal session secret — MUST be identical across
         # replicas; korenet_auth fails closed if unset (PR #4892).
         - name: AUTH_SESSION_SECRET

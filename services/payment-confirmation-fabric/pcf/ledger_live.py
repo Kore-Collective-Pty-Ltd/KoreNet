@@ -799,6 +799,23 @@ class LedgerEventStore:
     def durable_reader_configured(self) -> bool:
         return self._reader is not None
 
+    def assert_durable_ready(self) -> None:
+        """Prove both durable SQL sides before serving production traffic.
+
+        Configuration alone is not evidence of durability: the writer and
+        reader implementations perform live database identity and schema
+        checks.  Memory-only operation remains available to unit tests but is
+        not allowed through the production startup path.
+        """
+        if self._writer is None or self._reader is None:
+            raise RuntimeError("Durable SQL ledger evidence writer and reader are required")
+        writer_check = getattr(self._writer, "assert_ready", None)
+        reader_check = getattr(self._reader, "assert_ready", None)
+        if not callable(writer_check) or not callable(reader_check):
+            raise RuntimeError("Durable SQL ledger evidence components do not implement readiness verification")
+        writer_check()
+        reader_check()
+
     def _duplicate(self, event: LedgerEvent, original: LedgerEvent) -> IngestResult:
         identity = ("ledger_event_id", "payload_hash", "tenant_id", "source_system", "source_id",
                     "evidence_type", "event_type", "source_authority_level", "claimed_authority_level",
