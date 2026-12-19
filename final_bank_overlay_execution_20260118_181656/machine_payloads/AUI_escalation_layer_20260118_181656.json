@@ -1,0 +1,63 @@
+{
+  "document_id": "ESC-AUI-20260118_181656-16A8D7EC",
+  "document_type": "HUMAN_ACCOUNTABILITY_ESCALATION_LAYER",
+  "version": "11.0.0",
+  "execution_id": "OVERLAY-EXEC-20260118_181656-ACDDA3C2",
+  "timestamp": "2026-01-18T18:16:56.783891+00:00",
+  "bank": {
+    "code": "AUI",
+    "name": "AEGON USA INVESTMENT MANAGEMENT, LLC",
+    "swift": "AEGUUS42",
+    "region": "AMERICAS_NORTH",
+    "currency": "USD"
+  },
+  "internal_responsibility_domain": "AEGON USA INVESTMENT MANAGEMENT, LLC Treasury Operations / Core Banking",
+  "desk_responsibilities": {
+    "treasury": "AEGON USA INVESTMENT MANAGEMENT, LLC Treasury",
+    "compliance": "AEGON USA INVESTMENT MANAGEMENT, LLC Compliance",
+    "operations": "AEGON USA INVESTMENT MANAGEMENT, LLC Operations"
+  },
+  "sla_breach": {
+    "sla_hours": 6,
+    "status": "BREACH_IF_EXCEEDED"
+  },
+  "escalation_ladder": [
+    {
+      "tier": 1,
+      "trigger_hours": 6,
+      "action": "INTERNAL_OPS_ESCALATION"
+    },
+    {
+      "tier": 2,
+      "trigger_hours": 12,
+      "action": "TREASURY_CREDIT_ESCALATION"
+    },
+    {
+      "tier": 3,
+      "trigger_hours": 18,
+      "action": "COMPLIANCE_ESCALATION"
+    },
+    {
+      "tier": 4,
+      "trigger_hours": 24,
+      "action": "REGULATOR_NOTIFICATION_READINESS"
+    },
+    {
+      "tier": 5,
+      "trigger_hours": 30,
+      "action": "EXTERNAL_COUNSEL_NOTICE_READINESS"
+    },
+    {
+      "tier": 6,
+      "trigger_hours": 36,
+      "action": "EXECUTIVE_ESCALATION"
+    }
+  ],
+  "regulators": [
+    "OCC",
+    "FED",
+    "FDIC"
+  ],
+  "lick_signature": "LICK-C79BCF6753A4866940ED272377181408",
+  "confirmation_hash": "b68698287d3764e99277eda6c4cbf47d804c74949c8913b07e8c86b0d4c11751"
+}

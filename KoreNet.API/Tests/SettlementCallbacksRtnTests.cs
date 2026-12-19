@@ -529,6 +529,10 @@ namespace KoreNet.API.Tests
             public string? PostingAcceptanceRecordedFor { get; private set; }
             public string? LastBankId { get; private set; }
             public string? BeneficiaryCreditRecordedFor { get; private set; }
+            public Task<TruthGuardConflictSweep> SweepTruthGuardConflictsAsync(
+                Microsoft.Extensions.Configuration.IConfiguration configuration,
+                int batchSize = 200, CancellationToken ct = default)
+                => Task.FromResult(new TruthGuardConflictSweep());
         }
         private sealed class StubEscrowSettlement : IEscrowSettlementService
         {

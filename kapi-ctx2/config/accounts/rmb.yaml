@@ -1,0 +1,17 @@
+# Rand Merchant Bank - account profile (FIRNZAJJ routing)
+bankCode: RMB
+bankName: "Rand Merchant Bank"
+swiftCode: "FIRNZAJJ"
+baseCurrency: "ZAR"
+ledgerModelType: "NOSTRO_VOSTRO"
+accounts:
+  - accountId: "SOV-RMB-ZAR-62890547123"
+    accountName: "RMB Treasury Corridor"
+    accountClass: "TREASURY"
+    currency: "ZAR"
+    corridorVaultId: "RMB_ZAR_CORRIDOR"
+ledgerSyncTargets: ["ULL", "UBL", "CoreLedger", "KoreLedger", "TreasuryLedger"]
+complianceStatus:
+  kycStatus: "VERIFIED"
+  amlStatus: "CLEARED"
+  sanctionsScreening: "CLEARED"
