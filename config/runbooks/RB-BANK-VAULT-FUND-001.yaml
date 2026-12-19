@@ -7,6 +7,7 @@ confirmationPhrase: "CONFIRM RUNBOOK EXECUTION: RB-BANK-VAULT-FUND-001"
 
 contract:
   movesMoney: true
+  observeOnly: false
   createsNonZeroBalance: true
   unlocksVault: false
   raisesLimits: false
