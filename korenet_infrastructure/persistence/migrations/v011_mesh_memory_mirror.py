@@ -89,6 +89,19 @@ def _split_sql_block(block: str) -> List[str]:
 def up() -> List[str]:
     schema = SCHEMA
     statements = _split_sql_block(_SCHEMA.format(schema=schema))
+    # Self-contained tracking: the revision ledger is created when absent so
+    # this migration applies cleanly on a database where the python-orchestrated
+    # series has never run (the live estate tracks EF migrations elsewhere).
+    statements.append(
+        f"""
+        IF OBJECT_ID(N'{schema}.fabric_schema_migrations', 'U') IS NULL
+        CREATE TABLE {schema}.fabric_schema_migrations (
+            migration_id NVARCHAR(150) NOT NULL PRIMARY KEY,
+            applied_at   DATETIMEOFFSET NOT NULL DEFAULT SYSDATETIMEOFFSET(),
+            description  NVARCHAR(MAX)
+        )
+        """.strip()
+    )
     statements.append(
         f"""
         IF NOT EXISTS (SELECT 1 FROM {schema}.fabric_schema_migrations
