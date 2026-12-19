@@ -1,0 +1,16 @@
+bankCode: IDBI
+bankName: IDBI Bank Limited
+swiftCode: IBKLINBB
+institutionClass: COMMERCIAL_BANK
+jurisdiction:
+  country: IN
+  regulator: RBI
+  region: APAC
+  timezone: Asia/Kolkata
+  complianceFrameworks:
+  - FATF
+  - Basel III
+ledgerModel:
+  type: FULL_RESERVE
+generatedBy: world-convergence-generator 2026-12-19
+evidenceNote: Registry-level institution record. No bank-side confirmation evidenced.
