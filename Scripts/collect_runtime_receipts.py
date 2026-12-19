@@ -176,6 +176,80 @@ def kubectl_json(
         return None, f"kubectl returned invalid JSON: {exc}"
 
 
+def first_present(*values: Any) -> Any:
+    for value in values:
+        if value not in (None, ""):
+            return value
+    return None
+
+
+def normalize_build_receipt(
+    artifact: dict[str, Any],
+    parent: dict[str, Any] | None,
+    path: Path,
+) -> dict[str, Any]:
+    """Normalize legacy per-image receipts and enriched ACR catalog entries.
+
+    The OMEGA pipeline emits one catalog per site. Runtime evaluation needs one row per
+    artifact while preserving both the canonical buildId/commitSha names and the legacy
+    workflowRunId/sourceSha aliases consumed by earlier collectors.
+    """
+    parent = parent or {}
+    normalized = dict(artifact)
+    repo = first_present(
+        artifact.get("repo"), artifact.get("repository"), artifact.get("repositoryPath")
+    )
+    registry = first_present(
+        artifact.get("registry"),
+        parent.get("registry"),
+        parent.get("registryLoginServer"),
+        parent.get("acrLoginServer"),
+    )
+    image = artifact.get("image")
+    if not image and repo:
+        image = f"{registry}/{repo}" if registry and not str(repo).startswith(f"{registry}/") else str(repo)
+    build_id = first_present(
+        artifact.get("buildId"),
+        artifact.get("workflowRunId"),
+        parent.get("buildId"),
+        parent.get("workflowRunId"),
+    )
+    commit_sha = first_present(
+        artifact.get("commitSha"),
+        artifact.get("sourceSha"),
+        parent.get("commitSha"),
+        parent.get("sourceSha"),
+    )
+    resolution_time = first_present(
+        artifact.get("resolutionTimestampUtc"),
+        artifact.get("timestampUtc"),
+        parent.get("resolutionTimestampUtc"),
+        parent.get("timestampUtc"),
+    )
+    normalized.update(
+        {
+            "site": first_present(artifact.get("site"), parent.get("site")),
+            "repo": repo,
+            "registry": registry,
+            "image": image,
+            "buildId": build_id,
+            "workflowRunId": first_present(build_id, artifact.get("workflowRunId")),
+            "commitSha": commit_sha,
+            "sourceSha": first_present(commit_sha, artifact.get("sourceSha")),
+            "resolutionTimestampUtc": resolution_time,
+            "timestampUtc": first_present(resolution_time, artifact.get("timestampUtc")),
+            "correlationId": first_present(
+                artifact.get("correlationId"), parent.get("correlationId")
+            ),
+            "receiptStatus": first_present(
+                artifact.get("receiptStatus"), parent.get("status")
+            ),
+            "_path": str(path),
+        }
+    )
+    return normalized
+
+
 def load_build_receipts(directory: Path | None) -> list[dict[str, Any]]:
     if not directory or not directory.exists():
         return []
@@ -185,9 +259,15 @@ def load_build_receipts(directory: Path | None) -> list[dict[str, Any]]:
             data = json.loads(path.read_text(encoding="utf-8"))
         except Exception:
             continue
-        if isinstance(data, dict) and data.get("digest"):
-            data["_path"] = str(path)
-            receipts.append(data)
+        if not isinstance(data, dict):
+            continue
+        artifacts = data.get("artifactDigests")
+        if isinstance(artifacts, list):
+            for artifact in artifacts:
+                if isinstance(artifact, dict) and artifact.get("digest"):
+                    receipts.append(normalize_build_receipt(artifact, data, path))
+        elif data.get("digest"):
+            receipts.append(normalize_build_receipt(data, None, path))
     return receipts
 
 
@@ -208,14 +288,65 @@ def workload_container_image(
     return container.get("image")
 
 
+def canonical_workload_kind(kind: str | None) -> str | None:
+    if not kind:
+        return kind
+    aliases = {
+        "deploy": "deployment",
+        "deployment": "deployment",
+        "deployments": "deployment",
+        "sts": "statefulset",
+        "statefulset": "statefulset",
+        "statefulsets": "statefulset",
+    }
+    return aliases.get(kind.lower(), kind.lower())
+
+
+def is_deployment_execution_receipt(data: dict[str, Any]) -> bool:
+    return data.get("receiptType") == "DEPLOYMENT_EXECUTION" or bool(
+        data.get("deploymentName")
+        and data.get("namespace")
+        and data.get("deploymentTimestampUtc")
+    )
+
+
+def deployment_execution_key(data: dict[str, Any]) -> str | None:
+    namespace = data.get("namespace")
+    kind = canonical_workload_kind(data.get("kind"))
+    name = data.get("deploymentName") or data.get("name")
+    workload_ref = str(data.get("workloadRef") or "")
+    if (not namespace or not kind or not name) and workload_ref.count("/") == 2:
+        ref_ns, ref_kind, ref_name = workload_ref.split("/", 2)
+        namespace = namespace or ref_ns
+        kind = canonical_workload_kind(kind or ref_kind)
+        name = name or ref_name
+    if not namespace or not kind or not name:
+        return None
+    return workload_key(namespace, kind, name)
+
+
+def deployment_evidence_entry(
+    evidence: dict[str, dict[str, Any]], site: str
+) -> dict[str, Any]:
+    return evidence.setdefault(
+        site,
+        {
+            "receipt": None,
+            "receiptPath": None,
+            "capturedWorkloads": {},
+            "executionReceipts": {},
+            "directories": set(),
+        },
+    )
+
+
 def load_deployment_receipt_evidence(
     directory: Path | None,
 ) -> dict[str, dict[str, Any]]:
-    """Load shallow pipeline rollout receipts and their captured workload snapshots.
+    """Load structured execution receipts plus legacy rollout observations.
 
-    These receipts are evidence of a historical rollout observation, not proof that the
-    current runtime was deployed by that run. Continuity is assessed separately by
-    comparing the captured image reference with the live workload image reference.
+    Structured DEPLOYMENT_EXECUTION receipts are keyed by workload. Legacy site receipts and
+    raw kubectl workload JSON are retained as backward-compatible supplementary evidence.
     """
     if not directory or not directory.exists():
         return {}
@@ -230,11 +361,21 @@ def load_deployment_receipt_evidence(
     evidence: dict[str, dict[str, Any]] = {}
     for path, data in parsed:
         site = str(data.get("site") or "").upper()
-        if site and data.get("status") and (data.get("host") or data.get("workload")):
-            entry = evidence.setdefault(
-                site,
-                {"receipt": data, "receiptPath": str(path), "capturedWorkloads": {}},
-            )
+        if not site:
+            continue
+        if is_deployment_execution_receipt(data):
+            key = deployment_execution_key(data)
+            entry = deployment_evidence_entry(evidence, site)
+            entry["directories"].add(path.parent)
+            if key:
+                entry["executionReceipts"][key] = {
+                    "path": str(path),
+                    "receipt": data,
+                }
+            continue
+        if data.get("status") and (data.get("host") or data.get("workload")):
+            entry = deployment_evidence_entry(evidence, site)
+            entry["directories"].add(path.parent)
             if "deployment-receipt" in path.name or not entry.get("receipt"):
                 entry["receipt"] = data
                 entry["receiptPath"] = str(path)
@@ -246,7 +387,7 @@ def load_deployment_receipt_evidence(
             metadata.get("namespace"), data.get("kind"), metadata.get("name")
         )
         for entry in evidence.values():
-            if path.parent == Path(entry["receiptPath"]).parent:
+            if path.parent in entry.get("directories", set()):
                 entry["capturedWorkloads"][key] = {"path": str(path), "workload": data}
     return evidence
 
@@ -257,10 +398,59 @@ def deployment_site_for_service(service_name: str) -> str:
     return aliases.get(service, service)
 
 
+def execution_receipt_container(
+    receipt: dict[str, Any], container_name: str
+) -> dict[str, Any]:
+    containers = receipt.get("containers") or []
+    exact = next(
+        (row for row in containers if row.get("name") == container_name), None
+    )
+    if exact:
+        return exact
+    if len(containers) == 1:
+        return containers[0]
+    non_sidecar = next(
+        (
+            row
+            for row in containers
+            if "sidecar" not in str(row.get("name") or "").lower()
+        ),
+        None,
+    )
+    return non_sidecar or {}
+
+
+def find_execution_receipt(
+    evidence: dict[str, dict[str, Any]], site: str, key: str
+) -> dict[str, Any] | None:
+    entry = evidence.get(site) or {}
+    exact_site = (entry.get("executionReceipts") or {}).get(key)
+    candidates = []
+    if exact_site:
+        candidates.append(exact_site)
+    # KCM2 is served by cardportal and Payroll by CRM; their execution proof can live in
+    # the serving site's artifact even when the logical service maps to another site.
+    for candidate_site in sorted(evidence):
+        if candidate_site == site:
+            continue
+        found = (evidence[candidate_site].get("executionReceipts") or {}).get(key)
+        if found:
+            candidates.append(found)
+    if not candidates:
+        return None
+    mutating = [
+        candidate
+        for candidate in candidates
+        if (candidate.get("receipt") or {}).get("productionMutation") is not False
+    ]
+    return (mutating or candidates)[0]
+
+
 def assess_deployment_receipt(
     target: dict[str, Any],
     live_image: str,
     deployment_evidence: dict[str, dict[str, Any]],
+    expected_digest: str | None = None,
 ) -> dict[str, Any]:
     site = deployment_site_for_service(target["serviceName"])
     entry = deployment_evidence.get(site)
@@ -271,7 +461,6 @@ def assess_deployment_receipt(
             "reason": "no deployment rollout receipt supplied for service",
         }
     key = workload_key(target["namespace"], target["kind"], target["name"])
-    captured = (entry.get("capturedWorkloads") or {}).get(key)
     receipt = entry.get("receipt") or {}
     result = {
         "site": site,
@@ -281,6 +470,70 @@ def assess_deployment_receipt(
         "receiptStatus": receipt.get("status"),
         "healthPass": receipt.get("healthPass"),
     }
+
+    execution = find_execution_receipt(deployment_evidence, site, key)
+    if execution:
+        execution_receipt = execution["receipt"]
+        container = execution_receipt_container(execution_receipt, target["container"])
+        captured_image = container.get("image") or execution_receipt.get("image")
+        captured_digest = first_present(
+            container.get("imageDigest"),
+            execution_receipt.get("deployedImageDigest"),
+            execution_receipt.get("imageDigest"),
+            extract_digest(captured_image),
+        )
+        comparison_digest = expected_digest or extract_digest(live_image)
+        rollout_status = str(
+            execution_receipt.get("rolloutStatus") or execution_receipt.get("status") or ""
+        ).upper()
+        result.update(
+            {
+                "executionReceipt": execution_receipt,
+                "executionReceiptPath": execution.get("path"),
+                "correlationId": execution_receipt.get("correlationId")
+                or result.get("correlationId"),
+                "receiptStatus": execution_receipt.get("status"),
+                "capturedImage": captured_image,
+                "liveImage": live_image,
+                "capturedImageDigest": captured_digest,
+                "deploymentTimestampUtc": execution_receipt.get(
+                    "deploymentTimestampUtc"
+                ),
+                "deploymentExecutedAtUtc": execution_receipt.get(
+                    "deploymentExecutedAtUtc"
+                ),
+                "deploymentExecutionId": execution_receipt.get("deploymentExecutionId"),
+                "buildId": execution_receipt.get("buildId"),
+                "commitSha": execution_receipt.get("commitSha"),
+                "rolloutStatus": execution_receipt.get("rolloutStatus"),
+                "structured": True,
+            }
+        )
+        if "FAIL" in rollout_status:
+            result["status"] = "FAILED"
+            result["reason"] = "structured deployment execution receipt records a failed rollout"
+        elif captured_digest and comparison_digest:
+            if captured_digest == comparison_digest:
+                result["status"] = "PASS_CURRENT"
+            else:
+                result["status"] = "STALE"
+                result["reason"] = (
+                    "structured execution receipt digest differs from current deployed artifact digest"
+                )
+        elif captured_image and captured_image == live_image:
+            result["status"] = "PASS_CURRENT"
+            result["imageReferenceOnly"] = True
+        elif captured_image:
+            result["status"] = "STALE"
+            result["reason"] = (
+                "structured execution receipt image reference differs from current live image reference"
+            )
+        else:
+            result["status"] = "INCOMPLETE"
+            result["reason"] = "structured execution receipt lacks the target container image"
+        return result
+
+    captured = (entry.get("capturedWorkloads") or {}).get(key)
     if not captured:
         result.update(
             {
@@ -296,6 +549,7 @@ def assess_deployment_receipt(
             "capturedImage": captured_image,
             "liveImage": live_image,
             "capturedImageDigest": extract_digest(captured_image),
+            "structured": False,
         }
     )
     if captured_image and captured_image == live_image:
@@ -312,19 +566,30 @@ def assess_deployment_receipt(
 
 
 def receipt_matches_image(receipt: dict[str, Any], image: str) -> bool:
+    image_repo_path = split_image(image)["repositoryPath"] or ""
+    receipt_repo = str(receipt.get("repo") or "").split("@sha256:", 1)[0].split(":", 1)[0]
+    if receipt_repo:
+        return receipt_repo == image_repo_path or receipt_repo.endswith(
+            f"/{image_repo_path}"
+        )
     receipt_image = receipt.get("image") or ""
     if not receipt_image:
         return False
-    receipt_repo = receipt_image.split("@sha256:", 1)[0].split(":", 1)[0]
-    image_repo = split_image(image)["repository"] or ""
-    return receipt_repo == image_repo
+    receipt_repo_path = split_image(receipt_image)["repositoryPath"] or ""
+    return receipt_repo_path == image_repo_path
 
 
 def matching_build_receipts(
     receipts: list[dict[str, Any]], image: str
 ) -> list[dict[str, Any]]:
     matches = [receipt for receipt in receipts if receipt_matches_image(receipt, image)]
-    return sorted(matches, key=lambda item: item.get("timestampUtc", ""), reverse=True)
+    return sorted(
+        matches,
+        key=lambda item: item.get("resolutionTimestampUtc")
+        or item.get("timestampUtc")
+        or "",
+        reverse=True,
+    )
 
 
 def resolve_acr_tag(image: str, timeout: int = 20) -> tuple[str | None, str | None]:
@@ -653,8 +918,29 @@ def evaluate_receipt(
                 break
     build_id = None
     if build_receipt:
-        commit_sha = build_receipt.get("sourceSha") or commit_sha
-        build_id = build_receipt.get("workflowRunId")
+        commit_sha = first_present(
+            build_receipt.get("commitSha"), build_receipt.get("sourceSha"), commit_sha
+        )
+        build_id = first_present(
+            build_receipt.get("buildId"), build_receipt.get("workflowRunId")
+        )
+    deployment_execution = (deployment_receipt or {}).get("executionReceipt") or {}
+    deployment_is_current = bool(
+        deployment_receipt and deployment_receipt.get("status") == "PASS_CURRENT"
+    )
+    deployment_timestamp = None
+    deployment_execution_id = None
+    if deployment_is_current and deployment_execution:
+        deployment_timestamp = first_present(
+            deployment_execution.get("deploymentTimestampUtc"),
+            deployment_execution.get("deploymentExecutedAtUtc"),
+            deployment_receipt.get("deploymentTimestampUtc"),
+        )
+        deployment_execution_id = deployment_execution.get("deploymentExecutionId")
+        if not commit_sha:
+            commit_sha = deployment_execution.get("commitSha")
+        if not build_id:
+            build_id = deployment_execution.get("buildId")
     if latest_receipt and not build_receipt:
         evidence_issues.append(
             "latest matching build receipt digest does not match the deployed artifact digest"
@@ -663,10 +949,28 @@ def evaluate_receipt(
         evidence_issues.append("commit SHA not evidenced")
     if not build_id:
         evidence_issues.append("build ID not evidenced for deployed artifact digest")
-    if deployment_receipt and deployment_receipt.get("status") == "PASS_CURRENT":
-        evidence_issues.append(
-            "deployment receipt is current but shallow: immutable deployment id, timestamp, and artifact digest are not recorded by the pipeline receipt"
-        )
+    if deployment_is_current:
+        if deployment_execution:
+            missing_execution_fields = [
+                field
+                for field in (
+                    "deploymentExecutionId",
+                    "deploymentTimestampUtc",
+                    "deployedImageDigest",
+                    "buildId",
+                    "commitSha",
+                )
+                if not deployment_execution.get(field)
+            ]
+            if missing_execution_fields:
+                evidence_issues.append(
+                    "structured deployment execution receipt is missing required fields: "
+                    + ",".join(missing_execution_fields)
+                )
+        else:
+            evidence_issues.append(
+                "deployment receipt is current but shallow: immutable deployment id, timestamp, and artifact digest are not recorded by the pipeline receipt"
+            )
     elif deployment_receipt and deployment_receipt.get("status") == "STALE":
         evidence_issues.append(
             "supplied deployment receipt is stale: it does not match the current live image reference"
@@ -674,6 +978,11 @@ def evaluate_receipt(
     elif deployment_receipt and deployment_receipt.get("status") == "INCOMPLETE":
         evidence_issues.append(
             f"supplied deployment receipt is incomplete: {deployment_receipt.get('reason')}"
+        )
+    elif deployment_receipt:
+        evidence_issues.append(
+            "supplied deployment receipt is not current deployment proof: "
+            f"{deployment_receipt.get('status')} ({deployment_receipt.get('reason', 'no reason recorded')})"
         )
     else:
         evidence_issues.append(
@@ -698,7 +1007,8 @@ def evaluate_receipt(
         "artifactDigest": artifact_digest,
         "runtimeDigest": runtime_digest,
         "deploymentId": (workload.get("metadata") or {}).get("uid"),
-        "deploymentTimestampUtc": None,
+        "deploymentExecutionId": deployment_execution_id,
+        "deploymentTimestampUtc": deployment_timestamp,
         "healthStatus": health,
         "readinessStatus": readiness,
         "sourceRuntimeDrift": drift,
@@ -804,7 +1114,12 @@ def collect(
             else {"status": "NOT_CHECKED", "reason": "HTTP probe disabled"}
         )
         deployment_receipt = (
-            assess_deployment_receipt(target, image, deployment_evidence)
+            assess_deployment_receipt(
+                target,
+                image,
+                deployment_evidence,
+                expected_digest=extract_digest(image) or acr_digest,
+            )
             if workload
             else None
         )

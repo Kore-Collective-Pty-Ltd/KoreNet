@@ -53,11 +53,6 @@ from registry import (
 
 import db as dbmod
 
-try:
-    import agent_self_heartbeat as _agent_hb
-except Exception:  # optional shared module in local/test layouts
-    _agent_hb = None
-
 VERSION = "0.2.3"
 SERVICE = "omegaprime"
 
@@ -73,11 +68,6 @@ _registry = MissionRegistry(_store, _publisher)
 _kernel = PrimeKernel(_store, _publisher)
 
 app = FastAPI(title="KoreNet OmegaPrime", version=VERSION)
-_SELF_HEARTBEAT = (
-    _agent_hb.start_agent_self_heartbeat(SERVICE, logger=_log)
-    if _agent_hb is not None
-    else None
-)
 
 
 @app.get("/livez")

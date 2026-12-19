@@ -9,7 +9,6 @@ metadata:
     app.kubernetes.io/component: sovereign-control-plane
     app.kubernetes.io/part-of: korenet
 spec:
-  revisionHistoryLimit: {{ .Values.revisionHistoryLimit | default 2 }}
   replicas: {{ .Values.replicaCount }}
   selector:
     matchLabels:
@@ -111,7 +110,6 @@ metadata:
 spec:
   storageClassName: {{ .Values.storage.storageClassName | default "default" | quote }}
   accessModes: [ "ReadWriteOnce" ]
-  storageClassName: {{ .Values.storage.storageClassName | default "default" }}
   resources:
     requests:
       storage: {{ .Values.storage.size }}
