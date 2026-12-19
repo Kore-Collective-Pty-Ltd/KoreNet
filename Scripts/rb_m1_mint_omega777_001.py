@@ -172,34 +172,19 @@ def resolve_targets(decl: dict[str, Any], correlation_id: str) -> tuple[str, Dec
 
 
 def sql_connect(correlation_id: str):
+    connection_string = os.environ.get("KORENET_PG_CONNECTION_STRING", "")
+    if not connection_string:
+        fail(correlation_id, "KORENET_PG_CONNECTION_STRING is required")
+    repo_root = os.environ.get("KORENET_REPO_ROOT", os.getcwd())
+    for root in {repo_root, os.getcwd(), "/app"}:
+        if root not in sys.path:
+            sys.path.insert(0, root)
     try:
-        import pyodbc
-    except ImportError:
-        fail(correlation_id, "pyodbc unavailable in executor image")
-    server = os.environ.get("KORENET_SQL_SERVER", "korenet-sql-server.database.windows.net")
-    database = os.environ.get("KORENET_SQL_DATABASE", "korenet-sql-db")
-    client_id = os.environ.get("AZURE_CLIENT_ID")
-    client_secret = os.environ.get("AZURE_CLIENT_SECRET")
-    tenant_id = os.environ.get("AZURE_TENANT_ID")
-    if not all([client_id, client_secret, tenant_id]):
-        fail(correlation_id, "Azure SP credentials not in environment")
-    import struct
-
+        from korenet_infrastructure.persistence.sync_ledger_schema import pyodbc_connect
+    except ImportError as exc:
+        fail(correlation_id, "canonical pyodbc connector is required", error=str(exc))
     try:
-        from azure.identity import ClientSecretCredential
-
-        cred = ClientSecretCredential(tenant_id=tenant_id, client_id=client_id, client_secret=client_secret)
-        token = cred.get_token("https://database.windows.net/.default").token
-    except Exception as exc:
-        fail(correlation_id, "SQL token acquisition failed", error=str(exc))
-    token_bytes = token.encode("utf-16-le")
-    token_struct = struct.pack(f"<I{len(token_bytes)}s", len(token_bytes), token_bytes)
-    conn_str = (
-        "Driver={ODBC Driver 18 for SQL Server};"
-        f"Server=tcp:{server},1433;Database={database};Encrypt=yes;TrustServerCertificate=no;"
-    )
-    try:
-        return pyodbc.connect(conn_str, attrs_before={1256: token_struct})
+        return pyodbc_connect(connection_string, timeout=60)
     except Exception as exc:
         fail(correlation_id, "SQL connection failed", error=str(exc))
     return None
@@ -225,11 +210,16 @@ def kv_mint_key(correlation_id: str) -> str:
         from azure.identity import ClientSecretCredential
         from azure.keyvault.secrets import SecretClient
 
-        cred = ClientSecretCredential(
-            tenant_id=os.environ["AZURE_TENANT_ID"],
-            client_id=os.environ["AZURE_CLIENT_ID"],
-            client_secret=os.environ["AZURE_CLIENT_SECRET"],
-        )
+        if all(os.environ.get(k) for k in ("AZURE_TENANT_ID", "AZURE_CLIENT_ID", "AZURE_CLIENT_SECRET")):
+            cred = ClientSecretCredential(
+                tenant_id=os.environ["AZURE_TENANT_ID"],
+                client_id=os.environ["AZURE_CLIENT_ID"],
+                client_secret=os.environ["AZURE_CLIENT_SECRET"],
+            )
+        else:
+            from azure.identity import DefaultAzureCredential
+
+            cred = DefaultAzureCredential()
         client = SecretClient(vault_url=KEY_VAULT_URL, credential=cred)
         value = client.get_secret(MINT_KEY_SECRET).value
     except Exception as exc:
