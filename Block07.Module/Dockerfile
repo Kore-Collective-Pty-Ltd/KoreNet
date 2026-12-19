@@ -1,7 +1,7 @@
 FROM mcr.microsoft.com/dotnet/aspnet:10.0 AS base
 WORKDIR /app
 EXPOSE 8080
-# libgssapi-krb5-2 provides GSSAPI (Kerberos) support at runtime.
+# Npgsql/Postgres GSSAPI (Kerberos) auth requires libgssapi-krb5-2 at runtime.
 USER root
 RUN apt-get update \
   && apt-get install -y --no-install-recommends libgssapi-krb5-2 \

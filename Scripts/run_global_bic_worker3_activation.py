@@ -313,12 +313,12 @@ BANKS: List[Dict[str, str]] = [
     {
         "bank": "Bank of China",
         "swift": "BKCHCNBJ",
-        "corridor": "BKCHCNBJ_CNY_CORRIDOR",
+        "corridor": "BKCHCNBJ_CORRIDOR",
         "account": "1560706447",
         "currency": "CNY",
-        "jurisdiction": "PBOC",
+        "jurisdiction": "US",
         "slug": "bank-of-china",
-        "nostroId": "BKCHCNBJ_CNY_CORRIDOR",
+        "nostroId": "BKCHCNBJ_CORRIDOR",
     },
     {
         "bank": "Investec Bank",

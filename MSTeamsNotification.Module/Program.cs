@@ -64,8 +64,6 @@ builder.Services.AddSingleton<SentinelCardAuditPublisher>();
 builder.Services.AddSingleton<NcdCardInvokeHandler>();
 builder.Services.AddSingleton<TeamsApprovalInvokeHandler>();
 builder.Services.AddSingleton<TeamsRelease777InvokeHandler>();
-builder.Services.AddSingleton<HumanAuthorityDecisionInvokeHandler>();
-builder.Services.AddSingleton<IHumanAuthorityErrorPublisher, ServiceBusHumanAuthorityErrorPublisher>();
 builder.Services.AddHttpClient("TeamsApprovalBridge", client => client.Timeout = TimeSpan.FromSeconds(20))
     .ConfigurePrimaryHttpMessageHandler(() => new HttpClientHandler { AllowAutoRedirect = false });
 builder.Services.AddHttpClient("TeamsRelease777", client => client.Timeout = TimeSpan.FromSeconds(20))
@@ -87,17 +85,6 @@ if (string.IsNullOrEmpty(redisCs))
         "[PRODUCTION-ENFORCEMENT] Redis connection string is required (ConnectionStrings:Redis / REDIS_CONNECTION_STRING). " +
         "In-memory distributed cache is not permitted in production.");
 builder.Services.AddStackExchangeRedisCache(o => { o.Configuration = redisCs; o.InstanceName = "korenet:teams:"; });
-// Human Authority decisions need an atomic first-writer-wins write (SET NX)
-// across replicas, which IDistributedCache cannot express. AbortOnConnectFail
-// =false keeps a Redis outage from breaking unrelated bot traffic; the handler
-// reports the outcome as unknown instead.
-builder.Services.AddSingleton<StackExchange.Redis.IConnectionMultiplexer>(_ =>
-{
-    var options = StackExchange.Redis.ConfigurationOptions.Parse(redisCs);
-    options.AbortOnConnectFail = false;
-    return StackExchange.Redis.ConnectionMultiplexer.Connect(options);
-});
-builder.Services.AddSingleton<IHumanAuthorityDecisionStore, RedisHumanAuthorityDecisionStore>();
 
 builder.Services.AddSingleton<IConversationMemoryService, ConversationMemoryService>();
 builder.Services.AddSingleton<IConversationReferenceStore, ConversationReferenceStore>();
@@ -599,3 +586,4 @@ record NotificationRequest(string Message, string? Title, string Level);
 /// <param name="Title">Optional card title; defaults to the persona's display name.</param>
 record ProactiveMessageRequest(string ConversationId, string? BotAppId, string Message, string? Title);
 record ChannelProactiveRequest(string? ChannelId, string? TeamId, string? BotAppId, string? Text, string? Message, string? Title, string? Severity, string? CorrelationId, object? AdaptiveCard);
+

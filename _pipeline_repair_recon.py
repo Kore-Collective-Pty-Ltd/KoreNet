@@ -27,7 +27,7 @@ NOW   = datetime.datetime.utcnow().strftime("%Y-%m-%dT%H:%M:%S.%f")[:-3] + "Z"
 # ── Auth ─────────────────────────────────────────────────────────────────────
 def login():
     r = requests.post(f"{BASE}/api/v1/auth/login",
-                      json={"username":"admin","password":"REDACTED_ROTATE"})
+                      json={"username":"admin","password":"korenet-admin"})
     r.raise_for_status()
     tok = r.json()["access_token"]
     print(f"[AUTH] FastAPI token acquired (len={len(tok)})")
@@ -37,7 +37,7 @@ def login_net():
     """Acquire .NET API token for /sovereign/... endpoints."""
     r = requests.post(f"{BASE}/api/Auth/login",
                       json={"email": os.getenv("KORENET_NET_AUTH_EMAIL", "bryan@korenet.cloud"),
-                            "password": os.environ["KORENET_NET_AUTH_PASSWORD"]})
+                            "password": os.getenv("KORENET_NET_AUTH_PASSWORD", "KoreOne2024!")})
     r.raise_for_status()
     tok = r.json()["token"]
     print(f"[AUTH] .NET token acquired (len={len(tok)})")

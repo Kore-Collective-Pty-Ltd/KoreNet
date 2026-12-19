@@ -6,25 +6,7 @@ namespace KoreOps.Module.Services;
 public static class KoreOpsDb
 {
     public static string Resolve(IConfiguration configuration)
-    {
-        // Fail closed on the configured provider before touching any connection string:
-        // SQL Server / Azure SQL ("sqlserver", "mssql", "azuresql") is the only supported
-        // KoreOps provider. Anything else (e.g. "postgres", "npgsql") is rejected.
-        string provider;
-        try { provider = KoreDb.Provider(configuration); }
-        catch (InvalidOperationException ex)
-        {
-            throw new InvalidOperationException(
-                "KoreOps supports only the SQL Server / Azure SQL provider (sqlserver, mssql, azuresql); "
-                + "the configured database provider is not supported.", ex);
-        }
-
-        if (!KoreDb.IsSqlServer(provider))
-            throw new InvalidOperationException(
-                "KoreOps supports only the SQL Server / Azure SQL provider (sqlserver, mssql, azuresql).");
-
-        return ResolveSqlServer(configuration);
-    }
+        => ResolveSqlServer(configuration);
 
     private static string ResolveSqlServer(IConfiguration configuration)
     {

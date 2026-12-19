@@ -10,7 +10,7 @@ namespace Fabric.Data.Data
         // FabricDbContext.cs (SatoshiSettlementTransactions,
         // SatoshiSettlementEvents, SatoshiIdempotencyCache — entities live in
         // Fabric.Data/Entities/SatoshiSettlementEntities.cs). It contributes no
-        // new DbSets; the module was migrated off the PostgreSQL provider onto
+        // new DbSets; the module was migrated off Npgsql/UseNpgsql onto
         // AddFabricData (SQL Server) only.
     }
 }

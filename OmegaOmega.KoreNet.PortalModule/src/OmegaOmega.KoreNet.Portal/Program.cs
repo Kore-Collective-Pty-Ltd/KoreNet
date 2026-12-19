@@ -189,6 +189,22 @@ app.MapGet("/omega/capabilities/{id}/probe", async (string id, IEnumerable<KoreN
 });
 app.MapGet("/omega/endstate", async (IEndStateService svc, CancellationToken ct) =>
     Results.Ok(await svc.GetConvergenceAsync(ct)));
+
+// Optional spec surface: per-capability certification dossier — the evaluated
+// report entry joined with its stored evidence record (verification posture,
+// provenance source, MQSGA audit binding). Literal /omega/endstate/meta keeps
+// precedence over this parameterised route.
+app.MapGet("/omega/endstate/{id}", async (string id, IEndStateService svc, CancellationToken ct) =>
+{
+    var report = await svc.GetConvergenceAsync(ct);
+    var entry = report.Entries.FirstOrDefault(e =>
+        string.Equals(e.CatalogueId, id, StringComparison.OrdinalIgnoreCase));
+    if (entry is null)
+        return Results.NotFound(new { error = $"unknown catalogue entry '{id}'" });
+    var evidence = (await svc.GetEvidenceRecordsAsync(ct)).FirstOrDefault(e =>
+        string.Equals(e.CatalogueId, id, StringComparison.OrdinalIgnoreCase));
+    return Results.Ok(new OmegaEntryDossier(entry, evidence));
+});
 app.MapGet("/omega/endstate/meta", (IEndStateService svc) =>
     Results.Ok(new
     {
@@ -337,6 +353,7 @@ internal sealed record EndStateEvidenceRequest(OmegaEndStateEvidence Evidence);
 internal sealed record EndStateVerifyRequest(string CatalogueId, bool Approve, string? Reason);
 internal sealed record RemediationActionRequest(
     string CatalogueId, string Action, string Outcome, string? Detail);
+internal sealed record OmegaEntryDossier(OmegaEndStateReport Report, OmegaEndStateEvidence? Evidence);
 
 /// <summary>
 /// Operator identity resolution for write endpoints. Authenticated principals

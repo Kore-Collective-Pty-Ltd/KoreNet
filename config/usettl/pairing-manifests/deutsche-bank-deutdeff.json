@@ -1,4 +1,6 @@
 {
+  "manifestVersion": "1.0",
+  "revocationState": "Active",
   "pairingId": "BAP-DEUTDEFF-KORE-DE-001",
   "bankNodeId": "deutsche-bank-deutdeff",
   "edgeNodeId": "deutsche-bank-deutdeff-agent-node",

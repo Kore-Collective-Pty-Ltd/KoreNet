@@ -26,6 +26,7 @@ spec:
         runAsUser: 1000
         fsGroup: 1000
       containers:
+<<<<<<< origin/main
         - name: koreops-pnr
           image: korenetsacr.azurecr.io/koreops-pnr:20261212-956c0218f2@sha256:2798ae37d37186797c6d0fafe896c7195abcf3c235439d047350b36f2e63ff10
           imagePullPolicy: Always
@@ -148,6 +149,118 @@ spec:
           securityContext:
             allowPrivilegeEscalation: false
             readOnlyRootFilesystem: false
+=======
+      - name: koreops-pnr
+        image: korenetsacr.azurecr.io/koreops-pnr:77.7.7@sha256:1c36a7050e87b045fc6e8c7d795798de623c0f6de82b3662fe462b80ef4fa182
+        imagePullPolicy: Always
+        ports:
+        - containerPort: 8080
+          name: http
+        env:
+        - name: PnrControlPlane__GoLiveArmed
+          value: 'false'
+        - name: PnrControlPlane__KillSwitchArmed
+          value: 'true'
+        - name: PnrControlPlane__SovereignSigner__Name
+          value: Bryan Maiden
+        - name: PnrControlPlane__SovereignSigner__Role
+          value: Chief Executive Officer
+        - name: PNR_DOMAIN_GATES_ENABLED
+          value: 'true'
+        - name: PNR_GO_LIVE_ARMED
+          value: 'false'
+        - name: PNR_KILL_SWITCH_ARMED
+          value: 'true'
+        - name: SERVICEBUS_CONNECTION_STRING
+          valueFrom:
+            secretKeyRef:
+              name: korenet-secrets
+              key: azure-servicebus-connection-string
+        - name: AZURE_SERVICEBUS_CONNECTION_STRING
+          valueFrom:
+            secretKeyRef:
+              name: korenet-secrets
+              key: azure-servicebus-connection-string
+        - name: JWT__SecretKey
+          valueFrom:
+            secretKeyRef:
+              name: korenet-secrets
+              key: jwt-secret
+        - name: ConnectionStrings__DefaultConnection
+          valueFrom:
+            secretKeyRef:
+              name: korenet-secrets
+              key: database-connection-string
+        - name: LICK__HmacKey
+          valueFrom:
+            secretKeyRef:
+              name: korenet-secrets
+              key: UNIVERSAL_LICK_HMAC_KEY
+        - name: LICK_ENABLED
+          value: 'true'
+        - name: LICK_SERVER_WIDE_ENABLED
+          value: 'true'
+        - name: LICK_VARIANT_ANY_ENABLED
+          value: 'true'
+        - name: SENTINEL_BEARER
+          valueFrom:
+            secretKeyRef:
+              name: pnr-ops-auth
+              key: SENTINEL_BEARER
+        - name: CRM_API_KEY
+          valueFrom:
+            secretKeyRef:
+              name: korenet-secrets
+              key: CRM_PAYROLL_SERVICE_KEY
+        - name: ASPNETCORE_ENVIRONMENT
+          value: Production
+        - name: PNR_GOLIVE_STATE_PATH
+          value: /app/state/pnr/golive-state.json
+        - name: PnrControlPlane__CrmApiEndpoint
+          value: https://crm.korenet.cloud/api/v1
+        - name: CRM__ApiKey
+          valueFrom:
+            secretKeyRef:
+              name: korenet-secrets
+              key: CRM_PAYROLL_SERVICE_KEY
+        - name: PnrControlPlane__ShadowAttestation__Completed
+          value: 'true'
+        - name: PnrControlPlane__ShadowAttestation__TeamsVisibilityPercent
+          value: '100'
+        - name: PnrControlPlane__ShadowAttestation__CrmAnchoringPercent
+          value: '100'
+        - name: PnrControlPlane__ShadowAttestation__SilentApprovals
+          value: '0'
+        - name: PnrControlPlane__ShadowAttestation__UnapprovedPayments
+          value: '0'
+        - name: PnrControlPlane__ShadowAttestation__UnverifiedReleases
+          value: '0'
+        volumeMounts:
+        - name: pnr-golive-state
+          mountPath: /app/state/pnr
+        resources:
+          requests:
+            cpu: 100m
+            memory: 256Mi
+          limits:
+            cpu: '1'
+            memory: 1Gi
+        readinessProbe:
+          httpGet:
+            path: /health
+            port: 8080
+          initialDelaySeconds: 10
+          periodSeconds: 15
+        livenessProbe:
+          httpGet:
+            path: /health
+            port: 8080
+          initialDelaySeconds: 30
+          periodSeconds: 30
+        securityContext:
+          allowPrivilegeEscalation: false
+          readOnlyRootFilesystem: false
+>>>>>>> e825439803fa980310c513c4d8e9dcba54a47a0f
       volumes:
       - name: pnr-golive-state
         persistentVolumeClaim:

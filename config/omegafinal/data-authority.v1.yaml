@@ -35,9 +35,9 @@ domains:
     owner: OWNER_REQUIRED
   - domain: TRANSACTION_TWIN
     dataClass: AUTHORITATIVE_TRANSACTIONAL
-    currentAuthority: "SQL:korenet-sql"       # cutover evidenced 2026-12-12: state_mssql.py is Mssql-only, no in-process fallback in prod path
+    currentAuthority: "IN_PROCESS:pcf"        # twin reconstructed from recorder
     targetAuthority: "SQL:korenet-sql"
-    migrationRequired: false
+    migrationRequired: true
     owner: OWNER_REQUIRED
   - domain: RECONCILIATION_STATE
     dataClass: AUTHORITATIVE_TRANSACTIONAL
@@ -47,28 +47,28 @@ domains:
     owner: OWNER_REQUIRED
   - domain: CASE_STATE
     dataClass: OPERATIONAL
-    currentAuthority: "SQL:korenet-sql"       # cutover evidenced 2026-12-12: MssqlCaseRegister/MssqlOpsCaseRegister, no in-process fallback in prod path
+    currentAuthority: "IN_PROCESS:pcf"        # opsmessaging case register
     targetAuthority: "SQL:korenet-sql"
-    migrationRequired: false
+    migrationRequired: true
     owner: OWNER_REQUIRED
   - domain: KSSCP_REGISTRY
     dataClass: CONFIGURATION
     currentAuthority: "SQL:korenet-sql"      # ksscp.registryStore defaults sqlserver; postgres provider rejected at startup (RegistryFactories.cs:50)
     targetAuthority: "SQL:korenet-sql"
-    migrationRequired: false   # flag-only correction 2026-12-12: current==target==SQL:korenet-sql, no migration outstanding                   # data-parity evidence pending DC9 reproof
+    migrationRequired: true                   # data-parity evidence pending DC9 reproof
     owner: OWNER_REQUIRED
   # Specialist workloads — approved architecture keeps these off SQL (A6)
   - domain: EVIDENCE_VAULT
     dataClass: EVIDENCE
-    currentAuthority: "BLOB_IMMUTABLE" # cutover 2026-12-12: append-only blob backing implemented (pcf/blobsink.py, korenetattest/pcf-evidence, 7y immutability)
+    currentAuthority: "IN_PROCESS:pcf"        # hash-chained vault; durable store
     targetAuthority: "BLOB_IMMUTABLE"          # pending — append-only evidence store
-    migrationRequired: false
+    migrationRequired: true
     owner: OWNER_REQUIRED
   - domain: FLIGHT_RECORDER
     dataClass: AUDIT
-    currentAuthority: "BLOB_IMMUTABLE" # cutover 2026-12-12: append-only blob backing implemented (pcf/blobsink.py, korenetattest/pcf-evidence, 7y immutability)
+    currentAuthority: "IN_PROCESS:pcf"        # JSONL recorder; durable persist pending
     targetAuthority: "BLOB_IMMUTABLE"
-    migrationRequired: false
+    migrationRequired: true
     owner: OWNER_REQUIRED
   - domain: EVENT_HISTORY
     dataClass: EVENT_HISTORY
@@ -78,7 +78,7 @@ domains:
     owner: OWNER_REQUIRED
   - domain: AUDIT_TRAIL
     dataClass: AUDIT
-    currentAuthority: "APPEND_ONLY_AUDIT_STORE" # cutover 2026-12-12: append-only blob backing implemented (pcf/blobsink.py, korenetattest/pcf-evidence, 7y immutability)
+    currentAuthority: "IN_PROCESS:pcf"
     targetAuthority: "APPEND_ONLY_AUDIT_STORE"
-    migrationRequired: false
+    migrationRequired: true
     owner: OWNER_REQUIRED

@@ -12,12 +12,12 @@ namespace Fabric.Data.Data.Configuration;
 
 // ════════════════════════════════════════════════════════════════════════════
 // Sentinel module family — entity configurations migrated from the six
-// per-project PostgreSQL OnModelCreating blocks into the shared Fabric store.
+// per-project Npgsql OnModelCreating blocks into the shared Fabric store.
 // All tables land in schema "sentinel". Provider ports applied:
 //   jsonb/text -> nvarchar(max)   bytea -> varbinary(max)
 //   numeric -> decimal           IDENTITY ALWAYS -> IDENTITY
 //   Primitive collections (List<string> etc.) map to JSON columns natively
-//   under the SQL Server provider (was text[] on PostgreSQL).
+//   under the SQL Server provider (was text[] on Npgsql).
 // ════════════════════════════════════════════════════════════════════════════
 
 // ── Sentinel.Module ─────────────────────────────────────────────────────────
@@ -163,7 +163,7 @@ public class DivergenceRecordConfiguration : IEntityTypeConfiguration<SentinelMo
 {
     public void Configure(EntityTypeBuilder<SentinelModuleEntities.DivergenceRecord> entity)
     {
-        // Was schema "sentinel_internal" on PostgreSQL — folded into "sentinel".
+        // Was schema "sentinel_internal" on Npgsql — folded into "sentinel".
         entity.ToTable("divergence_record", "sentinel");
         entity.HasKey(e => e.Id);
         entity.Property(e => e.Id).ValueGeneratedNever();
@@ -175,7 +175,7 @@ public class SentinelPatternTrackerConfiguration : IEntityTypeConfiguration<Sent
 {
     public void Configure(EntityTypeBuilder<SentinelModuleEntities.PatternTracker> entity)
     {
-        // Was schema "sentinel_internal" on PostgreSQL — folded into "sentinel".
+        // Was schema "sentinel_internal" on Npgsql — folded into "sentinel".
         entity.ToTable("pattern_tracker", "sentinel");
         entity.HasKey(e => e.Id);
         entity.Property(e => e.Id).ValueGeneratedNever();
@@ -933,7 +933,7 @@ public class EscalationEventLogConfiguration : IEntityTypeConfiguration<Sentinel
 // ── Sentinel.Core ────────────────────────────────────────────────────────────
 // Column constraints mirror Sentinel.Core.Data.SentinelDbContext.OnModelCreating.
 // Primitive List<string> properties map to JSON columns under SQL Server
-// (they were text[] on PostgreSQL); computed/dictionary members stay ignored.
+// (they were text[] on Npgsql); computed/dictionary members stay ignored.
 
 public class SentinelCoreBondConfiguration : IEntityTypeConfiguration<SentinelCoreModels.Bond>
 {

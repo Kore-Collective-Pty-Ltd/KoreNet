@@ -1,0 +1,16 @@
+bankCode: EUROCLEAR
+bankName: Euroclear Bank SA/NV
+swiftCode: MGTCBEBE
+institutionClass: CUSTODY_MAJOR
+jurisdiction:
+  country: BE
+  regulator: NBB
+  region: EMEA
+  timezone: Europe/Brussels
+  complianceFrameworks:
+  - FATF
+  - Basel III
+ledgerModel:
+  type: FRACTIONAL_RESERVE
+generatedBy: world-convergence-generator 2026-12-11
+evidenceNote: Registry-level institution record. No bank-side confirmation evidenced.

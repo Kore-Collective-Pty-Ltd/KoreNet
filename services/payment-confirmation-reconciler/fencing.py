@@ -54,7 +54,7 @@ import tempfile
 import threading
 import time
 import uuid
-from contextlib import contextmanager, closing
+from contextlib import closing, contextmanager
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any, Dict, Iterator, List, Optional
@@ -109,16 +109,30 @@ def _normalize_ado_to_odbc(dsn: str) -> str:
     if not dsn:
         return dsn
     out = dsn
-    out = re.sub(r"(?i)(?:^|;)\s*Authentication\s*=\s*Active Directory Service Principal\s*;",
-                 ";Authentication=ActiveDirectoryServicePrincipal;", out)
-    out = re.sub(r"(?i)(?:^|;)\s*Authentication\s*=\s*Active Directory Default\s*;",
-                 ";Authentication=ActiveDirectoryDefault;", out)
+    out = re.sub(
+        r"(?i)(?:^|;)\s*Authentication\s*=\s*Active Directory Service Principal\s*;",
+        ";Authentication=ActiveDirectoryServicePrincipal;",
+        out,
+    )
+    out = re.sub(
+        r"(?i)(?:^|;)\s*Authentication\s*=\s*Active Directory Default\s*;",
+        ";Authentication=ActiveDirectoryDefault;",
+        out,
+    )
     out = re.sub(r"(?i)(?:^|;)\s*User Id\s*=", ";UID=", out)
     out = re.sub(r"(?i)(?:^|;)\s*Password\s*=", ";PWD=", out)
-    out = re.sub(r"(?i)(?:^|;)\s*Encrypt\s*=\s*(True|False)\s*;",
-                 lambda m: ";Encrypt=" + ("yes" if m.group(1).lower() == "true" else "no") + ";", out)
-    out = re.sub(r"(?i)(?:^|;)\s*TrustServerCertificate\s*=\s*(True|False)\s*;",
-                 lambda m: ";TrustServerCertificate=" + ("yes" if m.group(1).lower() == "true" else "no") + ";", out)
+    out = re.sub(
+        r"(?i)(?:^|;)\s*Encrypt\s*=\s*(True|False)\s*;",
+        lambda m: ";Encrypt=" + ("yes" if m.group(1).lower() == "true" else "no") + ";",
+        out,
+    )
+    out = re.sub(
+        r"(?i)(?:^|;)\s*TrustServerCertificate\s*=\s*(True|False)\s*;",
+        lambda m: ";TrustServerCertificate="
+        + ("yes" if m.group(1).lower() == "true" else "no")
+        + ";",
+        out,
+    )
     out = re.sub(r"(?i)(?:^|;)\s*Server\s*=\s*tcp:", ";Server=", out)
     if not re.search(r"(?i)(?:^|;)\s*Driver\s*=", out):
         out = "Driver={ODBC Driver 18 for SQL Server};" + out.lstrip(";")
@@ -179,7 +193,15 @@ def _uses_entra_token(conn_string: str) -> bool:
     parts = _connection_parts(conn_string)
     auth = re.sub(r"[\s_-]+", "", parts.get("authentication", "").lower())
     trusted = parts.get("trusted_connection", "").strip().lower()
+<<<<<<< origin/main
     if auth in {"activedirectorypassword", "sqlpassword"} or trusted in {"yes", "true", "1"}:
+=======
+    if auth in {"activedirectorypassword", "sqlpassword"} or trusted in {
+        "yes",
+        "true",
+        "1",
+    }:
+>>>>>>> e825439803fa980310c513c4d8e9dcba54a47a0f
         return False
     return bool(auth) or not parts.get("uid")
 
@@ -189,8 +211,12 @@ def _without_driver_auth(conn_string: str) -> str:
     return ";".join(
         item
         for item in conn_string.split(";")
+<<<<<<< origin/main
         if item.strip()
         and item.split("=", 1)[0].strip().lower() not in excluded
+=======
+        if item.strip() and item.split("=", 1)[0].strip().lower() not in excluded
+>>>>>>> e825439803fa980310c513c4d8e9dcba54a47a0f
     )
 
 
@@ -274,9 +300,7 @@ def _file_lock(lock_path: Path) -> Iterator[None]:
 
 def _atomic_write_json(path: Path, doc: Dict[str, Any]) -> None:
     """Write JSON via tmp file + fsync + os.replace — readers never see a tear."""
-    fd, tmp = tempfile.mkstemp(
-        dir=str(path.parent), prefix=".fencing-", suffix=".tmp"
-    )
+    fd, tmp = tempfile.mkstemp(dir=str(path.parent), prefix=".fencing-", suffix=".tmp")
     try:
         with os.fdopen(fd, "w", encoding="utf-8") as fh:
             json.dump(doc, fh, indent=2, sort_keys=True, default=str)
@@ -496,7 +520,19 @@ class SqlLeaseStore(LeaseStore):
         self._table_lock = threading.Lock()
 
     def _connect(self):
+<<<<<<< origin/main
         return _pyodbc_connect(self._dsn)
+=======
+        return _pyodbc_connect(self._dsn, timeout=int(os.getenv("KORENET_SQL_LOGIN_TIMEOUT_S", "30")), autocommit=True)
+
+    def _ensure_table_once(self) -> None:
+        if self._table_ready:
+            return
+        with self._table_lock:
+            if not self._table_ready:
+                self._ensure_table()
+                self._table_ready = True
+>>>>>>> e825439803fa980310c513c4d8e9dcba54a47a0f
 
     def _ensure_table(self) -> None:
         ddl = f"""
@@ -985,7 +1021,11 @@ class SqlSubmissionJournal(SubmissionJournal):
         self._ensure_table()
 
     def _connect(self):
+<<<<<<< origin/main
         return _pyodbc_connect(self._dsn)
+=======
+        return _pyodbc_connect(self._dsn, timeout=int(os.getenv("KORENET_SQL_LOGIN_TIMEOUT_S", "30")), autocommit=True)
+>>>>>>> e825439803fa980310c513c4d8e9dcba54a47a0f
 
     def _ensure_table(self) -> None:
         ddl = f"""
@@ -1119,8 +1159,7 @@ class SqlSubmissionJournal(SubmissionJournal):
     def pending(self) -> List[JournalRecord]:
         with closing(self._connect()) as connection:
             rows = connection.execute(
-                f"SELECT {self._COLS} FROM {self._table} "
-                "WHERE status IN (?, ?)",
+                f"SELECT {self._COLS} FROM {self._table} " "WHERE status IN (?, ?)",
                 (JOURNAL_INTENT, JOURNAL_SUBMITTED),
             ).fetchall()
         return [self._row_to_record(r) for r in rows]

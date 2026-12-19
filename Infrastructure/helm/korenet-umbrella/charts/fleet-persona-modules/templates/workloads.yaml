@@ -98,6 +98,16 @@ spec:
                   name: korenet-secrets
                   key: fabric-pg-connection-string
             {{- else }}
+            - name: DATABASE_CONNECTION_STRING
+              valueFrom:
+                secretKeyRef:
+                  name: korenet-secrets
+                  key: database-connection-string
+            - name: ConnectionStrings__FabricDb
+              valueFrom:
+                secretKeyRef:
+                  name: korenet-postgres-conn
+                  key: ConnectionStrings__FabricDb
             {{- end }}
             - name: BRYAN_DB_CONNECTION_STRING
               valueFrom:

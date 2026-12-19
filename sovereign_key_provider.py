@@ -176,7 +176,11 @@ def _try_publish_sb_error(envelope: dict) -> None:
     try:
         from azure.servicebus import ServiceBusClient, ServiceBusMessage
         from azure.identity import DefaultAzureCredential
+<<<<<<< origin/main
         ns = os.environ.get("AZURE_SERVICEBUS_NAMESPACE", "korenet-sbus-alias.servicebus.windows.net")
+=======
+        ns = os.environ.get("AZURE_SERVICEBUS_NAMESPACE", "korenet-servicebus-premium.servicebus.windows.net")
+>>>>>>> e825439803fa980310c513c4d8e9dcba54a47a0f
         cred = DefaultAzureCredential()
         with ServiceBusClient(fully_qualified_namespace=ns, credential=cred) as sb_client:
             sender = sb_client.get_topic_sender("korenet-vault-errors")

@@ -541,22 +541,7 @@ class SafetyControls:
             ],
         }
         self._journal.append(rec)
-        self._audit_mirror(rec)
         return rec
-
-    def _audit_mirror(self, rec: Dict[str, Any]) -> None:
-        """Mirror journal entries to the append-only blob audit trail.
-        Never raises — the in-process journal stays the hot path."""
-        try:
-            import json as _json
-
-            from . import blobsink
-
-            sink = blobsink.shared_sink()
-            if sink is not None:
-                sink.append("audit-trail/safety-journal.jsonl", _json.dumps(rec, default=str))
-        except Exception:  # noqa: BLE001
-            pass
 
     def pause_bank_execution(self, bank: str, *, initiator: str, reason: str) -> Dict[str, Any]:
         """§129 — BANK_EXECUTION_PAUSED ≠ bank blind. Observation continues."""
@@ -570,7 +555,6 @@ class SafetyControls:
         }
         self._paused_banks[bank] = rec
         self._journal.append(rec)
-        self._audit_mirror(rec)
         return rec
 
     def execution_paused(self, bank: str) -> bool:

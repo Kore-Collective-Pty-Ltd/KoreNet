@@ -1,0 +1,16 @@
+bankCode: SNB
+bankName: Swiss National Bank
+swiftCode: SNBZCHZZ
+institutionClass: CENTRAL_BANK
+jurisdiction:
+  country: CH
+  regulator: SNB
+  region: EMEA
+  timezone: Europe/Zurich
+  complianceFrameworks:
+  - FATF
+  - Basel III
+ledgerModel:
+  type: FULL_RESERVE
+generatedBy: world-convergence-generator 2026-12-11
+evidenceNote: Registry-level institution record. No bank-side confirmation evidenced.
