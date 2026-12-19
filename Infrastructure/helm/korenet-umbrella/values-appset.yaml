@@ -13180,6 +13180,9 @@ transaction-gate:
         name: korenet-secrets
         key: storage-connection-string
 genesisblock07:
+  image:
+    repository: korenetsacr.azurecr.io/genesisblock07
+    tag: "20261213-anchor-health"
   workloadIdentity:
     enabled: true
   serviceAccount:
