@@ -19,9 +19,11 @@ import os
 from pathlib import Path
 
 import chatgpt_policy
+import delegated_workiq
 import httpx
 import jwt
-from fastapi import FastAPI, Request, Response
+from fastapi import FastAPI, HTTPException, Request, Response
+from fastapi.responses import FileResponse
 from jwt import PyJWKClient
 
 logging.basicConfig(level=logging.INFO)
@@ -35,6 +37,9 @@ CLIENT_ID = os.environ["ENTRA_CLIENT_ID"]  # app registration (client) id
 # non-ChatGPT callers.
 CONNECTOR_RESOURCE = "https://mcp-sovereign-entra.korenet.cloud/mcp"
 CONNECTOR_SCOPE = f"{CONNECTOR_RESOURCE}/user_impersonation"
+RESOURCE_METADATA = (
+    "https://mcp-sovereign-entra.korenet.cloud/.well-known/oauth-protected-resource/mcp"
+)
 ACCEPTED_AUDIENCES = {
     CLIENT_ID,
     f"api://{CLIENT_ID}",
@@ -69,6 +74,30 @@ def _json(status: int, body: dict) -> Response:
     return Response(json.dumps(body), status_code=status, media_type="application/json")
 
 
+def oauth_challenge(corr_id: str, invalid: bool = False) -> Response:
+    # RFC 9728 discovery pointer. Never reveal token details or credentials.
+    challenge = (
+        f'Bearer resource_metadata="{RESOURCE_METADATA}", scope="{CONNECTOR_SCOPE}"'
+    )
+    if invalid:
+        challenge += ', error="invalid_token"'
+    return Response(
+        json.dumps(
+            {
+                "error": "invalid token" if invalid else "missing bearer token",
+                "correlationId": corr_id,
+            }
+        ),
+        status_code=401,
+        media_type="application/json",
+        headers={
+            "WWW-Authenticate": challenge,
+            "Cache-Control": "no-store",
+            "X-Correlation-Id": corr_id,
+        },
+    )
+
+
 def audit(event: str, corr_id: str, **fields) -> None:
     log.info(
         json.dumps(
@@ -97,10 +126,15 @@ def health():
 def readyz():
     if POLICY is None:
         return _json(503, {"status": "not ready", "reason": POLICY_ERROR})
+    if os.environ.get("ENTRA_OBO_CLIENT_SECRET_FILE") and not obo_secret():
+        return _json(
+            503, {"status": "not ready", "reason": "OBO credential unavailable"}
+        )
     return {"status": "ready", "policyVersion": POLICY.version}
 
 
 @app.get("/.well-known/oauth-protected-resource")
+@app.get("/.well-known/oauth-protected-resource/mcp")
 def protected_resource():
     return {
         "resource": CONNECTOR_RESOURCE,
@@ -167,10 +201,7 @@ def ai_plugin_manifest():
         "auth": {
             "type": "oauth",
             "client_url": f"https://login.microsoftonline.com/{TENANT_ID}/oauth2/v2.0/authorize",
-            "scope": (
-                "openid profile email offline_access "
-                f"{CONNECTOR_SCOPE}"
-            ),
+            "scope": ("openid profile email offline_access " f"{CONNECTOR_SCOPE}"),
             "authorization_url": f"https://login.microsoftonline.com/{TENANT_ID}/oauth2/v2.0/authorize",
             "authorization_content_type": "application/json",
         },
@@ -182,6 +213,68 @@ def ai_plugin_manifest():
         "contact_email": "ops@korenet.cloud",
         "legal_info_url": f"{base}/health",
     }
+
+
+PLUGIN_DIR = Path(
+    os.environ.get("PLUGIN_PACKAGE_DIR", Path(__file__).resolve().parent / "plugin")
+).resolve()
+PLUGIN_ZIP = "korenet-sovereign-intelligence.zip"
+
+
+@app.get("/plugin")
+@app.get("/plugin/")
+def plugin_index():
+    """Public plugin-creator index: package URLs and connector OAuth values.
+
+    The package carries no secrets; the client secret is entered once in
+    the connector form and is never served here.
+    """
+    base = "https://mcp-sovereign-entra.korenet.cloud/plugin"
+    manifest = json.loads((PLUGIN_DIR / "plugin.json").read_text("utf-8"))
+    skills = sorted(p.parent.name for p in (PLUGIN_DIR / "skills").glob("*/SKILL.md"))
+    return {
+        "name": manifest.get("name"),
+        "version": manifest.get("version"),
+        "package": f"{base}/{PLUGIN_ZIP}",
+        "pluginJson": f"{base}/plugin.json",
+        "mcpJson": f"{base}/mcp.json",
+        "skills": {s: f"{base}/skills/{s}/SKILL.md" for s in skills},
+        "mcpServer": {
+            "url": CONNECTOR_RESOURCE,
+            "transport": "streamable-http",
+            "auth": {
+                "type": "oauth",
+                "clientId": CLIENT_ID,
+                "clientSecret": "entered in the connector form; never served",
+                "tokenEndpointAuthMethod": "client_secret_post",
+                "authorizationUrl": f"https://login.microsoftonline.com/{TENANT_ID}/oauth2/v2.0/authorize",
+                "tokenUrl": f"https://login.microsoftonline.com/{TENANT_ID}/oauth2/v2.0/token",
+                "scopes": [
+                    "openid",
+                    "profile",
+                    "email",
+                    "offline_access",
+                    CONNECTOR_SCOPE,
+                ],
+                "resource": CONNECTOR_RESOURCE,
+                "protectedResourceMetadata": RESOURCE_METADATA,
+            },
+        },
+    }
+
+
+@app.get("/plugin/{path:path}")
+def plugin_file(path: str):
+    target = (PLUGIN_DIR / path).resolve()
+    if PLUGIN_DIR not in target.parents or not target.is_file():
+        raise HTTPException(status_code=404)
+    media = {
+        ".json": "application/json",
+        ".md": "text/markdown; charset=utf-8",
+        ".zip": "application/zip",
+        ".png": "image/png",
+    }.get(target.suffix)
+    return FileResponse(target, media_type=media)
 
 
 def verify_token(token: str) -> dict:
@@ -206,6 +299,160 @@ def verify_token(token: str) -> dict:
     return claims
 
 
+async def delegated_graph_token(
+    client: httpx.AsyncClient, assertion: str, secret: str
+) -> str:
+    """Exchange a verified resource token for Graph; never return it to a caller."""
+    response = await client.post(
+        f"https://login.microsoftonline.com/{TENANT_ID}/oauth2/v2.0/token",
+        data={
+            "client_id": CLIENT_ID,
+            "client_secret": secret,
+            "grant_type": "urn:ietf:params:oauth:grant-type:jwt-bearer",
+            "requested_token_use": "on_behalf_of",
+            "assertion": assertion,
+            "scope": "https://graph.microsoft.com/.default",
+        },
+    )
+    response.raise_for_status()
+    access_token = response.json().get("access_token")
+    if not isinstance(access_token, str) or not access_token:
+        raise ValueError("Missing delegated Graph access token")
+    return access_token
+
+
+def obo_secret():
+    """Prefer the mounted, rotated Key Vault secret; never log its contents."""
+    path = os.environ.get("ENTRA_OBO_CLIENT_SECRET_FILE")
+    if path:
+        try:
+            return Path(path).read_text(encoding="utf-8").strip() or None
+        except OSError:
+            return None
+    return os.environ.get("ENTRA_OBO_CLIENT_SECRET")
+
+
+async def delegated_graph_me(
+    client: httpx.AsyncClient, assertion: str, secret: str
+) -> dict:
+    access_token = await delegated_graph_token(client, assertion, secret)
+    result = await client.get(
+        "https://graph.microsoft.com/v1.0/me",
+        params={"$select": "id,userPrincipalName"},
+        headers={"Authorization": f"Bearer {access_token}"},
+    )
+    result.raise_for_status()
+    return result.json()
+
+
+@app.get("/identity/workiq/me")
+async def workiq_identity_proof(request: Request):
+    """Opt-in operator diagnostic; no app-only fallback and no arbitrary Graph URL."""
+    corr_id = chatgpt_policy.correlation_id(
+        None, request.headers.get("x-correlation-id")
+    )
+    auth = request.headers.get("authorization", "")
+    if not auth.lower().startswith("bearer ") or not auth[7:].strip():
+        return oauth_challenge(corr_id)
+    assertion = auth[7:].strip()
+    try:
+        claims = verify_token(assertion)
+        oid = claims.get("oid")
+        if not isinstance(oid, str) or not oid:
+            raise ValueError("Missing user object ID")
+    except Exception:
+        return oauth_challenge(corr_id, invalid=True)
+
+    def outcome(status: int, state: str):
+        audit(
+            "identity.workiq.proof",
+            corr_id,
+            status=state,
+            subject={"oid": oid, "tid": TENANT_ID},
+        )
+        return Response(
+            json.dumps({"status": state, "correlationId": corr_id}),
+            status_code=status,
+            media_type="application/json",
+            headers={"Cache-Control": "no-store", "X-Correlation-Id": corr_id},
+        )
+
+    if POLICY is None:
+        return outcome(503, "POLICY_UNAVAILABLE")
+    secret = obo_secret()
+    if not secret:
+        return outcome(503, "OBO_NOT_CONFIGURED")
+    try:
+        async with httpx.AsyncClient(timeout=15.0, follow_redirects=False) as client:
+            result = await delegated_graph_me(client, assertion, secret)
+        if not isinstance(result.get("id"), str) or result["id"].lower() != oid.lower():
+            return outcome(403, "DELEGATED_IDENTITY_MISMATCH")
+    except (httpx.HTTPError, ValueError, TypeError, AttributeError):
+        return outcome(502, "DELEGATED_GRAPH_UNAVAILABLE")
+    return outcome(200, "DELEGATED_IDENTITY_VERIFIED")
+
+
+async def delegated_workiq_call(message, assertion, oid, corr_id):
+    """Only the validated caller's Graph session can serve M365 tools."""
+    name = message["params"]["name"]
+    args = message["params"].get("arguments", {}).get("args", {})
+    result = {"isError": True, "content": []}
+    state = "DELEGATED_GRAPH_UNAVAILABLE"
+    secret = obo_secret()
+    try:
+        method, path, params, body = delegated_workiq.graph_request(name, args, oid)
+        if not secret:
+            state = "OBO_NOT_CONFIGURED"
+        else:
+            async with httpx.AsyncClient(
+                timeout=30.0, follow_redirects=False
+            ) as client:
+                graph_token = await delegated_graph_token(client, assertion, secret)
+                headers = {"Authorization": f"Bearer {graph_token}"}
+                me = await client.get(
+                    delegated_workiq.GRAPH + "/me",
+                    params={"$select": "id"},
+                    headers=headers,
+                )
+                me.raise_for_status()
+                if str(me.json().get("id", "")).lower() != oid.lower():
+                    state = "DELEGATED_IDENTITY_MISMATCH"
+                else:
+                    response = await client.request(
+                        method,
+                        delegated_workiq.GRAPH + path,
+                        params=params,
+                        json=body,
+                        headers=headers,
+                    )
+                    response.raise_for_status()
+                    data = delegated_workiq.redact_links(response.json())
+                    result["isError"] = False
+                    result["content"] = [
+                        {
+                            "type": "text",
+                            "text": json.dumps({"authMode": "DELEGATED", "data": data}),
+                        }
+                    ]
+                    state = "DELEGATED_READ"
+    except (ValueError, TypeError, AttributeError):
+        state = "INVALID_DELEGATED_REQUEST"
+    except httpx.HTTPStatusError as exc:
+        if exc.response.status_code in (401, 403):
+            state = "DELEGATED_CONSENT_OR_ACCESS_REQUIRED"
+    except httpx.HTTPError:
+        pass
+    if result["isError"]:
+        result["content"] = [
+            {
+                "type": "text",
+                "text": json.dumps({"status": state, "correlationId": corr_id}),
+            }
+        ]
+    audit("identity.workiq.read", corr_id, tool=name, status=state, oid=oid)
+    return {"jsonrpc": "2.0", "id": message.get("id"), "result": result}
+
+
 async def forward(method: str, body: bytes, headers: dict) -> httpx.Response:
     async with httpx.AsyncClient(timeout=60.0) as client:
         return await client.request(method, UPSTREAM, content=body, headers=headers)
@@ -226,31 +473,21 @@ async def mcp_proxy(request: Request):
             },
         )
 
-    if request.method == "GET":
-        # No standalone SSE stream: the buffered proxy cannot hold one open and
-        # filter it. Streamable-HTTP clients fall back to POST responses.
-        return Response(status_code=405, headers={"allow": "POST, DELETE"})
-
+    corr_id = chatgpt_policy.correlation_id(None, header_corr)
     auth = request.headers.get("authorization", "")
-    if not auth.lower().startswith("bearer "):
-        return _json(401, {"error": "missing bearer token"})
+    if not auth.lower().startswith("bearer ") or not auth[7:].strip():
+        audit("chatgpt.auth.denied", corr_id, reason="missing bearer token")
+        return oauth_challenge(corr_id)
     token = auth[7:].strip()
     try:
         claims = verify_token(token)
-    except Exception as exc:
-        try:
-            unverified = jwt.decode(token, options={"verify_signature": False})
-            log.warning(
-                "token rejected: %s | iss=%s aud=%s tid=%s azp=%s",
-                exc,
-                unverified.get("iss"),
-                unverified.get("aud"),
-                unverified.get("tid"),
-                unverified.get("azp"),
-            )
-        except Exception:
-            log.warning("token rejected: %s", exc)
-        return _json(401, {"error": "invalid token", "detail": str(exc)[:120]})
+    except Exception:
+        audit("chatgpt.auth.denied", corr_id, reason="invalid bearer token")
+        return oauth_challenge(corr_id, invalid=True)
+
+    if request.method == "GET":
+        # Authenticated clients can fall back to POST; no unfiltered SSE stream.
+        return Response(status_code=405, headers={"allow": "POST, DELETE"})
 
     subject = {
         "oid": claims.get("oid"),
@@ -258,7 +495,6 @@ async def mcp_proxy(request: Request):
         "azp": claims.get("azp"),
     }
     body = await request.body()
-    corr_id = chatgpt_policy.correlation_id(None, header_corr)
 
     if request.method == "POST":
         try:
@@ -310,6 +546,35 @@ async def mcp_proxy(request: Request):
                 message = chatgpt_policy.with_correlation(message, msg_corr)
                 corr_id = msg_corr
             forwarded.append(message)
+        delegated = [
+            msg
+            for msg in forwarded
+            if msg.get("method") == "tools/call"
+            and msg["params"]["name"].startswith("m365.")
+        ]
+        if delegated:
+            # Do not send any M365 request to the privileged app-only upstream.
+            # Mixed batches are rejected before any tool executes.
+            if (
+                len(forwarded) != 1
+                or not isinstance(subject["oid"], str)
+                or not subject["oid"]
+            ):
+                return _json(
+                    400,
+                    {
+                        "error": "Delegated M365 calls require a single user-bound request",
+                        "correlationId": corr_id,
+                    },
+                )
+            reply = await delegated_workiq_call(
+                delegated[0], token, subject["oid"], corr_id
+            )
+            return Response(
+                json.dumps([reply] if isinstance(payload, list) else reply),
+                media_type="application/json",
+                headers={"Cache-Control": "no-store", "X-Correlation-Id": corr_id},
+            )
         body = json.dumps(
             forwarded if isinstance(payload, list) else forwarded[0]
         ).encode()

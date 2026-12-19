@@ -1,0 +1,27 @@
+# Owner-directed full-access grant (Bryan Maiden, 2026-12-18): the piecemeal
+# per-runbook Role/ClusterRoleBinding model (read/write fragments scattered
+# across namespaces) repeatedly blocked legitimate executor work and required
+# a new binding per operation. The runbook executor is the platform's gated
+# automation surface — every dispatch already passes the confirmation phrase,
+# PNR preflight and signed approval envelope — so the owner has directed full
+# cluster access for its service account instead of incremental RBAC.
+#
+# This binds the BUILT-IN cluster-admin ClusterRole. It supersedes, but does
+# not remove, the existing least-privilege bindings; they remain harmless.
+# Revocation of this grant = delete this ClusterRoleBinding.
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRoleBinding
+metadata:
+  name: mcp-runbook-executor-cluster-admin
+  labels:
+    app.kubernetes.io/managed-by: runbook-executor
+    korenet.io/purpose: executor-full-access
+    korenet.io/owner-directive: "2026-12-18"
+subjects:
+  - kind: ServiceAccount
+    name: mcp-runbook-executor-sa
+    namespace: korenet-copilot
+roleRef:
+  kind: ClusterRole
+  name: cluster-admin
+  apiGroup: rbac.authorization.k8s.io

@@ -153,7 +153,7 @@ global:
     ledgerFinalityConnectionString: ""
   messageBus:
     # SharedAccessKey sourced from Azure Key Vault: koreconfigsa/ServiceBus-ConnectionString
-    connectionString: "Endpoint=sb://korenet-servicebus.servicebus.windows.net/;SharedAccessKeyName=RootManageSharedAccessKey"
+    connectionString: "Endpoint=sb://korenet-sbus-alias.servicebus.windows.net/;SharedAccessKeyName=RootManageSharedAccessKey"
 
 ingress:
   enabled: true
@@ -420,7 +420,7 @@ koretradex:
   serviceAccount:
     clientId: "806affba-91cf-427b-b5bd-2442e24b4961"
   serviceBus:
-    namespaceFqdn: "korenet-servicebus.servicebus.windows.net"
+    namespaceFqdn: "korenet-sbus-alias.servicebus.windows.net"
 
 # serviceaccount.yaml uses `required` on this, so an empty default fails the
 # umbrella render outright. Value is the client id already annotated on the
@@ -676,3 +676,16 @@ ethereum-beacon:
 
 whitepapers:
   enabled: true
+
+# Watchdog runs SQL monitoring under Azure Workload Identity. The federated service
+# account annotation alone is not sufficient: the pod must carry the WI admission
+# label or the webhook never injects AZURE_CLIENT_ID / AZURE_FEDERATED_TOKEN_FILE,
+# which surfaces as WorkloadIdentityCredential authentication unavailable.
+watchdog:
+  enabled: true
+  podLabels:
+    azure.workload.identity/use: "true"
+  serviceAccount:
+    annotations:
+      azure.workload.identity/client-id: 2438044d-cb48-4287-8883-88cab2736873
+      azure.workload.identity/use: "true"

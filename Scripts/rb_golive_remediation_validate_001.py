@@ -54,7 +54,7 @@ Parameters (KORENET_RUNBOOK_PARAMETERS JSON object):
     dryRun             : optional bool (default false) — evaluate + write evidence,
                          do NOT publish the verdict event.
     approvedExecution  : required true for a non-dry-run publish.
-    namespace          : optional Service Bus namespace (default korenet-servicebus).
+    namespace          : optional Service Bus namespace (default korenet-servicebus-premium).
     topic              : optional topic name (default pnr.readiness).
     window             : optional settlement window identifier required by the
                          reconciliation/exceptions endpoints (default 24h;
@@ -76,7 +76,7 @@ from pathlib import Path
 from typing import Any
 
 RUNBOOK_ID = "RB-GOLIVE-REMEDIATION-VALIDATE-001"
-DEFAULT_NAMESPACE = "korenet-servicebus"
+DEFAULT_NAMESPACE = "korenet-servicebus-premium"
 # The readiness verdict is published to the canonical PNR event topic
 # (korenet-pnr-events) with subject=eventType (pnr.ready / pnr.not.ready) so the
 # existing PNR consumers can filter it. A standalone "pnr.readiness" topic has no

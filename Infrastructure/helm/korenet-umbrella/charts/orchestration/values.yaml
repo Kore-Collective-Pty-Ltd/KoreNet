@@ -61,6 +61,8 @@ nodeSelector: {}
 tolerations: []
 affinity: {}
 env:
+  - name: SweepWorkers__AckRetrieval__Enabled
+    value: "false"
   - name: LICK__HmacKey
     valueFrom:
       secretKeyRef:
@@ -79,7 +81,7 @@ env:
         name: korenet-secrets
         key: KORE-LICK-HMAC-KEY
   - name: AZURE_SERVICEBUS_NAMESPACE
-    value: korenet-servicebus
+    value: korenet-servicebus-premium
   - name: REDIS_HOST
     value: korenet-redis.redis.cache.windows.net
   - name: REDIS_PORT

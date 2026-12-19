@@ -29,15 +29,15 @@ registration:
     Armed under the full Tier-2 gate per owner directive 2026-11-22, with dual
     control for the ZAR 2.72bn amount. The H2H rail credential set is fully
     provisioned in koreconfigsa (STANDARD-BANK-H2H-CLIENT-ID, -CLIENT-SECRET,
-    -API-KEY, -API-BASE-URL, verified 2026-08-05). The executor handler
+    -API-KEY, -API-BASE-URL, -AUTH-URL). Updated 2026-12-14: base URL now points
+    at https://openbanking.standardbank.co.za (resolves), AUTH-URL is
+    /as/token.oauth2, and STANDARD-BANK-H2H-ARMED=true. The executor handler
     (stbPain001InnovatorsRunbook, in-process-mtls-oauth-h2h) still fails closed
-    until: (1) STANDARD-BANK-H2H-API-BASE-URL resolves - it currently names
-    api.standardbank.co.za, NXDOMAIN from public DNS and AKS; (2)
-    STANDARD-BANK-H2H-AUTH-URL is supplied - no hostname is guessed; (3) transport
-    admission is set, either StandardBankApi:TrustedTopology + KORENET_AP_NUMBER +
-    the bank's topology reference, or a bank-issued QWAC/OBWAC PKCS#12; and (4)
-    STANDARD_BANK_H2H_ARMED=true on the executor environment - the rail arm flag
-    stays disarmed until the operator sets it.
+    until transport admission is set, either StandardBankApi:TrustedTopology +
+    KORENET_AP_NUMBER + the bank's topology reference, or a bank-issued
+    QWAC/OBWAC PKCS#12 in koreconfigsa/STANDARDBANK-TRANSPORT-CERT-PFX.
+    Remaining after that: dual-control approval envelope, bank-supplied contract
+    and invoice, fresh uetr/endToEndId/messageId, PNR preflight.
 
 gate:
   confirmationPhrase: "CONFIRM RUNBOOK EXECUTION: RB-STB-PAIN001-INNOVATORS-2720M-ZAR-001"
@@ -55,10 +55,20 @@ gate:
     neither may be an agent identity.
 
 payment:
-  messageType: pain.001.001.09
-  messageName: CustomerCreditTransferInitiation
+  messageType: SUPPLIED_AT_EXECUTION
+  supportedMessageTypes:
+    - pain.001.001.09
+    - pacs.008.001.08
+  messageTypeNote: >-
+    pain.001.001.09 is the default for an on-us treasury book transfer initiated
+    by the account holder over H2H. pacs.008.001.08 (FIToFICustomerCreditTransfer)
+    is accepted when the bank's H2H channel requires the FI-side message for the
+    same on-us book leg; either way the transfer stays inside SBZAZAJJ and is
+    never SAMOS/RTGS. The messageType param selects which envelope the executor
+    builds; both must carry the same uetr/endToEndId and the same amount.
   paymentMethod: TRF
   serviceLevel: DOMESTIC_ZA
+  transferType: ON_US_BOOK_TRANSFER
   amount: "2720007000.00"
   currency: ZAR
   amountInWords: Two billion seven hundred and twenty million and seven thousand Rand
@@ -79,8 +89,9 @@ payment:
     accountType: Corporate Business Account
     agent: Standard Bank of South Africa
   note: >-
-    Debtor and creditor are both at SBZAZAJJ, so this is an on-us book transfer,
-    not a SAMOS/RTGS interbank settlement. Do not describe it as RTGS-settled.
+    Debtor and creditor are both at SBZAZAJJ, so this is an on-us book transfer
+    from the treasury account, not a SAMOS/RTGS interbank settlement. Do not
+    describe it as RTGS-settled.
 
 supportingDocuments:
   required: true
@@ -133,9 +144,12 @@ flow:
   - step: 1
     name: Initiate
     direction: KORENET_TO_BANK
-    message: pain.001.001.09
+    message: pain.001.001.09 or pacs.008.001.08
     produces: Bank-side receipt acknowledgement only.
-    note: A receipt acknowledgement is NOT acceptance and NOT settlement.
+    note: >-
+      A receipt acknowledgement is NOT acceptance and NOT settlement. The
+      messageType param selects pain.001 (customer-initiated, default) or
+      pacs.008 (FI-initiated) for the same on-us book-transfer instruction.
   - step: 2
     name: Status report
     direction: BANK_TO_KORENET
@@ -171,9 +185,11 @@ adapter:
   submitMethod: SubmitH2HPain001Async
   controller: KoreNet.API/Controllers/StandardBankIso20022Controller.cs
   route: POST /api/v1/standardbank/iso20022/initiate
-  messageType: pain.001.001.09
+  messageType: pain.001.001.09 | pacs.008.001.08
   channel: STANDARD_BANK_HOST_TO_HOST
-  initiatePath: /host-to-host/iso20022/pain001
+  initiatePath:
+    pain001: /host-to-host/iso20022/pain001
+    pacs008: /host-to-host/iso20022/pacs008
   scope: payments accounts host_to_host
   inboundRoutes:
     pain002: POST /api/v1/standardbank/iso20022/inbound/pain002
@@ -224,14 +240,14 @@ credentialReadiness:
     - koreconfigsa/standardbank-channel-id
   missing: []
   endpointReadiness:
-    apiBaseUrl: NXDOMAIN
-    oauthUrl: MISSING
+    apiBaseUrl: RESOLVES (openbanking.standardbank.co.za, verified 2026-12-14)
+    oauthUrl: PRESENT (/as/token.oauth2, verified 2026-12-14)
     required:
       - Resolvable bank-supplied H2H API base URL
       - Resolvable bank-supplied H2H OAuth token URL
     checked: >-
-      api.standardbank.co.za and identity.standardbank.co.za returned no A record;
-      an AKS curl failed before TCP connect with "Could not resolve host" on 2026-08-05.
+      openbanking.standardbank.co.za resolves from public DNS (104.17.173.38)
+      and STANDARD-BANK-H2H-AUTH-URL is populated, verified 2026-12-14.
   transportAdmission:
     status: NOT_CONFIGURED
     required:
@@ -246,11 +262,14 @@ credentialReadiness:
       This is ours to configure once the bank confirms the allowlisted AP number and
       their topology reference. It needs no new issuance from them.
   armState:
-    status: DISARMED
-    note: The H2H rail defaults disarmed and cannot transmit until separately armed.
+    status: ARMED (STANDARD-BANK-H2H-ARMED=true, verified 2026-12-14)
+    note: >-
+      The rail is armed. Remaining closers: transport admission (trusted
+      topology or bank-issued cert) plus the Tier-2 human gates.
 
 requiredParams:
   - tenant
+  - messageType
   - uetr
   - endToEndId
   - messageId
@@ -266,6 +285,8 @@ requiredParams:
   - executionIntentObject
 
 validation:
+  - messageType must be pain.001.001.09 or pacs.008.001.08; reject anything else.
+  - The initiate path must match the selected messageType (pain001 vs pacs008).
   - Amount must equal 2720007000.00 ZAR exactly; reject any rounding or adjustment.
   - Amount must be parsed as an exact decimal, never a float.
   - creditorAccount must equal 020739273 at branch 011842.

@@ -55,11 +55,11 @@
       "SOURCE_HOST": "Source PostgreSQL server hostname or IP address",
       "SOURCE_DB": "Source database name",
       "SOURCE_USER": "Source database username with replication privileges",
-      "SOURCE_PASSWORD": "Source database password",
+      "SOURCE_PASSWORD": "<redacted:rotate>",
       "TARGET_HOST": "Target Azure PostgreSQL Flexible Server FQDN",
       "TARGET_DB": "Target database name",
       "TARGET_USER": "Target database admin username",
-      "TARGET_PASSWORD": "Target database admin password"
+      "TARGET_PASSWORD": "<redacted:rotate>"
     },
     "requirements": {
       "source": {

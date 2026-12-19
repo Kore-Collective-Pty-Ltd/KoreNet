@@ -248,6 +248,7 @@ async def search_by_uetr(uetr: str, source: str = "engines_router") -> UetrSearc
                 currency = row["currency"]
                 beneficiary_name = row["beneficiary_name"]
                 beneficiary_account = row["beneficiary_account"]
+                sender_bic = None
                 beneficiary_bic = row["beneficiary_bic"]
                 # metadata is raw JSON text — parse defensively; a malformed
                 # payload must not fail the whole lookup (JSON_VALUE throws

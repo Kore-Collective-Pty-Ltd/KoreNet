@@ -295,10 +295,12 @@ namespace KoreNet.API.Controllers
         public async Task<IActionResult> BankWebhook([FromBody] JsonElement request)
         {
             var configuration = HttpContext.RequestServices.GetService<IConfiguration>();
-            var webhookSecret = configuration?["Bank:WebhookSecret"]
+            var webhookSecret = Environment.GetEnvironmentVariable("BANK_WEBHOOK_SECRET")
+                             ?? Environment.GetEnvironmentVariable("V1_BANK_WEBHOOK_SECRET")
+                             ?? configuration?["Bank:WebhookSecret"]
                              ?? configuration?["V1:BankWebhookSecret"]
-                             ?? Environment.GetEnvironmentVariable("BANK_WEBHOOK_SECRET")
-                             ?? Environment.GetEnvironmentVariable("V1_BANK_WEBHOOK_SECRET");
+                             ?? (configuration is null ? null : await KoreNet.API.Auth.WebhookSecretResolver.ResolveAsync(
+                                 null, null, "BANK-WEBHOOK-SECRET", configuration, _logger));
 
             if (string.IsNullOrWhiteSpace(webhookSecret))
             {

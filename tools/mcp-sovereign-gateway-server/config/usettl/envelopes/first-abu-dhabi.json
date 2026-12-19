@@ -1,0 +1,99 @@
+{
+  "schemaVersion": "777.1.1",
+  "eventType": "usettl.member.node.state",
+  "eventVersion": 1,
+  "sourceSystem": "usettl",
+  "sourceRecordId": "first-abu-dhabi:BAP-NBADOMAS-KORE-TREASURY-AE-001",
+  "sourceRecordType": "usettl-member-bank-root",
+  "category": "usettl-membership",
+  "subcategory": "member-node-state",
+  "entityOrCustomerId": "NBADOMAS",
+  "koreId": null,
+  "relationshipIds": [
+    "BAP-NBADOMAS-KORE-TREASURY-AE-001",
+    "NBADOMAS"
+  ],
+  "projectId": "usettl-member-registry",
+  "releaseId": "777.1.1",
+  "releaseClass": "777",
+  "environment": "production",
+  "causationId": null,
+  "status": "ADMITTED",
+  "evidenceState": "WAITING_FOR_SOURCE",
+  "memberNode": {
+    "state": "BLOCKED",
+    "institutionId": "NBADOMAS",
+    "nodeId": "first-abu-dhabi",
+    "pairingId": "BAP-NBADOMAS-KORE-TREASURY-AE-001",
+    "signoffEvidenceRefs": [],
+    "runtimeConnectivityVerified": false,
+    "live": false,
+    "blockedReasons": [
+      "NO_PAIRING_MANIFEST_ON_DISK",
+      "AGENT_NODE_DESK_DECLARED_NOT_OBSERVED",
+      "BANK_RUNTIME_CONNECTIVITY_NOT_VERIFIED"
+    ],
+    "agentNode": "first-abu-dhabi-agent-node"
+  },
+  "payload": {
+    "member": {
+      "bankNodeId": "first-abu-dhabi",
+      "bic": "NBADOMAS",
+      "bankName": "First Abu Dhabi",
+      "jurisdiction": "AE",
+      "membership": "ADMITTED",
+      "pairingId": "BAP-NBADOMAS-KORE-TREASURY-AE-001",
+      "routes": [
+        "SWIFT",
+        "RTGS"
+      ],
+      "registryEvidenceLabel": "signed-manifest"
+    },
+    "pairingManifest": {
+      "present": false
+    },
+    "agentNodeDesk": {
+      "declared": true,
+      "name": "first-abu-dhabi-agent-node",
+      "namespace": "bank-nbadomas",
+      "cluster": "aks-korenet-banks-uaenorth",
+      "deploymentEvidence": "DECLARED_ONLY",
+      "note": "KoreNet-side agent node; does not imply bank control or bank runtime connectivity."
+    }
+  },
+  "evidenceRefs": [
+    {
+      "ref": "config/usettl/member-bank-roots.json",
+      "sha256": "e94af6deda749c6e533f11c182fea6c8cfb683e927e7e427d31450e12dadbb8e",
+      "kind": "usettl-member-registry",
+      "pointer": "/members/32"
+    },
+    {
+      "ref": "config/desired-state/cluster-uaenorth.banks.json",
+      "sha256": "b77f9bb298a731cf7fbb00cc3370ce9c6ed7ede11ec39122c6bb087a1b0ebc2d",
+      "kind": "desired-state-bank-desk",
+      "pointer": "Components[Name=first-abu-dhabi-agent-node]"
+    }
+  ],
+  "receiptRefs": [],
+  "security": {
+    "classification": "CONFIDENTIAL",
+    "containsSecrets": false,
+    "containsPii": false,
+    "signatureState": "UNSIGNED"
+  },
+  "routing": {
+    "subject": "usettl.member.node.state",
+    "partitionKey": "first-abu-dhabi",
+    "namespace": "korenet-servicebus-premium",
+    "topic": "usettl-member-events",
+    "messageIdSource": "eventId",
+    "publishState": "PUBLISHABLE",
+    "topicNote": "Provisioned by infra/bicep/usettl-member-servicebus.bicep; publish receipts are recorded under artifacts/usettl/member-envelope-publish."
+  },
+  "eventId": "758f0091-e46e-53d9-ae1c-0848ef0d3b4d",
+  "eventTimeUtc": "2026-12-01T10:23:37Z",
+  "correlationId": "51fbacfd-ab8e-548d-876c-e6085141bab5",
+  "runId": "b4bb66ec-8ad9-5c7e-bb0b-f5bf07d2d755",
+  "idempotencyKey": "af7d5cd3e6ed9faf5b858c01ffc7c8ccc6629129b1097c84e2af2d6da8a76865"
+}

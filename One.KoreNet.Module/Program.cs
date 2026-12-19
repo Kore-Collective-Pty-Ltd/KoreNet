@@ -50,7 +50,7 @@ builder.Services.AddGrpc();
 builder.Services.AddGrpcReflection();
 builder.Services.AddHealthChecks();
 builder.Services.AddHttpClient();
-builder.Services.AddScoped<IUnifiedDashboardService, UnifiedDashboardService>();
+builder.Services.AddScoped<IUnifiedDashboardService, RealUnifiedDashboardService>();
 builder.Services.AddCommonFabric(builder.Configuration);
 
 // Sovereign-tier profile resolver (quantum-master-sovereign / quantum-sovereign /

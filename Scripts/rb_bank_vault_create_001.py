@@ -10,6 +10,7 @@ from __future__ import annotations
 
 import json
 import os
+import sys
 import re
 from datetime import datetime, timezone
 from typing import Any
@@ -22,6 +23,18 @@ DECLARATION_ROOT = "config/vaults/"
 VAULT_ID_PATTERN = re.compile(r"^[A-Z0-9][A-Z0-9_-]{2,63}$")
 CURRENCY_PATTERN = re.compile(r"^[A-Z]{3}$")
 BIC_PATTERN = re.compile(r"^[A-Z]{6}[A-Z0-9]{2}([A-Z0-9]{3})?$")
+
+# Non-ISO token instruments are not generally accepted. M1 is admitted only
+# when the reviewed declaration binds it to the canonical KoreChain KUSDv2
+# contract, chain and decimals; this prevents a ticker-only token claim.
+CANONICAL_TOKEN_CURRENCIES = {
+    "M1": {
+        "chainId": 7777,
+        "contract": "0x7ac4ed71f628501c596eec7fc7cc367bbe2a6df9",
+        "decimals": 6,
+        "tokenSymbol": "kusdv2",
+    }
+}
 
 # Any of these in the parameter object means the caller is trying to fund or
 # unlock through a creation runbook. Refuse rather than silently ignore.
@@ -49,34 +62,42 @@ VAULT_TYPES = {
     "reserve": 4,
     "perpetual": 5,
     "callable": 6,
+    "operational": 7,
 }
 
 INSERT_VAULT_SQL = r"""
-INSERT INTO public."Vaults" (
-    "Id", "OwnerId", "Balance", "VaultType", "OrganizationType",
-    "IsPayLockXVault", "MultiSigThreshold", "AuthorizedSigners",
-    "WeeklyLimit", "DailyLimit", "PerTxLimit", "RegulatoryComplianceLevel",
-    "CreatedAt", "LastModified", "AuditTrail", "IsLocked", "Currency",
-    "VaultName", "PairedWallets", "IssuedCards", "IntegrationTags"
-) VALUES (
-    %s, %s, 0, %s, 0, FALSE, 1, '{}', 0, 0, 0, 'QUARANTINED',
-    NOW(), NOW(), %s, TRUE, %s, %s, '{}', '{}', %s
-) ON CONFLICT ("Id") DO NOTHING
+INSERT INTO fabric.Vaults (
+    Id, Balance, EncryptedOwnerId, VaultType, IsPayLockXVault, MultiSigThreshold,
+    AuthorizedSigners, WeeklyLimit, DailyLimit, PerTxLimit, CallableInsuranceBondId,
+    Jurisdiction, RegulatoryComplianceLevel, CreatedAt, LastModified, AuditTrail,
+    IsLocked, Currency, VaultName, PairedWallets, IssuedCards, OwnerId,
+    OrganizationType, EnableInfinityFeatures, EnableDrawdownManagement,
+    EnableImmediateSettlement, Custodian, IntegrationTags, SecondaryCustodians,
+    JointOwners, OwnershipTier, OwnershipEvidenceRef
+)
+SELECT ?, 0, NULL, ?, 0, 1,
+       '[]', 0, 0, 0, NULL,
+       NULL, 'QUARANTINED', SYSUTCDATETIME(), SYSUTCDATETIME(), ?,
+       1, ?, ?, '[]', '[]', ?,
+       0, 0, 0,
+       0, '', ?, '[]',
+       '[]', 0, ''
+WHERE NOT EXISTS (SELECT 1 FROM fabric.Vaults WHERE Id = ?)
 """
 
 INSERT_BALANCE_SQL = r"""
-INSERT INTO public."VaultBalances"
-    ("VaultId", "Currency", "AvailableBalance", "ReservedBalance", "UpdatedAt")
-VALUES (%s, %s, 0, 0, NOW())
-ON CONFLICT ("VaultId") DO NOTHING
+INSERT INTO fabric.VaultBalances
+    (VaultId, Currency, AvailableBalance, ReservedBalance, UpdatedAt)
+SELECT ?, ?, 0, 0, SYSUTCDATETIME()
+WHERE NOT EXISTS (SELECT 1 FROM fabric.VaultBalances WHERE VaultId = ?)
 """
 
 VERIFY_SQL = r"""
-SELECT v."Balance", v."IsLocked", v."Currency", v."DailyLimit", v."PerTxLimit",
-       v."WeeklyLimit", b."AvailableBalance", b."ReservedBalance"
-  FROM public."Vaults" v
-  JOIN public."VaultBalances" b ON b."VaultId" = v."Id"
- WHERE v."Id" = %s
+SELECT v.Balance, v.IsLocked, v.Currency, v.DailyLimit, v.PerTxLimit,
+       v.WeeklyLimit, b.AvailableBalance, b.ReservedBalance
+  FROM fabric.Vaults v
+  JOIN fabric.VaultBalances b ON b.VaultId = v.Id
+ WHERE v.Id = ?
 """
 
 
@@ -168,6 +189,41 @@ def load_declaration(parameters: dict[str, Any], correlation_id: str) -> dict[st
     return declaration
 
 
+def validate_currency_binding(
+    currency: str, entry: dict[str, Any], correlation_id: str
+) -> None:
+    if CURRENCY_PATTERN.match(currency):
+        if currency == "XXX":
+            fail(correlation_id, "a deliberately created vault must state a real currency")
+        return
+
+    required = CANONICAL_TOKEN_CURRENCIES.get(currency)
+    if required is None:
+        fail(
+            correlation_id,
+            "currency must be an ISO 4217 alphabetic code or a canonical token instrument",
+            currency=currency,
+        )
+
+    asset = entry.get("asset")
+    if not isinstance(asset, dict):
+        fail(correlation_id, "token currency requires a declared asset binding", currency=currency)
+    actual = {
+        "chainId": asset.get("chainId"),
+        "contract": str(asset.get("contract") or "").lower(),
+        "decimals": asset.get("decimals"),
+        "tokenSymbol": str(asset.get("tokenSymbol") or "").lower(),
+    }
+    if actual != required:
+        fail(
+            correlation_id,
+            "token currency asset binding is not canonical",
+            currency=currency,
+            required=required,
+            actual=actual,
+        )
+
+
 def resolve_declared_vault(
     declaration: dict[str, Any], parameters: dict[str, Any], correlation_id: str
 ) -> dict[str, Any]:
@@ -199,10 +255,8 @@ def resolve_declared_vault(
     entry = declared[0]
 
     currency = parameters.get("currency") or entry.get("currency")
-    if not isinstance(currency, str) or not CURRENCY_PATTERN.match(currency):
-        fail(correlation_id, "currency must be an ISO 4217 alphabetic code")
-    if currency == "XXX":
-        fail(correlation_id, "a deliberately created vault must state a real currency")
+    if not isinstance(currency, str) or not currency:
+        fail(correlation_id, "currency is required")
     if currency != entry.get("currency"):
         fail(
             correlation_id,
@@ -210,6 +264,7 @@ def resolve_declared_vault(
             requested=currency,
             declared=entry.get("currency"),
         )
+    validate_currency_binding(currency, entry, correlation_id)
 
     type_name = str(entry.get("vault_type") or "standard").strip().lower()
     if type_name not in VAULT_TYPES:
@@ -220,8 +275,8 @@ def resolve_declared_vault(
         "bic": bic,
         "currency": currency,
         "vaultType": VAULT_TYPES[type_name],
-        "vaultName": entry.get("bank_name") or declaration.get("bank", {}).get("name") or vault_id,
-        "ownerId": parameters.get("ownerId") if isinstance(parameters.get("ownerId"), str) else "",
+        "vaultName": entry.get("vault_name") or entry.get("bank_name") or declaration.get("bank", {}).get("name") or vault_id,
+        "ownerId": parameters.get("ownerId") if isinstance(parameters.get("ownerId"), str) else str(declaration.get("ownerEntity") or ""),
     }
 
 
@@ -235,117 +290,123 @@ def run() -> None:
     connection_string = os.environ.get("KORENET_PG_CONNECTION_STRING", "")
     if not connection_string:
         fail(correlation_id, "KORENET_PG_CONNECTION_STRING is required")
+    repo_root = os.environ.get("KORENET_REPO_ROOT", os.getcwd())
+    if repo_root not in sys.path:
+        sys.path.insert(0, repo_root)
     try:
-        import psycopg2
+        from korenet_infrastructure.persistence.sync_ledger_schema import pyodbc_connect
     except ImportError as exc:
-        fail(correlation_id, "psycopg2 is required", error=str(exc))
+        fail(correlation_id, "canonical pyodbc connector is required", error=str(exc))
 
-    with psycopg2.connect(connection_string) as connection:
-        connection.set_session(
-            isolation_level="SERIALIZABLE", readonly=not should_execute
+    connection = pyodbc_connect(connection_string, timeout=60)
+    try:
+        connection.autocommit = False
+        cursor = connection.cursor()
+        cursor.execute("SET TRANSACTION ISOLATION LEVEL SERIALIZABLE")
+        cursor.execute(
+            'SELECT 1 FROM fabric.Vaults WHERE Id = ?', (plan["vaultId"],)
         )
-        with connection.cursor() as cursor:
-            cursor.execute(
-                'SELECT 1 FROM public."Vaults" WHERE "Id" = %s', (plan["vaultId"],)
+        already_exists = cursor.fetchone() is not None
+
+        if not should_execute:
+            emit(
+                "DRY_RUN",
+                correlation_id,
+                "vault creation plan generated",
+                alreadyExists=already_exists,
+                plan=plan,
             )
-            already_exists = cursor.fetchone() is not None
+            connection.rollback()
+            return
 
-            if not should_execute:
-                emit(
-                    "DRY_RUN",
-                    correlation_id,
-                    "vault creation plan generated",
-                    alreadyExists=already_exists,
-                    plan=plan,
-                )
-                connection.rollback()
-                return
-
-            if already_exists:
-                connection.rollback()
-                emit(
-                    "COMPLETED",
-                    correlation_id,
-                    "vault already exists; nothing to create",
-                    createdVaults=0,
-                    vaultId=plan["vaultId"],
-                )
-                return
-
-            audit = json.dumps(
-                {
-                    "event": "BANK_VAULT_CREATED_ZERO_BALANCE_LOCKED",
-                    "correlationId": correlation_id,
-                    "swiftBic": plan["bic"],
-                    "declarationRef": parameters.get("bankDeclarationRef"),
-                },
-                separators=(",", ":"),
-            )
-            tags = [
-                "bank-vault-create",
-                "zero-balance",
-                "locked",
-                f"bic-{plan['bic'].lower()}",
-            ]
-            cursor.execute(
-                INSERT_VAULT_SQL,
-                (
-                    plan["vaultId"],
-                    plan["ownerId"],
-                    plan["vaultType"],
-                    audit,
-                    plan["currency"],
-                    plan["vaultName"],
-                    tags,
-                ),
-            )
-            if cursor.rowcount != 1:
-                connection.rollback()
-                fail(correlation_id, "vault insert did not affect exactly one row")
-
-            cursor.execute(INSERT_BALANCE_SQL, (plan["vaultId"], plan["currency"]))
-            if cursor.rowcount != 1:
-                connection.rollback()
-                fail(correlation_id, "balance insert did not affect exactly one row")
-
-            cursor.execute(VERIFY_SQL, (plan["vaultId"],))
-            row = cursor.fetchone()
-            if row is None:
-                connection.rollback()
-                fail(correlation_id, "created vault could not be read back")
-            balance, is_locked, currency, daily, per_tx, weekly, available, reserved = row
-            if (
-                balance != 0
-                or available != 0
-                or reserved != 0
-                or not is_locked
-                or currency != plan["currency"]
-                or daily != 0
-                or per_tx != 0
-                or weekly != 0
-            ):
-                connection.rollback()
-                fail(
-                    correlation_id,
-                    "post-create invariant failed",
-                    balance=balance,
-                    isLocked=is_locked,
-                    currency=currency,
-                    availableBalance=available,
-                    reservedBalance=reserved,
-                )
-
-            connection.commit()
+        if already_exists:
+            connection.rollback()
             emit(
                 "COMPLETED",
                 correlation_id,
-                "bank vault created locked at zero balance",
-                createdVaults=1,
+                "vault already exists; nothing to create",
+                createdVaults=0,
                 vaultId=plan["vaultId"],
-                swiftBic=plan["bic"],
-                currency=plan["currency"],
-                isLocked=True,
             )
+            return
+
+        audit = json.dumps(
+            {
+                "event": "BANK_VAULT_CREATED_ZERO_BALANCE_LOCKED",
+                "correlationId": correlation_id,
+                "swiftBic": plan["bic"],
+                "declarationRef": parameters.get("bankDeclarationRef"),
+            },
+            separators=(",", ":"),
+        )
+        tags = [
+            "bank-vault-create",
+            "zero-balance",
+            "locked",
+            f"bic-{plan['bic'].lower()}",
+        ]
+        cursor.execute(
+            INSERT_VAULT_SQL,
+            (
+                plan["vaultId"],
+                plan["vaultType"],
+                audit,
+                plan["currency"],
+                plan["vaultName"],
+                plan["ownerId"],
+                json.dumps(tags),
+                plan["vaultId"],
+            ),
+        )
+        if cursor.rowcount != 1:
+            connection.rollback()
+            fail(correlation_id, "vault insert did not affect exactly one row")
+
+        cursor.execute(INSERT_BALANCE_SQL, (plan["vaultId"], plan["currency"], plan["vaultId"]))
+        if cursor.rowcount != 1:
+            connection.rollback()
+            fail(correlation_id, "balance insert did not affect exactly one row")
+
+        cursor.execute(VERIFY_SQL, (plan["vaultId"],))
+        row = cursor.fetchone()
+        if row is None:
+            connection.rollback()
+            fail(correlation_id, "created vault could not be read back")
+        balance, is_locked, currency, daily, per_tx, weekly, available, reserved = row
+        if (
+            balance != 0
+            or available != 0
+            or reserved != 0
+            or not is_locked
+            or currency != plan["currency"]
+            or daily != 0
+            or per_tx != 0
+            or weekly != 0
+        ):
+            connection.rollback()
+            fail(
+                correlation_id,
+                "post-create invariant failed",
+                balance=balance,
+                isLocked=is_locked,
+                currency=currency,
+                availableBalance=available,
+                reservedBalance=reserved,
+            )
+
+        connection.commit()
+        emit(
+            "COMPLETED",
+            correlation_id,
+            "bank vault created locked at zero balance",
+            createdVaults=1,
+            vaultId=plan["vaultId"],
+            swiftBic=plan["bic"],
+            currency=plan["currency"],
+            isLocked=True,
+        )
+    finally:
+        connection.close()
 
 
 if __name__ == "__main__":

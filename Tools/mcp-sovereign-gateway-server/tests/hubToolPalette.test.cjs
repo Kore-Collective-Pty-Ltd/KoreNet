@@ -1,0 +1,91 @@
+const { test } = require('node:test');
+const assert = require('node:assert/strict');
+const express = require('express');
+const { AsyncLocalStorage } = require('node:async_hooks');
+const { McpServer } = require('@modelcontextprotocol/sdk/server/mcp.js');
+const { Client } = require('@modelcontextprotocol/sdk/client/index.js');
+const { InMemoryTransport } = require('@modelcontextprotocol/sdk/inMemory.js');
+const { StreamableHTTPClientTransport } = require('@modelcontextprotocol/sdk/client/streamableHttp.js');
+const { ToolListChangedNotificationSchema } = require('@modelcontextprotocol/sdk/types.js');
+const { prepareHubToolPalette } = require('../dist/hubToolPalette.js');
+const { createSessionfulMcpHandler } = require('../dist/hubSessions.js');
+const parse = result => JSON.parse(result.content[0].text);
+function makeServer(calls = [], enabled = true) {
+  const server = new McpServer({ name: 'test-hub', version: '1.0.0' });
+  const palette = prepareHubToolPalette(server);
+  server.tool('korenet_discover', 'Discover fleet', {}, async () => ({ content: [] }));
+  server.tool('azure_health', 'Azure subscription health', {}, async () => ({ content: [] }));
+  server.tool('sql_health', 'SQL connection health', {}, async () => ({ content: [] }));
+  palette.install({ enabled, discover: async (name, cursor) => {
+    if (name === 'broken') throw new Error('unreachable');
+    return { tools: [{ name: 'upstream_read', description: 'Read upstream health', inputSchema: { type: 'object', properties: { id: { type: 'string' } } } }], nextCursor: cursor ? undefined : 'page2' };
+  }, call: async (server, name, args) => { calls.push({ server, name, args }); return { ok: true }; }, audit: () => {} });
+  return server;
+}
+async function connect(t, server) {
+  const [a, b] = InMemoryTransport.createLinkedPair();
+  const client = new Client({ name: 'test', version: '1.0.0' });
+  await Promise.all([server.connect(a), client.connect(b)]);
+  t.after(async () => { await client.close(); await server.close(); }); return client;
+}
+test('small pinned palette searches complete gateway catalogue and swaps native tools', async t => {
+  const client = await connect(t, makeServer());
+  let notifications = 0;
+  client.setNotificationHandler(ToolListChangedNotificationSchema, async () => { notifications++; });
+  assert.equal((await client.listTools()).tools.some(x => x.name === 'azure_health'), false);
+  const found = parse(await client.callTool({ name: 'hub_search_tools', arguments: { query: 'Azure' } }));
+  assert.equal(found.tools[0].name, 'azure_health'); assert.equal(found.catalogueSize, 3);
+  const changed = parse(await client.callTool({ name: 'hub_swap_tools', arguments: { names: ['azure_health'], expectedRevision: found.revision } }));
+  assert.equal(changed.authorizationChanged, false);
+  assert.ok((await client.listTools()).tools.some(x => x.name === 'azure_health'));
+  await client.callTool({ name: 'hub_swap_tools', arguments: { names: ['sql_health'], expectedRevision: changed.revision } });
+  const names = (await client.listTools()).tools.map(x => x.name);
+  assert.ok(names.includes('sql_health')); assert.ok(!names.includes('azure_health')); assert.ok(names.includes('hub_search_tools'));
+  assert.ok(notifications > 0);
+});
+test('stale and unknown selections leave active palette untouched', async t => {
+  const client = await connect(t, makeServer());
+  assert.equal(parse(await client.callTool({ name: 'hub_swap_tools', arguments: { names: ['missing'], expectedRevision: 0 } })).status, 'UNKNOWN_TOOLS');
+  assert.equal(parse(await client.callTool({ name: 'hub_swap_tools', arguments: { names: ['sql_health'], expectedRevision: 1 } })).status, 'STALE_SELECTION');
+  assert.equal((await client.listTools()).tools.some(x => x.name === 'sql_health'), false);
+});
+test('separate MCP sessions cannot affect each other', async t => {
+  const a = await connect(t, makeServer()), b = await connect(t, makeServer());
+  await a.callTool({ name: 'hub_swap_tools', arguments: { names: ['sql_health'], expectedRevision: 0 } });
+  assert.ok((await a.listTools()).tools.some(x => x.name === 'sql_health'));
+  assert.equal((await b.listTools()).tools.some(x => x.name === 'sql_health'), false);
+});
+test('upstream discovery is paginated, selection is inert and calls use existing transport', async t => {
+  const calls = []; const client = await connect(t, makeServer(calls));
+  const discovery = parse(await client.callTool({ name: 'hub_discover_server', arguments: { server: 'sql' } }));
+  assert.equal(discovery.nextCursor, 'page2'); assert.equal(calls.length, 0);
+  const name = discovery.added[0];
+  assert.equal((await client.listTools()).tools.some(x => x.name === name), false);
+  await client.callTool({ name: 'hub_swap_tools', arguments: { names: [name], expectedRevision: discovery.revision } });
+  assert.equal(calls.length, 0);
+  await client.callTool({ name, arguments: { args: { id: 'record-1' } } });
+  assert.deepEqual(calls, [{ server: 'sql', name: 'upstream_read', args: { id: 'record-1' } }]);
+  const failed = await client.callTool({ name: 'hub_discover_server', arguments: { server: 'broken' } });
+  assert.equal(failed.isError, true);
+});
+test('feature off preserves the full original list', async t => {
+  const client = await connect(t, makeServer([], false));
+  assert.deepEqual((await client.listTools()).tools.map(x => x.name).sort(), ['azure_health', 'korenet_discover', 'sql_health']);
+});
+test('HTTP palette persists across requests and rejects another authenticated principal', { timeout: 10000 }, async t => {
+  const identity = new AsyncLocalStorage();
+  const handler = createSessionfulMcpHandler({ createServer: () => makeServer(), principal: () => identity.getStore(), maxSessions: 2 });
+  const app = express(); app.use(express.json());
+  app.all('/mcp', (req, res) => identity.run(req.header('test-principal'), () => handler(req, res).catch(() => { if (!res.headersSent) res.status(500).end(); })));
+  const server = app.listen(0, '127.0.0.1'); await new Promise(r => server.once('listening', r));
+  const url = new URL(`http://127.0.0.1:${server.address().port}/mcp`);
+  const transport = new StreamableHTTPClientTransport(url, { requestInit: { headers: { 'test-principal': 'user-a' } } });
+  const client = new Client({ name: 'http-test', version: '1.0.0' }); await client.connect(transport);
+  t.after(async () => { await transport.terminateSession(); await client.close(); server.closeAllConnections(); await new Promise(r => server.close(r)); });
+  await client.callTool({ name: 'hub_swap_tools', arguments: { names: ['azure_health'], expectedRevision: 0 } });
+  assert.ok((await client.listTools()).tools.some(x => x.name === 'azure_health'));
+  const denied = await fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json', 'mcp-session-id': transport.sessionId, 'test-principal': 'user-b' }, body: JSON.stringify({ jsonrpc: '2.0', id: 10, method: 'tools/list' }) });
+  assert.equal(denied.status, 403);
+  const noSession = await fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json', 'test-principal': 'user-a' }, body: JSON.stringify({ jsonrpc: '2.0', id: 11, method: 'tools/list' }) });
+  assert.equal(noSession.status, 400);
+});
