@@ -1,0 +1,55 @@
+runbookId: RB-M1-MINT-OMEGA777-001
+version: "1.0.0"
+status: ACTIVE
+title: Mint Declared M1 to OMEGA777 Bound KoreChain Address (Fiat-Backed Ordering)
+risk: CRITICAL
+confirmationPhrase: "CONFIRM RUNBOOK EXECUTION: RB-M1-MINT-OMEGA777-001"
+
+contract:
+  movesMoney: true
+  createsNonZeroBalance: true
+  chainWrites: true
+  idempotent: true
+  pnrPreflightRequired: true
+  approvalEnvelopeRequired: true
+  executionIntentRequired: true
+  dryRunByDefault: false
+  amendedBy: owner-directive-2026-12-19
+  executablePosture: live-production
+
+requiredParameters: [executionIntentObject]
+optionalParameters: [execute, vaultDeclarationRef]
+
+executionIntent:
+  runbookId: RB-M1-MINT-OMEGA777-001
+  requestedAction: MINT_DECLARED_M1_TO_BOUND_KORECHAIN_ADDRESS
+
+mintPolicy:
+  chainId: 7777
+  rpcUrl: https://rpc.korenet.cloud
+  tokenContract: "0x7AC4eD71F628501C596eeC7fC7Cc367bbe2a6df9"
+  mintFunction: "mint(address,uint256,string)"
+  mintSelector: "0xd3fc9864"
+  tokenDecimals: 6
+  amountSource: declaration-only
+  recipientSource: declaration-bound-address-only
+  fiatBackingRequiredFirst: true
+  fiatBackingExactMatch: true
+  simulationBeforeBroadcast: true
+  postMintBalanceVerification: true
+  mintAuthorityKeyCustody: koreconfigsa/KORECHAIN-M1-MINT-AUTHORITY-KEY
+  keyMaterialInEvidence: never
+  declarationRoot: config/vaults/
+
+refuses:
+  - Any parameter naming an amount, recipient address or key material.
+  - Minting when the fiat vault leg does not hold exactly the declared USD amount.
+  - Minting when the bound address already holds an unexpected non-zero balance.
+  - Broadcasting a transaction whose simulation reverts.
+  - Any chain other than chainId 7777.
+
+evidence:
+  recordsTxHash: true
+  recordsBlockNumber: true
+  recordsDerivedAddressOnly: true
+  recordsProvenanceString: true
