@@ -187,9 +187,7 @@ env:
   - name: HTTP_PORT
     value: '8080'
   - name: Fleet__ApiBaseUrl
-    # Heartbeat write/read contract lives in the FastAPI app (anonymous fleet
-    # heartbeat router + scaffold snapshot). korenet-api (.NET) 401s these paths.
-    value: http://fastapi:8080
+    value: http://korenet-api:8080
   - name: Fleet__HeartbeatIntervalSeconds
     value: '120'
   - name: Fleet__HeartbeatReporterEnabled
