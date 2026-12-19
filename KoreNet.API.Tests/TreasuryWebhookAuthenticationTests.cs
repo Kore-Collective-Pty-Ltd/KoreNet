@@ -53,6 +53,10 @@ public sealed class TreasuryWebhookAuthenticationTests
         reservations.Setup(service => service.CommitReservationAsync(transfer.ReservationId))
             .ReturnsAsync(new TreasuryReservation());
         controller.Request.Headers["X-Treasury-Signature"] = Sign(payload, key);
+        // The verifier signs the raw request body — the test must supply the
+        // exact bytes it signed, same as a real sender.
+        controller.Request.Body = new System.IO.MemoryStream(
+            Encoding.UTF8.GetBytes(JsonSerializer.Serialize(payload)));
 
         Assert.IsType<OkObjectResult>(await controller.HandleWebhook(payload));
         transfers.Verify(service => service.GetTransferAsync(payload.TransferId), Times.Once);
