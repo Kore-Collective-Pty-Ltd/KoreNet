@@ -1,7 +1,6 @@
 replicaCount: 1
 image:
   repository: korenetsacr.azurecr.io/sentinel-enforce
-  digest: "sha256:3a8f7622bd3d1e98cee53991a880416d71dc3bba6d097cd7ba114e66165db615"
   tag: "sql-latest"
   pullPolicy: Always
 imagePullSecrets:

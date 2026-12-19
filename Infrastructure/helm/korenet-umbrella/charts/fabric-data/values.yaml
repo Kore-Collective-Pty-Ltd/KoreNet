@@ -11,7 +11,6 @@ ledgerApi:
   image:
     repository: korenetsacr.azurecr.io/korenet/fabric-ledger-api
     tag: ''
-    digest: sha256:9c780535c0f0712e474b2485f68bf31bd09a858d7629016af93a99b7e5cae77b
     pullPolicy: IfNotPresent
   resources:
     limits:
@@ -98,12 +97,10 @@ env:
       secretKeyRef:
         name: korenet-secrets
         key: UNIVERSAL_LICK_HMAC_KEY
-  - name: ASPNETCORE_ENVIRONMENT
-    value: Production
   - name: MessageBus__Type
     value: AzureServiceBus
   - name: MessageBus__Namespace
-    value: korenet-servicebus.servicebus.windows.net
+    value: korenet-sbus-alias.servicebus.windows.net
   - name: MessageBus__Port
     value: '5671'
   - name: Redis__Host

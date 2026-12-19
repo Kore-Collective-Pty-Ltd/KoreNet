@@ -1,7 +1,6 @@
 replicaCount: 1
 image:
   repository: korenetsacr.azurecr.io/ksscp-sidecar
-  digest: "sha256:cee469df6d5e03ddc1f18d51e6394f0fea10d77ca2efc748a76d366903f9dfee"
   tag: "sql-latest"
   pullPolicy: Always
 service:
