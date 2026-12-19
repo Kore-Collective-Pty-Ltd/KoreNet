@@ -609,6 +609,6 @@ enhancedCrossIntegration:
     endpoint: http://koreoracle.korenet.svc:80
 autoscaling:
   enabled: false
-  minReplicas: 1
+  minReplicas: 2
   maxReplicas: 10
   targetCPUUtilizationPercentage: 80
