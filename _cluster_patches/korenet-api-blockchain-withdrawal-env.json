@@ -12,7 +12,7 @@
     "path": "/spec/template/spec/containers/0/env/-",
     "value": {
       "name": "UniversalLedger__Endpoint",
-      "value": "http://korenet-akskoreneet-ull.korenet.svc:80"
+      "value": "http://ull.korenet.svc:80"
     }
   },
   {

@@ -1234,9 +1234,9 @@ def _before_req():
     if not _req.path.startswith("/health"):
         _REQUEST_LOG.appendleft({"time": datetime.now(timezone.utc).strftime("%H:%M:%S"), "method": _req.method, "path": _req.path, "rid": g.request_id})
         app.logger.info(
-            "request method=%s endpoint=%s rid=%s",
+            "request method=%s path=%s rid=%s",
             _req.method,
-            endpoint,
+            _req.path,
             g.request_id,
         )
 

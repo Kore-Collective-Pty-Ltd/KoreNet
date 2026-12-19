@@ -22,17 +22,60 @@ connect_aks() {
   kubectl config current-context
 }
 
+receipt_site_name() {
+  if [[ -n "${SITE_NAME:-}" ]]; then
+    echo "${SITE_NAME^^}"
+    return 0
+  fi
+  case "${SYSTEM_STAGENAME:-}" in
+    DeployFoundation) echo FOUNDATION ;;
+    DeployNCD) echo NCD ;;
+    DeployCard) echo CARD ;;
+    DeployKCM1) echo KCM1 ;;
+    DeployKCM2) echo KCM2 ;;
+    DeployCRM) echo CRM ;;
+    *) echo "${SITE:-UNKNOWN}" | tr '[:lower:]' '[:upper:]' ;;
+  esac
+}
+
+# write_deployment_execution_receipt <namespace> <kind> <name> <snapshot-json> <rollout-status> [readback-only]
+# Writes the structured execution receipt consumed by Scripts/collect_runtime_receipts.py.
+write_deployment_execution_receipt() {
+  local ns="$1" kind="$2" name="$3" snapshot="$4" rollout_status="$5" readback_only="${6:-false}"
+  local output="${RECEIPTS_DIR}/${ns}-${kind}-${name}-execution-receipt.json"
+  local extra_args=()
+  if [[ "${readback_only}" == "true" ]]; then
+    extra_args+=(--readback-only)
+  fi
+  python3 Scripts/write_deployment_execution_receipt.py \
+    --workload-json "${snapshot}" \
+    --output "${output}" \
+    --site "$(receipt_site_name)" \
+    --namespace "${ns}" \
+    --kind "${kind}" \
+    --name "${name}" \
+    --correlation-id "${CORRELATION_ID:-}" \
+    --rollout-status "${rollout_status}" \
+    "${extra_args[@]}"
+}
+
 # rollout_workload <namespace> <kind:deploy|sts> <name>
-# Restarts the workload, waits for rollout, captures a JSON receipt.
+# Restarts the workload, waits for rollout, captures the raw workload JSON as supplementary
+# evidence, and writes a structured deployment execution receipt.
 rollout_workload() {
   local ns="$1" kind="$2" name="$3"
+  local snapshot="${RECEIPTS_DIR}/${ns}-${name}.json"
   echo "=== rollout ${ns}/${kind}/${name}"
   kubectl rollout restart "${kind}/${name}" -n "${ns}"
   if ! kubectl rollout status "${kind}/${name}" -n "${ns}" --timeout=600s; then
     kubectl get "${kind}/${name}" -n "${ns}" -o yaml > "${RECEIPTS_DIR}/${name}-FAILED.yaml" || true
+    if kubectl get "${kind}/${name}" -n "${ns}" -o json > "${snapshot}" 2>/dev/null; then
+      write_deployment_execution_receipt "${ns}" "${kind}" "${name}" "${snapshot}" "ROLLOUT_FAILED" || true
+    fi
     return 1
   fi
-  kubectl get "${kind}/${name}" -n "${ns}" -o json > "${RECEIPTS_DIR}/${ns}-${name}.json"
+  kubectl get "${kind}/${name}" -n "${ns}" -o json > "${snapshot}"
+  write_deployment_execution_receipt "${ns}" "${kind}" "${name}" "${snapshot}" "ROLLOUT_COMPLETE"
 }
 
 # pod_image_ids <namespace> <kind> <name> -> prints container imageID digests
