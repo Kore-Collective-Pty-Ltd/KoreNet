@@ -70,7 +70,7 @@ watchTargets:
     amount: "300000.00"
     currency: ZAR
     pickupDefinition: Bryan Wayne Maiden 10277185279 branch 051001 credit application — FFC embedded at Investec settlement placement
-  watchScope: ALL positions where funds were dropped — every active crossing placement is watched continuously, not just pickup events
+watchScope: ALL positions where funds were dropped — every active crossing placement is watched continuously, not just pickup events
 alerting:
   pickupDetected: immediate owner + ops notification with evidence reference
   agingThreshold: T+1 — alert if no pickup evidence after one business day
