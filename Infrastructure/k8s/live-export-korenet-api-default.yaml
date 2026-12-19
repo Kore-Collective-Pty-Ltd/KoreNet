@@ -683,7 +683,12 @@ spec:
         - name: FABRIC_GRPC_URL
           value: http://fabric-data.default.svc.cluster.local:8080
         - name: UniversalLedger__Endpoint
-          value: http://korenet-akskoreneet-ull.korenet.svc:80
+          # REPAIRED VALUE (2026 - feat/deutsche-usdt-ull-preflight): live cluster still
+          # carries the stale 'http://korenet-akskoreneet-ull.korenet.svc:80' which does
+          # NOT resolve (no such service - ULL release is named 'ull', fullnameOverride ull).
+          # This file is the recreation source of truth, so it carries the corrected value;
+          # applying it as-is repairs the endpoint rather than re-creating the bug.
+          value: http://ull.korenet.svc:80
         - name: UniversalLedger__HealthPath
           value: /health/ready
         - name: OVEX_JWT_TOKEN
