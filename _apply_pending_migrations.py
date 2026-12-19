@@ -113,6 +113,8 @@ DEFERRED_MIGRATIONS: dict[str, str] = {
     "20261122_TeamsApprovalOutboxPendingIndexes.mssql": "adds filtered pending indexes on teams.teams_approval_outbox (ONLINE build on a live table); requires owner-approved apply on KoreNetProd",
     "20261126000001_AddPayLocksXStore": "STALE - PostgreSQL dialect; the T-SQL translation lives under Migrations/SqlServer/",
     "20261126000003_AddAtomicSwapStore": "STALE - PostgreSQL dialect; the T-SQL translation lives under Migrations/SqlServer/",
+    "20261218000001_AddGlAccountMappings": "STALE - PostgreSQL dialect; the T-SQL translation lives under Migrations/SqlServer/",
+    "20261218000002_WidenSettlementGlAccount": "STALE - PostgreSQL dialect; the T-SQL translation lives under Migrations/SqlServer/",
 }
 
 
