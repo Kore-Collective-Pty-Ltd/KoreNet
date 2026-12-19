@@ -1,10 +1,5 @@
 benjii-allocation:
   env:
-  - name: Azure__Storage__ConnectionString
-    valueFrom:
-      secretKeyRef:
-        name: korenet-secrets
-        key: Azure__Storage__ConnectionString
   - name: Events__Redis__ConnectionString
     valueFrom:
       secretKeyRef:
@@ -46,11 +41,6 @@ benjii-allocation:
     tag: "20261201-282d5a977e"
 benjii-commandcenter:
   env:
-  - name: Azure__Storage__ConnectionString
-    valueFrom:
-      secretKeyRef:
-        name: korenet-secrets
-        key: Azure__Storage__ConnectionString
   - name: Events__Redis__ConnectionString
     valueFrom:
       secretKeyRef:
@@ -82,11 +72,6 @@ benjii-commandcenter:
     tag: "20261201-282d5a977e"
 binance:
   env:
-  - name: Azure__Storage__ConnectionString
-    valueFrom:
-      secretKeyRef:
-        name: korenet-secrets
-        key: Azure__Storage__ConnectionString
   - name: Events__Redis__ConnectionString
     valueFrom:
       secretKeyRef:
@@ -118,11 +103,6 @@ binance:
     tag: "20261201-282d5a977e"
 bridge-deployment:
   env:
-  - name: Azure__Storage__ConnectionString
-    valueFrom:
-      secretKeyRef:
-        name: korenet-secrets
-        key: Azure__Storage__ConnectionString
   - name: Events__Redis__ConnectionString
     valueFrom:
       secretKeyRef:
@@ -154,11 +134,6 @@ bridge-deployment:
     tag: "20261201-282d5a977e"
 chain-deployment:
   env:
-  - name: Azure__Storage__ConnectionString
-    valueFrom:
-      secretKeyRef:
-        name: korenet-secrets
-        key: Azure__Storage__ConnectionString
   - name: Events__Redis__ConnectionString
     valueFrom:
       secretKeyRef:
@@ -418,18 +393,11 @@ clearing-sa:
   - *id001
   - *id002
   - *id003
-  - name: ConnectionStrings__FabricSqlDb
-    valueFrom: &id004
-      secretKeyRef:
-        name: korenet-secrets
-        key: sql-connection-string
   image:
     tag: "20261122-853bffc4f7"
     repository: korenetsacr.azurecr.io/korenet-api
 compliance-dashboard:
   env:
-  - name: Teams__ApprovalPersistence__ExpectedDatabase
-    value: KoreNetProd
   - name: ConnectionStrings__KoreNetDb
     valueFrom:
       secretKeyRef:
@@ -772,8 +740,6 @@ credit-settlement:
   - *id001
   - *id002
   - *id003
-  - name: ConnectionStrings__FabricSqlDb
-    valueFrom: *id004
   image:
     tag: "20261201-282d5a977e"
     repository: korenetsacr.azurecr.io/korenet-api
@@ -1010,11 +976,6 @@ escrow:
     digest: ''
 flashloan-service:
   env:
-  - name: Azure__Storage__ConnectionString
-    valueFrom:
-      secretKeyRef:
-        name: korenet-secrets
-        key: Azure__Storage__ConnectionString
   - name: Events__Redis__ConnectionString
     valueFrom:
       secretKeyRef:
@@ -1623,11 +1584,6 @@ korechain-orchestration:
       secretKeyRef:
         name: korenet-secrets
         key: database-connection-string
-  - name: Azure__Storage__ConnectionString
-    valueFrom:
-      secretKeyRef:
-        name: korenet-secrets
-        key: Azure__Storage__ConnectionString
   - name: Events__Redis__ConnectionString
     valueFrom:
       secretKeyRef:
@@ -1841,10 +1797,6 @@ koreone-card-issuance:
         name: korenet-secrets
         key: lick-secret-key
         optional: true
-  - name: KORE_DB_PROVIDER
-    value: sqlserver
-  - name: FABRIC_DB_PROVIDER
-    value: sqlserver
   - name: CONNECTIONSTRINGS__FABRICSQLDB
     valueFrom:
       secretKeyRef:
@@ -1868,11 +1820,6 @@ koreone-card-issuance:
       secretKeyRef:
         name: korenet-secrets
         key: sql-connection-string
-  - name: Azure__Storage__ConnectionString
-    valueFrom:
-      secretKeyRef:
-        name: korenet-secrets
-        key: Azure__Storage__ConnectionString
   - name: Events__Redis__ConnectionString
     valueFrom:
       secretKeyRef:
@@ -1888,8 +1835,6 @@ koreone-card-issuance:
       secretKeyRef:
         name: korenet-secrets
         key: ConnectionStrings__GenesisDb
-  - name: ConnectionStrings__FabricSqlDb
-    valueFrom: *id004
 koresettlement:
   serviceAccountName: korenet-akskoreneet-korenet-api
   workloadIdentity:
@@ -2178,11 +2123,6 @@ koretradex:
     tag: "7.7.7"
 kraken:
   env:
-  - name: Azure__Storage__ConnectionString
-    valueFrom:
-      secretKeyRef:
-        name: korenet-secrets
-        key: Azure__Storage__ConnectionString
   - name: Events__Redis__ConnectionString
     valueFrom:
       secretKeyRef:
@@ -2214,11 +2154,6 @@ kraken:
     tag: "20261201-282d5a977e"
 nft:
   env:
-  - name: Azure__Storage__ConnectionString
-    valueFrom:
-      secretKeyRef:
-        name: korenet-secrets
-        key: Azure__Storage__ConnectionString
   - name: Events__Redis__ConnectionString
     valueFrom:
       secretKeyRef:
@@ -2250,11 +2185,6 @@ nft:
     tag: "20261201-282d5a977e"
 okx:
   env:
-  - name: Azure__Storage__ConnectionString
-    valueFrom:
-      secretKeyRef:
-        name: korenet-secrets
-        key: Azure__Storage__ConnectionString
   - name: Events__Redis__ConnectionString
     valueFrom:
       secretKeyRef:
@@ -2321,8 +2251,6 @@ okx:
     tag: "20261201-282d5a977e"
 one-dashboard:
   env:
-  - name: Teams__ApprovalPersistence__ExpectedDatabase
-    value: KoreNetProd
   - name: ConnectionStrings__SqlServerConnection
     valueFrom:
       secretKeyRef:
@@ -2364,8 +2292,6 @@ one-dashboard:
     tag: "20261201-282d5a977e"
 sentinel-dashboard:
   env:
-  - name: Teams__ApprovalPersistence__ExpectedDatabase
-    value: KoreNetProd
   - name: ConnectionStrings__KoreNetDb
     valueFrom:
       secretKeyRef:
@@ -2451,8 +2377,6 @@ sentinel-persona:
   - *id001
   - *id002
   - *id003
-  - name: ConnectionStrings__FabricSqlDb
-    valueFrom: *id004
   image:
     tag: "20261201-282d5a977e"
     repository: korenetsacr.azurecr.io/korenet-api
@@ -2759,8 +2683,6 @@ settlement-authority:
     tag: "20261201-282d5a977e"
 settlements-dashboard:
   env:
-  - name: Teams__ApprovalPersistence__ExpectedDatabase
-    value: KoreNetProd
   - name: ConnectionStrings__SqlServerConnection
     valueFrom:
       secretKeyRef:
@@ -2809,11 +2731,6 @@ smart-contract-deployment:
       secretKeyRef:
         name: korenet-secrets
         key: database-connection-string
-  - name: Azure__Storage__ConnectionString
-    valueFrom:
-      secretKeyRef:
-        name: korenet-secrets
-        key: Azure__Storage__ConnectionString
   - name: Events__Redis__ConnectionString
     valueFrom:
       secretKeyRef:
@@ -2888,11 +2805,6 @@ sovereign-escrow:
       secretKeyRef:
         name: korenet-secrets
         key: database-connection-string
-  - name: Azure__Storage__ConnectionString
-    valueFrom:
-      secretKeyRef:
-        name: korenet-secrets
-        key: Azure__Storage__ConnectionString
   - name: Events__Redis__ConnectionString
     valueFrom:
       secretKeyRef:
@@ -2932,11 +2844,6 @@ supersonic:
       secretKeyRef:
         name: korenet-secrets
         key: database-connection-string
-  - name: Azure__Storage__ConnectionString
-    valueFrom:
-      secretKeyRef:
-        name: korenet-secrets
-        key: Azure__Storage__ConnectionString
   - name: Events__Redis__ConnectionString
     valueFrom:
       secretKeyRef:
@@ -2969,11 +2876,6 @@ supersonic:
     tag: "20261201-282d5a977e"
 token-launch:
   env:
-  - name: Azure__Storage__ConnectionString
-    valueFrom:
-      secretKeyRef:
-        name: korenet-secrets
-        key: Azure__Storage__ConnectionString
   - name: Events__Redis__ConnectionString
     valueFrom:
       secretKeyRef:
@@ -3343,19 +3245,12 @@ universal-settlement:
   - *id001
   - *id002
   - *id003
-  - name: ConnectionStrings__FabricSqlDb
-    valueFrom: *id004
   image:
     digest: ''
     tag: "20261206-8de021277d"
     repository: korenetsacr.azurecr.io/korenet-api
 usa:
   env:
-  - name: Azure__Storage__ConnectionString
-    valueFrom:
-      secretKeyRef:
-        name: korenet-secrets
-        key: Azure__Storage__ConnectionString
   - name: Events__Redis__ConnectionString
     valueFrom:
       secretKeyRef:
@@ -3447,26 +3342,6 @@ blockchainmonitor:
       secretKeyRef:
         name: korenet-secrets
         key: Azure__Storage__ConnectionString
-  - name: Events__Redis__ConnectionString
-    valueFrom:
-      secretKeyRef:
-        name: korenet-secrets
-        key: ConnectionStrings__Redis
-  - name: ConnectionStrings__SentinelDb
-    valueFrom:
-      secretKeyRef:
-        name: korenet-secrets
-        key: ConnectionStrings__SentinelDb
-  - name: ConnectionStrings__Redis
-    valueFrom:
-      secretKeyRef:
-        name: korenet-secrets
-        key: ConnectionStrings__Redis
-  - name: ConnectionStrings__GenesisDb
-    valueFrom:
-      secretKeyRef:
-        name: korenet-secrets
-        key: ConnectionStrings__GenesisDb
   image:
     repository: korenetsacr.azurecr.io/blockchainmonitor
     tag: "20261201-gated"
@@ -3740,8 +3615,6 @@ sentinel-enforce:
     tag: "sql-latest"
 genesis-reconcile:
   env:
-  - name: Teams__ApprovalPersistence__ExpectedDatabase
-    value: KoreNetProd
   - name: ConnectionStrings__KoreNetDb
     valueFrom:
       secretKeyRef:
@@ -3767,11 +3640,6 @@ genesis-reconcile:
       secretKeyRef:
         name: korenet-secrets
         key: ConnectionStrings__SentinelDb
-  - name: ConnectionStrings__PostgresConnection
-    valueFrom:
-      secretKeyRef:
-        name: korenet-secrets
-        key: ConnectionStrings__PostgresConnection
   evidence:
     pvName: genesis-reconcile-evidence-pv-korenet
 bank-onboarding-enhanced:
@@ -4004,8 +3872,6 @@ bank-onboarding-enhanced:
       secretKeyRef:
         name: korenet-secrets
         key: storage-connection-string
-  - name: ConnectionStrings__FabricSqlDb
-    valueFrom: *id004
 blockchain-monitor:
   env:
   - name: Teams__ApprovalPersistence__ExpectedDatabase
@@ -4391,30 +4257,11 @@ credit-reconciler:
       secretKeyRef:
         name: korenet-secrets
         key: MicrosoftGraph__ClientSecret
-  - name: ConnectionStrings__FabricSqlDb
-    valueFrom: *id004
 frontend-server:
   image:
     repository: korenetsacr.azurecr.io/korenet-api
     tag: "20261201-282d5a977e"
   env:
-  - name: Teams__ApprovalPersistence__ExpectedDatabase
-    value: KoreNetProd
-  - name: ConnectionStrings__KoreNetDb
-    valueFrom:
-      secretKeyRef:
-        name: korenet-secrets
-        key: database-connection-string
-  - name: ConnectionStrings__SqlServerConnection
-    valueFrom:
-      secretKeyRef:
-        name: korenet-secrets
-        key: sql-connection-string
-  - name: Azure__Storage__ConnectionString
-    valueFrom:
-      secretKeyRef:
-        name: korenet-secrets
-        key: Azure__Storage__ConnectionString
   - name: Events__Redis__ConnectionString
     valueFrom:
       secretKeyRef:
@@ -4425,11 +4272,6 @@ frontend-server:
       secretKeyRef:
         name: korenet-secrets
         key: ConnectionStrings__SentinelDb
-  - name: ConnectionStrings__Redis
-    valueFrom:
-      secretKeyRef:
-        name: korenet-secrets
-        key: ConnectionStrings__Redis
   - name: ConnectionStrings__GenesisDb
     valueFrom:
       secretKeyRef:
@@ -4628,16 +4470,12 @@ frontend-server:
     value: http://omnifinal-mx.korenet.svc:80
   - name: OMNIBRIDGE_ENDPOINT
     value: http://omnibridge.korenet.svc:80
-  - name: ConnectionStrings__FabricSqlDb
-    valueFrom: *id004
 kore-jpm-simulator-multiverse:
   enabled: false
   image:
     repository: korenetsacr.azurecr.io/korenet-api
     tag: "20261201-282d5a977e"
   env:
-  - name: Teams__ApprovalPersistence__ExpectedDatabase
-    value: KoreNetProd
   - name: ConnectionStrings__SqlServerConnection
     valueFrom:
       secretKeyRef:
@@ -4648,21 +4486,6 @@ kore-jpm-simulator-multiverse:
       secretKeyRef:
         name: korenet-secrets
         key: Azure__Storage__ConnectionString
-  - name: Events__Redis__ConnectionString
-    valueFrom:
-      secretKeyRef:
-        name: korenet-secrets
-        key: ConnectionStrings__Redis
-  - name: ConnectionStrings__SentinelDb
-    valueFrom:
-      secretKeyRef:
-        name: korenet-secrets
-        key: ConnectionStrings__SentinelDb
-  - name: ConnectionStrings__PostgresConnection
-    valueFrom:
-      secretKeyRef:
-        name: korenet-secrets
-        key: ConnectionStrings__PostgresConnection
 korechain-validators:
   env:
   - name: Teams__ApprovalPersistence__ExpectedDatabase
@@ -5300,8 +5123,6 @@ compliance-sa:
       secretKeyRef:
         name: korenet-secrets
         key: storage-connection-string
-  - name: ConnectionStrings__FabricSqlDb
-    valueFrom: *id004
 corridor-management:
   image:
     repository: korenetsacr.azurecr.io/korenet-api
@@ -5329,11 +5150,6 @@ corridor-management:
       secretKeyRef:
         name: korenet-secrets
         key: ConnectionStrings__SentinelDb
-  - name: ConnectionStrings__PostgresConnection
-    valueFrom:
-      secretKeyRef:
-        name: korenet-secrets
-        key: ConnectionStrings__PostgresConnection
   - name: ConnectionStrings__GenesisDb
     valueFrom:
       secretKeyRef:
@@ -5371,8 +5187,6 @@ corridor-management:
     value: http://compliance.korenet.svc:80
   - name: Azure__Storage__ConnectionString
     valueFrom: *id006
-  - name: ConnectionStrings__FabricSqlDb
-    valueFrom: *id004
 devinai-integration:
   env:
   - name: Teams__ApprovalPersistence__ExpectedDatabase
@@ -6298,8 +6112,6 @@ koreops:
     value: http://omnibridge.korenet.svc:80
   - name: Azure__Storage__ConnectionString
     valueFrom: *id006
-  - name: ConnectionStrings__FabricSqlDb
-    valueFrom: *id004
 korepay:
   env:
   - name: Teams__ApprovalPersistence__ExpectedDatabase
@@ -6635,8 +6447,6 @@ korerouter:
     value: http://omnibridge.korenet.svc:80
   - name: Azure__Storage__ConnectionString
     valueFrom: *id006
-  - name: ConnectionStrings__FabricSqlDb
-    valueFrom: *id004
 koresshdelivery:
   env:
   - name: Teams__ApprovalPersistence__ExpectedDatabase
@@ -6961,8 +6771,6 @@ node-management:
     value: http://compliance.korenet.svc:80
   - name: Azure__Storage__ConnectionString
     valueFrom: *id006
-  - name: ConnectionStrings__FabricSqlDb
-    valueFrom: *id004
 omnibridge:
   env:
   - name: Teams__ApprovalPersistence__ExpectedDatabase
@@ -7012,7 +6820,7 @@ omnibridge:
     value: http://korenet-akskoreneet-korenet-api.korenet.svc.cluster.local:8080
   image:
     repository: korenetsacr.azurecr.io/korenet-api
-    tag: "20261206-ledgerkey"
+    tag: "20261207-reconfix2"
 omnifinal-mx:
   env:
   - name: Teams__ApprovalPersistence__ExpectedDatabase
@@ -7079,11 +6887,6 @@ payment-diagnostics:
       secretKeyRef:
         name: korenet-secrets
         key: ConnectionStrings__SentinelDb
-  - name: ConnectionStrings__PostgresConnection
-    valueFrom:
-      secretKeyRef:
-        name: korenet-secrets
-        key: ConnectionStrings__PostgresConnection
   image:
     repository: korenetsacr.azurecr.io/korenet-api
     tag: "20261201-282d5a977e"
@@ -7297,8 +7100,6 @@ rails:
     value: http://compliance.korenet.svc:80
   - name: Azure__Storage__ConnectionString
     valueFrom: *id006
-  - name: ConnectionStrings__FabricSqlDb
-    valueFrom: *id004
 reconciliation-cron:
   env:
   - name: Teams__ApprovalPersistence__ExpectedDatabase
@@ -7637,8 +7438,6 @@ security:
     value: http://omnibridge.korenet.svc:80
   - name: Azure__Storage__ConnectionString
     valueFrom: *id006
-  - name: ConnectionStrings__FabricSqlDb
-    valueFrom: *id004
 security-enforcement:
   env:
   - name: Teams__ApprovalPersistence__ExpectedDatabase
@@ -7939,8 +7738,6 @@ sentinel:
       secretKeyRef:
         name: korenet-secrets
         key: storage-connection-string
-  - name: ConnectionStrings__FabricSqlDb
-    valueFrom: *id004
 sentinel-ledger-finality:
   env:
   - name: ConnectionStrings__KoreNetDb
@@ -8281,8 +8078,6 @@ smartcontract:
     value: http://omnibridge.korenet.svc:80
   - name: Azure__Storage__ConnectionString
     valueFrom: *id006
-  - name: ConnectionStrings__FabricSqlDb
-    valueFrom: *id004
 sniffsniff:
   env:
   - name: Teams__ApprovalPersistence__ExpectedDatabase
@@ -8625,8 +8420,6 @@ ledger-dashboard:
     tag: "20261201-282d5a977e"
     digest: ''
   env:
-  - name: Teams__ApprovalPersistence__ExpectedDatabase
-    value: KoreNetProd
   - name: ConnectionStrings__SqlServerConnection
     valueFrom:
       secretKeyRef:
@@ -8773,7 +8566,10 @@ ledger-dashboard:
         name: kore-security-secrets
         key: ENCRYPTION_KEY
   - name: ConnectionStrings__FabricSqlDb
-    valueFrom: *id004
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: sql-connection-string
 module-registry:
   env:
   - name: Teams__ApprovalPersistence__ExpectedDatabase
@@ -8816,23 +8612,6 @@ omegaomega-korenet-portal:
     repository: korenetsacr.azurecr.io/omegaomega-korenet-portal
     tag: "38ec8d81aed9cad9d8db9af71823704944593eb4"
   env:
-  - name: Teams__ApprovalPersistence__ExpectedDatabase
-    value: KoreNetProd
-  - name: ConnectionStrings__KoreNetDb
-    valueFrom:
-      secretKeyRef:
-        name: korenet-secrets
-        key: database-connection-string
-  - name: ConnectionStrings__SqlServerConnection
-    valueFrom:
-      secretKeyRef:
-        name: korenet-secrets
-        key: sql-connection-string
-  - name: Azure__Storage__ConnectionString
-    valueFrom:
-      secretKeyRef:
-        name: korenet-secrets
-        key: Azure__Storage__ConnectionString
   - name: Events__Redis__ConnectionString
     valueFrom:
       secretKeyRef:
@@ -8843,11 +8622,6 @@ omegaomega-korenet-portal:
       secretKeyRef:
         name: korenet-secrets
         key: ConnectionStrings__SentinelDb
-  - name: ConnectionStrings__Redis
-    valueFrom:
-      secretKeyRef:
-        name: korenet-secrets
-        key: ConnectionStrings__Redis
   - name: ConnectionStrings__GenesisDb
     valueFrom:
       secretKeyRef:
@@ -9046,8 +8820,6 @@ omegaomega-korenet-portal:
     value: http://omnifinal-mx.korenet.svc:80
   - name: OMNIBRIDGE_ENDPOINT
     value: http://omnibridge.korenet.svc:80
-  - name: ConnectionStrings__FabricSqlDb
-    valueFrom: *id004
 onboarding-portal:
   env:
   - name: Teams__ApprovalPersistence__ExpectedDatabase
@@ -9091,8 +8863,6 @@ orchestration:
     tag: "20261201-282d5a977e"
     digest: ''
   env:
-  - name: Teams__ApprovalPersistence__ExpectedDatabase
-    value: KoreNetProd
   - name: ConnectionStrings__KoreNetDb
     valueFrom:
       secretKeyRef:
@@ -9350,8 +9120,6 @@ orchestration:
     value: http://omnibridge.korenet.svc:80
   - name: Azure__Storage__ConnectionString
     valueFrom: *id006
-  - name: ConnectionStrings__FabricSqlDb
-    valueFrom: *id004
 rail-maturity-scoring:
   env:
   - name: Teams__ApprovalPersistence__ExpectedDatabase
@@ -9431,8 +9199,6 @@ regulatory-gateway:
     repository: korenetsacr.azurecr.io/korenet-api
     tag: "20261201-282d5a977e"
   env:
-  - name: Teams__ApprovalPersistence__ExpectedDatabase
-    value: KoreNetProd
   - name: ConnectionStrings__KoreNetDb
     valueFrom:
       secretKeyRef:
@@ -9653,8 +9419,6 @@ regulatory-gateway:
     value: http://omnibridge.korenet.svc:80
   - name: Azure__Storage__ConnectionString
     valueFrom: *id006
-  - name: ConnectionStrings__FabricSqlDb
-    valueFrom: *id004
 reporting-platform:
   env:
   - name: Teams__ApprovalPersistence__ExpectedDatabase
@@ -10133,8 +9897,6 @@ kore-jpm-ledger-oracle:
       secretKeyRef:
         name: korenet-secrets
         key: storage-connection-string
-  - name: ConnectionStrings__FabricSqlDb
-    valueFrom: *id004
   image:
     repository: korenetsacr.azurecr.io/korenet/kore-jpm-ledger-oracle
     tag: "sql-latest"
@@ -10380,8 +10142,6 @@ mlg-anomaly-hunt:
       secretKeyRef:
         name: mlg-anomaly-hunt-db-secret
         key: connectionString
-  - name: ConnectionStrings__FabricSqlDb
-    valueFrom: *id004
   image:
     repository: korenetsacr.azurecr.io/mlg-anomaly-hunt
     tag: "20261129-gated"
@@ -10645,8 +10405,6 @@ sentinel-inbound-worker:
       secretKeyRef:
         name: korenet-secrets
         key: storage-connection-string
-  - name: ConnectionStrings__FabricSqlDb
-    valueFrom: *id004
   image:
     repository: korenetsacr.azurecr.io/sentinel-inbound-worker
     tag: "77.7.73-sentinel-migrations"
@@ -10882,11 +10640,6 @@ treasury-sa:
     value: http://omnibridge.korenet.svc:80
   - name: Azure__Storage__ConnectionString
     valueFrom: *id006
-  - name: ConnectionStrings__FabricSqlDb
-    valueFrom:
-      secretKeyRef:
-        name: korenet-secrets
-        key: sql-connection-string
 microsoftfabric-integration:
   env:
   - name: Azure__Storage__ConnectionString
@@ -10985,11 +10738,6 @@ banks:
     value: http://compliance.korenet.svc:80
   - name: Azure__Storage__ConnectionString
     valueFrom: *id006
-  - name: ConnectionStrings__FabricSqlDb
-    valueFrom: &id007
-      secretKeyRef:
-        name: korenet-secrets
-        key: sql-connection-string
 koreid:
   image:
     repository: korenetsacr.azurecr.io/korenet-api
@@ -11253,8 +11001,6 @@ koreid:
     value: http://omnibridge.korenet.svc:80
   - name: Azure__Storage__ConnectionString
     valueFrom: *id006
-  - name: ConnectionStrings__FabricSqlDb
-    valueFrom: *id007
 koretunnel:
   image:
     repository: korenetsacr.azurecr.io/korenet-api
@@ -11486,8 +11232,6 @@ koretunnel:
     value: http://omnibridge.korenet.svc:80
   - name: Azure__Storage__ConnectionString
     valueFrom: *id006
-  - name: ConnectionStrings__FabricSqlDb
-    valueFrom: *id007
 nostro-management:
   image:
     repository: korenetsacr.azurecr.io/korenet-api
@@ -11550,8 +11294,6 @@ nostro-management:
     value: http://compliance.korenet.svc:80
   - name: Azure__Storage__ConnectionString
     valueFrom: *id006
-  - name: ConnectionStrings__FabricSqlDb
-    valueFrom: *id007
 quantum-handshake:
   image:
     repository: korenetsacr.azurecr.io/korenet-api
@@ -11559,11 +11301,6 @@ quantum-handshake:
   env:
   - name: Teams__ApprovalPersistence__ExpectedDatabase
     value: KoreNetProd
-  - name: ConnectionStrings__KoreNetDb
-    valueFrom:
-      secretKeyRef:
-        name: korenet-secrets
-        key: database-connection-string
   - name: ConnectionStrings__SqlServerConnection
     valueFrom:
       secretKeyRef:
@@ -11579,11 +11316,6 @@ quantum-handshake:
       secretKeyRef:
         name: korenet-secrets
         key: ConnectionStrings__SentinelDb
-  - name: ConnectionStrings__PostgresConnection
-    valueFrom:
-      secretKeyRef:
-        name: korenet-secrets
-        key: ConnectionStrings__PostgresConnection
   - name: ConnectionStrings__GenesisDb
     valueFrom:
       secretKeyRef:
@@ -11790,8 +11522,6 @@ quantum-handshake:
     value: http://omnibridge.korenet.svc:80
   - name: Azure__Storage__ConnectionString
     valueFrom: *id006
-  - name: ConnectionStrings__FabricSqlDb
-    valueFrom: *id007
 sa-payment-visibility:
   image:
     repository: korenetsacr.azurecr.io/korenet-api
@@ -12029,8 +11759,6 @@ sa-payment-visibility:
       secretKeyRef:
         name: koreconfigsa
         key: REDIS_CONNECTION_STRING
-  - name: ConnectionStrings__FabricSqlDb
-    valueFrom: *id007
 settlement-clearing:
   image:
     repository: korenetsacr.azurecr.io/korenet-api
@@ -12093,8 +11821,6 @@ settlement-clearing:
     value: http://compliance.korenet.svc:80
   - name: Azure__Storage__ConnectionString
     valueFrom: *id006
-  - name: ConnectionStrings__FabricSqlDb
-    valueFrom: *id007
 threat-defense:
   image:
     repository: korenetsacr.azurecr.io/korenet-api
@@ -12322,8 +12048,6 @@ threat-defense:
     value: http://omnibridge.korenet.svc:80
   - name: Azure__Storage__ConnectionString
     valueFrom: *id006
-  - name: ConnectionStrings__FabricSqlDb
-    valueFrom: *id007
 unified-account-view:
   image:
     repository: korenetsacr.azurecr.io/korenet-api
@@ -12386,8 +12110,6 @@ unified-account-view:
     value: http://compliance.korenet.svc:80
   - name: Azure__Storage__ConnectionString
     valueFrom: *id006
-  - name: ConnectionStrings__FabricSqlDb
-    valueFrom: *id007
 uv:
   image:
     repository: korenetsacr.azurecr.io/korenet-api
@@ -12615,8 +12337,6 @@ uv:
     value: http://omnibridge.korenet.svc:80
   - name: Azure__Storage__ConnectionString
     valueFrom: *id006
-  - name: ConnectionStrings__FabricSqlDb
-    valueFrom: *id007
 vip-portal:
   ingress:
     enabled: false
@@ -12624,11 +12344,6 @@ vip-portal:
     repository: korenetsacr.azurecr.io/korenet-api
     tag: "20261122-853bffc4f7"
   env:
-  - name: ConnectionStrings__SqlServerConnection
-    valueFrom:
-      secretKeyRef:
-        name: korenet-secrets
-        key: sql-connection-string
   - name: Events__Redis__ConnectionString
     valueFrom:
       secretKeyRef:
@@ -12847,8 +12562,6 @@ vip-portal:
       secretKeyRef:
         name: korenet-secrets
         key: storage-connection-string
-  - name: ConnectionStrings__FabricSqlDb
-    valueFrom: *id007
 global-restriction-revocation:
   image:
     repository: korenetsacr.azurecr.io/korenet-api
@@ -13167,9 +12880,6 @@ transaction-gate:
         name: korenet-secrets
         key: storage-connection-string
 genesisblock07:
-  image:
-    repository: korenetsacr.azurecr.io/genesisblock07
-    tag: "20261213-anchor-health"
   workloadIdentity:
     enabled: true
   serviceAccount:

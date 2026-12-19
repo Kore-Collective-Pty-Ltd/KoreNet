@@ -145,20 +145,12 @@ class ProductionCardStatusVerifier:
         card_configs = {
             "ZAHEER SHEIKH": {
                 "file": "Scripts/configure_bsuki_wise_primary_funding.py",
-<<<<<<< origin/main
                 "card_number": "459661XXXXXX0722",
-=======
-                "card_number": "4596610082220722",
->>>>>>> e825439803fa980310c513c4d8e9dcba54a47a0f
                 "status": "CONFIGURED",
             },
             "SARAH BETH THOMPSON": {
                 "file": "Scripts/complete_bsuki_wise_infinity_card_pairing.py",
-<<<<<<< origin/main
                 "card_number": "446616XXXXXX6824",
-=======
-                "card_number": "4466166301626824",
->>>>>>> e825439803fa980310c513c4d8e9dcba54a47a0f
                 "status": "UPDATED",
             },
         }

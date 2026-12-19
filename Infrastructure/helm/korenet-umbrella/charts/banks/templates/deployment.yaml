@@ -6,7 +6,6 @@ metadata:
   annotations:
     argocd.argoproj.io/sync-options: Replace=true
 spec:
-  revisionHistoryLimit: {{ .Values.revisionHistoryLimit | default 2 }}
   {{- if not .Values.autoscaling.enabled }}
   replicas: {{ .Values.replicaCount }}
   {{- end }}
@@ -40,11 +39,7 @@ spec:
             # so that Kubernetes last-one-wins semantics keep the
             # critical secret-backed env vars below authoritative).
             {{- if and .Values.env (kindIs "slice" .Values.env) }}
-<<<<<<< origin/main
 {{- $reservedEnv := dict "Teams__ApprovalPersistence__ExpectedDatabase" true "AUTH_ALLOWED_M365_DOMAINS" true "AUTH_SESSION_SECRET" true "AZURE_CLIENT_ID" true "AZURE_CLIENT_SECRET" true "AZURE_SERVICEBUS_CONNECTION_STRING" true "AZURE_TENANT_ID" true "AzureServiceBus__ConnectionString" true "ConnectionStrings__FabricDb" true "ConnectionStrings__FabricSqlDb" true "ConnectionStrings__PostgresConnection" true "ConnectionStrings__Redis" true "ConnectionStrings__ServiceBus" true "DATABASE_CONNECTION_STRING" true "ENCRYPTION_KEY" true "FABRIC_DB_PROVIDER" true "HMAC_KEY" true "JWT__SecretKey" true "KORE_DB_PROVIDER" true "LICK__HmacKey" true "MicrosoftGraph__ClientId" true "MicrosoftGraph__ClientSecret" true "MicrosoftGraph__TenantId" true "POSTGRES_CONNECTION_STRING" true "SERVICEBUS_CONNECTION_STRING" true "VECTOR_ZULU_JWT_SECRET" true "VECTOR_ZULU_LICK_KEY" true}}
-=======
-{{- $reservedEnv := dict "AUTH_ALLOWED_M365_DOMAINS" true "AUTH_SESSION_SECRET" true "AZURE_CLIENT_ID" true "AZURE_CLIENT_SECRET" true "AZURE_SERVICEBUS_CONNECTION_STRING" true "AZURE_TENANT_ID" true "AzureServiceBus__ConnectionString" true "ConnectionStrings__FabricDb" true "ConnectionStrings__FabricSqlDb" true "ConnectionStrings__Redis" true "ConnectionStrings__ServiceBus" true "DATABASE_CONNECTION_STRING" true "ENCRYPTION_KEY" true "FABRIC_DB_PROVIDER" true "HMAC_KEY" true "JWT__SecretKey" true "KORE_DB_PROVIDER" true "LICK__HmacKey" true "MicrosoftGraph__ClientId" true "MicrosoftGraph__ClientSecret" true "MicrosoftGraph__TenantId" true "SERVICEBUS_CONNECTION_STRING" true "VECTOR_ZULU_JWT_SECRET" true "VECTOR_ZULU_LICK_KEY" true}}
->>>>>>> e825439803fa980310c513c4d8e9dcba54a47a0f
             {{- range $item := .Values.env }}
             {{- if not (hasKey $reservedEnv $item.name) }}
             {{- toYaml (list $item) | nindent 12 }}
@@ -102,8 +97,8 @@ spec:
             - name: ConnectionStrings__FabricDb
               valueFrom:
                 secretKeyRef:
-                  name: korenet-secrets
-                  key: database-connection-string
+                  name: korenet-postgres-conn
+                  key: ConnectionStrings__FabricDb
             - name: KORENET_SQL_CONNECTION_STRING
               valueFrom:
                 secretKeyRef:
@@ -121,11 +116,6 @@ spec:
                 secretKeyRef:
                   name: korenet-secrets
                   key: UNIVERSAL_LICK_HMAC_KEY
-            - name: AZURE_CLIENT_SECRET
-              valueFrom:
-                secretKeyRef:
-                  name: korenet-secrets
-                  key: MicrosoftGraph__ClientSecret
             # M365/Entra federated SSO session + domain allow-list (added so
             # korenet_auth.py Flask sessions validate across replicas).
             - name: AUTH_SESSION_SECRET
@@ -135,6 +125,11 @@ spec:
                   key: jwt-secret
             - name: AUTH_ALLOWED_M365_DOMAINS
               value: "korenet.cloud,korenet.vip,korechain.cloud"
+            - name: POSTGRES_CONNECTION_STRING
+              valueFrom:
+                secretKeyRef:
+                  name: korenet-secrets
+                  key: postgres-connection-string
             - name: ConnectionStrings__FabricSqlDb
               valueFrom:
                 secretKeyRef:
@@ -144,6 +139,11 @@ spec:
               value: sqlserver
             - name: FABRIC_DB_PROVIDER
               value: sqlserver
+            - name: ConnectionStrings__PostgresConnection
+              valueFrom:
+                secretKeyRef:
+                  name: korenet-secrets
+                  key: postgres-connection-string
             - name: MicrosoftGraph__TenantId
               valueFrom:
                 secretKeyRef:

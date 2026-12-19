@@ -6,7 +6,6 @@ metadata:
   annotations:
     argocd.argoproj.io/sync-options: Replace=true
 spec:
-  revisionHistoryLimit: {{ .Values.revisionHistoryLimit | default 2 }}
   {{- if not .Values.autoscaling.enabled }}
   replicas: {{ .Values.replicaCount }}
   {{- end }}
@@ -41,7 +40,7 @@ spec:
             - name: grpc
               containerPort: {{ .Values.service.targetGrpcPort }}
               protocol: TCP
-{{- $reservedEnv := dict "AUTH_ALLOWED_M365_DOMAINS" true "AUTH_SESSION_SECRET" true "AZURE_CLIENT_ID" true "AZURE_CLIENT_SECRET" true "AZURE_SERVICEBUS_CONNECTION_STRING" true "AZURE_TENANT_ID" true "AzureServiceBus__ConnectionString" true "ConnectionStrings__FabricDb" true "ConnectionStrings__FabricSqlDb" true "ConnectionStrings__ServiceBus" true "DATABASE_CONNECTION_STRING" true "ENCRYPTION_KEY" true "FABRIC_DB_PROVIDER" true "HMAC_KEY" true "JWT__SecretKey" true "KORE_DB_PROVIDER" true "MicrosoftGraph__ClientId" true "MicrosoftGraph__ClientSecret" true "MicrosoftGraph__TenantId" true "SERVICEBUS_CONNECTION_STRING" true }}
+{{- $reservedEnv := dict "AUTH_ALLOWED_M365_DOMAINS" true "AUTH_SESSION_SECRET" true "AZURE_CLIENT_ID" true "AZURE_CLIENT_SECRET" true "AZURE_SERVICEBUS_CONNECTION_STRING" true "AZURE_TENANT_ID" true "AzureServiceBus__ConnectionString" true "ConnectionStrings__FabricDb" true "ConnectionStrings__FabricSqlDb" true "ConnectionStrings__PostgresConnection" true "ConnectionStrings__ServiceBus" true "DATABASE_CONNECTION_STRING" true "ENCRYPTION_KEY" true "FABRIC_DB_PROVIDER" true "HMAC_KEY" true "JWT__SecretKey" true "KORE_DB_PROVIDER" true "MicrosoftGraph__ClientId" true "MicrosoftGraph__ClientSecret" true "MicrosoftGraph__TenantId" true "POSTGRES_CONNECTION_STRING" true "SERVICEBUS_CONNECTION_STRING" true }}
           {{- with .Values.env }}
           env:
             {{- range $item := . }}
@@ -91,7 +90,6 @@ spec:
             - name: ConnectionStrings__FabricDb
               valueFrom:
                 secretKeyRef:
-<<<<<<< origin/main
                   name: fabric-pg-connection
                   key: connectionString
             - name: ConnectionStrings__PostgresConnection
@@ -99,10 +97,6 @@ spec:
                 secretKeyRef:
                   name: korenet-secrets
                   key: pg-real-connection-string
-=======
-                  name: korenet-secrets
-                  key: database-connection-string
->>>>>>> e825439803fa980310c513c4d8e9dcba54a47a0f
             - name: ConnectionStrings__FabricSqlDb
               valueFrom:
                 secretKeyRef:
@@ -112,7 +106,6 @@ spec:
               value: sqlserver
             - name: FABRIC_DB_PROVIDER
               value: sqlserver
-<<<<<<< origin/main
             - name: KoreDb__Provider
               value: sqlserver
             - name: FabricDb__Provider
@@ -132,8 +125,6 @@ spec:
                 secretKeyRef:
                   name: sentinel-pg-connection
                   key: connectionString
-=======
->>>>>>> e825439803fa980310c513c4d8e9dcba54a47a0f
             - name: ENCRYPTION_KEY
               valueFrom:
                 secretKeyRef:

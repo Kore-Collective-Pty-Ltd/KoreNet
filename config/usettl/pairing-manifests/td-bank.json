@@ -2,13 +2,8 @@
   "manifestVersion": "1.0",
   "revocationState": "Active",
   "pairingId": "BAP-TDOMCATT-KORE-TREASURY-CA-001",
-<<<<<<< origin/main
   "bankNodeId": "td-bank",
   "edgeNodeId": "td-bank-agent-node",
-=======
-  "bankNodeId": "td",
-  "edgeNodeId": "td-agent-node",
->>>>>>> e825439803fa980310c513c4d8e9dcba54a47a0f
   "bankTenantId": "TDOMCATT-TENANT",
   "koreTenantId": "KORE-COLLECTIVE-PTY-LTD",
   "trustAnchorId": "TA-BAP-TDOMCATT-KORE-TREASURY-CA-001",

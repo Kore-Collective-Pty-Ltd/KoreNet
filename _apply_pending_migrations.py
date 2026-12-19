@@ -86,10 +86,7 @@ MIGRATION_IDS = MIGRATION_IDS + STRUCTURAL_BACKFILL
 # script is neither applied nor deferred, so a new migration cannot be silently skipped.
 DEFERRED_MIGRATIONS: dict[str, str] = {
     "20260918000001_AddBankRailSequenceOrdering": "adds bank shadow-ledger ordering constraints and uniqueness; requires base-schema, duplicate and writer compatibility review",
-<<<<<<< origin/main
     "20260914000001_AddBankRailAgentNode": "adds bank-rail ledger tables and mutation guards; requires bank writer and role review",
-=======
->>>>>>> e825439803fa980310c513c4d8e9dcba54a47a0f
     "20260910000100_KoreIdDurableEntanglements.mssql": "adds entanglement mutation guards; requires writer and lifecycle review",
     "20260910000200_KoreIdEntanglementOutbox.mssql": "backfills outbox rows from existing entanglements; requires replay and delivery review",
     "20260115_AddTeamsIntegrationSchema": "PostgreSQL reference; the SQL Server twin is handled by the governed Teams R1 review release runbook",

@@ -2,13 +2,8 @@
   "manifestVersion": "1.0",
   "revocationState": "Active",
   "pairingId": "BAP-CBKEKENX-KORE-TREASURY-KE-001",
-<<<<<<< origin/main
   "bankNodeId": "central-bank-kenya",
   "edgeNodeId": "central-bank-kenya-agent-node",
-=======
-  "bankNodeId": "central",
-  "edgeNodeId": "central-agent-node",
->>>>>>> e825439803fa980310c513c4d8e9dcba54a47a0f
   "bankTenantId": "CBKEKENX-TENANT",
   "koreTenantId": "KORE-COLLECTIVE-PTY-LTD",
   "trustAnchorId": "TA-BAP-CBKEKENX-KORE-TREASURY-KE-001",

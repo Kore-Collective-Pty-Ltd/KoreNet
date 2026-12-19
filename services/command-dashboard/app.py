@@ -22,21 +22,14 @@ import sys as _sys
 _shared = _os.path.join(_os.path.dirname(__file__), "..", "shared")
 if _shared not in _sys.path:
     _sys.path.insert(0, _shared)
-<<<<<<< origin/main
-=======
-import domain_views  # noqa: E402
->>>>>>> e825439803fa980310c513c4d8e9dcba54a47a0f
 import truth_panel  # noqa: E402
 from ai_chat_popout import register as register_ai_chat_popout  # noqa: E402
 from fabricated_write_guard import unimplemented_write  # noqa: E402
 from korenet_no_stubs import reject_synthetic  # noqa: E402
 
 from korenet_auth import register_auth  # noqa: E402
-<<<<<<< origin/main
 import truth_panel  # noqa: E402
 import domain_views  # noqa: E402
-=======
->>>>>>> e825439803fa980310c513c4d8e9dcba54a47a0f
 
 app = Flask(__name__)
 
@@ -68,10 +61,6 @@ register_ai_chat_popout(app, brand="Command", service="command-dashboard")
 
 # --- Fleet Interaction + Operations feature layers ---
 from fleet_interaction import register_fleet_interaction  # noqa: E402
-<<<<<<< origin/main
-=======
-
->>>>>>> e825439803fa980310c513c4d8e9dcba54a47a0f
 _REQUEST_LOG = deque(maxlen=300)  # noqa: E402
 from operations import register_operations  # noqa: E402
 
@@ -751,10 +740,6 @@ def orchestration_page():
 @app.route("/escrow")
 def escrow_page():
     return _page("Escrow", "/escrow", domain_views.body("escrow"))
-<<<<<<< origin/main
-=======
-
->>>>>>> e825439803fa980310c513c4d8e9dcba54a47a0f
 
 # ──── Reconciliation Page ────
 @app.route("/reconciliation")
@@ -782,41 +767,22 @@ def reconciliation_page():
       }).catch(e=>{ el.innerHTML = '<h3>Reconciliation Failed</h3><div style="color:#ffd700">'+e+'</div>'; });
     }
     </script>"""
-<<<<<<< origin/main
     return _page("Reconciliation", "/reconciliation", domain_views.body("reconcile") + form)
-=======
-    return _page(
-        "Reconciliation", "/reconciliation", domain_views.body("reconcile") + form
-    )
-
->>>>>>> e825439803fa980310c513c4d8e9dcba54a47a0f
 
 # ──── Corridors Page ────
 @app.route("/corridors")
 def corridors_page():
     return _page("Corridors", "/corridors", domain_views.body("corridors"))
-<<<<<<< origin/main
-=======
-
->>>>>>> e825439803fa980310c513c4d8e9dcba54a47a0f
 
 # ──── Nostro/Vostro Page ────
 @app.route("/nostro")
 def nostro_page():
     return _page("Nostro / Vostro", "/nostro", domain_views.body("nostro"))
-<<<<<<< origin/main
-=======
-
->>>>>>> e825439803fa980310c513c4d8e9dcba54a47a0f
 
 # ──── Services Page ────
 @app.route("/services")
 def services_page():
     return _page("Service Registry", "/services", domain_views.body("registry"))
-<<<<<<< origin/main
-=======
-
->>>>>>> e825439803fa980310c513c4d8e9dcba54a47a0f
 
 # ──── Deployments Page ────
 DEPLOYMENTS = [
@@ -896,10 +862,6 @@ DEPLOYMENTS = [
 @app.route("/deployments")
 def deployments_page():
     return _page("Deployments", "/deployments", domain_views.body("deployments"))
-<<<<<<< origin/main
-=======
-
->>>>>>> e825439803fa980310c513c4d8e9dcba54a47a0f
 
 # ──── Transactions Page ────
 @app.route("/transactions")
@@ -1023,91 +985,51 @@ def settlements_page():
 @app.route("/treasury")
 def treasury_page():
     return _page("Treasury", "/treasury", domain_views.body("treasury"))
-<<<<<<< origin/main
-=======
-
->>>>>>> e825439803fa980310c513c4d8e9dcba54a47a0f
 
 # ──── Payment Rails Page ────
 @app.route("/rails")
 def rails_page():
     return _page("Payment Rails", "/rails", domain_views.body("rails"))
-<<<<<<< origin/main
-=======
-
->>>>>>> e825439803fa980310c513c4d8e9dcba54a47a0f
 
 # ──── Sentinel Page ────
 @app.route("/sentinel")
 def sentinel_page():
     return _page("Sentinel", "/sentinel", domain_views.body("sentinel"))
-<<<<<<< origin/main
-=======
-
->>>>>>> e825439803fa980310c513c4d8e9dcba54a47a0f
 
 # ──── Watchdog Page ────
 @app.route("/watchdog")
 def watchdog_page():
     return _page("Watchdog", "/watchdog", domain_views.body("watchdog"))
-<<<<<<< origin/main
-=======
-
->>>>>>> e825439803fa980310c513c4d8e9dcba54a47a0f
 
 # ──── Health UI Page ────
 @app.route("/health-ui")
 def health_ui_page():
     return _page("Health Check", "/health-ui", domain_views.all_status_body())
-<<<<<<< origin/main
-=======
-
->>>>>>> e825439803fa980310c513c4d8e9dcba54a47a0f
 
 # ──── Alerts Page ────
 @app.route("/alerts")
 def alerts_page():
     return _page("Alerts", "/alerts", domain_views.body("alerts"))
-<<<<<<< origin/main
-=======
-
->>>>>>> e825439803fa980310c513c4d8e9dcba54a47a0f
 
 # ──── Blockchain Page ────
 @app.route("/blockchain")
 def blockchain_page():
     return _page("Blockchain", "/blockchain", domain_views.body("blockchain"))
-<<<<<<< origin/main
-=======
-
->>>>>>> e825439803fa980310c513c4d8e9dcba54a47a0f
 
 # ──── Global Mesh Page ────
 @app.route("/mesh")
 def mesh_page():
     return _page("Global Mesh", "/mesh", domain_views.body("mesh"))
-<<<<<<< origin/main
-=======
-
->>>>>>> e825439803fa980310c513c4d8e9dcba54a47a0f
 
 # ──── Bridges Page ────
 @app.route("/bridges")
 def bridges_page():
     return _page("Bridges", "/bridges", domain_views.body("bridges"))
-<<<<<<< origin/main
-=======
-
->>>>>>> e825439803fa980310c513c4d8e9dcba54a47a0f
 
 # ──── Gateways Page ────
 @app.route("/gateways")
 def gateways_page():
     return _page("Gateways", "/gateways", domain_views.body("gateways"))
-<<<<<<< origin/main
-=======
-
->>>>>>> e825439803fa980310c513c4d8e9dcba54a47a0f
 
 # ──── Command Log Page ────
 @app.route("/logs")
@@ -1128,16 +1050,7 @@ def config_page():
     rows = "".join(
         '<tr><td style="font-family:monospace;font-size:11px;color:#8ab4f8">%s</td>'
         '<td>%s</td><td><span class="dot %s"></span>%s</td></tr>'
-<<<<<<< origin/main
         % (name, purpose, "dot-green" if present else "dot-yellow", "set" if present else "not set")
-=======
-        % (
-            name,
-            purpose,
-            "dot-green" if present else "dot-yellow",
-            "set" if present else "not set",
-        )
->>>>>>> e825439803fa980310c513c4d8e9dcba54a47a0f
         for name, purpose, present in _config_rows()
     )
     body = f"""
@@ -1150,7 +1063,6 @@ def config_page():
 
 def _config_rows():
     rows = [
-<<<<<<< origin/main
         ("KORENET_API_URL", "KoreNet.API base URL", bool(os.environ.get("KORENET_API_URL", "").strip())),
         ("AUTH_SESSION_SECRET", "session signing key", bool(os.environ.get("AUTH_SESSION_SECRET", "").strip())),
         ("KORENET_JWT_SECRET", "fleet JWT signing secret", bool(os.environ.get("KORENET_JWT_SECRET", "").strip())),
@@ -1166,65 +1078,6 @@ def _config_rows():
             rows.append((key_env, _name + " LICK signing key", bool(os.environ.get(key_env, "").strip())))
     return rows
 
-=======
-        (
-            "KORENET_API_URL",
-            "KoreNet.API base URL",
-            bool(os.environ.get("KORENET_API_URL", "").strip()),
-        ),
-        (
-            "AUTH_SESSION_SECRET",
-            "session signing key",
-            bool(os.environ.get("AUTH_SESSION_SECRET", "").strip()),
-        ),
-        (
-            "KORENET_JWT_SECRET",
-            "fleet JWT signing secret",
-            bool(os.environ.get("KORENET_JWT_SECRET", "").strip()),
-        ),
-        (
-            "KORENET_SERVICE_SECRET",
-            "service-key header",
-            bool(
-                os.environ.get("KORENET_SERVICE_SECRET", "").strip()
-                or os.environ.get("KORENET_SERVICE_KEY", "").strip()
-            ),
-        ),
-        (
-            "BLOCKCHAIN_MODE",
-            "blockchain mode",
-            bool(os.environ.get("BLOCKCHAIN_MODE", "").strip()),
-        ),
-        (
-            "OMEGA_ULTRA_MODE",
-            "omega-ultra mode",
-            bool(os.environ.get("OMEGA_ULTRA_MODE", "").strip()),
-        ),
-    ]
-    for spec in domain_views.DOMAINS.values():
-        rows.append(
-            (
-                spec["env"],
-                spec["title"] + " upstream override",
-                bool(os.environ.get(spec["env"], "").strip()),
-            )
-        )
-    for _name, url_env, key_env in COMMANDOS_UPSTREAMS:
-        rows.append(
-            (url_env, _name + " desk URL", bool(os.environ.get(url_env, "").strip()))
-        )
-        if key_env:
-            rows.append(
-                (
-                    key_env,
-                    _name + " LICK signing key",
-                    bool(os.environ.get(key_env, "").strip()),
-                )
-            )
-    return rows
-
-
->>>>>>> e825439803fa980310c513c4d8e9dcba54a47a0f
 # ──── API Endpoints ────
 @app.route("/api/v1/ops/deploy", methods=["POST"])
 def api_deploy():
@@ -1379,23 +1232,11 @@ def _before_req():
 
     g.request_id = _req.headers.get("X-Request-ID") or str(uuid.uuid4())
     if not _req.path.startswith("/health"):
-<<<<<<< origin/main
         _REQUEST_LOG.appendleft({"time": datetime.now(timezone.utc).strftime("%H:%M:%S"), "method": _req.method, "path": _req.path, "rid": g.request_id})
-=======
-        endpoint = _req.endpoint or "unmatched-route"
-        _REQUEST_LOG.appendleft(
-            {
-                "time": datetime.now(timezone.utc).strftime("%H:%M:%S"),
-                "method": _req.method,
-                "path": endpoint,
-                "rid": g.request_id,
-            }
-        )
->>>>>>> e825439803fa980310c513c4d8e9dcba54a47a0f
         app.logger.info(
-            "request method=%s endpoint=%s rid=%s",
+            "request method=%s path=%s rid=%s",
             _req.method,
-            endpoint,
+            _req.path,
             g.request_id,
         )
 
