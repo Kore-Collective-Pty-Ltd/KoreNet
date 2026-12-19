@@ -99,6 +99,7 @@ public class StpDefinitionOfDoneTests
     public async Task UnknownOutcomeNeverBlindResends()
     {
         var h = new StpFixtures.Harness();
+        h.AckSource.AckProvider = _ => null; // no ack — inconclusive evidence stays RECONCILING
         h.AdapterFor(StpRails.FEDWIRE).SendBehaviour = _ => AdapterSubmissionResult.Unknown(error: "timeout");
         // Query never resolves — transfer stays RECONCILING, never re-submitted.
         var transfer = StpFixtures.BankTransfer(rail: StpRails.FEDWIRE);
@@ -138,7 +139,7 @@ public class StpDefinitionOfDoneTests
     public void StateMachineHasExactlyTheHandoffStates()
     {
         Assert.Equal(
-            ["RECEIVED", "VALIDATING", "VALIDATED", "FUNDED", "ROUTED", "SUBMITTED",
+            ["RECEIVED", "VALIDATING", "VALIDATED", "FUNDED", "PRE_SETTLED", "ROUTED", "SUBMITTED",
              "ACCEPTED", "CLEARING", "SETTLED", "RECONCILED", "FINAL"],
             StpStates.AllStates);
     }

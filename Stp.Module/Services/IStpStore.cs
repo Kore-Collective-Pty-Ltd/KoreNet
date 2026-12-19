@@ -33,6 +33,16 @@ public interface IStpStore
     Task<IReadOnlyList<string>> ListByStateAsync(string state, int maxResults, CancellationToken ct);
     Task<IReadOnlyList<string>> GetSettlementRecordIdsAsync(string paymentId, CancellationToken ct);
     Task AddSettlementRecordIdAsync(string paymentId, string recordId, CancellationToken ct);
+
+    /// <summary>
+    /// Record a bank-side settlement operation payload (presettlement, bank ack,
+    /// orchestration manifest, bank credit, presettlement release). One current
+    /// record per (paymentId, opKind) — upsert semantics, durable evidence.
+    /// </summary>
+    Task RecordSettlementOpAsync(string paymentId, string opKind, string payloadJson, CancellationToken ct);
+
+    /// <summary>Read a settlement op payload, or null when absent.</summary>
+    Task<string?> GetSettlementOpAsync(string paymentId, string opKind, CancellationToken ct);
 }
 
 public sealed class TransferRecord
@@ -56,6 +66,7 @@ public sealed class InMemoryStpStore : IStpStore
     private readonly object _lock = new();
     private readonly Dictionary<string, TransferRecord> _byIdempotencyKey = new(StringComparer.Ordinal);
     private readonly Dictionary<string, TransferRecord> _byPaymentId = new(StringComparer.Ordinal);
+    private readonly Dictionary<(string PaymentId, string OpKind), string> _settlementOps = new();
 
     public Task<(TransferRecord Record, bool Created)> ClaimByIdempotencyKeyAsync(
         CanonicalTransfer transfer, CancellationToken ct)
@@ -156,5 +167,17 @@ public sealed class InMemoryStpStore : IStpStore
                 r.SettlementRecordIds.Add(recordId);
         }
         return Task.CompletedTask;
+    }
+
+    public Task RecordSettlementOpAsync(string paymentId, string opKind, string payloadJson, CancellationToken ct)
+    {
+        lock (_lock) _settlementOps[(paymentId, opKind)] = payloadJson;
+        return Task.CompletedTask;
+    }
+
+    public Task<string?> GetSettlementOpAsync(string paymentId, string opKind, CancellationToken ct)
+    {
+        lock (_lock)
+            return Task.FromResult(_settlementOps.TryGetValue((paymentId, opKind), out var json) ? json : null);
     }
 }
