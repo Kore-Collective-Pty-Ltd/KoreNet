@@ -163,6 +163,47 @@ public sealed class BankDispatcherTests
         audit.Verify(service => service.PersistAuditRecordAsync(It.IsAny<GovernanceAuditRecord>(), It.IsAny<CancellationToken>()), Times.Once());
     }
 
+    [Fact]
+    public async Task RepeatedReleaseRevalidationForSamePaymentReplaysIdempotently()
+    {
+        // Regression for the retry path: a failed dispatch is re-claimed and the
+        // gate revalidates the same transferId. The truth-guard evidence ref must
+        // hash decision-relevant content only — a materially unchanged verdict
+        // replays as idempotent authorisation, not AUTHORITY_CONFLICTING.
+        var banking = new List<IBankingLayer>();
+        foreach (var name in new[] { "Liquidity", "ReserveIntegrity", "FinalSettlementIntegrity", "ComplianceSanctions" })
+        {
+            var layer = new Mock<IBankingLayer>();
+            layer.SetupGet(service => service.Name).Returns(name);
+            layer.Setup(service => service.EvaluateAsync(It.IsAny<TransactionContext>(), It.IsAny<CancellationToken>()))
+                .ReturnsAsync(() => new LayerEvaluation { LayerName = name, Status = LayerEvaluationStatus.Pass });
+            banking.Add(layer.Object);
+        }
+        var omega = new List<IOmegaLayer>();
+        foreach (var name in new[] { "Reflexive", "SovereignFoundational", "Teleological" })
+        {
+            var layer = new Mock<IOmegaLayer>();
+            layer.SetupGet(service => service.Name).Returns(name);
+            layer.Setup(service => service.EvaluateAsync(It.IsAny<TransactionContext>(), It.IsAny<CancellationToken>()))
+                .ReturnsAsync(() => new LayerEvaluation { LayerName = name, Status = LayerEvaluationStatus.Pass });
+            omega.Add(layer.Object);
+        }
+        var audit = new Mock<IGovernanceAuditPersistence>();
+        audit.Setup(service => service.PersistAuditRecordAsync(It.IsAny<GovernanceAuditRecord>(), It.IsAny<CancellationToken>()))
+            .Returns(Task.CompletedTask);
+        var gate = new KoreNet.TransactionGate.SettlementReleaseGate(banking, omega, audit.Object,
+            NullLogger<KoreNet.TransactionGate.SettlementReleaseGate>.Instance);
+        var context = new TransactionContext { TransactionId = "TEST-RELEASE-RETRY", CorrelationId = "TEST-RETRY" };
+
+        var first = await gate.RevalidateBeforeReleaseAsync(context);
+        var second = await gate.RevalidateBeforeReleaseAsync(context);
+
+        Assert.True(first.Allowed, $"first revalidation: {first.ReasonCode} {first.ReasonDescription}");
+        Assert.True(second.Allowed,
+            $"identical re-evaluation must replay idempotently, not conflict: {second.ReasonCode} {second.ReasonDescription}");
+        Assert.Equal(GovernanceDecision.Allow, second.Decision);
+    }
+
     [Theory]
     [InlineData("12.34", true, "/api/v1/bank/transfer")]
     [InlineData("12.34", true, "/api/v1/bank/transfer/")]
