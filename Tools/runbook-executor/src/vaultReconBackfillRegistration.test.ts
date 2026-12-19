@@ -26,7 +26,7 @@ describe('Vault reconciliation backfill registration', () => {
       'mutatesExistingVaults: false',
       'pnrPreflightRequired: true',
       'approvalEnvelopeRequired: true',
-      'dryRunByDefault: false', 'amendedBy: owner-directive-2026-11-22', 'executablePosture: live-production',
+      'dryRunByDefault: true',
       'initialBalance: 0',
     ]) {
       expect(spec).toContain(clause);

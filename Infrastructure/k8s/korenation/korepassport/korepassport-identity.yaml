@@ -1,3 +1,4 @@
+---
 apiVersion: v1
 kind: Namespace
 metadata:
@@ -199,10 +200,15 @@ spec:
             secretKeyRef:
               name: third-party-credentials
               key: refinitiv-api-key
+        - name: POSTGRESQL_CONNECTION_STRING
+          valueFrom:
+            secretKeyRef:
+              name: korepassport-db-credentials
+              key: connection-string
         - name: REDIS_ENDPOINT
           value: "korenet-redis.redis.cache.windows.net:6380"
         - name: SERVICEBUS_ENDPOINT
-          value: "korenet-sbus-alias.servicebus.windows.net"
+          value: "korenet-servicebus.servicebus.windows.net"
         - name: AZURE_KEY_VAULT_URI
           value: "https://wildcardcloudcert.vault.azure.net/"
         - name: LICK_HMAC_SECRET
@@ -312,6 +318,15 @@ spec:
 apiVersion: v1
 kind: Secret
 metadata:
+  name: korepassport-db-credentials
+  namespace: korepassport
+type: Opaque
+stringData:
+  connection-string: "Host=korenetprog.postgres.database.azure.com;Database=korepassport;Username=korepassport;Password=PLACEHOLDER_PASSWORD"
+---
+apiVersion: v1
+kind: Secret
+metadata:
   name: third-party-credentials
   namespace: korepassport
 type: Opaque
@@ -346,6 +361,7 @@ spec:
       target:
         type: Utilization
         averageUtilization: 80
+
 ---
 apiVersion: policy/v1
 kind: PodDisruptionBudget

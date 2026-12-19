@@ -51,8 +51,6 @@ class PairingManifest:
     jurisdiction: str
     issued_at: str
     expires_at: str
-    manifest_version: str = "1.0.0"
-    revocation_state: str = "Active"
 
     def expired(self, now: datetime) -> bool:
         try:
@@ -86,17 +84,8 @@ def load_manifest(path: str) -> PairingManifest:
             raise ValueError(f"pairing manifest field {name!r} must be a list")
         return {str(v) for v in value}
 
-    revocation = str(raw.get("revocationState") or "Active")
-    if revocation.lower() not in ("active", "revoked", "expired"):
-        raise ValueError("pairing manifest revocationState must be Active, Revoked or Expired")
-    version = raw.get("manifestVersion") or "1.0.0"
-    if not isinstance(version, str):
-        raise ValueError("pairing manifest field 'manifestVersion' must be a string")
-
     return PairingManifest(
         pairing_id=_req("pairingId"),
-        manifest_version=version,
-        revocation_state=revocation.capitalize(),
         bank_node_id=_req("bankNodeId"),
         edge_node_id=_req("edgeNodeId"),
         bank_tenant_id=_req("bankTenantId"),
@@ -142,10 +131,7 @@ class PairingGuard:
     def state(self) -> str:
         if self._manifest is None:
             return "invalid" if self._invalid_reason else "unconfigured"
-        lifecycle = self._manifest.revocation_state.lower()
-        if lifecycle == "revoked":
-            return "revoked"
-        if lifecycle == "expired" or self._manifest.expired(datetime.now(timezone.utc)):
+        if self._manifest.expired(datetime.now(timezone.utc)):
             return "expired"
         return "active"
 
@@ -226,7 +212,6 @@ class PairingGuard:
             "pairingState": "active",
             "issuance": "BANK_DELEGATED",
             "pairingId": self._manifest.pairing_id,
-            "manifestVersion": self._manifest.manifest_version,
             "delegationId": self._manifest.delegation_id,
             "mandateId": self._manifest.mandate_id,
             "trustAnchorId": self._manifest.trust_anchor_id,

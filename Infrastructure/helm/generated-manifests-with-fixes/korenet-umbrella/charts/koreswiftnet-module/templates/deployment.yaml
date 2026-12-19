@@ -58,7 +58,7 @@ spec:
               value: "http://fabric-grpc.default.svc.cluster.local:50051"
             # Azure Service Bus - replaces RabbitMQ
             - name: AzureServiceBus__Namespace
-              value: "korenet-sbus-alias.servicebus.windows.net"
+              value: "korenet-servicebus.servicebus.windows.net"
             - name: AzureServiceBus__Port
               value: "5671"
             # Azure Cache for Redis

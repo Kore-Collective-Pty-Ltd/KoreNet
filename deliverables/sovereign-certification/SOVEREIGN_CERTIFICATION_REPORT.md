@@ -5,7 +5,7 @@ Components: 1546
 
 ## Verdicts
 
-### SOVEREIGN-CERTIFIED Â— 227
+### SOVEREIGN-CERTIFIED — 227
 - default/admin-portal (deployment)
 - default/african-ai-engine (deployment)
 - default/apex-elite-console (deployment)
@@ -234,7 +234,7 @@ Components: 1546
 - korenet/sentinel-omniview (deployment)
 - korenet/universal-onboarding (deployment)
 
-### CERTIFIED-WITH-FINDINGS Â— 1251
+### CERTIFIED-WITH-FINDINGS — 1251
 - app-routing-system/nginx (deployment)
 - argocd/argocd-application-controller (statefulset)
 - argocd/argocd-applicationset-controller (deployment)
@@ -635,9 +635,9 @@ Components: 1546
 - default/omega30-settlement-risk-intelligence (deployment)
 - default/omega30-surveillance-intelligence (deployment)
 - default/omega40-corridor-intelligence (deployment)
-- Â… +851 more
+- … +851 more
 
-### ATTENTION Â— 24
+### ATTENTION — 24
 - default/korenet-razorpay (deployment)
 - korenet/truist-ledger-sync-worker (deployment)
 - kube-system/aks-secrets-store-csi-driver (daemonset)
@@ -663,7 +663,7 @@ Components: 1546
 - kube-system/retina-agent-win (daemonset)
 - kube-system/windows-kube-proxy-initializer (daemonset)
 
-### PARKED Â— 44
+### PARKED — 44
 - bank-cekoskbx/csob-sk-statement-collector (cronjob)
 - default/fabric-data (deployment)
 - default/korenet-stripe-webhook-injector (cronjob)

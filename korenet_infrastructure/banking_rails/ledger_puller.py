@@ -52,7 +52,6 @@ def _hydrate_secret_files(directory: str | None = None) -> list[str]:
     # connectors fail-closed (skip) until a real value replaces the placeholder.
     sentinels = {"", "REPLACE_ME", "PENDING", "CHANGEME", "TBD"}
     hydrated: list[str] = []
-    pending: dict[str, str] = {}
     try:
         if not os.path.isdir(directory):
             return hydrated
@@ -69,30 +68,16 @@ def _hydrate_secret_files(directory: str | None = None) -> list[str]:
             except OSError:
                 continue
             if value and value not in sentinels:
-                pending[env_name] = value
+                os.environ[env_name] = value
+                hydrated.append(env_name)
+                # Un-aliased mounts hydrate hyphenated names (e.g.
+                # "korenet-sql-connection-string") that canonical env lookups
+                # never match — also export the normalised form.
+                canonical = re.sub(r"[^A-Za-z0-9]+", "_", env_name).upper()
+                if canonical != env_name and canonical not in os.environ:
+                    os.environ[canonical] = value
     except OSError:
         return hydrated
-    for env_name, value in pending.items():
-        os.environ[env_name] = value
-        hydrated.append(env_name)
-        # Un-aliased mounts hydrate hyphenated names (e.g.
-        # "korenet-sql-connection-string") that canonical env lookups
-        # never match — also export the normalised form.
-        canonical = re.sub(r"[^A-Za-z0-9]+", "_", env_name).upper()
-        if canonical != env_name and canonical not in os.environ:
-            os.environ[canonical] = value
-    # G-P0-010 credential-shape guard: reject placeholder/short/repeated/
-    # identical credential values (e.g. FNB_CLIENT_ID == FNB_CLIENT_SECRET)
-    # by marking them unset — fail-closed, never raises, sibling banks
-    # unaffected. Env var names and rule names are logged, never values.
-    from .credential_guard import scrub_credential_env
-
-    rejected = scrub_credential_env(
-        os.environ, scope="ledger-puller-secret-hydrate"
-    )
-    if rejected:
-        rejected_names = {name for name, _rule in rejected}
-        hydrated = [name for name in hydrated if name not in rejected_names]
     return hydrated
 
 

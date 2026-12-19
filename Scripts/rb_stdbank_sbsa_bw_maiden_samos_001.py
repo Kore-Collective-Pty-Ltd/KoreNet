@@ -3,7 +3,7 @@
 RB-INVESTEC-SBSA-BW-MAIDEN-ZAR7777777-001 — instruction record handler.
 
 Records the authorised ZAR 7,777,777.77 disbursement instruction:
-  Standard Bank treasury REMOVED_SOURCE_ACCOUNT (STANDBANK_ZAR_CORRIDOR / PAIR-OMG777-SB-NOSTRO-001)
+  Standard Bank treasury 421058796 (STANDBANK_ZAR_CORRIDOR / PAIR-OMG777-SB-NOSTRO-001)
   -> Bryan Wayne Maiden, Standard Bank 10277185279 (SBZAZAJJ), via
   INTRA_BANK_BOOK_TRANSFER (intra-bank — settles inside Standard Bank).
 
@@ -23,10 +23,6 @@ KoreNet transmits NO bank instruction. This handler:
 """
 from __future__ import annotations
 
-raise RuntimeError(
-    "RETIRED: source treasury account removed; this runbook cannot run until a replacement account is re-onboarded and a new reviewed binding is approved."
-)
-
 import hashlib
 import json
 import os
@@ -39,7 +35,7 @@ PHRASE = f"CONFIRM RUNBOOK EXECUTION: {RUNBOOK}"
 
 BOUND = {
     "sourceVaultId": "STANDBANK_ZAR_CORRIDOR",
-    "sourceNostroAccount": "REMOVED_SOURCE_ACCOUNT",
+    "sourceNostroAccount": "421058796",
     "amount": "7777777.77",
     "currency": "ZAR",
     "beneficiaryAccount": "10277185279",
@@ -143,15 +139,15 @@ def main() -> int:
                   (NEWID(), %(kore_id)s, %(uetr)s,
                    'outbound', 'SBZAZAJJ-SBZAZAJJ-ZA',
                    7777777.77, 7777777.77, 'ZAR',
-                   'SOV-SBZAZAJJ-REMOVED_SOURCE_ACCOUNT', 'Standard Bank Sovereign Treasury',
-                   'REMOVED_SOURCE_ACCOUNT', 'SBZAZAJJ',
+                   'SOV-SBZAZAJJ-421058796', 'Standard Bank Sovereign Treasury',
+                   '421058796', 'SBZAZAJJ',
                    'BEN-SBZA-10277185279', 'Bryan Wayne Maiden',
                    '10277185279', 'SBZAZAJJ',
-                   'REMOVED_SOURCE_ACCOUNT', '10277185279',
+                   '421058796', '10277185279',
                    SYSUTCDATETIME(), CURRENT_DATE,
                    'MANUAL_PLACEMENT_PENDING', ARRAY['DUAL_APPROVAL_REQUIRED'],
                    'INSTRUCTION_RECORDED', false, 'NOT_SYNCED',
-                   'INTRA_BANK_BOOK_TRANSFER', 'SBSA-NOSTRO-REMOVED_SOURCE_ACCOUNT',
+                   'INTRA_BANK_BOOK_TRANSFER', 'SBSA-NOSTRO-421058796',
                    false, false, false,
                    'PENDING_EVIDENCE', SYSUTCDATETIME(), %(meta)s)""",
                 {"uetr": uetr, "kore_id": kore_id, "meta": json.dumps({

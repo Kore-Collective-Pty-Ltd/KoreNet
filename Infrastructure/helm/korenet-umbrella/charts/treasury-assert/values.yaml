@@ -1,7 +1,7 @@
 replicaCount: 1
 image:
   repository: korenetsacr.azurecr.io/korenet-api
-  tag: "20261201-282d5a977e"
+  tag: "77.7.7"
   pullPolicy: Always
 imagePullSecrets:
 - name: acr-secret
@@ -53,8 +53,6 @@ autoscaling:
   targetCPUUtilizationPercentage: 70
   targetMemoryUtilizationPercentage: 80
 env:
-  - name: SweepWorkers__AckRetrieval__Enabled
-    value: "false"
   - name: LICK__HmacKey
     valueFrom:
       secretKeyRef:
@@ -64,6 +62,11 @@ env:
     value: Production
   - name: DOTNET_ENVIRONMENT
     value: Production
+  - name: POSTGRES_CONNECTION_STRING
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: postgres-connection-string
   - name: ConnectionStrings__FabricSqlDb
     valueFrom:
       secretKeyRef:
@@ -84,7 +87,7 @@ env:
         name: korenet-secrets
         key: redis-connection-string
   - name: SERVICE_BUS_NAMESPACE
-    value: korenet-servicebus-premium
+    value: korenet-servicebus
   - name: KEY_VAULT_URI
     value: https://koreconfigsa.vault.azure.net
   - name: LICK_VARIANT

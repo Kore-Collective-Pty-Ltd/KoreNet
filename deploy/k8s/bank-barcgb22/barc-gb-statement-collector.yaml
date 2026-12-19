@@ -1,0 +1,90 @@
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  annotations:
+      {"apiVersion":"batch/v1","kind":"CronJob","metadata":{"annotations":{},"labels":{"app.kubernetes.io/part-of":"korenet-bank-edge","korenet.cloud/bank-bic":"barcgb22"},"name":"barc-gb-statement-collector","namespace":"bank-barcgb22"},"spec":{"concurrencyPolicy":"Forbid","failedJobsHistoryLimit":5,"jobTemplate":{"spec":{"backoffLimit":0,"template":{"metadata":{"labels":{"korenet.cloud/channel":"swift-fin"}},"spec":{"automountServiceAccountToken":false,"containers":[{"env":[{"name":"BANK_SECRETS_DIR","value":"/mnt/kv-secrets"},{"name":"BANK_LEDGER_WINDOW_HOURS","value":"24"},{"name":"KORENET_PRODUCTION","value":"true"},{"name":"BANK_LEDGER_ACCOUNTS","valueFrom":{"configMapKeyRef":{"key":"ledgerAccounts","name":"barc-gb-network-contract"}}}],"envFrom":[{"secretRef":{"name":"barc-gb-swift","optional":true}}],"image":"korenetsacr.azurecr.io/bank-ledger-puller:rbc-statements-20261122","imagePullPolicy":"IfNotPresent","name":"collector","resources":{"limits":{"cpu":"500m","memory":"512Mi"},"requests":{"cpu":"50m","memory":"128Mi"}},"securityContext":{"allowPrivilegeEscalation":false,"capabilities":{"drop":["ALL"]},"readOnlyRootFilesystem":true},"volumeMounts":[{"mountPath":"/mnt/kv-secrets","name":"kv-secrets","readOnly":true},{"mountPath":"/tmp","name":"tmp"}]}],"restartPolicy":"Never","securityContext":{"fsGroup":10001,"runAsNonRoot":true,"runAsUser":10001,"seccompProfile":{"type":"RuntimeDefault"}},"serviceAccountName":"barc-gb-rail","volumes":[{"csi":{"driver":"secrets-store.csi.k8s.io","readOnly":true,"volumeAttributes":{"secretProviderClass":"barc-gb-swift"}},"name":"kv-secrets"},{"emptyDir":{},"name":"tmp"}]}}}},"schedule":"47 * * * *","startingDeadlineSeconds":600,"successfulJobsHistoryLimit":3,"suspend":true}}
+  labels:
+    app.kubernetes.io/part-of: korenet-bank-edge
+    korenet.cloud/bank-bic: barcgb22
+  name: barc-gb-statement-collector
+  namespace: bank-barcgb22
+spec:
+  concurrencyPolicy: Forbid
+  failedJobsHistoryLimit: 5
+  jobTemplate:
+    metadata:
+    spec:
+      backoffLimit: 0
+      template:
+        metadata:
+          labels:
+            korenet.cloud/channel: swift-fin
+        spec:
+          automountServiceAccountToken: false
+          containers:
+          - env:
+            - name: BANK_SECRETS_DIR
+              value: /mnt/kv-secrets
+            - name: BANK_LEDGER_WINDOW_HOURS
+              value: "24"
+            - name: KORENET_PRODUCTION
+              value: "true"
+            - name: BANK_LEDGER_ACCOUNTS
+              valueFrom:
+                configMapKeyRef:
+                  key: ledgerAccounts
+                  name: barc-gb-network-contract
+            envFrom:
+            - secretRef:
+                name: barc-gb-swift
+                optional: true
+            image: korenetsacr.azurecr.io/bank-ledger-puller:rbc-statements-20261122
+            imagePullPolicy: IfNotPresent
+            name: collector
+            resources:
+              limits:
+                cpu: 500m
+                memory: 512Mi
+              requests:
+                cpu: 50m
+                memory: 128Mi
+            securityContext:
+              allowPrivilegeEscalation: false
+              capabilities:
+                drop:
+                - ALL
+              readOnlyRootFilesystem: true
+            terminationMessagePath: /dev/termination-log
+            terminationMessagePolicy: File
+            volumeMounts:
+            - mountPath: /mnt/kv-secrets
+              name: kv-secrets
+              readOnly: true
+            - mountPath: /tmp
+              name: tmp
+          dnsPolicy: ClusterFirst
+          restartPolicy: Never
+          schedulerName: default-scheduler
+          securityContext:
+            fsGroup: 10001
+            runAsNonRoot: true
+            runAsUser: 10001
+            seccompProfile:
+              type: RuntimeDefault
+          serviceAccount: barc-gb-rail
+          serviceAccountName: barc-gb-rail
+          terminationGracePeriodSeconds: 30
+          volumes:
+          - csi:
+              driver: secrets-store.csi.k8s.io
+              readOnly: true
+              volumeAttributes:
+                secretProviderClass: barc-gb-swift
+            name: kv-secrets
+          - emptyDir: {}
+            name: tmp
+  schedule: 47 * * * *
+  startingDeadlineSeconds: 600
+  successfulJobsHistoryLimit: 3
+  suspend: true
+status: {}

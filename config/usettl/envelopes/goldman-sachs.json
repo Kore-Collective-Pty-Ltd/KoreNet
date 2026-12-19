@@ -29,7 +29,7 @@
     "runtimeConnectivityVerified": false,
     "live": false,
     "blockedReasons": [
-      "PAIRING_MANIFEST_HAS_NO_BANK_SIGNATURE",
+      "NO_PAIRING_MANIFEST_ON_DISK",
       "AGENT_NODE_DESK_DECLARED_NOT_OBSERVED",
       "BANK_RUNTIME_CONNECTIVITY_NOT_VERIFIED"
     ],
@@ -50,13 +50,7 @@
       "registryEvidenceLabel": "signed-manifest"
     },
     "pairingManifest": {
-      "present": true,
-      "ref": "config/usettl/pairing-manifests/goldman-sachs.json",
-      "pairingId": "BAP-GOLDUS33-KORE-TREASURY-US-001",
-      "issuedAt": "2026-12-11T14:30:55+00:00",
-      "expiresAt": "2027-12-11T00:00:00Z",
-      "bankSignaturePresent": false,
-      "bankSignatureVerification": "ABSENT"
+      "present": false
     },
     "agentNodeDesk": {
       "declared": true,
@@ -75,13 +69,8 @@
       "pointer": "/members/35"
     },
     {
-      "ref": "config/usettl/pairing-manifests/goldman-sachs.json",
-      "sha256": "c1c1df89bdb18909aa93991ec62f7a2e3d83fb3e7ee922214e8dab9232e29048",
-      "kind": "ksscp-pairing-manifest"
-    },
-    {
       "ref": "config/desired-state/cluster-eastus.banks.json",
-      "sha256": "a0dec60ff97a8e455b4fc47a1238d8037caedb3fc237f3cf469c2deff4d94f32",
+      "sha256": "2a1bbcb6b305902d0c537ebba2aa72103625b9e105d3f8fd11d7fe247d0eafba",
       "kind": "desired-state-bank-desk",
       "pointer": "Components[Name=goldman-sachs-agent-node]"
     }
@@ -96,15 +85,15 @@
   "routing": {
     "subject": "usettl.member.node.state",
     "partitionKey": "goldman-sachs",
-    "namespace": "korenet-servicebus-premium",
+    "namespace": "korenet-servicebus",
     "topic": "usettl-member-events",
     "messageIdSource": "eventId",
     "publishState": "PUBLISHABLE",
     "topicNote": "Provisioned by infra/bicep/usettl-member-servicebus.bicep; publish receipts are recorded under artifacts/usettl/member-envelope-publish."
   },
-  "eventId": "5b756602-31dc-5d77-b14a-2b0a90a8b37f",
-  "eventTimeUtc": "2026-12-18T04:22:56Z",
-  "correlationId": "02ea1dd8-82a9-544c-b8ba-28eafe44501d",
-  "runId": "76cc7c42-2db9-567e-8697-01832f558108",
-  "idempotencyKey": "07fcc8d4e97e8b36548827f6300eefd7e56efe28b21dc2b278d5258a7ceb266d"
+  "eventId": "1d7e3cbb-f060-570b-b290-7bc7829ac356",
+  "eventTimeUtc": "2026-11-29T13:07:38Z",
+  "correlationId": "19515f35-59be-5d33-aa7c-3fd7dedcc56d",
+  "runId": "feaaaa15-ef37-5aaf-84ee-6c146e53671a",
+  "idempotencyKey": "1af8cf20902c6dc6408d19011bcd6a4dd737b6072c8057d61caf587ec7aa810a"
 }

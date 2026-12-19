@@ -17,7 +17,5 @@ data:
   BOB_EXECUTOR_CA_FILE: "/var/run/bob-executor/ca.crt"
   BOB_EXECUTOR_TOKEN_FILE: "/var/run/bob-executor/token"
   KORENET_TENANT_ID: "c44685be-fd01-4433-a3b6-c46d3e11b82c"
-  ENTRA_TENANT_ID: "c44685be-fd01-4433-a3b6-c46d3e11b82c"
-  ENTRA_AUDIENCE: "b145aae8-d696-45db-b2f3-edb06cf75c32"
   KEY_VAULT_NAME: "koreconfigsa"
   AZURE_CONFIG_DIR: "/tmp/.azure"

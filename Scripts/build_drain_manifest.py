@@ -88,7 +88,7 @@ targets = [
 
 manifest = {
     "run": "sb_drain_20261007_orphaned_subscriptions",
-    "namespace": "korenet-servicebus-premium",
+    "namespace": "korenet-servicebus",
     "method": "peek-lock receive + complete; evidence JSONL per message recorded BEFORE settle",
     "records": run1["records"] + run2["records"],
     "targets": [{"topic": t, "subscription": s, "completed": n} for t, s, n in targets],

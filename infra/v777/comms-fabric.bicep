@@ -27,7 +27,7 @@ param location string = resourceGroup().location
 param environment string = 'prod'
 
 @description('Name of the EXISTING Service Bus namespace that carries the secondary tier.')
-param serviceBusNamespaceName string = 'korenet-servicebus-premium'
+param serviceBusNamespaceName string = 'korenet-servicebus'
 
 @description('Service Bus topic names to ensure exist for the secondary redundancy tier.')
 param serviceBusTopicNames array = [

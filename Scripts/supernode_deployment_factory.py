@@ -53,14 +53,6 @@ IMAGE_RE = re.compile(
 UUID_RE = re.compile(r"^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$")
 HEALTH_PATH_RE = re.compile(r"^/[A-Za-z0-9._~/-]*$")
 CORRELATION_RE = re.compile(r"^[A-Za-z0-9._:-]{8,128}$")
-CORE_KINDS = {
-    "ServiceAccount",
-    "Deployment",
-    "Service",
-    "HorizontalPodAutoscaler",
-    "PodDisruptionBudget",
-    "NetworkPolicy",
-}
 LABEL_ID = "korenet.cloud/supernode-id"
 LABEL_CLASS = "korenet.cloud/supernode-class"
 FACTORY_VERSION_KEY = "korenet.cloud/factory-version"
@@ -144,262 +136,6 @@ def _peer_selector(peer: str, factory: dict, placement: dict, namespace: str) ->
     }
 
 
-RELEASE_STRATEGIES = ("canary", "bluegreen")
-ENV_NAME_RE = re.compile(r"^[A-Za-z_][A-Za-z0-9_]*$")
-K8S_NAME_RE = re.compile(r"^[a-z0-9]([-a-z0-9.]*[a-z0-9])?$")
-
-
-def _env_from_source(env_source: dict | None) -> tuple[list[dict], list[dict]]:
-    """Validate a --env-file document into env literals and envFrom/ref blocks.
-
-    The source deployment's configuration is carried by reference:
-      env              - plain {name: value} literals from the source pod spec
-      envFromSecrets   - whole-secret envFrom secretRef names (optional)
-      envFromConfigMaps - whole-configmap envFrom configMapRef names (optional)
-      envSecretRefs    - {ENV_NAME: "secret/key"} per-key secret references
-    Secret values are never inlined: only names and keys are rendered.
-    """
-    if not env_source:
-        return [], []
-    env = []
-    for k, v in (env_source.get("env") or {}).items():
-        if not ENV_NAME_RE.match(k):
-            raise Refused(f"env name {k!r} is not a valid environment variable name")
-        env.append({"name": k, "value": str(v)})
-    env_from = []
-    for name in env_source.get("envFromSecrets") or []:
-        if not K8S_NAME_RE.match(name):
-            raise Refused(f"envFrom secret name {name!r} is not a valid k8s name")
-        env_from.append({"secretRef": {"name": name}})
-    for name in env_source.get("envFromConfigMaps") or []:
-        if not K8S_NAME_RE.match(name):
-            raise Refused(f"envFrom configMap name {name!r} is not a valid k8s name")
-        env_from.append({"configMapRef": {"name": name}})
-    for k, ref in (env_source.get("envSecretRefs") or {}).items():
-        if not ENV_NAME_RE.match(k) or "/" not in str(ref):
-            raise Refused(f"envSecretRefs needs ENV_NAME=secret/key entries; got {k!r}")
-        secret, _, key = str(ref).partition("/")
-        if not K8S_NAME_RE.match(secret) or not key:
-            raise Refused(f"envSecretRefs entry {k!r} has bad secret/key {ref!r}")
-        env.append(
-            {
-                "name": k,
-                "valueFrom": {"secretKeyRef": {"name": secret, "key": key}},
-            }
-        )
-    return env, env_from
-
-
-def _features(factory: dict) -> dict:
-    return factory.get("features") or {}
-
-
-def _secret_provider_class(
-    name: str, meta: dict, client_id: str, features: dict
-) -> dict | None:
-    """Azure Key Vault Secrets Store CSI object (secrets referenced, never inline)."""
-    spc = (features.get("secretsProvider") or {})
-    if not spc.get("keyvaultName"):
-        return None
-    objects = []
-    for obj in spc.get("objects") or []:
-        objects.append(
-            {
-                "objectName": obj["objectName"].format(name=name),
-                "objectType": obj.get("objectType", "secret"),
-                "objectAlias": obj.get("objectAlias") or obj["objectName"].format(name=name),
-            }
-        )
-    if not objects:
-        return None
-    lines = ["array:"] + [
-        f"  - |\n"
-        f"    objectName: {o['objectName']}\n"
-        f"    objectType: {o['objectType']}\n"
-        f"    objectAlias: {o['objectAlias']}"
-        for o in objects
-    ]
-    return {
-        "apiVersion": "secrets-store.csi.x-k8s.io/v1",
-        "kind": "SecretProviderClass",
-        "metadata": meta,
-        "spec": {
-            "provider": spc.get("provider", "azure"),
-            "parameters": {
-                "usePodIdentity": "false",
-                "useVMManagedIdentity": spc.get("useVMManagedIdentity", "false"),
-                "userAssignedIdentityID": spc.get(
-                    "userAssignedIdentityID", client_id
-                ),
-                "keyvaultName": spc["keyvaultName"],
-                "tenantId": spc["tenantId"],
-                "objects": "\n".join(lines) + "\n",
-            },
-        },
-    }
-
-
-def _certificate(
-    name: str, meta: dict, node: dict, namespace: str, features: dict
-) -> dict | None:
-    """cert-manager Certificate for the node's mutual-TLS posture."""
-    posture = features.get("identityPosture") or {}
-    issuer = posture.get("mtlsIssuer") or {}
-    if not issuer.get("name"):
-        return None
-    dns = [
-        name,
-        f"{name}.{namespace}.svc",
-        f"{name}.{namespace}.svc.cluster.local",
-    ]
-    if node.get("host"):
-        dns.append(node["host"])
-    return {
-        "apiVersion": "cert-manager.io/v1",
-        "kind": "Certificate",
-        "metadata": meta,
-        "spec": {
-            "secretName": name + posture.get("certSecretSuffix", "-mtls"),
-            "issuerRef": {
-                "kind": issuer.get("kind", "ClusterIssuer"),
-                "name": issuer["name"],
-            },
-            "dnsNames": dns,
-            "usages": ["server auth", "client auth"],
-            "privateKey": {"rotationPolicy": "Always"},
-        },
-    }
-
-
-def _service_monitor(meta: dict, selector_labels: dict, features: dict) -> dict | None:
-    obs = features.get("observability") or {}
-    smon = obs.get("serviceMonitor") or {}
-    if not smon.get("apiVersion"):
-        return None
-    return {
-        "apiVersion": smon["apiVersion"],
-        "kind": "ServiceMonitor",
-        "metadata": meta,
-        "spec": {
-            "selector": {"matchLabels": dict(selector_labels)},
-            "endpoints": [
-                {
-                    "port": "http",
-                    "path": smon.get("path", "/metrics"),
-                    "interval": smon.get("interval", "30s"),
-                }
-            ],
-        },
-    }
-
-
-def _canary(name: str, meta: dict, features: dict, strategy: str) -> dict | None:
-    pd = features.get("progressiveDelivery") or {}
-    if not pd.get("apiVersion"):
-        return None
-    cfg = pd.get(strategy) or pd.get("canary") or {}
-    analysis = {
-        "interval": cfg.get("interval", "60s"),
-        "threshold": cfg.get("threshold", 3),
-        "metrics": [
-            {
-                "name": "request-success-rate",
-                "thresholdRange": {"min": 99},
-                "interval": "1m",
-            }
-        ],
-    }
-    if strategy == "bluegreen":
-        analysis["iterations"] = cfg.get("iterations", 5)
-    else:
-        analysis["stepWeights"] = cfg.get("stepWeights", [10, 25, 50])
-        analysis["maxWeight"] = cfg.get("maxWeight", 50)
-    return {
-        "apiVersion": pd["apiVersion"],
-        "kind": "Canary",
-        "metadata": meta,
-        "spec": {
-            "targetRef": {"apiVersion": "apps/v1", "kind": "Deployment", "name": name},
-            "service": {"port": 80, "targetPort": "http"},
-            "analysis": analysis,
-        },
-    }
-
-
-def _ingress(
-    name: str, meta: dict, node: dict, features: dict, with_ingress: bool
-) -> dict | None:
-    if not with_ingress or not node.get("host"):
-        return None
-    ing = features.get("ingress") or {}
-    return {
-        "apiVersion": "networking.k8s.io/v1",
-        "kind": "Ingress",
-        "metadata": {
-            **meta,
-            "annotations": {
-                **meta["annotations"],
-                "cert-manager.io/cluster-issuer": ing.get(
-                    "clusterIssuer", "letsencrypt-prod"
-                ),
-            },
-        },
-        "spec": {
-            "ingressClassName": ing.get("className", "nginx"),
-            "tls": [
-                {"hosts": [node["host"]], "secretName": name + "-tls"}
-            ],
-            "rules": [
-                {
-                    "host": node["host"],
-                    "http": {
-                        "paths": [
-                            {
-                                "path": "/",
-                                "pathType": "Prefix",
-                                "backend": {
-                                    "service": {
-                                        "name": name,
-                                        "port": {"number": 80},
-                                    }
-                                },
-                            }
-                        ]
-                    },
-                }
-            ],
-        },
-    }
-
-
-def _sbom_configmap(name: str, meta: dict, manifests: list[dict]) -> dict:
-    """CycloneDX SBOM of the rendered manifest set (desired-state SBOM)."""
-    components = []
-    for m in manifests:
-        doc = yaml.safe_dump(m, sort_keys=True)
-        components.append(
-            {
-                "type": "file",
-                "name": f"{m['kind']}/{m['metadata']['name']}",
-                "hashes": [
-                    {"alg": "SHA-256", "content": hashlib.sha256(doc.encode()).hexdigest()}
-                ],
-            }
-        )
-    bom = {
-        "bomFormat": "CycloneDX",
-        "specVersion": "1.5",
-        "metadata": {"component": {"type": "application", "name": name}},
-        "components": components,
-    }
-    return {
-        "apiVersion": "v1",
-        "kind": "ConfigMap",
-        "metadata": {**meta, "name": name + "-sbom"},
-        "data": {"sbom.json": json.dumps(bom, indent=2, sort_keys=True) + "\n"},
-    }
-
-
 def render_node(
     node_id: str,
     image: str,
@@ -413,12 +149,6 @@ def render_node(
     live_path: str,
     ready_path: str | None = None,
     port: int = 8080,
-    release_strategy: str = "canary",
-    sbom_ref: str | None = None,
-    signature_ref: str | None = None,
-    with_ingress: bool = False,
-    target_cluster: str | None = None,
-    env_source: dict | None = None,
 ) -> tuple[list[dict], dict]:
     errors = infra.validate(registry, factory, placement)
     if errors:
@@ -447,16 +177,6 @@ def render_node(
     for path in (live_path, ready_path):
         if not HEALTH_PATH_RE.match(path or ""):
             raise Refused(f"health path must be an absolute URL path; got {path!r}")
-    if release_strategy not in RELEASE_STRATEGIES:
-        raise Refused(
-            f"release strategy must be one of {', '.join(RELEASE_STRATEGIES)}"
-        )
-    for label, ref in (("sbom", sbom_ref), ("signature", signature_ref)):
-        if ref is not None and not IMAGE_RE.match(ref):
-            raise Refused(
-                f"{label} ref must be {REGISTRY_HOST}/<repo>@sha256:<64 hex>; got {ref!r}"
-            )
-    features = _features(factory)
 
     cls = infra.resolve_class(node, factory)
     prof = factory["profiles"][cls["profile"]]
@@ -472,14 +192,7 @@ def render_node(
         FACTORY_VERSION_KEY: factory["version"],
         "korenet.cloud/correlation-id": correlation_id,
         "korenet.cloud/hosting": node["hosting"],
-        "kubernetes.io/change-cause": f"supernode-factory {factory['version']} {correlation_id}",
     }
-    if sbom_ref:
-        annotations["korenet.cloud/sbom-ref"] = sbom_ref
-    if signature_ref:
-        annotations["korenet.cloud/signature-ref"] = signature_ref
-    if target_cluster:
-        annotations["korenet.cloud/target-cluster"] = target_cluster
     meta = {
         "name": name,
         "namespace": namespace,
@@ -494,15 +207,6 @@ def render_node(
         "failureThreshold": 3,
     }
     pod_labels = {**labels, "azure.workload.identity/use": "true"}
-    posture = features.get("identityPosture") or {}
-    spc_cfg = features.get("secretsProvider") or {}
-    has_mtls = bool((posture.get("mtlsIssuer") or {}).get("name"))
-    has_spc = bool(spc_cfg.get("keyvaultName") and spc_cfg.get("objects"))
-    mount_path = spc_cfg.get("mountPath", "/mnt/kv-secrets")
-    lick_key_file = f"{mount_path}/lick-hmac-key"
-    jwt_key_file = f"{mount_path}/jwt-signing-key"
-    cert_secret = name + posture.get("certSecretSuffix", "-mtls")
-    app_env, app_env_from = _env_from_source(env_source)
     deployment = {
         "apiVersion": "apps/v1",
         "kind": "Deployment",
@@ -557,78 +261,6 @@ def render_node(
                                 {"name": "SUPERNODE_ID", "value": node_id},
                                 {"name": "SUPERNODE_CLASS", "value": cls["id"]},
                                 {"name": "SUPERNODE_MODE", "value": "FAIL_CLOSED"},
-                                *(
-                                    [
-                                        {
-                                            "name": "KORENET_JWT_ISSUER",
-                                            "value": posture.get("jwtIssuer"),
-                                        },
-                                        {
-                                            "name": "KORENET_JWT_AUDIENCE",
-                                            "value": posture.get("jwtAudience"),
-                                        },
-                                    ]
-                                    if posture.get("jwtIssuer")
-                                    else []
-                                )
-                                + (
-                                    [
-                                        {
-                                            "name": "KORENET_MTLS_CERT_FILE",
-                                            "value": "/tls/tls.crt",
-                                        },
-                                        {
-                                            "name": "KORENET_MTLS_KEY_FILE",
-                                            "value": "/tls/tls.key",
-                                        },
-                                    ]
-                                    if has_mtls
-                                    else []
-                                )
-                                + (
-                                    [
-                                        {
-                                            "name": "KORENET_LICK_KEY_FILE",
-                                            "value": lick_key_file,
-                                        },
-                                        {
-                                            "name": "KORENET_JWT_KEY_FILE",
-                                            "value": jwt_key_file,
-                                        },
-                                    ]
-                                    if has_spc
-                                    else []
-                                )
-                                + app_env,
-                            ],
-                            **({"envFrom": app_env_from} if app_env_from else {}),
-                            "volumeMounts": (
-                                [
-                                    {
-                                        "name": "tls",
-                                        "mountPath": "/tls",
-                                        "readOnly": True,
-                                    }
-                                ]
-                                if has_mtls
-                                else []
-                            )
-                            + (
-                                [
-                                    {
-                                        "name": "kv-secrets",
-                                        "mountPath": mount_path,
-                                        "readOnly": True,
-                                    }
-                                ]
-                                if has_spc
-                                else []
-                            )
-                            + [
-                                {
-                                    "name": "tmp",
-                                    "mountPath": "/tmp",
-                                }
                             ],
                             "resources": {
                                 "requests": prof["requests"],
@@ -645,28 +277,6 @@ def render_node(
                             },
                         }
                     ],
-                    "volumes": (
-                        [
-                            {"name": "tmp", "emptyDir": {"sizeLimit": "64Mi"}},
-                            {"name": "tls", "secret": {"secretName": cert_secret}}
-                        ]
-                        if has_mtls
-                        else [{"name": "tmp", "emptyDir": {"sizeLimit": "64Mi"}}]
-                    )
-                    + (
-                        [
-                            {
-                                "name": "kv-secrets",
-                                "csi": {
-                                    "driver": "secrets-store.csi.k8s.io",
-                                    "readOnly": True,
-                                    "volumeAttributes": {"secretProviderClass": name},
-                                },
-                            }
-                        ]
-                        if has_spc
-                        else []
-                    ),
                 },
             },
         },
@@ -675,10 +285,6 @@ def render_node(
     peers = [
         _peer_selector(p, factory, placement, namespace) for p in _peers(node_id, topo)
     ]
-    infra_namespaces = [
-        {"namespaceSelector": _ns(ns)}
-        for ns in features.get("allowedNamespaces") or []
-    ]
     netpol = {
         "apiVersion": "networking.k8s.io/v1",
         "kind": "NetworkPolicy",
@@ -686,23 +292,11 @@ def render_node(
         "spec": {
             "podSelector": selector,
             "policyTypes": ["Ingress", "Egress"],
-            "ingress": [
-                *(
-                    [{"from": peers, "ports": [{"protocol": "TCP", "port": port}]}]
-                    if peers
-                    else []
-                ),
-                *(
-                    [
-                        {
-                            "from": infra_namespaces,
-                            "ports": [{"protocol": "TCP", "port": port}],
-                        }
-                    ]
-                    if infra_namespaces
-                    else []
-                ),
-            ],
+            "ingress": (
+                [{"from": peers, "ports": [{"protocol": "TCP", "port": port}]}]
+                if peers
+                else []
+            ),
             "egress": [
                 {
                     "to": [{"namespaceSelector": {}}],
@@ -718,22 +312,6 @@ def render_node(
                     ],
                     "ports": [{"protocol": "TCP", "port": 443}],
                 },
-                *(
-                    [
-                        {
-                            "ports": [
-                                {"protocol": "TCP", "port": p}
-                                for p in (
-                                    features.get("dataPlaneEgress") or {}
-                                ).get("tcpPorts")
-                                or []
-                            ],
-                        }
-                    ]
-                    if (features.get("dataPlaneEgress") or {}).get("enabled")
-                    and (features.get("dataPlaneEgress") or {}).get("tcpPorts")
-                    else []
-                ),
             ],
         },
     }
@@ -791,23 +369,6 @@ def render_node(
         },
         netpol,
     ]
-    extras = [
-        _secret_provider_class(name, meta, client_id, features),
-        _certificate(name, meta, node, namespace, features),
-        _service_monitor(meta, selector["matchLabels"], features),
-        _canary(name, meta, features, release_strategy),
-        _ingress(name, meta, node, features, with_ingress),
-    ]
-    manifests = (
-        manifests[:1]
-        + [m for m in extras[:2] if m]
-        + manifests[1:]
-        + [m for m in extras[2:] if m]
-    )
-    manifests = [m for m in manifests if m["kind"] != "NetworkPolicy"] + [
-        _sbom_configmap(name, meta, manifests),
-        netpol,
-    ]
     text = yaml.safe_dump_all(manifests, sort_keys=False)
     lc = infra.lifecycle(node, factory, placement)
     record = {
@@ -822,19 +383,6 @@ def render_node(
         "lifecycleStage": lc["currentStage"],
         "nextStage": lc["nextStage"],
         "networkPeers": _peers(node_id, topo),
-        "releaseStrategy": release_strategy,
-        "sbomRef": sbom_ref,
-        "signatureRef": signature_ref,
-        "targetCluster": target_cluster,
-        "mtlsIssuer": (posture.get("mtlsIssuer") or {}).get("name"),
-        "keyvaultName": spc_cfg.get("keyvaultName"),
-        "ingressHost": node.get("host") if with_ingress else None,
-        "appEnvLiteralCount": sum(1 for e in app_env if "value" in e),
-        "appEnvFromCount": len(app_env_from),
-        "appSecretRefCount": sum(1 for e in app_env if "valueFrom" in e),
-        "features": [
-            m["kind"] for m in manifests if m["kind"] not in CORE_KINDS
-        ],
         "applied": False,
         "note": "Rendered desired state only. Not applied; not evidence of provisioning.",
     }
@@ -854,43 +402,6 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--run-as-user", type=int, help="image's numeric non-root UID")
     ap.add_argument("--live-path", help="liveness/startup HTTP path the image serves")
     ap.add_argument("--ready-path", help="readiness HTTP path (default: --live-path)")
-    ap.add_argument("--port", type=int, default=8080, help="container HTTP port")
-    ap.add_argument(
-        "--release-strategy",
-        choices=RELEASE_STRATEGIES,
-        default="canary",
-        help="Flagger rollout shape rendered for the node",
-    )
-    ap.add_argument(
-        "--sbom-ref",
-        help="digest-pinned ACR ref of the image SBOM artifact (recorded as annotation)",
-    )
-    ap.add_argument(
-        "--signature-ref",
-        help="digest-pinned ACR ref of the cosign signature (recorded as annotation)",
-    )
-    ap.add_argument(
-        "--with-ingress",
-        action="store_true",
-        help="render an Ingress for the node's declared host (opt-in)",
-    )
-    ap.add_argument(
-        "--cluster", help="target cluster id recorded on the rendered bundle"
-    )
-    ap.add_argument(
-        "--env-file",
-        type=Path,
-        help=(
-            "JSON file carrying the node's app config by reference: "
-            '{"env": {"NAME": "value"}, "envFromSecrets": [name], '
-            '"envFromConfigMaps": [name], "envSecretRefs": {"ENV": "secret/key"}}'
-        ),
-    )
-    ap.add_argument(
-        "--all-clusters",
-        action="store_true",
-        help="render one bundle per OBSERVED+DECLARED placement cluster under --out",
-    )
     ap.add_argument(
         "--out", type=Path, help="directory for manifests.yaml + factory-record.json"
     )
@@ -917,65 +428,33 @@ def main(argv: list[str] | None = None) -> int:
     ]
     if missing:
         ap.error("missing " + ", ".join("--" + m.replace("_", "-") for m in missing))
-
-    env_source = None
-    if args.env_file:
-        try:
-            env_source = json.loads(args.env_file.read_text(encoding="utf-8"))
-        except (OSError, json.JSONDecodeError) as exc:
-            ap.error(f"--env-file unreadable: {exc}")
-
-    def render(out_dir: Path | None, cluster: str | None) -> int:
-        try:
-            manifests, record = render_node(
-                args.node,
-                args.image,
-                args.client_id,
-                args.correlation_id,
-                args.namespace,
-                *inputs,
-                run_as_user=args.run_as_user,
-                live_path=args.live_path,
-                ready_path=args.ready_path,
-                port=args.port,
-                release_strategy=args.release_strategy,
-                sbom_ref=args.sbom_ref,
-                signature_ref=args.signature_ref,
-                with_ingress=args.with_ingress,
-                target_cluster=cluster,
-                env_source=env_source,
-            )
-        except Refused as exc:
-            print(f"REFUSED: {exc}", file=sys.stderr)
-            return 2
-        text = yaml.safe_dump_all(manifests, sort_keys=False)
-        if out_dir:
-            out_dir.mkdir(parents=True, exist_ok=True)
-            (out_dir / "manifests.yaml").write_text(
-                text, encoding="utf-8", newline="\n"
-            )
-            (out_dir / "factory-record.json").write_text(
-                json.dumps(record, indent=2) + "\n", encoding="utf-8"
-            )
-            print(
-                f"Wrote {out_dir}/manifests.yaml and factory-record.json (not applied)"
-            )
-        else:
-            sys.stdout.write(text)
-            print(json.dumps(record, indent=2), file=sys.stderr)
-        return 0
-
-    if args.all_clusters:
-        placement = inputs[2]
-        if not args.out:
-            ap.error("--all-clusters requires --out")
-        rc = 0
-        for c in placement.get("clusters") or []:
-            rc = render(args.out / c["id"], c["id"])
-            if rc:
-                return rc
-        return rc
-    return render(args.out, args.cluster)
+    try:
+        manifests, record = render_node(
+            args.node,
+            args.image,
+            args.client_id,
+            args.correlation_id,
+            args.namespace,
+            *inputs,
+            run_as_user=args.run_as_user,
+            live_path=args.live_path,
+            ready_path=args.ready_path,
+        )
+    except Refused as exc:
+        print(f"REFUSED: {exc}", file=sys.stderr)
+        return 2
+    text = yaml.safe_dump_all(manifests, sort_keys=False)
+    if args.out:
+        args.out.mkdir(parents=True, exist_ok=True)
+        (args.out / "manifests.yaml").write_text(text, encoding="utf-8", newline="\n")
+        (args.out / "factory-record.json").write_text(
+            json.dumps(record, indent=2) + "\n", encoding="utf-8"
+        )
+        print(f"Wrote {args.out}/manifests.yaml and factory-record.json (not applied)")
+    else:
+        sys.stdout.write(text)
+        print(json.dumps(record, indent=2), file=sys.stderr)
+    return 0
 
 
 if __name__ == "__main__":

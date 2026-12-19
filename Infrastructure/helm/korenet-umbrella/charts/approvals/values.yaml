@@ -22,8 +22,6 @@ autoscaling:
   maxReplicas: 10
   targetCPUUtilizationPercentage: 75
 env:
-  - name: SweepWorkers__AckRetrieval__Enabled
-    value: "false"
   - name: LICK__HmacKey
     valueFrom:
       secretKeyRef:

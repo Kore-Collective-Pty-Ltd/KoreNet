@@ -8,29 +8,23 @@ describe('RB-SENTINEL-ARM-001 registration', () => {
     'utf8'
   );
 
-  it('catalogues the promoted executable registration with its arming gates intact', () => {
-    // Promoted from authored-inert to executable-eligible by owner directive
-    // 2026-11-30; the registration must still be disabled-by-default,
-    // arming-gated and never directly executable.
-    const start = source.indexOf("runbookId: 'RB-SENTINEL-ARM-001'");
+  it('catalogues the reviewed specification through the authored-inert registry', () => {
+    const start = source.indexOf('const AUTHORED_INERT_SPEC_RUNBOOKS');
     expect(start).toBeGreaterThan(0);
-    const block = source.slice(start, source.indexOf('note:', start));
+    const end = source.indexOf('];', start);
+    const block = source.slice(start, end);
+    expect(block).toContain("runbookId: 'RB-SENTINEL-ARM-001'");
     expect(block).toContain("'Sentinel Security Control Plane Arming'");
     expect(block).toContain("'docs/runbooks/RB-SENTINEL-ARM-001.yaml'");
-    expect(block).toContain("disabledForExecution: parseBooleanEnv('RUNBOOK_DISABLE_SENTINEL_ARM', true)");
-    expect(block).toContain('eligibleOnlyAfterArming: true');
-    expect(block).toContain('executionIntentRequired: true');
-    expect(block).toContain("executionPath: 'python-script'");
-    expect(block).toContain("scriptPath: 'Scripts/rb_sentinel_arm_001.py'");
+    expect(block).toContain('disabledForExecution: true');
+    expect(block).toContain('executable: false');
     expect(block).toContain('directExecutionSupported: false');
-    expect(block).toContain('pnrPreflightRequired: true');
-    expect(block).toContain('approvalEnvelopeRequired: true');
-    expect(block).toContain("implementationStatus: 'READY'");
+    expect(block).toContain("implementationStatus: 'AUTHORED_INERT'");
   });
 
-  it('records the owner-directive promotion and keeps every verified governance gate', () => {
-    expect(spec).toMatch(/^status: EXECUTABLE$/m);
-    expect(spec).toMatch(/^amendedBy: owner-directive-2026-11-30/m);
+  it('keeps the arming contract propose-only and records the verified governance gates', () => {
+    expect(spec).toMatch(/^proposeOnly: true$/m);
+    expect(spec).toMatch(/^authoredInert: true$/m);
     expect(spec).toMatch(/^  armed: false$/m);
     expect(spec).toMatch(/^  quorumObtained: true$/m);
     expect(spec).toMatch(/^  shadowRehearsalAttested: true$/m);

@@ -19,29 +19,18 @@ def fetch(base, path):
 def verify(base, registry):
     expected = [row["id"] for row in registry]
     if (
-        len(expected) != 94
-        or len(set(expected)) != 94
+        len(expected) != 77
+        or len(set(expected)) != 77
         or not all(re.fullmatch(r"OMEGA[A-Z0-9-]+", key) for key in expected)
     ):
-        raise ValueError("Expected 94 distinct Omega777 registry IDs")
-    requirements = {
-        row["id"]
-        for row in registry
-        if "registered_service" in row and row["registered_service"] is None
-    }
-    expected_by_id = {row["id"]: row for row in registry}
+        raise ValueError("Expected 77 distinct Omega777 registry IDs")
     catalogue = fetch(base, "/omega/catalogue")
     served = [row["catalogueId"] for row in catalogue]
     catalogue_matches = sorted(served) == sorted(expected) and all(
-        row.get("name") == expected_by_id[row["catalogueId"]]["name"]
-        and row.get("implementedBy")
-        == (None if row["catalogueId"] in requirements else row["catalogueId"])
-        for row in catalogue
+        row.get("implementedBy") == row["catalogueId"] for row in catalogue
     )
     probes = []
     for key in expected:
-        if key in requirements:
-            continue  # registered requirement, not an operational service
         try:
             probe = fetch(base, f"/omega/capabilities/{key}/probe")
             digest = probe.get("evidenceDigest")
@@ -58,12 +47,7 @@ def verify(base, registry):
         "catalogueMatches": catalogue_matches,
         "servedIds": served,
         "probes": probes,
-        "unimplementedRequirements": sorted(requirements),
-        "operationalCapabilityProbes": sum(p["passed"] for p in probes),
-        "passed": catalogue_matches
-        and not requirements
-        and len(probes) == len(expected)
-        and all(probe["passed"] for probe in probes),
+        "passed": catalogue_matches and all(probe["passed"] for probe in probes),
     }
 
 

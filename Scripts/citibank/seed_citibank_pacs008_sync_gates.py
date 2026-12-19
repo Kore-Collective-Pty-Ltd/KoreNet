@@ -17,7 +17,7 @@ from korenet_infrastructure.persistence.sync_ledger_schema import (  # noqa: E40
     SYNC_LEDGER_FULL_DDL,
     SYNC_LEDGER_UPGRADE,
     TRANSACTIONS_UETR_SEARCH_ALTER,
-    pyodbc_connect,
+    psycopg2_connect,
     seed_service_sync_gates_sql,
     seed_service_uetr_sql,
 )
@@ -38,7 +38,7 @@ def seed_sync(
         raise RuntimeError("KORENET_PG_CONNECTION_STRING is required")
 
     db = _pg_database()
-    conn = pyodbc_connect(conn_str, database=db)
+    conn = psycopg2_connect(conn_str, database=db)
     conn.autocommit = True
     cur = conn.cursor()
     cur.execute(SYNC_LEDGER_FULL_DDL)

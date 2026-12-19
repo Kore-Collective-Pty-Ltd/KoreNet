@@ -1,6 +1,4 @@
 {
-  "manifestVersion": "1.0",
-  "revocationState": "Active",
   "pairingId": "BAP-GBCLAGAG-KORE-AG-USD-001",
   "bankNodeId": "global-bank-commerce",
   "edgeNodeId": "agent-global-bank-commerce",

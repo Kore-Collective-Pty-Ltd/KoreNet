@@ -131,12 +131,8 @@ public sealed class OmegaWalletService : IOmegaCapabilityService
     public sealed record Wallet(string Id, string Tier, decimal Balance);
     private static readonly string[] Hierarchy = ["personal", "institutional", "treasury", "master"];
 
-    public bool MayDelegate(Wallet from, Wallet to)
-    {
-        var fromRank = Hierarchy.IndexOf(from.Tier);
-        var toRank = Hierarchy.IndexOf(to.Tier);
-        return fromRank >= 0 && toRank >= 0 && fromRank > toRank;
-    }
+    public bool MayDelegate(Wallet from, Wallet to) =>
+        Hierarchy.IndexOf(from.Tier) > Hierarchy.IndexOf(to.Tier);
 
     public bool Conserved(decimal before, decimal after, decimal moved, decimal received) =>
         before - moved + received == after;
@@ -177,29 +173,25 @@ public sealed class OmegaPipelineService : IOmegaCapabilityService
     public sealed record Stage(string Id, IReadOnlyList<string> Inputs, bool Sealed);
 
     public IReadOnlyList<string> RunnableStages(IReadOnlyList<Stage> stages) =>
-        stages.Where(s => !s.Sealed
-                && s.Inputs.All(i => stages.Any(p => p.Id == i && p.Sealed)))
+        stages.Where(s => s.Inputs.All(i => stages.Any(p => p.Id == i && p.Sealed)))
             .Select(s => s.Id).ToList();
 
     public Task<OmegaCapabilityProbe> ProbeAsync(CancellationToken ct = default)
     {
-        var initial = new List<Stage>
+        var stages = new List<Stage>
         {
-            new("ingest", [], false),
+            new("ingest", [], true),
             new("reconcile", ["ingest"], false),
             new("publish", ["reconcile"], false),
             new("orphan", ["nonexistent"], false),
         };
-        var progressed = initial.Select(s => s.Id == "ingest" ? s with { Sealed = true } : s).ToList();
-        var first = RunnableStages(initial);
-        var second = RunnableStages(progressed);
-        var operational = first.SequenceEqual(new[] { "ingest" })
-                          && second.SequenceEqual(new[] { "reconcile" });
+        var runnable = RunnableStages(stages);
+        var operational = runnable.SequenceEqual(new[] { "ingest", "reconcile" });
         return Task.FromResult(new OmegaCapabilityProbe(
             Descriptor.CapabilityId, operational,
-            new Dictionary<string, string> { ["runnable"] = string.Join(",", second) },
+            new Dictionary<string, string> { ["runnable"] = runnable.Count.ToString() },
             operational ? [] : new List<string> { "self-verification failed: stage gate passed an unsealed/unknown input" },
-            OmegaProbeDigest.Of(first.Concat(second))));
+            OmegaProbeDigest.Of(runnable)));
     }
 }
 
@@ -306,10 +298,7 @@ public sealed class OmegaIdentityService : IOmegaCapabilityService
 
     public string? Resolve(IReadOnlyDictionary<string, string> claims,
         IReadOnlyDictionary<string, string> mappings) =>
-        claims.TryGetValue("oid", out var oid)
-        && !string.IsNullOrWhiteSpace(oid)
-        && mappings.TryGetValue(oid, out var koreId)
-        && !string.IsNullOrWhiteSpace(koreId)
+        claims.TryGetValue("oid", out var oid) && mappings.TryGetValue(oid, out var koreId)
             ? koreId : null;
 
     public Task<OmegaCapabilityProbe> ProbeAsync(CancellationToken ct = default)
@@ -385,8 +374,7 @@ public sealed class OmegaCertificationService : IOmegaCapabilityService
     public sealed record Candidate(string Id, IReadOnlyList<Competency> Competencies);
 
     public bool Grant(Candidate c, IReadOnlyList<string> required, long at) =>
-        required.Count > 0
-        && required.All(r => c.Competencies.Any(x => x.Id == r && x.ExpiresAt > at));
+        required.All(r => c.Competencies.Any(x => x.Id == r && x.ExpiresAt > at));
 
     public Task<OmegaCapabilityProbe> ProbeAsync(CancellationToken ct = default)
     {

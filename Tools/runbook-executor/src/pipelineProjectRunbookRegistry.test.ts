@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
 describe('Pipeline Project one-install registry', () => {
-  const source = readFileSync(join(__dirname, 'index.ts'), 'utf8').replace(/\r\n/g, '\n');
+  const source = readFileSync(join(__dirname, 'index.ts'), 'utf8');
   const dockerfile = readFileSync(join(__dirname, '..', 'Dockerfile'), 'utf8');
   const manifest = JSON.parse(
     readFileSync(

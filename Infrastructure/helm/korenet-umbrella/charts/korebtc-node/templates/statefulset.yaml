@@ -8,9 +8,6 @@ metadata:
 spec:
   serviceName: {{ include "korebtc-node.fullname" . }}-headless
   replicas: {{ .Values.replicaCount }}
-  persistentVolumeClaimRetentionPolicy:
-    whenDeleted: Retain
-    whenScaled: Retain
   selector:
     matchLabels:
       {{- include "korebtc-node.selectorLabels" . | nindent 6 }}

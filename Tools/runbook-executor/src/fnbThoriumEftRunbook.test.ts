@@ -1,7 +1,7 @@
 import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
-import { parse, parseAllDocuments } from 'yaml';
+import { parse } from 'yaml';
 import { executeThoriumEft, prepareThoriumEft, FNB_THORIUM_EFT_RUNBOOK_ID } from './fnbThoriumEftRunbook';
 
 const now = new Date('2026-09-14T10:00:00Z');
@@ -22,9 +22,7 @@ test('entry point is registered, dispatched and packaged separately from the R1 
   const specification = parse(readFileSync(path.join(root, 'config/runbooks/RB-FNB-THORIUM-EFT-001.yaml'), 'utf8'));
   expect(specification.runbookId).toBe(FNB_THORIUM_EFT_RUNBOOK_ID);
   expect(specification.contract.r1TrialApprovalReusable).toBe(false);
-  const deployment = parseAllDocuments(readFileSync(path.join(root, 'deploy/k8s/mcp-runbook-executor/deployment.yaml'), 'utf8'))
-    .map(document => document.toJS())
-    .find((document: { kind: string }) => document.kind === 'Deployment');
+  const deployment = parse(readFileSync(path.join(root, 'deploy/k8s/mcp-runbook-executor/deployment.yaml'), 'utf8'));
   const container = deployment.spec.template.spec.containers.find((entry: { name: string }) => entry.name === 'mcp-runbook-executor');
   expect(container.env).toEqual(expect.arrayContaining([
     { name: 'RUNBOOK_DISABLE_FNB_THORIUM_EFT', value: 'false' },

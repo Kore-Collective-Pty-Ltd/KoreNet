@@ -161,9 +161,8 @@ class InvalidPaymentAmountError(ValueError):
 class PaymentStoreReader(Protocol):
     """Read-only source of payment records per store.
 
-    Implementations MUST perform read-only queries only. The Azure SQL-backed adapter
-    lives in :class:`SqlPaymentStoreReader` (legacy name ``AsyncpgPaymentStoreReader``);
-    tests use an in-memory fake.
+    Implementations MUST perform read-only queries only. The asyncpg-backed adapter
+    lives in :class:`AsyncpgPaymentStoreReader`; tests use an in-memory fake.
     """
 
     def records(self, store: Store) -> Sequence[PaymentRecord]: ...
@@ -832,7 +831,7 @@ def publish_shadow_projection(
 
 
 # --------------------------------------------------------------------------- #
-#  Azure SQL-backed reader (READ-ONLY). Caller owns the async SQL connection. #
+#  asyncpg-backed reader (READ-ONLY). Optional dependency; guarded import.     #
 # --------------------------------------------------------------------------- #
 
 _STORE_QUERIES: Mapping[Store, str] = {
@@ -862,18 +861,14 @@ _STORE_QUERIES: Mapping[Store, str] = {
 
 
 class AsyncpgPaymentStoreReader:
-    """Read-only reader that materialises records from Azure SQL.
-
-    The connection is an async SQL adapter (e.g. ``sync_ledger_schema.sql_connect``
-    -> ``_AsyncSqlConn`` over pyodbc). Amounts are parsed with exact ``Decimal``
-    (:func:`parse_money`); non-exact values are quarantined, never rounded.
+    """Read-only reader that materialises records from Postgres via asyncpg.
 
     Usage (caller owns the connection lifecycle):
         rows = await reader.load()   # runs the four read-only SELECTs
         report = reconcile(reader)
     """
 
-    def __init__(self, connection) -> None:  # connection: async SQL adapter (_AsyncSqlConn)
+    def __init__(self, connection) -> None:  # connection: asyncpg.Connection
         self._conn = connection
         self._cache: dict[Store, list[PaymentRecord]] = {}
         self._quarantined: list[QuarantinedPaymentRecord] = []
@@ -946,7 +941,7 @@ class AsyncpgCrmPaymentReader:
     as read-only before execution, so this reader cannot mutate the CRM island.
     """
 
-    def __init__(self, connection) -> None:  # connection: async SQL adapter (_AsyncSqlConn)
+    def __init__(self, connection) -> None:  # connection: asyncpg.Connection
         self._conn = connection
         self._cache: list[CrmPaymentRecord] = []
         self._quarantined: list[QuarantinedPaymentRecord] = []
@@ -1003,9 +998,3 @@ class AsyncpgCrmPaymentReader:
     @property
     def quarantined(self) -> tuple[QuarantinedPaymentRecord, ...]:
         return tuple(self._quarantined)
-
-
-# Driver-neutral names (Azure SQL). The legacy ``Asyncpg...Reader`` class names
-# are kept for import back-compat (run_payments_convergence, crm-portal).
-SqlPaymentStoreReader = AsyncpgPaymentStoreReader
-SqlCrmPaymentReader = AsyncpgCrmPaymentReader

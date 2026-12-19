@@ -20,7 +20,7 @@ import sys
 NAMESPACE = "korenet"
 IMAGE = "korenetsacr.azurecr.io/bank-agent-node:1.4.0-forward-resilience"
 ICI_URL = "http://inward-confirmation-ingestor.default.svc.cluster.local"
-US_URL = "http://universal-settlement.korenet.svc.cluster.local:8080"
+US_URL = "http://universal-settlement.korenet.svc.cluster.local"
 
 # Banks whose ``{slug}-agent-node`` name is already occupied by a different
 # deployment (e.g. fnb-agent-node is a bespoke HTTP-intake/publish service,
@@ -57,12 +57,6 @@ def manifests(bank, image):
             "name": "ICI_WEBHOOK_SECRET",
             "valueFrom": {"secretKeyRef": {
                 "name": "edge-gateway-secrets", "key": "iciWebhookSecret",
-                "optional": True}},
-        },
-        {
-            "name": "RTN_CALLBACK_TOKEN",
-            "valueFrom": {"secretKeyRef": {
-                "name": "bank-ledger-sync-secrets", "key": "rtnCallbackToken",
                 "optional": True}},
         },
         {

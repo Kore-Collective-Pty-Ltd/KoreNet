@@ -1,9 +1,7 @@
 {
-  "manifestVersion": "1.0",
-  "revocationState": "Active",
   "pairingId": "BAP-DMADMVMV-KORE-DEV-MV-001",
   "bankNodeId": "dev-bank-maldives",
-  "edgeNodeId": "dev-bank-maldives-agent-node",
+  "edgeNodeId": "agent-dev-bank-maldives",
   "bankTenantId": "DMADMVMV-TENANT",
   "koreTenantId": "KORE-COLLECTIVE-PTY-LTD",
   "trustAnchorId": "TA-BAP-DMADMVMV-KORE-DEV-MV-001",

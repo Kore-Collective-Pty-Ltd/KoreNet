@@ -29,8 +29,7 @@
     "runtimeConnectivityVerified": false,
     "live": false,
     "blockedReasons": [
-      "PAIRING_MANIFEST_PAIRING_ID_MISMATCH",
-      "PAIRING_MANIFEST_HAS_NO_BANK_SIGNATURE",
+      "NO_PAIRING_MANIFEST_ON_DISK",
       "BANK_RUNTIME_CONNECTIVITY_NOT_VERIFIED"
     ],
     "agentNode": "abn-amro-agent-node"
@@ -51,13 +50,7 @@
       "registryEvidenceLabel": "signed-manifest"
     },
     "pairingManifest": {
-      "present": true,
-      "ref": "config/usettl/pairing-manifests/abn-amro.json",
-      "pairingId": "BAP-ABNANL2A-KORE-TREASURY-NL-001",
-      "issuedAt": "2026-12-11T14:30:55+00:00",
-      "expiresAt": "2027-12-11T00:00:00Z",
-      "bankSignaturePresent": false,
-      "bankSignatureVerification": "ABSENT"
+      "present": false
     },
     "agentNodeDesk": {
       "declared": true,
@@ -76,13 +69,8 @@
       "pointer": "/members/0"
     },
     {
-      "ref": "config/usettl/pairing-manifests/abn-amro.json",
-      "sha256": "f8aceaf2f7eb3fef8978da40de294b5753cb324dc2179e10cc048f9485ab56cc",
-      "kind": "ksscp-pairing-manifest"
-    },
-    {
       "ref": "config/desired-state/cluster-westeurope.banks.json",
-      "sha256": "909b6b401cac7ab5527ffe37d95e44522b7019cee0290842545463e32261bdfe",
+      "sha256": "597b0a7cc704758407b3dc38ba6499935e4368cedee077f8d9b033802969b5c0",
       "kind": "desired-state-bank-desk",
       "pointer": "Components[Name=abn-amro-agent-node]"
     }
@@ -97,15 +85,15 @@
   "routing": {
     "subject": "usettl.member.node.state",
     "partitionKey": "abn-amro",
-    "namespace": "korenet-servicebus-premium",
+    "namespace": "korenet-servicebus",
     "topic": "usettl-member-events",
     "messageIdSource": "eventId",
     "publishState": "PUBLISHABLE",
     "topicNote": "Provisioned by infra/bicep/usettl-member-servicebus.bicep; publish receipts are recorded under artifacts/usettl/member-envelope-publish."
   },
-  "eventId": "ee0938fb-2a5f-52f2-ac51-d27d33e5f38b",
-  "eventTimeUtc": "2026-12-18T04:22:56Z",
-  "correlationId": "02ea1dd8-82a9-544c-b8ba-28eafe44501d",
-  "runId": "76cc7c42-2db9-567e-8697-01832f558108",
-  "idempotencyKey": "c6b6e323709b379bf2f713c1985eadffff0d7c4e5995473727b9eb5582e18486"
+  "eventId": "3844e08c-28bc-5a56-a3ac-9b33a7129471",
+  "eventTimeUtc": "2026-11-29T13:07:38Z",
+  "correlationId": "19515f35-59be-5d33-aa7c-3fd7dedcc56d",
+  "runId": "feaaaa15-ef37-5aaf-84ee-6c146e53671a",
+  "idempotencyKey": "e5c43c9f4e48c3faaa99071f90e7a0e4683a83458c65eb5a292dca381f8eb6ac"
 }

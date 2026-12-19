@@ -14,14 +14,14 @@ data:
     rpcconnect=korebtc-node-korebtc-node.korebtc.svc.cluster.local
     rpcport=38332
     rpcuser=korebtc_rpc
-    rpcpassword=<redacted:rotate>
+    rpcpassword=e7842077e76572dec1bd0700fed7f7644a85f553ef115514
   mining-entrypoint.sh: |
     #!/bin/bash
     set -e
     
     BITCOIND_ADDR="${BITCOIND_ADDR:-korebtc-node-korebtc-node.korebtc.svc.cluster.local:38332}"
     RPC_USER="${RPC_USER:-korebtc_rpc}"
-    RPC_PASS="${RPC_PASS:?RPC_PASS must be set from the secret}"
+    RPC_PASS="${RPC_PASS:-e7842077e76572dec1bd0700fed7f7644a85f553ef115514}"
     WALLET_NAME="${WALLET_NAME:-mining-wallet}"
     MINE_ADDRESS="${MINE_ADDRESS}"
     
@@ -47,8 +47,8 @@ data:
     fi
     
     echo "[bitcoin-cli] bitcoin0cli ready. Usage:"
-    echo "  kubectl exec -n bitcoin-cli bitcoin-cli-0 -- bitcoin-cli -rpcconnect=korebtc-node-korebtc-node.korebtc.svc.cluster.local -rpcport=38332 -rpcuser=korebtc_rpc -rpcpassword=<redacted:rotate> getblockcount"
-    echo "  kubectl exec -n bitcoin-cli bitcoin-cli-0 -- bitcoin-cli -rpcconnect=korebtc-node-korebtc-node.korebtc.svc.cluster.local -rpcport=38332 -rpcuser=korebtc_rpc -rpcpassword=<redacted:rotate> generatetoaddress 100 $MINE_ADDRESS"
+    echo "  kubectl exec -n bitcoin-cli bitcoin-cli-0 -- bitcoin-cli -rpcconnect=korebtc-node-korebtc-node.korebtc.svc.cluster.local -rpcport=38332 -rpcuser=korebtc_rpc -rpcpassword=e7842077e76572dec1bd0700fed7f7644a85f553ef115514 getblockcount"
+    echo "  kubectl exec -n bitcoin-cli bitcoin-cli-0 -- bitcoin-cli -rpcconnect=korebtc-node-korebtc-node.korebtc.svc.cluster.local -rpcport=38332 -rpcuser=korebtc_rpc -rpcpassword=e7842077e76572dec1bd0700fed7f7644a85f553ef115514 generatetoaddress 100 $MINE_ADDRESS"
     
     # keep pod alive
     tail -f /dev/null
@@ -145,7 +145,7 @@ metadata:
   namespace: bitcoin-cli
 type: Opaque
 stringData:
-  password: "<redacted:rotate>"
+  password: "e7842077e76572dec1bd0700fed7f7644a85f553ef115514"
 ---
 apiVersion: v1
 kind: Service

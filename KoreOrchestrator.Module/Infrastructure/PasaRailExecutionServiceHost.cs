@@ -19,18 +19,15 @@ public sealed class PasaRailExecutionServiceHost : IPasaRailExecutionService
     private readonly HttpClient _httpClient;
     private readonly IConfiguration _configuration;
     private readonly ILogger<PasaRailExecutionServiceHost> _logger;
-    private readonly CrossingEscrowGate _escrowGate;
 
     public PasaRailExecutionServiceHost(
         HttpClient httpClient,
         IConfiguration configuration,
-        ILogger<PasaRailExecutionServiceHost> logger,
-        CrossingEscrowGate escrowGate)
+        ILogger<PasaRailExecutionServiceHost> logger)
     {
         _httpClient = httpClient;
         _configuration = configuration;
         _logger = logger;
-        _escrowGate = escrowGate;
     }
 
     public async Task<PasaRailCrossingResult> ExecuteRailCrossingAsync(
@@ -84,26 +81,6 @@ public sealed class PasaRailExecutionServiceHost : IPasaRailExecutionService
         }
 
         var crossingId = $"PASA-{request.KoreId}-{DateTime.UtcNow:yyyyMMddHHmmss}";
-
-        // ESCROW: no rail submission without a verified AtomicSettlement escrow lock.
-        var escrow = await _escrowGate.LockBeforeSubmissionAsync(new CrossingEscrowRequest(
-            crossingIdentity, request.Amount, request.Currency,
-            request.SourceAccount, request.BeneficiaryAccount, crossingId), ct);
-        if (!escrow.Allowed)
-        {
-            await KoreOrchestratorTruthGuards.DuplicateExecutions.MarkFailedAsync(
-                crossingExecutionId, ct);
-            return new PasaRailCrossingResult
-            {
-                Success = false,
-                CrossingId = crossingId,
-                KoreId = request.KoreId,
-                Rail = request.Rail,
-                Status = PasaRailCrossingStatusEnum.FAILED,
-                ErrorMessage = $"Escrow lock required before rail submission: {escrow.Error}"
-            };
-        }
-
         var payload = new
         {
             koreId = request.KoreId,
@@ -117,7 +94,6 @@ public sealed class PasaRailExecutionServiceHost : IPasaRailExecutionService
             beneficiaryAccount = request.BeneficiaryAccount,
             beneficiaryName = request.BeneficiaryName,
             crossingId,
-            escrowLockId = escrow.Lock!.LockId,
             callbackUrl = _configuration[$"PasaRails:{request.Rail}:CallbackUrl"]
                 ?? $"https://api.korenet.cloud/v1/pasa/callback/{request.Rail.ToString().ToLowerInvariant()}"
         };
@@ -129,8 +105,6 @@ public sealed class PasaRailExecutionServiceHost : IPasaRailExecutionService
 
             if (!response.IsSuccessStatusCode)
             {
-                await _escrowGate.AbortAsync(crossingIdentity,
-                    $"rail gateway rejected with {(int)response.StatusCode}", crossingId, CancellationToken.None);
                 await KoreOrchestratorTruthGuards.DuplicateExecutions.MarkFailedAsync(
                     crossingExecutionId, ct);
                 return new PasaRailCrossingResult
@@ -186,7 +160,7 @@ public sealed class PasaRailExecutionServiceHost : IPasaRailExecutionService
             _logger.LogError(ex, "PASA rail crossing transport error for {KoreId}", request.KoreId);
             // TRUTH CONTROL: a transport exception after submission may be an
             // ambiguous outcome — mark indeterminate so resubmission is
-            // blocked until resolved with evidence. The escrow lock is retained.
+            // blocked until resolved with evidence.
             await KoreOrchestratorTruthGuards.DuplicateExecutions.MarkIndeterminateAsync(
                 crossingExecutionId, CancellationToken.None);
             return new PasaRailCrossingResult
@@ -219,10 +193,6 @@ public sealed class PasaRailExecutionServiceHost : IPasaRailExecutionService
 
     public async Task<PasaRailCallbackResult> HandleRailCallbackAsync(PasaRailCallback callback, CancellationToken ct = default)
     {
-        var escrowDenial = await PasaCrossingEscrowPolicy.ApplyCallbackAsync(_escrowGate, callback, ct);
-        if (escrowDenial is not null)
-            return escrowDenial;
-
         var crossed = callback.CallbackType is PasaRailCallbackType.NODE_DESK_CROSSED
             or PasaRailCallbackType.COMPLETED
             or PasaRailCallbackType.SETTLED;

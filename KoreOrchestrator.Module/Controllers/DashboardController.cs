@@ -53,7 +53,7 @@ public class DashboardController : ControllerBase
                 ServiceEndpoints = new Dictionary<string, string>
                 {
                     ["Fabric"] = "fabric-grpc.korenet-prod.svc.cluster.local:50051",
-                    ["ServiceBus"] = "korenet-sbus-alias.servicebus.windows.net",
+                    ["ServiceBus"] = "korenet-servicebus.servicebus.windows.net",
                     ["Redis"] = "korenet-redis.redis.cache.windows.net:6380"
                 }
             },

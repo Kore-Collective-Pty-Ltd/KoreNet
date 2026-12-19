@@ -52,11 +52,6 @@ from pydantic import BaseModel, Field
 import db as dbmod
 import release as rel
 
-try:
-    import agent_self_heartbeat as _agent_hb
-except Exception:  # optional shared module in local/test layouts
-    _agent_hb = None
-
 VERSION = "0.1.1"
 SERVICE = "kalef"
 
@@ -89,11 +84,6 @@ _state = {
 _mcp = McpToolSurface(_store, _state)
 
 app = FastAPI(title="KoreNet K-ALEF", version=VERSION)
-_SELF_HEARTBEAT = (
-    _agent_hb.start_agent_self_heartbeat(SERVICE, logger=_log)
-    if _agent_hb is not None
-    else None
-)
 
 
 # --------------------------------------------------------------- error map
