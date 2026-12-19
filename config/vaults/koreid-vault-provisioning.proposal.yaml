@@ -103,7 +103,7 @@ operationalMapping:
     proposedHandle: "KORE-VLT-CARDS-<mint>"   # real hex id minted at create time
     vaultName: "Kore ID Cards Vault"
     koreId:  koreid_kore_cards_vault           # PROPOSED — mint gated
-    currency: USD                              # OPERATOR-SUPPLIED 2026-12-12 (Bryan Maiden); recorded in deliverables/KORE-NO-INTERNAL-HOLDS-STP-FIX-001/operator-inputs-20261212.json
+    currency: TBD                              # confirm with operator before provisioning
     note: "Card-issuing / retail scope (cards portal, issuedCards[]). Not a reserve mandate."
   - requested: "CRM Vault Inventory"
     registry: all_vaults.json
@@ -161,10 +161,10 @@ fundingAllocationPlan:
     - target: "KORE-VLT-CARDS-<mint>"       # operational
       koreId: koreid_kore_cards_vault
       class: operational
-      currency: USD                          # OPERATOR-SUPPLIED 2026-12-12
-      amount: 10000000000                    # OPERATOR-SUPPLIED 2026-12-12 (10B USD); reservation/release still Tier-2 gated via RB-ROYAL-VAULT-CARD-FUNDING-001
+      currency: PENDING_OPERATOR_INPUT
+      amount: PENDING_OPERATOR_INPUT
       fundedBalance: 0
-      sourceOfFunds: GENESIS_CERTIFICATE_X3  # operator-stated; verification required at runbook execution (see operator-inputs-20261212.json)
+      sourceOfFunds: PENDING_EVIDENCE
     - target: "KORE-VLT-CRM-<mint>"         # operational
       koreId: koreid_crm_vault_inventory
       class: operational

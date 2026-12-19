@@ -1,5 +1,9 @@
 FROM python:3.11-slim
+<<<<<<< origin/main
 LABEL version="7.7.10" \
+=======
+LABEL version="7.7.9" \
+>>>>>>> e825439803fa980310c513c4d8e9dcba54a47a0f
       org.opencontainers.image.title="signing-portal" \
       org.opencontainers.image.vendor="KoreNet"
 

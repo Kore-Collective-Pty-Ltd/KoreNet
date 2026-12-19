@@ -139,9 +139,9 @@ export DATABASE_CONNECTION_STRING="Host=postgresql;..."
 export JWT_SECRET_KEY="korenet-JWT-Secret-Key-2024-Production"
 export ENCRYPTION_KEY="S29yZU5ldC1FbnRlcnByaXNlLUVuY3J5cHRpb24tS2V5LTIwMjQ="
 export PAYLOCKX_API_KEY="plx_live_sk_production_key"
-export RABBITMQ_PASSWORD="<redacted:rotate>"
-export REDIS_PASSWORD="<redacted:rotate>"
-export POSTGRES_PASSWORD="<redacted:rotate>"
+export RABBITMQ_PASSWORD="korenet-rabbitmq-password"
+export REDIS_PASSWORD="korenet-redis-password"
+export POSTGRES_PASSWORD="korenet-postgres-password"
 ```
 
 ## Usage

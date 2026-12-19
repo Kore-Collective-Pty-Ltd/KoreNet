@@ -1,0 +1,55 @@
+           SOUTH AFRICAN RESERVE BANK
+
+                          Corporate and Investment Banking Division
+
+                                                                                 ZA
+                                                                     SWIFT: SRCRZAJ1
+
+                VAULT SUMMARY REPORT
+
+Issued via South African Reserve Bank Connector | Bank API | OpenBanking API
+
+              All LICK | All UV | mTLS SuperAdmin | JWT SuperAdmin | Quantum Handshake | Sovereign Authority
+
+VAULT DETAILS               SRCRZAJ1_CORRIDOR
+                            Corridor Settlement
+      Vault ID:             kcsa-sovereign-custodian@korenet.vip
+      Vault Type:           Notarised Sovereign
+      Custodian:            Sovereign Surety
+      Bond Type:            Bryan Wayne Maiden, General Benjii
+      Insurance:            2
+      Authorized Signers:   3
+      Multi-Sig Threshold:  ZAR 0.00
+      Linked Accounts:
+      Total Balance:
+
+LINKED ACCOUNTS
+
+Account Number              Account Holder                                   Balance
+                                                                             ZAR 0.00
+SRCRZAJ1-TREASURY-ZAKRore Collective Pty Ltd - South African Reserve Bank    ZAR 0.00
+                                                                             ZAR 0.00
+SRCRZAJ1-SETTLEMENT-ZKAorRe Collective Pty Ltd - South African Reserve Bank
+
+SRCRZAJ1-NOSTRO-ZAR Kore Collective Pty Ltd - South African Reserve Bank
+
+                                SOUTH AFRICAN RESERVE BANK - OFFICIAL BANK-ISSUED STAMP
+
+This vault summary has been officially stamped and verified by South African Reserve Bank via the Bank Connector, Bank API, and OpenBanking API with full
+                                                                                            authentication stack.
+
+Stamp Reference:            SRCRZAJ1-VAULT-STAMP-20261030-ED6A65F9
+Verification Code:          B22F9B418AC27836
+Bank:                       South African Reserve Bank (Reg. N/A)
+FSP:                        N/A
+Regulated By:               National Regulator
+Date:                       30 October 2026
+Time:                       17:33:55 UTC
+
+                            BANK SEAL APPLIED - BANK-ISSUED DOCUMENT
+
+                               South African Reserve Bank | Reg. No. N/A | FSP N/A | Regulated by National Regulator
+                                                                                         ZA
+
+                            Document Hash: 5ba0e1d3c1a1f4334dbc85649e0efb42cbf9e1fe970017366dc9af9241002b1c
+

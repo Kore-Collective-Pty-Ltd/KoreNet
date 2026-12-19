@@ -202,14 +202,6 @@ DEPLOYED_NOSTRO_ACCOUNTS = [
         "type": "NOSTRO",
     },
     {
-        "nostro_id": "STANDARD-BANK-NOSTRO",
-        "bank_name": "Standard Bank",
-        "swift_code": "SBZAZAJJ",
-        "account_number": "421058796",
-        "currency": "ZAR",
-        "type": "VOSTRO",
-    },
-    {
         "nostro_id": "CAPITEC-OPERATIONAL",
         "bank_name": "Capitec Bank",
         "swift_code": "CABLZAJJ",

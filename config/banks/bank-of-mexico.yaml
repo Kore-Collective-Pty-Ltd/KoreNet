@@ -1,0 +1,16 @@
+bankCode: BANXICO
+bankName: Banco de Mexico
+swiftCode: BDEMMXMM
+institutionClass: CENTRAL_BANK
+jurisdiction:
+  country: MX
+  regulator: BANXICO
+  region: AMERICAS
+  timezone: America/Mexico_City
+  complianceFrameworks:
+  - FATF
+  - Basel III
+ledgerModel:
+  type: FULL_RESERVE
+generatedBy: world-convergence-generator 2026-12-11
+evidenceNote: Registry-level institution record. No bank-side confirmation evidenced.

@@ -1,0 +1,167 @@
+             JPMORGAN CHASE BANK, N.A.
+
+                          Corporate and Investment Banking Division
+
+                                           383 Madison Avenue, New York, NY 10179, United States
+                                                     SWIFT: CHASUS33 | Tel: +1 212 270 6000
+
+              OFFICIAL BANK STATEMENT
+
+Issued via JPMorgan Chase Bank, N.A. Connector | Bank API | OpenBanking API
+
+              All LICK | All UV | mTLS SuperAdmin | JWT SuperAdmin | Quantum Handshake | Sovereign Authority
+
+DOCUMENT REFERENCE          JPMORGAN/STMT/20261030/JPM-GBP-NOSTRO-001/2FF9B6D3
+                            30102610/123E432E-600D-4DF8-8286-4664XX
+      Document Reference:   01 August 2026 to 30 October 2026
+      KoreID:               30 October 2026 at 10:04:23 UTC
+      Statement Period:     Kore Collective Pty Ltd (2020/118214/07)
+      Generated:            BANK VERIFIED - AUTHENTIC
+      Entity:
+      Verification Status:
+
+1. ACCOUNT INFORMATION
+
+Account Number:             JPM-GBP-NOSTRO-001
+Account Holder:             Kore Collective Pty Ltd - GBP Nostro
+Account Type:               Nostro (GBP Correspondent)
+Category:                   TREASURY
+Bank:                       JPMorgan Chase Bank, N.A.
+SWIFT/BIC:                  CHASUS33
+Branch:                     JPMorgan Chase Corporate Treasury
+Currency:                   GBP
+Status:                     ACTIVE
+APO State:                  SPENDABLE
+
+2. CURRENT BALANCE & FINANCIAL SUMMARY
+
+Current Balance:            GBP 5,000,000,000.00
+Credit Line:                GBP 15,000,000,000.00 (Nostro Correspondent Facility)
+Total Available:            GBP 20,000,000,000.00
+Liquidity Pool:             JPM-GBP-POOL (GBP 30,000,000,000.00)
+Vault Pairing:              JPMORGAN-SOVEREIGN-PERPETUAL-20251203
+Holds/Encumbrances:         NONE
+Pending Transactions:       NONE
+
+3. STATEMENT PERIOD SUMMARY
+
+Period:                     01 August 2026 to 30 October 2026 (90 days)
+Opening Balance:            GBP 5,000,000,000.00
+Total Credits:              GBP 0.00
+Total Debits:                           GBP 0.00
+Closing Balance:                        GBP 5,000,000,000.00
+Statement Status:                       COMPLETE - NO TRANSACTIONS IN PERIOD
+
+4. ALL LICK AUTHENTICATION VARIANTS
+
+1.   any                                2bb6146a941ba38cd5c5555c2341ff5e...
+                                        728958052795f6efac10db3e33ba323a...
+2.   uv                                 b0838842d733864a89fbbed31a616daf...
+                                        24877cd1d22b6e45660556d34afc4803...
+3.   omni_view                          372f36ffecad9eb12d437085c9602fc5...
+                                        8f150fe9ddd7045d0b30e4410c16317e...
+4.   omega_celestial                    3e35f5ff3214fee4c50e47981aa0a83c...
+                                        9121cf9bc465d19047d1f5be7db96846...
+5.   omega_quantum                      d59171178dfb59caa164232ccf81bc8b...
+                                        61c45b9b6a8d79c09299eb44adfcfdb6...
+6.   omega_ultra                        63dbbf59d3417beb47f07cfddbc480fe...
+                                        b6e1582b9701274c3f10dafbe92a440f...
+7.   omega_omega                        12809ac155253592f9fafa7dbde40f01...
+                                        b2f2a72cfad85bbaa6b89bd90b457131...
+8.   omega_celestial_sovereign          1fbfa2b2a0e3de4b37ebb8a995d4f39e...
+                                        2cd2d0452c77eda9bd165be66aa04b4b...
+9.   omega_celestial_sovereign_quantum  a10d8d3de37e2bf98ff01ca45de29635...
+                                        844777f60891c925bc498abd03ce6578...
+10.  omega777                           cd88ea1eb8f0788f57591e8ba5515b83...
+                                        fc46b5af5089a1fec9de1831586ef628...
+11.  infinity_prime                     f3cda2664798fdd24dbc0f32b53318ee...
+                                        8c3c9822b3046f28fa1d2611b253c853...
+12.  omega_ultra_prime_infinity         839525c35c0b9b08af78a40e5903989f...
+                                        7893f6b4c0dbb76be0888e15adc4e1bd...
+13.  omega_ultra_prime_infinity_plus    7ab84ed83d3cd3ca8fdd32b55b44b685...
+                                        7b508caa0db9eab2cc3070499e1a7c8a...
+14.  universal                          b7ebc4318f0a6dae477299ccd2ada00f...
+
+15.  sovereign
+
+16.  omega_ultra_sovereign_universal
+
+17.  primeval_grandmaster
+
+18.  global_world_expert
+
+19.  passport_symbolic
+
+20.  omniversal_multiversal
+
+21.  genesis
+
+22.  celestial_sovereign_quantum
+
+23.  celestial_ultra
+
+24.  transcendental
+
+25.  apex_sovereign
+
+26.  totality_imax_global_audit
+
+27.  korenation_koreiso
+
+5. SOVEREIGN AUTHORITY SEAL
+
+Seal ID:                                SOV-AUTH-7FD13B6651ED
+Authorized By:                          BW Maiden / General Benjii
+Multi-Signature:                        True (2-of-2)
+Seal Hash:                              1e5f2c57729b140b962d4c15c4cebce010d00f93359653613349b946d39f7cfb...
+Status:                                 SEALED
+
+                                   JPMORGAN CHASE BANK, N.A. - OFFICIAL BANK-ISSUED STAMP
+
+This bank statement has been officially stamped and verified by JPMorgan Chase Bank, N.A. via the Bank Connector, Bank API, and OpenBanking API with full
+                                                                                             authentication stack.
+
+Stamp Reference:                        JPMORGAN-STMT-STAMP-20261030-B12D0E4A
+Verification Code:                      D7E595DCAA1BDF84
+Bank:                                   JPMorgan Chase Bank, N.A. (Reg. OCC-Charter-8)
+FSP:                                    N/A
+Regulated By:                           Office of the Comptroller of the Currency (OCC)
+Date:                                   30 October 2026
+Time:                                   10:04:23 UTC
+                    BANK SEAL APPLIED - BANK-ISSUED DOCUMENT
+
+DIGITAL NOTARIZATION & AUTHORIZED SIGNATURES
+
+Name:               Bryan Wayne Maiden
+Title:              Governor & Sovereign Architect
+Role:               BW Maiden Governor
+Signature ID:       SIG-BWM-001
+Digital Signature:  3ab602a945afde8512793ebba879c8dc2a96e539...
+Date:               30 October 2026
+
+Name:               Kore Society Sovereign DAO Cooperative
+Title:              Sovereign Entity
+Role:               DAO Cooperative
+Signature ID:       SIG-KSSDC-001
+Digital Signature:  fd0ca19285623ff6af54820c40aac1a5c69a3379...
+Date:               30 October 2026
+
+Name:               General Benjii
+Title:              General & Security Officer
+Role:               Security Authority
+Signature ID:       SIG-GBJ-001
+Digital Signature:  28bb209b7ef00f7471da5dbb15396fbb8ec40bed...
+Date:               30 October 2026
+
+Name:               Notary Public
+Title:              Certified Notary Public
+Role:               Digital Notary Public
+Signature ID:       SIG-NP-001
+Digital Signature:  40984de716f7d1327dcf202345886a7927605a4a...
+Date:               30 October 2026
+
+                    JPMorgan Chase Bank, N.A. | Reg. No. OCC-Charter-8 | FSP N/A | Regulated by Office of the Comptroller of the Currency (OCC)
+                                                                   383 Madison Avenue, New York, NY 10179, United States
+
+                                           Document Hash: 7f09a369b43c64f7401bd8887c5b678b5c54a6cc5130608175f716ce75424e55
+

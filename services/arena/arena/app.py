@@ -58,6 +58,12 @@ REGISTRY = act.build_registry(
 
 app = FastAPI(title="KoreNet Arena", version=CFG.version)
 
+import agent_self_heartbeat as agent_hb
+
+_SELF_HEARTBEAT = agent_hb.start_agent_self_heartbeat(
+    "arena", logger=logging.getLogger("korenet.arena.self_heartbeat")
+)
+
 
 class _Ctx:
     def __init__(self, claims: Dict[str, Any]) -> None:

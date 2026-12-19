@@ -46,17 +46,6 @@ else
   IFS=',' read -ra SERVERS <<< "${SERVERS_PARAM}"
 fi
 
-# mcp-postgres is retired (epic #7978): Deployment/Service mcp-sql in
-# korenet-copilot replaces it (manifests: deploy/k8s/mcp-sql/). Refuse the
-# legacy name up front, before touching the cluster, instead of silently
-# skipping a Deployment that no longer exists.
-for SERVER in "${SERVERS[@]}"; do
-  if [ "$(echo "${SERVER}" | xargs)" = "postgres" ]; then
-    echo "ERROR: 'postgres' (mcp-postgres) is retired; use '--servers sql' (mcp-sql)" >&2
-    exit 1
-  fi
-done
-
 echo "========================================"
 echo "MCP Fleet Deploy"
 echo "  Cluster:   ${CLUSTER}"

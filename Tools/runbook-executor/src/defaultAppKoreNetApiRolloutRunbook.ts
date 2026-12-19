@@ -210,7 +210,7 @@ export async function dispatchDefaultAppKoreNetApiRolloutRunbook(
     1_000_000,
   );
   const serviceHealth = await probeHttpSettled('http://korenet-api.default.svc.cluster.local:8080/health');
-  const publicHealth = await probeHttpSettled('https://api.korenet.cloud/health');
+  const publicHealth = await probeHttpSettled('https://api.korenet.cloud/api/health');
   let liveImage = '';
   try {
     const document = JSON.parse(verify.stdoutTail || '{}') as {

@@ -1,7 +1,7 @@
 # Vault Funding Report - Card 5456 Transaction Enable
 
 ## Executive Summary
-✅ **COMPLETED**: Vault 1560706447 funded with 1B ZAR to enable card 5456 (401600XXXXXX5456) transactions.
+✅ **COMPLETED**: Vault 1560706447 funded with 1B ZAR to enable card 5456 (4016000013075456) transactions.
 
 ## Problem Statement
 Card 5456 was declining all transactions despite successful BankAccountPairing creation in PR #843. Root cause: vault 1560706447 existed with 0 balance, providing no funds to draw from.
@@ -35,9 +35,9 @@ Funded vault 1560706447 with 1B ZAR:
 ## Transaction Flow
 
 ### Card Transaction Processing
-When card 5456 (401600XXXXXX5456) is used for transactions:
+When card 5456 (4016000013075456) is used for transactions:
 
-1. **Card Swipe/Tap** - Merchant processes card 401600XXXXXX5456
+1. **Card Swipe/Tap** - Merchant processes card 4016000013075456
 2. **Capitec Authorization** - Capitec checks account 1053597150 balance
 3. **Vault Funding** - Through BankAccountPairing:
    - Vault 1560706447 transfers funds to account 1053597150

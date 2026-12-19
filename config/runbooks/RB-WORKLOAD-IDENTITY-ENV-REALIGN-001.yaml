@@ -1,0 +1,85 @@
+runbookId: RB-WORKLOAD-IDENTITY-ENV-REALIGN-001
+title: Fixed-target workload identity environment realignment
+version: "1.0.0"
+status: ACTIVE
+risk: HIGH
+confirmationPhrase: "CONFIRM RUNBOOK EXECUTION: RB-WORKLOAD-IDENTITY-ENV-REALIGN-001"
+
+contract:
+  movesMoney: false
+  changesSecrets: false
+  changesPermissions: false
+  setsCustomerVisible: true
+  idempotent: true
+  pnrPreflightRequired: true
+  approvalEnvelopeRequired: true
+  executionIntentRequired: true
+  rollbackOnFailure: true
+
+target:
+  context: akskoreneet
+  namespace: korenet
+  deployments:
+    - korenet-akskoreneet-banks
+    - korenet-akskoreneet-korerouter
+    - korenet-akskoreneet-koreone-card-issuance
+
+requiredParameters:
+  - expectedDeployments
+  - executionIntentObject
+optionalParameters:
+  - execute
+
+expectedDeploymentEntry:
+  name: fixed target name
+  uid: exact deployment UID
+  resourceVersion: exact deployment resourceVersion
+  templateSha256: canonical sha256 of spec.template
+
+executionIntentObject:
+  runbookId: RB-WORKLOAD-IDENTITY-ENV-REALIGN-001
+  requestedAction: REALIGN_WORKLOAD_IDENTITY_ENVIRONMENT
+  movesMoney: false
+  changesSecrets: false
+  changesPermissions: false
+
+preconditions:
+  - allDeploymentUidsResourceVersionsAndTemplateHashesMatchExactly
+  - eachDeploymentHasExactlyOneContainer
+  - targetListIsExactlyTheFixedThreeDeployments
+  - serviceAccountsHaveAzureWorkloadIdentityClientIdAnnotations
+
+change:
+  type: json-patch
+  allowedOperation: replace container env array after removing only stale explicit AZURE_CLIENT_ID and AZURE_TENANT_ID entries
+  rollout: Kubernetes deployment rollout triggered by pod template change
+  forbidden:
+    - reading or writing secret values
+    - changing MicrosoftGraph__ClientId or MicrosoftGraph__ClientSecret
+    - changing service accounts or RBAC
+    - image changes
+    - scaling
+    - financial execution
+
+verification:
+  - rolloutStatusSucceedsForEachDeployment
+  - explicitAzureClientIdAndTenantOverridesAbsent
+  - replacementPodsProjectServiceAccountWorkloadIdentityClientId
+
+rollback:
+  method: restore captured original container env arrays for any patched deployment and wait for rollout
+  preserves:
+    - deployment UIDs
+    - service accounts
+    - secrets
+    - images
+    - replica counts
+
+implementation:
+  executionPath: python-script
+  scriptPath: Scripts/rb_workload_identity_env_realign_001.py
+
+audit:
+  topic: korenet-infrastructure-errors
+  correlationId: required
+  teamsAlertOnFailure: true

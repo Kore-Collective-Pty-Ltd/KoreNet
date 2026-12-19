@@ -128,8 +128,7 @@ public class EnhancedEscrowController : ControllerBase
             // The escrow ledger is authoritative. The orchestration pipeline below is
             // observability only and never decides the outcome.
             var funded = await _escrowService.FundEscrowAsync(
-                new Escrow.Module.Services.FundEscrowRequest(request.EscrowId, request.Amount, ActorId,
-                    string.IsNullOrWhiteSpace(request.SourceVault) ? null : request.SourceVault),
+                new Escrow.Module.Services.FundEscrowRequest(request.EscrowId, request.Amount, ActorId),
                 HttpContext.RequestAborted);
 
             if (!funded.Success)

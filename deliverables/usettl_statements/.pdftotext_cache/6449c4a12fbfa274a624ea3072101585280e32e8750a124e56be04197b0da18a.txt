@@ -1,0 +1,33 @@
+STANDARD BANK ESWATINI LIMITED
+Corporate and Investment Banking Division
+Corporate Place, Mbabane, Eswatini SWIFT: SBICSZMX | Tel: +268 2409 5000
+VAULT SUMMARY REPORT
+Issued via Standard Bank Eswatini Limited Connector | Bank API | OpenBanking API
+All LICK | All UV | mTLS SuperAdmin | JWT SuperAdmin | Quantum Handshake | Sovereign Authority
+
+VAULT DETAILS
+Vault ID: Vault Type: Custodian: Bond Type: Insurance: Authorized Signers: Multi-Sig Threshold: Linked Accounts: Total Balance:
+
+KORE-VLT-4242141C-8008 Treasury Corridor kcsa-sovereign-custodian@korenet.vip Notarised Sovereign Sovereign Surety Bryan Wayne Maiden, General Benjii 2 1 SZL 0.00
+
+LINKED ACCOUNTS
+
+Account Number 9110006589602
+
+Account Holder SBUKOACRES PTY LTD
+
+Balance SZL 0.00
+
+STANDARD BANK ESWATINI LIMITED - OFFICIAL BANK-ISSUED STAMP
+This vault summary has been officially stamped and verified by Standard Bank Eswatini Limited via the Bank Connector, Bank API, and OpenBanking API with full authentication stack.
+
+Stamp Reference: Verification Code: Bank: FSP: Regulated By: Date: Time:
+
+STANDARD_BANK_ESWATINI-VAULT-STAMP-20261030-72965C4B C26ECCBEF3E43B86 Standard Bank Eswatini Limited (Reg. N/A) N/A Central Bank of Eswatini 30 October 2026 10:40:02 UTC
+
+BANK SEAL APPLIED - BANK-ISSUED DOCUMENT
+
+Standard Bank Eswatini Limited | Reg. No. N/A | FSP N/A | Regulated by Central Bank of Eswatini Corporate Place, Mbabane, Eswatini
+Document Hash: 1503acce74226ae3a84b9e58d97a06d2acd7888a45ed69f612c2b10b7c78a89d
+
+

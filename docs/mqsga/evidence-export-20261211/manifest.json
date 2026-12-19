@@ -1,0 +1,37 @@
+{
+ "exportedAtUtc": "2026-12-11T16:27:40.633497+00:00",
+ "tables": {
+  "omega_capabilities": {
+   "rowCount": 92,
+   "file": "omega_capabilities.json"
+  },
+  "omega_certification_records": {
+   "rowCount": 20,
+   "file": "omega_certification_records.json"
+  },
+  "omega_seals": {
+   "rowCount": 20,
+   "file": "omega_seals.json"
+  },
+  "mqsga_attestations": {
+   "rowCount": 67,
+   "file": "mqsga_attestations.json"
+  },
+  "omega_status_history": {
+   "rowCount": 290,
+   "file": "omega_status_history.json"
+  },
+  "omega_remediation_work_items": {
+   "rowCount": 1574,
+   "file": "omega_remediation_work_items.json"
+  },
+  "omega_drift_signals": {
+   "rowCount": 0,
+   "file": "omega_drift_signals.json"
+  },
+  "mqsga_audits": {
+   "rowCount": 305,
+   "file": "mqsga_audits.json"
+  }
+ }
+}

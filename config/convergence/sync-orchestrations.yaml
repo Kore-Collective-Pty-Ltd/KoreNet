@@ -1,0 +1,28 @@
+generatedAt: '2026-12-11T14:36:30+00:00'
+generatedBy: world-convergence-global-layer — owner-directed 2026-12-11
+orchestrations:
+- id: SYNC-LEDGER-GLOBAL
+  kind: ledger-sync
+  scope: all-institutions
+  mode: continuous
+- id: SYNC-RECONCILIATION-GLOBAL
+  kind: reconciliation-sync
+  scope: all-nostro-vostro
+  mode: continuous
+- id: MERGE-SHADOW-LEDGERS
+  kind: shadow-ledger-merge
+  scope: onekore-unified-ledger-truth
+  mode: convergence
+- id: SYNC-FLEET-STATE
+  kind: fleet-state-sync
+  scope: sphere-topology
+  mode: continuous
+- id: SYNC-EVIDENCE-CHAIN
+  kind: hash-chain-evidence-sync
+  scope: immutable-evidence-fabric
+  mode: continuous
+- id: SYNC-HEARTBEAT-LIVENESS
+  kind: heartbeat-pipeline-sync
+  scope: fleet-liveness-planes
+  mode: continuous
+  note: binds the 2026-12-10 heartbeat remediation into the convergence fabric

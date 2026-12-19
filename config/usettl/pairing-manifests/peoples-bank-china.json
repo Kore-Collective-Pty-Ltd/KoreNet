@@ -2,8 +2,13 @@
   "manifestVersion": "1.0",
   "revocationState": "Active",
   "pairingId": "BAP-PBOCCNBJ-KORE-TREASURY-CN-001",
+<<<<<<< origin/main
   "bankNodeId": "peoples-bank-china",
   "edgeNodeId": "peoples-bank-china-agent-node",
+=======
+  "bankNodeId": "peoples",
+  "edgeNodeId": "peoples-agent-node",
+>>>>>>> e825439803fa980310c513c4d8e9dcba54a47a0f
   "bankTenantId": "PBOCCNBJ-TENANT",
   "koreTenantId": "KORE-COLLECTIVE-PTY-LTD",
   "trustAnchorId": "TA-BAP-PBOCCNBJ-KORE-TREASURY-CN-001",

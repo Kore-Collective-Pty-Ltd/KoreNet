@@ -1,0 +1,16 @@
+{
+ "columns": [
+  "drift_pk",
+  "capability_pk",
+  "signal_type",
+  "severity",
+  "source",
+  "detected_at",
+  "resolved_at",
+  "resolution",
+  "correlation_id",
+  "detail"
+ ],
+ "rowCount": 0,
+ "rows": []
+}

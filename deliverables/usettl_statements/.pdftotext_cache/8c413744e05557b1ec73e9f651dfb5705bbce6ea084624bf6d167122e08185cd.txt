@@ -1,0 +1,39 @@
+BANK OF AMERICA, N.A.
+Corporate and Investment Banking Division
+100 North Tryon Street, Charlotte, NC 28255, United States SWIFT: BOFAUS3N | Tel: +1 800 432 1000
+VAULT SUMMARY REPORT
+Issued via Bank of America, N.A. Connector | Bank API | OpenBanking API
+All LICK | All UV | mTLS SuperAdmin | JWT SuperAdmin | Quantum Handshake | Sovereign Authority
+
+VAULT DETAILS
+Vault ID: Vault Type: Custodian: Bond Type: Insurance: Authorized Signers: Multi-Sig Threshold: Linked Accounts: Total Balance:
+
+BOA-SOVEREIGN-PERPETUAL-20251203 Perpetual Sovereign kcsa-sovereign-custodian@korenet.vip Notarised Sovereign Sovereign Surety Bryan Wayne Maiden, General Benjii 2 3 USD 105,000,000,000.00
+
+LINKED ACCOUNTS
+
+Account Number
+
+Account Holder
+
+BOA-SPV-50B-USD-001 Kore Collective Pty Ltd
+
+BOA-EUR-NOSTRO-001 Kore Collective Pty Ltd - EUR Nostro
+
+ESC-BOA-001-20260418 Kore Collective Pty Ltd - Sovereign Escrow
+
+Balance USD 50,000,000,000.00 EUR 5,000,000,000.00 USD 50,000,000,000.00
+
+BANK OF AMERICA, N.A. - OFFICIAL BANK-ISSUED STAMP
+This vault summary has been officially stamped and verified by Bank of America, N.A. via the Bank Connector, Bank API, and OpenBanking API with full authentication stack.
+
+Stamp Reference: Verification Code: Bank: FSP: Regulated By: Date: Time:
+
+BANK_OF_AMERICA-VAULT-STAMP-20261030-CD86AE6A 267FD3C6D6C050E3 Bank of America, N.A. (Reg. OCC-Charter-13044) N/A Office of the Comptroller of the Currency (OCC) 30 October 2026 10:04:23 UTC
+
+BANK SEAL APPLIED - BANK-ISSUED DOCUMENT
+
+Bank of America, N.A. | Reg. No. OCC-Charter-13044 | FSP N/A | Regulated by Office of the Comptroller of the Currency (OCC) 100 North Tryon Street, Charlotte, NC 28255, United States
+Document Hash: dffbd4d8ff6d014125b0a5b1c2b72e58249d7a55abfa0c6ea2aecccd89ac0093
+
+

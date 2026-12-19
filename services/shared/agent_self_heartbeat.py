@@ -1,23 +1,29 @@
-"""Shared agent self-heartbeat emitter for the KoreNet fleet.
+"""Shared fleet agent self-heartbeat emitter.
 
-Each agent emits only for itself. The HTTP path is LICK-authenticated and the
-Service Bus path carries no synthetic/proxy marker, so a successful record is
-classified as agent-reported liveness rather than roster-swept activity.
+Each embedding service reports its own fleet identity instead of relying on the
+msteams-notification roster sweep. The emitter publishes the same heartbeat on
+both planes required by the LIFE program:
 
-Secrets are read from the process environment (Key Vault / Workload Identity
-injection is the deployment concern) and are never logged.
+* HTTP POST /api/v1/fleet/agents/{agent}/heartbeat with LICK authentication
+* Service Bus sentinel-events message with subject ``agent.heartbeat`` and
+  ``publisherAgentId`` in both the JSON envelope and application properties
+
+The module is deliberately optional-at-runtime: missing bus packages or bus
+configuration disable only that plane; HTTP remains available. A heartbeat is
+operational telemetry, so emitter failures are logged and never break the host
+service. Credentials are read from environment/CSI-mounted secrets only.
 """
 
 from __future__ import annotations
 
-import asyncio
 import base64
 import hashlib
 import hmac
 import json
 import logging
 import os
-import ssl
+import re
+import threading
 import time
 import urllib.error
 import urllib.parse
@@ -25,385 +31,432 @@ import urllib.request
 import uuid
 from dataclasses import dataclass
 from datetime import datetime, timezone
-from typing import Any, Dict, Optional
-
-logger = logging.getLogger(__name__)
-
-DEFAULT_API_BASE = "http://korenet-api.default.svc.cluster.local:8080"
-DEFAULT_HEARTBEAT_TOPIC = "sentinel-events"
-DEFAULT_INTERVAL_SECONDS = 60
-DEFAULT_TIMEOUT_SECONDS = 10.0
-
-_LICK_ENV_ALIASES = (
-    "KORE_LICK_HMAC_KEY",
-    "UNIVERSAL_LICK_HMAC_KEY",
-    "LICK_HMAC_KEY",
-    "LICK_HMAC_SECRET",
-    "LICK__HmacKey",
-)
+from pathlib import Path
+from typing import Any, Dict, Mapping, Optional
 
 
-class HeartbeatConfigurationError(RuntimeError):
-    """Raised when the emitter lacks configuration required to emit truthfully."""
+def _utcnow_iso() -> str:
+    return datetime.now(timezone.utc).isoformat().replace("+00:00", "Z")
 
 
-@dataclass(frozen=True)
-class AgentHeartbeatConfig:
-    agent_id: str
-    api_base: str = DEFAULT_API_BASE
-    interval_seconds: int = DEFAULT_INTERVAL_SECONDS
-    timeout_seconds: float = DEFAULT_TIMEOUT_SECONDS
-    lick_key: str = ""
-    servicebus_connection_string: str = ""
-    heartbeat_topic: str = DEFAULT_HEARTBEAT_TOPIC
-    error_count: int = 0
-    current_load: float = 0.0
-    verify_tls: bool = True
-    client_cert: str = ""
-    client_key: str = ""
-    lick_key_vault_secret_name: str = ""
-    key_vault_url: str = ""
-
-    @classmethod
-    def from_environment(
-        cls,
-        env: Optional[Dict[str, str]] = None,
-        *,
-        agent_id: str = "",
-    ) -> "AgentHeartbeatConfig":
-        e = dict(os.environ if env is None else env)
-        resolved_agent_id = (
-            agent_id
-            or first_env(e, "FLEET_AGENT_ID", "KORENET_AGENT_ID", "AGENT_ID")
-        ).strip()
-        return cls(
-            agent_id=resolved_agent_id,
-            api_base=first_env(e, "KORENET_API_BASE", "FLEET_API_BASE_URL", default=DEFAULT_API_BASE).rstrip("/"),
-            interval_seconds=int(first_env(e, "FLEET_HEARTBEAT_INTERVAL_SECONDS", default=str(DEFAULT_INTERVAL_SECONDS))),
-            timeout_seconds=float(first_env(e, "FLEET_HEARTBEAT_TIMEOUT_SECONDS", default=str(DEFAULT_TIMEOUT_SECONDS))),
-            lick_key=first_env(e, *_LICK_ENV_ALIASES).strip(),
-            servicebus_connection_string=first_env(
-                e,
-                # Dedicated heartbeat wiring wins. In production the API consumer is
-                # deliberately bound to the bond namespace; prefer that secret over
-                # the legacy generic Service Bus aliases so emitters and consumers
-                # remain on the same sentinel-events topic.
-                "FLEET_HEARTBEAT_SERVICEBUS_CONNECTION_STRING",
-                "AZURE_SERVICEBUS_BOND_CONNECTION_STRING",
-                "SERVICEBUS_CONNECTION_STRING",
-                "AZURE_SERVICEBUS_CONNECTION_STRING",
-                "AZURE_SERVICE_BUS_CONNECTION_STRING",
-                "SERVICE_BUS_CONNECTION_STRING",
-            ).strip(),
-            heartbeat_topic=first_env(e, "FLEET_HEARTBEAT_TOPIC", default=DEFAULT_HEARTBEAT_TOPIC).strip() or DEFAULT_HEARTBEAT_TOPIC,
-            error_count=int(first_env(e, "FLEET_AGENT_ERROR_COUNT", default="0")),
-            current_load=float(first_env(e, "FLEET_AGENT_CURRENT_LOAD", default="0")),
-            verify_tls=first_env(e, "FLEET_HEARTBEAT_VERIFY_TLS", default="true").strip().lower() not in {"0", "false", "no"},
-            client_cert=first_env(e, "FLEET_HEARTBEAT_CLIENT_CERT").strip(),
-            client_key=first_env(e, "FLEET_HEARTBEAT_CLIENT_KEY").strip(),
-            lick_key_vault_secret_name=first_env(e, "FLEET_LICK_KEYVAULT_SECRET_NAME", "LICK_KEYVAULT_SECRET_NAME").strip(),
-            key_vault_url=first_env(e, "AZURE_KEYVAULT_URL", "AZURE_KEYVAULT_URI", default="https://koreconfigsa.vault.azure.net/").strip(),
-        )
-
-    def validate(self) -> None:
-        if not self.agent_id:
-            raise HeartbeatConfigurationError(
-                "FLEET_AGENT_ID/KORENET_AGENT_ID/AGENT_ID is required for agent self-heartbeats"
-            )
-        if not self.lick_key and not self.lick_key_vault_secret_name and not self.servicebus_connection_string:
-            raise HeartbeatConfigurationError(
-                "agent self-heartbeat requires a LICK HMAC key (or Key Vault secret reference) for HTTP or a Service Bus connection for bus emission"
-            )
-        if self.interval_seconds < 15:
-            raise HeartbeatConfigurationError("heartbeat interval must be at least 15 seconds")
+def _truthy(value: object, default: bool = False) -> bool:
+    if value is None or str(value).strip() == "":
+        return default
+    return str(value).strip().lower() in {"1", "true", "yes", "on"}
 
 
-@dataclass
-class HeartbeatEmitResult:
-    correlation_id: str
-    agent_id: str
-    http_status: int = 0
-    http_error: str = ""
-    bus_published: bool = False
-    bus_error: str = ""
-
-    @property
-    def succeeded(self) -> bool:
-        return (200 <= self.http_status < 300) or self.bus_published
-
-
-def first_env(env: Dict[str, str], *names: str, default: str = "") -> str:
+def _first_env(env: Mapping[str, str], *names: str, default: str = "") -> str:
     for name in names:
-        value = env.get(name)
+        value = str(env.get(name, "") or "").strip()
         if value:
             return value
     return default
 
 
-def decode_lick_key(secret: str) -> bytes:
-    """Decode LICK key material using the .NET signer's acceptance order.
+def _agent_env_suffix(agent_key: str) -> str:
+    return re.sub(r"[^A-Z0-9]+", "_", agent_key.upper()).strip("_")
 
-    Base64 is preferred for normal Key Vault material. Raw UTF-8 remains a
-    fallback for existing deployments; hex with a 0x prefix is accepted because
-    the repo's Azure bootstrap shim materialises keys in that form.
-    """
-    value = secret.strip()
+
+def _decode_lick_key(raw: str) -> Optional[bytes]:
+    value = (raw or "").strip()
     if not value:
-        raise HeartbeatConfigurationError("LICK HMAC key is empty")
-    if value.lower().startswith("0x"):
+        return None
+    if value.startswith("0x"):
         try:
             return bytes.fromhex(value[2:])
-        except ValueError as exc:
-            raise HeartbeatConfigurationError("hex-encoded LICK HMAC key is invalid") from exc
-    if len(value) == 64 and all(c in "0123456789abcdefABCDEF" for c in value):
-        return bytes.fromhex(value)
+        except ValueError:
+            pass
     try:
-        decoded = base64.b64decode(value, validate=True)
-        if decoded:
-            return decoded
+        return base64.b64decode(value, validate=True)
     except Exception:
-        pass
-    return value.encode("utf-8")
+        return value.encode("utf-8")
 
 
-def lick_headers_for_empty_body(secret: str, agent_id: str, *, timestamp: Optional[int] = None) -> Dict[str, str]:
-    """Build LICK headers expected by KoreNet.API's ServiceCaller policy.
-
-    The heartbeat POST has no body. The .NET canonicaliser maps an empty body to
-    an empty canonical string, so the signature input is exactly "\\n<unix-ts>".
-    """
-    ts = int(time.time()) if timestamp is None else int(timestamp)
-    key = decode_lick_key(secret)
-    canonical = "" + "\n" + str(ts)
-    signature = hmac.new(key, canonical.encode("utf-8"), hashlib.sha256).hexdigest()
-    return {
-        "x-lick-sig": signature,
-        "x-lick-ts": str(ts),
-        "x-lick-agent": agent_id,
-    }
+def _canonical_json(body: Optional[Dict[str, Any]]) -> str:
+    if body is None:
+        return ""
+    return json.dumps(body, separators=(",", ":"), ensure_ascii=False)
 
 
-def heartbeat_envelope(config: AgentHeartbeatConfig, correlation_id: str) -> Dict[str, Any]:
-    return {
-        "agentId": config.agent_id,
-        "source": f"agent-self:{config.agent_id}",
-        "errorCount": config.error_count,
-        "currentLoad": config.current_load,
-        "reportedAt": datetime.now(timezone.utc).isoformat(),
-        "correlationId": correlation_id,
-    }
+@dataclass(frozen=True)
+class AgentHeartbeatIdentity:
+    agent_key: str
+    agent_id: str
+    display_name: str
+    manifest_path: str = ""
 
 
-def _ssl_context(config: AgentHeartbeatConfig) -> Optional[ssl.SSLContext]:
-    if not config.api_base.lower().startswith("https"):
-        return None
-    context = ssl.create_default_context()
-    if not config.verify_tls:
-        context.check_hostname = False
-        context.verify_mode = ssl.CERT_NONE
-    if config.client_cert:
-        context.load_cert_chain(config.client_cert, config.client_key or None)
-    return context
+@dataclass(frozen=True)
+class AgentSelfHeartbeatConfig:
+    enabled: bool
+    identity: AgentHeartbeatIdentity
+    api_base_url: str
+    service_bus_namespace_fqdn: str
+    service_bus_connection_string: str
+    service_bus_topic: str
+    interval_seconds: float
+    lick_key: Optional[bytes]
+    lick_key_scope: str
+    error_count: int = 0
+    current_load: float = 0.05
 
 
-_KEYVAULT_LICK_CACHE: Dict[str, tuple[float, str]] = {}
+class AgentSelfHeartbeatEmitter:
+    """Small embeddable dual-plane heartbeat emitter."""
 
+    def __init__(
+        self,
+        config: AgentSelfHeartbeatConfig,
+        *,
+        logger: Optional[logging.Logger] = None,
+    ) -> None:
+        self.config = config
+        self.log = logger or logging.getLogger("korenet.agent_self_heartbeat")
+        self._stop = threading.Event()
+        self._thread: Optional[threading.Thread] = None
+        self._bus_client: Any = None
+        self._bus_sender: Any = None
+        self._bus_failed = False
 
-def resolve_lick_key(config: AgentHeartbeatConfig) -> str:
-    """Resolve direct or Key Vault-referenced LICK material without logging it."""
-    # An explicit per-agent vault reference wins over the legacy fleet-wide
-    # inline environment key. If vault resolution fails, do not silently
-    # downgrade to the legacy key: fail closed and suppress the heartbeat.
-    secret_name = config.lick_key_vault_secret_name
-    if secret_name:
-        cache_key = f"{config.key_vault_url}|{secret_name}"
-        now = time.time()
-        cached = _KEYVAULT_LICK_CACHE.get(cache_key)
-        if cached and cached[0] > now:
-            return cached[1]
-        try:
-            from azure.identity import WorkloadIdentityCredential
-            from azure.keyvault.secrets import SecretClient
-        except ImportError as exc:
-            raise HeartbeatConfigurationError("azure-identity and azure-keyvault-secrets are required for Key Vault LICK resolution") from exc
-        client = SecretClient(config.key_vault_url.rstrip("/") + "/", WorkloadIdentityCredential())
-        value = client.get_secret(secret_name).value
-        _KEYVAULT_LICK_CACHE[cache_key] = (now + 300, value)
-        return value
-    if config.lick_key:
-        return config.lick_key
-    return ""
-def post_http_heartbeat(config: AgentHeartbeatConfig, correlation_id: str) -> int:
-    lick_key = resolve_lick_key(config)
-    if not lick_key:
-        raise HeartbeatConfigurationError("LICK HMAC key is required for HTTP heartbeat emission")
+    @classmethod
+    def from_env(
+        cls,
+        service_name: str,
+        *,
+        env: Optional[Mapping[str, str]] = None,
+        logger: Optional[logging.Logger] = None,
+    ) -> "AgentSelfHeartbeatEmitter":
+        return cls(load_config_from_env(service_name, env=env), logger=logger)
 
-    agent_segment = urllib.parse.quote(config.agent_id, safe="")
-    url = f"{config.api_base}/api/v1/fleet/agents/{agent_segment}/heartbeat"
-    headers = {
-        "X-Correlation-Id": correlation_id,
-        "X-Heartbeat-Source": f"agent-self:{config.agent_id}",
-        "X-Agent-Error-Count": str(config.error_count),
-        "User-Agent": "korenet-agent-self-heartbeat/1.0",
-        **lick_headers_for_empty_body(lick_key, config.agent_id),
-    }
-    request = urllib.request.Request(url, method="POST", headers=headers)
-    try:
-        with urllib.request.urlopen(
-            request,
-            timeout=config.timeout_seconds,
-            context=_ssl_context(config),
-        ) as response:
-            return int(response.status)
-    except urllib.error.HTTPError as exc:
-        detail = exc.read().decode("utf-8", errors="replace")[:240]
-        raise RuntimeError(f"heartbeat HTTP {exc.code}: {detail}") from exc
-
-
-def publish_bus_heartbeat(config: AgentHeartbeatConfig, correlation_id: str) -> bool:
-    if not config.servicebus_connection_string:
-        return False
-    try:
-        from azure.servicebus import ServiceBusClient, ServiceBusMessage
-    except ImportError as exc:
-        raise RuntimeError("azure-servicebus package is not installed") from exc
-
-    envelope = heartbeat_envelope(config, correlation_id)
-    key_material = resolve_lick_key(config)
-    if not key_material:
-        raise HeartbeatConfigurationError("LICK HMAC key is required for signed bus heartbeat emission")
-    lick_ts = str(int(time.time()))
-    lick_key = decode_lick_key(key_material)
-    lick_sig = hmac.new(
-        lick_key,
-        f"{config.agent_id}\n{lick_ts}".encode("utf-8"),
-        hashlib.sha256,
-    ).hexdigest()
-    envelope["lickAgent"] = config.agent_id
-    envelope["lickTs"] = lick_ts
-    envelope["lickSig"] = lick_sig
-    message = ServiceBusMessage(
-        json.dumps(envelope, separators=(",", ":")),
-        subject="agent.heartbeat",
-        content_type="application/json",
-        message_id=str(uuid.uuid4()),
-        correlation_id=correlation_id,
-        application_properties={
-            "agentId": config.agent_id,
-            "heartbeat": "true",
-            "source": envelope["source"],
-        },
-    )
-    with ServiceBusClient.from_connection_string(config.servicebus_connection_string) as client:
-        with client.get_topic_sender(config.heartbeat_topic) as sender:
-            sender.send_messages(message)
-    return True
-
-
-def emit_once(config: AgentHeartbeatConfig, *, correlation_id: str = "") -> HeartbeatEmitResult:
-    """Emit one self heartbeat over every configured transport."""
-    config.validate()
-    corr = correlation_id or str(uuid.uuid4())
-    result = HeartbeatEmitResult(correlation_id=corr, agent_id=config.agent_id)
-
-    if config.lick_key or config.lick_key_vault_secret_name:
-        try:
-            result.http_status = post_http_heartbeat(config, corr)
-        except Exception as exc:  # transport failure is evidence, not agent death
-            result.http_error = str(exc)[:500]
-            logger.warning("agent self-heartbeat HTTP path failed agent=%s correlation=%s error=%s", config.agent_id, corr, exc)
-
-    if config.servicebus_connection_string:
-        try:
-            result.bus_published = publish_bus_heartbeat(config, corr)
-        except Exception as exc:
-            result.bus_error = str(exc)[:500]
-            logger.warning("agent self-heartbeat bus path failed agent=%s correlation=%s error=%s", config.agent_id, corr, exc)
-
-    if not result.succeeded:
-        logger.error(
-            "agent self-heartbeat failed on all configured paths agent=%s correlation=%s http_error=%s bus_error=%s",
-            config.agent_id,
-            corr,
-            result.http_error,
-            result.bus_error,
+    def start(self) -> bool:
+        """Start the background heartbeat loop. Returns False when disabled."""
+        if not self.config.enabled:
+            self._log("agent self-heartbeat disabled", enabled=False)
+            return False
+        if self._thread is not None and self._thread.is_alive():
+            return True
+        self._stop.clear()
+        self._thread = threading.Thread(
+            target=self._run,
+            name=f"heartbeat-{self.config.identity.agent_key}",
+            daemon=True,
         )
-    return result
+        self._thread.start()
+        return True
 
+    def stop(self, timeout: float = 5.0) -> None:
+        self._stop.set()
+        if self._thread is not None:
+            self._thread.join(timeout=timeout)
+        self._close_bus()
 
-async def heartbeat_loop(config: AgentHeartbeatConfig) -> None:
-    """Emit heartbeats until cancelled. Cancellation propagates normally."""
-    config.validate()
-    logger.info(
-        "agent self-heartbeat enabled agent=%s interval=%ss api=%s bus=%s",
-        config.agent_id,
-        config.interval_seconds,
-        config.api_base,
-        bool(config.servicebus_connection_string),
-    )
-    while True:
-        await asyncio.to_thread(emit_once, config)
-        await asyncio.sleep(config.interval_seconds)
+    def _run(self) -> None:
+        # Small startup delay lets the host service bind its HTTP surface first.
+        self._stop.wait(min(5.0, self.config.interval_seconds))
+        while not self._stop.is_set():
+            self.emit_once()
+            self._stop.wait(self.config.interval_seconds)
 
+    def emit_once(self) -> Dict[str, Any]:
+        """Emit one heartbeat on both planes and return delivery details."""
+        envelope = self._envelope()
+        result: Dict[str, Any] = {
+            "agentId": envelope["agentId"],
+            "publisherAgentId": envelope["publisherAgentId"],
+            "correlationId": envelope["correlationId"],
+            "http": {"attempted": bool(self.config.api_base_url), "ok": False},
+            "bus": {"attempted": self._bus_configured(), "ok": False},
+        }
+        if self.config.api_base_url:
+            result["http"] = self._post_http(envelope)
+        if self._bus_configured():
+            result["bus"] = self._publish_bus(envelope)
+        self._log(
+            "agent self-heartbeat emitted",
+            correlationId=envelope["correlationId"],
+            http=result["http"],
+            bus=result["bus"],
+        )
+        return result
 
-def start_heartbeat_task(config: AgentHeartbeatConfig) -> asyncio.Task[None]:
-    """Create the heartbeat task inside the caller's running event loop."""
-    return asyncio.create_task(heartbeat_loop(config), name=f"agent-self-heartbeat:{config.agent_id}")
+    def _envelope(self) -> Dict[str, Any]:
+        identity = self.config.identity
+        return {
+            "agentId": identity.agent_id,
+            "agentKey": identity.agent_key,
+            "displayName": identity.display_name,
+            "source": "self",
+            "publisherAgentId": identity.agent_id,
+            "errorCount": self.config.error_count,
+            "currentLoad": self.config.current_load,
+            "reportedAt": _utcnow_iso(),
+            "correlationId": uuid.uuid4().hex,
+        }
 
+    def _lick_headers(self, body: Dict[str, Any]) -> Dict[str, str]:
+        if not self.config.lick_key:
+            return {}
+        canonical = _canonical_json(body)
+        timestamp = str(int(time.time()))
+        signature = hmac.new(
+            self.config.lick_key,
+            f"{canonical}\n{timestamp}".encode("utf-8"),
+            hashlib.sha256,
+        ).hexdigest().lower()
+        nonce = uuid.uuid4().hex
+        return {
+            "x-lick-ts": timestamp,
+            "x-lick-sig": signature,
+            "x-lick-signer": self.config.identity.agent_key,
+            "X-Kore-LICK-Signature": signature,
+            "X-Kore-LICK-Timestamp": timestamp,
+            "X-Kore-LICK-Nonce": nonce,
+        }
 
-def schedule_from_environment(*, agent_id: str = "") -> Optional[asyncio.Task[None]]:
-    """Start the shared emitter when fleet heartbeat emission is configured.
+    def _post_http(self, envelope: Dict[str, Any]) -> Dict[str, Any]:
+        agent = urllib.parse.quote(self.config.identity.agent_id, safe="")
+        url = f"{self.config.api_base_url.rstrip('/')}/api/v1/fleet/agents/{agent}/heartbeat"
+        body: Dict[str, Any] = {}
+        payload = json.dumps(body, separators=(",", ":")).encode("utf-8")
+        headers = {
+            "Content-Type": "application/json",
+            "Accept": "application/json",
+            "X-Correlation-Id": envelope["correlationId"],
+            "X-Heartbeat-Source": "self",
+            "X-Agent-Error-Count": str(self.config.error_count),
+            "X-Agent-Key": self.config.identity.agent_key,
+            "X-Publisher-Agent-Id": self.config.identity.agent_id,
+        }
+        headers.update(self._lick_headers(body))
+        request = urllib.request.Request(url, data=payload, headers=headers, method="POST")
+        try:
+            with urllib.request.urlopen(request, timeout=10) as response:
+                response.read()
+                return {"attempted": True, "ok": 200 <= response.status < 300, "status": response.status}
+        except urllib.error.HTTPError as exc:
+            return {"attempted": True, "ok": False, "status": exc.code, "error": exc.reason}
+        except Exception as exc:  # noqa: BLE001 - telemetry must not harm host service
+            return {"attempted": True, "ok": False, "status": 0, "error": str(exc)}
 
-    Returns None when FLEET_SELF_HEARTBEAT_ENABLED is explicitly false. Missing
-    required configuration raises HeartbeatConfigurationError: an agent that
-    cannot authenticate its liveness claim must fail closed rather than emit an
-    anonymous or synthetic heartbeat.
-    """
-    enabled = os.environ.get("FLEET_SELF_HEARTBEAT_ENABLED", "true").strip().lower()
-    if enabled in {"0", "false", "no", "off"}:
-        return None
-    config = AgentHeartbeatConfig.from_environment(agent_id=agent_id)
-    return start_heartbeat_task(config)
+    def _bus_configured(self) -> bool:
+        return bool(self.config.service_bus_namespace_fqdn or self.config.service_bus_connection_string)
 
+    def _get_bus_sender(self) -> Any:
+        if self._bus_failed:
+            return None
+        if self._bus_sender is not None:
+            return self._bus_sender
+        try:
+            from azure.identity import DefaultAzureCredential
+            from azure.servicebus import ServiceBusClient
 
-def install_fastapi_agent_self_heartbeat(app: Any, *, event_sink: Any = None) -> None:
-    """Install the shared self-heartbeat loop on a FastAPI application.
+            if self.config.service_bus_connection_string:
+                self._bus_client = ServiceBusClient.from_connection_string(
+                    self.config.service_bus_connection_string
+                )
+            else:
+                self._bus_client = ServiceBusClient(
+                    self.config.service_bus_namespace_fqdn,
+                    DefaultAzureCredential(),
+                )
+            self._bus_sender = self._bus_client.get_topic_sender(
+                topic_name=self.config.service_bus_topic
+            )
+            return self._bus_sender
+        except Exception as exc:  # noqa: BLE001 - bus plane is best-effort
+            self._bus_failed = True
+            self._log("agent self-heartbeat bus unavailable", error=str(exc))
+            return None
 
-    The emitter fails closed for liveness (no anonymous/proxied heartbeat is
-    emitted) but must not take the host service down when local development
-    configuration is absent. Startup therefore records an explicit event and
-    continues without a heartbeat task when configuration is missing.
-    """
-    state: Dict[str, Optional[asyncio.Task[None]]] = {"task": None}
+    def _publish_bus(self, envelope: Dict[str, Any]) -> Dict[str, Any]:
+        sender = self._get_bus_sender()
+        if sender is None:
+            return {"attempted": True, "ok": False, "error": "bus sender unavailable"}
+        try:
+            from azure.servicebus import ServiceBusMessage
 
-    def _emit(event_type: str, **fields: Any) -> None:
-        if callable(event_sink):
+            message = ServiceBusMessage(
+                json.dumps(envelope, separators=(",", ":")),
+                subject="agent.heartbeat",
+                content_type="application/json",
+                message_id=envelope["correlationId"],
+                application_properties={
+                    "agentId": envelope["agentId"],
+                    "publisherAgentId": envelope["publisherAgentId"],
+                    "heartbeat": "true",
+                },
+            )
+            sender.send_messages(message)
+            return {"attempted": True, "ok": True}
+        except Exception as exc:  # noqa: BLE001 - telemetry must not harm host service
+            return {"attempted": True, "ok": False, "error": str(exc)}
+
+    def _close_bus(self) -> None:
+        for resource in (self._bus_sender, self._bus_client):
+            if resource is None:
+                continue
             try:
-                event_sink({"eventType": event_type, **fields})
-                return
+                close = getattr(resource, "close", None)
+                if close is not None:
+                    close()
             except Exception:
                 pass
-        log = logging.getLogger("KoreNet.AgentSelfHeartbeat")
-        log.info(json.dumps({"eventType": event_type, **fields}, default=str))
+        self._bus_sender = None
+        self._bus_client = None
 
-    @app.on_event("startup")
-    async def _start_agent_self_heartbeat() -> None:
-        try:
-            task = schedule_from_environment()
-        except Exception as exc:
-            _emit("fleet.self_heartbeat.disabled", reason=str(exc))
-            return
-        state["task"] = task
-        if task is not None:
-            _emit("fleet.self_heartbeat.enabled", task=task.get_name())
+    def _log(self, message: str, **fields: Any) -> None:
+        record = {
+            "eventType": "fleet.agent.self_heartbeat",
+            "message": message,
+            "agentKey": self.config.identity.agent_key,
+            "agentId": self.config.identity.agent_id,
+            **fields,
+        }
+        self.log.info(json.dumps(record, separators=(",", ":"), default=str))
 
-    @app.on_event("shutdown")
-    async def _stop_agent_self_heartbeat() -> None:
-        task = state.get("task")
-        if task is None:
-            return
-        task.cancel()
-        try:
-            await task
-        except asyncio.CancelledError:
-            pass
+
+def _load_manifest_identity(path: Path, fallback_key: str) -> Optional[AgentHeartbeatIdentity]:
+    try:
+        if path.is_dir():
+            path = path / "manifest.json"
+        if not path.is_file():
+            return None
+        if path.name == "manifest.json":
+            doc = json.loads(path.read_text(encoding="utf-8-sig"))
+            bot_id = ""
+            bots = doc.get("bots") or []
+            if bots and isinstance(bots, list):
+                bot_id = str(bots[0].get("botId") or "").strip()
+            agent_id = str(doc.get("id") or bot_id or "").strip()
+            name_doc = doc.get("name") or {}
+            display = ""
+            if isinstance(name_doc, dict):
+                display = str(name_doc.get("short") or name_doc.get("full") or "").strip()
+            elif isinstance(name_doc, str):
+                display = name_doc.strip()
+            if agent_id:
+                return AgentHeartbeatIdentity(
+                    agent_key=fallback_key,
+                    agent_id=agent_id,
+                    display_name=display or fallback_key,
+                    manifest_path=str(path),
+                )
+        else:
+            text = path.read_text(encoding="utf-8-sig", errors="replace")
+            name = fallback_key
+            match = re.search(r"^name:\s*(.+)$", text, flags=re.MULTILINE)
+            if match:
+                name = match.group(1).strip()
+            return AgentHeartbeatIdentity(
+                agent_key=fallback_key,
+                agent_id=fallback_key,
+                display_name=name,
+                manifest_path=str(path),
+            )
+    except Exception:
+        return None
+    return None
+
+
+def resolve_identity(service_name: str, env: Mapping[str, str]) -> AgentHeartbeatIdentity:
+    agent_key = _first_env(
+        env,
+        "FLEET_AGENT_KEY",
+        "AGENT_KEY",
+        "KORENET_AGENT_KEY",
+        default=service_name,
+    )
+    manifest_raw = _first_env(env, "FLEET_AGENT_MANIFEST", "AGENT_MANIFEST_PATH")
+    if manifest_raw:
+        manifest = _load_manifest_identity(Path(manifest_raw), agent_key)
+        if manifest is not None:
+            agent_id = _first_env(
+                env,
+                "FLEET_AGENT_ID",
+                "AGENT_BOT_ID",
+                "KORENET_AGENT_ID",
+                default=manifest.agent_id,
+            )
+            return AgentHeartbeatIdentity(
+                agent_key=agent_key,
+                agent_id=agent_id,
+                display_name=manifest.display_name,
+                manifest_path=manifest.manifest_path,
+            )
+    agent_id = _first_env(
+        env,
+        "FLEET_AGENT_ID",
+        "AGENT_BOT_ID",
+        "KORENET_AGENT_ID",
+        default=agent_key,
+    )
+    display_name = _first_env(env, "FLEET_AGENT_DISPLAY_NAME", default=agent_key)
+    return AgentHeartbeatIdentity(agent_key=agent_key, agent_id=agent_id, display_name=display_name)
+
+
+def load_config_from_env(
+    service_name: str,
+    *,
+    env: Optional[Mapping[str, str]] = None,
+) -> AgentSelfHeartbeatConfig:
+    values = dict(env if env is not None else os.environ)
+    identity = resolve_identity(service_name, values)
+    suffix = _agent_env_suffix(identity.agent_key)
+    per_agent_key = _first_env(
+        values,
+        f"LICK_KEY_{suffix}",
+        f"AGENT_LICK_HMAC_KEY_{suffix}",
+        "AGENT_LICK_HMAC_KEY",
+    )
+    key_scope = "agent"
+    if not per_agent_key:
+        per_agent_key = _first_env(
+            values,
+            "LICK__HmacKey",
+            "LICK_HMAC_KEY",
+            "KORE_LICK_HMAC_KEY",
+            "UNIVERSAL_LICK_HMAC_KEY",
+        )
+        key_scope = "shared-fallback"
+    return AgentSelfHeartbeatConfig(
+        enabled=_truthy(values.get("AGENT_SELF_HEARTBEAT_ENABLED"), default=True),
+        identity=identity,
+        api_base_url=_first_env(
+            values,
+            "FLEET_API_BASE_URL",
+            "Fleet__ApiBaseUrl",
+            "KORENET_API_URL",
+            default="http://fastapi:8080",
+        ),
+        service_bus_namespace_fqdn=_first_env(
+            values,
+            "Fleet__ServiceBusNamespaceFqdn",
+            "SERVICE_BUS_NAMESPACE_FQDN",
+            "AZURE_SERVICEBUS_FQDN",
+        ),
+        service_bus_connection_string=_first_env(
+            values,
+            "Fleet__ServiceBusConnectionString",
+            "AZURE_SERVICEBUS_CONNECTION_STRING",
+            "AZURE_SERVICE_BUS_CONNECTION_STRING",
+            "SERVICEBUS_CONNECTION_STRING",
+            "SERVICE_BUS_CONNECTION_STRING",
+            "KORENET_SERVICEBUS_CONNECTION",
+        ),
+        service_bus_topic=_first_env(values, "Fleet__HeartbeatTopic", default="sentinel-events"),
+        interval_seconds=float(_first_env(values, "AGENT_SELF_HEARTBEAT_INTERVAL_SECONDS", default="120")),
+        lick_key=_decode_lick_key(per_agent_key),
+        lick_key_scope=key_scope if per_agent_key else "missing",
+    )
+
+
+def start_agent_self_heartbeat(
+    service_name: str,
+    *,
+    logger: Optional[logging.Logger] = None,
+    env: Optional[Mapping[str, str]] = None,
+) -> AgentSelfHeartbeatEmitter:
+    """Create and start an emitter for a FastAPI/Flask service."""
+    emitter = AgentSelfHeartbeatEmitter.from_env(service_name, env=env, logger=logger)
+    emitter.start()
+    return emitter

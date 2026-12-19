@@ -29,8 +29,13 @@ SQLUSER = "korenetadmin"
 
 PROD_SQL = "korenet-sql-san-prod"
 PROD_SB = (
+<<<<<<< origin/main
     "korenet-servicebus-premium.servicebus.windows.net",
     "korenet-servicebus-premium.servicebus.windows.net",
+=======
+    "korenet-sbus-alias.servicebus.windows.net",
+    "korenet-servicebus.servicebus.windows.net",
+>>>>>>> e825439803fa980310c513c4d8e9dcba54a47a0f
     "korenet-bond-servicebus.servicebus.windows.net",
 )
 PROD_REDIS = "redis-korenet-cjyr25pvnbxgm.redis.cache.windows.net"

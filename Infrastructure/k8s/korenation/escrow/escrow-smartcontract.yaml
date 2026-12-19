@@ -1,4 +1,3 @@
----
 apiVersion: v1
 kind: Namespace
 metadata:
@@ -206,11 +205,6 @@ spec:
           value: "livinci-orchestrator.korenation:8080"
         - name: AI_MODEL_ENDPOINT
           value: "http://nvidia-ai-foundry.nvidia-ai-foundry:8000"
-        - name: POSTGRESQL_CONNECTION_STRING
-          valueFrom:
-            secretKeyRef:
-              name: escrow-db-credentials
-              key: connection-string
         - name: REDIS_ENDPOINT
           value: "korenet-redis.redis.cache.windows.net:6380"
         - name: SERVICEBUS_ENDPOINT
@@ -324,15 +318,6 @@ spec:
 apiVersion: v1
 kind: Secret
 metadata:
-  name: escrow-db-credentials
-  namespace: escrow
-type: Opaque
-stringData:
-  connection-string: "Host=korenetprog.postgres.database.azure.com;Database=escrow;Username=escrow;Password=PLACEHOLDER_PASSWORD"
----
-apiVersion: v1
-kind: Secret
-metadata:
   name: blockchain-credentials
   namespace: escrow
 type: Opaque
@@ -367,7 +352,6 @@ spec:
       target:
         type: Utilization
         averageUtilization: 80
-
 ---
 apiVersion: policy/v1
 kind: PodDisruptionBudget
