@@ -1,0 +1,11 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/Portals.Core/Portals.Core.csproj" />
+    <Project Path="src/Portals.Infrastructure/Portals.Infrastructure.csproj" />
+    <Project Path="src/Portals.Service/Portals.Service.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/Portals.IntegrationTests/Portals.IntegrationTests.csproj" />
+    <Project Path="tests/Portals.UnitTests/Portals.UnitTests.csproj" />
+  </Folder>
+</Solution>

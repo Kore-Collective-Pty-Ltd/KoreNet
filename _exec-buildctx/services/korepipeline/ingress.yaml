@@ -1,0 +1,43 @@
+# korepipeline — public ingress (path-restricted, TLS, rate-limited).
+#
+# Every endpoint is shadow-mode: Core ID/AML validation, screening and the
+# settlement pre-routing gate decide only — no money movement. The full /api/v1
+# surface is safe behind TLS + ModSecurity + rate limiting.
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: korepipeline
+  namespace: default
+  labels:
+    app: korepipeline
+    app.kubernetes.io/name: korepipeline
+  annotations:
+    nginx.ingress.kubernetes.io/enable-http2: "true"
+    nginx.ingress.kubernetes.io/enable-modsecurity: "true"
+    nginx.ingress.kubernetes.io/force-ssl-redirect: "true"
+    nginx.ingress.kubernetes.io/ssl-redirect: "true"
+    nginx.ingress.kubernetes.io/limit-connections: "20"
+    nginx.ingress.kubernetes.io/limit-rps: "50"
+spec:
+  ingressClassName: nginx
+  tls:
+    - hosts:
+        - korepipeline.korenet.cloud
+      secretName: wildcardcloudcert-fullchain
+  rules:
+    - host: korepipeline.korenet.cloud
+      http:
+        paths:
+          - path: /healthz
+            pathType: Prefix
+            backend: &korepipeline
+              service:
+                name: korepipeline
+                port:
+                  number: 80
+          - path: /readyz
+            pathType: Prefix
+            backend: *korepipeline
+          - path: /api/v1
+            pathType: Prefix
+            backend: *korepipeline

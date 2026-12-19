@@ -1,0 +1,51 @@
+{
+  "dispatchedAt": "2026-10-21T13:40:18.662951+00:00",
+  "legs": [
+    {
+      "url": "https://api.korenet.cloud/api/v1/swift/mt202/dispatch",
+      "status": 202,
+      "body": {
+        "status": "DISPATCHED",
+        "handOff": "swift_mt202_retn",
+        "path": "/api/v1/swift/mt202/dispatch",
+        "requestId": "6fd7f92c-795d-43c9-b73d-4a653fa6cb73",
+        "receivedAt": "2026-10-21T13:40:18.7717088+00:00",
+        "uetr": "8d427390-64f6-493d-9aef-4576621dac37",
+        "koreId": "IVESZAJJ-CORRIDOR",
+        "reference": "LIQ-USD-20261021-1306A6489BA1",
+        "http_ok": true,
+        "messageType": "MT202",
+        "variant": "COV_RETN"
+      },
+      "pay_ref": "LIQ-USD-20261021-1306A6489BA1",
+      "instruction_id": "LIQDPL-IVESZAJJ-1306A6489BA1",
+      "uetr": "8d427390-64f6-493d-9aef-4576621dac37",
+      "trn": "LIQ-2026102113401833d8",
+      "amount": "500000000.00 USD",
+      "ordering": "TREASURY-AMERICAS-USD-001"
+    },
+    {
+      "url": "https://api.korenet.cloud/api/v1/swift/mt202/dispatch",
+      "status": 202,
+      "body": {
+        "status": "DISPATCHED",
+        "handOff": "swift_mt202_retn",
+        "path": "/api/v1/swift/mt202/dispatch",
+        "requestId": "6aa9d156-34e5-40ea-8b21-271c3f56fdc0",
+        "receivedAt": "2026-10-21T13:40:18.9061355+00:00",
+        "uetr": "925ae828-2fb0-41a0-ad18-f22fb39524f2",
+        "koreId": "IVESZAJJ-CORRIDOR",
+        "reference": "LIQ-ZAR-20261021-224C53366D8B",
+        "http_ok": true,
+        "messageType": "MT202",
+        "variant": "COV_RETN"
+      },
+      "pay_ref": "LIQ-ZAR-20261021-224C53366D8B",
+      "instruction_id": "LIQDPL-IVESZAJJ-224C53366D8B",
+      "uetr": "925ae828-2fb0-41a0-ad18-f22fb39524f2",
+      "trn": "LIQ-20261021134018c956",
+      "amount": "500000000.00 ZAR",
+      "ordering": "FNB_ZAR_NOMFC_PRIMARY"
+    }
+  ]
+}

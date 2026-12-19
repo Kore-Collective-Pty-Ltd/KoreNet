@@ -1,0 +1,12 @@
+# RETIRED (PostgreSQL retirement): superseded by Azure SQL append-only
+# enforcement. KoreNetProd is authoritative; provenance only - do not apply.
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+namespace: korenet
+resources:
+  - migration-job.yaml
+configMapGenerator:
+  - name: korenet-migration-scripts
+    files:
+      - 001_CreateAppendOnlyTriggers.sql
+      - 002_ValidateAppendOnlyEnforcement.sql

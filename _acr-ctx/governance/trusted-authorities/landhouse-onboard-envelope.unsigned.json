@@ -1,0 +1,14 @@
+{
+  "version": 1,
+  "algorithm": "RS256",
+  "authorityId": "bryan-maiden",
+  "authorityRole": "sovereign-signer",
+  "sourceChannel": "sovereign-quorum-approvals",
+  "runbookId": "RB-FNB-ACCOUNT-ONBOARD-001",
+  "correlationId": "fbc70246-4b18-4c9e-84cd-3c1d5fc94a72",
+  "parametersSha256": "4b4a693d740a0f354910a0753dfa7a36d3fa97ff1d1a241b8bb1d6958c491c8c",
+  "nonce": "Q-CWHkm7SpuNGEKDMVSdQoLL0TCFsEEnvB5edywTQpA",
+  "issuedAt": "2026-10-24T05:15:57.840Z",
+  "expiresAt": "2026-10-24T05:20:57.840Z",
+  "signature": "<BASE64-RS256-SIGNATURE-OF-PAYLOAD-REQUIRED>"
+}

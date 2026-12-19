@@ -1,3 +1,4 @@
+using System.Text.Json;
 using KoreNet.Messaging.Extensions;
 using Stp.Module.Host;
 using Stp.Module.Models;
@@ -11,14 +12,10 @@ builder.Services.AddSwaggerGen();
 builder.Services.AddHealthChecks();
 
 // ─── STP engine (handoff KORE-NO-INTERNAL-HOLDS-STP-FIX-001) ────────────────
-builder.Services.AddStpEngine();
-
-// Host integrations — configuration-backed, fail-closed reference bindings.
-// Production binds the real beneficiary registry, ledger funds service and
-// compliance screening pipeline through the same interfaces.
-builder.Services.AddSingleton<IBeneficiaryRegistry, ConfigurationBeneficiaryRegistry>();
-builder.Services.AddSingleton<IFundsService, ConfigurationFundsService>();
-builder.Services.AddSingleton<IComplianceScreener, ConfigurationComplianceScreener>();
+// Full fleet bindings: SQL persistence (durable across restarts), certified
+// real rail clients in the adapter dispatch seam, real KoreID/ledger/watchlist
+// host integrations. No reference implementations, no stubs.
+builder.Services.AddStpFleetEngine(builder.Configuration);
 
 // Route registry bootstrap: every route ships DISABLED and UNCERTIFIED.
 // productionActivation: unverifiedRoute → ROUTE_DISABLED. Routes are only
@@ -61,7 +58,18 @@ app.MapPost("/stp/transfers", async (
 app.MapGet("/stp/transfers/{paymentId}", async (string paymentId, IStpStore store, CancellationToken ct) =>
 {
     var record = await store.GetByPaymentIdAsync(paymentId, ct);
-    return record is null ? Results.NotFound() : Results.Ok(new
+    if (record is null) return Results.NotFound();
+
+    // Bank-side settlement ops — presettlement, verified bank ack, sovereign
+    // orchestration manifest. Raw payloads are returned verbatim; absent ops
+    // surface as null, never fabricated.
+    static async Task<T?> Op<T>(IStpStore s, string pid, string kind, CancellationToken c)
+    {
+        var json = await s.GetSettlementOpAsync(pid, kind, c);
+        return string.IsNullOrWhiteSpace(json) ? default : JsonSerializer.Deserialize<T>(json);
+    }
+
+    return Results.Ok(new
     {
         record.Transfer.PaymentId,
         record.Transfer.CorrelationId,
@@ -70,10 +78,59 @@ app.MapGet("/stp/transfers/{paymentId}", async (string paymentId, IStpStore stor
         record.SelectedProvider,
         record.ExternalReference,
         SettlementRecords = record.SettlementRecordIds,
+        Presettlement = await Op<PresettlementRecord>(store, paymentId, StpOpKinds.Presettlement, ct),
+        BankAck = await Op<BankAckEvidence>(store, paymentId, StpOpKinds.BankAck, ct),
+        Orchestration = await Op<SettlementOrchestrationManifest>(store, paymentId, StpOpKinds.Orchestration, ct),
+        BankCredit = await Op<BankSidePostingReceipt>(store, paymentId, StpOpKinds.BankCredit, ct),
         record.CreatedAtUtc,
         record.UpdatedAtUtc
     });
 }).WithName("GetTransfer").WithTags("STP");
+
+// ─── Bank-issued acknowledgement ingest (the ack gate) ─────────────────────
+// pain.002 / camt.054 / MT910 / bank callback evidence. Only bank-issued
+// evidence carrying a reference is accepted; field matching against the
+// transfer is enforced at the finality gate. Recording an ack resumes a
+// RECONCILING transfer — the monitor path and this endpoint share resolution.
+app.MapPost("/stp/transfers/{paymentId}/bank-ack", async (
+    string paymentId,
+    BankAckRequest request,
+    IBankAckSource ackSource,
+    StpOrchestrator orchestrator,
+    CancellationToken ct) =>
+{
+    var ack = new BankAckEvidence
+    {
+        PaymentId = paymentId,
+        BankReference = request.BankReference,
+        Channel = request.Channel,
+        Amount = request.Amount,
+        Currency = request.Currency,
+        BeneficiaryId = request.BeneficiaryId,
+        DestinationAddress = request.DestinationAddress,
+        AcknowledgedAtUtc = request.AcknowledgedAtUtc ?? DateTimeOffset.UtcNow,
+        EvidenceHash = request.EvidenceHash,
+        Uetr = request.Uetr,
+        BankIssued = request.BankIssued
+    };
+    try
+    {
+        var recorded = await ackSource.RecordAckAsync(ack, ct);
+        await orchestrator.ResumeReconcilingAsync(paymentId, ct);
+        return Results.Ok(new
+        {
+            recorded.PaymentId,
+            recorded.BankReference,
+            recorded.Channel,
+            recorded.Verified,
+            recorded.AcknowledgedAtUtc
+        });
+    }
+    catch (StpException ex)
+    {
+        return Results.UnprocessableEntity(new { error = ex.Code, detail = ex.Message });
+    }
+}).WithName("IngestBankAck").WithTags("STP");
 
 // ─── Route certification + enablement (gated operations surface) ────────────
 app.MapGet("/stp/routes", (IRouteRegistry registry) =>
@@ -105,8 +162,16 @@ app.MapPost("/stp/routes/{rail}/{provider}/enable", (string rail, string provide
     if (route is null) return Results.NotFound();
     if (!route.Certification.Certified)
         return Results.UnprocessableEntity(new { error = "ROUTE_UNCERTIFIED", detail = "certification must pass before STP enablement" });
-    route.Enabled = true;
-    return Results.Ok(new { route.Rail, route.Provider, route.Enabled, route.StpPermitted });
+    registry.Upsert(new RouteEntry
+    {
+        Rail = route.Rail,
+        Provider = route.Provider,
+        Enabled = true,
+        Certification = route.Certification,
+        SupportedCurrencies = route.SupportedCurrencies,
+        Priority = route.Priority
+    });
+    return Results.Ok(new { route.Rail, route.Provider, Enabled = true, route.StpPermitted });
 }).WithName("EnableRoute").WithTags("STP");
 
 app.MapPost("/stp/routes/{rail}/{provider}/disable", (string rail, string provider, IRouteRegistry registry) =>
@@ -116,23 +181,26 @@ app.MapPost("/stp/routes/{rail}/{provider}/disable", (string rail, string provid
 }).WithName("DisableRoute").WithTags("STP");
 
 
-// Seed the route registry fail-closed: all rails present, all disabled,
-// all uncertified. STP enablement requires certification evidence first.
+// Seed absent routes fail-closed: all rails present, all disabled, all
+// uncertified. Existing registry rows are NEVER overwritten — certification
+// and enablement evidence is durable across restarts (SQL-persisted).
 {
     var registry = app.Services.GetRequiredService<IRouteRegistry>();
     foreach (var rail in StpRails.All)
     {
+        var provider = rail switch
+        {
+            StpRails.SAMOS_RTGS => "SAMOS",
+            StpRails.SWIFT_CBPR_PLUS => "SWIFT",
+            StpRails.BANK_BOOK_TRANSFER => "KOREBOOK",
+            StpRails.APPROVED_PARTNER_BANK => "PARTNER",
+            _ => rail
+        };
+        if (registry.Get(rail, provider) is not null) continue;
         registry.Upsert(new RouteEntry
         {
             Rail = rail,
-            Provider = rail switch
-            {
-                StpRails.SAMOS_RTGS => "SAMOS",
-                StpRails.SWIFT_CBPR_PLUS => "SWIFT",
-                StpRails.BANK_BOOK_TRANSFER => "KOREBOOK",
-                StpRails.APPROVED_PARTNER_BANK => "PARTNER",
-                _ => rail
-            },
+            Provider = provider,
             Enabled = false,
             Certification = new RouteCertification()
         });
@@ -141,6 +209,21 @@ app.MapPost("/stp/routes/{rail}/{provider}/disable", (string rail, string provid
 
 app.Run();
 
+
+/// <summary>API request shape for bank-issued acknowledgement evidence.</summary>
+public sealed class BankAckRequest
+{
+    public required string BankReference { get; init; }
+    public required string Channel { get; init; }
+    public decimal? Amount { get; init; }
+    public string? Currency { get; init; }
+    public string? BeneficiaryId { get; init; }
+    public string? DestinationAddress { get; init; }
+    public DateTimeOffset? AcknowledgedAtUtc { get; init; }
+    public string? EvidenceHash { get; init; }
+    public string? Uetr { get; init; }
+    public bool BankIssued { get; init; }
+}
 
 /// <summary>API request shape for a canonical transfer.</summary>
 public sealed class CanonicalTransferRequest

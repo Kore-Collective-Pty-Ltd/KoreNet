@@ -1,0 +1,12 @@
+{
+  "bank": "hsbc-uk",
+  "stamp": "20261214T130924Z",
+  "zip": "KoreNation_HSBC_UK_Welcome_Pack_20261214T130924Z.zip",
+  "sha256": "6178557fc85c9ebabf3c0f27ad32169612c10cf72c052ede2591a5f35059f22c",
+  "fileCount": 24,
+  "membership": "ADMITTED",
+  "registeredMember": true,
+  "credentialScope": "sandbox-bootstrap",
+  "provenance": "LOCAL_IMPLEMENTATION",
+  "fabricated": false
+}

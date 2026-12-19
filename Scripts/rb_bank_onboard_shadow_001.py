@@ -38,6 +38,7 @@ import re
 import subprocess
 import sys
 import tempfile
+import time
 from base64 import b64decode
 from datetime import datetime, timezone
 from pathlib import Path
@@ -81,7 +82,7 @@ BANKS: dict[str, dict[str, Any]] = {
         "agentBankKey": "SBS",
         "edgeNodeId": "sbs-eswatini-agent-node",
         "pairingManifest": "config/usettl/pairing-manifests/sbs-eswatini.json",
-        "legalName": "SBS Bank Eswatini",
+        "legalName": "SBS Bank Eswatini (formerly Swaziland Building Society)",
         "namespace": "bank-sbswszmb", "createNamespace": False,
         "gatewayHost": "sbs.edge.korenet.cloud",
         "requestedAction": "ACTIVATE_SBSWSZMB_SHADOW",
@@ -434,6 +435,11 @@ def onboarding_manifests(bank: dict[str, Any], resolved: dict[str, Any],
         "korenet.io/component": "mtls-gateway",
         "korenet.io/canonical": "true",
     }
+    agent_pod_labels = dict(agent_labels)
+    gateway_pod_labels = dict(gateway_labels)
+    if workload_identity:
+        agent_pod_labels["azure.workload.identity/use"] = "true"
+        gateway_pod_labels["azure.workload.identity/use"] = "true"
 
     sa_annotations = {}
     if workload_identity:
@@ -497,7 +503,7 @@ def onboarding_manifests(bank: dict[str, Any], resolved: dict[str, Any],
             "strategy": {"type": "RollingUpdate", "rollingUpdate": {"maxUnavailable": 0, "maxSurge": 1}},
             "template": {
                 "metadata": {
-                    "labels": agent_labels,
+                    "labels": agent_pod_labels,
                     "annotations": {"prometheus.io/scrape": "true", "prometheus.io/port": "8080"},
                 },
                 "spec": {
@@ -588,7 +594,7 @@ def onboarding_manifests(bank: dict[str, Any], resolved: dict[str, Any],
         {"name": "KORENET_BANK_NAME", "value": bank["legalName"]},
         {"name": "ICI_WEBHOOK_URL", "value": "http://inward-confirmation-ingestor.default.svc.cluster.local"},
         _secret_env("ICI_WEBHOOK_SECRET", agent_secret, "iciWebhookSecret"),
-        {"name": f"{bank_key}_COLLECTION_ENABLED", "value": "true"},
+        {"name": f"{bank_key}_COLLECTION_ENABLED", "value": "false"},
     ]
     if pairing_config is not None:
         gateway_env.append({"name": "KORENET_PAIRING_MANIFEST", "value": "/etc/korenet/pairing/pairing.json"})
@@ -636,7 +642,7 @@ def onboarding_manifests(bank: dict[str, Any], resolved: dict[str, Any],
             "selector": {"matchLabels": gateway_labels},
             "strategy": {"type": "RollingUpdate", "rollingUpdate": {"maxUnavailable": 0, "maxSurge": 1}},
             "template": {
-                "metadata": {"labels": gateway_labels},
+                "metadata": {"labels": gateway_pod_labels},
                 "spec": {
                     "serviceAccountName": service_account,
                     "automountServiceAccountToken": False,
@@ -799,7 +805,57 @@ def verify_rollout(kubeconfig: Path, namespace: str, deployment: str) -> dict[st
     addresses = [a for group in ready for a in (group or [])]
     if not addresses:
         raise RuntimeError(f"service {deployment} has no ready EndpointSlice addresses")
-    return {"deployment": deployment, "readyAddresses": addresses}
+
+    deployment_doc = kubectl_json(
+        kubeconfig, "get", "deployment", deployment, "-n", namespace
+    )
+    match_labels = deployment_doc.get("spec", {}).get("selector", {}).get("matchLabels", {})
+    selector = ",".join(f"{key}={value}" for key, value in sorted(match_labels.items()))
+    pods = kubectl_json(kubeconfig, "get", "pods", "-n", namespace, "-l", selector)
+    pod_items = pods.get("items", [])
+    restarts = sum(
+        int(container.get("restartCount") or 0)
+        for pod in pod_items
+        for container in pod.get("status", {}).get("containerStatuses", [])
+    )
+    if restarts:
+        raise RuntimeError(f"deployment {deployment} pods have {restarts} container restarts")
+    return {
+        "deployment": deployment,
+        "readyAddresses": addresses,
+        "pods": len(pod_items),
+        "containerRestarts": restarts,
+    }
+
+
+def verify_bank_agent_health(kubeconfig: Path, namespace: str, service: str) -> dict[str, object]:
+    evidence: dict[str, object] = {"service": service}
+    for path in ("health", "readyz"):
+        result = run(kubectl_arguments(
+            kubeconfig,
+            "get",
+            "--raw",
+            f"/api/v1/namespaces/{namespace}/services/http:{service}:8080/proxy/{path}",
+        ), timeout=30)
+        if result.returncode != 0:
+            raise RuntimeError(
+                f"{namespace}/{service} {path} proxy failed: {result.stderr[-800:]}"
+            )
+        try:
+            payload = json.loads(result.stdout)
+        except json.JSONDecodeError as exc:
+            raise RuntimeError(f"{namespace}/{service} {path} did not return JSON") from exc
+        status = payload.get("status")
+        if path == "health" and status != "ok":
+            raise RuntimeError(f"{namespace}/{service} health status is {status!r}")
+        if path == "readyz" and status not in ("ready", "degraded"):
+            raise RuntimeError(f"{namespace}/{service} readiness status is {status!r}")
+        evidence[path] = {
+            "status": status,
+            "degraded": payload.get("degraded"),
+            "unmetRequirements": payload.get("unmetRequirements"),
+        }
+    return evidence
 
 
 def dns_record_url(dns_zone_resource_id: str, host: str) -> str:
@@ -810,16 +866,71 @@ def dns_record_url(dns_zone_resource_id: str, host: str) -> str:
     )
 
 
-def write_dns_a_record(token: str, dns_zone_resource_id: str, host: str, ipv4: str) -> None:
+def read_dns_a_record(token: str, dns_zone_resource_id: str, host: str) -> dict[str, Any] | None:
     request = Request(
         dns_record_url(dns_zone_resource_id, host),
-        data=json.dumps({"properties": {"TTL": 300, "ARecords": [{"ipv4Address": ipv4}]}}).encode(),
-        headers={"Authorization": f"Bearer {token}", "Content-Type": "application/json"},
+        headers={"Authorization": f"Bearer {token}"}, method="GET",
+    )
+    try:
+        with urlopen(request, timeout=30) as response:
+            return json.loads(response.read().decode("utf-8"))
+    except HTTPError as exc:
+        if exc.code == 404:
+            return None
+        raise RuntimeError(f"Azure DNS read failed for {host}: HTTP {exc.code}") from exc
+    except (URLError, TimeoutError, json.JSONDecodeError) as exc:
+        raise RuntimeError(f"Azure DNS read failed for {host}") from exc
+
+
+def put_dns_a_record(
+    token: str,
+    dns_zone_resource_id: str,
+    host: str,
+    properties: dict[str, Any],
+    *,
+    etag: str | None,
+) -> None:
+    headers = {
+        "Authorization": f"Bearer {token}",
+        "Content-Type": "application/json",
+        "If-Match" if etag else "If-None-Match": etag or "*",
+    }
+    request = Request(
+        dns_record_url(dns_zone_resource_id, host),
+        data=json.dumps({"properties": properties}).encode(),
+        headers=headers,
         method="PUT",
     )
-    with urlopen(request, timeout=30) as response:
-        if response.status not in (200, 201):
-            raise RuntimeError(f"DNS A record PUT returned {response.status}")
+    try:
+        with urlopen(request, timeout=30) as response:
+            if response.status not in (200, 201):
+                raise RuntimeError(f"DNS A record PUT returned {response.status}")
+    except HTTPError as exc:
+        raise RuntimeError(f"Azure DNS write failed for {host}: HTTP {exc.code}") from exc
+    except (URLError, TimeoutError) as exc:
+        raise RuntimeError(f"Azure DNS write failed for {host}") from exc
+
+
+def write_dns_a_record(
+    token: str,
+    dns_zone_resource_id: str,
+    host: str,
+    ipv4: str,
+    *,
+    previous: dict[str, Any] | None,
+) -> None:
+    etag = previous.get("etag") if previous else None
+    put_dns_a_record(
+        token,
+        dns_zone_resource_id,
+        host,
+        {"TTL": 300, "ARecords": [{"ipv4Address": ipv4}]},
+        etag=etag or None,
+    )
+    written = read_dns_a_record(token, dns_zone_resource_id, host)
+    records = (written or {}).get("properties", {}).get("ARecords", [])
+    if not any(record.get("ipv4Address") == ipv4 for record in records):
+        raise RuntimeError(f"Azure DNS verification failed for {host}")
 
 
 def delete_dns_a_record(token: str, dns_zone_resource_id: str, host: str) -> None:
@@ -836,14 +947,17 @@ def delete_dns_a_record(token: str, dns_zone_resource_id: str, host: str) -> Non
 
 
 def gateway_load_balancer_ipv4(kubeconfig: Path, namespace: str, service: str) -> str:
-    doc = kubectl_json(kubeconfig, "get", "service", service, "-n", namespace)
-    ingress = (
-        doc.get("status", {}).get("loadBalancer", {}).get("ingress") or []
-    )
-    for item in ingress:
-        if item.get("ip"):
-            return item["ip"]
-    raise RuntimeError(f"service {service} has no LoadBalancer IPv4 yet")
+    deadline = time.monotonic() + 300
+    while time.monotonic() < deadline:
+        doc = kubectl_json(kubeconfig, "get", "service", service, "-n", namespace)
+        ingress = (
+            doc.get("status", {}).get("loadBalancer", {}).get("ingress") or []
+        )
+        for item in ingress:
+            if item.get("ip"):
+                return item["ip"]
+        time.sleep(10)
+    raise RuntimeError(f"service {service} has no LoadBalancer IPv4 after 300s")
 
 
 def provision_registry_rows(endpoint: str, bank: dict[str, Any],
@@ -862,7 +976,7 @@ def provision_registry_rows(endpoint: str, bank: dict[str, Any],
                 "enabled": True,
                 "production_enabled": False,
                 "endpoint_host": None,
-                "bank_id": bank["bankCode"].split("_")[0],
+                "bank_id": bank.get("agentBankKey", bank["bankCode"].split("_")[0]),
                 "bank_name": bank["legalName"],
                 "bank_swift": bank["bic"],
                 "namespace": bank["namespace"],
@@ -895,6 +1009,10 @@ def provision_registry_rows(endpoint: str, bank: dict[str, Any],
 def main() -> int:
     correlation_id = os.environ.get("KORENET_CORRELATION_ID", "")
     runbook_id = os.environ.get("KORENET_RUNBOOK_ID", "")
+    if not correlation_id:
+        emit(runbook_id or "UNKNOWN", "FAILED", "missing-correlation-id",
+             "KORENET_CORRELATION_ID is required")
+        return 2
     bank = BANKS.get(runbook_id)
     if bank is None:
         emit(runbook_id or "UNKNOWN", "FAILED", correlation_id,
@@ -944,6 +1062,8 @@ def main() -> int:
         kubeconfig = acquire_aks_user_kubeconfig(workdir_path / "kubeconfig")
         mutations: list[str] = []
         dns_token: str | None = None
+        dns_previous: dict[str, Any] | None = None
+        dns_record_existed = False
         try:
             preexisting_namespace = run(
                 kubectl_arguments(kubeconfig, "get", "namespace", ns),
@@ -994,10 +1114,22 @@ def main() -> int:
                 verify_rollout(kubeconfig, ns, agent_deploy),
                 verify_rollout(kubeconfig, ns, gateway_deploy),
             ]
+            evidence["bankAgentHealth"] = verify_bank_agent_health(
+                kubeconfig, ns, agent_deploy
+            )
             ipv4 = gateway_load_balancer_ipv4(kubeconfig, ns, gateway_deploy)
             dns_token = get_azure_management_token()
-            write_dns_a_record(dns_token, resolved["dnsZoneResourceId"],
-                               bank["gatewayHost"], ipv4)
+            dns_previous = read_dns_a_record(
+                dns_token, resolved["dnsZoneResourceId"], bank["gatewayHost"]
+            )
+            dns_record_existed = dns_previous is not None
+            write_dns_a_record(
+                dns_token,
+                resolved["dnsZoneResourceId"],
+                bank["gatewayHost"],
+                ipv4,
+                previous=dns_previous,
+            )
             mutations.append("dns")
             evidence["gatewayHost"] = {
                 "host": bank["gatewayHost"],
@@ -1027,9 +1159,19 @@ def main() -> int:
                             "--ignore-not-found"), timeout=300)
                         rollback_notes.append("onboarding manifests removed")
                     elif item == "dns" and dns_token:
-                        delete_dns_a_record(dns_token, resolved["dnsZoneResourceId"],
-                                            bank["gatewayHost"])
-                        rollback_notes.append("dns record removed")
+                        if dns_record_existed and dns_previous is not None:
+                            put_dns_a_record(
+                                dns_token,
+                                resolved["dnsZoneResourceId"],
+                                bank["gatewayHost"],
+                                dns_previous["properties"],
+                                etag="*",
+                            )
+                            rollback_notes.append("dns record restored")
+                        else:
+                            delete_dns_a_record(dns_token, resolved["dnsZoneResourceId"],
+                                                bank["gatewayHost"])
+                            rollback_notes.append("dns record removed")
                     elif item == "namespace":
                         run(kubectl_arguments(kubeconfig, "delete", "namespace", ns), timeout=300)
                         rollback_notes.append("namespace removed")

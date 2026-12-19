@@ -146,17 +146,62 @@ public sealed class BankDispatcherTests
                 .ThrowsAsync(new IOException("Audit unavailable"));
         var gate = new KoreNet.TransactionGate.SettlementReleaseGate(banking, omega, audit.Object,
             NullLogger<KoreNet.TransactionGate.SettlementReleaseGate>.Instance);
-        var context = new TransactionContext { TransactionId = "TEST-RELEASE", CorrelationId = "TEST-CORRELATION" };
+        // Unique TransactionId per scenario: the truth-guard decision ledger is
+        // process-wide and durable per paymentId+scope — a second, different-shaped
+        // decision for the same payment is a deliberate AUTHORITY_CONFLICTING fail-closed.
+        var context = new TransactionContext { TransactionId = $"TEST-RELEASE-{scenario}", CorrelationId = $"TEST-CORRELATION-{scenario}" };
         if (scenario == "audit-unavailable")
             await Assert.ThrowsAsync<IOException>(() => gate.RevalidateBeforeReleaseAsync(context));
         else
         {
             var verdict = await gate.RevalidateBeforeReleaseAsync(context);
-            Assert.Equal(allowed, verdict.Allowed);
+            Assert.True(allowed == verdict.Allowed,
+                $"verdict allowed={verdict.Allowed} decision={verdict.Decision} code={verdict.ReasonCode} reason={verdict.ReasonDescription}");
             Assert.Equal(context.TransactionId, verdict.TransactionId);
             Assert.True(verdict.IsRevalidation);
         }
         audit.Verify(service => service.PersistAuditRecordAsync(It.IsAny<GovernanceAuditRecord>(), It.IsAny<CancellationToken>()), Times.Once());
+    }
+
+    [Fact]
+    public async Task RepeatedReleaseRevalidationForSamePaymentReplaysIdempotently()
+    {
+        // Regression for the retry path: a failed dispatch is re-claimed and the
+        // gate revalidates the same transferId. The truth-guard evidence ref must
+        // hash decision-relevant content only — a materially unchanged verdict
+        // replays as idempotent authorisation, not AUTHORITY_CONFLICTING.
+        var banking = new List<IBankingLayer>();
+        foreach (var name in new[] { "Liquidity", "ReserveIntegrity", "FinalSettlementIntegrity", "ComplianceSanctions" })
+        {
+            var layer = new Mock<IBankingLayer>();
+            layer.SetupGet(service => service.Name).Returns(name);
+            layer.Setup(service => service.EvaluateAsync(It.IsAny<TransactionContext>(), It.IsAny<CancellationToken>()))
+                .ReturnsAsync(() => new LayerEvaluation { LayerName = name, Status = LayerEvaluationStatus.Pass });
+            banking.Add(layer.Object);
+        }
+        var omega = new List<IOmegaLayer>();
+        foreach (var name in new[] { "Reflexive", "SovereignFoundational", "Teleological" })
+        {
+            var layer = new Mock<IOmegaLayer>();
+            layer.SetupGet(service => service.Name).Returns(name);
+            layer.Setup(service => service.EvaluateAsync(It.IsAny<TransactionContext>(), It.IsAny<CancellationToken>()))
+                .ReturnsAsync(() => new LayerEvaluation { LayerName = name, Status = LayerEvaluationStatus.Pass });
+            omega.Add(layer.Object);
+        }
+        var audit = new Mock<IGovernanceAuditPersistence>();
+        audit.Setup(service => service.PersistAuditRecordAsync(It.IsAny<GovernanceAuditRecord>(), It.IsAny<CancellationToken>()))
+            .Returns(Task.CompletedTask);
+        var gate = new KoreNet.TransactionGate.SettlementReleaseGate(banking, omega, audit.Object,
+            NullLogger<KoreNet.TransactionGate.SettlementReleaseGate>.Instance);
+        var context = new TransactionContext { TransactionId = "TEST-RELEASE-RETRY", CorrelationId = "TEST-RETRY" };
+
+        var first = await gate.RevalidateBeforeReleaseAsync(context);
+        var second = await gate.RevalidateBeforeReleaseAsync(context);
+
+        Assert.True(first.Allowed, $"first revalidation: {first.ReasonCode} {first.ReasonDescription}");
+        Assert.True(second.Allowed,
+            $"identical re-evaluation must replay idempotently, not conflict: {second.ReasonCode} {second.ReasonDescription}");
+        Assert.Equal(GovernanceDecision.Allow, second.Decision);
     }
 
     [Theory]
@@ -273,7 +318,8 @@ public sealed class BankDispatcherTests
                 It.IsAny<int>(), It.IsAny<TimeSpan>(), It.IsAny<CancellationToken>())).ReturnsAsync(transfer);
         var dispatch = typeof(MovementOrchestratorWorker).GetMethod("DispatchOneAsync", BindingFlags.NonPublic | BindingFlags.Instance)!;
         await (Task)dispatch.Invoke(worker, new object[] { transfer, store.Object, recipients.Object,
-            new[] { rail.Object }, gate.Object, TimeSpan.FromMinutes(2), CancellationToken.None })!;
+            new[] { rail.Object }, gate.Object, Mock.Of<ISettlementLedgerPostingService>(),
+            TimeSpan.FromMinutes(2), CancellationToken.None })!;
         rail.Verify(provider => provider.DispatchAsync(transfer, It.IsAny<TreasuryRecipient>(), It.IsAny<CancellationToken>()),
             scenario == "fence-refused" || gateRefused ? Times.Never() : Times.Once());
         store.Verify(service => service.MarkDispatchUnknownAsync(transfer.TransferId, It.IsAny<CancellationToken>()),

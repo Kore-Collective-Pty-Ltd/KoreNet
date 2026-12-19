@@ -1,0 +1,1 @@
+{"container":"mcp-runbook-executor","deployment":"mcp-runbook-executor","namespace":"korenet-copilot","image":"korenetsacr.azurecr.io/mcp/runbook-executor@sha256:c68001631b787ed3a8436cd2ce225e3473dcf78afa80618b9ca15183ce6f65f9","dryRun":false}

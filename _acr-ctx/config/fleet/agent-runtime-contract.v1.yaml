@@ -1,0 +1,108 @@
+version: 1
+updatedAt: 2026-09-03T00:00:00Z
+description: >-
+  Machine-readable runtime and module-ownership contract for KoreNet agents. Agent Markdown
+  remains the Copilot discovery and runtime-governance surface; this contract is projected
+  into Kubernetes as concise runtime configuration. It grants no identity or authority.
+
+defaults:
+  runtimeClass: shared-agent-runtime
+  moduleOwnership: none
+  controlPlaneOwnership: none
+  governanceEmbeddedInManifest: true
+  configProjection: kubernetes-configmap
+  stateChangeGate: runbook-confirmation-plus-pnr
+
+dedicatedBoundaries:
+  emperor-satoshi:
+    runtimeClass: settlement-observability-host
+    moduleOwnership: EmperorSatoshi.Module
+    controlPlaneOwnership: shared-settlement-control-plane
+    nodeIdentity: fleet-agent
+    agentId: 5b8ec159-1e06-438a-92e2-66209e22f83e
+    reason: isolated read-only settlement and KoreChain finality observability
+  eternal-dragon-kingdom:
+    runtimeClass: royal-treasury-domain-host
+    moduleOwnership: EternalDragon.Module
+    controlPlaneOwnership: shared-treasury-vault-control-plane
+    nodeIdentity: fleet-agent
+    agentId: 15d501a1-c147-40b5-b071-a9b8fb22d198
+    reason: durable doctrine, chronicle, custodian, and royal-vault domain state
+  benjii-prime:
+    runtimeClass: sovereign-single-authority
+    moduleOwnership: services/benjii-prime
+    controlPlaneOwnership: benjii-prime-control-plane
+    reason: durable orchestration, KoreChain decision anchoring, and VectorMesh state
+  autonomous-operator:
+    runtimeClass: governed-recovery-operator
+    moduleOwnership: existing-autonomous-operator-runtime
+    controlPlaneOwnership: shared-runbook-control-plane
+    reason: durable remediation queue and recovery audit history
+  graph-agent:
+    runtimeClass: graph-webhook-bridge
+    moduleOwnership: Tools/mcp-graph-server
+    controlPlaneOwnership: shared-communications-control-plane
+    reason: inbound webhook lifecycle and Graph protocol boundary
+  worker-swarm:
+    runtimeClass: bounded-worker-pool
+    moduleOwnership: shared-worker-runtime
+    controlPlaneOwnership: coordinator-mcp
+    reason: independent horizontal scaling and atomic task-claim lifecycle
+
+operatorBindings:
+  sovereign-cloud:
+    moduleOwnership: none
+    controlPlaneOwnership: shared-platform-control-planes
+  the-commander:
+    moduleOwnership: none
+    controlPlaneOwnership: shared-operations-control-planes
+
+candidateAgents:
+  - slug: csob-sk-bank
+    displayName: CSOB SK Bank Agent
+    lifecycle: candidate
+    identityProvisioned: false
+    runtimeClass: shared-agent-runtime
+    moduleOwnership: none
+    controlPlaneOwnership: none
+  - slug: csob-sk-edge
+    displayName: CSOB SK Edge Agent
+    lifecycle: candidate
+    identityProvisioned: false
+    runtimeClass: shared-agent-runtime
+    moduleOwnership: none
+    controlPlaneOwnership: none
+  - slug: csob-sk-rail
+    displayName: CSOB SK Rail Agent
+    lifecycle: candidate
+    identityProvisioned: false
+    runtimeClass: shared-agent-runtime
+    moduleOwnership: none
+    controlPlaneOwnership: none
+  - slug: builder-agent
+    displayName: Builder Agent
+    lifecycle: candidate
+    identityProvisioned: false
+    runtimeClass: shared-agent-runtime
+    moduleOwnership: none
+    controlPlaneOwnership: none
+  - slug: deployer-agent
+    displayName: Deployer Agent
+    lifecycle: candidate
+    identityProvisioned: false
+    runtimeClass: shared-agent-runtime
+    moduleOwnership: governed-deployment-adapter
+    controlPlaneOwnership: shared-runbook-control-plane
+  - slug: worker-swarm
+    displayName: Worker Swarm
+    lifecycle: candidate
+    identityProvisioned: false
+    runtimeClass: bounded-worker-pool
+    moduleOwnership: shared-worker-runtime
+    controlPlaneOwnership: coordinator-mcp
+
+prohibitions:
+  configMapAsGovernanceSource: true
+  oneControlPlanePerAgent: true
+  fabricatedIdentity: true
+  directDeployerMutationTools: true
