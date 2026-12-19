@@ -81,7 +81,11 @@ sleep 2
 
 echo ""
 echo "=== Transfer 4: Wells Fargo 80M USD ==="
+<<<<<<< origin/main
 PAYLOAD4='{"fromVaultId":"INF-01-SOV","toVaultId":"WELLS-FARGO-IRON-HORSE-80M","amount":80000000,"currency":"USD","beneficiary":{"accountHolder":"IRON HORSE HOLDINGS LLC","swift":"WFBIUS6S","accountNumber":"409999XXXXXX6789","bankName":"WELLS FARGO BANK N.A.","bankAddress":"San Francisco, CA, USA"},"reference":"Wells Fargo Iron Horse 80M USD T+0","uetr":"d3bafcbd-06a5-4b0e-9126-68b4c619cdad","settlementMode":"T+0","escrowEnabled":true,"blockchainAnchoring":true}'
+=======
+PAYLOAD4='{"fromVaultId":"INF-01-SOV","toVaultId":"WELLS-FARGO-IRON-HORSE-80M","amount":80000000,"currency":"USD","beneficiary":{"accountHolder":"IRON HORSE HOLDINGS LLC","swift":"WFBIUS6S","accountNumber":"4099999123456789","bankName":"WELLS FARGO BANK N.A.","bankAddress":"San Francisco, CA, USA"},"reference":"Wells Fargo Iron Horse 80M USD T+0","uetr":"d3bafcbd-06a5-4b0e-9126-68b4c619cdad","settlementMode":"T+0","escrowEnabled":true,"blockchainAnchoring":true}'
+>>>>>>> e825439803fa980310c513c4d8e9dcba54a47a0f
 
 SIG_TS4=$(generate_lick_sig "$PAYLOAD4")
 SIG4=$(echo "$SIG_TS4" | cut -d'|' -f1)

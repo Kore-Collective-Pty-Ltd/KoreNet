@@ -27,3 +27,29 @@ BEGIN
     CREATE INDEX IX_omega_mqsga_audits_subject ON omega_mqsga.audits (subject_id, completed_at);
 END
 GO
+
+-- F14: database-level immutability enforcement. The store was insert-only by
+-- application convention only; this trigger makes the append-only contract
+-- non-bypassable at the database layer. Pattern follows
+-- evidence.TR_audit_events_append_only (THROW 50020); MQSGA uses 50022 to
+-- avoid colliding with the evidence chain codes (50020/50021).
+-- CREATE OR ALTER must be the first statement in its batch — the GO above
+-- guarantees that for runners that split on batch separators.
+IF OBJECT_ID('omega_mqsga.audits', 'U') IS NOT NULL
+    EXEC(N'
+CREATE OR ALTER TRIGGER omega_mqsga.TR_omega_mqsga_audits_append_only
+ON omega_mqsga.audits
+AFTER UPDATE, DELETE
+AS
+BEGIN
+    SET NOCOUNT ON;
+    IF EXISTS (SELECT 1 FROM deleted)
+    BEGIN
+        ROLLBACK TRANSACTION;
+        THROW 50022,
+            ''omega_mqsga.audits is append-only. Sealed audit reports cannot be altered or removed; record a correcting audit instead.'',
+            1;
+    END
+END;
+');
+GO

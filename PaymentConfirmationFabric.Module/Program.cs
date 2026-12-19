@@ -94,7 +94,11 @@ static async Task<IResult> Readiness(IPaymentEvidenceStore store, CancellationTo
         var probe = new PaymentReference(
             null, "HEALTHCHECK-PROBE-NONEXISTENT", null, null, null, null, "healthcheck");
         await store.GetAsync(probe, timeout.Token);
+<<<<<<< origin/main
         return Results.Ok(new { status = "ready", store = store is SqlPaymentEvidenceStore ? "sql" : "memory" });
+=======
+        return Results.Ok(new { status = "ready" });
+>>>>>>> e825439803fa980310c513c4d8e9dcba54a47a0f
     }
     catch (Exception)
     {

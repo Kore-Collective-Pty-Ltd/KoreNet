@@ -58,8 +58,11 @@
     <Compile Include="..\KoreNet.API\Tests\PaymentFinalityAuthorizationTests.cs" Link="Tests\PaymentFinalityAuthorizationTests.cs" />
     <Compile Include="..\KoreNet.API\Tests\RtnCorridorSignatureTests.cs" Link="Tests\RtnCorridorSignatureTests.cs" />
     <Compile Include="..\KoreNet.API\Tests\SettlementLedgerPostingTests.cs" Link="Tests\SettlementLedgerPostingTests.cs" />
+<<<<<<< origin/main
     <Compile Include="..\KoreNet.API\Tests\GlAccountResolutionServiceTests.cs" Link="Tests\GlAccountResolutionServiceTests.cs" />
     <Compile Include="..\KoreNet.API\Tests\TransferExecutionGlPostingTests.cs" Link="Tests\TransferExecutionGlPostingTests.cs" />
+=======
+>>>>>>> e825439803fa980310c513c4d8e9dcba54a47a0f
     <Compile Include="..\KoreNet.API\Tests\FinalityGatewayControllerTests.cs" Link="Tests\FinalityGatewayControllerTests.cs" />
   </ItemGroup>
 

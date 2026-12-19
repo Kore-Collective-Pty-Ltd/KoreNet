@@ -1,0 +1,14 @@
+runbookId: RB-INVESTEC-SENDERSETTLE-BWMAIDEN-ZAR400000-001
+title: ZAR 400k BW Maiden — sender's settlement account placement, FFC embedded
+ownerDirective: another 400k to bw maiden but put in senders settlement account at bank — ffc
+state: EXECUTED
+confirmationPhrase: "CONFIRM RUNBOOK EXECUTION: RB-INVESTEC-SENDERSETTLE-BWMAIDEN-ZAR400000-001"
+handler: Scripts/rb_investec_sendersettle_bwmaiden_zar400000_001.py
+spec: SA option 2 — sending bank's settlement account at the sender, FFC embedded
+position:
+  crossing: NDX-INVESTEC-SENDERSETTLE-BWMAIDEN-ZAR400000-001
+  amount: "400000.00"
+  currency: ZAR
+  placement: Investec settlement account at SARB — sender side
+  ffc: Bryan Wayne Maiden signature account 10277185279 branch 051001, embedded in the same instruction
+truthNote: member-node delivery per signed-manifest admission chain; no SAMOS transmission exists.

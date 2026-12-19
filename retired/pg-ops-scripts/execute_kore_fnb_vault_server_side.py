@@ -105,8 +105,12 @@ def _w12_guard():
 def _w12_pid(endpoint, site, body):
     canon = _w12_json.dumps(
         {"u": str(endpoint).split("?")[0], "b": _w12_stable(_w12_parse_body(body))},
+<<<<<<< origin/main
         sort_keys=True,
         default=str,
+=======
+        sort_keys=True, default=str,
+>>>>>>> e825439803fa980310c513c4d8e9dcba54a47a0f
     )
     digest = _w12_hashlib.sha256(canon.encode("utf-8")).hexdigest()[:20]
     return f"{_W12_SCRIPT}:{str(endpoint).split('?')[0]}:{site}:{digest}"
@@ -134,9 +138,13 @@ def _w12_finish(g, payment_id, instruction, outcome, detail=""):
 def _w12_post(url, _session=None, _post_fn=None, **kwargs):
     """Guarded POST preserving ``requests.post`` semantics."""
     s = str(url)
+<<<<<<< origin/main
     _send = _post_fn or (
         _session.post if _session is not None else _w12_requests_post()
     )
+=======
+    _send = _post_fn or (_session.post if _session is not None else _w12_requests_post())
+>>>>>>> e825439803fa980310c513c4d8e9dcba54a47a0f
     if _W12_PASSTHROUGH_URL.search(s):
         return _send(url, **kwargs)
     try:
@@ -154,6 +162,7 @@ def _w12_post(url, _session=None, _post_fn=None, **kwargs):
     try:
         _resp = _send(url, **kwargs)
     except Exception as _exc:
+<<<<<<< origin/main
         _w12_finish(
             _g,
             _pid,
@@ -183,12 +192,30 @@ def _w12_post(url, _session=None, _post_fn=None, **kwargs):
             _w12_idem.STATUS_ACKNOWLEDGED,
             detail=f"HTTP {_code}",
         )
+=======
+        _w12_finish(_g, _pid, _instruction, _w12_idem.STATUS_INDETERMINATE,
+                    detail=f"{type(_exc).__name__}: {_exc}")
+        raise
+    _code = getattr(_resp, "status_code", 0) or 0
+    if _code >= 500:
+        _w12_finish(_g, _pid, _instruction, _w12_idem.STATUS_INDETERMINATE,
+                    detail=f"HTTP {_code}")
+    elif 400 <= _code < 500:
+        _w12_finish(_g, _pid, _instruction, _w12_idem.STATUS_REJECTED,
+                    detail=f"HTTP {_code}")
+    else:
+        _w12_finish(_g, _pid, _instruction, _w12_idem.STATUS_ACKNOWLEDGED,
+                    detail=f"HTTP {_code}")
+>>>>>>> e825439803fa980310c513c4d8e9dcba54a47a0f
     return _resp
 
 
 def _w12_requests_post():
     import requests as _w12_requests
+<<<<<<< origin/main
 
+=======
+>>>>>>> e825439803fa980310c513c4d8e9dcba54a47a0f
     return _w12_requests.post
 
 
@@ -206,9 +233,13 @@ def _w12_requests_post():
 # Non-zero returncode / transport exception -> INDETERMINATE (reconcile,
 # never auto-resubmit); duplicate -> fail closed.
 # ---------------------------------------------------------------------------
+<<<<<<< origin/main
 _w12_RUN_URL = _w12_re.compile(
     r"https?://[^\"'\s)\\]+|[a-zA-Z0-9.-]+:\d{2,5}/[A-Za-z0-9_./~%\-]*"
 )
+=======
+_w12_RUN_URL = _w12_re.compile(r"https?://[^\"'\s)\\]+|[a-zA-Z0-9.-]+:\d{2,5}/[A-Za-z0-9_./~%\-]*")
+>>>>>>> e825439803fa980310c513c4d8e9dcba54a47a0f
 _w12_RUN_PATH_MONEY = _w12_re.compile(
     r"(?i)(transfer|payment|settle|liquidity|vault|forced-credit|execute|"
     r"disburse|payout|remit|nostro|bitcoin|validator|trc20|erc20|release|"
@@ -289,11 +320,16 @@ def _w12_is_money_argv(argv):
         return bool(has_payload)
     # --- bitcoin-cli ---
     if "bitcoin-cli" in low:
+<<<<<<< origin/main
         if _w12_re.search(
             r"sendtoaddress|sendmany|sendwithcomment|fundrawtransaction|\bsend\b", low
         ) and not _w12_re.search(
             r"getbalance|gettransaction|getnewaddress|estimate|getblock|decoderaw|getwalletinfo|listunspent|getaddressinfo|verifymessage",
             low,
+=======
+        if _w12_re.search(r"sendtoaddress|sendmany|sendwithcomment|fundrawtransaction|\bsend\b", low) and not _w12_re.search(
+            r"getbalance|gettransaction|getnewaddress|estimate|getblock|decoderaw|getwalletinfo|listunspent|getaddressinfo|verifymessage", low
+>>>>>>> e825439803fa980310c513c4d8e9dcba54a47a0f
         ):
             return True
         return False
@@ -356,6 +392,7 @@ def _w12_is_money_argv(argv):
                 low,
             )
         )
+<<<<<<< origin/main
         if (
             _w12_re.search(
                 r"psql|pg_isready|kubectl\s+(get|describe|logs|top|version|config|auth|port-forward|cp|wait|rollout|diff|apply|delete|label|annotate|scale|patch|create\s+ns)|jsonpath|-o\s+(json|yaml|name|wide)|grep\s",
@@ -363,6 +400,9 @@ def _w12_is_money_argv(argv):
             )
             and not strong
         ):
+=======
+        if _w12_re.search(r"psql|pg_isready|kubectl\s+(get|describe|logs|top|version|config|auth|port-forward|cp|wait|rollout|diff|apply|delete|label|annotate|scale|patch|create\s+ns)|jsonpath|-o\s+(json|yaml|name|wide)|grep\s", low) and not strong:
+>>>>>>> e825439803fa980310c513c4d8e9dcba54a47a0f
             # W16: narrow the psql pass-through — DML writes on money tables
             # are money dispatches even though psql is nominally a client.
             if (
@@ -373,6 +413,7 @@ def _w12_is_money_argv(argv):
                 return True
             return False
         # positive dispatch signatures
+<<<<<<< origin/main
         if _w12_re.search(r"curl\b", low) and _w12_re.search(
             r"--data|-d\s|-d'|-d\"|-X\s*POST|-X\s*PUT|-X\s*PATCH|--post|-T\s|--post-file|--method=POST|--body-data",
             low,
@@ -403,20 +444,38 @@ def _w12_is_money_argv(argv):
             r"/[A-Za-z0-9_.-]*(transfer|payment|settle|release|dispatch|execute)\.(py|sh|cs)\b",
             low,
         ):
+=======
+        if _w12_re.search(r"curl\b", low) and _w12_re.search(r"--data|-d\s|-d'|-d\"|-X\s*POST|-X\s*PUT|-X\s*PATCH|--post|-T\s|--post-file|--method=POST|--body-data", low):
+            return _w12_urls_money(t) or True
+        if _w12_re.search(r"wget\b", low) and _w12_re.search(r"--post|--method=POST|--body-data|--post-file", low):
+            return True
+        if _w12_re.search(r"dotnet\s+script\b", low):
+            return True
+        if _w12_re.search(r"dotnet\b", low) and _w12_re.search(r"transfer|vault\s+(release|dissolve|release-funds|sync|reinstate|initialize)|release-funds|drawdown|execute-nostro|nostro|settle", low):
+            return True
+        if _w12_re.search(r"python3?\s+/tmp/[A-Za-z0-9_.-]*", low):
+            return bool(_w12_re.search(r"transfer|payment|settle|release|dispatch|execute|remit|payout|wire|fund", low)) and not _w12_re.search(r"jwt|token|gen_|sign|cert|report|trace|doc|balance|query|status|health", low)
+        if _w12_re.search(r"/[A-Za-z0-9_.-]*(transfer|payment|settle|release|dispatch|execute)\.(py|sh|cs)\b", low):
+>>>>>>> e825439803fa980310c513c4d8e9dcba54a47a0f
             return True
         if _w12_re.search(r"sendtoaddress|sendmany|sendwithcomment", low):
             return True
         # W16: ``python3 -c`` inline remote scripts carrying a money dispatch
+<<<<<<< origin/main
         if (
             _w12_re.search(r"python3?\s+-c\b", low)
             and _w12_kexec_transport
             and _w12_kexec_money
         ):
+=======
+        if _w12_re.search(r"python3?\s+-c\b", low) and _w12_kexec_transport and _w12_kexec_money:
+>>>>>>> e825439803fa980310c513c4d8e9dcba54a47a0f
             return True
         return False
 
     # --- direct curl / wget ---
     if _w12_re.search(r"\bcurl\b", low):
+<<<<<<< origin/main
         if _w12_re.search(
             r"-X\s*(POST|PUT|PATCH)|--data|-d\s|-d'|-d\"|--post|-T\s|--upload|-F\s", low
         ):
@@ -426,11 +485,19 @@ def _w12_is_money_argv(argv):
         return bool(
             _w12_re.search(r"--post|--method=POST|--body-data|--post-file", low)
         ) and _w12_urls_money(t)
+=======
+        if _w12_re.search(r"-X\s*(POST|PUT|PATCH)|--data|-d\s|-d'|-d\"|--post|-T\s|--upload|-F\s", low):
+            return _w12_urls_money(t)
+        return False
+    if _w12_re.search(r"\bwget\b", low):
+        return bool(_w12_re.search(r"--post|--method=POST|--body-data|--post-file", low)) and _w12_urls_money(t)
+>>>>>>> e825439803fa980310c513c4d8e9dcba54a47a0f
     # --- sibling python script dispatch ---
     if _w12_re.search(r"\.py\b", t) and _w12_re.search(r"python", low):
         m = _w12_re.search(r"[A-Za-z0-9_./\\-]+\.py", t)
         if m:
             name = m.group(0).replace("\\", "/").split("/")[-1].lower()
+<<<<<<< origin/main
             if _w12_re.search(
                 r"trace|pdf|doc|report|generate_|signer|jwt|token|notariz|probe|audit|verify|check|status|balance|query|mint|envelope|approval",
                 name,
@@ -450,6 +517,14 @@ def _w12_is_money_argv(argv):
                 low,
             )
         ) and not _w12_re.search(r"signer|jwt|gen_|cert", low)
+=======
+            if _w12_re.search(r"trace|pdf|doc|report|generate_|signer|jwt|token|notariz|probe|audit|verify|check|status|balance|query|mint|envelope|approval", name):
+                return False
+            return bool(_w12_re.search(r"payment|transfer|settle|execute|resync|release|dispatch|process|transmit|send_|remit|payout|wire|fund|credit|debit|escrow|vault|kip", name))
+    # --- dotnet local tool ---
+    if "dotnet" in low:
+        return bool(_w12_re.search(r"transfer|vault\s+(release|dissolve|sync|reinstate|initialize)|settle|payment|release-funds|drawdown|script\s+/tmp", low)) and not _w12_re.search(r"signer|jwt|gen_|cert", low)
+>>>>>>> e825439803fa980310c513c4d8e9dcba54a47a0f
     return False
 
 
@@ -465,6 +540,7 @@ def _w12_run_endpoint(argv):
         m = _w12_RUN_URL.search(t)
         if m:
             return "kubectl-exec:" + m.group(0).split("?")[0][:120]
+<<<<<<< origin/main
         m = _w12_re.search(
             r"(--\s+|python3?\s+|dotnet\s+|/tmp/|/var/|/app/|sh\s+-c\s+|bash\s+-c\s+)([^\s|;&]+)",
             t,
@@ -475,6 +551,12 @@ def _w12_run_endpoint(argv):
             r"(sendtoaddress|sendmany|sendwithcomment|fundrawtransaction|getbalance|gettransaction|send|listunspent|getnewaddress)",
             low,
         )
+=======
+        m = _w12_re.search(r"(--\s+|python3?\s+|dotnet\s+|/tmp/|/var/|/app/|sh\s+-c\s+|bash\s+-c\s+)([^\s|;&]+)", t)
+        return "kubectl-exec:" + (m.group(0)[:120] if m else "remote")
+    if "bitcoin-cli" in low:
+        m = _w12_re.search(r"(sendtoaddress|sendmany|sendwithcomment|fundrawtransaction|getbalance|gettransaction|send|listunspent|getnewaddress)", low)
+>>>>>>> e825439803fa980310c513c4d8e9dcba54a47a0f
         return "bitcoin-cli:" + (m.group(1) if m else "rpc")
     if _w12_re.search(r"\bcurl\b", low):
         m = _w12_RUN_URL.search(t)
@@ -515,6 +597,7 @@ def _w12_run(argv, **run_kwargs):
     try:
         _res = _w12_sp.run(argv, **run_kwargs)
     except Exception as _exc:
+<<<<<<< origin/main
         _w12_finish(
             _g,
             _pid,
@@ -535,6 +618,23 @@ def _w12_run(argv, **run_kwargs):
     return _res
 
 
+=======
+        _w12_finish(_g, _pid, _instruction, _w12_idem.STATUS_INDETERMINATE,
+                    detail=f"{type(_exc).__name__}: {_exc}")
+        raise
+    _rc = getattr(_res, "returncode", None)
+    if _rc == 0:
+        _w12_finish(_g, _pid, _instruction, _w12_idem.STATUS_ACKNOWLEDGED,
+                    detail="rc=0")
+    else:
+        _w12_finish(_g, _pid, _instruction, _w12_idem.STATUS_INDETERMINATE,
+                    detail=f"rc={_rc}")
+    return _res
+
+
+
+
+>>>>>>> e825439803fa980310c513c4d8e9dcba54a47a0f
 def run_kubectl_command(command):
     """Execute kubectl command and return output"""
     try:
@@ -638,17 +738,29 @@ def submit_to_production_rail(payload):
     if not jwt_token:
         jwt_token = os.getenv("KORENET_PROD_TOKEN", "")
     from kore_lick_key_shim import fetch_lick_hmac_key_from_azure as _lick_shim
+<<<<<<< origin/main
 
     lick_key = _lick_shim()
     if not lick_key:
         raise RuntimeError(
             "LICK HMAC key unavailable from sovereign shim. Refusing to sign."
         )
+=======
+    lick_key = _lick_shim()
+    if not lick_key:
+        raise RuntimeError("LICK HMAC key unavailable from sovereign shim. Refusing to sign.")
+>>>>>>> e825439803fa980310c513c4d8e9dcba54a47a0f
     if not lick_key:
         lick_key = os.getenv("KORE_LICK_HMAC_KEY", "")
     lick_ts = str(int(_time.time()))
     canonical = payload.get("transferId", "") + "\n" + lick_ts
+<<<<<<< origin/main
     lick_sig = hmac.new(lick_key, canonical.encode(), hashlib.sha256).hexdigest()
+=======
+    lick_sig = hmac.new(
+        lick_key, canonical.encode(), hashlib.sha256
+    ).hexdigest()
+>>>>>>> e825439803fa980310c513c4d8e9dcba54a47a0f
     headers = {
         "Authorization": f"Bearer {jwt_token}",
         "Content-Type": "application/json",
@@ -860,6 +972,7 @@ def main():
             },
         },
         {
+<<<<<<< origin/main
             "name": "Pair BW Maiden Card (400738XXXXXX9972)",
             "endpoint": "vault/pair-existing-card",
             "data": {
@@ -867,6 +980,15 @@ def main():
                 "cardNumber": "400738XXXXXX9972",
                 "expiryDate": "11/28",
                 "cvv": "***",
+=======
+            "name": "Pair BW Maiden Card (4007380665859972)",
+            "endpoint": "vault/pair-existing-card",
+            "data": {
+                "vaultId": "KORE_FNB_VAULT",
+                "cardNumber": "4007380665859972",
+                "expiryDate": "11/28",
+                "cvv": "005",
+>>>>>>> e825439803fa980310c513c4d8e9dcba54a47a0f
                 "cardholderName": "BW Maiden",
                 "cardType": "business_debit",
                 "primaryFundingSource": True,
@@ -877,6 +999,7 @@ def main():
             },
         },
         {
+<<<<<<< origin/main
             "name": "Pair E JOUBERT Card (470724XXXXXX5186)",
             "endpoint": "vault/pair-existing-card",
             "data": {
@@ -884,6 +1007,15 @@ def main():
                 "cardNumber": "470724XXXXXX5186",
                 "expiryDate": "10/25",
                 "cvv": "***",
+=======
+            "name": "Pair E JOUBERT Card (4707245003275186)",
+            "endpoint": "vault/pair-existing-card",
+            "data": {
+                "vaultId": "KORE_FNB_VAULT",
+                "cardNumber": "4707245003275186",
+                "expiryDate": "10/25",
+                "cvv": "456",
+>>>>>>> e825439803fa980310c513c4d8e9dcba54a47a0f
                 "cardholderName": "ABD E JOUBERT",
                 "cardType": "fnb_private_wealth_debit",
                 "primaryFundingSource": True,
@@ -955,7 +1087,11 @@ def main():
                 "endpoint": "vault/process-card-transaction",
                 "data": {
                     "vaultId": vault_id,
+<<<<<<< origin/main
                     "cardNumber": "400738XXXXXX9972",
+=======
+                    "cardNumber": "4007380665859972",
+>>>>>>> e825439803fa980310c513c4d8e9dcba54a47a0f
                     "amount": 1000000.0,
                     "currency": "ZAR",
                     "transactionType": "CARD_LOAD",
@@ -969,7 +1105,11 @@ def main():
                 "endpoint": "vault/process-card-transaction",
                 "data": {
                     "vaultId": vault_id,
+<<<<<<< origin/main
                     "cardNumber": "470724XXXXXX5186",
+=======
+                    "cardNumber": "4707245003275186",
+>>>>>>> e825439803fa980310c513c4d8e9dcba54a47a0f
                     "amount": 1000000.0,
                     "currency": "ZAR",
                     "transactionType": "CARD_LOAD",
@@ -1147,7 +1287,11 @@ def main():
                 "endpoint": "vault/process-card-transaction",
                 "data": {
                     "vaultId": vault_id,
+<<<<<<< origin/main
                     "cardNumber": "400738XXXXXX9972",
+=======
+                    "cardNumber": "4007380665859972",
+>>>>>>> e825439803fa980310c513c4d8e9dcba54a47a0f
                     "amount": 5000.0,
                     "currency": "USD",
                     "transactionType": "CARD_PAYMENT",
@@ -1162,7 +1306,11 @@ def main():
                 "endpoint": "vault/process-card-transaction",
                 "data": {
                     "vaultId": vault_id,
+<<<<<<< origin/main
                     "cardNumber": "470724XXXXXX5186",
+=======
+                    "cardNumber": "4707245003275186",
+>>>>>>> e825439803fa980310c513c4d8e9dcba54a47a0f
                     "amount": 5000.0,
                     "currency": "USD",
                     "transactionType": "CARD_PAYMENT",

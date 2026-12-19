@@ -1,0 +1,175 @@
+{
+ "attestation_independence": [
+  {
+   "auditor": "mqsga-attestation-signer-prod",
+   "implemented_by": "kore-engineering",
+   "verdict": "ASSURED",
+   "n": 20
+  },
+  {
+   "auditor": "mqsga-attestation-signer-prod",
+   "implemented_by": "kore-engineering",
+   "verdict": "QUALIFIED",
+   "n": 26
+  },
+  {
+   "auditor": "mqsga-guy-vandal",
+   "implemented_by": "kore-engineering",
+   "verdict": "ASSURED",
+   "n": 21
+  }
+ ],
+ "attestation_selfcert": [
+  {
+   "n": 0
+  }
+ ],
+ "attestation_sample": [
+  {
+   "capability_pk": 1,
+   "verdict": "QUALIFIED",
+   "auditor": "mqsga-attestation-signer-prod",
+   "algorithm": "HS256",
+   "sig_null": 0,
+   "anchor_reference": null,
+   "issued": "2026-10-31 02:59:05.0466160 +00:00",
+   "expires": null
+  },
+  {
+   "capability_pk": 2,
+   "verdict": "QUALIFIED",
+   "auditor": "mqsga-attestation-signer-prod",
+   "algorithm": "HS256",
+   "sig_null": 0,
+   "anchor_reference": null,
+   "issued": "2026-10-31 03:00:06.9897559 +00:00",
+   "expires": null
+  },
+  {
+   "capability_pk": 3,
+   "verdict": "QUALIFIED",
+   "auditor": "mqsga-attestation-signer-prod",
+   "algorithm": "HS256",
+   "sig_null": 0,
+   "anchor_reference": null,
+   "issued": "2026-10-31 03:01:07.4175646 +00:00",
+   "expires": null
+  }
+ ],
+ "attestation_cap_linkage": [
+  {
+   "attestations": 67,
+   "distinct_caps": 20
+  }
+ ],
+ "capability_link_check": [
+  {
+   "capability_id": "OMEGA-18",
+   "current_status": "PARTIALLY_IMPLEMENTED",
+   "att_count": 5
+  },
+  {
+   "capability_id": "OMEGA-15",
+   "current_status": "PARTIALLY_IMPLEMENTED",
+   "att_count": 4
+  },
+  {
+   "capability_id": "OMEGA-16",
+   "current_status": "PARTIALLY_IMPLEMENTED",
+   "att_count": 4
+  },
+  {
+   "capability_id": "OMEGA-17",
+   "current_status": "PARTIALLY_IMPLEMENTED",
+   "att_count": 4
+  },
+  {
+   "capability_id": "OMEGA-19",
+   "current_status": "PARTIALLY_IMPLEMENTED",
+   "att_count": 4
+  }
+ ],
+ "gate_fail_sample": [
+  {
+   "gate": "G1",
+   "outcome": "FAIL",
+   "capability_id": "OMEGA-01",
+   "evaluated_by": "omega-engine:OMEGA-01",
+   "eval_at": "2026-12-12 23:19:09.8695981 +00:00"
+  },
+  {
+   "gate": "G1",
+   "outcome": "FAIL",
+   "capability_id": "OMEGA-02",
+   "evaluated_by": "omega-engine:OMEGA-02",
+   "eval_at": "2026-12-12 23:19:09.8695981 +00:00"
+  },
+  {
+   "gate": "G1",
+   "outcome": "FAIL",
+   "capability_id": "OMEGA-03",
+   "evaluated_by": "omega-engine:OMEGA-03",
+   "eval_at": "2026-12-12 23:19:09.8695981 +00:00"
+  },
+  {
+   "gate": "G1",
+   "outcome": "FAIL",
+   "capability_id": "OMEGA-04",
+   "evaluated_by": "omega-engine:OMEGA-04",
+   "eval_at": "2026-12-12 23:19:09.8695981 +00:00"
+  },
+  {
+   "gate": "G1",
+   "outcome": "FAIL",
+   "capability_id": "OMEGA-05",
+   "evaluated_by": "omega-engine:OMEGA-05",
+   "eval_at": "2026-12-12 23:19:09.8695981 +00:00"
+  },
+  {
+   "gate": "G1",
+   "outcome": "FAIL",
+   "capability_id": "OMEGA-06",
+   "evaluated_by": "omega-engine:OMEGA-06",
+   "eval_at": "2026-12-12 23:19:09.8695981 +00:00"
+  }
+ ],
+ "engagement_auditors": [
+  {
+   "auditor": "mqsga-attestation-signer-prod",
+   "implemented_by": "kore-engineering",
+   "status": "CONCLUDED",
+   "n": 46
+  },
+  {
+   "auditor": "mqsga-guy-vandal",
+   "implemented_by": "kore-engineering",
+   "status": "CONCLUDED",
+   "n": 21
+  }
+ ],
+ "history_last": [
+  {
+   "to_status": "PARTIALLY_IMPLEMENTED",
+   "actor": "omega-engine:OMEGA-01",
+   "reason": "0/8 gates passing. First failing gate: G1",
+   "occurred": "2026-12-10 05:41:44.2282749 +00:00"
+  },
+  {
+   "to_status": "PARTIALLY_IMPLEMENTED",
+   "actor": "omega-engine:OMEGA-02",
+   "reason": "0/8 gates passing. First failing gate: G1",
+   "occurred": "2026-12-10 05:41:44.2282749 +00:00"
+  },
+  {
+   "to_status": "PARTIALLY_IMPLEMENTED",
+   "actor": "omega-engine:OMEGA-03",
+   "reason": "0/8 gates passing. First failing gate: G1",
+   "occurred": "2026-12-10 05:41:44.2282749 +00:00"
+  }
+ ],
+ "cap_eval_recency": [
+  {
+   "last_eval": "2026-12-12 23:19:09.8695981 +00:00"
+  }
+ ]
+}

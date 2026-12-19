@@ -4,7 +4,11 @@ api:
   image:
     repository: korenetsacr.azurecr.io/korenet-api
     pullPolicy: Always
+<<<<<<< origin/main
     tag: "20261201-282d5a977e"
+=======
+    tag: "20261210-oraclefix1"
+>>>>>>> e825439803fa980310c513c4d8e9dcba54a47a0f
   service:
     type: ClusterIP
     port: 80
@@ -22,7 +26,11 @@ worker:
   image:
     repository: korenetsacr.azurecr.io/korenet-api
     pullPolicy: Always
+<<<<<<< origin/main
     tag: "20261201-282d5a977e"
+=======
+    tag: "20261210-oraclefix1"
+>>>>>>> e825439803fa980310c513c4d8e9dcba54a47a0f
   service:
     type: ClusterIP
     port: 80
@@ -39,7 +47,11 @@ migration:
   image:
     repository: korenetsacr.azurecr.io/korenet-api
     pullPolicy: Always
+<<<<<<< origin/main
     tag: "20261201-282d5a977e"
+=======
+    tag: "20261210-oraclefix1"
+>>>>>>> e825439803fa980310c513c4d8e9dcba54a47a0f
 # Pre-provisioned Secret (created by deploy_korevault_full_scale.sh from
 # Azure Key Vault). Secret values never pass through Helm values.
 existingSecret: korevault-signing

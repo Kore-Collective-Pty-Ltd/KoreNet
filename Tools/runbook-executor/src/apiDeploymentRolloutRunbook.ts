@@ -213,7 +213,7 @@ export function dispatchApiDeploymentRolloutRunbook(
     60_000,
     childEnv,
   );
-  const health = spawnSync('curl', ['-fsS', '--max-time', '20', 'https://api.korenet.cloud/health/ready'], {
+  const health = spawnSync('curl', ['-fsS', '--max-time', '20', 'https://api.korenet.cloud/api/health'], {
     cwd: process.env['REPO_ROOT'] ?? process.cwd(),
     encoding: 'utf8',
     timeout: 30_000,

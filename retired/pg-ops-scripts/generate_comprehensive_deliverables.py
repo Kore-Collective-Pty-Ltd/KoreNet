@@ -10,11 +10,16 @@ Generate comprehensive deliverables for all 33 Investec accounts:
 
 import json
 import os
+<<<<<<< origin/main
 import psycopg2
+=======
+import sys
+>>>>>>> e825439803fa980310c513c4d8e9dcba54a47a0f
 import requests
 from datetime import datetime
 from concurrent.futures import ThreadPoolExecutor, as_completed
 
+<<<<<<< origin/main
 API_BASE_URL = os.getenv("KORENET_API_URL", "https://api.korenet.cloud/api")
 POSTGRES_HOST = "korenetprog.postgres.database.azure.com"
 POSTGRES_USER = os.getenv("KORENET_PG_USER") or os.getenv("KORENET_DB_USER")
@@ -31,6 +36,15 @@ if not POSTGRES_PASS:
         "no hardcoded password fallback permitted (W26)."
     )
 POSTGRES_DB = "korenet_fabric"
+=======
+# Azure SQL (KoreNetProd) — PostgreSQL retired. The connection string comes
+# from KORENET_SQL_CONNECTION_STRING via Scripts/_sql_env.py, which fails
+# closed when it is absent. No credentials are read or hardcoded here (W26).
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "Scripts"))
+from _sql_env import connect as sql_connect  # noqa: E402
+
+API_BASE_URL = os.getenv("KORENET_API_URL", "https://api.korenet.cloud/api")
+>>>>>>> e825439803fa980310c513c4d8e9dcba54a47a0f
 
 REGION_BANKS = {
     "NL": {
@@ -79,6 +93,7 @@ def load_account_data():
 
 
 def get_vault_pairings():
+<<<<<<< origin/main
     """Get vault pairing data from PostgreSQL"""
     conn = psycopg2.connect(
         host=POSTGRES_HOST,
@@ -89,13 +104,23 @@ def get_vault_pairings():
         connect_timeout=30,
         sslmode="require",
     )
+=======
+    """Get vault pairing data from Azure SQL (fabric.BankAccountPairings)"""
+    conn = sql_connect(timeout=30)
+>>>>>>> e825439803fa980310c513c4d8e9dcba54a47a0f
 
     cursor = conn.cursor()
     cursor.execute(
         """
+<<<<<<< origin/main
         SELECT "AccountNumber", "VaultId", "BankName", "SwiftCode", 
                "IBAN", "Jurisdiction", "AuthorizedSigners", "Id"
         FROM "BankAccountPairings"
+=======
+        SELECT [AccountNumber], [VaultId], [BankName], [SwiftCode],
+               [IBAN], [Jurisdiction], [AuthorizedSigners], [Id]
+        FROM fabric.[BankAccountPairings]
+>>>>>>> e825439803fa980310c513c4d8e9dcba54a47a0f
     """
     )
 
@@ -139,8 +164,13 @@ def generate_welcome_pack(account, vault_info, region_info):
         "online_banking": {
             "url": region_info["online_banking_url"],
             "username": f"{entity.lower().replace(' ', '.')}@korenet.cloud",
+<<<<<<< origin/main
             "initial_password": "MUST_BE_SET_VIA_SECURE_PROVISIONING",
             "pin": "MUST_BE_SET_VIA_SECURE_PROVISIONING",
+=======
+            "initial_password": os.environ["KORENET_PORTAL_INITIAL_PASSWORD"],
+            "pin": os.environ["KORENET_PORTAL_INITIAL_PASSWORD"],
+>>>>>>> e825439803fa980310c513c4d8e9dcba54a47a0f
         },
         "support": {
             "email": region_info["support_email"],
@@ -302,7 +332,11 @@ def main():
     accounts = load_account_data()
     print(f"✓ Loaded {len(accounts)} accounts")
 
+<<<<<<< origin/main
     print("Loading vault pairings from PostgreSQL...")
+=======
+    print("Loading vault pairings from Azure SQL...")
+>>>>>>> e825439803fa980310c513c4d8e9dcba54a47a0f
     vault_pairings = get_vault_pairings()
     print(f"✓ Loaded {len(vault_pairings)} vault pairings")
     print()

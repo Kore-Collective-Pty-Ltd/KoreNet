@@ -1,0 +1,13 @@
+# Pre-wave-2 live image state captured from the primary production cluster before the LIFE wave-2 rollout.
+# Cluster: akskoreneet / resource group korenetprod. Captured read-only on 2026-12-12.
+# Use these values as the known-good rollback images if a wave-2 rollout fails its health gate.
+
+livinci-orchestrator default korenetsacr.azurecr.io/livinci-orchestrator:77.7.7-lick
+qsm-relay korenet korenetsacr.azurecr.io/qsm-relay@sha256:31151f26949159871f903b0d944b1c4a0db7be4abde59d10354868df7d1c43a7
+teams-inbound-responder korenet-copilot korenetsacr.azurecr.io/korenet/teams-inbound-responder@sha256:d2b56cdcedadf10a5725716b8ab231ad5c3e0bba3e649029e764a6d1023d4c66
+
+# Git-tracked manifests before wave 2 referenced the values below; live state had drifted,
+# so the live values above are the rollback source of truth.
+# livinci-orchestrator default korenetsacr.azurecr.io/livinci-orchestrator:77.7.7@sha256:cdf39d0474263eb85459a544a4d2928ef71e4608d99e79d41262fd390b7feca0
+# qsm-relay korenet korenetsacr.azurecr.io/qsm-relay:1.0.1
+# teams-inbound-responder korenet-copilot korenetsacr.azurecr.io/korenet/teams-inbound-responder:1.1.0

@@ -23,7 +23,7 @@ data:
 
     rpcuser=korenet
 
-    rpcpassword=<redacted:rotate>
+    rpcpassword=korenet_secure_rpc_password_change_in_production
 
 
     # Performance - Supersonic Mode
