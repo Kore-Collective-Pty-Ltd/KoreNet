@@ -3,7 +3,7 @@
   "revocationState": "Active",
   "pairingId": "BAP-SBZAZAJJ-KORE-TREASURY-001",
   "bankNodeId": "standardbank",
-  "edgeNodeId": "agent-standardbank",
+  "edgeNodeId": "standardbank-agent-node",
   "bankTenantId": "SBZAZAJJ-TENANT",
   "koreTenantId": "KORE-COLLECTIVE-PTY-LTD",
   "trustAnchorId": "TA-BAP-SBZAZAJJ-KORE-TREASURY-001",
