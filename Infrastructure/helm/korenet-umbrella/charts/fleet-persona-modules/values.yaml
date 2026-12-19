@@ -89,7 +89,9 @@ modules:
       name: korenet-secrets
       key: database-connection-string
     port: 8080
-    ingressHost: gateway.korenet.cloud
+    # gateway.korenet.cloud is owned by default/gateway (since 2026-11-01) and
+    # CNAMEs to APIM; a second Ingress here only creates a contested claim.
+    ingressHost: ""
     replicas: 2
   banking-module:
     enabled: true
