@@ -42,6 +42,28 @@ spec:
               value: "kafka-broker.korenet.svc.cluster.local:9092"
             - name: MODEL_REGISTRY_URL
               value: "http://model-registry.korenet.svc.cluster.local:8080"
+            - name: FLEET_AGENT_KEY
+              value: "livinci-codex"
+            - name: FLEET_AGENT_ID
+              value: "6d201236-5ab5-4ac1-b36c-8f902fbdfe3d"
+            - name: FLEET_AGENT_DISPLAY_NAME
+              value: "LiVinci Codex"
+            - name: FLEET_API_BASE_URL
+              value: "http://fastapi.default.svc.cluster.local:8080"
+            - name: SERVICE_BUS_NAMESPACE_FQDN
+              value: "korenet-servicebus-premium.servicebus.windows.net"
+            - name: AZURE_SERVICEBUS_CONNECTION_STRING
+              valueFrom:
+                secretKeyRef:
+                  name: korenet-secrets
+                  key: azure-servicebus-connection-string
+                  optional: true
+            - name: KORE_LICK_HMAC_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: korenet-secrets
+                  key: KORE_LICK_HMAC_KEY
+                  optional: true
           readinessProbe:
             httpGet:
               path: /health

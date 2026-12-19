@@ -15,16 +15,16 @@ var sqlConnectionString = KoreDb.ResolveConnectionString(builder.Configuration, 
 
 builder.Services.AddDbContext<SentinelInboundDbContext>(options =>
 {
-    options.UseKoreDb(sqlConnectionString, builder.Configuration, "SentinelInboundDb", sqlserver: npgsqlOptions =>
+    options.UseKoreDb(sqlConnectionString, builder.Configuration, "SentinelInboundDb", sqlserver: sqlServerOptions =>
     {
-        npgsqlOptions.EnableRetryOnFailure(
+        sqlServerOptions.EnableRetryOnFailure(
             maxRetryCount: 5,
             maxRetryDelay: TimeSpan.FromSeconds(30),
             errorNumbersToAdd: null);
-        npgsqlOptions.CommandTimeout(60);
+        sqlServerOptions.CommandTimeout(60);
     });
 
-    // The Npgsql store-type annotations remapped by KoreDb's
+    // The legacy PostgreSQL-era store types remapped by KoreDb's
     // PgLegacyTypeMapModelCustomizer make EF report PendingModelChangesWarning;
     // SqlServerBaseline is the authoritative schema, so suppress the noise.
     options.ConfigureWarnings(w => w.Ignore(

@@ -69,7 +69,7 @@
     },
     {
       "ref": "config/desired-state/cluster-ukwest.banks.json",
-      "sha256": "caaa0f739b87815b2eb7f47522cd5ad7b9b22b30ab39ad4131771dbe27e9d2c8",
+      "sha256": "eda18e51e281b2d50c141862e344a681b4f46c56f9c2c9a3d8dcb00f4333c9da",
       "kind": "desired-state-bank-desk",
       "pointer": "Components[Name=barclays-agent-node]"
     }
@@ -84,15 +84,15 @@
   "routing": {
     "subject": "usettl.member.node.state",
     "partitionKey": "barclays",
-    "namespace": "korenet-servicebus",
+    "namespace": "korenet-servicebus-premium",
     "topic": "usettl-member-events",
     "messageIdSource": "eventId",
     "publishState": "PUBLISHABLE",
     "topicNote": "Provisioned by infra/bicep/usettl-member-servicebus.bicep; publish receipts are recorded under artifacts/usettl/member-envelope-publish."
   },
-  "eventId": "37a240f5-aef4-5856-9955-c79322f17c90",
-  "eventTimeUtc": "2026-11-30T18:47:34Z",
-  "correlationId": "138718c3-7c9c-58b3-bf57-f60c78dbd97a",
-  "runId": "60167d82-2d0d-58cd-8d51-f576dd8e24be",
-  "idempotencyKey": "dc686ae8f28ac2e1ac0ccdcb39fade1a7d4f97a91804b8c85b4094a13bf623bb"
+  "eventId": "00f76ff4-476a-5140-a1ab-5f544ce02336",
+  "eventTimeUtc": "2026-12-18T04:22:56Z",
+  "correlationId": "02ea1dd8-82a9-544c-b8ba-28eafe44501d",
+  "runId": "76cc7c42-2db9-567e-8697-01832f558108",
+  "idempotencyKey": "f23eb3b09d3bc12de298d3faaa895bf600f2473ab96cc382c0d70e51afecd55f"
 }

@@ -106,6 +106,8 @@ def _clean_env(monkeypatch):
     app_module._state.events_received = 0
     app_module._state.events_forwarded = 0
     app_module._state.events_rejected = 0
+    app_module._state.events_skipped = 0
+    app_module._state.last_skip_reason = None
     app_module._state.last_error = None
     yield
 
@@ -165,6 +167,18 @@ def test_statement_doc_uses_ledger_entry_fallbacks():
     assert entry["accountServicerReference"] == "E2E-77"
     assert entry["creditDebit"] == "DBIT"
     assert entry["amount"] == "5.50"
+
+
+def test_statement_doc_serializes_numeric_amount_as_exact_decimal_string():
+    event = {
+        "amount": 3364560.64,
+        "currency": "EUR",
+        "account": "SOV-DEUTDEFF-1002050012345678",
+        "direction": "DEBIT",
+    }
+    doc = forward.build_statement_doc("DEUTSCHE_BANK", "agent-deutsche-bank", event)
+    assert doc["entries"][0]["amount"] == "3364560.64"
+    assert isinstance(doc["entries"][0]["amount"], str)
 
 
 def _instruction(uetr: str, **overrides):
@@ -287,3 +301,88 @@ def test_readyz_degraded_lists_unmet_requirements(monkeypatch):
     assert resp.content["degraded"] is True
     assert "KORENET_BANK_KEY" in resp.content["unmetRequirements"]
     assert "ICI_WEBHOOK_SECRET" in resp.content["unmetRequirements"]
+
+
+def test_statement_doc_error_accepts_valid_statement():
+    doc = forward.build_statement_doc(
+        "STANDARD_BANK", "agent-sb",
+        _instruction("66666666-6666-6666-6666-666666666666"),
+    )
+    assert forward.statement_doc_error(doc) is None
+
+
+def test_statement_doc_error_flags_missing_account():
+    # CoreLedgerOracleConsumer PAYMENT_INSTRUCTION shape: bankId + amount +
+    # currency but no account anywhere — the ingestor 422s these today.
+    event = {
+        "eventType": "PAYMENT_INSTRUCTION",
+        "bankId": "STANDARD_BANK",
+        "trn": "TRN-1",
+        "instructionId": "TX-1",
+        "amount": "100.00",
+        "currency": "ZAR",
+        "debtorBank": "STANDARD_BANK",
+        "creditorBank": "FNB",
+    }
+    doc = forward.build_statement_doc("STANDARD_BANK", "agent-sb", event)
+    assert doc["account"] == ""
+    assert forward.statement_doc_error(doc) == (
+        "bank-api statement has no account"
+    )
+
+
+def test_statement_doc_error_flags_missing_amount():
+    # Statement-summary shape: account present, no movement amount.
+    event = {
+        "eventType": "StatementIngested",
+        "bankId": "STANDARD_BANK",
+        "account": "ACC-1",
+        "statementId": "ST-1",
+        "openingBalance": "10.00",
+        "closingBalance": "20.00",
+    }
+    doc = forward.build_statement_doc("STANDARD_BANK", "agent-sb", event)
+    assert forward.statement_doc_error(doc) == (
+        "bank-api entry 1 has no usable amount"
+    )
+
+
+def test_statement_doc_error_flags_float_amount():
+    doc = {
+        "account": "ACC-1",
+        "statementReference": "REF-1",
+        "bankName": "BANK",
+        "entries": [{"amount": 1.5, "creditDebit": "CRDT"}],
+    }
+    assert "float" in forward.statement_doc_error(doc)
+
+
+def test_statement_doc_error_flags_bad_credit_debit():
+    doc = {
+        "account": "ACC-1",
+        "statementReference": "REF-1",
+        "bankName": "BANK",
+        "entries": [{"amount": "1.00", "creditDebit": "XXX"}],
+    }
+    assert "creditDebit" in forward.statement_doc_error(doc)
+
+
+def test_replay_payload_envelope_resolves_account_and_amount():
+    # fanout_rail_events.py shape: the original event sits under "payload".
+    event = {
+        "eventType": "BankCreditObserved",
+        "bankId": "STANDARD_BANK",
+        "qgmAnchorId": "anchor-1",
+        "payload": {
+            "account": "ACC-77",
+            "amount": "42.50",
+            "currency": "ZAR",
+            "endToEndId": "E2E-9",
+            "valueDate": "2026-12-01",
+        },
+    }
+    doc = forward.build_statement_doc("STANDARD_BANK", "agent-sb", event)
+    assert doc["account"] == "ACC-77"
+    assert doc["entries"][0]["amount"] == "42.50"
+    assert doc["entries"][0]["creditDebit"] == "CRDT"
+    assert forward.statement_doc_error(doc) is None

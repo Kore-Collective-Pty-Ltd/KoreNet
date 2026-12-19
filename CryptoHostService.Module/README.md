@@ -28,7 +28,7 @@ curl -H "Authorization: Bearer test_superadmin_token_bryan_korenet_cloud" \
 ```bash
 curl -X POST https://cryptohost.korenet.cloud/api/v1/cryptohost/login \
      -H "Content-Type: application/json" \
-     -d '{"email": "bryan@korenet.cloud", "password": "H@ppy123"}'
+     -d '{"email": "bryan@korenet.cloud", "password": "<redacted:rotate>"}'
 ```
 
 ### Valid Bearer Tokens

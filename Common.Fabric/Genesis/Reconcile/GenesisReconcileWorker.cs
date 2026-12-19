@@ -412,6 +412,7 @@ namespace Common.Fabric.Genesis.Reconcile
                 }
             };
 
+            EventEnvelopeStamping.Apply(message, job, "service:genesis-reconcile");
             await _sender.SendMessageAsync(message, ct);
 
             _logger.LogInformation(

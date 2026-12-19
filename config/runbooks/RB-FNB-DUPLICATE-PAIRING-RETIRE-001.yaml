@@ -41,7 +41,7 @@ persistence:
   balancesMutated: false
   rowsDeleted: 0
 implementation:
-  executionPath: fixed-scope-atomic-postgres
+  executionPath: fixed-scope-atomic-azure-sql
   scriptPath: Scripts/rb_fnb_duplicate_pairing_retire_001.py
   registrationStatus: ACTIVE
   implementationStatus: READY

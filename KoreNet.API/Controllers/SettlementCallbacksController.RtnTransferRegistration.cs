@@ -49,6 +49,7 @@ namespace KoreNet.API.Controllers
                 Amount = request.Amount!.Value,
                 Currency = request.Currency!,
                 TransferType = "RTN_BANK_CROSSING",
+                MovementStatus = "DISPATCHED",
                 Provider = bankCode,
                 Method = "RTN",
                 FromVaultId = $"RTN:{bankCode ?? "UNKNOWN"}",

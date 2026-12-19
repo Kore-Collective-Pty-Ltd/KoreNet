@@ -27,21 +27,18 @@ detector = importlib.util.module_from_spec(SPEC)
 sys.modules[SPEC.name] = detector
 SPEC.loader.exec_module(detector)
 
-# Ratchet, not a target. These four tracked files carry the spoof today and may
-# only shrink; removing them is owner-gated because two are live-estate
-# snapshots and one is a Helm values file that ArgoCD reapplies.
+# Ratchet, not a target. These tracked files still carry spoof signatures and
+# may only shrink. deploy/staging/prod-deploy.yaml — the one spoof carrier that
+# was a live deployment input (applied to akskoreneetstage via
+# deploy/staging/overlays/) — was remediated to honest-503 fail-closed
+# responders; what remains is historical record and an honest responder.
 KNOWN_SPOOF_FILES: dict[str, int] = {
-    # kubectl get -o yaml snapshots of the live estate — records the spoof, does not cause it
-    "deploy/staging/prod-deploy.yaml": 154,
+    # kubectl get -o yaml export of the korenet namespace — records the spoof,
+    # does not cause it; no deploy path references it
     "deploy/staging/prod-ns-korenet.yaml": 4,
-    # kubectl export of the same live estate for sovereign certification —
-    # same raw-socket responders recorded in container args
-    "deliverables/sovereign-certification/deploy.json": 60,
-    # the injector's patch payload, sibling of the _fix_*_deploys.py scripts
+    # the injector's patch payload, sibling of the _fix_*_deploys.py scripts —
+    # records what the injector applied, not a deployment input
     "_stub_deploy_patch.json": 1,
-    # live reintroduction vector: umbrella chart values, applied by ArgoCD
-    "Infrastructure/helm/korenet-umbrella/charts/"
-    "celestial-quantum-orchestrator/values.yaml": 1,
     # applied regional-spine manifest: koredex has no implementation, so the
     # pod serves an honest HTTP 503 not_implemented responder until a real
     # image exists. Same raw-socket signature, opposite intent — it reports
@@ -51,6 +48,10 @@ KNOWN_SPOOF_FILES: dict[str, int] = {
     # record the estate as captured, they are not deployment inputs
     "deploy/k8s/rendered/remediated-deployments.yaml": 3,
     "ops/backups/rendered/publication_gate_config_backup_20261120T1840Z.yaml": 1,
+    # publication-gate config export captured 2026-12-05 — records that the live
+    # sentinel-enforce healthStub still carried the perl fake-200 responder at
+    # capture time; a backup snapshot, not a deployment input
+    "ops/backups/publication_gate_config_backup_20261205T1200Z.yaml": 1,
 }
 
 PYTHON_RESPONDER_B64 = (

@@ -37,7 +37,7 @@ public sealed class OmegaInfinityPrimeService(
 
         if (string.IsNullOrWhiteSpace(request.RequestingIdentity))
             findings.Add("requesting identity is required");
-        if (request.EvidenceDigest is not { Length: 64 } digest || !digest.All(Uri.IsHexDigit))
+        if (!OmegaProbeDigest.IsSha256Hex(request.EvidenceDigest))
             findings.Add("a SHA-256 evidence digest is required");
 
         var mode = new OmegaPrimeService.ModeRequest(

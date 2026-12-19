@@ -63,6 +63,23 @@ class ReportStore:
             await self._pool.close()
             self._pool = None
 
+    async def ping(self) -> bool:
+        """Readiness probe: True when the audit sink is reachable.
+
+        Persistence is optional — a disabled store is "ready"; an enabled
+        store whose pool is gone or unreachable is not.
+        """
+        if not self.enabled:
+            return True
+        if self._pool is None:
+            return False
+        try:
+            async with self._pool.acquire() as conn:
+                await conn.execute("SELECT 1")
+            return True
+        except Exception:  # noqa: BLE001 - probe reports, never raises
+            return False
+
     async def save(self, report: DeliveryReport) -> None:
         if self._pool is None:
             return

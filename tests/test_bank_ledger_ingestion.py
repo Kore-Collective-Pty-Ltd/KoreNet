@@ -164,8 +164,8 @@ def test_parallel_ingestion_all_banks():
     assert len(results) == 3
     assert all(r.ok for r in results)
     assert {r.bic for r in results} == set(connectors)
-    # 3 banks x (2 credits + 1 debit + 1 summary) = 12 events
-    assert len(cap.events) == 12
+    # 3 banks x (2 credits + 1 debit + 1 bridge + 1 summary) = 15 events
+    assert len(cap.events) == 15
     assert len(cap.of_type("StatementIngested")) == 3
 
 
@@ -233,7 +233,8 @@ def test_default_publisher_accepts_acknowledged_events(monkeypatch):
     monkeypatch.setattr(event_bus_singleton, "get_event_bus", lambda: SimpleNamespace(publish=publish))
     result = BankLedgerIngestor().ingest(bank_name="Test Bank", bic="TESTZAJJ", statement=_balanced_statement())
     assert result.ok
-    assert len(calls) == 4
+    # 2 credits + 1 debit + 1 BankStatementIngest bridge + 1 StatementIngested
+    assert len(calls) == 5
 
 
 # --------------------------------------------------------------------------- #
@@ -316,3 +317,195 @@ def test_pull_and_ingest_classifies_skip_error_and_pull(monkeypatch):
     assert results == []
     assert len(events) == 1
     assert events[0][0] == "korenet-infrastructure-errors"
+
+
+# --------------------------------------------------------------------------- #
+# G-P0-007: source provenance + BankStatementIngest bridge message
+# --------------------------------------------------------------------------- #
+def test_statement_from_api_hashes_raw_body_bytes():
+    import hashlib
+    import json as _json
+
+    from korenet_infrastructure.banking_rails.bank_ledger_ingestion import (
+        statement_from_api,
+    )
+
+    raw = _json.dumps(
+        {
+            "openingBalance": "100.00",
+            "closingBalance": "150.00",
+            "transactions": [
+                {"amount": "50.00", "creditDebitIndicator": "CRDT", "reference": "T1"}
+            ],
+        }
+    ).encode("utf-8")
+    stmt = statement_from_api("ACC", raw, default_currency="ZAR")
+    assert stmt.source_sha256 == hashlib.sha256(raw).hexdigest()
+
+
+def test_statement_from_api_hashes_canonical_json_for_parsed_body():
+    import hashlib
+    import json as _json
+
+    from korenet_infrastructure.banking_rails.bank_ledger_ingestion import (
+        statement_from_api,
+    )
+
+    body = {
+        "closingBalance": "150.00",
+        "openingBalance": "100.00",
+        "transactions": [
+            {"amount": "50.00", "creditDebitIndicator": "CRDT", "reference": "T1"}
+        ],
+    }
+    stmt = statement_from_api("ACC", body, default_currency="ZAR")
+    expected = hashlib.sha256(
+        _json.dumps(body, sort_keys=True, default=str).encode("utf-8")
+    ).hexdigest()
+    assert stmt.source_sha256 == expected
+    # Same content, different key order -> same canonical digest.
+    reordered = dict(reversed(list(body.items())))
+    stmt2 = statement_from_api("ACC", reordered, default_currency="ZAR")
+    assert stmt2.source_sha256 == expected
+
+
+def test_statement_from_api_propagates_period_and_entry_fields():
+    from korenet_infrastructure.banking_rails.bank_ledger_ingestion import (
+        statement_from_api,
+    )
+
+    body = {
+        "statementDate": "2026-11-18",
+        "period": {"from": "2026-11-01", "to": "2026-11-18"},
+        "openingBalance": "100.00",
+        "closingBalance": "150.00",
+        "transactions": [
+            {
+                "amount": "50.00",
+                "creditDebitIndicator": "CRDT",
+                "reference": "T1",
+                "bookingDate": "2026-11-17",
+                "endToEndId": "E2E-1",
+                "bankReference": "BANK-REF-1",
+                "counterpartyAccount": {"iban": "DE89370400440532013000"},
+                "remittance": "Invoice 42",
+            }
+        ],
+    }
+    stmt = statement_from_api(
+        "ACC",
+        body,
+        default_currency="ZAR",
+        source_channel="test-channel",
+        source_format="open-banking-json",
+        source_file_name="stmt.json",
+    )
+    assert stmt.statement_date == "2026-11-18"
+    assert stmt.period_from == "2026-11-01"
+    assert stmt.period_to == "2026-11-18"
+    assert stmt.source_channel == "test-channel"
+    assert stmt.source_format == "open-banking-json"
+    assert stmt.source_file_name == "stmt.json"
+    assert stmt.source_sha256
+    entry = stmt.entries[0]
+    assert entry.booking_date == "2026-11-17"
+    assert entry.end_to_end_id == "E2E-1"
+    assert entry.bank_reference == "BANK-REF-1"
+    assert entry.counterparty_account == "DE89370400440532013000"
+    assert entry.remittance == "Invoice 42"
+
+
+def test_statement_from_api_leaves_provenance_none_when_absent():
+    from korenet_infrastructure.banking_rails.bank_ledger_ingestion import (
+        statement_from_api,
+    )
+
+    stmt = statement_from_api(
+        "ACC",
+        {
+            "openingBalance": "0.00",
+            "closingBalance": "0.00",
+            "transactions": [],
+        },
+        default_currency="ZAR",
+    )
+    assert stmt.statement_date is None
+    assert stmt.period_from is None
+    assert stmt.source_channel is None
+    assert stmt.source_file_name is None
+    # source_sha256 is always computable — it is the payload digest.
+    assert stmt.source_sha256
+
+
+def test_bank_statement_ingest_bridge_message_shape():
+    cap = _Capture()
+    stmt = BankStatement(
+        statement_id="ST-9",
+        account="ZA-ACC-9",
+        currency="ZAR",
+        opening_balance="100.00",
+        closing_balance="150.00",
+        entries=[
+            LedgerEntry(
+                entry_ref="E1",
+                side="CREDIT",
+                amount="50.00",
+                currency="ZAR",
+                value_date="2026-11-18",
+                booking_date="2026-11-17",
+                end_to_end_id="E2E-1",
+                bank_reference="BANK-1",
+                counterparty_account="ACC-CP",
+                remittance="rent",
+            )
+        ],
+        statement_date="2026-11-18",
+        source_channel="h2h-statement:jpmorgan",
+        source_format="camt053",
+        source_file_name="stmt.xml",
+        source_sha256="ab" * 32,
+    )
+    result = BankLedgerIngestor(publish=cap).ingest(
+        bank_name="JPMorgan", bic="CHASUS33XXX", statement=stmt
+    )
+    assert result.ok
+    bridge = cap.of_type("BankStatementIngest")
+    assert len(bridge) == 1
+    msg = bridge[0]
+    assert msg["messageType"] == "BankStatementIngest"
+    assert msg["bic"] == "CHASUS33XXX"
+    assert msg["statementId"] == "ST-9"
+    assert msg["sourceChannel"] == "h2h-statement:jpmorgan"
+    assert msg["sourceFormat"] == "camt053"
+    assert msg["sourceFileName"] == "stmt.xml"
+    assert msg["sourceSha256"] == "ab" * 32
+    assert msg["statementDate"] == "2026-11-18"
+    assert msg["balanced"] is True
+    assert msg["entryCount"] == 1
+    assert len(msg["entries"]) == 1
+    e = msg["entries"][0]
+    assert e["entryRef"] == "E1"
+    assert e["amount"] == "50.00"
+    assert e["bookingDate"] == "2026-11-17"
+    assert e["endToEndId"] == "E2E-1"
+    assert e["bankReference"] == "BANK-1"
+    assert e["counterpartyAccount"] == "ACC-CP"
+    assert e["remittance"] == "rent"
+    # Existing events unchanged.
+    assert len(cap.of_type("StatementIngested")) == 1
+    assert len(cap.of_type("BankCreditObserved")) == 1
+
+
+def test_bank_statement_ingest_publish_failure_fails_closed():
+    calls = []
+
+    def selective(topic, payload):
+        calls.append(payload.get("eventType"))
+        if payload.get("eventType") == "BankStatementIngest":
+            raise RuntimeError("bus down")
+
+    with pytest.raises(RuntimeError, match="bus down"):
+        BankLedgerIngestor(publish=selective).ingest(
+            bank_name="B", bic="BIC", statement=_balanced_statement()
+        )
+    assert "BankStatementIngest" in calls

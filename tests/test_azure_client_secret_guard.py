@@ -12,7 +12,7 @@ PerpetualAccountSyncWorker then got a 401 from Fabric. The container exits 0 - a
 unhandled BackgroundService exception stops the .NET host - so it never appears in
 a CrashLoopBackOff count.
 
-charts/korenet-api already models the correct pattern: the binding lives in the
+charts/omega-engine already models the correct pattern: the binding lives in the
 {{- else }} arm of {{- if .Values.workloadIdentity.enabled }}, so it renders only
 when workload identity is off.
 
@@ -101,20 +101,43 @@ def test_scanner_still_finds_bindings():
 
 
 def test_korenet_api_models_the_guarded_pattern():
-    """The positive fixture. If this regresses, the guard itself is meaningless."""
-    path = f"{CHARTS}/korenet-api/templates/deployment.yaml"
-    blob = _blob(path)
-    assert blob, f"missing {path}"
-    matches = list(BINDING.finditer(blob))
+    """The positive fixture. If this regresses, the guard itself is meaningless.
+
+    omega-engine was the worked example until the fleet-wide canonicalization
+    dropped its AZURE_CLIENT_SECRET binding entirely - the best possible end
+    state, since the secret can never reach the pod. No production chart binds
+    the key in the guarded else-arm anymore, so the fixture that keeps the
+    guard logic honest is now synthetic: a binding inside the else-arm must be
+    accepted, one outside it must be rejected.
+    """
+    guarded_blob = (
+        "env:\n"
+        "  {{- if .Values.workloadIdentity.enabled }}\n"
+        "  - name: AZURE_CLIENT_ID\n"
+        "    value: \"x\"\n"
+        "  {{- else }}\n"
+        "  - name: AZURE_CLIENT_SECRET\n"
+        "    valueFrom:\n"
+        "      secretKeyRef: {}\n"
+        "  {{- end }}\n"
+    )
+    match = list(BINDING.finditer(guarded_blob))
+    assert match, "synthetic guarded binding not found; the scanner broke"
+    assert _is_guarded(guarded_blob, match[0].start())
+
+    unguarded_blob = (
+        "env:\n"
+        "  - name: AZURE_CLIENT_SECRET\n"
+        "    valueFrom:\n"
+        "      secretKeyRef: {}\n"
+    )
+    open_match = list(BINDING.finditer(unguarded_blob))
+    assert open_match
+    assert not _is_guarded(unguarded_blob, open_match[0].start())
+
     assert (
-        matches
-    ), "korenet-api no longer binds AZURE_CLIENT_SECRET; re-point this fixture"
-    assert all(
-        _is_guarded(blob, m.start()) for m in matches
-    ), "korenet-api's AZURE_CLIENT_SECRET left the workloadIdentity.enabled else-arm"
-    assert (
-        "korenet-api" not in unguarded_subcharts()
-    ), "korenet-api must stay the worked example of the guarded pattern"
+        "omega-engine" not in unguarded_subcharts()
+    ), "omega-engine must stay free of unguarded AZURE_CLIENT_SECRET bindings"
 
 
 def test_clearing_entry_is_not_a_binding():

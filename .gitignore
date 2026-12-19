@@ -283,6 +283,8 @@ node_modules/
 **/dist/
 dist/
 .playwright-mcp/
+*.keystore
+*.jks
 bank_docs_output/
 **/bank_docs_output/
 
@@ -293,6 +295,7 @@ KoreNet-Mobile-APKs-Signed.zip
 # --- logs / certs / scratch / build (newline-clean; existing rules were on a malformed line) ---
 *.log
 *.pem
+*.jks
 _*.log
 _*.txt
 **/build/
@@ -427,6 +430,7 @@ _verify_main/
 
 # Ephemeral ACR/kubectl patch payloads and build contexts (may embed secrets)
 .acr-*
+.acrctx-*
 
 # Local SQLite/dev database files - state must live in Azure SQL / Service Bus,
 # never in the repo. (korenet_monitoring.db, korenet_security.db,
@@ -441,3 +445,57 @@ publication_gate_out/
 
 # payroll PII + bank coordinates — never commit
 config/payments/genesis-inaugural-2026/payroll-12m-schedule-FULL-LOCAL-ONLY.json
+# All-payments Omega LICK UV output (generated on demand; archived 2026-10-05)
+all_payments_omega_lick_uv_output/
+
+# Rendered umbrella output (helm template); contains resolved secret values
+Infrastructure/helm/korenet-umbrella/rendered*.yaml
+
+# Generated custody/bank deliverable packs + payment-exec artifacts (2026-11-18 review)
+# Intentionally untracked: PII, bank-confidential outputs, financial-exec scripts.
+/ABN_AMRO_KORENET_BRANDED/
+/pnc_gg_custody_vaults_*/
+/omega-test/
+/FNB_500B_Sovereign_Vault_*
+/generate_fnb_500b_vault_certificate.py
+/execute_10k_zar_*.py
+/bw_maiden_10k_stdbank_intrabank_result_*.json
+/_tier3_extract.py
+/Infrastructure/blockchain/rendered/tiered-fleet/tier3-only/
+/services/treasury-token-control-plane/data/
+/services/treasury-token-control-plane/symbolic/
+
+# generated ACR/build-context mirrors — never source
+.vp-ctx/
+.wave26-ctx/
+.wave27-modctx/
+
+# kubectl/live-cluster dumps carry literal env credentials; never commit them
+# (see korenet-vault-errors correlationId 7d2c1a4e-5b3f-4c8a-9e61-2f0b8d4a7c15).
+/deploys_fresh.json
+/deploys*.json
+/*-dump.json
+# Locally generated mTLS/CA material (keys, PFX passwords) - never commit
+.certs/
+# Never commit PFX passphrases
+**/PFX_PASSPHRASE*
+# Runbook executor local scratch
+Tools/runbook-executor/tmp/
+
+# Kubernetes Secret dump / secret patch payloads; never commit them
+# (see korenet-vault-errors correlationId 9b4e2f7c-3a1d-4c8e-b6f5-0d2a7e9c1b38).
+/ksec.json
+/ksec*.json
+/_pc_patch.json
+
+# rendered deploy backup receipts — never commit rendered manifests
+Receipts/*.backup.y*ml
+
+# Per-bank release credential packs (JWTs, JWKS, LICK keys, KoreID evidence)
+# - never track. Same class of secret as deliverables/unified-account-view/.
+deliverables/*/releases/*/credentials/
+
+# Local ACR/build context scratch mirrors (regenerable, huge)
+ubctx/
+*_acr-ctx/
+kapi-ctx*/
