@@ -160,11 +160,11 @@ global:
 
     type: "azureServiceBus"
 
-    host: "korenet-sbus-alias.servicebus.windows.net"
+    host: "korenet-servicebus.servicebus.windows.net"
 
     port: 443
 
-    namespace: "korenet-servicebus-premium"
+    namespace: "korenet-servicebus"
 
 
 
@@ -1170,6 +1170,23 @@ common-fabric:
 
 
 
+postgresql:
+
+  # In-cluster PostgreSQL chart disabled — Azure Database for PostgreSQL only (managed service).
+  enabled: false
+
+  external:
+
+    host: "korenet-sql-san-prod.database.windows.net"
+
+    port: 1433
+
+    database: "korenet"
+
+    sslMode: "require"
+
+
+
 redis:
 
   # In-cluster Redis chart disabled — Azure Cache for Redis only (managed service).
@@ -1192,7 +1209,7 @@ rabbitmq:
 
   external:
 
-    namespace: "korenet-sbus-alias.servicebus.windows.net"
+    namespace: "korenet-servicebus.servicebus.windows.net"
 
     port: 443
 
@@ -1252,7 +1269,7 @@ bitcoin-node:
 
     rpcUser: bitcoin
 
-    rpcPassword: <redacted:rotate>
+    rpcPassword: bitcoin123
 
     walletName: kcsa-vault
 

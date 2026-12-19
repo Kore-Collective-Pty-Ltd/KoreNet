@@ -4,7 +4,7 @@ description: Turn a requested feature into code-ready architecture, tasks, and s
 disable-model-invocation: true
 argument-hint: feature-request
 ---
-Feature to implement: the feature request given in the user's argument.
+Feature to implement: ${input:feature_request}
 
 Using repository instructions:
 - derive the smallest viable delivery slice

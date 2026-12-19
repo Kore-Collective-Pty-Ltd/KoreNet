@@ -42,7 +42,7 @@ curl -s http://127.0.0.1:18083/health
 
 ## Payroll vault config (cluster)
 
-After changing `config/vaults/emergency-payroll-sovereign-vault-pairing.yaml`, upgrade the API chart so the payroll ConfigMap picks up `files/emergency-payroll-sovereign-vault-pairing.yaml`. The Standard Bank corridor is disabled until a replacement treasury account is re-onboarded:
+After changing `config/vaults/emergency-payroll-sovereign-vault-pairing.yaml`, upgrade the API chart so the payroll ConfigMap picks up `files/emergency-payroll-sovereign-vault-pairing.yaml` (Standard Bank corridor account **421058796**):
 
 ```bash
 helm upgrade korenet-api Infrastructure/helm/KoreNet-umbrella/charts/korenet-api -n default \

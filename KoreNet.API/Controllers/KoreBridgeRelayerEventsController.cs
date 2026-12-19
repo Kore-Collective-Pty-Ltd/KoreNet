@@ -58,10 +58,8 @@ namespace KoreNet.API.Controllers
         [EnableRequestBodyBuffering]
         public async Task<IActionResult> RelayerEvents([FromBody] RelayerBridgeEvent ev, CancellationToken ct = default)
         {
-            // env -> config -> Key Vault KOREBRIDGE-RELAYER-TOKEN.
-            var expected = await KoreNet.API.Auth.WebhookSecretResolver.ResolveAsync(
-                "KOREBRIDGE_RELAYER_TOKEN", "KoreBridge:RelayerToken",
-                "KOREBRIDGE-RELAYER-TOKEN", _config, _logger, ct);
+            var expected = _config["KoreBridge:RelayerToken"]
+                ?? Environment.GetEnvironmentVariable("KOREBRIDGE_RELAYER_TOKEN");
 
             if (string.IsNullOrWhiteSpace(expected))
             {
@@ -70,13 +68,8 @@ namespace KoreNet.API.Controllers
                 return StatusCode(503, new { success = false, error = "RELAYER_TOKEN_UNCONFIGURED" });
             }
 
-            // Constant-time compare of the bearer token — a plain string.Equals
-            // leaks timing that can shorten a brute-force search.
             var auth = Request.Headers["Authorization"].ToString();
-            var presentedToken = auth.StartsWith("Bearer ", StringComparison.Ordinal)
-                ? auth["Bearer ".Length..]
-                : auth;
-            if (!KoreNet.API.Auth.WebhookSecretResolver.FixedTimeEquals(presentedToken, expected))
+            if (!string.Equals(auth, $"Bearer {expected}", StringComparison.Ordinal))
             {
                 return Unauthorized(new { success = false, error = "UNAUTHORIZED" });
             }
@@ -84,9 +77,8 @@ namespace KoreNet.API.Controllers
             // Optional second factor: timestamped HMAC over the raw body.
             // Enforced only when the signature secret is provisioned; bearer
             // auth remains mandatory either way.
-            var signatureSecret = await KoreNet.API.Auth.WebhookSecretResolver.ResolveAsync(
-                "KOREBRIDGE_RELAYER_SIGNATURE_SECRET", "KoreBridge:RelayerSignatureSecret",
-                "KOREBRIDGE-RELAYER-SIGNATURE-SECRET", _config, _logger, ct);
+            var signatureSecret = _config["KoreBridge:RelayerSignatureSecret"]
+                ?? Environment.GetEnvironmentVariable("KOREBRIDGE_RELAYER_SIGNATURE_SECRET");
             if (!string.IsNullOrWhiteSpace(signatureSecret))
             {
                 var (sigOutcome, _) = await WebhookSignatureVerifier.VerifyAsync(

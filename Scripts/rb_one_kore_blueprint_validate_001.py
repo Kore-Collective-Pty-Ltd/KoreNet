@@ -53,7 +53,7 @@ Parameters (KORENET_RUNBOOK_PARAMETERS JSON object):
     dryRun             : optional bool (default false) — evaluate + write
                          evidence, do NOT publish the verdict event.
     approvedExecution  : required true for a non-dry-run publish.
-    namespace          : optional Service Bus namespace (default korenet-servicebus-premium).
+    namespace          : optional Service Bus namespace (default korenet-servicebus).
     topic              : optional topic name (default one.kore.readiness).
 """
 
@@ -73,7 +73,7 @@ from pathlib import Path
 from typing import Any
 
 RUNBOOK_ID = "RB-ONE-KORE-BLUEPRINT-VALIDATE-001"
-DEFAULT_NAMESPACE = "korenet-servicebus-premium"
+DEFAULT_NAMESPACE = "korenet-servicebus"
 DEFAULT_TOPIC = "one.kore.readiness"
 GO_EVENT = "one_kore.go"
 NO_GO_EVENT = "one_kore.no_go"

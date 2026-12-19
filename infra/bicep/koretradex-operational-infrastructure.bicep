@@ -13,7 +13,7 @@ param kubernetesNamespace string = 'default'
 param serviceAccountName string = 'koretradex-platform'
 
 @description('Existing Azure Service Bus namespace.')
-param serviceBusNamespaceName string = 'korenet-servicebus-premium'
+param serviceBusNamespaceName string = 'korenet-servicebus'
 
 @description('KoreTradeX domain-event topic.')
 param tradingEventsTopicName string = 'korenet-trade-events'

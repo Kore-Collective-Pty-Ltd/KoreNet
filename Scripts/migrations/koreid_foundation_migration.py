@@ -13,8 +13,8 @@ from uuid import UUID
 RUNBOOK_ID = "RB-KOREID-FOUNDATION-MIGRATE-001"
 TENANT_ID = "c44685be-fd01-4433-a3b6-c46d3e11b82c"
 MIGRATIONS = (
-    "20260910000100_KoreIdDurableEntanglements.mssql.sql",
-    "20260910000200_KoreIdEntanglementOutbox.mssql.sql",
+    "20260910000100_KoreIdDurableEntanglements.sql",
+    "20260910000200_KoreIdEntanglementOutbox.sql",
 )
 
 

@@ -200,16 +200,6 @@ class ServiceBusEventBus(EventBus):
                 correlation_id=envelope.correlation_id,
                 content_type="application/json",
             )
-            # PUB-05 audit chain: stamp correlationId/actorId/auditId/receiptId as
-            # broker-visible application properties (minting whatever is absent).
-            try:
-                import event_envelope_stamping
-
-                event_envelope_stamping.apply_to_message(
-                    msg, envelope.to_dict(), f"service:{envelope.source}"
-                )
-            except Exception:  # noqa: BLE001 - stamping must never break the publish path
-                pass
             self._sender(envelope.topic).send_messages(msg)
         except Exception as exc:  # noqa: BLE001
             raise EventBusError(

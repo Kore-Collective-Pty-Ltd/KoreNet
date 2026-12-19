@@ -1,4 +1,4 @@
-# Per-bank fan-out replay onto rail-events (korenet-servicebus-premium).
+# Per-bank fan-out replay onto rail-events (korenet-servicebus).
 # Runs inside a *-agent-node pod (EDGE_INSTRUCTION_BUS_URL present).
 # Each copy carries bankId=<target bank key> — the deployed agent only
 # forwards messages whose bankId matches its own KORENET_BANK_KEY.

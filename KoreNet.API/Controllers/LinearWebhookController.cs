@@ -15,10 +15,9 @@ namespace KoreNet.API.Controllers
     /// of glass for the NCD issuance flow.
     ///
     /// Linear is configured to sign each callback with
-    /// <c>Linear-Signature</c>. The shared secret resolves from
-    /// <c>LINEAR_WEBHOOK_SIGNING_SECRET</c>, then <c>Linear:WebhookSigningSecret</c>,
-    /// then Key Vault <c>LINEAR-WEBHOOK-SIGNING-SECRET</c>; if unset the
-    /// controller refuses callbacks (fail closed).
+    /// <c>Linear-Signature</c>. The shared secret is read from
+    /// <c>LINEAR_WEBHOOK_SIGNING_SECRET</c>; if unset the controller refuses
+    /// callbacks (fail closed).
     /// </summary>
     [ApiController]
     [Route("api/v1/webhooks/linear")]
@@ -31,18 +30,15 @@ namespace KoreNet.API.Controllers
         private readonly ILinearTicketService _linearTicketService;
         private readonly ITeamsNotificationService _teamsNotificationService;
         private readonly ILogger<LinearWebhookController> _logger;
-        private readonly IConfiguration _configuration;
 
         public LinearWebhookController(
             ILinearTicketService linearTicketService,
             ITeamsNotificationService teamsNotificationService,
-            ILogger<LinearWebhookController> logger,
-            IConfiguration configuration)
+            ILogger<LinearWebhookController> logger)
         {
             _linearTicketService = linearTicketService;
             _teamsNotificationService = teamsNotificationService;
             _logger = logger;
-            _configuration = configuration;
         }
         /// <summary>
         /// Handle a Linear webhook callback (Issue / Comment events).
@@ -50,13 +46,7 @@ namespace KoreNet.API.Controllers
         [HttpPost]
         public async Task<IActionResult> Handle(CancellationToken cancellationToken)
         {
-            var signingSecret = await KoreNet.API.Auth.WebhookSecretResolver.ResolveAsync(
-                SigningSecretEnvVar,
-                "Linear:WebhookSigningSecret",
-                "LINEAR-WEBHOOK-SIGNING-SECRET",
-                _configuration,
-                _logger,
-                cancellationToken).ConfigureAwait(false);
+            var signingSecret = Environment.GetEnvironmentVariable(SigningSecretEnvVar);
             if (string.IsNullOrWhiteSpace(signingSecret))
             {
                 _logger.LogError(

@@ -2,15 +2,13 @@ FROM python:3.11-slim
 
 WORKDIR /app
 
-# Build context is the repository root (build-and-push.yml runs
-# `docker build -f services/apex-elite-console/Dockerfile .` from the root).
-COPY services/apex-elite-console/requirements.txt .
+COPY apex-elite-console/requirements.txt .
 RUN pip install --no-cache-dir -r requirements.txt
 
-COPY services/apex-elite-console/app.py .
-COPY services/apex-elite-console/korenet_auth.py .
-COPY services/apex-elite-console/apex_elite_control_plane.py .
-COPY services/shared /app/shared
+COPY apex-elite-console/app.py .
+COPY apex-elite-console/korenet_auth.py .
+COPY apex-elite-console/apex_elite_control_plane.py .
+COPY shared /app/shared
 
 RUN useradd -m -u 1000 appuser
 USER appuser

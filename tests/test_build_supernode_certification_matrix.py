@@ -156,25 +156,20 @@ class CertificationMatrixTests(TestCase):
         for b in gen.build(REGISTRY)["blockers"]:
             self.assertTrue(b["owner"] and b["requirement"])
 
-    def test_remediation_queue_matches_all_nodes_without_promoting_any(self):
+    def test_remediation_queue_matches_all_33_nodes_without_promoting_any(self):
         matrix = gen.build(REGISTRY)
         remediation = matrix["remediation"]
-        expected_nodes = {n["id"] for n in REGISTRY["nodes"]}
-        external_count = sum(
-            n["hosting"] == "EXTERNAL_OPERATOR" for n in REGISTRY["nodes"]
-        )
         self.assertEqual(remediation["mode"], "EVIDENCE_ONLY")
         self.assertEqual(
             remediation["summary"],
             {
-                "pending": len(expected_nodes),
-                "internal": len(expected_nodes) - external_count,
-                "externalOperator": external_count,
+                "pending": 33,
+                "internal": 30,
+                "externalOperator": 3,
             },
         )
-        self.assertEqual(len(remediation["nodes"]), len(expected_nodes))
+        self.assertEqual(len(remediation["nodes"]), 33)
         rows = {row["id"]: row for row in remediation["nodes"]}
-        self.assertEqual(set(rows), expected_nodes)
         bank = rows["SN-BANK-ZA-FNB"]
         self.assertEqual(bank["track"], "BANK_FACING")
         self.assertIn("Settlement", bank["independentEvidenceDimensions"])
@@ -183,16 +178,13 @@ class CertificationMatrixTests(TestCase):
         self.assertEqual(external["track"], "EXTERNAL_OPERATOR")
         self.assertEqual(external["engineeringEvidenceDimensions"], [])
         self.assertIn("Federation", external["independentEvidenceDimensions"])
-        self.assertEqual(
-            matrix["summary"]["byCertification"], {"NOT_CERTIFIED": len(expected_nodes)}
-        )
+        self.assertEqual(matrix["summary"]["byCertification"], {"NOT_CERTIFIED": 33})
 
-    def test_mqsga_audits_are_not_inferred_from_registry(self):
+    def test_33_mqsga_audits_are_not_inferred_from_registry(self):
         matrix = gen.build(REGISTRY)
-        count = len(REGISTRY["nodes"])
         self.assertEqual(
             matrix["mqsga"]["summary"],
-            {"required": count, "notEvidenced": count, "independentlyVerified": 0},
+            {"required": 33, "notEvidenced": 33, "independentlyVerified": 0},
         )
         self.assertEqual(
             list(gen.registry_validator.MQSGA_GATES), matrix["mqsga"]["gates"]

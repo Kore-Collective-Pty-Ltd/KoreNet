@@ -1,10 +1,10 @@
-ATTESTATION SIGNING KIT Â— Investec Bank Limited
+ATTESTATION SIGNING KIT — Investec Bank Limited
 ============================================================
 
 Two payloads are included. Sign whichever your institution is prepared to
-attest (both may be signed Â— produce one signature package per payload):
+attest (both may be signed — produce one signature package per payload):
 
-  A) sovereignty-attestation-payload.json   (minimal Â— attests KoreNet sovereignty)
+  A) sovereignty-attestation-payload.json   (minimal — attests KoreNet sovereignty)
   B) attestation-payload.json               (full Block07 genesis/nostro attestation)
 
 Steps (~5 minutes):

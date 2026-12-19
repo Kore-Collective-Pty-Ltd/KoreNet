@@ -15,19 +15,4 @@ public static class PaymentFinalityServiceCollectionExtensions
         });
         return services;
     }
-
-    /// <summary>
-    /// Ledger Finality Mesh for nostro/FFC routes: evaluation, Sentinel cases, ULL outcome records
-    /// and query-before-retry. Requires an <see cref="Messaging.IMessageBus"/> registration and the
-    /// PCF vector client (<see cref="AddPaymentFinalityVectorClient"/>).
-    /// </summary>
-    public static IServiceCollection AddNostroFfcLedgerFinality(this IServiceCollection services)
-    {
-        services.AddSingleton<NostroFfc.ISentinelFinalityCaseSink, NostroFfc.MessageBusSentinelFinalityCaseSink>();
-        services.AddSingleton<NostroFfc.IUllFinalityOutcomeWriter, NostroFfc.MessageBusUllFinalityOutcomeWriter>();
-        services.AddTransient<NostroFfc.IPaymentInstructionStatusQuery, NostroFfc.PcfInstructionStatusQuery>();
-        services.AddTransient<NostroFfc.QueryBeforeRetryGuard>();
-        services.AddSingleton<NostroFfc.LedgerFinalityMesh>();
-        return services;
-    }
 }

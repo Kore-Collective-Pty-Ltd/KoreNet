@@ -29,7 +29,7 @@ env:
   EXPECTED_RUNNER_PATTERN: '^FX-[0-9]+$'
   RESOURCE_GROUP: korenetprod
   AKS_CLUSTER: akskoreneet
-  SERVICE_BUS_NAMESPACE: korenet-servicebus-premium
+  SERVICE_BUS_NAMESPACE: korenet-servicebus
   SCRIPT: Scripts/rb_executor_servicebus_authorization_bootstrap_001.py
   EXPECTED_CONFIRMATION: 'CONFIRM RUNBOOK EXECUTION: RB-EXECUTOR-SERVICEBUS-AUTHORIZATION-BOOTSTRAP-001'
   AZURE_CONFIG_DIR: ${{ github.workspace }}/.azure-${{ github.run_id }}-${{ github.run_attempt }}
@@ -176,7 +176,7 @@ jobs:
           }
           requests = [
               urllib.request.Request(
-                  "https://korenet-servicebus-premium.servicebus.windows.net/quest-decision-log/messages",
+                  "https://korenet-servicebus.servicebus.windows.net/quest-decision-log/messages",
                   data=json.dumps(event, separators=(",", ":")).encode(), method="POST",
                   headers={"Authorization": f"Bearer {os.environ['SERVICEBUS_TOKEN']}", "Content-Type": "application/json"},
               ),

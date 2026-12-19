@@ -110,7 +110,7 @@ def sweep(pub: EventPublisher) -> int:
             "no %s DSN — sweep skipped (fail closed)", source_factory.provider()
         )
         return 0
-    conn = source_factory.connect(timeout_s=int(os.environ.get("PCF_SQL_CONNECT_TIMEOUT_S", "45")))
+    conn = source_factory.connect(timeout_s=20)
     emitted = 0
     seen = 0
     try:

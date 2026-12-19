@@ -94,7 +94,7 @@ def test_gbcc_target_matches_validated_source_configuration():
 def test_backlog_scope_does_not_claim_blanket_consumption_authority():
     document = proposal(RUNBOOK_IDS[1])
     target = document["fixedTarget"]
-    assert target["namespace"] == "korenet-servicebus-premium"
+    assert target["namespace"] == "korenet-servicebus"
     assert target["topic"] == "korenet-infrastructure-errors"
     assert target["eligibleSubscription"] == "error-archiver"
     assert target["subQueue"] == "active"

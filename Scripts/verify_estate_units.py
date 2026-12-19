@@ -50,8 +50,8 @@ def _yaml_ok(path):
     try:
         with open(path, encoding="utf-8", errors="replace") as f:
             text = f.read()
-    except OSError as e:
-        return f"read error: {e}"
+    except OSError:
+        return False
     if "{{" in text:
         # Helm/Go template — not plain YAML. Try a placeholder-substituted
         # parse; if the skeleton still won't parse (control-flow blocks
@@ -77,23 +77,17 @@ def _yaml_ok(path):
             list(yaml.safe_load_all(sub))
             return True
         except ImportError:
-            if any(":" in l for l in sub.splitlines() if l.strip()):
-                return True
-            return "pyyaml unavailable and no key-like lines"
-        except Exception as e:
-            if is_template_file:
-                return True
-            return f"{type(e).__name__}: {str(e)[:300]}"
+            return any(":" in l for l in sub.splitlines() if l.strip())
+        except Exception:
+            return is_template_file
     try:
         import yaml
         list(yaml.safe_load_all(text))
         return True
     except ImportError:
-        if any(":" in l for l in text.splitlines() if l.strip()):
-            return True
-        return "pyyaml unavailable and no key-like lines"
-    except Exception as e:
-        return f"{type(e).__name__}: {str(e)[:300]}"
+        return any(":" in l for l in text.splitlines() if l.strip())
+    except Exception:
+        return False
 
 
 _HELM = r"C:\Users\BryanMaiden\.local\bin\helm.exe"
@@ -153,9 +147,8 @@ def verify_unit(u):
                     errs.append(f"{rel}: package.json not an object")
                 checked["pkgJson"] += 1
             elif low.endswith((".yaml", ".yml")) and os.path.getsize(full) < 400_000:
-                yres = _yaml_ok(full)
-                if yres is not True:
-                    errs.append(f"{rel}: yaml parse failed ({yres})")
+                if not _yaml_ok(full):
+                    errs.append(f"{rel}: yaml parse failed")
                 checked["yaml"] += 1
         except SyntaxError as e:
             errs.append(f"{rel}: SyntaxError {e.msg} line {e.lineno}")

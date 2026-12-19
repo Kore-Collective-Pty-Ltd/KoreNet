@@ -1,5 +1,3 @@
-using Fabric.Data.Data.Models;
-using KoreNet.API.Services;
 using KoreNet.API.Services.AbnAmro;
 using KoreNet.API.Messaging;
 using Microsoft.Extensions.Configuration;
@@ -47,7 +45,6 @@ public sealed class AbnAmroIso20022Tests
             new StaticCredentialProvider(),
             new FailIfCalledTransport(),
             Mock.Of<IEventPublisher>(),
-            Mock.Of<ITreasuryReservationService>(),
             NullLogger<AbnAmroApiService>.Instance);
 
         var result = await service.InitiateAsync(new AbnAmroIso20022InitiationRequest
@@ -74,16 +71,11 @@ public sealed class AbnAmroIso20022Tests
         var transport = new RecordingTransport(
             Json(HttpStatusCode.OK, "{\"access_token\":\"sandbox-token\",\"expires_in\":7199}"),
             Json(HttpStatusCode.Created, "{\"accountNumber\":\"NL12ABNA9999876523\",\"paymentId\":\"FCF000001414BC80\"}"));
-        var reservations = new Mock<ITreasuryReservationService>();
-        reservations
-            .Setup(r => r.PrepareReservationAsync(It.IsAny<PrepareReservationCommand>(), It.IsAny<CancellationToken>()))
-            .ReturnsAsync(PreparedReservation());
         var service = new AbnAmroApiService(
             configuration,
             new StaticCredentialProvider(ConfiguredSandboxCredentials()),
             transport,
             Mock.Of<IEventPublisher>(),
-            reservations.Object,
             NullLogger<AbnAmroApiService>.Instance);
 
         var result = await service.InitiateAsync(SandboxRequest());
@@ -121,7 +113,6 @@ public sealed class AbnAmroIso20022Tests
             new StaticCredentialProvider(ConfiguredSandboxCredentials()),
             transport,
             events.Object,
-            Mock.Of<ITreasuryReservationService>(),
             NullLogger<AbnAmroApiService>.Instance);
         var request = SandboxRequest();
         request.Rail = "production";
@@ -153,7 +144,6 @@ public sealed class AbnAmroIso20022Tests
             new StaticCredentialProvider(ConfiguredSandboxCredentials()),
             transport,
             Mock.Of<IEventPublisher>(),
-            Mock.Of<ITreasuryReservationService>(),
             NullLogger<AbnAmroApiService>.Instance);
         var request = SandboxRequest();
         request.ConfirmationPhrase = "CONFIRM";
@@ -180,7 +170,6 @@ public sealed class AbnAmroIso20022Tests
             new StaticCredentialProvider(ConfiguredSandboxCredentials()),
             transport,
             Mock.Of<IEventPublisher>(),
-            Mock.Of<ITreasuryReservationService>(),
             NullLogger<AbnAmroApiService>.Instance);
         var request = SandboxRequest();
         request.RunbookId = "RB-CALLER-CHOSEN-001";
@@ -202,212 +191,7 @@ public sealed class AbnAmroIso20022Tests
         Rail = "sandbox",
         RunbookId = "RB-ABNAMRO-SANDBOX-TEST-001",
         ConfirmationPhrase = "CONFIRM RUNBOOK EXECUTION: RB-ABNAMRO-SANDBOX-TEST-001",
-        SourceVaultId = "ABN-AMRO-EUR-VAULT-TREASURY",
-        Amount = 100.01m,
-        Currency = "EUR",
     };
-
-    [Fact]
-    public async Task Initiate_WithoutSourceVault_FailsClosedBeforeReservationAndTransport()
-    {
-        var configuration = new ConfigurationBuilder()
-            .AddInMemoryCollection(new Dictionary<string, string?>
-            {
-                ["AbnAmroApi:sandbox:Live"] = "true",
-            })
-            .Build();
-        var transport = new RecordingTransport();
-        var reservations = new Mock<ITreasuryReservationService>(MockBehavior.Strict);
-        var service = new AbnAmroApiService(
-            configuration,
-            new StaticCredentialProvider(ConfiguredSandboxCredentials()),
-            transport,
-            Mock.Of<IEventPublisher>(),
-            reservations.Object,
-            NullLogger<AbnAmroApiService>.Instance);
-        var request = SandboxRequest();
-        request.SourceVaultId = null;
-        request.Amount = null;
-
-        var result = await service.InitiateAsync(request);
-
-        Assert.False(result.Success);
-        Assert.False(result.Transmitted);
-        Assert.Contains("sourceVaultId", result.Error, StringComparison.OrdinalIgnoreCase);
-        Assert.Empty(transport.Requests);
-        reservations.VerifyNoOtherCalls();
-    }
-
-    [Fact]
-    public async Task Initiate_ReservesBeforeTransmitting()
-    {
-        var order = new List<string>();
-        var configuration = new ConfigurationBuilder()
-            .AddInMemoryCollection(new Dictionary<string, string?>
-            {
-                ["AbnAmroApi:sandbox:Live"] = "true",
-            })
-            .Build();
-        var transport = new RecordingTransport(
-            Json(HttpStatusCode.OK, "{\"access_token\":\"sandbox-token\",\"expires_in\":7199}"),
-            Json(HttpStatusCode.Created, "{\"accountNumber\":\"NL12ABNA9999876523\",\"paymentId\":\"FCF000001414BC80\"}"));
-        var reservations = new Mock<ITreasuryReservationService>();
-        reservations
-            .Setup(r => r.PrepareReservationAsync(It.IsAny<PrepareReservationCommand>(), It.IsAny<CancellationToken>()))
-            .ReturnsAsync(PreparedReservation())
-            .Callback(() => order.Add("reserve"));
-        var service = new AbnAmroApiService(
-            configuration,
-            new StaticCredentialProvider(ConfiguredSandboxCredentials()),
-            transport,
-            Mock.Of<IEventPublisher>(),
-            reservations.Object,
-            NullLogger<AbnAmroApiService>.Instance);
-
-        var result = await service.InitiateAsync(SandboxRequest());
-
-        Assert.True(result.Success);
-        Assert.Equal("RES-1", result.ReservationId);
-        Assert.Equal(2, transport.Requests.Count);
-        // The reserve callback ran before the first transport request was recorded.
-        Assert.Equal(new[] { "reserve" }, order);
-        reservations.Verify(r => r.PrepareReservationAsync(
-            It.Is<PrepareReservationCommand>(c =>
-                c.VaultId == "ABN-AMRO-EUR-VAULT-TREASURY"
-                && c.Amount == 100.01m
-                && c.Currency == "EUR"
-                && c.IdempotencyKey == "abnamro-iso20022:sandbox:bc69c490-9524-413f-971a-21f1aecd9fe5"
-                && c.Ttl > TimeSpan.FromHours(1)),
-            It.IsAny<CancellationToken>()), Times.Once);
-    }
-
-    [Fact]
-    public async Task Initiate_ReservationFailure_DoesNotTransmit()
-    {
-        var configuration = new ConfigurationBuilder()
-            .AddInMemoryCollection(new Dictionary<string, string?>
-            {
-                ["AbnAmroApi:sandbox:Live"] = "true",
-            })
-            .Build();
-        var transport = new RecordingTransport();
-        var reservations = new Mock<ITreasuryReservationService>();
-        reservations
-            .Setup(r => r.PrepareReservationAsync(It.IsAny<PrepareReservationCommand>(), It.IsAny<CancellationToken>()))
-            .ThrowsAsync(new InvalidOperationException("INSUFFICIENT_FUNDS"));
-        var service = new AbnAmroApiService(
-            configuration,
-            new StaticCredentialProvider(ConfiguredSandboxCredentials()),
-            transport,
-            Mock.Of<IEventPublisher>(),
-            reservations.Object,
-            NullLogger<AbnAmroApiService>.Instance);
-
-        var result = await service.InitiateAsync(SandboxRequest());
-
-        Assert.False(result.Success);
-        Assert.False(result.Transmitted);
-        Assert.Empty(transport.Requests);
-    }
-
-    [Fact]
-    public async Task Initiate_BankRejection_ReleasesTheReservation()
-    {
-        var configuration = new ConfigurationBuilder()
-            .AddInMemoryCollection(new Dictionary<string, string?>
-            {
-                ["AbnAmroApi:sandbox:Live"] = "true",
-            })
-            .Build();
-        var transport = new RecordingTransport(
-            Json(HttpStatusCode.OK, "{\"access_token\":\"sandbox-token\",\"expires_in\":7199}"),
-            Json(HttpStatusCode.BadRequest, "{\"error\":\"rejected\"}"));
-        var reservations = new Mock<ITreasuryReservationService>();
-        reservations
-            .Setup(r => r.PrepareReservationAsync(It.IsAny<PrepareReservationCommand>(), It.IsAny<CancellationToken>()))
-            .ReturnsAsync(PreparedReservation());
-        var service = new AbnAmroApiService(
-            configuration,
-            new StaticCredentialProvider(ConfiguredSandboxCredentials()),
-            transport,
-            Mock.Of<IEventPublisher>(),
-            reservations.Object,
-            NullLogger<AbnAmroApiService>.Instance);
-
-        var result = await service.InitiateAsync(SandboxRequest());
-
-        Assert.False(result.Success);
-        Assert.True(result.Transmitted);
-        reservations.Verify(
-            r => r.ReleaseReservationAsync("RES-1", It.IsAny<string>(), It.IsAny<CancellationToken>()),
-            Times.Once);
-        reservations.Verify(
-            r => r.CommitReservationAsync(It.IsAny<string>(), It.IsAny<string>(), It.IsAny<CancellationToken>()),
-            Times.Never);
-    }
-
-    [Theory]
-    [InlineData("REJECTED", null, false)]
-    [InlineData("RJCT", "bank refused", false)]
-    [InlineData("SETTLED", null, true)]
-    [InlineData("EXECUTED", null, true)]
-    [InlineData("ACCC", null, true)]
-    [InlineData("REGISTERED_FOR_AUTHORIZATION", null, null)]
-    public async Task GetStatus_TerminalStatus_ResolvesReservation(
-        string bankStatus, string? reason, bool? expectCommit)
-    {
-        var configuration = new ConfigurationBuilder()
-            .AddInMemoryCollection(new Dictionary<string, string?>
-            {
-                ["AbnAmroApi:sandbox:Live"] = "true",
-            })
-            .Build();
-        var paymentId = "FCF000001414BC80";
-        var transport = new RecordingTransport(
-            Json(HttpStatusCode.OK, "{\"access_token\":\"sandbox-token\",\"expires_in\":7199}"),
-            Json(HttpStatusCode.Created, $"{{\"accountNumber\":\"NL12ABNA9999876523\",\"paymentId\":\"{paymentId}\"}}"),
-            Json(HttpStatusCode.OK, $"{{\"status\":\"{bankStatus}\"{(reason is null ? string.Empty : $",\"reason\":\"{reason}\"")}}}"));
-        var reservations = new Mock<ITreasuryReservationService>();
-        reservations
-            .Setup(r => r.PrepareReservationAsync(It.IsAny<PrepareReservationCommand>(), It.IsAny<CancellationToken>()))
-            .ReturnsAsync(PreparedReservation());
-        reservations
-            .Setup(r => r.ReleaseReservationAsync(It.IsAny<string>(), It.IsAny<string>(), It.IsAny<CancellationToken>()))
-            .ReturnsAsync((string id, string _, CancellationToken __) => new TreasuryReservation { ReservationId = id, Status = ReservationStatus.Released });
-        reservations
-            .Setup(r => r.CommitReservationAsync(It.IsAny<string>(), It.IsAny<string>(), It.IsAny<CancellationToken>()))
-            .ReturnsAsync((string id, string _, CancellationToken __) => new TreasuryReservation { ReservationId = id, Status = ReservationStatus.Committed });
-        var service = new AbnAmroApiService(
-            configuration,
-            new StaticCredentialProvider(ConfiguredSandboxCredentials()),
-            transport,
-            Mock.Of<IEventPublisher>(),
-            reservations.Object,
-            NullLogger<AbnAmroApiService>.Instance);
-
-        var initiate = await service.InitiateAsync(SandboxRequest());
-        Assert.True(initiate.Success);
-
-        var status = await service.GetStatusAsync(paymentId, AbnAmroRail.Sandbox);
-
-        Assert.True(status.Success);
-        reservations.Verify(
-            r => r.CommitReservationAsync("RES-1", It.IsAny<string>(), It.IsAny<CancellationToken>()),
-            expectCommit == true ? Times.Once() : Times.Never());
-        reservations.Verify(
-            r => r.ReleaseReservationAsync("RES-1", It.IsAny<string>(), It.IsAny<CancellationToken>()),
-            expectCommit == false ? Times.Once() : Times.Never());
-    }
-
-    private static PrepareReservationResult PreparedReservation() =>
-        new(new TreasuryReservation
-        {
-            ReservationId = "RES-1",
-            VaultId = "ABN-AMRO-EUR-VAULT-TREASURY",
-            Currency = "EUR",
-            Amount = 100.01m,
-            Status = ReservationStatus.Reserved,
-        }, false);
 
     private static AbnAmroCredentialSnapshot ConfiguredSandboxCredentials() => new(
         "test_client",

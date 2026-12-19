@@ -60,12 +60,12 @@ ephemeral trust; those conditions return 503 rather than 404 or false success.
 | Concern | Preferred backend | Env | Fallback |
 |---|---|---|---|
 | `session` memory | Redis (native TTL) | `REDIS_URL` | In-memory (TTL enforced) |
-| `agent`/`org` memory | SQL Server (durable) | `KORENET_SQL_CONNECTION_STRING` | In-memory |
-| Agent registry | SQL Server | `KORENET_SQL_CONNECTION_STRING` | In-memory |
+| `agent`/`org` memory | Postgres (durable) | `KORENET_PG_CONNECTION_STRING` | In-memory |
+| Agent registry | Postgres | `KORENET_PG_CONNECTION_STRING` | In-memory |
 | Semantic recall | Azure OpenAI embeddings + cosine | `AZURE_OPENAI_ENDPOINT`, `AZURE_OPENAI_EMBEDDING_DEPLOYMENT` | Lexical (substring) |
 
 Azure OpenAI auth prefers Workload Identity (`DefaultAzureCredential`); set
-`AZURE_OPENAI_API_KEY` only as a fallback. SQL Server schema
+`AZURE_OPENAI_API_KEY` only as a fallback. Postgres schema
 (`korenet_prime_agents`, `korenet_prime_memory`) is created automatically on
 first use. See [.env.example](.env.example) for the full list.
 

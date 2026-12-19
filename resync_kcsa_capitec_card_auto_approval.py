@@ -410,7 +410,7 @@ def force_execute_approved_payments():
 def main():
     print("ðŸš€ KCSA VAULT CAPITEC CARD AUTO APPROVAL RESYNC")
     print("=" * 70)
-    print(f"Card: 528497XXXXXX7454 (MR C KOTZE)")
+    print(f"Card: 5284973113047454 (MR C KOTZE)")
     print(f"Account: 1560706447 (Capitec Business)")
     print(f"Amount: R2,000,000.00")
     print(f"Features: STP, Ledger Sync, Unlimited Limits, Tight Integration")
@@ -424,7 +424,7 @@ def main():
 
     if all([step1_success, step2_transfer_id, step3_success, step4_success]):
         print(f"\nðŸŽ‰ SUCCESS: Complete KCSA-Capitec Auto Approval Resync")
-        print(f"ðŸ’³ Card 528497XXXXXX7454 (MR C KOTZE) resynced with R2,000,000")
+        print(f"ðŸ’³ Card 5284973113047454 (MR C KOTZE) resynced with R2,000,000")
         print(f"ðŸ¦ Account 1560706447 paired as PRIMARY FUNDING SOURCE")
         print(f"⚡ STP (Straight Through Processing): ENABLED")
         print(f"ðŸ“Š Ledger Sync: ENABLED")

@@ -9,7 +9,7 @@ from pathlib import Path
 from typing import Dict, List, Mapping, Optional
 
 PRIMARY_SERVICEBUS_NAME = "korenet-servicebus"
-PRIMARY_SERVICEBUS_FQDN = "korenet-sbus-alias.servicebus.windows.net"
+PRIMARY_SERVICEBUS_FQDN = "korenet-servicebus.servicebus.windows.net"
 PRIMARY_EVENTHUB_FQDN = "korenet-eventhub-ns.servicebus.windows.net"
 
 _CONN_ENV_KEYS = (

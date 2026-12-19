@@ -2,7 +2,7 @@
 # Owner instruction 2026-10-05. Distinct from RB-INVESTEC-KORE-COLLECTIVE-ZAR7777777-001,
 # which is bound to the Kore Collective FNB account 63193789155.
 # 2026-10-09 owner directive: this leg reverts to the Investec nostro source
-# (leg 1 RB-INVESTEC-SBSA-BW-MAIDEN is disabled pending re-onboarding of its Standard Bank treasury source).
+# (leg 1 RB-INVESTEC-SBSA-BW-MAIDEN stays on Standard Bank treasury 421058796).
 # 2026-10-10 owner directive: destination rebound from the own-entity sovereign
 # treasury account (SOV-CABLZAJJ-1560706447) to the onboarded Kore Collective
 # Capitec Business account 1053597150 (BEN-KORE-COLLECTIVE-20251222-001,
