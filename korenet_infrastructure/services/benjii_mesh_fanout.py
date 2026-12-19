@@ -45,25 +45,20 @@ SOURCE = "benjii-mesh-fanout"
 INFRA_TOPIC = "korenet-infrastructure-errors"
 
 # Declared ecosystem planes -> (env var, relative store path, kind).
-# IMPORTANT: the live KoreMesh/GlobalMesh .NET services currently expose health
-# and mesh-discovery surfaces, not a verified memory-write API. Their env vars
-# must stay unset until those services implement this contract; the fan-out
-# reports them honestly as not-configured rather than pretending a sync occurred.
+# Plane-map corrected 2026-12-19 (owner decision): koremesh/globalmesh were
+# removed — live reconnaissance proved they are certificate/genesis operations
+# authorities, not memory planes, so mirroring memory into them would have been
+# fabrication. control-plane was removed — no REST memory surface exists in any
+# control-plane service. They are replaced by the dedicated memory-mesh plane:
+# the purpose-built replication service the estate never had.
 # kind: "store" = generic memory mirror; "graph" = knowledge-graph node upsert;
 #       "anchor" = ledger/decision anchor; "gateway" = validated sovereign mirror;
 #       "nexus" = cross-integration audit aggregator (called LAST with the
 #                 consolidated fan-out result -> NEXUS Quantum Global Audit).
 PLANES: List[Dict[str, str]] = [
     {
-        "name": "koremesh",
-        "env": "KOREMESH_URL",
-        "path": "/api/v1/mesh/store",
-        "healthPath": "/health",
-        "kind": "store",
-    },
-    {
-        "name": "globalmesh",
-        "env": "GLOBALMESH_URL",
+        "name": "memory-mesh",
+        "env": "MEMORY_MESH_URL",
         "path": "/api/v1/mesh/store",
         "healthPath": "/health",
         "kind": "store",
@@ -93,13 +88,6 @@ PLANES: List[Dict[str, str]] = [
         "path": "/api/v1/anchor",
         "healthPath": "/health",
         "kind": "anchor",
-    },
-    {
-        "name": "control-plane",
-        "env": "CONTROL_PLANE_URL",
-        "path": "/api/v1/mirror",
-        "healthPath": "/health",
-        "kind": "store",
     },
     # NEXUS is intentionally LAST: it aggregates the results of all preceding
     # planes into one signed audit envelope (cross-integration).
