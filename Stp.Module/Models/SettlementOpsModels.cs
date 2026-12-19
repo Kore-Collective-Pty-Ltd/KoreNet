@@ -97,6 +97,14 @@ public sealed record BankAckEvidence
     /// <summary>Bank-side acknowledgement reference (end-to-end id, uetr, bank ref).</summary>
     public required string BankReference { get; init; }
 
+    /// <summary>
+    /// SWIFT UETR cited by the evidence, where the bank message carries one.
+    /// The UETR was minted for this exact instruction (beneficiary +
+    /// destination included), so evidence bound to it is bound to the same
+    /// instruction even when the ack does not restate beneficiary/destination.
+    /// </summary>
+    public string? Uetr { get; init; }
+
     /// <summary>Evidence channel: PAIN002, CAMT054, MT910, BANK_STATUS, UETR_STATUS, …</summary>
     public required string Channel { get; init; }
 
@@ -140,15 +148,27 @@ public sealed record BankAckEvidence
         (DestinationAddress is null || string.Equals(DestinationAddress, t.Destination.Address, StringComparison.Ordinal));
 
     /// <summary>
-    /// Full match required for FINAL promotion: paymentId + amount + currency +
-    /// beneficiary + destination all asserted by the bank evidence and equal.
+    /// Full match required for FINAL promotion: paymentId + amount + currency,
+    /// plus EITHER the beneficiary + destination fields asserted and equal,
+    /// OR the payment's external reference (UETR) asserted and equal — the
+    /// UETR is unique to this instruction, so bank evidence citing it is
+    /// bound to the same beneficiary and destination even when the message
+    /// does not restate them (e.g. UETR-correlated camt.054/MT910 captures).
     /// </summary>
-    public bool MatchesTransfer(CanonicalTransfer t) =>
-        Correlates(t) &&
-        Amount == t.Amount &&
-        string.Equals(Currency, t.Currency, StringComparison.OrdinalIgnoreCase) &&
-        string.Equals(BeneficiaryId, t.Beneficiary.BeneficiaryId, StringComparison.Ordinal) &&
-        string.Equals(DestinationAddress, t.Destination.Address, StringComparison.Ordinal);
+    public bool MatchesTransfer(CanonicalTransfer t)
+    {
+        if (!Correlates(t) || Amount != t.Amount ||
+            !string.Equals(Currency, t.Currency, StringComparison.OrdinalIgnoreCase))
+            return false;
+
+        if (string.Equals(BeneficiaryId, t.Beneficiary.BeneficiaryId, StringComparison.Ordinal) &&
+            string.Equals(DestinationAddress, t.Destination.Address, StringComparison.Ordinal))
+            return true;
+
+        return !string.IsNullOrWhiteSpace(Uetr) &&
+               !string.IsNullOrWhiteSpace(t.ExternalReference) &&
+               string.Equals(Uetr, t.ExternalReference, StringComparison.Ordinal);
+    }
 }
 
 /// <summary>
