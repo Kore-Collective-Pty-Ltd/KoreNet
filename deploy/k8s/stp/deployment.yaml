@@ -119,6 +119,12 @@ spec:
             # in the default namespace.
             - name: Stp__Fleet__KoreChainSettlementUrl
               value: "http://korechain-settlement.default.svc.cluster.local"
+            # Settlement orchestration — Eternal Dragon Kingdom + Emperor
+            # Satoshi directives to the Benjii Prime orchestrator (shadow-mode
+            # steps). The manifest is always ALSO published on the settlement
+            # event bus — both channels.
+            - name: Stp__Fleet__SettlementOrchestratorUrl
+              value: "http://benjii-prime.default.svc.cluster.local/api/v1/prime/orchestrate"
           readinessProbe:
             httpGet:
               path: /healthz
