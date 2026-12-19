@@ -194,20 +194,15 @@ public sealed class SettlementReleaseGate : ISettlementReleaseGate
 
             if (!truthVerdict.Allowed)
             {
-                var reconciliation = await TransactionGateTruthGuards
-                    .ResolveReleaseReconciliationAsync(
-                        context.TransactionId, context.CorrelationId, cancellationToken);
                 _logger.LogWarning(
-                    "Settlement release truth guard denied {TransactionId}: {Code} — {Detail} (reconciliation: {State}, {ReconciliationDetail})",
-                    context.TransactionId, truthVerdict.Code, truthVerdict.Detail,
-                    reconciliation.State, reconciliation.Detail);
+                    "Settlement release truth guard denied {TransactionId}: {Code} — {Detail}",
+                    context.TransactionId, truthVerdict.Code, truthVerdict.Detail);
 
                 verdict.Decision = GovernanceDecision.Reject;
                 verdict.Allowed = false;
                 verdict.ReasonCode = $"TRUTH_GUARD_{truthVerdict.Code}";
                 verdict.ReasonDescription =
-                    $"Release blocked by settlement-truth guard: {truthVerdict.Detail} " +
-                    $"(reconciliation: {reconciliation.State})";
+                    $"Release blocked by settlement-truth guard: {truthVerdict.Detail}";
                 verdict.PayloadHash = ComputePayloadHash(verdict);
             }
         }

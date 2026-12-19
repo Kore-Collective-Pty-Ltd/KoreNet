@@ -104,7 +104,7 @@ global:
     azureServiceBus:
       enabled: true
       namespace: korenet-servicebus
-      endpoint: korenet-servicebus.servicebus.windows.net
+      endpoint: korenet-sbus-alias.servicebus.windows.net
       premiumTier: true
       cmkEncryption: true
       cmkKeyName: KORE-SERVICEBUS-ENCRYPTION-KEY

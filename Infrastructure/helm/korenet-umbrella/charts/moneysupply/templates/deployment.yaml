@@ -6,6 +6,7 @@ metadata:
   annotations:
     argocd.argoproj.io/sync-options: Replace=true
 spec:
+  revisionHistoryLimit: {{ .Values.revisionHistoryLimit | default 2 }}
   replicas: {{ .Values.replicaCount }}
   selector:
     matchLabels: {{ include "moneysupply.selectorLabels" . | nindent 6 }}
@@ -63,8 +64,8 @@ spec:
             - name: ConnectionStrings__FabricDb
               valueFrom:
                 secretKeyRef:
-                  name: korenet-postgres-conn
-                  key: ConnectionStrings__FabricDb
+                  name: korenet-secrets
+                  key: database-connection-string
             - name: HMAC_KEY
               valueFrom:
                 secretKeyRef:
@@ -90,11 +91,6 @@ spec:
                 secretKeyRef:
                   name: korenet-secrets
                   key: encryption-key
-            - name: POSTGRES_CONNECTION_STRING
-              valueFrom:
-                secretKeyRef:
-                  name: korenet-secrets
-                  key: postgres-connection-string
             - name: ConnectionStrings__FabricSqlDb
               valueFrom:
                 secretKeyRef:
@@ -104,11 +100,6 @@ spec:
               value: sqlserver
             - name: FABRIC_DB_PROVIDER
               value: sqlserver
-            - name: ConnectionStrings__PostgresConnection
-              valueFrom:
-                secretKeyRef:
-                  name: korenet-secrets
-                  key: postgres-connection-string
             - name: MicrosoftGraph__TenantId
               valueFrom:
                 secretKeyRef:

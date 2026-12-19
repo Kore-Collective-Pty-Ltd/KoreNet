@@ -34,7 +34,11 @@ sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 from bank_agent import __version__  # noqa: E402
 from bank_agent.config import NodeConfig, load_config  # noqa: E402
-from bank_agent.forward import post_statement  # noqa: E402
+from bank_agent.forward import (  # noqa: E402
+    build_statement_doc,
+    post_statement,
+    statement_doc_error,
+)
 from bank_agent.pairing import PairingGuard  # noqa: E402
 from bank_agent import rtn  # noqa: E402
 from bank_agent import e2e  # noqa: E402
@@ -72,8 +76,16 @@ class _State:
         self.events_received = 0
         self.events_forwarded = 0
         self.events_rejected = 0
+        # rail-events messages that completed without an ingestor forward
+        # because they cannot form a bank-api statement (instruction echoes
+        # with no account, replay envelopes, statement summaries). Counted
+        # separately from rejections — nothing failed, there was simply
+        # nothing to ingest.
+        self.events_skipped = 0
+        self.last_skip_reason: Optional[str] = None
         self.last_event_at: Optional[str] = None
         self.last_error: Optional[str] = None
+        self.hold_store_error: Optional[str] = None
         self.sb_connected = False
         # RTN (rail-termination-node) surface — classification + callback truth.
         self.rtn_by_class: Dict[str, int] = {}
@@ -87,6 +99,10 @@ class _State:
         self.rtn_early_acks_failed = 0
         # instructionId/endToEndId -> latest observed RTN class
         self.instructions: Dict[str, Dict[str, str]] = {}
+        # instruction keys already registered at universal-settlement
+        # (/rtn/transfers) this process lifetime — registration is
+        # idempotent server-side; the guard only avoids chatter
+        self.rtn_registered: set = set()
         # outbound blocking calls currently holding a worker thread
         self.forwards_in_flight = 0
         # holdId -> hold record. Node-side claims only; each is forwarded to
@@ -98,6 +114,78 @@ class _State:
 
 _state = _State()
 app = FastAPI(title="KoreNet Bank Agent Node", version=__version__)
+
+# ---------------------------------------------------------------------------
+# Hold persistence — holds survive process restarts.
+#
+# Holds were memory-only until 2026-12-11: the 2026-12-06 restart wiped the
+# ALLOC-212/213 escrow blocks delivered on 2026-12-04. Persistence is
+# write-through (atomic tmp+rename) after every evidenced mutation and loaded
+# once at startup. The store only ever holds ingestor-evidenced records —
+# persistence does not widen the evidence contract, it stops evidence-backed
+# state evaporating on restart. HOLD_STORE_PATH="" disables persistence
+# (in-memory, original behaviour); an unwritable/corrupt path is surfaced in
+# /healthz-style state and logs, never silently swallowed.
+# ---------------------------------------------------------------------------
+
+_HOLD_STORE_SCHEMA = 1
+
+
+def _hold_store_path() -> str:
+    return os.environ.get(
+        "HOLD_STORE_PATH", "/data/bank-agent-holds.json"
+    ).strip()
+
+
+def _persist_holds() -> None:
+    path = _hold_store_path()
+    if not path:
+        return
+    payload = {
+        "schema": _HOLD_STORE_SCHEMA,
+        "persistedAt": datetime.now(timezone.utc).isoformat(),
+        "reservations": _state.reservations,
+        "blocks": _state.blocks,
+    }
+    tmp_path = f"{path}.tmp"
+    try:
+        directory = os.path.dirname(path)
+        if directory:
+            os.makedirs(directory, exist_ok=True)
+        with open(tmp_path, "w", encoding="utf-8") as handle:
+            json.dump(payload, handle, indent=1, sort_keys=True)
+        os.replace(tmp_path, path)
+        _state.hold_store_error = None
+    except Exception as exc:  # surfaced, never hidden
+        _state.hold_store_error = f"persist failed: {type(exc).__name__}: {exc}"
+        logger.error("hold store persist failed: %s", exc)
+
+
+def _load_holds() -> None:
+    path = _hold_store_path()
+    if not path or not os.path.exists(path):
+        return
+    try:
+        with open(path, "r", encoding="utf-8") as handle:
+            payload = json.load(handle)
+        if payload.get("schema") != _HOLD_STORE_SCHEMA:
+            raise ValueError(f"unsupported schema {payload.get('schema')!r}")
+        reservations = payload.get("reservations") or {}
+        blocks = payload.get("blocks") or {}
+        if not isinstance(reservations, dict) or not isinstance(blocks, dict):
+            raise ValueError("hold store payload is malformed")
+        _state.reservations.update(reservations)
+        _state.blocks.update(blocks)
+        logger.info(
+            "hold store loaded: %d reservations, %d blocks from %s",
+            len(reservations), len(blocks), path,
+        )
+    except Exception as exc:
+        # Fail visible: the corrupt file is left in place for forensics and
+        # the error is exposed on /healthz rather than masked by an empty
+        # store that would read as "no holds exist".
+        _state.hold_store_error = f"load failed: {type(exc).__name__}: {exc}"
+        logger.error("hold store load failed for %s: %s", path, exc)
 
 # Bound on simultaneous blocking outbound HTTP work. A push burst must not
 # pile an unbounded number of stalled forwards (upstream timeout × retries)
@@ -183,6 +271,34 @@ def _emit_rtn_evidence(
     if rtn.envelope_already_delivered(envelope):
         outcome["callback"] = "DUPLICATE"
         return outcome
+    # Registration-first: universal-settlement correlates evidence against
+    # its transfer store and fails closed on unknown transfers. Register the
+    # crossing idempotently before emitting evidence; a registration failure
+    # never blocks the evidence itself, but is surfaced in the outcome.
+    if instruction_key and instruction_key not in _state.rtn_registered:
+        registration = rtn.build_registration_payload(
+            envelope, cfg.bank_key, cfg.node_id, cid,
+            counterparty_bic="",
+        )
+        if registration is not None:
+            try:
+                reg_result = rtn.register_rtn_transfer(
+                    cfg.universal_settlement_url,
+                    cfg.rtn_registration_path,
+                    registration,
+                )
+                if reg_result["httpStatus"] in (200, 201, 202):
+                    _state.rtn_registered.add(instruction_key)
+                    outcome["registration"] = "REGISTERED"
+                else:
+                    outcome["registration"] = "REJECTED"
+                    outcome["registrationHttpStatus"] = reg_result["httpStatus"]
+            except Exception as exc:
+                outcome["registration"] = "FAILED"
+                outcome["registrationError"] = str(exc)[:200]
+                logger.warning(
+                    "rtn transfer registration failed cid=%s err=%s", cid, exc
+                )
     try:
         result = rtn.post_rtn_evidence(
             cfg.universal_settlement_url, cfg.rtn_evidence_path, envelope
@@ -286,9 +402,10 @@ async def readyz() -> JSONResponse:
     return JSONResponse(
         status_code=200,
         content={
-            "status": "ready" if not gaps else "degraded",
-            "degraded": bool(gaps),
+            "status": "ready" if not gaps and not _state.hold_store_error else "degraded",
+            "degraded": bool(gaps) or bool(_state.hold_store_error),
             "unmetRequirements": gaps,
+            "holdStoreError": _state.hold_store_error,
             "serviceBusConnected": _state.sb_connected,
             # Audit health dimensions — this node type is an internal conduit
             # (no bank credentials by design), so counterpartAuth is explicitly
@@ -346,6 +463,8 @@ def status() -> Dict[str, Any]:
             "eventsReceived": _state.events_received,
             "eventsForwarded": _state.events_forwarded,
             "eventsRejected": _state.events_rejected,
+            "eventsSkipped": _state.events_skipped,
+            "lastSkipReason": _state.last_skip_reason,
             "forwardsInFlight": _state.forwards_in_flight,
             "forwardMaxConcurrent": _FORWARD_MAX_CONCURRENT,
             "lastEventAt": _state.last_event_at,
@@ -824,6 +943,7 @@ async def _create_hold(request: Request, kind: str) -> JSONResponse:
         )
     record["evidenceForwarded"] = True
     store[hold_id] = record
+    _persist_holds()
     _state.events_received += 1
     _state.events_forwarded += 1
     _state.last_event_at = now
@@ -910,6 +1030,7 @@ async def _release_hold(request: Request, kind: str,
         )
     record["status"] = "RELEASED"
     record["releasedAt"] = now
+    _persist_holds()
     _state.events_received += 1
     _state.events_forwarded += 1
     _state.last_event_at = now
@@ -1015,10 +1136,48 @@ async def _sb_loop(cfg: NodeConfig) -> None:
                                 await receiver.complete_message(msg)
                                 continue
                             event["pairing"] = _guard().provenance()
+                            # rail-events carries far more than bank-api
+                            # statement observations: instruction dispatches
+                            # without an account, replay envelopes, statement
+                            # summaries, alert events. Anything that cannot
+                            # form a valid statement doc would earn a certain
+                            # ingestor 422 — and after the delivery budget,
+                            # a dead-letter — for a message that was never
+                            # meant to be ingested. Complete it instead; the
+                            # RTN classification below still runs so the
+                            # observation reaches universal-settlement.
+                            doc = build_statement_doc(
+                                cfg.bank_key, cfg.node_id, event
+                            )
+                            skip_reason = statement_doc_error(doc)
+                            if skip_reason is not None:
+                                _state.events_received += 1
+                                _state.events_skipped += 1
+                                _state.last_skip_reason = (
+                                    f"{skip_reason} "
+                                    f"(eventType={event.get('eventType') or event.get('messageType') or '?'})"
+                                )
+                                logger.info(
+                                    "rail-events message is not a bank-api "
+                                    "statement; completing without ingestor "
+                                    "forward: %s", _state.last_skip_reason,
+                                )
+                                try:
+                                    await asyncio.to_thread(
+                                        _emit_rtn_evidence, cfg, event,
+                                        str(uuid.uuid4()),
+                                    )
+                                except Exception as exc:  # noqa: BLE001
+                                    logger.warning(
+                                        "rtn evidence emit failed for "
+                                        "skipped event: %s", exc,
+                                    )
+                                await receiver.complete_message(msg)
+                                continue
                             result = await asyncio.to_thread(
                                 post_statement,
                                 cfg.ingestor_url, event,
-                                cfg.bank_key, cfg.node_id,
+                                cfg.bank_key, cfg.node_id, doc,
                             )
                             _state.events_received += 1
                             if result["httpStatus"] in (200, 201):
@@ -1082,6 +1241,7 @@ async def _sb_loop(cfg: NodeConfig) -> None:
 @app.on_event("startup")
 async def _startup() -> None:
     cfg = _cfg()
+    _load_holds()
     logger.info(
         "bank-agent-node starting bank=%s sb=%s ingestor=%s",
         cfg.bank_key,

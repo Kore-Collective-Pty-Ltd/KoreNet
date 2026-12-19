@@ -29,7 +29,7 @@ env:
   EXPECTED_RUNNER_PATTERN: '^(Bryan(-[0-9]+)?|FX-[0-9]+)$'
   RESOURCE_GROUP: korenetprod
   AKS_CLUSTER: akskoreneet
-  SERVICE_BUS_NAMESPACE: korenet-servicebus
+  SERVICE_BUS_NAMESPACE: korenet-servicebus-premium
   SCRIPT: Scripts/rb_executor_graph_user_read_bootstrap_001.py
   EXPECTED_CONFIRMATION: 'CONFIRM RUNBOOK EXECUTION: RB-EXECUTOR-GRAPH-USER-READ-BOOTSTRAP-001'
   AZURE_CONFIG_DIR: ${{ github.workspace }}/.azure-${{ github.run_id }}-${{ github.run_attempt }}

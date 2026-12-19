@@ -78,22 +78,4 @@ internal static class TransactionGateTruthGuards
         return await DecisionLedger.AuthorizeAdvancementAsync(
             paymentId, ReleaseScope, ReleaseAction, ct);
     }
-
-    /// <summary>
-    /// Consume <see cref="PaymentTruthDecisionRecord.ReconciliationPermitted"/>:
-    /// classify the release-scope decision history so callers can distinguish
-    /// a reconcilable conflict (the false-brick pattern — release-review
-    /// candidate) from a genuine authority conflict that stays closed.
-    /// </summary>
-    public static async Task<ReleaseReconciliationVerdict> ResolveReleaseReconciliationAsync(
-        string transactionId,
-        string correlationId,
-        CancellationToken ct)
-    {
-        var paymentId = !string.IsNullOrWhiteSpace(transactionId) ? transactionId
-            : !string.IsNullOrWhiteSpace(correlationId) ? correlationId
-            : "UNKNOWN-TRANSACTION";
-        return await ReleaseDecisionReconciliation.ResolveAsync(
-            DecisionLedger, paymentId, ReleaseScope, ct);
-    }
 }

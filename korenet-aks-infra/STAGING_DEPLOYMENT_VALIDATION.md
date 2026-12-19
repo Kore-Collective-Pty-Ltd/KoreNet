@@ -113,7 +113,7 @@ data:
         }
       },
       "ConnectionStrings": {
-        "FabricDb": "Host=postgresql;Port=5432;Database=korenet_fabric;Username=postgres;Password=AT8rjmsuJI"
+        "FabricDb": "Host=postgresql;Port=5432;Database=korenet_fabric;Username=postgres;Password=<redacted:rotate>"
       },
       "Redis": {
         "Host": "redis-master.default.svc.cluster.local",
@@ -139,7 +139,7 @@ data:
         }
       },
       "ConnectionStrings": {
-        "DefaultConnection": "Host=postgresql;Port=5432;Database=korenet;Username=postgres;Password=AT8rjmsuJI"
+        "DefaultConnection": "Host=postgresql;Port=5432;Database=korenet;Username=postgres;Password=<redacted:rotate>"
       },
       "FabricGrpc": {
         "Endpoint": "http://fabric-data.default.svc.cluster.local:50051"

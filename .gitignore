@@ -172,6 +172,7 @@ _verify_main/
 
 # Ephemeral ACR/kubectl patch payloads and build contexts (may embed secrets)
 .acr-*
+.acrctx-*
 
 # Local SQLite/dev database files - state must live in Azure SQL / Service Bus,
 # never in the repo. (korenet_monitoring.db, korenet_security.db,
@@ -208,3 +209,16 @@ Infrastructure/helm/korenet-umbrella/rendered*.yaml
 .vp-ctx/
 .wave26-ctx/
 .wave27-modctx/
+
+# kubectl/live-cluster dumps carry literal env credentials; never commit them
+# (see korenet-vault-errors correlationId 7d2c1a4e-5b3f-4c8a-9e61-2f0b8d4a7c15).
+/deploys_fresh.json
+/deploys*.json
+/*-dump.json
+# Locally generated mTLS/CA material (keys, PFX passwords) - never commit
+.certs/
+# Never commit PFX passphrases
+**/PFX_PASSPHRASE*
+# Runbook executor local scratch
+Tools/runbook-executor/tmp/
+Complete_Investec_Deliverables_Final/Login_Credentials/

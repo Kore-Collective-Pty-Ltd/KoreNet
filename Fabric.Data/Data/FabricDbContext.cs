@@ -1,4 +1,4 @@
-﻿using Fabric.Data.Entities;
+using Fabric.Data.Entities;
 using Fabric.Data.Entities.Ops;
 using Fabric.Data.Entities.PostSettlement;
 using Fabric.Data.Entities.Dashboard;
@@ -50,6 +50,7 @@ namespace Fabric.Data.Data
         public DbSet<ULLSnapshotEntity> ULLSnapshots { get; set; }
         public DbSet<StagedTransactionEntity> StagedTransactions { get; set; }
         public DbSet<SettlementTransactionEntity> SettlementTransactions { get; set; }
+        public DbSet<GlAccountMappingEntity> GlAccountMappings { get; set; }
         public DbSet<TransferHoldEntity> TransferHolds { get; set; }
 
         public DbSet<KoreSequence> KoreSequences { get; set; }
@@ -835,6 +836,15 @@ namespace Fabric.Data.Data
 
             model.Entity<NostroAccountEntity>()
                 .HasIndex(n => new { n.VaultId, n.Currency });
+
+            model.Entity<GlAccountMappingEntity>()
+                .HasIndex(g => new { g.MappingType, g.Currency, g.IsActive });
+
+            model.Entity<GlAccountMappingEntity>()
+                .HasIndex(g => new { g.PaymentReference, g.Currency, g.IsActive });
+
+            model.Entity<GlAccountMappingEntity>()
+                .HasIndex(g => new { g.BankCode, g.Currency, g.IsActive });
 
             model.Entity<NostroPaymentAuthorizationEntity>()
                 .HasKey(a => a.AuthorizationId);
@@ -3719,12 +3729,6 @@ namespace Fabric.Data.Data
                 entity.HasIndex(e => e.EventType);
                 entity.HasIndex(e => e.OccurredAt);
             });
-
-            // Migrated module domains contribute their entity configuration via
-            // IEntityTypeConfiguration<T> classes under Data/Configuration — one
-            // file set per module, discovered automatically so the shared context
-            // file is never edited for a fold-in. Must run before the SQL Server
-            // post-pass below so those entities' store types are rewritten too.
 
             // KORE-TRANSFER-HOLD-MANAGEMENT-V2 — transfer holds live in the
             // settlement schema so revalidation reads one consistent domain.

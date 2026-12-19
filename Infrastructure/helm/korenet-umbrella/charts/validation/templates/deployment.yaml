@@ -4,6 +4,7 @@ metadata:
   name: {{ include "validation.fullname" . }}
   labels: {{ include "validation.labels" . | nindent 4 }}
 spec:
+  revisionHistoryLimit: {{ .Values.revisionHistoryLimit | default 2 }}
   {{- if not .Values.autoscaling.enabled }}
   replicas: {{ .Values.replicaCount }}
   {{- end }}
@@ -29,6 +30,8 @@ spec:
             mountPath: /config/sentinel
             readOnly: true
         env:
+          - name: SweepWorkers__AckRetrieval__Enabled
+            value: "false"
           - name: VECTOR_ZULU_JWT_SECRET
             valueFrom:
               secretKeyRef:
@@ -87,13 +90,8 @@ spec:
           - name: ConnectionStrings__FabricDb
             valueFrom:
               secretKeyRef:
-                name: korenet-postgres-conn
-                key: ConnectionStrings__FabricDb
-          - name: ConnectionStrings__PostgresConnection
-            valueFrom:
-              secretKeyRef:
                 name: korenet-secrets
-                key: postgres-connection-string
+                key: database-connection-string
           - name: ConnectionStrings__FabricSqlDb
             valueFrom:
               secretKeyRef:
@@ -103,11 +101,6 @@ spec:
             value: sqlserver
           - name: FABRIC_DB_PROVIDER
             value: sqlserver
-          - name: POSTGRES_CONNECTION_STRING
-            valueFrom:
-              secretKeyRef:
-                name: korenet-secrets
-                key: postgres-connection-string
           - name: ENCRYPTION_KEY
             valueFrom:
               secretKeyRef:

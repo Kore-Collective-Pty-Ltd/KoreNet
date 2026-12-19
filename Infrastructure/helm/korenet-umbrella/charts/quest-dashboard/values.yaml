@@ -71,23 +71,19 @@ startupProbe:
   failureThreshold: 12
   timeoutSeconds: 5
 ingress:
-  enabled: true
+  enabled: false
   className: nginx
   annotations: {}
   tls:
     - hosts:
         - quest.korenet.cloud
   hosts:
-    - host: quest.korenet.cloud
-      paths:
-        - path: /
-          pathType: Prefix
 metrics:
   enabled: false
   path: /metrics
   port: 9090
 autoscaling:
   enabled: false
-  minReplicas: 1
+  minReplicas: 2
   maxReplicas: 4
   targetCPUUtilizationPercentage: 80

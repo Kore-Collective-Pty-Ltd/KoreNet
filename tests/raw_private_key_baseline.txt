@@ -16,5 +16,4 @@ execute_all_six_correct_lick_key.py:337
 execute_all_six_with_standard_lick.py:428
 execute_transfers_internal.py:11
 execute_via_toolbox.py:12
-generate_ethereum_pacs008_alchemy.py:68
 sign_pacs008_with_tron_key.py:126
