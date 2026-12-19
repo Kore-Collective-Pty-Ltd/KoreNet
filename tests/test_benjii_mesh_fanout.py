@@ -577,3 +577,26 @@ def test_fabric_mirror_table_missing_degrades_honestly_without_failing():
     assert "mirror-table-not-migrated" in mirror["reason"]
     # no raw text inside the failure evidence either
     assert "corridor liquidity" not in json.dumps(mirror)
+
+
+def test_batch_evidence_carries_lane_and_mirror_table_privacy_safe():
+    binding = _FakeFabricCapture()
+    fo = _fabric_fanout(binding)
+    entry = _entry("batch lane probe text")
+    entry["metadata"] = {"sensitivity": "operational-public"}
+    out = fo.fan_out_batch([entry], correlation_id="corr-batch")
+    ev = out["results"][0]["fabricMirror"]
+    assert ev["lane"] == "full-text"
+    assert ev["mirrorTable"]["written"] is True
+    assert ev["mirrorTable"]["lane"] == "full-text"
+    # privacy: the batch evidence never carries raw memory text anywhere
+    assert "batch lane probe text" not in json.dumps(out)
+
+
+def test_batch_evidence_hash_only_for_unclassified():
+    binding = _FakeFabricCapture()
+    fo = _fabric_fanout(binding)
+    out = fo.fan_out_batch([_entry("unclassified batch text")])
+    ev = out["results"][0]["fabricMirror"]
+    assert ev["lane"] == "hash-only"
+    assert "unclassified batch text" not in json.dumps(out)
