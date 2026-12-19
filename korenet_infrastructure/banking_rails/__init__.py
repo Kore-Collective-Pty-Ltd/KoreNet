@@ -50,7 +50,6 @@ from .goldman_sachs_connector import GoldmanSachsConnector
 from .international_connector import InternationalConnector
 from .investec_connector import InvestecConnector
 from .jpmorgan_connector import JPMorganConnector
-from .korenet_sa_connector import KoreNetSAConnector
 from .mt940_parser import Mt940ParseError, parse_mt940, parse_mt940_statements
 from .nedbank_connector import NedbankConnector
 from .pnc_connector import PNCConnector
@@ -114,7 +113,6 @@ __all__ = [
     "CollectedFile",
     "LedgerSyncResult",
     "InvestecConnector",
-    "KoreNetSAConnector",
     "ABSAConnector",
     "AkoPayConnector",
     "FNBConnector",

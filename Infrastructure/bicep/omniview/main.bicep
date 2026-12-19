@@ -31,7 +31,7 @@ param appInsightsName string = 'korenet-insights'
 param redisCacheName string = 'korenet-redis'
 
 @description('Service Bus namespace name')
-param serviceBusNamespaceName string = 'korenet-servicebus-premium'
+param serviceBusNamespaceName string = 'korenet-servicebus'
 
 @description('Storage account name')
 param storageAccountName string = 'korenetstorage'

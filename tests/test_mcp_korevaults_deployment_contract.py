@@ -24,7 +24,7 @@ def test_korevaults_deployment_is_immutable_available_and_fail_closed():
     assert env["KORENET_API_URL"]["value"] == "https://api.korenet.cloud"
     assert (
         env["SERVICE_BUS_NAMESPACE_FQDN"]["value"]
-        == "korenet-sbus-alias.servicebus.windows.net"
+        == "korenet-servicebus.servicebus.windows.net"
     )
     assert env["KORENET_CLIENT_CERT_FILE"]["value"].endswith("/tls.crt")
     assert env["KORENET_CA_FILE"]["value"] == ""

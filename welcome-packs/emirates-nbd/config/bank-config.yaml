@@ -1,25 +1,38 @@
 bank:
-  name: "Emirates NBD Bank PJSC"
-  swiftCode: "EBILAEAD"
-  branchCode: ""
-  country: "AE"
-  currency: "AED"
-  jurisdiction: "CBUAE"
+  bankCode: ENBD
+  name: Emirates NBD Bank PJSC
+  swiftCode: EBILAEAD
+  routingCode: "302620122"
+  bicValidationState: PENDING_BANK_CONFIRMATION
+  branchCode: PENDING_BANK_CONFIRMATION
+  country: AE
+  currency: AED
+  jurisdiction: CBUAE
+  riskClass: MEDIUM
+  slaPostingMaxHours: 12
+  earlyEscalationEnabled: false
 
 integration:
-  apiEndpoint: "https://api.korenet.cloud"
-  vaultType: "INSTITUTIONAL"
-  complianceLevel: "TIER_1_INSTITUTIONAL"
-  weeklyLimit: 500000000.00
+  portal: https://nbd.korenet.cloud
+  apiEndpoint: https://api.korenet.cloud
+  productionEnabled: false
+  activationState: PENDING_BANK_INPUT
+  vaultType: INSTITUTIONAL
+  vaultLinkMode: MAKER_CHECKER_REQUEST
+  complianceLevel: TIER_1_REGIONAL
   multiSigThreshold: 2
+  credentialCatalog: ../../../config/banks/emirates-banks.yaml
+  deploymentManifest: ../../../Infrastructure/k8s/korenet-portal/deployment.yaml
 
 paymentRails:
-  - type: "SWIFT"
-    enabled: true
-  - type: "RTGS"
-    enabled: true
-  - type: "INTRA_BANK_BOOK_TRANSFER"
-    enabled: true
+  - {type: UAEFTS_RTGS, enabled: false, state: PENDING_BANK_CREDENTIALS}
+  - {type: UAE_IPP, enabled: false, state: PENDING_BANK_CREDENTIALS}
+  - {type: SWIFT, enabled: false, state: PENDING_BANK_CREDENTIALS}
+  - {type: H2H_FILE, enabled: false, state: PENDING_BANK_CREDENTIALS}
+  - {type: OPEN_BANKING, enabled: false, state: PENDING_BANK_CREDENTIALS}
 
-# Owner-instructed onboarding 2026-12-10 (UAE batch). Bank-side identifiers
-# PENDING_BANK_ISSUE. Hydration owner-declared registry seeding.
+regulators: [CBUAE]
+
+branding:
+  primaryColorHex: "#003366"
+  secondaryColorHex: "#FFD700"

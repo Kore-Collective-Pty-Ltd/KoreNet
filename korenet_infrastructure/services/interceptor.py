@@ -170,7 +170,6 @@ class KorePaymentInterceptor:
         urgency: str = "normal",
         banking_rail: Optional[BankingRailType] = None,
         bank_slip_data: Optional[Dict[str, Any]] = None,
-        rail_transport: str = "",
     ) -> Transaction:
         """
         Process a payment through the complete KoreNet pipeline.
@@ -511,7 +510,6 @@ class KorePaymentInterceptor:
                     remittance_info=f"KoreNet payment {kore_id} UETR {txn.uetr}",
                     rail_type=banking_rail or BankingRailType.PASA_EFT,
                     urgency=urgency,
-                    transport=rail_transport or "",
                 )
                 rail_response = self.rail_dispatcher.dispatch_payment(
                     rail_request, rail_override=banking_rail

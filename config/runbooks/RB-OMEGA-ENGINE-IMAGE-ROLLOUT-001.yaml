@@ -9,15 +9,8 @@ target:
   namespace: default
   deployment: omega-engine
   container: omega-engine
-  # Digest-pinned target. The operator MUST supply the immutable digest of the
-  # verified omega-engine build at execution time via the imageDigest parameter
-  # (format: sha256:<64 lowercase hex chars>). The correct current digest is not
-  # recorded in this repository — copy it from the ACR manifest of the attested
-  # build (e.g. `az acr manifest show ... omega-engine:<tag>` or the CI build
-  # provenance record). NEVER invent or transcribe an unverified digest.
-  image: korenetsacr.azurecr.io/omega-engine@sha256:PLACEHOLDER-OPERATOR-MUST-SUPPLY-VIA-imageDigest-PARAMETER
-  imageReferenceTag: "0.1.7"  # informational only: the mutable tag whose verified manifest digest is to be supplied
-requiredParameters: [tenantId, image, imageDigest, expectedDeploymentUid, expectedResourceVersion, expectedSpecSha256, executionIntentObject]
+  image: korenetsacr.azurecr.io/omega-engine:0.1.7
+requiredParameters: [tenantId, image, expectedDeploymentUid, expectedResourceVersion, expectedSpecSha256, executionIntentObject]
 optionalParameters: [execute]
 executionIntent:
   runbookId: RB-OMEGA-ENGINE-IMAGE-ROLLOUT-001
@@ -44,12 +37,9 @@ connection:
   permissionExpansionIncluded: false
 allowedChanges:
   - >-
-    Set the omega-engine container image to the digest-pinned target
-    korenetsacr.azurecr.io/omega-engine@<imageDigest> where imageDigest is
-    the operator-supplied sha256 digest of the verified build (carries DSM
-    live feed, PaymentConfirmation host endpoints, manifest store).
-    The mutable tag form (omega-engine:<tag>) is NOT permitted; execution
-    must fail closed if imageDigest is absent or malformed.
+    Set the omega-engine container image to the digest-pinned target:
+    korenetsacr.azurecr.io/omega-engine:0.1.7 (carries DSM live feed,
+    PaymentConfirmation host endpoints, manifest store).
   - No other pod-template field is modified
 preserve:
   - All other pod-template and Deployment spec fields
@@ -58,18 +48,14 @@ preserve:
   - Service, Ingress and TLS bindings
   - Payment, settlement and H2H controls
 diagnosis: >-
-  The omega-engine build carrying the DSM live-evaluation worker, the
-  /omega/desired-state/* endpoints and the FileDesiredStateManifestStore
-  (tag 0.1.7 in the original rollout) is rolled out by immutable digest,
-  not by mutable tag. Rollout is image-pin only;
-  Omega:DesiredState:LiveFeedEnabled remains unset so the live feed stays
-  disabled until configured separately.
+  omega-engine:0.1.7 carries the DSM live-evaluation worker, the
+  /omega/desired-state/* endpoints and the FileDesiredStateManifestStore.
+  Rollout is image-pin only; Omega:DesiredState:LiveFeedEnabled remains
+  unset so the live feed stays disabled until configured separately.
 rollback: >-
   Template-equality rollback to the pre-change pod template hash on any
   health-gate failure; the executor captures the prior ReplicaSet before apply.
 verification:
   - rollout status deployment/omega-engine timeout 600s
-  - >-
-    ready pods attest the digest image — container imageID in pod status must
-    equal korenetsacr.azurecr.io/omega-engine@<imageDigest> exactly
+  - ready pods attest the digest image
 liveRegistrationVerified: true

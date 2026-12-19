@@ -75,11 +75,7 @@ def _anon_financial_controllers(root: Path, report: DriftReport) -> None:
         if text is None or "AllowAnonymous" not in text:
             continue
         lines = text.splitlines()
-        for index, raw_line in enumerate(lines):
-            # Strip line comments first: documentation that *mentions*
-            # [AllowAnonymous] (e.g. "// used to be [AllowAnonymous]") is not an
-            # attribute and must not produce a finding.
-            line = raw_line.split("//", 1)[0]
+        for index, line in enumerate(lines):
             if not _ALLOW_ANON.search(line):
                 continue
             # Walk forward past further attributes and comments to the next real

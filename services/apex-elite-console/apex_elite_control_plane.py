@@ -44,7 +44,7 @@ import urllib.error
 import urllib.request
 import uuid
 from datetime import datetime, timezone
-from typing import Any, Dict, List, Optional, Tuple
+from typing import Any, Dict, List, Optional
 
 logger = logging.getLogger("korenet.apex_elite_control_plane")
 
@@ -207,56 +207,6 @@ def _http_get(url: str, *, timeout: float = 5.0) -> Optional[Dict[str, Any]]:
             return {"status": "ok", "bodyPreview": body[:200]}
     except Exception:
         return None
-
-
-def _http_get_detailed(
-    url: str, *, timeout: float = 5.0
-) -> Tuple[Optional[int], Optional[Dict[str, Any]], Optional[str]]:
-    """GET JSON with upstream status/error detail preserved.
-
-    ``_http_get`` intentionally collapses all failures to ``None`` for simple
-    dependency probes. Lookup-style callers need to distinguish a definitive
-    upstream 404 from an unreachable or failing dependency, so this helper
-    keeps the transport outcome explicit without changing that legacy probe
-    contract.
-    """
-    headers: Dict[str, str] = {"Accept": "application/json"}
-    if _is_korenet_api_url(url):
-        headers.update(_lick_headers())
-    req = urllib.request.Request(url, method="GET", headers=headers)
-
-    def _parse_body(raw: str, content_type: str, success: bool) -> Optional[Dict[str, Any]]:
-        if "application/json" in (content_type or ""):
-            try:
-                parsed = json.loads(raw)
-            except (TypeError, ValueError):
-                return None
-            if isinstance(parsed, dict):
-                return parsed
-            return {"value": parsed}
-        return {
-            "status": "ok" if success else "http-error",
-            "bodyPreview": raw[:200],
-        }
-
-    try:
-        with urllib.request.urlopen(
-            req, timeout=timeout, context=_ssl_context_for(url)
-        ) as resp:
-            body = resp.read(16384).decode("utf-8", errors="replace")
-            payload = _parse_body(body, resp.headers.get("Content-Type") or "", True)
-            if payload is None:
-                return resp.status, None, "invalid-json-response"
-            return resp.status, payload, None
-    except urllib.error.HTTPError as exc:
-        try:
-            body = exc.read(16384).decode("utf-8", errors="replace")
-            payload = _parse_body(body, exc.headers.get("Content-Type") or "", False)
-        except Exception:
-            payload = None
-        return exc.code, payload, f"http-{exc.code}"
-    except Exception as exc:
-        return None, None, type(exc).__name__
 
 
 def _http_post(url: str, payload: Dict, *, timeout: float = 10.0) -> Dict[str, Any]:
@@ -2178,40 +2128,10 @@ class TrackingTracingControlPlane:
 
     def get_uetr(self, uetr: str) -> Dict[str, Any]:
         if uetr in self._uetr_registry:
-            return {**self._uetr_registry[uetr], "lookup_source": "local-registry"}
+            return self._uetr_registry[uetr]
         api_url = _env("KORENET_API_URL", "http://korenet-api:8080").rstrip("/")
-        status_code, result, error = _http_get_detailed(
-            f"{api_url}/api/v1/uetr/search/{uetr}", timeout=5
-        )
-        if result is not None:
-            lookup = dict(result)
-            lookup.setdefault("uetr", uetr)
-            lookup["lookup_source"] = "korenet-api"
-            lookup["upstream_status_code"] = status_code
-            if result.get("found") is True:
-                lookup.setdefault("status", lookup.get("koreStatus") or "FOUND")
-            elif result.get("found") is False:
-                lookup["status"] = "NOT_FOUND"
-            elif status_code == 404 and lookup.get("status") in (None, "http-error"):
-                lookup["status"] = "NOT_FOUND"
-            elif status_code is not None and not 200 <= status_code < 300:
-                lookup.setdefault("status", "UPSTREAM_ERROR")
-            return lookup
-        if status_code is not None:
-            return {
-                "uetr": uetr,
-                "status": "UPSTREAM_ERROR",
-                "lookup_source": "korenet-api",
-                "upstream_status_code": status_code,
-                "error": error or f"http-{status_code}",
-            }
-        return {
-            "uetr": uetr,
-            "status": "LOOKUP_UNAVAILABLE",
-            "lookup_source": "korenet-api",
-            "upstream_status_code": None,
-            "error": error or "upstream-unavailable",
-        }
+        result = _http_get(f"{api_url}/api/v1/uetr/{uetr}", timeout=5)
+        return result or {"uetr": uetr, "status": "NOT_FOUND"}
 
     def emit_trace(
         self, domain: str, operation: str, details: Optional[Dict[str, Any]] = None
@@ -3762,27 +3682,6 @@ class ApexEliteMasterControlPlane:
         @app.route("/api/apex-elite/tracking")
         def api_apex_elite_tracking():
             return _flask_jsonify(cp.tracking.get_status())
-
-        @app.route("/api/apex-elite/tracking/uetr/<uetr>")
-        def api_apex_elite_tracking_uetr(uetr: str):
-            try:
-                uuid.UUID(uetr)
-            except (ValueError, AttributeError, TypeError):
-                return _flask_jsonify({"error": "invalid UETR format", "uetr": uetr}), 400
-            return _flask_jsonify(cp.tracking.get_uetr(uetr))
-
-        @app.route("/api/apex-elite/tracking/uetr", methods=["POST"])
-        def api_apex_elite_tracking_register_uetr():
-            from flask import request as _req
-
-            body = _req.get_json(silent=True) or {}
-            uetr = str(body.get("uetr") or "").strip()
-            try:
-                uuid.UUID(uetr)
-            except (ValueError, AttributeError, TypeError):
-                return _flask_jsonify({"error": "invalid UETR format", "uetr": uetr}), 400
-            metadata = body.get("metadata") if isinstance(body.get("metadata"), dict) else {}
-            return _flask_jsonify(cp.tracking.register_uetr(uetr, metadata))
 
         @app.route("/api/apex-elite/operators")
         def api_apex_elite_operators():

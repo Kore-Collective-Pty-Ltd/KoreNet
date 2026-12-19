@@ -178,20 +178,6 @@ superNodeApi.MapGet("/command-center", (HttpContext context, ISuperNodeCommandCe
 })
 .WithName("GetSuperNodeCommandCenter");
 
-superNodeApi.MapGet("/topology", (HttpContext context, ISuperNodeCommandCenterService centre) =>
-{
-    var correlationId = context.Response.Headers[SuperNodeCorrelation.Header].ToString();
-    var result = centre.Load(correlationId);
-    if (!result.Available)
-    {
-        return Results.Json(new { status = "UNAVAILABLE", error = result.Error, correlationId }, statusCode: 503);
-    }
-    return result.Snapshot!.OmegaTopology is null
-        ? Results.Json(new { status = "UNAVAILABLE", error = "Snapshot does not contain korenet.omega-topology/v1", correlationId }, statusCode: 503)
-        : Results.Ok(result.Snapshot.OmegaTopology);
-})
-.WithName("GetOmegaTopology");
-
 superNodeApi.MapGet("/nodes/{nodeId}", (HttpContext context, ISuperNodeCommandCenterService centre, string nodeId) =>
 {
     var correlationId = context.Response.Headers[SuperNodeCorrelation.Header].ToString();

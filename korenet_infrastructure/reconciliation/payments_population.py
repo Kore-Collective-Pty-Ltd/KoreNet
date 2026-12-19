@@ -139,7 +139,7 @@ class PopulationExecutor:
     claim/insert make concurrent executions idempotent per UETR.
     """
 
-    def __init__(self, connection) -> None:  # connection: async SQL adapter (e.g. _AsyncSqlConn)
+    def __init__(self, connection) -> None:  # connection: asyncpg-shaped (e.g. _AsyncSqlConn)
         self._conn = connection
 
     async def execute(

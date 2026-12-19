@@ -70,7 +70,7 @@
     },
     {
       "ref": "config/desired-state/cluster-westeurope.banks.json",
-      "sha256": "909b6b401cac7ab5527ffe37d95e44522b7019cee0290842545463e32261bdfe",
+      "sha256": "597b0a7cc704758407b3dc38ba6499935e4368cedee077f8d9b033802969b5c0",
       "kind": "desired-state-bank-desk",
       "pointer": "Components[Name=idbi-agent-node]"
     }
@@ -85,15 +85,15 @@
   "routing": {
     "subject": "usettl.member.node.state",
     "partitionKey": "idbi",
-    "namespace": "korenet-servicebus-premium",
+    "namespace": "korenet-servicebus",
     "topic": "usettl-member-events",
     "messageIdSource": "eventId",
     "publishState": "PUBLISHABLE",
     "topicNote": "Provisioned by infra/bicep/usettl-member-servicebus.bicep; publish receipts are recorded under artifacts/usettl/member-envelope-publish."
   },
-  "eventId": "6a8d7ec0-3a07-51c3-a50e-f4572c0e94ee",
-  "eventTimeUtc": "2026-12-18T04:22:56Z",
-  "correlationId": "02ea1dd8-82a9-544c-b8ba-28eafe44501d",
-  "runId": "76cc7c42-2db9-567e-8697-01832f558108",
-  "idempotencyKey": "83fae7e5b625c4bd57b0be36d3043a9d200ca5131fdea20ca98976f6619aed9b"
+  "eventId": "97f57428-0b9b-5739-87ee-632180523e73",
+  "eventTimeUtc": "2026-11-29T13:07:38Z",
+  "correlationId": "19515f35-59be-5d33-aa7c-3fd7dedcc56d",
+  "runId": "feaaaa15-ef37-5aaf-84ee-6c146e53671a",
+  "idempotencyKey": "ea3c7e0912d5f68919d64499451270bf37bcc854cabf8cc01f9285555caa4c01"
 }

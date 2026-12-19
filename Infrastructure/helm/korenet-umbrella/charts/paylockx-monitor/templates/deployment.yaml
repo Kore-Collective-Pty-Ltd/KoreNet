@@ -11,7 +11,6 @@ metadata:
     app.kubernetes.io/version: "1.0.0"
     app.kubernetes.io/managed-by: Helm
 spec:
-  revisionHistoryLimit: {{ .Values.revisionHistoryLimit | default 2 }}
   replicas: 1
   selector:
     matchLabels:
@@ -32,8 +31,6 @@ spec:
               containerPort: 8080
               protocol: TCP
           env:
-            - name: SweepWorkers__AckRetrieval__Enabled
-              value: "false"
             - name: ENVIRONMENT
               value: production
             - name: PORT
@@ -103,8 +100,13 @@ spec:
             - name: ConnectionStrings__FabricDb
               valueFrom:
                 secretKeyRef:
+                  name: korenet-postgres-conn
+                  key: ConnectionStrings__FabricDb
+            - name: ConnectionStrings__PostgresConnection
+              valueFrom:
+                secretKeyRef:
                   name: korenet-secrets
-                  key: database-connection-string
+                  key: postgres-connection-string
             - name: ConnectionStrings__FabricSqlDb
               valueFrom:
                 secretKeyRef:
@@ -114,6 +116,11 @@ spec:
               value: sqlserver
             - name: FABRIC_DB_PROVIDER
               value: sqlserver
+            - name: POSTGRES_CONNECTION_STRING
+              valueFrom:
+                secretKeyRef:
+                  name: korenet-secrets
+                  key: postgres-connection-string
             - name: ENCRYPTION_KEY
               valueFrom:
                 secretKeyRef:

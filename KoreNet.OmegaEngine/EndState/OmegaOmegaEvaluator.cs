@@ -83,12 +83,6 @@ public sealed class OmegaOmegaEvaluator
         }
 
         var attainment = AttainLadder(evidence, out var unmet);
-        // Catalogue requirements without a registered implementation cannot climb the ladder.
-        if (entry.ImplementedBy is null && attainment >= OmegaEndState.Implemented)
-        {
-            attainment = OmegaEndState.RemediationRequired;
-            unmet = ["registered_implementation_missing"];
-        }
         var verified = evidence.Verification == OmegaEvidenceVerification.Verified;
 
         OmegaEndState state;

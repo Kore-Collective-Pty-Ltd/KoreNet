@@ -2,7 +2,6 @@ using FluentAssertions;
 using KoreNet.AzureSql.Entities.Omega;
 using KoreNet.AzureSql.Grpc;
 using KoreNet.AzureSql.Omega;
-using KoreNet.AzureSql.Security;
 using KoreNet.AzureSql.Services;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging.Abstractions;
@@ -39,8 +38,7 @@ public class OmegaEvidenceGateTests
         var db = new KoreNetSqlDbContext(options);
         var svc = new OmegaCertificationGrpcService(
             db, new HmacOmegaSealSigner(Key, "mqsga-auditor"),
-            NullLogger<OmegaCertificationGrpcService>.Instance,
-            CertificationBoundarySecurity.AllowUnauthenticated);
+            NullLogger<OmegaCertificationGrpcService>.Instance);
         var ctx = TestServerCallContext.Create();
 
         // A capability profile as seeded — pointing at the real OmegaEngine.
@@ -70,28 +68,6 @@ public class OmegaEvidenceGateTests
                 CapabilityId = cap.CapabilityId,
                 EvidenceType = ev.EvidenceType,
                 Dimension = ev.Dimension ?? string.Empty,
-                Provenance = "INTERNAL_GENERATED",
-                Sha256 = ev.Sha256,
-                Uri = ev.Uri,
-                Scope = ev.Scope,
-                Producer = "omega-evidence-collector",
-                RetentionPolicy = "RELEASE_SCOPED",
-                IssuedAt = DateTimeOffset.UtcNow.ToString("O"),
-            }, ctx);
-        }
-
-        // F04: a PASS recomputes over evidence tagged to ITS dimension (plus
-        // capability-wide evidence). The collected source hash is tagged C01,
-        // so C02 — the integrity of what that source produced — needs its own
-        // dimension-tagged row. The same real bytes stand for both: the file's
-        // hash is the integrity evidence here, honestly tagged.
-        foreach (var ev in collected)
-        {
-            await svc.SubmitOmegaEvidence(new SubmitOmegaEvidenceRequest
-            {
-                CapabilityId = cap.CapabilityId,
-                EvidenceType = ev.EvidenceType,
-                Dimension = OmegaDimension.SourceCodeIntegrity,
                 Provenance = "INTERNAL_GENERATED",
                 Sha256 = ev.Sha256,
                 Uri = ev.Uri,

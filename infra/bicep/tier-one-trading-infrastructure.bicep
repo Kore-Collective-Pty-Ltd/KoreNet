@@ -13,7 +13,7 @@ param kubernetesNamespace string = 'default'
 param serviceAccountName string = 'tier-one-trading'
 
 @description('Existing Azure Service Bus namespace.')
-param serviceBusNamespaceName string = 'korenet-servicebus-premium'
+param serviceBusNamespaceName string = 'korenet-servicebus'
 
 @description('Existing Key Vault containing the Teams webhook secret.')
 param keyVaultName string = 'koreconfigsa'

@@ -36,17 +36,11 @@ public static class StpStates
     public static readonly IReadOnlyDictionary<string, int> StateOrder =
         AllStates.Select((s, i) => (s, i)).ToDictionary(x => x.s, x => x.i);
 
-    /// <summary>
-    /// Forward transition allowed; exception states reachable from any non-final state.
-    /// RECONCILING (non-terminal exception) may rejoin the forward machine when
-    /// evidence resolution proves the original outcome — it is never a dead end.
-    /// </summary>
+    /// <summary>Forward transition allowed; exception states reachable from any non-final state.</summary>
     public static bool CanTransition(string from, string to)
     {
         if (StpExceptionStates.IsException(to))
             return from != FINAL && !StpExceptionStates.IsException(from);
-        if (from == StpExceptionStates.RECONCILING)
-            return StateOrder.ContainsKey(to) && to != RECEIVED;
         if (!StateOrder.TryGetValue(from, out var f) || !StateOrder.TryGetValue(to, out var t))
             return false;
         return t == f + 1;

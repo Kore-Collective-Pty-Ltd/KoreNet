@@ -16,7 +16,6 @@ spec:
         {{- toYaml . | nindent 8 }}
         {{- end }}
       labels: {{ include "settlement-authority.labels" . | nindent 8 }}
-        azure.workload.identity/use: "true"
         {{- with .Values.podLabels }}
         {{- toYaml . | nindent 8 }}
         {{- end }}
@@ -32,11 +31,7 @@ spec:
         - name: {{ .Chart.Name }}
           securityContext:
             {{- toYaml .Values.securityContext | nindent 12 }}
-          {{- if .Values.image.digest }}
-          image: "{{ .Values.image.repository }}@{{ .Values.image.digest }}"
-          {{- else }}
           image: "{{ .Values.image.repository }}:{{ .Values.image.tag | default .Chart.AppVersion }}"
-          {{- end }}
           imagePullPolicy: {{ .Values.image.pullPolicy }}
           ports:
             - name: http
@@ -102,8 +97,21 @@ spec:
                 secretKeyRef:
                   name: korenet-secrets
                   key: SERVICEBUS_CONNECTION_STRING
+            - name: AZURE_TENANT_ID
+              valueFrom:
+                secretKeyRef:
+                  name: korenet-secrets
+                  key: azure-tenant-id
+            - name: AZURE_CLIENT_ID
+              valueFrom:
+                secretKeyRef:
+                  name: korenet-secrets
+                  key: azure-client-id
             - name: AZURE_CLIENT_SECRET
-              value: ""
+              valueFrom:
+                secretKeyRef:
+                  name: korenet-secrets
+                  key: MicrosoftGraph__ClientSecret
             - name: ConnectionStrings__ServiceBus
               valueFrom:
                 secretKeyRef:
@@ -163,20 +171,6 @@ spec:
                 secretKeyRef:
                   name: korenet-secrets
                   key: MicrosoftGraph__ClientSecret
-            {{- if (.Values.swiftGpi | default dict).enabled }}
-            - name: SwiftGpi__ApiKey
-              valueFrom:
-                secretKeyRef:
-                  name: {{ .Values.swiftGpi.secretName }}
-                  key: {{ .Values.swiftGpi.apiKeySecretKey }}
-                  optional: {{ .Values.swiftGpi.optional | default false }}
-            - name: SWIFT_GPI_API_KEY
-              valueFrom:
-                secretKeyRef:
-                  name: {{ .Values.swiftGpi.secretName }}
-                  key: {{ .Values.swiftGpi.apiKeySecretKey }}
-                  optional: {{ .Values.swiftGpi.optional | default false }}
-            {{- end }}
           volumeMounts:
             - name: krpt-config
               mountPath: /config/krpt

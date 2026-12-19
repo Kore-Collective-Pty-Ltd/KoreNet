@@ -6,7 +6,7 @@ koreconfigsa via env vars (set by fcmo_env.sh).
 
 Required env vars (from koreconfigsa):
   SERVICE_BUS_CONNECTION_STRING   — Azure Service Bus namespace connection string
-  SERVICE_BUS_NAMESPACE           — FQDN  e.g. korenet-sbus-alias.servicebus.windows.net
+  SERVICE_BUS_NAMESPACE           — FQDN  e.g. korenet-servicebus.servicebus.windows.net
   TEAMS_WEBHOOK_<CHANNEL>        — one per Teams channel (see TeamsGraphIntegration)
 
 Topic → Teams channel routing:

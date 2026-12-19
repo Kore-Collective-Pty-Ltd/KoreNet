@@ -49,7 +49,7 @@ data:
   FNB_TLS_MODE: "tls1.2+"
   FNB_MTLS_MODE: "optional"
 
-  # Service Bus routing — existing korenet-servicebus-premium topics. No per-bank topic
+  # Service Bus routing — existing korenet-servicebus topics. No per-bank topic
   # sprawl: routing is by eventType + bankId via subscription filters.
   FNB_SERVICE_BUS_TOPIC: "rail-events"
   FNB_SERVICE_BUS_SUBSCRIPTION: "fnb-ledger-sync"

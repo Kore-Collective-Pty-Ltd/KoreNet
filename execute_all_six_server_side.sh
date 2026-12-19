@@ -100,7 +100,7 @@ curl -X POST "$API_URL/transfer/vault-to-vault" \
     "beneficiary": {
       "accountHolder": "IRON HORSE HOLDINGS LLC",
       "swift": "WFBIUS6S",
-      "account": "409999XXXXXX6789"
+      "account": "4099999123456789"
     },
     "reference": "Wells Fargo Iron Horse 80M USD",
     "uetr": "d3bafcbd-06a5-4b0e-9126-68b4c619cdad",

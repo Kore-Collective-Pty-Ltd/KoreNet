@@ -2,7 +2,7 @@ replicaCount: 1
 image:
   repository: korenetsacr.azurecr.io/korenet-api
   pullPolicy: Always
-  tag: "20261201-282d5a977e"
+  tag: "77.7.7"
 nameOverride: ''
 fullnameOverride: ''
 serviceAccount:
@@ -52,8 +52,6 @@ config:
     enabled: true
     retention: P2555D
 env:
-  - name: SweepWorkers__AckRetrieval__Enabled
-    value: "false"
   - name: LICK__HmacKey
     valueFrom:
       secretKeyRef:

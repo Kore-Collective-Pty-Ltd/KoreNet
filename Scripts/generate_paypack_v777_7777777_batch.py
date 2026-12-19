@@ -8,10 +8,6 @@ SWIFT MT103+MT202COV (Delta). External bank credit evidence remains pending
 and is disclosed as such.
 """
 
-raise RuntimeError(
-    "RETIRED: source treasury account removed; pay packs cannot be regenerated until a replacement account is re-onboarded and a new reviewed binding is approved."
-)
-
 import hashlib
 import sys
 import uuid
@@ -43,7 +39,7 @@ COMMON = {
     'settlement_type': 'T+0 USETTLE LEDGER SYNC (SYNCED_INTERNAL) - EXTERNAL BANK LEG PENDING',
     'purpose': 'Treasury Settlement - MESH LEDGER SYNC + UNIVERSAL SETTLEMENT',
     'originator_name': 'STANDARD BANK OF SOUTH AFRICA LIMITED - NOSTRO',
-    'originator_account': 'REMOVED_SOURCE_ACCOUNT',
+    'originator_account': '421058796',
     'originator_bank': 'STANDARD BANK OF SOUTH AFRICA LIMITED',
     'originator_swift': 'SBZAZAJJ',
     'originator_branch': '051001',

@@ -39,7 +39,6 @@ ALLOWED_PREFIXES = (
     "config/certification/evidence/",  # certification evidence + SBOMs
     "deliverables/",  # generated deliverable packs
     "Receipts/",  # signed receipts/evidence
-    "evidence/",  # frozen operational evidence (same class as Receipts/ and artifacts/)
     "estate/korenet_module_registry.json",  # generated catalog of tracked file paths
 )
 

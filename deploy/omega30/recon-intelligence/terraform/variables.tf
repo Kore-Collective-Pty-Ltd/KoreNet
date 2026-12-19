@@ -20,7 +20,7 @@ variable "acr_name" {
 
 variable "servicebus_namespace_name" {
   type    = string
-  default = "korenet-servicebus-premium"
+  default = "korenet-servicebus"
 }
 
 variable "keyvault_name" {

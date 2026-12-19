@@ -268,7 +268,7 @@ def test_execute_rejects_non_exact_amounts_before_sql(amount):
 def test_migration_enforces_exact_amount_checks_for_new_writes():
     migration = (
         __import__("pathlib")
-        .Path("retired/pg-deploy-db-migrations/20260720_payments_convergence_backfill.sql")
+        .Path("db/migrations/20260720_payments_convergence_backfill.sql")
         .read_text(encoding="utf-8")
     )
 
@@ -283,7 +283,7 @@ def test_migration_enforces_exact_amount_checks_for_new_writes():
 def test_migration_seeds_duplicate_safe_uetr_claim_registry():
     migration = (
         __import__("pathlib")
-        .Path("retired/pg-deploy-db-migrations/20260720_payments_convergence_backfill.sql")
+        .Path("db/migrations/20260720_payments_convergence_backfill.sql")
         .read_text(encoding="utf-8")
     )
 

@@ -34,7 +34,7 @@
     "SECURITY_KOREVAULT": {
       "responsibility": "Secrets, keys, certificates and endpoint trust"
     },
-    "DATA_AZURESQL": {
+    "DATA_POSTGRESQL": {
       "responsibility": "Registry, migrations, topology and audit persistence"
     },
     "KOREROUTER_INTEGRATION": {
@@ -71,7 +71,7 @@
     {
       "id": "WS-002",
       "name": "Canonical Bank Registry",
-      "R": ["DATA_AZURESQL"],
+      "R": ["DATA_POSTGRESQL"],
       "A": ["BRYAN_TECHNICAL_LEAD"],
       "C": [
         "PLATFORM_ARCHITECTURE",
@@ -85,7 +85,7 @@
       "id": "WS-003",
       "name": "Automatic Bank Discovery",
       "R": [
-        "DATA_AZURESQL",
+        "DATA_POSTGRESQL",
         "KOREROUTER_INTEGRATION"
       ],
       "A": ["BRYAN_TECHNICAL_LEAD"],
@@ -101,7 +101,7 @@
       "name": "Bank Identity Resolution",
       "R": [
         "BRYAN_TECHNICAL_LEAD",
-        "DATA_AZURESQL"
+        "DATA_POSTGRESQL"
       ],
       "A": ["COMPLIANCE_AML"],
       "C": [
@@ -116,7 +116,7 @@
       "R": [
         "BRYAN_TECHNICAL_LEAD",
         "SECURITY_KOREVAULT",
-        "DATA_AZURESQL"
+        "DATA_POSTGRESQL"
       ],
       "A": ["PLATFORM_ARCHITECTURE"],
       "C": [
@@ -134,7 +134,7 @@
       "C": [
         "BANKING_INTEGRATION",
         "TREASURY_SETTLEMENT",
-        "DATA_AZURESQL"
+        "DATA_POSTGRESQL"
       ],
       "I": [
         "BRYAN_TECHNICAL_LEAD",
@@ -163,7 +163,7 @@
       "R": [
         "BRYAN_TECHNICAL_LEAD",
         "KOREROUTER_INTEGRATION",
-        "DATA_AZURESQL"
+        "DATA_POSTGRESQL"
       ],
       "A": ["PLATFORM_ARCHITECTURE"],
       "C": [
@@ -268,7 +268,7 @@
       "R": [
         "BRYAN_TECHNICAL_LEAD",
         "BANKING_INTEGRATION",
-        "DATA_AZURESQL"
+        "DATA_POSTGRESQL"
       ],
       "A": ["COMPLIANCE_AML"],
       "C": [
