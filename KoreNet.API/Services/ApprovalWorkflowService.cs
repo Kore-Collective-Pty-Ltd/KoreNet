@@ -1,5 +1,6 @@
 using KoreNet.API.Models;
 using KoreNet.API.Services;
+using KoreNet.API.Utilities;
 using global::Common.Fabric.Audit;
 using global::Common.Fabric.Security;
 using global::Common.Fabric.Messaging;
@@ -278,6 +279,86 @@ namespace KoreNet.API.Services
             // BPM hook: emit an approval-requested event so the BPM workflow can negotiate
             // routing/escalation. The approve/reject transitions already publish payment.approved
             // / payment.rejected via EvaluateApprovalStatusAsync.
+            await _messageBus.PublishAsync("approval.requested", approvalRequest);
+
+            return approvalRequest;
+        }
+
+        /// <summary>
+        /// Creates a Pending maker-checker approval for a crypto withdrawal. The
+        /// venue and network are bound into metadata so the withdrawal gate only
+        /// spends the approval on the exact rail it covered. Never auto-approves.
+        /// </summary>
+        public async Task<ApprovalRequest> CreateCryptoWithdrawalApprovalAsync(
+            CryptoWithdrawalApprovalCreateRequest request, string initiatedBy,
+            CancellationToken cancellationToken = default)
+        {
+            if (request == null) throw new ArgumentNullException(nameof(request));
+            if (string.IsNullOrWhiteSpace(initiatedBy))
+                throw new ArgumentException("initiatedBy (maker identity) is required.", nameof(initiatedBy));
+            if (string.IsNullOrWhiteSpace(request.VaultId) || request.Amount <= 0 ||
+                string.IsNullOrWhiteSpace(request.DestinationAddress) ||
+                string.IsNullOrWhiteSpace(request.Cryptocurrency))
+                throw new ArgumentException(
+                    "VaultId, a positive amount, destination address and cryptocurrency are required.");
+
+            var venue = CryptoWithdrawalApprovalGate.NormalizeVenue(request.Venue);
+            if (venue is not (CryptoWithdrawalApprovalGate.VaultVenue or CryptoWithdrawalApprovalGate.SpectraCoinVenue))
+                throw new ArgumentException($"Unsupported crypto withdrawal venue '{request.Venue}'.");
+
+            var asset = CryptoWithdrawalApprovalGate.NormalizeAsset(request.Cryptocurrency);
+            var network = CryptoWithdrawalApprovalGate.NormalizeNetwork(request.Network);
+
+            if (venue == CryptoWithdrawalApprovalGate.SpectraCoinVenue)
+            {
+                if (network.Length == 0)
+                    throw new ArgumentException("A network is required for a SpectraCoin withdrawal approval.");
+                if (!CryptoWithdrawalApprovalGate.IsExchangeAssetCode(asset))
+                    throw new ArgumentException($"'{request.Cryptocurrency}' is not a valid exchange asset code.");
+            }
+            else if (asset is not ("BTC" or "ETH" or "USDT" or "USDC"))
+            {
+                throw new ArgumentException(
+                    $"'{request.Cryptocurrency}' cannot be sent through the vault relay.");
+            }
+
+            var approvalRequest = new ApprovalRequest
+            {
+                RequestId = Guid.NewGuid().ToString(),
+                PaymentId = $"CWD-{Guid.NewGuid():N}",
+                PaymentType = CryptoWithdrawalApprovalGate.PaymentType,
+                Amount = request.Amount,
+                Currency = asset,
+                FromVaultId = request.VaultId.Trim(),
+                ToAddress = request.DestinationAddress.Trim(),
+                InitiatedBy = initiatedBy.Trim(),
+                Status = ApprovalStatus.Pending,
+                RequiredApprovers = new[] { DelegatedAuthorityApprovalPolicy.CheckerRole },
+                RequiredApprovalCount = 1,
+                ExpiresAt = DateTime.UtcNow.AddHours(48),
+                Metadata = JsonSerializer.Serialize(new
+                {
+                    venue,
+                    network = network.Length == 0 ? null : network,
+                    reason = request.Reason
+                })
+            };
+
+            await SetRequestAsync(approvalRequest);
+
+            await _auditTrail.LogAsync("CryptoWithdrawalApprovalCreated", new
+            {
+                requestId = approvalRequest.RequestId,
+                paymentId = approvalRequest.PaymentId,
+                venue,
+                asset,
+                network = network.Length == 0 ? null : network,
+                amount = request.Amount,
+                vaultId = LogSanitizer.MaskVaultId(request.VaultId),
+                initiatedBy = approvalRequest.InitiatedBy
+            });
+
+            await NotifyApproversAsync(approvalRequest);
             await _messageBus.PublishAsync("approval.requested", approvalRequest);
 
             return approvalRequest;
