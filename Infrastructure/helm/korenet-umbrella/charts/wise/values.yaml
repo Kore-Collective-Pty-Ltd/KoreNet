@@ -1,7 +1,6 @@
 replicaCount: 1
 image:
   repository: korenetsacr.azurecr.io/wise-portal
-  digest: "sha256:4ce7ad9685d5a505710e82a19563e42dd9a32ccbfb363d50bf1266bc78adcbe3"
   pullPolicy: Always
   tag: "77.7.7"
 imagePullSecrets:

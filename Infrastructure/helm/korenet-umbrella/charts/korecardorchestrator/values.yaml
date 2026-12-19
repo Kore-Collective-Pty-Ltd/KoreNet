@@ -5,7 +5,6 @@ serviceAccount:
   name: korenet-deploy
 image:
   repository: korenetsacr.azurecr.io/korecardorchestrator
-  digest: "sha256:255b0333fb3ae10623246fc90ca317bf9c0ab884ac81577f3c0e7fb7421730d2"
   tag: "77.7.7"
   pullPolicy: Always
 service:
