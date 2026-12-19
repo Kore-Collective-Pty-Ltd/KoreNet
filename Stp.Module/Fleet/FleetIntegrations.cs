@@ -64,9 +64,12 @@ public sealed class FleetOptions
     public string BankAckEvidenceUrl { get; set; } = "";
 
     /// <summary>
-    /// Optional agent-bus endpoint that accepts settlement-orchestration
-    /// directives for Eternal Dragon Kingdom + Emperor Satoshi. Empty = the
-    /// orchestration manifest is delivered via the settlement event bus only.
+    /// Fleet orchestrator endpoint that accepts settlement-orchestration
+    /// directives for Eternal Dragon Kingdom + Emperor Satoshi — the Benjii
+    /// Prime orchestrate surface (POST /api/v1/prime/orchestrate, shadow-mode
+    /// steps). The manifest is ALWAYS also published on the settlement event
+    /// bus, so orchestration is delivered on both channels. Empty = event bus
+    /// only.
     /// </summary>
     public string SettlementOrchestratorUrl { get; set; } = "";
 

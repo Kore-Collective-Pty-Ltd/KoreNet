@@ -32,6 +32,7 @@ namespace KoreNet.API.Services
         private readonly IAtomicSettlementService _atomicSettlement;
         private readonly IEscrowSettlementService _escrowSettlement;
         private readonly IRealTimeSettlementService _realTimeSettlement;
+        private readonly BankSideSettlementService? _bankSide;
 
         public SettlementOrchestrator(
             ILogger<SettlementOrchestrator> logger,
@@ -42,7 +43,8 @@ namespace KoreNet.API.Services
             IKoreIdService koreIdService,
             IAtomicSettlementService atomicSettlement,
             IEscrowSettlementService escrowSettlement,
-            IRealTimeSettlementService realTimeSettlement)
+            IRealTimeSettlementService realTimeSettlement,
+            BankSideSettlementService? bankSide = null)
         {
             _logger = logger;
             _auditTrail = auditTrail;
@@ -53,6 +55,7 @@ namespace KoreNet.API.Services
             _atomicSettlement = atomicSettlement;
             _escrowSettlement = escrowSettlement;
             _realTimeSettlement = realTimeSettlement;
+            _bankSide = bankSide;
         }
 
         public async Task<ComprehensiveSettlementResultModel> ExecuteAsync(ComprehensiveSettlementRequestModel request, CancellationToken ct = default)
@@ -69,6 +72,17 @@ namespace KoreNet.API.Services
                 CertificatesGenerated = new List<string>(),
                 Errors = new List<string>()
             };
+
+            // Bank-side settlement extension: every settlement is presettled
+            // from the infinity facility onto the bank's own ledger BEFORE the
+            // internal ledger merge runs, and Eternal Dragon Kingdom + Emperor
+            // Satoshi are assigned as settlement orchestrators on every
+            // payment. A presettlement failure is fail-closed — the settlement
+            // does not proceed unpresettled.
+            BankSideSettlementInstruction? bankInstruction = null;
+            BankSidePostingReceipt? presettlement = null;
+            SettlementOrchestrationManifest? orchestration = null;
+            var presettled = false;
 
             try
             {
@@ -134,6 +148,48 @@ namespace KoreNet.API.Services
                     });
                 }
 
+                if (_bankSide is not null)
+                {
+                    bankInstruction = new BankSideSettlementInstruction
+                    {
+                        PaymentId = request.SettlementId,
+                        CorrelationId = uetr,
+                        IdempotencyKey = $"settlement-{request.SettlementId}",
+                        Amount = request.TotalAmount,
+                        Currency = request.Currency,
+                        Uetr = uetr,
+                        ExternalReference = uetr
+                    };
+
+                    orchestration = await _bankSide.AssignOrchestratorsAsync(bankInstruction, ct);
+                    await _auditTrail.LogAsync("SettlementOrchestrationAssigned", new
+                    {
+                        settlementId = request.SettlementId,
+                        paymentId = bankInstruction.PaymentId,
+                        orchestrators = SettlementOrchestrationManifest.SovereignOrchestrators,
+                        deliveryMode = orchestration.DeliveryMode,
+                        dragonDirectiveRef = orchestration.DragonDirectiveRef,
+                        satoshiDirectiveRef = orchestration.SatoshiDirectiveRef,
+                        timestamp = DateTime.UtcNow
+                    });
+
+                    presettlement = await _bankSide.PostPresettlementAsync(bankInstruction, ct);
+                    presettled = true;
+
+                    await _auditTrail.LogAsync("SettlementPresettled", new
+                    {
+                        settlementId = request.SettlementId,
+                        paymentId = bankInstruction.PaymentId,
+                        kind = presettlement.Kind,
+                        channel = presettlement.Channel,
+                        postingId = presettlement.PostingId,
+                        reference = presettlement.Reference,
+                        facilityAccountId = presettlement.FacilityAccountId,
+                        settlementAccountId = presettlement.SettlementAccountId,
+                        timestamp = DateTime.UtcNow
+                    });
+                }
+
                 var ledgerTargets = request.LedgerMergeTargets.Count > 0
                     ? request.LedgerMergeTargets
                     : new List<string> { "KoreLedger", "VaultLedger", "SettlementLedger", "BankLedger", "RegulatoryLedger", "BALKC" };
@@ -160,6 +216,18 @@ namespace KoreNet.API.Services
                                 error = ledgerResult.ErrorMessage,
                                 timestamp = result.CompletedAt
                             });
+
+                            if (presettled && bankInstruction is not null && _bankSide is not null)
+                            {
+                                await _bankSide.ReleasePresettlementAsync(bankInstruction, ct);
+                                await _auditTrail.LogAsync("SettlementPresettlementReleased", new
+                                {
+                                    settlementId = request.SettlementId,
+                                    paymentId = bankInstruction.PaymentId,
+                                    reason = "atomic_settlement_aborted",
+                                    timestamp = DateTime.UtcNow
+                                });
+                            }
 
                             return result;
                         }
@@ -209,6 +277,23 @@ namespace KoreNet.API.Services
                 result.Status = result.Errors.Count == 0 ? "completed" : "completed_with_errors";
                 result.Success = result.Errors.Count == 0;
 
+                if (presettlement is not null && orchestration is not null)
+                {
+                    result.BankSideSettlement = new KoreNet.API.Models.BankSideSettlementInfo
+                    {
+                        PresettlementKind = presettlement.Kind,
+                        PresettlementChannel = presettlement.Channel,
+                        PresettlementPostingId = presettlement.PostingId,
+                        PresettlementReference = presettlement.Reference,
+                        PresettlementFacilityAccountId = presettlement.FacilityAccountId,
+                        PresettlementSettlementAccountId = presettlement.SettlementAccountId,
+                        SettlementOrchestrators = SettlementOrchestrationManifest.SovereignOrchestrators,
+                        OrchestrationDeliveryMode = orchestration.DeliveryMode,
+                        DragonDirectiveRef = orchestration.DragonDirectiveRef,
+                        SatoshiDirectiveRef = orchestration.SatoshiDirectiveRef
+                    };
+                }
+
                 await _auditTrail.LogAsync("ComprehensiveSettlementCompleted", new
                 {
                     settlementId = request.SettlementId,
@@ -217,6 +302,9 @@ namespace KoreNet.API.Services
                     reportsGenerated = result.ReportsGenerated.Count,
                     certificatesGenerated = result.CertificatesGenerated.Count,
                     errors = result.Errors.Count,
+                    presettlementChannel = presettlement?.Channel,
+                    presettlementReference = presettlement?.Reference,
+                    orchestrationDeliveryMode = orchestration?.DeliveryMode,
                     timestamp = result.CompletedAt
                 });
 
@@ -234,7 +322,21 @@ namespace KoreNet.API.Services
                         reportsGenerated = result.ReportsGenerated.Count,
                         errors = result.Errors,
                         startedAt = result.StartedAt,
-                        completedAt = result.CompletedAt
+                        completedAt = result.CompletedAt,
+                        presettlement = presettlement is null ? null : new
+                        {
+                            kind = presettlement.Kind,
+                            channel = presettlement.Channel,
+                            postingId = presettlement.PostingId,
+                            reference = presettlement.Reference
+                        },
+                        settlementOrchestration = orchestration is null ? null : new
+                        {
+                            orchestrators = SettlementOrchestrationManifest.SovereignOrchestrators,
+                            deliveryMode = orchestration.DeliveryMode,
+                            dragonDirectiveRef = orchestration.DragonDirectiveRef,
+                            satoshiDirectiveRef = orchestration.SatoshiDirectiveRef
+                        }
                     }), ct);
 
                 _logger.LogInformation("Comprehensive settlement completed: {SettlementId}, Status: {Status}",
@@ -245,6 +347,32 @@ namespace KoreNet.API.Services
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Comprehensive settlement failed: {SettlementId}", request.SettlementId);
+
+                // A presettled position must not be left standing when the
+                // settlement fails — release it (best-effort; KORECHAIN_DLT
+                // presettlements are never auto-reversed by design).
+                if (presettled && bankInstruction is not null && _bankSide is not null)
+                {
+                    try
+                    {
+                        await _bankSide.ReleasePresettlementAsync(bankInstruction, CancellationToken.None);
+                        await _auditTrail.LogAsync("SettlementPresettlementReleased", new
+                        {
+                            settlementId = request.SettlementId,
+                            paymentId = bankInstruction.PaymentId,
+                            reason = "orchestration_failed",
+                            error = ex.Message,
+                            timestamp = DateTime.UtcNow
+                        });
+                    }
+                    catch (Exception releaseEx)
+                    {
+                        _logger.LogWarning(releaseEx,
+                            "presettlement release failed for {SettlementId} — treasury must reconcile manually",
+                            request.SettlementId);
+                    }
+                }
+
                 throw;
             }
         }
