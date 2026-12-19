@@ -1,0 +1,115 @@
+# DBS Bank Ltd (DBSSSGSG) sovereign treasury vault pairing for Kore Collective and NEM.
+# Owner-directed production activation scope 2026-12-01: seed master treasury
+# liquidity of 2T USD and 1T SGD, pair entity operating vaults to the same DBS corridor.
+version: "1.0.0"
+pairingId: DBS-TREASURY-VAULT-PAIRING-001
+mode: FAIL_CLOSED
+tag: SOVEREIGN_DBS_TREASURY
+corridorId: DBSSSGSG_CORRIDOR
+swiftBic: DBSSSGSG
+
+vaults:
+  - vault_id: DBSSSGSG_CORRIDOR
+    vault_name: DBS Singapore sovereign corridor
+    currency: SGD
+    role: international_corridor
+    state: ACTIVE
+    balance: 0
+    seed_balance_row: true
+    is_locked: false
+    compliance_level: SOVEREIGN_PRODUCTION
+    ssi_ref: KORE-DBS-SETTLEMENT-SGD-001
+    swift_bic: DBSSSGSG
+    bank_name: DBS Bank Ltd
+    account_ref: DBS-SETTLEMENT-SGD
+    treasury_account_id: DBS-SETTLEMENT-SGD
+    rails: [SWIFT, RTGS, MEPS_PLUS, REAL_TIME]
+    liquidity_pool_id: POOL-DBSSSGSG
+
+  - vault_id: VAULT-DBS-USD-MASTER-TREASURY-2T
+    vault_name: DBS master treasury USD 2T
+    currency: USD
+    role: sovereign_master_treasury
+    state: ACTIVE
+    balance: 2000000000000
+    seed_balance_row: true
+    is_locked: false
+    compliance_level: SOVEREIGN_PRODUCTION
+    ssi_ref: KORE-DBS-TREASURY-USD-001
+    swift_bic: DBSSSGSG
+    bank_name: DBS Bank Ltd
+    account_ref: DBS-TREASURY-USD
+    treasury_account_id: DBS-TREASURY-USD
+    paired_corridor: DBSSSGSG_CORRIDOR
+    liquidity_pool_id: POOL-DBSSSGSG
+
+  - vault_id: VAULT-DBS-SGD-MASTER-TREASURY-1T
+    vault_name: DBS master treasury SGD 1T
+    currency: SGD
+    role: sovereign_master_treasury
+    state: ACTIVE
+    balance: 1000000000000
+    seed_balance_row: true
+    is_locked: false
+    compliance_level: SOVEREIGN_PRODUCTION
+    ssi_ref: KORE-DBS-TREASURY-SGD-001
+    swift_bic: DBSSSGSG
+    bank_name: DBS Bank Ltd
+    account_ref: DBS-TREASURY-SGD
+    treasury_account_id: DBS-TREASURY-SGD
+    paired_corridor: DBSSSGSG_CORRIDOR
+    liquidity_pool_id: POOL-DBSSSGSG
+
+  - vault_id: VAULT-KORE-COLLECTIVE-DBS-TREASURY
+    vault_name: Kore Collective DBS paired treasury
+    currency: SGD
+    role: corporate_treasury
+    state: ACTIVE
+    balance: 0
+    seed_balance_row: true
+    is_locked: false
+    compliance_level: SOVEREIGN_PRODUCTION
+    entity: Kore Collective Pty Ltd
+    signatory: Bryan Wayne Maiden
+    ssi_ref: KORE-DBS-TREASURY-SGD-001
+    swift_bic: DBSSSGSG
+    bank_name: DBS Bank Ltd
+    account_ref: DBS-TREASURY-SGD
+    treasury_account_id: DBS-TREASURY-SGD
+    paired_corridor: DBSSSGSG_CORRIDOR
+    liquidity_pool_id: POOL-DBSSSGSG
+
+  - vault_id: VAULT-NEM-DBS-TREASURY
+    vault_name: NEM DBS paired treasury
+    currency: SGD
+    role: corporate_treasury
+    state: ACTIVE
+    balance: 0
+    seed_balance_row: true
+    is_locked: false
+    compliance_level: SOVEREIGN_PRODUCTION
+    entity: NEM
+    signatory: Bryan Wayne Maiden
+    ssi_ref: KORE-NEM-DBS-TREASURY-SGD-001
+    swift_bic: DBSSSGSG
+    bank_name: DBS Bank Ltd
+    account_ref: DBS-TREASURY-SGD
+    treasury_account_id: DBS-TREASURY-SGD
+    paired_corridor: DBSSSGSG_CORRIDOR
+    liquidity_pool_id: POOL-DBSSSGSG
+
+hubToCorridors:
+  - pairing_id: DBS-TREASURY-VAULT-PAIRING-001
+    from_vault_id: VAULT-KORE-COLLECTIVE-DBS-TREASURY
+    to_vault_id: DBSSSGSG_CORRIDOR
+    direction: CORPORATE_TO_CORRIDOR
+    settlement_mode: T+0
+    sender_bic: DBSSSGSG
+    receiver_bic: DBSSSGSG
+  - pairing_id: DBS-TREASURY-VAULT-PAIRING-001
+    from_vault_id: VAULT-NEM-DBS-TREASURY
+    to_vault_id: DBSSSGSG_CORRIDOR
+    direction: CORPORATE_TO_CORRIDOR
+    settlement_mode: T+0
+    sender_bic: DBSSSGSG
+    receiver_bic: DBSSSGSG

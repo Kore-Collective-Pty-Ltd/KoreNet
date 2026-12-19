@@ -1,0 +1,8 @@
+{
+  "runbookId": "RB-DISASTER-RECOVERY-RESTORE-001",
+  "correlationId": "test-correlation",
+  "dryRun": true,
+  "phases": {},
+  "failure": "Confirmation phrase required: CONFIRM RUNBOOK EXECUTION: RB-DISASTER-RECOVERY-RESTORE-001",
+  "evidenceSha256": "bf3c3af8207c8c2b3e3cc0e29e48f8bf21e153d8bf74dcd8aef290bd7bcd894d"
+}

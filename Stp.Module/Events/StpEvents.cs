@@ -11,6 +11,9 @@ public static class StpTopics
     public const string ReconciliationResults = "stp-reconciliation-results";
     public const string OperationalErrors = "stp-operational-errors";
     public const string DeadLetter = "stp-dead-letter";
+    public const string Presettlements = "stp-presettlements";
+    public const string BankAcks = "stp-bank-acks";
+    public const string SettlementOrchestration = "stp-settlement-orchestration";
 }
 
 /// <summary>Published on every transfer state transition.</summary>
@@ -75,6 +78,66 @@ public sealed class StpOperationalErrorEvent : KoreNetEvent
     [JsonPropertyName("paymentId")] public string? PaymentId { get; set; }
     [JsonPropertyName("code")] public string Code { get; set; } = string.Empty;
     [JsonPropertyName("detail")] public string Detail { get; set; } = string.Empty;
+    [JsonPropertyName("rail")] public string? Rail { get; set; }
+    [JsonPropertyName("provider")] public string? Provider { get; set; }
+}
+
+/// <summary>Published when a payment is presettled bank-side from the infinity facility.</summary>
+public sealed class StpPresettlementEvent : KoreNetEvent
+{
+    public StpPresettlementEvent()
+    {
+        Topic = StpTopics.Presettlements;
+        EventType = "StpPresettlement";
+    }
+
+    [JsonPropertyName("paymentId")] public string PaymentId { get; set; } = string.Empty;
+    [JsonPropertyName("amount")] public decimal Amount { get; set; }
+    [JsonPropertyName("currency")] public string Currency { get; set; } = string.Empty;
+    [JsonPropertyName("facilityAccountId")] public string FacilityAccountId { get; set; } = string.Empty;
+    [JsonPropertyName("settlementAccountId")] public string SettlementAccountId { get; set; } = string.Empty;
+    [JsonPropertyName("postingChannel")] public string PostingChannel { get; set; } = string.Empty;
+    [JsonPropertyName("postingReference")] public string PostingReference { get; set; } = string.Empty;
+    /// <summary>True when the event reports the presettled-awaiting-ack disposition.</summary>
+    [JsonPropertyName("awaitingBankAck")] public bool AwaitingBankAck { get; set; }
+    [JsonPropertyName("rail")] public string? Rail { get; set; }
+    [JsonPropertyName("provider")] public string? Provider { get; set; }
+}
+
+/// <summary>Published when verified bank-issued ack evidence promotes a payment.</summary>
+public sealed class StpBankAckEvent : KoreNetEvent
+{
+    public StpBankAckEvent()
+    {
+        Topic = StpTopics.BankAcks;
+        EventType = "StpBankAck";
+    }
+
+    [JsonPropertyName("paymentId")] public string PaymentId { get; set; } = string.Empty;
+    [JsonPropertyName("bankReference")] public string BankReference { get; set; } = string.Empty;
+    [JsonPropertyName("channel")] public string Channel { get; set; } = string.Empty;
+    [JsonPropertyName("acknowledgedAtUtc")] public DateTimeOffset AcknowledgedAtUtc { get; set; }
+    [JsonPropertyName("rail")] public string? Rail { get; set; }
+    [JsonPropertyName("provider")] public string? Provider { get; set; }
+}
+
+/// <summary>
+/// Published when Eternal Dragon Kingdom and Emperor Satoshi are assigned as
+/// settlement orchestrators for a payment — every payment, every rail.
+/// </summary>
+public sealed class StpSettlementOrchestrationEvent : KoreNetEvent
+{
+    public StpSettlementOrchestrationEvent()
+    {
+        Topic = StpTopics.SettlementOrchestration;
+        EventType = "StpSettlementOrchestration";
+    }
+
+    [JsonPropertyName("paymentId")] public string PaymentId { get; set; } = string.Empty;
+    [JsonPropertyName("orchestrators")] public List<string> Orchestrators { get; set; } = new();
+    [JsonPropertyName("deliveryMode")] public string DeliveryMode { get; set; } = string.Empty;
+    [JsonPropertyName("dragonDirectiveRef")] public string? DragonDirectiveRef { get; set; }
+    [JsonPropertyName("satoshiDirectiveRef")] public string? SatoshiDirectiveRef { get; set; }
     [JsonPropertyName("rail")] public string? Rail { get; set; }
     [JsonPropertyName("provider")] public string? Provider { get; set; }
 }

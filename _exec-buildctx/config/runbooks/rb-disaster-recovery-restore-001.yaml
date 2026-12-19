@@ -1,0 +1,240 @@
+# Sovereign disaster-recovery / restore runbook — RB-DISASTER-RECOVERY-RESTORE-001
+# Fail-closed. INFRASTRUCTURE / DATA-RECOVERY ONLY. No payment, settlement,
+# ledger, GL, nostro, treasury, or customer-visible balance mutation is ever
+# initiated by this runbook — it restores state that already existed, it never
+# creates, moves, approves, or reverses value. Dry-run by default; every live
+# restore step requires --execute + the exact confirmation phrase.
+#
+# Context: the Sovereign Readiness Gap Analysis flagged C1 — no documented
+# disaster-recovery / backup / restore procedure existed, so the platform could
+# not demonstrate (to a regulator or to itself) how it recovers from data loss.
+# This runbook closes that gap with a concrete, ordered, verifiable recovery of
+# every stateful dependency of the sovereign stack.
+
+runbookId: RB-DISASTER-RECOVERY-RESTORE-001
+title: Sovereign Stack Disaster Recovery and Point-in-Time Restore
+version: "1.0.0"
+risk: HIGH
+confirmationPhrase: "CONFIRM RUNBOOK EXECUTION: RB-DISASTER-RECOVERY-RESTORE-001"
+defaultDryRun: true
+
+purpose: >-
+  Recover the KoreNet sovereign stack after data loss, region failure, or
+  corruption by restoring each stateful dependency from its authoritative backup
+  to a defined point in time, then verifying integrity (KoreID hash-chains,
+  reconciliation, evidence completeness) BEFORE any traffic or settlement
+  processing is re-enabled. Recovery is fail-closed: the stack stays in a
+  read-only / halted posture until every verification gate passes.
+
+# ---------------------------------------------------------------------------
+# Recovery objectives (per stateful system). RPO = max tolerable data loss;
+# RTO = max tolerable time to restore. These bind the backup cadence below.
+# ---------------------------------------------------------------------------
+objectives:
+  postgres:
+    rpoMinutes: 5          # PITR via WAL / continuous backup
+    rtoMinutes: 60
+  serviceBus:
+    rpoMinutes: 0          # Geo-DR paired namespace (metadata); in-flight msgs best-effort
+    rtoMinutes: 15
+  keyVault:
+    rpoMinutes: 0          # soft-delete + purge-protection; versioned secrets
+    rtoMinutes: 30
+  evidenceStore:
+    rpoMinutes: 5          # append-only audit / evidence packs (immutable blob)
+    rtoMinutes: 60
+  aksWorkloads:
+    rpoMinutes: 0          # declarative (GitOps); reconstructable from manifests
+    rtoMinutes: 45
+
+safetyBoundary:
+  scope: INFRASTRUCTURE_DATA_RECOVERY_ONLY
+  forbidden:
+    - initiating / approving / reversing / forcing a payment or settlement
+    - ledger / general-ledger / nostro / treasury posting or correction
+    - customer-visible balance or settlement-visibility mutation
+    - generation of any bank-issued or settlement-proof payment artifact
+    - re-enabling payment/settlement processing before verification gates pass
+  guard: >-
+    The executor MUST keep PNR armed=false and the kill-switch armed=true for the
+    entire recovery window, so no runbook that moves value can execute mid-restore.
+    Restore targets are matched against the recovery allowlist (postgres,
+    servicebus, keyvault, evidence-store, aks-workloads). Any target outside the
+    allowlist, or any request to run a money-movement action, is REFUSED. Secret
+    material is never written to logs, stdout, EventBus payloads, or the evidence
+    directory in cleartext — only key identifiers and SHA-256 fingerprints.
+
+# ---------------------------------------------------------------------------
+# Authoritative backup inventory (what we restore FROM). All backups are
+# geo-redundant and encrypted at rest with a Key Vault CMK.
+# ---------------------------------------------------------------------------
+backupInventory:
+  postgres:
+    kind: azure-postgres-flexible-server
+    method: continuous-pitr           # automated backups + WAL, retention >= 35 days
+    location: geo-redundant
+    restoreUnit: new-server-from-pitr # never restore in place; restore to a NEW server
+  serviceBus:
+    kind: azure-service-bus-premium
+    method: geo-dr-alias              # paired namespace + alias failover
+    location: paired-region
+    note: topics/subscriptions/entities are replicated; message bodies are best-effort
+  keyVault:
+    kind: azure-key-vault
+    method: soft-delete + purge-protection + secret-versioning
+    location: same-region-recoverable
+    restoreUnit: recover-deleted-vault-or-secret
+  evidenceStore:
+    kind: azure-blob-immutable + postgres-audit-tables
+    method: versioned + WORM-immutability-policy
+    location: geo-redundant
+    note: append-only; restore reconstructs the audit hash-chain and re-verifies it
+  aksWorkloads:
+    kind: gitops-declarative
+    method: manifests-in-repo (deploy/k8s, deploy/omega20, helm charts)
+    location: git + ACR images
+    restoreUnit: reapply-manifests + re-pin-known-good-image-tags
+
+phases:
+  phase0:
+    name: Declare incident + freeze (read-only)
+    note: >-
+      Open an incident, record the target recovery point (UTC), and FREEZE the
+      value plane: confirm PNR armed=false and kill-switch armed=true. Enumerate
+      which stateful systems are lost/corrupt. No mutation. This phase always runs
+      even in dry-run.
+    actions:
+      - record targetRecoveryPointUtc and correlationId
+      - assert PNR go-live state != Armed AND killSwitchArmed == true
+      - inventory affected systems against the recovery allowlist
+      - emit dr.incident.declared to korenet-infrastructure-errors (severity CRITICAL)
+
+  phase1:
+    name: Plan validation
+    requires:
+      - recovery_plan_json            # ordered list of {system, restorePoint, targetUnit}
+      - no_guarded_targets            # plan targets only the recovery allowlist
+      - value_plane_frozen            # PNR disarmed + kill-switch armed verified
+      - backup_reachability_confirmed # each source backup is listable + within RPO
+    note: Validate the plan is complete, ordered, and touches nothing that moves value.
+
+  phase2:
+    name: Restore data plane (per-system, ordered)
+    requires:
+      - exact_confirmation_phrase
+      - execute_flag
+    order:
+      # Dependency order: secrets first (everything needs them), then the ledger
+      # database, then the evidence store, then the event bus, then workloads.
+      - keyVault
+      - postgres
+      - evidenceStore
+      - serviceBus
+      - aksWorkloads
+    irreversible: false   # restores create NEW resources; originals are left intact
+
+  phase3:
+    name: Integrity verification (fail-closed gate)
+    requires:
+      - all_phase2_systems_restored
+    gates:
+      - postgres_pitr_consistent             # restored server reaches a consistent LSN
+      - audit_hashchain_verifies             # AuditStore / evidence hash-chain re-verifies end-to-end
+      - approval_chain_verifies              # ApprovalMatrix.verify_chain() == true
+      - event_causal_integrity               # EventBus.verify_causal_integrity() == true (no orphans)
+      - reconciliation_within_tolerance      # settlement reconciliation deltas within tolerance
+      - keyvault_secrets_resolvable          # required secret versions resolvable via Workload Identity
+      - no_evidence_gaps                     # evidence packs exist for every approval + state change in window
+    note: >-
+      If ANY gate fails the runbook HALTS and the stack remains read-only. A failed
+      gate is escalated; the value plane is never re-armed on partial recovery.
+
+  phase4:
+    name: Controlled re-enable
+    requires:
+      - all_phase3_gates_passed
+      - human_rearm_authorization           # separate, explicit sovereign authorization
+    note: >-
+      Re-enabling the value plane is OUT OF SCOPE for this runbook and is performed
+      only by the governed go-live arming path (PNR) after a human confirms every
+      verification gate passed. This runbook stops at a verified, read-only stack.
+
+# ---------------------------------------------------------------------------
+# Per-system restore procedures (the concrete steps phase2 executes).
+# ---------------------------------------------------------------------------
+restoreProcedures:
+  keyVault:
+    steps:
+      - recover soft-deleted vault/secrets (purge-protection keeps them recoverable)
+      - confirm required secret versions exist and are enabled
+      - re-federate Workload Identity so pods can fetch secrets at runtime
+    verify:
+      - each consumer can resolve its required secret via Workload Identity (no static creds)
+
+  postgres:
+    steps:
+      - restore a NEW flexible server from PITR at targetRecoveryPointUtc (never in place)
+      - run schema migrations to the exact version pinned for the recovery point
+      - repoint services to the restored server via config (no data copied by hand)
+    verify:
+      - server reaches a consistent recovery LSN
+      - row counts / latest KoreID anchors match the expected recovery point
+      - KoreID hash-chains in audit + approval tables verify end-to-end
+
+  evidenceStore:
+    steps:
+      - confirm immutable (WORM) blob container is intact and versioned
+      - rebuild the in-memory / index view of audit records from the durable store
+      - re-verify every evidence pack manifest hash and the append-only chain
+    verify:
+      - AuditStore chain verifies; retention markers (if any) are intact and provable
+      - no evidence pack is missing for any approval or state change in the window
+
+  serviceBus:
+    steps:
+      - fail over to the geo-DR paired namespace via alias (metadata + entities)
+      - reconcile subscriptions/consumers; re-establish dead-letter drains
+      - replay recoverable in-flight/dead-lettered events through the governed
+        DeadLetterReplayService (idempotent — already-processed envelopes are skipped)
+    verify:
+      - all expected topics/subscriptions present
+      - event causal integrity holds (no orphan causationId links)
+
+  aksWorkloads:
+    steps:
+      - reapply declarative manifests (deploy/k8s, deploy/omega20, helm)
+      - re-pin containers to known-good ACR image tags
+      - restart rollouts; wait for liveness/readiness probes to pass
+    verify:
+      - all deployments reach ready replicas == desired
+      - /healthz + /readyz pass for every restored service
+
+verification:
+  summary: >-
+    Recovery is only "complete" when phase3 gates ALL pass. Until then the stack is
+    read-only and cannot move value. Verification is evidence-first: every gate is
+    backed by a machine-checkable artifact (hash-chain verify, reconciliation delta,
+    probe status) so the recovery itself can be audited and explained from evidence.
+
+rollback:
+  note: >-
+    Restores are non-destructive (they create NEW resources and leave originals
+    intact), so "rollback" is simply repointing services back to the prior
+    resources and discarding the restored copies. No data is overwritten, so a
+    failed recovery attempt never worsens the loss.
+
+evidence:
+  emits:
+    - dr.incident.declared        -> korenet-infrastructure-errors (CRITICAL)
+    - dr.restore.step.completed   -> per system, with SHA-256 fingerprints only
+    - dr.verification.gate.result -> per gate (PASS/FAIL)
+    - dr.recovery.verified        -> only when every gate passes
+  record: >-
+    Every step, gate result, and fingerprint is written to the append-only audit
+    store with a correlationId, so the entire recovery is reconstructable end to end.
+
+escalation:
+  onGateFailure: >-
+    HALT, keep the stack read-only, publish the failing gate to
+    korenet-infrastructure-errors (CRITICAL) and post a Teams alert requesting human
+    review. Never re-arm the value plane on a partially-verified recovery.

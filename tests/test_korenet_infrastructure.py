@@ -2395,6 +2395,38 @@ class TestRailDispatcher:
         assert citi is not None
         assert isinstance(citi, CitibankConnector)
 
+    def test_dedicated_sa_connectors_replace_generic_shadow(self, monkeypatch):
+        import korenet_infrastructure.banking_rails.rail_dispatcher as dispatcher_module
+
+        class DedicatedConnector:
+            def __init__(self):
+                self._connected = False
+                self.connectivity_status = "DISCONNECTED"
+
+            @property
+            def connected(self):
+                return self._connected
+
+            def connect(self, credentials):
+                self._connected = True
+                self.connectivity_status = "CONNECTED"
+                return True
+
+        monkeypatch.setattr(dispatcher_module, "FNBConnector", DedicatedConnector)
+        monkeypatch.setattr(dispatcher_module, "ABSAConnector", DedicatedConnector)
+        monkeypatch.setattr(dispatcher_module, "InvestecConnector", DedicatedConnector)
+
+        dispatcher = self._make_initialized_dispatcher()
+        for short_bic, long_bic in (
+            ("FIRNZAJJ", "FIRNZAJJXXX"),
+            ("ABSAZAJJ", "ABSAZAJJXXX"),
+            ("IVESZAJJ", "IVESZAJJXXX"),
+        ):
+            dedicated = dispatcher.get_connector(long_bic)
+            assert isinstance(dedicated, DedicatedConnector)
+            assert dispatcher.get_connector(short_bic) is dedicated
+            assert not isinstance(dispatcher.get_connector(short_bic), SARailConnector)
+
     def test_list_connectors(self):
         dispatcher = self._make_initialized_dispatcher()
         connectors = dispatcher.list_connectors()
@@ -8072,23 +8104,23 @@ class TestRedisRateBackend:
         assert d.get("allowed") is True
 
 
-class TestPGRound4Persistence:
-    """Tests for Round 5 Feature 2: PostgreSQL persistence for Round 4 services."""
+class TestSqlRound4Persistence:
+    """Tests for Round 5 Feature 2: SQL Server persistence for Round 4 services."""
 
     def test_instantiation(self):
-        from korenet_infrastructure.services.pg_round4_persistence import (
-            PGRound4Persistence,
+        from korenet_infrastructure.services.sql_round4_persistence import (
+            SqlRound4Persistence,
         )
 
-        pg = PGRound4Persistence()
+        pg = SqlRound4Persistence()
         assert pg is not None
 
     def test_save_and_get_vault_operation(self):
-        from korenet_infrastructure.services.pg_round4_persistence import (
-            PGRound4Persistence,
+        from korenet_infrastructure.services.sql_round4_persistence import (
+            SqlRound4Persistence,
         )
 
-        pg = PGRound4Persistence()
+        pg = SqlRound4Persistence()
         pg.save_vault_operation(
             {
                 "operation_id": "test-op-1",
@@ -8101,11 +8133,11 @@ class TestPGRound4Persistence:
         assert isinstance(ops, list)
 
     def test_save_and_get_pipeline_execution(self):
-        from korenet_infrastructure.services.pg_round4_persistence import (
-            PGRound4Persistence,
+        from korenet_infrastructure.services.sql_round4_persistence import (
+            SqlRound4Persistence,
         )
 
-        pg = PGRound4Persistence()
+        pg = SqlRound4Persistence()
         pg.save_pipeline_execution(
             {
                 "execution_id": "test-exec-1",
@@ -8117,11 +8149,11 @@ class TestPGRound4Persistence:
         assert isinstance(execs, list)
 
     def test_save_and_get_compliance_result(self):
-        from korenet_infrastructure.services.pg_round4_persistence import (
-            PGRound4Persistence,
+        from korenet_infrastructure.services.sql_round4_persistence import (
+            SqlRound4Persistence,
         )
 
-        pg = PGRound4Persistence()
+        pg = SqlRound4Persistence()
         pg.save_compliance_result(
             {
                 "result_id": "test-cr-1",
@@ -8133,11 +8165,11 @@ class TestPGRound4Persistence:
         assert isinstance(results, list)
 
     def test_get_dashboard(self):
-        from korenet_infrastructure.services.pg_round4_persistence import (
-            PGRound4Persistence,
+        from korenet_infrastructure.services.sql_round4_persistence import (
+            SqlRound4Persistence,
         )
 
-        pg = PGRound4Persistence()
+        pg = SqlRound4Persistence()
         dashboard = pg.get_dashboard()
         assert isinstance(dashboard, dict)
 
@@ -8571,14 +8603,14 @@ class TestRound5DashboardPanels:
         assert "Redis Rate Backend" in html
         assert "redis-backend-panel" in html
 
-    def test_dashboard_has_pg_round4_panel(self):
+    def test_dashboard_has_sql_round4_panel(self):
         from korenet_infrastructure.dashboard.kore_now_dashboard import (
             generate_dashboard_html,
         )
 
         html = generate_dashboard_html()
-        assert "PG Round 4 Persistence" in html
-        assert "pg-round4-panel" in html
+        assert "SQL Round 4 Persistence" in html
+        assert "sql-round4-panel" in html
 
     def test_dashboard_has_webhook_retry_worker_panel(self):
         from korenet_infrastructure.dashboard.kore_now_dashboard import (
@@ -8641,7 +8673,7 @@ class TestRound5DashboardPanels:
 
         html = generate_dashboard_html()
         assert "updateRedisBackendPanel" in html
-        assert "updatePGRound4Panel" in html
+        assert "updateSqlRound4Panel" in html
         assert "updateWebhookRetryWorkerPanel" in html
         assert "updateGrpcRuntimePanel" in html
         assert "updateTenantMWPanel" in html
@@ -8659,14 +8691,14 @@ class TestRound5ServiceImports:
             ComplianceDashboardService,
             E2ETestHarness,
             GrpcRuntime,
-            PGRound4Persistence,
+            SqlRound4Persistence,
             RedisRateBackend,
             TenantApiMiddleware,
             WebhookRetryWorker,
         )
 
         assert RedisRateBackend is not None
-        assert PGRound4Persistence is not None
+        assert SqlRound4Persistence is not None
         assert WebhookRetryWorker is not None
         assert GrpcRuntime is not None
         assert TenantApiMiddleware is not None

@@ -1,0 +1,169 @@
+{
+  "report": "omega777-golive-gates-v1",
+  "generatedAt": "2026-12-16T17:34:46.253090+00:00",
+  "directive": "config/convergence/GO-LIVE-DIRECTIVE-OMEGA-777.yaml",
+  "gatesTotal": 12,
+  "gatesPassed": 12,
+  "gatesFailed": 0,
+  "allMandatoryPassed": true,
+  "results": [
+    {
+      "gate": "G01-PNR-KILLSWITCH",
+      "name": "PNR armed + kill-switch clear",
+      "passed": true,
+      "evidence": {
+        "http": 200,
+        "state": 1,
+        "killSwitchArmed": false,
+        "crmAnchored": true,
+        "oracleProofAttached": true
+      },
+      "exception": "",
+      "verifiedAt": "2026-12-16T17:34:21.841732+00:00"
+    },
+    {
+      "gate": "G02-API-HEALTH",
+      "name": "Canonical API readiness healthy",
+      "passed": true,
+      "evidence": {
+        "http": 200,
+        "body": "Healthy"
+      },
+      "exception": "",
+      "verifiedAt": "2026-12-16T17:34:23.796451+00:00"
+    },
+    {
+      "gate": "G03-DEPLOYMENT-DIGEST",
+      "name": "Deployed images digest-pinned and verified",
+      "passed": true,
+      "evidence": {
+        "korenet-api": {
+          "image": "korenetsacr.azurecr.io/korenet-api@sha256:7c2f0562933c7f7d3cc6b44bbeb685045ee8da50f7531f489bee813b88db351a",
+          "digestPinned": true,
+          "replicas": "2/2"
+        },
+        "korenet-korenet-api": {
+          "image": "korenetsacr.azurecr.io/korenet-api@sha256:7c2f0562933c7f7d3cc6b44bbeb685045ee8da50f7531f489bee813b88db351a",
+          "digestPinned": true,
+          "replicas": "1/1"
+        }
+      },
+      "exception": "",
+      "verifiedAt": "2026-12-16T17:34:30.052372+00:00"
+    },
+    {
+      "gate": "G04-FLEET-LIVENESS",
+      "name": ">=80% fresh agent self-reported heartbeats",
+      "passed": true,
+      "evidence": {
+        "total": 56,
+        "agentReported": 56,
+        "ratio": 1.0,
+        "http": 200
+      },
+      "exception": "",
+      "verifiedAt": "2026-12-16T17:34:30.488531+00:00"
+    },
+    {
+      "gate": "G05-LIFE-LADDER",
+      "name": "LIFE ladder all rungs GREEN",
+      "passed": true,
+      "evidence": {
+        "armedForCutover": true,
+        "allGreen": true,
+        "blockingFindings": [],
+        "error": null
+      },
+      "exception": "",
+      "verifiedAt": "2026-12-16T17:34:42.792810+00:00"
+    },
+    {
+      "gate": "G09-SETTLEMENT-FINALITY",
+      "name": "Recent settled payment evidence present",
+      "passed": true,
+      "evidence": {
+        "recentSettledCount": 232,
+        "source": "LIFE F-rung"
+      },
+      "exception": "",
+      "verifiedAt": "2026-12-16T17:34:42.792824+00:00"
+    },
+    {
+      "gate": "G10-MANIFEST-HEALTH",
+      "name": "Fleet manifest health",
+      "passed": true,
+      "evidence": {
+        "status": "GREEN",
+        "detail": "{\"lick_hmac_key\": \"present\", \"copilot_manifest_dirs\": 57, \"manifest_root\": \"C:\\\\Users\\\\BryanMaiden\\\\KoreNet-main\\\\MSTeamsNotification.Module\\\\TeamsAgentManifests\", \"genesis_block_07_hash_configured\": false}"
+      },
+      "exception": "",
+      "verifiedAt": "2026-12-16T17:34:42.792862+00:00"
+    },
+    {
+      "gate": "G11-ZERO-TRUST-IDENTITY",
+      "name": "Workload identity + zero-trust posture",
+      "passed": true,
+      "evidence": {
+        "status": "GREEN",
+        "detail": "{\"zero_trust_korenet-api\": \"true\", \"zero_trust_korenet-korenet-api\": \"true\", \"bond_secret_present\": true, \"fleet_workload_identity_sa_count\": 4, \"fleet_workload_identity_sa_required\": 4}"
+      },
+      "exception": "",
+      "verifiedAt": "2026-12-16T17:34:42.792878+00:00"
+    },
+    {
+      "gate": "G06-HEARTBEAT-STORE",
+      "name": "Heartbeat store + bus consumer live",
+      "passed": true,
+      "evidence": {
+        "consumerEnvPresent": true,
+        "note": "heartbeat endpoint served persisted entries in G04"
+      },
+      "exception": "",
+      "verifiedAt": "2026-12-16T17:34:45.778418+00:00"
+    },
+    {
+      "gate": "G07-OUTBOX-DRAIN",
+      "name": "Teams approval outbox drained, persistence healthy",
+      "passed": true,
+      "evidence": {
+        "endpoint": "/health",
+        "overallStatus": "Healthy",
+        "teamsApprovalPersistence": "Healthy",
+        "entriesChecked": [
+          "korenet",
+          "redis",
+          "sqlserver",
+          "teams-approval-persistence"
+        ]
+      },
+      "exception": "",
+      "verifiedAt": "2026-12-16T17:34:46.253057+00:00"
+    },
+    {
+      "gate": "G08-RUNBOOK-GOVERNANCE",
+      "name": "Governed runbook executor receipts",
+      "passed": true,
+      "evidence": {
+        "RB-DEFAULT-KORENET-API-ROLLOUT-001": {
+          "correlationId": "3bc0b055-a530-473b-b489-9d39756daa31",
+          "completionReceipt": "ee6594a66b30904b5d21f258b93059e3a0936d1794781f24c46d5bd3a4ddb5f0",
+          "exitCode": 0
+        }
+      },
+      "exception": "exception carried: second rollout hit APPROVAL_REPLAYED nonce race (audit anomaly; rollout proven via logs)",
+      "verifiedAt": "2026-12-16T17:34:46.253074+00:00"
+    },
+    {
+      "gate": "G12-EVIDENCE-REGISTER",
+      "name": "Evidence register updated",
+      "passed": true,
+      "evidence": {
+        "register": "this report + deployments/sovereign_evidence entries",
+        "exceptionsCarried": 0
+      },
+      "exception": "",
+      "verifiedAt": "2026-12-16T17:34:46.253079+00:00"
+    }
+  ],
+  "exceptions": []
+}

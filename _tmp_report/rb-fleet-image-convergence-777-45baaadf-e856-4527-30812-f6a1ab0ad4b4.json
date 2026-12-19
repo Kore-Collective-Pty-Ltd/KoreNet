@@ -1,0 +1,1122 @@
+{
+ "runbookId": "RB-FLEET-IMAGE-CONVERGENCE-777-001",
+ "correlationId": "45baaadf-e856-4527-30812-f6a1ab0ad4b4",
+ "verificationOnly": false,
+ "batchOffset": 0,
+ "batchSize": 50,
+ "targetsTotal": 1050,
+ "skippedBlocked": [
+  "benjii-prime-staging/benjii-prime repo=benjii-prime",
+  "bitcoin-core/koreid repo=koreid",
+  "default/acquisition-bond repo=acquisition-bond",
+  "default/adcb-agent-node repo=bank-agent-node",
+  "default/adcb-ledger-sync-worker repo=bank-ledger-sync",
+  "default/alchemy-node repo=korenet/alchemy-node-gateway",
+  "default/alie repo=african-ai-engine",
+  "default/apex-elite-console repo=apex-elite-console",
+  "default/approved-payments repo=approved-payments",
+  "default/arena repo=arena",
+  "default/auth repo=african-ai-engine",
+  "default/azure-eventgrid-integration repo=azure-event-grid-integration",
+  "default/bangladesh-bank-agent-node repo=bank-agent-node",
+  "default/bangladesh-bank-ledger-sync-worker repo=bank-ledger-sync",
+  "default/bank-acceptance-fabric repo=bank-acceptance-fabric",
+  "default/bank-acceptance-factory repo=bank-acceptance-factory",
+  "default/bank-core-gateway repo=bank-core-gateway",
+  "default/bank-dashboard repo=bank-dashboard",
+  "default/bank-of-ceylon-london-agent-node repo=bank-agent-node",
+  "default/bank-of-ceylon-london-ledger-sync-worker repo=bank-ledger-sync",
+  "default/banking repo=banking-portal",
+  "default/banking-portal repo=korebank-portal",
+  "default/benjii-prime repo=benjii-prime",
+  "default/blockchain-monitor-grpc repo=blockchain-monitor",
+  "default/blockchainmonitor repo=blockchainmonitor",
+  "default/bni-agent-node repo=bank-agent-node",
+  "default/bni-ledger-sync-worker repo=bank-ledger-sync",
+  "default/bochk-agent-node repo=bank-agent-node",
+  "default/bochk-ledger-sync-worker repo=bank-ledger-sync",
+  "default/boj-agent-node repo=bank-agent-node",
+  "default/boj-ledger-sync-worker repo=bank-ledger-sync",
+  "default/capital-one-agent-node repo=bank-agent-node",
+  "default/capital-one-ledger-sync-worker repo=bank-ledger-sync",
+  "default/cardportal repo=african-ai-engine",
+  "default/cardportal-k777 repo=african-ai-engine",
+  "default/central-bank-eswatini-agent-node repo=bank-agent-node",
+  "default/central-bank-eswatini-ledger-sync-worker repo=bank-ledger-sync",
+  "default/central-bank-oman-agent-node repo=bank-agent-node",
+  "default/central-bank-oman-ledger-sync-worker repo=bank-ledger-sync",
+  "default/central-bank-uae-agent-node repo=bank-agent-node",
+  "default/central-bank-uae-ledger-sync-worker repo=bank-ledger-sync",
+  "default/charles-schwab-agent-node repo=bank-agent-node",
+  "default/charles-schwab-ledger-sync-worker repo=bank-ledger-sync",
+  "default/citibank-agent-node repo=bank-agent-node",
+  "default/citibank-ledger-sync-worker repo=bank-ledger-sync",
+  "default/clearbank-europe-agent-node repo=bank-agent-node",
+  "default/clearbank-europe-ledger-sync-worker repo=bank-ledger-sync",
+  "default/command-dashboard repo=command-dashboard",
+  "default/continental-bridge repo=continental-bridge",
+  "default/crm-portal repo=crm-portal",
+  "default/crm-portal-k777 repo=crm-portal",
+  "default/de-nederlandse-bank-agent-node repo=bank-agent-node",
+  "default/de-nederlandse-bank-ledger-sync-worker repo=bank-ledger-sync",
+  "default/deutsche-bank-deutdeff-agent-node repo=bank-agent-node",
+  "default/deutsche-bank-deutdeff-ledger-sync-worker repo=bank-ledger-sync",
+  "default/deutsche-bundesbank-agent-node repo=bank-agent-node",
+  "default/deutsche-bundesbank-ledger-sync-worker repo=bank-ledger-sync",
+  "default/dev-bank-maldives-agent-node repo=bank-agent-node",
+  "default/dev-bank-maldives-ledger-sync-worker repo=bank-ledger-sync",
+  "default/ecb-agent-node repo=bank-agent-node",
+  "default/ecb-ledger-sync-worker repo=bank-ledger-sync",
+  "default/ethereum-beacon repo=mcp/lighthouse",
+  "default/ethereum-node repo=korenet/ethereum-geth",
+  "default/event-compliance-monitor repo=event-compliance-monitor",
+  "default/fabric-data repo=korenet/fabric-data",
+  "default/fastapi repo=korenet/korenet-infrastructure-fastapi",
+  "default/federal-reserve-agent-node repo=bank-agent-node",
+  "default/federal-reserve-ledger-sync-worker repo=bank-ledger-sync",
+  "default/finalisation-orchestrator repo=finalisation-orchestrator",
+  "default/first-abu-dhabi-agent-node repo=bank-agent-node",
+  "default/first-abu-dhabi-ledger-sync-worker repo=bank-ledger-sync",
+  "default/gadget-portal repo=gadget-portal",
+  "default/genesisblock07 repo=genesisblock07",
+  "default/global-bank-commerce-agent-node repo=bank-agent-node",
+  "default/global-bank-commerce-ledger-sync-worker repo=bank-ledger-sync",
+  "default/globalmesh-dashboard repo=african-ai-engine",
+  "default/golden-age-system repo=golden-age-system",
+  "default/goldman-sachs-agent-node repo=bank-agent-node",
+  "default/goldman-sachs-ledger-sync-worker repo=bank-ledger-sync",
+  "default/hamilton-reserve-agent-node repo=bank-agent-node",
+  "default/hamilton-reserve-ledger-sync-worker repo=bank-ledger-sync",
+  "default/hsbc-agent-node repo=bank-agent-node",
+  "default/hsbc-ledger-sync-worker repo=bank-ledger-sync",
+  "default/idbi-agent-node repo=bank-agent-node",
+  "default/idbi-ledger-sync-worker repo=bank-ledger-sync",
+  "default/investec-pb repo=investec-pb",
+  "default/inward-confirmation-ingestor repo=inward-confirmation-ingestor",
+  "default/jpmorgan-ledger-sync-worker repo=bank-ledger-sync",
+  "default/kalef repo=kalef",
+  "default/kalef-worker repo=kalef",
+  "default/kcm1-frontend repo=korenet/kcm1-frontend",
+  "default/kcm1-frontend-k777 repo=korenet/kcm1-frontend",
+  "default/kcm1-trading-frontend repo=kcm1-trading-frontend",
+  "default/kore-aegis repo=kore-aegis",
+  "default/kore-orch repo=kore-orchestrator",
+  "default/korecard repo=korecard",
+  "default/korecard-issuing repo=korecard-issuing",
+  "default/koreid repo=koreid",
+  "default/koreid-bank-settlement-control repo=koreid-bank-settlement-control",
+  "default/koreiso20022 repo=koreiso20022",
+  "default/korekyc repo=korekyc",
+  "default/korekyc-register-sync repo=korekyc-register-sync",
+  "default/korenet-azuresql-host repo=korenet-azuresql-host",
+  "default/korenet-data repo=korenet/fabric-data",
+  "default/korenet-escrow repo=escrow",
+  "default/korenet-fabric-data repo=korenet/fabric-data",
+  "default/korenet-fastapi repo=korenet-fastapi",
+  "default/korenet-infrastructure-fastapi repo=korenet/korenet-infrastructure-fastapi",
+  "default/korenet-koreid repo=koreid",
+  "default/korenet-koreorchestrator repo=kore-orchestrator",
+  "default/korenet-koretradex repo=koretradex",
+  "default/korenet-posting repo=korenet-posting",
+  "default/korenet-prime repo=korenet-prime",
+  "default/korenet-quantumhandshake repo=quantumhandshake",
+  "default/korenet-qv13-dashboard repo=korenet/quantum-v13-dashboard",
+  "default/korenet-qv13-mcp-quantum-v13 repo=korenet/mcp-quantum-v13-server",
+  "default/korenet-qv13-quantum-v13-router repo=korenet/quantum-v13-router",
+  "default/korenet-superadmin-dashboard repo=superadmin-dashboard",
+  "default/korenet-vip-portal repo=african-ai-engine",
+  "default/korenow repo=korenow",
+  "default/koreone-chip repo=koreone-chip",
+  "default/koreorchestrator repo=kore-orchestrator",
+  "default/koreswiftnet repo=koreswiftnet",
+  "default/koretradex repo=koretradex",
+  "default/koretradex-platform repo=koretradex-platform",
+  "default/korevault-credit-reconciliation repo=korevault-credit-reconciliation",
+  "default/korewf-fabric repo=korewf-fabric",
+  "default/ksscp-functions repo=ksscp-functions",
+  "default/ksscp-sidecar repo=ksscp-sidecar",
+  "default/ledger-dashboard repo=ledger-dashboard",
+  "default/lgt-agent-node repo=bank-agent-node",
+  "default/lgt-ledger-sync-worker repo=bank-ledger-sync",
+  "default/lloyds-uk-agent-node repo=bank-agent-node",
+  "default/lloyds-uk-ledger-sync-worker repo=bank-ledger-sync",
+  "default/macquarie-agent-node repo=bank-agent-node",
+  "default/macquarie-ledger-sync-worker repo=bank-ledger-sync",
+  "default/mcp-access-intelligence repo=mcp-access-intelligence-server",
+  "default/mcp-aml-intelligence repo=mcp-aml-intelligence-server",
+  "default/mcp-api-contract-intelligence repo=mcp-api-contract-intelligence-server",
+  "default/mcp-capacity-intelligence repo=mcp-capacity-intelligence-server",
+  "default/mcp-carbon-intelligence repo=mcp-carbon-intelligence-server",
+  "default/mcp-churn-intelligence repo=mcp-churn-intelligence-server",
+  "default/mcp-collective-intelligence repo=mcp-collective-intelligence-server",
+  "default/mcp-compliance-mesh repo=mcp-compliance-mesh-server",
+  "default/mcp-config-drift-intelligence repo=mcp-config-drift-intelligence-server",
+  "default/mcp-corridor-intelligence repo=mcp-corridor-intelligence-server",
+  "default/mcp-counterparty-intelligence repo=mcp-counterparty-intelligence-server",
+  "default/mcp-cx-intelligence repo=mcp-cx-intelligence-server",
+  "default/mcp-data-quality-intelligence repo=mcp-data-quality-intelligence-server",
+  "default/mcp-delivery-intelligence repo=mcp-delivery-intelligence-server",
+  "default/mcp-enterprise-kg repo=mcp-enterprise-kg-server",
+  "default/mcp-finops-intelligence repo=mcp-finops-intelligence-server",
+  "default/mcp-fraud-intelligence repo=mcp-fraud-intelligence-server",
+  "default/mcp-incident-pattern-intelligence repo=mcp-incident-pattern-intelligence-server",
+  "default/mcp-lineage-intelligence repo=mcp-lineage-intelligence-server",
+  "default/mcp-liquidity-intelligence repo=mcp-liquidity-intelligence-server",
+  "default/mcp-network-intelligence repo=mcp-network-intelligence-server",
+  "default/mcp-recon-intelligence repo=mcp-recon-intelligence-server",
+  "default/mcp-regreporting-intelligence repo=mcp-regreporting-intelligence-server",
+  "default/mcp-release-intelligence repo=mcp-release-intelligence-server",
+  "default/mcp-residency-intelligence repo=mcp-residency-intelligence-server",
+  "default/mcp-sanctions-intelligence repo=mcp-sanctions-intelligence-server",
+  "default/mcp-secrets-intelligence repo=mcp-secrets-intelligence-server",
+  "default/mcp-self-healing repo=mcp-self-healing-server",
+  "default/mcp-settlement-intelligence repo=mcp-settlement-intelligence-server",
+  "default/mcp-settlement-risk-intelligence repo=mcp-settlement-risk-intelligence-server",
+  "default/mcp-slo-intelligence repo=mcp-slo-intelligence-server",
+  "default/mcp-software-factory repo=mcp-software-factory-server",
+  "default/mcp-supplychain-intelligence repo=mcp-supplychain-intelligence-server",
+  "default/mcp-surveillance-intelligence repo=mcp-surveillance-intelligence-server",
+  "default/mcp-vendor-intelligence repo=mcp-vendor-intelligence-server",
+  "default/mesh repo=korenet/mesh",
+  "default/modhumoti-ledger-sync-worker repo=bank-ledger-sync",
+  "default/morgan-stanley-agent-node repo=bank-agent-node",
+  "default/morgan-stanley-ledger-sync-worker repo=bank-ledger-sync",
+  "default/nodedesk repo=nodedesk",
+  "default/observer-node repo=observer-node",
+  "default/omega-engine repo=omega-engine",
+  "default/omega-portal-oauth2 repo=oauth2-proxy",
+  "default/omega10-autonomous-software-factory repo=omega10-autonomous-software-factory",
+  "default/omega10-collective-intelligence repo=omega10-collective-intelligence",
+  "default/omega10-compliance-mesh repo=omega10-compliance-mesh",
+  "default/omega10-enterprise-knowledge-graph repo=omega10-enterprise-knowledge-graph",
+  "default/omega10-self-healing repo=omega10-self-healing",
+  "default/omega10-settlement-intelligence repo=omega10-settlement-intelligence",
+  "default/omega10-treasury-os repo=omega10-treasury-os",
+  "default/omega20-access-intelligence repo=omega20-access-intelligence",
+  "default/omega20-api-contract-intelligence repo=omega20-api-contract-intelligence",
+  "default/omega20-capacity-intelligence repo=omega20-capacity-intelligence",
+  "default/omega20-carbon-intelligence repo=omega20-carbon-intelligence",
+  "default/omega20-config-drift-intelligence repo=omega20-config-drift-intelligence",
+  "default/omega20-data-quality-intelligence repo=omega20-data-quality-intelligence",
+  "default/omega20-dr-intelligence repo=omega20-dr-intelligence",
+  "default/omega20-finops-intelligence repo=omega20-finops-intelligence",
+  "default/omega20-incident-pattern-intelligence repo=omega20-incident-pattern-intelligence",
+  "default/omega20-lineage-intelligence repo=omega20-lineage-intelligence",
+  "default/omega20-network-intelligence repo=omega20-network-intelligence",
+  "default/omega20-obs-coverage-intelligence repo=omega20-obs-coverage-intelligence",
+  "default/omega20-release-intelligence repo=omega20-release-intelligence",
+  "default/omega20-residency-intelligence repo=omega20-residency-intelligence",
+  "default/omega20-resilience-intelligence repo=omega20-resilience-intelligence",
+  "default/omega20-secrets-intelligence repo=omega20-secrets-intelligence",
+  "default/omega20-slo-intelligence repo=omega20-slo-intelligence",
+  "default/omega20-supplychain-intelligence repo=omega20-supplychain-intelligence",
+  "default/omega20-treasury-efficiency-intelligence repo=omega20-treasury-efficiency-intelligence",
+  "default/omega20-vendor-intelligence repo=omega20-vendor-intelligence",
+  "default/omega30-aml-intelligence repo=omega30-aml-intelligence",
+  "default/omega30-counterparty-intelligence repo=omega30-counterparty-intelligence",
+  "default/omega30-fraud-intelligence repo=omega30-fraud-intelligence",
+  "default/omega30-kyc-intelligence repo=omega30-kyc-intelligence",
+  "default/omega30-liquidity-intelligence repo=omega30-liquidity-intelligence",
+  "default/omega30-recon-intelligence repo=omega30-recon-intelligence",
+  "default/omega30-regreporting-intelligence repo=omega30-regreporting-intelligence",
+  "default/omega30-sanctions-intelligence repo=omega30-sanctions-intelligence",
+  "default/omega30-settlement-risk-intelligence repo=omega30-settlement-risk-intelligence",
+  "default/omega30-surveillance-intelligence repo=omega30-surveillance-intelligence",
+  "default/omega40-churn-intelligence repo=omega40-churn-intelligence",
+  "default/omega40-corridor-intelligence repo=omega40-corridor-intelligence",
+  "default/omega40-cx-intelligence repo=omega40-cx-intelligence",
+  "default/omega40-delivery-intelligence repo=omega40-delivery-intelligence",
+  "default/omegaprime repo=omegaprime",
+  "default/omegaprime-worker repo=omegaprime",
+  "default/orchestrator repo=kore-orchestrator",
+  "default/payment-confirmation-fabric repo=payment-confirmation-fabric",
+  "default/payment-confirmation-ledger-bridge repo=payment-confirmation-fabric",
+  "default/payment-confirmation-reconciler repo=payment-confirmation-reconciler",
+  "default/pnc-agent-node repo=bank-agent-node",
+  "default/pnc-ledger-sync-worker repo=bank-ledger-sync",
+  "default/quest repo=korenet/quest",
+  "default/raiffeisenbank-oberland-agent-node repo=bank-agent-node",
+  "default/rails-provisioning repo=rails",
+  "default/revolut-agent-node repo=bank-agent-node",
+  "default/revolut-ledger-sync-worker repo=bank-ledger-sync",
+  "default/schwab-inward-ingestor repo=inward-confirmation-ingestor",
+  "default/sentinel-dashboard repo=sentinel-dashboard",
+  "default/sentinel-inbound-worker repo=sentinel-inbound-worker",
+  "default/sentinel-krpt-api repo=sentinel-krpt-api",
+  "default/sentinel-web repo=sentinel-web-app",
+  "default/sentinel-web-api repo=sentinel-web-api",
+  "default/sentinel-web-app repo=sentinel-web-app",
+  "default/settlements-dashboard repo=settlements-dashboard",
+  "default/signing-portal repo=signing-portal",
+  "default/sohar-international-agent-node repo=bank-agent-node",
+  "default/sohar-international-ledger-sync-worker repo=bank-ledger-sync",
+  "default/standard-bank-eswatini-agent-node repo=bank-agent-node",
+  "default/standard-bank-eswatini-ledger-sync-worker repo=bank-ledger-sync",
+  "default/state-street-agent-node repo=bank-agent-node",
+  "default/state-street-ledger-sync-worker repo=bank-ledger-sync",
+  "default/stp-engine repo=stp-engine",
+  "default/swift-gateway repo=swift-gateway",
+  "default/teams-integration repo=korenet/teams-integration",
+  "default/tier-one-trading repo=korenet/tier-one-trading",
+  "default/treasury-dashboard repo=treasury-dashboard",
+  "default/treasury-token-control-plane repo=korenet/treasury-token-control-plane",
+  "default/uetr-event-reader repo=uetr-event-reader",
+  "default/ull repo=ull-module",
+  "default/us-bancorp-agent-node repo=bank-agent-node",
+  "default/us-bancorp-ledger-sync-worker repo=bank-ledger-sync",
+  "default/usettl-site repo=usettl-site",
+  "default/vault-dashboard repo=vault-dashboard",
+  "default/verification-portal repo=verification-portal",
+  "default/zurich-cantonal-bank-agent-node repo=bank-agent-node",
+  "default/zurich-cantonal-bank-ledger-sync-worker repo=bank-ledger-sync",
+  "ethereum-core/ethereum-core repo=korenet/ethereum-geth",
+  "ethereum-core/ethereum-core-2 repo=korenet/ethereum-geth",
+  "ethereum-core/ethereum-core-2-beacon repo=mcp/lighthouse",
+  "ethereum-core/ethereum-core-beacon repo=mcp/lighthouse",
+  "korebtc/korebtc-node-watcher repo=korebtc-watcher",
+  "korenet-bridges/koreoracle repo=koreoracle",
+  "korenet-copilot/executor-deploy-guard repo=mcp/executor-deploy-guard",
+  "korenet-copilot/globalpipelines repo=korenet/globalpipelines",
+  "korenet-copilot/mcp-atomic-settlement repo=mcp/atomic-settlement",
+  "korenet-copilot/mcp-blockchainmonitor repo=blockchainmonitor",
+  "korenet-copilot/mcp-bob repo=mcp/bob",
+  "korenet-copilot/mcp-churn-intelligence repo=mcp/churn-intelligence",
+  "korenet-copilot/mcp-compliance repo=mcp/compliance",
+  "korenet-copilot/mcp-control-plane repo=mcp/control-plane",
+  "korenet-copilot/mcp-coordinator repo=coordinator",
+  "korenet-copilot/mcp-corebanking repo=mcp/corebanking",
+  "korenet-copilot/mcp-devin repo=mcp/devin",
+  "korenet-copilot/mcp-dream repo=dream",
+  "korenet-copilot/mcp-economic-brain repo=economic-brain",
+  "korenet-copilot/mcp-entra-edge repo=mcp/entra-edge",
+  "korenet-copilot/mcp-escrow-smart-contracts repo=mcp/escrow-smart-contracts",
+  "korenet-copilot/mcp-eventbus repo=mcp/eventbus",
+  "korenet-copilot/mcp-fabric-proxy repo=mcp/fabric-proxy",
+  "korenet-copilot/mcp-flashloan repo=mcp/flashloan",
+  "korenet-copilot/mcp-foundry-toolkit repo=mcp/foundry-toolkit",
+  "korenet-copilot/mcp-genesis repo=genesis",
+  "korenet-copilot/mcp-github repo=mcp/github",
+  "korenet-copilot/mcp-golive repo=mcp/golive",
+  "korenet-copilot/mcp-graph repo=mcp/graph",
+  "korenet-copilot/mcp-intent repo=intent",
+  "korenet-copilot/mcp-knowledge-graph repo=knowledge-graph",
+  "korenet-copilot/mcp-koreid repo=mcp/koreid",
+  "korenet-copilot/mcp-korenet repo=mcp/korenet",
+  "korenet-copilot/mcp-koreoracle repo=mcp/koreoracle",
+  "korenet-copilot/mcp-memory repo=memory",
+  "korenet-copilot/mcp-payments repo=mcp/payments",
+  "korenet-copilot/mcp-presence repo=mcp/presence",
+  "korenet-copilot/mcp-redis repo=mcp/redis",
+  "korenet-copilot/mcp-settlement repo=mcp/settlement",
+  "korenet-copilot/mcp-simulation repo=simulation",
+  "korenet-copilot/mcp-sovereign-gateway repo=mcp/sovereign-gateway",
+  "korenet-copilot/mcp-sovereign-signing repo=mcp/sovereign-signing",
+  "korenet-copilot/mcp-sql repo=mcp/sql",
+  "korenet-copilot/mcp-sql-crm repo=mcp/sql",
+  "korenet-copilot/mcp-treasury-ops repo=mcp/treasury-ops",
+  "korenet-copilot/mcp-ull repo=mcp/ull",
+  "korenet-copilot/mcp-vectormesh repo=vectormesh",
+  "korenet-copilot/mcp-workiq-copilot repo=mcp/workiq-copilot",
+  "korenet-copilot/mcp-workiq-onedrive repo=mcp/workiq-onedrive",
+  "korenet-copilot/mcp-workiq-sharepoint repo=mcp/workiq-sharepoint",
+  "korenet-copilot/mcp-workiq-teams repo=mcp/workiq-teams",
+  "korenet-copilot/sovereign-chat repo=sovereign-chat",
+  "korenet-copilot/unified-orchestrator repo=mcp/runbook-executor",
+  "korenet-life/block07-module repo=block07-module",
+  "korenet-umbrella/korenet-akskoreneet-korehq repo=korehq-dashboard",
+  "korenet/abn-amro-agent-node repo=bank-agent-node",
+  "korenet/abn-amro-ledger-sync-worker repo=bank-ledger-sync",
+  "korenet/absa-ledger-sync-worker repo=bank-ledger-sync",
+  "korenet/absa-uganda-agent-node repo=bank-agent-node",
+  "korenet/absa-uganda-ledger-sync-worker repo=bank-ledger-sync",
+  "korenet/african-bank-ledger-sync-worker repo=bank-ledger-sync",
+  "korenet/agent-heartbeat repo=korenet/agent-heartbeat",
+  "korenet/anz-agent-node repo=bank-agent-node",
+  "korenet/anz-ledger-sync-worker repo=bank-ledger-sync",
+  "korenet/bai-angola-agent-node repo=bank-agent-node",
+  "korenet/bai-angola-ledger-sync-worker repo=bank-ledger-sync",
+  "korenet/bank-dashboard repo=bank-dashboard",
+  "korenet/bank-node repo=bank-node",
+  "korenet/bank-of-america-agent-node repo=bank-agent-node",
+  "korenet/bank-of-america-ledger-sync-worker repo=bank-ledger-sync",
+  "korenet/bank-of-china-agent-node repo=bank-agent-node",
+  "korenet/bank-of-china-ledger-sync-worker repo=bank-ledger-sync",
+  "korenet/bank-of-uganda-agent-node repo=bank-agent-node",
+  "korenet/bank-of-uganda-ledger-sync-worker repo=bank-ledger-sync",
+  "korenet/bank-proxy repo=bank-proxy",
+  "korenet/barclays-agent-node repo=bank-agent-node",
+  "korenet/barclays-ledger-sync-worker repo=bank-ledger-sync",
+  "korenet/bdo-agent-node repo=bank-agent-node",
+  "korenet/bdo-ledger-sync-worker repo=bank-ledger-sync",
+  "korenet/benjii-dashboard repo=korenet/benjii-dashboard",
+  "korenet/bidvest-ledger-sync-worker repo=bank-ledger-sync",
+  "korenet/bim-mozambique-agent-node repo=bank-agent-node",
+  "korenet/bim-mozambique-ledger-sync-worker repo=bank-ledger-sync",
+  "korenet/blockchainmonitor repo=blockchainmonitor",
+  "korenet/bml-maldives-agent-node repo=bank-agent-node",
+  "korenet/bml-maldives-ledger-sync-worker repo=bank-ledger-sync",
+  "korenet/bny-mellon-agent-node repo=bank-agent-node",
+  "korenet/bny-mellon-ledger-sync-worker repo=bank-ledger-sync",
+  "korenet/capitec-agent-node repo=bank-agent-node",
+  "korenet/capitec-ledger-sync-worker repo=bank-ledger-sync",
+  "korenet/cbza-ledger-sync-worker repo=bank-ledger-sync",
+  "korenet/charles-schwab-ny-agent-node repo=bank-agent-node",
+  "korenet/cibc-agent-node repo=bank-agent-node",
+  "korenet/cibc-ledger-sync-worker repo=bank-ledger-sync",
+  "korenet/citibank-ny-agent-node repo=bank-agent-node",
+  "korenet/citibank-ny-ledger-sync-worker repo=bank-ledger-sync",
+  "korenet/citibank-uganda-agent-node repo=bank-agent-node",
+  "korenet/citibank-uganda-ledger-sync-worker repo=bank-ledger-sync",
+  "korenet/clearstream-agent-node repo=bank-agent-node",
+  "korenet/clearstream-ledger-sync-worker repo=bank-ledger-sync",
+  "korenet/command-dashboard repo=command-dashboard",
+  "korenet/commonwealth-bank-agent-node repo=bank-agent-node",
+  "korenet/commonwealth-bank-ledger-sync-worker repo=bank-ledger-sync",
+  "korenet/csob-sk-agent-node repo=bank-agent-node",
+  "korenet/deutsche-bank-agent-node repo=bank-agent-node",
+  "korenet/deutsche-bank-ledger-sync-worker repo=bank-ledger-sync",
+  "korenet/dfcu-uganda-agent-node repo=bank-agent-node",
+  "korenet/dfcu-uganda-ledger-sync-worker repo=bank-ledger-sync",
+  "korenet/discovery-ledger-sync-worker repo=bank-ledger-sync",
+  "korenet/dispatch-replay repo=bank-agent-node",
+  "korenet/ecobank-togo-agent-node repo=bank-agent-node",
+  "korenet/ecobank-togo-ledger-sync-worker repo=bank-ledger-sync",
+  "korenet/edge-abn-amro-westeurope repo=edge-gateway",
+  "korenet/edge-absa-uganda-eastafrica repo=edge-gateway",
+  "korenet/edge-anz-australiaeast repo=edge-gateway",
+  "korenet/edge-bank-of-america-eastus repo=edge-gateway",
+  "korenet/edge-bank-of-china-chinaeast2 repo=edge-gateway",
+  "korenet/edge-bank-of-uganda-eastafrica repo=edge-gateway",
+  "korenet/edge-barclays-westeurope repo=edge-gateway",
+  "korenet/edge-bdo-southeastasia repo=edge-gateway",
+  "korenet/edge-bny-mellon-eastus repo=edge-gateway",
+  "korenet/edge-boj-japaneast repo=edge-gateway",
+  "korenet/edge-canada-canadacentral repo=edge-gateway",
+  "korenet/edge-citibank-ny-eastus repo=edge-gateway",
+  "korenet/edge-citibank-uganda-eastafrica repo=edge-gateway",
+  "korenet/edge-commonwealth-bank-australiaeast repo=edge-gateway",
+  "korenet/edge-deutsche-bank-westeurope repo=edge-gateway",
+  "korenet/edge-dfcu-uganda-eastafrica repo=edge-gateway",
+  "korenet/edge-emirates-nbd-uaenorth repo=edge-gateway",
+  "korenet/edge-equity-uganda-eastafrica repo=edge-gateway",
+  "korenet/edge-hsbc-hong-kong-eastasia repo=edge-gateway",
+  "korenet/edge-hsbc-uk-westeurope repo=edge-gateway",
+  "korenet/edge-ing-westeurope repo=edge-gateway",
+  "korenet/edge-jpmorgan-eastus repo=edge-gateway",
+  "korenet/edge-lloyds-westeurope repo=edge-gateway",
+  "korenet/edge-metrobank-southeastasia repo=edge-gateway",
+  "korenet/edge-mizuho-japaneast repo=edge-gateway",
+  "korenet/edge-mufg-japaneast repo=edge-gateway",
+  "korenet/edge-rabobank-westeurope repo=edge-gateway",
+  "korenet/edge-rbc-canadacentral repo=edge-gateway",
+  "korenet/edge-smbc-japaneast repo=edge-gateway",
+  "korenet/edge-stanbic-uganda-eastafrica repo=edge-gateway",
+  "korenet/edge-td-bank-canadacentral repo=edge-gateway",
+  "korenet/edge-truist-eastus repo=edge-gateway",
+  "korenet/edge-uae-uaenorth repo=edge-gateway",
+  "korenet/edge-ubs-switzerlandnorth repo=edge-gateway",
+  "korenet/edge-usa-eastus repo=edge-gateway",
+  "korenet/edge-wells-fargo-eastus repo=edge-gateway",
+  "korenet/edge-westpac-australiaeast repo=edge-gateway",
+  "korenet/edge-zkb-switzerlandnorth repo=edge-gateway",
+  "korenet/efg-agent-node repo=bank-agent-node",
+  "korenet/emirates-islamic-agent-node repo=bank-agent-node",
+  "korenet/emirates-islamic-ledger-sync-worker repo=bank-ledger-sync",
+  "korenet/emirates-nbd-agent-node repo=bank-agent-node",
+  "korenet/emirates-nbd-ledger-sync-worker repo=bank-ledger-sync",
+  "korenet/eml-mutual-ledger-sync-worker repo=bank-ledger-sync",
+  "korenet/equity-uganda-agent-node repo=bank-agent-node",
+  "korenet/equity-uganda-ledger-sync-worker repo=bank-ledger-sync",
+  "korenet/escrow repo=escrow",
+  "korenet/euroclear-agent-node repo=bank-agent-node",
+  "korenet/euroclear-ledger-sync-worker repo=bank-ledger-sync",
+  "korenet/fabric-data repo=korenet/fabric-data",
+  "korenet/fnb-bank-agent-node repo=bank-agent-node",
+  "korenet/fnb-botswana-agent-node repo=bank-agent-node",
+  "korenet/fnb-botswana-ledger-sync-worker repo=bank-ledger-sync",
+  "korenet/fnb-ledger-sync-worker repo=bank-ledger-sync",
+  "korenet/fnb-namibia-agent-node repo=bank-agent-node",
+  "korenet/fnb-namibia-ledger-sync-worker repo=bank-ledger-sync",
+  "korenet/grindrod-ledger-sync-worker repo=bank-ledger-sync",
+  "korenet/hsbc-hong-kong-agent-node repo=bank-agent-node",
+  "korenet/hsbc-hong-kong-ledger-sync-worker repo=bank-ledger-sync",
+  "korenet/hsbc-uk-agent-node repo=bank-agent-node",
+  "korenet/hsbc-uk-ledger-sync-worker repo=bank-ledger-sync",
+  "korenet/ing-agent-node repo=bank-agent-node",
+  "korenet/ing-ledger-sync-worker repo=bank-ledger-sync",
+  "korenet/investec-agent-node repo=bank-agent-node",
+  "korenet/investec-ledger-sync-worker repo=bank-ledger-sync",
+  "korenet/ithala-ledger-sync-worker repo=bank-ledger-sync",
+  "korenet/jpm-ledger-sync-worker repo=bank-ledger-sync",
+  "korenet/jpmorgan-agent-node repo=bank-agent-node",
+  "korenet/korenet-akskoreneet-aegis repo=kore-aegis",
+  "korenet/korenet-akskoreneet-alchemy-node repo=korenet/alchemy-node-gateway",
+  "korenet/korenet-akskoreneet-banking repo=banking-portal",
+  "korenet/korenet-akskoreneet-blockchainmonitor repo=blockchainmonitor",
+  "korenet/korenet-akskoreneet-cardportal repo=korenet/kcm2-portal",
+  "korenet/korenet-akskoreneet-customer-portal repo=korenet/customer-portal",
+  "korenet/korenet-akskoreneet-escrow repo=escrow",
+  "korenet/korenet-akskoreneet-ethereum-beacon repo=mcp/lighthouse",
+  "korenet/korenet-akskoreneet-korecard repo=korecard",
+  "korenet/korenet-akskoreneet-koreoracle repo=koreoracle",
+  "korenet/korenet-akskoreneet-koretradex repo=koretradex",
+  "korenet/korenet-akskoreneet-monetary-v2-evidence repo=korenet-monetary-v2-evidence",
+  "korenet/korenet-akskoreneet-quest-dashboard repo=quest-dashboard",
+  "korenet/korenet-akskoreneet-sentinel-inbound-worker repo=sentinel-inbound-worker",
+  "korenet/korenet-akskoreneet-superadmin-dashboard repo=superadmin-dashboard",
+  "korenet/korenet-akskoreneet-treasury-dashboard-build repo=treasury-dashboard-build",
+  "korenet/korenet-infrastructure-fastapi repo=korenet/korenet-infrastructure-fastapi",
+  "korenet/korenet-omegaengine repo=korenet-omegaengine-host",
+  "korenet/korenet-ops-ops-api repo=korenet-ops-dashboard",
+  "korenet/korenet-ops-ops-workers repo=korenet-ops-workers",
+  "korenet/korenet-swift-gpi repo=swift-gpi-oracle",
+  "korenet/korenet-workers repo=korenet-workers",
+  "korenet/koreops-autorem repo=koreops-autorem",
+  "korenet/koreops-pnr repo=koreops-pnr",
+  "korenet/koreoracle repo=koreoracle",
+  "korenet/ksscp-functions repo=ksscp-functions",
+  "korenet/ksscp-sidecar repo=ksscp-sidecar",
+  "korenet/lloyds-agent-node repo=bank-agent-node",
+  "korenet/lloyds-ledger-sync-worker repo=bank-ledger-sync",
+  "korenet/mashreq-agent-node repo=bank-agent-node",
+  "korenet/mashreq-ledger-sync-worker repo=bank-ledger-sync",
+  "korenet/mcb-mauritius-agent-node repo=bank-agent-node",
+  "korenet/mcb-mauritius-ledger-sync-worker repo=bank-ledger-sync",
+  "korenet/mercantile-ledger-sync-worker repo=bank-ledger-sync",
+  "korenet/metrobank-agent-node repo=bank-agent-node",
+  "korenet/metrobank-ledger-sync-worker repo=bank-ledger-sync",
+  "korenet/mizuho-agent-node repo=bank-agent-node",
+  "korenet/mizuho-ledger-sync-worker repo=bank-ledger-sync",
+  "korenet/modhumoti-agent-node repo=bank-agent-node",
+  "korenet/monetary-v2-evidence repo=korenet-monetary-v2-evidence",
+  "korenet/mufg-agent-node repo=bank-agent-node",
+  "korenet/mufg-ledger-sync-worker repo=bank-ledger-sync",
+  "korenet/national-bank-canada-agent-node repo=bank-agent-node",
+  "korenet/national-bank-canada-ledger-sync-worker repo=bank-ledger-sync",
+  "korenet/nedbank-ledger-sync-worker repo=bank-ledger-sync",
+  "korenet/nodedesk repo=nodedesk",
+  "korenet/nostro-rails-exec repo=kore-ops/rails-exec",
+  "korenet/postbank-ledger-sync-worker repo=bank-ledger-sync",
+  "korenet/postman repo=postman",
+  "korenet/qsm-relay repo=qsm-relay",
+  "korenet/rabobank-agent-node repo=bank-agent-node",
+  "korenet/rabobank-ledger-sync-worker repo=bank-ledger-sync",
+  "korenet/rbc-agent-node repo=bank-agent-node",
+  "korenet/rbc-ledger-sync-worker repo=bank-ledger-sync",
+  "korenet/rbz-agent-node repo=bank-agent-node",
+  "korenet/rbz-ledger-sync-worker repo=bank-ledger-sync",
+  "korenet/rmb-ledger-sync-worker repo=bank-ledger-sync",
+  "korenet/rtn-ack-watcher repo=korenet/rtn-service",
+  "korenet/rtn-service repo=korenet/rtn-service",
+  "korenet/sarb-ledger-sync-worker repo=bank-ledger-sync",
+  "korenet/sars-efiling repo=sars-efiling",
+  "korenet/sasfin-ledger-sync-worker repo=bank-ledger-sync",
+  "korenet/sb-archiver-edge repo=sb-event-archiver",
+  "korenet/sb-archiver-errors repo=sb-event-archiver",
+  "korenet/sb-archiver-fleet repo=sb-event-archiver",
+  "korenet/sb-archiver-mesh repo=sb-event-archiver",
+  "korenet/sb-archiver-sentinel repo=sb-event-archiver",
+  "korenet/sb-archiver-tail-a repo=sb-event-archiver",
+  "korenet/sb-archiver-tail-b repo=sb-event-archiver",
+  "korenet/sb-archiver-tail-c repo=sb-event-archiver",
+  "korenet/sb-archiver-tail-d repo=sb-event-archiver",
+  "korenet/sb-archiver-ull repo=sb-event-archiver",
+  "korenet/sbsa-ledger-sync-worker repo=bank-ledger-sync",
+  "korenet/schwab-inward-ingestor repo=inward-confirmation-ingestor",
+  "korenet/sentinel-inbound-worker repo=sentinel-inbound-worker",
+  "korenet/sentinel-krpt-api repo=sentinel-krpt-api",
+  "korenet/sgbd-agent-node repo=bank-agent-node",
+  "korenet/smbc-agent-node repo=bank-agent-node",
+  "korenet/smbc-ledger-sync-worker repo=bank-ledger-sync",
+  "korenet/sn-ai-benjii-mirror repo=benjii-prime",
+  "korenet/sn-ai-benjii-prime repo=benjii-prime",
+  "korenet/sn-ai-vectormesh repo=vectormesh",
+  "korenet/sn-bank-bh-sgbd repo=bank-agent-node",
+  "korenet/sn-bank-lu-efg repo=bank-agent-node",
+  "korenet/sn-bank-sk-csob repo=bank-agent-node",
+  "korenet/sn-bank-us-citi repo=bank-agent-node",
+  "korenet/sn-bank-za-absa repo=bank-agent-node",
+  "korenet/sn-bank-za-africanbank repo=bank-agent-node",
+  "korenet/sn-bank-za-bankzero repo=bank-agent-node",
+  "korenet/sn-bank-za-bidvest repo=bank-agent-node",
+  "korenet/sn-bank-za-capitec repo=bank-agent-node",
+  "korenet/sn-bank-za-capitec-business repo=bank-agent-node",
+  "korenet/sn-bank-za-discovery repo=bank-agent-node",
+  "korenet/sn-bank-za-eml-mutual repo=bank-agent-node",
+  "korenet/sn-bank-za-fnb repo=bank-agent-node",
+  "korenet/sn-bank-za-grindrod repo=bank-agent-node",
+  "korenet/sn-bank-za-investec repo=bank-agent-node",
+  "korenet/sn-bank-za-ithala repo=bank-agent-node",
+  "korenet/sn-bank-za-mercantile repo=bank-agent-node",
+  "korenet/sn-bank-za-nedbank repo=bank-agent-node",
+  "korenet/sn-bank-za-rmb repo=bank-agent-node",
+  "korenet/sn-bank-za-sasfin repo=bank-agent-node",
+  "korenet/sn-bank-za-standardbank repo=bank-agent-node",
+  "korenet/sn-bank-za-stanlib repo=bank-agent-node",
+  "korenet/sn-bank-za-tymebank repo=bank-agent-node",
+  "korenet/sn-bank-za-ubank repo=bank-agent-node",
+  "korenet/sn-core-koreid repo=koreid",
+  "korenet/sn-core-koreoracle repo=koreoracle",
+  "korenet/sn-core-omegaprime repo=omegaprime",
+  "korenet/sn-settle-pcf repo=payment-confirmation-fabric",
+  "korenet/sn-treasury-korevaults repo=vault-dashboard",
+  "korenet/stanbic-uganda-agent-node repo=bank-agent-node",
+  "korenet/stanbic-uganda-ledger-sync-worker repo=bank-ledger-sync",
+  "korenet/stanbic-zambia-agent-node repo=bank-agent-node",
+  "korenet/stanbic-zambia-ledger-sync-worker repo=bank-ledger-sync",
+  "korenet/standardbank-ledger-sync-worker repo=bank-ledger-sync",
+  "korenet/standardchartered-ledger-sync-worker repo=bank-ledger-sync",
+  "korenet/stanlib-ledger-sync-worker repo=bank-ledger-sync",
+  "korenet/stp-module repo=stp-module",
+  "korenet/td-bank-agent-node repo=bank-agent-node",
+  "korenet/td-bank-ledger-sync-worker repo=bank-ledger-sync",
+  "korenet/treasury-dashboard-build repo=treasury-dashboard-build",
+  "korenet/truist-agent-node repo=bank-agent-node",
+  "korenet/truist-ledger-sync-worker repo=bank-ledger-sync",
+  "korenet/tymebank-ledger-sync-worker repo=bank-ledger-sync",
+  "korenet/ubank-ledger-sync-worker repo=bank-ledger-sync",
+  "korenet/ubs-agent-node repo=bank-agent-node",
+  "korenet/ubs-ledger-sync-worker repo=bank-ledger-sync",
+  "korenet/universal-onboarding repo=universal-onboarding",
+  "korenet/usintl-ledger-sync-worker repo=bank-ledger-sync",
+  "korenet/wells-fargo-agent-node repo=bank-agent-node",
+  "korenet/wells-fargo-ledger-sync-worker repo=bank-ledger-sync",
+  "korenet/westpac-agent-node repo=bank-agent-node",
+  "korenet/westpac-ledger-sync-worker repo=bank-ledger-sync",
+  "korenet/whitepapers-site repo=korenet-whitepapers",
+  "korenet/wise-ledger-sync-worker repo=bank-ledger-sync",
+  "korenet/zerobank-ledger-sync-worker repo=bank-ledger-sync",
+  "korenet/zurich-kantonalbank-agent-node repo=bank-agent-node",
+  "korenet/zurich-kantonalbank-ledger-sync-worker repo=bank-ledger-sync",
+  "korenow/korenow repo=korenow",
+  "koresafe-wallets/koreid repo=koreid",
+  "koresafe-wallets/koreoracle repo=koreoracle"
+ ],
+ "zeroReplica": [],
+ "results": [
+  {
+   "deployment": "default/admin",
+   "status": "CONVERGED",
+   "imageBefore": {
+    "admin": "korenetsacr.azurecr.io/admin-portal:portal-fix-3ab7b2e637ee4a47dd31b2057559c7b07e33166c"
+   },
+   "imageAfter": {
+    "admin": "korenetsacr.azurecr.io/admin-portal:77.7.7@sha256:de74256ee57e1e55afe938f1f546c2404f04b5545df632de6a07f8789b595dd8"
+   }
+  },
+  {
+   "deployment": "default/admin-backend",
+   "status": "CONVERGED",
+   "imageBefore": {
+    "admin-backend": "korenetsacr.azurecr.io/korenet-api:20261201-282d5a977e"
+   },
+   "imageAfter": {
+    "admin-backend": "korenetsacr.azurecr.io/korenet-api:77.7.7@sha256:38d78e74ac0a8df4908741519b41f5001f55166adcd42e83894868fa297cb502"
+   }
+  },
+  {
+   "deployment": "default/admin-portal",
+   "status": "CONVERGED",
+   "imageBefore": {
+    "admin-portal": "korenetsacr.azurecr.io/admin-portal@sha256:aa40e9973d92796915b48e391c2cd238997bbb5c887a0f568391f66046f9adab"
+   },
+   "imageAfter": {
+    "admin-portal": "korenetsacr.azurecr.io/admin-portal:77.7.7@sha256:de74256ee57e1e55afe938f1f546c2404f04b5545df632de6a07f8789b595dd8"
+   }
+  },
+  {
+   "deployment": "default/africa-dashboard",
+   "status": "CONVERGED",
+   "imageBefore": {
+    "african-ai-sidecar": "korenetsacr.azurecr.io/korenet/african-ai-engine:77.7.7-lick",
+    "africa-dashboard": "korenetsacr.azurecr.io/africa-dashboard:sql-latest"
+   },
+   "imageAfter": {
+    "african-ai-sidecar": "korenetsacr.azurecr.io/korenet/african-ai-engine:77.7.7@sha256:6dab73a11c81d97f25d0363bd0da11aab29a29c11f1258aa99d05063f138a54e",
+    "africa-dashboard": "korenetsacr.azurecr.io/africa-dashboard:77.7.7@sha256:89800eb7e174437ce8bcc4d2c16c2626f818d94e17837610bf37cba520750c73"
+   }
+  },
+  {
+   "deployment": "default/aile-dashboard",
+   "status": "CONVERGED",
+   "imageBefore": {
+    "african-ai-sidecar": "korenetsacr.azurecr.io/aile-dashboard@sha256:97041c591e42426e05e84850097bd5daf671f0b56707ed4979613b85f443bc5d",
+    "aile-dashboard": "korenetsacr.azurecr.io/aile-dashboard@sha256:97041c591e42426e05e84850097bd5daf671f0b56707ed4979613b85f443bc5d"
+   },
+   "imageAfter": {
+    "african-ai-sidecar": "korenetsacr.azurecr.io/aile-dashboard:77.7.7@sha256:2c508da8c6e12b1923265673ef783e6432cbc2018f20724e5335189c93e223e1",
+    "aile-dashboard": "korenetsacr.azurecr.io/aile-dashboard:77.7.7@sha256:2c508da8c6e12b1923265673ef783e6432cbc2018f20724e5335189c93e223e1"
+   }
+  },
+  {
+   "deployment": "default/arming-control-plane",
+   "status": "ROLLED_BACK",
+   "imageBefore": {
+    "arming-control-plane": "korenetsacr.azurecr.io/arming-control-plane@sha256:25bc68e904f7a222d1be1e7459737bc3cd01038a75dd94b8f4ab5cd1cbbf1083"
+   },
+   "imageAfter": {
+    "arming-control-plane": "korenetsacr.azurecr.io/arming-control-plane:77.7.7@sha256:cea0f2dba213c54c755e1e30b4e2991a1ca98d917b6cee6b5f9ddb3360dbf0de"
+   },
+   "rolloutStderr": "error: timed out waiting for the condition"
+  },
+  {
+   "deployment": "default/auth-dashboard",
+   "status": "CONVERGED",
+   "imageBefore": {
+    "african-ai-sidecar": "korenetsacr.azurecr.io/auth-dashboard@sha256:d2c8fc5c9dcab5f97d76c8407cc28b1db70cb6aa9cbd2e4d432ff29007f4fce7",
+    "auth-dashboard": "korenetsacr.azurecr.io/auth-dashboard@sha256:d2c8fc5c9dcab5f97d76c8407cc28b1db70cb6aa9cbd2e4d432ff29007f4fce7"
+   },
+   "imageAfter": {
+    "african-ai-sidecar": "korenetsacr.azurecr.io/auth-dashboard:77.7.7@sha256:edec7304c805efb5fea017ea65c9223d427b8005a94fc611be7d137b0f74a4ea",
+    "auth-dashboard": "korenetsacr.azurecr.io/auth-dashboard:77.7.7@sha256:edec7304c805efb5fea017ea65c9223d427b8005a94fc611be7d137b0f74a4ea"
+   }
+  },
+  {
+   "deployment": "default/bank-onboarding-enhanced",
+   "status": "CONVERGED",
+   "imageBefore": {
+    "bank-onboarding-enhanced": "korenetsacr.azurecr.io/korenet-api:20261204-omega777-wli"
+   },
+   "imageAfter": {
+    "bank-onboarding-enhanced": "korenetsacr.azurecr.io/korenet-api:77.7.7@sha256:38d78e74ac0a8df4908741519b41f5001f55166adcd42e83894868fa297cb502"
+   }
+  },
+  {
+   "deployment": "default/benjii-controlplane",
+   "status": "CONVERGED",
+   "imageBefore": {
+    "benjii-controlplane": "korenetsacr.azurecr.io/benjii-controlplane:77.7.8-entra"
+   },
+   "imageAfter": {
+    "benjii-controlplane": "korenetsacr.azurecr.io/benjii-controlplane:77.7.7@sha256:9d18d9b21c710caeb781ab9ef8b0ef09423a1f869870b1a7ce044a7d4a800ba9"
+   }
+  },
+  {
+   "deployment": "default/benjii-dashboard",
+   "status": "CONVERGED",
+   "imageBefore": {
+    "african-ai-sidecar": "korenetsacr.azurecr.io/benjii-dashboard@sha256:0c51e4b856c5d473b3f242915a2a1cab7e04b4a8ebe2608e630230c8ccab5707",
+    "benjii-dashboard": "korenetsacr.azurecr.io/benjii-dashboard@sha256:0c51e4b856c5d473b3f242915a2a1cab7e04b4a8ebe2608e630230c8ccab5707"
+   },
+   "imageAfter": {
+    "african-ai-sidecar": "korenetsacr.azurecr.io/benjii-dashboard:77.7.7@sha256:41a0333f35ac9c04f3d1d67d26225c6a59aa3c7a649414e11464bf38c8457f84",
+    "benjii-dashboard": "korenetsacr.azurecr.io/benjii-dashboard:77.7.7@sha256:41a0333f35ac9c04f3d1d67d26225c6a59aa3c7a649414e11464bf38c8457f84"
+   }
+  },
+  {
+   "deployment": "default/bitcoin-node",
+   "status": "CONVERGED",
+   "imageBefore": {
+    "bitcoin-node": "korenetsacr.azurecr.io/korenet-api:20261201-282d5a977e"
+   },
+   "imageAfter": {
+    "bitcoin-node": "korenetsacr.azurecr.io/korenet-api:77.7.7@sha256:38d78e74ac0a8df4908741519b41f5001f55166adcd42e83894868fa297cb502"
+   }
+  },
+  {
+   "deployment": "default/blockchainswiftbridge",
+   "status": "CONVERGED",
+   "imageBefore": {
+    "blockchainswiftbridge": "korenetsacr.azurecr.io/korenet-api:20261205-de60d1b42d-full"
+   },
+   "imageAfter": {
+    "blockchainswiftbridge": "korenetsacr.azurecr.io/korenet-api:77.7.7@sha256:38d78e74ac0a8df4908741519b41f5001f55166adcd42e83894868fa297cb502"
+   }
+  },
+  {
+   "deployment": "default/bonds",
+   "status": "CONVERGED",
+   "imageBefore": {
+    "bonds": "korenetsacr.azurecr.io/korenet-api:20261201-282d5a977e"
+   },
+   "imageAfter": {
+    "bonds": "korenetsacr.azurecr.io/korenet-api:77.7.7@sha256:38d78e74ac0a8df4908741519b41f5001f55166adcd42e83894868fa297cb502"
+   }
+  },
+  {
+   "deployment": "default/bridge-bsc-polygon",
+   "status": "CONVERGED",
+   "imageBefore": {
+    "bridge-bsc-polygon": "korenetsacr.azurecr.io/korenet-api:20261201-282d5a977e"
+   },
+   "imageAfter": {
+    "bridge-bsc-polygon": "korenetsacr.azurecr.io/korenet-api:77.7.7@sha256:38d78e74ac0a8df4908741519b41f5001f55166adcd42e83894868fa297cb502"
+   }
+  },
+  {
+   "deployment": "default/bridge-tron-eth",
+   "status": "CONVERGED",
+   "imageBefore": {
+    "bridge-tron-eth": "korenetsacr.azurecr.io/korenet-api:20261201-282d5a977e"
+   },
+   "imageAfter": {
+    "bridge-tron-eth": "korenetsacr.azurecr.io/korenet-api:77.7.7@sha256:38d78e74ac0a8df4908741519b41f5001f55166adcd42e83894868fa297cb502"
+   }
+  },
+  {
+   "deployment": "default/btc",
+   "status": "CONVERGED",
+   "imageBefore": {
+    "btc": "korenetsacr.azurecr.io/korenet-api:20261201-282d5a977e"
+   },
+   "imageAfter": {
+    "btc": "korenetsacr.azurecr.io/korenet-api:77.7.7@sha256:38d78e74ac0a8df4908741519b41f5001f55166adcd42e83894868fa297cb502"
+   }
+  },
+  {
+   "deployment": "default/btc-rpc",
+   "status": "CONVERGED",
+   "imageBefore": {
+    "controlcenter": "korenetsacr.azurecr.io/bitcoin-node:7.7.7"
+   },
+   "imageAfter": {
+    "controlcenter": "korenetsacr.azurecr.io/bitcoin-node:77.7.7@sha256:746e9f0781150d580c09ad64fd3d0b9139b17eea29bf8be8c9dbf42386eb2d2b"
+   }
+  },
+  {
+   "deployment": "default/business-suite-api",
+   "status": "CONVERGED",
+   "imageBefore": {
+    "business-suite-api": "korenetsacr.azurecr.io/business-suite-api:sql-latest"
+   },
+   "imageAfter": {
+    "business-suite-api": "korenetsacr.azurecr.io/business-suite-api:77.7.7@sha256:2c0d84bb2bf3833809fc29d5b41c739acff381b96b75a9d46e017f42e82c184b"
+   }
+  },
+  {
+   "deployment": "default/business-suite-portal",
+   "status": "CONVERGED",
+   "imageBefore": {
+    "business-suite-portal": "korenetsacr.azurecr.io/business-suite-portal:sql-latest"
+   },
+   "imageAfter": {
+    "business-suite-portal": "korenetsacr.azurecr.io/business-suite-portal:77.7.7@sha256:45f22fb5fc46fad4f68af556e061e4ef6935872f4123309af616335386582c45"
+   }
+  },
+  {
+   "deployment": "default/card-processor",
+   "status": "CONVERGED",
+   "imageBefore": {
+    "card-processor": "korenetsacr.azurecr.io/card-processor:sql-latest"
+   },
+   "imageAfter": {
+    "card-processor": "korenetsacr.azurecr.io/card-processor:77.7.7@sha256:9192e08916b3c07b619a5e40c98810b79ab384a262196de6a8059d310e608335"
+   }
+  },
+  {
+   "deployment": "default/card-token-vault",
+   "status": "CONVERGED",
+   "imageBefore": {
+    "card-token-vault": "korenetsacr.azurecr.io/card-token-vault:sql-latest"
+   },
+   "imageAfter": {
+    "card-token-vault": "korenetsacr.azurecr.io/card-token-vault:77.7.7@sha256:3ba67b9715ad66ff3910e18ed45f99d74c051a1d2b8fc515e45e2d9d9a608210"
+   }
+  },
+  {
+   "deployment": "default/cardcorrespondence",
+   "status": "CONVERGED",
+   "imageBefore": {
+    "cardcorrespondence": "korenetsacr.azurecr.io/card-correspondence:sql-latest"
+   },
+   "imageAfter": {
+    "cardcorrespondence": "korenetsacr.azurecr.io/card-correspondence:77.7.7@sha256:dc2f19ab4f433ed3409150db305238e86748b59d72d6bb2a132e357ccb79c271"
+   }
+  },
+  {
+   "deployment": "default/cardorchestrator",
+   "status": "CONVERGED",
+   "imageBefore": {
+    "controlcenter": "korenetsacr.azurecr.io/korecardorchestrator:20261129-mergefix"
+   },
+   "imageAfter": {
+    "controlcenter": "korenetsacr.azurecr.io/korecardorchestrator:77.7.7@sha256:0b70f1c7964616b29e62f997fe44617b98d517fb074b00ecd68ec4c4b10265f1"
+   }
+  },
+  {
+   "deployment": "default/cardtokenvault",
+   "status": "CONVERGED",
+   "imageBefore": {
+    "cardtokenvault": "korenetsacr.azurecr.io/korenet/cardtokenvault@sha256:0fffc50028d2a720312ba659a0b234acb5aa62d8c3d5b79fe1503e0f919017fa"
+   },
+   "imageAfter": {
+    "cardtokenvault": "korenetsacr.azurecr.io/korenet/cardtokenvault:77.7.7@sha256:cf362d0f583969381ee26d17aca62dec1777ee706f3b549059aa67defa508d65"
+   }
+  },
+  {
+   "deployment": "default/certifications",
+   "status": "CONVERGED",
+   "imageBefore": {
+    "certifications": "korenetsacr.azurecr.io/korenet-api:20261201-282d5a977e"
+   },
+   "imageAfter": {
+    "certifications": "korenetsacr.azurecr.io/korenet-api:77.7.7@sha256:38d78e74ac0a8df4908741519b41f5001f55166adcd42e83894868fa297cb502"
+   }
+  },
+  {
+   "deployment": "default/common-fabric",
+   "status": "CONVERGED",
+   "imageBefore": {
+    "health": "hashicorp/http-echo:alpine",
+    "common-fabric": "korenetsacr.azurecr.io/common-fabric:7.7.7"
+   },
+   "imageAfter": {
+    "common-fabric": "korenetsacr.azurecr.io/common-fabric:77.7.7@sha256:3adce33ff8ef1e04718faa48cc4337d45c74b5af425bc72d1e153c4c03a8bb8e"
+   }
+  },
+  {
+   "deployment": "default/community-projects-tax",
+   "status": "CONVERGED",
+   "imageBefore": {
+    "community-projects-tax": "korenetsacr.azurecr.io/korenet-api:20261201-282d5a977e"
+   },
+   "imageAfter": {
+    "community-projects-tax": "korenetsacr.azurecr.io/korenet-api:77.7.7@sha256:38d78e74ac0a8df4908741519b41f5001f55166adcd42e83894868fa297cb502"
+   }
+  },
+  {
+   "deployment": "default/compliance",
+   "status": "CONVERGED",
+   "imageBefore": {
+    "compliance": "korenetsacr.azurecr.io/korenet-api:20261201-282d5a977e"
+   },
+   "imageAfter": {
+    "compliance": "korenetsacr.azurecr.io/korenet-api:77.7.7@sha256:38d78e74ac0a8df4908741519b41f5001f55166adcd42e83894868fa297cb502"
+   }
+  },
+  {
+   "deployment": "default/compliance-dashboard",
+   "status": "CONVERGED",
+   "imageBefore": {
+    "african-ai-sidecar": "korenetsacr.azurecr.io/korenet/african-ai-engine:77.7.7-lick",
+    "compliance-dashboard": "korenetsacr.azurecr.io/compliance-dashboard@sha256:b2cc63a5c7d15eab57feb05ccaf5d12ba57029dc37d89f232d0f08981f8ec96c"
+   },
+   "imageAfter": {
+    "african-ai-sidecar": "korenetsacr.azurecr.io/korenet/african-ai-engine:77.7.7@sha256:6dab73a11c81d97f25d0363bd0da11aab29a29c11f1258aa99d05063f138a54e",
+    "compliance-dashboard": "korenetsacr.azurecr.io/compliance-dashboard:77.7.7@sha256:dd537801c796a71ca15184c8560b9661fd800fb1f12ac44fa18c51496c0fda26"
+   }
+  },
+  {
+   "deployment": "default/configmap-governance",
+   "status": "CONVERGED",
+   "imageBefore": {
+    "configmap-governance": "korenetsacr.azurecr.io/korenet-api:20261201-282d5a977e"
+   },
+   "imageAfter": {
+    "configmap-governance": "korenetsacr.azurecr.io/korenet-api:77.7.7@sha256:38d78e74ac0a8df4908741519b41f5001f55166adcd42e83894868fa297cb502"
+   }
+  },
+  {
+   "deployment": "default/controlcenter",
+   "status": "CONVERGED",
+   "imageBefore": {
+    "controlcenter": "korenetsacr.azurecr.io/controlcenter:sql-latest"
+   },
+   "imageAfter": {
+    "controlcenter": "korenetsacr.azurecr.io/controlcenter:77.7.7@sha256:f46135337f9c94d2c46ea00bdc965f6bb20a8b69c698cd4e6af7679a852c8da2"
+   }
+  },
+  {
+   "deployment": "default/corridor",
+   "status": "CONVERGED",
+   "imageBefore": {
+    "corridor": "korenetsacr.azurecr.io/korenet-api:20261201-282d5a977e"
+   },
+   "imageAfter": {
+    "corridor": "korenetsacr.azurecr.io/korenet-api:77.7.7@sha256:38d78e74ac0a8df4908741519b41f5001f55166adcd42e83894868fa297cb502"
+   }
+  },
+  {
+   "deployment": "default/credential-lifecycle",
+   "status": "CONVERGED",
+   "imageBefore": {
+    "credential-lifecycle": "korenetsacr.azurecr.io/credential-lifecycle:7.7.7"
+   },
+   "imageAfter": {
+    "credential-lifecycle": "korenetsacr.azurecr.io/credential-lifecycle:77.7.7@sha256:345457777e99e3bb7cafadc684cbef7da1fe1f9f181197c0dd4fe89efb96a08f"
+   }
+  },
+  {
+   "deployment": "default/crypto",
+   "status": "CONVERGED",
+   "imageBefore": {
+    "crypto": "korenetsacr.azurecr.io/korenet/cryptohost@sha256:e5260f0dd1629fa28a10373243d663b99d18784b3924be7c3e27d9e6c9d37e1b"
+   },
+   "imageAfter": {
+    "crypto": "korenetsacr.azurecr.io/korenet/cryptohost:77.7.7@sha256:d158704d9dc9b0c04a7ca44533df1a6cbbd397f38ae922110d64b1a14013a260"
+   }
+  },
+  {
+   "deployment": "default/cryptohost-cryptohost-service",
+   "status": "CONVERGED",
+   "imageBefore": {
+    "cryptohost-service": "korenetsacr.azurecr.io/cryptohost-service:sql-latest"
+   },
+   "imageAfter": {
+    "cryptohost-service": "korenetsacr.azurecr.io/cryptohost-service:77.7.7@sha256:5b072fc58aeb44547847a0ca50b69c5ae0c4b6d2c5dcbc81f06669afbd61035a"
+   }
+  },
+  {
+   "deployment": "default/customer-portal",
+   "status": "CONVERGED",
+   "imageBefore": {
+    "african-ai-sidecar": "korenetsacr.azurecr.io/customer-portal@sha256:701d76d97af3be4eaf95b87682874247cfb7605fedfdf15cbd4379e4dbf1450f",
+    "customer-portal": "korenetsacr.azurecr.io/customer-portal@sha256:701d76d97af3be4eaf95b87682874247cfb7605fedfdf15cbd4379e4dbf1450f"
+   },
+   "imageAfter": {
+    "african-ai-sidecar": "korenetsacr.azurecr.io/customer-portal:77.7.7@sha256:c85c46775352f0bdad64e051b9b30b501654ee77e01abbb082546f062e5a8ecf",
+    "customer-portal": "korenetsacr.azurecr.io/customer-portal:77.7.7@sha256:c85c46775352f0bdad64e051b9b30b501654ee77e01abbb082546f062e5a8ecf"
+   }
+  },
+  {
+   "deployment": "default/deploy-job",
+   "status": "CONVERGED",
+   "imageBefore": {
+    "deploy-job": "korenetsacr.azurecr.io/korenet-api:20261201-282d5a977e"
+   },
+   "imageAfter": {
+    "deploy-job": "korenetsacr.azurecr.io/korenet-api:77.7.7@sha256:38d78e74ac0a8df4908741519b41f5001f55166adcd42e83894868fa297cb502"
+   }
+  },
+  {
+   "deployment": "default/devinai-integration",
+   "status": "CONVERGED",
+   "imageBefore": {
+    "devinai-integration": "korenetsacr.azurecr.io/devinai-integration:sql-latest"
+   },
+   "imageAfter": {
+    "devinai-integration": "korenetsacr.azurecr.io/devinai-integration:77.7.7@sha256:537fc3528a0bf74a11ae067a44a02ed293116c06cb27eb2dcf6e5f4a4f69caff"
+   }
+  },
+  {
+   "deployment": "default/dex-dashboard",
+   "status": "CONVERGED",
+   "imageBefore": {
+    "african-ai-sidecar": "korenetsacr.azurecr.io/dex-dashboard@sha256:a2ce2f82ddc87beacbac003287c445ddbf5b9af101fa8720bf5f6556823cfa2e",
+    "dex-dashboard": "korenetsacr.azurecr.io/dex-dashboard@sha256:a2ce2f82ddc87beacbac003287c445ddbf5b9af101fa8720bf5f6556823cfa2e"
+   },
+   "imageAfter": {
+    "african-ai-sidecar": "korenetsacr.azurecr.io/dex-dashboard:77.7.7@sha256:428eeecac2db1b475c9287527f4519d6e4a6295ad572a2b6aa164660cb13e317",
+    "dex-dashboard": "korenetsacr.azurecr.io/dex-dashboard:77.7.7@sha256:428eeecac2db1b475c9287527f4519d6e4a6295ad572a2b6aa164660cb13e317"
+   }
+  },
+  {
+   "deployment": "default/diamond-certification",
+   "status": "CONVERGED",
+   "imageBefore": {
+    "diamond-certification": "korenetsacr.azurecr.io/korenet-api:20261201-282d5a977e"
+   },
+   "imageAfter": {
+    "diamond-certification": "korenetsacr.azurecr.io/korenet-api:77.7.7@sha256:38d78e74ac0a8df4908741519b41f5001f55166adcd42e83894868fa297cb502"
+   }
+  },
+  {
+   "deployment": "default/digitalbridge",
+   "status": "CONVERGED",
+   "imageBefore": {
+    "digitalbridge": "korenetsacr.azurecr.io/korenet-api:20261201-282d5a977e"
+   },
+   "imageAfter": {
+    "digitalbridge": "korenetsacr.azurecr.io/korenet-api:77.7.7@sha256:38d78e74ac0a8df4908741519b41f5001f55166adcd42e83894868fa297cb502"
+   }
+  },
+  {
+   "deployment": "default/ecostress-lab",
+   "status": "CONVERGED",
+   "imageBefore": {
+    "african-ai-sidecar": "korenetsacr.azurecr.io/korenet/african-ai-engine:77.7.7-lick",
+    "ecostress-lab": "korenetsacr.azurecr.io/ecostress-lab:77.7.12"
+   },
+   "imageAfter": {
+    "african-ai-sidecar": "korenetsacr.azurecr.io/korenet/african-ai-engine:77.7.7@sha256:6dab73a11c81d97f25d0363bd0da11aab29a29c11f1258aa99d05063f138a54e",
+    "ecostress-lab": "korenetsacr.azurecr.io/ecostress-lab:77.7.7@sha256:42b88ccb0cd245b6b70468e3b636232fceec481c9312c134ccfc1a11a879ebbd"
+   }
+  },
+  {
+   "deployment": "default/elite-bank",
+   "status": "CONVERGED",
+   "imageBefore": {
+    "african-ai-sidecar": "korenetsacr.azurecr.io/korenet/african-ai-engine:77.7.7-lick",
+    "elite-bank": "korenetsacr.azurecr.io/elite-bank:sql-latest"
+   },
+   "imageAfter": {
+    "african-ai-sidecar": "korenetsacr.azurecr.io/korenet/african-ai-engine:77.7.7@sha256:6dab73a11c81d97f25d0363bd0da11aab29a29c11f1258aa99d05063f138a54e",
+    "elite-bank": "korenetsacr.azurecr.io/elite-bank:77.7.7@sha256:da50c6e5a6315a6a4e7c424ec38df535bf921b10cf2c9e7d1d0293b567ff59e1"
+   }
+  },
+  {
+   "deployment": "default/email-service",
+   "status": "CONVERGED",
+   "imageBefore": {
+    "email-service": "korenetsacr.azurecr.io/email-service:77.7.8"
+   },
+   "imageAfter": {
+    "email-service": "korenetsacr.azurecr.io/email-service:77.7.7@sha256:9a4f272201134c3b2e50d9ce2df9b49c9e39fb328c9c46a44e95609b625d02f6"
+   }
+  },
+  {
+   "deployment": "default/emirates-islamic-bank-module",
+   "status": "CONVERGED",
+   "imageBefore": {
+    "emirates-islamic-bank-module": "korenetsacr.azurecr.io/korenet-api:20261201-282d5a977e"
+   },
+   "imageAfter": {
+    "emirates-islamic-bank-module": "korenetsacr.azurecr.io/korenet-api:77.7.7@sha256:38d78e74ac0a8df4908741519b41f5001f55166adcd42e83894868fa297cb502"
+   }
+  },
+  {
+   "deployment": "default/emperor-satoshi",
+   "status": "CONVERGED",
+   "imageBefore": {
+    "emperor-satoshi": "korenetsacr.azurecr.io/korenet/emperor-satoshi:77.7.8-sqlserver"
+   },
+   "imageAfter": {
+    "emperor-satoshi": "korenetsacr.azurecr.io/korenet/emperor-satoshi:77.7.7@sha256:51e5e5bab0165cc23cfa31a598c9bd0b57a0670567c2025378b734471c6c844a"
+   }
+  },
+  {
+   "deployment": "default/energy-credits",
+   "status": "CONVERGED",
+   "imageBefore": {
+    "energy-credits": "korenetsacr.azurecr.io/korenet-api:20261201-282d5a977e"
+   },
+   "imageAfter": {
+    "energy-credits": "korenetsacr.azurecr.io/korenet-api:77.7.7@sha256:38d78e74ac0a8df4908741519b41f5001f55166adcd42e83894868fa297cb502"
+   }
+  },
+  {
+   "deployment": "default/escrow",
+   "status": "ROLLED_BACK",
+   "imageBefore": {
+    "escrow": "korenetsacr.azurecr.io/korenet/escrow:77.7.8-sqlcutover"
+   },
+   "imageAfter": {
+    "escrow": "korenetsacr.azurecr.io/korenet/escrow:77.7.7@sha256:def82077300d8c7d99d1e91075a3cb929d5cedad6d306ca1bb354b824f4c17ea"
+   },
+   "rolloutStderr": "error: timed out waiting for the condition"
+  },
+  {
+   "deployment": "default/escrow-webhook",
+   "status": "CONVERGED",
+   "imageBefore": {
+    "escrow-webhook": "korenetsacr.azurecr.io/escrow-webhook:7.7.7"
+   },
+   "imageAfter": {
+    "escrow-webhook": "korenetsacr.azurecr.io/escrow-webhook:77.7.7@sha256:42e9987a9aae4311a511fd0e452cf77e629dbcc3b3e2a6d14f1d1352a5d03133"
+   }
+  },
+  {
+   "deployment": "default/eternal-dragon",
+   "status": "ROLLED_BACK",
+   "imageBefore": {
+    "eternal-dragon": "korenetsacr.azurecr.io/eternal-dragon:77.7.8-schemafix"
+   },
+   "imageAfter": {
+    "eternal-dragon": "korenetsacr.azurecr.io/eternal-dragon:77.7.7@sha256:87facc68160503a31a9722f19ffd9e1386c0f017cd828c03f05562e5d77b1e56"
+   },
+   "rolloutStderr": "error: timed out waiting for the condition"
+  }
+ ],
+ "scaledToOne": [],
+ "scaleFailed": []
+}
