@@ -1415,7 +1415,7 @@ banking:
 
         '
 banking-module:
-  enabled: true
+  enabled: false
   env:
   - name: ALPHAOMEGA_ENABLED
     value: 'true'
