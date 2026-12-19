@@ -1,30 +1,7 @@
-# Universal Settlement Configuration Map
-# KoreNet Settlement Pattern Mapping for Bank Integration
-# Version: 1.0.0
-#
-# This configuration defines settlement posting patterns for each bank,
-# grouped by country. Use this to determine whether KoreNet should use
-# manual posting (requires human intervention) or automated posting
-# (straight-through processing) for each bank integration.
-#
-# Posting Modes:
-#   AUTOMATED - Straight-through processing via API/SWIFT integration
-#   MANUAL    - Requires manual intervention at node desk
-#   HYBRID    - Automated for standard transactions, manual for exceptions
-#
-# Settlement Types:
-#   REAL_TIME - Immediate settlement
-#   SAME_DAY  - Settlement within same business day
-#   T_PLUS_1  - Next business day settlement
-#   T_PLUS_2  - Two business days settlement
-#   BATCH     - End of day batch processing
-
 schema:
-  version: "1.0.0"
-  description: "Universal Settlement Configuration for KoreNet Bank Integration"
-  lastUpdated: "2026-02-03"
-
-# Global defaults applied when bank-specific config is not available
+  version: 1.0.0
+  description: Universal Settlement Configuration for KoreNet Bank Integration
+  lastUpdated: '2026-02-03'
 defaults:
   postingMode: MANUAL
   settlementType: T_PLUS_1
@@ -32,36 +9,26 @@ defaults:
   requiresNodeDeskApproval: true
   autoPostingThreshold: 0
   manualReviewThreshold: 1000000
-
-# Settlement configuration grouped by country
 countries:
-  # ============================================================================
-  # SOUTH AFRICA (ZA)
-  # Regulator: South African Reserve Bank (SARB)
-  # Primary Rails: SAMOS (RTGS), RTC (Real-Time Clearing), EFT
-  # ============================================================================
   ZA:
-    countryName: "South Africa"
-    region: "AFRICA"
-    regulator: "SARB"
-    timezone: "Africa/Johannesburg"
-    primaryCurrency: "ZAR"
+    countryName: South Africa
+    region: AFRICA
+    regulator: SARB
+    timezone: Africa/Johannesburg
+    primaryCurrency: ZAR
     pasaRailsEnabled: true
-    # Governing production manifest (fail-closed until per-adapter
-    # certification evidence is attested):
-    policyManifest: "config/payments/manifests/kore-za-samos-iso20022-dlt-prod-003.json"
+    policyManifest: config/payments/manifests/kore-za-samos-iso20022-dlt-prod-003.json
     settlementInfrastructure:
-      rtgs: "SAMOS"
-      ach: "PASA_EFT"
-      realTime: "RTC"
-    
+      rtgs: SAMOS
+      ach: PASA_EFT
+      realTime: RTC
     banks:
       FNB:
-        bankName: "First National Bank Limited"
-        swiftCode: "FIRNZAJJ"
+        bankName: First National Bank Limited
+        swiftCode: FIRNZAJJ
         postingMode: AUTOMATED
         settlementType: REAL_TIME
-        description: "Full API integration with real-time posting capability"
+        description: Full API integration with real-time posting capability
         capabilities:
           apiIntegration: true
           swiftGpi: true
@@ -72,20 +39,20 @@ countries:
             eft:
               mode: AUTOMATED
               settlementType: SAME_DAY
-              cutoffTime: "16:00"
+              cutoffTime: '16:00'
             rtc:
               mode: AUTOMATED
               settlementType: REAL_TIME
-              cutoffTime: "23:59"
+              cutoffTime: '23:59'
             rtgs:
               mode: AUTOMATED
               settlementType: REAL_TIME
-              cutoffTime: "17:00"
+              cutoffTime: '17:00'
           international:
             swift:
               mode: AUTOMATED
               settlementType: T_PLUS_1
-              cutoffTime: "14:00"
+              cutoffTime: '14:00'
         thresholds:
           autoPostingLimit: 50000000
           manualReviewThreshold: 150000000
@@ -94,13 +61,12 @@ countries:
           enabled: true
           nodeDeskRequired: false
           autoConfirmation: true
-
       ABSA:
-        bankName: "Absa Bank Limited"
-        swiftCode: "ABSAZAJJ"
+        bankName: Absa Bank Limited
+        swiftCode: ABSAZAJJ
         postingMode: AUTOMATED
         settlementType: REAL_TIME
-        description: "Full API integration with correspondent banking capabilities"
+        description: Full API integration with correspondent banking capabilities
         capabilities:
           apiIntegration: true
           swiftGpi: true
@@ -112,24 +78,24 @@ countries:
             eft:
               mode: AUTOMATED
               settlementType: SAME_DAY
-              cutoffTime: "16:30"
+              cutoffTime: '16:30'
             rtc:
               mode: AUTOMATED
               settlementType: REAL_TIME
-              cutoffTime: "23:59"
+              cutoffTime: '23:59'
             rtgs:
               mode: AUTOMATED
               settlementType: REAL_TIME
-              cutoffTime: "17:00"
+              cutoffTime: '17:00'
           international:
             swift:
               mode: AUTOMATED
               settlementType: T_PLUS_1
-              cutoffTime: "14:30"
+              cutoffTime: '14:30'
             correspondent:
               mode: HYBRID
               settlementType: T_PLUS_1
-              cutoffTime: "16:00"
+              cutoffTime: '16:00'
         thresholds:
           autoPostingLimit: 75000000
           manualReviewThreshold: 200000000
@@ -138,13 +104,12 @@ countries:
           enabled: true
           nodeDeskRequired: false
           autoConfirmation: true
-
       STANDARD_BANK:
-        bankName: "Standard Bank of South Africa Limited"
-        swiftCode: "SBZAZAJJ"
+        bankName: Standard Bank of South Africa Limited
+        swiftCode: SBZAZAJJ
         postingMode: AUTOMATED
         settlementType: REAL_TIME
-        description: "Full API integration with Africa-wide correspondent network"
+        description: Full API integration with Africa-wide correspondent network
         capabilities:
           apiIntegration: true
           swiftGpi: true
@@ -157,28 +122,28 @@ countries:
             eft:
               mode: AUTOMATED
               settlementType: SAME_DAY
-              cutoffTime: "16:30"
+              cutoffTime: '16:30'
             rtc:
               mode: AUTOMATED
               settlementType: REAL_TIME
-              cutoffTime: "23:59"
+              cutoffTime: '23:59'
             rtgs:
               mode: AUTOMATED
               settlementType: REAL_TIME
-              cutoffTime: "17:00"
+              cutoffTime: '17:00'
           international:
             swift:
               mode: AUTOMATED
               settlementType: T_PLUS_1
-              cutoffTime: "14:30"
+              cutoffTime: '14:30'
             correspondent:
               mode: HYBRID
               settlementType: T_PLUS_1
-              cutoffTime: "16:00"
+              cutoffTime: '16:00'
             icbc:
               mode: MANUAL
               settlementType: T_PLUS_1
-              cutoffTime: "14:00"
+              cutoffTime: '14:00'
         thresholds:
           autoPostingLimit: 100000000
           manualReviewThreshold: 250000000
@@ -187,13 +152,12 @@ countries:
           enabled: true
           nodeDeskRequired: false
           autoConfirmation: true
-
       NEDBANK:
-        bankName: "Nedbank Limited"
-        swiftCode: "NEDSZAJJ"
+        bankName: Nedbank Limited
+        swiftCode: NEDSZAJJ
         postingMode: AUTOMATED
         settlementType: REAL_TIME
-        description: "Standard API integration with real-time clearing"
+        description: Standard API integration with real-time clearing
         capabilities:
           apiIntegration: true
           swiftGpi: true
@@ -204,20 +168,20 @@ countries:
             eft:
               mode: AUTOMATED
               settlementType: SAME_DAY
-              cutoffTime: "16:00"
+              cutoffTime: '16:00'
             rtc:
               mode: AUTOMATED
               settlementType: REAL_TIME
-              cutoffTime: "23:59"
+              cutoffTime: '23:59'
             rtgs:
               mode: AUTOMATED
               settlementType: REAL_TIME
-              cutoffTime: "17:00"
+              cutoffTime: '17:00'
           international:
             swift:
               mode: AUTOMATED
               settlementType: T_PLUS_1
-              cutoffTime: "14:00"
+              cutoffTime: '14:00'
         thresholds:
           autoPostingLimit: 60000000
           manualReviewThreshold: 175000000
@@ -226,13 +190,12 @@ countries:
           enabled: true
           nodeDeskRequired: false
           autoConfirmation: true
-
       CAPITEC:
-        bankName: "Capitec Bank Limited"
-        swiftCode: "CABLZAJJ"
+        bankName: Capitec Bank Limited
+        swiftCode: CABLZAJJ
         postingMode: AUTOMATED
         settlementType: REAL_TIME
-        description: "Direct integration with fast domestic processing"
+        description: Direct integration with fast domestic processing
         capabilities:
           apiIntegration: true
           swiftGpi: true
@@ -243,20 +206,20 @@ countries:
             eft:
               mode: AUTOMATED
               settlementType: SAME_DAY
-              cutoffTime: "17:00"
+              cutoffTime: '17:00'
             rtc:
               mode: AUTOMATED
               settlementType: REAL_TIME
-              cutoffTime: "23:59"
+              cutoffTime: '23:59'
             rtgs:
               mode: AUTOMATED
               settlementType: REAL_TIME
-              cutoffTime: "17:00"
+              cutoffTime: '17:00'
           international:
             swift:
               mode: HYBRID
               settlementType: T_PLUS_1
-              cutoffTime: "14:00"
+              cutoffTime: '14:00'
         thresholds:
           autoPostingLimit: 25000000
           manualReviewThreshold: 100000000
@@ -265,13 +228,12 @@ countries:
           enabled: true
           nodeDeskRequired: false
           autoConfirmation: true
-
       INVESTEC:
-        bankName: "Investec Bank Limited"
-        swiftCode: "LOYDGB2L"
+        bankName: Investec Bank Limited
+        swiftCode: LOYDGB2L
         postingMode: AUTOMATED
         settlementType: REAL_TIME
-        description: "Premium institutional banking with full automation"
+        description: Premium institutional banking with full automation
         capabilities:
           apiIntegration: true
           swiftGpi: true
@@ -283,20 +245,20 @@ countries:
             eft:
               mode: AUTOMATED
               settlementType: SAME_DAY
-              cutoffTime: "16:30"
+              cutoffTime: '16:30'
             rtc:
               mode: AUTOMATED
               settlementType: REAL_TIME
-              cutoffTime: "23:59"
+              cutoffTime: '23:59'
             rtgs:
               mode: AUTOMATED
               settlementType: REAL_TIME
-              cutoffTime: "17:00"
+              cutoffTime: '17:00'
           international:
             swift:
               mode: AUTOMATED
               settlementType: T_PLUS_1
-              cutoffTime: "14:30"
+              cutoffTime: '14:30'
         thresholds:
           autoPostingLimit: 100000000
           manualReviewThreshold: 500000000
@@ -305,32 +267,125 @@ countries:
           enabled: true
           nodeDeskRequired: false
           autoConfirmation: true
-
-  # ============================================================================
-  # UNITED STATES (US)
-  # Regulator: Office of the Comptroller of the Currency (OCC), Federal Reserve
-  # Primary Rails: Fedwire, CHIPS, ACH, SWIFT
-  # ============================================================================
+      ACB:
+        bankName: ACB — owner-named sovereign institution (details pending)
+        swiftCode: ACBZZXXX
+        status: REGISTERED
+        settlementScopes:
+        - swift-mx
+        - pacs008
+        - rtn
+        - gpi
+        generatedBy: world-convergence 2026-12-11
+      AFRAID:
+        bankName: AFRA-AID — owner-named sovereign institution (details pending)
+        swiftCode: AFRAIDZX
+        status: REGISTERED
+        settlementScopes:
+        - swift-mx
+        - pacs008
+        - rtn
+        - gpi
+        generatedBy: world-convergence 2026-12-11
+      AFRA:
+        bankName: AFRA — owner-named sovereign institution (details pending)
+        swiftCode: AFRAZZXX
+        status: REGISTERED
+        settlementScopes:
+        - swift-mx
+        - pacs008
+        - rtn
+        - gpi
+        generatedBy: world-convergence 2026-12-11
+      BANKZERO:
+        bankName: Bank Zero Mutual Bank
+        swiftCode: ZERMZAJJ
+        status: REGISTERED
+        settlementScopes:
+        - swift-mx
+        - pacs008
+        - rtn
+        - gpi
+        generatedBy: world-convergence 2026-12-11
+      BKSV:
+        bankName: BankservAfrica (Pty) Ltd
+        swiftCode: BKSVZAJJ
+        status: REGISTERED
+        settlementScopes:
+        - swift-mx
+        - pacs008
+        - rtn
+        - gpi
+        generatedBy: world-convergence 2026-12-11
+      CSRB:
+        bankName: CSRB — owner-named sovereign institution (details pending)
+        swiftCode: CSRBZZXX
+        status: REGISTERED
+        settlementScopes:
+        - swift-mx
+        - pacs008
+        - rtn
+        - gpi
+        generatedBy: world-convergence 2026-12-11
+      INV:
+        bankName: Investec Bank Limited
+        swiftCode: IVESZAJJ
+        status: REGISTERED
+        settlementScopes:
+        - swift-mx
+        - pacs008
+        - rtn
+        - gpi
+        generatedBy: world-convergence 2026-12-11
+      SARB:
+        bankName: South African Reserve Bank
+        swiftCode: SARBZAJP
+        status: REGISTERED
+        settlementScopes:
+        - swift-mx
+        - pacs008
+        - rtn
+        - gpi
+        generatedBy: world-convergence 2026-12-11
+      TYME:
+        bankName: TymeBank Limited
+        swiftCode: CBZAZAJJ
+        status: REGISTERED
+        settlementScopes:
+        - swift-mx
+        - pacs008
+        - rtn
+        - gpi
+        generatedBy: world-convergence 2026-12-11
+      VALE:
+        bankName: Vale — owner-named institution (details pending owner)
+        swiftCode: VALEZZXX
+        status: REGISTERED
+        settlementScopes:
+        - swift-mx
+        - pacs008
+        - rtn
+        - gpi
+        generatedBy: world-convergence 2026-12-11
   US:
-    countryName: "United States"
-    region: "AMERICAS"
-    regulator: "OCC"
-    timezone: "America/New_York"
-    primaryCurrency: "USD"
+    countryName: United States
+    region: AMERICAS
+    regulator: OCC
+    timezone: America/New_York
+    primaryCurrency: USD
     pasaRailsEnabled: false
     settlementInfrastructure:
-      rtgs: "FEDWIRE"
-      ach: "ACH"
-      realTime: "RTP"
-      interbank: "CHIPS"
-    
+      rtgs: FEDWIRE
+      ach: ACH
+      realTime: RTP
+      interbank: CHIPS
     banks:
       JPM:
-        bankName: "JPMorgan Chase Bank, N.A."
-        swiftCode: "CHASUS33"
+        bankName: JPMorgan Chase Bank, N.A.
+        swiftCode: CHASUS33
         postingMode: AUTOMATED
         settlementType: REAL_TIME
-        description: "Tier-1 global bank with full STP capability"
+        description: Tier-1 global bank with full STP capability
         capabilities:
           apiIntegration: true
           swiftGpi: true
@@ -343,20 +398,20 @@ countries:
             ach:
               mode: AUTOMATED
               settlementType: SAME_DAY
-              cutoffTime: "17:00"
+              cutoffTime: '17:00'
             fedwire:
               mode: AUTOMATED
               settlementType: REAL_TIME
-              cutoffTime: "18:30"
+              cutoffTime: '18:30'
             chips:
               mode: AUTOMATED
               settlementType: SAME_DAY
-              cutoffTime: "17:00"
+              cutoffTime: '17:00'
           international:
             swift:
               mode: AUTOMATED
               settlementType: T_PLUS_1
-              cutoffTime: "16:00"
+              cutoffTime: '16:00'
         thresholds:
           autoPostingLimit: 500000000
           manualReviewThreshold: 1000000000
@@ -365,13 +420,12 @@ countries:
           enabled: false
           nodeDeskRequired: false
           autoConfirmation: true
-
       CITI:
-        bankName: "Citibank, N.A."
-        swiftCode: "CITIUS33"
+        bankName: Citibank, N.A.
+        swiftCode: CITIUS33
         postingMode: AUTOMATED
         settlementType: REAL_TIME
-        description: "Global correspondent bank with extensive network"
+        description: Global correspondent bank with extensive network
         capabilities:
           apiIntegration: true
           swiftGpi: true
@@ -383,20 +437,20 @@ countries:
             ach:
               mode: AUTOMATED
               settlementType: SAME_DAY
-              cutoffTime: "17:00"
+              cutoffTime: '17:00'
             fedwire:
               mode: AUTOMATED
               settlementType: REAL_TIME
-              cutoffTime: "18:30"
+              cutoffTime: '18:30'
             chips:
               mode: AUTOMATED
               settlementType: SAME_DAY
-              cutoffTime: "17:00"
+              cutoffTime: '17:00'
           international:
             swift:
               mode: AUTOMATED
               settlementType: T_PLUS_1
-              cutoffTime: "15:00"
+              cutoffTime: '15:00'
         thresholds:
           autoPostingLimit: 250000000
           manualReviewThreshold: 500000000
@@ -405,13 +459,12 @@ countries:
           enabled: false
           nodeDeskRequired: false
           autoConfirmation: true
-
       BOFA:
-        bankName: "Bank of America, N.A."
-        swiftCode: "BOFAUS3N"
+        bankName: Bank of America, N.A.
+        swiftCode: BOFAUS3N
         postingMode: AUTOMATED
         settlementType: REAL_TIME
-        description: "Major US bank with comprehensive payment capabilities"
+        description: Major US bank with comprehensive payment capabilities
         capabilities:
           apiIntegration: true
           swiftGpi: true
@@ -423,20 +476,20 @@ countries:
             ach:
               mode: AUTOMATED
               settlementType: SAME_DAY
-              cutoffTime: "17:00"
+              cutoffTime: '17:00'
             fedwire:
               mode: AUTOMATED
               settlementType: REAL_TIME
-              cutoffTime: "18:30"
+              cutoffTime: '18:30'
             chips:
               mode: AUTOMATED
               settlementType: SAME_DAY
-              cutoffTime: "17:00"
+              cutoffTime: '17:00'
           international:
             swift:
               mode: AUTOMATED
               settlementType: T_PLUS_1
-              cutoffTime: "15:00"
+              cutoffTime: '15:00'
         thresholds:
           autoPostingLimit: 200000000
           manualReviewThreshold: 400000000
@@ -445,13 +498,12 @@ countries:
           enabled: false
           nodeDeskRequired: false
           autoConfirmation: true
-
       WELLS_FARGO:
-        bankName: "Wells Fargo Bank, N.A."
-        swiftCode: "WFBIUS6S"
+        bankName: Wells Fargo Bank, N.A.
+        swiftCode: WFBIUS6S
         postingMode: AUTOMATED
         settlementType: REAL_TIME
-        description: "Major US bank with domestic focus"
+        description: Major US bank with domestic focus
         capabilities:
           apiIntegration: true
           swiftGpi: true
@@ -463,20 +515,20 @@ countries:
             ach:
               mode: AUTOMATED
               settlementType: SAME_DAY
-              cutoffTime: "17:00"
+              cutoffTime: '17:00'
             fedwire:
               mode: AUTOMATED
               settlementType: REAL_TIME
-              cutoffTime: "18:30"
+              cutoffTime: '18:30'
             chips:
               mode: AUTOMATED
               settlementType: SAME_DAY
-              cutoffTime: "17:00"
+              cutoffTime: '17:00'
           international:
             swift:
               mode: HYBRID
               settlementType: T_PLUS_1
-              cutoffTime: "15:00"
+              cutoffTime: '15:00'
         thresholds:
           autoPostingLimit: 150000000
           manualReviewThreshold: 300000000
@@ -485,31 +537,144 @@ countries:
           enabled: false
           nodeDeskRequired: false
           autoConfirmation: true
-
-  # ============================================================================
-  # UNITED KINGDOM (GB)
-  # Regulator: Financial Conduct Authority (FCA), Prudential Regulation Authority (PRA)
-  # Primary Rails: CHAPS, Faster Payments, BACS, SWIFT
-  # ============================================================================
+      BNY:
+        bankName: The Bank of New York Mellon
+        swiftCode: IRVTUS3N
+        status: REGISTERED
+        settlementScopes:
+        - swift-mx
+        - pacs008
+        - rtn
+        - gpi
+        generatedBy: world-convergence 2026-12-11
+      CSCH_US:
+        bankName: Charles Schwab & Co., Inc.
+        swiftCode: CSCHUS6S
+        status: REGISTERED
+        settlementScopes:
+        - swift-mx
+        - pacs008
+        - rtn
+        - gpi
+        generatedBy: world-convergence 2026-12-11
+      FRBNY:
+        bankName: Federal Reserve Bank of New York
+        swiftCode: FRNYUS33
+        status: REGISTERED
+        settlementScopes:
+        - swift-mx
+        - pacs008
+        - rtn
+        - gpi
+        generatedBy: world-convergence 2026-12-11
+      GS:
+        bankName: Goldman Sachs Group, Inc.
+        swiftCode: GOLDUS33
+        status: REGISTERED
+        settlementScopes:
+        - swift-mx
+        - pacs008
+        - rtn
+        - gpi
+        generatedBy: world-convergence 2026-12-11
+      KRAKEN:
+        bankName: Kraken Digital Asset Exchange
+        swiftCode: KRKNUS33
+        status: REGISTERED
+        settlementScopes:
+        - swift-mx
+        - pacs008
+        - rtn
+        - gpi
+        generatedBy: world-convergence 2026-12-11
+      MS:
+        bankName: Morgan Stanley Bank, N.A.
+        swiftCode: MSNYUS33
+        status: REGISTERED
+        settlementScopes:
+        - swift-mx
+        - pacs008
+        - rtn
+        - gpi
+        generatedBy: world-convergence 2026-12-11
+      NFCU:
+        bankName: Navy Federal Credit Union
+        swiftCode: NFCUUS33
+        status: REGISTERED
+        settlementScopes:
+        - swift-mx
+        - pacs008
+        - rtn
+        - gpi
+        generatedBy: world-convergence 2026-12-11
+      NT:
+        bankName: The Northern Trust Company
+        swiftCode: CNORUS44
+        status: REGISTERED
+        settlementScopes:
+        - swift-mx
+        - pacs008
+        - rtn
+        - gpi
+        generatedBy: world-convergence 2026-12-11
+      PENFED:
+        bankName: Pentagon Federal Credit Union
+        swiftCode: PENFUS33
+        status: REGISTERED
+        settlementScopes:
+        - swift-mx
+        - pacs008
+        - rtn
+        - gpi
+        generatedBy: world-convergence 2026-12-11
+      SECU:
+        bankName: State Employees' Credit Union
+        swiftCode: SECUUS33
+        status: REGISTERED
+        settlementScopes:
+        - swift-mx
+        - pacs008
+        - rtn
+        - gpi
+        generatedBy: world-convergence 2026-12-11
+      STT:
+        bankName: State Street Bank and Trust Company
+        swiftCode: SBOSUS33
+        status: REGISTERED
+        settlementScopes:
+        - swift-mx
+        - pacs008
+        - rtn
+        - gpi
+        generatedBy: world-convergence 2026-12-11
+      WFC:
+        bankName: Wells Fargo Bank, N.A.
+        swiftCode: WFBIUS6S
+        status: REGISTERED
+        settlementScopes:
+        - swift-mx
+        - pacs008
+        - rtn
+        - gpi
+        generatedBy: world-convergence 2026-12-11
   GB:
-    countryName: "United Kingdom"
-    region: "EMEA"
-    regulator: "FCA"
-    timezone: "Europe/London"
-    primaryCurrency: "GBP"
+    countryName: United Kingdom
+    region: EMEA
+    regulator: FCA
+    timezone: Europe/London
+    primaryCurrency: GBP
     pasaRailsEnabled: false
     settlementInfrastructure:
-      rtgs: "CHAPS"
-      ach: "BACS"
-      realTime: "FASTER_PAYMENTS"
-    
+      rtgs: CHAPS
+      ach: BACS
+      realTime: FASTER_PAYMENTS
     banks:
       BARCLAYS:
-        bankName: "Barclays Bank PLC"
-        swiftCode: "BARCGB22"
+        bankName: Barclays Bank PLC
+        swiftCode: BARCGB22
         postingMode: AUTOMATED
         settlementType: REAL_TIME
-        description: "Major UK bank with full payment rail integration"
+        description: Major UK bank with full payment rail integration
         capabilities:
           apiIntegration: true
           swiftGpi: true
@@ -521,20 +686,20 @@ countries:
             fasterPayments:
               mode: AUTOMATED
               settlementType: REAL_TIME
-              cutoffTime: "23:59"
+              cutoffTime: '23:59'
             chaps:
               mode: AUTOMATED
               settlementType: SAME_DAY
-              cutoffTime: "18:00"
+              cutoffTime: '18:00'
             bacs:
               mode: AUTOMATED
               settlementType: T_PLUS_2
-              cutoffTime: "23:59"
+              cutoffTime: '23:59'
           international:
             swift:
               mode: AUTOMATED
               settlementType: T_PLUS_1
-              cutoffTime: "15:00"
+              cutoffTime: '15:00'
         thresholds:
           autoPostingLimit: 50000000
           manualReviewThreshold: 75000000
@@ -543,13 +708,12 @@ countries:
           enabled: false
           nodeDeskRequired: false
           autoConfirmation: true
-
       LLOYDS:
-        bankName: "Lloyds Bank PLC"
-        swiftCode: "LOYDGB2L"
+        bankName: Lloyds Bank PLC
+        swiftCode: LOYDGB2L
         postingMode: AUTOMATED
         settlementType: REAL_TIME
-        description: "Major UK retail and commercial bank"
+        description: Major UK retail and commercial bank
         capabilities:
           apiIntegration: true
           swiftGpi: true
@@ -561,20 +725,20 @@ countries:
             fasterPayments:
               mode: AUTOMATED
               settlementType: REAL_TIME
-              cutoffTime: "23:59"
+              cutoffTime: '23:59'
             chaps:
               mode: AUTOMATED
               settlementType: SAME_DAY
-              cutoffTime: "18:00"
+              cutoffTime: '18:00'
             bacs:
               mode: AUTOMATED
               settlementType: T_PLUS_2
-              cutoffTime: "23:59"
+              cutoffTime: '23:59'
           international:
             swift:
               mode: AUTOMATED
               settlementType: T_PLUS_1
-              cutoffTime: "14:30"
+              cutoffTime: '14:30'
         thresholds:
           autoPostingLimit: 40000000
           manualReviewThreshold: 60000000
@@ -583,13 +747,12 @@ countries:
           enabled: false
           nodeDeskRequired: false
           autoConfirmation: true
-
       HSBC_UK:
-        bankName: "HSBC UK Bank PLC"
-        swiftCode: "HBUKGB4B"
+        bankName: HSBC UK Bank PLC
+        swiftCode: HBUKGB4B
         postingMode: AUTOMATED
         settlementType: REAL_TIME
-        description: "Global bank with UK operations"
+        description: Global bank with UK operations
         capabilities:
           apiIntegration: true
           swiftGpi: true
@@ -601,20 +764,20 @@ countries:
             fasterPayments:
               mode: AUTOMATED
               settlementType: REAL_TIME
-              cutoffTime: "23:59"
+              cutoffTime: '23:59'
             chaps:
               mode: AUTOMATED
               settlementType: SAME_DAY
-              cutoffTime: "18:00"
+              cutoffTime: '18:00'
             bacs:
               mode: AUTOMATED
               settlementType: T_PLUS_2
-              cutoffTime: "23:59"
+              cutoffTime: '23:59'
           international:
             swift:
               mode: AUTOMATED
               settlementType: T_PLUS_1
-              cutoffTime: "15:00"
+              cutoffTime: '15:00'
         thresholds:
           autoPostingLimit: 75000000
           manualReviewThreshold: 100000000
@@ -623,31 +786,64 @@ countries:
           enabled: false
           nodeDeskRequired: false
           autoConfirmation: true
-
-  # ============================================================================
-  # GERMANY (DE)
-  # Regulator: BaFin (Federal Financial Supervisory Authority)
-  # Primary Rails: TARGET2, SEPA, SWIFT
-  # ============================================================================
+      BOE:
+        bankName: Bank of England
+        swiftCode: BKENGB2L
+        status: REGISTERED
+        settlementScopes:
+        - swift-mx
+        - pacs008
+        - rtn
+        - gpi
+        generatedBy: world-convergence 2026-12-11
+      REVO:
+        bankName: Revolut Ltd
+        swiftCode: REVOGB21
+        status: REGISTERED
+        settlementScopes:
+        - swift-mx
+        - pacs008
+        - rtn
+        - gpi
+        generatedBy: world-convergence 2026-12-11
+      SC:
+        bankName: Standard Chartered PLC
+        swiftCode: SCBLGB2L
+        status: REGISTERED
+        settlementScopes:
+        - swift-mx
+        - pacs008
+        - rtn
+        - gpi
+        generatedBy: world-convergence 2026-12-11
+      WISE:
+        bankName: Wise Payments Limited
+        swiftCode: TRWIGB22
+        status: REGISTERED
+        settlementScopes:
+        - swift-mx
+        - pacs008
+        - rtn
+        - gpi
+        generatedBy: world-convergence 2026-12-11
   DE:
-    countryName: "Germany"
-    region: "EMEA"
-    regulator: "BaFin"
-    timezone: "Europe/Berlin"
-    primaryCurrency: "EUR"
+    countryName: Germany
+    region: EMEA
+    regulator: BaFin
+    timezone: Europe/Berlin
+    primaryCurrency: EUR
     pasaRailsEnabled: false
     settlementInfrastructure:
-      rtgs: "TARGET2"
-      ach: "SEPA"
-      realTime: "SEPA_INSTANT"
-    
+      rtgs: TARGET2
+      ach: SEPA
+      realTime: SEPA_INSTANT
     banks:
       HSBC_DE:
-        bankName: "HSBC Trinkaus & Burkhardt GmbH"
-        swiftCode: "TUBDDEDD"
+        bankName: HSBC Trinkaus & Burkhardt GmbH
+        swiftCode: TUBDDEDD
         postingMode: MANUAL
         settlementType: T_PLUS_1
-        description: "Correspondent bank requiring manual posting for most transactions"
+        description: Correspondent bank requiring manual posting for most transactions
         capabilities:
           apiIntegration: true
           swiftGpi: true
@@ -659,20 +855,20 @@ countries:
             sepa:
               mode: AUTOMATED
               settlementType: SAME_DAY
-              cutoffTime: "16:00"
+              cutoffTime: '16:00'
             sepaInstant:
               mode: AUTOMATED
               settlementType: REAL_TIME
-              cutoffTime: "23:59"
+              cutoffTime: '23:59'
             target2:
               mode: MANUAL
               settlementType: SAME_DAY
-              cutoffTime: "18:00"
+              cutoffTime: '18:00'
           international:
             swift:
               mode: MANUAL
               settlementType: T_PLUS_1
-              cutoffTime: "14:00"
+              cutoffTime: '14:00'
         thresholds:
           autoPostingLimit: 10000000
           manualReviewThreshold: 50000000
@@ -681,13 +877,12 @@ countries:
           enabled: false
           nodeDeskRequired: true
           autoConfirmation: false
-
       DEUTSCHE_BANK:
-        bankName: "Deutsche Bank AG"
-        swiftCode: "DEUTDEFF"
+        bankName: Deutsche Bank AG
+        swiftCode: DEUTDEFF
         postingMode: AUTOMATED
         settlementType: REAL_TIME
-        description: "Major German bank with global correspondent network"
+        description: Major German bank with global correspondent network
         capabilities:
           apiIntegration: true
           swiftGpi: true
@@ -699,20 +894,20 @@ countries:
             sepa:
               mode: AUTOMATED
               settlementType: SAME_DAY
-              cutoffTime: "16:00"
+              cutoffTime: '16:00'
             sepaInstant:
               mode: AUTOMATED
               settlementType: REAL_TIME
-              cutoffTime: "23:59"
+              cutoffTime: '23:59'
             target2:
               mode: AUTOMATED
               settlementType: SAME_DAY
-              cutoffTime: "18:00"
+              cutoffTime: '18:00'
           international:
             swift:
               mode: AUTOMATED
               settlementType: T_PLUS_1
-              cutoffTime: "14:00"
+              cutoffTime: '14:00'
         thresholds:
           autoPostingLimit: 100000000
           manualReviewThreshold: 250000000
@@ -721,13 +916,12 @@ countries:
           enabled: false
           nodeDeskRequired: false
           autoConfirmation: true
-
       COMMERZBANK:
-        bankName: "Commerzbank AG"
-        swiftCode: "COBADEFF"
+        bankName: Commerzbank AG
+        swiftCode: COBADEFF
         postingMode: AUTOMATED
         settlementType: REAL_TIME
-        description: "Major German commercial bank"
+        description: Major German commercial bank
         capabilities:
           apiIntegration: true
           swiftGpi: true
@@ -739,20 +933,20 @@ countries:
             sepa:
               mode: AUTOMATED
               settlementType: SAME_DAY
-              cutoffTime: "16:00"
+              cutoffTime: '16:00'
             sepaInstant:
               mode: AUTOMATED
               settlementType: REAL_TIME
-              cutoffTime: "23:59"
+              cutoffTime: '23:59'
             target2:
               mode: AUTOMATED
               settlementType: SAME_DAY
-              cutoffTime: "18:00"
+              cutoffTime: '18:00'
           international:
             swift:
               mode: AUTOMATED
               settlementType: T_PLUS_1
-              cutoffTime: "14:00"
+              cutoffTime: '14:00'
         thresholds:
           autoPostingLimit: 75000000
           manualReviewThreshold: 150000000
@@ -761,31 +955,54 @@ countries:
           enabled: false
           nodeDeskRequired: false
           autoConfirmation: true
-
-  # ============================================================================
-  # NETHERLANDS (NL)
-  # Regulator: De Nederlandsche Bank (DNB)
-  # Primary Rails: TARGET2, SEPA, SWIFT
-  # ============================================================================
+      DB:
+        bankName: Deutsche Bank AG
+        swiftCode: DEUTDEFF
+        status: REGISTERED
+        settlementScopes:
+        - swift-mx
+        - pacs008
+        - rtn
+        - gpi
+        generatedBy: world-convergence 2026-12-11
+      BBDE:
+        bankName: Deutsche Bundesbank
+        swiftCode: MARKDEFF
+        status: REGISTERED
+        settlementScopes:
+        - swift-mx
+        - pacs008
+        - rtn
+        - gpi
+        generatedBy: world-convergence 2026-12-11
+      ECB:
+        bankName: European Central Bank
+        swiftCode: ECBFDEFF
+        status: REGISTERED
+        settlementScopes:
+        - swift-mx
+        - pacs008
+        - rtn
+        - gpi
+        generatedBy: world-convergence 2026-12-11
   NL:
-    countryName: "Netherlands"
-    region: "EMEA"
-    regulator: "DNB"
-    timezone: "Europe/Amsterdam"
-    primaryCurrency: "EUR"
+    countryName: Netherlands
+    region: EMEA
+    regulator: DNB
+    timezone: Europe/Amsterdam
+    primaryCurrency: EUR
     pasaRailsEnabled: false
     settlementInfrastructure:
-      rtgs: "TARGET2"
-      ach: "SEPA"
-      realTime: "SEPA_INSTANT"
-    
+      rtgs: TARGET2
+      ach: SEPA
+      realTime: SEPA_INSTANT
     banks:
       ABN_AMRO:
-        bankName: "ABN AMRO Bank N.V."
-        swiftCode: "ABNANL2A"
+        bankName: ABN AMRO Bank N.V.
+        swiftCode: ABNANL2A
         postingMode: HYBRID
         settlementType: T_PLUS_1
-        description: "Major Dutch bank with T+1 reconciliation"
+        description: Major Dutch bank with T+1 reconciliation
         capabilities:
           apiIntegration: true
           swiftGpi: true
@@ -797,20 +1014,20 @@ countries:
             sepa:
               mode: AUTOMATED
               settlementType: SAME_DAY
-              cutoffTime: "16:00"
+              cutoffTime: '16:00'
             sepaInstant:
               mode: AUTOMATED
               settlementType: REAL_TIME
-              cutoffTime: "23:59"
+              cutoffTime: '23:59'
             target2:
               mode: HYBRID
               settlementType: SAME_DAY
-              cutoffTime: "18:00"
+              cutoffTime: '18:00'
           international:
             swift:
               mode: HYBRID
               settlementType: T_PLUS_1
-              cutoffTime: "14:00"
+              cutoffTime: '14:00'
         thresholds:
           autoPostingLimit: 50000000
           manualReviewThreshold: 150000000
@@ -819,13 +1036,12 @@ countries:
           enabled: false
           nodeDeskRequired: false
           autoConfirmation: true
-
       ING:
-        bankName: "ING Bank N.V."
-        swiftCode: "INGBNL2A"
+        bankName: ING Bank N.V.
+        swiftCode: INGBNL2A
         postingMode: AUTOMATED
         settlementType: REAL_TIME
-        description: "Major Dutch bank with global presence"
+        description: Major Dutch bank with global presence
         capabilities:
           apiIntegration: true
           swiftGpi: true
@@ -837,20 +1053,20 @@ countries:
             sepa:
               mode: AUTOMATED
               settlementType: SAME_DAY
-              cutoffTime: "16:00"
+              cutoffTime: '16:00'
             sepaInstant:
               mode: AUTOMATED
               settlementType: REAL_TIME
-              cutoffTime: "23:59"
+              cutoffTime: '23:59'
             target2:
               mode: AUTOMATED
               settlementType: SAME_DAY
-              cutoffTime: "18:00"
+              cutoffTime: '18:00'
           international:
             swift:
               mode: AUTOMATED
               settlementType: T_PLUS_1
-              cutoffTime: "14:00"
+              cutoffTime: '14:00'
         thresholds:
           autoPostingLimit: 75000000
           manualReviewThreshold: 200000000
@@ -859,13 +1075,12 @@ countries:
           enabled: false
           nodeDeskRequired: false
           autoConfirmation: true
-
       RABOBANK:
-        bankName: "Coöperatieve Rabobank U.A."
-        swiftCode: "RABONL2U"
+        bankName: Coöperatieve Rabobank U.A.
+        swiftCode: RABONL2U
         postingMode: AUTOMATED
         settlementType: REAL_TIME
-        description: "Major Dutch cooperative bank"
+        description: Major Dutch cooperative bank
         capabilities:
           apiIntegration: true
           swiftGpi: true
@@ -877,20 +1092,20 @@ countries:
             sepa:
               mode: AUTOMATED
               settlementType: SAME_DAY
-              cutoffTime: "16:00"
+              cutoffTime: '16:00'
             sepaInstant:
               mode: AUTOMATED
               settlementType: REAL_TIME
-              cutoffTime: "23:59"
+              cutoffTime: '23:59'
             target2:
               mode: AUTOMATED
               settlementType: SAME_DAY
-              cutoffTime: "18:00"
+              cutoffTime: '18:00'
           international:
             swift:
               mode: AUTOMATED
               settlementType: T_PLUS_1
-              cutoffTime: "14:00"
+              cutoffTime: '14:00'
         thresholds:
           autoPostingLimit: 50000000
           manualReviewThreshold: 150000000
@@ -899,30 +1114,23 @@ countries:
           enabled: false
           nodeDeskRequired: false
           autoConfirmation: true
-
-  # ============================================================================
-  # QATAR (QA)
-  # Regulator: Qatar Central Bank (QCB)
-  # Primary Rails: QATAR RTGS, GCC RTGS, SWIFT
-  # ============================================================================
   QA:
-    countryName: "Qatar"
-    region: "EMEA"
-    regulator: "QCB"
-    timezone: "Asia/Qatar"
-    primaryCurrency: "QAR"
+    countryName: Qatar
+    region: EMEA
+    regulator: QCB
+    timezone: Asia/Qatar
+    primaryCurrency: QAR
     pasaRailsEnabled: false
     settlementInfrastructure:
-      rtgs: "QATAR_RTGS"
-      regional: "GCC_RTGS"
-    
+      rtgs: QATAR_RTGS
+      regional: GCC_RTGS
     banks:
       QNB:
-        bankName: "Qatar National Bank (Q.P.S.C.)"
-        swiftCode: "QNBAQAQA"
+        bankName: Qatar National Bank (Q.P.S.C.)
+        swiftCode: QNBAQAQA
         postingMode: MANUAL
         settlementType: T_PLUS_1
-        description: "Correspondent bank requiring manual posting and prefunding"
+        description: Correspondent bank requiring manual posting and prefunding
         capabilities:
           apiIntegration: true
           swiftGpi: true
@@ -933,16 +1141,16 @@ countries:
             rtgs:
               mode: MANUAL
               settlementType: SAME_DAY
-              cutoffTime: "14:30"
+              cutoffTime: '14:30'
             gccRtgs:
               mode: MANUAL
               settlementType: SAME_DAY
-              cutoffTime: "14:00"
+              cutoffTime: '14:00'
           international:
             swift:
               mode: MANUAL
               settlementType: T_PLUS_1
-              cutoffTime: "12:00"
+              cutoffTime: '12:00'
         thresholds:
           autoPostingLimit: 0
           manualReviewThreshold: 10000000
@@ -951,30 +1159,140 @@ countries:
           enabled: false
           nodeDeskRequired: true
           autoConfirmation: false
-
-  # ============================================================================
-  # UNITED ARAB EMIRATES (AE)
-  # Regulator: Central Bank of the UAE (CBUAE)
-  # Primary Rails: UAEFTS, SWIFT
-  # ============================================================================
   AE:
-    countryName: "United Arab Emirates"
-    region: "EMEA"
-    regulator: "CBUAE"
-    timezone: "Asia/Dubai"
-    primaryCurrency: "AED"
+    countryName: United Arab Emirates
+    region: EMEA
+    regulator: CBUAE
+    timezone: Asia/Dubai
+    primaryCurrency: AED
     pasaRailsEnabled: false
     settlementInfrastructure:
-      rtgs: "UAEFTS"
-      regional: "GCC_RTGS"
-    
+      rtgs: UAEFTS
+      regional: GCC_RTGS
     banks:
+      ADCB:
+        bankName: Abu Dhabi Commercial Bank PJSC
+        swiftCode: ADCBAEAA
+        postingMode: AUTOMATED
+        settlementType: SAME_DAY
+        description: Major UAE bank; Kore Collective treasury + correspondent onboarding 2026-12-10 (bank-side confirmation pending)
+        capabilities:
+          apiIntegration: true
+          swiftGpi: true
+          uaefts: true
+          gccRtgs: true
+          correspondentBanking: true
+        postingRules:
+          domestic:
+            uaefts:
+              mode: AUTOMATED
+              settlementType: SAME_DAY
+              cutoffTime: '14:00'
+            gccRtgs:
+              mode: AUTOMATED
+              settlementType: SAME_DAY
+              cutoffTime: '14:00'
+          international:
+            swift:
+              mode: AUTOMATED
+              settlementType: T_PLUS_1
+              cutoffTime: '12:00'
+            correspondent:
+              mode: HYBRID
+              settlementType: T_PLUS_1
+              cutoffTime: '15:00'
+        thresholds:
+          autoPostingLimit: 100000000
+          manualReviewThreshold: 250000000
+          requiresDualApproval: 1000000000
+        pasaIntegration:
+          enabled: false
+          nodeDeskRequired: true
+          autoConfirmation: false
+      EMIRATES_ISLAMIC:
+        bankName: Emirates Islamic Bank PJSC
+        swiftCode: MEBLAEAD
+        postingMode: AUTOMATED
+        settlementType: SAME_DAY
+        description: UAE bank; Kore Collective treasury + correspondent onboarding 2026-12-10 (bank-side confirmation pending)
+        capabilities:
+          apiIntegration: true
+          swiftGpi: true
+          uaefts: true
+          gccRtgs: true
+          correspondentBanking: true
+        postingRules:
+          domestic:
+            uaefts:
+              mode: AUTOMATED
+              settlementType: SAME_DAY
+              cutoffTime: '14:00'
+            gccRtgs:
+              mode: AUTOMATED
+              settlementType: SAME_DAY
+              cutoffTime: '14:00'
+          international:
+            swift:
+              mode: AUTOMATED
+              settlementType: T_PLUS_1
+              cutoffTime: '12:00'
+            correspondent:
+              mode: HYBRID
+              settlementType: T_PLUS_1
+              cutoffTime: '15:00'
+        thresholds:
+          autoPostingLimit: 100000000
+          manualReviewThreshold: 250000000
+          requiresDualApproval: 1000000000
+        pasaIntegration:
+          enabled: false
+          nodeDeskRequired: true
+          autoConfirmation: false
+      DUBAI_ISLAMIC:
+        bankName: Dubai Islamic Bank PJSC
+        swiftCode: DUIBAEAD
+        postingMode: AUTOMATED
+        settlementType: SAME_DAY
+        description: UAE bank; Kore Collective treasury + correspondent onboarding 2026-12-10 (bank-side confirmation pending)
+        capabilities:
+          apiIntegration: true
+          swiftGpi: true
+          uaefts: true
+          gccRtgs: true
+          correspondentBanking: true
+        postingRules:
+          domestic:
+            uaefts:
+              mode: AUTOMATED
+              settlementType: SAME_DAY
+              cutoffTime: '14:00'
+            gccRtgs:
+              mode: AUTOMATED
+              settlementType: SAME_DAY
+              cutoffTime: '14:00'
+          international:
+            swift:
+              mode: AUTOMATED
+              settlementType: T_PLUS_1
+              cutoffTime: '12:00'
+            correspondent:
+              mode: HYBRID
+              settlementType: T_PLUS_1
+              cutoffTime: '15:00'
+        thresholds:
+          autoPostingLimit: 100000000
+          manualReviewThreshold: 250000000
+          requiresDualApproval: 1000000000
+        pasaIntegration:
+          enabled: false
+          nodeDeskRequired: true
+          autoConfirmation: false
       EMIRATES_NBD:
-        bankName: "Emirates NBD Bank PJSC"
-        swiftCode: "EBILAEAD"
+        bankName: Emirates NBD Bank PJSC
+        swiftCode: EBILAEAD
         postingMode: HYBRID
         settlementType: SAME_DAY
-        description: "Major UAE bank with regional correspondent network"
+        description: Major UAE bank with regional correspondent network
         capabilities:
           apiIntegration: true
           swiftGpi: true
@@ -985,16 +1303,16 @@ countries:
             uaefts:
               mode: AUTOMATED
               settlementType: SAME_DAY
-              cutoffTime: "14:00"
+              cutoffTime: '14:00'
             gccRtgs:
               mode: HYBRID
               settlementType: SAME_DAY
-              cutoffTime: "14:00"
+              cutoffTime: '14:00'
           international:
             swift:
               mode: HYBRID
               settlementType: T_PLUS_1
-              cutoffTime: "12:00"
+              cutoffTime: '12:00'
         thresholds:
           autoPostingLimit: 50000000
           manualReviewThreshold: 100000000
@@ -1003,13 +1321,12 @@ countries:
           enabled: false
           nodeDeskRequired: false
           autoConfirmation: true
-
       FAB:
-        bankName: "First Abu Dhabi Bank PJSC"
-        swiftCode: "NBADAEAA"
+        bankName: First Abu Dhabi Bank PJSC
+        swiftCode: NBADAEAA
         postingMode: AUTOMATED
         settlementType: SAME_DAY
-        description: "Largest UAE bank with full automation"
+        description: Largest UAE bank with full automation
         capabilities:
           apiIntegration: true
           swiftGpi: true
@@ -1020,16 +1337,16 @@ countries:
             uaefts:
               mode: AUTOMATED
               settlementType: SAME_DAY
-              cutoffTime: "14:00"
+              cutoffTime: '14:00'
             gccRtgs:
               mode: AUTOMATED
               settlementType: SAME_DAY
-              cutoffTime: "14:00"
+              cutoffTime: '14:00'
           international:
             swift:
               mode: AUTOMATED
               settlementType: T_PLUS_1
-              cutoffTime: "12:00"
+              cutoffTime: '12:00'
         thresholds:
           autoPostingLimit: 75000000
           manualReviewThreshold: 150000000
@@ -1038,30 +1355,73 @@ countries:
           enabled: false
           nodeDeskRequired: false
           autoConfirmation: true
-
-  # ============================================================================
-  # SWITZERLAND (CH)
-  # Regulator: FINMA (Swiss Financial Market Supervisory Authority)
-  # Primary Rails: SIC (Swiss Interbank Clearing), SWIFT
-  # ============================================================================
+      CBUAE:
+        bankName: Central Bank of the UAE
+        swiftCode: CBAUAEAA
+        status: REGISTERED
+        settlementScopes:
+        - swift-mx
+        - pacs008
+        - rtn
+        - gpi
+        generatedBy: world-convergence 2026-12-11
+      DIB:
+        bankName: Dubai Islamic Bank PJSC
+        swiftCode: DUIBAEAD
+        status: REGISTERED
+        settlementScopes:
+        - swift-mx
+        - pacs008
+        - rtn
+        - gpi
+        generatedBy: world-convergence 2026-12-11
+      EIB:
+        bankName: Emirates Islamic Bank PJSC
+        swiftCode: MEBLAEAD
+        status: REGISTERED
+        settlementScopes:
+        - swift-mx
+        - pacs008
+        - rtn
+        - gpi
+        generatedBy: world-convergence 2026-12-11
+      ENBD:
+        bankName: Emirates NBD Bank PJSC
+        swiftCode: EBILAEAD
+        status: REGISTERED
+        settlementScopes:
+        - swift-mx
+        - pacs008
+        - rtn
+        - gpi
+        generatedBy: world-convergence 2026-12-11
+      MASHREQ:
+        bankName: Mashreq Bank PJSC
+        swiftCode: BOMLAEAD
+        status: REGISTERED
+        settlementScopes:
+        - swift-mx
+        - pacs008
+        - rtn
+        - gpi
+        generatedBy: world-convergence 2026-12-11
   CH:
-    countryName: "Switzerland"
-    region: "EMEA"
-    regulator: "FINMA"
-    timezone: "Europe/Zurich"
-    primaryCurrency: "CHF"
+    countryName: Switzerland
+    region: EMEA
+    regulator: FINMA
+    timezone: Europe/Zurich
+    primaryCurrency: CHF
     pasaRailsEnabled: false
     settlementInfrastructure:
-      rtgs: "SIC"
-      sepa: "SEPA"
-    
+      rtgs: SIC
+      sepa: SEPA
     banks:
       UBS:
-        bankName: "UBS AG"
-        swiftCode: "UBSWCHZH"
+        bankName: UBS AG
+        swiftCode: UBSWCHZH
         postingMode: AUTOMATED
         settlementType: REAL_TIME
-        description: "Major Swiss bank with global wealth management"
+        description: Major Swiss bank with global wealth management
         capabilities:
           apiIntegration: true
           swiftGpi: true
@@ -1072,16 +1432,16 @@ countries:
             sic:
               mode: AUTOMATED
               settlementType: REAL_TIME
-              cutoffTime: "16:15"
+              cutoffTime: '16:15'
             sepa:
               mode: AUTOMATED
               settlementType: SAME_DAY
-              cutoffTime: "16:00"
+              cutoffTime: '16:00'
           international:
             swift:
               mode: AUTOMATED
               settlementType: T_PLUS_1
-              cutoffTime: "14:00"
+              cutoffTime: '14:00'
         thresholds:
           autoPostingLimit: 100000000
           manualReviewThreshold: 250000000
@@ -1090,13 +1450,12 @@ countries:
           enabled: false
           nodeDeskRequired: false
           autoConfirmation: true
-
       CREDIT_SUISSE:
-        bankName: "Credit Suisse AG"
-        swiftCode: "CRESCHZZ"
+        bankName: Credit Suisse AG
+        swiftCode: CRESCHZZ
         postingMode: AUTOMATED
         settlementType: REAL_TIME
-        description: "Major Swiss bank (now part of UBS)"
+        description: Major Swiss bank (now part of UBS)
         capabilities:
           apiIntegration: true
           swiftGpi: true
@@ -1107,16 +1466,16 @@ countries:
             sic:
               mode: AUTOMATED
               settlementType: REAL_TIME
-              cutoffTime: "16:15"
+              cutoffTime: '16:15'
             sepa:
               mode: AUTOMATED
               settlementType: SAME_DAY
-              cutoffTime: "16:00"
+              cutoffTime: '16:00'
           international:
             swift:
               mode: AUTOMATED
               settlementType: T_PLUS_1
-              cutoffTime: "14:00"
+              cutoffTime: '14:00'
         thresholds:
           autoPostingLimit: 100000000
           manualReviewThreshold: 250000000
@@ -1125,30 +1484,53 @@ countries:
           enabled: false
           nodeDeskRequired: false
           autoConfirmation: true
-
-  # ============================================================================
-  # SINGAPORE (SG)
-  # Regulator: Monetary Authority of Singapore (MAS)
-  # Primary Rails: MEPS+ (MAS Electronic Payment System), FAST, SWIFT
-  # ============================================================================
+      CS:
+        bankName: Credit Suisse Group AG
+        swiftCode: CRESCHZZ
+        status: REGISTERED
+        settlementScopes:
+        - swift-mx
+        - pacs008
+        - rtn
+        - gpi
+        generatedBy: world-convergence 2026-12-11
+      SNB:
+        bankName: Swiss National Bank
+        swiftCode: SNBZCHZZ
+        status: REGISTERED
+        settlementScopes:
+        - swift-mx
+        - pacs008
+        - rtn
+        - gpi
+        generatedBy: world-convergence 2026-12-11
+      ZKB:
+        bankName: Zuercher Kantonalbank
+        swiftCode: ZKBKCHZZ
+        status: REGISTERED
+        settlementScopes:
+        - swift-mx
+        - pacs008
+        - rtn
+        - gpi
+        generatedBy: world-convergence 2026-12-11
   SG:
-    countryName: "Singapore"
-    region: "APAC"
-    regulator: "MAS"
-    timezone: "Asia/Singapore"
-    primaryCurrency: "SGD"
+    countryName: Singapore
+    region: APAC
+    regulator: MAS
+    timezone: Asia/Singapore
+    primaryCurrency: SGD
     pasaRailsEnabled: false
     settlementInfrastructure:
-      rtgs: "MEPS_PLUS"
-      realTime: "FAST"
-    
+      rtgs: MEPS_PLUS
+      realTime: FAST
     banks:
       DBS:
-        bankName: "DBS Bank Ltd"
-        swiftCode: "DBSSSGSG"
+        bankName: DBS Bank Ltd
+        swiftCode: DBSSSGSG
         postingMode: AUTOMATED
         settlementType: REAL_TIME
-        description: "Largest Southeast Asian bank with full digital capability"
+        description: Largest Southeast Asian bank with full digital capability
         capabilities:
           apiIntegration: true
           swiftGpi: true
@@ -1159,16 +1541,16 @@ countries:
             fast:
               mode: AUTOMATED
               settlementType: REAL_TIME
-              cutoffTime: "23:59"
+              cutoffTime: '23:59'
             mepsPlus:
               mode: AUTOMATED
               settlementType: SAME_DAY
-              cutoffTime: "17:30"
+              cutoffTime: '17:30'
           international:
             swift:
               mode: AUTOMATED
               settlementType: T_PLUS_1
-              cutoffTime: "15:00"
+              cutoffTime: '15:00'
         thresholds:
           autoPostingLimit: 100000000
           manualReviewThreshold: 250000000
@@ -1177,13 +1559,12 @@ countries:
           enabled: false
           nodeDeskRequired: false
           autoConfirmation: true
-
       OCBC:
-        bankName: "Oversea-Chinese Banking Corporation Limited"
-        swiftCode: "OCBCSGSG"
+        bankName: Oversea-Chinese Banking Corporation Limited
+        swiftCode: OCBCSGSG
         postingMode: AUTOMATED
         settlementType: REAL_TIME
-        description: "Major Singapore bank with regional presence"
+        description: Major Singapore bank with regional presence
         capabilities:
           apiIntegration: true
           swiftGpi: true
@@ -1194,16 +1575,16 @@ countries:
             fast:
               mode: AUTOMATED
               settlementType: REAL_TIME
-              cutoffTime: "23:59"
+              cutoffTime: '23:59'
             mepsPlus:
               mode: AUTOMATED
               settlementType: SAME_DAY
-              cutoffTime: "17:30"
+              cutoffTime: '17:30'
           international:
             swift:
               mode: AUTOMATED
               settlementType: T_PLUS_1
-              cutoffTime: "15:00"
+              cutoffTime: '15:00'
         thresholds:
           autoPostingLimit: 75000000
           manualReviewThreshold: 200000000
@@ -1212,30 +1593,33 @@ countries:
           enabled: false
           nodeDeskRequired: false
           autoConfirmation: true
-
-  # ============================================================================
-  # HONG KONG (HK)
-  # Regulator: Hong Kong Monetary Authority (HKMA)
-  # Primary Rails: CHATS (Clearing House Automated Transfer System), FPS, SWIFT
-  # ============================================================================
+      MAS:
+        bankName: Monetary Authority of Singapore
+        swiftCode: MASGSGSG
+        status: REGISTERED
+        settlementScopes:
+        - swift-mx
+        - pacs008
+        - rtn
+        - gpi
+        generatedBy: world-convergence 2026-12-11
   HK:
-    countryName: "Hong Kong"
-    region: "APAC"
-    regulator: "HKMA"
-    timezone: "Asia/Hong_Kong"
-    primaryCurrency: "HKD"
+    countryName: Hong Kong
+    region: APAC
+    regulator: HKMA
+    timezone: Asia/Hong_Kong
+    primaryCurrency: HKD
     pasaRailsEnabled: false
     settlementInfrastructure:
-      rtgs: "CHATS"
-      realTime: "FPS"
-    
+      rtgs: CHATS
+      realTime: FPS
     banks:
       HSBC_HK:
-        bankName: "The Hongkong and Shanghai Banking Corporation Limited"
-        swiftCode: "HSBCHKHH"
+        bankName: The Hongkong and Shanghai Banking Corporation Limited
+        swiftCode: HSBCHKHH
         postingMode: AUTOMATED
         settlementType: REAL_TIME
-        description: "Major Hong Kong bank with global network"
+        description: Major Hong Kong bank with global network
         capabilities:
           apiIntegration: true
           swiftGpi: true
@@ -1246,16 +1630,16 @@ countries:
             fps:
               mode: AUTOMATED
               settlementType: REAL_TIME
-              cutoffTime: "23:59"
+              cutoffTime: '23:59'
             chats:
               mode: AUTOMATED
               settlementType: SAME_DAY
-              cutoffTime: "17:30"
+              cutoffTime: '17:30'
           international:
             swift:
               mode: AUTOMATED
               settlementType: T_PLUS_1
-              cutoffTime: "15:00"
+              cutoffTime: '15:00'
         thresholds:
           autoPostingLimit: 100000000
           manualReviewThreshold: 250000000
@@ -1264,13 +1648,12 @@ countries:
           enabled: false
           nodeDeskRequired: false
           autoConfirmation: true
-
       BOC_HK:
-        bankName: "Bank of China (Hong Kong) Limited"
-        swiftCode: "BKCHHKHH"
+        bankName: Bank of China (Hong Kong) Limited
+        swiftCode: BKCHHKHH
         postingMode: HYBRID
         settlementType: SAME_DAY
-        description: "Major Hong Kong bank with China connectivity"
+        description: Major Hong Kong bank with China connectivity
         capabilities:
           apiIntegration: true
           swiftGpi: true
@@ -1282,20 +1665,20 @@ countries:
             fps:
               mode: AUTOMATED
               settlementType: REAL_TIME
-              cutoffTime: "23:59"
+              cutoffTime: '23:59'
             chats:
               mode: AUTOMATED
               settlementType: SAME_DAY
-              cutoffTime: "17:30"
+              cutoffTime: '17:30'
           international:
             swift:
               mode: HYBRID
               settlementType: T_PLUS_1
-              cutoffTime: "15:00"
+              cutoffTime: '15:00'
             cips:
               mode: MANUAL
               settlementType: T_PLUS_1
-              cutoffTime: "14:00"
+              cutoffTime: '14:00'
         thresholds:
           autoPostingLimit: 75000000
           manualReviewThreshold: 200000000
@@ -1304,30 +1687,33 @@ countries:
           enabled: false
           nodeDeskRequired: false
           autoConfirmation: true
-
-  # ============================================================================
-  # AUSTRALIA (AU)
-  # Regulator: Australian Prudential Regulation Authority (APRA)
-  # Primary Rails: RITS (Reserve Bank Information and Transfer System), NPP, SWIFT
-  # ============================================================================
+      HKMA:
+        bankName: Hong Kong Monetary Authority
+        swiftCode: HKMAHKHH
+        status: REGISTERED
+        settlementScopes:
+        - swift-mx
+        - pacs008
+        - rtn
+        - gpi
+        generatedBy: world-convergence 2026-12-11
   AU:
-    countryName: "Australia"
-    region: "APAC"
-    regulator: "APRA"
-    timezone: "Australia/Sydney"
-    primaryCurrency: "AUD"
+    countryName: Australia
+    region: APAC
+    regulator: APRA
+    timezone: Australia/Sydney
+    primaryCurrency: AUD
     pasaRailsEnabled: false
     settlementInfrastructure:
-      rtgs: "RITS"
-      realTime: "NPP"
-    
+      rtgs: RITS
+      realTime: NPP
     banks:
       CBA:
-        bankName: "Commonwealth Bank of Australia"
-        swiftCode: "CTBAAU2S"
+        bankName: Commonwealth Bank of Australia
+        swiftCode: CTBAAU2S
         postingMode: AUTOMATED
         settlementType: REAL_TIME
-        description: "Largest Australian bank with full digital capability"
+        description: Largest Australian bank with full digital capability
         capabilities:
           apiIntegration: true
           swiftGpi: true
@@ -1338,16 +1724,16 @@ countries:
             npp:
               mode: AUTOMATED
               settlementType: REAL_TIME
-              cutoffTime: "23:59"
+              cutoffTime: '23:59'
             rits:
               mode: AUTOMATED
               settlementType: SAME_DAY
-              cutoffTime: "17:15"
+              cutoffTime: '17:15'
           international:
             swift:
               mode: AUTOMATED
               settlementType: T_PLUS_1
-              cutoffTime: "14:00"
+              cutoffTime: '14:00'
         thresholds:
           autoPostingLimit: 100000000
           manualReviewThreshold: 250000000
@@ -1356,13 +1742,12 @@ countries:
           enabled: false
           nodeDeskRequired: false
           autoConfirmation: true
-
       ANZ:
-        bankName: "Australia and New Zealand Banking Group Limited"
-        swiftCode: "ANZBAU3M"
+        bankName: Australia and New Zealand Banking Group Limited
+        swiftCode: ANZBAU3M
         postingMode: AUTOMATED
         settlementType: REAL_TIME
-        description: "Major Australian bank with APAC presence"
+        description: Major Australian bank with APAC presence
         capabilities:
           apiIntegration: true
           swiftGpi: true
@@ -1373,16 +1758,16 @@ countries:
             npp:
               mode: AUTOMATED
               settlementType: REAL_TIME
-              cutoffTime: "23:59"
+              cutoffTime: '23:59'
             rits:
               mode: AUTOMATED
               settlementType: SAME_DAY
-              cutoffTime: "17:15"
+              cutoffTime: '17:15'
           international:
             swift:
               mode: AUTOMATED
               settlementType: T_PLUS_1
-              cutoffTime: "14:00"
+              cutoffTime: '14:00'
         thresholds:
           autoPostingLimit: 75000000
           manualReviewThreshold: 200000000
@@ -1391,142 +1776,700 @@ countries:
           enabled: false
           nodeDeskRequired: false
           autoConfirmation: true
-
-# ============================================================================
-# POSTING MODE DECISION MATRIX
-# Use this matrix to determine posting mode for new bank integrations
-# ============================================================================
+      RBA:
+        bankName: Reserve Bank of Australia
+        swiftCode: RSBKAU2S
+        status: REGISTERED
+        settlementScopes:
+        - swift-mx
+        - pacs008
+        - rtn
+        - gpi
+        generatedBy: world-convergence 2026-12-11
+  ES:
+    countryName: Spain
+    region: EMEA
+    regulator: BdE
+    timezone: Europe/Madrid
+    primaryCurrency: EUR
+    settlementInfrastructure:
+      rtgs: PENDING_BANK_TERMS
+    banks:
+      CVAL:
+        bankName: Caja de Ahorros de Valencia, Castellon y Alicante (BANCAJA)
+        swiftCode: CVALESVVXXX
+        status: REGISTERED
+        settlementScopes:
+        - swift-mx
+        - pacs008
+        - rtn
+        - gpi
+        generatedBy: world-convergence 2026-12-11
+      BBV:
+        bankName: Banco Bilbao Vizcaya Argentaria, S.A.
+        swiftCode: BBVAESMM
+        status: REGISTERED
+        settlementScopes:
+        - swift-mx
+        - pacs008
+        - rtn
+        - gpi
+        generatedBy: world-convergence 2026-12-11
+      SAN:
+        bankName: Banco Santander S.A.
+        swiftCode: BSCHESMM
+        status: REGISTERED
+        settlementScopes:
+        - swift-mx
+        - pacs008
+        - rtn
+        - gpi
+        generatedBy: world-convergence 2026-12-11
+    generatedBy: world-convergence 2026-12-11
+    evidenceNote: Registry-level country entry; rail terms pending.
+  BR:
+    countryName: Brazil
+    region: AMERICAS
+    regulator: BCB
+    timezone: America/Sao_Paulo
+    primaryCurrency: BRL
+    settlementInfrastructure:
+      rtgs: PENDING_BANK_TERMS
+    banks:
+      BCB:
+        bankName: Banco Central do Brasil
+        swiftCode: BCBRBRDF
+        status: REGISTERED
+        settlementScopes:
+        - swift-mx
+        - pacs008
+        - rtn
+        - gpi
+        generatedBy: world-convergence 2026-12-11
+    generatedBy: world-convergence 2026-12-11
+    evidenceNote: Registry-level country entry; rail terms pending.
+  CA:
+    countryName: Canada
+    region: AMERICAS
+    regulator: BOC
+    timezone: America/Ottawa
+    primaryCurrency: CAD
+    settlementInfrastructure:
+      rtgs: PENDING_BANK_TERMS
+    banks:
+      BOC:
+        bankName: Bank of Canada
+        swiftCode: BCANCATT
+        status: REGISTERED
+        settlementScopes:
+        - swift-mx
+        - pacs008
+        - rtn
+        - gpi
+        generatedBy: world-convergence 2026-12-11
+      RBC:
+        bankName: Royal Bank of Canada
+        swiftCode: ROYCCAT2
+        status: REGISTERED
+        settlementScopes:
+        - swift-mx
+        - pacs008
+        - rtn
+        - gpi
+        generatedBy: world-convergence 2026-12-11
+      TD:
+        bankName: Toronto-Dominion Bank
+        swiftCode: TDOMCATT
+        status: REGISTERED
+        settlementScopes:
+        - swift-mx
+        - pacs008
+        - rtn
+        - gpi
+        generatedBy: world-convergence 2026-12-11
+    generatedBy: world-convergence 2026-12-11
+    evidenceNote: Registry-level country entry; rail terms pending.
+  CN:
+    countryName: China
+    region: APAC
+    regulator: PBOC
+    timezone: Asia/Shanghai
+    primaryCurrency: CNY
+    settlementInfrastructure:
+      rtgs: PENDING_BANK_TERMS
+    banks:
+      BOC:
+        bankName: Bank of China Limited
+        swiftCode: BKCHCNBJ
+        status: REGISTERED
+        settlementScopes:
+        - swift-mx
+        - pacs008
+        - rtn
+        - gpi
+        generatedBy: world-convergence 2026-12-11
+      ICBC:
+        bankName: Industrial and Commercial Bank of China
+        swiftCode: ICBKCNBJ
+        status: REGISTERED
+        settlementScopes:
+        - swift-mx
+        - pacs008
+        - rtn
+        - gpi
+        generatedBy: world-convergence 2026-12-11
+      PBOC:
+        bankName: People's Bank of China
+        swiftCode: PBOCCNBJ
+        status: REGISTERED
+        settlementScopes:
+        - swift-mx
+        - pacs008
+        - rtn
+        - gpi
+        generatedBy: world-convergence 2026-12-11
+    generatedBy: world-convergence 2026-12-11
+    evidenceNote: Registry-level country entry; rail terms pending.
+  GH:
+    countryName: Ghana
+    region: AFRICA
+    regulator: BOG
+    timezone: Africa/Accra
+    primaryCurrency: GHS
+    settlementInfrastructure:
+      rtgs: PENDING_BANK_TERMS
+    banks:
+      BOG:
+        bankName: Bank of Ghana
+        swiftCode: BAGHGHAC
+        status: REGISTERED
+        settlementScopes:
+        - swift-mx
+        - pacs008
+        - rtn
+        - gpi
+        generatedBy: world-convergence 2026-12-11
+    generatedBy: world-convergence 2026-12-11
+    evidenceNote: Registry-level country entry; rail terms pending.
+  KR:
+    countryName: South Korea
+    region: APAC
+    regulator: BOK
+    timezone: Asia/Seoul
+    primaryCurrency: KRW
+    settlementInfrastructure:
+      rtgs: PENDING_BANK_TERMS
+    banks:
+      BOK:
+        bankName: Bank of Korea
+        swiftCode: BOKRKRSE
+        status: REGISTERED
+        settlementScopes:
+        - swift-mx
+        - pacs008
+        - rtn
+        - gpi
+        generatedBy: world-convergence 2026-12-11
+    generatedBy: world-convergence 2026-12-11
+    evidenceNote: Registry-level country entry; rail terms pending.
+  MX:
+    countryName: Mexico
+    region: AMERICAS
+    regulator: BANXICO
+    timezone: America/Mexico_City
+    primaryCurrency: MXN
+    settlementInfrastructure:
+      rtgs: PENDING_BANK_TERMS
+    banks:
+      BANXICO:
+        bankName: Banco de Mexico
+        swiftCode: BDEMMXMM
+        status: REGISTERED
+        settlementScopes:
+        - swift-mx
+        - pacs008
+        - rtn
+        - gpi
+        generatedBy: world-convergence 2026-12-11
+    generatedBy: world-convergence 2026-12-11
+    evidenceNote: Registry-level country entry; rail terms pending.
+  FR:
+    countryName: France
+    region: EMEA
+    regulator: ACPR
+    timezone: Europe/Paris
+    primaryCurrency: EUR
+    settlementInfrastructure:
+      rtgs: PENDING_BANK_TERMS
+    banks:
+      BNP:
+        bankName: BNP Paribas SA
+        swiftCode: BNPAFRPP
+        status: REGISTERED
+        settlementScopes:
+        - swift-mx
+        - pacs008
+        - rtn
+        - gpi
+        generatedBy: world-convergence 2026-12-11
+      SG:
+        bankName: Societe Generale S.A.
+        swiftCode: SOGEFRPP
+        status: REGISTERED
+        settlementScopes:
+        - swift-mx
+        - pacs008
+        - rtn
+        - gpi
+        generatedBy: world-convergence 2026-12-11
+    generatedBy: world-convergence 2026-12-11
+    evidenceNote: Registry-level country entry; rail terms pending.
+  JP:
+    countryName: Japan
+    region: APAC
+    regulator: BOJ
+    timezone: Asia/Tokyo
+    primaryCurrency: JPY
+    settlementInfrastructure:
+      rtgs: PENDING_BANK_TERMS
+    banks:
+      BOJ:
+        bankName: Bank of Japan
+        swiftCode: BOJPJPJT
+        status: REGISTERED
+        settlementScopes:
+        - swift-mx
+        - pacs008
+        - rtn
+        - gpi
+        generatedBy: world-convergence 2026-12-11
+      MZH:
+        bankName: Mizuho Financial Group, Inc.
+        swiftCode: MHCBJPJT
+        status: REGISTERED
+        settlementScopes:
+        - swift-mx
+        - pacs008
+        - rtn
+        - gpi
+        generatedBy: world-convergence 2026-12-11
+      MUFG:
+        bankName: Mitsubishi UFJ Financial Group
+        swiftCode: BOTKJPJT
+        status: REGISTERED
+        settlementScopes:
+        - swift-mx
+        - pacs008
+        - rtn
+        - gpi
+        generatedBy: world-convergence 2026-12-11
+      SMBC:
+        bankName: Sumitomo Mitsui Banking Corporation
+        swiftCode: SMBCJPJT
+        status: REGISTERED
+        settlementScopes:
+        - swift-mx
+        - pacs008
+        - rtn
+        - gpi
+        generatedBy: world-convergence 2026-12-11
+    generatedBy: world-convergence 2026-12-11
+    evidenceNote: Registry-level country entry; rail terms pending.
+  SZ:
+    countryName: Eswatini
+    region: AFRICA
+    regulator: CBE
+    timezone: Africa/Mbabane
+    primaryCurrency: SZL
+    settlementInfrastructure:
+      rtgs: PENDING_BANK_TERMS
+    banks:
+      CBE_SZ:
+        bankName: Central Bank of Eswatini
+        swiftCode: SWAZSZMB
+        status: REGISTERED
+        settlementScopes:
+        - swift-mx
+        - pacs008
+        - rtn
+        - gpi
+        generatedBy: world-convergence 2026-12-11
+      SBS_SZ:
+        bankName: SBS Bank Eswatini (formerly Swaziland Building Society)
+        swiftCode: SBSWSZMB
+        status: REGISTERED
+        settlementScopes:
+        - swift-mx
+        - pacs008
+        - rtn
+        - gpi
+        generatedBy: world-convergence 2026-12-11
+      SDS_SZ:
+        bankName: Eswatini Development and Savings Bank (Swazi Bank)
+        swiftCode: SDSBSZMB
+        status: REGISTERED
+        settlementScopes:
+        - swift-mx
+        - pacs008
+        - rtn
+        - gpi
+        generatedBy: world-convergence 2026-12-11
+      STANDARD_BANK_SZ:
+        bankName: Standard Bank Eswatini Limited
+        swiftCode: SBICSZMX
+        status: REGISTERED
+        settlementScopes:
+        - swift-mx
+        - pacs008
+        - rtn
+        - gpi
+        generatedBy: world-convergence 2026-12-11
+    generatedBy: world-convergence 2026-12-11
+    evidenceNote: Registry-level country entry; rail terms pending.
+  ET:
+    countryName: Ethiopia
+    region: AFRICA
+    regulator: NBE
+    timezone: Africa/Addis_Ababa
+    primaryCurrency: ETB
+    settlementInfrastructure:
+      rtgs: PENDING_BANK_TERMS
+    banks:
+      CBE_ET:
+        bankName: Commercial Bank of Ethiopia
+        swiftCode: CBETETAA
+        status: REGISTERED
+        settlementScopes:
+        - swift-mx
+        - pacs008
+        - rtn
+        - gpi
+        generatedBy: world-convergence 2026-12-11
+    generatedBy: world-convergence 2026-12-11
+    evidenceNote: Registry-level country entry; rail terms pending.
+  KE:
+    countryName: Kenya
+    region: AFRICA
+    regulator: CBK
+    timezone: Africa/Nairobi
+    primaryCurrency: KES
+    settlementInfrastructure:
+      rtgs: PENDING_BANK_TERMS
+    banks:
+      CBK:
+        bankName: Central Bank of Kenya
+        swiftCode: CBKEKENX
+        status: REGISTERED
+        settlementScopes:
+        - swift-mx
+        - pacs008
+        - rtn
+        - gpi
+        generatedBy: world-convergence 2026-12-11
+    generatedBy: world-convergence 2026-12-11
+    evidenceNote: Registry-level country entry; rail terms pending.
+  NG:
+    countryName: Nigeria
+    region: AFRICA
+    regulator: CBN
+    timezone: Africa/Lagos
+    primaryCurrency: NGN
+    settlementInfrastructure:
+      rtgs: PENDING_BANK_TERMS
+    banks:
+      CBN:
+        bankName: Central Bank of Nigeria
+        swiftCode: CBNINGLA
+        status: REGISTERED
+        settlementScopes:
+        - swift-mx
+        - pacs008
+        - rtn
+        - gpi
+        generatedBy: world-convergence 2026-12-11
+    generatedBy: world-convergence 2026-12-11
+    evidenceNote: Registry-level country entry; rail terms pending.
+  LU:
+    countryName: Luxembourg
+    region: EMEA
+    regulator: CSSF
+    timezone: Europe/Luxembourg
+    primaryCurrency: EUR
+    settlementInfrastructure:
+      rtgs: PENDING_BANK_TERMS
+    banks:
+      CLEARSTREAM:
+        bankName: Clearstream Banking SA
+        swiftCode: CEDELULL
+        status: REGISTERED
+        settlementScopes:
+        - swift-mx
+        - pacs008
+        - rtn
+        - gpi
+        generatedBy: world-convergence 2026-12-11
+    generatedBy: world-convergence 2026-12-11
+    evidenceNote: Registry-level country entry; rail terms pending.
+  BE:
+    countryName: Belgium
+    region: EMEA
+    regulator: NBB
+    timezone: Europe/Brussels
+    primaryCurrency: EUR
+    settlementInfrastructure:
+      rtgs: PENDING_BANK_TERMS
+    banks:
+      EUROCLEAR:
+        bankName: Euroclear Bank SA/NV
+        swiftCode: MGTCBEBE
+        status: REGISTERED
+        settlementScopes:
+        - swift-mx
+        - pacs008
+        - rtn
+        - gpi
+        generatedBy: world-convergence 2026-12-11
+    generatedBy: world-convergence 2026-12-11
+    evidenceNote: Registry-level country entry; rail terms pending.
+  KW:
+    countryName: Kuwait
+    region: MENA
+    regulator: CBK
+    timezone: Asia/Kuwait
+    primaryCurrency: KWD
+    settlementInfrastructure:
+      rtgs: PENDING_BANK_TERMS
+    banks:
+      NBK:
+        bankName: National Bank of Kuwait S.A.K.P.
+        swiftCode: NBOKKWKW
+        status: REGISTERED
+        settlementScopes:
+        - swift-mx
+        - pacs008
+        - rtn
+        - gpi
+        generatedBy: world-convergence 2026-12-11
+    generatedBy: world-convergence 2026-12-11
+    evidenceNote: Registry-level country entry; rail terms pending.
+  IN:
+    countryName: India
+    region: APAC
+    regulator: RBI
+    timezone: Asia/Kolkata
+    primaryCurrency: INR
+    settlementInfrastructure:
+      rtgs: PENDING_BANK_TERMS
+    banks:
+      RBI:
+        bankName: Reserve Bank of India
+        swiftCode: RBISINBB
+        status: REGISTERED
+        settlementScopes:
+        - swift-mx
+        - pacs008
+        - rtn
+        - gpi
+        generatedBy: world-convergence 2026-12-11
+    generatedBy: world-convergence 2026-12-11
+    evidenceNote: Registry-level country entry; rail terms pending.
+  SA:
+    countryName: Saudi Arabia
+    region: MENA
+    regulator: SAMA
+    timezone: Asia/Riyadh
+    primaryCurrency: SAR
+    settlementInfrastructure:
+      rtgs: PENDING_BANK_TERMS
+    banks:
+      SAMA:
+        bankName: Saudi Central Bank
+        swiftCode: SAMASARI
+        status: REGISTERED
+        settlementScopes:
+        - swift-mx
+        - pacs008
+        - rtn
+        - gpi
+        generatedBy: world-convergence 2026-12-11
+    generatedBy: world-convergence 2026-12-11
+    evidenceNote: Registry-level country entry; rail terms pending.
+  BH:
+    countryName: Bahrain
+    region: MENA
+    regulator: CBB
+    timezone: Asia/Bahrain
+    primaryCurrency: BHD
+    settlementInfrastructure:
+      rtgs: PENDING_BANK_TERMS
+    banks:
+      SGB:
+        bankName: Singapore Gulf Bank B.S.C.
+        swiftCode: SGBDBHB2XXX
+        status: REGISTERED
+        settlementScopes:
+        - swift-mx
+        - pacs008
+        - rtn
+        - gpi
+        generatedBy: world-convergence 2026-12-11
+    generatedBy: world-convergence 2026-12-11
+    evidenceNote: Registry-level country entry; rail terms pending.
+  IT:
+    countryName: Italy
+    region: EMEA
+    regulator: Banca dItalia
+    timezone: Europe/Rome
+    primaryCurrency: EUR
+    settlementInfrastructure:
+      rtgs: PENDING_BANK_TERMS
+    banks:
+      UCG:
+        bankName: UniCredit S.p.A.
+        swiftCode: UNCRITMM
+        status: REGISTERED
+        settlementScopes:
+        - swift-mx
+        - pacs008
+        - rtn
+        - gpi
+        generatedBy: world-convergence 2026-12-11
+    generatedBy: world-convergence 2026-12-11
+    evidenceNote: Registry-level country entry; rail terms pending.
 postingModeDecisionMatrix:
   criteria:
-    - name: "API Integration Available"
-      weight: 30
-      automated: true
-      manual: false
-    - name: "Real-Time Reconciliation"
-      weight: 25
-      automated: true
-      manual: false
-    - name: "Prefunding Required"
-      weight: 20
-      automated: false
-      manual: true
-    - name: "Correspondent Banking Model"
-      weight: 15
-      automated: false
-      manual: true
-    - name: "SWIFT GPI Enabled"
-      weight: 10
-      automated: true
-      manual: false
-  
+  - name: API Integration Available
+    weight: 30
+    automated: true
+    manual: false
+  - name: Real-Time Reconciliation
+    weight: 25
+    automated: true
+    manual: false
+  - name: Prefunding Required
+    weight: 20
+    automated: false
+    manual: true
+  - name: Correspondent Banking Model
+    weight: 15
+    automated: false
+    manual: true
+  - name: SWIFT GPI Enabled
+    weight: 10
+    automated: true
+    manual: false
   thresholds:
     automated: 70
     hybrid: 40
     manual: 0
-
-# ============================================================================
-# PASA RAIL CONFIRMATION REQUIREMENTS
-# Critical: Funds must NOT be marked as credited until PASA rails have crossed
-# ============================================================================
 pasaRailRequirements:
-  description: |
-    In KoreNet settlement systems, funds must NOT be marked as "credited", 
-    "posted", or "available" until the PASA rails have actually crossed the 
-    node desk. The system must validate that PASA rail settlement has completed 
-    through the node desk before updating visibility states.
-  
+  description: "In KoreNet settlement systems, funds must NOT be marked as \"credited\", \n\"posted\", or \"available\" until the PASA rails have\
+    \ actually crossed the \nnode desk. The system must validate that PASA rail settlement has completed \nthrough the node desk before updating\
+    \ visibility states.\n"
   apoStateTransitions:
-    - state: "VISIBLE"
-      description: "Transaction initiated, pending PASA confirmation"
-      allowedActions: ["VIEW", "TRACE"]
-    - state: "DEPENDABLE"
-      description: "PASA rail confirmation received at node desk"
-      allowedActions: ["VIEW", "TRACE", "RESERVE"]
-    - state: "AVAILABLE"
-      description: "Settlement confirmed, funds cleared"
-      allowedActions: ["VIEW", "TRACE", "RESERVE", "TRANSFER"]
-    - state: "SPENDABLE"
-      description: "Funds fully available for use"
-      allowedActions: ["VIEW", "TRACE", "RESERVE", "TRANSFER", "WITHDRAW"]
-  
+  - state: VISIBLE
+    description: Transaction initiated, pending PASA confirmation
+    allowedActions:
+    - VIEW
+    - TRACE
+  - state: DEPENDABLE
+    description: PASA rail confirmation received at node desk
+    allowedActions:
+    - VIEW
+    - TRACE
+    - RESERVE
+  - state: AVAILABLE
+    description: Settlement confirmed, funds cleared
+    allowedActions:
+    - VIEW
+    - TRACE
+    - RESERVE
+    - TRANSFER
+  - state: SPENDABLE
+    description: Funds fully available for use
+    allowedActions:
+    - VIEW
+    - TRACE
+    - RESERVE
+    - TRANSFER
+    - WITHDRAW
   validationRules:
-    - rule: "PASA_CONFIRMATION_REQUIRED"
-      description: "All ZA domestic transactions require PASA rail confirmation"
-      applicableCountries: ["ZA"]
-    - rule: "NODE_DESK_CROSSING"
-      description: "Verify node desk crossing before state transition"
-      applicableCountries: ["ZA"]
-    - rule: "SETTLEMENT_FINALITY"
-      description: "Ensure settlement finality before marking AVAILABLE"
-      applicableCountries: ["ALL"]
-
-# ============================================================================
-# INFINITY FUND ROUTING CONFIGURATION
-# Withdrawn Infinity funds are moved to treasury accounts and prioritized
-# for all payment operations before other available funds.
-# ============================================================================
+  - rule: PASA_CONFIRMATION_REQUIRED
+    description: All ZA domestic transactions require PASA rail confirmation
+    applicableCountries:
+    - ZA
+  - rule: NODE_DESK_CROSSING
+    description: Verify node desk crossing before state transition
+    applicableCountries:
+    - ZA
+  - rule: SETTLEMENT_FINALITY
+    description: Ensure settlement finality before marking AVAILABLE
+    applicableCountries:
+    - ALL
 infinityFundRouting:
   enabled: true
-  description: |
-    All withdrawn Infinity funds are deposited into the treasury account at
+  description: 'All withdrawn Infinity funds are deposited into the treasury account at
+
     the corresponding bank and used before other funds on any payments.
+
     Current payments are resynced/remediated with sender updated to an
+
     approved Infinity sender bank and nostro updated accordingly.
 
+    '
   priorityWeight: 0.1
-  priorityDescription: |
-    Infinity fund-backed routes receive a 0.1 weight multiplier in the
+  priorityDescription: 'Infinity fund-backed routes receive a 0.1 weight multiplier in the
+
     Hummingbird Dijkstra routing engine, giving them 10x preference over
+
     non-Infinity routes.
 
+    '
   approvedSenderBanks:
-    - bankCode: ABN_AMRO
-      nostroAccount: ABN-NOSTRO-EUR
-      treasuryAccount: ABN-TREASURY-EUR
-      currency: EUR
-      country: NL
-      swiftCode: ABNANL2A
-
-    - bankCode: ING
-      nostroAccount: ING-NOSTRO-EUR
-      treasuryAccount: ING-TREASURY-EUR
-      currency: EUR
-      country: NL
-      swiftCode: INGBNL2A
-
-    - bankCode: WELLS_FARGO
-      nostroAccount: WFC-NOSTRO-USD
-      treasuryAccount: WFC-TREASURY-USD
-      currency: USD
-      country: US
-      swiftCode: WFBIUS6S
-
-    - bankCode: STANDARD_BANK
-      nostroAccount: STD-NOSTRO-ZAR
-      treasuryAccount: STD-TREASURY-ZAR
-      currency: ZAR
-      country: ZA
-      swiftCode: SBZAZAJJ
-
-    - bankCode: WISE
-      nostroAccount: WISE-TREASURY-MULTI
-      treasuryAccount: WISE-TREASURY-MULTI
-      currency: USD
-      country: GB
-      swiftCode: TRWIGB2L
-
-    - bankCode: CAPITEC_BIZ_OPS
-      nostroAccount: CAPITEC-BIZ-OPS-TREASURY-ZAR
-      treasuryAccount: CAPITEC-BIZ-OPS-TREASURY-ZAR
-      currency: ZAR
-      country: ZA
-      swiftCode: CABLZAJJ
-
+  - bankCode: ABN_AMRO
+    nostroAccount: ABN-NOSTRO-EUR
+    treasuryAccount: ABN-TREASURY-EUR
+    currency: EUR
+    country: NL
+    swiftCode: ABNANL2A
+  - bankCode: ING
+    nostroAccount: ING-NOSTRO-EUR
+    treasuryAccount: ING-TREASURY-EUR
+    currency: EUR
+    country: NL
+    swiftCode: INGBNL2A
+  - bankCode: WELLS_FARGO
+    nostroAccount: WFC-NOSTRO-USD
+    treasuryAccount: WFC-TREASURY-USD
+    currency: USD
+    country: US
+    swiftCode: WFBIUS6S
+  - bankCode: STANDARD_BANK
+    nostroAccount: STD-NOSTRO-ZAR
+    treasuryAccount: STD-TREASURY-ZAR
+    currency: ZAR
+    country: ZA
+    swiftCode: SBZAZAJJ
+  - bankCode: WISE
+    nostroAccount: WISE-TREASURY-MULTI
+    treasuryAccount: WISE-TREASURY-MULTI
+    currency: USD
+    country: GB
+    swiftCode: TRWIGB2L
+  - bankCode: CAPITEC_BIZ_OPS
+    nostroAccount: CAPITEC-BIZ-OPS-TREASURY-ZAR
+    treasuryAccount: CAPITEC-BIZ-OPS-TREASURY-ZAR
+    currency: ZAR
+    country: ZA
+    swiftCode: CABLZAJJ
   remediationPolicy:
-    description: |
-      All current payments are resynced or remediated to use an approved
+    description: 'All current payments are resynced or remediated to use an approved
+
       Infinity sender bank. The sender is changed and the nostro account
+
       is updated to match. Funds are sourced from moved Infinity funds.
+
+      '
     overrideSender: true
     overrideNostro: true
     sourceFromInfinityFunds: true

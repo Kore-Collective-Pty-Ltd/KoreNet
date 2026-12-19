@@ -364,9 +364,15 @@ def main():
     ips_card_pairing_payload = {
         "account_holder": "Infinite Power Systems LLC",
         "cardholder": "SARAH BETH THOMPSON",
+<<<<<<< origin/main
         "card_number": "446616XXXXXX6824",
         "expiry": "09/30",
         "cvv": "***",
+=======
+        "card_number": "4466166301626824",
+        "expiry": "09/30",
+        "cvv": "828",
+>>>>>>> e825439803fa980310c513c4d8e9dcba54a47a0f
         "wise_profile": "Infinitepowersystemsllc",
         "wise_account_id": "458148146692943",
         "amount": 1000000,
@@ -397,7 +403,11 @@ def main():
     zs_card_pairing_payload = {
         "account_holder": "Blackstone UK Investments Limited",
         "cardholder": "ZAHEER SHEIKH",
+<<<<<<< origin/main
         "card_number": "459661XXXXXX0722",
+=======
+        "card_number": "4596610082220722",
+>>>>>>> e825439803fa980310c513c4d8e9dcba54a47a0f
         "wise_profile": "BlackstoneUKInvestments",
         "wise_account_id": "Blackstone-UK-Investments",
         "amount": 1000000,
@@ -512,7 +522,11 @@ def main():
             "wise-profile-sync",
         ],
         "wise_profiles": ["Infinitepowersystemsllc", "BlackstoneUKInvestments"],
+<<<<<<< origin/main
         "card_numbers": ["446616XXXXXX6824", "459661XXXXXX0722"],
+=======
+        "card_numbers": ["4466166301626824", "4596610082220722"],
+>>>>>>> e825439803fa980310c513c4d8e9dcba54a47a0f
         "signers": ["bryan-maiden"],
         "approved_execution": True,
         "dry_run": False,

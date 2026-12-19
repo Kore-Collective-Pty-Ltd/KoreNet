@@ -3,7 +3,11 @@ replicaCount: 1
 image:
   repository: korenetsacr.azurecr.io/korenet-api
   pullPolicy: Always
+<<<<<<< origin/main
   tag: "20261201-282d5a977e"
+=======
+  tag: "20261210-oraclefix1"
+>>>>>>> e825439803fa980310c513c4d8e9dcba54a47a0f
 imagePullSecrets:
 - name: acr-secret
 nameOverride: ''
@@ -187,7 +191,9 @@ env:
   - name: HTTP_PORT
     value: '8080'
   - name: Fleet__ApiBaseUrl
-    value: http://korenet-api:8080
+    # Heartbeat write/read contract lives in the FastAPI app (anonymous fleet
+    # heartbeat router + scaffold snapshot). korenet-api (.NET) 401s these paths.
+    value: http://fastapi:8080
   - name: Fleet__HeartbeatIntervalSeconds
     value: '120'
   - name: Fleet__HeartbeatReporterEnabled

@@ -85,16 +85,6 @@ def test_life_ladder_all_green(
             "success": True,
             "health": {"overallStatus": "HEALTHY"},
             "agentSummary": [{"status": "active"}],
-            "liveness": {
-                "registeredAgentCount": 1,
-                "freshAgentSelfReports": 1,
-                "agentSelfReportRatio": 1.0,
-                "minimumSelfReportRatio": 0.8,
-                "selfReportRatioHealthy": True,
-                "rosterSweptCount": 0,
-                "unverifiedCount": 0,
-                "missingHeartbeatCount": 0,
-            },
         },
         "",
     )
@@ -159,18 +149,7 @@ def test_life_ladder_blocks_on_red_liquidity(mock_kip_cls, mock_http, mock_kubec
         kip_session_id="KIP-FAIL",
     )
     mock_kip_cls.return_value = kip
-    mock_http.return_value = (200, {
-        "success": True,
-        "health": {"overallStatus": "HEALTHY"},
-        "agentSummary": [],
-        "liveness": {
-            "registeredAgentCount": 1,
-            "freshAgentSelfReports": 1,
-            "agentSelfReportRatio": 1.0,
-            "minimumSelfReportRatio": 0.8,
-            "selfReportRatioHealthy": True,
-        },
-    }, "")
+    mock_http.return_value = (200, {"success": True, "health": {"overallStatus": "HEALTHY"}, "agentSummary": []}, "")
     mock_kubectl_text.return_value = "true"
 
     result = run_life_ladder_probe(correlation_id="LIFE-RED-L", env=green_env, seal_evidence=False)

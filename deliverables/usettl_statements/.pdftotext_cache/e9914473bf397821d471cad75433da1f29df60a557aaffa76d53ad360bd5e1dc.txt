@@ -1,0 +1,50 @@
+          STANDARD BANK ESWATINI LIMITED
+
+                             Corporate and Investment Banking Division
+
+                                                              Corporate Place, Mbabane, Eswatini
+                                                          SWIFT: SBICSZMX | Tel: +268 2409 5000
+
+                 VAULT SUMMARY REPORT
+
+Issued via Standard Bank Eswatini Limited Connector | Bank API | OpenBanking API
+
+                  All LICK | All UV | mTLS SuperAdmin | JWT SuperAdmin | Quantum Handshake | Sovereign Authority
+
+VAULT DETAILS               KORE-VLT-4242141C-8008
+                            Treasury Corridor
+      Vault ID:             kcsa-sovereign-custodian@korenet.vip
+      Vault Type:           Notarised Sovereign
+      Custodian:            Sovereign Surety
+      Bond Type:            Bryan Wayne Maiden, General Benjii
+      Insurance:            2
+      Authorized Signers:   1
+      Multi-Sig Threshold:  SZL 0.00
+      Linked Accounts:
+      Total Balance:
+
+LINKED ACCOUNTS
+
+Account Number              Account Holder                        Balance
+9110006589602               SBUKOACRES PTY LTD                    SZL 0.00
+
+                               STANDARD BANK ESWATINI LIMITED - OFFICIAL BANK-ISSUED STAMP
+
+This vault summary has been officially stamped and verified by Standard Bank Eswatini Limited via the Bank Connector, Bank API, and OpenBanking API with full
+                                                                                              authentication stack.
+
+Stamp Reference:            STANDARD_BANK_ESWATINI-VAULT-STAMP-20261030-72965C4B
+Verification Code:          C26ECCBEF3E43B86
+Bank:                       Standard Bank Eswatini Limited (Reg. N/A)
+FSP:                        N/A
+Regulated By:               Central Bank of Eswatini
+Date:                       30 October 2026
+Time:                       10:40:02 UTC
+
+                            BANK SEAL APPLIED - BANK-ISSUED DOCUMENT
+
+                            Standard Bank Eswatini Limited | Reg. No. N/A | FSP N/A | Regulated by Central Bank of Eswatini
+                                                                     Corporate Place, Mbabane, Eswatini
+
+                            Document Hash: 1503acce74226ae3a84b9e58d97a06d2acd7888a45ed69f612c2b10b7c78a89d
+

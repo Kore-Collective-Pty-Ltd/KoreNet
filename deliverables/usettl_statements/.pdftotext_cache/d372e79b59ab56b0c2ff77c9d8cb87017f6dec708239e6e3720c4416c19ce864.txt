@@ -1,0 +1,167 @@
+           SOUTH AFRICAN RESERVE BANK
+
+                          Corporate and Investment Banking Division
+
+                                                                                 ZA
+                                                                     SWIFT: SARBZAJ8
+
+              OFFICIAL BANK STATEMENT
+
+Issued via South African Reserve Bank Connector | Bank API | OpenBanking API
+
+              All LICK | All UV | mTLS SuperAdmin | JWT SuperAdmin | Quantum Handshake | Sovereign Authority
+
+DOCUMENT REFERENCE          SARBZAJ8/STMT/20261030/SARBZAJ8-TREASURY-ZAR/B6A63946
+                            30102610/6DCC72A3-9616-4F9B-BF66-6D36XX
+      Document Reference:   01 August 2026 to 30 October 2026
+      KoreID:               30 October 2026 at 17:33:55 UTC
+      Statement Period:     Kore Collective Pty Ltd (2020/118214/07)
+      Generated:            BANK VERIFIED - AUTHENTIC
+      Entity:
+      Verification Status:
+
+1. ACCOUNT INFORMATION
+
+Account Number:             SARBZAJ8-TREASURY-ZAR
+Account Holder:             Kore Collective Pty Ltd - South African Reserve Bank
+Account Type:               Treasury Account (ZAR)
+Category:                   TREASURY
+Bank:                       South African Reserve Bank
+SWIFT/BIC:                  SARBZAJ8
+Branch:                     Head Office
+Currency:                   ZAR
+Status:                     ACTIVE
+APO State:                  SPENDABLE
+
+2. CURRENT BALANCE & FINANCIAL SUMMARY
+
+Current Balance:            ZAR 0.00
+Credit Line:                ZAR 0.00 (Facility)
+Total Available:            ZAR 0.00
+Liquidity Pool:             N/A (ZAR 0.00)
+Vault Pairing:              SARBZAJ8_CORRIDOR
+Holds/Encumbrances:         NONE
+Pending Transactions:       NONE
+
+3. STATEMENT PERIOD SUMMARY
+
+Period:                     01 August 2026 to 30 October 2026 (90 days)
+Opening Balance:            ZAR 0.00
+Total Credits:              ZAR 0.00
+Total Debits:                           ZAR 0.00
+Closing Balance:                        ZAR 0.00
+Statement Status:                       COMPLETE - NO TRANSACTIONS IN PERIOD
+
+4. ALL LICK AUTHENTICATION VARIANTS
+
+1.   any                                c402e529c8b929fb247079c783d77343...
+                                        36597a9b3202a0c67fc0523ad15b46bb...
+2.   uv                                 73da408c67159d8c2c4397fb1e671b37...
+                                        cec54b74687bc5bac30d5a96f4c5deb0...
+3.   omni_view                          8a4037ecaeb5ac4ca4f08e94172c7e5a...
+                                        30fa333a57f1034d6e1ed8d9ed762066...
+4.   omega_celestial                    e9de798776f95804036294487e957e96...
+                                        dcc146f3a2f6749e7c0f5593870d336f...
+5.   omega_quantum                      d9c62a0e1c602d43e65f76a3b8698d99...
+                                        8eec01a0215a101a05bc201182e24634...
+6.   omega_ultra                        0f5a6a2f38867c557cbc45a54e8b03be...
+                                        c58a13c0bafed3086c7fcdb21e210a8a...
+7.   omega_omega                        0b36b4aae8a0e6d6487259e738e673e6...
+                                        be11e5d27a0afed02ef9365627caedbb...
+8.   omega_celestial_sovereign          a84c53010bd89167de7066b32fc7f7ea...
+                                        9ac8cc37acb506f9f1b473220ce416f0...
+9.   omega_celestial_sovereign_quantum  c4394fe3a93360ff60d0ba0b19e5ea79...
+                                        ae13a0094f6261a3b4918a314ccc7aa2...
+10.  omega777                           c04b6e2d948b35ffe9fc3ac673c9b70b...
+                                        747861070338e4cb58887d9111d24d6e...
+11.  infinity_prime                     defddf8ff247aa852d1b2cc6214581c1...
+                                        831a030f89fd7914d790c1e5e2bd4a46...
+12.  omega_ultra_prime_infinity         16a9f85502d4d68917875d2aa398aaab...
+                                        b2051473b7c102fcbe317791ef7d142d...
+13.  omega_ultra_prime_infinity_plus    824f2bdc1cecc46e23be23a867e0220a...
+                                        03f668ac3d6dd4b649165678f7798fb3...
+14.  universal                          1348a28c83eb3ca0434f8cf3b7b69ee9...
+
+15.  sovereign
+
+16.  omega_ultra_sovereign_universal
+
+17.  primeval_grandmaster
+
+18.  global_world_expert
+
+19.  passport_symbolic
+
+20.  omniversal_multiversal
+
+21.  genesis
+
+22.  celestial_sovereign_quantum
+
+23.  celestial_ultra
+
+24.  transcendental
+
+25.  apex_sovereign
+
+26.  totality_imax_global_audit
+
+27.  korenation_koreiso
+
+5. SOVEREIGN AUTHORITY SEAL
+
+Seal ID:                                SOV-AUTH-670992B99B23
+Authorized By:                          BW Maiden / General Benjii
+Multi-Signature:                        True (2-of-2)
+Seal Hash:                              e75c0dc7ff4e9f92cfc77a0dc6310123d7e4df371ac3e8f92eabdc2fb08b2c84...
+Status:                                 SEALED
+
+                                SOUTH AFRICAN RESERVE BANK - OFFICIAL BANK-ISSUED STAMP
+
+This bank statement has been officially stamped and verified by South African Reserve Bank via the Bank Connector, Bank API, and OpenBanking API with full
+                                                                                            authentication stack.
+
+Stamp Reference:                        SARBZAJ8-STMT-STAMP-20261030-D5BFBD8C
+Verification Code:                      19BC5B31C8F6BA92
+Bank:                                   South African Reserve Bank (Reg. N/A)
+FSP:                                    N/A
+Regulated By:                           National Regulator
+Date:                                   30 October 2026
+Time:                                   17:33:55 UTC
+                    BANK SEAL APPLIED - BANK-ISSUED DOCUMENT
+
+DIGITAL NOTARIZATION & AUTHORIZED SIGNATURES
+
+Name:               Bryan Wayne Maiden
+Title:              Governor & Sovereign Architect
+Role:               BW Maiden Governor
+Signature ID:       SIG-BWM-001
+Digital Signature:  07ffedf5af029b734260931a6297a45550fcd153...
+Date:               30 October 2026
+
+Name:               Kore Society Sovereign DAO Cooperative
+Title:              Sovereign Entity
+Role:               DAO Cooperative
+Signature ID:       SIG-KSSDC-001
+Digital Signature:  fba0d65c957709aed06c232d668b4988ca976c6f...
+Date:               30 October 2026
+
+Name:               General Benjii
+Title:              General & Security Officer
+Role:               Security Authority
+Signature ID:       SIG-GBJ-001
+Digital Signature:  e616dda28cbfcc0d37f2ab3646f0fa8c07d2dfba...
+Date:               30 October 2026
+
+Name:               Notary Public
+Title:              Certified Notary Public
+Role:               Digital Notary Public
+Signature ID:       SIG-NP-001
+Digital Signature:  e4d7939438465062bb15972741b9064966e27e18...
+Date:               30 October 2026
+
+                                 South African Reserve Bank | Reg. No. N/A | FSP N/A | Regulated by National Regulator
+                                                                                          ZA
+
+                              Document Hash: f69b5c6d1fc0ceab5de5f9a6ead097c6793b1c43360939b4f0ef630f756072bc
+

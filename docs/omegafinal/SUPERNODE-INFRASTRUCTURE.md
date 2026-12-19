@@ -224,18 +224,23 @@ Root: `SN-CORE-KOREMESH`. AI orchestrator: `SN-AI-BENJII-PRIME`. Control points:
 | antiAffinity | ENFORCED_BY_FACTORY | preferred pod anti-affinity on hostname |  |  |
 | multiZone | ENFORCED_BY_FACTORY | topologySpreadConstraints on topology.kubernetes.io/zone |  |  |
 | automatedHealthGates | ENFORCED_BY_FACTORY | readiness, liveness and startup probes on every node |  |  |
-| networkPolicy | ENFORCED_BY_FACTORY | default-deny NetworkPolicy derived from the federation topology |  |  |
+| networkPolicy | ENFORCED_BY_FACTORY | default-deny NetworkPolicy derived from the federation topology plus the feature namespaces |  |  |
+| dataPlaneEgress | ENFORCED_BY_FACTORY | port-scoped egress rule for fleet data-plane ports (SQL 1433, ServiceBus 5671/5672/9354, Redis 6380) to public or Private Link destinations; workloads' health checks reach their backends |  |  |
 | workloadIdentity | ENFORCED_BY_FACTORY | ServiceAccount with azure.workload.identity client-id; no inline secrets |  |  |
 | dependencyAwareDeployments | ENFORCED_BY_FACTORY | plan orders nodes coordinator-first from the topology |  |  |
-| sbom | PARTIAL | syft SBOM is non-blocking and not attached to the image | .github/workflows/build-and-push.yml | Engineering |
-| signedArtifacts | NOT_IMPLEMENTED | cosign signing is a disabled phase-2 note; no ACR signature policy | .github/workflows/policy-ci.yml | Engineering |
-| canaryReleases | PARTIAL | Flagger documented for one service; not installed for SuperNodes | Infrastructure/helm/README-flagger-setup.md | Engineering |
-| blueGreen | NOT_IMPLEMENTED |  |  | Engineering |
-| rollback | PARTIAL | health-gated rollout with auto-rollback exists via the governed runbook-executor | .agents/skills/golive-orchestration | Engineering |
-| geographicFailover | NOT_IMPLEMENTED | only one cluster is observed; see cluster-placement.v1.yaml |  | Engineering |
-| disasterRecovery | NOT_IMPLEMENTED |  |  | Engineering |
-| backupValidation | NOT_IMPLEMENTED |  |  | Engineering |
-| restorationTesting | NOT_IMPLEMENTED |  |  | Engineering |
+| mutualTls | ENFORCED_BY_FACTORY | cert-manager Certificate per node from ClusterIssuer korenet-mtls-ca-g3, mounted at /tls (server+client auth) |  |  |
+| keyVaultSecrets | ENFORCED_BY_FACTORY | SecretProviderClass (provider azure) per node; JWT signing key and LICK HMAC key referenced by vault object name, never inline |  |  |
+| metricsScrape | ENFORCED_BY_FACTORY | azmonitoring.coreos.com/v1 ServiceMonitor per node on /metrics |  |  |
+| sbom | PARTIAL | CycloneDX SBOM ConfigMap of the rendered manifest set emitted on every render; this is desired-state provenance only, not a verified image SBOM. An image SBOM artifact ref can be bound with --sbom-ref |  | Engineering |
+| signedArtifacts | PARTIAL | --signature-ref binds a cosign signature digest into the render record; cluster admission enforcement (Ratify/cosign policy) is not installed on akskoreneet | .github/workflows/policy-ci.yml | Engineering |
+| canaryReleases | ENFORCED_BY_FACTORY | flagger.app/v1beta1 Canary rendered for every node; --release-strategy canary (default) |  |  |
+| blueGreen | PARTIAL | --release-strategy bluegreen renders a Flagger iterations-based blue/green rollout, but blue/green is opt-in rather than enforced for every node |  | Engineering |
+| rollback | ENFORCED_BY_FACTORY | Flagger analysis auto-rollback on threshold breach, revisionHistoryLimit=5 and kubernetes.io/change-cause annotation |  |  |
+| geographicFailover | PARTIAL | --all-clusters renders one desired-state bundle per OBSERVED+DECLARED placement cluster; traffic failover, replicated runtime state and recovery validation are not implemented |  | Engineering |
+| externalIngress | PARTIAL | opt-in via --with-ingress for nodes with a declared host; live korenet.cloud hosts already carry existing ingress routes | config/supernodes/supernode-registry.v1.yaml | Engineering |
+| disasterRecovery | NOT_IMPLEMENTED | no backup/restore CRD (Velero or equivalent) is installed on akskoreneet |  | Engineering |
+| backupValidation | NOT_IMPLEMENTED | no backup/restore CRD (Velero or equivalent) is installed on akskoreneet |  | Engineering |
+| restorationTesting | NOT_IMPLEMENTED | no backup/restore CRD (Velero or equivalent) is installed on akskoreneet |  | Engineering |
 
 ## Dependency-aware deployment order
 

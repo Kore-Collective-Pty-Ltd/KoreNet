@@ -3,7 +3,7 @@
 Persistent, cross-agent **cognitive memory** for the KoreNet federated fleet. This
 is the foundational substrate of the Sovereign Intelligence program — the layer the
 Economic Brain, Genesis, Dream/Training, Knowledge Graph, Presence and Intent MCPs
-all build on. Backed by **Azure SQL** (`VECTOR` / `VECTOR_DISTANCE`), authenticated with **Microsoft
+all build on. Backed by **PostgreSQL + pgvector**, authenticated with **Microsoft
 Entra Workload Identity** (no embedded passwords).
 
 ## Governance posture (MACHINE LAW)
@@ -13,16 +13,15 @@ FAIL-CLOSED · VISIBLE · AUDITABLE · REVOKABLE · NO SILENT EXECUTION
 - **No financial execution.** This server moves no value, signs no transactions,
   submits no bank instructions. It is a knowledge substrate only.
 - **Every mutation is anchored.** `store` / `reinforce` / `forget` / `supersede`
-  write an immutable row to `brain_memory_fabric.memory_audit` inside the same
+  write an immutable row to `memory_fabric.memory_audit` inside the same
   transaction, and (when `MEMORY_EVENT_TOPIC` is set) fan out to Service Bus.
 - **Event law.** Every event carries `correlationId`, `causationId`,
   `timestampUtc`, `eventType`.
-- **Fails closed** on missing config, invalid input, or unreachable Azure SQL.
-- Reads are single `SELECT` statements run inside an always-rolled-back transaction
-  with a statement timeout. Writes are strictly the four memory mutations, run in a
-  transaction, always parameterized (no dynamic SQL). All identifiers are validated
-  against a strict allow-list regex; embeddings are validated finite before being
-  bound as JSON-array text and cast with `CAST(@p AS VECTOR(n))`.
+- **Fails closed** on missing config, invalid input, or unreachable PostgreSQL.
+- Reads run inside `READ ONLY` transactions with a statement timeout. Writes are
+  strictly the four memory mutations, always parameterized (no dynamic SQL). All
+  identifiers are validated against a strict allow-list regex; embeddings are
+  validated finite before becoming pgvector literals.
 - Do **not** store raw account numbers, secrets, tokens, or PII in memory content.
 
 ## Memory taxonomy
@@ -57,27 +56,29 @@ resolution via supersede (#49), immutable anchors (#47), long-horizon persistenc
 
 | Env | Default | Purpose |
 |---|---|---|
-| `MEMORY_SQL_CONNECTION_STRING` / `SQL_CONNECTION_STRING` / `KORENET_SQL_CONNECTION_STRING` | — | ADO.NET Azure SQL connection string (`Authentication=Active Directory Default` supported); else Workload Identity |
-| `SQL_SERVER` / `SQL_PORT` / `SQL_DATABASE` / `SQL_USER` | — / 1433 | Workload Identity (`DefaultAzureCredential`) connection |
-| `AZURE_TENANT_ID` | — | Required only for `Authentication=Active Directory Service Principal` |
+| `MEMORY_PG_CONNECTION_STRING` / `POSTGRES_CONNECTION_STRING` | — | Explicit connection string (else Workload Identity) |
+| `PGHOST` / `PGPORT` / `PGDATABASE` / `PGUSER` | — / 5432 | Workload Identity connection |
+| `POSTGRES_AAD_SCOPE` | `https://ossrdbms-aad.database.windows.net/.default` | Entra token scope |
 | `SERVICE_BUS_NAMESPACE_FQDN` | — | Error routing + event fan-out namespace |
 | `MEMORY_EVENT_TOPIC` | — | Optional topic for memory-mutation events |
-| `MEMORY_SCHEMA` / `MEMORY_TABLE` / `MEMORY_AUDIT_TABLE` | `brain_memory_fabric` / `memories` / `memory_audit` | Storage location |
-| `MEMORY_STATEMENT_TIMEOUT_MS` | `15000` | Per-request (statement) timeout |
+| `MEMORY_SCHEMA` / `MEMORY_TABLE` / `MEMORY_AUDIT_TABLE` | `memory_fabric` / `memories` / `memory_audit` | Storage location |
+| `MEMORY_STATEMENT_TIMEOUT_MS` | `15000` | Per-statement timeout |
 | `MEMORY_REINFORCE_STEP` | `0.1` | Default reinforcement step |
 | `MCP_HTTP_ENABLED` | — | `true` for HTTP `/mcp`, else stdio |
 | `HEALTH_PORT` | `8080` | Health / readyz port |
 
 ## Provisioning
 
-The schema is the idempotent Azure SQL migration
-[`db/azure-sql/150_memory_fabric.sql`](../../db/azure-sql/150_memory_fabric.sql)
-(schema `brain_memory_fabric`), applied through the governed migration path
-(`db/azure-sql/apply_sql.py`). Embeddings are stored as JSON-array text (the
-corpus is dimension-agnostic, as before) and compared with
-`VECTOR_DISTANCE('cosine' | 'euclidean' | 'dot', ...)` after `CAST(... AS VECTOR(n))`,
-where `n` is the query-embedding length (Azure SQL `VECTOR` supports up to 1998
-dimensions). k-NN is an exact scan ordered with `TOP (k)`.
+```sh
+psql "$MEMORY_PG_CONNECTION_STRING" -f sql/schema.sql
+```
+
+After seeding the corpus, rebuild the ANN index with the true embedding dimension:
+
+```sql
+CREATE INDEX CONCURRENTLY ix_memories_embedding_cos
+  ON memory_fabric.memories USING ivfflat (embedding vector_cosine_ops) WITH (lists = 100);
+```
 
 ## Build & run
 
@@ -87,7 +88,7 @@ npm run build
 MCP_HTTP_ENABLED=true node dist/index.js   # HTTP at :8080/mcp, health at :8080/health
 ```
 
-Health: `/health`, `/healthz`. Readiness (checks Azure SQL): `/readyz`.
+Health: `/health`, `/healthz`. Readiness (checks PostgreSQL): `/readyz`.
 
 ## Where it fits in the program
 

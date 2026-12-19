@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 
 describe('ABN AMRO Account Information rollout registration', () => {
-  const source = readFileSync(join(__dirname, 'index.ts'), 'utf8');
+  const source = readFileSync(join(__dirname, 'index.ts'), 'utf8').replace(/\r\n/g, '\n');
   const repoRoot = resolve(__dirname, '../../..');
   const dockerfile = readFileSync(
     join(repoRoot, 'Tools/runbook-executor/Dockerfile'),

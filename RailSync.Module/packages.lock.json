@@ -316,8 +316,13 @@
       },
       "Microsoft.Bcl.Cryptography": {
         "type": "Transitive",
+<<<<<<< origin/main
         "resolved": "10.0.16",
         "contentHash": "RwBTKBhOWE9vu8iX9RQPoEooRSaBwGdQMK+fRRjzan21cmjstnitC5d31xmxzdtXnpxXSFVhw1GZFOIo7NTHkA=="
+=======
+        "resolved": "10.0.2",
+        "contentHash": "LG9Yll3B5aNpxv0+D47g6LiOiKBIlodhcHdQwcYzo8VeexFLGqx5ymetmA2aBRyo9cCcWsQWrFsdbsr8LvmWDw=="
+>>>>>>> e825439803fa980310c513c4d8e9dcba54a47a0f
       },
       "Microsoft.Build.Framework": {
         "type": "Transitive",
@@ -802,8 +807,13 @@
       },
       "System.Security.Cryptography.Pkcs": {
         "type": "Transitive",
+<<<<<<< origin/main
         "resolved": "10.0.16",
         "contentHash": "gRnExUQuTqqhqKjmluyrH+oALicoAA+2wXWgT4zEIwOdLkNdcZwnUh4nEjyNh1HjhFEQLDwA2fCibQaNbMPKag=="
+=======
+        "resolved": "9.0.4",
+        "contentHash": "cUFTcMlz/Qw9s90b2wnWSCvHdjv51Bau9FQqhsr4TlwSe1OX+7SoXUqphis5G74MLOvMOCghxPPlEqOdCrVVGA=="
+>>>>>>> e825439803fa980310c513c4d8e9dcba54a47a0f
       },
       "System.Security.Cryptography.ProtectedData": {
         "type": "Transitive",
@@ -886,13 +896,20 @@
           "Google.Protobuf": "[3.28.3, )",
           "Grpc.Net.Client": "[2.71.0, )",
           "Microsoft.ApplicationInsights": "[2.22.0, )",
+<<<<<<< origin/main
           "Microsoft.Bcl.Cryptography": "[10.0.16, )",
+=======
+>>>>>>> e825439803fa980310c513c4d8e9dcba54a47a0f
           "Microsoft.IdentityModel.Tokens": "[8.19.1, )",
           "Polly": "[8.2.0, )",
           "Polly.Extensions": "[8.2.0, )",
           "StackExchange.Redis": "[2.7.33, )",
+<<<<<<< origin/main
           "System.IdentityModel.Tokens.Jwt": "[8.19.1, )",
           "System.Security.Cryptography.Pkcs": "[10.0.16, )"
+=======
+          "System.IdentityModel.Tokens.Jwt": "[8.19.1, )"
+>>>>>>> e825439803fa980310c513c4d8e9dcba54a47a0f
         }
       },
       "korenet.sentinel.contracts": {

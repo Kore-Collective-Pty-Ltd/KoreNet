@@ -7,6 +7,7 @@ metadata:
   annotations:
     argocd.argoproj.io/sync-options: Replace=true
 spec:
+  revisionHistoryLimit: {{ .Values.revisionHistoryLimit | default 2 }}
   {{- if not .Values.autoscaling.enabled }}
   replicas: {{ .Values.replicaCount }}
   {{- end }}
@@ -28,8 +29,11 @@ spec:
         - containerPort: 80
           name: http
         env:
+<<<<<<< origin/main
           - name: SweepWorkers__AckRetrieval__Enabled
             value: "false"
+=======
+>>>>>>> e825439803fa980310c513c4d8e9dcba54a47a0f
           - name: ConnectionStrings__SqlServerConnection
             valueFrom:
               secretKeyRef:
@@ -42,7 +46,10 @@ spec:
               secretKeyRef:
                 name: korenet-secrets
                 key: database-connection-string
+<<<<<<< origin/main
 
+=======
+>>>>>>> e825439803fa980310c513c4d8e9dcba54a47a0f
           - name: VECTOR_ZULU_JWT_SECRET
             valueFrom:
               secretKeyRef:
@@ -86,13 +93,8 @@ spec:
           - name: ConnectionStrings__FabricDb
             valueFrom:
               secretKeyRef:
-                name: korenet-postgres-conn
-                key: ConnectionStrings__FabricDb
-          - name: ConnectionStrings__PostgresConnection
-            valueFrom:
-              secretKeyRef:
                 name: korenet-secrets
-                key: postgres-connection-string
+                key: database-connection-string
           - name: ConnectionStrings__FabricSqlDb
             valueFrom:
               secretKeyRef:
@@ -102,11 +104,6 @@ spec:
             value: sqlserver
           - name: FABRIC_DB_PROVIDER
             value: sqlserver
-          - name: POSTGRES_CONNECTION_STRING
-            valueFrom:
-              secretKeyRef:
-                name: korenet-secrets
-                key: postgres-connection-string
           - name: ENCRYPTION_KEY
             valueFrom:
               secretKeyRef:

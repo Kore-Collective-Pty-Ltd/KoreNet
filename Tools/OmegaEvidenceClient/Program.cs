@@ -11,9 +11,11 @@ using KoreNet.AzureSql.Grpc;
 //   {
 //     "evidence":    [ { "capabilityId","evidenceType","dimension","provenance",
 //                        "sha256","uri","scope","producer","retentionPolicy",
-//                        "issuedAt","detail" } ],
+//                        "issuedAt","expiresAt","detail" } ],
 //     "assessments": [ { "capabilityId","dimension","outcome",
 //                        "evidenceRootSha256","evaluatedBy","detail" } ],
+//     "drift":       [ { "capabilityId","signalType","severity","source","detail" } ],
+//     "resolveDrift":[ { "capabilityId","signalType","source","resolution" } ],
 //     "evaluate":    [ "OMEGA-01", ... ]
 //   }
 //
@@ -116,6 +118,7 @@ if (root.TryGetProperty("evidence", out var evidence))
             Producer = Str(ev, "producer"),
             RetentionPolicy = Str(ev, "retentionPolicy"),
             IssuedAt = Str(ev, "issuedAt"),
+            ExpiresAt = Str(ev, "expiresAt"),
             Detail = Str(ev, "detail"),
             CorrelationId = $"ev-{Guid.NewGuid():N}",
         };
@@ -176,7 +179,11 @@ if (root.TryGetProperty("drift", out var drift))
         };
         try
         {
+<<<<<<< origin/main
             await client.ReportOmegaDriftAsync(req, Headers());
+=======
+            await client.ReportOmegaDriftAsync(req, headers);
+>>>>>>> e825439803fa980310c513c4d8e9dcba54a47a0f
             Console.WriteLine($"drift {req.CapabilityId} {req.SignalType}/{req.Severity}: ok");
         }
         catch (Exception ex)
@@ -203,7 +210,11 @@ if (root.TryGetProperty("resolveDrift", out var resolveDrift))
         };
         try
         {
+<<<<<<< origin/main
             await client.ResolveOmegaDriftAsync(req, Headers());
+=======
+            await client.ResolveOmegaDriftAsync(req, headers);
+>>>>>>> e825439803fa980310c513c4d8e9dcba54a47a0f
             Console.WriteLine($"resolve {req.CapabilityId} {req.SignalType} from {req.Source}: ok");
         }
         catch (Exception ex)

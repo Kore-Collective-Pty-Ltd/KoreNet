@@ -55,9 +55,6 @@ GATED_SURFACES = (
     "sovereign-signing-mcp/*",
 )
 LIVE_STATUSES = {"LIVE_HTTP"}
-# Azure SQL MCP that replaces the retired PostgreSQL MCP (epic #7978).
-SQL_MCP_SERVER = "sql-mcp"
-SQL_MCP_ENDPOINT = "https://mcp-sql.korenet.cloud/mcp"
 TABLE_ROW = re.compile(
     r"^\| ([^|]+?) \| `\.github/agents/([a-z0-9-]+)\.agent\.md` \|", re.MULTILINE
 )
@@ -207,9 +204,8 @@ def _policy_findings(sources: dict) -> list[dict]:
                 "source": "config/fleet/benjii-prime-fleet-inheritance.option3.yaml"
                 " inheritedCapabilities (postgres_read)",
                 "observed": "fleet-wide inherited tool postgres_read",
-                "recommendation": f"Replace with the Azure SQL MCP {SQL_MCP_SERVER} "
-                f"({SQL_MCP_ENDPOINT}, read-only sql.query against KoreNetProd); "
-                "this is a tool-grant change, so the owner must approve it.",
+                "recommendation": "Replace with an Azure SQL read tool; this is a "
+                "tool-grant change, so the owner must approve it.",
                 "owner": "Bryan (owner)",
             }
         )

@@ -2,8 +2,13 @@
   "manifestVersion": "1.0",
   "revocationState": "Active",
   "pairingId": "BAP-CBNINGLA-KORE-TREASURY-NG-001",
+<<<<<<< origin/main
   "bankNodeId": "central-bank-nigeria",
   "edgeNodeId": "central-bank-nigeria-agent-node",
+=======
+  "bankNodeId": "central",
+  "edgeNodeId": "central-agent-node",
+>>>>>>> e825439803fa980310c513c4d8e9dcba54a47a0f
   "bankTenantId": "CBNINGLA-TENANT",
   "koreTenantId": "KORE-COLLECTIVE-PTY-LTD",
   "trustAnchorId": "TA-BAP-CBNINGLA-KORE-TREASURY-NG-001",

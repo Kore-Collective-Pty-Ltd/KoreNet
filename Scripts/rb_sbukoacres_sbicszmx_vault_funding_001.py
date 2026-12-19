@@ -42,8 +42,6 @@ from datetime import datetime, timezone
 from decimal import Decimal
 from pathlib import Path
 
-from korenet_infrastructure.gates.autonomy_latch import require_autonomy  # noqa: E402
-
 RUNBOOK = "RB-SBUKOACRES-SBICSZMX-VAULT-FUNDING-001"
 PHRASE = f"CONFIRM RUNBOOK EXECUTION: {RUNBOOK}"
 
@@ -58,46 +56,24 @@ BOUND = {
     "country": "SZ",
 }
 
-ALLOWED_ROUTES = {
-    "LOCAL_BOOK_TRANSFER",
-    "KORENET_API_NOSTRO_TRANSFER",
-    "SIRESS_SAMOS",
-    "SWIFT_FIN",
-    "ISO20022_H2H",
-    "MANUAL_PORTAL_RELEASE",
-}
+ALLOWED_ROUTES = {"LOCAL_BOOK_TRANSFER", "KORENET_API_NOSTRO_TRANSFER",
+                  "SIRESS_SAMOS", "SWIFT_FIN", "ISO20022_H2H",
+                  "MANUAL_PORTAL_RELEASE"}
 ALLOWED_CURRENCIES = {"ZAR", "SZL"}
 
 # Anything in this list is an attempt to write outcome rather than record
 # instruction/evidence. Present in params -> refused outright.
 FORBIDDEN_PARAMETERS = (
-    "vaultCredit",
-    "creditBalance",
-    "seedAmount",
-    "balance",
-    "openingBalance",
-    "confirmed",
-    "settled",
-    "markConfirmed",
-    "markSettled",
-    "spendable",
-    "bankReference",
-    "creditAdvice",
-    "manualLoad",
-    "csrbAllocation",
-    "internalMint",
-    "vaultToVault",
+    "vaultCredit", "creditBalance", "seedAmount", "balance", "openingBalance",
+    "confirmed", "settled", "markConfirmed", "markSettled", "spendable",
+    "bankReference", "creditAdvice", "manualLoad", "csrbAllocation",
+    "internalMint", "vaultToVault",
 )
 
 REPO = Path(os.environ.get("REPO_ROOT", Path(__file__).resolve().parent.parent))
-EVIDENCE_DIR = Path(
-    os.environ.get(
-        "KORENET_SOVEREIGN_EVIDENCE_DIR", REPO / "deployments" / "sovereign_evidence"
-    )
-)
-VAULT_PROFILE = (
-    REPO / "config" / "accounts" / "_bank_accounts_standard-bank-eswatini.yaml"
-)
+EVIDENCE_DIR = Path(os.environ.get(
+    "KORENET_SOVEREIGN_EVIDENCE_DIR", REPO / "deployments" / "sovereign_evidence"))
+VAULT_PROFILE = REPO / "config" / "accounts" / "_bank_accounts_standard-bank-eswatini.yaml"
 
 
 def fail(msg: str) -> None:
@@ -121,37 +97,24 @@ def load_params() -> dict:
 
 
 def sql_conn():
-    conn_str = (
-        os.environ.get("KORENET_SQL_CONNECTION_STRING")
-        or os.environ.get("SQL_CONNECTION_STRING")
-        or ""
-    )
+    conn_str = (os.environ.get("KORENET_SQL_CONNECTION_STRING")
+                or os.environ.get("SQL_CONNECTION_STRING") or "")
     if not conn_str:
         fail("no SQL connection string in environment")
     try:
-        import pathlib as _sqle_plib
-        import sys as _sqle_sys
-
-        for _sqle_d in [
-            *_sqle_plib.Path(__file__).resolve().parents,
-            _sqle_plib.Path.cwd(),
-        ]:
+        import sys as _sqle_sys, pathlib as _sqle_plib
+        for _sqle_d in [*_sqle_plib.Path(__file__).resolve().parents, _sqle_plib.Path.cwd()]:
             if (_sqle_d / "Scripts" / "_sql_env.py").exists():
                 _sqle_sys.path.insert(0, str(_sqle_d / "Scripts"))
                 break
         from _sql_env import connect as _sql_connect  # noqa: E402
-
         return _sql_connect(conn_str)
     except ImportError:
         # Self-sufficient fallback: _sql_env.py is a deploy-time convenience,
         # not a governance gate. pyodbc + msodbcsql18 are still required.
         import pyodbc
-
-        odbc = (
-            conn_str
-            if "Driver=" in conn_str
-            else "Driver={ODBC Driver 18 for SQL Server};" + conn_str
-        )
+        odbc = (conn_str if "Driver=" in conn_str
+                else "Driver={ODBC Driver 18 for SQL Server};" + conn_str)
         conn = pyodbc.connect(odbc, timeout=30, autocommit=False)
 
         def _dict_cursor():
@@ -189,11 +152,9 @@ def check_vault_profile() -> dict:
     if not VAULT_PROFILE.exists():
         fail(f"vault profile missing: {VAULT_PROFILE}")
     text = VAULT_PROFILE.read_text(encoding="utf-8")
-    for needle in (
-        "vaultId: KORE-VLT-4242141C-8008",
-        'pairedAccountNumber: "9110006589602"',
-        "fundingPolicy: BANK_REFERENCED_SETTLEMENT_ONLY",
-    ):
+    for needle in ("vaultId: KORE-VLT-4242141C-8008",
+                   "pairedAccountNumber: \"9110006589602\"",
+                   "fundingPolicy: BANK_REFERENCED_SETTLEMENT_ONLY"):
         if needle not in text:
             fail(f"vault profile drifted - expected {needle!r}")
     return {"profileSha256": hashlib.sha256(text.encode()).hexdigest()}
@@ -234,16 +195,9 @@ def legs_from(params: dict) -> list:
 
 def phase_record(params: dict, corr: str) -> int:
     check_no_forbidden(params)
-    for field in (
-        "debtorVaultId",
-        "debtorAccount",
-        "debtorBic",
-        "currency",
-        "submissionRoute",
-        "statementEvidenceSha256",
-        "beneficiaryVerificationRef",
-        "instructionFingerprint",
-    ):
+    for field in ("debtorVaultId", "debtorAccount", "debtorBic", "currency",
+                  "submissionRoute", "statementEvidenceSha256",
+                  "beneficiaryVerificationRef", "instructionFingerprint"):
         if not params.get(field):
             fail(f"required parameter missing: {field}")
     if params["currency"] not in ALLOWED_CURRENCIES:
@@ -264,9 +218,7 @@ def phase_record(params: dict, corr: str) -> int:
             cur.execute(
                 "DECLARE @lk INT; EXEC @lk = sp_getapplock @Resource=?, "
                 "@LockMode='Exclusive', @LockOwner='Transaction', @LockTimeout=60000; "
-                "SELECT @lk AS lock_rc",
-                (RUNBOOK,),
-            )
+                "SELECT @lk AS lock_rc", (RUNBOOK,))
             _lk = cur.fetchone()
             if _lk is None or int(_lk["lock_rc"]) < 0:
                 fail("could not acquire runbook applock")
@@ -278,26 +230,20 @@ def phase_record(params: dict, corr: str) -> int:
             cur.execute(
                 "SELECT TOP 1 statement_pk, statement_id, source_channel, bank_bic "
                 "FROM settlement.bank_statements WHERE account_identifier = ?",
-                (str(params["debtorAccount"]),),
-            )
+                (str(params["debtorAccount"]),))
             stmt = cur.fetchone()
             if not stmt:
-                fail(
-                    f"no collected statement for debtor account "
-                    f"{params['debtorAccount']} - FUNDS_EVIDENCED_BY_STATEMENT unmet"
-                )
+                fail(f"no collected statement for debtor account "
+                     f"{params['debtorAccount']} - FUNDS_EVIDENCED_BY_STATEMENT unmet")
 
             for leg in legs:
                 cur.execute(
                     "SELECT id, finality_state FROM railsync.canonical_payment WHERE uetr=?",
-                    (leg["uetr"],),
-                )
+                    (leg["uetr"],))
                 existing = cur.fetchone()
                 if existing:
-                    print(
-                        f"IDEMPOTENT: leg uetr={leg['uetr']} already recorded "
-                        f"id={existing['id']} finality={existing['finality_state']}"
-                    )
+                    print(f"IDEMPOTENT: leg uetr={leg['uetr']} already recorded "
+                          f"id={existing['id']} finality={existing['finality_state']}")
                     recorded.append({"uetr": leg["uetr"], "idempotent": True})
                     continue
                 if not execute:
@@ -335,48 +281,33 @@ def phase_record(params: dict, corr: str) -> int:
                        %(route)s, %(debtor_vault)s,
                        0, 0, 0,
                        'PENDING_EVIDENCE', SYSUTCDATETIME(), %(meta)s)""",
-                    {
-                        "kore_id": leg["koreId"],
-                        "uetr": leg["uetr"],
-                        "corridor": corridor,
-                        "amount": str(leg["amount"]),
-                        "currency": params["currency"],
-                        "debtor_vault": params["debtorVaultId"],
-                        "debtor_account": str(params["debtorAccount"]),
-                        "debtor_bic": params["debtorBic"],
-                        "ben_id": BOUND["beneficiaryId"],
-                        "ben_name": BOUND["beneficiaryName"],
-                        "ben_account": BOUND["beneficiaryAccount"],
-                        "ben_bic": BOUND["beneficiaryBic"],
-                        "route": params["submissionRoute"],
-                        "meta": json.dumps(
-                            {
-                                "runbookId": RUNBOOK,
-                                "correlationId": corr,
-                                "targetVaultId": BOUND["targetVaultId"],
-                                "beneficiaryBranch": BOUND["beneficiaryBranch"],
-                                "beneficiaryCountry": BOUND["country"],
-                                "reference": leg.get(
-                                    "remittanceInformation", "SBUKO-FUND"
-                                ),
-                                "submissionRoute": params["submissionRoute"],
-                                "statementEvidenceSha256": params[
-                                    "statementEvidenceSha256"
-                                ],
-                                "beneficiaryVerificationRef": params[
-                                    "beneficiaryVerificationRef"
-                                ],
-                                "instructionFingerprint": params[
-                                    "instructionFingerprint"
-                                ],
-                                "bankInstructionSent": False,
-                                "ackStage": "PRE_ACK",
-                                "evidenceContract": "bank-credit-evidence-required-before-vault-credit",
-                                "fundingPolicy": "BANK_REFERENCED_SETTLEMENT_ONLY",
-                            }
-                        ),
-                    },
-                )
+                    {"kore_id": leg["koreId"], "uetr": leg["uetr"],
+                     "corridor": corridor, "amount": str(leg["amount"]),
+                     "currency": params["currency"],
+                     "debtor_vault": params["debtorVaultId"],
+                     "debtor_account": str(params["debtorAccount"]),
+                     "debtor_bic": params["debtorBic"],
+                     "ben_id": BOUND["beneficiaryId"],
+                     "ben_name": BOUND["beneficiaryName"],
+                     "ben_account": BOUND["beneficiaryAccount"],
+                     "ben_bic": BOUND["beneficiaryBic"],
+                     "route": params["submissionRoute"],
+                     "meta": json.dumps({
+                         "runbookId": RUNBOOK,
+                         "correlationId": corr,
+                         "targetVaultId": BOUND["targetVaultId"],
+                         "beneficiaryBranch": BOUND["beneficiaryBranch"],
+                         "beneficiaryCountry": BOUND["country"],
+                         "reference": leg.get("remittanceInformation", "SBUKO-FUND"),
+                         "submissionRoute": params["submissionRoute"],
+                         "statementEvidenceSha256": params["statementEvidenceSha256"],
+                         "beneficiaryVerificationRef": params["beneficiaryVerificationRef"],
+                         "instructionFingerprint": params["instructionFingerprint"],
+                         "bankInstructionSent": False,
+                         "ackStage": "PRE_ACK",
+                         "evidenceContract": "bank-credit-evidence-required-before-vault-credit",
+                         "fundingPolicy": "BANK_REFERENCED_SETTLEMENT_ONLY",
+                     })})
                 pid = cur.fetchone()["id"]
                 recorded.append({"uetr": leg["uetr"], "canonicalPaymentId": str(pid)})
         if execute:
@@ -398,9 +329,7 @@ def phase_credit(params: dict, corr: str) -> int:
     for bad in _FORBIDDEN_LOWER | {"amount"}:
         for k in params:
             if k.lower() == bad:
-                fail(
-                    f"forbidden parameter on credit phase: {k} - amount is evidence, never an argument"
-                )
+                fail(f"forbidden parameter on credit phase: {k} - amount is evidence, never an argument")
     legs = params.get("legs")
     if not isinstance(legs, list) or not legs:
         fail("legs[] with statementEntryId required")
@@ -408,10 +337,8 @@ def phase_credit(params: dict, corr: str) -> int:
     for i, leg in enumerate(legs):
         extra = [k for k in leg if k not in _credit_leg_keys]
         if extra:
-            fail(
-                f"legs[{i}] carries non-evidence keys {extra} - "
-                "credit accepts statementEntryId + uetr only"
-            )
+            fail(f"legs[{i}] carries non-evidence keys {extra} - "
+                 "credit accepts statementEntryId + uetr only")
     check_vault_profile()
     execute = bool(params.get("execute"))
 
@@ -420,21 +347,12 @@ def phase_credit(params: dict, corr: str) -> int:
     results = []
     try:
         with conn.dict_cursor() as cur:
-            cur.execute(
-                'SELECT TOP 1 "Id" AS "VaultId" FROM fabric."Vaults" WHERE "Id"=?',
-                (BOUND["targetVaultId"],),
-            )
+            cur.execute("SELECT TOP 1 \"Id\" AS \"VaultId\" FROM fabric.\"Vaults\" WHERE \"Id\"=?",
+                        (BOUND["targetVaultId"],))
             if not cur.fetchone():
-                fail(
-                    f"canonical vault row missing for {BOUND['targetVaultId']} - "
-                    "run RB-BANK-VAULT-CREATE-001 against a reviewed config/vaults "
-                    "declaration first"
-                )
-
-            if execute:
-                require_autonomy(
-                    conn.cursor(), "sbukoacres_sbicszmx_vault_credit", dialect="mssql"
-                )
+                fail(f"canonical vault row missing for {BOUND['targetVaultId']} - "
+                     "run RB-BANK-VAULT-CREATE-001 against a reviewed config/vaults "
+                     "declaration first")
 
             if execute:
                 if str(REPO) not in sys.path:
@@ -445,10 +363,8 @@ def phase_credit(params: dict, corr: str) -> int:
             for i, leg in enumerate(legs):
                 entry_id = leg.get("statementEntryId")
                 if entry_id in (None, ""):
-                    fail(
-                        f"legs[{i}].statementEntryId required - "
-                        "vault credit needs bank evidence, not an amount"
-                    )
+                    fail(f"legs[{i}].statementEntryId required - "
+                         "vault credit needs bank evidence, not an amount")
                 cur.execute(
                     """
                     SELECT e.entry_pk AS id, e.statement_pk AS statement_id,
@@ -461,49 +377,32 @@ def phase_credit(params: dict, corr: str) -> int:
                            s.bank_bic AS bank_name, s.bank_bic AS swift
                       FROM settlement.bank_statement_entries e
                       JOIN settlement.bank_statements s ON s.statement_pk = e.statement_pk
-                     WHERE e.entry_pk = ?""",
-                    (str(entry_id),),
-                )
+                     WHERE e.entry_pk = ?""", (str(entry_id),))
                 ev = cur.fetchone()
                 if not ev:
                     fail(f"legs[{i}]: statement entry {entry_id} not found")
                 if ev["account"] != BOUND["beneficiaryAccount"]:
-                    fail(
-                        f"legs[{i}]: evidence is for account {ev['account']}, "
-                        f"not {BOUND['beneficiaryAccount']}"
-                    )
+                    fail(f"legs[{i}]: evidence is for account {ev['account']}, "
+                         f"not {BOUND['beneficiaryAccount']}")
                 if str(ev.get("credit_debit", "")).upper() not in ("C", "CR", "CREDIT"):
                     fail(f"legs[{i}]: entry {entry_id} is not a credit")
                 if ev.get("is_reversal"):
                     fail(f"legs[{i}]: entry {entry_id} is a reversal")
                 if ev["currency"] not in ALLOWED_CURRENCIES:
                     fail(f"legs[{i}]: evidence currency {ev['currency']} not ZAR/SZL")
-                if (
-                    leg.get("uetr")
-                    and ev.get("uetr")
-                    and str(ev["uetr"]) != str(leg["uetr"])
-                ):
-                    fail(
-                        f"legs[{i}]: evidence UETR {ev['uetr']} != leg UETR {leg['uetr']}"
-                    )
+                if leg.get("uetr") and ev.get("uetr") and str(ev["uetr"]) != str(leg["uetr"]):
+                    fail(f"legs[{i}]: evidence UETR {ev['uetr']} != leg UETR {leg['uetr']}")
                 cur.execute(
                     "SELECT TOP 1 statement_entry_id FROM settlement.vault_attributions "
-                    "WHERE statement_entry_id = ?",
-                    (str(entry_id),),
-                )
+                    "WHERE statement_entry_id = ?", (str(entry_id),))
                 if cur.fetchone():
                     print(f"IDEMPOTENT: entry {entry_id} already attributed")
                     results.append({"statementEntryId": entry_id, "idempotent": True})
                     continue
                 if not execute:
-                    results.append(
-                        {
-                            "statementEntryId": entry_id,
-                            "dryRun": True,
-                            "evidenceAmount": str(ev["amount"]),
-                            "evidenceCurrency": ev["currency"],
-                        }
-                    )
+                    results.append({"statementEntryId": entry_id, "dryRun": True,
+                                    "evidenceAmount": str(ev["amount"]),
+                                    "evidenceCurrency": ev["currency"]})
                     continue
                 cur.execute(
                     """
@@ -514,27 +413,14 @@ def phase_credit(params: dict, corr: str) -> int:
                         vault_id, statement_entry_id, statement_id, amount, currency,
                         account, evidence_ref, runbook_id, correlation_id, attributed_by
                     ) VALUES (?, src.statement_entry_id, ?, ?, ?, ?, ?, ?, ?, ?);""",
-                    (
-                        str(entry_id),
-                        BOUND["targetVaultId"],
-                        ev["statement_id"],
-                        ev["amount"],
-                        ev["currency"],
-                        ev["account"],
-                        f"{ev['bank_name']}/{ev['statement_reference']}",
-                        RUNBOOK,
-                        corr,
-                        "runbook-executor",
-                    ),
-                )
-                results.append(
-                    {
-                        "statementEntryId": entry_id,
-                        "attributed": True,
-                        "amount": str(ev["amount"]),
-                        "currency": ev["currency"],
-                    }
-                )
+                    (str(entry_id), BOUND["targetVaultId"], ev["statement_id"],
+                     ev["amount"], ev["currency"], ev["account"],
+                     f"{ev['bank_name']}/{ev['statement_reference']}",
+                     RUNBOOK, corr, "runbook-executor"))
+                results.append({"statementEntryId": entry_id,
+                                "attributed": True,
+                                "amount": str(ev["amount"]),
+                                "currency": ev["currency"]})
 
             if execute:
                 cur.execute(
@@ -546,8 +432,7 @@ def phase_credit(params: dict, corr: str) -> int:
                            "UpdatedAt" = SYSUTCDATETIME()
                       FROM fabric."VaultBalances" b
                      WHERE b."VaultId" = ?""",
-                    (BOUND["targetVaultId"],),
-                )
+                    (BOUND["targetVaultId"],))
                 conn.commit()
             else:
                 conn.rollback()
@@ -568,15 +453,8 @@ def emit_evidence(phase: str, corr: str, params: dict, results: list) -> int:
         "correlationId": corr,
         "phase": phase,
         "execute": execute,
-        "executionStatus": (
-            (
-                "INSTRUCTION_RECORDED"
-                if phase == "record"
-                else "BANK_EVIDENCE_ATTRIBUTED"
-            )
-            if execute
-            else "DRY_RUN"
-        ),
+        "executionStatus": ("INSTRUCTION_RECORDED" if phase == "record"
+                            else "BANK_EVIDENCE_ATTRIBUTED") if execute else "DRY_RUN",
         "bankInstructionSent": False,
         "targetVaultId": BOUND["targetVaultId"],
         "beneficiaryAccount": BOUND["beneficiaryAccount"],

@@ -279,6 +279,7 @@ namespace KoreNet.API.Messaging
 
         private static void ApplyEnvelopeProperties(ServiceBusMessage message, object payload)
         {
+<<<<<<< origin/main
             string? correlationId = null;
             string? causationId = null;
             string? actorId = null;
@@ -328,6 +329,11 @@ namespace KoreNet.API.Messaging
 
             if (!string.IsNullOrEmpty(causationId))
                 message.ApplicationProperties["causationId"] = causationId;
+=======
+            // Delegated to the shared implementation so every publish path in the fleet
+            // stamps the same PUB-05 audit envelope (correlationId/actorId/auditId/receiptId).
+            EventEnvelopeStamping.Apply(message, payload, "service:korenet-api");
+>>>>>>> e825439803fa980310c513c4d8e9dcba54a47a0f
         }
 
         private static string NormalizeQueueName(string topic, string defaultQueueName)
