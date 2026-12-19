@@ -1,0 +1,9 @@
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  annotations:
+      {"apiVersion":"v1","kind":"ServiceAccount","metadata":{"annotations":{},"labels":{"app.kubernetes.io/part-of":"korenet-bank-edge"},"name":"barc-gb-rail","namespace":"bank-barcgb22"}}
+  labels:
+    app.kubernetes.io/part-of: korenet-bank-edge
+  name: barc-gb-rail
+  namespace: bank-barcgb22
