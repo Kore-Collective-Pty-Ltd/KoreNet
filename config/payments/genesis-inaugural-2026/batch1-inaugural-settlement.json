@@ -536,6 +536,17 @@
    "amountStatus": "OWNER-CORRECTED-2026-12-19 - approx 3.5M; EUR per Raiffeisen corridor - correct if USD intended",
    "disbursementPosture": "PROVISIONED-URGENT - amount now set; still blocked on Raiffeisen entity + account coordinates",
    "provenanceBinding": "d067b8dfcdcb612f59ae4de7f33e56bcadcc37751c7c3ccc909d0485b06f02c8"
+  },
+  {
+   "legId": "INAU-PAYROLL-12M-PROVISION",
+   "type": "payroll-provision",
+   "beneficiary": "314 active employees \u2014 per imported schedule",
+   "amount": 200291245.8,
+   "currency": "USD",
+   "status": "PROVISIONED-NOT-DISBURSED",
+   "reference": "payroll-12m-provision.json",
+   "schedule_sha256": "ebe0c0bdf07627facbd5b160debfd8a881902960ec352bad772ada36f2ae6de5",
+   "notes": "12-month salary provision per owner directive. Valued from live CRM payroll table. Execution blocked on hydration evidence + 54 coordinate gaps + 5 KYC blocks. Per-employee disbursement mechanics require kore_id completion."
   }
  ],
  "notes": [
