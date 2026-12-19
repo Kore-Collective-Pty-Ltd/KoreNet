@@ -1,6 +1,7 @@
 replicaCount: 1
 image:
   repository: korenetsacr.azurecr.io/smartcontracts
+  digest: "sha256:b9b429a9d842e4545521787dc537f63f7ea2181b3f3990554bceb60dd2d00a59"
   tag: "77.7.7"
   pullPolicy: Always
 service:

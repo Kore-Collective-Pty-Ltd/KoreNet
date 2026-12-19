@@ -1,6 +1,7 @@
 replicaCount: 1
 image:
   repository: korenetsacr.azurecr.io/korenet/quantumhandshake
+  digest: "sha256:0fb31c563d91b525aa4626e6e9b3a2de68d725f5d1fa697c65373e509813e8af"
   pullPolicy: Always
   tag: "77.7.7"
 nameOverride: ''
