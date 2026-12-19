@@ -284,7 +284,7 @@ IF OBJECT_ID(N'transactions', N'U') IS NOT NULL AND COL_LENGTH('transactions', '
 IF OBJECT_ID(N'transactions', N'U') IS NOT NULL AND COL_LENGTH('transactions', 'beneficiary_bank') IS NULL
     ALTER TABLE transactions ADD beneficiary_bank NVARCHAR(MAX);
 IF OBJECT_ID(N'transactions', N'U') IS NOT NULL AND COL_LENGTH('transactions', 'transaction_reference') IS NULL
-    ALTER TABLE transactions ADD transaction_reference NVARCHAR(MAX);
+    ALTER TABLE transactions ADD transaction_reference NVARCHAR(450);
 IF OBJECT_ID(N'transactions', N'U') IS NOT NULL AND COL_LENGTH('transactions', 'end_to_end_id') IS NULL
     ALTER TABLE transactions ADD end_to_end_id NVARCHAR(MAX);
 IF OBJECT_ID(N'transactions', N'U') IS NOT NULL AND COL_LENGTH('transactions', 'payment_reference') IS NULL
@@ -294,7 +294,7 @@ IF OBJECT_ID(N'transactions', N'U') IS NOT NULL AND COL_LENGTH('transactions', '
 IF OBJECT_ID(N'transactions', N'U') IS NOT NULL AND COL_LENGTH('transactions', 'remittance_info') IS NULL
     ALTER TABLE transactions ADD remittance_info NVARCHAR(MAX);
 IF OBJECT_ID(N'transactions', N'U') IS NOT NULL AND COL_LENGTH('transactions', 'runbook_id') IS NULL
-    ALTER TABLE transactions ADD runbook_id NVARCHAR(MAX);
+    ALTER TABLE transactions ADD runbook_id NVARCHAR(450);
 IF OBJECT_ID(N'transactions', N'U') IS NOT NULL AND COL_LENGTH('transactions', 'purpose_code') IS NULL
     ALTER TABLE transactions ADD purpose_code NVARCHAR(MAX);
 IF OBJECT_ID(N'transactions', N'U') IS NOT NULL AND COL_LENGTH('transactions', 'gfo_protocol') IS NULL
@@ -302,9 +302,9 @@ IF OBJECT_ID(N'transactions', N'U') IS NOT NULL AND COL_LENGTH('transactions', '
 IF OBJECT_ID(N'transactions', N'U') IS NOT NULL AND COL_LENGTH('transactions', 'settlement') IS NULL
     ALTER TABLE transactions ADD settlement NVARCHAR(MAX);
 IF OBJECT_ID(N'transactions', N'U') IS NOT NULL AND COL_LENGTH('transactions', 'correlation_id') IS NULL
-    ALTER TABLE transactions ADD correlation_id NVARCHAR(MAX);
+    ALTER TABLE transactions ADD correlation_id NVARCHAR(450);
 IF OBJECT_ID(N'transactions', N'U') IS NOT NULL AND COL_LENGTH('transactions', 'payment_key') IS NULL
-    ALTER TABLE transactions ADD payment_key NVARCHAR(MAX);
+    ALTER TABLE transactions ADD payment_key NVARCHAR(450);
 IF OBJECT_ID(N'transactions', N'U') IS NOT NULL AND COL_LENGTH('transactions', 'rail') IS NULL
     ALTER TABLE transactions ADD rail NVARCHAR(MAX);
 IF OBJECT_ID(N'transactions', N'U') IS NOT NULL AND COL_LENGTH('transactions', 'label') IS NULL
@@ -313,19 +313,19 @@ IF OBJECT_ID(N'transactions', N'U') IS NOT NULL AND COL_LENGTH('transactions', '
 IF OBJECT_ID(N'transactions', N'U') IS NOT NULL AND NOT EXISTS (
     SELECT 1 FROM sys.indexes WHERE name = N'idx_txn_transaction_reference' AND object_id = OBJECT_ID(N'transactions')
 )
-    CREATE INDEX idx_txn_transaction_reference ON transactions (transaction_reference(450));
+    CREATE INDEX idx_txn_transaction_reference ON transactions (transaction_reference);
 IF OBJECT_ID(N'transactions', N'U') IS NOT NULL AND NOT EXISTS (
     SELECT 1 FROM sys.indexes WHERE name = N'idx_txn_correlation_id' AND object_id = OBJECT_ID(N'transactions')
 )
-    CREATE INDEX idx_txn_correlation_id ON transactions (correlation_id(450));
+    CREATE INDEX idx_txn_correlation_id ON transactions (correlation_id);
 IF OBJECT_ID(N'transactions', N'U') IS NOT NULL AND NOT EXISTS (
     SELECT 1 FROM sys.indexes WHERE name = N'idx_txn_payment_key' AND object_id = OBJECT_ID(N'transactions')
 )
-    CREATE INDEX idx_txn_payment_key ON transactions (payment_key(450));
+    CREATE INDEX idx_txn_payment_key ON transactions (payment_key);
 IF OBJECT_ID(N'transactions', N'U') IS NOT NULL AND NOT EXISTS (
     SELECT 1 FROM sys.indexes WHERE name = N'idx_txn_runbook_id' AND object_id = OBJECT_ID(N'transactions')
 )
-    CREATE INDEX idx_txn_runbook_id ON transactions (runbook_id(450));
+    CREATE INDEX idx_txn_runbook_id ON transactions (runbook_id);
 IF OBJECT_ID(N'transactions', N'U') IS NOT NULL AND NOT EXISTS (
     SELECT 1 FROM sys.indexes WHERE name = N'idx_txn_sender_receiver_bic' AND object_id = OBJECT_ID(N'transactions')
 )
