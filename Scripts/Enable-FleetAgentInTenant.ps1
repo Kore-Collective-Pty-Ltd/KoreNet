@@ -72,8 +72,6 @@ function Get-CatalogTeamsApp {
     return $null
 }
 
-. (Join-Path $PSScriptRoot 'FleetTeamsAppAvailability.ps1')
-
 function Add-AppToGlobalPermissionPolicy {
     param(
         [string]$ManifestAppId,
@@ -149,6 +147,16 @@ function Install-AppForUser {
 }
 
 if ($ValidateOnly) { return }
+
+# Availability is a separate policy operation. Validation and explicit
+# install-only requests do not require retired tenant-wide administration tooling.
+if (-not $SkipPolicy) {
+    $availabilityHelper = Join-Path $PSScriptRoot 'FleetTeamsAppAvailability.ps1'
+    if (-not (Test-Path -LiteralPath $availabilityHelper -PathType Leaf)) {
+        throw 'Tenant availability helper is missing; no policy or personal installation was attempted. Restore reviewed tooling or explicitly select -SkipPolicy for install-only.'
+    }
+    . $availabilityHelper
+}
 
 Write-Host "`n=== Enable fleet agent in Teams/Copilot: $displayName ($Agent) ===" -ForegroundColor Cyan
 Ensure-GraphSession

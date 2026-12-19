@@ -26,7 +26,7 @@ namespace KoreNet.API.Messaging
         };
 
         /// <summary>
-        /// Topics that exist only on the SIGNAL namespace (korenet-servicebus — the client built from
+        /// Topics that exist only on the SIGNAL namespace (korenet-servicebus-premium — the client built from
         /// <c>Events:ServiceBus:*</c>) and are published to the topic of the same name with NO bond
         /// fallback. <c>rail-events</c> carries bank-bound instructions to the per-bank
         /// <c>&lt;bank&gt;-ledger-sync</c> subscriptions read by the bank agents.
@@ -227,6 +227,9 @@ namespace KoreNet.API.Messaging
             "correlationId",
             "causationId",
             "schemaVersion",
+            "actorId",
+            "auditId",
+            "receiptId",
         };
 
         /// <summary>
@@ -278,6 +281,9 @@ namespace KoreNet.API.Messaging
         {
             string? correlationId = null;
             string? causationId = null;
+            string? actorId = null;
+            string? auditId = null;
+            string? receiptId = null;
 
             try
             {
@@ -291,6 +297,16 @@ namespace KoreNet.API.Messaging
                         correlationId = c.GetString();
                     if (element.TryGetProperty("causationId", out var ca) && ca.ValueKind == JsonValueKind.String)
                         causationId = ca.GetString();
+                    if (element.TryGetProperty("actorId", out var a) && a.ValueKind == JsonValueKind.String)
+                        actorId = a.GetString();
+                    else if (element.TryGetProperty("actor", out var act) && act.ValueKind == JsonValueKind.String)
+                        actorId = act.GetString();
+                    else if (element.TryGetProperty("source", out var s) && s.ValueKind == JsonValueKind.String)
+                        actorId = s.GetString();
+                    if (element.TryGetProperty("auditId", out var au) && au.ValueKind == JsonValueKind.String)
+                        auditId = au.GetString();
+                    if (element.TryGetProperty("receiptId", out var r) && r.ValueKind == JsonValueKind.String)
+                        receiptId = r.GetString();
                 }
             }
             catch
@@ -299,9 +315,16 @@ namespace KoreNet.API.Messaging
             }
 
             correlationId ??= Guid.NewGuid().ToString();
+            actorId ??= Environment.GetEnvironmentVariable("KORE_ACTOR_ID") ?? "service:korenet-api";
+            auditId ??= $"aud-{Guid.NewGuid():N}";
+            receiptId ??= $"rcp-{Guid.NewGuid():N}";
+
             message.CorrelationId = correlationId;
             message.ApplicationProperties["correlationId"] = correlationId;
             message.ApplicationProperties["schemaVersion"] = "1.0";
+            message.ApplicationProperties["actorId"] = actorId;
+            message.ApplicationProperties["auditId"] = auditId;
+            message.ApplicationProperties["receiptId"] = receiptId;
 
             if (!string.IsNullOrEmpty(causationId))
                 message.ApplicationProperties["causationId"] = causationId;

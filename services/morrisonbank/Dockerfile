@@ -12,6 +12,5 @@ USER appuser
 
 EXPOSE 8080
 
-# Gunicorn with a single worker class default; the in-memory store is per-process,
-# so for multi-replica/multi-worker durability set MORRISONBANK_PG_CONNECTION_STRING.
+# Gunicorn with a single worker class default; the in-memory store is per-process.
 CMD ["gunicorn", "--bind", "0.0.0.0:8080", "--workers", "1", "--threads", "8", "--timeout", "120", "app:app"]

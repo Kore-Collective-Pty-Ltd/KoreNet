@@ -36,9 +36,11 @@ resources:
 
 serviceAccount:
   create: false
-  name: "korenet-deploy"
+  name: korenet-deploy
 
 env:
+  - name: SweepWorkers__AckRetrieval__Enabled
+    value: "false"
   - name: KORENET_API_URL
     value: "https://api.korenet.cloud/api/v1"
   - name: BLOCKCHAIN_MODE

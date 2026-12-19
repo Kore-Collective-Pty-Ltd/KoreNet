@@ -9,11 +9,16 @@
  *   - training-batch export of high-confidence memories for downstream learning
  *
  * GOVERNANCE (MACHINE LAW): knowledge maintenance only — NO financial
- * execution. Every cycle is recorded to dream_fabric.cycles (append-only audit)
- * and emits an event with correlationId/causationId/timestampUtc/eventType.
+ * execution. Every cycle is recorded to brain_dream_fabric.cycles (append-only
+ * audit) and emits an event with correlationId/causationId/timestampUtc/eventType.
  * All mutations are bounded (dryRun supported, explicit limits) and parameterized.
  *
- * Auth: Microsoft Entra Workload Identity or an explicit connection string.
+ * Auth: an explicit Azure SQL connection string (DREAM_SQL_CONNECTION_STRING /
+ * MEMORY_SQL_CONNECTION_STRING / SQL_CONNECTION_STRING /
+ * KORENET_SQL_CONNECTION_STRING) or Microsoft Entra Workload Identity when only
+ * SQL_SERVER/SQL_DATABASE are supplied.
+ *
+ * Storage: db/azure-sql/151_dream.sql (cycles) over db/azure-sql/150_memory_fabric.sql.
  */
 
 import { createHash } from 'node:crypto';
@@ -24,14 +29,15 @@ import { StdioServerTransport } from '@modelcontextprotocol/sdk/server/stdio.js'
 import { StreamableHTTPServerTransport } from '@modelcontextprotocol/sdk/server/streamableHttp.js';
 import express from 'express';
 import type { Request, Response } from 'express';
-import { Pool } from 'pg';
-import type { PoolClient, PoolConfig, QueryResultRow } from 'pg';
 import { v4 as uuidv4 } from 'uuid';
 import { z } from 'zod';
+import { P, SqlDb, normalizeRow } from './sqlDb.js';
+import type { SqlExecutor, SqlParams } from './sqlDb.js';
 import { createToolFailureResult } from './toolFailureResult.js';
 
 type StatefulMcpSession = { server: McpServer; transport: StreamableHTTPServerTransport };
 type Severity = 'LOW' | 'MEDIUM' | 'HIGH' | 'CRITICAL';
+type Row = Record<string, unknown>;
 
 const SERVICE_NAME = 'mcp-dream-server';
 const SERVICE_BUS_NAMESPACE_FQDN = process.env['SERVICE_BUS_NAMESPACE_FQDN'];
@@ -39,24 +45,22 @@ const ERROR_TOPIC = 'korenet-infrastructure-errors';
 const DREAM_EVENT_TOPIC = process.env['DREAM_EVENT_TOPIC'];
 const PORT = parseInt(process.env['HEALTH_PORT'] ?? '8080', 10);
 
-const PG_CONNECTION_STRING =
-  process.env['DREAM_PG_CONNECTION_STRING'] ??
-  process.env['MEMORY_PG_CONNECTION_STRING'] ??
-  process.env['POSTGRES_CONNECTION_STRING'] ??
-  process.env['PG_CONNECTION_STRING'] ??
-  process.env['DATABASE_URL'];
-const PG_HOST = process.env['PGHOST'];
-const PG_PORT = parseInt(process.env['PGPORT'] ?? '5432', 10);
-const PG_DATABASE = process.env['PGDATABASE'];
-const PG_USER = process.env['PGUSER'];
-const PG_AAD_SCOPE = process.env['POSTGRES_AAD_SCOPE'] ?? 'https://ossrdbms-aad.database.windows.net/.default';
+const SQL_CONNECTION_STRING =
+  process.env['DREAM_SQL_CONNECTION_STRING'] ??
+  process.env['MEMORY_SQL_CONNECTION_STRING'] ??
+  process.env['SQL_CONNECTION_STRING'] ??
+  process.env['KORENET_SQL_CONNECTION_STRING'];
+const SQL_SERVER = process.env['SQL_SERVER'];
+const SQL_PORT = parseInt(process.env['SQL_PORT'] ?? '1433', 10);
+const SQL_DATABASE = process.env['SQL_DATABASE'];
+const SQL_USER = process.env['SQL_USER'];
 const STATEMENT_TIMEOUT_MS = parseInt(process.env['DREAM_STATEMENT_TIMEOUT_MS'] ?? '30000', 10);
 const POOL_MAX = parseInt(process.env['DREAM_POOL_MAX'] ?? '5', 10);
 
-const MEMORY_SCHEMA = process.env['MEMORY_SCHEMA'] ?? 'memory_fabric';
+const MEMORY_SCHEMA = process.env['MEMORY_SCHEMA'] ?? 'brain_memory_fabric';
 const MEMORY_TABLE = process.env['MEMORY_TABLE'] ?? 'memories';
 const MEMORY_AUDIT_TABLE = process.env['MEMORY_AUDIT_TABLE'] ?? 'memory_audit';
-const DREAM_SCHEMA = process.env['DREAM_SCHEMA'] ?? 'dream_fabric';
+const DREAM_SCHEMA = process.env['DREAM_SCHEMA'] ?? 'brain_dream_fabric';
 
 const MAX_BATCH = parseInt(process.env['DREAM_MAX_BATCH'] ?? '5000', 10);
 
@@ -86,44 +90,44 @@ async function publishDreamEvent(evt: { eventType: string; correlationId: string
   finally { await sender.close(); }
 }
 
-let pool: Pool | undefined;
-function poolConfigured(): boolean { return Boolean(PG_CONNECTION_STRING || (PG_HOST && PG_DATABASE && PG_USER)); }
-
-async function getPool(): Promise<Pool> {
-  if (pool) return pool;
-  if (!poolConfigured()) throw new Error('Dream PostgreSQL is not configured: set DREAM_PG_CONNECTION_STRING (or MEMORY_PG_CONNECTION_STRING / POSTGRES_CONNECTION_STRING), or PGHOST/PGDATABASE/PGUSER');
-  const base: PoolConfig = { max: POOL_MAX, statement_timeout: STATEMENT_TIMEOUT_MS, idle_in_transaction_session_timeout: STATEMENT_TIMEOUT_MS, application_name: SERVICE_NAME };
-  if (PG_CONNECTION_STRING) { pool = new Pool({ ...base, connectionString: PG_CONNECTION_STRING }); }
-  else {
-    pool = new Pool({ ...base, host: PG_HOST, port: PG_PORT, database: PG_DATABASE, user: PG_USER, ssl: { rejectUnauthorized: true },
-      password: async (): Promise<string> => { const token = await credential.getToken(PG_AAD_SCOPE); if (!token?.token) throw new Error(`Failed to acquire Entra token for scope ${PG_AAD_SCOPE}`); return token.token; } });
-  }
-  pool.on('error', (err: Error) => { void routeError(uuidv4(), 'DREAM_POOL_ERROR', `Idle client error: ${err.message}`); });
-  return pool;
-}
+const db = new SqlDb({
+  serviceName: SERVICE_NAME,
+  connectionString: SQL_CONNECTION_STRING,
+  server: SQL_SERVER,
+  port: SQL_PORT,
+  database: SQL_DATABASE,
+  user: SQL_USER,
+  tenantId: process.env['AZURE_TENANT_ID'],
+  statementTimeoutMs: STATEMENT_TIMEOUT_MS,
+  poolMax: POOL_MAX,
+  onPoolError: (err: Error) => { void routeError(uuidv4(), 'DREAM_POOL_ERROR', `Pool error: ${err.message}`); },
+});
+function poolConfigured(): boolean { return db.configured(); }
 
 const IDENTIFIER = /^[A-Za-z_][A-Za-z0-9_]*$/;
 function assertIdentifier(kind: string, value: string): string {
   if (!IDENTIFIER.test(value)) throw new Error(`Invalid ${kind} identifier '${value}'`);
-  if (value.length > 63) throw new Error(`Invalid ${kind} identifier: exceeds 63 chars`);
+  if (value.length > 128) throw new Error(`Invalid ${kind} identifier: exceeds 128 chars`);
   return value;
 }
 const MS = assertIdentifier('memorySchema', MEMORY_SCHEMA);
 const MT = assertIdentifier('memoryTable', MEMORY_TABLE);
 const MA = assertIdentifier('memoryAuditTable', MEMORY_AUDIT_TABLE);
 const DS = assertIdentifier('dreamSchema', DREAM_SCHEMA);
-const MEMORIES = `"${MS}"."${MT}"`;
-const MEM_AUDIT = `"${MS}"."${MA}"`;
-const CYCLES = `"${DS}"."cycles"`;
+const MEMORIES = `[${MS}].[${MT}]`;
+const MEM_AUDIT = `[${MS}].[${MA}]`;
+const CYCLES = `[${DS}].[cycles]`;
 
-async function runReadOnly<T extends QueryResultRow = QueryResultRow>(sql: string, params: unknown[]): Promise<{ rows: T[]; rowCount: number }> {
-  const client: PoolClient = await (await getPool()).connect();
-  try {
-    await client.query('BEGIN TRANSACTION READ ONLY');
-    await client.query('SELECT set_config($1, $2, true)', ['statement_timeout', String(STATEMENT_TIMEOUT_MS)]);
-    const result = await client.query<T>({ text: sql, values: params });
-    return { rows: result.rows, rowCount: result.rows.length };
-  } finally { try { await client.query('ROLLBACK'); } catch { /* gone */ } client.release(); }
+// "Stale" = active and not accessed (or created) within @olderThanDays days.
+const STALE_SQL = `status = 'active' AND COALESCE(last_accessed_at, created_at) < DATEADD(DAY, -@olderThanDays, SYSUTCDATETIME())`;
+// Exact duplicate key. Binary collation keeps PostgreSQL's case-sensitive text
+// equality, so memories differing only by case are never collapsed together.
+const BIN = 'COLLATE Latin1_General_100_BIN2';
+const DUP_KEY = `agent_id ${BIN}, memory_type ${BIN}, content ${BIN}`;
+
+async function runReadOnly(sqlText: string, params: SqlParams): Promise<{ rows: Row[]; rowCount: number }> {
+  const result = await db.runReadOnly<Row>(sqlText, params);
+  return { rows: result.rows, rowCount: result.rowCount };
 }
 
 /**
@@ -132,31 +136,26 @@ async function runReadOnly<T extends QueryResultRow = QueryResultRow>(sql: strin
  */
 async function runCycle(
   meta: { cycleType: string; params: Record<string, unknown>; agentId: string; correlationId: string; causationId?: string },
-  work: (client: PoolClient) => Promise<{ stats: Record<string, unknown>; affected: number }>
+  work: (exec: SqlExecutor) => Promise<{ stats: Record<string, unknown>; affected: number }>
 ): Promise<{ cycleId: string; stats: Record<string, unknown>; affected: number }> {
-  const client: PoolClient = await (await getPool()).connect();
-  try {
-    await client.query('BEGIN');
-    await client.query('SELECT set_config($1, $2, true)', ['statement_timeout', String(STATEMENT_TIMEOUT_MS)]);
-    const cyc = await client.query<{ cycle_id: string }>(
-      `INSERT INTO ${CYCLES} (cycle_type, params, agent_id, correlation_id, causation_id) VALUES ($1, $2::jsonb, $3, $4, $5) RETURNING cycle_id`,
-      [meta.cycleType, JSON.stringify(meta.params), meta.agentId, meta.correlationId, meta.causationId ?? meta.correlationId]
+  return db.runInTransaction(async (exec) => {
+    const cyc = await exec.query<{ cycle_id: string }>(
+      `INSERT INTO ${CYCLES} (cycle_type, params, agent_id, correlation_id, causation_id) OUTPUT INSERTED.cycle_id VALUES (@cycleType, @params, @agentId, @correlationId, @causationId)`,
+      { cycleType: P.str(meta.cycleType), params: P.json(meta.params), agentId: P.str(meta.agentId), correlationId: P.str(meta.correlationId), causationId: P.str(meta.causationId ?? meta.correlationId) }
     );
-    const cycleId = cyc.rows[0]!.cycle_id;
-    const { stats, affected } = await work(client);
-    await client.query(`UPDATE ${CYCLES} SET stats = $2::jsonb, affected = $3, finished_at = now() WHERE cycle_id = $1`, [cycleId, JSON.stringify(stats), affected]);
-    await client.query('COMMIT');
+    const cycleId = String(cyc.rows[0]!.cycle_id).toLowerCase();
+    const { stats, affected } = await work(exec);
+    await exec.query(`UPDATE ${CYCLES} SET stats = @stats, affected = @affected, finished_at = SYSUTCDATETIME() WHERE cycle_id = @cycleId`, { cycleId: P.uuid(cycleId), stats: P.json(stats), affected: P.bigint(affected) });
     return { cycleId, stats, affected };
-  } catch (err) { try { await client.query('ROLLBACK'); } catch { /* gone */ } throw err; }
-  finally { client.release(); }
+  });
 }
 
 function describeError(err: unknown): { message: string; detail: Record<string, unknown> } {
   const detail: Record<string, unknown> = {}; const parts: string[] = [];
-  const PG_FIELDS = ['code', 'detail', 'hint', 'severity', 'schema', 'table', 'column', 'constraint', 'dataType', 'routine', 'position', 'errno', 'syscall'] as const;
+  const SQL_FIELDS = ['code', 'number', 'state', 'class', 'severity', 'lineNumber', 'serverName', 'procName', 'errno', 'syscall'] as const;
   let current: unknown = err; let depth = 0;
   while (current != null && depth < 6) {
-    if (current instanceof Error) { if (current.message) parts.push(current.message); for (const key of PG_FIELDS) { const v = (current as unknown as Record<string, unknown>)[key]; if (v !== undefined && v !== null && v !== '') detail[`${depth === 0 ? '' : `cause${depth}.`}${key}`] = v; } current = (current as { cause?: unknown }).cause; }
+    if (current instanceof Error) { if (current.message) parts.push(current.message); for (const key of SQL_FIELDS) { const v = (current as unknown as Record<string, unknown>)[key]; if (v !== undefined && v !== null && v !== '') detail[`${depth === 0 ? '' : `cause${depth}.`}${key}`] = v; } current = (current as { cause?: unknown }).cause ?? (current as { originalError?: unknown }).originalError; }
     else { parts.push(String(current)); current = undefined; }
     depth += 1;
   }
@@ -202,39 +201,38 @@ function createMcpServer(): McpServer {
       const corrId = args.correlationId ?? uuidv4();
       return dTool('dream_decayStale', corrId, async () => {
         if (args.dryRun) {
-          const preview = await runReadOnly<{ c: string }>(
-            `SELECT COUNT(*)::text AS c FROM ${MEMORIES}
-             WHERE status = 'active' AND COALESCE(last_accessed_at, created_at) < now() - ($1 || ' days')::interval`,
-            [String(args.olderThanDays)]
+          const preview = await runReadOnly(
+            `SELECT CAST(COUNT_BIG(*) AS NVARCHAR(20)) AS c FROM ${MEMORIES} WHERE ${STALE_SQL}`,
+            { olderThanDays: P.int(args.olderThanDays) }
           );
-          return { correlationId: corrId, dryRun: true, wouldAffect: parseInt(preview.rows[0]?.c ?? '0', 10) };
+          return { correlationId: corrId, dryRun: true, wouldAffect: parseInt(String(preview.rows[0]?.['c'] ?? '0'), 10) };
         }
         const { cycleId, stats, affected } = await runCycle(
           { cycleType: 'decay', params: { olderThanDays: args.olderThanDays, decayFactor: args.decayFactor, forgetBelow: args.forgetBelow, limit: args.limit }, agentId: args.agentId, correlationId: corrId, causationId: args.causationId },
-          async (client) => {
-            const upd = await client.query<{ id: string; confidence: number }>(
+          async (exec) => {
+            const upd = await exec.query(
               `WITH target AS (
-                 SELECT id FROM ${MEMORIES}
-                 WHERE status = 'active' AND COALESCE(last_accessed_at, created_at) < now() - ($1 || ' days')::interval
-                 ORDER BY COALESCE(last_accessed_at, created_at) ASC LIMIT $2
+                 SELECT TOP (@limit) id FROM ${MEMORIES}
+                 WHERE ${STALE_SQL}
+                 ORDER BY COALESCE(last_accessed_at, created_at) ASC
                )
-               UPDATE ${MEMORIES} m SET confidence = GREATEST(0, m.confidence * $3)
-               FROM target WHERE m.id = target.id RETURNING m.id, m.confidence`,
-              [String(args.olderThanDays), args.limit, args.decayFactor]
+               UPDATE m SET confidence = GREATEST(CAST(0 AS FLOAT), m.confidence * @decayFactor), updated_at = SYSUTCDATETIME()
+               FROM ${MEMORIES} AS m JOIN target ON m.id = target.id`,
+              { olderThanDays: P.int(args.olderThanDays), limit: P.bigint(args.limit), decayFactor: P.float(args.decayFactor) }
             );
-            const forgot = await client.query<{ id: string }>(
-              `UPDATE ${MEMORIES} SET status = 'forgotten' WHERE status = 'active' AND confidence < $1 RETURNING id`,
-              [args.forgetBelow]
+            const forgot = await exec.query(
+              `UPDATE ${MEMORIES} SET status = 'forgotten', updated_at = SYSUTCDATETIME() WHERE status = 'active' AND confidence < @forgetBelow`,
+              { forgetBelow: P.float(args.forgetBelow) }
             );
             // Anchor the maintenance in the memory audit trail too.
-            if (upd.rowCount || forgot.rowCount) {
-              await client.query(
+            if (upd.rowsAffected || forgot.rowsAffected) {
+              await exec.query(
                 `INSERT INTO ${MEM_AUDIT} (memory_id, event_type, agent_id, correlation_id, detail)
-                 VALUES (NULL, 'MEMORY_DECAY_CYCLE', $1, $2, $3::jsonb)`,
-                [args.agentId, corrId, JSON.stringify({ decayed: upd.rowCount, forgotten: forgot.rowCount })]
+                 VALUES (NULL, 'MEMORY_DECAY_CYCLE', @agentId, @correlationId, @detail)`,
+                { agentId: P.str(args.agentId), correlationId: P.str(corrId), detail: P.json({ decayed: upd.rowsAffected, forgotten: forgot.rowsAffected }) }
               );
             }
-            return { stats: { decayed: upd.rowCount ?? 0, forgotten: forgot.rowCount ?? 0 }, affected: (upd.rowCount ?? 0) + (forgot.rowCount ?? 0) };
+            return { stats: { decayed: upd.rowsAffected ?? 0, forgotten: forgot.rowsAffected ?? 0 }, affected: (upd.rowsAffected ?? 0) + (forgot.rowsAffected ?? 0) };
           }
         );
         await publishDreamEvent({ eventType: 'DREAM_DECAY', correlationId: corrId, causationId: args.causationId, agentId: args.agentId, cycleId, detail: stats });
@@ -252,19 +250,19 @@ function createMcpServer(): McpServer {
       const corrId = args.correlationId ?? uuidv4();
       return dTool('dream_reinforceAccessed', corrId, async () => {
         if (args.dryRun) {
-          const preview = await runReadOnly<{ c: string }>(`SELECT COUNT(*)::text AS c FROM ${MEMORIES} WHERE status = 'active' AND access_count >= $1`, [args.minAccess]);
-          return { correlationId: corrId, dryRun: true, wouldAffect: parseInt(preview.rows[0]?.c ?? '0', 10) };
+          const preview = await runReadOnly(`SELECT CAST(COUNT_BIG(*) AS NVARCHAR(20)) AS c FROM ${MEMORIES} WHERE status = 'active' AND access_count >= @minAccess`, { minAccess: P.bigint(args.minAccess) });
+          return { correlationId: corrId, dryRun: true, wouldAffect: parseInt(String(preview.rows[0]?.['c'] ?? '0'), 10) };
         }
         const { cycleId, stats, affected } = await runCycle(
           { cycleType: 'reinforce-access', params: { minAccess: args.minAccess, step: args.step, limit: args.limit }, agentId: args.agentId, correlationId: corrId, causationId: args.causationId },
-          async (client) => {
-            const upd = await client.query(
-              `WITH target AS (SELECT id FROM ${MEMORIES} WHERE status = 'active' AND access_count >= $1 ORDER BY access_count DESC LIMIT $2)
-               UPDATE ${MEMORIES} m SET confidence = LEAST(1, m.confidence + $3 * (1 - m.confidence)), reinforcement_count = m.reinforcement_count + 1
-               FROM target WHERE m.id = target.id`,
-              [args.minAccess, args.limit, args.step]
+          async (exec) => {
+            const upd = await exec.query(
+              `WITH target AS (SELECT TOP (@limit) id FROM ${MEMORIES} WHERE status = 'active' AND access_count >= @minAccess ORDER BY access_count DESC)
+               UPDATE m SET confidence = LEAST(CAST(1 AS FLOAT), m.confidence + @step * (1 - m.confidence)), reinforcement_count = m.reinforcement_count + 1, updated_at = SYSUTCDATETIME()
+               FROM ${MEMORIES} AS m JOIN target ON m.id = target.id`,
+              { minAccess: P.bigint(args.minAccess), limit: P.bigint(args.limit), step: P.float(args.step) }
             );
-            return { stats: { reinforced: upd.rowCount ?? 0 }, affected: upd.rowCount ?? 0 };
+            return { stats: { reinforced: upd.rowsAffected ?? 0 }, affected: upd.rowsAffected ?? 0 };
           }
         );
         await publishDreamEvent({ eventType: 'DREAM_REINFORCE', correlationId: corrId, causationId: args.causationId, agentId: args.agentId, cycleId, detail: stats });
@@ -282,33 +280,33 @@ function createMcpServer(): McpServer {
       const corrId = args.correlationId ?? uuidv4();
       return dTool('dream_distillDuplicates', corrId, async () => {
         if (args.dryRun) {
-          const preview = await runReadOnly<{ groups: string; dupes: string }>(
-            `WITH g AS (SELECT agent_id, memory_type, content, COUNT(*) AS n FROM ${MEMORIES} WHERE status = 'active' GROUP BY agent_id, memory_type, content HAVING COUNT(*) > 1)
-             SELECT COUNT(*)::text AS groups, COALESCE(SUM(n - 1),0)::text AS dupes FROM g`, []
+          const preview = await runReadOnly(
+            `WITH g AS (SELECT COUNT_BIG(*) AS n FROM ${MEMORIES} WHERE status = 'active' GROUP BY ${DUP_KEY} HAVING COUNT_BIG(*) > 1)
+             SELECT CAST(COUNT_BIG(*) AS NVARCHAR(20)) AS [groups], CAST(COALESCE(SUM(n - 1), 0) AS NVARCHAR(20)) AS dupes FROM g`, {}
           );
-          return { correlationId: corrId, dryRun: true, duplicateGroups: parseInt(preview.rows[0]?.groups ?? '0', 10), redundantMemories: parseInt(preview.rows[0]?.dupes ?? '0', 10) };
+          return { correlationId: corrId, dryRun: true, duplicateGroups: parseInt(String(preview.rows[0]?.['groups'] ?? '0'), 10), redundantMemories: parseInt(String(preview.rows[0]?.['dupes'] ?? '0'), 10) };
         }
         const { cycleId, stats, affected } = await runCycle(
           { cycleType: 'distillation', params: { limitGroups: args.limitGroups }, agentId: args.agentId, correlationId: corrId, causationId: args.causationId },
-          async (client) => {
-            const upd = await client.query(
+          async (exec) => {
+            const upd = await exec.query(
               `WITH ranked AS (
-                 SELECT id, agent_id, memory_type, content, confidence,
-                        first_value(id) OVER (PARTITION BY agent_id, memory_type, content ORDER BY confidence DESC, created_at ASC) AS survivor_id,
-                        COUNT(*) OVER (PARTITION BY agent_id, memory_type, content) AS grp_n,
-                        dense_rank() OVER (ORDER BY agent_id, memory_type, content) AS grp_rank
+                 SELECT id,
+                        FIRST_VALUE(id) OVER (PARTITION BY ${DUP_KEY} ORDER BY confidence DESC, created_at ASC) AS survivor_id,
+                        COUNT_BIG(*) OVER (PARTITION BY ${DUP_KEY}) AS grp_n,
+                        DENSE_RANK() OVER (ORDER BY ${DUP_KEY}) AS grp_rank
                  FROM ${MEMORIES} WHERE status = 'active'
                ), losers AS (
-                 SELECT id, survivor_id FROM ranked WHERE grp_n > 1 AND id <> survivor_id AND grp_rank <= $1
+                 SELECT id, survivor_id FROM ranked WHERE grp_n > 1 AND id <> survivor_id AND grp_rank <= @limitGroups
                )
-               UPDATE ${MEMORIES} m SET status = 'superseded', superseded_by = losers.survivor_id
-               FROM losers WHERE m.id = losers.id`,
-              [args.limitGroups]
+               UPDATE m SET status = 'superseded', superseded_by = losers.survivor_id, updated_at = SYSUTCDATETIME()
+               FROM ${MEMORIES} AS m JOIN losers ON m.id = losers.id`,
+              { limitGroups: P.bigint(args.limitGroups) }
             );
-            if (upd.rowCount) {
-              await client.query(`INSERT INTO ${MEM_AUDIT} (memory_id, event_type, agent_id, correlation_id, detail) VALUES (NULL, 'MEMORY_DISTILL_CYCLE', $1, $2, $3::jsonb)`, [args.agentId, corrId, JSON.stringify({ superseded: upd.rowCount })]);
+            if (upd.rowsAffected) {
+              await exec.query(`INSERT INTO ${MEM_AUDIT} (memory_id, event_type, agent_id, correlation_id, detail) VALUES (NULL, 'MEMORY_DISTILL_CYCLE', @agentId, @correlationId, @detail)`, { agentId: P.str(args.agentId), correlationId: P.str(corrId), detail: P.json({ superseded: upd.rowsAffected }) });
             }
-            return { stats: { superseded: upd.rowCount ?? 0 }, affected: upd.rowCount ?? 0 };
+            return { stats: { superseded: upd.rowsAffected ?? 0 }, affected: upd.rowsAffected ?? 0 };
           }
         );
         await publishDreamEvent({ eventType: 'DREAM_DISTILL', correlationId: corrId, causationId: args.causationId, agentId: args.agentId, cycleId, detail: stats });
@@ -325,12 +323,16 @@ function createMcpServer(): McpServer {
     async (args: { minConfidence: number; memoryType?: string; limit: number; withEmbedding: boolean; correlationId?: string }) => {
       const corrId = args.correlationId ?? uuidv4();
       return dTool('dream_getTrainingBatch', corrId, async () => {
-        const params: unknown[] = [args.minConfidence]; const where: string[] = [`status = 'active'`, `confidence >= $1`];
-        if (args.memoryType) { params.push(args.memoryType); where.push(`memory_type = $${params.length}`); }
-        params.push(args.limit);
-        const proj = `id, agent_id, memory_type, content, confidence, access_count, reinforcement_count, created_at${args.withEmbedding ? ', embedding::text AS embedding' : ''}`;
-        const res = await runReadOnly<QueryResultRow>(`SELECT ${proj} FROM ${MEMORIES} WHERE ${where.join(' AND ')} ORDER BY confidence DESC, access_count DESC LIMIT $${params.length}`, params);
-        const batch = res.rows.map((r) => ({ ...r, contentHash: createHash('sha256').update(String(r['content']), 'utf8').digest('hex') }));
+        const params: SqlParams = { minConfidence: P.float(args.minConfidence), limit: P.bigint(args.limit) };
+        const where: string[] = [`status = 'active'`, `confidence >= @minConfidence`];
+        if (args.memoryType) { params['memoryType'] = P.str(args.memoryType); where.push('memory_type = @memoryType'); }
+        // Embedding is exported as its JSON-array text, e.g. [0.1,0.2].
+        const proj = `id, agent_id, memory_type, content, confidence, access_count, reinforcement_count, created_at${args.withEmbedding ? ', CAST(embedding AS NVARCHAR(MAX)) AS embedding' : ''}`;
+        const res = await runReadOnly(`SELECT TOP (@limit) ${proj} FROM ${MEMORIES} WHERE ${where.join(' AND ')} ORDER BY confidence DESC, access_count DESC`, params);
+        const batch = res.rows.map((r) => {
+          const row = normalizeRow(r, { uuidFields: ['id'] });
+          return { ...row, contentHash: createHash('sha256').update(String(row['content']), 'utf8').digest('hex') };
+        });
         return { correlationId: corrId, batchSize: batch.length, minConfidence: args.minConfidence, batch };
       }, { minConfidence: args.minConfidence, memoryType: args.memoryType, limit: args.limit });
     }
@@ -356,39 +358,39 @@ function createMcpServer(): McpServer {
       const corrId = args.correlationId ?? uuidv4();
       return dTool('dream_runFullCycle', corrId, async () => {
         if (args.dryRun) {
-          const p = await runReadOnly<{ stale: string; frequent: string; dupes: string }>(
+          const p = await runReadOnly(
             `SELECT
-               (SELECT COUNT(*) FROM ${MEMORIES} WHERE status='active' AND COALESCE(last_accessed_at,created_at) < now() - ($1||' days')::interval)::text AS stale,
-               (SELECT COUNT(*) FROM ${MEMORIES} WHERE status='active' AND access_count >= $2)::text AS frequent,
-               (SELECT COALESCE(SUM(n-1),0) FROM (SELECT COUNT(*) AS n FROM ${MEMORIES} WHERE status='active' GROUP BY agent_id, memory_type, content HAVING COUNT(*)>1) q)::text AS dupes`,
-            [String(args.olderThanDays), args.minAccess]
+               CAST((SELECT COUNT_BIG(*) FROM ${MEMORIES} WHERE ${STALE_SQL}) AS NVARCHAR(20)) AS stale,
+               CAST((SELECT COUNT_BIG(*) FROM ${MEMORIES} WHERE status = 'active' AND access_count >= @minAccess) AS NVARCHAR(20)) AS frequent,
+               CAST((SELECT COALESCE(SUM(n - 1), 0) FROM (SELECT COUNT_BIG(*) AS n FROM ${MEMORIES} WHERE status = 'active' GROUP BY ${DUP_KEY} HAVING COUNT_BIG(*) > 1) q) AS NVARCHAR(20)) AS dupes`,
+            { olderThanDays: P.int(args.olderThanDays), minAccess: P.bigint(args.minAccess) }
           );
-          return { correlationId: corrId, dryRun: true, preview: { staleToDecay: parseInt(p.rows[0]?.stale ?? '0', 10), frequentToReinforce: parseInt(p.rows[0]?.frequent ?? '0', 10), redundantToDistill: parseInt(p.rows[0]?.dupes ?? '0', 10) } };
+          return { correlationId: corrId, dryRun: true, preview: { staleToDecay: parseInt(String(p.rows[0]?.['stale'] ?? '0'), 10), frequentToReinforce: parseInt(String(p.rows[0]?.['frequent'] ?? '0'), 10), redundantToDistill: parseInt(String(p.rows[0]?.['dupes'] ?? '0'), 10) } };
         }
         const { cycleId, stats, affected } = await runCycle(
           { cycleType: 'full', params: { olderThanDays: args.olderThanDays, decayFactor: args.decayFactor, forgetBelow: args.forgetBelow, minAccess: args.minAccess, reinforceStep: args.reinforceStep, limit: args.limit }, agentId: args.agentId, correlationId: corrId, causationId: args.causationId },
-          async (client) => {
-            const decayed = await client.query(
-              `WITH target AS (SELECT id FROM ${MEMORIES} WHERE status='active' AND COALESCE(last_accessed_at,created_at) < now() - ($1||' days')::interval ORDER BY COALESCE(last_accessed_at,created_at) ASC LIMIT $2)
-               UPDATE ${MEMORIES} m SET confidence = GREATEST(0, m.confidence * $3) FROM target WHERE m.id = target.id`,
-              [String(args.olderThanDays), args.limit, args.decayFactor]
+          async (exec) => {
+            const decayed = await exec.query(
+              `WITH target AS (SELECT TOP (@limit) id FROM ${MEMORIES} WHERE ${STALE_SQL} ORDER BY COALESCE(last_accessed_at, created_at) ASC)
+               UPDATE m SET confidence = GREATEST(CAST(0 AS FLOAT), m.confidence * @decayFactor), updated_at = SYSUTCDATETIME() FROM ${MEMORIES} AS m JOIN target ON m.id = target.id`,
+              { olderThanDays: P.int(args.olderThanDays), limit: P.bigint(args.limit), decayFactor: P.float(args.decayFactor) }
             );
-            const forgot = await client.query(`UPDATE ${MEMORIES} SET status='forgotten' WHERE status='active' AND confidence < $1`, [args.forgetBelow]);
-            const reinforced = await client.query(
-              `WITH target AS (SELECT id FROM ${MEMORIES} WHERE status='active' AND access_count >= $1 ORDER BY access_count DESC LIMIT $2)
-               UPDATE ${MEMORIES} m SET confidence = LEAST(1, m.confidence + $3 * (1 - m.confidence)), reinforcement_count = m.reinforcement_count + 1 FROM target WHERE m.id = target.id`,
-              [args.minAccess, args.limit, args.reinforceStep]
+            const forgot = await exec.query(`UPDATE ${MEMORIES} SET status = 'forgotten', updated_at = SYSUTCDATETIME() WHERE status = 'active' AND confidence < @forgetBelow`, { forgetBelow: P.float(args.forgetBelow) });
+            const reinforced = await exec.query(
+              `WITH target AS (SELECT TOP (@limit) id FROM ${MEMORIES} WHERE status = 'active' AND access_count >= @minAccess ORDER BY access_count DESC)
+               UPDATE m SET confidence = LEAST(CAST(1 AS FLOAT), m.confidence + @step * (1 - m.confidence)), reinforcement_count = m.reinforcement_count + 1, updated_at = SYSUTCDATETIME() FROM ${MEMORIES} AS m JOIN target ON m.id = target.id`,
+              { minAccess: P.bigint(args.minAccess), limit: P.bigint(args.limit), step: P.float(args.reinforceStep) }
             );
-            const distilled = await client.query(
+            const distilled = await exec.query(
               `WITH ranked AS (
-                 SELECT id, first_value(id) OVER (PARTITION BY agent_id, memory_type, content ORDER BY confidence DESC, created_at ASC) AS survivor_id,
-                        COUNT(*) OVER (PARTITION BY agent_id, memory_type, content) AS grp_n
-                 FROM ${MEMORIES} WHERE status='active'
+                 SELECT id, FIRST_VALUE(id) OVER (PARTITION BY ${DUP_KEY} ORDER BY confidence DESC, created_at ASC) AS survivor_id,
+                        COUNT_BIG(*) OVER (PARTITION BY ${DUP_KEY}) AS grp_n
+                 FROM ${MEMORIES} WHERE status = 'active'
                ), losers AS (SELECT id, survivor_id FROM ranked WHERE grp_n > 1 AND id <> survivor_id)
-               UPDATE ${MEMORIES} m SET status='superseded', superseded_by = losers.survivor_id FROM losers WHERE m.id = losers.id`, []
+               UPDATE m SET status = 'superseded', superseded_by = losers.survivor_id, updated_at = SYSUTCDATETIME() FROM ${MEMORIES} AS m JOIN losers ON m.id = losers.id`, {}
             );
-            const s = { decayed: decayed.rowCount ?? 0, forgotten: forgot.rowCount ?? 0, reinforced: reinforced.rowCount ?? 0, superseded: distilled.rowCount ?? 0 };
-            await client.query(`INSERT INTO ${MEM_AUDIT} (memory_id, event_type, agent_id, correlation_id, detail) VALUES (NULL, 'MEMORY_FULL_DREAM_CYCLE', $1, $2, $3::jsonb)`, [args.agentId, corrId, JSON.stringify(s)]);
+            const s = { decayed: decayed.rowsAffected ?? 0, forgotten: forgot.rowsAffected ?? 0, reinforced: reinforced.rowsAffected ?? 0, superseded: distilled.rowsAffected ?? 0 };
+            await exec.query(`INSERT INTO ${MEM_AUDIT} (memory_id, event_type, agent_id, correlation_id, detail) VALUES (NULL, 'MEMORY_FULL_DREAM_CYCLE', @agentId, @correlationId, @detail)`, { agentId: P.str(args.agentId), correlationId: P.str(corrId), detail: P.json(s) });
             return { stats: s, affected: s.decayed + s.forgotten + s.reinforced + s.superseded };
           }
         );
@@ -406,11 +408,11 @@ function createMcpServer(): McpServer {
     async ({ cycleType, limit, correlationId }: { cycleType?: string; limit: number; correlationId?: string }) => {
       const corrId = correlationId ?? uuidv4();
       return dTool('dream_getCycles', corrId, async () => {
-        const params: unknown[] = []; let where = '';
-        if (cycleType) { params.push(cycleType); where = `WHERE cycle_type = $${params.length}`; }
-        params.push(limit);
-        const res = await runReadOnly(`SELECT cycle_id, cycle_type, params, stats, affected, agent_id, correlation_id, started_at, finished_at FROM ${CYCLES} ${where} ORDER BY started_at DESC LIMIT $${params.length}`, params);
-        return { correlationId: corrId, cycles: res.rows, count: res.rowCount };
+        const params: SqlParams = { limit: P.bigint(limit) }; let where = '';
+        if (cycleType) { params['cycleType'] = P.str(cycleType); where = 'WHERE cycle_type = @cycleType'; }
+        const res = await runReadOnly(`SELECT TOP (@limit) cycle_id, cycle_type, params, stats, affected, agent_id, correlation_id, started_at, finished_at FROM ${CYCLES} ${where} ORDER BY started_at DESC`, params);
+        const cycles = res.rows.map((r) => normalizeRow(r, { uuidFields: ['cycle_id'], jsonFields: ['params', 'stats'] }));
+        return { correlationId: corrId, cycles, count: res.rowCount };
       }, { cycleType, limit });
     }
   );
@@ -446,14 +448,14 @@ async function handleMcpHttpRequest(sessions: Map<string, StatefulMcpSession>, r
 }
 
 const app = express();
-app.get(['/health', '/healthz'], (_req, res) => res.status(200).json({ status: 'healthy', service: SERVICE_NAME, postgresConfigured: poolConfigured(), timestamp: new Date().toISOString() }));
+app.get(['/health', '/healthz'], (_req, res) => res.status(200).json({ status: 'healthy', service: SERVICE_NAME, sqlConfigured: poolConfigured(), timestamp: new Date().toISOString() }));
 
 const READYZ_CACHE_MS = parseInt(process.env['READYZ_CACHE_MS'] ?? '5000', 10);
 let readyzCache: { ts: number } | undefined;
 app.get('/readyz', async (_req, res) => {
-  if (!poolConfigured()) return res.status(503).json({ status: 'not ready', reason: 'Dream PostgreSQL connection not configured' });
+  if (!poolConfigured()) return res.status(503).json({ status: 'not ready', reason: 'Dream Azure SQL connection not configured' });
   if (readyzCache && Date.now() - readyzCache.ts < READYZ_CACHE_MS) return res.status(200).json({ status: 'ready', service: SERVICE_NAME, cached: true });
-  try { const p = await getPool(); await p.query('SELECT 1'); readyzCache = { ts: Date.now() }; return res.status(200).json({ status: 'ready', service: SERVICE_NAME }); }
+  try { await db.ping(); readyzCache = { ts: Date.now() }; return res.status(200).json({ status: 'ready', service: SERVICE_NAME }); }
   catch (err: unknown) { readyzCache = undefined; return res.status(503).json({ status: 'not ready', reason: err instanceof Error ? err.message : String(err) }); }
 });
 

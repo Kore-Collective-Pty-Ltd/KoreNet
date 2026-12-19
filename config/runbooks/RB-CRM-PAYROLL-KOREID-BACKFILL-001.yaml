@@ -76,7 +76,7 @@ inputs:
     CSV with header columns email, kore_id and status. Only rows with
     status = ACTIVE are eligible; every other row is ignored.
 implementation:
-  executionPath: fixed-scope-atomic-postgres
+  executionPath: fixed-scope-atomic-azure-sql
   scriptPath: Scripts/rb_crm_payroll_koreid_backfill_001.py
   registrationStatus: PENDING_OWNER_REGISTRATION
   implementationStatus: READY

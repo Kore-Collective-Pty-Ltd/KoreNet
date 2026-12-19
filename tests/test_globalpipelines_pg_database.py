@@ -63,7 +63,8 @@ def test_legacy_pg_env_alias_is_rejected(
     [
         "postgres://test:synthetic@legacy.invalid/pipelines",  # FAKE: synthetic DSN, .invalid host
         "postgresql://test:synthetic@legacy.invalid/pipelines",  # FAKE: synthetic DSN, .invalid host
-        "postgresql+psycopg://test:synthetic@legacy.invalid/pipelines",
+        # SQLAlchemy-style "+driver" dialect suffix must also be refused.
+        "postgresql+pg8000://test:synthetic@legacy.invalid/pipelines",
     ],
 )
 def test_postgresql_dsn_is_not_rewritten_as_sql_server(

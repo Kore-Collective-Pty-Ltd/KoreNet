@@ -32,6 +32,7 @@ import { v4 as uuidv4 } from 'uuid';
 import { z } from 'zod';
 import { createToolFailureResult } from './toolFailureResult.js';
 import { mcpToolCall } from './mcpClient.js';
+import { sqlReadViaMcp, SQL_MCP_MAX_ROWS, type SqlParam } from './sqlRead.js';
 
 type StatefulMcpSession = { server: McpServer; transport: StreamableHTTPServerTransport };
 type Severity = 'LOW' | 'MEDIUM' | 'HIGH' | 'CRITICAL';
@@ -54,7 +55,9 @@ const LICK_HMAC_KEY_ENV = process.env['KORE_LICK_HMAC_KEY'];
 const KORENET_API_BASE_URL = (process.env['KORENET_API_URL'] ?? process.env['KORENET_API_BASE_URL'] ?? '').replace(/\/+$/, '');
 const KORENET_API_SCOPE = process.env['KORENET_API_SCOPE'] ?? (KORENET_API_BASE_URL ? `${KORENET_API_BASE_URL}/.default` : '');
 
-const SQL_MCP_URL = process.env['SQL_MCP_URL'] ?? process.env['POSTGRES_MCP_URL'];
+// Reads route ONLY through sql-mcp (Azure SQL). The retired POSTGRES_MCP_URL is
+// deliberately NOT honoured as a fallback — an unset SQL_MCP_URL fails closed.
+const SQL_MCP_URL = process.env['SQL_MCP_URL'];
 const FABRIC_PROXY_MCP_URL = process.env['FABRIC_PROXY_MCP_URL'];
 
 const SERVICE_BUS_NAMESPACE_FQDN = process.env['SERVICE_BUS_NAMESPACE_FQDN'];
@@ -267,28 +270,8 @@ async function korenetApi(method: 'GET' | 'POST', path: string, body: Record<str
 // ---------------------------------------------------------------------------
 // Read via mcp-sql ONLY; write via fabric-proxy-mcp ONLY
 // ---------------------------------------------------------------------------
-const FORBIDDEN_SQL = /\b(INSERT|UPDATE|DELETE|MERGE|UPSERT|DROP|ALTER|CREATE|TRUNCATE|GRANT|REVOKE|COMMENT|CALL|DO|COPY|VACUUM|ANALYZE|REINDEX|REFRESH|LOCK|SET|RESET|PREPARE|EXECUTE|DEALLOCATE|LISTEN|NOTIFY|SECURITY|FUNCTION|PROCEDURE)\b/i;
-
-function assertReadOnlySql(sql: string): string {
-  const trimmed = sql.trim().replace(/;\s*$/, '');
-  if (!trimmed) throw new Error('sql is required');
-  if (trimmed.includes(';')) throw new Error('Only a single statement is permitted (no semicolons)');
-  const head = trimmed.replace(/^\(+/, '').trimStart().slice(0, 6).toUpperCase();
-  if (!(head.startsWith('SELECT') || head.startsWith('WITH'))) throw new Error('Only SELECT / WITH read queries are permitted');
-  if (FORBIDDEN_SQL.test(trimmed)) throw new Error('Query contains a forbidden write/DDL keyword; this server is read-only');
-  return trimmed;
-}
-
-async function postgresReadViaMcp(sql: string, params: unknown[], maxRows: number, correlationId: string): Promise<unknown> {
-  if (!SQL_MCP_URL) throw new Error('SQL_MCP_URL not configured — reads route through mcp-sql only (fail-closed)');
-  const safeSql = assertReadOnlySql(sql);
-  return mcpToolCall({
-    baseUrl: SQL_MCP_URL,
-    toolName: 'sql.query',
-    args: { sql: safeSql, params, maxRows, correlationId },
-    correlationId,
-    timeoutMs: REQUEST_TIMEOUT_MS,
-  });
+async function readViaSqlMcp(sql: string, params: SqlParam[], maxRows: number, correlationId: string): Promise<unknown> {
+  return sqlReadViaMcp({ sqlMcpUrl: SQL_MCP_URL, sql, params, maxRows, correlationId, timeoutMs: REQUEST_TIMEOUT_MS });
 }
 
 async function fabricWriteViaProxy(
@@ -452,4 +435,705 @@ function createMcpServer(): McpServer {
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const tool = (mcpServer.tool as any).bind(mcpServer);
 
-  // ======================= 1. Fleet discovery & routing ================
+  // ======================= 1. Fleet discovery & routing =======================
+  tool(
+    'queryFleet',
+    'Discover available KoreNet agents/tools by capability, domain, environment and health. Returns agentId, agentName, capabilities, environment, health, supportedActions, authRequirements and correlationId. Use to find validate/reconcile/verify tools and to decide routing. READ-ONLY.',
+    {
+      filters: z.record(z.unknown()).default({}),
+      correlationId: z.string().optional(),
+    },
+    async ({ filters, correlationId }: { filters: Record<string, unknown>; correlationId?: string }) => {
+      const corrId = correlationId ?? uuidv4();
+      return runTool('queryFleet', corrId, undefined, 'korenet-infrastructure-errors', async () => {
+        const res = await korenetApi('POST', '/api/v1/fleet/query', { filters, correlationId: corrId, agentId: TREASURY_AGENT_ID }, corrId);
+        return { status: 'PASS', extra: { fleet: res.body } };
+      });
+    },
+  );
+
+  tool(
+    'getAgentStatus',
+    'Verify a fleet agent is available (last heartbeat, load, health) before delegation. READ-ONLY.',
+    { agentId: z.string().min(1), correlationId: z.string().optional() },
+    async ({ agentId, correlationId }: { agentId: string; correlationId?: string }) => {
+      const corrId = correlationId ?? uuidv4();
+      return runTool('getAgentStatus', corrId, undefined, 'korenet-infrastructure-errors', async () => {
+        const res = await korenetApi('GET', `/api/v1/fleet/agents/${encodeURIComponent(agentId)}/status`, undefined, corrId);
+        return { status: 'PASS', extra: { agentId, agentStatus: res.body } };
+      });
+    },
+  );
+
+  tool(
+    'routeToAgent',
+    'Route a validation/reconciliation/verification task envelope to an approved fleet agent via the EventBus routing layer. Sets senderAgentId to this treasury agent. Requires correlationId + causationId.',
+    {
+      agentId: z.string().min(1),
+      taskEnvelope: z.record(z.unknown()),
+      correlationId: z.string().min(1),
+      causationId: z.string().min(1),
+    },
+    async ({ agentId, taskEnvelope, correlationId, causationId }: { agentId: string; taskEnvelope: Record<string, unknown>; correlationId: string; causationId: string }) => {
+      return runTool('routeToAgent', correlationId, causationId, 'korenet-infrastructure-errors', async () => {
+        const res = await korenetApi(
+          'POST',
+          '/api/v1/fleet/route',
+          { targetAgentId: agentId, senderAgentId: TREASURY_AGENT_ID, taskEnvelope, correlationId, causationId },
+          correlationId,
+        );
+        const routeId = (res.body as { routeId?: string })?.routeId ?? null;
+        return { status: 'PASS', extra: { agentId, routeId, routeResponse: res.body } };
+      });
+    },
+  );
+
+  tool(
+    'publishError',
+    'Publish an error/blocked-operation envelope to the approved error topic. Call on every unsuccessful or blocked operation.',
+    {
+      errorEnvelope: z.object({
+        errorCode: z.string().default('TREASURY_OPS_ERROR'),
+        message: z.string().min(1),
+        topic: z.string().default(DEFAULT_ERROR_TOPIC),
+        severity: z.enum(['LOW', 'MEDIUM', 'HIGH', 'CRITICAL']).default('HIGH'),
+        context: z.record(z.unknown()).optional(),
+        correlationId: z.string().min(1),
+        causationId: z.string().optional(),
+      }),
+    },
+    async ({ errorEnvelope }: { errorEnvelope: { errorCode: string; message: string; topic: string; severity: Severity; context?: Record<string, unknown>; correlationId: string; causationId?: string } }) => {
+      const corrId = errorEnvelope.correlationId;
+      const publishedTopic = await routeError(corrId, errorEnvelope.errorCode, errorEnvelope.message, errorEnvelope.context, errorEnvelope.topic, errorEnvelope.severity);
+      const envelope = buildEnvelope({
+        correlationId: corrId,
+        causationId: errorEnvelope.causationId,
+        operation: 'publishError',
+        status: publishedTopic ? 'PASS' : 'ERROR',
+        eventsPublished: publishedTopic ? [publishedTopic] : [],
+        errors: publishedTopic ? [] : [{ code: 'ERROR_PUBLISH_FAILED', message: 'Service Bus unavailable' }],
+      });
+      return ok(envelope);
+    },
+  );
+
+  // ======================= 2. Payroll funding path validation =======================
+  tool(
+    'validatePayrollFundingPath',
+    'Validate the payroll funding path end-to-end: verify funding source, routing path and settlement behavior, and confirm operational status. READ-ONLY (evidenceMode=audit) unless explicitly authorized for a state transition. Never moves money. Returns PASS/FAIL/BLOCKED with evidenceIds, auditIds, settlementReferences, exceptions and a signed validation outcome.',
+    {
+      payrollRunbookId: z.string().min(1),
+      payrollPeriod: z.string().min(1),
+      expectedFundingSource: z.string().min(1),
+      expectedRoute: z.string().min(1),
+      expectedSettlementBehavior: z.string().min(1),
+      correlationId: z.string().min(1),
+      causationId: z.string().min(1),
+      evidenceMode: z.literal('audit'),
+    },
+    async (args: {
+      payrollRunbookId: string;
+      payrollPeriod: string;
+      expectedFundingSource: string;
+      expectedRoute: string;
+      expectedSettlementBehavior: string;
+      correlationId: string;
+      causationId: string;
+      evidenceMode: 'audit';
+    }) => {
+      return runTool('validatePayrollFundingPath', args.correlationId, args.causationId, 'korenet-settlement-errors', async () => {
+        // Read-only validation via the KoreNet operational API (never moves money).
+        const res = await korenetApi(
+          'POST',
+          '/api/v1/treasury/payroll/validate-funding-path',
+          {
+            payrollRunbookId: args.payrollRunbookId,
+            payrollPeriod: args.payrollPeriod,
+            expectedFundingSource: args.expectedFundingSource,
+            expectedRoute: args.expectedRoute,
+            expectedSettlementBehavior: args.expectedSettlementBehavior,
+            evidenceMode: args.evidenceMode,
+            correlationId: args.correlationId,
+            causationId: args.causationId,
+            agentId: TREASURY_AGENT_ID,
+            readOnly: true,
+          },
+          args.correlationId,
+        );
+        const body = res.body as {
+          outcome?: OutcomeStatus;
+          fundingSourceVerified?: boolean;
+          routeVerified?: boolean;
+          settlementBehaviorVerified?: boolean;
+          endToEndStatus?: string;
+          evidenceIds?: string[];
+          auditIds?: string[];
+          settlementReferences?: string[];
+          exceptions?: unknown[];
+        };
+        const outcome: OutcomeStatus = body.outcome ?? 'FAIL';
+        return {
+          status: outcome,
+          evidenceIds: body.evidenceIds ?? [],
+          extra: {
+            fundingSourceVerified: body.fundingSourceVerified ?? false,
+            routeVerified: body.routeVerified ?? false,
+            settlementBehaviorVerified: body.settlementBehaviorVerified ?? false,
+            endToEndStatus: body.endToEndStatus ?? 'unknown',
+            auditIds: body.auditIds ?? [],
+            settlementReferences: body.settlementReferences ?? [],
+            exceptions: body.exceptions ?? [],
+            readOnly: true,
+            moneyMoved: false,
+          },
+        };
+      });
+    },
+  );
+
+  // ======================= 3. Vault reconciliation =======================
+  tool(
+    'reconcileVault',
+    'Reconcile vault balances against source records and migration outputs: compare balances/records/migration, identify and classify discrepancies. READ-ONLY (evidenceMode=audit). Returns matched/unmatched records, discrepancy list with severity, evidenceIds and reconciliation outcome.',
+    {
+      vaultId: z.string().optional(),
+      vaultScope: z.string().optional(),
+      migrationBatchId: z.string().min(1),
+      recordsScope: z.string().min(1),
+      balanceAsOf: z.string().min(1),
+      correlationId: z.string().min(1),
+      causationId: z.string().min(1),
+      evidenceMode: z.literal('audit'),
+    },
+    async (args: {
+      vaultId?: string;
+      vaultScope?: string;
+      migrationBatchId: string;
+      recordsScope: string;
+      balanceAsOf: string;
+      correlationId: string;
+      causationId: string;
+      evidenceMode: 'audit';
+    }) => {
+      return runTool('reconcileVault', args.correlationId, args.causationId, 'korenet-vault-errors', async () => {
+        if (!args.vaultId && !args.vaultScope) throw new Error('vaultId or vaultScope is required');
+        const res = await korenetApi(
+          'POST',
+          '/api/v1/treasury/vault/reconcile',
+          {
+            vaultId: args.vaultId ?? null,
+            vaultScope: args.vaultScope ?? null,
+            migrationBatchId: args.migrationBatchId,
+            recordsScope: args.recordsScope,
+            balanceAsOf: args.balanceAsOf,
+            evidenceMode: args.evidenceMode,
+            correlationId: args.correlationId,
+            causationId: args.causationId,
+            agentId: TREASURY_AGENT_ID,
+            readOnly: true,
+          },
+          args.correlationId,
+        );
+        const body = res.body as {
+          outcome?: OutcomeStatus;
+          matchedRecords?: unknown[];
+          unmatchedRecords?: unknown[];
+          discrepancies?: Array<{ severity?: string }>;
+          evidenceIds?: string[];
+        };
+        return {
+          status: body.outcome ?? 'FAIL',
+          evidenceIds: body.evidenceIds ?? [],
+          extra: {
+            matchedRecords: body.matchedRecords ?? [],
+            unmatchedRecords: body.unmatchedRecords ?? [],
+            discrepancies: body.discrepancies ?? [],
+            discrepancyCount: (body.discrepancies ?? []).length,
+          },
+        };
+      });
+    },
+  );
+
+  tool(
+    'createDiscrepancyCase',
+    'Open a reconciliation discrepancy case. STATE-CHANGING — requires causationId, JWT + LICK-signed headers, and routes through fabric-proxy-mcp only. No direct DB mutation.',
+    {
+      discrepancy: z.record(z.unknown()),
+      correlationId: z.string().min(1),
+      causationId: z.string().min(1),
+      lickSignatureId: z.string().optional(),
+      signedHeaders: signedHeadersSchema,
+    },
+    async ({ discrepancy, correlationId, causationId, lickSignatureId, signedHeaders }: { discrepancy: Record<string, unknown>; correlationId: string; causationId: string; lickSignatureId?: string; signedHeaders?: SignedHeaders }) => {
+      return runTool('createDiscrepancyCase', correlationId, causationId, 'korenet-vault-errors', async () => {
+        const digest = sha256Hex(JSON.stringify({ op: 'createDiscrepancyCase', discrepancy, correlationId, causationId }));
+        const authz = requireStateChangeAuthority(causationId, lickSignatureId, signedHeaders, digest);
+        if (!authz.ok) return { status: 'BLOCKED', errors: [{ code: 'AUTHORITY_MISSING', message: authz.reason }] };
+        await pnrPreflight(correlationId);
+        const fabricResult = await fabricWriteViaProxy('treasury.discrepancyCase.create', TREASURY_AGENT_ID, { discrepancy, correlationId, causationId }, correlationId);
+        const caseId = (fabricResult as { fabricResponse?: { caseId?: string } })?.fabricResponse?.caseId ?? null;
+        return { status: 'PASS', auditRecordId: caseId, extra: { caseId, fabricResult } };
+      });
+    },
+  );
+
+  // ======================= 4. Formal verification =======================
+  tool(
+    'executeFormalVerificationChecklist',
+    'Run the formal-verification checklist for a target record: verify required checklist items, supporting evidence and the human approval/authority requirement. READ-ONLY. Returns PASS/FAIL/BLOCKED and a formalVerificationEvidenceId.',
+    {
+      targetRecordId: z.string().min(1),
+      currentVerificationStatus: z.string().min(1),
+      checklistId: z.string().min(1),
+      evidenceIds: z.array(z.string()).default([]),
+      reviewerContext: z.record(z.unknown()).default({}),
+      correlationId: z.string().min(1),
+      causationId: z.string().min(1),
+    },
+    async (args: {
+      targetRecordId: string;
+      currentVerificationStatus: string;
+      checklistId: string;
+      evidenceIds: string[];
+      reviewerContext: Record<string, unknown>;
+      correlationId: string;
+      causationId: string;
+    }) => {
+      return runTool('executeFormalVerificationChecklist', args.correlationId, args.causationId, 'korenet-compliance-errors', async () => {
+        const res = await korenetApi(
+          'POST',
+          '/api/v1/treasury/formal-verification/checklist',
+          {
+            targetRecordId: args.targetRecordId,
+            currentVerificationStatus: args.currentVerificationStatus,
+            checklistId: args.checklistId,
+            evidenceIds: args.evidenceIds,
+            reviewerContext: args.reviewerContext,
+            correlationId: args.correlationId,
+            causationId: args.causationId,
+            agentId: TREASURY_AGENT_ID,
+          },
+          args.correlationId,
+        );
+        const body = res.body as { outcome?: OutcomeStatus; formalVerificationEvidenceId?: string; checklistResults?: unknown; approvalSatisfied?: boolean };
+        return {
+          status: body.outcome ?? 'FAIL',
+          evidenceIds: body.formalVerificationEvidenceId ? [body.formalVerificationEvidenceId] : [],
+          extra: {
+            formalVerificationEvidenceId: body.formalVerificationEvidenceId ?? null,
+            checklistResults: body.checklistResults ?? null,
+            approvalSatisfied: body.approvalSatisfied ?? false,
+          },
+        };
+      });
+    },
+  );
+
+  tool(
+    'updateVerificationStatus',
+    'Transition a record from PENDING_FORMAL_CONFIRMATION to a confirmed state. STATE-CHANGING — routes through fabric-proxy-mcp only (no direct database writes), enforces optimistic concurrency (expected fromStatus), appends an audit event, and requires JWT + LICK-signed headers + formalVerificationEvidenceId + approvalReference. Returns newStatus, auditRecordId, timestamp and signed receipt.',
+    {
+      targetRecordId: z.string().min(1),
+      fromStatus: z.literal('PENDING_FORMAL_CONFIRMATION'),
+      toStatus: z.string().min(1),
+      formalVerificationEvidenceId: z.string().min(1),
+      approvalReference: z.string().min(1),
+      correlationId: z.string().min(1),
+      causationId: z.string().min(1),
+      lickSignatureId: z.string().optional(),
+      signedHeaders: signedHeadersSchema,
+    },
+    async (args: {
+      targetRecordId: string;
+      fromStatus: 'PENDING_FORMAL_CONFIRMATION';
+      toStatus: string;
+      formalVerificationEvidenceId: string;
+      approvalReference: string;
+      correlationId: string;
+      causationId: string;
+      lickSignatureId?: string;
+      signedHeaders?: SignedHeaders;
+    }) => {
+      return runTool('updateVerificationStatus', args.correlationId, args.causationId, 'korenet-compliance-errors', async () => {
+        const digest = sha256Hex(
+          JSON.stringify({
+            op: 'updateVerificationStatus',
+            targetRecordId: args.targetRecordId,
+            fromStatus: args.fromStatus,
+            toStatus: args.toStatus,
+            formalVerificationEvidenceId: args.formalVerificationEvidenceId,
+            approvalReference: args.approvalReference,
+            correlationId: args.correlationId,
+            causationId: args.causationId,
+          }),
+        );
+        const authz = requireStateChangeAuthority(args.causationId, args.lickSignatureId, args.signedHeaders, digest);
+        if (!authz.ok) return { status: 'BLOCKED', errors: [{ code: 'AUTHORITY_MISSING', message: authz.reason }], evidenceIds: [args.formalVerificationEvidenceId] };
+        await pnrPreflight(args.correlationId);
+        const fabricResult = await fabricWriteViaProxy(
+          'treasury.verification.transition',
+          args.targetRecordId,
+          {
+            targetRecordId: args.targetRecordId,
+            expectedCurrentStatus: args.fromStatus, // optimistic concurrency
+            toStatus: args.toStatus,
+            formalVerificationEvidenceId: args.formalVerificationEvidenceId,
+            approvalReference: args.approvalReference,
+            correlationId: args.correlationId,
+            causationId: args.causationId,
+          },
+          args.correlationId,
+        );
+        const fr = (fabricResult as { fabricResponse?: { newStatus?: string; auditRecordId?: string; timestamp?: string } })?.fabricResponse ?? {};
+        return {
+          status: 'PASS',
+          auditRecordId: fr.auditRecordId ?? null,
+          evidenceIds: [args.formalVerificationEvidenceId],
+          extra: { newStatus: fr.newStatus ?? args.toStatus, transitionTimestamp: fr.timestamp ?? new Date().toISOString(), fabricResult },
+        };
+      });
+    },
+  );
+
+  // ======================= 5. Evidence & audit =======================
+  tool(
+    'getValidationEvidence',
+    'Retrieve a stored validation/evidence artifact by id. READ-ONLY.',
+    { evidenceId: z.string().min(1), correlationId: z.string().min(1) },
+    async ({ evidenceId, correlationId }: { evidenceId: string; correlationId: string }) => {
+      return runTool('getValidationEvidence', correlationId, undefined, 'korenet-compliance-errors', async () => {
+        const res = await korenetApi('GET', `/api/v1/treasury/evidence/${encodeURIComponent(evidenceId)}`, undefined, correlationId);
+        return { status: 'PASS', evidenceIds: [evidenceId], extra: { evidence: res.body } };
+      });
+    },
+  );
+
+  tool(
+    'createAuditRecord',
+    'Append an immutable audit record. STATE-CHANGING (audit append) — routes through fabric-proxy-mcp only; requires causationId + LICK-signed headers.',
+    {
+      auditEnvelope: z.record(z.unknown()),
+      correlationId: z.string().min(1),
+      causationId: z.string().min(1),
+      lickSignatureId: z.string().optional(),
+      signedHeaders: signedHeadersSchema,
+    },
+    async ({ auditEnvelope, correlationId, causationId, lickSignatureId, signedHeaders }: { auditEnvelope: Record<string, unknown>; correlationId: string; causationId: string; lickSignatureId?: string; signedHeaders?: SignedHeaders }) => {
+      return runTool('createAuditRecord', correlationId, causationId, 'korenet-compliance-errors', async () => {
+        const digest = sha256Hex(JSON.stringify({ op: 'createAuditRecord', auditEnvelope, correlationId, causationId }));
+        const authz = requireStateChangeAuthority(causationId, lickSignatureId, signedHeaders, digest);
+        if (!authz.ok) return { status: 'BLOCKED', errors: [{ code: 'AUTHORITY_MISSING', message: authz.reason }] };
+        await pnrPreflight(correlationId);
+        const fabricResult = await fabricWriteViaProxy('treasury.audit.append', TREASURY_AGENT_ID, { auditEnvelope, correlationId, causationId }, correlationId);
+        const auditRecordId = (fabricResult as { fabricResponse?: { auditRecordId?: string } })?.fabricResponse?.auditRecordId ?? null;
+        return { status: 'PASS', auditRecordId, extra: { fabricResult } };
+      });
+    },
+  );
+
+  tool(
+    'publishDomainEvent',
+    'Publish a domain event envelope to an approved Service Bus topic. Include correlationId, causationId, agentId.',
+    {
+      eventEnvelope: z.object({
+        topic: z.string().min(1),
+        payload: z.record(z.unknown()),
+        correlationId: z.string().min(1),
+        causationId: z.string().min(1),
+      }),
+    },
+    async ({ eventEnvelope }: { eventEnvelope: { topic: string; payload: Record<string, unknown>; correlationId: string; causationId: string } }) => {
+      const { topic, payload, correlationId, causationId } = eventEnvelope;
+      return runTool('publishDomainEvent', correlationId, causationId, 'korenet-infrastructure-errors', async () => {
+        if (!serviceBusClient) throw new Error('SERVICE_BUS_NAMESPACE_FQDN not configured');
+        const sender = serviceBusClient.createSender(topic);
+        try {
+          await sender.sendMessages({
+            body: { ...payload, correlationId, causationId, agentId: TREASURY_AGENT_ID, source: SERVICE_NAME, timestamp: new Date().toISOString() },
+            contentType: 'application/json',
+            correlationId,
+            applicationProperties: { source: SERVICE_NAME, agentId: TREASURY_AGENT_ID, causationId },
+          });
+        } finally {
+          await sender.close();
+        }
+        return { status: 'PASS', eventsPublished: [topic] };
+      });
+    },
+  );
+
+  tool(
+    'publishFanOut',
+    'Fan-out publish a domain event to multiple approved Service Bus topics.',
+    {
+      eventEnvelope: z.object({
+        topics: z.array(z.string().min(1)).min(1),
+        payload: z.record(z.unknown()),
+        correlationId: z.string().min(1),
+        causationId: z.string().min(1),
+      }),
+    },
+    async ({ eventEnvelope }: { eventEnvelope: { topics: string[]; payload: Record<string, unknown>; correlationId: string; causationId: string } }) => {
+      const { topics, payload, correlationId, causationId } = eventEnvelope;
+      return runTool('publishFanOut', correlationId, causationId, 'korenet-infrastructure-errors', async () => {
+        if (!serviceBusClient) throw new Error('SERVICE_BUS_NAMESPACE_FQDN not configured');
+        const published: string[] = [];
+        for (const topic of topics) {
+          const sender = serviceBusClient.createSender(topic);
+          try {
+            await sender.sendMessages({
+              body: { ...payload, correlationId, causationId, agentId: TREASURY_AGENT_ID, source: SERVICE_NAME, timestamp: new Date().toISOString() },
+              contentType: 'application/json',
+              correlationId,
+              applicationProperties: { source: SERVICE_NAME, agentId: TREASURY_AGENT_ID, causationId },
+            });
+            published.push(topic);
+          } finally {
+            await sender.close();
+          }
+        }
+        return { status: 'PASS', eventsPublished: published };
+      });
+    },
+  );
+
+  tool(
+    'publishEventGridEvent',
+    'Publish an event to Azure Event Grid via the KoreNet API gateway.',
+    {
+      eventEnvelope: z.object({
+        eventType: z.string().min(1),
+        subject: z.string().min(1),
+        data: z.record(z.unknown()),
+        correlationId: z.string().min(1),
+        causationId: z.string().min(1),
+      }),
+    },
+    async ({ eventEnvelope }: { eventEnvelope: { eventType: string; subject: string; data: Record<string, unknown>; correlationId: string; causationId: string } }) => {
+      const { eventType, subject, data, correlationId, causationId } = eventEnvelope;
+      return runTool('publishEventGridEvent', correlationId, causationId, 'korenet-infrastructure-errors', async () => {
+        const res = await korenetApi('POST', '/api/v1/events/eventgrid/publish', { eventType, subject, data, correlationId, causationId, agentId: TREASURY_AGENT_ID }, correlationId);
+        return { status: 'PASS', eventsPublished: [eventType], extra: { eventGridResponse: res.body } };
+      });
+    },
+  );
+
+  tool(
+    'subscribeToTopic',
+    'Subscribe to (peek-lock consume from) an approved Service Bus subscription for treasury validation events. Returns the subscription binding. READ-ONLY setup.',
+    { topic: z.string().min(1), correlationId: z.string().min(1) },
+    async ({ topic, correlationId }: { topic: string; correlationId: string }) => {
+      return runTool('subscribeToTopic', correlationId, undefined, 'korenet-infrastructure-errors', async () => {
+        const res = await korenetApi('POST', '/api/v1/events/subscribe', { topic, correlationId, agentId: TREASURY_AGENT_ID }, correlationId);
+        return { status: 'PASS', extra: { topic, subscription: res.body } };
+      });
+    },
+  );
+
+  tool(
+    'receiveMessages',
+    'Peek-lock receive messages from a subscription. Each returned message carries a lockToken that MUST be acknowledged. READ (with lock).',
+    { subscription: z.string().min(1), correlationId: z.string().min(1), maxMessages: z.number().int().positive().max(50).default(10) },
+    async ({ subscription, correlationId, maxMessages }: { subscription: string; correlationId: string; maxMessages: number }) => {
+      return runTool('receiveMessages', correlationId, undefined, 'korenet-infrastructure-errors', async () => {
+        const res = await korenetApi('POST', '/api/v1/events/receive', { subscription, maxMessages, correlationId, agentId: TREASURY_AGENT_ID }, correlationId);
+        return { status: 'PASS', extra: { subscription, messages: res.body } };
+      });
+    },
+  );
+
+  tool(
+    'acknowledgeMessage',
+    'Acknowledge (complete) a previously received message by id/lockToken.',
+    { messageId: z.string().min(1), correlationId: z.string().min(1), causationId: z.string().optional() },
+    async ({ messageId, correlationId, causationId }: { messageId: string; correlationId: string; causationId?: string }) => {
+      return runTool('acknowledgeMessage', correlationId, causationId, 'korenet-infrastructure-errors', async () => {
+        const res = await korenetApi('POST', '/api/v1/events/acknowledge', { messageId, correlationId, causationId, agentId: TREASURY_AGENT_ID }, correlationId);
+        return { status: 'PASS', extra: { messageId, ackResponse: res.body } };
+      });
+    },
+  );
+
+  // ======================= 6. Data access =======================
+  // `sqlRead` is the canonical name; `postgresRead` is kept as a deprecated alias
+  // (identical schema + handler) so existing callers keep working after the
+  // PostgreSQL -> Azure SQL migration. Both route through sql-mcp only.
+  const sqlReadSchema = {
+    queryEnvelope: z.object({
+      sql: z.string().min(1),
+      parameters: z.array(z.union([z.string(), z.number(), z.boolean(), z.null()])).default([]),
+      maxRows: z.number().int().positive().max(SQL_MCP_MAX_ROWS).default(1000),
+      correlationId: z.string().min(1),
+    }),
+  };
+  const sqlReadHandler =
+    (operation: string) =>
+    async ({ queryEnvelope }: { queryEnvelope: { sql: string; parameters: SqlParam[]; maxRows: number; correlationId: string } }) => {
+      const { sql, parameters, maxRows, correlationId } = queryEnvelope;
+      return runTool(operation, correlationId, undefined, 'korenet-infrastructure-errors', async () => {
+        const rows = await readViaSqlMcp(sql, parameters, maxRows, correlationId);
+        return { status: 'PASS', extra: { routedVia: 'mcp-sql', result: rows } };
+      });
+    };
+  tool(
+    'sqlRead',
+    'Read-only operational state check against Azure SQL via sql-mcp ONLY (T-SQL dialect). Rejects any mutation/DDL statement. Body: { sql, parameters, maxRows }. READ-ONLY.',
+    sqlReadSchema,
+    sqlReadHandler('sqlRead'),
+  );
+  tool(
+    'postgresRead',
+    'DEPRECATED alias of sqlRead (PostgreSQL is retired). Read-only operational state check against Azure SQL via sql-mcp ONLY (T-SQL dialect). Rejects any mutation/DDL statement. Body: { sql, parameters, maxRows }. READ-ONLY.',
+    sqlReadSchema,
+    sqlReadHandler('postgresRead'),
+  );
+
+  tool(
+    'fabricWrite',
+    'Governed write through fabric-proxy-mcp ONLY. Requires JWT + LICK/HMAC signed envelope, causationId, and passes PNR preflight. No direct DB mutation. Never moves money.',
+    {
+      writeEnvelope: z.object({
+        operation: z.string().min(1),
+        entityId: z.string().min(1),
+        payload: z.record(z.unknown()).default({}),
+        correlationId: z.string().min(1),
+        causationId: z.string().min(1),
+        lickSignatureId: z.string().optional(),
+        signedHeaders: signedHeadersSchema,
+      }),
+    },
+    async ({ writeEnvelope }: { writeEnvelope: { operation: string; entityId: string; payload: Record<string, unknown>; correlationId: string; causationId: string; lickSignatureId?: string; signedHeaders?: SignedHeaders } }) => {
+      const { operation, entityId, payload, correlationId, causationId, lickSignatureId, signedHeaders } = writeEnvelope;
+      return runTool('fabricWrite', correlationId, causationId, 'korenet-infrastructure-errors', async () => {
+        // Guard: never allow a money-movement operation through this toolset.
+        if (/pay(ment|out|roll-execute)|settle(ment)?-execute|transfer-funds|move-money|disburse/i.test(operation)) {
+          return { status: 'BLOCKED', errors: [{ code: 'MONEY_MOVEMENT_FORBIDDEN', message: `Operation '${operation}' is a money-movement/settlement-execution and is not permitted by this toolset` }] };
+        }
+        const digest = sha256Hex(JSON.stringify({ op: 'fabricWrite', operation, entityId, payload, correlationId, causationId }));
+        const authz = requireStateChangeAuthority(causationId, lickSignatureId, signedHeaders, digest);
+        if (!authz.ok) return { status: 'BLOCKED', errors: [{ code: 'AUTHORITY_MISSING', message: authz.reason }] };
+        await pnrPreflight(correlationId);
+        const fabricResult = await fabricWriteViaProxy(operation, entityId, { ...payload, correlationId, causationId }, correlationId);
+        const auditRecordId = (fabricResult as { fabricResponse?: { auditRecordId?: string } })?.fabricResponse?.auditRecordId ?? null;
+        return { status: 'PASS', auditRecordId, extra: { routedVia: 'fabric-proxy-mcp', fabricResult } };
+      });
+    },
+  );
+
+  // ======================= 7. Security / signing =======================
+  tool(
+    'getAgentLickSignature',
+    `Produce a LICK/HMAC signed envelope for the treasury agent over a request digest. Fixed agentId ${TREASURY_AGENT_ID}, lickSignatureId ${LICK_SIGNATURE_ID}. Attach the returned signed headers to state-changing calls.`,
+    { agentId: z.string().optional(), requestDigest: z.string().min(1), correlationId: z.string().min(1) },
+    async ({ agentId, requestDigest, correlationId }: { agentId?: string; requestDigest: string; correlationId: string }) => {
+      return runTool('getAgentLickSignature', correlationId, undefined, 'korenet-vault-errors', async () => {
+        if (agentId && agentId !== TREASURY_AGENT_ID) return { status: 'BLOCKED', errors: [{ code: 'AGENT_ID_MISMATCH', message: `agentId must be ${TREASURY_AGENT_ID}` }] };
+        if (!lickKey) throw new Error('LICK signing key unavailable (fail-closed)');
+        const env = lickSign(requestDigest);
+        return {
+          status: 'PASS',
+          extra: {
+            agentId: TREASURY_AGENT_ID,
+            lickSignatureId: LICK_SIGNATURE_ID,
+            keyVaultRef: LICK_KEYVAULT_REF,
+            signedHeaders: {
+              'X-Kore-Agent-Id': TREASURY_AGENT_ID,
+              'X-Kore-LICK-KeyId': LICK_SIGNATURE_ID,
+              'X-Kore-LICK-Signature': env.signature,
+              'X-Kore-LICK-Timestamp': env.timestamp,
+              'X-Kore-LICK-Nonce': env.nonce,
+            },
+          },
+        };
+      });
+    },
+  );
+
+  return mcpServer;
+}
+
+// ---------------------------------------------------------------------------
+// HTTP + stdio transports
+// ---------------------------------------------------------------------------
+function isInitializeRequestBody(body: unknown): boolean {
+  if (Array.isArray(body)) return body.some(isInitializeRequestBody);
+  if (body === null || typeof body !== 'object') return false;
+  return (body as { method?: unknown }).method === 'initialize';
+}
+
+async function handleMcpHttpRequest(sessions: Map<string, StatefulMcpSession>, req: Request, res: Response): Promise<void> {
+  const sessionId = req.header('mcp-session-id');
+  let session: StatefulMcpSession | undefined;
+
+  if (sessionId) {
+    session = sessions.get(sessionId);
+    if (!session) {
+      res.status(404).json({ jsonrpc: '2.0', error: { code: -32001, message: 'Session not found' }, id: null });
+      return;
+    }
+  } else if (req.method === 'POST' && isInitializeRequestBody(req.body)) {
+    const server = createMcpServer();
+    const transport: StreamableHTTPServerTransport = new StreamableHTTPServerTransport({
+      sessionIdGenerator: () => uuidv4(),
+      onsessioninitialized: (newSessionId) => {
+        sessions.set(newSessionId, { server, transport });
+      },
+      onsessionclosed: (closedSessionId) => {
+        sessions.delete(closedSessionId);
+      },
+    });
+    transport.onclose = () => {
+      if (transport.sessionId) sessions.delete(transport.sessionId);
+    };
+    session = { server, transport };
+    try {
+      await server.connect(transport);
+    } catch {
+      sessions.delete(transport.sessionId ?? '');
+      await transport.close().catch(() => undefined);
+      res.status(500).json({ jsonrpc: '2.0', error: { code: -32603, message: 'Internal error: transport connect failed' }, id: null });
+      return;
+    }
+  } else {
+    res.status(400).json({ jsonrpc: '2.0', error: { code: -32000, message: 'Bad Request: Mcp-Session-Id header is required' }, id: null });
+    return;
+  }
+
+  await session.transport.handleRequest(req, res, req.body);
+}
+
+const app = express();
+app.use(express.json({ limit: '4mb' }));
+app.get(['/health', '/healthz'], (_req, res) => res.status(200).json({ status: 'healthy', service: SERVICE_NAME, toolset: TOOLSET_NAME, timestamp: new Date().toISOString() }));
+app.get('/readyz', (_req, res) => {
+  const missing: string[] = [];
+  if (!KORENET_API_BASE_URL) missing.push('KORENET_API_BASE_URL');
+  if (!SQL_MCP_URL) missing.push('SQL_MCP_URL');
+  if (!FABRIC_PROXY_MCP_URL) missing.push('FABRIC_PROXY_MCP_URL');
+  if (missing.length > 0) return res.status(503).json({ status: 'not ready', reason: `missing config: ${missing.join(', ')}` });
+  return res.status(200).json({ status: 'ready', service: SERVICE_NAME, lickKeyLoaded: Boolean(lickKey) });
+});
+
+async function main(): Promise<void> {
+  await loadLickKey();
+  const httpEnabled = process.env['MCP_HTTP_ENABLED'] === 'true';
+  if (httpEnabled) {
+    const sessions = new Map<string, StatefulMcpSession>();
+    app.post('/mcp', (req, res) => void handleMcpHttpRequest(sessions, req, res));
+    app.get('/mcp', (req, res) => void handleMcpHttpRequest(sessions, req, res));
+    app.delete('/mcp', (req, res) => void handleMcpHttpRequest(sessions, req, res));
+    app.listen(PORT, () => log(uuidv4(), 'LOW', `MCP HTTP server listening on :${PORT}`, { toolset: TOOLSET_NAME }));
+  } else {
+    app.listen(PORT, () => log(uuidv4(), 'LOW', `Health server listening on :${PORT}`));
+    const transport = new StdioServerTransport();
+    const server = createMcpServer();
+    await server.connect(transport);
+    log(uuidv4(), 'LOW', 'MCP stdio server connected', { toolset: TOOLSET_NAME });
+  }
+}
+
+void main().catch((err) => {
+  log(uuidv4(), 'CRITICAL', 'Fatal server error', { message: err instanceof Error ? err.message : String(err) });
+  process.exit(1);
+});

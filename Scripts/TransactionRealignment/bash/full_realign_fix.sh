@@ -1,5 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
+echo "RETIRED (fail-closed): ungated ledger/settlement write; rebuild as gated runbook" >&2
+exit 13
 
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"

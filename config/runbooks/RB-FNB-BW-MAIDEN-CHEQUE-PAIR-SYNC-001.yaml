@@ -53,7 +53,7 @@ persistence:
   autoApproval: false
   escrowEnabled: false
 implementation:
-  executionPath: fixed-scope-atomic-postgres
+  executionPath: fixed-scope-atomic-azure-sql
   scriptPath: Scripts/rb_fnb_bw_maiden_cheque_pair_sync_001.py
   registrationStatus: ACTIVE
   implementationStatus: READY

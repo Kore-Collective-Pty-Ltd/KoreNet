@@ -71,7 +71,7 @@ namespace Common.Fabric.Services.TreasuryCryptoPurchase
             var kvName = configuration["Azure:KeyVault:Name"] ?? "koreconfigsa";
             _secretClient = new SecretClient(
                 new Uri($"https://{kvName}.vault.azure.net/"),
-                new DefaultAzureCredential());
+                global::Common.Fabric.Security.AzureCredentialFactory.Create());
         }
 
         // ─────────────────────────────────────────────────────────────────────

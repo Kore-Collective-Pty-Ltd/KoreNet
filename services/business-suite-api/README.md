@@ -16,7 +16,7 @@ the aggregator exposes `/api/v1/suite`, `/api/v1/suite/health`,
 The routers are the real implementations from
 `korenet_infrastructure.api.business_suite` — event-sourced `EntityStore` over
 the audit-trail store, with the AGENTS.md volatile in-memory fallback when
-`KORENET_PG_CONNECTION_STRING` is unset. No financial execution occurs here.
+`KORENET_SQL_CONNECTION_STRING` is unset. No financial execution occurs here.
 
 ## Endpoints
 
@@ -33,7 +33,7 @@ the audit-trail store, with the AGENTS.md volatile in-memory fallback when
 |---|---|---|
 | `PORT` | `8080` | Bind port |
 | `KORENET_DEV_VOLATILE` | unset | `1` ⇒ in-memory persistence |
-| `KORENET_PG_CONNECTION_STRING` | unset | Key Vault/WI ⇒ Postgres-backed |
+| `KORENET_SQL_CONNECTION_STRING` | unset | Key Vault/WI ⇒ Azure SQL-backed |
 
 ## Consumed by
 

@@ -44,7 +44,7 @@ def test_parse_sqlserver_connection_string():
 def test_parse_postgres_uri_rejected():
     import pytest
 
-    uri = "postgresql://u:p@h:5432/db?sslmode=require"
+    uri = "postgresql://u:p@h/db?sslmode=require"
     with pytest.raises(ValueError, match="PostgreSQL"):
         bf.parse_connection_string(uri)
 

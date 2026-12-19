@@ -6,6 +6,7 @@ using System.Threading;
 using System.Threading.Tasks;
 using Microsoft.Extensions.Logging;
 using Azure.Messaging.ServiceBus;
+using Common.Fabric.Messaging;
 using StackExchange.Redis;
 using Grpc.Net.Client;
 
@@ -148,6 +149,7 @@ namespace Common.Fabric.Services
                 message.ApplicationProperties["OperationType"] = omniEvent.OperationType;
                 message.ApplicationProperties["Status"] = omniEvent.Status;
 
+                EventEnvelopeStamping.Apply(message, omniEvent, "service:koreomni-orchestration");
                 await sender.SendMessageAsync(message, ct);
                 _logger.LogDebug("Published event {EventId} to Azure Service Bus topic {TopicName}", omniEvent.EventId, topicName);
             }

@@ -2,7 +2,7 @@ import React, { useState, useEffect, useRef, useCallback } from 'react';
 import { useNavigate, useLocation } from 'react-router-dom';
 import {
   Shield, Users, Lock, Monitor, LogOut, User, ChevronDown, ChevronRight,
-  Search, X, Bell, AlertTriangle, Activity, Zap
+  Search, X, Bell, AlertTriangle, Activity, Zap, ShieldCheck
 } from 'lucide-react';
 import { dashboards } from '../dashboards';
 import { getPortalIdentity } from '../constants/portalIdentity';
@@ -72,6 +72,7 @@ export const Navigation: React.FC<NavigationProps> = ({
     { id: 'security',   label: 'Security Rights', icon: <Lock size={20} />,    path: '/security' },
     { id: 'monitoring', label: 'System Monitoring',icon: <Monitor size={20} />,path: '/monitoring' },
     { id: 'approvals-console', label: 'Request Approvals', icon: <Activity size={20} />, path: '/approvals-console' },
+    { id: 'escrow-signoff', label: 'Escrow Sign-off', icon: <ShieldCheck size={20} />, path: '/escrow-signoff' },
     { id: 'instrument-searchability', label: 'ISIN Searchability', icon: <Search size={20} />, path: '/instrument-searchability' },
   ];
 
