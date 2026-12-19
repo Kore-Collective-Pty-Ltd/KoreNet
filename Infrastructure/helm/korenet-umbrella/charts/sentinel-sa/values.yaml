@@ -1,7 +1,6 @@
 replicaCount: 1
 image:
   repository: korenetsacr.azurecr.io/korenet/sentinel-sa
-  digest: "sha256:016e55e20270fcf062be6d1b64fd34afc9f0fcd34232a7b22703568d387bda9c"
   tag: "77.7.7"
   pullPolicy: Always
 serviceAccount:

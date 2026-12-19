@@ -2,7 +2,6 @@ enabled: true
 replicaCount: 1
 image:
   repository: korenetsacr.azurecr.io/koreiso20022-module
-  digest: "sha256:418bed8b48294a0e57a4be36e19d18a9b4bbb6e7e3e7d72a6ded0289de2cd170"
   pullPolicy: Always
   tag: "77.7.7"
 imagePullSecrets:

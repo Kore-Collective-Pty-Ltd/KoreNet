@@ -2,7 +2,6 @@ enabled: true
 replicaCount: 1
 image:
   repository: korenetsacr.azurecr.io/sovereign-core
-  digest: "sha256:cf8a8b0cf28c0c1a166fb2ba26f417768b0f9b623191648dc3295a239f97bdef"
   pullPolicy: Always
   tag: "20261129-mergefix"
 nameOverride: ''
