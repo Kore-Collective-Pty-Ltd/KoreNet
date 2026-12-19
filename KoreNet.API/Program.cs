@@ -710,6 +710,17 @@ builder.Services.AddScoped<KoreNet.API.Services.Interfaces.IBankDocumentManageme
 builder.Services.AddScoped<KoreNet.API.Controllers.IKycReferenceService, KoreNet.API.Services.KycReferenceService>();
 // builder.Services.AddScoped<KoreNet.API.Services.IKipResyncOrchestrator, KoreNet.API.Services.KipResyncOrchestrator>(); // KipResyncOrchestrator excluded (duplicate)
 builder.Services.AddScoped<KoreNet.API.Services.ISettlementOrchestrator, KoreNet.API.Services.SettlementOrchestrator>();
+// Bank-side settlement extension: presettlement → bank-ack-gated credit →
+// release, posting onto the bank's own ledger via CoreBanking.Connectors
+// (same contract as the STP fleet bindings). Options bind from
+// BankSide:Settlement; empty URLs degrade honestly to the DLT/ack-evidence
+// channels — never a fabricated posting.
+builder.Services.Configure<KoreNet.API.Services.BankSideSettlementOptions>(
+    builder.Configuration.GetSection("BankSide:Settlement"));
+builder.Services.AddHttpClient("BankSideSettlement", client =>
+    client.Timeout = TimeSpan.FromSeconds(
+        builder.Configuration.GetValue<int>("BankSide:Settlement:HttpTimeoutSeconds", 30)));
+builder.Services.AddScoped<KoreNet.API.Services.BankSideSettlementService>();
 builder.Services.AddScoped<KoreNet.API.Services.UllBroadcastOrchestrator>();
 builder.Services.AddScoped<KoreNet.API.Services.IUllBroadcastOrchestrator, KoreNet.API.Services.LazyUllBroadcastOrchestrator>();
 builder.Services.AddScoped<KoreNet.API.Services.IM1SettlementStore, KoreNet.API.Services.M1SettlementStore>();
@@ -2294,6 +2305,9 @@ builder.Services.AddHttpClient<KoreNet.API.Services.OkxService>(client =>
 });
 // SpectraCoin - OAuth2 crypto exchange: merchant orders, ERC-20/TRC-20 withdrawals, rates
 builder.Services.AddScoped<KoreNet.API.Services.ISpectraCoinService, KoreNet.API.Services.SpectraCoinService>();
+// Maker-checker gate in front of every crypto withdrawal that reaches the Fabric
+// relay, a chain or the SpectraCoin exchange — fail-closed: no approval, no send.
+builder.Services.AddScoped<KoreNet.API.Services.ICryptoWithdrawalApprovalGate, KoreNet.API.Services.CryptoWithdrawalApprovalGate>();
 builder.Services.AddHttpClient<KoreNet.API.Services.SpectraCoinService>(client =>
 {
     var baseUrl = builder.Configuration["Blockchain:Spectrocoin:BaseUrl"] ?? "https://spectrocoin.com/api/public";
