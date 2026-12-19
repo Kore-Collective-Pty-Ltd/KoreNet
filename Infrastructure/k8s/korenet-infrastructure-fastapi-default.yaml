@@ -754,6 +754,12 @@ spec:
           value: http://127.0.0.1:8000
         - name: SOVEREIGN_GATEWAY_URL
           value: http://127.0.0.1:8000
+        # Knowledge-graph fan-out plane: the omega10 enterprise knowledge graph
+        # is the estate's real graph-memory write surface (/api/v1/ekg/ingest,
+        # JWT service-token + LICK signed). Cross-pod writes are safe: the EKG
+        # is a central graph authority, not a per-pod mirror.
+        - name: KNOWLEDGE_GRAPH_URL
+          value: http://omega10-enterprise-knowledge-graph.default.svc.cluster.local
         - name: NEXUS_HUB_URL
           value: http://korenet-infrastructure-fastapi.default.svc.cluster.local:8000
         - name: BENJII_TWIN_FEDERATION_URL
