@@ -5,19 +5,11 @@
 # UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
 # truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
 """
-<<<<<<< origin/main
 Execute R100,000 ZAR Visa Direct Load to Card 491050XXXXXX8433
 ================================================================
 
 Source: FNB Treasury Account (Kore Collective)
 Target: Visa Card 491050XXXXXX8433 (01/31, CVV ***)
-=======
-Execute R100,000 ZAR Visa Direct Load to Card 4910505003228433
-================================================================
-
-Source: FNB Treasury Account (Kore Collective)
-Target: Visa Card 4910505003228433 (01/31, CVV 559)
->>>>>>> e825439803fa980310c513c4d8e9dcba54a47a0f
 Amount: R100,000 ZAR
 Network: Visa Direct Push Funds
 Orchestration: Kore Orchestrator + Kore Router
@@ -107,15 +99,9 @@ TRANSACTION_CONFIG = {
         "registration": "2020/118214/07",
     },
     "target": {
-<<<<<<< origin/main
         "card_number": "491050XXXXXX8433",
         "expiry_date": "01/31",
         "cvv": "***",
-=======
-        "card_number": "4910505003228433",
-        "expiry_date": "01/31",
-        "cvv": "559",
->>>>>>> e825439803fa980310c513c4d8e9dcba54a47a0f
         "network": "Visa",
         "card_last4": "8433",
         "card_bin": "491050",

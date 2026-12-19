@@ -2,13 +2,8 @@
   "manifestVersion": "1.0",
   "revocationState": "Active",
   "pairingId": "BAP-CVALESVVXXX-KORE-TREASURY-ES-001",
-<<<<<<< origin/main
   "bankNodeId": "bancaja-cvalesvv",
   "edgeNodeId": "bancaja-cvalesvv-agent-node",
-=======
-  "bankNodeId": "bancaja",
-  "edgeNodeId": "bancaja-agent-node",
->>>>>>> e825439803fa980310c513c4d8e9dcba54a47a0f
   "bankTenantId": "CVALESVVXXX-TENANT",
   "koreTenantId": "KORE-COLLECTIVE-PTY-LTD",
   "trustAnchorId": "TA-BAP-CVALESVVXXX-KORE-TREASURY-ES-001",

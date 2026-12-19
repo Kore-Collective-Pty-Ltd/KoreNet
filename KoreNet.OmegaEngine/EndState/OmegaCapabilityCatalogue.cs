@@ -337,7 +337,6 @@ public static class OmegaCapabilityCatalogue
             "OMEGA-A30", ["KoreBridge.Module", "AtomicSwap.Module", "KoreNet.API/Services/WorldExpertService.cs"], ["OMEGA-A25", "OMEGA-23"]),
         E("OMEGA-A31", "OmegaSupreme", OmegaTier.Advanced,
             "Independent cross-domain synthesis and supreme readiness evaluation; never self-certifying",
-<<<<<<< origin/main
             "OMEGA-A31", discovered: ["KoreNet.OmegaEngine/Capabilities/OmegaWorldExpertCapabilities.cs", "KoreNet.OmegaEngine/Capabilities/Omega94Services.cs", "Tools/mcp-sovereign-gateway-server/src/omegaRead.ts"], dependencies: ["OMEGAASSURANCE", "OMEGA-A15", "OMEGA-A22", "OMEGA-A23", "OMEGA-A24", "OMEGA-A25", "OMEGA-A26", "OMEGA-A27", "OMEGA-A28", "OMEGA-A29", "OMEGA-A30"]),
         E("OMEGA-A32", "OmegaCredit", OmegaTier.Advanced,
             "UCAE mandate registry, facility lifecycle, borrower acceptance and institution-confirmed loan and overdraft evidence; no credit decisions or issuance",
@@ -348,9 +347,6 @@ public static class OmegaCapabilityCatalogue
         E("OMEGA-A34", "OmegaExposure", OmegaTier.Advanced,
             "Consolidated lender, borrower and group exposures, limits, utilization, concentration and stress; exclude double-counted contingent and undrawn exposures",
             implementedBy: "OMEGA-A34", discovered: ["KoreNet.OmegaEngine/Capabilities/Omega94Services.cs"], dependencies: ["OMEGA-A32","OMEGA-A33","OMEGALIQUIDITY"]),
-=======
-            "OMEGA-A31", dependencies: ["OMEGAASSURANCE", "OMEGA-A15", "OMEGA-A22", "OMEGA-A23", "OMEGA-A24", "OMEGA-A25", "OMEGA-A26", "OMEGA-A27", "OMEGA-A28", "OMEGA-A29", "OMEGA-A30"]),
->>>>>>> e825439803fa980310c513c4d8e9dcba54a47a0f
     ];
 
     private static OmegaCatalogueEntry E(

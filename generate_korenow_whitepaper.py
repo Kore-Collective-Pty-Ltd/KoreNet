@@ -535,11 +535,7 @@ def generate_korenow_whitepaper():
         ["gRPC Port", "50051"],
         ["HTTP Port", "8080"],
         ["Metrics Port", "9090 (Prometheus)"],
-<<<<<<< origin/main
         ["Database", "Azure SQL Server with connection pooling"],
-=======
-        ["Database", "Azure SQL Database (KoreNetProd)"],
->>>>>>> e825439803fa980310c513c4d8e9dcba54a47a0f
         ["Message Bus", "Azure Service Bus + RabbitMQ"],
         ["Cache", "Redis cluster"],
         ["Dashboard", "https://korenow.korenet.cloud"],
@@ -1157,13 +1153,8 @@ def generate_korenow_whitepaper():
         ["Image Registry", "korenetsacr.azurecr.io/korenow:7.7.7"],
         ["Ingress", "Nginx with TLS termination (korenetcloud cert)"],
         ["DNS", "korenow.korenet.cloud"],
-<<<<<<< origin/main
         ["Database", "PostgreSQL (korenetprog.postgres.database.azure.com)"],
         ["Message Bus", "Azure Service Bus (korenet-sbus-alias.servicebus.windows.net)"],
-=======
-        ["Database", "Azure SQL (korenet-sql-san-prod.database.windows.net / KoreNetProd)"],
-        ["Message Bus", "Azure Service Bus (korenet-servicebus-premium.servicebus.windows.net)"],
->>>>>>> e825439803fa980310c513c4d8e9dcba54a47a0f
         ["Cache", "Redis (redis-master.korenet:6379)"],
         ["Key Vault", "wildcardcloudcert.vault.azure.net"],
         ["Monitoring", "Prometheus + Grafana + KorePulse"],

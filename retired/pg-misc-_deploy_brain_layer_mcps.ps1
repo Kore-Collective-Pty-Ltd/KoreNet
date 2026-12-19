@@ -215,11 +215,7 @@ spec:
               name: korenet-secrets
               key: KORENET_PG_CONNECTION_STRING
         - name: SERVICE_BUS_NAMESPACE_FQDN
-<<<<<<< origin/main
           value: "korenet-sbus-alias.servicebus.windows.net"
-=======
-          value: "korenet-servicebus.servicebus.windows.net"
->>>>>>> e825439803fa980310c513c4d8e9dcba54a47a0f
         - name: AZURE_CLIENT_ID
           valueFrom:
             secretKeyRef:

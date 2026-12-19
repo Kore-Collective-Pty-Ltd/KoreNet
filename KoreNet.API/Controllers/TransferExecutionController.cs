@@ -11,15 +11,10 @@ using System.Linq;
 using System.Security.Cryptography;
 using System.Text;
 using System.Text.Json;
-<<<<<<< origin/main
 using System.Text.Json.Nodes;
 using System.Threading;
 using System.Threading.Tasks;
 using KoreNet.API.Services;
-=======
-using System.Threading;
-using System.Threading.Tasks;
->>>>>>> e825439803fa980310c513c4d8e9dcba54a47a0f
 
 namespace KoreNet.API.Controllers
 {
@@ -35,31 +30,21 @@ namespace KoreNet.API.Controllers
         private readonly FabricDbContext _dbContext;
         private readonly ILogger<TransferExecutionController> _logger;
         private readonly IBankConfirmationLookup _bankConfirmations;
-<<<<<<< origin/main
         private readonly IGlAccountResolutionService _glAccountResolution;
         private readonly global::Common.Fabric.Audit.IAuditTrail _auditTrail;
-=======
->>>>>>> e825439803fa980310c513c4d8e9dcba54a47a0f
 
         public TransferExecutionController(
             FabricDbContext dbContext,
             ILogger<TransferExecutionController> logger,
-<<<<<<< origin/main
             IBankConfirmationLookup bankConfirmations,
             IGlAccountResolutionService glAccountResolution,
             global::Common.Fabric.Audit.IAuditTrail auditTrail)
-=======
-            IBankConfirmationLookup bankConfirmations)
->>>>>>> e825439803fa980310c513c4d8e9dcba54a47a0f
         {
             _dbContext = dbContext;
             _logger = logger;
             _bankConfirmations = bankConfirmations;
-<<<<<<< origin/main
             _glAccountResolution = glAccountResolution;
             _auditTrail = auditTrail;
-=======
->>>>>>> e825439803fa980310c513c4d8e9dcba54a47a0f
         }
 
         /// <summary>
@@ -67,37 +52,12 @@ namespace KoreNet.API.Controllers
         /// it. A lookup failure throws rather than returning false, so an unreachable
         /// evidence store refuses too.
         /// </summary>
-<<<<<<< origin/main
-=======
-        private async Task<bool> HasPostingEvidenceAsync(SettlementTransactionEntity txn, CancellationToken ct)
-        {
-            // Owner-approved same-bank evidence rule: for an intra-institution transfer
-            // (sender BIC == beneficiary BIC) both legs are internal book entries of the
-            // same institution, so the internal posting itself is the authoritative
-            // evidence; no external MT910/camt.054/gpi message can ever exist.
-            if (!string.IsNullOrWhiteSpace(txn.SenderBic)
-                && !string.IsNullOrWhiteSpace(txn.BeneficiaryBic)
-                && string.Equals(txn.SenderBic, txn.BeneficiaryBic, StringComparison.OrdinalIgnoreCase))
-            {
-                _logger.LogInformation(
-                    "[SETTLEMENT-EVIDENCE] same-bank internal transfer settlement={SettlementId} uetr={Uetr} bic={Bic}: internal posting is the evidence",
-                    txn.Id, txn.Uetr, txn.SenderBic);
-                return true;
-            }
-            return await _bankConfirmations.HasConfirmationAsync(txn.Uetr, txn.Amount, txn.Currency, ct);
-        }
-
->>>>>>> e825439803fa980310c513c4d8e9dcba54a47a0f
         private async Task<IActionResult?> RefuseWithoutBankConfirmationAsync(
             SettlementTransactionEntity txn,
             string operation,
             CancellationToken ct)
         {
-<<<<<<< origin/main
             if (await _bankConfirmations.HasConfirmationAsync(txn.Uetr, txn.Amount, txn.Currency, ct))
-=======
-            if (await HasPostingEvidenceAsync(txn, ct))
->>>>>>> e825439803fa980310c513c4d8e9dcba54a47a0f
                 return null;
 
             _logger.LogWarning(
@@ -171,11 +131,7 @@ namespace KoreNet.API.Controllers
                     })
                 };
 
-<<<<<<< origin/main
                 var confirmedByBank = await _bankConfirmations.HasConfirmationAsync(txn.Uetr, txn.Amount, txn.Currency, ct);
-=======
-                var confirmedByBank = await HasPostingEvidenceAsync(txn, ct);
->>>>>>> e825439803fa980310c513c4d8e9dcba54a47a0f
                 if (!confirmedByBank)
                     return StatusCode(409, new { error = "BANK_CONFIRMATION_REQUIRED", success = false, glPosted = false });
                 txn.GlPosted = confirmedByBank;
@@ -236,11 +192,7 @@ namespace KoreNet.API.Controllers
                 if (txn == null)
                     return NotFound(new { error = "Transaction not found", uetr, koreId, trn });
 
-<<<<<<< origin/main
                 var bankConfirmed = await _bankConfirmations.HasConfirmationAsync(txn.Uetr, txn.Amount, txn.Currency, ct);
-=======
-                var bankConfirmed = await HasPostingEvidenceAsync(txn, ct);
->>>>>>> e825439803fa980310c513c4d8e9dcba54a47a0f
                 // Spendable is only claimable on bank-originated evidence (inward
                 // confirmation for this UETR) AND a recorded settlement timestamp.
                 // The internal GlPosted flag alone never promotes to SPENDABLE.
@@ -322,7 +274,6 @@ namespace KoreNet.API.Controllers
                     return BadRequest(new { error = "Settlement already posted to GL", settlementId = txn.Id, glPosted = txn.GlPosted });
                 }
 
-<<<<<<< origin/main
                 var confirmedByBank = await _bankConfirmations.HasConfirmationAsync(txn.Uetr, txn.Amount, txn.Currency, ct);
                 if (!confirmedByBank)
                     return StatusCode(409, new { error = "BANK_CONFIRMATION_REQUIRED", settlementId = txn.Id, glPosted = false });
@@ -347,12 +298,6 @@ namespace KoreNet.API.Controllers
 
                 txn.GlAccount = glResolution.ResolvedAccountCode;
                 txn.Metadata = WithGlResolutionMetadata(txn.Metadata, glResolution);
-=======
-                var confirmedByBank = await HasPostingEvidenceAsync(txn, ct);
-                if (!confirmedByBank)
-                    return StatusCode(409, new { error = "BANK_CONFIRMATION_REQUIRED", settlementId = txn.Id, glPosted = false });
-
->>>>>>> e825439803fa980310c513c4d8e9dcba54a47a0f
                 txn.GlPosted = confirmedByBank;
                 txn.PostedAt = DateTime.UtcNow;
                 if (forceStatusPosted)
@@ -363,7 +308,6 @@ namespace KoreNet.API.Controllers
                 await _dbContext.SaveChangesAsync(ct);
 
                 _logger.LogInformation(
-<<<<<<< origin/main
                     "[SETTLEMENT-GL-POST] Posted settlement {SettlementId} paymentId={PaymentId} uetr={Uetr} glAccount={GlAccount} tier={GlResolutionTier}",
                     txn.Id, txn.PaymentId, txn.Uetr, glResolution.ResolvedAccountCode, glResolution.ResolutionTier);
 
@@ -392,10 +336,6 @@ namespace KoreNet.API.Controllers
                         "[SETTLEMENT-GL-POST] Audit persistence failed for settlement {SettlementId}; transaction metadata retains GL provenance",
                         txn.Id);
                 }
-=======
-                    "[SETTLEMENT-GL-POST] Posted settlement {SettlementId} paymentId={PaymentId} uetr={Uetr}",
-                    txn.Id, txn.PaymentId, txn.Uetr);
->>>>>>> e825439803fa980310c513c4d8e9dcba54a47a0f
 
                 return Ok(new
                 {
@@ -407,15 +347,12 @@ namespace KoreNet.API.Controllers
                     koreId = txn.PaymentId,
                     status = txn.Status,
                     glPosted = txn.GlPosted,
-<<<<<<< origin/main
                     glAccount = glResolution.ResolvedAccountCode,
                     glResolutionTier = glResolution.ResolutionTier,
                     glResolutionTierNumber = glResolution.TierNumber,
                     glResolutionSource = glResolution.ResolutionSource,
                     originalGlAccountReference = glResolution.OriginalAccountReference,
                     glResolutionProvenance = glResolution.Provenance,
-=======
->>>>>>> e825439803fa980310c513c4d8e9dcba54a47a0f
                     postedAt = txn.PostedAt?.ToString("O")
                 });
             }
@@ -426,7 +363,6 @@ namespace KoreNet.API.Controllers
             }
         }
 
-<<<<<<< origin/main
         private async Task<GlAccountResolutionResult> ResolveGlAccountOrSuspenseAsync(
             string paymentReference,
             string bankReference,
@@ -537,8 +473,6 @@ namespace KoreNet.API.Controllers
         private static string FirstNonBlank(params string?[] values)
             => values.FirstOrDefault(v => !string.IsNullOrWhiteSpace(v))?.Trim() ?? string.Empty;
 
-=======
->>>>>>> e825439803fa980310c513c4d8e9dcba54a47a0f
         private static bool TryGetGuidProperty(JsonElement request, string propertyName, out Guid value)
         {
             value = Guid.Empty;
@@ -570,11 +504,7 @@ namespace KoreNet.API.Controllers
                 if (txn == null)
                     return NotFound(new { error = "Transaction not found" });
 
-<<<<<<< origin/main
                 var confirmedByBank = await _bankConfirmations.HasConfirmationAsync(txn.Uetr, txn.Amount, txn.Currency, ct);
-=======
-                var confirmedByBank = await HasPostingEvidenceAsync(txn, ct);
->>>>>>> e825439803fa980310c513c4d8e9dcba54a47a0f
                 if (!confirmedByBank)
                     return StatusCode(409, new { error = "BANK_CONFIRMATION_REQUIRED", settlementId = txn.Id, glPosted = false });
 
@@ -624,11 +554,7 @@ namespace KoreNet.API.Controllers
                 if (txn == null)
                     return NotFound(new { error = "Transaction not found" });
 
-<<<<<<< origin/main
                 var bankConfirmed = await _bankConfirmations.HasConfirmationAsync(txn.Uetr, txn.Amount, txn.Currency, ct);
-=======
-                var bankConfirmed = await HasPostingEvidenceAsync(txn, ct);
->>>>>>> e825439803fa980310c513c4d8e9dcba54a47a0f
 
                 return Ok(new
                 {

@@ -1,4 +1,3 @@
-<<<<<<< origin/main
 """Decision-logic guards for the binding account_context backfill.
 
 The write itself is a single UPDATE; what matters is that the script refuses to
@@ -82,23 +81,3 @@ def test_apply_requires_the_exact_confirmation_phrase(monkeypatch, capsys):
     monkeypatch.setattr(sys, "argv", ["backfill", "--apply", "--confirm", "wrong"])
     assert backfill.main() == 2
     assert "REFUSED" in capsys.readouterr().out
-=======
-"""Retirement contract for the archived legacy scripts.
-
-The former executable contract remains in Git history. Do not import or restore
-archived financial tooling: it uses a retired persistence backend.
-"""
-
-from pathlib import Path
-
-import pytest
-
-ROOT = Path(__file__).resolve().parents[2]
-RETIRED_SCRIPTS = ("backfill_bank_vault_binding_account_context.py",)
-
-
-@pytest.mark.parametrize("filename", RETIRED_SCRIPTS)
-def test_retired_script_is_not_available_for_active_execution(filename):
-    assert not (ROOT / "Scripts" / filename).exists()
-    assert (ROOT / "retired" / "pg-scripts" / filename).is_file()
->>>>>>> e825439803fa980310c513c4d8e9dcba54a47a0f
