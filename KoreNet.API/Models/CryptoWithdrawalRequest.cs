@@ -17,5 +17,8 @@ namespace KoreNet.API.Models
         public bool MfaVerified { get; set; }
         public bool ZeroTrustBypass { get; set; }
         public string? SignedBy { get; set; }
+
+        /// <summary>Maker-checker approval authorising this exact withdrawal — required by the gate.</summary>
+        public string? ApprovalRequestId { get; set; }
     }
 }
