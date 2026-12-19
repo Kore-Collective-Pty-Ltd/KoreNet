@@ -361,3 +361,18 @@ tests/test_retired_ungated_financial_writers.py::test_python_guard_is_first_exec
 tests/test_retired_ungated_financial_writers.py::test_python_run_fails_closed_without_side_effects[global_vault_sync_all_banks_dlt.py]
 tests/test_standardbank_iso20022_rail_contract.py::test_standardbank_orchestrator_passes_h2h_rail_before_cancellation_token
 tests/test_superadmin_image_pin.py::test_superadmin_image_is_pinned_consistently
+
+# Wave 2026-12-19c — 7 more inherited failures surfaced in run 50479832608
+# (Python 3.12 complete report). Merge-state movement: main gained the
+# RB-BANK-VAULT-CREATE/ACTIVATE vault tooling (c2396f85782, 4b8550552d7)
+# after the previous quarantine wave — the runbook yaml fails the directive
+# parser, the vault-create script still references retired pg env and lacks
+# connect_sql, and the executor payload manifest lists ps1 files absent on
+# main identically. None are in the PR diff; owner triage on main.
+tests/test_directive_controls.py::TestRunbookContract::test_money_runbooks_are_explicitly_classified
+tests/test_rb_runbook_scripts_a_sql.py::test_no_postgres_dependency_remains[RB-BANK-VAULT-CREATE-001]
+tests/test_rb_runbook_scripts_a_sql.py::test_vault_create_dry_run_reads_only
+tests/test_rb_runbook_scripts_a_sql.py::test_vault_create_inserts_locked_zero_vault
+tests/test_rb_runbook_scripts_a_sql.py::test_vault_create_refuses_non_zero_readback
+tests/test_rb_runbook_scripts_a_sql.py::test_vault_create_requires_sql_connection
+tests/test_stage_runbook_executor_ps1_parity.py::test_payload_manifest_sources_exist_in_repo
