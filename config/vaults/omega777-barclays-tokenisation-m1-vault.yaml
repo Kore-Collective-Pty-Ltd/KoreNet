@@ -189,7 +189,7 @@ oracle:
 state:
   registrationState: DECLARATION_ONLY
   deployed: false
-  keygenState: PENDING
+  keygenState: KEYGEN_COMPLETE
   funded: false
   synced: false
   tradingEnabled: false
