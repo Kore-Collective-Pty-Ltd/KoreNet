@@ -190,7 +190,8 @@ public sealed class SettlementReleaseGate : ISettlementReleaseGate
         if (verdict.Allowed)
         {
             var truthVerdict = await TransactionGateTruthGuards.AuthorizeReleaseAsync(
-                context.TransactionId, context.CorrelationId, verdict.PayloadHash, cancellationToken);
+                context.TransactionId, context.CorrelationId,
+                ComputeDecisionEvidenceRef(verdict), cancellationToken);
 
             if (!truthVerdict.Allowed)
             {
@@ -243,6 +244,28 @@ public sealed class SettlementReleaseGate : ISettlementReleaseGate
     {
         var payload = verdict.GetSignablePayload();
         var hash = System.Security.Cryptography.SHA256.HashData(System.Text.Encoding.UTF8.GetBytes(payload));
+        return Convert.ToHexStringLower(hash);
+    }
+
+    /// <summary>
+    /// Stable evidence ref for the truth-guard decision ledger. PayloadHash
+    /// carries EvaluationId/EvaluatedAtUtc — a fresh value every call — so a
+    /// revalidation of an unchanged payment never replays as identical and
+    /// instead fails closed as AUTHORITY_CONFLICTING, soft-bricking retried
+    /// dispatches. The decision evidence hashes only decision-relevant
+    /// content: an unchanged re-evaluation replays idempotently; a
+    /// materially different verdict still conflicts, fail-closed.
+    /// </summary>
+    private static string ComputeDecisionEvidenceRef(GovernanceVerdict verdict)
+    {
+        var shape = string.Join("|",
+            new[] { verdict.TransactionId, verdict.Decision.ToString(), verdict.ReasonCode }
+                .Concat(verdict.BankingLayerResults.Select(r =>
+                    $"{r.LayerName}:{r.Status}:{r.IsBlocking}:{r.Severity}:{r.Conditions?.Count ?? 0}"))
+                .Concat(verdict.OmegaLayerResults.Select(r =>
+                    $"{r.LayerName}:{r.Status}:{r.IsBlocking}:{r.Severity}:{r.Conditions?.Count ?? 0}"))
+                .Append($"conditions:{verdict.Conditions?.Count ?? 0}"));
+        var hash = System.Security.Cryptography.SHA256.HashData(System.Text.Encoding.UTF8.GetBytes(shape));
         return Convert.ToHexStringLower(hash);
     }
 
