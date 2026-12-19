@@ -70,5 +70,23 @@
     "DC/M1 pairs created but unseeded \u2014 no liquidity yet",
     "dormant 0x6Bc6 DC on korechain may carry historical state under a foreign admin; registry now points to the live fleet instances",
     "KBTC (WrappedKoreBTC+bridge) deployed but no BTC-backed issuance \u2014 requires the KoreBTC federation/relayer for real backing"
-  ]
+  ],
+  "remediation": {
+    "completedUtc": "2026-12-19T14:35:00Z",
+    "korechain": {
+      "lockM1": "bridge-lock now holds 10.5B M1 (tx 0x957e4bf6 blk297 + 0x1e23f13b blk304)",
+      "dcM0": "2B",
+      "dcSupply": "2B",
+      "pair": "DC/M1 reserves 1B/1B at par (blk 309)",
+      "note": "1B DC + 1B M1 stranded in pair balance from corrected transfer-first flow - outside reserves, no skim; recorded as donation"
+    },
+    "amitis": {
+      "dcM0": "1B backed by korechain lock tx 0x957e4bf6",
+      "dcSupply": "1B",
+      "m1M0": "8.5B (+1B backed by same lock)",
+      "m1Supply": "8.5B",
+      "pair": "DC/M1 reserves 1B/1B at par (blk 65)"
+    },
+    "peg": "1 DC = 1 M1 (quote currency at par)"
+  }
 }
