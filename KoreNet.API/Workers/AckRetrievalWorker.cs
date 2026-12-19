@@ -226,7 +226,10 @@ public sealed class AckRetrievalWorker : BackgroundService
                 // defect would permanently abandon payments the rail may have
                 // already answered.
                 attempted++;
+<<<<<<< origin/main
                 retrieval.LastAttemptAtUtc = DateTime.UtcNow;
+=======
+>>>>>>> e825439803fa980310c513c4d8e9dcba54a47a0f
 
                 GpiStatusProbe? probe = null;
                 var railQueried = false;
@@ -235,7 +238,12 @@ public sealed class AckRetrievalWorker : BackgroundService
                     try
                     {
                         var info = await gpi.TrackPaymentAsync(txn.Uetr!);
+<<<<<<< origin/main
                         railQueried = true;
+=======
+                        retrieval.Attempts++;
+                        retrieval.LastAttemptAtUtc = DateTime.UtcNow;
+>>>>>>> e825439803fa980310c513c4d8e9dcba54a47a0f
                         if (info is not null && !string.IsNullOrWhiteSpace(info.Status))
                         {
                             probe = new GpiStatusProbe(

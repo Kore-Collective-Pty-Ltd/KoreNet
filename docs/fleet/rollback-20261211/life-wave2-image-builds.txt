@@ -1,0 +1,6 @@
+# LIFE wave-2 image build evidence. Images are digest-pinned in the wave-2 deployment manifests.
+# ACR registry: korenetsacr.azurecr.io
+
+livinci-orchestrator run=dfc7t tag=life-wave2-20261211 digest=sha256:6809c6e357542f13842bbf2def990f9439636b61a3f5f9a08dd639182ee29b3c image=korenetsacr.azurecr.io/livinci-orchestrator:life-wave2-20261211@sha256:6809c6e357542f13842bbf2def990f9439636b61a3f5f9a08dd639182ee29b3c
+qsm-relay run=dfc5n tag=life-wave2-20261211 digest=sha256:1178eec8d8ceefbf7bb1b9dfb908bc4d69de7f75038e0e6d149eb743d4dbe9bb image=korenetsacr.azurecr.io/qsm-relay:life-wave2-20261211@sha256:1178eec8d8ceefbf7bb1b9dfb908bc4d69de7f75038e0e6d149eb743d4dbe9bb
+teams-inbound-responder run=dfc6w tag=life-wave2-20261211 digest=sha256:949380ab6560d617bb382ec615eda31b5425f0c6a6f24adbd78ceb677b4f11ba image=korenetsacr.azurecr.io/korenet/teams-inbound-responder:life-wave2-20261211@sha256:949380ab6560d617bb382ec615eda31b5425f0c6a6f24adbd78ceb677b4f11ba

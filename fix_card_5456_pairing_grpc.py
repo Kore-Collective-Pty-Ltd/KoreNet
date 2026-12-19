@@ -2,7 +2,11 @@
 """
 Fix Card 5456 Pairing - gRPC Implementation with LICK Authentication
 =====================================================================
+<<<<<<< origin/main
 Capitec card 401600XXXXXX5456 is declining because the pairing was done via
+=======
+Capitec card 4016000013075456 is declining because the pairing was done via
+>>>>>>> e825439803fa980310c513c4d8e9dcba54a47a0f
 MorrisonHandler which only creates audit logs, not database records.
 
 This script creates proper BankAccountPairing database records via gRPC linking:
@@ -47,7 +51,11 @@ class Card5456PairingFixGRPC:
         self.vault_id = "1560706447"
         self.card_account_number = "1053597150"
         self.vault_account_number = "1560706447"
+<<<<<<< origin/main
         self.card_number = "401600XXXXXX5456"
+=======
+        self.card_number = "4016000013075456"
+>>>>>>> e825439803fa980310c513c4d8e9dcba54a47a0f
         self.bank_name = "Capitec Bank Limited"
         self.swift_code = "CABLZAJJ"
         self.branch_code = "470010"
@@ -267,7 +275,11 @@ class Card5456PairingFixGRPC:
         """Execute the complete pairing fix via gRPC"""
         print("🔧 CARD 5456 PAIRING FIX (gRPC + LICK)")
         print("=" * 80)
+<<<<<<< origin/main
         print(f"Card: 401600XXXXXX5456 (****5456)")
+=======
+        print(f"Card: 4016000013075456 (****5456)")
+>>>>>>> e825439803fa980310c513c4d8e9dcba54a47a0f
         print(f"Issue: Missing BankAccountPairing database records")
         print(f"Fix: Create database pairings via gRPC with LICK auth")
         print(f"Method: gRPC to {DIRECT_IP}:{GRPC_PORT_INSECURE}")

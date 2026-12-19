@@ -11,6 +11,9 @@ Connection string resolution precedence (fail-closed — empty means no DB):
     -> ConnectionStrings__SqlConnection / ConnectionStrings__FabricSqlDb
        / ConnectionStrings__KoreNetDb
     -> SQL_SERVER + SQL_DATABASE pair
+    -> KORENET_PG_CONNECTION_STRING (DEPRECATED legacy secret name; honoured
+       only when it holds an Azure SQL / SQL Server connection string, with a
+       deprecation warning — PostgreSQL-shaped values are ignored)
 """
 
 # W20-BOOL truthNote: sync-gate DDL defaults and seed statements de-fabricated
@@ -20,10 +23,13 @@ Connection string resolution precedence (fail-closed — empty means no DB):
 
 from __future__ import annotations
 
+import logging
 import os
 import re
 import struct
 import time
+
+_log = logging.getLogger(__name__)
 
 SYNC_LEDGER_MIGRATION_ID = "20260525_sync_ledger_gates"
 
@@ -402,7 +408,7 @@ DEFAULT_RAILS = (
 CITIBANK_PACS008_SERVICE = "citibank-pacs008-sovereign-stack"
 MORGAN_STANLEY_PACS008_SERVICE = "morgan-stanley-pacs008-sovereign-stack"
 
-# Canonical Azure SQL targets (was: korenetprog.postgres.database.azure.com).
+# Canonical Azure SQL targets (was: the retired korenetprog Azure PG server).
 KORENET_SQL_HOST = os.environ.get(
     "KORENET_SQL_SERVER", "korenet-sql-san-prod.database.windows.net"
 )
@@ -414,9 +420,9 @@ _SQL_COPT_SS_ACCESS_TOKEN = 1256  # SQL_COPT_SS_ACCESS_TOKEN (ODBC attestation a
 # Backwards-compatible name kept for callers that referenced the PG host const.
 KORENET_PROG_HOST = KORENET_SQL_HOST
 
-# Connection string env precedence. KORENET_PG_CONNECTION_STRING /
-# POSTGRES_CONNECTION_STRING are intentionally NOT read anymore — PostgreSQL
-# has been retired.
+# Connection string env precedence. POSTGRES_CONNECTION_STRING is NOT read —
+# PostgreSQL has been retired. KORENET_PG_CONNECTION_STRING is read only as a
+# DEPRECATED last-resort alias (see _DEPRECATED_SQL_CONNSTRING_ENV_KEYS).
 _SQL_CONNSTRING_ENV_KEYS = (
     "KORENET_SQL_CONNECTION_STRING",
     "SQL_CONNECTION_STRING",
@@ -432,6 +438,22 @@ _LEGACY_PG_HOST_MARKERS = (
     "pg-korenet-edge-",
     "postgres.database.azure.com",
 )
+
+# Deprecated legacy env name. Some deployments re-pointed the PG-named secret
+# at the Azure SQL connection string; honour it ONLY when the value is SQL
+# Server shaped, and warn so operators rename it to
+# KORENET_SQL_CONNECTION_STRING. A PostgreSQL-shaped value is never used.
+_DEPRECATED_SQL_CONNSTRING_ENV_KEYS = ("KORENET_PG_CONNECTION_STRING",)
+
+_SQL_SERVER_CONNSTRING_KEYS = (
+    "server",
+    "data source",
+    "addr",
+    "address",
+    "network address",
+)
+
+_DEPRECATION_LOGGED: set[str] = set()
 
 _TOKEN_PROVIDER = None
 
@@ -494,12 +516,71 @@ def normalize_sql_host(host: str) -> str:
     return h
 
 
+def is_sql_server_connection_string(raw: str) -> bool:
+    """True when *raw* is an Azure SQL / SQL Server connection string.
+
+    Accepts ADO/ODBC key=value strings carrying a server key (``Server=`` /
+    ``Data Source=`` / ``Address=``) and ``mssql://`` / ``sqlserver://`` /
+    ``jdbc:sqlserver://`` URLs. Rejects PostgreSQL URLs, PG-driver-style
+    ``Host=``/``Username=`` strings and any retired PG host marker.
+    """
+    value = (raw or "").strip()
+    if not value:
+        return False
+    lowered = value.lower()
+    if "postgres" in lowered or any(m in lowered for m in _LEGACY_PG_HOST_MARKERS):
+        return False
+    if lowered.startswith(("mssql://", "sqlserver://", "jdbc:sqlserver://")):
+        return True
+    keys = {
+        pair.partition("=")[0].strip().lower()
+        for pair in value.split(";")
+        if "=" in pair
+    }
+    if "host" in keys or "username" in keys:
+        return False
+    return bool(keys.intersection(_SQL_SERVER_CONNSTRING_KEYS))
+
+
+def _warn_deprecated_env_once(key: str, message: str) -> None:
+    if key in _DEPRECATION_LOGGED:
+        return
+    _DEPRECATION_LOGGED.add(key)
+    _log.warning(message, key)
+
+
+def _deprecated_sql_connection_string() -> str:
+    """Last-resort read of the DEPRECATED ``KORENET_PG_CONNECTION_STRING`` name.
+
+    Returned only when the value is SQL Server shaped (the secret was re-pointed
+    at Azure SQL); PostgreSQL-shaped values are ignored so callers fail closed.
+    """
+    for key in _DEPRECATED_SQL_CONNSTRING_ENV_KEYS:
+        value = os.environ.get(key, "").strip()
+        if not value:
+            continue
+        if is_sql_server_connection_string(value):
+            _warn_deprecated_env_once(
+                key,
+                "%s is DEPRECATED; it holds an Azure SQL connection string and is "
+                "honoured as a fallback — rename it to KORENET_SQL_CONNECTION_STRING",
+            )
+            return value
+        _warn_deprecated_env_once(
+            key,
+            "%s is set but is not an Azure SQL / SQL Server connection string; "
+            "ignored (PostgreSQL is retired — set KORENET_SQL_CONNECTION_STRING)",
+        )
+    return ""
+
+
 def resolve_sql_connection_string() -> str:
     """Resolve the canonical SQL connection string from the environment.
 
     Precedence: KORENET_SQL_CONNECTION_STRING -> SQL_CONNECTION_STRING ->
     ConnectionStrings__SqlConnection / ConnectionStrings__FabricSqlDb /
-    ConnectionStrings__KoreNetDb -> SQL_SERVER + SQL_DATABASE pair.
+    ConnectionStrings__KoreNetDb -> SQL_SERVER + SQL_DATABASE pair ->
+    KORENET_PG_CONNECTION_STRING (DEPRECATED; SQL Server shaped values only).
     Returns "" when nothing is configured (callers fail closed).
     """
     for key in _SQL_CONNSTRING_ENV_KEYS:
@@ -508,7 +589,7 @@ def resolve_sql_connection_string() -> str:
             return value
     server = os.environ.get("SQL_SERVER", "").strip()
     if not server:
-        return ""
+        return _deprecated_sql_connection_string()
     database = (
         os.environ.get("SQL_DATABASE", "").strip() or KORENET_SQL_DATABASE_DEFAULT
     )
@@ -887,7 +968,11 @@ def seed_service_sync_gates_sql(
 
 
 class UndefinedTableError(Exception):
+<<<<<<< origin/main
     """SQLSTATE 42S02 — table/view not found."""
+=======
+    """SQLSTATE 42S02 — table/view not found (legacy UndefinedTableError parity)."""
+>>>>>>> e825439803fa980310c513c4d8e9dcba54a47a0f
 
 
 def _retranslate_error(exc: Exception):
@@ -928,7 +1013,11 @@ async def _run_with_retry(fn, *, attempts: int = 4):
 
 
 class _AsyncSqlConn:
+<<<<<<< origin/main
     """Asynchronous SQL adapter over a synchronous pyodbc connection.
+=======
+    """Async adapter (legacy async-driver call surface) over a pyodbc connection.
+>>>>>>> e825439803fa980310c513c4d8e9dcba54a47a0f
 
     Provides the ``fetch``/``fetchval``/``execute``/``executemany``/
     ``transaction()``/``close`` surface used by async callers. Positional
@@ -1074,7 +1163,11 @@ class _AsyncSqlConn:
 
 
 class _AsyncTxn:
+<<<<<<< origin/main
     """Minimal asynchronous transaction context over pyodbc."""
+=======
+    """Minimal async ``conn.transaction()`` stand-in over pyodbc."""
+>>>>>>> e825439803fa980310c513c4d8e9dcba54a47a0f
 
     def __init__(self, wrapper: _AsyncSqlConn):
         self._wrapper = wrapper
@@ -1097,9 +1190,15 @@ class _AsyncTxn:
 async def sql_connect(raw: str, *, database: str | None = None, timeout: float = 60.0):
     """Compatibility shim: async call surface backed by pyodbc.
 
+<<<<<<< origin/main
     Returns an :class:`_AsyncSqlConn` with
     ``fetch``/``fetchval``/``execute``/``executemany``/``transaction()``.
     ``$n`` params are translated to ``?``.
+=======
+    Returns an :class:`_AsyncSqlConn` — an async wrapper with
+    ``fetch``/``fetchval``/``execute``/``executemany``/``transaction()`` so
+    ported callers keep working. ``$n`` params are translated to ``?``.
+>>>>>>> e825439803fa980310c513c4d8e9dcba54a47a0f
     """
     conn = await _run_with_retry(lambda: pyodbc_connect(raw, database=database))
     return _AsyncSqlConn(conn)

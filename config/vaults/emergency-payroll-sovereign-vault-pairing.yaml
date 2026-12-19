@@ -47,21 +47,21 @@ vaults:
   - vault_id: STANDBANK_ZAR_CORRIDOR
     currency: ZAR
     role: payroll_execution_corridor
-    state: ACTIVE
+    state: DISABLED
     ssi_ref: KORE-STD-SETTLEMENT-ZAR-001
     swift_bic: SBZAZAJJ
     bank_name: Standard Bank
-    account_ref: "421058796"
-    treasury_account_id: SOV-SBZAZAJJ-421058796
+    account_ref: ""
+    treasury_account_id: ""
     rails:
       - RTGS
       - EFT
     kip_onboarding_required: true
     bankProvision:
-      status: BANK_CHANNEL_PROVISIONED
+      status: BANK_CHANNEL_DISABLED
       nostro_ref: NOSTRO-STD-ZAR-001
       liquidity_pool_id: POOL-SBZAZAJJ
-      open_banking_sync: true
+      open_banking_sync: false
       overdraft_limit_zar: 50000000
       provisioned_at_utc: "2026-05-20T12:00:00Z"
       evidence_ref: deployments/sovereign_evidence/kip_standard_bank/KIP-STD-20260520-FDD9E4B3
@@ -633,7 +633,7 @@ rails:
 coreLedgerPairing:
   signatoryName: Bryan Maiden
   signatureAccountId: KORE-OPS-1-STD
-  treasuryAccountId: SOV-SBZAZAJJ-421058796
+  treasuryAccountId: ""
   treasuryVaultId: STANDBANK_ZAR_CORRIDOR
   swiftCode: SBZAZAJJ
   pairingConfig: config/coreledger/bryan-maiden-standard-treasury-pairing.yaml

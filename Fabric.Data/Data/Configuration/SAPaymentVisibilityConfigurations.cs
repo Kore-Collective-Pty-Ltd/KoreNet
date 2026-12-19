@@ -2,7 +2,7 @@
 // private PostgreSQL schema ("sa_visibility") into the shared Fabric store.
 //
 // Provider ports:
-//   UseIdentityAlwaysColumn() (legacy PG) -> ValueGeneratedOnAdd() (SQL Server IDENTITY)
+//   UseIdentityAlwaysColumn() (Npgsql) -> ValueGeneratedOnAdd() (SQL Server IDENTITY)
 //   jsonb                              -> nvarchar(max)
 //   HasDefaultValueSql("CURRENT_TIMESTAMP") -> HasDefaultValueSql("SYSUTCDATETIME()")
 //     (UTC semantics preserved; Postgres CURRENT_TIMESTAMP was timestamptz)

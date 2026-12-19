@@ -1,4 +1,6 @@
 {
+  "manifestVersion": "1.0",
+  "revocationState": "Active",
   "pairingId": "BAP-BBLBBDDH-KORE-SOV-BD-001",
   "bankNodeId": "bangladesh-bank",
   "edgeNodeId": "bangladesh-bank-agent-node",

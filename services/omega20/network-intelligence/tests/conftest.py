@@ -30,7 +30,7 @@ def paths():
         NetworkPath(
             source="app",
             dest="db",
-            port=1433,
+            port=5432,
             allowed=True,
             required=True,
             allowlisted=True,

@@ -1,0 +1,124 @@
+# =============================================================================
+# KoreNet Azure SQL Host (Omega certification registry) - NetworkPolicy
+# =============================================================================
+# Audit finding F15: the certification host previously ran with no network
+# policy at all. This manifest is default-deny for BOTH ingress and egress on
+# the host pods only.
+#
+# The policy selects ONLY pods labelled `app: korenet-azuresql-host`. The
+# `default` namespace is shared with other workloads; because NetworkPolicy is
+# strictly additive per-pod, this manifest cannot affect any other deployment
+# in the namespace — it never selects their pods.
+#
+# Ingress model:
+#   - gRPC (8081) and health (8080) consumers are in-cluster pods spread across
+#     namespaces (e.g. korenet-workers in `korenet` call
+#     korenet-azuresql-host.default.svc.cluster.local:8081), so in-cluster pod
+#     traffic is allowed on both ports.
+#   - kubelet liveness/readiness probes (/healthz, /readyz on 8080) originate
+#     from NODE IPs, not pod IPs — pod/namespace selectors can never match
+#     them. They are allowed via an ipBlock covering RFC1918 private space,
+#     which is where the AKS node VNet lives. The ClusterIP Service means this
+#     ipBlock is unreachable from outside the VNet in practice.
+#
+# Egress model:
+#   - DNS to kube-dns in kube-system (udp/tcp 53).
+#   - tcp/1433 to the internet: Azure SQL
+#     (korenet-sql-san-prod.database.windows.net) is a public-endpoint PaaS.
+#     Label selectors cannot express Azure PaaS endpoints, so an ipBlock of
+#     0.0.0.0/0 with RFC1918 excluded is used — the port restriction is the
+#     control, matching repo convention (see edge-nodes/umbrella-controlplane).
+#   - tcp/443 to the internet: Azure Key Vault (vault.azure.net), Entra ID
+#     (login.microsoftonline.com) and the instance metadata/token endpoints
+#     required by workload-identity token acquisition.
+#
+# NOTE: enforcement requires a network-policy-capable CNI (Azure NPM / Calico).
+# Where the CNI does not enforce NetworkPolicy this manifest is a safe no-op.
+# =============================================================================
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: korenet-azuresql-host
+  namespace: default
+  labels:
+    app: korenet-azuresql-host
+    app.kubernetes.io/name: korenet-azuresql-host
+    app.kubernetes.io/part-of: korenet
+    component: network-security
+spec:
+  podSelector:
+    matchLabels:
+      # Selects ONLY the certification host pods. Other workloads in the
+      # shared `default` namespace do not carry this label and are unaffected.
+      app: korenet-azuresql-host
+  policyTypes:
+    - Ingress
+    - Egress
+  ingress:
+    # In-cluster consumers: certification callers live in several namespaces
+    # (korenet-workers in `korenet`, plus future fleet callers). Any in-cluster
+    # pod may reach the health and gRPC surfaces — nothing outside the cluster
+    # can use this rule because pod selectors only match cluster pods.
+    - from:
+        - namespaceSelector: {}
+          podSelector: {}
+      ports:
+        - protocol: TCP
+          port: 8080
+        - protocol: TCP
+          port: 8081
+    # kubelet probes come from node IPs in the AKS VNet, not from pods, so the
+    # rule above can never match them. RFC1918-only ipBlock covers the node
+    # network while excluding all public space. Port 8080 only — probes never
+    # touch gRPC.
+    - from:
+        - ipBlock:
+            cidr: 10.0.0.0/8
+        - ipBlock:
+            cidr: 172.16.0.0/12
+        - ipBlock:
+            cidr: 192.168.0.0/16
+      ports:
+        - protocol: TCP
+          port: 8080
+  egress:
+    # DNS resolution against kube-dns / CoreDNS in kube-system.
+    - to:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: kube-system
+          podSelector:
+            matchLabels:
+              k8s-app: kube-dns
+      ports:
+        - protocol: UDP
+          port: 53
+        - protocol: TCP
+          port: 53
+    # Azure SQL (korenet-sql-san-prod.database.windows.net:1433). Azure SQL is
+    # a public-endpoint PaaS — selectors cannot express it, so the control is
+    # the port: tcp/1433 only, to public space (RFC1918 excluded so this rule
+    # can never be used to reach in-cluster or VNet resources).
+    - to:
+        - ipBlock:
+            cidr: 0.0.0.0/0
+            except:
+              - 10.0.0.0/8
+              - 172.16.0.0/12
+              - 192.168.0.0/16
+      ports:
+        - protocol: TCP
+          port: 1433
+    # HTTPS to Azure PaaS control planes: Key Vault (vault.azure.net) for the
+    # CSI secret sync, Entra ID (login.microsoftonline.com) for workload-
+    # identity token acquisition. Same public-only ipBlock reasoning as above.
+    - to:
+        - ipBlock:
+            cidr: 0.0.0.0/0
+            except:
+              - 10.0.0.0/8
+              - 172.16.0.0/12
+              - 192.168.0.0/16
+      ports:
+        - protocol: TCP
+          port: 443

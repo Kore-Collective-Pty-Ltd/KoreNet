@@ -303,6 +303,7 @@ def test_readyz_degraded_lists_unmet_requirements(monkeypatch):
     assert "ICI_WEBHOOK_SECRET" in resp.content["unmetRequirements"]
 
 
+<<<<<<< origin/main
 def test_statement_doc_error_accepts_valid_statement():
     doc = forward.build_statement_doc(
         "STANDARD_BANK", "agent-sb",
@@ -386,3 +387,79 @@ def test_replay_payload_envelope_resolves_account_and_amount():
     assert doc["entries"][0]["amount"] == "42.50"
     assert doc["entries"][0]["creditDebit"] == "CRDT"
     assert forward.statement_doc_error(doc) is None
+=======
+# --- Hold-store persistence (2026-12-11 restart-loss fix) -------------------
+
+
+@pytest.fixture
+def _hold_store_env(monkeypatch, tmp_path):
+    path = tmp_path / "holds.json"
+    monkeypatch.setenv("HOLD_STORE_PATH", str(path))
+    app_module._state.reservations.clear()
+    app_module._state.blocks.clear()
+    app_module._state.hold_store_error = None
+    yield path
+    app_module._state.reservations.clear()
+    app_module._state.blocks.clear()
+    app_module._state.hold_store_error = None
+
+
+def test_persist_then_load_roundtrip_restores_holds(_hold_store_env):
+    record = {
+        "holdId": "CSRB-SMBC-ESCROW-ALLOC-212", "kind": "block",
+        "status": "ACTIVE", "account": "SUBLEDGER-X", "amount": "100.00",
+        "currency": "USD", "inFavourOf": "Koichi Tsuda",
+    }
+    app_module._state.blocks[record["holdId"]] = record
+    app_module._persist_holds()
+    assert _hold_store_env.exists()
+    assert app_module._state.hold_store_error is None
+
+    app_module._state.blocks.clear()
+    assert app_module._state.blocks == {}
+    app_module._load_holds()
+    assert app_module._state.blocks[record["holdId"]]["status"] == "ACTIVE"
+    assert app_module._state.blocks[record["holdId"]]["amount"] == "100.00"
+
+
+def test_persisted_release_state_survives_reload(_hold_store_env):
+    record = {
+        "holdId": "H1", "kind": "reservation", "status": "RELEASED",
+        "account": "A", "amount": "1.00", "currency": "USD",
+        "releasedAt": "2026-12-11T00:00:00+00:00",
+    }
+    app_module._state.reservations["H1"] = record
+    app_module._persist_holds()
+    app_module._state.reservations.clear()
+    app_module._load_holds()
+    assert app_module._state.reservations["H1"]["status"] == "RELEASED"
+
+
+def test_corrupt_store_is_surfaced_not_masked(_hold_store_env):
+    _hold_store_env.write_text("{not json")
+    app_module._load_holds()
+    assert app_module._state.hold_store_error is not None
+    assert "load failed" in app_module._state.hold_store_error
+    # the corrupt file is preserved for forensics
+    assert _hold_store_env.exists()
+    # and the in-memory store stays empty rather than reading as authoritative
+    assert app_module._state.blocks == {}
+
+
+def test_empty_path_disables_persistence(monkeypatch):
+    monkeypatch.setenv("HOLD_STORE_PATH", "")
+    app_module._state.blocks["X"] = {"holdId": "X", "status": "ACTIVE"}
+    app_module._persist_holds()  # must be a no-op, no exception
+    app_module._state.blocks.clear()
+
+
+def test_readyz_degraded_on_hold_store_error(monkeypatch):
+    monkeypatch.setenv("KORENET_BANK_KEY", "SMBC")
+    monkeypatch.setenv("ICI_WEBHOOK_SECRET", SECRET)
+    app_module._config = None
+    app_module._state.hold_store_error = "load failed: boom"
+    resp = _run(app_module.readyz())
+    assert resp.content["degraded"] is True
+    assert resp.content["holdStoreError"] == "load failed: boom"
+    app_module._state.hold_store_error = None
+>>>>>>> e825439803fa980310c513c4d8e9dcba54a47a0f

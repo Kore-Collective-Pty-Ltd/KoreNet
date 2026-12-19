@@ -1,0 +1,29 @@
+# LIFE wave-2 rollout preflight evidence
+# Cluster: akskoreneet / resource group korenetprod
+# Captured read-only on 2026-12-12. No secret values were printed or copied.
+
+Live image/replica baseline:
+- default/livinci-orchestrator: korenetsacr.azurecr.io/livinci-orchestrator:77.7.7-lick, 2/2 ready
+- korenet/qsm-relay: korenetsacr.azurecr.io/qsm-relay@sha256:31151f26949159871f903b0d944b1c4a0db7be4abde59d10354868df7d1c43a7, 2/2 ready
+- korenet-copilot/teams-inbound-responder: korenetsacr.azurecr.io/korenet/teams-inbound-responder@sha256:d2b56cdcedadf10a5725716b8ab231ad5c3e0bba3e649029e764a6d1023d4c66, 1/1 ready
+
+Live env drift before wave 2:
+- livinci-orchestrator had LICK__HmacKey but no FLEET_AGENT_* / SERVICE_BUS_NAMESPACE_FQDN wave-2 env.
+- qsm-relay had no FLEET_AGENT_* / LICK_HMAC_KEY / SERVICE_BUS_NAMESPACE_FQDN wave-2 env.
+- teams-inbound-responder had SERVICE_BUS_NAMESPACE_FQDN but no FLEET_AGENT_* / KORE_LICK_HMAC_KEY env; volumes contained only tmp.
+
+Secret presence checks (presence only, values never read):
+- default/korenet-secrets: KORE_LICK_HMAC_KEY present, KORE-LICK-HMAC-KEY present, azure-servicebus-connection-string present
+- korenet/korenet-secrets: KORE_LICK_HMAC_KEY present, KORE-LICK-HMAC-KEY present, azure-servicebus-connection-string present
+- korenet-copilot/korenet-secrets: KORE_LICK_HMAC_KEY present, CRM_PAYROLL_SERVICE_KEY present, azure-servicebus-connection-string present
+- korenet-copilot/mcp-graph-signing: KORE_LICK_HMAC_KEY present
+- Key Vault koreconfigsa/KORE-LICK-HMAC-KEY present
+- Key Vault koreconfigsa/CRM-PAYROLL-SERVICE-KEY missing-or-inaccessible; CRM CSI migration therefore remains outside wave-2 scope
+
+Scoped runbook validation:
+- RB-FLEET-LIFE-WAVE2-ROLLOUT-001 strategic-merge patches were generated from the reviewed manifests.
+- Kubernetes server-side dry-run passed for all three target Deployments on 2026-12-12:
+  - deployment.apps/livinci-orchestrator
+  - deployment.apps/qsm-relay
+  - deployment.apps/teams-inbound-responder
+- No persistent mutation was made; dry-run validation only.

@@ -12,15 +12,15 @@ Features:
 - ConfigMap validation and synchronization
 """
 
-import os
-import sys
 import json
-import time
-import subprocess
 import logging
+import os
+import subprocess
+import sys
+import time
+from dataclasses import asdict, dataclass
 from datetime import datetime, timezone
-from typing import Dict, List, Optional, Tuple, Any
-from dataclasses import dataclass, asdict
+from typing import Any, Dict, List, Optional, Tuple
 
 logging.basicConfig(
     level=logging.INFO, format="%(asctime)s | %(levelname)s | %(message)s"
@@ -115,7 +115,6 @@ class MasterDeploymentValidator:
         # korenet-secrets / sql-connection-string, checked in _check_secrets);
         # there is no in-cluster database Service to require.
         required_services = [
-            "korenet-postgresql",
             "korenet-rabbitmq",
             "korenet-redis-master",
         ]

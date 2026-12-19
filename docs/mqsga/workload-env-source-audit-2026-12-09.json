@@ -1,0 +1,1105 @@
+{
+  "generated_utc": "2026-12-09T17:55:29Z",
+  "azuresql": {
+    "image": "korenetsacr.azurecr.io/korenet-azuresql-host@sha256:127f268cc166fecde0702246ed8190af2aec86542896828fe46bb661d066bd71",
+    "env_source_counts": {
+      "literal": 22,
+      "secretKeyRef": 7
+    },
+    "env_sources": [
+      {
+        "name": "ALPHAOMEGA_ENABLED",
+        "source": "literal",
+        "ref": ""
+      },
+      {
+        "name": "APEX_SOVEREIGN_MODE",
+        "source": "literal",
+        "ref": ""
+      },
+      {
+        "name": "ENHANCED_INTEGRATION",
+        "source": "literal",
+        "ref": ""
+      },
+      {
+        "name": "ENTERPRISE_MODE",
+        "source": "literal",
+        "ref": ""
+      },
+      {
+        "name": "EXPERT_MODE",
+        "source": "literal",
+        "ref": ""
+      },
+      {
+        "name": "GRANDMASTER_MODE",
+        "source": "literal",
+        "ref": ""
+      },
+      {
+        "name": "LICK_VARIANT_OMEGA_ULTRA_PRIME_INFINITY_ENABLED",
+        "source": "literal",
+        "ref": ""
+      },
+      {
+        "name": "MILITARY_MODE",
+        "source": "literal",
+        "ref": ""
+      },
+      {
+        "name": "MILITARY_SOVEREIGN_MODE",
+        "source": "literal",
+        "ref": ""
+      },
+      {
+        "name": "OMEGA777_ENABLED",
+        "source": "literal",
+        "ref": ""
+      },
+      {
+        "name": "OMEGA_ULTRA_PRIME_INFINITY_ENABLED",
+        "source": "literal",
+        "ref": ""
+      },
+      {
+        "name": "OMNIVERSAL_WORKLOAD_EXPERT",
+        "source": "literal",
+        "ref": ""
+      },
+      {
+        "name": "ORCHESTRATED_MODE",
+        "source": "literal",
+        "ref": ""
+      },
+      {
+        "name": "PRIMEVAL_MODE",
+        "source": "literal",
+        "ref": ""
+      },
+      {
+        "name": "PRIMEVAL_SOVEREIGN_MODE",
+        "source": "literal",
+        "ref": ""
+      },
+      {
+        "name": "QUANTUM_GLOBAL_AUDIT",
+        "source": "literal",
+        "ref": ""
+      },
+      {
+        "name": "QUANTUM_GLOBAL_AUDIT_ENABLED",
+        "source": "literal",
+        "ref": ""
+      },
+      {
+        "name": "QUANTUM_MODE",
+        "source": "literal",
+        "ref": ""
+      },
+      {
+        "name": "SOVEREIGN_APEX_MODE",
+        "source": "literal",
+        "ref": ""
+      },
+      {
+        "name": "WORLD_MODE",
+        "source": "literal",
+        "ref": ""
+      },
+      {
+        "name": "ORCHESTRATION_LEVEL",
+        "source": "literal",
+        "ref": ""
+      },
+      {
+        "name": "KORENET_SQL_CONNECTION_STRING",
+        "source": "secretKeyRef",
+        "ref": "korenet-secrets"
+      },
+      {
+        "name": "ASPNETCORE_ENVIRONMENT",
+        "source": "literal",
+        "ref": ""
+      },
+      {
+        "name": "OMEGA_SEAL_SIGNER_ID",
+        "source": "secretKeyRef",
+        "ref": "omega-certification-signers"
+      },
+      {
+        "name": "OMEGA_SEAL_KEY_B64",
+        "source": "secretKeyRef",
+        "ref": "omega-certification-signers"
+      },
+      {
+        "name": "MQSGA_SIGNER_ID",
+        "source": "secretKeyRef",
+        "ref": "omega-certification-signers"
+      },
+      {
+        "name": "MQSGA_SEAL_KEY_B64",
+        "source": "secretKeyRef",
+        "ref": "omega-certification-signers"
+      },
+      {
+        "name": "VECTOR_ZULU_JWT_SECRET",
+        "source": "secretKeyRef",
+        "ref": "korenet-api-vector-zulu-credentials"
+      },
+      {
+        "name": "VECTOR_ZULU_LICK_KEY",
+        "source": "secretKeyRef",
+        "ref": "korenet-api-vector-zulu-credentials"
+      }
+    ],
+    "literal_sensitive_names": []
+  },
+  "omega_engine": {
+    "image": "korenetsacr.azurecr.io/omega-engine:7.7.8-omega777",
+    "env_source_counts": {
+      "literal": 126,
+      "secretKeyRef": 26
+    },
+    "env_sources": [
+      {
+        "name": "OMEGA_KUBECTL_PATH",
+        "source": "literal",
+        "ref": ""
+      },
+      {
+        "name": "KUBECONFIG",
+        "source": "literal",
+        "ref": ""
+      },
+      {
+        "name": "Omega__DesiredState__LiveFeedEnabled",
+        "source": "literal",
+        "ref": ""
+      },
+      {
+        "name": "Omega__ScaleControl__InstructionDirectory",
+        "source": "literal",
+        "ref": ""
+      },
+      {
+        "name": "Omega__SqlServer",
+        "source": "literal",
+        "ref": ""
+      },
+      {
+        "name": "Omega__SqlDatabase",
+        "source": "literal",
+        "ref": ""
+      },
+      {
+        "name": "Omega__KoreChainRpc",
+        "source": "literal",
+        "ref": ""
+      },
+      {
+        "name": "Omega__AnchorContract",
+        "source": "literal",
+        "ref": ""
+      },
+      {
+        "name": "Omega__AnchorChainId",
+        "source": "literal",
+        "ref": ""
+      },
+      {
+        "name": "Omega__AnchorSignerKey",
+        "source": "secretKeyRef",
+        "ref": "korenet-secrets"
+      },
+      {
+        "name": "LICK__HmacKey",
+        "source": "secretKeyRef",
+        "ref": "korenet-secrets"
+      },
+      {
+        "name": "ASPNETCORE_ENVIRONMENT",
+        "source": "literal",
+        "ref": ""
+      },
+      {
+        "name": "DOTNET_ENVIRONMENT",
+        "source": "literal",
+        "ref": ""
+      },
+      {
+        "name": "ConnectionStrings__LedgerFinalityDb",
+        "source": "secretKeyRef",
+        "ref": "korenet-secrets"
+      },
+      {
+        "name": "ServiceBus__Namespace",
+        "source": "literal",
+        "ref": ""
+      },
+      {
+        "name": "ServiceBus__TopicName",
+        "source": "literal",
+        "ref": ""
+      },
+      {
+        "name": "ServiceBus__SubscriptionName",
+        "source": "literal",
+        "ref": ""
+      },
+      {
+        "name": "Lick__SecretKey",
+        "source": "secretKeyRef",
+        "ref": "korenet-secrets"
+      },
+      {
+        "name": "LedgerFinality__PreNoticeHours",
+        "source": "literal",
+        "ref": ""
+      },
+      {
+        "name": "LedgerFinality__RegulatorBundleHours",
+        "source": "literal",
+        "ref": ""
+      },
+      {
+        "name": "LedgerFinality__TreasuryRecallHours",
+        "source": "literal",
+        "ref": ""
+      },
+      {
+        "name": "LedgerFinality__OperatorEmail",
+        "source": "literal",
+        "ref": ""
+      },
+      {
+        "name": "LedgerFinality__AutoExecutionEnabled",
+        "source": "literal",
+        "ref": ""
+      },
+      {
+        "name": "LedgerFinality__NoApprovalRequired",
+        "source": "literal",
+        "ref": ""
+      },
+      {
+        "name": "Enforcement__PostedNotSpendableNoHoldMode",
+        "source": "literal",
+        "ref": ""
+      },
+      {
+        "name": "Enforcement__PostedNotSpendableNoHoldSlaMinutes",
+        "source": "literal",
+        "ref": ""
+      },
+      {
+        "name": "Enforcement__PostedNotSpendableNoHoldEscalationTargets",
+        "source": "literal",
+        "ref": ""
+      },
+      {
+        "name": "Enforcement__PostedNotSpendableNoHoldServiceBusTopic",
+        "source": "literal",
+        "ref": ""
+      },
+      {
+        "name": "Enforcement__PostedNotSpendableNoHoldAutoEvidencePack",
+        "source": "literal",
+        "ref": ""
+      },
+      {
+        "name": "Enforcement__PostedNotSpendableNoHoldAuditLog",
+        "source": "literal",
+        "ref": ""
+      },
+      {
+        "name": "Enforcement__DestinationNotCreditedMode",
+        "source": "literal",
+        "ref": ""
+      },
+      {
+        "name": "Enforcement__DestinationNotCreditedSlaMinutes",
+        "source": "literal",
+        "ref": ""
+      },
+      {
+        "name": "Enforcement__DestinationNotCreditedEscalationTargets",
+        "source": "literal",
+        "ref": ""
+      },
+      {
+        "name": "Enforcement__DestinationNotCreditedServiceBusTopic",
+        "source": "literal",
+        "ref": ""
+      },
+      {
+        "name": "Enforcement__DestinationNotCreditedAutoEvidencePack",
+        "source": "literal",
+        "ref": ""
+      },
+      {
+        "name": "Enforcement__DestinationNotCreditedAuditLog",
+        "source": "literal",
+        "ref": ""
+      },
+      {
+        "name": "BLOCKCHAIN_MODE",
+        "source": "literal",
+        "ref": ""
+      },
+      {
+        "name": "NO_MOCKS",
+        "source": "literal",
+        "ref": ""
+      },
+      {
+        "name": "NO_STUBS",
+        "source": "literal",
+        "ref": ""
+      },
+      {
+        "name": "NO_SIMULATION",
+        "source": "literal",
+        "ref": ""
+      },
+      {
+        "name": "PRODUCTION_MODE",
+        "source": "literal",
+        "ref": ""
+      },
+      {
+        "name": "ORCHESTRATION_LEVEL",
+        "source": "literal",
+        "ref": ""
+      },
+      {
+        "name": "WORLD_MODE",
+        "source": "literal",
+        "ref": ""
+      },
+      {
+        "name": "EXPERT_MODE",
+        "source": "literal",
+        "ref": ""
+      },
+      {
+        "name": "ENTERPRISE_MODE",
+        "source": "literal",
+        "ref": ""
+      },
+      {
+        "name": "MILITARY_MODE",
+        "source": "literal",
+        "ref": ""
+      },
+      {
+        "name": "AUDIT_MODE",
+        "source": "literal",
+        "ref": ""
+      },
+      {
+        "name": "QUANTUM_MODE",
+        "source": "literal",
+        "ref": ""
+      },
+      {
+        "name": "LICK_ENABLED",
+        "source": "literal",
+        "ref": ""
+      },
+      {
+        "name": "LICK_SERVER_WIDE_ENABLED",
+        "source": "literal",
+        "ref": ""
+      },
+      {
+        "name": "LICK_VARIANT_ANY_ENABLED",
+        "source": "literal",
+        "ref": ""
+      },
+      {
+        "name": "LICK_VARIANT_UV_ENABLED",
+        "source": "literal",
+        "ref": ""
+      },
+      {
+        "name": "LICK_VARIANT_OMNIVIEW_ENABLED",
+        "source": "literal",
+        "ref": ""
+      },
+      {
+        "name": "LICK_VARIANT_OMEGA_CELESTIAL_ENABLED",
+        "source": "literal",
+        "ref": ""
+      },
+      {
+        "name": "LICK_VARIANT_OMEGA_ULTRA_PRIME_INFINITY_ENABLED",
+        "source": "literal",
+        "ref": ""
+      },
+      {
+        "name": "LICK_VARIANT_OMEGA_CELESTIAL_SOVEREIGN0_ENABLED",
+        "source": "literal",
+        "ref": ""
+      },
+      {
+        "name": "LICK_VARIANT_UNIVERSAL_ENABLED",
+        "source": "literal",
+        "ref": ""
+      },
+      {
+        "name": "LICK_VARIANT_SOVEREIGN_ENABLED",
+        "source": "literal",
+        "ref": ""
+      },
+      {
+        "name": "LICK_KEY_SIZE",
+        "source": "literal",
+        "ref": ""
+      },
+      {
+        "name": "LICK_ALGORITHM",
+        "source": "literal",
+        "ref": ""
+      },
+      {
+        "name": "LICK_FIPS_COMPLIANCE",
+        "source": "literal",
+        "ref": ""
+      },
+      {
+        "name": "LICK_HARDWARE_PROTECTED",
+        "source": "literal",
+        "ref": ""
+      },
+      {
+        "name": "LICK_BLOCKCHAIN_ANCHORING",
+        "source": "literal",
+        "ref": ""
+      },
+      {
+        "name": "LICK_GRPC_ENABLED",
+        "source": "literal",
+        "ref": ""
+      },
+      {
+        "name": "LICK_AUDIT_ENABLED",
+        "source": "literal",
+        "ref": ""
+      },
+      {
+        "name": "UV_ENABLED",
+        "source": "literal",
+        "ref": ""
+      },
+      {
+        "name": "UV_MODE_STANDARD",
+        "source": "literal",
+        "ref": ""
+      },
+      {
+        "name": "UV_MODE_ENHANCED",
+        "source": "literal",
+        "ref": ""
+      },
+      {
+        "name": "UV_MODE_MILITARY",
+        "source": "literal",
+        "ref": ""
+      },
+      {
+        "name": "UV_MODE_SOVEREIGN",
+        "source": "literal",
+        "ref": ""
+      },
+      {
+        "name": "UV_MODE_QUANTUM",
+        "source": "literal",
+        "ref": ""
+      },
+      {
+        "name": "UV_MODE_ENTERPRISE",
+        "source": "literal",
+        "ref": ""
+      },
+      {
+        "name": "UV_MODE_EXPERT",
+        "source": "literal",
+        "ref": ""
+      },
+      {
+        "name": "UV_MODE_WORLD",
+        "source": "literal",
+        "ref": ""
+      },
+      {
+        "name": "GRPC_ENABLED",
+        "source": "literal",
+        "ref": ""
+      },
+      {
+        "name": "HTTP2_ENABLED",
+        "source": "literal",
+        "ref": ""
+      },
+      {
+        "name": "MTLS_ENABLED",
+        "source": "literal",
+        "ref": ""
+      },
+      {
+        "name": "TLS_ENABLED",
+        "source": "literal",
+        "ref": ""
+      },
+      {
+        "name": "AI_ENABLED",
+        "source": "literal",
+        "ref": ""
+      },
+      {
+        "name": "KOREAI_ENABLED",
+        "source": "literal",
+        "ref": ""
+      },
+      {
+        "name": "DEVINAI_ENABLED",
+        "source": "literal",
+        "ref": ""
+      },
+      {
+        "name": "NVIDIA_AI_ENABLED",
+        "source": "literal",
+        "ref": ""
+      },
+      {
+        "name": "MICROSOFT_FABRIC_ENABLED",
+        "source": "literal",
+        "ref": ""
+      },
+      {
+        "name": "SENTINEL_ENABLED",
+        "source": "literal",
+        "ref": ""
+      },
+      {
+        "name": "SENTINEL_PERSONAS_ENABLED",
+        "source": "literal",
+        "ref": ""
+      },
+      {
+        "name": "SNIFFSNIFF_ENABLED",
+        "source": "literal",
+        "ref": ""
+      },
+      {
+        "name": "HUMMINGBIRD_ENABLED",
+        "source": "literal",
+        "ref": ""
+      },
+      {
+        "name": "EVENTGRID_ENABLED",
+        "source": "literal",
+        "ref": ""
+      },
+      {
+        "name": "SIGNALR_ENABLED",
+        "source": "literal",
+        "ref": ""
+      },
+      {
+        "name": "GFO_ENABLED",
+        "source": "literal",
+        "ref": ""
+      },
+      {
+        "name": "GFO_OPERATIONS",
+        "source": "literal",
+        "ref": ""
+      },
+      {
+        "name": "GFO_FORCED_INDEX_RESET",
+        "source": "literal",
+        "ref": ""
+      },
+      {
+        "name": "GFO_FORCED_NODE_RECALIBRATE",
+        "source": "literal",
+        "ref": ""
+      },
+      {
+        "name": "GFO_FORCED_FINALIZE",
+        "source": "literal",
+        "ref": ""
+      },
+      {
+        "name": "APO_PIPELINE_ENABLED",
+        "source": "literal",
+        "ref": ""
+      },
+      {
+        "name": "APO_VISIBLE",
+        "source": "literal",
+        "ref": ""
+      },
+      {
+        "name": "APO_DEPENDABLE",
+        "source": "literal",
+        "ref": ""
+      },
+      {
+        "name": "APO_AVAILABLE",
+        "source": "literal",
+        "ref": ""
+      },
+      {
+        "name": "APO_SPENDABLE",
+        "source": "literal",
+        "ref": ""
+      },
+      {
+        "name": "GBCC_MONITORING_ENABLED",
+        "source": "literal",
+        "ref": ""
+      },
+      {
+        "name": "GBCC_MODE",
+        "source": "literal",
+        "ref": ""
+      },
+      {
+        "name": "LICK_ENDPOINT",
+        "source": "literal",
+        "ref": ""
+      },
+      {
+        "name": "UV_ENDPOINT",
+        "source": "literal",
+        "ref": ""
+      },
+      {
+        "name": "SENTINEL_ENDPOINT",
+        "source": "literal",
+        "ref": ""
+      },
+      {
+        "name": "SNIFFSNIFF_ENDPOINT",
+        "source": "literal",
+        "ref": ""
+      },
+      {
+        "name": "HUMMINGBIRD_ENDPOINT",
+        "source": "literal",
+        "ref": ""
+      },
+      {
+        "name": "KOREROUTER_ENDPOINT",
+        "source": "literal",
+        "ref": ""
+      },
+      {
+        "name": "KOREORCHESTRATOR_ENDPOINT",
+        "source": "literal",
+        "ref": ""
+      },
+      {
+        "name": "KOREBRIDGE_ENDPOINT",
+        "source": "literal",
+        "ref": ""
+      },
+      {
+        "name": "KOREMESH_ENDPOINT",
+        "source": "literal",
+        "ref": ""
+      },
+      {
+        "name": "KOREGUARD_ENDPOINT",
+        "source": "literal",
+        "ref": ""
+      },
+      {
+        "name": "KORESETTLEMENT_ENDPOINT",
+        "source": "literal",
+        "ref": ""
+      },
+      {
+        "name": "TREASURY_ENDPOINT",
+        "source": "literal",
+        "ref": ""
+      },
+      {
+        "name": "ESCROW_ENDPOINT",
+        "source": "literal",
+        "ref": ""
+      },
+      {
+        "name": "ULL_ENDPOINT",
+        "source": "literal",
+        "ref": ""
+      },
+      {
+        "name": "KORELEDGER_ENDPOINT",
+        "source": "literal",
+        "ref": ""
+      },
+      {
+        "name": "KORECHAIN_ENDPOINT",
+        "source": "literal",
+        "ref": ""
+      },
+      {
+        "name": "VALE_ENDPOINT",
+        "source": "literal",
+        "ref": ""
+      },
+      {
+        "name": "CRYPTOHOST_ENDPOINT",
+        "source": "literal",
+        "ref": ""
+      },
+      {
+        "name": "KOREDEX_ENDPOINT",
+        "source": "literal",
+        "ref": ""
+      },
+      {
+        "name": "KOREEXCHANGE_ENDPOINT",
+        "source": "literal",
+        "ref": ""
+      },
+      {
+        "name": "GBCC_ENDPOINT",
+        "source": "literal",
+        "ref": ""
+      },
+      {
+        "name": "QUANTUM_HANDSHAKE_ENDPOINT",
+        "source": "literal",
+        "ref": ""
+      },
+      {
+        "name": "GLOBALPASSPORT_ENDPOINT",
+        "source": "literal",
+        "ref": ""
+      },
+      {
+        "name": "POSTING_ENDPOINT",
+        "source": "literal",
+        "ref": ""
+      },
+      {
+        "name": "CLEARING_ENDPOINT",
+        "source": "literal",
+        "ref": ""
+      },
+      {
+        "name": "COMPLIANCE_ENDPOINT",
+        "source": "literal",
+        "ref": ""
+      },
+      {
+        "name": "OMNIFINAL_ENDPOINT",
+        "source": "literal",
+        "ref": ""
+      },
+      {
+        "name": "OMNIBRIDGE_ENDPOINT",
+        "source": "literal",
+        "ref": ""
+      },
+      {
+        "name": "Azure__Storage__ConnectionString",
+        "source": "secretKeyRef",
+        "ref": "korenet-secrets"
+      },
+      {
+        "name": "VECTOR_ZULU_JWT_SECRET",
+        "source": "secretKeyRef",
+        "ref": "korenet-api-vector-zulu-credentials"
+      },
+      {
+        "name": "VECTOR_ZULU_LICK_KEY",
+        "source": "secretKeyRef",
+        "ref": "korenet-api-vector-zulu-credentials"
+      },
+      {
+        "name": "ConnectionStrings__Redis",
+        "source": "secretKeyRef",
+        "ref": "korenet-secrets"
+      },
+      {
+        "name": "SERVICEBUS_CONNECTION_STRING",
+        "source": "secretKeyRef",
+        "ref": "korenet-secrets"
+      },
+      {
+        "name": "AZURE_SERVICEBUS_CONNECTION_STRING",
+        "source": "secretKeyRef",
+        "ref": "korenet-secrets"
+      },
+      {
+        "name": "AzureServiceBus__ConnectionString",
+        "source": "secretKeyRef",
+        "ref": "korenet-secrets"
+      },
+      {
+        "name": "AZURE_TENANT_ID",
+        "source": "secretKeyRef",
+        "ref": "korenet-secrets"
+      },
+      {
+        "name": "AZURE_CLIENT_ID",
+        "source": "secretKeyRef",
+        "ref": "korenet-secrets"
+      },
+      {
+        "name": "AZURE_CLIENT_SECRET",
+        "source": "secretKeyRef",
+        "ref": "korenet-secrets"
+      },
+      {
+        "name": "AUTH_SESSION_SECRET",
+        "source": "secretKeyRef",
+        "ref": "korenet-secrets"
+      },
+      {
+        "name": "AUTH_ALLOWED_M365_DOMAINS",
+        "source": "literal",
+        "ref": ""
+      },
+      {
+        "name": "ConnectionStrings__ServiceBus",
+        "source": "secretKeyRef",
+        "ref": "korenet-secrets"
+      },
+      {
+        "name": "JWT__SecretKey",
+        "source": "secretKeyRef",
+        "ref": "korenet-secrets"
+      },
+      {
+        "name": "DATABASE_CONNECTION_STRING",
+        "source": "secretKeyRef",
+        "ref": "korenet-secrets"
+      },
+      {
+        "name": "ConnectionStrings__FabricDb",
+        "source": "secretKeyRef",
+        "ref": "korenet-secrets"
+      },
+      {
+        "name": "ENCRYPTION_KEY",
+        "source": "secretKeyRef",
+        "ref": "korenet-secrets"
+      },
+      {
+        "name": "HMAC_KEY",
+        "source": "secretKeyRef",
+        "ref": "korenet-secrets"
+      },
+      {
+        "name": "MicrosoftGraph__TenantId",
+        "source": "secretKeyRef",
+        "ref": "korenet-secrets"
+      },
+      {
+        "name": "MicrosoftGraph__ClientId",
+        "source": "secretKeyRef",
+        "ref": "korenet-secrets"
+      },
+      {
+        "name": "MicrosoftGraph__ClientSecret",
+        "source": "secretKeyRef",
+        "ref": "korenet-secrets"
+      },
+      {
+        "name": "ConnectionStrings__PostgresConnection",
+        "source": "secretKeyRef",
+        "ref": "korenet-secrets"
+      },
+      {
+        "name": "POSTGRES_CONNECTION_STRING",
+        "source": "secretKeyRef",
+        "ref": "korenet-secrets"
+      }
+    ],
+    "literal_sensitive_names": [
+      "LICK_KEY_SIZE"
+    ]
+  },
+  "omega777_api": {
+    "image": "korenetsacr.azurecr.io/omega777-api@sha256:f9aa6845c99671e52b71441fcadd2635c4d747825c9f354c4bc15de3b0dbc834",
+    "env_source_counts": {
+      "literal": 32,
+      "secretKeyRef": 1
+    },
+    "env_sources": [
+      {
+        "name": "ALPHAOMEGA_ENABLED",
+        "source": "literal",
+        "ref": ""
+      },
+      {
+        "name": "APEX_SOVEREIGN_MODE",
+        "source": "literal",
+        "ref": ""
+      },
+      {
+        "name": "ENHANCED_INTEGRATION",
+        "source": "literal",
+        "ref": ""
+      },
+      {
+        "name": "ENTERPRISE_MODE",
+        "source": "literal",
+        "ref": ""
+      },
+      {
+        "name": "EXPERT_MODE",
+        "source": "literal",
+        "ref": ""
+      },
+      {
+        "name": "GRANDMASTER_MODE",
+        "source": "literal",
+        "ref": ""
+      },
+      {
+        "name": "LICK_VARIANT_OMEGA_ULTRA_PRIME_INFINITY_ENABLED",
+        "source": "literal",
+        "ref": ""
+      },
+      {
+        "name": "MILITARY_MODE",
+        "source": "literal",
+        "ref": ""
+      },
+      {
+        "name": "MILITARY_SOVEREIGN_MODE",
+        "source": "literal",
+        "ref": ""
+      },
+      {
+        "name": "OMEGA777_ENABLED",
+        "source": "literal",
+        "ref": ""
+      },
+      {
+        "name": "OMEGA_ULTRA_PRIME_INFINITY_ENABLED",
+        "source": "literal",
+        "ref": ""
+      },
+      {
+        "name": "OMNIVERSAL_WORKLOAD_EXPERT",
+        "source": "literal",
+        "ref": ""
+      },
+      {
+        "name": "ORCHESTRATED_MODE",
+        "source": "literal",
+        "ref": ""
+      },
+      {
+        "name": "PRIMEVAL_MODE",
+        "source": "literal",
+        "ref": ""
+      },
+      {
+        "name": "PRIMEVAL_SOVEREIGN_MODE",
+        "source": "literal",
+        "ref": ""
+      },
+      {
+        "name": "QUANTUM_GLOBAL_AUDIT",
+        "source": "literal",
+        "ref": ""
+      },
+      {
+        "name": "QUANTUM_GLOBAL_AUDIT_ENABLED",
+        "source": "literal",
+        "ref": ""
+      },
+      {
+        "name": "QUANTUM_MODE",
+        "source": "literal",
+        "ref": ""
+      },
+      {
+        "name": "SOVEREIGN_APEX_MODE",
+        "source": "literal",
+        "ref": ""
+      },
+      {
+        "name": "WORLD_MODE",
+        "source": "literal",
+        "ref": ""
+      },
+      {
+        "name": "ORCHESTRATION_LEVEL",
+        "source": "literal",
+        "ref": ""
+      },
+      {
+        "name": "OMEGA_MAX_SLIPPAGE_BPS",
+        "source": "literal",
+        "ref": ""
+      },
+      {
+        "name": "OMEGA_MAX_ORDER_USD",
+        "source": "literal",
+        "ref": ""
+      },
+      {
+        "name": "OMEGA_NAV_STALENESS_S",
+        "source": "literal",
+        "ref": ""
+      },
+      {
+        "name": "OMEGA_ARB_MIN_SPREAD_BPS",
+        "source": "literal",
+        "ref": ""
+      },
+      {
+        "name": "KORE_ORACLE_ENDPOINT",
+        "source": "literal",
+        "ref": ""
+      },
+      {
+        "name": "KORENET_JWT_SECRET",
+        "source": "secretKeyRef",
+        "ref": "korenet-secrets"
+      },
+      {
+        "name": "OMEGA_RESERVE_FEED_INTERVAL_S",
+        "source": "literal",
+        "ref": ""
+      },
+      {
+        "name": "OMEGA_RESERVE_FIAT_USD",
+        "source": "literal",
+        "ref": ""
+      },
+      {
+        "name": "OMEGA_RESERVE_BTC_QTY",
+        "source": "literal",
+        "ref": ""
+      },
+      {
+        "name": "OMEGA_RESERVE_GOLD_OZ",
+        "source": "literal",
+        "ref": ""
+      },
+      {
+        "name": "OMEGA_RESERVE_BOND_USD",
+        "source": "literal",
+        "ref": ""
+      },
+      {
+        "name": "OMEGA_CIRCULATING_SUPPLY",
+        "source": "literal",
+        "ref": ""
+      }
+    ],
+    "literal_sensitive_names": []
+  }
+}

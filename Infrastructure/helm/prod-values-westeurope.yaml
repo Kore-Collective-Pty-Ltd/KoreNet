@@ -13,7 +13,7 @@ bitcoin-node:
   bitcoin:
     network: mainnet
     rpcUser: bitcoin
-    rpcPassword: "<redacted:rotate>"
+    rpcPassword: "secure-password-westeurope"
     txIndex: true
     server: true
   resources:
