@@ -373,7 +373,11 @@ def create_app(store_path: Optional[str] = None) -> FastAPI:
     return app
 
 
-app = create_app()
-
+# NOTE: the store is constructed inside create_app(), which must therefore run
+# at runtime startup — not at module import. Importing this module (tests,
+# tooling) must never touch the default corpus path; a startup failure to
+# create it remains honestly fail-closed because that IS the runtime path.
 if __name__ == "__main__":
-    uvicorn.run(app, host="0.0.0.0", port=int(os.getenv("HEALTH_PORT", "8080")))
+    uvicorn.run(
+        create_app(), host="0.0.0.0", port=int(os.getenv("HEALTH_PORT", "8080"))
+    )
