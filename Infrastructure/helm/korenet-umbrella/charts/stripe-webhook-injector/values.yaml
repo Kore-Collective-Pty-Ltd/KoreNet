@@ -1,7 +1,6 @@
 replicaCount: 1
 image:
   repository: korenetsacr.azurecr.io/stripe-webhook-injector
-  digest: "sha256:1e703cdcb7a498621defe9258ed03dc7a73f9c76cf6ce5deee9c1b2249246ad6"
   pullPolicy: Always
   tag: "77.7.7"
 imagePullSecrets:

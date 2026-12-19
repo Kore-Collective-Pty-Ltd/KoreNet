@@ -1,7 +1,6 @@
 replicaCount: 1
 image:
   repository: korenetsacr.azurecr.io/korenet/kore-jpm-liquidity-turbine
-  digest: "sha256:8fcffe5eed794b93a68d27e71093caf32f88209846db6ae415e9fd578cef51ed"
   tag: "77.7.7"
   pullPolicy: Always
 imagePullSecrets:

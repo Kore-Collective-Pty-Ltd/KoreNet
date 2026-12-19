@@ -1,7 +1,6 @@
 replicaCount: 1
 image:
   repository: korenetsacr.azurecr.io/korehq-dashboard
-  digest: "sha256:adf525333b8eaa3b0b8fed8376b03aa7b62e566000b9d2978045f7f4dea25b6f"
   pullPolicy: Always
   tag: "77.7.9"
 imagePullSecrets: []
