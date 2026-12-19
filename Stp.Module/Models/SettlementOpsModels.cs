@@ -191,8 +191,9 @@ public sealed class SettlementOrchestrationManifest
 
     /// <summary>
     /// How the assignment was delivered: RECORDED (manifest only), EVENT_BUS
-    /// (published on the settlement event bus), AGENT_BUS (directed notify
-    /// accepted upstream). Never claims delivery that did not happen.
+    /// (published on the settlement event bus), AGENT_BUS+EVENT_BUS (directed
+    /// orchestrator notify accepted upstream AND event-bus published).
+    /// Never claims delivery that did not happen.
     /// </summary>
     public required string DeliveryMode { get; init; }
 

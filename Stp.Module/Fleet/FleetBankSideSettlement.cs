@@ -221,8 +221,22 @@ public sealed class FleetBankSidePoster : IBankSidePoster
         if (string.IsNullOrWhiteSpace(connectorId) || string.IsNullOrWhiteSpace(_opt.CoreBankingConnectorsUrl))
             return null;
 
-        var url = $"{_opt.CoreBankingConnectorsUrl.TrimEnd('/')}/api/v1/connectors/" +
-                  $"{Uri.EscapeDataString(connectorId)}/posting/execute";
+        // Two surfaces on the same module, same PostingExecutionRequest contract:
+        //   1. /api/v1/connectors/{id}/posting/execute — registered core-system
+        //      connectors (FINACLE, FLEXCUBE, TEMENOS_T24, …).
+        //   2. /api/v1/gateway/core-banking/{id}/api/v1/postings/execute — the
+        //      OB gateway, which also serves INSTITUTION connector ids
+        //      (standardbank → SBZAZAJJ, ABN/ABN_AMRO → ABNANL2A, SARB → SARBZAJP)
+        //      through the institutional catalog when no upstream core exists.
+        // A 404 on the registry path means "not a registered connector" — nothing
+        // was posted — so falling through to the gateway path is safe.
+        var baseUrl = _opt.CoreBankingConnectorsUrl.TrimEnd('/');
+        var escapedId = Uri.EscapeDataString(connectorId);
+        var urls = new[]
+        {
+            $"{baseUrl}/api/v1/connectors/{escapedId}/posting/execute",
+            $"{baseUrl}/api/v1/gateway/core-banking/{escapedId}/api/v1/postings/execute"
+        };
 
         // The connector contract posts a single DEBIT/CREDIT leg. Every call
         // here moves value OUT of accountId toward counterpartyAccount, so the
@@ -266,7 +280,7 @@ public sealed class FleetBankSidePoster : IBankSidePoster
             return null;
         }
 
-        var resp = await _http.PostSignedAsync(url, new
+        var payload = new
         {
             accountId,
             amount = t.Amount,
@@ -284,8 +298,24 @@ public sealed class FleetBankSidePoster : IBankSidePoster
             executionId,
             lickSignature,
             lickTimestamp
-        }, t, ct);
+        };
 
+        HttpResponseMessage? resp = null;
+        foreach (var url in urls)
+        {
+            resp = await _http.PostSignedAsync(url, payload, t, ct);
+            if (resp.StatusCode == System.Net.HttpStatusCode.NotFound
+                && !ReferenceEquals(url, urls[^1]))
+            {
+                _log.LogInformation(
+                    "connector {Connector} not in the registry — trying OB gateway path for {PaymentId}",
+                    connectorId, t.PaymentId);
+                continue;
+            }
+            break;
+        }
+
+        if (resp is null) return null; // unreachable — urls is never empty
         var body = await resp.Content.ReadAsStringAsync(ct);
         JsonElement doc = default;
         var hasDoc = false;
@@ -664,11 +694,15 @@ public sealed class FleetBankAckSource : StoreBankAckSource
 
 /// <summary>
 /// Fleet settlement orchestrator agents — Eternal Dragon Kingdom and Emperor
-/// Satoshi are assigned to orchestrate EVERY payment's settlement. Assignment
-/// is always recorded on the settlement manifest and published on the
-/// settlement event bus; when Stp:Fleet:SettlementOrchestratorUrl is
-/// configured a directed agent-bus notify is attempted and its receipt (or
-/// honest unavailability) is recorded on the manifest.
+/// Satoshi are assigned to orchestrate EVERY payment's settlement and the
+/// directive is delivered on BOTH channels:
+///   1. AGENT_BUS — a directed orchestration request to the fleet orchestrator
+///      (Benjii Prime /api/v1/prime/orchestrate, shadow-mode steps — never
+///      commits or arms) when Stp:Fleet:SettlementOrchestratorUrl is set.
+///   2. EVENT_BUS — the manifest is always published on the settlement event
+///      bus downstream by the orchestrator.
+/// DeliveryMode records both channels honestly; an unreachable agent bus
+/// degrades to EVENT_BUS rather than claiming agent delivery.
 /// </summary>
 public sealed class FleetSettlementOrchestratorAgents : ISettlementOrchestratorAgents
 {
@@ -692,44 +726,60 @@ public sealed class FleetSettlementOrchestratorAgents : ISettlementOrchestratorA
             };
         }
 
+        // Benjii Prime /api/v1/prime/orchestrate contract: objective + shadow
+        // steps per orchestrator agent. Settlement orchestration is observation
+        // and coordination — never a commit/arm step.
+        var payload = new
+        {
+            objective = $"Orchestrate settlement for payment {t.PaymentId} ({t.Amount} {t.Currency})",
+            correlation_id = t.CorrelationId,
+            steps = SettlementOrchestrationManifest.SovereignOrchestrators.Select(agent => new
+            {
+                action = $"orchestrate-settlement:{t.PaymentId}",
+                domain = "settlement",
+                agent,
+                kind = "shadow",
+                @params = new
+                {
+                    paymentId = t.PaymentId,
+                    correlationId = t.CorrelationId,
+                    idempotencyKey = $"{t.IdempotencyKey}-orchestrate",
+                    amount = t.Amount,
+                    currency = t.Currency,
+                    beneficiary = t.Beneficiary.BeneficiaryId,
+                    destination = t.Destination.Address
+                }
+            }).ToArray()
+        };
+
         try
         {
-            var resp = await _http.PostSignedAsync(_opt.SettlementOrchestratorUrl, new
-            {
-                paymentId = t.PaymentId,
-                correlationId = t.CorrelationId,
-                idempotencyKey = $"{t.IdempotencyKey}-orchestrate",
-                amount = t.Amount,
-                currency = t.Currency,
-                beneficiary = t.Beneficiary.BeneficiaryId,
-                destination = t.Destination.Address,
-                orchestrators = SettlementOrchestrationManifest.SovereignOrchestrators
-            }, t, ct);
+            var resp = await _http.PostSignedAsync(_opt.SettlementOrchestratorUrl, payload, t, ct);
 
             if (resp.IsSuccessStatusCode)
             {
                 var body = await resp.Content.ReadAsStringAsync(ct);
                 var doc = JsonSerializer.Deserialize<JsonElement>(body, FleetJson.Opts);
-                string? Ref(string agent) =>
-                    doc.TryGetProperty(agent, out var v) && v.ValueKind == JsonValueKind.String ? v.GetString() : null;
+                var planId = doc.TryGetProperty("planId", out var p) && p.ValueKind == JsonValueKind.String
+                    ? p.GetString() : null;
                 return new SettlementOrchestrationManifest
                 {
                     PaymentId = t.PaymentId,
                     CorrelationId = t.CorrelationId,
-                    DeliveryMode = "AGENT_BUS",
-                    DragonDirectiveRef = Ref("eternal-dragon-kingdom") ?? Ref("dragonDirectiveRef"),
-                    SatoshiDirectiveRef = Ref("emperor-satoshi") ?? Ref("satoshiDirectiveRef")
+                    DeliveryMode = "AGENT_BUS+EVENT_BUS",
+                    DragonDirectiveRef = planId is null ? null : $"{planId}/eternal-dragon-kingdom",
+                    SatoshiDirectiveRef = planId is null ? null : $"{planId}/emperor-satoshi"
                 };
             }
 
             _log.LogWarning(
-                "settlement orchestrator bus HTTP {Status} for {PaymentId} — manifest still recorded, event-bus delivery",
+                "settlement orchestrator bus HTTP {Status} for {PaymentId} — manifest still event-bus delivered",
                 (int)resp.StatusCode, t.PaymentId);
         }
         catch (Exception ex) when (ex is HttpRequestException or TaskCanceledException or JsonException)
         {
             _log.LogWarning(ex,
-                "settlement orchestrator bus unreachable for {PaymentId} — manifest still recorded, event-bus delivery",
+                "settlement orchestrator bus unreachable for {PaymentId} — manifest still event-bus delivered",
                 t.PaymentId);
         }
 

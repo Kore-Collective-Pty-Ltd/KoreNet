@@ -1369,6 +1369,93 @@ VALUES (?, ?, ?)
             conn.close()
 
 
+class BankSidePresettlerAdapter:
+    """Presettler seam — posts the infinity-facility → settlement-in-transit
+    position onto the bank's own ledger via the shared bank-side settlement
+    service (CoreBanking.Connectors → GL → KoreChain DLT failover), before
+    any external submission. Only injected when a channel is configured;
+    raises on indeterminate/unposted outcomes so the engine fails closed.
+    """
+
+    def __init__(self, service=None):
+        if service is None:
+            from korenet_infrastructure.services.bank_side_settlement import (
+                BankSideSettlementService,
+            )
+
+            service = BankSideSettlementService.from_env()
+        self._service = service
+
+    @property
+    def enabled(self) -> bool:
+        return bool(getattr(self._service, "enabled", False))
+
+    def presettle(self, instruction) -> Dict[str, Any]:
+        from korenet_infrastructure.services.bank_side_settlement import (
+            SettlementInstruction as BankSideInstruction,
+        )
+
+        parties = getattr(instruction, "parties", None)
+        account = getattr(parties, "settlement_account", None) if parties else None
+        beneficiary = (
+            getattr(parties, "settlement_beneficiary", None) if parties else None
+        )
+        beneficiary_bank = (
+            getattr(parties, "beneficiary_bank", None) if parties else None
+        )
+        tx = getattr(instruction, "transaction", None)
+        amount = getattr(instruction, "expected_amount", "") or getattr(
+            tx, "amount", "0"
+        )
+        currency = (
+            getattr(instruction, "expected_currency_or_asset", "")
+            or getattr(tx, "currency", "")
+        )
+        beneficiary_account = (
+            getattr(account, "account_id", "")
+            or getattr(instruction, "wallet_address", "")
+            or ""
+        )
+        beneficiary_name = (
+            getattr(beneficiary, "name", "")
+            or getattr(instruction, "settlement_beneficiary_token", "")
+            or ""
+        )
+        debtor_agent = getattr(tx, "debtor_agent", None) if tx else None
+        creditor_agent = getattr(tx, "creditor_agent", None) if tx else None
+
+        ins = BankSideInstruction(
+            payment_id=instruction.payment_id,
+            uetr=getattr(instruction, "uetr", "") or "",
+            amount=float(amount or 0),
+            currency=currency or "",
+            beneficiary_account=beneficiary_account,
+            beneficiary_name=beneficiary_name,
+            correlation_id=getattr(instruction, "correlation_id", "")
+            or instruction.payment_id,
+            idempotency_key=f"{instruction.payment_id}-presettle",
+            routing={
+                "debtorAgentBic": getattr(debtor_agent, "bic", "") or "",
+                "creditorAgentBic": (
+                    getattr(creditor_agent, "bic", "")
+                    or getattr(beneficiary_bank, "bic", "")
+                    or ""
+                ),
+                "beneficiaryId": beneficiary_name,
+                "coreBankingConnectorId": "",
+            },
+        )
+        receipt = self._service.presettle(ins)
+        return {
+            "posting_id": receipt.posting_id,
+            "kind": receipt.kind,
+            "channel": receipt.channel,
+            "reference": receipt.reference,
+            "facility_account_id": receipt.facility_account_id,
+            "settlement_account_id": receipt.settlement_account_id,
+        }
+
+
 def build_engine(*, bank_evidence_verifier=None):
     """Construct the production-wired UnifiedSettlementEngine.
 
@@ -1410,6 +1497,12 @@ def build_engine(*, bank_evidence_verifier=None):
 
     idempotency = SqlIdempotencyStore()
 
+    # Bank-side presettlement seam — only when a posting channel is
+    # configured; the engine fails closed on unposted presettlements.
+    presettler = BankSidePresettlerAdapter()
+    if not presettler.enabled:
+        presettler = None
+
     return (
         UnifiedSettlementEngine(
             spec=load_spec(),
@@ -1423,6 +1516,7 @@ def build_engine(*, bank_evidence_verifier=None):
             evidence_verifier=bank_evidence_verifier
             or StaticEvidenceVerifier(trusted_sources=trusted_sources),
             require_authenticated_bank_evidence=True,
+            presettler=presettler,
             ledger=ledger,
             event_bus=service_bus_error_publisher,
             teams=teams_error_publisher,
@@ -1462,6 +1556,8 @@ _SCALAR_FIELDS = (
     "expected_amount",
     "expected_currency_or_asset",
     "settlement_beneficiary_token",
+    "presettlement",
+    "settlement_orchestration",
 )
 
 

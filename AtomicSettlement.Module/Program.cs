@@ -49,6 +49,15 @@ builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
     });
 
 builder.Services.AddScoped<IAtomicSettlementService, AtomicSettlementService>();
+// Bank-side settlement extension: presettlement from the infinity facility
+// onto the bank's own ledger before the on-chain leg (same contract as the
+// STP fleet bindings / KoreNet.API bank-side service). Options bind from
+// BankSide:Settlement; empty URLs degrade honestly to the DLT failover —
+// never a fabricated posting.
+builder.Services.AddHttpClient("BankSidePresettlement", client =>
+    client.Timeout = TimeSpan.FromSeconds(
+        builder.Configuration.GetValue<int>("BankSide:Settlement:HttpTimeoutSeconds", 30)));
+builder.Services.AddScoped<AtomicSettlement.Module.Services.BankSidePresettlementService>();
 builder.Services.AddSingleton<Common.Fabric.Security.IMilitaryGradeSecurity, Common.Fabric.Security.MilitaryGradeSecurity>();
 builder.Services.AddSingleton<Common.Fabric.Security.IIntrusionDetectionSystem, Common.Fabric.Security.IntrusionDetectionSystem>();
 
