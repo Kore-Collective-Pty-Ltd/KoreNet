@@ -61,9 +61,9 @@ def test_declaration_models_korechain_m1_and_native_amitis_counterleg() -> None:
     assert m1["asset"]["declaredBaseUnits"] == "5777777777777770000"
 
     addresses = doc["wallet"]["addresses"]
-    assert addresses["korechain"]["deposit"] == "PENDING_KEYGEN"
+    assert addresses["korechain"]["deposit"] == "0x5A2BD43E34cC7C5d626f139f41e55584ab07e74a"
     assert addresses["korechain"]["chainId"] == 7777
-    assert addresses["amitis"]["deposit"] == "PENDING_KEYGEN"
+    assert addresses["amitis"]["deposit"] == "amitis1qv9ueg3hx808tymh29vz5s4kngtya0p0utc75n"
     assert addresses["amitis"]["hrp"] == "amitis"
     assert "no M1 balance is asserted on Amitis" in addresses["amitis"]["note"]
 
@@ -73,7 +73,7 @@ def test_declaration_contains_no_secret_material_fields() -> None:
     forbidden = {"privatekey", "private_key", "seedphrase", "seed_phrase", "mnemonic"}
     assert forbidden.isdisjoint({key.lower() for key in _keys(doc)})
     text = DECLARATION.read_text(encoding="utf-8")
-    assert "PENDING_KEYGEN" in text
+    assert "PENDING_KEYGEN" not in text
     assert "0x" + "ab" * 32 not in text
 
 
@@ -87,7 +87,7 @@ def test_registry_integrates_the_vault_declaration() -> None:
     assert family["assetBindings"]["M1"]["chainId"] == 7777
     assert family["assetBindings"]["M1"]["contract"] == "0x7AC4eD71F628501C596eeC7fC7Cc367bbe2a6df9"
     assert family["assetBindings"]["AMTS"]["nativeDenom"] == "uamts"
-    assert family["status"] == "DECLARATION_ONLY_PENDING_KEYGEN"
+    assert family["status"] == "KEYGEN_COMPLETE_PENDING_VERIFICATION"
 
 
 def test_seed_all_vaults_ingestion_preserves_operational_type(tmp_path: Path, monkeypatch) -> None:
