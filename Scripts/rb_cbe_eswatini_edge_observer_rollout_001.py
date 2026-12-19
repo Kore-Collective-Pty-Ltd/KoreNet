@@ -541,6 +541,8 @@ def helm_arguments(
             "--set",
             "bankAgent.enabled=false",
             "--set-string",
+            "gateway.serviceType=LoadBalancer",
+            "--set-string",
             "bankServer.workloadIdentityClientId="
             + binding["bankServerWorkloadIdentityClientId"],
             "--set-string",
