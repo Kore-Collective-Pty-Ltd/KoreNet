@@ -408,7 +408,6 @@ class TestEngineFlow(unittest.TestCase):
             "currency": lambda ins: setattr(ins, "expected_currency_or_asset", "EUR"),
             "asset": lambda ins: setattr(ins, "dlt_asset_id", "USDT"),
             "network": lambda ins: setattr(ins, "dlt_network_id", "POLYGON"),
-<<<<<<< origin/main
             "beneficiary": lambda ins: setattr(
                 ins.parties.settlement_beneficiary, "name", "Other Corp"
             ),
@@ -419,12 +418,6 @@ class TestEngineFlow(unittest.TestCase):
             "smart_contract": lambda ins: setattr(
                 ins, "dlt_contract_address", "0xother"
             ),
-=======
-            "beneficiary": lambda ins: setattr(ins.parties.settlement_beneficiary, "name", "Other Corp"),
-            "beneficiary_account": lambda ins: setattr(ins.parties.settlement_account, "account_id", "TOKENIZED-ACC-99"),
-            "wallet": lambda ins: setattr(ins, "wallet_address", "0xdeadbeef"),
-            "smart_contract": lambda ins: setattr(ins, "dlt_contract_address", "0xother"),
->>>>>>> e825439803fa980310c513c4d8e9dcba54a47a0f
         }
         for field, mutate in mutations.items():
             with self.subTest(field=field):
@@ -463,7 +456,6 @@ class TestEngineFlow(unittest.TestCase):
         """FAILED_DLT_ROUTE_DOES_NOT_AUTOMATICALLY_SWITCH_NETWORKS."""
         engine = _engine()
         ins = SettlementInstruction(
-<<<<<<< origin/main
             origin="DLT",
             dlt_network_id="ETH-MAINNET",
             dlt_transaction_hash="0xdeadbeef",
@@ -472,18 +464,11 @@ class TestEngineFlow(unittest.TestCase):
             dlt_source_address="0xsrc",
             dlt_destination_address="0xdst",
         )
-=======
-            origin="DLT", dlt_network_id="ETH-MAINNET",
-            dlt_transaction_hash="0xdeadbeef", dlt_asset_id="USDC",
-            dlt_amount="100", dlt_source_address="0xsrc",
-            dlt_destination_address="0xdst")
->>>>>>> e825439803fa980310c513c4d8e9dcba54a47a0f
         engine.ingest(ins)
         engine.verify_beneficiary(ins.payment_id)
         engine.approve_compliance(ins.payment_id)
         engine.select_route(ins.payment_id)
         engine.request_authorization(ins.payment_id, maker="m", checker="c")
-<<<<<<< origin/main
         engine.dlt_gateway = type(
             "G",
             (),
@@ -501,14 +486,6 @@ class TestEngineFlow(unittest.TestCase):
         self.assertEqual(
             engine.instructions[ins.payment_id].dlt_network_id, "ETH-MAINNET"
         )
-=======
-        engine.dlt_gateway = type("G", (), {"broadcast": lambda self, r, i: {
-            "transaction_hash": "", "network_id": "", "accepted": False}})()
-        res = engine.submit(ins.payment_id)
-        self.assertEqual(res.state, "REVIEW")
-        self.assertEqual(engine.routes[ins.payment_id].route_type, "DLT_NATIVE")
-        self.assertEqual(engine.instructions[ins.payment_id].dlt_network_id, "ETH-MAINNET")
->>>>>>> e825439803fa980310c513c4d8e9dcba54a47a0f
 
     def test_tx_hash_alone_not_settled(self):
         """TRANSACTION_HASH_ALONE_DOES_NOT_CREATE_SETTLED_STATUS."""
@@ -1412,7 +1389,6 @@ class TestProductionWiring(unittest.TestCase):
         from korenet_infrastructure.api import unified_settlement_router as router
 
         engine = SimpleNamespace(ledger=SimpleNamespace(record_entry=lambda e: None))
-<<<<<<< origin/main
         connector = SimpleNamespace(
             durable=True,
             sync=lambda retry_blocked=False: {
@@ -1420,10 +1396,6 @@ class TestProductionWiring(unittest.TestCase):
                 "retry_blocked": retry_blocked,
             },
         )
-=======
-        connector = SimpleNamespace(durable=True, sync=lambda retry_blocked=False: {
-            "durable": True, "retry_blocked": retry_blocked})
->>>>>>> e825439803fa980310c513c4d8e9dcba54a47a0f
         old_connector = router._connector
         try:
             router._connector = None

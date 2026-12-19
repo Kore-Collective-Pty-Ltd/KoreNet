@@ -77,13 +77,8 @@ HSBC_UK_DEALS = [
         "source_swift": "KORENETVXXX",
         "source_account": "KORE-TREASURY-GBP-001",
         "beneficiary_name": "HSBC UK Treasury",
-<<<<<<< origin/main
         "beneficiary_account": "401238XXXX7784",
         "beneficiary_iban": "GB52HSUK401238XXXX7784",
-=======
-        "beneficiary_account": "40123870067784",
-        "beneficiary_iban": "GB52HSUK40123870067784",
->>>>>>> e825439803fa980310c513c4d8e9dcba54a47a0f
         "purpose": "S2S Transfer - GBP Settlement",
         "status": "NOT_EVIDENCED",
         "settlement_status": "UNCONFIRMED",
@@ -102,13 +97,8 @@ HSBC_UK_DEALS = [
         "source_swift": "KORENETVXXX",
         "source_account": "KORE-TREASURY-CHF-001",
         "beneficiary_name": "HSBC UK Treasury",
-<<<<<<< origin/main
         "beneficiary_account": "401238XXXX7784",
         "beneficiary_iban": "GB52HSUK401238XXXX7784",
-=======
-        "beneficiary_account": "40123870067784",
-        "beneficiary_iban": "GB52HSUK40123870067784",
->>>>>>> e825439803fa980310c513c4d8e9dcba54a47a0f
         "purpose": "S2S Transfer - CHF Settlement",
         "status": "NOT_EVIDENCED",
         "settlement_status": "UNCONFIRMED",
@@ -127,13 +117,8 @@ HSBC_UK_DEALS = [
         "source_swift": "KORENETVXXX",
         "source_account": "KORE-TREASURY-EUR-001",
         "beneficiary_name": "HSBC UK Treasury",
-<<<<<<< origin/main
         "beneficiary_account": "401238XXXX7784",
         "beneficiary_iban": "GB52HSUK401238XXXX7784",
-=======
-        "beneficiary_account": "40123870067784",
-        "beneficiary_iban": "GB52HSUK40123870067784",
->>>>>>> e825439803fa980310c513c4d8e9dcba54a47a0f
         "purpose": "Production Tranche - EUR 1.7T Settlement",
         "status": "NOT_EVIDENCED",
         "settlement_status": "UNCONFIRMED",
@@ -152,13 +137,8 @@ HSBC_UK_DEALS = [
         "source_swift": "KORENETVXXX",
         "source_account": "KORE-TREASURY-GBP-002",
         "beneficiary_name": "HSBC UK Treasury",
-<<<<<<< origin/main
         "beneficiary_account": "401238XXXX7784",
         "beneficiary_iban": "GB52HSUK401238XXXX7784",
-=======
-        "beneficiary_account": "40123870067784",
-        "beneficiary_iban": "GB52HSUK40123870067784",
->>>>>>> e825439803fa980310c513c4d8e9dcba54a47a0f
         "purpose": "S2S Transfer - GBP Settlement",
         "status": "NOT_EVIDENCED",
         "settlement_status": "UNCONFIRMED",
@@ -177,13 +157,8 @@ HSBC_UK_DEALS = [
         "source_swift": "KORENETVXXX",
         "source_account": "KORE-TREASURY-CHF-002",
         "beneficiary_name": "HSBC UK - Bryan Maiden Account",
-<<<<<<< origin/main
         "beneficiary_account": "401238XXXX7784",
         "beneficiary_iban": "GB52HSUK401238XXXX7784",
-=======
-        "beneficiary_account": "40123870067784",
-        "beneficiary_iban": "GB52HSUK40123870067784",
->>>>>>> e825439803fa980310c513c4d8e9dcba54a47a0f
         "purpose": "CHF Transfer - Bryan Maiden Account",
         "status": "NOT_EVIDENCED",
         "settlement_status": "UNCONFIRMED",
@@ -202,13 +177,8 @@ HSBC_UK_DEALS = [
         "source_swift": "KORENETVXXX",
         "source_account": "BARC-TREASURY-KORE-COLLECTIVE",
         "beneficiary_name": "HSBC UK Treasury - NCD Issuance",
-<<<<<<< origin/main
         "beneficiary_account": "401238XXXX7784",
         "beneficiary_iban": "GB52HSUK401238XXXX7784",
-=======
-        "beneficiary_account": "40123870067784",
-        "beneficiary_iban": "GB52HSUK40123870067784",
->>>>>>> e825439803fa980310c513c4d8e9dcba54a47a0f
         "purpose": "Negotiable Certificate of Deposit - GBP 1.3T",
         "status": "NOT_EVIDENCED",
         "settlement_status": "UNCONFIRMED",

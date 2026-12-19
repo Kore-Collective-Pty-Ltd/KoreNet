@@ -41,12 +41,11 @@ import express from 'express';
 import type { NextFunction, Request as ExpressRequest, Response as ExpressResponse } from 'express';
 import { AsyncLocalStorage } from 'node:async_hooks';
 import { createHash, createHmac, createPublicKey, randomBytes, timingSafeEqual, verify as cryptoVerify } from 'node:crypto';
-import { existsSync, mkdirSync, readdirSync, readFileSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { v4 as uuidv4 } from 'uuid';
 import { z } from 'zod';
 import { createToolFailureResult } from './toolFailureResult.js';
-<<<<<<< origin/main
 import { createSecretlessOAuthRouter, parseRedirectUris } from './secretlessOAuth.js';
 import { prepareHubToolPalette } from './hubToolPalette.js';
 import { createSessionfulMcpHandler } from './hubSessions.js';
@@ -54,22 +53,6 @@ import { HUB_REGISTRY } from './managementRegistry.js';
 import { liveExecutorReadiness, executorRequirements } from './executorRead.js';
 import { finalityRequirements, finalityOverview } from './finalityRead.js';
 import { NodeDeskCrossingStore } from './nodeDeskCrossingStore.js';
-=======
-import { liveExecutorReadiness, executorRequirements } from './executorRead.js';
-import { finalityRequirements, finalityOverview } from './finalityRead.js';
-import { NodeDeskCrossingStore } from './nodeDeskCrossingStore.js';
-import {
-  appendNodeDeskAudit,
-  ledgerEntry,
-  normalizeAmount,
-  normalizeCurrency,
-  optionalString,
-  postingIdFor,
-  redactAccountsDeep,
-  requiredString,
-  validateFinancialCrossing,
-} from './nodeDeskSettlement.js';
->>>>>>> e825439803fa980310c513c4d8e9dcba54a47a0f
 import { namedManagementRead, gatewayBridgeInventory, managementDashboard, managementReceipt, compareGatewayCatalogue, operationEvidenceChecklist } from './managementRead.js';
 import { omegaCatalogue, omegaLiveCatalogue, omegaEndstate, omegaLights, omegaProbe, mqsgaRequirements } from './omegaRead.js';
 import {
@@ -106,7 +89,7 @@ const SERVICE_NAME = 'mcp-sovereign-gateway-server';
 const PLUGIN_NAME = 'KoreNet Sovereign Intelligence';
 const SERVICE_BUS_NAMESPACE_FQDN = process.env['SERVICE_BUS_NAMESPACE_FQDN'];
 const ERROR_TOPIC = 'korenet-infrastructure-errors';
-const PORT = parseInt(process.env['HEALTH_PORT'] ?? process.env['PORT'] ?? '8080', 10);
+const PORT = parseInt(process.env['HEALTH_PORT'] ?? '8080', 10);
 
 const GATEWAY_URL = (process.env['SOVEREIGN_GATEWAY_URL'] ?? 'http://korenet-api.korenet.svc.cluster.local').replace(/\/+$/, '');
 const GATEWAY_API_KEY = process.env['SOVEREIGN_GATEWAY_API_KEY'] ?? '';
@@ -772,270 +755,33 @@ async function globalBenjiiAsk(correlationId: string, prompt: string, target: un
 // State-changing tools (usettl_admit, crossing_create) require their exact
 // confirmation phrases — never weakened, never paraphrased.
 // ---------------------------------------------------------------------------
-const NODE_DESK_USETTL_DIR = process.env['NODE_DESK_USETTL_DIR'] ?? './config/usettl';
-const NODE_DESK_REGISTRY_DIR = process.env['NODE_DESK_REGISTRY_DIR'] ?? join(NODE_DESK_USETTL_DIR, 'pairing-manifests');
-const NODE_DESK_KSSCP_MEMBER_REGISTRY_PATH = process.env['NODE_DESK_USETTL_MEMBER_REGISTRY_PATH'] ?? process.env['USETTL_MEMBER_REGISTRY_PATH'] ?? '';
+const NODE_DESK_REGISTRY_DIR = process.env['NODE_DESK_REGISTRY_DIR'] ?? './config/usettl/pairing-manifests';
 const TEAMS_NOTIFY_WEBHOOK = process.env['TEAMS_NOTIFY_WEBHOOK'] ?? '';
 const GATE_ADMIT = 'CONFIRM USETTL ADMISSION: ';
 const GATE_CROSSING = 'CONFIRM NODE DESK CROSSING: ';
-const GATE_CROSSING_MATCH = 'CONFIRM NODE DESK MATCH: ';
-const GATE_CROSSING_SETTLE = 'CONFIRM NODE DESK SETTLE: ';
-const GATE_RESERVATION = 'CONFIRM USETTL RESERVATION: ';
-const GATE_LEDGER_POST = 'CONFIRM NODE DESK LEDGER POST: ';
-const GATE_SETTLEMENT_REGISTER = 'CONFIRM USETTL REGISTRATION: ';
 const GATE_AGENT_DISPATCH = 'CONFIRM FLEET AGENT DISPATCH: ';
 const GATE_MEMORY_WRITE = 'CONFIRM FLEET MEMORY WRITE: ';
 const GATE_TEAMS_NOTIFY = 'CONFIRM TEAMS NOTIFY: ';
 
 type UsettlMember = Record<string, unknown> & { bankNodeId: string };
-
-function readUsettlJson(path: string): Record<string, unknown> | undefined {
-  try {
-    const parsed: unknown = JSON.parse(readFileSync(path, 'utf8'));
-    if (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) return parsed as Record<string, unknown>;
-  } catch { /* malformed registry input is skipped; membership is never fabricated */ }
-  return undefined;
-}
-
-<<<<<<< origin/main
-const nodeDeskCrossings = new NodeDeskCrossingStore(process.env['NODE_DESK_CROSSING_STORE_DIR']);
-=======
-function normalizeBankNodeId(value: unknown): string {
-  return String(value ?? '').trim().toLowerCase();
-}
-
-function loadKsscpMemberRows(members: Map<string, UsettlMember>): void {
-  if (!NODE_DESK_KSSCP_MEMBER_REGISTRY_PATH) return;
-  if (!existsSync(NODE_DESK_KSSCP_MEMBER_REGISTRY_PATH)) throw new Error('Configured KSSCP member registry is unavailable');
-  const registry = readUsettlJson(NODE_DESK_KSSCP_MEMBER_REGISTRY_PATH);
-  const rows = Array.isArray(registry?.['members']) ? registry['members'] as unknown[] : undefined;
-  const issuedAt = Date.parse(String(registry?.['issuedAt'] ?? ''));
-  const expiresAt = Date.parse(String(registry?.['expiresAt'] ?? ''));
-  const now = Date.now();
-  if (registry?.['schemaVersion'] !== '1.0.0'
-    || registry?.['source'] !== 'KSSCP_TRUST_REGISTRY_EXPORT'
-    || !rows || !Number.isFinite(issuedAt) || !Number.isFinite(expiresAt)
-    || issuedAt > now || expiresAt <= now || expiresAt - issuedAt > 24 * 60 * 60 * 1000) {
-    throw new Error('Configured KSSCP member registry is stale, malformed or not a trust-registry export');
-  }
-  const byBic = new Map<string, string>();
-  for (const member of members.values()) {
-    const bic = String(member['bic'] ?? '').trim().toUpperCase();
-    if (bic && !byBic.has(bic)) byBic.set(bic, String(member.bankNodeId));
-  }
-  for (const raw of rows) {
-    if (!raw || typeof raw !== 'object' || Array.isArray(raw)) continue;
-    const row = raw as Record<string, unknown>;
-    if (row['status'] !== 'ACTIVE') continue;
-    const institutionId = requiredString(row['institutionId'], 'KSSCP member institutionId', 128);
-    const pairingId = requiredString(row['pairingId'], 'KSSCP member pairingId', 128);
-    const bic = optionalString(row['bic'] ?? row['candidateBic'], 'KSSCP member bic', 32)?.toUpperCase();
-    const explicitNodeId = normalizeBankNodeId(row['bankNodeId']);
-    const bankNodeId = explicitNodeId || (bic ? byBic.get(bic) : undefined) || normalizeBankNodeId(institutionId);
-    if (!bankNodeId) continue;
-    const existing = members.get(bankNodeId) ?? { bankNodeId };
-    members.set(bankNodeId, {
-      ...existing,
-      bankNodeId,
-      bankName: row['name'] ?? existing['bankName'],
-      bic: bic ?? existing['bic'],
-      jurisdiction: row['country'] ?? existing['jurisdiction'],
-      membership: existing['membership'] ?? 'ADMITTED',
-      pairingId: existing['pairingId'] ?? pairingId,
-      ksscpPairingId: pairingId,
-      ksscpStatus: row['status'],
-      ksscpMemberRegistry: true,
-      registryEvidence: existing['registryEvidence'] ?? 'ksscp-member-registry',
-      pairingManifestPresent: existing['pairingManifestPresent'] === true,
-    });
-  }
-}
-
-type UsettlRegistrySnapshot = {
-  members: Map<string, UsettlMember>;
-  pairingManifests: {
-    files: number;
-    matchedManifests: number;
-    matchedMembers: number;
-    candidateOnly: number;
-    conflictedMembers: number;
-    invalid: Array<{ file: string; reason: string }>;
-  };
-};
-
-function bicFromPairingManifest(manifest: Record<string, unknown>): string | undefined {
-  const tenant = String(manifest['bankTenantId'] ?? '').trim().toUpperCase();
-  if (tenant.endsWith('-TENANT')) {
-    const bic = tenant.slice(0, -'-TENANT'.length);
-    if (/^[A-Z0-9]{8}([A-Z0-9]{3})?$/.test(bic)) return bic;
-  }
-  const pairingParts = String(manifest['pairingId'] ?? '').trim().toUpperCase().split('-');
-  const bic = pairingParts[0] === 'BAP' ? pairingParts[1] ?? '' : '';
-  return /^[A-Z0-9]{8}([A-Z0-9]{3})?$/.test(bic) ? bic : undefined;
-}
-
-function loadUsettlRegistry(): UsettlRegistrySnapshot {
-  const members = new Map<string, UsettlMember>();
-  const bicToMember = new Map<string, string>();
-  const rememberBic = (bankNodeId: string, bic: unknown): void => {
-    const normalized = String(bic ?? '').trim().toUpperCase();
-    if (/^[A-Z0-9]{8}([A-Z0-9]{3})?$/.test(normalized) && !bicToMember.has(normalized)) bicToMember.set(normalized, bankNodeId);
-  };
-  const memberRootsPath = join(NODE_DESK_USETTL_DIR, 'member-bank-roots.json');
-  const memberRoots = existsSync(memberRootsPath) ? readUsettlJson(memberRootsPath) : undefined;
-  const rootMembers = Array.isArray(memberRoots?.['members']) ? memberRoots['members'] as unknown[] : [];
-  for (const raw of rootMembers) {
-    if (!raw || typeof raw !== 'object' || Array.isArray(raw)) continue;
-    const member = raw as UsettlMember;
-    if (!member.bankNodeId) continue;
-    const bankNodeId = normalizeBankNodeId(member.bankNodeId);
-    members.set(bankNodeId, {
-      ...member,
-      bankNodeId,
-      registryEvidence: 'member-bank-roots',
-      pairingManifestPresent: false,
-    });
-    rememberBic(bankNodeId, member['bic']);
-  }
-
-  const envelopesDir = join(NODE_DESK_USETTL_DIR, 'envelopes');
-  if (existsSync(envelopesDir)) {
-    for (const file of readdirSync(envelopesDir).filter(f => f.endsWith('.json')).sort()) {
-      const envelope = readUsettlJson(join(envelopesDir, file));
-      const payload = envelope?.['payload'] as Record<string, unknown> | undefined;
-      const member = payload?.['member'] as UsettlMember | undefined;
-      if (!member?.bankNodeId) continue;
-      const bankNodeId = normalizeBankNodeId(member.bankNodeId);
-      const existing = members.get(bankNodeId) ?? { bankNodeId };
-      const node = envelope?.['memberNode'] as Record<string, unknown> | undefined;
-      const pairing = payload?.['pairingManifest'] as Record<string, unknown> | undefined;
-      members.set(bankNodeId, {
-        ...existing,
-        ...member,
-        bankNodeId,
-        registryEvidence: existing['registryEvidence'] ?? 'member-envelope',
-        memberNodeState: node?.['state'] ?? null,
-        runtimeConnectivityVerified: node?.['runtimeConnectivityVerified'] === true,
-        live: node?.['live'] === true,
-        blockedReasons: Array.isArray(node?.['blockedReasons']) ? node['blockedReasons'] : [],
-        memberEnvelopeEvidenceState: envelope?.['evidenceState'] ?? null,
-        pairingManifestPresent: existing['pairingManifestPresent'] === true || pairing?.['present'] === true,
-      });
-      rememberBic(bankNodeId, member['bic']);
-    }
-  }
-
-  loadKsscpMemberRows(members);
-  for (const [bankNodeId, member] of members) rememberBic(bankNodeId, member['bic']);
-
-  const pairingStats = {
-    files: 0,
-    matchedManifests: 0,
-    matchedMembers: 0,
-    candidateOnly: 0,
-    conflictedMembers: 0,
-    invalid: [] as Array<{ file: string; reason: string }>,
-  };
-  const matchedCandidates = new Map<string, Array<{ file: string; manifest: UsettlMember; declaredBankNodeId: string; pairingId: string }>>();
-  if (existsSync(NODE_DESK_REGISTRY_DIR)) {
-    for (const file of readdirSync(NODE_DESK_REGISTRY_DIR).filter(f => f.endsWith('.json')).sort()) {
-      pairingStats.files += 1;
-      const manifest = readUsettlJson(join(NODE_DESK_REGISTRY_DIR, file)) as UsettlMember | undefined;
-      const declaredBankNodeId = normalizeBankNodeId(manifest?.bankNodeId);
-      if (!manifest || !declaredBankNodeId) {
-        pairingStats.invalid.push({ file, reason: 'missing-or-malformed-bankNodeId' });
-        continue;
-      }
-      const manifestPairingId = String(manifest['pairingId'] ?? '').trim();
-      if (!manifestPairingId) {
-        pairingStats.invalid.push({ file, reason: 'missing-pairingId' });
-        continue;
-      }
-      if (String(manifest['revocationState'] ?? '').toLowerCase() !== 'active') {
-        pairingStats.invalid.push({ file, reason: 'not-active' });
-        continue;
-      }
-      const expiresAt = Date.parse(String(manifest['expiresAt'] ?? ''));
-      if (!Number.isFinite(expiresAt) || expiresAt <= Date.now()) {
-        pairingStats.invalid.push({ file, reason: 'missing-or-expired-expiresAt' });
-        continue;
-      }
-      const bic = bicFromPairingManifest(manifest);
-      const canonicalBankNodeId = members.has(declaredBankNodeId)
-        ? declaredBankNodeId
-        : (bic ? bicToMember.get(bic) : undefined);
-      const existing = canonicalBankNodeId ? members.get(canonicalBankNodeId) : undefined;
-      if (!existing || !canonicalBankNodeId) {
-        // A pairing manifest is pairing/runtime evidence, not standalone proof of
-        // USETTL admission. Locally generated candidate manifests must never widen
-        // the members-only financial boundary without local member evidence or a
-        // configured live KSSCP trust-registry export.
-        pairingStats.candidateOnly += 1;
-        continue;
-      }
-      const candidates = matchedCandidates.get(canonicalBankNodeId) ?? [];
-      candidates.push({ file, manifest, declaredBankNodeId, pairingId: manifestPairingId });
-      matchedCandidates.set(canonicalBankNodeId, candidates);
-    }
-  }
-
-  for (const [canonicalBankNodeId, candidates] of matchedCandidates) {
-    const existing = members.get(canonicalBankNodeId);
-    if (!existing) continue;
-    const files = [...new Set(candidates.map(candidate => candidate.file))].sort();
-    const declaredBankNodeIds = [...new Set(candidates.map(candidate => candidate.declaredBankNodeId))].sort();
-    const pairingIds = [...new Set(candidates.map(candidate => candidate.pairingId))].sort();
-    const conflicted = pairingIds.length > 1;
-    const postureEntries = candidates.map(candidate => {
-      const { bankNodeId: _manifestBankNodeId, pairingId: _manifestPairingId, ...posture } = candidate.manifest;
-      return {
-        file: candidate.file,
-        declaredBankNodeId: candidate.declaredBankNodeId,
-        pairingId: candidate.pairingId,
-        posture,
-      };
-    });
-    pairingStats.matchedManifests += candidates.length;
-    if (conflicted) pairingStats.conflictedMembers += 1;
-    members.set(canonicalBankNodeId, {
-      ...existing,
-      bankNodeId: canonicalBankNodeId,
-      pairingManifestPairingId: pairingIds.length === 1 ? pairingIds[0] : null,
-      pairingManifestPairingIds: pairingIds,
-      manifestDeclaredBankNodeId: declaredBankNodeIds.length === 1 ? declaredBankNodeIds[0] : null,
-      pairingManifestDeclaredBankNodeIds: declaredBankNodeIds,
-      pairingManifestFile: files.length === 1 ? files[0] : null,
-      pairingManifestFiles: files,
-      registryEvidence: existing['registryEvidence'],
-      pairingManifestPresent: true,
-      pairingManifestConflict: conflicted,
-      pairingManifestDuplicateFiles: files.length > 1,
-      pairingManifestEvidenceClass: conflicted ? 'CONFLICTED_LOCAL_PAIRING_CANDIDATES_UNVERIFIED' : 'LOCAL_PAIRING_MANIFEST_UNVERIFIED',
-      pairingManifestPosture: postureEntries.length === 1 ? postureEntries[0] : postureEntries,
-    });
-  }
-  pairingStats.matchedMembers = matchedCandidates.size;
-  return { members, pairingManifests: pairingStats };
-}
+let usettlMembersCache: Map<string, UsettlMember> | null = null;
 
 function loadUsettlMembers(): Map<string, UsettlMember> {
-  return loadUsettlRegistry().members;
+  if (usettlMembersCache) return usettlMembersCache;
+  const members = new Map<string, UsettlMember>();
+  if (existsSync(NODE_DESK_REGISTRY_DIR)) {
+    for (const f of readdirSync(NODE_DESK_REGISTRY_DIR).filter(f => f.endsWith('.json'))) {
+      try {
+        const manifest = JSON.parse(readFileSync(join(NODE_DESK_REGISTRY_DIR, f), 'utf8')) as UsettlMember;
+        if (manifest.bankNodeId) members.set(String(manifest.bankNodeId), manifest);
+      } catch { /* skip malformed manifest; never fabricate membership */ }
+    }
+  }
+  usettlMembersCache = members;
+  return members;
 }
 
-const NODE_DESK_STORE_ROOT = process.env['NODE_DESK_CROSSING_STORE_DIR'];
-function nodeDeskDurableSubstore(name: string): string | undefined {
-  if (!NODE_DESK_STORE_ROOT || !existsSync(NODE_DESK_STORE_ROOT)) return undefined;
-  const directory = join(NODE_DESK_STORE_ROOT, name);
-  if (!existsSync(directory)) mkdirSync(directory, { recursive: true });
-  return directory;
-}
-
-const nodeDeskCrossings = new NodeDeskCrossingStore(NODE_DESK_STORE_ROOT);
-const nodeDeskReservations = new NodeDeskCrossingStore(nodeDeskDurableSubstore('reservations'));
-const nodeDeskLedgerEntries = new NodeDeskCrossingStore(nodeDeskDurableSubstore('ledger'));
-const nodeDeskSettlementRegistrations = new NodeDeskCrossingStore(nodeDeskDurableSubstore('settlement-registrations'));
-const NODE_DESK_AUDIT_DIR = nodeDeskDurableSubstore('audit');
->>>>>>> e825439803fa980310c513c4d8e9dcba54a47a0f
+const nodeDeskCrossings = new NodeDeskCrossingStore(process.env['NODE_DESK_CROSSING_STORE_DIR']);
 const nodeDeskAdmissionRequests = new Map<string, Record<string, unknown>>();
 
 function gateRequired(corrId: string, tool: string, phrase: string): unknown {
@@ -1053,36 +799,16 @@ function confirmationDigest(value: unknown): string {
 }
 
 async function nodeDeskStatus(corrId: string): Promise<unknown> {
-<<<<<<< origin/main
   const members = loadUsettlMembers();
   const crossings = nodeDeskCrossings.values();
   const registryPresent = existsSync(NODE_DESK_REGISTRY_DIR);
-=======
-  const registry = loadUsettlRegistry();
-  const members = registry.members;
-  const crossings = nodeDeskCrossings.values();
-  const registryPresent = existsSync(join(NODE_DESK_USETTL_DIR, 'member-bank-roots.json')) || existsSync(join(NODE_DESK_USETTL_DIR, 'envelopes')) || existsSync(NODE_DESK_REGISTRY_DIR) || Boolean(NODE_DESK_KSSCP_MEMBER_REGISTRY_PATH && existsSync(NODE_DESK_KSSCP_MEMBER_REGISTRY_PATH));
->>>>>>> e825439803fa980310c513c4d8e9dcba54a47a0f
   let controlplaneReachable = false;
   try { const r = (await fetch(`${GATEWAY_URL}/health`, { signal: AbortSignal.timeout(4000) })) as unknown as FetchResponse; controlplaneReachable = r.ok; } catch { controlplaneReachable = false; }
-  return toolResult(corrId, 'LOCAL_IMPLEMENTATION', 'node-desk', NODE_DESK_USETTL_DIR, 'ALLOW_READ',
-    'Node Desk module status — full USETTL member registry, crossings, delegated links',
+  return toolResult(corrId, 'LOCAL_IMPLEMENTATION', 'node-desk', NODE_DESK_REGISTRY_DIR, 'ALLOW_READ',
+    'Node Desk module status — registry, crossings, delegated links',
     {
-      module: 'node-desk', version: '7.7.7', registryPresent, usettlDir: NODE_DESK_USETTL_DIR, pairingManifestDir: NODE_DESK_REGISTRY_DIR,
-      ksscpMemberRegistry: NODE_DESK_KSSCP_MEMBER_REGISTRY_PATH ? 'CONFIGURED' : 'NOT_CONFIGURED',
+      module: 'node-desk', version: '7.7.7', registryPresent, registryDir: NODE_DESK_REGISTRY_DIR,
       members: members.size, memberIds: [...members.keys()],
-<<<<<<< origin/main
-=======
-      memberRuntime: {
-        live: [...members.values()].filter(m => m['live'] === true).length,
-        runtimeConnectivityVerified: [...members.values()].filter(m => m['runtimeConnectivityVerified'] === true).length,
-        blocked: [...members.values()].filter(m => m['memberNodeState'] === 'BLOCKED').length,
-      },
-      pairingManifests: {
-        ...registry.pairingManifests,
-        admissionEffect: 'PAIRING_RUNTIME_POSTURE_ONLY — unsigned or locally generated pairing manifests never create USETTL membership by themselves',
-      },
->>>>>>> e825439803fa980310c513c4d8e9dcba54a47a0f
       crossings: { total: crossings.length, open: crossings.filter(c => c['status'] === 'OPEN').length, source: 'durable-local-desk-metadata' },
       admissionRequests: nodeDeskAdmissionRequests.size,
       links: {
@@ -1094,134 +820,71 @@ async function nodeDeskStatus(corrId: string): Promise<unknown> {
 }
 
 async function nodeDeskUsettlMembers(corrId: string): Promise<unknown> {
-  const registry = loadUsettlRegistry();
-  const members = registry.members;
+  const members = loadUsettlMembers();
   return toolResult(corrId, 'LOCAL_IMPLEMENTATION', 'node-desk-usettl-registry', NODE_DESK_REGISTRY_DIR, 'ALLOW_READ',
-    'USETTL consortium membership — local member registry with pairing/runtime posture',
-    { count: members.size, pairingManifests: registry.pairingManifests, members: [...members.values()].map(m => ({
+    'USETTL consortium membership — signed pairing manifests',
+    { count: members.size, members: [...members.values()].map(m => ({
       bankNodeId: m['bankNodeId'], pairingId: m['pairingId'], bankTenantId: m['bankTenantId'],
-      bic: m['bic'], bankName: m['bankName'], membership: m['membership'], registryEvidence: m['registryEvidence'],
       jurisdiction: m['jurisdiction'], issuedAt: m['issuedAt'], expiresAt: m['expiresAt'],
-      allowedOperations: m['allowedOperations'], routes: m['routes'], pairingManifestPresent: m['pairingManifestPresent'] === true,
-      pairingManifestFile: m['pairingManifestFile'] ?? null, manifestDeclaredBankNodeId: m['manifestDeclaredBankNodeId'] ?? null,
-      pairingManifestPairingId: m['pairingManifestPairingId'] ?? null,
-      pairingManifestEvidenceClass: m['pairingManifestEvidenceClass'] ?? null,
-      ksscpMemberRegistry: m['ksscpMemberRegistry'] === true, ksscpPairingId: m['ksscpPairingId'] ?? null,
-      memberNodeState: m['memberNodeState'] ?? null, runtimeConnectivityVerified: m['runtimeConnectivityVerified'] === true,
-      live: m['live'] === true, blockedReasons: m['blockedReasons'] ?? [],
+      allowedOperations: m['allowedOperations'],
     })) });
 }
 
 async function nodeDeskUsettlMember(corrId: string, bankNodeId: string): Promise<unknown> {
-  bankNodeId = normalizeBankNodeId(bankNodeId);
   const member = loadUsettlMembers().get(bankNodeId);
   if (!member) {
-    return toolResult(corrId, 'UNAVAILABLE', 'node-desk-usettl-registry', NODE_DESK_USETTL_DIR, 'NOT_A_MEMBER',
-      'bankNodeId absent from the local USETTL member registry — honest non-membership, never fabricated',
+    return toolResult(corrId, 'UNAVAILABLE', 'node-desk-usettl-registry', NODE_DESK_REGISTRY_DIR, 'NOT_A_MEMBER',
+      'no signed pairing manifest for this bankNodeId — honest non-membership, never fabricated',
       { bankNodeId, member: false });
   }
-  return toolResult(corrId, 'LOCAL_IMPLEMENTATION', 'node-desk-usettl-registry', NODE_DESK_USETTL_DIR, 'ALLOW_READ',
-    'local USETTL member registry entry with pairing/runtime posture', { member: true, manifest: member });
+  return toolResult(corrId, 'LOCAL_IMPLEMENTATION', 'node-desk-usettl-registry', NODE_DESK_REGISTRY_DIR, 'ALLOW_READ',
+    'signed USETTL pairing manifest', { member: true, manifest: member });
 }
 
 async function nodeDeskAdmit(corrId: string, bankNodeId: string, confirm?: string): Promise<unknown> {
-  bankNodeId = normalizeBankNodeId(bankNodeId);
   if (confirm !== `${GATE_ADMIT}${bankNodeId}`) {
     return nodeDeskGateRequired(corrId, 'nodedesk.usettl_admit', `${GATE_ADMIT}${bankNodeId}`);
   }
   const members = loadUsettlMembers();
   if (members.has(bankNodeId)) {
-    return toolResult(corrId, 'LOCAL_IMPLEMENTATION', 'node-desk-usettl-registry', NODE_DESK_USETTL_DIR, 'ALREADY_MEMBER',
-      'bank already appears in the local USETTL member registry', { bankNodeId, member: true, manifest: members.get(bankNodeId) });
+    return toolResult(corrId, 'LOCAL_IMPLEMENTATION', 'node-desk-usettl-registry', NODE_DESK_REGISTRY_DIR, 'ALREADY_MEMBER',
+      'bank already holds a signed pairing manifest', { bankNodeId, member: true, manifest: members.get(bankNodeId) });
   }
   // Honest admission semantics: we record the APPROVED request. Membership
-  // only becomes real when signed member-registry evidence is present. A
-  // pairing manifest is runtime/pairing posture and cannot admit a bank alone.
+  // only becomes real when a signed pairing manifest lands in the registry —
+  // the manifest is the gate, not this record.
   const req = {
-    bankNodeId, status: 'PENDING_MEMBER_REGISTRY_EVIDENCE', approvedAt: new Date().toISOString(),
+    bankNodeId, status: 'PENDING_SIGNED_MANIFEST', approvedAt: new Date().toISOString(),
     correlationId: corrId, confirmationPhrase: confirm,
-    note: 'Admission approved at the desk. Membership activates only when signed member-registry evidence is present in member-bank-roots, a signed member envelope, or a configured live KSSCP trust-registry export — this record is the approval, not the membership.',
+    note: 'Admission approved at the desk. Membership activates only when a signed pairing manifest is deposited in the USETTL registry — this record is the approval, not the membership.',
   };
   nodeDeskAdmissionRequests.set(bankNodeId, req);
   return toolResult(corrId, 'LOCAL_IMPLEMENTATION', 'node-desk', 'usettl_admit', 'ADMISSION_RECORDED',
-    'admission approval recorded — pending signed member-registry evidence', req);
-}
-
-function nodeDeskAudit(eventType: string, corrId: string, subjectRef: string, payload: Record<string, unknown>): void {
-  appendNodeDeskAudit(NODE_DESK_AUDIT_DIR, redactAccountsDeep({
-    eventType,
-    correlationId: corrId,
-    causationId: corrId,
-    subjectRef,
-    payload,
-  }));
-}
-
-function createOrGetIdempotent(
-  store: NodeDeskCrossingStore,
-  record: Record<string, unknown>,
-  equalityKeys: string[],
-): { record: Record<string, unknown>; created: boolean } {
-  const reference = String(record['reference'] ?? '');
-  try {
-    store.create(reference, record);
-    return { record, created: true };
-  } catch (error) {
-    const existing = store.get(reference);
-    if (existing && equalityKeys.every(key => JSON.stringify(existing[key]) === JSON.stringify(record[key])))
-      return { record: existing, created: false };
-    throw error;
-  }
-}
-
-function nodeDeskHash(value: unknown): string {
-  return createHash('sha256').update(JSON.stringify(value)).digest('hex');
+    'admission approval recorded — pending signed pairing manifest', req);
 }
 
 async function nodeDeskCrossingCreate(corrId: string, args: Record<string, unknown>): Promise<unknown> {
-  const from = normalizeBankNodeId(requiredString(args['fromBank'] ?? args['from_bank'], 'fromBank', 128));
-  const to = normalizeBankNodeId(requiredString(args['toBank'] ?? args['to_bank'], 'toBank', 128));
+  const from = String(args['fromBank'] ?? args['from_bank'] ?? '');
+  const to = String(args['toBank'] ?? args['to_bank'] ?? '');
   const reference = String(args['reference'] ?? `NDX-${Date.now().toString(36)}-${randomBytes(3).toString('hex')}`);
   if (String(args['confirm'] ?? '') !== `${GATE_CROSSING}${reference}`) {
     return nodeDeskGateRequired(corrId, 'nodedesk.crossing_create', `${GATE_CROSSING}${reference}`);
   }
   const members = loadUsettlMembers();
-  const nonMembers = [...new Set([from, to].filter(b => !members.has(b)))];
+  const nonMembers = [from, to].filter(b => !members.has(b));
   if (nonMembers.length) {
-    return toolResult(corrId, 'UNAVAILABLE', 'node-desk-usettl-registry', NODE_DESK_USETTL_DIR, 'MEMBERS_ONLY',
-      'crossings are members-only — one or both banks are absent from the local USETTL member registry',
-      { refused: true, nonMembers, hint: 'Admit the bank first (nodedesk.usettl_admit + signed registry evidence).' });
+    return toolResult(corrId, 'UNAVAILABLE', 'node-desk-usettl-registry', NODE_DESK_REGISTRY_DIR, 'MEMBERS_ONLY',
+      'crossings are members-only — one or both banks lack a signed pairing manifest',
+      { refused: true, nonMembers, hint: 'Admit the bank first (nodedesk.usettl_admit + signed manifest).' });
   }
-  const financialDetails = validateFinancialCrossing(args, from, to);
   const crossing = {
     reference, fromBank: from, toBank: to, purpose: args['purpose'] ?? null,
     status: 'OPEN', openedAt: new Date().toISOString(), correlationId: corrId,
-    parties: [...new Set([members.get(from)!['pairingId'], members.get(to)!['pairingId']])],
-    memberRuntime: Object.fromEntries([...new Set([from, to])].map(bank => [bank, {
-      memberNodeState: members.get(bank)!['memberNodeState'] ?? null,
-      runtimeConnectivityVerified: members.get(bank)!['runtimeConnectivityVerified'] === true,
-      live: members.get(bank)!['live'] === true,
-      blockedReasons: members.get(bank)!['blockedReasons'] ?? [],
-    }])),
-    ...(financialDetails.financial ? {
-      ...financialDetails,
-      reservationReference: financialDetails.reservationReference ?? null,
-      bankPostingStatus: 'NOT_SUBMITTED',
-      beneficiaryCreditEvidence: 'NOT_PRESENT',
-      externalSettlementEvidence: 'NOT_PRESENT',
-    } : { financial: false }),
+    parties: [members.get(from)!['pairingId'], members.get(to)!['pairingId']],
   };
-<<<<<<< origin/main
   nodeDeskCrossings.create(reference, crossing);
   return toolResult(corrId, 'LOCAL_IMPLEMENTATION', 'node-desk', 'crossing_create', 'CROSSING_OPENED',
     'local desk metadata persisted; no bank dispatch, acknowledgement or settlement asserted', crossing);
-=======
-  const stored = createOrGetIdempotent(nodeDeskCrossings, crossing, ['fromBank', 'toBank', 'purpose', 'amount', 'minorUnits', 'currency', 'sourceAccount', 'treasuryAccount', 'nostroMirrorAccount', 'beneficiaryName', 'beneficiaryAccount', 'beneficiaryBank', 'beneficiaryBic', 'settlementMode', 'legs']);
-  if (stored.created) nodeDeskAudit('nodedesk.crossing_opened', corrId, reference, { crossing });
-  return toolResult(corrId, 'LOCAL_IMPLEMENTATION', 'node-desk', 'crossing_create', stored.created ? 'CROSSING_OPENED' : 'ALREADY_OPEN',
-    'local desk crossing persisted; no bank dispatch, acknowledgement, beneficiary credit or external settlement asserted',
-    redactAccountsDeep({ crossing: stored.record, created: stored.created, memberCount: members.size }));
->>>>>>> e825439803fa980310c513c4d8e9dcba54a47a0f
 }
 
 async function nodeDeskCrossingStatus(corrId: string, reference: string): Promise<unknown> {
@@ -1230,345 +893,13 @@ async function nodeDeskCrossingStatus(corrId: string, reference: string): Promis
     return toolResult(corrId, 'UNAVAILABLE', 'node-desk', 'crossing_status', 'NOT_FOUND',
       'no crossing recorded under this reference — honest non-claim', { reference, found: false });
   }
-  return toolResult(corrId, 'LOCAL_IMPLEMENTATION', 'node-desk', 'crossing_status', 'ALLOW_READ', 'recorded desk crossing',
-    { found: true, crossing: redactAccountsDeep(crossing) });
+  return toolResult(corrId, 'LOCAL_IMPLEMENTATION', 'node-desk', 'crossing_status', 'ALLOW_READ', 'recorded desk crossing', { found: true, crossing });
 }
 
 async function nodeDeskCrossingsList(corrId: string, limit: number): Promise<unknown> {
   if (!Number.isInteger(limit) || limit < 1 || limit > 500) throw new Error('Invalid crossing list limit');
-<<<<<<< origin/main
   const recs = nodeDeskCrossings.values().slice(-limit);
-=======
-  const recs = nodeDeskCrossings.values().slice(-limit).map(crossing => redactAccountsDeep(crossing));
->>>>>>> e825439803fa980310c513c4d8e9dcba54a47a0f
   return toolResult(corrId, 'LOCAL_IMPLEMENTATION', 'node-desk', 'crossings_list', 'ALLOW_READ', 'recorded desk crossings', { count: recs.length, crossings: recs });
-}
-
-async function nodeDeskReservationCreate(corrId: string, args: Record<string, unknown>): Promise<unknown> {
-  const crossingReference = optionalString(args['crossingReference'] ?? args['crossing_reference'], 'crossingReference', 256);
-  const crossing = crossingReference ? nodeDeskCrossings.get(crossingReference) : undefined;
-  if (crossingReference && !crossing) {
-    return toolResult(corrId, 'UNAVAILABLE', 'node-desk', 'reservation_create', 'CROSSING_NOT_FOUND',
-      'reservation refused because the referenced crossing is not recorded', { refused: true, crossingReference });
-  }
-  const bankNodeId = normalizeBankNodeId(requiredString(args['bankNodeId'] ?? args['bank'] ?? crossing?.['fromBank'], 'bankNodeId', 128));
-  const accountId = requiredString(args['accountId'] ?? args['account'] ?? crossing?.['treasuryAccount'] ?? crossing?.['sourceAccount'], 'accountId', 128);
-  const amountInput = args['amount'] ?? crossing?.['amount'];
-  const amount = normalizeAmount(amountInput);
-  const currency = normalizeCurrency(args['currency'] ?? crossing?.['currency']);
-  if (!loadUsettlMembers().has(bankNodeId)) {
-    return toolResult(corrId, 'UNAVAILABLE', 'node-desk-usettl-registry', NODE_DESK_USETTL_DIR, 'MEMBERS_ONLY',
-      'reservations are members-only — bank is absent from the local USETTL member registry', { refused: true, bankNodeId });
-  }
-  if (crossing?.['financial'] === true && (String(crossing['amount']) !== amount.amount || String(crossing['currency']) !== currency)) {
-    return toolResult(corrId, 'UNAVAILABLE', 'node-desk', 'reservation_create', 'AMOUNT_MISMATCH',
-      'reservation amount/currency must exactly match the referenced crossing', { refused: true, crossingReference, crossingAmount: crossing['amount'], crossingCurrency: crossing['currency'] });
-  }
-  const reference = optionalString(args['reference'], 'reference', 256)
-    ?? `RSV-${nodeDeskHash({ crossingReference: crossingReference ?? null, bankNodeId, accountId, amount: amount.amount, currency }).slice(0, 24).toUpperCase()}`;
-  if (String(args['confirm'] ?? '') !== `${GATE_RESERVATION}${reference}`) {
-    return nodeDeskGateRequired(corrId, 'nodedesk.reservation_create', `${GATE_RESERVATION}${reference}`);
-  }
-  const reservation = {
-    reference,
-    crossingReference: crossingReference ?? null,
-    bankNodeId,
-    accountId,
-    amount: amount.amount,
-    minorUnits: amount.minorUnits,
-    currency,
-    purpose: optionalString(args['purpose'], 'purpose', 512) ?? crossing?.['purpose'] ?? null,
-    status: 'RESERVED_LOCAL_ONLY',
-    evidenceClass: 'MEMBER_LEDGER_LOCAL_ONLY',
-    bankHoldStatus: 'NOT_SUBMITTED',
-    bankHoldEvidence: 'NOT_PRESENT',
-    beneficiaryCreditEvidence: 'NOT_PRESENT',
-    openedAt: new Date().toISOString(),
-    correlationId: corrId,
-  };
-  const stored = createOrGetIdempotent(nodeDeskReservations, reservation, ['crossingReference', 'bankNodeId', 'accountId', 'amount', 'minorUnits', 'currency']);
-  if (stored.created) nodeDeskAudit('nodedesk.reservation_created', corrId, reference, { reservation });
-  return toolResult(corrId, 'LOCAL_IMPLEMENTATION', 'node-desk', 'reservation_create', stored.created ? 'RESERVATION_RECORDED' : 'ALREADY_RECORDED',
-    'local member-ledger reservation persisted; no bank hold or beneficiary credit asserted',
-    redactAccountsDeep({ reservation: stored.record, created: stored.created }));
-}
-
-async function nodeDeskCrossingMatch(corrId: string, args: Record<string, unknown>): Promise<unknown> {
-  const reference = requiredString(args['reference'] ?? args['crossingReference'], 'reference', 256);
-  if (String(args['confirm'] ?? '') !== `${GATE_CROSSING_MATCH}${reference}`) {
-    return nodeDeskGateRequired(corrId, 'nodedesk.crossing_match', `${GATE_CROSSING_MATCH}${reference}`);
-  }
-  const existing = nodeDeskCrossings.get(reference);
-  if (!existing) {
-    return toolResult(corrId, 'UNAVAILABLE', 'node-desk', 'crossing_match', 'NOT_FOUND',
-      'no crossing recorded under this reference — honest non-claim', { reference, found: false });
-  }
-  const matchHash = nodeDeskHash({
-    reference,
-    fromBank: existing['fromBank'],
-    toBank: existing['toBank'],
-    financial: existing['financial'] === true,
-    amount: existing['amount'] ?? null,
-    currency: existing['currency'] ?? null,
-    legs: existing['legs'] ?? null,
-    purpose: existing['purpose'] ?? null,
-  });
-  if ((existing['status'] === 'MATCHED' && existing['matchHash'] === matchHash) || existing['status'] === 'SETTLED_LOCAL') {
-    return toolResult(corrId, 'LOCAL_IMPLEMENTATION', 'node-desk', 'crossing_match', existing['status'] === 'SETTLED_LOCAL' ? 'ALREADY_SETTLED_LOCAL' : 'ALREADY_MATCHED',
-      'crossing state was already present idempotently', redactAccountsDeep({ crossing: existing, matched: false }));
-  }
-  if (existing['status'] !== 'OPEN') {
-    return toolResult(corrId, 'UNAVAILABLE', 'node-desk', 'crossing_match', 'INVALID_STATE',
-      'only an OPEN crossing can be matched', { refused: true, reference, status: existing['status'] });
-  }
-  const updated = nodeDeskCrossings.update(reference, current => ({
-    ...current,
-    status: 'MATCHED',
-    matchedAt: new Date().toISOString(),
-    matchHash,
-    matchEvidenceClass: 'LOCAL_MEMBER_LEDGER_MATCH_ONLY',
-    bankPostingStatus: 'NOT_SUBMITTED',
-    beneficiaryCreditEvidence: 'NOT_PRESENT',
-    correlationId: corrId,
-  }));
-  nodeDeskAudit('nodedesk.crossing_matched', corrId, reference, { crossing: updated });
-  return toolResult(corrId, 'LOCAL_IMPLEMENTATION', 'node-desk', 'crossing_match', 'CROSSING_MATCHED',
-    'member-side crossing legs matched locally; no bank posting or beneficiary credit asserted',
-    redactAccountsDeep({ crossing: updated, matched: true }));
-}
-
-function ledgerPostingForLeg(crossingReference: string, leg: Record<string, unknown>, corrId: string, reservationReference?: unknown): Record<string, unknown> {
-  const scope = {
-    crossingReference,
-    legId: String(leg['legId'] ?? ''),
-    entryType: String(leg['type'] ?? '').toUpperCase(),
-    bankNodeId: String(leg['bankNodeId'] ?? ''),
-    accountId: String(leg['accountId'] ?? ''),
-    amount: String(leg['amount'] ?? ''),
-    currency: String(leg['currency'] ?? ''),
-  };
-  const postingId = postingIdFor(JSON.stringify(scope));
-  return ledgerEntry({
-    reference: postingId,
-    postingId,
-    bankNodeId: scope.bankNodeId,
-    accountId: scope.accountId,
-    entryType: scope.entryType,
-    amount: scope.amount,
-    minorUnits: String(leg['minorUnits'] ?? ''),
-    currency: scope.currency,
-    crossingReference,
-    reservationReference: reservationReference ? String(reservationReference) : undefined,
-    channel: leg['channel'] ? String(leg['channel']) : undefined,
-    narrative: leg['narrative'] ? String(leg['narrative']) : undefined,
-    correlationId: corrId,
-  });
-}
-
-async function nodeDeskCrossingSettle(corrId: string, args: Record<string, unknown>): Promise<unknown> {
-  const reference = requiredString(args['reference'] ?? args['crossingReference'], 'reference', 256);
-  if (String(args['confirm'] ?? '') !== `${GATE_CROSSING_SETTLE}${reference}`) {
-    return nodeDeskGateRequired(corrId, 'nodedesk.crossing_settle', `${GATE_CROSSING_SETTLE}${reference}`);
-  }
-  const crossing = nodeDeskCrossings.get(reference);
-  if (!crossing) {
-    return toolResult(corrId, 'UNAVAILABLE', 'node-desk', 'crossing_settle', 'NOT_FOUND',
-      'no crossing recorded under this reference — honest non-claim', { reference, found: false });
-  }
-  if (crossing['status'] === 'SETTLED_LOCAL') {
-    return toolResult(corrId, 'LOCAL_IMPLEMENTATION', 'node-desk', 'crossing_settle', 'ALREADY_SETTLED_LOCAL',
-      'crossing was already settled in the local member ledger; no external settlement is asserted', redactAccountsDeep({ crossing, settled: false }));
-  }
-  if (crossing['status'] !== 'MATCHED') {
-    return toolResult(corrId, 'UNAVAILABLE', 'node-desk', 'crossing_settle', 'MATCH_REQUIRED',
-      'crossing must be matched before local settlement', { refused: true, reference, status: crossing['status'] });
-  }
-  if (crossing['financial'] !== true || !Array.isArray(crossing['legs'])) {
-    return toolResult(corrId, 'UNAVAILABLE', 'node-desk', 'crossing_settle', 'FINANCIAL_LEGS_REQUIRED',
-      'non-financial desk metadata cannot be settled through the amount-bearing pipeline', { refused: true, reference });
-  }
-  const reservations = nodeDeskReservations.values().filter(reservation =>
-    reservation['crossingReference'] === reference && reservation['status'] === 'RESERVED_LOCAL_ONLY');
-  if (!reservations.length) {
-    return toolResult(corrId, 'UNAVAILABLE', 'node-desk', 'crossing_settle', 'RESERVATION_REQUIRED',
-      'an active local USETTL reservation is required before settlement; no ledger mutation was made', { refused: true, reference });
-  }
-  const entries: Record<string, unknown>[] = [];
-  for (const rawLeg of crossing['legs'] as unknown[]) {
-    if (!rawLeg || typeof rawLeg !== 'object' || Array.isArray(rawLeg)) throw new Error('Invalid persisted crossing leg');
-    const entry = ledgerPostingForLeg(reference, rawLeg as Record<string, unknown>, corrId, reservations[0]?.['reference']);
-    const stored = createOrGetIdempotent(nodeDeskLedgerEntries, entry, ['postingId', 'bankNodeId', 'accountId', 'entryType', 'amount', 'minorUnits', 'currency', 'crossingReference']);
-    entries.push(stored.record);
-  }
-  const updated = nodeDeskCrossings.update(reference, current => {
-    if (current['status'] === 'SETTLED_LOCAL') return current;
-    if (current['status'] !== 'MATCHED') throw new Error('Crossing state changed before settlement');
-    return {
-      ...current,
-      status: 'SETTLED_LOCAL',
-      settledAt: new Date().toISOString(),
-      settlementEvidenceClass: 'MEMBER_LEDGER_LOCAL_ONLY',
-      ledgerPostingIds: entries.map(entry => entry['postingId']),
-      reservationReferences: reservations.map(reservation => reservation['reference']),
-      bankPostingStatus: 'NOT_SUBMITTED',
-      beneficiaryCreditEvidence: 'NOT_PRESENT',
-      externalSettlementEvidence: 'NOT_PRESENT',
-      correlationId: corrId,
-    };
-  });
-  nodeDeskAudit('nodedesk.crossing_settled_local', corrId, reference, { crossing: updated, ledgerEntries: entries });
-  return toolResult(corrId, 'LOCAL_IMPLEMENTATION', 'node-desk', 'crossing_settle', 'SETTLED_LOCAL_ONLY',
-    'local member-ledger debit/credit entries persisted; no bank posting, beneficiary credit or external settlement asserted',
-    redactAccountsDeep({ crossing: updated, ledgerEntries: entries, settled: true }));
-}
-
-async function nodeDeskLedgerPost(corrId: string, args: Record<string, unknown>): Promise<unknown> {
-  const bankNodeId = normalizeBankNodeId(requiredString(args['bankNodeId'] ?? args['bank'], 'bankNodeId', 128));
-  const accountId = requiredString(args['accountId'] ?? args['account'], 'accountId', 128);
-  const entryType = requiredString(args['entryType'] ?? args['type'], 'entryType', 32).toUpperCase();
-  if (!['DEBIT', 'CREDIT', 'RESERVATION_HOLD', 'RESERVATION_RELEASE'].includes(entryType)) throw new Error('entryType must be DEBIT, CREDIT, RESERVATION_HOLD or RESERVATION_RELEASE');
-  const amount = normalizeAmount(args['amount']);
-  const currency = normalizeCurrency(args['currency']);
-  if (!loadUsettlMembers().has(bankNodeId)) {
-    return toolResult(corrId, 'UNAVAILABLE', 'node-desk-usettl-registry', NODE_DESK_USETTL_DIR, 'MEMBERS_ONLY',
-      'ledger postings are members-only — bank is absent from the local USETTL member registry', { refused: true, bankNodeId });
-  }
-  const crossingReference = optionalString(args['crossingReference'] ?? args['crossing_reference'], 'crossingReference', 256);
-  const reservationReference = optionalString(args['reservationReference'] ?? args['reservation_reference'], 'reservationReference', 256);
-  const scope = { bankNodeId, accountId, entryType, amount: amount.amount, currency, crossingReference: crossingReference ?? null, reservationReference: reservationReference ?? null };
-  const postingId = postingIdFor(JSON.stringify(scope));
-  if (String(args['confirm'] ?? '') !== `${GATE_LEDGER_POST}${postingId}`) {
-    return nodeDeskGateRequired(corrId, 'nodedesk.ledger_post', `${GATE_LEDGER_POST}${postingId}`);
-  }
-  const entry = ledgerEntry({
-    reference: postingId,
-    postingId,
-    bankNodeId,
-    accountId,
-    entryType,
-    amount: amount.amount,
-    minorUnits: amount.minorUnits,
-    currency,
-    crossingReference,
-    reservationReference,
-    channel: optionalString(args['channel'], 'channel', 64)?.toUpperCase(),
-    narrative: optionalString(args['narrative'], 'narrative', 512),
-    sourcePostingId: optionalString(args['sourcePostingId'], 'sourcePostingId', 128),
-    correlationId: corrId,
-  });
-  const stored = createOrGetIdempotent(nodeDeskLedgerEntries, entry, ['postingId', 'bankNodeId', 'accountId', 'entryType', 'amount', 'minorUnits', 'currency', 'crossingReference', 'reservationReference']);
-  if (stored.created) nodeDeskAudit('nodedesk.ledger_posted', corrId, postingId, { ledgerEntry: entry });
-  return toolResult(corrId, 'LOCAL_IMPLEMENTATION', 'node-desk', 'ledger_post', stored.created ? 'LEDGER_POSTED_LOCAL_ONLY' : 'ALREADY_POSTED',
-    'local member-ledger entry persisted; no bank posting or beneficiary credit asserted',
-    redactAccountsDeep({ ledgerEntry: stored.record, created: stored.created }));
-}
-
-async function nodeDeskSettlementRegister(corrId: string, args: Record<string, unknown>): Promise<unknown> {
-  const crossingReference = requiredString(args['crossingReference'] ?? args['reference'], 'crossingReference', 256);
-  const crossing = nodeDeskCrossings.get(crossingReference);
-  if (!crossing) {
-    return toolResult(corrId, 'UNAVAILABLE', 'node-desk', 'settlement_register', 'CROSSING_NOT_FOUND',
-      'settlement registration refused because the referenced crossing is not recorded', { refused: true, crossingReference });
-  }
-  if (crossing['financial'] !== true) {
-    return toolResult(corrId, 'UNAVAILABLE', 'node-desk', 'settlement_register', 'FINANCIAL_CROSSING_REQUIRED',
-      'only amount-bearing crossings can be registered with universal settlement', { refused: true, crossingReference });
-  }
-  const reference = optionalString(args['registrationReference'], 'registrationReference', 256)
-    ?? `USR-${nodeDeskHash({ crossingReference, amount: crossing['amount'], currency: crossing['currency'] }).slice(0, 24).toUpperCase()}`;
-  if (String(args['confirm'] ?? '') !== `${GATE_SETTLEMENT_REGISTER}${reference}`) {
-    return nodeDeskGateRequired(corrId, 'nodedesk.settlement_register', `${GATE_SETTLEMENT_REGISTER}${reference}`);
-  }
-  const registration = {
-    reference,
-    crossingReference,
-    pipeline: 'universal-settlement',
-    settlementMode: crossing['settlementMode'] ?? 'unified',
-    amount: crossing['amount'],
-    minorUnits: crossing['minorUnits'],
-    currency: crossing['currency'],
-    status: 'REGISTERED_LOCAL_ONLY',
-    deliveryStatus: 'NOT_DELIVERED',
-    bankPostingStatus: 'NOT_SUBMITTED',
-    beneficiaryCreditEvidence: 'NOT_PRESENT',
-    externalSettlementEvidence: 'NOT_PRESENT',
-    openedAt: new Date().toISOString(),
-    correlationId: corrId,
-  };
-  const stored = createOrGetIdempotent(nodeDeskSettlementRegistrations, registration, ['crossingReference', 'pipeline', 'settlementMode', 'amount', 'minorUnits', 'currency']);
-  if (stored.created) nodeDeskAudit('nodedesk.settlement_registered', corrId, reference, { registration });
-  return toolResult(corrId, 'LOCAL_IMPLEMENTATION', 'node-desk', 'settlement_register', stored.created ? 'REGISTERED_LOCAL_ONLY' : 'ALREADY_REGISTERED',
-    'universal-settlement registration persisted locally; delivery and external settlement are not asserted',
-    redactAccountsDeep({ registration: stored.record, created: stored.created }));
-}
-
-async function nodeDeskLedgerSync(corrId: string, args: Record<string, unknown>): Promise<unknown> {
-  const crossingReference = optionalString(args['crossingReference'] ?? args['crossing_reference'], 'crossingReference', 256);
-  const bankNodeId = optionalString(args['bankNodeId'] ?? args['bank'], 'bankNodeId', 128);
-  const accountId = optionalString(args['accountId'] ?? args['account'], 'accountId', 128);
-  const entries = nodeDeskLedgerEntries.values().filter(entry =>
-    (!crossingReference || entry['crossingReference'] === crossingReference)
-    && (!bankNodeId || entry['bankNodeId'] === bankNodeId)
-    && (!accountId || entry['accountId'] === accountId));
-  const totals = new Map<string, { currency: string; debitMinor: bigint; creditMinor: bigint; holdMinor: bigint; releaseMinor: bigint }>();
-  for (const entry of entries) {
-    const currency = String(entry['currency'] ?? 'UNK');
-    const bucket = totals.get(currency) ?? { currency, debitMinor: 0n, creditMinor: 0n, holdMinor: 0n, releaseMinor: 0n };
-    const minor = BigInt(String(entry['minorUnits'] ?? '0'));
-    if (entry['entryType'] === 'DEBIT') bucket.debitMinor += minor;
-    if (entry['entryType'] === 'CREDIT') bucket.creditMinor += minor;
-    if (entry['entryType'] === 'RESERVATION_HOLD') bucket.holdMinor += minor;
-    if (entry['entryType'] === 'RESERVATION_RELEASE') bucket.releaseMinor += minor;
-    totals.set(currency, bucket);
-  }
-  const amountFromMinor = (minor: bigint) => `${(minor / 100n).toString()}.${String(minor % 100n).padStart(2, '0')}`;
-  return toolResult(corrId, 'LOCAL_IMPLEMENTATION', 'node-desk', 'ledger_sync', 'LOCAL_SYNC_PROJECTION',
-    'local member-ledger synchronized projection; universal visibility is local-only unless authenticated bank evidence is separately present',
-    redactAccountsDeep({
-      count: entries.length,
-      entries,
-      totals: [...totals.values()].map(bucket => ({
-        currency: bucket.currency,
-        debit: amountFromMinor(bucket.debitMinor),
-        credit: amountFromMinor(bucket.creditMinor),
-        reservationHold: amountFromMinor(bucket.holdMinor),
-        reservationRelease: amountFromMinor(bucket.releaseMinor),
-      })),
-      truth: {
-        visibility: 'LOCAL_MEMBER_LEDGER_ONLY',
-        evidenceClass: 'MEMBER_LEDGER_LOCAL_ONLY',
-        bankPostingEvidence: 'NOT_PRESENT',
-        beneficiaryCreditEvidence: 'NOT_PRESENT',
-        externalSettlementEvidence: 'NOT_PRESENT',
-      },
-    }));
-}
-
-async function nodeDeskCrossingEvidence(corrId: string, reference: string): Promise<unknown> {
-  const crossing = nodeDeskCrossings.get(reference);
-  if (!crossing) {
-    return toolResult(corrId, 'UNAVAILABLE', 'node-desk', 'crossing_evidence', 'NOT_FOUND',
-      'no crossing recorded under this reference — honest non-claim', { reference, found: false });
-  }
-  const reservations = nodeDeskReservations.values().filter(reservation => reservation['crossingReference'] === reference);
-  const ledgerEntriesForCrossing = nodeDeskLedgerEntries.values().filter(entry => entry['crossingReference'] === reference);
-  const registrations = nodeDeskSettlementRegistrations.values().filter(registration => registration['crossingReference'] === reference);
-  return toolResult(corrId, 'LOCAL_IMPLEMENTATION', 'node-desk', 'crossing_evidence', 'ALLOW_READ',
-    'redacted local evidence bundle with explicit non-bank truth labels',
-    redactAccountsDeep({
-      found: true,
-      crossing,
-      reservations,
-      ledgerEntries: ledgerEntriesForCrossing,
-      settlementRegistrations: registrations,
-      truth: {
-        evidenceClass: 'MEMBER_LEDGER_LOCAL_ONLY',
-        bankPostingEvidence: 'NOT_PRESENT',
-        beneficiaryCreditEvidence: 'NOT_PRESENT',
-        externalSettlementEvidence: 'NOT_PRESENT',
-        documentGenerationPermittedAsBankProof: false,
-      },
-    }));
 }
 
 async function nodeDeskSovereignStatus(corrId: string): Promise<unknown> {
@@ -1863,11 +1194,7 @@ function createMcpServer(): McpServer {
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   (mcpServer.tool as any)(
     'omega.catalogue',
-<<<<<<< origin/main
     'Read the canonical 94 Omega capability requirements; not a live deployment claim.',
-=======
-    'Read the canonical 77 Omega capability requirements; not a live deployment claim.',
->>>>>>> e825439803fa980310c513c4d8e9dcba54a47a0f
     { id: z.string().min(1).max(64).optional(), correlationId: z.string().uuid().optional() },
     async (args: { id?: string; correlationId?: string }) => {
       const corrId = args.correlationId ?? uuidv4();
@@ -1878,11 +1205,7 @@ function createMcpServer(): McpServer {
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   (mcpServer.tool as any)(
     'omega.live_catalogue',
-<<<<<<< origin/main
     'Compare the live Omega portal catalogue against all 94 canonical IDs and detect drift.',
-=======
-    'Compare the live Omega portal catalogue against all 77 canonical IDs and detect drift.',
->>>>>>> e825439803fa980310c513c4d8e9dcba54a47a0f
     { correlationId: z.string().uuid().optional() },
     async (args: { correlationId?: string }) => {
       const corrId = args.correlationId ?? uuidv4();
@@ -2407,7 +1730,7 @@ function createMcpServer(): McpServer {
 
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   (mcpServer.tool as any)(
-    'treasury.transaction_status', 'treasury.finality_status',
+    'treasury.transaction_status',
     'Look up a transaction in the Fabric transaction store by UETR (or ROUTE-{routeId}). Read-only; internal state is never presented as bank-side finality.',
     { uetr: z.string().min(1).max(120), correlationId: z.string().uuid().optional() },
     async ({ uetr, correlationId }: { uetr: string; correlationId?: string }) => {
@@ -2423,33 +1746,10 @@ function createMcpServer(): McpServer {
   (mcpServer.tool as any)(
     'treasury.finality_status',
     'Look up canonical PaymentFinality status by UETR. Read-only; reports the KoreNet finality state machine and separately never claims bank-side beneficiary credit.',
-<<<<<<< origin/main
     { uetr: z.string().uuid(), correlationId: z.string().uuid().optional() },
     async ({ uetr, correlationId }: { uetr: string; correlationId?: string }) => {
       const corrId = correlationId ?? uuidv4();
       return tool('treasury.finality_status', corrId, () => treasuryFinalityStatus(uetr, corrId));
-=======
-    { uetr: z.string().min(1).max(120), correlationId: z.string().uuid().optional() },
-    async ({ uetr, correlationId }: { uetr: string; correlationId?: string }) => {
-      const corrId = correlationId ?? uuidv4();
-      return tool('treasury.finality_status', corrId, async () => {
-        const result = await gatewayRequest(
-          'GET',
-          `/api/v1/finality/uetr/${encodeURIComponent(uetr.trim())}`,
-          null,
-          corrId
-        );
-        return toolResult(
-          corrId,
-          'INTERNAL_AUTHORITATIVE',
-          'payment-finality',
-          '/api/v1/finality/uetr/{uetr}',
-          'ALLOW_READ',
-          'canonical KoreNet PaymentFinality state; external bank evidence remains separately classified',
-          result
-        );
-      }, { uetr });
->>>>>>> e825439803fa980310c513c4d8e9dcba54a47a0f
     }
   );
 
@@ -2950,7 +2250,7 @@ function createMcpServer(): McpServer {
     });
 
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  (mcpServer.tool as any)('nodedesk.usettl_members', 'List USETTL consortium member banks from signed member-registry evidence; pairing manifests are runtime posture only.',
+  (mcpServer.tool as any)('nodedesk.usettl_members', 'List USETTL consortium member banks (signed pairing manifests).',
     { correlationId: z.string().uuid().optional() },
     async ({ correlationId }: { correlationId?: string }) => {
       const corrId = correlationId ?? uuidv4();
@@ -2958,7 +2258,7 @@ function createMcpServer(): McpServer {
     });
 
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  (mcpServer.tool as any)('nodedesk.usettl_member', 'Read one bank\'s local USETTL member-registry entry and pairing/runtime posture by bankNodeId.',
+  (mcpServer.tool as any)('nodedesk.usettl_member', 'Read one bank\'s signed USETTL pairing manifest by bankNodeId.',
     { bankNodeId: z.string().min(1), correlationId: z.string().uuid().optional() },
     async ({ bankNodeId, correlationId }: { bankNodeId: string; correlationId?: string }) => {
       const corrId = correlationId ?? uuidv4();
@@ -2974,20 +2274,8 @@ function createMcpServer(): McpServer {
     });
 
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
-<<<<<<< origin/main
   (mcpServer.tool as any)('nodedesk.crossing_create', 'STATE-CHANGING — open a members-only desk crossing between two USETTL member banks. Requires exact confirm phrase: "CONFIRM NODE DESK CROSSING: <reference>".',
     { fromBank: z.string().min(1), toBank: z.string().min(1), reference: z.string().optional(), purpose: z.string().optional(), confirm: z.string().optional(), correlationId: z.string().uuid().optional() },
-=======
-  (mcpServer.tool as any)('nodedesk.crossing_create', 'STATE-CHANGING — open a members-only amount-bearing desk crossing between USETTL member banks. Requires exact confirm phrase: "CONFIRM NODE DESK CROSSING: <reference>". Local member-ledger only; never bank proof.',
-    {
-      fromBank: z.string().min(1), toBank: z.string().min(1), reference: z.string().optional(), purpose: z.string().optional(),
-      amount: z.union([z.string(), z.number()]).optional(), currency: z.string().optional(),
-      sourceAccount: z.string().optional(), treasuryAccount: z.string().optional(), nostroMirrorAccount: z.string().optional(), targetAccount: z.string().optional(),
-      beneficiaryName: z.string().optional(), beneficiaryAccount: z.string().optional(), beneficiaryBank: z.string().optional(), beneficiaryBic: z.string().optional(),
-      beneficiary: z.record(z.unknown()).optional(), settlementMode: z.string().optional(), reservationReference: z.string().optional(),
-      legs: z.array(z.record(z.unknown())).optional(), confirm: z.string().optional(), correlationId: z.string().uuid().optional(),
-    },
->>>>>>> e825439803fa980310c513c4d8e9dcba54a47a0f
     async (a: Record<string, unknown>) => {
       const corrId = String(a['correlationId'] ?? uuidv4());
       return tool('nodedesk.crossing_create', corrId, async () => nodeDeskCrossingCreate(corrId, a));
@@ -3008,73 +2296,6 @@ function createMcpServer(): McpServer {
       const corrId = correlationId ?? uuidv4();
       return tool('nodedesk.crossings_list', corrId, async () => nodeDeskCrossingsList(corrId, limit ?? 100));
     });
-<<<<<<< origin/main
-=======
-
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  (mcpServer.tool as any)('nodedesk.reservation_create', 'STATE-CHANGING — create a local USETTL reservation for a member account or crossing. Requires exact confirm phrase: "CONFIRM USETTL RESERVATION: <reference>". No bank hold is asserted.',
-    {
-      reference: z.string().optional(), crossingReference: z.string().optional(), bankNodeId: z.string().optional(), accountId: z.string().optional(),
-      amount: z.union([z.string(), z.number()]).optional(), currency: z.string().optional(), purpose: z.string().optional(),
-      confirm: z.string().optional(), correlationId: z.string().uuid().optional(),
-    },
-    async (a: Record<string, unknown>) => {
-      const corrId = String(a['correlationId'] ?? uuidv4());
-      return tool('nodedesk.reservation_create', corrId, async () => nodeDeskReservationCreate(corrId, a));
-    });
-
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  (mcpServer.tool as any)('nodedesk.crossing_match', 'STATE-CHANGING — match an open amount-bearing crossing. Requires exact confirm phrase: "CONFIRM NODE DESK MATCH: <reference>". Local match only.',
-    { reference: z.string().min(1), confirm: z.string().optional(), correlationId: z.string().uuid().optional() },
-    async (a: Record<string, unknown>) => {
-      const corrId = String(a['correlationId'] ?? uuidv4());
-      return tool('nodedesk.crossing_match', corrId, async () => nodeDeskCrossingMatch(corrId, a));
-    });
-
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  (mcpServer.tool as any)('nodedesk.crossing_settle', 'STATE-CHANGING — settle a matched crossing into the local member ledger. Requires exact confirm phrase: "CONFIRM NODE DESK SETTLE: <reference>". No bank posting or beneficiary credit is asserted.',
-    { reference: z.string().min(1), confirm: z.string().optional(), correlationId: z.string().uuid().optional() },
-    async (a: Record<string, unknown>) => {
-      const corrId = String(a['correlationId'] ?? uuidv4());
-      return tool('nodedesk.crossing_settle', corrId, async () => nodeDeskCrossingSettle(corrId, a));
-    });
-
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  (mcpServer.tool as any)('nodedesk.ledger_post', 'STATE-CHANGING — post one local member-ledger entry. Requires exact confirm phrase: "CONFIRM NODE DESK LEDGER POST: <postingId>". Local ledger only.',
-    {
-      bankNodeId: z.string().min(1), accountId: z.string().min(1), entryType: z.string().min(1), amount: z.union([z.string(), z.number()]), currency: z.string().min(3),
-      crossingReference: z.string().optional(), reservationReference: z.string().optional(), channel: z.string().optional(), narrative: z.string().optional(), sourcePostingId: z.string().optional(),
-      confirm: z.string().optional(), correlationId: z.string().uuid().optional(),
-    },
-    async (a: Record<string, unknown>) => {
-      const corrId = String(a['correlationId'] ?? uuidv4());
-      return tool('nodedesk.ledger_post', corrId, async () => nodeDeskLedgerPost(corrId, a));
-    });
-
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  (mcpServer.tool as any)('nodedesk.settlement_register', 'STATE-CHANGING — register an amount-bearing crossing with the universal settlement pipeline locally. Requires exact confirm phrase: "CONFIRM USETTL REGISTRATION: <reference>". Delivery is not asserted.',
-    { crossingReference: z.string().min(1), registrationReference: z.string().optional(), confirm: z.string().optional(), correlationId: z.string().uuid().optional() },
-    async (a: Record<string, unknown>) => {
-      const corrId = String(a['correlationId'] ?? uuidv4());
-      return tool('nodedesk.settlement_register', corrId, async () => nodeDeskSettlementRegister(corrId, a));
-    });
-
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  (mcpServer.tool as any)('nodedesk.ledger_sync', 'Read the synchronized local member-ledger projection with explicit truth labels; no bank evidence is implied.',
-    { crossingReference: z.string().optional(), bankNodeId: z.string().optional(), accountId: z.string().optional(), correlationId: z.string().uuid().optional() },
-    async (a: Record<string, unknown>) => {
-      const corrId = String(a['correlationId'] ?? uuidv4());
-      return tool('nodedesk.ledger_sync', corrId, async () => nodeDeskLedgerSync(corrId, a));
-    });
-
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  (mcpServer.tool as any)('nodedesk.crossing_evidence', 'Read a redacted local evidence bundle for a crossing, including reservations, ledger entries, registrations and truth labels.',
-    { reference: z.string().min(1), correlationId: z.string().uuid().optional() },
-    async ({ reference, correlationId }: { reference: string; correlationId?: string }) => {
-      const corrId = correlationId ?? uuidv4();
-      return tool('nodedesk.crossing_evidence', corrId, async () => nodeDeskCrossingEvidence(corrId, reference));
-    });
->>>>>>> e825439803fa980310c513c4d8e9dcba54a47a0f
 
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   (mcpServer.tool as any)('nodedesk.sovereign_status', 'Delegated link status into the KoreNet Sovereign Intelligence surface.',
@@ -3350,12 +2571,7 @@ async function restDispatch(name: string, args: Record<string, unknown>, corrId:
       return toolResult(corrId, 'LOCAL_IMPLEMENTATION', 'korenet-api', '/api/v1/fabric/query', 'ALLOW_READ', 'fabric transaction-store query; external bank evidence is a separate layer',
         await gatewayRequest('GET', `/api/v1/fabric/query?uetr=${encodeURIComponent(String(args.uetr ?? ''))}`, null, corrId));
     case 'treasury.finality_status':
-<<<<<<< origin/main
       return treasuryFinalityStatus(args.uetr, corrId);
-=======
-      return toolResult(corrId, 'INTERNAL_AUTHORITATIVE', 'payment-finality', '/api/v1/finality/uetr/{uetr}', 'ALLOW_READ', 'canonical KoreNet PaymentFinality state; external bank evidence remains separately classified',
-        await gatewayRequest('GET', `/api/v1/finality/uetr/${encodeURIComponent(String(args.uetr ?? '').trim())}`, null, corrId));
->>>>>>> e825439803fa980310c513c4d8e9dcba54a47a0f
     case 'governance.pnr_status':
       return toolResult(corrId, 'LOCAL_IMPLEMENTATION', 'korenet-api', '/api/v1/governance/pnr/status', 'ALLOW_READ', 'PNR health via gateway',
         await gatewayRequest('GET', '/api/v1/governance/pnr/status', null, corrId));
@@ -3436,13 +2652,6 @@ async function restDispatch(name: string, args: Record<string, unknown>, corrId:
       if (name === 'nodedesk.crossing_create') return nodeDeskCrossingCreate(corrId, args);
       if (name === 'nodedesk.crossing_status') return nodeDeskCrossingStatus(corrId, String(args['reference'] ?? ''));
       if (name === 'nodedesk.crossings_list') return nodeDeskCrossingsList(corrId, Number(args['limit'] ?? 100));
-      if (name === 'nodedesk.reservation_create') return nodeDeskReservationCreate(corrId, args);
-      if (name === 'nodedesk.crossing_match') return nodeDeskCrossingMatch(corrId, args);
-      if (name === 'nodedesk.crossing_settle') return nodeDeskCrossingSettle(corrId, args);
-      if (name === 'nodedesk.ledger_post') return nodeDeskLedgerPost(corrId, args);
-      if (name === 'nodedesk.settlement_register') return nodeDeskSettlementRegister(corrId, args);
-      if (name === 'nodedesk.ledger_sync') return nodeDeskLedgerSync(corrId, args);
-      if (name === 'nodedesk.crossing_evidence') return nodeDeskCrossingEvidence(corrId, String(args['reference'] ?? args['crossingReference'] ?? ''));
       if (name === 'nodedesk.sovereign_status') return nodeDeskSovereignStatus(corrId);
       if (name === 'nodedesk.sovereign_call') return nodeDeskSovereignCall(corrId, String(args['toolName'] ?? ''), (args['args'] as Record<string, unknown>) ?? {});
       if (name === 'nodedesk.controlplane_call') return nodeDeskControlplaneCall(corrId, String(args['plane'] ?? ''), args['path'] as string | undefined);
@@ -3527,8 +2736,6 @@ const REST_TOOLS = [
   'global_benjii.identify', 'global_benjii.status', 'global_benjii.ask', 'global_benjii.command_status', 'global_benjii.command_history',
   'nodedesk.status', 'nodedesk.usettl_members', 'nodedesk.usettl_member', 'nodedesk.usettl_admit',
   'nodedesk.crossing_create', 'nodedesk.crossing_status', 'nodedesk.crossings_list',
-  'nodedesk.reservation_create', 'nodedesk.crossing_match', 'nodedesk.crossing_settle', 'nodedesk.ledger_post',
-  'nodedesk.settlement_register', 'nodedesk.ledger_sync', 'nodedesk.crossing_evidence',
   'nodedesk.sovereign_status', 'nodedesk.sovereign_call', 'nodedesk.controlplane_call', 'nodedesk.teams_notify',
   'identity.passport',
   'payroll.roster_summary', 'payroll.policy_summary', 'payroll.gross_preview',
@@ -3753,13 +2960,8 @@ const TOOL_SPECS: Record<string, ToolSpec> = {
   'gateways.inventory': { desc: 'Repository gateway and bridge inventory, including Vale contract; not runtime proof.', props: {} },
   'management.dashboard': { desc: 'Bounded parallel operational dashboard; counts/status only, no execution.', props: {} },
   'management.report': { desc: 'Read-only operational report with source receipts and explicit missing data.', props: {} },
-<<<<<<< origin/main
   'omega.catalogue': { desc: 'Read the canonical 94 Omega capability requirements; not a live deployment claim.', props: { id: { type: 'string' } } },
   'omega.live_catalogue': { desc: 'Compare the live Omega portal catalogue against all 94 canonical IDs and detect drift.', props: {} },
-=======
-  'omega.catalogue': { desc: 'Read the canonical 77 Omega capability requirements; not a live deployment claim.', props: { id: { type: 'string' } } },
-  'omega.live_catalogue': { desc: 'Compare the live Omega portal catalogue against all 77 canonical IDs and detect drift.', props: {} },
->>>>>>> e825439803fa980310c513c4d8e9dcba54a47a0f
   'omega.endstate': { desc: 'Read current reported OmegaOmega end-state and missing capability IDs; not independent certification.', props: {} },
   'omega.lights': { desc: 'Read live reported Omega readiness lights, counts and blockers.', props: {} },
   'omega.probe': { desc: 'Run the existing read-only portal self-verification probe for one canonical capability ID.', props: { id: { type: 'string' } }, required: ['id'] },
@@ -3778,11 +2980,7 @@ const TOOL_SPECS: Record<string, ToolSpec> = {
   'memory.shared': { desc: 'Unified knowledge read across the shared memory plane (VectorMesh + Benjii mesh + shared-memory entries), per-source evidence', props: { query: { type: 'string' }, limit: { type: 'integer' }, namespace: { type: 'string' } } },
   'teams.notify': { desc: 'STATE-CHANGING — post a message to the fleet Teams channel via the real webhook relay. Requires exact confirm: "CONFIRM TEAMS NOTIFY: <payload-sha256-prefix>"; call once without confirm to receive the required phrase', props: { message: { type: 'string' }, channel: { type: 'string' }, confirm: { type: 'string' } }, required: ['message'] },
   'treasury.transaction_status': { desc: 'Look up a payment/settlement transaction by UETR in the fabric store', props: { uetr: { type: 'string', description: 'End-to-end transaction reference UUID' } }, required: ['uetr'] },
-<<<<<<< origin/main
   'treasury.finality_status': { desc: 'Look up canonical KoreNet PaymentFinality state by UETR; external bank evidence is classified separately', props: { uetr: { type: 'string', format: 'uuid', description: 'End-to-end transaction reference UUID' } }, required: ['uetr'] },
-=======
-  'treasury.finality_status': { desc: 'Look up canonical KoreNet PaymentFinality state by UETR; external bank evidence is classified separately', props: { uetr: { type: 'string', description: 'End-to-end transaction reference UUID' } }, required: ['uetr'] },
->>>>>>> e825439803fa980310c513c4d8e9dcba54a47a0f
   'governance.pnr_status': { desc: 'PNR (payments-and-release) go-live readiness/governance status', props: {} },
   'benjii.identify': { desc: 'Canonical identity record for Benjii Prime — the AUTHORIZED_DELEGATE (NOT the original Global General Benjii)', props: {} },
   'benjii.status': { desc: 'Live status of Benjii Prime: health, autonomy policy, mesh stats', props: {} },
@@ -3794,19 +2992,12 @@ const TOOL_SPECS: Record<string, ToolSpec> = {
   'global_benjii.command_status': { desc: 'Status of a command submitted to the General Benjii Command Center', props: { commandId: { type: 'string' } }, required: ['commandId'] },
   'global_benjii.command_history': { desc: 'Command history from the General Benjii Command Center', props: { module: { type: 'string' }, limit: { type: 'integer', default: 50 } } },
   'nodedesk.status': { desc: 'USettle Node Desk module + link status — USETTL registry, crossings, sovereign/controlplane/Teams links', props: {} },
-  'nodedesk.usettl_members': { desc: 'List USETTL consortium member banks from signed local member-registry evidence; pairing manifests are runtime posture only', props: {} },
-  'nodedesk.usettl_member': { desc: 'Read one bank\'s local USETTL member registry entry and pairing/runtime posture', props: { bankNodeId: { type: 'string' } }, required: ['bankNodeId'] },
+  'nodedesk.usettl_members': { desc: 'List USETTL consortium member banks (signed pairing manifests)', props: {} },
+  'nodedesk.usettl_member': { desc: 'Read one bank\'s signed USETTL pairing manifest', props: { bankNodeId: { type: 'string' } }, required: ['bankNodeId'] },
   'nodedesk.usettl_admit': { desc: 'STATE-CHANGING — approve USETTL admission for a bankNodeId. Requires exact confirm: "CONFIRM USETTL ADMISSION: <bankNodeId>"', props: { bankNodeId: { type: 'string' }, confirm: { type: 'string' } }, required: ['bankNodeId'] },
-  'nodedesk.crossing_create': { desc: 'STATE-CHANGING — open a members-only amount-bearing desk crossing. Requires exact confirm: "CONFIRM NODE DESK CROSSING: <reference>". Local member-ledger metadata only.', props: { fromBank: { type: 'string' }, toBank: { type: 'string' }, reference: { type: 'string' }, purpose: { type: 'string' }, amount: { type: 'string' }, currency: { type: 'string' }, sourceAccount: { type: 'string' }, treasuryAccount: { type: 'string' }, nostroMirrorAccount: { type: 'string' }, targetAccount: { type: 'string' }, beneficiaryName: { type: 'string' }, beneficiaryAccount: { type: 'string' }, beneficiaryBank: { type: 'string' }, beneficiaryBic: { type: 'string' }, settlementMode: { type: 'string' }, reservationReference: { type: 'string' }, legs: { type: 'array', items: { type: 'object', additionalProperties: true } }, confirm: { type: 'string' } }, required: ['fromBank', 'toBank'] },
-  'nodedesk.crossing_status': { desc: 'Read a redacted desk crossing by reference', props: { reference: { type: 'string' } }, required: ['reference'] },
-  'nodedesk.crossings_list': { desc: 'List redacted recorded desk crossings', props: { limit: { type: 'integer', default: 100 } } },
-  'nodedesk.reservation_create': { desc: 'STATE-CHANGING — create a local USETTL reservation. Requires exact confirm: "CONFIRM USETTL RESERVATION: <reference>". No bank hold is asserted.', props: { reference: { type: 'string' }, crossingReference: { type: 'string' }, bankNodeId: { type: 'string' }, accountId: { type: 'string' }, amount: { type: 'string' }, currency: { type: 'string' }, purpose: { type: 'string' }, confirm: { type: 'string' } } },
-  'nodedesk.crossing_match': { desc: 'STATE-CHANGING — match an open crossing. Requires exact confirm: "CONFIRM NODE DESK MATCH: <reference>".', props: { reference: { type: 'string' }, confirm: { type: 'string' } }, required: ['reference'] },
-  'nodedesk.crossing_settle': { desc: 'STATE-CHANGING — settle a matched crossing into the local member ledger. Requires exact confirm: "CONFIRM NODE DESK SETTLE: <reference>". No bank posting or beneficiary credit is asserted.', props: { reference: { type: 'string' }, confirm: { type: 'string' } }, required: ['reference'] },
-  'nodedesk.ledger_post': { desc: 'STATE-CHANGING — post one local member-ledger entry. Requires exact confirm: "CONFIRM NODE DESK LEDGER POST: <postingId>".', props: { bankNodeId: { type: 'string' }, accountId: { type: 'string' }, entryType: { type: 'string' }, amount: { type: 'string' }, currency: { type: 'string' }, crossingReference: { type: 'string' }, reservationReference: { type: 'string' }, channel: { type: 'string' }, narrative: { type: 'string' }, sourcePostingId: { type: 'string' }, confirm: { type: 'string' } }, required: ['bankNodeId', 'accountId', 'entryType', 'amount', 'currency'] },
-  'nodedesk.settlement_register': { desc: 'STATE-CHANGING — register an amount-bearing crossing with universal settlement locally. Requires exact confirm: "CONFIRM USETTL REGISTRATION: <reference>". Delivery is not asserted.', props: { crossingReference: { type: 'string' }, registrationReference: { type: 'string' }, confirm: { type: 'string' } }, required: ['crossingReference'] },
-  'nodedesk.ledger_sync': { desc: 'Read synchronized local member-ledger projection and truth labels', props: { crossingReference: { type: 'string' }, bankNodeId: { type: 'string' }, accountId: { type: 'string' } } },
-  'nodedesk.crossing_evidence': { desc: 'Read redacted local crossing evidence bundle with explicit non-bank truth labels', props: { reference: { type: 'string' } }, required: ['reference'] },
+  'nodedesk.crossing_create': { desc: 'STATE-CHANGING — open a members-only desk crossing between two USETTL member banks. Requires exact confirm: "CONFIRM NODE DESK CROSSING: <reference>"', props: { fromBank: { type: 'string' }, toBank: { type: 'string' }, reference: { type: 'string' }, purpose: { type: 'string' }, confirm: { type: 'string' } }, required: ['fromBank', 'toBank'] },
+  'nodedesk.crossing_status': { desc: 'Read a desk crossing by reference', props: { reference: { type: 'string' } }, required: ['reference'] },
+  'nodedesk.crossings_list': { desc: 'List recorded desk crossings', props: { limit: { type: 'integer', default: 100 } } },
   'nodedesk.sovereign_status': { desc: 'Delegated link status into the KoreNet Sovereign Intelligence surface', props: {} },
   'nodedesk.sovereign_call': { desc: 'Delegate a call to any sovereign tool by name', props: { toolName: { type: 'string' }, args: { type: 'object', additionalProperties: true } }, required: ['toolName'] },
   'nodedesk.controlplane_call': { desc: 'Delegated fleet control-plane call: GET /api/v1/controlplane/<plane>[/<path>]', props: { plane: { type: 'string' }, path: { type: 'string' } }, required: ['plane'] },
@@ -3998,16 +3189,8 @@ app.get('/functions.json', (_req, res) => res.json({
   })),
   note: 'Serve these as OpenAI tool definitions. Each maps to POST https://mcp-sovereign.korenet.cloud/tool/<name> with the parameters object as the JSON body and Authorization: Bearer <token>.',
 }));
-function requestCorrelationId(req: ExpressRequest): string {
-  const bodyCorrelation = req.body && typeof req.body === 'object' && !Array.isArray(req.body)
-    ? (req.body as Record<string, unknown>)['correlationId']
-    : undefined;
-  const raw = String(req.header('x-korenet-correlationid') ?? bodyCorrelation ?? '').trim();
-  return /^[A-Za-z0-9][A-Za-z0-9_.:-]{0,127}$/.test(raw) ? raw : uuidv4();
-}
-
 app.post('/tool/:name', restAuthGuard, express.json(), async (req, res) => {
-  const corrId = requestCorrelationId(req);
+  const corrId = uuidv4();
   const name = req.params.name;
   if (!REST_TOOLS.includes(name)) {
     return res.status(400).json({ error: `unknown tool; see GET /tools`, correlationId: corrId });
@@ -4020,7 +3203,7 @@ app.post('/tool/:name', restAuthGuard, express.json(), async (req, res) => {
   }
 });
 app.post('/tool', restAuthGuard, express.json(), async (req, res) => {
-  const corrId = requestCorrelationId(req);
+  const corrId = uuidv4();
   const { name, arguments: args } = req.body ?? {};
   if (typeof name !== 'string' || !REST_TOOLS.includes(name)) {
     return res.status(400).json({ error: `unknown tool; see GET /tools`, correlationId: corrId });
@@ -4052,21 +3235,7 @@ async function main(): Promise<void> {
   log('startup', 'LOW', `${SERVICE_NAME} started; GLOBAL_GENERAL_BENJII_CONNECTION=UNVERIFIED (endpoint configured: ${Boolean(GLOBAL_BENJII_FEDERATION_URL)})`);
 }
 
-if (require.main === module) {
-  main().catch((err: unknown) => {
-    log('startup', 'CRITICAL', `Fatal startup error: ${err instanceof Error ? err.message : String(err)}`);
-    process.exit(1);
-  });
-}
-
-export {
-  loadUsettlRegistry,
-  requestCorrelationId,
-  nodeDeskCrossingCreate,
-  nodeDeskCrossingEvidence,
-  nodeDeskCrossingMatch,
-  nodeDeskCrossingSettle,
-  nodeDeskLedgerSync,
-  nodeDeskReservationCreate,
-  nodeDeskSettlementRegister,
-};
+main().catch((err: unknown) => {
+  log('startup', 'CRITICAL', `Fatal startup error: ${err instanceof Error ? err.message : String(err)}`);
+  process.exit(1);
+});

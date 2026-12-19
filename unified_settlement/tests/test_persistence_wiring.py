@@ -31,7 +31,6 @@ class PersistenceWiringTests(unittest.TestCase):
             ):
                 korenet_wiring.build_engine()
 
-<<<<<<< origin/main
     def test_unarmed_bank_route_has_no_internal_fallback(self):
         with (
             mock.patch.object(
@@ -55,8 +54,6 @@ class PersistenceWiringTests(unittest.TestCase):
         self.assertIsNone(engine.bank_gateway)
         self.assertTrue(engine.require_authenticated_bank_evidence)
 
-=======
->>>>>>> e825439803fa980310c513c4d8e9dcba54a47a0f
     def test_unconfigured_state_store_is_not_durable_and_fails_closed(self):
         with mock.patch.object(
             korenet_wiring, "_sql_connection_string", return_value=""
@@ -184,7 +181,6 @@ class CoreLedgerDispatchSafetyTests(unittest.TestCase):
         self.assertEqual(report["unknown"], 1)
         self.assertEqual(report["dispatched"], 0)
 
-<<<<<<< origin/main
     def test_only_atomic_retry_claim_winner_calls_gateway(self):
         gateway = mock.Mock(source="TEST_RAIL")
         gateway.submit.return_value = {"accepted": True}
@@ -279,8 +275,6 @@ class CoreLedgerDispatchSafetyTests(unittest.TestCase):
         with mock.patch.object(connector, "_connect", return_value=conn):
             self.assertEqual(connector._settled_bank_instructions(), [])
 
-=======
->>>>>>> e825439803fa980310c513c4d8e9dcba54a47a0f
     def test_dispatch_schema_is_canonical_sql_and_one_shot(self):
         schema = korenet_wiring.CoreLedgerBankConnector._SCHEMA
         self.assertIn("settlement.coreledger_bank_dispatches", schema)

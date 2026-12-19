@@ -1113,15 +1113,11 @@
   "tier": "Advanced",
   "scope": "Independent cross-domain synthesis and supreme readiness evaluation; never self-certifying",
   "implemented_by": "kore-engineering",
-<<<<<<< origin/main
   "discovered": [
    "KoreNet.OmegaEngine/Capabilities/OmegaWorldExpertCapabilities.cs",
    "KoreNet.OmegaEngine/Capabilities/Omega94Services.cs",
    "Tools/mcp-sovereign-gateway-server/src/omegaRead.ts"
   ],
-=======
-  "discovered": [],
->>>>>>> e825439803fa980310c513c4d8e9dcba54a47a0f
   "deps": [
    "OMEGAASSURANCE",
    "OMEGA-A15",
@@ -1135,7 +1131,6 @@
    "OMEGA-A29",
    "OMEGA-A30"
   ]
-<<<<<<< origin/main
  },
  {
   "id": "OMEGA-A32",
@@ -1183,7 +1178,5 @@
    "OMEGALIQUIDITY"
   ],
   "registered_service": "OMEGA-A34"
-=======
->>>>>>> e825439803fa980310c513c4d8e9dcba54a47a0f
  }
 ]

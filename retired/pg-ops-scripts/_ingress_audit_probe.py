@@ -93,13 +93,7 @@ def analyze_backend(ns, name):
     redis = "redis" in blob
     has_pg = any(k in blob for k in ["postgres", "postgresql", "npgsql", "pg_host",
                                      "pgconnection", "pg_connection", "database_url", "pguser"])
-<<<<<<< origin/main
     pg_azure = "postgres.database.azure.com" in blob or ("azure" in blob and has_pg)
-=======
-    # An Azure-hosted Postgres hostname always contains both "postgres" and
-    # "azure", so this single predicate covers it without naming the host.
-    pg_azure = "azure" in blob and has_pg
->>>>>>> e825439803fa980310c513c4d8e9dcba54a47a0f
     inmem = any(k in blob for k in ["in-memory", "inmemory", "memory_store", "use_memory"])
     if has_pg and pg_azure:
         pg = "azure"

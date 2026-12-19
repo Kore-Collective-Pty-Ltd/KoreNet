@@ -2,13 +2,8 @@
   "manifestVersion": "1.0",
   "revocationState": "Active",
   "pairingId": "BAP-TUBDDEDD-KORE-TREASURY-DE-001",
-<<<<<<< origin/main
   "bankNodeId": "hsbc-germany",
   "edgeNodeId": "hsbc-germany-agent-node",
-=======
-  "bankNodeId": "hsbc",
-  "edgeNodeId": "hsbc-agent-node",
->>>>>>> e825439803fa980310c513c4d8e9dcba54a47a0f
   "bankTenantId": "TUBDDEDD-TENANT",
   "koreTenantId": "KORE-COLLECTIVE-PTY-LTD",
   "trustAnchorId": "TA-BAP-TUBDDEDD-KORE-TREASURY-DE-001",
