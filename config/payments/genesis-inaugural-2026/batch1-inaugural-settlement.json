@@ -531,10 +531,10 @@
     "bic": "PENDING - Raiffeisen entities exist in AT/CH/CZ/RO and others; confirm which",
     "accountNumber": "PENDING_BANK_CONFIRMATION"
    },
-   "amount": "OWNER-INPUT-REQUIRED",
+   "amount": 3500000,
    "currency": "EUR",
-   "amountStatus": "OWNER-DIRECTED-URGENT-2026-12-17 - BLOCKED: no amount and no account coordinates exist anywhere for this beneficiary",
-   "disbursementPosture": "PROVISIONED-URGENT - cannot value until owner supplies amount; cannot disburse until coordinates confirmed",
+   "amountStatus": "OWNER-CORRECTED-2026-12-19 - approx 3.5M; EUR per Raiffeisen corridor - correct if USD intended",
+   "disbursementPosture": "PROVISIONED-URGENT - amount now set; still blocked on Raiffeisen entity + account coordinates",
    "provenanceBinding": "d067b8dfcdcb612f59ae4de7f33e56bcadcc37751c7c3ccc909d0485b06f02c8"
   }
  ],
