@@ -5,7 +5,6 @@ metadata:
   name: {{ include "teams-integration.fullname" . }}
   labels: {{ include "teams-integration.labels" . | nindent 4 }}
 spec:
-  revisionHistoryLimit: {{ .Values.revisionHistoryLimit | default 2 }}
   {{- if not .Values.autoscaling.enabled }}
   replicas: {{ .Values.replicaCount }}
   {{- end }}
@@ -101,11 +100,6 @@ spec:
                 secretKeyRef:
                   name: korenet-secrets
                   key: MicrosoftGraph__ClientId
-            - name: AZURE_CLIENT_SECRET
-              valueFrom:
-                secretKeyRef:
-                  name: korenet-secrets
-                  key: MicrosoftGraph__ClientSecret
             - name: ConnectionStrings__ServiceBus
               valueFrom:
                 secretKeyRef:
@@ -116,12 +110,6 @@ spec:
                 secretKeyRef:
                   name: korenet-secrets
                   key: jwt-secret
-            - name: Teams__ApprovalBridge__ApexServiceKey
-              valueFrom:
-                secretKeyRef:
-                  name: korenet-secrets
-                  key: KORENET_SERVICE_SECRET
-                  optional: true
             {{- if ((.Values.botAgents.fleetSaib | default dict).enabled) }}
             - name: FleetAgentIdentity__Root
               value: {{ .Values.botAgents.fleetSaib.mountPath | quote }}
@@ -134,8 +122,13 @@ spec:
             - name: ConnectionStrings__FabricDb
               valueFrom:
                 secretKeyRef:
+                  name: korenet-postgres-conn
+                  key: ConnectionStrings__FabricDb
+            - name: ConnectionStrings__PostgresConnection
+              valueFrom:
+                secretKeyRef:
                   name: korenet-secrets
-                  key: database-connection-string
+                  key: postgres-connection-string
             - name: ConnectionStrings__FabricSqlDb
               valueFrom:
                 secretKeyRef:
@@ -145,6 +138,11 @@ spec:
               value: sqlserver
             - name: FABRIC_DB_PROVIDER
               value: sqlserver
+            - name: POSTGRES_CONNECTION_STRING
+              valueFrom:
+                secretKeyRef:
+                  name: korenet-secrets
+                  key: postgres-connection-string
             - name: ENCRYPTION_KEY
               valueFrom:
                 secretKeyRef:

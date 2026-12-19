@@ -311,11 +311,11 @@ spec:
                       optional: true
               resources:
                 limits:
-                  cpu: "2"
-                  memory: 8Gi
+                  cpu: "4"
+                  memory: 24Gi
                 requests:
                   cpu: 500m
-                  memory: 2Gi
+                  memory: 4Gi
               livenessProbe:
                 httpGet:
                   path: /live
