@@ -81,8 +81,7 @@ public sealed class FabricGatewayAccountCatalog
         if (fromConfig != null)
             return fromConfig;
 
-        if (BankBridgeAccountDetailsService.SovereignProbeKeys.Contains(key)
-            || key.Contains("421058796", StringComparison.OrdinalIgnoreCase))
+        if (BankBridgeAccountDetailsService.SovereignProbeKeys.Contains(key))
             return BuildSovereignProbeAccount(key);
 
         return null;
@@ -93,7 +92,6 @@ public sealed class FabricGatewayAccountCatalog
         {
             ["4110296083"] = ("ABSAZAJJ", "Absa Bank", "632005", "ABSA Bank Limited - Nostro"),
             ["62890547123"] = ("FIRNZAJJ", "First National Bank", "250655", "First National Bank - Nostro"),
-            ["421058796"] = ("SBZAZAJJ", "Standard Bank of South Africa", "051001", "Kore Collective (Pty) Ltd - Sovereign Global"),
         };
 
     public static string DefaultProbeSwift(string accountNumber)
@@ -159,7 +157,7 @@ public sealed class FabricGatewayAccountCatalog
         return new CoreLedgerAccount
         {
             AccountId = isSovereignEntity ? $"SOV-{swift}-GLOBAL" : $"SOV-{swift}-{key}",
-            AccountNumber = isSovereignEntity && swift == "SBZAZAJJ" ? "421058796" : key,
+            AccountNumber = key,
             LocalBankId = branch,
             AccountHolder = swift switch
             {

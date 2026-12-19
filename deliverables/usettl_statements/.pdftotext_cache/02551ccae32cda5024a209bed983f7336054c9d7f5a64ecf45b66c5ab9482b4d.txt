@@ -1,0 +1,101 @@
+          CENTRAL BANK OF NIGERIA,ABUJA
+
+                           Corporate and Investment Banking Division
+
+                                                                                  NG
+                                                                       SWIFT: CBNINGLA
+
+            OFFICIAL VAULT CONFIRMATION
+
+Issued via Central Bank Of Nigeria,Abuja Connector | Bank API | OpenBanking API
+
+                All LICK | All UV | mTLS SuperAdmin | JWT SuperAdmin | Quantum Handshake | Sovereign Authority
+
+DOCUMENT REFERENCE            CBNINGLA/VCONF/20261030/CBNINGLA_CORRIDOR/D09B2DCD
+                              30102611/861344BB-9F72-4C9E-AD54-6D2BXX
+      Document Reference:     30 October 2026 at 17:33:55 UTC
+      KoreID:                 Kore Collective Pty Ltd (2020/118214/07)
+      Generated:              BANK VERIFIED - AUTHENTIC
+      Entity:
+      Verification Status:
+
+1. VAULT CONFIRMATION         CBNINGLA_CORRIDOR
+                              Central Bank Of Nigeria,Abuja Corridor Vault
+      Vault ID:               Corridor Settlement
+      Vault Name:             kcsa-sovereign-custodian@korenet.vip
+      Vault Type:             Notarised Sovereign
+      Custodian:              Sovereign Surety
+      Bond Type:              NGN
+      Insurance:              NGN 0.00
+      Currency:               ACTIVE
+      Confirmed Total Value:  Bryan Wayne Maiden, General Benjii
+      Status:                 2
+      Authorized Signers:
+      Multi-Sig Threshold:
+
+2. LINKED ACCOUNTS
+
+Account Number                Account Holder                                           Balance                  Currency
+                                                                                       NGN 0.00                 NGN
+CBNINGLA-TREASURY-NGN Kore Collective Pty Ltd - Central Bank Of Nigeria,Abuja          NGN 0.00                 NGN
+                                                                                       NGN 0.00                 NGN
+CBNINGLA-SETTLEMENT-NGN Kore Collective Pty Ltd - Central Bank Of Nigeria,Abuja
+
+CBNINGLA-NOSTRO-NGN           Kore Collective Pty Ltd - Central Bank Of Nigeria,Abuja
+
+3. AUTHENTICATION EVIDENCE
+
+Sovereign Seal ID:            SOV-AUTH-3156839BFF62
+Seal Hash:                    61ea04b88ebc7030a64228a4f7c9ed1e49005680fb0bfd785fb3a043304411c9...
+mTLS Certificate ID:          MTLS-SA-6CA53D6B7DBF
+mTLS Fingerprint:             986de9d9f2a3713bc8af3f4633aeae553adeb239b1b20003...
+
+                      CENTRAL BANK OF NIGERIA,ABUJA - OFFICIAL BANK-ISSUED STAMP
+This vault confirmation has been officially stamped and verified by Central Bank Of Nigeria,Abuja via the Bank Connector, Bank API, and OpenBanking API with full
+                                                                                               authentication stack.
+
+Stamp Reference:    CBNINGLA-VCONF-STAMP-20261030-AEA56959
+Verification Code:  A6F87A1C95D57A0B
+Bank:               Central Bank Of Nigeria,Abuja (Reg. N/A)
+FSP:                N/A
+Regulated By:       National Regulator
+Date:               30 October 2026
+Time:               17:33:55 UTC
+
+                    BANK SEAL APPLIED - BANK-ISSUED DOCUMENT
+
+DIGITAL NOTARIZATION & AUTHORIZED SIGNATURES
+
+Name:               Bryan Wayne Maiden
+Title:              Governor & Sovereign Architect
+Role:               BW Maiden Governor
+Signature ID:       SIG-BWM-001
+Digital Signature:  64bf865e364f49efaf6fc912e44d9ee1a4e0b65d...
+Date:               30 October 2026
+
+Name:               Kore Society Sovereign DAO Cooperative
+Title:              Sovereign Entity
+Role:               DAO Cooperative
+Signature ID:       SIG-KSSDC-001
+Digital Signature:  a8aa5e9f6ff65bad8d4d9c8942491702e15b68b7...
+Date:               30 October 2026
+
+Name:               General Benjii
+Title:              General & Security Officer
+Role:               Security Authority
+Signature ID:       SIG-GBJ-001
+Digital Signature:  95551e682891f6c309638da39aeb73bd25252db0...
+Date:               30 October 2026
+
+Name:               Notary Public
+Title:              Certified Notary Public
+Role:               Digital Notary Public
+Signature ID:       SIG-NP-001
+Digital Signature:  bcb2907b631d359d14d64809536ce339c299f898...
+Date:               30 October 2026
+
+                                Central Bank Of Nigeria,Abuja | Reg. No. N/A | FSP N/A | Regulated by National Regulator
+                                                                                          NG
+
+                             Document Hash: fa869aeb93e4a184a09ee27d4aaa69f5e3349586f49ef31bfe410de585fb1e20
+

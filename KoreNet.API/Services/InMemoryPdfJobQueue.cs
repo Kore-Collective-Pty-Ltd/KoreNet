@@ -21,13 +21,29 @@ namespace KoreNet.API.Services
         private readonly ConcurrentDictionary<string, byte> _localCache = new();
         private readonly bool _isConfigured;
 
+<<<<<<< origin/main
         // Azure Service Bus configuration — resolved from env so namespace migrations
         // (e.g. korenet-servicebus -> korenet-sbus-alias) don't require a rebuild.
         private static readonly string ServiceBusNamespace =
             Environment.GetEnvironmentVariable("SERVICE_BUS_NAMESPACE_FQDN")
             ?? Environment.GetEnvironmentVariable("MessageBus__Namespace")
             ?? "korenet-sbus-alias.servicebus.windows.net";
+=======
+        // Azure Service Bus configuration. The namespace is deployment configuration,
+        // never a hard-coded production endpoint.
+>>>>>>> e825439803fa980310c513c4d8e9dcba54a47a0f
         private const string QueueName = "pdf-generation";
+
+        private static string? GetEnvironmentVariable(params string[] names)
+        {
+            foreach (var name in names)
+            {
+                var value = Environment.GetEnvironmentVariable(name);
+                if (!string.IsNullOrWhiteSpace(value))
+                    return value;
+            }
+            return null;
+        }
 
         public ServiceBusPdfJobQueue(ILogger<ServiceBusPdfJobQueue>? logger = null)
         {
@@ -35,35 +51,41 @@ namespace KoreNet.API.Services
 
             try
             {
-                // Workload Identity primary, connection-string fallback — same order as
-                // Common.Fabric Messaging.ServiceBusClientFactory. The SAS key in
-                // SERVICEBUS_CONNECTION_STRING has already rotated once; WI survives rotation.
+                var connectionString = GetEnvironmentVariable(
+                    "SERVICEBUS_CONNECTION_STRING",
+                    "AZURE_SERVICEBUS_CONNECTION_STRING",
+                    "MessageBus__ServiceBusConnectionString");
+                var namespaceFqdn = GetEnvironmentVariable(
+                    "SERVICE_BUS_NAMESPACE_FQDN",
+                    "SERVICEBUS_NAMESPACE_FQDN",
+                    "MessageBus__NamespaceFqdn");
                 var workloadIdentityProvisioned =
-                    !string.IsNullOrEmpty(Environment.GetEnvironmentVariable("AZURE_FEDERATED_TOKEN_FILE"))
-                    || !string.IsNullOrEmpty(Environment.GetEnvironmentVariable("AZURE_CLIENT_ID"));
+                    !string.IsNullOrEmpty(Environment.GetEnvironmentVariable("AZURE_FEDERATED_TOKEN_FILE"));
 
-                if (workloadIdentityProvisioned)
+                if (!string.IsNullOrWhiteSpace(connectionString))
+                {
+                    _client = new ServiceBusClient(connectionString);
+                    _logger?.LogInformation("ServiceBusPdfJobQueue initialized with connection string");
+                }
+                else if (workloadIdentityProvisioned && !string.IsNullOrWhiteSpace(namespaceFqdn))
                 {
                     var managedIdentityClientId = Environment.GetEnvironmentVariable("AZURE_CLIENT_ID");
                     var credential = !string.IsNullOrEmpty(managedIdentityClientId)
                         ? new DefaultAzureCredential(new DefaultAzureCredentialOptions { ManagedIdentityClientId = managedIdentityClientId })
-                        : new DefaultAzureCredential();
-                    _client = new ServiceBusClient(ServiceBusNamespace, credential);
-                    _logger?.LogInformation("ServiceBusPdfJobQueue initialized with workload identity for {Namespace}", ServiceBusNamespace);
+                        : global::Common.Fabric.Security.AzureCredentialFactory.Create();
+                    _client = new ServiceBusClient(namespaceFqdn, credential);
+                    _logger?.LogInformation("ServiceBusPdfJobQueue initialized with workload identity for {Namespace}", namespaceFqdn);
+                }
+                else if (!string.IsNullOrWhiteSpace(namespaceFqdn))
+                {
+                    _client = new ServiceBusClient(namespaceFqdn, global::Common.Fabric.Security.AzureCredentialFactory.Create());
+                    _logger?.LogInformation("ServiceBusPdfJobQueue initialized with DefaultAzureCredential for {Namespace}", namespaceFqdn);
                 }
                 else
                 {
-                    var connectionString = Environment.GetEnvironmentVariable("SERVICEBUS_CONNECTION_STRING");
-                    if (!string.IsNullOrEmpty(connectionString))
-                    {
-                        _client = new ServiceBusClient(connectionString);
-                        _logger?.LogInformation("ServiceBusPdfJobQueue initialized with connection string (no workload identity provisioned)");
-                    }
-                    else
-                    {
-                        _client = new ServiceBusClient(ServiceBusNamespace, new DefaultAzureCredential());
-                        _logger?.LogInformation("ServiceBusPdfJobQueue initialized with DefaultAzureCredential for {Namespace}", ServiceBusNamespace);
-                    }
+                    _logger?.LogWarning("ServiceBusPdfJobQueue is not configured: no Service Bus connection string or namespace FQDN is present");
+                    _isConfigured = false;
+                    return;
                 }
 
                 _sender = _client.CreateSender(QueueName);

@@ -1,0 +1,203 @@
+# Runbook — Capitec Business treasury 1560706447 -> Capitec Kore Collective 1053597150
+# Owner instruction 2026-12-11: perform the crossing at Capitec Business from
+# the treasury account. Amount ZAR 7,777,777.77 to Kore Collective Pty Ltd.
+# Destination is onboarded beneficiary BEN-KORE-COLLECTIVE-20251222-001
+# (bank-issued welcome letter 2025-11-17). This runbook is intentionally
+# fail-closed until the amount-bearing node-desk/USETTL implementation is
+# deployed and all execution gates pass.
+
+runbookId: RB-CAPITEC-TREASURY-KORECOLLECTIVE-ZAR7777777-001
+version: "1.0.0"
+status: BLOCKED_PENDING_PRODUCTION_ROLLOUT
+title: Capitec Treasury 1560706447 to Capitec Kore Collective ZAR 7,777,777.77 via node-desk USETTL crossing
+risk: CRITICAL
+confirmationPhrase: "CONFIRM RUNBOOK EXECUTION: RB-CAPITEC-TREASURY-KORECOLLECTIVE-ZAR7777777-001"
+
+contract:
+  movesMoney: true
+  observeOnly: false
+  dryRunByDefault: false
+  submitsBankInstructions: false
+  mutatesBalances: false
+  mutatesMemberLedger: true
+  idempotent: true
+  pnrPreflightRequired: true
+  approvalEnvelopeRequired: true
+  executionIntentRequired: true
+  confirmationPhraseRequired: true
+  dualApprovalRequired: true
+  failClosed: true
+
+scope:
+  sourceVaultId: CABLZAJJ_CORRIDOR
+  sourceTreasuryAccountId: SOV-CABLZAJJ-1560706447
+  sourceTreasuryAccount: "1560706447"
+  sourceBankBic: CABLZAJJ
+  sourceBank: Capitec Bank Limited
+  beneficiaryId: BEN-KORE-COLLECTIVE-20251222-001
+  beneficiaryName: Kore Collective Pty Ltd
+  beneficiaryKoreId: KORE-ENT-058F062B-0E5A
+  beneficiaryBic: CABLZAJJ
+  beneficiaryBank: Capitec Bank Limited
+  beneficiaryBranchCode: "470010"
+  beneficiaryAccountSuffix: "7150"
+  amount: "7777777.77"
+  currency: ZAR
+  valueDate: T0
+  reference: CAPTREAS-NODEDESK-777777777-KC
+  purposeCode: INTC
+
+parties:
+  source:
+    accountName: "KoreNet Sovereign Treasury — Capitec Business"
+    accountNumber: "1560706447"
+    accountId: SOV-CABLZAJJ-1560706447
+    bank: Capitec Bank Limited
+    bic: CABLZAJJ
+    vaultId: CABLZAJJ_CORRIDOR
+    configRef: config/accounts/_bank_accounts_capitec-business.yaml
+  destination:
+    beneficiaryId: BEN-KORE-COLLECTIVE-20251222-001
+    accountName: "Kore Collective Pty Ltd"
+    accountNumber: "1053597150"
+    accountType: "Corporate Business"
+    bank: Capitec Bank Limited
+    bic: CABLZAJJ
+    branchCode: "470010"
+    configRef: config/accounts/beneficiaries/capitec-1053597150-kore-collective.yaml
+
+limits:
+  configuredMaxSingleTransaction: "50000000"
+  configuredDailyLimit: "100000000"
+  amountWithinConfiguredSingleLimit: true
+  clearedFundsEvidence: NOT_PRESENT
+
+rail:
+  selected: INTRA_BANK_BOOK_TRANSFER
+  excluded:
+    - SAMOS_RTGS
+    - PAYSHAP
+    - SWIFT
+  reason: "Source and beneficiary are both Capitec Business ZAR accounts; external rails are unnecessary."
+
+nodeDeskCrossing:
+  fromBank: capitec
+  toBank: capitec
+  crossingReference: NDX-CAPITEC-TREASURY-KORECOLLECTIVE-ZAR7777777-001
+  settlementMode: unified
+  reservationRequired: true
+  matchRequiredBeforeSettlement: true
+  ledgerSyncRequired: true
+  universalSettlementRegistrationRequired: true
+  memberLedgerTruthClass: MEMBER_LEDGER_LOCAL_ONLY
+  legs:
+    - legId: LEG-1
+      type: DEBIT
+      bankNodeId: capitec
+      accountId: SOV-CABLZAJJ-1560706447
+      amount: "7777777.77"
+      currency: ZAR
+      channel: NODE_DESK
+      narrative: "Capitec sovereign treasury debit leg"
+    - legId: LEG-2
+      type: CREDIT
+      bankNodeId: capitec
+      accountId: BEN-KORE-COLLECTIVE-20251222-001
+      amount: "7777777.77"
+      currency: ZAR
+      channel: INTRA_BANK_BOOK_TRANSFER
+      narrative: "Kore Collective Pty Ltd beneficiary credit leg"
+
+settlementStack:
+  ledgerSync:
+    railsyncTable: railsync.canonical_payment
+    recordedState: LOCAL_MEMBER_LEDGER_ONLY
+    syncTargets: [ULL, UBL, CoreLedger, KoreLedger, BeneficiaryLedger, ComplianceLedger]
+    truthVisibility: LOCAL_MEMBER_LEDGER_ONLY_UNTIL_BANK_EVIDENCE
+  universalSettlement:
+    engine: USETTLE
+    registration: REQUIRED
+    postingOn: local_member_ledger_settlement
+    finalityOn: confirmed_bank_credit_evidence
+  rtn:
+    railTerminationNode: bank-capitec-southafricanorth
+    edgeNode: edge-capitec-southafricanorth
+    namespace: bank-cablzajj
+    gateway: capitec.edge.korenet.cloud
+    emits: capitec_debit_and_beneficiary_credit_evidence
+    healthRequiredBeforeDispatch: true
+  mesh:
+    plane: koremesh
+    discovery: fleet-service-registry
+    relay: korenet.bank-rail.capitec.production.southafricanorth
+  qgmAnchor:
+    chain: KoreChain
+    sealOn: LOCAL_MEMBER_LEDGER_SETTLEMENT
+    finaliseOn: CONFIRMED_BANK_CREDIT
+
+ackWorkflow:
+  preAckState: PRE_ACK
+  ackStates: [ACKNOWLEDGED, ACTC, ACCP, ACWC]
+  ackEvidence: bank-issued status + acknowledgedAt
+  ackRecordedAt: rail_sync_ledger.last_ack_at
+  unacknowledgedOutcome: PENDING — reconciler tracks the reference until bank evidence or timeout
+  settlementSource: ledger-reconciler
+
+implementation:
+  executionPath: mcp-sovereign-gateway-nodedesk-usettl-amount-bearing-crossing
+  specRef: config/runbooks/specs/rb-capitec-treasury-korecollective-zar7777777-001.spec.yaml
+  registrationStatus: IMPLEMENTED_PENDING_PRODUCTION_ROLLOUT
+  implementationStatus: BLOCKED_UNTIL_GATEWAY_IMAGE_DEPLOYED_AND_PNR_APPROVAL_PASS
+  disableEnv: RUNBOOK_DISABLE_CAPITEC_TREASURY_KORECOLLECTIVE_ZAR7777777
+  requiredGatewayTools:
+    - nodedesk.crossing_create
+    - nodedesk.reservation_create
+    - nodedesk.crossing_match
+    - nodedesk.settlement_register
+    - nodedesk.crossing_settle
+    - nodedesk.ledger_sync
+    - nodedesk.crossing_evidence
+  hardStop: "Do not execute against production until the deployed /tools surface exposes every requiredGatewayTools entry."
+
+manualSettlement:
+  permitted: true
+  transmitsBankInstruction: false
+  requiresDualApproval: true
+  recordEndpoint: /api/v1/capitec/iso20022/inbound/pacs002
+  requiredEvidence:
+    - Capitec debit advice or statement line on treasury account 1560706447
+    - Capitec credit advice or statement line on beneficiary account 1053597150
+    - Bank-issued stable reference for the intra-bank book transfer
+  ledgerEffect:
+    reserveBeforeInstruction: true
+    commitOnCreditEvidence: true
+    releaseOnFailureEvidence: true
+
+acceptance:
+  - exact confirmation phrase, signed approval envelope, execution intent and passing PNR preflight
+  - USETTL membership registry contains capitec and the crossing remains members-only
+  - vault/member-ledger reservation for the full amount succeeds before settlement
+  - beneficiary account, BIC and bank match the approval-bound request
+  - destination bank agent RTN (bank-capitec-southafricanorth) reports healthy before any bank instruction
+  - node-desk local settlement is labelled MEMBER_LEDGER_LOCAL_ONLY and never bank proof
+  - generated evidence PDF is labelled LOCAL-MEMBER-LEDGER-EVIDENCE and never bank proof
+  - credit is confirmed by beneficiary-bank evidence before any settlement or proof-of-payment document
+
+# Evidence truth contract: local crossing, reservation, registration, ledger and
+# audit records are operational evidence only. They must not be represented as
+# Capitec debit evidence, Capitec credit evidence, a bank statement, or proof of payment.
+evidenceContract:
+  submittedStatusRequires: Capitec acceptance/reference for the book-transfer instruction
+  debitStatusRequires: Capitec treasury debit advice or statement line on account 1560706447
+  creditStatusRequires: Capitec beneficiary credit advice or statement line on account 1053597150
+  nodeDeskEvidenceClass: MEMBER_LEDGER_LOCAL_ONLY
+  ambiguousStatus: UNKNOWN
+  accountMasking: LAST_FOUR_ONLY
+  documentsBeforeCreditConfirmation: PROHIBITED
+  bankProofOfPaymentBeforeBankEvidence: PROHIBITED
+
+idempotency:
+  retries: 0
+  referenceUniquenessRequired: true
+  reservationRequiredBeforeDispatch: true
+  note: A timeout or ambiguous response is UNKNOWN and requires bank inquiry; never auto-resubmit.

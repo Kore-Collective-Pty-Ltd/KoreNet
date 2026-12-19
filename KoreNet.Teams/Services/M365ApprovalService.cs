@@ -84,8 +84,7 @@ public sealed class M365ApprovalService : IM365ApprovalService
             : spec.DedupKey.Trim();
 
         await using var transaction = await _database.Database.BeginTransactionAsync(cancellationToken);
-        // Creation also allocates the shared sequential approval reference.
-        await TeamsSqlLock.AcquireAsync(_database.Database, "teams.m365.approval.create", cancellationToken);
+        await AcquireAdvisoryLockAsync(dedupKey, cancellationToken);
 
         var existing = await _database.TeamsM365Requests.AsNoTracking()
             .SingleOrDefaultAsync(r => r.DedupKey == dedupKey, cancellationToken);
@@ -425,17 +424,11 @@ public sealed class M365ApprovalService : IM365ApprovalService
     public async Task<int> SweepExpiredAsync(CancellationToken cancellationToken = default)
     {
         var now = DateTime.UtcNow;
-        var candidateIds = await _database.TeamsM365Requests
+        var expired = await _database.TeamsM365Requests
             .Where(r => r.Status == M365ApprovalStatusCodes.Pending && r.ExpiresAt <= now)
-            .Select(r => r.Id).Take(100).ToListAsync(cancellationToken);
-        var expiredCount = 0;
-        foreach (var requestId in candidateIds)
+            .Take(100).ToListAsync(cancellationToken);
+        foreach (var request in expired)
         {
-            await using var transaction = await _database.Database.BeginTransactionAsync(cancellationToken);
-            var request = await LockRequestAsync(requestId, cancellationToken);
-            if (request.Status != M365ApprovalStatusCodes.Pending || request.ExpiresAt > now)
-                continue;
-
             var correlationId = request.CorrelationId ?? Guid.NewGuid();
             request.Status = M365ApprovalStatusCodes.Expired;
             request.CompletedAt = now;
@@ -448,11 +441,9 @@ public sealed class M365ApprovalService : IM365ApprovalService
             request.AuditHeadHash = await AppendAuditAsync(request, "request.expired",
                 null, new { reference = request.Reference }, correlationId, cancellationToken);
             MirrorAudit(request, "M365_APPROVAL_EXPIRED", null, new { reference = request.Reference });
-            await _database.SaveChangesAsync(cancellationToken);
-            await transaction.CommitAsync(cancellationToken);
-            expiredCount++;
         }
-        return expiredCount;
+        await _database.SaveChangesAsync(cancellationToken);
+        return expired.Count;
     }
 
     /// <inheritdoc />
@@ -824,26 +815,50 @@ public sealed class M365ApprovalService : IM365ApprovalService
         return await query.SingleOrDefaultAsync(r => r.Reference == idOrReference.Trim(), cancellationToken);
     }
 
-    private async Task<TeamsM365ApprovalRequestEntity> LockRequestAsync(
+    private Task<TeamsM365ApprovalRequestEntity> LockRequestAsync(
         string idOrReference, CancellationToken cancellationToken)
     {
-        if (!_database.Database.IsSqlServer() || _database.Database.CurrentTransaction is null)
-            throw new InvalidOperationException("Approval request locks require an active SQL Server transaction");
-
         _database.ChangeTracker.Clear();
-        var query = Guid.TryParse(idOrReference, out var id)
-            ? _database.TeamsM365Requests.FromSqlInterpolated(
-                $"SELECT * FROM teams.m365_approval_request WITH (UPDLOCK, ROWLOCK) WHERE id = {id}")
-            : _database.TeamsM365Requests.FromSqlInterpolated(
-                $"SELECT * FROM teams.m365_approval_request WITH (UPDLOCK, ROWLOCK) WHERE reference = {idOrReference.Trim()}");
-
-        return await query.AsTracking().SingleOrDefaultAsync(cancellationToken)
-            ?? throw new InvalidOperationException("Approval request not found");
+        if (_database.Database.IsSqlServer())
+        {
+            return LockRequestSqlServerAsync(idOrReference, cancellationToken);
+        }
+        return FindUnlockedAsync(idOrReference, cancellationToken);
     }
+
+    private async Task<TeamsM365ApprovalRequestEntity> LockRequestSqlServerAsync(
+        string idOrReference, CancellationToken cancellationToken)
+    {
+        TeamsM365ApprovalRequestEntity? locked;
+        if (Guid.TryParse(idOrReference, out var id))
+            locked = await _database.TeamsM365Requests.FromSqlInterpolated(
+                $"SELECT * FROM teams.m365_approval_request WITH (UPDLOCK, ROWLOCK) WHERE id = {id}")
+                .SingleOrDefaultAsync(cancellationToken);
+        else
+            locked = await _database.TeamsM365Requests.FromSqlInterpolated(
+                $"SELECT * FROM teams.m365_approval_request WITH (UPDLOCK, ROWLOCK) WHERE reference = {idOrReference.Trim()}")
+                .SingleOrDefaultAsync(cancellationToken);
+        return locked ?? throw new InvalidOperationException("Approval request not found");
+    }
+
+    private async Task<TeamsM365ApprovalRequestEntity> FindUnlockedAsync(
+        string idOrReference, CancellationToken cancellationToken)
+        => await FindRequestAsync(idOrReference, tracking: true, cancellationToken)
+            ?? throw new InvalidOperationException("Approval request not found");
 
     private Task<TeamsM365ApprovalRequestEntity> LockRequestAsync(
         Guid requestId, CancellationToken cancellationToken)
         => LockRequestAsync(requestId.ToString("D"), cancellationToken);
+
+    private async Task AcquireAdvisoryLockAsync(string dedupKey, CancellationToken cancellationToken)
+    {
+        if (!_database.Database.IsSqlServer()) return;
+        // SQL Server application lock -- held for the ambient transaction,
+        // the same mutual-exclusion semantics pg_advisory_xact_lock provided.
+        var lockResource = $"teams-m365-approval:{dedupKey}";
+        await _database.Database.ExecuteSqlInterpolatedAsync(
+            $"EXEC sp_getapplock @Resource = {lockResource}, @LockMode = 'Exclusive', @LockOwner = 'Transaction', @LockTimeout = 10000", cancellationToken);
+    }
 
     private async Task<string> NextReferenceAsync(DateTime now, CancellationToken cancellationToken)
     {

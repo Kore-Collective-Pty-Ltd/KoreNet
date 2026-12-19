@@ -6,6 +6,10 @@ Usage:
 """
 from __future__ import annotations
 
+raise RuntimeError(
+    "RETIRED: Standard Bank treasury source account removed; this activation bundle cannot run until a replacement account is re-onboarded and a new reviewed binding is approved."
+)
+
 import argparse
 import json
 import subprocess
@@ -40,7 +44,7 @@ CONFIG_PATHS = {
 VAULT_BICS = ("SBZAZAJJ", "FIRNZAJJ", "ABSAZAJJ", "CITIUS33")
 CORELEDGER_STD_FNB_IDS = (
     "KORE-OPS-1-STD",
-    "SOV-SBZAZAJJ-421058796",
+    "SOV-SBZAZAJJ-REMOVED_SOURCE_ACCOUNT",
     "KORE-OPS-1-FNB",
     "KORE-OPS-2-FNB",
     "KORE-OPS-3-FNB",
@@ -94,8 +98,8 @@ def _link_bryan_maiden_treasury(headers: Dict[str, str], dry_run: bool) -> Dict[
         "bankName": "Standard Bank of South Africa",
         "swiftCode": "SBZAZAJJ",
         "branchCode": "051001",
-        "treasuryAccountNumber": "421058796",
-        "treasuryAccountId": "SOV-SBZAZAJJ-421058796",
+        "treasuryAccountNumber": "REMOVED_SOURCE_ACCOUNT",
+        "treasuryAccountId": "SOV-SBZAZAJJ-REMOVED_SOURCE_ACCOUNT",
         "custodian": "SOVEREIGN_GLOBAL",
         "escrowEnabled": True,
         "ledgerSyncEnabled": True,

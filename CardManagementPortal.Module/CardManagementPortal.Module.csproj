@@ -33,11 +33,4 @@
     <ProjectReference Include="..\Fabric.Data\Fabric.Data.csproj" />
   </ItemGroup>
 
-
-  <ItemGroup>
-    <Content Update="bin-registry.v1.json">
-      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
-    </Content>
-  </ItemGroup>
-
 </Project>

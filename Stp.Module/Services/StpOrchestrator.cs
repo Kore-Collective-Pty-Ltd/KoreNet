@@ -1,22 +1,19 @@
 using KoreNet.Messaging.Abstractions;
+using Microsoft.Extensions.Logging;
 using Stp.Module.Events;
 using Stp.Module.Models;
 
 namespace Stp.Module.Services;
 
 /// <summary>
-/// Straight-through processing orchestrator (handoff KORE-NO-INTERNAL-HOLDS-STP-FIX-001).
+/// Unified straight-through orchestrator (handoff KORE-NO-INTERNAL-HOLDS-STP-FIX-001).
 ///
 /// A valid, authorized transfer executes straight through:
-/// RECEIVED → VALIDATING → VALIDATED → FUNDED → ROUTED → SUBMITTED → ACCEPTED →
-/// CLEARING → SETTLED → RECONCILED → FINAL.
-///
-/// There are NO discretionary Kore-side hold states anywhere in this flow:
-/// no manual operational hold, no manual routing hold, no manual clearing hold,
-/// no manual settlement hold, no manual USETTLE release, no manual treasury
-/// release. Invalid transfers exit via deterministic exceptions; unknown
-/// external outcomes enter RECONCILING and are resolved by evidence, never
-/// blind-resubmitted.
+///   RECEIVED → VALIDATING → VALIDATED → FUNDED → ROUTED → SUBMITTED → ACCEPTED →
+///   CLEARING → SETTLED → RECONCILED → FINAL
+/// An invalid transfer exits via a deterministic exception state. Unknown external
+/// outcomes enter RECONCILING and resolve via evidence — never a blind resend.
+/// There are NO discretionary Kore-side hold states on this path.
 /// </summary>
 public sealed class StpOrchestrator
 {
@@ -28,6 +25,11 @@ public sealed class StpOrchestrator
     private readonly ReconciliationEngine _reconciliation;
     private readonly UnknownOutcomeResolver _resolver;
     private readonly IEventPublisher? _events;
+    private readonly ILogger<StpOrchestrator> _logger;
+
+    /// <summary>Rails that settle entirely inside Kore — no external leg, FINAL is internal.</summary>
+    private static readonly HashSet<string> InternalRails = new(StringComparer.OrdinalIgnoreCase)
+        { StpRails.USETTLE, StpRails.BANK_BOOK_TRANSFER };
 
     public StpOrchestrator(
         IStpStore store,
@@ -37,6 +39,7 @@ public sealed class StpOrchestrator
         USettleFinalityController usettle,
         ReconciliationEngine reconciliation,
         UnknownOutcomeResolver resolver,
+        ILogger<StpOrchestrator> logger,
         IEventPublisher? events = null)
     {
         _store = store;
@@ -46,49 +49,50 @@ public sealed class StpOrchestrator
         _usettle = usettle;
         _reconciliation = reconciliation;
         _resolver = resolver;
+        _logger = logger;
         _events = events;
     }
 
     /// <summary>
-    /// Execute a canonical transfer straight through. Idempotent: a replayed
-    /// idempotencyKey returns the original disposition without re-executing —
-    /// event replay never re-executes the payment.
+    /// Execute a canonical transfer straight through. Idempotent: the same
+    /// idempotencyKey returns the original result — event replay and duplicate
+    /// requests NEVER re-execute an economic transfer.
     /// </summary>
     public async Task<StpResult> ExecuteAsync(CanonicalTransfer transfer, CancellationToken ct = default)
     {
-        // Persist before ANY execution; atomic claim makes exactly one winner
-        // per idempotencyKey even under full concurrency.
         var (record, created) = await _store.ClaimByIdempotencyKeyAsync(transfer, ct);
         if (!created)
         {
             return new StpResult
             {
-                Executed = false,
-                IsDuplicate = true,
+                Executed = false, IsDuplicate = true,
                 PaymentId = record.Transfer.PaymentId,
                 CorrelationId = record.Transfer.CorrelationId,
                 State = record.State,
-                ExceptionCode = StpExceptionStates.REJECT_DUPLICATE,
-                ExceptionDetail = "duplicate idempotencyKey — original transfer preserved",
                 SelectedRail = record.SelectedRail,
                 SelectedProvider = record.SelectedProvider,
-                ExternalReference = record.ExternalReference
+                ExternalReference = record.ExternalReference,
+                ExceptionCode = record.State == StpExceptionStates.REJECT_DUPLICATE
+                    ? StpExceptionStates.REJECT_DUPLICATE : null
             };
         }
 
         try
         {
-            return await ExecuteFreshAsync(transfer, ct);
+            return await ExecuteStraightThroughAsync(transfer, ct);
         }
         catch (StpException ex)
         {
-            await FailAsync(transfer, ex.Code, ct);
+            try { await _store.TransitionAsync(transfer.PaymentId, ex.Code, ct); }
+            catch { /* state already terminal */ }
             await PublishErrorAsync(transfer, ex, ct);
+            _logger.LogWarning("STP {PaymentId} refused: {Message}", transfer.PaymentId, ex.Message);
             return StpResult.FromException(transfer, ex);
         }
     }
 
-    private async Task<StpResult> ExecuteFreshAsync(CanonicalTransfer t, CancellationToken ct)
+    /// <summary>Advance a RECONCILING transfer by resolving its original outcome.</summary>
+    public async Task<StpResult> ResolveReconcilingAsync(string paymentId, CancellationToken ct = default)
     {
         var record = await _store.GetByPaymentIdAsync(paymentId, ct)
             ?? throw new InvalidOperationException($"transfer '{paymentId}' not found");
@@ -131,9 +135,11 @@ public sealed class StpOrchestrator
 
         foreach (var control in _controls)
             await control.ValidateAsync(t, ct);
-        await TransitionAsync(t, StpStates.VALIDATED, ct);
 
-        // FUNDED — atomic earmark. Failure is REJECT_INSUFFICIENT_FUNDS, not a hold.
+        await _store.TransitionAsync(t.PaymentId, StpStates.VALIDATED, ct);
+        await PublishTransitionAsync(t, StpStates.VALIDATED, ct);
+
+        // FUNDED — atomic earmark; failure is insufficient-funds, not a hold.
         if (!await _funds.TryEarmarkAsync(t.PaymentId, t.Funding, t.Amount, t.Currency, ct))
             throw StpException.InsufficientFunds(t.Funding.SourceAccountId, t.Amount, 0m);
         await _store.TransitionAsync(t.PaymentId, StpStates.FUNDED, ct);
@@ -152,6 +158,7 @@ public sealed class StpOrchestrator
         await PublishTransitionAsync(t, StpStates.ROUTED, ct);
         await _store.TransitionAsync(t.PaymentId, StpStates.SUBMITTED, ct);
         await PublishTransitionAsync(t, StpStates.SUBMITTED, ct);
+<<<<<<< origin/main
 
         if (submission.Outcome == AdapterOutcomeKind.Unknown)
         {
@@ -166,236 +173,162 @@ public sealed class StpOrchestrator
             };
         }
         await TransitionAsync(t, StpStates.FUNDED, ct);
+=======
+>>>>>>> e825439803fa980310c513c4d8e9dcba54a47a0f
 
-        // ROUTED — automatic route selection; certified+enabled routes only.
-        await TransitionAsync(t, StpStates.ROUTED, ct);
-        var execution = await _routeEngine.ExecuteAsync(
-            t,
-            (rail, provider) => _store.RecordRouteAsync(t.PaymentId, rail, provider, ct),
-            ct);
-
-        // SUBMITTED → ACCEPTED — idempotent external submission, evidence captured.
-        await TransitionAsync(t, StpStates.SUBMITTED, ct);
-        if (!string.IsNullOrWhiteSpace(execution.Submission.ExternalReference))
-            await _store.RecordExternalReferenceAsync(t.PaymentId, execution.Submission.ExternalReference, ct);
-        await TransitionAsync(t, StpStates.ACCEPTED, ct);
-
-        if (execution.Submission.Outcome == AdapterOutcome.Unknown)
-            return await ResolveUnknownOutcomeAsync(t, execution, ct);
-
-        await TransitionAsync(t, StpStates.CLEARING, ct);
-        return await SettleReconcileFinalizeAsync(t, execution, ct);
-    }
-
-    private async Task<StpResult> ResolveUnknownOutcomeAsync(
-        CanonicalTransfer t, RouteExecution execution, CancellationToken ct)
-    {
-        // Never blind-resend: enter RECONCILING and resolve by evidence.
-        await _store.TransitionAsync(t.PaymentId, StpExceptionStates.RECONCILING, ct);
-        await PublishTransitionAsync(t, StpStates.ACCEPTED, StpExceptionStates.RECONCILING, ct);
-
-        var resolution = await _resolver.ResolveAsync(t, ct);
-        if (!string.IsNullOrWhiteSpace(t.ExternalReference))
-            await _store.RecordExternalReferenceAsync(t.PaymentId, t.ExternalReference, ct);
-
-        switch (resolution)
+        if (submission.Outcome == AdapterOutcomeKind.Unknown)
         {
-            case "SETTLED":
-                // Evidence proves the original transfer completed — continue the
-                // forward machine with that evidence. The instruction is never resent.
-                return await SettleReconcileFinalizeAsync(t, execution, ct);
-
-            case "FAILED":
-                throw StpException.ExternalRejected(
-                    "external outcome resolved FAILED after evidence resolution");
-
-            default:
-                // Evidence inconclusive — transfer stays in RECONCILING; that is
-                // an actively-reconciling disposition monitored by ops, never a
-                // manual hold.
-                return new StpResult
-                {
-                    Executed = false,
-                    PaymentId = t.PaymentId,
-                    CorrelationId = t.CorrelationId,
-                    State = StpExceptionStates.RECONCILING,
-                    SelectedRail = execution.Rail,
-                    SelectedProvider = execution.Provider,
-                    ExternalReference = t.ExternalReference,
-                    ExceptionCode = StpExceptionStates.RECONCILING,
-                    ExceptionDetail = "outcome unresolved — evidence inconclusive; monitored for resolution"
-                };
-        }
-    }
-
-    /// <summary>
-    /// Resume a transfer sitting in RECONCILING: re-query the evidence chain and, when
-    /// the external outcome has since become determinate, drive the machine to its
-    /// terminal disposition. Never resubmits — SETTLED continues the forward machine
-    /// with the resolution evidence, FAILED exits deterministically. Inconclusive
-    /// evidence leaves the state untouched for the next monitor pass.
-    /// </summary>
-    public async Task ResumeReconcilingAsync(string paymentId, CancellationToken ct = default)
-    {
-        var record = await _store.GetByPaymentIdAsync(paymentId, ct);
-        if (record is null || record.State != StpExceptionStates.RECONCILING)
-            return; // nothing to resume — already terminal or never existed
-
-        var t = record.Transfer;
-        t.SelectedRail ??= record.SelectedRail;
-        t.SelectedProvider ??= record.SelectedProvider;
-        t.ExternalReference ??= record.ExternalReference;
-
-        var resolution = await _resolver.ResolveAsync(t, ct);
-        if (!string.IsNullOrWhiteSpace(t.ExternalReference) &&
-            !string.Equals(t.ExternalReference, record.ExternalReference, StringComparison.Ordinal))
-            await _store.RecordExternalReferenceAsync(t.PaymentId, t.ExternalReference, ct);
-
-        switch (resolution)
-        {
-            case "SETTLED":
+            await _store.TransitionAsync(t.PaymentId, StpExceptionStates.RECONCILING, ct);
+            await PublishTransitionAsync(t, StpExceptionStates.RECONCILING, ct);
+            return new StpResult
             {
-                var execution = new RouteExecution
-                {
-                    Rail = t.SelectedRail ?? record.SelectedRail ?? "UNKNOWN",
-                    Provider = t.SelectedProvider ?? record.SelectedProvider ?? "UNKNOWN",
-                    Submission = AdapterSubmissionResult.Accepted(
-                        t.ExternalReference ?? $"{t.SelectedRail}-{t.PaymentId}",
-                        t.ExternalReference is not null && Guid.TryParse(t.ExternalReference, out _) ? "UETR" : "PROVIDER_REF")
-                };
-                await SettleReconcileFinalizeAsync(t, execution, ct);
-                return;
-            }
-            case "FAILED":
-                await FailAsync(t, StpExceptionStates.FAILED_EXTERNAL, ct);
-                return;
-            default:
-                return; // still inconclusive — next monitor pass
+                Executed = false, PaymentId = t.PaymentId, CorrelationId = t.CorrelationId,
+                State = StpExceptionStates.RECONCILING,
+                SelectedRail = t.SelectedRail, SelectedProvider = t.SelectedProvider,
+                ExceptionDetail = submission.Detail ?? "external outcome unknown; reconciling"
+            };
         }
+
+        if (!string.IsNullOrWhiteSpace(submission.ExternalReference))
+            await _store.RecordExternalReferenceAsync(t.PaymentId, submission.ExternalReference!, ct);
+
+        // ACCEPTED → settlement.
+        return await SettleAcceptedAsync(t, ct);
     }
 
-    private async Task<StpResult> SettleReconcileFinalizeAsync(
-        CanonicalTransfer t, RouteExecution execution, CancellationToken ct)
+    private async Task<StpResult> SettleAcceptedAsync(CanonicalTransfer t, CancellationToken ct)
     {
-        // SETTLED — the normalized settlement event flows automatically to
-        // USETTLE, which posts KoreLedger without any manual release.
-        await TransitionAsync(t, StpStates.SETTLED, ct);
+        await _store.TransitionAsync(t.PaymentId, StpStates.ACCEPTED, ct);
+        await PublishTransitionAsync(t, StpStates.ACCEPTED, ct);
+        await _store.TransitionAsync(t.PaymentId, StpStates.CLEARING, ct);
+        await PublishTransitionAsync(t, StpStates.CLEARING, ct);
 
-        var evt = new NormalizedSettlementEvent
+        var externalRef = t.ExternalReference
+            ?? t.RouteAttempts.LastOrDefault()?.ExternalReference
+            ?? $"SETTLE-{t.PaymentId}";
+
+        var settlementEvent = new NormalizedSettlementEvent
         {
             PaymentId = t.PaymentId,
             CorrelationId = t.CorrelationId,
             BeneficialHolderKoreId = t.BeneficialHolderKoreId,
-            Rail = execution.Rail,
-            Provider = execution.Provider,
+            Rail = t.SelectedRail ?? "UNKNOWN",
+            Provider = t.SelectedProvider ?? "UNKNOWN",
             Amount = t.Amount,
             Currency = t.Currency,
             DestinationAddress = t.Destination.Address,
             BeneficiaryId = t.Beneficiary.BeneficiaryId,
-            ExternalReference = execution.Submission.ExternalReference ?? t.ExternalReference ?? string.Empty,
-            ExternalReferenceKind = execution.Submission.ExternalReferenceKind ?? "PROVIDER_REF",
-            ExternallySettledAtUtc = DateTimeOffset.UtcNow,
-            ExternalEvidenceHash = execution.Submission.EvidenceHash
+            ExternalReference = externalRef,
+            ExternalReferenceKind = t.Destination.Kind == ApprovedDestination.Kinds.DltWallet ? "TX_HASH" : "PROVIDER_REF",
+            ExternallySettledAtUtc = DateTimeOffset.UtcNow
         };
 
-        var receipt = await _usettle.IngestSettlementEventAsync(evt, ct);
+        var receipt = await _usettle.IngestSettlementEventAsync(settlementEvent, ct);
         await _store.AddSettlementRecordIdAsync(t.PaymentId, receipt.ReceiptId, ct);
+        await _store.TransitionAsync(t.PaymentId, StpStates.SETTLED, ct);
+        await PublishTransitionAsync(t, StpStates.SETTLED, ct);
+        await PublishSettlementAsync(t, receipt, ct);
 
-        // RECONCILED — zero unexplained variance or RECONCILIATION_EXCEPTION.
+        // RECONCILED — zero unexplained variance required.
         var recon = await _reconciliation.ReconcileAsync(t, ct);
         await PublishReconciliationAsync(t, recon, ct);
         if (!recon.Passed)
-            throw StpException.ReconciliationMismatch(string.Join("; ", recon.Mismatches));
-        await TransitionAsync(t, StpStates.RECONCILED, ct);
+            throw StpException.ReconciliationMismatch(
+                $"mismatches: {string.Join(",", recon.Mismatches)}; unexplained variance {recon.UnexplainedVariance}");
+        await _store.TransitionAsync(t.PaymentId, StpStates.RECONCILED, ct);
+        await PublishTransitionAsync(t, StpStates.RECONCILED, ct);
 
-        // FINAL — measured finality evidence, never inferred. Internal finality
-        // alone does not prove external bank credit; evidence evaluation decides.
-        var finality = EvaluateMeasuredFinality(t, execution);
-        await TransitionAsync(t, StpStates.FINAL, ct);
-        await PublishSettlementAsync(t, receipt, ct);
+        // FINAL — internal finality measured; external-rail payments reach FINAL
+        // via CompleteExternalFinalityAsync when authenticated evidence arrives.
+        if (IsInternalRail(t.SelectedRail))
+            return await FinalizeAsync(t, ct);
 
         return new StpResult
         {
-            Executed = true,
-            PaymentId = t.PaymentId,
-            CorrelationId = t.CorrelationId,
-            State = StpStates.FINAL,
-            FinalityLevel = finality,
-            SelectedRail = execution.Rail,
-            SelectedProvider = execution.Provider,
-            ExternalReference = evt.ExternalReference,
-            SettlementReceiptRef = receipt.ReceiptId
+            Executed = true, PaymentId = t.PaymentId, CorrelationId = t.CorrelationId,
+            State = StpStates.RECONCILED, FinalityLevel = StpFinalityLevels.INTERNAL_FINAL,
+            SelectedRail = t.SelectedRail, SelectedProvider = t.SelectedProvider,
+            ExternalReference = externalRef, SettlementReceiptRef = receipt.ReceiptId
         };
     }
 
-    private string EvaluateMeasuredFinality(CanonicalTransfer t, RouteExecution execution)
+    /// <summary>
+    /// Advance an external-rail transfer to FINAL when authenticated external
+    /// finality evidence arrives. Internal finality never substitutes for it.
+    /// </summary>
+    public async Task<StpResult> CompleteExternalFinalityAsync(
+        string paymentId,
+        BankFinalityEvidence? bankEvidence = null,
+        DltFinalityEvidence? dltEvidence = null,
+        CancellationToken ct = default)
     {
-        if (execution.Rail == StpRails.DLT)
+        var record = await _store.GetByPaymentIdAsync(paymentId, ct)
+            ?? throw new InvalidOperationException($"transfer '{paymentId}' not found");
+
+        var level = _usettle.EvaluateExternalFinality(paymentId, bankEvidence, dltEvidence);
+        if (level == StpFinalityLevels.FINAL)
+            return await FinalizeAsync(record.Transfer, ct);
+
+        return new StpResult
         {
-            var dltEvidence = new DltFinalityEvidence
+            Executed = true, PaymentId = paymentId,
+            CorrelationId = record.Transfer.CorrelationId,
+            State = record.State, FinalityLevel = level
+        };
+    }
+
+    private async Task<StpResult> FinalizeAsync(CanonicalTransfer t, CancellationToken ct)
+    {
+        var record = await _store.GetByPaymentIdAsync(t.PaymentId, ct);
+        if (record?.State == StpStates.FINAL)
+            return new StpResult
             {
-                ExpectedNetwork = !string.IsNullOrWhiteSpace(t.Destination.DltNetwork),
-                ExpectedAsset = !string.IsNullOrWhiteSpace(t.Destination.DltAsset),
-                ExpectedDestination = !string.IsNullOrWhiteSpace(t.Destination.Address),
-                TransactionHashCaptured =
-                    execution.Submission.ExternalReferenceKind == "TX_HASH" &&
-                    !string.IsNullOrWhiteSpace(execution.Submission.ExternalReference),
-                NetworkFinalityConfirmed =
-                    execution.Submission.ExternalReferenceKind == "TX_HASH" &&
-                    !string.IsNullOrWhiteSpace(execution.Submission.EvidenceHash)
+                Executed = true, IsDuplicate = true, PaymentId = t.PaymentId,
+                CorrelationId = t.CorrelationId, State = StpStates.FINAL,
+                FinalityLevel = StpFinalityLevels.FINAL
             };
-            return _usettle.EvaluateExternalFinality(t.PaymentId, null, dltEvidence);
-        }
 
-        // Bank-side finality: authenticated external settlement evidence with
-        // every field matching — reconciliation already enforced the matches.
-        var bankEvidence = new BankFinalityEvidence
+        await _store.TransitionAsync(t.PaymentId, StpStates.FINAL, ct);
+        await PublishTransitionAsync(t, StpStates.FINAL, ct);
+
+        var receipt = _usettle.GetReceipt(t.PaymentId);
+        return new StpResult
         {
-            AuthenticatedExternalEvidence = !string.IsNullOrWhiteSpace(execution.Submission.ExternalReference),
-            BeneficiaryMatch = true,
-            DestinationMatch = true,
-            AmountMatch = true,
-            CurrencyMatch = true
+            Executed = true, PaymentId = t.PaymentId, CorrelationId = t.CorrelationId,
+            State = StpStates.FINAL, FinalityLevel = _usettle.GetFinalityLevel(t.PaymentId),
+            SelectedRail = t.SelectedRail, SelectedProvider = t.SelectedProvider,
+            ExternalReference = t.ExternalReference, SettlementReceiptRef = receipt?.ReceiptId
         };
-        return _usettle.EvaluateExternalFinality(t.PaymentId, bankEvidence, null);
     }
 
-    private async Task TransitionAsync(CanonicalTransfer t, string to, CancellationToken ct)
-    {
-        var from = t.State;
-        await _store.TransitionAsync(t.PaymentId, to, ct);
-        await PublishTransitionAsync(t, from, to, ct);
-    }
+    private static bool IsInternalRail(string? rail) =>
+        rail is not null && InternalRails.Contains(rail);
 
-    private async Task FailAsync(CanonicalTransfer t, string exceptionState, CancellationToken ct)
-    {
-        try
-        {
-            await _store.TransitionAsync(t.PaymentId, exceptionState, ct);
-        }
-        catch (InvalidOperationException)
-        {
-            // Already terminal — the first deterministic disposition wins.
-        }
-    }
+    // ─── events ────────────────────────────────────────────────────────────────
 
-    private async Task PublishTransitionAsync(CanonicalTransfer t, string from, string to, CancellationToken ct)
+    private Task TransitionAsync(CanonicalTransfer t, string state, bool skipStore, CancellationToken ct)
+        => PublishTransitionAsync(t, state, ct);
+
+    private async Task PublishTransitionAsync(CanonicalTransfer t, string state, CancellationToken ct)
     {
         if (_events is null) return;
         try
         {
-            await _events.PublishAsync(new StpStateTransitionEvent
+            await _events.PublishAsync(StpTopics.StateTransitions, new StpStateTransitionEvent
             {
                 PaymentId = t.PaymentId,
                 CorrelationId = t.CorrelationId,
+                CausationId = $"stp-execute:{t.PaymentId}",
                 KoreId = t.BeneficialHolderKoreId,
-                FromState = from,
-                ToState = to,
+                ToState = state,
                 Rail = t.SelectedRail,
                 Provider = t.SelectedProvider
             }, ct);
         }
-        catch { /* publication failure must never block the economic flow — dead-letter handles */ }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "failed to publish state transition for {PaymentId}", t.PaymentId);
+        }
     }
 
     private async Task PublishSettlementAsync(CanonicalTransfer t, SettlementReceipt receipt, CancellationToken ct)
@@ -403,39 +336,45 @@ public sealed class StpOrchestrator
         if (_events is null) return;
         try
         {
-            await _events.PublishAsync(new StpSettlementResultEvent
+            await _events.PublishAsync(StpTopics.SettlementResults, new StpSettlementResultEvent
             {
                 PaymentId = t.PaymentId,
                 CorrelationId = t.CorrelationId,
+                CausationId = $"stp-settle:{t.PaymentId}",
                 KoreId = t.BeneficialHolderKoreId,
-                ReceiptId = receipt.ReceiptId,
                 Rail = receipt.Rail,
                 Provider = receipt.Provider,
                 ExternalReference = receipt.ExternalReference,
-                KoreLedgerEntryId = receipt.KoreLedgerEntryId,
                 FinalityLevel = receipt.FinalityLevel,
-                DltAnchor = receipt.DltAnchor
+                ReceiptId = receipt.ReceiptId
             }, ct);
         }
-        catch { }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "failed to publish settlement result for {PaymentId}", t.PaymentId);
+        }
     }
 
-    private async Task PublishReconciliationAsync(CanonicalTransfer t, ReconciliationOutcome recon, CancellationToken ct)
+    private async Task PublishReconciliationAsync(CanonicalTransfer t, ReconciliationOutcome outcome, CancellationToken ct)
     {
         if (_events is null) return;
         try
         {
-            await _events.PublishAsync(new StpReconciliationResultEvent
+            await _events.PublishAsync(StpTopics.ReconciliationResults, new StpReconciliationResultEvent
             {
                 PaymentId = t.PaymentId,
                 CorrelationId = t.CorrelationId,
+                CausationId = $"stp-reconcile:{t.PaymentId}",
                 KoreId = t.BeneficialHolderKoreId,
-                Passed = recon.Passed,
-                UnexplainedVariance = recon.UnexplainedVariance,
-                Mismatches = recon.Mismatches.ToList()
+                Passed = outcome.Passed,
+                UnexplainedVariance = outcome.UnexplainedVariance,
+                Mismatches = outcome.Mismatches
             }, ct);
         }
-        catch { }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "failed to publish reconciliation result for {PaymentId}", t.PaymentId);
+        }
     }
 
     private async Task PublishErrorAsync(CanonicalTransfer t, StpException ex, CancellationToken ct)
@@ -443,15 +382,19 @@ public sealed class StpOrchestrator
         if (_events is null) return;
         try
         {
-            await _events.PublishAsync(new StpOperationalErrorEvent
+            await _events.PublishAsync(StpTopics.OperationalErrors, new StpOperationalErrorEvent
             {
                 PaymentId = t.PaymentId,
                 CorrelationId = t.CorrelationId,
+                CausationId = $"stp-execute:{t.PaymentId}",
                 KoreId = t.BeneficialHolderKoreId,
                 Code = ex.Code,
                 Detail = ex.Message
             }, ct);
         }
-        catch { }
+        catch (Exception pubEx)
+        {
+            _logger.LogError(pubEx, "failed to publish operational error for {PaymentId}", t.PaymentId);
+        }
     }
 }

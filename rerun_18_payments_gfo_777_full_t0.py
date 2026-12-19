@@ -631,7 +631,11 @@ def build_payments() -> List[Dict[str, Any]]:
             "source": {
                 "entity": "KORE COLLECTIVE PTY LTD - Bank of America Treasury",
                 "bank": "Bank of America N.A.",
+<<<<<<< origin/main
                 "account": "488134XXXXXX0985",
+=======
+                "account": "4881349780280985",
+>>>>>>> e825439803fa980310c513c4d8e9dcba54a47a0f
                 "routing": "026009593",
                 "swift": "BOFAUS3N",
             },
@@ -664,7 +668,11 @@ def build_payments() -> List[Dict[str, Any]]:
             "source": {
                 "entity": "KORE COLLECTIVE PTY LTD - Bank of America Treasury",
                 "bank": "Bank of America N.A.",
+<<<<<<< origin/main
                 "account": "488134XXXXXX0985",
+=======
+                "account": "4881349780280985",
+>>>>>>> e825439803fa980310c513c4d8e9dcba54a47a0f
                 "routing": "026009593",
                 "swift": "BOFAUS3N",
             },

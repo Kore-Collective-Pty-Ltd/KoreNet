@@ -1,0 +1,95 @@
+           STANBIC BANK UGANDA LIMITED
+
+                           Corporate and Investment Banking Division
+
+                                              Crested Towers, 17 Hannington Road, Kampala, Uganda
+                                                      SWIFT: SBICUGKX | Tel: +256 31 222 4400
+
+            OFFICIAL VAULT CONFIRMATION
+
+Issued via Stanbic Bank Uganda Limited Connector | Bank API | OpenBanking API
+
+                All LICK | All UV | mTLS SuperAdmin | JWT SuperAdmin | Quantum Handshake | Sovereign Authority
+
+DOCUMENT REFERENCE            STANBIC_UGANDA/VCONF/20261030/STANBIC-UG-CALLABLE-VAULT/8DA605FC
+                              30102611/1EA7C37D-C53F-48E7-BC24-5A53XX
+      Document Reference:     30 October 2026 at 10:04:23 UTC
+      KoreID:                 Kore Collective Pty Ltd (2020/118214/07)
+      Generated:              BANK VERIFIED - AUTHENTIC
+      Entity:
+      Verification Status:
+
+1. VAULT CONFIRMATION         STANBIC-UG-CALLABLE-VAULT
+                              Stanbic Uganda Callable Institutional Vault - 5B USD
+      Vault ID:               CALLABLE_INSTITUTIONAL
+      Vault Name:             kcsa-sovereign-custodian@korenet.vip
+      Vault Type:             Notarised Sovereign
+      Custodian:              Sovereign Surety
+      Bond Type:              USD
+      Insurance:              USD 5,000,000,000.00
+      Currency:               ACTIVE
+      Confirmed Total Value:  Bryan Wayne Maiden, General Benjii
+      Status:                 3
+      Authorized Signers:
+      Multi-Sig Threshold:
+
+2. LINKED ACCOUNTS
+
+Account Number                Account Holder                                        Balance                     Currency
+9030018774606                 Real Sunnex Limited                                   USD 16,000,000,000.00       USD
+
+3. AUTHENTICATION EVIDENCE
+
+Sovereign Seal ID:            SOV-AUTH-C3C500A9F4E1
+Seal Hash:                    491d8408b217ad2214106f302479a6596a18e06bcc001798a9437899f4bfca86...
+mTLS Certificate ID:          MTLS-SA-17183AB705B2
+mTLS Fingerprint:             7377d88c9f814a4b2755bc1cdd921229eac32006812f029b...
+
+                                  STANBIC BANK UGANDA LIMITED - OFFICIAL BANK-ISSUED STAMP
+
+This vault confirmation has been officially stamped and verified by Stanbic Bank Uganda Limited via the Bank Connector, Bank API, and OpenBanking API with full
+                                                                                               authentication stack.
+Stamp Reference:      STANBIC_UGANDA-VCONF-STAMP-20261030-6B7BD454
+Verification Code:    C984C95E48F50875
+Bank:                 Stanbic Bank Uganda Limited (Reg. BOU-LIC-STANBIC_BANK_UGANDA)
+FSP:                  N/A
+Regulated By:         Bank of Uganda
+Date:                 30 October 2026
+Time:                 10:04:23 UTC
+                    BANK SEAL APPLIED - BANK-ISSUED DOCUMENT
+
+DIGITAL NOTARIZATION & AUTHORIZED SIGNATURES
+
+Name:                      Bryan Wayne Maiden
+Title:                     Governor & Sovereign Architect
+Role:                      BW Maiden Governor
+Signature ID:              SIG-BWM-001
+Digital Signature:         11eb9bd168dc9a064a1b13b663f9fec9f610b7b4...
+Date:                      30 October 2026
+
+Name:                      Kore Society Sovereign DAO Cooperative
+Title:                     Sovereign Entity
+Role:                      DAO Cooperative
+Signature ID:              SIG-KSSDC-001
+Digital Signature:         5dc903ca95b70c5504a81f8a570409496000aa16...
+Date:                      30 October 2026
+
+Name:                      General Benjii
+Title:                     General & Security Officer
+Role:                      Security Authority
+Signature ID:              SIG-GBJ-001
+Digital Signature:         37834ce36230fd925bd7445ed99c347206f33a1c...
+Date:                      30 October 2026
+
+Name:                      Notary Public
+Title:                     Certified Notary Public
+Role:                      Digital Notary Public
+Signature ID:              SIG-NP-001
+Digital Signature:         29af63cf2beb2a87e1d9344ad57b7a6d8e3a3553...
+Date:                      30 October 2026
+
+                    Stanbic Bank Uganda Limited | Reg. No. BOU-LIC-STANBIC_BANK_UGANDA | FSP N/A | Regulated by Bank of Uganda
+                                                               Crested Towers, 17 Hannington Road, Kampala, Uganda
+
+                                      Document Hash: b9716549f1211ebd5ca8ad4d0e548ecf2d3acf75fbac098796e8e53778f2442f
+

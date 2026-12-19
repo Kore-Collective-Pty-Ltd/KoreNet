@@ -1,0 +1,39 @@
+CENTRAL BANK OF NIGERIA,ABUJA
+Corporate and Investment Banking Division
+NG SWIFT: CBNINGLA
+VAULT SUMMARY REPORT
+Issued via Central Bank Of Nigeria,Abuja Connector | Bank API | OpenBanking API
+All LICK | All UV | mTLS SuperAdmin | JWT SuperAdmin | Quantum Handshake | Sovereign Authority
+
+VAULT DETAILS
+Vault ID: Vault Type: Custodian: Bond Type: Insurance: Authorized Signers: Multi-Sig Threshold: Linked Accounts: Total Balance:
+
+CBNINGLA_CORRIDOR Corridor Settlement kcsa-sovereign-custodian@korenet.vip Notarised Sovereign Sovereign Surety Bryan Wayne Maiden, General Benjii 2 3 NGN 0.00
+
+LINKED ACCOUNTS
+
+Account Number
+
+Account Holder
+
+CBNINGLA-TREASURY-NGKNore Collective Pty Ltd - Central Bank Of Nigeria,Abuja
+
+CBNINGLA-SETTLEMENT-NKGorNe Collective Pty Ltd - Central Bank Of Nigeria,Abuja
+
+CBNINGLA-NOSTRO-NGN Kore Collective Pty Ltd - Central Bank Of Nigeria,Abuja
+
+Balance NGN 0.00 NGN 0.00 NGN 0.00
+
+CENTRAL BANK OF NIGERIA,ABUJA - OFFICIAL BANK-ISSUED STAMP
+This vault summary has been officially stamped and verified by Central Bank Of Nigeria,Abuja via the Bank Connector, Bank API, and OpenBanking API with full authentication stack.
+
+Stamp Reference: Verification Code: Bank: FSP: Regulated By: Date: Time:
+
+CBNINGLA-VAULT-STAMP-20261030-78E2F0A8 5A05E2FC1E441B6C Central Bank Of Nigeria,Abuja (Reg. N/A) N/A National Regulator 30 October 2026 17:33:55 UTC
+
+BANK SEAL APPLIED - BANK-ISSUED DOCUMENT
+
+Central Bank Of Nigeria,Abuja | Reg. No. N/A | FSP N/A | Regulated by National Regulator NG
+Document Hash: 70055ef32dbc76369d04242a4f62d3e050eaff37b6a1b4a90764f2894f9d52b9
+
+

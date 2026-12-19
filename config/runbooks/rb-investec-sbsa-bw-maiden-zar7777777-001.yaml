@@ -1,4 +1,4 @@
-# Runbook — Standard Bank treasury 421058796 -> Standard Bank BW Maiden 10277185279
+# Runbook — removed Standard Bank treasury source -> Standard Bank BW Maiden 10277185279
 # Owner instruction 2026-10-05: repeat of the 2026-10-02 payment (UETR
 # 1819cd40-a549-476f-80c3-d62dbfe42683, internal UETR-202610020924160518,
 # escrow ESC-202610020924160517).
@@ -7,8 +7,8 @@
 
 runbookId: RB-INVESTEC-SBSA-BW-MAIDEN-ZAR7777777-001
 version: "1.0.0"
-status: ACTIVE
-title: Standard Bank Treasury 421058796 to Standard Bank BW Maiden ZAR 7,777,777.77 via book transfer
+status: DISABLED_SOURCE_ACCOUNT_REMOVED
+title: Removed Standard Bank treasury source to Standard Bank BW Maiden ZAR 7,777,777.77 via book transfer
 risk: CRITICAL
 confirmationPhrase: "CONFIRM RUNBOOK EXECUTION: RB-INVESTEC-SBSA-BW-MAIDEN-ZAR7777777-001"
 
@@ -27,12 +27,12 @@ contract:
   failClosed: true
 
   amendedBy: owner-directive-2026-11-22
-  executablePosture: live-production
+  executablePosture: disabled-source-account-removed
 scope:
   sourceVaultId: STANDBANK_ZAR_CORRIDOR
   sourcePairingId: PAIR-OMG777-SB-NOSTRO-001
-  sourceTreasuryAccountId: SOV-SBZAZAJJ-421058796
-  sourceNostroAccount: "421058796"
+  sourceTreasuryAccountId: ""
+  sourceNostroAccount: ""
   sourceBankBic: SBZAZAJJ
   beneficiaryId: BEN-SBZA-10277185279
   beneficiaryName: Bryan Wayne Maiden
@@ -126,8 +126,8 @@ implementation:
   # Standard Bank. Evidence is recorded back through the pacs.002 surface.
   executionPath: python-script-sealed-register-disbursement
   operatorPlacementEndpoint: http://korenet-api.default.svc.cluster.local:8080/api/v1/standardbank/iso20022/initiate
-  registrationStatus: ACTIVE
-  implementationStatus: READY
+  registrationStatus: DISABLED
+  implementationStatus: BLOCKED_SOURCE_ACCOUNT_REMOVED
   disableEnv: RUNBOOK_DISABLE_INVESTEC_SBSA_BW_MAIDEN_ZAR7777777
 
 manualSettlement:
@@ -136,7 +136,7 @@ manualSettlement:
   requiresDualApproval: true
   recordEndpoint: /api/v1/standardbank/iso20022/inbound/pacs002
   requiredEvidence:
-    - Standard Bank debit advice or statement line on treasury account 421058796
+    - Standard Bank debit advice or statement line on the replacement treasury account
     - Standard Bank credit advice or statement line on account 10277185279
     - Bank reference or UETR issued by Standard Bank for the instruction
   ledgerEffect:

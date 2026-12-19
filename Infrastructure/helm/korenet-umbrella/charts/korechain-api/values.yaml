@@ -4,7 +4,7 @@ image:
   pullPolicy: Always
   # 77.7.7 (Mar 2026) shipped without /app/api_service.py -> CrashLoopBackOff.
   # rebuild-202607030513 is the verified-good rebuilt image (2026-07-03).
-  tag: "77.7.7"
+  tag: "zero-ee5a14451874-python-8d17c2a9-sealedfile1"
 imagePullSecrets:
 - name: acr-secret
 service:

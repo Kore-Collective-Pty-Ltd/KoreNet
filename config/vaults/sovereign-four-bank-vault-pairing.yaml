@@ -49,12 +49,12 @@ vaults:
   - vault_id: STANDBANK_ZAR_CORRIDOR
     currency: ZAR
     role: payroll_execution_corridor
-    state: ACTIVE
+    state: DISABLED
     ssi_ref: KORE-STD-SETTLEMENT-ZAR-001
     swift_bic: SBZAZAJJ
     bank_name: Standard Bank
-    account_ref: "421058796"
-    treasury_account_id: SOV-SBZAZAJJ-421058796
+    account_ref: ""
+    treasury_account_id: ""
     rails:
       - RTGS
       - EFT
@@ -137,8 +137,8 @@ coreLedgerPairing:
   beneficiaryType: SOLE
   signatureAccountId: KORE-OPS-1-STD
   signatureAccountNumber: "000411071"
-  treasuryAccountId: SOV-SBZAZAJJ-421058796
-  treasuryAccountNumber: "421058796"
+  treasuryAccountId: ""
+  treasuryAccountNumber: ""
   treasuryVaultId: STANDBANK_ZAR_CORRIDOR
   swiftCode: SBZAZAJJ
   linkMode: TREASURY_SIGNATURE_PAIR

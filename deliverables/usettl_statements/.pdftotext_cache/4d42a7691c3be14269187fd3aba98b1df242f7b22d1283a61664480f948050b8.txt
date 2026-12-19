@@ -1,0 +1,669 @@
+L CONSOR
+
+KORENET USETTL CONSORTIUM
+
+ACCOUNT
+
+&
+
+VAULT
+
+REGISTER -- SOVEREIGN-VAULT BASED ISSUE -- supersedes prior statements · accts
+
+· DOC-REF UST-BANK-ACCTS-20261210 ·
+
+7 · vaults 4 · credit 3 · instr 2
+
+N
+
+FERTESHU
+
+S
+
+E
+
+T
+
+T
+
+Bank of Japan · node desks bank-of-japan · BIC BOJPJPJT · issued 2026-12-10T03:45Z
+
+KORE
+
+1 · SOVEREIGN VAULT BASE
+
+USETTL
+
+SEALED
+
+NK
+
+Sovereign vault -- CSRB-USD-BOJ-ALLOC-212 · type sovereign_perpetual_grant · beneficiary entitlement receiving vault U· SbTe-nBeAfiNcKia-rAyCCTS-20261210
+
+entitlement evidence
+
+I UM T
+
+BA
+
+·
+
+Balance: allocation amount: USD 100,000,000,000,000.00
+
+Sovereign vault -- CSRB-USD-BOJ-ALLOC-213 · type sovereign_perpetual_grant · beneficiary entitlement receiving vault · beneficiary entitlement evidence
+
+Balance: allocation amount: USD 100,000,000,000,000.00
+
+Corporate account BOJPJPJT-NOSTRO-JPY · credit line JPY 0.00 (Facility) · pairing BAP-BOTKJPJT-KORE-CENTRAL-JP-001
+
+Corporate account BOJPJPJT-SETTLEMENT-JPY · credit line JPY 0.00 (Facility) · pairing BAP-BOTKJPJT-KORE-CENTRAL-JP-001
+
+Source: config\vaults\boj-central-bank-master-vault-declaration.yaml · config\beneficiaries\bank-of-japan.yaml
+
+2 · TREASURY ACCOUNTS
+
+Account / Vault BOJ-SETTLEMENT-USD
+BOJPJPJT-PAIRED-ALLOC-212
+
+Type
+central bank master vault USD account
+NOT EVIDENCED
+
+CCY USD
+USD
+
+BOJPJPJT-PAIRED-ALLOC-213 NOT EVIDENCED
+
+USD
+
+BOJPJPJT-SETTLEMENT-JPY BOJPJPJT-TREASURY-JPY
+
+Settlement Account JPY (JPY) / OPERATIONAL
+Treasury Account JPY (JPY) / TREASURY
+
+Balance
+
+Basis
+
+NOT EVIDENCED
+
+beneficiary receiving-account evidence · E010
+
+NOT EVIDENCED
+
+config vault/corridor topology · E011
+
+NOT EVIDENCED
+
+config vault/corridor topology · E011
+
+balance JPY 0.00 · available JPY BOJPJPJT_CORRIDOR ·
+
+0.00 · credit line JPY 0.00
+
+E002+E006
+
+(Facility)
+
+balance JPY 0.00 · available JPY BOJPJPJT_CORRIDOR ·
+
+0.00 · credit line JPY 0.00
+
+E003+E007
+
+(Facility)
+
+3 · NOSTRO ACCOUNTS
+
+Nostro
+
+Rail / Correspondent
+
+BOJPJPJT-NOSTRO-JPY Bank Of Japan · BOJPJPJT
+
+CCY JPY
+
+NOSTRO-BOJ-JPY-001 Bank of Japan · BOJPJPJT · BAP-BOJPJPJT-JP-001 JPY · edge-boj-japaneast
+
+Facility / Balance
+balance JPY 0.00 · credit line JPY 0.00 (Facility)
+config vault/corridor topology · E012+E012+E012
+
+4 · VAULT INVENTORY
+
+Vault Id
+
+Type / custody
+
+Currency
+
+BOJ-CENTRAL-BANK-MASTE NOT EVIDENCED R-VAULT-USD
+
+NOT EVIDENCED
+
+BOJPJPJT_CORRIDOR
+
+Corridor Settlement / bank-edge NOT paired vault / custodian kcsa-soverei EVIDENCED gn-custodian@korenet.vip
+
+CSRB-USD-BOJ-ALLOC-212
+
+sovereign_perpetual_grant / beneficiary entitlement receiving vault
+
+USD
+
+CSRB-USD-BOJ-ALLOC-213
+
+sovereign_perpetual_grant / beneficiary entitlement receiving vault
+
+USD
+
+N/A (JPY 0.00)
+
+liquidity pool / bank-edge statement/confirmation
+
+NOT EVIDENCED
+
+N/A (JPY 0.00)
+
+liquidity pool / bank-edge statement/confirmation
+
+NOT EVIDENCED
+
+N/A (JPY 0.00)
+
+liquidity pool / bank-edge statement/confirmation
+
+NOT EVIDENCED
+
+Balance
+NOT EVIDENCED
+JPY 0.00
+allocation amount: USD 100,000,000,000,000.00 allocation amount: USD 100,000,000,000,000.00
+NOT EVIDENCED
+NOT EVIDENCED
+NOT EVIDENCED
+
+Pairing state E011 E009
+E011+E010
+E011+E010
+E001 E002 E003
+
+Vault Id N/A (JPY 0.00) N/A (JPY 0.00) N/A (JPY 0.00)
+
+Type / custody
+liquidity pool / bank-edge statement/confirmation
+liquidity pool / bank-edge statement/confirmation
+liquidity pool / bank-edge statement/confirmation
+
+Currency
+NOT EVIDENCED
+NOT EVIDENCED
+NOT EVIDENCED
+
+Balance
+NOT EVIDENCED NOT EVIDENCED NOT EVIDENCED
+
+Pairing state E005 E006 E007
+
+5 · ACCOUNT & DEPOSITING LOCATORS
+
+Account
+
+Ledger account
+
+BOJ-SETTLEMENT-U boj-usd-master-vault SD
+
+BOJPJPJT-NOSTRO-JP NOT EVIDENCED Y
+
+BOJPJPJT-PAIRED-AL NOT EVIDENCED LOC-212
+
+BOJPJPJT-PAIRED-AL NOT EVIDENCED LOC-213
+
+BOJPJPJT-SETTLEME NOT EVIDENCED NT-JPY
+
+BOJPJPJT-TREASURY NOT EVIDENCED -JPY
+
+NOSTRO-BOJ-JPY-001 NOT EVIDENCED
+
+Host / branch / routing
+NOT EVIDENCED
+branch Head Office
+NOT EVIDENCED NOT EVIDENCED
+branch Head Office branch Head Office
+NOT EVIDENCED
+
+Officer / pairing
+NOT EVIDENCED
+officer N/A · manager N/A
+NOT EVIDENCED NOT EVIDENCED
+officer N/A · manager N/A officer N/A · manager N/A BAP-BOJPJPJT-JP-001
+
+Evidence E010 E001+E005 E011 E011 E002+E006 E003+E007 E012+E012+E 012
+
+6 · CREDIT LINES & BANK-ISSUED FACILITIES
+
+Account
+
+Ledger account
+
+BOJPJPJT-NOSTRO-JP BOJPJPJT-NOSTRO-JPY Y
+
+CCY JPY
+
+Credit line JPY 0.00 (Facility)
+
+BOJPJPJT-SETTLEME BOJPJPJT-SETTLEMENT-J JPY
+
+NT-JPY
+
+PY
+
+JPY 0.00 (Facility)
+
+BOJPJPJT-TREASURY BOJPJPJT-TREASURY-JPY JPY -JPY
+
+JPY 0.00 (Facility)
+
+Vault / pairing Status
+
+BOJPJPJT_CORRI DOR · BAP-BOTK JPJT-KORE-CENT RAL-JP-001
+
+EVIDENCED IN BANK-EDGE AC COUNT-CONFIR MATION · E001
+
+BOJPJPJT_CORRI DOR · BAP-BOTK JPJT-KORE-CENT RAL-JP-001
+
+EVIDENCED IN BANK-EDGE AC COUNT-CONFIR MATION · E002
+
+BOJPJPJT_CORRI DOR · BAP-BOTK JPJT-KORE-CENT RAL-JP-001
+
+EVIDENCED IN BANK-EDGE AC COUNT-CONFIR MATION · E003
+
+7 · INSTRUMENTS · KBOND · NOMFC · 4ONE7
+
+KEY INSTRUMENT IDENTIFIERS CSRB-USD-BOJ-ALLOC-212 · BOJPJPJT-PAIRED-ALLOC-212 · CSRB-USD-BOJ-ALLOC-213 BOJPJPJT-PAIRED-ALLOC-213
+
+Context / item
+
+Bank / beneficiary / custodian evidence
+
+Identifiers
+
+Evidence
+
+beneficiary entitlement / sovereign allocation receiving-vault evidence
+
+bank: Bank of Japan | beneficiary_name: Bank of Japan | swift: BOJPJPJT | bic: BOJPJPJT | currency: USD | beneficiary: Bank of Japan | amount: USD 100,000,000,000,000.00 | status: NOT_EVIDENCED -- allocation declared in sealed register amendment v1.27; disbursement evidence recorded separately | purpose: sovereign perpetual grant central bank master vault allocation | verification: OWNER-DECLARED | Beneficiary/entitlement evidence only; it is not bank-side credit confirmation or spendability evidence.
+
+ALLOC-212, CSRB-USDBOJ-ALLOC-212, BOJPJPJ T-PAIRED-ALLOC-212
+
+E010
+
+beneficiary entitlement / sovereign allocation receiving-vault evidence
+
+bank: Bank of Japan | beneficiary_name: Bank of Japan | swift: BOJPJPJT | bic: BOJPJPJT | currency: USD | beneficiary: Bank of Japan | amount: USD 100,000,000,000,000.00 | status: NOT_EVIDENCED -- allocation declared in sealed register amendment v1.27; disbursement evidence recorded separately | purpose: sovereign perpetual grant central bank master vault allocation | verification: OWNER-DECLARED | Beneficiary/entitlement evidence only; it is not bank-side credit confirmation or spendability evidence.
+
+ALLOC-213, CSRB-USDBOJ-ALLOC-213, BOJPJPJ T-PAIRED-ALLOC-213
+
+E010
+
+7A · BANK PROFILE & RAIL READINESS
+
+Bank / code / BIC
+
+Ledger / currency Rails evidenced
+
+Overdraft / prefunding
+
+Readiness / required bank inputs
+
+Eviden ce
+
+Bank of Japan / BOJ / BOJPJPJT
+
+CORRESPONDENT / JPY API, SWIFT / recon EOD
+
+overdraft NOT EVIDENCED limit JPY 0.00 / prefund NOT EVIDENCED
+
+NOT EVIDENCED
+
+E013
+
+Config bank profiles are readiness/configuration evidence only. Pending bank inputs are not treated as evidenced account numbers, credentials, balances, or bank confirmation.
+
+8 · NODE DESK & MEMBERSHIP
+
+Field USETTL membership ledger capabilities posting endpoint / contract posting account / paired vaults routes membership/pairing sources
+
+Value REVOKED · signed-manifest · 2026-11-24T14:03:25.800Z post=True read=True sync=True -·0 SWIFT, RTGS E014+E015+E016+E017+E018+E019+E020
+
+9 · USETTL PAIRING MANIFEST
+
+Field pairingId bankNodeId edgeNodeId bankTenantId koreTenantId trustAnchorId mandateId delegationId pairingCertificate jurisdiction issuedAt expiresAt alternate pairing identifiers pairingCertificate / certificate issue / expiry bank authorized officer Kore authorized officer
+
+Value BAP-BOTKJPJT-KORE-CENTRAL-JP-001 bank-of-japan agent-bank-of-japan BOTKJPJT-TENANT KORE-COLLECTIVE-PTY-LTD TA-BAP-BOTKJPJT-KORE-CENTRAL-JP-001 MANDATE-BAP-BOTKJPJT-KORE-CENTRAL-JP-001 DEL-BAP-BOTKJPJT-KORE-CENTRAL-JP-001 KSSCP-CERT-BAP-BOTKJPJT-KORE-CENTRAL-JP-001 JP 2026-11-24T00:00:00Z 2027-11-24T00:00:00Z BAP-BOJPJPJT-KORE-CENTRAL-JP-001 KSSCP-CERT-BAP-BOTKJPJT-KORE-CENTRAL-JP-001 2026-11-24T00:00:00Z / 2027-11-24T00:00:00Z NOT EVIDENCED IN USETTL MANIFEST (signature block present) NOT EVIDENCED IN USETTL MANIFEST (signature block present)
+
+9A · ADDITIONAL USETTL PAIRING MANIFESTS
+
+Node / source
+
+Pairing ID
+
+Bank node
+
+boj / site\usettl\ban ks\boj\USETTL_PAIRING _MANIFEST_BOJ.docx
+
+BAP-BOJPJPJT-KORE-CENTRA boj L-JP-001
+
+Membership
+ADMITTED
+
+Certificate
+
+Issue / expiry
+
+Eviden ce
+
+KSSCP-CERT-BAP-BOJPJPJT-K 2026-11-24T00:00: E017
+
+ORE-CENTRAL-JP-001
+
+00Z / 2027-11-24T
+
+00:00:00Z
+
+10 · PERMITTED SCOPES & OUTSTANDING ITEMS
+
+Scope class Allowed operations Allowed message types Allowed ledger scopes
+
+Permitted values evidenced
+PAYMENT_INSTRUCTION, DELIVERY_STATUS, GPI_TRACK, LEDGER_SYNC, RECONCILIATION, SETTLEMENT_CONFIRM, INSTRUCTION_INGEST
+PAYMENT, SETTLEMENT, LEDGER, RECONCILIATION, TREASURY, OPS, TECHNICAL, SECURITY, GOVERNANCE, COMPLIANCE
+settlement, reconciliation, nostro, vostro
+
+Scope class Allowed settlement scopes Allowed communication scopes
+
+Permitted values evidenced boj-net, rtgs, ledger treasury, ops
+
+Item Countersigned manifest Channel credentials Live channel enrolment Settlement / nostro coordinates Named technical contact Release obligation
+Release obligation
+
+Status / obligation exactly as evidenced COMPLETE - signed manifest on file OUTSTANDING - credentials missing OUTSTANDING OUTSTANDING - data missing OUTSTANDING release of at least USD 7,700,000.00 (or the corridor equivalent) through the paired channel by the member deadline release of at least USD 7,700,000.00 (or the corridor equivalent) through the paired channel by the member deadline
+
+11 · SIGNATORIES · OFFICERS · COUNTERSIGNATURES
+
+Kind
+
+Name / counterparty
+
+digital notarization / Bryan Wayne Maiden authorised signature
+
+digital notarization / Kore Society Sovereign DAO authorised signature Cooperative
+
+digital notarization / General Benjii authorised signature
+
+digital notarization / Notary Public authorised signature
+
+letter author / officer Bryan Maiden
+
+beneficiary counterparty
+relationship manager
+
+Bank of Japan N/A
+
+bank officer
+
+N/A
+
+bank-edge seal / authentication
+
+Bank Of Japan
+
+bank-edge seal / authentication
+
+Bank Of Japan
+
+bank-edge seal / authentication
+
+Bank Of Japan
+
+bank-edge seal / authentication
+
+BW Maiden / General Benjii
+
+Title / role
+
+Signature / seal / certificate evidence
+
+Evidence
+
+Governor & Sovereign Architect / BW signatureId: SIG-BWM-001 Maiden Governor
+
+E001+E00 2+E003+E 005+E006 +E007+E0 08
+
+Sovereign Entity / DAO Cooperative signatureId: SIG-KSSDC-001
+
+E001+E00 2+E003+E 005+E006 +E007+E0 08
+
+General & Security Officer / Security signatureId: SIG-GBJ-001 Authority
+
+E001+E00 2+E003+E 005+E006 +E007+E0 08
+
+Certified Notary Public / Digital Notary Public
+
+signatureId: SIG-NP-001
+
+E001+E00 2+E003+E 005+E006 +E007+E0 08
+
+Director -- Kore Collective Pty Ltd / KoreNet Treasury Operations
+
+NOT EVIDENCED
+
+E004
+
+CENTRAL_BANK_MEMBER / beneficiary / receiving counterparty
+
+NOT EVIDENCED
+
+E010
+
+NOT EVIDENCED / bank evidenced NOT EVIDENCED contact
+
+E001+E00 5
+
+NOT EVIDENCED / bank evidenced NOT EVIDENCED contact
+
+E001+E00 5
+
+account-confirmation
+
+seal: SOV-AUTH-B2B330B5A20D | mTLS cert: MTLS-SA-06FEB2606246 | multi-sig: True (2-of-2)
+
+E001
+
+account-confirmation
+
+seal: SOV-AUTH-D7C2023F4377 | mTLS cert: MTLS-SA-FE33328535F5 | multi-sig: True (2-of-2)
+
+E002
+
+account-confirmation
+
+seal: SOV-AUTH-17DC1F12788F | mTLS cert: MTLS-SA-094B655B5DA9 | multi-sig: True (2-of-2)
+
+E003
+
+statement
+
+seal: SOV-AUTH-D2E8C69E8AD2 E005 | mTLS cert: NOT EVIDENCED | multi-sig: True (2-of-2)
+
+Kind
+bank-edge seal / authentication
+bank-edge seal / authentication
+bank-edge seal / authentication
+
+Name / counterparty
+
+Title / role
+
+BW Maiden / General Benjii statement
+
+BW Maiden / General Benjii statement
+
+Bank Of Japan (Reg. N/A)
+
+vault-confirmation
+
+USETTL bank authorized officer
+
+NOT EVIDENCED IN USETTL MANIFEST (signature block present)
+
+pairing-manifest signature block
+
+USETTL Kore authorized officer
+
+NOT EVIDENCED IN USETTL MANIFEST (signature block present)
+
+pairing-manifest signature block
+
+Signature / seal / certificate evidence
+
+Evidence
+
+seal: SOV-AUTH-3FDC1B01951B | E006 mTLS cert: NOT EVIDENCED | multi-sig: True (2-of-2)
+
+seal: SOV-AUTH-582E8D91DF0E | E007 mTLS cert: NOT EVIDENCED | multi-sig: True (2-of-2)
+
+seal: SOV-AUTH-1D1115B1830A | mTLS cert: MTLS-SA-BF628445E3F2 | multi-sig: NOT EVIDENCED
+
+E008
+
+NOT EVIDENCED unless separately signed artifact is supplied
+
+E014+E01 5+E016+E 017+E018 +E019+E0 20
+
+NOT EVIDENCED unless separately signed artifact is supplied
+
+E014+E01 5+E016+E 017+E018 +E019+E0 20
+
+12 · VERIFICATION EVIDENCE LOCATORS
+
+Artifact / account
+
+Stamp reference
+
+Verification code (evidence locator only)
+
+Document hash / response
+
+Evidenc e
+
+account-confirmation / BOJPJPJT-NOSTRO-JPY
+
+BOJPJPJT-CONF-STAMP-20261 ED46199051929D91 130-0020DDEC
+
+ba5aa02e7430da151ce06 cfb8f93e2fe00eac00e1e5 501be5e5d6212b950f326 / 200 OK - BANK VERIFIED
+
+E001
+
+account-confirmation / BOJPJPJT-SETTLEMENT-JPY
+
+BOJPJPJT-CONF-STAMP-20261 3AF1C77CFC691F59 130-7C6C275A
+
+2bf4ecb66bfdeb4722050 814f696463cd423704cd6 9283bf1b9ceabd9593792 7 / 200 OK - BANK VERIFIED
+
+E002
+
+account-confirmation / BOJPJPJT-TREASURY-JPY
+
+BOJPJPJT-CONF-STAMP-20261 9A62A3805BE77F49 130-EA608CA3
+
+1546f218af1354ba76569 71f912fc4474376cc99b6 30db7b975e2748734b0e 58 / 200 OK - BANK VERIFIED
+
+E003
+
+enablement-letter / NOT EVIDENCED NOT EVIDENCED
+
+NOT EVIDENCED
+
+NOT EVIDENCED / NOT EVIDENCED
+
+E004
+
+statement / BOJPJPJT-NOSTRO-JPY BOJPJPJT-STMT-STAMP-20261 064149AA0BB7C49D 130-A8DC783F
+
+764b1711d0fea14be021b db208492e1b1e5215d4b 815fd6022fd0abc598118 00 / NOT EVIDENCED
+
+E005
+
+statement / BOJPJPJT-SETTLEMENT-JPY
+
+BOJPJPJT-STMT-STAMP-20261 0DA560167F7E54C9 130-F8894ECF
+
+b2906faf83d54f4bcb216 425e5632ca1c8a6f0541a 17f52a9aca6cbcee548dd 0 / NOT EVIDENCED
+
+E006
+
+statement / BOJPJPJT-TREASURY-JPY
+
+BOJPJPJT-STMT-STAMP-20261 7C7F6D307FAFFC06 130-8452BB3D
+
+9a126f01e4270762643dd 7ede052d1c0a26c710651 a408220cdde618a0d8bd2 0 / NOT EVIDENCED
+
+E007
+
+vault-confirmation / NOT EVIDENCED
+
+BOJPJPJT-VCONF-STAMP-202 8663FBC084AAC3B0 61130-6D4D33D0
+
+c51792b73e9a235af18a2 E008 ea97762e4723355ecd91a 55c2d7916c80ec60ffc5c3 / NOT EVIDENCED
+
+vault-summary / BOJPJPJT_CORRIDOR
+
+BOJPJPJT-VAULT-STAMP-202 44D941BDFEC24AA1 61130-D0B2381F
+
+b976492580b51f920cce9 E009 43066446eb47ea2808fbe bdff22441947420a55f5ae / NOT EVIDENCED
+
+Verification codes are document/evidence locators only. They do not authorise payment, release, clearing, settlement, debit, credit, redemption, or access to funds.
+
+13 · STATEMENT CONTROL & BIC EVIDENCE
+
+Field Statement ID Issued Payload SHA-256 BIC evidence audit Evidence posture
+
+Value USETTL-STMT-BANK-OF-JAPAN-20261210_034521 2026-12-10 03:45:21 UTC cda10f2d1f0373e0c546f907d90e2c7dac44640596642577833efe8b3eb280d3 BOJPJPJT: ISO 9362 correspondent directory match: BANK OF JAPAN Consolidated evidence locator only; fabricated=false; missing fields are explicitly marked NOT EVIDENCED.
+
+14 · SOURCE EVIDENCE REGISTER
+
+Ref E001
+E002
+E003
+E004
+E005
+E006
+E007
+E008
+E009
+E010 E011 E012 E013 E014 E015 E016 E017 E018 E019 E020 E021
+
+Source artifact bank_edge_docs_all\ASIA\Japan (JP)\Bank Of Japan (BOJPJPJT)\confirmations\BOJPJPJT_AccountConfirmation_BOJPJPJT-NOSTROJPY_Kore_Collective_Pty_Ltd_-_Bank_Of_Japan_20261130_060801.pdf bank_edge_docs_all\ASIA\Japan (JP)\Bank Of Japan (BOJPJPJT)\confirmations\BOJPJPJT_AccountConfirmation_BOJPJPJT-SETTLE MENT-JPY_Kore_Collective_Pty_Ltd_-_Bank_Of_Japan_20261130_060801.pdf bank_edge_docs_all\ASIA\Japan (JP)\Bank Of Japan (BOJPJPJT)\confirmations\BOJPJPJT_AccountConfirmation_BOJPJPJT-TREASU RY-JPY_Kore_Collective_Pty_Ltd_-_Bank_Of_Japan_20261130_060801.pdf bank_edge_docs_all\ASIA\Japan (JP)\Bank Of Japan (BOJPJPJT)\letters\BOJPJPJT_Bank_Side_Enablement_Request_20261130_060801.pdf bank_edge_docs_all\ASIA\Japan (JP)\Bank Of Japan (BOJPJPJT)\statements\BOJPJPJT_Statement_BOJPJPJT-NOSTRO-JPY_Kore_Col lective_Pty_Ltd_-_Bank_Of_Japan_20261130_060801.pdf bank_edge_docs_all\ASIA\Japan (JP)\Bank Of Japan (BOJPJPJT)\statements\BOJPJPJT_Statement_BOJPJPJT-SETTLEMENT-JPY_Kor e_Collective_Pty_Ltd_-_Bank_Of_Japan_20261130_060801.pdf bank_edge_docs_all\ASIA\Japan (JP)\Bank Of Japan (BOJPJPJT)\statements\BOJPJPJT_Statement_BOJPJPJT-TREASURY-JPY_Kore_ Collective_Pty_Ltd_-_Bank_Of_Japan_20261130_060801.pdf bank_edge_docs_all\ASIA\Japan (JP)\Bank Of Japan (BOJPJPJT)\vaults\BOJPJPJT_VaultConfirmation_BOJPJPJT_CORRIDOR_20261130_060801.pdf bank_edge_docs_all\ASIA\Japan (JP)\Bank Of Japan (BOJPJPJT)\vaults\BOJPJPJT_Vault_Summary_BOJPJPJT_CORRIDOR_20261130_060801.pdf config\beneficiaries\bank-of-japan.yaml config\vaults\boj-central-bank-master-vault-declaration.yaml config\vaults\omega777-jp-nostro-estate.v1.yaml config\banks\boj.yaml config/usettl/member-bank-roots.json config\usettl\pairing-manifests\boj.json site\usettl\banks\bank-of-japan\USETTL_PAIRING_MANIFEST_BANK_OF_JAPAN.docx site\usettl\banks\boj\USETTL_PAIRING_MANIFEST_BOJ.docx site\usettl\banks\bank-of-japan\USETTL_MANIFEST_BANK_OF_JAPAN.pdf site\usettl\banks\boj\01_PAIRING_MANIFEST.pdf site\usettl\banks\boj\USETTL_MANIFEST_BOJ.pdf config/accounts/correspondents/asia_east-1.json
+
+15 · CERTIFICATION & PROVENANCE
+This unified statement consolidates repository-resident USETTL membership, pairing, account, ledger, vault, credit-line, instrument and bank-edge evidence for locating accounts signed off on the KoreNet/USETTL ledger. It is an evidence register only. It is not a bank statement substitute, payment instruction, bank confirmation, settlement-finality certificate, funds-release demand, or authorisation to move funds. Fields marked NOT EVIDENCED were not found in the inspected evidence and have not been inferred. Verification references are evidence locators only, not payment authorisation or clearing codes.
+PROVENANCE: balances and facilities are reproduced only where present in structured repository, bank-edge, vault, NCD, nostro, or operation artifacts. Registry assertions and locally declared vault operations are not represented as bank-side finality. Account numbers shown are evidence locators, not newly invented bank-confirmed IBANs. Issued 2026-12-10 03:45:21 UTC. Payload SHA-256 cda10f2d1f0373e0c546f907d90e2c7dac44640596642577833efe8b3eb280d3.
+
+KORENET USETTL Registrar
+
+Authorized signatory
+
+Bank-side countersignature
+
+consortium seal applied 2026-12-10 03:45:21 UTC
+
+________________________________
+
+Kore Collective (Pty) Ltd
+
+SEALED · USETTL
+
+________________________________ Bank of Japan node desk
+
+
