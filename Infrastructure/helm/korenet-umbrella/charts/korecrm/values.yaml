@@ -2,7 +2,7 @@ replicaCount: 1
 image:
   repository: korenetsacr.azurecr.io/korenet-api
   pullPolicy: Always
-  tag: 77.7.7 # pinned: live4+ incompatible with korecrm (pod exits immediately post-startup)
+  tag: "20261210-oraclefix1" # pinned: live4+ incompatible with korecrm (pod exits immediately post-startup)
 imagePullSecrets: []
 nameOverride: ''
 fullnameOverride: ''
@@ -156,11 +156,6 @@ env:
     value: 'true'
   - name: CRM_AUDIT_TRAIL_ENABLED
     value: 'true'
-  - name: POSTGRES_CONNECTION_STRING
-    valueFrom:
-      secretKeyRef:
-        name: korenet-secrets
-        key: postgres-connection-string
   - name: ConnectionStrings__FabricSqlDb
     valueFrom:
       secretKeyRef:
@@ -178,8 +173,8 @@ env:
   - name: ConnectionStrings__FabricDb
     valueFrom:
       secretKeyRef:
-        name: korenet-postgres-conn
-        key: ConnectionStrings__FabricDb
+        name: korenet-secrets
+        key: database-connection-string
   - name: ConnectionStrings__KoreNetDb
     valueFrom:
       secretKeyRef:

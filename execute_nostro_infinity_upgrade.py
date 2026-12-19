@@ -342,9 +342,10 @@ class NostroInfinityUpgrade:
                 "swift": "SBZAZAJJ",
                 "currency": "ZAR",
                 "type": "VOSTRO",
-                "account": "421058796",
+                "account": "REMOVED-PENDING-REONBOARDING",
             },
         ]
+        self.nostro_paths = [n for n in self.nostro_paths if n.get("bank") != "Standard Bank"]
 
         # Service tiers for enhancement
         self.service_tiers = [

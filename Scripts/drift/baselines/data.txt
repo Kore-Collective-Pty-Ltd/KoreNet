@@ -418,6 +418,7 @@ FLOAT_MONEY_FIELD|client_eta_service.py|transaction_amount#0
 FLOAT_MONEY_FIELD|comprehensive_monitoring_alerting_platform.py|metric_value#0
 FLOAT_MONEY_FIELD|comprehensive_visibility_dlt_integration_global.py|credit_line_usd#0
 FLOAT_MONEY_FIELD|comprehensive_visibility_dlt_integration_global.py|treasury_balance_usd#0
+FLOAT_MONEY_FIELD|deep_payment_diagnostic.py|amount#0
 FLOAT_MONEY_FIELD|deploy/korenet-api/.heartbeat-overlay/app.py|amount#0
 FLOAT_MONEY_FIELD|deploy/korenet-api/.heartbeat-overlay/app.py|amount#1
 FLOAT_MONEY_FIELD|deploy/korenet-api/.heartbeat-overlay/app.py|amount#10
@@ -1728,6 +1729,14 @@ FLOAT_MONEY_FIELD|omniview_godmode_12month/generate_omniview_godmode_spine.py|ba
 FLOAT_MONEY_FIELD|omniview_godmode_12month/generate_omniview_godmode_spine.py|credit_amount#0
 FLOAT_MONEY_FIELD|omniview_godmode_12month/generate_omniview_godmode_spine.py|debit_amount#0
 FLOAT_MONEY_FIELD|ops/scripts/world-expert-autonomous-system.py|cost_reduction#0
+FLOAT_MONEY_FIELD|ops_commands/create_all_ef_tables.sql|amount#0
+FLOAT_MONEY_FIELD|ops_commands/create_all_ef_tables.sql|amount#1
+FLOAT_MONEY_FIELD|ops_commands/create_all_ef_tables.sql|current_balance#0
+FLOAT_MONEY_FIELD|ops_commands/create_all_ef_tables.sql|daily_limit#0
+FLOAT_MONEY_FIELD|ops_commands/create_all_ef_tables.sql|maximum_balance#0
+FLOAT_MONEY_FIELD|ops_commands/create_all_ef_tables.sql|minimum_balance#0
+FLOAT_MONEY_FIELD|ops_commands/create_all_ef_tables.sql|pending_amount#0
+FLOAT_MONEY_FIELD|ops_commands/create_all_ef_tables.sql|transaction_limit#0
 FLOAT_MONEY_FIELD|ops_commands/migrate_settlement_transactions.py|amount#0
 FLOAT_MONEY_FIELD|ops_commands/retro_ops_runall.py|amount#0
 FLOAT_MONEY_FIELD|orchestrate_absa_paypack_777_sovereign_archive.py|amount#0
@@ -1764,6 +1773,8 @@ FLOAT_MONEY_FIELD|services/crm-portal/app.py|amount#3
 FLOAT_MONEY_FIELD|services/crm-portal/app.py|amount#4
 FLOAT_MONEY_FIELD|services/crm-portal/app.py|amount#5
 FLOAT_MONEY_FIELD|services/crm-portal/app.py|amount_usd#0
+FLOAT_MONEY_FIELD|services/crm-portal/payroll_sovereign_policy.py|amount#0
+FLOAT_MONEY_FIELD|services/crm-portal/payroll_sovereign_policy.py|net_local#0
 FLOAT_MONEY_FIELD|services/customer-portal/orchestrator.py|amount#0
 FLOAT_MONEY_FIELD|services/external_integrations/providers/vale_generic_bridge.py|amount#0
 FLOAT_MONEY_FIELD|services/fnb-qa-harness/app.py|amount#0
@@ -1812,6 +1823,7 @@ PLACEHOLDER_ACCOUNT_IDENTIFIER|PaymentReconciliation.Module/tests/integration/te
 PLACEHOLDER_ACCOUNT_IDENTIFIER|PaymentReconciliation.Module/tests/integration/test_webhooks.py|account_number#1
 PLACEHOLDER_ACCOUNT_IDENTIFIER|PaymentReconciliation.Module/tests/integration/test_webhooks.py|account_number#2
 PLACEHOLDER_ACCOUNT_IDENTIFIER|Scripts/africa_infinity_integration/africa_comprehensive_update.py|account_number#0
+PLACEHOLDER_ACCOUNT_IDENTIFIER|Scripts/repair_gfo36_uetr.py|accountnumber#0
 PLACEHOLDER_ACCOUNT_IDENTIFIER|Scripts/resync_all_payments_with_kip.py|beneficiary_account#0
 PLACEHOLDER_ACCOUNT_IDENTIFIER|Scripts/run_full_sovereign_bank_onboarding_all.py|accountnumber#0
 PLACEHOLDER_ACCOUNT_IDENTIFIER|Sentinel.ForceClear.Smoke/Program.cs|accountnumber#0
@@ -1842,6 +1854,7 @@ PLACEHOLDER_ACCOUNT_IDENTIFIER|debug_auth_test.py|accountnumber#0
 PLACEHOLDER_ACCOUNT_IDENTIFIER|docs/investec_primary_node.prod.json|accountnumber#0
 PLACEHOLDER_ACCOUNT_IDENTIFIER|docs/investec_primary_node.prod.json|accountnumber#1
 PLACEHOLDER_ACCOUNT_IDENTIFIER|docs/investec_primary_node.prod.json|accountnumber#2
+PLACEHOLDER_ACCOUNT_IDENTIFIER|execute_10_payments_server_side_correct_endpoints.py|account_number#0
 PLACEHOLDER_ACCOUNT_IDENTIFIER|execute_400k_gbp_z_sheikh_wise_api_comprehensive.py|accountnumber#0
 PLACEHOLDER_ACCOUNT_IDENTIFIER|execute_500k_gbp_direct_wise_fallback.py|accountnumber#0
 PLACEHOLDER_ACCOUNT_IDENTIFIER|execute_500k_gbp_guy_vandal_wise_comprehensive_release_workflow.py|account_number#0
@@ -2418,6 +2431,8 @@ PLACEHOLDER_ACCOUNT_IDENTIFIER|omniview_godmode_12month/SWIFT_GPI_12Month_Lattic
 PLACEHOLDER_ACCOUNT_IDENTIFIER|payment_webhook_integration.py|accountnumber#0
 PLACEHOLDER_ACCOUNT_IDENTIFIER|production_comprehensive_force_credit.py|account_number#0
 PLACEHOLDER_ACCOUNT_IDENTIFIER|production_force_credit_operations.py|account_number#0
+PLACEHOLDER_ACCOUNT_IDENTIFIER|reexecute_all_sa_payments.py|account_number#0
+PLACEHOLDER_ACCOUNT_IDENTIFIER|reexecute_sa_payments_non_fnb.py|account_number#0
 PLACEHOLDER_ACCOUNT_IDENTIFIER|reports/investec_core_banking_report_20260411_180700.json|accountnumber#0
 PLACEHOLDER_ACCOUNT_IDENTIFIER|retrieve_hsbc_treasury_accounts_comprehensive_confirmation.py|account_number#0
 PLACEHOLDER_ACCOUNT_IDENTIFIER|services/banking-portal/tests/test_activation_register_generation.py|account_number#0

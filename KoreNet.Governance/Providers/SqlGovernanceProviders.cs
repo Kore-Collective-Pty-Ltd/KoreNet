@@ -246,7 +246,7 @@ public sealed class SqlLiquidityProvider : ILiquidityProvider
     {
         _logger.LogDebug("LiquidityProvider: Querying pool balance for {PoolId} {Currency}", poolId, currency);
         return await QueryDecimalAsync(
-            "SELECT COALESCE(balance, 0) FROM fabric.liquidity_pools WHERE pool_id = @poolId AND currency = @currency",
+            "SELECT COALESCE(balance, 0) FROM liquidity_pools WHERE pool_id = @poolId AND currency = @currency",
             new SqlParameter("@poolId", poolId),
             new SqlParameter("@currency", currency));
     }
@@ -291,7 +291,7 @@ public sealed class SqlReserveProvider : IReserveProvider
     public async Task<decimal> GetReserveBalanceAsync(string reservePoolId, string currency, CancellationToken ct = default)
     {
         return await QueryDecimalAsync(
-            "SELECT COALESCE(balance, 0) FROM fabric.reserve_pools WHERE pool_id = @poolId AND currency = @currency",
+            "SELECT COALESCE(balance, 0) FROM reserve_pools WHERE pool_id = @poolId AND currency = @currency",
             new SqlParameter("@poolId", reservePoolId),
             new SqlParameter("@currency", currency));
     }
@@ -299,7 +299,7 @@ public sealed class SqlReserveProvider : IReserveProvider
     public async Task<decimal> GetReserveRatioAsync(string currency, CancellationToken ct = default)
     {
         var reserves = await QueryDecimalAsync(
-            "SELECT COALESCE(SUM(balance), 0) FROM fabric.reserve_pools WHERE currency = @currency",
+            "SELECT COALESCE(SUM(balance), 0) FROM reserve_pools WHERE currency = @currency",
             new SqlParameter("@currency", currency));
         var obligations = await QueryDecimalAsync(
             "SELECT COALESCE(SUM(amount), 1) FROM outstanding_obligations WHERE currency = @currency",
@@ -311,7 +311,7 @@ public sealed class SqlReserveProvider : IReserveProvider
     {
         var vaultBalance = await SqlGovernanceCompatibility.QueryVaultBalanceAsync(_connectionString, _logger, vaultId, currency, ct);
         var reserveBacking = await QueryDecimalAsync(
-            "SELECT COALESCE(backing_amount, 0) FROM fabric.vault_reserve_backing WHERE vault_id = @vaultId AND currency = @currency",
+            "SELECT COALESCE(backing_amount, 0) FROM vault_reserve_backing WHERE vault_id = @vaultId AND currency = @currency",
             new SqlParameter("@vaultId", vaultId),
             new SqlParameter("@currency", currency));
         return reserveBacking >= vaultBalance;

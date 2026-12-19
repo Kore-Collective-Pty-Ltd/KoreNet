@@ -28,7 +28,7 @@ This welcome pack contains everything you need to get started with the KoreNet U
 ## 🔐 Account Credentials
 
 **Username:** `eddy@korenet.vip`  
-**Password:** `<redacted:rotate>`  
+**Password:** `Hors1es!@#`  
 **Role:** Developer  
 **Permissions:** transfers.read, transfers.write, korevault.read, korevault.write, pdf.view, developer.access, rails.access
 
@@ -54,7 +54,7 @@ Your mTLS client certificate has been generated and is included in the `certific
 - **Valid From:** November 7, 2025
 - **Valid Until:** November 7, 2026 (365 days)
 - **Key Size:** 4096-bit RSA
-- **Certificate Password:** `<redacted:rotate>`
+- **Certificate Password:** `Hors1es!@#`
 
 ### Certificate Files
 
@@ -151,7 +151,7 @@ curl --cert certificates/eddy-korenet-client.pem \
 
 ```bash
 curl --cert-type P12 \
-     --cert certificates/eddy-korenet-client.pfx:<redacted:rotate> \
+     --cert certificates/eddy-korenet-client.pfx:Hors1es!@# \
      -H "Authorization: Bearer $EDDY_JWT_TOKEN" \
      https://api.korenet.cloud/api/health
 ```
@@ -199,8 +199,8 @@ cp tools/rails_config_eddy.rb config/initializers/korenet_auth.rb
 
 ```bash
 export EDDY_EMAIL="eddy@korenet.vip"
-export EDDY_PASSWORD="<redacted:rotate>"
-export EDDY_CERT_PASSWORD="<redacted:rotate>"
+export EDDY_PASSWORD="Hors1es!@#"
+export EDDY_CERT_PASSWORD="Hors1es!@#"
 export JWT_SECRET="KoreNet-Enterprise-JWT-Secret-Key-2024-Production-Grade"
 ```
 
@@ -215,7 +215,7 @@ cp certificates/* certs/
 
 ```ruby
 # Authenticate user
-KoreNetAuth.authenticate_user('eddy@korenet.vip', '<redacted:rotate>')
+KoreNetAuth.authenticate_user('eddy@korenet.vip', 'Hors1es!@#')
 
 # Generate JWT token
 token = KoreNetAuth.generate_jwt_token('eddy@korenet.vip')

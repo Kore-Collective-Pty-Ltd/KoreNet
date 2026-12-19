@@ -571,7 +571,7 @@
         "accountName": "Kore Chain (Pty) Ltd",
         "accountType": "PLATINUM BUSINESS ACCOUNT"
       },
-      "62890547123": {
+      "6250012345": {
         "vaultId": "OMEGA777-NOSTRO-FIRNZAJJ-ZAR",
         "accountName": "FNB ZAR Nostro (Omega777)",
         "accountType": "NOSTRO"
@@ -654,6 +654,27 @@
             "accountRef": "62792142095",
             "linkageRole": "settlement-account",
             "evidence": "FNB settlement account evidence linked to the same nostro vault for audit unity"
+          }
+        ]
+      }
+    },
+    "vaultLinkages": {
+      "OMEGA777-NOSTRO-FIRNZAJJ-ZAR": {
+        "linkageSemantics": "EVIDENCE_UNITY_ONLY",
+        "metadataOnly": true,
+        "postingRouteAuthority": "accounts[accountRef].vaultId",
+        "linkedAccounts": [
+          {
+            "accountRef": "6250012345",
+            "linkageRole": "PRIMARY_NOSTRO",
+            "pairingId": "PAIR-OMG777-FNB-NOSTRO-001",
+            "postingRouteVaultId": "OMEGA777-NOSTRO-FIRNZAJJ-ZAR"
+          },
+          {
+            "accountRef": "62792142095",
+            "linkageRole": "TREASURY_EVIDENCE",
+            "pairingId": "PAIR-OMG777-FNB-TREASURY-001",
+            "postingRouteVaultId": "FIRNZAJJ-TENANT-ACC-62792142095"
           }
         ]
       }
@@ -2161,17 +2182,17 @@
       },
       "SMBCJPJT-PAIRED-ALLOC-210": {
         "vaultId": "SMBC-ACC-SMBCJPJT-PAIRED-ALLOC-210",
-        "accountName": "Marine Foundation Account â€” CSRB Sovereign Perpetual Grant Vault ALLOC-210",
+        "accountName": "Marine Foundation Account — CSRB Sovereign Perpetual Grant Vault ALLOC-210",
         "accountType": "SOVEREIGN_GRANT_VAULT"
       },
       "SMBCJPJT-PAIRED-ALLOC-211": {
         "vaultId": "SMBC-ACC-SMBCJPJT-PAIRED-ALLOC-211",
-        "accountName": "Marine Foundation Account â€” CSRB Sovereign Perpetual Grant Vault ALLOC-211",
+        "accountName": "Marine Foundation Account — CSRB Sovereign Perpetual Grant Vault ALLOC-211",
         "accountType": "SOVEREIGN_GRANT_VAULT"
       },
       "4108061": {
         "vaultId": "SMBC-ACC-4108061",
-        "accountName": "Marine Foundation â€” SMBC Head Office (branch 200) Joint Escrow Receiving Account",
+        "accountName": "Marine Foundation — SMBC Head Office (branch 200) Joint Escrow Receiving Account",
         "accountType": "BENEFICIARY-RECEIVING"
       },
       "KORENET-NOSTRO-JPY": {

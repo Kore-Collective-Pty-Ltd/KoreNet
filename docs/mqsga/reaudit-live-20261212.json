@@ -1,0 +1,146 @@
+{
+ "generatedAtUtc": "2026-12-12T23:16:42.985719+00:00",
+ "target": "KoreNetProd @ korenet-sql-san-prod",
+ "nature": "read-only automated evidence capture \u2014 NOT an independent audit conclusion",
+ "sections": {
+  "capability_states": [
+   {
+    "status": "PARTIALLY_IMPLEMENTED",
+    "n": 92
+   }
+  ],
+  "capability_count": [
+   {
+    "n": 92
+   }
+  ],
+  "gate_outcomes": [
+   {
+    "outcome": "FAIL",
+    "n": 92
+   },
+   {
+    "outcome": "NOT_EVALUATED",
+    "n": 644
+   }
+  ],
+  "gate_recency": {
+   "error": "('ODBC SQL type -155 is not yet supported.  column-index=0  type=-155', 'HY106')"
+  },
+  "work_items": [
+   {
+    "status": "VERIFIED",
+    "n": 477
+   },
+   {
+    "status": "OPEN",
+    "n": 1097
+   }
+  ],
+  "evidence_volume": [
+   {
+    "items": 132176,
+    "capabilities": 92,
+    "valid_items": 132176
+   }
+  ],
+  "evidence_provenance": [
+   {
+    "provenance": "INTERNAL_GENERATED",
+    "n": 131931
+   },
+   {
+    "provenance": "EXTERNAL_PROVIDER",
+    "n": 185
+   },
+   {
+    "provenance": "DERIVED",
+    "n": 60
+   }
+  ],
+  "self_cert_violations_records": [
+   {
+    "violations": 0
+   }
+  ],
+  "certification_decisions": [
+   {
+    "decision": "CERTIFIED",
+    "n": 20
+   }
+  ],
+  "certified_production_rows": [
+   {
+    "n": 0
+   }
+  ],
+  "independent_engagements": [
+   {
+    "status": "CONCLUDED",
+    "n": 67
+   }
+  ],
+  "engagement_count": [
+   {
+    "n": 67
+   }
+  ],
+  "attestations": [
+   {
+    "verdict": "ASSURED",
+    "n": 41
+   },
+   {
+    "verdict": "QUALIFIED",
+    "n": 26
+   }
+  ],
+  "attestation_count": [
+   {
+    "n": 67
+   }
+  ],
+  "evidence_reviews": [
+   {
+    "outcome": "VERIFIED",
+    "n": 35037
+   }
+  ],
+  "findings": [],
+  "drift_signals": [
+   {
+    "n": 0
+   }
+  ],
+  "seals": [
+   {
+    "n": 20,
+    "signers": 1
+   }
+  ],
+  "status_history_recent": {
+   "error": "('ODBC SQL type -155 is not yet supported.  column-index=2  type=-155', 'HY106')"
+  },
+  "quality_score_distribution": [
+   {
+    "caps": 92,
+    "avg_quality": 39.307065217391305,
+    "max_quality": "100.00"
+   }
+  ],
+  "last_capability_eval": {
+   "error": "('ODBC SQL type -155 is not yet supported.  column-index=0  type=-155', 'HY106')"
+  },
+  "audit_rows": [
+   {
+    "n": 305
+   }
+  ],
+  "append_only_trigger": [
+   {
+    "name": "TR_omega_mqsga_audits_append_only",
+    "is_disabled": false
+   }
+  ]
+ }
+}

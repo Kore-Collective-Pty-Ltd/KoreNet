@@ -125,7 +125,7 @@ throw), `_gen_jwt.ps1`, and the root JWT-literal `.sh` set
   bitcoin-core-deployment.yaml`, `bitcoin-core-supersonic-deployment.yaml` —
   ConfigMap `rpcpassword` literal removed + env/probe fixes.
 - `Infrastructure/blockchain/universal-services-config.yaml` +
-  `omniversal-bridge-config.yaml` — `rpc_password: <redacted:rotate> →
+  `omniversal-bridge-config.yaml` — `rpc_password: S!exy123!@#` →
   `"${BITCOIN_RPC_PASSWORD}"` (both endpoint blocks).
 - `Infrastructure/helm/korenet-umbrella/templates/secrets.yaml` — helm
   `default "<literal>"` for jwtSecret/encryptionKey/hmacKey → `required`.
@@ -143,7 +143,7 @@ throw), `_gen_jwt.ps1`, and the root JWT-literal `.sh` set
   `Infrastructure/kubernetes/bitcoin-transfer-job.yaml`,
   `Infrastructure/helm/bitcoin-core/values.yaml` — password literals → env refs.
 - `deploy/staging/prod-{configmap,deploy,ns-korenet,cronjob}.yaml` +
-  `prod-ns-korenet-copilot.yaml` — `<redacted:rotate> → `${POSTGRES_PASSWORD}`/
+  `prod-ns-korenet-copilot.yaml` — `S!exy!@#12345` → `${POSTGRES_PASSWORD}`/
   `$(POSTGRES_PASSWORD)`; JWT literal → `""`; blockscout ConfigMap `fix.sh`
   `PGPASSWORD` → `${PGPASSWORD:?...}` fail-closed; copilot `KORE_LICK_HMAC_KEY`
   literal env value → `""`.

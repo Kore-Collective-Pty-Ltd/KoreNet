@@ -2,8 +2,13 @@
   "manifestVersion": "1.0",
   "revocationState": "Active",
   "pairingId": "BAP-SECUUS33-KORE-TREASURY-US-001",
+<<<<<<< origin/main
   "bankNodeId": "state-employees-cu",
   "edgeNodeId": "state-employees-cu-agent-node",
+=======
+  "bankNodeId": "state",
+  "edgeNodeId": "state-agent-node",
+>>>>>>> e825439803fa980310c513c4d8e9dcba54a47a0f
   "bankTenantId": "SECUUS33-TENANT",
   "koreTenantId": "KORE-COLLECTIVE-PTY-LTD",
   "trustAnchorId": "TA-BAP-SECUUS33-KORE-TREASURY-US-001",

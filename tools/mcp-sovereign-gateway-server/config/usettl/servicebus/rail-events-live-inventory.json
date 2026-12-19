@@ -1,7 +1,11 @@
 {
   "capturedAtUtc": "2026-11-29T18:23:12Z",
   "resourceGroup": "korenetprod",
+<<<<<<< origin/main
   "namespace": "korenet-servicebus-premium",
+=======
+  "namespace": "korenet-servicebus",
+>>>>>>> e825439803fa980310c513c4d8e9dcba54a47a0f
   "topic": "rail-events",
   "contexts": [
     "aks-korenet-banks-australiasoutheast",

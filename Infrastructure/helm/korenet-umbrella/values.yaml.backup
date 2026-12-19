@@ -259,4 +259,4 @@ cardcorrespondence:
 # RabbitMQ configuration
 rabbitmq:
   auth:
-    password: <redacted:rotate>-2024
+    password: korenet-rabbitmq-password-2024
