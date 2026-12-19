@@ -4,7 +4,7 @@ import { SCRIPT_RUNBOOK_SCRIPTS } from './scriptRunbookRegistry';
 
 const root = path.resolve(__dirname, '..', '..', '..');
 const read = (rel: string): string => fs.readFileSync(path.join(root, rel), 'utf8');
-const manifest = read('Tools/runbook-executor/runtime-payload-manifest.txt').replace(/\r\n/g, '\n');
+const manifest = read('Tools/runbook-executor/runtime-payload-manifest.txt');
 const stager = read('Scripts/deploy/stage-runbook-executor-context.ps1');
 const spec = read('config/runbooks/RB-CRONJOB-SUSPEND-UNGATED-WRITER-001.yaml');
 const script = read('Scripts/rb_cronjob_suspend_ungated_writer_001.py');

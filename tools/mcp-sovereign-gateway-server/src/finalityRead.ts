@@ -92,14 +92,47 @@ export const DLT_CONTRACT = {
     "RECONCILIATION_MATCHED"
   ]
 } as const;
+export const SETTLEMENT_EVIDENCE_REQUIREMENTS = {
+  classification: 'SOURCE_CANDIDATE_REQUIREMENTS',
+  authority: {
+    CoreLedger: 'Authorized instruction and internal accounting reference',
+    TRN: 'Route-reported transport progress',
+    RTN: 'Institution-authenticated return evidence matched to the instruction',
+    Ingestion: 'Scope-bound authentication, immutable capture and replay conflict detection',
+    Oracle: 'Evidence integrity and independent provenance verification',
+    PCF: 'Confirmation lifecycle and source correlation',
+    LedgerTruth: 'Evidence-backed state and contradiction handling',
+    LedgerFinality: 'Finality assessment under the applicable settlement rules',
+    ULL: 'Liquidity and ledger reconciliation',
+    Sentinel: 'Missing evidence and discrepancy monitoring',
+    FlightRecorder: 'Immutable history with source event IDs',
+    'UV/OmniView': 'Read-only presentation and distribution of ledger visibility',
+  },
+  candidateFeed: {
+    coverage: 'Scoped inward confirmations only',
+    scope: ['tenantId', 'reportingBankBic'],
+    availableCorrelation: ['UETR', 'source message type', 'source payload digest'],
+    origin: 'Institution-scoped HMAC assertion from the configured reporting bank',
+    deduplication: 'Use eventId and an independently stored cursor per authorized bank',
+    disposition: 'CAPTURED_FOR_VERIFICATION',
+    consumers: 'DOWNSTREAM_WIRING_UNVERIFIED',
+    recordAccess: 'INSTITUTIONAL_BACKEND_ONLY',
+  },
+  requiredCorrelation: [
+    'tenant', 'authorized institution', 'KoreID', 'UETR', 'correlation ID',
+    'immutable instruction reference', 'route ID', 'source event ID', 'source timestamp',
+  ],
+  operationalAuthority: 'EVIDENCE_AND_VISIBILITY_ONLY',
+} as const;
+
 export function finalityRequirements() {
-  return {classification:'REPOSITORY_REQUIREMENTS',dlt:DLT_CONTRACT,
+  return {classification:'REPOSITORY_REQUIREMENTS',dlt:DLT_CONTRACT, settlementEvidence:SETTLEMENT_EVIDENCE_REQUIREMENTS,
     stages:['TRN_AUTHORIZED_INSTRUCTION','RAIL_ACCEPTANCE','NETWORK_OR_RAIL_FINALITY','DESTINATION_POSTING','RTN_AUTHENTICATED_EVIDENCE','LEDGER_RECONCILIATION','LEDGER_TRUTH_CONVERGENCE'],
     invariants:['DLT consensus is not bank posting','An upstream digest is not a signature','All applicable legs must be final','No finality on contradictory references or economics','Unknown outcomes require reconciliation, not automatic replay','No spendability assertion without authorized destination evidence'],
     decision:'NOT_ASSESSED'};
 }
 export async function finalityOverview(corrId:string,read:(name:string,correlationId:string)=>Promise<unknown>) {
-  const names=['atomic.health','atomic.metrics','ledger.finality','ledger.reporting','ledger.truth','liquidity.status','nodedesk.management','bridges.health'];
+  const names=['atomic.health','atomic.metrics','ledger.finality','ledger.reporting','ledger.truth','liquidity.status','sentinel.health','nodedesk.management','bridges.health'];
   const sections: Array<{name:string;status:string;result?:unknown}>=[];
   for(let i=0;i<names.length;i+=4){
     const batch=names.slice(i,i+4);
