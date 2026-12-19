@@ -27,7 +27,7 @@ namespace Common.Fabric.Security
             _eventHub = eventHub;
 
             var vaultUri = _configuration["Azure:VaultUri"] ?? "https://korenet-vault.vault.azure.net";
-            _keyClient = new KeyClient(new Uri(vaultUri), global::Common.Fabric.Security.AzureCredentialFactory.Create());
+            _keyClient = new KeyClient(new Uri(vaultUri), new DefaultAzureCredential());
         }
 
         public async Task<string> CreateLICKKeyAsync(string keyName, int keySize = 4096, bool hardwareProtected = true)
@@ -58,7 +58,7 @@ namespace Common.Fabric.Security
         {
             try
             {
-                var cryptoClient = new CryptographyClient(new Uri(keyId), global::Common.Fabric.Security.AzureCredentialFactory.Create());
+                var cryptoClient = new CryptographyClient(new Uri(keyId), new DefaultAzureCredential());
 
                 var dataBytes = Encoding.UTF8.GetBytes(data);
                 var signatureBytes = Convert.FromBase64String(signature);
@@ -85,7 +85,7 @@ namespace Common.Fabric.Security
         {
             try
             {
-                var cryptoClient = new CryptographyClient(new Uri(keyId), global::Common.Fabric.Security.AzureCredentialFactory.Create());
+                var cryptoClient = new CryptographyClient(new Uri(keyId), new DefaultAzureCredential());
 
                 var dataBytes = Encoding.UTF8.GetBytes(data);
                 var signResult = await cryptoClient.SignDataAsync(SignatureAlgorithm.RS256, dataBytes);

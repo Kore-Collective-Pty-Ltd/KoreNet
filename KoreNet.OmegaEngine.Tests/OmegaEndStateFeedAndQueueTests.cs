@@ -172,7 +172,7 @@ public class OmegaEndStateFeedAndQueueTests
         var entries = new List<OmegaCatalogueEntry>
         {
             new("A", "Failing", OmegaTier.Omega20, "s", null, ["mod-a"], []),
-            new("B", "Done", OmegaTier.Omega20, "s", "B", [], []),
+            new("B", "Done", OmegaTier.Omega20, "s", null, [], []),
             new("C", "Fresh", OmegaTier.Omega20, "s", null, [], []),
         };
         var evidence = new Dictionary<string, OmegaEndStateEvidence>

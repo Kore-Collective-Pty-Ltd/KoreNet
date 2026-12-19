@@ -2,7 +2,7 @@
 version: "3.0.0"
 mode: FAIL_CLOSED
 tag: PRIMEVAL_GRANDMASTER_OMEGA_ULTRA_APEX_SOVEREIGN_QUANTUM_GLOBAL_AUDIT
-updatedAt: 2026-12-10T03:19:10Z
+updatedAt: 2026-11-28T00:00:00Z
 apexEliteGrade: APEX_ELITE_MASTER_CONTROL_PLANE
 
 references:
@@ -91,8 +91,6 @@ apexEliteEndpoints:
   training: /api/apex-elite/training
   topology: /api/apex-elite/topology
   tracking: /api/apex-elite/tracking
-  trackingUetr: /api/apex-elite/tracking/uetr/{uetr}
-  trackingUetrRegister: /api/apex-elite/tracking/uetr
   operators: /api/apex-elite/operators
   orchestrators: /api/apex-elite/orchestrators
   accounts: /api/apex-elite/accounts
@@ -141,19 +139,6 @@ validateMonitorDeploy:
   failClosed: true
 
 portals:
-  - key: apex-elite
-    service: apex-elite-console
-    host: apex.korenet.cloud
-    healthPath: /health
-    integrationPath: /health
-    apexElitePath: /api/apex-elite/master-dashboard
-    auth: korenet_auth
-    peers: [admin, superadmin, wise]
-    apexElite: true
-    evidenceRefs:
-      - services/apex-elite-console/app.py
-      - services/apex-elite-console/k8s.yaml
-
   - key: ncd
     service: ncd-portal
     host: ncd.korenet.cloud

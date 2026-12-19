@@ -48,7 +48,7 @@ global:
     azureServiceBus:
       enabled: true
       namespace: korenet-servicebus
-      endpoint: korenet-sbus-alias.servicebus.windows.net
+      endpoint: korenet-servicebus.servicebus.windows.net
       # Connection string sourced from Azure Key Vault: koreconfigsa/ServiceBus-ConnectionString
     rabbitmq:
       enabled: false
@@ -140,7 +140,7 @@ redis:
   enabled: false
   # Connection string sourced from Azure Key Vault: koreconfigsa/Redis-ConnectionString
 
-# Azure Service Bus - korenet-sbus-alias.servicebus.windows.net
+# Azure Service Bus - korenet-servicebus.servicebus.windows.net
 # No in-cluster RabbitMQ - using Azure managed service
 rabbitmq:
   enabled: false

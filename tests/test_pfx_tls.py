@@ -79,23 +79,11 @@ def test_extract_pfx_to_pems_roundtrip(tmp_path):
         os.remove(key_path)
 
 
-def test_send_mt199_uses_client_cert(monkeypatch, tmp_path):
+def test_send_mt199_uses_client_cert(monkeypatch):
     # simple test that send_mt199 passes the cert tuple into requests.post
     mt = "KoreID: K-1\nAmount: 1 USD"
     txid = "K-1"
     fake_cert = ("/tmp/cert.pem", "/tmp/key.pem")
-    # Keep the durable idempotency guard active, but isolate its ledger. The
-    # repository ledger is operational state; a unit test must neither read nor
-    # mutate it.
-    monkeypatch.setenv(
-        "KORENET_PAYMENT_IDEMPOTENCY_PATH",
-        str(tmp_path / "payment-idempotency.jsonl"),
-    )
-    monkeypatch.setenv(
-        "KORENET_SCRIPT_DECISION_LOG_PATH",
-        str(tmp_path / "script-payment-decisions.jsonl"),
-    )
-    monkeypatch.setattr("Scripts.mt199_sender._PAYMENT_GUARD", None)
 
     class FakeResp:
         status_code = 200

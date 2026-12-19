@@ -75,6 +75,18 @@ namespace KoreNet.API.Services
                 BankOfficer = "Precious Mkhize",
                 Status = "ACTIVE"
             },
+            ["STANDARD"] = new BankAccountInfo
+            {
+                Bank = "Standard Bank of South Africa",
+                AccountNumber = "421058796",
+                SWIFT = "SBZAZAJJ",
+                AccountType = "Corporate Banking",
+                Currency = "ZAR",
+                CreditLine = 800000000m,
+                RelationshipManager = "Willem du Plessis",
+                BankOfficer = "Thandiwe Dlamini",
+                Status = "ACTIVE"
+            },
             ["HSBC_DE"] = new BankAccountInfo
             {
                 Bank = "HSBC Germany",

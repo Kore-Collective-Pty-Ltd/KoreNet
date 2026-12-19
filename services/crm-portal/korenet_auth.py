@@ -493,14 +493,8 @@ def _jwk_to_rsa_key(jwk: Dict[str, Any]):
 # ──────────────────────────── Token Validators ───────────────────────────────
 
 
-def _validate_aad_jwt(token: str, tenant_id: str, audience) -> Optional[Dict]:
-    """Validate an AAD-issued RS256 JWT. Returns claims dict or None.
-
-    ``audience`` may be a single client id or a list — PyJWT accepts either.
-    Multiple audiences let delegated connectors (e.g. the payroll MCP's
-    device-code token for the KoreNet gateway app) authenticate alongside
-    tokens minted for this app's own sign-in client id.
-    """
+def _validate_aad_jwt(token: str, tenant_id: str, client_id: str) -> Optional[Dict]:
+    """Validate an AAD-issued RS256 JWT. Returns claims dict or None."""
     try:
         import jwt as pyjwt
 
@@ -525,7 +519,7 @@ def _validate_aad_jwt(token: str, tenant_id: str, audience) -> Optional[Dict]:
             token,
             key_obj,
             algorithms=["RS256"],
-            audience=audience,
+            audience=client_id,
             options={"verify_exp": True},
         )
         return claims
@@ -559,21 +553,6 @@ def _validate_korenet_jwt(token: str, secret: str) -> Optional[Dict]:
     except Exception as exc:
         log.debug("KoreNet JWT validation failed: %s", exc)
         return None
-
-
-def _aad_accepted_audiences(client_id: str) -> list:
-    """Audiences accepted for AAD RS256 bearer tokens: this app's sign-in
-    client id plus any extra first-party audiences listed in
-    KORENET_AAD_EXTRA_AUDIENCES (comma-separated) — e.g. the KoreNet gateway
-    app registration used by delegated connectors such as the payroll MCP.
-    The signed-in Entra identity (preferred_username/upn) still determines
-    the access level; this only widens which apps may vouch for it."""
-    auds = [client_id] if client_id else []
-    for part in os.environ.get("KORENET_AAD_EXTRA_AUDIENCES", "").split(","):
-        part = part.strip()
-        if part and part not in auds:
-            auds.append(part)
-    return auds
 
 
 def _configured_service_keys(primary: str = "") -> list[str]:
@@ -711,7 +690,6 @@ def register_auth(
         if _env_first(client_name) == client_id and _env_first(secret_name):
             client_secret = _env_first(secret_name)
             break
-    aad_audiences = _aad_accepted_audiences(client_id)
     store_factory = app.config.get("KORENET_OAUTH_STORE_FACTORY")
     oauth_store = (
         store_factory(tenant_id, client_id)
@@ -914,7 +892,7 @@ def register_auth(
             flow = msal_app.initiate_auth_code_flow(
                 scopes=_get_m365_scopes(),
                 redirect_uri=callback_url,
-                prompt="select_account" if request.args.get("switch") == "1" else None,
+                prompt="select_account",
             )
             # Persist the OAuth state cookie through the round-trip to
             # login.microsoftonline.com; a non-permanent cookie here is the
@@ -1006,45 +984,13 @@ def register_auth(
 
         msal_app = _build_msal_app(tenant_id, client_id, client_secret)
         try:
-            result = None
-            _last_exc = None
-            for _attempt in range(2):
-                try:
-                    result = msal_app.acquire_token_by_auth_code_flow(flow, auth_response)
-                    break
-                except json.JSONDecodeError as exc:
-                    _last_exc = exc
-                    log.warning(
-                        "OAuth token endpoint returned non-JSON response (attempt %d): %s",
-                        _attempt + 1, exc,
-                    )
-                    if _attempt == 0:
-                        time.sleep(1.5)
-            if result is None:
-                raise _last_exc
-        except json.JSONDecodeError as exc:
-            log.warning("OAuth token endpoint returned non-JSON response after retry: %s", exc)
-            return redirect(
-                url_for(
-                    "korenet_auth.login_page",
-                    error="Sign-in provider returned an invalid response — please try again",
-                )
-            )
+            result = msal_app.acquire_token_by_auth_code_flow(flow, auth_response)
         except ValueError as exc:
-            _msg = str(exc).lower()
-            if "state" in _msg or "nonce" in _msg:
-                log.warning("OAuth callback validation failed: %s", exc)
-                return redirect(
-                    url_for(
-                        "korenet_auth.login_page",
-                        error="State mismatch — possible CSRF",
-                    )
-                )
-            log.warning("OAuth callback validation failed (non-state): %s", exc)
+            log.warning("OAuth callback validation failed: %s", exc)
             return redirect(
                 url_for(
                     "korenet_auth.login_page",
-                    error="Sign-in failed validation — please try again",
+                    error="State mismatch — possible CSRF",
                 )
             )
         except Exception as exc:
@@ -1186,7 +1132,7 @@ def register_auth(
 
         # Try AAD RS256
         if tenant_id and client_id:
-            claims = _validate_aad_jwt(token, tenant_id, aad_audiences)
+            claims = _validate_aad_jwt(token, tenant_id, client_id)
             if claims:
                 upn = claims.get("preferred_username", "")
                 if required_domain and not upn.lower().endswith(
@@ -1228,7 +1174,7 @@ def register_auth(
 
         identity = None
         if tenant_id and client_id:
-            claims = _validate_aad_jwt(token, tenant_id, aad_audiences)
+            claims = _validate_aad_jwt(token, tenant_id, client_id)
             if claims:
                 upn = claims.get("preferred_username", "")
                 if required_domain and not upn.lower().endswith(
@@ -1411,7 +1357,7 @@ def register_auth(
 
             # Try AAD RS256 first
             if tenant_id and client_id:
-                claims = _validate_aad_jwt(token, tenant_id, aad_audiences)
+                claims = _validate_aad_jwt(token, tenant_id, client_id)
                 if claims:
                     upn = claims.get("preferred_username", "")
                     if required_domain and not upn.lower().endswith(
@@ -1461,24 +1407,6 @@ def register_auth(
                 jsonify({"error": "unauthorized", "detail": "Authentication required"}),
                 401,
                 {"Cache-Control": "no-store"},
-            )
-
-        # Browser navigation reuses the existing Entra session when permitted.
-        if (
-            request.method == "GET"
-            and tenant_id
-            and client_id
-            and client_secret
-            and request.headers.get("Sec-Fetch-Dest", "document") == "document"
-            and "text/html" in request.headers.get("Accept", "")
-        ):
-            return redirect(
-                url_for(
-                    "korenet_auth.login_m365",
-                    next=_safe_ui_next_url(
-                        request.full_path if request.query_string else path
-                    ),
-                )
             )
 
         return redirect(f"/auth/login?next={path}")

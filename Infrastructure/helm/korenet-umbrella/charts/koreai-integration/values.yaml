@@ -2,7 +2,7 @@ enabled: true
 replicaCount: 1
 image:
   repository: korenetsacr.azurecr.io/koreai-integration
-  tag: "merge-20261130-9683938334"
+  tag: "77.7.7"
   pullPolicy: Always
 service:
   type: ClusterIP
@@ -39,11 +39,6 @@ env:
       secretKeyRef:
         name: korenet-secrets
         key: UNIVERSAL_LICK_HMAC_KEY
-  - name: AZURE_IMAGE_API_KEY
-    valueFrom:
-      secretKeyRef:
-        name: korenet-secrets
-        key: AZURE_IMAGE_API_KEY
   - name: ASPNETCORE_ENVIRONMENT
     value: Production
   - name: ORCHESTRATION_LEVEL
@@ -68,8 +63,6 @@ env:
     value: 'true'
   - name: NVIDIA_FOUNDRY_PROJECT
     value: nvidia
-  - name: AZURE_IMAGE_ENDPOINT
-    value: https://vantis-foundry.cognitiveservices.azure.com
   - name: BLOCKCHAIN_MODE
     value: PRODUCTION
   - name: NO_MOCKS

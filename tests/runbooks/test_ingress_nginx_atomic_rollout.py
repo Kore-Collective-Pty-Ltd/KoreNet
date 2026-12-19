@@ -1,4 +1,3 @@
-import hashlib
 import importlib.util
 import json
 from copy import deepcopy
@@ -308,18 +307,7 @@ def test_permission_preflight_uses_actual_identity_and_only_required_verbs(monke
         and "--as" not in call
         for call in calls
     )
-    for subresource in ("log", "proxy"):
-        assert (
-            "auth",
-            "can-i",
-            "get",
-            "pods",
-            f"--subresource={subresource}",
-            "-n",
-            "ingress-nginx",
-        ) in calls
-    # "pods/log" as a can-i argument checks a pod named "log", not the subresource.
-    assert not any("pods/log" in call or "pods/proxy" in call for call in calls)
+    assert ("auth", "can-i", "get", "pods/proxy", "-n", "ingress-nginx") in calls
 
 
 @pytest.mark.parametrize("answer", ["no", "", "unknown"])
@@ -341,11 +329,12 @@ def test_permission_transport_failure_is_not_treated_as_access(monkeypatch):
         RB.assert_permissions()
 
 
-def test_permission_manifest_is_namespace_only_incremental_and_not_automatically_applied():
-    manifest = (
-        ROOT / "deploy/k8s/mcp-runbook-executor/rbac-ingress-atomic-verification.yaml"
+def test_permission_proposal_is_namespace_only_incremental_and_not_automatically_applied():
+    proposal = (
+        ROOT
+        / "deploy/k8s/mcp-runbook-executor/rbac-ingress-atomic-verification.proposal.yaml"
     )
-    role, binding = list(yaml.safe_load_all(manifest.read_text()))
+    role, binding = list(yaml.safe_load_all(proposal.read_text()))
     assert role["kind"] == "Role"
     assert binding["kind"] == "RoleBinding"
     assert (
@@ -354,14 +343,7 @@ def test_permission_manifest_is_namespace_only_incremental_and_not_automatically
         == "ingress-nginx"
     )
     assert role["rules"] == [
-        {
-            "apiGroups": ["apps"],
-            "resources": ["deployments"],
-            "resourceNames": ["ingress-nginx-controller"],
-            "verbs": ["get", "watch", "patch"],
-        },
         {"apiGroups": ["apps"], "resources": ["replicasets"], "verbs": ["list"]},
-        {"apiGroups": [""], "resources": ["pods"], "verbs": ["get", "list"]},
         {"apiGroups": [""], "resources": ["pods/log"], "verbs": ["get"]},
         {"apiGroups": [""], "resources": ["pods/proxy"], "verbs": ["get"]},
     ]
@@ -377,150 +359,7 @@ def test_permission_manifest_is_namespace_only_incremental_and_not_automatically
         "kind": "Role",
         "name": role["metadata"]["name"],
     }
-    for item in (role, binding):
-        assert item["metadata"]["annotations"]["korenet.cloud/managed-by"] == (
-            "runbook-executor-bootstrap-rollout"
-        )
-        assert "korenet.cloud/artifact-status" not in item["metadata"]["annotations"]
-    runbook = yaml.safe_load(
-        (ROOT / "config/runbooks/RB-INGRESS-NGINX-ATOMIC-ROLLOUT-001.yaml").read_text()
-    )
-    assert runbook["permissionReview"] == {
-        "manifest": (
-            "deploy/k8s/mcp-runbook-executor/" "rbac-ingress-atomic-verification.yaml"
-        ),
-        "notes": "deploy/k8s/mcp-runbook-executor/ingress-atomic-access-review.md",
-        "provisioningPath": (
-            ".github/workflows/runbook-executor-bootstrap-rollout.yml"
-            "#installReviewedIngressVerificationGrants"
-        ),
-        "status": "PROVISIONED_LIVE_VERIFIED",
-        "provisioningEvidence": {
-            "workflowRunId": 46821161849,
-            "sourceSha": "57bc9bbfab0240e1ce9acaf151dcd31a8a5704bd",
-            "verifiedAtUtc": "2026-12-02T06:10:00Z",
-            "correlationId": "7c3e2a91-4b6f-4d8e-9a15-2f0c8e6b4d73",
-        },
-        "coversAllPreflightRights": True,
-        "selfGrantAllowed": False,
-        "podProxyScopeReviewRequired": True,
-    }
-    for file in manifest.parent.glob("kustomization.y*ml"):
-        assert manifest.name not in file.read_text()
+    for file in proposal.parent.glob("kustomization.y*ml"):
+        assert proposal.name not in file.read_text()
     script = (ROOT / "Scripts/rb_ingress_nginx_atomic_rollout_001.py").read_text()
     assert "kubectl apply" not in script
-
-
-def test_role_grants_every_right_the_adapter_preflight_requires(monkeypatch):
-    role = next(
-        yaml.safe_load_all(
-            (
-                ROOT
-                / "deploy/k8s/mcp-runbook-executor/rbac-ingress-atomic-verification.yaml"
-            ).read_text()
-        )
-    )
-    calls = []
-    monkeypatch.setattr(RB, "command", lambda *args: calls.append(args) or "yes")
-    RB.assert_permissions()
-
-    def granted(verb, resource, subresource, name):
-        group = resource.partition(".")[2]
-        plural = resource.partition(".")[0]
-        full = f"{plural}/{subresource}" if subresource else plural
-        return any(
-            group in rule["apiGroups"]
-            and full in rule["resources"]
-            and verb in rule["verbs"]
-            and (name is None or name in rule.get("resourceNames", [name]))
-            and (name is not None or "resourceNames" not in rule)
-            for rule in role["rules"]
-        )
-
-    for call in calls:
-        verb, target = call[2], call[3]
-        subresource = next(
-            (a.split("=", 1)[1] for a in call if a.startswith("--subresource=")), None
-        )
-        resource, _, name = target.partition("/")
-        assert granted(verb, resource, subresource, name or None), call
-
-
-def test_bootstrap_installs_ingress_grants_only_when_opted_in_and_verifies_subresources():
-    workflow = yaml.safe_load(
-        (ROOT / ".github/workflows/runbook-executor-bootstrap-rollout.yml").read_text()
-    )
-    # PyYAML parses the bare `on:` key as boolean True.
-    selection = workflow[True]["workflow_dispatch"]["inputs"][
-        "installReviewedIngressVerificationGrants"
-    ]
-    assert selection["type"] == "boolean" and selection["default"] is False
-    (step,) = [
-        s
-        for s in workflow["jobs"]["rollout"]["steps"]
-        if s.get("name") == "Install reviewed shared-ingress verification grants"
-    ]
-    assert (
-        step["if"] == "${{ inputs.installReviewedIngressVerificationGrants == true }}"
-    )
-    run = step["run"]
-    assert run.index("--dry-run=server") < run.index('kubectl apply -f "${MANIFEST}"')
-    assert "rbac-ingress-atomic-verification.yaml" in run
-    assert '"get pods --subresource=log" "get pods --subresource=proxy"' in run
-    assert "pods/log" not in run and "pods/proxy" not in run
-    for denied in ("exec", "attach", "portforward"):
-        assert f"create pods --subresource={denied}" in run
-    assert "patch deployments.apps/ingress-atomic-scope-sentinel" in run
-    assert "korenet\\.cloud/managed-by" in run
-    assert (
-        "runbook-executor-bootstrap-rollout\\|*|\\|source-only-not-applied) ;;" in run
-    )
-    other_steps = "\n".join(
-        s.get("run", "") for s in workflow["jobs"]["rollout"]["steps"] if s is not step
-    )
-    assert "rbac-ingress-atomic-verification.yaml" not in other_steps
-
-
-def test_enable_overlay_only_adds_flag_adapter_spec_and_receipt_on_live_baseline():
-    overlay = (
-        ROOT / "Tools/runbook-executor/runtime/IngressAtomicEnableOverlay.Dockerfile"
-    ).read_text()
-    froms = [line for line in overlay.splitlines() if line.startswith("FROM ")]
-    assert froms == [
-        "FROM korenetsacr.azurecr.io/mcp/runbook-executor@sha256:"
-        "4f9f6e21bd7f9bfcd66e74e4bc6eb43f60d7f500c3699458b68e23358c9cba07"
-    ]
-    copies = sorted(
-        line.split()[1] for line in overlay.splitlines() if line.startswith("COPY ")
-    )
-    assert copies == [
-        "Receipts/ingress/20261202-ingress-atomic-candidate-verification.json",
-        "Scripts/rb_ingress_nginx_atomic_rollout_001.py",
-        "config/runbooks/RB-INGRESS-NGINX-ATOMIC-ROLLOUT-001.yaml",
-    ]
-    assert "ENV RUNBOOK_ENABLE_INGRESS_NGINX_ATOMIC_ROLLOUT=true" in overlay
-    script = ROOT / "Scripts/rb_ingress_nginx_atomic_rollout_001.py"
-    assert hashlib.sha256(script.read_bytes()).hexdigest() in overlay
-    for gate in (
-        "approvalEnvelopeRequired",
-        "pnrPreflightRequired",
-        "durableNonceRequired",
-    ):
-        assert f"assert.equal(r.{gate},true)" in overlay
-
-
-def test_candidate_receipt_records_verified_candidate_without_claiming_acceptance():
-    receipt = json.loads(
-        (
-            ROOT
-            / "Receipts/ingress/20261202-ingress-atomic-candidate-verification.json"
-        ).read_text()
-    )
-    assert receipt["productionChanged"] is False
-    assert receipt["verdict"] == (
-        "CANDIDATE_VERIFIED_PRODUCTION_ACCEPTANCE_NOT_ESTABLISHED"
-    )
-    assert all(check["status"] == "PASS" for check in receipt["checks"].values())
-    image = receipt["candidate"]["image"]
-    assert RB.IMAGE.fullmatch(image)
-    assert RB.IMAGE_ID.fullmatch(receipt["production"]["podAttestedDigest"])

@@ -29,7 +29,7 @@
     "runtimeConnectivityVerified": false,
     "live": false,
     "blockedReasons": [
-      "PAIRING_MANIFEST_HAS_NO_BANK_SIGNATURE",
+      "NO_PAIRING_MANIFEST_ON_DISK",
       "AGENT_NODE_DESK_DECLARED_NOT_OBSERVED",
       "BANK_RUNTIME_CONNECTIVITY_NOT_VERIFIED"
     ],
@@ -50,13 +50,7 @@
       "registryEvidenceLabel": "signed-manifest"
     },
     "pairingManifest": {
-      "present": true,
-      "ref": "config/usettl/pairing-manifests/morgan-stanley.json",
-      "pairingId": "BAP-MSNYUS33-KORE-TREASURY-US-001",
-      "issuedAt": "2026-12-11T14:30:55+00:00",
-      "expiresAt": "2027-12-11T00:00:00Z",
-      "bankSignaturePresent": false,
-      "bankSignatureVerification": "ABSENT"
+      "present": false
     },
     "agentNodeDesk": {
       "declared": true,
@@ -75,13 +69,8 @@
       "pointer": "/members/51"
     },
     {
-      "ref": "config/usettl/pairing-manifests/morgan-stanley.json",
-      "sha256": "a0b0c062d8f4a933127fbb89f00697fd01857ef1589dd44e3d49cfd341f6a8bd",
-      "kind": "ksscp-pairing-manifest"
-    },
-    {
       "ref": "config/desired-state/cluster-eastus.banks.json",
-      "sha256": "a0dec60ff97a8e455b4fc47a1238d8037caedb3fc237f3cf469c2deff4d94f32",
+      "sha256": "2a1bbcb6b305902d0c537ebba2aa72103625b9e105d3f8fd11d7fe247d0eafba",
       "kind": "desired-state-bank-desk",
       "pointer": "Components[Name=morgan-stanley-agent-node]"
     }
@@ -96,15 +85,15 @@
   "routing": {
     "subject": "usettl.member.node.state",
     "partitionKey": "morgan-stanley",
-    "namespace": "korenet-servicebus-premium",
+    "namespace": "korenet-servicebus",
     "topic": "usettl-member-events",
     "messageIdSource": "eventId",
     "publishState": "PUBLISHABLE",
     "topicNote": "Provisioned by infra/bicep/usettl-member-servicebus.bicep; publish receipts are recorded under artifacts/usettl/member-envelope-publish."
   },
-  "eventId": "3c2e476c-1de9-5eaa-bb3f-cea89ebd2927",
-  "eventTimeUtc": "2026-12-18T04:22:56Z",
-  "correlationId": "02ea1dd8-82a9-544c-b8ba-28eafe44501d",
-  "runId": "76cc7c42-2db9-567e-8697-01832f558108",
-  "idempotencyKey": "f819855e84e6bb111f8cf3ca438410c6952a819be584cc6681786fb24d18ec61"
+  "eventId": "e66f3605-8ffe-515e-891e-9464a5009322",
+  "eventTimeUtc": "2026-11-29T13:07:38Z",
+  "correlationId": "19515f35-59be-5d33-aa7c-3fd7dedcc56d",
+  "runId": "feaaaa15-ef37-5aaf-84ee-6c146e53671a",
+  "idempotencyKey": "9ebb7af5577039e53ce84c471c05b45eec2ff376859f7faf451f02689ca9c959"
 }

@@ -123,7 +123,7 @@ namespace KoreReconcile.Data
                 entity.HasMany(e => e.Evidence)
                     .WithOne(ev => ev.Leg)
                     .HasForeignKey(ev => ev.LegId)
-                    .OnDelete(DeleteBehavior.ClientSetNull);
+                    .OnDelete(DeleteBehavior.SetNull);
             });
         }
 
@@ -184,7 +184,7 @@ namespace KoreReconcile.Data
                 entity.HasMany(e => e.Evidence)
                     .WithOne(ev => ev.PollRun)
                     .HasForeignKey(ev => ev.PollRunId)
-                    .OnDelete(DeleteBehavior.ClientSetNull);
+                    .OnDelete(DeleteBehavior.SetNull);
             });
         }
 
@@ -231,12 +231,12 @@ namespace KoreReconcile.Data
                 entity.HasOne(e => e.TriggeredByEvidence)
                     .WithMany()
                     .HasForeignKey(e => e.TriggeredByEvidenceId)
-                    .OnDelete(DeleteBehavior.ClientSetNull);
+                    .OnDelete(DeleteBehavior.SetNull);
 
                 entity.HasOne(e => e.ResolutionEvidence)
                     .WithMany()
                     .HasForeignKey(e => e.ResolutionEvidenceId)
-                    .OnDelete(DeleteBehavior.ClientSetNull);
+                    .OnDelete(DeleteBehavior.SetNull);
             });
         }
 
@@ -296,7 +296,7 @@ namespace KoreReconcile.Data
                 entity.HasOne(e => e.PriorTransaction)
                     .WithMany()
                     .HasForeignKey(e => e.PriorTransactionId)
-                    .OnDelete(DeleteBehavior.ClientSetNull);
+                    .OnDelete(DeleteBehavior.SetNull);
             });
         }
 

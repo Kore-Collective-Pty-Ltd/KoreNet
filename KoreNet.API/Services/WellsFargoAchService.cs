@@ -55,7 +55,7 @@ namespace KoreNet.API.Services
             _escrowEngineService = escrowEngineService;
 
             var keyVaultUrl = "https://koreconfigsa.vault.azure.net/";
-            _secretClient = secretClient ?? new SecretClient(new Uri(keyVaultUrl), global::Common.Fabric.Security.AzureCredentialFactory.Create());
+            _secretClient = secretClient ?? new SecretClient(new Uri(keyVaultUrl), new DefaultAzureCredential());
 
             _baseUrl = _configuration["WellsFargoApi:BaseUrl"] ?? "https://api.wellsfargo.com";
         }

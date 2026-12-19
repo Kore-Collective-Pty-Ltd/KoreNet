@@ -7,7 +7,6 @@ implemented — no stubs. Fail-closed throughout; never fabricates a bank refere
 
 from __future__ import annotations
 
-import asyncio
 import logging
 import re
 from typing import Any, Dict, List, Optional
@@ -409,8 +408,7 @@ async def run_reconcile_cycle(
             payload=outcome.to_dict(),
         )
 
-    result = await asyncio.to_thread(
-        reconcile,
+    result = reconcile(
         sources,
         settings,
         correlation_id=correlation_id,

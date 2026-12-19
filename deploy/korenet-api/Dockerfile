@@ -14,7 +14,7 @@ WORKDIR /app
 # (KoreNetSqlDatabase / pyodbc).
 RUN apt-get update && \
     apt-get install -y --no-install-recommends \
-        gcc curl gnupg unixodbc-dev && \
+        libpq-dev gcc curl gnupg unixodbc-dev && \
     curl -fsSL https://packages.microsoft.com/keys/microsoft.asc | gpg --dearmor -o /usr/share/keyrings/microsoft-prod.gpg && \
     echo "deb [arch=amd64 signed-by=/usr/share/keyrings/microsoft-prod.gpg] https://packages.microsoft.com/debian/12/prod bookworm main" > /etc/apt/sources.list.d/mssql-release.list && \
     apt-get update && \
@@ -43,7 +43,6 @@ COPY korenet_infrastructure/ /app/korenet_infrastructure/
 COPY services/shared/ /app/services/shared/
 COPY assets/ /app/assets/
 COPY config/releases/ /app/config/releases/
-COPY config/evidence/ /app/config/evidence/
 COPY config/fleet/ /app/config/fleet/
 COPY pyproject.toml /app/pyproject.toml
 

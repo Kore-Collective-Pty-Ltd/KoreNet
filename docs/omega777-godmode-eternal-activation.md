@@ -1,4 +1,4 @@
-# Omega777 + GODMODE + Eternal Â— activation guide
+# Omega777 + GODMODE + Eternal — activation guide
 
 Canonical registry: `config/fleet/omega777-godmode-eternal-stack.yaml`
 

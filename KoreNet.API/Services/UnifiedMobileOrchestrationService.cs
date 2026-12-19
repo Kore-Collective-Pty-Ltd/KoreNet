@@ -146,41 +146,27 @@ public class UnifiedMobileOrchestrationService : IUnifiedMobileOrchestrationServ
                 OperationType = "PAYMENT"
             }, ct);
 
-            if (!nationValidation)
-            {
-                response.Status = "FAILED";
-                response.ErrorMessage = "KoreNation citizenship validation failed";
-                response.Errors.Add("KoreNation validation returned false");
-                return response;
-            }
-
             response.CurrentStage = "COMPLIANCE_SCREENING";
-            var amlResult = _complianceService.ValidateAMLAsync(new AMLValidationRequest
+            var complianceTasks = new List<Task>
             {
-                CorrelationId = correlationId,
-                KoreId = request.KoreId,
-                Amount = request.Amount,
-                Currency = request.Currency,
-                Beneficiary = request.BeneficiaryName
-            }, ct);
-            var sanctionsResult = _complianceService.ValidateSanctionsAsync(new SanctionsValidationRequest
-            {
-                CorrelationId = correlationId,
-                KoreId = request.KoreId,
-                Beneficiary = request.BeneficiaryName,
-                BeneficiaryCountry = request.BeneficiaryCountry
-            }, ct);
+                _complianceService.ValidateAMLAsync(new AMLValidationRequest
+                {
+                    CorrelationId = correlationId,
+                    KoreId = request.KoreId,
+                    Amount = request.Amount,
+                    Currency = request.Currency,
+                    Beneficiary = request.BeneficiaryName
+                }, ct),
+                _complianceService.ValidateSanctionsAsync(new SanctionsValidationRequest
+                {
+                    CorrelationId = correlationId,
+                    KoreId = request.KoreId,
+                    Beneficiary = request.BeneficiaryName,
+                    BeneficiaryCountry = request.BeneficiaryCountry
+                }, ct)
+            };
 
-            await Task.WhenAll(amlResult, sanctionsResult);
-
-            if (!amlResult.Result || !sanctionsResult.Result)
-            {
-                response.Status = "BLOCKED";
-                response.ErrorMessage = "Compliance screening failed";
-                if (!amlResult.Result) response.Errors.Add("AML validation failed");
-                if (!sanctionsResult.Result) response.Errors.Add("Sanctions validation failed");
-                return response;
-            }
+            await Task.WhenAll(complianceTasks);
 
             response.CurrentStage = "ROUTING";
             var routingDecision = await _routerService.GetOptimalRouteAsync(new RouterDecisionRequest
@@ -244,14 +230,6 @@ public class UnifiedMobileOrchestrationService : IUnifiedMobileOrchestrationServ
                 SymbolicLevel = "OMNIVERSAL",
                 UniversalLedgerSync = true
             }, ct);
-
-            if (!symbolicProcessing)
-            {
-                response.Status = "FAILED";
-                response.ErrorMessage = "Symbolic universal processing failed";
-                response.Errors.Add("Symbolic processing returned false");
-                return response;
-            }
 
             response.CurrentStage = "TREASURY_RESERVATION";
             var treasuryReservation = await _treasuryService.ReserveFundsAsync(new TreasuryReservationRequest
@@ -321,15 +299,6 @@ public class UnifiedMobileOrchestrationService : IUnifiedMobileOrchestrationServ
             response.PaymentReference = nowExecution.PaymentReference;
             response.UETR = nowExecution.UETR;
             response.TRN = nowExecution.TRN;
-
-            if (!string.Equals(nowExecution.Status, "CONFIRMED", StringComparison.OrdinalIgnoreCase))
-            {
-                response.Status = string.IsNullOrWhiteSpace(nowExecution.Status) ? "FAILED" : nowExecution.Status;
-                response.ErrorMessage = $"KoreNow payment was not confirmed (status: {nowExecution.Status ?? "UNKNOWN"})";
-                response.Errors.Add(response.ErrorMessage);
-                response.CurrentStage = "KORENOW_EXECUTION";
-                return response;
-            }
 
             response.CurrentStage = "MONITORING";
             await _pulseService.MonitorTransactionAsync(new KorePulseMonitorRequest

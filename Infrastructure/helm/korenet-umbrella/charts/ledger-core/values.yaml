@@ -3,15 +3,12 @@ replicaCount: 1
 image:
   repository: korenetsacr.azurecr.io/korenet-api
   pullPolicy: Always
-  tag: "20261216-ullfix"
-  digest: "sha256:7c676b80f51cf03993d7acdda6a4ac1c15f5403dbc878cf165d4c8708cdaece3"
+  tag: "77.7.7"
 nameOverride: ''
 fullnameOverride: ''
 serviceAccount:
   create: true
-  annotations:
-    azure.workload.identity/client-id: 3341be5d-c099-4d9d-8649-019164ec667f
-    azure.workload.identity/use: "true"
+  annotations: {}
   name: ''
 podAnnotations: {}
 podSecurityContext:
@@ -41,7 +38,7 @@ ingress:
   annotations:
     nginx.ingress.kubernetes.io/ssl-redirect: 'true'
     nginx.ingress.kubernetes.io/force-ssl-redirect: 'true'
-    nginx.ingress.kubernetes.io/backend-protocol: HTTP
+    nginx.ingress.kubernetes.io/backend-protocol: GRPC
     nginx.ingress.kubernetes.io/enable-http2: 'true'
   hosts:
   - host: ledger-core.korenet.cloud
@@ -68,8 +65,6 @@ nodeSelector: {}
 tolerations: []
 affinity: {}
 env:
-  - name: SweepWorkers__AckRetrieval__Enabled
-    value: "false"
   - name: LICK__HmacKey
     valueFrom:
       secretKeyRef:
@@ -89,7 +84,7 @@ env:
   - name: MessageBus__Type
     value: AzureServiceBus
   - name: MessageBus__Namespace
-    value: korenet-sbus-alias.servicebus.windows.net
+    value: korenet-servicebus.servicebus.windows.net
   - name: MessageBus__Port
     value: '5671'
   - name: Redis__Host

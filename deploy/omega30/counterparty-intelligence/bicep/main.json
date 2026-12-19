@@ -32,7 +32,7 @@
     },
     "serviceBusNamespaceName": {
       "type": "string",
-      "defaultValue": "korenet-servicebus-premium",
+      "defaultValue": "korenet-servicebus",
       "metadata": {
         "description": "Existing Service Bus namespace name."
       }

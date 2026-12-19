@@ -33,7 +33,7 @@ namespace KoreNet.API.Services
             _configuration = configuration;
             _logger = logger;
             _contentRootPath = env.ContentRootPath;
-            _secretClient = new SecretClient(new Uri(KV_URL), global::Common.Fabric.Security.AzureCredentialFactory.Create());
+            _secretClient = new SecretClient(new Uri(KV_URL), new DefaultAzureCredential());
         }
 
         // ─────────────────────────────────────────────────────────────────────
