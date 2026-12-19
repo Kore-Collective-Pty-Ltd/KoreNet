@@ -20,11 +20,6 @@
       "entraObjectId": "2c51d303-fd86-4d83-a6a5-25d4139031c5"
     },
     {
-      "signerId": "luke@korenet.cloud",
-      "keyName": "escrow-signing-luke-lee",
-      "entraObjectId": "ebc4a742-af77-4bbe-baf4-b52832e5db03"
-    },
-    {
       "signerId": "guy@korenet.cloud",
       "keyName": "escrow-signing-guy-vandal",
       "entraObjectId": "69b0f065-3a97-4fe7-b644-bbfbe25d466e",
@@ -82,11 +77,6 @@
       "signerId": "thabiso.mokoena@korenet.cloud",
       "keyName": "escrow-signing-thabiso-mokoena",
       "entraObjectId": "6c94c699-56d5-4ecb-9f60-e5e84a26edb7"
-    },
-    {
-      "signerId": "luke.maiden@korenet.cloud",
-      "keyName": "escrow-signing-luke-maiden",
-      "role": "dual"
     }
   ]
 }
