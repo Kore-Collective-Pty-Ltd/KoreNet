@@ -18,7 +18,7 @@ class BTCService {
       password: process.env.BITCOIN_RPC_PASSWORD,
       timeout: 30000
     });
-    
+
     this.externalApis = {
       bitgo: {
         baseUrl: process.env.BITGO_API_URL || 'https://app.bitgo.com/api/v2',
@@ -40,10 +40,10 @@ class BTCService {
     try {
       const blockchainInfo = await this.bitcoinClient.getBlockchainInfo();
       const networkInfo = await this.bitcoinClient.getNetworkInfo();
-      
-      const isSynced = blockchainInfo.verificationprogress >= 0.999 && 
+
+      const isSynced = blockchainInfo.verificationprogress >= 0.999 &&
                      !blockchainInfo.initialblockdownload;
-      
+
       return {
         status: isSynced ? 'synced' : 'syncing',
         blockHeight: blockchainInfo.blocks,
@@ -64,10 +64,10 @@ class BTCService {
 
   async sendBitcoin(request) {
     const { fromAccount, toAddress, amountBTC, priority = 'standard' } = request;
-    
+
     try {
       const nodeStatus = await this.getNodeStatus();
-      
+
       if (nodeStatus.status === 'synced') {
         logger.info('Using full Bitcoin node for transfer');
         return await this.sendViaFullNode(fromAccount, toAddress, amountBTC, priority);
@@ -84,7 +84,7 @@ class BTCService {
   async sendViaFullNode(fromAccount, toAddress, amountBTC, priority) {
     try {
       const feeRate = this.getFeeRateForPriority(priority);
-      
+
       const txid = await this.bitcoinClient.sendToAddress(
         toAddress,
         amountBTC,
@@ -122,14 +122,14 @@ class BTCService {
 
   async sendViaExternalAPIs(fromAccount, toAddress, amountBTC, priority) {
     const apis = ['bitgo', 'blockCypher', 'fireblocks'];
-    
+
     for (const apiName of apis) {
       try {
         logger.info(`Attempting transfer via ${apiName}`);
         const result = await this[`sendVia${apiName.charAt(0).toUpperCase() + apiName.slice(1)}`](
           fromAccount, toAddress, amountBTC, priority
         );
-        
+
         await this.recordTransaction({
           ...result,
           fromAccount,
@@ -138,14 +138,14 @@ class BTCService {
           mode: apiName,
           priority
         });
-        
+
         return result;
       } catch (error) {
         logger.error(`${apiName} transfer failed:`, error);
         continue;
       }
     }
-    
+
     throw new Error('All external APIs failed');
   }
 
@@ -181,9 +181,9 @@ class BTCService {
       `${this.externalApis.blockCypher.baseUrl}/txs/new`,
       {
         inputs: [{ addresses: [fromAccount] }],
-        outputs: [{ 
-          addresses: [toAddress], 
-          value: Math.round(amountBTC * 100000000) 
+        outputs: [{
+          addresses: [toAddress],
+          value: Math.round(amountBTC * 100000000)
         }]
       },
       {
@@ -230,7 +230,7 @@ class BTCService {
   async getTransactionStatus(txid, _network = 'bitcoin') {
     try {
       const transaction = await Transaction.findOne({ where: { txid } });
-      
+
       if (!transaction) {
         return { status: 'not_found', txid };
       }
@@ -239,9 +239,9 @@ class BTCService {
         try {
           const txInfo = await this.bitcoinClient.getTransaction(txid);
           const confirmations = txInfo.confirmations || 0;
-          
+
           await this.updateTransactionConfirmations(txid, confirmations);
-          
+
           return {
             txid,
             status: confirmations >= 6 ? 'confirmed' : 'pending',
@@ -290,7 +290,7 @@ class BTCService {
         headers: { 'Authorization': `Bearer ${this.externalApis.bitgo.token}` }
       }
     );
-    
+
     return {
       txid,
       status: response.data.confirmations >= 6 ? 'confirmed' : 'pending',
@@ -304,7 +304,7 @@ class BTCService {
       `${this.externalApis.blockCypher.baseUrl}/txs/${txid}`,
       { params: { token: this.externalApis.blockCypher.token } }
     );
-    
+
     return {
       txid,
       status: response.data.confirmations >= 6 ? 'confirmed' : 'pending',
@@ -320,7 +320,7 @@ class BTCService {
         headers: { 'X-API-Key': this.externalApis.fireblocks.apiKey }
       }
     );
-    
+
     return {
       txid,
       status: response.data.status === 'COMPLETED' ? 'confirmed' : 'pending',
