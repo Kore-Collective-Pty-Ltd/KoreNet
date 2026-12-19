@@ -330,7 +330,10 @@ def probe_bridge_health(transport: Transport, api_base: str, cid: str,
             entry["status"] = body.get("status")
             entry["failGated"] = body.get("failGated")
             ok = True
-            if body.get("ullReachable") is False:
+            # ullReachable is only meaningful on the readiness probe: CheckHealthAsync
+            # never performs the ULL reachability check, so /health structurally omits
+            # the universalLedger check key and ullReachable is always false there.
+            if probe == "readiness" and body.get("ullReachable") is False:
                 ok = False
                 entry["problem"] = "ullReachable:false — ULL endpoint unreachable"
             if str(body.get("status", "")).lower().startswith("degraded"):
@@ -411,7 +414,6 @@ def check_vault_balance(transport: Transport, api_base: str, cid: str,
                         jwt_token: Optional[str], jwt_source: str) -> Dict[str, Any]:
     result: Dict[str, Any] = {"gate": "sourceVaultBalance", "vaultId": SOURCE_VAULT_ID,
                               "jwtSource": jwt_source}
-    url = f"{api_base}/api/vault/{SOURCE_VAULT_ID}/aggregated-balance"
     headers = {"X-Correlation-Id": cid}
     if jwt_token:
         headers["Authorization"] = f"Bearer {jwt_token}"
@@ -419,11 +421,22 @@ def check_vault_balance(transport: Transport, api_base: str, cid: str,
         result["status"] = "UNVERIFIABLE"
         result["problem"] = "no fleet JWT resolvable — balance unreadable"
         return result
-    status, body, kind = transport.request("GET", url, headers=headers, timeout=30)
+    # /api/v1/vaults/{id} is the verified live read path (returns a plain `balance`
+    # field); /api/vault/{id}/aggregated-balance answers 400 on the production build.
+    candidate_urls = [
+        f"{api_base}/api/v1/vaults/{SOURCE_VAULT_ID}",
+        f"{api_base}/api/vault/{SOURCE_VAULT_ID}/aggregated-balance",
+    ]
+    status, body = 0, None
+    for url in candidate_urls:
+        status, body, kind = transport.request("GET", url, headers=headers, timeout=60)
+        result.setdefault("attempts", []).append({"url": url, "httpStatus": status})
+        if status == 200 and isinstance(body, dict):
+            break
     result["httpStatus"] = status
     if status == 200 and isinstance(body, dict):
         spendable = None
-        for key in ("spendable", "availableBalance", "available", "totalBalance"):
+        for key in ("spendable", "availableBalance", "available", "totalBalance", "balance"):
             if isinstance(body.get(key), (int, float)):
                 spendable = float(body[key])
                 result["balanceField"] = key
