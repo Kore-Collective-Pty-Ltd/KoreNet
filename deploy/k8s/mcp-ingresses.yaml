@@ -111,6 +111,7 @@ metadata:
     app.kubernetes.io/name: mcp-graph
     app.kubernetes.io/part-of: korenet-mcp
   annotations:
+    korenet.cloud/mtls-exempt: "microsoft-graph-webhook-no-client-cert"
     korenet.cloud/integration-boundary: "microsoft-graph-webhook"
     nginx.ingress.kubernetes.io/ssl-redirect: "true"
     nginx.ingress.kubernetes.io/force-ssl-redirect: "true"
@@ -843,6 +844,7 @@ metadata:
     # cannot present a client cert. Inbound auth is the bearer guard in the
     # server (SOVEREIGN_MCP_AUTH_TOKEN) until OAuth 2.1 + PKCE via Entra ID
     # is wired for the public plugin registration (Omega777 §4.2).
+    korenet.cloud/mtls-exempt: "chatgpt-mcp-plugin-bearer-guard"
     korenet.cloud/integration-boundary: "chatgpt-mcp-plugin"
 spec:
   ingressClassName: nginx
