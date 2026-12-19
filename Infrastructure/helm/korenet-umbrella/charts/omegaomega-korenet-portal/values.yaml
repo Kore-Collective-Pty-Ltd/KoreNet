@@ -1,7 +1,6 @@
 replicaCount: 1
 image:
   repository: korenetsacr.azurecr.io/omegaomega-korenet-portal
-  digest: "sha256:02907ad0fec3c38e20d5244e13c6742763af716c8ac100bde462c9b4d21393c7"
   tag: "77.7.8"
   pullPolicy: Always
 imagePullSecrets:
