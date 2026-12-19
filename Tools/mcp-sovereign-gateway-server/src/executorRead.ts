@@ -2,27 +2,12 @@ import { request } from 'node:https';
 import { readFile, stat } from 'node:fs/promises';
 import { createPrivateKey, X509Certificate, createHash } from 'node:crypto';
 import { randomUUID } from 'node:crypto';
-import { WorkloadIdentityCredential } from '@azure/identity';
 
 // Only the deployed Bob ingress, never direct cluster access or user URLs.
 const ENDPOINT = new URL('https://mcp-bob.korenet.cloud/mcp');
 const TENANT = 'c44685be-fd01-4433-a3b6-c46d3e11b82c';
 const RUNBOOKS = ['RB-ARGO-RECONCILIATION-CONTROL-001','RB-ARGO-APPSET-MULTICLUSTER-RELEASE-001'] as const;
 const MAX_BYTES = 512 * 1024;
-const ENTRA_AUDIENCE = (process.env.KORENET_BOB_READ_ENTRA_AUDIENCE ?? 'b145aae8-d696-45db-b2f3-edb06cf75c32').trim();
-
-let tokenCredential: WorkloadIdentityCredential | undefined;
-let cachedBearer: { token: string; expiresOnTimestamp: number } | undefined;
-async function bearerToken() {
-  if (!ENTRA_AUDIENCE) throw new Error('Bob readiness Entra audience binding unavailable');
-  if (cachedBearer && cachedBearer.expiresOnTimestamp - Date.now() > 5 * 60 * 1000) return cachedBearer.token;
-  const scope = `${ENTRA_AUDIENCE.replace(/\/$/, '')}/.default`;
-  tokenCredential ??= new WorkloadIdentityCredential();
-  const token = await tokenCredential.getToken(scope);
-  if (!token?.token || !token.expiresOnTimestamp) throw new Error('Bob readiness Entra token acquisition failed');
-  cachedBearer = { token: token.token, expiresOnTimestamp: token.expiresOnTimestamp };
-  return token.token;
-}
 type Obj = Record<string, unknown>;
 function object(value: unknown): Obj {
   if (!value || typeof value !== 'object' || Array.isArray(value)) throw new Error('Invalid executor response');
@@ -63,7 +48,6 @@ export async function liveExecutorReadiness(corrId:string) {
   const [cert,key,ca]=await Promise.all([
     credential('KORENET_BOB_READ_CERT_FILE'),credential('KORENET_BOB_READ_KEY_FILE'),credential('KORENET_BOB_READ_CA_FILE')
   ]);
-  const authorization = `Bearer ${await bearerToken()}`;
   const leaf=new X509Certificate(cert);
   if (!leaf.checkPrivateKey(createPrivateKey(key)) || Date.parse(leaf.validFrom)>Date.now() || Date.parse(leaf.validTo)<=Date.now()) throw new Error('Invalid Bob client certificate');
   let session:string|undefined, affinity:string|undefined, protocolVersion='2024-11-05';
@@ -75,7 +59,7 @@ export async function liveExecutorReadiness(corrId:string) {
     if(timeout<=0)throw new Error('Bob readiness deadline exceeded');
     const result=await new Promise<{status:number;headers:Record<string,unknown>;body:string}>((resolve,reject)=>{
       const req=request(ENDPOINT,{method:'POST',cert,key,ca,minVersion:'TLSv1.3',rejectUnauthorized:true,
-        headers:{'Content-Type':'application/json',Accept:'application/json, text/event-stream','Content-Length':Buffer.byteLength(body),authorization,
+        headers:{'Content-Type':'application/json',Accept:'application/json, text/event-stream','Content-Length':Buffer.byteLength(body),
           'MCP-Protocol-Version':protocolVersion,...(session?{'Mcp-Session-Id':session}:{}),...(affinity?{Cookie:affinity}:{})}},res=>{
         let size=0;const chunks:Buffer[]=[];
         res.on('data',(chunk:Buffer)=>{size+=chunk.length;if(size>MAX_BYTES){req.destroy(new Error('Bob readiness response exceeds limit'));return;}chunks.push(chunk);});
@@ -112,7 +96,7 @@ export async function liveExecutorReadiness(corrId:string) {
     // Release only this MCP session. Never submit an execution call or retry.
     if(session)await new Promise<void>(resolve=>{
       const req=request(ENDPOINT,{method:'DELETE',cert,key,ca,minVersion:'TLSv1.3',rejectUnauthorized:true,
-        headers:{'Mcp-Session-Id':session!,'MCP-Protocol-Version':protocolVersion,authorization,...(affinity?{Cookie:affinity}:{})}},res=>{res.resume();res.on('end',resolve);res.on('error',()=>resolve());});
+        headers:{'Mcp-Session-Id':session!,'MCP-Protocol-Version':protocolVersion,...(affinity?{Cookie:affinity}:{})}},res=>{res.resume();res.on('end',resolve);res.on('error',()=>resolve());});
       const timer=setTimeout(()=>req.destroy(),3000);req.once('close',()=>{clearTimeout(timer);resolve();});req.on('error',()=>resolve());req.end();
     });
   }

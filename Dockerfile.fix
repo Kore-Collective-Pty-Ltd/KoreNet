@@ -19,7 +19,7 @@ RUN dotnet publish -c Release -r linux-x64 --self-contained true --no-restore -o
 # kubelogin ships no release newer than v0.2.19, whose published binary links a Go stdlib
 # carrying 9 HIGH findings. Rebuilding the same released commit on a current toolchain
 # clears them; the commit pin replaces the published-checksum check the download had.
-FROM golang:1.27 AS kubelogin-build
+FROM golang:1.26 AS kubelogin-build
 ARG KUBELOGIN_VERSION=v0.2.19
 ARG KUBELOGIN_COMMIT=a9b10fbf8422f0c5b687eb58f26d7995f2fe206d
 ENV GOFLAGS=-buildvcs=false

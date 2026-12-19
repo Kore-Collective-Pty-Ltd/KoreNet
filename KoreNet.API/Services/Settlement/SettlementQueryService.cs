@@ -89,11 +89,9 @@ namespace KoreNet.API.Services.Settlement
             var (from, to) = ParseWindow(window);
             var now = DateTime.UtcNow;
 
-            // Pending = created in window, not settled and not cancelled.
+            // Pending = created in window but not yet settled (no settled_at timestamp).
             var pending = await _db.SettlementTransactions.AsNoTracking()
-                .Where(t => t.CreatedAt >= from && t.CreatedAt <= to && t.SettledAt == null
-                            && t.Status.ToUpper() != "CANCELLED"
-                            && t.Status.ToUpper() != "CANCELED")
+                .Where(t => t.CreatedAt >= from && t.CreatedAt <= to && t.SettledAt == null)
                 .Select(t => new { t.CreatedAt, t.Amount, t.Currency })
                 .ToListAsync(ct);
 
