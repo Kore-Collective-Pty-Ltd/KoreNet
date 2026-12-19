@@ -1,0 +1,105 @@
+# KoreNet Memory Mesh — dedicated memory replication plane.
+# Append-only memory corpus on a shared RWX volume; no customer or payment data.
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: memory-mesh-state
+  namespace: default
+  labels:
+    app: memory-mesh
+spec:
+  accessModes:
+  - ReadWriteMany
+  storageClassName: azurefile-csi
+  resources:
+    requests:
+      storage: 1Gi
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: memory-mesh
+  namespace: default
+  labels:
+    app: memory-mesh
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: memory-mesh
+  template:
+    metadata:
+      labels:
+        app: memory-mesh
+    spec:
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 1000
+        fsGroup: 1000
+      containers:
+        - name: memory-mesh
+          image: korenetsacr.azurecr.io/memory-mesh:1.0.0-initial
+          imagePullPolicy: Always
+          ports:
+            - containerPort: 8080
+              name: http
+          env:
+            - name: MESH_STATE_PATH
+              value: /var/lib/memory-mesh/mesh-log.jsonl
+            - name: MESH_AUTH_ENFORCE
+              value: "true"
+            - name: KORENET_JWT_SECRET
+              valueFrom:
+                secretKeyRef:
+                  name: korenet-secrets
+                  key: JWT__SecretKey
+            - name: KORENET_JWT_ISSUER
+              value: korenet.cloud
+            - name: KORENET_JWT_AUDIENCE
+              value: api.korenet.cloud
+          volumeMounts:
+            - name: mesh-state
+              mountPath: /var/lib/memory-mesh
+          resources:
+            requests:
+              cpu: 50m
+              memory: 128Mi
+            limits:
+              cpu: "1"
+              memory: 512Mi
+          readinessProbe:
+            httpGet:
+              path: /health
+              port: 8080
+            initialDelaySeconds: 5
+            periodSeconds: 15
+          livenessProbe:
+            httpGet:
+              path: /health
+              port: 8080
+            initialDelaySeconds: 15
+            periodSeconds: 30
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: false
+      volumes:
+      - name: mesh-state
+        persistentVolumeClaim:
+          claimName: memory-mesh-state
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: memory-mesh
+  namespace: default
+  labels:
+    app: memory-mesh
+spec:
+  selector:
+    app: memory-mesh
+  ports:
+  - port: 80
+    targetPort: 8080
+    protocol: TCP
+    name: http
+  type: ClusterIP

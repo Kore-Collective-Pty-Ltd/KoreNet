@@ -365,7 +365,7 @@ async function panel(el,title,path){
   const id='ad-'+Math.random().toString(36).slice(2);
   box.insertAdjacentHTML('beforeend','<div id="'+id+'">'+tile(title,'loading')+'</div>');
   let html;
-  try{const j=await call(path);html=tile(title,'ok','<pre>'+esc(JSON.stringify(j,null,2))+'</pre>');}
+  try{const j=await call(path);html=tile(title,'ok',koreRender(j)+'<details class="kr-raw"><summary>raw payload</summary><pre>'+esc(JSON.stringify(j,null,2))+'</pre></details>');}
   catch(e){html=tile(title,(e.status===503&&e.body&&e.body.error==='activation_required')?'activation_required':(e.status===502?'unreachable':'HTTP '+(e.status||'?')),'<div class="ad-muted">'+esc(e.message)+'</div>');}
   document.getElementById(id).outerHTML=html;
 }
@@ -392,7 +392,7 @@ async function loadVaults(){
 async function lookupCustody(){
   const id=document.getElementById('ad-cacct').value.trim(),out=document.getElementById('ad-cout');
   if(!/^[A-Za-z0-9._:\-]{1,128}$/.test(id)){out.innerHTML='<span class="ad-err">Enter a valid account id.</span>';return;}
-  try{const j=await call('korecustody/api/v1/accounts/'+encodeURIComponent(id));out.innerHTML='<pre>'+esc(JSON.stringify(j,null,2))+'</pre>';}
+  try{const j=await call('korecustody/api/v1/accounts/'+encodeURIComponent(id));out.innerHTML=koreRender(j)+'<details class="kr-raw"><summary>raw payload</summary><pre>'+esc(JSON.stringify(j,null,2))+'</pre></details>';}
   catch(e){out.innerHTML='<span class="ad-err">'+esc(e.message)+'</span>';}
 }
 document.getElementById('ad-vload').addEventListener('click',loadVaults);

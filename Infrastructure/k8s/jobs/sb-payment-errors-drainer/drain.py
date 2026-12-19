@@ -6,7 +6,7 @@
 # sb-drainer-script ConfigMap (see sb-drainer-script.yaml in this dir,
 # generated from this file).
 #
-# Resilience: namespace korenet-servicebus (Standard SKU) sits at ~80-95%
+# Resilience: namespace korenet-servicebus-premium (Standard SKU) sits at ~80-95%
 # of the 1000-connection cap, so management-plane calls can return HTTP
 # 503 / Service Bus error 50009 ("wait N seconds"). All Service Bus calls
 # go through with_retry(), which honours Retry-After and backs off

@@ -887,7 +887,7 @@ def broadcast_attestations() -> int:
     from azure.servicebus import ServiceBusClient, ServiceBusMessage
 
     fqdn = os.environ.get("SERVICE_BUS_NAMESPACE_FQDN") or (
-        "korenet-servicebus.servicebus.windows.net"
+        "korenet-sbus-alias.servicebus.windows.net"
     )
     topic = os.environ.get("ATTESTATION_TOPIC", "korenet-attestation-events")
 

@@ -96,13 +96,13 @@ jobs:
       - name: Run unit tests
         run: npm run test:unit
         env:
-          DATABASE_URL: postgresql://postgres:postgres@localhost:5432/koregateway_test
+          DATABASE_URL: postgresql://postgres:<redacted:rotate>@localhost:5432/koregateway_test
           REDIS_URL: redis://localhost:6379
 
       - name: Run integration tests
         run: npm run test:integration
         env:
-          DATABASE_URL: postgresql://postgres:postgres@localhost:5432/koregateway_test
+          DATABASE_URL: postgresql://postgres:<redacted:rotate>@localhost:5432/koregateway_test
           REDIS_URL: redis://localhost:6379
 
       - name: Generate test coverage
@@ -629,7 +629,7 @@ affinity:
 postgresql:
   enabled: true
   auth:
-    postgresPassword: "secure-postgres-password"
+    postgresPassword: "<redacted:rotate>"
     database: "koregateway"
   primary:
     persistence:
@@ -642,7 +642,7 @@ redis:
   enabled: true
   auth:
     enabled: true
-    password: "secure-redis-password"
+    password: "<redacted:rotate>"
   master:
     persistence:
       enabled: true
@@ -1153,7 +1153,7 @@ export function setup() {
   // Authenticate and get token
   let authResponse = http.post(`${BASE_URL}/auth/login`, {
     username: 'test-user',
-    password: 'test-password'
+    password: '<redacted:rotate>'
   });
   
   return {

@@ -2,7 +2,7 @@
 """
 Fix Card 5456 Pairing - Direct SQL Database Insert
 ==================================================
-Capitec card 4016000013075456 is declining because pairing was done via
+Capitec card 401600XXXXXX5456 is declining because pairing was done via
 MorrisonHandler which only creates audit logs, not database records.
 
 This script creates BankAccountPairing records directly via SQL, bypassing
@@ -13,8 +13,14 @@ Creates two pairings:
 2. Vault 1560706447 → Account 1560706447 (vault-as-account)
 """
 
-import subprocess
+raise RuntimeError(
+    "RETIRED (fail-closed): ungated card pairing write. "
+    "Rebuild as a gated runbook (CONFIRM RUNBOOK EXECUTION + PNR preflight) "
+    "before use."
+)
+
 import json
+import subprocess
 import time
 from datetime import datetime, timezone
 
@@ -112,12 +118,12 @@ class CardPairingDirectSQL:
         signers = '{"BW Maiden","General Benjii"}'
 
         sql = f"""
-        INSERT INTO \\\"BankAccountPairings\\\" 
-        (\\\"Id\\\", \\\"VaultId\\\", \\\"BankName\\\", \\\"AccountNumber\\\", 
-         \\\"AuthorizedSigners\\\", \\\"CreatedAt\\\", \\\"EscrowEnabled\\\", 
+        INSERT INTO \\\"BankAccountPairings\\\"
+        (\\\"Id\\\", \\\"VaultId\\\", \\\"BankName\\\", \\\"AccountNumber\\\",
+         \\\"AuthorizedSigners\\\", \\\"CreatedAt\\\", \\\"EscrowEnabled\\\",
          \\\"LedgerSyncEnabled\\\", \\\"STPEnabled\\\", \\\"KoreId\\\", \\\"VaultKoreId\\\")
-        VALUES 
-        ('{pairing_id}', '{self.vault_id}', '{self.bank_name}', '{account_number}', 
+        VALUES
+        ('{pairing_id}', '{self.vault_id}', '{self.bank_name}', '{account_number}',
          '{signers}', NOW(), true, true, true, '{kore_id}', '{vault_kore_id}');
         """
 
@@ -256,7 +262,7 @@ class CardPairingDirectSQL:
         """Execute the complete pairing fix"""
         print("🔧 CARD 5456 PAIRING FIX - DIRECT SQL METHOD")
         print("=" * 60)
-        print(f"Card: 4016000013075456 (****5456)")
+        print(f"Card: 401600XXXXXX5456 (****5456)")
         print(f"Issue: Missing BankAccountPairing database records")
         print(f"Fix: Direct SQL insert bypassing EF schema mismatch")
         print("=" * 60)

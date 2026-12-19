@@ -8,9 +8,9 @@ imagePullSecrets:
 nameOverride: ''
 fullnameOverride: omegaomega-korenet-portal
 serviceAccount:
-  create: true
+  create: false
   annotations: {}
-  name: omegaomega-portal-sa
+  name: korenet-deploy
 podAnnotations:
   prometheus.io/scrape: 'true'
   prometheus.io/port: '8080'
@@ -76,6 +76,8 @@ affinity:
             - omegaomega-korenet-portal
         topologyKey: kubernetes.io/hostname
 env:
+  - name: Teams__ApprovalPersistence__ExpectedDatabase
+    value: "KoreNetProd"
   - name: LICK__HmacKey
     valueFrom:
       secretKeyRef:

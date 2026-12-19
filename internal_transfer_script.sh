@@ -1,4 +1,7 @@
 #!/bin/bash
+# RETIRED (fail-closed): ungated payment write - no runbook executor gate. Reversible retirement.
+echo "RETIRED (fail-closed): ungated payment write. Rebuild as a gated runbook (CONFIRM RUNBOOK EXECUTION + PNR preflight) before use." >&2
+exit 13
 
 apt-get update && apt-get install -y curl postgresql-client python3 python3-pip
 

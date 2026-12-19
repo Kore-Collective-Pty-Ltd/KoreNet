@@ -42,7 +42,12 @@ describe('EMP-001 Standard Bank treasury runbook binding', () => {
     const spec = parse(readFileSync(resolve(ROOT, SPEC_PATH), 'utf8')) as Record<string, any>;
     expect(spec.runbookId).toBe(RUNBOOK_ID);
     expect(spec.confirmationPhrase).toBe(`CONFIRM RUNBOOK EXECUTION: ${RUNBOOK_ID}`);
-    expect(spec.scriptPath).toBe(SCRIPT);
+    // The bound script is deliberately retired (PostgreSQL-era); the spec
+    // records the blocked posture until a KoreNetProd port is separately
+    // reviewed — there is intentionally no live money path today.
+    expect(spec.status).toBe('BLOCKED');
+    expect(spec.scriptPath).toBeNull();
+    expect(spec.contract.executablePosture).toBe('blocked-retired-bound-script');
     expect(spec.parameters.required).toEqual(
       expect.arrayContaining(['approvalTicket', 'koreId', 'uetr', 'amount', 'currency', 'payPeriod']),
     );
@@ -51,10 +56,15 @@ describe('EMP-001 Standard Bank treasury runbook binding', () => {
     );
   });
 
-  test('handler enforces dry-run default and independent-bank-confirmation visibility gate', () => {
+  test('handler is retired fail-closed and retains the documented gated contract', () => {
     const src = readFileSync(resolve(ROOT, SCRIPT), 'utf8');
+    // Retired at import (2026-11-22 audit remediation): dispatch fails closed.
+    expect(src).toContain('raise RuntimeError("RETIRED: PostgreSQL-era tool');
+    expect(src).toContain('KoreNetProd (Azure SQL) is authoritative');
     expect(src).toContain(`RUNBOOK_ID = "${RUNBOOK_ID}"`);
-    expect(src).toContain('dryRun defaults TRUE');
+    // Provenance contract surface still documented in the retired module.
+    expect(src).toContain('Default mode is');
+    expect(src).toContain('DRY-RUN');
     expect(src).toContain('/api/v1/bank/transfer');
     expect(src).toContain('Idempotency-Key');
     expect(src).toContain('KORENET_STDBANK_CREDIT_CONFIRMATION');

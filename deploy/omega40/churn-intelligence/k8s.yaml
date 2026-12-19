@@ -39,7 +39,7 @@ data:
   CHURN_MAX_MONETARY_DECLINE: "0.5"
   CHURN_MIN_ENGAGEMENT: "0.5"
   CHURN_TENURE_BASELINE_DAYS: "90"
-  SERVICE_BUS_NAMESPACE_FQDN: "korenet-servicebus.servicebus.windows.net"
+  SERVICE_BUS_NAMESPACE_FQDN: "korenet-sbus-alias.servicebus.windows.net"
   HEALTH_PORT: "8080"
 ---
 apiVersion: secrets-store.csi.x-k8s.io/v1
@@ -67,7 +67,7 @@ spec:
           objectName: churn-lick-key
           objectType: secret
         - |
-          objectName: korenet-pg-connection-string
+          objectName: korenet-sql-connection-string
           objectType: secret
   secretObjects:
     - secretName: omega40-churn-secrets
@@ -79,8 +79,8 @@ spec:
           key: KORENET_JWT_PUBLIC_KEY
         - objectName: churn-lick-key
           key: CHURN_LICK_KEY
-        - objectName: korenet-pg-connection-string
-          key: KORENET_PG_CONNECTION_STRING
+        - objectName: korenet-sql-connection-string
+          key: KORENET_SQL_CONNECTION_STRING
 ---
 apiVersion: apps/v1
 kind: Deployment
@@ -240,7 +240,7 @@ spec:
             - name: CHURN_API_BASE_URL
               value: "http://omega40-churn-intelligence.default.svc.cluster.local"
             - name: SERVICE_BUS_NAMESPACE_FQDN
-              value: "korenet-servicebus.servicebus.windows.net"
+              value: "korenet-sbus-alias.servicebus.windows.net"
             - name: HEALTH_PORT
               value: "8080"
           envFrom:

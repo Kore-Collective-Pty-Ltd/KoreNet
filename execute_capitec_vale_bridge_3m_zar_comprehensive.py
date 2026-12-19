@@ -376,9 +376,9 @@ class CapitecValeBridgeComprehensive:
         print("=" * 60)
 
         capitec_card_details = {
-            "cardNumber": "4016000013075456",
+            "cardNumber": "401600XXXXXX5456",
             "expiryDate": "05/30",
-            "cvv": "835",
+            "cvv": "***",
             "cardPin": "4067",
             "cardholderName": "KORE COLLECTIVE, MR. BW MAIDEN",
             "cardType": "visa",
@@ -1216,7 +1216,7 @@ class CapitecValeBridgeComprehensive:
         print("🚀 CAPITEC VALE BRIDGE 3M ZAR COMPREHENSIVE WORKFLOW")
         print("=" * 80)
         print(f"⏰ Started at: {datetime.now(timezone.utc).isoformat()}Z")
-        print(f"🏦 Card: 4016000013075456 (Kore Collective, Mr. BW Maiden)")
+        print(f"🏦 Card: 401600XXXXXX5456 (Kore Collective, Mr. BW Maiden)")
         print(f"💰 Amount: 3,000,000 ZAR")
         print(f"🌉 Bridge: Vale Liquidity Bridge (Multi-bank)")
         print("=" * 80)
