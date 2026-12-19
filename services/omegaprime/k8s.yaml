@@ -71,7 +71,11 @@ spec:
             - name: FLEET_API_BASE_URL
               value: "http://fastapi:8080"
             - name: Fleet__ServiceBusNamespaceFqdn
+<<<<<<< origin/main
+              value: "korenet-servicebus-premium.servicebus.windows.net"
+=======
               value: "korenet-servicebus.servicebus.windows.net"
+>>>>>>> e825439803fa980310c513c4d8e9dcba54a47a0f
             - name: KORE_LICK_HMAC_KEY
               valueFrom:
                 secretKeyRef:

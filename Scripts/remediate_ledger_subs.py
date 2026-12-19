@@ -13,7 +13,7 @@ import os
 import subprocess
 import sys
 
-NS, RG, TOPIC = "korenet-servicebus", "korenetprod", "ledger-events"
+NS, RG, TOPIC = "korenet-servicebus-premium", "korenetprod", "ledger-events"
 
 CANONICAL = ",".join(f"'{t}'" for t in (
     "AgentHeartbeat", "AgentReadiness",

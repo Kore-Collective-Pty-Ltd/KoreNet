@@ -1,1 +1,5 @@
+<<<<<<< origin/main
+SharedAccessSignature sr=https%3A%2F%2Fkorenet-sbus-alias.servicebus.windows.net%2Fkorenet-infrastructure-errors&sig=U69VnlrRI32SUl7H1VO5OqIGuVeLSLSc4BaNXzIP3TI%3D&se=1791005577&skn=RootManageSharedAccessKey
+=======
 SharedAccessSignature sr=https%3A%2F%2Fkorenet-servicebus-premium.servicebus.windows.net%2Fkorenet-infrastructure-errors&sig=U69VnlrRI32SUl7H1VO5OqIGuVeLSLSc4BaNXzIP3TI%3D&se=1791005577&skn=RootManageSharedAccessKey
+>>>>>>> e825439803fa980310c513c4d8e9dcba54a47a0f

@@ -1,3 +1,10 @@
+<<<<<<< origin/main
+-- RETIRED (fail-closed): ungated GL-posting migration; intentionally non-executable.
+-- Historical source is preserved in Git at commit 7271e6018d1d8eb81737fc523c1ba059c93bfa0b.
+-- Do not apply the historical PostgreSQL mapping or infer posting from internal records.
+-- Any replacement must use the authorized Azure SQL runbook and independently sourced
+-- bank confirmation, with approval, reconciliation and idempotency controls.
+=======
 
 CREATE TEMP TABLE IF NOT EXISTS default_gl_map (
     vault_type TEXT,
@@ -74,3 +81,4 @@ WHERE status NOT IN ('posted', 'completed', 'settled')
   AND created_at >= NOW() - INTERVAL '180 days'
 GROUP BY gl_posted, currency
 ORDER BY txn_count DESC;
+>>>>>>> e825439803fa980310c513c4d8e9dcba54a47a0f

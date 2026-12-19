@@ -45,6 +45,42 @@ describe('EMP-001 Standard Bank treasury runbook binding', () => {
     expect(spec.runbookId).toBe(RUNBOOK_ID);
     expect(spec.status).toBe('BLOCKED');
     expect(spec.confirmationPhrase).toBe(`CONFIRM RUNBOOK EXECUTION: ${RUNBOOK_ID}`);
+<<<<<<< origin/main
+    // The bound script is deliberately retired (PostgreSQL-era); the spec
+    // records the blocked posture until a KoreNetProd port is separately
+    // reviewed — there is intentionally no live money path today.
+    expect(spec.status).toBe('BLOCKED');
+    expect(spec.scriptPath).toBeNull();
+    expect(spec.contract.executablePosture).toBe('blocked-retired-bound-script');
+    expect(spec.parameters.required).toEqual(
+      expect.arrayContaining(['approvalTicket', 'koreId', 'uetr', 'amount', 'currency', 'payPeriod']),
+    );
+    expect(spec.guardrails.prohibited).toEqual(
+      expect.arrayContaining([expect.stringMatching(/ASSUMED_FULL_BANK_CREDIT/i)]),
+    );
+  });
+
+  test('handler is retired fail-closed and retains the documented gated contract', () => {
+    const src = readFileSync(resolve(ROOT, SCRIPT), 'utf8');
+    // Retired at import (2026-11-22 audit remediation): dispatch fails closed.
+    expect(src).toContain('raise RuntimeError("RETIRED: PostgreSQL-era tool');
+    expect(src).toContain('KoreNetProd (Azure SQL) is authoritative');
+    expect(src).toContain(`RUNBOOK_ID = "${RUNBOOK_ID}"`);
+    // Provenance contract surface still documented in the retired module.
+    expect(src).toContain('Default mode is');
+    expect(src).toContain('DRY-RUN');
+    expect(src).toContain('/api/v1/bank/transfer');
+    expect(src).toContain('Idempotency-Key');
+    expect(src).toContain('KORENET_STDBANK_CREDIT_CONFIRMATION');
+    expect(src).toContain('payeApprovalTicket');
+    // never self-asserts credit from internal state
+    expect(src).toContain('ASSUMED_FULL_BANK_CREDIT');
+    expect(src).toContain('KMIRROR');
+    // full variant signature surface
+    for (const variant of ['omegafinal', 'omegafull', 'omega777', 'omnivision', 'korechain', 'escrow-smart-contract']) {
+      expect(src).toContain(`"${variant}"`);
+    }
+=======
     expect(spec.contract.executablePosture).toBe('blocked-retired-bound-script');
     expect(spec.contract.movesMoney).toBe(true);
     expect(spec.contract.pnrPreflightRequired).toBe(true);
@@ -63,6 +99,7 @@ describe('EMP-001 Standard Bank treasury runbook binding', () => {
     expect(src).toContain('RETIRED: PostgreSQL-era tool');
     expect(src).toContain('KoreNetProd (Azure SQL) is authoritative');
     expect(src.indexOf('RETIRED: PostgreSQL-era tool')).toBeLessThan(src.indexOf('def main'));
+>>>>>>> e825439803fa980310c513c4d8e9dcba54a47a0f
   });
 
   const python = spawnSync('python', ['--version'], { encoding: 'utf8' });

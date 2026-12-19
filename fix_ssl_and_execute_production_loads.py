@@ -418,7 +418,11 @@ class ProductionCardLoader:
                     "details": {
                         "cardNumber": card_number,
                         "expiryDate": "09/30",
+<<<<<<< origin/main
+                        "cvv": "***",
+=======
                         "cvv": "828",
+>>>>>>> e825439803fa980310c513c4d8e9dcba54a47a0f
                     },
                 }
 
@@ -481,7 +485,11 @@ class ProductionCardLoader:
         print("SARAH BETH THOMPSON PRODUCTION FUNDING - SSL BYPASS METHOD")
         print("=" * 80)
 
+<<<<<<< origin/main
+        card_number = "446616XXXXXX6824"
+=======
         card_number = "4466166301626824"
+>>>>>>> e825439803fa980310c513c4d8e9dcba54a47a0f
         currencies = ["EUR", "USD", "GBP"]
         amount_per_currency = 2000000
 
@@ -537,7 +545,11 @@ def main():
         "execution_timestamp": datetime.now().isoformat(),
         "method": "ssl_bypass_direct_ip",
         "success": success,
+<<<<<<< origin/main
+        "card_number": "446616XXXXXX6824",
+=======
         "card_number": "4466166301626824",
+>>>>>>> e825439803fa980310c513c4d8e9dcba54a47a0f
         "cardholder": "SARAH BETH THOMPSON",
         "target_funding": "6M (2M EUR + 2M USD + 2M GBP)",
         "production_mode": True,

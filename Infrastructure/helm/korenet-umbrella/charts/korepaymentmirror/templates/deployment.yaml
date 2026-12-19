@@ -19,6 +19,7 @@ spec:
       labels: {{ include "korepaymentmirror.labels" . | nindent 8 }}
         azure.workload.identity/use: "true"
     spec:
+      serviceAccountName: korenet-deploy
       {{- with .Values.imagePullSecrets }}
       imagePullSecrets:
         {{- toYaml . | nindent 8 }}

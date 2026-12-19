@@ -25,7 +25,11 @@ subprocess.run([
 
 # Generate a secure random password
 alphabet = string.ascii_letters + string.digits
+<<<<<<< origin/main
+new_password = "KoreNet-" + ''.join(secrets.choice(alphabet) for i in range(16)) + "!"
+=======
 new_password = "REDACTED_ROTATE" + ''.join(secrets.choice(alphabet) for i in range(16)) + "!"
+>>>>>>> e825439803fa980310c513c4d8e9dcba54a47a0f
 
 # Reset the admin password
 print("\nResetting admin password...")

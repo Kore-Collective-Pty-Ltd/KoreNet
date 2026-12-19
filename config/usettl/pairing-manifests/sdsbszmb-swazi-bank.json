@@ -2,8 +2,13 @@
   "manifestVersion": "1.0",
   "revocationState": "Active",
   "pairingId": "BAP-SDSBSZMB-KORE-TREASURY-SZ-001",
+<<<<<<< origin/main
+  "bankNodeId": "sdsbszmb-swazi-bank",
+  "edgeNodeId": "sdsbszmb-swazi-bank-agent-node",
+=======
   "bankNodeId": "sdsbszmb",
   "edgeNodeId": "sdsbszmb-agent-node",
+>>>>>>> e825439803fa980310c513c4d8e9dcba54a47a0f
   "bankTenantId": "SDSBSZMB-TENANT",
   "koreTenantId": "KORE-COLLECTIVE-PTY-LTD",
   "trustAnchorId": "TA-BAP-SDSBSZMB-KORE-TREASURY-SZ-001",

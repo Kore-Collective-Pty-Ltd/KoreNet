@@ -290,7 +290,7 @@ IF OBJECT_ID(N'transactions', N'U') IS NOT NULL AND COL_LENGTH('transactions', '
 IF OBJECT_ID(N'transactions', N'U') IS NOT NULL AND COL_LENGTH('transactions', 'beneficiary_bank') IS NULL
     ALTER TABLE transactions ADD beneficiary_bank NVARCHAR(MAX);
 IF OBJECT_ID(N'transactions', N'U') IS NOT NULL AND COL_LENGTH('transactions', 'transaction_reference') IS NULL
-    ALTER TABLE transactions ADD transaction_reference NVARCHAR(MAX);
+    ALTER TABLE transactions ADD transaction_reference NVARCHAR(450);
 IF OBJECT_ID(N'transactions', N'U') IS NOT NULL AND COL_LENGTH('transactions', 'end_to_end_id') IS NULL
     ALTER TABLE transactions ADD end_to_end_id NVARCHAR(MAX);
 IF OBJECT_ID(N'transactions', N'U') IS NOT NULL AND COL_LENGTH('transactions', 'payment_reference') IS NULL
@@ -300,7 +300,7 @@ IF OBJECT_ID(N'transactions', N'U') IS NOT NULL AND COL_LENGTH('transactions', '
 IF OBJECT_ID(N'transactions', N'U') IS NOT NULL AND COL_LENGTH('transactions', 'remittance_info') IS NULL
     ALTER TABLE transactions ADD remittance_info NVARCHAR(MAX);
 IF OBJECT_ID(N'transactions', N'U') IS NOT NULL AND COL_LENGTH('transactions', 'runbook_id') IS NULL
-    ALTER TABLE transactions ADD runbook_id NVARCHAR(MAX);
+    ALTER TABLE transactions ADD runbook_id NVARCHAR(450);
 IF OBJECT_ID(N'transactions', N'U') IS NOT NULL AND COL_LENGTH('transactions', 'purpose_code') IS NULL
     ALTER TABLE transactions ADD purpose_code NVARCHAR(MAX);
 IF OBJECT_ID(N'transactions', N'U') IS NOT NULL AND COL_LENGTH('transactions', 'gfo_protocol') IS NULL
@@ -308,9 +308,9 @@ IF OBJECT_ID(N'transactions', N'U') IS NOT NULL AND COL_LENGTH('transactions', '
 IF OBJECT_ID(N'transactions', N'U') IS NOT NULL AND COL_LENGTH('transactions', 'settlement') IS NULL
     ALTER TABLE transactions ADD settlement NVARCHAR(MAX);
 IF OBJECT_ID(N'transactions', N'U') IS NOT NULL AND COL_LENGTH('transactions', 'correlation_id') IS NULL
-    ALTER TABLE transactions ADD correlation_id NVARCHAR(MAX);
+    ALTER TABLE transactions ADD correlation_id NVARCHAR(450);
 IF OBJECT_ID(N'transactions', N'U') IS NOT NULL AND COL_LENGTH('transactions', 'payment_key') IS NULL
-    ALTER TABLE transactions ADD payment_key NVARCHAR(MAX);
+    ALTER TABLE transactions ADD payment_key NVARCHAR(450);
 IF OBJECT_ID(N'transactions', N'U') IS NOT NULL AND COL_LENGTH('transactions', 'rail') IS NULL
     ALTER TABLE transactions ADD rail NVARCHAR(MAX);
 IF OBJECT_ID(N'transactions', N'U') IS NOT NULL AND COL_LENGTH('transactions', 'label') IS NULL
@@ -319,19 +319,19 @@ IF OBJECT_ID(N'transactions', N'U') IS NOT NULL AND COL_LENGTH('transactions', '
 IF OBJECT_ID(N'transactions', N'U') IS NOT NULL AND NOT EXISTS (
     SELECT 1 FROM sys.indexes WHERE name = N'idx_txn_transaction_reference' AND object_id = OBJECT_ID(N'transactions')
 )
-    CREATE INDEX idx_txn_transaction_reference ON transactions (transaction_reference(450));
+    CREATE INDEX idx_txn_transaction_reference ON transactions (transaction_reference);
 IF OBJECT_ID(N'transactions', N'U') IS NOT NULL AND NOT EXISTS (
     SELECT 1 FROM sys.indexes WHERE name = N'idx_txn_correlation_id' AND object_id = OBJECT_ID(N'transactions')
 )
-    CREATE INDEX idx_txn_correlation_id ON transactions (correlation_id(450));
+    CREATE INDEX idx_txn_correlation_id ON transactions (correlation_id);
 IF OBJECT_ID(N'transactions', N'U') IS NOT NULL AND NOT EXISTS (
     SELECT 1 FROM sys.indexes WHERE name = N'idx_txn_payment_key' AND object_id = OBJECT_ID(N'transactions')
 )
-    CREATE INDEX idx_txn_payment_key ON transactions (payment_key(450));
+    CREATE INDEX idx_txn_payment_key ON transactions (payment_key);
 IF OBJECT_ID(N'transactions', N'U') IS NOT NULL AND NOT EXISTS (
     SELECT 1 FROM sys.indexes WHERE name = N'idx_txn_runbook_id' AND object_id = OBJECT_ID(N'transactions')
 )
-    CREATE INDEX idx_txn_runbook_id ON transactions (runbook_id(450));
+    CREATE INDEX idx_txn_runbook_id ON transactions (runbook_id);
 IF OBJECT_ID(N'transactions', N'U') IS NOT NULL AND NOT EXISTS (
     SELECT 1 FROM sys.indexes WHERE name = N'idx_txn_sender_receiver_bic' AND object_id = OBJECT_ID(N'transactions')
 )
@@ -968,7 +968,11 @@ def seed_service_sync_gates_sql(
 
 
 class UndefinedTableError(Exception):
+<<<<<<< origin/main
+    """SQLSTATE 42S02 — table/view not found."""
+=======
     """SQLSTATE 42S02 — table/view not found (legacy UndefinedTableError parity)."""
+>>>>>>> e825439803fa980310c513c4d8e9dcba54a47a0f
 
 
 def _retranslate_error(exc: Exception):
@@ -1009,10 +1013,14 @@ async def _run_with_retry(fn, *, attempts: int = 4):
 
 
 class _AsyncSqlConn:
+<<<<<<< origin/main
+    """Asynchronous SQL adapter over a synchronous pyodbc connection.
+=======
     """Async adapter (legacy async-driver call surface) over a pyodbc connection.
+>>>>>>> e825439803fa980310c513c4d8e9dcba54a47a0f
 
-    Preserves the ``fetch``/``fetchval``/``execute``/``executemany``/
-    ``transaction()``/``close`` surface that ported callers used. Positional
+    Provides the ``fetch``/``fetchval``/``execute``/``executemany``/
+    ``transaction()``/``close`` surface used by async callers. Positional
     ``$n`` parameters are translated to ``?``. Rows are returned as dicts so
     ``row["col"]`` keeps working.
     """
@@ -1155,7 +1163,11 @@ class _AsyncSqlConn:
 
 
 class _AsyncTxn:
+<<<<<<< origin/main
+    """Minimal asynchronous transaction context over pyodbc."""
+=======
     """Minimal async ``conn.transaction()`` stand-in over pyodbc."""
+>>>>>>> e825439803fa980310c513c4d8e9dcba54a47a0f
 
     def __init__(self, wrapper: _AsyncSqlConn):
         self._wrapper = wrapper
@@ -1178,16 +1190,18 @@ class _AsyncTxn:
 async def sql_connect(raw: str, *, database: str | None = None, timeout: float = 60.0):
     """Compatibility shim: async call surface backed by pyodbc.
 
+<<<<<<< origin/main
+    Returns an :class:`_AsyncSqlConn` with
+    ``fetch``/``fetchval``/``execute``/``executemany``/``transaction()``.
+    ``$n`` params are translated to ``?``.
+=======
     Returns an :class:`_AsyncSqlConn` — an async wrapper with
     ``fetch``/``fetchval``/``execute``/``executemany``/``transaction()`` so
     ported callers keep working. ``$n`` params are translated to ``?``.
+>>>>>>> e825439803fa980310c513c4d8e9dcba54a47a0f
     """
     conn = await _run_with_retry(lambda: pyodbc_connect(raw, database=database))
     return _AsyncSqlConn(conn)
-
-
-# Back-compat alias — superseded name kept for any out-of-tree caller.
-asyncpg_connect = sql_connect
 
 
 def seed_service_uetr_sql(
@@ -1213,15 +1227,3 @@ def seed_service_uetr_sql(
         )
     )
     return statements
-
-
-# ---------------------------------------------------------------------------
-# Backwards-compatible aliases (PostgreSQL-era names kept so existing callers
-# keep resolving while their own modules are ported to pyodbc).
-# ---------------------------------------------------------------------------
-normalize_pg_host = normalize_sql_host
-normalize_pg_connection_string = normalize_sql_connection_string
-normalize_pg_dsn = format_pyodbc_connstr
-format_ado_pg_connection_string = format_ado_sql_connection_string
-parse_pg_connect_kwargs = parse_sql_connect_kwargs
-psycopg2_connect = pyodbc_connect

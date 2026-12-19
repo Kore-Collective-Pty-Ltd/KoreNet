@@ -3,7 +3,11 @@ replicaCount: 1
 image:
   repository: korenetsacr.azurecr.io/korenet-api
   pullPolicy: Always
+<<<<<<< origin/main
+  tag: "20261201-282d5a977e"
+=======
   tag: "20261210-oraclefix1"
+>>>>>>> e825439803fa980310c513c4d8e9dcba54a47a0f
 nameOverride: ''
 fullnameOverride: ''
 serviceAccount:
@@ -94,6 +98,8 @@ nodeSelector: {}
 tolerations: []
 affinity: {}
 env:
+  - name: SweepWorkers__AckRetrieval__Enabled
+    value: "false"
   - name: LICK__HmacKey
     valueFrom:
       secretKeyRef:
@@ -108,7 +114,7 @@ env:
   - name: MessageBus__Type
     value: AzureServiceBus
   - name: MessageBus__Namespace
-    value: korenet-servicebus.servicebus.windows.net
+    value: korenet-sbus-alias.servicebus.windows.net
   - name: MessageBus__Port
     value: '5671'
   - name: Redis__Host

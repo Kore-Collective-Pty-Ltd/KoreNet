@@ -22,7 +22,7 @@ test('Teams approvals messaging repair is fixed-target, registered, and packaged
   expect(staging).toContain('Scripts/rb_teams_approvals_messaging_repair_001.py');
   expect(staging).toContain(`config/runbooks/${runbookId}.yaml`);
 
-  expect(spec).toContain('namespace: korenet-servicebus');
+  expect(spec).toContain('namespace: korenet-servicebus-premium');
   expect(spec).toContain('topic: korenet-graph-events');
   expect(spec).toContain('subscription: teams-approval-integration');
   expect(spec).toContain('dryRunByDefault: false');

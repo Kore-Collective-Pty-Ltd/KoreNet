@@ -4924,7 +4924,7 @@ items:
           - name: MessageBus__Type
             value: AzureServiceBus
           - name: MessageBus__Namespace
-            value: korenet-servicebus.servicebus.windows.net
+            value: korenet-sbus-alias.servicebus.windows.net
           - name: MessageBus__Port
             value: '5671'
           - name: DATABASE_CONNECTION_STRING
@@ -7766,7 +7766,7 @@ items:
           - name: MessageBus__Type
             value: AzureServiceBus
           - name: MessageBus__Namespace
-            value: korenet-servicebus.servicebus.windows.net
+            value: korenet-sbus-alias.servicebus.windows.net
           - name: MessageBus__Port
             value: '5671'
           - name: DATABASE_CONNECTION_STRING
@@ -24823,7 +24823,7 @@ items:
           - name: MessageBus__Type
             value: AzureServiceBus
           - name: MessageBus__Namespace
-            value: korenet-servicebus.servicebus.windows.net
+            value: korenet-sbus-alias.servicebus.windows.net
           - name: MessageBus__Port
             value: '5671'
           - name: DATABASE_CONNECTION_STRING
@@ -25013,7 +25013,7 @@ items:
           - name: MessageBus__Type
             value: AzureServiceBus
           - name: MessageBus__Namespace
-            value: korenet-servicebus.servicebus.windows.net
+            value: korenet-sbus-alias.servicebus.windows.net
           - name: MessageBus__Port
             value: '5671'
           - name: DATABASE_CONNECTION_STRING
@@ -25785,7 +25785,7 @@ items:
           - name: MessageBus__Type
             value: AzureServiceBus
           - name: MessageBus__Namespace
-            value: korenet-servicebus.servicebus.windows.net
+            value: korenet-sbus-alias.servicebus.windows.net
           - name: MessageBus__Port
             value: '5671'
           - name: DATABASE_CONNECTION_STRING
@@ -32028,7 +32028,7 @@ items:
           - name: Azure__KeyVault__VaultUri
             value: https://koreconfigsa.vault.azure.net/
           - name: AzureServiceBus__Namespace
-            value: korenet-servicebus.servicebus.windows.net
+            value: korenet-sbus-alias.servicebus.windows.net
           - name: AzureServiceBus__Port
             value: '5671'
           - name: Redis__ConnectionString
@@ -39316,7 +39316,7 @@ items:
           - name: Azure__KeyVault__Url
             value: https://koreconfigsa.vault.azure.net/
           - name: MessageBus__ServiceBus__Namespace
-            value: korenet-servicebus.servicebus.windows.net
+            value: korenet-sbus-alias.servicebus.windows.net
           - name: MessageBus__ServiceBus__TopicName
             value: korenet-events
           - name: Redis__ConnectionString
@@ -43536,7 +43536,7 @@ items:
           - name: MessageBus__Type
             value: AzureServiceBus
           - name: MessageBus__AzureServiceBus__Namespace
-            value: korenet-servicebus.servicebus.windows.net
+            value: korenet-sbus-alias.servicebus.windows.net
           - name: GrpcServices__FabricData
             value: fabric-data.korenet.svc.cluster.local:50051
           - name: BLOCKCHAIN_MODE
@@ -71543,7 +71543,7 @@ items:
           - name: MessageBus__Type
             value: AzureServiceBus
           - name: MessageBus__Namespace
-            value: korenet-servicebus.servicebus.windows.net
+            value: korenet-sbus-alias.servicebus.windows.net
           - name: MessageBus__Port
             value: '5671'
           - name: Redis__Host
@@ -85526,7 +85526,7 @@ items:
           - name: MessageBus__Type
             value: AzureServiceBus
           - name: MessageBus__Namespace
-            value: korenet-servicebus.servicebus.windows.net
+            value: korenet-sbus-alias.servicebus.windows.net
           - name: MessageBus__Port
             value: '5671'
           - name: Redis__Host
@@ -86683,7 +86683,7 @@ items:
           - name: Azure__KeyVault__Url
             value: https://koreconfigsa.vault.azure.net/
           - name: MessageBus__ServiceBus__Namespace
-            value: korenet-servicebus.servicebus.windows.net
+            value: korenet-sbus-alias.servicebus.windows.net
           - name: MessageBus__ServiceBus__TopicName
             value: korenet-events
           - name: Redis__ConnectionString
@@ -93822,15 +93822,15 @@ items:
           - name: MessageBus__Type
             value: AzureServiceBus
           - name: MessageBus__Namespace
-            value: korenet-servicebus.servicebus.windows.net
+            value: korenet-sbus-alias.servicebus.windows.net
           - name: SERVICE_BUS_NAMESPACE_FQDN
-            value: korenet-servicebus.servicebus.windows.net
+            value: korenet-sbus-alias.servicebus.windows.net
           - name: AZURE_SERVICEBUS_FQDN
-            value: korenet-servicebus.servicebus.windows.net
+            value: korenet-sbus-alias.servicebus.windows.net
           - name: Fleet__HeartbeatConsumer__ServiceBusNamespaceFqdn
-            value: korenet-servicebus.servicebus.windows.net
+            value: korenet-sbus-alias.servicebus.windows.net
           - name: PnrControlPlane__ErrorConsumer__ServiceBusNamespaceFqdn
-            value: korenet-servicebus.servicebus.windows.net
+            value: korenet-sbus-alias.servicebus.windows.net
           - name: MessageBus__Port
             value: '5671'
           - name: PolicyEngine__Enabled
@@ -95209,7 +95209,7 @@ items:
                 name: korenet-secrets
                 optional: true
           - name: SERVICE_BUS_NAMESPACE_FQDN
-            value: korenet-servicebus.servicebus.windows.net
+            value: korenet-sbus-alias.servicebus.windows.net
           - name: TEAMS_WEBHOOK_GBCC_COMMAND
             value: 19:d71d4e15578942218e9aa3a43acd90f7@thread.tacv2
           - name: TEAMS_WEBHOOK_ACCREDITATION_EVENTS
@@ -95549,7 +95549,7 @@ items:
                 name: korenet-secrets
                 optional: true
           - name: SERVICE_BUS_BOND_NAMESPACE
-            value: korenet-servicebus.servicebus.windows.net
+            value: korenet-sbus-alias.servicebus.windows.net
           - name: JWT__SecretKey
             valueFrom:
               secretKeyRef:
@@ -96136,7 +96136,7 @@ items:
                 key: redis-connection-string
                 name: korenet-secrets
           - name: ServiceBus__Namespace
-            value: korenet-servicebus.servicebus.windows.net
+            value: korenet-sbus-alias.servicebus.windows.net
           - name: ServiceBus__TopicName
             value: korenet-events
           - name: ServiceBus__SubscriptionName
@@ -104774,7 +104774,7 @@ items:
           - name: MessageBus__Type
             value: AzureServiceBus
           - name: MessageBus__Namespace
-            value: korenet-servicebus.servicebus.windows.net
+            value: korenet-sbus-alias.servicebus.windows.net
           - name: MessageBus__Port
             value: '5671'
           - name: Redis__Host
@@ -105282,7 +105282,7 @@ items:
           - name: MessageBus__Type
             value: AzureServiceBus
           - name: MessageBus__Namespace
-            value: korenet-servicebus.servicebus.windows.net
+            value: korenet-sbus-alias.servicebus.windows.net
           - name: MessageBus__ConnectionString
             valueFrom:
               secretKeyRef:
@@ -120497,7 +120497,7 @@ items:
           - name: MessageBus__Type
             value: AzureServiceBus
           - name: MessageBus__Namespace
-            value: korenet-servicebus.servicebus.windows.net
+            value: korenet-sbus-alias.servicebus.windows.net
           - name: MessageBus__Port
             value: '5671'
           - name: Redis__Host
@@ -127893,7 +127893,7 @@ items:
                 name: korenet-secrets
                 optional: true
           - name: ServiceBus__Namespace
-            value: korenet-servicebus.servicebus.windows.net
+            value: korenet-sbus-alias.servicebus.windows.net
           - name: ServiceBus__TopicName
             value: ledger-finality-events
           - name: ServiceBus__SubscriptionName
@@ -129034,7 +129034,7 @@ items:
           - name: DOTNET_ENVIRONMENT
             value: Production
           - name: ServiceBus__Namespace
-            value: korenet-servicebus.servicebus.windows.net
+            value: korenet-sbus-alias.servicebus.windows.net
           - name: ServiceBus__TopicName
             value: korenet-events
           - name: ServiceBus__SubscriptionName
@@ -133179,7 +133179,7 @@ items:
           - name: MessageBus__Type
             value: AzureServiceBus
           - name: MessageBus__Namespace
-            value: korenet-servicebus.servicebus.windows.net
+            value: korenet-sbus-alias.servicebus.windows.net
           - name: MessageBus__Port
             value: '5671'
           - name: Redis__Host
@@ -136396,7 +136396,7 @@ items:
           - name: Fleet__HeartbeatReporterEnabled
             value: 'true'
           - name: SERVICE_BUS_NAMESPACE_FQDN
-            value: korenet-servicebus.servicebus.windows.net
+            value: korenet-sbus-alias.servicebus.windows.net
           - name: REDIS_CONNECTION_STRING
             valueFrom:
               secretKeyRef:
@@ -148011,11 +148011,20 @@ items:
   kind: Deployment
   metadata:
     annotations:
+<<<<<<< origin/main
+      deployment.kubernetes.io/revision: "20"
+      korenet.io/approved-replicas: "2"
+      korenet.io/scale-down-requires: "human-instruction"
+      kubectl.kubernetes.io/last-applied-configuration: |
+        {"apiVersion":"apps/v1","kind":"Deployment","metadata":{"annotations":{},"labels":{"app":"korenet-portal","korenet.cloud/component":"tenant-portal"},"name":"korenet-portal","namespace":"korenet"},"spec":{"replicas":2,"revisionHistoryLimit":5,"selector":{"matchLabels":{"app":"korenet-portal"}},"strategy":{"rollingUpdate":{"maxSurge":1,"maxUnavailable":0},"type":"RollingUpdate"},"template":{"metadata":{"labels":{"app":"korenet-portal","korenet.cloud/component":"tenant-portal"}},"spec":{"affinity":{"podAntiAffinity":{"preferredDuringSchedulingIgnoredDuringExecution":[{"podAffinityTerm":{"labelSelector":{"matchLabels":{"app":"korenet-portal"}},"topologyKey":"kubernetes.io/hostname"},"weight":100}]}},"containers":[{"env":[{"name":"KORENET_SESSION_SECRET","valueFrom":{"secretKeyRef":{"key":"KORENET_SESSION_SECRET","name":"korenet-portal-session"}}},{"name":"KORENET_PORTAL_OPERATOR_PHILIP_PASSWORD","valueFrom":{"secretKeyRef":{"key":"PHILIP_PASSWORD","name":"korenet-portal-operators","optional":true}}}],"image":"korenetsacr.azurecr.io/korenet-portal:7.7.14-operator-philip-20260613","imagePullPolicy":"IfNotPresent","livenessProbe":{"failureThreshold":3,"httpGet":{"path":"/healthz","port":"http"},"initialDelaySeconds":15,"periodSeconds":15,"timeoutSeconds":3},"name":"portal","ports":[{"containerPort":8080,"name":"http"}],"readinessProbe":{"failureThreshold":3,"httpGet":{"path":"/healthz","port":"http"},"initialDelaySeconds":3,"periodSeconds":5,"timeoutSeconds":2},"resources":{"limits":{"cpu":"500m","memory":"512Mi"},"requests":{"cpu":"50m","memory":"128Mi"}},"securityContext":{"allowPrivilegeEscalation":false,"capabilities":{"drop":["ALL"]},"readOnlyRootFilesystem":false,"runAsNonRoot":true,"runAsUser":10001}}],"imagePullSecrets":[{"name":"acr-pull-secret"}]}}}}
+    creationTimestamp: "2026-05-02T04:53:45Z"
+=======
       deployment.kubernetes.io/revision: '20'
       korenet.io/approved-replicas: '2'
       korenet.io/scale-down-requires: human-instruction
       kubectl.kubernetes.io/last-applied-configuration: '{"apiVersion":"apps/v1","kind":"Deployment","metadata":{"annotations":{},"labels":{"app":"korenet-portal","korenet.cloud/component":"tenant-portal"},"name":"korenet-portal","namespace":"korenet"},"spec":{"replicas":2,"revisionHistoryLimit":5,"selector":{"matchLabels":{"app":"korenet-portal"}},"strategy":{"rollingUpdate":{"maxSurge":1,"maxUnavailable":0},"type":"RollingUpdate"},"template":{"metadata":{"labels":{"app":"korenet-portal","korenet.cloud/component":"tenant-portal"}},"spec":{"affinity":{"podAntiAffinity":{"preferredDuringSchedulingIgnoredDuringExecution":[{"podAffinityTerm":{"labelSelector":{"matchLabels":{"app":"korenet-portal"}},"topologyKey":"kubernetes.io/hostname"},"weight":100}]}},"containers":[{"env":[{"name":"KORENET_SESSION_SECRET","valueFrom":{"secretKeyRef":{"key":"KORENET_SESSION_SECRET","name":"korenet-portal-session"}}},{"name":"KORENET_PORTAL_OPERATOR_PHILIP_PASSWORD","valueFrom":{"secretKeyRef":{"key":"PHILIP_PASSWORD","name":"korenet-portal-operators","optional":true}}}],"image":"korenetsaacr.azurecr.io/korenet-portal:7.7.14-operator-philip-20260613","imagePullPolicy":"IfNotPresent","livenessProbe":{"failureThreshold":3,"httpGet":{"path":"/healthz","port":"http"},"initialDelaySeconds":15,"periodSeconds":15,"timeoutSeconds":3},"name":"portal","ports":[{"containerPort":8080,"name":"http"}],"readinessProbe":{"failureThreshold":3,"httpGet":{"path":"/healthz","port":"http"},"initialDelaySeconds":3,"periodSeconds":5,"timeoutSeconds":2},"resources":{"limits":{"cpu":"500m","memory":"512Mi"},"requests":{"cpu":"50m","memory":"128Mi"}},"securityContext":{"allowPrivilegeEscalation":false,"capabilities":{"drop":["ALL"]},"readOnlyRootFilesystem":false,"runAsNonRoot":true,"runAsUser":10001}}],"imagePullSecrets":[{"name":"acr-pull-secret"}]}}}}'
     creationTimestamp: '2026-05-02T04:53:45Z'
+>>>>>>> e825439803fa980310c513c4d8e9dcba54a47a0f
     generation: 21
     labels:
       app: korenet-portal
@@ -151350,7 +151359,7 @@ items:
           - name: MessageBus__Type
             value: AzureServiceBus
           - name: MessageBus__Namespace
-            value: korenet-servicebus.servicebus.windows.net
+            value: korenet-sbus-alias.servicebus.windows.net
           - name: MessageBus__Port
             value: '5671'
           - name: MessageBus__Exchange
@@ -154037,7 +154046,7 @@ items:
           - name: MessageBus__Type
             value: AzureServiceBus
           - name: MessageBus__Namespace
-            value: korenet-servicebus.servicebus.windows.net
+            value: korenet-sbus-alias.servicebus.windows.net
           - name: MessageBus__Port
             value: '5671'
           - name: DATABASE_CONNECTION_STRING
@@ -155743,7 +155752,7 @@ items:
           - name: MessageBus__Type
             value: AzureServiceBus
           - name: MessageBus__Namespace
-            value: korenet-servicebus.servicebus.windows.net
+            value: korenet-sbus-alias.servicebus.windows.net
           - name: MessageBus__Port
             value: '5671'
           - name: DATABASE_CONNECTION_STRING
@@ -165921,11 +165930,20 @@ items:
   kind: Deployment
   metadata:
     annotations:
+<<<<<<< origin/main
+      deployment.kubernetes.io/revision: "3"
+      korenet.io/approved-replicas: "2"
+      korenet.io/scale-down-requires: "human-instruction"
+      kubectl.kubernetes.io/last-applied-configuration: |
+        {"apiVersion":"apps/v1","kind":"Deployment","metadata":{"annotations":{},"labels":{"app":"sentinel","korenet.io/component":"sentinel","korenet.io/version":"7.7.7"},"name":"sentinel","namespace":"korenet"},"spec":{"replicas":2,"selector":{"matchLabels":{"app":"sentinel"}},"template":{"metadata":{"labels":{"app":"sentinel","azure.workload.identity/use":"true"}},"spec":{"containers":[{"env":[{"name":"ASPNETCORE_ENVIRONMENT","value":"Production"},{"name":"SERVICE_BUS_NAMESPACE","value":"korenet-sbus-alias.servicebus.windows.net"}],"image":"korenetsacr.azurecr.io/korenet/sentinel:77.7.7@sha256:21d5ea6839d5af6f2b1dca0d6a613a7f8fdddddb32b0a5b743f2a5a756c04370","imagePullPolicy":"Always","livenessProbe":{"httpGet":{"path":"/health","port":5000},"initialDelaySeconds":30,"periodSeconds":15},"name":"sentinel","ports":[{"containerPort":5000,"name":"http"},{"containerPort":50051,"name":"grpc"}],"readinessProbe":{"httpGet":{"path":"/health/ready","port":5000},"initialDelaySeconds":10,"periodSeconds":10},"resources":{"limits":{"cpu":"1000m","memory":"1Gi"},"requests":{"cpu":"250m","memory":"512Mi"}},"securityContext":{"allowPrivilegeEscalation":false,"capabilities":{"drop":["ALL"]},"readOnlyRootFilesystem":true},"volumeMounts":[{"mountPath":"/tmp","name":"tmp"},{"mountPath":"/app/logs","name":"logs"}]}],"securityContext":{"runAsGroup":1001,"runAsNonRoot":true,"runAsUser":1001,"seccompProfile":{"type":"RuntimeDefault"}},"serviceAccountName":"sentinel-sa","volumes":[{"emptyDir":{},"name":"tmp"},{"emptyDir":{},"name":"logs"}]}}}}
+    creationTimestamp: "2026-06-18T19:36:07Z"
+=======
       deployment.kubernetes.io/revision: '3'
       korenet.io/approved-replicas: '2'
       korenet.io/scale-down-requires: human-instruction
       kubectl.kubernetes.io/last-applied-configuration: '{"apiVersion":"apps/v1","kind":"Deployment","metadata":{"annotations":{},"labels":{"app":"sentinel","korenet.io/component":"sentinel","korenet.io/version":"7.7.7"},"name":"sentinel","namespace":"korenet"},"spec":{"replicas":2,"selector":{"matchLabels":{"app":"sentinel"}},"template":{"metadata":{"labels":{"app":"sentinel","azure.workload.identity/use":"true"}},"spec":{"containers":[{"env":[{"name":"ASPNETCORE_ENVIRONMENT","value":"Production"},{"name":"SERVICE_BUS_NAMESPACE","value":"korenet-servicebus.servicebus.windows.net"}],"image":"korenetsacr.azurecr.io/korenet/sentinel:77.7.7@sha256:21d5ea6839d5af6f2b1dca0d6a613a7f8fdddddb32b0a5b743f2a5a756c04370","imagePullPolicy":"Always","livenessProbe":{"httpGet":{"path":"/health","port":5000},"initialDelaySeconds":30,"periodSeconds":15},"name":"sentinel","ports":[{"containerPort":5000,"name":"http"},{"containerPort":50051,"name":"grpc"}],"readinessProbe":{"httpGet":{"path":"/health/ready","port":5000},"initialDelaySeconds":10,"periodSeconds":10},"resources":{"limits":{"cpu":"1000m","memory":"1Gi"},"requests":{"cpu":"250m","memory":"512Mi"}},"securityContext":{"allowPrivilegeEscalation":false,"capabilities":{"drop":["ALL"]},"readOnlyRootFilesystem":true},"volumeMounts":[{"mountPath":"/tmp","name":"tmp"},{"mountPath":"/app/logs","name":"logs"}]}],"securityContext":{"runAsGroup":1001,"runAsNonRoot":true,"runAsUser":1001,"seccompProfile":{"type":"RuntimeDefault"}},"serviceAccountName":"sentinel-sa","volumes":[{"emptyDir":{},"name":"tmp"},{"emptyDir":{},"name":"logs"}]}}}}'
     creationTimestamp: '2026-06-18T19:36:07Z'
+>>>>>>> e825439803fa980310c513c4d8e9dcba54a47a0f
     generation: 3
     labels:
       app: sentinel
@@ -165959,8 +165977,13 @@ items:
           - name: ASPNETCORE_ENVIRONMENT
             value: Production
           - name: SERVICE_BUS_NAMESPACE
+<<<<<<< origin/main
+            value: korenet-sbus-alias.servicebus.windows.net
+          - name: POSTGRES_CONNECTION_STRING
+=======
             value: korenet-servicebus.servicebus.windows.net
           - name: KORENET_SQL_CONNECTION_STRING
+>>>>>>> e825439803fa980310c513c4d8e9dcba54a47a0f
             valueFrom:
               secretKeyRef:
                 key: database-connection-string
@@ -167468,7 +167491,7 @@ items:
                 name: korenet-secrets
                 optional: true
           - name: ServiceBus__Namespace
-            value: korenet-servicebus.servicebus.windows.net
+            value: korenet-sbus-alias.servicebus.windows.net
           - name: ServiceBus__TopicName
             value: ledger-finality-events
           - name: ServiceBus__SubscriptionName
@@ -167968,7 +167991,7 @@ items:
           - name: FABRIC_DATA_GRPC_URL
             value: http://fabric-data:50051
           - name: AZURE_SERVICEBUS_NAMESPACE
-            value: korenet-servicebus.servicebus.windows.net
+            value: korenet-sbus-alias.servicebus.windows.net
           - name: AZURE_SERVICEBUS_PORT
             value: '5671'
           - name: REDIS_HOST
@@ -202322,9 +202345,15 @@ items:
 - apiVersion: v1
   data:
     REDIS_HOST: korenet-redis.redis.cache.windows.net
+<<<<<<< origin/main
+    REDIS_PORT: "6380"
+    REDIS_SSL: "true"
+    SERVICEBUS_NAMESPACE: korenet-sbus-alias.servicebus.windows.net
+=======
     REDIS_PORT: '6380'
     REDIS_SSL: 'true'
     SERVICEBUS_NAMESPACE: korenet-servicebus.servicebus.windows.net
+>>>>>>> e825439803fa980310c513c4d8e9dcba54a47a0f
     SERVICEBUS_QUEUE_AUDIT: audit
     SERVICEBUS_QUEUE_DLQ: dlq
     SERVICEBUS_QUEUE_LICK_RECOVERY: lick-recovery
@@ -202334,8 +202363,14 @@ items:
   kind: ConfigMap
   metadata:
     annotations:
+<<<<<<< origin/main
+      kubectl.kubernetes.io/last-applied-configuration: |
+        {"apiVersion":"v1","data":{"POSTGRES_DATABASE":"korenet_fabric","POSTGRES_HOST":"korenetprog.postgres.database.azure.com","POSTGRES_PORT":"5432","REDIS_HOST":"korenet-redis.redis.cache.windows.net","REDIS_PORT":"6380","REDIS_SSL":"true","SERVICEBUS_NAMESPACE":"korenet-sbus-alias.servicebus.windows.net","SERVICEBUS_QUEUE_AUDIT":"audit","SERVICEBUS_QUEUE_DLQ":"dlq","SERVICEBUS_QUEUE_LICK_RECOVERY":"lick-recovery","SERVICEBUS_QUEUE_NOTIFICATIONS":"notifications","SERVICEBUS_QUEUE_SETTLEMENTS":"settlements","SERVICEBUS_QUEUE_TRANSACTIONS":"transactions"},"kind":"ConfigMap","metadata":{"annotations":{},"name":"azure-servicebus-config","namespace":"korenet"}}
+    creationTimestamp: "2026-06-19T18:36:42Z"
+=======
       kubectl.kubernetes.io/last-applied-configuration: '{"apiVersion":"v1","data":{"REDIS_HOST":"korenet-redis.redis.cache.windows.net","REDIS_PORT":"6380","REDIS_SSL":"true","SERVICEBUS_NAMESPACE":"korenet-servicebus.servicebus.windows.net","SERVICEBUS_QUEUE_AUDIT":"audit","SERVICEBUS_QUEUE_DLQ":"dlq","SERVICEBUS_QUEUE_LICK_RECOVERY":"lick-recovery","SERVICEBUS_QUEUE_NOTIFICATIONS":"notifications","SERVICEBUS_QUEUE_SETTLEMENTS":"settlements","SERVICEBUS_QUEUE_TRANSACTIONS":"transactions"},"kind":"ConfigMap","metadata":{"annotations":{},"name":"azure-servicebus-config","namespace":"korenet"}}'
     creationTimestamp: '2026-06-19T18:36:42Z'
+>>>>>>> e825439803fa980310c513c4d8e9dcba54a47a0f
     name: azure-servicebus-config
     namespace: korenet
     resourceVersion: '858508670'
@@ -202930,10 +202965,17 @@ items:
     uid: 77201c07-b015-421f-b931-a5c1c8a1b147
 - apiVersion: v1
   data:
+<<<<<<< origin/main
+    ACB_ENABLED: "true"
+    AFRA_ENABLED: "true"
+    AZURE_SERVICEBUS_FQDN: korenet-sbus-alias.servicebus.windows.net
+    BINDER_ENABLED: "true"
+=======
     ACB_ENABLED: 'true'
     AFRA_ENABLED: 'true'
     AZURE_SERVICEBUS_FQDN: korenet-servicebus.servicebus.windows.net
     BINDER_ENABLED: 'true'
+>>>>>>> e825439803fa980310c513c4d8e9dcba54a47a0f
     BINDER_FORMAT: CINEMATIC_PDF
     BINDER_STYLE: SOVEREIGN_GENESIS
     BINDER_VOLUMES: '33'
@@ -203606,6 +203648,1925 @@ items:
     uid: f343e2e3-0156-477e-b309-5f106fa48760
 - apiVersion: v1
   data:
+<<<<<<< origin/main
+    bryan-maiden-standard-treasury-pairing.yaml: |2
+
+      # Bryan Maiden CEO signature account -> Standard Bank sovereign treasury (vault mount path)
+      # Canonical copy also at config/coreledger/bryan-maiden-standard-treasury-pairing.yaml
+      version: "1.0.0"
+      pairingId: BRYAN-MAIDEN-STD-TREASURY-001
+      signatory:
+        name: Bryan Maiden
+        role: CEO
+        authority: Bryan Maiden CEO
+      signatureAccount:
+        accountId: KORE-OPS-1-STD
+        accountNumber: "000411071"
+        bank: Standard Bank of South Africa
+        swiftCode: SBZAZAJJ
+        currency: ZAR
+        status: ACTIVE
+      treasuryAccount:
+        accountId: SOV-SBZAZAJJ-421058796
+        accountNumber: "421058796"
+        vaultId: STANDBANK_ZAR_CORRIDOR
+        ssiRef: KORE-STD-SETTLEMENT-ZAR-001
+        accountTier: SOVEREIGN_CORRIDOR
+        status: ACTIVE
+      pairing:
+        direction: SIGNATURE_TO_TREASURY
+        settlementMode: T+0
+        sweepEnabled: true
+        autoReconciliation: true
+        coreLedgerEndpoint: /api/v1/admin/treasury/link-account
+        vaultPairingConfig: config/vaults/sovereign-activated-corridor-vault-pairing.yaml
+        emergencyPayrollConfig: config/vaults/emergency-payroll-sovereign-vault-pairing.yaml
+        fourBankVaultConfig: config/vaults/sovereign-four-bank-vault-pairing.yaml
+    citibank-ny-multi-currency-corridors.yaml: |2
+
+      # Citibank New York - sovereign corridors (BIC CITIUS33), USD/ZAR/EUR/GBP
+      version: "1.0.0"
+      pairingId: CITIBANK-NY-SOVEREIGN-001
+      bic: CITIUS33
+      bank: Citibank, N.A.
+      jurisdictionLabel: NAM
+      edgeNodeId: edge-citibank-ny-eastus
+      azureRegion: eastus
+      hubVaultId: FNB_ZAR_NOMFC_PRIMARY
+      hubBic: FIRNZAJJ
+      vaultPairingConfig: config/vaults/citibank-ny-vault-pairing.yaml
+      accountProfile: config/accounts/citibank.yaml
+      bankAccountsRef: config/accounts/_bank_accounts_citibank.yaml
+
+      corridors:
+        - currency: USD
+          vault_id: CITIUS33_USD_CORRIDOR
+          legacy_vault_id: CITIUS33_CORRIDOR
+          account_ref: "10958274"
+          treasury_account_id: SOV-CITIUS33-USD-TREASURY
+          settlement_account_id: SOV-CITIUS33-USD-SETTLEMENT
+          nostro_account_id: SOV-CITIUS33-10958274
+          vostro_account_id: SOV-CITIUS33-USD-VOSTRO
+          treasury_ref: KORE-CITI-TREASURY-USD-001
+          settlement_ref: KORE-CITI-SETTLEMENT-USD-001
+          posting_ref: KORE-CITI-POSTING-USD-001
+          queue_ref: KORE-CITI-QUEUE-USD-001
+          nostro_ref: NOSTRO-CITI-USD-001
+          vostro_ref: KORE-CITI-VOSTRO-USD-001
+          ssi_ref: KORE-CITI-SETTLEMENT-USD-001
+          liquidity_pool_id: POOL-CITIUS33-USD
+          bank_pairing_id: PAIR-CITIUS33-USD
+          rtgs: Fedwire
+          state: ACTIVE
+          peer_edge_id: edge-usa-eastus
+
+        - currency: ZAR
+          vault_id: CITIUS33_ZAR_CORRIDOR
+          account_ref: "1095827501"
+          treasury_account_id: SOV-CITIUS33-ZAR-TREASURY
+          settlement_account_id: SOV-CITIUS33-ZAR-SETTLEMENT
+          nostro_account_id: SOV-CITIUS33-ZAR-1095827501
+          vostro_account_id: SOV-CITIUS33-ZAR-VOSTRO
+          treasury_ref: KORE-CITI-TREASURY-ZAR-001
+          settlement_ref: KORE-CITI-SETTLEMENT-ZAR-001
+          posting_ref: KORE-CITI-POSTING-ZAR-001
+          queue_ref: KORE-CITI-QUEUE-ZAR-001
+          nostro_ref: NOSTRO-CITI-ZAR-001
+          vostro_ref: KORE-CITI-VOSTRO-ZAR-001
+          ssi_ref: KORE-CITI-SETTLEMENT-ZAR-001
+          liquidity_pool_id: POOL-CITIUS33-ZAR
+          bank_pairing_id: PAIR-CITIUS33-ZAR
+          counterparty_vault_id: FIRNZAJJ_CORRIDOR
+          rtgs: SWIFT
+          state: ACTIVE
+          peer_edge_id: edge-usa-eastus
+
+        - currency: EUR
+          vault_id: CITIUS33_EUR_CORRIDOR
+          account_ref: "1095827502"
+          treasury_account_id: SOV-CITIUS33-EUR-TREASURY
+          settlement_account_id: SOV-CITIUS33-EUR-SETTLEMENT
+          nostro_account_id: SOV-CITIUS33-EUR-1095827502
+          vostro_account_id: SOV-CITIUS33-EUR-VOSTRO
+          treasury_ref: KORE-CITI-TREASURY-EUR-001
+          settlement_ref: KORE-CITI-SETTLEMENT-EUR-001
+          posting_ref: KORE-CITI-POSTING-EUR-001
+          queue_ref: KORE-CITI-QUEUE-EUR-001
+          nostro_ref: NOSTRO-CITI-EUR-001
+          vostro_ref: KORE-CITI-VOSTRO-EUR-001
+          ssi_ref: KORE-CITI-SETTLEMENT-EUR-001
+          liquidity_pool_id: POOL-CITIUS33-EUR
+          bank_pairing_id: PAIR-CITIUS33-EUR
+          counterparty_vault_id: BPMOIT22_CORRIDOR
+          rtgs: SWIFT
+          state: ACTIVE
+          peer_edge_id: edge-usa-eastus
+
+        - currency: GBP
+          vault_id: CITIUS33_GBP_CORRIDOR
+          account_ref: "1095827503"
+          treasury_account_id: SOV-CITIUS33-GBP-TREASURY
+          settlement_account_id: SOV-CITIUS33-GBP-SETTLEMENT
+          nostro_account_id: SOV-CITIUS33-GBP-1095827503
+          vostro_account_id: SOV-CITIUS33-GBP-VOSTRO
+          treasury_ref: KORE-CITI-TREASURY-GBP-001
+          settlement_ref: KORE-CITI-SETTLEMENT-GBP-001
+          posting_ref: KORE-CITI-POSTING-GBP-001
+          queue_ref: KORE-CITI-QUEUE-GBP-001
+          nostro_ref: NOSTRO-CITI-GBP-001
+          vostro_ref: KORE-CITI-VOSTRO-GBP-001
+          ssi_ref: KORE-CITI-SETTLEMENT-GBP-001
+          liquidity_pool_id: POOL-CITIUS33-GBP
+          bank_pairing_id: PAIR-CITIUS33-GBP
+          counterparty_vault_id: BARCGB22_CORRIDOR
+          rtgs: SWIFT
+          state: ACTIVE
+          peer_edge_id: edge-usa-eastus
+    citibank-ny-vault-pairing.yaml: |2
+
+      # Citibank NY - treasury/settlement/nostro/vostro paired to CITIUS33_CORRIDOR (MSNYUS33 parity)
+      version: "1.0.0"
+      pairingId: CITIBANK-NY-VAULT-PAIRING-001
+      parentPairingId: SOVEREIGN-ACTIVATED-CORRIDOR-VAULT-001
+      mode: FAIL_CLOSED
+      tag: SOVEREIGN_CITIBANK_NY
+      bic: CITIUS33
+      jurisdictionLabel: NAM
+      corridorConfig: config/vaults/citibank-ny-multi-currency-corridors.yaml
+
+      vaults:
+        - vault_id: CITIUS33_CORRIDOR
+          currency: USD
+          role: international_corridor
+          state: ACTIVE
+          ssi_ref: KORE-CITI-SETTLEMENT-USD-001
+          swift_bic: CITIUS33
+          bank_name: Citibank, N.A.
+          account_ref: "10958274"
+          treasury_account_id: SOV-CITIUS33-10958274
+          rails:
+            - FEDWIRE
+            - SWIFT_GPI
+          liquidity_pool_id: POOL-CITIUS33
+
+      hubToCorridors:
+        - pairing_id: CITIBANK-NY-VAULT-PAIRING-001
+          from_vault_id: FNB_ZAR_NOMFC_PRIMARY
+          to_vault_id: CITIUS33_CORRIDOR
+          direction: HUB_TO_CORRIDOR
+          currency: USD
+          settlement_mode: T+0
+          sender_bic: FIRNZAJJ
+          receiver_bic: CITIUS33
+          receiver_ssi_ref: KORE-CITI-SETTLEMENT-USD-001
+
+      treasuryToCorridors:
+        - pairing_id: CITIBANK-NY-VAULT-PAIRING-001
+          from_account_id: CITIUS33-TREASURY-OPERATIONAL
+          to_vault_id: CITIUS33_CORRIDOR
+          direction: TREASURY_TO_CORRIDOR
+          currency: USD
+
+      settlementToCorridors:
+        - pairing_id: CITIBANK-NY-VAULT-PAIRING-001
+          from_account_id: CITIUS33-SETTLEMENT
+          to_vault_id: CITIUS33_CORRIDOR
+          currency: USD
+
+      nostroToCorridors:
+        - account_id: CITI-NOSTRO-SOVEREIGN-20260521
+          vault_id: CITIUS33_CORRIDOR
+          host_account_number: "10958274"
+
+      vostroToCorridors:
+        - account_id: SOV-CITIUS33-VOSTRO
+          vault_id: CITIUS33_CORRIDOR
+
+      coreLedgerPairing:
+        treasuryVaultId: CITIUS33_CORRIDOR
+        swiftCode: CITIUS33
+        linkMode: TREASURY_SIGNATURE_PAIR
+        treasuryAccountId: SOV-CITIUS33-10958274
+        settlementAccountId: SOV-CITIUS33-USD-SETTLEMENT
+        nostroAccountId: SOV-CITIUS33-10958274
+        apiStep: /api/v1/admin/treasury/link-account
+    emergency-payroll-sovereign-vault-pairing.yaml: |2
+
+      # Emergency Payroll - Hub-and-Corridor Sovereign Vault Pairing
+      # Pairing rule: PRIMARY -> CORRIDOR -> EMPLOYEE (no vault-to-vault loops)
+      # Activated corridors registry: config/vaults/sovereign-activated-corridor-vault-pairing.yaml
+      version: "1.0.0"
+      pairingId: EMERGENCY-PAYROLL-SOVEREIGN-VAULT-001
+      activatedCorridorRegistry: config/vaults/sovereign-activated-corridor-vault-pairing.yaml
+      bryanMaidenTreasury: config/coreledger/bryan-maiden-standard-treasury-pairing.yaml
+      mode: FAIL_CLOSED
+      tag: EMERGENCY
+
+      vaults:
+        - vault_id: FNB_ZAR_NOMFC_PRIMARY
+          currency: ZAR
+          role: payroll_origin
+          state: ACTIVE
+          entity: The 4one7 Movement NPO
+          trading_as: NOMFC
+          ssi_ref: KORE-FNB-TREASURY-ZAR-001
+          bank_name: First National Bank
+          bic: FIRNZAJJ
+          account_ref: "62792142095"
+
+        # STANDBANK_ZAR_CORRIDOR is the vault id (not branch 051001). SB host API uses account number only.
+        - vault_id: STANDBANK_ZAR_CORRIDOR
+          currency: ZAR
+          role: payroll_execution_corridor
+          state: ACTIVE
+          ssi_ref: KORE-STD-SETTLEMENT-ZAR-001
+          swift_bic: SBZAZAJJ
+          bank_name: Standard Bank
+          account_ref: "421058796"
+          treasury_account_id: SOV-SBZAZAJJ-421058796
+          rails:
+            - RTGS
+            - EFT
+          kip_onboarding_required: true
+          bankProvision:
+            status: BANK_CHANNEL_PROVISIONED
+            nostro_ref: NOSTRO-STD-ZAR-001
+            liquidity_pool_id: POOL-SBZAZAJJ
+            open_banking_sync: true
+            overdraft_limit_zar: 50000000
+            provisioned_at_utc: "2026-05-20T12:00:00Z"
+            evidence_ref: deployments/sovereign_evidence/kip_standard_bank/KIP-STD-20260520-FDD9E4B3
+            bank_channel_ack_required: true
+
+        - vault_id: ABSAZAJJ_CORRIDOR
+          currency: ZAR
+          role: settlement_corridor
+          state: ACTIVE
+          ssi_ref: KORE-ABSA-SETTLEMENT-ZAR-001
+          swift_bic: ABSAZAJJ
+          bank_name: Absa Bank
+          account_ref: "4110296083"
+          treasury_account_id: SOV-ABSAZAJJ-4110296083
+          nostro_ref: NOSTRO-ABSA-ZAR-001
+          liquidity_pool_id: POOL-ABSAZAJJ
+          rails:
+            - RTGS
+            - EFT
+          liquidity_pool_id: POOL-ABSAZAJJ
+          overdraft_limit_zar: 50000000
+
+        - vault_id: CITIUS33_USD_CORRIDOR
+          currency: USD
+          role: international_corridor
+          state: ACTIVE
+          ssi_ref: KORE-CITI-SETTLEMENT-USD-001
+          settlement_ref: KORE-CITI-SETTLEMENT-USD-001
+          treasury_ref: KORE-CITI-TREASURY-USD-001
+          nostro_ref: NOSTRO-CITI-USD-001
+          vostro_ref: KORE-CITI-VOSTRO-USD-001
+          swift_bic: CITIUS33
+          bank_name: Citibank, N.A.
+          account_ref: "10958274"
+          treasury_account_id: SOV-CITIUS33-USD-TREASURY
+          settlement_account_id: SOV-CITIUS33-USD-SETTLEMENT
+          nostro_account_id: SOV-CITIUS33-10958274
+          vostro_account_id: SOV-CITIUS33-USD-VOSTRO
+          edge_node_id: edge-citibank-ny-eastus
+          rails:
+            - FEDWIRE
+            - SWIFT_GPI
+          liquidity_pool_id: POOL-CITIUS33-USD
+          overdraft_limit_usd: 100000000
+
+        - vault_id: CITIUS33_ZAR_CORRIDOR
+          currency: ZAR
+          role: international_corridor
+          state: ACTIVE
+          ssi_ref: KORE-CITI-SETTLEMENT-ZAR-001
+          settlement_ref: KORE-CITI-SETTLEMENT-ZAR-001
+          treasury_ref: KORE-CITI-TREASURY-ZAR-001
+          nostro_ref: NOSTRO-CITI-ZAR-001
+          vostro_ref: KORE-CITI-VOSTRO-ZAR-001
+          swift_bic: CITIUS33
+          bank_name: Citibank, N.A.
+          account_ref: "1095827501"
+          treasury_account_id: SOV-CITIUS33-ZAR-TREASURY
+          settlement_account_id: SOV-CITIUS33-ZAR-SETTLEMENT
+          nostro_account_id: SOV-CITIUS33-ZAR-1095827501
+          vostro_account_id: SOV-CITIUS33-ZAR-VOSTRO
+          edge_node_id: edge-citibank-ny-eastus
+          rails:
+            - SWIFT
+          liquidity_pool_id: POOL-CITIUS33-ZAR
+          overdraft_limit_zar: 50000000
+
+        - vault_id: CITIUS33_EUR_CORRIDOR
+          currency: EUR
+          role: international_corridor
+          state: ACTIVE
+          ssi_ref: KORE-CITI-SETTLEMENT-EUR-001
+          settlement_ref: KORE-CITI-SETTLEMENT-EUR-001
+          treasury_ref: KORE-CITI-TREASURY-EUR-001
+          nostro_ref: NOSTRO-CITI-EUR-001
+          vostro_ref: KORE-CITI-VOSTRO-EUR-001
+          swift_bic: CITIUS33
+          bank_name: Citibank, N.A.
+          account_ref: "1095827502"
+          treasury_account_id: SOV-CITIUS33-EUR-TREASURY
+          settlement_account_id: SOV-CITIUS33-EUR-SETTLEMENT
+          nostro_account_id: SOV-CITIUS33-EUR-1095827502
+          vostro_account_id: SOV-CITIUS33-EUR-VOSTRO
+          edge_node_id: edge-citibank-ny-eastus
+          rails:
+            - SWIFT
+          liquidity_pool_id: POOL-CITIUS33-EUR
+          overdraft_limit_eur: 75000000
+
+        - vault_id: CITIUS33_GBP_CORRIDOR
+          currency: GBP
+          role: international_corridor
+          state: ACTIVE
+          ssi_ref: KORE-CITI-SETTLEMENT-GBP-001
+          settlement_ref: KORE-CITI-SETTLEMENT-GBP-001
+          treasury_ref: KORE-CITI-TREASURY-GBP-001
+          nostro_ref: NOSTRO-CITI-GBP-001
+          vostro_ref: KORE-CITI-VOSTRO-GBP-001
+          swift_bic: CITIUS33
+          bank_name: Citibank, N.A.
+          account_ref: "1095827503"
+          treasury_account_id: SOV-CITIUS33-GBP-TREASURY
+          settlement_account_id: SOV-CITIUS33-GBP-SETTLEMENT
+          nostro_account_id: SOV-CITIUS33-GBP-1095827503
+          vostro_account_id: SOV-CITIUS33-GBP-VOSTRO
+          edge_node_id: edge-citibank-ny-eastus
+          rails:
+            - SWIFT
+          liquidity_pool_id: POOL-CITIUS33-GBP
+          overdraft_limit_gbp: 50000000
+
+        - vault_id: FIRNZAJJ_CORRIDOR
+          currency: ZAR
+          role: settlement_corridor
+          state: ACTIVE
+          ssi_ref: KORE-FNB-TREASURY-ZAR-001
+          swift_bic: FIRNZAJJ
+          bank_name: First National Bank
+          account_ref: "62792142095"
+          treasury_account_id: SOV-FIRNZAJJ-62792142095
+          nostro_ref: NOSTRO-FNB-ZAR-001
+          liquidity_pool_id: POOL-FIRNZAJJ
+
+        - vault_id: IVESZAJJ_CORRIDOR
+          currency: ZAR
+          role: settlement_corridor
+          state: ACTIVE
+          ssi_ref: KORE-INV-SETTLEMENT-ZAR-001
+          swift_bic: IVESZAJJ
+          bank_name: Investec Bank Limited
+          account_ref: "50023258486"
+          treasury_account_id: SOV-IVESZAJJ-50023258486
+          nostro_ref: NOSTRO-INV-ZAR-001
+          liquidity_pool_id: POOL-IVESZAJJ
+          vaultPairingConfig: config/vaults/investec-vault-pairing.yaml
+
+        - vault_id: MSNYUS33_CORRIDOR
+          currency: USD
+          role: international_corridor
+          state: ACTIVE
+          ssi_ref: KORE-MS-TREASURY-USD-001
+          swift_bic: MSNYUS33
+          bank_name: Morgan Stanley Bank, N.A.
+          account_ref: "9401238847"
+          treasury_account_id: SOV-MSNYUS33-9401238847
+          nostro_ref: NOSTRO-MS-USD-001
+          liquidity_pool_id: POOL-MSNYUS33
+          vaultPairingConfig: config/vaults/morgan-stanley-treasury-vault-pairing.yaml
+
+        - vault_id: TRWIGB22_CORRIDOR
+          currency: GBP
+          role: emea_fintech_corridor
+          state: ACTIVE
+          ssi_ref: KORE-WISE-SETTLEMENT-GBP-001
+          swift_bic: TRWIGB22
+          bank_name: Wise Payments Limited
+          account_ref: WISE-SPV-5B-GBP-001
+          nostro_ref: NOSTRO-WISE-GBP-001
+          liquidity_pool_id: POOL-TRWIGB22
+
+        - vault_id: REVOGB21_CORRIDOR
+          currency: GBP
+          role: emea_fintech_corridor
+          state: ACTIVE
+          ssi_ref: KORE-REVO-SETTLEMENT-GBP-001
+          swift_bic: REVOGB21
+          bank_name: Revolut Ltd
+          account_ref: REVO-SPV-5B-GBP-001
+          nostro_ref: NOSTRO-REVO-GBP-001
+          liquidity_pool_id: POOL-REVOGB21
+
+        - vault_id: NEDSZAJJ_CORRIDOR
+          currency: ZAR
+          role: settlement_corridor
+          state: ACTIVE
+          ssi_ref: KORE-NEDBANK-SETTLEMENT-ZAR-001
+          swift_bic: NEDSZAJJ
+          bank_name: Nedbank Limited
+          account_ref: "19870727451"
+          treasury_account_id: SOV-NEDSZAJJ-19870727451
+          nostro_ref: NOSTRO-NED-ZAR-001
+          liquidity_pool_id: POOL-NEDSZAJJ
+
+        - vault_id: CABLZAJJ_CORRIDOR
+          currency: ZAR
+          role: settlement_corridor
+          state: ACTIVE
+          ssi_ref: KORE-CAPITEC-SETTLEMENT-ZAR-001
+          swift_bic: CABLZAJJ
+          bank_name: Capitec Business Bank
+          account_ref: "1560706447"
+          treasury_account_id: SOV-CABLZAJJ-1560706447
+          nostro_ref: NOSTRO-CAP-ZAR-001
+          liquidity_pool_id: POOL-CABLZAJJ
+          rails:
+            - RTGS
+            - EFT
+
+        - vault_id: FIRNZAJJ_CORRIDOR
+          currency: ZAR
+          role: settlement_corridor
+          state: ACTIVE
+          ssi_ref: KORE-FNB-TREASURY-ZAR-001
+          swift_bic: FIRNZAJJ
+          bank_name: First National Bank
+          account_ref: "62792142095"
+          treasury_account_id: SOV-FIRNZAJJ-62792142095
+          nostro_ref: NOSTRO-FNB-ZAR-001
+          liquidity_pool_id: POOL-FIRNZAJJ
+
+        - vault_id: AFRCZAJJ_CORRIDOR
+          currency: ZAR
+          role: settlement_corridor
+          state: PENDING_ONBOARDING
+          ssi_ref: KORE-AFRICAN-BANK-SETTLEMENT-ZAR-001
+          swift_bic: AFRCZAJJ
+          bank_name: African Bank Limited
+          nostro_ref: NOSTRO-AFR-ZAR-001
+          liquidity_pool_id: POOL-AFRCZAJJ
+          stub_status: PENDING_ONBOARDING
+
+        - vault_id: CBZAZAJJ_CORRIDOR
+          currency: ZAR
+          role: settlement_corridor
+          state: ACTIVE
+          ssi_ref: KORE-TYMEBANK-SETTLEMENT-ZAR-001
+          swift_bic: CBZAZAJJ
+          bank_name: TymeBank Limited
+          account_ref: "6789101001"
+          treasury_account_id: SOV-CBZAZAJJ-6789101001
+          nostro_ref: NOSTRO-TYME-ZAR-001
+          liquidity_pool_id: POOL-CBZAZAJJ
+
+        - vault_id: DISCZAJJ_CORRIDOR
+          currency: ZAR
+          role: settlement_corridor
+          state: PENDING_ONBOARDING
+          ssi_ref: KORE-DISCOVERY-SETTLEMENT-ZAR-001
+          swift_bic: DISCZAJJ
+          bank_name: Discovery Bank Limited
+          nostro_ref: NOSTRO-DISC-ZAR-001
+          liquidity_pool_id: POOL-DISCZAJJ
+          stub_status: PENDING_ONBOARDING
+
+        - vault_id: BIDVZAJJ_CORRIDOR
+          currency: ZAR
+          role: settlement_corridor
+          state: PENDING_ONBOARDING
+          ssi_ref: KORE-BIDVEST-SETTLEMENT-ZAR-001
+          swift_bic: BIDVZAJJ
+          bank_name: Bidvest Bank Limited
+          nostro_ref: NOSTRO-BIDVEST-ZAR-001
+          liquidity_pool_id: POOL-BIDVZAJJ
+          stub_status: PENDING_ONBOARDING
+
+        - vault_id: GRIDZAJJ_CORRIDOR
+          currency: ZAR
+          role: settlement_corridor
+          state: PENDING_ONBOARDING
+          ssi_ref: KORE-GRINDROD-SETTLEMENT-ZAR-001
+          swift_bic: GRIDZAJJ
+          bank_name: Grindrod Bank Limited
+          nostro_ref: NOSTRO-GRINDROD-ZAR-001
+          liquidity_pool_id: POOL-GRIDZAJJ
+          stub_status: PENDING_ONBOARDING
+
+        - vault_id: SASFZAJJ_CORRIDOR
+          currency: ZAR
+          role: settlement_corridor
+          state: PENDING_ONBOARDING
+          ssi_ref: KORE-SASFIN-SETTLEMENT-ZAR-001
+          swift_bic: SASFZAJJ
+          bank_name: Sasfin Bank Limited
+          nostro_ref: NOSTRO-SASFIN-ZAR-001
+          liquidity_pool_id: POOL-SASFZAJJ
+          stub_status: PENDING_ONBOARDING
+
+        - vault_id: LISAZAJJ_CORRIDOR
+          currency: ZAR
+          role: settlement_corridor
+          state: PENDING_ONBOARDING
+          ssi_ref: KORE-MERCANTILE-SETTLEMENT-ZAR-001
+          swift_bic: LISAZAJJ
+          bank_name: Mercantile Bank Limited
+          nostro_ref: NOSTRO-MERCANTILE-ZAR-001
+          liquidity_pool_id: POOL-LISAZAJJ
+          stub_status: PENDING_ONBOARDING
+
+        - vault_id: UBANZAJJ_CORRIDOR
+          currency: ZAR
+          role: settlement_corridor
+          state: PENDING_ONBOARDING
+          ssi_ref: KORE-UBANK-SETTLEMENT-ZAR-001
+          swift_bic: UBANZAJJ
+          bank_name: uBank Limited
+          nostro_ref: NOSTRO-UBANK-ZAR-001
+          liquidity_pool_id: POOL-UBANZAJJ
+          stub_status: PENDING_ONBOARDING
+
+        - vault_id: EMLMZAJJ_CORRIDOR
+          currency: ZAR
+          role: settlement_corridor
+          state: PENDING_ONBOARDING
+          ssi_ref: KORE-EML-MUTUAL-SETTLEMENT-ZAR-001
+          swift_bic: EMLMZAJJ
+          bank_name: EML Mutual Bank
+          nostro_ref: NOSTRO-EML-ZAR-001
+          liquidity_pool_id: POOL-EMLMZAJJ
+          stub_status: PENDING_ONBOARDING
+
+        - vault_id: ITHLZAJJ_CORRIDOR
+          currency: ZAR
+          role: settlement_corridor
+          state: PENDING_ONBOARDING
+          ssi_ref: KORE-ITHALA-SETTLEMENT-ZAR-001
+          swift_bic: ITHLZAJJ
+          bank_name: Ithala Development Finance Corporation
+          nostro_ref: NOSTRO-ITHALA-ZAR-001
+          liquidity_pool_id: POOL-ITHLZAJJ
+          stub_status: PENDING_ONBOARDING
+
+        - vault_id: SLIBZAJJ_CORRIDOR
+          currency: ZAR
+          role: settlement_corridor
+          state: PENDING_ONBOARDING
+          ssi_ref: KORE-STANLIB-SETTLEMENT-ZAR-001
+          swift_bic: SLIBZAJJ
+          bank_name: STANLIB
+          nostro_ref: NOSTRO-STANLIB-ZAR-001
+          liquidity_pool_id: POOL-SLIBZAJJ
+          stub_status: PENDING_ONBOARDING
+
+        - vault_id: ABNGZAJJ_CORRIDOR
+          currency: ZAR
+          role: settlement_corridor
+          state: ACTIVE
+          ssi_ref: KORE-ACCESS-SETTLEMENT-ZAR-001
+          swift_bic: ABNGZAJJ
+          bank_name: Access Bank South Africa
+          account_ref: "4105060001"
+          treasury_account_id: SOV-ABNGZAJJ-4105060001
+          nostro_ref: NOSTRO-ACCESS-ZAR-001
+          liquidity_pool_id: POOL-ABNGZAJJ
+
+      # Explicit hub -> corridor settlement definition (wired in orchestrator + API)
+      hubToCorridor:
+        pairing_id: EMERGENCY-PAYROLL-SOVEREIGN-VAULT-001
+        from_vault_id: FNB_ZAR_NOMFC_PRIMARY
+        to_vault_id: STANDBANK_ZAR_CORRIDOR
+        direction: HUB_TO_CORRIDOR
+        settlement_mode: T+0
+        sender_bic: FIRNZAJJ
+        receiver_bic: SBZAZAJJ
+        sender_ssi_ref: KORE-FNB-TREASURY-ZAR-001
+        receiver_ssi_ref: KORE-STD-SETTLEMENT-ZAR-001
+        prefund_mode: PAYROLL_TOTAL
+        require_hub_active: true
+        require_corridor_provisioned: true
+
+      hubToCorridors:
+        - pairing_id: EMERGENCY-PAYROLL-SOVEREIGN-VAULT-001
+          from_vault_id: FNB_ZAR_NOMFC_PRIMARY
+          to_vault_id: STANDBANK_ZAR_CORRIDOR
+          direction: HUB_TO_CORRIDOR
+          settlement_mode: T+0
+          sender_bic: FIRNZAJJ
+          receiver_bic: SBZAZAJJ
+          emergency_payroll_primary: true
+        - pairing_id: EMERGENCY-PAYROLL-SOVEREIGN-VAULT-001
+          from_vault_id: FNB_ZAR_NOMFC_PRIMARY
+          to_vault_id: ABSAZAJJ_CORRIDOR
+          direction: HUB_TO_CORRIDOR
+          settlement_mode: T+0
+          sender_bic: FIRNZAJJ
+          receiver_bic: ABSAZAJJ
+        - pairing_id: EMERGENCY-PAYROLL-SOVEREIGN-VAULT-001
+          from_vault_id: FNB_ZAR_NOMFC_PRIMARY
+          to_vault_id: CITIUS33_USD_CORRIDOR
+          direction: HUB_TO_CORRIDOR
+          settlement_mode: T+0
+          sender_bic: FIRNZAJJ
+          receiver_bic: CITIUS33
+          currency: USD
+        - pairing_id: EMERGENCY-PAYROLL-SOVEREIGN-VAULT-001
+          from_vault_id: FNB_ZAR_NOMFC_PRIMARY
+          to_vault_id: CITIUS33_ZAR_CORRIDOR
+          direction: HUB_TO_CORRIDOR
+          settlement_mode: T+0
+          sender_bic: FIRNZAJJ
+          receiver_bic: CITIUS33
+          currency: ZAR
+        - pairing_id: EMERGENCY-PAYROLL-SOVEREIGN-VAULT-001
+          from_vault_id: FNB_ZAR_NOMFC_PRIMARY
+          to_vault_id: CITIUS33_EUR_CORRIDOR
+          direction: HUB_TO_CORRIDOR
+          settlement_mode: T+0
+          sender_bic: FIRNZAJJ
+          receiver_bic: CITIUS33
+          currency: EUR
+        - pairing_id: EMERGENCY-PAYROLL-SOVEREIGN-VAULT-001
+          from_vault_id: FNB_ZAR_NOMFC_PRIMARY
+          to_vault_id: CITIUS33_GBP_CORRIDOR
+          direction: HUB_TO_CORRIDOR
+          settlement_mode: T+0
+          sender_bic: FIRNZAJJ
+          receiver_bic: CITIUS33
+          currency: GBP
+        - pairing_id: EMERGENCY-PAYROLL-SOVEREIGN-VAULT-001
+          from_vault_id: FNB_ZAR_NOMFC_PRIMARY
+          to_vault_id: IVESZAJJ_CORRIDOR
+          direction: HUB_TO_CORRIDOR
+          settlement_mode: T+0
+          sender_bic: FIRNZAJJ
+          receiver_bic: IVESZAJJ
+        - pairing_id: EMERGENCY-PAYROLL-SOVEREIGN-VAULT-001
+          from_vault_id: FNB_ZAR_NOMFC_PRIMARY
+          to_vault_id: TRWIGB22_CORRIDOR
+          direction: HUB_TO_CORRIDOR
+          settlement_mode: T+0
+          sender_bic: FIRNZAJJ
+          receiver_bic: TRWIGB22
+        - pairing_id: EMERGENCY-PAYROLL-SOVEREIGN-VAULT-001
+          from_vault_id: FNB_ZAR_NOMFC_PRIMARY
+          to_vault_id: REVOGB21_CORRIDOR
+          direction: HUB_TO_CORRIDOR
+          settlement_mode: T+0
+          sender_bic: FIRNZAJJ
+          receiver_bic: REVOGB21
+        - pairing_id: EMERGENCY-PAYROLL-SOVEREIGN-VAULT-001
+          from_vault_id: FNB_ZAR_NOMFC_PRIMARY
+          to_vault_id: NEDSZAJJ_CORRIDOR
+          direction: HUB_TO_CORRIDOR
+          settlement_mode: T+0
+          sender_bic: FIRNZAJJ
+          receiver_bic: NEDSZAJJ
+        - pairing_id: EMERGENCY-PAYROLL-SOVEREIGN-VAULT-001
+          from_vault_id: FNB_ZAR_NOMFC_PRIMARY
+          to_vault_id: CABLZAJJ_CORRIDOR
+          direction: HUB_TO_CORRIDOR
+          settlement_mode: T+0
+          sender_bic: FIRNZAJJ
+          receiver_bic: CABLZAJJ
+        - pairing_id: EMERGENCY-PAYROLL-SOVEREIGN-VAULT-001
+          from_vault_id: FNB_ZAR_NOMFC_PRIMARY
+          to_vault_id: FIRNZAJJ_CORRIDOR
+          direction: HUB_TO_CORRIDOR
+          settlement_mode: T+0
+          sender_bic: FIRNZAJJ
+          receiver_bic: FIRNZAJJ
+        - pairing_id: EMERGENCY-PAYROLL-SOVEREIGN-VAULT-001
+          from_vault_id: FNB_ZAR_NOMFC_PRIMARY
+          to_vault_id: AFRCZAJJ_CORRIDOR
+          direction: HUB_TO_CORRIDOR
+          settlement_mode: T+0
+          sender_bic: FIRNZAJJ
+          receiver_bic: AFRCZAJJ
+        - pairing_id: EMERGENCY-PAYROLL-SOVEREIGN-VAULT-001
+          from_vault_id: FNB_ZAR_NOMFC_PRIMARY
+          to_vault_id: CBZAZAJJ_CORRIDOR
+          direction: HUB_TO_CORRIDOR
+          settlement_mode: T+0
+          sender_bic: FIRNZAJJ
+          receiver_bic: CBZAZAJJ
+        - pairing_id: EMERGENCY-PAYROLL-SOVEREIGN-VAULT-001
+          from_vault_id: FNB_ZAR_NOMFC_PRIMARY
+          to_vault_id: DISCZAJJ_CORRIDOR
+          direction: HUB_TO_CORRIDOR
+          settlement_mode: T+0
+          sender_bic: FIRNZAJJ
+          receiver_bic: DISCZAJJ
+        - pairing_id: EMERGENCY-PAYROLL-SOVEREIGN-VAULT-001
+          from_vault_id: FNB_ZAR_NOMFC_PRIMARY
+          to_vault_id: BIDVZAJJ_CORRIDOR
+          direction: HUB_TO_CORRIDOR
+          settlement_mode: T+0
+          sender_bic: FIRNZAJJ
+          receiver_bic: BIDVZAJJ
+        - pairing_id: EMERGENCY-PAYROLL-SOVEREIGN-VAULT-001
+          from_vault_id: FNB_ZAR_NOMFC_PRIMARY
+          to_vault_id: GRIDZAJJ_CORRIDOR
+          direction: HUB_TO_CORRIDOR
+          settlement_mode: T+0
+          sender_bic: FIRNZAJJ
+          receiver_bic: GRIDZAJJ
+        - pairing_id: EMERGENCY-PAYROLL-SOVEREIGN-VAULT-001
+          from_vault_id: FNB_ZAR_NOMFC_PRIMARY
+          to_vault_id: SASFZAJJ_CORRIDOR
+          direction: HUB_TO_CORRIDOR
+          settlement_mode: T+0
+          sender_bic: FIRNZAJJ
+          receiver_bic: SASFZAJJ
+        - pairing_id: EMERGENCY-PAYROLL-SOVEREIGN-VAULT-001
+          from_vault_id: FNB_ZAR_NOMFC_PRIMARY
+          to_vault_id: LISAZAJJ_CORRIDOR
+          direction: HUB_TO_CORRIDOR
+          settlement_mode: T+0
+          sender_bic: FIRNZAJJ
+          receiver_bic: LISAZAJJ
+        - pairing_id: EMERGENCY-PAYROLL-SOVEREIGN-VAULT-001
+          from_vault_id: FNB_ZAR_NOMFC_PRIMARY
+          to_vault_id: UBANZAJJ_CORRIDOR
+          direction: HUB_TO_CORRIDOR
+          settlement_mode: T+0
+          sender_bic: FIRNZAJJ
+          receiver_bic: UBANZAJJ
+        - pairing_id: EMERGENCY-PAYROLL-SOVEREIGN-VAULT-001
+          from_vault_id: FNB_ZAR_NOMFC_PRIMARY
+          to_vault_id: EMLMZAJJ_CORRIDOR
+          direction: HUB_TO_CORRIDOR
+          settlement_mode: T+0
+          sender_bic: FIRNZAJJ
+          receiver_bic: EMLMZAJJ
+        - pairing_id: EMERGENCY-PAYROLL-SOVEREIGN-VAULT-001
+          from_vault_id: FNB_ZAR_NOMFC_PRIMARY
+          to_vault_id: ITHLZAJJ_CORRIDOR
+          direction: HUB_TO_CORRIDOR
+          settlement_mode: T+0
+          sender_bic: FIRNZAJJ
+          receiver_bic: ITHLZAJJ
+        - pairing_id: EMERGENCY-PAYROLL-SOVEREIGN-VAULT-001
+          from_vault_id: FNB_ZAR_NOMFC_PRIMARY
+          to_vault_id: SLIBZAJJ_CORRIDOR
+          direction: HUB_TO_CORRIDOR
+          settlement_mode: T+0
+          sender_bic: FIRNZAJJ
+          receiver_bic: SLIBZAJJ
+        - pairing_id: EMERGENCY-PAYROLL-SOVEREIGN-VAULT-001
+          from_vault_id: FNB_ZAR_NOMFC_PRIMARY
+          to_vault_id: ABNGZAJJ_CORRIDOR
+          direction: HUB_TO_CORRIDOR
+          settlement_mode: T+0
+          sender_bic: FIRNZAJJ
+          receiver_bic: ABNGZAJJ
+
+      pairingChain:
+        - step: 1
+          from: FNB_ZAR_NOMFC_PRIMARY
+          to: STANDBANK_ZAR_CORRIDOR
+          direction: HUB_TO_CORRIDOR
+          settlement_mode: T+0
+        - step: 2
+          from: STANDBANK_ZAR_CORRIDOR
+          to: EMPLOYEE_ACCOUNT
+          direction: CORRIDOR_TO_BENEFICIARY
+          settlement_mode: T+0
+          require_bank_ack: true
+
+      channels:
+        payroll: payroll-channel
+        vault: vault-channel
+        settlement: settlement-channel
+        compliance: compliance-channel
+        notification: notification-channel
+        iban_amd: iban-amd-delivery-channel
+
+      execution:
+        mode: AUTOMATED
+        operatorHandoverRequired: false
+        parallelTier: PARALLEL_30
+        parallelConcurrency: 30
+        parallelFailFast: true
+
+      waypoints:
+        - waypoint_id: WP-KIP
+          phase: KIP_ONBOARDING
+          agent: KIP.Agent
+          channel: vault-channel
+          api_step: kip-onboarding
+        - waypoint_id: WP-HUB
+          phase: HUB_TO_CORRIDOR
+          agent: VaultOrchestrator.Agent
+          channel: vault-channel
+          api_step: hub-to-corridor-settle
+        - waypoint_id: WP-INIT
+          phase: INITIATE
+          agent: PayrollOrchestrator.Agent
+          channel: payroll-channel
+        - waypoint_id: WP-COMP
+          phase: VALIDATE
+          agent: Compliance.Agent
+          channel: compliance-channel
+        - waypoint_id: WP-LOCK
+          phase: LOCK
+          agent: PayLockX.Agent
+          channel: vault-channel
+        - waypoint_id: WP-AUTH
+          phase: AUTHORISE
+          agent: PayrollOrchestrator.Agent
+          channel: payroll-channel
+        - waypoint_id: WP-TREAS
+          phase: ORCHESTRATE
+          agent: TreasuryOrchestrator.Agent
+          channel: settlement-channel
+        - waypoint_id: WP-VPAIR
+          phase: VAULT_PAIRING
+          agent: VaultOrchestrator.Agent
+          channel: vault-channel
+          api_step: vault-pairing-verify
+        - waypoint_id: WP-MT199
+          phase: MT199_ADVICE
+          agent: PayrollOrchestrator.Agent
+          channel: settlement-channel
+          api_step: mt199
+        - waypoint_id: WP-BANK-ACK
+          phase: BANK_CHANNEL_ACK
+          agent: KIP.Agent
+          channel: settlement-channel
+          api_step: ack-chain-validate
+        - waypoint_id: WP-DISP
+          phase: DISPATCH
+          agent: PayrollOrchestrator.Agent
+          channel: settlement-channel
+          api_step: rtgs-samos
+        - waypoint_id: WP-SETT
+          phase: SETTLEMENT
+          agent: TreasuryOrchestrator.Agent
+          channel: settlement-channel
+        - waypoint_id: WP-RECON
+          phase: RECONCILE
+          agent: KIP.Agent
+          channel: settlement-channel
+          api_step: kip-reconcile
+        - waypoint_id: WP-AUDIT
+          phase: AUDIT
+          agent: Audit.Agent
+          channel: compliance-channel
+          api_step: korechain-anchor
+
+      failClosed:
+        - insufficient_payroll_funds
+        - employee_account_mismatch
+        - missing_quorum_approval
+        - standard_bank_not_reconciled
+        - missing_bank_ack
+        - kip_handshake_failed
+        - ledger_drift_detected
+        - missing_account_attestation
+        - corridor_not_provisioned
+        - hub_not_active
+
+      rails:
+        za_local:
+          country: ZA
+          currency: ZAR
+          rail: SAMOS_RTGS
+          settlementMethod: RTGS
+          clearingSystem: SAMOS
+          settlementCycle: T+0
+
+      coreLedgerPairing:
+        signatoryName: Bryan Maiden
+        signatureAccountId: KORE-OPS-1-STD
+        treasuryAccountId: SOV-SBZAZAJJ-421058796
+        treasuryVaultId: STANDBANK_ZAR_CORRIDOR
+        swiftCode: SBZAZAJJ
+        pairingConfig: config/coreledger/bryan-maiden-standard-treasury-pairing.yaml
+        linkMode: TREASURY_SIGNATURE_PAIR
+        apiStep: /api/v1/admin/treasury/link-account
+
+      authorisers:
+        ceo: Bryan Maiden
+        cfo_primary: Zaheer Sheikh
+        cfo_alternate: Buddy Ford
+        process_ack: Guy Vandal Ops
+    investec-vault-pairing.yaml: |2
+
+      # Sovereign activated corridor vault pairing - hub FNB payroll origin to all live corridors
+      version: "1.0.0"
+      pairingId: INVESTEC-VAULT-PAIRING-001
+      parentPairingId: SOVEREIGN-ACTIVATED-CORRIDOR-VAULT-001
+      emergencyPayrollPairingId: EMERGENCY-PAYROLL-SOVEREIGN-VAULT-001
+      mode: FAIL_CLOSED
+      tag: SOVEREIGN_INVESTEC
+      corridorId: IVESZAJJ_CORRIDOR
+      swiftBic: IVESZAJJ
+
+      vaults:
+        - vault_id: FNB_ZAR_NOMFC_PRIMARY
+          currency: ZAR
+          role: payroll_origin
+          state: ACTIVE
+          ssi_ref: KORE-FNB-TREASURY-ZAR-001
+          bic: FIRNZAJJ
+          account_ref: "62792142095"
+
+        - vault_id: IVESZAJJ_CORRIDOR
+          currency: ZAR
+          role: settlement_corridor
+          state: ACTIVE
+          ssi_ref: KORE-INV-SETTLEMENT-ZAR-001
+          swift_bic: IVESZAJJ
+          bank_name: Investec Bank Limited
+          account_ref: "50023258486"
+          treasury_account_id: SOV-IVESZAJJ-50023258486
+          nostro_ref: NOSTRO-INV-ZAR-001
+          liquidity_pool_id: POOL-IVESZAJJ
+          overdraft_limit_zar: 50000000
+          rails:
+            - RTGS
+            - EFT
+            - SWIFT
+
+      hubToCorridor:
+        pairing_id: INVESTEC-VAULT-PAIRING-001
+        from_vault_id: FNB_ZAR_NOMFC_PRIMARY
+        to_vault_id: IVESZAJJ_CORRIDOR
+        direction: HUB_TO_CORRIDOR
+        settlement_mode: T+0
+        sender_bic: FIRNZAJJ
+        receiver_bic: IVESZAJJ
+        sender_ssi_ref: KORE-FNB-TREASURY-ZAR-001
+        receiver_ssi_ref: KORE-INV-SETTLEMENT-ZAR-001
+
+      coreLedgerPairing:
+        signatoryName: Bryan Maiden
+        treasuryVaultId: STANDBANK_ZAR_CORRIDOR
+        swiftCode: SBZAZAJJ
+        linkMode: TREASURY_SIGNATURE_PAIR
+        bryanMaidenTreasuryConfig: config/coreledger/bryan-maiden-standard-treasury-pairing.yaml
+
+      authorisers:
+        ceo: Bryan Maiden
+        cfo_primary: Zaheer Sheikh
+    morgan-stanley-treasury-vault-pairing.yaml: |2
+
+      # Morgan Stanley (MSNYUS33) corridor + NEM corporate / Bryan Maiden personal treasury vault pairing
+      version: "1.0.0"
+      pairingId: MORGAN-STANLEY-TREASURY-VAULT-PAIRING-001
+      mode: FAIL_CLOSED
+      tag: SOVEREIGN_MORGAN_STANLEY
+      corridorId: MSNYUS33_CORRIDOR
+      swiftBic: MSNYUS33
+
+      vaults:
+        - vault_id: MSNYUS33_CORRIDOR
+          currency: USD
+          role: international_corridor
+          state: ACTIVE
+          ssi_ref: KORE-MS-TREASURY-USD-001
+          swift_bic: MSNYUS33
+          bank_name: Morgan Stanley Bank, N.A.
+          account_ref: "9401238847"
+          treasury_account_id: SOV-MSNYUS33-9401238847
+          rails:
+            - FEDWIRE
+            - SWIFT_GPI
+          liquidity_pool_id: POOL-MSNYUS33
+
+        - vault_id: VAULT-NEM-MSNYUS33-TREASURY
+          currency: USD
+          role: corporate_treasury
+          state: ACTIVE
+          entity: NEM
+          trading_as: Nature Environmental Management and Solutions
+          ssi_ref: KORE-NEM-MS-TREASURY-USD-001
+          swift_bic: MSNYUS33
+          bank_name: Morgan Stanley Bank, N.A.
+          account_ref: "9401238850"
+          treasury_account_id: SOV-NEM-MSNYUS33-CORPORATE
+          paired_corridor: MSNYUS33_CORRIDOR
+          liquidity_pool_id: POOL-MSNYUS33
+
+        - vault_id: VAULT-BRYAN-MAIDEN-MSNYUS33-PERSONAL
+          currency: USD
+          role: personal_treasury
+          state: ACTIVE
+          entity: Bryan Wayne Maiden
+          ssi_ref: KORE-BRYAN-MS-PERSONAL-USD-001
+          swift_bic: MSNYUS33
+          bank_name: Morgan Stanley Bank, N.A.
+          account_ref: "9401238851"
+          treasury_account_id: SOV-BRYAN-MAIDEN-MSNYUS33-PERSONAL
+          paired_corridor: MSNYUS33_CORRIDOR
+          signatory: Bryan Wayne Maiden
+          liquidity_pool_id: POOL-MSNYUS33
+
+      hubToCorridors:
+        - pairing_id: MORGAN-STANLEY-TREASURY-VAULT-PAIRING-001
+          from_vault_id: VAULT-NEM-MSNYUS33-TREASURY
+          to_vault_id: MSNYUS33_CORRIDOR
+          direction: CORPORATE_TO_CORRIDOR
+          settlement_mode: T+0
+          sender_bic: MSNYUS33
+          receiver_bic: MSNYUS33
+        - pairing_id: MORGAN-STANLEY-TREASURY-VAULT-PAIRING-001
+          from_vault_id: VAULT-BRYAN-MAIDEN-MSNYUS33-PERSONAL
+          to_vault_id: MSNYUS33_CORRIDOR
+          direction: PERSONAL_TO_CORRIDOR
+          settlement_mode: T+0
+          sender_bic: MSNYUS33
+          receiver_bic: MSNYUS33
+
+      coreLedgerPairing:
+        signatoryName: Bryan Wayne Maiden
+        signatureAccountId: KORE-OPS-1-MS
+        signatureAccountNumber: "9401238801"
+        treasuryAccountId: SOV-MSNYUS33-9401238847
+        treasuryAccountNumber: "9401238847"
+        treasuryVaultId: MSNYUS33_CORRIDOR
+        swiftCode: MSNYUS33
+        linkMode: TREASURY_SIGNATURE_PAIR
+        apiStep: /api/v1/admin/treasury/link-account
+
+      authorisers:
+        ceo: Bryan Wayne Maiden
+        cfo_primary: Zaheer Sheikh
+        four_signatory_quorum: Vector Zulu 4-signatory
+        bank_officers:
+          - Abbas Baqueri
+          - Quyen
+
+      bankOfficer:
+        name: Abbas Baqueri
+        title: Senior VP Wealth Management, Financial Advisor, Senior Portfolio Manager
+        phone: "(212) 503-1180"
+        tollFree: "(800) 323-7788"
+        branch: Morgan Stanley New York
+        role: BANK_OFFICER
+    sovereign-activated-corridor-vault-pairing.yaml: |2
+
+      # Sovereign activated corridor vault pairing - hub FNB payroll origin to all live corridors
+      # Covers: SBZ, FNB, ABSA, Citi, Investec, Morgan Stanley, Wise, Revolut + 13 nostro activations
+      # Pattern: emergency-payroll-sovereign-vault-pairing.yaml (PRIMARY -> CORRIDOR, no vault loops)
+      version: "1.0.0"
+      pairingId: SOVEREIGN-ACTIVATED-CORRIDOR-VAULT-001
+      emergencyPayrollPairingId: EMERGENCY-PAYROLL-SOVEREIGN-VAULT-001
+      mode: FAIL_CLOSED
+      tag: SOVEREIGN_ACTIVATED_CORRIDORS
+
+      hubVault:
+        vault_id: FNB_ZAR_NOMFC_PRIMARY
+        currency: ZAR
+        role: payroll_origin
+        state: ACTIVE
+        ssi_ref: KORE-FNB-TREASURY-ZAR-001
+        bic: FIRNZAJJ
+        account_ref: "62792142095"
+
+      configRefs:
+        emergencyPayroll: config/vaults/emergency-payroll-sovereign-vault-pairing.yaml
+        fourBank: config/vaults/sovereign-four-bank-vault-pairing.yaml
+        morganStanley: config/vaults/morgan-stanley-treasury-vault-pairing.yaml
+        investec: config/vaults/investec-vault-pairing.yaml
+        wiseRevolut: config/vaults/wise-revolut-vault-pairing.yaml
+        citibankNy: config/vaults/citibank-ny-vault-pairing.yaml
+        citibankNyMultiCurrency: config/vaults/citibank-ny-multi-currency-corridors.yaml
+        bryanMaidenTreasury: config/coreledger/bryan-maiden-standard-treasury-pairing.yaml
+        nostroRegistry: config/nostro/nostro-accounts-global.yaml
+
+      # Eight primary activated bank corridors (named activation set)
+      primaryCorridors:
+        - swift: SBZAZAJJ
+          bank: Standard Bank
+          vault_id: STANDBANK_ZAR_CORRIDOR
+          currency: ZAR
+          account_ref: "421058796"
+          treasury_account_id: SOV-SBZAZAJJ-421058796
+          ssi_ref: KORE-STD-SETTLEMENT-ZAR-001
+          nostro_ref: NOSTRO-STD-ZAR-001
+          liquidity_pool_id: POOL-SBZAZAJJ
+          bank_pairing_id: PAIR-SBZAZAJJ
+        - swift: FIRNZAJJ
+          bank: First National Bank
+          vault_id: FIRNZAJJ_CORRIDOR
+          currency: ZAR
+          account_ref: "62792142095"
+          treasury_account_id: SOV-FIRNZAJJ-62792142095
+          ssi_ref: KORE-FNB-TREASURY-ZAR-001
+          nostro_ref: NOSTRO-FNB-ZAR-001
+          liquidity_pool_id: POOL-FIRNZAJJ
+          bank_pairing_id: PAIR-FIRNZAJJ
+        - swift: ABSAZAJJ
+          bank: Absa Bank
+          vault_id: ABSAZAJJ_CORRIDOR
+          currency: ZAR
+          account_ref: "4089632001"
+          treasury_account_id: SOV-ABSAZAJJ-4110296083
+          ssi_ref: KORE-ABSA-SETTLEMENT-ZAR-001
+          nostro_ref: NOSTRO-ABSA-ZAR-001
+          liquidity_pool_id: POOL-ABSAZAJJ
+          bank_pairing_id: PAIR-ABSAZAJJ
+        - swift: NEDSZAJJ
+          bank: Nedbank Limited
+          vault_id: NEDSZAJJ_CORRIDOR
+          currency: ZAR
+          account_ref: "19870727451"
+          treasury_account_id: SOV-NEDSZAJJ-19870727451
+          ssi_ref: KORE-NEDBANK-SETTLEMENT-ZAR-001
+          nostro_ref: NOSTRO-NED-ZAR-001
+          liquidity_pool_id: POOL-NEDSZAJJ
+          bank_pairing_id: PAIR-NEDSZAJJ
+        - swift: CITIUS33
+          bank: Citibank, N.A.
+          vault_id: CITIUS33_CORRIDOR
+          currency: USD
+          account_ref: "10958274"
+          treasury_account_id: SOV-CITIUS33-USD-TREASURY
+          settlement_account_id: SOV-CITIUS33-USD-SETTLEMENT
+          nostro_account_id: SOV-CITIUS33-10958274
+          vostro_account_id: SOV-CITIUS33-USD-VOSTRO
+          treasury_ref: KORE-CITI-TREASURY-USD-001
+          settlement_ref: KORE-CITI-SETTLEMENT-USD-001
+          ssi_ref: KORE-CITI-SETTLEMENT-USD-001
+          nostro_ref: NOSTRO-CITI-USD-001
+          vostro_ref: KORE-CITI-VOSTRO-USD-001
+          liquidity_pool_id: POOL-CITIUS33
+          bank_pairing_id: PAIR-CITIUS33
+          state: ACTIVE
+          edge_node_id: edge-citibank-ny-eastus
+          multi_currency_config: config/vaults/citibank-ny-multi-currency-corridors.yaml
+          vault_pairing_config: config/vaults/citibank-ny-vault-pairing.yaml
+          bank_provision:
+            status: ACTIVE
+            open_banking_sync: true
+            nostro_ref: NOSTRO-CITI-USD-001
+            liquidity_pool_id: POOL-CITIUS33
+            evidence_ref: corridor-bank-accounts.json
+        - swift: IVESZAJJ
+          bank: Investec Bank
+          vault_id: IVESZAJJ_CORRIDOR
+          currency: ZAR
+          account_ref: "50023258486"
+          treasury_account_id: SOV-IVESZAJJ-50023258486
+          ssi_ref: KORE-INV-SETTLEMENT-ZAR-001
+          nostro_ref: NOSTRO-INV-ZAR-001
+          liquidity_pool_id: POOL-IVESZAJJ
+          bank_pairing_id: PAIR-IVESZAJJ
+        - swift: MSNYUS33
+          bank: Morgan Stanley Bank, N.A.
+          vault_id: MSNYUS33_CORRIDOR
+          currency: USD
+          account_ref: "9401238847"
+          treasury_account_id: SOV-MSNYUS33-9401238847
+          ssi_ref: KORE-MS-TREASURY-USD-001
+          nostro_ref: NOSTRO-MS-USD-001
+          liquidity_pool_id: POOL-MSNYUS33
+          bank_pairing_id: PAIR-MSNYUS33
+          vaultPairingConfig: config/vaults/morgan-stanley-treasury-vault-pairing.yaml
+        - swift: TRWIGB22
+          bank: Wise Payments Limited
+          vault_id: TRWIGB22_CORRIDOR
+          currency: GBP
+          account_ref: "92461400"
+          ssi_ref: KORE-WISE-SETTLEMENT-GBP-001
+          nostro_ref: NOSTRO-WISE-GBP-001
+          liquidity_pool_id: POOL-TRWIGB22
+          bank_pairing_id: PAIR-TRWIGB22
+        - swift: REVOGB21
+          bank: Revolut Ltd
+          vault_id: REVOGB21_CORRIDOR
+          currency: GBP
+          account_ref: REVO-SPV-5B-GBP-001
+          ssi_ref: KORE-REVO-SETTLEMENT-GBP-001
+          nostro_ref: NOSTRO-REVO-GBP-001
+          liquidity_pool_id: POOL-REVOGB21
+          bank_pairing_id: PAIR-REVOGB21
+
+      # Thirteen nostro corridors (global activation / UL bridge probe set)
+      nostroCorridors:
+        - swift: CHASUS33
+          vault_id: CHASUS33_CORRIDOR
+          currency: USD
+          account_ref: "595097828"
+          kore_id: KORE-NOSTRO-CHASUS33-USD
+          nostro_ref: NOSTRO-JPM-USD-001
+          ssi_ref: KORE-JPM-USD-CORRIDOR-001
+          liquidity_pool_id: POOL-CHASUS33
+          bank_pairing_id: PAIR-CHASUS33
+        - swift: CITIUS33
+          bank: Citibank, N.A.
+          vault_id: CITIUS33_CORRIDOR
+          currency: USD
+          account_ref: "10958274"
+          kore_id: KORE-NOSTRO-CITIUS33-USD
+          treasury_ref: KORE-CITI-TREASURY-USD-001
+          settlement_ref: KORE-CITI-SETTLEMENT-USD-001
+          nostro_ref: NOSTRO-CITI-USD-001
+          vostro_ref: KORE-CITI-VOSTRO-USD-001
+          ssi_ref: KORE-CITI-SETTLEMENT-USD-001
+          liquidity_pool_id: POOL-CITIUS33
+          bank_pairing_id: PAIR-CITIUS33
+          edge_node_id: edge-citibank-ny-eastus
+        - swift: HSBCHKHH
+          vault_id: HSBCHKHH_CORRIDOR
+          currency: HKD
+          account_ref: "124410986388"
+          kore_id: KORE-NOSTRO-HSBCHKHH-HKD
+          nostro_ref: NOSTRO-HSBC-HKD-001
+          ssi_ref: KORE-HSBC-HK-USD-CORRIDOR-001
+          liquidity_pool_id: POOL-HSBCHKHH
+          bank_pairing_id: PAIR-HSBCHKHH
+        - swift: BARCGB22
+          vault_id: BARCGB22_CORRIDOR
+          currency: GBP
+          account_ref: "20456789"
+          kore_id: KORE-NOSTRO-BARCGB22-GBP
+          nostro_ref: NOSTRO-BARC-GBP-001
+          ssi_ref: KORE-BARCLAYS-GBP-CORRIDOR-001
+          liquidity_pool_id: POOL-BARCGB22
+          bank_pairing_id: PAIR-BARCGB22
+        - swift: BKCHCNBJ
+          vault_id: BKCHCNBJ_CORRIDOR
+          currency: CNY
+          account_ref: "1560706447"
+          kore_id: KORE-NOSTRO-BKCHCNBJ-CNY
+          nostro_ref: NOSTRO-BOC-CNY-001
+          ssi_ref: KORE-BOC-CNY-CORRIDOR-001
+          liquidity_pool_id: POOL-BKCHCNBJ
+          bank_pairing_id: PAIR-BKCHCNBJ
+        - swift: IVESZAJJ
+          vault_id: IVESZAJJ_CORRIDOR
+          currency: ZAR
+          account_ref: "50023258486"
+          kore_id: KORE-NOSTRO-IVESZAJJ-ZAR
+          nostro_ref: NOSTRO-INV-ZAR-001
+          ssi_ref: KORE-INV-SETTLEMENT-ZAR-001
+          liquidity_pool_id: POOL-IVESZAJJ
+          bank_pairing_id: PAIR-IVESZAJJ
+        - swift: SBZAZAJJ
+          vault_id: STANDBANK_ZAR_CORRIDOR
+          currency: ZAR
+          account_ref: "421058796"
+          kore_id: KORE-NOSTRO-SBZAZAJJ-ZAR
+          nostro_ref: NOSTRO-STD-ZAR-001
+          ssi_ref: KORE-STD-SETTLEMENT-ZAR-001
+          liquidity_pool_id: POOL-SBZAZAJJ
+          bank_pairing_id: PAIR-SBZAZAJJ
+        - swift: CABLZAJJ
+          vault_id: CABLZAJJ_CORRIDOR
+          currency: ZAR
+          account_ref: "1560706447"
+          treasury_account_id: SOV-CABLZAJJ-1560706447
+          kore_id: KORE-NOSTRO-CABLZAJJ-ZAR
+          nostro_ref: NOSTRO-CAP-ZAR-001
+          ssi_ref: KORE-CAPITEC-SETTLEMENT-ZAR-001
+          liquidity_pool_id: POOL-CABLZAJJ
+          bank_pairing_id: PAIR-CABLZAJJ
+        - swift: FIRNZAJJ
+          vault_id: FIRNZAJJ_CORRIDOR
+          currency: ZAR
+          account_ref: "62792142095"
+          kore_id: KORE-NOSTRO-FIRNZAJJ-ZAR
+          nostro_ref: NOSTRO-FNB-ZAR-001
+          ssi_ref: KORE-FNB-TREASURY-ZAR-001
+          liquidity_pool_id: POOL-FIRNZAJJ
+          bank_pairing_id: PAIR-FIRNZAJJ
+        - swift: ABSAZAJJ
+          vault_id: ABSAZAJJ_CORRIDOR
+          currency: ZAR
+          account_ref: "4089632001"
+          kore_id: KORE-NOSTRO-ABSAZAJJ-ZAR
+          nostro_ref: NOSTRO-ABSA-ZAR-001
+          ssi_ref: KORE-ABSA-SETTLEMENT-ZAR-001
+          liquidity_pool_id: POOL-ABSAZAJJ
+          bank_pairing_id: PAIR-ABSAZAJJ
+        - swift: EBILAEAD
+          vault_id: EBILAEAD_CORRIDOR
+          currency: AED
+          account_ref: "1017889456"
+          kore_id: KORE-NOSTRO-EBILAEAD-AED
+          nostro_ref: NOSTRO-ENBD-AED-001
+          ssi_ref: KORE-ENBD-AED-CORRIDOR-001
+          liquidity_pool_id: POOL-EBILAEAD
+          bank_pairing_id: PAIR-EBILAEAD
+        - swift: BPMOIT22
+          vault_id: BPMOIT22_CORRIDOR
+          currency: EUR
+          account_ref: IT60X0538712900000000123456
+          kore_id: KORE-NOSTRO-BPMOIT22-EUR
+          nostro_ref: NOSTRO-BPER-EUR-001
+          ssi_ref: KORE-BPER-EUR-CORRIDOR-001
+          liquidity_pool_id: POOL-BPMOIT22
+          bank_pairing_id: PAIR-BPMOIT22
+        - swift: ABNGZAJJ
+          vault_id: ABNGZAJJ_CORRIDOR
+          currency: ZAR
+          account_ref: "4105060001"
+          kore_id: KORE-NOSTRO-ABNGZAJJ-ZAR
+          nostro_ref: NOSTRO-ACCESS-ZAR-001
+          ssi_ref: KORE-ACCESS-SETTLEMENT-ZAR-001
+          liquidity_pool_id: POOL-ABNGZAJJ
+          bank_pairing_id: PAIR-ABNGZAJJ
+        - swift: NEDSZAJJ
+          vault_id: NEDSZAJJ_CORRIDOR
+          currency: ZAR
+          account_ref: "19870727451"
+          treasury_account_id: SOV-NEDSZAJJ-19870727451
+          kore_id: KORE-NOSTRO-NEDSZAJJ-ZAR
+          nostro_ref: NOSTRO-NED-ZAR-001
+          ssi_ref: KORE-NEDBANK-SETTLEMENT-ZAR-001
+          liquidity_pool_id: POOL-NEDSZAJJ
+          bank_pairing_id: PAIR-NEDSZAJJ
+        # TODO: host account from bank onboarding
+        - swift: AFRCZAJJ
+          bank: African Bank Limited
+          vault_id: AFRCZAJJ_CORRIDOR
+          currency: ZAR
+          account_ref: ""
+          kore_id: KORE-NOSTRO-AFRCZAJJ-ZAR
+          nostro_ref: NOSTRO-AFR-ZAR-001
+          ssi_ref: KORE-AFRICAN-BANK-SETTLEMENT-ZAR-001
+          liquidity_pool_id: POOL-AFRCZAJJ
+          bank_pairing_id: PAIR-AFRCZAJJ
+          stub_status: PENDING_ONBOARDING
+        # TODO: host account from bank onboarding
+        - swift: CBZAZAJJ
+          bank: TymeBank Limited
+          vault_id: CBZAZAJJ_CORRIDOR
+          currency: ZAR
+          account_ref: "6789101001"
+          kore_id: KORE-NOSTRO-CBZAZAJJ-ZAR
+          nostro_ref: NOSTRO-TYME-ZAR-001
+          ssi_ref: KORE-TYMEBANK-SETTLEMENT-ZAR-001
+          liquidity_pool_id: POOL-CBZAZAJJ
+          bank_pairing_id: PAIR-CBZAZAJJ
+        # TODO: host account from bank onboarding
+        - swift: DISCZAJJ
+          vault_id: DISCZAJJ_CORRIDOR
+          currency: ZAR
+          account_ref: ""
+          kore_id: KORE-NOSTRO-DISCZAJJ-ZAR
+          nostro_ref: NOSTRO-DISC-ZAR-001
+          ssi_ref: KORE-DISCOVERY-SETTLEMENT-ZAR-001
+          liquidity_pool_id: POOL-DISCZAJJ
+          bank_pairing_id: PAIR-DISCZAJJ
+        # TODO: host account from bank onboarding
+        - swift: BIDVZAJJ
+          vault_id: BIDVZAJJ_CORRIDOR
+          currency: ZAR
+          account_ref: ""
+          kore_id: KORE-NOSTRO-BIDVZAJJ-ZAR
+          nostro_ref: NOSTRO-BIDVEST-ZAR-001
+          ssi_ref: KORE-BIDVEST-SETTLEMENT-ZAR-001
+          liquidity_pool_id: POOL-BIDVZAJJ
+          bank_pairing_id: PAIR-BIDVZAJJ
+        # TODO: host account from bank onboarding
+        - swift: GRIDZAJJ
+          vault_id: GRIDZAJJ_CORRIDOR
+          currency: ZAR
+          account_ref: ""
+          kore_id: KORE-NOSTRO-GRIDZAJJ-ZAR
+          nostro_ref: NOSTRO-GRINDROD-ZAR-001
+          ssi_ref: KORE-GRINDROD-SETTLEMENT-ZAR-001
+          liquidity_pool_id: POOL-GRIDZAJJ
+          bank_pairing_id: PAIR-GRIDZAJJ
+        # TODO: host account from bank onboarding
+        - swift: SASFZAJJ
+          vault_id: SASFZAJJ_CORRIDOR
+          currency: ZAR
+          account_ref: ""
+          kore_id: KORE-NOSTRO-SASFZAJJ-ZAR
+          nostro_ref: NOSTRO-SASFIN-ZAR-001
+          ssi_ref: KORE-SASFIN-SETTLEMENT-ZAR-001
+          liquidity_pool_id: POOL-SASFZAJJ
+          bank_pairing_id: PAIR-SASFZAJJ
+        # TODO: host account from bank onboarding
+        - swift: LISAZAJJ
+          vault_id: LISAZAJJ_CORRIDOR
+          currency: ZAR
+          account_ref: ""
+          kore_id: KORE-NOSTRO-LISAZAJJ-ZAR
+          nostro_ref: NOSTRO-MERCANTILE-ZAR-001
+          ssi_ref: KORE-MERCANTILE-SETTLEMENT-ZAR-001
+          liquidity_pool_id: POOL-LISAZAJJ
+          bank_pairing_id: PAIR-LISAZAJJ
+        # TODO: host account from bank onboarding
+        - swift: UBANZAJJ
+          vault_id: UBANZAJJ_CORRIDOR
+          currency: ZAR
+          account_ref: ""
+          kore_id: KORE-NOSTRO-UBANZAJJ-ZAR
+          nostro_ref: NOSTRO-UBANK-ZAR-001
+          ssi_ref: KORE-UBANK-SETTLEMENT-ZAR-001
+          liquidity_pool_id: POOL-UBANZAJJ
+          bank_pairing_id: PAIR-UBANZAJJ
+        # TODO: host account from bank onboarding
+        - swift: EMLMZAJJ
+          vault_id: EMLMZAJJ_CORRIDOR
+          currency: ZAR
+          account_ref: ""
+          kore_id: KORE-NOSTRO-EMLMZAJJ-ZAR
+          nostro_ref: NOSTRO-EML-ZAR-001
+          ssi_ref: KORE-EML-MUTUAL-SETTLEMENT-ZAR-001
+          liquidity_pool_id: POOL-EMLMZAJJ
+          bank_pairing_id: PAIR-EMLMZAJJ
+        # TODO: host account from bank onboarding
+        - swift: ITHLZAJJ
+          vault_id: ITHLZAJJ_CORRIDOR
+          currency: ZAR
+          account_ref: ""
+          kore_id: KORE-NOSTRO-ITHLZAJJ-ZAR
+          nostro_ref: NOSTRO-ITHALA-ZAR-001
+          ssi_ref: KORE-ITHALA-SETTLEMENT-ZAR-001
+          liquidity_pool_id: POOL-ITHLZAJJ
+          bank_pairing_id: PAIR-ITHLZAJJ
+        # TODO: host account from bank onboarding
+        - swift: SLIBZAJJ
+          vault_id: SLIBZAJJ_CORRIDOR
+          currency: ZAR
+          account_ref: ""
+          kore_id: KORE-NOSTRO-SLIBZAJJ-ZAR
+          nostro_ref: NOSTRO-STANLIB-ZAR-001
+          ssi_ref: KORE-STANLIB-SETTLEMENT-ZAR-001
+          liquidity_pool_id: POOL-SLIBZAJJ
+          bank_pairing_id: PAIR-SLIBZAJJ
+
+      hubToCorridors:
+        - pairing_id: SOVEREIGN-ACTIVATED-CORRIDOR-VAULT-001
+          from_vault_id: FNB_ZAR_NOMFC_PRIMARY
+          to_vault_id: STANDBANK_ZAR_CORRIDOR
+          direction: HUB_TO_CORRIDOR
+          settlement_mode: T+0
+          sender_bic: FIRNZAJJ
+          receiver_bic: SBZAZAJJ
+          emergency_payroll_primary: true
+        - pairing_id: SOVEREIGN-ACTIVATED-CORRIDOR-VAULT-001
+          from_vault_id: FNB_ZAR_NOMFC_PRIMARY
+          to_vault_id: FIRNZAJJ_CORRIDOR
+          direction: HUB_TO_CORRIDOR
+          settlement_mode: T+0
+          sender_bic: FIRNZAJJ
+          receiver_bic: FIRNZAJJ
+        - pairing_id: SOVEREIGN-ACTIVATED-CORRIDOR-VAULT-001
+          from_vault_id: FNB_ZAR_NOMFC_PRIMARY
+          to_vault_id: ABSAZAJJ_CORRIDOR
+          direction: HUB_TO_CORRIDOR
+          settlement_mode: T+0
+          sender_bic: FIRNZAJJ
+          receiver_bic: ABSAZAJJ
+        - pairing_id: SOVEREIGN-ACTIVATED-CORRIDOR-VAULT-001
+          from_vault_id: FNB_ZAR_NOMFC_PRIMARY
+          to_vault_id: CITIUS33_CORRIDOR
+          direction: HUB_TO_CORRIDOR
+          settlement_mode: T+0
+          sender_bic: FIRNZAJJ
+          receiver_bic: CITIUS33
+          currency: USD
+        - pairing_id: SOVEREIGN-ACTIVATED-CORRIDOR-VAULT-001
+          from_vault_id: FNB_ZAR_NOMFC_PRIMARY
+        - pairing_id: SOVEREIGN-ACTIVATED-CORRIDOR-VAULT-001
+          from_vault_id: FNB_ZAR_NOMFC_PRIMARY
+        - pairing_id: SOVEREIGN-ACTIVATED-CORRIDOR-VAULT-001
+          from_vault_id: FNB_ZAR_NOMFC_PRIMARY
+        - pairing_id: SOVEREIGN-ACTIVATED-CORRIDOR-VAULT-001
+          from_vault_id: FNB_ZAR_NOMFC_PRIMARY
+          to_vault_id: IVESZAJJ_CORRIDOR
+          direction: HUB_TO_CORRIDOR
+          settlement_mode: T+0
+          sender_bic: FIRNZAJJ
+          receiver_bic: IVESZAJJ
+        - pairing_id: SOVEREIGN-ACTIVATED-CORRIDOR-VAULT-001
+          from_vault_id: FNB_ZAR_NOMFC_PRIMARY
+          to_vault_id: MSNYUS33_CORRIDOR
+          direction: HUB_TO_CORRIDOR
+          settlement_mode: T+0
+          sender_bic: FIRNZAJJ
+          receiver_bic: MSNYUS33
+        - pairing_id: SOVEREIGN-ACTIVATED-CORRIDOR-VAULT-001
+          from_vault_id: FNB_ZAR_NOMFC_PRIMARY
+          to_vault_id: TRWIGB22_CORRIDOR
+          direction: HUB_TO_CORRIDOR
+          settlement_mode: T+0
+          sender_bic: FIRNZAJJ
+          receiver_bic: TRWIGB22
+        - pairing_id: SOVEREIGN-ACTIVATED-CORRIDOR-VAULT-001
+          from_vault_id: FNB_ZAR_NOMFC_PRIMARY
+          to_vault_id: REVOGB21_CORRIDOR
+          direction: HUB_TO_CORRIDOR
+          settlement_mode: T+0
+          sender_bic: FIRNZAJJ
+          receiver_bic: REVOGB21
+        - pairing_id: SOVEREIGN-ACTIVATED-CORRIDOR-VAULT-001
+          from_vault_id: FNB_ZAR_NOMFC_PRIMARY
+          to_vault_id: CHASUS33_CORRIDOR
+          direction: HUB_TO_CORRIDOR
+          settlement_mode: T+0
+          sender_bic: FIRNZAJJ
+          receiver_bic: CHASUS33
+        - pairing_id: SOVEREIGN-ACTIVATED-CORRIDOR-VAULT-001
+          from_vault_id: FNB_ZAR_NOMFC_PRIMARY
+          to_vault_id: HSBCHKHH_CORRIDOR
+          direction: HUB_TO_CORRIDOR
+          settlement_mode: T+0
+          sender_bic: FIRNZAJJ
+          receiver_bic: HSBCHKHH
+        - pairing_id: SOVEREIGN-ACTIVATED-CORRIDOR-VAULT-001
+          from_vault_id: FNB_ZAR_NOMFC_PRIMARY
+          to_vault_id: BARCGB22_CORRIDOR
+          direction: HUB_TO_CORRIDOR
+          settlement_mode: T+0
+          sender_bic: FIRNZAJJ
+          receiver_bic: BARCGB22
+        - pairing_id: SOVEREIGN-ACTIVATED-CORRIDOR-VAULT-001
+          from_vault_id: FNB_ZAR_NOMFC_PRIMARY
+          to_vault_id: BKCHCNBJ_CORRIDOR
+          direction: HUB_TO_CORRIDOR
+          settlement_mode: T+0
+          sender_bic: FIRNZAJJ
+          receiver_bic: BKCHCNBJ
+        - pairing_id: SOVEREIGN-ACTIVATED-CORRIDOR-VAULT-001
+          from_vault_id: FNB_ZAR_NOMFC_PRIMARY
+          to_vault_id: CABLZAJJ_CORRIDOR
+          direction: HUB_TO_CORRIDOR
+          settlement_mode: T+0
+          sender_bic: FIRNZAJJ
+          receiver_bic: CABLZAJJ
+        - pairing_id: SOVEREIGN-ACTIVATED-CORRIDOR-VAULT-001
+          from_vault_id: FNB_ZAR_NOMFC_PRIMARY
+          to_vault_id: EBILAEAD_CORRIDOR
+          direction: HUB_TO_CORRIDOR
+          settlement_mode: T+0
+          sender_bic: FIRNZAJJ
+          receiver_bic: EBILAEAD
+        - pairing_id: SOVEREIGN-ACTIVATED-CORRIDOR-VAULT-001
+          from_vault_id: FNB_ZAR_NOMFC_PRIMARY
+          to_vault_id: BPMOIT22_CORRIDOR
+          direction: HUB_TO_CORRIDOR
+          settlement_mode: T+0
+          sender_bic: FIRNZAJJ
+          receiver_bic: BPMOIT22
+        - pairing_id: SOVEREIGN-ACTIVATED-CORRIDOR-VAULT-001
+          from_vault_id: FNB_ZAR_NOMFC_PRIMARY
+          to_vault_id: ABNGZAJJ_CORRIDOR
+          direction: HUB_TO_CORRIDOR
+          settlement_mode: T+0
+          sender_bic: FIRNZAJJ
+          receiver_bic: ABNGZAJJ
+        - pairing_id: SOVEREIGN-ACTIVATED-CORRIDOR-VAULT-001
+          from_vault_id: FNB_ZAR_NOMFC_PRIMARY
+          to_vault_id: NEDSZAJJ_CORRIDOR
+          direction: HUB_TO_CORRIDOR
+          settlement_mode: T+0
+          sender_bic: FIRNZAJJ
+          receiver_bic: NEDSZAJJ
+        - pairing_id: SOVEREIGN-ACTIVATED-CORRIDOR-VAULT-001
+          from_vault_id: FNB_ZAR_NOMFC_PRIMARY
+          to_vault_id: AFRCZAJJ_CORRIDOR
+          direction: HUB_TO_CORRIDOR
+          settlement_mode: T+0
+          sender_bic: FIRNZAJJ
+          receiver_bic: AFRCZAJJ
+        - pairing_id: SOVEREIGN-ACTIVATED-CORRIDOR-VAULT-001
+          from_vault_id: FNB_ZAR_NOMFC_PRIMARY
+          to_vault_id: CBZAZAJJ_CORRIDOR
+          direction: HUB_TO_CORRIDOR
+          settlement_mode: T+0
+          sender_bic: FIRNZAJJ
+          receiver_bic: CBZAZAJJ
+        - pairing_id: SOVEREIGN-ACTIVATED-CORRIDOR-VAULT-001
+          from_vault_id: FNB_ZAR_NOMFC_PRIMARY
+          to_vault_id: DISCZAJJ_CORRIDOR
+          direction: HUB_TO_CORRIDOR
+          settlement_mode: T+0
+          sender_bic: FIRNZAJJ
+          receiver_bic: DISCZAJJ
+        - pairing_id: SOVEREIGN-ACTIVATED-CORRIDOR-VAULT-001
+          from_vault_id: FNB_ZAR_NOMFC_PRIMARY
+          to_vault_id: BIDVZAJJ_CORRIDOR
+          direction: HUB_TO_CORRIDOR
+          settlement_mode: T+0
+          sender_bic: FIRNZAJJ
+          receiver_bic: BIDVZAJJ
+        - pairing_id: SOVEREIGN-ACTIVATED-CORRIDOR-VAULT-001
+          from_vault_id: FNB_ZAR_NOMFC_PRIMARY
+          to_vault_id: GRIDZAJJ_CORRIDOR
+          direction: HUB_TO_CORRIDOR
+          settlement_mode: T+0
+          sender_bic: FIRNZAJJ
+          receiver_bic: GRIDZAJJ
+        - pairing_id: SOVEREIGN-ACTIVATED-CORRIDOR-VAULT-001
+          from_vault_id: FNB_ZAR_NOMFC_PRIMARY
+          to_vault_id: SASFZAJJ_CORRIDOR
+          direction: HUB_TO_CORRIDOR
+          settlement_mode: T+0
+          sender_bic: FIRNZAJJ
+          receiver_bic: SASFZAJJ
+        - pairing_id: SOVEREIGN-ACTIVATED-CORRIDOR-VAULT-001
+          from_vault_id: FNB_ZAR_NOMFC_PRIMARY
+          to_vault_id: LISAZAJJ_CORRIDOR
+          direction: HUB_TO_CORRIDOR
+          settlement_mode: T+0
+          sender_bic: FIRNZAJJ
+          receiver_bic: LISAZAJJ
+        - pairing_id: SOVEREIGN-ACTIVATED-CORRIDOR-VAULT-001
+          from_vault_id: FNB_ZAR_NOMFC_PRIMARY
+          to_vault_id: UBANZAJJ_CORRIDOR
+          direction: HUB_TO_CORRIDOR
+          settlement_mode: T+0
+          sender_bic: FIRNZAJJ
+          receiver_bic: UBANZAJJ
+        - pairing_id: SOVEREIGN-ACTIVATED-CORRIDOR-VAULT-001
+          from_vault_id: FNB_ZAR_NOMFC_PRIMARY
+          to_vault_id: EMLMZAJJ_CORRIDOR
+          direction: HUB_TO_CORRIDOR
+          settlement_mode: T+0
+          sender_bic: FIRNZAJJ
+          receiver_bic: EMLMZAJJ
+        - pairing_id: SOVEREIGN-ACTIVATED-CORRIDOR-VAULT-001
+          from_vault_id: FNB_ZAR_NOMFC_PRIMARY
+          to_vault_id: ITHLZAJJ_CORRIDOR
+          direction: HUB_TO_CORRIDOR
+          settlement_mode: T+0
+          sender_bic: FIRNZAJJ
+          receiver_bic: ITHLZAJJ
+        - pairing_id: SOVEREIGN-ACTIVATED-CORRIDOR-VAULT-001
+          from_vault_id: FNB_ZAR_NOMFC_PRIMARY
+          to_vault_id: SLIBZAJJ_CORRIDOR
+          direction: HUB_TO_CORRIDOR
+          settlement_mode: T+0
+          sender_bic: FIRNZAJJ
+          receiver_bic: SLIBZAJJ
+
+      coreLedgerPairing:
+        signatoryName: Bryan Maiden
+        signatureAccountId: KORE-OPS-1-STD
+        signatureAccountNumber: "000411071"
+        treasuryAccountId: SOV-SBZAZAJJ-421058796
+        treasuryAccountNumber: "421058796"
+        treasuryVaultId: STANDBANK_ZAR_CORRIDOR
+        swiftCode: SBZAZAJJ
+        linkMode: TREASURY_SIGNATURE_PAIR
+        apiStep: /api/v1/admin/treasury/link-account
+        pairingConfig: config/coreledger/bryan-maiden-standard-treasury-pairing.yaml
+
+      authorisers:
+        ceo: Bryan Maiden
+        cfo_primary: Zaheer Sheikh
+        four_signatory_quorum: Vector Zulu 4-signatory
+    sovereign-four-bank-vault-pairing.yaml: |2
+
+      # Sovereign four-bank hub/corridor vault pairing (SBZAZAJJ, FIRNZAJJ, ABSAZAJJ, CITIUS33)
+      # Pattern: emergency-payroll-sovereign-vault-pairing.yaml - payroll hub FNB -> corridor banks
+      # Full activated set: config/vaults/sovereign-activated-corridor-vault-pairing.yaml
+      version: "1.0.0"
+      pairingId: SOVEREIGN-FOUR-BANK-VAULT-PAIRING-001
+      activatedCorridorRegistry: config/vaults/sovereign-activated-corridor-vault-pairing.yaml
+      emergencyPayrollPairingId: EMERGENCY-PAYROLL-SOVEREIGN-VAULT-001
+      mode: FAIL_CLOSED
+      tag: SOVEREIGN_GLOBAL
+
+      vaults:
+        - vault_id: FNB_ZAR_NOMFC_PRIMARY
+          currency: ZAR
+          role: payroll_origin
+          state: ACTIVE
+          entity: The 4one7 Movement NPO
+          trading_as: NOMFC
+          ssi_ref: KORE-FNB-TREASURY-ZAR-001
+          bank_name: First National Bank
+          bic: FIRNZAJJ
+          account_ref: "62792142095"
+          corridor_id: FIRNZAJJ_CORRIDOR
+          liquidity_pool_id: POOL-FIRNZAJJ
+
+        - vault_id: STANDBANK_ZAR_CORRIDOR
+          currency: ZAR
+          role: payroll_execution_corridor
+          state: ACTIVE
+          ssi_ref: KORE-STD-SETTLEMENT-ZAR-001
+          swift_bic: SBZAZAJJ
+          bank_name: Standard Bank
+          account_ref: "421058796"
+          treasury_account_id: SOV-SBZAZAJJ-421058796
+          rails:
+            - RTGS
+            - EFT
+          liquidity_pool_id: POOL-SBZAZAJJ
+          overdraft_limit_zar: 50000000
+
+        - vault_id: ABSAZAJJ_CORRIDOR
+          currency: ZAR
+          role: settlement_corridor
+          state: ACTIVE
+          ssi_ref: KORE-ABSA-SETTLEMENT-ZAR-001
+          swift_bic: ABSAZAJJ
+          bank_name: Absa Bank
+          account_ref: "4110296083"
+          rails:
+            - RTGS
+            - EFT
+          liquidity_pool_id: POOL-ABSAZAJJ
+          overdraft_limit_zar: 50000000
+
+        - vault_id: CITIUS33_USD_CORRIDOR
+          currency: USD
+          role: international_corridor
+          state: ACTIVE
+          ssi_ref: KORE-CITI-SETTLEMENT-USD-001
+          settlement_ref: KORE-CITI-SETTLEMENT-USD-001
+          treasury_ref: KORE-CITI-TREASURY-USD-001
+          nostro_ref: NOSTRO-CITI-USD-001
+          vostro_ref: KORE-CITI-VOSTRO-USD-001
+          swift_bic: CITIUS33
+          bank_name: Citibank, N.A.
+          account_ref: "10958274"
+          treasury_account_id: SOV-CITIUS33-USD-TREASURY
+          settlement_account_id: SOV-CITIUS33-USD-SETTLEMENT
+          nostro_account_id: SOV-CITIUS33-10958274
+          vostro_account_id: SOV-CITIUS33-USD-VOSTRO
+          edge_node_id: edge-citibank-ny-eastus
+          rails:
+            - FEDWIRE
+            - SWIFT_GPI
+          liquidity_pool_id: POOL-CITIUS33-USD
+          overdraft_limit_usd: 100000000
+
+        - vault_id: CITIUS33_ZAR_CORRIDOR
+          currency: ZAR
+          role: international_corridor
+          state: ACTIVE
+          ssi_ref: KORE-CITI-SETTLEMENT-ZAR-001
+          swift_bic: CITIUS33
+          bank_name: Citibank, N.A.
+          account_ref: "1095827501"
+          treasury_account_id: SOV-CITIUS33-ZAR-TREASURY
+          settlement_account_id: SOV-CITIUS33-ZAR-SETTLEMENT
+          nostro_account_id: SOV-CITIUS33-ZAR-1095827501
+          liquidity_pool_id: POOL-CITIUS33-ZAR
+
+        - vault_id: CITIUS33_EUR_CORRIDOR
+          currency: EUR
+          role: international_corridor
+          state: ACTIVE
+          ssi_ref: KORE-CITI-SETTLEMENT-EUR-001
+          swift_bic: CITIUS33
+          bank_name: Citibank, N.A.
+          account_ref: "1095827502"
+          treasury_account_id: SOV-CITIUS33-EUR-TREASURY
+          settlement_account_id: SOV-CITIUS33-EUR-SETTLEMENT
+          nostro_account_id: SOV-CITIUS33-EUR-1095827502
+          liquidity_pool_id: POOL-CITIUS33-EUR
+
+        - vault_id: CITIUS33_GBP_CORRIDOR
+          currency: GBP
+          role: international_corridor
+          state: ACTIVE
+          ssi_ref: KORE-CITI-SETTLEMENT-GBP-001
+          swift_bic: CITIUS33
+          bank_name: Citibank, N.A.
+          account_ref: "1095827503"
+          treasury_account_id: SOV-CITIUS33-GBP-TREASURY
+          settlement_account_id: SOV-CITIUS33-GBP-SETTLEMENT
+          nostro_account_id: SOV-CITIUS33-GBP-1095827503
+          liquidity_pool_id: POOL-CITIUS33-GBP
+
+        - vault_id: FIRNZAJJ_CORRIDOR
+          currency: ZAR
+          role: settlement_corridor
+          state: ACTIVE
+          ssi_ref: KORE-FNB-TREASURY-ZAR-001
+          swift_bic: FIRNZAJJ
+          bank_name: First National Bank
+          account_ref: "62792142095"
+          treasury_account_id: SOV-FIRNZAJJ-62792142095
+          nostro_ref: NOSTRO-FNB-ZAR-001
+          liquidity_pool_id: POOL-FIRNZAJJ
+
+      hubToCorridors:
+        - pairing_id: SOVEREIGN-FOUR-BANK-VAULT-PAIRING-001
+          from_vault_id: FNB_ZAR_NOMFC_PRIMARY
+          to_vault_id: STANDBANK_ZAR_CORRIDOR
+          direction: HUB_TO_CORRIDOR
+          settlement_mode: T+0
+          sender_bic: FIRNZAJJ
+          receiver_bic: SBZAZAJJ
+        - pairing_id: SOVEREIGN-FOUR-BANK-VAULT-PAIRING-001
+          from_vault_id: FNB_ZAR_NOMFC_PRIMARY
+          to_vault_id: ABSAZAJJ_CORRIDOR
+          direction: HUB_TO_CORRIDOR
+          settlement_mode: T+0
+          sender_bic: FIRNZAJJ
+          receiver_bic: ABSAZAJJ
+
+      coreLedgerPairing:
+        signatoryName: Bryan Maiden
+        signatureAccountId: KORE-OPS-1-STD
+        signatureAccountNumber: "000411071"
+        treasuryAccountId: SOV-SBZAZAJJ-421058796
+        treasuryAccountNumber: "421058796"
+        treasuryVaultId: STANDBANK_ZAR_CORRIDOR
+        swiftCode: SBZAZAJJ
+        linkMode: TREASURY_SIGNATURE_PAIR
+        apiStep: /api/v1/admin/treasury/link-account
+        pairingConfig: config/coreledger/bryan-maiden-standard-treasury-pairing.yaml
+
+      rails:
+        za_local:
+          rail: SAMOS_RTGS
+          settlementMethod: RTGS
+          clearingSystem: SAMOS
+          settlementCycle: T+0
+
+      authorisers:
+        ceo: Bryan Maiden
+        cfo_primary: Zaheer Sheikh
+        four_signatory_quorum: Vector Zulu 4-signatory
+        bank_officers: welcome_pack_officer_1_and_2
+    wise-revolut-vault-pairing.yaml: |2
+
+      # Wise (TRWIGB22) + Revolut (REVOGB21) EMEA fintech corridor vault pairing
+      version: "1.0.0"
+      pairingId: WISE-REVOLUT-VAULT-PAIRING-001
+      parentPairingId: SOVEREIGN-ACTIVATED-CORRIDOR-VAULT-001
+      emergencyPayrollPairingId: EMERGENCY-PAYROLL-SOVEREIGN-VAULT-001
+      mode: FAIL_CLOSED
+      tag: SOVEREIGN_WISE_REVOLUT
+
+      vaults:
+        - vault_id: FNB_ZAR_NOMFC_PRIMARY
+          currency: ZAR
+          role: payroll_origin
+          state: ACTIVE
+          ssi_ref: KORE-FNB-TREASURY-ZAR-001
+          bic: FIRNZAJJ
+          account_ref: "62792142095"
+
+        - vault_id: TRWIGB22_CORRIDOR
+          currency: GBP
+          role: emea_fintech_corridor
+          state: ACTIVE
+          ssi_ref: KORE-WISE-SETTLEMENT-GBP-001
+          swift_bic: TRWIGB22
+          bank_name: Wise Payments Limited
+          account_ref: WISE-SPV-5B-GBP-001
+          nostro_ref: NOSTRO-WISE-GBP-001
+          liquidity_pool_id: POOL-TRWIGB22
+          rails:
+            - SWIFT
+            - SEPA
+            - FPS
+            - OPEN_BANKING
+
+        - vault_id: REVOGB21_CORRIDOR
+          currency: GBP
+          role: emea_fintech_corridor
+          state: ACTIVE
+          ssi_ref: KORE-REVO-SETTLEMENT-GBP-001
+          swift_bic: REVOGB21
+          bank_name: Revolut Ltd
+          account_ref: REVO-SPV-5B-GBP-001
+          nostro_ref: NOSTRO-REVO-GBP-001
+          liquidity_pool_id: POOL-REVOGB21
+          rails:
+            - SWIFT
+            - SEPA
+            - FPS
+            - OPEN_BANKING
+
+      hubToCorridors:
+        - pairing_id: WISE-REVOLUT-VAULT-PAIRING-001
+          from_vault_id: FNB_ZAR_NOMFC_PRIMARY
+          to_vault_id: TRWIGB22_CORRIDOR
+          direction: HUB_TO_CORRIDOR
+          settlement_mode: T+0
+          sender_bic: FIRNZAJJ
+          receiver_bic: TRWIGB22
+          bank_pairing_id: PAIR-TRWIGB22
+        - pairing_id: WISE-REVOLUT-VAULT-PAIRING-001
+          from_vault_id: FNB_ZAR_NOMFC_PRIMARY
+          to_vault_id: REVOGB21_CORRIDOR
+          direction: HUB_TO_CORRIDOR
+          settlement_mode: T+0
+          sender_bic: FIRNZAJJ
+          receiver_bic: REVOGB21
+          bank_pairing_id: PAIR-REVOGB21
+
+      coreLedgerPairing:
+        signatoryName: Bryan Maiden
+        bryanMaidenTreasuryConfig: config/coreledger/bryan-maiden-standard-treasury-pairing.yaml
+        linkMode: TREASURY_SIGNATURE_PAIR
+
+      authorisers:
+        ceo: Bryan Maiden
+=======
     bryan-maiden-standard-treasury-pairing.yaml: "\n# Bryan Maiden CEO signature account -> Standard Bank sovereign treasury (vault mount path)\n# Canonical copy also at config/coreledger/bryan-maiden-standard-treasury-pairing.yaml\nversion: \"1.0.0\"\npairingId: BRYAN-MAIDEN-STD-TREASURY-001\nsignatory:\n  name: Bryan Maiden\n  role: CEO\n  authority: Bryan Maiden CEO\nsignatureAccount:\n  accountId: KORE-OPS-1-STD\n  accountNumber: \"000411071\"\n  bank: Standard Bank of South Africa\n  swiftCode: SBZAZAJJ\n  currency: ZAR\n  status: ACTIVE\ntreasuryAccount:\n  accountId: \"\"\n  accountNumber: \"\"\n  vaultId: STANDBANK_ZAR_CORRIDOR\n  ssiRef: KORE-STD-SETTLEMENT-ZAR-001\n  accountTier: SOVEREIGN_CORRIDOR\n  status: ACTIVE\npairing:\n  direction: SIGNATURE_TO_TREASURY\n  settlementMode: T+0\n  sweepEnabled: true\n  autoReconciliation: true\n  coreLedgerEndpoint: /api/v1/admin/treasury/link-account\n  vaultPairingConfig: config/vaults/sovereign-activated-corridor-vault-pairing.yaml\n  emergencyPayrollConfig: config/vaults/emergency-payroll-sovereign-vault-pairing.yaml\n  fourBankVaultConfig: config/vaults/sovereign-four-bank-vault-pairing.yaml\n"
     citibank-ny-multi-currency-corridors.yaml: "\n# Citibank New York - sovereign corridors (BIC CITIUS33), USD/ZAR/EUR/GBP\nversion: \"1.0.0\"\npairingId: CITIBANK-NY-SOVEREIGN-001\nbic: CITIUS33\nbank: Citibank, N.A.\njurisdictionLabel: NAM\nedgeNodeId: edge-citibank-ny-eastus\nazureRegion: eastus\nhubVaultId: FNB_ZAR_NOMFC_PRIMARY\nhubBic: FIRNZAJJ\nvaultPairingConfig: config/vaults/citibank-ny-vault-pairing.yaml\naccountProfile: config/accounts/citibank.yaml\nbankAccountsRef: config/accounts/_bank_accounts_citibank.yaml\n\ncorridors:\n  - currency: USD\n    vault_id: CITIUS33_USD_CORRIDOR\n    legacy_vault_id: CITIUS33_CORRIDOR\n    account_ref: \"10958274\"\n    treasury_account_id: SOV-CITIUS33-USD-TREASURY\n    settlement_account_id: SOV-CITIUS33-USD-SETTLEMENT\n    nostro_account_id: SOV-CITIUS33-10958274\n    vostro_account_id: SOV-CITIUS33-USD-VOSTRO\n    treasury_ref: KORE-CITI-TREASURY-USD-001\n    settlement_ref: KORE-CITI-SETTLEMENT-USD-001\n    posting_ref: KORE-CITI-POSTING-USD-001\n    queue_ref: KORE-CITI-QUEUE-USD-001\n    nostro_ref: NOSTRO-CITI-USD-001\n    vostro_ref: KORE-CITI-VOSTRO-USD-001\n    ssi_ref: KORE-CITI-SETTLEMENT-USD-001\n    liquidity_pool_id: POOL-CITIUS33-USD\n    bank_pairing_id: PAIR-CITIUS33-USD\n    rtgs: Fedwire\n    state: ACTIVE\n    peer_edge_id: edge-usa-eastus\n\n  - currency: ZAR\n    vault_id: CITIUS33_ZAR_CORRIDOR\n    account_ref: \"1095827501\"\n    treasury_account_id: SOV-CITIUS33-ZAR-TREASURY\n    settlement_account_id: SOV-CITIUS33-ZAR-SETTLEMENT\n    nostro_account_id: SOV-CITIUS33-ZAR-1095827501\n    vostro_account_id: SOV-CITIUS33-ZAR-VOSTRO\n    treasury_ref: KORE-CITI-TREASURY-ZAR-001\n    settlement_ref: KORE-CITI-SETTLEMENT-ZAR-001\n    posting_ref: KORE-CITI-POSTING-ZAR-001\n    queue_ref: KORE-CITI-QUEUE-ZAR-001\n    nostro_ref: NOSTRO-CITI-ZAR-001\n    vostro_ref: KORE-CITI-VOSTRO-ZAR-001\n    ssi_ref: KORE-CITI-SETTLEMENT-ZAR-001\n    liquidity_pool_id: POOL-CITIUS33-ZAR\n    bank_pairing_id: PAIR-CITIUS33-ZAR\n    counterparty_vault_id: FIRNZAJJ_CORRIDOR\n    rtgs: SWIFT\n    state: ACTIVE\n    peer_edge_id: edge-usa-eastus\n\n  - currency: EUR\n    vault_id: CITIUS33_EUR_CORRIDOR\n    account_ref: \"1095827502\"\n    treasury_account_id: SOV-CITIUS33-EUR-TREASURY\n    settlement_account_id: SOV-CITIUS33-EUR-SETTLEMENT\n    nostro_account_id: SOV-CITIUS33-EUR-1095827502\n    vostro_account_id: SOV-CITIUS33-EUR-VOSTRO\n    treasury_ref: KORE-CITI-TREASURY-EUR-001\n    settlement_ref: KORE-CITI-SETTLEMENT-EUR-001\n    posting_ref: KORE-CITI-POSTING-EUR-001\n    queue_ref: KORE-CITI-QUEUE-EUR-001\n    nostro_ref: NOSTRO-CITI-EUR-001\n    vostro_ref: KORE-CITI-VOSTRO-EUR-001\n    ssi_ref: KORE-CITI-SETTLEMENT-EUR-001\n    liquidity_pool_id: POOL-CITIUS33-EUR\n    bank_pairing_id: PAIR-CITIUS33-EUR\n    counterparty_vault_id: BPMOIT22_CORRIDOR\n    rtgs: SWIFT\n    state: ACTIVE\n    peer_edge_id: edge-usa-eastus\n\n  - currency: GBP\n    vault_id: CITIUS33_GBP_CORRIDOR\n    account_ref: \"1095827503\"\n    treasury_account_id: SOV-CITIUS33-GBP-TREASURY\n    settlement_account_id: SOV-CITIUS33-GBP-SETTLEMENT\n    nostro_account_id: SOV-CITIUS33-GBP-1095827503\n    vostro_account_id: SOV-CITIUS33-GBP-VOSTRO\n    treasury_ref: KORE-CITI-TREASURY-GBP-001\n    settlement_ref: KORE-CITI-SETTLEMENT-GBP-001\n    posting_ref: KORE-CITI-POSTING-GBP-001\n    queue_ref: KORE-CITI-QUEUE-GBP-001\n    nostro_ref: NOSTRO-CITI-GBP-001\n    vostro_ref: KORE-CITI-VOSTRO-GBP-001\n    ssi_ref: KORE-CITI-SETTLEMENT-GBP-001\n    liquidity_pool_id: POOL-CITIUS33-GBP\n    bank_pairing_id: PAIR-CITIUS33-GBP\n    counterparty_vault_id: BARCGB22_CORRIDOR\n    rtgs: SWIFT\n    state: ACTIVE\n    peer_edge_id: edge-usa-eastus\n"
     citibank-ny-vault-pairing.yaml: "\n# Citibank NY - treasury/settlement/nostro/vostro paired to CITIUS33_CORRIDOR (MSNYUS33 parity)\nversion: \"1.0.0\"\npairingId: CITIBANK-NY-VAULT-PAIRING-001\nparentPairingId: SOVEREIGN-ACTIVATED-CORRIDOR-VAULT-001\nmode: FAIL_CLOSED\ntag: SOVEREIGN_CITIBANK_NY\nbic: CITIUS33\njurisdictionLabel: NAM\ncorridorConfig: config/vaults/citibank-ny-multi-currency-corridors.yaml\n\nvaults:\n  - vault_id: CITIUS33_CORRIDOR\n    currency: USD\n    role: international_corridor\n    state: ACTIVE\n    ssi_ref: KORE-CITI-SETTLEMENT-USD-001\n    swift_bic: CITIUS33\n    bank_name: Citibank, N.A.\n    account_ref: \"10958274\"\n    treasury_account_id: SOV-CITIUS33-10958274\n    rails:\n      - FEDWIRE\n      - SWIFT_GPI\n    liquidity_pool_id: POOL-CITIUS33\n\nhubToCorridors:\n  - pairing_id: CITIBANK-NY-VAULT-PAIRING-001\n    from_vault_id: FNB_ZAR_NOMFC_PRIMARY\n    to_vault_id: CITIUS33_CORRIDOR\n    direction: HUB_TO_CORRIDOR\n    currency: USD\n    settlement_mode: T+0\n    sender_bic: FIRNZAJJ\n    receiver_bic: CITIUS33\n    receiver_ssi_ref: KORE-CITI-SETTLEMENT-USD-001\n\ntreasuryToCorridors:\n  - pairing_id: CITIBANK-NY-VAULT-PAIRING-001\n    from_account_id: CITIUS33-TREASURY-OPERATIONAL\n    to_vault_id: CITIUS33_CORRIDOR\n    direction: TREASURY_TO_CORRIDOR\n    currency: USD\n\nsettlementToCorridors:\n  - pairing_id: CITIBANK-NY-VAULT-PAIRING-001\n    from_account_id: CITIUS33-SETTLEMENT\n    to_vault_id: CITIUS33_CORRIDOR\n    currency: USD\n\nnostroToCorridors:\n  - account_id: CITI-NOSTRO-SOVEREIGN-20260521\n    vault_id: CITIUS33_CORRIDOR\n    host_account_number: \"10958274\"\n\nvostroToCorridors:\n  - account_id: SOV-CITIUS33-VOSTRO\n    vault_id: CITIUS33_CORRIDOR\n\ncoreLedgerPairing:\n  treasuryVaultId: CITIUS33_CORRIDOR\n  swiftCode: CITIUS33\n  linkMode: TREASURY_SIGNATURE_PAIR\n  treasuryAccountId: SOV-CITIUS33-10958274\n  settlementAccountId: SOV-CITIUS33-USD-SETTLEMENT\n  nostroAccountId: SOV-CITIUS33-10958274\n  apiStep: /api/v1/admin/treasury/link-account\n"
@@ -203626,6 +205587,7 @@ items:
     sovereign-four-bank-vault-pairing.yaml: "\n# Sovereign four-bank hub/corridor vault pairing (SBZAZAJJ, FIRNZAJJ, ABSAZAJJ, CITIUS33)\n# Pattern: emergency-payroll-sovereign-vault-pairing.yaml - payroll hub FNB -> corridor banks\n# Full activated set: config/vaults/sovereign-activated-corridor-vault-pairing.yaml\nversion: \"1.0.0\"\npairingId: SOVEREIGN-FOUR-BANK-VAULT-PAIRING-001\nactivatedCorridorRegistry: config/vaults/sovereign-activated-corridor-vault-pairing.yaml\nemergencyPayrollPairingId: EMERGENCY-PAYROLL-SOVEREIGN-VAULT-001\nmode: FAIL_CLOSED\ntag: SOVEREIGN_GLOBAL\n\nvaults:\n  - vault_id: FNB_ZAR_NOMFC_PRIMARY\n    currency: ZAR\n    role: payroll_origin\n    state: ACTIVE\n    entity: The 4one7 Movement NPO\n    trading_as: NOMFC\n    ssi_ref: KORE-FNB-TREASURY-ZAR-001\n    bank_name: First National Bank\n    bic: FIRNZAJJ\n    account_ref: \"62792142095\"\n    corridor_id: FIRNZAJJ_CORRIDOR\n    liquidity_pool_id: POOL-FIRNZAJJ\n\n  - vault_id: STANDBANK_ZAR_CORRIDOR\n    currency: ZAR\n    role: payroll_execution_corridor\n    state: ACTIVE\n    ssi_ref: KORE-STD-SETTLEMENT-ZAR-001\n    swift_bic: SBZAZAJJ\n    bank_name: Standard Bank\n    account_ref: \"\"\n    treasury_account_id: \"\"\n    rails:\n      - RTGS\n      - EFT\n    liquidity_pool_id: POOL-SBZAZAJJ\n    overdraft_limit_zar: 50000000\n\n  - vault_id: ABSAZAJJ_CORRIDOR\n    currency: ZAR\n    role: settlement_corridor\n    state: ACTIVE\n    ssi_ref: KORE-ABSA-SETTLEMENT-ZAR-001\n    swift_bic: ABSAZAJJ\n    bank_name: Absa Bank\n    account_ref: \"4110296083\"\n    rails:\n      - RTGS\n      - EFT\n    liquidity_pool_id: POOL-ABSAZAJJ\n    overdraft_limit_zar: 50000000\n\n  - vault_id: CITIUS33_USD_CORRIDOR\n    currency: USD\n    role: international_corridor\n    state: ACTIVE\n    ssi_ref: KORE-CITI-SETTLEMENT-USD-001\n    settlement_ref: KORE-CITI-SETTLEMENT-USD-001\n    treasury_ref: KORE-CITI-TREASURY-USD-001\n    nostro_ref: NOSTRO-CITI-USD-001\n    vostro_ref: KORE-CITI-VOSTRO-USD-001\n    swift_bic: CITIUS33\n    bank_name: Citibank, N.A.\n    account_ref: \"10958274\"\n    treasury_account_id: SOV-CITIUS33-USD-TREASURY\n    settlement_account_id: SOV-CITIUS33-USD-SETTLEMENT\n    nostro_account_id: SOV-CITIUS33-10958274\n    vostro_account_id: SOV-CITIUS33-USD-VOSTRO\n    edge_node_id: edge-citibank-ny-eastus\n    rails:\n      - FEDWIRE\n      - SWIFT_GPI\n    liquidity_pool_id: POOL-CITIUS33-USD\n    overdraft_limit_usd: 100000000\n\n  - vault_id: CITIUS33_ZAR_CORRIDOR\n    currency: ZAR\n    role: international_corridor\n    state: ACTIVE\n    ssi_ref: KORE-CITI-SETTLEMENT-ZAR-001\n    swift_bic: CITIUS33\n    bank_name: Citibank, N.A.\n    account_ref: \"1095827501\"\n    treasury_account_id: SOV-CITIUS33-ZAR-TREASURY\n    settlement_account_id: SOV-CITIUS33-ZAR-SETTLEMENT\n    nostro_account_id: SOV-CITIUS33-ZAR-1095827501\n    liquidity_pool_id: POOL-CITIUS33-ZAR\n\n  - vault_id: CITIUS33_EUR_CORRIDOR\n    currency: EUR\n    role: international_corridor\n    state: ACTIVE\n    ssi_ref: KORE-CITI-SETTLEMENT-EUR-001\n    swift_bic: CITIUS33\n    bank_name: Citibank, N.A.\n    account_ref: \"1095827502\"\n    treasury_account_id: SOV-CITIUS33-EUR-TREASURY\n    settlement_account_id: SOV-CITIUS33-EUR-SETTLEMENT\n    nostro_account_id: SOV-CITIUS33-EUR-1095827502\n    liquidity_pool_id: POOL-CITIUS33-EUR\n\n  - vault_id: CITIUS33_GBP_CORRIDOR\n    currency: GBP\n    role: international_corridor\n    state: ACTIVE\n    ssi_ref: KORE-CITI-SETTLEMENT-GBP-001\n    swift_bic: CITIUS33\n    bank_name: Citibank, N.A.\n    account_ref: \"1095827503\"\n    treasury_account_id: SOV-CITIUS33-GBP-TREASURY\n    settlement_account_id: SOV-CITIUS33-GBP-SETTLEMENT\n    nostro_account_id: SOV-CITIUS33-GBP-1095827503\n    liquidity_pool_id: POOL-CITIUS33-GBP\n\n  - vault_id: FIRNZAJJ_CORRIDOR\n    currency: ZAR\n    role: settlement_corridor\n    state: ACTIVE\n    ssi_ref: KORE-FNB-TREASURY-ZAR-001\n    swift_bic: FIRNZAJJ\n    bank_name: First National Bank\n    account_ref: \"62792142095\"\n    treasury_account_id: SOV-FIRNZAJJ-62792142095\n\
       \    nostro_ref: NOSTRO-FNB-ZAR-001\n    liquidity_pool_id: POOL-FIRNZAJJ\n\nhubToCorridors:\n  - pairing_id: SOVEREIGN-FOUR-BANK-VAULT-PAIRING-001\n    from_vault_id: FNB_ZAR_NOMFC_PRIMARY\n    to_vault_id: STANDBANK_ZAR_CORRIDOR\n    direction: HUB_TO_CORRIDOR\n    settlement_mode: T+0\n    sender_bic: FIRNZAJJ\n    receiver_bic: SBZAZAJJ\n  - pairing_id: SOVEREIGN-FOUR-BANK-VAULT-PAIRING-001\n    from_vault_id: FNB_ZAR_NOMFC_PRIMARY\n    to_vault_id: ABSAZAJJ_CORRIDOR\n    direction: HUB_TO_CORRIDOR\n    settlement_mode: T+0\n    sender_bic: FIRNZAJJ\n    receiver_bic: ABSAZAJJ\n\ncoreLedgerPairing:\n  signatoryName: Bryan Maiden\n  signatureAccountId: KORE-OPS-1-STD\n  signatureAccountNumber: \"000411071\"\n  treasuryAccountId: \"\"\n  treasuryAccountNumber: \"\"\n  treasuryVaultId: STANDBANK_ZAR_CORRIDOR\n  swiftCode: SBZAZAJJ\n  linkMode: TREASURY_SIGNATURE_PAIR\n  apiStep: /api/v1/admin/treasury/link-account\n  pairingConfig: config/coreledger/bryan-maiden-standard-treasury-pairing.yaml\n\nrails:\n  za_local:\n    rail: SAMOS_RTGS\n    settlementMethod: RTGS\n    clearingSystem: SAMOS\n    settlementCycle: T+0\n\nauthorisers:\n  ceo: Bryan Maiden\n  cfo_primary: Zaheer Sheikh\n  four_signatory_quorum: Vector Zulu 4-signatory\n  bank_officers: welcome_pack_officer_1_and_2\n"
     wise-revolut-vault-pairing.yaml: "\n# Wise (TRWIGB22) + Revolut (REVOGB21) EMEA fintech corridor vault pairing\nversion: \"1.0.0\"\npairingId: WISE-REVOLUT-VAULT-PAIRING-001\nparentPairingId: SOVEREIGN-ACTIVATED-CORRIDOR-VAULT-001\nemergencyPayrollPairingId: EMERGENCY-PAYROLL-SOVEREIGN-VAULT-001\nmode: FAIL_CLOSED\ntag: SOVEREIGN_WISE_REVOLUT\n\nvaults:\n  - vault_id: FNB_ZAR_NOMFC_PRIMARY\n    currency: ZAR\n    role: payroll_origin\n    state: ACTIVE\n    ssi_ref: KORE-FNB-TREASURY-ZAR-001\n    bic: FIRNZAJJ\n    account_ref: \"62792142095\"\n\n  - vault_id: TRWIGB22_CORRIDOR\n    currency: GBP\n    role: emea_fintech_corridor\n    state: ACTIVE\n    ssi_ref: KORE-WISE-SETTLEMENT-GBP-001\n    swift_bic: TRWIGB22\n    bank_name: Wise Payments Limited\n    account_ref: WISE-SPV-5B-GBP-001\n    nostro_ref: NOSTRO-WISE-GBP-001\n    liquidity_pool_id: POOL-TRWIGB22\n    rails:\n      - SWIFT\n      - SEPA\n      - FPS\n      - OPEN_BANKING\n\n  - vault_id: REVOGB21_CORRIDOR\n    currency: GBP\n    role: emea_fintech_corridor\n    state: ACTIVE\n    ssi_ref: KORE-REVO-SETTLEMENT-GBP-001\n    swift_bic: REVOGB21\n    bank_name: Revolut Ltd\n    account_ref: REVO-SPV-5B-GBP-001\n    nostro_ref: NOSTRO-REVO-GBP-001\n    liquidity_pool_id: POOL-REVOGB21\n    rails:\n      - SWIFT\n      - SEPA\n      - FPS\n      - OPEN_BANKING\n\nhubToCorridors:\n  - pairing_id: WISE-REVOLUT-VAULT-PAIRING-001\n    from_vault_id: FNB_ZAR_NOMFC_PRIMARY\n    to_vault_id: TRWIGB22_CORRIDOR\n    direction: HUB_TO_CORRIDOR\n    settlement_mode: T+0\n    sender_bic: FIRNZAJJ\n    receiver_bic: TRWIGB22\n    bank_pairing_id: PAIR-TRWIGB22\n  - pairing_id: WISE-REVOLUT-VAULT-PAIRING-001\n    from_vault_id: FNB_ZAR_NOMFC_PRIMARY\n    to_vault_id: REVOGB21_CORRIDOR\n    direction: HUB_TO_CORRIDOR\n    settlement_mode: T+0\n    sender_bic: FIRNZAJJ\n    receiver_bic: REVOGB21\n    bank_pairing_id: PAIR-REVOGB21\n\ncoreLedgerPairing:\n  signatoryName: Bryan Maiden\n  bryanMaidenTreasuryConfig: config/coreledger/bryan-maiden-standard-treasury-pairing.yaml\n  linkMode: TREASURY_SIGNATURE_PAIR\n\nauthorisers:\n  ceo: Bryan Maiden\n"
+>>>>>>> e825439803fa980310c513c4d8e9dcba54a47a0f
   kind: ConfigMap
   metadata:
     annotations:
@@ -204130,10 +206092,21 @@ items:
   data:
     FEEDBACK_EVAL_DEPLOYMENT: gpt-5.4-pro
     FEEDBACK_EVAL_MODEL: gpt-5.4-pro
+<<<<<<< origin/main
+    FEEDBACK_MAX_MESSAGES: "500"
+    FEEDBACK_PROMOTION_THRESHOLDS: |
+      {"minimums":{"groundedness":4.0,"relevance":4.0,"coherence":4.0},
+       "maximums":{"hallucination_rate":0.05},
+       "required_metrics":["groundedness","relevance","coherence"],
+       "min_record_count":30}
+    FEEDBACK_RECEIVE_TIMEOUT_S: "30"
+    FEEDBACK_SERVICEBUS_NAMESPACE: korenet-sbus-alias.servicebus.windows.net
+=======
     FEEDBACK_MAX_MESSAGES: '500'
     FEEDBACK_PROMOTION_THRESHOLDS: "{\"minimums\":{\"groundedness\":4.0,\"relevance\":4.0,\"coherence\":4.0},\n \"maximums\":{\"hallucination_rate\":0.05},\n \"required_metrics\":[\"groundedness\",\"relevance\",\"coherence\"],\n \"min_record_count\":30}\n"
     FEEDBACK_RECEIVE_TIMEOUT_S: '30'
     FEEDBACK_SERVICEBUS_NAMESPACE: korenet-servicebus.servicebus.windows.net
+>>>>>>> e825439803fa980310c513c4d8e9dcba54a47a0f
     FEEDBACK_STAGING_DIR: /tmp/feedback_staging
     FEEDBACK_SUBSCRIPTION: ml-feedback-loop
     FEEDBACK_TOPIC: korenet-ai-feedback
@@ -204146,8 +206119,14 @@ items:
   kind: ConfigMap
   metadata:
     annotations:
+<<<<<<< origin/main
+      kubectl.kubernetes.io/last-applied-configuration: |
+        {"apiVersion":"v1","data":{"FEEDBACK_EVAL_DEPLOYMENT":"gpt-5.4-pro","FEEDBACK_EVAL_MODEL":"gpt-5.4-pro","FEEDBACK_MAX_MESSAGES":"500","FEEDBACK_PROMOTION_THRESHOLDS":"{\"minimums\":{\"groundedness\":4.0,\"relevance\":4.0,\"coherence\":4.0},\n \"maximums\":{\"hallucination_rate\":0.05},\n \"required_metrics\":[\"groundedness\",\"relevance\",\"coherence\"],\n \"min_record_count\":30}\n","FEEDBACK_RECEIVE_TIMEOUT_S":"30","FEEDBACK_SERVICEBUS_NAMESPACE":"korenet-sbus-alias.servicebus.windows.net","FEEDBACK_STAGING_DIR":"/tmp/feedback_staging","FEEDBACK_SUBSCRIPTION":"ml-feedback-loop","FEEDBACK_TOPIC":"korenet-ai-feedback","FEEDBACK_VERDICT_TOPIC":"korenet-ai-feedback-verdicts","FOUNDRY_ACCOUNT_RESOURCE_ID":"/subscriptions/5ebb02ce-71f3-409b-91d3-e33bd7352b03/resourceGroups/AI/providers/Microsoft.CognitiveServices/accounts/korehubservices","FOUNDRY_PROJECT_ENDPOINT":"https://ai.azure.com/api/eastus2/agents/v1.0/subscriptions/5ebb02ce-71f3-409b-91d3-e33bd7352b03/resourceGroups/AI/providers/Microsoft.MachineLearningServices/workspaces/korehubproject","ONELAKE_ACCOUNT_URL":"https://onelake.dfs.fabric.microsoft.com","ONELAKE_DATASET_PATH":"Files/ml_feedback","ONELAKE_FILESYSTEM":"7e95cf27-0904-4433-a8a7-97993d9b1c00"},"kind":"ConfigMap","metadata":{"annotations":{},"labels":{"app.kubernetes.io/component":"ml-ops","app.kubernetes.io/name":"ml-feedback-loop"},"name":"ml-feedback-loop-config","namespace":"korenet"}}
+    creationTimestamp: "2026-06-21T20:15:24Z"
+=======
       kubectl.kubernetes.io/last-applied-configuration: '{"apiVersion":"v1","data":{"FEEDBACK_EVAL_DEPLOYMENT":"gpt-5.4-pro","FEEDBACK_EVAL_MODEL":"gpt-5.4-pro","FEEDBACK_MAX_MESSAGES":"500","FEEDBACK_PROMOTION_THRESHOLDS":"{\"minimums\":{\"groundedness\":4.0,\"relevance\":4.0,\"coherence\":4.0},\"maximums\":{\"hallucination_rate\":0.05},\"required_metrics\":[\"groundedness\",\"relevance\",\"coherence\"],\"min_record_count\":30}","FEEDBACK_RECEIVE_TIMEOUT_S":"30","FEEDBACK_SERVICEBUS_NAMESPACE":"korenet-servicebus.servicebus.windows.net","FEEDBACK_STAGING_DIR":"/tmp/feedback_staging","FEEDBACK_SUBSCRIPTION":"ml-feedback-loop","FEEDBACK_TOPIC":"korenet-ai-feedback","FEEDBACK_VERDICT_TOPIC":"korenet-ai-feedback-verdicts","FOUNDRY_ACCOUNT_RESOURCE_ID":"/subscriptions/5ebb02ce-71f3-409b-91d3-e33bd7352b03/resourceGroups/AI/providers/Microsoft.CognitiveServices/accounts/korehubservices","FOUNDRY_PROJECT_ENDPOINT":"https://ai.azure.com/api/eastus2/agents/v1.0/subscriptions/5ebb02ce-71f3-409b-91d3-e33bd7352b03/resourceGroups/AI/providers/Microsoft.MachineLearningServices/workspaces/korehubproject","ONELAKE_ACCOUNT_URL":"https://onelake.dfs.fabric.microsoft.com","ONELAKE_DATASET_PATH":"Files/ml_feedback","ONELAKE_FILESYSTEM":"7e95cf27-0904-4433-a8a7-97993d9b1c00"},"kind":"ConfigMap","metadata":{"annotations":{},"labels":{"app.kubernetes.io/component":"ml-ops","app.kubernetes.io/name":"ml-feedback-loop"},"name":"ml-feedback-loop-config","namespace":"korenet"}}'
     creationTimestamp: '2026-06-21T20:15:24Z'
+>>>>>>> e825439803fa980310c513c4d8e9dcba54a47a0f
     labels:
       app.kubernetes.io/component: ml-ops
       app.kubernetes.io/name: ml-feedback-loop

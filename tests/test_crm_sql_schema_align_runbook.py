@@ -58,7 +58,7 @@ def test_migrations_parse_to_67_reviewed_columns_and_exclude_legacy() -> None:
 
 def test_rejects_hash_drift_for_each_migration() -> None:
     module = load_module()
-    for key in ("migration002Sha256", "migration004Sha256"):
+    for key in ("migration002Sha256", "migration004Sha256", "migration008Sha256"):
         with pytest.raises(module.ValidationError, match=key):
             module.validate_parameters(base_parameters(module, **{key: "0" * 64}), ROOT)
 
@@ -92,6 +92,145 @@ def test_both_executor_catalogs_advertise_optional_oauth_migration_hash() -> Non
     )
     assert len(entries) == 2
     assert all("'migration005Sha256'" in entry for entry in entries)
+<<<<<<< origin/main
+    assert all("'migration007Sha256'" in entry for entry in entries)
+    required_entries = re.findall(
+        r"runbookId: CRM_SQL_SCHEMA_ALIGN_RUNBOOK_ID,[\s\S]*?requiredParams: \[([^\]]+)\]",
+        source,
+    )
+    assert len(required_entries) == 2
+    assert all("'migration008Sha256'" in entry for entry in required_entries)
+
+
+def _card_pci_intent(module) -> dict:
+    return {
+        "runbookId": module.RUNBOOK_ID,
+        "movesMoney": False,
+        "includeCardPciConstraints": True,
+    }
+
+
+def test_card_pci_migration_is_explicitly_opt_in_and_hash_bound() -> None:
+    module = load_module()
+    assert (
+        module.validate_parameters(base_parameters(module), ROOT)[
+            "includeCardPciConstraints"
+        ]
+        is False
+    )
+    pci_hash = module._sha256(ROOT / module.MIGRATION_007_PATH)
+    with pytest.raises(
+        module.ValidationError, match="requires includeCardPciConstraints"
+    ):
+        module.validate_parameters(
+            base_parameters(module, migration007Sha256=pci_hash), ROOT
+        )
+    with pytest.raises(module.ValidationError, match="migration007Sha256"):
+        module.validate_parameters(
+            base_parameters(module, executionIntentObject=_card_pci_intent(module)),
+            ROOT,
+        )
+    params = base_parameters(
+        module,
+        executionIntentObject=_card_pci_intent(module),
+        migration007Sha256=pci_hash,
+    )
+    assert (
+        module.validate_parameters(params, ROOT)["hashes"]["migration007Sha256"]
+        == pci_hash
+    )
+    params["migration007Sha256"] = "0" * 64
+
+    def unavailable(server, database):
+        raise AssertionError("must not connect for a bad migration hash")
+
+    code, event = module.run(params, ROOT, "fixture-pci-hash", connect=unavailable)
+    assert (code, event["result"]) == (4, "REJECTED")
+
+
+@pytest.mark.parametrize(
+    "tamper",
+    [
+        lambda sql: sql + "\nUPDATE crm.crm_cards SET status = N'CLOSED';",
+        lambda sql: sql + "\nUPDATE crm.crm_beneficiaries SET card_cvv = NULL;",
+        lambda sql: sql + "\nDELETE FROM crm.crm_cards;",
+        lambda sql: sql.replace("CK_crm_cards_no_cvv_full_pan", "CK_other"),
+    ],
+)
+def test_card_pci_static_validation_rejects_out_of_scope_changes(
+    tmp_path, tamper
+) -> None:
+    module = load_module()
+    assert "CK_crm_cards_no_cvv_full_pan" in module.inspect_card_pci_migration(ROOT)
+    target = tmp_path / module.MIGRATION_007_PATH
+    target.parent.mkdir(parents=True)
+    target.write_text(
+        tamper((ROOT / module.MIGRATION_007_PATH).read_text(encoding="utf-8")),
+        encoding="utf-8",
+    )
+    with pytest.raises(module.ValidationError, match="migration 007"):
+        module.inspect_card_pci_migration(tmp_path)
+=======
+>>>>>>> e825439803fa980310c513c4d8e9dcba54a47a0f
+
+
+@pytest.mark.parametrize(
+    "tamper",
+    [
+        lambda sql: sql + "\nUPDATE crm.crm_payroll_employees SET id = NEWID();",
+        lambda sql: sql + "\nDELETE FROM crm.crm_payroll_employees;",
+        lambda sql: sql.replace("DF_crm_payroll_employees_id", "DF_other"),
+        lambda sql: sql.replace(
+            "DEFAULT (NEWID()) FOR [id]", "DEFAULT (NEWSEQUENTIALID()) FOR [id]"
+        ),
+    ],
+)
+def test_payroll_id_default_static_validation_rejects_out_of_scope_changes(
+    tmp_path, tamper
+) -> None:
+    module = load_module()
+    target = tmp_path / module.MIGRATION_008_PATH
+    target.parent.mkdir(parents=True)
+    target.write_text(
+        tamper((ROOT / module.MIGRATION_008_PATH).read_text(encoding="utf-8")),
+        encoding="utf-8",
+    )
+    with pytest.raises(module.ValidationError, match="migration 008"):
+        module.inspect_payroll_default_migration(tmp_path)
+
+
+def test_employee_insert_contract_relies_on_database_id_and_validates_required_fields() -> (
+    None
+):
+    app_source = (ROOT / "services/crm-portal/app.py").read_text(encoding="utf-8")
+    assert 'required = ("full_name", "position", "salary_usd")' in app_source
+    assert "Missing required fields:" in app_source
+
+    catalog = json.loads(
+        (ROOT / "services/crm-portal/main_pool_catalog.json").read_text(
+            encoding="utf-8"
+        )
+    )
+    sql = catalog["CRM_6387"]["sql"]
+    insert_clause = sql.split("WHEN NOT MATCHED THEN INSERT", 1)[1]
+    columns = insert_clause.split("VALUES", 1)[0]
+    assert "employee_id" in columns
+    assert " id" not in columns.lower().replace("[", "").replace("]", "")
+    update_clause = sql.split("WHEN MATCHED THEN UPDATE SET", 1)[1].split(
+        "WHEN NOT MATCHED", 1
+    )[0]
+    assert not re.search(r"(?:^|[,\s])id\s*=", update_clause, re.IGNORECASE)
+
+    consolidated = (ROOT / "db/azure-sql/010_consolidated.sql").read_text(
+        encoding="utf-8"
+    )
+    payroll_block = consolidated.split("CREATE TABLE [crm].[crm_payroll_employees]", 1)[
+        1
+    ].split(");", 1)[0]
+    assert (
+        "[id] uniqueidentifier NOT NULL CONSTRAINT [DF_crm_payroll_employees_id] DEFAULT (NEWID())"
+        in payroll_block
+    )
 
 
 def test_rejects_unknown_parameters_and_wrong_intent() -> None:
@@ -363,7 +502,21 @@ def test_spec_contract() -> None:
     ):
         assert contract[key] is True, key
     assert contract["passwordAuthenticationAllowed"] is False
+<<<<<<< origin/main
+    assert (
+        spec["implementation"]["connectionBinding"]
+        == "KORENET_CRM_SQL_CONNECTION_STRING"
+    )
+    assert "migration008Sha256" in spec["requiredParameters"]
+    payroll = spec["implementation"]["payrollEmployeeIdDefaultMigration"]
+    assert payroll["required"] is True
+    assert (
+        payroll["path"]
+        == "services/crm-portal/migrations/008_crm_payroll_employees_id_default.sql"
+    )
+=======
     assert spec["implementation"]["connectionBinding"] == "KORENET_CRM_SQL_CONNECTION_STRING"
+>>>>>>> e825439803fa980310c513c4d8e9dcba54a47a0f
 
 
 def test_executor_registers_discovers_dispatches_and_packages_runbook() -> None:
@@ -371,7 +524,16 @@ def test_executor_registers_discovers_dispatches_and_packages_runbook() -> None:
     registry = (ROOT / "Tools/runbook-executor/src/scriptRunbookRegistry.ts").read_text(
         encoding="utf-8"
     )
+<<<<<<< origin/main
+    dockerfile = (ROOT / "Tools/runbook-executor/Dockerfile").read_text(
+        encoding="utf-8"
+    )
+    manifest = (ROOT / "Tools/runbook-executor/runtime-payload-manifest.txt").read_text(
+        encoding="utf-8"
+    )
+=======
     dockerfile = (ROOT / "Tools/runbook-executor/Dockerfile").read_text(encoding="utf-8")
+>>>>>>> e825439803fa980310c513c4d8e9dcba54a47a0f
     stage = (ROOT / "Scripts/deploy/stage-runbook-executor-context.ps1").read_text(
         encoding="utf-8"
     )
@@ -390,9 +552,16 @@ def test_executor_registers_discovers_dispatches_and_packages_runbook() -> None:
         "config/runbooks/RB-CRM-SQL-SCHEMA-ALIGN-001.yaml",
         "services/crm-portal/migrations/002_crm_prod_alignment.sql",
         "services/crm-portal/migrations/004_crm_pnr_go_live_anchor.sql",
+<<<<<<< origin/main
+        "services/crm-portal/migrations/007_crm_card_no_cvv_full_pan.sql",
+        "services/crm-portal/migrations/008_crm_payroll_employees_id_default.sql",
+=======
+>>>>>>> e825439803fa980310c513c4d8e9dcba54a47a0f
     ):
         assert f"COPY {path} ./{path}" in dockerfile
         assert f'"{path}"' in stage
+        if path.startswith("services/crm-portal/migrations/"):
+            assert f"{path}|{path}" in manifest
 
 
 # --------------------------------------------------------------------------
@@ -416,6 +585,31 @@ FIXTURE_DDL = [
         state NVARCHAR(64) NOT NULL,
         kill_switch_armed BIT NOT NULL,
         updated_at DATETIME2(6) NULL)""",
+    """CREATE TABLE crm.crm_payroll_employees (
+        id UNIQUEIDENTIFIER NOT NULL PRIMARY KEY,
+        employee_id NVARCHAR(200) NOT NULL UNIQUE,
+        full_name NVARCHAR(MAX) NOT NULL,
+        position NVARCHAR(MAX) NOT NULL,
+        department NVARCHAR(MAX) NULL,
+        salary_usd DECIMAL(12,2) NOT NULL,
+        currency NVARCHAR(MAX) NOT NULL,
+        email NVARCHAR(MAX) NULL,
+        username NVARCHAR(MAX) NULL,
+        status NVARCHAR(MAX) NOT NULL,
+        start_date DATE NULL,
+        notes NVARCHAR(MAX) NULL,
+        created_at DATETIME2(6) NULL,
+        updated_at DATETIME2(6) NULL,
+        recovery_email NVARCHAR(MAX) NULL,
+        physical_address NVARCHAR(MAX) NULL,
+        account_number NVARCHAR(MAX) NULL,
+        bank_name NVARCHAR(MAX) NULL,
+        branch_code NVARCHAR(MAX) NULL,
+        swift_bic NVARCHAR(MAX) NULL,
+        beneficial_holder NVARCHAR(MAX) NULL,
+        kore_id NVARCHAR(MAX) NULL)""",
+    "INSERT INTO crm.crm_payroll_employees (id, employee_id, full_name, position, salary_usd, currency, status) "
+    "VALUES ('11111111-2222-3333-4444-555555555555', N'EMP-000001', N'Existing Synthetic', N'Payroll Tester', 1000.00, N'USD', N'ACTIVE')",
     "INSERT INTO crm.crm_card_fund_settlements (amount_cents, currency) VALUES (125000, N'USD')",
     "INSERT INTO crm.crm_enterprise_sovereign_ncd (isin, cusip, notes) "
     "VALUES (N'ZAE000000001', N'CUSIP0001', N'existing'), (N'ZAE000000002', NULL, NULL)",
@@ -508,6 +702,8 @@ def test_localdb_dry_run_makes_no_changes(localdb) -> None:
     assert len(event["before"]["alignmentColumnsMissing"]) == 65
     assert event["before"]["alignmentColumnsPresentCount"] == 2
     assert event["before"]["legacy"]["rowCount"] == 1
+    assert event["payrollEmployeeIdDefaultBefore"]["default"]["present"] is False
+    assert event["payrollEmployeeIdDefaultBefore"]["rowCount"] == 1
     assert _columns(probe, "crm_enterprise_sovereign_ncd") == before_ncd
     assert tuple(probe.cursor().execute(
         "SELECT OBJECT_ID(N'crm.crm_pnr_go_live_anchor', N'U'), "
@@ -599,7 +795,163 @@ def test_localdb_execute_applies_002_and_004_idempotently(localdb) -> None:
         "SELECT cusip, notes FROM crm.crm_enterprise_sovereign_ncd WHERE isin = N'ZAE000000001'"
     ).fetchone()) == ("CUSIP0001", "existing")
 
+<<<<<<< origin/main
+    payroll_verify = event["verification"]["payrollEmployeeIdDefault"]
+    assert payroll_verify["constraintCreated"] is True
+    assert payroll_verify["constraintName"] == "DF_crm_payroll_employees_id"
+    assert payroll_verify["rowsUnchanged"] is True
+    assert payroll_verify["idsUnchanged"] is True
+    assert payroll_verify["after"]["rowCount"] == 1
+    existing_id = (
+        probe.cursor()
+        .execute(
+            "SELECT CAST(id AS NVARCHAR(36)) FROM crm.crm_payroll_employees WHERE employee_id = N'EMP-000001'"
+        )
+        .fetchone()[0]
+    )
+    assert existing_id.upper() == "11111111-2222-3333-4444-555555555555"
+
+    # The application MERGE insert deliberately omits id; the database default
+    # must now allocate a unique non-null primary key for a synthetic employee.
+    probe.cursor().execute(
+        "INSERT INTO crm.crm_payroll_employees (employee_id, full_name, position, salary_usd, currency, status) "
+        "VALUES (N'EMP-SYNTHETIC-002', N'Synthetic Employee', N'Test Role', 1200.00, N'USD', N'ACTIVE')"
+    )
+    generated = (
+        probe.cursor()
+        .execute(
+            "SELECT CAST(id AS NVARCHAR(36)) FROM crm.crm_payroll_employees WHERE employee_id = N'EMP-SYNTHETIC-002'"
+        )
+        .fetchone()[0]
+    )
+    assert generated and generated.upper() != "00000000-0000-0000-0000-000000000000"
+    assert generated.upper() != existing_id.upper()
+    assert (
+        probe.cursor()
+        .execute("SELECT COUNT_BIG(*) FROM crm.crm_payroll_employees WHERE id IS NULL")
+        .fetchone()[0]
+        == 0
+    )
+
+    # Exercise the exact reviewed CRM_6387 MERGE shape. A duplicate employee_id
+    # updates in place (no duplicate key, no replacement id); a new employee_id
+    # inserts while the database allocates id because the INSERT column list
+    # deliberately omits it.
+    import sys
+
+    sys.path.insert(0, str(ROOT / "services/crm-portal"))
+    from main_pool_queries import main_query
+
+    def merge_employee(employee_id: str, full_name: str):
+        values = (
+            employee_id,
+            full_name,
+            "Test Role",
+            "Quality",
+            1200.0,
+            "USD",
+            f"{employee_id.lower()}@example.test",
+            employee_id.lower(),
+            "ACTIVE",
+            None,
+            None,
+            None,
+            None,
+            None,
+            None,
+            None,
+            None,
+            full_name,
+            None,
+        )
+        sql, *bound = main_query("CRM_6387", (), values)
+        cursor = probe.cursor().execute(sql, bound)
+        while cursor.nextset():
+            pass
+
+    before_count = (
+        probe.cursor()
+        .execute("SELECT COUNT_BIG(*) FROM crm.crm_payroll_employees")
+        .fetchone()[0]
+    )
+    merge_employee("EMP-SYNTHETIC-002", "Synthetic Employee Updated")
+    assert (
+        probe.cursor()
+        .execute("SELECT COUNT_BIG(*) FROM crm.crm_payroll_employees")
+        .fetchone()[0]
+        == before_count
+    )
+    assert (
+        probe.cursor()
+        .execute(
+            "SELECT CAST(id AS NVARCHAR(36)) FROM crm.crm_payroll_employees WHERE employee_id = N'EMP-SYNTHETIC-002'"
+        )
+        .fetchone()[0]
+        .upper()
+        == generated.upper()
+    )
+    assert (
+        probe.cursor()
+        .execute(
+            "SELECT full_name FROM crm.crm_payroll_employees WHERE employee_id = N'EMP-SYNTHETIC-002'"
+        )
+        .fetchone()[0]
+        == "Synthetic Employee Updated"
+    )
+
+    merge_employee("EMP-MERGE-003", "Synthetic Merge Employee")
+    merge_generated = (
+        probe.cursor()
+        .execute(
+            "SELECT CAST(id AS NVARCHAR(36)) FROM crm.crm_payroll_employees WHERE employee_id = N'EMP-MERGE-003'"
+        )
+        .fetchone()[0]
+    )
+    assert merge_generated and merge_generated.upper() not in {
+        generated.upper(),
+        existing_id.upper(),
+        "00000000-0000-0000-0000-000000000000",
+    }
+
+    # Concurrent employee creation through separate database sessions must
+    # allocate distinct non-null ids without application-generated uuid input.
+    from concurrent.futures import ThreadPoolExecutor
+
+    def insert_concurrent(index: int) -> None:
+        connection = localdb["connect"]()
+        try:
+            connection.cursor().execute(
+                "INSERT INTO crm.crm_payroll_employees (employee_id, full_name, position, salary_usd, currency, status) "
+                "VALUES (?, ?, ?, ?, ?, ?)",
+                (
+                    f"EMP-CONCURRENT-{index}",
+                    f"Concurrent Synthetic {index}",
+                    "Test Role",
+                    1000.0 + index,
+                    "USD",
+                    "ACTIVE",
+                ),
+            )
+        finally:
+            connection.close()
+
+    with ThreadPoolExecutor(max_workers=3) as workers:
+        list(workers.map(insert_concurrent, range(3)))
+    counts = (
+        probe.cursor()
+        .execute(
+            "SELECT COUNT_BIG(*), COUNT_BIG(DISTINCT id), COUNT_BIG(DISTINCT employee_id) FROM crm.crm_payroll_employees"
+        )
+        .fetchone()
+    )
+    assert tuple(counts) == (6, 6, 6)
+
+    code, rerun = module.run(
+        _params(module, localdb, True), ROOT, "corr-rerun", _factory(localdb)
+    )
+=======
     code, rerun = module.run(_params(module, localdb, True), ROOT, "corr-rerun", _factory(localdb))
+>>>>>>> e825439803fa980310c513c4d8e9dcba54a47a0f
     assert code == 0, rerun
     assert rerun["status"] == "PASS"
     assert rerun["verification"]["changes"] == {
@@ -608,6 +960,10 @@ def test_localdb_execute_applies_002_and_004_idempotently(localdb) -> None:
         "versionsTableCreated": False,
         "versionStamped": False,
     }
+    assert (
+        rerun["verification"]["payrollEmployeeIdDefault"]["constraintCreated"] is False
+    )
+    assert rerun["verification"]["payrollEmployeeIdDefault"]["rowsUnchanged"] is True
     assert _legacy(probe) == legacy_before
 
 
@@ -628,6 +984,10 @@ def test_localdb_failed_verification_rolls_back_only_created_objects(localdb) ->
     rollback = event["rollback"]
     assert rollback["committed"] is True
     assert "dropped crm.crm_sql_schema_versions" in rollback["actions"]
+    assert (
+        "dropped default constraint crm.crm_payroll_employees.DF_crm_payroll_employees_id"
+        in rollback["actions"]
+    )
     assert not any("crm_pnr_go_live_anchor" in action for action in rollback["actions"])
     assert _columns(probe, "crm_enterprise_sovereign_ncd") == ncd_before
     assert "apo_visible_at" not in _columns(probe, "crm_card_fund_settlements")
@@ -639,6 +999,23 @@ def test_localdb_failed_verification_rolls_back_only_created_objects(localdb) ->
         "SELECT OBJECT_ID(N'crm.crm_sql_schema_versions', N'U')"
     ).fetchone()[0] is None
     assert _legacy(probe) == legacy_before
+    assert (
+        probe.cursor()
+        .execute(
+            "SELECT COUNT_BIG(*) FROM sys.default_constraints WHERE parent_object_id = OBJECT_ID(N'crm.crm_payroll_employees', N'U')"
+        )
+        .fetchone()[0]
+        == 0
+    )
+    assert (
+        probe.cursor()
+        .execute(
+            "SELECT CAST(id AS NVARCHAR(36)) FROM crm.crm_payroll_employees WHERE employee_id = N'EMP-000001'"
+        )
+        .fetchone()[0]
+        .upper()
+        == "11111111-2222-3333-4444-555555555555"
+    )
 
 def test_localdb_limited_principal_fails_closed_before_ddl(localdb) -> None:
     module = load_module()

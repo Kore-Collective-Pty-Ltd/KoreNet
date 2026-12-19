@@ -68,7 +68,11 @@ spec:
                   key: KORE_LICK_HMAC_KEY
                   optional: true
             - name: SERVICE_BUS_NAMESPACE_FQDN
+<<<<<<< origin/main
+              value: "korenet-servicebus-premium.servicebus.windows.net"
+=======
               value: "korenet-servicebus.servicebus.windows.net"
+>>>>>>> e825439803fa980310c513c4d8e9dcba54a47a0f
             - name: KORENET_PRIME_EVENT_TOPIC
               value: "sentinel-events"
             # Event Fabric (capability #7) additional sinks — optional, Workload Identity.

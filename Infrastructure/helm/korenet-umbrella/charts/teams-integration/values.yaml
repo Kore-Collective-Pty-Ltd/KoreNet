@@ -3,7 +3,11 @@ replicaCount: 1
 image:
   repository: korenetsacr.azurecr.io/korenet-api
   pullPolicy: Always
+<<<<<<< origin/main
+  tag: "20261201-282d5a977e"
+=======
   tag: "20261210-oraclefix1"
+>>>>>>> e825439803fa980310c513c4d8e9dcba54a47a0f
 imagePullSecrets:
 - name: acr-secret
 nameOverride: ''
@@ -169,6 +173,8 @@ crossIntegration:
     enabled: true
     endpoint: http://fabric-data.korenet.svc.cluster.local:50051
 env:
+  - name: SweepWorkers__AckRetrieval__Enabled
+    value: "false"
   - name: LICK__HmacKey
     valueFrom:
       secretKeyRef:
@@ -193,12 +199,12 @@ env:
   - name: Fleet__HeartbeatReporterEnabled
     value: 'true'
   - name: SERVICE_BUS_NAMESPACE_FQDN
-    # Must match the namespace the Teams bridge consumes (korenet-servicebus,
+    # Must match the namespace the Teams bridge consumes (korenet-servicebus-premium,
     # via its SAS connection string) AND the namespace where the korenet-deploy
     # workload identity holds "Azure Service Bus Data Sender". Pointing this at
     # korenet-bond-servicebus caused every Workload-Identity publish to fail
     # (bus=0/43) so no events ever reached the Teams bridge.
-    value: "korenet-servicebus.servicebus.windows.net"
+    value: "korenet-sbus-alias.servicebus.windows.net"
   - name: REDIS_CONNECTION_STRING
     valueFrom:
       secretKeyRef:

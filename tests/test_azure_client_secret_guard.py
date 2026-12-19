@@ -12,7 +12,7 @@ PerpetualAccountSyncWorker then got a 401 from Fabric. The container exits 0 - a
 unhandled BackgroundService exception stops the .NET host - so it never appears in
 a CrashLoopBackOff count.
 
-charts/omega-engine already models the correct pattern: the binding lives in the
+charts/monetary-v2-evidence already models the correct pattern: the binding lives in the
 {{- else }} arm of {{- if .Values.workloadIdentity.enabled }}, so it renders only
 when workload identity is off.
 
@@ -100,6 +100,23 @@ def test_scanner_still_finds_bindings():
     ), f"only {len(files)} charts mention AZURE_CLIENT_SECRET; the scan has probably broken"
 
 
+<<<<<<< origin/main
+def test_monetary_v2_evidence_models_the_guarded_pattern():
+    """The positive fixture. If this regresses, the guard itself is meaningless."""
+    path = f"{CHARTS}/monetary-v2-evidence/templates/deployment.yaml"
+    blob = _blob(path)
+    assert blob, f"missing {path}"
+    matches = list(BINDING.finditer(blob))
+    assert (
+        matches
+    ), "monetary-v2-evidence no longer binds AZURE_CLIENT_SECRET; re-point this fixture"
+    assert all(
+        _is_guarded(blob, m.start()) for m in matches
+    ), "monetary-v2-evidence's AZURE_CLIENT_SECRET left the workloadIdentity.enabled else-arm"
+    assert (
+        "monetary-v2-evidence" not in unguarded_subcharts()
+    ), "monetary-v2-evidence must stay the worked example of the guarded pattern"
+=======
 def test_korenet_api_models_the_guarded_pattern():
     """The positive fixture. If this regresses, the guard itself is meaningless."""
     path = f"{CHARTS}/omega-engine/templates/deployment.yaml"
@@ -115,6 +132,7 @@ def test_korenet_api_models_the_guarded_pattern():
     assert (
         "omega-engine" not in unguarded_subcharts()
     ), "omega-engine must stay the worked example of the guarded pattern"
+>>>>>>> e825439803fa980310c513c4d8e9dcba54a47a0f
 
 
 def test_clearing_entry_is_not_a_binding():
@@ -137,7 +155,7 @@ def test_no_new_unguarded_azure_client_secret():
         "these charts bind AZURE_CLIENT_SECRET outside a workloadIdentity.enabled "
         "guard, which takes the pod off workload identity:\n  "
         + "\n  ".join(offenders)
-        + "\n\nWrap it as charts/korenet-api/templates/deployment.yaml does:\n"
+        + "\n\nWrap it as charts/monetary-v2-evidence/templates/deployment.yaml does:\n"
         "  {{- if .Values.workloadIdentity.enabled }} ... {{- else }} "
         "AZURE_CLIENT_SECRET ... {{- end }}\n"
         "Do not add to the baseline to silence this."

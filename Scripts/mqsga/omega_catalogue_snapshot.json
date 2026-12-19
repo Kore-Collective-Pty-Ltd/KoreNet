@@ -1113,7 +1113,15 @@
   "tier": "Advanced",
   "scope": "Independent cross-domain synthesis and supreme readiness evaluation; never self-certifying",
   "implemented_by": "kore-engineering",
+<<<<<<< origin/main
+  "discovered": [
+   "KoreNet.OmegaEngine/Capabilities/OmegaWorldExpertCapabilities.cs",
+   "KoreNet.OmegaEngine/Capabilities/Omega94Services.cs",
+   "Tools/mcp-sovereign-gateway-server/src/omegaRead.ts"
+  ],
+=======
   "discovered": [],
+>>>>>>> e825439803fa980310c513c4d8e9dcba54a47a0f
   "deps": [
    "OMEGAASSURANCE",
    "OMEGA-A15",
@@ -1127,5 +1135,55 @@
    "OMEGA-A29",
    "OMEGA-A30"
   ]
+<<<<<<< origin/main
+ },
+ {
+  "id": "OMEGA-A32",
+  "name": "OmegaCredit",
+  "tier": "Advanced",
+  "scope": "UCAE mandate registry, facility lifecycle, borrower acceptance and institution-confirmed loan and overdraft evidence; no credit decisions or issuance",
+  "implemented_by": "kore-engineering",
+  "discovered": [
+   "KoreNet.OmegaEngine/Capabilities/Omega94Services.cs"
+  ],
+  "deps": [
+   "OMEGAGOVERNANCE",
+   "OMEGALIQUIDITY",
+   "OMEGA-A08"
+  ],
+  "registered_service": "OMEGA-A32"
+ },
+ {
+  "id": "OMEGA-A33",
+  "name": "OmegaCollateral",
+  "tier": "Advanced",
+  "scope": "Independent title, lien, valuation and encumbrance evidence for programmable balance sheets; no synthetic collateral or unilateral pledges",
+  "implemented_by": "kore-engineering",
+  "discovered": [
+   "KoreNet.OmegaEngine/Capabilities/Omega94Services.cs"
+  ],
+  "deps": [
+   "OMEGALEDGER",
+   "OMEGATRUST"
+  ],
+  "registered_service": "OMEGA-A33"
+ },
+ {
+  "id": "OMEGA-A34",
+  "name": "OmegaExposure",
+  "tier": "Advanced",
+  "scope": "Consolidated lender, borrower and group exposures, limits, utilization, concentration and stress; exclude double-counted contingent and undrawn exposures",
+  "implemented_by": "kore-engineering",
+  "discovered": [
+   "KoreNet.OmegaEngine/Capabilities/Omega94Services.cs"
+  ],
+  "deps": [
+   "OMEGA-A32",
+   "OMEGA-A33",
+   "OMEGALIQUIDITY"
+  ],
+  "registered_service": "OMEGA-A34"
+=======
+>>>>>>> e825439803fa980310c513c4d8e9dcba54a47a0f
  }
 ]

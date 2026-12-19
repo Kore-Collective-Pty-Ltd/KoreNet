@@ -586,23 +586,39 @@ def pair_cards_grpc(vault_id):
 
     cards = [
         {
+<<<<<<< origin/main
+            "cardNumber": "400738XXXXXX9972",
+            "expiryDate": "11/28",
+            "cvv": "***",
+=======
             "cardNumber": "4007380665859972",
             "expiryDate": "11/28",
             "cvv": "005",
+>>>>>>> e825439803fa980310c513c4d8e9dcba54a47a0f
             "cardholderName": "BW Maiden",
             "cardType": "business_debit",
         },
         {
             "cardNumber": "5399670123456789",
             "expiryDate": "12/28",
+<<<<<<< origin/main
+            "cvv": "***",
+=======
             "cvv": "123",
+>>>>>>> e825439803fa980310c513c4d8e9dcba54a47a0f
             "cardholderName": "BFJ CONSULTING",
             "cardType": "fnb_gold_business_debit",
         },
         {
+<<<<<<< origin/main
+            "cardNumber": "470724XXXXXX5186",
+            "expiryDate": "10/25",
+            "cvv": "***",
+=======
             "cardNumber": "4707245003275186",
             "expiryDate": "10/25",
             "cvv": "456",
+>>>>>>> e825439803fa980310c513c4d8e9dcba54a47a0f
             "cardholderName": "ABD E JOUBERT",
             "cardType": "fnb_private_wealth_debit",
         },

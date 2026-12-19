@@ -1,3 +1,5 @@
+using System.Security.Cryptography;
+using System.Text;
 using System.Text.Json;
 using Grpc.Core;
 using Grpc.Net.Client;
@@ -44,10 +46,59 @@ var root = doc.RootElement;
 using var channel = GrpcChannel.ForAddress(endpoint);
 var client = new OmegaCertificationService.OmegaCertificationServiceClient(channel);
 
+// The hardened boundary authenticates callers by HMAC proof, not a bearer
+// token: x-kore-caller/-timestamp/-nonce/-proof, where the proof is the
+// HMAC-SHA256 (hex) of UTF8(caller + timestamp + nonce) under the shared
+// boundary key. Credentials regenerate per call — the five-minute timestamp
+// skew window is per-proof, and a long spec must not die mid-run because the
+// first proof aged out.
+//
+//   OMEGA_CERT_CALLER              — caller identity; must hold the boundary
+//                                    role for whatever the spec submits
+//                                    (omega-scan-pipeline for scan evidence).
+//   OMEGA_CERT_CALLER_HMAC_KEY_B64 — shared boundary key (kip-vault-seal:
+//                                    cert-caller-hmac-key-b64).
+//   OMEGA_GRPC_TOKEN               — legacy unsigned token, pre-hardening local
+//                                    development only.
+var callerIdentity = Environment.GetEnvironmentVariable("OMEGA_CERT_CALLER");
+var callerKeyB64 = Environment.GetEnvironmentVariable("OMEGA_CERT_CALLER_HMAC_KEY_B64");
 var token = Environment.GetEnvironmentVariable("OMEGA_GRPC_TOKEN");
-var headers = string.IsNullOrWhiteSpace(token)
-    ? null
-    : new Metadata { { "x-omega-cert-token", token } };
+byte[]? callerKey = null;
+if (!string.IsNullOrWhiteSpace(callerKeyB64))
+{
+    try
+    {
+        callerKey = Convert.FromBase64String(callerKeyB64);
+    }
+    catch (FormatException)
+    {
+        Console.Error.WriteLine("OMEGA_CERT_CALLER_HMAC_KEY_B64 is not valid base64");
+        return 2;
+    }
+}
+
+Metadata? Headers()
+{
+    if (!string.IsNullOrWhiteSpace(callerIdentity) && callerKey is not null)
+    {
+        var timestamp = DateTimeOffset.UtcNow.ToString("O");
+        var nonce = Guid.NewGuid().ToString("N");
+        var payload = Encoding.UTF8.GetBytes(callerIdentity + timestamp + nonce);
+        var proof = Convert.ToHexString(HMACSHA256.HashData(callerKey, payload)).ToLowerInvariant();
+        return new Metadata
+        {
+            { "x-kore-caller", callerIdentity },
+            { "x-kore-caller-timestamp", timestamp },
+            { "x-kore-caller-nonce", nonce },
+            { "x-kore-caller-proof", proof },
+        };
+    }
+
+    return string.IsNullOrWhiteSpace(token)
+        ? null
+        : new Metadata { { "x-omega-cert-token", token } };
+}
+
 var failures = 0;
 string Str(JsonElement e, string k) => e.TryGetProperty(k, out var v) ? v.GetString() ?? "" : "";
 
@@ -73,7 +124,7 @@ if (root.TryGetProperty("evidence", out var evidence))
         };
         try
         {
-            await client.SubmitOmegaEvidenceAsync(req, headers);
+            await client.SubmitOmegaEvidenceAsync(req, Headers());
             Console.WriteLine($"evidence {req.CapabilityId}/{req.Dimension}: ok");
         }
         catch (Exception ex)
@@ -100,7 +151,7 @@ if (root.TryGetProperty("assessments", out var assessments))
         };
         try
         {
-            await client.RecordOmegaAssessmentAsync(req, headers);
+            await client.RecordOmegaAssessmentAsync(req, Headers());
             Console.WriteLine($"assess {req.CapabilityId}/{req.Dimension} {req.Outcome}: ok");
         }
         catch (Exception ex)
@@ -128,7 +179,11 @@ if (root.TryGetProperty("drift", out var drift))
         };
         try
         {
+<<<<<<< origin/main
+            await client.ReportOmegaDriftAsync(req, Headers());
+=======
             await client.ReportOmegaDriftAsync(req, headers);
+>>>>>>> e825439803fa980310c513c4d8e9dcba54a47a0f
             Console.WriteLine($"drift {req.CapabilityId} {req.SignalType}/{req.Severity}: ok");
         }
         catch (Exception ex)
@@ -155,7 +210,11 @@ if (root.TryGetProperty("resolveDrift", out var resolveDrift))
         };
         try
         {
+<<<<<<< origin/main
+            await client.ResolveOmegaDriftAsync(req, Headers());
+=======
             await client.ResolveOmegaDriftAsync(req, headers);
+>>>>>>> e825439803fa980310c513c4d8e9dcba54a47a0f
             Console.WriteLine($"resolve {req.CapabilityId} {req.SignalType} from {req.Source}: ok");
         }
         catch (Exception ex)
@@ -177,7 +236,7 @@ if (root.TryGetProperty("evaluate", out var eval))
                 CapabilityId = id.GetString() ?? "",
                 EvaluatedBy = "omega-evidence-client",
                 CorrelationId = $"eval-{Guid.NewGuid():N}",
-            }, headers);
+            }, Headers());
             Console.WriteLine($"eval {id.GetString()}: {r.DerivedStatus} dims={r.DimensionsPassing}/16 gates={r.GatesPassing}/8");
         }
         catch (Exception ex)
@@ -207,7 +266,7 @@ if (root.TryGetProperty("mqsga", out var mqsga))
                 Auditor = auditor,
                 Scope = scope,
                 CorrelationId = $"mq-{Guid.NewGuid():N}",
-            }, headers);
+            }, Headers());
             engagementId = eng.EngagementId;
         }
         catch (Exception ex)
@@ -228,7 +287,7 @@ if (root.TryGetProperty("mqsga", out var mqsga))
                     Outcome = "VERIFIED",
                     ReviewerSha256 = reviewerSha,
                     CorrelationId = $"mr-{Guid.NewGuid():N}",
-                }, headers);
+                }, Headers());
             }
             catch (Exception ex)
             {
@@ -243,7 +302,7 @@ if (root.TryGetProperty("mqsga", out var mqsga))
             {
                 EngagementId = engagementId,
                 CorrelationId = $"mc-{Guid.NewGuid():N}",
-            }, headers);
+            }, Headers());
             Console.WriteLine($"mqsga {capId}: {att.Verdict} c16={att.C16Recorded} sig={att.Signature?[..16]}");
         }
         catch (Exception ex)
@@ -269,7 +328,7 @@ if (root.TryGetProperty("decisions", out var decisions))
         };
         try
         {
-            var r = await client.RecordOmegaDecisionAsync(req, headers);
+            var r = await client.RecordOmegaDecisionAsync(req, Headers());
             Console.WriteLine($"decision {req.CapabilityId} {req.Decision}: ok={r.Success} seal={r.SealPk} {r.Message}");
         }
         catch (Exception ex)
