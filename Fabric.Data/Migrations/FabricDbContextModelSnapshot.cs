@@ -15805,8 +15805,8 @@ namespace Fabric.Data.Migrations
             modelBuilder.Entity("Fabric.Data.Data.Models.TreasuryTransfer", b =>
                 {
                     b.Property<string>("TransferId")
-                        .HasMaxLength(50)
-                        .HasColumnType("nvarchar(50)");
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
 
                     b.Property<decimal>("Amount")
                         .HasColumnType("decimal(18,2)");
@@ -27418,6 +27418,74 @@ namespace Fabric.Data.Migrations
                     b.HasKey("Rail");
 
                     b.ToTable("GatewayOverrides", "fabric");
+                });
+
+            modelBuilder.Entity("Fabric.Data.Entities.GlAccountMappingEntity", b =>
+                {
+                    b.Property<string>("Id")
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)")
+                        .HasColumnName("id");
+
+                    b.Property<string>("AccountCode")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)")
+                        .HasColumnName("account_code");
+
+                    b.Property<string>("AccountName")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("nvarchar(200)")
+                        .HasColumnName("account_name");
+
+                    b.Property<string>("BankCode")
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)")
+                        .HasColumnName("bank_code");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime2")
+                        .HasColumnName("created_at");
+
+                    b.Property<string>("Currency")
+                        .IsRequired()
+                        .HasMaxLength(10)
+                        .HasColumnType("nvarchar(10)")
+                        .HasColumnName("currency");
+
+                    b.Property<bool>("IsActive")
+                        .HasColumnType("bit")
+                        .HasColumnName("is_active");
+
+                    b.Property<string>("MappingType")
+                        .IsRequired()
+                        .HasMaxLength(30)
+                        .HasColumnType("nvarchar(30)")
+                        .HasColumnName("mapping_type");
+
+                    b.Property<string>("PaymentReference")
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)")
+                        .HasColumnName("payment_reference");
+
+                    b.Property<int>("Priority")
+                        .HasColumnType("int")
+                        .HasColumnName("priority");
+
+                    b.Property<DateTime>("UpdatedAt")
+                        .HasColumnType("datetime2")
+                        .HasColumnName("updated_at");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("BankCode", "Currency", "IsActive");
+
+                    b.HasIndex("MappingType", "Currency", "IsActive");
+
+                    b.HasIndex("PaymentReference", "Currency", "IsActive");
+
+                    b.ToTable("gl_account_mappings", "fabric");
                 });
 
             modelBuilder.Entity("Fabric.Data.Entities.IfichSequenceEntity", b =>
@@ -42395,6 +42463,11 @@ namespace Fabric.Data.Migrations
                         .HasColumnType("nvarchar(11)")
                         .HasColumnName("bank_swift");
 
+                    b.Property<string>("BeneficiaryBic")
+                        .HasMaxLength(11)
+                        .HasColumnType("nvarchar(11)")
+                        .HasColumnName("beneficiary_bic");
+
                     b.Property<string>("BranchCode")
                         .HasMaxLength(20)
                         .HasColumnType("nvarchar(20)")
@@ -42426,8 +42499,8 @@ namespace Fabric.Data.Migrations
                         .HasColumnName("description");
 
                     b.Property<string>("GlAccount")
-                        .HasMaxLength(50)
-                        .HasColumnType("nvarchar(50)")
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)")
                         .HasColumnName("gl_account");
 
                     b.Property<bool>("GlPosted")
@@ -42466,6 +42539,11 @@ namespace Fabric.Data.Migrations
                         .ValueGeneratedOnAddOrUpdate()
                         .HasColumnType("rowversion")
                         .HasColumnName("row_version");
+
+                    b.Property<string>("SenderBic")
+                        .HasMaxLength(11)
+                        .HasColumnType("nvarchar(11)")
+                        .HasColumnName("sender_bic");
 
                     b.Property<DateTime?>("SettledAt")
                         .HasColumnType("datetime2")
@@ -43286,6 +43364,243 @@ namespace Fabric.Data.Migrations
                         .HasDatabaseName("IX_teams_card_nonce_expiry");
 
                     b.ToTable("teams_card_nonce", "teams");
+                });
+
+            modelBuilder.Entity("Fabric.Data.Entities.Teams.TeamsCardProgramEvidenceEntity", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier")
+                        .HasColumnName("id");
+
+                    b.Property<Guid>("CorrelationId")
+                        .HasColumnType("uniqueidentifier")
+                        .HasColumnName("correlation_id");
+
+                    b.Property<string>("Detail")
+                        .HasMaxLength(1024)
+                        .HasColumnType("nvarchar(1024)")
+                        .HasColumnName("detail");
+
+                    b.Property<string>("DocumentJson")
+                        .HasColumnType("nvarchar(max)")
+                        .HasColumnName("document_json");
+
+                    b.Property<string>("EvidenceReference")
+                        .IsRequired()
+                        .HasMaxLength(256)
+                        .HasColumnType("nvarchar(256)")
+                        .HasColumnName("evidence_reference");
+
+                    b.Property<string>("EvidenceSha256")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("nvarchar(64)")
+                        .HasColumnName("evidence_sha256");
+
+                    b.Property<string>("GateKind")
+                        .IsRequired()
+                        .HasMaxLength(32)
+                        .HasColumnType("nvarchar(32)")
+                        .HasColumnName("gate_kind");
+
+                    b.Property<string>("Outcome")
+                        .IsRequired()
+                        .HasMaxLength(16)
+                        .HasColumnType("nvarchar(16)")
+                        .HasColumnName("outcome");
+
+                    b.Property<string>("ProgramId")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("nvarchar(64)")
+                        .HasColumnName("program_id");
+
+                    b.Property<DateTime>("RecordedAt")
+                        .HasColumnType("datetime2")
+                        .HasColumnName("recorded_at");
+
+                    b.Property<string>("RecordedBy")
+                        .IsRequired()
+                        .HasMaxLength(128)
+                        .HasColumnType("nvarchar(128)")
+                        .HasColumnName("recorded_by");
+
+                    b.Property<string>("RequirementCode")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("nvarchar(64)")
+                        .HasColumnName("requirement_code");
+
+                    b.Property<DateTime?>("SupersededAt")
+                        .HasColumnType("datetime2")
+                        .HasColumnName("superseded_at");
+
+                    b.Property<DateTime?>("VerifiedAt")
+                        .HasColumnType("datetime2")
+                        .HasColumnName("verified_at");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex(new[] { "ProgramId", "GateKind", "RequirementCode", "SupersededAt" }, "IX_card_program_evidence_current");
+
+                    b.ToTable("card_program_evidence", "teams");
+                });
+
+            modelBuilder.Entity("Fabric.Data.Entities.Teams.TeamsCardProgramGateEntity", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier")
+                        .HasColumnName("id");
+
+                    b.Property<DateTime?>("ApprovalExpiresAt")
+                        .HasColumnType("datetime2")
+                        .HasColumnName("approval_expires_at");
+
+                    b.Property<string>("ApprovalReference")
+                        .HasMaxLength(32)
+                        .HasColumnType("nvarchar(32)")
+                        .HasColumnName("approval_reference");
+
+                    b.Property<Guid?>("ApprovalRequestId")
+                        .HasColumnType("uniqueidentifier")
+                        .HasColumnName("approval_request_id");
+
+                    b.Property<DateTime?>("ApprovalRequestedAt")
+                        .HasColumnType("datetime2")
+                        .HasColumnName("approval_requested_at");
+
+                    b.Property<string>("ApprovalState")
+                        .IsRequired()
+                        .HasMaxLength(24)
+                        .HasColumnType("nvarchar(24)")
+                        .HasColumnName("approval_state");
+
+                    b.Property<string>("ApprovalStateReason")
+                        .HasMaxLength(512)
+                        .HasColumnType("nvarchar(512)")
+                        .HasColumnName("approval_state_reason");
+
+                    b.Property<string>("ApprovedChangeScopeJson")
+                        .HasColumnType("nvarchar(max)")
+                        .HasColumnName("approved_change_scope_json");
+
+                    b.Property<int>("AttemptNumber")
+                        .HasColumnType("int")
+                        .HasColumnName("attempt_number");
+
+                    b.Property<string>("BoundConfigurationId")
+                        .HasMaxLength(128)
+                        .HasColumnType("nvarchar(128)")
+                        .HasColumnName("bound_configuration_id");
+
+                    b.Property<string>("BoundConfigurationSha256")
+                        .HasMaxLength(64)
+                        .HasColumnType("nvarchar(64)")
+                        .HasColumnName("bound_configuration_sha256");
+
+                    b.Property<string>("BoundReadinessReportSha256")
+                        .HasMaxLength(64)
+                        .HasColumnType("nvarchar(64)")
+                        .HasColumnName("bound_readiness_report_sha256");
+
+                    b.Property<string>("BoundScopeSha256")
+                        .HasMaxLength(64)
+                        .HasColumnType("nvarchar(64)")
+                        .HasColumnName("bound_scope_sha256");
+
+                    b.Property<DateTime?>("EvaluatedAt")
+                        .HasColumnType("datetime2")
+                        .HasColumnName("evaluated_at");
+
+                    b.Property<string>("ExecutionApprovalReference")
+                        .HasMaxLength(32)
+                        .HasColumnType("nvarchar(32)")
+                        .HasColumnName("execution_approval_reference");
+
+                    b.Property<DateTime?>("ExecutionCompletedAt")
+                        .HasColumnType("datetime2")
+                        .HasColumnName("execution_completed_at");
+
+                    b.Property<string>("ExecutionConfigurationSha256")
+                        .HasMaxLength(64)
+                        .HasColumnType("nvarchar(64)")
+                        .HasColumnName("execution_configuration_sha256");
+
+                    b.Property<string>("ExecutionIdempotencyKey")
+                        .HasMaxLength(256)
+                        .HasColumnType("nvarchar(256)")
+                        .HasColumnName("execution_idempotency_key");
+
+                    b.Property<string>("ExecutionReceiptJson")
+                        .HasColumnType("nvarchar(max)")
+                        .HasColumnName("execution_receipt_json");
+
+                    b.Property<DateTime?>("ExecutionStartedAt")
+                        .HasColumnType("datetime2")
+                        .HasColumnName("execution_started_at");
+
+                    b.Property<string>("ExecutionState")
+                        .IsRequired()
+                        .HasMaxLength(32)
+                        .HasColumnType("nvarchar(32)")
+                        .HasColumnName("execution_state");
+
+                    b.Property<string>("GateKind")
+                        .IsRequired()
+                        .HasMaxLength(32)
+                        .HasColumnType("nvarchar(32)")
+                        .HasColumnName("gate_kind");
+
+                    b.Property<Guid>("LastCorrelationId")
+                        .HasColumnType("uniqueidentifier")
+                        .HasColumnName("last_correlation_id");
+
+                    b.Property<string>("ProductionStatus")
+                        .IsRequired()
+                        .HasMaxLength(24)
+                        .HasColumnType("nvarchar(24)")
+                        .HasColumnName("production_status");
+
+                    b.Property<string>("ProgramId")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("nvarchar(64)")
+                        .HasColumnName("program_id");
+
+                    b.Property<string>("ReadinessReportJson")
+                        .HasColumnType("nvarchar(max)")
+                        .HasColumnName("readiness_report_json");
+
+                    b.Property<string>("ReadinessReportSha256")
+                        .HasMaxLength(64)
+                        .HasColumnType("nvarchar(64)")
+                        .HasColumnName("readiness_report_sha256");
+
+                    b.Property<string>("ReadinessStatus")
+                        .IsRequired()
+                        .HasMaxLength(16)
+                        .HasColumnType("nvarchar(16)")
+                        .HasColumnName("readiness_status");
+
+                    b.Property<DateTime>("UpdatedAt")
+                        .HasColumnType("datetime2")
+                        .HasColumnName("updated_at");
+
+                    b.Property<int>("Version")
+                        .IsConcurrencyToken()
+                        .HasColumnType("int")
+                        .HasColumnName("version");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex(new[] { "ApprovalReference" }, "IX_card_program_gate_approval_reference");
+
+                    b.HasIndex(new[] { "GateKind", "ProgramId" }, "UX_card_program_gate_kind_program")
+                        .IsUnique();
+
+                    b.ToTable("card_program_gate", "teams");
                 });
 
             modelBuilder.Entity("Fabric.Data.Entities.Teams.TeamsCaseEntity", b =>
@@ -46279,8 +46594,8 @@ namespace Fabric.Data.Migrations
 
                     b.Property<string>("TransferId")
                         .IsRequired()
-                        .HasMaxLength(50)
-                        .HasColumnType("nvarchar(50)");
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
 
                     b.HasKey("Id");
 
@@ -46331,8 +46646,8 @@ namespace Fabric.Data.Migrations
 
                     b.Property<string>("TransferId")
                         .IsRequired()
-                        .HasMaxLength(50)
-                        .HasColumnType("nvarchar(50)");
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
 
                     b.HasKey("Id");
 
@@ -46511,8 +46826,8 @@ namespace Fabric.Data.Migrations
 
                     b.Property<string>("TransferId")
                         .IsRequired()
-                        .HasMaxLength(50)
-                        .HasColumnType("nvarchar(50)");
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
 
                     b.Property<string>("UETR")
                         .HasMaxLength(50)

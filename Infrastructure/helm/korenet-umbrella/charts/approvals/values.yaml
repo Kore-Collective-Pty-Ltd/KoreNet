@@ -1,7 +1,7 @@
 replicaCount: 1
 image:
   repository: korenetsacr.azurecr.io/korenet-api
-  tag: "20261210-oraclefix1"
+  tag: "77.7.7"
   pullPolicy: Always
 serviceAccount:
   create: false
@@ -238,6 +238,10 @@ secretProvider:
   tenantId: c44685be-fd01-4433-a3b6-c46d3e11b82c
   objects: |
     array:
+      - |
+        objectName: FabricDb-ConnectionString
+        objectType: secret
+        objectAlias: POSTGRES_CONNECTION_STRING
       - |
         objectName: ServiceBus-ConnectionString
         objectType: secret
