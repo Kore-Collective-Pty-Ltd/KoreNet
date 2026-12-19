@@ -6,7 +6,6 @@ global:
 replicaCount: 1
 image:
   repository: korenetsacr.azurecr.io/jpm-genesis
-  digest: "sha256:ac5286267efe74dc5563cd9cb1af2a10671a93dfaa71fa2ba2d4e88382a0d15e"
   tag: "77.7.7"
   pullPolicy: Always
 serviceAccount:

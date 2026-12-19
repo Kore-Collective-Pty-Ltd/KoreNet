@@ -6,7 +6,6 @@
 replicaCount: 1
 image:
   repository: korenetsacr.azurecr.io/korenet/pre-genesis-readiness
-  digest: "sha256:ae4f8e433eb771e1cb230c8b017cb3e53a4feed6222059eccbed85f5f0925412"
   tag: "zero-live-ee5a14451874-20261015004211"
   pullPolicy: Always
 serviceAccount:
