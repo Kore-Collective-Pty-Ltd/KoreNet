@@ -408,7 +408,6 @@ class TestEngineFlow(unittest.TestCase):
             "currency": lambda ins: setattr(ins, "expected_currency_or_asset", "EUR"),
             "asset": lambda ins: setattr(ins, "dlt_asset_id", "USDT"),
             "network": lambda ins: setattr(ins, "dlt_network_id", "POLYGON"),
-<<<<<<< origin/main
             "beneficiary": lambda ins: setattr(
                 ins.parties.settlement_beneficiary, "name", "Other Corp"
             ),
@@ -419,12 +418,6 @@ class TestEngineFlow(unittest.TestCase):
             "smart_contract": lambda ins: setattr(
                 ins, "dlt_contract_address", "0xother"
             ),
-=======
-            "beneficiary": lambda ins: setattr(ins.parties.settlement_beneficiary, "name", "Other Corp"),
-            "beneficiary_account": lambda ins: setattr(ins.parties.settlement_account, "account_id", "TOKENIZED-ACC-99"),
-            "wallet": lambda ins: setattr(ins, "wallet_address", "0xdeadbeef"),
-            "smart_contract": lambda ins: setattr(ins, "dlt_contract_address", "0xother"),
->>>>>>> e825439803fa980310c513c4d8e9dcba54a47a0f
         }
         for field, mutate in mutations.items():
             with self.subTest(field=field):
@@ -463,7 +456,6 @@ class TestEngineFlow(unittest.TestCase):
         """FAILED_DLT_ROUTE_DOES_NOT_AUTOMATICALLY_SWITCH_NETWORKS."""
         engine = _engine()
         ins = SettlementInstruction(
-<<<<<<< origin/main
             origin="DLT",
             dlt_network_id="ETH-MAINNET",
             dlt_transaction_hash="0xdeadbeef",
@@ -472,18 +464,11 @@ class TestEngineFlow(unittest.TestCase):
             dlt_source_address="0xsrc",
             dlt_destination_address="0xdst",
         )
-=======
-            origin="DLT", dlt_network_id="ETH-MAINNET",
-            dlt_transaction_hash="0xdeadbeef", dlt_asset_id="USDC",
-            dlt_amount="100", dlt_source_address="0xsrc",
-            dlt_destination_address="0xdst")
->>>>>>> e825439803fa980310c513c4d8e9dcba54a47a0f
         engine.ingest(ins)
         engine.verify_beneficiary(ins.payment_id)
         engine.approve_compliance(ins.payment_id)
         engine.select_route(ins.payment_id)
         engine.request_authorization(ins.payment_id, maker="m", checker="c")
-<<<<<<< origin/main
         engine.dlt_gateway = type(
             "G",
             (),
@@ -501,14 +486,6 @@ class TestEngineFlow(unittest.TestCase):
         self.assertEqual(
             engine.instructions[ins.payment_id].dlt_network_id, "ETH-MAINNET"
         )
-=======
-        engine.dlt_gateway = type("G", (), {"broadcast": lambda self, r, i: {
-            "transaction_hash": "", "network_id": "", "accepted": False}})()
-        res = engine.submit(ins.payment_id)
-        self.assertEqual(res.state, "REVIEW")
-        self.assertEqual(engine.routes[ins.payment_id].route_type, "DLT_NATIVE")
-        self.assertEqual(engine.instructions[ins.payment_id].dlt_network_id, "ETH-MAINNET")
->>>>>>> e825439803fa980310c513c4d8e9dcba54a47a0f
 
     def test_tx_hash_alone_not_settled(self):
         """TRANSACTION_HASH_ALONE_DOES_NOT_CREATE_SETTLED_STATUS."""
@@ -1412,7 +1389,6 @@ class TestProductionWiring(unittest.TestCase):
         from korenet_infrastructure.api import unified_settlement_router as router
 
         engine = SimpleNamespace(ledger=SimpleNamespace(record_entry=lambda e: None))
-<<<<<<< origin/main
         connector = SimpleNamespace(
             durable=True,
             sync=lambda retry_blocked=False: {
@@ -1420,10 +1396,6 @@ class TestProductionWiring(unittest.TestCase):
                 "retry_blocked": retry_blocked,
             },
         )
-=======
-        connector = SimpleNamespace(durable=True, sync=lambda retry_blocked=False: {
-            "durable": True, "retry_blocked": retry_blocked})
->>>>>>> e825439803fa980310c513c4d8e9dcba54a47a0f
         old_connector = router._connector
         try:
             router._connector = None
@@ -1531,6 +1503,138 @@ class TestProductionWiring(unittest.TestCase):
         )
         self.assertFalse(result["accepted"])
         self.assertIn("SYNTHETIC_DISPATCH_REJECTED", result["error"])
+
+
+SAME_BANK_PACS008_XML = PACS008_XML.replace(
+    "<DbtrAgt><FinInstnId><BICFI>DEUTDEFF</BICFI></FinInstnId></DbtrAgt>",
+    "<DbtrAgt><FinInstnId><BICFI>SBNKZAJJ</BICFI></FinInstnId></DbtrAgt>",
+)
+
+
+class _InternalPresettler:
+    """Presettler seam returning an internal posting receipt."""
+
+    def __init__(self, reference="INT-POST-REF-1"):
+        self.reference = reference
+
+    def presettle(self, instruction):
+        return {
+            "posting_id": "post-1",
+            "kind": "INTERNAL_BOOK",
+            "channel": "internal-ledger",
+            "reference": self.reference,
+            "facility_account_id": "fac-1",
+            "settlement_account_id": "acc-1",
+        }
+
+
+class TestSameBankBookTransfer(unittest.TestCase):
+    """Owner-approved same-bank rule (2026-12-06): intra-institution book
+    transfers settle on the internal ledger posting — no external rail
+    message can exist, so authenticated bank-channel evidence is never
+    required. Until the posting exists the leg stays pending."""
+
+    def _submit_same_bank(self, engine):
+        ins = SettlementInstruction(
+            origin="ISO20022", payload=SAME_BANK_PACS008_XML
+        )
+        engine.ingest(ins)
+        engine.verify_beneficiary(ins.payment_id)
+        engine.approve_compliance(ins.payment_id)
+        engine.select_route(ins.payment_id)
+        engine.request_authorization(ins.payment_id, maker="m", checker="c")
+        engine.bank_gateway = type(
+            "G",
+            (),
+            {
+                "submit": lambda self, r, i: {
+                    "accepted": True,
+                    "submission_reference": "sub-1",
+                }
+            },
+        )()
+        return ins, engine.submit(ins.payment_id)
+
+    def test_same_bank_settles_on_internal_posting_without_external_evidence(self):
+        engine = _engine(
+            require_authenticated_bank_evidence=True,
+            presettler=_InternalPresettler(),
+        )
+        ins, submitted = self._submit_same_bank(engine)
+        self.assertEqual(submitted.state, "SETTLEMENT_PENDING")
+        self.assertTrue(ins.presettlement)
+
+        # No external evidence exists or is required — the internal posting
+        # reference is the authoritative settlement evidence.
+        result = engine.record_external_settlement(ins.payment_id, {})
+        self.assertEqual(result.state, "RECONCILIATION_PENDING")
+        self.assertIn("INTERNAL_LEDGER_POSTING", result.detail)
+        self.assertEqual(
+            engine._external_refs[ins.payment_id], "INT-POST-REF-1"
+        )
+
+        engine.ledger.record_entry(
+            {
+                "payment_id": ins.payment_id,
+                "uetr": ins.uetr,
+                "amount": "100.00",
+                "currency": "USD",
+                "beneficiary_endpoint_token": "TOKENIZED-ACC-42",
+                "external_reference": "INT-POST-REF-1",
+            }
+        )
+        self.assertTrue(engine.reconcile(ins.payment_id).settled)
+
+    def test_same_bank_without_posting_stays_pending_fail_closed(self):
+        # No presettlement channel configured → no internal posting exists →
+        # the same-bank leg is genuinely incomplete and stays pending.
+        engine = _engine(require_authenticated_bank_evidence=True)
+        ins = SettlementInstruction(
+            origin="ISO20022", payload=SAME_BANK_PACS008_XML
+        )
+        engine.ingest(ins)
+        engine.verify_beneficiary(ins.payment_id)
+        engine.approve_compliance(ins.payment_id)
+        engine.select_route(ins.payment_id)
+        engine.request_authorization(ins.payment_id, maker="m", checker="c")
+        engine.bank_gateway = type(
+            "G",
+            (),
+            {
+                "submit": lambda self, r, i: {
+                    "accepted": True,
+                    "submission_reference": "sub-1",
+                }
+            },
+        )()
+        self.assertEqual(engine.submit(ins.payment_id).state, "SETTLEMENT_PENDING")
+        self.assertIsNone(ins.presettlement)
+        result = engine.record_external_settlement(ins.payment_id, {})
+        self.assertEqual(result.state, "SETTLEMENT_PENDING")
+        self.assertEqual(result.error_code, "SAME_BANK_POSTING_MISSING")
+        self.assertFalse(engine.reconcile(ins.payment_id).settled)
+
+    def test_cross_bank_still_requires_authenticated_evidence(self):
+        engine = _engine(require_authenticated_bank_evidence=True)
+        ins = _ingest(engine)
+        engine.verify_beneficiary(ins.payment_id)
+        engine.approve_compliance(ins.payment_id)
+        engine.select_route(ins.payment_id)
+        engine.request_authorization(ins.payment_id, maker="m", checker="c")
+        engine.bank_gateway = type(
+            "G",
+            (),
+            {
+                "submit": lambda self, r, i: {
+                    "accepted": True,
+                    "submission_reference": "sub-1",
+                }
+            },
+        )()
+        self.assertEqual(engine.submit(ins.payment_id).state, "SETTLEMENT_PENDING")
+        result = engine.record_external_settlement(ins.payment_id, {})
+        self.assertEqual(result.state, "SETTLEMENT_PENDING")
+        self.assertEqual(result.error_code, "BANK_EVIDENCE_PROVIDER_UNAVAILABLE")
 
 
 if __name__ == "__main__":
