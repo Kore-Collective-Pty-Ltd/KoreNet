@@ -67,8 +67,8 @@ vaults:
     swift_bic: BARCGB22
     settlement_corridor_ref: BARCGB22_USD_CORRIDOR
     bank_pairing_id: PAIR-BARCGB22-USD
-    declared_balance_usd: 1222222222222.23
-    balance: 1222222222222.23
+    declared_balance_usd: 7777777777777.77
+    balance: 7777777777777.77
     seedVaultBalanceRow: true
     is_locked: true
     compliance_level: QUARANTINED
@@ -89,8 +89,8 @@ vaults:
     state: KEYGEN_COMPLETE_PENDING_ONCHAIN_VERIFICATION
     bank_name: Barclays Bank PLC
     swift_bic: BARCGB22
-    declared_balance_m1: 5777777777777.77
-    balance: 5777777777777.77
+    declared_balance_m1: 7777777777777.77
+    balance: 7777777777777.77
     seedVaultBalanceRow: true
     is_locked: true
     compliance_level: QUARANTINED
@@ -104,8 +104,8 @@ vaults:
       chain: korechain-mainnet
       chainId: 7777
       contract: "0x7AC4eD71F628501C596eeC7fC7Cc367bbe2a6df9"
-      declaredTokenBalance: "5777777777777.77"
-      declaredBaseUnits: "5777777777777770000"
+      declaredTokenBalance: "7777777777777.77"
+      declaredBaseUnits: "7777777777777770000"
       balanceChain: korechain-mainnet
       balanceChainId: 7777
     activationRequirements:
@@ -137,7 +137,7 @@ wallet:
         mode: EXECUTE
         keyPush: PUSHED
         evidencePath: /var/lib/runbook-executor/evidence/omega777-barcgb22-tokenisation-keygen-exec-20261218T225038Z.json
-      allocatedM1: 5777777777777.77
+      allocatedM1: 7777777777777.77
     amitis:
       chain: amitis-network
       chainIdText: amitis-network
@@ -152,7 +152,7 @@ wallet:
         executedUtc: "2026-12-18T22:50:38Z"
         mode: EXECUTE
         keyPush: PUSHED
-      allocatedAMTS: null
+      allocatedAMTS: 500000000000
       note: Native Amitis participation address only; no M1 balance is asserted on Amitis.
 
 tokenisationSync:
