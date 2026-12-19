@@ -101,7 +101,9 @@ def test_fanout_posts_directly_and_mirrors_consolidated_audit_to_fabric():
     assert "X-Correlation-Id" in seen[0]["headers"]
 
     assert out["fabricMirror"]["ok"] is True
-    assert len(fabric_calls) == 1
+    assert out["fabricMirror"]["lane"] == "hash-only"  # unclassified by default
+    assert out["fabricMirror"]["mirrorTable"]["written"] is True
+    assert len(fabric_calls) == 2  # audit pointer + typed mirror row
     assert fabric_calls[0]["entity"] == "memory/m1"
     assert fabric_calls[0]["operation"] == "sql.execute"
     assert fabric_calls[0]["required"] is False
@@ -115,6 +117,16 @@ def test_fanout_posts_directly_and_mirrors_consolidated_audit_to_fabric():
     assert "text" not in details
     assert len(details["fanoutSha256"]) == 64
     assert len(params[6]) <= 255  # live fabric.audit_events.details_json ceiling
+
+    # Typed analytics mirror row: hash-only lane carries no raw text.
+    mirror_sql = fabric_calls[1]["payload"]
+    assert mirror_sql["sql"].startswith("INSERT INTO [fabric].[mesh_memory_mirror]")
+    mp = mirror_sql["parameters"]
+    assert mp[0] == "m1"
+    assert mp[4] is not None and len(mp[4]) == 64  # text_sha256 always present
+    assert mp[5] is None  # text_full NULL on the hash-only lane
+    assert mp[7] == "hash-only"
+    assert json.loads(mp[10])  # plane_statuses_json parses
 
 
 def test_fanout_failclosed_per_plane():
@@ -480,3 +492,88 @@ def test_default_timeout_env_override():
     )
     fo.fan_out(_entry())
     assert seen[0] == 9.0
+
+
+class _FakeFabricCapture:
+    def __init__(self, fail_mirror: bool = False):
+        self.calls: List[Dict[str, Any]] = []
+        self._fail_mirror = fail_mirror
+
+    def execute(self, *, entity, operation, payload, correlation_id, required):
+        self.calls.append({"entity": entity, "payload": payload})
+        if self._fail_mirror and "mesh_memory_mirror" in payload.get("sql", ""):
+            return {
+                "ok": False,
+                "error": "Invalid object name 'fabric.mesh_memory_mirror'.",
+                "correlationId": correlation_id,
+            }
+        return {"ok": True, "correlationId": correlation_id, "result": {"stored": True}}
+
+
+def _fabric_fanout(binding, env_extra=None):
+    env = {
+        "MEMORY_MESH_URL": "http://mesh.local",
+        "FABRIC_PROXY_URL": "http://mcp-fabric-proxy.local/mcp",
+        "KORE_LICK_HMAC_KEY": "dev-lick-key",
+    }
+    env.update(env_extra or {})
+    return MeshFanout(
+        transport=lambda u, p, h, t: {"ok": True}, env=env, fabric_binding=binding
+    )
+
+
+def test_fabric_fulltext_lane_opens_only_for_classified_memory():
+    binding = _FakeFabricCapture()
+    fo = _fabric_fanout(binding)
+    entry = _entry("exportable corridor fact")
+    entry["metadata"] = {"sensitivity": "operational-public"}
+    out = fo.fan_out(entry)
+    assert out["fabricMirror"]["lane"] == "full-text"
+    mirror_params = binding.calls[1]["payload"]["parameters"]
+    assert mirror_params[5] == "exportable corridor fact"  # text_full present
+    assert mirror_params[6] == "operational-public"
+    assert mirror_params[7] == "full-text"
+
+
+def test_fabric_fulltext_lane_closed_for_unclassified_or_unknown_labels():
+    binding = _FakeFabricCapture()
+    fo = _fabric_fanout(binding)
+    for metadata in (
+        {},
+        {"sensitivity": "internal"},
+        {"sensitivity": "OPERATIONAL-PUBLIC-secret-typo"},
+        {"classification": "confidential"},
+    ):
+        entry = _entry("sensitive memory text")
+        entry["metadata"] = metadata
+        binding.calls.clear()
+        out = fo.fan_out(entry)
+        assert out["fabricMirror"]["lane"] == "hash-only"
+        mirror_params = binding.calls[1]["payload"]["parameters"]
+        assert mirror_params[5] is None  # never raw text by default
+        # evidence serialization never leaks the text either
+        assert "sensitive memory text" not in json.dumps(out["fabricMirror"])
+
+
+def test_fabric_fulltext_allowlist_is_env_configurable():
+    binding = _FakeFabricCapture()
+    fo = _fabric_fanout(binding, {"FABRIC_FULLTEXT_CLASSIFICATIONS": "public-only"})
+    entry = _entry("some fact")
+    entry["metadata"] = {"sensitivity": "operational-public"}
+    out = fo.fan_out(entry)
+    assert out["fabricMirror"]["lane"] == "hash-only"  # not in custom allowlist
+    entry["metadata"] = {"sensitivity": "public-only"}
+    out = fo.fan_out(entry)
+    assert out["fabricMirror"]["lane"] == "full-text"
+
+
+def test_fabric_mirror_table_missing_degrades_honestly_without_failing():
+    binding = _FakeFabricCapture(fail_mirror=True)
+    fo = _fabric_fanout(binding)
+    out = fo.fan_out(_entry())
+    assert out["fabricMirror"]["ok"] is True  # audit pointer still written
+    mirror = out["fabricMirror"]["mirrorTable"]
+    assert mirror["written"] is False
+    assert "mirror-table-not-migrated" in mirror["reason"]
+    # no raw text inside the failure evidence either
+    assert "corridor liquidity" not in json.dumps(mirror)
