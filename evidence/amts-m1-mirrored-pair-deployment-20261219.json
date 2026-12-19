@@ -1,0 +1,90 @@
+{
+  "operation": "AMTS_M1_MIRRORED_PAIR_DEPLOYMENT",
+  "completedUtc": "2026-12-19T13:20:00Z",
+  "authority": "owner instructions: 'we should set up a amts/M1 pair' + 'amitis has all the forex pairs, valued at $7.50' + option 3 mirrored pairs + vault bridges liquidity",
+  "valuation": {
+    "amtsUsd": 7.5,
+    "pairRatio": "1 WAMTS = 7.5 M1 soft peg (reserve ratio), fee 30bps",
+    "quoteVerified": "1 WAMTS -> 7.4775 M1 exactly = 7.5 x (1 - 0.003) on BOTH chains"
+  },
+  "chains": {
+    "amitis": {
+      "chainId": 7778,
+      "WAMTS": "0xCBB8B3929Ae2c7fa11DcD823C595562D43a5941F",
+      "factory": "0xCFF760580dF8ca383022D4889c712A663913818f",
+      "pair": "0xD98Eaa400609161F458863B7C082BE08Bc539a10",
+      "m1": "0x581c063C8870b06B90393fE4094B58961713dc17",
+      "reserves": {
+        "wamts": 1000000000,
+        "m1": 7500000000
+      }
+    },
+    "korechain": {
+      "chainId": 7777,
+      "WAMTS": "0x0cec225c336A788786EcF0BdC14B2054D6eCEC1B",
+      "factory": "0x29C8E942068dAA6cC409D337EbfD94F3292Ad50A",
+      "pair": "0xb28c88159b081F2E55C746Df1828b96283F170c4",
+      "m1": "0x7AC4eD71F628501C596eeC7fC7Cc367bbe2a6df9",
+      "reserves": {
+        "wamts": 1000000000,
+        "m1": 7500000000
+      }
+    }
+  },
+  "bridgeBacking": {
+    "amtsLeg": {
+      "nativeLocked": {
+        "amount": "2000000000 AMTS",
+        "lockAddress": "0x42f20a7fcfa170a04a611b36a46df87a3ff028f1",
+        "lockKeyCustody": "koreconfigsa/AMITIS-BRIDGE-LOCK-KEY",
+        "tx": "0x52e8323e7135a0d7583ee5e1f17e93dd249732406369d44475bd96a17bfe0987",
+        "block": 20,
+        "source": "OMEGA777 vault amitis leg (777B -> 775B remaining)"
+      },
+      "wamtsMinted": {
+        "amitis": {
+          "amount": "1000000000",
+          "tx": "0xd47eb891bc281c1e9554b0294faace3c4a21e0de8a560e92016e1715106b5faf",
+          "block": 21
+        },
+        "korechain": {
+          "amount": "1000000000",
+          "tx": "0xd5033e9afc074452f86bea53799d2c45d168ce93bb883feb4ec1dd337912e418",
+          "block": 289
+        }
+      },
+      "invariantVerified": "total WAMTS both chains (2B) == native AMTS locked (2B) \u2014 exact"
+    },
+    "m1Leg": {
+      "locked": {
+        "amount": "7500000000 M1",
+        "lockAddress": "0x1bdcf255bc7a95f8f9ebe3649ccd569a7270ca04",
+        "lockKeyCustody": "koreconfigsa/KORECHAIN-BRIDGE-LOCK-KEY",
+        "tx": "0x62bacad894b80f80403e7799af9030f34827151f87950f1bf3f4bced5bbb32a2",
+        "block": 288,
+        "source": "OMEGA777 vault korechain M1"
+      },
+      "mintedOnAmitis": {
+        "amount": "7500000000",
+        "seedGenesisTx": "0x93a41e523923f29496436417679a8e6ca1fc461c4121b9044e8486dc2dcc4346",
+        "mintTx": "0x0dc7876cf053a7910fcd0db073c096727b5dd3c217c57ec51ef4fc1b0e46c8ff",
+        "block": 19,
+        "path": "MonetaryLayerV2.seedGenesis(M0=7.5B = locked backing) then mintM1 \u2014 controller-enforced 1:1 reserve invariant honored, no role bypass"
+      },
+      "invariantVerified": "amitis M1 totalSupply (7.5B) == M1 locked on korechain (7.5B) \u2014 exact"
+    }
+  },
+  "seeding": {
+    "amitis": {
+      "liquidityTxNote": "deployer seeded from bridge-minted balances",
+      "korechainVaultFundingTx": "0x2ad6ec8949a33b9e69d1fb399f34fc623e1cb163c45c2d1497993fbf25027a31 (7.5B KUSDv2 vault->seeder on korechain, block 289)"
+    }
+  },
+  "honestBoundaries": [
+    "bridge is governed lock-mint with fleet-custodied keys, not a trustless relay \u2014 same posture as fleet private bridges; LockMintBridge multisig relay is the upgrade path",
+    "pools are whitelist-gated private pools (TRADER_ROLE required to swap); no traders granted yet",
+    "seed scale chosen at 1B WAMTS / 7.5B M1 per pool \u2014 owner can scale with further vault liquidity at will",
+    "$7.50 AMTS valuation is owner-declared policy encoded in reserve ratios, not a market price; KoreOracle attestation is the valuation-layer integration point",
+    "korechain evidence configmap pair-infra record mislabels chainId as 7778 (cosmetic \u2014 tokenB/blocks prove 7777)"
+  ]
+}
