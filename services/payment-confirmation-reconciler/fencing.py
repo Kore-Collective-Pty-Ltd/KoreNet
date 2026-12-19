@@ -193,15 +193,7 @@ def _uses_entra_token(conn_string: str) -> bool:
     parts = _connection_parts(conn_string)
     auth = re.sub(r"[\s_-]+", "", parts.get("authentication", "").lower())
     trusted = parts.get("trusted_connection", "").strip().lower()
-<<<<<<< origin/main
     if auth in {"activedirectorypassword", "sqlpassword"} or trusted in {"yes", "true", "1"}:
-=======
-    if auth in {"activedirectorypassword", "sqlpassword"} or trusted in {
-        "yes",
-        "true",
-        "1",
-    }:
->>>>>>> e825439803fa980310c513c4d8e9dcba54a47a0f
         return False
     return bool(auth) or not parts.get("uid")
 
@@ -211,12 +203,8 @@ def _without_driver_auth(conn_string: str) -> str:
     return ";".join(
         item
         for item in conn_string.split(";")
-<<<<<<< origin/main
         if item.strip()
         and item.split("=", 1)[0].strip().lower() not in excluded
-=======
-        if item.strip() and item.split("=", 1)[0].strip().lower() not in excluded
->>>>>>> e825439803fa980310c513c4d8e9dcba54a47a0f
     )
 
 
@@ -520,19 +508,7 @@ class SqlLeaseStore(LeaseStore):
         self._table_lock = threading.Lock()
 
     def _connect(self):
-<<<<<<< origin/main
         return _pyodbc_connect(self._dsn)
-=======
-        return _pyodbc_connect(self._dsn, timeout=int(os.getenv("KORENET_SQL_LOGIN_TIMEOUT_S", "30")), autocommit=True)
-
-    def _ensure_table_once(self) -> None:
-        if self._table_ready:
-            return
-        with self._table_lock:
-            if not self._table_ready:
-                self._ensure_table()
-                self._table_ready = True
->>>>>>> e825439803fa980310c513c4d8e9dcba54a47a0f
 
     def _ensure_table(self) -> None:
         ddl = f"""
@@ -1021,11 +997,7 @@ class SqlSubmissionJournal(SubmissionJournal):
         self._ensure_table()
 
     def _connect(self):
-<<<<<<< origin/main
         return _pyodbc_connect(self._dsn)
-=======
-        return _pyodbc_connect(self._dsn, timeout=int(os.getenv("KORENET_SQL_LOGIN_TIMEOUT_S", "30")), autocommit=True)
->>>>>>> e825439803fa980310c513c4d8e9dcba54a47a0f
 
     def _ensure_table(self) -> None:
         ddl = f"""

@@ -43,7 +43,6 @@ tests/test_fnb_account_onboard_parameters.py::test_dry_run_does_not_issue_or_con
 tests/test_gl_posting_requires_evidence.py::test_baseline_has_no_stale_entries
 tests/test_gl_posting_requires_evidence.py::test_no_new_unevidenced_gl_posting
 tests/test_release777.py::test_every_proposable_runbook_has_an_active_spec_bound_to_the_approval_policy
-<<<<<<< origin/main
 
 # Wave 2026-12-11 — inherited main failures from korenet-api-deploy Test Suite
 # (run 48689207257, sha d9e3d36fb). Verified still failing on e63b90b9ed7.
@@ -384,9 +383,3 @@ tests/test_rb_runbook_scripts_a_sql.py::test_vault_create_inserts_locked_zero_va
 tests/test_rb_runbook_scripts_a_sql.py::test_vault_create_refuses_non_zero_readback
 tests/test_rb_runbook_scripts_a_sql.py::test_vault_create_requires_sql_connection
 tests/test_stage_runbook_executor_ps1_parity.py::test_payload_manifest_sources_exist_in_repo
-=======
-tests/test_release777.py::test_missing_workflow_artifact_is_an_error
-tests/test_release777.py::test_resealed_false_completion_claim_is_rejected
-tests/test_release777.py::test_shipped_manifest_digest_and_artifacts_validate
-tests/test_secrets_connections_repair.py::test_managed_secret_sync_script_exports_canonical_aliases
->>>>>>> e825439803fa980310c513c4d8e9dcba54a47a0f

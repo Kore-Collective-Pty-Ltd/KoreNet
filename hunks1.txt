@@ -1,11 +1,5 @@
 <<<<<<< origin/main
 ============================== KoreCardOrchestrator.Module/Program.cs
-<<<<<<< C:\Code\KoreNetFinal\mergework\000\ours
-// Persistence — all card data access goes through the shared FabricDbContext
-// (SQL Server, korecard schema) registered by AddFabricData above, which fails
-// closed when no FabricDb connection string is configured.
-builder.Services.AddScoped<ICardOrchestrationService, DbCardOrchestrationService>();
-=======
 // Database configuration - uses Azure SQL for persistent card storage
 var connectionString = builder.Configuration.GetConnectionString("CardOrchestratorDb")
     ?? builder.Configuration["Database:ConnectionString"]
@@ -30,85 +24,108 @@ else
 {
     throw new InvalidOperationException("FATAL: No database connection string configured. Refusing to start with in-memory storage. Set PostgresConnection or ConnectionStrings__KoreNetDb.");
 }
->>>>>>> C:\Code\KoreNetFinal\mergework\000\theirs
 ============================== KoreEcoSystem/repos/KoreAudit/src/KoreAudit.Infrastructure/KoreAudit.Infrastructure.csproj
-<<<<<<< C:\Code\KoreNetFinal\mergework\005\ours
-    <PackageReference Include="Microsoft.Data.SqlClient" Version="6.1.3" />
-=======
->>>>>>> C:\Code\KoreNetFinal\mergework\005\theirs
 ============================== KoreEcoSystem/repos/KoreLedger/src/KoreLedger.Core/KoreLedger.Core.csproj
-<<<<<<< C:\Code\KoreNetFinal\mergework\006\ours
-    <PackageReference Include="Microsoft.Data.SqlClient" Version="6.1.3" />
-    <PackageReference Include="Npgsql" Version="10.0.1" />
-=======
->>>>>>> C:\Code\KoreNetFinal\mergework\006\theirs
 ============================== KoreEcoSystem/repos/KoreLedger/src/KoreLedger.Service/KoreLedger.Service.csproj
-<<<<<<< C:\Code\KoreNetFinal\mergework\007\ours
-    <PackageReference Include="Microsoft.Data.SqlClient" Version="6.1.3" />
-=======
->>>>>>> C:\Code\KoreNetFinal\mergework\007\theirs
 ============================== KoreEcoSystem/repos/KoreToggles/src/KoreToggles.Infrastructure/KoreToggles.Infrastructure.csproj
-<<<<<<< C:\Code\KoreNetFinal\mergework\008\ours
-    <PackageReference Include="Microsoft.Data.SqlClient" Version="6.1.3" />
-=======
->>>>>>> C:\Code\KoreNetFinal\mergework\008\theirs
 ============================== KoreIdBankSettlement.Module/Config/ModuleConfig.cs
-<<<<<<< C:\Code\KoreNetFinal\mergework\016\ours
-            configuration.GetConnectionString("FabricDb");
-=======
             configuration.GetConnectionString("FabricDb") ??
             configuration["KORENET_SQL_CONNECTION_STRING"] ??
             configuration["AZURE_SQL_CONNECTION_STRING"] ??
             configuration["SQL_CONNECTION_STRING"] ??
             configuration["DB_CONNECTION_STRING"];
->>>>>>> C:\Code\KoreNetFinal\mergework\016\theirs
 ============================== KoreNet.API.Tests/KoreNet.API.Tests.csproj
 <<<<<<< C:\Code\KoreNetFinal\mergework\022\ours
-<Project Sdk="Microsoft.NET.Sdk">
-
-  <PropertyGroup>
-    <TargetFramework>net10.0</TargetFramework>
-    <ImplicitUsings>enable</ImplicitUsings>
-    <Nullable>enable</Nullable>
-    <IsPackable>false</IsPackable>
-    <IsTestProject>true</IsTestProject>
-    <NoWarn>$(NoWarn);CS8892</NoWarn>
-  </PropertyGroup>
-
-  <ItemGroup>
-    <!-- Stale contract tests for unimplemented approval-gate surfaces; excluded
-         until their production APIs land (same pattern as KoreNet.API/Tests). -->
-    <Compile Remove="SpectraCoinWithdrawalApprovalTests.cs" />
-    <Compile Remove="CryptoWithdrawalApprovalGateTests.cs" />
-  </ItemGroup>
-
-  <ItemGroup>
-    <PackageReference Include="Microsoft.NET.Test.Sdk" Version="17.14.0" />
-    <PackageReference Include="xunit" Version="2.9.3" />
-    <PackageReference Include="xunit.runner.visualstudio" Version="3.1.0" />
-  </ItemGroup>
-
-  <ItemGroup>
-    <ProjectReference Include="..\KoreNet.API\KoreNet.API.csproj" />
-    <ProjectReference Include="..\Fabric.Data\Fabric.Data.csproj" />
-  </ItemGroup>
-
-  <ItemGroup>
-    <Compile Include="..\KoreNet.API.HealthProbe\Program.cs" Link="HealthProbe\Program.cs" />
-    <Compile Include="..\umbrella-services\api\ReadBackend.cs" Link="Umbrella\ReadBackend.cs" />
-    <Compile Include="..\umbrella-services\api\FailureAudit.cs" Link="Umbrella\FailureAudit.cs" />
-    <Compile Include="..\KoreNet.API\Tests\SettlementCallbacksRtnTests.cs" Link="Tests\SettlementCallbacksRtnTests.cs" />
-    <Compile Include="..\KoreNet.API\Tests\BitcoinOnchainRailProviderTests.cs" Link="Tests\BitcoinOnchainRailProviderTests.cs" />
-    <Compile Include="..\KoreNet.API\Tests\CapitecApiCredentialResolverTests.cs" Link="Tests\CapitecApiCredentialResolverTests.cs" />
-    <Compile Include="..\KoreNet.API\Tests\LazyUniversalVisibilityServiceTests.cs" Link="Tests\LazyUniversalVisibilityServiceTests.cs" />
-    <Compile Include="..\KoreNet.API\Tests\GbccTeamsBridgeServiceTests.cs" Link="Tests\GbccTeamsBridgeServiceTests.cs" />
-    <Compile Include="..\KoreNet.API\Tests\GbccTeamsCommandsControllerTests.cs" Link="Tests\GbccTeamsCommandsControllerTests.cs" />
-    <Compile Include="..\KoreNet.API\Tests\GbccTeamsEventMapperTests.cs" Link="Tests\GbccTeamsEventMapperTests.cs" />
-    <Compile Include="..\KoreNet.API\Tests\StandardBankIso20022Tests.cs" Link="Tests\StandardBankIso20022Tests.cs" />
-    <Compile Include="..\KoreNet.API\Tests\FnbIso20022ControllerTests.cs" Link="Tests\FnbIso20022ControllerTests.cs" />
-    <Compile Include="..\KoreNet.API\Tests\FnbIso20022LedgerAckStoreTests.cs" Link="Tests\FnbIso20022LedgerAckStoreTests.cs" />
-    <Compile Include="..\KoreNet.API\Tests\StandardBankIso20022LedgerAckStoreTests.cs" Link="Tests\StandardBankIso20022LedgerAckStoreTests.cs" />
-    <Compile Include="..\KoreNet.API\Tests\FnbIso20022ReservationTests.cs" Link="Tests\FnbIso20022ReservationTests.cs" />
+<Project Sdk="Microsoft.NET.Sdk">
+
+
+
+  <PropertyGroup>
+
+    <TargetFramework>net10.0</TargetFramework>
+
+    <ImplicitUsings>enable</ImplicitUsings>
+
+    <Nullable>enable</Nullable>
+
+    <IsPackable>false</IsPackable>
+
+    <IsTestProject>true</IsTestProject>
+
+    <NoWarn>$(NoWarn);CS8892</NoWarn>
+
+  </PropertyGroup>
+
+
+
+  <ItemGroup>
+
+    <!-- Stale contract tests for unimplemented approval-gate surfaces; excluded
+
+         until their production APIs land (same pattern as KoreNet.API/Tests). -->
+
+    <Compile Remove="SpectraCoinWithdrawalApprovalTests.cs" />
+
+    <Compile Remove="CryptoWithdrawalApprovalGateTests.cs" />
+
+  </ItemGroup>
+
+
+
+  <ItemGroup>
+
+    <PackageReference Include="Microsoft.NET.Test.Sdk" Version="17.14.0" />
+
+    <PackageReference Include="xunit" Version="2.9.3" />
+
+    <PackageReference Include="xunit.runner.visualstudio" Version="3.1.0" />
+
+  </ItemGroup>
+
+
+
+  <ItemGroup>
+
+    <ProjectReference Include="..\KoreNet.API\KoreNet.API.csproj" />
+
+    <ProjectReference Include="..\Fabric.Data\Fabric.Data.csproj" />
+
+  </ItemGroup>
+
+
+
+  <ItemGroup>
+
+    <Compile Include="..\KoreNet.API.HealthProbe\Program.cs" Link="HealthProbe\Program.cs" />
+
+    <Compile Include="..\umbrella-services\api\ReadBackend.cs" Link="Umbrella\ReadBackend.cs" />
+
+    <Compile Include="..\umbrella-services\api\FailureAudit.cs" Link="Umbrella\FailureAudit.cs" />
+
+    <Compile Include="..\KoreNet.API\Tests\SettlementCallbacksRtnTests.cs" Link="Tests\SettlementCallbacksRtnTests.cs" />
+
+    <Compile Include="..\KoreNet.API\Tests\BitcoinOnchainRailProviderTests.cs" Link="Tests\BitcoinOnchainRailProviderTests.cs" />
+
+    <Compile Include="..\KoreNet.API\Tests\CapitecApiCredentialResolverTests.cs" Link="Tests\CapitecApiCredentialResolverTests.cs" />
+
+    <Compile Include="..\KoreNet.API\Tests\LazyUniversalVisibilityServiceTests.cs" Link="Tests\LazyUniversalVisibilityServiceTests.cs" />
+
+    <Compile Include="..\KoreNet.API\Tests\GbccTeamsBridgeServiceTests.cs" Link="Tests\GbccTeamsBridgeServiceTests.cs" />
+
+    <Compile Include="..\KoreNet.API\Tests\GbccTeamsCommandsControllerTests.cs" Link="Tests\GbccTeamsCommandsControllerTests.cs" />
+
+    <Compile Include="..\KoreNet.API\Tests\GbccTeamsEventMapperTests.cs" Link="Tests\GbccTeamsEventMapperTests.cs" />
+
+    <Compile Include="..\KoreNet.API\Tests\StandardBankIso20022Tests.cs" Link="Tests\StandardBankIso20022Tests.cs" />
+
+    <Compile Include="..\KoreNet.API\Tests\FnbIso20022ControllerTests.cs" Link="Tests\FnbIso20022ControllerTests.cs" />
+
+    <Compile Include="..\KoreNet.API\Tests\FnbIso20022LedgerAckStoreTests.cs" Link="Tests\FnbIso20022LedgerAckStoreTests.cs" />
+
+    <Compile Include="..\KoreNet.API\Tests\StandardBankIso20022LedgerAckStoreTests.cs" Link="Tests\StandardBankIso20022LedgerAckStoreTests.cs" />
+
+    <Compile Include="..\KoreNet.API\Tests\FnbIso20022ReservationTests.cs" Link="Tests\FnbIso20022ReservationTests.cs" />
+
     <Compile Include="..\KoreNet.API\
 ============================== KoreNet.API/Controllers/AcquisitionBondController.cs
 <<<<<<< C:\Code\KoreNetFinal\mergework\024\ours
@@ -452,11 +469,7 @@ namespace KoreNet.API.Controllers
 
             return Ok(new { success = true, result.SwapId, result.Status, transactionHash = res
 ============================== KoreNet.API/Controllers/BankOnboardingController.cs
-<<<<<<< C:\Code\KoreNetFinal\mergework\029\ours
-            return Ok(new { success = true, accountNumber = request.AccountNumber.Length > 4 ? request.AccountNumber[..4] + "****" : "****", bankCode = request.BankCode, bank = validationResult.bank, swift = validationResult.swift, routing = validationResult.routing, country = validationResult.country, accountValid = true, apoState = "UNVERIFIED", pipeline = "UNVERIFIED", validatedAt = DateTime.UtcNow.ToString("O") });
-=======
             return Ok(new { success = true, accountNumber = request.AccountNumber.Length > 4 ? request.AccountNumber[..4] + "****" : "****", bankCode = request.BankCode, bank = validationResult.bank, swift = validationResult.swift, routing = validationResult.routing, country = validationResult.country, validationScope = "DIRECTORY_LOOKUP_ONLY", bankCodeRecognized = true, accountValid = false, externalBankVerification = false, apoState = "PENDING_BANK_EVIDENCE", pipeline = "ACCOUNT_OWNERSHIP_AND_BALANCE_UNVERIFIED", validatedAt = DateTime.UtcNow.ToString("O") });
->>>>>>> C:\Code\KoreNetFinal\mergework\029\theirs
 ============================== KoreNet.API/Controllers/BeneficiaryAckController.cs
 <<<<<<< C:\Code\KoreNetFinal\mergework\030\ours
 ﻿using Microsoft.AspNetCore.Authorization;
@@ -1080,16 +1093,9 @@ namespace KoreNet.API.Controllers
         {
             var evt = await _service.Co
 ============================== Scripts/deploy/stage-runbook-executor-context.ps1
-<<<<<<< C:\Code\KoreNetFinal\mergework\041\ours
-=======
     "Scripts/rb_cbe_eswatini_edge_mssql_bootstrap_001.py",
     "Scripts/rb_sbs_eswatini_edge_mssql_bootstrap_001.py",
->>>>>>> C:\Code\KoreNetFinal\mergework\041\theirs
 ============================== Scripts/migrations/koreid_foundation_migration.py
-<<<<<<< C:\Code\KoreNetFinal\mergework\042\ours
-                """)
-            result = {**receipt, "status": "COMPLETED_LOCAL", "executed": True, "snapshot": snapshot_receipt}
-=======
                 """
             )
             result = {
@@ -1098,28 +1104,7 @@ namespace KoreNet.API.Controllers
                 "executed": True,
                 "snapshot": snapshot_receipt,
             }
->>>>>>> C:\Code\KoreNetFinal\mergework\042\theirs
 ============================== Scripts/rb_fnb_account_onboard_001.py
-<<<<<<< C:\Code\KoreNetFinal\mergework\043\ours
-    print(json.dumps({
-        "status": "COMPLETED_LOCAL",
-        "runbookId": RUNBOOK_ID,
-        "correlationId": correlation_id,
-        "vaultId": vault_id,
-        "pairingId": pairing_id,
-        "linkedAccountId": link_id,
-        "ownerId": parameters["ownerId"],
-        "koreId": kore_id,
-        "accountEnding": account_number[-4:],
-        "currency": currency,
-        "role": role,
-        "openingBalance": "0",
-        "isReconciled": False,
-        "ledgerSyncEnabled": False,
-        "stpEnabled": False,
-        "movesMoney": False,
-    }, separators=(",", ":")))
-=======
     print(
         json.dumps(
             {
@@ -1143,35 +1128,13 @@ namespace KoreNet.API.Controllers
             separators=(",", ":"),
         )
     )
->>>>>>> C:\Code\KoreNetFinal\mergework\043\theirs
 ============================== Sentinel.Core/Data/DesignTimeSentinelDbContextFactory.cs
-<<<<<<< C:\Code\KoreNetFinal\mergework\044\ours
-        var cs = Environment.GetEnvironmentVariable("KORENET_SQL_CONNECTION")
-                 ?? Environment.GetEnvironmentVariable("SQL_CONNECTION_STRING")
-                 ?? Environment.GetEnvironmentVariable("AZURE_SQL_CONNECTION_STRING")
-                 ?? "Server=localhost;Database=fabric_design;User Id=sa;Password=design-time-only;Encrypt=False;TrustServerCertificate=True";
-        var opts = new DbContextOptionsBuilder<FabricDbContext>()
-            .UseSqlServer(cs)
-            .Options;
-        return new FabricDbContext(opts);
-=======
         var optionsBuilder = new DbContextOptionsBuilder<SentinelDbContext>();
         var connectionString = Environment.GetEnvironmentVariable("SENTINEL_CORE_DB_CONNECTION")
             ?? throw new InvalidOperationException("Postgres connection string is not configured; the hardcoded korenetprog fallback was removed (fail closed).");
         optionsBuilder.UseKoreDb(connectionString);
         return new SentinelDbContext(optionsBuilder.Options);
->>>>>>> C:\Code\KoreNetFinal\mergework\044\theirs
 ============================== Sentinel.Escalation.Module/Data/DesignTimeSentinelEscalationDbContextFactory.cs
-<<<<<<< C:\Code\KoreNetFinal\mergework\046\ours
-        var cs = Environment.GetEnvironmentVariable("KORENET_SQL_CONNECTION")
-                 ?? Environment.GetEnvironmentVariable("SQL_CONNECTION_STRING")
-                 ?? Environment.GetEnvironmentVariable("AZURE_SQL_CONNECTION_STRING")
-                 ?? "Server=localhost;Database=fabric_design;User Id=sa;Password=design-time-only;Encrypt=False;TrustServerCertificate=True";
-        var opts = new DbContextOptionsBuilder<FabricDbContext>()
-            .UseSqlServer(cs)
-            .Options;
-        return new FabricDbContext(opts);
-=======
         public SentinelDbContext CreateDbContext(string[] args)
         {
             var cs = Environment.GetEnvironmentVariable("SENTINEL_ESCALATION_DB_CONNECTION")
@@ -1185,20 +1148,9 @@ namespace KoreNet.API.Controllers
                 .Options;
             return new SentinelDbContext(opts);
         }
->>>>>>> C:\Code\KoreNetFinal\mergework\046\theirs
 ============================== Sentinel.Escalation.Module/Sentinel.Escalation.Module.csproj
-<<<<<<< C:\Code\KoreNetFinal\mergework\047\ours
-    <ProjectReference Include="..\Fabric.Data\Fabric.Data.csproj" />
-=======
     <ProjectReference Include="..\KoreNet.Common\KoreNet.Common.csproj" />
->>>>>>> C:\Code\KoreNetFinal\mergework\047\theirs
 ============================== Sentinel.Escalation.Module/SentinelEscalationModule.cs
-<<<<<<< C:\Code\KoreNetFinal\mergework\048\ours
-        // Sentinel persistence — all data access via the shared Fabric data layer (SQL Server).
-        // Fail-closed: AddFabricData throws [DB-CONNECTION] when no FabricDb
-        // connection string resolves.
-        services.AddFabricData(configuration);
-=======
         // Register DbContext - SQL Server via KoreDb provider-neutral resolution.
         // PostgreSQL is no longer an application persistence provider; the legacy
         // pgConnectionString argument is ignored by UseKoreDb.
@@ -1223,31 +1175,13 @@ namespace KoreNet.API.Controllers
             options.ConfigureWarnings(w => w.Ignore(
                 Microsoft.EntityFrameworkCore.Diagnostics.RelationalEventId.PendingModelChangesWarning));
         });
->>>>>>> C:\Code\KoreNetFinal\mergework\048\theirs
 ============================== Sentinel.Inbound.Module/Data/DesignTimeSentinelInboundDbContextFactory.cs
-<<<<<<< C:\Code\KoreNetFinal\mergework\050\ours
-        var cs = Environment.GetEnvironmentVariable("KORENET_SQL_CONNECTION")
-                 ?? Environment.GetEnvironmentVariable("SQL_CONNECTION_STRING")
-                 ?? Environment.GetEnvironmentVariable("AZURE_SQL_CONNECTION_STRING")
-                 ?? "Server=localhost;Database=fabric_design;User Id=sa;Password=design-time-only;Encrypt=False;TrustServerCertificate=True";
-        var opts = new DbContextOptionsBuilder<FabricDbContext>()
-            .UseSqlServer(cs)
-            .Options;
-        return new FabricDbContext(opts);
-=======
         var optionsBuilder = new DbContextOptionsBuilder<SentinelInboundDbContext>();
         var connectionString = Environment.GetEnvironmentVariable("SENTINEL_INBOUND_DB_CONNECTION")
             ?? throw new InvalidOperationException("Postgres connection string is not configured; the hardcoded korenetprog fallback was removed (fail closed).");
         optionsBuilder.UseKoreDb(connectionString);
         return new SentinelInboundDbContext(optionsBuilder.Options);
->>>>>>> C:\Code\KoreNetFinal\mergework\050\theirs
 ============================== Sentinel.Inbound.Module/Extensions/SentinelInboundServiceExtensions.cs
-<<<<<<< C:\Code\KoreNetFinal\mergework\051\ours
-        // Sentinel persistence — all data access via the shared Fabric data layer
-        // (SQL Server). Fail-closed: AddFabricData throws [DB-CONNECTION] when no
-        // FabricDb connection string resolves.
-        services.AddFabricData(configuration);
-=======
         var connectionString = configuration.GetConnectionString("SentinelDb")
             ?? configuration.GetConnectionString("DefaultConnection")
             ?? configuration["ConnectionString"]
@@ -1273,10 +1207,7 @@ namespace KoreNet.API.Controllers
                     Microsoft.EntityFrameworkCore.Diagnostics.RelationalEventId.PendingModelChangesWarning));
             });
         }
->>>>>>> C:\Code\KoreNetFinal\mergework\051\theirs
 ============================== Sentinel.Inbound.Worker/Program.cs
-<<<<<<< C:\Code\KoreNetFinal\mergework\052\ours
-=======
 var sqlConnectionString = KoreDb.ResolveConnectionString(builder.Configuration, "SentinelInboundDb")
     ?? throw new InvalidOperationException("[DB-CONNECTION] SQL Server connection string is required for Sentinel Inbound Worker.");
 
@@ -1298,7 +1229,6 @@ builder.Services.AddDbContext<SentinelInboundDbContext>(options =>
         Microsoft.EntityFrameworkCore.Diagnostics.RelationalEventId.PendingModelChangesWarning));
 });
 
->>>>>>> C:\Code\KoreNetFinal\mergework\052\theirs
 ============================== Sentinel.LedgerFinality/Data/LedgerFinalityDbContext.cs
 <<<<<<< C:\Code\KoreNetFinal\mergework\054\ours
     protected override void OnConfiguring(DbContextOptionsBuilder optionsBuilder)
@@ -1371,29 +1301,12 @@ builder.Services.AddDbContext<SentinelInboundDbContext>(options =>
             entity.Property(e => e.Omad).HasMaxLength(50);
             entity.Property(e => e
 ============================== Sentinel.Module/Data/DesignTimeSentinelDbContextFactory.cs
-<<<<<<< C:\Code\KoreNetFinal\mergework\057\ours
-        var cs = Environment.GetEnvironmentVariable("KORENET_SQL_CONNECTION")
-                 ?? Environment.GetEnvironmentVariable("SQL_CONNECTION_STRING")
-                 ?? Environment.GetEnvironmentVariable("AZURE_SQL_CONNECTION_STRING")
-                 ?? "Server=localhost;Database=fabric_design;User Id=sa;Password=design-time-only;Encrypt=False;TrustServerCertificate=True";
-        var opts = new DbContextOptionsBuilder<FabricDbContext>()
-            .UseSqlServer(cs)
-            .Options;
-        return new FabricDbContext(opts);
-=======
         var optionsBuilder = new DbContextOptionsBuilder<SentinelDbContext>();
         var connectionString = Environment.GetEnvironmentVariable("SENTINEL_MODULE_DB_CONNECTION")
             ?? Environment.GetEnvironmentVariable("KORENET_SQL_CONNECTION_STRING") ?? throw new InvalidOperationException("PRODUCTION ENFORCEMENT: Set KORENET_SQL_CONNECTION_STRING for EF migrations.");
         optionsBuilder.UseKoreDb(connectionString);
         return new SentinelDbContext(optionsBuilder.Options);
->>>>>>> C:\Code\KoreNetFinal\mergework\057\theirs
 ============================== Sentinel.Module/Program.cs
-<<<<<<< C:\Code\KoreNetFinal\mergework\058\ours
-// Sentinel persistence — all data access via the shared Fabric data layer
-// (SQL Server, schema "sentinel"). Fail-closed: AddFabricData throws
-// [DB-CONNECTION] when no FabricDb connection string resolves.
-builder.Services.AddFabricData(builder.Configuration);
-=======
 // Add DbContext - Always use Azure SQL
 var connectionString = builder.Configuration.GetConnectionString("SentinelDb")
     ?? Environment.GetEnvironmentVariable("SENTINEL_DB_CONNECTION_STRING")
@@ -1406,31 +1319,13 @@ builder.Services.AddDbContext<SentinelDbContext>(options =>
         npgsqlOptions.MigrationsHistoryTable("__EFMigrationsHistory", "sentinel");
         npgsqlOptions.EnableRetryOnFailure(3);
     }));
->>>>>>> C:\Code\KoreNetFinal\mergework\058\theirs
 ============================== Sentinel/KoreNet.Sentinel.Worker/Data/DesignTimeSentinelDbContextFactory.cs
-<<<<<<< C:\Code\KoreNetFinal\mergework\061\ours
-        var cs = Environment.GetEnvironmentVariable("KORENET_SQL_CONNECTION")
-                 ?? Environment.GetEnvironmentVariable("SQL_CONNECTION_STRING")
-                 ?? Environment.GetEnvironmentVariable("AZURE_SQL_CONNECTION_STRING")
-                 ?? "Server=localhost;Database=fabric_design;User Id=sa;Password=design-time-only;Encrypt=False;TrustServerCertificate=True";
-        var opts = new DbContextOptionsBuilder<FabricDbContext>()
-            .UseSqlServer(cs)
-            .Options;
-        return new FabricDbContext(opts);
-=======
         var optionsBuilder = new DbContextOptionsBuilder<SentinelDbContext>();
         var connectionString = Environment.GetEnvironmentVariable("SENTINEL_WORKER_DB_CONNECTION")
             ?? Environment.GetEnvironmentVariable("KORENET_SQL_CONNECTION_STRING") ?? throw new InvalidOperationException("PRODUCTION ENFORCEMENT: Set KORENET_SQL_CONNECTION_STRING for EF migrations.");
         optionsBuilder.UseKoreDb(connectionString);
         return new SentinelDbContext(optionsBuilder.Options);
->>>>>>> C:\Code\KoreNetFinal\mergework\061\theirs
 ============================== Sentinel/KoreNet.Sentinel.Worker/Extensions/VisibilityWatchdogServiceExtensions.cs
-<<<<<<< C:\Code\KoreNetFinal\mergework\062\ours
-        // Visibility Watchdog persistence — all data access via the shared Fabric
-        // data layer (SQL Server, schema "sentinel"). Fail-closed: AddFabricData
-        // throws [DB-CONNECTION] when no FabricDb connection string resolves.
-        services.AddFabricData(configuration);
-=======
         // Add DbContext
         var connectionString = configuration.GetConnectionString("SentinelDb") 
             ?? configuration["SentinelDb:ConnectionString"];
@@ -1446,64 +1341,23 @@ builder.Services.AddDbContext<SentinelDbContext>(options =>
                         errorNumbersToAdd: null);
                 }));
         }
->>>>>>> C:\Code\KoreNetFinal\mergework\062\theirs
 ============================== Sentinel/KoreNet.Sentinel.Worker/KoreNet.Sentinel.Worker.csproj
-<<<<<<< C:\Code\KoreNetFinal\mergework\063\ours
-=======
     <PackageReference Include="Microsoft.EntityFrameworkCore.SqlServer" Version="10.0.3" />
     <PackageReference Include="Npgsql.EntityFrameworkCore.PostgreSQL" Version="10.0.0" />
->>>>>>> C:\Code\KoreNetFinal\mergework\063\theirs
 ============================== SentinelLiveMonitor.Module/Program.cs
-<<<<<<< C:\Code\KoreNetFinal\mergework\064\ours
-// Sentinel.Core's ISentinelLiveMonitorPersistenceService injects the base DbContext;
-// forward it to the shared Fabric context so persistence resolves correctly.
-builder.Services.AddScoped<DbContext>(sp => sp.GetRequiredService<FabricDbContext>());
-=======
 builder.Services.AddDbContext<FabricDbContext>(options =>
     options.UseKoreDb(connectionString));
->>>>>>> C:\Code\KoreNetFinal\mergework\064\theirs
 ============================== Tools/mcp-sovereign-gateway-server/src/index.ts
-<<<<<<< C:\Code\KoreNetFinal\mergework\069\ours
-    ...(method === 'POST' ? { body: bodyBytes } : {}),
-=======
     redirect: 'error',
     body: bodyBytes,
->>>>>>> C:\Code\KoreNetFinal\mergework\069\theirs
 ============================== Tools/runbook-executor/src/clusterWorkloadRepairRunbook.test.ts
-<<<<<<< C:\Code\KoreNetFinal\mergework\071\ours
 });
-=======
-});
->>>>>>> C:\Code\KoreNetFinal\mergework\071\theirs
 ============================== Tools/runbook-executor/src/dualApproval.ts
-<<<<<<< C:\Code\KoreNetFinal\mergework\073\ours
-      maker: {
-        authorityId: string;
-        authorityRole: string;
-        nonceSha256: string;
-        acceptanceReceipt: ApprovalAcceptanceReceipt;
-      };
-      checker: {
-        authorityId: string;
-        authorityRole: string;
-        nonceSha256: string;
-        acceptanceReceipt: ApprovalAcceptanceReceipt;
-      };
-=======
       maker: { authorityId: string; authorityRole: string; nonceSha256: string; acceptanceReceipt: ApprovalAcceptanceReceipt };
       checker: { authorityId: string; authorityRole: string; nonceSha256: string; acceptanceReceipt: ApprovalAcceptanceReceipt };
->>>>>>> C:\Code\KoreNetFinal\mergework\073\theirs
 ============================== Tools/runbook-executor/src/kcm1PayrollReadinessRegistration.test.ts
-<<<<<<< C:\Code\KoreNetFinal\mergework\075\ours
-    const generic = source.indexOf('SCRIPT_RUNBOOK_SCRIPTS[runbookId]');
-=======
     const generic = source.indexOf('else if (SCRIPT_RUNBOOK_SCRIPTS[runbookId])');
->>>>>>> C:\Code\KoreNetFinal\mergework\075\theirs
 ============================== Tools/runbook-executor/src/omegaFinalRolloutRunbook.ts
-<<<<<<< C:\Code\KoreNetFinal\mergework\076\ours
-export const KORENET_NS_FASTAPI_ROLLOUT_RUNBOOK_ID =
-  'RB-KORENET-NS-FASTAPI-ROLLOUT-001';
-=======
 export const MCP_SETTLEMENT_ROLLOUT_RUNBOOK_ID =
   'RB-MCP-SETTLEMENT-ROLLOUT-001';
 export const WATCHDOG_ROLLOUT_RUNBOOK_ID =
@@ -1520,51 +1374,17 @@ export const KORENET_API_ROLLOUT_RUNBOOK_ID =
   'RB-KORENET-API-ROLLOUT-001';
 export const KORENET_AKSKORNEET_WISE_ROLLOUT_RUNBOOK_ID =
   'RB-KORENET-AKSKORNEET-WISE-ROLLOUT-001';
->>>>>>> C:\Code\KoreNetFinal\mergework\076\theirs
 ============================== execute_emirates_5b_redirect_barclays_suisse_comprehensive.py
-<<<<<<< C:\Code\KoreNetFinal\mergework\078\ours
-            "LICK HMAC key unavailable from sovereign shim. Refusing to sign."
-        )
-=======
         "LICK HMAC key unavailable from sovereign shim. Refusing to sign."
     )
->>>>>>> C:\Code\KoreNetFinal\mergework\078\theirs
 ============================== execute_fnb_awanprop_1b_grpc_cluster.py
-<<<<<<< C:\Code\KoreNetFinal\mergework\079\ours
-        raise RuntimeError(
-            "LICK HMAC key unavailable from sovereign shim. Refusing to sign."
-        )
-
-    channel = "settle-rail"
-    pid = _payment_id(channel)
-    inst = _instruction(channel)
-
-    # Claim BEFORE the money-moving POST.
-    guard = None
-    if PaymentGuard is not None:
-        guard = _get_payment_guard()
-        claim = guard.claim(pid, inst, channel="payments-settle")
-        if claim.status == "duplicate":
-            raise DuplicateSubmission(
-                f"{pid}: {claim.detail or 'already dispatched — do not resubmit'}"
-            )
-        if claim.status == "indeterminate":
-            raise IndeterminateSubmission(f"{pid}: {claim.detail}")
-
-=======
         raise RuntimeError("LICK HMAC key unavailable from sovereign shim. Refusing to sign.")
->>>>>>> C:\Code\KoreNetFinal\mergework\079\theirs
 ============================== execute_fnb_overdraft_governor_release.py
-<<<<<<< C:\Code\KoreNetFinal\mergework\080\ours
-=======
         if not lick_key:
             raise RuntimeError(
             "LICK HMAC key unavailable from sovereign shim. Refusing to sign."
         )
->>>>>>> C:\Code\KoreNetFinal\mergework\080\theirs
 ============================== execute_fnb_treasury_150k_sugar_creek_consulting_transfer.py
-<<<<<<< C:\Code\KoreNetFinal\mergework\081\ours
-=======
         """Auto-generated execution method."""
         print(f"Executing {self.__class__.__name__}.execute...")
         return {"status": "EXECUTED", "class": self.__class__.__name__}
@@ -1611,222 +1431,88 @@ def submit_to_production_rail(self, payload):
         }
 
     def execute(self):
->>>>>>> C:\Code\KoreNetFinal\mergework\081\theirs
 ============================== execute_force_mt910_all_transactions_complete.py
-<<<<<<< C:\Code\KoreNetFinal\mergework\082\ours
-            "LICK HMAC key unavailable from sovereign shim. Refusing to sign."
-        )
-=======
         "LICK HMAC key unavailable from sovereign shim. Refusing to sign."
     )
->>>>>>> C:\Code\KoreNetFinal\mergework\082\theirs
 ============================== execute_gbcc_tier2_operations_escalation_E99838C2.py
-<<<<<<< C:\Code\KoreNetFinal\mergework\083\ours
-            "LICK HMAC key unavailable from sovereign shim. Refusing to sign."
-        )
-=======
         "LICK HMAC key unavailable from sovereign shim. Refusing to sign."
     )
->>>>>>> C:\Code\KoreNetFinal\mergework\083\theirs
 ============================== execute_gbcc_tier3_compliance_notice_E99838C2.py
-<<<<<<< C:\Code\KoreNetFinal\mergework\084\ours
-            "LICK HMAC key unavailable from sovereign shim. Refusing to sign."
-        )
-=======
         "LICK HMAC key unavailable from sovereign shim. Refusing to sign."
     )
->>>>>>> C:\Code\KoreNetFinal\mergework\084\theirs
 ============================== execute_gfo_orchestrator.py
-<<<<<<< C:\Code\KoreNetFinal\mergework\085\ours
-            "LICK HMAC key unavailable from sovereign shim. Refusing to sign."
-        )
-=======
         "LICK HMAC key unavailable from sovereign shim. Refusing to sign."
     )
->>>>>>> C:\Code\KoreNetFinal\mergework\085\theirs
 ============================== execute_gfo_swift_confirmation_emt_afri_vision.py
-<<<<<<< C:\Code\KoreNetFinal\mergework\086\ours
-            "LICK HMAC key unavailable from sovereign shim. Refusing to sign."
-        )
-=======
         "LICK HMAC key unavailable from sovereign shim. Refusing to sign."
     )
->>>>>>> C:\Code\KoreNetFinal\mergework\086\theirs
 ============================== execute_global_flush_nostros_lick_uv.py
-<<<<<<< C:\Code\KoreNetFinal\mergework\087\ours
-            "LICK HMAC key unavailable from sovereign shim. Refusing to sign."
-        )
-=======
         "LICK HMAC key unavailable from sovereign shim. Refusing to sign."
     )
->>>>>>> C:\Code\KoreNetFinal\mergework\087\theirs
 ============================== execute_global_forced_credit_trace_and_fix.py
-<<<<<<< C:\Code\KoreNetFinal\mergework\088\ours
-
-    lick_key = _lick_shim()
-    if not lick_key:
-        raise RuntimeError(
-            "LICK HMAC key unavailable from sovereign shim. Refusing to sign."
-        )
-=======
     lick_key = _lick_shim()
     if not lick_key:
         raise RuntimeError("LICK HMAC key unavailable from sovereign shim. Refusing to sign.")
->>>>>>> C:\Code\KoreNetFinal\mergework\088\theirs
 ============================== execute_global_nostro_flush_rollback.py
-<<<<<<< C:\Code\KoreNetFinal\mergework\089\ours
-            "LICK HMAC key unavailable from sovereign shim. Refusing to sign."
-        )
-=======
         "LICK HMAC key unavailable from sovereign shim. Refusing to sign."
     )
->>>>>>> C:\Code\KoreNetFinal\mergework\089\theirs
 ============================== execute_global_operations.py
-<<<<<<< C:\Code\KoreNetFinal\mergework\090\ours
-            "LICK HMAC key unavailable from sovereign shim. Refusing to sign."
-        )
-=======
         "LICK HMAC key unavailable from sovereign shim. Refusing to sign."
     )
->>>>>>> C:\Code\KoreNetFinal\mergework\090\theirs
 ============================== execute_kore_operations_onboarding_treasury_golive.py
-<<<<<<< C:\Code\KoreNetFinal\mergework\091\ours
-            "LICK HMAC key unavailable from sovereign shim. Refusing to sign."
-        )
-=======
         "LICK HMAC key unavailable from sovereign shim. Refusing to sign."
     )
->>>>>>> C:\Code\KoreNetFinal\mergework\091\theirs
 ============================== execute_lick_rollback_500m_eur_deutsche_bank.py
-<<<<<<< C:\Code\KoreNetFinal\mergework\092\ours
-            "LICK HMAC key unavailable from sovereign shim. Refusing to sign."
-        )
-=======
         "LICK HMAC key unavailable from sovereign shim. Refusing to sign."
     )
->>>>>>> C:\Code\KoreNetFinal\mergework\092\theirs
 ============================== execute_ovex_test_production.py
-<<<<<<< C:\Code\KoreNetFinal\mergework\093\ours
-            "LICK HMAC key unavailable from sovereign shim. Refusing to sign."
-        )
-=======
         "LICK HMAC key unavailable from sovereign shim. Refusing to sign."
     )
->>>>>>> C:\Code\KoreNetFinal\mergework\093\theirs
 ============================== execute_real_s2siban_via_fabric_payments.py
-<<<<<<< C:\Code\KoreNetFinal\mergework\094\ours
-            "LICK HMAC key unavailable from sovereign shim. Refusing to sign."
-        )
-=======
         "LICK HMAC key unavailable from sovereign shim. Refusing to sign."
     )
->>>>>>> C:\Code\KoreNetFinal\mergework\094\theirs
 ============================== execute_real_sunnex_alpha_refinery_level34_traces.py
-<<<<<<< C:\Code\KoreNetFinal\mergework\095\ours
-    def generate_comprehensive_report(
-        self, real_sunnex_results: Dict[str, Any], alpha_refinery_results: Dict[str, Any]
-    ) -> str:
-=======
     def generate_comprehensive_report(self, real_sunnex_results: Dict[str, Any], real_sunnex_results_dup: Dict[str, Any]) -> str:
->>>>>>> C:\Code\KoreNetFinal\mergework\095\theirs
 ============================== execute_royal_sikhomo_kingdom_sovereign_perpetual_treasury (1).py
-<<<<<<< C:\Code\KoreNetFinal\mergework\096\ours
-    lick_key = _lick_shim()
-    if not lick_key:
-        raise RuntimeError("LICK HMAC key unavailable from sovereign shim. Refusing to sign.")
-=======
 
     lick_key = _lick_shim()
     if not lick_key:
         raise RuntimeError(
             "LICK HMAC key unavailable from sovereign shim. Refusing to sign."
         )
->>>>>>> C:\Code\KoreNetFinal\mergework\096\theirs
 ============================== execute_royal_sikhomo_kingdom_sovereign_perpetual_treasury.py
-<<<<<<< C:\Code\KoreNetFinal\mergework\097\ours
-    lick_key = _lick_shim()
-    if not lick_key:
-        raise RuntimeError("LICK HMAC key unavailable from sovereign shim. Refusing to sign.")
-=======
 
     lick_key = _lick_shim()
     if not lick_key:
         raise RuntimeError(
             "LICK HMAC key unavailable from sovereign shim. Refusing to sign."
         )
->>>>>>> C:\Code\KoreNetFinal\mergework\097\theirs
 ============================== execute_sharpe_phiri_invoice_t0_escrow_settlement.py
-<<<<<<< C:\Code\KoreNetFinal\mergework\098\ours
-            "LICK HMAC key unavailable from sovereign shim. Refusing to sign."
-        )
-=======
         "LICK HMAC key unavailable from sovereign shim. Refusing to sign."
     )
->>>>>>> C:\Code\KoreNetFinal\mergework\098\theirs
 ============================== execute_sharpe_phiri_invoice_t0_escrow_settlement_docs_only.py
-<<<<<<< C:\Code\KoreNetFinal\mergework\099\ours
-            "LICK HMAC key unavailable from sovereign shim. Refusing to sign."
-        )
-=======
         "LICK HMAC key unavailable from sovereign shim. Refusing to sign."
     )
->>>>>>> C:\Code\KoreNetFinal\mergework\099\theirs
 ============================== execute_sidney_phillips_25m_gbp_hsbc.py
-<<<<<<< C:\Code\KoreNetFinal\mergework\100\ours
-            "LICK HMAC key unavailable from sovereign shim. Refusing to sign."
-        )
-=======
         "LICK HMAC key unavailable from sovereign shim. Refusing to sign."
     )
->>>>>>> C:\Code\KoreNetFinal\mergework\100\theirs
 ============================== execute_treasury_booking_post_query.py
-<<<<<<< C:\Code\KoreNetFinal\mergework\101\ours
-            "LICK HMAC key unavailable from sovereign shim. Refusing to sign."
-        )
-=======
         "LICK HMAC key unavailable from sovereign shim. Refusing to sign."
     )
->>>>>>> C:\Code\KoreNetFinal\mergework\101\theirs
 ============================== execute_urgent_emirates_5b_5m_10m_redirection_workflow.py
-<<<<<<< C:\Code\KoreNetFinal\mergework\102\ours
-            "LICK HMAC key unavailable from sovereign shim. Refusing to sign."
-        )
-=======
         "LICK HMAC key unavailable from sovereign shim. Refusing to sign."
     )
->>>>>>> C:\Code\KoreNetFinal\mergework\102\theirs
 ============================== execute_via_grpc_fabric.py
-<<<<<<< C:\Code\KoreNetFinal\mergework\103\ours
-            "LICK HMAC key unavailable from sovereign shim. Refusing to sign."
-        )
-=======
         "LICK HMAC key unavailable from sovereign shim. Refusing to sign."
     )
->>>>>>> C:\Code\KoreNetFinal\mergework\103\theirs
 ============================== execute_wells_fargo_20m_usd_gawad_iolta_t0_transfer.py
-<<<<<<< C:\Code\KoreNetFinal\mergework\104\ours
-            "LICK HMAC key unavailable from sovereign shim. Refusing to sign."
-        )
-=======
         "LICK HMAC key unavailable from sovereign shim. Refusing to sign."
     )
->>>>>>> C:\Code\KoreNetFinal\mergework\104\theirs
 ============================== execute_wise_treasury_10m_gbp_blackstone_uk.py
-<<<<<<< C:\Code\KoreNetFinal\mergework\105\ours
-            "LICK HMAC key unavailable from sovereign shim. Refusing to sign."
-        )
-=======
         "LICK HMAC key unavailable from sovereign shim. Refusing to sign."
     )
->>>>>>> C:\Code\KoreNetFinal\mergework\105\theirs
 ============================== korenet_infrastructure/api/Dockerfile
-<<<<<<< C:\Code\KoreNetFinal\mergework\108\ours
-COPY governance/ /app/governance/
 COPY settlement_roots/ /app/settlement_roots/
-COPY unified_settlement/ /app/unified_settlement/
-=======
-COPY settlement_roots/ /app/settlement_roots/
->>>>>>> C:\Code\KoreNetFinal\mergework\108\theirs
 ============================== korenet_infrastructure/banking_rails/fnb_connector.py
 <<<<<<< C:\Code\KoreNetFinal\mergework\111\ours
         if rail in self._DOMESTIC_RAIL_PATHS:
@@ -1892,12 +1578,8 @@ COPY settlement_roots/ /app/settlement_roots/
         }
    
 ============================== korenet_infrastructure/banking_rails/rbc_connector.py
-<<<<<<< C:\Code\KoreNetFinal\mergework\112\ours
-from .base import BankingRailType, StatementRetrievalUnavailableError
-=======
 from .base import BankingRailType
 from .h2h_statement_channel import H2HStatementMixin
->>>>>>> C:\Code\KoreNetFinal\mergework\112\theirs
 ============================== korenet_infrastructure/persistence/pg_database.py
 <<<<<<< C:\Code\KoreNetFinal\mergework\113\ours
 """RETIRED compatibility shim — PostgreSQL persistence layer is gone.
@@ -1991,43 +1673,13 @@ from typing import Any, Dict, Generator, List, Optional
 
 logger = logging.ge
 ============================== services/bank-agent-node/bank_agent/app.py
-<<<<<<< C:\Code\KoreNetFinal\mergework\114\ours
-        # outbound blocking calls currently holding a worker thread
-        self.forwards_in_flight = 0
-=======
         # holdId -> hold record. Node-side claims only; each is forwarded to
         # the ingestor as evidence and a hold that cannot be evidenced is
         # never persisted.
         self.reservations: Dict[str, Dict[str, Any]] = {}
         self.blocks: Dict[str, Dict[str, Any]] = {}
->>>>>>> C:\Code\KoreNetFinal\mergework\114\theirs
 ============================== services/finalisation-orchestrator/app.py
-<<<<<<< C:\Code\KoreNetFinal\mergework\115\ours
-from fastapi import FastAPI
-
-# Canonical payment-truth controls (services/shared). The orchestrator's
-# convergence actions and its terminal-complete claim are internal outcomes
-# that advance workflow — each is now preceded by a durable
-# InternalOutcomeDecision (KoreID-chained, JSONL-appended when
-# FIN_DECISION_LOG_PATH is set). An action whose decision cannot be recorded
-# is refused, not executed.
-_shared_dir = os.path.abspath(
-    os.path.join(os.path.dirname(__file__), "..", "shared")
-)
-if _shared_dir not in sys.path:
-    sys.path.insert(0, _shared_dir)
-try:
-    import payment_truth as _pt
-except ImportError:  # pragma: no cover
-    _pt = None
-
-import fencing
-=======
->>>>>>> C:\Code\KoreNetFinal\mergework\115\theirs
 ============================== services/quest-dashboard/app.py
-<<<<<<< C:\Code\KoreNetFinal\mergework\116\ours
-    return jsonify({"status": "ready", "service": 'quest-dashboard', "scope": "process_only", "checks": {}, "blocked": None})
-=======
     missing = [
         name
         for name, value in (
@@ -2039,15 +1691,8 @@ import fencing
     if missing:
         return jsonify({"status": "not-ready", "missing": missing}), 503
     return jsonify({"status": "ready"})
->>>>>>> C:\Code\KoreNetFinal\mergework\116\theirs
 =======
 ============================== KoreCardOrchestrator.Module/Program.cs
-<<<<<<< C:\Code\KoreNetFinal\mergework\000\ours
-// Persistence — all card data access goes through the shared FabricDbContext
-// (SQL Server, korecard schema) registered by AddFabricData above, which fails
-// closed when no FabricDb connection string is configured.
-builder.Services.AddScoped<ICardOrchestrationService, DbCardOrchestrationService>();
-=======
 // Database configuration - uses Azure SQL for persistent card storage
 var connectionString = builder.Configuration.GetConnectionString("CardOrchestratorDb")
     ?? builder.Configuration["Database:ConnectionString"]
@@ -2072,38 +1717,16 @@ else
 {
     throw new InvalidOperationException("FATAL: No database connection string configured. Refusing to start with in-memory storage. Set PostgresConnection or ConnectionStrings__KoreNetDb.");
 }
->>>>>>> C:\Code\KoreNetFinal\mergework\000\theirs
 ============================== KoreEcoSystem/repos/KoreAudit/src/KoreAudit.Infrastructure/KoreAudit.Infrastructure.csproj
-<<<<<<< C:\Code\KoreNetFinal\mergework\005\ours
-    <PackageReference Include="Microsoft.Data.SqlClient" Version="6.1.3" />
-=======
->>>>>>> C:\Code\KoreNetFinal\mergework\005\theirs
 ============================== KoreEcoSystem/repos/KoreLedger/src/KoreLedger.Core/KoreLedger.Core.csproj
-<<<<<<< C:\Code\KoreNetFinal\mergework\006\ours
-    <PackageReference Include="Microsoft.Data.SqlClient" Version="6.1.3" />
-    <PackageReference Include="Npgsql" Version="10.0.1" />
-=======
->>>>>>> C:\Code\KoreNetFinal\mergework\006\theirs
 ============================== KoreEcoSystem/repos/KoreLedger/src/KoreLedger.Service/KoreLedger.Service.csproj
-<<<<<<< C:\Code\KoreNetFinal\mergework\007\ours
-    <PackageReference Include="Microsoft.Data.SqlClient" Version="6.1.3" />
-=======
->>>>>>> C:\Code\KoreNetFinal\mergework\007\theirs
 ============================== KoreEcoSystem/repos/KoreToggles/src/KoreToggles.Infrastructure/KoreToggles.Infrastructure.csproj
-<<<<<<< C:\Code\KoreNetFinal\mergework\008\ours
-    <PackageReference Include="Microsoft.Data.SqlClient" Version="6.1.3" />
-=======
->>>>>>> C:\Code\KoreNetFinal\mergework\008\theirs
 ============================== KoreIdBankSettlement.Module/Config/ModuleConfig.cs
-<<<<<<< C:\Code\KoreNetFinal\mergework\016\ours
-            configuration.GetConnectionString("FabricDb");
-=======
             configuration.GetConnectionString("FabricDb") ??
             configuration["KORENET_SQL_CONNECTION_STRING"] ??
             configuration["AZURE_SQL_CONNECTION_STRING"] ??
             configuration["SQL_CONNECTION_STRING"] ??
             configuration["DB_CONNECTION_STRING"];
->>>>>>> C:\Code\KoreNetFinal\mergework\016\theirs
 ============================== KoreNet.API.Tests/KoreNet.API.Tests.csproj
 <<<<<<< C:\Code\KoreNetFinal\mergework\022\ours
 <Project Sdk="Microsoft.NET.Sdk">
@@ -2494,11 +2117,7 @@ namespace KoreNet.API.Controllers
 
             return Ok(new { success = true, result.SwapId, result.Status, transactionHash = res
 ============================== KoreNet.API/Controllers/BankOnboardingController.cs
-<<<<<<< C:\Code\KoreNetFinal\mergework\029\ours
-            return Ok(new { success = true, accountNumber = request.AccountNumber.Length > 4 ? request.AccountNumber[..4] + "****" : "****", bankCode = request.BankCode, bank = validationResult.bank, swift = validationResult.swift, routing = validationResult.routing, country = validationResult.country, accountValid = true, apoState = "UNVERIFIED", pipeline = "UNVERIFIED", validatedAt = DateTime.UtcNow.ToString("O") });
-=======
             return Ok(new { success = true, accountNumber = request.AccountNumber.Length > 4 ? request.AccountNumber[..4] + "****" : "****", bankCode = request.BankCode, bank = validationResult.bank, swift = validationResult.swift, routing = validationResult.routing, country = validationResult.country, validationScope = "DIRECTORY_LOOKUP_ONLY", bankCodeRecognized = true, accountValid = false, externalBankVerification = false, apoState = "PENDING_BANK_EVIDENCE", pipeline = "ACCOUNT_OWNERSHIP_AND_BALANCE_UNVERIFIED", validatedAt = DateTime.UtcNow.ToString("O") });
->>>>>>> C:\Code\KoreNetFinal\mergework\029\theirs
 ============================== KoreNet.API/Controllers/BeneficiaryAckController.cs
 <<<<<<< C:\Code\KoreNetFinal\mergework\030\ours
 ﻿using Microsoft.AspNetCore.Authorization;
@@ -3122,16 +2741,9 @@ namespace KoreNet.API.Controllers
         {
             var evt = await _service.Co
 ============================== Scripts/deploy/stage-runbook-executor-context.ps1
-<<<<<<< C:\Code\KoreNetFinal\mergework\041\ours
-=======
     "Scripts/rb_cbe_eswatini_edge_mssql_bootstrap_001.py",
     "Scripts/rb_sbs_eswatini_edge_mssql_bootstrap_001.py",
->>>>>>> C:\Code\KoreNetFinal\mergework\041\theirs
 ============================== Scripts/migrations/koreid_foundation_migration.py
-<<<<<<< C:\Code\KoreNetFinal\mergework\042\ours
-                """)
-            result = {**receipt, "status": "COMPLETED_LOCAL", "executed": True, "snapshot": snapshot_receipt}
-=======
                 """
             )
             result = {
@@ -3140,28 +2752,7 @@ namespace KoreNet.API.Controllers
                 "executed": True,
                 "snapshot": snapshot_receipt,
             }
->>>>>>> C:\Code\KoreNetFinal\mergework\042\theirs
 ============================== Scripts/rb_fnb_account_onboard_001.py
-<<<<<<< C:\Code\KoreNetFinal\mergework\043\ours
-    print(json.dumps({
-        "status": "COMPLETED_LOCAL",
-        "runbookId": RUNBOOK_ID,
-        "correlationId": correlation_id,
-        "vaultId": vault_id,
-        "pairingId": pairing_id,
-        "linkedAccountId": link_id,
-        "ownerId": parameters["ownerId"],
-        "koreId": kore_id,
-        "accountEnding": account_number[-4:],
-        "currency": currency,
-        "role": role,
-        "openingBalance": "0",
-        "isReconciled": False,
-        "ledgerSyncEnabled": False,
-        "stpEnabled": False,
-        "movesMoney": False,
-    }, separators=(",", ":")))
-=======
     print(
         json.dumps(
             {
@@ -3185,35 +2776,13 @@ namespace KoreNet.API.Controllers
             separators=(",", ":"),
         )
     )
->>>>>>> C:\Code\KoreNetFinal\mergework\043\theirs
 ============================== Sentinel.Core/Data/DesignTimeSentinelDbContextFactory.cs
-<<<<<<< C:\Code\KoreNetFinal\mergework\044\ours
-        var cs = Environment.GetEnvironmentVariable("KORENET_SQL_CONNECTION")
-                 ?? Environment.GetEnvironmentVariable("SQL_CONNECTION_STRING")
-                 ?? Environment.GetEnvironmentVariable("AZURE_SQL_CONNECTION_STRING")
-                 ?? "Server=localhost;Database=fabric_design;User Id=sa;Password=REDACTED_ROTATE;Encrypt=False;TrustServerCertificate=True";
-        var opts = new DbContextOptionsBuilder<FabricDbContext>()
-            .UseSqlServer(cs)
-            .Options;
-        return new FabricDbContext(opts);
-=======
         var optionsBuilder = new DbContextOptionsBuilder<SentinelDbContext>();
         var connectionString = Environment.GetEnvironmentVariable("SENTINEL_CORE_DB_CONNECTION")
             ?? throw new InvalidOperationException("Postgres connection string is not configured; the hardcoded korenetprog fallback was removed (fail closed).");
         optionsBuilder.UseKoreDb(connectionString);
         return new SentinelDbContext(optionsBuilder.Options);
->>>>>>> C:\Code\KoreNetFinal\mergework\044\theirs
 ============================== Sentinel.Escalation.Module/Data/DesignTimeSentinelEscalationDbContextFactory.cs
-<<<<<<< C:\Code\KoreNetFinal\mergework\046\ours
-        var cs = Environment.GetEnvironmentVariable("KORENET_SQL_CONNECTION")
-                 ?? Environment.GetEnvironmentVariable("SQL_CONNECTION_STRING")
-                 ?? Environment.GetEnvironmentVariable("AZURE_SQL_CONNECTION_STRING")
-                 ?? "Server=localhost;Database=fabric_design;User Id=sa;Password=REDACTED_ROTATE;Encrypt=False;TrustServerCertificate=True";
-        var opts = new DbContextOptionsBuilder<FabricDbContext>()
-            .UseSqlServer(cs)
-            .Options;
-        return new FabricDbContext(opts);
-=======
         public SentinelDbContext CreateDbContext(string[] args)
         {
             var cs = Environment.GetEnvironmentVariable("SENTINEL_ESCALATION_DB_CONNECTION")
@@ -3227,20 +2796,9 @@ namespace KoreNet.API.Controllers
                 .Options;
             return new SentinelDbContext(opts);
         }
->>>>>>> C:\Code\KoreNetFinal\mergework\046\theirs
 ============================== Sentinel.Escalation.Module/Sentinel.Escalation.Module.csproj
-<<<<<<< C:\Code\KoreNetFinal\mergework\047\ours
-    <ProjectReference Include="..\Fabric.Data\Fabric.Data.csproj" />
-=======
     <ProjectReference Include="..\KoreNet.Common\KoreNet.Common.csproj" />
->>>>>>> C:\Code\KoreNetFinal\mergework\047\theirs
 ============================== Sentinel.Escalation.Module/SentinelEscalationModule.cs
-<<<<<<< C:\Code\KoreNetFinal\mergework\048\ours
-        // Sentinel persistence — all data access via the shared Fabric data layer (SQL Server).
-        // Fail-closed: AddFabricData throws [DB-CONNECTION] when no FabricDb
-        // connection string resolves.
-        services.AddFabricData(configuration);
-=======
         // Register DbContext - SQL Server via KoreDb provider-neutral resolution.
         // PostgreSQL is no longer an application persistence provider; the legacy
         // pgConnectionString argument is ignored by UseKoreDb.
@@ -3265,31 +2823,13 @@ namespace KoreNet.API.Controllers
             options.ConfigureWarnings(w => w.Ignore(
                 Microsoft.EntityFrameworkCore.Diagnostics.RelationalEventId.PendingModelChangesWarning));
         });
->>>>>>> C:\Code\KoreNetFinal\mergework\048\theirs
 ============================== Sentinel.Inbound.Module/Data/DesignTimeSentinelInboundDbContextFactory.cs
-<<<<<<< C:\Code\KoreNetFinal\mergework\050\ours
-        var cs = Environment.GetEnvironmentVariable("KORENET_SQL_CONNECTION")
-                 ?? Environment.GetEnvironmentVariable("SQL_CONNECTION_STRING")
-                 ?? Environment.GetEnvironmentVariable("AZURE_SQL_CONNECTION_STRING")
-                 ?? "Server=localhost;Database=fabric_design;User Id=sa;Password=REDACTED_ROTATE;Encrypt=False;TrustServerCertificate=True";
-        var opts = new DbContextOptionsBuilder<FabricDbContext>()
-            .UseSqlServer(cs)
-            .Options;
-        return new FabricDbContext(opts);
-=======
         var optionsBuilder = new DbContextOptionsBuilder<SentinelInboundDbContext>();
         var connectionString = Environment.GetEnvironmentVariable("SENTINEL_INBOUND_DB_CONNECTION")
             ?? throw new InvalidOperationException("Postgres connection string is not configured; the hardcoded korenetprog fallback was removed (fail closed).");
         optionsBuilder.UseKoreDb(connectionString);
         return new SentinelInboundDbContext(optionsBuilder.Options);
->>>>>>> C:\Code\KoreNetFinal\mergework\050\theirs
 ============================== Sentinel.Inbound.Module/Extensions/SentinelInboundServiceExtensions.cs
-<<<<<<< C:\Code\KoreNetFinal\mergework\051\ours
-        // Sentinel persistence — all data access via the shared Fabric data layer
-        // (SQL Server). Fail-closed: AddFabricData throws [DB-CONNECTION] when no
-        // FabricDb connection string resolves.
-        services.AddFabricData(configuration);
-=======
         var connectionString = configuration.GetConnectionString("SentinelDb")
             ?? configuration.GetConnectionString("DefaultConnection")
             ?? configuration["ConnectionString"]
@@ -3315,10 +2855,7 @@ namespace KoreNet.API.Controllers
                     Microsoft.EntityFrameworkCore.Diagnostics.RelationalEventId.PendingModelChangesWarning));
             });
         }
->>>>>>> C:\Code\KoreNetFinal\mergework\051\theirs
 ============================== Sentinel.Inbound.Worker/Program.cs
-<<<<<<< C:\Code\KoreNetFinal\mergework\052\ours
-=======
 var sqlConnectionString = KoreDb.ResolveConnectionString(builder.Configuration, "SentinelInboundDb")
     ?? throw new InvalidOperationException("[DB-CONNECTION] SQL Server connection string is required for Sentinel Inbound Worker.");
 
@@ -3340,7 +2877,6 @@ builder.Services.AddDbContext<SentinelInboundDbContext>(options =>
         Microsoft.EntityFrameworkCore.Diagnostics.RelationalEventId.PendingModelChangesWarning));
 });
 
->>>>>>> C:\Code\KoreNetFinal\mergework\052\theirs
 ============================== Sentinel.LedgerFinality/Data/LedgerFinalityDbContext.cs
 <<<<<<< C:\Code\KoreNetFinal\mergework\054\ours
     protected override void OnConfiguring(DbContextOptionsBuilder optionsBuilder)
@@ -3413,29 +2949,12 @@ builder.Services.AddDbContext<SentinelInboundDbContext>(options =>
             entity.Property(e => e.Omad).HasMaxLength(50);
             entity.Property(e => e
 ============================== Sentinel.Module/Data/DesignTimeSentinelDbContextFactory.cs
-<<<<<<< C:\Code\KoreNetFinal\mergework\057\ours
-        var cs = Environment.GetEnvironmentVariable("KORENET_SQL_CONNECTION")
-                 ?? Environment.GetEnvironmentVariable("SQL_CONNECTION_STRING")
-                 ?? Environment.GetEnvironmentVariable("AZURE_SQL_CONNECTION_STRING")
-                 ?? "Server=localhost;Database=fabric_design;User Id=sa;Password=REDACTED_ROTATE;Encrypt=False;TrustServerCertificate=True";
-        var opts = new DbContextOptionsBuilder<FabricDbContext>()
-            .UseSqlServer(cs)
-            .Options;
-        return new FabricDbContext(opts);
-=======
         var optionsBuilder = new DbContextOptionsBuilder<SentinelDbContext>();
         var connectionString = Environment.GetEnvironmentVariable("SENTINEL_MODULE_DB_CONNECTION")
             ?? Environment.GetEnvironmentVariable("KORENET_SQL_CONNECTION_STRING") ?? throw new InvalidOperationException("PRODUCTION ENFORCEMENT: Set KORENET_SQL_CONNECTION_STRING for EF migrations.");
         optionsBuilder.UseKoreDb(connectionString);
         return new SentinelDbContext(optionsBuilder.Options);
->>>>>>> C:\Code\KoreNetFinal\mergework\057\theirs
 ============================== Sentinel.Module/Program.cs
-<<<<<<< C:\Code\KoreNetFinal\mergework\058\ours
-// Sentinel persistence — all data access via the shared Fabric data layer
-// (SQL Server, schema "sentinel"). Fail-closed: AddFabricData throws
-// [DB-CONNECTION] when no FabricDb connection string resolves.
-builder.Services.AddFabricData(builder.Configuration);
-=======
 // Add DbContext - Always use Azure SQL
 var connectionString = builder.Configuration.GetConnectionString("SentinelDb")
     ?? Environment.GetEnvironmentVariable("SENTINEL_DB_CONNECTION_STRING")
@@ -3448,31 +2967,13 @@ builder.Services.AddDbContext<SentinelDbContext>(options =>
         npgsqlOptions.MigrationsHistoryTable("__EFMigrationsHistory", "sentinel");
         npgsqlOptions.EnableRetryOnFailure(3);
     }));
->>>>>>> C:\Code\KoreNetFinal\mergework\058\theirs
 ============================== Sentinel/KoreNet.Sentinel.Worker/Data/DesignTimeSentinelDbContextFactory.cs
-<<<<<<< C:\Code\KoreNetFinal\mergework\061\ours
-        var cs = Environment.GetEnvironmentVariable("KORENET_SQL_CONNECTION")
-                 ?? Environment.GetEnvironmentVariable("SQL_CONNECTION_STRING")
-                 ?? Environment.GetEnvironmentVariable("AZURE_SQL_CONNECTION_STRING")
-                 ?? "Server=localhost;Database=fabric_design;User Id=sa;Password=REDACTED_ROTATE;Encrypt=False;TrustServerCertificate=True";
-        var opts = new DbContextOptionsBuilder<FabricDbContext>()
-            .UseSqlServer(cs)
-            .Options;
-        return new FabricDbContext(opts);
-=======
         var optionsBuilder = new DbContextOptionsBuilder<SentinelDbContext>();
         var connectionString = Environment.GetEnvironmentVariable("SENTINEL_WORKER_DB_CONNECTION")
             ?? Environment.GetEnvironmentVariable("KORENET_SQL_CONNECTION_STRING") ?? throw new InvalidOperationException("PRODUCTION ENFORCEMENT: Set KORENET_SQL_CONNECTION_STRING for EF migrations.");
         optionsBuilder.UseKoreDb(connectionString);
         return new SentinelDbContext(optionsBuilder.Options);
->>>>>>> C:\Code\KoreNetFinal\mergework\061\theirs
 ============================== Sentinel/KoreNet.Sentinel.Worker/Extensions/VisibilityWatchdogServiceExtensions.cs
-<<<<<<< C:\Code\KoreNetFinal\mergework\062\ours
-        // Visibility Watchdog persistence — all data access via the shared Fabric
-        // data layer (SQL Server, schema "sentinel"). Fail-closed: AddFabricData
-        // throws [DB-CONNECTION] when no FabricDb connection string resolves.
-        services.AddFabricData(configuration);
-=======
         // Add DbContext
         var connectionString = configuration.GetConnectionString("SentinelDb") 
             ?? configuration["SentinelDb:ConnectionString"];
@@ -3488,64 +2989,23 @@ builder.Services.AddDbContext<SentinelDbContext>(options =>
                         errorNumbersToAdd: null);
                 }));
         }
->>>>>>> C:\Code\KoreNetFinal\mergework\062\theirs
 ============================== Sentinel/KoreNet.Sentinel.Worker/KoreNet.Sentinel.Worker.csproj
-<<<<<<< C:\Code\KoreNetFinal\mergework\063\ours
-=======
     <PackageReference Include="Microsoft.EntityFrameworkCore.SqlServer" Version="10.0.3" />
     <PackageReference Include="Npgsql.EntityFrameworkCore.PostgreSQL" Version="10.0.0" />
->>>>>>> C:\Code\KoreNetFinal\mergework\063\theirs
 ============================== SentinelLiveMonitor.Module/Program.cs
-<<<<<<< C:\Code\KoreNetFinal\mergework\064\ours
-// Sentinel.Core's ISentinelLiveMonitorPersistenceService injects the base DbContext;
-// forward it to the shared Fabric context so persistence resolves correctly.
-builder.Services.AddScoped<DbContext>(sp => sp.GetRequiredService<FabricDbContext>());
-=======
 builder.Services.AddDbContext<FabricDbContext>(options =>
     options.UseKoreDb(connectionString));
->>>>>>> C:\Code\KoreNetFinal\mergework\064\theirs
 ============================== Tools/mcp-sovereign-gateway-server/src/index.ts
-<<<<<<< C:\Code\KoreNetFinal\mergework\069\ours
-    ...(method === 'POST' ? { body: bodyBytes } : {}),
-=======
     redirect: 'error',
     body: bodyBytes,
->>>>>>> C:\Code\KoreNetFinal\mergework\069\theirs
 ============================== Tools/runbook-executor/src/clusterWorkloadRepairRunbook.test.ts
-<<<<<<< C:\Code\KoreNetFinal\mergework\071\ours
 });
-=======
-});
->>>>>>> C:\Code\KoreNetFinal\mergework\071\theirs
 ============================== Tools/runbook-executor/src/dualApproval.ts
-<<<<<<< C:\Code\KoreNetFinal\mergework\073\ours
-      maker: {
-        authorityId: string;
-        authorityRole: string;
-        nonceSha256: string;
-        acceptanceReceipt: ApprovalAcceptanceReceipt;
-      };
-      checker: {
-        authorityId: string;
-        authorityRole: string;
-        nonceSha256: string;
-        acceptanceReceipt: ApprovalAcceptanceReceipt;
-      };
-=======
       maker: { authorityId: string; authorityRole: string; nonceSha256: string; acceptanceReceipt: ApprovalAcceptanceReceipt };
       checker: { authorityId: string; authorityRole: string; nonceSha256: string; acceptanceReceipt: ApprovalAcceptanceReceipt };
->>>>>>> C:\Code\KoreNetFinal\mergework\073\theirs
 ============================== Tools/runbook-executor/src/kcm1PayrollReadinessRegistration.test.ts
-<<<<<<< C:\Code\KoreNetFinal\mergework\075\ours
-    const generic = source.indexOf('SCRIPT_RUNBOOK_SCRIPTS[runbookId]');
-=======
     const generic = source.indexOf('else if (SCRIPT_RUNBOOK_SCRIPTS[runbookId])');
->>>>>>> C:\Code\KoreNetFinal\mergework\075\theirs
 ============================== Tools/runbook-executor/src/omegaFinalRolloutRunbook.ts
-<<<<<<< C:\Code\KoreNetFinal\mergework\076\ours
-export const KORENET_NS_FASTAPI_ROLLOUT_RUNBOOK_ID =
-  'RB-KORENET-NS-FASTAPI-ROLLOUT-001';
-=======
 export const MCP_SETTLEMENT_ROLLOUT_RUNBOOK_ID =
   'RB-MCP-SETTLEMENT-ROLLOUT-001';
 export const WATCHDOG_ROLLOUT_RUNBOOK_ID =
@@ -3562,51 +3022,17 @@ export const KORENET_API_ROLLOUT_RUNBOOK_ID =
   'RB-KORENET-API-ROLLOUT-001';
 export const KORENET_AKSKORNEET_WISE_ROLLOUT_RUNBOOK_ID =
   'RB-KORENET-AKSKORNEET-WISE-ROLLOUT-001';
->>>>>>> C:\Code\KoreNetFinal\mergework\076\theirs
 ============================== execute_emirates_5b_redirect_barclays_suisse_comprehensive.py
-<<<<<<< C:\Code\KoreNetFinal\mergework\078\ours
-            "LICK HMAC key unavailable from sovereign shim. Refusing to sign."
-        )
-=======
         "LICK HMAC key unavailable from sovereign shim. Refusing to sign."
     )
->>>>>>> C:\Code\KoreNetFinal\mergework\078\theirs
 ============================== execute_fnb_awanprop_1b_grpc_cluster.py
-<<<<<<< C:\Code\KoreNetFinal\mergework\079\ours
-        raise RuntimeError(
-            "LICK HMAC key unavailable from sovereign shim. Refusing to sign."
-        )
-
-    channel = "settle-rail"
-    pid = _payment_id(channel)
-    inst = _instruction(channel)
-
-    # Claim BEFORE the money-moving POST.
-    guard = None
-    if PaymentGuard is not None:
-        guard = _get_payment_guard()
-        claim = guard.claim(pid, inst, channel="payments-settle")
-        if claim.status == "duplicate":
-            raise DuplicateSubmission(
-                f"{pid}: {claim.detail or 'already dispatched — do not resubmit'}"
-            )
-        if claim.status == "indeterminate":
-            raise IndeterminateSubmission(f"{pid}: {claim.detail}")
-
-=======
         raise RuntimeError("LICK HMAC key unavailable from sovereign shim. Refusing to sign.")
->>>>>>> C:\Code\KoreNetFinal\mergework\079\theirs
 ============================== execute_fnb_overdraft_governor_release.py
-<<<<<<< C:\Code\KoreNetFinal\mergework\080\ours
-=======
         if not lick_key:
             raise RuntimeError(
             "LICK HMAC key unavailable from sovereign shim. Refusing to sign."
         )
->>>>>>> C:\Code\KoreNetFinal\mergework\080\theirs
 ============================== execute_fnb_treasury_150k_sugar_creek_consulting_transfer.py
-<<<<<<< C:\Code\KoreNetFinal\mergework\081\ours
-=======
         """Auto-generated execution method."""
         print(f"Executing {self.__class__.__name__}.execute...")
         return {"status": "EXECUTED", "class": self.__class__.__name__}
@@ -3653,222 +3079,88 @@ def submit_to_production_rail(self, payload):
         }
 
     def execute(self):
->>>>>>> C:\Code\KoreNetFinal\mergework\081\theirs
 ============================== execute_force_mt910_all_transactions_complete.py
-<<<<<<< C:\Code\KoreNetFinal\mergework\082\ours
-            "LICK HMAC key unavailable from sovereign shim. Refusing to sign."
-        )
-=======
         "LICK HMAC key unavailable from sovereign shim. Refusing to sign."
     )
->>>>>>> C:\Code\KoreNetFinal\mergework\082\theirs
 ============================== execute_gbcc_tier2_operations_escalation_E99838C2.py
-<<<<<<< C:\Code\KoreNetFinal\mergework\083\ours
-            "LICK HMAC key unavailable from sovereign shim. Refusing to sign."
-        )
-=======
         "LICK HMAC key unavailable from sovereign shim. Refusing to sign."
     )
->>>>>>> C:\Code\KoreNetFinal\mergework\083\theirs
 ============================== execute_gbcc_tier3_compliance_notice_E99838C2.py
-<<<<<<< C:\Code\KoreNetFinal\mergework\084\ours
-            "LICK HMAC key unavailable from sovereign shim. Refusing to sign."
-        )
-=======
         "LICK HMAC key unavailable from sovereign shim. Refusing to sign."
     )
->>>>>>> C:\Code\KoreNetFinal\mergework\084\theirs
 ============================== execute_gfo_orchestrator.py
-<<<<<<< C:\Code\KoreNetFinal\mergework\085\ours
-            "LICK HMAC key unavailable from sovereign shim. Refusing to sign."
-        )
-=======
         "LICK HMAC key unavailable from sovereign shim. Refusing to sign."
     )
->>>>>>> C:\Code\KoreNetFinal\mergework\085\theirs
 ============================== execute_gfo_swift_confirmation_emt_afri_vision.py
-<<<<<<< C:\Code\KoreNetFinal\mergework\086\ours
-            "LICK HMAC key unavailable from sovereign shim. Refusing to sign."
-        )
-=======
         "LICK HMAC key unavailable from sovereign shim. Refusing to sign."
     )
->>>>>>> C:\Code\KoreNetFinal\mergework\086\theirs
 ============================== execute_global_flush_nostros_lick_uv.py
-<<<<<<< C:\Code\KoreNetFinal\mergework\087\ours
-            "LICK HMAC key unavailable from sovereign shim. Refusing to sign."
-        )
-=======
         "LICK HMAC key unavailable from sovereign shim. Refusing to sign."
     )
->>>>>>> C:\Code\KoreNetFinal\mergework\087\theirs
 ============================== execute_global_forced_credit_trace_and_fix.py
-<<<<<<< C:\Code\KoreNetFinal\mergework\088\ours
-
-    lick_key = _lick_shim()
-    if not lick_key:
-        raise RuntimeError(
-            "LICK HMAC key unavailable from sovereign shim. Refusing to sign."
-        )
-=======
     lick_key = _lick_shim()
     if not lick_key:
         raise RuntimeError("LICK HMAC key unavailable from sovereign shim. Refusing to sign.")
->>>>>>> C:\Code\KoreNetFinal\mergework\088\theirs
 ============================== execute_global_nostro_flush_rollback.py
-<<<<<<< C:\Code\KoreNetFinal\mergework\089\ours
-            "LICK HMAC key unavailable from sovereign shim. Refusing to sign."
-        )
-=======
         "LICK HMAC key unavailable from sovereign shim. Refusing to sign."
     )
->>>>>>> C:\Code\KoreNetFinal\mergework\089\theirs
 ============================== execute_global_operations.py
-<<<<<<< C:\Code\KoreNetFinal\mergework\090\ours
-            "LICK HMAC key unavailable from sovereign shim. Refusing to sign."
-        )
-=======
         "LICK HMAC key unavailable from sovereign shim. Refusing to sign."
     )
->>>>>>> C:\Code\KoreNetFinal\mergework\090\theirs
 ============================== execute_kore_operations_onboarding_treasury_golive.py
-<<<<<<< C:\Code\KoreNetFinal\mergework\091\ours
-            "LICK HMAC key unavailable from sovereign shim. Refusing to sign."
-        )
-=======
         "LICK HMAC key unavailable from sovereign shim. Refusing to sign."
     )
->>>>>>> C:\Code\KoreNetFinal\mergework\091\theirs
 ============================== execute_lick_rollback_500m_eur_deutsche_bank.py
-<<<<<<< C:\Code\KoreNetFinal\mergework\092\ours
-            "LICK HMAC key unavailable from sovereign shim. Refusing to sign."
-        )
-=======
         "LICK HMAC key unavailable from sovereign shim. Refusing to sign."
     )
->>>>>>> C:\Code\KoreNetFinal\mergework\092\theirs
 ============================== execute_ovex_test_production.py
-<<<<<<< C:\Code\KoreNetFinal\mergework\093\ours
-            "LICK HMAC key unavailable from sovereign shim. Refusing to sign."
-        )
-=======
         "LICK HMAC key unavailable from sovereign shim. Refusing to sign."
     )
->>>>>>> C:\Code\KoreNetFinal\mergework\093\theirs
 ============================== execute_real_s2siban_via_fabric_payments.py
-<<<<<<< C:\Code\KoreNetFinal\mergework\094\ours
-            "LICK HMAC key unavailable from sovereign shim. Refusing to sign."
-        )
-=======
         "LICK HMAC key unavailable from sovereign shim. Refusing to sign."
     )
->>>>>>> C:\Code\KoreNetFinal\mergework\094\theirs
 ============================== execute_real_sunnex_alpha_refinery_level34_traces.py
-<<<<<<< C:\Code\KoreNetFinal\mergework\095\ours
-    def generate_comprehensive_report(
-        self, real_sunnex_results: Dict[str, Any], alpha_refinery_results: Dict[str, Any]
-    ) -> str:
-=======
     def generate_comprehensive_report(self, real_sunnex_results: Dict[str, Any], real_sunnex_results_dup: Dict[str, Any]) -> str:
->>>>>>> C:\Code\KoreNetFinal\mergework\095\theirs
 ============================== execute_royal_sikhomo_kingdom_sovereign_perpetual_treasury (1).py
-<<<<<<< C:\Code\KoreNetFinal\mergework\096\ours
-    lick_key = _lick_shim()
-    if not lick_key:
-        raise RuntimeError("LICK HMAC key unavailable from sovereign shim. Refusing to sign.")
-=======
 
     lick_key = _lick_shim()
     if not lick_key:
         raise RuntimeError(
             "LICK HMAC key unavailable from sovereign shim. Refusing to sign."
         )
->>>>>>> C:\Code\KoreNetFinal\mergework\096\theirs
 ============================== execute_royal_sikhomo_kingdom_sovereign_perpetual_treasury.py
-<<<<<<< C:\Code\KoreNetFinal\mergework\097\ours
-    lick_key = _lick_shim()
-    if not lick_key:
-        raise RuntimeError("LICK HMAC key unavailable from sovereign shim. Refusing to sign.")
-=======
 
     lick_key = _lick_shim()
     if not lick_key:
         raise RuntimeError(
             "LICK HMAC key unavailable from sovereign shim. Refusing to sign."
         )
->>>>>>> C:\Code\KoreNetFinal\mergework\097\theirs
 ============================== execute_sharpe_phiri_invoice_t0_escrow_settlement.py
-<<<<<<< C:\Code\KoreNetFinal\mergework\098\ours
-            "LICK HMAC key unavailable from sovereign shim. Refusing to sign."
-        )
-=======
         "LICK HMAC key unavailable from sovereign shim. Refusing to sign."
     )
->>>>>>> C:\Code\KoreNetFinal\mergework\098\theirs
 ============================== execute_sharpe_phiri_invoice_t0_escrow_settlement_docs_only.py
-<<<<<<< C:\Code\KoreNetFinal\mergework\099\ours
-            "LICK HMAC key unavailable from sovereign shim. Refusing to sign."
-        )
-=======
         "LICK HMAC key unavailable from sovereign shim. Refusing to sign."
     )
->>>>>>> C:\Code\KoreNetFinal\mergework\099\theirs
 ============================== execute_sidney_phillips_25m_gbp_hsbc.py
-<<<<<<< C:\Code\KoreNetFinal\mergework\100\ours
-            "LICK HMAC key unavailable from sovereign shim. Refusing to sign."
-        )
-=======
         "LICK HMAC key unavailable from sovereign shim. Refusing to sign."
     )
->>>>>>> C:\Code\KoreNetFinal\mergework\100\theirs
 ============================== execute_treasury_booking_post_query.py
-<<<<<<< C:\Code\KoreNetFinal\mergework\101\ours
-            "LICK HMAC key unavailable from sovereign shim. Refusing to sign."
-        )
-=======
         "LICK HMAC key unavailable from sovereign shim. Refusing to sign."
     )
->>>>>>> C:\Code\KoreNetFinal\mergework\101\theirs
 ============================== execute_urgent_emirates_5b_5m_10m_redirection_workflow.py
-<<<<<<< C:\Code\KoreNetFinal\mergework\102\ours
-            "LICK HMAC key unavailable from sovereign shim. Refusing to sign."
-        )
-=======
         "LICK HMAC key unavailable from sovereign shim. Refusing to sign."
     )
->>>>>>> C:\Code\KoreNetFinal\mergework\102\theirs
 ============================== execute_via_grpc_fabric.py
-<<<<<<< C:\Code\KoreNetFinal\mergework\103\ours
-            "LICK HMAC key unavailable from sovereign shim. Refusing to sign."
-        )
-=======
         "LICK HMAC key unavailable from sovereign shim. Refusing to sign."
     )
->>>>>>> C:\Code\KoreNetFinal\mergework\103\theirs
 ============================== execute_wells_fargo_20m_usd_gawad_iolta_t0_transfer.py
-<<<<<<< C:\Code\KoreNetFinal\mergework\104\ours
-            "LICK HMAC key unavailable from sovereign shim. Refusing to sign."
-        )
-=======
         "LICK HMAC key unavailable from sovereign shim. Refusing to sign."
     )
->>>>>>> C:\Code\KoreNetFinal\mergework\104\theirs
 ============================== execute_wise_treasury_10m_gbp_blackstone_uk.py
-<<<<<<< C:\Code\KoreNetFinal\mergework\105\ours
-            "LICK HMAC key unavailable from sovereign shim. Refusing to sign."
-        )
-=======
         "LICK HMAC key unavailable from sovereign shim. Refusing to sign."
     )
->>>>>>> C:\Code\KoreNetFinal\mergework\105\theirs
 ============================== korenet_infrastructure/api/Dockerfile
-<<<<<<< C:\Code\KoreNetFinal\mergework\108\ours
-COPY governance/ /app/governance/
 COPY settlement_roots/ /app/settlement_roots/
-COPY unified_settlement/ /app/unified_settlement/
-=======
-COPY settlement_roots/ /app/settlement_roots/
->>>>>>> C:\Code\KoreNetFinal\mergework\108\theirs
 ============================== korenet_infrastructure/banking_rails/fnb_connector.py
 <<<<<<< C:\Code\KoreNetFinal\mergework\111\ours
         if rail in self._DOMESTIC_RAIL_PATHS:
@@ -3934,75 +3226,9 @@ COPY settlement_roots/ /app/settlement_roots/
         }
    
 ============================== korenet_infrastructure/banking_rails/rbc_connector.py
-<<<<<<< C:\Code\KoreNetFinal\mergework\112\ours
-from .base import BankingRailType, StatementRetrievalUnavailableError
-=======
 from .base import BankingRailType
 from .h2h_statement_channel import H2HStatementMixin
->>>>>>> C:\Code\KoreNetFinal\mergework\112\theirs
 ============================== korenet_infrastructure/persistence/pg_database.py
-<<<<<<< C:\Code\KoreNetFinal\mergework\113\ours
-"""RETIRED compatibility shim — PostgreSQL persistence layer is gone.
-
-Epic #7978: Postgres is retired; Azure SQL / SQL Server is the only
-relational backend. This module survives only so that legacy import paths
-(``from korenet_infrastructure.persistence.pg_database import
-KoreNetPGDatabase, get_database``) keep resolving while callers migrate.
-
-All names below delegate to :mod:`korenet_infrastructure.persistence.sql_database`
-(the Azure SQL implementation, ``KoreNetSqlDatabase``). There is no psycopg2
-code path, no ``KORENET_PG_*`` / ``POSTGRES_*`` env-var read, and no
-PostgreSQL DDL left in this file — importing it cannot reach a Postgres
-driver or a Postgres server.
-
-New code must import from ``sql_database`` directly.
-"""
-
-from __future__ import annotations
-
-from korenet_infrastructure.persistence.sql_database import (
-    DB_AUTH,
-    DB_CRM,
-    DB_ENTITIES,
-    DB_FABRIC,
-    DB_FX,
-    DB_MONITORING,
-    DB_ONBOARDING,
-    DB_PERSISTENCE,
-    DB_SWIFT,
-    DB_TOPOLOGY,
-    KoreNetSqlDatabase,
-    get_database,
-)
-
-# Back-compat alias: the retired class name resolves to the Azure SQL
-# implementation. ``is_pg``/``backend`` callers should migrate to
-# ``is_sql``/``KoreNetSqlDatabase``; the alias exists so stale imports do not
-# explode, not to keep a Postgres backend alive.
-KoreNetPGDatabase = KoreNetSqlDatabase
-
-# ``backend`` used to return "postgresql" when live; the SQL twin reports
-# "azure_sql". Introspection helpers kept for parity with the old module
-# surface.
-PG_CONNECTION_STRING = ""  # retired: never populated; SQL envs own resolution
-
-__all__ = [
-    "KoreNetPGDatabase",
-    "KoreNetSqlDatabase",
-    "get_database",
-    "PG_CONNECTION_STRING",
-    "DB_FABRIC",
-    "DB_PERSISTENCE",
-    "DB_ONBOARDING",
-    "DB_TOPOLOGY",
-    "DB_SWIFT",
-    "DB_MONITORING",
-    "DB_FX",
-    "DB_AUTH",
-    "DB_CRM",
-    "DB_ENTITIES",
-]
-=======
 """
 KoreNet PostgreSQL Persistence Layer
 Azure PostgreSQL Flexible Server -- Fabric DB + per-module databases.
@@ -4033,43 +3259,13 @@ from typing import Any, Dict, Generator, List, Optional
 
 logger = logging.ge
 ============================== services/bank-agent-node/bank_agent/app.py
-<<<<<<< C:\Code\KoreNetFinal\mergework\114\ours
-        # outbound blocking calls currently holding a worker thread
-        self.forwards_in_flight = 0
-=======
         # holdId -> hold record. Node-side claims only; each is forwarded to
         # the ingestor as evidence and a hold that cannot be evidenced is
         # never persisted.
         self.reservations: Dict[str, Dict[str, Any]] = {}
         self.blocks: Dict[str, Dict[str, Any]] = {}
->>>>>>> C:\Code\KoreNetFinal\mergework\114\theirs
 ============================== services/finalisation-orchestrator/app.py
-<<<<<<< C:\Code\KoreNetFinal\mergework\115\ours
-from fastapi import FastAPI
-
-# Canonical payment-truth controls (services/shared). The orchestrator's
-# convergence actions and its terminal-complete claim are internal outcomes
-# that advance workflow — each is now preceded by a durable
-# InternalOutcomeDecision (KoreID-chained, JSONL-appended when
-# FIN_DECISION_LOG_PATH is set). An action whose decision cannot be recorded
-# is refused, not executed.
-_shared_dir = os.path.abspath(
-    os.path.join(os.path.dirname(__file__), "..", "shared")
-)
-if _shared_dir not in sys.path:
-    sys.path.insert(0, _shared_dir)
-try:
-    import payment_truth as _pt
-except ImportError:  # pragma: no cover
-    _pt = None
-
-import fencing
-=======
->>>>>>> C:\Code\KoreNetFinal\mergework\115\theirs
 ============================== services/quest-dashboard/app.py
-<<<<<<< C:\Code\KoreNetFinal\mergework\116\ours
-    return jsonify({"status": "ready", "service": 'quest-dashboard', "scope": "process_only", "checks": {}, "blocked": None})
-=======
     missing = [
         name
         for name, value in (
@@ -4081,5 +3277,3 @@ import fencing
     if missing:
         return jsonify({"status": "not-ready", "missing": missing}), 503
     return jsonify({"status": "ready"})
->>>>>>> C:\Code\KoreNetFinal\mergework\116\theirs
->>>>>>> e825439803fa980310c513c4d8e9dcba54a47a0f

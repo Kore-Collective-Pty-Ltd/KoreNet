@@ -1,10 +1,6 @@
 {
   "schema_version": "1.0",
-<<<<<<< origin/main
   "generated_utc": "2026-12-17T05:02:53.529225+00:00",
-=======
-  "generated_utc": "2026-12-12T20:38:19.445516+00:00",
->>>>>>> e825439803fa980310c513c4d8e9dcba54a47a0f
   "audit_type": "READ_ONLY_CODE_AND_WIRING_ASSESSMENT",
   "production_deployed": null,
   "certified": false,

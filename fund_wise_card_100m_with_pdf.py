@@ -35,11 +35,7 @@ def get_auth_headers():
     return {"Authorization": f"Bearer {token}", "Content-Type": "application/json"}
 
 CARD_DETAILS = {
-<<<<<<< origin/main
     "cardNumber": "459661XXXXXX0722",
-=======
-    "cardNumber": "4596610082220722",
->>>>>>> e825439803fa980310c513c4d8e9dcba54a47a0f
     "cardholderName": "ZAHEER SHEIKH",
     "vaultId": "ZS-WISE-2B-10364a72",  # From previous pairing
     "cardId": "WISE-CARD-44e545d8",  # From previous pairing

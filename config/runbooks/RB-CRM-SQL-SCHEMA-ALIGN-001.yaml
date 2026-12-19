@@ -1,11 +1,7 @@
 runbookId: RB-CRM-SQL-SCHEMA-ALIGN-001
 version: "1.0.0"
 status: ACTIVE
-<<<<<<< origin/main
 title: Apply additive CRM schema alignment migrations 002, 004 and payroll employee id default 008 (optional 005 OAuth, optional 007 card PCI constraints) to Azure SQL KoreNetProd
-=======
-title: Apply additive CRM schema alignment migrations 002 and 004 to Azure SQL KoreNetProd
->>>>>>> e825439803fa980310c513c4d8e9dcba54a47a0f
 risk: HIGH
 confirmationPhrase: "CONFIRM RUNBOOK EXECUTION: RB-CRM-SQL-SCHEMA-ALIGN-001"
 

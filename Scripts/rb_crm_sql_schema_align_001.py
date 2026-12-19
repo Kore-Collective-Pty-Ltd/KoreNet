@@ -42,7 +42,6 @@ MIGRATION_004_PATH = Path(
     "services/crm-portal/migrations/004_crm_pnr_go_live_anchor.sql"
 )
 MIGRATION_005_PATH = Path("services/crm-portal/migrations/005_crm_oauth_ephemera.sql")
-<<<<<<< origin/main
 MIGRATION_007_PATH = Path(
     "services/crm-portal/migrations/007_crm_card_no_cvv_full_pan.sql"
 )
@@ -56,8 +55,6 @@ CARD_PCI_CONSTRAINTS = {
     "crm_card_loads": "CK_crm_card_loads_no_cvv_full_pan",
 }
 CARD_PCI_ASSIGNABLE_COLUMNS = {"card_cvv", "card_number"}
-=======
->>>>>>> e825439803fa980310c513c4d8e9dcba54a47a0f
 DEFAULT_EXPECTED_DATABASE = "KoreNetProd"
 DEFAULT_EXPECTED_SERVER = "korenet-sql-san-prod.database.windows.net"
 ODBC_DRIVER_PREFERENCE = ("ODBC Driver 18 for SQL Server", "ODBC Driver 17 for SQL Server")
@@ -85,11 +82,8 @@ ALLOWED_PARAMETERS = {
     "migration002Sha256",
     "migration004Sha256",
     "migration005Sha256",
-<<<<<<< origin/main
     "migration007Sha256",
     "migration008Sha256",
-=======
->>>>>>> e825439803fa980310c513c4d8e9dcba54a47a0f
     "executionIntentObject",
     "execute",
     "sqlServer",
@@ -764,7 +758,6 @@ def rollback(
                 actions.append(f"dropped crm.{VERSIONS_TABLE}")
             else:
                 retained.append(f"crm.{VERSIONS_TABLE} (not empty)")
-<<<<<<< origin/main
         payroll_before = before.get("payrollEmployeeIdDefault")
         if payroll_before and not payroll_before["default"]["present"]:
             current_default = payroll_employee_evidence(connection)["default"]
@@ -789,8 +782,6 @@ def rollback(
                         f"ALTER TABLE {SCHEMA}.[{table}] DROP CONSTRAINT [{name}]"
                     )
                     actions.append(f"dropped constraint crm.{table}.{name}")
-=======
->>>>>>> e825439803fa980310c513c4d8e9dcba54a47a0f
         created = set(before["alignmentColumnsMissing"]) - set(
             current["alignmentColumnsMissing"]
         )
@@ -1068,14 +1059,11 @@ def run(
                 rollback=exc.rollback,
                 **common,
             )
-<<<<<<< origin/main
         applied = ["002", "004", "008"]
         if config["includeOauthEphemera"]:
             applied.append("005")
         if config["includeCardPciConstraints"]:
             applied.append("007")
-=======
->>>>>>> e825439803fa980310c513c4d8e9dcba54a47a0f
         return 0, emit(
             "PASS",
             correlation_id,

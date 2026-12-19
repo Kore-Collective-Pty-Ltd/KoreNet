@@ -174,10 +174,6 @@ MCP_INGRESS_MANIFESTS=(
   "deploy/k8s/mcp-life-os.yaml"
   "deploy/k8s/mcp-skills-testing.yaml"
   "deploy/k8s/mcp-golive-ingress.yaml"
-<<<<<<< origin/main
-=======
-  "deploy/k8s/mcp-sql/deployment.yaml"
->>>>>>> e825439803fa980310c513c4d8e9dcba54a47a0f
   "deploy/k8s/mcp-eventbus/ingress.yaml"
 )
 

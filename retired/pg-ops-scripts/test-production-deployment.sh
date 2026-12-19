@@ -145,11 +145,7 @@ test_authentication() {
     # Test login endpoint
     local login_response=$(curl -s -X POST \
         -H "Content-Type: application/json" \
-<<<<<<< origin/main
         -d '{"username":"testuser","password":"testpass"}' \
-=======
-        -d '{"username":"testuser","password":"REDACTED_ROTATE"}' \
->>>>>>> e825439803fa980310c513c4d8e9dcba54a47a0f
         "$auth_endpoint" || echo "ERROR")
     
     if [[ "$login_response" != "ERROR" ]] && echo "$login_response" | grep -q "token"; then
@@ -390,11 +386,7 @@ export default function() {
     // Test auth endpoint
     let authPayload = JSON.stringify({
         username: 'testuser',
-<<<<<<< origin/main
         password: 'testpass'
-=======
-        password: 'REDACTED_ROTATE'
->>>>>>> e825439803fa980310c513c4d8e9dcba54a47a0f
     });
     
     let authResponse = http.post('http://localhost:8081/auth/login', authPayload, {
@@ -451,11 +443,7 @@ test_end_to_end_flow() {
     
     local token_response=$(curl -s -X POST \
         -H "Content-Type: application/json" \
-<<<<<<< origin/main
         -d '{"username":"testuser","password":"testpass"}' \
-=======
-        -d '{"username":"testuser","password":"REDACTED_ROTATE"}' \
->>>>>>> e825439803fa980310c513c4d8e9dcba54a47a0f
         "http://localhost:8081/auth/login" || echo "ERROR")
     
     if [[ "$token_response" == "ERROR" ]] || ! echo "$token_response" | grep -q "token"; then
