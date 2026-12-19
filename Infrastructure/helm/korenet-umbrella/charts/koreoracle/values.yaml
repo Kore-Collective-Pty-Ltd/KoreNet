@@ -5,7 +5,6 @@ image:
   pullPolicy: Always
   tag: "77.7.8-amitis"
   # Live image (PR #8157 payment-finality consumer). Digest wins over tag when set.
-  digest: sha256:9a2d1051d90bd33941de73517068ab953c5deb3c53e735f9c9f0be71b44333ef
 nameOverride: ''
 fullnameOverride: ''
 serviceAccount:

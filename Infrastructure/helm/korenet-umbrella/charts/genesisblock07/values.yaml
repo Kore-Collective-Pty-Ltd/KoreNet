@@ -3,7 +3,6 @@ image:
   repository: korenetsacr.azurecr.io/genesisblock07
   pullPolicy: Always
   tag: "20261212-redispatch"
-  digest: "sha256:d9129e2b4c0d1a1dcd48a3260c0e3b8b69dfabe5de598f004c5ba51be939677a"
 nameOverride: ''
 fullnameOverride: ''
 serviceAccount:
