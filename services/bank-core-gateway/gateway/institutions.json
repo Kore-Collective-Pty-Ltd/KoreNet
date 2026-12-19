@@ -846,6 +846,16 @@
         "vaultId": "TRUSUS33-TENANT-ACC-880012345602",
         "accountName": "Truist Financial Operating 880012345602",
         "accountType": "OPERATING"
+      },
+      "1470016264113": {
+        "vaultId": "TRUSUS33-TENANT-ACC-1470016264113",
+        "accountName": "Virginia Assembly Credit Union FFC 1470016264113",
+        "accountType": "BENEFICIARY"
+      },
+      "SOV-TRUSUS33-M-TREASURY": {
+        "vaultId": "TRUSUS33-TENANT-ACC-SOV-TRUSUS33-M-TREASURY",
+        "accountName": "Truist sovereign treasury",
+        "accountType": "TREASURY"
       }
     }
   },
