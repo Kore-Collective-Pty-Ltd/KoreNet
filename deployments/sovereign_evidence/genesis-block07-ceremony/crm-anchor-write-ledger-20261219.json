@@ -1,0 +1,24 @@
+{
+  "artifact": "crm-ledger-anchor-record",
+  "written_at_utc": "2026-12-19",
+  "table": "KoreNetProd.ledger.genesis_anchors",
+  "anchor_id": "3b9c48e8-4dfd-4d83-a3a9-829a532338dd",
+  "genesis_sequence": 6,
+  "anchor_type": "crm-state-snapshot",
+  "state_root": "2c03d103ffac606d7f18b53adcef3d1bb3563c0fb231c432de2edbbac2de4f5e",
+  "chained_under_genesis": "d067b8dfcdcb612f59ae4de7f33e56bcadcc37751c7c3ccc909d0485b06f02c8",
+  "tables": {
+    "crm_accounts": 760,
+    "crm_beneficiaries": 49081,
+    "crm_banking_accounts": 215,
+    "crm_payroll_employees": 316,
+    "crm_vaults": 794,
+    "crm_nostro_accounts": 440,
+    "crm_vostro_accounts": 16,
+    "crm_institutions": 16,
+    "crm_contacts": 198,
+    "crm_payments": 6128
+  },
+  "method": "row-count + CHECKSUM_AGG per table, sha256 root over canonical JSON. Baseline grade: content-sensitive aggregate, not per-row cryptographic. Strengthening path: per-row SHA256 ordered-hash merkle.",
+  "note": "crm_payroll_employees holds 316 rows \u2014 the roster IS in SQL CRM; the earlier import blocker was the broken MCP export path, not missing data."
+}
