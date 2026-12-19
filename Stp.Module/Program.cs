@@ -110,6 +110,7 @@ app.MapPost("/stp/transfers/{paymentId}/bank-ack", async (
         DestinationAddress = request.DestinationAddress,
         AcknowledgedAtUtc = request.AcknowledgedAtUtc ?? DateTimeOffset.UtcNow,
         EvidenceHash = request.EvidenceHash,
+        Uetr = request.Uetr,
         BankIssued = request.BankIssued
     };
     try
@@ -220,6 +221,7 @@ public sealed class BankAckRequest
     public string? DestinationAddress { get; init; }
     public DateTimeOffset? AcknowledgedAtUtc { get; init; }
     public string? EvidenceHash { get; init; }
+    public string? Uetr { get; init; }
     public bool BankIssued { get; init; }
 }
 
