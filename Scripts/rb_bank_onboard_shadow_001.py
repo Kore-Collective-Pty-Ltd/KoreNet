@@ -14,14 +14,14 @@ Steps (all real, none stubbed):
   2. acquire AKS user kubeconfig via workload identity (never admin creds)
   3. namespace: create (ONBOARD) or verify exists AND empty (ACTIVATE)
   4. verify required secrets exist (CSI-hydrated; never reads values)
-  5. helm upgrade --install per workload with --set image digests (server-side
-     dry-run first), rollout status, EndpointSlice ready addresses, health
+  5. apply the two declared shadow workloads (server-side dry-run first),
+     rollout status, EndpointSlice ready addresses, health
   6. publish A record for <slug>.edge.korenet.cloud via Azure DNS ARM API
      (transactional: read -> PUT -> verify; rolled back on failure)
   7. insert railsync.bank_agent_node rows through the rails-provisioning
      service HTTP endpoint ONLY (directSqlForbidden); production_enabled=false
   8. emit evidence event; on any failure after mutation, exact rollback
-     (helm uninstall of new revisions, DNS record delete)
+     (manifest delete, DNS record delete, newly-created namespace delete)
 
 Fail-closed:
   - KORENET_* env contract required; confirmation phrase verified by executor
@@ -61,11 +61,14 @@ CHART = Path("Infrastructure/edge-nodes/helm/korenet-edge")
 BANKS: dict[str, dict[str, Any]] = {
     "RB-ONBOARD-SDSBSZMB-001": {
         "slug": "sdsbszmb", "bic": "SDSBSZMB", "bankCode": "SDS_SZ",
+        "agentBankKey": "SDS",
         "legalName": "Eswatini Development and Savings Bank (Swazi Bank)",
         "namespace": "bank-sdsbszmb", "createNamespace": True,
         "gatewayHost": "sdsbszmb.edge.korenet.cloud",
         "requestedAction": "ONBOARD_SDSBSZMB_SHADOW",
         "sbSubscription": "sdsbszmb-ledger-sync",
+        "tlsSecret": "swazi-bank-edge-tls",
+        "clientCaSecret": "swazi-bank-client-ca",
         "nodeIds": [
             "edge.sdsbszmb.production.southafricanorth",
             "bankface.sdsbszmb.production.southafricanorth",
@@ -74,11 +77,14 @@ BANKS: dict[str, dict[str, Any]] = {
     },
     "RB-ACTIVATE-SBSWSZMB-001": {
         "slug": "sbswszmb", "bic": "SBSWSZMB", "bankCode": "SBS_SZ",
+        "agentBankKey": "SBS",
         "legalName": "SBS Bank Eswatini",
         "namespace": "bank-sbswszmb", "createNamespace": False,
         "gatewayHost": "sbs.edge.korenet.cloud",
         "requestedAction": "ACTIVATE_SBSWSZMB_SHADOW",
         "sbSubscription": "sbswszmb-ledger-sync",
+        "tlsSecret": "sbs-eswatini-edge-tls",
+        "clientCaSecret": "sbs-eswatini-client-ca",
         "nodeIds": [
             "edge.sbswszmb.production.southafricanorth",
             "bankface.sbswszmb.production.southafricanorth",
@@ -87,11 +93,14 @@ BANKS: dict[str, dict[str, Any]] = {
     },
     "RB-ONBOARD-SBICSZMX-001": {
         "slug": "sbicszmx", "bic": "SBICSZMX", "bankCode": "STANDARD_BANK_SZ",
+        "agentBankKey": "SBES",
         "legalName": "Standard Bank Eswatini",
         "namespace": "bank-sbicszmx", "createNamespace": True,
         "gatewayHost": "sbicszmx.edge.korenet.cloud",
         "requestedAction": "ONBOARD_SBICSZMX_SHADOW",
         "sbSubscription": "sbicszmx-ledger-sync",
+        "tlsSecret": "sbicszmx-client-cert",
+        "clientCaSecret": "sbicszmx-client-cert",
         "nodeIds": [
             "edge.sbicszmx.production.southafricanorth",
             "bankface.sbicszmx.production.southafricanorth",
@@ -100,6 +109,7 @@ BANKS: dict[str, dict[str, Any]] = {
     },
     "RB-ONBOARD-REVOGB21-001": {
         "slug": "revogb21", "bic": "REVOGB21", "bankCode": "REVO",
+        "agentBankKey": "REVO",
         "legalName": "Revolut Ltd",
         "namespace": "bank-revogb21", "createNamespace": True,
         "gatewayHost": "revogb21.edge.korenet.cloud",
@@ -142,7 +152,10 @@ DNS_ZONE_ID_RE = re.compile(
     r"providers/Microsoft\.Network/dnsZones/korenet\.cloud$",
     re.I,
 )
-RAILS_PROVISIONING_URL_RE = re.compile(r"^https://[a-z0-9.-]+(/[a-zA-Z0-9/_-]*)?$")
+RAILS_PROVISIONING_URL_RE = re.compile(
+    r"^(https://[a-z0-9.-]+(:[0-9]{2,5})?|"
+    r"http://rails-provisioning\.korenet\.svc(:8080)?)(/[a-zA-Z0-9/_-]*)?$"
+)
 
 
 class ValidationError(ValueError):
@@ -178,8 +191,23 @@ def run(args: list[str], *, input_text: str | None = None, timeout: int = 600,
     )
 
 
+
 def run_helm(args: list[str], *, timeout: int = 600) -> subprocess.CompletedProcess[str]:
     return run(args, timeout=timeout, env={**os.environ, "HELM_DRIVER": "configmap"})
+
+
+def helm_arguments(namespace: str, release: str, image: str,
+                   service_bus_fqdn: str, dry_run: bool) -> list[str]:
+    command = [
+        "helm", "upgrade", "--install", release, str(CHART),
+        "--namespace", namespace, "--create-namespace",
+        "--set", f"image={image}",
+        "--set", f"serviceBus.namespaceFqdn={service_bus_fqdn}",
+        "--atomic", "--timeout", "10m",
+    ]
+    if dry_run:
+        command += ["--dry-run=server"]
+    return command
 
 
 def kubectl_arguments(kubeconfig: Path, *args: str) -> list[str]:
@@ -304,6 +332,14 @@ def validate_parameters(runbook_id: str, bank: dict[str, Any],
     bindings = parameters.get("bindings")
     if not isinstance(bindings, dict) or not bindings:
         raise ValidationError("bindings must name the CSI secret names/keys to verify")
+    required_bindings = (
+        "agent", "apiToken", "clientCa", "signing", "sql", "tls",
+    )
+    missing = [name for name in required_bindings if name not in bindings]
+    if missing:
+        raise ValidationError(
+            "bindings missing required secret declarations: " + ", ".join(missing)
+        )
     intent = parameters.get("executionIntentObject")
     if not isinstance(intent, dict):
         raise ValidationError("executionIntentObject is required")
@@ -329,18 +365,373 @@ def validate_parameters(runbook_id: str, bank: dict[str, Any],
     }
 
 
-def helm_arguments(namespace: str, release: str, image: str,
-                   service_bus_fqdn: str, dry_run: bool) -> list[str]:
-    command = [
-        "helm", "upgrade", "--install", release, str(CHART),
-        "--namespace", namespace, "--create-namespace",
-        "--set", f"image={image}",
-        "--set", f"serviceBus.namespaceFqdn={service_bus_fqdn}",
-        "--atomic", "--timeout", "10m",
+def _secret_env(name: str, secret_name: str, key: str,
+                optional: bool = False) -> dict[str, Any]:
+    ref: dict[str, Any] = {"name": secret_name, "key": key}
+    if optional:
+        ref["optional"] = True
+    return {"name": name, "valueFrom": {"secretKeyRef": ref}}
+
+
+def _binding_secret(bindings: dict[str, Any], logical_name: str,
+                    fallback: str | None = None) -> str:
+    binding = bindings.get(logical_name)
+    if isinstance(binding, dict) and isinstance(binding.get("secret"), str):
+        return binding["secret"]
+    if isinstance(binding, str):
+        return binding
+    if fallback:
+        return fallback
+    raise ValidationError(
+        f"bindings.{logical_name} must name the Kubernetes Secret for this workload"
+    )
+
+
+def _binding_key(bindings: dict[str, Any], logical_name: str,
+                 fallback: str) -> str:
+    binding = bindings.get(logical_name)
+    if isinstance(binding, dict):
+        keys = binding.get("keys")
+        if isinstance(keys, list) and keys:
+            return str(keys[0])
+    return fallback
+
+
+def onboarding_manifests(bank: dict[str, Any], resolved: dict[str, Any],
+                         parameters: dict[str, Any]) -> list[dict[str, Any]]:
+    """Render the two declared shadow workloads without the umbrella chart.
+
+    The shared runbook contract predates the full edge-observer chart and
+    declares exactly one bank-agent node plus one mTLS gateway. Rendering those
+    manifests here keeps the runbook scoped to its approved resources and
+    prevents the full chart from creating undeclared bank-server/edge-observer
+    workloads.
+    """
+    ns = bank["namespace"]
+    slug = bank["slug"]
+    bic = bank["bic"]
+    bindings = resolved["bindings"]
+    agent_secret = _binding_secret(bindings, "agent", "edge-gateway-secrets")
+    sql_secret = _binding_secret(bindings, "sql", "korenet-sql-connection")
+    rtn_secret = _binding_secret(bindings, "rtn", "bank-ledger-sync-secrets")
+    tls_secret = _binding_secret(bindings, "tls", bank.get("tlsSecret"))
+    client_ca_secret = _binding_secret(
+        bindings, "clientCa", bank.get("clientCaSecret")
+    )
+    workload_identity = parameters.get("workloadIdentityClientId")
+    if workload_identity is not None and (
+        not isinstance(workload_identity, str)
+        or not re.fullmatch(
+            r"[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-5][0-9a-fA-F]{3}-"
+            r"[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}",
+            workload_identity,
+        )
+    ):
+        raise ValidationError("workloadIdentityClientId must be a GUID")
+
+    agent_name = f"bank-{slug}"
+    gateway_name = f"edge-{slug}"
+    service_account = agent_name
+    agent_labels = {
+        "app": "bank-agent-node",
+        "bank": slug,
+        "region": "southafricanorth",
+        "korenet.io/bank-bic": bic,
+        "korenet.io/canonical": "true",
+    }
+    gateway_labels = {
+        "app": "edge-gateway",
+        "bank": slug,
+        "region": "southafricanorth",
+        "korenet.io/bank-bic": bic,
+        "korenet.io/component": "mtls-gateway",
+        "korenet.io/canonical": "true",
+    }
+
+    sa_annotations = {}
+    if workload_identity:
+        sa_annotations["azure.workload.identity/client-id"] = workload_identity
+    service_account_doc: dict[str, Any] = {
+        "apiVersion": "v1",
+        "kind": "ServiceAccount",
+        "metadata": {
+            "name": service_account,
+            "namespace": ns,
+            "labels": agent_labels,
+        },
+        "automountServiceAccountToken": False,
+    }
+    if sa_annotations:
+        service_account_doc["metadata"]["annotations"] = sa_annotations
+
+    agent_env = [
+        {"name": "KORENET_EDGE_NODE_ID", "value": f"agent-{slug}"},
+        {"name": "KORENET_EDGE_REGION", "value": "southafricanorth"},
+        {"name": "KORENET_BANK_SLUG", "value": slug},
+        {"name": "KORENET_BANK_KEY", "value": bank.get("agentBankKey", bank["bankCode"].split("_")[0])},
+        {"name": "KORENET_BANK_BIC", "value": bic},
+        {"name": "KORENET_BANK_NAME", "value": bank["legalName"]},
+        {"name": "ICI_WEBHOOK_URL", "value": "http://inward-confirmation-ingestor.default.svc.cluster.local"},
+        {"name": "UNIVERSAL_SETTLEMENT_URL", "value": "http://universal-settlement.korenet.svc.cluster.local:8080"},
+        {"name": "BANK_SERVICE_BUS_TOPIC", "value": "rail-events"},
+        {"name": "BANK_SERVICE_BUS_SUBSCRIPTION", "value": bank["sbSubscription"]},
+        {"name": "SERVICE_BUS_NAMESPACE_FQDN", "value": resolved["serviceBusNamespaceFqdn"]},
+        _secret_env("ICI_WEBHOOK_SECRET", agent_secret, "iciWebhookSecret"),
+        _secret_env("RTN_CALLBACK_TOKEN", rtn_secret, "rtnCallbackToken", optional=True),
+        _secret_env("EDGE_INSTRUCTION_BUS_URL", agent_secret, "serviceBusConnection"),
+        {"name": "KORE_DB_PROVIDER", "value": "sqlserver"},
+        {"name": "FABRIC_DB_PROVIDER", "value": "sqlserver"},
+        _secret_env(
+            "CONNECTIONSTRINGS__FABRICSQLDB",
+            sql_secret,
+            "ConnectionStrings__FabricSqlDb",
+        ),
+        _secret_env(
+            "KORENET_SQL_CONNECTION_STRING",
+            sql_secret,
+            "KORENET_SQL_CONNECTION_STRING",
+        ),
     ]
+    agent_deployment = {
+        "apiVersion": "apps/v1",
+        "kind": "Deployment",
+        "metadata": {
+            "name": agent_name,
+            "namespace": ns,
+            "labels": agent_labels,
+            "annotations": {
+                "korenet.io/approved-replicas": "1",
+                "korenet.io/scale-down-requires": "authenticated-human-instruction",
+            },
+        },
+        "spec": {
+            "replicas": 1,
+            "selector": {"matchLabels": agent_labels},
+            "strategy": {"type": "RollingUpdate", "rollingUpdate": {"maxUnavailable": 0, "maxSurge": 1}},
+            "template": {
+                "metadata": {
+                    "labels": agent_labels,
+                    "annotations": {"prometheus.io/scrape": "true", "prometheus.io/port": "8080"},
+                },
+                "spec": {
+                    "serviceAccountName": service_account,
+                    "automountServiceAccountToken": False,
+                    "securityContext": {
+                        "runAsNonRoot": True,
+                        "runAsUser": 1000,
+                        "fsGroup": 1000,
+                        "seccompProfile": {"type": "RuntimeDefault"},
+                    },
+                    "containers": [{
+                        "name": "bank-agent-node",
+                        "image": resolved["image"],
+                        "imagePullPolicy": "IfNotPresent",
+                        "env": agent_env,
+                        "ports": [{"name": "http", "containerPort": 8080, "protocol": "TCP"}],
+                        "securityContext": {
+                            "allowPrivilegeEscalation": False,
+                            "readOnlyRootFilesystem": True,
+                            "capabilities": {"drop": ["ALL"]},
+                        },
+                        "livenessProbe": {
+                            "httpGet": {"path": "/health", "port": "http"},
+                            "initialDelaySeconds": 5,
+                            "periodSeconds": 30,
+                            "timeoutSeconds": 5,
+                            "failureThreshold": 5,
+                        },
+                        "readinessProbe": {
+                            "httpGet": {"path": "/readyz", "port": "http"},
+                            "initialDelaySeconds": 5,
+                            "periodSeconds": 10,
+                            "timeoutSeconds": 5,
+                        },
+                        "resources": {
+                            "requests": {"cpu": "50m", "memory": "96Mi"},
+                            "limits": {"cpu": "300m", "memory": "256Mi"},
+                        },
+                        "volumeMounts": [{"name": "tmp", "mountPath": "/tmp"}],
+                    }],
+                    "volumes": [{"name": "tmp", "emptyDir": {}}],
+                },
+            },
+        },
+    }
+    agent_service = {
+        "apiVersion": "v1",
+        "kind": "Service",
+        "metadata": {"name": agent_name, "namespace": ns, "labels": agent_labels},
+        "spec": {
+            "type": "ClusterIP",
+            "selector": agent_labels,
+            "ports": [{"name": "http", "port": 8080, "targetPort": "http", "protocol": "TCP"}],
+        },
+    }
+
+    nginx_config = f"""pid /tmp/nginx.pid;
+error_log /dev/stderr notice;
+events {{ worker_connections 1024; }}
+http {{
+  access_log /dev/stdout combined;
+  client_body_temp_path /tmp/client_temp;
+  proxy_temp_path /tmp/proxy_temp;
+  fastcgi_temp_path /tmp/fastcgi_temp;
+  uwsgi_temp_path /tmp/uwsgi_temp;
+  scgi_temp_path /tmp/scgi_temp;
+  server {{
+    listen 8080;
+    location = /healthz {{ access_log off; return 200 "healthy\\n"; }}
+    location / {{ return 404; }}
+  }}
+  server {{
+    listen 8443 ssl;
+    server_name {bank['gatewayHost']};
+    ssl_certificate /etc/nginx/tls/tls.crt;
+    ssl_certificate_key /etc/nginx/tls/tls.key;
+    ssl_client_certificate /etc/nginx/client-ca/ca.crt;
+    ssl_verify_client on;
+    ssl_verify_depth 2;
+    ssl_protocols TLSv1.2 TLSv1.3;
+    ssl_session_tickets off;
+    add_header Strict-Transport-Security "max-age=31536000" always;
+    add_header X-Content-Type-Options "nosniff" always;
+    location ^~ /api/v1/bank/ {{
+      proxy_pass http://{agent_name}:8080;
+      proxy_http_version 1.1;
+      proxy_set_header Host $host;
+      proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+      proxy_set_header X-Forwarded-Proto https;
+      proxy_set_header X-Client-Certificate $ssl_client_escaped_cert;
+    }}
+    location ^~ /api/settlement/ {{
+      proxy_pass http://{agent_name}:8080;
+      proxy_http_version 1.1;
+      proxy_set_header Host $host;
+      proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+      proxy_set_header X-Forwarded-Proto https;
+      proxy_set_header X-Client-Certificate $ssl_client_escaped_cert;
+    }}
+    location ^~ /mcp {{
+      return 503 '{{"status":"BANK_SURFACE_PENDING","bankConfirmed":false}}';
+    }}
+    location / {{ return 404; }}
+  }}
+}}
+"""
+    gateway_config = {
+        "apiVersion": "v1",
+        "kind": "ConfigMap",
+        "metadata": {"name": f"{gateway_name}-config", "namespace": ns, "labels": gateway_labels},
+        "data": {"nginx.conf": nginx_config},
+    }
+    gateway_deployment = {
+        "apiVersion": "apps/v1",
+        "kind": "Deployment",
+        "metadata": {
+            "name": gateway_name,
+            "namespace": ns,
+            "labels": gateway_labels,
+            "annotations": {
+                "korenet.io/approved-replicas": "1",
+                "korenet.io/scale-down-requires": "authenticated-human-instruction",
+            },
+        },
+        "spec": {
+            "replicas": 1,
+            "selector": {"matchLabels": gateway_labels},
+            "strategy": {"type": "RollingUpdate", "rollingUpdate": {"maxUnavailable": 0, "maxSurge": 1}},
+            "template": {
+                "metadata": {"labels": gateway_labels},
+                "spec": {
+                    "automountServiceAccountToken": False,
+                    "securityContext": {
+                        "runAsNonRoot": True,
+                        "runAsUser": 101,
+                        "runAsGroup": 101,
+                        "fsGroup": 101,
+                        "seccompProfile": {"type": "RuntimeDefault"},
+                    },
+                    "containers": [{
+                        "name": "mtls-gateway",
+                        "image": resolved["edgeGatewayImage"],
+                        "imagePullPolicy": "IfNotPresent",
+                        "securityContext": {
+                            "allowPrivilegeEscalation": False,
+                            "readOnlyRootFilesystem": True,
+                            "capabilities": {"drop": ["ALL"]},
+                        },
+                        "ports": [
+                            {"name": "https", "containerPort": 8443, "protocol": "TCP"},
+                            {"name": "health", "containerPort": 8080, "protocol": "TCP"},
+                        ],
+                        "livenessProbe": {
+                            "httpGet": {"path": "/healthz", "port": "health", "scheme": "HTTP"},
+                            "initialDelaySeconds": 10,
+                            "periodSeconds": 15,
+                        },
+                        "readinessProbe": {
+                            "httpGet": {"path": "/healthz", "port": "health", "scheme": "HTTP"},
+                            "initialDelaySeconds": 5,
+                            "periodSeconds": 10,
+                        },
+                        "resources": {
+                            "requests": {"cpu": "50m", "memory": "64Mi"},
+                            "limits": {"cpu": "500m", "memory": "256Mi"},
+                        },
+                        "volumeMounts": [
+                            {"name": "config", "mountPath": "/etc/nginx/nginx.conf", "subPath": "nginx.conf", "readOnly": True},
+                            {"name": "tls", "mountPath": "/etc/nginx/tls", "readOnly": True},
+                            {"name": "client-ca", "mountPath": "/etc/nginx/client-ca", "readOnly": True},
+                            {"name": "tmp", "mountPath": "/tmp"},
+                        ],
+                    }],
+                    "volumes": [
+                        {"name": "config", "configMap": {"name": f"{gateway_name}-config"}},
+                        {"name": "tls", "secret": {"secretName": tls_secret, "items": [
+                            {"key": "tls.crt", "path": "tls.crt"},
+                            {"key": "tls.key", "path": "tls.key"},
+                        ]}},
+                        {"name": "client-ca", "secret": {"secretName": client_ca_secret, "items": [
+                            {"key": "ca.crt", "path": "ca.crt"},
+                        ]}},
+                        {"name": "tmp", "emptyDir": {"sizeLimit": "128Mi"}},
+                    ],
+                },
+            },
+        },
+    }
+    gateway_service = {
+        "apiVersion": "v1",
+        "kind": "Service",
+        "metadata": {
+            "name": gateway_name,
+            "namespace": ns,
+            "labels": gateway_labels,
+            "annotations": {"service.beta.kubernetes.io/azure-load-balancer-internal": "false"},
+        },
+        "spec": {
+            "type": "LoadBalancer",
+            "externalTrafficPolicy": "Local",
+            "selector": gateway_labels,
+            "ports": [{"name": "https", "port": 443, "targetPort": "https", "protocol": "TCP"}],
+        },
+    }
+    return [
+        service_account_doc,
+        agent_deployment,
+        agent_service,
+        gateway_config,
+        gateway_deployment,
+        gateway_service,
+    ]
+
+
+def kubectl_apply(kubeconfig: Path, manifest: Path,
+                  dry_run: str | None = None) -> subprocess.CompletedProcess[str]:
+    args = ["apply", "-f", str(manifest)]
     if dry_run:
-        command += ["--dry-run=server"]
-    return command
+        args.append(f"--dry-run={dry_run}")
+    return run(kubectl_arguments(kubeconfig, *args), timeout=300)
 
 
 def kubectl_json(kubeconfig: Path, *args: str) -> Any:
@@ -547,35 +938,55 @@ def main() -> int:
                               "bank": bank["slug"], "namespace": ns, "dryRun": not execute}
 
     with tempfile.TemporaryDirectory(prefix=f"{bank['slug']}-onboard-") as workdir:
-        kubeconfig = acquire_aks_user_kubeconfig(Path(workdir) / "kubeconfig")
+        workdir_path = Path(workdir)
+        manifest_path = workdir_path / "onboarding-manifests.yaml"
+        try:
+            manifest_docs = onboarding_manifests(bank, resolved, parameters)
+            manifest_path.write_text(
+                yaml.safe_dump_all(manifest_docs, sort_keys=False),
+                encoding="utf-8",
+            )
+        except ValidationError as exc:
+            emit(runbook_id, "FAILED", correlation_id, str(exc))
+            return 2
+
+        kubeconfig = acquire_aks_user_kubeconfig(workdir_path / "kubeconfig")
         mutations: list[str] = []
         dns_token: str | None = None
         try:
-            # Helm server-side dry run first (always safe, always performed).
-            for release, image in (
-                (agent_deploy, resolved["image"]),
-                (gateway_deploy, resolved["edgeGatewayImage"]),
-            ):
-                rendered = run_helm(
-                    helm_arguments(ns, release, image,
-                                   resolved["serviceBusNamespaceFqdn"], dry_run=True),
-                    timeout=300,
-                )
-                if rendered.returncode != 0:
-                    raise RuntimeError(
-                        f"helm server-side dry-run for {release} failed: {rendered.stderr[-1000:]}"
-                    )
-            evidence["helmDryRun"] = "PASSED"
+            preexisting_namespace = run(
+                kubectl_arguments(kubeconfig, "get", "namespace", ns),
+                timeout=60,
+            ).returncode == 0
 
             ensure_namespace(kubeconfig, bank, execute)
             if not bank["createNamespace"]:
                 evidence["namespacePreverifiedEmpty"] = True
-            elif execute:
+            elif execute and not preexisting_namespace:
                 mutations.append("namespace")
 
-            evidence["secrets"] = verify_secret_prerequisites(
-                kubeconfig, ns, resolved["bindings"]
-            )
+            namespace_ready = run(
+                kubectl_arguments(kubeconfig, "get", "namespace", ns),
+                timeout=60,
+            ).returncode == 0
+            if namespace_ready:
+                rendered = kubectl_apply(kubeconfig, manifest_path, dry_run="server")
+                if rendered.returncode != 0:
+                    raise RuntimeError(
+                        f"manifest server-side dry-run failed: {rendered.stderr[-1000:]}"
+                    )
+                evidence["manifestDryRun"] = "SERVER_PASSED"
+                evidence["secrets"] = verify_secret_prerequisites(
+                    kubeconfig, ns, resolved["bindings"]
+                )
+            else:
+                rendered = kubectl_apply(kubeconfig, manifest_path, dry_run="client")
+                if rendered.returncode != 0:
+                    raise RuntimeError(
+                        f"manifest client dry-run failed: {rendered.stderr[-1000:]}"
+                    )
+                evidence["manifestDryRun"] = "CLIENT_PASSED_NAMESPACE_PENDING"
+                evidence["namespacePending"] = True
 
             if not execute:
                 evidence["status"] = "DRY_RUN_PASSED"
@@ -583,18 +994,10 @@ def main() -> int:
                      "dry-run passed; execute=true required for mutation", evidence=evidence)
                 return 0
 
-            for release, image in (
-                (agent_deploy, resolved["image"]),
-                (gateway_deploy, resolved["edgeGatewayImage"]),
-            ):
-                applied = run_helm(
-                    helm_arguments(ns, release, image,
-                                   resolved["serviceBusNamespaceFqdn"], dry_run=False),
-                    timeout=660,
-                )
-                if applied.returncode != 0:
-                    raise RuntimeError(f"helm install {release} failed: {applied.stderr[-1000:]}")
-                mutations.append(f"helm:{release}")
+            applied = kubectl_apply(kubeconfig, manifest_path)
+            if applied.returncode != 0:
+                raise RuntimeError(f"manifest apply failed: {applied.stderr[-1000:]}")
+            mutations.append("manifests")
 
             evidence["workloads"] = [
                 verify_rollout(kubeconfig, ns, agent_deploy),
@@ -621,10 +1024,11 @@ def main() -> int:
             rollback_notes: list[str] = []
             for item in reversed(mutations):
                 try:
-                    if item.startswith("helm:"):
-                        release = item.split(":", 1)[1]
-                        run_helm(["helm", "uninstall", release, "--namespace", ns], timeout=300)
-                        rollback_notes.append(f"uninstalled {release}")
+                    if item == "manifests":
+                        run(kubectl_arguments(
+                            kubeconfig, "delete", "-f", str(manifest_path),
+                            "--ignore-not-found"), timeout=300)
+                        rollback_notes.append("onboarding manifests removed")
                     elif item == "dns" and dns_token:
                         delete_dns_a_record(dns_token, resolved["dnsZoneResourceId"],
                                             bank["gatewayHost"])
