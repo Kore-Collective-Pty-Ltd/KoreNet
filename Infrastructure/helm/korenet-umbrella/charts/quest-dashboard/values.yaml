@@ -71,7 +71,7 @@ startupProbe:
   failureThreshold: 12
   timeoutSeconds: 5
 ingress:
-  enabled: true
+  enabled: false
   className: nginx
   annotations: {}
   tls:
