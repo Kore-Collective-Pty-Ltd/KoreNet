@@ -91,6 +91,85 @@ public class FleetBankSideSettlementTests
         Assert.Equal(1, calls); // no GL/DLT failover after an indeterminate core posting
     }
 
+    [Theory]
+    [InlineData(500, "{}")]
+    [InlineData(409, "{\"success\":false,\"rejectReason\":\"DUPLICATE_COMPLETED\",\"postingState\":\"REJECTED\"}")]
+    [InlineData(200, "{}")]
+    [InlineData(200, "{\"success\":true,\"postingState\":\"POSTED\"}")]
+    public async Task BANK_GL_INDETERMINATE_OR_UNPROVEN_OUTCOME_NEVER_FALLS_BACK(int status, string responseBody)
+    {
+        var calls = new List<string>();
+        var handler = new DelegateHandler((req, ct) =>
+        {
+            calls.Add(req.RequestUri!.Host);
+            if (req.RequestUri!.Host == "gl.test")
+                return Task.FromResult(JsonResponse((HttpStatusCode)status, responseBody));
+            return Task.FromResult(JsonResponse(HttpStatusCode.OK, "{\"transactionHash\":\"TX-DLT\"}"));
+        });
+        using var client = new HttpClient(handler);
+        var poster = CreatePoster(client, opt =>
+        {
+            opt.CoreBankingConnectorsUrl = "";
+            opt.BankSideConnectorId = "";
+            opt.BankSideGlEndpoint = "http://gl.test/posting";
+            opt.KoreChainSettlementUrl = "http://dlt.test";
+        });
+
+        await Assert.ThrowsAsync<InvalidOperationException>(
+            () => poster.PostPresettlementAsync(StpFixtures.BankTransfer(), default));
+        Assert.Equal(new[] { "gl.test" }, calls);
+    }
+
+    [Fact]
+    public async Task BANK_GL_DEFINITIVE_REJECTION_FALLS_BACK_TO_DLT()
+    {
+        var calls = new List<string>();
+        var handler = new DelegateHandler((req, ct) =>
+        {
+            calls.Add(req.RequestUri!.Host);
+            if (req.RequestUri!.Host == "gl.test")
+            {
+                return Task.FromResult(JsonResponse(HttpStatusCode.UnprocessableEntity,
+                    "{\"success\":false,\"postingState\":\"REJECTED\",\"rejectReason\":\"INSUFFICIENT_FUNDS\"}"));
+            }
+            return Task.FromResult(JsonResponse(HttpStatusCode.OK, "{\"transactionHash\":\"TX-DLT\"}"));
+        });
+        using var client = new HttpClient(handler);
+        var poster = CreatePoster(client, opt =>
+        {
+            opt.CoreBankingConnectorsUrl = "";
+            opt.BankSideConnectorId = "";
+            opt.BankSideGlEndpoint = "http://gl.test/posting";
+            opt.KoreChainSettlementUrl = "http://dlt.test";
+        });
+
+        var receipt = await poster.PostPresettlementAsync(StpFixtures.BankTransfer(), default);
+
+        Assert.Equal("KORECHAIN_DLT", receipt.Channel);
+        Assert.Equal(new[] { "gl.test", "dlt.test" }, calls);
+    }
+
+    [Fact]
+    public async Task BANK_GL_POSTED_RECEIPT_USES_UPSTREAM_POSTING_REFERENCE()
+    {
+        var handler = new DelegateHandler((req, ct) =>
+            Task.FromResult(JsonResponse(HttpStatusCode.OK,
+                "{\"success\":true,\"postingState\":\"POSTED\",\"postingId\":\"GL-POST-1\"}")));
+        using var client = new HttpClient(handler);
+        var poster = CreatePoster(client, opt =>
+        {
+            opt.CoreBankingConnectorsUrl = "";
+            opt.BankSideConnectorId = "";
+            opt.BankSideGlEndpoint = "http://gl.test/posting";
+        });
+
+        var receipt = await poster.PostPresettlementAsync(StpFixtures.BankTransfer(), default);
+
+        Assert.Equal("BANK_GL", receipt.Channel);
+        Assert.Equal("GL-POST-1", receipt.PostingId);
+        Assert.Equal("GL-POST-1", receipt.Reference);
+    }
+
     [Fact]
     public void PYTHON_CANONICAL_JSON_SERIALIZES_TEMPORAL_VALUES_AS_JSON_STRINGS()
     {
@@ -104,7 +183,7 @@ public class FleetBankSideSettlementTests
         Assert.Equal(offset, doc.RootElement.GetProperty("offset").GetDateTimeOffset());
     }
 
-    private static FleetBankSidePoster CreatePoster(HttpClient client)
+    private static FleetBankSidePoster CreatePoster(HttpClient client, Action<FleetOptions>? configure = null)
     {
         var cfg = new ConfigurationBuilder()
             .AddInMemoryCollection(new Dictionary<string, string?>
@@ -113,11 +192,13 @@ public class FleetBankSideSettlementTests
             })
             .Build();
         var http = new FleetHttp(new SingleClientFactory(client), cfg);
-        var options = Options.Create(new FleetOptions
+        var fleetOptions = new FleetOptions
         {
             CoreBankingConnectorsUrl = "http://core-connectors.test",
             BankSideConnectorId = "temenos-test"
-        });
+        };
+        configure?.Invoke(fleetOptions);
+        var options = Options.Create(fleetOptions);
         return new FleetBankSidePoster(http, options, NullLogger<FleetBankSidePoster>.Instance);
     }
 
