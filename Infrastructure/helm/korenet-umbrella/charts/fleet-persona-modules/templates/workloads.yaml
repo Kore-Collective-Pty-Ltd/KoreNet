@@ -106,8 +106,8 @@ spec:
             - name: ConnectionStrings__FabricDb
               valueFrom:
                 secretKeyRef:
-                  name: korenet-postgres-conn
-                  key: ConnectionStrings__FabricDb
+                  name: {{ ($mod.fabricDbSecret).name | default "korenet-postgres-conn" }}
+                  key: {{ ($mod.fabricDbSecret).key | default "ConnectionStrings__FabricDb" }}
             {{- end }}
             - name: BRYAN_DB_CONNECTION_STRING
               valueFrom:
