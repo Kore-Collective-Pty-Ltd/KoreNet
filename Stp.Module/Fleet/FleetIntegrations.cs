@@ -33,8 +33,25 @@ public sealed class FleetOptions
 
     // ─── Bank-side settlement extension ────────────────────────────────────
     /// <summary>
-    /// Bank-side GL/account posting seam — the endpoint that accepts
-    /// presettlement and bank-credit postings onto the bank's own books.
+    /// Core-banking connectors module base URL — the surface that executes
+    /// posting instructions against the ACTUAL bank core (Temenos, Finacle,
+    /// Flexcube, Mambu, …) on the bank's own ledger. Posts go to
+    /// {url}/api/v1/connectors/{connectorId}/posting/execute.
+    /// Empty = connector channel not operable.
+    /// </summary>
+    public string CoreBankingConnectorsUrl { get; set; } = "";
+
+    /// <summary>
+    /// Default core-banking connector id (the bank whose books settlement
+    /// posts to). A transfer may override via RoutingAttributes
+    /// ["coreBankingConnectorId"]. Empty = connector channel disabled.
+    /// </summary>
+    public string BankSideConnectorId { get; set; } = "";
+
+    /// <summary>
+    /// Generic bank-side GL/account posting seam — an explicitly configured
+    /// endpoint that accepts presettlement and bank-credit postings onto a
+    /// bank's own books. Secondary channel behind the core-banking connector.
     /// Empty = seam not operable → every presettlement fails over to DLT.
     /// </summary>
     public string BankSideGlEndpoint { get; set; } = "";
