@@ -1,6 +1,7 @@
 replicaCount: 1
 image:
   repository: korenetsacr.azurecr.io/korenet/kore-jpm-gateway-v2
+  digest: "sha256:a2afa9ae85efc74c94d7b551f0e1e8bfc1489be28c42ccdca6c3a62aedd60a11"
   tag: "77.7.7"
   pullPolicy: Always
 imagePullSecrets:

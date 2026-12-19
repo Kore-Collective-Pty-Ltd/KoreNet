@@ -2,6 +2,7 @@ replicaCount: 2
 
 image:
   repository: korenetsacr.azurecr.io/korenet/card-pairing-portal
+  digest: "sha256:5975174eb117f6bc8dca5dee612ad313a3bc707409863e2f37d8e208fa6583c5"
   pullPolicy: Always
   tag: "3.0.0"
 

@@ -2,6 +2,7 @@ enabled: true
 replicaCount: 1
 image:
   repository: korenetsacr.azurecr.io/mcp/lighthouse
+  digest: "sha256:6ada53d72ec1e2cc52aa800a02da007a18fd37216eca7eb7dc55d1818d52886e"
   tag: "v8.2.3"
   pullPolicy: IfNotPresent
 service:
