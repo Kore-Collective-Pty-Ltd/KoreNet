@@ -160,6 +160,10 @@ public sealed class FleetHttp
                 sb.Append(b ? "true" : "false"); return;
             case string str:
                 sb.Append(JsonSerializer.Serialize(str)); return;
+            case DateTime dt:
+                sb.Append(JsonSerializer.Serialize(dt)); return;
+            case DateTimeOffset dto:
+                sb.Append(JsonSerializer.Serialize(dto)); return;
             case decimal dec:
                 AppendPythonNumber(sb, dec); return;
             case double dbl:
@@ -223,6 +227,35 @@ public sealed class FleetHttp
         var sig = hmac.ComputeHash(System.Text.Encoding.UTF8.GetBytes($"{canonical}\n{ts}"));
         req.Headers.TryAddWithoutValidation("x-lick-ts", ts.ToString());
         req.Headers.TryAddWithoutValidation("x-lick-sig", Convert.ToHexString(sig).ToLowerInvariant());
+    }
+
+    /// <summary>
+    /// Signs an application-level LICK payload with the same key and canonicalisation
+    /// contract as Common.Fabric.Security.LickSigner. Returns null when no key is
+    /// configured; callers must treat that channel as unoperable rather than
+    /// fabricating a signature.
+    /// </summary>
+    public string? SignLickPayload(string payload, long ts)
+    {
+        if (_lickKey is null) return null;
+        var canonical = CanonicalizeLickPayload(payload);
+        using var hmac = new System.Security.Cryptography.HMACSHA256(_lickKey);
+        var sig = hmac.ComputeHash(System.Text.Encoding.UTF8.GetBytes($"{canonical}\n{ts}"));
+        return Convert.ToHexString(sig).ToLowerInvariant();
+    }
+
+    private static string CanonicalizeLickPayload(string payload)
+    {
+        if (string.IsNullOrWhiteSpace(payload)) return string.Empty;
+        try
+        {
+            using var doc = JsonDocument.Parse(payload);
+            return JsonSerializer.Serialize(doc.RootElement);
+        }
+        catch (JsonException)
+        {
+            return payload.Trim();
+        }
     }
 
     /// <summary>LICK-signed JSON POST against a monolith endpoint.</summary>
