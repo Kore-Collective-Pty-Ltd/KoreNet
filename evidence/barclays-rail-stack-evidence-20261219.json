@@ -1,0 +1,25 @@
+{
+  "date": "2026-12-19",
+  "scope": "Barclays BARCGB22 full rail stack + USETTL onboarding",
+  "preExisting": {
+    "usettlMembership": "FOUNDING \u2014 signed-manifest evidence, postToLedger/readLedger/syncLedger all true, posting endpoint api.korenet.cloud, accountVaults: settlement/nostro GBP + GBP/USD/EUR vostros + EUR/USD treasury funding",
+    "agentNode": "korenet/barclays-agent-node deployment 1/1 ready (80d), service+ingress barclays-agent-node.korenet.cloud live",
+    "pairingManifest": "BAP-BARCGB22-KORE-ESC-USD-001"
+  },
+  "deployedToday": {
+    "namespace": "bank-barcgb22",
+    "networkContract": "barc-gb-network-contract (GBP; SWIFT_FIN+ISO20022_H2H+FASTER_PAYMENTS+CHAPS+BACS; channelState AWAITING_BANK_ISSUED_CREDENTIALS)",
+    "serviceAccount": "barc-gb-rail",
+    "clientIdentity": "barcgb22-client-cert (mTLS readiness identity, CN=barcgb22-edge.korenet.cloud)",
+    "credentialHydration": "secretproviderclass/barc-gb-swift -> koreconfigsa BARC-GB-H2H-* (objects do not exist yet \u2014 bank-issued credentials outstanding)",
+    "statementCollector": "cronjob/barc-gb-statement-collector (suspended until credentials land)",
+    "sharedSecrets": "korenet-secrets + rtn-corridor-signing replicated into namespace",
+    "runbook": "config/runbooks/RB-BARC-GB-SWIFT-SUBMIT-001.yaml \u2014 registered, fail-closed, NOT executable (no debtor account, no bank-issued connection sheet)"
+  },
+  "honestBoundaries": [
+    "No Barclays-issued H2H/SWIFT credentials exist anywhere \u2014 BARC-GB-H2H-* keyvault objects must be created from a bank-issued connection sheet before any instruction can leave",
+    "The member agent node is live and USETTL posting is enabled \u2014 sovereign-side crossings CAN post to the member ledger today; the missing hop is bank-external submission only",
+    "Client cert is a fleet-generated readiness identity; production mTLS requires the bank CA-issued certificate",
+    "Same posture as EFG/SGBD/CSOB: rail stack ready, channel awaiting bank-issued credentials"
+  ]
+}

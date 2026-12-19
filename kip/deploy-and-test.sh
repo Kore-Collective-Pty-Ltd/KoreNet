@@ -342,7 +342,7 @@ spec:
     - protocol: TCP
       port: 80
     - protocol: TCP
-      port: 1433
+      port: 5432
     - protocol: TCP
       port: 6379
     - protocol: TCP

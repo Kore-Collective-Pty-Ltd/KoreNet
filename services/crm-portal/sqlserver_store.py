@@ -3,18 +3,18 @@
 from __future__ import annotations
 
 import asyncio
-import json
 import os
-import re
-import struct
 import threading
 import time
 import uuid
+import struct
 from contextlib import asynccontextmanager
 from datetime import datetime, timedelta, timezone
 from typing import Any
 
 import pyodbc
+import re
+import json
 
 
 def _datetimeoffset(value: bytes) -> datetime:
@@ -85,11 +85,9 @@ def compile_query(
 
 def _utc_row(row: dict) -> dict:
     return {
-        key: (
-            value.replace(tzinfo=timezone.utc)
-            if isinstance(value, datetime) and value.tzinfo is None
-            else value
-        )
+        key: value.replace(tzinfo=timezone.utc)
+        if isinstance(value, datetime) and value.tzinfo is None
+        else value
         for key, value in row.items()
     }
 
@@ -103,9 +101,7 @@ def bind_values(values, order, arrays=()):
 
 
 class Connection:
-    def __init__(
-        self, raw: Any, allowed_queries=None, naive_datetime_utc: bool = False
-    ):
+    def __init__(self, raw: Any, allowed_queries=None, naive_datetime_utc: bool = False):
         self.raw = raw
         self.raw.add_output_converter(-155, _datetimeoffset)
         self.allowed_queries = allowed_queries
@@ -209,10 +205,7 @@ _ENTRA_LOCK = threading.Lock()
 def _entra_token_attrs() -> dict[int, bytes]:
     """SQL_COPT_SS_ACCESS_TOKEN attrs; token cached until 5 min before expiry."""
     with _ENTRA_LOCK:
-        if (
-            _ENTRA_TOKEN["token"] is None
-            or time.time() > _ENTRA_TOKEN["expires_on"] - 300
-        ):
+        if _ENTRA_TOKEN["token"] is None or time.time() > _ENTRA_TOKEN["expires_on"] - 300:
             from azure.identity import DefaultAzureCredential
 
             access = DefaultAzureCredential(
@@ -226,13 +219,7 @@ def _entra_token_attrs() -> dict[int, bytes]:
 
 
 class Pool:
-    def __init__(
-        self,
-        dsn: str,
-        max_size: int = 10,
-        allowed_queries=None,
-        naive_datetime_utc: bool = False,
-    ):
+    def __init__(self, dsn: str, max_size: int = 10, allowed_queries=None, naive_datetime_utc: bool = False):
         if type(max_size) is not int or max_size < 1:
             raise ValueError("SQL Server pool max_size must be a positive integer")
         self.dsn = dsn
@@ -242,8 +229,6 @@ class Pool:
         self.naive_datetime_utc = naive_datetime_utc
         self._closed = False
         self._slots = asyncio.Semaphore(max_size)
-        self._idle: list[tuple[Any, float]] = []
-        self._idle_validate_after_seconds = 30.0
         # Azure SQL without an explicit auth mode or password -> Entra token auth
         # (Workload Identity in-cluster, az login locally). Never a password path.
         low = dsn.lower()
@@ -257,69 +242,25 @@ class Pool:
             kwargs["attrs_before"] = _entra_token_attrs()
         return pyodbc.connect(self.dsn, **kwargs)
 
-    async def _open(self):
-        opening = asyncio.create_task(asyncio.to_thread(self._connect))
-        try:
-            return await asyncio.shield(opening)
-        except asyncio.CancelledError:
-            raw = await _finish_worker(opening)
-            await _offload(raw.close)
-            raise
-
-    async def _close_raw(self, raw):
-        await _offload(raw.close)
-
-    async def _validate(self, raw) -> bool:
-        def probe():
-            cursor = raw.cursor()
-            try:
-                cursor.execute("SELECT 1")
-                cursor.fetchone()
-            finally:
-                cursor.close()
-
-        try:
-            await _offload(probe)
-            return True
-        except Exception:
-            try:
-                await self._close_raw(raw)
-            finally:
-                return False
-
-    async def _checkout(self):
-        while self._idle:
-            raw, returned_at = self._idle.pop()
-            if time.monotonic() - returned_at < self._idle_validate_after_seconds:
-                return raw
-            if await self._validate(raw):
-                return raw
-        return await self._open()
-
     @asynccontextmanager
     async def acquire(self):
         if self._closed:
             raise RuntimeError("SQL Server pool is closed")
-        await self._slots.acquire()
-        try:
+        async with self._slots:
             if self._closed:
                 raise RuntimeError("SQL Server pool is closed")
-            raw = await self._checkout()
+            opening = asyncio.create_task(asyncio.to_thread(self._connect))
+            try:
+                raw = await asyncio.shield(opening)
+            except asyncio.CancelledError:
+                raw = await _finish_worker(opening)
+                await _offload(raw.close)
+                raise
             try:
                 raw.timeout = 30
                 yield Connection(raw, self.allowed_queries, self.naive_datetime_utc)
-            except BaseException:
-                await self._close_raw(raw)
-                raise
-            if self._closed:
-                await self._close_raw(raw)
-            else:
-                self._idle.append((raw, time.monotonic()))
-        finally:
-            self._slots.release()
+            finally:
+                await _offload(raw.close)
 
     async def close(self):
         self._closed = True
-        idle, self._idle = self._idle, []
-        for raw, _returned_at in idle:
-            await self._close_raw(raw)

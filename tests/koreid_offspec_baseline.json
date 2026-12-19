@@ -23,6 +23,7 @@
     "KoreNet.API/Controllers/CoinbaseController.cs",
     "KoreNet.API/Controllers/FlashMintController.cs",
     "KoreNet.API/Controllers/KipLiveSequenceController.cs",
+    "KoreNet.API/Controllers/KoreNationController.cs",
     "KoreNet.API/Controllers/KoreTransferController.cs",
     "KoreNet.API/Controllers/ReconcileController.cs",
     "KoreNet.API/Controllers/SentinelForceLocalPostingController.cs",

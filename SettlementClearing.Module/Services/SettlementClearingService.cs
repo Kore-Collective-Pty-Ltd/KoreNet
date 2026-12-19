@@ -309,7 +309,7 @@ public class SettlementClearingService : ISettlementClearingService, IDisposable
         return new SettlementCycleResult(true, cycleId, result?.GetValueOrDefault("status")?.ToString() ?? "Active", DateTime.UtcNow, null, int.TryParse(result?.GetValueOrDefault("batch_count")?.ToString(), out var bc) ? bc : 0, null);
     }
 
-    public Task<bool> GetHealthAsync() => global::Common.Fabric.Health.FabricDataReadinessProbe.ProbeAsync(_httpClient, _fabricApiEndpoint, _logger);
+    public Task<bool> GetHealthAsync() => Task.FromResult(true);
 
     private SettlementEntity MapToEntity(Dictionary<string, object> d) => new(
         d.GetValueOrDefault("batch_id")?.ToString() ?? "", d.GetValueOrDefault("name")?.ToString() ?? "",

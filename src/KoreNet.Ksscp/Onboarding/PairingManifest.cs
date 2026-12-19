@@ -12,8 +12,6 @@ namespace KoreNet.Ksscp.Onboarding;
 public sealed record PairingManifest
 {
     [JsonPropertyName("manifestVersion")] public string ManifestVersion { get; init; } = "1.0.0";
-    /// <summary>Legacy manifests may omit this; absence is treated as Active for compatibility.</summary>
-    [JsonPropertyName("revocationState")] public string RevocationState { get; init; } = "Active";
     [JsonPropertyName("pairingId")] public required string PairingId { get; init; }
     [JsonPropertyName("bankNodeId")] public required string BankNodeId { get; init; }
     [JsonPropertyName("edgeNodeId")] public required string EdgeNodeId { get; init; }
@@ -40,7 +38,6 @@ public static class PairingManifestExporter
     public static PairingManifest FromPairing(NodePairingIdentity pairing) => new()
     {
         PairingId = pairing.PairingId,
-        RevocationState = pairing.Revocation.ToString(),
         BankNodeId = pairing.BankNodeId,
         EdgeNodeId = pairing.EdgeNodeId,
         BankTenantId = pairing.BankTenantId,

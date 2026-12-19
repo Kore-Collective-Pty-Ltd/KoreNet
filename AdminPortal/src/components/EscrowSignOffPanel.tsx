@@ -30,14 +30,14 @@ interface SignOffQueueItem {
 interface SignOffQueueResponse {
   count: number;
   callerSignerId?: string;
-  callerRole?: 'Treasury_Signer' | 'Legal_Signer' | 'Dual_Signer' | null;
+  callerRole?: 'Treasury_Signer' | 'Legal_Signer' | null;
   settlements: SignOffQueueItem[];
 }
 
 export const EscrowSignOffPanel: React.FC<EscrowSignOffPanelProps> = ({ user, token }) => {
   const [queue, setQueue] = useState<SignOffQueueItem[]>([]);
   const [callerSignerId, setCallerSignerId] = useState<string | undefined>();
-  const [callerRole, setCallerRole] = useState<'Treasury_Signer' | 'Legal_Signer' | 'Dual_Signer' | null>(null);
+  const [callerRole, setCallerRole] = useState<'Treasury_Signer' | 'Legal_Signer' | null>(null);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState('');
   const [signingId, setSigningId] = useState<string | null>(null);
@@ -70,9 +70,9 @@ export const EscrowSignOffPanel: React.FC<EscrowSignOffPanelProps> = ({ user, to
     readyForRelease: queue.filter(item => item.treasurySigned && item.legalSigned).length,
   }), [queue]);
 
-  const sign = async (item: SignOffQueueItem, leg: 'Treasury_Signer' | 'Legal_Signer') => {
+  const sign = async (item: SignOffQueueItem) => {
     if (!callerRole || !callerSignerId) return;
-    setSigningId(`${item.escrowId}:${leg}`);
+    setSigningId(item.escrowId);
     setResults(prev => ({ ...prev, [item.escrowId]: '' }));
     try {
       const response = await fetch(`${API_BASE_URL}/api/escrow/ops/settlement/sign-off`, {
@@ -84,7 +84,7 @@ export const EscrowSignOffPanel: React.FC<EscrowSignOffPanelProps> = ({ user, to
         body: JSON.stringify({
           escrowId: item.escrowId,
           signerName: user.username || callerSignerId,
-          signerRole: leg,
+          signerRole: callerRole,
           signerEmail: callerSignerId,
           timestamp: Math.floor(Date.now() / 1000).toString(),
           autoApprove: false,
@@ -106,18 +106,10 @@ export const EscrowSignOffPanel: React.FC<EscrowSignOffPanelProps> = ({ user, to
     }
   };
 
-  // Which legs this caller may still sign on a given escrow.
-  const signableLegs = (item: SignOffQueueItem): ('Treasury_Signer' | 'Legal_Signer')[] => {
-    if (callerRole === 'Treasury_Signer') return item.treasurySigned ? [] : ['Treasury_Signer'];
-    if (callerRole === 'Legal_Signer') return item.legalSigned ? [] : ['Legal_Signer'];
-    if (callerRole === 'Dual_Signer') {
-      const legs: ('Treasury_Signer' | 'Legal_Signer')[] = [];
-      if (!item.treasurySigned) legs.push('Treasury_Signer');
-      if (!item.legalSigned) legs.push('Legal_Signer');
-      return legs;
-    }
-    return [];
-  };
+  const canSign = (item: SignOffQueueItem) =>
+    callerRole === 'Treasury_Signer' ? !item.treasurySigned
+      : callerRole === 'Legal_Signer' ? !item.legalSigned
+      : false;
 
   return (
     <div className="approval-console">
@@ -190,16 +182,15 @@ export const EscrowSignOffPanel: React.FC<EscrowSignOffPanelProps> = ({ user, to
                 <span className={`approval-console__chip ${item.legalSigned ? '' : 'muted'}`}>
                   {item.legalSigned ? `Legal ✓ ${item.legalSignerName}` : 'Legal — unsigned'}
                 </span>
-                {signableLegs(item).map(leg => (
+                {canSign(item) && (
                   <button
-                    key={leg}
-                    disabled={signingId !== null}
-                    onClick={() => void sign(item, leg)}
+                    disabled={signingId === item.escrowId}
+                    onClick={() => void sign(item)}
                     style={{ marginLeft: 'auto' }}
                   >
-                    <PenLine size={14} /> Sign {leg === 'Treasury_Signer' ? 'Treasury' : 'Legal'} leg
+                    <PenLine size={14} /> Sign as {callerRole === 'Treasury_Signer' ? 'Treasury' : 'Legal'}
                   </button>
-                ))}
+                )}
                 {item.treasurySigned && item.legalSigned && (
                   <span className="approval-console__chip" style={{ marginLeft: 'auto', color: '#3fb950' }}>
                     <ShieldCheck size={14} /> Ready for bank confirmation + release

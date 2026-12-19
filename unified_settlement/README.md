@@ -53,30 +53,8 @@ res = engine.ingest(SettlementInstruction(origin="ISO20022", payload=pacs008_xml
 ## Production gate
 
 `paymentSubmission.enabled` and `scope.productionActivation` are both `false`
-in the committed spec. The owner-scoped `liveFireActivation` actor list is an
-exception encoded in the spec, but using it remains a governance act: the
-productionGate checklist, signed approval and external operational authority
-are still required. This repository does not enable financial dispatch by
-itself.
-
-## Persistence boundary
-
-Production wiring uses canonical Azure SQL/MSSQL tables
-`settlement.unified_settlement_state`, `settlement.unified_settlement_ledger`,
-`settlement.unified_settlement_idempotency` and
-`settlement.coreledger_bank_dispatches`. The schema migration is
-`db/azure-sql/150_unified_settlement.sql`. If the SQL connection chain is
-absent or unavailable, the API fails closed with 503 rather than silently using
-process memory. Active wiring has no psycopg/PostgreSQL dependency. Legacy
-snapshot documents can be migrated operator-side because the JSON state shape
-is unchanged, but PostgreSQL is not a runtime fallback.
-
-CoreLedger external dispatch writes a unique per-payment `DISPATCH_INTENT`
-row before any financial submission. `DISPATCH_INTENT` and `UNKNOWN_OUTCOME`
-are terminal for automation; authoritative bank inquiry and reconciliation are
-required before any replacement instruction. `retry_blocked` applies only to
-`BLOCKED_NO_EXTERNAL_RAIL`, a state explicitly recorded as no financial
-submission attempted.
+in the committed spec. Submission is impossible until the productionGate
+checklist is satisfied — that gate is a governance act, not a code flag.
 
 ## Standard Bank on-us payroll pilot
 

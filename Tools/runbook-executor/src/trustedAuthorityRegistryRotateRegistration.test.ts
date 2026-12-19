@@ -2,7 +2,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 
 const repoRoot = path.resolve(__dirname, '..', '..', '..');
-const indexSource = fs.readFileSync(path.join(__dirname, 'index.ts'), 'utf8').replace(/\r\n/g, '\n');
+const indexSource = fs.readFileSync(path.join(__dirname, 'index.ts'), 'utf8');
 const dockerfile = fs.readFileSync(path.join(repoRoot, 'Tools', 'runbook-executor', 'Dockerfile'), 'utf8');
 const spec = fs.readFileSync(
   path.join(

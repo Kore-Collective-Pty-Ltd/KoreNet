@@ -36,7 +36,6 @@ from .audit import AuditTrail
 from .cases import CaseStore
 from .config import ArenaConfig, load
 from .events import ArenaEvents
-from .intel import compute_intelligence
 from .rbac import Persona, can_access_workspace, personas_from_claims, workspaces_for
 from .security import FleetAuthError, FleetSecurity
 from .sla import SlaMonitor
@@ -57,12 +56,6 @@ REGISTRY = act.build_registry(
 )
 
 app = FastAPI(title="KoreNet Arena", version=CFG.version)
-
-import agent_self_heartbeat as agent_hb
-
-_SELF_HEARTBEAT = agent_hb.start_agent_self_heartbeat(
-    "arena", logger=logging.getLogger("korenet.arena.self_heartbeat")
-)
 
 
 class _Ctx:
@@ -150,15 +143,6 @@ def status(ctx: _Ctx = Depends(_ctx)) -> Dict[str, Any]:
         "upstreams": UPSTREAMS.status_summary(),
         "audit": {"persistent": AUDIT.persistent, **AUDIT.verify_chain()},
     }
-
-
-@app.get("/api/v1/arena/intelligence")
-def intelligence(ctx: _Ctx = Depends(_ctx)) -> Dict[str, Any]:
-    return compute_intelligence(
-        CASES.list(limit=1000),
-        SLA.breaches(),
-        {**AUDIT.verify_chain(), "persistent": AUDIT.persistent},
-    )
 
 
 @app.get("/api/v1/arena/map")

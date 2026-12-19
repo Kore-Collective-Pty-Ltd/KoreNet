@@ -21,7 +21,6 @@ from .config import get_settings
 from .consensus import compute_consensus
 from .engine import CollectiveEngine
 from .events import EventPublisher
-from .fabric import build_fabric
 from .models import (
     AgentProfile,
     CollectiveSnapshot,
@@ -262,40 +261,6 @@ async def route(
     payload = result.model_dump(mode="json", by_alias=True)
     payload["correlationId"] = cid
     payload["lickSignature"] = _signer.sign(payload).to_dict()
-    return payload
-
-
-@app.post("/api/v1/cci/fabric")
-async def fabric(
-    body: SnapshotBody,
-    x_correlation_id: Optional[str] = Header(default=None),
-    _claims: dict = Depends(require_auth),
-):
-    """Collective Intelligence Fabric (OMP-W011): digital twins + topic
-    signals + propose-only predictive ops, LICK-signed. Read-only."""
-    cid = _correlation_id(x_correlation_id)
-    snapshot = CollectiveSnapshot(
-        agents=body.agents,
-        insights=body.insights,
-        proposals=body.proposals,
-        votes=body.votes,
-    )
-    report = _engine.analyze(snapshot, cid, body.capabilities)
-    fabric_report = build_fabric(snapshot, report, cid, settings)
-    payload = fabric_report.model_dump(mode="json", by_alias=True)
-    payload["lickSignature"] = _signer.sign(payload).to_dict()
-    await _store.save(report)
-    _publisher.emit(
-        "cci.fabric.report",
-        cid,
-        {
-            "agentCount": fabric_report.agent_count,
-            "insightCount": fabric_report.insight_count,
-            "predictiveSignalCount": len(fabric_report.predictive_signals),
-            "overallRisk": fabric_report.overall_risk,
-        },
-        severity="LOW",
-    )
     return payload
 
 

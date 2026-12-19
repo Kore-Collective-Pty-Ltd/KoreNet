@@ -41,23 +41,18 @@ public sealed class OmegaOmniscienceService : IOmegaAggregateCapability
         IReadOnlyCollection<OmegaCapabilityDescriptor> registered,
         IReadOnlyList<OmegaCapabilityProbe?> probes)
     {
-        var registeredIds = registered.Select(d => d.CapabilityId).ToHashSet(StringComparer.Ordinal);
-        var registeredProbes = probes.Where(p => p is not null && registeredIds.Contains(p.CapabilityId))
-            .GroupBy(p => p!.CapabilityId, StringComparer.Ordinal)
-            .Select(g => g.First()!)
-            .ToList();
-        var byId = registeredProbes.ToDictionary(p => p.CapabilityId, StringComparer.Ordinal);
+        var byId = probes.Where(p => p is not null)
+            .ToDictionary(p => p!.CapabilityId, StringComparer.Ordinal);
         var blindSpots = registered
             .Where(d => !byId.ContainsKey(d.CapabilityId))
             .Select(d => d.CapabilityId).Order(StringComparer.Ordinal).ToList();
 
-        var operational = registeredProbes.Count(p => p.Operational);
-        var withFindings = registeredProbes.Count(p => p.Findings.Count > 0);
-        var probedRegistered = registered.Count(d => byId.ContainsKey(d.CapabilityId));
-        var ratio = registered.Count == 0 ? 0m : (decimal)probedRegistered / registered.Count;
+        var operational = probes.Count(p => p is { Operational: true });
+        var withFindings = probes.Count(p => p is { Findings.Count: > 0 });
+        var ratio = registered.Count == 0 ? 0m : (decimal)byId.Count / registered.Count;
 
         return new CoverageReport(
-            registered.Count, probedRegistered, operational, withFindings, ratio, blindSpots);
+            registered.Count, byId.Count, operational, withFindings, ratio, blindSpots);
     }
 
     public async Task<OmegaCapabilityProbe> ProbeAsync(CancellationToken ct = default)

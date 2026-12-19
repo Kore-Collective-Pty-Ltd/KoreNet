@@ -133,7 +133,7 @@ class SettlementInfrastructureFix:
         env_file = os.path.join(self.infrastructure_dir, ".env")
         env_content = """# KoreNet Settlement Infrastructure Environment
 BITCOIN_RPC_USER=korenet
-BITCOIN_RPC_PASSWORD=REDACTED_ROTATE
+BITCOIN_RPC_PASSWORD=korenet_bitcoin_2025
 JWT_SECRET=korenet-settlement-infrastructure-secret-2025
 ASPNETCORE_ENVIRONMENT=Production
 BLOCKCHAIN_MODE=PRODUCTION

@@ -28,32 +28,10 @@ public class CatalogueSeedService : IHostedService
         var db = scope.ServiceProvider.GetRequiredService<OnboardingDbContext>();
         var hasher = scope.ServiceProvider.GetRequiredService<DsmHasher>();
 
-        // Startup migration convoy fix (mirrors KoreNet.API): schema application is
-        // owned out-of-band by the additive, idempotent SQL runner. Startup does NOT
-        // migrate by default; the gate exists only for deliberately controlled,
-        // one-instance migration runs (e.g. a fresh database).
-        var startupMigrationsEnabled = string.Equals(
-            Environment.GetEnvironmentVariable("KORENET_STARTUP_MIGRATIONS"),
-            "true",
-            StringComparison.OrdinalIgnoreCase);
-        if (startupMigrationsEnabled)
-        {
-            try
-            {
-                await db.Database.EnsureCreatedAsync(ct);
-                _logger.LogInformation("Startup EF migrations applied (KORENET_STARTUP_MIGRATIONS=true).");
-            }
-            catch (Exception migrationEx)
-            {
-                _logger.LogError(migrationEx,
-                    "Startup EF migration failed; schema is owned out-of-band by the idempotent SQL runner.");
-            }
-        }
-        else
-        {
-            _logger.LogInformation(
-                "Startup EF migrations skipped. Set KORENET_STARTUP_MIGRATIONS=true on one controlled instance to run them.");
-        }
+        // Dev/test convenience — production schemas are applied via the shipped
+        // MSSQL DDL / EF migrations; EnsureCreated only runs when explicitly enabled.
+        if (_config.GetValue("Onboarding:EnsureSchemaOnStartup", true))
+            await db.Database.EnsureCreatedAsync(ct);
 
         if (!_config.GetValue("Onboarding:CatalogueSeedEnabled", true)) return;
 

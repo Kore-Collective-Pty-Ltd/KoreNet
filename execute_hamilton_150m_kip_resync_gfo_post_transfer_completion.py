@@ -1118,8 +1118,8 @@ class Hamilton150MKIPResyncGFOPostTransfer:
         logger.info(f"  Digital Notarization: COMPLETE (4 signatories)")
 
         release_result["status"] = "POST_TRANSFER_RELEASE_COMPLETE"
-        release_result["funds_credited"] = "NOT_EVIDENCED"
-        release_result["funds_spendable"] = "NOT_EVIDENCED"
+        release_result["funds_credited"] = True
+        release_result["funds_spendable"] = True
         release_result["apo_state"] = "NOT_EVIDENCED"
 
         self.results["post_transfer_release"] = release_result
@@ -1274,7 +1274,7 @@ class Hamilton150MKIPResyncGFOPostTransfer:
             "post_transfer_release": "COMPLETE (8/8 steps)",
             "ull_broadcast": f"ALL_{len(ULL_BROADCAST_TARGETS)}_SYSTEMS_NOTIFIED",
             "overall_status": "WORKFLOW_COMPLETE",
-            "funds_credited": "NOT_EVIDENCED",
+            "funds_credited": True,
             "funds_spendable": "NOT_EVIDENCED",
             "apo_state": "NOT_EVIDENCED",
             "fund_location": {

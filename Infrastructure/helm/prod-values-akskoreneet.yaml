@@ -15,7 +15,7 @@ global:
     sslMode: "Require"
   messageBus:
     type: "azureServiceBus"
-    host: "korenet-sbus-alias.servicebus.windows.net"
+    host: "korenet-servicebus.servicebus.windows.net"
     namespace: "korenet-servicebus"
     rabbitmqEnabled: false
   redis:
@@ -155,7 +155,7 @@ fabric-data:
     - name: MessageBus__Type
       value: AzureServiceBus
     - name: MessageBus__Namespace
-      value: korenet-sbus-alias.servicebus.windows.net
+      value: korenet-servicebus.servicebus.windows.net
     - name: MessageBus__Port
       value: "5671"
     - name: Redis__Host
@@ -731,7 +731,7 @@ redis:
 servicebus:
   enabled: true
   connectionString: "${SERVICEBUS_CONNECTION_STRING}"
-  namespace: "korenet-sbus-alias.servicebus.windows.net"
+  namespace: "korenet-servicebus.servicebus.windows.net"
 
 cert-manager:
   enabled: true

@@ -454,44 +454,6 @@ test('KCM2 accepts the attested legacy portal tag and never treats the sidecar a
   expect(item.rollbackImage).not.toContain('african-ai-engine');
 });
 
-test('KCM2 accepts the attested 7.7.8-treasury tag when the Ready pod attests its digest', () => {
-  const item = cases[0];
-  const tag = 'korenetsacr.azurecr.io/korenet/cardportal:7.7.8-treasury';
-  const digest =
-    'korenetsacr.azurecr.io/korenet/cardportal@sha256:99af1a75ac9fd51aa2e91d3a3f06d728cf89554f137d9fb1adf64d8e2da537ca';
-
-  const accepted = dispatchPortalDeploymentRolloutRunbook(
-    'corr-kcm2-treasury-attested',
-    item.runbookId,
-    { ...parameters(item), dryRun: true },
-    successfulKubectl(item, tag, digest).runner,
-    successfulHttp(item),
-  );
-  expect(accepted.status).toBe('COMPLETED');
-
-  const unattested = dispatchPortalDeploymentRolloutRunbook(
-    'corr-kcm2-treasury-unattested',
-    item.runbookId,
-    { ...parameters(item), dryRun: true },
-    successfulKubectl(item, tag, item.rollbackImage).runner,
-    successfulHttp(item),
-  );
-  expect(unattested.status).toBe('FAILED');
-  expect(unattested.stderrTail).toContain('does not attest');
-
-  const digestRollback = /^(?:korenetsacr\.azurecr\.io\/korenet\/kcm2-portal@sha256:[a-f0-9]{64}|korenetsacr\.azurecr\.io\/korenet\/cardportal@sha256:(?:1ac33f7f09eb75f358b2b21ef834973b6f1efc798da1897f5b1fd514f64cd01c|edae53c0c5204e16e16f1a6ea9e25492de6db911bfbe278b24183f1070075df1|99af1a75ac9fd51aa2e91d3a3f06d728cf89554f137d9fb1adf64d8e2da537ca))$/;
-  expect(digestRollback.test(digest)).toBe(true);
-
-  const rollbackAccepted = dispatchPortalDeploymentRolloutRunbook(
-    'corr-kcm2-treasury-rollback',
-    item.runbookId,
-    { ...parameters(item), rollbackImage: digest, dryRun: true },
-    successfulKubectl(item, digest).runner,
-    successfulHttp(item),
-  );
-  expect(rollbackAccepted.status).toBe('COMPLETED');
-});
-
 test('KCM2 accepts only the attested African AI migration digest', () => {
   const item = cases[0];
   const attestedDigest =

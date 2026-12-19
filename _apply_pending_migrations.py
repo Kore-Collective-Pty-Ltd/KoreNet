@@ -69,14 +69,23 @@ MIGRATION_IDS = [
 # and the live database without creating a single row.
 #
 # Everything held back is listed in DEFERRED_MIGRATIONS below, each with its reason.
-# PostgreSQL-only artifacts (retired/pg-fabric-migrations and the live mirrors in
-# db/postgres/migrations) are deliberately outside this SQL Server applier.
 STRUCTURAL_BACKFILL = [
+    "20260107_AddDashboardSchema",
+    "20260115_AddTeamsIntegrationSchema",
+    "20260115_AddTeamsIntegrationSchema.mssql",
     "20260613000001_AddFabricCryptoRelayWithdrawals",
+    "20260723021000_AddKoreIdForcedSettlementAttempts",
     "20260731000001_AddBusinessSuiteEventStoreIndexes",
     "20260813000001_AddVaultOwnershipStructure",
     "20260814000001_AddVaultOwnershipSnapshots",
+    "CreateAuditLedgerReAnchorTable",
+    "CreateAuditVisibilityRepairsTable",
+    "CreateBeneficiariesTable",
     "CreateCardOperationsTables",
+    "CreateKoreIdAnchorsTable",
+    "CreateStagedTransactionsTable",
+    "CreateULLSnapshotsTable",
+    "CreateVaultForcedCreditsTable",
 ]
 
 MIGRATION_IDS = MIGRATION_IDS + STRUCTURAL_BACKFILL
@@ -86,18 +95,28 @@ MIGRATION_IDS = MIGRATION_IDS + STRUCTURAL_BACKFILL
 # script is neither applied nor deferred, so a new migration cannot be silently skipped.
 DEFERRED_MIGRATIONS: dict[str, str] = {
     "20260918000001_AddBankRailSequenceOrdering": "adds bank shadow-ledger ordering constraints and uniqueness; requires base-schema, duplicate and writer compatibility review",
+    "20260906000001_ExtendGenesisAnchorColumns": "ALTERs existing Genesis anchor/audit tables and defaults; requires compatibility and provenance review",
+    "20260910000100_KoreIdDurableEntanglements": "adds entanglement mutation guards; requires writer and lifecycle review",
+    "20260910000200_KoreIdEntanglementOutbox": "backfills outbox rows from existing entanglements; requires replay and delivery review",
     "20260914000001_AddBankRailAgentNode": "adds bank-rail ledger tables and mutation guards; requires bank writer and role review",
-    "20260910000100_KoreIdDurableEntanglements.mssql": "adds entanglement mutation guards; requires writer and lifecycle review",
-    "20260910000200_KoreIdEntanglementOutbox.mssql": "backfills outbox rows from existing entanglements; requires replay and delivery review",
-    "20260115_AddTeamsIntegrationSchema": "PostgreSQL reference; the SQL Server twin is handled by the governed Teams R1 review release runbook",
-    "20260115_AddTeamsIntegrationSchema.mssql": "handled by the governed Teams R1 review release runbook",
     "20260914_TeamsApprovalDurability": "adds approval uniqueness constraints, nonce and outbox persistence; requires duplicate and approval lifecycle review",
     "20260914_TeamsApprovalDurability.mssql": "adds approval uniqueness constraints, nonce and outbox persistence (Azure SQL twin); requires duplicate and approval lifecycle review",
-    "20261011000001_WidenTreasuryTransferId.mssql": "widens treasury transfer identifiers and rebuilds the primary key; requires writer compatibility and deploy-window review",
     "20260918000002_ShadowLedgerAmountNumeric": "converts monetary column types; LedgerEntryEntity already declares numeric(28,8) decimal and both writer and reader use decimal, so the live double precision column is the only half still unconverted and it rounds every write until this lands; held back because ledger DDL runs through the governed gate, not because the application is unready",
+    "20260105_AddOpsControlPlaneSchema": "writes rows (2 DML)",
+    "20260523000001_AddEntitiesSchema": "writes rows (1 DML); also STALE - indexes credit_lines.kore_id, live column is operation_kore_id",
+    "20260523000002_AddCitibankNySovereignOverrideBackfill": "writes rows (2 DML) - sovereign override backfill",
+    "20260524000000_FixCreditLinesPrecision": "unguarded ALTER on credit-line money precision",
+    "20260525173000_Link4one7VirtualCardToBryanMaiden": "writes rows (4 DML) - card linkage",
+    "20260607000001_SeedRoyalDragonVaults": "writes rows (3 DML) - vault balances",
     "20260608180000_ActivateKoreOneBlackCard": "writes rows (1 DML) - card activation",
     "20260608193000_ActivateInvestecDebitCard": "writes rows (1 DML) - card activation",
+    "20260608200000_LinkBryanVaultsWalletsToBanking": "writes rows (4 DML, no DDL) - vault/wallet to banking linkage",
+    "20260708000001_AddKoreIdRegistryTier2": "writes rows (10 DML) alongside its DDL",
     "AddKoreIdSupport": "STALE - T-SQL dialect (NVARCHAR, unquoted VaultRecords); no IF NOT EXISTS guard",
+    "AddUETRGenerationFunctions": "STALE - MySQL dialect (DELIMITER //); writes rows (1 DML)",
+    "CreateReAnchorBankAccountPairingsProcedure": "writes rows (2 DML)",
+    "CreateReAnchorLedgerTransactionsProcedure": "writes rows (10 DML) - ledger re-anchoring",
+    "CreateSettlementTransactionsTable": "STALE - indexes bank_id; live table has bank_swift and no bank_id",
     "20261101000001_AddCrmSchema": "STALE - PostgreSQL dialect; the T-SQL translation lives under Migrations/SqlServer/",
     "20261101000002_AddQuestAttestationStore": "STALE - PostgreSQL dialect; the T-SQL translation lives under Migrations/SqlServer/",
     "20261101000003_AddKmaDurableStore": "STALE - PostgreSQL dialect; the T-SQL translation lives under Migrations/SqlServer/",
@@ -108,30 +127,13 @@ DEFERRED_MIGRATIONS: dict[str, str] = {
     "20261101000008_AddRecognitionStores": "STALE - PostgreSQL dialect; the T-SQL translation lives under Migrations/SqlServer/",
     "20261101000009_AddIfichStateStores": "STALE - PostgreSQL dialect; the T-SQL translation lives under Migrations/SqlServer/",
     "20261101000010_AddLiquidityRegistry": "STALE - PostgreSQL dialect; the T-SQL translation lives under Migrations/SqlServer/",
+    "20261031_AddM365UniversalApprovalSchema": "STALE - PostgreSQL dialect (JSONB, TIMESTAMPTZ, gen_random_uuid); superseded by the .mssql variant for Azure SQL",
     "20261031_AddM365UniversalApprovalSchema.mssql": "adds approval request/stage/decision tables with uniqueness constraints; requires duplicate and approval lifecycle review",
     "20261122_TeamsApprovalOutboxPendingIndexes": "STALE - PostgreSQL dialect; superseded by the .mssql variant for Azure SQL",
     "20261122_TeamsApprovalOutboxPendingIndexes.mssql": "adds filtered pending indexes on teams.teams_approval_outbox (ONLINE build on a live table); requires owner-approved apply on KoreNetProd",
     "20261126000001_AddPayLocksXStore": "STALE - PostgreSQL dialect; the T-SQL translation lives under Migrations/SqlServer/",
     "20261126000003_AddAtomicSwapStore": "STALE - PostgreSQL dialect; the T-SQL translation lives under Migrations/SqlServer/",
-    "20261218000001_AddGlAccountMappings": "STALE - PostgreSQL dialect; the T-SQL translation lives under Migrations/SqlServer/",
-    "20261218000002_WidenSettlementGlAccount": "STALE - PostgreSQL dialect; the T-SQL translation lives under Migrations/SqlServer/",
 }
-
-
-def migration_sql_path(migration_id: str) -> Path | None:
-    """Resolve a migration's SQL Server artifact.
-
-    Most loose artifacts live directly in ``Fabric.Data/Migrations``; reviewed
-    T-SQL ports may live in its ``SqlServer`` subdirectory under the original
-    migration id (for example ShadowLedgerAmountNumeric).
-    """
-    for path in (
-        MIGRATIONS_DIR / f"{migration_id}.sql",
-        MIGRATIONS_DIR / "SqlServer" / f"{migration_id}.sql",
-    ):
-        if path.is_file():
-            return path
-    return None
 
 
 def assert_migration_coverage() -> None:
@@ -147,22 +149,14 @@ def assert_migration_coverage() -> None:
             + ". Add each to MIGRATION_IDS (pure guarded DDL) or to DEFERRED_MIGRATIONS with a reason."
         )
 
-    missing_structural_files = sorted(
-        migration_id
-        for migration_id in STRUCTURAL_BACKFILL
-        if migration_sql_path(migration_id) is None
-    )
+    missing_structural_files = sorted(set(STRUCTURAL_BACKFILL) - on_disk)
     if missing_structural_files:
         raise RuntimeError(
             "Migration file gap - these STRUCTURAL_BACKFILL entries have no SQL file: "
             + ", ".join(missing_structural_files)
         )
 
-    missing_deferred_files = sorted(
-        migration_id
-        for migration_id in DEFERRED_MIGRATIONS
-        if migration_sql_path(migration_id) is None
-    )
+    missing_deferred_files = sorted(set(DEFERRED_MIGRATIONS) - on_disk)
     if missing_deferred_files:
         raise RuntimeError(
             "Migration file gap - these DEFERRED_MIGRATIONS entries have no SQL file: "
@@ -209,11 +203,9 @@ def _execute_sql_script(cur, sql: str) -> int:
 
 
 def apply_sql_file(cur, migration_id: str) -> None:
-    path = migration_sql_path(migration_id)
-    if path is None:
-        raise FileNotFoundError(
-            f"Missing SQL file for {migration_id}: {MIGRATIONS_DIR / f'{migration_id}.sql'}"
-        )
+    path = MIGRATIONS_DIR / f"{migration_id}.sql"
+    if not path.exists():
+        raise FileNotFoundError(f"Missing SQL file for {migration_id}: {path}")
     sql = path.read_text(encoding="utf-8")
     count = _execute_sql_script(cur, sql)
     print(f"  Executed SQL file: {path.name} ({count} statements)")

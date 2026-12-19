@@ -1,11 +1,12 @@
-# Overlay: ship the updated fleet-heartbeat router onto the live Python
-# korenet-infrastructure-fastapi image backing the in-cluster `fastapi` service.
-# The base image already wires fleet_heartbeat_router into app.py; this overlay
-# changes only the router implementation, avoiding drift in the rest of the API.
+# Overlay: ship the fleet-heartbeat endpoints onto the LIVE Python korenet-api
+# image that actually backs the `korenet-api` service (deployment
+# korenet-korenet-api). Only app.py's heartbeat wiring + the new router file are
+# added; app.py has no other change since this base image, so drift is nil.
 #
-# Base = the exact image the default/fastapi deployment currently runs.
-FROM korenetsacr.azurecr.io/korenet/korenet-infrastructure-fastapi:7.7.7
+# Base = the exact image the service currently runs.
+FROM korenetsacr.azurecr.io/korenet-api:zt-policy-25b-fix2-20260626
 
-# Dir is writable by the runtime user, so no USER change is needed; non-root is
-# preserved from the base image.
+# Files staged from committed HEAD (not the working tree). Dir is writable by the
+# runtime user (korenet/999), so no USER change is needed; non-root is preserved.
 COPY fleet_heartbeat_router.py /app/korenet_infrastructure/api/fleet_heartbeat_router.py
+COPY app.py /app/korenet_infrastructure/api/app.py

@@ -19,12 +19,11 @@ import yaml
 
 ROOT = Path(__file__).resolve().parents[1]
 SCRIPTS = ROOT / "Scripts"
-RETIRED_SCRIPTS = ROOT / "retired" / "pg-scripts"
 RETIRED = "RETIRED: PostgreSQL-era tool"
 
 
 def test_retired_migration_adapter_fails_closed_on_import():
-    path = RETIRED_SCRIPTS / "chip_sql_migration.py"
+    path = SCRIPTS / "chip_sql_migration.py"
     spec = importlib.util.spec_from_file_location("chip_sql_migration", path)
     module = importlib.util.module_from_spec(spec)
     with pytest.raises(RuntimeError, match=RETIRED):
@@ -32,7 +31,7 @@ def test_retired_migration_adapter_fails_closed_on_import():
 
 
 def test_retired_runbook_handler_cannot_load(monkeypatch):
-    monkeypatch.syspath_prepend(str(RETIRED_SCRIPTS))
+    monkeypatch.syspath_prepend(str(SCRIPTS))
     for name in ("chip_sql_migration", "rb_koreone_chip_sql_sync_001"):
         monkeypatch.delitem(sys.modules, name, raising=False)
     with pytest.raises(RuntimeError, match=RETIRED):

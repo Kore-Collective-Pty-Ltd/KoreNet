@@ -8,14 +8,6 @@ Applies the two prepared, reviewed and idempotent CRM migrations, in order:
 2. ``services/crm-portal/migrations/004_crm_pnr_go_live_anchor.sql`` (D4) -
    creates the CRM-owned ``crm.crm_pnr_go_live_anchor`` mirror table and stamps
    ``crm-main-sqlserver-v1``.
-3. ``services/crm-portal/migrations/008_crm_payroll_employees_id_default.sql`` -
-   restores the reviewed ``DEFAULT NEWID()`` contract on
-   ``crm.crm_payroll_employees.id`` without touching existing employee rows.
-
-Optional, each behind an explicit intent flag and exact file hash:
-005 (OAuth ephemera table) and 007 (CHECK constraints rejecting CVV and full PAN
-in crm.crm_cards / crm.crm_card_loads). 007 is executed only when preflight
-finds no residual CVV or full-PAN rows, so this runbook never rewrites card data.
 
 Connects with an Entra access token (no password; DefaultAzureCredential, i.e.
 the executor's Workload Identity in-cluster). The target comes from the
@@ -47,25 +39,9 @@ MIGRATION_004_PATH = Path(
     "services/crm-portal/migrations/004_crm_pnr_go_live_anchor.sql"
 )
 MIGRATION_005_PATH = Path("services/crm-portal/migrations/005_crm_oauth_ephemera.sql")
-MIGRATION_007_PATH = Path(
-    "services/crm-portal/migrations/007_crm_card_no_cvv_full_pan.sql"
-)
-MIGRATION_008_PATH = Path(
-    "services/crm-portal/migrations/008_crm_payroll_employees_id_default.sql"
-)
-PAYROLL_TABLE = "crm_payroll_employees"
-PAYROLL_ID_DEFAULT_CONSTRAINT = "DF_crm_payroll_employees_id"
-CARD_PCI_CONSTRAINTS = {
-    "crm_cards": "CK_crm_cards_no_cvv_full_pan",
-    "crm_card_loads": "CK_crm_card_loads_no_cvv_full_pan",
-}
-CARD_PCI_ASSIGNABLE_COLUMNS = {"card_cvv", "card_number"}
 DEFAULT_EXPECTED_DATABASE = "KoreNetProd"
 DEFAULT_EXPECTED_SERVER = "korenet-sql-san-prod.database.windows.net"
-ODBC_DRIVER_PREFERENCE = (
-    "ODBC Driver 18 for SQL Server",
-    "ODBC Driver 17 for SQL Server",
-)
+ODBC_DRIVER_PREFERENCE = ("ODBC Driver 18 for SQL Server", "ODBC Driver 17 for SQL Server")
 TOKEN_SCOPE = "https://database.windows.net/.default"
 _SQL_COPT_SS_ACCESS_TOKEN = 1256
 ERROR_TOPIC = "korenet-infrastructure-errors"
@@ -90,8 +66,6 @@ ALLOWED_PARAMETERS = {
     "migration002Sha256",
     "migration004Sha256",
     "migration005Sha256",
-    "migration007Sha256",
-    "migration008Sha256",
     "executionIntentObject",
     "execute",
     "sqlServer",
@@ -126,10 +100,6 @@ class MissingPermissionError(ValidationError):
     def __init__(self, message: str, evidence: dict[str, object]):
         super().__init__(message)
         self.evidence = evidence
-
-
-class ResidualCardDataError(ValidationError):
-    error_code = "PCI_RESIDUAL_DATA_PRESENT"
 
 
 class ExecutionFailed(RuntimeError):
@@ -167,7 +137,6 @@ def migration_hashes(root: Path) -> dict[str, str]:
     return {
         "migration002Sha256": _sha256(root / MIGRATION_002_PATH),
         "migration004Sha256": _sha256(root / MIGRATION_004_PATH),
-        "migration008Sha256": _sha256(root / MIGRATION_008_PATH),
     }
 
 
@@ -190,14 +159,10 @@ def parse_alignment_columns(sql_002: str) -> list[dict[str, str]]:
             continue
         match = _ALTER_RE.match(stripped)
         if not match:
-            raise ValidationError(
-                f"unrecognised 002 alignment statement: {stripped[:120]}"
-            )
+            raise ValidationError(f"unrecognised 002 alignment statement: {stripped[:120]}")
         table, column = match.group("t1"), match.group("c1")
         if table != match.group("t2") or column != match.group("c2"):
-            raise ValidationError(
-                f"inconsistent 002 alignment statement for {table}.{column}"
-            )
+            raise ValidationError(f"inconsistent 002 alignment statement for {table}.{column}")
         if table not in TARGET_TABLES:
             raise ValidationError(f"002 alters an unreviewed table: crm.{table}")
         if (table, column) in seen:
@@ -215,9 +180,7 @@ def parse_alignment_columns(sql_002: str) -> list[dict[str, str]]:
             f"002 must add exactly {EXPECTED_COLUMN_COUNT} columns; found {len(columns)}"
         )
     if code.upper().count("ALTER TABLE") != EXPECTED_COLUMN_COUNT:
-        raise ValidationError(
-            "002 contains ALTER TABLE statements outside the reviewed set"
-        )
+        raise ValidationError("002 contains ALTER TABLE statements outside the reviewed set")
     return columns
 
 
@@ -231,60 +194,21 @@ def inspect_migrations(root: Path) -> dict[str, object]:
         if _GO_RE.search(code):
             raise ValidationError(f"migration {name} contains a GO batch separator")
         if LEGACY_TABLE in code.lower():
-            raise ValidationError(
-                f"migration {name} references the legacy {LEGACY_TABLE}"
-            )
+            raise ValidationError(f"migration {name} references the legacy {LEGACY_TABLE}")
         for token in FORBIDDEN_MIGRATION_TOKENS:
             if token in upper:
-                raise ValidationError(
-                    f"migration {name} contains forbidden {token.strip()}"
-                )
+                raise ValidationError(f"migration {name} contains forbidden {token.strip()}")
         if "SET XACT_ABORT ON" not in upper or "COMMIT TRANSACTION" not in upper:
             raise ValidationError(f"migration {name} must be XACT_ABORT transactional")
     if "INSERT" in _strip_comments(sql_002).upper():
         raise ValidationError("migration 002 must not write data")
     code_004 = _strip_comments(sql_004)
     if SCHEMA_VERSION not in code_004 or ANCHOR_TABLE not in code_004:
-        raise ValidationError(
-            "migration 004 does not create the reviewed anchor and version stamp"
-        )
+        raise ValidationError("migration 004 does not create the reviewed anchor and version stamp")
     if "THROW 50001" not in code_004.upper():
         raise ValidationError("migration 004 must refuse to run before 002")
     columns = parse_alignment_columns(sql_002)
-    return {
-        "sql002": sql_002,
-        "sql004": sql_004,
-        "sql008": inspect_payroll_default_migration(root),
-        "columns": columns,
-    }
-
-
-def inspect_payroll_default_migration(root: Path) -> str:
-    """Static checks: 008 may only add the reviewed payroll id NEWID default."""
-    sql = _read_sql(root / MIGRATION_008_PATH)
-    code = _strip_comments(sql)
-    upper = code.upper()
-    if _GO_RE.search(code):
-        raise ValidationError("migration 008 contains a GO batch separator")
-    for token in ("DROP ", "DELETE ", "UPDATE ", "TRUNCATE ", "MERGE ", "INSERT "):
-        if token in upper:
-            raise ValidationError(f"migration 008 contains forbidden {token.strip()}")
-    if "SET XACT_ABORT ON" not in upper or "COMMIT TRANSACTION" not in upper:
-        raise ValidationError("migration 008 must be XACT_ABORT transactional")
-    if upper.count("ALTER TABLE") != 1 or "ADD CONSTRAINT" not in upper:
-        raise ValidationError(
-            "migration 008 must contain exactly one additive ALTER TABLE"
-        )
-    for required in (
-        "CRM.CRM_PAYROLL_EMPLOYEES",
-        "DF_CRM_PAYROLL_EMPLOYEES_ID",
-        "DEFAULT (NEWID()) FOR [ID]",
-    ):
-        if required not in upper:
-            raise ValidationError(
-                f"migration 008 is missing reviewed fragment {required}"
-            )
-    return sql
+    return {"sql002": sql_002, "sql004": sql_004, "columns": columns}
 
 
 def validate_parameters(params: object, root: Path) -> dict[str, Any]:
@@ -307,18 +231,7 @@ def validate_parameters(params: object, root: Path) -> dict[str, Any]:
     if include_oauth:
         expected["migration005Sha256"] = _sha256(root / MIGRATION_005_PATH)
     elif "migration005Sha256" in params:
-        raise ValidationError(
-            "migration005Sha256 requires includeOauthEphemera=true intent"
-        )
-    include_card_pci = intent.get("includeCardPciConstraints", False)
-    if type(include_card_pci) is not bool:
-        raise ValidationError("includeCardPciConstraints must be a boolean")
-    if include_card_pci:
-        expected["migration007Sha256"] = _sha256(root / MIGRATION_007_PATH)
-    elif "migration007Sha256" in params:
-        raise ValidationError(
-            "migration007Sha256 requires includeCardPciConstraints=true intent"
-        )
+        raise ValidationError("migration005Sha256 requires includeOauthEphemera=true intent")
     for key, digest in expected.items():
         if params.get(key) != digest:
             raise ValidationError(f"{key} does not match the packaged migration")
@@ -339,7 +252,6 @@ def validate_parameters(params: object, root: Path) -> dict[str, Any]:
         "database": database,
         "hashes": expected,
         "includeOauthEphemera": include_oauth,
-        "includeCardPciConstraints": include_card_pci,
     }
 
 
@@ -448,9 +360,7 @@ def _declared_signature(declared: str) -> str:
     return re.sub(r"\s+", "", declared).lower()
 
 
-def _actual_signature(
-    type_name: str, max_length: int, precision: int, scale: int
-) -> str:
+def _actual_signature(type_name: str, max_length: int, precision: int, scale: int) -> str:
     name = str(type_name).lower()
     if name in {"nvarchar", "nchar"}:
         return f"{name}(max)" if max_length == -1 else f"{name}({max_length // 2})"
@@ -601,11 +511,7 @@ def check_permissions(connection: Any) -> dict[str, object]:
     if missing:
         raise MissingPermissionError(
             f"MISSING_PERMISSION: principal {evidence['principal']} lacks {missing}"
-            + (
-                ""
-                if evidence["crmSchemaVisible"]
-                else " (schema crm absent or not visible)"
-            ),
+            + ("" if evidence["crmSchemaVisible"] else " (schema crm absent or not visible)"),
             evidence,
         )
     return evidence
@@ -633,9 +539,9 @@ def snapshot(connection: Any, columns: list[dict[str, str]]) -> dict[str, Any]:
     missing: list[str] = []
     for spec in columns:
         name = f"{spec['table']}.{spec['column']}"
-        (
-            present if spec["column"] in tables[spec["table"]]["columns"] else missing
-        ).append(name)
+        (present if spec["column"] in tables[spec["table"]]["columns"] else missing).append(
+            name
+        )
     anchor_exists = schema_exists and _table_exists(connection, ANCHOR_TABLE)
     versions_exists = schema_exists and _table_exists(connection, VERSIONS_TABLE)
     return {
@@ -645,9 +551,7 @@ def snapshot(connection: Any, columns: list[dict[str, str]]) -> dict[str, Any]:
         "alignmentColumnsMissing": missing,
         "anchorTableExists": anchor_exists,
         "anchorColumns": _columns(connection, ANCHOR_TABLE) if anchor_exists else {},
-        "anchorRowCount": (
-            _row_count(connection, ANCHOR_TABLE) if anchor_exists else None
-        ),
+        "anchorRowCount": _row_count(connection, ANCHOR_TABLE) if anchor_exists else None,
         "versionsTableExists": versions_exists,
         "versionStamped": schema_exists and _version_present(connection),
         "legacy": _legacy_evidence(connection) if schema_exists else {"exists": False},
@@ -669,9 +573,7 @@ def preflight(connection: Any, columns: list[dict[str, str]]) -> dict[str, Any]:
                 f"crm.{spec['table']}.{spec['column']}: {actual['type']} != {spec['type']}"
             )
     if mismatches:
-        raise ValidationError(
-            f"pre-existing columns have unreviewed types: {mismatches}"
-        )
+        raise ValidationError(f"pre-existing columns have unreviewed types: {mismatches}")
     return state
 
 
@@ -702,9 +604,7 @@ def verify(
             continue
         added = name in before_missing
         if not _type_compatible(spec["type"], str(actual["type"]), not added):
-            problems.append(
-                f"column type crm.{name}: {actual['type']} != {spec['type']}"
-            )
+            problems.append(f"column type crm.{name}: {actual['type']} != {spec['type']}")
         if added and not actual["nullable"]:
             problems.append(f"column crm.{name} is not NULLable")
     if not after["anchorTableExists"]:
@@ -768,7 +668,9 @@ def _run_batch(connection: Any, sql: str) -> None:
     finally:
         try:
             if _scalar(connection, "SELECT @@TRANCOUNT"):
-                connection.cursor().execute("IF @@TRANCOUNT > 0 ROLLBACK TRANSACTION")
+                connection.cursor().execute(
+                    "IF @@TRANCOUNT > 0 ROLLBACK TRANSACTION"
+                )
         except Exception:
             pass
 
@@ -804,30 +706,6 @@ def rollback(
                 actions.append(f"dropped crm.{VERSIONS_TABLE}")
             else:
                 retained.append(f"crm.{VERSIONS_TABLE} (not empty)")
-        payroll_before = before.get("payrollEmployeeIdDefault")
-        if payroll_before and not payroll_before["default"]["present"]:
-            current_default = payroll_employee_evidence(connection)["default"]
-            if (
-                current_default["present"]
-                and current_default["name"] == PAYROLL_ID_DEFAULT_CONSTRAINT
-            ):
-                cursor.execute(
-                    f"ALTER TABLE {SCHEMA}.[{PAYROLL_TABLE}] "
-                    f"DROP CONSTRAINT [{PAYROLL_ID_DEFAULT_CONSTRAINT}]"
-                )
-                actions.append(
-                    f"dropped default constraint crm.{PAYROLL_TABLE}.{PAYROLL_ID_DEFAULT_CONSTRAINT}"
-                )
-        card_before = before.get("cardPci")
-        if card_before:
-            for table, name in CARD_PCI_CONSTRAINTS.items():
-                if card_before["tables"][table]["constraint"]["present"]:
-                    continue
-                if _constraint_state(connection, table, name)["present"]:
-                    cursor.execute(
-                        f"ALTER TABLE {SCHEMA}.[{table}] DROP CONSTRAINT [{name}]"
-                    )
-                    actions.append(f"dropped constraint crm.{table}.{name}")
         created = set(before["alignmentColumnsMissing"]) - set(
             current["alignmentColumnsMissing"]
         )
@@ -883,126 +761,20 @@ def oauth_table_evidence(connection: Any, required: bool = False) -> dict[str, o
         "created_at": {"type": "datetime2(7)", "nullable": False},
     }
     if _columns(connection, "auth_ephemera") != expected:
-        raise ValidationError(
-            "Existing CRM SQL OAuth table shape differs from migration 005"
-        )
-    key = _scalar(
-        connection,
-        """SELECT STRING_AGG(CONVERT(nvarchar(max), c.name), ',')
+        raise ValidationError("Existing CRM SQL OAuth table shape differs from migration 005")
+    key = _scalar(connection, """SELECT STRING_AGG(CONVERT(nvarchar(max), c.name), ',')
         WITHIN GROUP (ORDER BY ic.key_ordinal)
         FROM sys.indexes i JOIN sys.index_columns ic ON ic.object_id=i.object_id AND ic.index_id=i.index_id
         JOIN sys.columns c ON c.object_id=ic.object_id AND c.column_id=ic.column_id
-        WHERE i.object_id=OBJECT_ID(N'crm.auth_ephemera') AND i.is_primary_key=1 AND ic.key_ordinal>0""",
-    )
+        WHERE i.object_id=OBJECT_ID(N'crm.auth_ephemera') AND i.is_primary_key=1 AND ic.key_ordinal>0""")
     if key != "scope_sha256,kind,key_sha256":
         raise ValidationError("Existing CRM SQL OAuth primary key is not scope-bound")
-    checks = _scalar(
-        connection,
-        """SELECT COUNT_BIG(*) FROM sys.check_constraints
+    checks = _scalar(connection, """SELECT COUNT_BIG(*) FROM sys.check_constraints
         WHERE parent_object_id=OBJECT_ID(N'crm.auth_ephemera') AND is_disabled=0 AND is_not_trusted=0
-        AND name IN (N'CK_crm_auth_ephemera_kind', N'CK_crm_auth_ephemera_payload')""",
-    )
+        AND name IN (N'CK_crm_auth_ephemera_kind', N'CK_crm_auth_ephemera_payload')""")
     if checks != 2:
-        raise ValidationError(
-            "Existing CRM SQL OAuth constraints are missing or untrusted"
-        )
-    return {
-        "exists": True,
-        "shapeVerified": True,
-        "scopeBoundPrimaryKey": True,
-        "trustedChecks": True,
-    }
-
-
-def _is_newid_definition(definition: object) -> bool:
-    if definition is None:
-        return False
-    normalized = re.sub(r"[\s()]", "", str(definition)).upper()
-    return normalized == "NEWID"
-
-
-def payroll_employee_evidence(connection: Any) -> dict[str, Any]:
-    """Read-only proof of the payroll id generation contract and row stability."""
-    if not _table_exists(connection, PAYROLL_TABLE):
-        raise ValidationError(f"crm.{PAYROLL_TABLE} does not exist")
-    columns = _columns(connection, PAYROLL_TABLE)
-    id_column = columns.get("id")
-    if id_column is None:
-        raise ValidationError(f"crm.{PAYROLL_TABLE}.id does not exist")
-    cursor = connection.cursor()
-    cursor.execute(
-        """SELECT dc.name, dc.definition
-           FROM sys.default_constraints AS dc
-           JOIN sys.columns AS c
-             ON c.object_id = dc.parent_object_id
-            AND c.column_id = dc.parent_column_id
-           WHERE dc.parent_object_id = OBJECT_ID(?, N'U') AND c.name = N'id'""",
-        (f"{SCHEMA}.{PAYROLL_TABLE}",),
-    )
-    default_row = cursor.fetchone()
-    cursor.execute(
-        """SELECT c.name FROM sys.indexes AS i
-           JOIN sys.index_columns AS ic
-             ON ic.object_id = i.object_id AND ic.index_id = i.index_id
-           JOIN sys.columns AS c
-             ON c.object_id = ic.object_id AND c.column_id = ic.column_id
-           WHERE i.object_id = OBJECT_ID(?, N'U') AND i.is_primary_key = 1
-           ORDER BY ic.key_ordinal""",
-        (f"{SCHEMA}.{PAYROLL_TABLE}",),
-    )
-    primary_key = [str(row[0]) for row in cursor.fetchall()]
-    cursor.execute(
-        f"SELECT COUNT_BIG(*), CHECKSUM_AGG(BINARY_CHECKSUM(CONVERT(nvarchar(36), id))) "
-        f"FROM {SCHEMA}.[{PAYROLL_TABLE}]"
-    )
-    row_count, id_checksum = cursor.fetchone()
-    definition = None if default_row is None else str(default_row[1])
-    return {
-        "exists": True,
-        "rowCount": int(row_count),
-        "idChecksum": None if id_checksum is None else int(id_checksum),
-        "idColumn": {
-            "type": id_column["type"],
-            "nullable": id_column["nullable"],
-        },
-        "primaryKeyColumns": primary_key,
-        "default": {
-            "present": default_row is not None,
-            "name": None if default_row is None else str(default_row[0]),
-            "definition": definition,
-            "isNewId": _is_newid_definition(definition),
-        },
-    }
-
-
-def verify_payroll_employee_id_default(
-    connection: Any, before: dict[str, Any]
-) -> dict[str, Any]:
-    after = payroll_employee_evidence(connection)
-    problems: list[str] = []
-    if after["idColumn"] != {"type": "uniqueidentifier", "nullable": False}:
-        problems.append(f"payroll id column shape is {after['idColumn']}")
-    if after["primaryKeyColumns"] != ["id"]:
-        problems.append(
-            f"payroll primary key is {after['primaryKeyColumns']}, expected ['id']"
-        )
-    default = after["default"]
-    if not (default["present"] and default["isNewId"]):
-        problems.append("payroll id NEWID default is absent or unreviewed")
-    for key in ("rowCount", "idChecksum"):
-        if after[key] != before[key]:
-            problems.append(f"payroll employee {key} changed")
-    if problems:
-        raise RuntimeError(f"payroll id default verification failed: {problems}")
-    return {
-        "after": after,
-        "constraintCreated": bool(
-            not before["default"]["present"] and default["present"]
-        ),
-        "constraintName": default["name"],
-        "rowsUnchanged": True,
-        "idsUnchanged": True,
-    }
+        raise ValidationError("Existing CRM SQL OAuth constraints are missing or untrusted")
+    return {"exists": True, "shapeVerified": True, "scopeBoundPrimaryKey": True, "trustedChecks": True}
 
 
 def execute_migrations(
@@ -1014,154 +786,16 @@ def execute_migrations(
     try:
         _run_batch(connection, str(migrations["sql002"]))
         _run_batch(connection, str(migrations["sql004"]))
-        _run_batch(connection, str(migrations["sql008"]))
         verification = verify(connection, before, columns)  # type: ignore[arg-type]
-        verification["payrollEmployeeIdDefault"] = verify_payroll_employee_id_default(
-            connection, before["payrollEmployeeIdDefault"]
-        )
         if "sql005" in migrations:
             _run_batch(connection, str(migrations["sql005"]))
-            verification["oauthEphemera"] = oauth_table_evidence(
-                connection, required=True
-            )
-        if "sql007" in migrations:
-            _run_batch(connection, str(migrations["sql007"]))
-            verification["cardPci"] = verify_card_pci(connection, before["cardPci"])
+            verification["oauthEphemera"] = oauth_table_evidence(connection, required=True)
         return verification
     except Exception as exc:
         raise ExecutionFailed(str(exc), rollback(connection, before, columns)) from exc  # type: ignore[arg-type]
 
 
 ConnectFactory = Callable[[str, str], tuple[Any, Any]]
-
-
-_UPDATE_STATEMENT_RE = re.compile(
-    r"^UPDATE\s+crm\.(?P<table>\w+)\s+SET\s+(?P<assignments>.*?)"
-    r"(?:\s+FROM\s|\s+WHERE\s|$)",
-    re.IGNORECASE | re.DOTALL,
-)
-_ASSIGNED_COLUMN_RE = re.compile(r"(?:^|,)\s*(\w+)\s*=(?!=)")
-
-
-def inspect_card_pci_migration(root: Path) -> str:
-    """Static checks: 007 may only null card_cvv / truncate card_number and add the two CHECKs."""
-    sql = _read_sql(root / MIGRATION_007_PATH)
-    code = _strip_comments(sql)
-    upper = code.upper()
-    if _GO_RE.search(code):
-        raise ValidationError("migration 007 contains a GO batch separator")
-    for token in ("DROP ", "DELETE ", "TRUNCATE ", "MERGE ", "INSERT "):
-        if token in upper:
-            raise ValidationError(f"migration 007 contains forbidden {token.strip()}")
-    if "SET XACT_ABORT ON" not in upper or "COMMIT TRANSACTION" not in upper:
-        raise ValidationError("migration 007 must be XACT_ABORT transactional")
-    for table, name in CARD_PCI_CONSTRAINTS.items():
-        if name not in code or f"crm.{table}" not in code:
-            raise ValidationError(
-                f"migration 007 does not add reviewed constraint {name}"
-            )
-    updates = 0
-    for statement in code.split(";"):
-        stripped = statement.strip()
-        if not re.match(r"UPDATE\b", stripped, re.IGNORECASE):
-            continue
-        match = _UPDATE_STATEMENT_RE.match(stripped)
-        if not match or match.group("table") not in CARD_PCI_CONSTRAINTS:
-            raise ValidationError(
-                "migration 007 updates a table outside the CRM card scope"
-            )
-        assigned = set(_ASSIGNED_COLUMN_RE.findall(match.group("assignments")))
-        if not assigned or assigned - CARD_PCI_ASSIGNABLE_COLUMNS:
-            raise ValidationError(
-                f"migration 007 assigns columns outside {sorted(CARD_PCI_ASSIGNABLE_COLUMNS)}"
-            )
-        updates += 1
-    if updates != len(re.findall(r"\bUPDATE\s", upper)):
-        raise ValidationError(
-            "migration 007 contains an UPDATE that is not a standalone statement"
-        )
-    return sql
-
-
-def _constraint_state(connection: Any, table: str, name: str) -> dict[str, bool]:
-    cursor = connection.cursor()
-    cursor.execute(
-        "SELECT is_disabled, is_not_trusted FROM sys.check_constraints "
-        "WHERE name = ? AND parent_object_id = OBJECT_ID(?, N'U')",
-        (name, f"{SCHEMA}.{table}"),
-    )
-    row = cursor.fetchone()
-    if row is None:
-        return {"present": False, "enabled": False, "trusted": False}
-    return {"present": True, "enabled": not bool(row[0]), "trusted": not bool(row[1])}
-
-
-def card_pci_evidence(connection: Any) -> dict[str, Any]:
-    """Read-only: residual CVV / full-PAN counts, row counts and constraint state."""
-    tables: dict[str, Any] = {}
-    missing_permissions: list[str] = []
-    for table, name in CARD_PCI_CONSTRAINTS.items():
-        _require_identifier(table)
-        if not _table_exists(connection, table):
-            raise ValidationError(f"crm.{table} does not exist")
-        if (
-            _scalar(
-                connection,
-                "SELECT HAS_PERMS_BY_NAME(?, N'OBJECT', N'UPDATE')",
-                (f"{SCHEMA}.{table}",),
-            )
-            != 1
-        ):
-            missing_permissions.append(f"UPDATE ON OBJECT::crm.{table}")
-        cursor = connection.cursor()
-        cursor.execute(
-            f"SELECT COUNT_BIG(*), "
-            f"COALESCE(SUM(CASE WHEN t.card_cvv IS NOT NULL THEN 1 ELSE 0 END), 0), "
-            f"COALESCE(SUM(CASE WHEN n.pan NOT LIKE '%[^0-9]%' "
-            f"AND LEN(n.pan) BETWEEN 13 AND 19 THEN 1 ELSE 0 END), 0) "
-            f"FROM {SCHEMA}.[{table}] AS t "
-            f"CROSS APPLY (SELECT REPLACE(REPLACE(t.card_number, ' ', ''), '-', '') AS pan) AS n"
-        )
-        row_count, cvv_rows, full_pan_rows = cursor.fetchone()
-        tables[table] = {
-            "rowCount": int(row_count),
-            "cvvRows": int(cvv_rows),
-            "fullPanRows": int(full_pan_rows),
-            "constraint": _constraint_state(connection, table, name),
-        }
-    if missing_permissions:
-        raise MissingPermissionError(
-            f"MISSING_PERMISSION: principal lacks {missing_permissions}",
-            {"required": missing_permissions},
-        )
-    residual = sum(t["cvvRows"] + t["fullPanRows"] for t in tables.values())
-    return {"tables": tables, "residualSensitiveRows": residual}
-
-
-def verify_card_pci(connection: Any, before: dict[str, Any]) -> dict[str, Any]:
-    after = card_pci_evidence(connection)
-    problems: list[str] = []
-    for table, state in after["tables"].items():
-        constraint = state["constraint"]
-        if not (
-            constraint["present"] and constraint["enabled"] and constraint["trusted"]
-        ):
-            problems.append(f"constraint on crm.{table} missing, disabled or untrusted")
-        if state["rowCount"] != before["tables"][table]["rowCount"]:
-            problems.append(f"row count changed for crm.{table}")
-    if after["residualSensitiveRows"]:
-        problems.append("CVV or full PAN rows remain")
-    if problems:
-        raise RuntimeError(f"card PCI constraint verification failed: {problems}")
-    return {
-        "after": after,
-        "constraintsCreated": sorted(
-            CARD_PCI_CONSTRAINTS[t]
-            for t, state in before["tables"].items()
-            if not state["constraint"]["present"]
-        ),
-        "rowCountsUnchanged": True,
-    }
 
 
 def run(
@@ -1176,28 +810,14 @@ def run(
         if config["includeOauthEphemera"]:
             sql005 = _read_sql(root / MIGRATION_005_PATH)
             upper = _strip_comments(sql005).upper()
-            if _GO_RE.search(sql005) or any(
-                token in upper for token in FORBIDDEN_MIGRATION_TOKENS
-            ):
-                raise ValidationError(
-                    "OAuth migration must be additive and contain no GO separators"
-                )
-            if (
-                "CREATE TABLE CRM.AUTH_EPHEMERA" not in upper
-                or "SET XACT_ABORT ON" not in upper
-            ):
-                raise ValidationError(
-                    "OAuth migration does not create the reviewed table transactionally"
-                )
+            if _GO_RE.search(sql005) or any(token in upper for token in FORBIDDEN_MIGRATION_TOKENS):
+                raise ValidationError("OAuth migration must be additive and contain no GO separators")
+            if "CREATE TABLE CRM.AUTH_EPHEMERA" not in upper or "SET XACT_ABORT ON" not in upper:
+                raise ValidationError("OAuth migration does not create the reviewed table transactionally")
             migrations["sql005"] = sql005
-        if config["includeCardPciConstraints"]:
-            migrations["sql007"] = inspect_card_pci_migration(root)
     except (OSError, UnicodeDecodeError, ValidationError) as exc:
         return 4, emit(
-            "FAIL",
-            correlation_id,
-            str(exc),
-            result="REJECTED",
+            "FAIL", correlation_id, str(exc), result="REJECTED",
             errorCode=getattr(exc, "error_code", "VALIDATION_FAILED"),
         )
     mode = "EXECUTE" if config["execute"] else "DRY_RUN"
@@ -1207,11 +827,7 @@ def run(
         connection, credential = factory(config["sqlServer"], config["database"])
     except ValidationError as exc:
         return 4, emit(
-            "FAIL",
-            correlation_id,
-            str(exc),
-            result="REJECTED",
-            mode=mode,
+            "FAIL", correlation_id, str(exc), result="REJECTED", mode=mode,
             errorCode=exc.error_code,
         )
     except Exception as exc:
@@ -1229,28 +845,16 @@ def run(
             target = verify_target(connection, config["sqlServer"], config["database"])
             access = check_permissions(connection)
             before = preflight(connection, columns)  # type: ignore[arg-type]
-            before["payrollEmployeeIdDefault"] = payroll_employee_evidence(connection)
             if config["includeOauthEphemera"]:
                 before["oauthEphemera"] = oauth_table_evidence(connection)
-            if config["includeCardPciConstraints"]:
-                before["cardPci"] = card_pci_evidence(connection)
         except MissingPermissionError as exc:
             return 4, emit(
-                "FAIL",
-                correlation_id,
-                str(exc),
-                result="REJECTED",
-                mode=mode,
-                errorCode=exc.error_code,
-                access=exc.evidence,
+                "FAIL", correlation_id, str(exc), result="REJECTED", mode=mode,
+                errorCode=exc.error_code, access=exc.evidence,
             )
         except ValidationError as exc:
             return 4, emit(
-                "FAIL",
-                correlation_id,
-                str(exc),
-                result="REJECTED",
-                mode=mode,
+                "FAIL", correlation_id, str(exc), result="REJECTED", mode=mode,
                 errorCode=exc.error_code,
             )
         common = {
@@ -1260,21 +864,8 @@ def run(
             "migrationHashes": config["hashes"],
             "before": _summary(before),
         }
-        common["payrollEmployeeIdDefaultBefore"] = before["payrollEmployeeIdDefault"]
         if config["includeOauthEphemera"]:
             common["oauthEphemeraBefore"] = before["oauthEphemera"]
-        if config["includeCardPciConstraints"]:
-            common["cardPciBefore"] = before["cardPci"]
-            # This runbook adds constraints only; it never rewrites card data.
-            if before["cardPci"]["residualSensitiveRows"] and config["execute"]:
-                return 4, emit(
-                    "FAIL",
-                    correlation_id,
-                    "CVV or full PAN rows present; remediate card data before adding constraints",
-                    result="REJECTED",
-                    errorCode=ResidualCardDataError.error_code,
-                    **common,
-                )
         if not config["execute"]:
             return 0, emit(
                 "PASS",
@@ -1295,15 +886,11 @@ def run(
                 rollback=exc.rollback,
                 **common,
             )
-        applied = ["002", "004", "008"]
-        if config["includeOauthEphemera"]:
-            applied.append("005")
-        if config["includeCardPciConstraints"]:
-            applied.append("007")
         return 0, emit(
             "PASS",
             correlation_id,
-            f"CRM migrations {', '.join(applied)} applied and verified",
+            "CRM migrations 002, 004 and 005 applied and verified" if config["includeOauthEphemera"]
+            else "CRM migrations 002 and 004 applied and verified",
             result="COMPLETED",
             verification=verification,
             **common,

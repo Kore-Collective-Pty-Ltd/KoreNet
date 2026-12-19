@@ -26,7 +26,7 @@ logger = logging.getLogger(__name__)
 # Configuration
 API_BASE_URL = os.getenv("KORENET_API_URL", "https://api.korenet.cloud/api/v1")
 USERNAME = "bryan@korenett.cloud"
-PASSWORD = "REDACTED_ROTATE"
+PASSWORD = "H@ppy123"
 
 # Payment configurations
 PAYMENT_1_USD = {

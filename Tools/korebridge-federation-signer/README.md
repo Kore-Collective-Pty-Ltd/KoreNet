@@ -6,8 +6,8 @@ it produces the exact signatures the bridge contracts verify.
 
 ## What it signs
 
-Each signature is an ECDSA signature over `toEthSignedMessageHash(digest)` Â—
-i.e. `encode_defunct(primitive=digest)` Â— where `digest` is the 32-byte bridge
+Each signature is an ECDSA signature over `toEthSignedMessageHash(digest)` —
+i.e. `encode_defunct(primitive=digest)` — where `digest` is the 32-byte bridge
 digest computed by the relayer (`korebridge_relayer/digests.py`). On-chain the
 bridge verifies these with `ECDSA.recover(toEthSignedMessageHash(digest), sig)`
 and counts distinct authorized `SIGNER_ROLE` addresses against the threshold.
@@ -18,10 +18,10 @@ keeps output deterministic.
 
 ## Modes
 
-- **keys** Â— the service holds N signer keys (one secret per env var, sourced
+- **keys** — the service holds N signer keys (one secret per env var, sourced
   from Key Vault) and returns `>= threshold` signatures itself. Use for
   single-operator / dev corridors.
-- **quorum** Â— the service holds no keys; it fans the digest out to N
+- **quorum** — the service holds no keys; it fans the digest out to N
   independent signer **nodes** (each a `keys`-mode instance holding a single,
   ideally HSM-backed, key) and aggregates `>= threshold` distinct-signer
   signatures. This is the production topology: no single process ever holds the
@@ -81,7 +81,7 @@ The HTTP-contract test is skipped automatically if `fastapi.testclient`
 These are deployment inputs the code reads and fails closed without:
 
 1. Provision the `korebridge-federation` secret with `threshold`, `inbound-token`,
-   and `signer-key-1..N` (keys mode) Â— ideally each key in its own HSM/Key Vault
+   and `signer-key-1..N` (keys mode) — ideally each key in its own HSM/Key Vault
    and run in `quorum` mode with one key per node.
 2. Grant each signer address `SIGNER_ROLE` on the `EscrowVault` (source) and
    `LockMintBridge` (dest) contracts.

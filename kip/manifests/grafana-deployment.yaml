@@ -28,10 +28,7 @@ spec:
           name: grafana
         env:
         - name: GF_SECURITY_ADMIN_PASSWORD
-          valueFrom:
-            secretKeyRef:
-              name: env-sec-grafana-cace491b
-              key: GF_SECURITY_ADMIN_PASSWORD
+          value: "kipAdmin2025!"
         - name: GF_INSTALL_PLUGINS
           value: "grafana-kubernetes-app"
         volumeMounts:

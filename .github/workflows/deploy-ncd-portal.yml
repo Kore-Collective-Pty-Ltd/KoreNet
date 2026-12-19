@@ -104,24 +104,11 @@ jobs:
           ACR_NAME: ${{ vars.ACR_NAME }}
         run: |
           set -euo pipefail
-          # Upload only the paths the Dockerfile copies; packing the whole
-          # checkout as context exhausted the runner disk (run 47673204619).
-          CONTEXT_DIR="${RUNNER_TEMP}/ncd-portal-context"
-          rm -rf "${CONTEXT_DIR}"
-          mkdir -p "${CONTEXT_DIR}/services" "${CONTEXT_DIR}/assets/branding" "${CONTEXT_DIR}/config"
-          cp -a services/ncd-portal services/shared "${CONTEXT_DIR}/services/"
-          cp -a korenet_infrastructure registries Tools "${CONTEXT_DIR}/"
-          cp -a config/banks "${CONTEXT_DIR}/config/"
-          cp assets/korenation_crest.png assets/korenation_seal.png "${CONTEXT_DIR}/assets/"
-          cp assets/branding/korenation_crest.png assets/branding/korenation_seal.png \
-            assets/branding/korelation_logo.png "${CONTEXT_DIR}/assets/branding/"
-          if [ -f .dockerignore ]; then cp .dockerignore "${CONTEXT_DIR}/"; fi
-          du -sh "${CONTEXT_DIR}"
           az acr build \
             --registry "${ACR_NAME}" \
             --image "${IMAGE}:${SOURCE_SHA}" \
-            --file "${CONTEXT_DIR}/services/ncd-portal/Dockerfile" \
-            "${CONTEXT_DIR}"
+            --file services/ncd-portal/Dockerfile \
+            .
 
       - name: Resolve immutable digest and emit receipt
         shell: bash

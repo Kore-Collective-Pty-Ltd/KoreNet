@@ -1,7 +1,7 @@
 # Provisions PNR queues via Service Bus Administration API (SAS).
 # Bypasses Azure ARM MFA policy when RootManageSharedAccessKey has Manage rights.
 param(
-    [string]$Namespace = "korenet-servicebus-premium",
+    [string]$Namespace = "korenet-servicebus",
     [string]$ResourceGroup = "korenetprod"
 )
 
