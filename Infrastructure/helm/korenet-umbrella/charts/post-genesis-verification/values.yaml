@@ -1,6 +1,7 @@
 replicaCount: 1
 image:
   repository: korenetsacr.azurecr.io/korenet/post-genesis-verification
+  digest: "sha256:2bc5ed14aba848c2ef963276c6841873e8941e1feda2ceaa09a144dfa6e35374"
   tag: "sql-latest"
   pullPolicy: Always
 serviceAccount:

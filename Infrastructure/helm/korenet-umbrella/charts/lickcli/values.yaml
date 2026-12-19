@@ -1,5 +1,6 @@
 image:
   repository: korenetsacr.azurecr.io/korenet-lick
+  digest: "sha256:6ca0fdd25e220f05ab0315a16b20438e5870baa029ecf91c189ccbca9b4f8467"
   # 20260429-live1 not published to ACR for this repo; pin known-good tag.
   # (SOV-FIX-IMGTAG-20260624)
   tag: "20260429-live1"
