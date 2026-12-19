@@ -48,6 +48,7 @@ export const SCRIPT_RUNBOOK_SCRIPTS: Record<string, string> = {
   'RB-BANK-VAULT-CREATE-001': 'Scripts/rb_bank_vault_create_001.py',
   'RB-BANK-VAULT-FUND-001': 'Scripts/rb_bank_vault_fund_001.py',
   'RB-BANK-VAULT-ACTIVATE-001': 'Scripts/rb_bank_vault_activate_001.py',
+  'RB-M1-MINT-OMEGA777-001': 'Scripts/rb_m1_mint_omega777_001.py',
   'RB-BENJII-DASHBOARD-ROLLOUT-001': 'Scripts/rb_benjii_dashboard_rollout_001.py',
   'RB-BLOCK07-CANONICAL-VERIFY-001': 'Scripts/rb_block07_canonical_verify_001.py',
   'RB-BLOCK07-SOVEREIGN-CEREMONY-001': 'Scripts/rb_block07_sovereign_ceremony_001.py',
