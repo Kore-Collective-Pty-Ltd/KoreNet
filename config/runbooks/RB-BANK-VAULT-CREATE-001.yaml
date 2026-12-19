@@ -1,5 +1,5 @@
 runbookId: RB-BANK-VAULT-CREATE-001
-version: "1.1.0"
+version: "1.2.0"
 status: ACTIVE
 title: Create Declared Bank Vault (Locked, Zero Balance)
 risk: CRITICAL
@@ -30,8 +30,8 @@ executionIntent:
   requestedAction: CREATE_DECLARED_BANK_VAULT_ZERO_BALANCE
 
 createPolicy:
-  canonicalVaultTable: public.Vaults
-  canonicalBalanceTable: public.VaultBalances
+  canonicalVaultTable: fabric.Vaults
+  canonicalBalanceTable: fabric.VaultBalances
   initialBalance: 0
   initialReservedBalance: 0
   createdVaultLocked: true
@@ -61,8 +61,8 @@ refuses:
   - A bankDeclarationRef outside config/vaults/, or containing "..".
 
 postConditions:
-  - Exactly one row inserted into public.Vaults, or zero if it already existed.
-  - Exactly one matching public.VaultBalances row at 0 available and 0 reserved.
+  - Exactly one row inserted into fabric.Vaults, or zero if it already existed.
+  - Exactly one matching fabric.VaultBalances row at 0 available and 0 reserved.
   - Created vault is IsLocked with DailyLimit, PerTxLimit and WeeklyLimit all zero.
   - Stored currency equals the declared currency.
   - Any invariant breach rolls the transaction back and fails the runbook.
