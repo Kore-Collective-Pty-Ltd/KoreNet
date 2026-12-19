@@ -439,7 +439,6 @@ GAPS: list[dict] = [
         "title": "Key Vault audit logging absent on all vaults",
         "families": ["F70", "F72", "F95", "F13"],
         "severity": "P0",
-<<<<<<< origin/main
         "state": "CLOSED",
         "claim": "Closed 2026-12-12. All 28 Key Vaults (including the six per-bank edge vaults, koreconfigsa and "
         "both managed HSMs) carry the single canonical AuditEvent diagnostic setting "
@@ -454,25 +453,13 @@ GAPS: list[dict] = [
         "either destination mode, so the canonical stream uses the proven workspace instead. Per owner "
         "instruction the AppServiceCertificateLock CanNotDelete locks on koreconfigsa and korenet-kv "
         "were removed to permit the fix; their configuration is preserved in the evidence file.",
-=======
-        "state": "OPEN",
-        "claim": "az monitor diagnostic-settings list returns [] for all 21 Key Vaults in the subscription, "
-        "including koreconfigsa (746 secrets, bank credentials) and the six per-bank edge vaults. "
-        "55 Log Analytics workspaces exist; nothing was ever wired to them.",
->>>>>>> e825439803fa980310c513c4d8e9dcba54a47a0f
         "evidence": [
             "docs/omega-gap-matrix/evidence/G-P0-012-keyvault-audit-final-20261212.json",
             "Infrastructure/keyvault-audit/enable-keyvault-audit.sh — idempotent apply + --verify mode",
         ],
-<<<<<<< origin/main
         "impact": "The question 'which principal read this bank credential, and when' is now answerable with "
         "365-day retention. The audit data immediately showed five distinct principals reading "
         "koreconfigsa secrets 85k-230k times each per 3-hour window.",
-=======
-        "impact": "The question 'which principal read this bank credential, and when' cannot be answered. "
-        "Data-plane secret reads are not in the Activity Log. This blocks any evidence-based decision "
-        "to narrow a vault role assignment and contradicts the estate's own auditability doctrine.",
->>>>>>> e825439803fa980310c513c4d8e9dcba54a47a0f
         "tierCap": 4,
         "mode": "CREATE",
         "wave": 1,
@@ -969,7 +956,6 @@ GAPS: list[dict] = [
         "title": "Shadow-mode rehearsal evidence is not measured — arming can proceed on a config override",
         "families": ["F100", "F12", "F20"],
         "severity": "P1",
-<<<<<<< origin/main
         "state": "CLOSED",
         "claim": "PnrShadowAttestationValidator previously read static configuration only; it did not measure a real "
                  "rehearsal, and arming could proceed via ConfirmShadowAttestation=true. REMEDIATED 2025-12-03 "
@@ -977,12 +963,6 @@ GAPS: list[dict] = [
                  "quorum-gated; fail-closed without genuine SHADOW_RUN_EVIDENCE. CLOSED 2026-12-12: the "
                  "authoritative standalone PNR control plane now runs the measured-evidence validator and reports "
                  "shadowAttestationValid=true from the signed rehearsal artifact.",
-=======
-        "state": "OPEN",
-        "claim": "PnrShadowAttestationValidator reads static configuration only; it does not measure a real "
-        "rehearsal. Arming can proceed via ConfirmShadowAttestation=true, and history shows the override "
-        "used every time. No SHADOW_RUN_EVIDENCE artifact exists for RB-MASTER-SOVEREIGN-ARMED-V1.",
->>>>>>> e825439803fa980310c513c4d8e9dcba54a47a0f
         "evidence": [
             "Recorded finding: master-sovereign-armed-gate-boundary",
             "KoreOps.PNR.Module (verified present 2026-09-05)",
@@ -1235,7 +1215,6 @@ GAPS: list[dict] = [
         "title": "Duplicate component identities across the tree (name-collision groups)",
         "families": ["F02", "F89"],
         "severity": "P1",
-<<<<<<< origin/main
         "state": "PARTIAL",
         "claim": "The original 8-group claim was partially inverted on inspection. Root KoreNet.Data was dead as a "
         "build input: no .csproj or .sln consumer referenced it, KoreNet.Data.Migrator.Tests references "
@@ -1247,19 +1226,6 @@ GAPS: list[dict] = [
         "different, so it was not deleted. src/KoreNet.Persistence.Postgres was already removed in the "
         "Postgres purge. src/infrastructure, src/core and src/services contain source and are not measurably "
         "dead; the TypeScript collision pairs hold distinct implementations rather than copies.",
-=======
-        "state": "OPEN",
-        "claim": "Discovery found 8 groups where the same canonical component name resolves to more than one "
-        "directory carrying source, affecting 16 components. The original count of 20 included 12 "
-        "source-less directories holding only a Dockerfile, named after the module they package; those "
-        "are packaging, not a rival implementation, and no longer register as a competing identity. "
-        "In six of the eight the shadow copy is measurably dead: src/infrastructure, src/core, "
-        "src/KoreNet.Data, src/KoreNet.Config, src/KoreNet.Persistence.Postgres and src/services each "
-        "carry zero .csproj references and have not changed since 2026-07-17, while their live "
-        "counterparts carry up to 109 references and are still being modified. src/KoreNet.Config and "
-        "src/KoreNet.Persistence.Postgres are in KoreNet.Solution.sln yet referenced by nothing, so "
-        "they build and can silently diverge from the copy actually in use.",
->>>>>>> e825439803fa980310c513c4d8e9dcba54a47a0f
         "evidence": [
             "Scripts/omega_gap_matrix/discovery.json — duplicateNameGroups (regenerated after the fix)",
             "Scripts/omega_gap_matrix/discover.py — only source-bearing directories compete for an identity",
@@ -1301,7 +1267,6 @@ GAPS: list[dict] = [
             "charts/balkc-ledger/Dockerfile (verified present 2026-09-05)",
             "Common.Fabric/Services/CelestialQuantumOrchestrator.cs (verified present 2026-09-05)",
             "Recorded finding: six-placeholder-services-CORRECTED",
-<<<<<<< origin/main
             "2025-12-03 live re-verification (akskoreneet): all three hostnames serve HTTP 200 with the "
             "identical ~9,808-path 'KoreNet API' swagger — the dedicated images are repackaged "
             "KoreNet.API.dll monolith builds (ps confirms dotnet KoreNet.API.dll; no BalkcLedger/"
@@ -1326,17 +1291,6 @@ GAPS: list[dict] = [
             "acquisition-bond.korenet.cloud -> 404; umbrella-host probes pending ArgoCD sync of "
             "the merged values. Internal workloads left running (ClusterIP only, no public "
             "surface). Evidence: docs/omega-gap-matrix/evidence/G-P1-013-ingress-*-backup-20261207.yaml",
-=======
-            "2026-12-07 remediation: phantom public hostnames decommissioned at every layer. "
-            "Live: deleted default/acquisition-bond{,-grpc} and korenet/korenet-akskoreneet-"
-            "{balkc-ledger,carbon-credits,bullion-backed-carbon} ingresses. Helm: all 7 standalone "
-            "releases (default+korenet ns) upgraded --reuse-values with ingress.enabled=false so "
-            "stored values cannot re-arm them. GitOps: umbrella values.yaml sets ingress.enabled=false "
-            "for balkc-ledger, carbon-credits, bullion-backed-carbon (acquisition-bond ingress + "
-            "grpcIngress already disabled). bullion-backed-carbon added: same facade pattern "
-            "(korenet-api image under a product hostname). Workloads keep running ClusterIP-only. "
-            "Evidence: docs/omega-gap-matrix/evidence/G-P1-013-ingress-*-backup-20261207.yaml",
->>>>>>> e825439803fa980310c513c4d8e9dcba54a47a0f
         ],
         "impact": "Three need a decommission-or-route decision, not a build. Three need requirements that do not "
         "exist. acquisition-bond specifies a USD 450m automated payout — never agent-implementable "
@@ -1414,7 +1368,6 @@ GAPS: list[dict] = [
         "title": "Forced-acknowledgement scripts remediated to zero",
         "families": ["F64", "F13"],
         "severity": "P1",
-<<<<<<< origin/main
         "state": "CLOSED",
         "claim": "All remaining scripts that asserted a counterparty outcome without a verified acknowledgement "
         "have been remediated. The final five offenders "
@@ -1425,25 +1378,13 @@ GAPS: list[dict] = [
         "now the fail-closed honest value in every case. The burn-down list in "
         "tests/test_no_fabricated_bank_acknowledgements.py is empty and the ratchet baseline is zero, so CI "
         "fails the moment any file anywhere in the tree introduces a fabricated counterparty outcome.",
-=======
-        "state": "OPEN",
-        "claim": "Six scripts still assert a counterparty outcome without a verified acknowledgement: "
-        "absa_treasury_mj_laas_100m/30m_gfo, absa_uganda_150k_usd_joel_cox, "
-        "comprehensive_forced_operations, hamilton_150m_kip_resync, "
-        "wells_fargo_cottonwood_title_500m_gfo. All currently fail to compile.",
->>>>>>> e825439803fa980310c513c4d8e9dcba54a47a0f
         "evidence": [
             "tests/test_no_fabricated_bank_acknowledgements.py — UNREMEDIATED empty, BASELINE_UNREMEDIATED_COUNT=0",
             "services/shared/bank_acknowledgement_guard.py — the fail-closed guard, with "
             "execute_stb_treasury_transfer_2720m_zar_innovators.py as the pinned reference implementation",
         ],
-<<<<<<< origin/main
         "impact": "Closed. The template for invented bank replies no longer exists in the tree, and the detector "
         "gates any reintroduction.",
-=======
-        "impact": "They cannot run today, but they remain in the tree as a template for the exact defect the guard "
-        "exists to prevent.",
->>>>>>> e825439803fa980310c513c4d8e9dcba54a47a0f
         "tierCap": 5,
         "mode": "REPAIR",
         "wave": 0,
@@ -1459,7 +1400,6 @@ GAPS: list[dict] = [
         "title": "Kubernetes secret projection rides an over-privileged shared identity",
         "families": ["F70", "F72", "F11"],
         "severity": "P1",
-<<<<<<< origin/main
         "state": "PARTIAL",
         "claim": "Remediated 2026-12-12 with a material correction enabled by the G-P0-012 audit stream: the "
         "'KoreNet Email Service' shared identity is NOT consumer-less - it performs over a million "
@@ -1473,29 +1413,13 @@ GAPS: list[dict] = [
         ],
         "impact": "Write access to the platform secret store no longer rides a shared authentication identity. "
         "The audit stream now makes every remaining grant answerable per-principal.",
-=======
-        "state": "OPEN",
-        "claim": "The app registration named 'KoreNet Email Service' holds Key Vault Secrets User AND Secrets "
-        "Officer (write) at vault scope on koreconfigsa (746 secrets, including bank credentials). It has "
-        "seven client secrets and is referenced by 23 deployments. It has no identified Key Vault consumer, "
-        "but its Key Vault grants remain.",
-        "evidence": [
-            "Recorded finding: standard-bank-rails-credential-state, 'Vault-access blast radius' (2026-08-02)"
-        ],
-        "impact": "A shared authentication identity carries write access to the platform secret store. Because Key "
-        "Vault audit logging is absent (G-P0-012), it cannot be proven whether it has ever been used.",
->>>>>>> e825439803fa980310c513c4d8e9dcba54a47a0f
         "tierCap": 5,
         "mode": "REPAIR",
         "wave": 1,
         "blockedBy": [],
         "complexity": "MEDIUM",
         "risk": "Narrow ONLY the Key Vault role assignments. Never disable the app registration or rotate its "
-<<<<<<< origin/main
         "secrets - it is heavily shared for Graph/OIDC authentication.",
-=======
-        "secrets — it is heavily shared for Graph/OIDC authentication.",
->>>>>>> e825439803fa980310c513c4d8e9dcba54a47a0f
         "validation": [
             "Dedicated per-purpose identities with secret-scoped grants",
             "Vault-scope Secrets Officer held by no shared authentication identity",
@@ -1682,7 +1606,6 @@ GAPS: list[dict] = [
         "title": "Common.Fabric sources are not valid UTF-8, and several files carry corrupted line endings",
         "families": ["F02", "F89"],
         "severity": "P2",
-<<<<<<< origin/main
         "state": "CLOSED",
         "claim": "Verified remediated 2026-12-12. Full scan of all 8,484 tracked C# sources: zero non-UTF-8 "
         "bytes, zero \r\r\n sequences. The named offender Common.Fabric/Services/ReconciliationService.cs "
@@ -1694,16 +1617,6 @@ GAPS: list[dict] = [
             "Common.Fabric/Services/ReconciliationService.cs verified valid UTF-8 on main (55,491 bytes)",
         ],
         "impact": "Bulk transforms over these files no longer risk silent data loss in production financial code.",
-=======
-        "state": "OPEN",
-        "claim": "ReconciliationService.cs contains a bare 0xA6 byte; several files have box characters in log "
-        "banners. A UTF-8 round-trip silently replaces these with U+FFFD and persists the loss — it "
-        "corrupted seven files on a first attempt. Some files carry \\r\\r\\n line endings.",
-        "evidence": [
-            "Recorded finding: genesis-chain-truthfulness-audit, 'CRITICAL: Common.Fabric sources'"
-        ],
-        "impact": "Any bulk transform over these files risks silent data loss in production financial code.",
->>>>>>> e825439803fa980310c513c4d8e9dcba54a47a0f
         "tierCap": 6,
         "mode": "REPAIR",
         "wave": 5,
@@ -1883,7 +1796,6 @@ GAPS: list[dict] = [
         "title": "Stranded capacity-bound workloads and stale image tags recur",
         "families": ["F77", "F03"],
         "severity": "P3",
-<<<<<<< origin/main
         "state": "CLOSED",
         "claim": "VERIFIED REMEDIATED 2026-12-13: universal-validator-0 Running 12d, bitcoin-supersonic-0 "
         "Running 12d, zero Pending pods cluster-wide (kubectl field-selector status.phase=Pending "
@@ -1894,14 +1806,6 @@ GAPS: list[dict] = [
         "evidence": [
             "Recorded finding: go-live-infra-blockers, 'Persistent capacity-bound (Pending) workloads'",
             "Live verification 2026-12-13: validators/universal-validator-0 Running 12d; bitcoin-supersonic/bitcoin-supersonic-0 Running 12d; kubectl get pods -A --field-selector=status.phase=Pending returns zero rows",
-=======
-        "state": "OPEN",
-        "claim": "universal-validator-0 has been Pending for roughly 257 days on capacity grounds. "
-        "bitcoin-supersonic cannot be scheduled because its dedicated tainted node is smaller than its "
-        "requests. Neither is an outage: the working bitcoin-node serves the payment path.",
-        "evidence": [
-            "Recorded finding: go-live-infra-blockers, 'Persistent capacity-bound (Pending) workloads'"
->>>>>>> e825439803fa980310c513c4d8e9dcba54a47a0f
         ],
         "impact": "Permanent red signals train operators to ignore red.",
         "tierCap": 13,
@@ -1920,7 +1824,6 @@ GAPS: list[dict] = [
         "title": "Fabric capacity billed hourly should be paused between uses",
         "families": ["F91"],
         "severity": "P4",
-<<<<<<< origin/main
         "state": "CLOSED",
         "claim": "Capacity korenetfabric01 (F2) bills hourly and is pausable. REMEDIATED 2026-12-13: "
         "capacity suspended live (ARM-verified state Paused) and the documented pause/resume "
@@ -1929,12 +1832,6 @@ GAPS: list[dict] = [
         "evidence": [
             "Recorded finding: active-governance-model, 2026-08-06 REPAIRED section",
             "Live state verified Paused 2026-12-13 via ARM; resume/suspend commands in Infrastructure/fabric/capacity-pause-resume.md",
-=======
-        "state": "OPEN",
-        "claim": "Capacity korenetfabric01 (F2) bills hourly and is pausable.",
-        "evidence": [
-            "Recorded finding: active-governance-model, 2026-08-06 REPAIRED section"
->>>>>>> e825439803fa980310c513c4d8e9dcba54a47a0f
         ],
         "impact": "Avoidable recurring cost with no functional effect.",
         "tierCap": 14,
@@ -2118,7 +2015,6 @@ EXTERNAL_DEPENDENCIES: list[dict] = [
     },
 ]
 
-<<<<<<< origin/main
 
 # ---------------------------------------------------------------------------
 
@@ -2141,19 +2037,6 @@ EXTERNAL_DEPENDENCIES: list[dict] = [
 # ---------------------------------------------------------------------------
 
 
-=======
-# ---------------------------------------------------------------------------
-# FAMILY OWNERSHIP DECISIONS (G-P2-001)
-#
-# discover.py derives family ownership mechanically from component path/name
-# keywords; capability embedded in differently-named components is invisible to
-# that rule. FAMILY_OWNERSHIP records the curated per-family decision for the 17
-# families G-P2-001 assessed: OWNED | ASSIGN_OWNER | STAYS_EMBEDDED, with the
-# implementing component paths as evidence. It is a decision record only and
-# does not change componentCount.
-# ---------------------------------------------------------------------------
-
->>>>>>> e825439803fa980310c513c4d8e9dcba54a47a0f
 FAMILY_OWNERSHIP: dict[str, dict] = {
     # ------------------------------------------------------------- registries
     "F16": {

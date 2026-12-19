@@ -77,11 +77,7 @@
 
 - **PostgreSQL:** korenetprog.postgres.database.azure.com
 - **Redis:** korenet-redis.redis.cache.windows.net:6380
-<<<<<<< origin/main
 - **Service Bus:** korenet-sbus-alias.servicebus.windows.net
-=======
-- **Service Bus:** korenet-servicebus-premium.servicebus.windows.net
->>>>>>> e825439803fa980310c513c4d8e9dcba54a47a0f
 - **Container Registry:** korenetsacr.azurecr.io
 - **Key Vault:** koreconfigsa
 

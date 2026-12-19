@@ -49,11 +49,18 @@ requiredParameters:
 optionalParameters:
   - execute
 
+executionIntent:
+  requestedAction: ROLLOUT_SBS_ESWATINI_EDGE_OBSERVER_SHADOW
+  movesMoney: false
+  financialExecution: false
+  enablesPaymentRails: false
+  linksVaults: false
+
 implementation:
   executionPath: python-script
   scriptPath: Scripts/rb_sbs_eswatini_edge_observer_rollout_001.py
   registrationStatus: ACTIVE
-  helmVersion: v4.2.3
+  helmVersion: v4.3.0
   imagePolicy: immutable-acr-digest-only
   minimumReplicasPerBank: 2
   workloadsPerBank: 3
