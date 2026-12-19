@@ -32,7 +32,7 @@ public sealed class GenericVaultCreateValidationTests
     [Theory]
     [InlineData("", "human-owner", "ZAR", "OPERATIONAL", 0, "Vault name is required")]
     [InlineData("bryanvault", "", "ZAR", "OPERATIONAL", 0, "Owner ID is required")]
-    [InlineData("bryanvault", "human-owner", "ZA", "OPERATIONAL", 0, "Currency must be a three-letter code")]
+    [InlineData("bryanvault", "human-owner", "ZA", "OPERATIONAL", 0, "Currency must be a 3-10 letter code")]
     [InlineData("bryanvault", "human-owner", "ZAR", "UNKNOWN", 0, "Vault type is invalid")]
     [InlineData("bryanvault", "human-owner", "ZAR", "OPERATIONAL", 1, "Initial balance must be zero; fund the vault through an audited deposit")]
     public void InvalidRequest_FailsClosed(
