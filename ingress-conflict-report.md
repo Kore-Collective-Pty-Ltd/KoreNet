@@ -1,4 +1,4 @@
-# Ingress Conflict Report Â— akskoreneet
+# Ingress Conflict Report — akskoreneet
 
 336 hosts are claimed by more than one ingress. Winner column is a recommendation pending owner adjudication. Nothing is retired by this report.
 

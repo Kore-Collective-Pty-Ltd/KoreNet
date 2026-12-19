@@ -1,7 +1,7 @@
 {
   "schema": "korenet.omega-certification/v1",
-  "releaseId": "rel-2026-10-20-fleet-c6d03ceb7f07",
-  "generatedAtUtc": "2026-12-05T14:55:00.055560+00:00",
+  "releaseId": "UNASSIGNED",
+  "generatedAtUtc": "2026-09-14T01:49:20.691476+00:00",
   "productionReady": false,
   "verdict": "NOT_CERTIFIED",
   "assessmentType": "INTERNAL_EVIDENCE_REVIEW",
@@ -22,34 +22,24 @@
       "name": "BUILD",
       "status": "NOT_RUN",
       "declaredStatus": "NOT_RUN",
-      "detail": "Only an image digest map exists (build-digest-map.json); no build result receipt. runbook-executor digest in the map differs from the deployed digest.",
+      "detail": "No release build evidence supplied.",
       "evidence": [],
       "validationErrors": []
     },
     {
       "name": "UNIT",
-      "status": "PASS",
-      "declaredStatus": "PASS",
-      "detail": "Omega.MasterStateMachine.Tests 10/10 (ADO run 64). Narrow scope: one test project only.",
-      "evidence": [
-        {
-          "path": "config/certification/evidence/rel-2026-10-20-fleet-c6d03ceb7f07/unit-tests.json",
-          "sha256": "19d8d7954814d9e1eadd0ead4b8fed7f454e39ee1054bc08b14f77f3a817268c"
-        }
-      ],
+      "status": "NOT_RUN",
+      "declaredStatus": "NOT_RUN",
+      "detail": "No complete unit-test evidence supplied.",
+      "evidence": [],
       "validationErrors": []
     },
     {
       "name": "INTEGRATION",
-      "status": "PASS",
-      "declaredStatus": "PASS",
-      "detail": "OmegaFinal product/fleet/fabric contract suite passed (ADO run 64).",
-      "evidence": [
-        {
-          "path": "config/certification/evidence/rel-2026-10-20-fleet-c6d03ceb7f07/integration-validation.json",
-          "sha256": "eb9a76c61571808bf5c6ac0030dd45aa5aa4ed7a60f4ed18b9ba9e092b42add1"
-        }
-      ],
+      "status": "NOT_RUN",
+      "declaredStatus": "NOT_RUN",
+      "detail": "No integration-test evidence supplied.",
+      "evidence": [],
       "validationErrors": []
     },
     {
@@ -118,54 +108,34 @@
     },
     {
       "name": "SBOM",
-      "status": "PASS",
-      "declaredStatus": "PASS",
-      "detail": "CycloneDX SBOMs for 18 images (trivy 0.76.0); raw SBOMs in sboms/.",
-      "evidence": [
-        {
-          "path": "config/certification/evidence/rel-2026-10-20-fleet-c6d03ceb7f07/sbom-manifest.json",
-          "sha256": "3992b5c38085bc39b93312003ece41761a5b128598620090561c0a4ef7473474"
-        }
-      ],
+      "status": "NOT_RUN",
+      "declaredStatus": "NOT_RUN",
+      "detail": "No release-scoped SBOM supplied.",
+      "evidence": [],
       "validationErrors": []
     },
     {
       "name": "CONTAINER_SCAN",
-      "status": "FAIL",
-      "declaredStatus": "FAIL",
-      "detail": "18 images scanned: 33 CRITICAL, 688 HIGH real findings. Release-owner triage required.",
-      "evidence": [
-        {
-          "path": "config/certification/evidence/rel-2026-10-20-fleet-c6d03ceb7f07/container-scan-summary.json",
-          "sha256": "b765f4f70bf4a15a3beb962eb820cb38fe77240cfaa8e80241bd3c4f631aa0a4"
-        }
-      ],
+      "status": "NOT_RUN",
+      "declaredStatus": "NOT_RUN",
+      "detail": "No release image scan supplied.",
+      "evidence": [],
       "validationErrors": []
     },
     {
       "name": "DEPLOYMENT",
-      "status": "PASS",
-      "declaredStatus": "PASS",
-      "detail": "17 MCP deployments rolled to c6d03ceb7f07 (ADO run 64 DeployMcpFleet).",
-      "evidence": [
-        {
-          "path": "config/certification/evidence/rel-2026-10-20-fleet-c6d03ceb7f07/deployment-receipt.json",
-          "sha256": "10b28c7f9ae6c24b495a8ca132fc159d36858faaf53e8408d2523c26a24bb0d1"
-        }
-      ],
+      "status": "NOT_RUN",
+      "declaredStatus": "NOT_RUN",
+      "detail": "No deployment receipt supplied.",
+      "evidence": [],
       "validationErrors": []
     },
     {
       "name": "POST_DEPLOYMENT",
-      "status": "PASS",
-      "declaredStatus": "PASS",
-      "detail": "17/17 ready in-cluster; external mTLS enforced. Snapshot from 2026-10-20, not current.",
-      "evidence": [
-        {
-          "path": "config/certification/evidence/rel-2026-10-20-fleet-c6d03ceb7f07/post-deployment-health.json",
-          "sha256": "62cf91eb3a77f59f23e07c90c271a0ed67fd617d417b83d43b30616abe38014b"
-        }
-      ],
+      "status": "NOT_RUN",
+      "declaredStatus": "NOT_RUN",
+      "detail": "No post-deployment verification supplied.",
+      "evidence": [],
       "validationErrors": []
     },
     {

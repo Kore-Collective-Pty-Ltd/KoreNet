@@ -9,11 +9,7 @@ fullnameOverride: ''
 serviceAccount:
   create: false
   annotations: {}
-  # Reuse the workload-identity service account already carrying the federated
-  # Service Bus credential for the working msteams-notification deployment.
-  name: msteams-notification
-workloadIdentity:
-  enabled: true
+  name: ''
 podAnnotations: {}
 podSecurityContext:
   fsGroup: 2000

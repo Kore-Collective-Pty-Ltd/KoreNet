@@ -130,9 +130,6 @@ class Permission(Enum):
     # Dashboard
     DASHBOARD_READ = "dashboard:read"
 
-    # NEXUS sovereign mesh control plane
-    NEXUS_ADMIN = "nexus:admin"
-
 
 # Role-to-permission mapping
 ROLE_PERMISSIONS: Dict[Role, Set[Permission]] = {

@@ -5,21 +5,17 @@ namespace KoreNet.AzureSql.Tests;
 /// <summary>Minimal <see cref="ServerCallContext"/> so RPCs can be invoked directly.</summary>
 internal sealed class TestServerCallContext : ServerCallContext
 {
-    private readonly Metadata _requestHeaders;
-
-    private TestServerCallContext(Metadata? requestHeaders)
+    private TestServerCallContext()
     {
-        _requestHeaders = requestHeaders ?? [];
     }
 
-    public static ServerCallContext Create(Metadata? requestHeaders = null) =>
-        new TestServerCallContext(requestHeaders);
+    public static ServerCallContext Create() => new TestServerCallContext();
 
     protected override string MethodCore => "test";
     protected override string HostCore => "localhost";
     protected override string PeerCore => "test";
     protected override DateTime DeadlineCore => DateTime.UtcNow.AddMinutes(1);
-    protected override Metadata RequestHeadersCore => _requestHeaders;
+    protected override Metadata RequestHeadersCore { get; } = [];
     protected override CancellationToken CancellationTokenCore => CancellationToken.None;
     protected override Metadata ResponseTrailersCore { get; } = [];
     protected override Status StatusCore { get; set; }

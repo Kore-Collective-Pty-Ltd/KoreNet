@@ -291,6 +291,16 @@ AUTHORITY_CHAIN = ["KORENET", "SOVEREIGN", "MTLS_SUPERADMIN", "UNIVERSAL_QUANTUM
 
 BANKS: List[Dict[str, str]] = [
     {
+        "bank": "Standard Bank of South Africa",
+        "swift": "SBZAZAJJ",
+        "corridor": "STANDBANK_ZAR_CORRIDOR",
+        "account": "421058796",
+        "currency": "ZAR",
+        "jurisdiction": "SARB",
+        "slug": "standard-bank",
+        "nostroId": "STANDBANK_ZAR_CORRIDOR",
+    },
+    {
         "bank": "First National Bank",
         "swift": "FIRNZAJJ",
         "corridor": "FIRNZAJJ_CORRIDOR",

@@ -20,7 +20,7 @@ FIC's goAML portal by an authorised signatory. Fields marked
 |---|---|
 | Registering entity | Kore Collective Pty Ltd |
 | Registration number | 2020/118214/07 |
-| FICA Schedule 1 category | Item 12 — institution effecting money transfers |
+| FICA Schedule 1 category | `[REQUIRED — OWNER: e.g. Item 12 — institution effecting money transfers; or category applicable to licensed bank]` |
 | Business activity | Electronic payment origination, transmission and settlement for domestic and cross-border ZAR and regional payments |
 | Registration channel | FIC goAML portal (https://goweb.fic.gov.za) |
 | Accountable institution reference | `[PENDING — assigned by FIC on registration]` |
@@ -49,25 +49,25 @@ FIC's goAML portal by an authorised signatory. Fields marked
 | Field | Value |
 |---|---|
 | Legal name | Kore Collective Pty Ltd |
-| Trading name | KoreNet |
+| Trading name | `[REQUIRED — OWNER]` |
 | Registration number | 2020/118214/07 |
-| Income tax reference | 9043142281 |
-| VAT number | N/A |
+| Income tax reference | `[REQUIRED — OWNER]` |
+| VAT number | `[REQUIRED — OWNER]` |
 | Registered address | 169 Trichardts Street, Parkrand, Boksburg, 1459 |
 | Principal place of business | 169 Trichardts Street, Parkrand, Boksburg, 1459 |
 | Telephone / email | +27738555959 / bryan@korecollective.co.za |
-| Website | korenet.cloud |
-| Number of branches | 12 |
-| SARS tax status | Tax clearance submitted (per owner declaration 2026-12-06) |
+| Website | `[REQUIRED — OWNER]` |
+| Number of branches | `[REQUIRED — OWNER]` |
+| SARS tax status | `[REQUIRED — OWNER]` |
 
 ## 4. Governance (mandatory for goAML registration)
 
 | Role | Name / Reference |
 |---|---|
-| Compliance officer (MLCO) | Thabiso Morrison Mokoena — ID/passport as per attached certified copy; thabiso@korenet.cloud; phone per application documents |
-| Alternate compliance officer | Francis van Heerden (ID 8202060151085) — francis@korecollective.co.za, +27 607430003 |
+| Compliance officer (MLCO) | Thabiso Morrison Mokoena — `[REQUIRED — OWNER: ID, contact]` |
+| Alternate compliance officer | `[REQUIRED — OWNER]` |
 | Senior management approver (RMCP) | Bryan Wayne Maiden, CEO |
-| Director(s) — certified ID copies required | Bryan Wayne Maiden (ID 7506255091083, CEO) — sole director per CIPC COR14.3 |
+| Director(s) — certified ID copies required | Bryan Wayne Maiden (ID 7506255091083, CEO); Millicent Abigail Boseman (Director) |
 
 ## 5. Documents to upload with registration
 

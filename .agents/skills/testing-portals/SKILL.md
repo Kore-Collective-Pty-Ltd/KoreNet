@@ -49,8 +49,6 @@ If port 9091 is already in use: `fuser -k 9091/tcp` then retry.
 | `/api/apex-elite/orchestrators` | GET | 47+ orchestrators |
 | `/api/apex-elite/orchestrators/arm-all` | POST | Arm all orchestrators |
 | `/api/apex-elite/accounts` | GET | 19 account types (NOSTRO/VOSTRO/CORRESPONDENT/etc.) |
-| `/api/apex-elite/tracking/uetr/<uetr>` | GET | UETR lookup — distinguishes local registry, canonical KoreNet API `found=false`, upstream error, and unavailable |
-| `/api/apex-elite/tracking/uetr` | POST | Register UETR in the local control-plane registry (service-key gated) |
 | `/api/apex-elite/toggles/<key>` | POST | General toggle — rejects unknown keys with structured error |
 
 ## Testing Approach
@@ -79,7 +77,7 @@ with open('config/fleet/portal-ecosystem-registry.yaml') as f:
     d = yaml.safe_load(f)
 print('Version:', d['version'])  # Should be 3.0.0
 print('Control planes:', len(d['apexEliteControlPlanes']))  # Should be 31
-print('Endpoints:', len(d['apexEliteEndpoints']))  # Should be 41
+print('Endpoints:', len(d['apexEliteEndpoints']))  # Should be 39
 print('Channels:', len(d['apexEliteChannels']))  # Should be 6
 "
 ```

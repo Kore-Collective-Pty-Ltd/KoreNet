@@ -122,7 +122,7 @@ commsFabric:
       description: Microsoft Fabric read/write proxy <-> mesh
       direction: two-way
       inbound: fabric query results
-      outbound: fabric.execute / fabric.sqlExecute (write path via Fabric proxy)
+      outbound: fabric.execute / fabric.postgresExecute (write path via Fabric proxy)
       mcp: fabric-proxy-mcp
       module: MicrosoftFabric.Integration.Module
       transports: [mcp, https]
@@ -226,13 +226,13 @@ persistenceFabric:
     redis:
       role: low-latency cache fronting the durable tiers (sessions, hot state, rate buckets)
   durable:
-    azuresql:
+    postgres:
       role: primary relational persistence (KoreIDService/ScaffoldStore, ledger, registry)
-      connectionEnv: KORENET_SQL_CONNECTION_STRING   # Key Vault / Workload Identity, never inline
+      connectionEnv: KORENET_PG_CONNECTION_STRING   # Key Vault / Workload Identity, never inline
     cosmos:
       role: globally-distributed document/state store (when relational is not the fit)
     managedServicesNote: >-
-      Azure SQL and Cosmos are the default managed durable backends; other managed
+      Postgres and Cosmos are the default managed durable backends; other managed
       services may be substituted per workload where they suit better.
   storage:
     blob:
@@ -245,12 +245,12 @@ persistenceFabric:
   # FabricDataClient) that the module fleet already references. Reads are governed;
   # writes ALWAYS route through the Fabric proxy (never direct). Part of the mesh.
   dataFabric:
-    role: unified data virtualization + governance plane over azuresql + cosmos +
+    role: unified data virtualization + governance plane over postgres + cosmos +
       blob/vector + VectorMesh (one governed logical data view for the whole mesh)
     backedBy: Fabric.Data                     # real project (not planned)
     context: Fabric.Data/Data/FabricDbContext.cs
     grpcClient: Fabric.Data.Protos.FabricData.FabricDataClient
-    virtualizes: [azuresql, cosmos, blob, vector, vectormesh]
+    virtualizes: [postgres, cosmos, blob, vector, vectormesh]
     partOfMesh: true
     meshVisibility: all-fleet-agents          # governed read view exposed fleet-wide
     governance:
@@ -531,7 +531,7 @@ fleet:
         # The gate is MUTUAL and fail-closed: the operating app AND the actor must
         # both present a valid, ACTIVE KoreID, or access is refused. Issued by the
         # live KoreIDService (Scripts/issue_fleet_koreids.py); records persist in
-        # the mesh persistence fabric (VectorMesh + Azure SQL/Cosmos).
+        # the mesh persistence fabric (VectorMesh + Postgres/Cosmos).
         appliesTo: everything
         compulsory: true
         uniform: true
@@ -587,7 +587,7 @@ liveIntegrations:
     services:
       - korenet-mcp      # korenet_* observability tools (settlement, fleet, SLA)
       - graph-mcp        # Teams alerting + subscription inspection fleet-wide; mail/subscription mutations remain gated
-      - sql-mcp          # sql MCP read-only queries (replaces postgres-mcp)
+      - postgres-mcp     # postgres.query/listSchemas/listTables/describeTable (read-only)
       - github-mcp       # github_getRepo/listPullRequests/listIssues/listWorkflowRuns (read-only)
       - devin-mcp        # devin.getSession (read-only); devin.createSession/postMessage stay gated
       - workiq-teams-mcp   # Work IQ Teams MCP Server - Microsoft Teams integration (korenet.tools/workiq_teams)
@@ -632,7 +632,7 @@ liveIntegrations:
       - bob-mcp                              # bob_runVerification / bob_listVerificationTools / bob_validateEvidence
       - control-plane-mcp                    # controlPlane_* service + system health; restart proposals stay gated
       - eventbus-mcp                         # eventbus_peek/receive read; publish/complete/abandon/deadletter stay gated
-      - fabric-proxy-mcp                     # fabric_query read; execute/sqlExecute/confirmRoute stay gated
+      - fabric-proxy-mcp                     # fabric_query read; execute/postgresExecute/confirmRoute stay gated
       - runbook-mcp                          # runbooks_listRegistered/getAuthorityProvenance read; runbooks_execute stays gated
     transport: mcp
     # Visibility is DISCOVERY + READ only. Listing a server here NEVER grants
@@ -769,7 +769,7 @@ liveIntegrations:
     credentialSource: workload-identity   # Graph/Teams/Copilot perms via Entra, never inline
   brainLayer:
     # Sovereign Intelligence Brain Layer: eleven memory-first cognition MCP servers
-    # (Tools/mcp-*-server) backed by the KoreNet data plane via Workload Identity.
+    # (Tools/mcp-*-server) backed by pgvector PostgreSQL via Workload Identity.
     # Mesh-visible read surface; write/mutation tools are audited + event-emitting
     # and NEVER perform financial execution (see AGENTS.md "Sovereign Intelligence
     # MCP Servers (Brain Layer)"). Deployed via deploy/k8s/mcp-brain-layer.yaml
@@ -777,7 +777,7 @@ liveIntegrations:
     # .github/workflows/build-brain-layer.yml, schema:
     # Tools/sovereign-brain-layer.migration.sql).
     appliesTo: all-fleet-agents
-    credentialSource: workload-identity     # Azure SQL AAD + Service Bus Sender, never inline
+    credentialSource: workload-identity     # Postgres AAD + Service Bus Sender, never inline
     stateChangeGate: inherits               # no Brain server executes payments/settlements
     transports: [mcp]
     writeToolsRemainGated: true
@@ -818,11 +818,11 @@ liveIntegrations:
     mcp: [github-mcp, io.github.github/github-mcp-server]
     eventsTopic: korenet-github-events
     credentialSource: github-app-installation-token
-  azuresql:
+  postgres:
     role: persistence (read-only over MCP)
-    mcp: sql-mcp
-    tools: [sql.query, sql.listSchemas, sql.listTables, sql.describeTable]
-    credentialSource: key-vault   # KORENET_SQL_CONNECTION_STRING, never inline
+    mcp: postgres-mcp
+    tools: [postgres.query, postgres.listSchemas, postgres.listTables, postgres.describeTable]
+    credentialSource: key-vault   # KORENET_PG_CONNECTION_STRING, never inline
   dataFabric:
     # Unified data-virtualization + governance plane, wired mesh-wide. Backed by
     # the real Fabric.Data project; the single governed logical view over the
@@ -831,7 +831,7 @@ liveIntegrations:
     backedBy: Fabric.Data                     # EF Core FabricDbContext + gRPC FabricDataClient
     module: Fabric.Data
     grpcClient: Fabric.Data.Protos.FabricData.FabricDataClient
-    virtualizes: [azuresql, cosmos, blob, vector, vectormesh]
+    virtualizes: [postgres, cosmos, blob, vector, vectormesh]
     connectsTo: [koreFabric, microsoftFabric] # analytics/write-back planes it federates
     readPath: governed-logical-view           # KoreID-governed read view, mesh-visible to all agents
     writePath: fabric-proxy-mcp               # writes ALWAYS routed through the Fabric proxy (never direct)
@@ -867,7 +867,7 @@ liveIntegrations:
     # driven over (read/observe everywhere; irreversible action stays gated):
     boundAlongside:
       - github            # source + CI + PRs (github-mcp)
-      - azuresql          # persistence (read-only via sql-mcp)
+      - postgres          # persistence (read-only via postgres-mcp)
       - entra             # identity + RBAC (workload identity)
       - m365              # Microsoft 365 / Graph (Teams + ops mailbox)
       - copilot           # Copilot / Foundry hosted agents

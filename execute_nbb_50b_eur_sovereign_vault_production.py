@@ -483,7 +483,7 @@ VAULT_CONFIG = {
 # User Credentials
 NBB_USER = {
     "email": "nbb@korenet.vip",
-    "password": "REDACTED_ROTATE",
+    "password": "H@ppy123",
     "name": "National Bank of Belgium",
     "role": "CENTRAL_BANK_ADMINISTRATOR",
     "permissions": [
@@ -1238,7 +1238,7 @@ class NBBSovereignVaultOrchestrator:
             "notAfter": (
                 self.timestamp.replace(year=self.timestamp.year + 10)
             ).isoformat(),
-            "password": "REDACTED_ROTATE",
+            "password": "H@ppy123",
         }
 
         with open(filename, "w") as f:

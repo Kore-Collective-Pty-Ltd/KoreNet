@@ -44,7 +44,7 @@ public sealed class ConnectorInstitutionalCatalog : IConnectorInstitutionalCatal
     private string PostingEpochId =>
         _configuration["Posting:EpochId"]
         ?? Environment.GetEnvironmentVariable("KORENET_POSTING_EPOCH")
-        ?? $"EP-{DateTime.UtcNow:yyyyMM}";
+        ?? "EP-202611";
 
     /// <summary>
     /// Connector id → institution key prefixes used to scope institutional discovery and
@@ -57,7 +57,6 @@ public sealed class ConnectorInstitutionalCatalog : IConnectorInstitutionalCatal
             ["ABN"] = new[] { "ABNANL2A" },
             ["ABN_AMRO"] = new[] { "ABNANL2A" },
             ["ABNAMRO"] = new[] { "ABNANL2A" },
-            ["standardbank"] = new[] { "SBZAZAJJ" },
         };
 
     private static string[]? InstitutionPrefixesFor(string connectorId) =>

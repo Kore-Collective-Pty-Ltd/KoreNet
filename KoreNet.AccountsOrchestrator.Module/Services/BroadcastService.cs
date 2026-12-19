@@ -1,5 +1,4 @@
 using System.Security.Cryptography;
-using Common.Fabric.Messaging;
 using System.Text;
 using System.Text.Json;
 using Azure.Messaging.ServiceBus;
@@ -134,7 +133,6 @@ public class BroadcastService : IBroadcastService
                 message.ApplicationProperties["BroadcastTimestamp"] = DateTime.UtcNow.ToString("O");
                 message.ApplicationProperties["BankCaseId"] = payload.BankCaseId;
 
-                EventEnvelopeStamping.Apply(message, payload, "service:accounts-orchestrator-module"); // PUB-05
                 await sender.SendMessageAsync(message, cancellationToken);
                 
                 result.Success = true;

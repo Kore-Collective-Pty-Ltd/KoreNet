@@ -3,7 +3,7 @@ mode: option3
 updatedAt: 2026-07-05T00:00:00Z
 description: >-
   Orchestration worker agents driven by Benjii Prime. Each consumes a real domain
-  topic (provisioned on korenet-servicebus-premium), is bound to the ecosystem meshes, is
+  topic (provisioned on korenet-servicebus), is bound to the ecosystem meshes, is
   subject to COMPULSORY KoreID via the Benjii Prime ingest cycle, and inherits the
   non-removable MACHINE LAW gates (commit = confirmation phrase + PNR preflight;
   arm != launch; supreme kill-switch; visible/auditable/revokable). No agent has
@@ -13,7 +13,7 @@ orchestrator:
   authority: benjii-prime
   plane: services/benjii-prime            # single-authority control plane
   ingestGate: /api/v1/prime/ingest-cycle  # compulsory KoreID; non-KoreID quarantined + alerted
-  planner: /api/v1/prime/orchestrate      # gated-live; commit/arm steps remain gated
+  planner: /api/v1/prime/orchestrate      # shadow-mode; commit/arm steps returned gated
 
 # Ecosystem planes every agent is wired to (real subsystems only).
 meshBindings:
@@ -143,7 +143,7 @@ supportTier:
       slug: builder-agent
       role: build container images + artifacts (ACR), run tests/lint, produce candidate tags
       surface: [acr-build, tests, lint]
-      writes: gated-live                   # armed under RB-FLEET-AUTONOMOUS-ARMING-001; deploy hand-off stays a gated runbook
+      writes: shadow                       # produces tagged candidates; does not deploy
       status: candidate                       # manifest/runtime config exist; live identity not provisioned
 
     - name: DeployerAgent
@@ -157,10 +157,10 @@ supportTier:
 
     - name: WorkerSwarm
       slug: worker-swarm
-      role: horizontally-scaled gated worker pool executing decomposed build/dev/diag tasks
-      surface: [ingest, diagnostics, codegen-gated]
+      role: horizontally-scaled shadow-mode worker pool executing decomposed build/dev/diag tasks
+      surface: [ingest, diagnostics, codegen-shadow]
       scaling: horizontal                  # pool of identical workers behind the ops teams
-      writes: gated-live                   # armed under RB-FLEET-AUTONOMOUS-ARMING-001; any commit step remains gated
+      writes: shadow                        # read/shadow by default; any commit step returned gated
       koreId: compulsory                    # every task record carries a valid KoreID
       status: candidate                       # shared worker runtime declared; live pool not deployed
 

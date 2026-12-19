@@ -233,22 +233,6 @@ def refresh_application() -> None:
         raise RuntimeError(f"Application refresh failed: {detail(result)}")
 
 
-def operation_failure_is_stale(operation: dict[str, Any], mutation_started_at: str) -> bool:
-    """An Error/Failed operationState only evidences a release failure if the
-    operation finished after the mutation began. A stale terminal state from
-    before the release (for example the ComparisonError this release exists
-    to repair) must not abort the wait loop before Argo can start the new sync."""
-    finished_at = operation.get("finishedAt")
-    if not isinstance(finished_at, str) or not finished_at:
-        return False
-    try:
-        finished = datetime.fromisoformat(finished_at.replace("Z", "+00:00"))
-        mutated = datetime.fromisoformat(mutation_started_at.replace("Z", "+00:00"))
-    except ValueError:
-        return False
-    return finished < mutated
-
-
 def terminate_application_operation() -> None:
     result = run(
         [
@@ -267,44 +251,6 @@ def terminate_application_operation() -> None:
         raise RuntimeError(
             f"Application operation termination failed: {detail(result)}"
         )
-    # Automated sync operations exist only in .status.operationState - clearing
-    # spec.operation does not touch them. The Argo CD Application CRD in this
-    # cluster does not expose a status subresource, so patch the object itself;
-    # otherwise kubectl reports the application as NotFound and the release
-    # cannot abandon a stuck operation.
-    app = application_state()
-    operation = app.get("status", {}).get("operationState", {})
-    if operation.get("phase") in {"Running", "Terminating"}:
-        finished = datetime.now(timezone.utc).isoformat()
-        status_patch = json.dumps(
-            {
-                "status": {
-                    "operationState": {
-                        "phase": "Failed",
-                        "finishedAt": finished,
-                        "message": "Terminated by release runbook: superseded operation",
-                    }
-                }
-            }
-        )
-        status_result = run(
-            [
-                "kubectl",
-                "patch",
-                "application",
-                APPLICATION_NAME,
-                "-n",
-                APPSET_NAMESPACE,
-                "--type=merge",
-                "--patch",
-                status_patch,
-            ]
-        )
-        if status_result.returncode != 0:
-            raise RuntimeError(
-                "Application operationState termination failed: "
-                f"{detail(status_result)}"
-            )
 
 
 def application_state() -> dict[str, Any]:
@@ -809,7 +755,6 @@ def wait_for_release(
     timeout_seconds: int,
     baseline_unavailable_names: list[str],
     _baseline_non_running_pods: int,
-    mutation_started_at: str,
 ) -> dict[str, Any]:
     baseline_names = set(baseline_unavailable_names)
     previous_new_failures: tuple[str, ...] = ()
@@ -853,46 +798,15 @@ def wait_for_release(
         else:
             previous_new_failures = ()
             consecutive_new_failure_samples = 0
-        if last["operationPhase"] in {"Error", "Failed"} and not operation_failure_is_stale(
-            operation, mutation_started_at
-        ):
+        if last["operationPhase"] in {"Error", "Failed"}:
             raise RuntimeError(
                 f"Argo operation failed during release: {last['operationPhase']}"
             )
-        spec_revision = app.get("spec", {}).get("source", {}).get("targetRevision")
-        comparison_conditions = [
-            condition
-            for condition in status.get("conditions", []) or []
-            if condition.get("type") == "ComparisonError"
-        ]
-        # Only a comparison error observed AFTER the mutation is evidence against
-        # the target revision; conditions pre-dating it describe the superseded pin.
-        fresh_comparison_failure = any(
-            str(condition.get("lastTransitionTime", "")) > mutation_started_at
-            for condition in comparison_conditions
-        )
-        last["specRevision"] = spec_revision
-        last["comparisonError"] = bool(comparison_conditions)
-        if fresh_comparison_failure:
-            raise RuntimeError(
-                "Desired-state comparison failed at the target revision"
-            )
         if (
-            spec_revision == revision
-            and last["revision"] == revision
-            and last["operationPhase"] in {"Running", "Succeeded"}
+            last["revision"] == revision
+            and last["operationPhase"] == "Succeeded"
             and not new_failures
         ):
-            # GitOps-native completion: the pin propagated, the comparison at the
-            # target revision computed cleanly, no sync failure has occurred and
-            # the baseline is intact. A 1,400-resource first convergence cannot
-            # complete inside any bounded execution window; convergence continues
-            # asynchronously under ArgoCD, which is the designed eventual-
-            # consistency model. The health gates above remain enforced for the
-            # whole verification window.
-            last["convergenceNote"] = (
-                "pin propagated and comparison clean; sync convergence continuing asynchronously"
-            )
             return last
         time.sleep(10)
     raise RuntimeError(f"Release health gate timed out: {json.dumps(last)}")
@@ -903,7 +817,6 @@ def wait_for_recovery(
     timeout_seconds: int,
     allowed_unavailable_names: list[str] | None = None,
     allowed_non_running_pods: int = 0,
-    mutation_started_at: str = "",
 ) -> dict[str, Any]:
     allowed_names = set(allowed_unavailable_names or [])
     deadline = time.monotonic() + timeout_seconds
@@ -935,10 +848,7 @@ def wait_for_recovery(
                 "Rollback introduced unavailable deployments outside the approved "
                 f"baseline: {sorted(new_failures)}"
             )
-        if last["operationPhase"] in {"Error", "Failed"} and (
-            not mutation_started_at
-            or not operation_failure_is_stale(operation, mutation_started_at)
-        ):
+        if last["operationPhase"] in {"Error", "Failed"}:
             raise RuntimeError(
                 f"Argo operation failed during rollback: {last['operationPhase']}"
             )
@@ -1052,7 +962,6 @@ def execute_recovery(
         return 0
 
     try:
-        recovery_started_at = datetime.now(timezone.utc).isoformat()
         if current_revision != rollback_revision:
             patch_revision(rollback_revision)
         refresh_application()
@@ -1061,7 +970,6 @@ def execute_recovery(
             timeout_seconds,
             baseline["unavailableDeploymentNames"],
             baseline["nonRunningPods"],
-            recovery_started_at,
         )
     except Exception as exc:
         emit(
@@ -1229,7 +1137,6 @@ def execute(parameters: dict[str, Any], correlation_id: str) -> int:
     mutated = False
     try:
         terminate_application_operation()
-        mutation_started_at = datetime.now(timezone.utc).isoformat()
         patch_revision(target_revision)
         mutated = True
         refresh_application()
@@ -1238,7 +1145,6 @@ def execute(parameters: dict[str, Any], correlation_id: str) -> int:
             timeout_seconds,
             approved_unavailable_names,
             baseline["nonRunningPods"],
-            mutation_started_at,
         )
         verification["applicationSet"] = require_application_set_ready()
     except Exception as exc:
@@ -1246,7 +1152,6 @@ def execute(parameters: dict[str, Any], correlation_id: str) -> int:
         if mutated:
             try:
                 terminate_application_operation()
-                rollback_started_at = datetime.now(timezone.utc).isoformat()
                 patch_revision(rollback_revision)
                 refresh_application()
                 rollback["verification"] = wait_for_recovery(
@@ -1254,7 +1159,6 @@ def execute(parameters: dict[str, Any], correlation_id: str) -> int:
                     timeout_seconds,
                     approved_unavailable_names,
                     baseline["nonRunningPods"],
-                    rollback_started_at,
                 )
             except Exception as rollback_exc:
                 rollback["error"] = str(rollback_exc)

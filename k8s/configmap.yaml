@@ -43,7 +43,7 @@ data:
   MONGODB_SERVER_SELECTION_TIMEOUT: "30000"
   
   # Azure Service Bus Configuration
-  AZURE_SERVICEBUS_NAMESPACE: "korenet-sbus-alias.servicebus.windows.net"
+  AZURE_SERVICEBUS_NAMESPACE: "korenet-servicebus.servicebus.windows.net"
   
   # Hyperledger Fabric Configuration
   FABRIC_NETWORK_NAME: "korenet-network"
@@ -163,7 +163,7 @@ data:
   SQL_ENCRYPT: "true"
 ---
 # DO NOT APPLY — Messaging uses Azure Service Bus only (managed). No in-cluster RabbitMQ.
-# Namespace: korenet-sbus-alias.servicebus.windows.net. Secret: koreconfigsa / ServiceBus-ConnectionString
+# Namespace: korenet-servicebus.servicebus.windows.net. Secret: koreconfigsa / ServiceBus-ConnectionString
 apiVersion: v1
 kind: ConfigMap
 metadata:
@@ -173,5 +173,5 @@ metadata:
     app: servicebus
     component: config
 data:
-  AZURE_SERVICEBUS_NAMESPACE: "korenet-sbus-alias.servicebus.windows.net"
+  AZURE_SERVICEBUS_NAMESPACE: "korenet-servicebus.servicebus.windows.net"
   MESSAGE_BUS_TYPE: "azureServiceBus"

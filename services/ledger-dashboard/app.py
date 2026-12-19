@@ -18,8 +18,8 @@ SHARED_PATH = Path(__file__).resolve().parent.parent / "shared"
 if str(SHARED_PATH) not in sys.path:
     sys.path.insert(0, str(SHARED_PATH))
 import truth_panel  # noqa: E402
-from ai_chat_popout import register as register_ai_chat_popout  # noqa: E402
 
+from ai_chat_popout import register as register_ai_chat_popout  # noqa: E402
 from korenet_auth import register_auth  # noqa: E402
 
 logging.basicConfig(format="%(asctime)s %(levelname)s %(message)s", level=logging.INFO)
@@ -86,9 +86,7 @@ def _validate_board(payload: Any) -> dict[str, Any]:
         if expected_type is int and isinstance(value, bool):
             raise BoardUnavailable(f"Fabric ledger board field {field} is invalid")
         if not isinstance(value, expected_type):
-            raise BoardUnavailable(
-                f"Fabric ledger board field {field} is missing or invalid"
-            )
+            raise BoardUnavailable(f"Fabric ledger board field {field} is missing or invalid")
     if payload["executionMode"].upper() != "SHADOW":
         raise BoardUnavailable("Fabric ledger board is not in SHADOW mode")
     if payload["movementExecuted"]:
@@ -128,8 +126,8 @@ def _metric(label: str, value: Any, note: str) -> str:
     return (
         '<section class="metric">'
         f'<span class="metric-label">{escape(label)}</span>'
-        f"<strong>{escape(str(value))}</strong>"
-        f"<small>{escape(note)}</small>"
+        f'<strong>{escape(str(value))}</strong>'
+        f'<small>{escape(note)}</small>'
         "</section>"
     )
 
@@ -140,9 +138,7 @@ def _board_content(board: dict[str, Any], section: str) -> str:
         [
             _metric("Entries", board["entryCount"], "Persisted shadow records"),
             _metric("Accounts", board["accountCount"], "Distinct shadow account IDs"),
-            _metric(
-                "Transactions", board["transactionCount"], "Observed transaction logs"
-            ),
+            _metric("Transactions", board["transactionCount"], "Observed transaction logs"),
             _metric("Audit Evidence", board["auditEntryCount"], "Immutable audit rows"),
             _metric(
                 "Reconciliations",
@@ -238,9 +234,7 @@ for section_name, section_path in SECTIONS[1:]:
     app.add_url_rule(
         section_path,
         endpoint=f"section_{section_name.lower()}",
-        view_func=lambda name=section_name, path=section_path: _render_board(
-            name, path
-        ),
+        view_func=lambda name=section_name, path=section_path: _render_board(name, path),
     )
 
 
@@ -248,16 +242,10 @@ for section_name, section_path in SECTIONS[1:]:
 def board_api():
     correlation_id = request.headers.get("X-Correlation-ID") or str(uuid.uuid4())
     try:
-        return (
-            jsonify(_load_board(correlation_id)),
-            200,
-            {"X-Correlation-ID": correlation_id},
-        )
+        return jsonify(_load_board(correlation_id)), 200, {"X-Correlation-ID": correlation_id}
     except BoardUnavailable as exc:
         app.logger.error(
-            "ledger board API unavailable correlationId=%s error=%s",
-            correlation_id,
-            exc,
+            "ledger board API unavailable correlationId=%s error=%s", correlation_id, exc
         )
         return (
             jsonify(
@@ -275,10 +263,7 @@ def board_api():
 @app.route("/health")
 @app.route("/health/live")
 def health():
-    # The dashboard only views a SHADOW board and refuses any other mode.
-    return jsonify(
-        {**truth_panel.process_health("ledger-dashboard"), "executionMode": "SHADOW"}
-    )
+    return jsonify(truth_panel.process_health('ledger-dashboard'))
 
 
 @app.route("/health/ready")
@@ -300,16 +285,13 @@ def ready():
             correlation_id,
             exc,
         )
-        return (
-            jsonify(
-                {
-                    "status": "not_ready",
-                    "service": "ledger-dashboard",
-                    "correlationId": correlation_id,
-                }
-            ),
-            503,
-        )
+        return jsonify(
+            {
+                "status": "not_ready",
+                "service": "ledger-dashboard",
+                "correlationId": correlation_id,
+            }
+        ), 503
 
 
 @app.after_request
@@ -320,9 +302,7 @@ def add_security_headers(response):
         "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; "
         "img-src 'self' data:; connect-src 'self'; frame-ancestors 'self'"
     )
-    response.headers["Permissions-Policy"] = (
-        "geolocation=(), microphone=(), camera=(), payment=()"
-    )
+    response.headers["Permissions-Policy"] = "geolocation=(), microphone=(), camera=(), payment=()"
     if response.content_type and "text/html" in response.content_type:
         response.headers["Cache-Control"] = "no-cache, no-store, must-revalidate"
     return response
@@ -339,9 +319,7 @@ register_ai_chat_popout(app, brand="Ledger", service="ledger-dashboard")
 try:
     from korenet_observability import KoreObservability
 
-    KoreObservability(
-        service_name="ledger-dashboard", service_version="78.0.0"
-    ).init_app(app)
+    KoreObservability(service_name="ledger-dashboard", service_version="78.0.0").init_app(app)
 except Exception:
     app.logger.warning("KoreNet observability extension is unavailable")
 

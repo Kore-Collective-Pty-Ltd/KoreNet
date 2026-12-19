@@ -5,25 +5,24 @@ Uses Fabric REST API with LICK authentication for production-grade card operatio
 Executes: Resync -> Initialize with all features enabled
 """
 
-import base64
-import hashlib
-import hmac
 import json
 import os
 import sys
 import time
+import hmac
+import hashlib
+import base64
 import uuid
-from datetime import datetime, timezone
-
 import requests
+from datetime import datetime, timezone
 from azure.identity import DefaultAzureCredential
 from azure.keyvault.secrets import SecretClient
 
-CARD_NUMBER = os.environ["TYME_CARD_NUMBER"]
+CARD_NUMBER = "4847956084075078"
 CARD_LAST4 = "5078"
 CARD_EXPIRY_MONTH = "08"
 CARD_EXPIRY_YEAR = "28"
-CARD_CVV = os.environ["TYME_CARD_CVV"]
+CARD_CVV = "711"
 CARD_HOLDER = "KORE COLLECTIVE"
 CARD_TYPE = "VISA"
 VAULT_ID = "550e8400-e29b-41d4-a716-446655440000"
@@ -75,7 +74,6 @@ def get_lick_headers(body_dict: dict):
         return None
 
     import uuid
-
     headers = {
         "Content-Type": "application/json",
         "x-lick-ts": ts,
@@ -117,7 +115,6 @@ def resync_card_to_ledger():
 
     try:
         import requests
-
         response = requests.post(
             f"{API_BASE_URL}/fabric/card/sync-to-ledger",
             json=sync_payload,
@@ -131,13 +128,11 @@ def resync_card_to_ledger():
             print("✅ Card synced to ledger systems successfully!")
             print(f"📋 Sync ID: {result.get('syncId', 'N/A')}")
             print(f"✓ Synced Systems: {', '.join(result.get('syncedSystems', []))}")
-            print(
-                f"🔗 Blockchain Anchor: {result.get('blockchainAnchorHash', 'N/A')[:16]}..."
-            )
-
-            if result.get("error"):
+            print(f"🔗 Blockchain Anchor: {result.get('blockchainAnchorHash', 'N/A')[:16]}...")
+            
+            if result.get('error'):
                 print(f"⚠️ Partial sync errors: {result.get('error')}")
-
+            
             return True
         else:
             print(f"❌ Failed to sync card: HTTP {response.status_code}")
@@ -181,7 +176,6 @@ def broadcast_card_update():
 
     try:
         import requests
-
         response = requests.post(
             f"{API_BASE_URL}/fabric/card/broadcast-update",
             json=broadcast_payload,
@@ -195,10 +189,10 @@ def broadcast_card_update():
             print("✅ Card update broadcast successfully!")
             print(f"📋 Broadcast ID: {result.get('broadcastId', 'N/A')}")
             print(f"✓ Notified Systems: {', '.join(result.get('notifiedSystems', []))}")
-
-            if result.get("error"):
+            
+            if result.get('error'):
                 print(f"⚠️ Partial broadcast errors: {result.get('error')}")
-
+            
             return True
         else:
             print(f"❌ Failed to broadcast update: HTTP {response.status_code}")
@@ -269,7 +263,6 @@ def initialize_card_production():
 
     try:
         import requests
-
         response = requests.post(
             f"{API_BASE_URL}/fabric/card/initialize",
             json=init_payload,
@@ -285,9 +278,7 @@ def initialize_card_production():
             print(f"✓ Status: {result.get('status', 'ACTIVE')}")
             print(f"✓ Production Mode: {result.get('productionMode', True)}")
             print(f"✓ Features Enabled: {len(result.get('enabledFeatures', []))}")
-            print(
-                f"💰 Balance: {result.get('balance', 0):,.2f} {result.get('currency', 'ZAR')}"
-            )
+            print(f"💰 Balance: {result.get('balance', 0):,.2f} {result.get('currency', 'ZAR')}")
             return True
         else:
             print(f"❌ Failed to initialize card: HTTP {response.status_code}")
@@ -319,7 +310,6 @@ def verify_card_status():
 
     try:
         import requests
-
         response = requests.post(
             f"{API_BASE_URL}/fabric/card/get-details",
             json=verify_payload,
@@ -335,9 +325,7 @@ def verify_card_status():
             print(f"✓ Status: {result.get('status', 'UNKNOWN')}")
             print(f"✓ Is Active: {result.get('isActive', False)}")
             print(f"✓ Is Locked: {result.get('isLocked', False)}")
-            print(
-                f"💰 Balance: {result.get('balance', 0):,.2f} {result.get('currency', 'ZAR')}"
-            )
+            print(f"💰 Balance: {result.get('balance', 0):,.2f} {result.get('currency', 'ZAR')}")
             print(f"🏦 Vault Linked: {result.get('vaultLinked', False)}")
             print(f"🔗 Vault ID: {result.get('vaultId', 'N/A')}")
             return True
@@ -366,27 +354,27 @@ def main():
 
     print("\n📍 Step 1: Resync Card to Ledger Systems")
     resync_success = resync_card_to_ledger()
-
+    
     if not resync_success:
         print("\n⚠️ Resync failed, but continuing with initialization...")
-
+    
     time.sleep(2)
 
     print("\n📍 Step 2: Broadcast Card Update")
     broadcast_success = broadcast_card_update()
-
+    
     if not broadcast_success:
         print("\n⚠️ Broadcast failed, but continuing with initialization...")
-
+    
     time.sleep(2)
 
     print("\n📍 Step 3: Initialize Card with Production Features")
     init_success = initialize_card_production()
-
+    
     if not init_success:
         print("\n❌ Initialization failed")
         return False
-
+    
     time.sleep(2)
 
     print("\n📍 Step 4: Verify Card Status")
@@ -416,6 +404,5 @@ if __name__ == "__main__":
     except Exception as e:
         print(f"\n\n❌ Fatal error: {str(e)}")
         import traceback
-
         traceback.print_exc()
         sys.exit(1)

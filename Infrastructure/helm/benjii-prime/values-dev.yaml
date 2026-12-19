@@ -9,8 +9,9 @@ config:
 
   # Read-only sql-mcp gate — in-cluster ClusterIP (public ingress requires
   # client mTLS the reader does not present). SQL_MCP_URL is read by
-  # SqlMcpReader; SQL_MCP_URL kept for pre-rename images.
+  # SqlMcpReader; POSTGRES_MCP_URL kept for pre-rename images.
   SQL_MCP_URL: "http://mcp-sql.korenet-copilot.svc.cluster.local:8080/mcp"
+  POSTGRES_MCP_URL: "http://mcp-sql.korenet-copilot.svc.cluster.local:8080/mcp"
 featureFlags:
   liveConnectors: false
   breakGlassEnabled: true

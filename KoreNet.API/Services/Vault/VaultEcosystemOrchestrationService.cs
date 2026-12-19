@@ -49,10 +49,9 @@ public sealed class VaultEcosystemOrchestrationService : IVaultEcosystemOrchestr
         var cid = ResolveCorrelationId(correlationId);
         var inv = await GetInventoryAsync(ct);
         var invDict = inv as Dictionary<string, object> ?? new Dictionary<string, object>();
-        var familyCounts = invDict
-            .Where(kvp => kvp.Key != "total")
-            .ToDictionary(kvp => kvp.Key, kvp => CountList(kvp.Value));
-        var inventoryCount = familyCounts.Values.Sum();
+        var royal = invDict.TryGetValue("royal_dragon", out var r) ? CountList(r) : 0;
+        var corporate = invDict.TryGetValue("corporate", out var c) ? CountList(c) : 0;
+        var crypto = invDict.TryGetValue("crypto", out var cr) ? CountList(cr) : 0;
         var probeResults = await ProbeConfiguredHealthAsync(ct);
         var liveProbes = probeResults.Count(p => p.Healthy);
 
@@ -63,11 +62,14 @@ public sealed class VaultEcosystemOrchestrationService : IVaultEcosystemOrchestr
             version = "7.7.7",
             sovereignMode = "ETERNAL_GODMODE",
             gfoCode = "777",
-            status = liveProbes > 0 || inventoryCount > 0 ? "OPERATIONAL" : "DEGRADED",
+            status = liveProbes > 0 || royal + corporate + crypto > 0 ? "OPERATIONAL" : "DEGRADED",
             correlationId = cid,
-            vaultFamilies = familyCounts.ToDictionary(
-                kvp => kvp.Key,
-                kvp => new { count = kvp.Value, status = "REGISTERED" }),
+            vaultFamilies = new
+            {
+                royal_dragon = new { count = royal, status = "REGISTERED" },
+                corporate = new { count = corporate, status = "REGISTERED" },
+                crypto = new { count = crypto, status = "REGISTERED" },
+            },
             korechain = LoadRegistry().Korechain,
             healthProbes = probeResults,
             timestamp = DateTime.UtcNow.ToString("O"),
@@ -76,10 +78,9 @@ public sealed class VaultEcosystemOrchestrationService : IVaultEcosystemOrchestr
 
     public Task<object> GetInventoryAsync(CancellationToken ct = default)
     {
-        var registry = LoadRegistry();
         var royal = LoadRoyalDragonVaults();
         var royalIds = royal.Select(v => v.VaultId).ToHashSet(StringComparer.OrdinalIgnoreCase);
-        var corporateIds = registry.Families.Corporate?.SeedIds ?? Array.Empty<string>();
+        var corporateIds = LoadRegistry().Families.Corporate?.SeedIds ?? Array.Empty<string>();
         var corporate = corporateIds
             .Where(id => !royalIds.Contains(id))
             .Select(id => new { vault_id = id, family = "corporate", mandate = "Corporate", state = "ACTIVE" })
@@ -87,34 +88,18 @@ public sealed class VaultEcosystemOrchestrationService : IVaultEcosystemOrchestr
 
         var crypto = CryptoVaultIds.Select((id, idx) =>
         {
-            var currencies = registry.Families.Crypto?.Currencies ?? Array.Empty<string>();
+            var currencies = LoadRegistry().Families.Crypto?.Currencies ?? Array.Empty<string>();
             var currency = idx < currencies.Length ? currencies[idx] : "CRYPTO";
             return new { vault_id = id, family = "crypto", mandate = $"Crypto {currency}", currency, state = "ACTIVE" };
         }).ToList();
 
-        var declarationFamilies = new Dictionary<string, List<RoyalVaultEntry>>();
-        foreach (var (familyName, family) in new[]
-        {
-            ("royal_vault_amitis", registry.Families.RoyalVaultAmitis),
-            ("omega777_barclays_tokenisation_m1", registry.Families.Omega777BarclaysTokenisationM1),
-        })
-        {
-            var entries = LoadDeclarationFamilyVaults(familyName, family);
-            if (entries.Count > 0)
-                declarationFamilies[familyName] = entries;
-        }
-
-        var inventory = new Dictionary<string, object>
+        return Task.FromResult<object>(new Dictionary<string, object>
         {
             ["royal_dragon"] = royal,
             ["corporate"] = corporate,
             ["crypto"] = crypto,
-        };
-        foreach (var family in declarationFamilies)
-            inventory[family.Key] = family.Value;
-        inventory["total"] = royal.Count + corporate.Count + crypto.Count
-            + declarationFamilies.Values.Sum(entries => entries.Count);
-        return Task.FromResult<object>(inventory);
+            ["total"] = royal.Count + corporate.Count + crypto.Count,
+        });
     }
 
     public async Task<object> ValidateAsync(
@@ -380,66 +365,6 @@ public sealed class VaultEcosystemOrchestrationService : IVaultEcosystemOrchestr
         return results;
     }
 
-    private List<RoyalVaultEntry> LoadDeclarationFamilyVaults(
-        string familyName,
-        DeclarationFamilyYaml? family)
-    {
-        if (family?.ConfigRef is not string configRef
-            || !configRef.StartsWith("config/vaults/", StringComparison.Ordinal)
-            || configRef.Contains("..", StringComparison.Ordinal))
-            return new List<RoyalVaultEntry>();
-
-        var relative = configRef.Replace('/', Path.DirectorySeparatorChar);
-        var path = Path.Combine(_environment.ContentRootPath, relative);
-        if (!File.Exists(path))
-            path = Path.Combine(_environment.ContentRootPath, "..", relative);
-        if (!File.Exists(path))
-            return new List<RoyalVaultEntry>();
-
-        var deserializer = new DeserializerBuilder()
-            .WithNamingConvention(UnderscoredNamingConvention.Instance)
-            .IgnoreUnmatchedProperties()
-            .Build();
-
-        VaultDeclarationDocument? doc;
-        try
-        {
-            doc = deserializer.Deserialize<VaultDeclarationDocument>(File.ReadAllText(path));
-        }
-        catch (Exception ex)
-        {
-            _logger.LogWarning(ex, "Vault declaration family {Family} could not be parsed from {ConfigRef}", familyName, configRef);
-            return new List<RoyalVaultEntry>();
-        }
-
-        var entries = doc?.Vaults?
-            .Where(v => !string.IsNullOrWhiteSpace(v.VaultId))
-            .Select(v => new RoyalVaultEntry
-            {
-                VaultId = v.VaultId!,
-                Family = familyName,
-                Mandate = v.Role ?? family.Purpose ?? family.Type,
-                Role = v.Role,
-                Currency = v.Currency,
-                State = v.State ?? "DECLARED",
-            })
-            .ToList() ?? new List<RoyalVaultEntry>();
-
-        if (entries.Count == 0 && !string.IsNullOrWhiteSpace(doc?.Wallet?.WalletId))
-        {
-            entries.Add(new RoyalVaultEntry
-            {
-                VaultId = doc!.Wallet!.WalletId!,
-                Family = familyName,
-                Mandate = family.Type ?? family.Purpose,
-                Currency = family.Asset,
-                State = doc.Wallet.Status ?? family.Status ?? "DECLARED",
-            });
-        }
-
-        return entries;
-    }
-
     private List<RoyalVaultEntry> LoadRoyalDragonVaults()
     {
         var path = Path.Combine(_environment.ContentRootPath, "config", "vaults", "royal-dragon-vault-cluster.yaml");
@@ -584,39 +509,6 @@ public sealed class VaultEcosystemOrchestrationService : IVaultEcosystemOrchestr
     {
         public CorporateFamilyYaml? Corporate { get; set; }
         public CryptoFamilyYaml? Crypto { get; set; }
-        public DeclarationFamilyYaml? RoyalVaultAmitis { get; set; }
-        public DeclarationFamilyYaml? Omega777BarclaysTokenisationM1 { get; set; }
-    }
-
-    private sealed class DeclarationFamilyYaml
-    {
-        public string? ConfigRef { get; set; }
-        public string? Type { get; set; }
-        public string? Purpose { get; set; }
-        public string? VaultClass { get; set; }
-        public string? Bank { get; set; }
-        public string? Asset { get; set; }
-        public string? Status { get; set; }
-    }
-
-    private sealed class VaultDeclarationDocument
-    {
-        public List<DeclarationVaultYaml>? Vaults { get; set; }
-        public DeclarationWalletYaml? Wallet { get; set; }
-    }
-
-    private sealed class DeclarationVaultYaml
-    {
-        public string? VaultId { get; set; }
-        public string? Role { get; set; }
-        public string? Currency { get; set; }
-        public string? State { get; set; }
-    }
-
-    private sealed class DeclarationWalletYaml
-    {
-        public string? WalletId { get; set; }
-        public string? Status { get; set; }
     }
 
     private sealed class CorporateFamilyYaml

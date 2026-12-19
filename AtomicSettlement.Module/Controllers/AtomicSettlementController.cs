@@ -53,23 +53,6 @@ public class AtomicSettlementController : ControllerBase
         return Ok(result);
     }
 
-    // Escrow surface used by crossing execution (Common.Fabric CrossingEscrowGate).
-    [HttpPost("escrow/lock")]
-    public async Task<IActionResult> LockEscrowAsync([FromBody] LockFundsRequestDto request, CancellationToken ct)
-        => Ok(await _service.LockFundsAsync(request, ct));
-
-    [HttpPost("escrow/verify")]
-    public async Task<IActionResult> VerifyEscrowAsync([FromBody] VerifyLockRequestDto request, CancellationToken ct)
-        => Ok(await _service.VerifyLockAsync(request, ct));
-
-    [HttpPost("escrow/settle")]
-    public async Task<IActionResult> SettleEscrowAsync([FromBody] SettleAtomicRequestDto request, CancellationToken ct)
-        => Ok(await _service.SettleAsync(request, ct));
-
-    [HttpPost("escrow/{lockId}/rollback")]
-    public async Task<IActionResult> RollbackEscrowAsync([FromRoute] string lockId, [FromBody] EscrowRollbackRequest request, CancellationToken ct)
-        => Ok(await _service.RollbackAsync(lockId, request.Reason, request.CorrelationId, ct));
-
     [HttpGet("swaps/{swapId}")]
     public async Task<IActionResult> GetSwapAsync([FromRoute] string swapId)
     {
@@ -92,5 +75,3 @@ public class AtomicSettlementController : ControllerBase
         return healthy ? Ok(new { status = "healthy", version = "7.7.7" }) : StatusCode(503);
     }
 }
-
-public record EscrowRollbackRequest(string Reason, string CorrelationId);

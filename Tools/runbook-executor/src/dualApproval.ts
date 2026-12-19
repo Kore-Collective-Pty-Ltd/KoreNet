@@ -76,14 +76,14 @@ export async function verifyDualApproval(
   }
 
   const maker = await verifyApprovalEnvelope(
-    makerEnvelope, authorities, nonceStore, context, receiptSigner, { consumeNonce: false, position: 'maker' },
+    makerEnvelope, authorities, nonceStore, context, receiptSigner, { consumeNonce: false },
   );
   if (!maker.allowed) {
     return { allowed: false, reason: `MAKER_${maker.reason}`, detail: maker.detail };
   }
 
   const checker = await verifyApprovalEnvelope(
-    checkerEnvelope, authorities, nonceStore, context, receiptSigner, { consumeNonce: false, position: 'checker' },
+    checkerEnvelope, authorities, nonceStore, context, receiptSigner, { consumeNonce: false },
   );
   if (!checker.allowed) {
     return { allowed: false, reason: `CHECKER_${checker.reason}`, detail: checker.detail };

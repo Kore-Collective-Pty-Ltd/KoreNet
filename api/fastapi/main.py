@@ -683,22 +683,6 @@ async def sanctions_check(
 
 
 # Monitoring Endpoints
-# Monitoring Endpoints
-@app.get("/api/v1/health", tags=["Monitoring"])
-async def api_v1_health_check():
-    """Kubernetes probe target served locally.
-
-    Probes must never depend on upstream proxy health; a failure in the
-    upstream chain previously cascaded into readiness failure.
-    """
-    return {
-        "status": "healthy",
-        "version": "7.7.7",
-        "timestamp": datetime.now(timezone.utc).isoformat(),
-        "environment": "Production",
-    }
-
-
 @app.get("/health", tags=["Monitoring"])
 async def health_check():
     """Check system health status"""
