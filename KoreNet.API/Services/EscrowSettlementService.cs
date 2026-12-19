@@ -1193,12 +1193,20 @@ namespace KoreNet.API.Services
             EscrowSettlementResult result,
             CancellationToken ct)
         {
-            var recipients = new List<string>
+            var recipients = new List<string>();
+            // Optional ops recipients from configuration — comma-separated
+            // (Notifications:EscrowRecipients). The former hardcoded
+            // treasury@/legal@/compliance@korenet.cloud addresses do not exist
+            // in the tenant; every initiation send produced an NDR storm.
+            var configured = _configuration["Notifications:EscrowRecipients"];
+            if (!string.IsNullOrWhiteSpace(configured))
             {
-                "treasury@korenet.cloud",
-                "legal@korenet.cloud",
-                "compliance@korenet.cloud"
-            };
+                foreach (var addr in configured.Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries))
+                {
+                    if (addr.Contains('@') && !recipients.Contains(addr, StringComparer.OrdinalIgnoreCase))
+                        recipients.Add(addr);
+                }
+            }
             // Notify the actual roster signers — they are the ones who must act.
             foreach (var signer in EscrowSignerRoster.Load(_configuration, _logger))
             {
