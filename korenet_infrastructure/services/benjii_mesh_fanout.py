@@ -798,10 +798,27 @@ class MeshFanout:
             "configured": bool(fabric.get("configured")),
             "ok": bool(fabric.get("ok")),
         }
-        for key in ("reason", "error", "correlationId"):
+        for key in ("reason", "error", "correlationId", "lane"):
             value = fabric.get(key)
             if value is not None:
                 out[key] = str(value)[:240]
+        mirror_table = fabric.get("mirrorTable")
+        if isinstance(mirror_table, dict):
+            # already privacy-safe by construction: written flag + bounded
+            # reason only — raw memory text is never present in either field.
+            out["mirrorTable"] = {
+                "written": bool(mirror_table.get("written")),
+                **(
+                    {"reason": str(mirror_table.get("reason"))[:240]}
+                    if mirror_table.get("reason")
+                    else {}
+                ),
+                **(
+                    {"lane": str(mirror_table.get("lane"))[:32]}
+                    if mirror_table.get("lane")
+                    else {}
+                ),
+            }
         return out
 
     def fan_out_batch(
