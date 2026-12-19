@@ -2,6 +2,7 @@ enabled: true
 replicaCount: 1
 image:
   repository: korenetsacr.azurecr.io/korenet-lick
+  digest: "sha256:6ca0fdd25e220f05ab0315a16b20438e5870baa029ecf91c189ccbca9b4f8467"
   tag: "77.7.7"
   pullPolicy: Always
 service:

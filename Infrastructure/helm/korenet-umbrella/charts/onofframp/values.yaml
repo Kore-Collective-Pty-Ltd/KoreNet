@@ -2,6 +2,7 @@ enabled: true
 replicaCount: 1
 image:
   repository: korenetsacr.azurecr.io/onofframp
+  digest: "sha256:0fbcad34dda18b17e756b15eea9d0c3b2a182ee5eac6b654f643c817330ca272"
   tag: "20261127-wave27"
   pullPolicy: Always
 service:

@@ -1,6 +1,7 @@
 replicaCount: 1
 image:
   repository: korenetsacr.azurecr.io/mlg-anomaly-hunt
+  digest: "sha256:437d370305d47c9c9fd9c1fab07e10475537215c350828932e663f09c1ccdb43"
   tag: "77.7.7"
   pullPolicy: Always
 imagePullSecrets:

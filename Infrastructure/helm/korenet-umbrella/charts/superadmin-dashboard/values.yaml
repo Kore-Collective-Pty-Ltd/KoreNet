@@ -2,6 +2,7 @@ enabled: true
 replicaCount: 1
 image:
   repository: korenetsacr.azurecr.io/superadmin-dashboard
+  digest: "sha256:e175d01761ff974a27f38ecd6e0602701d5251b40f3f5876927ee68d5e74a2d4"
   pullPolicy: Always
   tag: "svc-jwt-20261027"
 imagePullSecrets:
