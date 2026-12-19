@@ -689,3 +689,19 @@ watchdog:
     annotations:
       azure.workload.identity/client-id: 2438044d-cb48-4287-8883-88cab2736873
       azure.workload.identity/use: "true"
+
+# G-P1-006 ingress ownership: these subcharts rendered ingresses for hosts an
+# older, separately deployed ingress owns (nginx serves the oldest claimant, so
+# they never received traffic). Owner decision 2026-12-19: keep the live owners.
+onekore:
+  ingress:
+    enabled: false
+monetary-v2-evidence:
+  ingress:
+    enabled: false
+quantum-handshake:
+  ingress:
+    enabled: false
+quest-dashboard:
+  ingress:
+    enabled: false
