@@ -139,7 +139,6 @@ nodes:
     connector: PARTIAL — BankZeroConnector (H2H SFTP statement reader, registered); fails closed until Bank Zero issues BANK_ZERO_STATEMENT_SFTP_* + host key (KV placeholders BANK-ZERO-* PENDING)
     subscription: bankzero-supernode
     status: PENDING_INTEGRATION
-<<<<<<< origin/main
   rmb:
     vault: RMB_ZAR_CORRIDOR (treasury acct 62890547123, SOV-RMB-ZAR-62890547123)
     nodes: [korenet.bank-rail.rmb, bankface.rmb, edge.rmb]
@@ -201,5 +200,3 @@ nodes:
     ledgerAccounts: []
     status: PENDING_INTEGRATION
     blocker: API agreement and bank-issued credentials not evidenced
-=======
->>>>>>> e825439803fa980310c513c4d8e9dcba54a47a0f

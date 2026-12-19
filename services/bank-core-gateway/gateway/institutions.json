@@ -2179,7 +2179,6 @@
         "vaultId": "SBZAZAJJ-TENANT-ACC-003273865-OVEX",
         "accountName": "OVEX - Standard Bank acct 003273865 branch 051001",
         "accountType": "CUSTOMER"
-<<<<<<< origin/main
       },
       "421058796": {
         "vaultId": "SBZAZAJJ-TENANT-ACC-421058796",
@@ -2200,8 +2199,6 @@
         "vaultId": "SBZAZAJJ-TENANT-ACC-KORENET-NOSTRO-EUR",
         "accountName": "KoreNet nostro EUR at Standard Bank",
         "accountType": "OPERATING"
-=======
->>>>>>> e825439803fa980310c513c4d8e9dcba54a47a0f
       }
     }
   },
@@ -2408,7 +2405,7 @@
         "accountName": "Kore Chain (Pty) Ltd",
         "accountType": "PLATINUM BUSINESS ACCOUNT"
       },
-      "6250012345": {
+      "62890547123": {
         "vaultId": "OMEGA777-NOSTRO-FIRNZAJJ-ZAR",
         "accountName": "FNB ZAR Nostro (Omega777)",
         "accountType": "NOSTRO"
@@ -2468,27 +2465,6 @@
         "accountName": "FNB ZAR Nostro (Omega777)",
         "accountType": "NOSTRO"
       }
-    },
-    "vaultLinkages": {
-      "OMEGA777-NOSTRO-FIRNZAJJ-ZAR": {
-        "linkageSemantics": "EVIDENCE_UNITY_ONLY",
-        "metadataOnly": true,
-        "postingRouteAuthority": "accounts[accountRef].vaultId",
-        "linkedAccounts": [
-          {
-            "accountRef": "6250012345",
-            "linkageRole": "PRIMARY_NOSTRO",
-            "pairingId": "PAIR-OMG777-FNB-NOSTRO-001",
-            "postingRouteVaultId": "OMEGA777-NOSTRO-FIRNZAJJ-ZAR"
-          },
-          {
-            "accountRef": "62792142095",
-            "linkageRole": "TREASURY_EVIDENCE",
-            "pairingId": "PAIR-OMG777-FNB-TREASURY-001",
-            "postingRouteVaultId": "FIRNZAJJ-TENANT-ACC-62792142095"
-          }
-        ]
-      }
     }
   },
   "grindrod": {
@@ -2533,14 +2509,11 @@
         "vaultId": "IVESZAJJ-TENANT-ACC-5002325848603",
         "accountName": "Investec Bank Limited Operating 5002325848603",
         "accountType": "OPERATING"
-<<<<<<< origin/main
       },
       "KORENET-NOSTRO-ZAR": {
         "vaultId": "IVESZAJJ-TENANT-ACC-KORENET-NOSTRO-ZAR",
         "accountName": "KoreNet nostro account - ZAR nostro opened by KoreNet for investec",
         "accountType": "OPERATING"
-=======
->>>>>>> e825439803fa980310c513c4d8e9dcba54a47a0f
       }
     }
   },
@@ -3935,19 +3908,18 @@
       },
       "SMBCJPJT-PAIRED-ALLOC-210": {
         "vaultId": "SMBC-ACC-SMBCJPJT-PAIRED-ALLOC-210",
-        "accountName": "Marine Foundation Account — CSRB Sovereign Perpetual Grant Vault ALLOC-210",
+        "accountName": "Marine Foundation Account â€” CSRB Sovereign Perpetual Grant Vault ALLOC-210",
         "accountType": "SOVEREIGN_GRANT_VAULT"
       },
       "SMBCJPJT-PAIRED-ALLOC-211": {
         "vaultId": "SMBC-ACC-SMBCJPJT-PAIRED-ALLOC-211",
-        "accountName": "Marine Foundation Account — CSRB Sovereign Perpetual Grant Vault ALLOC-211",
+        "accountName": "Marine Foundation Account â€” CSRB Sovereign Perpetual Grant Vault ALLOC-211",
         "accountType": "SOVEREIGN_GRANT_VAULT"
       },
       "4108061": {
         "vaultId": "SMBC-ACC-4108061",
-        "accountName": "Marine Foundation — SMBC Head Office (branch 200) Joint Escrow Receiving Account",
+        "accountName": "Marine Foundation â€” SMBC Head Office (branch 200) Joint Escrow Receiving Account",
         "accountType": "BENEFICIARY-RECEIVING"
-<<<<<<< origin/main
       },
       "KORENET-NOSTRO-JPY": {
         "vaultId": "SMBCJPJT-TENANT-ACC-KORENET-NOSTRO-JPY",
@@ -3988,8 +3960,6 @@
         "vaultId": "SMBCJPJT-ACC-GENODEF1MIB-NOSTRO-EUR",
         "accountName": "Raiffeisenbank EUR nostro held at SMBC",
         "accountType": "NOSTRO"
-=======
->>>>>>> e825439803fa980310c513c4d8e9dcba54a47a0f
       }
     }
   },

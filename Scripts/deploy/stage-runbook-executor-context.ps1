@@ -228,7 +228,6 @@ $scriptFiles = @(
     "Scripts/rb_audit_topic_capacity_repair_001.py",
     "Scripts/rb_infrastructure_events_capacity_repair_001.py",
     "Scripts/rb_globalpipelines_rollout_001.py",
-    "Scripts/rb_fleet_life_wave2_rollout_001.py",
     "Scripts/rb_tier_one_trading_image_build_001.py",
     "Scripts/rb_korepulse_image_build_001.py",
     "Scripts/rb_korepulse_rollout_001.py",
@@ -253,7 +252,6 @@ $scriptFiles = @(
     "Scripts/rb_standardbank_edge_letsencrypt_001.py",
     "Scripts/rb_admin_ingress_duplicate_cleanup_001.py",
     "Scripts/rb_koreoracle_repair_001.py",
-    "Scripts/rb_cronjob_suspend_ungated_writer_001.py",
     "Scripts/rb_ledgergraph_mssql_001.py",
     "Scripts/rb_crm_sql_schema_align_001.py",
     "Scripts/rb_pcf_state_schema_prepare_001.py",
@@ -414,11 +412,8 @@ Copy-RepoPath "db/migrations/2026_10_08_ledger_graph_materialization_mssql.sql"
 Copy-RepoPath "services/crm-portal/migrations/002_crm_prod_alignment.sql"
 Copy-RepoPath "services/crm-portal/migrations/004_crm_pnr_go_live_anchor.sql"
 Copy-RepoPath "services/crm-portal/migrations/005_crm_oauth_ephemera.sql"
-<<<<<<< origin/main
 Copy-RepoPath "services/crm-portal/migrations/007_crm_card_no_cvv_full_pan.sql"
 Copy-RepoPath "services/crm-portal/migrations/008_crm_payroll_employees_id_default.sql"
-=======
->>>>>>> e825439803fa980310c513c4d8e9dcba54a47a0f
 Copy-RepoPath "services/crm-portal/tools/crm_parity.py"
 Copy-RepoPath "services/crm-portal/main_schema.py"
 Copy-RepoPath "services/crm-portal/main_schema_contract.json"
@@ -433,10 +428,6 @@ Copy-RepoPath "infra/agent-registry/agents.yaml"
 Copy-RepoPath "ops/ingress/crm.korenet.cloud.yaml"
 Copy-RepoPath "deploy/k8s/ingress/korenet-kcm1.ingress.json"
 Copy-RepoPath "deploy/k8s/globalpipelines/deployment.yaml"
-Copy-RepoPath "deploy/k8s/livinci-orchestrator.yaml"
-Copy-RepoPath "deploy/k8s/qsm-relay.yaml"
-Copy-RepoPath "services/teams-inbound-responder/k8s/deployment.yaml"
-Copy-RepoPath "config/runbooks/RB-FLEET-LIFE-WAVE2-ROLLOUT-001.yaml"
 Copy-RepoPath "deploy/k8s/mcp-korevaults" -Recurse
 Copy-RepoPath "services/koretreasury/k8s.yaml"
 Copy-RepoPath "deploy/omega10/treasury-os/k8s.yaml"
@@ -533,7 +524,6 @@ Copy-RepoPath "config/runbooks/RB-SBS-ESWATINI-EDGE-MSSQL-BOOTSTRAP-001.yaml"
 Copy-RepoPath "config/runbooks/RB-SA-BANK-EDGE-MSSQL-INFRA-001.yaml"
 Copy-RepoPath "config/runbooks/RB-MICROSOFT-FABRIC-MSSQL-ROLLOUT-001.yaml"
 Copy-RepoPath "config/runbooks/RB-ADMIN-INGRESS-DUPLICATE-CLEANUP-001.yaml"
-Copy-RepoPath "config/runbooks/RB-CRONJOB-SUSPEND-UNGATED-WRITER-001.yaml"
 Copy-RepoPath "config/runbooks/RB-CRM-MAIL-SENDER-PROVISION-001.yaml"
 Copy-RepoPath "config/runbooks/RB-KOREBANK-PAYROLL-INGRESS-CONSOLIDATE-001.yaml"
 Copy-RepoPath "config/runbooks/RB-KOREBANK-PAYROLL-RELEASE-ROLLOUT-001.yaml"

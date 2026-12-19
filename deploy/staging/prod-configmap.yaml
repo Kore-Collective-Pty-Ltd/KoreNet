@@ -6,15 +6,9 @@ items:
     SQL_SERVER: sql-korenet-staging-eus2.database.windows.net
     SQL_PORT: '1433'
     REDIS_HOST: korenet-redis.redis.cache.windows.net
-<<<<<<< origin/main
     REDIS_PORT: "6380"
     REDIS_SSL: "true"
     SERVICEBUS_NAMESPACE: korenet-sbus-alias.servicebus.windows.net
-=======
-    REDIS_PORT: '6380'
-    REDIS_SSL: 'true'
-    SERVICEBUS_NAMESPACE: korenet-servicebus.servicebus.windows.net
->>>>>>> e825439803fa980310c513c4d8e9dcba54a47a0f
     SERVICEBUS_QUEUE_AUDIT: audit
     SERVICEBUS_QUEUE_DLQ: dlq
     SERVICEBUS_QUEUE_LICK_RECOVERY: lick-recovery
@@ -24,11 +18,8 @@ items:
   kind: ConfigMap
   metadata:
     annotations:
-<<<<<<< origin/main
       kubectl.kubernetes.io/last-applied-configuration: |
         {"apiVersion":"v1","data":{"POSTGRES_DATABASE":"korenet_fabric","POSTGRES_HOST":"korenetprog.postgres.database.azure.com","POSTGRES_PORT":"5432","REDIS_HOST":"korenet-redis.redis.cache.windows.net","REDIS_PORT":"6380","REDIS_SSL":"true","SERVICEBUS_NAMESPACE":"korenet-sbus-alias.servicebus.windows.net","SERVICEBUS_QUEUE_AUDIT":"audit","SERVICEBUS_QUEUE_DLQ":"dlq","SERVICEBUS_QUEUE_LICK_RECOVERY":"lick-recovery","SERVICEBUS_QUEUE_NOTIFICATIONS":"notifications","SERVICEBUS_QUEUE_SETTLEMENTS":"settlements","SERVICEBUS_QUEUE_TRANSACTIONS":"transactions"},"kind":"ConfigMap","metadata":{"annotations":{},"name":"azure-servicebus-config","namespace":"default"}}
-=======
->>>>>>> e825439803fa980310c513c4d8e9dcba54a47a0f
       meta.helm.sh/release-name: korenet
       meta.helm.sh/release-namespace: default
     labels:
@@ -3618,7 +3609,6 @@ items:
 - apiVersion: v1
   data:
     config: placeholder
-<<<<<<< origin/main
     secrets.json: |
       {
         "database": {
@@ -3642,12 +3632,6 @@ items:
     annotations:
       kubectl.kubernetes.io/last-applied-configuration: |
         {"apiVersion":"v1","data":{"secrets.json":"{\n  \"database\": {\n    \"host\": \"korenetprog.postgres.database.azure.com\",\n    \"port\": 5432,\n    \"database\": \"korenet\",\n    \"user\": \"${POSTGRES_USER}\",\n    \"ssl\": true\n  },\n  \"redis\": {\n    \"host\": \"korenet-redis.redis.cache.windows.net\",\n    \"port\": 6380,\n    \"ssl\": true\n  },\n  \"servicebus\": {\n    \"namespace\": \"korenet-sbus-alias.servicebus.windows.net\"\n  }\n}\n"},"kind":"ConfigMap","metadata":{"annotations":{},"name":"koredoctor-config","namespace":"default"}}
-=======
-    secrets.json: "{\n  \"database\": {\n    \"host\": \"sql-korenet-staging-eus2.database.windows.net\",\n    \"port\": 5432,\n    \"database\": \"korenet\",\n    \"user\": \"${SQL_USER}\",\n    \"ssl\": true\n  },\n  \"redis\": {\n    \"host\": \"korenet-redis.redis.cache.windows.net\",\n    \"port\": 6380,\n    \"ssl\": true\n  },\n  \"servicebus\": {\n    \"namespace\": \"korenet-servicebus.servicebus.windows.net\"\n  }\n}\n"
-  kind: ConfigMap
-  metadata:
-    annotations:
->>>>>>> e825439803fa980310c513c4d8e9dcba54a47a0f
       meta.helm.sh/release-name: korenet
       meta.helm.sh/release-namespace: default
     labels:
@@ -4086,17 +4070,10 @@ items:
     namespace: default
 - apiVersion: v1
   data:
-<<<<<<< origin/main
     ACB_ENABLED: "true"
     AFRA_ENABLED: "true"
     AZURE_SERVICEBUS_FQDN: korenet-sbus-alias.servicebus.windows.net
     BINDER_ENABLED: "true"
-=======
-    ACB_ENABLED: 'true'
-    AFRA_ENABLED: 'true'
-    AZURE_SERVICEBUS_FQDN: korenet-servicebus.servicebus.windows.net
-    BINDER_ENABLED: 'true'
->>>>>>> e825439803fa980310c513c4d8e9dcba54a47a0f
     BINDER_FORMAT: CINEMATIC_PDF
     BINDER_STYLE: SOVEREIGN_GENESIS
     BINDER_VOLUMES: '33'
@@ -4135,11 +4112,8 @@ items:
   kind: ConfigMap
   metadata:
     annotations:
-<<<<<<< origin/main
       kubectl.kubernetes.io/last-applied-configuration: |
         {"apiVersion":"v1","data":{"ACB_ENABLED":"true","AFRA_ENABLED":"true","AZURE_SERVICEBUS_FQDN":"korenet-sbus-alias.servicebus.windows.net","BINDER_ENABLED":"true","BINDER_FORMAT":"CINEMATIC_PDF","BINDER_STYLE":"SOVEREIGN_GENESIS","BINDER_VOLUMES":"33","BIS_BASEL_V_ENABLED":"true","BOA_ENABLED":"true","FABRIC_DATA_URL":"http://fabric-data.korenet.svc:50051","FLOW_ENABLED":"true","FLOW_MODE":"FULL_EXECUTION","FLOW_PHASES":"11","FLOW_STEPS":"333","GATEWAY_ENABLED":"true","GENESIS_ENGINES":"7","GENESIS_INTEGRATIONS":"4","GENESIS_MODE":"SOVEREIGN","GENESIS_REGULATORS":"5","GENESIS_STEPS":"333","GENESIS_VERSION":"7.7.7","GENESIS_VOLUMES":"33","IDENTITY_EXTRUSION_ENABLED":"true","KRPT_ENABLED":"true","KRPT_URL":"http://krpt.korenet.svc:8080","LEDGER_ORACLE_ENABLED":"true","LIQUID_FIELD_ENABLED":"true","OMNIVIEW_ENABLED":"true","OMNIVIEW_URL":"http://omniview.korenet.svc:8080","POSTGRES_HOST":"korenetprog.postgres.database.azure.com","RAIL_SYMMETRY_ENABLED":"true","REDIS_HOST":"korenet-redis.redis.cache.windows.net","REGULATOR_MULTIFRAME_ENABLED":"true","SARB_ENABLED":"true","SENTINEL_ENABLED":"true","SENTINEL_URL":"http://sentinel.korenet.svc:8080","UNIVERSAL_VISIBILITY_ENABLED":"true","UVLICK_ENABLED":"true","UVLICK_URL":"http://lick.korenet.svc:8080"},"kind":"ConfigMap","metadata":{"labels":{"app.kubernetes.io/instance":"korenet","app.kubernetes.io/managed-by":"Helm","app.kubernetes.io/name":"jpm-genesis","app.kubernetes.io/part-of":"korenet","app.kubernetes.io/version":"7.7.7","genesis.korenet.cloud/mode":"sovereign","genesis.korenet.cloud/version":"7.7.7","helm.sh/chart":"jpm-genesis-7.7.7"},"name":"korenet-jpm-genesis-config","namespace":"default"}}
-=======
->>>>>>> e825439803fa980310c513c4d8e9dcba54a47a0f
       meta.helm.sh/release-name: korenet
       meta.helm.sh/release-namespace: default
     labels:
@@ -4254,28 +4228,16 @@ items:
     namespace: default
 - apiVersion: v1
   data:
-<<<<<<< origin/main
     bryan-maiden-standard-treasury-pairing.yaml: "\n# Bryan Maiden CEO signature account -> Standard Bank sovereign treasury (CoreLedger)\nversion: \"1.0.0\"\npairingId: BRYAN-MAIDEN-STD-TREASURY-001\nsignatory:\n  name: Bryan Maiden\n  role: CEO\n  authority: Bryan Maiden CEO\nsignatureAccount:\n  accountId: KORE-OPS-1-STD\n  accountNumber: \"000411071\"\n  bank: Standard Bank of South Africa\n  swiftCode: SBZAZAJJ\n  currency: ZAR\n  status: ACTIVE\ntreasuryAccount:\n  accountId: SOV-SBZAZAJJ-421058796\n  accountNumber: \"421058796\"\n  vaultId: STANDBANK_ZAR_CORRIDOR\n  ssiRef: KORE-STD-SETTLEMENT-ZAR-001\n  accountTier: SOVEREIGN_CORRIDOR\n  status: ACTIVE\npairing:\n  direction: SIGNATURE_TO_TREASURY\n  settlementMode: T+0\n  sweepEnabled: true\n  autoReconciliation: true\n  coreLedgerEndpoint: /api/v1/admin/treasury/link-account\n  vaultPairingConfig: config/vaults/sovereign-four-bank-vault-pairing.yaml\n"
     emergency-payroll-sovereign-vault-pairing.yaml: "# Emergency Payroll - Hub-and-Corridor Sovereign Vault Pairing\n# Pairing rule: PRIMARY -> CORRIDOR -> EMPLOYEE (no vault-to-vault loops)\nversion: \"1.0.0\"\npairingId: EMERGENCY-PAYROLL-SOVEREIGN-VAULT-001\nmode: FAIL_CLOSED\ntag: EMERGENCY\n\nvaults:\n  - vault_id: FNB_ZAR_NOMFC_PRIMARY\n    currency: ZAR\n    role: payroll_origin\n    state: ACTIVE\n    entity: The 4one7 Movement NPO\n    trading_as: NOMFC\n    ssi_ref: KORE-FNB-TREASURY-ZAR-001\n    bank_name: First National Bank\n    bic: FIRNZAJJ\n    account_ref: \"62792142095\"\n\n  - vault_id: STANDBANK_ZAR_CORRIDOR\n    currency: ZAR\n    role: payroll_execution_corridor\n    state: ACTIVE\n    ssi_ref: KORE-STD-SETTLEMENT-ZAR-001\n    swift_bic: SBZAZAJJ\n    bank_name: Standard Bank\n    account_ref: \"420069298\"\n    rails:\n      - RTGS\n      - EFT\n    kip_onboarding_required: true\n    bankProvision:\n      status: BANK_CHANNEL_PROVISIONED\n      nostro_ref: NOSTRO-STD-ZAR-001\n\
       \      liquidity_pool_id: POOL-SBZAZAJJ\n      open_banking_sync: true\n      overdraft_limit_zar: 50000000\n      provisioned_at_utc: \"2026-05-20T12:00:00Z\"\n      evidence_ref: deployments/sovereign_evidence/kip_standard_bank/KIP-STD-20260520-FDD9E4B3\n      bank_channel_ack_required: true\n\n  - vault_id: ABSAZAJJ_CORRIDOR\n    currency: ZAR\n    role: payroll_execution_corridor\n    state: ACTIVE\n    ssi_ref: KORE-ABSA-SETTLEMENT-ZAR-001\n    swift_bic: ABSAZAJJ\n    bank_name: Absa Bank\n    account_ref: \"4110296083\"\n    rails:\n      - RTGS\n      - EFT\n    kip_onboarding_required: true\n    bankProvision:\n      status: BANK_CHANNEL_PROVISIONED\n      nostro_ref: NOSTRO-ABSA-ZAR-001\n      liquidity_pool_id: POOL-ABSAZAJJ\n      open_banking_sync: true\n      overdraft_limit_zar: 50000000\n      provisioned_at_utc: \"2026-05-21T13:08:00Z\"\n      evidence_ref: deployments/sovereign_evidence/fnb_absa_provision/provision-backfill-SOV-ABSA-SIGNOFF-20260521.json\n      bank_channel_ack_required:\
-=======
-    bryan-maiden-standard-treasury-pairing.yaml: "\n# Bryan Maiden CEO signature account -> Standard Bank sovereign treasury (CoreLedger)\nversion: \"1.0.0\"\npairingId: BRYAN-MAIDEN-STD-TREASURY-001\nsignatory:\n  name: Bryan Maiden\n  role: CEO\n  authority: Bryan Maiden CEO\nsignatureAccount:\n  accountId: KORE-OPS-1-STD\n  accountNumber: \"000411071\"\n  bank: Standard Bank of South Africa\n  swiftCode: SBZAZAJJ\n  currency: ZAR\n  status: ACTIVE\ntreasuryAccount:\n  accountId: \"\"\n  accountNumber: \"\"\n  vaultId: STANDBANK_ZAR_CORRIDOR\n  ssiRef: KORE-STD-SETTLEMENT-ZAR-001\n  accountTier: SOVEREIGN_CORRIDOR\n  status: ACTIVE\npairing:\n  direction: SIGNATURE_TO_TREASURY\n  settlementMode: T+0\n  sweepEnabled: true\n  autoReconciliation: true\n  coreLedgerEndpoint: /api/v1/admin/treasury/link-account\n  vaultPairingConfig: config/vaults/sovereign-four-bank-vault-pairing.yaml\n"
-    emergency-payroll-sovereign-vault-pairing.yaml: "# Emergency Payroll - Hub-and-Corridor Sovereign Vault Pairing\n# Pairing rule: PRIMARY -> CORRIDOR -> EMPLOYEE (no vault-to-vault loops)\nversion: \"1.0.0\"\npairingId: EMERGENCY-PAYROLL-SOVEREIGN-VAULT-001\nmode: FAIL_CLOSED\ntag: EMERGENCY\n\nvaults:\n  - vault_id: FNB_ZAR_NOMFC_PRIMARY\n    currency: ZAR\n    role: payroll_origin\n    state: ACTIVE\n    entity: The 4one7 Movement NPO\n    trading_as: NOMFC\n    ssi_ref: KORE-FNB-TREASURY-ZAR-001\n    bank_name: First National Bank\n    bic: FIRNZAJJ\n    account_ref: \"62792142095\"\n\n  - vault_id: STANDBANK_ZAR_CORRIDOR\n    currency: ZAR\n    role: payroll_execution_corridor\n    state: ACTIVE\n    ssi_ref: KORE-STD-SETTLEMENT-ZAR-001\n    swift_bic: SBZAZAJJ\n    bank_name: Standard Bank\n    account_ref: \"420069298\"\n    rails:\n      - RTGS\n      - EFT\n    kip_onboarding_required: true\n    bankProvision:\n      status: BANK_CHANNEL_PROVISIONED\n      nostro_ref: NOSTRO-STD-ZAR-001\n\
-      \      liquidity_pool_id: POOL-SBZAZAJJ\n      open_banking_sync: false\n      overdraft_limit_zar: 50000000\n      provisioned_at_utc: \"2026-05-20T12:00:00Z\"\n      evidence_ref: deployments/sovereign_evidence/kip_standard_bank/KIP-STD-20260520-FDD9E4B3\n      bank_channel_ack_required: true\n\n  - vault_id: ABSAZAJJ_CORRIDOR\n    currency: ZAR\n    role: payroll_execution_corridor\n    state: ACTIVE\n    ssi_ref: KORE-ABSA-SETTLEMENT-ZAR-001\n    swift_bic: ABSAZAJJ\n    bank_name: Absa Bank\n    account_ref: \"4110296083\"\n    rails:\n      - RTGS\n      - EFT\n    kip_onboarding_required: true\n    bankProvision:\n      status: BANK_CHANNEL_PROVISIONED\n      nostro_ref: NOSTRO-ABSA-ZAR-001\n      liquidity_pool_id: POOL-ABSAZAJJ\n      open_banking_sync: false\n      overdraft_limit_zar: 50000000\n      provisioned_at_utc: \"2026-05-21T13:08:00Z\"\n      evidence_ref: deployments/sovereign_evidence/fnb_absa_provision/provision-backfill-SOV-ABSA-SIGNOFF-20260521.json\n      bank_channel_ack_required:\
->>>>>>> e825439803fa980310c513c4d8e9dcba54a47a0f
       \ true\n\n  - vault_id: CITIUS33_CORRIDOR\n    currency: USD\n    role: international_corridor\n    state: ACTIVE\n    ssi_ref: KORE-CITI-TREASURY-USD-001\n    swift_bic: CITIUS33\n    bank_name: Citibank\n    account_ref: \"10958274\"\n    treasury_account_id: SOV-CITIUS33-10958274\n    rails:\n      - FEDWIRE\n      - SWIFT_GPI\n    liquidity_pool_id: POOL-CITIUS33\n    overdraft_limit_usd: 100000000\n\nhubToCorridor:\n  pairing_id: EMERGENCY-PAYROLL-SOVEREIGN-VAULT-001\n  from_vault_id: FNB_ZAR_NOMFC_PRIMARY\n  to_vault_id: STANDBANK_ZAR_CORRIDOR\n  direction: HUB_TO_CORRIDOR\n  settlement_mode: T+0\n  sender_bic: FIRNZAJJ\n  receiver_bic: SBZAZAJJ\n  sender_ssi_ref: KORE-FNB-TREASURY-ZAR-001\n  receiver_ssi_ref: KORE-STD-SETTLEMENT-ZAR-001\n  prefund_mode: PAYROLL_TOTAL\n  require_hub_active: true\n  require_corridor_provisioned: true\n\npairingChain:\n  - step: 1\n    from: FNB_ZAR_NOMFC_PRIMARY\n    to: STANDBANK_ZAR_CORRIDOR\n    direction: HUB_TO_CORRIDOR\n    settlement_mode:\
       \ T+0\n  - step: 2\n    from: STANDBANK_ZAR_CORRIDOR\n    to: EMPLOYEE_ACCOUNT\n    direction: CORRIDOR_TO_BENEFICIARY\n    settlement_mode: T+0\n    require_bank_ack: true\n\nchannels:\n  payroll: payroll-channel\n  vault: vault-channel\n  settlement: settlement-channel\n  compliance: compliance-channel\n  notification: notification-channel\n  iban_amd: iban-amd-delivery-channel\n\nexecution:\n  mode: AUTOMATED\n  operatorHandoverRequired: false\n  parallelTier: PARALLEL_30\n  parallelConcurrency: 30\n  parallelFailFast: true\n\nwaypoints:\n  - waypoint_id: WP-KIP\n    phase: KIP_ONBOARDING\n    agent: KIP.Agent\n    channel: vault-channel\n    api_step: kip-onboarding\n  - waypoint_id: WP-HUB\n    phase: HUB_TO_CORRIDOR\n    agent: VaultOrchestrator.Agent\n    channel: vault-channel\n    api_step: hub-to-corridor-settle\n  - waypoint_id: WP-INIT\n    phase: INITIATE\n    agent: PayrollOrchestrator.Agent\n    channel: payroll-channel\n  - waypoint_id: WP-COMP\n    phase: VALIDATE\n\
       \    agent: Compliance.Agent\n    channel: compliance-channel\n  - waypoint_id: WP-LOCK\n    phase: LOCK\n    agent: PayLockX.Agent\n    channel: vault-channel\n  - waypoint_id: WP-AUTH\n    phase: AUTHORISE\n    agent: PayrollOrchestrator.Agent\n    channel: payroll-channel\n  - waypoint_id: WP-TREAS\n    phase: ORCHESTRATE\n    agent: TreasuryOrchestrator.Agent\n    channel: settlement-channel\n  - waypoint_id: WP-VPAIR\n    phase: VAULT_PAIRING\n    agent: VaultOrchestrator.Agent\n    channel: vault-channel\n    api_step: vault-pairing-verify\n  - waypoint_id: WP-MT199\n    phase: MT199_ADVICE\n    agent: PayrollOrchestrator.Agent\n    channel: settlement-channel\n    api_step: mt199\n  - waypoint_id: WP-BANK-ACK\n    phase: BANK_CHANNEL_ACK\n    agent: KIP.Agent\n    channel: settlement-channel\n    api_step: ack-chain-validate\n  - waypoint_id: WP-DISP\n    phase: DISPATCH\n    agent: PayrollOrchestrator.Agent\n    channel: settlement-channel\n    api_step: rtgs-samos\n  - waypoint_id:\
       \ WP-SETT\n    phase: SETTLEMENT\n    agent: TreasuryOrchestrator.Agent\n    channel: settlement-channel\n  - waypoint_id: WP-RECON\n    phase: RECONCILE\n    agent: KIP.Agent\n    channel: settlement-channel\n    api_step: kip-reconcile\n  - waypoint_id: WP-AUDIT\n    phase: AUDIT\n    agent: Audit.Agent\n    channel: compliance-channel\n    api_step: korechain-anchor\n\nfailClosed:\n  - insufficient_payroll_funds\n  - employee_account_mismatch\n  - missing_quorum_approval\n  - standard_bank_not_reconciled\n  - missing_bank_ack\n  - kip_handshake_failed\n  - ledger_drift_detected\n  - missing_account_attestation\n  - corridor_not_provisioned\n  - hub_not_active\n\nrails:\n  za_local:\n    country: ZA\n    currency: ZAR\n    rail: SAMOS_RTGS\n    settlementMethod: RTGS\n    clearingSystem: SAMOS\n    settlementCycle: T+0\n\nauthorisers:\n  ceo: Bryan Maiden\n  cfo_primary: Zaheer Sheikh\n  cfo_alternate: Buddy Ford\n  process_ack: Guy Vandal Ops\n"
-<<<<<<< origin/main
     sovereign-four-bank-vault-pairing.yaml: "\n# Sovereign four-bank hub/corridor vault pairing (SBZAZAJJ, FIRNZAJJ, ABSAZAJJ, CITIUS33)\n# Pattern: emergency-payroll-sovereign-vault-pairing.yaml - payroll hub FNB -> corridor banks\nversion: \"1.0.0\"\npairingId: SOVEREIGN-FOUR-BANK-VAULT-PAIRING-001\nmode: FAIL_CLOSED\ntag: SOVEREIGN_GLOBAL\n\nvaults:\n  - vault_id: FNB_ZAR_NOMFC_PRIMARY\n    currency: ZAR\n    role: payroll_origin\n    state: ACTIVE\n    entity: The 4one7 Movement NPO\n    trading_as: NOMFC\n    ssi_ref: KORE-FNB-TREASURY-ZAR-001\n    bank_name: First National Bank\n    bic: FIRNZAJJ\n    account_ref: \"62792142095\"\n    corridor_id: FIRNZAJJ_CORRIDOR\n    liquidity_pool_id: POOL-FIRNZAJJ\n\n  - vault_id: STANDBANK_ZAR_CORRIDOR\n    currency: ZAR\n    role: payroll_execution_corridor\n    state: ACTIVE\n    ssi_ref: KORE-STD-SETTLEMENT-ZAR-001\n    swift_bic: SBZAZAJJ\n    bank_name: Standard Bank\n    account_ref: \"421058796\"\n    treasury_account_id: SOV-SBZAZAJJ-421058796\n\
       \    rails:\n      - RTGS\n      - EFT\n    liquidity_pool_id: POOL-SBZAZAJJ\n    overdraft_limit_zar: 50000000\n\n  - vault_id: ABSAZAJJ_CORRIDOR\n    currency: ZAR\n    role: settlement_corridor\n    state: ACTIVE\n    ssi_ref: KORE-ABSA-SETTLEMENT-ZAR-001\n    swift_bic: ABSAZAJJ\n    bank_name: Absa Bank\n    account_ref: \"4110296083\"\n    rails:\n      - RTGS\n      - EFT\n    liquidity_pool_id: POOL-ABSAZAJJ\n    overdraft_limit_zar: 50000000\n\n  - vault_id: CITIUS33_CORRIDOR\n    currency: USD\n    role: international_corridor\n    state: ACTIVE\n    ssi_ref: KORE-CITI-TREASURY-USD-001\n    swift_bic: CITIUS33\n    bank_name: Citibank\n    account_ref: \"10958274\"\n    treasury_account_id: SOV-CITIUS33-10958274\n    rails:\n      - FEDWIRE\n      - SWIFT_GPI\n    liquidity_pool_id: POOL-CITIUS33\n    overdraft_limit_usd: 100000000\n\nhubToCorridors:\n  - pairing_id: SOVEREIGN-FOUR-BANK-VAULT-PAIRING-001\n    from_vault_id: FNB_ZAR_NOMFC_PRIMARY\n    to_vault_id: STANDBANK_ZAR_CORRIDOR\n\
       \    direction: HUB_TO_CORRIDOR\n    settlement_mode: T+0\n    sender_bic: FIRNZAJJ\n    receiver_bic: SBZAZAJJ\n  - pairing_id: SOVEREIGN-FOUR-BANK-VAULT-PAIRING-001\n    from_vault_id: FNB_ZAR_NOMFC_PRIMARY\n    to_vault_id: ABSAZAJJ_CORRIDOR\n    direction: HUB_TO_CORRIDOR\n    settlement_mode: T+0\n    sender_bic: FIRNZAJJ\n    receiver_bic: ABSAZAJJ\n\ncoreLedgerPairing:\n  signatoryName: Bryan Maiden\n  signatureAccountId: KORE-OPS-1-STD\n  signatureAccountNumber: \"000411071\"\n  treasuryAccountId: SOV-SBZAZAJJ-421058796\n  treasuryAccountNumber: \"421058796\"\n  treasuryVaultId: STANDBANK_ZAR_CORRIDOR\n  swiftCode: SBZAZAJJ\n  linkMode: TREASURY_SIGNATURE_PAIR\n  apiStep: /api/v1/admin/treasury/link-account\n\nrails:\n  za_local:\n    rail: SAMOS_RTGS\n    settlementMethod: RTGS\n    clearingSystem: SAMOS\n    settlementCycle: T+0\n\nauthorisers:\n  ceo: Bryan Maiden\n  cfo_primary: Zaheer Sheikh\n  four_signatory_quorum: Vector Zulu 4-signatory\n  bank_officers: welcome_pack_officer_1_and_2\n"
-=======
-    sovereign-four-bank-vault-pairing.yaml: "\n# Sovereign four-bank hub/corridor vault pairing (SBZAZAJJ, FIRNZAJJ, ABSAZAJJ, CITIUS33)\n# Pattern: emergency-payroll-sovereign-vault-pairing.yaml - payroll hub FNB -> corridor banks\nversion: \"1.0.0\"\npairingId: SOVEREIGN-FOUR-BANK-VAULT-PAIRING-001\nmode: FAIL_CLOSED\ntag: SOVEREIGN_GLOBAL\n\nvaults:\n  - vault_id: FNB_ZAR_NOMFC_PRIMARY\n    currency: ZAR\n    role: payroll_origin\n    state: ACTIVE\n    entity: The 4one7 Movement NPO\n    trading_as: NOMFC\n    ssi_ref: KORE-FNB-TREASURY-ZAR-001\n    bank_name: First National Bank\n    bic: FIRNZAJJ\n    account_ref: \"62792142095\"\n    corridor_id: FIRNZAJJ_CORRIDOR\n    liquidity_pool_id: POOL-FIRNZAJJ\n\n  - vault_id: STANDBANK_ZAR_CORRIDOR\n    currency: ZAR\n    role: payroll_execution_corridor\n    state: ACTIVE\n    ssi_ref: KORE-STD-SETTLEMENT-ZAR-001\n    swift_bic: SBZAZAJJ\n    bank_name: Standard Bank\n    account_ref: \"\"\n    treasury_account_id: \"\"\n\
-      \    rails:\n      - RTGS\n      - EFT\n    liquidity_pool_id: POOL-SBZAZAJJ\n    overdraft_limit_zar: 50000000\n\n  - vault_id: ABSAZAJJ_CORRIDOR\n    currency: ZAR\n    role: settlement_corridor\n    state: ACTIVE\n    ssi_ref: KORE-ABSA-SETTLEMENT-ZAR-001\n    swift_bic: ABSAZAJJ\n    bank_name: Absa Bank\n    account_ref: \"4110296083\"\n    rails:\n      - RTGS\n      - EFT\n    liquidity_pool_id: POOL-ABSAZAJJ\n    overdraft_limit_zar: 50000000\n\n  - vault_id: CITIUS33_CORRIDOR\n    currency: USD\n    role: international_corridor\n    state: ACTIVE\n    ssi_ref: KORE-CITI-TREASURY-USD-001\n    swift_bic: CITIUS33\n    bank_name: Citibank\n    account_ref: \"10958274\"\n    treasury_account_id: SOV-CITIUS33-10958274\n    rails:\n      - FEDWIRE\n      - SWIFT_GPI\n    liquidity_pool_id: POOL-CITIUS33\n    overdraft_limit_usd: 100000000\n\nhubToCorridors:\n  - pairing_id: SOVEREIGN-FOUR-BANK-VAULT-PAIRING-001\n    from_vault_id: FNB_ZAR_NOMFC_PRIMARY\n    to_vault_id: STANDBANK_ZAR_CORRIDOR\n\
-      \    direction: HUB_TO_CORRIDOR\n    settlement_mode: T+0\n    sender_bic: FIRNZAJJ\n    receiver_bic: SBZAZAJJ\n  - pairing_id: SOVEREIGN-FOUR-BANK-VAULT-PAIRING-001\n    from_vault_id: FNB_ZAR_NOMFC_PRIMARY\n    to_vault_id: ABSAZAJJ_CORRIDOR\n    direction: HUB_TO_CORRIDOR\n    settlement_mode: T+0\n    sender_bic: FIRNZAJJ\n    receiver_bic: ABSAZAJJ\n\ncoreLedgerPairing:\n  signatoryName: Bryan Maiden\n  signatureAccountId: KORE-OPS-1-STD\n  signatureAccountNumber: \"000411071\"\n  treasuryAccountId: \"\"\n  treasuryAccountNumber: \"\"\n  treasuryVaultId: STANDBANK_ZAR_CORRIDOR\n  swiftCode: SBZAZAJJ\n  linkMode: TREASURY_SIGNATURE_PAIR\n  apiStep: /api/v1/admin/treasury/link-account\n\nrails:\n  za_local:\n    rail: SAMOS_RTGS\n    settlementMethod: RTGS\n    clearingSystem: SAMOS\n    settlementCycle: T+0\n\nauthorisers:\n  ceo: Bryan Maiden\n  cfo_primary: Zaheer Sheikh\n  four_signatory_quorum: Vector Zulu 4-signatory\n  bank_officers: welcome_pack_officer_1_and_2\n"
->>>>>>> e825439803fa980310c513c4d8e9dcba54a47a0f
   kind: ConfigMap
   metadata:
     annotations:
@@ -4840,15 +4802,9 @@ items:
     SQL_PORT: '1433'
     SQL_ENCRYPT: require
     REDIS_HOST: korenet-redis.redis.cache.windows.net
-<<<<<<< origin/main
     REDIS_PORT: "6380"
     REDIS_SSL: "true"
     SERVICEBUS_NAMESPACE: korenet-sbus-alias.servicebus.windows.net
-=======
-    REDIS_PORT: '6380'
-    REDIS_SSL: 'true'
-    SERVICEBUS_NAMESPACE: korenet-servicebus.servicebus.windows.net
->>>>>>> e825439803fa980310c513c4d8e9dcba54a47a0f
     SERVICEBUS_QUEUE_AUDIT: audit
     SERVICEBUS_QUEUE_DLQ: dlq
     SERVICEBUS_QUEUE_LICK_RECOVERY: lick-recovery
@@ -4858,11 +4814,8 @@ items:
   kind: ConfigMap
   metadata:
     annotations:
-<<<<<<< origin/main
       kubectl.kubernetes.io/last-applied-configuration: |
         {"apiVersion":"v1","data":{"POSTGRES_DATABASE":"lickdb","POSTGRES_HOST":"korenetprog.postgres.database.azure.com","POSTGRES_PORT":"5432","POSTGRES_SSL_MODE":"require","REDIS_HOST":"korenet-redis.redis.cache.windows.net","REDIS_PORT":"6380","REDIS_SSL":"true","SERVICEBUS_NAMESPACE":"korenet-sbus-alias.servicebus.windows.net","SERVICEBUS_QUEUE_AUDIT":"audit","SERVICEBUS_QUEUE_DLQ":"dlq","SERVICEBUS_QUEUE_LICK_RECOVERY":"lick-recovery","SERVICEBUS_QUEUE_NOTIFICATIONS":"notifications","SERVICEBUS_QUEUE_SETTLEMENTS":"settlements","SERVICEBUS_QUEUE_TRANSACTIONS":"transactions"},"kind":"ConfigMap","metadata":{"annotations":{},"name":"lick-azure-config","namespace":"default"}}
-=======
->>>>>>> e825439803fa980310c513c4d8e9dcba54a47a0f
       meta.helm.sh/release-name: lick
       meta.helm.sh/release-namespace: default
     labels:

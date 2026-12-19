@@ -338,11 +338,7 @@ class ComprehensiveCardResyncProduction:
         capitec_card_details = {
             "cardNumber": "4916000013075456",
             "expiryDate": "12/27",
-<<<<<<< origin/main
             "cvv": "***",
-=======
-            "cvv": "123",
->>>>>>> e825439803fa980310c513c4d8e9dcba54a47a0f
             "cardholderName": "KORE COLLECTIVE (PTY)LTD",
             "cardType": "visa",
             "vaultLinked": True,
@@ -512,15 +508,9 @@ class ComprehensiveCardResyncProduction:
         print("=" * 60)
 
         wise_card_details = {
-<<<<<<< origin/main
             "cardNumber": "459661XXXXXX0722",
             "expiryDate": "09/30",
             "cvv": "***",
-=======
-            "cardNumber": "4596610082220722",
-            "expiryDate": "09/30",
-            "cvv": "828",
->>>>>>> e825439803fa980310c513c4d8e9dcba54a47a0f
             "cardholderName": "ZAHEER SHEIKH",
             "cardType": "visa",
             "vaultLinked": True,
@@ -601,15 +591,9 @@ class ComprehensiveCardResyncProduction:
         print("=" * 60)
 
         tyme_card_details = {
-<<<<<<< origin/main
             "cardNumber": "484795XXXXXX5208",
             "expiryDate": "04/28",
             "cvv": "***",
-=======
-            "cardNumber": "4847956008115208",
-            "expiryDate": "04/28",
-            "cvv": "482",
->>>>>>> e825439803fa980310c513c4d8e9dcba54a47a0f
             "cardholderName": "MORRISON BANK CUSTOMER",
             "cardType": "visa",
             "vaultLinked": True,
@@ -689,15 +673,9 @@ class ComprehensiveCardResyncProduction:
         print("=" * 60)
 
         sarah_card_details = {
-<<<<<<< origin/main
             "cardNumber": "446616XXXXXX6824",
             "expiryDate": "09/30",
             "cvv": "***",
-=======
-            "cardNumber": "4466166301626824",
-            "expiryDate": "09/30",
-            "cvv": "828",
->>>>>>> e825439803fa980310c513c4d8e9dcba54a47a0f
             "cardholderName": "SARAH BETH THOMPSON",
             "represents": "Infinite Power Systems, LLC",
             "cardType": "visa",
@@ -778,15 +756,9 @@ class ComprehensiveCardResyncProduction:
         print("=" * 60)
 
         bw_card_details = {
-<<<<<<< origin/main
             "cardNumber": "400738XXXXXX9972",
             "expiryDate": "11/28",
             "cvv": "***",
-=======
-            "cardNumber": "4007380665859972",
-            "expiryDate": "11/28",
-            "cvv": "005",
->>>>>>> e825439803fa980310c513c4d8e9dcba54a47a0f
             "cardholderName": "BW Maiden",
             "cardType": "business_debit",
             "vaultLinked": True,
@@ -866,15 +838,9 @@ class ComprehensiveCardResyncProduction:
         print("=" * 60)
 
         ej_card_details = {
-<<<<<<< origin/main
             "cardNumber": "470724XXXXXX5186",
             "expiryDate": "10/25",
             "cvv": "***",
-=======
-            "cardNumber": "4707245003275186",
-            "expiryDate": "10/25",
-            "cvv": "456",
->>>>>>> e825439803fa980310c513c4d8e9dcba54a47a0f
             "cardholderName": "ABD E JOUBERT",
             "cardType": "fnb_private_wealth_debit",
             "vaultLinked": True,

@@ -120,7 +120,6 @@ namespace KoreNet.API.Controllers
                     return Accepted(new { received = true, matched = false, rtnClass });
                 }
 
-<<<<<<< origin/main
                 var scopeErrors = ValidateRtnEvidenceScope(request!, transfer);
                 if (scopeErrors.Count != 0)
                 {
@@ -144,17 +143,6 @@ namespace KoreNet.API.Controllers
                         rtnClass,
                         errors = scopeErrors
                     });
-=======
-                // Compare supplied evidence to the existing instruction, never
-                // replace the instruction's economics or established UETR.
-                if ((request!.Amount.HasValue && request.Amount.Value != transfer.Amount)
-                    || (!string.IsNullOrWhiteSpace(request.Currency) && !string.Equals(request.Currency.Trim(), transfer.Currency, StringComparison.OrdinalIgnoreCase))
-                    || (!string.IsNullOrWhiteSpace(transfer.Uetr) && !string.IsNullOrWhiteSpace(request.Uetr)
-                        && !string.Equals(transfer.Uetr, request.Uetr, StringComparison.OrdinalIgnoreCase)))
-                {
-                    await _auditTrail.LogAsync("SettlementCallback_RtnEvidence_Conflict", new { request.CorrelationId, transfer.TransferId, reason = "Instruction evidence mismatch" });
-                    return Conflict(new { error = "RTN evidence does not match instruction; reconciliation required" });
->>>>>>> e825439803fa980310c513c4d8e9dcba54a47a0f
                 }
 
                 EarlyAckReleaseResult? releaseOutcome = null;
@@ -180,7 +168,6 @@ namespace KoreNet.API.Controllers
                     }
                     catch (Exception ex)
                     {
-<<<<<<< origin/main
                         ledgerPostingError = ex.Message;
                         _logger.LogError(ex, "Settlement ledger posting failed for {TransferId}", transfer.TransferId);
                         await _auditTrail.LogAsync("SettlementCallback_RtnLedgerPostingFailed", new
@@ -190,10 +177,6 @@ namespace KoreNet.API.Controllers
                             error = ex.Message,
                             correlationId = request.CorrelationId
                         });
-=======
-                        ledgerPostingError = $"{ex.GetType().Name}: settlement legs not posted";
-                        _logger.LogWarning(ex, "Settlement leg posting failed for {TransferId}", transfer.TransferId);
->>>>>>> e825439803fa980310c513c4d8e9dcba54a47a0f
                     }
 
                     // Escrow-side anchor — failure here must not swallow the bank
@@ -228,7 +211,6 @@ namespace KoreNet.API.Controllers
                     }
                     catch (Exception ex)
                     {
-<<<<<<< origin/main
                         ledgerPostingError = ex.Message;
                         _logger.LogError(ex, "Settlement reversal posting failed for {TransferId}", transfer.TransferId);
                         await _auditTrail.LogAsync("SettlementCallback_RtnLedgerPostingFailed", new
@@ -238,10 +220,6 @@ namespace KoreNet.API.Controllers
                             error = ex.Message,
                             correlationId = request.CorrelationId
                         });
-=======
-                        ledgerPostingError = $"{ex.GetType().Name}: reversal legs not posted";
-                        _logger.LogWarning(ex, "Reversal leg posting failed for {TransferId}", transfer.TransferId);
->>>>>>> e825439803fa980310c513c4d8e9dcba54a47a0f
                     }
 
                     await ProjectSafelyAsync(
@@ -293,7 +271,6 @@ namespace KoreNet.API.Controllers
                     try
                     {
                         await _ledgerPostings.RecordPostingAcceptanceAsync(
-<<<<<<< origin/main
                             transfer, ack.KoreId, ack.Uetr, ack.NodeId, ack.BankId, ct);
                     }
                     catch (Exception ex)
@@ -307,15 +284,6 @@ namespace KoreNet.API.Controllers
                             error = ex.Message,
                             correlationId = request.CorrelationId
                         });
-=======
-                            transfer, request.KoreId, request.Uetr ?? transfer.Uetr,
-                            request.NodeId, request.BankId ?? request.BankCode, ct);
-                    }
-                    catch (Exception ex)
-                    {
-                        ledgerPostingError = $"{ex.GetType().Name}: posting acceptance not recorded";
-                        _logger.LogWarning(ex, "Posting-acceptance recording failed for {TransferId}", transfer.TransferId);
->>>>>>> e825439803fa980310c513c4d8e9dcba54a47a0f
                     }
 
                     await ProjectSafelyAsync(

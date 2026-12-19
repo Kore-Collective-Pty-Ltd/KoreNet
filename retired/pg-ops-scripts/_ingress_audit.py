@@ -80,13 +80,7 @@ def analyze_deploy(dp):
 
     redis = "redis" in blob
     pg = any(k in blob for k in ["postgres", "postgresql", "pg_connection", "pgconnection", "npgsql", "pg_host", "database_url"])
-<<<<<<< origin/main
     pg_azure = "postgres.database.azure.com" in blob or "azure" in blob and pg
-=======
-    # An Azure-hosted Postgres hostname always contains both "postgres" and
-    # "azure", so this single predicate covers it without naming the host.
-    pg_azure = "azure" in blob and pg
->>>>>>> e825439803fa980310c513c4d8e9dcba54a47a0f
     inmem = "in-memory" in blob or "inmemory" in blob or "memory_store" in blob
     img = images[0] if images else ""
     low = img.lower()
