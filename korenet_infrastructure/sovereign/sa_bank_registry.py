@@ -56,7 +56,6 @@ SA_BANKS: List[SaBankSpec] = [
         edge_node_id="edge-standardbank-southafricanorth",
         pairing_yaml="config/vaults/sovereign-activated-corridor-vault-pairing.yaml",
         account_profile_yaml="config/accounts/standard-bank.yaml",
-        treasury_stub=True,
         shared_bic_note="Treasury account removed pending re-onboarding; corridor must fail closed until a replacement is authorised.",
     ),
     SaBankSpec(
