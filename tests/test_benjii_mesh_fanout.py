@@ -362,3 +362,76 @@ def test_fanout_batch_returns_privacy_safe_plane_evidence():
     serialized = json.dumps(evidence)
     assert "sensitive memory text" not in serialized
     assert "echo" not in serialized
+
+
+def test_knowledge_graph_plane_targets_ekg_ingest_contract():
+    """The knowledge-graph plane must target the real omega10 EKG write API."""
+    calls: List[Dict[str, Any]] = []
+
+    def fake(url, payload, headers, timeout):
+        calls.append({"url": url, "payload": payload})
+        return {"ingested": 1}
+
+    fo = MeshFanout(transport=fake, env={"KNOWLEDGE_GRAPH_URL": "http://ekg.local"})
+    out = fo.fan_out(_entry(text="corridor ZAR liquidity thinning"))
+    assert out["synced"] == 1
+    assert calls[0]["url"] == "http://ekg.local/api/v1/ekg/ingest"
+    snap = calls[0]["payload"]
+    # EKG GraphSnapshot shape: nodes/edges/capturedAt (extra correlationId ignored
+    # by the receiver's extra="ignore" model config).
+    assert isinstance(snap["nodes"], list) and len(snap["nodes"]) == 1
+    assert snap["edges"] == []
+    assert "capturedAt" in snap
+    node = snap["nodes"][0]
+    assert node["id"].startswith("memory:")
+    assert node["type"] == "TOPIC"
+    assert node["source"] == "benjii-mesh-fanout"
+    assert "benjii-memory" in node["labels"]
+    props = node["properties"]
+    assert props["text"] == "corridor ZAR liquidity thinning"
+    assert props["koreId"]
+    assert len(props["textSha256"]) == 64
+    assert "updatedAt" in node
+
+
+def test_fanout_attaches_fleet_service_token_when_secret_present():
+    """KORENET_JWT_SECRET present -> HS256 service token on plane calls."""
+    import jwt as pyjwt
+
+    calls: List[Dict[str, Any]] = []
+
+    def fake(url, payload, headers, timeout):
+        calls.append({"headers": headers})
+        return {"ok": True}
+
+    secret = "test-fleet-jwt-secret-key-material"
+    fo = MeshFanout(
+        transport=fake,
+        env={"KNOWLEDGE_GRAPH_URL": "http://ekg.local", "KORENET_JWT_SECRET": secret},
+    )
+    fo.fan_out(_entry())
+    auth = calls[0]["headers"].get("Authorization", "")
+    assert auth.startswith("Bearer ")
+    claims = pyjwt.decode(
+        auth[len("Bearer ") :],
+        secret,
+        algorithms=["HS256"],
+        options={"verify_aud": False},
+    )
+    assert claims["iss"] == "korenet.cloud"
+    assert claims["aud"] == "api.korenet.cloud"
+    assert claims["sub"] == "korenet-infrastructure-mesh-fanout"
+    assert claims["exp"] - claims["iat"] == 300
+
+
+def test_fanout_no_authorization_header_without_jwt_secret():
+    """Absent secret means no token — never a fabricated one."""
+    calls: List[Dict[str, Any]] = []
+
+    def fake(url, payload, headers, timeout):
+        calls.append({"headers": headers})
+        return {"ok": True}
+
+    fo = MeshFanout(transport=fake, env={"KNOWLEDGE_GRAPH_URL": "http://ekg.local"})
+    fo.fan_out(_entry())
+    assert "Authorization" not in calls[0]["headers"]
