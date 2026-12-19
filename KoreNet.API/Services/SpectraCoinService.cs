@@ -18,7 +18,7 @@ namespace KoreNet.API.Services
         Task<string> GetAccessTokenAsync(CancellationToken ct = default);
         Task<SpectraCoinOrderResult> CreateOrderAsync(string payCurrency, decimal payAmount, string receiveCurrency, string callbackUrl, string description, CancellationToken ct = default);
         Task<SpectraCoinOrderStatus> GetOrderStatusAsync(string merchantApiId, string orderId, CancellationToken ct = default);
-        Task<SpectraCoinWithdrawalResult> WithdrawCryptoAsync(string accountId, string currencyCode, string networkCode, string toAddress, decimal amount, CancellationToken ct = default);
+        Task<SpectraCoinWithdrawalResult> WithdrawCryptoAsync(string accountId, string currencyCode, string networkCode, string toAddress, decimal amount, string? approvalRequestId = null, string? transactionId = null, CancellationToken ct = default);
         Task<SpectraCoinAccount[]> GetAccountsAsync(CancellationToken ct = default);
         Task<SpectraCoinExchangeRate> GetExchangeRateAsync(string fromCurrency, string toCurrency, CancellationToken ct = default);
     }
@@ -45,6 +45,7 @@ namespace KoreNet.API.Services
         private readonly string? _merchantApiId;
         private readonly string? _apiKey;
         private readonly string? _apiSecret;
+        private readonly ICryptoWithdrawalApprovalGate _approvalGate;
 
         // Simple in-memory token cache
         private string? _cachedToken;
@@ -54,11 +55,13 @@ namespace KoreNet.API.Services
         private const int TokenRefreshBufferSeconds = 60;
 
         public SpectraCoinService(HttpClient httpClient, ILogger<SpectraCoinService> logger,
-            IAuditTrail auditTrail, IConfiguration configuration)
+            IAuditTrail auditTrail, IConfiguration configuration,
+            ICryptoWithdrawalApprovalGate approvalGate)
         {
             _httpClient = httpClient;
             _logger = logger;
             _auditTrail = auditTrail;
+            _approvalGate = approvalGate;
             _baseUrl = (configuration["Blockchain:Spectrocoin:BaseUrl"]
                 ?? Environment.GetEnvironmentVariable("SPECTROCOIN_BASE_URL")
                 ?? "https://spectrocoin.com/api/public").TrimEnd('/');
@@ -228,17 +231,57 @@ namespace KoreNet.API.Services
             };
         }
 
-        /// <summary>Withdraw crypto from SpectraCoin account to an on-chain address.</summary>
+        /// <summary>
+        /// Withdraw crypto from a SpectraCoin account to an on-chain address.
+        /// Sits behind the same maker-checker gate as the vault relay: the
+        /// approval must match account, asset, network, amount and destination
+        /// exactly and is consumed before SpectraCoin is contacted. A refused
+        /// gate throws <see cref="CryptoWithdrawalApprovalRefusedException"/> —
+        /// nothing is sent.
+        /// </summary>
         public async Task<SpectraCoinWithdrawalResult> WithdrawCryptoAsync(string accountId,
             string currencyCode, string networkCode, string toAddress, decimal amount,
+            string? approvalRequestId = null, string? transactionId = null,
             CancellationToken ct = default)
         {
             _logger.LogInformation("SpectraCoin: withdrawal {Amount} {Currency}/{Network} → {Address}",
                 amount, currencyCode, networkCode, toAddress);
 
-            var token = await GetAccessTokenAsync(ct);
             var acctId = accountId ?? _accountId
                 ?? throw new InvalidOperationException("SpectraCoin AccountId not configured.");
+
+            // Exchange credentials are validated before an approval is consumed —
+            // a misconfigured deployment must not burn a maker-checker approval.
+            if (string.IsNullOrEmpty(_clientId) || string.IsNullOrEmpty(_clientSecret))
+                throw new InvalidOperationException(
+                    "SpectraCoin ClientId/ClientSecret not configured. Set Blockchain:Spectrocoin:ClientId and Blockchain:Spectrocoin:ClientSecret.");
+
+            var gateDecision = await _approvalGate.AuthorizeAndConsumeAsync(
+                new CryptoWithdrawalApprovalClaim(
+                    approvalRequestId,
+                    acctId,
+                    CryptoWithdrawalApprovalGate.NormalizeAsset(currencyCode),
+                    amount,
+                    toAddress,
+                    transactionId ?? string.Empty,
+                    CryptoWithdrawalApprovalGate.NormalizeNetwork(networkCode),
+                    CryptoWithdrawalApprovalGate.SpectraCoinVenue),
+                ct);
+            if (!gateDecision.Authorized)
+            {
+                await _auditTrail.LogAsync("SpectraCoin.WithdrawalApprovalRefused", new
+                {
+                    approvalRequestId = gateDecision.ApprovalRequestId,
+                    code = gateDecision.Code,
+                    accountId = acctId,
+                    currencyCode,
+                    networkCode,
+                    amount
+                });
+                throw new CryptoWithdrawalApprovalRefusedException(gateDecision);
+            }
+
+            var token = await GetAccessTokenAsync(ct);
 
             var payload = JsonSerializer.Serialize(new
             {
