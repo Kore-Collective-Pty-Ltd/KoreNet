@@ -141,12 +141,6 @@ def is_scanned(path: str) -> bool:
 
 
 EXACT_NON_PERSISTENCE_LINES = {
-    # Frozen, anchored evidence: narrates the fail-closed psycopg attempt and its
-    # SQL remediation. Not a PG dependency; evidence cannot be edited.
-    (
-        "evidence/bank-vault-creation-usd-20261219.json",
-        '  "remediationNote": "First execution attempt (2026-12-19 ~07:4xZ) fail-closed correctly: script used psycopg2/PostgreSQL against public.\\"Vaults\\" but the fleet canonical store is Azure SQL fabric.Vaults. Remediated in commit 0d2c642b (pyodbc + canonical fabric schema, 15/15 harness tests), executor image rebuilt (ACR dfcs9) and rolled out 6/6 before this successful execution.",',
-    ),
     (
         "Scripts/dr_readiness_snapshot.py",
         '        f"/subscriptions/{subscription}/providers/Microsoft.DBforPostgreSQL"',
