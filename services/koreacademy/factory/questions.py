@@ -165,19 +165,6 @@ _DOCTRINE: Dict[str, List[Dict]] = {
             "explanation": "LICK uses Signature, Timestamp and Nonce headers (HMAC-SHA256, anti-replay).",
             "difficulty": 3,
         },
-        {
-            "type": "mcq",
-            "stem": "An agent needs settlement data from the KoreNet database. Which access path is correct now that PostgreSQL is retired (epic #7978)?",
-            "options": [
-                "A read-only sql.query call through the Azure SQL MCP (sql-mcp)",
-                "A direct database connection using the agent's own credentials",
-                "A postgres.query call through postgres-mcp",
-                "An UPDATE statement issued through sql.query",
-            ],
-            "answer": 0,
-            "explanation": "PostgreSQL is retired (epic #7978). Database reads go through sql-mcp (https://mcp-sql.korenet.cloud/mcp) as parameterized SELECT queries; sql-mcp rejects DDL, DML and stored-procedure execution.",
-            "difficulty": 2,
-        },
     ],
     "mcp-server": [
         {
@@ -213,41 +200,6 @@ _DOCTRINE: Dict[str, List[Dict]] = {
             "answer": 0,
             "explanation": "Failing to settle a peek-locked message counts as silent error suppression.",
             "difficulty": 3,
-        },
-        {
-            "type": "mcq",
-            "stem": "Which MCP server gives the fleet read-only database access now that PostgreSQL is retired (epic #7978)?",
-            "options": [
-                "sql-mcp, the Azure SQL MCP at https://mcp-sql.korenet.cloud/mcp",
-                "postgres-mcp",
-                "eventbus-mcp",
-                "graph-mcp",
-            ],
-            "answer": 0,
-            "explanation": "The retired postgres-mcp server was replaced by the Azure SQL MCP sql-mcp (Tools/mcp-sql-server, https://mcp-sql.korenet.cloud/mcp), which is read-only.",
-            "difficulty": 1,
-        },
-        {
-            "type": "multi",
-            "stem": "Which read-only tools does the Azure SQL MCP (sql-mcp) expose? (select all that apply)",
-            "options": [
-                "sql.query",
-                "sql.listSchemas",
-                "sql.listTables",
-                "sql.describeTable",
-                "sql.execute",
-            ],
-            "answer": [0, 1, 2, 3],
-            "explanation": "sql-mcp exposes sql.query (parameterized SELECT/WITH), sql.listSchemas, sql.listTables and sql.describeTable. It has no write or execute tool.",
-            "difficulty": 2,
-        },
-        {
-            "type": "true_false",
-            "stem": "The sql.query tool on sql-mcp runs an INSERT, UPDATE or DELETE statement when the caller supplies a valid correlationId.",
-            "options": ["True", "False"],
-            "answer": 1,
-            "explanation": "sql-mcp is read-only. sql.query accepts only SELECT/WITH queries and rejects DDL, DML and stored-procedure execution whatever the caller supplies. Writes go through the governed fabric-proxy-mcp gateway.",
-            "difficulty": 2,
         },
     ],
     "helm-chart": [
@@ -917,77 +869,4 @@ def build_question_bank(
             if q:
                 q["tags"] = _tags(course, None, None, course["learning_objectives"][0])
                 bank.add(q)
-    apply_platform_currency(bank, registry)
     return bank
-
-
-# Retired estate components and the current component that replaces them as a
-# distractor.  Dependency distractors are sampled from every registry record,
-# including retired ones, so a removed component can appear as a wrong answer
-# and be presented as part of the current estate.  PostgreSQL is retired
-# (epic #7978): read-only database access is served by the Azure SQL MCP
-# ``sql-mcp`` (``Tools/mcp-sql-server``, https://mcp-sql.korenet.cloud/mcp).
-RETIRED_COMPONENT_SUCCESSORS: Dict[str, str] = {
-    "mcp-postgres-server": "mcp-sql-server",
-    "postgresql": "mcp-sql-server",
-}
-
-
-def _correct_indices(q: Dict) -> set:
-    ans = q.get("answer")
-    if isinstance(ans, int):
-        return {ans}
-    if isinstance(ans, list):
-        return {a for a in ans if isinstance(a, int)}
-    return set()
-
-
-def apply_platform_currency(bank: QuestionBank, registry: ModuleRegistry) -> int:
-    """Replace retired-component distractors with their current successor.
-
-    Deterministic, consumes no randomness and is idempotent.  It rewrites only
-    distractors (never a correct option) and only when all of these hold: the
-    retired name has no active record, the successor is active, the successor
-    is not already an option, and the successor is not related to the
-    question's module (itself, upstream, downstream).  The last check stops a
-    distractor from becoming a second correct answer.
-
-    ``question_id`` is kept at its generation-time value.  The currency
-    rewrite is a presentation update, so it does not re-key questions;
-    learner exposure and attempt history stay bound to the same id.
-    """
-    active_names = {r.canonical_name for r in registry.active()}
-    swaps = {
-        old: new
-        for old, new in RETIRED_COMPONENT_SUCCESSORS.items()
-        if old not in active_names and new in active_names
-    }
-    if not swaps:
-        return 0
-    rewritten = 0
-    for qid in sorted(bank.questions):
-        q = bank.questions[qid]
-        if q["type"] not in ("mcq", "multi"):
-            continue
-        correct = _correct_indices(q)
-        related: set = set()
-        mid = q.get("tags", {}).get("module_id")
-        rec = registry.get(mid) if mid else None
-        if rec is not None:
-            for dep_id in (
-                [rec.module_id]
-                + list(rec.upstream_dependencies)
-                + list(rec.downstream_dependencies)
-            ):
-                dep = registry.get(dep_id)
-                if dep is not None:
-                    related.add(dep.canonical_name)
-        for i, opt in enumerate(list(q["options"])):
-            new = swaps.get(opt)
-            if new is None or i in correct:
-                continue
-            if new in q["options"] or new in related:
-                continue
-            q["options"][i] = new
-            rewritten += 1
-    return rewritten

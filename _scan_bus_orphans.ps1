@@ -1,5 +1,5 @@
 $ErrorActionPreference = 'SilentlyContinue'
-$ns = 'korenet-servicebus-premium'
+$ns = 'korenet-servicebus'
 $rg = 'korenetprod'
 $topics = Get-Content "$env:TEMP\_topics.txt"
 $orphans = @()

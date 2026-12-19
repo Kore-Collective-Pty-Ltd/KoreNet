@@ -71,7 +71,7 @@ KoreNet bank agents are authoritative **inside KoreNet only**. No delegated bank
 | `inward-collector` (default) | `DEPLOYED_DISCONNECTED` | Healthy; nothing inbound. |
 | SDSBSZMB bank-agent-node / edge / rail | **`MISSING`** | Not deployed anywhere in the fleet. |
 | `settlement.post_settlement_trigger` / `_escalation` | `MISCONFIGURED` | Tables exist; monitor writes nothing — escalation machinery never armed. |
-| Service Bus `korenet-sbus-alias.servicebus.windows.net` | `DEPLOYED_CONNECTED` | `BANK_ACK_MISSING` published successfully to `korenet-settlement-errors`. |
+| Service Bus `korenet-servicebus.servicebus.windows.net` | `DEPLOYED_CONNECTED` | `BANK_ACK_MISSING` published successfully to `korenet-settlement-errors`. |
 
 The RTN is **waiting for an event no external bank connector can currently produce.** Replaying internal events will not fix this — there is no original authenticated bank event to replay.
 

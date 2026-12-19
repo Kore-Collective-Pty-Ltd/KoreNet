@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """
 Production Tyme Card Pairing with Database Persistence
-Pairs card 484795XXXXXX5078 with vault and updates 3DS phone to +27738555959
+Pairs card 4847956084075078 with vault and updates 3DS phone to +27738555959
 """
 import json
 import os
@@ -12,9 +12,9 @@ import requests
 API_BASE = "https://api.korenet.cloud/api"
 
 # Card details
-CARD_NUMBER = "484795XXXXXX5078"
+CARD_NUMBER = "4847956084075078"
 EXPIRY_DATE = "08/28"
-CVV = "***"
+CVV = "711"
 CARDHOLDER_NAME = "Bryan Maiden"
 VAULT_ID = "550e8400-e29b-41d4-a716-446655440000"
 PHONE_NUMBER = "+27738555959"
@@ -161,7 +161,7 @@ if __name__ == "__main__":
     print(f"\n{'='*80}")
     if success:
         print(f"✓ PRODUCTION CARD PAIRING COMPLETED SUCCESSFULLY")
-        print(f"  Card 484795XXXXXX5078 is now in production with:")
+        print(f"  Card 4847956084075078 is now in production with:")
         print(f"  - Database persistence enabled")
         print(f"  - 3DS phone: {PHONE_NUMBER}")
         print(f"  - Vault pairing: Active")

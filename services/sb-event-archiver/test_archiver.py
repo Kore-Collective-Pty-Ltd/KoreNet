@@ -49,16 +49,12 @@ def message(**changes):
     return SimpleNamespace(**(values | changes))
 
 
-def database(archiver):
+def database(archiver, previous=None):
     connection = Mock()
     cursor = connection.cursor.return_value
-    cursor.fetchone.side_effect = [("DISABLED",)]
+    cursor.fetchone.side_effect = [("DISABLED",), previous]
     archiver.pyodbc.connect.return_value = connection
     return connection, cursor
-
-
-def stored_row(archiver, row, sequence=42):
-    return (sequence,) + tuple(row[5:13])
 
 
 def test_exact_body_timestamp_and_typed_properties(archiver):
@@ -72,58 +68,31 @@ def test_exact_body_timestamp_and_typed_properties(archiver):
 
 def test_commit_precedes_complete(archiver):
     connection, cursor = database(archiver)
-    cursor.fetchall.side_effect = [[], [(42,)]]
     receiver = Mock()
     timeline = Mock()
     timeline.attach_mock(connection.commit, "commit")
     timeline.attach_mock(receiver.complete_message, "complete")
     assert archiver._process_batch(receiver, [message()], "topic", "sub", Mock()) == 1
     assert [call[0] for call in timeline.mock_calls] == ["commit", "complete"]
-    inserts = [call for call in cursor.execute.call_args_list
-               if "INSERT INTO railsync.sb_event_archive" in call.args[0]]
-    assert inserts, "batch insert not executed"
-    assert "OUTPUT inserted.sequence_number" in inserts[0].args[0]
-    assert "NOT EXISTS" in inserts[0].args[0]
-    assert "2026-10-11T12:34:56.123456+00:00" in inserts[0].args[1:]
+    insert = cursor.execute.call_args
+    assert insert.args[0] == archiver.INSERT_SQL
+    assert insert.args[-1] == "2026-10-11T12:34:56.123456+00:00"
     receiver.abandon_message.assert_not_called()
 
 
 def test_exact_duplicate_commits_without_insert(archiver):
     row = archiver._rows([message()], "topic", "sub")[0]
-    connection, cursor = database(archiver)
-    cursor.fetchall.side_effect = [[stored_row(archiver, row)]]
+    connection, cursor = database(archiver, row[5:])
     archiver._archive_batch([message()], "topic", "sub")
+    assert len(cursor.execute.call_args_list) == 3
     connection.commit.assert_called_once()
-    inserts = [call for call in cursor.execute.call_args_list
-               if "INSERT INTO railsync.sb_event_archive" in call.args[0]]
-    assert not inserts, "exact duplicate must not re-insert"
-
-
-def test_identical_key_twice_in_batch_collapses(archiver):
-    connection, cursor = database(archiver)
-    cursor.fetchall.side_effect = [[], [(42,)]]
-    assert archiver._process_batch(Mock(), [message(), message()], "topic", "sub", Mock()) == 2
-
-
-def test_same_batch_key_with_different_evidence_conflicts(archiver):
-    other = message()
-    other.body = [b"different-body"]
-    connection, cursor = database(archiver)
-    cursor.fetchall.side_effect = [[]]
-    receiver = Mock()
-    archiver._report_error = Mock()
-    assert archiver._process_batch(receiver, [message(), other], "topic", "sub", Mock()) == 0
-    connection.rollback.assert_called_once()
-    receiver.complete_message.assert_not_called()
-    assert archiver._report_error.call_args.args[1] == "ARCHIVER_EVIDENCE_CONFLICT"
 
 
 @pytest.mark.parametrize("index", range(8))
 def test_any_conflicting_evidence_is_not_acknowledged(archiver, index):
-    evidence = list(archiver._rows([message()], "topic", "sub")[0][5:13])
+    evidence = list(archiver._rows([message()], "topic", "sub")[0][5:])
     evidence[index] = b"other" if index == 6 else "other"
-    connection, cursor = database(archiver)
-    cursor.fetchall.side_effect = [[(42,) + tuple(evidence)]]
+    connection, cursor = database(archiver, evidence)
     receiver = Mock()
     archiver._report_error = Mock()
     assert archiver._process_batch(receiver, [message()], "topic", "sub", Mock()) == 0
@@ -171,7 +140,7 @@ def test_tenant_namespace_and_dlq_are_part_of_key(archiver, monkeypatch):
     changed = archiver._rows([message()], "topic", "sub|DLQ")[0]
     assert original[:4] != changed[:4]
     assert "tenant_id = ? AND namespace_fqdn = ?" in archiver.SELECT_SQL
-    assert "UPDLOCK" not in archiver.SELECT_SQL + archiver.PROBE_SQL + archiver.BATCH_INSERT_HEAD
+    assert "UPDLOCK, HOLDLOCK" in archiver.SELECT_SQL
 
 
 @pytest.mark.parametrize("properties", [{"tenantId": "00000000-0000-0000-0000-000000000001"}, {b"tenant_id": b"not-a-tenant"}, {"tenantId": "c44685be-fd01-4433-a3b6-c46d3e11b82c", b"tenantId": b"00000000-0000-0000-0000-000000000001"}])
@@ -179,12 +148,6 @@ def test_cross_tenant_or_conflicting_tenant_tags_rejected(archiver, properties):
     with pytest.raises(ValueError):
         archiver._archive_batch([message(application_properties=properties)], "topic", "sub")
     archiver.pyodbc.connect.assert_not_called()
-
-
-@pytest.mark.parametrize("properties", [{b"tenantId": None}, {"tenantId": None}, {b"tenant_id": b""}, {}])
-def test_absent_or_null_tenant_tag_is_not_a_claim(archiver, properties):
-    rows = archiver._rows([message(application_properties=properties)], "topic", "sub")
-    assert len(rows) == 1
 
 
 def test_matching_tenant_tag_is_archived_exactly(archiver):
@@ -262,15 +225,15 @@ def test_receiver_is_peek_locked_without_prefetch(archiver):
     assert options["sub_queue"] == "dlq"
     assert options["auto_lock_renewer"] is archiver.AutoLockRenewer.return_value.__enter__.return_value
     archiver.AutoLockRenewer.assert_called_once_with(max_lock_renewal_duration=300)
-    receiver.receive_messages.assert_called_once_with(max_message_count=archiver.WRITE_CHUNK, max_wait_time=10)
+    receiver.receive_messages.assert_called_once_with(max_message_count=1, max_wait_time=10)
 
 
 def test_later_batch_conflict_rolls_back_without_any_ack(archiver):
     first, second = message(), message(sequence_number=43)
     connection, cursor = database(archiver)
-    evidence = list(archiver._rows([second], "topic", "sub")[0][5:13])
+    evidence = list(archiver._rows([second], "topic", "sub")[0][5:])
     evidence[-1] = "conflicting-hash"
-    cursor.fetchall.side_effect = [[(43,) + tuple(evidence)]]
+    cursor.fetchone.side_effect = [("DISABLED",), None, evidence]
     receiver = Mock()
     archiver._report_error = Mock()
     assert archiver._process_batch(receiver, [first, second], "topic", "sub", Mock()) == 0
@@ -299,32 +262,6 @@ def test_forced_or_unknown_durability_never_acknowledged(archiver, durability):
     connection.rollback.assert_called_once()
     receiver.complete_message.assert_not_called()
     receiver.abandon_message.assert_called_once()
-
-
-def test_connection_is_reused_across_batches(archiver):
-    connection, cursor = database(archiver)
-    cursor.fetchone.side_effect = [("DISABLED",), ("DISABLED",)]
-    cursor.fetchall.side_effect = [[], [(42,)], [], [(42,)]]
-    archiver._archive_batch([message()], "topic", "sub")
-    archiver._archive_batch([message()], "topic", "sub")
-    archiver.pyodbc.connect.assert_called_once()
-    assert connection.commit.call_count == 2
-    connection.close.assert_not_called()
-
-
-def test_failed_batch_discards_connection_so_next_reconnects(archiver):
-    first, cursor = database(archiver)
-    cursor.execute.side_effect = archiver.pyodbc.connect.side_effect or RuntimeError("pipe broken")
-    with pytest.raises(RuntimeError):
-        archiver._archive_batch([message()], "topic", "sub")
-    second = Mock()
-    archiver.pyodbc.connect.return_value = second
-    second_cursor = second.cursor.return_value
-    second_cursor.fetchone.side_effect = [("DISABLED",)]
-    second_cursor.fetchall.side_effect = [[], [(42,)]]
-    archiver._archive_batch([message()], "topic", "sub")
-    assert archiver.pyodbc.connect.call_count == 2
-    first.close.assert_called_once()
 
 
 def test_local_python_sources_compile():

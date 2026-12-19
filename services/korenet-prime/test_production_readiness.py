@@ -82,7 +82,7 @@ def test_sql_failure_reports_only_safe_state_never_driver_message(monkeypatch):
             pytest.fail("Failed SQL must never yield a connection")
     assert caught.value.sqlstate == "28000"
     assert "SECRET" not in str(caught.value)
-    driver.connect.assert_called_once_with("SECRET_DSN", autocommit=True, timeout=db._CONNECT_TIMEOUT)
+    driver.connect.assert_called_once_with("SECRET_DSN", autocommit=True, timeout=10)
     for args in [(), ("SECRET_DSN",), (None,), ("28000\nSECRET",)]:
         error = db.SqlConnectionError(DriverError(*args))
         assert error.sqlstate == "UNAVAILABLE"

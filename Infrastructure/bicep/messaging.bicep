@@ -3,7 +3,7 @@
 param location string = resourceGroup().location
 
 @description('Service Bus namespace (FQDN becomes <name>.servicebus.windows.net).')
-param serviceBusNamespaceName string = 'korenet-servicebus-premium'
+param serviceBusNamespaceName string = 'korenet-servicebus'
 
 @description('Event Hubs namespace (FQDN becomes <name>.servicebus.windows.net). Must differ from the Service Bus namespace name.')
 param eventHubsNamespaceName string = 'korenet-eventhubs'

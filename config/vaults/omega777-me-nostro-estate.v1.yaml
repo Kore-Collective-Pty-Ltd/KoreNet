@@ -9,9 +9,9 @@ version: "1.0.0"
 estateId: OMEGA777-ME-NOSTRO-ESTATE
 mode: ACTIVE_REGISTRY
 governance: >-
-  Bank-side registry + node registration. Bank onboarding, credential issuance,
-  UAEFTS/IPPX and OMAN-SARIE participation, and KYC/biometric attestation evidence
-  remain separately tracked external approvals.
+  Internal ledger + node registration only. Bank-side onboarding,
+  credential issuance, UAE-FEDWIRE equivalents (UAEFTS/IPPX) and OMAN-SARIE
+  participation, and KYC/biometric attestation remain external approvals.
 blocs:
   AED:
     masterVault: EBIL-SOV-PERPETUAL-4C8D2E61
@@ -29,8 +29,6 @@ blocs:
       - {node: emirates-islamic, bic: MEBLAEAD, bank: Emirates Islamic Bank PJSC, nostro: NOSTRO-MEB-AED-001, pairing: BAP-MEBLAEAD-AE-001, balanceAed: 2000000000}
       - {node: adcb, bic: ADCBAEAA, bank: Abu Dhabi Commercial Bank, nostro: NOSTRO-ADCB-AED-001, pairing: BAP-ADCBAEAA-AE-001, balanceAed: 2000000000}
       - {node: first-abu-dhabi, bic: NBADOMAS, bank: First Abu Dhabi Bank, nostro: NOSTRO-FAB-AED-001, pairing: BAP-NBADOMAS-AE-001, balanceAed: 2000000000}
-    smbcCrossPairings:
-      - {nostro: NOSTRO-MEB-AED-001, canonicalPairing: BAP-MEBLAEAD-AE-001, smbcPairing: BAP-MEBAED-SMBC-001, pairedBank: SMBCJPJT, pairedVaultId: SMBCJPJT_USD_CORRIDOR, hydrationBalanceAed: 2000000000, state: ACTIVE_PAIRED_MIRRORED}
   OMR:
     masterVault: BSOT-SOV-PERPETUAL-9A1F6D34
     masterBank: Sohar International

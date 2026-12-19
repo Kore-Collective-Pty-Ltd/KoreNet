@@ -73,8 +73,11 @@ spec:
               value: "http://mcp-fabric-proxy.korenet-copilot.svc.cluster.local:8080/mcp"
             # sql-mcp read gate (read-only SELECT/WITH via MCP Streamable-HTTP).
             # ClusterIP service — the public ingress requires client mTLS that
-            # this reader does not present. SqlMcpReader reads SQL_MCP_URL.
+            # this reader does not present. SqlMcpReader reads SQL_MCP_URL;
+            # POSTGRES_MCP_URL kept for the pre-rename image.
             - name: SQL_MCP_URL
+              value: "http://mcp-sql.korenet-copilot.svc.cluster.local:8080/mcp"
+            - name: POSTGRES_MCP_URL
               value: "http://mcp-sql.korenet-copilot.svc.cluster.local:8080/mcp"
             # Azure Event Grid outbound topic (domain-event fan-out). Endpoint is
             # non-secret; the aeg-sas-key is a k8s secret sourced from Key Vault
@@ -99,7 +102,7 @@ spec:
             # so no additional RBAC is required — only this FQDN. With it set, the
             # /api/v1/controlplane/bindings EventBus target reports connected=True.
             - name: SERVICE_BUS_NAMESPACE_FQDN
-              value: "korenet-sbus-alias.servicebus.windows.net"
+              value: "korenet-servicebus.servicebus.windows.net"
             # Canonical status/lifecycle event topic (benjii_eventbus TOPICS
             # "infrastructure_status"). Overrides the app's sentinel-events default so
             # _event_sink publishes here; the topic carries the fleet-standard consumer

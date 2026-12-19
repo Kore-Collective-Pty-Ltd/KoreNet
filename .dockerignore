@@ -29,12 +29,6 @@ Documentation
 !services/crm-portal/**
 !services/ncd-portal/
 !services/ncd-portal/**
-# NCD portal image copies these exact brand assets (services/ncd-portal/Dockerfile).
-!assets/korenation_crest.png
-!assets/korenation_seal.png
-!assets/branding/korenation_crest.png
-!assets/branding/korenation_seal.png
-!assets/branding/korelation_logo.png
 korenet-cli*
 # Large binary/archive files
 *.zip
@@ -412,28 +406,10 @@ Sentinel/Mobile/
 !services/crm-portal/**
 !services/ncd-portal/
 !services/ncd-portal/**
-# NCD portal image copies these exact brand assets (services/ncd-portal/Dockerfile).
-!assets/korenation_crest.png
-!assets/korenation_seal.png
-!assets/branding/korenation_crest.png
-!assets/branding/korenation_seal.png
-!assets/branding/korelation_logo.png
-# Sentinel OmniView Dockerfile builds from the repo root and COPYs its src tree.
-!services/sentinel-omniview/
-!services/sentinel-omniview/src/
-!services/sentinel-omniview/src/**
 !deliverables/matilda/KoreNation_Matilda_Melanie_Welcome_Pack_20260910T011955Z.zip
 !services/korepipeline/
 !services/korepipeline/k8s.yaml
 !services/korepipeline/ingress.yaml
-!services/sentinel-omniview/
-!services/sentinel-omniview/**
-# USETTL master control plane Dockerfile COPYs its service tree + onboarding JSON
-!services/usettl-control-plane/
-!services/usettl-control-plane/**
-!config/onboarding/
-!config/onboarding/usettl-five-institution-prepared-pairings.v1.json
-!config/onboarding/usettl-control-plane-bank-terms.v1.json
 !Scripts/execute_standard_bank_operational_treasury_h2h_intracompany_liquidity_22m_20260603.py
 !Scripts/execute_emergency_payroll_dispatch.py
 !Scripts/execute_korenet_go_live_prod_001.py
@@ -489,45 +465,3 @@ _all_secrets.json
 # context. Re-include the directory so the image builds reproducibly.
 !deploy/globalpipelines/
 !deploy/globalpipelines/**
-
-# --- type-stub bulk exclusion (2026-12-05) ---
-# .stubs/ is 31k+ pyspark .pyi type-stub files: dev-time typechecking input,
-# never COPYed by any Dockerfile in the estate, and the dominant contributor
-# to pathological build-context transfer times in root-context docker builds.
-.stubs
-.stubs/
-**/.stubs
-**/.stubs/
-AFRA_GLOBAL
-AFRA_GLOBAL/
-.acr
-.acr-*
-.acr-api-ctx
-acr-build-ctx
-korenet-fresh
-korenet-fresh/
-korenet_portal
-korenet_portal/
-backup*
-backups
-
-# --- scratch build contexts + worktree snapshots (2026-12-16) ---
-# Nested repo copies used as ad-hoc docker build contexts; never COPYed by
-# any Dockerfile and the dominant remaining context bloat after the .acr rules.
-.tmp
-.tmp/
-.tmp/**
-.tmp-work
-.tmp-work/
-.tmp-work/**
-.tmp-ctx
-.tmp-ctx/
-.tmp-ctx/**
-.copilot
-.copilot/
-.copilot/**
-live-transaction-dashboard
-live-transaction-dashboard/
-global_sovereign_binder_output
-global_sovereign_binder_output/
-.acr-signoff-ctx

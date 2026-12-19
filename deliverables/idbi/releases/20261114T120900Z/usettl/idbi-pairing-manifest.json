@@ -1,25 +1,4 @@
 {
-<<<<<<<< HEAD:config/usettl/pairing-manifests/sarb.json
-  "pairingId": "BAP-SARBZAJP-KORE-ZA-001",
-  "bankNodeId": "sarb",
-  "edgeNodeId": "agent-sarb",
-  "bankTenantId": "SARBZAJP-TENANT",
-  "koreTenantId": "KORE-COLLECTIVE-PTY-LTD",
-  "trustAnchorId": "TA-BAP-SARBZAJP-KORE-ZA-001",
-  "mandateId": "MANDATE-BAP-SARBZAJP-KORE-ZA-001",
-  "delegationId": "DEL-BAP-SARBZAJP-KORE-ZA-001",
-  "pairingCertificate": "KSSCP-CERT-BAP-SARBZAJP-KORE-ZA-001",
-  "allowedOperations": [
-    "DELIVERY_STATUS",
-    "GPI_TRACK",
-    "INSTRUCTION_INGEST",
-    "LEDGER_SYNC",
-    "PAYMENT_INSTRUCTION",
-    "RECONCILIATION",
-    "SETTLEMENT_CONFIRM",
-    "ledger_observation",
-    "payment_receive"
-========
   "allowedCommunicationScopes": [
     "treasury",
     "ops"
@@ -29,7 +8,6 @@
     "reconciliation",
     "nostro",
     "vostro"
->>>>>>>> origin/main:deliverables/idbi/releases/20261114T120900Z/usettl/idbi-pairing-manifest.json
   ],
   "allowedMessageTypes": [
     "PAYMENT",
@@ -56,19 +34,8 @@
     "swift-mx",
     "pacs008",
     "rtn",
-    "gpi",
-    "sepa",
-    "internal"
+    "gpi"
   ],
-<<<<<<<< HEAD:config/usettl/pairing-manifests/sarb.json
-  "allowedCommunicationScopes": [
-    "treasury",
-    "ops"
-  ],
-  "jurisdiction": "ZA",
-  "issuedAt": "2026-11-15T00:00:00Z",
-  "expiresAt": "2027-11-15T00:00:00Z"
-========
   "bankNodeId": "idbi",
   "bankTenantId": "IBKLINBB-TENANT",
   "delegationId": "DEL-BAP-IBKLINBB-KORE-IN-USD-001",
@@ -81,5 +48,4 @@
   "pairingCertificate": "KSSCP-CERT-BAP-IBKLINBB-KORE-IN-USD-001",
   "pairingId": "BAP-IBKLINBB-KORE-IN-USD-001",
   "trustAnchorId": "TA-BAP-IBKLINBB-KORE-IN-USD-001"
->>>>>>>> origin/main:deliverables/idbi/releases/20261114T120900Z/usettl/idbi-pairing-manifest.json
 }

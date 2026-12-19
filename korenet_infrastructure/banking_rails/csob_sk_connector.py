@@ -972,16 +972,6 @@ class CsobSkConnector(BankingRailConnector):
 
         newest = collected[-1]
         statement = parse_camt053(newest.content, expected_currency=CSOB_SK_CURRENCY)
-        # Provenance for the statement-store bridge (G-P0-007).
-        import dataclasses
-
-        statement = dataclasses.replace(
-            statement,
-            source_channel="csob-sk-multicash-sftp",
-            source_format="camt053",
-            source_file_name=newest.name,
-            source_sha256=newest.sha256,
-        )
         logger.info(
             json.dumps(
                 {

@@ -29,7 +29,6 @@ public class CapitecH2HApiService : ICapitecH2HApiService
         CapitecRail rail = CapitecRail.H2H,
         CancellationToken ct = default)
     {
-        var posted = false;
         try
         {
             CapitecApiCredentialResolver.EnsureRailTransmitReady(_configuration, rail);
@@ -63,7 +62,6 @@ public class CapitecH2HApiService : ICapitecH2HApiService
                 payment_type = request.PaymentType,
             };
 
-            posted = true;
             var response = await SendJsonAsync(HttpMethod.Post, initiatePath, payload, accessToken, idempotencyKey, rail, ct);
             var responseContent = await response.Content.ReadAsStringAsync(ct);
 
@@ -76,7 +74,6 @@ public class CapitecH2HApiService : ICapitecH2HApiService
                 return new CapitecIso20022InitiationResult
                 {
                     Success = false,
-                    Transmitted = true,
                     Uetr = request.Uetr,
                     Error = $"Capitec H2H error ({response.StatusCode}): {responseContent}"
                 };
@@ -94,7 +91,6 @@ public class CapitecH2HApiService : ICapitecH2HApiService
                 return new CapitecIso20022InitiationResult
                 {
                     Success = false,
-                    Transmitted = true,
                     Uetr = request.Uetr,
                     Error = "Capitec H2H response missing paymentId; submission outcome is UNKNOWN"
                 };
@@ -103,7 +99,6 @@ public class CapitecH2HApiService : ICapitecH2HApiService
             return new CapitecIso20022InitiationResult
             {
                 Success = true,
-                Transmitted = true,
                 CapitecPaymentId = paymentId,
                 Uetr = request.Uetr,
                 KoreId = request.KoreId,
@@ -117,8 +112,6 @@ public class CapitecH2HApiService : ICapitecH2HApiService
             return new CapitecIso20022InitiationResult
             {
                 Success = false,
-                // A throw before the POST means nothing reached the bank; after it, the outcome is unknown.
-                Transmitted = posted ? null : false,
                 Uetr = request.Uetr,
                 Error = ex.Message
             };

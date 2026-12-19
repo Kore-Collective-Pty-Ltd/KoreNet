@@ -990,7 +990,7 @@
       "bank": "UBS Group AG",
       "bank_code": "UBS",
       "swift": "UBSWCHZH",
-      "account_number": "230012XXX6701",
+      "account_number": "2300123456701",
       "account_holder": "UBS Group AG Sovereign Treasury",
       "account_type": "Sovereign Treasury",
       "category": "TREASURY",
@@ -998,14 +998,14 @@
       "sources": [
         "config/accounts/_bank_accounts_ubs.yaml"
       ],
-      "file": "UBS\\UBS_Statement_230012XXX6701_UBS_Group_AG_Sovereign_Treasury_20261124_191255.pdf",
+      "file": "UBS\\UBS_Statement_2300123456701_UBS_Group_AG_Sovereign_Treasury_20261124_191255.pdf",
       "sha256": "72f87b6637b00f702762e89f1464617e360f13c1888f80eacbfa3ad70cb8ec8a"
     },
     {
       "bank": "UBS Group AG",
       "bank_code": "UBS",
       "swift": "UBSWCHZH",
-      "account_number": "230012XXX670101",
+      "account_number": "230012345670101",
       "account_holder": "UBS Group AG Settlement",
       "account_type": "Settlement",
       "category": "OPERATIONAL",
@@ -1013,14 +1013,14 @@
       "sources": [
         "config/accounts/_bank_accounts_ubs.yaml"
       ],
-      "file": "UBS\\UBS_Statement_230012XXX670101_UBS_Group_AG_Settlement_20261124_191255.pdf",
+      "file": "UBS\\UBS_Statement_230012345670101_UBS_Group_AG_Settlement_20261124_191255.pdf",
       "sha256": "19114eabab1ab9e2512b6c0ce419e324c6bb91f404090f4ab4019a53045b79c2"
     },
     {
       "bank": "UBS Group AG",
       "bank_code": "UBS",
       "swift": "UBSWCHZH",
-      "account_number": "230012XXX670102",
+      "account_number": "230012345670102",
       "account_holder": "UBS Group AG Posting",
       "account_type": "Posting",
       "category": "OPERATIONAL",
@@ -1028,7 +1028,7 @@
       "sources": [
         "config/accounts/_bank_accounts_ubs.yaml"
       ],
-      "file": "UBS\\UBS_Statement_230012XXX670102_UBS_Group_AG_Posting_20261124_191255.pdf",
+      "file": "UBS\\UBS_Statement_230012345670102_UBS_Group_AG_Posting_20261124_191255.pdf",
       "sha256": "65857466adf14993bf55a08b350883c07ae00001ca295274d98d69bd5a19470d"
     },
     {
@@ -1095,7 +1095,7 @@
       "bank": "Zuercher Kantonalbank",
       "bank_code": "ZURICH_KANTO",
       "swift": "ZKBKCHZZ",
-      "account_number": "700012XXXX7801",
+      "account_number": "70001234567801",
       "account_holder": "Zuercher Kantonalbank Settlement",
       "account_type": "Settlement",
       "category": "OPERATIONAL",
@@ -1103,7 +1103,7 @@
       "sources": [
         "config/accounts/_bank_accounts_zurich-kantonalbank.yaml"
       ],
-      "file": "ZURICH_KANTO\\ZURICH_KANTO_Statement_700012XXXX7801_Zuercher_Kantonalbank_Settlement_20261124_191255.pdf",
+      "file": "ZURICH_KANTO\\ZURICH_KANTO_Statement_70001234567801_Zuercher_Kantonalbank_Settlement_20261124_191255.pdf",
       "sha256": "071765d7d618fed2ba251abd6b816c99a2d0d33259eb1f329ac9d8ea677f1eba"
     },
     {
@@ -3990,7 +3990,7 @@
       "bank": "UBS Group AG",
       "bank_code": "UBS",
       "swift": "UBSWCHZH",
-      "account_number": "SOV-UBSWCHZH-230012XXX6701",
+      "account_number": "SOV-UBSWCHZH-2300123456701",
       "account_holder": "UBS Treasury Corridor",
       "account_type": "Treasury",
       "category": "TREASURY",
@@ -3998,7 +3998,7 @@
       "sources": [
         "config/accounts/ubs.yaml"
       ],
-      "file": "UBS\\UBS_Statement_SOV-UBSWCHZH-230012XXX6701_UBS_Treasury_Corridor_20261124_191255.pdf",
+      "file": "UBS\\UBS_Statement_SOV-UBSWCHZH-2300123456701_UBS_Treasury_Corridor_20261124_191255.pdf",
       "sha256": "f2024950a233c5568c72abd3460d58bda15e86558bfb67bf13502950f9dcf0a9"
     },
     {

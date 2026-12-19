@@ -29,12 +29,10 @@ def canonical():
     return load_registry(REGISTRY), load_matrix(MATRIX)
 
 
-def test_full_node_inventory_is_reconciled_without_evidence_invention(canonical):
+def test_full_33_node_inventory_is_reconciled_without_evidence_invention(canonical):
     registry, matrix = canonical
-    expected_ids = {n["id"] for n in registry["nodes"]}
-    assert len(registry["nodes"]) == len(matrix["nodes"]) == len(expected_ids)
-    assert {n["id"] for n in matrix["nodes"]} == expected_ids
-    assert matrix["summary"]["byCertification"] == {"NOT_CERTIFIED": len(expected_ids)}
+    assert len(registry["nodes"]) == len(matrix["nodes"]) == 33
+    assert matrix["summary"]["byCertification"] == {"NOT_CERTIFIED": 33}
     assert reconcile_matrix(registry, matrix) == []
     findings = certification_gap_findings(registry, matrix)
     external_nodes = {
@@ -79,7 +77,7 @@ def test_duplicate_row_and_certification_summary_drift_fail_closed(canonical):
     findings = reconcile_matrix(registry, changed)
     assert findings[0].code == "CERTIFICATION_MATRIX_STALE"
     changed = json.loads(json.dumps(matrix))
-    changed["summary"]["byCertification"] = {"CERTIFIED": len(registry["nodes"])}
+    changed["summary"]["byCertification"] = {"CERTIFIED": 33}
     assert reconcile_matrix(registry, changed)[0].code == "CERTIFICATION_MATRIX_STALE"
 
 
@@ -160,7 +158,6 @@ def test_all_internal_backlogs_are_reachable_under_bounded_repeated_cycles(canon
         probe_enabled=False,
         max_work_orders=25,
     )
-    registry, _ = canonical
     expected = {f.nodeId for f in certification_gap_findings(*canonical)}
     seen = set()
     for _ in range(3):
@@ -173,7 +170,7 @@ def test_all_internal_backlogs_are_reachable_under_bounded_repeated_cycles(canon
             correlation_id="integration-corr",
         )
         assert cycle.exit_code == 0
-        assert cycle.report["registry"]["nodes"] == len(registry["nodes"])
+        assert cycle.report["registry"]["nodes"] == 33
         assert cycle.report["mode"] == "FULL"
         assert sum(w["state"] == CREATED for w in cycle.report["workOrders"]) <= 25
         seen.update(
@@ -188,20 +185,15 @@ def test_all_internal_backlogs_are_reachable_under_bounded_repeated_cycles(canon
 
 def test_mqsga_work_orders_and_matrix_are_independently_gated(canonical):
     registry, matrix = canonical
-    count = len(registry["nodes"])
     assert matrix["mqsga"]["summary"] == {
-        "required": count,
-        "notEvidenced": count,
+        "required": 33,
+        "notEvidenced": 33,
         "independentlyVerified": 0,
     }
     orders = [
         to_work_order(f, registry) for f in certification_gap_findings(*canonical)
     ]
-    expected_ids = {
-        n["id"] for n in registry["nodes"] if n["hosting"] != "EXTERNAL_OPERATOR"
-    }
-    assert len(orders) == len(expected_ids)
-    assert {w["nodeId"] for w in orders} == expected_ids
+    assert len(orders) == 30
     assert all(w["mqsga"]["required"] for w in orders)
     assert all(len(w["mqsga"]["requiredGates"]) == 16 for w in orders)
     assert all(
@@ -244,10 +236,7 @@ def test_certified_claim_and_rebalanced_summary_cannot_bypass_mqsga(canonical):
     registry, matrix = canonical
     forged = json.loads(json.dumps(matrix))
     forged["nodes"][0]["certification"] = "CERTIFIED"
-    forged["summary"]["byCertification"] = {
-        "CERTIFIED": 1,
-        "NOT_CERTIFIED": len(registry["nodes"]) - 1,
-    }
+    forged["summary"]["byCertification"] = {"CERTIFIED": 1, "NOT_CERTIFIED": 32}
     findings = reconcile_matrix(registry, forged)
     assert len(findings) == 1
     assert findings[0].code == "CERTIFICATION_MATRIX_STALE"

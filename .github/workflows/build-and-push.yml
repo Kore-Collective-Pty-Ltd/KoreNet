@@ -25,14 +25,6 @@ jobs:
     outputs:
       matrix_json: ${{ steps.set-matrix.outputs.matrix_json }}
     steps:
-      - name: Free disk space
-        run: |
-          sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /opt/hostedtoolcache /usr/lib/jvm /usr/local/share/boost /opt/google/chrome /opt/microsoft /opt/firefox* /usr/share/swift /usr/local/julia* /opt/pipx || true
-          sudo apt-get clean || true
-          sudo swapoff -a || true
-          sudo rm -f /swapfile || true
-          docker image prune -a -f || true
-          df -h /
       - name: Checkout repo
         uses: actions/checkout@v4
         with:
@@ -131,14 +123,6 @@ jobs:
         service: ${{ fromJSON(needs['discover-and-set-matrix'].outputs.matrix_json || '["korenet-api"]') }}
       fail-fast: false
     steps:
-      - name: Free disk space
-        run: |
-          sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /opt/hostedtoolcache /usr/lib/jvm /usr/local/share/boost /opt/google/chrome /opt/microsoft /opt/firefox* /usr/share/swift /usr/local/julia* /opt/pipx || true
-          sudo apt-get clean || true
-          sudo swapoff -a || true
-          sudo rm -f /swapfile || true
-          docker image prune -a -f || true
-          df -h /
       - name: Checkout repo
         uses: actions/checkout@v4
         with:
@@ -222,7 +206,7 @@ jobs:
           dotnet-version: '10.0.x'
 
       - name: Azure Login
-        if: steps.docs-check.outputs.skip_build == 'false'
+        if: steps.docs-check.outputs.skip_build == 'false' && env.DEPLOY_TO_AKS == 'true'
         uses: azure/login@v2
         with:
           creds: ${{ secrets.AZURE_CREDENTIALS }}
@@ -526,14 +510,6 @@ jobs:
     needs: [discover-and-set-matrix, build-push-deploy]
     runs-on: ubuntu-latest
     steps:
-      - name: Free disk space
-        run: |
-          sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /opt/hostedtoolcache /usr/lib/jvm /usr/local/share/boost /opt/google/chrome /opt/microsoft /opt/firefox* /usr/share/swift /usr/local/julia* /opt/pipx || true
-          sudo apt-get clean || true
-          sudo swapoff -a || true
-          sudo rm -f /swapfile || true
-          docker image prune -a -f || true
-          df -h /
       - name: Checkout repo
         uses: actions/checkout@v4
         with:

@@ -40,7 +40,7 @@ spec:
               service:
                 name: {{ include "korechain-api.fullname" $ }}
                 port:
-                  number: {{ $.Values.service.port }}
+                  number: {{ $.Values.service.grpcPort }}
           {{- end }}
     {{- end }}
 {{- end }}

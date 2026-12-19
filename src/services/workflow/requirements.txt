@@ -18,10 +18,12 @@ passlib[bcrypt]==1.7.4
 # Database and data handling
 sqlalchemy==2.0.23
 alembic==1.12.1
+psycopg2-binary==2.9.9
 redis==5.0.1
 
 # Async and concurrency
 asyncio==3.4.3
+asyncpg==0.29.0
 concurrent-futures==3.1.1
 
 # Logging and monitoring

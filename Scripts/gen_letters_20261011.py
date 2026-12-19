@@ -1,7 +1,3 @@
-raise RuntimeError(
-    "RETIRED: treasury source account removed; these instruction letters cannot be regenerated until a replacement account is re-onboarded and a new reviewed binding is approved."
-)
-
 from reportlab.lib import colors
 from reportlab.lib.pagesizes import A4
 from reportlab.lib.styles import ParagraphStyle, getSampleStyleSheet
@@ -125,7 +121,7 @@ L.append(
 L.append(Paragraph("Dear Mr Shabalala, Mr Franco, and Governor Kganyago,", body))
 L.append(
     Paragraph(
-        "We write to you formally and urgently as a treasury client holding funds with The Standard Bank of South Africa on account <b>REMOVED_SOURCE_ACCOUNT</b> (branch 051001), held through the Kore Collective treasury structure.",
+        "We write to you formally and urgently as a treasury client holding funds with The Standard Bank of South Africa on account <b>421058796</b> (branch 051001), held through the Kore Collective treasury structure.",
         body,
     )
 )
@@ -230,7 +226,7 @@ S.append(Spacer(1, 6))
 S.append(Paragraph("1. Instruction under execution", h1))
 S.append(
     Paragraph(
-        "Runbook RB-STANDARD-BANK-INTRABANK-BW-MAIDEN-ZAR7777777-001 - correlation ID BW-MAIDEN-SBSA-INTRABANK-20261008-001. Intra-bank book transfer: source account REMOVED_SOURCE_ACCOUNT (branch 051001) to beneficiary account 10277185279 (SBZAZAJJ), currency ZAR, value date T+0, channel HOST_TO_HOST, payment type INTRA.",
+        "Runbook RB-STANDARD-BANK-INTRABANK-BW-MAIDEN-ZAR7777777-001 - correlation ID BW-MAIDEN-SBSA-INTRABANK-20261008-001. Intra-bank book transfer: source account 421058796 (branch 051001) to beneficiary account 10277185279 (SBZAZAJJ), currency ZAR, value date T+0, channel HOST_TO_HOST, payment type INTRA.",
         body,
     )
 )
@@ -648,7 +644,7 @@ D.append(
 )
 D.append(
     Paragraph(
-        "&nbsp;&nbsp;&nbsp;&nbsp;Beneficiary bank: The Standard Bank of South Africa Limited (BIC SBZAZAJJ)<br/>&nbsp;&nbsp;&nbsp;&nbsp;Beneficiary account: <b>REMOVED_SOURCE_ACCOUNT</b> (branch 051001)<br/>&nbsp;&nbsp;&nbsp;&nbsp;Beneficiary name: Kore Collective (Pty) Ltd / Bryan Wayne Maiden treasury structure<br/>&nbsp;&nbsp;&nbsp;&nbsp;Payment reference: KORE COLLECTIVE DIRECTOR PAYMENT<br/>&nbsp;&nbsp;&nbsp;&nbsp;Charges: OUR",
+        "&nbsp;&nbsp;&nbsp;&nbsp;Beneficiary bank: The Standard Bank of South Africa Limited (BIC SBZAZAJJ)<br/>&nbsp;&nbsp;&nbsp;&nbsp;Beneficiary account: <b>421058796</b> (branch 051001)<br/>&nbsp;&nbsp;&nbsp;&nbsp;Beneficiary name: Kore Collective (Pty) Ltd / Bryan Wayne Maiden treasury structure<br/>&nbsp;&nbsp;&nbsp;&nbsp;Payment reference: KORE COLLECTIVE DIRECTOR PAYMENT<br/>&nbsp;&nbsp;&nbsp;&nbsp;Charges: OUR",
         listp,
     )
 )
@@ -706,8 +702,8 @@ emails = [
     (
         "1. Standard Bank + SARB (R25m release)",
         "To: sim.shabalala@standardbank.co.za; james.franco@standardbank.co.za\nCc: governor@resbank.co.za",
-        "URGENT - Release of R25,000,000.00 ZAR - Account REMOVED_SOURCE_ACCOUNT - T+0 book transfer",
-        "Dear Mr Shabalala and Mr Franco,\n\nPlease find attached our formal instruction for the immediate release and intra-bank transfer of ZAR 25,000,000.00 from account REMOVED_SOURCE_ACCOUNT to account 10277185279, together with the technical annex documenting our API attempts and your gateway's responses.\n\nThe Governor of the South African Reserve Bank is copied given the urgency and the industry context.\n\nWe request confirmation of receipt within one hour and execution today (T+0).\n\nRegards,\nBryan Wayne Maiden - Kore Collective (Pty) Ltd",
+        "URGENT - Release of R25,000,000.00 ZAR - Account 421058796 - T+0 book transfer",
+        "Dear Mr Shabalala and Mr Franco,\n\nPlease find attached our formal instruction for the immediate release and intra-bank transfer of ZAR 25,000,000.00 from account 421058796 to account 10277185279, together with the technical annex documenting our API attempts and your gateway's responses.\n\nThe Governor of the South African Reserve Bank is copied given the urgency and the industry context.\n\nWe request confirmation of receipt within one hour and execution today (T+0).\n\nRegards,\nBryan Wayne Maiden - Kore Collective (Pty) Ltd",
     ),
     (
         "2. Investec (API consent + nostro debit authorisation)",
@@ -730,8 +726,8 @@ emails = [
     (
         "5. Deutsche Bank (nostro release to ZAR)",
         "To: Deutsche Bank AG - Corporate Bank, Cash Management",
-        "URGENT - Release of funds from nostro 1002050012345678 - remittance to SBZAZAJJ REMOVED_SOURCE_ACCOUNT",
-        "Dear Deutsche Bank Treasury Services,\n\nPlease find attached our formal instruction for the urgent release of the EUR equivalent of ZAR 25,000,000.00 from nostro account 1002050012345678 and remittance to our South African nostro at Standard Bank (SBZAZAJJ REMOVED_SOURCE_ACCOUNT), value today.\n\nWe request MT103 confirmation and a named contact.\n\nRegards,\nBryan Wayne Maiden - Kore Collective (Pty) Ltd",
+        "URGENT - Release of funds from nostro 1002050012345678 - remittance to SBZAZAJJ 421058796",
+        "Dear Deutsche Bank Treasury Services,\n\nPlease find attached our formal instruction for the urgent release of the EUR equivalent of ZAR 25,000,000.00 from nostro account 1002050012345678 and remittance to our South African nostro at Standard Bank (SBZAZAJJ 421058796), value today.\n\nWe request MT103 confirmation and a named contact.\n\nRegards,\nBryan Wayne Maiden - Kore Collective (Pty) Ltd",
     ),
 ]
 

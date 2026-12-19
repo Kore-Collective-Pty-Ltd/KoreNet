@@ -54,18 +54,9 @@ class InfinityEngine:
     before authorising a payment for settlement.
     """
 
-    def __init__(self, prefunding_enabled: Optional[bool] = None) -> None:
+    def __init__(self) -> None:
         self._check_history: List[Dict[str, Any]] = []
-        if prefunding_enabled is None:
-            import os
-            prefunding_enabled = os.environ.get(
-                "KORENET_INFINITY_PREFUNDING_ENABLED", "true"
-            ).strip().lower() not in {"false", "0", "no", "off", "disabled"}
-        self._prefunding_enabled = prefunding_enabled
-        logger.info(
-            "InfinityEngine initialized (prefunding check %s)",
-            "enabled" if prefunding_enabled else "DISABLED by flag — rails up per owner directive 2026-12-13",
-        )
+        logger.info("InfinityEngine initialized")
 
     def validate_readiness(
         self,
@@ -111,22 +102,13 @@ class InfinityEngine:
                 "Nostro balance adequate" if nostro_sufficient else "Nostro balance insufficient",
             )
         )
-        if self._prefunding_enabled:
-            checks.append(
-                InfinityCheckResult(
-                    "prefunding_status",
-                    prefunding_ok,
-                    "Prefunding confirmed" if prefunding_ok else "Prefunding not confirmed",
-                )
+        checks.append(
+            InfinityCheckResult(
+                "prefunding_status",
+                prefunding_ok,
+                "Prefunding confirmed" if prefunding_ok else "Prefunding not confirmed",
             )
-        else:
-            checks.append(
-                InfinityCheckResult(
-                    "prefunding_status",
-                    True,
-                    "Prefunding check disabled by flag (owner directive 2026-12-13 — rails up); not evaluated",
-                )
-            )
+        )
 
         all_passed = all(c.passed for c in checks)
         any_passed = any(c.passed for c in checks)

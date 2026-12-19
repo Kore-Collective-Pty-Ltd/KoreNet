@@ -4,7 +4,7 @@
     Build the Vector Zulu welcome pack delivery archive (vector.zip).
 .DESCRIPTION
     1. Pulls live secrets from Azure Key Vault koreconfigsa.
-    2. Writes CREDENTIALS.env (gitignored ¬ù do not commit).
+    2. Writes CREDENTIALS.env (gitignored ù do not commit).
     3. Copies CREDENTIALS.txt (hydrated) for offline reference.
     4. Creates vector.zip under deliverables/vector-zulu/ for secure handoff.
 
@@ -53,7 +53,7 @@ $pfxPass      = Get-KvSecret 'portal-vector-zulu-pfx-passphrase'
 
 Write-Host "==> Writing CREDENTIALS.env" -ForegroundColor Cyan
 $credEnv = @"
-# Vector Zulu ¬ù live credentials (DO NOT COMMIT)
+# Vector Zulu ù live credentials (DO NOT COMMIT)
 # Generated: $(Get-Date -Format 'yyyy-MM-dd HH:mm:ss UTC')
 # Source: Azure Key Vault $Vault
 
@@ -119,6 +119,6 @@ Remove-Item $StageDir -Recurse -Force
 
 Write-Host "`n==> Delivery pack ready" -ForegroundColor Green
 Write-Host "  Archive : $zipPath"
-Write-Host "  Env file: $credEnvPath (local only ¬ù not in zip metadata if regenerated)"
+Write-Host "  Env file: $credEnvPath (local only ù not in zip metadata if regenerated)"
 Write-Host "`n  Verify before handoff:"
 Write-Host "    source CREDENTIALS.env && python tools/vz_mtls_client.py health"

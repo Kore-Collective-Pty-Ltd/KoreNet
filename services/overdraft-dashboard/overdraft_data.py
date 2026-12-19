@@ -132,9 +132,7 @@ def _odbc_connstr(database: Optional[str] = None) -> Optional[str]:
         "TrustServerCertificate=no",
         "Connection Timeout=8",
     ]
-    user = (
-        ado.get("user id") or ado.get("uid") or ado.get("username") or ado.get("user")
-    )
+    user = ado.get("user id") or ado.get("uid") or ado.get("username") or ado.get("user")
     pwd = ado.get("password") or ado.get("pwd")
     if user:
         parts.append(f"UID={user}")
@@ -350,7 +348,7 @@ CREATE TABLE overdraft_releases (
     id UNIQUEIDENTIFIER PRIMARY KEY,
     release_ref NVARCHAR(128) UNIQUE NOT NULL,
     facility_id UNIQUEIDENTIFIER REFERENCES overdraft_facilities(id) ON DELETE CASCADE,
-    drawdown_id UNIQUEIDENTIFIER REFERENCES overdraft_drawdowns(id) ON DELETE NO ACTION,
+    drawdown_id UNIQUEIDENTIFIER REFERENCES overdraft_drawdowns(id) ON DELETE SET NULL,
     amount NUMERIC(20,2) NOT NULL,
     auth_level NVARCHAR(64),
     lick_signature NVARCHAR(MAX),
@@ -513,16 +511,14 @@ def overview() -> Dict[str, Any]:
         return {"db": False, "reason": db_error() or "unavailable"}
     with _Conn() as conn:
         with conn.cursor() as cur:
-            cur.execute(
-                """SELECT
+            cur.execute("""SELECT
                      COUNT(*)                                                        AS total_facilities,
                      COUNT(CASE WHEN status='ACTIVE' THEN 1 END)                     AS active_facilities,
                      COALESCE(SUM(limit_amount),0)                                   AS total_limit,
                      COALESCE(SUM(drawn_amount),0)                                   AS total_drawn,
                      COALESCE(SUM(limit_amount - drawn_amount),0)                    AS total_available,
                      COALESCE(SUM(provision_amount),0)                               AS total_provisions
-                   FROM overdraft_facilities"""
-            )
+                   FROM overdraft_facilities""")
             f = _one(cur) or {}
             cur.execute(
                 "SELECT COUNT(*) AS c FROM overdraft_drawdowns WHERE status IN ('REQUESTED','PENDING_GOV')"
@@ -667,22 +663,18 @@ def utilization() -> Dict[str, Any]:
         }
     with _Conn() as conn:
         with conn.cursor() as cur:
-            cur.execute(
-                """SELECT
+            cur.execute("""SELECT
                      COUNT(CASE WHEN limit_amount>0 AND drawn_amount/limit_amount>=0.9 THEN 1 END) AS critical,
                      COUNT(CASE WHEN limit_amount>0 AND drawn_amount/limit_amount>=0.7
                                       AND drawn_amount/limit_amount<0.9 THEN 1 END)              AS warning,
                      COUNT(CASE WHEN limit_amount>0 AND drawn_amount/limit_amount<0.7 THEN 1 END) AS healthy,
                      COUNT(CASE WHEN limit_amount=0 OR limit_amount IS NULL THEN 1 END)           AS undrawn
-                   FROM overdraft_facilities"""
-            )
+                   FROM overdraft_facilities""")
             buckets = _one(cur) or {}
-            cur.execute(
-                """SELECT TOP 100 facility_ref, client_name,
+            cur.execute("""SELECT TOP 100 facility_ref, client_name,
                           CASE WHEN limit_amount>0
                                THEN ROUND(drawn_amount/limit_amount*100,2) ELSE 0 END AS utilization_pct
-                   FROM overdraft_facilities ORDER BY utilization_pct DESC"""
-            )
+                   FROM overdraft_facilities ORDER BY utilization_pct DESC""")
             return {"db": True, "buckets": buckets, "facilities": _rows(cur)}
 
 
@@ -705,13 +697,11 @@ def credit_risk() -> Dict[str, Any]:
                    FROM overdraft_facilities GROUP BY risk_rating ORDER BY risk_rating"""
             )
             ratings = _rows(cur)
-            cur.execute(
-                """SELECT COALESCE(SUM(limit_amount),0) AS exposure,
+            cur.execute("""SELECT COALESCE(SUM(limit_amount),0) AS exposure,
                           COALESCE(SUM(provision_amount),0) AS provisions,
                           COUNT(CASE WHEN status IN ('CRITICAL','WARNING') THEN 1 END) AS at_risk,
                           COUNT(CASE WHEN limit_amount>0 AND drawn_amount/limit_amount>=0.9 THEN 1 END) AS impaired
-                   FROM overdraft_facilities"""
-            )
+                   FROM overdraft_facilities""")
             portfolio = _one(cur) or {}
     exposure = Decimal(str(portfolio.get("exposure", "0") or "0"))
     provisions_total = Decimal(str(portfolio.get("provisions", "0") or "0"))
@@ -725,13 +715,11 @@ def provisions() -> Dict[str, Any]:
         return {"db": False, "reason": db_error() or "unavailable", "provisions": []}
     with _Conn() as conn:
         with conn.cursor() as cur:
-            cur.execute(
-                """SELECT facility_ref, client_name, currency, limit_amount,
+            cur.execute("""SELECT facility_ref, client_name, currency, limit_amount,
                           drawn_amount, provision_amount, risk_rating, status
                    FROM overdraft_facilities
                    WHERE provision_amount > 0 OR risk_rating IS NOT NULL
-                   ORDER BY provision_amount DESC"""
-            )
+                   ORDER BY provision_amount DESC""")
             return {"db": True, "provisions": _rows(cur)}
 
 
