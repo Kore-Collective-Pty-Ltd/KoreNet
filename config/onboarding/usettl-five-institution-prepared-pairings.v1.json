@@ -368,7 +368,9 @@
       "permission": "NOT_GRANTED",
       "status": "PREPARED_UNVERIFIED",
       "routingEnabled": false,
-      "amountOrCurrencyDefined": false
+      "amountOrCurrencyDefined": false,
+      "representsWorkstreams": ["DE-JP-200T"],
+      "workstreamSupport": "Owner directive: the Deutsche Bank corridor supports the 200T Japan movement. Corridor remains PREPARED_UNVERIFIED — support is a declaration of intended coverage, not bank acceptance, permission grant or routing enablement."
     },
     {
       "relationshipId": "DE-BUBA-OBSERVER-CANDIDATE",
@@ -427,7 +429,9 @@
       "description": "Represented 200T Japan movement",
       "amountAndCurrency": "UNVERIFIED",
       "operationallyAuthorized": false,
-      "linkedToPairing": false
+      "linkedToPairing": true,
+      "linkedRelationshipId": "DE-JP-DB-SMBC-CANDIDATE",
+      "corridorSupport": "Owner directive: carried by the Deutsche Bank Japan corridor (DE-JP-DB-SMBC-CANDIDATE via SMBC, BOJ observer). Linkage is declarative — the corridor itself remains PREPARED_UNVERIFIED with permission NOT_GRANTED."
     },
     {
       "id": "DB-DEBT-12T",
